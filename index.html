@@ -122,26 +122,58 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 @media(max-width:700px){body{overflow:auto}#life{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:42vh minmax(0,1fr)}.info{grid-column:1;grid-row:1;border-bottom:1px solid var(--line)}.story{grid-column:1;grid-row:2}.pane{padding:12px 18px}.hero{grid-template-columns:105px 1fr}.hero .pic{height:190px}.hero .nm{font-size:25px}.tiles{grid-template-columns:repeat(4,1fr)}.tiles b{font-size:12px}.tiles div{padding:6px}.feed{padding-bottom:300px}.bottom-choice{left:10px;right:10px;bottom:10px;max-height:48dvh}.modal-choice{padding:14px}#decision .top{grid-template-columns:100px 1fr;padding:16px;gap:12px}#decision .top img{width:100px;height:180px}#decision .q{font-size:16px}.custom-grid{grid-template-columns:1fr}.trait-pick{grid-template-columns:1fr 1fr}.apt-grid{grid-template-columns:repeat(3,1fr)}#intro{padding:35px 22px}.unls{grid-template-columns:1fr}#end .in{grid-template-columns:100px 1fr;margin:25px 18px;gap:16px}#end .in img{width:100px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
-.sense{margin-top:12px;border-left:2px solid #b59a65;padding:8px 12px;background:#f8f2e7;font:13px/1.8 "Noto Sans KR",sans-serif;color:#796449}.sense::before{content:"감지한 것";display:block;font-size:10px;letter-spacing:.15em;color:#a48750;margin-bottom:4px}
+.sense{margin-top:12px;border-left:2px solid #b59a65;padding:8px 12px;background:#f8f2e7;font:13px/1.8 "Noto Sans KR",sans-serif;color:#796449}
+
+/* 장면과 기록은 같은 공개된 사건을 다른 밀도로 보여 준다. */
+:root{--ink3:#716656}
+#life{grid-template-columns:440px minmax(0,1fr)}
+.info{grid-column:1;grid-row:1;min-width:0}.story{grid-column:2;grid-row:1;position:relative;min-width:0;background:radial-gradient(ellipse at 55% 30%,#eee4cc 0,#dfd5bd 45%,#c9bda3 100%)}
+.shead{padding:12px 22px;z-index:5;flex-wrap:wrap;gap:10px;background:#fbf8f1ed}.shead .era{margin-left:auto}.shead button{border:1px solid #9e8d70;background:#fffcf5;border-radius:5px;color:var(--ink);padding:7px 12px;cursor:pointer}
+.stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;overflow:hidden;padding:24px;gap:12px}
+.scene-art{position:absolute;inset:0 3% 16%;display:flex;align-items:flex-end;justify-content:center;gap:0;z-index:-1;pointer-events:none}
+.scene-art figure{height:100%;flex:0 1 560px;min-width:0;margin:0;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.scene-art img{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 12px #5c4a3325)}
+.scene-art figcaption{position:absolute;bottom:8%;background:#fbf8f1ed;border:1px solid #b3a183;padding:4px 14px;border-radius:5px;font-weight:700;color:#463b2d}
+.scene-art.ensemble{inset:0 -7% 25%;gap:0}.scene-art.ensemble figure{margin:0 -5%;flex-basis:470px}.scene-art.ensemble figcaption{bottom:5%}
+.scene-message,#decision.scene-decision{background:#fcfaf3ed;border:1px solid #bbaa8d;box-shadow:0 8px 30px #3f321b1c;border-radius:12px;backdrop-filter:blur(12px);max-height:60%;overflow:auto;width:100%;flex:none}
+.scene-message{padding:20px 26px;max-height:40%;font:17px/1.9 "Gowun Batang",serif}.scene-kicker{font:12px/1.6 "Noto Sans KR",sans-serif;color:#675a47;margin-bottom:9px}.scene-line+.scene-line{margin-top:8px}.scene-line.rumor,.scene-line.thread{color:#684775}.scene-line.ok{color:#245b45}.scene-line.ng{color:#9d3324}
+#decision.scene-decision{position:relative;inset:auto;z-index:4;padding:0}
+#decision.scene-decision .ask,#decision.scene-decision .resb{border:0;box-shadow:none;background:transparent;margin:0;border-radius:0}
+#decision.scene-decision .top,#decision.scene-decision .top.noface{display:block;padding:20px 26px 14px}
+#decision.scene-decision .top>img{display:none}
+#decision.scene-decision .q{font-size:18px;line-height:1.9;margin-top:8px}
+#decision.scene-decision .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 20px 18px;background:#f0e9dad9}
+#decision.scene-decision .opts button{margin:0;border:1px solid #bbaa8c;background:#fffdf8;border-radius:6px;min-height:52px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:7px;font-size:14px;color:var(--ink)}
+#decision.scene-decision .opts button:hover{background:#e7ddc9;color:var(--ink)}#decision.scene-decision .opts button:disabled{opacity:.55}
+#decision.scene-decision .opts button em{color:#6c5c44;font-size:12px;white-space:normal}
+#decision.scene-decision .resb{padding:20px 26px}.resb .big{line-height:1.9}
+.stage.history-open{visibility:hidden}.feed{position:absolute;inset:78px 0 0;background:var(--bg);z-index:3;padding:12px 24px 30px}
+.ln{line-height:1.95;padding:5px 0}.ln.world,.ln.muted{color:#716656}.yh small,.ln .m{color:#716656}
+.ln .tx img{width:42px;height:48px;border-radius:5px;object-fit:cover;object-position:50% 13%;background:#e9dfc9}
+.rs{border-left:2px solid #8a9c81;padding-left:9px;margin-top:8px;margin-bottom:14px}.sense{border:0;background:transparent;padding:0;margin-top:12px;color:#66523b;font-size:14px;line-height:1.9}
+@media(min-width:1600px){#life{grid-template-columns:500px minmax(0,1fr)}}
+@media(max-width:1100px){#life{grid-template-columns:340px minmax(0,1fr)}.stage{padding:14px}.scene-message{font-size:16px;padding:16px 20px}.shead{padding:9px 14px}.shead .age{font-size:24px}.shead .era{display:none}}
+@media(max-width:700px){#life{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:30dvh minmax(0,1fr)}.info{grid-column:1;grid-row:1}.story{grid-column:1;grid-row:2}.stage{padding:10px;gap:6px}.shead{padding:5px 12px;gap:8px}.shead .at{font-size:11px}.shead button{font-size:12px;padding:5px 8px}.shead .age{font-size:22px}.scene-art{inset:0 -10% 25%}.scene-art.ensemble{inset:0 -16% 30%}.scene-art.ensemble figure{margin:0 -10%}.scene-art figcaption{font-size:11px;padding:2px 8px}.scene-message{padding:12px 16px;font-size:15px;line-height:1.8;max-height:46%}.scene-message,#decision.scene-decision{max-height:68%}#decision.scene-decision .top{padding:12px 16px 8px}#decision.scene-decision .q{font-size:15px;line-height:1.8}#decision.scene-decision .opts{grid-template-columns:1fr;padding:9px 12px;gap:5px}#decision.scene-decision .opts button{font-size:13px;min-height:44px;padding:9px 12px}.feed{inset:52px 0 0;padding:10px 14px 24px}.scene-art img{max-width:none}}
+
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button><button class="start-settings" id="startSettings">시작 설정</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
   <div class="unls" id="unls"></div><p class="mut" id="past"></p>
 </section>
 <section id="life" class="hide">
-  <div class="story"><div class="shead" id="shead"></div><div class="feed" id="feed"></div></div>
+  <div class="story"><div class="shead" id="shead"></div><div id="stage" class="stage" aria-label="현재 장면"><div id="sceneArt" class="scene-art"></div><div id="sceneMessage" class="scene-message"></div><div id="decision" class="hide"></div></div><div class="feed hide" id="feed" aria-label="지난 기록"></div></div>
   <div class="info"><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div><div class="pane" id="pane"></div></div>
 </section>
 <section id="end" class="hide"></section>
-<div id="tip"></div><div id="decision" class="hide"></div><div id="clash" aria-hidden="true"></div>
+<div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="data/factions.js"></script><script src="data/places.js"></script><script src="data/regions.js"></script><script src="data/names.js"></script><script src="data/anchors.js"></script><script src="data/traits.js"></script><script src="data/traits_life.js"></script><script src="data/arts.js"></script><script src="data/careers.js"></script><script src="data/origins.js"></script><script src="data/birthbook.js"></script><script src="data/sagabook.js"></script><script src="data/traits_story.js"></script><script src="data/items.js"></script><script src="data/eventbook.js"></script><script src="data/lifebook.js"></script><script src="data/murimbook.js"></script><script src="data/murimbook2.js"></script><script src="data/factionbook.js"></script><script src="data/murimbook3.js"></script><script src="data/murimbook4.js"></script><script src="data/murimbook5.js"></script><script src="data/murimbook6.js"></script><script src="data/genrebook.js"></script><script src="data/events.js"></script><script src="data/starts.js"></script><script src="data/canon.js"></script><script src="data/named.js"></script><script src="art/fac_art.js"></script>
+<script src="data/factions.js"></script><script src="data/places.js"></script><script src="data/regions.js"></script><script src="data/names.js"></script><script src="data/anchors.js"></script><script src="data/traits.js"></script><script src="data/traits_life.js"></script><script src="data/arts.js"></script><script src="data/careers.js"></script><script src="data/origins.js"></script><script src="data/birthbook.js"></script><script src="data/sagabook.js"></script><script src="data/traits_story.js"></script><script src="data/items.js"></script><script src="data/eventbook.js"></script><script src="data/lifebook.js"></script><script src="data/murimbook.js"></script><script src="data/murimbook2.js"></script><script src="data/factionbook.js"></script><script src="data/murimbook3.js"></script><script src="data/murimbook4.js"></script><script src="data/murimbook5.js"></script><script src="data/murimbook6.js"></script><script src="data/genrebook.js"></script><script src="data/events.js"></script><script src="data/starts.js"></script><script src="data/canon.js"></script><script src="data/named.js"></script><script src="art/fac_art.js"></script><script src="art/portrait_meta.js"></script>
 <script src="engine/world.js"></script><script src="engine/life.js"></script><script src="ui/core.js"></script>
 <script>
-// 화면 3(9-57): 왼쪽은 한 생의 이야기가 위에서 아래로 흐르는 책이다. 갈림길은 이야기 맨 끝에 붙고, 고른 뒤의 결과(무엇이 얼마나 바뀌었나)는
-// 그 자리에 그대로 남는다. 인연이 나오는 줄 앞에는 그 사람의 얼굴이 붙는다. 오른쪽은 늘 열려 있는 정보 쪽이고 탭을 단축키로 바꾼다.
+// 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
 const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
 const P_ = () => Game.P;
+let historyOpen = false;
 let tab = '요약', cur = null, pickResolve = null, results = [], shown = 10, stick = true, mapSel = null, mapAll = false;
 
 function intro() {
@@ -158,9 +190,29 @@ $('goBtn').onclick = startLife;
 // ---------- 이야기 ----------
 const LC = c => ({ thread: 'rumor', path: 'big', act: '' }[c] ?? c ?? '');
 function faceMap(P) { const m = []; for (const b of P.bonds) if (b.name && b.name.length >= 2 && b.rels.length) m.push([b.name, b]); return m; }
+function sceneState(P, current) {
+  const card = (P.log || []).at(-1), month = P.month || 1;
+  const lines = card ? card.lines.filter(l => !l.m || l.m === month) : [];
+  const visible = lines.length ? lines : card ? card.lines.slice(-3) : [];
+  const q = current && current.type === 'ask' ? current.q : null;
+  const people = q && q.people && q.people.length ? q.people : q && (q.who || q.npc) ? [q.who || q.npc] : !current ? (P.bonds || []).filter(n => n.name && n.name.length >= 2 && visible.some(l => String(l.t).includes(n.name))).slice(0, 3) : [];
+  const faces = people.map(n => ({ id: npcFace(n, P), name: n.name || n.role || '' })).filter(n => n.id);
+  if (q && !(q.people && q.people.length) && faces.length) faces.push({ id: portrait(P), name: nameText(P) });
+  const face = current && (current.face || current.r && current.r.face) || portrait(P);
+  return { kind: current ? current.type : 'story', face, people: faces, lines: visible };
+}
 function story() {
   const P = P_(), fm = faceMap(P);
-  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>`;
+  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span><button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>`;
+  $('historyToggle').onclick = () => { historyOpen = !historyOpen; story(); };
+  $('feed').classList.toggle('hide', !historyOpen);
+  $('stage').classList.toggle('history-open', historyOpen);
+  const scene = sceneState(P, cur);
+  const cast = scene.people.length ? scene.people : [{id:scene.face, name:cur ? '' : nameText(P)}];
+  $('sceneArt').innerHTML = cast.map(n => `<figure>${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
+  $('sceneArt').classList.toggle('ensemble', cast.length > 1);
+  $('sceneMessage').innerHTML = cur ? '' : `<div class="scene-kicker">${P.age}세 · ${P.month || 1}월 · ${esc(L.atText(P))}</div>${scene.lines.map(l => `<div class="scene-line ${LC(l.cls)}">${l.t}</div>`).join('') || '<div class="scene-line">강호의 하루가 흐른다.</div>'}`;
+  $('sceneMessage').classList.toggle('hide', !!cur);
   const cards = P.log.filter(c => c.lines.length), from = Math.max(0, cards.length - shown);
   let idx = 0; for (let i = 0; i < from; i++) idx += cards[i].lines.length;
   const rAt = {}; for (const r of results) (rAt[r.at] = rAt[r.at] || []).push(r);
@@ -191,7 +243,7 @@ function story() {
   const active = box.querySelector('.ask, .resb');
   const decision = $('decision');
   decision.replaceChildren();
-  decision.className = active ? (cur && cur.type === 'ask' && (cur.q.major || /生死|생사|습격|전쟁|결전|나포|혈겁/.test(cur.q.ask)) ? 'modal-choice' : 'bottom-choice') : 'hide';
+  decision.className = active ? 'scene-decision' : 'hide';
   if (active) decision.append(active);
   fd.innerHTML = box.innerHTML;
   if (stick) fd.scrollTop = fd.scrollHeight;
@@ -233,7 +285,7 @@ function tSum() {
     <div class="tiles"><div data-tip="${esc(TIP.fame)}"><small>명성</small><b>${fam.fame}</b></div><div><small>재산</small><b>${L.money(P.wealth)}</b></div><div class="${P.infamy >= 1000 ? 'bad' : ''}"><small>악명</small><b>${P.infamy >= 1000 ? fam.infamy : '없음'}</b></div><div class="${P.hurt || P.poison ? 'bad' : ''}"><small>몸</small><b>${bodyText(P)}</b></div></div>
     <div class="h5">몸과 마음</div>${Object.keys(L.BRANCH).map(b => { const v = L.branchBase(P, b); return `<div class="br"><span>${b}</span><div class="pg"><i style="width:${Math.min(100, v / 1.8)}%"></i></div><b>${v.toFixed(0)}</b></div>`; }).join('')}
     <div class="h5">특성</div><div class="chips">${P.traits.map(t => L.isHidden(P, t) ? '<span class="u">???</span>' : `<span class="${t.good === 0 ? 'b' : t.c === '후천' ? 'g' : ''}" data-tip="${esc(traitTip(t))}">${esc(t.n)}</span>`).join('')}</div>
-    ${P.saga ? `<div class="saga-card"><small>이 생의 이야기</small><b>『${esc(P.saga.def.n)}』</b><span>${esc(P.saga.end ? P.saga.end.n : P.saga.def.sub)}</span></div>` : ''}<div class="h5">태생</div><div class="kv"><span>고향</span><b>${esc(bi.home)}</b><span>집안</span><b>${esc(bi.origin)} · ${esc(bi.status)}</b><span>형편</span><b>${esc(bi.wealth)}</b></div>
+    <div class="h5">태생</div><div class="kv"><span>고향</span><b>${esc(bi.home)}</b><span>집안</span><b>${esc(bi.origin)} · ${esc(bi.status)}</b><span>형편</span><b>${esc(bi.wealth)}</b></div>
     ${P.ledger ? `<div class="h5">지난해 살림</div><div class="kv"><span>들어온 돈</span><b>${P.ledger.in.map(x => `${esc(x[0])} ${L.money(x[1])}`).join(', ') || '없음'}</b><span>나간 돈</span><b>${P.ledger.out.map(x => `${esc(x[0])} ${x[1]}냥`).join(', ') || '없음'}</b></div>` : ''}`;
 }
 function tBonds() { const P = P_(), ppl = bondList(P); return ppl.map(b => `<div class="pp ${b.alive ? '' : 'dead'}">${imgTag(npcFace(b, P), '', true)}<div><b>${esc(b.name)}</b><span class="r" style="color:${L.REL_COLOR[b.rels[b.rels.length - 1]] || '#888'}">${esc(b.rels.join('·'))}${b.captive ? ' · 나포됨' : ''}</span><small>${b.alive ? L.BOND_STAGE(b.bond) : b.missing ? '소식이 끊김' : '고인'} · ${b.realm ? R[b.realm] : '범인'}${b.title ? ' · ' + esc(b.title) : b.org ? ' · ' + esc(b.org) : ''}</small>${b.family ? `<small>${esc(b.temper || '')}${b.backstory ? ' · ' + esc(b.backstory) : ''}</small>` : ''}${b.home ? `<small>${esc(L.atText({ place: b.home }))}</small>` : ''}${b.trouble ? `<small style="color:var(--red)">곤경 — ${esc(b.trouble.k)}</small>` : ''}</div></div>`).join('') || '<span class="mut">아직 깊은 인연이 없다.</span>'; }
@@ -312,7 +364,6 @@ function showCustom() {
     <label>태어난 해<input name="year" type="number" min="-500" max="1840" value="${selected.year ?? 1450}"></label>
     <label>출신<select name="origin"><option value="">무작위</option>${ORIGINS.map(o => option(o.id, o.n, selected.origin)).join('')}</select></label>
     <label>고향<select name="home"><option value="">출신에 맞춰</option>${Object.entries(PLACES2).map(([id, p]) => option(id, p.r + ' · ' + p.n, selected.home)).join('')}</select></label>
-    <label>한 생의 이야기<select name="saga"><option value="">무작위</option>${SAGAS.map(s => option(s.id, s.n + ' · ' + s.sub, selected.saga)).join('')}</select></label>
     <label>시작 나이<input name="age" type="number" min="0" max="100" value="${selected.age || 0}"></label>
     <label>경지<select name="realm">${L.REALMS.map((r, i) => option(String(i), r, String(selected.realm || 0))).join('')}</select></label>
     <label>재산(냥)<input name="wealth" type="number" min="0" max="100000000" step="0.001" value="${selected.wealth ?? ''}" placeholder="출신에 맞춰"></label></div>
@@ -325,7 +376,7 @@ function showCustom() {
   $('customForm').onsubmit = e => {
     e.preventDefault(); const data = new FormData(e.target), apt = {};
     for (const k of ['근골', '오성', '심성', '기연', '풍모']) apt[k] = Number(data.get('apt_' + k));
-    customStart = { seed: Number(data.get('seed')), name: String(data.get('name')).trim(), sex: data.get('sex'), year: Number(data.get('year')), origin: data.get('origin'), home: data.get('home'), saga: data.get('saga'), age: Number(data.get('age')), realm: Number(data.get('realm')), apt, traits: data.getAll('traits') };
+    customStart = { seed: Number(data.get('seed')), name: String(data.get('name')).trim(), sex: data.get('sex'), year: Number(data.get('year')), origin: data.get('origin'), home: data.get('home'), age: Number(data.get('age')), realm: Number(data.get('realm')), apt, traits: data.getAll('traits') };
     if (data.get('wealth') !== '') customStart.wealth = Number(data.get('wealth'));
     if (pickResolve) pickResolve(0);
     if (cur && cur.type === 'res') cur.go();
@@ -343,7 +394,7 @@ function clash() {
   $('life').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 240 });
 }
 function choose(i) {
-  if (!pickResolve || !cur || cur.type !== 'ask') return;
+  if (!pickResolve || !cur || cur.type !== 'ask' || !Number.isInteger(i) || i < 0 || i >= cur.q.options.length) return;
   const q = cur.q, txt = (q.options[i] || [])[0] || '';
   if (/싸|겨룬|대결|맞붙|칼을|맞선|비무/.test(txt)) clash();
   const resolve = pickResolve;

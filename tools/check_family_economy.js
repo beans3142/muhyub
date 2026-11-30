@@ -1,0 +1,71 @@
+// 평민 가족의 무공·성씨와 잔액 부족 의뢰를 직접 재현한다.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+global.window = global;
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const [, file] of html.matchAll(/<script src="([^"]+)"/g)) {
+  if (file === 'ui/core.js') continue;
+  if (file === 'engine/life.js') {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    vm.runInThisContext(source.replace(/\}\)\(typeof window/, 'LIFE._testFamily = { npcLife, leadOffers, doAction, relHook, matchmaking, runTpl };\n})(typeof window'), { filename: file });
+  } else require(path.join(root, file));
+}
+LIFE.init();
+const T = LIFE._testFamily;
+const origin = ORIGINS.find(o => o.career === 'farm' && !o.martial && !o.join && !(o.tag || []).includes('고아'));
+assert(origin);
+function make(seed = 101, name) {
+  const P = LIFE.create({ seed, noWorld: true, custom: { origin: origin.id, year: 1450, traits: [], ...(name ? { name } : {}) } });
+  LIFE.run(P).next();
+  P.age = 20;
+  return P;
+}
+function drain(gen) { let r = gen.next(), steps = 0; while (!r.done && steps++ < 50) r = gen.next(0); assert(r.done); }
+const P = make(), mother = P.bonds.find(b => b.rels.includes('어머니'));
+mother.age = 35; P.R = () => 0.01;
+for (let i = 0; i < 15; i++) { T.npcLife(P, mother); mother.age++; }
+assert.equal(mother.realm, 0, 'a civilian mother must not cultivate automatically');
+assert(!mother.title && !mother.epithet);
+const pupil = { ...mother, name: '검산제자', rels: ['제자'], age: 20, martial: false, realm: 0 };
+T.relHook(P, pupil, '제자'); T.npcLife(P, pupil);
+assert.equal(pupil.realm, 1, 'explicit teaching must still permit cultivation');
+let siblings = 0;
+for (let seed = 1; seed <= 30; seed++) {
+  const p = make(seed);
+  assert(p.surname, 'family surname must be stored');
+  for (const n of p.bonds.filter(n => n.rels.some(r => ['아버지', '형제자매'].includes(r)))) {
+    assert.equal(n.surname, p.surname, `${p.name} and ${n.name} must share a family surname`);
+    assert(n.name.startsWith(p.surname));
+    if (n.rels.includes('형제자매')) siblings++;
+  }
+}
+assert(siblings > 0);
+const compound = make(123, '남궁검산');
+assert.equal(compound.surname, '남궁');
+assert(compound.bonds.find(n => n.rels.includes('아버지')).name.startsWith('남궁'));
+const poor = make(); poor.wealth = 0; poor.R = () => 0.99;
+assert.equal(T.leadOffers(poor).length, 0, 'unaffordable paid leads must not be offered');
+assert.equal(LIFE.actions(poor).find(a => a.id === 'intel').ok, false);
+const rumoursBefore = (poor.rumorQueue || []).length;
+drain(T.doAction(poor, 'intel'));
+assert.equal((poor.rumorQueue || []).length, rumoursBefore, 'unpaid intel must give no information');
+assert.equal(poor.wealth, 0);
+const stale = make(); stale.wealth = 100; stale.R = () => 0.99;
+const offer = T.leadOffers(stale)[0]; assert(offer);
+stale.wealth = 0; drain(offer.go());
+assert.equal(stale.leads.length, 0, 'recheck funds when an old offer is accepted');
+assert(!Object.keys(stale.leadUsed || {}).length);
+const paid = make(); paid.wealth = 100; paid.R = () => 0.99;
+const paidOffer = T.leadOffers(paid)[0]; const cost = Number(paidOffer.cost);
+assert(cost > 0); drain(paidOffer.go());
+assert.equal(paid.wealth, 100 - cost); assert.equal(paid.leads.length, 1);
+const meeting = make(); meeting.R = () => 0.01;
+const scene = T.matchmaking(meeting).next().value;
+assert.equal(scene.people.length, 2, 'matchmaker and prospective partner must both be present');
+assert.notEqual(scene.people[0], scene.people[1]);
+assert(scene.people.some(n => /중매/.test(n.role)));
+assert(scene.people.includes(scene.who));
+console.log(JSON.stringify({ civilianMother: true, taughtPupil: true, surnameLives: 30, siblings, compoundSurname: true, unpaidActionsBlocked: true, paidLead: true, matchmakingActors: 2 }));

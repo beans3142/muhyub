@@ -115,7 +115,7 @@ function famArt(f, tier, sex, age) {
   if (cat === 9 && tier < 2) return careerArt(f.id === 'smithunion' ? 'smith' : 'merchant', sex);
   return catArt(cat, tier, sex);
 }
-function rawPortrait(P) {
+function rawPortraitCandidate(P) {
   if (P.age >= 16 && P.member) {
     const f = L.facDef(P.member.fid), lad = LADDERS[f.lad] ? f.lad : 'sect';
     const id = `F_${f.id}_${facTier(lad, P.member.rank, LADDERS[lad].length)}${P.sex}`;
@@ -136,13 +136,13 @@ function rawPortrait(P) {
 // 환골탈태·반로환동은 몸이 바뀌는 일이라 그 자리에서 다시 고르고, 반로환동 뒤에는 서른 살 얼굴로 돌아간다.
 // 같은 자리에 그림이 여럿이면(A14, A14_2, A14_3 …) 사람마다 하나를 고정해 쓴다. 플레이어는 생의 seed, 상대는 이름으로 고른다
 const hashStr = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const variant = (id, salt) => { if (!id) return id; const vs = [id, `${id}_2`, `${id}_3`].filter((v, i) => i === 0 || hasArt(v)); return vs[hashStr(salt) % vs.length]; };
+const variant = (id, salt) => { if (!id) return id; const vs = [id, `${id}_2`, `${id}_3`].filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
 const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
 function portrait(P) {
   const reborn = (P.traits || []).filter(t => /환골탈태|반로환동/.test(t.n)).length;
   const age = P.flags && P.flags.rejuv ? Math.min(P.age, 30) : P.age;
   const key = `${faceStage(age)}|${reborn}`;
-  if (!P._face || P._face.key !== key) {
+  if (!P._face || P._face.key !== key || !compatibleArt(P._face.id, age, P.sex)) {
     const ow = P.origin ? P.origin.wealth || 0 : 1;
     P._wb = age < 16 ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : (P.wealth < 30 ? 0 : P.wealth < 1000 ? 1 : 2);
     P._face = { key, id: variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed) };
@@ -151,13 +151,15 @@ function portrait(P) {
 }
 // 상대의 얼굴(사건·갈림길). 이름난 사람이면 그 사람 그림, 아니면 소속·역할·성별·나이로 고른다
 function npcFace(n, P) { const id = npcFace0(n, P); return id && id[0] !== 'N' && id[0] !== 'M' ? variant(id, n.name || n.role) : id; }
-function npcFace0(n, P) {
+function npcFaceCandidate(n, P) {
   if (!n) return null;
   const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
   const nm = (window.NAMED || []).find(x => x.name === n.name);
   if (nm && hasArt(nm.id)) return nm.id;
   const age = n.age ?? (/아이|또래|소년|소녀|어린/.test(role) ? 12 : /노인|노파|노승|장로|늙은|할/.test(role) ? 65 : /정인|마음에 둔|배우자|혼약/.test((n.rels || []).join()) ? (P ? P.age : 25) : n.realm >= 4 ? 45 : 28);
-  if (age < 16) return civArt(age, sex, hashStr(n.name || role) % 3);
+  // 아이의 옷차림은 역할의 형편을 따른다: 거지·고아·머슴 아이는 가난한 그림, 도련님·아가씨는 부잣집 그림
+  const kidWb = /거지|가난|빈|고아|떠돌이|소매치기|머슴|하인|노비|업둥|동냥/.test(role) ? 0 : /도련님|공자|아가씨|부잣집|세가|귀한|규수/.test(role) ? 2 : hashStr(n.name || role) % 2;
+  if (age < 16) return civArt(age, sex, kidWb);
   if (n.disguise) return civArt(age, sex, 1);
   if (n.fid) {
     const f = L.facDef(n.fid);
@@ -173,7 +175,7 @@ function npcFace0(n, P) {
   if (/마교|마두|사교|혈교/.test(role)) return catArt(3, boss, sex);
   if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
   if (/포쾌|포졸|관병|관리|금의위|관원|군관|현령/.test(role)) return catArt(6, boss, sex);
-  if (/스님|승려|노승|비구니|사태|무승/.test(role)) return MONK(sex, boss);
+  if (/스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|승$/.test(role)) return MONK(sex, boss);
   if (/도사|도인|진인|도장/.test(role)) return sex === 'm' ? TAO_M(boss || (age >= 40 ? 1 : 0)) : TAO_F(boss);
   if (/왜구|낭인|새외|오랑캐/.test(role)) return catArt(8, boss, sex);
   const CR = { 상인: 'merchant', 객잔: 'cook', 숙수: 'cook', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
@@ -185,6 +187,48 @@ function npcFace0(n, P) {
   return civArt(age, sex, h % 3);
 }
 const MARTIAL_POOL = ['B31', 'B32', ...[0, 1, 2, 8, 9].flatMap(c => [0, 1].map(t => `C${pad(c * 3 + t + 1)}`))];
+
+// 소속·직업보다 실제 그림의 나이 단계와 성별을 먼저 지킨다.
+function compatibleArt(id, age, sex) {
+  const meta = window.PORTRAIT_META && PORTRAIT_META[id];
+  return hasArt(id) && !!meta && meta.sex === sex && faceStage(meta.age) === faceStage(age);
+}
+function rawPortrait(P) {
+  const id = rawPortraitCandidate(P);
+  return compatibleArt(id, P.age, P.sex) ? id : civArt(P.age, P.sex, P._wb ?? 1);
+}
+function npcAge(n, P) {
+  const role = n.role || '';
+  return n.age ?? (/아이|또래|소년|소녀|어린/.test(role) ? 12 : /노인|노파|노승|장로|늙은|할/.test(role) ? 65 : /정인|마음에 둔|배우자|혼약/.test((n.rels || []).join()) ? (P ? P.age : 25) : n.realm >= 4 ? 45 : 28);
+}
+function npcFace0(n, P) {
+  if (!n) return null;
+  const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm';
+  const ow = P && P.origin ? P.origin.wealth || 0 : 1;
+  const wb = n.family ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : 1;
+  const civilFamily = n.family && (n.martial === false || n.realm === 0);
+  const id = civilFamily ? careerArt(n.career, sex) : npcFaceCandidate(n, P);
+  if (compatibleArt(id, age, sex)) return id;
+  // 나이가 안 맞으면 같은 소속·같은 계열·무인 그림에서 나이와 성별이 맞는 것을 먼저 찾는다(무인이 범인 그림으로 떨어지지 않게)
+  const role = n.role || '';
+  if (!civilFamily && (n.realm >= 1 || n.fid || /복면|자객|살수|무사|검객|고수|마두|채주|두목|장수|협객|낭인/.test(role))) {
+    const ok = Object.keys(window.PORTRAIT_META || {}).filter(k => compatibleArt(k, age, sex));
+    const cat = k => /^C\d\d/.test(k) ? Math.floor((+k.slice(1, 3) - 1) / 3) : -1;
+    const tiers = [
+      n.fid ? ok.filter(k => k.startsWith(`F_${n.fid}_`)) : [],
+      id && cat(id) >= 0 ? ok.filter(k => cat(k) === cat(id)) : [],
+      /복면|자객|살수|암살/.test(role) ? ok.filter(k => cat(k) === 5) : [],
+      ok.filter(k => /^B3[12]/.test(k) || [0, 1, 2, 4, 5, 8, 9].includes(cat(k))),
+    ];
+    if (tiers[0].length) return tiers[0][hashStr(n.name || role) % tiers[0].length];
+    // 역할이 정한 그림(승려·도사·자객 등)이 나이 한 단계만 어긋나면 다른 계열로 바꾸기보다 그대로 쓴다
+    const m = id && window.PORTRAIT_META && PORTRAIT_META[id];
+    if (m && hasArt(id) && m.sex === sex && Math.abs(faceStage(m.age) - faceStage(age)) <= 1) return id;
+    const pool = tiers.slice(1).find(l => l.length);
+    if (pool) return pool[hashStr(n.name || role) % pool.length];
+  }
+  return civArt(age, sex, wb);
+}
 
 // ---------- 그림 주소 ----------
 const faceSrc = id => id ? `art/thumbs/${id}.webp` : '';
