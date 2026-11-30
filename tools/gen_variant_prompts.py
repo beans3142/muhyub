@@ -6,6 +6,8 @@ import json, random, sys
 sys.stdout.reconfigure(encoding='utf-8')
 roster = {r['id']: r for r in json.load(open('art/roster.json', encoding='utf-8'))}
 SLOTS = [f'A{k:02d}' for k in range(1, 19)] + ['B31', 'B32', 'C13', 'C14', 'C23', 'C28']
+# 2026-11-30 추가: 60생 집계에서 변형 없이 많이 쓰인 자리(art/TODO.md 3장)
+SLOTS += ['C29', 'C02', 'A20', 'A26', 'C08', 'C07', 'C15', 'A23', 'C01', 'B27']
 
 KID = dict(
     build=["skinny", "small and round", "tall for the age", "sturdy", "thin and bony", "chubby"],
@@ -15,7 +17,8 @@ KID = dict(
     expr=["shy and looking away", "grinning", "pouting", "serious and frowning", "curious with mouth open", "sulking"],
 )
 ADULT = dict(
-    build=["thin and lanky", "stocky and short", "tall and broad", "wiry", "heavy-set", "average build, slightly stooped", "lean and athletic"],
+    build=["thin and lanky", "stocky and short", "tall and broad", "wiry", "heavy-set", "average build, slightly stooped", "lean and athletic",
+           "very fat with a big round belly", "very tall and gangly", "short and squat", "hunched back", "barrel-chested", "frail and bony", "thick-necked and muscular", "pear-shaped with narrow shoulders"],
     face=["long narrow face", "round face", "square jaw", "sharp angular face", "flat broad face", "hollow-cheeked face", "oval face"],
     eye=["sleepy half-lidded eyes", "sharp narrow eyes", "big round eyes", "small deep-set eyes", "upturned fox-like eyes", "heavy-browed glaring eyes", "gentle drooping eyes"],
     mark=["a mole on the cheek", "freckles", "a small scar on the chin", "a crooked nose", "thick eyebrows", "a gap in the front teeth", "prominent ears", "pockmarked skin", "a split eyebrow", "a burn mark on the neck"],
@@ -49,6 +52,19 @@ def make(base_id, n):
     return {"id": f"{base_id}_{n}", "group": "V", "ko": f"{b['ko']} 변형{n}", "sex": b.get('sex'), "prompt": style + head + ': ' + desc2}
 
 
-out = [make(s, n) for s in SLOTS for n in (2, 3)]
+# 이미 있는 변형 프롬프트는 고치지 않는다(원래 그림의 프롬프트가 바뀌어도 이미 그린 변형과 어긋나지 않게)
+try:
+    old = {r['id']: r for r in json.load(open('art/roster_variants.json', encoding='utf-8'))}
+except FileNotFoundError:
+    old = {}
+# 자리별 변형 수(_2부터). 60생 집계의 쓰임 비율로 정했다(art/TODO.md 3장): 6% 이상 5장, 3~6% 4장, 1.5~3% 3장, 그 아래 2장
+COUNT = {'A14': 5, 'C29': 5, 'B31': 5, 'C02': 5, 'A20': 4, 'A26': 4, 'B32': 4, 'A07': 4, 'C08': 4, 'C07': 4,
+         'A04': 3, 'C15': 3, 'A08': 3, 'A17': 3, 'A23': 3, 'C13': 3, 'A18': 3, 'C01': 3, 'A10': 3, 'B27': 3}
+SLOTS += ['A30', 'B22', 'C25', 'A21', 'C19', 'A29', 'A24']
+out = []
+for s in SLOTS:
+    for n in range(2, 2 + COUNT.get(s, 2)):
+        i = f'{s}_{n}'
+        out.append(old.get(i) or make(s, n))
 json.dump(out, open('art/roster_variants.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(len(out)); print(out[0]['prompt'][out[0]['prompt'].index('Character'):]); print(out[-1]['prompt'][out[-1]['prompt'].index('Character'):])

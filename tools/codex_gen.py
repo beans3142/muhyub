@@ -16,7 +16,8 @@ CODEX = os.path.expanduser(r'~\.codex\.sandbox-bin\codex.exe')
 GEN = os.path.expanduser(r'~\.codex\generated_images')
 WORK = os.path.join(ROOT, '_workspace', 'codex_run')
 LEAD = 'Use your built-in image generation tool to create exactly one image, then stop. Do not write code or files. '
-REDO = {'A06', 'A10'}  # redrawn on 2026-11-30: A06 looked like a teenager, A10 looked like a boy
+# 다시 그릴 것(art/TODO.md 4장): 화면 캡처로 되살린 저해상도 11장, 성별이 애매한 C08f
+REDO = {'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A08', 'B11', 'B24', 'C01', 'C10', 'C08f'}
 
 sys.stdout.reconfigure(encoding='utf-8')
 stop = threading.Event()
@@ -25,9 +26,11 @@ lock = threading.Lock()
 
 def load_items():
     items = []
-    for f in ['roster_extra', 'roster_variants', 'roster_named', 'roster_fac', 'roster_genre']:
-        items += [(r['id'], r['prompt']) for r in json.load(open(os.path.join(ROOT, 'art', f + '.json'), encoding='utf-8'))]
+    # 순서: 다시 그릴 것 → 반대 성별 → 클리셰·직업 → 네임드 → 변형 → 세력 1·2차 → 장르
     items += [(r['id'], r['prompt']) for r in json.load(open(os.path.join(ROOT, 'art', 'roster.json'), encoding='utf-8')) if r['id'] in REDO]
+    for f in ['roster_extra', 'roster_more', 'roster_named', 'roster_variants', 'roster_fac', 'roster_fac2', 'roster_genre']:
+        if os.path.exists(os.path.join(ROOT, 'art', f + '.json')):
+            items += [(r['id'], r['prompt']) for r in json.load(open(os.path.join(ROOT, 'art', f + '.json'), encoding='utf-8'))]
     return items
 
 
@@ -36,7 +39,11 @@ SKIP = set(open(SKIP_FILE, encoding='utf-8').read().split()) if os.path.exists(S
 
 
 def done(i):
-    if i in SKIP or os.path.exists(os.path.join(OUT, i + '.png')):
+    if os.path.exists(os.path.join(OUT, i + '.png')):
+        return True
+    if i in REDO:
+        return False
+    if i in SKIP:
         return True
     return i not in REDO and os.path.exists(os.path.join(ROOT, 'art', 'chars', i + '.png'))
 
@@ -74,6 +81,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=3)
     ap.add_argument('--only')
     ap.add_argument('--start-at')
+    ap.add_argument('--retry', type=int, default=0, help='minutes to wait and retry after a usage limit')
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     if a.start_at:
@@ -85,10 +93,16 @@ def main():
     if a.only:
         keep = set(a.only.split(','))
         items = [x for x in items if x[0] in keep]
-    todo = [x for x in items if not done(x[0])]
-    log(f'start: {len(todo)} to make')
-    with cf.ThreadPoolExecutor(a.jobs) as ex:
-        list(ex.map(lambda x: run(*x), todo))
+    while True:
+        todo = [x for x in items if not done(x[0])]
+        log(f'start: {len(todo)} to make')
+        stop.clear()
+        with cf.ThreadPoolExecutor(a.jobs) as ex:
+            list(ex.map(lambda x: run(*x), todo))
+        if not stop.is_set() or not a.retry:
+            break
+        log(f'usage limit: retry in {a.retry} min')
+        time.sleep(a.retry * 60)
     left = [x[0] for x in items if not done(x[0])]
     log(f'end: {len(left)} left' + (': ' + ','.join(left) if left else ''))
 

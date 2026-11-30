@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 352장 중 181장 있음.
+전체 522장 중 220장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -143,7 +143,36 @@
 | C30m | 생업·수장·남 · head of a great merchant guild, 50 | 50 | 남 | 있음 |
 | B21f | 풍수가·여 · geomancer, 50 | 50 | 여 | 있음 |
 
-## 같은 자리의 다른 얼굴(_2, _3) (23/48)
+## 무림 클리셰·직업(D) (0/22)
+
+원본 `art/roster_more.json`
+
+| id | 설명 | 나이 | 성별 | 그림 |
+|---|---|---|---|---|
+| D01 | 낭인 검객·남 · wandering swordsman, 32 | 32 | 남 | 없음 |
+| D02 | 여협·여 · wandering swordswoman, 26 | 26 | 여 | 없음 |
+| D03 | 은거 고수·남 · reclusive old martial master, 74 | 74 | 남 | 없음 |
+| D04 | 은거 고수·여 · reclusive old martial mistress, 70 | 70 | 여 | 없음 |
+| D05 | 후기지수·남 · promising young martial artist, 19 | 19 | 남 | 없음 |
+| D06 | 후기지수·여 · promising young martial artist, 19 | 19 | 여 | 없음 |
+| D07 | 무관 관주·남 · owner of a small town martial school, 52 | 52 | 남 | 없음 |
+| D08 | 복면 무사·남 · masked fighter, about 30 | 30 | 남 | 없음 |
+| D09 | 복면 무사·여 · masked woman fighter, about 28 | 28 | 여 | 없음 |
+| D10 | 호탕한 의형·남 · hearty sworn-brother type, 38 | 38 | 남 | 없음 |
+| D11 | 거상·남 · great merchant, 62 | 62 | 남 | 없음 |
+| D12 | 흑점 거간·남 · black-market broker, 45 | 45 | 남 | 없음 |
+| D13 | 이야기꾼·남 · street storyteller, 58 | 58 | 남 | 없음 |
+| D14 | 집사·남 · steward of a wealthy household, 50 | 50 | 남 | 없음 |
+| D15 | 점소이·남 · inn waiter, 17 | 17 | 남 | 없음 |
+| D16 | 기녀·여 · courtesan musician of a pleasure house, 24 | 24 | 여 | 없음 |
+| D17 | 동영 낭인·남 · Japanese ronin swordsman, 34 | 34 | 남 | 없음 |
+| D18 | 동영 검객·여 · Japanese woman swordfighter, 27 | 27 | 여 | 없음 |
+| D19 | 해동 검객·남 · Korean swordsman from across the sea, 30 | 30 | 남 | 없음 |
+| D20 | 해동 검객·여 · Korean swordswoman from across the sea, 25 | 25 | 여 | 없음 |
+| D21 | 북해빙궁·남 · martial artist of the northern ice palace, 36 | 36 | 남 | 없음 |
+| D22 | 북해빙궁·여 · woman of the northern ice palace, 30 | 30 | 여 | 없음 |
+
+## 같은 자리의 다른 얼굴(_2, _3) (46/116)
 
 원본 `art/roster_variants.json`
 
@@ -157,48 +186,116 @@
 | A03_3 | 유년·남·부귀 변형3 · rich boy, 6 | 6 | 남 | 있음 |
 | A04_2 | 유년·여·빈천 변형2 · poor girl, 6 | 6 | 여 | 있음 |
 | A04_3 | 유년·여·빈천 변형3 · poor girl, 6 | 6 | 여 | 있음 |
+| A04_4 | 유년·여·빈천 변형4 · poor girl, 6 | 6 | 여 | 없음 |
 | A05_2 | 유년·여·평민 변형2 · commoner girl, 6 | 6 | 여 | 있음 |
 | A05_3 | 유년·여·평민 변형3 · commoner girl, 6 | 6 | 여 | 있음 |
 | A06_2 | 유년·여·부귀 변형2 · rich girl, 6 | 6 | 여 | 있음 |
 | A06_3 | 유년·여·부귀 변형3 · rich girl, 6 | 6 | 여 | 없음 |
-| A07_2 | 소년·남·빈천 변형2 · poor boy, 14 | 14 | 남 | 없음 |
-| A07_3 | 소년·남·빈천 변형3 · poor boy, 14 | 14 | 남 | 없음 |
-| A08_2 | 소년·남·평민 변형2 · commoner boy, 14 | 14 | 남 | 없음 |
-| A08_3 | 소년·남·평민 변형3 · commoner boy, 14 | 14 | 남 | 없음 |
-| A09_2 | 소년·남·부귀 변형2 · rich young master, 14 | 14 | 남 | 없음 |
-| A09_3 | 소년·남·부귀 변형3 · rich young master, 14 | 14 | 남 | 없음 |
-| A10_2 | 소년·여·빈천 변형2 · poor girl, 14 | 14 | 여 | 없음 |
-| A10_3 | 소년·여·빈천 변형3 · poor girl, 14 | 14 | 여 | 없음 |
-| A11_2 | 소년·여·평민 변형2 · commoner girl, 14 | 14 | 여 | 없음 |
-| A11_3 | 소년·여·평민 변형3 · commoner girl, 14 | 14 | 여 | 없음 |
-| A12_2 | 소년·여·부귀 변형2 · rich young lady, 14 | 14 | 여 | 없음 |
-| A12_3 | 소년·여·부귀 변형3 · rich young lady, 14 | 14 | 여 | 없음 |
+| A07_2 | 소년·남·빈천 변형2 · poor boy, 14 | 14 | 남 | 있음 |
+| A07_3 | 소년·남·빈천 변형3 · poor boy, 14 | 14 | 남 | 있음 |
+| A07_4 | 소년·남·빈천 변형4 · poor boy, 14 | 14 | 남 | 없음 |
+| A07_5 | 소년·남·빈천 변형5 · poor boy, 14 | 14 | 남 | 없음 |
+| A08_2 | 소년·남·평민 변형2 · commoner boy, 14 | 14 | 남 | 있음 |
+| A08_3 | 소년·남·평민 변형3 · commoner boy, 14 | 14 | 남 | 있음 |
+| A08_4 | 소년·남·평민 변형4 · commoner boy, 14 | 14 | 남 | 없음 |
+| A09_2 | 소년·남·부귀 변형2 · rich young master, 14 | 14 | 남 | 있음 |
+| A09_3 | 소년·남·부귀 변형3 · rich young master, 14 | 14 | 남 | 있음 |
+| A10_2 | 소년·여·빈천 변형2 · poor girl, 14 | 14 | 여 | 있음 |
+| A10_3 | 소년·여·빈천 변형3 · poor girl, 14 | 14 | 여 | 있음 |
+| A10_4 | 소년·여·빈천 변형4 · poor girl, 14 | 14 | 여 | 없음 |
+| A11_2 | 소년·여·평민 변형2 · commoner girl, 14 | 14 | 여 | 있음 |
+| A11_3 | 소년·여·평민 변형3 · commoner girl, 14 | 14 | 여 | 있음 |
+| A12_2 | 소년·여·부귀 변형2 · rich young lady, 14 | 14 | 여 | 있음 |
+| A12_3 | 소년·여·부귀 변형3 · rich young lady, 14 | 14 | 여 | 있음 |
 | A13_2 | 청년·남·빈천 변형2 · poor young man, 22 | 22 | 남 | 있음 |
 | A13_3 | 청년·남·빈천 변형3 · poor young man, 22 | 22 | 남 | 있음 |
 | A14_2 | 청년·남·평민 변형2 · commoner young man, 22 | 22 | 남 | 있음 |
 | A14_3 | 청년·남·평민 변형3 · commoner young man, 22 | 22 | 남 | 있음 |
+| A14_4 | 청년·남·평민 변형4 · commoner young man, 22 | 22 | 남 | 없음 |
+| A14_5 | 청년·남·평민 변형5 · commoner young man, 22 | 22 | 남 | 없음 |
+| A14_6 | 청년·남·평민 변형6 · commoner young man, 22 | 22 | 남 | 없음 |
 | A15_2 | 청년·남·부귀 변형2 · rich young lord, 22 | 22 | 남 | 있음 |
 | A15_3 | 청년·남·부귀 변형3 · rich young lord, 22 | 22 | 남 | 있음 |
 | A16_2 | 청년·여·빈천 변형2 · poor young woman, 22 | 22 | 여 | 있음 |
 | A16_3 | 청년·여·빈천 변형3 · poor young woman, 22 | 22 | 여 | 있음 |
 | A17_2 | 청년·여·평민 변형2 · commoner young woman, 22 | 22 | 여 | 있음 |
 | A17_3 | 청년·여·평민 변형3 · commoner young woman, 22 | 22 | 여 | 있음 |
+| A17_4 | 청년·여·평민 변형4 · commoner young woman, 22 | 22 | 여 | 없음 |
 | A18_2 | 청년·여·부귀 변형2 · noble young woman, 22 | 22 | 여 | 있음 |
 | A18_3 | 청년·여·부귀 변형3 · noble young woman, 22 | 22 | 여 | 있음 |
-| B31_2 | 표사·남 변형2 · escort guard, 40 | 40 | 남 | 없음 |
-| B31_3 | 표사·남 변형3 · escort guard, 40 | 40 | 남 | 없음 |
-| B32_2 | 무관·여 변형2 · martial school instructor, 35 | 35 | 여 | 없음 |
-| B32_3 | 무관·여 변형3 · martial school instructor, 35 | 35 | 여 | 없음 |
-| C13_2 | 흑도·제자 변형2 · bandit thug, 28 | 28 | 남 | 없음 |
-| C13_3 | 흑도·제자 변형3 · bandit thug, 28 | 28 | 남 | 없음 |
+| A18_4 | 청년·여·부귀 변형4 · noble young woman, 22 | 22 | 여 | 없음 |
+| B31_2 | 표사·남 변형2 · escort guard, 40 | 40 | 남 | 있음 |
+| B31_3 | 표사·남 변형3 · escort guard, 40 | 40 | 남 | 있음 |
+| B31_4 | 표사·남 변형4 · escort guard, 40 | 40 | 남 | 없음 |
+| B31_5 | 표사·남 변형5 · escort guard, 40 | 40 | 남 | 없음 |
+| B31_6 | 표사·남 변형6 · escort guard, 40 | 40 | 남 | 없음 |
+| B32_2 | 무관·여 변형2 · martial school instructor, 35 | 35 | 여 | 있음 |
+| B32_3 | 무관·여 변형3 · martial school instructor, 35 | 35 | 여 | 있음 |
+| B32_4 | 무관·여 변형4 · martial school instructor, 35 | 35 | 여 | 없음 |
+| B32_5 | 무관·여 변형5 · martial school instructor, 35 | 35 | 여 | 없음 |
+| C13_2 | 흑도·제자 변형2 · bandit thug, 28 | 28 | 남 | 있음 |
+| C13_3 | 흑도·제자 변형3 · bandit thug, 28 | 28 | 남 | 있음 |
+| C13_4 | 흑도·제자 변형4 · bandit thug, 28 | 28 | 남 | 없음 |
 | C14_2 | 흑도·고수 변형2 · river pirate captain (female), 38 | 38 | 여 | 없음 |
-| C14_3 | 흑도·고수 변형3 · river pirate captain (female), 38 | 38 | 여 | 없음 |
-| C23_2 | 도불·고수 변형2 · Shaolin warrior monk, 40 | 40 | 남 | 없음 |
-| C23_3 | 도불·고수 변형3 · Shaolin warrior monk, 40 | 40 | 남 | 없음 |
-| C28_2 | 생업·제자 변형2 · escort agency apprentice, 17 | 17 | 남 | 없음 |
-| C28_3 | 생업·제자 변형3 · escort agency apprentice, 17 | 17 | 남 | 없음 |
+| C14_3 | 흑도·고수 변형3 · river pirate captain (female), 38 | 38 | 여 | 있음 |
+| C23_2 | 도불·고수 변형2 · Shaolin warrior monk, 40 | 40 | 남 | 있음 |
+| C23_3 | 도불·고수 변형3 · Shaolin warrior monk, 40 | 40 | 남 | 있음 |
+| C28_2 | 생업·제자 변형2 · escort agency apprentice, 17 | 17 | 남 | 있음 |
+| C28_3 | 생업·제자 변형3 · escort agency apprentice, 17 | 17 | 남 | 있음 |
+| C29_2 | 생업·고수 변형2 · chief escort of a merchant guild, 45 | 45 | 남 | 없음 |
+| C29_3 | 생업·고수 변형3 · chief escort of a merchant guild, 45 | 45 | 남 | 없음 |
+| C29_4 | 생업·고수 변형4 · chief escort of a merchant guild, 45 | 45 | 남 | 없음 |
+| C29_5 | 생업·고수 변형5 · chief escort of a merchant guild, 45 | 45 | 남 | 없음 |
+| C29_6 | 생업·고수 변형6 · chief escort of a merchant guild, 45 | 45 | 남 | 없음 |
+| C02_2 | 구파일방·고수 변형2 · elder master of an orthodox sword sect, 55 | 55 | 남 | 없음 |
+| C02_3 | 구파일방·고수 변형3 · elder master of an orthodox sword sect, 55 | 55 | 남 | 없음 |
+| C02_4 | 구파일방·고수 변형4 · elder master of an orthodox sword sect, 55 | 55 | 남 | 없음 |
+| C02_5 | 구파일방·고수 변형5 · elder master of an orthodox sword sect, 55 | 55 | 남 | 없음 |
+| C02_6 | 구파일방·고수 변형6 · elder master of an orthodox sword sect, 55 | 55 | 남 | 없음 |
+| A20_2 | 장년·남·평민 변형2 · commoner middle-aged man, 42 | 42 | 남 | 없음 |
+| A20_3 | 장년·남·평민 변형3 · commoner middle-aged man, 42 | 42 | 남 | 없음 |
+| A20_4 | 장년·남·평민 변형4 · commoner middle-aged man, 42 | 42 | 남 | 없음 |
+| A20_5 | 장년·남·평민 변형5 · commoner middle-aged man, 42 | 42 | 남 | 없음 |
+| A26_2 | 노년·남·평민 변형2 · commoner old man, 68 | 68 | 남 | 없음 |
+| A26_3 | 노년·남·평민 변형3 · commoner old man, 68 | 68 | 남 | 없음 |
+| A26_4 | 노년·남·평민 변형4 · commoner old man, 68 | 68 | 남 | 없음 |
+| A26_5 | 노년·남·평민 변형5 · commoner old man, 68 | 68 | 남 | 없음 |
+| C08_2 | 연합·고수 변형2 · Martial Alliance enforcement captain, 40 | 40 | 남 | 없음 |
+| C08_3 | 연합·고수 변형3 · Martial Alliance enforcement captain, 40 | 40 | 남 | 없음 |
+| C08_4 | 연합·고수 변형4 · Martial Alliance enforcement captain, 40 | 40 | 남 | 없음 |
+| C08_5 | 연합·고수 변형5 · Martial Alliance enforcement captain, 40 | 40 | 남 | 없음 |
+| C07_2 | 연합·제자 변형2 · Martial Alliance patrol member, 25 | 25 | 남 | 없음 |
+| C07_3 | 연합·제자 변형3 · Martial Alliance patrol member, 25 | 25 | 남 | 없음 |
+| C07_4 | 연합·제자 변형4 · Martial Alliance patrol member, 25 | 25 | 남 | 없음 |
+| C07_5 | 연합·제자 변형5 · Martial Alliance patrol member, 25 | 25 | 남 | 없음 |
+| C15_2 | 흑도·수장 변형2 · greenwood bandit king, 45 | 45 | 남 | 없음 |
+| C15_3 | 흑도·수장 변형3 · greenwood bandit king, 45 | 45 | 남 | 없음 |
+| C15_4 | 흑도·수장 변형4 · greenwood bandit king, 45 | 45 | 남 | 없음 |
+| A23_2 | 장년·여·평민 변형2 · commoner middle-aged woman, 42 | 42 | 여 | 없음 |
+| A23_3 | 장년·여·평민 변형3 · commoner middle-aged woman, 42 | 42 | 여 | 없음 |
+| A23_4 | 장년·여·평민 변형4 · commoner middle-aged woman, 42 | 42 | 여 | 없음 |
+| C01_2 | 구파일방·제자 변형2 · young disciple of an orthodox sect (Taoist sword school), 17 | 17 | 남 | 없음 |
+| C01_3 | 구파일방·제자 변형3 · young disciple of an orthodox sect (Taoist sword school), 17 | 17 | 남 | 없음 |
+| C01_4 | 구파일방·제자 변형4 · young disciple of an orthodox sect (Taoist sword school), 17 | 17 | 남 | 없음 |
+| B27_2 | 의원·남 변형2 · physician, 55 | 55 | 남 | 없음 |
+| B27_3 | 의원·남 변형3 · physician, 55 | 55 | 남 | 없음 |
+| B27_4 | 의원·남 변형4 · physician, 55 | 55 | 남 | 없음 |
+| A30_2 | 노년·여·부귀 변형2 · grand matriarch, 68 | 68 | 여 | 없음 |
+| A30_3 | 노년·여·부귀 변형3 · grand matriarch, 68 | 68 | 여 | 없음 |
+| B22_2 | 선비·남 변형2 · scholar, 30 | 30 | 남 | 없음 |
+| B22_3 | 선비·남 변형3 · scholar, 30 | 30 | 남 | 없음 |
+| C25_2 | 새외·제자 변형2 · northern steppe rider, 20 | 20 | 남 | 없음 |
+| C25_3 | 새외·제자 변형3 · northern steppe rider, 20 | 20 | 남 | 없음 |
+| A21_2 | 장년·남·부귀 변형2 · wealthy middle-aged lord, 42 | 42 | 남 | 없음 |
+| A21_3 | 장년·남·부귀 변형3 · wealthy middle-aged lord, 42 | 42 | 남 | 없음 |
+| C19_2 | 관부·제자 변형2 · government constable, 30 | 30 | 남 | 없음 |
+| C19_3 | 관부·제자 변형3 · government constable, 30 | 30 | 남 | 없음 |
+| A29_2 | 노년·여·평민 변형2 · commoner old woman, 68 | 68 | 여 | 없음 |
+| A29_3 | 노년·여·평민 변형3 · commoner old woman, 68 | 68 | 여 | 없음 |
+| A24_2 | 장년·여·부귀 변형2 · wealthy matron, 42 | 42 | 여 | 없음 |
+| A24_3 | 장년·여·부귀 변형3 · wealthy matron, 42 | 42 | 여 | 없음 |
 
-## 네임드 인물(N 실존·전설, M 창작) (24/49)
+## 네임드 인물(N 실존·전설, M 창작) (40/49)
 
 원본 `art/roster_named.json`
 
@@ -229,23 +326,23 @@
 | M10 | 연무백 「취개」 (820~903) · old beggar who gathered the beggars, about 65 | 65 | 남 | 있음 |
 | M11 | 소교 「무영」 (800~870) · Tang-era assassin mistress, about 40 | 40 | 여 | 있음 |
 | M12 | 아흐람 「불꽃 사제」 (660~731) · Persian fire temple priest in Tang Chang-an, about 50 | 50 | 남 | 있음 |
-| M13 | 청허자 「낙화검선」 (1000~1080) · founding Taoist swordsman of a mountain sword sect, about 60 | 60 | 남 | 없음 |
-| M14 | 남궁휘 「창궁일검」 (1135~1210) · founder of a rich sword clan, about 45 | 45 | 남 | 없음 |
-| M15 | 당소소 「독봉」 (1085~1150) · poison and hidden-weapon clan matriarch, about 45 | 45 | 여 | 없음 |
-| M16 | 진무결 「무명검」 (1205~1279) · wandering swordsman who became the first alliance leader, about 35 | 35 | 남 | 없음 |
-| M17 | 정연 사태 (1190~1270) · Buddhist nun founder of a sword sect, about 60 | 60 | 여 | 없음 |
-| M18 | 사도천 「혈마」 (1190~1262) · blood cult master, about 50 | 50 | 남 | 없음 |
-| M19 | 은소한 「청의검」 (1300~1368) · early Taoist sword disciple of a mountain sect, about 30 | 30 | 여 | 없음 |
-| M20 | 상관위 「광명좌사」 (1310~1371) · fire cult envoy and rebel leader, about 45 | 45 | 남 | 없음 |
-| M21 | 카르마 「금강법왕」 (1270~1340) · Tibetan lama warrior favored by the Yuan court, about 55 | 55 | 남 | 없음 |
-| M22 | 방채운 「무쌍검」 (1360~1431) · veteran woman sword elder who led the vanguard against the demon cult, about 45 | 45 | 여 | 없음 |
-| M23 | 야율홍 「혈수교주」 (1345~1402) · Khitan-blooded leader of a demonic cult, about 50 | 50 | 남 | 없음 |
-| M24 | 서문란 「귀녀」 (1420~1495) · mastermind of a secret court society, about 40 | 40 | 여 | 없음 |
-| M25 | 혁무진 「천마」 (1452~1521) · self-proclaimed Heavenly Demon who leads the demonic cult, about 45 | 45 | 남 | 없음 |
-| M26 | 제갈운 「신산」 (1460~1530) · strategist of a scholar clan, about 50 | 50 | 남 | 없음 |
+| M13 | 청허자 「낙화검선」 (1000~1080) · founding Taoist swordsman of a mountain sword sect, about 60 | 60 | 남 | 있음 |
+| M14 | 남궁휘 「창궁일검」 (1135~1210) · founder of a rich sword clan, about 45 | 45 | 남 | 있음 |
+| M15 | 당소소 「독봉」 (1085~1150) · poison and hidden-weapon clan matriarch, about 45 | 45 | 여 | 있음 |
+| M16 | 진무결 「무명검」 (1205~1279) · wandering swordsman who became the first alliance leader, about 35 | 35 | 남 | 있음 |
+| M17 | 정연 사태 (1190~1270) · Buddhist nun founder of a sword sect, about 60 | 60 | 여 | 있음 |
+| M18 | 사도천 「혈마」 (1190~1262) · blood cult master, about 50 | 50 | 남 | 있음 |
+| M19 | 은소한 「청의검」 (1300~1368) · early Taoist sword disciple of a mountain sect, about 30 | 30 | 여 | 있음 |
+| M20 | 상관위 「광명좌사」 (1310~1371) · fire cult envoy and rebel leader, about 45 | 45 | 남 | 있음 |
+| M21 | 카르마 「금강법왕」 (1270~1340) · Tibetan lama warrior favored by the Yuan court, about 55 | 55 | 남 | 있음 |
+| M22 | 방채운 「무쌍검」 (1360~1431) · veteran woman sword elder who led the vanguard against the demon cult, about 45 | 45 | 여 | 있음 |
+| M23 | 야율홍 「혈수교주」 (1345~1402) · Khitan-blooded leader of a demonic cult, about 50 | 50 | 남 | 있음 |
+| M24 | 서문란 「귀녀」 (1420~1495) · mastermind of a secret court society, about 40 | 40 | 여 | 있음 |
+| M25 | 혁무진 「천마」 (1452~1521) · self-proclaimed Heavenly Demon who leads the demonic cult, about 45 | 45 | 남 | 있음 |
+| M26 | 제갈운 「신산」 (1460~1530) · strategist of a scholar clan, about 50 | 50 | 남 | 있음 |
 | M27 | 팽소령 「광도녀」 (1470~1538) · blade fighter woman of a saber clan, about 35 | 35 | 여 | 없음 |
-| M28 | 육청 「해검」 (1525~1590) · southern sea sword sect leader who fought pirates, about 45 | 45 | 남 | 없음 |
-| M29 | 사카키 효에 「귀검」 (1520~1566) · Japanese ronin swordsman among coastal pirates, about 35 | 35 | 남 | 없음 |
+| M28 | 육청 「해검」 (1525~1590) · southern sea sword sect leader who fought pirates, about 45 | 45 | 남 | 있음 |
+| M29 | 사카키 효에 「귀검」 (1520~1566) · Japanese ronin swordsman among coastal pirates, about 35 | 35 | 남 | 있음 |
 | M30 | 혈선고 (1560~1620) · blood cult priestess, about 40 but ageless | 40 | 여 | 없음 |
 | M31 | 혜명 「잿불」 (1650~1728) · warrior monk who escaped a burned temple, about 45 | 45 | 남 | 없음 |
 | M32 | 진소완 「비연」 (1690~1745) · secret society courier woman of the Qing era, about 25 | 25 | 여 | 없음 |
@@ -332,6 +429,93 @@
 | F_wudang_2f | 무당파·장로·여 · sect elder of a Taoist sect of Mount Wudang; blue Taoist robes with a yin-yang emblem, straight swords and horsetail whisks; a woman, 55 | 55 | 여 | 없음 |
 | F_wudang_3m | 무당파·수장·남 · sect leader of a Taoist sect of Mount Wudang; blue Taoist robes with a yin-yang emblem, straight swords and horsetail whisks; a man, 66 | 66 | 남 | 없음 |
 | F_wudang_3f | 무당파·수장·여 · sect leader of a Taoist sect of Mount Wudang; blue Taoist robes with a yin-yang emblem, straight swords and horsetail whisks; a woman, 58 | 58 | 여 | 없음 |
+
+## 세력 초상 2차(오대세가·마교 계열·혈교·동창) (0/80)
+
+원본 `art/roster_fac2.json`
+
+| id | 설명 | 나이 | 성별 | 그림 |
+|---|---|---|---|---|
+| F_namgung_0m | 남궁세가·말단·남 · branch-family retainer of the Namgung sword clan of Anhui, proud orthodox family; deep blue and silver clothing with a sky-and-sword crest, straight swords; a man, 22 | 22 | 남 | 없음 |
+| F_namgung_0f | 남궁세가·말단·여 · branch-family retainer of the Namgung sword clan of Anhui, proud orthodox family; deep blue and silver clothing with a sky-and-sword crest, straight swords; a woman, 20 | 20 | 여 | 없음 |
+| F_namgung_1m | 남궁세가·중간·남 · direct-line clan youth of the Namgung sword clan of Anhui, proud orthodox family; deep blue and silver clothing with a sky-and-sword crest, straight swords; a man, 34 | 34 | 남 | 없음 |
+| F_namgung_1f | 남궁세가·중간·여 · direct-line clan youth of the Namgung sword clan of Anhui, proud orthodox family; deep blue and silver clothing with a sky-and-sword crest, straight swords; a woman, 33 | 33 | 여 | 없음 |
+| F_namgung_2m | 남궁세가·장로급·남 · clan elder of the Namgung sword clan of Anhui, proud orthodox family; deep blue and silver clothing with a sky-and-sword crest, straight swords; a man, 63 | 63 | 남 | 없음 |
+| F_namgung_2f | 남궁세가·장로급·여 · clan elder of the Namgung sword clan of Anhui, proud orthodox family; deep blue and silver clothing with a sky-and-sword crest, straight swords; a woman, 63 | 63 | 여 | 없음 |
+| F_namgung_3m | 남궁세가·수장·남 · clan head of the Namgung sword clan of Anhui, proud orthodox family; deep blue and silver clothing with a sky-and-sword crest, straight swords; a man, 59 | 59 | 남 | 없음 |
+| F_namgung_3f | 남궁세가·수장·여 · clan head of the Namgung sword clan of Anhui, proud orthodox family; deep blue and silver clothing with a sky-and-sword crest, straight swords; a woman, 65 | 65 | 여 | 없음 |
+| F_murong_0m | 모용세가·말단·남 · branch-family retainer of the Murong clan of Liaodong with northern horse-riding roots; dark red and black clothing with fur trims, sabres and spears; a man, 21 | 21 | 남 | 없음 |
+| F_murong_0f | 모용세가·말단·여 · branch-family retainer of the Murong clan of Liaodong with northern horse-riding roots; dark red and black clothing with fur trims, sabres and spears; a woman, 20 | 20 | 여 | 없음 |
+| F_murong_1m | 모용세가·중간·남 · direct-line clan youth of the Murong clan of Liaodong with northern horse-riding roots; dark red and black clothing with fur trims, sabres and spears; a man, 32 | 32 | 남 | 없음 |
+| F_murong_1f | 모용세가·중간·여 · direct-line clan youth of the Murong clan of Liaodong with northern horse-riding roots; dark red and black clothing with fur trims, sabres and spears; a woman, 33 | 33 | 여 | 없음 |
+| F_murong_2m | 모용세가·장로급·남 · clan elder of the Murong clan of Liaodong with northern horse-riding roots; dark red and black clothing with fur trims, sabres and spears; a man, 54 | 54 | 남 | 없음 |
+| F_murong_2f | 모용세가·장로급·여 · clan elder of the Murong clan of Liaodong with northern horse-riding roots; dark red and black clothing with fur trims, sabres and spears; a woman, 59 | 59 | 여 | 없음 |
+| F_murong_3m | 모용세가·수장·남 · clan head of the Murong clan of Liaodong with northern horse-riding roots; dark red and black clothing with fur trims, sabres and spears; a man, 52 | 52 | 남 | 없음 |
+| F_murong_3f | 모용세가·수장·여 · clan head of the Murong clan of Liaodong with northern horse-riding roots; dark red and black clothing with fur trims, sabres and spears; a woman, 61 | 61 | 여 | 없음 |
+| F_zhuge_0m | 제갈세가·말단·남 · branch-family retainer of the Zhuge strategist clan; pale grey and white scholar-style robes with trigram patterns, feather fans and formation flags; a man, 18 | 18 | 남 | 없음 |
+| F_zhuge_0f | 제갈세가·말단·여 · branch-family retainer of the Zhuge strategist clan; pale grey and white scholar-style robes with trigram patterns, feather fans and formation flags; a woman, 19 | 19 | 여 | 없음 |
+| F_zhuge_1m | 제갈세가·중간·남 · direct-line clan youth of the Zhuge strategist clan; pale grey and white scholar-style robes with trigram patterns, feather fans and formation flags; a man, 31 | 31 | 남 | 없음 |
+| F_zhuge_1f | 제갈세가·중간·여 · direct-line clan youth of the Zhuge strategist clan; pale grey and white scholar-style robes with trigram patterns, feather fans and formation flags; a woman, 29 | 29 | 여 | 없음 |
+| F_zhuge_2m | 제갈세가·장로급·남 · clan elder of the Zhuge strategist clan; pale grey and white scholar-style robes with trigram patterns, feather fans and formation flags; a man, 56 | 56 | 남 | 없음 |
+| F_zhuge_2f | 제갈세가·장로급·여 · clan elder of the Zhuge strategist clan; pale grey and white scholar-style robes with trigram patterns, feather fans and formation flags; a woman, 66 | 66 | 여 | 없음 |
+| F_zhuge_3m | 제갈세가·수장·남 · clan head of the Zhuge strategist clan; pale grey and white scholar-style robes with trigram patterns, feather fans and formation flags; a man, 54 | 54 | 남 | 없음 |
+| F_zhuge_3f | 제갈세가·수장·여 · clan head of the Zhuge strategist clan; pale grey and white scholar-style robes with trigram patterns, feather fans and formation flags; a woman, 60 | 60 | 여 | 없음 |
+| F_peng_0m | 하북팽가·말단·남 · branch-family retainer of the Peng saber clan of Hebei, rough and powerful; dark brown and black clothing with a tiger crest, heavy broad sabers; a man, 18 | 18 | 남 | 없음 |
+| F_peng_0f | 하북팽가·말단·여 · branch-family retainer of the Peng saber clan of Hebei, rough and powerful; dark brown and black clothing with a tiger crest, heavy broad sabers; a woman, 20 | 20 | 여 | 없음 |
+| F_peng_1m | 하북팽가·중간·남 · direct-line clan youth of the Peng saber clan of Hebei, rough and powerful; dark brown and black clothing with a tiger crest, heavy broad sabers; a man, 31 | 31 | 남 | 없음 |
+| F_peng_1f | 하북팽가·중간·여 · direct-line clan youth of the Peng saber clan of Hebei, rough and powerful; dark brown and black clothing with a tiger crest, heavy broad sabers; a woman, 25 | 25 | 여 | 없음 |
+| F_peng_2m | 하북팽가·장로급·남 · clan elder of the Peng saber clan of Hebei, rough and powerful; dark brown and black clothing with a tiger crest, heavy broad sabers; a man, 58 | 58 | 남 | 없음 |
+| F_peng_2f | 하북팽가·장로급·여 · clan elder of the Peng saber clan of Hebei, rough and powerful; dark brown and black clothing with a tiger crest, heavy broad sabers; a woman, 55 | 55 | 여 | 없음 |
+| F_peng_3m | 하북팽가·수장·남 · clan head of the Peng saber clan of Hebei, rough and powerful; dark brown and black clothing with a tiger crest, heavy broad sabers; a man, 58 | 58 | 남 | 없음 |
+| F_peng_3f | 하북팽가·수장·여 · clan head of the Peng saber clan of Hebei, rough and powerful; dark brown and black clothing with a tiger crest, heavy broad sabers; a woman, 54 | 54 | 여 | 없음 |
+| F_tang_0m | 사천당가·말단·남 · branch-family retainer of the Tang clan of Sichuan, masters of poison and hidden weapons; dark green and black clothing, leather gloves, many pouches; a man, 18 | 18 | 남 | 없음 |
+| F_tang_0f | 사천당가·말단·여 · branch-family retainer of the Tang clan of Sichuan, masters of poison and hidden weapons; dark green and black clothing, leather gloves, many pouches; a woman, 21 | 21 | 여 | 없음 |
+| F_tang_1m | 사천당가·중간·남 · direct-line clan youth of the Tang clan of Sichuan, masters of poison and hidden weapons; dark green and black clothing, leather gloves, many pouches; a man, 31 | 31 | 남 | 없음 |
+| F_tang_1f | 사천당가·중간·여 · direct-line clan youth of the Tang clan of Sichuan, masters of poison and hidden weapons; dark green and black clothing, leather gloves, many pouches; a woman, 29 | 29 | 여 | 없음 |
+| F_tang_2m | 사천당가·장로급·남 · clan elder of the Tang clan of Sichuan, masters of poison and hidden weapons; dark green and black clothing, leather gloves, many pouches; a man, 67 | 67 | 남 | 없음 |
+| F_tang_2f | 사천당가·장로급·여 · clan elder of the Tang clan of Sichuan, masters of poison and hidden weapons; dark green and black clothing, leather gloves, many pouches; a woman, 65 | 65 | 여 | 없음 |
+| F_tang_3m | 사천당가·수장·남 · clan head of the Tang clan of Sichuan, masters of poison and hidden weapons; dark green and black clothing, leather gloves, many pouches; a man, 64 | 64 | 남 | 없음 |
+| F_tang_3f | 사천당가·수장·여 · clan head of the Tang clan of Sichuan, masters of poison and hidden weapons; dark green and black clothing, leather gloves, many pouches; a woman, 55 | 55 | 여 | 없음 |
+| F_mingjiao_0m | 명교·말단·남 · cult believer of the Ming Cult of fire worship; red and white robes with a flame emblem; a man, 17 | 17 | 남 | 없음 |
+| F_mingjiao_0f | 명교·말단·여 · cult believer of the Ming Cult of fire worship; red and white robes with a flame emblem; a woman, 19 | 19 | 여 | 없음 |
+| F_mingjiao_1m | 명교·중간·남 · cult warrior of the Ming Cult of fire worship; red and white robes with a flame emblem; a man, 32 | 32 | 남 | 없음 |
+| F_mingjiao_1f | 명교·중간·여 · cult warrior of the Ming Cult of fire worship; red and white robes with a flame emblem; a woman, 23 | 23 | 여 | 없음 |
+| F_mingjiao_2m | 명교·장로급·남 · cult protector-envoy of the Ming Cult of fire worship; red and white robes with a flame emblem; a man, 68 | 68 | 남 | 없음 |
+| F_mingjiao_2f | 명교·장로급·여 · cult protector-envoy of the Ming Cult of fire worship; red and white robes with a flame emblem; a woman, 65 | 65 | 여 | 없음 |
+| F_mingjiao_3m | 명교·수장·남 · cult master of the Ming Cult of fire worship; red and white robes with a flame emblem; a man, 59 | 59 | 남 | 없음 |
+| F_mingjiao_3f | 명교·수장·여 · cult master of the Ming Cult of fire worship; red and white robes with a flame emblem; a woman, 65 | 65 | 여 | 없음 |
+| F_riyue_0m | 광명성교·말단·남 · cult believer of the Sun-Moon Holy Cult; black robes with gold sun and silver moon emblems; a man, 21 | 21 | 남 | 없음 |
+| F_riyue_0f | 광명성교·말단·여 · cult believer of the Sun-Moon Holy Cult; black robes with gold sun and silver moon emblems; a woman, 20 | 20 | 여 | 없음 |
+| F_riyue_1m | 광명성교·중간·남 · cult warrior of the Sun-Moon Holy Cult; black robes with gold sun and silver moon emblems; a man, 27 | 27 | 남 | 없음 |
+| F_riyue_1f | 광명성교·중간·여 · cult warrior of the Sun-Moon Holy Cult; black robes with gold sun and silver moon emblems; a woman, 29 | 29 | 여 | 없음 |
+| F_riyue_2m | 광명성교·장로급·남 · cult protector-envoy of the Sun-Moon Holy Cult; black robes with gold sun and silver moon emblems; a man, 68 | 68 | 남 | 없음 |
+| F_riyue_2f | 광명성교·장로급·여 · cult protector-envoy of the Sun-Moon Holy Cult; black robes with gold sun and silver moon emblems; a woman, 53 | 53 | 여 | 없음 |
+| F_riyue_3m | 광명성교·수장·남 · cult master of the Sun-Moon Holy Cult; black robes with gold sun and silver moon emblems; a man, 63 | 63 | 남 | 없음 |
+| F_riyue_3f | 광명성교·수장·여 · cult master of the Sun-Moon Holy Cult; black robes with gold sun and silver moon emblems; a woman, 61 | 61 | 여 | 없음 |
+| F_demon_0m | 천마신교·말단·남 · cult believer of the Heavenly Demon Cult; black and crimson robes with a black flame crest, menacing; a man, 17 | 17 | 남 | 없음 |
+| F_demon_0f | 천마신교·말단·여 · cult believer of the Heavenly Demon Cult; black and crimson robes with a black flame crest, menacing; a woman, 22 | 22 | 여 | 없음 |
+| F_demon_1m | 천마신교·중간·남 · cult warrior of the Heavenly Demon Cult; black and crimson robes with a black flame crest, menacing; a man, 28 | 28 | 남 | 없음 |
+| F_demon_1f | 천마신교·중간·여 · cult warrior of the Heavenly Demon Cult; black and crimson robes with a black flame crest, menacing; a woman, 31 | 31 | 여 | 없음 |
+| F_demon_2m | 천마신교·장로급·남 · cult protector-envoy of the Heavenly Demon Cult; black and crimson robes with a black flame crest, menacing; a man, 52 | 52 | 남 | 없음 |
+| F_demon_2f | 천마신교·장로급·여 · cult protector-envoy of the Heavenly Demon Cult; black and crimson robes with a black flame crest, menacing; a woman, 65 | 65 | 여 | 없음 |
+| F_demon_3m | 천마신교·수장·남 · cult master of the Heavenly Demon Cult; black and crimson robes with a black flame crest, menacing; a man, 66 | 66 | 남 | 없음 |
+| F_demon_3f | 천마신교·수장·여 · cult master of the Heavenly Demon Cult; black and crimson robes with a black flame crest, menacing; a woman, 49 | 49 | 여 | 없음 |
+| F_blood_0m | 혈교·말단·남 · blood cult underling of the Blood Sect, a hidden cult of blood arts; dark red robes stained darker, pale skin; a man, 17 | 17 | 남 | 없음 |
+| F_blood_0f | 혈교·말단·여 · blood cult underling of the Blood Sect, a hidden cult of blood arts; dark red robes stained darker, pale skin; a woman, 18 | 18 | 여 | 없음 |
+| F_blood_1m | 혈교·중간·남 · blood cult enforcer of the Blood Sect, a hidden cult of blood arts; dark red robes stained darker, pale skin; a man, 29 | 29 | 남 | 없음 |
+| F_blood_1f | 혈교·중간·여 · blood cult enforcer of the Blood Sect, a hidden cult of blood arts; dark red robes stained darker, pale skin; a woman, 22 | 22 | 여 | 없음 |
+| F_blood_2m | 혈교·장로급·남 · blood cult elder of the Blood Sect, a hidden cult of blood arts; dark red robes stained darker, pale skin; a man, 64 | 64 | 남 | 없음 |
+| F_blood_2f | 혈교·장로급·여 · blood cult elder of the Blood Sect, a hidden cult of blood arts; dark red robes stained darker, pale skin; a woman, 52 | 52 | 여 | 없음 |
+| F_blood_3m | 혈교·수장·남 · blood cult master of the Blood Sect, a hidden cult of blood arts; dark red robes stained darker, pale skin; a man, 48 | 48 | 남 | 없음 |
+| F_blood_3f | 혈교·수장·여 · blood cult master of the Blood Sect, a hidden cult of blood arts; dark red robes stained darker, pale skin; a woman, 56 | 56 | 여 | 없음 |
+| F_dongchang_0m | 동창·말단·남 · junior depot agent of the Eastern Depot, the eunuch secret police of the Ming court; brown and gold official robes, black hats, spring sabres; a man, 17 | 17 | 남 | 없음 |
+| F_dongchang_0f | 동창·말단·여 · junior depot agent of the Eastern Depot, the eunuch secret police of the Ming court; brown and gold official robes, black hats, spring sabres; a woman, 21 | 21 | 여 | 없음 |
+| F_dongchang_1m | 동창·중간·남 · depot officer of the Eastern Depot, the eunuch secret police of the Ming court; brown and gold official robes, black hats, spring sabres; a man, 31 | 31 | 남 | 없음 |
+| F_dongchang_1f | 동창·중간·여 · depot officer of the Eastern Depot, the eunuch secret police of the Ming court; brown and gold official robes, black hats, spring sabres; a woman, 23 | 23 | 여 | 없음 |
+| F_dongchang_2m | 동창·장로급·남 · depot commander of the Eastern Depot, the eunuch secret police of the Ming court; brown and gold official robes, black hats, spring sabres; a man, 55 | 55 | 남 | 없음 |
+| F_dongchang_2f | 동창·장로급·여 · depot commander of the Eastern Depot, the eunuch secret police of the Ming court; brown and gold official robes, black hats, spring sabres; a woman, 60 | 60 | 여 | 없음 |
+| F_dongchang_3m | 동창·수장·남 · depot director of the Eastern Depot, the eunuch secret police of the Ming court; brown and gold official robes, black hats, spring sabres; a man, 60 | 60 | 남 | 없음 |
+| F_dongchang_3f | 동창·수장·여 · depot director of the Eastern Depot, the eunuch secret police of the Ming court; brown and gold official robes, black hats, spring sabres; a woman, 54 | 54 | 여 | 없음 |
 
 ## 장르 묶음(출신 아이·특성 어른·사건 배경) (0/60)
 

@@ -73,6 +73,7 @@ const C_FEMALE = new Set([6, 11, 14, 17, 22, 24, 26, 30]);
 const hasArt = id => !!(window.FAC_ART && FAC_ART.has(id));
 function artSex(id) {
   id = String(id).replace(/_\d$/, '');
+  if (window.PORTRAIT_META && PORTRAIT_META[id]) return PORTRAIT_META[id].sex;
   if (/^[CB]\d\d[mf]$/.test(id)) return id.slice(-1);
   if (id[0] === 'F') return id.slice(-1);
   if (id[0] === 'A') return ((+id.slice(1) - 1) % 6) >= 3 ? 'f' : 'm';
@@ -105,6 +106,9 @@ const TAO_F = t => t >= 2 ? 'C24' : t === 1 ? or_('C02f', 'B32') : or_('C01f', '
 function famArt(f, tier, sex, age) {
   const cat = CAT_C.indexOf(f.cat);
   if (f.id === 'gaibang') return tier >= 2 && sex === 'm' ? 'C03' : civArt(age, sex, 0);
+  // 동영·해동·북해빙궁은 새외 공용 그림(초원 기마병·서역 무희) 대신 전용 그림(D17~D22)
+  const FOREIGN = { dongying: 'D17', dongyingro: 'D17', haidongp: 'D19', bingung: 'D21' }[f.id];
+  if (FOREIGN) { const d = sex === 'm' ? FOREIGN : `D${pad(+FOREIGN.slice(1) + 1)}`; if (hasArt(d)) return d; }
   if (f.rel === '불') return MONK(sex, tier);
   if (MED_FAC.has(f.id) && tier < 2) return careerArt('doctor', sex);
   if (f.lad === 'assassin') return catArt(5, tier, sex);
@@ -185,6 +189,16 @@ function npcFaceCandidate(n, P) {
   if (OLD_ROLE.test(role) && !/무사|검객|고수|도사|도인|승|장로/.test(role)) return civArt(age, sex, roleWb(role));
   const CR = { 약재상: 'merchant', 상인: 'merchant', 객잔: 'cook', 숙수: 'cook', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 훈장: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
   for (const k in CR) if (role.includes(k)) { const b = careerArt(CR[k], sex); if (b) return b; }
+  // 무림 클리셰·직업 그림(D 묶음, art/roster_more.json). 그림이 아직 없으면 아래 원래 규칙으로 고른다
+  const D_ROLE = [
+    [/동영|왜구/, 'D17', 'D18'], [/해동/, 'D19', 'D20'], [/빙궁|북해/, 'D21', 'D22'],
+    [/은거|절대고수|떠돌이 고수|늙은 무인|노사부/, 'D03', 'D04'], [/무관 관주|관주|사범/, 'D07', null],
+    [/복면/, 'D08', 'D09'], [/의형|호탕/, 'D10', null], [/거상|상단의 주인|부호/, 'D11', null],
+    [/흑점|고리대금|거간/, 'D12', null], [/이야기꾼/, 'D13', null], [/사자|식객|집사|청지기/, 'D14', null],
+    [/점소이/, 'D15', null], [/기녀|기생|악사/, null, 'D16'],
+    [/맞수|사형|사매|사제|젊은 무사|세가의 젊은이|후기지수/, 'D05', 'D06'],
+  ];
+  for (const [re, m, f] of D_ROLE) if (re.test(role)) { const d = sex === 'm' ? m : f; if (d && hasArt(d)) return d; }
   // 표국: 표두·국주는 노련한 표두(C29), 표사는 남자면 표사(B31), 여자면 무관 사범(B32). 여자 표사에게 쉰 살 거상(C30)이 뜨던 문제
   if (/표두|국주/.test(role)) return sex === 'm' ? 'C29' : or_('C29f', 'B32');
   if (/표사/.test(role)) return sex === 'm' ? 'B31' : 'B32';
@@ -197,7 +211,7 @@ function npcFaceCandidate(n, P) {
 }
 // 소속 없는 무인 그림: 표사·무관 사범·무림맹 순찰·노련한 표두처럼 어느 세력 복장도 아닌 그림만 쓴다
 // (전에는 세가 도련님·초원 기마병·서역 무희까지 섞여 길에서 만난 무인이 새외인으로 나왔다)
-const MARTIAL_POOL = ['B31', 'B32', 'C07', 'C08', 'C29'];
+const MARTIAL_POOL = ['B31', 'B32', 'C07', 'C08', 'C29', 'D01', 'D02', 'D05', 'D06'].filter(id => !/^D/.test(id) || hasArt(id));
 
 // 소속·직업보다 실제 그림의 나이 단계와 성별을 먼저 지킨다.
 function compatibleArt(id, age, sex) {

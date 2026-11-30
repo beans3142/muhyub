@@ -5,9 +5,11 @@ const root = path.join(__dirname, '..');
 const GROUPS = [
   ['roster.json', '기본: 나이·형편(A), 생업(B), 세력 계열(C)'],
   ['roster_extra.json', '계열 그림의 반대 성별, 풍수가 여'],
+  ['roster_more.json', '무림 클리셰·직업(D)'],
   ['roster_variants.json', '같은 자리의 다른 얼굴(_2, _3)'],
   ['roster_named.json', '네임드 인물(N 실존·전설, M 창작)'],
   ['roster_fac.json', '세력 초상(F_세력_단성별, 단 0 삼대제자·1 일대이대·2 장로·3 수장)'],
+  ['roster_fac2.json', '세력 초상 2차(오대세가·마교 계열·혈교·동창)'],
   ['roster_genre.json', '장르 묶음(출신 아이·특성 어른·사건 배경)'],
 ];
 const has = id => fs.existsSync(path.join(root, 'art', 'chars', id + '.png'));

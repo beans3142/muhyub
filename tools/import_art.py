@@ -85,7 +85,9 @@ if '--gen-in' in sys.argv:
     done = []
     for f in sorted(glob.glob(os.path.join(GI, '*.png'))):
         i = os.path.basename(f)[:-4]
-        if i not in known or (has(i) and i not in REDO):
+        # 게임에 같은 id 그림이 있으면, Codex 결과가 그보다 새것일 때만 바꾼다(다시 그린 그림)
+        dst = os.path.join(ROOT, 'art', 'chars', i + '.png')
+        if i not in known or (os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(f)):
             continue
         im, transparent = crop(f)
         if not DRY:

@@ -780,6 +780,414 @@ window.PORTRAIT_META = {
   "age": 58,
   "sex": "f"
  },
+ "F_namgung_0m": {
+  "age": 22,
+  "sex": "m"
+ },
+ "F_namgung_0f": {
+  "age": 20,
+  "sex": "f"
+ },
+ "F_namgung_1m": {
+  "age": 34,
+  "sex": "m"
+ },
+ "F_namgung_1f": {
+  "age": 33,
+  "sex": "f"
+ },
+ "F_namgung_2m": {
+  "age": 63,
+  "sex": "m"
+ },
+ "F_namgung_2f": {
+  "age": 63,
+  "sex": "f"
+ },
+ "F_namgung_3m": {
+  "age": 59,
+  "sex": "m"
+ },
+ "F_namgung_3f": {
+  "age": 65,
+  "sex": "f"
+ },
+ "F_murong_0m": {
+  "age": 21,
+  "sex": "m"
+ },
+ "F_murong_0f": {
+  "age": 20,
+  "sex": "f"
+ },
+ "F_murong_1m": {
+  "age": 32,
+  "sex": "m"
+ },
+ "F_murong_1f": {
+  "age": 33,
+  "sex": "f"
+ },
+ "F_murong_2m": {
+  "age": 54,
+  "sex": "m"
+ },
+ "F_murong_2f": {
+  "age": 59,
+  "sex": "f"
+ },
+ "F_murong_3m": {
+  "age": 52,
+  "sex": "m"
+ },
+ "F_murong_3f": {
+  "age": 61,
+  "sex": "f"
+ },
+ "F_zhuge_0m": {
+  "age": 18,
+  "sex": "m"
+ },
+ "F_zhuge_0f": {
+  "age": 19,
+  "sex": "f"
+ },
+ "F_zhuge_1m": {
+  "age": 31,
+  "sex": "m"
+ },
+ "F_zhuge_1f": {
+  "age": 29,
+  "sex": "f"
+ },
+ "F_zhuge_2m": {
+  "age": 56,
+  "sex": "m"
+ },
+ "F_zhuge_2f": {
+  "age": 66,
+  "sex": "f"
+ },
+ "F_zhuge_3m": {
+  "age": 54,
+  "sex": "m"
+ },
+ "F_zhuge_3f": {
+  "age": 60,
+  "sex": "f"
+ },
+ "F_peng_0m": {
+  "age": 18,
+  "sex": "m"
+ },
+ "F_peng_0f": {
+  "age": 20,
+  "sex": "f"
+ },
+ "F_peng_1m": {
+  "age": 31,
+  "sex": "m"
+ },
+ "F_peng_1f": {
+  "age": 25,
+  "sex": "f"
+ },
+ "F_peng_2m": {
+  "age": 58,
+  "sex": "m"
+ },
+ "F_peng_2f": {
+  "age": 55,
+  "sex": "f"
+ },
+ "F_peng_3m": {
+  "age": 58,
+  "sex": "m"
+ },
+ "F_peng_3f": {
+  "age": 54,
+  "sex": "f"
+ },
+ "F_tang_0m": {
+  "age": 18,
+  "sex": "m"
+ },
+ "F_tang_0f": {
+  "age": 21,
+  "sex": "f"
+ },
+ "F_tang_1m": {
+  "age": 31,
+  "sex": "m"
+ },
+ "F_tang_1f": {
+  "age": 29,
+  "sex": "f"
+ },
+ "F_tang_2m": {
+  "age": 67,
+  "sex": "m"
+ },
+ "F_tang_2f": {
+  "age": 65,
+  "sex": "f"
+ },
+ "F_tang_3m": {
+  "age": 64,
+  "sex": "m"
+ },
+ "F_tang_3f": {
+  "age": 55,
+  "sex": "f"
+ },
+ "F_mingjiao_0m": {
+  "age": 17,
+  "sex": "m"
+ },
+ "F_mingjiao_0f": {
+  "age": 19,
+  "sex": "f"
+ },
+ "F_mingjiao_1m": {
+  "age": 32,
+  "sex": "m"
+ },
+ "F_mingjiao_1f": {
+  "age": 23,
+  "sex": "f"
+ },
+ "F_mingjiao_2m": {
+  "age": 68,
+  "sex": "m"
+ },
+ "F_mingjiao_2f": {
+  "age": 65,
+  "sex": "f"
+ },
+ "F_mingjiao_3m": {
+  "age": 59,
+  "sex": "m"
+ },
+ "F_mingjiao_3f": {
+  "age": 65,
+  "sex": "f"
+ },
+ "F_riyue_0m": {
+  "age": 21,
+  "sex": "m"
+ },
+ "F_riyue_0f": {
+  "age": 20,
+  "sex": "f"
+ },
+ "F_riyue_1m": {
+  "age": 27,
+  "sex": "m"
+ },
+ "F_riyue_1f": {
+  "age": 29,
+  "sex": "f"
+ },
+ "F_riyue_2m": {
+  "age": 68,
+  "sex": "m"
+ },
+ "F_riyue_2f": {
+  "age": 53,
+  "sex": "f"
+ },
+ "F_riyue_3m": {
+  "age": 63,
+  "sex": "m"
+ },
+ "F_riyue_3f": {
+  "age": 61,
+  "sex": "f"
+ },
+ "F_demon_0m": {
+  "age": 17,
+  "sex": "m"
+ },
+ "F_demon_0f": {
+  "age": 22,
+  "sex": "f"
+ },
+ "F_demon_1m": {
+  "age": 28,
+  "sex": "m"
+ },
+ "F_demon_1f": {
+  "age": 31,
+  "sex": "f"
+ },
+ "F_demon_2m": {
+  "age": 52,
+  "sex": "m"
+ },
+ "F_demon_2f": {
+  "age": 65,
+  "sex": "f"
+ },
+ "F_demon_3m": {
+  "age": 66,
+  "sex": "m"
+ },
+ "F_demon_3f": {
+  "age": 49,
+  "sex": "f"
+ },
+ "F_blood_0m": {
+  "age": 17,
+  "sex": "m"
+ },
+ "F_blood_0f": {
+  "age": 18,
+  "sex": "f"
+ },
+ "F_blood_1m": {
+  "age": 29,
+  "sex": "m"
+ },
+ "F_blood_1f": {
+  "age": 22,
+  "sex": "f"
+ },
+ "F_blood_2m": {
+  "age": 64,
+  "sex": "m"
+ },
+ "F_blood_2f": {
+  "age": 52,
+  "sex": "f"
+ },
+ "F_blood_3m": {
+  "age": 48,
+  "sex": "m"
+ },
+ "F_blood_3f": {
+  "age": 56,
+  "sex": "f"
+ },
+ "F_dongchang_0m": {
+  "age": 17,
+  "sex": "m"
+ },
+ "F_dongchang_0f": {
+  "age": 21,
+  "sex": "f"
+ },
+ "F_dongchang_1m": {
+  "age": 31,
+  "sex": "m"
+ },
+ "F_dongchang_1f": {
+  "age": 23,
+  "sex": "f"
+ },
+ "F_dongchang_2m": {
+  "age": 55,
+  "sex": "m"
+ },
+ "F_dongchang_2f": {
+  "age": 60,
+  "sex": "f"
+ },
+ "F_dongchang_3m": {
+  "age": 60,
+  "sex": "m"
+ },
+ "F_dongchang_3f": {
+  "age": 54,
+  "sex": "f"
+ },
+ "D01": {
+  "age": 32,
+  "sex": "m"
+ },
+ "D02": {
+  "age": 26,
+  "sex": "f"
+ },
+ "D03": {
+  "age": 74,
+  "sex": "m"
+ },
+ "D04": {
+  "age": 70,
+  "sex": "f"
+ },
+ "D05": {
+  "age": 19,
+  "sex": "m"
+ },
+ "D06": {
+  "age": 19,
+  "sex": "f"
+ },
+ "D07": {
+  "age": 52,
+  "sex": "m"
+ },
+ "D08": {
+  "age": 30,
+  "sex": "m"
+ },
+ "D09": {
+  "age": 28,
+  "sex": "f"
+ },
+ "D10": {
+  "age": 38,
+  "sex": "m"
+ },
+ "D11": {
+  "age": 62,
+  "sex": "m"
+ },
+ "D12": {
+  "age": 45,
+  "sex": "m"
+ },
+ "D13": {
+  "age": 58,
+  "sex": "m"
+ },
+ "D14": {
+  "age": 50,
+  "sex": "m"
+ },
+ "D15": {
+  "age": 17,
+  "sex": "m"
+ },
+ "D16": {
+  "age": 24,
+  "sex": "f"
+ },
+ "D17": {
+  "age": 34,
+  "sex": "m"
+ },
+ "D18": {
+  "age": 27,
+  "sex": "f"
+ },
+ "D19": {
+  "age": 30,
+  "sex": "m"
+ },
+ "D20": {
+  "age": 25,
+  "sex": "f"
+ },
+ "D21": {
+  "age": 36,
+  "sex": "m"
+ },
+ "D22": {
+  "age": 30,
+  "sex": "f"
+ },
  "N01": {
   "age": 65,
   "sex": "m"
@@ -1008,6 +1416,10 @@ window.PORTRAIT_META = {
   "age": 6,
   "sex": "f"
  },
+ "A04_4": {
+  "age": 6,
+  "sex": "f"
+ },
  "A05_2": {
   "age": 6,
   "sex": "f"
@@ -1032,11 +1444,23 @@ window.PORTRAIT_META = {
   "age": 14,
   "sex": "m"
  },
+ "A07_4": {
+  "age": 14,
+  "sex": "m"
+ },
+ "A07_5": {
+  "age": 14,
+  "sex": "m"
+ },
  "A08_2": {
   "age": 14,
   "sex": "m"
  },
  "A08_3": {
+  "age": 14,
+  "sex": "m"
+ },
+ "A08_4": {
   "age": 14,
   "sex": "m"
  },
@@ -1053,6 +1477,10 @@ window.PORTRAIT_META = {
   "sex": "f"
  },
  "A10_3": {
+  "age": 14,
+  "sex": "f"
+ },
+ "A10_4": {
   "age": 14,
   "sex": "f"
  },
@@ -1088,6 +1516,18 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "m"
  },
+ "A14_4": {
+  "age": 22,
+  "sex": "m"
+ },
+ "A14_5": {
+  "age": 22,
+  "sex": "m"
+ },
+ "A14_6": {
+  "age": 22,
+  "sex": "m"
+ },
  "A15_2": {
   "age": 22,
   "sex": "m"
@@ -1112,11 +1552,19 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "f"
  },
+ "A17_4": {
+  "age": 22,
+  "sex": "f"
+ },
  "A18_2": {
   "age": 22,
   "sex": "f"
  },
  "A18_3": {
+  "age": 22,
+  "sex": "f"
+ },
+ "A18_4": {
   "age": 22,
   "sex": "f"
  },
@@ -1128,6 +1576,18 @@ window.PORTRAIT_META = {
   "age": 40,
   "sex": "m"
  },
+ "B31_4": {
+  "age": 40,
+  "sex": "m"
+ },
+ "B31_5": {
+  "age": 40,
+  "sex": "m"
+ },
+ "B31_6": {
+  "age": 40,
+  "sex": "m"
+ },
  "B32_2": {
   "age": 35,
   "sex": "f"
@@ -1136,11 +1596,23 @@ window.PORTRAIT_META = {
   "age": 35,
   "sex": "f"
  },
+ "B32_4": {
+  "age": 35,
+  "sex": "f"
+ },
+ "B32_5": {
+  "age": 35,
+  "sex": "f"
+ },
  "C13_2": {
   "age": 28,
   "sex": "m"
  },
  "C13_3": {
+  "age": 28,
+  "sex": "m"
+ },
+ "C13_4": {
   "age": 28,
   "sex": "m"
  },
@@ -1167,5 +1639,213 @@ window.PORTRAIT_META = {
  "C28_3": {
   "age": 17,
   "sex": "m"
+ },
+ "C29_2": {
+  "age": 45,
+  "sex": "m"
+ },
+ "C29_3": {
+  "age": 45,
+  "sex": "m"
+ },
+ "C29_4": {
+  "age": 45,
+  "sex": "m"
+ },
+ "C29_5": {
+  "age": 45,
+  "sex": "m"
+ },
+ "C29_6": {
+  "age": 45,
+  "sex": "m"
+ },
+ "C02_2": {
+  "age": 55,
+  "sex": "m"
+ },
+ "C02_3": {
+  "age": 55,
+  "sex": "m"
+ },
+ "C02_4": {
+  "age": 55,
+  "sex": "m"
+ },
+ "C02_5": {
+  "age": 55,
+  "sex": "m"
+ },
+ "C02_6": {
+  "age": 55,
+  "sex": "m"
+ },
+ "A20_2": {
+  "age": 42,
+  "sex": "m"
+ },
+ "A20_3": {
+  "age": 42,
+  "sex": "m"
+ },
+ "A20_4": {
+  "age": 42,
+  "sex": "m"
+ },
+ "A20_5": {
+  "age": 42,
+  "sex": "m"
+ },
+ "A26_2": {
+  "age": 68,
+  "sex": "m"
+ },
+ "A26_3": {
+  "age": 68,
+  "sex": "m"
+ },
+ "A26_4": {
+  "age": 68,
+  "sex": "m"
+ },
+ "A26_5": {
+  "age": 68,
+  "sex": "m"
+ },
+ "C08_2": {
+  "age": 40,
+  "sex": "m"
+ },
+ "C08_3": {
+  "age": 40,
+  "sex": "m"
+ },
+ "C08_4": {
+  "age": 40,
+  "sex": "m"
+ },
+ "C08_5": {
+  "age": 40,
+  "sex": "m"
+ },
+ "C07_2": {
+  "age": 25,
+  "sex": "m"
+ },
+ "C07_3": {
+  "age": 25,
+  "sex": "m"
+ },
+ "C07_4": {
+  "age": 25,
+  "sex": "m"
+ },
+ "C07_5": {
+  "age": 25,
+  "sex": "m"
+ },
+ "C15_2": {
+  "age": 45,
+  "sex": "m"
+ },
+ "C15_3": {
+  "age": 45,
+  "sex": "m"
+ },
+ "C15_4": {
+  "age": 45,
+  "sex": "m"
+ },
+ "A23_2": {
+  "age": 42,
+  "sex": "f"
+ },
+ "A23_3": {
+  "age": 42,
+  "sex": "f"
+ },
+ "A23_4": {
+  "age": 42,
+  "sex": "f"
+ },
+ "C01_2": {
+  "age": 17,
+  "sex": "m"
+ },
+ "C01_3": {
+  "age": 17,
+  "sex": "m"
+ },
+ "C01_4": {
+  "age": 17,
+  "sex": "m"
+ },
+ "B27_2": {
+  "age": 55,
+  "sex": "m"
+ },
+ "B27_3": {
+  "age": 55,
+  "sex": "m"
+ },
+ "B27_4": {
+  "age": 55,
+  "sex": "m"
+ },
+ "A30_2": {
+  "age": 68,
+  "sex": "f"
+ },
+ "A30_3": {
+  "age": 68,
+  "sex": "f"
+ },
+ "B22_2": {
+  "age": 30,
+  "sex": "m"
+ },
+ "B22_3": {
+  "age": 30,
+  "sex": "m"
+ },
+ "C25_2": {
+  "age": 20,
+  "sex": "m"
+ },
+ "C25_3": {
+  "age": 20,
+  "sex": "m"
+ },
+ "A21_2": {
+  "age": 42,
+  "sex": "m"
+ },
+ "A21_3": {
+  "age": 42,
+  "sex": "m"
+ },
+ "C19_2": {
+  "age": 30,
+  "sex": "m"
+ },
+ "C19_3": {
+  "age": 30,
+  "sex": "m"
+ },
+ "A29_2": {
+  "age": 68,
+  "sex": "f"
+ },
+ "A29_3": {
+  "age": 68,
+  "sex": "f"
+ },
+ "A24_2": {
+  "age": 42,
+  "sex": "f"
+ },
+ "A24_3": {
+  "age": 42,
+  "sex": "f"
  }
 };
