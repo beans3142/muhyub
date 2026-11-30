@@ -160,7 +160,7 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
-  <button class="go" id="goBtn">태어나기</button><button class="start-settings" id="startSettings">시작 설정</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
+  <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
   <div class="unls" id="unls"></div><p class="mut" id="past"></p>
 </section>
 <section id="life" class="hide">
@@ -404,9 +404,9 @@ function showCustom() {
   };
   customDialog.showModal();
 }
-$('startSettings').onclick = showCustom;
+// 시작 설정은 화면에 드러내지 않는다(사용자 결정 2026-11-30): [ 키로만 연다
 document.addEventListener('keydown', e => {
-  if (e.code === 'BracketLeft' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); if (customDialog.open) customDialog.close(); else showCustom(); }
+  if ((e.code === 'BracketLeft' || e.key === '[' || e.key === '「') && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); if (customDialog.open) customDialog.close(); else showCustom(); }
 });
 function clash() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

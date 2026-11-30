@@ -19,7 +19,8 @@ for (const [pathname, search, hash, expected] of [
   const resolved = new URL('data/factions.js', 'https://example.com' + (redirected || pathname));
   if (pathname.startsWith('/muhyub')) assert.equal(resolved.pathname, '/muhyub/data/factions.js');
 }
-assert(html.includes('id="startSettings"'), 'start settings must have a visible entry');
-assert(html.includes("$('startSettings').onclick = showCustom"), 'start settings must open the existing dialog');
+// 시작 설정은 숨긴다: 보이는 버튼·안내 없이 [ 키로만 연다(사용자 결정 2026-11-30)
+assert(!html.includes('id="startSettings"') && !/>\s*시작 설정\s*</.test(html.replace(/<h2>시작 설정<\/h2>/, '')), 'start settings must have no visible entry');
+assert(/e\.code === 'BracketLeft'[\s\S]{0,200}showCustom\(\)/.test(html), 'the [ key must open the start settings dialog');
 assert(html.includes('role="switch"'), 'unlocked options must be keyboard-accessible controls');
-console.log('startup: 4 URL cases, visible settings, accessible option controls passed');
+console.log('startup: 4 URL cases, hidden settings via [, accessible option controls passed');
