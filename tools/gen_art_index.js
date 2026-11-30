@@ -1,0 +1,31 @@
+// art/INDEX.md를 만든다: 초상 id마다 누구인지(한국어 설명·나이·성별), 그림 파일이 있는지.
+// 원본은 art/roster*.json이다. 그림을 넣거나 로스터를 고친 뒤 `node tools/gen_art_index.js`를 다시 돌린다.
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+const GROUPS = [
+  ['roster.json', '기본: 나이·형편(A), 생업(B), 세력 계열(C)'],
+  ['roster_extra.json', '계열 그림의 반대 성별, 풍수가 여'],
+  ['roster_variants.json', '같은 자리의 다른 얼굴(_2, _3)'],
+  ['roster_named.json', '네임드 인물(N 실존·전설, M 창작)'],
+  ['roster_fac.json', '세력 초상(F_세력_단성별, 단 0 삼대제자·1 일대이대·2 장로·3 수장)'],
+  ['roster_genre.json', '장르 묶음(출신 아이·특성 어른·사건 배경)'],
+];
+const has = id => fs.existsSync(path.join(root, 'art', 'chars', id + '.png'));
+const ageOf = r => r.age ?? (Number(((r.prompt || '').split('Character (')[1] || '').match(/(\d{1,3})(?: years old)?(?=\s*[:,]|\s+but)/)?.[1]) || '');
+const sexOf = r => ({ male: '남', female: '여', m: '남', f: '여' })[r.sex] || (/\(a (?:woman|girl)\)/.test(r.prompt || '') ? '여' : /\(a (?:man|boy)\)/.test(r.prompt || '') ? '남' : '');
+const lookOf = r => { const p = r.prompt || ''; const m = p.match(/Character \([^)]*\): ([^:]*)/) || p.match(/Character \([^)]*\)[^:]*: ([^,.]*)/) || p.match(/(?:Background|Scene)[^:]*: ([^,.]*)/i); return m ? m[1].trim() : ''; };
+const out = ['# 초상 그림 목록', '', '`node tools/gen_art_index.js`가 `art/roster*.json`에서 만든다. 손으로 고치지 않는다.', '',
+  '그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.', ''];
+let total = 0, made = 0;
+for (const [file, title] of GROUPS) {
+  const p = path.join(root, 'art', file);
+  if (!fs.existsSync(p)) continue;
+  const rows = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const n = rows.filter(r => has(r.id)).length; total += rows.length; made += n;
+  out.push(`## ${title} (${n}/${rows.length})`, '', `원본 \`art/${file}\``, '', '| id | 설명 | 나이 | 성별 | 그림 |', '|---|---|---|---|---|');
+  for (const r of rows) out.push(`| ${r.id} | ${(r.ko || r.trait || r.kind || '').replace(/\|/g, '/')} · ${lookOf(r).replace(/\|/g, '/')} | ${ageOf(r)} | ${sexOf(r)} | ${has(r.id) ? '있음' : '없음'} |`);
+  out.push('');
+}
+out.splice(6, 0, `전체 ${total}장 중 ${made}장 있음.`, '');
+fs.writeFileSync(path.join(root, 'art', 'INDEX.md'), out.join('\n'));
+console.log(`art/INDEX.md: ${made}/${total}`);
