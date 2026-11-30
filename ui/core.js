@@ -288,14 +288,14 @@ const Game = {
         ans = this.auto ? (q.input ? null : Math.floor(Math.random() * q.options.length)) : D && D.st === 'res' && !D.done ? (D.done = true, 0) : await hooks.onAsk(q, face);
         if (this.run !== run) return;
         if (this.auto && hooks.onAuto) hooks.onAuto(q, ans);
-        r = gen.next(ans);
+        P.fxNotes = []; r = gen.next(ans); const notes = P.fxNotes.slice();
         // 다음 멈춤까지 엔진을 돌린 뒤 무엇이 바뀌었는지 센다
         if (hooks.onResult && !(r.value && r.value.ask)) {
           const lines = allLines(P).slice(from).filter(l => l.cls !== 'pick' && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim());
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (!lines.length && !deltas.length) continue; // 그냥 지나친 선택은 결과 카드를 띄우지 않는다
-          if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines, deltas, face, month: q.month });
+          if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines, deltas, notes, face, month: q.month });
           else if (hooks.onAutoResult) hooks.onAutoResult({ title: q.ask, pick, lines, deltas, face });
         }
         continue;

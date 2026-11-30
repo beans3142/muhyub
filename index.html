@@ -63,6 +63,9 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .resb .k{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.12em}
 .resb .big{font-family:"Gowun Batang",serif;font-size:21px;font-weight:700;margin:2px 0 4px}
 .resb .rs{margin:8px 0 10px}
+.resb .pickl{font-size:14px;color:var(--ink2);margin-top:4px}.resb .judge{display:inline-block;margin:6px 0 2px;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:10px;background:#e3f0ea;color:var(--jade)}.resb .judge.b{background:#f7e2de;color:var(--red)}
+.whys{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:5px}.whys li{display:grid;grid-template-columns:76px auto 1fr;gap:10px;align-items:baseline;font-size:14px;padding:5px 10px;border-radius:6px;background:#eef5f0}.whys li.b{background:#fbecea}.whys li b{font-size:13px;color:var(--jade)}.whys li.b b{color:var(--red)}.whys li small{color:#7b6d58;font-size:12.5px}
+.resb .later{font-size:12.5px;color:#7b6d58;margin:-4px 0 12px}
 .resb button{border:0;background:var(--ink);color:#fff;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:14px}
 /* 정보 쪽 */
 .info{display:flex;flex-direction:column;min-height:0;background:#fff}
@@ -201,6 +204,24 @@ function sceneState(P, current) {
   const face = current && (current.face || current.r && current.r.face) || portrait(P);
   return { kind: current ? current.type : 'story', face, people: faces, lines: visible };
 }
+// 결과 한눈에(12단계 보강): 고른 것 → 판정 → 무엇이 바뀌었고 왜 바뀌었나. 이 선택과 상관없이 그사이 해가 바뀌며 자란 것은 따로 묶는다
+const STAT_KEYS = new Set(Object.values(L.BRANCH).flat().map(x => x[0]));
+function resultWhy(r, head) {
+  const notes = r.notes || [], judge = notes.find(n => n.judge), used = new Set();
+  const why = d => { const n = notes.find((x, i) => !x.judge && !used.has(i) && x.k === d.k); if (n) { used.add(notes.indexOf(n)); return n.why; } return null; };
+  const rows = [], later = [];
+  for (const d of r.deltas) {
+    const w = why(d);
+    if (!w && STAT_KEYS.has(d.k)) { later.push(d); continue; }
+    rows.push({ k: d.k, v: d.v, good: d.good, why: w });
+  }
+  notes.forEach((n, i) => { if (!n.judge && !used.has(i) && n.v && !STAT_KEYS.has(n.k) && !rows.some(x => x.k === n.k)) rows.push({ k: n.k, v: n.v, good: !/사\(邪\)/.test(n.v), why: n.why }); });
+  const grownByChoice = notes.filter(n => STAT_KEYS.has(n.k) && !r.deltas.some(d => d.k === n.k));
+  for (const n of grownByChoice) if (!rows.some(x => x.k === n.k)) rows.push({ k: n.k, v: '조금 단련됨', good: true, why: n.why });
+  return `<div class="pickl">▸ ${esc(r.pick)}</div>${judge ? `<div class="judge ${judge.good ? 'g' : 'b'}">${esc(judge.v)}</div>` : ''}<div class="big">${head}</div>
+    ${rows.length ? `<ul class="whys">${rows.map(x => `<li class="${x.good ? 'g' : 'b'}"><b>${esc(x.k)}</b><span>${esc(x.v)}</span>${x.why ? `<small>← ${esc(x.why)}</small>` : ''}</li>`).join('')}</ul>` : ''}
+    ${later.length ? `<div class="later">그사이 수련과 세월로: ${later.map(d => `${esc(d.k)} ${esc(d.v)}`).join(', ')}</div>` : ''}`;
+}
 function story() {
   const P = P_(), fm = faceMap(P);
   $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span><button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>`;
@@ -235,8 +256,7 @@ function story() {
   } else if (cur && cur.type === 'res') {
     const r = cur.r, good = r.lines.some(l => l.cls === 'ok') || r.deltas.some(d => d.good), bad = r.lines.some(l => l.cls === 'ng') || r.deltas.some(d => !d.good);
     const head = (r.lines.find(l => l.cls === 'ok' || l.cls === 'ng' || l.cls === 'big') || r.lines[0] || { t: '지나갔다.' }).t;
-    h += `<div class="resb ${good && !bad ? '' : bad && !good ? 'ng' : 'mid'}"><div class="k">${esc(r.title)} · ${esc(r.pick)}</div><div class="big">${head}</div>
-      ${r.deltas.length ? `<div class="rs">${r.deltas.map(d => `<span class="${d.good ? '' : 'b'}">${esc(d.k)} ${esc(d.v)}</span>`).join('')}</div>` : ''}<button id="contBtn">계속 <kbd>Space</kbd></button></div>`;
+    h += `<div class="resb ${good && !bad ? '' : bad && !good ? 'ng' : 'mid'}"><div class="k">${esc(r.title)}</div>${resultWhy(r, head)}<button id="contBtn">계속 <kbd>Space</kbd></button></div>`;
   }
   const fd = $('feed');
   const box = document.createElement('div'); box.innerHTML = h;

@@ -316,9 +316,9 @@ function wuwei(P, state = 1) {
   const m = mainArt(P), w = KIND_W[m ? m.def.k : '맨몸'] || KIND_W.맨몸;
   let body = 1; BR5.forEach((b, i) => body += w[i] * (branchBase(P, b) - 100) / 200); body = clamp(body, 0.7, 1.4);
   const weapon = [1, 1.1, 1.25, 1.5][P.weapon] || 1;
-  const hurt = [1, 0.85, 0.6, 0.3][P.hurt];
+  const hurt = 1; // 부상은 아래 woundMul로 따로 곱한다(경지가 높아도 줄지 않게)
   const ext = clamp(body * (P.realm < 3 ? Math.min(1.1, weapon) : weapon) * hurt * state, 0.3, 2);
-  return BASEV[P.realm] * st * muhak(P) * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]);
+  return BASEV[P.realm] * st * muhak(P) * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * woundMul(P);
 }
 LIFE.wuwei = wuwei;
 // 경지 다섯 축(시트용)
@@ -424,6 +424,17 @@ function winP(P, a, b, mul = 1, tilt = 1, hiRealm) {
   const S = SLOPE[hiRealm != null ? hiRealm : P.realm];
   return 1 / (1 + Math.pow(b / Math.max(0.01, a * mul), S * tilt));
 }
+// 싸움 속의 깨달음: 힘겨운 싸움(간신히 이김·뒤집기·윗 경지 상대·졌지만 살아남음)일수록 잘 온다. 무공이 없어도 온다
+function combatInsight(P, n, stage, reversal, opts) {
+  if (P.enl >= 5) return;
+  const base = reversal ? 0.3 : stage === '신승' ? 0.1 : n.realm > P.realm ? 0.08 : stage === '패' ? 0.05 : stage === '대패' ? 0.04 : 0.015;
+  const p = base * (opts.spar ? 0.5 : 1) * (0.5 + P.apt.오성 / 90) * Math.pow(0.62, P.enl) * mulOf(P, 'enlight');
+  if (P.R() >= p) return;
+  P.enl++; P.trigger = 2;
+  say(P, `${pk(P, ['칼날이 스치는 찰나, 상대의 움직임이 느리게 보였다.', '피를 흘리며 버티던 중에 머릿속이 문득 맑아졌다.', '맞부딪친 기운 사이로 길 하나가 보였다.'])} 싸움 속에서 깨달음이 왔다 — <b>${ENL[P.enl]}</b>.`, 'big');
+  P.events.push(`${P.age}세에 싸움 속에서 ${ENL[P.enl]}에 이르렀다`);
+  (P.fxNotes || (P.fxNotes = [])).push({ k: '깨달음', v: ENL[P.enl], why: `${n.name}과의 ${reversal ? '뒤집힌 ' : ''}싸움에서`, good: true });
+}
 const RESOLVE = { 신중: [0.95, 1.15], 평상: [1, 1], 사생결단: [1.1, 0.8], 동귀어진: [1.25, 0.6] };
 // 싸움(1단계 6장): 결과 단계와 부상·죽음
 function* fight(P, n, opts = {}) {
@@ -443,12 +454,20 @@ function* fight(P, n, opts = {}) {
   const outer = fxAll(P, 'outer').flat().reduce((x, o) => x * (1 + ((o && o.mul) || 1) - 1) ** 0.5, 1);
   const rsv = opts.lethal ? fxAll(P, 'resolve').reduce((x, v) => x + (typeof v === 'number' ? v : 0), 0) : 0;
   const ck = fxAll(P, 'check').reduce((x, c) => x + (c.싸움 || 0) + (opts.spar ? c.비무 || 0 : 0), 0);
-  const a = wuwei(P) * mulOf(P, 'inner') * outer * (1 + rsv / 200) * (1 + ck / 100), b = npcWuwei(n), hi = Math.max(P.realm, n.realm);
+  // 실전 경험의 차이는 무위 차이를 일부 메운다(최대 ±25%)
+  const exp = 1 + clamp((P.real - (n.real ?? 300)) / 1000, -0.25, 0.25);
+  const a = wuwei(P) * mulOf(P, 'inner') * outer * (1 + rsv / 200) * (1 + ck / 100) * exp, b = npcWuwei(n), hi = Math.max(P.realm, n.realm);
   let p = winP(P, a, b, m, tilt, hi);
   if (opts.pMul) p = clamp(p * opts.pMul, 0, 1);
   const u = P.R();
   let stage = u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
   if (stage === '대패' && P.real > 500 && P.R() < Math.min(0.25, (P.real - 500) / 2000)) stage = '패';
+  // 뒤집기: 지던 싸움을 실전 감각·결단(사생결단·동귀어진)·투지로 뒤집는다
+  let reversal = false;
+  if ((stage === '패' || stage === '대패') && !opts.noReverse) {
+    const rv = Math.min(0.3, 0.03 + P.real / 1000 * 0.08 + (res === '사생결단' ? 0.06 : res === '동귀어진' ? 0.14 : 0) + rsv / 400 + (n.realm > P.realm ? 0.02 : 0));
+    if (P.R() < rv) { reversal = true; stage = '신승'; say(P, pk(P, ['패색이 짙던 순간, 상대가 내민 한 수의 빈틈이 보였다. 몸이 먼저 움직였다.', '쓰러지기 직전 버티고 버틴 끝에 상대의 숨이 먼저 흐트러졌다.', '목숨을 내건 한 수가 통했다. 판이 뒤집혔다.']), 'big'); }
+  }
   // 승패를 한 줄로 남긴다(9-57): 결과 카드가 이 줄을 보여 준다
   if (!opts.quiet) say(P, `${J(n.name, '과와')} ${opts.spar ? '겨뤄' : '싸워'} ${{ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
   if (!opts.spar && (n.fid || n.org)) repAdd(P, n.fid || facIdByName(P, n.org), -8);
@@ -456,18 +475,19 @@ function* fight(P, n, opts = {}) {
   const win = stage === '대승' || stage === '승' || stage === '신승';
   if (win) { P.wins++; if (n.realm > P.realm) { P.upsets++; addAch(P, '하극상'); } if (!opts.spar) addAch(P, '첫 승'); if (res === '동귀어진') addAch(P, '동귀어진'); if (n.realm > n.shown) addAch(P, '숨은 고수를 만나다'); }
   if (!opts.spar) {
-    if (stage === '신승' && P.R() < 0.5) hurtMe(P, 1);
-    if (stage === '승' && P.R() < 0.3) hurtMe(P, 1);
-    if (res === '동귀어진' && win) { hurtMe(P, 2); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
+    if (stage === '신승' && P.R() < 0.5) hurtMe(P, 1, { kind: '외상', why: `${n.name}을 간신히 이기며 칼을 맞았다` });
+    if (stage === '승' && P.R() < 0.3) hurtMe(P, 1, { kind: '외상', why: `${n.name}과 싸우다 스쳤다` });
+    if (res === '동귀어진' && win) { hurtMe(P, 2, { why: '동귀어진의 수로 이긴 대가', maim: true }); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
     // 지면 달아날 틈을 본다(1단계 6-4 도주). 경지가 낮을수록 어렵다
     const fled = !win && P.realm >= n.realm - 1 && check(P, '순발', 55, P.real / 50 + (P.realm - n.realm) * 15).ok;
     if (fled) say(P, '틈을 보아 몸을 뺐다.', 'muted');
     const ally = !win && !fled && opts.lethal && relPeople(P, ['의형제', '벗']).find(b => (b.rels.includes('의형제') || b.bond >= 50) && P.R() < 0.25);
     if (ally) { say(P, `쓰러지려는 찰나 ${J(ally.name, '이가')} 달려와 막아섰다.`, 'big'); ally.bond += 10; addAch(P, '생사지교'); }
     const lk = fled || ally ? 0 : opts.lethal ? 0.4 : 0.06;
-    if (stage === '패') { hurtMe(P, opts.lethal ? 2 : 1); if (P.R() < lk * 0.2 * (res === '신중' ? 0.5 : res === '사생결단' ? 1.5 : res === '동귀어진' ? 4.5 : 1)) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
-    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2); if (P.R() < lk * 0.6 * (res === '신중' ? 0.5 : 1.5)) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    if (stage === '패') { hurtMe(P, opts.lethal ? 2 : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal }); if (P.R() < lk * 0.2 * (res === '신중' ? 0.5 : res === '사생결단' ? 1.5 : res === '동귀어진' ? 4.5 : 1)) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2, { why: `${n.name}에게 크게 져서`, maim: true }); if (P.R() < lk * 0.6 * (res === '신중' ? 0.5 : 1.5)) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
+    if (reversal) { P.trigger = 2; addAch(P, '하극상'); }
     // 후천 특성의 계수기(9-22)
     const c = P.cnt || (P.cnt = {});
     if (opts.lethal && P.alive) c.생사결 = (c.생사결 || 0) + 1;
@@ -477,10 +497,51 @@ function* fight(P, n, opts = {}) {
     // 전리품(9-38): 생사결이나 사파·마도 상대로 이기면 지닌 것을 거둔다
     if (win && P.alive && (opts.lethal || n.t === '사' || n.t === '마') && !n.legend) loot(P, n, opts.lethal ? 1 : 0.5);
     if (win && P.alive && !opts.spar) afterBeatBacked(P, n);
+    if (P.alive) combatInsight(P, n, stage, reversal, opts);
   }
   return { stage, win, outcome: stage === '대승' ? '대성공' : win ? '성공' : stage === '대패' ? '대실패' : '실패', per, res };
 }
-function hurtMe(P, lv) { if (P.flags.armor && lv > 1 && P.R() < 0.4) lv--; if (lv >= 2) { const c = P.cnt || (P.cnt = {}); c.중상 = (c.중상 || 0) + 1; if (lv >= 3) { c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; } } if (lv > P.hurt) { P.hurt = lv; say(P, ['', '가볍게 다쳤다.', '크게 다쳤다. 내상이 깊다.', '사경을 헤맬 만큼 다쳤다.'][lv], 'ng'); } }
+// ---------- 부상(12단계 보강): 외상·내상·병, 낫는 기간(달), 싸우는 힘 감소, 큰 패배의 후유증 ----------
+const WOUND_LV = ['', '경상', '중상', '위중'];
+const WOUND_PART = ['왼팔', '오른팔', '왼다리', '오른다리', '옆구리', '어깨', '등', '얼굴', '갈비뼈'];
+const WOUND_MUL = { 외상: [1, 0.92, 0.75, 0.45], 내상: [1, 0.88, 0.65, 0.35], 병: [1, 0.95, 0.8, 0.55] };
+const WOUND_MONTHS = { 외상: [0, [1, 3], [5, 12], [18, 42]], 내상: [0, [2, 4], [8, 18], [24, 60]], 병: [0, [1, 2], [3, 8], [10, 24]] };
+function woundMul(P) { return (P.wounds || []).reduce((m, w) => m * WOUND_MUL[w.k][w.lv], 1) * mulOf(P, 'ww'); }
+function woundTrain(P) { return (P.wounds || []).reduce((m, w) => m * (w.k === '내상' ? [1, 0.9, 0.7, 0.4][w.lv] : w.lv >= 3 ? 0.7 : 1), 1); }
+function syncHurt(P) { P.hurt = Math.max(0, ...(P.wounds || []).map(w => w.lv)); }
+function spanText(m) { return m < 3 ? '한두 달이면 아문다' : m < 12 ? `${m}달쯤 요양해야 한다` : `${Math.round(m / 12)}년 가까이 요양해야 한다`; }
+function hurtMe(P, lv, o = {}) {
+  if (P.flags.armor && lv > 1 && P.R() < 0.4) lv--;
+  if (lv <= 0) return;
+  if (lv >= 2) { const c = P.cnt || (P.cnt = {}); c.중상 = (c.중상 || 0) + 1; if (lv >= 3) { c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; } }
+  const k = o.kind || (lv >= 2 && P.R() < 0.45 ? '내상' : '외상');
+  const part = k === '외상' ? pk(P, WOUND_PART) : null;
+  const [a, b] = WOUND_MONTHS[k][lv]; const months = a + Math.floor(P.R() * (b - a + 1));
+  const why = o.why || P.fxWhy || null;
+  const w = { k, lv, part, left: months, total: months, why, y: P.year };
+  P.wounds = P.wounds || []; P.wounds.push(w); syncHurt(P);
+  const desc = k === '외상' ? `${part}에 ${['', '상처를 입었다', '깊은 상처를 입었다. 뼈까지 상했다', '살이 찢기고 뼈가 부러졌다'][lv]}`
+    : k === '내상' ? ['', '기혈이 흔들렸다', '내상을 입었다. 기를 돌리면 피가 넘어온다', '오장육부가 뒤틀렸다. 숨 쉬는 것도 버겁다'][lv]
+    : ['', '몸져누웠다', '크게 앓았다', '사경을 헤맸다'][lv];
+  say(P, `${desc}(${k}·${WOUND_LV[lv]}). ${spanText(months)}. 그동안 싸우는 힘이 ${Math.round((1 - WOUND_MUL[k][lv]) * 100)}% 줄어든다${k === '내상' && lv >= 2 ? '. 내공 수련도 더디다' : ''}.${why ? ` (${why})` : ''}`, 'ng');
+  (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${k}·${WOUND_LV[lv]}${part ? '·' + part : ''}, ${months}달`, why, good: false });
+  if (o.maim && lv >= 2 && P.R() < (lv >= 3 ? 0.18 : 0.03)) maim(P, k, part, why);
+}
+// 후유증: 크게 진 싸움에서 몸이 영영 상한다
+const MAIM = { 팔: '외팔', 다리: '절름발이', 얼굴: '애꾸눈', 내상: '끊어진 경맥', 기타: '굳은 몸' };
+function maim(P, k, part, why) {
+  const n = k === '내상' ? MAIM.내상 : /팔|어깨/.test(part || '') ? MAIM.팔 : /다리/.test(part || '') ? MAIM.다리 : part === '얼굴' ? MAIM.얼굴 : MAIM.기타;
+  if (gainTrait(P, n, `${why ? why + ' — ' : ''}${{ 외팔: `${part}을 잃었다.`, 절름발이: `${part}의 힘줄이 끊어졌다.`, 애꾸눈: '한쪽 눈을 잃었다.', '끊어진 경맥': '경맥 몇 가닥이 끊어졌다.', '굳은 몸': '부러진 뼈가 비뚤게 붙었다.' }[n]}`)) {
+    P.events.push(`${P.age}세에 ${n}이 되었다`);
+    (P.fxNotes || (P.fxNotes = [])).push({ k: '후유증', v: n, why, good: false });
+  }
+}
+function treatWound(P, f, txt) {
+  const w = (P.wounds || []).slice().sort((x, y) => y.lv - x.lv || y.left - x.left)[0]; if (!w) return false;
+  w.left = Math.max(0, Math.floor(w.left * f)); if (w.left <= 0) { P.wounds.splice(P.wounds.indexOf(w), 1); } syncHurt(P);
+  if (txt) say(P, txt, 'ok'); return true;
+}
+
 function die(P, cause, kind) { if (!P.alive) return; P.alive = false; P.cause = cause; P.causeKind = kind || ''; }
 
 // ---------- 명성 ----------
@@ -819,6 +880,7 @@ function* storyFx(P, list, npc) {
   const S = P.saga;
   for (const e of list || []) {
     if (!P.alive) return;
+    if (!/^(flag|kill|teach|castrel|wed|die|joinfac|career|meet|castup|flee|cripple|expel|book):/.test(e) && !/^(cripple|expel|flee)$/.test(e)) {} else noteFx(P, e);
     const [cmd, key, arg] = e.split(':'); const n = storyPerson(P, key);
     if (cmd === 'flag') S.flags[key] = true;
     else if (cmd === 'kill') {
@@ -833,7 +895,7 @@ function* storyFx(P, list, npc) {
     else if (cmd === 'career') setCareer(P, key);
     else if (cmd === 'wed' && n && n.alive) yield* wed(P, n);
     else if (cmd === 'die') die(P, key, 'story');
-    else if (e === 'cripple') { P.qi = 0; P.pqi = 0; P.realm = 0; P.stage = 0; P.flow = 0; P.gates = {}; P.flags.crippled = true; hurtMe(P, 2); say(P, '단전이 깨져 쌓아 온 내공이 흩어졌다.', 'ng'); }
+    else if (e === 'cripple') { P.qi = 0; P.pqi = 0; P.realm = 0; P.stage = 0; P.flow = 0; P.gates = {}; P.flags.crippled = true; hurtMe(P, 2, { kind: '내상', why: '단전이 깨져' }); say(P, '단전이 깨져 쌓아 온 내공이 흩어졌다.', 'ng'); }
     else if (e === 'expel') { if (P.member) expel(P, '사문의 누명'); }
     else if (e === 'flee') moveTo(P, nearPlace(P, 160));
     else { yield* applyFx(P, [e], npc); if (e === 'trait:역천의 단전') P.flags.crippled = false; }
@@ -859,10 +921,14 @@ function* sagaYear(P) {
   const c = options[Number.isInteger(idx) && options[idx] ? idx : 0];
   say(P, text, 'thread'); say(P, `▸ ${storyText(P, c.t)}`, 'pick');
   let ok = true;
-  if (c.fight) { const foe = storyPerson(P, c.fight); meet(P, foe, c.fight); const r = yield* fight(P, foe, { lethal: !!c.lethal, spar: !!c.spar, pMul: c.ally && S.alive(c.ally) ? 1.2 : 1 }); ok = r.win; }
-  else if (c.c !== '없음') { const r = check(P, c.c, c.dc); ok = r.ok; say(P, pk(P, OUTCOME[r.stage]), ok ? 'ok' : 'ng'); }
+  let stg = null, foeN = null;
+  if (c.fight) { const foe = storyPerson(P, c.fight); foeN = foe && foe.name; meet(P, foe, c.fight); const r = yield* fight(P, foe, { lethal: !!c.lethal, spar: !!c.spar, pMul: c.ally && S.alive(c.ally) ? 1.2 : 1 }); ok = r.win; stg = r.stage; }
+  else if (c.c !== '없음') { const r = check(P, c.c, c.dc); ok = r.ok; stg = r.stage; say(P, pk(P, OUTCOME[r.stage]), ok ? 'ok' : 'ng'); }
   S.history.push({ id: ch.id, age: P.age, ok, choice: c.t });
+  P.fxWhy = c.fight ? `${foeN || '상대'}과의 싸움에서 ${ok ? '이겨서' : '져서'}` : c.c !== '없음' ? `${c.c} 판정에 ${ok ? '성공해서' : '실패해서'}` : `「${storyText(P, c.t)}」을 택해서`;
+  (P.fxNotes || (P.fxNotes = [])).push({ judge: true, k: '판정', v: c.fight ? `싸움 · ${stg || (ok ? '승' : '패')}` : c.c !== '없음' ? `${c.c} 판정 · ${stg}` : '판정 없이 정해짐', good: ok });
   yield* storyFx(P, ok ? c.ok : c.bad, npc);
+  P.fxWhy = null;
   S.lastAge = P.age;
   if (!P.alive) return;
   if (c.end) { S.end = c.end[ok ? 0 : 1]; say(P, `『${S.def.n}』 — ${S.end.n}. ${S.end.s}`, 'big'); }
@@ -1205,20 +1271,39 @@ function* runTpl(P, t, month, extra = {}) {
     say(P, pk(P, OUTCOME[stage]), r.ok ? 'ok' : 'ng', month);
   }
   if (!P.alive) return;
+  // 결과 카드의 "왜"(12단계 보강): 무엇으로 판정해 어떻게 됐는지를 효과마다 붙인다
+  { const statN = c.c && c.c !== '없음' && c.c !== '싸움' ? c.c.replace(/^자질:/, '') : null, good = stage === '대성공' || stage === '성공';
+    P.fxWhy = c.c === '싸움' ? `${npc ? npc.name : '상대'}과의 싸움에서 ${good ? '이겨서' : '져서'}` : statN ? `${statN} 판정에 ${{ 대성공: '크게 성공해서', 성공: '성공해서', 실패: '실패해서', 대실패: '크게 실패해서' }[stage]}` : `「${c.t}」을 택해서`;
+    (P.fxNotes || (P.fxNotes = [])).push({ judge: true, k: '판정', v: c.c === '싸움' ? `싸움 · ${stage}` : statN ? `${statN} 판정 · ${stage}` : '판정 없이 정해짐', good }); }
   const eff = stage === '대성공' ? (c.ok || []).concat(c.crit || []) : stage === '성공' ? c.ok || [] : stage === '실패' ? c.bad || [] : (c.bad || []).concat(c.fum || []);
   yield* applyFx(P, eff, npc, t);
+  P.fxWhy = null;
   if (t.id === 'lf_parent_death' && npc) { npc.alive = false; npc.died = P.year; }
   // 반전(7단계 3-5)
   if (P.alive && t.tw && t.tw.length && P.R() < G.EVENT_RULES.twistBase * (hasTrait(P, '행운아') || hasTrait(P, '불운') ? 1.5 : 1)) {
     const tws = t.tw.map(n => [n, G.EVENT_TWISTS[n]]).filter(([, x]) => x && x.when.includes(stage));
-    if (tws.length) { const [n, x] = pk(P, tws); say(P, `반전: ${fill(x.s, npc ? npc.name : '그', at)}`, 'big', month); yield* applyFx(P, x.eff, npc, t); }
+    if (tws.length) { const [n, x] = pk(P, tws); say(P, `반전: ${fill(x.s, npc ? npc.name : '그', at)}`, 'big', month); P.fxWhy = `반전 — ${n}`; yield* applyFx(P, x.eff, npc, t); P.fxWhy = null; }
   }
   if (t.src === '기연') { P.kiyon++; addAch(P, '기연'); if (P.kiyon >= 3) addAch(P, '세 번의 기연'); }
   if (npc && P.bonds.includes(npc)) { npc.log.push(`${P.age}세 · ${t.n}`); npc.met = P.year; know(P, npc); }
 }
+function noteFx(P, e) {
+  const why = P.fxWhy; if (!why) return;
+  let m, k = null, v = null;
+  if ((m = e.match(/^grow:(.+)$/))) { k = m[1]; v = '단련됨'; }
+  else if (/^fame/.test(e)) k = '명성'; else if (/^infamy/.test(e)) k = '악명'; else if (/^wealth/.test(e)) k = '재산';
+  else if (/^real/.test(e)) k = '실전'; else if (/^(art|manual|book):/.test(e)) k = '무공';
+  else if ((m = e.match(/^trait:(-?)(.+)$/))) { k = m[1] ? '특성 사라짐' : '특성'; }
+  else if (/^(rel|bond|castrel|meet)/.test(e)) k = '인연'; else if (/^(qi|pill)/.test(e)) k = '내공'; else if (/^men/.test(e)) k = '수하';
+  else if (/^align/.test(e)) { k = '성향'; v = e.includes('+') ? '정(正) 쪽으로 기울었다' : '사(邪) 쪽으로 기울었다'; }
+  else if (/^(rank|merit|rep)/.test(e)) k = '직위'; else if (e === 'enlight' || e === 'realm+1') { k = '깨달음'; v = '돌파의 계기를 얻었다'; }
+  else if (e === 'move') k = '이동';
+  if (k) (P.fxNotes || (P.fxNotes = [])).push({ k, v, why });
+}
 function* applyFx(P, list, npc, t) {
   for (const e of list || []) {
     if (!P.alive) return;
+    noteFx(P, e);
     let m;
     if ((m = e.match(/^fame([+-])(\d+)$/))) addFame(P, (m[1] === '-' ? -1 : 1) * +m[2], 'fame');
     else if ((m = e.match(/^infamy\+(\d+)$/))) addFame(P, +m[1], 'infamy');
@@ -1254,7 +1339,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^merit([+-])(\d+)$/))) P.merit += (m[1] === '-' ? -1 : 1) * +m[2];
     else if ((m = e.match(/^rumor:(.+)$/))) { const ks = Object.keys(G.RUMORS); const kind = m[1] === 'any' ? wpick(P, ks, k => GRADE_W[G.RUMORS[k].grade || '흔함']) : m[1]; if (G.RUMORS[kind] && !(P.rumorSeen[kind] > P.year - RUMOR_GAP[G.RUMORS[kind].grade || '흔함'])) { const R0 = G.RUMORS[kind]; P.rumorSeen[kind] = P.year; const cand = placesInRange(P, R0.where); const pl = cand.length ? pk(P, cand)[0] : P.place; const mo = Math.min(12, (P.month || 1) + 1 + Math.floor(P.R() * 3)); P.rumorQueue.push({ kind, place: pl, month: mo, until: P.year * 12 + mo + RUMOR_LIFE[R0.grade || '흔함'] }); } }
     else if (e.startsWith('qiNature:')) { const q = qn(P), k = e.split(':')[1]; if (k === 'yin') q.yy = clamp(q.yy - 5, -100, 100); if (k === 'yang') q.yy = clamp(q.yy + 5, -100, 100); if (k === 'pure') q.jeong = Math.min(100, q.jeong + 5); if (k === 'demon') q.ma = Math.min(100, q.ma + 5); }
-    else if (e === 'heal') { P.hurt = 0; P.poison = 0; }
+    else if (e === 'heal') { P.wounds = []; P.hurt = 0; P.poison = 0; }
     else if (e === 'move') moveTo(P, nearPlace(P, RANGE_DIST[rangeLevel(P)] > 200 ? 160 : RANGE_DIST[rangeLevel(P)]));
   }
 }
@@ -1429,7 +1514,7 @@ function qiNatureYear(P, d, k) {
   if (isPureArt(d)) q.jeong = Math.min(100, q.jeong + 2.5 * k * jMul); else q.jeong = Math.max(0, q.jeong - 0.3);
   for (const a of P.arts) if (a !== heartArt(P) && !a.lock && isDemonArt(a.def) && s12(a) >= 4) q.ma = Math.min(100, q.ma + 0.5);
   // 마기와 정기가 한 단전에서 부딪친다
-  if (q.ma >= 40 && q.jeong >= 40 && !check(P, '정신력', 60).ok) { hurtMe(P, 2); P.pur = Math.max(30, P.pur - 5); say(P, '단전에서 마기와 맑은 기운이 부딪쳤다. 기혈이 들끓어 한동안 앓았다.', 'ng'); }
+  if (q.ma >= 40 && q.jeong >= 40 && !check(P, '정신력', 60).ok) { hurtMe(P, 2, { kind: '내상', why: '마기와 정기가 부딪쳐' }); P.pur = Math.max(30, P.pur - 5); say(P, '단전에서 마기와 맑은 기운이 부딪쳤다. 기혈이 들끓어 한동안 앓았다.', 'ng'); }
 }
 // 주무공과 심법·내공 성질의 궁합
 function natureFit(P, m, h) {
@@ -1442,13 +1527,24 @@ function natureFit(P, m, h) {
 }
 const YY_NAME = v => v <= -60 ? '극음(極陰)' : v <= -20 ? '음한(陰寒)' : v >= 60 ? '극양(極陽)' : v >= 20 ? '양강(陽剛)' : '중화(中和)';
 LIFE.qiText = P => { const q = qn(P), w = qnWx(P); return { yy: YY_NAME(q.yy), yyv: Math.round(q.yy), wx: w, ma: Math.round(q.ma), jeong: Math.round(q.jeong), pur: Math.round(P.pur) }; };
+// 낮은 경지(삼류·이류·일류로 오를 때)는 모자란 축을 다른 축이 메울 수 있다. 깨달음·실전이 넘치면 내공·무공이 모자라도 넘어간다
+function lowRealmPass(P, n, ax) {
+  const to = P.realm + 1; if (to > 3 || !ax.ok[4]) return null;
+  const rows = ax.rows.slice(0, 4).map(r => r[2]);
+  const over = [effQi(P) / Math.max(1, n[0]), n[1] ? P.enl / n[1] : 1 + P.enl * 0.5, rows[2], n[4] ? P.flow / n[4] : 1];
+  const score = over.reduce((a, v) => a + Math.min(1.6, v), 0) + Math.min(0.8, P.real / 750);
+  if (to === 1 && (P.enl >= 1 || P.real >= 400)) return P.enl >= 1 ? '무공을 제대로 배운 적은 없지만, 깨달음이 몸을 먼저 열었다.' : '배운 것은 없어도 싸움으로 다진 몸이 먼저 문턱을 넘으려 한다.';
+  const missing = ax.ok.slice(0, 4).filter(x => !x).length;
+  if (score >= 4.2 && missing <= (to === 2 ? 2 : 1) && Math.min(...rows) >= (to === 2 ? 0 : 0.35)) return `모자란 것(${ax.rows.slice(0, 4).filter((r, i) => !ax.ok[i]).map(r => r[0]).join('·')})은 깨달음과 실전으로 메운다.`;
+  return null;
+}
 function trainYear(P, cnt) {
   // 폐관: 수련과 운기를 함께 하고 ×1.6(9-20)
   const closed = cnt.폐관 ? 1.6 : 1;
   const tr = cnt.폐관 ? slotEff(cnt.폐관) * 0.85 : slotEff((cnt.수련 || 0) + (cnt.사문 || 0) * 0.5);
   const breath = cnt.폐관 ? slotEff(cnt.폐관) * 0.85 : slotEff((cnt.운기 || 0) + (cnt.수련 || 0) * 0.5);
   const sectFid = P.plan === '소속의 일' && P.member && ['sect', 'clan'].includes(ladOf(P)) ? P.member.fid : null;
-  const tmul = mulOf(P, 'train'), emul = mulOf(P, 'enlight');
+  const tmul = mulOf(P, 'train') * woundTrain(P), emul = mulOf(P, 'enlight');
   // 대기만성: 첫해 ×0.1에서 해마다 ×1.1, 최대 ×2.5
   const curve = fxAll(P, 'curve')[0]; const cm = curve ? Math.min(curve.max, curve.start * Math.pow(curve.mul, Math.max(0, P.age - 6))) : 1;
   const und = clamp(0.5 + baseOf(P, '이해') / 200, 0.5, 2);
@@ -1505,7 +1601,7 @@ function trainYear(P, cnt) {
     const ref = 5 + (h ? gIdx(h.def.g) : 0) * 5;
     const take = Math.min(P.pqi, ref * (cnt.운기 || cnt.폐관 ? 1 : 0.4));
     P.pqi -= take; const room = P.capa - P.qi;
-    if (take > room) { P.capa = Math.min(CAPA[P.realm] * 2, P.capa + (take - room) * 0.3); if (!check(P, '정신력', 50 + Math.min(50, (take - room) / P.capa * 50)).ok) { hurtMe(P, 2); say(P, '넘치는 약기를 다스리지 못해 기혈이 역류했다.', 'ng'); } }
+    if (take > room) { P.capa = Math.min(CAPA[P.realm] * 2, P.capa + (take - room) * 0.3); if (!check(P, '정신력', 50 + Math.min(50, (take - room) / P.capa * 50)).ok) { hurtMe(P, 2, { kind: '내상', why: '넘치는 약기를 다스리지 못해' }); say(P, '넘치는 약기를 다스리지 못해 기혈이 역류했다.', 'ng'); } }
     P.qi = Math.min(P.capa, P.qi + take); P.pur = (P.pur * P.qi + 80 * take) / Math.max(1, P.qi + take);
   }
   if (effQi(P) >= 60) addAch(P, '갑자');
@@ -1517,7 +1613,7 @@ function trainYear(P, cnt) {
   }
   // 관문 사건과 돌파(2단계 1-4)
   const n = NEXT[P.realm + 1];
-  if (n && P.arts.length && !P.flags.crippled) {
+  if (n && (P.arts.length || P.enl > 0 || P.real >= 300) && !P.flags.crippled) {
     const ax = LIFE.nextAxes(P);
     const four = ax.ok.slice(0, 4).every(Boolean);
     if (four && n[5] && !P.gates[P.realm + 1]) {
@@ -1526,8 +1622,10 @@ function trainYear(P, cnt) {
       if (r.ok) { P.gates[P.realm + 1] = true; say(P, `관문을 넘었다: <b>${n[5]}</b>. ${{ '기 발출': '검끝에서 기운이 뻗어 나갔다.', 강기: '기운이 눈에 보이게 굳었다.', 삼화취정: '세 단전에 기운의 꽃이 피었다.', 천인합일: '천지의 기운이 몸을 지나갔다.' }[n[5]]}`, 'big'); }
       else say(P, `${n[5]}의 관문 앞에서 번번이 막혔다.`, 'muted');
     }
-    if (ax.ok.every(Boolean)) {
-      const dc = BREAK_DC[P.realm + 1] + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0);
+    const comp = !ax.ok.every(Boolean) && lowRealmPass(P, n, ax);
+    if (ax.ok.every(Boolean) || comp) {
+      if (comp && !P.flags['comp' + P.realm]) { P.flags['comp' + P.realm] = 1; say(P, comp, 'muted'); }
+      const dc = BREAK_DC[P.realm + 1] + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0);
       const brk = fxAll(P, 'break').reduce((a, v) => a + v, 0);
       const r = check(P, null, dc, (P.apt.오성 - 50) / 2 + (P.trigger ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk);
       if (r.ok) {
@@ -1548,7 +1646,7 @@ function trainYear(P, cnt) {
       } else if (r.fum || P.R() < 0.03 * (mulOf(P, 'deviate') - 1)) {
         say(P, '돌파하다 기혈이 뒤집혔다. <b>주화입마</b>다!', 'ng');
         const r2 = check(P, '정신력', (60 + P.realm * 5) * Math.sqrt(mulOf(P, 'deviate')));
-        if (!r2.ok) { if (P.R() < 0.3) { die(P, '주화입마로 숨이 끊어졌다', 'qi'); return; } P.qi *= 0.5; hurtMe(P, 3); say(P, '내공의 절반을 잃었다.', 'ng'); }
+        if (!r2.ok) { if (P.R() < 0.3) { die(P, '주화입마로 숨이 끊어졌다', 'qi'); return; } P.qi *= 0.5; hurtMe(P, 3, { kind: '내상', why: '주화입마' }); say(P, '내공의 절반을 잃었다.', 'ng'); }
         else { say(P, '간신히 기혈을 바로잡았다.'); addAch(P, '주화입마를 넘다'); }
       }
     }
@@ -1648,7 +1746,7 @@ function* worldYear(P) {
     if (me && e.k === '전쟁' && e.t.includes(facDef(me).n) && P.realm >= 1 && P.age >= 16) yield* warCall(P, null, e.t);
   }
   for (const h of w.hz) if (h[0] === P.year && h[1] === P.region) {
-    if (h[2] === '역병') { say(P, `${P.region}에 역병이 돌았다.`, 'world'); if (!check(P, '회복', 45).ok) { hurtMe(P, 2); if ((P.age < 8 || P.age > 60) && P.R() < 0.3) die(P, '역병으로 세상을 떠났다', 'sick'); } }
+    if (h[2] === '역병') { say(P, `${P.region}에 역병이 돌았다.`, 'world'); if (!check(P, '회복', 45).ok) { hurtMe(P, 2, { kind: '병', why: '역병에 걸려' }); if ((P.age < 8 || P.age > 60) && P.R() < 0.3) die(P, '역병으로 세상을 떠났다', 'sick'); } }
     if (h[2] === '홍수' || h[2] === '가뭄') { say(P, `${P.region}에 ${h[2] === '홍수' ? '큰물이 졌다' : '가뭄이 들었다'}.`, 'world'); P.wealth *= 0.85; if (P.wealth < 5 && (P.age < 6 || P.age > 65) && P.R() < 0.08) die(P, '굶주림으로 세상을 떠났다', 'hunger'); }
     if (h[2] === '왜구') { say(P, '왜구가 바닷가 고을을 덮쳤다.', 'world'); if (P.realm >= 1 && P.R() < 0.5) { const n = makeNpc(P, '왜구 낭인', [-1, 0]); const r = yield* fight(P, n, { lethal: true }); if (r.win) addFame(P, 50); } }
     if (h[2] === '마적') say(P, '마적 떼가 길을 끊었다.', 'world');
@@ -1691,7 +1789,7 @@ function realmTraits(P) {
     P.traits.push(t);
     for (const [k, v] of Object.entries((t.fx || {}).stat || {})) if (k in P.apt) P.apt[k] += v;
     if (n === '반로환동') { P.flags.rejuv = true; for (const k of ['근력', '순발', '지속', '체력']) P.st[k] = Math.max(P.st[k], statCap(P, k) * 0.9); }
-    if (/환골탈태/.test(n) && P.hurt) P.hurt = 0;
+    if (/환골탈태/.test(n) && P.hurt) { P.wounds = []; P.hurt = 0; }
     say(P, { 환골탈태: '뼈와 살이 새로 맞춰졌다. 묵은 탁기가 땀으로 빠져나갔다 — <b>환골탈태</b>.', 반로환동: '흰머리가 검어지고 주름이 펴졌다 — <b>반로환동</b>.', '임독양맥 타통': '임맥과 독맥이 뚫려 기운이 막힘없이 돈다.', '생사현관 타통': '생사현관이 열렸다.', 천인합일: '하늘과 땅의 기운이 내 숨과 하나가 되었다.' }[n] || `<b>${n}</b>`, 'big');
     P.events.push(`${P.age}세에 ${n}`);
   }
@@ -1716,11 +1814,13 @@ function mortality(P) {
   if (P.age >= 10 && P.R() < Math.min(0.7, 0.07 * sick * poor * ageF)) { const ill = pk(P, ILLS); P.illYear = ill; say(P, `${J(ill, '을를')} 앓아 한 철을 누워 지냈다.`, 'ng'); q += Math.min(0.5, 0.05 * poor * ageF); P.flags.illSurvive = 1; }
   if (!P.flags.rejuv) q += 0.012 * Math.exp(0.09 * (oa - 50));
   const wf = Math.sqrt(ageF);
-  if (P.hurt === 3) q += 0.12 * WOUND[P.realm] * wf; else if (P.hurt === 2) q += 0.02 * WOUND[P.realm] * wf;
+  // 위중한 상처는 다친 해와 이듬해에 목숨을 노린다. 그 뒤로는 요양 중이라도 위험이 크게 줄어든다
+  { const fresh = (P.wounds || []).some(w => w.lv >= 3 && P.year - w.y <= 1); if (P.hurt === 3) q += (fresh ? 0.12 : 0.02) * WOUND[P.realm] * wf; else if (P.hurt === 2) q += 0.01 * WOUND[P.realm] * wf; }
   if (P.poison) q += 0.03 * WOUND[P.realm];
   if (P.R() < q) {
     if (P.illYear && P.R() < 0.6) { die(P, `${P.illYear}으로 세상을 떠났다`, 'sick'); return; }
-    die(P, P.hurt >= 2 && P.age < 60 ? '상처가 덧나 세상을 떠났다' : P.realm >= 6 ? '좌화했다 — 앉은 채로 숨을 거두었다' : P.age > 60 ? pk(P, ['노환으로 세상을 떠났다', '중풍으로 세상을 떠났다', '잠든 채 깨어나지 않았다']) : pk(P, ['갑작스러운 병으로 세상을 떠났다', '해수병으로 세상을 떠났다', '사고로 세상을 떠났다']), P.hurt >= 2 ? 'combat' : P.age > 60 ? 'age' : 'sick');
+    const fresh2 = (P.wounds || []).some(w => w.lv >= 2 && P.year - w.y <= 1);
+    die(P, fresh2 && P.age < 60 ? '상처가 덧나 세상을 떠났다' : P.realm >= 6 ? '좌화했다 — 앉은 채로 숨을 거두었다' : P.age > 60 ? pk(P, ['노환으로 세상을 떠났다', '중풍으로 세상을 떠났다', '잠든 채 깨어나지 않았다']) : pk(P, ['갑작스러운 병으로 세상을 떠났다', '해수병으로 세상을 떠났다', '사고로 세상을 떠났다']), fresh2 && P.age < 60 ? 'combat' : P.age > 60 ? 'age' : 'sick');
   }
   if (P.flags.illSurvive && P.alive) { P.flags.illSurvive = 0; if (P.age >= 15) addAch(P, '역병을 이겨 내다'); }
   P.illYear = null;
@@ -1732,9 +1832,20 @@ function oldAge(P) {
   return P.age - deep - tr;
 }
 LIFE.oldAge = oldAge;
-function recover(P) {
+function recover(P, months = 0) {
   const oa = oldAge(P), slow = oa > 50 ? Math.exp(-0.04 * (oa - 50)) : 1; // 늙으면 상처가 더디 낫는다
-  if (P.hurt && (P.R() < 0.4 * slow || check(P, '회복', (P.age < 15 ? 20 : 35) + P.hurt * 5).ok)) P.hurt--;
+  if (months && (P.wounds || []).length) {
+    const rate = months * slow * (0.8 + baseOf(P, '회복') / 250) * (P.career === 'doctor' ? 1.3 : 1) * (P.closed ? 1.3 : 1) * (P.age < 15 ? 1.3 : 1);
+    for (const w of P.wounds.slice()) {
+      w.left -= rate;
+      if (w.left <= 0) {
+        P.wounds.splice(P.wounds.indexOf(w), 1);
+        if (w.lv >= 2) say(P, `${w.part ? w.part + '의 ' : ''}${J(w.k === '내상' ? '내상' : w.k === '병' ? '병' : '상처', '이가')} ${w.total >= 12 ? `${Math.round(w.total / 12)}년 만에` : '마침내'} 나았다.`, 'ok');
+        if (w.lv >= 3 && P.R() < 0.15) { if (w.k === '내상') gainTrait(P, '묵은 내상', '위중한 내상이 끝내 다 낫지 않았다.'); else maim(P, w.k, w.part, '위중한 상처의 후유증'); }
+      }
+    }
+    syncHurt(P);
+  } else if (!(P.wounds || []).length) P.hurt = 0;
   if (P.poison && check(P, '체력', 50).ok) P.poison = 0;
 }
 
@@ -1956,6 +2067,13 @@ function* rumorStep(P, th) {
 // 싸움 앞에서 정보를 알아보는 갈림길(10단계 9-9)
 function* fightAsk(P, n, title, opts = {}) {
   let per = perceive(P, n);
+  // 크게 다친 몸이면 싸움을 피할 수 있다(자동 진행은 대개 피한다)
+  if (P.hurt >= 2 && !opts.forced) {
+    const w = (P.wounds || []).slice().sort((x, y) => y.lv - x.lv)[0];
+    const wt = w ? `${w.part ? w.part + ' ' : ''}${w.k}·${WOUND_LV[w.lv]}, 낫기까지 ${Math.max(1, Math.ceil(w.left))}달` : '부상';
+    const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `상대: ${per.txt}. 몸이 성치 않다(${wt}). 지금 싸우면 힘을 다 쓰지 못한다.`, options: [['그래도 맞선다', guessOdds(P, n, per)], ['몸을 사리고 물러선다', '명성이 조금 깎인다']], who: n };
+    if (ch === 1) { addFame(P, -5); say(P, `상처(${wt})가 낫지 않아 싸움을 피했다.`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
+  }
   if (!P.auto && P.age >= 12 && !n.intel && (n.realm >= P.realm || n.epithet || n.men)) {
     const ch = yield { ask: title, text: `상대: ${per.txt}${n.men ? ` (무리 ${n.men}명)` : ''}. ${guessOdds(P, n, per)}.${backerText(P, n)}${senseScene(P, n)}`, options: [['맞선다', ''], ['먼저 정보를 알아본다', '지략 또는 은자 몇 냥']], who: n };
     if (ch === 1) {
@@ -2361,13 +2479,13 @@ function* doShop(P) {
     if (x.price > P.wealth) { say(P, `${J(x.n, '을를')} 사기엔 돈이 모자랐다.`, 'muted', P.month); continue; }
     P.wealth -= x.price; P.bought = P.bought || {}; P.bought[shop + x.n + P.year] = 1;
     addAch(P, '돈으로 산 강함');
-    if (x.k === 'cure') { P.hurt = Math.max(0, P.hurt - 1); say(P, `${shop}에서 상처를 치료받았다.`, 'act', P.month); continue; }
+    if (x.k === 'cure') { treatWound(P, 0.4); say(P, `${shop}에서 상처를 치료받았다. 낫는 기간이 절반 넘게 줄었다.`, 'act', P.month); continue; }
     if (x.k === 'cure2') { P.poison = 0; say(P, `${shop}에서 해독 탕약을 마셨다.`, 'act', P.month); continue; }
     if (x.k === 'sharpen') { P.wealth += 0; P.flags.sharp = P.year; say(P, '칼날이 다시 섰다. 한동안 손에 착 붙는다.', 'act', P.month); continue; }
     if (x.fake && P.R() < x.fake) { say(P, `${shop}에서 산 ${J(x.n, '이가')} 가짜였다.`, 'ng', P.month); continue; }
     if (x.k === 'pill') {
       if (x.qi) { P.pqi += x.qi; P.pillYear = P.year; }
-      if (x.side && x.side.heal) P.hurt = Math.max(0, P.hurt - 1);
+      if (x.side && x.side.heal) treatWound(P, 0.5);
       if (x.side && x.side.cure) P.poison = 0;
       if (x.big || x.q === '극품') P.apt.근골 = Math.min(100, P.apt.근골 + 5);
       say(P, `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} ${money(x.price)}에 사서 먹었다.${x.qi ? ` 약기 ${x.qi}년이 몸에 들었다.` : ''}`, 'act', P.month);
@@ -3527,7 +3645,7 @@ function* year(P) {
       if (th.k.startsWith('소문:')) { if (P.R() < 0.25) { const res = yield* rumorStep(P, th); if (res !== 'go') P.threads.splice(P.threads.indexOf(th), 1); if (!P.alive) return; } }
     }
     if (!closed && (mo === 6 || mo === 12)) { yield* threadYear(P); if (!P.alive) return; }
-    if (mo % 4 === 0) recover(P);
+    recover(P, 1);
     if (P.age >= 16 && !closed) { yield* loveStep(P, sch); if (!P.alive) return; }
     if (P.age >= 8 && !closed) { yield* bondStep(P, sch); if (!P.alive) return; }
     // 달의 칸 사건
@@ -3569,7 +3687,7 @@ function* year(P) {
   if (P.age >= 5 && P.age <= 15 && P.R() < 0.12) revealTraits(P, '맥');
   if (P.age === 16) revealTraits(P, '운명'); if (P.age === 18) revealTraits(P, '몸');
   if (P.age === 12) revealTraits(P, '지능');
-  recover(P);
+  recover(P, 0);
   if (!P.flags.hidden) { P.fame = Math.max(P.fameMax * 0.3, P.fame * 0.98); P.infamy = Math.max(P.infamyMax * 0.3, P.infamy * 0.99); }
   if (P.spouse && P.married && P.year - P.married >= 40) addAch(P, '백년해로');
   { const lv = loveOf(P); if (lv && lv.met < P.year) lv.bond -= 5; }
