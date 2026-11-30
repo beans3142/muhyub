@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 352장 중 92장 있음.
+전체 352장 중 181장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -105,61 +105,61 @@
 | C29 | 생업·고수 · chief escort of a merchant guild, 45 | 45 | 남 | 있음 |
 | C30 | 생업·수장 · head of a great merchant guild (female), 50 | 50 | 여 | 있음 |
 
-## 계열 그림의 반대 성별, 풍수가 여 (0/31)
+## 계열 그림의 반대 성별, 풍수가 여 (30/31)
 
 원본 `art/roster_extra.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| C01f | 구파일방·제자·여 · young female disciple of an orthodox sect (Taoist sword school), 17 | 17 | 여 | 없음 |
-| C02f | 구파일방·고수·여 · elder mistress of an orthodox sword sect, 55 | 55 | 여 | 없음 |
-| C03f | 구파일방·수장·여 · beggar sect chief, 60 | 60 | 여 | 없음 |
-| C04f | 세가·제자·여 · young heiress of a martial clan, 18 | 18 | 여 | 없음 |
-| C05f | 세가·고수·여 · clan elder, 60 | 60 | 여 | 없음 |
-| C06m | 세가·수장·남 · clan head, 50 | 50 | 남 | 없음 |
-| C07f | 연합·제자·여 · Martial Alliance patrol member, 25 | 25 | 여 | 없음 |
-| C08f | 연합·고수·여 · Martial Alliance enforcement captain, 40 | 40 | 여 | 없음 |
-| C09f | 연합·수장·여 · Martial Alliance leader, 58 | 58 | 여 | 없음 |
-| C10f | 사교·제자·여 · Demonic Cult foot soldier, 22 | 22 | 여 | 없음 |
-| C11m | 사교·고수·남 · Demonic Cult elder, 45 | 45 | 남 | 없음 |
-| C12f | 사교·수장·여 · Heavenly Demon cult master, 35 | 35 | 여 | 없음 |
-| C13f | 흑도·제자·여 · bandit thug, 28 | 28 | 여 | 없음 |
-| C14m | 흑도·고수·남 · river pirate captain, 38 | 38 | 남 | 없음 |
-| C15f | 흑도·수장·여 · greenwood bandit queen, 45 | 45 | 여 | 없음 |
-| C16f | 암중·제자·여 · shadow guild initiate, 20 | 20 | 여 | 없음 |
-| C17m | 암중·고수·남 · master assassin, 30 | 30 | 남 | 없음 |
-| C18f | 암중·수장·여 · spymaster of a shadow guild, 55 | 55 | 여 | 없음 |
-| C19f | 관부·제자·여 · government constable, 30 | 30 | 여 | 없음 |
-| C20f | 관부·고수·여 · imperial secret police officer, 35 | 35 | 여 | 없음 |
-| C21f | 관부·수장·여 · provincial magistrate, 55 | 55 | 여 | 없음 |
-| C22m | 도불·제자·남 · young Buddhist monk, 18 | 18 | 남 | 없음 |
-| C23f | 도불·고수·여 · Shaolin-style warrior nun, 40 | 40 | 여 | 없음 |
-| C24m | 도불·수장·남 · Taoist sect head, 65 | 65 | 남 | 없음 |
-| C25f | 새외·제자·여 · northern steppe rider, 20 | 20 | 여 | 없음 |
-| C26m | 새외·고수·남 · western regions sword dancer, 28 | 28 | 남 | 없음 |
-| C27f | 새외·수장·여 · southern barbarian shaman queen, 50 | 50 | 여 | 없음 |
+| C01f | 구파일방·제자·여 · young female disciple of an orthodox sect (Taoist sword school), 17 | 17 | 여 | 있음 |
+| C02f | 구파일방·고수·여 · elder mistress of an orthodox sword sect, 55 | 55 | 여 | 있음 |
+| C03f | 구파일방·수장·여 · beggar sect chief, 60 | 60 | 여 | 있음 |
+| C04f | 세가·제자·여 · young heiress of a martial clan, 18 | 18 | 여 | 있음 |
+| C05f | 세가·고수·여 · clan elder, 60 | 60 | 여 | 있음 |
+| C06m | 세가·수장·남 · clan head, 50 | 50 | 남 | 있음 |
+| C07f | 연합·제자·여 · Martial Alliance patrol member, 25 | 25 | 여 | 있음 |
+| C08f | 연합·고수·여 · Martial Alliance enforcement captain, 40 | 40 | 여 | 있음 |
+| C09f | 연합·수장·여 · Martial Alliance leader, 58 | 58 | 여 | 있음 |
+| C10f | 사교·제자·여 · Demonic Cult foot soldier, 22 | 22 | 여 | 있음 |
+| C11m | 사교·고수·남 · Demonic Cult elder, 45 | 45 | 남 | 있음 |
+| C12f | 사교·수장·여 · Heavenly Demon cult master, 35 | 35 | 여 | 있음 |
+| C13f | 흑도·제자·여 · bandit thug, 28 | 28 | 여 | 있음 |
+| C14m | 흑도·고수·남 · river pirate captain, 38 | 38 | 남 | 있음 |
+| C15f | 흑도·수장·여 · greenwood bandit queen, 45 | 45 | 여 | 있음 |
+| C16f | 암중·제자·여 · shadow guild initiate, 20 | 20 | 여 | 있음 |
+| C17m | 암중·고수·남 · master assassin, 30 | 30 | 남 | 있음 |
+| C18f | 암중·수장·여 · spymaster of a shadow guild, 55 | 55 | 여 | 있음 |
+| C19f | 관부·제자·여 · government constable, 30 | 30 | 여 | 있음 |
+| C20f | 관부·고수·여 · imperial secret police officer, 35 | 35 | 여 | 있음 |
+| C21f | 관부·수장·여 · provincial magistrate, 55 | 55 | 여 | 있음 |
+| C22m | 도불·제자·남 · young Buddhist monk, 18 | 18 | 남 | 있음 |
+| C23f | 도불·고수·여 · Shaolin-style warrior nun, 40 | 40 | 여 | 있음 |
+| C24m | 도불·수장·남 · Taoist sect head, 65 | 65 | 남 | 있음 |
+| C25f | 새외·제자·여 · northern steppe rider, 20 | 20 | 여 | 있음 |
+| C26m | 새외·고수·남 · western regions sword dancer, 28 | 28 | 남 | 있음 |
+| C27f | 새외·수장·여 · southern barbarian shaman queen, 50 | 50 | 여 | 있음 |
 | C28f | 생업·제자·여 · escort agency apprentice, 17 | 17 | 여 | 없음 |
-| C29f | 생업·고수·여 · chief escort of a merchant guild, 45 | 45 | 여 | 없음 |
-| C30m | 생업·수장·남 · head of a great merchant guild, 50 | 50 | 남 | 없음 |
-| B21f | 풍수가·여 · geomancer, 50 | 50 | 여 | 없음 |
+| C29f | 생업·고수·여 · chief escort of a merchant guild, 45 | 45 | 여 | 있음 |
+| C30m | 생업·수장·남 · head of a great merchant guild, 50 | 50 | 남 | 있음 |
+| B21f | 풍수가·여 · geomancer, 50 | 50 | 여 | 있음 |
 
-## 같은 자리의 다른 얼굴(_2, _3) (0/48)
+## 같은 자리의 다른 얼굴(_2, _3) (23/48)
 
 원본 `art/roster_variants.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| A01_2 | 유년·남·빈천 변형2 · poor boy, 6 | 6 | 남 | 없음 |
-| A01_3 | 유년·남·빈천 변형3 · poor boy, 6 | 6 | 남 | 없음 |
-| A02_2 | 유년·남·평민 변형2 · commoner boy, 6 | 6 | 남 | 없음 |
-| A02_3 | 유년·남·평민 변형3 · commoner boy, 6 | 6 | 남 | 없음 |
-| A03_2 | 유년·남·부귀 변형2 · rich boy, 6 | 6 | 남 | 없음 |
-| A03_3 | 유년·남·부귀 변형3 · rich boy, 6 | 6 | 남 | 없음 |
-| A04_2 | 유년·여·빈천 변형2 · poor girl, 6 | 6 | 여 | 없음 |
-| A04_3 | 유년·여·빈천 변형3 · poor girl, 6 | 6 | 여 | 없음 |
-| A05_2 | 유년·여·평민 변형2 · commoner girl, 6 | 6 | 여 | 없음 |
-| A05_3 | 유년·여·평민 변형3 · commoner girl, 6 | 6 | 여 | 없음 |
-| A06_2 | 유년·여·부귀 변형2 · rich girl, 6 | 6 | 여 | 없음 |
+| A01_2 | 유년·남·빈천 변형2 · poor boy, 6 | 6 | 남 | 있음 |
+| A01_3 | 유년·남·빈천 변형3 · poor boy, 6 | 6 | 남 | 있음 |
+| A02_2 | 유년·남·평민 변형2 · commoner boy, 6 | 6 | 남 | 있음 |
+| A02_3 | 유년·남·평민 변형3 · commoner boy, 6 | 6 | 남 | 있음 |
+| A03_2 | 유년·남·부귀 변형2 · rich boy, 6 | 6 | 남 | 있음 |
+| A03_3 | 유년·남·부귀 변형3 · rich boy, 6 | 6 | 남 | 있음 |
+| A04_2 | 유년·여·빈천 변형2 · poor girl, 6 | 6 | 여 | 있음 |
+| A04_3 | 유년·여·빈천 변형3 · poor girl, 6 | 6 | 여 | 있음 |
+| A05_2 | 유년·여·평민 변형2 · commoner girl, 6 | 6 | 여 | 있음 |
+| A05_3 | 유년·여·평민 변형3 · commoner girl, 6 | 6 | 여 | 있음 |
+| A06_2 | 유년·여·부귀 변형2 · rich girl, 6 | 6 | 여 | 있음 |
 | A06_3 | 유년·여·부귀 변형3 · rich girl, 6 | 6 | 여 | 없음 |
 | A07_2 | 소년·남·빈천 변형2 · poor boy, 14 | 14 | 남 | 없음 |
 | A07_3 | 소년·남·빈천 변형3 · poor boy, 14 | 14 | 남 | 없음 |
@@ -173,18 +173,18 @@
 | A11_3 | 소년·여·평민 변형3 · commoner girl, 14 | 14 | 여 | 없음 |
 | A12_2 | 소년·여·부귀 변형2 · rich young lady, 14 | 14 | 여 | 없음 |
 | A12_3 | 소년·여·부귀 변형3 · rich young lady, 14 | 14 | 여 | 없음 |
-| A13_2 | 청년·남·빈천 변형2 · poor young man, 22 | 22 | 남 | 없음 |
-| A13_3 | 청년·남·빈천 변형3 · poor young man, 22 | 22 | 남 | 없음 |
-| A14_2 | 청년·남·평민 변형2 · commoner young man, 22 | 22 | 남 | 없음 |
-| A14_3 | 청년·남·평민 변형3 · commoner young man, 22 | 22 | 남 | 없음 |
-| A15_2 | 청년·남·부귀 변형2 · rich young lord, 22 | 22 | 남 | 없음 |
-| A15_3 | 청년·남·부귀 변형3 · rich young lord, 22 | 22 | 남 | 없음 |
-| A16_2 | 청년·여·빈천 변형2 · poor young woman, 22 | 22 | 여 | 없음 |
-| A16_3 | 청년·여·빈천 변형3 · poor young woman, 22 | 22 | 여 | 없음 |
-| A17_2 | 청년·여·평민 변형2 · commoner young woman, 22 | 22 | 여 | 없음 |
-| A17_3 | 청년·여·평민 변형3 · commoner young woman, 22 | 22 | 여 | 없음 |
-| A18_2 | 청년·여·부귀 변형2 · noble young woman, 22 | 22 | 여 | 없음 |
-| A18_3 | 청년·여·부귀 변형3 · noble young woman, 22 | 22 | 여 | 없음 |
+| A13_2 | 청년·남·빈천 변형2 · poor young man, 22 | 22 | 남 | 있음 |
+| A13_3 | 청년·남·빈천 변형3 · poor young man, 22 | 22 | 남 | 있음 |
+| A14_2 | 청년·남·평민 변형2 · commoner young man, 22 | 22 | 남 | 있음 |
+| A14_3 | 청년·남·평민 변형3 · commoner young man, 22 | 22 | 남 | 있음 |
+| A15_2 | 청년·남·부귀 변형2 · rich young lord, 22 | 22 | 남 | 있음 |
+| A15_3 | 청년·남·부귀 변형3 · rich young lord, 22 | 22 | 남 | 있음 |
+| A16_2 | 청년·여·빈천 변형2 · poor young woman, 22 | 22 | 여 | 있음 |
+| A16_3 | 청년·여·빈천 변형3 · poor young woman, 22 | 22 | 여 | 있음 |
+| A17_2 | 청년·여·평민 변형2 · commoner young woman, 22 | 22 | 여 | 있음 |
+| A17_3 | 청년·여·평민 변형3 · commoner young woman, 22 | 22 | 여 | 있음 |
+| A18_2 | 청년·여·부귀 변형2 · noble young woman, 22 | 22 | 여 | 있음 |
+| A18_3 | 청년·여·부귀 변형3 · noble young woman, 22 | 22 | 여 | 있음 |
 | B31_2 | 표사·남 변형2 · escort guard, 40 | 40 | 남 | 없음 |
 | B31_3 | 표사·남 변형3 · escort guard, 40 | 40 | 남 | 없음 |
 | B32_2 | 무관·여 변형2 · martial school instructor, 35 | 35 | 여 | 없음 |
@@ -198,37 +198,37 @@
 | C28_2 | 생업·제자 변형2 · escort agency apprentice, 17 | 17 | 남 | 없음 |
 | C28_3 | 생업·제자 변형3 · escort agency apprentice, 17 | 17 | 남 | 없음 |
 
-## 네임드 인물(N 실존·전설, M 창작) (0/49)
+## 네임드 인물(N 실존·전설, M 창작) (24/49)
 
 원본 `art/roster_named.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
 | N01 | 구야자 (-540~-470) · legendary sword smith of the Yue kingdom, about 65 | 65 | 남 | 없음 |
-| N02 | 형가 (-260~-227) · assassin of the late Warring States, about 35 | 35 | 남 | 없음 |
-| N03 | 서복 (-255~-200) · Qin court fangshi alchemist, about 55 | 55 | 남 | 없음 |
-| N04 | 장릉 「천사」 (34~156) · Han-dynasty Taoist patriarch, about 70 | 70 | 남 | 없음 |
-| N05 | 발타 (440~520) · Indian Buddhist monk who opened Shaolin temple, about 60 | 60 | 남 | 없음 |
-| N06 | 달마 (470~536) · Indian Buddhist monk Bodhidharma, about 60 | 60 | 남 | 없음 |
-| N07 | 모자원 (1096~1166) · Song-dynasty Buddhist monk who founded the White Lotus teaching, about 45 | 45 | 남 | 없음 |
-| N08 | 악비 (1103~1142) · Southern Song general, about 35 | 35 | 남 | 없음 |
-| N09 | 왕중양 (1113~1170) · Taoist founder of the Quanzhen school, about 55 | 55 | 남 | 없음 |
-| N10 | 장삼봉 (1247~1417) · Taoist hermit, very old about 100 but upright | 100 | 남 | 없음 |
-| N11 | 주원장 (1328~1398) · rebel general who became the Ming founding emperor, about 40 | 40 | 남 | 없음 |
-| N12 | 정화 (1371~1433) · Ming admiral and eunuch, about 35 | 35 | 남 | 없음 |
-| N13 | 여사낭 (1705~1733) · legendary woman avenger of the Qing era, about 25 | 25 | 여 | 없음 |
-| M01 | 백리항 「일검개천」 (-488~-401) · founding sword master of the Warring States, about 50 | 50 | 남 | 없음 |
-| M02 | 공야무 「철편귀」 (-420~-361) · bandit chief of the Warring States, about 40 | 40 | 남 | 없음 |
-| M03 | 단소아 「월하자」 (-330~-284) · woman assassin of the Warring States, about 24 | 24 | 여 | 없음 |
-| M04 | 주가량 「관중대협」 (-160~-92) · Han-dynasty wandering knight-errant, about 45 | 45 | 남 | 없음 |
-| M05 | 위청란 「녹림모」 (2~61) · woman leader of a peasant bandit army, about 35 | 35 | 여 | 없음 |
-| M06 | 하후담 「흑부」 (150~215) · sinister late-Han sorcerer, about 50 | 50 | 남 | 없음 |
-| M07 | 혜각 「일지선」 (470~563) · first warrior monk of an early temple, about 55 | 55 | 남 | 없음 |
-| M08 | 사마연 「상청선고」 (345~430) · Taoist priestess of the Shangqing lineage, about 60 but youthful | 60 | 여 | 없음 |
-| M09 | 아수타 「흑수라」 (505~570) · expelled Western Regions warrior monk, about 40 | 40 | 남 | 없음 |
-| M10 | 연무백 「취개」 (820~903) · old beggar who gathered the beggars, about 65 | 65 | 남 | 없음 |
-| M11 | 소교 「무영」 (800~870) · Tang-era assassin mistress, about 40 | 40 | 여 | 없음 |
-| M12 | 아흐람 「불꽃 사제」 (660~731) · Persian fire temple priest in Tang Chang-an, about 50 | 50 | 남 | 없음 |
+| N02 | 형가 (-260~-227) · assassin of the late Warring States, about 35 | 35 | 남 | 있음 |
+| N03 | 서복 (-255~-200) · Qin court fangshi alchemist, about 55 | 55 | 남 | 있음 |
+| N04 | 장릉 「천사」 (34~156) · Han-dynasty Taoist patriarch, about 70 | 70 | 남 | 있음 |
+| N05 | 발타 (440~520) · Indian Buddhist monk who opened Shaolin temple, about 60 | 60 | 남 | 있음 |
+| N06 | 달마 (470~536) · Indian Buddhist monk Bodhidharma, about 60 | 60 | 남 | 있음 |
+| N07 | 모자원 (1096~1166) · Song-dynasty Buddhist monk who founded the White Lotus teaching, about 45 | 45 | 남 | 있음 |
+| N08 | 악비 (1103~1142) · Southern Song general, about 35 | 35 | 남 | 있음 |
+| N09 | 왕중양 (1113~1170) · Taoist founder of the Quanzhen school, about 55 | 55 | 남 | 있음 |
+| N10 | 장삼봉 (1247~1417) · Taoist hermit, very old about 100 but upright | 100 | 남 | 있음 |
+| N11 | 주원장 (1328~1398) · rebel general who became the Ming founding emperor, about 40 | 40 | 남 | 있음 |
+| N12 | 정화 (1371~1433) · Ming admiral and eunuch, about 35 | 35 | 남 | 있음 |
+| N13 | 여사낭 (1705~1733) · legendary woman avenger of the Qing era, about 25 | 25 | 여 | 있음 |
+| M01 | 백리항 「일검개천」 (-488~-401) · founding sword master of the Warring States, about 50 | 50 | 남 | 있음 |
+| M02 | 공야무 「철편귀」 (-420~-361) · bandit chief of the Warring States, about 40 | 40 | 남 | 있음 |
+| M03 | 단소아 「월하자」 (-330~-284) · woman assassin of the Warring States, about 24 | 24 | 여 | 있음 |
+| M04 | 주가량 「관중대협」 (-160~-92) · Han-dynasty wandering knight-errant, about 45 | 45 | 남 | 있음 |
+| M05 | 위청란 「녹림모」 (2~61) · woman leader of a peasant bandit army, about 35 | 35 | 여 | 있음 |
+| M06 | 하후담 「흑부」 (150~215) · sinister late-Han sorcerer, about 50 | 50 | 남 | 있음 |
+| M07 | 혜각 「일지선」 (470~563) · first warrior monk of an early temple, about 55 | 55 | 남 | 있음 |
+| M08 | 사마연 「상청선고」 (345~430) · Taoist priestess of the Shangqing lineage, about 60 but youthful | 60 | 여 | 있음 |
+| M09 | 아수타 「흑수라」 (505~570) · expelled Western Regions warrior monk, about 40 | 40 | 남 | 있음 |
+| M10 | 연무백 「취개」 (820~903) · old beggar who gathered the beggars, about 65 | 65 | 남 | 있음 |
+| M11 | 소교 「무영」 (800~870) · Tang-era assassin mistress, about 40 | 40 | 여 | 있음 |
+| M12 | 아흐람 「불꽃 사제」 (660~731) · Persian fire temple priest in Tang Chang-an, about 50 | 50 | 남 | 있음 |
 | M13 | 청허자 「낙화검선」 (1000~1080) · founding Taoist swordsman of a mountain sword sect, about 60 | 60 | 남 | 없음 |
 | M14 | 남궁휘 「창궁일검」 (1135~1210) · founder of a rich sword clan, about 45 | 45 | 남 | 없음 |
 | M15 | 당소소 「독봉」 (1085~1150) · poison and hidden-weapon clan matriarch, about 45 | 45 | 여 | 없음 |
@@ -254,24 +254,24 @@
 | M35 | 선우청 「약선」 (1785~1852) · famous physician woman head of a medical clan, about 50 | 50 | 여 | 없음 |
 | M36 | 마조원 「흑룡」 (1790~1845) · smuggling boss of the late Qing era, about 45 | 45 | 남 | 없음 |
 
-## 세력 초상(F_세력_단성별, 단 0 삼대제자·1 일대이대·2 장로·3 수장) (0/72)
+## 세력 초상(F_세력_단성별, 단 0 삼대제자·1 일대이대·2 장로·3 수장) (12/72)
 
 원본 `art/roster_fac.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| F_shaolin_0m | 소림사·삼대제자·남 · third-generation junior disciple of a Shaolin Buddhist temple; ochre-yellow and grey monk clothing; a man, 15 | 15 | 남 | 없음 |
-| F_shaolin_1m | 소림사·일대·이대제자·남 · senior disciple of a Shaolin Buddhist temple; ochre-yellow and grey monk clothing; a man, 26 | 26 | 남 | 없음 |
-| F_shaolin_2m | 소림사·장로·남 · sect elder of a Shaolin Buddhist temple; ochre-yellow and grey monk clothing; a man, 61 | 61 | 남 | 없음 |
-| F_shaolin_3m | 소림사·수장·남 · sect leader of a Shaolin Buddhist temple; ochre-yellow and grey monk clothing; a man, 61 | 61 | 남 | 없음 |
-| F_gaibang_0m | 개방·삼대제자·남 · third-generation junior disciple of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a man, 16 | 16 | 남 | 없음 |
-| F_gaibang_0f | 개방·삼대제자·여 · third-generation junior disciple of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a woman, 17 | 17 | 여 | 없음 |
-| F_gaibang_1m | 개방·일대·이대제자·남 · senior disciple of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a man, 32 | 32 | 남 | 없음 |
-| F_gaibang_1f | 개방·일대·이대제자·여 · senior disciple of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a woman, 27 | 27 | 여 | 없음 |
-| F_gaibang_2m | 개방·장로·남 · sect elder of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a man, 69 | 69 | 남 | 없음 |
-| F_gaibang_2f | 개방·장로·여 · sect elder of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a woman, 70 | 70 | 여 | 없음 |
-| F_gaibang_3m | 개방·수장·남 · sect leader of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a man, 61 | 61 | 남 | 없음 |
-| F_gaibang_3f | 개방·수장·여 · sect leader of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a woman, 60 | 60 | 여 | 없음 |
+| F_shaolin_0m | 소림사·삼대제자·남 · third-generation junior disciple of a Shaolin Buddhist temple; ochre-yellow and grey monk clothing; a man, 15 | 15 | 남 | 있음 |
+| F_shaolin_1m | 소림사·일대·이대제자·남 · senior disciple of a Shaolin Buddhist temple; ochre-yellow and grey monk clothing; a man, 26 | 26 | 남 | 있음 |
+| F_shaolin_2m | 소림사·장로·남 · sect elder of a Shaolin Buddhist temple; ochre-yellow and grey monk clothing; a man, 61 | 61 | 남 | 있음 |
+| F_shaolin_3m | 소림사·수장·남 · sect leader of a Shaolin Buddhist temple; ochre-yellow and grey monk clothing; a man, 61 | 61 | 남 | 있음 |
+| F_gaibang_0m | 개방·삼대제자·남 · third-generation junior disciple of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a man, 16 | 16 | 남 | 있음 |
+| F_gaibang_0f | 개방·삼대제자·여 · third-generation junior disciple of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a woman, 17 | 17 | 여 | 있음 |
+| F_gaibang_1m | 개방·일대·이대제자·남 · senior disciple of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a man, 32 | 32 | 남 | 있음 |
+| F_gaibang_1f | 개방·일대·이대제자·여 · senior disciple of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a woman, 27 | 27 | 여 | 있음 |
+| F_gaibang_2m | 개방·장로·남 · sect elder of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a man, 69 | 69 | 남 | 있음 |
+| F_gaibang_2f | 개방·장로·여 · sect elder of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a woman, 70 | 70 | 여 | 있음 |
+| F_gaibang_3m | 개방·수장·남 · sect leader of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a man, 61 | 61 | 남 | 있음 |
+| F_gaibang_3f | 개방·수장·여 · sect leader of a beggar sect; patched ragged clothes, cloth sacks tied at the belt (more sacks mean higher rank), bamboo staff; a woman, 60 | 60 | 여 | 있음 |
 | F_qingcheng_0m | 청성파·삼대제자·남 · third-generation junior disciple of a Taoist sword sect of Mount Qingcheng; blue-green Taoist robes with a bamboo leaf motif, straight swords; a man, 16 | 16 | 남 | 없음 |
 | F_qingcheng_0f | 청성파·삼대제자·여 · third-generation junior disciple of a Taoist sword sect of Mount Qingcheng; blue-green Taoist robes with a bamboo leaf motif, straight swords; a woman, 15 | 15 | 여 | 없음 |
 | F_qingcheng_1m | 청성파·일대·이대제자·남 · senior disciple of a Taoist sword sect of Mount Qingcheng; blue-green Taoist robes with a bamboo leaf motif, straight swords; a man, 22 | 22 | 남 | 없음 |

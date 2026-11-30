@@ -177,7 +177,7 @@ function npcFaceCandidate(n, P) {
   if (/마교|마두|사교|혈교/.test(role)) return catArt(3, boss, sex);
   if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
   if (/포쾌|포졸|관병|관리|금의위|관원|군관|현령/.test(role)) return catArt(6, boss, sex);
-  if (/스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|승$/.test(role)) return MONK(sex, boss);
+  if (/스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|승$/.test(role)) return MONK(sex, boss || (age >= 35 ? 1 : 0));
   if (/도사|도인|진인|도장/.test(role)) return sex === 'm' ? TAO_M(boss || (age >= 40 ? 1 : 0)) : TAO_F(boss);
   if (/왜구|낭인|새외|오랑캐/.test(role)) return catArt(8, boss, sex);
   // 무공 없는 노인은 경지가 있어도 노인 그림(무인 그림 묶음에는 노인이 없다)

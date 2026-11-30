@@ -28,4 +28,7 @@ for (const [file, title] of GROUPS) {
 }
 out.splice(6, 0, `전체 ${total}장 중 ${made}장 있음.`, '');
 fs.writeFileSync(path.join(root, 'art', 'INDEX.md'), out.join('\n'));
+// 게임이 쓰는 그림 목록(art/fac_art.js)도 실제 파일로 다시 쓴다. 없는 그림을 고르지 않게 한다
+const ids = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).sort();
+fs.writeFileSync(path.join(root, 'art', 'fac_art.js'), '// 실제 파일을 기준으로 한 초상 목록. tools/gen_art_index.js가 만든다.\nwindow.FAC_ART = new Set(' + JSON.stringify(ids) + ');\n');
 console.log(`art/INDEX.md: ${made}/${total}`);
