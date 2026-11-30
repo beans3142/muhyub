@@ -170,7 +170,7 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 <section id="end" class="hide"></section>
 <div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="data/factions.js"></script><script src="data/places.js"></script><script src="data/regions.js"></script><script src="data/names.js"></script><script src="data/anchors.js"></script><script src="data/traits.js"></script><script src="data/traits_life.js"></script><script src="data/arts.js"></script><script src="data/careers.js"></script><script src="data/origins.js"></script><script src="data/birthbook.js"></script><script src="data/sagabook.js"></script><script src="data/traits_story.js"></script><script src="data/items.js"></script><script src="data/eventbook.js"></script><script src="data/lifebook.js"></script><script src="data/murimbook.js"></script><script src="data/murimbook2.js"></script><script src="data/factionbook.js"></script><script src="data/murimbook3.js"></script><script src="data/murimbook4.js"></script><script src="data/murimbook5.js"></script><script src="data/murimbook6.js"></script><script src="data/genrebook.js"></script><script src="data/events.js"></script><script src="data/starts.js"></script><script src="data/canon.js"></script><script src="data/named.js"></script><script src="art/fac_art.js"></script><script src="art/portrait_meta.js"></script>
+<script src="data/factions.js"></script><script src="data/places.js"></script><script src="data/regions.js"></script><script src="data/names.js"></script><script src="data/anchors.js"></script><script src="data/traits.js"></script><script src="data/traits_life.js"></script><script src="data/traits_compat.js"></script><script src="data/arts.js"></script><script src="data/careers.js"></script><script src="data/origins.js"></script><script src="data/birthbook.js"></script><script src="data/origins_more.js"></script><script src="data/sagabook.js"></script><script src="data/traits_story.js"></script><script src="data/items.js"></script><script src="data/eventbook.js"></script><script src="data/lifebook.js"></script><script src="data/murimbook.js"></script><script src="data/murimbook2.js"></script><script src="data/factionbook.js"></script><script src="data/murimbook3.js"></script><script src="data/murimbook4.js"></script><script src="data/murimbook5.js"></script><script src="data/murimbook6.js"></script><script src="data/genrebook.js"></script><script src="data/events.js"></script><script src="data/starts.js"></script><script src="data/canon.js"></script><script src="data/named.js"></script><script src="art/fac_art.js"></script><script src="art/portrait_meta.js"></script>
 <script src="engine/world.js"></script><script src="engine/life.js"></script><script src="ui/core.js"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
@@ -392,6 +392,13 @@ function showCustom() {
     <footer><button type="button" id="customReset">무작위로 되돌리기</button><button class="go" type="submit">이 생 시작하기</button></footer></form>`;
   $('customClose').onclick = () => customDialog.close();
   $('customReset').onclick = () => { customStart = null; customDialog.close(); };
+  // 함께 가질 수 없는 특성(특성 궁합)은 하나를 고르면 부딪히는 쪽의 체크를 푼다
+  const allTraits = [...window.TRAITS, ...window.TRAITS_MINOR];
+  customDialog.querySelectorAll('input[name="traits"]').forEach(box => box.addEventListener('change', () => {
+    if (!box.checked) return;
+    const me = allTraits.find(t => t.id === box.value); if (!me) return;
+    customDialog.querySelectorAll('input[name="traits"]:checked').forEach(o => { if (o === box) return; const t = allTraits.find(x => x.id === o.value); if (t && L.traitClash([me], t)) o.checked = false; });
+  }));
   $('traitSearch').oninput = e => customDialog.querySelectorAll('[data-trait]').forEach(el => { el.hidden = !el.dataset.trait.includes(e.target.value.trim()); });
   $('customForm').onsubmit = e => {
     e.preventDefault(); const data = new FormData(e.target), apt = {};

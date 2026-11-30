@@ -670,10 +670,31 @@ function atText(P, seat) {
 function addAch(P, n) { if (!P.ach.has(n)) { P.ach.add(n); } }
 
 // ---------- 특성 ----------
+// 특성 궁합(12단계 보강): 반대 짝(TRAIT_OPPOSITES), 한 묶음에 하나(TRAIT_EXCLUSIVE), 서로 다른 편(TRAIT_SIDES),
+// 같은 이름, 같은 group(지체·맥·하단전·체구·지능 등)은 한 몸에 함께 타고나지 않는다
+let TRAIT_OPP = null;
+function traitOpp() {
+  if (TRAIT_OPP) return TRAIT_OPP;
+  const OPP = TRAIT_OPP = new Map(), pair = (a, b) => { if (a === b) return; (OPP.get(a) || OPP.set(a, new Set()).get(a)).add(b); (OPP.get(b) || OPP.set(b, new Set()).get(b)).add(a); };
+  for (const [a, b] of G.TRAIT_OPPOSITES || []) pair(a, b);
+  for (const g of G.TRAIT_EXCLUSIVE || []) for (const a of g) for (const b of g) pair(a, b);
+  for (const [A, B] of G.TRAIT_SIDES || []) for (const a of A) for (const b of B) pair(a, b);
+  return OPP;
+}
+function traitClash(list, t) { const OPP = traitOpp(); return list.some(x => x !== t && (x.n === t.n || (OPP.get(x.n) && OPP.get(x.n).has(t.n)) || (t.group && x.group && t.group === x.group))); }
+LIFE.traitClash = traitClash;
+// 이미 붙은 특성끼리 부딪히면 앞선 것(고른 것·물려받은 것을 앞에 둔다)을 남기고 뒤의 것을 뺀다
+function fixTraitClash(P, prefer = []) {
+  const first = P.traits.filter(t => prefer.includes(t.n) || prefer.includes(t.id)), rest = P.traits.filter(t => !first.includes(t));
+  const out = [];
+  for (const t of first.concat(rest)) if (!traitClash(out, t)) out.push(t);
+  const dropped = P.traits.filter(t => !out.includes(t));
+  P.traits = out; P.hidden = P.hidden.filter(id => out.some(t => t.id === id));
+  return dropped;
+}
 function rollTraits(P) {
-  const o = P.opts, OPP = new Map();
-  for (const [a, b] of G.TRAIT_OPPOSITES || []) { (OPP.get(a) || OPP.set(a, new Set()).get(a)).add(b); (OPP.get(b) || OPP.set(b, new Set()).get(b)).add(a); }
-  const clash = (list, t) => list.some(x => (OPP.get(x.n) && OPP.get(x.n).has(t.n)) || (t.unique && x.n === t.n));
+  const o = P.opts;
+  const clash = traitClash;
   const out = [];
   for (const t of G.TRAITS || []) if (P.R() * 1e7 < t.p * (o.traitMul || (o.traitX2 ? 2 : 1)) && !clash(out, t)) { if (t.sex === 'f' && P.sex !== 'f') continue; out.push(t); }
   const pool = (G.TRAITS_MINOR || []).slice(); let n = d6(P) % 3 + 1 + d6(P) % 3 + 1, guard = 0;
@@ -754,6 +775,7 @@ function* birth(P) {
   if (o.aptFavor === 'lowest') o.aptFavor = ['근골', '오성', '심성', '기연', '풍모'].sort((a, b) => P.apt[a] - P.apt[b])[0];
   if (o.aptFavor && o.aptFavor in P.apt) { const again = (d6(P) + d6(P) + d6(P)) * 5; if (again > P.apt[o.aptFavor]) P.apt[o.aptFavor] = Math.round(again); }
   for (const id of (o.buyTraits || []).filter(() => P.R() < 0.35)) { const t = (G.TRAITS || []).find(x => x.id === id); if (t && !P.traits.some(x => x.n === t.n)) { P.traits.push(t); P.boughtTraits = (P.boughtTraits || []).concat(t.n); } }
+  fixTraitClash(P, (o.custom && o.custom.traits) || []);
   for (const st of fxAll(P, 'stat')) for (const [k, v] of Object.entries(st)) if (k in P.apt) P.apt[k] = Math.max(15, P.apt[k] + v);
   for (const b of Object.values(BRANCH)) for (const [s] of b) P.st[s] = 0;
   P.flags.reroll = fxAll(P, 'luck').reduce((a, v) => a + (v.reroll || 0), 0);
@@ -775,11 +797,13 @@ function* birth(P) {
   }
   if (og.career) P.flags.homeCareer = og.career;
   if (o.wealthMul) P.wealth *= o.wealthMul;
-  if (o.longLife) { const t = G.TRAITS.find(x => x.n === "장수 집안"); if (t && !P.traits.some(x => x.n === t.n)) P.traits.push(t); }
+  if (o.longLife) { const t = G.TRAITS.find(x => x.n === "장수 집안"); if (t && !P.traits.some(x => x.n === t.n)) P.traits.push(t); fixTraitClash(P, ['장수 집안'].concat((o.custom && o.custom.traits) || [])); }
   if (o.masterLuck) P.flags.masterLuck = 1;
   if (o.startArt && P.R() < 0.5) { const def = G.ARTS.find(a => a.n === o.startArt) || o.startArtDef; if (def) P.flags.memoryArt = def; }
   P.plan = P.member ? '무학 정진' : '가족과 함께';
-  birthFamily(P); sagaStart(P);
+  birthFamily(P);
+  fixTraitClash(P, ['장수 집안', ...((o.custom && o.custom.traits) || []), ...((P.origin.birthFx || {}).traits || [])]);
+  sagaStart(P);
   if (o.custom) {
     const c = o.custom;
     if (c.name) P.name = String(c.name).replace(/[<>&"']/g, '').slice(0, 12);
@@ -826,7 +850,7 @@ function birthFx(P, fx = {}) {
   if (fx.motherDies) { const n = storyPerson(P, '어머니'); if (n) n.alive = false; }
   for (const name of fx.traits || []) {
     const tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_EVENT || [])].find(t => t.n === name);
-    if (tr && !hasTrait(P, name)) { P.traits.push(tr); say(P, `자란 집에서 「${name}」의 버릇을 익혔다.`, 'birth'); }
+    if (tr && !hasTrait(P, name)) { P.traits = P.traits.filter(x => !traitClash([tr], x)); P.traits.push(tr); say(P, `자란 집에서 「${name}」의 버릇을 익혔다.`, 'birth'); }
   }
 }
 function birthFamily(P) {
@@ -3002,11 +3026,13 @@ function travelOffers(P) {
   const add = (pid, why) => { if (!pid || seen.has(pid) || !G.PLACES2[pid]) return; seen.add(pid); out.push({ n: `${J(atText({ place: pid }), '으로')} 떠난다`, hint: why, go: function* () { moveTo(P, pid); say(P, `${why} — ${J(atText(P), '으로')} 떠났다.`, 'act', P.month); P.era = eraOf(P); for (const x of P.era.local) say(P, x + '.', 'world', P.month); addAch(P, '길 떠나기'); } }); };
   const rq = P.rumorQueue[0]; if (rq) add(rq.place, `「${rq.kind}」 소문을 들은 곳`);
   const th = P.threads.find(t => t.place); if (th) add(th.place, `쫓던 「${th.kind || th.k}」의 자취`);
-  const cities = placesInRange(P, ['성']);
+  // 까닭 없는 이주 권유(큰 도시·일 잘되는 고을)는 한곳에 네 해 넘게 머물렀을 때만 가끔 나온다
+  const settled = P.year - (P.movedY ?? P.year - P.age) >= 4;
+  const cities = settled && P.R() < 0.35 ? placesInRange(P, ['성']) : [];
   if (cities.length) { const [pid] = pk(P, cities); add(pid, P.realm >= 1 ? '무림대회가 열린다는 도시' : '일거리가 많다는 큰 도시'); }
   const fr = relPeople(P, ['스승', '벗', '의형제', '정인']).find(b => b.home && b.home !== P.place); if (fr) add(fr.home, `${J(fr.name, '이가')} 있는 곳`);
   if (P.era.dz.war >= 0.5 || P.era.dz.bandit >= 0.6) { const far = placesInRange(P, ['성', '진']).sort(() => P.R() - 0.5)[0]; if (far) add(far[0], '난리를 피할 곳'); }
-  if (P.career) { const c = placesInRange(P, ['성', '진']).sort(() => P.R() - 0.5)[0]; if (c) add(c[0], `${careerDef(P.career).n} 일이 잘된다는 고을`); }
+  if (P.career && settled && P.R() < 0.3) { const c = placesInRange(P, ['성', '진']).sort(() => P.R() - 0.5)[0]; if (c) add(c[0], `${careerDef(P.career).n} 일이 잘된다는 고을`); }
   return out;
 }
 // 기회(9-16): 넉 달마다. 할 수 있는 일·모집·이동 중 둘~넷
@@ -3017,10 +3043,13 @@ function* opportunity(P, withTravel) {
   P.actUsed = P.actUsed || {};
   const acts = LIFE.actions(P).filter(a => a.ok && !OPP_SKIP.has(a.id) && !(a.id === 'shop' && (P.wealth < 100 || P.R() < 0.6)) && !(a.id === 'manual' && P.R() < 0.6) && !(P.actUsed[a.id] >= P.year - 2)).map(a => ({ n: a.n, hint: a.desc, go: function* () { P.actUsed[a.id] = P.year; yield* doAction(P, a.id); } }));
   // 옮긴 지 두 해가 안 됐으면 떠날 곳은 덜 나온다
-  const recs = recruitOffers(P), trav = withTravel && (P.year - (P.movedY || -99) >= 2 || P.R() < 0.25) ? travelOffers(P) : [];
+  // 이동(12단계 보강): 한 해에 한 번만, 한 갈래만 권한다. 소문·쫓는 일·인연·난리 같은 까닭이 있거나 오래 머문 뒤에만 나온다
+  const recs = recruitOffers(P);
+  let trav = [];
+  if (withTravel && P.travOfferY !== P.year && P.age >= 12 && (P.year - (P.movedY ?? -99) >= 3 || P.R() < 0.15)) { trav = travelOffers(P).slice(0, 1); if (trav.length) P.travOfferY = P.year; }
   const pool = [];
   const take = (l, n) => { for (const x of l.sort(() => P.R() - 0.5).slice(0, n)) pool.push(x); };
-  take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(trav, withTravel ? 2 : 0); take(acts, 4 - Math.min(3, pool.length));
+  take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
   if (!pool.length) return;
   // 여러 갈래에서 모인 일을 섞어 넷만 보인다
   const opts = pool.sort(() => P.R() - 0.5).slice(0, 4);
@@ -3619,7 +3648,7 @@ function* year(P) {
     // 행동(플레이어가 고른 것)
     if (P.pending) { const a = P.pending; P.pending = null; yield* doAction(P, a); if (!P.alive) return; }
     // 기회는 넉 달마다(3·7·11월), 이동은 해마다 7월에 한 번 + 다른 달에 가끔 섞인다(9-16, 9-18)
-    else if (!closed && (mo === 3 || mo === 7 || mo === 11)) { yield* opportunity(P, mo === 7 || P.R() < 0.25); if (!P.alive) return; }
+    else if (!closed && (mo === 3 || mo === 7 || mo === 11)) { yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
     if (mo === 2 && !closed && (P.threats || []).length) { yield* threatYear(P); if (!P.alive) return; }
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
     if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return; }
@@ -3671,7 +3700,8 @@ function* year(P) {
     yield { tick: 'month' };
   }
   // 12월 결산
-  if ((sch.cnt.유람 || 0) >= 2 && P.R() < 0.5) moveTo(P, nearPlace(P, RANGE_DIST[lv] > 200 ? 160 : RANGE_DIST[lv]));
+  // 유람을 많이 한 해에만 가끔 떠돈 끝에 머무는 곳이 바뀐다(두 해에 한 번 넘지 않게)
+  if ((sch.cnt.유람 || 0) >= 2 && P.year - (P.movedY ?? -99) >= 2 && P.R() < 0.3) { const from = P.place; moveTo(P, nearPlace(P, RANGE_DIST[lv] > 200 ? 160 : RANGE_DIST[lv])); if (P.place !== from) say(P, `떠돌다 보니 ${atText(P)}에 머물게 되었다.`, 'muted'); }
   trainYear(P, sch.cnt); if (!P.alive) return;
   bookYear(P, sch.cnt);
   acqYear(P, sch);
