@@ -7,7 +7,7 @@ G.NAMED = [
   // 실존·전설
   { id: 'N01', kind: 'real', name: '구야자', ep: null, sex: 'm', born: -540, died: -470, realm: 3, fid: null, rank: null, place: 'shaoxing', art: '월녀검법',
     look: 'legendary sword smith of the Yue kingdom, about 65: short and wiry, sinewy scarred forearms, burn marks on the hands, deep-set squinting eyes, sparse white beard, hair tied back with a leather cord. Bare-chested under a scorched leather apron, rough hemp trousers. Holds a freshly forged bronze sword upright in tongs, a forge hammer at the belt.' },
-  { id: 'N02', kind: 'real', name: '형가', ep: null, sex: 'm', born: -260, died: -227, realm: 4, fid: null, rank: null, place: 'changan', art: '파검',
+  { id: 'N02', kind: 'real', name: '형가', ep: null, sex: 'm', born: -260, died: -227, realm: 4, fid: null, rank: null, place: 'changan', art: '월녀검법',
     look: 'assassin of the late Warring States, about 35: lean and tall, hollow cheeks, calm cold eyes, thin lips pressed shut, short stubble, hair in a plain topknot. Plain dark grey Warring States travel robe with wide sleeves, cloth wrapped shins. Holds a rolled bamboo map scroll with the hilt of a short dagger just showing from inside the roll.' },
   { id: 'N03', kind: 'real', name: '서복', ep: null, sex: 'm', born: -255, died: -200, realm: 3, fid: null, rank: null, place: 'quanzhou', art: null,
     look: 'Qin court fangshi alchemist, about 55: plump soft face, small clever eyes, neatly trimmed goatee, black Qin-style tall cap. Layered black and dark red Qin court robe. Holds a gourd of elixir and a bundle of bamboo slips, a small bronze compass spoon at the waist.' },
@@ -17,7 +17,7 @@ G.NAMED = [
     look: 'Indian Buddhist monk who opened Shaolin temple, about 60: lean brown-skinned face, shaved head, short grey beard, calm heavy-lidded eyes, long earlobes. Saffron monk robe over one shoulder, wooden prayer beads, straw sandals. Holds a monk staff with metal rings, the other palm raised in blessing.' },
   { id: 'N06', kind: 'real', name: '달마', ep: null, sex: 'm', born: 470, died: 536, realm: 6, fid: 'shaolin', rank: null, place: 'songshan', art: '역근경',
     look: 'Indian Buddhist monk Bodhidharma, about 60: dark skin, shaved head, thick black curly beard, heavy bushy eyebrows, large intense staring eyes, gold earring in one ear, broad shoulders. Faded red patched monk robe over one shoulder, barefoot. Arms folded inside the sleeves, one straw sandal hanging from a staff over the shoulder.' },
-  { id: 'N07', kind: 'real', name: '모자원', ep: null, sex: 'm', born: 1096, died: 1166, realm: 4, fid: 'bailian', rank: 'founder', place: 'yingzhou', art: '섭권법',
+  { id: 'N07', kind: 'real', name: '모자원', ep: null, sex: 'm', born: 1096, died: 1166, realm: 4, fid: 'bailian', rank: 'founder', place: 'yingzhou', art: '유명뇌강공법',
     look: 'Song-dynasty Buddhist monk who founded the White Lotus teaching, about 45: shaved head with faint stubble, gentle round face, small kind eyes, slight smile. Plain white monk robe, long string of wooden prayer beads. A single white lotus flower in one hand, a sutra book in the other.' },
   { id: 'N08', kind: 'real', name: '악비', ep: null, sex: 'm', born: 1103, died: 1142, realm: 5, fid: 'jinjun', rank: null, place: 'kaifeng', art: '어림창법',
     look: 'Southern Song general, about 35: strong square jaw, short black beard, stern straight brows, upright stance. Song-dynasty lamellar armor, red cloak, helmet with a red tassel. Long spear planted upright.' },
@@ -33,7 +33,7 @@ G.NAMED = [
     look: 'legendary woman avenger of the Qing era, about 25: slender and tense, sharp narrow eyes, pale face set hard, black hair in a tight Qing-style braid bun. Black close-fitting night clothes with cloth-bound wrists. Short sword reversed along the forearm, the other hand on a rope at the waist.' },
 
   // 창작 — 검의 시대
-  { id: 'M01', kind: 'made', name: '백리항', ep: '일검개천', sex: 'm', born: -488, died: -401, realm: 6, fid: 'jianke', rank: 'head', place: 'shaoxing', art: '파검',
+  { id: 'M01', kind: 'made', name: '백리항', ep: '일검개천', sex: 'm', born: -488, died: -401, realm: 6, fid: 'jianke', rank: 'head', place: 'shaoxing', art: '월녀검법',
     look: 'founding sword master of the Warring States, about 50: tall and spare, long face, a scar through the left eyebrow, quiet steady eyes, black hair with grey at the temples in a plain topknot. Faded brown hemp robe, cloth belt. Long bronze sword held low and sheathed.' },
   { id: 'M02', kind: 'made', name: '공야무', ep: '철편귀', sex: 'm', born: -420, died: -361, realm: 4, fid: null, rank: null, place: 'taihang', art: null,
     look: 'bandit chief of the Warring States, about 40: huge and hairy, broken nose, thick beard, gap-toothed grin, wild hair tied with rope. Fur vest over bare chest, leather bracers. Iron chain whip coiled over one shoulder. Do not beautify.' },

@@ -1,697 +1,351 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<script>
-// /muhyub 처럼 끝에 /가 없으면 data/·engine/ 상대 경로가 사이트 뿌리로 잡힌다. /muhyub/ 로 옮긴다
-if (!location.pathname.endsWith('/') && !/\.[a-z]+$/i.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
-</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>강호 천만 분의 일 · 단 한 번의 무림 일생</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강호 천만 분의 일</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f3ead6;--paper2:#e8dcc0;--card:#fbf6ea;--ink:#1d1812;--ink2:#5a4f40;--ink3:#8b7e69;--line:#d8c8a4;--red:#a3261b;--red2:#c8473a;--jade:#2f6b57;--gold:#a07a1c;--blue:#33577a;--band:#5a4f40}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);font-family:"Noto Serif KR",serif;font-size:16px;line-height:1.7;background:var(--paper);transition:background .8s}
-/* 경지가 오를수록 배경이 바뀐다(10단계 9-11) */
-body.t1{background:linear-gradient(180deg,#efe5cf 0%,#e9dfc7 60%,#ddd0b2 100%)}
-body.t1::before,body.t2::before,body.t3::before{content:"";position:fixed;inset:auto 0 0 0;height:46vh;z-index:-1;pointer-events:none;background-repeat:repeat-x;background-position:bottom;opacity:.5;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='300' viewBox='0 0 900 300'><path d='M0 300 L0 210 Q60 150 120 190 T240 150 Q300 80 360 140 T480 120 Q540 60 600 130 T720 110 Q800 70 900 150 L900 300 Z' fill='%23a89a7c' opacity='.35'/><path d='M0 300 L0 240 Q90 200 180 230 T360 210 Q450 170 540 220 T720 200 Q810 180 900 230 L900 300 Z' fill='%23857659' opacity='.35'/></svg>")}
-body.t2{background:linear-gradient(180deg,#e4dbc6 0%,#d6cbb1 100%)}
-body.t2::before{opacity:.8}
-body.t3{background:radial-gradient(circle at 70% 0%,#f6e7b8 0%,#e9d79f 35%,#d9c487 100%)}
-body.t3::before{opacity:.6;filter:sepia(1) saturate(2)}
-button,select{font-family:inherit;cursor:pointer}
-.wrap{max-width:1280px;margin:0 auto;padding:18px 18px 80px}
-.hidden{display:none!important}
-.muted{color:var(--ink3);font-size:14px}
-.btn{background:var(--ink);color:var(--paper);border:0;padding:11px 26px;font-size:17px;font-weight:700;letter-spacing:.08em}
-.btn:hover{background:var(--red)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-.btn.ghost:hover{background:var(--ink);color:var(--paper)}
-.btn.sm{padding:4px 12px;font-size:14px;letter-spacing:0;font-weight:600}
-.btn.on{background:var(--ink);color:var(--paper)}
-.box{background:var(--card);border:1px solid var(--line);padding:14px 16px}
-h1{font-weight:900;font-size:clamp(32px,5vw,54px);margin:0;letter-spacing:.04em}
-h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-spacing:.3em}
-h2{font-size:19px;margin:26px 0 10px;border-bottom:1px solid var(--line);padding-bottom:5px}
-h3{font-size:14px;margin:0 0 8px;color:var(--ink2);font-weight:700;letter-spacing:.08em}
-.seal{display:inline-block;border:2px solid var(--red);color:var(--red);padding:1px 8px;font-weight:900;transform:rotate(-4deg);font-size:13px}
-.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
-@media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.unl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dotted var(--line)}
-.unl.locked{color:var(--ink3)}
-.unl b{font-weight:700}
-.sw{position:relative;width:42px;height:22px;background:#cbbd9c;border-radius:11px;flex:none;transition:.2s;cursor:pointer}
-.sw.on{background:var(--jade)}
-.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
-.sw.on::after{left:23px}
-.unl select{max-width:200px;padding:3px;border:1px solid var(--line);background:var(--paper)}
-.tags{display:flex;flex-wrap:wrap;gap:5px}
-.tag{font-size:13px;padding:1px 8px;border:1px solid var(--line);background:var(--card)}
-.tag.off{color:var(--ink3);border-style:dashed}
-.tag.new{border-color:var(--gold);color:var(--gold);font-weight:700}
-.gt{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;font-weight:900;color:#fff;margin-right:6px;font-size:13px}
-.g神{background:#5b2a86}.g天{background:var(--red)}.g地{background:var(--gold)}.g玄{background:var(--blue)}.g黃{background:#9b8b6b}
-.chron{max-height:420px;overflow:auto}
-.chron div{padding:7px 0;border-bottom:1px dotted var(--line);font-size:15px}
-.chron .yr{display:inline-block;min-width:120px;color:var(--ink2);font-size:13.5px}
-/* 왼쪽 사이드바: 초상·상태·조작·탭을 한곳에(사용자 요청 2026-11-25) */
-.life{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
-.sb{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--band);box-shadow:0 4px 14px rgba(0,0,0,.08)}
-.sbtop{display:block;padding:0 0 8px}
-.sb .pt{width:100%;height:240px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 75%,#fffaf0 0%,#efe3c6 60%,#e2d3ae 100%);border-bottom:1px solid var(--line);overflow:hidden}
-.sb .pt img{height:232px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
-.sb .who{padding:10px 14px 0}
-.hn{font-size:28px;font-weight:900;line-height:1.2;word-break:keep-all}
-.hn .ep{display:inline-block;background:var(--red);color:#fff;font-size:14px;padding:1px 8px;margin:4px 0 0;font-weight:700}
-.hsub{color:var(--ink2);font-size:14px;margin:6px 0}
-details.sec{border-top:1px solid var(--line);padding:8px 0}details.sec>summary{cursor:pointer;list-style:none;font-size:15px;padding:2px 0}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::before{content:'▸ ';color:var(--ink3)}details.sec[open]>summary::before{content:'▾ '}details.sec[open]>summary{margin-bottom:8px}
-h3.sec{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
-h3.sec:first-child{border-top:0;padding-top:0;margin-top:4px}
-.nameIn{display:flex;gap:8px;margin:10px 0}.nameIn input{flex:1;padding:8px;border:1px solid var(--line);font:inherit;background:#fffdf7}
-.hsub.birth{font-size:13px;line-height:1.5;margin-top:-2px}
-.hchips{display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 10px}
-.hc{background:var(--paper);border:1px solid var(--line);padding:2px 9px;font-size:14px}
-.hc b{font-weight:700}
-.hc.realm{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
-.hc.warn{border-color:var(--red2);color:var(--red)}
-.items{display:flex;gap:6px;flex-wrap:wrap}
-.it{width:30px;height:30px;border:2px solid var(--red);color:var(--red);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;background:#fff8ee;transform:rotate(-3deg)}
-.it.g{border-color:var(--gold);color:var(--gold)}
-.it.j{border-color:var(--jade);color:var(--jade)}
-.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;border-top:1px dotted var(--line);border-bottom:1px dotted var(--line)}
-.ctrl select{padding:3px 5px;border:1px solid var(--ink);background:var(--card);font-size:14px}
-.sb .tabs{padding:0 6px;margin-top:6px}
-.sb .tabbody{border:0;border-top:0;background:transparent}
-main{min-width:0}
-@media(max-width:1100px){.life{grid-template-columns:340px minmax(0,1fr)}.sb .pt{height:220px}.sb .pt img{height:212px}.hn{font-size:24px}}
-@media(max-width:760px){.sb .pt{height:200px}.sb .pt img{height:192px}}
-@media(max-width:760px){.life{grid-template-columns:1fr}.sb{position:static;max-height:none}}
-.vn{position:fixed;left:0;right:0;bottom:0;top:0;z-index:60;pointer-events:none;background:linear-gradient(180deg,rgba(20,14,8,0) 40%,rgba(20,14,8,.55) 100%);animation:fadeIn .2s}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.vn .vnChar{position:absolute;right:max(4vw,calc(50% - 620px));bottom:0;height:min(74vh,640px);max-width:44vw;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));animation:charIn .3s}
-@keyframes charIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
-.vn .vnChar.me{right:auto;left:max(2vw,calc(50% - 640px));height:min(56vh,480px);opacity:.92}
-.vn .vnWrap{position:absolute;left:0;right:0;bottom:0;padding:0 16px 18px;pointer-events:auto}
-.vn .vnChoices{max-width:620px;margin:0 auto 12px;display:flex;flex-direction:column;gap:8px}
-.vn .vnChoices button{display:block;width:100%;text-align:left;padding:11px 16px;background:rgba(251,246,234,.96);border:1px solid #c9a96b;font-size:16.5px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.vn .vnChoices button:hover{background:var(--ink);color:var(--paper)}
-.vn .vnChoices button em{font-style:normal;font-size:13.5px;color:var(--ink3);margin-left:8px}
-.vn .vnChoices button:hover em{color:#e9d9b5}
-.vn .vnBar{max-width:1100px;margin:0 auto;background:rgba(26,20,14,.93);color:#f4ead3;border:2px solid #c9a96b;border-radius:4px;padding:14px 22px 16px;min-height:100px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
-.vn .vnBar .q{font-size:14px;color:#e6c27a;font-weight:700;letter-spacing:.1em;margin-bottom:6px}
-.vn .vnBar .tx{font-size:18px;line-height:1.75}
-.vn .vnBar .tx b{color:#ffe2a6}
-.vn .nameIn{max-width:620px;margin:0 auto 8px}
-@media(max-width:760px){.vn .vnChar{height:46vh;right:0;max-width:70vw;opacity:.9}.vn .vnBar .tx{font-size:16px}}
-.choice{border:2px solid var(--ink);background:var(--card);padding:16px 18px;margin-bottom:14px;box-shadow:0 5px 0 rgba(0,0,0,.08);animation:pop .25s}
-@keyframes pop{from{transform:translateY(-6px);opacity:.3}to{transform:none;opacity:1}}
-.choice .q{font-size:13px;color:var(--red);font-weight:700;letter-spacing:.12em}
-.choice .tx{font-size:18px;margin:6px 0 12px;line-height:1.75}
-.choice img.who{float:right;width:96px;height:96px;object-fit:contain;margin:0 0 6px 12px;background:var(--paper);border:1px solid var(--line)}
-.choice button{clear:both}
-.choice button{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 14px;background:var(--paper);border:1px solid var(--line);font-size:16.5px}
-.choice button:hover{background:var(--ink);color:var(--paper)}
-.choice button em{font-style:normal;font-size:13.5px;color:var(--ink3);margin-left:8px}
-.choice button:hover em{color:#e9d9b5}
-.yc{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);padding:12px 18px;margin:0 0 10px}
-.yc.now{border-left-color:var(--ink)}
-.yc.hot{border-left-color:var(--red)}
-.yc .hd{font-size:14px;color:var(--ink2);margin-bottom:4px;display:flex;justify-content:space-between;gap:10px}
-.yc .hd b{color:var(--ink);font-size:17px;margin-right:8px}
-.yc p{margin:3px 0;font-size:16.5px}
-.yc .mo{display:inline-block;min-width:34px;font-size:12.5px;color:var(--ink3)}
-.quiet{font-size:14px;color:var(--ink3);margin:0 0 10px 8px}
-.l-big{font-weight:700}
-.l-realm{font-weight:900;color:var(--red);font-size:18px}
-.l-art{color:var(--blue)}
-.l-ok{color:var(--jade)}
-.l-ng{color:var(--red)}
-.l-pick{color:var(--ink2);font-size:15px}
-.l-world{color:var(--ink3);font-size:15px}
-.l-path{font-weight:700}
-.l-thread{color:var(--gold);font-weight:700}
-.l-rumor{color:#7a4f9a;font-weight:600}
-.l-act{color:var(--ink);font-weight:700;border-left:3px solid var(--gold);padding-left:8px}
-.l-muted{color:var(--ink3);font-size:14.5px}
-.sb .tabs button{padding:6px 9px;font-size:14px}
-.tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--ink)}
-.tabs button{border:0;background:transparent;padding:7px 12px;font-size:15px;font-weight:600;color:var(--ink2)}
-.tabs button.on{background:var(--ink);color:var(--paper)}
-.tabbody{background:var(--card);border:1px solid var(--line);border-top:0;padding:12px 14px}
-.kv{display:grid;grid-template-columns:70px 1fr;gap:3px 10px;font-size:15px}
-.kv span{color:var(--ink2)}
-.art{padding:6px 0;border-bottom:1px dotted var(--line)}
-.art .nm{font-weight:700}
-.art .gr{font-size:12px;padding:0 6px;margin-left:6px;border:1px solid var(--line)}
-.art .sg{float:right;font-size:13.5px;color:var(--ink2)}
-.art.main .nm{color:var(--red)}
-.bar{height:7px;background:#e3d6b8;position:relative}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--jade)}
-.br{display:grid;grid-template-columns:40px 1fr 44px;gap:8px;align-items:center;font-size:14.5px;margin:4px 0}
-.br .v{text-align:right;color:var(--ink2);font-size:13px}
-.st18{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 10px;font-size:13px;margin-top:8px}
-.chips{display:flex;flex-wrap:wrap;gap:4px}
-.chip{font-size:13.5px;padding:1px 8px;border:1px solid var(--line);background:var(--paper);cursor:help}
-.chip.bad{border-color:var(--red2);color:var(--red)}
-.chip.unk{border-style:dashed;color:var(--ink3)}
-.chip.t중품{border-color:var(--jade);color:var(--jade);font-weight:600}
-.chip.t상품{background:var(--jade);color:#fff;border-color:var(--jade)}
-.chip.t극품{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:700}
-.chip.t천품{background:var(--red);color:#fff;border-color:var(--red);font-weight:900}
-.bond{font-size:15px;padding:4px 0;border-bottom:1px dotted var(--line)}
-.bond i{font-style:normal;color:var(--ink3);font-size:13px;margin-left:6px}
-#tip{position:fixed;z-index:100;max-width:300px;background:#1d1812;color:#fbf6ea;font-size:13.5px;line-height:1.55;padding:7px 10px;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;display:none}
-[data-tip]{cursor:help}
-.feel{margin-top:6px;font-size:15px;color:var(--ink2)}
-.pc{border:1px solid var(--line);border-left:4px solid #8b7e69;background:var(--paper);padding:7px 10px;margin:6px 0;cursor:pointer}
-.pc:hover{background:#fff8ea}
-.pch{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.pch .rels{font-size:13px;font-weight:700}
-.l-love{color:#b0456f;font-weight:600}
-.l-bond{color:#4d6b2f}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.acts button{text-align:left;padding:8px 10px;border:1px solid var(--line);background:var(--paper);font-size:14.5px}
-.acts button:hover:not([disabled]){background:var(--ink);color:var(--paper)}
-.acts button[disabled]{opacity:.45;cursor:not-allowed}
-.acts button small{display:block;font-size:12px;color:var(--ink3)}
-.acts button.queued{border-color:var(--gold);background:#fff4d6}
-.tomb{max-width:760px;margin:24px auto;border:3px double var(--ink);padding:26px 30px;background:var(--card)}
-.tomb .top{display:flex;gap:20px;align-items:center}
-.tomb .top img{height:180px}
-.tomb .gr{font-size:58px;font-weight:900;line-height:1}
-.tomb .en{font-size:26px;font-weight:900;margin:4px 0}
-.tomb .bio{font-size:16.5px;margin:16px 0;line-height:1.85}
-</style>
-</head>
-<body>
-<div id="tip"></div>
-<div class="wrap">
+:root{--bg:#fbf8f1;--ink:#24201b;--ink2:#5a5145;--ink3:#9a8f7d;--line:#e6ddca;--soft:#f3eee2;--red:#b23a2a;--jade:#2d7058;--blue:#3c5a86;--gold:#a7801f}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.6;overflow:hidden}
+button,select{font-family:inherit}.hide{display:none!important}.mut{color:var(--ink3)}
+.serif{font-family:"Gowun Batang",serif}
+kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padding:1px 4px;color:var(--ink3);background:#fff}
+/* 시작 */
+#intro{max-width:1100px;margin:0 auto;padding:60px 30px;height:100vh;overflow:auto}
+#intro h1{font-family:"Gowun Batang",serif;font-size:52px;margin:0}#intro .sub{color:var(--ink2);margin:4px 0 26px}
+.go{background:var(--ink);color:#fff;border:0;padding:13px 36px;font-size:17px;font-weight:700;cursor:pointer;border-radius:6px}.go:hover{background:var(--red)}
+.unls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:24px}
+.unl{border:1px solid var(--line);background:#fff;border-radius:6px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.unl b{display:block;font-size:13.5px}.unl small{display:block;color:var(--ink3);font-size:12px}.unl.lock{opacity:.5}
+.tg{width:38px;height:20px;border-radius:10px;background:#d8cfbb;position:relative;cursor:pointer;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.tg.on{background:var(--jade)}.tg.on::after{left:21px}
+.guide{max-width:780px;color:var(--ink2);margin:0 0 22px;padding-left:20px;line-height:1.85}
+.vers{margin-top:26px;font-size:13px;color:var(--ink3)}.vers a{color:var(--ink2);margin-right:10px}
+/* 생 */
+#life{display:grid;grid-template-columns:minmax(0,1fr) 520px;height:100vh}
+/* 이야기 쪽 */
+.story{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.shead{display:flex;align-items:baseline;gap:14px;padding:16px 34px 12px;border-bottom:1px solid var(--line);background:#fff}
+.shead .age{font-family:"Gowun Batang",serif;font-size:30px;font-weight:700}.shead .age small{font-size:16px;color:var(--ink2);margin-left:6px}
+.shead .at{color:var(--ink2)}.shead .era{margin-left:auto;font-size:13px;color:var(--ink3)}
+.feed{flex:1;overflow:auto;padding:10px 34px 30px;scroll-behavior:auto}
+.feed .more{display:block;margin:6px auto 0;background:none;border:1px dashed var(--line);color:var(--ink3);padding:4px 14px;border-radius:14px;cursor:pointer;font-size:12.5px}
+.yh{position:sticky;top:-10px;background:var(--bg);padding:12px 0 4px;margin-top:6px;font-family:"Gowun Batang",serif;font-size:17px;font-weight:700;z-index:2;border-bottom:1px solid var(--soft)}
+.yh small{font-family:"Noto Sans KR";font-size:12.5px;font-weight:400;color:var(--ink3);margin-left:8px}
+.ln{display:grid;grid-template-columns:36px 1fr;gap:4px;padding:2px 0;font-family:"Gowun Batang",serif;font-size:16px;line-height:1.75}
+.ln .m{font-family:"Noto Sans KR";font-size:11.5px;color:var(--ink3);padding-top:5px}
+.ln .tx{display:flex;align-items:flex-start;gap:8px}
+.ln .tx img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:var(--soft);flex:none;margin-top:2px}
+.ln.world,.ln.muted{color:var(--ink3);font-size:14.5px}.ln.big,.ln.realm{font-weight:700}.ln.ok{color:var(--jade)}.ln.ng{color:var(--red)}.ln.rumor,.ln.thread{color:#6a4c8c}.ln.bond{color:#8a4b2f}
+.ln.pick .tx{font-family:"Noto Sans KR";font-size:13.5px;color:var(--ink2)}
+.rs{margin:6px 0 10px 40px;display:flex;flex-wrap:wrap;gap:5px}
+.rs span{font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:12px;background:#e3f0ea;color:var(--jade)}.rs span.b{background:#f7e2de;color:var(--red)}
+/* 갈림길 */
+.ask{margin:16px 0 6px;border:2px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
+.ask .top{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:16px 18px}
+.ask .top img{width:120px;height:140px;object-fit:cover;object-position:50% 6%;border-radius:6px;background:var(--soft)}
+.ask .top.noface{grid-template-columns:1fr}
+.ask .k{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.12em}
+.ask .who{font-size:13px;color:var(--ink2)}
+.ask .q{font-family:"Gowun Batang",serif;font-size:19px;line-height:1.7;margin-top:6px}
+.ask .opts{border-top:1px solid var(--line)}
+.ask .opts button{display:flex;width:100%;gap:12px;align-items:baseline;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:11px 18px;font-size:15.5px;cursor:pointer}
+.ask .opts button:last-child{border-bottom:0}.ask .opts button em{font-style:normal;font-size:12.5px;color:var(--ink3);margin-left:auto}
+.ask .opts button:hover{background:var(--ink);color:#fff}.ask .opts button:hover em{color:#cfc5b2}.ask .opts button:hover kbd{background:transparent;color:#cfc5b2}
+.nameIn{display:flex;gap:8px;padding:0 18px 12px}.nameIn input{flex:1;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:15px}.nameIn button{border:0;background:var(--ink);color:#fff;padding:0 16px;border-radius:6px;cursor:pointer}
+.resb{margin:12px 0 6px;border-left:5px solid var(--jade);background:#fff;border-radius:0 10px 10px 0;padding:12px 18px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.resb.ng{border-left-color:var(--red)}.resb.mid{border-left-color:var(--ink3)}
+.resb .k{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.12em}
+.resb .big{font-family:"Gowun Batang",serif;font-size:21px;font-weight:700;margin:2px 0 4px}
+.resb .rs{margin:8px 0 10px}
+.resb button{border:0;background:var(--ink);color:#fff;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:14px}
+/* 정보 쪽 */
+.info{display:flex;flex-direction:column;min-height:0;background:#fff}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.bar select{flex:1;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13.5px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;background:#fff;padding:6px 10px;cursor:pointer;font-size:13px}.seg button.on{background:var(--ink);color:#fff}
+.autoL{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{border:0;background:none;padding:10px 9px 8px;cursor:pointer;font-size:14px;color:var(--ink2);border-bottom:3px solid transparent;position:relative}
+.tabs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
+.tabs button kbd{margin-left:3px}.tabs .dot{position:absolute;top:7px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.pane{flex:1;overflow:auto;padding:16px 18px}
+.hero{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:end;margin-bottom:12px}
+.hero .pic{height:200px;background:linear-gradient(180deg,#f1ebdd,#e4d8bf);border-radius:8px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}.hero .pic img{height:196px}
+.hero .nm{font-family:"Gowun Batang",serif;font-size:26px;font-weight:700;line-height:1.2}.hero .ep{color:var(--red);font-size:14px;font-weight:700}
+.hero .rl{margin-top:8px;font-size:18px;font-weight:700}.hero .rl small{font-size:13px;font-weight:400;color:var(--ink3);margin-left:6px}
+.pg{height:6px;background:var(--soft);border-radius:3px;margin-top:5px}.pg i{display:block;height:100%;background:var(--jade);border-radius:3px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.tiles div{background:var(--soft);border-radius:6px;padding:6px 8px}.tiles small{display:block;font-size:11px;color:var(--ink3)}.tiles b{font-size:13.5px}.tiles .bad b{color:var(--red)}
+.h5{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.12em;margin:14px 0 6px}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:3px 10px;font-size:13.5px}.kv span{color:var(--ink3)}
+.br{display:grid;grid-template-columns:44px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:3px 0}.br .pg{margin:0}
+.chips span{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 9px;margin:0 4px 5px 0;font-size:12.5px}.chips .g{border-color:#9cc3b2;color:var(--jade)}.chips .b{border-color:#e0aaa1;color:var(--red)}.chips .u{border-style:dashed;color:var(--ink3)}
+.pp{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--soft)}
+.pp img{width:58px;height:66px;border-radius:6px;object-fit:cover;object-position:50% 6%;background:var(--soft)}
+.pp b{font-size:14.5px}.pp .r{font-size:12px;font-weight:700;margin-left:6px}.pp small{display:block;font-size:12px;color:var(--ink3);line-height:1.45}.pp.dead{opacity:.5}
+.artrow{display:grid;grid-template-columns:1fr 100px 70px;padding:6px 0;border-bottom:1px solid var(--soft);font-size:13.5px}.artrow.main{font-weight:700}
+.it{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--soft)}.it .ic{width:40px;height:40px;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-family:"Gowun Batang",serif;font-size:20px;font-weight:700}.it small{display:block;font-size:12px;color:var(--ink3)}
+.mp{height:300px;border:1px solid var(--line);border-radius:8px;background:#f6f0e1;overflow:hidden}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--soft);cursor:pointer}.mrow small{display:block;font-size:12px;color:var(--ink3);line-height:1.4}
+.mini{border:0;background:var(--ink);color:#fff;padding:5px 11px;border-radius:5px;cursor:pointer;font-size:12.5px;white-space:nowrap}.mini.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line)}
+.pend{background:#fff5dc;border:1px solid #ecd59a;border-radius:6px;padding:7px 10px;margin:8px 0;font-size:13.5px}
+.ach{display:flex;flex-wrap:wrap;gap:5px}.ach span{border:1px solid var(--line);border-radius:12px;padding:1px 9px;font-size:12.5px}.ach .off{color:#d0c6b2}
+/* 끝 */
+#end{position:fixed;inset:0;overflow:auto;background:var(--bg)}
+#end .in{max-width:820px;margin:50px auto;display:grid;grid-template-columns:220px 1fr;gap:30px}
+#end .in img{width:220px}
+#end .g{font-family:"Gowun Batang",serif;font-size:60px;font-weight:700;line-height:1;color:var(--red)}#end .n{font-family:"Gowun Batang",serif;font-size:26px;font-weight:700}
+#end p{font-family:"Gowun Batang",serif;font-size:16.5px;line-height:1.9}
+#tip{position:fixed;z-index:99;display:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 10px;max-width:320px;pointer-events:none;border-radius:4px}
+/* 확정 화면: 인물과 정보는 왼쪽, 일생은 오른쪽. */
+:root{--bg:#f7f3eb;--line:#ddd4c2;--soft:#f0e9db}
+button{touch-action:manipulation}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #af8a3e;outline-offset:3px}
+#intro{position:relative;padding-top:10vh;max-width:1180px}#intro h1{font-size:clamp(38px,5vw,64px);letter-spacing:-.05em}#intro .sub{letter-spacing:.12em;font-size:13px;color:#8c7050;margin:12px 0 32px}.guide{font-family:"Gowun Batang",serif;font-size:17px}.unls{grid-template-columns:repeat(3,1fr)}
+#life{grid-template-columns:440px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.info{grid-column:1;grid-row:1;border-right:1px solid var(--line);box-shadow:4px 0 24px #4e3f2510;z-index:3}
+.story{grid-column:2;grid-row:1;border:0}.shead{padding:18px 36px;background:#fcfaf5}.shead .at{font-size:13px}.shead .era{max-width:40%;text-align:right;font-size:11px}.feed{padding:12px clamp(24px,4vw,76px) 340px}.ln{font-size:17px;line-height:1.95;padding:4px 0}.ln .tx img{width:42px;height:48px;border-radius:8px}.yh{color:#6c5740;letter-spacing:.05em;padding-top:24px;font-size:21px}.ln.birth{color:#78674e}.ln.thread{border-left:2px solid #ad873c;padding-left:12px;margin:12px 0;color:#66512d}
+.pane{padding:22px}.bar{padding:12px;gap:6px;flex-wrap:wrap}.bar select{min-width:110px}.tabs{overflow-x:auto;flex:none;padding:0 4px}.tabs button{padding:11px 9px;font-size:13px;white-space:nowrap}.tabs kbd{display:none}
+.hero{grid-template-columns:164px 1fr;align-items:center;gap:18px}.hero .pic{height:310px;background:radial-gradient(ellipse at 50% 70%,#e5d9bf,#faf7f0 74%);border:1px solid #e7dfcd;border-radius:80px 80px 10px 10px}.hero .pic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 5px #46382020)}.hero .nm{font-size:30px}.hero .rl{font-size:20px}.hero .rl small{display:block;margin:5px 0 0}.tiles{grid-template-columns:repeat(2,1fr);gap:8px}.tiles div{padding:10px 12px}.tiles b{font-size:15px}.h5{margin-top:22px}.kv{font-size:13px;grid-template-columns:70px 1fr}.kv b{font-weight:500}.pp{grid-template-columns:95px 1fr;min-height:140px;align-items:center;gap:16px;padding:12px 0}.pp img{width:95px;height:134px;object-fit:contain;border-radius:8px;background:linear-gradient(#f8f5ee,#e9dfcb)}.pp b{font-size:16px}.pp .r{display:block;margin:3px 0}.pp small{font-size:12px}.saga-card,.story-ending{background:linear-gradient(110deg,#eae0cc,#f8f3e8);padding:16px;border:1px solid #d8c6a3;border-radius:8px;margin:18px 0}.saga-card small,.story-ending small{display:block;color:#947641;font-size:11px;letter-spacing:.2em}.saga-card b,.story-ending b{display:block;font-family:"Gowun Batang",serif;font-size:21px;margin:6px 0}.saga-card span,.story-ending span{font-size:13px;color:#78654a}
+#decision{z-index:15}#decision .ask,#decision .resb{margin:0;box-shadow:0 12px 60px #35271225}#decision .ask{border:1px solid #b7a483;border-radius:14px}#decision .top{padding:22px 26px;grid-template-columns:150px 1fr;align-items:center}#decision .top.noface{grid-template-columns:1fr}#decision .top img{width:150px;height:238px;object-fit:contain;background:radial-gradient(#eee3cd,#fbf9f4);border:1px solid var(--line)}#decision .q{font-size:18px}#decision .opts{padding:8px 14px 14px;background:#fcfaf6}#decision .opts button{border:1px solid #e2d7c4;border-radius:7px;margin:6px 0;padding:12px 14px;font-size:14.5px;transition:background .12s,transform .12s}#decision .opts button:active{transform:scale(.985)}#decision .opts button:disabled{opacity:.6;cursor:default}
+.bottom-choice{position:fixed;left:464px;right:24px;bottom:20px;max-height:48vh;overflow:auto;border-radius:14px}.bottom-choice .ask .top{padding:12px 18px!important;grid-template-columns:72px 1fr!important}.bottom-choice .ask .top.noface{grid-template-columns:1fr!important}.bottom-choice .ask .top img{width:72px!important;height:106px!important}.bottom-choice .ask .q{font-size:15px!important}.bottom-choice .opts{display:flex;flex-wrap:wrap;gap:6px}.bottom-choice .opts button{flex:1 1 190px!important;width:auto!important;margin:0!important;align-items:center!important}.bottom-choice .opts button em{font-size:11px}.bottom-choice .resb{padding:18px 24px}
+.modal-choice{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;background:#211b1470;backdrop-filter:blur(5px)}.modal-choice>.ask{width:min(820px,100%);max-height:88vh;overflow:auto;animation:arrive .2s ease-out}.modal-choice .k{font-size:13px;color:#a87b2b}.modal-choice .opts button:hover{background:#322a20}.modal-choice .q{line-height:1.9}
+#clash{pointer-events:none;position:fixed;inset:0;z-index:90;opacity:0;background:linear-gradient(135deg,transparent 47%,#fbf1c4 49%,#fff 50%,#e5c56a 51%,transparent 53%)}#clash.strike{animation:strike .3s ease-out}.custom-start{width:min(920px,95vw);max-height:90vh;border:1px solid #bdac90;background:#fbf8f1;border-radius:14px;color:var(--ink);padding:26px;box-shadow:0 30px 90px #0004}.custom-start::backdrop{background:#211b1480;backdrop-filter:blur(4px)}.custom-start header{display:flex;justify-content:space-between;align-items:center}.custom-start header small{color:#9c7b46}.custom-start h2{font-family:"Gowun Batang",serif;font-size:28px;margin:4px 0 18px}.custom-start button{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:9px 16px}.custom-start header button{font-size:24px;background:none}.custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.custom-start label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink2)}.custom-start input,.custom-start select{padding:9px;border:1px solid var(--line);border-radius:5px;background:#fff;min-width:0;max-width:100%;font:inherit}.custom-start h3{font-size:15px;margin:24px 0 10px}.apt-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.trait-pick{max-height:240px;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.trait-pick label{flex-direction:row;padding:9px;border:1px solid var(--line);border-radius:6px;background:#fff}.trait-pick small{display:block;font-size:11px;color:#94836b}.trait-pick [hidden]{display:none}.custom-start footer{display:flex;justify-content:space-between;margin-top:22px}.custom-start #traitSearch{width:100%}.custom-start .go{background:var(--ink);color:white}
+@keyframes arrive{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes strike{0%{opacity:0;transform:scale(1.3)}35%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@media(min-width:1600px){#life{grid-template-columns:500px minmax(0,1fr)}.bottom-choice{left:532px}.hero{grid-template-columns:200px 1fr}.hero .pic{height:350px}}
+@media(max-width:1000px){#life{grid-template-columns:340px minmax(0,1fr)}.bottom-choice{left:354px;right:14px;bottom:14px}.hero{grid-template-columns:120px 1fr;gap:12px}.hero .pic{height:250px}.hero .nm{font-size:25px}.pane{padding:14px}.shead{padding:12px 20px}.shead .era{display:none}.feed{padding:12px 20px 340px}.unls{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){body{overflow:auto}#life{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:42vh minmax(0,1fr)}.info{grid-column:1;grid-row:1;border-bottom:1px solid var(--line)}.story{grid-column:1;grid-row:2}.pane{padding:12px 18px}.hero{grid-template-columns:105px 1fr}.hero .pic{height:190px}.hero .nm{font-size:25px}.tiles{grid-template-columns:repeat(4,1fr)}.tiles b{font-size:12px}.tiles div{padding:6px}.feed{padding-bottom:300px}.bottom-choice{left:10px;right:10px;bottom:10px;max-height:48dvh}.modal-choice{padding:14px}#decision .top{grid-template-columns:100px 1fr;padding:16px;gap:12px}#decision .top img{width:100px;height:180px}#decision .q{font-size:16px}.custom-grid{grid-template-columns:1fr}.trait-pick{grid-template-columns:1fr 1fr}.apt-grid{grid-template-columns:repeat(3,1fr)}#intro{padding:35px 22px}.unls{grid-template-columns:1fr}#end .in{grid-template-columns:100px 1fr;margin:25px 18px;gap:16px}#end .in img{width:100px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
-<section id="intro">
-  <span class="seal">江湖千萬分之一</span>
-  <h1>강호 천만 분의 일<small>단 한 번의 무림 일생</small></h1>
-  <p class="muted" style="max-width:760px;font-size:16px">강호에서는 오늘도 아이가 태어난다. 대부분은 논밭에서 나고 논밭에서 죽는다. 무공을 배우는 자는 몇 안 되고, 절정에 이르면 고수 대접을 받는다. 당신은 갈림길에서 고르고, 한 해를 어떻게 보낼지 정하고, 때로 스스로 길을 낸다. 지난 생들은 강호의 이야기로 남는다.</p>
-  <p><button class="btn" id="startBtn">태어나기</button>
-     <label class="muted" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label></p>
-  <p class="vers" style="font-size:14px"><style>.vers a{color:#8a2d1c;font-weight:700;text-decoration:none;border-bottom:1px solid currentColor}</style>새 화면 고르기: <a href="v1.html">A 메뉴형</a> · <a href="v2.html">B 대화창 고정</a> · <a href="v3.html">C 이야기·정보 두 쪽</a> · <a href="v4.html">D 지도 중심</a></p>
-  <div class="grid2">
-    <div class="box"><h3>이번 생에 켤 것 <span class="muted" id="unlCount"></span></h3><div id="unlocks"></div></div>
-    <div class="box"><h3>강호 연대기 · 지난 생들</h3><div class="chron" id="chron"></div></div>
-  </div>
-  <h2>엔딩 <span class="muted" id="endCount"></span></h2>
-  <div class="tags" id="endBoard"></div>
-  <h2>업적 <span class="muted" id="achCount"></span></h2>
-  <div class="tags" id="achBoard"></div>
+.sense{margin-top:12px;border-left:2px solid #b59a65;padding:8px 12px;background:#f8f2e7;font:13px/1.8 "Noto Sans KR",sans-serif;color:#796449}.sense::before{content:"감지한 것";display:block;font-size:10px;letter-spacing:.15em;color:#a48750;margin-bottom:4px}
+</style></head><body>
+<section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
+  <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
+  <div class="unls" id="unls"></div><p class="mut" id="past"></p>
 </section>
-
-<section id="lifeScreen" class="hidden">
-  <div class="life">
-    <aside class="sb" id="hero">
-      <div class="sbtop">
-        <div class="pt"><img id="portrait" alt=""></div>
-        <div class="who">
-          <div class="hn" id="hName"></div>
-          <div class="hsub" id="hSub"></div>
-          <div class="hsub birth" id="hBirth"></div>
-          <div class="items" id="hItems"></div>
-        </div>
-      </div>
-      <div class="hchips" id="hChips"></div>
-      <div class="ctrl">
-        <label class="muted">방침 <select id="plan"></select></label>
-        <button class="btn sm ghost" id="pauseBtn">멈춤</button>
-        <button class="btn sm ghost spd on" data-s="1">1배</button>
-        <button class="btn sm ghost spd" data-s="3">3배</button>
-        <button class="btn sm ghost spd" data-s="10">10배</button>
-        <label class="muted"><input type="checkbox" id="autoChk"> 운명에 맡기기</label>
-      </div>
-      <div class="tabs" id="tabs"></div>
-      <div class="tabbody" id="tabbody"></div>
-    </aside>
-    <main>
-      <div id="log"></div>
-    </main>
-    <!-- 대화창(9-53): 선택지가 뜨면 화면 아래 대화창, 그 위 선택지, 오른쪽에 상대 입식 그림 -->
-    <div id="choice" class="vn hidden"></div>
-  </div>
+<section id="life" class="hide">
+  <div class="story"><div class="shead" id="shead"></div><div class="feed" id="feed"></div></div>
+  <div class="info"><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div><div class="pane" id="pane"></div></div>
 </section>
+<section id="end" class="hide"></section>
+<div id="tip"></div><div id="decision" class="hide"></div><div id="clash" aria-hidden="true"></div>
 
-<section id="endScreen" class="hidden">
-  <div class="tomb">
-    <div class="top"><img id="eImg" alt=""><div><div class="gr" id="eGrade"></div><div class="en" id="eName"></div><div id="eWho" class="muted" style="font-size:16px"></div></div></div>
-    <div class="bio" id="eBio"></div>
-    <h3>이번 생의 업적</h3><div class="tags" id="eAch"></div>
-    <p id="eUnl" class="muted" style="margin-top:12px"></p>
-    <p style="text-align:center;margin-top:18px"><button class="btn" id="againBtn">다음 생으로</button></p>
-  </div>
-</section>
-</div>
-
-<script src="data/factions.js"></script>
-<script src="data/places.js"></script>
-<script src="data/regions.js"></script>
-<script src="data/names.js"></script>
-<script src="data/anchors.js"></script>
-<script src="data/traits.js"></script>
-<script src="data/traits_life.js"></script>
-<script src="data/arts.js"></script>
-<script src="data/careers.js"></script>
-<script src="data/origins.js"></script>
-<script src="data/items.js"></script>
-<script src="data/eventbook.js"></script>
-<script src="data/lifebook.js"></script>
-<script src="data/murimbook.js"></script>
-<script src="data/murimbook2.js"></script>
-<script src="data/factionbook.js"></script>
-<script src="data/murimbook3.js"></script>
-<script src="data/murimbook4.js"></script>
-<script src="data/events.js"></script>
-<script src="data/starts.js"></script>
-<script src="data/canon.js"></script>
-<script src="data/named.js"></script>
-<script src="art/fac_art.js"></script>
-<script src="engine/world.js"></script>
-<script src="engine/life.js"></script>
+<script src="data/factions.js"></script><script src="data/places.js"></script><script src="data/regions.js"></script><script src="data/names.js"></script><script src="data/anchors.js"></script><script src="data/traits.js"></script><script src="data/traits_life.js"></script><script src="data/arts.js"></script><script src="data/careers.js"></script><script src="data/origins.js"></script><script src="data/birthbook.js"></script><script src="data/sagabook.js"></script><script src="data/traits_story.js"></script><script src="data/items.js"></script><script src="data/eventbook.js"></script><script src="data/lifebook.js"></script><script src="data/murimbook.js"></script><script src="data/murimbook2.js"></script><script src="data/factionbook.js"></script><script src="data/murimbook3.js"></script><script src="data/murimbook4.js"></script><script src="data/murimbook5.js"></script><script src="data/murimbook6.js"></script><script src="data/genrebook.js"></script><script src="data/events.js"></script><script src="data/starts.js"></script><script src="data/canon.js"></script><script src="data/named.js"></script><script src="art/fac_art.js"></script>
+<script src="engine/world.js"></script><script src="engine/life.js"></script><script src="ui/core.js"></script>
 <script>
-const L = LIFE; L.init();
-const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const R = L.REALMS, GORDER = ['神', '天', '地', '玄', '黃'];
-const yr = y => (y < 0 ? '기원전 ' + -y : y) + '년';
+// 화면 3(9-57): 왼쪽은 한 생의 이야기가 위에서 아래로 흐르는 책이다. 갈림길은 이야기 맨 끝에 붙고, 고른 뒤의 결과(무엇이 얼마나 바뀌었나)는
+// 그 자리에 그대로 남는다. 인연이 나오는 줄 앞에는 그 사람의 얼굴이 붙는다. 오른쪽은 늘 열려 있는 정보 쪽이고 탭을 단축키로 바꾼다.
+const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
+const P_ = () => Game.P;
+let tab = '요약', cur = null, pickResolve = null, results = [], shown = 10, stick = true, mapSel = null, mapAll = false;
 
-// ---------- 기록 ----------
-const KEY = 'gangho_v3';
-const old = JSON.parse(localStorage.getItem('gangho_v2') || '{}');
-const rec = Object.assign({ lives: 0, endings: {}, achs: {}, origins: [], traits: [], legends: [], on: {}, pick: {} }, old.endings ? { lives: old.lives || 0, endings: old.endings, achs: old.achs || {}, origins: old.origins || [], traits: old.traits || [] } : {}, JSON.parse(localStorage.getItem(KEY) || '{}'));
-const save = () => localStorage.setItem(KEY, JSON.stringify(rec));
-const endCount = () => Object.values(rec.endings).reduce((a, e) => a + e.c, 0);
-const endKinds = g => Object.values(rec.endings).filter(e => !g || g.includes(e.g)).length;
-const has = n => !!rec.achs[n];
+function intro() {
+  $('guide').innerHTML = guideHTML();
+  $('unls').innerHTML = unlockIntro(() => UNLOCKS.map(u => u.open()
+    ? `<div class="unl"><div><b>${u.n}</b><small>${u.d}</small></div><span class="tg ${rec.on[u.id] ? 'on' : ''}" data-u="${u.id}"></span></div>`
+    : `<div class="unl lock"><div><b>${u.n}</b><small>${u.why}</small></div></div>`).join(''));
+  $('unls').querySelectorAll('[data-u]').forEach(e => e.onclick = () => { rec.on[e.dataset.u] = !rec.on[e.dataset.u]; save(); intro(); });
+  $('past').textContent = `지난 생 ${rec.lives}번 · 엔딩 ${Object.keys(rec.endings).length}종 · 업적 ${Object.keys(rec.achs).length}/${L.ACHS.length}`;
+}
+function startLife() { $('intro').classList.add('hide'); $('end').classList.add('hide'); $('life').classList.remove('hide'); Game.auto = $('autoStart').checked; cur = null; results = []; shown = 10; stick = true; tab = '요약'; Game.start(hooks, customStart ? { custom: customStart, revealTraits: true } : undefined); }
+$('goBtn').onclick = startLife;
 
-// ---------- 해금(켜고 끄기, 10단계 9-10) ----------
-const CH = [[-500, -222, '검의 시대'], [-221, 219, '제국과 유협'], [220, 588, '산문의 시작'], [589, 906, '승병과 이교'], [907, 1126, '문파의 태동'], [1127, 1278, '구파 정립'], [1279, 1367, '명교와 홍건'], [1368, 1449, '마교의 굴기'], [1450, 1549, '강호의 전성기'], [1550, 1643, '왜구와 동영'], [1644, 1779, '반청'], [1780, 1840, '황혼']];
-// 해금(9-59): 켜고 끄기만. 항목마다 카드 하나이고, 업적을 이룰수록 하 → 중 → 상으로 강해진다. 켜면 지금까지 연 가장 높은 단계가 적용된다
-const TIER_N = ['하', '중', '상'];
-const G_ = (id, n, tiers) => ({
-  id, base: n, tiers,
-  lv() { let k = 0; for (const t of tiers) if (t.open()) k++; else break; return k; },
-  open() { return this.lv() > 0; },
-  get n() { const k = this.lv(); return tiers.length > 1 && k ? `${n} (${TIER_N[k - 1]})` : n; },
-  get d() { const k = this.lv(); if (!k) return tiers[0].d; const nx = tiers[k]; return tiers[k - 1].d + (nx ? ` · 다음: ${nx.why} ${TIER_N[k]}` : ''); },
-  get why() { return `${tiers[0].why} 열린다`; },
-  apply(o) { const k = this.lv(); if (k) tiers[k - 1].set(o); },
-});
-const APT_TIERS = { 근골: [['첫걸음', '삼류에 오르면'], ['소년고수', '스무 살 전에 일류가 되면'], ['벽을 넘다', '절정에 오르면']], 오성: [['대성', '무공 하나를 대성하면'], ['무공 창안', '무공을 지으면'], ['신공', '신공을 익히면']], 심성: [['사부님', '스승을 모시면'], ['주화입마를 넘다', '주화입마를 이겨 내면'], ['폐관 수련', '세 해를 이어 폐관하면']], 기연: [['기연', '기연을 만나면'], ['세 번의 기연', '한 생에 기연을 세 번 만나면'], ['전설의 무덤', '전설 고수의 무덤에 닿으면']], 풍모: [['첫 만남', '마음에 둔 사람이 생기면'], ['혼례', '혼례를 올리면'], ['명동일방', '명동일방에 이르면']] };
-const APT_ADD = [5, 10, 20];
-const UNLOCKS = [
-  ...Object.entries(APT_TIERS).map(([k, l]) => G_(`apt_${k}`, k, l.map(([ach, why], i) => ({ open: () => has(ach), why, d: `${k} +${APT_ADD[i]}`, set: o => { o.aptBonus[k] = APT_ADD[i]; } })))),
-  G_('rich', '재산', [
-    { open: () => has('돈으로 산 강함'), why: '가게에서 물건을 사면', d: '집안 재산 ×3', set: o => { o.wealthMul = 3; } },
-    { open: () => has('부자'), why: '한 생에 만 냥을 모으면', d: '집안 재산 ×10', set: o => { o.wealthMul = 10; } },
-    { open: () => has('거부'), why: '한 생에 십만 냥을 모으면', d: '집안 재산 ×30', set: o => { o.wealthMul = 30; } }]),
-  G_('clan', '가문', [
-    { open: () => has('구파일방에 들다') || has('세가에 들다'), why: '구파일방이나 세가에 들면', d: '무가(武家)에서 태어나기 쉽다', set: o => { o.martial = true; } },
-    { open: () => !!rec.endings['장로'], why: '장로로 생을 마치면', d: '이름난 문파·세가 집안에서 태어나기 쉽다', set: o => { o.noble = true; } },
-    { open: () => has('수장의 자리'), why: '세력의 수장이 되면', d: '세가 직계로 태어나기 쉽다', set: o => { o.noble = true; o.nobleMain = true; } }]),
-  G_('gift', '특성 운', [
-    { open: () => endKinds(['玄', '地', '天', '神']) >= 1, why: '玄 이상으로 생을 마치면', d: '큰 특성이 두 배 잘 나온다', set: o => { o.traitMul = 2; } },
-    { open: () => endKinds(['地', '天', '神']) >= 3, why: '地 이상의 끝을 세 가지 보면', d: '큰 특성이 두 배 잘 나오고, 한 번 더 굴린다', set: o => { o.traitMul = 2; o.extraBig = true; } },
-    { open: () => endKinds(['天', '神']) >= 1, why: '天 이상으로 생을 마치면', d: '큰 특성이 다섯 배 잘 나오고, 한 번 더 굴린다', set: o => { o.traitMul = 5; o.extraBig = true; } }]),
-  G_('reveal', '제 몸을 안다', [{ open: () => endCount() >= 3, why: '세 번 살아 보면', d: '타고난 특성을 처음부터 안다', set: o => { o.revealTraits = true; } }]),
-  G_('longLife', '장수 집안의 피', [{ open: () => has('백세'), why: '백 살을 넘기면', d: '「장수 집안」을 타고난다', set: o => { o.longLife = true; } }]),
-  G_('masterLuck', '스승 복', [{ open: () => has('스승의 부름') && has('청출어람'), why: '스승의 부름을 받고, 그 스승을 넘어서면', d: '고수가 먼저 찾아와 제자로 삼겠다는 일이 두 배', set: o => { o.masterLuck = true; } }]),
-  G_('founder', '개파조사의 기억', [{ open: () => has('삼대 제자') || has('큰 세력의 주인'), why: '삼대 제자를 두거나 큰 세력의 주인이 되면', d: '세력을 세우는 데 드는 돈이 절반', set: o => { o.founder = true; } }]),
-];
-// 예전 기록(단계마다 따로 켜던 것)을 옮긴다
-for (const k of Object.keys(APT_TIERS)) if ([0, 1, 2].some(i => rec.on[`apt_${k}_${i}`])) rec.on[`apt_${k}`] = true;
-if (['rich_0', 'rich_1', 'rich_2'].some(i => rec.on[i])) rec.on.rich = true;
-if (rec.on.extra || rec.on.traitX2) rec.on.gift = true;
-const unlockLevels = () => UNLOCKS.map(u => u.lv());
-function renderUnlocks() {
-  $('unlCount').textContent = `${UNLOCKS.filter(u => u.open()).length} / ${UNLOCKS.length}`;
-  $('unlocks').innerHTML = UNLOCKS.map(u => {
-    if (!u.open()) return `<div class="unl locked"><span>🔒 <b>${u.n}</b> <span class="muted">${u.d}</span><br><span class="muted" style="font-size:13px">${u.why}</span></span></div>`;
-    const on = !!rec.on[u.id];
-    return `<div class="unl"><span><b>${u.n}</b><br><span class="muted" style="font-size:13px">${u.d}</span></span><span class="sw ${on ? 'on' : ''}" data-sw="${u.id}"></span></div>`;
-  }).join('');
-  $('unlocks').querySelectorAll('[data-sw]').forEach(el => el.onclick = () => { rec.on[el.dataset.sw] = !rec.on[el.dataset.sw]; save(); renderUnlocks(); });
-}
-function buildOpts() {
-  const o = { legends: rec.legends.slice(-60), aptBonus: {} };
-  for (const u of UNLOCKS) if (rec.on[u.id]) u.apply(o);
-  return o;
-}
-function renderIntro() {
-  renderUnlocks();
-  const ends = Object.entries(rec.endings).sort((a, b) => GORDER.indexOf(a[1].g) - GORDER.indexOf(b[1].g));
-  $('endCount').textContent = `${ends.length}종 / 약 ${L.ENDING_COUNT}종 · ${rec.lives}번의 생`;
-  $('endBoard').innerHTML = ends.map(([n, e]) => `<span class="tag"><span class="gt g${e.g}">${e.g}</span>${esc(n)} ×${e.c}</span>`).join('') || '<span class="muted">아직 없다.</span>';
-  $('achCount').textContent = `${Object.keys(rec.achs).length} / ${L.ACHS.length}`;
-  $('achBoard').innerHTML = L.ACHS.map(a => rec.achs[a] ? `<span class="tag">${esc(a)}</span>` : '<span class="tag off">?</span>').join('');
-  $('chron').innerHTML = rec.legends.slice().sort((a, b) => a.born - b.born).map(l => `<div><span class="yr">${yr(l.born)}~${yr(l.died)}</span><span class="gt g${l.grade}">${l.grade}</span><b>${esc(l.name)}</b>${l.ep ? ` 「${esc(l.ep)}」` : ''} · ${esc(l.end)} · ${R[l.realm]}${l.force ? ` · ${esc(l.force.n)} 창건` : ''}</div>`).join('') || '<p class="muted">아직 강호에 남은 이름이 없다.</p>';
-}
-
-// ---------- 초상(10단계 9-11) ----------
-const CAREER_B = { farm: 1, fisher: 3, hunter: 5, herb: 7, smith: 9, merchant: 11, cook: 13, craft: 15, artist: 17, troupe: 19, geomancer: 21, scholar: 22, military: 24, eunuch: 26, doctor: 27, thief: 29 };
-const CAT_C = ['구파일방', '세가', '연합', '사교', '흑도', '암중', '관부', '오악도불', '새외', '생업'];
-const pad = n => String(n).padStart(2, '0');
-// 세력 초상(docs/p11-cast.md 3장): 직위를 네 단(0 삼대제자, 1 일대·이대제자, 2 장로, 3 수장)으로 묶는다
-// 직위 이름으로 네 단을 정한다(사다리 길이가 바뀌어도 맞게): 맨 위는 수장, 장로·원로·호법·부수장 급은 장로, 맨 아래 견습 급은 삼대제자
-const TIER_ELDER = /장로|원로|태상|호법|부교주|부맹주|군사|총관|부채주|부막주|부수뇌|6결|7결|지휘첨사|부국주|소가주|각주|^당주|^채주/;
-const TIER_LOW = /입문|평제자|방계|맹원|조원|교도|하급|졸개|행동대원|^1결|^2결|심부름|정보원|견습|말단|소기|쟁자수/;
-const facTier = (lad, rank, n) => { const nm = (LADDERS[lad] || [])[rank] || ''; return rank >= n - 1 ? 3 : TIER_ELDER.test(nm) ? 2 : TIER_LOW.test(nm) ? 0 : 1; };
-// 그림의 성별: A는 번호, B는 짝홀(단독 생업 제외), C는 roster.json, F/N/M은 이름·데이터에서 읽는다
-const C_FEMALE = new Set([6, 11, 14, 17, 22, 24, 26, 30]);
-const hasArt = id => !!(window.FAC_ART && FAC_ART.has(id));
-function artSex(id) {
-  id = String(id).replace(/_\d$/, '');
-  if (/^[CB]\d\d[mf]$/.test(id)) return id.slice(-1);
-  if (id[0] === 'F') return id.slice(-1);
-  if (id[0] === 'A') return ((+id.slice(1) - 1) % 6) >= 3 ? 'f' : 'm';
-  if (id[0] === 'B') { const n = +id.slice(1); return (n <= 20 ? n % 2 === 0 : [23, 25, 28, 30, 32].includes(n)) ? 'f' : 'm'; }
-  if (id[0] === 'C') return C_FEMALE.has(+id.slice(1)) ? 'f' : 'm';
-  const nm = (window.NAMED || []).find(n => n.id === id); return nm ? nm.sex : 'm';
-}
-// 계열 그림(C): 성별이 다르면 반대 성별 그림, 없으면 같은 계열에서 성별이 맞는 가까운 단, 그것도 없으면 무인 그림
-function catArt(cat, tier, sex) {
-  const id = n => `C${pad(cat * 3 + n + 1)}`;
-  if (artSex(id(tier)) === sex) return id(tier);
-  if (hasArt(id(tier) + sex)) return id(tier) + sex;
-  for (const t of [tier - 1, tier + 1, tier - 2, tier + 2]) if (t >= 0 && t <= 2 && artSex(id(t)) === sex) return id(t);
-  return sex === 'f' ? 'B32' : 'B31';
-}
-const careerArt = (career, sex) => {
-  const b = CAREER_B[career]; if (!b) return null;
-  if ([21, 26].includes(b)) return sex === 'f' ? (hasArt(`B${pad(b)}f`) ? `B${pad(b)}f` : null) : `B${pad(b)}`;
-  return `B${pad(b + (sex === 'f' ? 1 : 0))}`;
-};
-const civArt = (age, sex, wb) => `A${pad((age < 10 ? 0 : age < 16 ? 1 : age < 35 ? 2 : age < 55 ? 3 : 4) * 6 + (sex === 'f' ? 3 : 0) + wb + 1)}`;
-// 세력 계열 그림을 세력 성격(종교·사다리·정사)으로 고른다. 계열만으로 고르면 소림 장문인에게 개방 방주(C03)가,
-// 전진교 도사에게 소림 무승(C23)이, 사도련에게 무림맹 복장(C07~C09)이, 세가 딸에게 쉰 살 여가주(C06)가 뜬다
-const MED_FAC = new Set(['shenyi', 'yaowang', 'yijia']);
-const or_ = (id, alt) => hasArt(id) ? id : alt;
-// 승려: 남 제자 C22m(없으면 무승 C23), 여 고수·수장 C23f(없으면 비구니 C22). 도사: 남 수장 C24m, 여 제자·고수 C01f·C02f
-const MONK = (sex, t) => sex === 'm' ? (t === 0 ? or_('C22m', 'C23') : 'C23') : (t >= 1 ? or_('C23f', 'C22') : 'C22');
-const TAO_M = t => t >= 2 ? or_('C24m', 'C02') : t === 1 ? 'C02' : 'C01';
-const TAO_F = t => t >= 2 ? 'C24' : t === 1 ? or_('C02f', 'B32') : or_('C01f', 'B32');
-function famArt(f, tier, sex, age) {
-  const cat = CAT_C.indexOf(f.cat);
-  if (f.id === 'gaibang') return tier >= 2 && sex === 'm' ? 'C03' : civArt(age, sex, 0);
-  if (f.rel === '불') return MONK(sex, tier);
-  if (MED_FAC.has(f.id) && tier < 2) return careerArt('doctor', sex);
-  if (f.lad === 'assassin') return catArt(5, tier, sex);
-  if (f.lad === 'escort') return catArt(9, tier, sex);
-  if (f.cat === '연합' && f.t === '사') return catArt(4, tier, sex);
-  if (cat === 0 || cat === 7 || cat < 0) return sex === 'm' ? TAO_M(tier >= 2 ? 2 : tier === 1 && age >= 40 ? 1 : 0) : TAO_F(tier);
-  if (cat === 1 && sex === 'f' && tier < 2) return civArt(age, 'f', 2);
-  if (cat === 9 && tier < 2) return careerArt(f.id === 'smithunion' ? 'smith' : 'merchant', sex);
-  return catArt(cat, tier, sex);
-}
-function rawPortrait(P) {
-  if (P.age >= 16 && P.member) {
-    const f = L.facDef(P.member.fid), lad = LADDERS[f.lad] ? f.lad : 'sect';
-    const id = `F_${f.id}_${facTier(lad, P.member.rank, LADDERS[lad].length)}${P.sex}`;
-    if (hasArt(id)) return id;
-  }
-  if (P.age >= 16 && (P.member || P.force)) {
-    let cat, tier;
-    if (P.member) { const f = L.facDef(P.member.fid), lad = LADDERS[f.lad] || LADDERS.sect, fr = P.member.rank / Math.max(1, lad.length - 1); tier = fr >= 0.95 ? 2 : fr >= 0.4 || P.realm >= 4 ? 1 : 0; return famArt(f, tier, P.sex, P.age); }
-    else { cat = { 문파: 0, 방회: 4, 산채: 4, 상단: 9 }[P.force.kind] ?? 0; tier = P.force.men >= 50 ? 2 : 1; }
-    return catArt(cat, tier, P.sex);
-  }
-  if (P.age >= 16 && P.career) { const b = careerArt(P.career, P.sex); if (b) return b; }
-  if (P.age >= 16 && P.flags.ronin && P.arts.length) return P.sex === 'f' ? 'B32' : 'B31';
-  return civArt(P.age, P.sex, P._wb ?? 0);
-}
-// 초상은 나이 단계(10·16·35·55세)가 바뀔 때만 다시 고른다. 그 사이에 소속·생업·재산·경지가 바뀌어도 얼굴은 그대로이고,
-// 다음 단계로 넘어갈 때 그때의 처지로 새로 고른다. 어린 시절은 출신 집안의 형편으로 고른다.
-// 환골탈태·반로환동은 몸이 바뀌는 일이라 그 자리에서 다시 고르고, 반로환동 뒤에는 서른 살 얼굴로 돌아간다.
-// 같은 자리에 그림이 여럿이면(A14, A14_2, A14_3 …) 사람마다 하나를 고정해 쓴다. 플레이어는 생의 seed, 상대는 이름으로 고른다
-const hashStr = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const variant = (id, salt) => { if (!id) return id; const vs = [id, `${id}_2`, `${id}_3`].filter((v, i) => i === 0 || hasArt(v)); return vs[hashStr(salt) % vs.length]; };
-const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
-function portrait(P) {
-  const reborn = (P.traits || []).filter(t => /환골탈태|반로환동/.test(t.n)).length;
-  const age = P.flags && P.flags.rejuv ? Math.min(P.age, 30) : P.age;
-  const key = `${faceStage(age)}|${reborn}`;
-  if (!P._face || P._face.key !== key) {
-    const ow = P.origin ? P.origin.wealth || 0 : 1;
-    P._wb = age < 16 ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : (P.wealth < 30 ? 0 : P.wealth < 1000 ? 1 : 2);
-    P._face = { key, id: variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed) };
-  }
-  return P._face.id;
-}
-// 상대의 얼굴(사건·갈림길). 이름난 사람이면 그 사람 그림, 아니면 소속·역할·성별·나이로 고른다
-function npcFace(n, P) { const id = npcFace0(n, P); return id && id[0] !== 'N' && id[0] !== 'M' ? variant(id, n.name || n.role) : id; }
-function npcFace0(n, P) {
-  if (!n) return null;
-  const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
-  const nm = (window.NAMED || []).find(x => x.name === n.name);
-  if (nm && hasArt(nm.id)) return nm.id;
-  const age = n.age || (/아이|또래|소년|소녀|어린/.test(role) ? 12 : /노인|노파|노승|장로|늙은|할/.test(role) ? 65 : /정인|마음에 둔|배우자|혼약/.test((n.rels || []).join()) ? (P ? P.age : 25) : n.realm >= 4 ? 45 : 28);
-  if (age < 16) return civArt(age, sex, 1);
-  if (n.fid) {
-    const f = L.facDef(n.fid);
-    if (f) {
-      const lad = LADDERS[f.lad] ? f.lad : 'sect', L0 = LADDERS[lad], rk = /장문|가주|교주|방주|맹주|채주/.test(role) ? L0.length - 1 : /장로|호법/.test(role) ? Math.max(0, L0.findIndex(x => TIER_ELDER.test(x))) : n.realm >= 4 ? Math.min(3, L0.length - 2) : 1;
-      const id = `F_${f.id}_${facTier(lad, rk, LADDERS[lad].length)}${sex}`;
-      if (hasArt(id)) return id;
-      return famArt(f, /장문|가주|교주|방주|맹주/.test(role) ? 2 : n.realm >= 4 ? 1 : 0, sex, age);
+// ---------- 이야기 ----------
+const LC = c => ({ thread: 'rumor', path: 'big', act: '' }[c] ?? c ?? '');
+function faceMap(P) { const m = []; for (const b of P.bonds) if (b.name && b.name.length >= 2 && b.rels.length) m.push([b.name, b]); return m; }
+function story() {
+  const P = P_(), fm = faceMap(P);
+  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>`;
+  const cards = P.log.filter(c => c.lines.length), from = Math.max(0, cards.length - shown);
+  let idx = 0; for (let i = 0; i < from; i++) idx += cards[i].lines.length;
+  const rAt = {}; for (const r of results) (rAt[r.at] = rAt[r.at] || []).push(r);
+  let h = from > 0 ? `<button class="more" id="more">앞의 ${from}해 더 보기</button>` : '';
+  for (const c of cards.slice(from)) {
+    h += `<div class="yh">${c.age}세<small>${yr(c.year)} · ${esc(L.atText({ place: c.place }))}</small></div>`;
+    const withIdx = c.lines.map(l => Object.assign({}, l, { __i: ++idx }));
+    for (const l of byMonth(withIdx)) {
+      const li = l.__i;
+      const f = /bond|big|ok|ng|act|path/.test(l.cls || '') || !l.cls ? fm.find(([n]) => plain(l.t).includes(n)) : null;
+      h += `<div class="ln ${LC(l.cls)}"><span class="m">${l.m ? l.m + '월' : ''}</span><span class="tx">${f ? imgTag(npcFace(f[1], P)) : ''}<span>${l.t}</span></span></div>`;
+      for (const r of rAt[li] || []) if (r.deltas.length && r !== (cur && cur.r)) h += `<div class="rs">${r.deltas.map(d => `<span class="${d.good ? '' : 'b'}">${esc(d.k)} ${esc(d.v)}</span>`).join('')}</div>`;
     }
   }
-  const boss = /두목|채주|우두머리|수령|대장/.test(role) ? 2 : n.realm >= 3 ? 1 : 0;
-  if (/산적|녹림|수적|도적|왈패|패거리|흑도|채주|강도/.test(role)) return catArt(4, boss, sex);
-  if (/마교|마두|사교|혈교/.test(role)) return catArt(3, boss, sex);
-  if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
-  if (/포쾌|포졸|관병|관리|금의위|관원|군관|현령/.test(role)) return catArt(6, boss, sex);
-  if (/스님|승려|노승|비구니|사태|무승/.test(role)) return MONK(sex, boss);
-  if (/도사|도인|진인|도장/.test(role)) return sex === 'm' ? TAO_M(boss || (age >= 40 ? 1 : 0)) : TAO_F(boss);
-  if (/왜구|낭인|새외|오랑캐/.test(role)) return catArt(8, boss, sex);
-  const CR = { 상인: 'merchant', 객잔: 'cook', 숙수: 'cook', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
-  for (const k in CR) if (role.includes(k)) { const b = careerArt(CR[k], sex); if (b) return b; }
-  if (/표사|표두/.test(role)) return catArt(9, boss, sex);
-  if (n.realm >= 2 || /무사|검객|고수|관주|사범|제자/.test(role)) return sex === 'f' ? 'B32' : 'B31';
-  return civArt(age, sex, 1);
+  if (cur && cur.type === 'ask') {
+    const q = cur.q, who = q.who || q.npc;
+    h += `<div class="ask"><div class="top ${cur.face ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : ''}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${esc(who.name)}${who.role ? ' · ' + esc(who.role) : ''}</div>` : ''}<div class="q">${q.text}</div></div></div>
+      ${q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
+      <div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(o[1])}</em>` : ''}</button>`).join('')}</div></div>`;
+  } else if (cur && cur.type === 'res') {
+    const r = cur.r, good = r.lines.some(l => l.cls === 'ok') || r.deltas.some(d => d.good), bad = r.lines.some(l => l.cls === 'ng') || r.deltas.some(d => !d.good);
+    const head = (r.lines.find(l => l.cls === 'ok' || l.cls === 'ng' || l.cls === 'big') || r.lines[0] || { t: '지나갔다.' }).t;
+    h += `<div class="resb ${good && !bad ? '' : bad && !good ? 'ng' : 'mid'}"><div class="k">${esc(r.title)} · ${esc(r.pick)}</div><div class="big">${head}</div>
+      ${r.deltas.length ? `<div class="rs">${r.deltas.map(d => `<span class="${d.good ? '' : 'b'}">${esc(d.k)} ${esc(d.v)}</span>`).join('')}</div>` : ''}<button id="contBtn">계속 <kbd>Space</kbd></button></div>`;
+  }
+  const fd = $('feed');
+  const box = document.createElement('div'); box.innerHTML = h;
+  const active = box.querySelector('.ask, .resb');
+  const decision = $('decision');
+  decision.replaceChildren();
+  decision.className = active ? (cur && cur.type === 'ask' && (cur.q.major || /生死|생사|습격|전쟁|결전|나포|혈겁/.test(cur.q.ask)) ? 'modal-choice' : 'bottom-choice') : 'hide';
+  if (active) decision.append(active);
+  fd.innerHTML = box.innerHTML;
+  if (stick) fd.scrollTop = fd.scrollHeight;
+  decision.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(+b.dataset.i));
+  const ng = $('nameGo'); if (ng) { const go = () => { const v = $('nameIn').value.trim(); if (v && pickResolve) pickResolve(v); }; ng.onclick = go; $('nameIn').onkeydown = e => { if (e.key === 'Enter') go(); }; }
+  const cb = $('contBtn'); if (cb) cb.onclick = () => cur && cur.go();
+  const mo = $('more'); if (mo) mo.onclick = () => { shown += 10; stick = false; story(); fd.scrollTop = 0; };
+}
+$('feed').addEventListener('scroll', () => { const f = $('feed'); stick = f.scrollHeight - f.scrollTop - f.clientHeight < 40; });
+
+// ---------- 정보 쪽 ----------
+function bar() {
+  const P = P_(), pl = L.plansFor(P), pd = pl.find(d => d.n === P.plan);
+  $('bar').innerHTML = `<select id="plan" ${P.age < 15 ? 'disabled' : ''} data-tip="${esc(pd ? pd.desc : '열다섯 살부터 방침을 정한다')}">${pl.map(d => `<option ${d.n === P.plan ? 'selected' : ''}>${esc(d.n)}</option>`).join('') || '<option>어린 날 · 방침 없음</option>'}</select>
+    <div class="seg">${['멈춤', '1배', '3배', '10배'].map((t, i) => `<button data-v="${i}" class="${(i === 0 && Game.paused) || (i > 0 && !Game.paused && Game.speed === [0, 1, 3, 10][i]) ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <span class="autoL" data-tip="켜면 갈림길에서 멈추지 않는다">자동 <span class="tg ${Game.auto ? 'on' : ''}" id="autoT"></span></span>`;
+  $('plan').onchange = e => { P.plan = e.target.value; bar(); };
+  $('bar').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v === 0) Game.paused = !Game.paused; else { Game.paused = false; Game.speed = [0, 1, 3, 10][v]; } bar(); story(); });
+  $('autoT').onclick = () => { Game.auto = !Game.auto; P.auto = Game.auto; if (Game.auto && pickResolve && cur && cur.type === 'ask') pickResolve(Math.floor(Math.random() * cur.q.options.length)); if (Game.auto && cur && cur.type === 'res') cur.go(); bar(); };
+}
+function tabs() {
+  const P = P_(), dot = { 인연: P.bonds.some(b => b.alive && b.trouble), 지도: !!P.pendingTravel };
+  $('tabs').innerHTML = TABS.map(([n, k]) => `<button class="${tab === n ? 'on' : ''}" data-t="${n}">${n}<kbd>${k}</kbd>${dot[n] ? '<i class="dot"></i>' : ''}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; tabs(); pane(); });
+}
+function pane() {
+  const P = P_(), keep = $('pane').scrollTop;
+  $('pane').innerHTML = ({ 요약: tSum, 인연: tBonds, 무공: tArts, 소지품: tInv, 세력: tForce, 지도: tMap, 업적: tAch })[tab]();
+  $('pane').scrollTop = keep;
+  $('pane').querySelectorAll('.pl, .mrow').forEach(g => g.onclick = () => { mapSel = g.dataset.p; pane(); });
+  $('pane').querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.stopPropagation(); L.travelTo(P, b.dataset.go); mapSel = null; pane(); tabs(); });
+  $('pane').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { mapAll = b.dataset.all === '1'; pane(); });
+  const cg = $('cancelGo'); if (cg) cg.onclick = () => { P.pendingTravel = null; pane(); tabs(); };
+}
+function tSum() {
+  const P = P_(), fam = L.fameName(P), nx = nextText(P), bi = L.birthInfo(P);
+  return `<div class="hero"><div class="pic">${imgTag(portrait(P), '', true)}</div><div><div class="nm">${esc(nameText(P))}</div>${P.epithet ? `<div class="ep">「${esc(P.epithet)}」</div>` : ''}<div class="mut">${esc(roleText(P))}</div>
+    <div class="rl" data-tip="${esc(TIP.realm + ' / ' + TIP.ww)}">${realmText(P)}<small>무위 ${wwText(P)}</small></div>${nx ? `<div class="pg" data-tip="${esc(nx.need)}"><i style="width:${Math.round(nx.fill * 100)}%"></i></div><small class="mut">다음 ${nx.to} · ${esc(nx.need)}</small>` : ''}</div></div>
+    <div class="tiles"><div data-tip="${esc(TIP.fame)}"><small>명성</small><b>${fam.fame}</b></div><div><small>재산</small><b>${L.money(P.wealth)}</b></div><div class="${P.infamy >= 1000 ? 'bad' : ''}"><small>악명</small><b>${P.infamy >= 1000 ? fam.infamy : '없음'}</b></div><div class="${P.hurt || P.poison ? 'bad' : ''}"><small>몸</small><b>${bodyText(P)}</b></div></div>
+    <div class="h5">몸과 마음</div>${Object.keys(L.BRANCH).map(b => { const v = L.branchBase(P, b); return `<div class="br"><span>${b}</span><div class="pg"><i style="width:${Math.min(100, v / 1.8)}%"></i></div><b>${v.toFixed(0)}</b></div>`; }).join('')}
+    <div class="h5">특성</div><div class="chips">${P.traits.map(t => L.isHidden(P, t) ? '<span class="u">???</span>' : `<span class="${t.good === 0 ? 'b' : t.c === '후천' ? 'g' : ''}" data-tip="${esc(traitTip(t))}">${esc(t.n)}</span>`).join('')}</div>
+    ${P.saga ? `<div class="saga-card"><small>이 생의 이야기</small><b>『${esc(P.saga.def.n)}』</b><span>${esc(P.saga.end ? P.saga.end.n : P.saga.def.sub)}</span></div>` : ''}<div class="h5">태생</div><div class="kv"><span>고향</span><b>${esc(bi.home)}</b><span>집안</span><b>${esc(bi.origin)} · ${esc(bi.status)}</b><span>형편</span><b>${esc(bi.wealth)}</b></div>
+    ${P.ledger ? `<div class="h5">지난해 살림</div><div class="kv"><span>들어온 돈</span><b>${P.ledger.in.map(x => `${esc(x[0])} ${L.money(x[1])}`).join(', ') || '없음'}</b><span>나간 돈</span><b>${P.ledger.out.map(x => `${esc(x[0])} ${x[1]}냥`).join(', ') || '없음'}</b></div>` : ''}`;
+}
+function tBonds() { const P = P_(), ppl = bondList(P); return ppl.map(b => `<div class="pp ${b.alive ? '' : 'dead'}">${imgTag(npcFace(b, P), '', true)}<div><b>${esc(b.name)}</b><span class="r" style="color:${L.REL_COLOR[b.rels[b.rels.length - 1]] || '#888'}">${esc(b.rels.join('·'))}${b.captive ? ' · 나포됨' : ''}</span><small>${b.alive ? L.BOND_STAGE(b.bond) : b.missing ? '소식이 끊김' : '고인'} · ${b.realm ? R[b.realm] : '범인'}${b.title ? ' · ' + esc(b.title) : b.org ? ' · ' + esc(b.org) : ''}</small>${b.family ? `<small>${esc(b.temper || '')}${b.backstory ? ' · ' + esc(b.backstory) : ''}</small>` : ''}${b.home ? `<small>${esc(L.atText({ place: b.home }))}</small>` : ''}${b.trouble ? `<small style="color:var(--red)">곤경 — ${esc(b.trouble.k)}</small>` : ''}</div></div>`).join('') || '<span class="mut">아직 깊은 인연이 없다.</span>'; }
+function tArts() {
+  const P = P_(), m = L.mainArt(P);
+  return `<div class="kv"><span>경지</span><b>${realmText(P)} · 깨달음 ${L.ENL[P.enl]}</b><span>내공</span><b>${Math.floor(L.effQi(P))}년 / 단전 ${Math.round(P.capa)}년</b><span>내공 성질</span><b>${esc(L.qiText(P).yy)} · ${L.qiText(P).wx || "오행 미정"} · 마기 ${L.qiText(P).ma} · 정기 ${L.qiText(P).jeong}</b><span>실전</span><b>${Math.round(P.real)}</b><span>운용·정순</span><b>${Math.floor(P.flow)} · ${Math.round(P.pur)}%</b></div>
+    <div class="h5">품고 있는 비급</div>${L.books(P).map(b => `<div class="artrow"><b>${esc(b.def.n)}</b><span>${esc(b.def.g)}</span><span>${b.tries}회 해독</span></div>`).join('') || '<span class="mut">없음</span>'}<div class="h5">익힌 무공 ${P.arts.length}</div>${P.arts.slice().sort((a, b) => (b === m) - (a === m) || L.GRADES.indexOf(b.def.g) - L.GRADES.indexOf(a.def.g)).map(a => { const s = L.s12(a); return `<div class="artrow ${a === m ? 'main' : ''}"><span>${esc(a.def.n)}${a === m ? ' · 주무공' : ''}</span><span class="mut">${a.def.g} ${esc(a.def.k)}</span><span title="${esc((L.artReq(P, a.def) || []).join(', '))}">${a.lock ? '조건 미달 · ' : ''}${artLevel(s)}${s < 12 ? ' ' + Math.floor(s) + '성' : ''}</span></div>`; }).join('') || '<span class="mut">아직 없다.</span>'}`;
+}
+function tInv() { const P = P_(), inv = L.inventory(P); return `<div class="it"><div class="ic">銀</div><div><b>${Math.round(P.wealth).toLocaleString()}냥</b><small>은자</small></div></div>` + inv.map(x => `<div class="it"><div class="ic">${INV_ICON[x.k] || '物'}</div><div><b>${esc(x.n)}</b><small>${esc(x.k)}${x.d ? ' · ' + esc(x.d) : ''}</small></div></div>`).join(''); }
+function tForce() {
+  const P = P_(), f = P.member && L.facDef(P.member.fid), F = P.force;
+  let h = `<div class="h5" style="margin-top:0">소속</div>${f ? `<div class="kv"><span>세력</span><b>${esc(f.n)}</b><span>자리</span><b>${esc(L.rankName(P))}</b><span>공적</span><b>${Math.round(P.merit)}</b>${P.member.warn ? `<span>경고</span><b style="color:var(--red)">${P.member.warn}번</b>` : ''}</div>` : '<span class="mut">소속이 없다.</span>'}`;
+  if (F) { const C = F.comp || { 무사: [], 식객: 0, 인부: 0 }; h += `<div class="h5">${esc(F.name)} · ${esc(L.forceTierName(F))}</div><div class="kv"><span>머릿수</span><b>${F.men}명</b><span>전투력</span><b>${(F.power || 0).toLocaleString()}</b><span>금고</span><b>${(F.treasury || 0).toLocaleString()}냥</b><span>한 해 수입</span><b>${(F.inc || 0).toLocaleString()}냥</b><span>무사</span><b>${C.무사.map((c, r) => c ? `${r ? R[r] : '졸개'} ${c}` : '').filter(Boolean).join(', ') || '없음'}</b><span>식객·인부</span><b>${C.식객} · ${C.인부}</b><span>맹약</span><b>${(F.allies || []).map(a => esc(a.n) + '(' + a.k + ')').join(', ') || '없음'}</b></div>`; }
+  const t = P.threads.filter(x => x.k.startsWith('소문:'));
+  h += `<div class="h5">진행 중인 일</div><div class="kv">${t.map(x => `<span>쫓는 일</span><b>「${esc(x.kind)}」 ${x.step ? x.step + '걸음째' : '막 시작'} · ${esc(L.atText({ place: x.place }))}</b>`).join('')}${P.project ? `<span>여러 해의 일</span><b>${PROJECT_NAME[P.project.k]} ${P.project.prog}해째</b>` : ''}${(P.leads || []).map(() => '<span>수소문</span><b>맡겨 둠</b>').join('')}</div>${!t.length && !P.project && !(P.leads || []).length ? '<span class="mut">없다.</span>' : ''}`;
+  return h;
+}
+function tMap() {
+  const P = P_(), V = mapView(P, { all: mapAll, sel: mapSel, aspect: 1.6, fs: 45 }), M = V.M, sel = V.sel;
+  const goBtn = p => p.reach ? `<button class="mini" data-go="${p.id}">떠난다 · ${L.travelCost(P, p.id)}냥</button>` : `<span class="mut" style="font-size:12px">${P.age < 12 ? '열두 살부터' : '범위 밖'}</span>`;
+  return `<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><b>지금 ${esc(L.atText(P))}</b><span class="mut" style="font-size:12.5px">· 활동 범위 ${M.range}</span><span style="margin-left:auto"></span><button class="mini ${mapAll ? 'ghost' : ''}" data-all="0">범위</button><button class="mini ${mapAll ? '' : 'ghost'}" data-all="1">천하</button></div>
+    <div class="mp">${V.svg}</div>${M.pending ? `<div class="pend">다음 달 <b>${esc(L.atText({ place: M.pending }))}</b>으로 떠난다 <button class="mini ghost" id="cancelGo">취소</button></div>` : ''}
+    ${sel && sel.id !== M.here ? `<div class="pend" style="background:#fff;border-color:var(--line)"><b>${esc(sel.n)}</b> <span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span>${(sel.mark || []).map(m => `<div>· ${esc(m.k)} — ${esc(m.t)}</div>`).join('')}<div style="margin-top:6px">${goBtn(sel)}</div></div>` : ''}
+    <div class="h5">볼일 있는 곳</div>${V.marked.map(p => `<div class="mrow" data-p="${p.id}"><div><b>${esc(p.n)}</b> <span class="mut">${esc(p.r)}</span><small>${p.mark.map(m => `${esc(m.k)}: ${esc(m.t)}`).join(' · ')}</small></div>${goBtn(p)}</div>`).join('') || '<span class="mut">없다.</span>'}`;
+}
+function tAch() { const P = P_(); return `<div class="mut" style="margin-bottom:8px">이번 생 ${P.ach.size} · 모은 것 ${Object.keys(rec.achs).length}/${L.ACHS.length}</div><div class="ach">${L.ACHS.map(a => P.ach.has(a) ? `<span><b>${esc(a)}</b></span>` : rec.achs[a] ? `<span>${esc(a)}</span>` : '<span class="off">?</span>').join('')}</div>`; }
+
+document.addEventListener('keydown', e => {
+  if ($('life').classList.contains('hide') || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  const t = TABS.find(x => x[1] === e.key.toUpperCase()); if (t) { tab = t[0]; tabs(); pane(); return; }
+  if (e.key === ' ') { e.preventDefault(); if (cur && cur.type === 'res') cur.go(); else { Game.paused = !Game.paused; bar(); story(); } }
+  if (cur && cur.type === 'ask' && /^[1-9]$/.test(e.key)) { const b = $('decision').querySelector(`[data-i="${+e.key - 1}"]`); if (b) b.click(); }
+});
+
+let touching = false, redrawQueued = false;
+document.addEventListener('pointerdown', () => { touching = true; }, true);
+document.addEventListener('pointerup', () => { touching = false; if (redrawQueued) { redrawQueued = false; requestAnimationFrame(draw); } }, true);
+document.addEventListener('pointercancel', () => { touching = false; }, true);
+function draw() {
+  if (!P_()) return;
+  if (touching || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { redrawQueued = true; return; }
+  story();
+  const key = [P_().age >= 15, !!P_().captivity, P_().plan, Game.paused, Game.speed, Game.auto, L.plansFor(P_()).map(x => x.n).join('|')].join(':');
+  if (draw.controls !== key) { draw.controls = key; bar(); tabs(); }
+  pane();
+}
+let tick = 0;
+const hooks = {
+  onTick(k) { if (k === 'end') { $('decision').className = 'hide'; return; } if (k === 'month' && ++tick % (Game.speed >= 3 ? 3 : 1)) return; if (!cur || cur.type !== 'ask') draw(); },
+  onAsk(q, face) { return new Promise(res => { cur = { type: 'ask', q, face }; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
+  onAutoResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); },
+  onResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; res(); draw(); } }; stick = true; draw(); if (Game.speed >= 3) setTimeout(() => cur && cur.r === r && cur.go(), 2600 / (Game.speed / 3)); }); },
+  onDemo(D) { if (D.s) tab = D.s; draw(); },
+  onEnd(e, info) {
+    const P = P_();
+    $('decision').className = 'hide';
+    $('life').classList.add('hide'); $('end').classList.remove('hide');
+    $('end').innerHTML = `<div class="in"><div>${imgTag(portrait(P), '', true)}</div><div><div class="g">${e.grade}</div><div class="n">${esc(e.name)}${info.firstEnd ? ' · 처음 본 엔딩' : ''}</div><div class="mut">${esc(nameText(P))} · ${R[P.peak]} · ${yr(P.start.y)}~${yr(P.start.y + P.age)}</div>
+      ${e.story ? `<div class="story-ending"><small>이 생의 이야기</small><b>『${esc(e.story.title)}』</b><span>${esc(e.story.end)}</span></div>` : ''}<p>${esc(info.summary)}</p><div class="ach">${[...P.ach].map(a => `<span>${esc(a)}${info.newA.includes(a) ? ' · 처음' : ''}</span>`).join('')}</div>
+      ${info.opened.length ? `<p>새로 열린 것: <b>${info.opened.map(u => u.n).join(', ')}</b></p>` : ''}<p><button class="go" id="again">다음 생으로</button></p></div></div>`;
+    $('again').onclick = () => { $('end').classList.add('hide'); $('intro').classList.remove('hide'); intro(); };
+  },
+};
+let customStart = null;
+const customDialog = document.createElement('dialog');
+customDialog.className = 'custom-start'; document.body.append(customDialog);
+function showCustom() {
+  const priorPaused = Game.paused; Game.paused = true; customDialog.onclose = () => { Game.paused = priorPaused; };
+  const selected = customStart || {};
+  const pool = [...window.TRAITS_MINOR, ...window.TRAITS];
+  const option = (id, name, value) => `<option value="${esc(id)}" ${value === id ? 'selected' : ''}>${esc(name)}</option>`;
+  customDialog.innerHTML = `<form id="customForm"><header><div><small>새로운 생</small><h2>시작 설정</h2></div><button type="button" id="customClose" aria-label="닫기">×</button></header>
+    <div class="custom-grid"><label>시드<input name="seed" type="number" value="${selected.seed ?? Math.floor(Math.random() * 1e9)}" min="0" max="4294967295"></label>
+    <label>이름<input name="name" maxlength="12" value="${esc(selected.name || '')}" placeholder="자동 작명"></label>
+    <label>성별<select name="sex"><option value="">무작위</option>${option('m', '남', selected.sex)}${option('f', '여', selected.sex)}</select></label>
+    <label>태어난 해<input name="year" type="number" min="-500" max="1840" value="${selected.year ?? 1450}"></label>
+    <label>출신<select name="origin"><option value="">무작위</option>${ORIGINS.map(o => option(o.id, o.n, selected.origin)).join('')}</select></label>
+    <label>고향<select name="home"><option value="">출신에 맞춰</option>${Object.entries(PLACES2).map(([id, p]) => option(id, p.r + ' · ' + p.n, selected.home)).join('')}</select></label>
+    <label>한 생의 이야기<select name="saga"><option value="">무작위</option>${SAGAS.map(s => option(s.id, s.n + ' · ' + s.sub, selected.saga)).join('')}</select></label>
+    <label>시작 나이<input name="age" type="number" min="0" max="100" value="${selected.age || 0}"></label>
+    <label>경지<select name="realm">${L.REALMS.map((r, i) => option(String(i), r, String(selected.realm || 0))).join('')}</select></label>
+    <label>재산(냥)<input name="wealth" type="number" min="0" max="100000000" step="0.001" value="${selected.wealth ?? ''}" placeholder="출신에 맞춰"></label></div>
+    <h3>자질</h3><div class="apt-grid">${['근골', '오성', '심성', '기연', '풍모'].map(k => `<label>${k}<input name="apt_${k}" type="number" min="5" max="150" value="${(selected.apt || {})[k] ?? 50}"></label>`).join('')}</div>
+    <h3>타고난 특성</h3><input id="traitSearch" placeholder="특성 이름 검색" aria-label="특성 검색"><div class="trait-pick">${pool.map(t => `<label data-trait="${esc(t.n)}"><input type="checkbox" name="traits" value="${esc(t.id)}" ${(selected.traits || []).includes(t.id) ? 'checked' : ''}><span>${esc(t.n)}<small>${esc(t.e || t.tier || '')}</small></span></label>`).join('')}</div>
+    <footer><button type="button" id="customReset">무작위로 되돌리기</button><button class="go" type="submit">이 생 시작하기</button></footer></form>`;
+  $('customClose').onclick = () => customDialog.close();
+  $('customReset').onclick = () => { customStart = null; customDialog.close(); };
+  $('traitSearch').oninput = e => customDialog.querySelectorAll('[data-trait]').forEach(el => { el.hidden = !el.dataset.trait.includes(e.target.value.trim()); });
+  $('customForm').onsubmit = e => {
+    e.preventDefault(); const data = new FormData(e.target), apt = {};
+    for (const k of ['근골', '오성', '심성', '기연', '풍모']) apt[k] = Number(data.get('apt_' + k));
+    customStart = { seed: Number(data.get('seed')), name: String(data.get('name')).trim(), sex: data.get('sex'), year: Number(data.get('year')), origin: data.get('origin'), home: data.get('home'), saga: data.get('saga'), age: Number(data.get('age')), realm: Number(data.get('realm')), apt, traits: data.getAll('traits') };
+    if (data.get('wealth') !== '') customStart.wealth = Number(data.get('wealth'));
+    if (pickResolve) pickResolve(0);
+    if (cur && cur.type === 'res') cur.go();
+    customDialog.onclose = null; customDialog.close(); startLife();
+  };
+  customDialog.showModal();
+}
+document.addEventListener('keydown', e => {
+  if (e.code === 'BracketLeft' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); if (customDialog.open) customDialog.close(); else showCustom(); }
+});
+function clash() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = $('clash'); el.classList.remove('strike'); void el.offsetWidth; el.classList.add('strike');
+  $('life').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 240 });
+}
+function choose(i) {
+  if (!pickResolve || !cur || cur.type !== 'ask') return;
+  const q = cur.q, txt = (q.options[i] || [])[0] || '';
+  if (/싸|겨룬|대결|맞붙|칼을|맞선|비무/.test(txt)) clash();
+  const resolve = pickResolve;
+  $('decision').querySelectorAll('button').forEach(b => { b.disabled = true; });
+  resolve(i);
 }
 
-// ---------- 생 화면 ----------
-let P = null, speed = 1, paused = false, auto = false, choiceResolve = null, tab = '무공';
-let planKey = null;
-$('plan').onchange = e => { if (P) P.plan = e.target.value; };
-$('pauseBtn').onclick = () => { paused = !paused; $('pauseBtn').textContent = paused ? '이어 살기' : '멈춤'; };
-$('autoChk').onchange = e => { auto = e.target.checked; if (P) P.auto = auto; if (auto && choiceResolve) choiceResolve(); };
-document.querySelectorAll('.spd').forEach(b => b.onclick = () => { speed = +b.dataset.s; document.querySelectorAll('.spd').forEach(x => x.classList.toggle('on', x === b)); });
-const FXW = { train: '수련', enlight: '깨달음', ng: '축기', cap: '상한', grow: '성장', check: '판정', mastery: '성취', capa: '단전', inner: '내공', real: '실전', life: '수명', death: '요절 위험', flow: '운용', mind: '상단전', mul: '배율', start: '시작', max: '최대', fiber: '근섬유', luck: '운', deviate: '주화입마', break: '돌파', resolve: '결단', career: '생업', bond: '인연', align: '성향', aging: '노화', stat: '자질' };
-const clean = e => String(e || '').replace(/`/g, '').replace(/\b([a-zA-Z]+)\b/g, w => FXW[w] || w);
-const BAND = { 정: '#2f6b57', 사: '#7a1f1a', 마: '#3d1f4d', 관: '#2a3d5c', 중: '#7a6a3a', 암: '#2b2b2b' };
-
-function renderHero() {
-  const fam = L.fameName(P), f = P.member && L.facDef(P.member.fid), c = P.career && L.careerDef(P.career), ww = L.wuwei(P);
-  document.body.className = P.realm >= 5 ? 't3' : P.realm >= 3 ? 't2' : P.realm >= 1 ? 't1' : '';
-  document.documentElement.style.setProperty('--band', f ? BAND[f.t] || '#5a4f40' : P.force ? '#7a4f1a' : '#5a4f40');
-  const pid = portrait(P), img = $('portrait');
-  if (img.dataset.id !== pid) { img.dataset.id = pid; img.onerror = () => { img.onerror = null; img.src = `art/chars/${pid}.png`; }; img.src = `art/thumbs/${pid}.webp`; }
-  $('hName').innerHTML = `${esc(P.dharma || P.name || '')}${P.epithet ? `<span class="ep">${esc(P.epithet)}</span>` : ''}`;
-  const era = P.era;
-  $('hSub').textContent = `${P.sex === 'm' ? '남' : '여'} · ${P.age}세 · ${yr(P.year)} ${P.month || 1}월 · ${L.atText(P)}${era ? ' · ' + era.label : ''}`;
-  const bi = L.birthInfo(P);
-  $('hBirth').textContent = bi ? `${yr(bi.year)} ${bi.home} 태생 · ${bi.origin} · ${bi.status} · ${bi.wealth}${bi.trade ? ' · 가업 ' + bi.trade : ''}${bi.era ? ' · ' + bi.era : ''}` : '';
-  const ax = L.nextAxes(P), wall = ax && !ax.ok.every(Boolean) && ax.ok.filter(Boolean).length === ax.ok.length - 1;
-  const chips = [`<span class="hc realm">${R[P.realm]}${P.realm ? ' ' + L.STAGES[P.stage] : ''}${wall ? ' · 벽' : ''}</span>`, `<span class="hc">무위 <b>${ww >= 100 ? Math.round(ww).toLocaleString() : ww.toFixed(1)}</b></span>`];
-  if (f) chips.push(`<span class="hc">${esc(f.n)} · <b>${esc(L.rankName(P))}</b></span>`); else if (P.flags.ronin || (!P.career && P.realm >= 1 && P.age >= 18)) chips.push(`<span class="hc">${L.roninTitle(P)}</span>`);
-  if (P.force) chips.push(`<span class="hc"><b>${esc(P.force.name)}</b> ${esc(L.forceTitle(P))} · ${P.force.men}명</span>`);
-  if (c) chips.push(`<span class="hc">${c.n} · ${c.lad[P.rung]}</span>`);
-  chips.push(`<span class="hc">${fam.fame}</span>`);
-  if (P.infamy >= 1000) chips.push(`<span class="hc warn">${fam.infamy}</span>`);
-  chips.push(`<span class="hc">${Math.round(P.wealth).toLocaleString()}냥</span>`);
-  if (P.hurt) chips.push(`<span class="hc warn">${['', '경상', '중상', '위중'][P.hurt]}</span>`);
-  $('hChips').innerHTML = chips.join('');
-  const items = [];
-  if (P.weapon) items.push(`<span class="it" data-tip="${['', '명병', '보검', '신병이기'][P.weapon]}">${['', '劍', '劍', '神'][P.weapon]}</span>`);
-  if (P.pqi > 1) items.push(`<span class="it g" data-tip="몸에 든 약기 ${Math.round(P.pqi)}년">丹</span>`);
-  const manuals = P.arts.filter(a => /비급/.test(a.from)).length; if (manuals) items.push(`<span class="it j" data-tip="비급으로 익힌 무공 ${manuals}">書</span>`);
-  if (P.force) items.push(`<span class="it" data-tip="${esc(P.force.name)}의 인장">印</span>`);
-  if ((P.dishes || []).length) items.push(`<span class="it g" data-tip="이름난 요리: ${esc(P.dishes.join(', '))}">食</span>`);
-  if ((P.forged || []).length) items.push(`<span class="it" data-tip="벼린 병기: ${esc(P.forged.join(', '))}">鐵</span>`);
-  if (L.myMen(P)) items.push(`<span class="it j" data-tip="따르는 사람 ${L.myMen(P)}명">衆</span>`);
-  $('hItems').innerHTML = items.join('');
-  const pl = L.plansFor(P), key = pl.map(d => d.n).join('|');
-  if (key !== planKey) { planKey = key; $('plan').innerHTML = pl.map(d => `<option value="${esc(d.n)}" title="${esc(d.desc)}">${esc(d.n)}</option>`).join('') || '<option>어린 날</option>'; }
-  if (pl.some(d => d.n === P.plan) && $('plan').value !== P.plan) $('plan').value = P.plan;
-  $('plan').title = (pl.find(d => d.n === P.plan) || {}).desc || '';
-  $('plan').disabled = P.age < 15;
-}
-// 탭 없이 모든 칸을 한 번에 펼친다. 행동은 기회(3·7·11월)로만 온다(사용자 요청 2026-11-25)
-let focusId = null;
-// 사이드바 칸은 접었다 편다. 펼친 칸은 기억한다
-const OPEN = new Set(['무공']);
-let secOpenNow = false;
-function secOpen(k, label, sum) { const c = secOpenNow ? '</details>' : ''; secOpenNow = true; return c + `<details class="sec" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary><b>${label}</b>${sum ? ` <span class="muted">${sum}</span>` : ''}</summary>`; }
-function renderTabs() {
-  $('tabs').innerHTML = '';
-  let h = ''; secOpenNow = false;
-  const m = L.mainArt(P), ax = L.nextAxes(P);
-  {
-    h += secOpen('무공', '무공', `${R[P.realm]}${P.realm ? ' ' + L.STAGES[P.stage] : ''} · 무공 ${P.arts.length}${m ? ' · ' + esc(m.def.n) : ''}`);
-    h += `<div class="kv"><span>경지</span><b>${R[P.realm]}${P.realm ? ' · ' + L.STAGES[P.stage] : ''}</b><span>깨달음</span><b>${L.ENL[P.enl]}</b><span>내공</span><b>${Math.floor(L.effQi(P))}년 <span class="muted">단전 ${Math.round(P.capa)}년</span></b><span>실전</span><b>${Math.round(P.real)}</b></div>`;
-    if (ax && (P.arts.length || P.realm)) { const lack = ax.rows.filter((r, i) => !ax.ok[i]).map(r => r[0]), fill = ax.rows.reduce((a, r) => a + r[2], 0) / ax.rows.length; h += `<div class="feel">${ax.to}의 경지 — ${lack.length === 0 ? '문턱에 섰다.' : lack.length === 1 ? `무언가 하나가 모자라다(${lack[0]}).` : fill > 0.75 ? '길이 보이기 시작한다.' : fill > 0.45 ? '아직 멀지만 나아가고 있다.' : '아직 아득하다.'}</div>`; }
-    const lvl = s => s >= 12 ? '대성' : s >= 10 ? '극성' : s >= 7 ? '중성' : s >= 4 ? '소성' : '입문';
-    h += `<h3 style="margin-top:12px">익힌 무공 ${P.arts.length}</h3>` + (P.arts.slice().sort((a, b) => (b === m) - (a === m) || L.GRADES.indexOf(b.def.g) - L.GRADES.indexOf(a.def.g)).map(a => { const s = L.s12(a), cap = L.sungCap(P, a); return `<div class="art ${a === m ? 'main' : ''}"><span class="nm">${esc(a.def.n)}</span><span class="gr">${a.def.g} ${esc(a.def.k)}</span><span class="sg">${lvl(s)}${s < 12 ? ' ' + Math.max(0, Math.floor(s)) + '성' : ''}${s < 12 && s >= cap - 0.01 ? ' · 막힘' : ''}</span></div>`; }).join('') || '<p class="muted">아직 익힌 무공이 없다.</p>');
-  }
-  {
-    h += secOpen('몸', '몸과 마음', `특성 ${P.traits.filter(t => !L.isHidden(P, t)).length}`) + Object.keys(L.BRANCH).map(b => { const v = L.branchBase(P, b); return `<div class="br"><span>${b}</span><div class="bar"><i style="width:${Math.min(100, v / 1.8)}%"></i></div><span class="v">${v.toFixed(0)}</span></div>`; }).join('');
-    h += `<details><summary class="muted">열여덟 스탯</summary><div class="st18">${Object.values(L.BRANCH).flat().map(([s]) => `<span>${s} ${Math.round(P.st[s])}<span class="muted">/${Math.round(L.statCap(P, s))}</span></span>`).join('')}</div></details>`;
-    const M = { 근골: ['허약한 골격', '근골이 약함', '근골이 좋음', '타고난 근골'], 오성: ['깨우침이 더딤', '이해가 더딘 편', '이해가 빠른 편', '깨우침이 빠름'], 심성: ['마음이 쉽게 흔들림', '마음이 여림', '심지가 있음', '마음이 굳음'] };
-    const marks = Object.keys(M).map(k => { const x = P.apt[k]; return x >= 75 ? M[k][3] : x >= 65 ? M[k][2] : x >= 40 ? null : x >= 30 ? M[k][1] : M[k][0]; }).filter(Boolean);
-    h += `<h3 style="margin-top:12px">타고난 것</h3><div class="chips">${marks.map(x => `<span class="chip" style="border-style:dotted">${x}</span>`).join('')}${P.traits.map(t => L.isHidden(P, t) ? '<span class="chip unk" data-tip="아직 드러나지 않았다">???</span>' : `<span class="chip t${t.tier}${t.good === 0 ? ' bad' : ''}" data-tip="${esc(t.tier + ' · ' + clean(t.e))}">${esc(t.n)}</span>`).join('')}</div>`;
-    h += `<div class="kv" style="margin-top:12px"><span>일정</span><b>한 해 ${L.slotsOf(P)}칸</b><span>운용</span><b>${Math.floor(P.flow)}</b><span>정순</span><b>${Math.round(P.pur)}%</b></div>`;
-  }
-  {
-    h += secOpen('인연', '인연', `${P.bonds.filter(b => b.alive && b.rels.length).length}명`);
-    const ORDER = ['배우자', '정인', '혼약', '마음에 둔 사람', '스승', '제자', '의형제', '벗', '수하', '맞수', '원수'];
-    const rank = b => Math.min(...b.rels.map(r => { const i = ORDER.indexOf(r); return i < 0 ? 99 : i; }));
-    const bonds = P.bonds.filter(b => b.rels.length).slice().sort((a, b) => (b.alive - a.alive) || rank(a) - rank(b));
-    h += bonds.length ? bonds.slice(0, 8).map(b => personCard(b)).join('') + (bonds.length > 8 ? `<p class="muted">그 밖 ${bonds.length - 8}명은 관계도에</p>` : '') : '<p class="muted">아직 깊은 인연이 없다.</p>';
-    if (P.kids) h += `<p class="muted">자식 ${P.kids}명</p>`;
-  }
-  if (P.bonds.some(b => b.rels.length) || P.member || P.force) {
-    h += secOpen('관계도', '관계도', '') + graphSvg() + (focusId != null ? personCard(P.bonds.find(b => b.id === focusId), true) : '<p class="muted">사람을 누르면 그 사람의 이야기가 열린다.</p>');
-  }
-  {
-    h += secOpen('세상', '세상 · 살림 · 세력', `${P.era ? esc(P.era.label) : ''}`);
-    const era = P.era;
-    if (era) h += `<h3>시대</h3><p style="margin:0 0 8px"><b>${esc(era.chapter)}</b> · ${esc(era.label)}${era.local.length ? `<br><span class="muted">${era.local.map(esc).join(' · ')}</span>` : ''}</p>`;
-    const th = P.threads.filter(t => t.k.startsWith('소문:'));
-    h += '<h3>쫓고 있는 일</h3>' + (th.length ? th.map(t => `<div class="bond">「${esc(t.kind)}」 <i>${esc(L.atText({ place: t.place }))} · ${t.step}걸음째</i></div>`).join('') : '<p class="muted">없다.</p>');
-    const others = P.threads.filter(t => !t.k.startsWith('소문:'));
-    if (others.length) h += '<h3 style="margin-top:10px">얽힌 일</h3>' + others.map(t => `<div class="bond">「${esc(t.k)}」</div>`).join('');
-    if (P.force) h += `<h3 style="margin-top:10px">내 세력</h3><div class="kv"><span>이름</span><b>${esc(P.force.name)}</b><span>종류</span><b>${P.force.kind}</b><span>근거지</span><b>${esc(L.atText({ place: P.force.home }))}</b><span>규모</span><b>${esc(L.forceTierName(P.force))} · ${P.force.men}명</b><span>세운 해</span><b>${yr(P.force.since)}</b></div>`;
-    if (P.force && P.force.comp) { const F = P.force, C = F.comp; h += `<div class="kv" style="margin-top:6px"><span>전투력</span><b>${(F.power || 0).toLocaleString()}</b><span>금고</span><b>${(F.treasury || 0).toLocaleString()}냥</b><span>세력 명성</span><b>${(F.fame || 0).toLocaleString()}</b><span>한 해 수입</span><b>${(F.inc || 0).toLocaleString()}냥</b></div><div class="muted" style="margin-top:4px">무사 ${C.무사.map((c, r) => c ? `${r ? R[r] : "무공 없는 졸개"} ${c}` : '').filter(Boolean).join(', ') || '없음'} · 식객 ${C.식객} · 인부 ${C.인부}</div>`; }
-    if (P.force && (P.force.posts || []).length) h += '<div class="muted" style="margin-top:6px">' + P.force.posts.map(x => { const b = P.bonds.find(y => y.id === x.id); return b ? `${esc(x.post)} ${esc(b.name)}${b.alive ? '' : '(고인)'}` : ''; }).filter(Boolean).join(' · ') + (P.force.gen ? ` · ${P.force.gen}대 제자까지` : '') + '</div>';
-    if (P.project) h += `<h3 style="margin-top:10px">여러 해의 일</h3><div class="bond">${esc(P.project.k === 'decode' ? '잔결 비급 해독' : P.project.k === 'manor' ? '장원을 짓는다' : P.project.k === 'revenge' ? '원수를 쫓는 길' : P.project.k === 'pupil' ? '아이 하나를 길러 낸다' : P.project.k === 'journey' ? '천하를 한 바퀴 돈다' : '평생의 무공을 짓는다')} <i>${P.project.prog}해째 나아감</i></div>`;
-    if ((P.invests || []).length) h += '<h3 style="margin-top:10px">맡겨 둔 돈</h3>' + P.invests.map(v => `<div class="bond">${esc(v.n)} <i>${v.amt}냥 · ${yr(v.due)}에 결판</i></div>`).join('');
-    if (P.force && (P.force.allies || []).length) h += '<div class="muted" style="margin-top:6px">맹약: ' + P.force.allies.map(a => `${esc(a.n)}(${a.k})`).join(' · ') + '</div>';
-    if (P.ledger && (P.ledger.in.length || P.ledger.out.length)) h += `<h3 style="margin-top:10px">작년 살림</h3><div class="muted">들어온 돈 ${P.ledger.in.map(x => `${esc(x[0])} ${x[1]}냥`).join(', ') || '없음'}<br>나간 돈 ${P.ledger.out.map(x => `${esc(x[0])} ${x[1]}냥`).join(', ') || '없음'}</div>`;
-    if (L.myMen(P) && !P.force) h += `<p class="muted">따르는 사람 ${L.myMen(P)}명${L.unitSize(P) ? ` (직위로 거느리는 단 ${L.unitSize(P)}명 포함)` : ''}</p>`;
-  }
-  if (secOpenNow) h += '</details>';
-  $('tabbody').innerHTML = h;
-  $('tabbody').querySelectorAll('details.sec').forEach(d => d.ontoggle = () => { d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); });
-  $('tabbody').querySelectorAll('[data-pid]').forEach(el => el.onclick = () => { focusId = +el.dataset.pid; renderTabs(); });
-}
-// ---------- 관계(10단계 9-15) ----------
-function personCard(b, full) {
-  if (!b) return '';
-  const info = L.npcInfo(P, b), col = L.REL_COLOR[b.rels[b.rels.length - 1]] || '#8b7e69';
-  return `<div class="pc" style="border-left-color:${col}${b.alive ? '' : ';opacity:.55'}" data-pid="${b.id}"><div class="pch"><b>${esc(b.name)}</b>${b.epithet && b.intel ? ` 「${esc(b.epithet)}」` : ''}<span class="rels">${b.rels.map(r => `<span style="color:${L.REL_COLOR[r] || '#8b7e69'}">${esc(r)}</span>`).join(' · ')}</span></div>
-    <div class="muted">${b.alive ? L.BOND_STAGE(b.bond) : '고인'}${b.title ? ' · ' + esc(b.title) : ''}${b.trouble ? ' · <b style="color:var(--red)">곤경</b>' : ''}</div>
-    ${full ? `<div class="kv" style="margin-top:6px">${info.map(([k, v]) => `<span>${k}</span><b>${esc(v)}</b>`).join('')}</div>${(b.log || []).length ? `<div class="muted" style="margin-top:6px">함께 겪은 일: ${b.log.slice(-6).map(esc).join(' · ')}</div>` : ''}` : `<div class="muted">${info.filter(r => r[1] !== '?').slice(1, 3).map(r => esc(r[1])).join(' · ')}</div>`}
-  </div>`;
-}
-function graphSvg() {
-  const g = L.graph(P), W = 340, H = 340, cx = W / 2, cy = H / 2;
-  const ppl = g.people.slice(-14), fac = g.factions;
-  const pos = (i, n, r) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / Math.max(1, n); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fffaf0;border:1px solid var(--line)">`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="70" fill="none" stroke="#e8dcc0" stroke-dasharray="3 4"/><circle cx="${cx}" cy="${cy}" r="140" fill="none" stroke="#e8dcc0" stroke-dasharray="3 4"/>`;
-  fac.forEach((f, i) => { const [x, y] = pos(i + 0.5, fac.length, 140); const col = f.stance === '우호' ? '#2f6b57' : f.stance === '적대' ? '#a3261b' : '#b0a283'; svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="${1 + Math.abs(f.rep) / 30}" stroke-dasharray="${f.mine ? '' : '5 3'}" opacity=".8"/><rect x="${x - 34}" y="${y - 11}" width="68" height="22" fill="#fbf6ea" stroke="${col}"/><text x="${x}" y="${y + 4}" font-size="10.5" text-anchor="middle" fill="#1d1812"><title>${esc(f.n)} · 평판 ${f.rep}${f.world != null ? ` · 내 세력과의 관계 ${Math.round(f.world)}` : ''}</title>${esc(f.n.length > 6 ? f.n.slice(0, 6) : f.n)}</text>`; });
-  ppl.forEach((p, i) => { const [x, y] = pos(i, ppl.length, 82); svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${p.color}" stroke-width="${Math.max(1, Math.min(6, Math.abs(p.bond) / 15))}" opacity="${p.alive ? .9 : .3}"/>`; });
-  ppl.forEach((p, i) => { const [x, y] = pos(i, ppl.length, 82); svg += `<g data-pid="${p.id}" style="cursor:pointer" opacity="${p.alive ? 1 : .45}"><circle cx="${x}" cy="${y}" r="${focusId === p.id ? 15 : 12}" fill="#fff" stroke="${p.color}" stroke-width="3"/><text x="${x}" y="${y + 4}" font-size="11" text-anchor="middle" font-weight="700" fill="#1d1812">${esc(p.name.slice(-2))}</text><text x="${x}" y="${y + 26}" font-size="9.5" text-anchor="middle" fill="${p.color}">${esc(p.rels[p.rels.length - 1])}</text><title>${esc(p.name)} · ${esc(p.rels.join(', '))} · ${esc(p.stage)}</title></g>`; });
-  svg += `<circle cx="${cx}" cy="${cy}" r="20" fill="var(--ink)"/><text x="${cx}" y="${cy + 5}" font-size="13" text-anchor="middle" fill="#fbf6ea" font-weight="900">나</text>`;
-  if (g.force) svg += `<text x="${cx}" y="${cy + 36}" font-size="10" text-anchor="middle" fill="#7a4f1a">${esc(g.force)}</text>`;
-  return svg + '</svg>';
-}
-// 최신이 위로(10단계 9-11)
-function renderLog() {
-  const out = []; let quiet = [];
-  const flush = () => { if (!quiet.length) return; const a = quiet[quiet.length - 1], b = quiet[0]; out.push(`<div class="quiet">${a.age === b.age ? a.age + '세' : a.age + '~' + b.age + '세'} · 조용히 흘렀다.</div>`); quiet = []; };
-  const cards = P.log.slice().reverse();
-  cards.forEach((c, i) => {
-    const lines = c.lines;
-    if (!lines.length && i > 0) { quiet.push(c); return; }
-    flush();
-    const hot = lines.some(l => ['big', 'realm'].includes(l.cls));
-    out.push(`<div class="yc ${i === 0 ? 'now' : ''} ${hot ? 'hot' : ''}"><div class="hd"><span><b>${c.age}세</b>${yr(c.year)}</span><span>${esc(L.atText({ place: c.place }))}</span></div>${lines.map(l => `<p class="l-${l.cls || 'n'}">${l.m ? `<span class="mo">${l.m}월</span>` : ''}${l.t}</p>`).join('') || '<p class="l-muted">…</p>'}</div>`);
-  });
-  flush();
-  $('log').innerHTML = out.join('');
-}
-function fitSide() {}
-window.addEventListener('resize', fitSide);
-function renderAll() { renderHero(); renderTabs(); renderLog(); fitSide(); }
-function ask(q) {
-  return new Promise(res => {
-    const box = $('choice'); box.classList.remove('hidden');
-    const face = npcFace(q.who || q.npc, P);
-    const mine = $('portrait') && $('portrait').src;
-    box.innerHTML = (face ? `<img class="vnChar" src="art/chars/${face}.png" onerror="this.onerror=null;this.src='art/thumbs/${face}.webp'" alt="">` : mine ? `<img class="vnChar me" src="${mine}" alt="">` : '') +
-      `<div class="vnWrap"><div class="vnChoices">${q.options.map((o, i) => `<button data-i="${i}">${esc(o[0])}${o[1] ? `<em>${esc(o[1])}</em>` : ''}</button>`).join('')}</div><div class="vnBar"><div class="q">${esc(q.ask)}${q.month ? ` · ${q.month}월` : ''}</div><div class="tx">${q.text}</div></div></div>`;
-    const done = i => { box.classList.add('hidden'); box.innerHTML = ''; choiceResolve = null; res(i); };
-    choiceResolve = () => done(Math.floor(Math.random() * q.options.length));
-    box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => done(+b.dataset.i));
-    // 이름 짓기(9-39): 직접 써 넣거나 아래 이름 가운데 고른다
-    if (q.input) { const w = document.createElement('div'); w.className = 'nameIn'; w.innerHTML = '<input maxlength="12" placeholder="직접 이름을 쓴다"><button class="btn sm">이 이름으로</button>'; const ch = box.querySelector('.vnChoices'); ch.parentNode.insertBefore(w, ch); const inp = w.querySelector('input'), go = () => { const v = inp.value.trim(); if (v) done(v); }; w.querySelector('button').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; }
-    if (auto) setTimeout(() => choiceResolve && choiceResolve(), 900 / speed);
-  });
-}
-async function wait(ms) { let t = 0; while (t < ms || paused) { await sleep(40); if (!paused) t += 40 * speed; } }
-
-async function live() {
-  $('intro').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('lifeScreen').classList.remove('hidden');
-  $('log').innerHTML = '<p class="muted">세상이 흘러가는 중이다…</p>';
-  auto = $('autoStart').checked; $('autoChk').checked = auto;
-  await sleep(30);
-  P = L.create(buildOpts()); P.auto = auto;
-  const gen = L.run(P);
-  let r = gen.next(), ticks = 0;
-  renderAll();
-  while (!r.done) {
-    let ans;
-    if (r.value && r.value.ask) { renderAll(); ans = await ask(r.value); }
-    else if (r.value && r.value.tick === 'month') { if (++ticks % 2 === 0 || speed < 3) { renderHero(); renderLog(); renderTabs(); } await wait(P.age < 6 ? 40 : 110); }
-    else if (r.value && r.value.tick === 'year') { renderAll(); await wait(120); }
-    r = gen.next(ans);
-  }
-  renderAll();
-  await wait(1200);
-  ending(r.value);
-}
-function ending(e) {
-  const before = unlockLevels();
-  const firstEnd = !rec.endings[e.name];
-  const newA = [...P.ach].filter(a => !rec.achs[a]);
-  rec.lives++;
-  rec.endings[e.name] = { g: e.grade, c: (rec.endings[e.name] || { c: 0 }).c + 1 };
-  for (const a of P.ach) rec.achs[a] = (rec.achs[a] || 0) + 1;
-  if (!rec.origins.includes(P.origin.id)) rec.origins.push(P.origin.id);
-  for (const t of P.traits) if (!L.MINOR_IDS.has(t.id) && !L.isHidden(P, t) && !rec.traits.includes(t.id)) rec.traits.push(t.id);
-  rec.legends.push(L.legendOf(P)); if (rec.legends.length > 300) rec.legends.shift();
-  rec.last = L.lastOf(P);
-  save();
-  const opened = UNLOCKS.filter((u, i) => u.lv() > before[i]); for (const u of opened) if (!before[UNLOCKS.indexOf(u)]) rec.on[u.id] = true; save();
-  $('lifeScreen').classList.add('hidden'); $('endScreen').classList.remove('hidden'); document.body.className = '';
-  $('eImg').src = $('portrait').src;
-  $('eGrade').innerHTML = `<span class="gt g${e.grade}" style="width:76px;height:76px;line-height:76px;font-size:50px;margin:0">${e.grade}</span>`;
-  $('eName').textContent = e.name + (firstEnd ? ' · 처음 본 엔딩' : '');
-  $('eWho').textContent = `${P.dharma || P.name}${P.epithet ? ` 「${P.epithet}」` : ''} · ${R[P.peak]} · ${yr(P.start.y)}~${yr(P.start.y + P.age)}`;
-  $('eBio').textContent = L.summary(P);
-  $('eAch').innerHTML = [...P.ach].map(a => `<span class="tag ${newA.includes(a) ? 'new' : ''}">${esc(a)}${newA.includes(a) ? ' · 처음' : ''}</span>`).join('') || '<span class="muted">없음</span>';
-  $('eUnl').innerHTML = (opened.length ? `새로 열린 것: <b>${opened.map(u => u.n).join(', ')}</b>. ` : '') + '이 사람은 강호 연대기에 남았다. 다음 생에서 그의 이름이나 무덤, 세운 세력을 만날 수 있다.';
-  window.scrollTo(0, 0);
-}
-$('againBtn').onclick = () => { $('endScreen').classList.add('hidden'); $('intro').classList.remove('hidden'); renderIntro(); window.scrollTo(0, 0); };
-$('startBtn').onclick = live;
-// 마우스를 올리자마자 설명이 뜬다(특성·기물·행동)
-{ const tip = $('tip');
-  document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (!el || !el.dataset.tip) { tip.style.display = 'none'; return; } tip.textContent = el.dataset.tip; tip.style.display = 'block'; });
-  setInterval(() => { if (tip.style.display === 'block' && tip._x != null) { const el = document.elementFromPoint(tip._x, tip._y); const t = el && el.closest('[data-tip]'); if (!t) tip.style.display = 'none'; else tip.textContent = t.dataset.tip; } }, 300);
-  document.addEventListener('mousemove', e => { tip._x = e.clientX; tip._y = e.clientY; if (tip.style.display !== 'block') return; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 16; if (x + w > innerWidth - 8) x = e.clientX - w - 10; if (y + h > innerHeight - 8) y = e.clientY - h - 10; tip.style.left = x + 'px'; tip.style.top = y + 'px'; });
-  document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('[data-tip]') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-tip]'))) tip.style.display = 'none'; }); }
-renderIntro();
+installTips($('tip'));
+if (Game.demoArgs()) startLife(); else intro();
 </script>
-</body>
-</html>
+</body></html>

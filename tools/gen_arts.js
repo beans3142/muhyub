@@ -167,7 +167,7 @@ function themeOf(id) {
   if (f.lad === 'info') return '하오';
   if (f.lad === 'shadow') return '암중';
   if (f.lad === 'guard') return '관부';
-  if (f.lad === 'bandit') return '사파';
+  if (f.lad === 'bandit') return /수|강|해|호수/.test(f.n) ? '수적' : /산|채|녹림/.test(f.n) ? '녹림' : '사파';
   if (f.rel === '불') return '불가';
   if (f.rel === '도') return '도가';
   if (f.lad === 'clan') return '세가';
@@ -312,7 +312,8 @@ function genOne(fac, cfg) {
   const sylls = pickSyllables(gi, cfg.attr, nSyl, ['정'].includes(ALIGN(fac)) && cfg.attr !== '독', cfg.mr);
   // 이름 머리: 세력 어근 55%, 없으면 갈래 어휘 60%, 그래도 없으면 꾸밈 음절 25%
   const th = THEME[themeOf(fac)];
-  const root = cfg.roots && cfg.roots.length && rnd() < 0.55 ? pick(cfg.roots) : th && rnd() < 0.6 ? pick(th) : (rnd() < 0.25 ? pick(FILLER) : '');
+  const root = th && rnd() < 0.8 ? pick(th) : cfg.roots && cfg.roots.length ? pick(cfg.roots) : (rnd() < 0.25 ? pick(FILLER) : '');
+  if (root && gi < 3 && rnd() < 0.25) sylls.length = 0;
   const imgPool = themeOf(fac) === '녹림' ? ['호', '호', '랑', '응'] : themeOf(fac) === '마교' || themeOf(fac) === '암중' ? ['룡', '망', '랑'] : themeOf(fac) === '도가' ? ['학', '룡', '봉'] : Object.keys(IMG);
   const imgs = rnd() < (themeOf(fac) === '녹림' ? 0.3 : 0.18) ? [pick(imgPool)] : [];
   if (imgs.length && root.includes(imgs[0])) imgs.length = 0;
@@ -322,7 +323,7 @@ function genOne(fac, cfg) {
   if (sylls.some(x => root.includes(x))) return null;
   const name = (mv ? mv + k.move : '') + root + sylls.join('') + imgs.join('') + suf;
   if (name.length < (gi >= 4 ? 4 : 2) || name.length > 8) return null;
-  if (/(.)/.test(name)) return null;
+  if (/(.)\1/.test(name)) return null;
   for (const w of MODERN) if (name.includes(w)) return null;
   const acc = effectsOf(sylls, gi, kind, imgs);
   const o = { n: name, k: kind, mv: mv ? `${mv}${k.move}` : null };

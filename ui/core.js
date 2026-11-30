@@ -156,8 +156,9 @@ function npcFace0(n, P) {
   const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
   const nm = (window.NAMED || []).find(x => x.name === n.name);
   if (nm && hasArt(nm.id)) return nm.id;
-  const age = n.age || (/아이|또래|소년|소녀|어린/.test(role) ? 12 : /노인|노파|노승|장로|늙은|할/.test(role) ? 65 : /정인|마음에 둔|배우자|혼약/.test((n.rels || []).join()) ? (P ? P.age : 25) : n.realm >= 4 ? 45 : 28);
+  const age = n.age ?? (/아이|또래|소년|소녀|어린/.test(role) ? 12 : /노인|노파|노승|장로|늙은|할/.test(role) ? 65 : /정인|마음에 둔|배우자|혼약/.test((n.rels || []).join()) ? (P ? P.age : 25) : n.realm >= 4 ? 45 : 28);
   if (age < 16) return civArt(age, sex, hashStr(n.name || role) % 3);
+  if (n.disguise) return civArt(age, sex, 1);
   if (n.fid) {
     const f = L.facDef(n.fid);
     if (f) {
@@ -221,10 +222,11 @@ const plain = t => String(t || '').replace(/<[^>]+>/g, '');
 //  onEnd(e, rec)                  생의 끝
 const Game = {
   P: null, speed: 1, paused: false, auto: false, hooks: null,
-  async wait(ms) { let t = 0; while (t < ms || this.paused) { await sleep(40); if (!this.paused) t += 40 * this.speed; } },
+  async wait(ms, run = this.run) { let t = 0; while (t < ms || this.paused) { if (this.run !== run) return; await sleep(40); if (!this.paused) t += 40 * this.speed; } },
   async start(hooks, opts) {
-    this.hooks = hooks;
-    const P = this.P = L.create(Object.assign(buildOpts(), opts || {})); P.auto = this.auto;
+    this.hooks = hooks; this.paused = false;
+    const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
+    const P = this.P = L.create(settings); P.auto = this.auto;
     const gen = L.run(P), run = this.run = (this.run || 0) + 1;
     let r = gen.next(), ticks = 0;
     hooks.onTick && hooks.onTick('start');
@@ -240,6 +242,7 @@ const Game = {
         if (D && !D.hit && !skip) { D.hit = true; hooks.onDemo && hooks.onDemo(D); }
         if (skip) { r = gen.next(q.input ? null : Math.floor(Math.random() * q.options.length)); continue; }
         ans = this.auto ? (q.input ? null : Math.floor(Math.random() * q.options.length)) : D && D.st === 'res' && !D.done ? (D.done = true, 0) : await hooks.onAsk(q, face);
+        if (this.run !== run) return;
         if (this.auto && hooks.onAuto) hooks.onAuto(q, ans);
         r = gen.next(ans);
         // 다음 멈춤까지 엔진을 돌린 뒤 무엇이 바뀌었는지 센다
@@ -257,13 +260,14 @@ const Game = {
         if (this.demo.st === 'idle' && P.age >= this.demo.age) { this.demo.hit = true; this.paused = true; hooks.onDemo && hooks.onDemo(this.demo); }
         else { r = gen.next(ans); continue; }
       }
-      if (r.value && r.value.tick === 'month') { ticks++; hooks.onTick && hooks.onTick('month', ticks); await this.wait(P.age < 6 ? 40 : 110); }
-      else if (r.value && r.value.tick === 'year') { hooks.onTick && hooks.onTick('year'); await this.wait(120); }
+      if (r.value && r.value.tick === 'month') { ticks++; hooks.onTick && hooks.onTick('month', ticks); await this.wait(P.age < 6 ? 40 : 110, run); }
+      else if (r.value && r.value.tick === 'year') { hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
       r = gen.next(ans);
     }
     if (this.demo && !this.demo.hit && this.demo.tries++ < 40) { this.demo.seed++; seedRandom(this.demo.seed); return this.start(hooks, opts); } // 목표 나이 전에 죽으면 다시
     hooks.onTick && hooks.onTick('end');
-    await this.wait(800);
+    await this.wait(800, run);
+    if (this.run !== run) return;
     const info = recordEnding(P, r.value);
     hooks.onEnd && hooks.onEnd(r.value, info);
   },

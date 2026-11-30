@@ -1,0 +1,149 @@
+// 추가 사건의 모든 선택과 독 면역, 제안 조사 경로를 직접 실행한다.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+global.window = global;
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const [, file] of html.matchAll(/<script src="([^"]+)"/g)) {
+  if (file === 'ui/core.js') continue;
+  if (file === 'engine/life.js') {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    vm.runInThisContext(source.replace(/\}\)\(typeof window/, 'LIFE._testEvents = { runTpl, tplOk, applyFx, proposalYear };\n})(typeof window'), { filename: file });
+  } else require(path.join(root, file));
+}
+LIFE.init();
+const test = LIFE._testEvents;
+function make() {
+  const P = LIFE.create({ seed: 31415, noWorld: true, custom: { year: 1450, age: 30, realm: 3, traits: [], wealth: 100 } });
+  LIFE.run(P).next();
+  return P;
+}
+function drain(gen, choice = 0) {
+  let r = gen.next(), steps = 0;
+  while (!r.done && steps++ < 100) r = gen.next(choice);
+  assert(r.done, 'event must finish');
+}
+const immune = make();
+immune.traits = [TRAITS_ACQ.find(t => t.n === '만독불침')];
+assert(immune.traits[0]);
+drain(test.applyFx(immune, ['poison:침독']));
+assert(!immune.poison, '만독불침 must prevent event poison');
+assert(!immune.cnt?.중독, 'immune exposure must not count as poisoning');
+const ordinary = make();
+drain(test.applyFx(ordinary, ['poison:침독']));
+assert.equal(ordinary.poison, 1);
+assert.equal(ordinary.cnt.중독, 1);
+// 속사정은 조사 때문에 다시 뽑히지 않으며, 같은 접근에서 보상·피해가 달라진다.
+function variantRun(roll, investigate) {
+  const P = make(); P.R = () => roll;
+  const template = {
+    id: 'test_hidden_case', n: '같은 부탁', src: '의뢰', s: '봉한 상자를 맡아 달라 한다.',
+    inspect: { c: '지략', dc: 50 },
+    variants: [
+      { clue: '봉인과 장부가 맞는다.', ch: [{ t: '상자를 맡는다', c: '없음', ok: ['wealth+10'] }, { t: '거절한다', c: '없음', ok: [] }] },
+      { clue: '봉인 뒤에 금지품 표식이 있다.', ch: [{ t: '상자를 맡는다', c: '없음', ok: ['wealth-10'] }, { t: '거절한다', c: '없음', ok: [] }] },
+    ],
+  };
+  const gen = test.runTpl(P, template, 6), first = gen.next();
+  assert(first.value.ask);
+  let r;
+  if (investigate) {
+    P.R = () => 0.98;
+    r = gen.next(2); // 마지막 선택은 한 번만 가능한 조사다.
+    assert.match(r.value.text, roll < 0.5 ? /봉인과 장부/ : /금지품/);
+    assert.equal(r.value.options.length, 2);
+    r = gen.next(1);
+  } else r = gen.next(0);
+  assert(r.done);
+  return { P, text: first.value.text };
+}
+const good = variantRun(0.01, false), bad = variantRun(0.98, false);
+assert.equal(good.P.wealth, 110);
+assert.equal(bad.P.wealth, 90);
+// 계절 묘사는 기존 난수에 따르므로 속사정에 공통인 제안 문구만 대조한다.
+assert(good.text.includes('봉한 상자를 맡아 달라 한다.'));
+assert(bad.text.includes('봉한 상자를 맡아 달라 한다.'));
+assert.equal(variantRun(0.98, true).P.wealth, 100);
+let branches = 0;
+for (const t of MURIMBOOK6) {
+  assert(LIFE.TPL.includes(t), `${t.id} must be loaded`);
+  for (let i = 0; i < t.ch.length; i++) for (const roll of [0.01, 0.98]) {
+    const P = make();
+    if (t.need.traitsAny) P.traits = [TRAITS_MINOR.concat(TRAITS, TRAITS_ACQ, TRAITS_COND, TRAITS_EVENT, TRAITS_LIFE).find(x => t.need.traitsAny.includes(x.n))].filter(Boolean);
+    if (t.need.career) P.career = t.need.career;
+    if (t.need.fame) P.fame = 1000000;
+    if (t.need.member) P.member = { fid: FACTIONS.find(f => f.lad === 'sect').id, rank: 1 };
+    if (t.need.rel) { P.bonds[0].alive = true; P.bonds[0].rels.push(t.need.rel); }
+    assert(test.tplOk(P, t), `${t.id} must have reachable conditions`);
+    P.R = () => roll;
+    drain(test.runTpl(P, t, 6), i);
+    assert.equal(P.used[t.id], 1);
+    assert(Number.isFinite(P.wealth) && P.wealth >= 0, t.id);
+    assert(!P.log.flatMap(c => c.lines).some(l => /\{who\}/.test(l.t)), t.id);
+    assert(!test.tplOk(P, t), `${t.id} must respect max: 1`);
+    branches++;
+  }
+}
+// 같은 난수열의 같은 제안에서 조사 뒤 거절하면 사기 피해를 피한다.
+let fakeSeed;
+for (let seed = 1; seed <= 500; seed++) {
+  const P = make(); P.R = LIFE.create({ seed, noWorld: true }).R;
+  if (LIFE.proposalBuild(P)?.motive === 'fakebook') { fakeSeed = seed; break; }
+}
+assert(fakeSeed, 'fake offer seed');
+function fakeOffer(investigate) {
+  const P = make(); P.R = LIFE.create({ seed: fakeSeed, noWorld: true }).R;
+  const gen = test.proposalYear(P, true);
+  const first = gen.next(); assert.equal(first.value.ask, '함께 일하자는 제안');
+  P.R = () => investigate ? 0.98 : 0.01;
+  let r = gen.next(investigate ? 1 : 0);
+  if (investigate) { assert.equal(r.value.ask, '제안의 속사정'); assert.match(r.value.text, /구결은 몸 안에서 이어지지 않는다/); r = gen.next(1); }
+  assert(r.done);
+  return { P, text: first.value.text };
+}
+const accept = fakeOffer(false), investigate = fakeOffer(true);
+assert.equal(accept.text, investigate.text);
+assert(accept.P.wealth < 100, 'accepting an undetected fake costs money');
+assert.equal(investigate.P.wealth, 100, 'investigate and refuse preserves money');
+assert.equal(global.GENRE_LINKS?.length, 12, 'world backgrounds must be registered');
+for (const b of GENRE_LINKS) {
+  const P = LIFE.create({ seed: 891, noWorld: true, custom: { origin: 'genre_' + b.id, year: 1450, age: 20, traits: [] } });
+  LIFE.run(P).next();
+  assert.equal(P.origin.id, 'genre_' + b.id);
+  assert(P.traits.some(t => t.n === b.trait.n), `${b.id} birth trait`);
+  const t = LIFE.TPL.find(t => t.id === 'genre_' + b.id);
+  assert(test.tplOk(P, t), `${b.id} linked event`);
+  assert(!test.tplOk(make(), t), `${b.id} must not appear for unrelated origins`);
+  for (const v of t.variants) for (let i = 0; i < v.ch.length; i++) {
+    const p = make(); p.origin = P.origin; p.traits = P.traits.slice();
+    drain(test.runTpl(p, { ...t, ...v, variants: null }, 6), i);
+    assert(Number.isFinite(p.wealth) && p.wealth >= 0);
+  }
+  for (const roll of [0.01, 0.98]) {
+    const p = make(); p.origin = P.origin; p.traits = P.traits.slice(); p.R = () => roll;
+    const gen = test.runTpl(p, t, 6), first = gen.next();
+    assert.equal(first.value.options.length, 4);
+    const variant = t.variants[roll < 0.5 ? 0 : 1];
+    p.R = () => 0.98;
+    const investigated = gen.next(3);
+    assert(investigated.value.text.includes(variant.clue), `${b.id} stable truth`);
+    assert.equal(investigated.value.options.length, 3, 'inspection cannot repeat');
+    drainAfter(gen, gen.next(2));
+  }
+}
+const prompts = JSON.parse(fs.readFileSync(path.join(root, 'art/roster_genre.json'), 'utf8'));
+assert.equal(prompts.length, 60);
+assert.equal(new Set(prompts.map(p => p.id)).size, prompts.length);
+for (const p of prompts) {
+  assert(GENRE_LINKS.some(b => b.id === p.link));
+  assert.equal(p.status, 'prompt_ready');
+  assert(p.prompt.length > 200);
+}
+function drainAfter(gen, result) {
+  let r = result, guard = 0;
+  while (!r.done && guard++ < 100) r = gen.next(0);
+  assert(r.done);
+}
+console.log(JSON.stringify({ templates: MURIMBOOK6.length, branches, poisonImmunity: true, investigatedFakeOffer: true, genreLinks: GENRE_LINKS.length, prompts: prompts.length, totalEvents: LIFE.TPL.length, totalOrigins: ORIGINS.length, totalArts: ARTS.length }));

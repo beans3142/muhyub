@@ -1,0 +1,77 @@
+// 데이터 연결, 숙명 분기, 재난과 포로 상태의 회귀 검산.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+global.window = global;
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const match of html.matchAll(/<script src="([^"]+)"/g)) {
+  assert(fs.existsSync(path.join(root, match[1])), `missing script ${match[1]}`);
+  if (match[1] !== 'ui/core.js') require(path.join(root, match[1]));
+}
+for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if (match[1].trim()) new vm.Script(match[1]);
+LIFE.init();
+assert.equal(SAGAS.length, 15);
+assert.equal(MURIMBOOK5.length, 58);
+assert.equal(MURIMBOOK6.length, 50);
+assert.equal(new Set(TRAITS_MINOR.map(t => t.id)).size, TRAITS_MINOR.length);
+assert.equal(LIFE.money(0), '0문');
+assert.equal(LIFE.money(0.03), '30문');
+assert.equal(LIFE.money(1.08), '1냥 80문');
+assert.equal(LIFE.money(19999), '1만 9,999냥');
+const namedMissing = NAMED.filter(n => n.art && !ARTS.some(a => a.n === n.art));
+assert.deepEqual(namedMissing.map(n => n.name), [], 'named arts must resolve');
+for (const saga of SAGAS) {
+  const ids = new Set(saga.ch.map(c => c.id));
+  for (const ch of saga.ch) for (const c of ch.ch) for (const next of [].concat(c.go || [])) assert(ids.has(next), `${saga.id}:${ch.id} -> ${next}`);
+}
+function make(seed, custom = {}) {
+  const P = LIFE.create({ seed, noWorld: true, custom: { year: 1450, ...custom } });
+  P.auto = true;
+  const gen = LIFE.run(P); const r = gen.next();
+  return { P, gen, r };
+}
+function finish(state) {
+  let { P, gen, r } = state, guard = 0;
+  while (!r.done && guard++ < 15000) r = gen.next(r.value && r.value.ask ? Math.floor(P.R() * r.value.options.length) : undefined);
+  assert(r.done, `stuck seed ${P.seed}`);
+  assert(P.end && P.end.story && P.saga, `missing story ${P.seed}`);
+  assert(Number.isFinite(P.wealth) && P.wealth >= 0, JSON.stringify({ seed: P.seed, wealth: P.wealth, last: P.log.slice(-1) }));
+  assert(P.bonds.some(b => b.rels.includes('아버지')));
+  assert(P.bonds.some(b => b.rels.includes('어머니')));
+  assert(!P.log.flatMap(c => c.lines).some(l => /\{(?:나|고향|아버지|어머니|원수|은인|형제|돌잡이)(?::[^}]+)?\}/.test(l.t)), `unfilled story token ${P.seed}`);
+  return P;
+}
+const exact = make(42, { name: '검산', sex: 'f', age: 20, realm: 4, apt: { 오성: 90 }, wealth: 17.25, saga: 'rival', traits: [] }).P;
+assert.equal(exact.name, '검산'); assert.equal(exact.sex, 'f'); assert.equal(exact.realm, 4); assert.equal(exact.apt.오성, 90); assert.equal(exact.wealth, 17.25); assert.equal(exact.saga.def.id, 'rival');
+const senseNpc = { alive: true, name: '검산상대', role: '복면인', realm: 2, stage: 0, g: 1, sung: 8, qiK: 1, real: 100, shown: 2, men: 30 };
+exact.realm = 0; exact.real = 0; assert.equal(LIFE.senseScene(exact, senseNpc), '');
+exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /30명/);
+assert.notEqual(LIFE.itemSense(exact, { k: 'pill', q: '상품', qi: 30 }), LIFE.itemSense({ ...exact, realm: 0 }, { k: 'pill', q: '상품', qi: 30 }));
+const t0 = Date.now(), stats = { lives: 1000, adults: 0, completed: 0, crises: 0, captives: 0, rich: 0 }, kinds = new Set(), realms = {};
+for (let i = 0; i < stats.lives; i++) {
+  const P = finish(make(1000 + i * 7919)); kinds.add(P.saga.def.id);
+  if (P.age >= 15) { stats.adults++; if (P.saga.end) stats.completed++; }
+  if (P.flags.lastCrisis != null) stats.crises++;
+  if (P.log.some(c => c.lines.some(l => /나포되어/.test(l.t)))) stats.captives++;
+  if (P.ach.has('부자')) stats.rich++;
+  realms[P.peak] = (realms[P.peak] || 0) + 1;
+}
+const sameOrigin = new Set(); for (let i = 0; i < 100; i++) sameOrigin.add(make(i * 977 + 7, { origin: 'st_halfbook' }).P.saga.def.id);
+assert(sameOrigin.size >= 4, 'same origin needs varied stories');
+const motives = new Set(); for (let i = 0; i < 200; i++) { const p = make(i * 51 + 3, { age: 20 }).P; const offer = LIFE.proposalBuild(p); if (offer) motives.add(offer.motive); }
+assert(motives.size >= 8, 'offers must contain distinct hidden motives');
+assert(stats.crises > 0 && stats.crises < stats.lives, 'crises must be optional');
+const outcomes = new Set();
+for (let seed = 1; seed <= 200; seed++) {
+  const P = make(seed, { age: 20 }).P;
+  const f = FACTIONS.find(f => f.lad === 'bandit' && PLACES2[f.at] && (!f.from || f.from[0] <= P.year));
+  P.place = P.home = f.at;
+  for (const n of P.bonds.filter(n => n.family)) n.home = f.at;
+  const gen = LIFE.localCrisis(P, 'raid'); let r = gen.next(), steps = 0;
+  while (!r.done && steps++ < 20) r = gen.next(0);
+  outcomes.add(!P.alive ? 'death' : P.captivity ? 'captured' : P.hurt ? 'injured' : 'escaped');
+}
+assert(outcomes.has('captured') && outcomes.has('death') && outcomes.has('escaped'), JSON.stringify([...outcomes]));
+console.log(JSON.stringify({ ...stats, storyKinds: kinds.size, completedAdultPct: +(100 * stats.completed / stats.adults).toFixed(1), raidOutcomes: [...outcomes], realms, seconds: +((Date.now() - t0) / 1000).toFixed(1) }, null, 2));
