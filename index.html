@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// 하위 경로의 상대 파일을 /muhyub/data/ 아래에서 불러온다.
+if (!location.pathname.endsWith('/') && !/\.[a-z]+$/i.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+</script>
 <title>강호 천만 분의 일</title>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -13,10 +17,11 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 #intro{max-width:1100px;margin:0 auto;padding:60px 30px;height:100vh;overflow:auto}
 #intro h1{font-family:"Gowun Batang",serif;font-size:52px;margin:0}#intro .sub{color:var(--ink2);margin:4px 0 26px}
 .go{background:var(--ink);color:#fff;border:0;padding:13px 36px;font-size:17px;font-weight:700;cursor:pointer;border-radius:6px}.go:hover{background:var(--red)}
+.start-settings{margin-left:8px;padding:12px 20px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:15px;cursor:pointer}
 .unls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:24px}
 .unl{border:1px solid var(--line);background:#fff;border-radius:6px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .unl b{display:block;font-size:13.5px}.unl small{display:block;color:var(--ink3);font-size:12px}.unl.lock{opacity:.5}
-.tg{width:38px;height:20px;border-radius:10px;background:#d8cfbb;position:relative;cursor:pointer;flex:none}
+.tg{width:38px;height:20px;padding:0;border:0;border-radius:10px;background:#d8cfbb;position:relative;cursor:pointer;flex:none}
 .tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
 .tg.on{background:var(--jade)}.tg.on::after{left:21px}
 .guide{max-width:780px;color:var(--ink2);margin:0 0 22px;padding-left:20px;line-height:1.85}
@@ -120,7 +125,7 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 .sense{margin-top:12px;border-left:2px solid #b59a65;padding:8px 12px;background:#f8f2e7;font:13px/1.8 "Noto Sans KR",sans-serif;color:#796449}.sense::before{content:"감지한 것";display:block;font-size:10px;letter-spacing:.15em;color:#a48750;margin-bottom:4px}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
-  <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
+  <button class="go" id="goBtn">태어나기</button><button class="start-settings" id="startSettings">시작 설정</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
   <div class="unls" id="unls"></div><p class="mut" id="past"></p>
 </section>
 <section id="life" class="hide">
@@ -142,7 +147,7 @@ let tab = '요약', cur = null, pickResolve = null, results = [], shown = 10, st
 function intro() {
   $('guide').innerHTML = guideHTML();
   $('unls').innerHTML = unlockIntro(() => UNLOCKS.map(u => u.open()
-    ? `<div class="unl"><div><b>${u.n}</b><small>${u.d}</small></div><span class="tg ${rec.on[u.id] ? 'on' : ''}" data-u="${u.id}"></span></div>`
+    ? `<div class="unl"><div><b>${u.n}</b><small>${u.d}</small></div><button type="button" role="switch" aria-label="${esc(u.n)}" aria-checked="${!!rec.on[u.id]}" class="tg ${rec.on[u.id] ? 'on' : ''}" data-u="${u.id}"></button></div>`
     : `<div class="unl lock"><div><b>${u.n}</b><small>${u.why}</small></div></div>`).join(''));
   $('unls').querySelectorAll('[data-u]').forEach(e => e.onclick = () => { rec.on[e.dataset.u] = !rec.on[e.dataset.u]; save(); intro(); });
   $('past').textContent = `지난 생 ${rec.lives}번 · 엔딩 ${Object.keys(rec.endings).length}종 · 업적 ${Object.keys(rec.achs).length}/${L.ACHS.length}`;
@@ -328,6 +333,7 @@ function showCustom() {
   };
   customDialog.showModal();
 }
+$('startSettings').onclick = showCustom;
 document.addEventListener('keydown', e => {
   if (e.code === 'BracketLeft' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); if (customDialog.open) customDialog.close(); else showCustom(); }
 });
