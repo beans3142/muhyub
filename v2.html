@@ -181,7 +181,7 @@ function dock() {
   const P = P_();
   if (cur && cur.type === 'ask') {
     const q = cur.q, nm = q.who ? q.who.name : q.npc ? q.npc.name : '';
-    $('dock').innerHTML = `<div class="who">${nm ? `<div class="nm">${esc(nm)}</div>` : ''}${imgTag(cur.face || portrait(P))}</div><div class="body"><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div><div class="tx">${q.text}</div>
+    $('dock').innerHTML = `<div class="who"><div class="nm">${esc(cur.face && nm ? nm : '나')}</div>${imgTag(cur.face || portrait(P))}</div><div class="body"><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div><div class="tx">${q.text}</div>
       ${q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
       <div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(o[1])}</em>` : ''}</button>`).join('')}</div></div>`;
     $('dock').querySelectorAll('[data-i]').forEach(b => b.onclick = () => pickResolve && pickResolve(+b.dataset.i));

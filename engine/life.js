@@ -373,7 +373,7 @@ function* fight(P, n, opts = {}) {
   let stage = u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
   if (stage === '대패' && P.real > 500 && P.R() < Math.min(0.25, (P.real - 500) / 2000)) stage = '패';
   // 승패를 한 줄로 남긴다(9-57): 결과 카드가 이 줄을 보여 준다
-  say(P, `${J(n.name, '과와')} ${opts.spar ? '겨뤄' : '싸워'} ${{ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
+  if (!opts.quiet) say(P, `${J(n.name, '과와')} ${opts.spar ? '겨뤄' : '싸워'} ${{ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
   if (!opts.spar && (n.fid || n.org)) repAdd(P, n.fid || facIdByName(P, n.org), -8);
   P.fights++; P.real = Math.min(1000, P.real + (opts.spar ? 10 : 60 + Math.floor(P.R() * 60)) * mulOf(P, 'real'));
   const win = stage === '대승' || stage === '승' || stage === '신승';
@@ -537,7 +537,7 @@ function rollTraits(P) {
   for (const [a, b] of G.TRAIT_OPPOSITES || []) { (OPP.get(a) || OPP.set(a, new Set()).get(a)).add(b); (OPP.get(b) || OPP.set(b, new Set()).get(b)).add(a); }
   const clash = (list, t) => list.some(x => (OPP.get(x.n) && OPP.get(x.n).has(t.n)) || (t.unique && x.n === t.n));
   const out = [];
-  for (const t of G.TRAITS || []) if (P.R() * 1e7 < t.p * (o.traitX2 ? 2 : 1) && !clash(out, t)) { if (t.sex === 'f' && P.sex !== 'f') continue; out.push(t); }
+  for (const t of G.TRAITS || []) if (P.R() * 1e7 < t.p * (o.traitMul || (o.traitX2 ? 2 : 1)) && !clash(out, t)) { if (t.sex === 'f' && P.sex !== 'f') continue; out.push(t); }
   const pool = (G.TRAITS_MINOR || []).slice(); let n = d6(P) % 3 + 1 + d6(P) % 3 + 1, guard = 0;
   while (n > 0 && pool.length && guard++ < 200) { const t = wpick(P, pool, x => x.w || 10); pool.splice(pool.indexOf(t), 1); if (!clash(out, t)) { out.push(t); n--; } }
   P.traits = out;
@@ -575,7 +575,8 @@ function* birth(P) {
   // 출신의 결(9-44): 해금으로 고른 쪽 출신이 나올 확률을 높인다
   const LEAN = { 흑도: x => (x.join || []).some(f => facDef(f) && ['bandit', 'info', 'assassin', 'demon', 'shadow'].includes(facDef(f).lad)) || (x.tag || []).some(t => ['산적', '수적', '마적', '흑도', '하오', '도둑', '살수'].includes(t)), 세가: x => (x.join || []).some(f => facDef(f) && facDef(f).lad === 'clan'), 상인: x => x.career === 'merchant' || (x.wealth || 0) >= 3, 고아: x => /고아|거지|떠돌이/.test(x.n) || (x.tag || []).some(t => ['고아', '거지', '떠돌이'].includes(t)), 관부: x => (x.tag || []).includes('관') || x.career === 'military' || x.career === 'scholar' };
   if (o.lean && LEAN[o.lean] && P.R() < 0.6) { const c2 = cand.filter(LEAN[o.lean]); if (c2.length) cand = c2; }
-  if (o.noble && P.R() < 0.6) { const c2 = cand.filter(x => x.join && x.join.some(f => facDef(f) && facDef(f).prestige >= 2)); if (c2.length) cand = c2; }
+  if (o.nobleMain && P.R() < 0.5) { const c2 = cand.filter(x => /직계/.test(x.n)); if (c2.length) cand = c2; } // 해금 「가문(상)」
+  else if (o.noble && P.R() < 0.6) { const c2 = cand.filter(x => x.join && x.join.some(f => facDef(f) && facDef(f).prestige >= 2)); if (c2.length) cand = c2; }
   else if (o.martial && P.R() < 0.6) { const c2 = cand.filter(x => x.martial); if (c2.length) cand = c2; }
   const chosen = o.originId && P.R() < 0.4 && cand.find(x => x.id === o.originId);
   const og = chosen || wpick(P, cand, x => x.w * ((G.REGIONS[x.region] || {}).pop || 1));
@@ -754,11 +755,12 @@ function* runTpl(P, t, month, extra = {}) {
     if (r.retreat) return;
     stage = r.outcome;
     if (npc && npc.rivalSect) { if (r.win) { P.merit += 8; say(P, `${npc.org} 사람을 꺾어 사문의 체면을 세웠다.`, 'ok'); } else P.merit = Math.max(0, P.merit - 5); }
-    if (r.stage) say(P, `${r.win ? '이겼다' : '졌다'}${r.stage === '대승' ? ' — 압승이었다' : r.stage === '신승' ? ' — 간신히' : r.stage === '대패' ? ' — 처참하게' : ''}. ${npc.realm !== npc.shown && per.level !== 'exact' && per.level !== 'realm' ? `상대는 ${REALMS[npc.realm]}의 고수였다.` : ''}`, r.win ? 'ok' : 'ng', month);
+    // 승패 줄은 fight()가 이미 남긴다(9-56). 여기서는 상대가 숨긴 경지만 덧붙인다
+    if (r.stage && npc.realm !== npc.shown && per.level !== 'exact' && per.level !== 'realm') say(P, `상대는 ${REALMS[npc.realm]}의 고수였다.`, r.win ? 'ok' : 'ng', month);
   } else if (c.c && c.c !== '없음') {
     const r = check(P, c.c, c.dc || 50, 0, `${t.src} ${t.n} ${c.t}`);
     stage = r.stage;
-    say(P, pk(P, OUTCOME[stage]), r.ok ? 'ok' : 'ng', month);
+    say(P, `${pk(P, OUTCOME[stage])} (${c.c.replace(/^자질:/, '')} ${stage})`, r.ok ? 'ok' : 'ng', month); // 무엇으로 판정해 어떻게 됐는지 함께 적는다(9-60)
   }
   if (!P.alive) return;
   const eff = stage === '대성공' ? (c.ok || []).concat(c.crit || []) : stage === '성공' ? c.ok || [] : stage === '실패' ? c.bad || [] : (c.bad || []).concat(c.fum || []);
@@ -1553,7 +1555,7 @@ function* tourney(P, kind) {
     const last = i === rounds - 1, b = last && T.top && P.R() < T.top[0] ? [T.top[1], T.top[1]] : T.bands[i];
     const npc = ln || bandNpc(P, last ? '우승 후보' : '참가자', b);
     if (kind === '용봉') npc.org = pk(P, G.FACTIONS.filter(f => f.prestige >= 2 && (f.t === '정' || f.t === '중'))).n;
-    const r = yield* fight(P, npc, { spar: true });
+    const r = yield* fight(P, npc, { spar: true, quiet: true });
     say(P, `${i + 1}회전 — ${perceive(P, npc).txt}와 겨뤄 ${r.win ? '이겼다' : '졌다'}.`, r.win ? 'ok' : 'ng');
     if (!r.win) break; w++;
   }
@@ -1828,6 +1830,12 @@ function shopStock(P, shop) {
   shopStock2(P, shop, it, rr, price, pills, herbs, addPill, pick);
   return it.filter(x => !(P.bought || {})[shop + x.n + P.year]);
 }
+// 가게 물건이 무엇에 쓰는지 한마디(9-60)
+const SIDE_HINT = { aging: '늙음을 늦춘다', life: '수명이 는다', stat: '몸이 좋아진다', cure: '병을 다스린다' };
+function itemHint(x) {
+  if (x.k === 'pill') { const sd = Object.keys(x.side || {}).map(k => SIDE_HINT[k]).filter(Boolean); return [x.qi ? `내공 약 ${Math.round(x.qi)}년` : '몸을 보한다'].concat(sd).join(', '); }
+  return ({ cure: '상처를 치료한다', cure2: '독을 푼다', weapon: '싸울 때 무위가 오른다', sharpen: '지닌 병기를 한 단계 벼린다', manual: '무공을 익힌다', treasure: '귀한 물건' }[x.k] || '') + (x.fake ? ' · 가짜일 수 있다' : '');
+}
 function* doShop(P) {
   const shops = shopsHere(P); if (!shops.length) { say(P, '이 근처에는 가게가 없다.', 'muted', P.month); return; }
   const si = shops.length > 1 ? yield { ask: '가게', text: `${atText(P)}. 어느 가게에 갈까?`, options: shops.map(s => [s, SHOP_DESC[s] || '']) } : 0;
@@ -1835,7 +1843,7 @@ function* doShop(P) {
   for (let n = 0; n < 4; n++) {
     const st = shopStock(P, shop);
     if (!st.length) { say(P, '살 만한 것이 더 없다.', 'muted', P.month); return; }
-    const ch = yield { ask: shop, text: `${atText(P)}의 ${shop}. 가진 돈 ${Math.round(P.wealth).toLocaleString()}냥.`, options: st.map(x => [x.n + (x.q ? ` (${x.q})` : ''), `${x.price.toLocaleString()}냥${x.price > P.wealth ? ' — 돈이 모자라다' : ''}`]).concat([['슬쩍 훔친다', '정교·순발. 걸리면 큰일'], ['나간다', '']]) };
+    const ch = yield { ask: shop, text: `${atText(P)}의 ${shop}. 가진 돈 ${Math.round(P.wealth).toLocaleString()}냥.`, options: st.map(x => [x.n + (x.q ? ` (${x.q})` : ''), `${x.price.toLocaleString()}냥 · ${itemHint(x)}${x.price > P.wealth ? ' — 돈이 모자라다' : ''}`]).concat([['슬쩍 훔친다', '정교·순발. 걸리면 큰일'], ['나간다', '']]) };
     if (ch > st.length) return;
     let x = st[ch];
     // 훔치기(9-52): 걸리면 가게 호위와 싸우거나 관아에 끌려간다. 흑점·경매에서 걸리면 목숨이 걸린다
@@ -2244,7 +2252,7 @@ function* npcYear(P) {
   const rv = relPeople(P, ['맞수'])[0];
   if (rv && P.age >= 12 && P.R() < 0.15) {
     say(P, `맞수 ${J(rv.name, '이가')} 다시 겨루자며 찾아왔다.`, 'bond');
-    const r = yield* fight(P, rv, { spar: true });
+    const r = yield* fight(P, rv, { spar: true, quiet: true });
     rv.bond += 5; know(P, rv);
     say(P, r.win ? '이번에는 이겼다.' : '이번에도 졌다.', r.win ? 'ok' : 'ng');
   }
@@ -2370,7 +2378,6 @@ function travelOffers(P) {
 }
 // 기회(9-16): 넉 달마다. 할 수 있는 일·모집·이동 중 둘~넷
 const OPP_SKIP = new Set(['travel', 'seclude']);
-const OPP_LEAD = ['몇 가지 일이 눈에 들어온다.', '머무는 사이 할 만한 일이 생겼다.', '객잔에서 주워들은 이야기 가운데 마음이 가는 것이 있다.', '아는 얼굴이 찾아와 이런저런 말을 전한다.', '장터 벽에 방이 몇 장 붙었다.', '한동안 조용하더니 일이 몰려온다.', '무엇을 할지 정할 때다.', '할 일이 여럿이다. 다 할 수는 없다.'];
 const OPP_TRAVEL = ['떠날 까닭도 생겼다.', '다른 고을 소식도 들린다.', '길이 부른다.'];
 function* opportunity(P, withTravel) {
   if (P.age < 10) return;
@@ -2384,7 +2391,10 @@ function* opportunity(P, withTravel) {
   if (!pool.length) return;
   // 여러 갈래에서 모인 일을 섞어 넷만 보인다
   const opts = pool.sort(() => P.R() - 0.5).slice(0, 4);
-  const ch = yield { ask: withTravel ? '길과 기회' : '기회', text: `${P.month}월, ${atText(P)}. ${sceneOf(P, P.month)}${pk(P, OPP_LEAD)}${withTravel ? ' ' + pk(P, OPP_TRAVEL) : ''}`, month: P.month, options: opts.map(o => [o.n, o.hint || '']).concat([['하던 대로 지낸다', '']]) };
+  // 9-60: 무슨 갈림길인지 처음 보는 사람도 알게, 해 볼 만한 일이 몇 가지인지 적는다
+  const nOpt = ['', '하나', '두 가지', '세 가지', '네 가지', '다섯 가지'][opts.length] || '여럿';
+  const hasTrav = opts.some(o => trav.includes(o)); // 떠날 거리가 실제로 들어 있을 때만 길을 말한다
+  const ch = yield { ask: hasTrav ? '이번 달 할 일 · 길' : '이번 달 할 일', text: `${P.month}월, ${atText(P)}. ${sceneOf(P, P.month)}해 볼 만한 일이 ${nOpt} 있다${opts.length > 1 ? '. 하나만 고를 수 있다' : ''}.${hasTrav ? ' ' + pk(P, OPP_TRAVEL) : ''}`, month: P.month, options: opts.map(o => [o.n, o.hint || '']).concat([['하던 대로 지낸다', '']]) };
   if (ch >= opts.length) return;
   say(P, `▸ ${opts[ch].n}`, 'pick', P.month);
   yield* opts[ch].go();

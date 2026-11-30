@@ -17,31 +17,46 @@ const has = n => !!rec.achs[n];
 
 // ---------- 해금(켜고 끄기, 10단계 9-10) ----------
 const CH = [[-500, -222, '검의 시대'], [-221, 219, '제국과 유협'], [220, 588, '산문의 시작'], [589, 906, '승병과 이교'], [907, 1126, '문파의 태동'], [1127, 1278, '구파 정립'], [1279, 1367, '명교와 홍건'], [1368, 1449, '마교의 굴기'], [1450, 1549, '강호의 전성기'], [1550, 1643, '왜구와 동영'], [1644, 1779, '반청'], [1780, 1840, '황혼']];
-// 해금(9-25): 켜고 끄기만. 자질·재산은 하·중·상 세 칸이고, 켠 것 가운데 가장 높은 칸이 적용된다
+// 해금(9-59): 켜고 끄기만. 항목마다 카드 하나이고, 업적을 이룰수록 하 → 중 → 상으로 강해진다. 켜면 지금까지 연 가장 높은 단계가 적용된다
+const TIER_N = ['하', '중', '상'];
+const G_ = (id, n, tiers) => ({
+  id, base: n, tiers,
+  lv() { let k = 0; for (const t of tiers) if (t.open()) k++; else break; return k; },
+  open() { return this.lv() > 0; },
+  get n() { const k = this.lv(); return tiers.length > 1 && k ? `${n} (${TIER_N[k - 1]})` : n; },
+  get d() { const k = this.lv(); if (!k) return tiers[0].d; const nx = tiers[k]; return tiers[k - 1].d + (nx ? ` · 다음: ${nx.why} ${TIER_N[k]}` : ''); },
+  get why() { return `${tiers[0].why} 열린다`; },
+  apply(o) { const k = this.lv(); if (k) tiers[k - 1].set(o); },
+});
 const APT_TIERS = { 근골: [['첫걸음', '삼류에 오르면'], ['소년고수', '스무 살 전에 일류가 되면'], ['벽을 넘다', '절정에 오르면']], 오성: [['대성', '무공 하나를 대성하면'], ['무공 창안', '무공을 지으면'], ['신공', '신공을 익히면']], 심성: [['사부님', '스승을 모시면'], ['주화입마를 넘다', '주화입마를 이겨 내면'], ['폐관 수련', '세 해를 이어 폐관하면']], 기연: [['기연', '기연을 만나면'], ['세 번의 기연', '한 생에 기연을 세 번 만나면'], ['전설의 무덤', '전설 고수의 무덤에 닿으면']], 풍모: [['첫 만남', '마음에 둔 사람이 생기면'], ['혼례', '혼례를 올리면'], ['명동일방', '명동일방에 이르면']] };
-const TIER = [['하', 5], ['중', 10], ['상', 20]];
+const APT_ADD = [5, 10, 20];
 const UNLOCKS = [
-  ...Object.entries(APT_TIERS).flatMap(([k, l]) => l.map(([ach, why], i) => ({ id: `apt_${k}_${i}`, n: `${k} (${TIER[i][0]})`, d: `${k} +${TIER[i][1]}`, open: () => has(ach), why: `${why} 열린다`, apt: k, add: TIER[i][1] }))),
-  { id: 'rich_0', n: '재산 (하)', d: '집안 재산 ×3', open: () => has('돈으로 산 강함'), why: '가게에서 물건을 사면 열린다', wealth: 3 },
-  { id: 'rich_1', n: '재산 (중)', d: '집안 재산 ×10', open: () => has('부자'), why: '한 생에 만 냥을 모으면 열린다', wealth: 10 },
-  { id: 'rich_2', n: '재산 (상)', d: '집안 재산 ×30', open: () => has('거부'), why: '한 생에 십만 냥을 모으면 열린다', wealth: 30 },
-  { id: 'reveal', n: '제 몸을 안다', d: '타고난 특성을 처음부터 안다', open: () => endCount() >= 3, why: '세 번 살아 보면 열린다' },
-  { id: 'extra', n: '한 번 더 타고난다', d: '큰 특성을 한 번 더 굴린다', open: () => endKinds(['玄', '地', '天', '神']) >= 1, why: '玄 이상으로 생을 마치면 열린다' },
-  { id: 'traitX2', n: '하늘의 총애', d: '큰 특성이 두 배 잘 나온다', open: () => endKinds(['地', '天', '神']) >= 3, why: '地 이상의 끝을 세 가지 보면 열린다' },
-  { id: 'longLife', n: '장수 집안의 피', d: '「장수 집안」(수명 +12)을 타고난다', open: () => has('백세'), why: '백 살을 넘기면 열린다' },
-  { id: 'masterLuck', n: '스승 복', d: '고수가 먼저 찾아와 제자로 삼겠다는 일이 두 배', open: () => has('스승의 부름') && has('청출어람'), why: '스승의 부름을 받고, 그 스승을 넘어서면 열린다' },
-  { id: 'founder', n: '개파조사의 기억', d: '세력을 세우는 데 드는 돈이 절반', open: () => has('삼대 제자') || has('큰 세력의 주인'), why: '삼대 제자를 두거나 큰 세력의 주인이 되면 열린다' },
+  ...Object.entries(APT_TIERS).map(([k, l]) => G_(`apt_${k}`, k, l.map(([ach, why], i) => ({ open: () => has(ach), why, d: `${k} +${APT_ADD[i]}`, set: o => { o.aptBonus[k] = APT_ADD[i]; } })))),
+  G_('rich', '재산', [
+    { open: () => has('돈으로 산 강함'), why: '가게에서 물건을 사면', d: '집안 재산 ×3', set: o => { o.wealthMul = 3; } },
+    { open: () => has('부자'), why: '한 생에 만 냥을 모으면', d: '집안 재산 ×10', set: o => { o.wealthMul = 10; } },
+    { open: () => has('거부'), why: '한 생에 십만 냥을 모으면', d: '집안 재산 ×30', set: o => { o.wealthMul = 30; } }]),
+  G_('clan', '가문', [
+    { open: () => has('구파일방에 들다') || has('세가에 들다'), why: '구파일방이나 세가에 들면', d: '무가(武家)에서 태어나기 쉽다', set: o => { o.martial = true; } },
+    { open: () => !!rec.endings['장로'], why: '장로로 생을 마치면', d: '이름난 문파·세가 집안에서 태어나기 쉽다', set: o => { o.noble = true; } },
+    { open: () => has('수장의 자리'), why: '세력의 수장이 되면', d: '세가 직계로 태어나기 쉽다', set: o => { o.noble = true; o.nobleMain = true; } }]),
+  G_('gift', '특성 운', [
+    { open: () => endKinds(['玄', '地', '天', '神']) >= 1, why: '玄 이상으로 생을 마치면', d: '큰 특성이 두 배 잘 나온다', set: o => { o.traitMul = 2; } },
+    { open: () => endKinds(['地', '天', '神']) >= 3, why: '地 이상의 끝을 세 가지 보면', d: '큰 특성이 두 배 잘 나오고, 한 번 더 굴린다', set: o => { o.traitMul = 2; o.extraBig = true; } },
+    { open: () => endKinds(['天', '神']) >= 1, why: '天 이상으로 생을 마치면', d: '큰 특성이 다섯 배 잘 나오고, 한 번 더 굴린다', set: o => { o.traitMul = 5; o.extraBig = true; } }]),
+  G_('reveal', '제 몸을 안다', [{ open: () => endCount() >= 3, why: '세 번 살아 보면', d: '타고난 특성을 처음부터 안다', set: o => { o.revealTraits = true; } }]),
+  G_('longLife', '장수 집안의 피', [{ open: () => has('백세'), why: '백 살을 넘기면', d: '「장수 집안」을 타고난다', set: o => { o.longLife = true; } }]),
+  G_('masterLuck', '스승 복', [{ open: () => has('스승의 부름') && has('청출어람'), why: '스승의 부름을 받고, 그 스승을 넘어서면', d: '고수가 먼저 찾아와 제자로 삼겠다는 일이 두 배', set: o => { o.masterLuck = true; } }]),
+  G_('founder', '개파조사의 기억', [{ open: () => has('삼대 제자') || has('큰 세력의 주인'), why: '삼대 제자를 두거나 큰 세력의 주인이 되면', d: '세력을 세우는 데 드는 돈이 절반', set: o => { o.founder = true; } }]),
 ];
+// 예전 기록(단계마다 따로 켜던 것)을 옮긴다
+for (const k of Object.keys(APT_TIERS)) if ([0, 1, 2].some(i => rec.on[`apt_${k}_${i}`])) rec.on[`apt_${k}`] = true;
+if (['rich_0', 'rich_1', 'rich_2'].some(i => rec.on[i])) rec.on.rich = true;
+if (rec.on.extra || rec.on.traitX2) rec.on.gift = true;
+const unlockLevels = () => UNLOCKS.map(u => u.lv());
 function buildOpts() {
-  const o = { legends: rec.legends.slice(-60), aptBonus: {} }, on = id => rec.on[id] && (UNLOCKS.find(u => u.id === id) || { open: () => false }).open();
-  for (const u of UNLOCKS) if (u.apt && on(u.id)) o.aptBonus[u.apt] = Math.max(o.aptBonus[u.apt] || 0, u.add);
-  for (const u of UNLOCKS) if (u.wealth && on(u.id)) o.wealthMul = Math.max(o.wealthMul || 1, u.wealth);
-  if (on('reveal')) o.revealTraits = true;
-  if (on('extra')) o.extraBig = true;
-  if (on('traitX2')) o.traitX2 = true;
-  if (on('longLife')) o.longLife = true;
-  if (on('masterLuck')) o.masterLuck = true;
-  if (on('founder')) o.founder = true;
+  const o = { legends: rec.legends.slice(-60), aptBonus: {} };
+  for (const u of UNLOCKS) if (rec.on[u.id]) u.apply(o);
   return o;
 }
 // ---------- 초상(10단계 9-11) ----------
@@ -78,7 +93,28 @@ const careerArt = (career, sex) => {
   if ([21, 26].includes(b)) return sex === 'f' ? (hasArt(`B${pad(b)}f`) ? `B${pad(b)}f` : null) : `B${pad(b)}`;
   return `B${pad(b + (sex === 'f' ? 1 : 0))}`;
 };
-const civArt = (age, sex, wb) => `A${pad((age < 10 ? 0 : age < 18 ? 1 : age < 35 ? 2 : age < 55 ? 3 : 4) * 6 + (sex === 'f' ? 3 : 0) + wb + 1)}`;
+const civArt = (age, sex, wb) => `A${pad((age < 10 ? 0 : age < 16 ? 1 : age < 35 ? 2 : age < 55 ? 3 : 4) * 6 + (sex === 'f' ? 3 : 0) + wb + 1)}`;
+// 세력 계열 그림을 세력 성격(종교·사다리·정사)으로 고른다. 계열만으로 고르면 소림 장문인에게 개방 방주(C03)가,
+// 전진교 도사에게 소림 무승(C23)이, 사도련에게 무림맹 복장(C07~C09)이, 세가 딸에게 쉰 살 여가주(C06)가 뜬다
+const MED_FAC = new Set(['shenyi', 'yaowang', 'yijia']);
+const or_ = (id, alt) => hasArt(id) ? id : alt;
+// 승려: 남 제자 C22m(없으면 무승 C23), 여 고수·수장 C23f(없으면 비구니 C22). 도사: 남 수장 C24m, 여 제자·고수 C01f·C02f
+const MONK = (sex, t) => sex === 'm' ? (t === 0 ? or_('C22m', 'C23') : 'C23') : (t >= 1 ? or_('C23f', 'C22') : 'C22');
+const TAO_M = t => t >= 2 ? or_('C24m', 'C02') : t === 1 ? 'C02' : 'C01';
+const TAO_F = t => t >= 2 ? 'C24' : t === 1 ? or_('C02f', 'B32') : or_('C01f', 'B32');
+function famArt(f, tier, sex, age) {
+  const cat = CAT_C.indexOf(f.cat);
+  if (f.id === 'gaibang') return tier >= 2 && sex === 'm' ? 'C03' : civArt(age, sex, 0);
+  if (f.rel === '불') return MONK(sex, tier);
+  if (MED_FAC.has(f.id) && tier < 2) return careerArt('doctor', sex);
+  if (f.lad === 'assassin') return catArt(5, tier, sex);
+  if (f.lad === 'escort') return catArt(9, tier, sex);
+  if (f.cat === '연합' && f.t === '사') return catArt(4, tier, sex);
+  if (cat === 0 || cat === 7 || cat < 0) return sex === 'm' ? TAO_M(tier >= 2 ? 2 : tier === 1 && age >= 40 ? 1 : 0) : TAO_F(tier);
+  if (cat === 1 && sex === 'f' && tier < 2) return civArt(age, 'f', 2);
+  if (cat === 9 && tier < 2) return careerArt(f.id === 'smithunion' ? 'smith' : 'merchant', sex);
+  return catArt(cat, tier, sex);
+}
 function rawPortrait(P) {
   if (P.age >= 16 && P.member) {
     const f = L.facDef(P.member.fid), lad = LADDERS[f.lad] ? f.lad : 'sect';
@@ -87,7 +123,7 @@ function rawPortrait(P) {
   }
   if (P.age >= 16 && (P.member || P.force)) {
     let cat, tier;
-    if (P.member) { const f = L.facDef(P.member.fid), lad = LADDERS[f.lad] || LADDERS.sect, fr = P.member.rank / Math.max(1, lad.length - 1); cat = CAT_C.indexOf(f.cat); if (cat < 0) cat = 7; tier = fr >= 0.95 ? 2 : fr >= 0.4 || P.realm >= 4 ? 1 : 0; }
+    if (P.member) { const f = L.facDef(P.member.fid), lad = LADDERS[f.lad] || LADDERS.sect, fr = P.member.rank / Math.max(1, lad.length - 1); tier = fr >= 0.95 ? 2 : fr >= 0.4 || P.realm >= 4 ? 1 : 0; return famArt(f, tier, P.sex, P.age); }
     else { cat = { 문파: 0, 방회: 4, 산채: 4, 상단: 9 }[P.force.kind] ?? 0; tier = P.force.men >= 50 ? 2 : 1; }
     return catArt(cat, tier, P.sex);
   }
@@ -128,7 +164,7 @@ function npcFace0(n, P) {
       const lad = LADDERS[f.lad] ? f.lad : 'sect', L0 = LADDERS[lad], rk = /장문|가주|교주|방주|맹주|채주/.test(role) ? L0.length - 1 : /장로|호법/.test(role) ? Math.max(0, L0.findIndex(x => TIER_ELDER.test(x))) : n.realm >= 4 ? Math.min(3, L0.length - 2) : 1;
       const id = `F_${f.id}_${facTier(lad, rk, LADDERS[lad].length)}${sex}`;
       if (hasArt(id)) return id;
-      return catArt(Math.max(0, CAT_C.indexOf(f.cat)), /장문|가주|교주|방주|맹주/.test(role) ? 2 : n.realm >= 4 ? 1 : 0, sex);
+      return famArt(f, /장문|가주|교주|방주|맹주/.test(role) ? 2 : n.realm >= 4 ? 1 : 0, sex, age);
     }
   }
   const boss = /두목|채주|우두머리|수령|대장/.test(role) ? 2 : n.realm >= 3 ? 1 : 0;
@@ -136,7 +172,8 @@ function npcFace0(n, P) {
   if (/마교|마두|사교|혈교/.test(role)) return catArt(3, boss, sex);
   if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
   if (/포쾌|포졸|관병|관리|금의위|관원|군관|현령/.test(role)) return catArt(6, boss, sex);
-  if (/스님|승려|노승|도사|비구니|사태/.test(role)) return catArt(7, boss, sex);
+  if (/스님|승려|노승|비구니|사태|무승/.test(role)) return MONK(sex, boss);
+  if (/도사|도인|진인|도장/.test(role)) return sex === 'm' ? TAO_M(boss || (age >= 40 ? 1 : 0)) : TAO_F(boss);
   if (/왜구|낭인|새외|오랑캐/.test(role)) return catArt(8, boss, sex);
   const CR = { 상인: 'merchant', 객잔: 'cook', 숙수: 'cook', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
   for (const k in CR) if (role.includes(k)) { const b = careerArt(CR[k], sex); if (b) return b; }
@@ -155,7 +192,7 @@ const imgTag = (id, cls = '', big = false) => id ? `<img class="${cls}" src="${b
 
 // ---------- 한 생의 끝 기록 ----------
 function recordEnding(P, e) {
-  const before = UNLOCKS.filter(u => u.open()).map(u => u.id);
+  const before = unlockLevels();
   const firstEnd = !rec.endings[e.name];
   const newA = [...P.ach].filter(a => !rec.achs[a]);
   rec.lives++;
@@ -165,8 +202,10 @@ function recordEnding(P, e) {
   for (const t of P.traits) if (!L.MINOR_IDS.has(t.id) && !L.isHidden(P, t) && !rec.traits.includes(t.id)) rec.traits.push(t.id);
   rec.legends.push(L.legendOf(P)); if (rec.legends.length > 300) rec.legends.shift();
   rec.last = L.lastOf(P);
+  // 새로 열린 항목은 켜 둔다(9-59). 단계만 오른 것은 켜고 끈 상태를 그대로 둔다
+  const opened = UNLOCKS.filter((u, i) => u.lv() > before[i]); for (const u of opened) if (!before[UNLOCKS.indexOf(u)]) rec.on[u.id] = true;
   save();
-  return { firstEnd, newA, opened: UNLOCKS.filter(u => u.open() && !before.includes(u.id)), summary: L.summary(P) };
+  return { firstEnd, newA, opened, summary: L.summary(P) };
 }
 
 // ---------- 기록 한 줄 목록 ----------

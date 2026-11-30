@@ -38,7 +38,8 @@ button,select,input{font-family:inherit}
 .main{overflow:auto;padding:22px 28px 40px}
 .main h2{margin:0 0 14px;font-size:22px;font-weight:900;display:flex;align-items:baseline;gap:10px}
 .main h2 small{font-size:13px;font-weight:400;color:var(--ink3)}
-.side{background:var(--panel);border-left:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
+.side{background:var(--panel);border-left:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.side>*{flex:none}
 .pt{height:250px;background:radial-gradient(ellipse at 50% 80%,#fff8e6,#e8dcc0 70%);display:flex;justify-content:center;align-items:flex-end;border-bottom:1px solid var(--line)}
 .pt img{height:242px}
 .who{padding:12px 16px 4px}
@@ -52,7 +53,7 @@ button,select,input{font-family:inherit}
 .stats div{background:#fffdf6;border:1px solid var(--line);padding:6px 9px}
 .stats small{display:block;font-size:11.5px;color:var(--ink3)}.stats b{font-size:15px}
 .stats .bad b{color:var(--red)}
-.rec{padding:4px 16px 8px;font-size:13.5px}.rec label{font-size:12.5px;color:var(--ink3);display:block;margin-bottom:4px}
+.side .rec{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 16px 8px;font-size:13.5px}.rec label{font-size:12.5px;color:var(--ink3);display:block;margin-bottom:4px}
 .rec>div{padding:5px 0;border-top:1px dotted var(--line)}.rec i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--jade);margin-right:8px}.rec i.b{color:var(--red)}
 .ctl{margin-top:auto;border-top:1px solid var(--line);padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
 .ctl label{font-size:12.5px;color:var(--ink3)}
@@ -65,6 +66,7 @@ button,select,input{font-family:inherit}
 /* ---- 진행 ---- */
 .now{background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px rgba(31,25,19,.08);margin-bottom:22px;min-height:120px}
 .ev{display:grid;grid-template-columns:200px 1fr}
+.ev.noface,.res.noface{grid-template-columns:1fr}
 .ev .face{background:linear-gradient(180deg,#d9ddd4,#e9dec4);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;min-height:250px}
 .ev .face img{height:250px}
 .ev .bd{padding:18px 22px}
@@ -187,7 +189,7 @@ function side() {
   const P = P_(), f = P.member && L.facDef(P.member.fid), c = P.career && L.careerDef(P.career), fam = L.fameName(P), ax = L.nextAxes(P);
   const fill = ax ? ax.rows.reduce((a, r) => a + r[2], 0) / ax.rows.length : 0;
   const pid = portrait(P);
-  const role = f ? `${f.n} · ${L.rankName(P)}` : P.force ? `${P.force.name} ${L.forceTitle(P)}` : c ? `${c.n} · ${c.lad[P.rung]}` : P.age >= 18 ? L.roninTitle(P) : '어린 날';
+  const role = roleText(P);
   $('side').innerHTML = `<div class="pt">${imgTag(pid, '', true)}</div>
     <div class="who"><div class="nm">${esc(P.dharma || P.name || '')}${P.epithet ? `<span class="ep">「${esc(P.epithet)}」</span>` : ''}</div><div class="sub">${P.age}세 · ${yr(P.year)} ${P.month || 1}월 · ${esc(L.atText(P))}</div><div class="sub">${esc(role)}</div></div>
     <div class="realm" data-tip="${esc(TIP.realm)}"><b>${R[P.realm]}${P.realm ? ' ' + L.STAGES[P.stage] : ''}</b><span data-tip="${esc(TIP.ww)}">무위 ${L.wuwei(P) >= 100 ? Math.round(L.wuwei(P)).toLocaleString() : L.wuwei(P).toFixed(1)}</span></div>
@@ -212,13 +214,13 @@ function nowHTML() {
   const P = P_();
   if (nowCard && nowCard.type === 'ask') {
     const q = nowCard.q;
-    return `<div class="now ev"><div class="face">${nowCard.face ? imgTag(nowCard.face, '', true) : imgTag(portrait(P), '', true)}</div><div class="bd"><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div><div class="tx">${q.text}</div>
+    return `<div class="now ev ${nowCard.face ? '' : 'noface'}">${nowCard.face ? `<div class="face">${imgTag(nowCard.face, '', true)}</div>` : ''}<div class="bd"><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div><div class="tx">${q.text}</div>
       ${q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
       <div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><span><kbd>${i + 1}</kbd>${esc(o[0])}</span>${o[1] ? `<em>${esc(o[1])}</em>` : ''}</button>`).join('')}</div></div></div>`;
   }
   if (nowCard && nowCard.type === 'res') {
     const r = nowCard.r;
-    return `<div class="now res">${imgTag(r.face || portrait(P), 'face')}<div><div class="k">${esc(r.title)} · 결과</div><div class="pick">▸ ${esc(r.pick)}</div>
+    return `<div class="now res ${r.face ? '' : 'noface'}">${r.face ? imgTag(r.face, 'face') : ''}<div><div class="k">${esc(r.title)} · 결과</div><div class="pick">▸ ${esc(r.pick)}</div>
       ${r.lines.slice(0, 6).map(l => `<div class="ln ${lineCls(l.cls)}">${l.t}</div>`).join('') || '<div class="ln mut">별일 없이 지나갔다.</div>'}
       ${r.deltas.length ? `<div class="dl">${r.deltas.map(d => `<span class="${d.good ? '' : 'b'}">${esc(d.k)} ${esc(d.v)}</span>`).join('')}</div>` : ''}
       <button class="cont" id="contBtn">계속<kbd>Space</kbd></button></div></div>`;

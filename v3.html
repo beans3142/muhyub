@@ -44,6 +44,7 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .ask{margin:16px 0 6px;border:2px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
 .ask .top{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:16px 18px}
 .ask .top img{width:120px;height:140px;object-fit:cover;object-position:50% 6%;border-radius:6px;background:var(--soft)}
+.ask .top.noface{grid-template-columns:1fr}
 .ask .k{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.12em}
 .ask .who{font-size:13px;color:var(--ink2)}
 .ask .q{font-family:"Gowun Batang",serif;font-size:19px;line-height:1.7;margin-top:6px}
@@ -151,7 +152,7 @@ function story() {
   }
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
-    h += `<div class="ask"><div class="top">${imgTag(cur.face || portrait(P))}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${esc(who.name)}${who.role ? ' · ' + esc(who.role) : ''}</div>` : ''}<div class="q">${q.text}</div></div></div>
+    h += `<div class="ask"><div class="top ${cur.face ? '' : 'noface'}">${cur.face ? imgTag(cur.face) : ''}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${esc(who.name)}${who.role ? ' · ' + esc(who.role) : ''}</div>` : ''}<div class="q">${q.text}</div></div></div>
       ${q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
       <div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(o[1])}</em>` : ''}</button>`).join('')}</div></div>`;
   } else if (cur && cur.type === 'res') {
