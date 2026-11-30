@@ -853,6 +853,33 @@ function birthFx(P, fx = {}) {
     if (tr && !hasTrait(P, name)) { P.traits = P.traits.filter(x => !traitClash([tr], x)); P.traits.push(tr); say(P, `자란 집에서 「${name}」의 버릇을 익혔다.`, 'birth'); }
   }
 }
+// 유전(12단계 보강): 부모는 집안의 결(생업·무가)에 맞는 재주와 몸의 체질을 지니고, 자식은 그것을 확률로 물려받는다
+const traitByName = n => [...(G.TRAITS || []), ...(G.TRAITS_MINOR || [])].find(t => t.n === n);
+function parentTraits(P, og) {
+  const H = G.HEREDITY; if (!H) return [];
+  const out = [], pool = (og.martial || og.join ? H.martial : []).concat(H[og.career] || []);
+  if (pool.length && P.R() < 0.55) out.push(pk(P, pool));
+  if (P.R() < 0.3) { const b = pk(P, H.body); if (!out.includes(b)) out.push(b); }
+  return out.filter(n => traitByName(n));
+}
+function inherit(P) {
+  const HP = G.HEREDITY_P || {};
+  for (const par of familyOf(P).filter(n => n.rels.includes('아버지') || n.rels.includes('어머니'))) {
+    for (const name of par.traits || []) {
+      const tr = traitByName(name); if (!tr || P.traits.some(x => x.n === name)) continue;
+      const p = HP[tr.c === '재능' ? '재능' : (G.HEREDITY.body || []).includes(name) ? '몸' : '기본'] || 0.25;
+      if (P.R() >= p || traitClash(P.traits, tr)) continue;
+      P.traits.push(tr); if (!LIFE.MINOR_IDS.has(tr.id) && !P.opts.revealTraits) P.hidden.push(tr.id);
+      (P.inherited = P.inherited || []).push({ n: name, from: par.rels.includes('아버지') ? '아버지' : '어머니' });
+      say(P, `${par.rels.includes('아버지') ? '아버지' : '어머니'}를 닮아 「${name}」${J(name, '을를').slice(-1)} 타고났다.`, 'birth');
+    }
+  }
+}
+// 자질 구품(12단계 보강): 숫자는 숨기고 등급과 한 줄 풀이만 보인다. 기연은 운 특성으로만 드러난다
+LIFE.aptGrade = function (P) {
+  const T = G.APT_GRADE, W = G.APT_WORD; if (!T || !W) return [];
+  return ['근골', '오성', '심성', '풍모'].map(k => { const v = P.apt[k] ?? 50, i = T.findIndex(x => v >= x[0]); return { k, i, grade: T[i][1], cls: T[i][2], word: W[k][i] }; });
+};
 function birthFamily(P) {
   if (!G.DREAMS) return;
   const og = P.origin, orphan = (og.tag || []).includes('고아');
@@ -862,13 +889,15 @@ function birthFamily(P) {
     n.married = P.year;
     n.temper = pk(P, G.PARENT_TEMPER); n.backstory = sex === 'm' ? pk(P, G.FATHER_STORY[og.martial ? 'martial' : og.wealth >= 3 ? 'rich' : og.wealth >= 1 ? 'mid' : 'poor']) : pk(P, G.MOTHER_STORY);
     n.alive = !orphan && !(key === '아버지' && /유복자/.test(og.n)); n.missing = orphan; meet(P, n, key); n.rels.push('가족'); n.bond = 65;
-    say(P, `${key} ${n.name}. ${n.temper}. ${n.backstory}.${orphan ? ' 아이가 기억할 무렵에는 곁에 없었다.' : ''}`, 'bond');
+    n.traits = parentTraits(P, og);
+    say(P, `${key} ${n.name}. ${n.temper}. ${n.backstory}.${n.traits.length && !orphan ? ` 타고난 것: ${n.traits.map(x => `「${x}」`).join(' ')}.` : ''}${orphan ? ' 아이가 기억할 무렵에는 곁에 없었다.' : ''}`, 'bond');
   }
   for (let i = 0, cnt = Math.floor(P.R() * 5); i < cnt; i++) {
     const n = makeNpc(P, '형제자매', [0, 0], { band: [0, 0], surname: P.surname, martial: !!og.martial }); n.age = 1 + Math.floor(P.R() * 9); n.home = P.home; n.family = true;
     meet(P, n, '형제자매'); n.rels.push('가족'); n.bond = 40; n.alive = !orphan; n.missing = orphan;
     say(P, `먼저 태어난 ${n.sex === 'f' ? '딸' : '아들'} ${n.name}, ${n.age}살.${orphan ? ' 지금은 생사를 모른다.' : ''}`, 'bond');
   }
+  inherit(P);
   const dream = pk(P, G.DREAMS), sign = pk(P, G.BIRTH_SIGNS);
   birthFx(P, dream.fx); birthFx(P, sign.fx);
   birthFx(P, og.birthFx);
