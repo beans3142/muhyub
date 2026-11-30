@@ -135,6 +135,44 @@ const ALIGN = id => (FACINFO[id] && FACINFO[id].t) || '중';
 const DEMONIC = id => ['마', '암'].includes(ALIGN(id)) || ['demon', 'blood', 'salmun', 'mingjiao', 'sado'].includes(id);
 const CLAN = id => FACINFO[id] && FACINFO[id].lad === 'clan';
 
+// 소속 갈래 어휘(12단계 6장): 이름만 봐도 어느 쪽 무공인지 드러나게 한다. 효과는 없고 결만 준다
+const THEME = {
+  녹림: ['맹호', '흑호', '산군', '광랑', '흑웅', '개산', '벽산', '노호', '혈랑', '호랑', '패산'],
+  수적: ['파랑', '노도', '교룡', '해일', '흑교', '수귀', '풍랑', '탁랑'],
+  마적: ['광풍', '천랑', '흑풍', '열사', '마상', '사풍'],
+  마교: ['천마', '혈마', '수라', '유명', '흑염', '마라', '구유', '마룡'],
+  사파: ['귀왕', '사혼', '음풍', '흑살', '독룡', '귀영', '혈수', '사령'],
+  살수: ['무영', '암영', '단혼', '일살', '흑야', '은살', '추혼', '절명'],
+  하오: ['야행', '귀식', '흑묘', '서영', '무흔', '도천', '묘수'],
+  개방: ['타구', '취선', '걸개', '취권', '노개', '팔보'],
+  암중: ['혈영', '음부', '시혈', '암룡', '구천', '현음', '흑막'],
+  불가: ['나한', '금강', '반야', '복호', '보리', '여래', '항마', '대비', '연화'],
+  도가: ['태청', '현천', '청운', '태을', '북두', '자운', '현문', '삼청', '진무', '선천'],
+  관부: ['천위', '금위', '어림', '추포', '쇄옥', '황위'],
+  표국: ['진원', '철벽', '호위', '금표', '신행', '수호'],
+  빙설: ['빙백', '설화', '한빙', '북풍', '설봉', '빙정'],
+  열양: ['열사', '금오', '태양', '적염', '화운'],
+  동영: ['발도', '일섬', '부상', '낭인', '풍림'],
+  독문: ['독룡', '천독', '오독', '만독', '독수', '금잠', '혈충'],
+  맹: ['정의', '천하', '호법', '순찰', '정천', '천강'],
+  세가: ['가전', '천뢰', '창천', '파천', '경천'],
+  무관: ['철권', '대력', '맹룡', '비룡'],
+};
+function themeOf(id) {
+  const f = FACINFO[id]; if (!f) return null;
+  const by = { nokrim: '녹림', river: '수적', dongting18: '수적', haisha: '수적', mazei: '마적', kuangfeng: '마적', sado: '사파', gaibang: '개방', league: '맹', escortunion: '표국', dongying: '동영', dongyingro: '동영', bingung: '빙설', xueshan: '빙설', changbaip: '빙설', taiyanggong: '열양', nanhaisun: '열양', tang: '독문', wudu: '독문', beast: '독문', heidian: '하오' };
+  if (by[id]) return by[id];
+  if (f.lad === 'demon' || f.t === '마') return '마교';
+  if (f.lad === 'assassin') return '살수';
+  if (f.lad === 'info') return '하오';
+  if (f.lad === 'shadow') return '암중';
+  if (f.lad === 'guard') return '관부';
+  if (f.lad === 'bandit') return '사파';
+  if (f.rel === '불') return '불가';
+  if (f.rel === '도') return '도가';
+  if (f.lad === 'clan') return '세가';
+  return null;
+}
 // 세력 성질이 고르는 음절에 주는 가중치
 const AFFINITY = {
   음: { 빙: 4, 한: 4, 설: 4, 월: 3 }, 양: { 화: 4, 염: 4, 열: 4, 양: 3 }, 독: { 독: 5, 오독: 3, 사: 3 },
@@ -246,7 +284,9 @@ function pickSyllables(gi, attr, n, righteous, mr) {
   const aff = Object.assign({}, AFFINITY[attr || '중립'] || {});
   for (const m of mr || []) for (const x of (MURI[m] || { syl: [] }).syl) aff[x] = (aff[x] || 1) * 3;   // 문파의 결로 기운다
   const pool = {};
-  for (const [s, e] of SYLMAP) if (e.min <= gi) pool[s] = (aff[s] || 1) * (e.min === gi ? 1.5 : 1) * (s.length > 1 ? 0.6 : 1) * (righteous && (e.sp === '독' || e.sp === '혈' || e.tag === '마공') ? 0.1 : 1);
+  // 세력 성질과 어긋나는 음절은 고르지 않는다(양 세력의 빙·한·설, 음 세력의 화·염, 정파·불도의 혈·마)
+  const off = e => (attr === '양' && e.yy === '음') || (attr === '음' && e.yy === '양') || ((righteous || attr === '불' || attr === '도가') && (e.sp === '독' || e.sp === '혈' || e.tag === '마공')) || ((attr === '마') && e.my === '유' && e.yy === '중화');
+  for (const [s, e] of SYLMAP) if (e.min <= gi && !off(e)) pool[s] = (aff[s] || 1) * (e.min === gi ? 1.5 : 1) * (s.length > 1 ? 0.6 : 1);
   const res = [];
   let tries = 0;
   while (res.length < n && tries++ < 30) {
@@ -268,10 +308,14 @@ function genOne(fac, cfg) {
   if (gi === 4) topCount[fac] = (topCount[fac] || 0) + 1;
   const kind = wpick(cfg.kinds);
   const k = KIND[kind];
-  const nSyl = rnd() < (gi >= 3 ? 0.55 : 0.35) ? 2 : 1;
+  const nSyl = rnd() < (gi >= 3 ? 0.4 : 0.12) ? 2 : 1;
   const sylls = pickSyllables(gi, cfg.attr, nSyl, ['정'].includes(ALIGN(fac)) && cfg.attr !== '독', cfg.mr);
-  const root = cfg.roots && cfg.roots.length && rnd() < 0.45 ? pick(cfg.roots) : (rnd() < 0.3 ? pick(FILLER) : '');
-  const imgs = rnd() < 0.22 ? [pick(Object.keys(IMG))] : [];
+  // 이름 머리: 세력 어근 55%, 없으면 갈래 어휘 60%, 그래도 없으면 꾸밈 음절 25%
+  const th = THEME[themeOf(fac)];
+  const root = cfg.roots && cfg.roots.length && rnd() < 0.55 ? pick(cfg.roots) : th && rnd() < 0.6 ? pick(th) : (rnd() < 0.25 ? pick(FILLER) : '');
+  const imgPool = themeOf(fac) === '녹림' ? ['호', '호', '랑', '응'] : themeOf(fac) === '마교' || themeOf(fac) === '암중' ? ['룡', '망', '랑'] : themeOf(fac) === '도가' ? ['학', '룡', '봉'] : Object.keys(IMG);
+  const imgs = rnd() < (themeOf(fac) === '녹림' ? 0.3 : 0.18) ? [pick(imgPool)] : [];
+  if (imgs.length && root.includes(imgs[0])) imgs.length = 0;
   let suf = pick(k.suf);
   if (SHIN_SUF.has(suf) && gi < 3) suf = k.suf[0];
   const mv = k.move && rnd() < 0.12 ? pick(MOVES) : null;
