@@ -78,6 +78,23 @@ def crop(path):
     return im.crop((max(0, xs.min() - m), max(0, ys.min() - m), min(im.width, xs.max() + 1 + m), min(im.height, ys.max() + 1 + m))), (a < 8).mean() > 0.2
 
 
+if '--gen-in' in sys.argv:
+    # Codex 결과(_workspace/gen_in/<id>.png, 이미 id 이름)를 잘라서 art/chars·art/thumbs에 넣는다
+    GI = os.path.join(ROOT, '_workspace', 'gen_in')
+    known = {r['id'] for r in rows}
+    done = []
+    for f in sorted(glob.glob(os.path.join(GI, '*.png'))):
+        i = os.path.basename(f)[:-4]
+        if i not in known or (has(i) and i not in REDO):
+            continue
+        im, transparent = crop(f)
+        if not DRY:
+            im.save(os.path.join(ROOT, 'art', 'chars', i + '.png'))
+            t = im.copy(); t.thumbnail((10000, 360)); t.save(os.path.join(ROOT, 'art', 'thumbs', i + '.webp'), quality=85)
+        done.append(i if transparent else i + '(불투명)')
+    print('imported from gen_in:', len(done), done)
+    sys.exit()
+
 since = time.time() - HOURS * 3600
 files = sorted(f for f in glob.glob(os.path.join(DL, '*.png')) if os.path.getmtime(f) > since)
 by_id, skipped, unmatched = {}, [], []

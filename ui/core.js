@@ -176,7 +176,8 @@ function npcFaceCandidate(n, P) {
   if (/산적|녹림|수적|수로채|수채|해적|도적|왈패|패거리|흑도|채주|강도/.test(role)) return catArt(4, boss, sex);
   if (/마교|마두|사교|혈교/.test(role)) return catArt(3, boss, sex);
   if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
-  if (/포쾌|포졸|관병|관리|금의위|관원|군관|현령/.test(role)) return catArt(6, boss, sex);
+  if (/지현|현령|현감|지부|지주부|태수|관아의 주인/.test(role)) return catArt(6, 2, sex);
+  if (/포쾌|포졸|관병|관리|금의위|관원|군관|아전/.test(role)) return catArt(6, boss, sex);
   if (/스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|승$/.test(role)) return MONK(sex, boss || (age >= 35 ? 1 : 0));
   if (/도사|도인|진인|도장/.test(role)) return sex === 'm' ? TAO_M(boss || (age >= 40 ? 1 : 0)) : TAO_F(boss);
   if (/왜구|낭인|새외|오랑캐/.test(role)) return catArt(8, boss, sex);
@@ -242,13 +243,17 @@ function npcFace0(n, P) {
   // 나이가 안 맞으면 같은 소속·같은 계열·무인 그림에서 나이와 성별이 맞는 것을 먼저 찾는다(무인이 범인 그림으로 떨어지지 않게)
   const role = n.role || '';
   if (!civilFamily && (n.realm >= 1 || n.fid || /복면|자객|살수|무사|검객|고수|마두|채주|두목|장수|협객|낭인/.test(role))) {
-    const ok = Object.keys(window.PORTRAIT_META || {}).filter(k => compatibleArt(k, age, sex));
+    // 수장 그림(각 계열 3번째: C03 개방 방주, C09 무림맹 맹주 …)은 수장이 아닌 무인의 대체 후보에서 뺀다
+    const leader = k => /^C\d\d/.test(k) && (+k.slice(1, 3)) % 3 === 0;
+    const isBoss = /장문|가주|교주|방주|맹주|두목|채주|우두머리|수령|국주|문주/.test(role);
+    const ok = Object.keys(window.PORTRAIT_META || {}).filter(k => compatibleArt(k, age, sex) && (isBoss || !leader(k)));
     const cat = k => /^C\d\d/.test(k) ? Math.floor((+k.slice(1, 3) - 1) / 3) : -1;
     const tiers = [
       n.fid ? ok.filter(k => k.startsWith(`F_${n.fid}_`)) : [],
       id && cat(id) >= 0 ? ok.filter(k => cat(k) === cat(id)) : [],
       /복면|자객|살수|암살/.test(role) ? ok.filter(k => cat(k) === 5) : [],
-      ok.filter(k => /^B3[12]/.test(k) || [0, 2, 9].includes(cat(k))),
+      // 수장 그림(C03 개방 방주, C06 여가주, C09 무림맹 맹주 등 각 계열 3번째)은 떠돌이 무인에게 쓰지 않는다
+      ok.filter(k => (/^B3[12]/.test(k) || [0, 2, 9].includes(cat(k))) && !(/^C\d\d/.test(k) && (+k.slice(1, 3)) % 3 === 0)),
     ];
     if (tiers[0].length) return tiers[0][hashStr(n.name || role) % tiers[0].length];
     // 역할이 정한 그림(승려·도사·자객 등)이 나이 한 단계만 어긋나면 다른 계열로 바꾸기보다 그대로 쓴다
