@@ -6,7 +6,7 @@ const vm = require('node:vm');
 global.window = global;
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const [, file] of html.matchAll(/<script src="([^"]+)"/g)) {
+for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) {
   if (file === 'ui/core.js') continue;
   if (file === 'engine/life.js') {
     const source = fs.readFileSync(path.join(root, file), 'utf8');

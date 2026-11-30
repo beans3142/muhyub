@@ -23,4 +23,6 @@ for (const [pathname, search, hash, expected] of [
 assert(!html.includes('id="startSettings"') && !/>\s*시작 설정\s*</.test(html.replace(/<h2>시작 설정<\/h2>/, '')), 'start settings must have no visible entry');
 assert(/e\.code === 'BracketLeft'[\s\S]{0,200}showCustom\(\)/.test(html), 'the [ key must open the start settings dialog');
 assert(html.includes('role="switch"'), 'unlocked options must be keyboard-accessible controls');
+// 배포 뒤 옛 엔진이 캐시에서 섞이지 않게 로컬 스크립트는 모두 ?v= 버전을 단다(node tools/stamp.js)
+for (const [, src] of html.matchAll(/<script src="((?:data|engine|ui|art)\/[^"]+)"/g)) assert(/\?v=\w+$/.test(src), `missing cache stamp: ${src}`);
 console.log('startup: 4 URL cases, hidden settings via [, accessible option controls passed');

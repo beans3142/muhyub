@@ -6,7 +6,7 @@ const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, Set, localStorage: { getItem: () => null }, document: {} });
 ctx.window = ctx;
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const [, file] of html.matchAll(/<script src="([^"]+)"/g)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
+for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
 const run = s => vm.runInContext(s, ctx);
 const young = `{ age:16, sex:'m', member:{fid:'yaowang',rank:0}, realm:1, flags:{}, arts:[], wealth:60, origin:{wealth:1}, seed:42, traits:[] }`;
 assert.match(run(`portrait(${young})`), /^A1[34](?:_\d)?$/, '16세 약왕곡 입문제자는 55세 의원 대신 청년 평민 초상');

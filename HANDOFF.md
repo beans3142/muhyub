@@ -2,7 +2,7 @@
 
 갱신 2026-11-30(태생·숙명·사건·확정 화면·생활 세계관 연결 반영). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
 
-**배포.** `main`에 커밋하고 push하면 끝이다. 빌드 단계도, 브랜치 전략도 없다(사용자 결정: `main`에 바로 올린다). GitHub Pages가 `main` 루트를 그대로 내보내고(https://beans3142.github.io/muhyub/), daehoon.games의 Vercel 프로젝트가 `/muhyub` 경로를 이 Pages로 넘겨준다(https://daehoon.games/muhyub). 두 주소는 같은 파일을 보여 주며 push 뒤 보통 1~2분 안에 바뀐다. 확인은 `curl -sI https://daehoon.games/muhyub`의 `ETag`가 `curl -sI https://beans3142.github.io/muhyub/`와 같은지 본다. daehoon.games 루트는 다른 앱(Vercel)이라 건드리지 않는다.
+**배포.** `node tools/stamp.js`로 스크립트 캐시 버전을 바꾼 뒤 `main`에 커밋하고 push한다(Pages가 max-age=600이라 버전을 안 바꾸면 새 index.html이 옛 engine/life.js를 불러 화면이 깨질 수 있다). 빌드 단계도, 브랜치 전략도 없다(사용자 결정: `main`에 바로 올린다). GitHub Pages가 `main` 루트를 그대로 내보내고(https://beans3142.github.io/muhyub/), daehoon.games의 Vercel 프로젝트가 `/muhyub` 경로를 이 Pages로 넘겨준다(https://daehoon.games/muhyub). 두 주소는 같은 파일을 보여 주며 push 뒤 보통 1~2분 안에 바뀐다. 확인은 `curl -sI https://daehoon.games/muhyub`의 `ETag`가 `curl -sI https://beans3142.github.io/muhyub/`와 같은지 본다. daehoon.games 루트는 다른 앱(Vercel)이라 건드리지 않는다.
 
 저장소에 들어간 파일은 모두 공개된다(`docs/`, `tools/`, `HANDOFF.md`도 `/muhyub/…` 경로로 열린다). 나무위키 원문(`sources/namu/`, `sources/extract/`)과 `_workspace/`는 `.gitignore`로 뺐다. 여러 세션이 이 폴더를 같이 쓰므로 커밋 전에 `git status`로 남의 미완성 작업이 섞이지 않았는지 본다.
 
