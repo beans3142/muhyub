@@ -259,6 +259,8 @@ D.cond = function (P, tok, npc) {
 
 // ---------- 2-16 죽을 고비 ----------
 D.nearDeath = function (P, kind) {
+  // 초기 특전 「어미의 정성」: 여섯 살 전 병사의 절반은 조용히 넘긴다
+  if (kind === 'child' && P.opts && P.opts.childCare && P.R() < 0.5) return true;
   if (D.skip && D.skip.includes('nd')) return false;
   const { say, makeNpc, meet, addHook, gainTrait, hasTrait, pk } = I();
   if (kind === 'child') {
@@ -496,6 +498,9 @@ D.acq = function (P, sch) {
 };
 D.yearEnd = function (P, sch) {
   const { say, J, pk } = I();
+  // 초기 특전 「노잣돈」·「기본기」
+  if (P.opts && P.opts.startCoin && P.age === 15 && !P.flags.startCoin) { P.flags.startCoin = 1; P.wealth += 20; say(P, '성인식 날 아침, 집에서 노잣돈 스무 냥을 꾸려 주었다. "몸조심해라."', 'bond'); }
+  if (P.opts && P.opts.startBasic && P.age === 8 && !P.arts.length && !P.flags.startBasic) { P.flags.startBasic = 1; const def = I().pickArtDef(P, 0); if (def) { I().learn(P, def, pk(P, ['마을에 머물던 무인이 기본기를 가르쳐 주며 익히기 시작했다', '동네 무관 사범이 기본 자세를 잡아 주어 익히기 시작했다', '이웃 노인이 아침마다 보여 준 것을 익히기 시작했다'])); } }
   // 손주: 스물이 넘은 자식이 있으면 가끔
   const kid = P.bonds.find(b => b.alive && b.rels.includes('자식') && (b.age || 0) >= 20);
   if (kid && P.R() < 0.1) { P.grandkids = (P.grandkids || 0) + 1; say(P, `${J(kid.name, '이가')} 아이를 낳았다. ${P.grandkids === 1 ? '첫 손주다.' : `손주가 ${P.grandkids}이 되었다.`}`, 'bond'); }
