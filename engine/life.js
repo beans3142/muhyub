@@ -2379,7 +2379,7 @@ function placesInRange(P, types, wider = 0) {
 // ---------- 수하와 무리(10단계 9-5) ----------
 const UNIT = { 집사: 0, 부당주: 30, 당주: 50, 각주: 80, '직계 자제': 0, 무사대원: 0, '무사대 조장': 10, 무사대주: 50, 소가주: 50, 조원: 0, 행동대원: 0, 소두목: 15, 부분타주: 15, '일급 살수': 0, 부막주: 50, 부수뇌: 150, 부천호: 500, 지휘첨사: 1500, '선임 표사': 0, 총표두: 40, 조장: 10, 대주: 50, 단주: 100, '단주·향주': 100, 백호: 100, 천호: 1000, 총기: 50, 소기: 10, 두목: 30, 부채주: 60, 채주: 150, 총채주: 500, '각주·당주': 50, 호법: 200, 군사: 300, 부맹주: 500, 맹주: 1000, 부교주: 1000, 교주: 3000, 표두: 20, 부국주: 50, 국주: 100, 분타주: 30, 총관: 100, 문주: 300, 장로: 100, 태상장로: 50, 장문인: 500, 가주: 200, 원로: 30, '6결(장로)': 100, '7결(후계)': 200, '8결(방주)': 1000, 살주: 30, 막주: 100, 간부: 30, 수뇌: 300 };
 function unitSize(P) { const r = rankName(P); return (r && UNIT[r]) || 0; }
-function myMen(P) { return (P.men || 0) + unitSize(P) + (P.force ? P.force.men : 0); }
+function myMen(P) { return (P.men || 0) + unitSize(P) + (P.force ? P.force.men : 0) + (P.flags.leadMen || 0); }
 LIFE.myMen = myMen; LIFE.unitSize = unitSize;
 // 무리의 힘 = 평균 무위 × 머릿수^0.6 + 우두머리 무위
 function groupPow(avgRealm, men, leaderWw) { const avg = BASEV[clamp(Math.round(avgRealm), 0, 8)] * STAGE_K[1] * 0.6; return avg * Math.pow(Math.max(1, men), 0.6) + leaderWw; }
@@ -2694,6 +2694,7 @@ LIFE.actions = function (P) {
   add('create', '무공을 창안한다', !!mainArt(P) && P.age >= 16, mainArt(P) ? '열여섯 살부터' : '익힌 무공이 있어야 한다', P.realm >= 3 && P.enl >= 2 ? '한 해 폐관' : '한 해 폐관. 그릇이 얕으면 대개 헛된다', P.realm >= 3 && P.enl >= 2);
   add('manual', '비급을 구한다', P.wealth >= 5 && P.age >= 12, '재산 5냥 이상', '헌책방·책장수·흑점·사문 장경각');
   add('dojo', P.realm >= 3 ? '이름난 문파에 비무를 청한다' : '도장 깨기', P.age >= 16 && (P.hurt || 0) < 2, P.age < 16 ? '열여섯 살부터' : '몸이 성치 않다', P.realm >= 3 ? '근처 문파·세가의 당주급과 겨룬다' : '이 고을 무관에 비무를 건다');
+  add('champion', '천하제일인에게 도전한다', P.realm >= 6 && stageOf(Math.max(P.fame, P.infamy)) >= 3 && !P.flags.tianxiaWin && !(P.flags.champY > P.year - 5) && (P.hurt || 0) < 2, P.realm < 6 ? '화경 이상' : P.flags.tianxiaWin ? '이미 천하제일인이다' : '명성 3단계 이상, 다섯 해에 한 번', '당대 최강자와의 결투');
   // 14단계 2-2: 사제의 연은 서른까지 맺는다. 그 뒤로는 고수에게 한 수를 청할 뿐이다
   if (P.age <= 30) add('master', relPeople(P, ['스승']).length ? '더 높은 스승을 찾는다' : '스승을 찾는다', P.age >= 10 && !relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm), P.age < 10 ? '열 살부터' : '지금 스승에게 배울 것이 남았다', '시험이 있다');
   else add('askmaster', '고수에게 한 수 청한다', P.realm <= 5 && !(P.flags.askY > P.year - 3), P.realm > 5 ? '청할 만한 윗사람이 없다' : '세 해에 한 번', '스승을 모시지는 않는다. 깨달음의 계기');
@@ -2772,6 +2773,15 @@ function* doAction(P, id) {
     const tiers = [['삼류 비급', 0, 50], ['이류 비급', 1, 200], ['일류 비급', 2, 1000], ['상승 비급', 3, 5000]].filter(t => t[2] <= P.wealth);
     const ch = yield { ask: '흑점', text: '흑점 주인이 비급 몇 권을 늘어놓는다.', options: tiers.map(t => [t[0], `${money(t[2])}`]).concat([['그만둔다', '']]) };
     if (ch < tiers.length) { P.wealth -= tiers[ch][2]; if (check(P, '학식', 45 + tiers[ch][1] * 8).ok) giveArt(P, GRADES[tiers[ch][1]], null, '흑점에서 산 비급으로 익히기 시작했다'); else sayA('산 비급이 가짜였다. 아니면 해독하지 못했다.'); }
+  } else if (id === 'champion') {
+    P.flags.champY = P.year;
+    const n = makeNpc(P, '천하제일인', [0, 1], { band: [6, 7], keep: true }); n.realm = Math.max(7, n.realm); n.stage = Math.max(1, n.stage); n.g = Math.max(n.g, 4); n.sung = 12; n.real = Math.max(n.real, 800); if (!n.epithet) n.epithet = pk(P, ['무적', '검성', '권왕', '도존', '천외']) + pk(P, ['신군', '대협', '노조', '존자']);
+    meet(P, n); n.intel = true;
+    sayA(`당대 천하제일인이라 불리는 「${n.epithet}」 ${n.name}에게 결투장을 보냈다. 소문이 먼저 강호를 돌았다.`);
+    const r = yield* fightAsk(P, n, '천하제일인과의 결투', { forced: true });
+    if (!P.alive) return;
+    if (r.win) { P.flags.tianxiaWin = true; addFame(P, 5000000); addAch(P, '천하제일인'); sayA(`「${n.epithet}」 ${J(n.name, '이가')} 칼을 거두고 고개를 숙였다. 오늘부터 천하제일인은 ${P.name}이다.`); P.events.push(`${P.age}세에 ${J(n.name, '을를')} 꺾고 천하제일인이 되었다`); }
+    else if (!r.retreat) { addFame(P, -100000); sayA(`${J(n.name, '은는')} 아직 넘을 수 없는 벽이었다. 다섯 해 뒤를 기약했다.`); }
   } else if (id === 'dojo') {
     // 14단계 2-5: 동네 무관의 관주는 이류, 성의 큰 무관이라야 일류다. 일류부터는 문파·세가의 당주급과 겨룬다
     const pt = (G.PLACES2[P.place] || {}).t;
@@ -2866,6 +2876,7 @@ function economyYear(P, cnt) {
       else gain(base, lad === 'clan' ? '가문의 용돈' : lad === 'guard' ? '관부 녹봉' : '직위 녹봉');
     }
   }
+  for (const p of P.posts || []) { const pf = facDef(p.fid); if (pf) gain(p.k === '객경' ? (30 + P.realm * 25) * (0.5 + (pf.prestige || 1) * 0.5) / 2 : POST_PAY[p.k] || 0, `${pf.n} ${p.k} 녹봉`); }
   if (!m && !P.career && P.realm >= 1 && P.age >= 16) gain((3 + P.realm * 5) * (0.5 + P.R()), '품팔이·호위 잡일');
   const pupils = P.bonds.filter(b => b.alive && b.rels.includes('제자') && !(m && f && b.org === f.n));
   if (pupils.length) gain(pupils.length * (2 + stageOf(P.fame) * 4), `제자 ${pupils.length}명의 사례`);
@@ -3842,7 +3853,7 @@ function* opportunity(P, withTravel) {
   const take = (l, n) => { for (const x of l.sort(() => P.R() - 0.5).slice(0, n)) pool.push(x); };
   if (P.hurt >= 2) trav = [];
   if (LIFE.E) { take(LIFE.E.memberOffers(P), 1); take(LIFE.E.allyOffers(P), 1); if (P.hurt >= 1) take(LIFE.E.woundOffers(P), P.hurt >= 2 ? 2 : 1); }
-  take(hookOffers(P), 2); take(localOffers(P), 1); take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
+  take(hookOffers(P), 2); take(localOffers(P), 1); take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(conquestOffers(P), 1); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
   if (P.hurt >= 2 && LIFE.E) for (let i = pool.length - 1; i >= 0; i--) if (LIFE.E.rough(pool[i])) pool.splice(i, 1);
   if (!pool.length) return;
   // 여러 갈래에서 모인 일을 섞어 넷만 보인다
@@ -3949,6 +3960,134 @@ function* oath(P, n) {
 }
 
 // 세력이 있을 때의 기회: 제자 모집, 토벌·습격으로 하위 세력 거두기(사용자 검토 2026-11-25)
+// ---------- 21단계(docs/p21-unify.md): 겸직, 천하제일인, 천하일통 ----------
+const POST_PAY = { 호법: 100, 부맹주: 300, 맹주: 800 };
+const postsOf = P => P.posts || (P.posts = []);
+function postTitle(p) { const f = facDef(p.fid); return `${f ? f.n + ' ' : ''}${p.k}`; }
+LIFE.postTitles = P => (P.posts || []).map(postTitle);
+function leagueOf(fid) { for (const [lg, l] of Object.entries(G.ALLIANCE_MEMBERS || {})) if (l.includes(fid)) return lg; return null; }
+// 주 소속과 그 세력이 칼을 맞대는 사이인가: 숙적, 정과 사·마, 세계 시뮬레이션의 전쟁
+function factionsClash(P, aid, bid) {
+  const a = facDef(aid), b = facDef(bid); if (!a || !b || a.id === b.id) return false;
+  if ((G.RIVALS || []).some(p => p.includes(a.id) && p.includes(b.id))) return true;
+  if (({ 정: ['사', '마'], 사: ['정'], 마: ['정'] }[a.t] || []).includes(b.t)) return true;
+  const w = P.world && P.world.F[a.id]; return !!(w && w.war && w.war.with === b.id);
+}
+// 주 소속이나 다른 겸직 세력과 칼을 맞대는 사이인가
+function hostileTo(P, fid, skip) { return (!!P.member && factionsClash(P, P.member.fid, fid)) || postsOf(P).some(p => p !== skip && p.fid !== fid && factionsClash(P, p.fid, fid)); }
+function addPost(P, fid, k, how) {
+  const ps = postsOf(P); let p = ps.find(x => x.fid === fid);
+  if (p) { p.k = k; p.y = P.year; } else ps.push(p = { fid, k, y: P.year, calls: 0 });
+  say(P, `${how}<b>${postTitle(p)}</b> 자리를 겸하게 되었다.`, 'big');
+  P.events.push(`${P.age}세에 ${J(postTitle(p), '을를')} 겸했다`); repAdd(P, fid, 10); addAch(P, '겸직');
+}
+function dropPost(P, p, why, cls = 'ng') { P.posts = postsOf(P).filter(x => x !== p); if (P.flags.leagueHead === p.fid) P.flags.leagueHead = null; say(P, why, cls); }
+const FOE_SIDE = { 정: ['사', '마'], 사: ['정'], 마: ['정'], 중: ['사'] };
+function* postsYear(P) {
+  const ps = postsOf(P), fs = stageOf(P.fame);
+  // 객경 겸직: 이름난 고수에게 다른 세력이 객경 자리를 청한다. 주 소속과 칼을 맞대는 세력은 청하지 않는다
+  if (P.member && P.member.kind !== '객경' && ps.length < 2 && P.realm >= 4 && fs >= 2 && P.R() < 0.06) {
+    const l = G.FACTIONS.filter(f => f.id !== P.member.fid && factionAlive(P, f.id) && (f.prestige || 0) >= 1 && !(G.ALLIANCE_MEMBERS || {})[f.id] && sideOk(P, f) && !hostileTo(P, f.id) && !ps.some(p => p.fid === f.id) && P.realm >= guestRealm(f));
+    if (l.length) {
+      const f = pk(P, l), me = facDef(P.member.fid);
+      const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '객경 초빙', text: `${f.n}에서 객경으로 모시겠다는 서신이 왔다. ${me.n} 사람인 줄 알고도 청한다. 해마다 녹봉이 나오고, 일이 생기면 부른다.`, month: P.month, options: [['겸하여 받아들인다', `${me.n}의 자리는 그대로`], ['사양한다', '']] };
+      if (ch === 0) addPost(P, f.id, '객경', `${f.n}의 청을 받아 `); else say(P, `${f.n}의 초빙을 정중히 사양했다.`, 'muted');
+    }
+  }
+  // 맹의 직책: 주 소속이 무림맹·사도련의 회원이면 호법, 부맹주, 맹주로 오른다
+  const lg = P.member && leagueOf(P.member.fid);
+  if (lg && factionAlive(P, lg) && !postsOf(P).some(p => p.fid !== lg && factionsClash(P, p.fid, lg)) && P.R() < 0.25) {
+    const L = facDef(lg), cur = ps.find(p => p.fid === lg), head = P.flags.leader === P.member.fid;
+    let next = null;
+    if (!cur && P.realm >= 5 && fs >= 3 && ps.length < 2) next = '호법';
+    else if (cur && cur.k === '호법' && P.year - cur.y >= 5 && P.realm >= 6 && fs >= 4) next = '부맹주';
+    if (P.realm >= 6 && fs >= 4 && ((cur && cur.k === '부맹주' && P.year - cur.y >= 3) || (head && (!cur || cur.k !== '맹주')))) next = '맹주';
+    if (next === '맹주') {
+      const r = check(P, '풍모', 70, fs * 8 + (L.t === '정' ? P.align : -P.align) / 5);
+      if (r.ok) { addPost(P, lg, '맹주', `${L.n}의 회원 세력들이 뜻을 모아 `); P.flags.leagueHead = lg; addFame(P, 2000000, L.t === '정' ? 'fame' : 'infamy'); addAch(P, '맹주'); }
+      else say(P, `${L.n}의 맹주 자리를 두고 논의가 오갔지만 다른 이가 추대되었다.`, 'muted');
+    } else if (next) addPost(P, lg, next, `${L.n}에서 `);
+  }
+  for (const p of postsOf(P).slice()) {
+    const f = facDef(p.fid);
+    if (!f || !factionAlive(P, p.fid)) { dropPost(P, p, `${f ? f.n : '그 세력'}이 무너져 겸하던 자리도 사라졌다.`); continue; }
+    repAdd(P, p.fid, 2);
+    // 주 소속과 겸직 세력이 원수가 되면 둘 중 하나를 골라야 한다
+    // 겸직끼리 원수가 되면 나중에 맡은 자리를 내려놓는다
+    if (postsOf(P).some(q => q !== p && q.y <= p.y && factionsClash(P, q.fid, p.fid))) { repAdd(P, p.fid, -10); dropPost(P, p, `${postTitle(p)} 자리는 다른 자리와 함께 지킬 수 없어 내려놓았다.`, 'muted'); continue; }
+    if (P.member && factionsClash(P, P.member.fid, p.fid)) {
+      const me = facDef(P.member.fid);
+      const ch = P.auto ? 0 : yield { ask: '두 자리 사이', text: `${me.n}와 ${f.n}의 사이가 틀어졌다. 양쪽에 다 발을 걸치고 있을 수는 없다.`, month: P.month, options: [[`${f.n}의 자리를 내려놓는다`, `${f.n} 평판이 깎인다`], [`${me.n}를 떠난다`, `${f.n}에 남는다`]] };
+      if (ch === 0) { repAdd(P, p.fid, -10); dropPost(P, p, `${postTitle(p)} 자리를 내려놓았다. ${f.n} 사람들이 등을 돌렸다.`, 'muted'); continue; }
+      repAdd(P, me.id, -40); say(P, `${J(me.n, '을를')} 떠나 ${f.n}에 남았다. 옛 사문 사람들은 배신자라 부른다.`, 'big'); P.events.push(`${P.age}세에 ${J(me.n, '을를')} 떠나 ${f.n}에 남았다`);
+      P.member = null; P.flags.ronin = true;
+      if (p.k === '객경') { P.posts = postsOf(P).filter(x => x !== p); join(P, p.fid, '', Math.min(3, ladderOf(f).length - 2), null, '객경'); }
+      continue;
+    }
+    // 부름: 그 세력의 일에 손을 보태 달라 한다. 두 번 거절하면 자리를 잃는다
+    if (P.R() < 0.25 && P.age < 75) {
+      const foes = G.FACTIONS.filter(x => factionAlive(P, x.id) && x.id !== p.fid && (FOE_SIDE[f.t] || ['사']).includes(x.t) && (!P.member || x.id !== P.member.fid));
+      if (!foes.length) continue;
+      const foeF = pk(P, foes);
+      const ch = P.auto ? (P.R() < 0.8 ? 0 : 1) : yield { ask: `${postTitle(p)}의 부름`, text: `${f.n}에서 사람이 왔다. ${foeF.n}와의 일에 손을 보태 달라 한다.`, month: P.month, options: [['간다', `${f.n} 평판·명성`], ['이번에는 사양한다', p.calls ? '두 번째다. 자리를 잃는다' : '']] };
+      if (ch === 1) { p.calls = (p.calls || 0) + 1; if (p.calls >= 2) { repAdd(P, p.fid, -20); dropPost(P, p, `부름에 두 번 응하지 않자 ${f.n}에서 ${p.k} 자리를 거두어 갔다.`); } else say(P, `${f.n}의 부름을 사양했다.`, 'muted'); continue; }
+      const n = makeNpc(P, `${foeF.n}의 ${foeF.lad === 'clan' ? '무사대주' : '고수'}`, [-1, 1], { band: [Math.max(1, P.realm - 2), Math.max(2, P.realm)] }); n.org = foeF.n; n.fid = foeF.id;
+      say(P, `${f.n}의 ${p.k}로서 ${foeF.n}와의 일에 나섰다.`, 'act', P.month);
+      const r = yield* fightAsk(P, n, `${f.n}의 부름`, {}); if (!P.alive) return;
+      if (r.win) { repAdd(P, p.fid, 10); addFame(P, 100 * (f.prestige || 1)); } else if (!r.retreat) repAdd(P, p.fid, 3);
+    }
+  }
+}
+LIFE.postsYear = postsYear;
+// 이끄는 세력: 내 세력, 수장인 세력, 맹주인 맹
+function commandOf(P) {
+  if (P.force) return { kind: 'force', name: P.force.name, wid: P.force.wid, tier: P.force.tier || 0, men: 0 };
+  const lid = (P.flags.leagueHead && factionAlive(P, P.flags.leagueHead) && P.flags.leagueHead) || (P.member && P.flags.leader === P.member.fid && P.member.fid);
+  if (!lid) return null;
+  const f = facDef(lid); return { kind: 'lead', name: f.n, wid: lid, tier: 4, men: Math.round(Math.sqrt(f.size || 500) * 6) };
+}
+function unifyPts(P) { const U = P.unify || { won: [], allied: [] }; return U.won.concat(U.allied).reduce((s, id) => s + ((facDef(id) || {}).prestige >= 3 ? 3 : 1), 0); }
+LIFE.unifyPts = unifyPts;
+function conquestOffers(P) {
+  const C = commandOf(P); if (!C || P.age < 25 || P.year - (P.conqY ?? -9) < 2) return [];
+  const cap = C.kind === 'lead' ? 3 : C.tier >= 4 && P.realm >= 6 ? 3 : C.tier >= 3 ? 2 : 1; if (cap < 2) return [];
+  const U = P.unify || (P.unify = { won: [], allied: [] }), good = P.align >= 0;
+  const done = new Set(U.won.concat(U.allied, [C.wid, P.member && P.member.fid]));
+  const inMyLeague = id => P.flags.leagueHead && ((G.ALLIANCE_MEMBERS || {})[P.flags.leagueHead] || []).includes(id);
+  const pool = G.FACTIONS.filter(f => (f.prestige || 0) >= 2 && f.prestige <= cap && f.t !== '관' && factionAlive(P, f.id) && !done.has(f.id) && !inMyLeague(f.id));
+  if (!pool.length) return [];
+  const f = pk(P, pool), ally = good && ['정', '중'].includes(f.t);
+  const men = Math.round(Math.sqrt(f.size || 500) * 4);
+  return [{ n: ally ? `${f.n}에 맹약을 청한다` : good ? `${f.n} 토벌` : `${J(f.n, '을를')} 무릎 꿇린다`, hint: ally ? `${C.name} 아래 뜻을 모으자 한다` : `${f.n}, 문도 ${(f.size || 0).toLocaleString()}명. ${C.name}의 힘으로 친다`, go: function* () {
+    P.conqY = P.year;
+    if (ally) {
+      const r = check(P, '풍모', 55 + (f.prestige || 2) * 5, stageOf(P.fame) * 6 + U.allied.length * 3 + U.won.length * 2);
+      if (r.ok) { U.allied.push(f.id); repAdd(P, f.id, 20); addFame(P, 50000 * f.prestige); say(P, `${J(f.n, '이가')} ${C.name}와 맹약을 맺었다. 이제 같은 깃발 아래 선다.`, 'big', P.month); P.events.push(`${P.age}세에 ${J(f.n, '을를')} 맹약으로 거두었다`); }
+      else { repAdd(P, f.id, -5); say(P, `${J(f.n, '은는')} 아직 ${C.name} 아래 설 뜻이 없다고 답했다.`, 'muted', P.month); }
+    } else {
+      const role = f.prestige >= 3 ? (f.t === '마' ? `${f.n}의 교주` : f.lad === 'clan' ? `${f.n}의 가주` : `${f.n}의 장문인`) : `${f.n}의 장로`;
+      const leader = makeNpc(P, role, [-1, 1], { band: f.prestige >= 3 ? (f.t === '마' ? [6, 7] : [5, 6]) : [4, 5] }); leader.org = f.n; leader.fid = f.id; leader.men = men;
+      say(P, `${J(C.name, '을를')} 이끌고 ${J(f.n, '을를')} 쳤다.`, 'act', P.month);
+      P.flags.leadMen = C.men;
+      const r = yield* groupFight(P, { men, avg: Math.max(1, leader.realm - 2), leader });
+      P.flags.leadMen = 0;
+      if (!P.alive) return;
+      if (r.win) {
+        U.won.push(f.id); if (P.world && G.WORLDSIM.subjugate) G.WORLDSIM.subjugate(P.world, f.id, C.wid, P.year);
+        addFame(P, 100000 * f.prestige, good ? 'fame' : 'infamy'); P.align = clamp(P.align + (good ? 3 : -5), -100, 100);
+        say(P, `${J(f.n, '이가')} ${good ? '무너졌다' : `${C.name} 앞에 무릎을 꿇었다`}.`, 'big', P.month); P.events.push(`${P.age}세에 ${J(f.n, '을를')} ${good ? '토벌했다' : '굴복시켰다'}`);
+      } else repAdd(P, f.id, -20);
+    }
+    // 천하일통: 큰 세력 점수 12 이상, 힘으로 꺾은 곳 둘 이상, 위상 3 세력이 하나 이상 따르면 선포한다
+    if (!P.flags.unified && unifyPts(P) >= 12 && U.won.length >= 2 && U.won.concat(U.allied).some(id => (facDef(id).prestige || 0) >= 3)) {
+      P.flags.unified = good ? '무림일통' : '천하패업';
+      say(P, good ? `강호의 큰 문파들이 모두 ${C.name}의 깃발 아래 섰다. <b>무림일통</b>이 선포되었다.` : `천하의 문파와 세가가 ${C.name} 앞에 머리를 숙였다. <b>천하일통</b>이다.`, 'big', P.month);
+      P.events.push(`${P.age}세에 ${good ? '무림일통' : '천하일통'}을 이루었다`); addAch(P, '천하일통');
+      addFame(P, 5000000, good ? 'fame' : 'infamy'); if (P.world) P.world.flags['player.unify'] = P.flags.unified;
+    } else if (!P.flags.unified) say(P, `큰 세력 가운데 ${C.name}를 따르는 곳: ${U.won.concat(U.allied).map(id => facDef(id).n).join(', ') || '아직 없다'}. (일통까지 ${Math.max(0, 12 - unifyPts(P))}점)`, 'muted', P.month);
+  } }];
+}
+LIFE.conquestOffers = conquestOffers;
 function forceOffers(P) {
   const f = P.force, out = []; if (!f || P.year - (P.forceOfferY || -9) < 2) return out;
   P.forceOfferY = P.year;
@@ -4487,7 +4626,7 @@ function* year(P) {
       if (typeof f === 'string' && f.startsWith('follow:')) { const tp = LIFE.TPL.find(x => x.id === f.slice(7)); if (tp && tplOk(P, tp)) yield* runTpl(P, tp, mo); }
       else if (f === 'path') yield* pathEvents(P);
       else if (f === 'incident') yield* incident(P);
-      else if (f === 'invite') yield* invitations(P);
+      else if (f === 'invite') { yield* invitations(P); if (P.alive) yield* postsYear(P); }
       else if (f === 'tourney') yield* tourneyYear(P);
       else if (f === 'single') yield* singleYear(P);
       else if (f === 'life') { const t = pickTpl(P, '생애'); if (t) yield* runTpl(P, t, mo); }
@@ -4899,6 +5038,8 @@ function ending(P) {
   const careers = G.CAREERS.filter(c => c.id !== 'scholar');
   const rows = [
     ['神', '생사경', P.peak >= 8],
+    ['神', '무림일통의 맹주', P.flags.unified === '무림일통'],
+    ['神', '천하를 발아래 둔 자', P.flags.unified === '천하패업'],
     ['神', '천하제일 전설', P.peak >= 7 && P.flags.tianxiaWin],
     ['神', '우화등선', P.peak >= 7 && P.enl >= 5 && P.age >= 90 && P.causeKind === 'age'],
     ['神', '현경의 경지', P.peak >= 7],
@@ -4957,8 +5098,8 @@ function ending(P) {
   return { grade: r[0], name: r[1] };
 }
 LIFE.ending = ending;
-LIFE.ENDING_COUNT = 94;
-const BASE_ACHS = ['첫걸음', '벽을 넘다', '늦깎이', '소년고수', '대성', '박학', '신공', '갑자', '둔재의 노력', '약골의 집념', '무공 없이 백 세', '주화입마를 넘다',
+LIFE.ENDING_COUNT = 97;
+const BASE_ACHS = ['겸직', '맹주', '천하일통', '천하제일인', '첫걸음', '벽을 넘다', '늦깎이', '소년고수', '대성', '박학', '신공', '갑자', '둔재의 노력', '약골의 집념', '무공 없이 백 세', '주화입마를 넘다',
   '첫 승', '하극상', '백전노장', '숨은 고수를 만나다', '동귀어진', '용봉지회 입상', '용봉지회 우승', '고을 비무대회 입상', '고을 비무대회 우승', '무림대회 입상', '무림대회 우승', '천하제일 비무', '천하제일 비무대회 우승', '혈겁의 생존자',
   '사부님', '청출어람', '결의형제', '원수를 갚다', '백년해로', '다복', '사제의 연', '배신당하다',
   '별호', '명동천하', '문풍상담', '거부', '장원급제', '가업을 잇다', '기연', '세 번의 기연', '천무지체', '세상이 바뀌다', '정마대전', '유랑', '백세',

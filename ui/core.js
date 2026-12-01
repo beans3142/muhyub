@@ -377,7 +377,7 @@ const Game = {
 };
 
 // ---------- 화면 공용 글귀 ----------
-const roleText = P => { if (P.age < 10) return '어린 날'; const f = P.member && L.facDef(P.member.fid), c = P.career && L.careerDef(P.career); return f ? `${f.n} · ${L.rankName(P)}` : P.force ? `${P.force.name} ${L.forceTitle(P)}` : c ? `${c.n} · ${c.lad[P.rung]}` : P.age >= 18 ? L.roninTitle(P) : '어린 날'; };
+const roleText = P => { if (P.age < 10) return '어린 날'; const f = P.member && L.facDef(P.member.fid), c = P.career && L.careerDef(P.career); const post = (P.posts || []).slice().sort((x, y) => ({ 맹주: 3, 부맹주: 2, 호법: 1 }[y.k] || 0) - ({ 맹주: 3, 부맹주: 2, 호법: 1 }[x.k] || 0))[0], pt = post ? ` · ${L.facDef(post.fid).n} ${post.k}` : ''; return f ? `${f.n} · ${L.rankName(P)}${pt}` : post && !P.force ? pt.slice(3) : P.force ? `${P.force.name} ${L.forceTitle(P)}` : c ? `${c.n} · ${c.lad[P.rung]}` : P.age >= 18 ? L.roninTitle(P) : '어린 날'; };
 // 처음 하는 사람을 위한 설명(9-58)
 const GUIDE = [
   '한 사람의 일생을 태어날 때부터 지켜본다. 시간은 저절로 흐르고, 멈춤·빠르기를 고를 수 있다.',
