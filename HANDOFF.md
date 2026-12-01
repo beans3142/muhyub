@@ -1,6 +1,6 @@
 # 인수인계 — 강호 천만 분의 일
 
-갱신 2026-12-01(14~16단계: 정합성, 유기성, 세력과 사연·두 얼굴 완료, 결과 이야기 전수 — 5-10~5-13). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
+갱신 2026-12-01(14~17단계: 정합성, 유기성, 세력과 사연·두 얼굴, 결과 이야기 전수, 깊이 2 — 5-10~5-14). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
 
 **배포.** `node tools/stamp.js`로 스크립트 캐시 버전을 바꾼 뒤 `main`에 커밋하고 push한다(Pages가 max-age=600이라 버전을 안 바꾸면 새 index.html이 옛 engine/life.js를 불러 화면이 깨질 수 있다). 빌드 단계도, 브랜치 전략도 없다(사용자 결정: `main`에 바로 올린다). GitHub Pages가 `main` 루트를 그대로 내보내고(https://beans3142.github.io/muhyub/), daehoon.games의 Vercel 프로젝트가 `/muhyub` 경로를 이 Pages로 넘겨준다(https://daehoon.games/muhyub). 두 주소는 같은 파일을 보여 주며 push 뒤 보통 1~2분 안에 바뀐다. 확인은 `curl -sI https://daehoon.games/muhyub`의 `ETag`가 `curl -sI https://beans3142.github.io/muhyub/`와 같은지 본다. daehoon.games 루트는 다른 앱(Vercel)이라 건드리지 않는다.
 
@@ -231,6 +231,18 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 **검산(2026-12-01, `git worktree add ../muhyub_verify HEAD`의 깨끗한 사본).** `check_story` 1000생 통과, `check_event_branches` 통과(totalEvents 706), `check_startup` 통과, `sim_lives 300` 정상(地 1.0%, 玄 14.7%).
 
 **남은 일.** 노출 가중 기준으로 결과 이야기가 실제 화면에 얼마나 뜨는지는 재지 않았다. 5-12의 `FACEBOOK`·`QIBOOK` 14개 사건은 엔진에 연결하면서 `data/localbook.js` 끝에 결과 이야기를 붙였다(목록 0 유지). 같은 작업에서 공유된 선택지 객체 때문에 결과 이야기가 서로 덮이던 문제를 `LIFE.init`에서 고쳤다(5-12).
+
+### 5-14. 깊이 2 — 특성이 일하고, 사건이 돌아오고, 나이가 보인다 (2026-12-01, 완료, `docs/p17-depth2.md`)
+
+**구조.** 본 로직은 `engine/depth.js`(`LIFE.D`)에 있고 `engine/life.js`는 연결 지점 31곳에서 `if (LIFE.D) LIFE.D.…`만 부른다(`LIFE._in`으로 내부 함수를 넘긴다). `index.html`·`tools/sim_lives.js`는 `engine/depth.js`를 `life.js` 바로 뒤에, 데이터 4개를 `clichebook.js` 뒤에 불러온다. 데이터: `data/situations.js`(상황 태그 `SIT_RULES`, 특성 선택지 `TRAIT_CHOICES` 40, 뒤집기 `TRAIT_FLIPS`, 조합 별호 17, 떡밥 씨앗 `SEED_RULES`, 실패 대가 `FAIL_COST`, 요양 문장, 깨달음 장면 `INSIGHT_SCENES`, 죽을 고비 `NEAR_DEATH`), `data/agebook.js`(나이 특성 25 + 이야기 특성 15 `TRAITS_AGE`, 선천 특성 20 추가, `AGE_SCENES`, 나이 사건 38 `AGEBOOK`), `data/traitbook.js`(특성 사건 52 + 특성 기연 29 `TRAITBOOK`), `data/depthbook.js`(요양 12·소문 15·가족 8·관부 4·옥중 6·병기 6·의뢰 반전 8 `DEPTHBOOK`).
+
+**규칙 요약.** (1) 사건 글에 정규식으로 상황 태그를 붙여 판정 라벨과 싸움(`D.fightSit`, 절반)에 더한다. 특성 check 키가 맞으면 `P.ckHit`에 센다. (2) 사건 글과 특성이 맞으면 「특성 이름」이 붙은 선택지가 하나 더 붙는다. (3) 해마다 18%로 '특성' 칸(그중 35%는 특성 기연 `tk`), 50세부터 35%로 '나이' 칸, 18세부터 15%로 '가족2' 칸, 요양 중 40%로 '요양' 칸, 칼이 있으면 8%로 '병기' 칸. 소문(`worldNews`)의 종류가 정해진 것은 씨앗으로 남아 1~3년 안에 내 지역에서 '소문' 사건으로 열린다. 성·진에서 새로 사람을 베면 10%로 '관부' 칸, 옥살이(`P.jail`) 중에는 '옥중' 칸만. (4) 아이·거지·노인 등을 외면하거나 도운 선택은 떡밥 `앙금`·`연`을 남기고 6~15년 뒤 그 사람이 자라서 돌아온다(`D.seedReturn`, 한 번에 셋까지). (5) 나이 특성은 `oldAge` 기준, 해마다 하나까지(`AGE_RULES`). (6) 6세 미만 사망 판정의 60%(병약 40%), 6~14세 병사 30%, 15~40세 첫 사경 25%를 죽을 고비 장면으로 바꾼다. (7) 후천 특성의 `fx.stat`을 붙을 때 `P.apt`에 더하고 떨어질 때 되돌린다(`D.traitOn/Off`). (8) 반복 문장은 `D.vary`·`fresh`로 한 생 안에서 겹치지 않게 고른다. (9) 새 인물 이름이 이미 아는 사람과 같으면 다시 짓는다(`makeNpc`).
+
+**검산(2026-12-01, 16단계 커밋 0881c98 위, 1000생 seed 1000+i×7919, `node tools/p17_measure.js 1000`, 끈 값은 `NOD=1`).** 판정에 붙은 특성 키 65→124/169. 향년 중앙 22→25, 40세 도달 21.5→24.3%, 50세 14.4→15.3%. 사인 child 17.1→8.8%, combat 48.4→55.5%(아이 때 살아남은 사람이 어른이 되어 싸움에서 죽는 몫이 늘었다). 50세 이상 생 153 중 나이 특성 보유 99.3%, 사건발 떡밥 회수 76.5%. 특성 선택지 보임 2,172·고름 730, 특성 뒤집힘 106, 조합 별호 36생, 이름 붙은 칼 342생, 옥살이 96생. 최다 반복 줄 3,338→1,573. 등급 天 0.1%·地 2.1%·玄 12.0%. `check_story`·`check_event_branches`(totalEvents 898)·`check_startup`·`list_missing_outcomes`(0) 통과. `check_coherence`의 "죽은 사람이 산 사람처럼 나오는 줄" 2는 어머니 이름이 「정인」이라 관계어와 겹친 오탐이다(이름 생성기 문제, 17단계 이전부터 가능). 브라우저(`python -m http.server`)에서 화면 진행과 페이지 안 40생 실행에 오류 없음.
+
+**측정 도구.** `node tools/p17_measure.js [생 수] [시작 seed]`. `NOD=1`이면 17단계를 끈다. `DSKIP=trait,age,fam,rest,blade,news,law,jail,debt,tc,cw,fs,nd,seed,acq`로 갈래별로 끈다(원인 찾기용).
+
+**남은 일.** 안 붙는 키 45개 가운데 체질·경지 전용(천인합일 관문, 양·음·뇌 무공, 등선 사건)과 계수기 키(굶주림, 병, 부상, 생존, 내상)는 상황 태그로 풀 일이 아니다. 해당 엔진 경로에서 라벨을 넘겨야 한다. 옥살이 9.6%는 관부 칸 말고도 소문·의뢰 반전·가족 사건의 실패 효과에서 온다. 많다고 보이면 그 사건들의 `jail:` 효과를 줄인다. 향년 목표(중앙 30)는 자비 없는 싸움의 사망률이 정하므로 9단계 밸런스에서 다룬다.
 
 ## 6. 파일 지도
 
