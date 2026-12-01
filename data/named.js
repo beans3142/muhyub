@@ -1,7 +1,7 @@
 // 네임드 인물. 규칙: docs/p11-cast.md 2장.
 // 지난 생 기록(LIFE.legendOf)과 같은 키(name, ep, born, died, realm, place, art)에 다음을 더한다.
 // id 초상 파일 이름 · sex m|f · fid 소속 세력 id(null이면 무소속) · rank founder|head|elder|disciple|null · kind real|made
-// realm은 REALMS 번호(3 일류, 4 절정, 5 초절정, 6 화경, 7 현경) · look 초상 프롬프트용 외형(영어)
+// realm은 REALMS 번호(3 일류, 4 절정, 5 초절정, 6 화경, 7 현경, 8 생사경: 달마·장삼봉 같은 전설) · look 초상 프롬프트용 외형(영어)
 (function (G) {
 G.NAMED = [
   // 실존·전설
@@ -15,7 +15,7 @@ G.NAMED = [
     look: 'Han-dynasty Taoist patriarch, about 70: tall and thin, long flowing white beard and eyebrows, serene half-closed eyes, white hair in a crown topknot with a jade guan. Plain hemp Taoist robe, yellow paper talismans tucked in the sash. Peachwood sword in one hand, a talisman between two fingers of the other.' },
   { id: 'N05', kind: 'real', name: '발타', ep: null, sex: 'm', born: 440, died: 520, realm: 5, fid: 'shaolin', rank: 'founder', place: 'songshan', art: '나한권',
     look: 'Indian Buddhist monk who opened Shaolin temple, about 60: lean brown-skinned face, shaved head, short grey beard, calm heavy-lidded eyes, long earlobes. Saffron monk robe over one shoulder, wooden prayer beads, straw sandals. Holds a monk staff with metal rings, the other palm raised in blessing.' },
-  { id: 'N06', kind: 'real', name: '달마', ep: null, sex: 'm', born: 470, died: 536, realm: 6, fid: 'shaolin', rank: null, place: 'songshan', art: '역근경',
+  { id: 'N06', kind: 'real', name: '달마', ep: null, sex: 'm', born: 470, died: 536, realm: 8, fid: 'shaolin', rank: null, place: 'songshan', art: '역근경',
     look: 'Indian Buddhist monk Bodhidharma, about 60: dark skin, shaved head, thick black curly beard, heavy bushy eyebrows, large intense staring eyes, gold earring in one ear, broad shoulders. Faded red patched monk robe over one shoulder, barefoot. Arms folded inside the sleeves, one straw sandal hanging from a staff over the shoulder.' },
   { id: 'N07', kind: 'real', name: '모자원', ep: null, sex: 'm', born: 1096, died: 1166, realm: 4, fid: 'bailian', rank: 'founder', place: 'yingzhou', art: '유명뇌강공법',
     look: 'Song-dynasty Buddhist monk who founded the White Lotus teaching, about 45: shaved head with faint stubble, gentle round face, small kind eyes, slight smile. Plain white monk robe, long string of wooden prayer beads. A single white lotus flower in one hand, a sutra book in the other.' },
@@ -23,7 +23,7 @@ G.NAMED = [
     look: 'Southern Song general, about 35: strong square jaw, short black beard, stern straight brows, upright stance. Song-dynasty lamellar armor, red cloak, helmet with a red tassel. Long spear planted upright.' },
   { id: 'N09', kind: 'real', name: '왕중양', ep: null, sex: 'm', born: 1113, died: 1170, realm: 6, fid: 'quanzhen', rank: 'founder', place: 'zhongnan', art: '천강북두진',
     look: 'Taoist founder of the Quanzhen school, about 55: lean weathered face, sharp bright eyes, long black beard with grey streaks, hair in a topknot under a simple black Taoist cap. Grey-blue Taoist robe with a sash, worn cloth shoes. Horsetail whisk in hand, a long sword in a plain scabbard on the back.' },
-  { id: 'N10', kind: 'real', name: '장삼봉', ep: null, sex: 'm', born: 1247, died: 1417, realm: 7, fid: 'wudang', rank: 'founder', place: 'wudang', art: '태극신공',
+  { id: 'N10', kind: 'real', name: '장삼봉', ep: null, sex: 'm', born: 1247, died: 1417, realm: 8, fid: 'wudang', rank: 'founder', place: 'wudang', art: '태극신공',
     look: 'Taoist hermit, very old about 100 but upright: tall and bony, untidy long white hair and beard, large ears, clear calm eyes, slight smile. Shabby patched grey Taoist robe, conical straw hat hanging on the back, straw sandals. Relaxed tai chi stance, one palm forward and one palm down.' },
   { id: 'N11', kind: 'real', name: '주원장', ep: null, sex: 'm', born: 1328, died: 1398, realm: 3, fid: null, rank: null, place: 'fengyang', art: null,
     look: 'rebel general who became the Ming founding emperor, about 40: rough peasant face, long protruding jaw, pockmarked skin, heavy brows, small hard eyes, short beard. Red rebel headscarf, worn leather and iron armor over a red tunic. One hand on a broad saber hilt, the other on the hip. Do not beautify.' },

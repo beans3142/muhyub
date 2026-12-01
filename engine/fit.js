@@ -81,8 +81,8 @@ E.woundYear = function* (P) {
   const { J, say, check, makeNpc, fightAsk, addFame, addHook, fleshOut } = I();
   const r = P.R();
   if (r < 0.35 && P.member) { say(P, fresh(P, 'wmem', ['누워 있는 동안 사형제들이 번갈아 약을 달여 왔다.', '사문 어른이 사람을 보내 몸을 먼저 돌보라 일렀다. 맡은 일은 다른 제자가 대신한다.', '앓아누운 사이 사문의 소식이 한 박자씩 늦게 닿았다.']), 'muted', P.month); return; }
-  if (r < 0.6) {
-    // 다친 줄 알고 얕보는 자: 피할 수 없는 싸움
+  if (r < 0.6 && P.realm <= 3) {
+    // 다친 줄 알고 얕보는 자: 피할 수 없는 싸움. 절정 이상은 다쳐도 왈패가 넘보지 못한다
     const n = makeNpc(P, pk2(P, ['소문을 들은 왈패', '옛 앙금이 있는 무인', '빈집털이']), [-1, 0]);
     say(P, `${J(n.name, '이가')} 몸이 성치 않다는 소문을 듣고 찾아왔다. 지금이 기회라고 여긴 눈빛이다.`, 'ng', P.month);
     const x = yield* fightAsk(P, n, '다친 틈을 노린 자', { forced: true });
