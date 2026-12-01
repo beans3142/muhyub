@@ -1,6 +1,6 @@
 # 인수인계 — 강호 천만 분의 일
 
-갱신 2026-12-01(14~17단계: 정합성, 유기성, 세력과 사연·두 얼굴, 결과 이야기 전수, 깊이 2 — 5-10~5-14). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
+갱신 2026-12-01(14~18단계: 정합성, 유기성, 세력과 사연·두 얼굴, 결과 이야기 전수, 깊이 2, 삶의 흐름 — 5-10~5-15). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
 
 **배포.** `node tools/stamp.js`로 스크립트 캐시 버전을 바꾼 뒤 `main`에 커밋하고 push한다(Pages가 max-age=600이라 버전을 안 바꾸면 새 index.html이 옛 engine/life.js를 불러 화면이 깨질 수 있다). 빌드 단계도, 브랜치 전략도 없다(사용자 결정: `main`에 바로 올린다). GitHub Pages가 `main` 루트를 그대로 내보내고(https://beans3142.github.io/muhyub/), daehoon.games의 Vercel 프로젝트가 `/muhyub` 경로를 이 Pages로 넘겨준다(https://daehoon.games/muhyub). 두 주소는 같은 파일을 보여 주며 push 뒤 보통 1~2분 안에 바뀐다. 확인은 `curl -sI https://daehoon.games/muhyub`의 `ETag`가 `curl -sI https://beans3142.github.io/muhyub/`와 같은지 본다. daehoon.games 루트는 다른 앱(Vercel)이라 건드리지 않는다.
 
@@ -243,6 +243,22 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 **측정 도구.** `node tools/p17_measure.js [생 수] [시작 seed]`. `NOD=1`이면 17단계를 끈다. `DSKIP=trait,age,fam,rest,blade,news,law,jail,debt,tc,cw,fs,nd,seed,acq`로 갈래별로 끈다(원인 찾기용).
 
 **남은 일.** 안 붙는 키 45개 가운데 체질·경지 전용(천인합일 관문, 양·음·뇌 무공, 등선 사건)과 계수기 키(굶주림, 병, 부상, 생존, 내상)는 상황 태그로 풀 일이 아니다. 해당 엔진 경로에서 라벨을 넘겨야 한다. 옥살이 9.6%는 관부 칸 말고도 소문·의뢰 반전·가족 사건의 실패 효과에서 온다. 많다고 보이면 그 사건들의 `jail:` 효과를 줄인다. 향년 목표(중앙 30)는 자비 없는 싸움의 사망률이 정하므로 9단계 밸런스에서 다룬다.
+
+### 5-15. 삶의 흐름 — 처지에 맞는 분기, 처지가 바뀌는 갈림목 (2026-12-01, 완료, `docs/p18-flow.md`)
+
+사용자 요청(2026-12-01): 인생의 분기가 더 많아지고 흐름이 자연스러워야 한다. 처지와 동떨어진 분기(마교 사람에게 용봉지회 초청장 같은 것)는 막는다.
+
+**구조.** 17단계(5-14)와 같은 방식이다. 본 로직은 `engine/flow.js`(`LIFE.F`), 데이터는 `data/flowbook.js`(`FLOW_GATES` 사건 문턱 12, `FLOW_SYS` 행사 문턱 4, `CROSSROADS` 갈림목 12, `FLOWBOOK` 뒷이야기 9). `engine/life.js`는 연결 지점에서 `if (LIFE.F) …`만 부른다: `LIFE.init`(TPL에 FLOWBOOK, `F.init`), 해마다 1월 16단계 처리 뒤 `F.year`, `applyFx` 끝(`F.fx`), 고을·지역·용봉·천하 대회 조건(`F.ok`), `incident`(`F.raidOk`), 정마대전 소집의 적(`F.foeRole`), 숙적 딱지(`F.orgFits`). `LIFE._in`에 `join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY`를 더했다. `index.html`·`tools/sim_lives.js`는 `engine/flow.js`를 `life.js` 바로 뒤에, `data/flowbook.js`를 `depthbook.js` 뒤에 불러온다.
+
+**무엇을 막았나.** 용봉지회는 정·중·관만, 천하제일 비무대회는 마도 제외(악명 3단계도 초청), 모든 대회는 무림공적·현상범 제외. 마교 습격은 마도에게, 산적 습격은 산채 사람에게 오지 않는다. 정마대전 소집에서 마도는 정파 무사와 싸운다. 무림맹 회의·정파 연합 척후·무림맹 시험 등 사건 12개에 편 조건. 숙적 세력 딱지가 「배교의 녹림 두목」「백련교의 흑도 방회 졸개」처럼 역할과 안 맞으면 붙이지 않는다.
+
+**무엇을 더했나.** 갈림목 12개(파문 뒤, 다친 몸, 첫아이, 벽 앞에서, 쫓기는 이름, 가면이 벗겨진 뒤, 스승 없는 첫해, 다른 편의 사람, 떠돌이의 몇 해, 사문에서의 N년, 사문과 어긋난 마음, 흑도의 양심). 처지가 바뀐 순간 한 번 묻고(해마다 하나, 70%), 갈래마다 소속·생업·방침·거처가 바뀌거나 몇 해 뒤 뒷이야기가 온다. 표는 `docs/p18-flow.md` 2-2.
+
+**검산(2026-12-01, `node tools/check_flow.js 300`, seed 7000+i×7919).** 17단계 커밋 94cf34f와 비교. 어긋난 분기 20 → 2(정파 행사가 사파에게 10 → 0, 적대 편의 싸움 없는 제안 10 → 2). 갈림목 476번, 갈림목을 만난 생 51.7%(사문 N년 142, 벽 148, 다친 몸 81, 첫아이 36, 파문 22, 가면 23, 스승 23). 처지 변화 2번 이상인 생 70 → 88(/300). 한 생의 결 종류 130 → 138. `sim_lives 1000`: 地 1.2%, 玄 12.6%(이전 1.5%, 12.2%), 향년 중앙 25 그대로. `check_story`·`check_event_branches`(totalEvents 907)·`check_startup`·`check_scene`·`check_family_economy`·`check_portraits` 통과, `check_coherence 300` 어긋남 지표 모두 0, `list_missing_outcomes` 0. 헤드리스 Chrome: `index.html` 콘솔 0줄, 데이터·엔진 40생 오류 없음(갈림목 70번).
+
+**기록을 읽고 고친 것.** 첫아이 갈림목이 죽은 자식에게 서던 것(살아 있는 두 살 아래만), 아이 탄생 줄과 같은 문장이 반복되던 것, 하산 뒤 귀환이 소속을 잃은 뒤에도 오던 것(`need.member`), 다친 몸 갈림목이 후유증마다 반복되던 것(한 생에 한 번).
+
+**남은 것.** 「떠돌이의 몇 해」「다른 편의 사람」「쫓기는 이름」「흑도의 양심」은 자동 진행에서 거의 안 선다(조건이 드문 처지). 자동 진행은 대부분 소속을 가진 채 살기 때문이다. 갈림목이 고른 길로 실제 세력에 든 횟수는 300생에 13번이다. `check_flow`의 처지 변화 지표는 `P.events`의 문장으로 센다.
 
 ## 6. 파일 지도
 

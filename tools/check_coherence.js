@@ -78,7 +78,7 @@ for (let i = 0; i < N; i++) {
     for (const c of P.log) for (const l of c.lines) { const t = l.t.replace(/<[^>]+>/g, '');
       for (const L of ls) { const m = t.match(new RegExp(`${L.n}의 (관주|국주|채주|방주|행수|전주|의원|문주) (\\S{2,3}?)(?:[이가은는을를과와의]|\\(|$| )`)); if (m) { const prev = leads[L.id]; if (prev && prev !== m[2] && !/이끈다|뒤는/.test(t)) { q.leadClash++; samp('leadClash', `${c.age}세 ${L.n}: ${prev} → ${m[2]} | ${t.slice(0, 80)}`); } leads[L.id] = m[2]; } }
       // 죽은 사람이 뒤에 산 사람처럼 나오는 줄(추모·기억·원수 갚기 같은 말은 뺀다)
-      if (c.year != null) for (const b of P.bonds) if (b.died != null && c.year > b.died && b.name && b.name.length >= 2 && new RegExp(`(^|[^가-힣])${b.name}([이가은는을를과와의에도]|[^가-힣]|$)`).test(t) && !/무덤|제사|떠난|잃|생전|그리|기억|돌아가|세상을|묘|위패|유품|원수|복수|죽인|죽은|해친|닮|이었|였다고|에게서 들은|부고|뒤를 이어|뒤는|숨통|베었|쓰러/.test(t) && !(P.bonds.some(o => o !== b && o.name === b.name && o.alive))) { q.deadLine++; samp('deadLine', `${c.age}세 (${b.name} ${b.died}년 사망, ${b.rels.join(',')}) ${t.slice(0, 90)}`); }
+      if (c.year != null) for (const b of P.bonds) if (b.died != null && !LIFE.REALMS.includes(b.name) && !new RegExp(b.name + ' 달라').test(t) && c.year > b.died && b.name && b.name.length >= 2 && new RegExp(`(^|[^가-힣])${b.name}([이가은는을를과와의에도]|[^가-힣]|$)`).test(t) && !/무덤|제사|떠난|잃|생전|그리|기억|돌아가|세상을|묘|위패|유품|원수|복수|죽인|죽은|해친|닮|이었|였다고|에게서 들은|부고|뒤를 이어|뒤는|숨통|베었|쓰러/.test(t) && !(P.bonds.some(o => o !== b && o.name === b.name && o.alive))) { q.deadLine++; samp('deadLine', `${c.age}세 (${b.name} ${b.died}년 사망, ${b.rels.join(',')}) ${t.slice(0, 90)}`); }
       if (l.cls === 'intro') { const k = t.split('(')[0]; if (ls.some(L => L.n === k)) { if (intro[k]) { q.introDup++; samp('introDup', `${c.age}세 ${t.slice(0, 60)}`); } intro[k] = 1; } } }
   }
   if (P.saga) M.sagaLives++;
