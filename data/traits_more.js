@@ -52,6 +52,25 @@ for (const t of G.TRAITS_MINOR || []) if (TIER[t.n]) t.tier = TIER[t.n];
 // 좋고 나쁨(good: 1 이로움, 0 해로움, 2 양면)이 비어 있는 손으로 쓴 특성은 효과 글의 +·−로 정한다
 for (const t of [...(G.TRAITS_MINOR || []), ...(G.TRAITS || [])]) if (t.good == null) { const e = String(t.e || ''), up = /\+|×1\.[1-9]|×2/.test(e), down = /−|-\d|×0\./.test(e); t.good = up && down ? 2 : down ? 0 : 1; }
 
+// 싸움·부상의 후유증(후천). engine/life.js maim()이 상처의 종류·부위·무게에 맞춰 고른다
+const A = (id, n, e, fx) => ({ id: 'sq_' + id, n, e, fx, how: '크게 다친 뒤의 후유증', lose: '환골탈태', tier: '후천', c: '후천', good: 0 });
+(G.TRAITS_LIFE = G.TRAITS_LIFE || []).push(
+  A('wrist', '손목 힘줄이 끊어짐', '싸우는 힘 ×0.85, 정교·병기 판정 −15', { ww: { mul: 0.85 }, check: { 정교: -15, 병기: -15 } }),
+  A('finger', '손가락을 잃음', '싸우는 힘 ×0.93, 정교 −10, 암기 −15', { ww: { mul: 0.93 }, check: { 정교: -10, 암기: -15, 손재주: -10 } }),
+  A('shoulder', '굳은 어깨', '싸우는 힘 ×0.93, 유연 판정 −10', { ww: { mul: 0.93 }, check: { 유연: -10 } }),
+  A('knee', '망가진 무릎', '싸우는 힘 ×0.88, 경공 −15, 지속 상한 −15', { ww: { mul: 0.88 }, check: { 경공: -15, 도주: -10 }, cap: { 지속: -15 } }),
+  A('scarface', '얼굴의 칼자국', '설득 −10, 위협 +10', { check: { 설득: -10, 위협: 10 } }),
+  A('ear', '찢어진 귀', '기습 간파 −10', { check: { 기습: -10, 매복: -10 } }),
+  A('back', '상한 허리', '싸우는 힘 ×0.9, 근력 상한 −15', { ww: { mul: 0.9 }, cap: { 근력: -15 } }),
+  A('ribs', '부러진 갈비의 후유증', '싸우는 힘 ×0.95, 지속 상한 −20', { ww: { mul: 0.95 }, cap: { 지속: -20 } }),
+  A('dantian', '금 간 단전', '단전 ×0.75, 내공 쌓임 ×0.8, 싸우는 힘 ×0.9', { capa: { mul: 0.75 }, ng: { mul: 0.8 }, ww: { mul: 0.9 } }),
+  A('lung', '상한 폐', '지속 상한 −25, 내공 쌓임 ×0.88, 수명 −2', { cap: { 지속: -25 }, ng: { mul: 0.88 }, life: -2 }),
+  A('backflow', '역류하는 기혈', '주화입마 ×1.6, 돌파 −5', { deviate: { mul: 1.6 }, break: -5 }),
+  A('cough', '피 섞인 기침', '수명 −3, 체력 상한 −10', { life: -3, cap: { 체력: -10 } }),
+  A('sickly', '병치레하는 몸', '병 판정 −10, 수명 −2', { check: { 병: -10 }, life: -2 }),
+  A('nightmare', '칼날의 악몽', '정신력 판정 −10, 수련 ×0.95', { check: { 정신력: -10 }, train: { mul: 0.95 } }),
+  A('bladefear', '칼이 두려움', '생사결 기세 −12, 싸움 판정 −5', { resolve: -12, check: { 싸움: -5 } }),
+);
 // 함께 타고날 수 없는 것(data/traits_compat.js에 더한다)
 const vs = (a, list) => list.map(b => [a, b]);
 (G.TRAIT_EXCLUSIVE = G.TRAIT_EXCLUSIVE || []).push(

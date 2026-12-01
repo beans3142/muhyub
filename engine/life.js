@@ -97,6 +97,7 @@ const PLAN_DEF = [
   ['협행·의뢰', P => P.align >= 0 ? ['협행', '협행', '의뢰', '수련'] : ['의뢰', '의뢰', '수련', '운기'], P => P.arts.length, '칼로 남의 일을 해결한다'],
   ['사람과 함께', P => ['가족', '벗', relPeople(P, ['정인', '마음에 둔 사람']).length || !P.spouse ? '연애' : '가족', relPeople(P, ['스승']).length ? '스승' : relPeople(P, ['제자']).length ? '제자' : '생업'], P => true, '식구·벗·스승·제자와 시간을 보낸다'],
   ['세력 운영', P => ['세력', '세력', '수련', '운기'], P => P.force, '내 세력을 돌본다'],
+  ['요양', P => ['가족', '가족', P.arts.length ? '운기' : '가족', '가족'], P => (P.wounds || []).length > 0 || P.hurt > 0 || P.age >= 60, '몸을 추스른다. 상처가 두세 배 빨리 낫고 무리해서 도지는 일이 없다'],
 ];
 // 예전 방침 이름은 새 이름으로 옮긴다
 const PLAN_ALIAS = { '무공 전념': '수련', '무학 정진': '수련', '내공 증진': '수련', '기연 찾기': '강호 유람', '배울 곳 찾기': '강호 유람', '사문 수련': '소속의 일', '사문의 일': '소속의 일', '표행': '소속의 일', '약탈': '소속의 일', '근무': '소속의 일', '무공과 생업': '생업', '생업 전념': '생업', '가게 늘리기': '생업', '글공부': '생업', '협행': '협행·의뢰', '의뢰': '협행·의뢰', '가족과 함께': '사람과 함께', '인연 쌓기': '사람과 함께', '사제와 함께': '사람과 함께' };
@@ -495,8 +496,11 @@ function* fight(P, n, opts = {}) {
     const ally = !win && !fled && opts.lethal && relPeople(P, ['의형제', '벗']).find(b => (b.rels.includes('의형제') || b.bond >= 50) && P.R() < 0.25);
     if (ally) { say(P, `쓰러지려는 찰나 ${J(ally.name, '이가')} 달려와 막아섰다.`, 'big'); ally.bond += 10; addAch(P, '생사지교'); }
     const lk = fled || ally ? 0 : opts.lethal ? 0.4 : 0.06;
-    if (stage === '패') { hurtMe(P, opts.lethal ? 2 : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal }); if (P.R() < lk * 0.2 * (res === '신중' ? 0.5 : res === '사생결단' ? 1.5 : res === '동귀어진' ? 4.5 : 1)) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
-    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2, { why: `${n.name}에게 크게 져서`, maim: true }); if (P.R() < lk * 0.6 * (res === '신중' ? 0.5 : 1.5)) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    // 자비 없는 상대(산적·수적·마두·살수·흉적·복면의 습격)와의 생사결은 지면 대개 목숨을 잃는다
+    const merciless = opts.lethal && !opts.spar && (n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || /살수|자객|마두|흉적|복면|추살|습격|사냥개|인신매매/.test(n.role || ''));
+    const rm = res === '신중' ? 0.5 : res === '사생결단' ? 1.4 : res === '동귀어진' ? 2.5 : 1;
+    if (stage === '패') { hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless }); if (P.R() < (merciless && !fled && !ally ? 0.3 : lk * 0.2) * rm) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2, { why: `${n.name}에게 크게 져서`, maim: true, merciless }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3))) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
     if (reversal) { P.trigger = 2; addAch(P, '하극상'); }
     // 후천 특성의 계수기(9-22)
@@ -536,16 +540,30 @@ function hurtMe(P, lv, o = {}) {
     : ['', '몸져누웠다', '크게 앓았다', '사경을 헤맸다'][lv];
   say(P, `${desc}(${k}·${WOUND_LV[lv]}). ${spanText(months)}. 그동안 싸우는 힘이 ${Math.round((1 - WOUND_MUL[k][lv]) * 100)}% 줄어든다${k === '내상' && lv >= 2 ? '. 내공 수련도 더디다' : ''}.${why ? ` (${why})` : ''}`, 'ng');
   (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${k}·${WOUND_LV[lv]}${part ? '·' + part : ''}, ${months}달`, why, good: false });
-  if (o.maim && lv >= 2 && P.R() < (lv >= 3 ? 0.18 : 0.03)) maim(P, k, part, why);
+  if (o.maim && lv >= 2 && P.R() < (lv >= 3 ? (o.merciless ? 0.3 : 0.18) : (o.merciless ? 0.08 : 0.03))) maim(P, k, part, why, lv);
 }
 // 후유증: 크게 진 싸움에서 몸이 영영 상한다
-const MAIM = { 팔: '외팔', 다리: '절름발이', 얼굴: '애꾸눈', 내상: '끊어진 경맥', 기타: '굳은 몸' };
-function maim(P, k, part, why) {
-  const n = k === '내상' ? MAIM.내상 : /팔|어깨/.test(part || '') ? MAIM.팔 : /다리/.test(part || '') ? MAIM.다리 : part === '얼굴' ? MAIM.얼굴 : MAIM.기타;
-  if (gainTrait(P, n, `${why ? why + ' — ' : ''}${{ 외팔: `${part}을 잃었다.`, 절름발이: `${part}의 힘줄이 끊어졌다.`, 애꾸눈: '한쪽 눈을 잃었다.', '끊어진 경맥': '경맥 몇 가닥이 끊어졌다.', '굳은 몸': '부러진 뼈가 비뚤게 붙었다.' }[n]}`)) {
-    P.events.push(`${P.age}세에 ${n}이 되었다`);
-    (P.fxNotes || (P.fxNotes = [])).push({ k: '후유증', v: n, why, good: false });
+// 후유증(12단계 보강): 상처의 종류·부위·무게에 따라 고른다. 무거울수록 심한 것이 나온다. 효과는 data/traits_more.js의 후천 특성
+const MAIM_BY = {
+  팔: [['외팔', 3, '팔을 잃었다.'], ['손목 힘줄이 끊어짐', 1, '손목 힘줄이 끊어졌다.'], ['손가락을 잃음', 1, '손가락 두 개를 잃었다.'], ['굳은 어깨', 0, '어깨뼈가 비뚤게 붙었다.']],
+  다리: [['절름발이', 2, '다리 힘줄이 끊어졌다.'], ['망가진 무릎', 1, '무릎이 으스러졌다.'], ['굳은 몸', 0, '부러진 뼈가 비뚤게 붙었다.']],
+  얼굴: [['애꾸눈', 2, '한쪽 눈을 잃었다.'], ['얼굴의 칼자국', 0, '얼굴에 깊은 칼자국이 남았다.'], ['찢어진 귀', 0, '한쪽 귀가 찢겨 잘 들리지 않는다.']],
+  몸통: [['상한 허리', 1, '허리뼈가 상했다.'], ['부러진 갈비의 후유증', 0, '부러진 갈비뼈가 숨을 막는다.'], ['굳은 몸', 0, '부러진 뼈가 비뚤게 붙었다.']],
+  내상: [['끊어진 경맥', 2, '경맥 몇 가닥이 끊어졌다.'], ['금 간 단전', 2, '단전에 금이 갔다.'], ['상한 폐', 1, '폐가 상해 숨이 짧다.'], ['역류하는 기혈', 1, '기혈이 쉽게 거꾸로 흐른다.'], ['피 섞인 기침', 0, '기침 끝에 피가 묻어 나온다.'], ['묵은 내상', 0, '내상이 끝내 다 낫지 않았다.']],
+  병: [['병치레하는 몸', 0, '큰 병을 앓고 나서 잔병이 잦다.'], ['상한 폐', 1, '병이 폐를 상하게 했다.']],
+  마음: [['칼날의 악몽', 0, '그날의 칼날이 꿈에 나온다.'], ['칼이 두려움', 1, '칼을 쥐면 손이 떨린다.']],
+};
+function maim(P, k, part, why, lv = 3) {
+  const key = k === '내상' ? '내상' : k === '병' ? '병' : /팔|어깨/.test(part || '') ? '팔' : /다리/.test(part || '') ? '다리' : part === '얼굴' ? '얼굴' : '몸통';
+  const pool = MAIM_BY[key].filter(([n, sev]) => sev <= lv - 1 && !P.traits.some(x => x.n === n) && acqTrait(n));
+  if (!pool.length) return;
+  const pick = wpick(P, pool, x => 1 + x[1] * (lv >= 3 ? 1 : 0.3));
+  if (gainTrait(P, pick[0], `${why ? why + ' — ' : ''}${pick[2]}`)) {
+    P.events.push(`${P.age}세에 「${pick[0]}」의 몸이 되었다`);
+    (P.fxNotes || (P.fxNotes = [])).push({ k: '후유증', v: pick[0], why, good: false });
   }
+  // 크게 진 싸움은 마음에도 흔적을 남긴다
+  if (key !== '병' && P.R() < 0.25) { const m = pk(P, MAIM_BY.마음.filter(x => !P.traits.some(y => y.n === x[0]) && acqTrait(x[0]))); if (m && check(P, '정신력', 55).ok === false) gainTrait(P, m[0], m[2]); }
 }
 function treatWound(P, f, txt) {
   const w = (P.wounds || []).slice().sort((x, y) => y.lv - x.lv || y.left - x.left)[0]; if (!w) return false;
@@ -2030,22 +2048,31 @@ function oldAge(P) {
   return P.age - deep - tr;
 }
 LIFE.oldAge = oldAge;
+// 회복(12단계 보강): 가만히 두면 더디다. 요양 방침이면 두세 배 빠르고, 몸을 쓰는 방침(수련·유람·협행·의뢰)이면 더디고 가끔 도진다
+const STRAIN = new Set(['수련', '강호 유람', '협행·의뢰', '소속의 일', '세력 운영']);
+function restMul(P) { const k = PLAN_ALIAS[P.plan] || P.plan; return k === '요양' ? 2.4 : P.closed ? 1.3 : k === '사람과 함께' || k === '생업' ? 1 : STRAIN.has(k) ? 0.55 : 1; }
 function recover(P, months = 0) {
   const oa = oldAge(P), slow = oa > 50 ? Math.exp(-0.04 * (oa - 50)) : 1; // 늙으면 상처가 더디 낫는다
   if (months && (P.wounds || []).length) {
-    const rate = months * slow * (0.8 + baseOf(P, '회복') / 250) * (P.career === 'doctor' ? 1.3 : 1) * (P.closed ? 1.3 : 1) * (P.age < 15 ? 1.3 : 1);
+    const rest = restMul(P);
+    const rate = months * slow * (0.5 + baseOf(P, '회복') / 400) * (P.career === 'doctor' ? 1.2 : 1) * rest * (P.age < 15 ? 1.3 : 1);
+    // 덜 나은 몸으로 무리하면 상처가 도진다
+    if (rest < 1 && P.age >= 15) for (const w of P.wounds) if (w.lv >= 2 && P.R() < 0.04 * months) { const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add; say(P, `덜 나은 몸으로 무리하다 ${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상' : '상처'}이 도졌다. 낫는 데 ${add}달이 더 걸린다.`, 'ng', P.month); }
     for (const w of P.wounds.slice()) {
       w.left -= rate;
       if (w.left <= 0) {
         P.wounds.splice(P.wounds.indexOf(w), 1);
         if (w.lv >= 2) say(P, `${w.part ? w.part + '의 ' : ''}${J(w.k === '내상' ? '내상' : w.k === '병' ? '병' : '상처', '이가')} ${w.total >= 12 ? `${Math.round(w.total / 12)}년 만에` : '마침내'} 나았다.`, 'ok');
-        if (w.lv >= 3 && P.R() < 0.15) { if (w.k === '내상') gainTrait(P, '묵은 내상', '위중한 내상이 끝내 다 낫지 않았다.'); else maim(P, w.k, w.part, '위중한 상처의 후유증'); }
+        if ((w.lv >= 3 && P.R() < 0.18) || (w.lv === 2 && w.k === '내상' && P.R() < 0.05)) maim(P, w.k, w.part, w.lv >= 3 ? '위중한 상처의 후유증' : '내상의 뒤끝', w.lv);
       }
     }
     syncHurt(P);
+    if (!P.wounds.length && P.planBeforeRest) { P.plan = P.planBeforeRest; P.planBeforeRest = null; say(P, '몸을 추스르고 하던 일로 돌아갔다.', 'muted'); }
   } else if (!(P.wounds || []).length) P.hurt = 0;
   if (P.poison && check(P, '체력', 50).ok) P.poison = 0;
 }
+// 자동 진행에서는 크게 다치면 요양으로 바꾼다(사람이 고르는 방침은 건드리지 않는다)
+function autoRest(P) { if (P.auto && P.age >= 15 && P.hurt >= 2 && (PLAN_ALIAS[P.plan] || P.plan) !== '요양' && !P.planBeforeRest) { P.planBeforeRest = P.plan; P.plan = '요양'; say(P, '상처를 다스리려 한동안 요양하기로 했다.', 'muted'); } }
 
 // ---------- 시대와 지역의 위험(10단계 6-1) ----------
 const CHAPTERS = [[-500, -222, '검의 시대'], [-221, 219, '제국과 유협'], [220, 588, '산문의 시작'], [589, 906, '승병과 이교'], [907, 1126, '문파의 태동'], [1127, 1278, '구파 정립'], [1279, 1367, '명교와 홍건'], [1368, 1449, '마교의 굴기'], [1450, 1549, '강호의 전성기'], [1550, 1643, '왜구와 동영'], [1644, 1779, '반청'], [1780, 1840, '황혼']];
@@ -2689,7 +2716,7 @@ function* doShop(P) {
     if (x.price > P.wealth) { say(P, `${J(x.n, '을를')} 사기엔 돈이 모자랐다.`, 'muted', P.month); continue; }
     P.wealth -= x.price; P.bought = P.bought || {}; P.bought[shop + x.n + P.year] = 1;
     addAch(P, '돈으로 산 강함');
-    if (x.k === 'cure') { treatWound(P, 0.4); say(P, `${shop}에서 상처를 치료받았다. 낫는 기간이 절반 넘게 줄었다.`, 'act', P.month); continue; }
+    if (x.k === 'cure') { treatWound(P, 0.6); say(P, `${shop}에서 상처를 치료받았다. 낫는 기간이 조금 줄었다.`, 'act', P.month); continue; }
     if (x.k === 'cure2') { P.poison = 0; say(P, `${shop}에서 해독 탕약을 마셨다.`, 'act', P.month); continue; }
     if (x.k === 'sharpen') { P.wealth += 0; P.flags.sharp = P.year; say(P, '칼날이 다시 섰다. 한동안 손에 착 붙는다.', 'act', P.month); continue; }
     if (x.fake && P.R() < x.fake) { say(P, `${shop}에서 산 ${J(x.n, '이가')} 가짜였다.`, 'ng', P.month); continue; }
@@ -3916,6 +3943,7 @@ function* year(P) {
   if (!P.captivity) { yield* localCrisis(P); if (!P.alive) return; }
   if (!P.captivity) { yield* proposalYear(P); if (!P.alive) return; }
   if (!P.captivity) { yield* rescueYear(P); if (!P.alive) return; yield* sagaYear(P); if (!P.alive) return; }
+  autoRest(P);
   fixPlan(P);
   const sch = scheduleOf(P);
   // 폐관(9-20): 생로병사와 세계의 큰일 말고는 사건이 오지 않는다
@@ -4188,7 +4216,7 @@ LIFE.init = function () {
   if (LIFE.ready) return;
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || []);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || []);
   // 결과 이야기 덧입히기(data/outcomes.js): 선택마다 r(변주), base(효과 바꿈), 사건마다 add(선택 추가)
   for (const [id, o] of Object.entries(G.OUTCOMES || {})) {
     const tp = LIFE.TPL.find(x => x.id === id); if (!tp || tp._ov) continue; tp._ov = true;
