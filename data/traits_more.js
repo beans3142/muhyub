@@ -46,6 +46,11 @@ const add = [
   M('fighterblood', '무가의 피', 1, 1, '싸움 판정 +5, 수련 ×1.08', { check: { 싸움: 5 }, train: { mul: 1.08 } }, '재능'),
 ];
 for (const t of add) if (G.TRAITS_MINOR && !G.TRAITS_MINOR.some(x => x.n === t.n)) G.TRAITS_MINOR.push(t);
+// 무게에 맞는 등급: 심한 결함·드문 체질은 하품·중품으로 둔다(화면의 등급 표지)
+const TIER = { 천치: '중품', 거인증: '하품', 왜소증: '하품', 간질: '하품', '피가 잘 멎지 않음': '하품', 백색증: '하품', '아픔을 모름': '하품', '셈에만 귀신': '하품', 골다공증: '하품', 곱사등: '하품', '약한 심장': '하품', 천식: '하품', 상재: '하품', '장인의 피': '하품', '의가의 손': '하품', '무가의 피': '하품' };
+for (const t of G.TRAITS_MINOR || []) if (TIER[t.n]) t.tier = TIER[t.n];
+// 좋고 나쁨(good: 1 이로움, 0 해로움, 2 양면)이 비어 있는 손으로 쓴 특성은 효과 글의 +·−로 정한다
+for (const t of [...(G.TRAITS_MINOR || []), ...(G.TRAITS || [])]) if (t.good == null) { const e = String(t.e || ''), up = /\+|×1\.[1-9]|×2/.test(e), down = /−|-\d|×0\./.test(e); t.good = up && down ? 2 : down ? 0 : 1; }
 
 // 함께 타고날 수 없는 것(data/traits_compat.js에 더한다)
 const vs = (a, list) => list.map(b => [a, b]);

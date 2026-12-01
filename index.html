@@ -95,6 +95,11 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .aptg .hi{background:#e6f2eb;border-color:#a7cdb7}.aptg .hi b{color:#24624d}.aptg .hi .pips u{background:#2d7058}
 .aptg .lo{background:#f8ebe7;border-color:#e2b8ad}.aptg .lo b{color:#9b4232}.aptg .lo .pips u{background:#b55a48}
 .aptg .bot{background:#f1e1dc;border-color:#c79388}.aptg .bot b{color:#8f1d14}.aptg .bot .pips u{background:#8f1d14}
+.trl{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:4px}.trl li{display:grid;grid-template-columns:30px 1fr auto;column-gap:8px;align-items:center;padding:5px 8px;border-radius:7px;background:#f6f2e8;border-left:3px solid #9cc3b2}
+.trl li.bad{border-left-color:#d58b7c;background:#fbf0ed}.trl li.mix{border-left-color:#d4b467;background:#faf5e8}.trl li.hid{border-left-color:#cfc4ae;background:#f4f1ea;color:#8b7d67}
+.trl b{font-size:13.5px}.trl b sup{font-size:10px;font-weight:400;margin-left:5px;padding:0 5px;border-radius:6px;background:#efe4cc;color:#8a6a2a;vertical-align:2px}.trl em{font-style:normal;font-size:11px;color:#2d7058}.trl .bad em{color:#a14a3a}.trl .mix em{color:#9a7420}
+.trl small{grid-column:2 / 4;font-size:11.5px;color:#6f6352;line-height:1.4}.tb{grid-row:span 2;font-style:normal;font-size:11px;font-weight:700;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e4dccb;color:#6b5f4c}
+.tb.t1{background:#e9dccb;color:#7a5530}.tb.t2{background:#dbe6f1;color:#2f5680}.tb.t3{background:#d9eee3;color:#24624d}.tb.t4{background:#e9def3;color:#5d3a86}.tb.t5{background:linear-gradient(135deg,#fdf0c8,#f1cf72);color:#7a4f00}.tb.ta{background:#f0e6d6;color:#8a5a2a;font-size:10px}
 .chips sup{font-size:9.5px;margin-left:3px;padding:0 4px;border-radius:6px;background:#efe4cc;color:#8a6a2a;vertical-align:2px}
 .chips span{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 9px;margin:0 4px 5px 0;font-size:12.5px}.chips .g{border-color:#9cc3b2;color:var(--jade)}.chips .b{border-color:#e0aaa1;color:var(--red)}.chips .u{border-style:dashed;color:var(--ink3)}
 .pp{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--soft)}
@@ -178,13 +183,14 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 <section id="end" class="hide"></section>
 <div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="data/factions.js?v=mx38yw0q"></script><script src="data/places.js?v=mx38yw0q"></script><script src="data/regions.js?v=mx38yw0q"></script><script src="data/names.js?v=mx38yw0q"></script><script src="data/anchors.js?v=mx38yw0q"></script><script src="data/traits.js?v=mx38yw0q"></script><script src="data/traits_life.js?v=mx38yw0q"></script><script src="data/traits_compat.js?v=mx38yw0q"></script><script src="data/traits_more.js?v=mx38yw0q"></script><script src="data/arts.js?v=mx38yw0q"></script><script src="data/careers.js?v=mx38yw0q"></script><script src="data/origins.js?v=mx38yw0q"></script><script src="data/birthbook.js?v=mx38yw0q"></script><script src="data/origins_more.js?v=mx38yw0q"></script><script src="data/sagabook.js?v=mx38yw0q"></script><script src="data/traits_story.js?v=mx38yw0q"></script><script src="data/items.js?v=mx38yw0q"></script><script src="data/eventbook.js?v=mx38yw0q"></script><script src="data/lifebook.js?v=mx38yw0q"></script><script src="data/murimbook.js?v=mx38yw0q"></script><script src="data/murimbook2.js?v=mx38yw0q"></script><script src="data/factionbook.js?v=mx38yw0q"></script><script src="data/murimbook3.js?v=mx38yw0q"></script><script src="data/murimbook4.js?v=mx38yw0q"></script><script src="data/murimbook5.js?v=mx38yw0q"></script><script src="data/murimbook6.js?v=mx38yw0q"></script><script src="data/genrebook.js?v=mx38yw0q"></script><script src="data/events.js?v=mx38yw0q"></script><script src="data/starts.js?v=mx38yw0q"></script><script src="data/canon.js?v=mx38yw0q"></script><script src="data/named.js?v=mx38yw0q"></script><script src="art/fac_art.js?v=mx38yw0q"></script><script src="art/portrait_meta.js?v=mx38yw0q"></script>
-<script src="engine/world.js?v=mx38yw0q"></script><script src="engine/life.js?v=mx38yw0q"></script><script src="ui/core.js?v=mx38yw0q"></script>
+<script src="data/factions.js?v=mx40y4yc"></script><script src="data/places.js?v=mx40y4yc"></script><script src="data/regions.js?v=mx40y4yc"></script><script src="data/names.js?v=mx40y4yc"></script><script src="data/anchors.js?v=mx40y4yc"></script><script src="data/traits.js?v=mx40y4yc"></script><script src="data/traits_life.js?v=mx40y4yc"></script><script src="data/traits_compat.js?v=mx40y4yc"></script><script src="data/traits_more.js?v=mx40y4yc"></script><script src="data/arts.js?v=mx40y4yc"></script><script src="data/careers.js?v=mx40y4yc"></script><script src="data/origins.js?v=mx40y4yc"></script><script src="data/birthbook.js?v=mx40y4yc"></script><script src="data/origins_more.js?v=mx40y4yc"></script><script src="data/sagabook.js?v=mx40y4yc"></script><script src="data/traits_story.js?v=mx40y4yc"></script><script src="data/items.js?v=mx40y4yc"></script><script src="data/eventbook.js?v=mx40y4yc"></script><script src="data/lifebook.js?v=mx40y4yc"></script><script src="data/murimbook.js?v=mx40y4yc"></script><script src="data/murimbook2.js?v=mx40y4yc"></script><script src="data/factionbook.js?v=mx40y4yc"></script><script src="data/murimbook3.js?v=mx40y4yc"></script><script src="data/murimbook4.js?v=mx40y4yc"></script><script src="data/murimbook5.js?v=mx40y4yc"></script><script src="data/murimbook6.js?v=mx40y4yc"></script><script src="data/genrebook.js?v=mx40y4yc"></script><script src="data/outcomes.js?v=mx40y4yc"></script><script src="data/events.js?v=mx40y4yc"></script><script src="data/starts.js?v=mx40y4yc"></script><script src="data/canon.js?v=mx40y4yc"></script><script src="data/named.js?v=mx40y4yc"></script><script src="art/fac_art.js?v=mx40y4yc"></script><script src="art/portrait_meta.js?v=mx40y4yc"></script>
+<script src="engine/world.js?v=mx40y4yc"></script><script src="engine/life.js?v=mx40y4yc"></script><script src="ui/core.js?v=mx40y4yc"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
 const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
 const P_ = () => Game.P;
-let historyOpen = false;
+// 평소에는 기록이 보이고, 사건(갈림길·결과)이 오면 장면과 대화창이 뜬다. 장면 중에도 기록을 잠깐 볼 수 있다(historyOpen)
+let historyOpen = false, lastCur = null;
 let tab = '요약', cur = null, pickResolve = null, results = [], shown = 10, stick = true, mapSel = null, mapAll = false;
 
 function intro() {
@@ -232,10 +238,12 @@ function resultWhy(r, head) {
 }
 function story() {
   const P = P_(), fm = faceMap(P);
-  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span><button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>`;
-  $('historyToggle').onclick = () => { historyOpen = !historyOpen; story(); };
-  $('feed').classList.toggle('hide', !historyOpen);
-  $('stage').classList.toggle('history-open', historyOpen);
+  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}`;
+  if (cur !== lastCur) { lastCur = cur; historyOpen = false; } // 새 사건이 오면 장면으로 돌아온다
+  const ht = $('historyToggle'); if (ht) ht.onclick = () => { historyOpen = !historyOpen; story(); };
+  const sceneOn = !!cur && !historyOpen;
+  $('feed').classList.toggle('hide', sceneOn);
+  $('stage').classList.toggle('history-open', !sceneOn);
   const scene = sceneState(P, cur);
   const cast = scene.people.length ? scene.people : [{id:scene.face, name:cur ? '' : nameText(P)}];
   $('sceneArt').innerHTML = cast.map(n => `<figure>${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
@@ -306,6 +314,18 @@ function pane() {
   $('pane').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { mapAll = b.dataset.all === '1'; pane(); });
   const cg = $('cancelGo'); if (cg) cg.onclick = () => { P.pendingTravel = null; pane(); tabs(); };
 }
+// 특성 목록(12단계 보강): 등급 표지·이로움/해로움·효과 한 줄·유전 표시. 숨은 특성은 언제쯤 드러나는지만 말한다
+const TIER_CLS = { 범품: 't0', 하품: 't1', 중품: 't2', 상품: 't3', 극품: 't4', 천품: 't5', 후천: 'ta' };
+const REVEAL_AT = { 맥: '어린 날 운기할 때', 운명: '열여섯 무렵', 몸: '열여덟 무렵', 지능: '열두 살 무렵', 재능: '일류에 오를 무렵', 지체: '심법을 익힐 때', 기이: '때가 되면' };
+function traitList(P, list) {
+  if (!list.length) return '<div class="mut" style="font-size:13px">없음</div>';
+  const order = t => L.isHidden(P, t) ? 9 : t.good === 0 ? 1 : t.good === 2 ? 2 : 0;
+  return `<ul class="trl">${list.slice().sort((a, b) => order(a) - order(b) || (['천품', '극품', '상품', '중품', '하품', '범품'].indexOf(a.tier) - ['천품', '극품', '상품', '중품', '하품', '범품'].indexOf(b.tier))).map(t => {
+    if (L.isHidden(P, t)) return `<li class="hid"><i class="tb t0">?</i><b>아직 드러나지 않은 것</b><small>${esc(REVEAL_AT[t.c] || '때가 되면')} 드러난다</small></li>`;
+    const inh = (P.inherited || []).find(x => x.n === t.n), mark = t.good === 0 ? ['bad', '해로움'] : t.good === 2 ? ['mix', '양면'] : ['good', '이로움'];
+    return `<li class="${mark[0]}"><i class="tb ${TIER_CLS[t.c === '후천' ? '후천' : t.tier] || 't0'}">${esc(t.c === '후천' ? '후천' : (t.tier || '범품').replace('품', ''))}</i><b>${esc(t.n)}${inh ? `<sup>${esc(inh.from)}에게 물려받음</sup>` : ''}</b><em>${mark[1]}</em><small>${esc(clean(t.e).slice(0, 70))}</small></li>`;
+  }).join('')}</ul>`;
+}
 function tSum() {
   const P = P_(), fam = L.fameName(P), nx = nextText(P), bi = L.birthInfo(P);
   return `<div class="hero"><div class="pic">${imgTag(portrait(P), '', true)}</div><div><div class="nm">${esc(nameText(P))}</div>${P.epithet ? `<div class="ep">「${esc(P.epithet)}」</div>` : ''}<div class="mut">${esc(roleText(P))}</div>
@@ -313,7 +333,7 @@ function tSum() {
     <div class="tiles"><div data-tip="${esc(TIP.fame)}"><small>명성</small><b>${fam.fame}</b></div><div><small>재산</small><b>${L.money(P.wealth)}</b></div><div class="${P.infamy >= 1000 ? 'bad' : ''}"><small>악명</small><b>${P.infamy >= 1000 ? fam.infamy : '없음'}</b></div><div class="${P.hurt || P.poison ? 'bad' : ''}"><small>몸</small><b>${bodyText(P)}</b></div></div>
     <div class="h5">타고난 그릇</div><div class="aptg">${L.aptGrade(P).map(a => `<div class="${a.cls}" data-tip="${esc(a.k + ' ' + a.grade + ' — ' + a.word)}"><small>${a.k}</small><b>${a.grade.replace(/\(.*\)/, '')}<span>${a.grade.match(/\((.*)\)/)[1]}</span></b><i class="pips">${'<u></u>'.repeat(9 - a.i)}${'<u class="o"></u>'.repeat(a.i)}</i><em>${esc(a.word)}</em></div>`).join('')}</div>
     <div class="h5">몸과 마음</div>${Object.keys(L.BRANCH).map(b => { const v = L.branchBase(P, b); return `<div class="br"><span>${b}</span><div class="pg"><i style="width:${Math.min(100, v / 1.8)}%"></i></div><b>${v.toFixed(0)}</b></div>`; }).join('')}
-    <div class="h5">특성</div><div class="chips">${P.traits.map(t => L.isHidden(P, t) ? '<span class="u">???</span>' : `<span class="${t.good === 0 ? 'b' : t.c === '후천' ? 'g' : ''}" data-tip="${esc(traitTip(t))}">${esc(t.n)}${(P.inherited || []).some(x => x.n === t.n) ? `<sup data-tip="${esc((P.inherited.find(x => x.n === t.n) || {}).from + '에게서 물려받음')}">유전</sup>` : ''}</span>`).join('')}</div>
+    <div class="h5">타고난 것</div>${traitList(P, P.traits.filter(t => t.c !== '후천'))}${P.traits.some(t => t.c === '후천') ? `<div class="h5">살며 얻은 것</div>${traitList(P, P.traits.filter(t => t.c === '후천'))}` : ''}
     <div class="h5">태생</div><div class="kv"><span>고향</span><b>${esc(bi.home)}</b><span>집안</span><b>${esc(bi.origin)} · ${esc(bi.status)}</b><span>형편</span><b>${esc(bi.wealth)}</b></div>
     ${P.ledger ? `<div class="h5">지난해 살림</div><div class="kv"><span>들어온 돈</span><b>${P.ledger.in.map(x => `${esc(x[0])} ${L.money(x[1])}`).join(', ') || '없음'}</b><span>나간 돈</span><b>${P.ledger.out.map(x => `${esc(x[0])} ${L.money(x[1])}`).join(', ') || '없음'}</b></div>` : ''}`;
 }
