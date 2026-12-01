@@ -3627,11 +3627,11 @@ function recruitOffers(P) {
   // 20단계: 사문에 매인 제자는 품을 팔러 다니지 않는다. 가까이 표국이 있고, 표두가 나를 알 까닭이 있어야 한다
   const escNear = nearFactions(P, f => f.lad === 'escort' || f.id === 'escortunion', 200), boundDisc = mem && ['sect', 'clan', 'demon', 'league'].includes(facDef(mem.fid).lad) && mem.kind !== '속가';
   if (P.realm >= 1 && age >= 16 && age <= 55 && ladOf(P) !== 'escort' && !boundDisc && escNear.length && P.R() < (P.deeds.표행 || stageOf(P.fame) >= 1 || P.flags.shownY >= P.year - 1 ? 0.3 : 0.1)) out.push({ n: '표국이 표행 호위를 구한다', hint: (P.deeds.표행 ? `지난 표행을 기억한 ${escNear[0].n} 표두가 찾아왔다. ` : P.flags.shownY >= P.year - 1 ? `네 솜씨를 본 ${escNear[0].n} 표두가 청한다. ` : `${escNear[0].n} 앞에 방이 붙었다. `) + '한 번 따라가는 일. 품삯 30~80냥', go: function* () { const t = pickTpl(P, '표행'); P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (t) yield* runTpl(P, t, P.month); else { const g = foeGroup(P, '녹림 산적 두목', [Math.max(1, P.realm - 1), P.realm + 1], 8); const r = yield* squadFight(P, 4, g); if (!P.alive) return; } if (P.alive) { const w = 30 + Math.floor(P.R() * 50); P.wealth += w; say(P, `표행을 마치고 품삯 ${money(w)}을 받았다.`, 'ok', P.month); } } });
-  if (!mem && age >= 16 && age <= 45 && (P.deeds.표행 || P.R() < 0.2)) {
+  if (!mem && age >= 16 && age <= 45 && !(P.career && P.rung >= 1) && (P.deeds.표행 || P.R() < 0.2)) {
     const l = nearFactions(P, f => f.lad === 'escort' || f.id === 'escortunion', 200);
     if (l.length) out.push({ n: '표국이 사람을 구한다', hint: (P.deeds.표행 ? '표행을 함께 한 표두가 아예 들어오라 한다. ' : `${l[0].n}에 사람을 구하는 방이 붙었다. `) + (P.realm >= 1 ? '표사 자리' : '쟁자수 자리'), go: function* () { if (l.length) join(P, l[0].id, '', P.realm >= 1 ? 1 : 0, null, '고용'); else setCareer(P, 'military', '표국 쟁자수로 '); P.plan = '의뢰'; } });
   }
-  if (!mem && age >= 16 && age <= 35 && P.career !== 'military' && (P.era.dz.war >= 0.3 || P.era.dz.bandit >= 0.5 || P.R() < 0.08)) out.push({ n: '관부의 모병', hint: P.era.dz.war >= 0.3 ? '전란에 관부가 장정을 모은다. 군졸이 된다' : P.era.dz.bandit >= 0.5 ? '도적 떼를 칠 군졸을 모은다' : '관아 앞에 모병 방이 붙었다. 군졸이 된다', go: function* () { setCareer(P, 'military', '모병에 응해 '); } });
+  if (!mem && age >= 16 && age <= 35 && P.career !== 'military' && !(P.career && P.rung >= 1 && P.era.dz.war < 0.3) && (P.era.dz.war >= 0.3 || P.era.dz.bandit >= 0.5 || P.R() < 0.08)) out.push({ n: '관부의 모병', hint: P.era.dz.war >= 0.3 ? '전란에 관부가 장정을 모은다. 군졸이 된다' : P.era.dz.bandit >= 0.5 ? '도적 떼를 칠 군졸을 모은다' : '관아 앞에 모병 방이 붙었다. 군졸이 된다', go: function* () { setCareer(P, 'military', '모병에 응해 '); } });
   if (!mem && P.align <= 10 && age >= 14 && age <= 40) {
     const l = nearFactions(P, f => f.t === '사' && ['bandit', 'info'].includes(f.lad) && sideOk(P, f));
     if (l.length) { const f = pk(P, l); out.push({ n: `${f.n}의 영입`, hint: '뒷골목의 일', go: function* () { join(P, f.id, '연줄을 타고 ', 0, null, '고용'); P.align = clamp(P.align - 10, -100, 100); } }); }
@@ -3646,7 +3646,7 @@ function recruitOffers(P) {
     const f = facDef(mem.fid), to = pk(P, placesInRange(P, ['성', '진', '산'], 1));
     if (to) out.push({ n: '사문의 명으로 강호에 나간다', hint: '두 해 동안 떠돈다. 공적과 견문', go: function* () { P.flags.roamUntil = P.year + 2; P.flags.roamBack = P.plan; P.plan = '강호 유람'; P.merit += 10; moveTo(P, to[0]); say(P, `${f.n}의 명을 받고 ${J(atText(P), '으로')} 떠났다.`, 'act', P.month); addAch(P, '길 떠나기'); } });
   }
-  if (mem && P.realm >= 3 && age >= 20) {
+  if (mem && P.realm >= 4 && age >= 20 && ['고용', '객경'].includes(mem.kind)) {
     const cur = facDef(mem.fid), l = nearFactions(P, f => f.id !== mem.fid && (f.prestige || 0) > (cur.prestige || 0) && ['sect', 'clan', 'league'].includes(f.lad) && (f.t === cur.t || f.t === '중') && sideOk(P, f) && P.realm >= guestRealm(f), 300);
     // 20단계: 초빙에는 까닭이 있다. 한 해 안에 남들 앞에서 이겼거나 이름이 크게 났을 때, 다섯 해에 한 번
     if (l.length && (P.flags.shownY >= P.year - 1 || stageOf(P.fame) >= 2) && !(P.flags.inviteY > P.year - 5) && P.R() < 0.3) { const f = pk(P, l); P.flags.inviteY = P.year; out.push({ n: `${f.n}의 초빙`, hint: `${P.flags.shownY >= P.year - 1 ? J(P.flags.shownWhat || '지난번 비무', '을를') + ' 본' : '소문을 들은'} ${f.n}에서 사람을 보냈다. ${J(cur.n, '을를')} 떠나 객경으로 간다`, go: function* () { join(P, f.id, `${cur.n}을 떠나 `, 0, null, '객경'); repAdd(P, cur.id, -15); } }); }
@@ -3692,7 +3692,7 @@ const OPP_TRAVEL = ['떠날 까닭도 생겼다.', '다른 고을 소식도 들�
 function* opportunity(P, withTravel) {
   if (P.age < 10) return;
   P.actUsed = P.actUsed || {};
-  const acts = LIFE.actions(P).filter(a => a.ok && !OPP_SKIP.has(a.id) && a.id !== 'master' && a.id !== 'askmaster' && !(a.id === 'shop' && (P.wealth < 100 || P.R() < 0.6)) && !(a.id === 'manual' && P.R() < 0.6) && !(P.actUsed[a.id] >= P.year - 2)).map(a => ({ n: a.n, hint: a.desc, go: function* () { P.actUsed[a.id] = P.year; yield* doAction(P, a.id); } }));
+  const acts = LIFE.actions(P).filter(a => a.ok && !OPP_SKIP.has(a.id) && !(P.member && (a.id === 'found' || a.id === 'found2')) && a.id !== 'master' && a.id !== 'askmaster' && !(a.id === 'shop' && (P.wealth < 100 || P.R() < 0.6)) && !(a.id === 'manual' && P.R() < 0.6) && !(P.actUsed[a.id] >= P.year - 2)).map(a => ({ n: a.n, hint: a.desc, go: function* () { P.actUsed[a.id] = P.year; yield* doAction(P, a.id); } }));
   // 옮긴 지 두 해가 안 됐으면 떠날 곳은 덜 나온다
   // 이동(12단계 보강): 한 해에 한 번만, 한 갈래만 권한다. 소문·쫓는 일·인연·난리 같은 까닭이 있거나 오래 머문 뒤에만 나온다
   const recs = recruitOffers(P);
@@ -4304,6 +4304,7 @@ function* year(P) {
   if (P.age >= 15) { put(1 + Math.floor(P.R() * 12), 'invite'); put(9, 'tourney'); }
   if (P.age >= 7) put(1 + Math.floor(P.R() * 12), 'single');
   // 20단계: 인연의 첫 후속·다친 몸의 일은 폐관 중엔 쉬고, 사문이 습격당하는 일은 폐관 중에도 온다
+  if (LIFE.E) for (let k = LIFE.E.jobRuns(P); k > 0; k--) put(1 + Math.floor(P.R() * 12), 'fitJob');
   if (LIFE.E) { put(1 + Math.floor(P.R() * 12), 'fitBond'); put(1 + Math.floor(P.R() * 12), 'fitWound'); if (!P.captivity && !P.jail) { const a = 1 + Math.floor(P.R() * 12); (plan[a] = plan[a] || []).push('fitFac'); } }
   // 원수의 핏줄·설욕하러 온 자·배신은 폐관한 문 앞까지 찾아온다
   if (closed && !P.captivity && !P.jail) { const h = (P.hooks || []).find(x => x.due != null && x.due <= P.year && ['복수', '설욕적', '배신'].includes(x.k)); if (h) { const a = 1 + Math.floor(P.R() * 12); (plan[a] = plan[a] || []).push(h); } }
@@ -4354,6 +4355,7 @@ function* year(P) {
       else if (f === 'career') { const t = pickTpl(P, '생업'); if (t) yield* runTpl(P, t, mo); }
       else if (f === 'mask') { const t = pickTpl(P, '가면'); if (t) yield* runTpl(P, t, mo); }
       else if (f === 'fitBond') yield* LIFE.E.bondYear(P);
+      else if (f === 'fitJob') yield* LIFE.E.jobOnce(P);
       else if (f === 'fitWound') yield* LIFE.E.woundYear(P);
       else if (f === 'fitFac') yield* LIFE.E.factionYear(P);
       else if (typeof f === 'string' && f.startsWith('d:') && LIFE.D) yield* LIFE.D.slot(P, f.slice(2), mo);
@@ -4918,6 +4920,6 @@ LIFE.init = function () {
   LIFE.ready = true;
 };
 // 17단계: engine/depth.js가 쓰는 내부 함수
-LIFE._in = { placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null };
+LIFE._in = { memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null };
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

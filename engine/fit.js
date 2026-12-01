@@ -241,4 +241,45 @@ E.bondYear = function* (P) {
   b.bond += 6;
   say(P, r === '은인' ? `은인 ${J(b.name, '이가')} 지나는 길에 들러 안부를 물었다. 그때 그 일은 잊으라 했지만 잊을 수 없었다.` : `전에 도와준 ${J(b.name, '이가')} 떡 한 시루를 지고 찾아왔다. 이 고을에 일이 있으면 자기를 부르라 했다.`, 'bond', P.month);
 };
+
+// ---------- 6 본업 ----------
+// 소속이 정해지면 그 소속의 일이 해마다 몇 번씩 저절로 돈다. 표사는 표행을, 녹림은 털이를, 살수는 청부를 한다.
+// 기회 목록의 "해 볼 만한 일"과 따로, 일상으로 돈다. 크게 다친 해에는 쉰다
+const JOB_RUNS = { escort: 3, bandit: 2, guard: 2, assassin: 1, info: 1, beggar: 1, demon: 1, shadow: 1 };
+function jobLad(P) { const m = P.member; if (!m || m.kind === '객경') return null; const f = I().facDef(m.fid); if (!f) return null; return m.fid === 'escortunion' ? 'escort' : f.lad; }
+E.jobRuns = function (P) {
+  const lad = jobLad(P); if (!lad || P.age < 14 || P.hurt >= 2 || P.captivity) return 0;
+  const n = JOB_RUNS[lad] || 0; return n ? n + ((P.member.rank || 0) >= 2 && lad === 'escort' ? 1 : 0) : 0;
+};
+const CARGO = ['비단 스무 필', '소금 수레 셋', '약재 상자', '은자 상자 둘', '혼수 짐', '관아의 봉인 문서', '차 덩이 백 근', '상단의 장부 궤짝', '도자기 마흔 점', '쌀 수레 다섯'];
+const QUIET = ['길은 조용했다. 표두가 오는 내내 말 위에서 졸았다.', '고갯마루 산채가 표기를 알아보고 길을 비켜 주었다.', '사흘 내내 비가 와 수레바퀴가 진흙에 박혔다. 밀고 끌며 겨우 닿았다.', '객잔 주인이 바가지를 씌우려다 표두의 눈빛에 값을 내렸다.', '짐꾼 하나가 열병에 걸려 하루를 묵었다.', '나루에서 배를 기다리느라 이틀을 허비했다.', '짐 속에 무엇이 들었는지 끝내 아무도 말해 주지 않았다.', '돌아오는 길에 빈 수레에 장사꾼 노인을 태워 주었다.', '밤마다 불침번을 섰다. 아무 일도 없었지만 눈이 퀭해졌다.', '수상한 그림자가 이틀을 따라오다 표기를 보고 사라졌다.', '받는 쪽 상인이 짐을 하나하나 뜯어 세느라 반나절이 걸렸다.', '표국 깃발을 세 번 바꿔 꽂으며 세 고을을 지났다.'];
+const TROUBLE = ['짐 한 궤짝이 비어 있었다. 떠날 때부터 빈 것인지 누가 빼 갔는지 따지느라 표국이 시끄러웠다.', '관문에서 세리가 웃돈을 요구했다. 표두가 한참 실랑이 끝에 은자 몇 냥을 쥐여 주었다.', '수레가 강물에 빠질 뻔했다. 짐은 건졌지만 노새 한 마리를 잃었다.', '짐주인이 약속한 값을 깎자고 버텼다. 표두가 칼자루에 손을 얹자 말이 없어졌다.'];
+E.jobOnce = function* (P) {
+  const lad = jobLad(P); if (!lad || P.hurt >= 2 || !P.alive) return;
+  const { J, say, atText, facDef, placesInRange, pickTpl, runTpl, foeGroup, squadFight, squadOf, addFame, money, memberOffers } = I();
+  const m = P.member, f = facDef(m.fid), rank = m.rank || 0;
+  if (lad === 'escort') {
+    P.deeds.표행 = (P.deeds.표행 || 0) + 1;
+    const r = P.R();
+    if (r < 0.2) { const t = pickTpl(P, '표행'); if (t) { say(P, `${f.n}의 표행에 나섰다.`, 'act', P.month); yield* runTpl(P, t, P.month); if (P.alive) { const w = 15 + rank * 12; P.wealth += w; P.merit += 5; } return; } }
+    const to = (placesInRange(P, ['성', '진']).sort(() => P.R() - 0.5)[0] || [P.place])[0];
+    const head = `${f.n}의 표기를 꽂고 ${atText({ place: to })}까지 ${J(CARGO[Math.floor(P.R() * CARGO.length)], '을를')} ${rank >= 3 ? '실은 표행을 이끌었다' : '지켜 날랐다'}.`;
+    if (r < 0.45) {
+      const g = foeGroup(P, pk2(P, ['녹림 산적 두목', '수적 두목', '흑도 패거리 두목', '복면 강도']), [Math.max(1, P.realm - 1), P.realm + 1], 5 + Math.floor(P.R() * 10));
+      say(P, `${head} 길목에서 ${J(g.leader.role, '이가')} ${g.men}명을 이끌고 앞을 막았다.`, 'act', P.month);
+      const res = yield* squadFight(P, rank >= 3 ? squadOf(P) : 3, g); if (!P.alive) return;
+      if (res.win) { const w = 25 + rank * 15; P.wealth += w; P.merit += 10; addFame(P, 40); say(P, `표물을 지켜 냈다. 품삯에 웃돈이 얹혀 ${money(w)}을 받았다.`, 'ok', P.month); }
+      else { P.merit = Math.max(0, P.merit - 8); say(P, '표물을 빼앗겼다. 표국이 물어 줘야 해서 그해 품삯이 깎였다.', 'ng', P.month); }
+      return;
+    }
+    const w = 12 + rank * 10; P.wealth += w; P.merit += 4;
+    if (r < 0.47) say(P, `${head} ${fresh(P, 'esct', TROUBLE)} 품삯 ${money(w)}.`, 'muted', P.month);
+    else say(P, `${head} ${fresh(P, 'escq', QUIET)} 품삯 ${money(w)}.`, 'muted', P.month);
+    return;
+  }
+  // 그 밖의 소속: 소속의 일 가운데 하나를 그해의 일로 한다(가르치는 일은 빼고)
+  const l = memberOffers(P).filter(o => !/가르친다/.test(o.n));
+  if (!l.length) return;
+  const o = pk2(P, l); say(P, `▸ ${o.n}`, 'pick', P.month); yield* o.go();
+};
 })(typeof window !== 'undefined' ? window : global);
