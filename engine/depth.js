@@ -332,6 +332,7 @@ function bladeFx(P, k) {
   else if (k === 'pass') { b.passed = P.year; b.lost = true; say(P, `「${b.name || b.kind}」을 물려주었다. 손이 가벼웠다.`, 'big'); P.events.push(`${P.age}세에 「${b.name || b.kind}」을 물려주었다`); }
 }
 D.afterFight = function (P, n, stage, win, opts) {
+  if (opts.sparKill) { opts.sparKill = false; sparKill(P, n, win, opts); }
   const b = P.blade;
   if (b && !b.lost) {
     if (win && opts.lethal) { b.kills++; if (!b.name && !b.broken && P.R() < 0.3) nameBlade(P); }
@@ -349,6 +350,70 @@ function comboEpithet(P) {
   say(P, `사람들이 그를 「${e.ep}」이라 부르기 시작했다. ${e.s}라는 뜻이다.`, 'big'); addAch(P, '별호');
 }
 
+// ---------- 가짜 비급(2026-12-01): 사는 순간이 아니라 익히다가 드러난다 ----------
+const SHARP_BOOK = { 꼼꼼함: 20, 박학: 20, 일목십행: 15, '눈치 빠름': 15, '늙은 여우': 20, '책을 가까이함': 10, 난독증: -20, 문맹: -40 };
+D.fakeBook = function (P, t, who) {
+  const { check, say, learn, pickArtDef, money } = I();
+  const bonus = P.traits.reduce((x, tr) => x + (SHARP_BOOK[tr.n] || 0), 0) + (P.apt.오성 - 50) / 3;
+  // 아주 밝은 눈이면 그 자리에서 알아챈다(드물다)
+  if (check(P, '학식', 80 + t[1] * 5, bonus).ok) {
+    const back = Math.round(t[2] / 2);
+    if (P.R() < 0.5) { P.wealth += back; say(P, `책장을 넘기다 구결 두 줄이 앞뒤로 이어지지 않는 것을 보았다. ${who}를 쫓아가 ${money(back)}을 돌려받았다.`, 'ok', P.month); }
+    else say(P, `책장을 넘기다 구결 두 줄이 앞뒤로 이어지지 않는 것을 보았다. 고개를 드니 ${who}는 벌써 사라지고 없었다.`, 'ng', P.month);
+    return;
+  }
+  const def = pickArtDef(P, t[1]); if (!def) return;
+  const a = learn(P, def, `${who}에게서 산 책으로 익히기 시작했다`);
+  if (a) a.fake = { y: P.year, n: 0, who };
+};
+// 가짜 구결: 몇 성 이상 오르지 않고, 운기하다 기혈이 뒤틀린다. 해가 갈수록 이상한 점이 보인다
+D.fakeYear = function (P, cnt) {
+  const { check, say, hurtMe, artMax } = I();
+  const trained = (cnt.수련 || 0) + (cnt.폐관 || 0) + (cnt.운기 || 0);
+  for (const a of P.arts.slice()) {
+    if (!a.fake || !trained) continue;
+    a.fake.n++;
+    a.sung = Math.min(a.sung, artMax(a.def) / 12 * 3);
+    const heart = a.def.role === '심법' || a.def.k === '심법';
+    let found = null;
+    if (P.R() < (heart ? 0.25 : 0.12)) {
+      hurtMe(P, 2, { kind: '내상', why: `「${a.def.n}」의 구결대로 기를 돌리다` }); P.pur = Math.max(30, (P.pur || 100) - 5);
+      found = P.R() < 0.5 ? `기혈이 뒤틀리고서야 알았다. 「${a.def.n}」은 가짜 구결이었다.` : null;
+    }
+    if (!found && check(P, '이해', 85 - a.fake.n * 10, (P.apt.오성 - 50) / 3).ok) found = `${['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][a.fake.n] || a.fake.n} 해를 매달린 「${a.def.n}」의 구결이 어디서 끊기는지 마침내 보였다. 가짜였다. ${a.fake.who}는 이미 오래전에 자취를 감췄다.`;
+    if (found) { P.arts.splice(P.arts.indexOf(a), 1); say(P, found, 'ng'); P.events.push(`${P.age}세에 가짜 비급에 속았던 것을 알았다`); }
+  }
+};
+
+// ---------- 비무의 사생결단(2026-12-01) ----------
+// 원수·맞수이거나 마음이 거칠면 비무에서 상대를 죽이려 들 수 있다. 이기면 상대가 죽고, 이름이 땅에 떨어지며 공개된 자리면 무림공적이 된다
+D.sparResolve = function* (P, n) {
+  const { hasTrait } = I();
+  const grudge = n && (n.rels || []).some(r => r === '원수' || r === '맞수');
+  const dark = P.align <= -20 || P.traits.some(t => ['잔혹', '살기', '광기', '피에 익숙함', '광신'].includes(t.n));
+  if (!n || !(grudge || dark) || P.age < 15) return false;
+  if (P.auto) return P.R() < (grudge && dark ? 0.06 : 0.012);
+  const ch = yield { ask: '비무', text: `${n.name}과 마주 섰다. ${grudge ? '묵은 감정이 칼끝에 실린다.' : '피 냄새가 그리운 손이다.'}`, who: n, options: [['비무답게 겨룬다', ''], ['사생결단으로 나선다', '비무에서 사람을 죽이면 강호가 용서하지 않을 것 같다']] };
+  return ch === 1;
+};
+function sparKill(P, n, win, opts) {
+  const { say, J, addFame, repAdd, facDef, addHook, hurtMe } = I();
+  if (!win) { hurtMe(P, 2, { why: '죽이려 덤볐다가 오히려 크게 당했다' }); say(P, `${J(n.name, '이가')} 살기를 읽고 칼을 거두지 않았다. 죽이려 덤빈 값을 몸으로 치렀다.`, 'ng'); return; }
+  n.alive = false; n.died = P.year; P.kills = (P.kills || 0) + 1; P.deeds.비무살인 = (P.deeds.비무살인 || 0) + 1;
+  const lost = Math.round(P.fame * 0.6); P.fame -= lost; P.fameMax = Math.min(P.fameMax, Math.max(P.fame * 1.5, 1000));
+  addFame(P, 2000 + 1500 * (n.realm || 0), 'infamy'); P.align = Math.max(-100, P.align - 15);
+  say(P, `비무였다. 그런데도 ${n.name}의 숨통을 끊었다. 지켜보던 사람들이 얼어붙었다. 그날 이후 ${P.epithet ? `「${P.epithet}」${I().J(P.epithet, '이가').slice(-1) === '이' ? '이라는' : '라는'} 이름` : '내 이름'}은 다른 뜻으로 불리기 시작했다.`, 'big');
+  P.events.push(`${P.age}세에 비무에서 ${n.name}을 죽였다`);
+  const fid = n.fid || null; if (fid) repAdd(P, fid, -40);
+  if (n.surname || n.name) addHook(P, { k: '복수', n, due: P.year + 3 + Math.floor(P.R() * 5), why: `비무에서 ${n.name}을 죽인 일` });
+  const righteous = n.t === '정' || (fid && facDef(fid) && facDef(fid).t === '정');
+  if (!P.flags.gongjeok && (opts.quiet || righteous || P.deeds.비무살인 >= 2)) {
+    P.flags.gongjeok = P.year;
+    say(P, '비무에서 사람을 죽인 자를 강호는 두고 보지 않았다. 무림맹이 그를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big');
+    P.events.push(`${P.age}세에 무림공적이 되었다`);
+    for (const f of G.FACTIONS) if (f.t === '정') repAdd(P, f.id, -40);
+  } else if (!P.flags.gongjeok) say(P, '비무에서 사람을 죽였다는 소문이 강호에 퍼졌다. 한 번만 더 그러면 무림맹이 움직일 것이다.', 'ng');
+}
 // ---------- 2-19 반복 문장 ----------
 D.restIn = function (P) {
   const L = (G.REST_LINES || {}).in || {}, w = (P.wounds || []).slice().sort((a, b) => b.lv - a.lv)[0];
@@ -439,3 +504,73 @@ D.yearEnd = function (P, sch) {
 };
 // 이 파일은 데이터보다 뒤, life.js 바로 뒤에 불러야 한다
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---------- 선택지 힌트(2026-12-01 사용자 요청): 모두에게 보이지 않는다 ----------
+// 판정·스탯 이름을 말하는 힌트는 지운다. 일의 결과를 짐작하는 힌트는 눈치(지략·수읽기와 눈치 특성)가 있어야 보이고, "~것 같다" 말투로 바꾼다.
+// 값(냥)·싸움의 승산(기감)·이미 아는 사실(시험 형식)은 그대로 둔다.
+(function () {
+  const LIFE = (typeof window !== 'undefined' ? window : globalThis).LIFE, D = LIFE.D;
+  const MECH = /판정|근골|오성|심성|풍모|지략|순발|실전|이해|성품|의지|반응|학식|수읽기|체력|정교|자질|^대결$|^싸움$|^생사결$|무리 싸움|도주/;
+  const KEEP = /냥|^\d|이길 만하다|팽팽하다|어렵다|승산|가늠할 수 없다|방심할 수 없다|돈이 모자라다/;
+  const GUESS = {
+    '지면 달아날 틈을 본다': '지더라도 달아날 틈은 있을 것 같다', '의지가 받쳐야 한다': '마음이 버텨 주지 않으면 흔들릴 것 같다', '함께 죽을 각오': '살아 돌아오기 어려울 것 같다',
+    '지금 소속과 맡을 일을 고려한다': '지금 몸담은 곳과 부딪칠 것 같다', '시험에 합격하면 말단부터 시작': '붙더라도 말단부터일 것 같다',
+    '보수는 크지만 악명이 남는다': '돈은 되겠지만 뒤가 구릴 것 같다', '도주·실패 시 나포 또는 죽음': '잡히면 끝일 것 같다',
+    '실패하면 부상·가족 피해': '자칫하면 식구가 다칠 것 같다', '더 어려운 판정': '혼자 몸보다 훨씬 힘들 것 같다', '가족을 돌볼 여유가 없다': '식구를 챙길 겨를이 없을 것 같다',
+    '거래가 깨질 수도 있다': '저쪽이 약속을 지킬지 모르겠다', '실패하면 나포·죽음 위험': '들키면 살아 나오기 어려울 것 같다',
+    '실패하면 처벌·죽음': '붙잡히면 목숨이 위태로울 것 같다', '부상 위험': '몸이 상할 것 같다', '시험·기존 소속 상실': '받아 준다면 지금 소속은 잃을 것 같다',
+    '지략·도주 실패 시 추격': '들키면 쫓길 것 같다', '협상 실패 가능': '돈을 받고도 놓아줄지 모르겠다', '패배하면 죽음·나포': '지면 살아남기 어려울 것 같다',
+    '쫓길 수 있다': '쫓는 사람이 있을 것 같다', '몸값을 모은다': '몸값을 모으는 데 오래 걸릴 것 같다', '도망 노비가 된다': '도망 노비로 쫓길 것 같다',
+    '몇 해 뒤를 따른다': '몇 해는 따라다녀야 할 것 같다', '사문의 일을 맡는다': '사문의 일이 쌓일 것 같다',
+    '세 번 싸운다': '여러 번 칼을 맞대야 할 것 같다', '명성이 깎인다': '이름에 흠이 갈 것 같다', '명성이 조금 깎인다': '이름에 조금 흠이 갈 것 같다',
+    '다른 고을로 떠난다': '이 고을을 떠나야 할 것 같다', '몸이 버텨야 한다': '몸이 버텨 줄지 모르겠다',
+    '악명이 조금 붙을 수 있다': '좋은 소리는 못 들을 것 같다', '협명': '좋은 소문이 날 것 같다', '받아 줄지는 모른다': '받아 줄지는 모르겠다', '만나서 정한다': '만나 봐야 알 것 같다',
+    '생사를 함께한다': '죽을 때까지 함께 가야 할 것 같다', '자식이 제자가 된다': '자식이 내 길을 따를 것 같다', '무림과는 먼 길': '칼과는 먼 길로 갈 것 같다',
+    '깨달음의 계기': '무언가 깨칠 것 같다', '시험이 있다': '쉽게 받아 주지는 않을 것 같다', '비무. 지더라도 배운다': '지더라도 배울 것이 있을 것 같다',
+    '수하가 된다': '내 사람이 될 것 같다', '머릿수가 줄 수 있다': '사람을 잃을 것 같다', '동맹이 깨진다': '동맹이 깨질 것 같다',
+    '입을 다문다': '이 일은 묻어 두어야 할 것 같다', '남몰래 한 일': '남이 알면 곤란할 것 같다', '남몰래 한 일이 늘어난다': '숨길 일이 하나 더 생길 것 같다', '드러난다': '감춘 일이 드러날 것 같다',
+    '쫓는 자들과 부딪칠 수 있다': '쫓는 자들과 부딪칠 것 같다', '사례가 걸려 있다': '사례가 있을 것 같다', '사이가 멀어진다': '사이가 멀어질 것 같다', '정파에 알린다': '정파 사람들이 알게 될 것 같다',
+    '사례가 올 것이다': '사례가 올 것 같다', '그 세가와 틀어진다': '그 세가와 틀어질 것 같다', '큰돈': '돈이 많이 들 것 같다', '돈과 학식': '돈도 들고 공부도 해야 할 것 같다',
+    '앙금이 남는다': '앙금이 남을 것 같다', '단서를 조사한 뒤 결정한다': '좀 더 살피면 무언가 보일 것 같다', '정교·순발. 걸리면 큰일': '걸리면 큰일 날 것 같다',
+    '강호를 떠나 조용히 산다': '강호와는 멀어질 것 같다', '속가 제자로 떠돈다': '사문 밖을 떠돌게 될 것 같다', '칼과 말을 배운다': '칼과 말을 배우게 될 것 같다',
+    '낭인으로 강호를 떠돈다': '혼자 떠돌게 될 것 같다', '글공부로 벼슬길에': '붓으로 길을 찾게 될 것 같다', '절이나 도관에 든다': '속세와 멀어질 것 같다', '뒷골목 방회': '뒷골목에 발을 들일 것 같다',
+  };
+  const SUFFIX = [[/깎인다$/, '깎일 것 같다'], [/깨진다$/, '깨질 것 같다'], [/늘어난다$/, '늘어날 것 같다'], [/가까워진다$/, '가까워질 것 같다'], [/흔들린다$/, '흔들릴 것 같다'], [/틀어진다$/, '틀어질 것 같다'], [/된다$/, '될 것 같다'], [/진다$/, '질 것 같다'], [/있다$/, '있을 것 같다'], [/없다$/, '없을 것 같다']];
+  const SHARP = { '눈치 빠름': 35, '눈치 빠른 아이': 25, '늙은 여우': 40, '노강호': 30, '강호 견문': 20, '전략가의 머리': 30, '육감': 20, '의심': 10, '의심의 눈': 10, '천하를 본 눈': 15, '똑똑함': 20, '천재': 25, '열린 귀': 20,
+    '둔감': -30, '멍청함': -40, '경계선 지능': -30, '천치': -50, '순진함': -15, '세상 물정 모름': -20, '사람을 잘 믿음': -10, '귀가 얇음': -10, '노망기': -30 };
+  // 눈치: 지략·수읽기 바탕값(보통 사람 100 안팎)에 특성을 더한다. 열 살 아래는 거의 못 읽는다
+  D.sharp = function (P) {
+    const I = LIFE._in, base = Math.max(I.baseOf(P, '지략'), I.baseOf(P, '수읽기'));
+    let s = base + P.traits.reduce((a, t) => a + (SHARP[t.n] || 0), 0);
+    if (P.age < 10) s -= 40;
+    return s;
+  };
+  function guessOf(h) {
+    if (GUESS[h]) return GUESS[h];
+    for (const [re, to] of SUFFIX) if (re.test(h)) return h.replace(re, to);
+    if (/(것 같다|모르겠다)$/.test(h)) return h;
+    return null; // 짐작 말투로 바꿀 수 없는 힌트는 내지 않는다
+  }
+  D.hints = function (P, q) {
+    if (!q || !Array.isArray(q.options)) return q;
+    const p = Math.max(0.05, Math.min(0.95, (D.sharp(P) - 70) / 80));
+    const read = P.R() < p;
+    const options = q.options.map(o => {
+      if (!Array.isArray(o) || !o[1]) return o;
+      const h = String(o[1]);
+      if (KEEP.test(h)) return o;
+      if (MECH.test(h)) return [o[0], ''];
+      if (!read) return [o[0], ''];
+      const g = guessOf(h);
+      return [o[0], g || ''];
+    });
+    return Object.assign({}, q, { options });
+  };
+  // 모든 질문은 LIFE.run을 지난다. 여기서 한 번에 거른다
+  const run0 = LIFE.run;
+  LIFE.run = function* (P) {
+    const g = run0(P); let r = g.next();
+    while (!r.done) { const v = r.value && r.value.ask && r.value.options ? D.hints(P, r.value) : r.value; const a = yield v; r = g.next(a); }
+    return r.value;
+  };
+})();

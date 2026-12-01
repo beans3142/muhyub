@@ -459,6 +459,8 @@ const RESOLVE = { 신중: [0.95, 1.15], 평상: [1, 1], 사생결단: [1.1, 0.8]
 function* fight(P, n, opts = {}) {
   let res = '평상';
   const per = perceive(P, n);
+  // 비무에서 사생결단(2026-12-01): 상대를 죽이려 들면 이겨도 강호가 용서하지 않는다(engine/depth.js D.sparResolve·afterFight)
+  if (opts.spar && LIFE.D && (yield* LIFE.D.sparResolve(P, n))) { res = '사생결단'; opts.sparKill = true; }
   if (opts.lethal && !P.auto) {
     const odds = guessOdds(P, n, per);
     if (odds !== '이길 만하다') {
@@ -1886,7 +1888,7 @@ function trainYear(P, cnt) {
     const after = s12(a);
     for (const mk of [4, 8, 12]) if (before < mk && after >= mk) { say(P, `「${a.def.n}」 ${mk === 12 ? '대성' : mk + '성'}에 이르렀다.`, mk === 12 ? 'big' : 'art'); if (mk === 12) addAch(P, '대성'); }
   }
-  if (LIFE.D) LIFE.D.insight(P, m || h, focus, cnt);
+  if (LIFE.D) { LIFE.D.insight(P, m || h, focus, cnt); LIFE.D.fakeYear(P, cnt); }
   // 스탯 성장
   const gr = new Map();
   const add = (s, r) => gr.set(s, Math.max(gr.get(s) || 0, r));
@@ -2907,7 +2909,7 @@ function* buyManual(P) {
   const ch = yield { ask: who, text: `${who}가 책 몇 권을 늘어놓는다.${who.startsWith('떠돌이') ? ' 진짜인지는 펼쳐 봐야 안다.' : who.startsWith('흑점') ? ' 어디서 나온 물건인지는 묻지 않는 것이 규칙이다.' : ''}`, month: P.month, options: can.map(t => [t[0], `${money(t[2])}`]).concat([['그만둔다', '']]) };
   if (ch >= can.length) return;
   const t = can[ch]; P.wealth -= t[2];
-  if (P.R() < t[3]) { say(P, `산 ${J(t[0], '이가')} 가짜였다. ${who}는 이미 자취를 감췄다.`, 'ng', P.month); return; }
+  if (P.R() < t[3]) { if (LIFE.D) { LIFE.D.fakeBook(P, t, who); return; } say(P, `산 ${J(t[0], '이가')} 가짜였다. ${who}는 이미 자취를 감췄다.`, 'ng', P.month); return; }
   const def = pickArtDef(P, t[1], who.includes('사문') ? { fid: P.member.fid } : null);
   if (check(P, '학식', 40 + t[1] * 8).ok) learn(P, def, `${who}에게서 산 책으로 익히기 시작했다`); else { say(P, '책을 펼쳤지만 당장은 해독하지 못했다.', 'ng', P.month); stashBook(P, def, 40 + t[1] * 8, who); }
 }
@@ -4975,6 +4977,6 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);
