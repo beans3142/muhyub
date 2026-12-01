@@ -1,6 +1,6 @@
 # 인수인계 — 강호 천만 분의 일
 
-갱신 2026-11-30(태생·숙명·사건·확정 화면·생활 세계관 연결 반영). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
+갱신 2026-12-01(14~16단계: 정합성, 유기성, 세력과 사연 진행 중 — 5-10~5-12). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
 
 **배포.** `node tools/stamp.js`로 스크립트 캐시 버전을 바꾼 뒤 `main`에 커밋하고 push한다(Pages가 max-age=600이라 버전을 안 바꾸면 새 index.html이 옛 engine/life.js를 불러 화면이 깨질 수 있다). 빌드 단계도, 브랜치 전략도 없다(사용자 결정: `main`에 바로 올린다). GitHub Pages가 `main` 루트를 그대로 내보내고(https://beans3142.github.io/muhyub/), daehoon.games의 Vercel 프로젝트가 `/muhyub` 경로를 이 Pages로 넘겨준다(https://daehoon.games/muhyub). 두 주소는 같은 파일을 보여 주며 push 뒤 보통 1~2분 안에 바뀐다. 확인은 `curl -sI https://daehoon.games/muhyub`의 `ETag`가 `curl -sI https://beans3142.github.io/muhyub/`와 같은지 본다. daehoon.games 루트는 다른 앱(Vercel)이라 건드리지 않는다.
 
@@ -172,6 +172,34 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 - 능력 선택지 `abilityChoices`·`abilityTry`: 기세·이름·경공·점혈·독(두 개까지), `runTpl`의 `c.ab`.
 - 숙명: 생마다 28%(출신 배율로 최대 60%), 진행 중 이름 숨김, 결말까지 간 생만 엔딩에 공개.
 - 검산: `node tools/check_coherence.js 300 --samples`의 마지막 두 줄(숙명·떡밥·능력·죽은 부모·스승 경로).
+
+### 5-12. 세력과 사람의 사연, 두 얼굴 — 진행 중 (2026-12-01, `docs/p16-stories.md`)
+
+사용자 요청(2026-12-01): 15단계 4장(경지의 체감, 내공 성질, 군소 세력, 할 수 있는 것)을 이어서 하되, 핵심은 "더 다양한 세력과 사연 이야기가 잘 보여야 한다", 그리고 "무림 공적이 될 수도, 대협이 될 수도, 대협인 척하며 뒤로 이상한 짓을 하는 사람이 될 수도" 있어야 한다.
+
+**상태.** 설계 문서와 데이터만 있다. 엔진 연결은 하지 않았다(`engine/life.js`는 이 작업으로 바뀐 줄이 없다). `data/localbook.js`는 `index.html`·`tools/sim_lives.js`에서 아직 로드하지 않으므로 지금 게임에 영향이 없다.
+
+| 파일 | 상태 |
+|---|---|
+| `docs/p16-stories.md` | 완료. 진단, 규칙 2-1~2-5, 검산 항목 |
+| `data/localbook.js` | 완료. `LOCAL_KINDS`(8종: 무관·표국·산채·방회·상회·전장·의방·소문파, 역할 정규식 `role`·우두머리 `leadRe`·지형 `seats`·경지 폭 `band`), `LOCAL_WORDS`, `LOCAL_PAST`(종류별 내력), `LOCAL_STATE`(한창·기울어감·빚·후계·뒷배), `LOCAL_SECRET`(우두머리 비밀 6), `NPC_PAST`(지난날 20), `NPC_SECRET`(숨은 사정 8), `FACEBOOK`(src `가면` 8개, 효과 `shade+N`, 선택지 `need: 'men>=3'`), `QIBOOK`(src `상태` 6개, `need.cond`로 `yy:음`·`yy:양`·`ma>=25`) |
+| 엔진 연결 | 안 함. 아래 순서대로 |
+
+**남은 일(엔진, 순서대로).** 함수 이름은 제안이다.
+
+1. 로드: `index.html`에 `data/localbook.js`를 엔진 앞에 넣고 `tools/sim_lives.js` 목록에도 넣는다(`tools/check_coherence.js`는 index.html을 읽으므로 자동). `LIFE.init`의 `LIFE.TPL` concat에 `G.FACEBOOK`, `G.QIBOOK`. `tplOk`에 `if (n.cond && !cond(P, n.cond)) return false;`(지금 `need.cond`를 보지 않는다).
+2. 군소 세력 `P.locals[region]`: `localsOf(P)`가 지역을 처음 볼 때 종류가 겹치지 않게 셋을 만든다(지역 안 지명 `p.t`가 `seats`에 맞는 종류만). 이름은 `LOCAL_WORDS + suf`(의방·상회는 반쯤 `성씨+씨 상회`), 우두머리는 `makeNpc(P, '${이름}의 ${lead}', [0,1], { band })`에 `fleshOut`, `org`·`local`·`home`·`t`를 채운다. `{f}`는 가까운 큰 세력, `{backer}`는 `placeBacker` 또는 가까운 사파 세력. 둘을 앙숙(`feud`)으로 묶는다. 처음 만날 때 소개 줄(cls `intro`): `이름(지역 what) — 내력 형편 ○○과 앙숙이다.`
+3. `runTpl`에서 `npc`를 새로 만들었고(`!known`, `!npc.org`) 역할이 어떤 군소 세력의 `role`·`leadRe`에 맞으면: 우두머리 역할이면 **그 세력의 우두머리 객체로 바꿔 넣고**(같은 고을에서 다시 만나면 같은 사람), 아니면 `npc.org = L.n; npc.local = L.id`. 도장 깨기(`doAction` dojo)의 `무관 관주`도 이 고을 무관 우두머리로.
+4. 흥망: `afterFightHooks`에서 `n.local`이면 이기면 `power −1`(우두머리면 −2), `L.hit = { y }`. 도움(`bond+`)이면 `L.rep +5`. 1월 `localYear`: 형편에 따른 오르내림, 힘 0이면 문 닫음(내가 친 지 5년 안이면 "네가 ○○를 꺾은 지 N년 만이다"), 앙숙끼리 15%로 칼부림, 셋보다 줄면 20%로 새 세력. 소식은 그 지역에 있거나 만난 세력만.
+5. 기회 `localOffers`(opportunity의 take에 하나): 앙숙을 쳐 달라는 청(호감 10 이상), 기울어 가는 세력 거두기(내 세력이 있고 힘 1 이하 → `men+`), 우두머리의 숨은 사정(호감 30 이상 또는 수소문 → 감싼다 / 폭로한다 / 약점으로 쥔다 `shade+20`).
+6. 인물 사연: `meet()`에서 관계가 스승·벗·의형제·정인·배우자·제자·수하·은인·맞수이고 `n.past`가 없으면 `NPC_PAST`, 40%로 `NPC_SECRET`. `LIFE.npcInfo`에 `사연`(알기 3단계부터)·`숨은 사정`(드러난 뒤) 행. `npcYear`에서 호감 30 이상이면 해마다 8%로 드러나는 사건(종류별 선택: 쫓기는 몸 → 숨겨 줌(추격자와 싸움)/넘김, 파문 → 감쌈/돌려주러 감/비급을 나눠 달라, 숨은 고수 → 경지 +2 공개와 전수, 끄나풀 → 감쌈/넘김/이중 첩자, 세가 자제 → 보냄/붙잡음, 빚 → 갚음/빚쟁이를 침/모른 척, 병 → 약을 구함/곁을 지킴, 잃은 아이 → 함께 찾음). 수소문 종류(`LEAD_KINDS`)에 `이 사람의 사연` 추가.
+7. 두 얼굴: `applyFx`에 `shade+N`(`P.shade`, `P.shadeTotal`, 사건 이름을 `P.shadeDeeds`에), 25%로 목격자 인연과 떡밥 `협박`(`NPC_HOOKS`에 추가, `hookEvent`: 돈을 준다 / 입을 막는다 shade+30 / 털어놓는다 → 드러남). 해마다 드러날 확률 `0.03 + 살아 있는 목격자 × 0.07`, 드러나면 shade × 30을 악명으로, 명성 30% 잃음, 정파 소속이면 `expel`. `year()`에 `가면` 사건을 명성 1단계 이상·20세 이상이면 25%로. 칭호: 대협(명성 3단계·성향 40 이상·협행 5회·드러나지 않은 shade 0), 무림공적(악명 3단계이고 성향 −40 이하이거나 큰 일이 드러남 → 정파 평판 −40, 추살대 해마다 50%). `ending()` 행: 地 대협, 地 무림공적, 玄 가면을 쓴 대협(드러나지 않음·shadeTotal 60 이상·fameMax 5만 이상), 玄 가면이 벗겨진 자.
+8. 경지의 체감: `trainYear`의 돌파 줄(`의 경지에 올랐다!`) 뒤 다음 해 한 번 `realmReaction`: 이류 한 줄, 일류 이 고을 군소 세력 우두머리가 성정대로 인사·도전·거래, 절정 가까운 큰 세력(내 편)의 사자, 초절정 이상 천하 소문과 맞수·원수 소식.
+9. 검산: `tools/check_coherence.js`에 p16 3장 지표. 끝나면 `check_story`·`check_event_branches`·`check_startup`·`check_scene`·`check_family_economy`·`check_portraits`·`sim_lives 1000`, 브라우저에서 콘솔 오류 확인, `node tools/stamp.js` 뒤 커밋·push.
+
+**같은 폴더의 다른 세션.** "풍부한 데이터와 이벤트" 세션(`local_d25faac9-…`)이 `data/outcomes_b*.js`를 쓰고 있다. `engine/life.js`·`index.html`·`tools/sim_lives.js`는 한쪽이 쓰는 동안 다른 쪽이 손대지 않기로 했다(넘길 때 메시지로 "done <hash>"). 이번 인수인계 시점에 세 파일은 그 세션에 돌려줬다. 다시 엔진을 고치려면 먼저 그 세션에 요청한다. 그쪽의 `outcomes_b2…b12`·`clichebook` 스크립트 태그와 `sim_lives` 항목을 지우지 않는다. 결과 변주(`pickOutcome`)는 내 부모 문장을 걸러 내므로 변주 맨 끝에 부모가 없는 기본 문장을 둔다.
+
+**작업 요령(이번에 겪은 것).** Bash 도구의 heredoc에 긴 JS를 넣으면 파싱이 깨질 때가 있다. 긴 코드는 Write로 스크래치 파일에 쓴 뒤 Python으로 삽입한다. 고치기 전과 비교할 때는 `git worktree add <scratch>/base HEAD`에 새 감사 스크립트를 복사해 돌린다(옛 엔진에 없는 함수는 감사 스크립트에서 대체 함수로 감싼다).
 
 ## 6. 파일 지도
 
