@@ -62,14 +62,18 @@ const TRIGGER = {
   masterDied: P => { const m = P.bonds.find(b => b.rels.includes('스승') && b.died != null && P.year - b.died <= 2 && !b.saga && !fired(P, 'ms' + b.id)); return !m || P.age < 14 ? null : ['ms' + m.id, { master: `스승 ${m.name}` }]; },
   loveAcross: P => {
     const n = lover(P), f = memberF(P); if (!n || !f || fired(P, 'love')) return null;
-    const nt = n.t || (n.fid && (I().facDef(n.fid) || {}).t); if (!nt) return null;
+    const nt = (n.t && n.t !== '중' ? n.t : null) || (n.fid && (I().facDef(n.fid) || {}).t) || (/정파|명문/.test(n.role || '') ? '정' : /마교/.test(n.role || '') ? '마' : null); if (!nt) return null;
     const me = f.t, cross = (me === '정' && ['사', '마'].includes(nt)) || (['사', '마'].includes(me) && nt === '정'); if (!cross) return null;
     st(P).loverT = nt; return ['love', { lover: n.name, loverSide: MY_SIDE_T[nt] || '다른 편' }];
   },
   wanderer: P => { const s = st(P); if (s.wanderY !== P.year) { s.wanderY = P.year; if (!P.member && !P.force && P.realm >= 1 && P.age >= 18 && P.age <= 35 && !(P.career && /생업/.test(P.plan))) s.wander++; else s.wander = 0; } return s.wander < 4 || fired(P, 'wander') ? null : ['wander', { years: s.wander }]; },
   sectDecade: P => { const f = memberF(P), m = P.member; return !f || P.year - m.since < 10 || P.age < 25 || P.age > 45 || fired(P, 'dec' + m.fid) ? null : ['dec' + m.fid, { sect: f.n, years: P.year - m.since }]; },
-  driftDark: P => { const f = memberF(P); return !f || f.t !== '정' || P.align > -30 || fired(P, 'dark') ? null : ['dark', { sect: f.n }]; },
-  driftLight: P => { const f = memberF(P); return !f || !['사', '마', '암'].includes(f.t) || P.align < 30 || fired(P, 'light') ? null : ['light', { sect: f.n }]; },
+  // 부모를 여읜 해: 가업·고향·유품
+  parentDied: P => { const p = P.bonds.find(b => (b.rels.includes('아버지') || b.rels.includes('어머니')) && b.died != null && P.year - b.died <= 1 && !fired(P, 'pd' + b.id)); if (!p || P.age < 16 || P.age > 50 || fired(P, 'pdAny')) return null; st(P).parentId = p.id; return ['pdAny', { parentGa: I().J(`${p.rels.includes('아버지') ? '아버지' : '어머니'} ${p.name}`, '이가'), home: (G.PLACES2[P.home] || {}).n || '고향' }]; },
+  // 처음 큰 대회에서 우승한 다음 해: 이름이 났을 때 무엇을 할 것인가
+  firstWin: P => { const w = ['무림대회 우승', '용봉지회 우승', '천하제일 비무대회 우승'].find(a => P.ach.has(a)); if (!w || fired(P, 'win') || P.age < 16) return null; return ['win', { win: w.replace(/ 우승$/, '') }]; },
+  driftDark: P => { const f = memberF(P); return !f || f.t !== '정' || P.align > -20 || fired(P, 'dark') ? null : ['dark', { sect: f.n }]; },
+  driftLight: P => { const f = memberF(P); return !f || !['사', '마', '암'].includes(f.t) || P.align < 20 || fired(P, 'light') ? null : ['light', { sect: f.n }]; },
 };
 const fillX = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : k);
 // 해마다 1월: 선 갈림목 가운데 하나만 묻는다. 나머지는 다음 해에 다시 선다
@@ -122,6 +126,7 @@ F.fx = function (P, e, npc, t) {
   if ((m = e.match(/^plan:(.+)$/))) { P.plan = m[1]; return true; }
   if (e === 'leave') { const mm = P.member; if (mm) { const f = In.facDef(mm.fid); In.say(P, `${f.n}을 떠났다.`, 'path'); P.member = null; P.flags.ronin = true; } return true; }
   if ((m = e.match(/^seek:(.+)$/))) { seek(P, m[1]); return true; }
+  if (e === 'career:home') { if (!P.career) { const h = P.flags.homeCareer && (G.CAREERS || []).find(c => c.id === P.flags.homeCareer); if (h) In.setCareer(P, h.id, '가업을 이어 '); else { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } } return true; }
   if (e === 'career:auto') { if (!P.career) { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } return true; }
   if (e === 'home') { if (P.home && P.home !== P.place) In.moveTo(P, P.home); return true; }
   if (e === 'far') { In.moveTo(P, In.nearPlace(P, 300)); return true; }
