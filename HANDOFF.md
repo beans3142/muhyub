@@ -265,7 +265,7 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 - 구조: 본 로직 `engine/talent.js`(`LIFE.T`), 데이터 `data/talentbook.js`(새 재능 3종 대종사의 자질·싸움의 천재·교육의 천재, 기존 체질 효과를 런타임에 보강 — `data/traits.js`는 생성기가 덮으므로 거기 고치지 않는다), `data/heirbook.js`(src `명문` 11, 결과 이야기 포함). `engine/life.js` 연결 지점: `trainYear`(무공 성취·숨내공·운용·깨달음·관문·돌파), `nextAxes`(주무공을 위력으로, 내공 요구 배율), `sungCap`, `learn`(noLock), `die`(죽음의 문턱), `combatInsight`·`fight`(역전), `npcLife`(제자 성장), `relHook`(스승의 눈), `join`(체질 검사·입문 심사·스승의 격), `runTpl`(기연의 드러남), `tplOk`(`need.heir`), `year()`(`talent`·`heir` 칸, 연말 `LIFE.T.year`+`paceUp`). 시작 설정 자질 상한 300.
 - 핵심 규칙과 수치는 p19 2-1~2-6, 결과는 3장. 측정: `node tools/check_talent.js 200`(시작 조건별), `node tools/check_trait_impact.js 80 [이름]`(상품 이상 특성 하나씩).
 - 화면: 숨은 특성은 `[???]`, 드러나는 길(때·스승의 눈·체질 검사·기연)을 적는다.
-- 남은 것·판단 필요: 무작위 생의 절정 이상이 7.9%로 p9 희소 목표보다 높다(후기지수 기준을 따른 결과). 현경 천무지체의 수명이 200~300세(현경 수명 설정). 상품 특성(천재·오성 천재 등)은 배율만 있고 바닥 경지가 없다. 인물 화면에 사문의 과정(`LIFE.T.curriculum(P)`)과 반·대(`P.member.cls`, `disc`)를 보여 주는 칸은 아직 없다.
+- 남은 것·판단 필요: 무작위 생의 절정 이상이 7.9%로 p9 희소 목표보다 높다(후기지수 기준을 따른 결과). 현경 천무지체의 수명 200~300세는 그대로 둔다(사용자 결정 2026-12-01). 상품 특성(천재·오성 천재 등)은 배율만 있고 바닥 경지가 없다. 인물 화면에 사문의 과정(`LIFE.T.curriculum(P)`)과 반·대(`P.member.cls`, `disc`)를 보여 주는 칸은 아직 없다.
 
 ## 6. 파일 지도
 
