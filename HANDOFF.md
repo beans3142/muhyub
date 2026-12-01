@@ -201,9 +201,9 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 
 **작업 요령(이번에 겪은 것).** Bash 도구의 heredoc에 긴 JS를 넣으면 파싱이 깨질 때가 있다. 긴 코드는 Write로 스크래치 파일에 쓴 뒤 Python으로 삽입한다. 고치기 전과 비교할 때는 `git worktree add <scratch>/base HEAD`에 새 감사 스크립트를 복사해 돌린다(옛 엔진에 없는 함수는 감사 스크립트에서 대체 함수로 감싼다).
 
-### 5-13. 결과 이야기 전수 작성·클리셰 사건·요양과 자비 없는 싸움 (2026-12-01, 진행 중)
+### 5-13. 결과 이야기 전수 작성·클리셰 사건·요양과 자비 없는 싸움 (2026-12-01, 완료)
 
-**지금 상태.** 사건 틀 706개 중 539개에 선택별 결과 이야기(`r`)가 붙었다. 남은 167개는 `p13_` 48, `cb_`(`data/careerbook.js`) 48, `p12_` 31, `sc_`(`data/scopebook.js`) 28, `genre_` 12다. 목록은 `node tools/list_missing_outcomes.js [파일]`이 뽑는다(index.html의 스크립트를 그대로 읽고, 선택에 `r`이 하나도 없는 틀만 낸다). 이어 쓸 곳은 이미 index.html·`tools/sim_lives.js`에 등록된 빈 파일 `data/outcomes_b8.js`~`b12.js`다. 7차분(`b7`)까지 커밋·push했다(8901dec).
+**지금 상태.** 사건 틀 706개 모두에 선택별 결과 이야기(`r`)가 붙었다(`node tools/list_missing_outcomes.js` → 0). 마지막 167개는 `data/outcomes_b8.js`(p12_ 31), `b9.js`(p13_ 앞 23), `b10.js`(p13_ 뒤 25), `b11.js`(genre_ 12·sc_ 28), `b12.js`(cb_ 48)에 썼다(179515b). `cb_`·`sc_`·`genre_`는 효과 문자열을 바꾸지 않고 이야기만 붙였다. 판정이 있는 선택은 모두 `ok`·`bad`를 갖는다(`c.r`이 있으면 엔진이 기본 결과 문장·은유 힌트를 내지 않으므로 `bad`가 비면 실패 때 아무 문장도 안 나온다). 기계 검사로 확인한 것: 선택 수 일치, 판정 선택의 bad 존재, `who` 없는 사건에 `{who}` 없음, 변주 조건은 자질 다섯만, 변주 배열 끝은 조건 없음, 부모 문장(`myKinIn`) 0.
 
 **결과 이야기 파일.** `data/outcomes.js`(자주 보는 57개 + `G.STORYBOOK`)와 `data/outcomes_b1.js`~`b7.js`가 `G.OUTCOMES[id] = { ch: [{ ok, bad, crit, fum, base }], add: [...] }`를 채운다. 엔진 `LIFE.init`이 이것을 선택 순서대로 `c.r`에 덧입힌다. 클리셰 사건과 STORYBOOK은 사건 정의 안에 `r`을 바로 붙였다. 쓸 때 지킨 규칙은 다음과 같다. 상황 문장에서 시작해 결과 문장에서 끝맺고, 효과(경상·명성 등)가 왜 생겼는지 문장 안에 원인이 있어야 한다. 변주 조건 `w`의 자질 등급은 `근골|오성|심성|풍모|기연`만 엔진이 읽는다. `지략:상`, `체력:상` 같은 스탯 이름은 늘 거짓이 되어 다음 변주로 넘어가니 쓰지 않는다(b7에서 고쳤고 b1~b6에는 없다). 변주 배열의 마지막은 조건 없는 줄로 둔다. 아버지·어머니가 나오는 줄은 부모가 없으면 `pickOutcome`이 건너뛰므로 부모 없는 줄을 맨 뒤에 하나 둔다. 같은 사건 id를 뒤 파일에서 다시 쓰면 `Object.assign`으로 통째로 덮인다(b7이 `j4_thief_wrong_house`의 두 번째 선택을 채우려고 이렇게 했다). 파일마다 `node -e "global.window=global;require('./data/outcomes_bN.js')"`로 문법을 확인한다.
 
@@ -215,7 +215,9 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 
 **다른 세션과의 경계.** `engine/life.js`, `index.html`, `tools/sim_lives.js`는 한 세션만 고친다(5-12의 "같은 폴더의 다른 세션" 참조). 2026-12-01 인수인계 시점에는 아무도 고치고 있지 않다. 결과 이야기 작업은 `data/outcomes_b*.js`만 고치면 되므로 엔진 파일을 건드릴 필요가 없다. 엔진을 고친 뒤 push할 때는 `node tools/stamp.js`를 먼저 돌린다. 다른 세션의 미완성 수정이 작업 트리에 섞여 있을 수 있으니 검산은 `git worktree add ../muhyub_verify HEAD`로 만든 깨끗한 사본에서 `node tools/check_story.js`, `check_event_branches.js`, `check_startup.js`, `sim_lives.js 300`을 돌리고, 커밋은 파일 경로를 하나씩 지정한다. 5-12의 `FACEBOOK`·`QIBOOK`이 엔진에 연결되면 `list_missing_outcomes`의 남은 수에 그 사건들이 더해진다.
 
-**남은 일.** 남은 167개에 결과 이야기를 쓴다. `cb_`·`sc_`·`genre_`는 다른 세션이 만든 사건이라 효과 문자열을 바꾸지 말고 `r`만 붙인다. 다 쓴 뒤 깨끗한 사본에서 위 검산을 돌리고, `node tools/list_missing_outcomes.js`가 0을 내는지 본다. 노출 가중 기준으로 결과 이야기가 실제 화면에 얼마나 뜨는지는 아직 재지 않았다.
+**검산(2026-12-01, `git worktree add ../muhyub_verify HEAD`의 깨끗한 사본).** `check_story` 1000생 통과, `check_event_branches` 통과(totalEvents 706), `check_startup` 통과, `sim_lives 300` 정상(地 1.0%, 玄 14.7%).
+
+**남은 일.** 노출 가중 기준으로 결과 이야기가 실제 화면에 얼마나 뜨는지는 재지 않았다. 5-12의 `FACEBOOK`·`QIBOOK`이 엔진에 연결되면 그 14개 사건이 `list_missing_outcomes`에 새로 잡힌다.
 
 ## 6. 파일 지도
 
