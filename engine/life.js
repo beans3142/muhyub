@@ -392,6 +392,8 @@ function makeNpc(P, role, d, opts = {}) {
   // 역할 이름이 성별을 말하면 그대로 따른다(아가씨·사매는 여, 총각·사형은 남). 말하지 않을 때만 굴린다
   const sex = opts.sex || (/처녀|여|노파|기녀|부인|어미|딸|아가씨|사매|사저|낭자|소저|규수|비구니|사태|과부|할미|누이/.test(role) ? 'f' : /총각|공자|사형|청년|사내|노인|노승|스님|도사|할아범|젊은이/.test(role) ? 'm' : P.R() < 0.15 ? 'f' : 'm');
   const n = { name: opts.name || npcName(P, sex, opts.surname), role, sex, realm, martial: opts.martial ?? realm > 0, stage: Math.floor(P.R() * 3), g: COMMON_GRADE[realm] - (P.R() < 0.3 ? 1 : 0) + (P.R() < 0.1 ? 1 : 0), sung: 6 + Math.floor(P.R() * 6), qiK: 0.8 + P.R() * 0.7, real: 100 + Math.floor(P.R() * 600), t: ROLE_T(role), bond: 0, rels: [], met: P.year, alive: true };
+  // 주인공과 같은 이름은 다시 짓는다(아버지와 아들이 같은 이름으로 나오지 않게)
+  for (let k = 0; k < 6 && !opts.name && P.name && n.name === P.name; k++) n.name = npcName(P, sex, opts.surname);
   n.surname = opts.surname || surnameOf(n.name);
   n.g = clamp(n.g, 0, 5);
   // 이름값: 경지가 높을수록 이름이 알려지고 별호가 붙는다(10단계 9-9)
@@ -1470,15 +1472,19 @@ function* runTpl(P, t, month, extra = {}) {
   if (t.id === 'lf_parent_death' && P.flags.parentDeathAge == null) P.flags.parentDeathAge = P.age;
   let npc = null, per = null;
   if (t.who) {
-    const known = t.id === 'lf_parent_death' ? findKnown(P, b => b.rels.some(r => ['아버지', '어머니'].includes(r)) && !b.captive) : t.who.k === 'family' ? findKnown(P, b => b.rels.includes(t.who.rel) && !b.captive) : t.who.k !== 'new' && (t.who.k === 'known' || P.R() < 0.6) ? findKnown(P, b => (!t.who.rel || b.rels.includes(t.who.rel)) && (t.who.rel || b.role === t.who.r)) : null;
+    const known = t.id === 'lf_parent_death' ? findKnown(P, b => b.rels.some(r => ['아버지', '어머니'].includes(r)) && !b.captive) : t.who.k === 'family' ? findKnown(P, b => b.rels.includes(t.who.rel) && !b.captive) : t.who.k !== 'new' && (t.who.k === 'known' || P.R() < 0.6) ? findKnown(P, b => (!t.who.rel || b.rels.includes(t.who.rel)) && (t.who.rel || b.role === t.who.r) && (t.who.rel || !t.ch.some(c => c.c === '싸움') || !b.rels.some(r => MY_SIDE.includes(r)))) : null;
     npc = known || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d));
     // 숙적의 그림자(9-28): 소속이 있으면 싸움 상대가 숙적·적대 세력 사람일 때가 있다
     if (npc && !known && P.member && !npc.org && t.ch.some(c => c.c === '싸움') && MARTIAL_ROLE.test(npc.role || '') && P.R() < 0.25) { const rv = rivalOf(P); if (rv) { npc.org = rv.n; npc.fid = rv.id; npc.rivalSect = true; } }
     if (!npc && ['known', 'family'].includes(t.who.k)) return;
+    // 숙명·전설 인물의 죽음은 그 이야기가 정한다. 스승의 임종 사건으로 따로 죽이지 않는다
+    if (t.id === 'ms_master_dies' && npc && (npc.saga || npc.legend)) return;
     if (t.who.rel && !npc.rels.includes(t.who.rel)) { const k = findKnown(P, b => b.rels.includes(t.who.rel)); if (k) npc = k; }
+    // 16단계 2-1: 이름 없는 역할은 이 지역 군소 세력 사람으로, 우두머리 역할이면 우두머리 본인으로
+    if (!known && !npc.org && !npc.local && t.who.k !== 'family') npc = localize(P, npc);
     per = perceive(P, npc);
   }
-  const whoTxt = npc ? (t.ch.some(c => c.c === '싸움') ? per.txt : (npc.known ? `${npc.name}(${npc.role})` : `${npc.role} ${npc.name}`)) : '';
+  const whoTxt = npc ? (t.ch.some(c => c.c === '싸움') ? per.txt : (npc.known ? `${npc.name}(${npc.local ? npc.org + ' ' : ''}${npc.role})` : `${npc.local ? npc.org + ' ' : ''}${npc.role} ${npc.name}`)) : '';
   if (npc) npc.known = true;
   const at = atText(P, t.at);
   if (npc && t.ch.some(c => c.c === '싸움') && /떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men) npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15));
@@ -1505,6 +1511,7 @@ function* runTpl(P, t, month, extra = {}) {
   if (!Number.isInteger(i) || !chs[i]) i = 0;
   let c = chs[i];
   say(P, `${text}`, t.src === '큰' || t.src === '기연' ? 'big' : '', month);
+  if (npc && npc.local) localIntro(P, localById(P, npc.local));
   if (chs.length > 1) say(P, `▸ ${c.t}`, 'pick', month);
   let stage = '성공', abPen = 1;
   if (c.ab) {
@@ -1540,7 +1547,7 @@ function* runTpl(P, t, month, extra = {}) {
   if (ov && ov.fx) eff = ov.fx.slice(); if (ov && ov.plus) eff = eff.concat(ov.plus);
   yield* applyFx(P, eff, npc, t);
   P.fxWhy = null;
-  if (t.id === 'lf_parent_death' && npc) { npc.alive = false; npc.died = P.year; }
+  if ((t.id === 'lf_parent_death' || t.id === 'ms_master_dies') && npc) { npc.alive = false; npc.died = P.year; }
   // 반전(7단계 3-5)
   if (P.alive && t.tw && t.tw.length && P.R() < G.EVENT_RULES.twistBase * (hasTrait(P, '행운아') || hasTrait(P, '불운') ? 1.5 : 1)) {
     const tws = t.tw.map(n => [n, G.EVENT_TWISTS[n]]).filter(([, x]) => x && x.when.includes(stage));
@@ -1577,7 +1584,8 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^wealth%([+-])(\d+)$/))) { const v = Math.round(P.wealth * +m[2] / 100) * (m[1] === '-' ? -1 : 1); P.wealth = Math.max(0, P.wealth + v); if (v) say(P, `재산의 ${m[2]}%, ${money(Math.abs(v))}${v > 0 ? '이 늘었다' : '을 잃었다'}.`, v > 0 ? 'ok' : 'ng'); }
     else if ((m = e.match(/^align([+-])(\d+)$/))) P.align = clamp(P.align + (m[1] === '-' ? -1 : 1) * +m[2], -100, 100);
     else if ((m = e.match(/^real\+(\d+)$/))) P.real = Math.min(1000, P.real + +m[1] * mulOf(P, 'real'));
-    else if ((m = e.match(/^bond([+-])(\d+)$/))) { if (npc) { meet(P, npc); npc.bond += m[1] === '-' ? -m[2] : Math.round(+m[2] * bondRate(P)); } }
+    else if ((m = e.match(/^bond([+-])(\d+)$/))) { if (npc) { meet(P, npc); npc.bond += m[1] === '-' ? -m[2] : Math.round(+m[2] * bondRate(P)); if (m[1] === '+') localHelp(P, npc, 1); } }
+    else if ((m = e.match(/^shade\+(\d+)$/))) addShade(P, +m[1], t, npc);
     else if ((m = e.match(/^rel:(-?)(.+)$/))) { if (npc) { meet(P, npc); if (m[1]) npc.rels = npc.rels.filter(r => r !== m[2]); else if (!npc.rels.includes(m[2])) { npc.rels.push(m[2]); relHook(P, npc, m[2]); if (m[2] === '은혜 입은 이') addHook(P, { k: '보은', n: npc, due: P.year + 2 + Math.floor(P.R() * 6), why: t ? `「${t.n}」 때 도와준 일` : '도와준 일' }); } } }
     else if ((m = e.match(/^hurt:(.+)$/))) hurtMe(P, { 경상: 1, 중상: 2, 위중: 3 }[m[1]] || 1);
     else if ((m = e.match(/^death:(\d+)$/))) { if (P.R() * 100 < +m[1] * 0.5) die(P, t ? `${t.n}에서 목숨을 잃었다` : '목숨을 잃었다', 'combat'); }
@@ -1914,6 +1922,7 @@ function trainYear(P, cnt) {
       if (r.ok) {
         P.realm++; if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1; P.stage = r.crit ? 1 : 0; P.capa = Math.max(P.capa, CAPA[P.realm] * mulOf(P, 'capa'));
         say(P, `<b>${REALMS[P.realm]}</b>의 경지에 올랐다!`, 'realm');
+        if (P.realm >= 2 && !P.flags['react' + P.realm]) P.flags['react' + P.realm] = P.year + 1;
         P.events.push(`${P.age}세에 ${REALMS[P.realm]}에 올랐다`);
         if (P.realm > P.peak) P.peak = P.realm;
         if (P.realm === 1) addAch(P, '첫걸음'); if (P.realm === 4) addAch(P, '벽을 넘다');
@@ -2046,6 +2055,13 @@ function* warCall(P, a, txt) {
 }
 
 // ---------- 사슬 ----------
+const MY_SIDE = ['스승', '은인', '벗', '의형제', '제자', '수하', '정인', '배우자', '가족', '아버지', '어머니', '자식', '형제자매'];
+function threadFoe(P, th) {
+  const n = th.npc;
+  if (n && n.alive !== false && !(n.rels || []).some(r => MY_SIDE.includes(r))) return n;
+  if (!th.foe) { th.foe = makeNpc(P, '원수', [0, 1]); fleshOut(P, th.foe); if (n && n.alive === false && th.k === '복수') say(P, `${J(n.name, '을를')} 해친 자는 ${th.foe.name}이었다.`, 'thread'); }
+  return th.foe;
+}
 function* threadYear(P) {
   for (const th of P.threads.slice()) {
     const T = G.EVENT_THREADS[th.k]; if (!T) continue;
@@ -2053,13 +2069,13 @@ function* threadYear(P) {
     const step = T.steps[th.step], m = step.match(/^(.*)\((.+)\)$/);
     const txt = m ? m[1] : step, st = m ? m[2] : null;
     let ok = true;
-    if (st === '싸움') { const n = th.npc || makeNpc(P, '원수', [0, 1]); const r = yield* fight(P, n, { lethal: true }); ok = r.win; }
+    if (st === '싸움') { const n = threadFoe(P, th); const r = yield* fight(P, n, { lethal: true }); ok = r.win; }
     else if (st) ok = check(P, st, 55).ok;
     say(P, `「${th.k}」: ${txt} — ${ok ? '뜻을 이뤘다' : '실패했다'}.`, 'thread');
     if (!P.alive) return;
-    if (!ok && st === '싸움') { yield* applyFx(P, T.fail, th.npc); P.threads.splice(P.threads.indexOf(th), 1); continue; }
+    if (!ok && st === '싸움') { yield* applyFx(P, T.fail, th.foe || th.npc); P.threads.splice(P.threads.indexOf(th), 1); continue; }
     if (ok) th.step++;
-    if (th.step >= T.steps.length) { say(P, `「${th.k}」의 일이 끝났다.`, 'big'); yield* applyFx(P, T.end, th.npc); P.threads.splice(P.threads.indexOf(th), 1); if (th.k === '복수') addAch(P, '원수를 갚다'); }
+    if (th.step >= T.steps.length) { say(P, `「${th.k}」의 일이 끝났다.`, 'big'); yield* applyFx(P, T.end, th.foe || th.npc); P.threads.splice(P.threads.indexOf(th), 1); if (th.k === '복수') addAch(P, '원수를 갚다'); }
   }
 }
 
@@ -2612,7 +2628,9 @@ function* doAction(P, id) {
       const r = yield* fightAsk(P, n, '비무 청하기', { spar: true });
       if (r.win) { addFame(P, 400 * (host.prestige || 1)); repAdd(P, host.id, -5); addAch(P, '도장 깨기'); sayA(`${host.n}의 문 앞에서 이름을 얻었다. ${host.n}의 체면은 상했다.`); } else if (!r.retreat) { addFame(P, -50); repAdd(P, host.id, 3); }
     } else {
-      const n = makeNpc(P, '무관 관주', [0, 1], { band: pt === '성' ? [1, 3] : [1, 2] });
+      const lm = localsOf(P).find(x => x.alive && x.kind === '무관');
+      const n = lm ? leadOf(P, lm) : makeNpc(P, '무관 관주', [0, 1], { band: pt === '성' ? [1, 3] : [1, 2] });
+      if (lm) { localIntro(P, lm); meet(P, n); sayA(`${placeLabel(lm.at)}의 ${lm.n}에 비무를 청했다.`); }
       const r = yield* fightAsk(P, n, '도장 깨기', { spar: true });
       if (r.win) { addFame(P, 150); addAch(P, '도장 깨기'); sayA(`${atText(P)}의 무관 현판을 떼어 냈다.`); } else if (!r.retreat) addFame(P, -30);
     }
@@ -2853,6 +2871,8 @@ const LEAD_KINDS = [
   { k: 'job', n: '큰 돈벌이 자리', cost: 10, ok: P => P.age >= 16 },
   { k: 'backer', n: '이 고을 흑도의 뒷배', cost: 15, ok: P => P.age >= 16 },
   { k: 'love', n: '마음에 둔 사람의 마음', cost: 10, ok: P => relPeople(P, ['마음에 둔 사람']).length > 0 },
+  { k: 'local', n: '이 고을 군소 세력의 속사정', cost: 15, ok: P => P.age >= 16 && (P.locals && P.locals[P.region] || []).some(L => L.alive && L.secret && !L.secretKnown && !L.probed && L.seen) },
+  { k: 'past', n: '가까운 사람의 지난날', cost: 15, ok: P => P.bonds.some(b => b.alive && b.secret && !b.secret.shown && b.bond >= 15) },
 ];
 function leadOffers(P) {
   P.leads = P.leads || [];
@@ -2883,6 +2903,8 @@ function* leadStep(P) {
     else if (L.k === 'elixir') { const k = pk(P, ['영물', '천년 영초', '신병이기', '비급 출세']); yield* applyFx(P, ['rumor:' + k]); say(P, `「${k}」에 관한 믿을 만한 소식을 얻었다.`, 'rumor', P.month); }
     else if (L.k === 'job') { const w = 40 + Math.floor(P.R() * 80) + P.realm * 30; const ch = yield { ask: '수소문의 끝', text: pk(P, [`부잣집 호위 자리가 났다. 석 달에 ${money(w)}.`, `표국에서 한 철 표사를 구한다. ${money(w)}.`, `관아에서 도적 잡는 일에 현상금을 걸었다. ${money(w)}.`]), month: P.month, options: [['맡는다', ''], ['그만둔다', '']] }; if (ch === 0) { const n = makeNpc(P, pk(P, ['산적 두목', '흉적', '도둑 떼 우두머리']), [-1, 1]); const r = yield* fight(P, n); if (r.win) { P.wealth += w; say(P, `일을 끝내고 ${money(w)}을 받았다.`, 'ok', P.month); } } }
     else if (L.k === 'backer') { const bk = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.t === '사' || f.lad === 'info' || f.lad === 'bandit') && (f.prestige || 0) >= 1); if (!bk.length) continue; const b = pk(P, bk); P.knownBackers = (P.knownBackers || []).concat(b.id); say(P, `이 고을 흑도 뒤에 ${J(b.n, '이가')} 있다는 것을 알아냈다. 흑점에도 줄이 닿았다.`, 'path', P.month); }
+    else if (L.k === 'local') { const lc = ((P.locals || {})[P.region] || []).find(x => x.alive && x.secret && !x.secretKnown && x.seen); if (!lc) continue; lc.probed = true; say(P, `${lc.n}의 ${leadOf(P, lc).role}에게 남에게 말 못 할 사정이 있다는 것을 알아냈다.`, 'path', P.month); }
+    else if (L.k === 'past') { const b = P.bonds.find(b => b.alive && b.secret && !b.secret.shown && b.bond >= 15); if (!b) continue; know(P, b, 2); yield* secretEvent(P, b); }
     else if (L.k === 'love') { const b = relPeople(P, ['마음에 둔 사람'])[0]; if (!b) continue; const yes = b.heart > 0.4 || L.crit; say(P, yes ? `${J(b.name, '이가')} 나를 마음에 두고 있다는 말을 들었다.` : `${J(b.name, '은는')} 다른 사람을 마음에 두었다고 한다.`, 'bond', P.month); if (yes) b.bond += 15; else b.bond -= 5; }
   }
 }
@@ -2914,6 +2936,8 @@ LIFE.npcInfo = function (P, n) {
   rows.push(['성정', n.know >= 3 && n.temper ? n.temper : '?']);
   rows.push(['하는 일', n.know >= 4 ? (n.org || n.job || n.role) : '?']);
   rows.push(['경지', n.know >= 5 ? (n.realm ? REALMS[n.realm] : '무공을 모른다') : '?']);
+  if (n.past) rows.push(['사연', n.know >= 3 ? n.past : '?']);
+  if (n.secret && n.secret.shown) rows.push(['숨은 사정', n.secret.t]);
   return rows;
 };
 const MEET = [
@@ -3269,7 +3293,7 @@ function* npcYear(P) {
 // ---------- 인연의 떡밥(15단계 2-2): 싸움과 도움이 사람을 남기고, 그 사람이 성정대로 돌아온다 ----------
 const T_HONOR = ['의리가 있다', '속이 깊다', '다정하다', '당차다'], T_PROUD = ['고집이 세다', '허영심이 있다', '차갑다'], T_GREED = ['욕심이 많다', '짓궂다'];
 function temperOf(P, n) { if (!n.temper) n.temper = pk(P, TEMPER); return T_HONOR.includes(n.temper) ? '의' : T_PROUD.includes(n.temper) ? '오만' : T_GREED.includes(n.temper) ? '탐' : '담담'; }
-const NPC_HOOKS = ['보은', '설욕적', '복수', '배신', '따름'];
+const NPC_HOOKS = ['보은', '설욕적', '복수', '배신', '따름', '협박'];
 LIFE.temperOf = temperOf;
 // 성정을 꾸밈말로: '허영심이 있다' → '허영심이 있는'
 const TEMPER_ADN = { '다정하다': '다정한', '무뚝뚝하다': '무뚝뚝한', '당차다': '당찬', '수줍음이 많다': '수줍음이 많은', '고집이 세다': '고집이 센', '쾌활하다': '쾌활한', '차갑다': '차가운', '욕심이 많다': '욕심이 많은', '의리가 있다': '의리 있는', '허영심이 있다': '허영심이 있는', '속이 깊다': '속이 깊은', '짓궂다': '짓궂은' };
@@ -3284,7 +3308,9 @@ function addHook(P, h) {
 LIFE.addHook = addHook;
 // 싸움이 끝난 뒤 남는 떡밥. 비무에서 진 윗사람에게는 배움을, 생사결에서 진 상대에게는 설욕을
 function afterFightHooks(P, n, win, opts) {
-  if (!n || n.saga || n.legend || n.family || n.alive === false) return;
+  if (!n || n.saga || n.legend || n.family) return;
+  localHit(P, n, win);
+  if (n.alive === false) return;
   // 남들 앞에서 이긴 싸움은 눈에 띈다: 비무, 성·진(사람 많은 곳)에서 이긴 싸움
   if (win && (opts.spar || ['성', '진'].includes((G.PLACES2[P.place] || {}).t))) { P.flags.shownY = P.year; P.flags.shownWhat = opts.spar ? '지난번 비무' : `${atText(P)}에서 ${n.role}과 싸운 일`; }
   if (!win && n.realm > P.realm && P.age <= 40 && !n.rels.includes('원수') && !n.rels.includes('스승') && (!n.t || n.t === '중' || (SIDE_OK[sideOf(P)] || []).includes(n.t))) {
@@ -3386,6 +3412,7 @@ function* askLessonFrom(P, n, h) {
 function* hookEvent(P, h, mo) {
   const n = h.n; if (!n) return;
   (P.hookPaid = P.hookPaid || []).push(h.k);
+  if (h.k === '협박') { yield* blackmail(P, h, mo); return; }
   const ago = Math.max(1, P.year - h.y);
   if (h.k === '복수') {
     const av = makeNpc(P, n.sex === 'f' ? '복수를 다짐한 딸' : '복수를 다짐한 아들', [0, 1], { surname: n.surname }); fleshOut(P, av); av.age = Math.max(16, av.age);
@@ -3641,7 +3668,7 @@ function* opportunity(P, withTravel) {
   if (withTravel && P.travOfferY !== P.year && P.age >= 12 && (P.year - (P.movedY ?? -99) >= 3 || P.R() < 0.15)) { trav = travelOffers(P).slice(0, 1); if (trav.length) P.travOfferY = P.year; }
   const pool = [];
   const take = (l, n) => { for (const x of l.sort(() => P.R() - 0.5).slice(0, n)) pool.push(x); };
-  take(hookOffers(P), 2); take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
+  take(hookOffers(P), 2); take(localOffers(P), 1); take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
   if (!pool.length) return;
   // 여러 갈래에서 모인 일을 섞어 넷만 보인다
   const opts = pool.sort(() => P.R() - 0.5).slice(0, 4);
@@ -4244,7 +4271,9 @@ function* year(P) {
   if (P.age >= 15 && P.R() < 0.15) put(1 + Math.floor(P.R() * 12), 'state');
   if (P.age >= 16) { put(1 + Math.floor(P.R() * 12), 'meet'); put(1 + Math.floor(P.R() * 12), 'match'); }
   // 14단계 2-6·2-7: 무대가 넓어지는 사건, 생업의 한 해
-  if (P.age >= 16 && (P.realm >= 1 || stageOf(Math.max(P.fame, P.infamy)) >= 1) && P.R() < 0.35) put(1 + Math.floor(P.R() * 12), 'scope');
+  if (P.age >= 16 && (P.realm >= 1 || stageOf(Math.max(P.fame, P.infamy)) >= 1) && P.R() < (P.flags.daehyup && !P.flags.unmasked ? 0.55 : 0.35)) put(1 + Math.floor(P.R() * 12), 'scope');
+  // 16단계 2-3: 지킬 얼굴(명성)이 생기면 남몰래 할 수 있는 일이 찾아온다
+  if (P.age >= 20 && stageOf(P.fame) >= 1 && P.R() < 0.25) put(1 + Math.floor(P.R() * 12), 'mask');
   if (P.career && P.age >= 14 && P.R() < (sch.cnt.생업 ? 0.8 : 0.35)) put(1 + Math.floor(P.R() * 12), 'career');
   if (P.age >= 10 && !closed) yield* rumorYear(P);
   if (closed && P.R() < 0.12) { const t = LIFE.TPL.find(x => x.id === 'st_deviation'); if (t && tplOk(P, t)) put0(1 + Math.floor(P.R() * 12), t); }
@@ -4261,7 +4290,10 @@ function* year(P) {
     else if (!closed && (mo === 3 || mo === 7 || mo === 11)) { yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
     if (mo === 2 && !closed && (P.threats || []).length) { yield* threatYear(P); if (!P.alive) return; }
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
-    if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return; }
+    if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
+      // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
+      localYear(P); if (!closed) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return;
+        for (let rr = 2; rr <= P.realm; rr++) if (P.flags['react' + rr] && P.flags['react' + rr] !== true && P.year >= P.flags['react' + rr]) { P.flags['react' + rr] = true; yield* realmReaction(P, rr); if (!P.alive) return; } } }
     if (closedTpl[mo]) { yield* runTpl(P, closedTpl[mo], mo); if (!P.alive) return; }
     for (const f of plan[mo] || []) {
       if (f && typeof f === 'object' && f.k) { P.hooks = P.hooks.filter(x => x !== f); yield* hookEvent(P, f, mo); if (!P.alive) return; continue; }
@@ -4277,6 +4309,7 @@ function* year(P) {
       else if (f === 'match') yield* matchmaking(P);
       else if (f === 'scope') { const t = pickTpl(P, '무대'); if (t) yield* runTpl(P, t, mo); }
       else if (f === 'career') { const t = pickTpl(P, '생업'); if (t) yield* runTpl(P, t, mo); }
+      else if (f === 'mask') { const t = pickTpl(P, '가면'); if (t) yield* runTpl(P, t, mo); }
       if (!P.alive) return;
     }
     if (P.pendingTravel) { yield* travelStep(P); if (!P.alive) return; }
@@ -4356,6 +4389,312 @@ function yearLine(P, sch) {
   return t || null;
 }
 
+// ---------- 16단계: 고을의 군소 세력·인물의 사연·두 얼굴·경지의 체감 (docs/p16-stories.md) ----------
+const P16 = P => P.p16 || (P.p16 = { met: 0, reuse: 0, closed: 0, opened: 0, feuds: 0, secrets: 0, pasts: 0, witness: 0, exposed: 0, react: 0 });
+// 지역 안 지명에서 그 종류의 근거지가 될 만한 곳
+function localSeats(region, K) { return Object.entries(G.PLACES2).filter(([, p]) => p.r === region && p.v > 0 && K.seats.includes(p.t)).map(([id]) => id); }
+function nearBigFac(P, at, pred) {
+  const q = G.PLACES2[at]; if (!q) return null;
+  const l = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.prestige || 0) >= 1 && G.PLACES2[f.at] && (!pred || pred(f))).map(f => [f, Math.hypot(G.PLACES2[f.at].x - q.x, G.PLACES2[f.at].y - q.y)]).sort((a, b) => a[1] - b[1]).slice(0, 3);
+  return l.length ? pk(P, l)[0] : null;
+}
+function makeLocal(P, region, kind, at) {
+  const K = G.LOCAL_KINDS[kind];
+  const taken = new Set(Object.values(P.locals || {}).flat().map(x => x.n));
+  let n = '';
+  for (let k = 0; k < 8 && (!n || taken.has(n)); k++) n = (kind === '의방' || kind === '상회') && P.R() < 0.5 ? `${pk(P, ['왕', '이', '장', '유', '진', '양', '조', '황', '주', '오', '서', '마', '한', '곽', '임'])}씨 ${pk(P, K.suf)}` : pk(P, G.LOCAL_WORDS) + pk(P, K.suf);
+  const f = nearBigFac(P, at, x => x.t === K.t || (K.t === '중' && x.t !== '마'));
+  const bid = placeBacker(P, at), bk = bid ? facDef(bid) : nearBigFac(P, at, x => x.t === '사');
+  const fill16 = s => s.replace(/\{f\}/g, f ? f.n : '이름난 문파').replace(/\{backer\}/g, bk ? bk.n : '고을 토호');
+  const st = wpick(P, ['한창', '기울어감', '빚', '후계', '뒷배'], s => ({ 한창: 3, 기울어감: 3, 빚: bk ? 2 : 0, 후계: 2, 뒷배: bk && K.t !== '정' ? 3 : 0 })[s]);
+  const L = { id: (P.localSeq = (P.localSeq || 0) + 1), n, kind, t: K.t, at, region, since: P.year - 5 - Math.floor(P.R() * 60), past: fill16(pk(P, G.LOCAL_PAST[kind])), state: st, stateTxt: fill16(G.LOCAL_STATE[st]), power: clamp(1 + Math.floor(P.R() * 3) + (st === '한창' ? 1 : st === '기울어감' ? -1 : 0), 1, 5), alive: true, rep: 0, fid: f ? f.id : null, bk: bk ? bk.id : null };
+  if (P.R() < 0.5) { const s = pk(P, G.LOCAL_SECRET); L.secret = { k: s.k, t: fill16(s.t) }; }
+  L.lead = localLeader(P, L);
+  return L;
+}
+function localLeader(P, L) {
+  const K = G.LOCAL_KINDS[L.kind];
+  const n = makeNpc(P, K.lead, [0, 1], { band: K.band });
+  fleshOut(P, n); n.age = 35 + Math.floor(P.R() * 30); n.born = P.year - n.age;
+  n.org = L.n; n.local = L.id; n.home = L.at; n.t = K.t; n.lead16 = true;
+  return n;
+}
+// 그 지역에 처음 들르면 군소 세력 셋(종류가 겹치지 않게, 지형에 맞게)
+function localsOf(P, region = P.region) {
+  P.locals = P.locals || {};
+  if (!region || !G.LOCAL_KINDS) return [];
+  if (P.locals[region]) return P.locals[region];
+  const kinds = Object.keys(G.LOCAL_KINDS).map(k => [k, localSeats(region, G.LOCAL_KINDS[k])]).filter(x => x[1].length);
+  const out = [];
+  while (out.length < 3 && kinds.length) { const i = Math.floor(P.R() * kinds.length); const [k, seats] = kinds.splice(i, 1)[0]; out.push(makeLocal(P, region, k, pk(P, seats))); }
+  if (out.length >= 2) { const a = out[0], b = out[1 + Math.floor(P.R() * (out.length - 1))]; a.feud = b.id; b.feud = a.id; }
+  P.locals[region] = out;
+  return out;
+}
+const localById = (P, id) => Object.values(P.locals || {}).flat().find(x => x.id === id);
+LIFE.localsOf = localsOf; LIFE.localById = localById;
+function placeLabel(id) { const p = G.PLACES2[id]; return p ? `${p.n.startsWith(p.r) || p.t === '특수' ? '' : p.r + ' '}${p.n}` : ''; }
+// 처음 만나면 소개 한 줄
+function localIntro(P, L) {
+  if (!L || L.seen) return; L.seen = P.year; P16(P).met++;
+  const fd = L.feud && localById(P, L.feud), K = G.LOCAL_KINDS[L.kind];
+  say(P, `${L.n}(${placeLabel(L.at)}의 ${K.what}) — ${L.past} ${L.stateTxt}${fd && fd.alive ? ` 요즘은 ${J(fd.n, '과와')} 앙숙이다.` : ''}`, 'intro');
+}
+// 우두머리(죽었으면 뒤를 이은 사람)
+function leadOf(P, L) {
+  if (!L.lead || L.lead.alive === false) { const old = L.lead; L.lead = localLeader(P, L); if (L.seen) say(P, `${old ? `${old.name}의 뒤를 이어 ` : ''}${L.n}은 이제 ${J(L.lead.name, '이가')} 이끈다.`, 'muted'); }
+  else L.lead.age = P.year - (L.lead.born ?? P.year - L.lead.age);
+  return L.lead;
+}
+// 사건 속 이름 없는 역할을 이 지역 군소 세력 사람으로. 우두머리 역할이면 우두머리 본인을 돌려준다
+function localize(P, npc) {
+  const role = npc.role || '';
+  if (/아이|또래|소년|소녀|꼬마|동무/.test(role) || P.age < 14) return npc;
+  const ls = localsOf(P).filter(L => L.alive);
+  for (const L of ls) { const K = G.LOCAL_KINDS[L.kind]; if (K.leadRe.test(role) && (K.role.test(role) || role.includes(K.lead))) { const ld = leadOf(P, L); if (ld.met16) P16(P).reuse++; ld.met16 = true; return ld; } }
+  const L = ls.find(x => G.LOCAL_KINDS[x.kind].role.test(role));
+  if (L) { npc.org = L.n; npc.local = L.id; npc.t = npc.t || L.t; }
+  return npc;
+}
+LIFE.localize = localize;
+// 싸움과 도움이 흥망을 바꾼다
+function localHit(P, n, win) {
+  const L = n && n.local && localById(P, n.local); if (!L || !L.alive || !win) return;
+  L.power -= n === L.lead ? 2 : 1; L.hit = { y: P.year, lead: n === L.lead };
+}
+function localHelp(P, n, v) { const L = n && n.local && localById(P, n.local); if (L && v > 0) L.rep += 5; }
+function closeLocal(P, L, why) {
+  L.alive = false; L.closedY = P.year; P16(P).closed++;
+  if (!L.seen) return;
+  const ago = L.hit && P.year - L.hit.y <= 5 ? `네가 ${L.hit.lead ? '우두머리를' : `${L.n} 사람을`} 꺾은 지 ${Math.max(1, P.year - L.hit.y)}년, ` : '';
+  say(P, `${L.region !== P.region ? '소식: ' : ''}${ago}${placeLabel(L.at)}의 ${J(L.n, '이가')} 문을 닫았다.${why ? ' ' + why : ''}`, ago ? 'ng' : 'muted');
+}
+// 해마다 1월: 형편에 따른 오르내림, 문 닫음, 앙숙끼리의 칼부림, 빈자리에 새 세력
+function localYear(P) {
+  for (const [region, ls] of Object.entries(P.locals || {})) {
+    const vis = region === P.region;
+    for (const L of ls) {
+      if (!L.alive) continue;
+      const r = P.R();
+      if (L.state === '한창' && r < 0.2) L.power++;
+      else if ((L.state === '기울어감' && r < 0.25) || (L.state === '빚' && r < 0.15)) L.power--;
+      else if (r < 0.05) L.power += P.R() < 0.5 ? 1 : -1;
+      L.power = Math.min(5, L.power);
+      if (L.power <= 0) { closeLocal(P, L, L.state === '빚' ? '빚을 끝내 갚지 못했다.' : ''); continue; }
+      if (L.state === '후계' && L.lead && L.lead.alive !== false && P.R() < 0.1) { const old = L.lead; old.alive = false; old.died = P.year; L.state = '한창'; L.stateTxt = G.LOCAL_STATE.한창; L.lead = localLeader(P, L); if (L.seen) say(P, `${L.n}의 ${old.role} ${J(old.name, '이가')} 세상을 떠났다. 뒤는 ${J(L.lead.name, '이가')} 이었다.`, 'muted'); }
+    }
+    const pair = ls.find(L => L.alive && L.feud && (localById(P, L.feud) || {}).alive);
+    if (pair && P.R() < 0.15) {
+      const o = localById(P, pair.feud), a = pair.power + P.R() * 3, b = o.power + P.R() * 3, [w, l] = a >= b ? [pair, o] : [o, pair];
+      l.power -= 2; P16(P).feuds++;
+      if (w.seen || l.seen) say(P, `${vis ? '' : `${placeLabel(l.at)} 소식: `}${J(w.n, '과와')} ${l.n} 사이에 칼부림이 났다. ${J(l.n, '이가')} 크게 밀렸다.`, 'muted');
+      if (l.power <= 0) closeLocal(P, l, `${w.n}에 자리를 내주었다.`);
+    }
+    const live = ls.filter(L => L.alive);
+    if (live.length < 3 && P.R() < 0.2) {
+      const have = new Set(live.map(L => L.kind));
+      const kinds = Object.keys(G.LOCAL_KINDS).filter(k => !have.has(k)).map(k => [k, localSeats(region, G.LOCAL_KINDS[k])]).filter(x => x[1].length);
+      if (kinds.length) {
+        const [k, seats] = pk(P, kinds), L = makeLocal(P, region, k, pk(P, seats)); L.state = '한창'; L.stateTxt = G.LOCAL_STATE.한창; L.since = P.year;
+        const rival = live.find(x => !x.feud || !(localById(P, x.feud) || {}).alive); if (rival) { L.feud = rival.id; rival.feud = L.id; }
+        ls.push(L); P16(P).opened++;
+        if (vis) say(P, `${placeLabel(L.at)}에 ${J(L.n, '이가')} 새로 문을 열었다.`, 'muted');
+      }
+    }
+  }
+}
+// 기회: 앙숙을 쳐 달라는 청, 기울어 가는 세력 거두기, 우두머리의 숨은 사정
+function localOffers(P) {
+  if (P.age < 16) return [];
+  const out = [], ls = localsOf(P).filter(L => L.alive && L.seen);
+  for (const L of ls) {
+    const ld = L.lead, fd = L.feud && localById(P, L.feud);
+    if (ld && ld.alive && ld.bond >= 10 && fd && fd.alive && P.realm >= 1 && !(L.askY >= P.year - 2)) {
+      out.push({ n: `${L.n}의 청: ${J(fd.n, '을를')} 쳐 달라`, hint: `${ld.name}(${ld.role})이 사례를 걸었다. ${fd.n}의 ${fd.lead ? fd.lead.role : '우두머리'}와 싸운다`, go: function* () {
+        L.askY = P.year; const foe = leadOf(P, fd);
+        say(P, `${J(ld.name, '이가')} ${J(fd.n, '을를')} 쳐 달라며 은자를 내밀었다. ${foe.name}에게 찾아갔다.`, 'act', P.month);
+        meet(P, foe); const r = yield* fightAsk(P, foe, `${fd.n}과의 싸움`, {});
+        if (P.alive && r.win) { const pay = 20 + L.power * 15; P.wealth += pay; ld.bond += 10; L.rep += 5; say(P, `${J(ld.name, '이가')} 약속한 ${money(pay)}을 치렀다. ${fd.n}의 문 앞이 한동안 조용해졌다.`, 'ok', P.month); }
+      } });
+    }
+    if (P.force && L.power <= 1 && !(L.absorbAsk >= P.year - 3)) {
+      out.push({ n: `기울어 가는 ${J(L.n, '을를')} 거둔다`, hint: `${placeLabel(L.at)}의 ${G.LOCAL_KINDS[L.kind].what}. 남은 사람을 ${P.force.name}에 받는다`, go: function* () {
+        L.absorbAsk = P.year; const men = 3 + Math.floor(P.R() * 6);
+        L.alive = false; L.closedY = P.year; L.absorbed = true; P16(P).closed++;
+        gainMen(P, men, `${L.n}의 남은 사람들 가운데`);
+        if (L.lead && L.lead.alive) { meet(P, L.lead, '수하'); L.lead.bond = Math.max(L.lead.bond, 15); }
+        say(P, `${J(L.n, '이가')} 현판을 내리고 ${P.force.name}에 들었다.`, 'ok', P.month); addFame(P, 30);
+      } });
+    }
+    if (L.secret && !L.secretKnown && ld && ld.alive && (ld.bond >= 30 || L.probed)) {
+      out.push({ n: `${ld.name}의 숨은 사정`, hint: `${L.n}의 ${ld.role}. 알게 된 것을 어떻게 할지 정한다`, go: function* () { yield* localSecret(P, L); } });
+    }
+  }
+  return out;
+}
+function* localSecret(P, L) {
+  const ld = L.lead; L.secretKnown = P.year; P16(P).secrets++;
+  const text = `${L.n}의 ${ld.role} ${ld.name}에 대해 알게 되었다. ${L.secret.t}`;
+  const ch = yield { ask: '숨은 사정', text, who: ld, month: P.month, options: [['감싸 준다', '입을 다문다'], ['폭로한다', `${L.n}이 흔들린다`], ['약점으로 쥔다', '남몰래 한 일']] };
+  say(P, text, 'bond', P.month); say(P, `▸ ${['감싸 준다', '폭로한다', '약점으로 쥔다'][ch] || '감싸 준다'}`, 'pick', P.month);
+  meet(P, ld, '아는 사람');
+  if (ch === 1) { L.power -= 2; addFame(P, 80 + L.power * 20); ld.bond -= 40; if (!ld.rels.includes('원수')) ld.rels.push('원수'); say(P, `소문이 고을에 퍼졌다. ${J(L.n, '이가')} 흔들렸고 ${J(ld.name, '은는')} 나를 원수로 여겼다.`, 'ng', P.month); if (L.power <= 0) closeLocal(P, L, '숨은 사정이 드러난 뒤였다.'); }
+  else if (ch === 2) { P.fxWhy = `${ld.name}의 약점을 쥐어서`; yield* applyFx(P, ['shade+20', 'wealth+40'], ld, { n: `${ld.name}의 약점` }); P.fxWhy = null; say(P, `${J(ld.name, '이가')} 얼굴이 하얘져 다달이 은자를 보내기로 했다. 아는 사람은 둘뿐이다.`, 'muted', P.month); }
+  else { ld.bond += 15; say(P, `아무에게도 말하지 않았다. ${J(ld.name, '이가')} 그 사실을 알고 깊이 고개를 숙였다.`, 'ok', P.month); }
+}
+
+// 인물의 사연: 가까운 관계가 되면 지난날, 40%로 숨은 사정
+const PAST_RELS = ['스승', '벗', '의형제', '정인', '배우자', '제자', '수하', '은인', '맞수'];
+function giveStory(P, n) {
+  if (n.past || n.family || n.saga || n.legend || n.rels.some(r => ['아버지', '어머니', '자식', '가족', '형제자매'].includes(r))) return;
+  if (!n.rels.some(r => PAST_RELS.includes(r))) return;
+  const f = nearBigFac(P, n.home || P.place) || { n: '이름난 문파' };
+  const fl = s => s.replace(/\{f\}/g, f.n);
+  n.past = fl(pk(P, G.NPC_PAST || ['지난날을 말하지 않는다.'])); P16(P).pasts++;
+  if (G.NPC_SECRET && P.R() < 0.4) { const s = pk(P, G.NPC_SECRET); n.secret = { k: s.k, t: fl(s.t), f: f.id }; }
+}
+// 숨은 사정이 드러난다(호감 30 이상, 해마다 8%, 한 해에 한 사람)
+function* secretEvent(P, n) {
+  const s = n.secret; s.shown = P.year; P16(P).secrets++;
+  const head = `${J(n.name, '이가')} 털어놓았다. ${s.t}`;
+  const opts = {
+    '쫓기는 몸': [['숨겨 준다', '쫓는 자들과 부딪칠 수 있다'], ['넘긴다', '사례가 걸려 있다']],
+    파문: [['감싸 준다', ''], ['가지고 나온 것을 돌려주러 함께 간다', '그 문파의 평판'], ['비급을 나눠 달라 한다', '사이가 멀어진다']],
+    '숨은 고수': [['가르침을 청한다', ''], ['모른 척한다', '']],
+    끄나풀: [['감싸 준다', ''], ['넘긴다', '정파에 알린다'], ['거꾸로 이용한다', '남몰래 한 일']],
+    '세가 자제': [['집으로 돌려보낸다', '사례가 올 것이다'], ['곁에 붙잡는다', '그 세가와 틀어진다']],
+    빚: [['대신 갚아 준다', '큰돈'], ['빚쟁이를 친다', '싸움'], ['모른 척한다', '']],
+    병: [['약을 구하러 다닌다', '돈과 학식'], ['곁을 지킨다', '']],
+    '잃은 아이': [['함께 찾아 나선다', '수읽기'], ['위로만 한다', '']],
+  }[s.k] || [['감싸 준다', ''], ['모른 척한다', '']];
+  const ch = yield { ask: '털어놓은 사정', text: head, who: n, month: P.month, options: opts };
+  say(P, head, 'bond', P.month); say(P, `▸ ${(opts[ch] || opts[0])[0]}`, 'pick', P.month);
+  const c = Number.isInteger(ch) && opts[ch] ? ch : 0;
+  if (s.k === '쫓기는 몸') {
+    if (c === 0) { const h = makeNpc(P, '쫓아온 추격자', [0, 1]); say(P, `며칠 뒤 ${J(n.name, '을를')} 쫓는 자들이 문을 두드렸다.`, 'act', P.month); const r = yield* fightAsk(P, h, '추격자', { lethal: true }); if (P.alive && r.win) { n.bond += 20; say(P, `${J(n.name, '이가')} 처음으로 본명을 말해 주었다.`, 'ok', P.month); } }
+    else { n.bond -= 50; n.rels = n.rels.filter(r => !PAST_RELS.includes(r)).concat('원수'); P.wealth += 40; say(P, `${J(n.name, '을를')} 넘기고 사례 ${money(40)}을 받았다. 끌려가는 눈이 나를 보았다.`, 'ng', P.month); }
+  } else if (s.k === '파문') {
+    if (c === 0) { n.bond += 15; say(P, '지난 일은 묻지 않기로 했다.', 'ok', P.month); }
+    else if (c === 1) { const f = facDef(s.f); n.bond -= 5; addFame(P, 80); if (f) repAdd(P, f.id, 10); say(P, `${f ? f.n : '그 문파'}의 산문에 가져간 것을 돌려주었다. ${J(n.name, '은는')} 끝내 산문 안으로 들어가지 못했다.`, 'muted', P.month); }
+    else { n.bond -= 15; giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${n.name}이 가지고 나온 비급으로`); say(P, `${J(n.name, '이가')} 마지못해 비급을 펼쳐 보였다. 그 뒤로 말수가 줄었다.`, 'muted', P.month); }
+  } else if (s.k === '숨은 고수') {
+    n.realm = Math.min(7, n.realm + 2); n.shown = n.realm; n.g = COMMON_GRADE[n.realm];
+    if (c === 0 && n.realm > P.realm) { P.trigger = Math.max(P.trigger || 0, 1); giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${n.name}에게서 배웠다`); n.bond += 10; say(P, `${J(n.name, '은는')} ${REALMS[n.realm]}의 고수였다. 몇 수를 짚어 주었다.`, 'ok', P.month); }
+    else say(P, `${J(n.name, '은는')} ${REALMS[n.realm]}의 고수였다. 그 뒤로도 둘 사이는 전과 같았다.`, 'muted', P.month);
+  } else if (s.k === '끄나풀') {
+    if (c === 0) { n.bond += 10; say(P, '모른 척하기로 했다. 그 일을 아는 사람은 둘뿐이다.', 'muted', P.month); }
+    else if (c === 1) { n.alive = false; n.died = P.year; addFame(P, 150); say(P, `${J(n.name, '을를')} 정파에 넘겼다. 다시는 볼 수 없었다.`, 'ng', P.month); }
+    else { P.fxWhy = `${n.name}을 거꾸로 이용해서`; yield* applyFx(P, ['shade+15', 'rumor:any'], n, { n: '끄나풀을 이중 첩자로' }); P.fxWhy = null; say(P, `${J(n.name, '을를')} 통해 마교 쪽에 거짓 소식을 흘리기 시작했다.`, 'muted', P.month); }
+  } else if (s.k === '세가 자제') {
+    if (c === 0) { P.wealth += 100; n.home = nearPlace(P, 140); say(P, `${J(n.name, '은는')} 집으로 돌아갔다. 얼마 뒤 그 세가에서 사례 ${money(100)}이 왔다.`, 'ok', P.month); }
+    else { n.bond += 20; const cl = nearBigFac(P, P.place, f => f.lad === 'clan'); if (cl) repAdd(P, cl.id, -20); say(P, `${J(n.name, '을를')} 곁에 두었다. ${cl ? cl.n : '그 세가'}에서 사람을 풀어 찾는다는 말이 들렸다.`, 'muted', P.month); }
+  } else if (s.k === '빚') {
+    if (c === 0) { const amt = Math.min(P.wealth, 60 + Math.floor(P.R() * 120)); P.wealth -= amt; n.bond += 25; say(P, `${money(amt)}을 내 빚을 막았다. ${J(n.name, '이가')} 아무 말 못 하고 울었다.`, 'ok', P.month); }
+    else if (c === 1) { const h = makeNpc(P, '빚쟁이 패거리 두목', [-1, 0]); const r = yield* fightAsk(P, h, '빚쟁이', {}); if (P.alive && r.win) { n.bond += 15; say(P, '빚쟁이들이 장부를 찢고 물러갔다.', 'ok', P.month); } }
+    else { n.bond -= 20; say(P, '모른 척했다. 그 뒤로 둘 사이가 서먹해졌다.', 'muted', P.month); }
+  } else if (s.k === '병') {
+    if (c === 0) { const cost = Math.min(P.wealth, 50); P.wealth -= cost; if (check(P, '학식', 50).ok) { n.bond += 20; n.dieBy = null; say(P, `약을 구해 와 달였다. ${J(n.name, '이가')} 다시 일어났다.`, 'ok', P.month); } else { n.bond += 10; n.dieBy = P.year + 1 + Math.floor(P.R() * 3); say(P, '약을 구했지만 병을 이기지는 못할 것 같았다.', 'muted', P.month); } }
+    else { n.bond += 20; n.dieBy = P.year + 1 + Math.floor(P.R() * 3); say(P, `남은 해를 ${J(n.name, '과와')} 함께 보내기로 했다.`, 'bond', P.month); }
+  } else if (s.k === '잃은 아이') {
+    if (c === 0 && check(P, '수읽기', 55).ok) { n.bond += 25; addFame(P, 30); say(P, `세 고을을 뒤진 끝에 그 아이를 찾았다. ${J(n.name, '이가')} 아이를 끌어안고 오래 울었다.`, 'big', P.month); }
+    else { n.bond += 10; say(P, c === 0 ? '함께 찾아다녔지만 흔적이 끊겼다.' : '아무 말 없이 곁에 앉아 있었다.', 'muted', P.month); }
+  }
+}
+// 해마다 1월 인물 쪽: 사연 붙이기, 숨은 사정 드러남, 병으로 정해진 해
+function* storyYear(P) {
+  let shown = false;
+  for (const n of P.bonds) {
+    if (!n.alive) continue;
+    if (!n.past) giveStory(P, n);
+    if (n.dieBy && P.year >= n.dieBy) { n.alive = false; n.died = P.year; say(P, `병을 숨기고 있던 ${J(n.name, '이가')} 끝내 세상을 떠났다.`, 'big'); continue; }
+    if (!shown && n.secret && !n.secret.shown && n.bond >= 30 && P.R() < 0.08) { shown = true; know(P, n); yield* secretEvent(P, n); if (!P.alive) return; }
+  }
+}
+
+// 두 얼굴: 남몰래 한 일(shade), 목격자, 드러남, 칭호
+function addShade(P, v, t, npc) {
+  P.shade = (P.shade || 0) + v; P.shadeTotal = (P.shadeTotal || 0) + v;
+  (P.shadeDeeds = P.shadeDeeds || []).push(t ? t.n : '남몰래 한 일');
+  (P.fxNotes || (P.fxNotes = [])).push({ k: '남몰래 한 일', v: `${t ? t.n : '이 일'}은 아무도 모른다`, good: false });
+  if (P.R() < 0.25) {
+    const w = makeNpc(P, pk(P, ['그날 밤의 점소이', '지나가던 행상', '문밖의 거지', '심부름하던 아이', '창 너머의 하녀']), [-3, -1], { band: [0, 1] });
+    fleshOut(P, w); if (/아이/.test(w.role)) w.age = 14; meet(P, w, '아는 사람'); w.witness = P.year; P16(P).witness++;
+    addHook(P, { k: '협박', n: w, due: P.year + 2 + Math.floor(P.R() * 4), why: t ? `「${t.n}」` : '남몰래 한 일' });
+  }
+}
+function exposeShade(P, how) {
+  const v = P.shade || 0; if (!v) return;
+  P.shade = 0; P.shadeShown = (P.shadeShown || 0) + v; P.flags.unmasked = P.year; P16(P).exposed++;
+  if (v >= 60) P.flags.bigExposed = P.year;
+  const lostF = Math.round(P.fame * 0.3); P.fame -= lostF; P.fameMax = Math.max(P.fameMax * 0.7, P.fame);
+  addFame(P, v * 30, 'infamy');
+  const deeds = (P.shadeDeeds || []).slice(-3).map(x => `「${x}」`).join(', ');
+  say(P, `${how || '숨겨 온 일이 드러났다.'} ${deeds}의 일이 강호에 돌았다. 우러러보던 눈들이 등을 돌렸다.`, 'big');
+  P.events.push(`${P.age}세에 남몰래 한 일이 드러났다`);
+  P.shadeDeeds = [];
+  // 드러난 일로는 더 협박할 거리가 없다
+  P.hooks = (P.hooks || []).filter(h => h.k !== '협박'); for (const b of P.bonds) b.witness = null;
+  if (P.member && facDef(P.member.fid).t === '정') expel(P, '뒤로 한 일이 드러나');
+}
+function* shadeYear(P) {
+  if (P.shade > 0) {
+    const wit = P.bonds.filter(b => b.alive && b.witness).length;
+    if (P.R() < 0.03 + wit * 0.07) exposeShade(P, wit ? '입을 막지 못한 사람이 있었다.' : '세상에 비밀은 없었다.');
+  }
+  if (!P.flags.daehyup && stageOf(P.fame) >= 3 && P.align >= 40 && (P.deeds.협행 || 0) >= 5 && !(P.shade > 0)) {
+    P.flags.daehyup = P.year; say(P, '강호가 그를 <b>대협</b>이라 부르기 시작했다. 어려운 일이 생기면 사람들이 먼저 그의 문을 두드린다.', 'big'); P.events.push(`${P.age}세에 대협이라 불렸다`);
+  }
+  if (!P.flags.gongjeok && stageOf(P.infamy) >= 3 && (P.align <= -40 || P.flags.bigExposed)) {
+    P.flags.gongjeok = P.year; say(P, '무림맹이 그를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big'); P.events.push(`${P.age}세에 무림공적이 되었다`);
+    for (const f of G.FACTIONS) if (f.t === '정') repAdd(P, f.id, -40);
+  }
+  if (P.flags.gongjeok && P.age >= 16 && P.R() < 0.5) {
+    const h = makeNpc(P, '무림맹 추살대주', [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); h.t = '정'; h.men = 5 + Math.floor(P.R() * 20);
+    say(P, `무림맹의 추살대가 ${atText(P)}까지 쫓아왔다.`, 'ng');
+    yield* fightAsk(P, h, '추살대', { lethal: true });
+  }
+}
+// 협박: 목격자가 몇 해 뒤 돈을 요구한다
+function* blackmail(P, h, mo) {
+  const w = h.n; if (!w || w.alive === false || !(P.shade > 0)) return;
+  const fee = 30 + Math.round(P.wealth * 0.1);
+  const text = `${w.role} ${J(w.name, '이가')} 찾아왔다. ${h.why} 때 일을 다 안다고 한다. 입을 다무는 값으로 ${money(fee)}을 달라 한다.`;
+  const ch = yield { ask: '협박', text, who: w, month: mo, options: [['돈을 준다', money(fee)], ['입을 막는다', '남몰래 한 일이 늘어난다'], ['털어놓는다', '드러난다']] };
+  say(P, text, 'ng', mo); say(P, `▸ ${['돈을 준다', '입을 막는다', '털어놓는다'][ch] || '돈을 준다'}`, 'pick', mo);
+  if (ch === 1) { w.alive = false; w.died = P.year; say(P, `${J(w.name, '은는')} 그 뒤로 다시 보이지 않았다.`, 'muted', mo); P.fxWhy = '목격자의 입을 막아서'; addShade(P, 30, { n: '목격자의 입을 막은 일' }); P.fxWhy = null; }
+  else if (ch === 2) exposeShade(P, '스스로 털어놓았다.');
+  else { const paid = Math.min(fee, P.wealth); P.wealth -= paid; say(P, `${money(paid)}을 건넸다. ${J(w.name, '은는')} 웃으며 돌아갔다.`, 'muted', mo); if (P.R() < 0.4) addHook(P, { k: '협박', n: w, due: P.year + 2 + Math.floor(P.R() * 3), why: h.why }); else w.witness = null; }
+}
+
+// 경지의 체감: 처음 오른 경지에 세상이 한 번 반응한다
+function* realmReaction(P, r) {
+  P16(P).react++;
+  if (r === 2) { say(P, pk(P, ['고을 왈패들이 길을 비켰다. 이류 무사를 알아보는 눈은 그들이 제일 빠르다.', '장터의 건달들이 먼저 고개를 숙였다. 걸음걸이가 달라졌다는 것을 그들이 먼저 알았다.']), 'muted'); return; }
+  if (r === 3) {
+    const L = pk(P, localsOf(P).filter(x => x.alive).concat([null]));
+    if (!L) { say(P, '이 고을에서 일류 무사를 모르는 척하는 사람은 없었다.', 'muted'); return; }
+    const ld = leadOf(P, L); localIntro(P, L); meet(P, ld); know(P, ld);
+    const g = temperOf(P, ld);
+    if (g === '오만') { say(P, `${L.n}의 ${ld.role} ${J(ld.name, '이가')} 새로 난 일류 고수를 그냥 둘 수 없다며 비무를 청해 왔다.`, 'act'); const x = yield* fightAsk(P, ld, '군소 세력 우두머리의 도전', { spar: true }); if (x.win) { addFame(P, 60); ld.bond += 5; } }
+    else if (g === '탐') { const ch = yield { ask: `${L.n}의 제안`, text: `${L.n}의 ${ld.role} ${J(ld.name, '이가')} 은자 상자를 들고 왔다. 일이 생기면 뒤를 봐 달라 한다.`, who: ld, options: [['받는다', '남몰래 한 일'], ['돌려보낸다', '']] }; if (ch === 0) { P.wealth += 50; ld.bond += 10; addShade(P, 10, { n: `${L.n}의 은자 상자` }); say(P, `${L.n}의 은자를 받았다. 아무도 모르는 일이다.`, 'muted'); } else { ld.bond -= 5; say(P, `${L.n}의 은자 상자를 돌려보냈다.`, 'muted'); } }
+    else { ld.bond += 10; say(P, `${L.n}의 ${ld.role} ${J(ld.name, '이가')} 술 한 동이를 들고 인사하러 왔다. 이 고을에 일류 고수가 났다는 말이 벌써 돌았다.`, 'bond'); }
+    return;
+  }
+  if (r === 4) {
+    const f = nearBigFac(P, P.place, x => sideOk(P, x) && !(P.member && P.member.fid === x.id));
+    if (!f) { say(P, '절정의 기척은 숨겨지지 않았다. 가까운 세력들이 사람을 풀어 뒤를 캐기 시작했다.', 'muted'); return; }
+    const ch = yield { ask: `${f.n}의 사자`, text: `${J(f.n, '이가')} 사람을 보내왔다. 차 한 잔을 청하며 앞으로 어디에 설 것인지 은근히 떠본다.`, options: [['차를 대접하며 웃어넘긴다', `${f.n}과 가까워진다`], ['돌려보낸다', '']] };
+    say(P, `${J(f.n, '이가')} 사람을 보내왔다. 절정에 오른 이가 어디에 설 것인지 떠보러 온 것이다.`, 'act');
+    if (ch === 0) { repAdd(P, f.id, 10); say(P, `${f.n}의 사자를 정중히 대접해 보냈다. 그 뒤로 ${f.n}의 사람들이 나를 선배라 불렀다.`, 'ok'); } else { repAdd(P, f.id, -5); say(P, `${f.n}의 사자를 돌려보냈다. 견제하는 눈길이 하나 늘었다.`, 'muted'); }
+    return;
+  }
+  say(P, `${REALMS[r]}에 이른 이가 났다는 소문이 천하에 돌았다.`, 'world');
+  for (const b of P.bonds.filter(b => b.alive && (b.rels.includes('맞수') || b.rels.includes('원수'))).slice(0, 2)) {
+    if (b.rels.includes('원수')) { say(P, `원수 ${J(b.name, '이가')} 그 소식을 듣고 종적을 감췄다.`, 'muted'); b.home = nearPlace(P, 300); }
+    else { b.bond += 5; say(P, `맞수 ${J(b.name, '이가')} 그 소식을 듣고 폐관에 들었다고 한다.`, 'muted'); }
+  }
+}
+
 // ---------- 엔딩(9단계, 개정 2) ----------
 const LEADER_END = { sect: '장문인', clan: '가주', league: '무림맹주', demon: '천마', bandit: '녹림왕', beggar: '개방 방주', info: '하오문주', assassin: '살막주', guard: '지휘사', escort: '국주', shadow: '흑막의 수뇌' };
 function ending(P) {
@@ -4381,12 +4720,16 @@ function ending(P) {
     ['地', '초절정 고수', P.peak >= 5],
     ['地', '명진강호', P.fameMax >= 5e5],
     ['地', '대마두', P.infamyMax >= 5e5],
+    ['地', '대협', P.flags.daehyup && !P.flags.unmasked],
+    ['地', '무림공적', !!P.flags.gongjeok],
     ['地', '협객', (P.deeds.협행 || 0) >= 10 && P.fameMax >= 5e4],
     ['地', '명검의 주인', P.weapon >= 3],
     ['玄', '천하를 누빈 자', P.regions.size >= 15],
     ...careers.filter(c => careerFrame(c).rungs === 6).map(c => ['地', c.lad[4], rungTop(c.id) >= 4]),
     ...careers.filter(c => careerFrame(c).rungs === 5).map(c => ['地', c.lad[4], rungTop(c.id) >= 4]),
     ['地', '진사', rungTop('scholar') >= 5],
+    ['玄', '가면을 쓴 대협', !P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
+    ['玄', '가면이 벗겨진 자', !!P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
     ['玄', '절정 고수', P.peak >= 4],
     ['玄', '작은 세력의 주인', !!P.force],
     ['玄', '수하를 거느린 자', (P.men || 0) + (P.force ? P.force.men : 0) >= 50],
@@ -4417,7 +4760,7 @@ function ending(P) {
   return { grade: r[0], name: r[1] };
 }
 LIFE.ending = ending;
-LIFE.ENDING_COUNT = 90;
+LIFE.ENDING_COUNT = 94;
 const BASE_ACHS = ['첫걸음', '벽을 넘다', '늦깎이', '소년고수', '대성', '박학', '신공', '갑자', '둔재의 노력', '약골의 집념', '무공 없이 백 세', '주화입마를 넘다',
   '첫 승', '하극상', '백전노장', '숨은 고수를 만나다', '동귀어진', '용봉지회 입상', '용봉지회 우승', '고을 비무대회 입상', '고을 비무대회 우승', '무림대회 입상', '무림대회 우승', '천하제일 비무', '천하제일 비무대회 우승', '혈겁의 생존자',
   '사부님', '청출어람', '결의형제', '원수를 갚다', '백년해로', '다복', '사제의 연', '배신당하다',
@@ -4503,7 +4846,9 @@ LIFE.init = function () {
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
   LIFE.TPL_KIN_DONE = false;
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || []);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.FACEBOOK || [], G.QIBOOK || []);
+  // 여러 사건이 같은 선택지 객체를 나눠 쓴다(예: 공용 '지나친다'). 결과 이야기가 서로 덮이지 않게 사건마다 복사한다
+  for (const t of LIFE.TPL) if (t && t.ch) t.ch = t.ch.map(c => Object.assign({}, c));
   // 결과 이야기 덧입히기(data/outcomes.js): 선택마다 r(변주), base(효과 바꿈), 사건마다 add(선택 추가)
   for (const [id, o] of Object.entries(G.OUTCOMES || {})) {
     const tp = LIFE.TPL.find(x => x.id === id); if (!tp || tp._ov) continue; tp._ov = true;

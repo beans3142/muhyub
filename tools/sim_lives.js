@@ -4,7 +4,7 @@
 //   --log    첫 생의 기록을 출력한다.
 global.window = global;
 const path = require('path');
-for (const f of ['factions', 'places', 'regions', 'names', 'anchors', 'traits', 'traits_life', 'traits_compat', 'traits_more', 'outcomes', 'outcomes_b1', 'outcomes_b2', 'outcomes_b3', 'outcomes_b4', 'outcomes_b5', 'outcomes_b6', 'outcomes_b7', 'outcomes_b8', 'outcomes_b9', 'outcomes_b10', 'outcomes_b11', 'outcomes_b12', 'clichebook', 'arts', 'careers', 'origins', 'items', 'eventbook', 'lifebook', 'murimbook', 'murimbook2', 'factionbook', 'murimbook3', 'murimbook4', 'birthbook', 'origins_more', 'sagabook', 'traits_story', 'murimbook5', 'murimbook6', 'genrebook', 'scopebook', 'events', 'starts', 'canon', 'named'])
+for (const f of ['factions', 'places', 'regions', 'names', 'anchors', 'traits', 'traits_life', 'traits_compat', 'traits_more', 'outcomes', 'outcomes_b1', 'outcomes_b2', 'outcomes_b3', 'outcomes_b4', 'outcomes_b5', 'outcomes_b6', 'outcomes_b7', 'outcomes_b8', 'outcomes_b9', 'outcomes_b10', 'outcomes_b11', 'outcomes_b12', 'clichebook', 'arts', 'careers', 'origins', 'items', 'eventbook', 'lifebook', 'murimbook', 'murimbook2', 'factionbook', 'murimbook3', 'murimbook4', 'birthbook', 'origins_more', 'sagabook', 'traits_story', 'murimbook5', 'murimbook6', 'genrebook', 'scopebook', 'localbook', 'events', 'starts', 'canon', 'named'])
   require(path.join(__dirname, '..', 'data', f + '.js'));
 require(path.join(__dirname, '..', 'engine', 'world.js'));
 require(path.join(__dirname, '..', 'engine', 'life.js'));

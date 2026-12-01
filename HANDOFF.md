@@ -1,6 +1,6 @@
 # 인수인계 — 강호 천만 분의 일
 
-갱신 2026-12-01(14~16단계: 정합성, 유기성, 세력과 사연 진행 중 — 5-10~5-12). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
+갱신 2026-12-01(14~16단계: 정합성, 유기성, 세력과 사연·두 얼굴 완료, 결과 이야기 전수 — 5-10~5-13). 폴더 `D:\univ\muhyub`. git 저장소 https://github.com/beans3142/muhyub (브랜치 `main` 하나).
 
 **배포.** `node tools/stamp.js`로 스크립트 캐시 버전을 바꾼 뒤 `main`에 커밋하고 push한다(Pages가 max-age=600이라 버전을 안 바꾸면 새 index.html이 옛 engine/life.js를 불러 화면이 깨질 수 있다). 빌드 단계도, 브랜치 전략도 없다(사용자 결정: `main`에 바로 올린다). GitHub Pages가 `main` 루트를 그대로 내보내고(https://beans3142.github.io/muhyub/), daehoon.games의 Vercel 프로젝트가 `/muhyub` 경로를 이 Pages로 넘겨준다(https://daehoon.games/muhyub). 두 주소는 같은 파일을 보여 주며 push 뒤 보통 1~2분 안에 바뀐다. 확인은 `curl -sI https://daehoon.games/muhyub`의 `ETag`가 `curl -sI https://beans3142.github.io/muhyub/`와 같은지 본다. daehoon.games 루트는 다른 앱(Vercel)이라 건드리지 않는다.
 
@@ -173,33 +173,46 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 - 숙명: 생마다 28%(출신 배율로 최대 60%), 진행 중 이름 숨김, 결말까지 간 생만 엔딩에 공개.
 - 검산: `node tools/check_coherence.js 300 --samples`의 마지막 두 줄(숙명·떡밥·능력·죽은 부모·스승 경로).
 
-### 5-12. 세력과 사람의 사연, 두 얼굴 — 진행 중 (2026-12-01, `docs/p16-stories.md`)
+### 5-12. 세력과 사람의 사연, 두 얼굴 — 완료 (2026-12-01, `docs/p16-stories.md`)
 
 사용자 요청(2026-12-01): 15단계 4장(경지의 체감, 내공 성질, 군소 세력, 할 수 있는 것)을 이어서 하되, 핵심은 "더 다양한 세력과 사연 이야기가 잘 보여야 한다", 그리고 "무림 공적이 될 수도, 대협이 될 수도, 대협인 척하며 뒤로 이상한 짓을 하는 사람이 될 수도" 있어야 한다.
 
-**상태.** 설계 문서와 데이터만 있다. 엔진 연결은 하지 않았다(`engine/life.js`는 이 작업으로 바뀐 줄이 없다). `data/localbook.js`는 `index.html`·`tools/sim_lives.js`에서 아직 로드하지 않으므로 지금 게임에 영향이 없다.
+**상태.** 설계(`docs/p16-stories.md`)와 데이터(`data/localbook.js`)를 엔진에 연결했다. 남은 일 1~9단계를 모두 했다. `data/localbook.js`는 `index.html`(scopebook 뒤)과 `tools/sim_lives.js`에서 로드한다. 엔진 코드는 `engine/life.js`의 「16단계」 블록(엔딩 절 바로 앞)에 모았고, 기존 함수에는 연결 줄만 넣었다.
 
-| 파일 | 상태 |
+| 단계 | 구현 |
 |---|---|
-| `docs/p16-stories.md` | 완료. 진단, 규칙 2-1~2-5, 검산 항목 |
-| `data/localbook.js` | 완료. `LOCAL_KINDS`(8종: 무관·표국·산채·방회·상회·전장·의방·소문파, 역할 정규식 `role`·우두머리 `leadRe`·지형 `seats`·경지 폭 `band`), `LOCAL_WORDS`, `LOCAL_PAST`(종류별 내력), `LOCAL_STATE`(한창·기울어감·빚·후계·뒷배), `LOCAL_SECRET`(우두머리 비밀 6), `NPC_PAST`(지난날 20), `NPC_SECRET`(숨은 사정 8), `FACEBOOK`(src `가면` 8개, 효과 `shade+N`, 선택지 `need: 'men>=3'`), `QIBOOK`(src `상태` 6개, `need.cond`로 `yy:음`·`yy:양`·`ma>=25`) |
-| 엔진 연결 | 안 함. 아래 순서대로 |
+| 1 로드 | `LIFE.TPL`에 `G.FACEBOOK`(src `가면` 8)·`G.QIBOOK`(src `상태` 6). `tplOk`는 이미 `need.cond`를 보고 있었다. 14개 사건의 결과 이야기는 `data/localbook.js` 끝에 썼다(`list_missing_outcomes` 0 유지). 가면 사건은 `max: 1`(한 생에 한 번) |
+| 2 군소 세력 | `localsOf(P, region)`: 지역(`P.region`, 24개 성 단위)을 처음 볼 때 종류가 겹치지 않게 셋. 근거지는 그 지역 지명 중 `seats`에 맞는 곳. 이름 `LOCAL_WORDS+suf`(의방·상회는 반쯤 `성씨+씨 상회`), `{f}`는 근처 큰 세력, `{backer}`는 `placeBacker` 또는 근처 사파. 우두머리는 `localLeader`(`band`, 35~64세, `org`·`local`·`home`·`t`). 둘을 앙숙으로. 처음 만날 때 `localIntro`가 소개 줄(cls `intro`) |
+| 3 이름 없는 역할 | `runTpl`에서 새로 만든 상대(`!known && !org && !local`)를 `localize`: 역할이 `leadRe`이고 그 세력 `role`에도 맞거나 우두머리 직함을 품으면 **그 세력의 우두머리 객체**를 돌려준다(다시 만나면 같은 사람). 아니면 `org`·`local`만 붙인다. 14세 미만·아이 역할은 제외. 사건 글의 `{who}`는 `세력명 역할 이름`. 도장 깨기(`dojo`, 일류 아래)는 이 지역 무관이 있으면 그 우두머리와 겨룬다 |
+| 4 흥망 | `afterFightHooks` → `localHit`(이기면 힘 −1, 우두머리 −2, `L.hit`). `bond+`는 `localHelp`(호감 +5). 1월 `localYear`: 형편별 오르내림, 힘 0이면 `closeLocal`("네가 우두머리를 꺾은 지 N년, …"), `후계` 형편은 10%로 우두머리가 죽고 뒤를 잇는다, 앙숙 15% 칼부림(진 쪽 −2), 셋보다 적으면 20%로 새 세력. 칼부림·문 닫음 소식은 **소개된 세력만**, 다른 지역이면 `소식:`을 붙인다. 새로 연 세력은 내가 있는 지역만 |
+| 5 기회 | `localOffers`(opportunity에 1칸, 소개된 세력만): 앙숙을 쳐 달라는 청(우두머리 호감 10 이상·이류 이상), 기울어 가는 세력 거두기(내 세력·힘 1 이하 → `gainMen`, 우두머리는 수하로), 우두머리의 숨은 사정(호감 30 이상 또는 수소문 `local`) → 감싼다 / 폭로한다(힘 −2·명성·원수) / 약점으로 쥔다(`shade+20`) |
+| 6 인물 사연 | 1월 `storyYear`: 관계가 스승·벗·의형제·정인·배우자·제자·수하·은인·맞수면 `giveStory`(`NPC_PAST`, 40% `NPC_SECRET`, 가족 제외). `npcInfo`에 `사연`(알기 3단계)·`숨은 사정`(드러난 뒤). 호감 30 이상이면 해마다 8%(한 해 한 명)로 `secretEvent`, 종류별 선택은 HANDOFF 원안 그대로(병은 `n.dieBy`로 1~3년 뒤 떠남). 수소문 `past`(가까운 사람의 지난날)로 바로 드러나게 할 수 있다 |
+| 7 두 얼굴 | `applyFx`의 `shade+N` → `addShade`(`P.shade`·`P.shadeTotal`·`P.shadeDeeds`, 결과 카드에 "남몰래 한 일"), 25%로 목격자(인연 '아는 사람', `witness`)와 떡밥 `협박`(`NPC_HOOKS`에 추가, `blackmail`: 돈을 준다 / 입을 막는다 shade+30 / 털어놓는다). 1월 `shadeYear`: 드러날 확률 `0.03 + 살아 있는 목격자 × 0.07`, `exposeShade`는 shade×30 악명, 명성 30% 잃음, 정파 소속이면 `expel`, 남은 협박 떡밥과 목격자 표시를 지운다. `year()`가 20세·명성 1단계 이상이면 25%로 `가면` 사건. 칭호: 대협(명성 3단계·성향 40·협행 5·드러나지 않은 shade 0 → 무대 사건 35%→55%), 무림공적(악명 3단계이고 성향 −40 이하 또는 shade 60 이상이 드러남 → 정파 평판 −40, 추살대 해마다 50%). 엔딩 地 대협·地 무림공적, 玄 가면을 쓴 대협(드러나지 않음·shadeTotal 60·fameMax 5만), 玄 가면이 벗겨진 자(드러남·shadeTotal 60·fameMax 5만). `ENDING_COUNT` 94 |
+| 8 경지의 체감 | 돌파 줄 뒤 `P.flags.react<경지> = 다음 해`, 1월에 `realmReaction` 한 번: 이류 한 줄, 일류 이 지역 군소 세력 우두머리가 성정대로(오만=비무, 탐=은자 상자 받으면 shade+10, 그 밖=인사), 절정 가까운 내 편 큰 세력의 사자(대접 rep+10 / 돌려보냄 rep−5), 초절정 이상 천하 소문과 맞수·원수 소식 |
+| 9 검산 | `tools/check_coherence.js` 끝에 `[p16]` 네 줄과 표본(`leadClash`·`deadWho`·`deadLine`·`introDup`) |
 
-**남은 일(엔진, 순서대로).** 함수 이름은 제안이다.
+**기록을 읽고 고친 것(2026-12-01).** 한 생 기록 두 개(76세·56세)를 처음부터 끝까지 읽었다. 재현: 스크래치의 `dump.js`처럼 `LIFE.create({seed})`로 돌려 `P.log`를 모두 출력한다.
+- **공유된 선택지 객체**: 여러 사건 책이 같은 `'지나친다'` 객체를 나눠 써서, 결과 이야기(`c.r`)를 붙이면 마지막 사건의 이야기로 모두 덮였다(혼례 행렬을 지나쳤는데 "대회합에서 빠졌다"). `LIFE.init`에서 선택지를 사건마다 복사한 뒤 덧입힌다. 5-13 이전 b1~b7의 `rm_`·`rq_` 등도 같은 문제였다.
+- **죽은 스승 재등장**: `ms_master_dies`(스승의 임종)가 스승을 죽이지 않아 뒤에 찾아가고 싸우기까지 했다. 이제 죽는다. 숙명·전설 인물은 이 사건을 건너뛴다.
+- **사슬의 싸움 상대**: 「복수」 사슬이 독살당한 스승 본인과 싸웠다. `threadFoe`가 죽었거나 내 사람(`MY_SIDE`)이면 따로 원수를 세운다("○○를 해친 자는 □□이었다").
+- **수하가 적으로 재등장**: 싸움 사건이 아는 사람을 역할로 다시 부를 때 수하·제자·스승 등은 뺐다.
+- **아버지와 같은 이름**: 1% 생에서 주인공과 아버지 이름이 같았다. `makeNpc`가 주인공 이름과 같으면 다시 짓는다.
+- 데이터 문장: "옥에 갇힌 옥에 갇힌 농부"(`cb_sch_case`), "이름난 문파의 문파의 사범"(`cl_sect_trial`), `LOCAL_PAST`의 "할아버지"가 부모 문장 검사(`myKinIn`)에 걸려 고침.
+- 16단계 자체: 드러난 뒤에 같은 일로 협박이 오던 것, "대협이라 부르던 입들이"(대협이 아닌데), 소개 없는 세력의 칼부림·거두기 제안, 같은 가면 사건 반복(제자 공 가로채기 4번)을 고쳤다.
 
-1. 로드: `index.html`에 `data/localbook.js`를 엔진 앞에 넣고 `tools/sim_lives.js` 목록에도 넣는다(`tools/check_coherence.js`는 index.html을 읽으므로 자동). `LIFE.init`의 `LIFE.TPL` concat에 `G.FACEBOOK`, `G.QIBOOK`. `tplOk`에 `if (n.cond && !cond(P, n.cond)) return false;`(지금 `need.cond`를 보지 않는다).
-2. 군소 세력 `P.locals[region]`: `localsOf(P)`가 지역을 처음 볼 때 종류가 겹치지 않게 셋을 만든다(지역 안 지명 `p.t`가 `seats`에 맞는 종류만). 이름은 `LOCAL_WORDS + suf`(의방·상회는 반쯤 `성씨+씨 상회`), 우두머리는 `makeNpc(P, '${이름}의 ${lead}', [0,1], { band })`에 `fleshOut`, `org`·`local`·`home`·`t`를 채운다. `{f}`는 가까운 큰 세력, `{backer}`는 `placeBacker` 또는 가까운 사파 세력. 둘을 앙숙(`feud`)으로 묶는다. 처음 만날 때 소개 줄(cls `intro`): `이름(지역 what) — 내력 형편 ○○과 앙숙이다.`
-3. `runTpl`에서 `npc`를 새로 만들었고(`!known`, `!npc.org`) 역할이 어떤 군소 세력의 `role`·`leadRe`에 맞으면: 우두머리 역할이면 **그 세력의 우두머리 객체로 바꿔 넣고**(같은 고을에서 다시 만나면 같은 사람), 아니면 `npc.org = L.n; npc.local = L.id`. 도장 깨기(`doAction` dojo)의 `무관 관주`도 이 고을 무관 우두머리로.
-4. 흥망: `afterFightHooks`에서 `n.local`이면 이기면 `power −1`(우두머리면 −2), `L.hit = { y }`. 도움(`bond+`)이면 `L.rep +5`. 1월 `localYear`: 형편에 따른 오르내림, 힘 0이면 문 닫음(내가 친 지 5년 안이면 "네가 ○○를 꺾은 지 N년 만이다"), 앙숙끼리 15%로 칼부림, 셋보다 줄면 20%로 새 세력. 소식은 그 지역에 있거나 만난 세력만.
-5. 기회 `localOffers`(opportunity의 take에 하나): 앙숙을 쳐 달라는 청(호감 10 이상), 기울어 가는 세력 거두기(내 세력이 있고 힘 1 이하 → `men+`), 우두머리의 숨은 사정(호감 30 이상 또는 수소문 → 감싼다 / 폭로한다 / 약점으로 쥔다 `shade+20`).
-6. 인물 사연: `meet()`에서 관계가 스승·벗·의형제·정인·배우자·제자·수하·은인·맞수이고 `n.past`가 없으면 `NPC_PAST`, 40%로 `NPC_SECRET`. `LIFE.npcInfo`에 `사연`(알기 3단계부터)·`숨은 사정`(드러난 뒤) 행. `npcYear`에서 호감 30 이상이면 해마다 8%로 드러나는 사건(종류별 선택: 쫓기는 몸 → 숨겨 줌(추격자와 싸움)/넘김, 파문 → 감쌈/돌려주러 감/비급을 나눠 달라, 숨은 고수 → 경지 +2 공개와 전수, 끄나풀 → 감쌈/넘김/이중 첩자, 세가 자제 → 보냄/붙잡음, 빚 → 갚음/빚쟁이를 침/모른 척, 병 → 약을 구함/곁을 지킴, 잃은 아이 → 함께 찾음). 수소문 종류(`LEAD_KINDS`)에 `이 사람의 사연` 추가.
-7. 두 얼굴: `applyFx`에 `shade+N`(`P.shade`, `P.shadeTotal`, 사건 이름을 `P.shadeDeeds`에), 25%로 목격자 인연과 떡밥 `협박`(`NPC_HOOKS`에 추가, `hookEvent`: 돈을 준다 / 입을 막는다 shade+30 / 털어놓는다 → 드러남). 해마다 드러날 확률 `0.03 + 살아 있는 목격자 × 0.07`, 드러나면 shade × 30을 악명으로, 명성 30% 잃음, 정파 소속이면 `expel`. `year()`에 `가면` 사건을 명성 1단계 이상·20세 이상이면 25%로. 칭호: 대협(명성 3단계·성향 40 이상·협행 5회·드러나지 않은 shade 0), 무림공적(악명 3단계이고 성향 −40 이하이거나 큰 일이 드러남 → 정파 평판 −40, 추살대 해마다 50%). `ending()` 행: 地 대협, 地 무림공적, 玄 가면을 쓴 대협(드러나지 않음·shadeTotal 60 이상·fameMax 5만 이상), 玄 가면이 벗겨진 자.
-8. 경지의 체감: `trainYear`의 돌파 줄(`의 경지에 올랐다!`) 뒤 다음 해 한 번 `realmReaction`: 이류 한 줄, 일류 이 고을 군소 세력 우두머리가 성정대로 인사·도전·거래, 절정 가까운 큰 세력(내 편)의 사자, 초절정 이상 천하 소문과 맞수·원수 소식.
-9. 검산: `tools/check_coherence.js`에 p16 3장 지표. 끝나면 `check_story`·`check_event_branches`·`check_startup`·`check_scene`·`check_family_economy`·`check_portraits`·`sim_lives 1000`, 브라우저에서 콘솔 오류 확인, `node tools/stamp.js` 뒤 커밋·push.
+**검산(2026-12-01, 고친 뒤).** `check_story`(1000생)·`check_event_branches`(totalEvents 720)·`check_startup`·`check_scene`·`check_family_economy`·`check_portraits` 통과. `sim_lives 1000`: 地 2.0%, 玄 10.9%(고치기 전 같은 1000생 地 1.0%, 玄 10.5%), 요절 41.7%, 비명횡사 29.7%, 가면이 벗겨진 자 0.8%, 가면을 쓴 대협 0.3%. `node tools/check_coherence.js 300`: 군소 세력 생당 13.0개 생성, 소개된 세력 생당 1.75, 같은 우두머리 재회 19, 사연 붙은 인물 생당 4.6, 드러난 숨은 사정 97, 남몰래 한 일이 있는 생 44/300(30세 넘긴 생 100), 드러난 생 20, 목격자 27, 경지 체감 118. 어긋남 지표(같은 세력 다른 우두머리, 죽은 사람이 사건에 나옴, 죽은 사람이 산 사람처럼 나오는 줄, 같은 세력 소개 두 번, 죽은 부모 줄) 모두 0. `list_missing_outcomes` 0.
 
-**같은 폴더의 다른 세션.** "풍부한 데이터와 이벤트" 세션(`local_d25faac9-…`)이 `data/outcomes_b*.js`를 쓰고 있다. `engine/life.js`·`index.html`·`tools/sim_lives.js`는 한쪽이 쓰는 동안 다른 쪽이 손대지 않기로 했다(넘길 때 메시지로 "done <hash>"). 2026-12-01 인수인계 시점에 두 세션 모두 멈췄고(그쪽은 5-13, `90bc448`), 세 파일을 쓰는 세션은 없다. 16단계를 잇는 쪽이 바로 가져가면 된다. 두 세션이 다시 함께 돌면 위 규칙대로 넘겨받는다. 그쪽의 `outcomes_b2…b12`·`clichebook` 스크립트 태그와 `sim_lives` 항목을 지우지 않는다. 결과 변주(`pickOutcome`)는 내 부모 문장을 걸러 내므로 변주 맨 끝에 부모가 없는 기본 문장을 둔다.
+**브라우저.** 인앱 브라우저는 localhost 사이트 승인이 필요해 열지 못했다(사용자 부재). 대신 헤드리스 Chrome으로 확인했다: `chrome --headless=new --enable-logging=stderr --v=1 --virtual-time-budget=20000 --dump-dom file:///D:/univ/muhyub/index.html`의 `CONSOLE` 줄 0건(같은 방법으로 일부러 낸 오류는 잡힘을 확인), 데이터·엔진을 그대로 읽는 시험 페이지에서 40생 오류 없음. 실제 배포 주소에서 손으로 눌러 보는 확인은 하지 않았다.
 
-**작업 요령(이번에 겪은 것).** Bash 도구의 heredoc에 긴 JS를 넣으면 파싱이 깨질 때가 있다. 긴 코드는 Write로 스크래치 파일에 쓴 뒤 Python으로 삽입한다. 고치기 전과 비교할 때는 `git worktree add <scratch>/base HEAD`에 새 감사 스크립트를 복사해 돌린다(옛 엔진에 없는 함수는 감사 스크립트에서 대체 함수로 감싼다).
+**남은 것·확인하지 못한 것.**
+- 대협·무림공적은 명성·악명 3단계(50만)가 문턱이라 자동 진행 1000생에서 0번이다. 값을 강제로 넣은 시험에서는 칭호·추살대가 나온다. 문턱을 낮출지는 사용자 판단.
+- 군소 세력은 지역(성) 단위 셋이다. 같은 성 안 다른 고을에서도 같은 무관을 만난다. 소개 줄에 근거지 지명을 적어 어색함을 줄였을 뿐 고을 단위로 나누지는 않았다.
+- 자동 진행은 가면 선택지를 무작위로 고르므로 shade 생 비율(15%)은 실제 플레이어보다 높게 나올 것이다.
+- 숨은 사정 '원수 집안의 핏줄'(문서 2-2)은 데이터에 없어 넣지 않았다.
+
+**같은 폴더의 다른 세션.** 결과 이야기 세션(5-13)은 이 세션에서 함께 끝냈다(`outcomes_b8`~`b12`). `engine/life.js`·`index.html`·`tools/sim_lives.js`를 쓰는 세션은 이 작업 뒤 없다. 결과 변주(`pickOutcome`)는 내 부모 문장을 걸러 내므로 변주 맨 끝에 부모가 없는 기본 문장을 둔다.
+
+**작업 요령(이번에 겪은 것).** Bash 도구의 heredoc에 긴 JS를 넣으면 파싱이 깨질 때가 있다. 긴 코드는 Write로 스크래치 파일에 쓴 뒤 Python으로 삽입한다. 고치기 전과 비교할 때는 `git worktree add <scratch>/base HEAD`에 새 감사 스크립트를 복사해 돌린다.
 
 ### 5-13. 결과 이야기 전수 작성·클리셰 사건·요양과 자비 없는 싸움 (2026-12-01, 완료)
 
@@ -217,7 +230,7 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 
 **검산(2026-12-01, `git worktree add ../muhyub_verify HEAD`의 깨끗한 사본).** `check_story` 1000생 통과, `check_event_branches` 통과(totalEvents 706), `check_startup` 통과, `sim_lives 300` 정상(地 1.0%, 玄 14.7%).
 
-**남은 일.** 노출 가중 기준으로 결과 이야기가 실제 화면에 얼마나 뜨는지는 재지 않았다. 5-12의 `FACEBOOK`·`QIBOOK`이 엔진에 연결되면 그 14개 사건이 `list_missing_outcomes`에 새로 잡힌다.
+**남은 일.** 노출 가중 기준으로 결과 이야기가 실제 화면에 얼마나 뜨는지는 재지 않았다. 5-12의 `FACEBOOK`·`QIBOOK` 14개 사건은 엔진에 연결하면서 `data/localbook.js` 끝에 결과 이야기를 붙였다(목록 0 유지). 같은 작업에서 공유된 선택지 객체 때문에 결과 이야기가 서로 덮이던 문제를 `LIFE.init`에서 고쳤다(5-12).
 
 ## 6. 파일 지도
 
