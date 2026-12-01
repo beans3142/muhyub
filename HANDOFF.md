@@ -197,7 +197,7 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 8. 경지의 체감: `trainYear`의 돌파 줄(`의 경지에 올랐다!`) 뒤 다음 해 한 번 `realmReaction`: 이류 한 줄, 일류 이 고을 군소 세력 우두머리가 성정대로 인사·도전·거래, 절정 가까운 큰 세력(내 편)의 사자, 초절정 이상 천하 소문과 맞수·원수 소식.
 9. 검산: `tools/check_coherence.js`에 p16 3장 지표. 끝나면 `check_story`·`check_event_branches`·`check_startup`·`check_scene`·`check_family_economy`·`check_portraits`·`sim_lives 1000`, 브라우저에서 콘솔 오류 확인, `node tools/stamp.js` 뒤 커밋·push.
 
-**같은 폴더의 다른 세션.** "풍부한 데이터와 이벤트" 세션(`local_d25faac9-…`)이 `data/outcomes_b*.js`를 쓰고 있다. `engine/life.js`·`index.html`·`tools/sim_lives.js`는 한쪽이 쓰는 동안 다른 쪽이 손대지 않기로 했다(넘길 때 메시지로 "done <hash>"). 이번 인수인계 시점에 세 파일은 그 세션에 돌려줬다. 다시 엔진을 고치려면 먼저 그 세션에 요청한다. 그쪽의 `outcomes_b2…b12`·`clichebook` 스크립트 태그와 `sim_lives` 항목을 지우지 않는다. 결과 변주(`pickOutcome`)는 내 부모 문장을 걸러 내므로 변주 맨 끝에 부모가 없는 기본 문장을 둔다.
+**같은 폴더의 다른 세션.** "풍부한 데이터와 이벤트" 세션(`local_d25faac9-…`)이 `data/outcomes_b*.js`를 쓰고 있다. `engine/life.js`·`index.html`·`tools/sim_lives.js`는 한쪽이 쓰는 동안 다른 쪽이 손대지 않기로 했다(넘길 때 메시지로 "done <hash>"). 2026-12-01 인수인계 시점에 두 세션 모두 멈췄고(그쪽은 5-13, `90bc448`), 세 파일을 쓰는 세션은 없다. 16단계를 잇는 쪽이 바로 가져가면 된다. 두 세션이 다시 함께 돌면 위 규칙대로 넘겨받는다. 그쪽의 `outcomes_b2…b12`·`clichebook` 스크립트 태그와 `sim_lives` 항목을 지우지 않는다. 결과 변주(`pickOutcome`)는 내 부모 문장을 걸러 내므로 변주 맨 끝에 부모가 없는 기본 문장을 둔다.
 
 **작업 요령(이번에 겪은 것).** Bash 도구의 heredoc에 긴 JS를 넣으면 파싱이 깨질 때가 있다. 긴 코드는 Write로 스크래치 파일에 쓴 뒤 Python으로 삽입한다. 고치기 전과 비교할 때는 `git worktree add <scratch>/base HEAD`에 새 감사 스크립트를 복사해 돌린다(옛 엔진에 없는 함수는 감사 스크립트에서 대체 함수로 감싼다).
 
