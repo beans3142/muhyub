@@ -357,6 +357,7 @@ function npcName(P, sex, surname) {
 // 역할의 경지 폭 [최소, 최대](0 범인 … 7 현경). 맞는 것이 없으면 null(내 경지 기준만)
 const ROLE_BANDS = [
   // 14단계 2-5: 동네 무관·표국의 자리는 경지의 끝이 낮다
+  [/왈패|건달|골목대장/, [0, 2]],
   [/무관 관주/, [1, 3]],
   [/무관|노사부|사범|교두/, [1, 2]],
   [/국주/, [3, 4]],
@@ -676,9 +677,9 @@ const FAC_KIND = { sect: '문파', clan: '세가', league: '무림 연합', demo
 const FAC_SIDE = { 정: '정파', 사: '사파', 마: '마도', 암: '암중 세력', 관: '관부', 중: '중립' };
 function facIntroText(f) {
   const p = G.PLACES2[f.at], where = p ? `${p.n.startsWith(p.r) ? '' : p.r + ' '}${p.n}` : '강호';
-  const kind = f.lad === 'bandit' && /수로|수채|해사|동정/.test(f.n) ? '물길의 무리' : f.lad === 'bandit' ? '산채·도적의 무리' : FAC_KIND[f.lad] || '세력';
+  const kind = f.cat === '연합' ? '연합' : f.lad === 'bandit' && /수로|수채|해사|동정/.test(f.n) ? '수적' : f.lad === 'bandit' ? '도적 무리' : FAC_KIND[f.lad] || '세력';
   const d = (f.d || '').replace(/\.?$/, '.');
-  return `${f.n} — ${where}에 근거지를 둔 ${kind}(${FAC_SIDE[f.t] || f.t}). ${d}`;
+  return `${f.n}(${FAC_SIDE[f.t] || f.t} ${kind} · ${where}) — ${d}`;
 }
 function facIntro(P, t) {
   if (!LIFE.FAC_BY_LEN) return;
@@ -1329,6 +1330,8 @@ function tplOk(P, t) {
   if (n.fcat && !(P.member && [].concat(n.fcat).includes(facDef(P.member.fid).cat))) return false;
   if (n.lad && ladOf(P) !== n.lad) return false;
   if (n.nomember && P.member) return false;
+  if (n.side && !n.side.includes(sideOf(P))) return false;
+  if (n.force && !P.force) return false;
   if (n.noarts && P.arts.length) return false;
   const used = P.used[t.id] || 0;
   if (t.max != null && used >= t.max) return false;
@@ -1394,6 +1397,8 @@ const OUTCOME = {
   실패: ['뜻대로 되지 않았다.', '일이 꼬였다.', '헛물만 켰다.', '생각처럼 되지 않았다.', '손에 쥔 것 없이 돌아섰다.'],
   대실패: ['일이 크게 틀어졌다.', '최악으로 흘러갔다.', '하는 일마다 어긋났다.', '돌이킬 수 없이 틀어졌다.'],
 };
+// 문파 소속을 달 만한 역할(부호의 아들·하졸·탐관오리 같은 이에게 문파 딱지를 붙이지 않는다)
+const MARTIAL_ROLE = /무사|무인|검객|도객|제자|고수|낭인|살수|자객|사형|사매|사제|사저|도전자|복면|추격|추살|호법|당주|장로|마두|마교도|흑도|두목/;
 function* runTpl(P, t, month, extra = {}) {
   // 속사정은 한 번만 정하고, 조사와 실제 행동에서 같은 값을 쓴다.
   if (t.variants && t.variants.length) t = Object.assign({}, t, pk(P, t.variants));
@@ -1404,7 +1409,7 @@ function* runTpl(P, t, month, extra = {}) {
     const known = t.id === 'lf_parent_death' ? findKnown(P, b => b.rels.some(r => ['아버지', '어머니'].includes(r)) && !b.captive) : t.who.k === 'family' ? findKnown(P, b => b.rels.includes(t.who.rel) && !b.captive) : t.who.k !== 'new' && (t.who.k === 'known' || P.R() < 0.6) ? findKnown(P, b => (!t.who.rel || b.rels.includes(t.who.rel)) && (t.who.rel || b.role === t.who.r)) : null;
     npc = known || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d));
     // 숙적의 그림자(9-28): 소속이 있으면 싸움 상대가 숙적·적대 세력 사람일 때가 있다
-    if (npc && !known && P.member && !npc.org && t.ch.some(c => c.c === '싸움') && P.R() < 0.25) { const rv = rivalOf(P); if (rv) { npc.org = rv.n; npc.fid = rv.id; npc.rivalSect = true; } }
+    if (npc && !known && P.member && !npc.org && t.ch.some(c => c.c === '싸움') && MARTIAL_ROLE.test(npc.role || '') && P.R() < 0.25) { const rv = rivalOf(P); if (rv) { npc.org = rv.n; npc.fid = rv.id; npc.rivalSect = true; } }
     if (!npc && ['known', 'family'].includes(t.who.k)) return;
     if (t.who.rel && !npc.rels.includes(t.who.rel)) { const k = findKnown(P, b => b.rels.includes(t.who.rel)); if (k) npc = k; }
     per = perceive(P, npc);
@@ -1413,7 +1418,9 @@ function* runTpl(P, t, month, extra = {}) {
   if (npc) npc.known = true;
   const at = atText(P, t.at);
   if (npc && t.ch.some(c => c.c === '싸움') && /떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men) npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15));
-  const text = sceneOf(P, month, t.at) + fill(t.s, whoTxt, at) + senseScene(P, npc);
+  // 기감(氣感)은 싸움이 걸렸거나 낯선 무인을 만날 때만 붙인다. 식구의 임종에 '위험을 느낀다'가 붙지 않게
+  const sensed = npc && (t.ch.some(c => c.c === '싸움') || (!npc.family && !npc.known && MARTIAL_ROLE.test(npc.role || '')));
+  const text = sceneOf(P, month, t.at) + fill(t.s, whoTxt, at) + (sensed ? senseScene(P, npc) : '');
   // 선택지마다 조건(need: 조건 문법)이 있으면 맞을 때만 보인다(예: 수하가 있어야 '사람을 보낸다')
   const live = t.ch.map((c, i) => [c, i]).filter(([c]) => !c.need || cond(P, c.need, npc));
   const chs = live.map(x => x[0]);
@@ -2947,7 +2954,9 @@ function rivalOf(P) {
   const me = P.member && facDef(P.member.fid); if (!me) return null;
   const ids = (G.RIVALS || []).filter(p => p.includes(me.id)).map(p => p[0] === me.id ? p[1] : p[0]);
   const foes = { 정: ['사', '마'], 사: ['정'], 마: ['정'], 중: ['사'] }[me.t] || [];
-  const pool = ids.map(facDef).filter(Boolean).concat(G.FACTIONS.filter(f => foes.includes(f.t) && (f.prestige || 0) >= 1).sort(() => P.R() - 0.5).slice(0, 3));
+  // 14단계 2-4: 숙적 말고는 가까운 적대 세력만. 먼 땅의 세력 사람이 동네 장터에 나타나지 않게 한다
+  const here = G.PLACES2[P.place], dist = f => { const q = G.PLACES2[f.at]; return q && here ? Math.hypot(q.x - here.x, q.y - here.y) : 999; };
+  const pool = ids.map(facDef).filter(f => f && factionAlive(P, f.id) && dist(f) <= 300).concat(G.FACTIONS.filter(f => foes.includes(f.t) && (f.prestige || 0) >= 1 && factionAlive(P, f.id) && dist(f) <= 200));
   return pool.length ? pk(P, pool) : null;
 }
 function ruleBreak(P, kind, why) {
@@ -3044,7 +3053,8 @@ function visitReason(P, n) {
   const rel = n.rels;
   if (!['가족', '아버지', '어머니', '형제자매', '스승', '벗', '의형제', '제자', '정인', '배우자', '자식'].some(r => rel.includes(r))) return null;
   const since = P.year - (n.visited ?? n.met ?? P.year);
-  if (rel.includes('배우자') || (rel.includes('자식') && (n.age || 0) < 16)) return since >= 2 ? { home: true, t: '식구가 기다린다' } : null;
+  // 집은 배우자가 사는 곳 하나다. 배우자가 없으면 어린 자식이 있는 곳
+  if (rel.includes('배우자') || (rel.includes('자식') && (n.age || 0) < 16 && !(P.spouse && P.spouse.alive))) return since >= 2 ? { home: true, t: '식구가 기다린다' } : null;
   if (since < 3) return null;
   if (n.newsY >= P.year - 1 && n.newsK === 'wed') return { k: 'wed', t: '혼례 소식' };
   if (n.newsY >= P.year - 1 && n.newsK === 'rise') return { k: 'rise', t: '자리에 올랐다는 소식' };
@@ -3921,6 +3931,9 @@ function* year(P) {
   if (P.age >= 6 && P.R() < (P.age < 15 ? 0.6 : 0.3)) put(1 + Math.floor(P.R() * 12), 'life');
   if (P.age >= 15 && P.R() < 0.15) put(1 + Math.floor(P.R() * 12), 'state');
   if (P.age >= 16) { put(1 + Math.floor(P.R() * 12), 'meet'); put(1 + Math.floor(P.R() * 12), 'match'); }
+  // 14단계 2-6·2-7: 무대가 넓어지는 사건, 생업의 한 해
+  if (P.age >= 16 && (P.realm >= 1 || stageOf(Math.max(P.fame, P.infamy)) >= 1) && P.R() < 0.35) put(1 + Math.floor(P.R() * 12), 'scope');
+  if (P.career && P.age >= 14 && P.R() < (sch.cnt.생업 ? 0.8 : 0.35)) put(1 + Math.floor(P.R() * 12), 'career');
   if (P.age >= 10 && !closed) yield* rumorYear(P);
   if (closed && P.R() < 0.12) { const t = LIFE.TPL.find(x => x.id === 'st_deviation'); if (t && tplOk(P, t)) put0(1 + Math.floor(P.R() * 12), t); }
   const lv = rangeLevel(P);
@@ -3949,6 +3962,8 @@ function* year(P) {
       else if (f === 'state') { const t = pickTpl(P, '상태'); if (t) yield* runTpl(P, t, mo); }
       else if (f === 'meet') yield* meetSomeone(P);
       else if (f === 'match') yield* matchmaking(P);
+      else if (f === 'scope') { const t = pickTpl(P, '무대'); if (t) yield* runTpl(P, t, mo); }
+      else if (f === 'career') { const t = pickTpl(P, '생업'); if (t) yield* runTpl(P, t, mo); }
       if (!P.alive) return;
     }
     if (P.pendingTravel) { yield* travelStep(P); if (!P.alive) return; }
@@ -4007,7 +4022,7 @@ function* year(P) {
   if (!P.flags.hidden) { P.fame = Math.max(P.fameMax * 0.3, P.fame * 0.98); P.infamy = Math.max(P.infamyMax * 0.3, P.infamy * 0.99); }
   if (P.spouse && P.married && P.year - P.married >= 40) addAch(P, '백년해로');
   { const lv = loveOf(P); if (lv && lv.met < P.year) lv.bond -= 5; }
-  if (P.spouse && P.spouse.alive && !P.spouse.captive && !P.captivity && P.age >= 19 && P.age <= 45 && P.R() < 0.18) { P.kids++; const child = makeNpc(P, '자식', [0, 0], { band: [0, 0], sex: P.R() < 0.5 ? 'f' : 'm', martial: false, surname: P.sex === 'm' ? P.surname : (P.spouse.surname || surnameOf(P.spouse.name)) }); child.age = 0; child.family = true; child.home = P.place; child.bond = 55; meet(P, child, '자식'); child.rels.push('가족'); say(P, `자식 ${child.name}이 태어났다. (${P.kids}째)`, 'bond'); if (P.kids >= 5) addAch(P, '다복'); }
+  if (P.spouse && P.spouse.alive && !P.spouse.captive && !P.captivity && P.age >= 19 && P.age <= 45 && P.R() < 0.18) { P.kids++; const child = makeNpc(P, '자식', [0, 0], { band: [0, 0], sex: P.R() < 0.5 ? 'f' : 'm', martial: false, surname: P.sex === 'm' ? P.surname : (P.spouse.surname || surnameOf(P.spouse.name)) }); child.age = 0; child.family = true; child.home = (P.spouse && P.spouse.home) || P.place; child.bond = 55; meet(P, child, '자식'); child.rels.push('가족'); say(P, `자식 ${child.name}이 태어났다. (${P.kids}째)`, 'bond'); if (P.kids >= 5) addAch(P, '다복'); }
   if (stageOf(P.fame) >= 2 && P.R() < 0.15) gainMen(P, 1 + Math.floor(P.R() * 4), '이름을 듣고 찾아온 사람');
   if (P.real >= 900) addAch(P, '백전노장');
   if (P.flags.bloodYear && P.year > P.flags.bloodYear) { addAch(P, '혈겁의 생존자'); P.flags.bloodYear = null; }
@@ -4173,7 +4188,7 @@ LIFE.init = function () {
   if (LIFE.ready) return;
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || []);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || []);
   // 결과 이야기 덧입히기(data/outcomes.js): 선택마다 r(변주), base(효과 바꿈), 사건마다 add(선택 추가)
   for (const [id, o] of Object.entries(G.OUTCOMES || {})) {
     const tp = LIFE.TPL.find(x => x.id === id); if (!tp || tp._ov) continue; tp._ov = true;

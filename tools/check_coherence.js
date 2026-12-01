@@ -1,0 +1,113 @@
+// 삶의 정합성 검사: 소속과 맞지 않는 초빙, 나이와 맞지 않는 스승 찾기, 까닭 없는 이동,
+// 같은 세력만 반복 등장, 역할보다 높은 경지, 직업 특색, 활동 무대 확장을 N생으로 센다.
+// 실행: node tools/check_coherence.js [생 수] [--samples]
+global.window = global;
+const path = require('path');
+// 화면과 같은 데이터를 쓴다: index.html의 스크립트 목록을 그대로 읽는다
+const html = require('fs').readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', m[1]));
+const LIFE = global.LIFE; LIFE.init();
+const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 300), SAMPLES = args.includes('--samples');
+const G = global; const F = G.FACTIONS, byName = F.slice().sort((a, b) => b.n.length - a.n.length);
+const facIn = s => byName.find(f => s.includes(f.n));
+const facT = id => (F.find(f => f.id === id) || {}).t;
+const PERSONA = ['무학 정진', '무공과 생업', '생업 전념', '강호 유람', '협행'];
+// 성향끼리 손잡을 수 있는가: 정파는 사·마·암을, 사파·마교는 정파를 부르지 않는다
+const OK_SIDE = { 정: ['정', '중', '관'], 사: ['사', '중', '암'], 마: ['마', '사', '암'], 암: ['암', '사', '마', '중'], 관: ['관', '정', '중'], 중: ['정', '중', '사', '관'] };
+// 옛 엔진(14단계 전)에는 sideOf가 없어 같은 규칙으로 대신 센다
+const side = P => LIFE.sideOf ? LIFE.sideOf(P) : (() => { const m = P.member, t = m && facT(m.fid); if (t && m.kind !== '객경' && m.kind !== '속가') return t; return P.align <= -30 || P.career === 'thief' ? '사' : P.align >= 30 ? '정' : '중'; })();
+const RECRUIT_RE = /영입|초빙|객경|식객|사람이 왔다|입문 시험|속가 입문|용병/, SKIP_RE = /동맹/;
+
+const M = { orgSeen: 0, orgFar: 0, careerYears2: 0, careerEv: 0, tier: {}, discEv: 0, lives: 0, years: 0, offers: 0, badSide: 0, badRank: 0, seekOld: 0, seekAll: 0, visits: 0, visitEmpty: 0, fac: {}, facLife: [], topShare: [], npcOver: 0, npcSeen: 0, careerLines: 0, careerYears: 0, scope: {}, disciple: 0, sub: 0, lvYears: [0, 0, 0, 0], lvScope: [0, 0, 0, 0] };
+const S = { orgFar: [], badSide: [], badRank: [], seekOld: [], visitEmpty: [], npcOver: [] };
+const samp = (k, s) => { if (S[k].length < 6) S[k].push(s); };
+// 역할 이름이 말하는 위상의 끝(이보다 높으면 어색하다)
+const ROLE_CAP = [[/무관 관주/, 3], [/무관|동네|마을|골목|서당|장터/, 2], [/표사|쟁자수|졸개|왈패|포쾌/, 2], [/표두|두목|관주|조장/, 3]];
+for (let i = 0; i < N; i++) {
+  const P = LIFE.create({ seed: 5000 + i * 7919, noWorld: true }); P.auto = true;
+  const R = P.R, persona = PERSONA[Math.floor(R() * PERSONA.length)];
+  const gen = LIFE.run(P); let r = gen.next(), g = 0;
+  const facCount = {}; let cy = null;
+  while (!r.done && g++ < 100000) {
+    let ans;
+    const v = r.value;
+    if (v && v.ask) {
+      const o = v.options;
+      const w = o.map(x => /사양|남는다|그만|홀로|숨|피한다|지나/.test(x[0]) ? 0.5 : 1);
+      let t = R() * w.reduce((a, b) => a + b, 0); ans = 0; for (let k = 0; k < w.length; k++) if ((t -= w[k]) <= 0) { ans = k; break; }
+      // 초빙·영입: 제안 문구에 든 세력의 성향이 내 쪽과 맞는가, 객경 자리를 받을 만한 경지인가
+      const texts = [[v.ask, v.text || ''], ...o.map(x => [x[0], x[1] || ''])];
+      for (const [a, b] of texts) {
+        const s = a + ' ' + b;
+        if (!RECRUIT_RE.test(s) || SKIP_RE.test(s)) continue;
+        const f = facIn(s); if (!f) continue;
+        if (P.member && P.member.fid === f.id) continue;
+        M.offers++;
+        const my = side(P);
+        if (!(OK_SIDE[my] || []).includes(f.t)) { M.badSide++; samp('badSide', `${P.age}세 ${LIFE.REALMS[P.realm]} 내쪽=${my}(${P.member ? P.member.fid : '무소속'}, align ${P.align}) ← ${f.n}(${f.t}) : ${a}`); }
+        if (/객경|식객|선배님/.test(s) && P.realm < Math.max(2, f.prestige + 1)) { M.badRank++; samp('badRank', `${P.age}세 ${LIFE.REALMS[P.realm]} ← ${f.n}(위상 ${f.prestige}) : ${a}`); }
+      }
+      if (o.some(x => /스승을 찾는다|제자로 삼고 싶다|제자로 받아/.test(x[0] + (x[1] || ''))) || /스승을 찾는다/.test(v.ask)) { M.seekAll++; if (P.age >= 35) { M.seekOld++; samp('seekOld', `${P.age}세 ${LIFE.REALMS[P.realm]}: ${v.ask} / ${o.map(x => x[0]).join(', ')}`); } }
+      // 먼 땅 세력의 딱지: 숙명 인물·이미 아는 사람이 아닌데 근거지가 300보다 먼 세력 사람으로 나온다
+      if (v.who && v.who.org && !v.who.saga && P.place && G.PLACES2[P.place]) {
+        const f = F.find(x => x.n === v.who.org), q = f && G.PLACES2[f.at], me = G.PLACES2[P.place];
+        if (q) { M.orgSeen++; if (Math.hypot(q.x - me.x, q.y - me.y) > 300 && !(P.member && P.member.fid === f.id)) { M.orgFar++; samp('orgFar', `${v.who.org}의 ${v.who.role} @${P.place} : ${v.ask}`); } }
+      }
+      if (v.who && v.who.role && v.who.realm != null) {
+        M.npcSeen++;
+        const cap = (ROLE_CAP.find(([re]) => re.test(v.who.role)) || [])[1];
+        if (cap != null && v.who.realm > cap) { M.npcOver++; samp('npcOver', `${v.who.role} ${LIFE.REALMS[v.who.realm]} (나 ${LIFE.REALMS[P.realm]})`); }
+      }
+    }
+    if (P.age === 16 && !P.flags.persona) { P.flags.persona = 1; if (P.arts.length || persona.startsWith('생업')) P.plan = persona; }
+    if (P.career && P.age >= 14 && cy !== P.year) { cy = P.year; M.careerYears2++; }
+    r = gen.next(ans);
+  }
+  M.lives++; M.years += P.age;
+  // 사건 책으로 센다: 생업 사건(src 생업)과 무대 사건(sc_v 마을·sc_t 고을·sc_c 성·sc_w 천하)
+  for (const [id, c] of Object.entries(P.used || {})) {
+    const t = LIFE.TPL.find(x => x.id === id); if (!t) continue;
+    if (t.src === '생업') M.careerEv += c;
+    if (t.src === '무대') { const k = { v: '마을', t: '고을', c: '성', w: '천하' }[id[3]]; M.tier[k] = (M.tier[k] || 0) + c; }
+    if (t.src === '무대' && t.ch.some(h => (h.ok || []).includes('rel:제자'))) M.discEv += c;
+  }
+  // 기록을 훑는다
+  let prevVisit = null;
+  for (const c of P.log) {
+    const lv = c.lv != null ? c.lv : null;
+    const lines = c.lines.map(l => l.t.replace(/<[^>]+>/g, ''));
+    for (let k = 0; k < lines.length; k++) {
+      const t = lines[k];
+      for (const f of F) if (t.includes(f.n)) facCount[f.id] = (facCount[f.id] || 0) + 1;
+      // 인연을 찾아간 걸음: 옛 형식(살 곳까지 옮김)과 새 형식(다녀오는 길·집에 돌아옴)을 함께 센다
+      if (/[을를] 찾아갔다\.(?! 삼류|이류|일류)|찾아갔다\(다녀오는 길\)|집에 돌아왔다/.test(t) && !/수소문 끝에/.test(t)) {
+        M.visits++;
+        const nxt = lines.slice(k + 1, k + 2).join(' ');
+        if (!/집에 돌아왔다/.test(t) && (!nxt || /알게 되었다|^강호 소문|^\s*$/.test(nxt) || !/[가-힣]/.test(nxt) || /^▸/.test(nxt) || /에 이르렀다|이 나았다|판정에|겨뤄|무림대회/.test(nxt))) { M.visitEmpty++; samp('visitEmpty', `${c.age}세 ${t} | ${nxt.slice(0, 60)}`); }
+      }
+      if (/생업|가게|장사|손님|농사|밭|대장간|약방|의원|글공부|과거|표행|공방|품삯|수확|물건|주문/.test(t)) M.careerLines++;
+      for (const [k2, re] of [['마을', /마을 사람|이장|촌장/], ['고을', /지현|현령|고을 유지|고을의/], ['성', /지부|성주|부윤|성의 무림|성 안의/], ['천하', /무림맹|천하의 고수|무림 회합|천하 영웅/]]) if (re.test(t)) M.scope[k2] = (M.scope[k2] || 0) + 1;
+      if (/제자로 받|제자가 되겠|문하에 들|제자를 들였|제자를 받/.test(t)) M.disciple++;
+      if (/산하|분타|귀순|휘하에 들|밑으로 들어/.test(t)) M.sub++;
+    }
+    if (P.career) M.careerYears++;
+  }
+  const ent = Object.entries(facCount).sort((a, b) => b[1] - a[1]), tot = ent.reduce((a, b) => a + b[1], 0);
+  M.facLife.push(ent.length); if (tot) M.topShare.push(ent.slice(0, 3).reduce((a, b) => a + b[1], 0) / tot);
+  for (const [id, c] of ent) M.fac[id] = (M.fac[id] || 0) + c;
+}
+const avg = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+const pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
+console.log(`${M.lives}생, 산 햇수 합 ${M.years}`);
+console.log(`초빙·영입 제안 ${M.offers}건: 성향이 안 맞는 제안 ${M.badSide} (${pc(M.badSide, M.offers)}), 경지 모자란 객경 ${M.badRank} (${pc(M.badRank, M.offers)})`);
+console.log(`스승 찾기·제자 제안 ${M.seekAll}건: 35세 이상 ${M.seekOld} (${pc(M.seekOld, M.seekAll)})`);
+console.log(`찾아가는 이동 ${M.visits}건 (10년당 ${(M.visits / M.years * 10).toFixed(2)}), 빈 걸음 ${M.visitEmpty} (${pc(M.visitEmpty, M.visits)})`);
+console.log(`한 생에 이름이 나오는 세력 평균 ${avg(M.facLife).toFixed(1)}곳, 상위 3곳이 차지하는 비중 ${(100 * avg(M.topShare)).toFixed(1)}%`);
+const facTop = Object.entries(M.fac).sort((a, b) => b[1] - a[1]), facTot = facTop.reduce((a, b) => a + b[1], 0);
+console.log('가장 자주 나오는 세력:', facTop.slice(0, 10).map(([id, c]) => `${F.find(f => f.id === id).n} ${pc(c, facTot)}`).join(', '));
+console.log(`세력 딱지 단 상대 ${M.orgSeen}, 근거지가 먼 세력 ${M.orgFar} (${pc(M.orgFar, M.orgSeen)})`);
+console.log(`역할보다 경지가 높은 상대 ${M.npcOver} / ${M.npcSeen} (${pc(M.npcOver, M.npcSeen)})`);
+console.log(`생업 사건 ${M.careerEv}회 / 실제 생업에 종사한 해 ${M.careerYears2} (해당 ${(M.careerEv / Math.max(1, M.careerYears2)).toFixed(2)}회), 무대 사건 ${JSON.stringify(M.tier)}, 제자 들이는 무대 사건 ${M.discEv}`);
+console.log(`생업 줄 ${M.careerLines} / 생업 가진 해 ${M.careerYears} (해당 ${(M.careerLines / Math.max(1, M.careerYears)).toFixed(2)}줄)`);
+console.log('무대 규모별 줄:', JSON.stringify(M.scope), `제자 받기 ${M.disciple}, 산하 세력 ${M.sub}`);
+if (SAMPLES) for (const k of Object.keys(S)) { console.log(`\n[${k}]`); for (const s of S[k]) console.log('  ' + s); }
