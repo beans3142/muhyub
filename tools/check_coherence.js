@@ -18,8 +18,8 @@ const OK_SIDE = { 정: ['정', '중', '관'], 사: ['사', '중', '암'], 마: [
 const side = P => LIFE.sideOf ? LIFE.sideOf(P) : (() => { const m = P.member, t = m && facT(m.fid); if (t && m.kind !== '객경' && m.kind !== '속가') return t; return P.align <= -30 || P.career === 'thief' ? '사' : P.align >= 30 ? '정' : '중'; })();
 const RECRUIT_RE = /영입|초빙|객경|식객|사람이 왔다|입문 시험|속가 입문|용병/, SKIP_RE = /동맹/;
 
-const M = { orgSeen: 0, orgFar: 0, careerYears2: 0, careerEv: 0, tier: {}, discEv: 0, lives: 0, years: 0, offers: 0, badSide: 0, badRank: 0, seekOld: 0, seekAll: 0, visits: 0, visitEmpty: 0, fac: {}, facLife: [], topShare: [], npcOver: 0, npcSeen: 0, careerLines: 0, careerYears: 0, scope: {}, disciple: 0, sub: 0, lvYears: [0, 0, 0, 0], lvScope: [0, 0, 0, 0] };
-const S = { orgFar: [], badSide: [], badRank: [], seekOld: [], visitEmpty: [], npcOver: [] };
+const M = { hookMade: {}, hookPaid: {}, abShown: 0, abUsed: {}, fightAsks: 0, deadKin: 0, deadKinLives: 0, lotJoin: 0, sagaLives: 0, teach: {}, orgSeen: 0, orgFar: 0, careerYears2: 0, careerEv: 0, tier: {}, discEv: 0, lives: 0, years: 0, offers: 0, badSide: 0, badRank: 0, seekOld: 0, seekAll: 0, visits: 0, visitEmpty: 0, fac: {}, facLife: [], topShare: [], npcOver: 0, npcSeen: 0, careerLines: 0, careerYears: 0, scope: {}, disciple: 0, sub: 0, lvYears: [0, 0, 0, 0], lvScope: [0, 0, 0, 0] };
+const S = { deadKin: [], lotJoin: [], orgFar: [], badSide: [], badRank: [], seekOld: [], visitEmpty: [], npcOver: [] };
 const samp = (k, s) => { if (S[k].length < 6) S[k].push(s); };
 // 역할 이름이 말하는 위상의 끝(이보다 높으면 어색하다)
 const ROLE_CAP = [[/무관 관주/, 3], [/무관|동네|마을|골목|서당|장터/, 2], [/표사|쟁자수|졸개|왈패|포쾌/, 2], [/표두|두목|관주|조장/, 3]];
@@ -53,6 +53,7 @@ for (let i = 0; i < N; i++) {
         const f = F.find(x => x.n === v.who.org), q = f && G.PLACES2[f.at], me = G.PLACES2[P.place];
         if (q) { M.orgSeen++; if (Math.hypot(q.x - me.x, q.y - me.y) > 300 && !(P.member && P.member.fid === f.id)) { M.orgFar++; samp('orgFar', `${v.who.org}의 ${v.who.role} @${P.place} : ${v.ask}`); } }
       }
+      if (o.some(x => /기세만으로 누른다|이름을 대고 물러가게|혈을 짚어 제압|독을 쓴다|미혼약|몸을 뺀다/.test(x[0]))) M.abShown++;
       if (v.who && v.who.role && v.who.realm != null) {
         M.npcSeen++;
         const cap = (ROLE_CAP.find(([re]) => re.test(v.who.role)) || [])[1];
@@ -64,6 +65,20 @@ for (let i = 0; i < N; i++) {
     r = gen.next(ans);
   }
   M.lives++; M.years += P.age;
+  if (P.saga) M.sagaLives++;
+  for (const h of P.hookLog || []) M.hookMade[h.k] = (M.hookMade[h.k] || 0) + 1;
+  for (const k of P.hookPaid || []) M.hookPaid[k] = (M.hookPaid[k] || 0) + 1;
+  for (const a of P.abLog || []) M.abUsed[a] = (M.abUsed[a] || 0) + 1;
+  // 죽은 부모가 나오는 문장: 부모가 죽은 해 다음 해부터 '아버지·어머니'가 산 사람처럼 나오는 줄
+  { const kin = P.bonds.filter(b => b.rels.includes('아버지') || b.rels.includes('어머니'));
+    let bad = 0;
+    for (const b of kin) { if (b.alive || b.died == null) continue; const word = b.rels.includes('아버지') ? '아버지' : '어머니';
+      for (const c of P.log) if (c.year > b.died) for (const l of c.lines) { const t = l.t.replace(/<[^>]+>/g, ''); if (t.includes(word) && LIFE.myKinIn(t) && !/무덤|제사|떠난|잃|생전|그리|기억|돌아가|세상을|묘|위패|유품|원수|복수|죽인|죽은|닮아|닮은|이었|였다고|에게서 들은/.test(t)) { bad++; samp('deadKin', `${c.age}세 (${word} ${b.died}년 사망) ${t.slice(0, 90)}`); } } }
+    M.deadKin += bad; if (bad) M.deadKinLives++; }
+  // 스승을 얻은 길
+  for (const c of P.log) for (const l of c.lines) { const t = l.t;
+    const k = /나를 꺾은 사람이 스승/.test(t) ? '진 상대' : /의 소개로 .*스승/.test(t) ? '은인의 소개' : /사부 .*정해졌다/.test(t) ? '입문' : /스승을 모시게 되었다/.test(t) ? '찾아감(행동·수소문)' : /스승으로 모셨다/.test(t) ? '고수가 찾아옴·숙명' : null;
+    if (k) M.teach[k] = (M.teach[k] || 0) + 1; }
   // 사건 책으로 센다: 생업 사건(src 생업)과 무대 사건(sc_v 마을·sc_t 고을·sc_c 성·sc_w 천하)
   for (const [id, c] of Object.entries(P.used || {})) {
     const t = LIFE.TPL.find(x => x.id === id); if (!t) continue;
@@ -110,4 +125,6 @@ console.log(`역할보다 경지가 높은 상대 ${M.npcOver} / ${M.npcSeen} ($
 console.log(`생업 사건 ${M.careerEv}회 / 실제 생업에 종사한 해 ${M.careerYears2} (해당 ${(M.careerEv / Math.max(1, M.careerYears2)).toFixed(2)}회), 무대 사건 ${JSON.stringify(M.tier)}, 제자 들이는 무대 사건 ${M.discEv}`);
 console.log(`생업 줄 ${M.careerLines} / 생업 가진 해 ${M.careerYears} (해당 ${(M.careerLines / Math.max(1, M.careerYears)).toFixed(2)}줄)`);
 console.log('무대 규모별 줄:', JSON.stringify(M.scope), `제자 받기 ${M.disciple}, 산하 세력 ${M.sub}`);
+console.log(`숙명 있는 생 ${M.sagaLives}/${M.lives}, 떡밥 생성 ${JSON.stringify(M.hookMade)}, 회수 ${JSON.stringify(M.hookPaid)}, 능력 선택지가 뜬 장면 ${M.abShown}, 고른 능력 ${JSON.stringify(M.abUsed)}`);
+console.log(`죽은 부모가 산 사람처럼 나오는 줄 ${M.deadKin} (${M.deadKinLives}생), 스승을 얻은 길 ${JSON.stringify(M.teach)}`);
 if (SAMPLES) for (const k of Object.keys(S)) { console.log(`\n[${k}]`); for (const s of S[k]) console.log('  ' + s); }
