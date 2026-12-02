@@ -107,3 +107,5 @@ G.APT_WORD = {
   풍모: ['경국의 풍모', '빼어난 풍모', '호감 가는 얼굴', '단정한 얼굴', '보통의 얼굴', '수수함', '볼품없음', '험상궂음', '흉한 얼굴'],
 };
 })(typeof window !== 'undefined' ? window : globalThis);
+// 깨진 단전을 두고 몸을 단련하는 길(engine/depth.js mendSlot)
+(function (G) { (G.TRAITS_LIFE = G.TRAITS_LIFE || []).push({ id: 'bp_body', n: '외공의 길', e: '내공 없이 몸 하나로 싸운다: 싸우는 힘 ×1.2, 부상 판정 +15', fx: { ww: { mul: 1.2 }, check: { 부상: 15 } }, how: '깨진 단전을 두고 몸을 단련하는 길을 택했다', tier: '후천', c: '후천', good: 1 }); })(typeof window !== 'undefined' ? window : globalThis);

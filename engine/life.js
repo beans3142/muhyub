@@ -878,10 +878,20 @@ function meet(P, n, rel) {
   if (n.id == null) { n.id = (P.nidSeq = (P.nidSeq || 0) + 1); n.bond = (n.bond || 0) + fxAll(P, 'bond').reduce((x, b) => x + (b.start || 0), 0); }
   if (n.age == null) fleshOut(P, n);
   n.log = n.log || [];
-  if (!P.bonds.includes(n)) P.bonds.push(n);
+  const fresh = !P.bonds.includes(n);
+  if (fresh) P.bonds.push(n);
+  if (rel === '스승' && !n.rels.includes('스승')) liftMaster(P, n, fresh);
   if (rel && !n.rels.includes(rel)) n.rels.push(rel);
   if (n.fid == null && n.org) n.fid = facIdByName(P, n.org);
   return n;
+}
+// 스승은 제자보다 위에 있다. 재능이 빼어날수록 더 높은 사람이 거둔다(처음 만나 스승이 되는 사람만 올린다. 이미 겨뤄 본 사람의 경지는 바꾸지 않는다)
+function liftMaster(P, n, fresh) {
+  if (!fresh || n.family) return;
+  const g = (P.apt.근골 + P.apt.오성) / 2, tal = g >= 85 ? 2 : g >= 72 ? 1 : 0;
+  const band = roleBand(n.role), cap = Math.min(7, (band ? band[1] : 7) + tal);
+  const want = Math.min(cap, P.realm + 1 + tal);
+  if ((n.realm || 0) < want) n.realm = want;
 }
 function findKnown(P, pred) { const l = P.bonds.filter(n => n.alive && pred(n)); return l.length ? pk(P, l) : null; }
 
@@ -4217,14 +4227,57 @@ function seatUp(P, n, r) {
     newsOf(P, n, ones === 0 ? `현경에 이르렀다는 말이 돈다. 지금 천하에 그를 넘는 사람은 없다. 사람들은 그를 천하제일인이라 부른다.` : `현경에 이르렀다는 말이 돈다. 이제 천하제일을 다투는 사람이 ${['', '둘', '셋'][ones] || '여럿'}이 되었다.`);
   }
 }
+// 사형제·사촌도 해마다 자란다(2026-12-02). 무공을 하는 사람은 경지가, 생업으로 사는 사람은 자리가 오르내린다
+const SIB = ['사형', '사저', '사제', '사매', '사촌'];
+const JOB_LAD = {
+  farm: ['소작농', '자작농', '땅 가진 농부', '고을의 지주'], merchant: ['행상', '점포 주인', '이름난 상점 주인', '상단 행수'], cook: ['주방 일꾼', '숙수', '이름난 숙수', '큰 주루의 주인'],
+  smith: ['대장간 견습', '대장장이', '이름난 대장장이', '명장'], fisher: ['어부', '배 주인', '선주', '포구의 큰손'], scholar: ['서생', '훈장', '급제한 관리', '현령'],
+  doctor: ['약방 견습', '의원', '이름난 의원', '명의'], craft: ['공방 견습', '장인', '이름난 장인', '공방 주인'], hunter: ['사냥꾼', '이름난 사냥꾼', '사냥꾼 우두머리', '산주'], herb: ['약초꾼', '약재상', '큰 약재상', '약재 거상'],
+};
+const JOB_UP = { farm: '가을걷이 뒤에 이웃에 떡을 돌렸다고 한다.', merchant: '간판을 새로 달았다고 한다.', cook: '그 집 음식을 먹으려 줄이 선다고 한다.', smith: '그가 벼린 칼을 찾는 무인이 늘었다고 한다.', fisher: '새 배를 띄웠다고 한다.', scholar: '고향 마을에서 잔치가 열렸다고 한다.', doctor: '멀리서도 환자가 찾아온다고 한다.', craft: '주문이 밀려 밤에도 불이 켜져 있다고 한다.', hunter: '범 가죽을 고을 관아에 바쳤다고 한다.', herb: '산삼 한 뿌리로 한밑천 잡았다고 한다.' };
+const JOB_DOWN = { farm: '흉년에 논을 팔았다고 한다.', merchant: '물건을 실은 배가 가라앉았다고 한다.', cook: '가게 자리를 빼앗겼다고 한다.', smith: '화덕이 무너졌다고 한다.', fisher: '폭풍에 배를 잃었다고 한다.', scholar: '윗사람의 죄에 엮여 자리를 잃었다고 한다.', doctor: '귀한 집 환자를 살리지 못해 쫓겨났다고 한다.', craft: '빚을 지고 공방을 넘겼다고 한다.', hunter: '다리를 다쳐 산에 오르지 못한다고 한다.', herb: '가짜 약재를 샀다가 밑천을 날렸다고 한다.' };
+const HOME_REL = ['가족', '아버지', '어머니', '형제자매', '배우자', '자식'];
+function npcJob(P, n) {
+  // 부모의 살림은 집안 형편(origin)이 맡는다. 생업 사다리는 형제·배우자·자식·벗만 탄다
+  if (n.rels.some(r => ['아버지', '어머니', '가족'].includes(r))) return;
+  if (n.martial === true || n.realm > 0 || (n.age || 0) < 16) return;
+  const lad0 = JOB_LAD[n.career];
+  if (!lad0) {
+    const home = n.rels.some(r => HOME_REL.includes(r)) && JOB_LAD[(P.origin || {}).career];
+    n.career = home ? P.origin.career : pk(P, ['farm', 'farm', 'merchant', 'cook', 'smith', 'fisher', 'craft', 'herb']);
+    n.cLv = (n.age || 0) >= 35 && P.R() < 0.4 ? 1 : 0; n.title = JOB_LAD[n.career][n.cLv]; return;
+  }
+  if (n.cLv == null) { n.cLv = 0; n.title = lad0[0]; }
+  if ((n.age || 0) > 65) return;
+  const loud = n.bond >= 20 || n.rels.some(r => HOME_REL.includes(r));
+  if (n.cLv < 3 && P.R() < 0.05 * (n.tal || 0.7) * (n.cLv >= 2 ? 0.5 : 1)) {
+    n.cLv++; n.title = lad0[n.cLv];
+    if (loud) newsOf(P, n, `${J(lad0[n.cLv], '이가')} 되었다. ${JOB_UP[n.career]}`);
+  } else if (n.cLv > 0 && P.R() < 0.015) {
+    n.cLv--; n.title = lad0[n.cLv];
+    if (loud) newsOf(P, n, `${JOB_DOWN[n.career]} 다시 ${J(lad0[n.cLv], '으로')} 산다.`);
+  }
+}
+// 열두어 살이 된 아이는 갈 길을 정한다. 무가의 아이, 제자, 재주가 빼어난 아이는 무공을 익히고, 나머지는 생업을 배운다
+function kidPath(P, n) {
+  if (n.pathSet || n.martial === true || n.realm > 0 || (n.age || 0) < 12 || n.age > 18) return;
+  n.pathSet = true;
+  const kin = n.rels.some(r => ['형제자매', '자식'].includes(r)), home = kin && ((P.origin && P.origin.martial) || P.member);
+  if (n.rels.includes('제자') || (home && P.R() < 0.7) || ((n.tal || 0.7) >= 1 && P.R() < 0.35)) {
+    n.martial = true; n.realm = 1; n.g = COMMON_GRADE[1];
+    if (n.bond >= 15 || kin) newsOf(P, n, home ? '집안 무공을 배우기 시작했다. 새벽마다 마당에서 기합 소리가 난다고 한다.' : '무관에 들어갔다. 첫날부터 사범에게 혼이 났다고 한다.');
+  } else n.martial = false;
+}
 function npcLife(P, n) {
   if (n.saga || n.captive) return;
   capRealm(P, n);
-  if (!n.rels.some(r => CLOSE.includes(r))) return;
+  if (!n.rels.some(r => CLOSE.includes(r) || SIB.includes(r))) return;
   if (n.tal == null) n.tal = (0.3 + P.R() * 0.9) * (0.85 + 0.15 * vigorOf(P)); // 쇠퇴기에는 사람들의 재주도 평균이 낮다
+  kidPath(P, n); npcJob(P, n);
+  const sameHouse = n.rels.some(r => SIB.includes(r)) && P.member && n.fid === P.member.fid;
   // 경지: 젊고 재능 있을수록 오른다. 화경은 드물고 현경은 없다
   const trains = n.martial === true || (n.martial == null && n.realm > 0) || n.rels.includes('제자');
-  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(5, realmCap(P, n)) && P.R() < (0.015 + 0.05 * n.tal) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : 0.12) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1)) { n.realm++; n.shown = Math.max(n.shown || 0, n.realm); newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
+  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(5, realmCap(P, n)) && P.R() < (0.015 + 0.05 * n.tal) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : 0.12) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1)) { n.realm++; n.shown = Math.max(n.shown || 0, n.realm); n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
   // 자리
   const tl = trains && TITLES[Math.min(5, n.realm)];
   if (tl && n.age >= 28 && (!n.title || (n.titleLv || 0) < Math.min(5, n.realm)) && P.R() < 0.08) { n.title = pk(P, tl); n.titleLv = Math.min(5, n.realm); newsOf(P, n, `${J(n.title, '이가')} 되었다.`); }
@@ -4251,6 +4304,41 @@ function npcLife(P, n) {
   if (n.trouble && P.year - n.trouble.y > 2) { if (P.R() < 0.4) { n.alive = false; say(P, `${J(n.name, '이가')} 끝내 화를 면치 못하고 세상을 떠났다는 소식이 들렸다.`, 'ng'); } n.trouble = null; n.bond -= 10; }
   // 원수의 원한은 대를 잇는다
   if (n.rels.includes('원수') && !n.alive) n.heir = true;
+}
+// 같은 문하의 사형제가 오르면 가만히 있을 수 없다. 앞서면 시샘과 다짐이, 뒤따라오면 축하가 남는다
+function peerRise(P, n) {
+  const ahead = n.realm > P.realm, rel = n.rels.find(r => SIB.includes(r));
+  n.newsY = P.year; n.newsK = 'rise';
+  const junior = ['사제', '사매'].includes(rel), k = n.riseN = (n.riseN || 0) + 1, elder = rel === '사촌' ? '집안 어른들이' : '사부가', kid = P.age < 16;
+  say(P, [ahead ? `${rel} ${J(n.name, '이가')} ${REALMS[n.realm]}에 올랐다.` : `${rel} ${J(n.name, '이가')} 늦게나마 ${REALMS[n.realm]}에 올라섰다.`,
+    ahead && (k === 1 ? `${elder} 처음으로 그를 칭찬했다.` : k === 2 ? `${elder} 그만 따로 불러 새 초식을 일러 주었다.` : `이제 ${rel === '사촌' ? '집안에서' : '문하에서'} 그의 이름을 모르는 사람이 없었다.`),
+    ahead && (junior ? '나보다 늦게 들어온 사람이었다. 그날은 밥이 넘어가지 않았다.' : '나는 아직이었다.'),
+    ahead && n.bond >= 40 && `"너도 곧 올 거다." ${J(n.name, '이가')} 내 어깨를 쳤다. 그 말이 더 아팠다.`,
+    ahead && n.bond < 20 && `${J(n.name, '이가')} 연무장을 지나며 나를 힐끗 보았다.`,
+    !ahead && `그날 밤 둘이 ${kid ? '부엌에서 몰래 누룽지를 나눠 먹었다' : '술을 마셨다'}. ${J(n.name, '이가')} ${rel === '사촌' ? '어른들' : '사부'} 몰래 울었던 이야기를 처음 꺼냈다.`].filter(Boolean).join(' '), 'bond');
+  if (ahead) P.trigger = Math.max(P.trigger || 0, 1); else n.bond += 5;
+}
+// 문파에 들면 함께 수련하는 사형·사저와 사제·사매가 생긴다. 세가에서는 사촌이 그 자리다
+function sectPeers(P) {
+  const m = P.member; if (!m || m.peers || P.age < 6 || !['정식', '직계', '방계', '속가'].includes(m.kind)) return;
+  const f = facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad)) return;
+  m.peers = P.year;
+  const clan = f.lad === 'clan';
+  const mk = older => {
+    const n = makeNpc(P, `${f.n}의 ${clan ? '자제' : '제자'}`, older ? [0, 1] : [-1, 0], { martial: true });
+    n.martial = true; n.realm = Math.max(1, n.realm); n.g = COMMON_GRADE[n.realm];
+    n.age = Math.max(8, P.age + (older ? 2 + Math.floor(P.R() * 5) : -1 - Math.floor(P.R() * 3)));
+    n.org = f.n; n.fid = f.id; n.tal = 0.4 + P.R() * 0.8; n.bond = 15 + Math.floor(P.R() * 20);
+    const rel = clan ? '사촌' : older ? (n.sex === 'f' ? '사저' : '사형') : (n.sex === 'f' ? '사매' : '사제');
+    meet(P, n, rel); return [n, rel];
+  };
+  const [a, ra] = mk(true);
+  say(P, [`${ra} ${a.name}. 나보다 ${a.age - P.age}년 먼저 ${clan ? '태어나 집안 무공을 익혔다' : '입문했다'}.`,
+    a.tal >= 1 ? '사부가 가장 아끼는 제자였다. 연무장에서 그의 검만 소리가 달랐다.' : '검은 느렸지만 끼니때면 내 몫까지 챙겨 두었다.'].join(' '), 'bond');
+  if (P.age >= 12) {
+    const [b, rb] = mk(false);
+    say(P, [clan ? `집안 어른들이 어린 사촌 ${J(b.name, '을를')} 데려와 함께 수련하게 했다.` : `몇 달 뒤 ${rb} ${J(b.name, '이가')} 들어왔다.`, b.age <= 12 ? '첫날 밤 울다가 내 방문을 두드렸다.' : '들어온 날부터 나를 이기겠다고 덤볐다.'].join(' '), 'bond');
+  }
 }
 // 찾아갈 까닭(14단계 2-3)
 const KIN = ['가족', '아버지', '어머니', '형제자매'];
@@ -4348,6 +4436,7 @@ function bondOffers(P) {
 }
 function* npcYear(P) {
   P.news = 0;
+  sectPeers(P);
   for (const n of P.bonds) {
     if (!n.alive) continue;
     n.age = (n.age ?? P.age) + 1;

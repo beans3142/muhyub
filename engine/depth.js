@@ -209,6 +209,10 @@ D.plan = function (P, put, closed, sch) {
   if (P.fakeChase && P.age >= 15) put(R12(P), 'd:fake');
   if (P.age >= 15 && !P.captivity) { if (compOf(P) ? P.R() < 0.45 : P.R() < 0.2 && compCand(P)) put(R12(P), 'd:comp'); }
   if (P.force && P.R() < 0.55) put(R12(P), 'd:force');
+  { const v = veinOf(P); if (v && !P.flags.veinDx && P.age >= 6 && P.age <= 12) put(R12(P), 'd:vein'); else if (v && P.flags.veinDx && P.age >= 8 && P.year - (P.flags.veinY ?? -99) >= 2 && P.R() < 0.6) put(R12(P), 'd:vein'); }
+  if (!P.flags.seenBy && P.age >= 6 && P.age <= 16 && (rareBody(P) || (veinOf(P) || {}).sev >= 2) && P.R() < 0.08) put(R12(P), 'd:seen');
+  if (!P.flags.hermit && P.age >= 12 && P.age <= 45 && !P.captivity && P.R() < hermitRate(P)) put(R12(P), 'd:hermit');
+  if (P.flags.crippled && !P.flags.bodyPath && P.age >= 12 && P.year - (P.flags.mendY ?? -99) >= 2 && P.R() < 0.5) put(R12(P), 'd:mend');
   if (P.age >= 13 && !P.fakeChase && P.year - (P.flags.doubtY ?? -99) >= 5 && P.R() < 0.08 && doubtTarget(P)) { P.flags.doubtY = P.year; put(R12(P), 'd:doubt'); }
   if (LIFE.H && P.age >= 5) LIFE.H.plan(P, put); // 인연의 속내(engine/heart.js)
 };
@@ -220,6 +224,10 @@ D.slot = function* (P, k, mo) {
   if (k === 'fake') { yield* fakeChase(P, mo); return; }
   if (k === 'comp') { yield* compSlot(P, mo); return; }
   if (k === 'force') { yield* forceSlot(P, mo); return; }
+  if (k === 'vein') { yield* veinSlot(P, mo); return; }
+  if (k === 'seen') { yield* seenSlot(P, mo); return; }
+  if (k === 'mend') { yield* mendSlot(P, mo); return; }
+  if (k === 'hermit') { yield* hermitSlot(P, mo); return; }
   if (k === 'doubt') { yield* bookDoubt(P, mo); return; }
   if (k === 'news') {
     const sd = P.seedNow; P.seedNow = null; if (!sd) return;
@@ -544,6 +552,228 @@ function* forceSlot(P, mo) {
   const x = yield* fightAsk(P, foe, '우두머리의 결판', {}); if (!P.alive) return;
   if (x.win) { const g = Math.max(3, Math.round(f.men * 0.1)); f.men += g; addFame(P, 300); a.bond += 6; b.bond += 6; say(P, `${J(foe.name, '이가')} 무릎을 꿇었다. 그를 따르던 ${g}명이 그날로 ${f.name}의 깃발 아래 섰다. 수하들이 내 이름을 연호했다.`, 'ok', mo); }
   else if (!x.retreat) { const l = Math.max(2, Math.round(f.men * 0.08)); f.men = Math.max(1, f.men - l); say(P, `졌다. 장터 몫을 내주었고 ${l}명이 떠났다. ${J(a.name, '이가')} 피 묻은 내 팔을 싸매며 말했다. "다음엔 이깁니다. 우리가 있잖습니까."`, 'ng', mo); }
+}
+
+// ---------- 고수의 인연: 절맥·지체·깨진 단전·은거기인(2026-12-02) ----------
+// docs/서사-작법.md 3장. 높은 고수는 그냥 오지 않는다: 남다른 몸을 알아보거나, 죽어 가는 노인을 살리거나, 절벽·동굴에서 만난다.
+// 절맥은 진단 → 길 찾기 → 낫거나 죽는 줄기, 깨진 단전은 신의·영약·외공의 세 길, 기연 스승은 가르침 끝에 공력을 넘겨줄 수 있다.
+const VEIN = { 단음절맥: 1, 삼음절맥: 2, 구음절맥: 3, 구양절맥: 3, 음양절맥: 3 };
+function veinOf(P) { const t = P.traits.find(t => VEIN[t.n]); return t ? { n: t.n, sev: VEIN[t.n], yang: t.n === '구양절맥', both: t.n === '음양절맥' } : null; }
+const RARE_TIER = { 천품: 6, 극품: 4 };
+function rareBody(P) { return P.traits.filter(t => ['지체', '맥', '골'].includes(t.c) && RARE_TIER[t.tier] && !/절맥|사맥|기형/.test(t.n)).sort((a, b) => RARE_TIER[b.tier] - RARE_TIER[a.tier])[0] || null; }
+const gift = P => (P.apt.근골 + P.apt.오성) / 2;
+function hiNpc(P, role, lo, hi) { return I().makeNpc(P, role, [lo - P.realm, hi - P.realm], { band: [lo, hi], keep: true }); }
+function parentsOf(P) { return P.bonds.filter(b => b.alive && !b.apart && (b.rels.includes('아버지') || b.rels.includes('어머니'))); }
+const clanKid = P => P.member && P.member.kind !== '객경' && P.member.kind !== '고용' && P.age < 18;
+function fixDeath(P) { const { fxAll } = I(); P.deathWin = fxAll(P, 'death')[0] || null; }
+
+// 절맥이 풀리면 막혀 있던 기운이 내력이 된다(전화위복). 절맥이 무거울수록 크게 쏟아진다
+function cureVein(P, v, how, mo) {
+  const { say, loseTrait } = I();
+  loseTrait(P, v.n); fixDeath(P); P.flags.veinCured = P.year;
+  const gain = v.sev * 8; P.capa = Math.max(P.capa || 0, (P.capa || 0) + gain); P.qi = Math.min(P.capa, (P.qi || 0) + gain);
+  say(P, lay(how,
+    v.both ? '몸 안에서 서로 물어뜯던 찬 기운과 뜨거운 기운이 처음으로 한 길로 흘렀다.' : v.yang ? '들끓던 열이 길을 찾아 단전으로 가라앉았다.' : '얼음장 같던 손끝에 피가 돌았다.',
+    v.sev >= 2 && '막혀 있던 맥에 고여 있던 기운이 한꺼번에 단전으로 쏟아졌다. 몇 해를 앉아 쌓아야 할 내력이 하룻밤에 들어찼다.',
+    v.sev >= 3 && '사람들이 스물을 넘기지 못한다던 몸이었다. 그 몸이 이제 남들이 부러워하는 그릇이 되었다.'), 'big', mo);
+  P.events.push(`${P.age}세에 ${v.n}이 풀렸다`);
+}
+function mendDan(P, how, mo) {
+  const { say, loseTrait } = I();
+  P.flags.crippled = false; for (const k of ['단전 파괴', '폐공']) loseTrait(P, k); P.qi = 0; P.pqi = 0;
+  say(P, lay(how, '아랫배에 콩알만 한 온기가 다시 고였다. 쌓아 온 것은 다 사라졌지만, 이제 다시 쌓을 수 있다.'), 'big', mo);
+  P.events.push(`${P.age}세에 깨진 단전이 다시 붙었다`);
+}
+
+// 1) 절맥: 진단, 그리고 해마다 길을 찾는다
+function* veinSlot(P, mo) {
+  const { say, J, pk, check, money, makeNpc, relPeople, hasTrait } = I();
+  const v = veinOf(P); if (!v) return;
+  const par = parentsOf(P), dad = par.find(b => b.rels.includes('아버지')), mom = par.find(b => b.rels.includes('어머니'));
+  const rich = P.wealth >= 300 || (P.origin && P.origin.wealth >= 3), poor = P.wealth < 30;
+  if (!P.flags.veinDx) {
+    P.flags.veinDx = P.year; P.flags.veinY = P.year;
+    const doc = makeNpc(P, '마을 의원', [0, 0]);
+    say(P, lay(v.both ? '몸 한쪽은 얼음장이고 한쪽은 불덩이였다.' : v.yang ? '한겨울에도 열이 내리지 않았다. 이불을 걷어차고 헛소리를 했다.' : '한여름에도 손발이 얼음장 같았다. 입술이 늘 푸르스름했다.',
+      `의원 ${J(doc.name, '이가')} 손목을 짚더니 한참 말이 없었다.`,
+      v.sev === 1 ? '"맥 하나가 막혔습니다. 약을 꾸준히 달여 먹이면 크면서 풀립니다."' : v.sev === 2 ? '"맥 셋이 막혔습니다. 반대 기운을 품은 영약 한 뿌리면 낫습니다만… 그 값이 집 한 채입니다."' : `"${v.n}입니다. 의술로는 손을 쓸 수 없습니다." 의원이 목소리를 낮췄다. "스물을 넘기기 어렵습니다."`,
+      clanKid(P) ? '그날 밤 가주가 장로들을 불러 모았다. 사랑채의 불이 새벽까지 꺼지지 않았다.' : rich && dad ? `${J(dad.name, '이가')} 그날로 전장에 맡긴 문서를 꺼내 왔다. "얼마가 들든 상관없소."` : poor && mom ? `${J(mom.name, '이가')} 머리에서 비녀를 빼 의원 손에 쥐여 주었다. 하나뿐인 은비녀였다.` : par.length ? '부모는 서로 얼굴만 보았다. 그날 밤 부엌에서 낮은 울음소리가 들렸다.' : '나를 붙들고 울어 줄 사람은 없었다. 의원이 혀를 차며 약 한 첩을 그냥 두고 갔다.',
+      (hasTrait(P, '천재') || P.apt.오성 >= 72) && '"이런 아이들이 꼭 총명하지요." 의원이 덧붙였다. 나는 그 말을 오래 기억했다.'), 'ng', mo);
+    return;
+  }
+  P.flags.veinY = P.year;
+  if (v.sev === 1) { // 약으로 다스린다
+    const cost = 10; if (P.wealth >= cost) P.wealth -= cost;
+    P.flags.veinHerb = (P.flags.veinHerb || 0) + 1;
+    if (P.flags.veinHerb >= 3 || P.age >= 15) { cureVein(P, v, lay(`쓴 탕약을 몇 해째 마셨다.`, mom ? `${J(mom.name, '이가')} 새벽마다 약탕기를 지켰다.` : '약탕기 앞을 지킨 것은 나 혼자였다.', '어느 아침 일어나 보니 손끝이 따뜻했다.'), mo); return; }
+    say(P, lay('올해도 쓴 탕약을 마셨다.', mom && `${J(mom.name, '이가')} 약 사발을 내밀며 꿀 한 숟가락을 몰래 타 주었다.`), 'muted', mo); return;
+  }
+  // 절맥을 고칠 길: 높은 고수의 추궁과혈 > 신의 > 반대 기운의 영물
+  const master = P.bonds.filter(b => b.alive && !b.captive && (b.realm || 0) >= 5 && b.bond >= 50).sort((a, b) => b.realm - a.realm)[0];
+  if (master) {
+    say(P, lay(`${J(master.name, '이가')} 내 맥을 짚어 보고 한숨을 쉬었다. "왜 진작 말하지 않았느냐."`, '그 밤 문을 걸어 잠그고 등 뒤에 앉았다.', '막힌 혈을 남의 내력으로 밀어 뚫는 일이었다. 시뻘겋게 달군 쇠꼬챙이로 온몸을 쑤시는 것 같았다.', v.sev >= 3 && `새벽녘 ${master.name}의 얼굴이 잿빛이었다. 반 갑자의 공력을 쏟았다고 했다.`), 'act', mo);
+    master.bond += 15; cureVein(P, v, '열흘을 앓고 일어났다.', mo); return;
+  }
+  const fee = v.sev * 120, seek = P.age >= 14 ? '내가' : dad ? `${J(dad.name, '이가')}` : mom ? `${J(mom.name, '이가')}` : null;
+  const yangLine = v.yang ? '극음의 빙정' : '극양의 화리 내단';
+  const text = lay(`${pk(P, ['객잔 손님들', '약재상', '떠돌이 의원'])}에게서 소문을 들었다.`, `${pk(P, ['귀수신의', '만리의선', '백수의선'])}라 불리는 의원이 ${pk(P, ['사천의 깊은 골짜기', '동정호 남쪽 섬', '장백산 아래'])}에 숨어 산다고. 그리고 ${yangLine}이 어느 산에서 났다는 말도.`,
+    P.deathWin && P.age >= P.deathWin[0] - 3 && '요즘 숨이 부쩍 짧아졌다. 시간이 많지 않았다.');
+  if (!seek) { say(P, text, 'rumor', mo); return; }
+  // 재능이 하늘에 닿았으면 체질에 맞는 심법을 스스로 지을 수 있다. 같은 결의 기운을 다루는 문파 최고수에게 배우는 길도 있다
+  const { facDef, giveArt, meet, hurtMe } = I();
+  const genius = P.age >= 13 && (gift(P) >= 85 || hasTrait(P, '창안의 재능') || hasTrait(P, '천재'));
+  const kin = facDef(v.both ? 'wudang' : v.yang ? 'taiyanggong' : 'bingung');
+  const opts = [['신의를 찾아간다', `${money(fee)}. 신의가 받아 줄지는 모른다`, 'fore'], [`${yangLine}을 구하러 간다`, '산에서 다른 무리와 다툴 수 있다', 'fore'], ['올해는 버틴다', '', 'fore']]
+    .concat(genius ? [['체질에 맞는 심법을 스스로 짓는다', '이해가 깊어야 한다. 잘못 돌리면 기혈이 뒤집힌다', 'fore']] : [])
+    .concat(kin && P.age >= 12 ? [[`${kin.n}의 최고수를 찾아간다`, v.both ? '음양을 함께 다루는 곳이다' : v.yang ? '극양의 기운을 다루는 곳이다' : '극음의 기운을 다루는 곳이다', 'fore']] : []);
+  let ch = P.auto ? (genius ? 3 : P.wealth >= fee ? 0 : 1) : yield { ask: '절맥을 고칠 길', month: mo, text, options: opts };
+  say(P, text, 'rumor', mo);
+  const pick = opts[ch][0];
+  if (pick === '체질에 맞는 심법을 스스로 짓는다') {
+    const r = check(P, '이해', 70, (P.apt.오성 - 50) / 2 + (hasTrait(P, '창안의 재능') ? 15 : 0));
+    if (!r.ok) { hurtMe(P, 2, { kind: '내상', why: '스스로 지은 운기로를 잘못 돌려' }); say(P, lay('막힌 맥을 피해 도는 길을 그려 보았다. 셋째 날 밤 기운이 그린 길을 벗어났다.', '피를 한 사발 토하고 쓰러졌다. 그래도 그린 종이는 버리지 않았다.'), 'ng', mo); return; }
+    giveArt(P, '상승', null, '체질에 맞춰 스스로 지었다');
+    cureVein(P, v, lay('남들의 심법은 막힌 맥 앞에서 다 멈췄다. 그래서 막힌 맥을 길로 삼는 심법을 그렸다.', '여섯 달 동안 종이 백 장을 버렸다. 백한 장째에 기운이 처음으로 끝까지 돌았다.', v.yang ? '넘치던 열이 그대로 무공이 되었다.' : '얼어붙던 기운이 그대로 무공이 되었다.'), mo);
+    return;
+  }
+  if (kin && pick === `${kin.n}의 최고수를 찾아간다`) {
+    const top = hiNpc(P, `${kin.n}의 ${v.both ? '태상장로' : '궁주'}`, 6, 6); top.org = kin.n; top.fid = kin.id;
+    const r = check(P, '자질:근골', 55, (P.apt.오성 - 50) / 4 + (v.sev >= 3 ? 10 : 0));
+    if (!r.ok) { say(P, lay(`${kin.n}의 문 앞에서 열흘을 기다렸다.`, `만나 준 것은 집사 한 사람이었다. "궁주께서는 외인을 보지 않으십니다."`), 'ng', mo); return; }
+    meet(P, top, '은인'); top.bond = 40;
+    say(P, lay(`${kin.n}의 ${J(top.role.split(' ').pop(), '이가')} 나를 직접 불렀다.`, `"${v.n}이라. 우리 쪽에서는 그걸 병이라 부르지 않는다. 다룰 줄 모르는 그릇이라 부르지."`, P.member && P.member.fid !== kin.id ? '"남의 문하라도 상관없다. 그 몸이 썩는 꼴은 못 보겠구나."' : ''), 'big', mo);
+    giveArt(P, '상승', top, `${kin.n}의 심법을 전해 받았다`);
+    cureVein(P, v, '석 달 동안 그 문파의 심법으로 막힌 맥에 고인 기운을 하나씩 풀었다.', mo);
+    return;
+  }
+  ch = pick === '신의를 찾아간다' ? 0 : pick === '올해는 버틴다' ? 2 : 1;
+  if (ch === 2) { say(P, lay('올해도 버텼다.', P.deathWin && P.age >= P.deathWin[0] && '밤마다 가슴이 얼어붙는 꿈을 꾸었다.'), 'muted', mo); return; }
+  if (ch === 0) {
+    if (P.wealth < fee) { say(P, `${money(fee)}을 마련하지 못했다. 신의의 골짜기 입구에서 발길을 돌렸다.`, 'ng', mo); return; }
+    const good = P.align >= 30, r = check(P, '자질:기연', 55, good ? 15 : 0);
+    if (!r.ok) { P.wealth -= Math.round(fee / 3); say(P, `골짜기를 찾았을 때 신의는 이미 떠난 뒤였다. 빈 초가에 마른 약초 냄새만 남아 있었다.`, 'ng', mo); return; }
+    P.wealth -= good ? 0 : fee;
+    cureVein(P, v, lay(`신의는 깡마른 노인이었다. 내 손목을 짚고 코웃음을 쳤다. "이걸 못 고친다고들 하더냐."`, good && '"협객에게서는 돈을 받지 않는다. 네 소문은 들었다." 내민 전낭을 도로 밀어 놓았다.', '침 아흔아홉 대가 온몸에 꽂혔다. 사흘을 정신을 잃었다 깨기를 거듭했다.'), mo); return;
+  }
+  const n = makeNpc(P, `${yangLine}을 노리는 무리의 우두머리`, [0, 1]);
+  say(P, `${seek === '내가' ? '' : seek + ' 나를 대신해 '}산에 올랐다. 먼저 와 있는 무리가 있었다.`, 'act', mo);
+  if (seek !== '내가') { const by = dad || mom; const ok = check(P, '자질:기연', 60).ok; if (ok) { cureVein(P, v, `${J(by.name, '이가')} 피투성이가 되어 돌아왔다. 품에서 꺼낸 것은 아직 온기가 남은 내단이었다. "먹어라. 어서."`, mo); by.bond += 15; } else { say(P, `${J(by.name, '이가')} 빈손으로 돌아왔다. 팔에 붕대를 감고 있었다. "다음엔… 다음엔 꼭."`, 'ng', mo); by.hurtY = P.year; } return; }
+  const x = yield* I().fightAsk(P, n, '영물의 내단', {}); if (!P.alive) return;
+  if (x.win) cureVein(P, v, '피 묻은 손으로 내단을 삼켰다. 목구멍이 타들어 갔다.', mo);
+  else say(P, '빈손으로 산을 내려왔다. 그해 겨울은 유난히 추웠다.', 'ng', mo);
+}
+
+// 2) 지체를 알아보는 눈: 높은 사람만 알아본다(알아보는 사람의 경지가 몸의 품보다 높아야 한다)
+function* seenSlot(P, mo) {
+  const { say, J, pk, meet, relHook, giveArt, money } = I();
+  const t = rareBody(P), v = veinOf(P); if (!t && !(v && v.sev >= 2)) return;
+  P.flags.seenBy = -1;
+  const need = t ? RARE_TIER[t.tier] : 5;
+  const n = hiNpc(P, pk(P, ['지나던 노도사', '삿갓 쓴 검객', '탁발하던 노승', '이름난 문파의 장로']), need, Math.min(7, need + 1));
+  const look = !t ? '"막힌 맥 속에 고인 기운이 바다만 하구나. 풀기만 하면…"' : /양|화행/.test(t.n) ? '"한겨울인데 손바닥이 화로 같구나."' : /음|수행/.test(t.n) ? '"숨결에 서리가 맺히는구나."' : /독/.test(t.n) ? '"독충이 너를 피해 가는구나. 이런 몸이 아직 있었나."' : /검골/.test(t.n) ? '"목검 쥔 손목 각도가 가르친 적 없는 각도다."' : /천무/.test(t.n) ? '노인의 손이 떨렸다. "하늘이 내린 몸이다. 살아서 다시 볼 줄은 몰랐다."' : `"${t.n}… 책에서만 보던 몸이다."`;
+  const ask = clanKid(P) || P.age < 12;
+  const par = parentsOf(P), head = par.sort((a, b) => (b.realm || 0) - (a.realm || 0))[0];
+  const text = lay(`${J(n.role, '이가')} 길을 가다 멈춰 서서 내 손목을 잡았다. 한참을 놓지 않았다.`, look,
+    ask && head ? `그 길로 ${J(head.name, '을를')} 찾아가 무릎을 맞대고 앉았다. "이 아이를 내게 맡기시오."` : '"나를 따라오겠느냐."',
+    clanKid(P) && '세가의 핏줄을 밖으로 내보내는 일은 없었다. 그래도 어른들이 쉽게 고개를 젓지 못했다. 손님의 경지가 가주보다 높았다.');
+  const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '알아본 사람', month: mo, who: n, text, options: [[ask ? '어른들께 가겠다고 한다' : '따라간다', '높은 사람에게 배운다', 'fore'], ['남는다', '언젠가 다시 만날지 모른다', 'fore']] };
+  say(P, text, 'big', mo);
+  if (ch === 1) { meet(P, n, '아는 사람'); n.bond = 25; P.flags.seenBy = n.id; say(P, lay(`${J(n.name, '은는')} 아쉬운 얼굴로 패 하나를 내 손에 쥐여 주었다.`, '"마음이 바뀌면 이걸 들고 찾아오너라."'), 'muted', mo); return; }
+  meet(P, n, '스승'); relHook(P, n, '스승'); n.bond = 45; P.flags.seenBy = n.id;
+  say(P, lay(clanKid(P) ? '가주는 해마다 몇 달씩만 보낸다는 조건으로 허락했다.' : `${J(n.name, '을를')} 따라 길을 나섰다.`, gift(P) >= 85 && `첫날 보여 준 걸음을 이튿날 그대로 밟자 ${J(n.name, '이가')} 웃음을 터뜨렸다. "십 년을 기다린 보람이 있구나."`), 'ok', mo);
+  giveArt(P, gift(P) >= 85 && P.R() < 0.3 ? '절세' : '상승', n, `${n.name}에게서 배웠다`);
+  if (v && v.sev >= 2) cureVein(P, v, `${J(n.name, '이가')} 내 등 뒤에 앉아 막힌 맥을 하나씩 밀어 뚫었다. "이걸 풀어야 네 몸이 제 값을 한다."`, mo);
+}
+
+// 3) 깨진 단전: 신의, 영약, 외공
+function* mendSlot(P, mo) {
+  const { say, J, pk, check, money, makeNpc, gainTrait } = I();
+  if (!P.flags.crippled) return;
+  P.flags.mendY = P.year;
+  const hi = P.bonds.filter(b => b.alive && !b.captive && (b.realm || 0) >= 6 && b.bond >= 60)[0];
+  if (hi) { hi.bond += 12; mendDan(P, lay(`${J(hi.name, '이가')} 내 단전을 짚고 오래 말이 없었다. "깨진 그릇이라도 붙일 수는 있다. 대신 아플 게다."`, '열흘 밤을 등 뒤에 앉아 깨진 틈을 공력으로 메웠다. 일어선 그의 머리가 하얗게 세어 있었다.'), mo); return; }
+  const fee = 200;
+  const text = lay('깨진 단전을 붙인 사람이 있다는 이야기를 들었다.', `${pk(P, ['귀수신의', '만리의선'])}라는 의원이 그런 일을 했다고 했다.`, '공청석유 한 방울이면 된다는 말도 있었다. 어느 동굴 천장에서 떨어진다고.',
+    P.real >= 300 && '그런데 몸은 아직 싸움을 기억했다. 내공이 없어도 주먹은 나갔다.');
+  const opts = [['신의를 찾아간다', `${money(fee)}`, 'fore'], ['공청석유를 쫓는다', '다른 무리와 다툴 수 있다', 'fore'], ['몸을 단련하는 길을 간다', '내공 없이 외공으로 싸운다', 'fore'], ['받아들인다', '', 'fore']];
+  const ch = P.auto ? (P.wealth >= fee ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '깨진 단전', month: mo, text, options: opts };
+  say(P, text, 'rumor', mo);
+  if (ch === 3) { say(P, '이대로 살기로 했다. 칼 대신 붓을 들어 보았다. 손이 어색했다.', 'muted', mo); return; }
+  if (ch === 2) {
+    gainTrait(P, '외공의 길', '깨진 단전을 두고 몸을 단련하기로 했다.'); P.flags.bodyPath = P.year;
+    say(P, lay('돌을 지고 산을 올랐다. 쇠모래에 손을 찔렀다. 피가 나고 굳은살이 앉고 다시 피가 났다.', P.apt.근골 >= 72 ? '타고난 뼈가 버텨 주었다. 한 해가 지나자 맨손으로 기왓장 다섯 장이 쪼개졌다.' : '뼈가 약해 몇 번이고 쓰러졌다. 그래도 그만두지 않았다.', '"내공이 없는 놈의 주먹"을 비웃던 자들이 하나둘 입을 다물었다.'), 'ok', mo); return;
+  }
+  if (ch === 0) {
+    if (P.wealth < fee) { say(P, `${money(fee)}이 없었다. 신의의 문 앞에서 사흘을 서 있다가 돌아섰다.`, 'ng', mo); return; }
+    const evil = P.align <= -30, r = check(P, '자질:기연', 55, P.align >= 30 ? 15 : 0);
+    if (!r.ok) { P.wealth -= 50; say(P, '신의는 내 단전을 짚고 고개를 저었다. "너무 오래 버려 두었다. 한 해만 일찍 왔어도."', 'ng', mo); return; }
+    P.wealth -= fee; if (evil) P.align = Math.min(100, P.align + 15);
+    mendDan(P, lay('신의는 말없이 침통을 열었다.', evil && '"피 냄새가 나는 손이군. 고쳐 주마. 대신 앞으로 열 사람을 살려라. 안 지키면 내가 다시 깨러 간다."', '금침이 단전 둘레에 꽂힐 때마다 몸이 활처럼 휘었다.'), mo); return;
+  }
+  const n = makeNpc(P, '공청석유를 노리는 무리의 우두머리', [0, 1]);
+  say(P, '동굴을 찾았을 때 먼저 와 있는 자들이 있었다.', 'act', mo);
+  const x = yield* I().fightAsk(P, n, '공청석유', {}); if (!P.alive) return;
+  if (x.win) mendDan(P, '천장에서 떨어지는 젖빛 한 방울을 혀로 받았다. 그 한 방울이 깨진 단전 자리로 스며들었다.', mo);
+  else say(P, '물러날 수밖에 없었다. 동굴 안에서 그들이 환호하는 소리가 들렸다.', 'ng', mo);
+}
+
+// 4) 은거기인: 절벽, 죽어 가는 노인, 동굴. 가르침 끝에 공력을 넘겨줄 수 있다(격체전력)
+function hermitRate(P) {
+  const g = gift(P); let r = 0.01 + (g >= 85 ? 0.012 : g >= 72 ? 0.004 : 0) + (P.align >= 30 ? 0.004 : 0) + (P.flags.crippled ? 0.03 : 0) + (veinOf(P) ? 0.008 : 0) + (P.flags.seenBy > 0 ? 0.004 : 0);
+  return Math.min(0.06, r);
+}
+const HERMIT_NAME = ['검마', '창천신검', '무영신수', '천수노인', '일장진천', '혈수서생', '백발검선', '고목선생'];
+function* hermitSlot(P, mo) {
+  const { say, J, pk, check, money, meet, relHook, giveArt, hurtMe, addAch, makeNpc } = I();
+  P.flags.hermit = P.year;
+  const g = gift(P), hurt = (P.hurt || 0) > 0 || (P.flags.lossY === P.year);
+  const route = hurt ? 'cliff' : P.align >= 0 && P.R() < 0.6 ? 'dying' : 'cave';
+  const ms = hiNpc(P, '은거기인', 5, g >= 85 && P.R() < 0.25 ? 7 : 6); ms.age = 80 + Math.floor(P.R() * 30); ms.epithet = pk(P, HERMIT_NAME);
+  ms.grudge = P.R() < 0.6;
+  if (route === 'dying') {
+    const text = lay('관도에서 벗어난 숲길에 노인 하나가 엎어져 있었다.', '등에 손바닥 자국이 시커멓게 찍혀 있었다. 독장이었다. 숨이 거의 없었다.', '지나가던 행상 둘이 힐끗 보고는 걸음을 빨리했다.');
+    const opts = [['업고 의원을 찾는다', `${money(20)}쯤 든다`, 'fore']].concat(P.qi >= 5 ? [['내 내공을 불어넣는다', '쌓은 내공 절반이 든다', 'fore']] : []).concat([['지나친다', '', 'fore']]);
+    const ch = P.auto ? (P.align >= 0 ? 0 : opts.length - 1) : yield { ask: '쓰러진 노인', month: mo, text, options: opts };
+    say(P, text, 'act', mo);
+    if (ch === opts.length - 1) { say(P, '걸음을 옮겼다. 고개를 넘다 돌아보니 노인이 있던 자리가 비어 있었다. 흙 위에 지팡이 자국만 남아 있었다.', 'muted', mo); return; }
+    if (ch === 0) P.wealth = Math.max(0, P.wealth - 20); else P.qi = P.qi / 2;
+    say(P, lay(ch === 0 ? '노인을 업고 밤새 걸어 고을 의원의 문을 두드렸다.' : '노인의 등에 손을 대고 내 기운을 밀어 넣었다. 독기가 손바닥을 타고 거꾸로 올라왔다.',
+      '사흘 만에 노인이 눈을 떴다. 나를 한참 보더니 피식 웃었다.', P.align >= 30 ? '"죽어 가는 늙은이 앞에 멈춘 놈은 네가 처음이다. 그 길을 지나간 놈이 열은 넘었는데."' : '"쓸데없는 짓을 했구나. 그래도 고맙다."'), 'bond', mo);
+  } else if (route === 'cliff') {
+    say(P, lay('쫓기다 발을 헛디뎠다. 절벽 아래로 떨어지며 나뭇가지에 몇 번이고 부딪혔다.', '눈을 떴을 때는 동굴이었다. 모닥불 건너편에서 백발노인이 죽을 젓고 있었다.', '"뼈가 다섯 군데 부러졌는데 살았구나. 명이 질긴 놈이다."'), 'big', mo);
+  } else {
+    const r = check(P, '이해', 50, (P.apt.오성 - 50) / 3);
+    say(P, lay('비를 피해 들어간 동굴 안쪽 벽에 검흔이 가득했다.', r.ok ? '보면 볼수록 그 검흔들이 하나의 검로로 이어졌다. 그 앞을 떠나지 못하고 석 달을 앉아 있었다.' : '무엇인가 있는 것 같았지만 끝내 알아보지 못했다. 비가 그치자 동굴을 나왔다.'), r.ok ? 'act' : 'muted', mo);
+    if (!r.ok) return;
+    say(P, '어느 날 등 뒤에서 목소리가 들렸다. "내 검흔을 석 달 들여다본 놈은 네가 처음이다."', 'big', mo);
+  }
+  // 가르침
+  meet(P, ms, '스승'); relHook(P, ms, '스승'); ms.bond = 50;
+  say(P, lay(`노인은 스스로를 「${ms.epithet}」라 했다. 처음 듣는 이름이었다. 강호에서 그 이름이 사라진 지 사십 년이 넘었다는 것은 나중에야 알았다.`,
+    g >= 85 ? `내 손목을 짚더니 눈빛이 변했다. "허, 이런 뼈가 이런 데서 굴러다니다니."` : g >= 72 ? '"뼈는 쓸 만하다."' : '"뼈는 평범하다. 그래도 마음 하나는 쓸 만하다."',
+    P.apt.근골 < 50 && '수련은 지독했다. 밤마다 뼈가 부러지는 것 같았다.', P.apt.오성 >= 72 && '한 번 보여 준 초식을 이튿날 그대로 펼치자 노인이 한참 말을 잃었다.'), 'bond', mo);
+  giveArt(P, g >= 85 && P.R() < 0.35 ? '절세' : '상승', ms, `「${ms.epithet}」에게서 배웠다`);
+  addAch(P, '은거기인의 제자');
+  const v = veinOf(P); if (v) cureVein(P, v, '"이 맥부터 풀어야겠다." 노인이 내 등 뒤에 앉았다.', mo);
+  if (P.flags.crippled) mendDan(P, '"단전이 깨졌구나." 노인이 껄껄 웃었다. "깨진 그릇이니 오히려 바다를 담을 수 있다." 한 달 동안 깨진 틈으로 기운을 돌리는 법을 배웠다.', mo);
+  // 격체전력: 늙고 다친 노인은 떠나기 전에 남은 공력을 넘겨주려 한다
+  if (route !== 'dying' && ms.age < 95) { say(P, `한 해 뒤 노인이 동굴 입구에서 등을 떠밀었다. "가르칠 것은 다 가르쳤다. 이제 네 강호를 살아라."`, 'muted', mo); return; }
+  const text = lay('노인의 숨이 날마다 가늘어졌다.', route === 'dying' ? '독장의 독은 끝내 다 빠지지 않았다.' : '백 년 가까이 산 몸이었다.', '어느 밤 노인이 나를 불러 앉혔다. "내 공력을 가져가라. 무덤까지 들고 가 봐야 흙이 된다."');
+  const ch = P.auto ? 0 : yield { ask: '격체전력', month: mo, who: ms, text, options: [['받는다', '공력이 크게 늘지만 다 받아 내지 못하면 내상을 입는다', 'fore'], ['사양한다', '', 'fore']] };
+  say(P, text, 'big', mo);
+  if (ch === 0) {
+    const r = check(P, '정신력', 55 + Math.max(0, (ms.realm - P.realm) * 4));
+    const add = Math.round((ms.realm * 6 + 10) * (r.ok ? 1 : 0.5));
+    P.capa = (P.capa || 0) + add; P.qi = Math.min(P.capa, (P.qi || 0) + add); P.pillYear = P.year;
+    say(P, lay('노인의 손바닥이 등에 닿자 강물 같은 기운이 밀려 들어왔다.', r.ok ? '혈도가 터져 나가는 것 같았다. 이를 악물고 끝까지 받아 냈다.' : '절반도 받기 전에 기혈이 뒤집혔다. 넘친 기운이 입으로 피가 되어 쏟아졌다.', '새벽에 눈을 떴을 때 노인은 벽에 기대 웃는 얼굴로 식어 있었다.'), r.ok ? 'big' : 'ng', mo);
+    if (!r.ok) hurtMe(P, 2, { kind: '내상', why: '넘치는 공력을 다 받아 내지 못해' });
+  } else { giveArt(P, '견식', ms, '마지막 가르침'); say(P, '"욕심이 없는 놈이라 더 주고 싶었는데." 노인이 웃었다. 그 밤 마지막 구결 하나를 입으로 일러 주고 눈을 감았다.', 'bond', mo); }
+  ms.alive = false; ms.died = P.year;
+  if (ms.grudge) {
+    const foe = hiNpc(P, '은거기인의 원수', Math.max(3, ms.realm - 2), ms.realm - 1); meet(P, foe, '원수'); foe.bond = -40;
+    say(P, lay(`숨이 끊어지기 전 노인이 한 이름을 말했다. 「${foe.name}」.`, '"내 사부를 독살하고 문파를 삼킨 놈이다. 내가 못 한 일이다…"', '노인을 동굴 앞 소나무 아래 묻었다. 무덤 앞에 그 이름을 새긴 돌을 하나 더 놓았다.'), 'big', mo);
+  } else say(P, lay('"내 무공이 세상에서 끊기지 않게만 해 다오." 그것이 마지막 말이었다.', '노인을 동굴 앞 소나무 아래 묻었다.'), 'big', mo);
+  P.events.push(`${P.age}세에 「${ms.epithet}」의 마지막 제자가 되었다`);
 }
 
 // ---------- 가짜 비급의 뒤끝(2026-12-02) ----------
