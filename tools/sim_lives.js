@@ -11,6 +11,7 @@ require(path.join(__dirname, '..', 'engine', 'life.js'));
 require(path.join(__dirname, '..', 'engine', 'flow.js'));
 require(path.join(__dirname, '..', 'engine', 'talent.js'));
 require(path.join(__dirname, '..', 'engine', 'foresee.js'));
+require(path.join(__dirname, '..', 'engine', 'scene.js'));
 require(path.join(__dirname, '..', 'engine', 'chain.js'));
 require(path.join(__dirname, '..', 'engine', 'fit.js'));
 require(path.join(__dirname, '..', 'engine', 'depth.js'));

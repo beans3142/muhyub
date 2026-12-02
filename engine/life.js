@@ -299,7 +299,7 @@ const SENSE_TRAIT = { '육감': 20, '예민한 감각': 20, '야생의 감': 20,
 function senseScore(P) { return P.realm * 30 + Math.min(P.real, 1000) / 20 + P.traits.reduce((a, t) => a + (SENSE_TRAIT[t.n] || 0), 0); }
 LIFE.senseScore = senseScore;
 // 같은 장면도 경지와 실전 경험에 따라 읽어 낼 수 있는 것이 다르다.
-function senseScene(P, n) {
+function senseScene(P, n, bare) { // bare: 이름·경지 줄은 앞 문장이 이미 말했다
   if (!n || !n.alive || P.age < 6) return '';
   const lines = [], per = perceive(P, n);
   // 22단계(docs/p22-events.md 4장): 기감은 경지와 실전으로 깊어진다. 낮으면 '혼자가 아니다'만, 높으면 머릿수와 기척의 수준, 더 높으면 자리까지 읽는다
@@ -312,7 +312,7 @@ function senseScene(P, n) {
     else if (sense >= 75) lines.push(`주변에 ${n.men >= 20 ? '수십 명' : '여러 명'}의 기척이 있다. 눈앞의 사람만 온 것이 아니다.`);
     else if (sense >= 45) lines.push('어딘가에서 시선이 느껴진다. 혼자 온 것 같지 않다.');
   }
-  if (P.realm >= 2 && per.level !== 'unknown') lines.push(`${per.txt}.`);
+  if (P.realm >= 2 && per.level !== 'unknown') { if (!bare) lines.push(`${per.txt}.`); }
   else if (P.realm >= 1 && per.level === 'odd') lines.push('숨결이 보이는 몸놀림과 맞지 않는다. 실력을 감춘 듯하다.');
   if (P.real >= 250 && per.know != null) {
     const group = n.men > 1 ? Math.max(1, Math.sqrt(n.men) / Math.sqrt(Math.max(1, myMen(P)))) : 1;
@@ -351,7 +351,7 @@ function wuwei(P, state = 1) {
   const weapon = [1, 1.1, 1.25, 1.5][P.weapon] || 1;
   const hurt = 1; // 부상은 아래 woundMul로 따로 곱한다(경지가 높아도 줄지 않게)
   const ext = clamp(body * (P.realm < 3 ? Math.min(1.1, weapon) : weapon) * hurt * state, 0.3, 2);
-  const v = BASEV[P.realm] * st * muhak(P) * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * woundMul(P);
+  const v = BASEV[P.realm] * st * muhak(P) * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * woundMul(P) * (LIFE.SC ? LIFE.SC.myoriMul(P) : 1);
   return P.realm === 0 ? Math.max(bare * woundMul(P), v) : v; // 범인은 맨몸 힘이 바닥이다(무공을 막 배운 범인이 0이 되지 않게)
 }
 LIFE.wuwei = wuwei;
@@ -501,7 +501,10 @@ function* fight(P, n, opts = {}) {
   if (LIFE.onFight) LIFE.onFight(P, n, opts);
   // 비무에서 사생결단(2026-12-01): 상대를 죽이려 들면 이겨도 강호가 용서하지 않는다(engine/depth.js D.sparResolve·afterFight)
   if (opts.spar && LIFE.D && (yield* LIFE.D.sparResolve(P, n))) { res = '사생결단'; opts.sparKill = true; }
-  if (opts.lethal && !P.auto) {
+  // 25단계: 손으로 하는 싸움은 장면으로 나눈다(engine/scene.js). 장면이 마지막에 이 함수를 noScene으로 다시 부른다
+  if (LIFE.SC && !P.auto && !opts.noScene && !opts.quiet && P.age >= 12 && !(P.age < 15 && /아이|골목대장|꼬마|동무/.test(n.role || ''))) return yield* LIFE.SC.duel(P, n, opts, per);
+  if (opts.res) res = opts.res;
+  if (opts.lethal && !P.auto && !opts.res) {
     const odds = guessOdds(P, n, per);
     if (odds !== '이길 만하다') {
       const ch = yield { ask: '결단', text: `${per.txt}. ${odds}.`, options: [['신중하게 싸운다', '지면 달아날 틈을 본다'], ['평소대로 싸운다', ''], ['사생결단', '의지가 받쳐야 한다'], ['동귀어진', '함께 죽을 각오']] };
@@ -1669,7 +1672,7 @@ function* runTpl(P, t, month, extra = {}) {
   P._twPre = !!(t.tw && t.tw.length && P.R() < G.EVENT_RULES.twistBase * (hasTrait(P, '행운아') || hasTrait(P, '불운') ? 1.5 : 1));
   const rc = P.recallFor && P.recallFor[t.id]; if (rc) delete P.recallFor[t.id];
   const recall = rc ? recallLine(P, { y: rc.y0, m: rc.m0, from: rc.from, pick: rc.pick }) + ' ' : '';
-  const text = recall + sceneOf(P, month, t.at) + fill(t.s, whoTxt, at) + (sensed ? senseScene(P, npc) : '') + (LIFE.D && LIFE.D.readScene ? LIFE.D.readScene(P, t, npc, per) : '');
+  const body = fill(t.s, whoTxt, at), text = recall + sceneOf(P, month, t.at) + body + (sensed ? senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? LIFE.D.readScene(P, t, npc, per) : '');
   // 선택지마다 조건(need: 조건 문법)이 있으면 맞을 때만 보인다(예: 수하가 있어야 '사람을 보낸다')
   const live = t.ch.map((c, i) => [c, i]).filter(([c]) => !c.need || cond(P, c.need, npc));
   const chs = live.map(x => x[0]);
@@ -2613,7 +2616,17 @@ function myMen(P) { return (P.men || 0) + unitSize(P) + (P.force ? P.force.men :
 LIFE.myMen = myMen; LIFE.unitSize = unitSize;
 // 무리의 힘 = 평균 무위 × 머릿수^0.6 + 우두머리 무위
 function groupPow(avgRealm, men, leaderWw) { const avg = BASEV[clamp(Math.round(avgRealm), 0, 8)] * STAGE_K[1] * 0.6; return avg * Math.pow(Math.max(1, men), 0.6) + leaderWw; }
+const GROUP_CORE = {
+  power: (P, mine, theirs, myAvg, enemy) => winP(P, groupPow(myAvg, mine, wuwei(P)), groupPow(enemy.avg, theirs, npcWuwei(enemy.leader)), 1, 1, Math.max(P.realm, enemy.leader.realm)),
+  finish(P, enemy, win, theirs) {
+    P.real = Math.min(1000, P.real + 40);
+    if (win) { say(P, theirs > 3 ? `남은 ${theirs}명이 등을 돌려 흩어졌다. 저쪽이 무너졌다.` : `저쪽이 무너졌다.`, 'ok'); afterBeatBacked(P, enemy.leader); loot(P, enemy.leader, 1 + Math.sqrt(enemy.men) / 3, `${enemy.leader.org || enemy.leader.name + '의 무리'}에게서`); }
+    else { say(P, '끝내 밀렸다.', 'ng'); if (P.R() < 0.3) hurtMe(P, 2); if (P.R() < 0.05) die(P, `${enemy.leader.name}의 무리와 싸우다 쓰러졌다`, 'combat'); }
+    return { win, outcome: win ? '성공' : '실패' };
+  },
+};
 function* groupFight(P, enemy) {
+  if (LIFE.SC && !P.auto && P.age >= 14) return yield* LIFE.SC.melee(P, enemy, GROUP_CORE);
   const mine = myMen(P) + allyHelp(P), myAvg = Math.max(0.6, P.realm * 0.4 + (P.force ? P.force.avg || 1 : 1) * 0.6 - 0.3);
   const a = groupPow(myAvg, mine, wuwei(P)), b = groupPow(enemy.avg, enemy.men, npcWuwei(enemy.leader));
   const p = winP(P, a, b, 1, 1, Math.max(P.realm, enemy.leader.realm));
@@ -2762,7 +2775,7 @@ function* fightAsk(P, n, title, opts = {}) {
     const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `상대: ${per.txt}. 몸이 성치 않다(${wt}). 지금 싸우면 힘을 다 쓰지 못한다.`, options: [['그래도 맞선다', guessOdds(P, n, per)], ['몸을 사리고 물러선다', '명성이 조금 깎인다']], who: n };
     if (ch === 1) { addFame(P, -5); say(P, `상처(${wt})가 낫지 않아 싸움을 피했다.`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   }
-  if (!P.auto && P.age >= 12 && !n.intel && (n.realm >= P.realm || n.epithet || n.men)) {
+  if (!P.auto && P.age >= 12 && !n.intel && (n.realm >= P.realm || n.epithet || n.men) && P.wealth >= 1 && !LIFE.SC) { // 25단계: 장면 싸움이 읽기를 대신한다
     // 23단계: 알아보기는 쓸모가 있어야 한다. 눈썰미로 보거나(돈 안 듦) 근처 사람에게 몇 푼 쥐여 주고 묻는다. 진짜 경지·쓰는 무공·성미·버릇을 알면 이번 싸움이 한결 낫다
     const cost = Math.max(1, Math.round(1 + (n.realm || 0) * 2 + (n.epithet ? 3 : 0)));
     const ch = yield { ask: title, text: `${per.txt}${n.men ? `, 무리 ${n.men}명` : ''}. ${guessOdds(P, n, per)}.${backerText(P, n)}${senseScene(P, n)}`, options: [['맞선다', ''], ['먼저 지켜보며 버릇을 읽는다', '눈썰미가 받쳐 줘야 한다'], ...(P.wealth >= cost ? [['근처 사람에게 몇 푼 쥐여 주고 묻는다', `${money(cost)}`]] : [])], who: n };
@@ -2786,7 +2799,7 @@ function* fightAsk(P, n, title, opts = {}) {
     const ch = P.auto ? (myMen(P) >= n.men / 3 ? 0 : 1) : yield { ask: title, text: `무리 ${n.men}명. 나를 따르는 사람이 ${myMen(P)}명이다.`, options: [['무리를 이끌고 맞선다', ''], ['우두머리와 겨룬다', '']], who: n };
     if (ch === 0) return yield* groupFight(P, { men: n.men, avg: Math.max(0, n.realm - 1), leader: n });
   }
-  const r = yield* fight(P, n, opts);
+  const r = yield* fight(P, n, Object.assign({ title }, opts));
   if (r.win && n.men && !P.auto) {
     const c3 = yield { ask: '수하로 삼는다', text: `${n.name}이 무릎을 꿇었다. 따르던 ${n.men}명이 눈치를 본다.`, options: [['수하로 삼는다', '악명이 조금 붙을 수 있다'], ['풀어 준다', '협명']], who: n };
     if (c3 === 0) { meet(P, n, '수하'); gainMen(P, Math.ceil(n.men * 0.4), `${n.name}과 그 무리 가운데`); }
@@ -5525,6 +5538,6 @@ function paceUp(P) {
 }
 LIFE.paceUp = paceUp;
 LIFE._in = { pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
-Object.assign(LIFE._in, { guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis });
+Object.assign(LIFE._in, { groupFight, wuwei, winP, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);
