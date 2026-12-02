@@ -214,7 +214,7 @@ CH.k_escort = {
       facts: [{ lv: ['', '저 자는 돈 받고 온 자가 아니다.', '저 자는 이 일에 목숨을 걸었다. 뒤에 있는 사람에게 갚을 것이 있다.', '저 자를 살려 데려가면 누가 시켰는지가 드러난다. 그 이름 하나로 판이 바뀐다.'], by: '수읽기', open: 'boss', at: 3 }],
       ch: [
         { t: '맞선다', fight: { use: 'boss', lethal: true }, h: ['이 자를 넘어야 끝난다', '이기면 무릎 꿇려 배후를 캘 수 있다'],
-          ok: { run(P, S, i) { const n = S.n.boss; if (n.alive !== false) { i.afterBeatBacked(P, n); i.loot(P, n, 1 + S.v.tier, `${S.v.foe}의 품에서`); } }, go: 'arrive', wait: 1 },
+          ok: { go: 'arrive', wait: 1 }, // 전리품과 배후 캐기는 싸움 쪽(fightAsk)이 한다
           bad: { t: '{foe:이} {goods:을} 빼앗아 사라졌다.', set: { lost: 2 }, go: 'arrive', wait: 1 } },
       ] },
     arrive: {
@@ -261,8 +261,8 @@ K.hook = function* (P, h, mo) {
   i.say(P, `▸ ${pickN}`, 'pick', mo);
   if (pickN === '맞선다') {
     const r = yield* i.fightAsk(P, n, '뒤탈', { lethal: true });
-    if (P.alive && r.win) { if (n.alive !== false) i.afterBeatBacked(P, n); i.loot(P, n, 1 + (h.tier || 0), `${n.name}의 품에서`); }
-    else if (P.alive) { const v = Math.round(P.wealth * 0.4); P.wealth -= v; i.say(P, `${i.money(v)}을 빼앗겼다. 저쪽은 그것으로 셈을 끝냈다고 했다.`, 'ng', mo); }
+    // 이기면 전리품과 배후 캐기는 싸움 쪽(fightAsk)이 한다. 지면 돈으로 셈을 치른다
+    if (P.alive && !r.win) { const v = Math.round(P.wealth * 0.4); P.wealth -= v; i.say(P, `${i.money(v)}을 빼앗겼다. 저쪽은 그것으로 셈을 끝냈다고 했다.`, 'ng', mo); }
   } else if (/들이민다$/.test(pickN)) {
     i.say(P, `${h.prize || '장부'}에서 한 장을 찢어 내밀었다. ${i.J(n.name, '이가')} 거기 적힌 이름을 보고 얼굴이 굳었다. "나머지는 내가 죽으면 세상에 나간다." 그는 말없이 돌아섰다. 그 뒤로 그쪽에서 사람이 오지 않았다.`, 'ok', mo);
   } else if (pickN === '값을 치르고 끝낸다') {

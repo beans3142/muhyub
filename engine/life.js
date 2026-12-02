@@ -5311,7 +5311,7 @@ function* opportunity(P, withTravel) {
   const take = (l, n) => { for (const x of l.sort(() => P.R() - 0.5).slice(0, n)) pool.push(x); };
   if (P.hurt >= 2) trav = [];
   if (LIFE.E) { take(LIFE.E.memberOffers(P), 1); take(LIFE.E.allyOffers(P), 1); if (P.hurt >= 1) take(LIFE.E.woundOffers(P), P.hurt >= 2 ? 2 : 1); }
-  take(hookOffers(P), 2); take(localOffers(P), 1); take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(conquestOffers(P), 1); if (LIFE.K) take(LIFE.K.offers(P), 1); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
+  take(hookOffers(P), 2); take(localOffers(P), 1); take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(conquestOffers(P), 1); take(lairOffers(P), 1); if (LIFE.K) take(LIFE.K.offers(P), 1); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
   if (P.hurt >= 2 && LIFE.E) for (let i = pool.length - 1; i >= 0; i--) if (LIFE.E.rough(pool[i])) pool.splice(i, 1);
   // 소속에 몸담은 사람은 고를 일이 없는 달에도 가끔 소속의 하루가 지나간다(2026-12-02)
   const rt = LIFE.E && LIFE.E.routineName && LIFE.E.routineName(P);
@@ -5866,6 +5866,38 @@ function afterBeatBacked(P, n) {
     say(P, [`쓰러진 ${n.name}의 품을 뒤졌다.`, `${mark}${J(mark, '이가').slice(-1)} 나왔다.`, `${n.name} 같은 자가 지닐 물건이 아니었다. 뒤에 누가 있는지 알 것 같았다.`].join(' '), 'ng');
   }
   if (n.backerKnown) (P.knownBackers = P.knownBackers || []).includes(b) || P.knownBackers.push(b);
+  // 본거지(2026-12-02, H6): 산채·흑도 패거리면 소굴 자리까지 캐낸다. 먼저 치면 보복이 오기 전에 끝낼 수 있다
+  if (n.backerKnown && (f.lad === 'bandit' || /흑도|방$|회$|채$/.test(f.n)) && (f.prestige || 1) <= 2 && f.t !== '관' && !(P.lairDone || []).includes(b) && !(P.lair && P.lair.fid === b)) {
+    P.lair = { fid: b, y: P.year, who: n.name, at: P.place };
+    say(P, `소굴은 ${atText(P)}에서 반나절 거리라고 했다. 보복이 오기 전에 먼저 칠 수도 있다.`, 'muted');
+  }
+}
+// 소굴을 친다: 쫓던 끝을 본거지까지 가져간다. 이기면 쌓아 둔 재물을 털고, 갇힌 사람을 풀고, 그쪽 보복은 없던 일이 된다
+function lairOffers(P) {
+  const L = P.lair; if (!L || P.year - L.y > 2 || P.chain || P.age < 16 || (P.hurt || 0) >= 2) return [];
+  const f = facDef(L.fid); if (!f || !factionAlive(P, f.id)) { P.lair = null; return []; }
+  return [{ n: `${f.n}의 소굴을 친다`, hint: `${L.who}에게서 캐낸 자리. 이기면 쌓아 둔 재물을 턴다`, go: function* () { yield* raidLair(P, f); } }];
+}
+function* raidLair(P, f) {
+  const L = P.lair; P.lair = null;
+  const men = 5 + (f.prestige || 1) * 5;
+  const g = foeGroup(P, `${f.n}의 소굴 두목`, [Math.max(0, P.realm - 1), P.realm + ((f.prestige || 1) >= 2 ? 1 : 0)], men);
+  g.leader.org = f.n; g.leader.fid = f.id;
+  say(P, `${L.who}에게서 캐낸 대로 ${f.n}의 소굴을 찾아갔다. ${/수로|수채|강/.test(f.n) ? '나루 뒤 창고 세 채가 소굴이다. 밤에도 불이 꺼지지 않는다.' : /마적/.test(f.n) ? '골짜기 안쪽 목책 너머로 연기가 오른다. 말 울음소리가 들린다.' : /채$|녹림|산/.test(f.n) ? '버려진 산신각을 고쳐 쓴 곳이다. 담 위에 망보는 졸개 둘이 졸고 있다.' : '뒷골목 도박장 지하가 소굴이다. 입구를 지키는 덩치 둘이 있다.'} 안에는 ${men}명 남짓이 있다.`, 'act');
+  const many = (P.men || 0) + (P.force ? P.force.men : 0) > 0;
+  if (!many) say(P, `망보던 졸개를 쓰러뜨리자 안이 소란해졌다. ${J(g.leader.name, '이가')} 졸개들을 물리고 앞으로 나섰다. "혼자 왔으면 혼자 상대해 주마."`, 'act');
+  const r = many ? yield* groupFight(P, g) : yield* fight(P, g.leader, { lethal: true });
+  if (!P.alive) return;
+  if (!r.win) { say(P, `소굴을 뚫지 못하고 물러났다. ${f.n}도 이제 내가 온다는 것을 안다.`, 'ng'); (P.threats = P.threats || []).push({ fid: f.id, y: P.year + 1, who: L.who }); return; }
+  P.threats = (P.threats || []).filter(t => t.fid !== f.id);
+  (P.lairDone = P.lairDone || []).push(f.id); P.lair = null;
+  repAdd(P, f.id, -20);
+  const coin = Math.round((40 + (f.prestige || 1) * 120) * (0.6 + P.R() * 0.8));
+  P.wealth += coin;
+  const freed = P.R() < 0.5;
+  say(P, `소굴 안쪽 궤짝에서 ${money(coin)}이 나왔다.${freed ? ' 창고 구석에 묶여 있던 장사치 셋을 풀어 주었다. 몸값을 받아 내려고 붙잡아 둔 사람들이었다.' : ''} ${f.n}의 보복을 걱정할 일은 당분간 없다.`, 'ok');
+  addFame(P, freed ? 120 : 60); if (freed) P.align = clamp(P.align + 3, -100, 100);
+  addAch(P, '소굴을 치다');
 }
 function* threatYear(P) {
   const due = (P.threats || []).filter(t => t.y <= P.year); if (!due.length) return;
