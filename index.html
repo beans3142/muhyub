@@ -52,6 +52,9 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .ask .top{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:16px 18px}
 .ask .top img{width:120px;height:140px;object-fit:cover;object-position:50% 6%;border-radius:6px;background:var(--soft)}
 .ask .top.noface{grid-template-columns:1fr}
+.ask .top img.itm,#decision .top img.itm,.bottom-choice .ask .top img.itm{object-fit:contain!important;object-position:50% 50%!important;padding:10px;box-sizing:border-box}
+.ln .tx img.itm{object-fit:contain;object-position:50% 50%;border-radius:0;background:none}
+.it .ic img{width:36px;height:36px;object-fit:contain}
 .ask .k{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.12em}
 .ask .who{font-size:13px;color:var(--ink2)}
 .ask .q{font-family:"Gowun Batang",serif;font-size:19px;line-height:1.7;margin-top:6px}
@@ -163,6 +166,7 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 .scene-art{position:absolute;inset:0 3% 16%;display:flex;align-items:flex-end;justify-content:center;gap:0;z-index:-1;pointer-events:none}
 .scene-art figure{height:100%;flex:0 1 560px;min-width:0;margin:0;position:relative;display:flex;align-items:flex-end;justify-content:center}
 .scene-art img{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 12px #5c4a3325)}
+.scene-art figure.item{height:auto;align-self:flex-start;margin-top:5%}.scene-art figure.item img{width:min(240px,46vw);height:auto;object-position:center}
 .scene-art figcaption{position:absolute;bottom:8%;background:#fbf8f1ed;border:1px solid #b3a183;padding:4px 14px;border-radius:5px;font-weight:700;color:#463b2d}
 .scene-art.ensemble{inset:0 -7% 25%;gap:0}.scene-art.ensemble figure{margin:0 -5%;flex-basis:470px}.scene-art.ensemble figcaption{bottom:5%}
 .scene-message,#decision.scene-decision{background:#fcfaf3ed;border:1px solid #bbaa8d;box-shadow:0 8px 30px #3f321b1c;border-radius:12px;backdrop-filter:blur(12px);max-height:60%;overflow:auto;width:100%;flex:none}
@@ -316,7 +320,9 @@ function story() {
   $('stage').classList.toggle('history-open', !sceneOn);
   const scene = sceneState(P, cur);
   const cast = scene.people.length ? scene.people : [{id:scene.face, name:cur ? '' : nameText(P)}];
-  $('sceneArt').innerHTML = cast.map(n => `<figure>${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
+  // 사람이 없는 갈림길에서 물건(영약·내단·병기)이 걸려 있으면 장면에 그 물건을 띄운다
+  const sItem = !scene.people.length && cur && cur.type === 'ask' && !cur.face ? itemArt(cur.q.ask + ' ' + plain(cur.q.text || '')) : null;
+  $('sceneArt').innerHTML = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map(n => `<figure>${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
   $('sceneArt').classList.toggle('ensemble', cast.length > 1);
   $('sceneMessage').innerHTML = cur ? '' : `<div class="scene-kicker">${P.age}세 · ${P.month || 1}월 · ${esc(L.atText(P))}</div>${scene.lines.map(l => `<div class="scene-line ${LC(l.cls)}">${l.t}</div>`).join('') || '<div class="scene-line">강호의 하루가 흐른다.</div>'}`;
   $('sceneMessage').classList.toggle('hide', !!cur);
@@ -330,13 +336,14 @@ function story() {
     for (const l of byMonth(withIdx)) {
       const li = l.__i;
       const f = /bond|big|ok|ng|act|path/.test(l.cls || '') || !l.cls ? fm.find(([n]) => plain(l.t).includes(n)) : null;
-      h += `<div class="ln ${LC(l.cls)}"><span class="m">${l.m ? l.m + '월' : ''}</span><span class="tx">${f ? imgTag(npcFace(f[1], P)) : ''}<span>${l.t}</span></span></div>`;
+      h += `<div class="ln ${LC(l.cls)}"><span class="m">${l.m ? l.m + '월' : ''}</span><span class="tx">${f ? imgTag(npcFace(f[1], P)) : itemTag(logItemArt(plain(l.t)))}<span>${l.t}</span></span></div>`;
       for (const r of rAt[li] || []) if (r.deltas.length && r !== (cur && cur.r)) { const ts = talesOf(r); if (ts.length) h += `<div class="rs tale">${ts.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</div>`; }
     }
   }
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
-    h += `<div class="ask"><div class="top ${cur.face ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : ''}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${who.role ? ' · ' + esc(who.role) : ''}</div>` : ''}<div class="q">${q.text}</div></div></div>
+    const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
+    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${who.role ? ' · ' + esc(who.role) : ''}</div>` : ''}<div class="q">${q.text}</div></div></div>
       ${q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
       <div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(o[1])}</em>` : ''}</button>`).join('')}</div></div>`;
   } else if (cur && cur.type === 'res') {
@@ -418,7 +425,7 @@ function tArts() {
   return `<div class="kv"><span>경지</span><b>${realmText(P)} · 깨달음 ${L.ENL[P.enl]}</b><span>내공</span><b>${Math.floor(L.effQi(P))}년 / 단전 ${Math.round(P.capa)}년</b><span>내공 성질</span><b>${esc(L.qiText(P).yy)} · ${L.qiText(P).wx || "오행 미정"} · 마기 ${L.qiText(P).ma} · 정기 ${L.qiText(P).jeong}</b><span>실전</span><b>${Math.round(P.real)}</b><span>운용·정순</span><b>${Math.floor(P.flow)} · ${Math.round(P.pur)}%</b></div>
     <div class="h5">품고 있는 비급</div>${L.books(P).map(b => `<div class="artrow"><b>${esc(b.def.n)}</b><span>${esc(b.def.g)}</span><span>${b.tries}회 해독</span></div>`).join('') || '<span class="mut">없음</span>'}<div class="h5">익힌 무공 ${P.arts.length}</div>${P.arts.slice().sort((a, b) => (b === m) - (a === m) || L.GRADES.indexOf(b.def.g) - L.GRADES.indexOf(a.def.g)).map(a => { const s = L.s12(a); return `<div class="artrow ${a === m ? 'main' : ''}"><span>${esc(a.def.n)}${a === m ? ' · 주무공' : ''}</span><span class="mut">${a.def.g} ${esc(a.def.k)}</span><span title="${esc((L.artReq(P, a.def) || []).join(', '))}">${a.lock ? '조건 미달 · ' : ''}${artLevel(s)}${s < 12 ? ' ' + Math.floor(s) + '성' : ''}</span></div>`; }).join('') || '<span class="mut">아직 없다.</span>'}`;
 }
-function tInv() { const P = P_(), inv = L.inventory(P); return `<div class="it"><div class="ic">銀</div><div><b>${Math.round(P.wealth).toLocaleString()}냥</b><small>은자</small></div></div>` + inv.map(x => `<div class="it"><div class="ic">${INV_ICON[x.k] || '物'}</div><div><b>${esc(x.n)}</b><small>${esc(x.k)}${x.d ? ' · ' + esc(x.d) : ''}</small></div></div>`).join(''); }
+function tInv() { const P = P_(), inv = L.inventory(P); return `<div class="it"><div class="ic">銀</div><div><b>${Math.round(P.wealth).toLocaleString()}냥</b><small>은자</small></div></div>` + inv.map(x => `<div class="it"><div class="ic">${itemTag(itemArt(x.n), '') || INV_ICON[x.k] || '物'}</div><div><b>${esc(x.n)}</b><small>${esc(x.k)}${x.d ? ' · ' + esc(x.d) : ''}</small></div></div>`).join(''); }
 function tForce() {
   const P = P_(), f = P.member && L.facDef(P.member.fid), F = P.force;
   let h = `<div class="h5" style="margin-top:0">소속</div>${f ? `<div class="kv"><span>세력</span><b>${esc(f.n)}</b><span>자리</span><b>${esc(L.rankName(P))}</b><span>공적</span><b>${Math.round(P.merit)}</b>${P.member.warn ? `<span>경고</span><b style="color:var(--red)">${P.member.warn}번</b>` : ''}</div>` : '<span class="mut">소속이 없다.</span>'}`;
