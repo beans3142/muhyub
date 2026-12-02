@@ -259,8 +259,9 @@ D.cond = function (P, tok, npc) {
 
 // ---------- 2-16 죽을 고비 ----------
 D.nearDeath = function (P, kind) {
-  // 초기 특전 「어미의 정성」: 여섯 살 전 병사의 절반은 조용히 넘긴다
-  if (kind === 'child' && P.opts && P.opts.childCare && P.R() < 0.5) return true;
+  // 초기 특전 「어미의 정성」: 하 — 여섯 살 전 병사의 절반, 중 — 열 살 전 열에 아홉, 상 — 열 살 전 전부를 조용히 넘긴다
+  const care = (P.opts && P.opts.childCare) | 0;
+  if (care && (kind === 'child' || P.age < 10) && P.age < (care >= 2 ? 10 : 6) && P.R() < [0, 0.5, 0.9, 1][care]) return true;
   if (D.skip && D.skip.includes('nd')) return false;
   const { say, makeNpc, meet, addHook, gainTrait, hasTrait, pk } = I();
   if (kind === 'child') {
@@ -466,10 +467,93 @@ const AGE_RULES = [
   ['마지막 불꽃', P => P.age >= 70 && P.realm >= 4, 0.15],
   ['흩어지는 내공', P => P.age >= 65 && P.qi > 0 && (P.traits.some(t => /심마|주화입마|기혈역류|탁기/.test(t.n)) || ((P.cnt || {}).주화 || 0) > 0), 0.2],
 ];
+// ---------- 특성의 깊이(단계) ----------
+// 이로운 특성: 그 특성이 쓰인 해(판정에 보탬이 됨, 그 결의 일을 함)마다 익어 간다. 열 해쯤이면 2단계(깊음), 서른 해쯤 + 큰 고비를 넘기면 3단계(극)
+// 해로운 특성: 그 특성 때문에 고생한 해마다 의지로 버티면 옅어진다. 2단계(옅어짐), 3단계면 이겨 내고 사라진다
+const T_STAGE_N = { good: ['', '얕음', '깊음', '극에 달함'], bad: ['', '짙음', '옅어짐', '이겨 냄'] };
+D.T_STAGE_N = T_STAGE_N;
+const T_DEEP_LINE = {
+  재능: ['타고난 재주가 손에 붙어 제 것이 되었다.', '재주가 한 겹 더 트였다. 남이 열 번 할 것을 세 번에 한다.'],
+  몸: ['타고난 몸이 단련 끝에 제 모양을 찾았다.', '몸이 그 결대로 끝까지 자랐다.'],
+  맥: ['경맥이 그 성질대로 더 깊이 열렸다.', '기운이 흐르는 길이 그 결로 완전히 굳었다.'],
+  지체: ['타고난 체질이 내공과 맞물려 깨어났다.', '체질이 극에 달했다. 몸 안의 기운이 저절로 돈다.'],
+  운명: ['운명의 실이 더 단단하게 감겼다.', '운명이 제 길을 다 드러냈다.'],
+  후천: ['몸에 밴 것이 버릇을 넘어 본성이 되었다.', '오래 쌓인 것이 끝내 그 사람이 되었다.'],
+  _: ['타고난 것이 한 겹 더 깊어졌다.', '타고난 것이 끝에 닿았다.'],
+};
+const FX_KEYS_ST = new Set(['check', 'cap', 'grow', 'train', 'enlight', 'mastery', 'inner', 'outer', 'ng', 'capa', 'resolve', 'real', 'flow', 'career', 'bond', 'stat', 'break']);
+function traitXp(P, t, sch, snap) {
+  const fx = t.fx || {}; let xp = 0;
+  const ck = Object.keys(fx.check || {}), hits = P.ckHit || {};
+  const used = ck.reduce((a, k) => a + Math.max(0, (hits[k] || 0) - (snap[k] || 0)), 0);
+  if (used) xp += Math.min(3, used);
+  if ((fx.train || fx.grow || fx.mastery || fx.enlight || fx.ng || fx.cap || fx.stat) && (sch.cnt.수련 || sch.cnt.폐관 || sch.cnt.운기)) xp += 1;
+  if (fx.career && sch.cnt.생업) xp += 1;
+  if (fx.bond && (sch.cnt.가족 || sch.cnt.벗 || sch.cnt.연애)) xp += 1;
+  if ((fx.resolve || fx.outer || fx.inner) && ((P.cnt || {}).생사결 || 0) > (snap['@생사'] || 0)) xp += 2;
+  return xp;
+}
+D.traitStages = function (P, sch) {
+  const { say, check, J, loseTrait } = I(); if (!P.tst) P.tst = {};
+  const snap = P.ckSnap || {}, deep = [];
+  for (const t of P.traits.slice()) {
+    if (!t.fx || !Object.keys(t.fx).some(k => FX_KEYS_ST.has(k))) continue;
+    const r = P.tst[t.n] || (P.tst[t.n] = { lv: 1, xp: 0 });
+    if (t.good === 0) {
+      const xp = traitXp(P, t, sch, snap) + (P.age >= 16 ? 0.5 : 0);
+      if (xp > 0.5 && check(P, '의지', 55).ok) r.xp += xp;
+      if (r.lv === 1 && r.xp >= 8) { r.lv = 2; say(P, `「${t.n}」${J(t.n, '이가').slice(-1)} 조금 옅어졌다. 이겨 낼 수 있을 것 같다.`, 'ok'); }
+      else if (r.lv === 2 && r.xp >= 22) { r.lv = 3; loseTrait(P, t.n, `여러 해를 버틴 끝에 「${t.n}」${J(t.n, '을를').slice(-1)} 이겨 냈다.`); }
+      continue;
+    }
+    r.xp += traitXp(P, t, sch, snap) * (t.good === 2 ? 0.7 : 1);
+    const big = !!t.tier && t.tier !== '범품' && t.c !== '후천';
+    if (r.lv === 1 && r.xp >= 10) deep.push([t, r, 2]);
+    else if (r.lv === 2 && r.xp >= 28 && (big || t.c === '후천') && P.age >= 25 && (P.realm >= 3 || ((P.cnt || {}).생사결 || 0) >= 5 || r.xp >= 45)) deep.push([t, r, 3]);
+  }
+  // 한 해에 하나만 깊어진다
+  if (deep.length) {
+    const [t, r, lv] = deep[0]; r.lv = lv;
+    if (t.fx.stat) for (const [k, v] of Object.entries(t.fx.stat)) if (k in P.apt) P.apt[k] = Math.max(5, P.apt[k] + Math.round(v * (lv === 2 ? 0.6 : 0.8)));
+    const L = T_DEEP_LINE[t.c] || T_DEEP_LINE._;
+    say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv === 2 ? '깊어졌다' : '극에 달했다'}. ${L[lv - 2]}`, 'big');
+    P.events.push(`${P.age}세에 「${t.n}」이 ${lv === 2 ? '깊어졌다' : '극에 달했다'}`);
+  }
+  P.ckSnap = Object.assign({}, P.ckHit || {}, { '@생사': (P.cnt || {}).생사결 || 0 });
+};
+
+// ---------- 살며 얻는 특성(추가) ----------
+const LIFE_MORE = [
+  { n: '굳은살 박인 손', e: '열 해를 넘게 같은 동작을 되풀이했다. 정교·근력 판정 +6', fx: { check: { 정교: 6, 근력: 6 } }, how: '열 해 넘게 수련', good: 1, rule: P => ((P.cnt || {}).운기년 || 0) >= 10, p: 0.4, why: '손바닥의 굳은살이 칼자루 모양으로 굳었다.' },
+  { n: '흉터투성이', e: '큰 상처를 세 번 넘게 입었다. 위협 +10, 풍모 판정 -3', fx: { check: { 위협: 10, 풍모: -3 } }, how: '중상 세 번', good: 2, rule: P => ((P.cnt || {}).중상 || 0) >= 3, p: 0.6, why: '몸에 남은 칼자국이 셋을 넘었다. 낯선 사람이 먼저 눈을 피한다.' },
+  { n: '사선을 넘은 눈', e: '생사결을 여러 번 넘겼다. 목숨을 건 싸움에서 기세 +10, 의지 판정 +5', fx: { resolve: 10, check: { 의지: 5 } }, how: '생사결 다섯 번', good: 1, rule: P => ((P.cnt || {}).생사결 || 0) >= 5, p: 0.5, why: '죽음 앞에서 눈을 감지 않게 되었다.' },
+  { n: '길 위의 사람', e: '여러 해 떠돌았다. 수읽기·지속 판정 +5, 병에 덜 걸린다', fx: { check: { 수읽기: 5, 지속: 5, 회복: 4 } }, how: '유람 여섯 해', good: 1, rule: P => ((P.cnt || {}).유람 || 0) >= 6, p: 0.5, why: '어느 객잔에서 자든 잠이 온다. 길이 집이 되었다.' },
+  { n: '돈 냄새', e: '큰돈을 만져 보았다. 장사·흥정 판정 +8', fx: { check: { 흥정: 8, 장사: 8, 지략: 3 } }, how: '천 냥을 모음', good: 1, rule: P => P.wealth >= 1000, p: 0.4, why: '어디에 돈이 고이는지 눈에 보인다.' },
+  { n: '외톨이 칼', e: '곁에 아무도 두지 않고 칼만 쥐었다. 싸움 +5, 인연이 덜 생긴다', fx: { check: { 싸움: 5 }, bond: { rate: 0.8 } }, how: '서른 넘어 곁에 사람이 없고 다섯을 벰', good: 2, rule: P => P.age >= 30 && (P.kills || 0) >= 5 && !P.bonds.some(b => b.alive && b.rels.some(r => ['배우자', '벗', '의형제', '정인', '제자'].includes(r))), p: 0.4, why: '아무도 곁에 두지 않았다. 칼이 유일한 벗이다.' },
+  { n: '정 많은 손', e: '남의 일에 여러 번 나섰다. 인연이 잘 생기고 협행 판정 +5', fx: { bond: { rate: 1.2 }, check: { 협행: 5, 성품: 3 } }, how: '협행 열 번', good: 1, rule: P => ((P.deeds || {}).협행 || 0) >= 10, p: 0.5, why: '도와준 사람들이 길에서 먼저 인사를 한다.' },
+  { n: '패배를 아는 칼', e: '여러 번 지고도 살아남았다. 실전에서 얻는 것 ×1.15', fx: { real: { mul: 1.15 }, check: { 싸움: 3 } }, how: '열 번 넘게 지고 살아남음', good: 1, rule: P => (P.fights || 0) - (P.wins || 0) >= 10, p: 0.4, why: '지는 법을 알게 되자 덜 지게 되었다.' },
+  { n: '명검의 주인', e: '이름 있는 병기를 오래 썼다. 싸움 +6', fx: { check: { 싸움: 6 } }, how: '좋은 병기를 다섯 해 씀', good: 1, rule: P => (P.weapon || 0) >= 3 && ((P.cnt.명검년 = (P.cnt.명검년 || 0) + 1) >= 5), p: 0.5, why: '칼이 손의 일부가 되었다.' },
+  { n: '가르치는 눈', e: '제자를 여럿 길렀다. 남을 가르치는 판정 +10, 이해 +3', fx: { check: { 가르침: 10, 이해: 3 } }, how: '제자 셋', good: 1, rule: P => (P.disciples || 0) >= 3, p: 0.5, why: '제자의 잘못을 보다가 내 잘못을 보게 되었다.' },
+  { n: '술벗이 많음', e: '술자리를 자주 했다. 인연이 잘 생기고, 술 판정 +8', fx: { bond: { rate: 1.15 }, check: { 술: 8 } }, how: '술자리 열 번', good: 2, rule: P => ((P.deeds || {}).술 || 0) >= 10, p: 0.5, why: '어느 고을에 가도 같이 마실 사람이 있다.' },
+  { n: '독에 익은 손', e: '독공을 오래 다뤘다. 독 판정 +10, 독에 덜 상한다', fx: { check: { 독: 10, 회복: 3 } }, how: '독공을 다섯 해 익힘', good: 1, rule: P => { const m = I().mainArt(P); return !!m && /독/.test(m.def.k) && ((P.cnt.독공년 = (P.cnt.독공년 || 0) + 1) >= 5); }, p: 0.5, why: '손끝이 독을 먼저 안다.' },
+  { n: '굶주림을 아는 몸', e: '여러 해 굶주렸다. 지속·체력 판정 +5, 돈 앞에서 흔들린다', fx: { check: { 지속: 5, 체력: 5, 흥정: -3 } }, how: '세 해 넘게 굶주림', good: 2, rule: P => ((P.cnt || {}).굶주림 || 0) >= 3, p: 0.5, why: '배고픔을 오래 겪은 몸은 쉽게 쓰러지지 않는다.' },
+  { n: '한 우물', e: '한 무공만 오래 팠다. 수련 ×1.15', fx: { train: { mul: 1.15 } }, how: '무공 하나를 대성하고 다른 무공을 셋 아래로', good: 1, rule: P => P.arts.length <= 3 && P.arts.some(a => I().s12(a) >= 12), p: 0.5, why: '한 가지를 끝까지 판 사람만 아는 것이 있다.' },
+  { n: '잡학', e: '무공을 여럿 익혔다. 깨달음 ×1.1, 수읽기 +4', fx: { enlight: { mul: 1.1 }, check: { 수읽기: 4 } }, how: '무공 여덟', good: 1, rule: P => P.arts.length >= 8, p: 0.5, why: '여러 무공을 기웃거린 끝에 서로 닮은 이치가 보였다.' },
+  { n: '사람을 잃어 본 마음', e: '가까운 사람을 여럿 떠나보냈다. 의지 +6, 인연이 덜 생긴다', fx: { check: { 의지: 6 }, bond: { rate: 0.85 } }, how: '가까운 이 셋을 잃음', good: 2, rule: P => P.bonds.filter(b => !b.alive && b.rels.some(r => ['가족', '배우자', '벗', '의형제', '정인', '스승', '제자'].includes(r))).length >= 3, p: 0.4, why: '세 번째 무덤 앞에서 더는 울지 않았다.' },
+];
+G.TRAITS_LIFE = G.TRAITS_LIFE || [];
+for (const t of LIFE_MORE) if (!G.TRAITS_LIFE.some(x => x.n === t.n)) G.TRAITS_LIFE.push({ id: 'lm_' + t.n, n: t.n, e: t.e, fx: t.fx, how: t.how, lose: '-', tier: '후천', c: '후천', good: t.good });
+D.lifeMore = function (P) {
+  const { hasTrait, gainTrait } = I();
+  if (!P.cnt) P.cnt = {};
+  if (P.flags.gainY === P.year || P.year - (P.flags.lmY ?? -99) < 2) return;
+  for (const t of LIFE_MORE) { if (hasTrait(P, t.n)) continue; let ok = false; try { ok = t.rule(P); } catch (e) { ok = false; } if (ok && P.R() < t.p && gainTrait(P, t.n, t.why)) { P.flags.lmY = P.year; return; } }
+};
 D.acq = function (P, sch) {
   if (D.skip && D.skip.includes('acq')) return;
   const { hasTrait, gainTrait, loseTrait, oldAge, pk, relPeople } = I();
   const c = P.cnt || (P.cnt = {});
+  if (P.age >= 8) { D.traitStages(P, sch); D.lifeMore(P); }
   if (sch.cnt.운기 || sch.cnt.수련 || sch.cnt.폐관) c.운기년 = (c.운기년 || 0) + 1;
   if (P.age >= 50 && ['수련', '폐관'].includes(P.plan)) c.노수련 = (c.노수련 || 0) + 1; else if (P.age >= 50) c.노수련 = 0;
   // 뒤집기(해마다)
@@ -500,8 +584,23 @@ D.acq = function (P, sch) {
 D.yearEnd = function (P, sch) {
   const { say, J, pk } = I();
   // 초기 특전 「노잣돈」·「기본기」
-  if (P.opts && P.opts.startCoin && P.age === 15 && !P.flags.startCoin) { P.flags.startCoin = 1; P.wealth += 20; say(P, '성인식 날 아침, 집에서 노잣돈 스무 냥을 꾸려 주었다. "몸조심해라."', 'bond'); }
-  if (P.opts && P.opts.startBasic && P.age === 8 && !P.arts.length && !P.flags.startBasic) { P.flags.startBasic = 1; const def = I().pickArtDef(P, 0); if (def) { I().learn(P, def, pk(P, ['마을에 머물던 무인이 기본기를 가르쳐 주며 익히기 시작했다', '동네 무관 사범이 기본 자세를 잡아 주어 익히기 시작했다', '이웃 노인이 아침마다 보여 준 것을 익히기 시작했다'])); } }
+  const coin = (P.opts && P.opts.startCoin) | 0;
+  if (coin && P.age === 15 && !P.flags.startCoin) {
+    P.flags.startCoin = 1; const amt = [0, 20, 50, 150][coin]; P.wealth += amt;
+    say(P, `성인식 날 아침, 집에서 노잣돈 ${['', '스무', '쉰', '백오십'][coin]} 냥을 꾸려 주었다.${coin >= 2 ? ' 먼 친척 앞으로 쓴 소개 편지도 한 통 들려 주었다.' : ''} "몸조심해라."`, 'bond');
+    if (coin >= 2) P.flags.letter = 1;
+  }
+  const basic = (P.opts && P.opts.startBasic) | 0, bAge = basic >= 2 ? 6 : 8;
+  if (basic && P.age === bAge && !P.arts.length && !P.flags.startBasic) {
+    P.flags.startBasic = 1;
+    const how = pk(P, ['장터에서 떠돌이 무사가 보여 준 동작을 어깨너머로 외워 혼자 익히기 시작했다', '무관 담장 너머로 엿본 자세를 밤마다 따라 하며 익히기 시작했다', '주운 막대기로 남들이 하는 것을 흉내 내다 혼자 익히기 시작했다']);
+    for (let n = 0; n < (basic >= 3 ? 2 : 1); n++) {
+      const def = I().pickArtDef(P, 0); if (!def) break;
+      const a = I().learn(P, def, n ? '그 곁에서 본 다른 동작도 따라 하며 익히기 시작했다' : how);
+      if (a && basic >= 2) { a.sung = I().artMax(def) * (basic >= 3 ? 5 : 3) / 12; }
+    }
+    if (basic >= 2) say(P, `해가 바뀌도록 아침저녁으로 같은 동작을 되풀이했다. 몸이 먼저 기억한다.`, 'art');
+  }
   // 손주: 스물이 넘은 자식이 있으면 가끔
   const kid = P.bonds.find(b => b.alive && b.rels.includes('자식') && (b.age || 0) >= 20);
   if (kid && P.R() < 0.1) { P.grandkids = (P.grandkids || 0) + 1; say(P, `${J(kid.name, '이가')} 아이를 낳았다. ${P.grandkids === 1 ? '첫 손주다.' : `손주가 ${P.grandkids}이 되었다.`}`, 'bond'); }

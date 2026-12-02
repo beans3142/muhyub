@@ -31,11 +31,12 @@ const G_ = (id, n, tiers) => ({
 const APT_TIERS = { 근골: [['첫걸음', '삼류에 오르면'], ['소년고수', '스무 살 전에 일류가 되면'], ['벽을 넘다', '절정에 오르면']], 오성: [['대성', '무공 하나를 대성하면'], ['무공 창안', '무공을 지으면'], ['신공', '신공을 익히면']], 심성: [['사부님', '스승을 모시면'], ['주화입마를 넘다', '주화입마를 이겨 내면'], ['폐관 수련', '세 해를 이어 폐관하면']], 기연: [['기연', '기연을 만나면'], ['세 번의 기연', '한 생에 기연을 세 번 만나면'], ['전설의 무덤', '전설 고수의 무덤에 닿으면']], 풍모: [['첫 만남', '마음에 둔 사람이 생기면'], ['혼례', '혼례를 올리면'], ['명동일방', '명동일방에 이르면']] };
 const APT_ADD = [5, 10, 20];
 // 초기 특전(2026-12-01): 첫 생부터 열려 있다. 켜고 끄기만 하고, 처음에는 켜져 있다
-const STARTER = ['start_care', 'start_coin', 'start_basic'];
+const STARTER = ['start_basic']; // 부모·이웃이 베푸는 특전(어미의 정성·노잣돈)은 뺐다. 부모가 모질 수도 있는 세상이다
 const UNLOCKS = [
-  G_('start_care', '어미의 정성', [{ open: () => true, why: '처음부터', d: '여섯 살 전에 앓아 죽을 일이 절반으로 준다', set: o => { o.childCare = true; } }]),
-  G_('start_coin', '노잣돈', [{ open: () => true, why: '처음부터', d: '열다섯 살 성인식 날 집에서 노잣돈 스무 냥을 챙겨 준다', set: o => { o.startCoin = true; } }]),
-  G_('start_basic', '기본기', [{ open: () => true, why: '처음부터', d: '여덟 살까지 배운 무공이 없으면 마을 무인에게 기본 무공 하나를 배운다', set: o => { o.startBasic = true; } }]),
+  G_('start_basic', '기본기', [
+    { open: () => true, why: '처음부터', d: '여덟 살까지 배운 무공이 없으면 어깨너머로 본 기본 무공 하나를 혼자 익힌다', set: o => { o.startBasic = 1; } },
+    { open: () => has('첫 승'), why: '처음으로 싸워 이기면', d: '여섯 살에 기본 무공을 배우고, 3성까지 다져 놓는다', set: o => { o.startBasic = 2; } },
+    { open: () => has('도장 깨기'), why: '도장을 깨면', d: '여섯 살에 기본 무공 둘을 배우고, 5성까지 다져 놓는다', set: o => { o.startBasic = 3; } }]),
   ...Object.entries(APT_TIERS).map(([k, l]) => G_(`apt_${k}`, k, l.map(([ach, why], i) => ({ open: () => has(ach), why, d: `${k} +${APT_ADD[i]}`, set: o => { o.aptBonus[k] = APT_ADD[i]; } })))),
   G_('rich', '재산', [
     { open: () => has('돈으로 산 강함'), why: '가게에서 물건을 사면', d: '집안 재산 ×3', set: o => { o.wealthMul = 3; } },
@@ -63,7 +64,7 @@ const unlockLevels = () => UNLOCKS.map(u => u.lv());
 // 업적이 다음 생에 무엇을 여는가(업적 알림에 쓴다): 해금 단계 가운데 그 업적 하나로 열리는 것
 const ACH_OPENS = {};
 for (const [k, l] of Object.entries(APT_TIERS)) l.forEach(([ach], i) => { ACH_OPENS[ach] = `${k} (${TIER_N[i]})`; });
-Object.assign(ACH_OPENS, { '돈으로 산 강함': '재산 (하)', 부자: '재산 (중)', 거부: '재산 (상)', '수장의 자리': '가문 (상)', 백세: '장수 집안의 피' });
+Object.assign(ACH_OPENS, { '첫 승': '기본기 (중)', '도장 깨기': '기본기 (상)', '돈으로 산 강함': '재산 (하)', 부자: '재산 (중)', 거부: '재산 (상)', '수장의 자리': '가문 (상)', 백세: '장수 집안의 피' });
 function buildOpts() {
   const o = { legends: rec.legends.slice(-60), aptBonus: {} };
   for (const u of UNLOCKS) if (rec.on[u.id]) u.apply(o);

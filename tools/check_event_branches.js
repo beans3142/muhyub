@@ -122,7 +122,7 @@ for (const b of GENRE_LINKS) {
     assert(Number.isFinite(p.wealth) && p.wealth >= 0);
   }
   for (const roll of [0.01, 0.98]) {
-    const p = make(); p.origin = P.origin; p.traits = P.traits.slice(); p.R = () => roll;
+    const p = make(); p.origin = P.origin; p.traits = P.traits.filter(t => t.n === b.trait.n); p.R = () => roll;
     const gen = test.runTpl(p, t, 6), first = gen.next();
     assert.equal(first.value.options.length, 4);
     const variant = t.variants[roll < 0.5 ? 0 : 1];
