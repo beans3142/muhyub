@@ -357,6 +357,7 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 - 엔딩 등급: 天地玄黃 대신 품(천품·극품·상품·중품·하품, 범부의 일생만 범품). 예전 기록은 `ui/core.js`가 읽을 때 품으로 옮긴다
 - 직접 읽은 QA로 고친 것: 성인식이 두 번 오던 일(`lf_coming_of_age` 무게 0), 집 떠난 부모가 사건에 나오던 일(`apart`), 입적한 노승이 다시 찾아오던 일(`DYING_TPL`), 소문 속 이름과 실제 상대 이름이 다르던 일(`npcName`), 형제를 "형제자매"로 부르던 일(`kinWord`), 소수점 요양 기간(`spanText`), 선택지·회상의 `{who}`·`{years}`·undefined
 - 경지의 천장과 시대: `realmCap`·`capRealm`·`seatUp`·`VIGOR`/`vigorOf`/`topSeats`(life.js). NPC는 초절정까지 자라고, 화경·현경은 npcLife의 드문 돌파로만 오르며 오를 때 자리(장문인·가주·천하제일인)와 명성이 붙는다. 시대 기세는 타고난 자질 굴림, 기연·영물·영약·고수 사건 무게, NPC 재주와 돌파 확률에 곱해진다. 플레이어 돌파 문턱은 그대로
+- 사람 보는 눈: `sizeUp`·`sizeEye`·`pickCand`(life.js). 제자 지망생(행동 'disciple'), 세력 모집(forceOffers), 충성의 맹세, 찾아온 사람에서 후보의 재능(n.tal)을 말로, 특성(n.traits)은 눈만큼만 보인다. 힌트는 'fore' 표시를 달아야 거르개를 지난다
 - 확인: 회귀 검사 10개, 화면 없이 수백 생(scratchpad `heartsim.js`, `grepsim.js`), 웹에서 열다섯 갈림길.
 
 ## 6. 파일 지도

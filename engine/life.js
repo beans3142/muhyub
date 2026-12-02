@@ -3500,7 +3500,10 @@ function* doAction(P, id) {
       if (r.win) { addFame(P, 150); addAch(P, '도장 깨기'); sayA(`${atText(P)}의 무관 현판을 떼어 냈다.`); } else if (!r.retreat) addFame(P, -30);
     }
   } else if (id === 'disciple') {
-    const n = makeNpc(P, '제자 지망생', [-9, -9]); n.realm = 0; fleshOut(P, n); n.age = 10 + Math.floor(P.R() * 8);
+    const k = P.realm >= 4 || P.force ? 3 : 2, cands = [];
+    for (let i = 0; i < k; i++) { const c = makeNpc(P, '제자 지망생', [-9, -9]); c.realm = 0; fleshOut(P, c); c.age = 10 + Math.floor(P.R() * 8); cands.push(c); }
+    const n = yield* pickCand(P, '제자 지망생', `제자가 되겠다는 아이 ${k === 3 ? '셋' : '둘'}이 찾아왔다. 누구를 들일까.`, cands);
+    if (!n) { sayA('이번에는 아무도 들이지 않았다.'); return; }
     if (P.realm < 2 && !P.force && !check(P, '풍모', 50).ok) { sayA(`${J(n.name, '을를')} 제자로 들이려 했지만, ${n.name}의 부모가 이름 없는 스승에게 아이를 맡길 수 없다며 데려갔다.`); return; }
     meet(P, n, '제자'); relHook(P, n, '제자'); sayA(`${J(n.name, '을를')} 제자로 들였다.`);
   } else if (id === 'seclude') {
@@ -3824,6 +3827,39 @@ function fleshOut(P, n) {
   n.job = og && og.career ? careerDef(og.career).n : og && (og.join || og.f) ? (facDef((og.join || [og.f])[0]) || {}).n || '무가' : '집안일';
   n.heart = P.R(); n.know = n.know || 1; n.home = n.home || P.place;
   return n;
+}
+// 사람 보는 눈(2026-12-02): 제자·수하 후보는 특성 목록이 아니라 재능으로 본다. 특성은 보는 눈만큼만 드러난다
+// 눈 = 지략·수읽기 평균 + 경지×12 + '가르치는 눈' 25. 눈 110 미만이면 재능 말이 한 칸 어긋나 보일 수 있고(75 미만 50%, 그 위 25%), 특성은 65·95·125에서 하나·둘·전부 보인다
+const TAL_WORD = ['재주가 둔한 편', '평범한 바탕', '쓸 만한 재목', '빼어난 재목', '하늘이 낸 재목'];
+const talIdx = t => t < 0.55 ? 0 : t < 0.8 ? 1 : t < 0.98 ? 2 : t < 1.12 ? 3 : 4;
+function sizeEye(P) { return (baseOf(P, '지략') + baseOf(P, '수읽기')) / 2 + P.realm * 12 + (hasTrait(P, '가르치는 눈') ? 25 : 0); }
+function candTraits(P, n) {
+  if (n.traits) return n.traits;
+  const pool = (G.TRAITS || []).filter(t => ['하품', '중품', '상품'].includes(t.tier) && t.good != null), out = [];
+  const k = P.R() < 0.35 ? 1 : P.R() < 0.75 ? 2 : 3;
+  for (let i = 0; i < k * 4 && out.length < k && pool.length; i++) { const t = pk(P, pool); if (!out.includes(t.n) && P.R() < Math.min(1, (t.p || 1000) / 8000)) out.push(t.n); }
+  return (n.traits = out);
+}
+function sizeUp(P, n) {
+  if (n.tal == null) n.tal = (0.3 + P.R() * 0.9) * (0.85 + 0.15 * vigorOf(P));
+  const e = sizeEye(P), ti = talIdx(n.tal), tr = candTraits(P, n);
+  if (n.seenTi == null) n.seenTi = e >= 110 ? ti : clamp(ti + (P.R() < (e >= 75 ? 0.25 : 0.5) ? (P.R() < 0.5 ? -1 : 1) : 0), 0, 4);
+  const sure = e >= 110 ? '' : e >= 75 ? ' 것 같다' : ' 것 같기도 하다';
+  const nShow = e >= 125 ? tr.length : e >= 95 ? 2 : e >= 65 ? 1 : 0, shown = tr.slice(0, nShow);
+  const tw = TAL_WORD[n.seenTi], talTxt = sure ? `${tw}인${sure}` : `${tw}이다`;
+  const trTxt = shown.length ? ` 타고난 것 가운데 ${shown.map(x => `「${x}」`).join('·')}${J(shown[shown.length - 1], '이가').slice(shown[shown.length - 1].length)} 보인다.` : '';
+  const more = tr.length > shown.length ? (shown.length ? ' 다른 것은 아직 모르겠다.' : ' 타고난 것은 아직 모르겠다.') : '';
+  return { txt: `${talTxt}.${trTxt}${more}`, short: tw + (sure ? '?' : ''), shown };
+}
+LIFE.sizeUp = sizeUp;
+// 후보 몇 중 하나를 고른다(제자·수하). 아무도 받지 않을 수도 있다
+function* pickCand(P, title, lead, cands, as) {
+  const views = cands.map(n => sizeUp(P, n));
+  if (P.auto) { let b = 0; views.forEach((v, i) => { if (cands[i].seenTi > cands[b].seenTi) b = i; }); return P.R() < 0.85 ? cands[b] : null; }
+  const opts = cands.map((n, i) => [`${n.name}(${n.age}세)${as ? ' — ' + as : ''}`, views[i].txt, 'fore']);
+  opts.push(['아무도 받지 않는다', '']);
+  const ch = yield { ask: title, text: lead, people: cands, month: P.month, options: opts };
+  return ch < cands.length ? cands[ch] : null;
 }
 function know(P, n, k = 1) { n.know = Math.min(5, (n.know || 1) + k); }
 LIFE.npcInfo = function (P, n) {
@@ -4381,7 +4417,7 @@ function* hookEvent(P, h, mo) {
   }
   if (h.k === '따름') {
     const young = (n.age || 30) < P.age - 10 && P.realm >= 2;
-    const ch = yield { ask: '찾아온 사람', text: `${ago}년 전 칼도 뽑지 않고 물러나게 했던 ${J(n.name, '이가')} 찾아와 엎드렸다. "그날의 기세를 잊을 수 없습니다. 곁에서 배우게 해 주십시오."`, who: n, options: [['곁에 둔다', young ? '제자로' : '수하로'], ['돌려보낸다', '']] };
+    const ch = yield { ask: '찾아온 사람', text: `${ago}년 전 칼도 뽑지 않고 물러나게 했던 ${J(n.name, '이가')} 찾아와 엎드렸다. "그날의 기세를 잊을 수 없습니다. 곁에서 배우게 해 주십시오."`, who: n, options: [['곁에 둔다', `${young ? '제자로' : '수하로'}. ${sizeUp(P, n).txt}`, 'fore'], ['돌려보낸다', '', 'fore']] };
     if (ch === 0) { const rel = young ? '제자' : '수하'; meet(P, n, rel); relHook(P, n, rel); n.bond = 25; say(P, `${J(n.name, '이가')} ${rel === '제자' ? '제자가 되었다' : '수하가 되었다'}.`, 'bond', mo); }
     else say(P, `${J(n.name, '이가')} 세 번 절하고 떠났다.`, 'muted', mo);
     return;
@@ -4724,7 +4760,7 @@ function* oath(P, n) {
   const p = 0.12 + Math.max(stageOf(P.fame), stageOf(P.infamy)) * 0.05 + (P.apt.풍모 - 50) / 300 + (P.realm - n.realm) * 0.04;
   if (P.R() >= p) return;
   const text = `${J(n.name, '이가')} 무릎을 꿇었다. "목숨을 거두지 않으신다면 평생 모시겠습니다." 충성을 맹세한다.`;
-  const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '충성의 맹세', text, month: P.month, options: [['받아들인다', '수하가 된다'], ['돌려보낸다', '']] };
+  const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '충성의 맹세', text, who: n, month: P.month, options: [['받아들인다', `수하가 된다. ${sizeUp(P, n).txt}`, 'fore'], ['돌려보낸다', '', 'fore']] };
   say(P, text, 'bond', P.month);
   if (ch === 0) { meet(P, n, '수하'); n.bond = Math.max(n.bond, 25); gainMen(P, 1); say(P, `${J(n.name, '이가')} 수하가 되었다.`, 'ok', P.month); addAch(P, '충성의 맹세'); }
   else { addFame(P, 30); say(P, '돌려보냈다.', 'muted', P.month); }
@@ -4865,7 +4901,12 @@ function forceOffers(P) {
   out.push({ n: f.kind === '문파' ? '제자를 모집한다' : f.kind === '상단' ? '사람을 모은다' : '수하를 모은다', hint: `${f.name}의 문을 연다`, go: function* () {
     const r = check(P, '풍모', 45, stageOf(P.fame) * 8); const n = r.crit ? 15 : r.ok ? 6 + Math.floor(P.R() * 6) : 2;
     f.men += n; say(P, `${f.name}에 ${n}명이 새로 들었다.`, 'act', P.month);
-    if (r.ok && f.kind === '문파' && P.R() < 0.4) { const d = makeNpc(P, '눈빛이 맑은 아이', [-9, -9]); d.realm = 0; meet(P, d, '제자'); relHook(P, d, '제자'); say(P, `그 가운데 ${J(d.name, '을를')} 제자로 삼았다.`, 'bond', P.month); }
+    if (r.ok && P.R() < 0.5) {
+      const kid = f.kind === '문파', cands = [];
+      for (let i = 0; i < 3; i++) { const c = makeNpc(P, kid ? '눈빛이 맑은 아이' : '새로 든 사람', kid ? [-9, -9] : [0, 0], kid ? {} : { band: [0, 2] }); if (kid) c.realm = 0; fleshOut(P, c); c.age = kid ? 9 + Math.floor(P.R() * 7) : 18 + Math.floor(P.R() * 15); cands.push(c); }
+      const d = yield* pickCand(P, kid ? '눈에 띄는 아이들' : '눈에 띄는 사람들', `새로 든 이들 가운데 눈에 띄는 ${kid ? '아이' : '사람'}가 셋 있다. ${kid ? '직접 제자로 삼을' : '곁에 두고 쓸'} 사람을 고를까.`, cands);
+      if (d) { meet(P, d, kid ? '제자' : '수하'); if (kid) relHook(P, d, '제자'); say(P, `그 가운데 ${J(d.name, '을를')} ${kid ? '제자로 삼았다' : '곁에 두었다'}.`, 'bond', P.month); }
+    }
     addAch(P, '제자 모집');
   } });
   if (P.world) {
