@@ -98,7 +98,7 @@ function* crossroad(P, x, v) {
   say(P, fillX(c.out, v), 'path', P.month);
   st(P).picks[x.id + ':' + c.t] = (st(P).picks[x.id + ':' + c.t] || 0) + 1;
   P.events.push(`${P.age}세에 갈림길에서 「${fillX(c.t, v)}」 길을 골랐다`);
-  P.fxWhy = `「${fillX(c.t, v)}」을 택해서`;
+  P.fxWhy = `${I().J('「' + fillX(c.t, v) + '」', '을를')} 택해서`;
   yield* I().applyFx(P, c.fx, null, { n: x.n });
   P.fxWhy = null;
 }

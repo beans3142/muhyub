@@ -122,7 +122,7 @@ T.year = function (P, cnt) {
     const cap = sungCap(P, m) / 12 * artMax(m.def);
     if (m.sung < cap) {
       const before = s12(m); m.sung = Math.min(cap, m.sung + artMax(m.def) / 12 * (1 + P.R()));
-      say(P, `${pk(P, ['밥을 먹다가', '잠결에', '빗소리를 듣다가', '길을 걷다가'])} 머릿속에서 초식 하나가 떠올랐다. 「${m.def.n}」이 ${before.toFixed(0)}성에서 ${s12(m).toFixed(0)}성으로 깊어졌다.`, 'art');
+      say(P, `${pk(P, ['밥을 먹다가', '잠결에', '빗소리를 듣다가', '길을 걷다가'])} 머릿속에서 초식 하나가 떠올랐다. ${I().J('「' + m.def.n + '」', '이가')} ${before.toFixed(0)}성에서 ${s12(m).toFixed(0)}성으로 깊어졌다.`, 'art');
       (P.ideaLog = P.ideaLog || []).push(P.age);
     }
     if (P.realm >= 3 && P.enl >= 2 && P.R() < idea * 1.2 && !(P.flags.ideaArtY > P.year - 6)) {
@@ -133,7 +133,7 @@ T.year = function (P, cnt) {
         const def = Object.assign({}, m.def, { n: nm, g: GRADES[gi], f: 'own', o: 'own', nx: null, uq: null, tech: [1, 1.5, 2.2, 4, 8, 15][gi] });
         learn(P, def, '머릿속에 떠오른 대로 지어 익히기 시작했다');
         P.created = (P.created || []).concat(nm); addAch(P, '무공 창안'); addFame(P, 1000 * (gi + 1));
-        P.events.push(`${P.age}세에 머릿속에 떠오른 무공 「${nm}」을 지었다`);
+        P.events.push(`${P.age}세에 머릿속에 떠오른 무공 ${I().J('「' + nm + '」', '을를')} 지었다`);
       }
     }
   }
@@ -169,7 +169,7 @@ T.year = function (P, cnt) {
       const gi = gIdx(cand.def.g) + 1, old = cand.def.n;
       cand.def = Object.assign({}, cand.def, { g: GRADES[gi], tech: [1, 1.5, 2.2, 4, 8, 15][gi], n: '진' + old });
       cand.refined = true; cand.sung = Math.min(cand.sung, artMax(cand.def) * 0.75);
-      say(P, `「${old}」을 몸에 맞게 고쳐 썼다. 군더더기를 덜어 내자 한 등급 위의 무공이 되었다: 「${cand.def.n}」(${GRADES[gi]}).`, 'big');
+      say(P, `${I().J('「' + old + '」', '을를')} 몸에 맞게 고쳐 썼다. 군더더기를 덜어 내자 한 등급 위의 무공이 되었다: 「${cand.def.n}」(${GRADES[gi]}).`, 'big');
       (P.refineLog = P.refineLog || []).push(old);
     }
   }

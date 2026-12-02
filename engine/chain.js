@@ -46,9 +46,9 @@ function* interrupts(P, S, mo) {
   const fam = (i.familyOf(P) || []).filter(n => n.alive && !n.captive && n.home && n.home !== P.place);
   if (fam.length && !S.homeAsked && !D.noHome && P.R() < 0.025) {
     S.homeAsked = true; const who = i.pk(P, fam);
-    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '고향에서 온 기별', text: `고향에서 사람이 달려왔다. 본가에 도적이 들었다고 한다. ${who.name}의 소식은 아직 모른다. 되돌아갈까?`, month: mo, major: true, options: [['되돌아간다', `「${D.n}」은 여기서 접는다`, 'fore'], ['믿고 갈 길을 간다', '식구가 걱정된다', 'fore']] };
+    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '고향에서 온 기별', text: `고향에서 사람이 달려왔다. 본가에 도적이 들었다고 한다. ${who.name}의 소식은 아직 모른다. 되돌아갈까?`, month: mo, major: true, options: [['되돌아간다', `${I().J('「' + D.n + '」', '은는')} 여기서 접는다`, 'fore'], ['믿고 갈 길을 간다', '식구가 걱정된다', 'fore']] };
     if (ch === 0) {
-      i.say(P, `「${D.n}」을 접고 고향으로 말을 달렸다.`, 'big', mo); i.moveTo(P, who.home);
+      i.say(P, `${I().J('「' + D.n + '」', '을를')} 접고 고향으로 말을 달렸다.`, 'big', mo); i.moveTo(P, who.home);
       yield* end(P, S, { t: '맡은 일을 다 끝내지 못하고 떠났다.', quit: true });
       if (LIFE._in.localCrisisAt) yield* LIFE._in.localCrisisAt(P, 'raid'); return 'stop';
     }

@@ -109,7 +109,7 @@ function flipTrait(P, n) {
   D.traitOff(P, n); P.traits = P.traits.filter(t => t.n !== n);
   say(P, `${f ? f.s + ' ' : ''}「${n}」${J(n, '이가').slice(-1)} 사라졌다.`, 'ok');
   if (f && f.to && !hasTrait(P, f.to)) { const t = traitDef(f.to); if (t) { P.traits.push(t); D.traitOn(P, t); say(P, `<b>「${f.to}」</b>${J(f.to, '이가').slice(-1)} 몸에 붙었다.`, 'big'); } }
-  (P.flips = P.flips || []).push(n); P.events.push(`${P.age}세에 「${n}」을 넘어섰다`);
+  (P.flips = P.flips || []).push(n); P.events.push(`${P.age}세에 ${I().J('「' + n + '」', '을를')} 넘어섰다`);
   return true;
 }
 D.flipTrait = flipTrait;
@@ -238,7 +238,7 @@ D.slot = function* (P, k, mo) {
     const PJ = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와' };
     const sub = s => s.replace(/\{f\}/g, sd.f).replace(/\{n\}(이|가|은|는|을|를|과|와)(?![가-힣])/g, (_, p) => I().J(sd.nm, PJ[p])).replace(/\{n\}/g, sd.nm).replace(/\{p\}/g, atText({ place: sd.place }));
     st(P).src.소문 = (st(P).src.소문 || 0) + 1;
-    yield* runTpl(P, Object.assign({}, t0, { s: sub(t0.s), ch: JSON.parse(sub(JSON.stringify(t0.ch))) }), mo, { npcName: sd.nm });
+    yield* runTpl(P, Object.assign({}, t0, { s: sub(t0.s), ch: JSON.parse(sub(JSON.stringify(t0.ch))), facts: t0.facts && JSON.parse(sub(JSON.stringify(t0.facts))) }), mo, { npcName: sd.nm });
     return;
   }
   if (k === 'jail') {
@@ -329,7 +329,7 @@ D.insight = function (P, a, focus, cnt) {
   const r = check(P, '이해', 55, (P.apt.오성 - 50) / 3);
   st(P).src.깨달음 = (st(P).src.깨달음 || 0) + 1;
   if (!r.ok) { say(P, `${scene} 무언가 보일 듯하다 사라졌다.`, 'muted'); return; }
-  if (blocked) { P.trigger = Math.max(P.trigger || 0, 1); say(P, `${scene} 「${target.def.n}」을 막고 있던 벽 너머가 잠깐 비쳐 보였다.`, 'art'); return; }
+  if (blocked) { P.trigger = Math.max(P.trigger || 0, 1); say(P, `${scene} ${I().J('「' + target.def.n + '」', '을를')} 막고 있던 벽 너머가 잠깐 비쳐 보였다.`, 'art'); return; }
   const cap = sungCap(P, target) / 12 * artMax(target.def);
   const before = s12(target);
   target.sung = Math.min(cap, target.sung + artMax(target.def) / 12 * (r.crit ? 1 : 0.5));
@@ -347,16 +347,16 @@ function nameBlade(P) {
   const b = P.blade; if (!b || b.name) return;
   b.name = I().pk(P, BLADE_FRONT) + b.kind;
   I().say(P, `손에 익은 ${b.kind}에 처음으로 이름을 붙였다. 「${b.name}」.`, 'big');
-  P.events.push(`${P.age}세에 ${b.kind}에 「${b.name}」이라는 이름을 붙였다`);
+  P.events.push(`${P.age}세에 ${b.kind}에 ${I().J('「' + b.name + '」', '이라')}는 이름을 붙였다`);
 }
 function bladeFx(P, k) {
   const b = P.blade; if (!b) return;
   const { say } = I();
   if (k === 'name') nameBlade(P);
-  else if (k === 'fix') { b.broken = false; b.reforged = (b.reforged || 0) + 1; say(P, `부러진 「${b.name || b.kind}」을 다시 벼렸다. 칼날에 옛 금이 희미하게 남았다.`, 'ok'); }
+  else if (k === 'fix') { b.broken = false; b.reforged = (b.reforged || 0) + 1; say(P, `부러진 ${I().J('「' + b.name || b.kind + '」', '을를')} 다시 벼렸다. 칼날에 옛 금이 희미하게 남았다.`, 'ok'); }
   else if (k === 'new') { const old = b.name; Object.assign(b, { name: null, broken: false, born: P.year }); say(P, `${old ? `「${old}」의 조각을 묻고 ` : ''}새 ${b.kind}을 손에 쥐었다.`, 'muted'); }
-  else if (k === 'lose') { b.lost = true; say(P, `「${b.name || b.kind}」을 잃었다.`, 'ng'); P.events.push(`${P.age}세에 「${b.name || b.kind}」을 잃었다`); }
-  else if (k === 'pass') { b.passed = P.year; b.lost = true; say(P, `「${b.name || b.kind}」을 물려주었다. 손이 가벼웠다.`, 'big'); P.events.push(`${P.age}세에 「${b.name || b.kind}」을 물려주었다`); }
+  else if (k === 'lose') { b.lost = true; say(P, `${I().J('「' + b.name || b.kind + '」', '을를')} 잃었다.`, 'ng'); P.events.push(`${P.age}세에 ${I().J('「' + b.name || b.kind + '」', '을를')} 잃었다`); }
+  else if (k === 'pass') { b.passed = P.year; b.lost = true; say(P, `${I().J('「' + b.name || b.kind + '」', '을를')} 물려주었다. 손이 가벼웠다.`, 'big'); P.events.push(`${P.age}세에 ${I().J('「' + b.name || b.kind + '」', '을를')} 물려주었다`); }
 }
 D.afterFight = function (P, n, stage, win, opts) {
   if (P.compFought) { const c = compOf(P); P.compFought = null; if (c) compAfterFight(P, c, n, win, opts || {}); }
@@ -406,7 +406,7 @@ D.fakeYear = function (P, cnt) {
     let found = null;
     if (P.R() < (heart ? 0.25 : 0.12)) {
       hurtMe(P, 2, { kind: '내상', why: `「${a.def.n}」의 구결대로 기를 돌리다` }); P.pur = Math.max(30, (P.pur || 100) - 5);
-      found = P.R() < 0.5 ? `기혈이 뒤틀리고서야 알았다. 「${a.def.n}」은 가짜 구결이었다.` : null;
+      found = P.R() < 0.5 ? `기혈이 뒤틀리고서야 알았다. ${I().J('「' + a.def.n + '」', '은는')} 가짜 구결이었다.` : null;
     }
     if (!found && check(P, '이해', 85 - a.fake.n * 10, (P.apt.오성 - 50) / 3).ok) found = `${['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][a.fake.n] || a.fake.n} 해를 매달린 「${a.def.n}」의 구결이 어디서 끊기는지 마침내 보였다. 가짜였다. ${a.fake.who}는 이미 오래전에 자취를 감췄다.`;
     if (found) { P.arts.splice(P.arts.indexOf(a), 1); say(P, found, 'ng'); P.events.push(`${P.age}세에 가짜 비급에 속았던 것을 알았다`); if (a.fake.who && !/사문|장경각/.test(a.fake.who)) P.fakeChase = { who: a.fake.who, art: a.def.n, y: a.fake.y, p: a.fake.p || 0, at: a.fake.at || P.place }; }
@@ -1026,7 +1026,7 @@ D.traitStages = function (P, sch) {
     if (t.fx.stat) for (const [k, v] of Object.entries(t.fx.stat)) if (k in P.apt) P.apt[k] = Math.max(5, P.apt[k] + Math.round(v * (lv === 2 ? 0.6 : 0.8)));
     const L = T_DEEP_LINE[t.c] || T_DEEP_LINE._;
     say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv === 2 ? '깊어졌다' : '극에 달했다'}. ${L[lv - 2]}`, 'big');
-    P.events.push(`${P.age}세에 「${t.n}」이 ${lv === 2 ? '깊어졌다' : '극에 달했다'}`);
+    P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${lv === 2 ? '깊어졌다' : '극에 달했다'}`);
   }
   P.ckSnap = Object.assign({}, P.ckHit || {}, { '@생사': (P.cnt || {}).생사결 || 0 });
 };

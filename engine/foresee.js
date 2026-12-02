@@ -68,8 +68,8 @@ function lossOf(e) {
   if (/^fame-/.test(e)) return '이름에 흠이 갈'; if (/^infamy\+/.test(e)) return '악명이 붙을';
   if ((m = e.match(/^rel:([^-].*)$/))) return REL_LOSS[m[1]] || null;
   if (/^rep-/.test(e)) return '세력의 눈 밖에 날'; if (/^poison:/.test(e)) return '독에 당할';
-  if ((m = e.match(/^trait:-(.+)$/))) return `「${m[1]}」을 잃을`;
-  if ((m = e.match(/^trait:(.+)$/))) { const t = (G.TRAITS_ALL_BY_N || {})[m[1]]; return t && t.good === false ? `「${m[1]}」이 몸에 남을` : null; }
+  if ((m = e.match(/^trait:-(.+)$/))) return `${I().J('「' + m[1] + '」', '을를')} 잃을`;
+  if ((m = e.match(/^trait:(.+)$/))) { const t = (G.TRAITS_ALL_BY_N || {})[m[1]]; return t && t.good === false ? `${I().J('「' + m[1] + '」', '이가')} 몸에 남을` : null; }
   if (/^men-/.test(e)) return '사람을 잃을'; if (/^bond-/.test(e)) return '사이가 멀어질';
   if ((m = e.match(/^chance:(\d+):(.+)$/))) return +m[1] >= 30 ? lossOf(m[2]) : null;
   return null;
