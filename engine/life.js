@@ -1205,7 +1205,10 @@ function* birth(P) {
   for (const b of Object.values(BRANCH)) for (const [s] of b) P.st[s] = 0;
   P.flags.reroll = fxAll(P, 'luck').reduce((a, v) => a + (v.reroll || 0), 0);
   P.align = (og.align || 0) + fxAll(P, 'align').reduce((a, v) => a + v * 10, 0);
-  P.wealth = [3, 30, 300, 3000, 30000, 300000][og.wealth || 0];
+  // 가산(집안 재산)과 내 주머니를 나눈다(2026-12-02, docs/사용자-요구-점검표.md H4).
+  // 태생은 가산과 집이 주는 용돈·뒷배·상속으로 남고, 내 손에 쥔 돈은 내가 번다. 1냥 ≈ 쌀 한 섬, 농가 한 해 살림 10냥
+  P.house = { w: [3, 30, 300, 3000, 30000, 300000][og.wealth || 0], lv: og.wealth || 0 };
+  P.wealth = [0.3, 1, 4, 15, 60, 250][og.wealth || 0];
   P.lifeAdj = fxAll(P, 'life').reduce((a, v) => a + v, 0);
   P.deathWin = fxAll(P, 'death')[0] || null;
   if (P.traits.some(t => t.n === '천무지체')) addAch(P, '천무지체');
@@ -2082,12 +2085,34 @@ function standing(P) {
   return { cap, stake: Math.max(cap, w, fm, pos) };
 }
 LIFE.standing = standing;
+// 이야기의 규모(2026-12-02, docs/사용자-요구-점검표.md H3): 마을 0(집 여러 채) · 고을 1(장터가 서는 생활권) · 도시 2 · 지역 3(성省, 문파·세가의 판) · 천하 4
+// 내 무대는 처지 등급과 소속의 격으로 정한다. 명문 문파·세가의 제자는 지역의 판에 선 사람이다(동네 무관을 깨고 고을 대회에 나가면 사문의 얼굴이 깎인다)
+const SCALE_N = ['마을', '고을', '도시', '지역', '천하'];
+function heroScale(P) {
+  if (P.age < 12) return 0;
+  let sc = Math.max(1, standing(P).stake); if (P.age < 16) sc = Math.min(sc, 2);
+  const m = P.member, f = m && facDef(m.fid);
+  if (f && !['객경', '고용'].includes(m.kind) && ['sect', 'clan', 'demon', 'league'].includes(f.lad)) sc = Math.max(sc, (f.prestige || 1) >= 2 ? 3 : 2);
+  if (isHead(P)) sc = Math.max(sc, 3);
+  return Math.min(4, sc);
+}
+LIFE.heroScale = heroScale; LIFE.SCALE_N = SCALE_N;
+const AT_SCALE = { 마을: 0, 골목: 0, '강가 마을': 0, 고향: 0, 서당: 0, 논밭: 0, 우물가: 0, 장터: 1, 저잣거리: 1, 주막: 1, 객잔: 1, 무관: 1, 관아: 1, '관아 앞': 1, 나루: 1, 찻집: 1, 성: 2, 도성: 2, 도시: 2, 성도: 2, 전장: 2, 표국: 2, 기루: 2, 흑점: 2 };
+function tplScale(t) {
+  if (t._sc !== undefined) return t._sc;
+  let v = AT_SCALE[t.at]; if (v == null) v = null;
+  const x = (t.s || '') + ' ' + t.n;
+  if (/골목대장|동네 아이|이웃집|마을 사람|마을 이장|동네 왈패/.test(x)) v = 0;
+  else if (v == null && /고을|장날|저잣거리/.test(x)) v = 1;
+  return (t._sc = v);
+}
 const FIT_PETTY = /품삯|쌀 한 섬|전당포|겨울옷|끼니|푼돈|골목대장|소매치기|장터 지갑|보호비|상납|밀린 품|동전|엽전/;
 function tplMoney(t) { if (t._money != null) return t._money; let mx = 0; const x = (t.s || '') + ' ' + JSON.stringify(t.ch || []); for (const m of x.matchAll(/(\d+)\s*냥/g)) mx = Math.max(mx, +m[1]); for (const m of x.matchAll(/wealth[+-](\d+)/g)) mx = Math.max(mx, +m[1]); return (t._money = mx); }
 function fitsStanding(P, t) {
   const f = fitTags(t), head = isHead(P);
   if (!LOW_OK_SRC.has(t.src)) {
-    const sd = standing(P);
+    const sd = standing(P), nd = t.need || {}, sc = tplScale(t);
+    if (sc != null && !(nd.member || nd.fid || nd.lad || nd.fcat) && sc < heroScale(P) - 1) return false;
     if (sd.stake >= 2 && FIT_PETTY.test((t.s || '') + t.n)) return false;
     const mx = tplMoney(t);
     if (mx && P.wealth >= 1000 && mx * 30 < P.wealth) return false;
@@ -2320,7 +2345,7 @@ function* runTpl(P, t, month, extra = {}) {
   P.fxWhy = null;
   if (LIFE.V && P.alive) LIFE.V.afterUnder(P, t, c, stage, U);
   if (LIFE.D && P.alive) yield* LIFE.D.afterTpl(P, t, c, stage, npc, month);
-  if ((t.id === 'lf_parent_death' || t.id === 'ms_master_dies') && npc) { npc.alive = false; npc.died = P.year; }
+  if ((t.id === 'lf_parent_death' || t.id === 'ms_master_dies') && npc) { npc.alive = false; npc.died = P.year; if (t.id === 'lf_parent_death' && P.house && !P.house.split && P.house.w >= 10) inheritHouse(P, npc); }
   // 반전(7단계 3-5)
   if (P.alive && P._twPre) {
     const tws = t.tw.map(n => [n, G.EVENT_TWISTS[n]]).filter(([k, x]) => x && x.when.includes(stage) && !(npc && (npc.age || 30) < 25 && ['개방 장로', '숨은 고수'].includes(k))); // 아이·젊은이가 장로나 숨은 고수일 수는 없다
@@ -3680,7 +3705,7 @@ function* tourneyYear(P) {
   const y = P.year;
   // 고을 비무대회: 큰 고을에서 2년에 한 번, 범인~이류가 나온다
   const hereP = G.PLACES2[P.place];
-  if (P.realm <= 2 && P.age >= 12 && P.age <= 35 && !boundWhy(P) && hereP && (hereP.t === '성' || hereP.t === '진') && y % 3 === 0 && !(P.realm === 0 && P.R() < 0.6) && (!LIFE.F || LIFE.F.ok(P, '지역대회'))) {
+  if (P.realm <= 2 && P.age >= 12 && P.age <= 35 && !boundWhy(P) && heroScale(P) <= 2 && hereP && (hereP.t === '성' || hereP.t === '진') && y % 3 === 0 && !(P.realm === 0 && P.R() < 0.6) && (!LIFE.F || LIFE.F.ok(P, '지역대회'))) {
     const ch = yield { ask: '고을 비무대회', text: `${atText(P)} 장터에 비무대가 섰다. 고을의 힘깨나 쓰는 젊은이들이 모인다.`, options: [['나간다', '비무 셋, 상대는 범인~이류'], ['구경만 한다', '']] };
     if (ch === 0) yield* tourney(P, '고을');
   }
@@ -3749,14 +3774,14 @@ LIFE.actions = function (P) {
   add('found2', '방회·산채·상단을 세운다', !P.force && P.wealth >= 300 && P.age >= 18, P.force ? '이미 세력이 있다' : P.age < 18 ? '열여덟 살부터' : '재산 300냥', (P.realm >= 3 || P.rung >= 3) ? '사파·상인 쪽 세력' : '이름이 없으면 사람이 잘 모이지 않는다', P.realm >= 3 || P.rung >= 3);
   add('create', '무공을 창안한다', !!mainArt(P) && P.age >= 16, mainArt(P) ? '열여섯 살부터' : '익힌 무공이 있어야 한다', P.realm >= 3 && P.enl >= 2 ? '한 해 폐관' : '한 해 폐관. 그릇이 얕으면 대개 헛된다', P.realm >= 3 && P.enl >= 2);
   add('manual', '비급을 구한다', P.wealth >= 5 && P.age >= 15, P.age < 15 ? '열다섯 살부터' : '재산 5냥 이상', '헌책방·책장수·흑점·사문 장경각');
-  add('dojo', P.realm >= 3 ? '이름난 문파에 비무를 청한다' : '도장 깨기', P.age >= 16 && (P.hurt || 0) < 2, P.age < 16 ? '열여섯 살부터' : '몸이 성치 않다', P.realm >= 3 ? '근처 문파·세가의 당주급과 겨룬다' : '이 고을 무관에 비무를 건다');
+  add('dojo', P.realm >= 3 ? '이름난 문파에 비무를 청한다' : '도장 깨기', P.age >= 16 && (P.hurt || 0) < 2 && !(P.realm < 3 && heroScale(P) >= 3), P.age < 16 ? '열여섯 살부터' : P.realm < 3 && heroScale(P) >= 3 ? '명문의 제자가 동네 무관을 깨면 사문의 얼굴이 깎인다' : '몸이 성치 않다', P.realm >= 3 ? '근처 문파·세가의 당주급과 겨룬다' : '이 고을 무관에 비무를 건다');
   add('champion', '천하제일인에게 도전한다', P.realm >= 6 && stageOf(Math.max(P.fame, P.infamy)) >= 3 && !P.flags.tianxiaWin && !(P.flags.champY > P.year - 5) && (P.hurt || 0) < 2, P.realm < 6 ? '화경 이상' : P.flags.tianxiaWin ? '이미 천하제일인이다' : '명성 3단계 이상, 다섯 해에 한 번', '당대 최강자와의 결투');
   // 14단계 2-2: 사제의 연은 서른까지 맺는다. 그 뒤로는 고수에게 한 수를 청할 뿐이다
   if (P.age <= 30 && P.realm <= 3) add('master', relPeople(P, ['스승']).length ? '더 높은 스승을 찾는다' : '스승을 찾는다', P.age >= 10 && !relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm), P.age < 10 ? '열 살부터' : '지금 스승에게 배울 것이 남았다', '시험이 있다');
   else add('askmaster', '고수에게 한 수 청한다', P.realm <= 5 && !(P.flags.askY > P.year - 3), P.realm > 5 ? '청할 만한 윗사람이 없다' : '세 해에 한 번', '스승을 모시지는 않는다. 깨달음의 계기');
   add('disciple', '제자를 들인다', P.age >= 25 && P.arts.length > 0, P.age < 25 ? '스물다섯 살부터' : '가르칠 무공이 있어야 한다', P.realm >= 3 || P.force ? '' : '이름 없는 스승에게는 재목이 잘 오지 않는다', P.realm >= 4 || P.force);
   add('seclude', P.flags.hidden ? '세상으로 돌아온다' : '은거한다', P.age >= 25 || P.flags.hidden, '스물다섯 살부터', '명성이 멈추고 수련이 깊어진다');
-  add('intel', '소문을 수소문한다', P.age >= 15 && P.wealth >= 5, P.age < 15 ? '열다섯 살부터' : '은자 5냥이 필요하다', '객잔·하오문에 5냥을 주고 알아본다');
+  add('intel', '소문을 수소문한다', P.age >= 15 && P.wealth >= 5, P.age < 15 ? '열다섯 살부터' : '은자 5냥이 필요하다', (c => `${c.t ? `${J(c.name, '을를')} 만난다. ${c.fee}냥 남짓` : `${c.name}에게 엽전을 쥐여 준다`}. 내 돈과 이름만큼의 사람이 나온다`)(contactOf(P, 'info')));
   const shops = shopsHere(P); add('shop', '가게에 들른다', P.age >= 10 && shops.length, '성·진에 있을 때', shops.join(' · ') || '');
   const c = P.career;
   if (c === 'cook') { add('dish', '신메뉴를 만든다', true, '', `이름난 요리 ${(P.dishes || []).length}가지`); add('branch', '분점을 낸다', P.wealth >= 300 * (1 + (P.biz || 0)), `재산 ${money(300 * (1 + (P.biz || 0)))}`, `가게 ${1 + (P.biz || 0)}곳`); }
@@ -3866,9 +3891,13 @@ function* doAction(P, id) {
   } else if (id === 'seclude') {
     P.flags.hidden = !P.flags.hidden; sayA(P.flags.hidden ? '산으로 들어가 은거했다.' : '세상으로 돌아왔다.'); if (P.flags.hidden) { P.plan = '폐관'; addAch(P, '은거'); }
   } else if (id === 'intel') {
-    if (!pay(P, 5)) return;
-    yield* applyFx(P, ['rumor:any']); { const b = facDef(placeBacker(P)); if (b && P.R() < 0.5 && !(P.knownBackers || []).includes(b.id)) { P.knownBackers = (P.knownBackers || []).concat(b.id); sayA(`이 고을 흑도 뒤에 ${J(b.n, '이가')} 있다는 것을 알아냈다.`); } }
-    sayA(pk(P, ['객잔에서 은자 몇 냥을 쓰며 소문을 모았다.', '하오문 꼬마에게 엽전을 쥐여 주고 이야기를 들었다.', '찻집 노인들 틈에 앉아 반나절 귀를 열어 두었다.', '표국 쟁자수들에게 술을 사며 길 소식을 들었다.', '거지 아이들에게 만두를 나눠 주고 소문을 얻었다.'])); addAch(P, '정보는 힘');
+    const c = contactOf(P, 'info'), fee = Math.min(c.fee, Math.max(5, Math.floor(P.wealth * 0.3)));
+    if (!pay(P, fee)) return;
+    sayA([`하오문 꼬마에게 엽전 꾸러미를 쥐여 주었다. 아이는 저잣거리에서 주워들은 말을 늘어놓았다.`, `객잔 뒷방에서 ${J(c.name, '을를')} 만났다. 은자를 세어 본 뒤에야 입을 열었다.`, `${J(c.name, '이가')} 찻집 이층 방을 비워 두고 기다렸다. "무엇이 궁금하십니까. 값은 나중에 치르셔도 됩니다."`, `${c.name}의 사람이 묵는 곳까지 찾아와 모셔 갔다. 분타 안채에 차가 차려져 있었다. "직접 오시게 할 수는 없지요."`, `하오문 총타에서 사람이 왔다. ${J(c.name, '이가')} 손수 쓴 서찰에 원하는 것을 적어 보내 달라고만 적혀 있었다.`][c.t]);
+    yield* applyFx(P, ['rumor:any']);
+    { const b = facDef(placeBacker(P)); if (b && P.R() < [0.2, 0.5, 0.8, 1, 1][c.t] && !(P.knownBackers || []).includes(b.id)) { P.knownBackers = (P.knownBackers || []).concat(b.id); sayA(c.t >= 2 ? `${J(c.name, '이가')} 목소리를 낮췄다. "이 고을 흑도의 돈줄은 ${b.n}에서 나옵니다. 누가 오가는지도 적어 드리지요."` : `이 고을 흑도 뒤에 ${J(b.n, '이가')} 있다는 말을 들었다.`); } }
+    if (c.t >= 3 && P.R() < 0.5) { const rv = rivalOf(P); if (rv) sayA(`${J(c.name, '이가')} 덧붙였다. "${rv.n} 쪽이 요즘 사람을 모읍니다. 누구를 겨냥하는지는 값을 더 치르셔야 압니다."`); }
+    addAch(P, '정보는 힘');
   } else if (id === 'dish') {
     const r = check(P, '정교', 55, ((P.skill.cook || 0) - 300) / 20);
     const food = ['동파육', '팔보오리', '용정새우', '마파두부', '불도장', '사자머리', '취계', '홍소육', '만두', '양고기탕'], adj = ['옥', '금', '비취', '천향', '홍', '설', '무림'];
@@ -3949,7 +3978,12 @@ function economyYear(P, cnt) {
   if (P.biz) gain(P.biz * (P.rung + 1) * 20, '가게 수입');
   if (P.force) { const F = P.force, all = F.men * (F.kind === '상단' ? 3 : F.kind === '산채' ? 2.2 : F.kind === '문파' ? 1.4 : 1.2) * FORCE_INCOME_MUL[forceTierOf(F)]; F.treasury = Math.round((F.treasury || 0) + all * 0.75 - F.men * 0.8); if (F.treasury < 0) { const d = Math.min(F.men - 3, Math.ceil(-F.treasury / 5)); F.men -= Math.max(0, d); F.treasury = 0; if (d > 0) say(P, `${F.name}의 곳간이 비어 ${d}명이 떠났다.`, 'ng'); } F.inc = Math.round(all); gain(all * 0.25, `${F.name}에서 받는 몫`); }
   // 지출
-  const fed = m && m.kind !== '속가' && m.disc !== '속가제자' && !(f && f.lad === 'bandit' && m.rank >= 3) ? 0.2 : 1;
+  // 집에서 사는 동안은 집이 먹이고, 넉넉한 집은 용돈을 준다. 가산은 해마다 조금씩 불거나 준다
+  const parents = (familyOf(P) || []).filter(n => n.alive && !n.captive && (n.rels || []).some(r => r === '아버지' || r === '어머니'));
+  const atHome = P.house && !P.lot && parents.length && (P.age < 16 || (!m && P.place === P.home));
+  if (P.house) P.house.w = Math.max(0, P.house.w * (1 + (P.R() - 0.45) * 0.08));
+  if (atHome && P.age >= 10 && P.house.lv >= 2 && !(m && f && f.lad === 'clan')) gain(Math.min(P.house.w * 0.004, 1500), '집에서 주는 용돈');
+  const fed = atHome ? 0 : m && m.kind !== '속가' && m.disc !== '속가제자' && !(f && f.lad === 'bandit' && m.rank >= 3) ? 0.2 : 1;
   spend(tier.living * 0.6 * fed, '먹고 자는 데');
   if (P.spouse && P.spouse.alive) spend(tier.living * 0.4, '식솔');
   if (P.kids) spend(tier.living * 0.15 * Math.min(P.kids, 6), '자식들');
@@ -4013,6 +4047,7 @@ function shopStock(P, shop) {
   if (shop === '흑점') { pick(pills('상품').concat(herbs('상품')), 3).forEach(x => addPill(x, '상품')); if (rr() < 0.6) it.push({ k: 'weapon', n: '보검', lv: 2, price: price(WPRICE[2]) }); it.push({ k: 'manual', n: '일류 비급', g: 2, price: price(MPRICE[2]) }); if (rr() < 0.4) it.push({ k: 'manual', n: '상승 비급', g: 3, price: price(MPRICE[3]) }); const t = pick((G.TREASURES || []).filter(x => ['renpi', 'bidu', 'yemingzhu'].includes(x.id)), 1)[0]; if (t) it.push({ k: 'treasure', n: t.n, id: t.id, price: price(t.q === '상품' ? 4000 : 800) }); }
   if (shop === '경매') { pick(pills('극품').concat(herbs('극품')), 2).forEach(x => addPill(x, '극품')); if (rr() < 0.5) it.push({ k: 'weapon', n: '신병이기', lv: 3, price: price(WPRICE[3]) }); it.push({ k: 'manual', n: '상승 비급', g: 3, price: price(MPRICE[3]) }); const t = pick((G.TREASURES || []).filter(x => ['tiancansi', 'lengyu'].includes(x.id)), 1)[0]; if (t) it.push({ k: 'treasure', n: t.n, id: t.id, price: price(20000) }); }
   shopStock2(P, shop, it, rr, price, pills, herbs, addPill, pick);
+  if (shop === '흑점') { const ct = contactTier(P); if (ct === 0) { for (let i = it.length - 1; i >= 0; i--) if (it[i].price > price(PRICE['중품']) * 1.5) it.splice(i, 1); } else if (ct >= 3) { pick(pills('극품').concat(herbs('극품')), 1).forEach(x => addPill(x, '극품')); } }
   return it.filter(x => !(P.bought || {})[shop + x.n + P.year]);
 }
 // 가게 물건이 무엇에 쓰는지 한마디(9-60)
@@ -4021,6 +4056,15 @@ function itemHint(x) {
   if (x.k === 'pill') { const sd = Object.keys(x.side || {}).map(k => SIDE_HINT[k]).filter(Boolean); return [x.qi ? `내공 약 ${Math.round(x.qi)}년` : '몸을 보한다'].concat(sd).join(', '); }
   return ({ cure: '상처를 치료한다', cure2: '독을 푼다', weapon: '싸울 때 무위가 오른다', sharpen: '지닌 병기를 한 단계 벼린다', manual: '무공을 익힌다', treasure: '귀한 물건' }[x.k] || '') + (x.fake ? ' · 가짜일 수 있다' : '');
 }
+// 만나는 상대의 격(2026-12-02, H5): 흑점·하오문 같은 곳도 내 돈·이름·자리만큼의 사람이 나온다.
+// 푼돈 든 낭인은 좌판 장물아비와 심부름꾼 꼬마를, 이름난 고수나 세력의 우두머리는 대행수와 분타주를 만난다
+const CONTACT = {
+  info: [['하오문 심부름꾼 꼬마', 5], ['하오문 정보원', 20], ['하오문 조장', 80], ['하오문 분타주', 300], ['하오문 총타의 장로', 1200]],
+  black: [['좌판 장물아비', 0], ['흑점 주인', 0], ['흑점 대행수', 0], ['흑시 경매의 주관자', 0], ['흑도 연합의 금고지기', 0]],
+};
+function contactTier(P) { const sd = standing(P); return Math.min(4, Math.max(sd.stake, Math.max(stageOf(P.fame), stageOf(P.infamy)) - 1, isHead(P) ? 3 : 0)); }
+function contactOf(P, k) { const l = CONTACT[k], t = contactTier(P); return { name: l[t][0], fee: l[t][1], t }; }
+LIFE.contactOf = contactOf;
 function* doShop(P) {
   const shops = shopsHere(P); if (!shops.length) { say(P, '이 근처에는 가게가 없다.', 'muted', P.month); return; }
   const si = shops.length > 1 ? yield { ask: '가게', text: `${atText(P)}. 어느 가게에 갈까?`, options: shops.map(s => [s, SHOP_DESC[s] || '']) } : 0;
@@ -4028,7 +4072,8 @@ function* doShop(P) {
   for (let n = 0; n < 30; n++) { // 23단계: 나간다를 고를 때까지 살 수 있는 만큼 산다
     const st = shopStock(P, shop);
     if (!st.length) { say(P, '살 만한 것이 더 없다.', 'muted', P.month); return; }
-    const ch = yield { ask: shop, text: `${atText(P)}의 ${shop}. 가진 돈 ${money(P.wealth)}.`, options: st.map(x => [x.n + (x.q ? ` (${x.q})` : ''), `${money(x.price)} · ${itemSense(P, x) || itemHint(x)}${x.price > P.wealth ? ' — 돈이 모자라다' : ''}`]).concat([['슬쩍 훔친다', '정교·순발. 걸리면 큰일'], ['나간다', '']]) };
+    const greet = shop === '흑점' && n === 0 ? (c => ` ${c.t >= 2 ? `${J(c.name, '이가')} 직접 나와 안쪽 방으로 모셨다. "이런 분이 손수 오실 줄은."` : c.t === 1 ? `${J(c.name, '이가')} 위아래로 훑더니 휘장을 걷었다.` : `${J(c.name, '이가')} 좌판 아래 물건만 보여 준다. 안쪽 휘장은 걷지 않는다.`}`)(contactOf(P, 'black')) : '';
+    const ch = yield { ask: shop, text: `${atText(P)}의 ${shop}.${greet} 가진 돈 ${money(P.wealth)}.`, options: st.map(x => [x.n + (x.q ? ` (${x.q})` : ''), `${money(x.price)} · ${itemSense(P, x) || itemHint(x)}${x.price > P.wealth ? ' — 돈이 모자라다' : ''}`]).concat([['슬쩍 훔친다', '정교·순발. 걸리면 큰일'], ['나간다', '']]) };
     if (ch > st.length) return;
     let x = st[ch];
     // 훔치기(9-52): 걸리면 가게 호위와 싸우거나 관아에 끌려간다. 흑점·경매에서 걸리면 목숨이 걸린다
@@ -4097,11 +4142,11 @@ function shopStock2(P, shop, it, rr, price, pills, herbs, addPill, pick) {
 function* buyManual(P) {
   const p = G.PLACES2[P.place], lad = ladOf(P);
   const sellers = [['헌책방 주인', [['낡은 삼류 비급', 0, 6, 0.1], ['헌 이류 비급', 1, 50, 0.2]], p && p.t === '성' ? 3 : 1], ['떠돌이 책장수', [['삼류 비급', 0, 4, 0.4], ['이류 비급이라는 책', 1, 20, 0.5], ['일류 비급이라는 책', 2, 120, 0.7]], 2]];
-  if (p && p.t === '성' && (lad === 'bandit' || lad === 'info' || lad === 'assassin' || P.align <= -20 || P.realm >= 3 || (P.knownBackers || []).length)) sellers.push(['흑점 주인', [['일류 비급', 2, 800, 0.2], ['상승 비급', 3, 6000, 0.25]], 2]);
+  if (p && p.t === '성' && (lad === 'bandit' || lad === 'info' || lad === 'assassin' || P.align <= -20 || P.realm >= 3 || (P.knownBackers || []).length)) sellers.push([contactTier(P) >= 2 ? contactOf(P, 'black').name : '흑점 주인', [['일류 비급', 2, 800, 0.2], ['상승 비급', 3, 6000, contactTier(P) >= 2 ? 0.1 : 0.25]], 2]);
   if (P.member && ['sect', 'clan'].includes(lad)) sellers.push(['사문 장경각의 필사승', [['사문의 필사본', Math.min(3, accessGrade(P)), 5 + P.member.rank * 10, 0]], 2]);
   const [who, tiers] = wpick(P, sellers, s => s[2]);
   const can = tiers.filter(t => t[2] <= P.wealth);
-  if (!can.length) { say(P, `${who}를 찾아갔지만 살 만한 돈이 없었다.`, 'muted', P.month); return; }
+  if (!can.length) { say(P, `${J(who, '을를')} 찾아갔지만 살 만한 돈이 없었다.`, 'muted', P.month); return; }
   const ch = yield { ask: who, text: `${who}가 책 몇 권을 늘어놓는다.${who.startsWith('떠돌이') ? ' 진짜인지는 펼쳐 봐야 안다.' : who.startsWith('흑점') ? ' 어디서 나온 물건인지는 묻지 않는 것이 규칙이다.' : ''}`, month: P.month, options: can.map(t => [t[0], `${money(t[2])}`]).concat([['그만둔다', '']]) };
   if (ch >= can.length) return;
   const t = can[ch];
@@ -4806,6 +4851,7 @@ function* npcYear(P) {
       if (close) say(P, `${n.rels[0] && !['벗', '아는 사람'].includes(n.rels[0]) ? kinWord(P, n) + ' ' : ''}${J(n.name, '이가')} 세상을 떠났다.`, 'big');
       if (n.rels.includes('스승')) { P.trigger = 2; say(P, '스승의 임종을 지켰다. 마지막 가르침이 가슴에 남았다.', 'bond'); if (n.bond >= 40 && !n.taught2) giveArt(P, GRADES[Math.min(5, COMMON_GRADE[n.realm] || 0)], n, '스승의 유품 비급으로 익히기 시작했다'); }
       if (n === P.spouse) { say(P, '홀로 남았다.', 'muted'); }
+      if (P.house && !P.house.split && (n.rels || []).some(r => r === '아버지' || r === '어머니') && P.house.w >= 10) inheritHouse(P, n);
       continue;
     }
     npcLife(P, n);
@@ -4864,6 +4910,14 @@ function afterFightHooks(P, n, win, opts) {
     addHook(P, { k: '배움', n, until: P.year + 2, why: `${n.name}에게 진 싸움` });
   }
   if (!win && opts.lethal && !opts.spar && P.alive) { fleshOut(P, n); addHook(P, { k: '설욕', n, why: `${n.name}에게 크게 진 생사결` }); }
+}
+// 상속(2026-12-02): 부모가 떠나면 가산이 나뉜다. 형제가 많으면 몫이 준다. 맏이·직계는 더 받는다. 파문당했거나 집을 등졌으면 몫이 깎인다
+function inheritHouse(P, n) {
+  const sibs = (familyOf(P) || []).filter(b => b.alive && (b.rels || []).includes('형제자매')).length;
+  let share = 1 / (1 + sibs) * (P.member && P.member.kind === '방계' ? 0.6 : 1) * (P.flags.expelled || P.flags.leftHome ? 0.5 : 1);
+  const v = Math.round(P.house.w * Math.min(0.7, share));
+  P.house.split = P.year; P.house.w -= v; P.wealth += v;
+  say(P, `${J(n.name, '이가')} 남긴 가산을 나누었다.${sibs ? ` 형제 ${sibs}명과 나누니` : ''} 내 몫은 ${money(v)}${v >= 1000 ? '이다. 이제 내 손으로 굴려야 할 돈이다' : '이다'}.`, 'big');
 }
 // 쓰러진 상대를 어떻게 하는가. true(죽임) / false(살림)
 function* spareAsk(P, n, fo = {}) {
@@ -6723,7 +6777,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);
