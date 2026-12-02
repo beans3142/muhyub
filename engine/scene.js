@@ -125,7 +125,31 @@ SC.melee = function* (P, enemy, core) {
     else if (/지치게/.test(pc)) i.say(P, '날뛰던 자들이 제풀에 지쳐 쓰러졌다.', 'ok');
     else if (/투항을/.test(pc)) { const k = Math.max(1, Math.round(theirs * (0.15 + P.R() * 0.2))); i.gainMen(P, k, '투항한 이들 가운데'); i.addFame(P, 50); }
     else if (/모두 벤다/.test(pc)) { i.addFame(P, 200, 'infamy'); P.align = Math.max(-100, P.align - 6); i.say(P, '무릎 꿇은 이들까지 베었다. 들판이 조용해졌다.', 'ng'); }
-    else if (/추격/.test(pc)) P.wealth += Math.round(theirs * (2 + enemy.avg * 3));
+    else if (/추격/.test(pc)) {
+      // 추격은 본거지까지 이어진다(2026-12-02). 달아나는 자의 뒤를 밟아 소굴을 찾고, 칠지 곳간만 노릴지 고른다
+      const home = L.org || `${L.name}의 무리`, bad = L.t === '사' || L.t === '마' || /산적|녹림|흑도|수적|마적|채주|두목/.test(L.role || '');
+      const lair = bad ? '목책을 두른 산채' : '담 높은 장원';
+      const t0 = [`흩어지는 자들 가운데 다리를 저는 하나를 골라 뒤를 밟았다.`, `산길을 두 번 꺾자 ${jo(lair, '이', '가')} 보였다. ${home}의 본거지였다.`,
+        theirs > 5 ? `달아난 ${theirs}명이 문 안으로 뛰어들었다. 망루에 횃불이 하나둘 켜졌다.` : '망루에 횃불 하나가 졸고 있었다.', mine > 1 ? `우리 쪽은 ${mine}명이 따라왔다.` : '혼자였다.'].join(' ');
+      const D = [['밤을 틈타 친다', theirs > 5 ? '남은 자들이 문 안에서 버틸 것 같다' : '지키는 자가 적을 것 같다', 'fore'], ['곳간만 노린다', '싸움은 짧고 챙기는 건 적을 것 같다', 'fore'], ['돌아선다', '다친 이들을 데리고 돌아간다', 'fore']];
+      const d = yield { ask: '소굴 앞에서', text: t0, who: L, options: D };
+      const pd = (D[d] || D[0])[0]; i.say(P, t0, 'act'); i.say(P, `▸ ${pd}`, 'pick');
+      if (/친다/.test(pd)) {
+        const g = i.makeNpc(P, `${home}의 부두목`, [-1, 0], { band: [Math.max(1, (L.realm || 1) - 1), Math.max(1, L.realm || 1)], keep: true });
+        i.say(P, `자정이 지나 목책을 넘었다. 막사에서 뛰쳐나온 ${g.name}${jo(g.name, '이', '가')} 앞을 막았다. "두목을 쓰러뜨린 놈이 제 발로 왔구나."`, 'act');
+        const r = yield* i.fight(P, g, { lethal: true, noScene: true });
+        if (!P.alive) return { win: false, outcome: '실패' };
+        if (r.win) {
+          i.sackForce(P, home, Math.max(6, theirs + (enemy.men || 0) / 2), Math.max(1, enemy.avg || 1));
+          if (bad && P.R() < 0.5) { i.addFame(P, 150); P.align = Math.min(100, P.align + 4); i.say(P, `광 문을 부수자 묶여 있던 사람 몇이 눈을 떴다. 지난달 끌려온 마을 사람들이었다. 날이 밝자 그들이 앞장서 산을 내려갔다.`, 'ok'); }
+          if (i.afterBeatBacked) i.afterBeatBacked(P, L);
+        } else i.say(P, `${g.name}의 칼을 끝내 넘지 못했다. 목책 밖으로 몸을 뺐다. 등 뒤에서 횃불이 길게 따라왔다.`, 'ng');
+      } else if (/곳간/.test(pd)) {
+        const ok = i.check(P, '은신', 50).ok;
+        if (ok) { const c = Math.round(theirs * (3 + (enemy.avg || 1) * 4) * (0.6 + P.R() * 0.6)); P.wealth += c; i.say(P, `개 짖는 소리가 멎기를 기다려 뒤쪽 담을 넘었다. 곳간 자물쇠는 녹슬어 있었다. 은자 ${c}냥이 든 궤짝을 지고 나왔다.`, 'ok'); }
+        else { i.hurtMe(P, 1, { kind: '외상', why: '곳간을 털다 들켜' }); i.say(P, '곳간 문을 여는 순간 징이 울렸다. 빈손으로 담을 넘었다. 팔에 화살 한 대가 스쳤다.', 'ng'); }
+      } else i.say(P, '본거지의 위치를 눈에 담고 돌아섰다. 다친 이들이 먼저였다.', 'muted');
+    }
     return core.finish(P, enemy, true, 0);
   }
   const win = P.R() < Math.max(0.05, Math.min(0.97, 0.5 + 0.25 * m));
