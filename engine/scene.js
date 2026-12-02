@@ -78,17 +78,20 @@ SC.duel = function* (P, n, opts, per) {
 SC.melee = function* (P, enemy, core) {
   const i = I(), L = enemy.leader; let mine = i.myMen(P) + (i.allyHelp ? i.allyHelp(P) : 0), theirs = enemy.men, m = 0;
   const read = LIFE.V ? LIFE.V.insight(P, '수읽기') : 0;
-  const myAvg = Math.max(0.6, P.realm * 0.4 + (P.force ? P.force.avg || 1 : 1) * 0.6 - 0.3);
+  const myAvg = P._squadAvg != null ? P._squadAvg : Math.max(0.6, P.realm * 0.4 + (P.force ? P.force.avg || 1 : 1) * 0.6 - 0.3); // 이야기 속 임시 단원은 그 이야기가 정한 무위
   const stronger = enemy.avg > myAvg + 0.3 ? `상대들의 평균적인 무위가 ${mine > 1 ? '우리' : '나'}보다 높은 것 같다` : enemy.avg < myAvg - 0.3 ? '상대들은 머릿수만 많고 손이 서툰 것 같다' : '양쪽 무위가 엇비슷한 것 같다';
   const lp = i.wuwei && i.winP ? i.winP(P, i.wuwei(P), i.npcWuwei(L)) : 0.5;
   const A = [['정면으로 부딪친다', '', 'fore'], ['진을 짜고 받아 낸다', '지략이 받쳐 주면 피해가 적을 것 같다', 'fore'], [`적장 ${jo(L.name, '을', '를')} 노린다`, lp < 0.3 && read >= 50 ? '적장을 꺾으면 판이 갈리겠지만, 내 손에 버거운 상대 같다' : '적장을 꺾으면 판이 갈릴 것 같다', 'fore']];
   if (read >= 70 || (LIFE.senseScore && LIFE.senseScore(P) >= 110)) A.push(['돌아가 옆구리를 친다', '저쪽이 아직 측면을 보지 못한 것 같다', 'fore']);
   A.push(['물러난다', '', 'fore']);
   if (mine <= 1) { const k = A.findIndex(o => /진을/.test(o[0])); if (k >= 0) A.splice(k, 1); const o = A.find(o => /옆구리/.test(o[0])); if (o) o[0] = '돌아가 등 뒤를 친다'; }
-  const a = yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 마주 섰다. ${read >= 50 ? stronger + '.' : ''}${LIFE.senseScene ? '<div class="sense">앞장선 자는 ' + jo(L.name, '이다', '다') + '.</div>' + LIFE.senseScene(P, Object.assign({}, L, { men: 0 })) : ''}`, who: L, options: A };
+  const open = P._squadOpen; P._squadOpen = null; // 이야기 쪽에서 이미 첫 수(매복 등)를 정했으면 대치 없이 그 수로 시작한다
+  if (open) { A.length = 0; A.push([open.t, '', 'fore']); }
+  const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 마주 섰다. ${read >= 50 ? stronger + '.' : ''}${LIFE.senseScene ? '<div class="sense">앞장선 자는 ' + jo(L.name, '이다', '다') + '.</div>' + LIFE.senseScene(P, Object.assign({}, L, { men: 0 })) : ''}`, who: L, options: A };
   const pa = (A[a] || A[0])[0]; i.say(P, mine > 1 ? `우리 ${mine}명과 저쪽 ${theirs}명이 맞붙었다.` : `혼자서 ${theirs}명과 맞붙었다.`, 'act'); i.say(P, `▸ ${pa}`, 'pick');
   if (pa === '물러난다') { const lost = Math.round(mine * 0.1); i.loseMen(P, lost); i.say(P, `싸움을 피해 물러났다.${lost ? ` 뒤를 막던 ${lost}명을 잃었다.` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   if (/진을/.test(pa)) { if (i.check(P, '지략', 55).ok) { m += 0.6; i.say(P, '진을 짜고 받아 냈다. 저쪽의 첫 돌격이 꺾였다.', 'ok'); } else { m -= 0.3; i.say(P, '진이 채 짜이기 전에 저쪽이 들이쳤다.', 'ng'); } }
+  if (open) { m += open.m || 1; if (open.say) i.say(P, open.say, 'ok'); }
   if (/옆구리|등 뒤/.test(pa)) { m += 1; i.say(P, mine > 1 ? '능선을 돌아 저쪽 옆구리를 쳤다. 저쪽 대열이 흔들렸다.' : '몸을 숨겨 돌아가 저쪽 등 뒤를 쳤다. 대열이 흔들렸다.', 'ok'); }
   let leaderDown = false;
   if (/적장/.test(pa)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, quiet: false }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else m -= 1; }
@@ -98,7 +101,7 @@ SC.melee = function* (P, enemy, core) {
     const s = roll(P, a0, m * 0.08); m += s;
     const lm = Math.round(mine * (s > 0 ? 0.04 + P.R() * 0.05 : 0.08 + P.R() * 0.1)), le = Math.round(theirs * (s > 0 ? 0.12 + P.R() * 0.1 : 0.03 + P.R() * 0.05));
     mine -= lm; theirs -= le; i.loseMen(P, lm);
-    i.say(P, `난전이다. ${lm ? `우리 쪽 ${lm}명, ` : '우리 쪽은 아무도 쓰러지지 않았고, '}저쪽 ${le ? `${le}명이 쓰러졌다` : '도 버틴다'}. ${aheadUs(m, mine > 1)}.`, s > 0 ? 'ok' : 'ng');
+    i.say(P, `난전이다. ${lm && le ? `우리 쪽 ${lm}명, 저쪽 ${le}명이 쓰러졌다.` : lm ? `우리 쪽 ${lm}명이 쓰러졌다. 저쪽은 한 명도 쓰러지지 않았다.` : le ? `저쪽 ${le}명이 쓰러졌다. 우리 쪽은 아무도 쓰러지지 않았다.` : '양쪽 다 쓰러진 사람 없이 칼만 부딪친다.'} ${aheadUs(m, mine > 1)}.`, s > 0 ? 'ok' : 'ng');
     if (P.alive && (yield* insightBeat(P, L, Math.max(0, L.realm - P.realm) + (m < 0 ? 1 : 0)))) m += 0.5;
     if (round === 1) break;
     const B = [['계속 싸운다', '', 'fore'], mine > 1 ? ['피해를 감수하고 물러난다', '사람은 잃겠지만 살아 나갈 것 같다', 'fore'] : ['몸을 빼 달아난다', '상처는 입겠지만 빠져나갈 것 같다', 'fore'], ['사생결단으로 앞장선다', mine > 1 ? '내가 앞서면 기세가 오를 것 같다. 다칠 수도 있을 것 같다' : '목숨을 걸면 뚫을 수도 있을 것 같다. 다칠 것 같다', 'fore'], [`적장 ${L.name}에게 칼을 겨눈다`, '', 'fore']];
@@ -125,7 +128,8 @@ SC.melee = function* (P, enemy, core) {
     else if (/추격/.test(pc)) P.wealth += Math.round(theirs * (2 + enemy.avg * 3));
     return core.finish(P, enemy, true, 0);
   }
-  const win = m > 0 ? P.R() < 0.65 + 0.1 * m : P.R() < 0.35 + 0.1 * m;
+  const win = P.R() < Math.max(0.05, Math.min(0.97, 0.5 + 0.25 * m));
+  if (!win && m > 0) i.say(P, `앞서던 판이 끝에 뒤집혔다. ${jo(L.name, '이', '가')} 몸소 앞으로 나서 길을 텄다.`, 'ng');
   return core.finish(P, enemy, win, theirs);
 };
 })(typeof window !== 'undefined' ? window : globalThis);

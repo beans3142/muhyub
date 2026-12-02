@@ -2356,6 +2356,18 @@ function* worldYear(P) {
 }
 function* warCall(P, a, txt) {
   if (P.flags.warYear === P.year) return; P.flags.warYear = P.year;
+  // 25단계: 소집령은 연계 이야기(data/chainbook3.js)로 — 지령, 전장으로 가는 길의 조우, 전선, 적장, 논공
+  if (P.chain && P.chain.id === 'war') return; // 이미 전장에 있다
+  if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1) {
+    if (P.chain) { const od = (G.CHAINS[P.chain.id] || {}).n; say(P, `소집령이 왔다. 「${od || '하던 일'}」은 여기서 접는다.`, 'muted'); P.chain = null; }
+    const head = (txt || a.t).split(/(?<=다\.)/)[0];
+    const foe = txt ? ((G.FACTIONS || []).find(f => P.member && f.n !== facDef(P.member.fid).n && txt.includes(f.n)) || {}).n : null;
+    if (isHead(P)) { say(P, `${head} 내 세력도 휩쓸렸다.`, 'big'); }
+    LIFE.C.start(P, 'war', Object.assign({ txt: head }, foe ? { foe } : {}));
+    addAch(P, '정마대전');
+    yield* LIFE.C.month(P, P.month);
+    return;
+  }
   const ch = yield { ask: '소집령', text: `${txt || a.t} 소집령이 왔다.`, options: [['참전한다', '세 번 싸운다'], ['몸을 숨긴다', '명성이 깎인다']] };
   say(P, `${txt || a.t.split(/(?<=다\.)/)[0]} 소집령이 왔다.`, 'big'); say(P, `▸ ${ch ? '몸을 숨긴다' : '참전한다'}`, 'pick');
   if (ch === 1) { addFame(P, -50); return; }
@@ -5538,6 +5550,6 @@ function paceUp(P) {
 }
 LIFE.paceUp = paceUp;
 LIFE._in = { pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
-Object.assign(LIFE._in, { groupFight, wuwei, winP, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis });
+Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

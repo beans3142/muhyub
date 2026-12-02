@@ -1,0 +1,276 @@
+// 25단계: 전쟁(정마대전·세력 전쟁)을 연계 이야기로.
+// 전쟁이 몇 달 갈지, 몇 번 싸울지는 정해져 있지 않다. 전쟁마다 숨은 시계(S.v.len)가 있고, 사절이 오가면 휴전이 앞당겨진다.
+// 진중에서는 그때그때 명이 내려온다(저쪽의 공세, 야습, 보급 호위, 정찰, 소강, 진 앞의 도전, 옆 단의 전사, 휴전 사절, 적장).
+// 다치면 전선을 떠나는 게 아니라 후방 막사로 옮겨지고, 그사이에도 전쟁은 흐른다(D.camp, D.resume). 고향 기별로 진을 비우는 일은 없다(D.noHome).
+// 무리 싸움은 engine/scene.js의 난전 장면으로 이어진다.
+(function (G) {
+const CH = G.CHAINS = G.CHAINS || {};
+const BAND = P => [Math.max(1, P.realm - 1), Math.max(1, P.realm)];
+const pick = (P, l) => l[Math.floor(P.R() * l.length)];
+const now = P => P.year * 12 + (P.month || 1);
+const win = n => (P, S, i, ok) => { S.v.score += ok ? n : -n; };
+
+// 다음에 무슨 일이 올지: 전쟁의 시계가 다 됐으면 끝, 아니면 진중의 일 하나
+function next(P, S) {
+  const el = now(P) - S.v.t0;
+  if (el >= S.v.len) return S.v.score >= 2 ? 'won' : S.v.score <= -2 ? 'lost' : 'truce';
+  if (el >= 6 && P.R() < (S.v.parley ? 0.2 : 0.04)) return 'truce';
+  if (S.v.unit < S.v.unit0 * 0.5 && P.R() < 0.5) return 'reinforce';
+  if (S.v.score <= -3 && !S.v.fellBack) { S.v.fellBack = 1; return 'fallback'; }
+  const pool = [['assault', 3], ['nightraid', 2], ['supply', 2], ['scout', 2], ['lull', 3], ['challenge', 1.5]];
+  if (!S.v.fallen && el >= 3) pool.push(['fallen', 1]);
+  if (!S.v.parleyDone && el >= 5) pool.push(['parley', 1]);
+  if (!S.v.cmdrDone && el >= 4) pool.push(['cmdr', 1.5]);
+  const opts = pool.filter(p => p[0] !== S.v.last);
+  let r = P.R() * opts.reduce((a, p) => a + p[1], 0);
+  for (const [k, w] of opts) { r -= w; if (r <= 0) { S.v.last = k; return k; } }
+  return 'lull';
+}
+
+CH.war = {
+  n: '전쟁',
+  first: 'order',
+  noHome: true,
+  camp: '크게 다쳐 후방 막사로 옮겨졌다. 의원이 상처를 꿰매며 한동안 칼을 잡지 말라 했다. 전쟁은 나 없이도 이어진다.',
+  resume(P, S, i) {
+    const gone = now(P) - (S.pausedAt || now(P));
+    const n = next(P, S);
+    if (['won', 'lost', 'truce'].includes(n)) { i.say(P, `막사에서 몸을 추스르는 사이 ${S.v.front}의 소식이 들려왔다.`, 'recall'); return n; }
+    i.say(P, `상처가 아물어 다시 ${S.v.front}의 진으로 돌아갔다. 그사이 ${gone >= 12 ? `${Math.floor(gone / 12)}년` : `${Math.max(1, gone)}달`}이 흘렀다. 단원들이 반겼다.`, 'recall');
+    return n;
+  },
+  init(P, S, i) {
+    const side = i.sideOf(P);
+    const mem = P.member && !['객경', '속가'].includes(P.member.kind) ? P.member : null, f = mem && i.facDef(mem.fid);
+    S.v.sworn = mem ? 1 : 0;
+    S.v.hq = f ? f.n : side === '마' ? '교' : '맹';
+    S.v.foe = S.v.foe || (side === '마' ? '무림맹' : '마교');
+    S.v.txt = S.v.txt || '';
+    S.v.front = pick(P, ['구강 나루', '형산 아래 들판', '무한 남쪽 고개', '신양 관도', '장사 외곽의 갈대밭', '양양 성 밖']);
+    S.v.foeUnit = side === '마' ? pick(P, ['검대', '순찰대', '선봉대']) : pick(P, ['혈랑대', '흑귀대', '선봉대']);
+    S.v.rankTxt = mem && G.LIFE.rankName ? `${f.n} ${G.LIFE.rankName(P)}인` : '';
+    S.v.unit = Math.max(8, i.squadOf(P) + Math.floor(P.R() * 8));
+    S.v.unit0 = S.v.unit;
+    S.v.unitAvg = Math.max(0.6, P.realm - 2); // 붙여 준 단원은 나보다 두 단 아래
+    S.v.t0 = now(P);
+    S.v.len = /정마대전/.test(S.v.txt) ? 18 + Math.floor(P.R() * 42) : 6 + Math.floor(P.R() * 24); // 아무도 모른다
+    S.v.score = 0;
+    const foeT = side === '마' ? '정파' : '마교';
+    S.n.cmdr = i.makeNpc(P, `${foeT} ${S.v.foeUnit} 대주`, [0, 1], { band: [Math.max(1, P.realm - 1), P.realm + 1] });
+    S.n.cmdr.org = S.v.foe; S.n.cmdr.role = `${S.v.foe} ${S.v.foeUnit} 대주`;
+    S.v.ally = i.makeNpc(P, '옆 단 단주', [-1, 0]).name;
+    S.v.where = S.v.front;
+  },
+  steps: {
+    order: {
+      title: '소집',
+      s: (P, S) => S.v.sworn
+        ? pick(P, ['{hq}의 전령이 말을 달려왔다. {txt} {front}에 전선이 섰다. {rankTxt} 나에게 {unit}명을 이끌고 {front:로} 가라는 지령이다.', '밤중에 문을 두드리는 소리가 났다. {hq}의 전령이다. {txt} {unit}명을 데리고 {front:로} 가서 길목을 막으라 한다.'])
+        : '{txt} 고을 관아 앞에 {hq}의 방이 붙었다. 뜻있는 무인은 {front:로} 모이라 한다. 무공이 있는 자에게는 사람을 맡긴다고 적혀 있다.',
+      read: [
+        '쉽게 끝날 싸움이 아닌 것 같다.',
+        '{front} 쪽은 {foe}의 {foeUnit:가} 맡은 것 같다. 앞줄에 설 자리다.',
+        '{front}에는 {foe}의 {foeUnit:가} 와 있다. 우두머리는 {cmdr}. 전쟁이 얼마나 갈지는 {hq}도 모른다.',
+      ],
+      ch: [
+        { t: (P, S) => S.v.sworn ? '지령대로 떠난다' : '방에 응한다', h: ['전쟁이 끝날 때까지 전장에 있게 될 것 같다', '언제 끝날지 모른다. 공을 세우면 직책과 사람이 따른다'], ok: { t: '짐을 꾸렸다.', go: 'road', wait: 0 } },
+        { t: '전황부터 묻는다', c: '수읽기', dc: 50, h: ['물어보면 저쪽이 누군지 알 것 같다', '알아 두면 길에서 한 수 앞선다'],
+          ok: { t: '전령에게 술 한 잔을 따르며 물었다. {front}의 저쪽은 {foe}의 {foeUnit}, 우두머리 이름은 {cmdr:이다}.', set: { knows: 1 }, go: 'road', wait: 0 },
+          bad: { t: '"가 보면 안다"는 말만 들었다.', go: 'road', wait: 0 } },
+        { t: '응하지 않는다', need: (P, S) => !S.v.sworn, h: ['소속이 없으니 탓할 사람은 없을 것 같다', '탓하는 이는 없지만 이름은 조금 깎인다'],
+          ok: { t: '방을 한 번 보고 지나쳤다.', fx: ['fame-100'], end: { quit: true } } },
+      ],
+    },
+    road: {
+      title: '전장으로 가는 길',
+      enter(P, S, i) {
+        S.v.foeMen = Math.max(6, Math.round(S.v.unit * (0.7 + P.R() * 0.6)));
+        const sense = G.LIFE && G.LIFE.senseScore ? G.LIFE.senseScore(P) : 0;
+        S.v.unaware = sense >= 90 && P.R() < 0.4 + sense / 600 ? 1 : 0;
+        S.v.foeRealm = i.REALMS[Math.max(0, P.realm - 2)];
+      },
+      s: [
+        '{unit}명을 이끌고 {front:로} 향했다. 닷새째, 앞서 보낸 척후가 숨을 헐떡이며 돌아왔다. 앞 골짜기에 {foe}의 무리가 있다.',
+        '{front}까지 열흘 길. 사흘째 저녁, 골짜기 어귀에서 말 발자국이 어지럽게 찍힌 것을 보았다. {foe}의 무리가 가까이 있다.',
+      ],
+      readStat: '수읽기',
+      read: [
+        '골짜기 쪽 기척이 무겁다. 가볍게 볼 무리가 아니다.',
+        '{foeMen}명 안팎. 숨결로 보아 대부분 {foeRealm} 언저리다.',
+        (P, S) => `${S.v.foeMen}명. 대부분 ${S.v.foeRealm}, 앞장선 자는 그보다 한 수 위다. ${S.v.unaware ? '저쪽은 아직 우리를 모른다.' : '저쪽도 우리 척후를 본 것 같다.'}`,
+      ],
+      ch: [
+        { t: '정면으로 친다', squad: { band: BAND, role: '{foe} {foeUnit}', men: (P, S) => S.v.foeMen }, h: ['정면으로 붙으면 피해가 클 것 같다', '머릿수와 손속이 그대로 승부가 된다'],
+          ok: { t: '골짜기를 차지하고 {front}의 진에 닿았다.', run: win(1), go: next }, bad: { t: '골짜기를 내주고 먼 길을 돌아 {front}의 진에 닿았다.', run: win(1), go: next } },
+        { t: '매복한다', need: (P, S) => S.v.unaware, squad: { open: { t: '능선 위에서 기다렸다가 덮친다', m: 1.2, say: '능선 위에서 숨을 죽였다가 한꺼번에 쏟아져 내려갔다. 저쪽은 칼을 뽑기도 전에 무너지기 시작했다.' }, band: BAND, role: '{foe} {foeUnit}', men: (P, S) => Math.max(3, Math.round(S.v.foeMen * 0.55)) },
+          h: ['저쪽이 우리를 모른다. 먼저 치면 판이 기울 것 같다', '먼저 치면 저쪽 절반은 칼을 뽑기 전에 쓰러진다'],
+          ok: { t: '골짜기를 차지했다. 우리 쪽 피해는 적었다. {front}의 진에서는 이 소식을 먼저 듣고 있었다.', run: win(2), fx: ['fame+300'], go: next }, bad: { t: '먼저 쳤지만 저쪽 우두머리가 대열을 추슬렀다. 길을 돌아 {front}의 진에 닿았다.', go: next } },
+        { t: '길을 돌아 피한다', c: '지략', dc: 55, h: ['돌아가면 싸움 없이 지나갈 수도 있을 것 같다', '들키지 않으면 단원을 온전히 전선에 데려간다. 들키면 불리한 자리에서 싸운다'],
+          ok: { t: '능선 뒤로 돌아 골짜기를 비켜 갔다. 저쪽은 끝내 우리를 보지 못했다. 단원 하나 잃지 않고 {front}의 진에 닿았다.', go: next },
+          bad: { t: '돌아가던 길에 저쪽 척후와 마주쳤다.', go: 'breach', wait: 0 } },
+        { t: '버티며 지원을 청한다', c: '지략', dc: 45, h: ['버티면 옆 단이 와 줄 것 같다', '봉화가 닿으면 {ally}의 단이 반나절 안에 온다'],
+          ok: { t: '방패를 세우고 버티며 봉화를 올렸다.', go: 'aid', wait: 0 },
+          bad: { t: '봉화를 올렸지만 바람에 연기가 흩어졌다.', go: 'breach', wait: 0 } },
+      ],
+    },
+    aid: {
+      title: '지원',
+      enter(P, S) { S.v.aid = Math.max(4, Math.round(S.v.unit * (0.3 + P.R() * 0.3))); S.v.unit += S.v.aid; },
+      s: '반나절을 버텼다. 해 질 무렵 {ally}의 단 {aid}명이 함성을 지르며 달려왔다. 이제 {unit}명이다.',
+      ch: [{ t: '함께 친다', squad: { band: BAND, role: '{foe} {foeUnit}', men: (P, S) => S.v.foeMen }, ok: { t: '두 단이 앞뒤에서 몰아쳐 길을 열었다. 함께 {front}의 진에 닿았다.', run: win(1), go: next }, bad: { t: '두 단이 함께 쳤지만 저쪽이 더 단단했다. 밤을 틈타 길을 돌아 {front}의 진에 닿았다.', go: next } }],
+    },
+    breach: {
+      title: '불리한 자리',
+      s: '저쪽이 비탈 위에서 내려다보며 달려든다. 물러설 길이 좁다.',
+      ch: [{ t: '맞받아친다', squad: { band: BAND, role: '{foe} {foeUnit}', men: (P, S) => Math.round((S.v.foeMen || S.v.unit) * 1.1) }, ok: { t: '비탈을 거슬러 올라 저쪽을 밀어냈다.', run: win(1), go: next }, bad: { t: '비탈 아래로 밀려났다. 다친 이들을 업고 진으로 돌아왔다.', run: win(1), go: next } }],
+    },
+    reinforce: {
+      title: '보충',
+      enter(P, S) { S.v.add = Math.max(3, S.v.unit0 - S.v.unit); S.v.unit += S.v.add; },
+      s: ['후방에서 새로 모은 {add}명이 내려왔다. 칼 잡는 손이 아직 서툴다. 이제 {unit}명이다.', '{hq}에서 보충병 {add}명을 보냈다. 앳된 얼굴이 섞여 있다. 이제 {unit}명이다.'],
+      ch: [{ t: '받아들인다', ok: { run(P, S) { S.v.unitAvg = Math.max(0.6, S.v.unitAvg - 0.1); }, go: next } }],
+    },
+    // ---------- 진중의 일 ----------
+    assault: {
+      title: '저쪽의 공세',
+      s: ['새벽 안개 속에서 {foe}의 북소리가 울렸다. 저쪽이 우리 진을 친다.', '해 질 녘 {foe}의 깃발이 들판을 덮으며 밀려왔다. 우리 단이 맡은 쪽이다.'],
+      read: ['저쪽 기세가 사납다. 오래 버티기는 어려울 것 같다.', '저쪽은 오른쪽으로 몰려온다. 목책은 그쪽이 약하다.', '저쪽 돌격은 세 번이다. 세 번째를 꺾으면 물러간다.'],
+      ch: [
+        { t: '진 앞에서 맞받는다', squad: { band: BAND, role: '{foe} {foeUnit}', men: (P, S) => Math.round(S.v.unit * (0.8 + P.R() * 0.6)) }, h: ['맞받으면 공은 크지만 피해도 클 것 같다', '꺾으면 저쪽 공세가 한동안 멎는다'],
+          ok: { t: '저쪽 공세를 꺾었다.', run: win(1), fx: ['fame+300'], go: next }, bad: { t: '진 앞을 내주고 목책 뒤로 물러났다. 진은 지켰다.', run: win(1), go: next } },
+        { t: '목책 뒤에서 버틴다', c: '지략', dc: 50, h: ['목책 뒤라면 덜 잃을 것 같다', '목책이 버티면 저쪽이 지쳐 물러간다'],
+          ok: { t: '목책 너머로 저쪽 돌격이 세 번 꺾였다. 저쪽이 물러갔다.', run: win(1), go: next }, bad: { t: '목책 한쪽이 무너졌다.', go: 'breach', wait: 0 } },
+      ],
+    },
+    nightraid: {
+      title: '야습',
+      s: ['{hq}에서 오늘 밤 저쪽 진을 치라는 명이 내려왔다. 달이 없는 밤이다.', '저쪽 진의 불빛이 드문드문해졌다. {hq}에서 지금이라며 야습을 명했다.'],
+      read: ['저쪽 진은 조용하다. 너무 조용한 것 같기도 하다.', '저쪽 경계는 해 질 녘에 바뀐다. 그 틈이면 깊이 들어간다.', '저쪽 경계는 해 질 녘에 바뀐다. 동쪽 목책 둘째 문이 비어 있다.'],
+      ch: [
+        { t: '앞장서 들어간다', squad: { open: { t: '어둠을 타고 목책을 넘는다', m: 1, say: '어둠을 타고 목책을 넘었다. 저쪽이 놀라 횃불을 찾는다.' }, band: BAND, role: '{foe} 진의 수비', men: (P, S) => Math.round(S.v.unit * (0.7 + P.R() * 0.5)) },
+          h: ['들키지만 않으면 크게 이길 것 같다', '저쪽 진이 흔들리면 {cmdr:가} 직접 나온다'],
+          ok: { t: '저쪽 진에 불길이 솟았다. 날이 밝기 전에 돌아왔다.', run: win(2), fx: ['fame+500'], go: next }, bad: { t: '저쪽이 먼저 알아챘다. 다친 이들을 데리고 돌아왔다.', run: win(1), go: next } },
+        { t: '길잡이를 세워 뒤를 받친다', c: '수읽기', dc: 50, h: ['공은 작겠지만 덜 위험할 것 같다', '앞선 단이 돌아올 길을 지키면 모두 산다'],
+          ok: { t: '앞선 단이 돌아올 길목을 지켰다. 모두 무사히 돌아왔다.', run: win(1), go: next }, bad: { t: '길목을 잘못 짚었다. 앞선 단 몇이 돌아오지 못했다.', run: win(1), go: next } },
+      ],
+    },
+    supply: {
+      title: '보급 호위',
+      s: ['보급 수레 스무 대를 {front}의 진까지 호위하라는 명이 왔다. 쌀이 떨어진 지 사흘이다.', '약재와 화살을 실은 수레가 후방에서 출발한다. 우리 단이 호위를 맡았다.'],
+      read: ['큰길은 빠르지만 눈에 띈다.', '저쪽은 보급로를 노린다. 산길 쪽이 덜 드러난 것 같다.', '저쪽 유격대가 큰길 쪽 숲에 숨어 있다. 산길은 비어 있다.'],
+      ch: [
+        { t: '큰길로 간다', c: '지략', dc: 50, h: ['빠르지만 노려질 것 같다', '닷새 안에 닿지만 숲에서 한 번은 붙는다'],
+          ok: { t: '수레가 무사히 진에 닿았다. 진 안에 밥 냄새가 돌았다.', run: win(1), go: next }, bad: { t: '숲에서 저쪽 유격대가 덮쳤다.', go: 'raided', wait: 0 } },
+        { t: '산길로 돌아간다', c: '수읽기', dc: 55, h: ['늦겠지만 들키지 않을 것 같다', '사흘이 더 걸리지만 저쪽 눈을 피한다'],
+          ok: { t: '사흘 늦게, 수레 하나 잃지 않고 진에 닿았다.', run: win(1), go: next }, bad: { t: '산길 어귀에서 저쪽 척후에게 들켰다.', go: 'raided', wait: 0 } },
+      ],
+    },
+    raided: {
+      title: '수레를 노린 무리',
+      s: '수레를 노린 저쪽 무리가 덮쳤다. 수레꾼들이 수레 밑으로 숨는다.',
+      ch: [{ t: '수레를 지킨다', squad: { band: BAND, role: '{foe} 유격대', men: (P, S) => Math.max(5, Math.round(S.v.unit * 0.7)) }, ok: { t: '유격대를 쫓아내고 수레를 진까지 끌고 왔다.', run: win(1), go: next }, bad: { t: '수레 절반을 잃었다. 남은 수레만 끌고 진에 닿았다.', run: win(1), go: next } }],
+    },
+    scout: {
+      title: '정찰',
+      s: ['{hq}에서 저쪽 진의 동태를 살피라 한다. 저쪽이 무언가 준비하는 것 같다는 말이 돈다.', '며칠째 저쪽 진에서 연기가 많이 오른다. 무슨 일인지 알아 오라는 명이다.'],
+      read: ['저쪽이 사람을 늘린 것 같다.', '저쪽 진의 뒷길이 비어 있다. 그리로 들어가면 볼 수 있다.', '저쪽 진의 뒷길이 비어 있다. 새로 온 무리는 {cmdr}의 사람들이다.'],
+      ch: [
+        { t: '몸소 다녀온다', c: '수읽기', dc: 55, h: ['직접 보면 확실히 알 것 같다', '알아 오면 다음 싸움에서 한 수 앞선다. 들키면 쫓긴다'],
+          ok: { t: '저쪽 진 뒷길까지 들어가 보고 왔다. 새로 온 무리의 머릿수와 깃발을 {hq}에 알렸다.', set: { intel: 1 }, run: win(1), fx: ['fame+200'], go: next },
+          bad: { t: '저쪽 보초에게 들켜 쫓겼다. 겨우 진으로 돌아왔다.', fx: ['hurt:외상'], go: next } },
+        { t: '날랜 단원을 보낸다', c: '지략', dc: 45, h: ['나는 안전하겠지만 단원이 걱정된다', '돌아오면 같은 것을 알아 온다. 못 돌아올 수도 있다'],
+          ok: { t: '보낸 단원이 이틀 만에 돌아왔다. 들은 것을 {hq}에 알렸다.', run: win(1), go: next },
+          bad: { t: '보낸 단원이 돌아오지 않았다.', fx: ['unit-1'], go: next } },
+      ],
+    },
+    lull: {
+      title: '소강',
+      s: ['며칠째 싸움이 없다. 양쪽 다 숨을 고른다. 진중에 빨래가 널렸다.', '비가 열흘째 내린다. 들판이 진창이라 양쪽 다 움직이지 못한다.', '저쪽 진에서도 밥 짓는 연기만 오른다. 싸움이 멎은 지 보름이다.'],
+      ch: [
+        { t: '단원들을 조련한다', h: ['단원들 손이 나아질 것 같다', '다음 싸움에서 단원들이 덜 쓰러진다'], ok: { t: '새벽마다 단원들을 세워 칼을 맞춰 보았다. 단원들의 손이 조금씩 맞아 간다.', run(P, S) { S.v.unitAvg += 0.2; }, go: next } },
+        { t: '다친 단원들을 돌본다', h: ['단원들이 나를 다시 볼 것 같다', '나은 이가 돌아오고 단원들이 마음을 준다'], ok: { t: '막사를 돌며 다친 단원들의 상처를 살폈다. 몇은 다시 칼을 잡았다.', fx: ['unit+2', 'align+1'], go: next } },
+        { t: '홀로 칼을 다듬는다', h: ['싸우며 본 것이 정리될 것 같다', '전장에서 본 수들이 몸에 붙는다'], ok: { t: '진 뒤 개울가에서 지난 싸움의 수를 하나씩 되짚었다.', fx: ['real+40'], go: next } },
+      ],
+    },
+    challenge: {
+      title: '진 앞의 도전',
+      s: ['{foe}의 고수 하나가 진 앞에 나와 말 위에서 소리친다. "{hq}에 사내가 없느냐!"', '저쪽 진에서 한 사람이 걸어 나와 칼을 땅에 꽂았다. 일대일로 겨루자는 것이다.'],
+      ch: [
+        { t: '나선다', fight: { role: '{foe}의 고수', d: [0, 1], lethal: true }, ok: { t: '저쪽 고수가 쓰러지자 우리 진에서 함성이 터졌다.', run: win(2), fx: ['fame+1000'], go: next }, bad: { t: '겨우 몸을 빼 진으로 돌아왔다. 저쪽 진에서 웃음소리가 들렸다.', run: win(1), go: next } },
+        { t: '응하지 않는다', h: ['진의 기세가 꺾일 것 같다', '저쪽이 기세를 올린다'], ok: { t: '진문을 닫고 응하지 않았다. 해가 질 때까지 저쪽의 욕설이 이어졌다.', run(P, S) { S.v.score -= 1; }, go: next } },
+      ],
+    },
+    fallen: {
+      title: '옆 단의 전사',
+      enter(P, S) { S.v.fallen = 1; S.v.left = Math.max(4, Math.round(S.v.unit * (0.4 + P.R() * 0.4))); },
+      s: '{ally:가} 전사했다. 그 단의 남은 {left}명이 갈 곳을 잃었다. {hq}에서 그들을 내 밑에 붙이라 한다.',
+      ch: [
+        { t: '맡는다', h: ['사람이 늘겠지만 낯선 이들이다', '처음엔 겉돌지만 함께 싸우면 내 사람이 된다'], ok: { t: '{ally}의 장례를 치르고, 남은 이들을 단에 받아들였다.', run(P, S) { S.v.unit += S.v.left; }, go: next } },
+        { t: '그 단에서 새 단주를 세우자고 청한다', c: '지략', dc: 45, h: ['그 단 사람들이 고마워할 것 같다', '새 단주가 서면 그 단은 나와 벗처럼 움직인다'], ok: { t: '그 단의 부단주가 단주가 되었다. 이 일을 잊지 않겠다고 했다.', fx: ['fame+200'], go: next }, bad: { t: '{hq:는} 청을 받아 주지 않았다. 남은 이들을 단에 받아들였다.', run(P, S) { S.v.unit += S.v.left; }, go: next } },
+      ],
+    },
+    parley: {
+      title: '휴전 사절',
+      enter(P, S) { S.v.parleyDone = 1; },
+      s: '{foe} 쪽에서 백기를 든 사절이 왔다. {hq:는} 사절을 본진까지 무사히 호위하라 한다. 진 안에는 사절을 베자는 목소리도 높다.',
+      read: ['사절은 진심인 것 같다. 저쪽도 지쳤다.', '사절을 베면 전쟁이 길어진다. 진 안에서 칼을 든 자들이 있다.'],
+      ch: [
+        { t: '약속대로 호위한다', c: '의지', dc: 45, h: ['전쟁이 끝날 길이 열릴 것 같다', '사절이 무사하면 휴전 이야기가 오간다'],
+          ok: { t: '칼을 든 자들 앞을 막아서며 사절을 본진까지 데려갔다. 휴전 이야기가 오가기 시작했다.', set: { parley: 1 }, fx: ['align+2'], go: next },
+          bad: { t: '사절은 본진에 닿았지만 오는 길에 칼을 맞았다. 이야기는 멎었다.', go: next } },
+        { t: '사절을 베자는 쪽에 선다', h: ['전쟁이 길어질 것 같다', '전쟁이 길어지고, 이름이 검어진다'], ok: { t: '사절의 목이 저쪽 진 앞에 걸렸다. 저쪽 진에서 북소리가 밤새 울렸다.', run(P, S) { S.v.len += 6; S.v.parley = 0; }, fx: ['infamy+300'], go: next } },
+      ],
+    },
+    cmdr: {
+      title: '적장',
+      enter(P, S) { S.v.cmdrDone = 1; },
+      s: ['들판 한가운데서 피비린내 속에 {cmdr:이} 앞을 막았다. {foe}의 {foeUnit:를} 이끄는 자다.', '저쪽 깃발 아래 {cmdr:이} 칼을 뽑아 들고 서 있다. 주위가 물러나 길을 텄다.'],
+      ch: [
+        { t: '맞선다', fight: { use: 'cmdr', lethal: true }, ok: { t: '{cmdr:이} 쓰러졌다. 저쪽 깃발이 기울었다.', set: { hero: 1 }, run: win(3), fx: ['fame+2000', 'real+60'], go: next }, bad: { t: '{cmdr}의 칼끝에 밀려 단원들 틈으로 물러났다.', run: win(1), go: next } },
+        { t: '단원들과 함께 에워싼다', need: (P, S) => S.v.unit >= 5, squad: { band: BAND, role: '{foe} {foeUnit} 친위', men: (P, S) => Math.max(4, Math.round(S.v.unit * 0.5)) }, h: ['함께 치면 덜 위험하겠지만 공은 나뉠 것 같다', '단원을 몇 잃겠지만 {cmdr:을} 확실히 잡는다'],
+          ok: { t: '단원들이 친위를 막는 사이 {cmdr:을} 베었다.', set: { hero: 1 }, run: win(2), fx: ['fame+1200'], go: next }, bad: { t: '친위가 단단했다. {cmdr:은} 빠져나갔다.', run: win(1), go: next } },
+      ],
+    },
+    fallback: {
+      title: '물러나라는 명',
+      s: '선이 밀렸다. {hq}에서 물러나 다음 고개에 진을 다시 치라는 명이 왔다. 저쪽 추격대가 뒤를 쫓는다.',
+      ch: [
+        { t: '뒤를 막는다', squad: { band: BAND, role: '{foe} 추격대', men: (P, S) => Math.max(4, Math.round(S.v.unit * 0.6)) }, h: ['내가 막으면 단원들이 살 것 같다', '내가 막으면 단원 대부분이 산다. 나는 다칠 수 있다'],
+          ok: { t: '추격대를 막아 세웠다. 단원들이 무사히 고개를 넘었다. 새 진에서 다시 깃발을 세웠다.', run(P, S) { S.v.score += 1; }, fx: ['fame+400'], go: next }, bad: { t: '추격대에 밀리며 고개를 넘었다. 새 진에서 다시 깃발을 세웠다.', go: next } },
+        { t: '대열을 지켜 물러난다', c: '지략', dc: 50, h: ['대열만 지키면 덜 잃을 것 같다', '대열을 지키면 추격대가 함부로 덤비지 못한다'],
+          ok: { t: '대열을 흐트러뜨리지 않고 고개를 넘었다. 추격대는 따라붙지 못했다.', go: next }, bad: { t: '대열이 늘어지며 뒤처진 이들을 잃었다. 새 진에서 다시 깃발을 세웠다.', fx: ['unit-2'], go: next } },
+      ],
+    },
+    // ---------- 전쟁의 끝 ----------
+    truce: {
+      title: '휴전',
+      s: '{front}에 백기가 올랐다. 양쪽이 휴전에 합의했다는 전갈이 왔다. 언제 다시 불붙을지는 아무도 모른다.',
+      ch: [{ t: '진을 거둔다', ok: { set: { endK: 'truce' }, go: 'reward', wait: 0 } }],
+    },
+    won: {
+      title: '승전',
+      s: '{foe:가} {front}에서 물러났다. 저쪽 깃발이 하나둘 고개 너머로 사라졌다. 전쟁은 끝났다.',
+      ch: [{ t: '진을 거둔다', ok: { set: { endK: 'won' }, fx: ['fame+500'], go: 'reward', wait: 0 } }],
+    },
+    lost: {
+      title: '화의',
+      s: '{hq:가} 선을 크게 물리고 화의를 청했다. 이번 전쟁은 밀렸다. 그래도 전쟁은 끝났다.',
+      ch: [{ t: '진을 거둔다', ok: { set: { endK: 'lost' }, go: 'reward', wait: 0 } }],
+    },
+    reward: {
+      title: '논공',
+      s: (P, S) => {
+        const head = S.v.endK === 'won' ? '{hq}에서 공을 센다.' : S.v.endK === 'lost' ? '진 것은 진 것이지만 {hq}에서 공은 센다.' : '휴전이 맺어지고 {hq}에서 공을 센다.';
+        return `${head} ${S.v.hero ? '{cmdr:을} 벤 자로 내 이름이 맨 먼저 불렸다.' : S.v.score >= 4 ? '우리 단의 이름이 앞쪽에서 불렸다.' : '우리 단의 공은 크지 않았다.'}`;
+      },
+      read: ['함께 피를 흘린 이들이 내 눈치를 본다.', '남은 {unit}명 가운데 따르겠다는 이가 있다.', '붙잡으면 셋에 하나는 내 사람이 된다.'],
+      ch: [
+        { t: '공을 받고 단원들을 붙잡는다', h: ['따르는 이가 생길 것 같다', '공은 직책으로 돌아오고, 남는 이는 내 사람이 된다'],
+          ok: { run(P, S) { P.merit = (P.merit || 0) + (S.v.hero ? 30 : 10) + Math.max(0, S.v.score) * 2; }, fxFn: (P, S) => [...(S.v.hero || S.v.score >= 6 ? ['rank+1'] : []), ...(S.v.hero && /정마대전/.test(S.v.txt) ? ['title:정마대전의 영웅'] : []), 'oath'], end: { t: '전쟁이 끝났다.' } } },
+        { t: '공을 단원들에게 돌린다', h: ['이름은 덜 나겠지만 인심을 얻을 것 같다', '단원들이 이 일을 오래 기억한다'],
+          ok: { t: '받은 상을 단원들에게 나누었다. 단원들이 고개를 숙였다.', run(P, S) { P.merit = (P.merit || 0) + 5; }, fx: ['align+3', 'oath'], end: { t: '전쟁이 끝났다.' } } },
+      ],
+    },
+  },
+};
+})(typeof window !== 'undefined' ? window : globalThis);
