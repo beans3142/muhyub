@@ -751,7 +751,7 @@ function* hermitSlot(P, mo) {
   }
   // 가르침
   meet(P, ms, '스승'); relHook(P, ms, '스승'); ms.bond = 50;
-  say(P, lay(`노인은 스스로를 「${ms.epithet}」라 했다. 처음 듣는 이름이었다. 강호에서 그 이름이 사라진 지 사십 년이 넘었다는 것은 나중에야 알았다.`,
+  say(P, lay(`노인은 스스로를 ${I().J('「' + ms.epithet + '」', '이라')} 했다. 처음 듣는 이름이었다. 강호에서 그 이름이 사라진 지 사십 년이 넘었다는 것은 나중에야 알았다.`,
     g >= 85 ? `내 손목을 짚더니 눈빛이 변했다. "허, 이런 뼈가 이런 데서 굴러다니다니."` : g >= 72 ? '"뼈는 쓸 만하다."' : '"뼈는 평범하다. 그래도 마음 하나는 쓸 만하다."',
     P.apt.근골 < 50 && '수련은 지독했다. 밤마다 뼈가 부러지는 것 같았다.', P.apt.오성 >= 72 && '한 번 보여 준 초식을 이튿날 그대로 펼치자 노인이 한참 말을 잃었다.'), 'bond', mo);
   giveArt(P, g >= 85 && P.R() < 0.35 ? '절세' : '상승', ms, `「${ms.epithet}」에게서 배웠다`);
@@ -1103,7 +1103,7 @@ D.evolve = function (P) {
     if (!addT(P, e[0])) { P.traits.push(t); continue; }
     P.flags.evoY = P.year;
     say(P, `<b>「${t.n}」${J(t.n, '이가').slice(-1)} 「${e[0]}」${J(e[0], '으로').slice(e[0].length)} 거듭났다.</b> ${e[1]}`, 'big');
-    P.events.push(`${P.age}세에 「${t.n}」이 「${e[0]}」로 거듭났다`);
+    P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${I().J('「' + e[0] + '」', '으로')} 거듭났다`);
     return;
   }
   for (const f of FUSE) {

@@ -895,7 +895,7 @@ LIFE.renown = function (P) {
   const views = Object.entries(sides).map(([t, l]) => { const v = l.reduce((a, x) => a + x, 0) / l.length; return { t, n: SIDE_N[t], v, word: v >= 40 ? '반긴다' : v >= 12 ? '좋게 본다' : v > -12 ? '눈여겨본다' : v > -40 ? '경계한다' : '이를 간다' }; }).filter(x => Math.abs(x.v) >= 5 || st >= 2).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
   const where = st === 0 ? '' : st === 1 ? (placeName(P.home) || '고향') + ' 언저리' : st === 2 ? `${P.region || '한 지방'} 일대` : st === 3 ? '여러 성' : '천하';
   const masked = (P.shade || 0) > 0, unmasked = !!P.flags.unmasked;
-  let line = st === 0 ? '아직 내 이름을 아는 사람은 없다.' : `${where}에서 ${P.epithet ? '「' + P.epithet + '」로' : '이름이'} ${face === '악명' ? '두려움을 산다' : face === '협명' ? '알려졌다' : '오르내린다'}.`;
+  let line = st === 0 ? '아직 내 이름을 아는 사람은 없다.' : `${where}에서 ${P.epithet ? J('「' + P.epithet + '」', '으로') : '이름이'} ${face === '악명' ? '두려움을 산다' : face === '협명' ? '알려졌다' : '오르내린다'}.`;
   if (views.length) line += ' ' + views.slice(0, 3).map(x => `${J(x.n, '은는')} ${x.word}`).join(', ') + '.';
   if (masked) line += ' 뒤로 한 일은 아직 아무도 모른다.'; else if (unmasked) line += ' 숨겨 온 일이 드러난 뒤로 보는 눈이 달라졌다.';
   return { st, reach: REACH[st], face, views, where, masked, line, fameN: FAME_NAME[fs], infamyN: INFAMY_NAME[is] };
@@ -911,7 +911,7 @@ function makeEpithet(P, src) {
   const tier = Math.max(stageOf(P.fame), stageOf(P.infamy));
   const tail = P.infamy > P.fame ? ['', '', '마', '마왕', '마존'][tier] : ['', '', '협', '대협', '존'][tier];
   const old = P.epithet; P.epithet = front + core + (tail || '');
-  say(P, old ? `별호가 「${old}」에서 「${P.epithet}」로 바뀌었다.` : `사람들이 나를 ${J('「' + P.epithet + '」', '이라')} 부르기 시작했다.`, 'big');
+  say(P, old ? `별호가 「${old}」에서 ${J('「' + P.epithet + '」', '으로')} 바뀌었다.` : `사람들이 나를 ${J('「' + P.epithet + '」', '이라')} 부르기 시작했다.`, 'big');
   addAch(P, '별호');
 }
 
@@ -2658,15 +2658,18 @@ function* pathEvents(P) {
     const home = P.flags.homeCareer && careerDef(P.flags.homeCareer);
     const options = [], acts = [];
     if (P.member) { options.push([`${facDef(P.member.fid).n}에 남아 수련한다`, rankName(P)]); acts.push('stay'); }
-    if (home) { options.push([`가업을 잇는다 (${home.n})`, '그동안 거든 숙련을 쓴다']); acts.push('home'); }
-    options.push(['다른 생업을 배운다', '']); acts.push('other');
+    // 사문에 매인 제자(속가 아님)가 다른 길을 고르면 사문을 나온다. 남은 채로 서당에 다니거나 가게를 잇지 않는다(2026-12-02 QA)
+    const out = P.member && orgBound(P) ? `${J(facDef(P.member.fid).n, '을를')} 나와 ` : '';
+    if (home) { options.push([`${out}가업을 잇는다 (${home.n})`, '그동안 거든 숙련을 쓴다']); acts.push('home'); }
+    options.push([`${out}다른 생업을 배운다`, '']); acts.push('other');
     if (!P.member) { options.push(['무림인으로 떠난다', '낭인으로 강호를 떠돈다']); acts.push('wander'); }
-    if (P.origin.status !== '천민' && baseOf(P, '학식') > 10) { options.push(['과거를 본다', '글공부로 벼슬길에']); acts.push('exam'); }
+    if (P.origin.status !== '천민' && baseOf(P, '학식') > 10) { options.push([`${out}과거를 본다`, '글공부로 벼슬길에']); acts.push('exam'); }
     if (!P.member) { options.push(['출가한다', '절이나 도관에 든다']); acts.push('monk'); }
     if (!P.member && P.align < 20) { options.push(['흑도에 든다', '뒷골목 방회']); acts.push('black'); }
     const ch = yield { ask: '성인식', text: `열다섯, 성인식을 치렀다. 어떤 길을 가는가?`, options };
     say(P, '열다섯, 성인식을 치렀다.', 'path'); say(P, `▸ ${options[ch][0]}`, 'pick');
     const act = acts[ch];
+    if (out && act !== 'stay') { say(P, `${J(facDef(P.member.fid).n, '을를')} 나왔다. 사부는 붙잡지 않았다. "칼만이 길은 아니다."`, 'big'); P.member = null; }
     if (act === 'stay') { P.plan = '무학 정진'; }
     else if (act === 'home') { setCareer(P, home.id, '가업을 이어 '); P.plan = P.arts.length ? '무공과 생업' : '생업 전념'; if (P.skill[home.id]) say(P, `그동안 거든 덕에 손에 익은 일이었다.`); }
     else if (act === 'other') {
@@ -4392,7 +4395,9 @@ function* wed(P, n) {
   const seats = [];
   if (kin.length) seats.push(kin.length === 2 ? '부모님이 나란히 앉아 연신 눈가를 훔쳤다' : `${kinWord(P, kin[0])}께서 혼자 자리를 지키셨다`);
   else seats.push('부모님 자리는 비워 두고 위패를 올렸다');
-  if (mas) seats.push(`사부 ${J(mas.name, '이가')} 축사 대신 술잔을 들어 "이놈을 잘 부탁하네" 한마디만 했다`);
+  // 파문당했거나 공적으로 쫓기는 몸이면 사부는 오지 못한다(2026-12-02 QA)
+  if (mas && (P.flags.expelled || P.flags.gongjeok)) seats.push(`사부의 자리는 비워 두었다. ${P.flags.gongjeok ? '공적으로 쫓기는 제자의 혼례에 올 수 없는 분이다' : '파문당한 제자의 혼례에 올 수 없는 분이다'}`);
+  else if (mas) seats.push(`사부 ${J(mas.name, '이가')} 축사 대신 술잔을 들어 "이놈을 잘 부탁하네" 한마디만 했다`);
   if (fr) seats.push(`${J(fr.name, '은는')} 취해서 밤새 노래를 불렀다`);
   say(P, `${J(n.name, '과와')} 혼례를 올렸다. ${seats.join('. ')}. 붉은 초가 새벽까지 탔다.`, 'big', P.month);
   P.events.push(`${P.age}세에 ${J(n.name, '과와')} 혼인했다`);
