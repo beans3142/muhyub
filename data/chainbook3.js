@@ -31,6 +31,13 @@ CH.war = {
   n: '전쟁',
   first: 'order',
   noHome: true,
+  lateJoin: {
+    t: '{txt} 소집령이 왔지만 아직 자리에서 일어날 수 없는 몸이다. 상처가 아무는 대로 {front}로 가기로 했다.',
+    back: '상처가 아물었다. 짐을 꾸려 {front}로 향했다.',
+    over: (P, S) => P.year * 12 + (P.month || 1) - S.v.t0 >= S.v.len,
+    overT: '상처가 아물기도 전에 {front}의 싸움이 멎었다는 소식이 왔다.',
+    go: 'road',
+  },
   camp: '크게 다쳐 후방 막사로 옮겨졌다. 의원이 상처를 꿰매며 한동안 칼을 잡지 말라 했다. 전쟁은 나 없이도 이어진다.',
   resume(P, S, i) {
     const gone = now(P) - (S.pausedAt || now(P));
@@ -78,7 +85,7 @@ CH.war = {
           ok: { t: '전령에게 술 한 잔을 따르며 물었다. {front}의 저쪽은 {foe}의 {foeUnit}, 우두머리 이름은 {cmdr:이다}.', set: { knows: 1 }, go: 'road', wait: 0 },
           bad: { t: '"가 보면 안다"는 말만 들었다.', go: 'road', wait: 0 } },
         { t: '응하지 않는다', need: (P, S) => !S.v.sworn, h: ['소속이 없으니 탓할 사람은 없을 것 같다', '탓하는 이는 없지만 이름은 조금 깎인다'],
-          ok: { t: '방을 한 번 보고 지나쳤다.', fx: ['fame-100'], end: { quit: true } } },
+          ok: { t: '방을 한 번 보고 지나쳤다.', fx: ['fame-100'], end: { quit: true, keepUnit: true } } },
       ],
     },
     road: {

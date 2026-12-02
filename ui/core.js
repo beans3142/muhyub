@@ -80,9 +80,11 @@ const TIER_LOW = /입문|평제자|방계|맹원|조원|교도|하급|졸개|행
 const facTier = (lad, rank, n) => { const nm = (LADDERS[lad] || [])[rank] || ''; return rank >= n - 1 ? 3 : TIER_ELDER.test(nm) ? 2 : TIER_LOW.test(nm) ? 0 : 1; };
 // 그림의 성별: A는 번호, B는 짝홀(단독 생업 제외), C는 roster.json, F/N/M은 이름·데이터에서 읽는다
 const C_FEMALE = new Set([6, 11, 14, 17, 22, 24, 26, 30]);
-const hasArt = id => !!(window.FAC_ART && FAC_ART.has(id));
+// id 뒤의 ~팔레트(주인공 문파 무복의 세력 색)는 그림 파일과 상관없다
+const artFile = id => String(id).split('~')[0];
+const hasArt = id => !!(window.FAC_ART && FAC_ART.has(artFile(id)));
 function artSex(id) {
-  id = String(id).replace(/_\d$/, '');
+  id = artFile(id).replace(/_\d$/, '');
   if (window.PORTRAIT_META && PORTRAIT_META[id]) return PORTRAIT_META[id].sex;
   if (/^[CB]\d\d[mf]$/.test(id)) return id.slice(-1);
   if (id[0] === 'F') return id.slice(-1);
@@ -129,7 +131,33 @@ function famArt(f, tier, sex, age) {
   if (cat === 9 && tier < 2) return careerArt(f.id === 'smithunion' ? 'smith' : 'merchant', sex);
   return catArt(cat, tier, sex);
 }
+// ---------- 주인공 전용 초상 ----------
+// 주인공은 NPC 그림과 따로 그린 여섯 사람(남녀 × 풍모 하·중·상: 37 이하·38~71·72 이상)을 쓴다. 같은 사람이 옷만 바꿔 입는다.
+// 파일 id: P_<성별><풍모 1~3>_<나이 단계>_<옷>. 옷은 civ(평민), sect(문파 무복), 세력 id(남궁세가 namgung 같은 전용 옷).
+// sect는 키 색(상의 파랑, 하의 초록)으로 그려 두고 세력 색을 칠해 쓴다(id 뒤 ~팔레트, PAL). 전용 그림이 없는 처지
+// (어린 시절, 생업·떠돌이 무인·세력 우두머리, 승려·새외·의가 같은 다른 세력)는 아래 NPC 규칙으로 고른다
+const lookTier = P => { const v = P.apt && P.apt.풍모 != null ? P.apt.풍모 : 50; return v >= 72 ? 3 : v <= 37 ? 1 : 2; };
+const SECT_PAL = {
+  huashan: 'huashan', wudang: 'wudang', kunlun: 'kunlun', diancang: 'diancang', hainan: 'teal', qingcheng: 'teal',
+  jiange: 'tan', taibai: 'tan', xueshan: 'snow', changbaip: 'purple', qilian: 'purple',
+  zhongnan: 'grey', kongtong: 'grey', quanzhen: 'grey', taishanp: 'grey', hengshanS: 'grey', maoshan: 'grey', wuyi: 'grey', luofu: 'grey', penglai: 'grey',
+};
+function playerArt(P) {
+  if (P.age < 16) return null;
+  const base = `P_${P.sex}${lookTier(P)}_${faceStage(P.age)}_`, has = o => hasArt(base + o);
+  if (P.member) {
+    const f = L.facDef(P.member.fid);
+    if (!f) return null;
+    if (has(f.id)) return base + f.id;
+    if (f.lad === 'sect' && f.rel !== '불' && f.cat !== '새외' && !MED_FAC.has(f.id) && has('sect')) return base + 'sect' + (SECT_PAL[f.id] ? '~' + SECT_PAL[f.id] : '');
+    return null;
+  }
+  if (P.force || P.career || (P.flags && P.flags.ronin && (P.arts || []).length)) return null;
+  return (P._wb ?? 1) <= 1 && has('civ') ? base + 'civ' : null;
+}
 function rawPortraitCandidate(P) {
+  const pa = playerArt(P);
+  if (pa) return pa;
   if (P.age >= 16 && P.member) {
     const f = L.facDef(P.member.fid), lad = LADDERS[f.lad] ? f.lad : 'sect';
     const id = `F_${f.id}_${facTier(lad, P.member.rank, LADDERS[lad].length)}${P.sex}`;
@@ -150,12 +178,14 @@ function rawPortraitCandidate(P) {
 // 환골탈태·반로환동은 몸이 바뀌는 일이라 그 자리에서 다시 고르고, 반로환동 뒤에는 서른 살 얼굴로 돌아간다.
 // 같은 자리에 그림이 여럿이면(A14, A14_2 … A14_6, art/roster_variants.json) 사람마다 하나를 고정해 쓴다. 플레이어는 생의 seed, 상대는 이름으로 고른다
 const hashStr = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const variant = (id, salt) => { if (!id) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
+const variant = (id, salt) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
 const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
 function portrait(P) {
   const reborn = (P.traits || []).filter(t => /환골탈태|반로환동/.test(t.n)).length;
   const age = P.flags && P.flags.rejuv ? Math.min(P.age, 30) : P.age;
-  const key = `${faceStage(age)}|${reborn}`;
+  // 주인공 전용 그림은 같은 얼굴에 옷만 바뀌므로, 소속이 바뀌면 나이 단계 안에서도 옷을 갈아입는다
+  const outfit = playerArt(age === P.age ? P : Object.assign(Object.create(P), { age }));
+  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}`;
   if (!P._face || P._face.key !== key || !compatibleArt(P._face.id, age, P.sex)) {
     const ow = P.origin ? P.origin.wealth || 0 : 1;
     // 어른의 옷차림: 천 냥이 넘으면 비단옷, 그 아래는 평민 옷. 누더기는 가난한 집 출신이 돈도 없을 때만 입는다
@@ -225,7 +255,7 @@ const MARTIAL_POOL = ['B31', 'B32', 'C07', 'C08', 'C29', 'D01', 'D02', 'D05', 'D
 
 // 소속·직업보다 실제 그림의 나이 단계와 성별을 먼저 지킨다.
 function compatibleArt(id, age, sex) {
-  const meta = window.PORTRAIT_META && PORTRAIT_META[id];
+  const meta = window.PORTRAIT_META && PORTRAIT_META[artFile(id)];
   return hasArt(id) && !!meta && meta.sex === sex && faceStage(meta.age) === faceStage(age);
 }
 function rawPortrait(P) {
@@ -290,9 +320,63 @@ function npcFace0(n, P) {
 }
 
 // ---------- 그림 주소 ----------
-const faceSrc = id => id ? `art/thumbs/${id}.webp` : '';
-const bodySrc = id => id ? `art/chars/${id}.png` : '';
-const imgTag = (id, cls = '', big = false) => id ? `<img class="${cls}" src="${big ? bodySrc(id) : faceSrc(id)}" onerror="this.onerror=null;this.src='${big ? faceSrc(id) : bodySrc(id)}'" alt="">` : '';
+const faceSrc = id => id ? `art/thumbs/${artFile(id)}.webp` : '';
+const bodySrc = id => id ? `art/chars/${artFile(id)}.png` : '';
+const imgTag = (id, cls = '', big = false) => { if (!id) return ''; const pal = String(id).split('~')[1]; return `<img class="${cls}" src="${big ? bodySrc(id) : faceSrc(id)}"${pal && PAL[pal] ? ` data-pal="${pal}" onload="palSwap(this)"` : ''} onerror="this.onerror=null;this.src='${big ? faceSrc(id) : bodySrc(id)}'" alt="">`; };
+// 키 색 옷을 세력 색으로 칠한다(tools/palette_swap.py와 같은 방식). 상의 키는 파랑(색상 0.53~0.70), 하의 키는 초록(0.26~0.42).
+// 팔레트는 [상의, 하의], 각각 [색상, 채도 배율, 명도 배율]. 채도를 낮추면 흰·회색·검은 옷이 된다. 한 키(파랑만)로 그린 그림은 상의 색만 쓴다
+const PAL = {
+  huashan: [[0.98, 0.95, 1.00], [0.60, 0.08, 1.45]], wudang: [[0.60, 0.25, 0.90], [0.60, 0.15, 0.45]],
+  kunlun: [[0.60, 0.10, 1.55], [0.62, 0.65, 0.70]], diancang: [[0.33, 0.70, 0.95], [0.33, 0.70, 0.70]],
+  teal: [[0.50, 0.85, 1.00], [0.50, 0.40, 0.60]], tan: [[0.08, 0.55, 0.85], [0.08, 0.35, 0.55]],
+  snow: [[0.60, 0.10, 1.55], [0.60, 0.08, 1.30]], purple: [[0.75, 0.60, 0.85], [0.75, 0.25, 0.50]],
+  grey: [[0.60, 0.06, 0.85], [0.60, 0.06, 0.55]], black: [[0.60, 0.15, 0.45], [0.60, 0.15, 0.40]],
+};
+// ---------- 물건 그림(art/items/<id>.webp, tools/item_sheet.py) ----------
+// 이름으로 그림을 고른다. 위에서부터 먼저 맞는 것: 기보 → 병기 → 영약(품) → 천재지보 → 영물
+const ITEM_ART = [
+  [/천잠보의|천잠사/, 'tiancansi'], [/야명주/, 'yemingzhu'], [/인피면구/, 'renpi'], [/피독주/, 'bidu'],
+  [/만년한철|현철|묵철|운철/, 'wanniantie'], [/진천뢰/, 'zhentianlei'],
+  [/신병이기/, 'w_shenbing'], [/보검/, 'w_baojian'], [/명병|쓸 만한 칼/, 'w_mingbing'],
+  [/극품 영약|대환단|만년삼왕/, 'pill_4'], [/상품 영약|자소단|태청신단|구천신단|설련단|혈혼단|세수단/, 'pill_3'],
+  [/중품 영약|소환단|매화단|소청단|금정단|주안단|독단/, 'pill_2'], [/하품 영약|금창약|호심단|해독단|벽곡단/, 'pill_1'],
+  [/내단/, 'naedan'], [/공청석유/, 'kongqing'], [/설련/, 'xuelian'], [/영지/, 'lingzhi'], [/[백천만]년(?:설|화)?삼|인형(?:설)?삼|산삼/, 'shanshen'],
+  [/화리/, 'huoli'], [/빙잠/, 'bingcan'], [/혈망/, 'xuemang'], [/금섬/, 'jinchan'], [/금구/, 'jingui'], [/백호|은호/, 'baihu'],
+  [/이무기|교룡/, 'jiao'], [/영호|구미호/, 'huli'], [/백원|통비원/, 'baiyuan'],
+];
+const ITEM_BEAST = new Set(['huoli', 'bingcan', 'xuemang', 'jinchan', 'jingui', 'baihu', 'jiao', 'huli', 'baiyuan']);
+const itemArt = t => { if (!t || !window.ITEM_FILES) return null; for (const [re, id] of ITEM_ART) if (re.test(t) && ITEM_FILES.has(id)) return id; return null; };
+// 기록 줄에는 물건을 얻은 줄에만 그림을 붙인다(소문·값 흥정 같은 줄은 빼고). 영물은 나타난 줄에도 붙인다
+const GAIN_RE = /손에 넣|얻었|얻어|먹었|삼켰|샀다|받았|캐냈|캤다|건졌|주웠|챙겼|물려받|벼려 냈/;
+const logItemArt = t => { const id = itemArt(t); return id && (ITEM_BEAST.has(id) || GAIN_RE.test(t)) ? id : null; };
+const itemTag = (id, cls = 'itm') => id ? `<img class="${cls}" src="art/items/${id}.webp" alt="">` : '';
+const palCache = new Map();
+function palSwap(img) {
+  const pal = PAL[img.dataset.pal], key = img.src + '|' + img.dataset.pal;
+  img.removeAttribute('data-pal'); img.onload = null;
+  if (!pal) return;
+  if (palCache.has(key)) { img.src = palCache.get(key); return; }
+  try {
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i + 3] < 128) continue;
+      const r = a[i] / 255, gg = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dd = mx - mn + 1e-6;
+      const s = (mx - mn) / (mx + 1e-6);
+      if (s <= 0.18 || mx <= 0.10) continue;
+      const h = (mx === r ? (((gg - b) / dd) % 6 + 6) % 6 : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4) / 6;
+      const p = h >= 0.53 && h <= 0.70 ? pal[0] : h >= 0.26 && h <= 0.42 ? pal[1] : null;
+      if (!p) continue;
+      const ns = Math.min(1, s * p[1]), nv = Math.min(1, mx * p[2]), k = Math.floor(p[0] * 6) % 6, f = p[0] * 6 - Math.floor(p[0] * 6);
+      const P_ = nv * (1 - ns), Q = nv * (1 - f * ns), T = nv * (1 - (1 - f) * ns);
+      const [R, G, B] = [[nv, T, P_], [Q, nv, P_], [P_, nv, T], [P_, Q, nv], [T, P_, nv], [nv, P_, Q]][k];
+      a[i] = R * 255; a[i + 1] = G * 255; a[i + 2] = B * 255;
+    }
+    g.putImageData(d, 0, 0);
+    const url = c.toDataURL('image/png'); palCache.set(key, url); img.src = url;
+  } catch (e) { /* file:// 등에서 캔버스가 막히면 키 색 그대로 둔다 */ }
+}
 
 // ---------- 한 생의 끝 기록 ----------
 function recordEnding(P, e) {

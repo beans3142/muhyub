@@ -133,7 +133,7 @@ E.memberOffers = function (P) {
   });
   if (ally && (m.rank || 0) >= 1) add('envoy', `${ally.n} 사절을 맞는다`, '풍모. 사문의 얼굴이 된다', function* () {
     const c = check(P, '풍모', 50);
-    if (c.ok) { P.merit += 6; repAdd(P, ally.id, 6); const n = makeNpc(P, `${ally.n}의 사절`, [0, 1]); n.org = ally.n; n.fid = ally.id; n.home = ally.at; meet(P, n, '아는 사람'); n.bond = 15; say(P, `${ally.n} 사절단을 객당에 모셨다. ${J(n.name, '이가')} 떠나며 네 이름을 기억해 두겠다 했다.`, 'ok', P.month); }
+    if (c.ok) { P.merit += 6; repAdd(P, ally.id, 6); const n = makeNpc(P, `${ally.n}의 사절`, [0, 1]); n.org = ally.n; n.fid = ally.id; n.home = ally.at; meet(P, n, '아는 사람'); n.bond = 15; say(P, `${ally.n} 사절단을 객당에 모셨다. ${J(n.name, '이가')} 떠나며 내 이름을 기억해 두겠다 했다.`, 'ok', P.month); }
     else say(P, '차를 따르다 손이 떨려 찻물을 쏟았다. 사절은 웃어넘겼지만 사부의 얼굴이 굳었다.', 'ng', P.month);
   });
   add('library', f.lad === 'clan' ? '가문 서고 당번을 선다' : '장경각 당번을 선다', '학식. 사문 무공의 옛 주석을 읽는다', function* () {
@@ -219,7 +219,7 @@ E.bondYear = function* (P) {
   if (r === '맞수') {
     const x = P.R();
     if (x < 0.5 && P.age >= 12) { b.realm = Math.min(7, Math.max(b.realm, P.realm)); say(P, `맞수 ${J(b.name, '이가')} 장터 한복판에서 이름을 부르며 결투를 청했다. 구경꾼이 둘러섰다.`, 'bond', P.month);
-      const f = yield* fightAsk(P, b, '맞수의 결투', { spar: true }); if (!P.alive) return; addFame(P, f.win ? 60 : -20); b.bond += 5; say(P, f.win ? '구경꾼들이 네 이름을 외쳤다. 맞수는 다음을 기약했다.' : '맞수가 칼을 거두며 "아직 멀었다" 했다. 그 말이 오래 귀에 남았다.', f.win ? 'ok' : 'ng', P.month); return; }
+      const f = yield* fightAsk(P, b, '맞수의 결투', { spar: true }); if (!P.alive) return; addFame(P, f.win ? 60 : -20); b.bond += 5; say(P, f.win ? '구경꾼들이 내 이름을 외쳤다. 맞수는 다음을 기약했다.' : '맞수가 칼을 거두며 "아직 멀었다" 했다. 그 말이 오래 귀에 남았다.', f.win ? 'ok' : 'ng', P.month); return; }
     if (x < 0.8) { b.realm = Math.min(7, b.realm + 1); say(P, `맞수 ${J(b.name, '이가')} 한 경지 올라섰다는 소식이 들렸다. 가만히 있을 수 없었다.`, 'bond', P.month); P.trigger = Math.max(P.trigger || 0, 1); return; }
     b.bond += 10; say(P, `맞수 ${J(b.name, '이가')} 다른 자에게 크게 졌다는 소식을 들었다. 이상하게 마음이 쓰였다.`, 'bond', P.month); return;
   }

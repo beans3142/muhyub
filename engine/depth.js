@@ -349,7 +349,7 @@ function comboEpithet(P) {
   const e = (G.COMBO_EPITHETS || []).find(x => x.need.every(n => hasTrait(P, n)) && (!x.art || x.art.test(k)) && (!x.age || P.age >= x.age));
   if (!e) return;
   P.epithet = e.ep; st(P).comboEp = 1;
-  say(P, `사람들이 그를 「${e.ep}」이라 부르기 시작했다. ${e.s}라는 뜻이다.`, 'big'); addAch(P, '별호');
+  say(P, `사람들이 나를 ${I().J('「' + e.ep + '」', '이라')} 부르기 시작했다. ${e.s}라는 뜻이다.`, 'big'); addAch(P, '별호');
 }
 
 // ---------- 가짜 비급(2026-12-01): 사는 순간이 아니라 익히다가 드러난다 ----------
@@ -411,7 +411,7 @@ function sparKill(P, n, win, opts) {
   const righteous = n.t === '정' || (fid && facDef(fid) && facDef(fid).t === '정');
   if (!P.flags.gongjeok && (opts.quiet || righteous || P.deeds.비무살인 >= 2)) {
     P.flags.gongjeok = P.year;
-    say(P, '비무에서 사람을 죽인 자를 강호는 두고 보지 않았다. 무림맹이 그를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big');
+    say(P, '비무에서 사람을 죽인 자를 강호는 두고 보지 않았다. 무림맹이 나를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big');
     P.events.push(`${P.age}세에 무림공적이 되었다`);
     for (const f of G.FACTIONS) if (f.t === '정') repAdd(P, f.id, -40);
     if (LIFE.outlawFallout) LIFE.outlawFallout(P);
@@ -434,7 +434,7 @@ const VARY = {
   글공부: ['이해에는 글을 읽었다.', '이해에는 등잔 기름이 남아나지 않았다.', '책 더미 속에서 한 해를 보냈다.'],
   막힘: ['몸을 빼려다 길이 막혔다. 싸울 수밖에 없다.', '물러설 길이 없었다. 칼을 뽑았다.', '뒤를 보니 이미 둘러싸였다. 싸워야 한다.', '달아날 틈이 보이지 않았다.'],
   집안: ['집안 이야기로 밤을 새웠다. 동네 누가 죽고 누가 혼인했는지 다 들었다.', '국 끓는 냄새가 나는 부엌 앞에서 집 이야기를 했다. 이야기는 끝이 없었다.', '집 앞 감나무가 그새 많이 컸다. 밤늦게까지 이야기했다.', '식구들과 둘러앉아 옛날 이야기를 했다. 웃다가 울다가 했다.', '오랜만에 고향 집 구들에 등을 댔다. 잠이 잘 왔다.'],
-  빠짐: ['틈을 보아 몸을 뺐다.', '연막처럼 흙을 뿌리고 빠져나왔다.', '등을 보이지 않고 한 걸음씩 물러나 빠져나왔다.', '숲으로 뛰어들어 추격을 따돌렸다.', '지붕 위로 몸을 날려 달아났다.'],
+  빠짐: ['틈을 보아 몸을 뺐다.', '연막처럼 흙을 뿌리고 빠져나왔다.', '등을 보이지 않고 한 걸음씩 물러나 빠져나왔다.', '숲으로 뛰어들어 추격을 따돌렸다.', '경공을 끌어올려 단숨에 거리를 벌렸다.'],
 };
 D.vary = function (P, k, t) { const l = VARY[k]; if (!l || P.R() < 0.2) return t; return fresh(P, 'v' + k, l); };
 D.restOut = function (P) { return fresh(P, 'out', ((G.REST_LINES || {}).out) || ['몸을 추스르고 하던 일로 돌아갔다.']); };

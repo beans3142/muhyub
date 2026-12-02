@@ -31,6 +31,11 @@ function* interrupts(P, S, mo) {
   const i = I(), D = G.CHAINS[S.id];
   if (P.hurt >= 2 && !S.restAsked) {
     S.restAsked = true;
+    // 아직 떠나지도 않았는데 막사로 옮겨질 수는 없다: 앓는 몸이면 이 일에서 빠진다
+    if (D.camp && S.step === (D.first || 'start')) {
+      if (D.lateJoin) { S.paused = true; S.pausedAt = now(P); S.late = 1; i.say(P, fillS(P, S, D.lateJoin.t), 'muted', mo); return 'stop'; } // 낫는 대로 늦게 합류한다
+      i.say(P, fillS(P, S, D.campSkip || '몸이 성치 않아 이 일에서 빠졌다.'), 'muted', mo); yield* end(P, S, { quit: true, keepUnit: true }); return 'stop';
+    }
     if (D.camp) { S.paused = true; S.pausedAt = now(P); i.say(P, fillS(P, S, D.camp), 'muted', mo); return 'stop'; } // 전장에서 다치면 떠나는 게 아니라 후방 막사로 옮겨진다
     const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: D.n, text: `몸이 너무 안 좋다. 「${D.n}」의 길을 이어 가기 전에 요양부터 해야 할 것 같다.`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
     if (ch === 0) { S.paused = true; i.say(P, `「${D.n}」의 길을 잠시 접고 몸을 추스르기로 했다.`, 'muted', mo); return 'stop'; }
@@ -59,7 +64,8 @@ C.month = function* (P, mo) {
   if (S.paused) {
     if (P.hurt < 2) { S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다
-      if (D.resume) { const go = D.resume(P, S, I()); if (go) S.step = go; }
+      if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }
+      else if (D.resume) { const go = D.resume(P, S, I()); if (go) S.step = go; }
       else I().say(P, `몸이 나았다. ${LIFE.agoText ? LIFE.agoText(P, Math.floor(S.since / 12), S.since % 12) : ''} 시작한 「${D.n}」의 길에 다시 올랐다.`, 'recall', mo); }
     return;
   }
@@ -91,7 +97,7 @@ function* runStep(P, S, D, st, mo) {
   let read = '';
   if (st.read && LIFE.V) { const lv = (v => v >= 95 ? 3 : v >= 70 ? 2 : v >= 50 ? 1 : 0)(LIFE.V.insight(P, st.readStat || null)); for (let k = Math.min(lv, st.read.length); k >= 1; k--) if (st.read[k - 1]) { read = fillS(P, S, st.read[k - 1]); break; } }
   const chs = (st.ch || []).filter(c => !c.need || (typeof c.need === 'function' ? c.need(P, S, i) : i.cond(P, c.need)));
-  for (const c of chs) if (c.fight && !c.fight.npc && c.fight.use && S.n && S.n[c.fight.use]) c.fight.npc = S.n[c.fight.use];
+  for (const c of chs) if (c.fight && c.fight.use && S.n && S.n[c.fight.use]) c.fight.npc = S.n[c.fight.use];
   for (const c of chs) if (c.fight && !c.fight.npc) { const f = c.fight; const n = i.makeNpc(P, fillS(P, S, f.role), f.d || [0, 1], f.band ? { band: f.band } : {}); if (f.men) n.men = typeof f.men === 'function' ? f.men(P, S) : f.men; if (f.org) n.org = fillS(P, S, f.org); c.fight.npc = n; }
   let idx = 0;
   if (chs.length > 1 || st.ask) {
@@ -110,7 +116,7 @@ function* runStep(P, S, D, st, mo) {
     const g = i.foeGroup(P, fillS(P, S, sq.role), sq.band ? sq.band(P, S) : [Math.max(1, P.realm - 1), P.realm + 1], men);
     const mine = Math.max(1, S.v.unit || 0);
     P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
-    if (S.v.unit) { const lost = Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, `우리 쪽 ${lost}명이 돌아오지 못했다. 남은 이는 ${S.v.unit}명이다.`, 'muted', mo); } }
+    if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${lost}명이 돌아오지 못했다. 남은 이는 ${S.v.unit}명이다.` : `남은 이는 ${S.v.unit}명이다.`, 'muted', mo); } }
   }
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, c.dc || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
   if (!P.alive) { P.chain = null; return; }

@@ -1,0 +1,128 @@
+[
+ {
+  "id": "P_f1_2_civ",
+  "ko": "주인공 여 풍모 하 · 평민 옷",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f1_22_commoner.png"
+ },
+ {
+  "id": "P_f1_2_namgung",
+  "ko": "주인공 여 풍모 하 · 남궁세가",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f1_22_namgung.png"
+ },
+ {
+  "id": "P_f1_2_sect",
+  "ko": "주인공 여 풍모 하 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f1_22_sect_key.png"
+ },
+ {
+  "id": "P_f2_2_civ",
+  "ko": "주인공 여 풍모 중 · 평민 옷",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_commoner.png"
+ },
+ {
+  "id": "P_f2_2_namgung",
+  "ko": "주인공 여 풍모 중 · 남궁세가",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_namgung.png"
+ },
+ {
+  "id": "P_f2_2_sect",
+  "ko": "주인공 여 풍모 중 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_sect_key.png"
+ },
+ {
+  "id": "P_f3_2_civ",
+  "ko": "주인공 여 풍모 상 · 평민 옷",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f3_22_commoner.png"
+ },
+ {
+  "id": "P_f3_2_namgung",
+  "ko": "주인공 여 풍모 상 · 남궁세가",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f3_22_namgung.png"
+ },
+ {
+  "id": "P_f3_2_sect",
+  "ko": "주인공 여 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f3_22_sect_key.png"
+ },
+ {
+  "id": "P_m1_2_civ",
+  "ko": "주인공 남 풍모 하 · 평민 옷",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m1_22_commoner.png"
+ },
+ {
+  "id": "P_m1_2_namgung",
+  "ko": "주인공 남 풍모 하 · 남궁세가",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m1_22_namgung.png"
+ },
+ {
+  "id": "P_m1_2_sect",
+  "ko": "주인공 남 풍모 하 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m1_22_sect_key.png"
+ },
+ {
+  "id": "P_m2_2_civ",
+  "ko": "주인공 남 풍모 중 · 평민 옷",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_commoner.png"
+ },
+ {
+  "id": "P_m2_2_namgung",
+  "ko": "주인공 남 풍모 중 · 남궁세가",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_namgung.png"
+ },
+ {
+  "id": "P_m2_2_sect",
+  "ko": "주인공 남 풍모 중 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_sect_key.png"
+ },
+ {
+  "id": "P_m3_2_civ",
+  "ko": "주인공 남 풍모 상 · 평민 옷",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m3_22_commoner.png"
+ },
+ {
+  "id": "P_m3_2_namgung",
+  "ko": "주인공 남 풍모 상 · 남궁세가",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m3_22_namgung.png"
+ },
+ {
+  "id": "P_m3_2_sect",
+  "ko": "주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m3_22_sect_key.png"
+ }
+]

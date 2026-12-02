@@ -91,7 +91,7 @@ T.reveal = function (P, t, lead) {
   (P.revealLog = P.revealLog || []).push({ n: t.n, how: lead ? lead.slice(0, 12) : '', age: P.age });
   return true;
 };
-const EYE_LINE = ['맥을 짚어 보더니 한참 말이 없었다.', '어깨와 손목을 차례로 쥐어 보더니 눈빛이 달라졌다.', '운기하는 것을 지켜보다 혀를 찼다. 감탄인지 탄식인지 알 수 없었다.', '네 등에 손바닥을 대고 기운을 한 바퀴 돌려 보았다.'];
+const EYE_LINE = ['맥을 짚어 보더니 한참 말이 없었다.', '어깨와 손목을 차례로 쥐어 보더니 눈빛이 달라졌다.', '운기하는 것을 지켜보다 혀를 찼다. 감탄인지 탄식인지 알 수 없었다.', '내 등에 손바닥을 대고 기운을 한 바퀴 돌려 보았다.'];
 // 스승의 눈: 경지가 높을수록 깊이 본다
 T.teacherEye = function (P, n, first) {
   if (!n || !n.alive) return;
@@ -209,7 +209,7 @@ function* scoutYear(P) {
   };
   const a = mk(), two = tal && tal.n === '천무지체' && P.R() < 0.3 ? mk() : null;
   const name = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
-  const lead = two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 먼 곳에서 네 기운을 느끼고 왔다고 한다.` : `${X.J(name(a), '이가')} 찾아왔다. 먼 곳에서 네 기운을 느끼고 왔다고 한다. ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`;
+  const lead = two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 먼 곳에서 내 기운을 느끼고 왔다고 한다.` : `${X.J(name(a), '이가')} 찾아왔다. 먼 곳에서 내 기운을 느끼고 왔다고 한다. ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`;
   if (tal) T.reveal(P, tal, `${X.J(a.name, '이가')} 네 손목을 쥐고 오래 놓지 않았다.`);
   const mem = P.member && X.facDef(P.member.fid);
   const asWhat = mem ? '기명제자로(사문은 그대로)' : '제자로';
@@ -255,12 +255,12 @@ function* sectYear(P, cnt) {
   if (!m.weaponGiven && ((cls === '갑' && P.age >= 15) || (cls === '을' && m.rank >= 3))) {
     m.weaponGiven = P.year;
     yield* X.applyFx(P, [cls === '갑' && pr >= 3 ? 'weapon:보검' : 'weapon:명병']);
-    X.say(P, `${f.n}의 병기고에서 ${cls === '갑' && pr >= 3 ? '이름 있는 보검' : '잘 벼린 병기'}을 내주었다. 사문의 이름을 걸고 쓰라는 뜻이다.`, 'muted');
+    X.say(P, `${f.n}의 병기고에서 ${cls === '갑' && pr >= 3 ? '이름 있는 보검을' : '잘 벼린 병기를'} 내주었다. 사문의 이름을 걸고 쓰라는 뜻이다.`, 'muted');
   }
   // 반이 오른다: 병 → 을(기초 시험 통과·삼류), 을 → 갑(스물둘 전에 일류, 또는 대련 두 번 승리)
   if (cls === '병' && m.test1 && P.realm >= 1) { m.cls = '을'; if (f.lad === 'sect') m.disc = CLASS_DISC.을; X.say(P, `외문을 벗어나 당주 문하의 삼대제자가 되었다. 이제 당주들이 이름을 안다.`, 'ok'); }
   else if (cls === '을' && (apt(P, '근골') + apt(P, '오성')) / 2 >= 65 && ((P.realm >= 3 && P.age <= 20) || (m.sparWin || 0) >= 3)) {
-    m.cls = '갑'; X.say(P, `${f.n}의 장로 하나가 너를 친전제자로 거두겠다 한다. 이대제자가 된다.`, 'big');
+    m.cls = '갑'; X.say(P, `${f.n}의 장로 하나가 나를 친전제자로 거두겠다 한다. 이대제자가 된다.`, 'big');
     const t = X.makeNpc(P, '장로', [0, 0], { band: [4, Math.min(6, 3 + pr)] }); t.org = f.n; t.fid = f.id; t.age = 55 + Math.floor(P.R() * 25);
     X.meet(P, t, '스승'); t.bond = 25; X.relHook(P, t, '스승');
     if (f.lad === 'sect') m.disc = CLASS_DISC.갑;

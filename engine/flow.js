@@ -126,7 +126,7 @@ function bestCareer(P) {
 F.fx = function (P, e, npc, t) {
   const In = I(); let m;
   if ((m = e.match(/^plan:(.+)$/))) { P.plan = m[1]; return true; }
-  if (e === 'leave') { const mm = P.member; if (mm) { const f = In.facDef(mm.fid); In.say(P, `${f.n}을 떠났다.`, 'path'); P.member = null; P.flags.ronin = true; } return true; }
+  if (e === 'leave') { const mm = P.member; if (mm) { const f = In.facDef(mm.fid); In.say(P, `${In.J(f.n, '을를')} 떠났다.`, 'path'); P.member = null; P.flags.ronin = true; } return true; }
   if ((m = e.match(/^seek:(.+)$/))) { seek(P, m[1]); return true; }
   if (e === 'career:home') { if (!P.career) { const h = P.flags.homeCareer && (G.CAREERS || []).find(c => c.id === P.flags.homeCareer); if (h) In.setCareer(P, h.id, '가업을 이어 '); else { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } } return true; }
   if (e === 'career:auto') { if (!P.career) { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } return true; }

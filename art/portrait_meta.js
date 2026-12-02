@@ -1384,6 +1384,78 @@ window.PORTRAIT_META = {
   "age": 45,
   "sex": "m"
  },
+ "P_f1_2_civ": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f1_2_namgung": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f1_2_sect": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f2_2_civ": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f2_2_namgung": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f2_2_sect": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f3_2_civ": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f3_2_namgung": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f3_2_sect": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_m1_2_civ": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m1_2_namgung": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m1_2_sect": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m2_2_civ": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m2_2_namgung": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m2_2_sect": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m3_2_civ": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m3_2_namgung": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m3_2_sect": {
+  "age": 22,
+  "sex": "m"
+ },
  "A01_2": {
   "age": 6,
   "sex": "m"

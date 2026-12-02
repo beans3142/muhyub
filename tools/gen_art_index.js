@@ -11,6 +11,7 @@ const GROUPS = [
   ['roster_fac.json', '세력 초상(F_세력_단성별, 단 0 삼대제자·1 일대이대·2 장로·3 수장)'],
   ['roster_fac2.json', '세력 초상 2차(오대세가·마교 계열·혈교·동창)'],
   ['roster_genre.json', '장르 묶음(출신 아이·특성 어른·사건 배경)'],
+  ['roster_player.json', '주인공 전용(P_성별풍모_나이단계_옷, tools/build_player_art.py)'],
 ];
 const has = id => fs.existsSync(path.join(root, 'art', 'chars', id + '.png'));
 const ageOf = r => r.age ?? (Number(((r.prompt || '').split('Character (')[1] || '').match(/(\d{1,3})(?: years old)?(?=\s*[:,]|\s+but)/)?.[1]) || '');
@@ -32,5 +33,8 @@ out.splice(6, 0, `전체 ${total}장 중 ${made}장 있음.`, '');
 fs.writeFileSync(path.join(root, 'art', 'INDEX.md'), out.join('\n'));
 // 게임이 쓰는 그림 목록(art/fac_art.js)도 실제 파일로 다시 쓴다. 없는 그림을 고르지 않게 한다
 const ids = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).sort();
-fs.writeFileSync(path.join(root, 'art', 'fac_art.js'), '// 실제 파일을 기준으로 한 초상 목록. tools/gen_art_index.js가 만든다.\nwindow.FAC_ART = new Set(' + JSON.stringify(ids) + ');\n');
+// 물건 그림(art/items/<id>.webp, tools/item_sheet.py)도 같은 파일에 적는다
+const itemDir = path.join(root, 'art', 'items');
+const items = fs.existsSync(itemDir) ? fs.readdirSync(itemDir).filter(f => /\.webp$/.test(f)).map(f => f.slice(0, -5)).sort() : [];
+fs.writeFileSync(path.join(root, 'art', 'fac_art.js'), '// 실제 파일을 기준으로 한 초상·물건 그림 목록. tools/gen_art_index.js가 만든다.\nwindow.FAC_ART = new Set(' + JSON.stringify(ids) + ');\nwindow.ITEM_FILES = new Set(' + JSON.stringify(items) + ');\n');
 console.log(`art/INDEX.md: ${made}/${total}`);
