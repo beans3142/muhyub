@@ -5632,7 +5632,7 @@ function gainTrait(P, n, why) {
 }
 function loseTrait(P, n, why) {
   if (!P.traits.some(t => t.n === n)) return false;
-  if (LIFE.D) LIFE.D.traitOff(P, n); P.traits = P.traits.filter(t => t.n !== n); (P.flags.lostT || (P.flags.lostT = {}))[n] = P.year; say(P, `${why} 「${n}」${J(n, '이가').slice(-1)} 사라졌다.`, 'ok'); return true;
+  if (LIFE.D) LIFE.D.traitOff(P, n); P.traits = P.traits.filter(t => t.n !== n); (P.flags.lostT || (P.flags.lostT = {}))[n] = P.year; if (why !== false) say(P, `${why ? why + ' ' : ''}「${n}」${J(n, '이가').slice(-1)} 사라졌다.`, 'ok'); return true;
 }
 function acqYear(P, sch) {
   const c = P.cnt || (P.cnt = {}), has = n => P.traits.some(t => t.n === n);

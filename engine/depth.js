@@ -572,7 +572,7 @@ function fixDeath(P) { const { fxAll } = I(); P.deathWin = fxAll(P, 'death')[0] 
 // 절맥이 풀리면 막혀 있던 기운이 내력이 된다(전화위복). 절맥이 무거울수록 크게 쏟아진다
 function cureVein(P, v, how, mo) {
   const { say, loseTrait } = I();
-  loseTrait(P, v.n); fixDeath(P); P.flags.veinCured = P.year;
+  loseTrait(P, v.n, false); fixDeath(P); P.flags.veinCured = P.year;
   const gain = v.sev * 8; P.capa = Math.max(P.capa || 0, (P.capa || 0) + gain); P.qi = Math.min(P.capa, (P.qi || 0) + gain);
   say(P, lay(how,
     v.both ? '몸 안에서 서로 물어뜯던 찬 기운과 뜨거운 기운이 처음으로 한 길로 흘렀다.' : v.yang ? '들끓던 열이 길을 찾아 단전으로 가라앉았다.' : '얼음장 같던 손끝에 피가 돌았다.',
