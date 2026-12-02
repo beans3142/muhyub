@@ -42,6 +42,11 @@ E.arrive = function (P) {
 // 크게 다치면 비무·이동·표행 같은 제 발로 나서는 일은 기회에 오르지 않는다. 대신 몸을 돌보는 일이 오른다
 const ROUGH = /비무|도장|떠난다|표행|표국|모병|용병|순찰|마두|습격|털|청부|토벌|시비|심부름|쫓는다|구역을|물길을|습격|교류 비무|깊은 산|교역|가문을 친다|분타를 친다|배신자|역도|수색|강호에 나간다/;
 E.rough = o => !!(o && (o.rough || ROUGH.test(o.n || '')));
+const MED = { shaolin: '약왕원', wudang: '단약방', huashan: '매화의당', emei: '약사전', kunlun: '설련각', tang: '해독당', namgung: '가문 의원', zhuge: '제세당', gaibang: '구휼막', demon: '혈약당', mingjiao: '성화의당', blood: '혈의방', wudu: '해독당', yaowang: '약왕전', shenyi: '회춘당', beast: '약초막', bingung: '한옥의당', potala: '약사전' };
+const MED_GEN = { 불: ['약사전', '의승당', '약당'], 도: ['단약방', '양생각', '단방'], clan: ['가문 의원', '약방채', '의약채'], demon: ['혈약당', '의약단'], bandit: ['약막', '의방'], _: ['의약당', '의각', '약당', '회춘당', '제세당'] };
+function medHall(f) { if (MED[f.id]) return MED[f.id]; const l = MED_GEN[f.rel === '불' ? '불' : f.rel === '도' ? '도' : ['clan', 'demon', 'bandit'].includes(f.lad) ? f.lad : f.lad === 'shadow' ? 'demon' : '_']; return l[[...f.id].reduce((a, c) => a + c.charCodeAt(0), 0) % l.length]; }
+function medDoc(f) { return f.rel === '불' ? '의승' : f.rel === '도' ? '약을 다루는 도인' : f.lad === 'clan' ? '가문의 의원' : f.lad === 'demon' || f.lad === 'shadow' ? '약당의 의원' : '사문의 의원'; }
+LIFE.medHall = medHall;
 function worst(P) { return (P.wounds || []).slice().sort((x, y) => y.lv - x.lv || y.left - x.left)[0]; }
 E.woundOffers = function (P) {
   const w = worst(P); if (!w) return [];
@@ -49,7 +54,16 @@ E.woundOffers = function (P) {
   const used = st(P).used, ok1 = k => !(used['w_' + k] >= P.year - 1), mark = k => { used['w_' + k] = P.year; };
   const out = [], what = `${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상' : w.k === '병' ? '병' : '상처'}`;
   const cost = [0, 8, 30, 80][w.lv] || 30;
-  if (P.wealth >= cost && ok1('doc')) out.push({ n: '이름난 의원을 찾아간다', hint: `${money(cost)}. ${J(what, '이가')} 빨리 낫는다`, go: function* () {
+  // 소속에 묶인 몸이면 바깥 의원을 찾아 나서지 않는다. 소속 안의 의료 처소에 몸을 맡긴다. 처소 이름은 소속마다 다르다(2026-12-02)
+  const og = LIFE.orgBound && LIFE.orgBound(P) && I().facDef(P.member.fid);
+  if (og && ok1('doc')) { const hall = medHall(og), doc0 = medDoc(og); out.push({ n: `${hall}에 몸을 맡긴다`, hint: `${doc0}이 돌본다. 돈은 들지 않는다`, go: function* () {
+    mark('doc'); P.merit = Math.max(0, P.merit - 2);
+    const doc = makeNpc(P, doc0, [-1, 0]); doc.org = og.n; doc.fid = og.id;
+    const r = check(P, '풍모', 40);
+    treatWound(P, r.ok ? 0.4 : 0.55, `${hall}의 ${J(doc.name, '이가')} ${fresh(P, 'hall', ['맥을 짚고 침을 놓았다. 쓴 탕약을 하루 세 번 들이켰다.', '상처를 씻고 고약을 붙였다. "보름은 연무장에 얼씬도 마라."', '사흘 밤을 곁에 앉아 열을 쟀다.'])} 낫는 날이 당겨졌다.`);
+    if (r.ok) { meet(P, doc, '아는 사람'); doc.bond = 15; say(P, `${J(doc.name, '이가')} 다음에는 덜 다쳐서 오라며 혀를 찼다.`, 'bond', P.month); }
+  } }); }
+  if (!og && P.wealth >= cost && ok1('doc')) out.push({ n: '이름난 의원을 찾아간다', hint: `${money(cost)}. ${J(what, '이가')} 빨리 낫는다`, go: function* () {
     P.wealth -= cost; mark('doc');
     const doc = makeNpc(P, pk2(P, ['떠돌이 의원', '약방 노의원', '침술에 밝은 의녀']), [-9, -9]); doc.realm = 0;
     const r = check(P, '풍모', 40);
