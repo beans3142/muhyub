@@ -1937,6 +1937,9 @@ function cond(P, s, npc) {
     if (tok[0] === '!') return !cond(P, tok.slice(1), npc);
     if ((m = tok.match(/^(근골|오성|심성|풍모|기연):(상|중|하)$/))) return aptLv(P, m[1]) === LV_WORD[m[2]];
     if ((m = tok.match(/^trait:(.+)$/))) return P.traits.some(x => x.n === m[1]);
+    if ((m = tok.match(/^kin:(직계|방계)$/))) return !!P.member && P.member.kind === m[1];
+    if ((m = tok.match(/^ft:(.)$/))) return !!P.member && facDef(P.member.fid).t === m[1];
+    if ((m = tok.match(/^rank>=(\d)$/))) return !!P.member && (P.member.rank || 0) >= +m[1];
     if (tok === '내상') return (P.wounds || []).some(w => w.k === '내상' && w.lv >= 2);
     if (tok === '외상') return (P.wounds || []).some(w => w.k === '외상' && w.lv >= 2);
     if ((m = tok.match(/^(hurt|realm|age|ma|align|real|men|enl|wealth)(>=|<=|<|>)(-?\d+)$/))) {
@@ -2046,6 +2049,9 @@ function tplOk(P, t) {
   if (t.max != null && used >= t.max) return false;
   if (n.max != null && used >= n.max) return false;
   if (P.usedYear[t.id] && P.year - P.usedYear[t.id] < GRADE_GAP[gradeOf(t)]) return false;
+  if (t.n && P.titleY && P.titleY[t.n] != null && P.year - P.titleY[t.n] < 5 && !['후속', '세계', '큰'].includes(t.src)) return false;
+  // 한 생에 같은 제목은 두 번까지, 어린 날의 놀이는 한 번만(2026-12-02: 버려진 강아지를 세 번 본 생이 있었다)
+  if (t.n && P.titleN && !['후속', '세계', '큰'].includes(t.src) && (P.titleN[t.n] || 0) >= (t.src === '놀이' ? 1 : 2)) return false;
   return true;
 }
 // 22단계(docs/p22-events.md 1장): 사건 문장이 전제하는 처지와 지금 처지가 어긋나면 뽑지 않는다.
@@ -2097,7 +2103,7 @@ function tplWeight(P, t) {
   for (const ev of fxAll(P, 'event')) if ([].concat(ev).some(x => t.n.includes(x))) w *= 3;
   if (t.src === '상태') w *= Math.pow(1.25, Math.max(stageOf(P.fame), stageOf(P.infamy)));
   // 산문 안에 사는 제자: 사문 안의 일이 잦고, 바깥 자리의 일은 드물다
-  if (orgBound(P)) { const nd = t.need || {}; if (nd.member || nd.fid || nd.lad || nd.fcat) w *= 3; else if (OUT_AT.test(t.at || '')) w *= 0.3; }
+  if (orgBound(P)) { const nd = t.need || {}; if (nd.fid || nd.lad || nd.fcat) w *= 4; else if (nd.member) w *= 3; else if (OUT_AT.test(t.at || '')) w *= 0.3; }
   if (P.realm < 2 && t.who && /두목|채주|이름난 고수|우두머리|마두/.test(t.who.r)) w *= 0.35;
   // 경지에 맞는 사건(9-21): 상대 역할의 경지 폭보다 한참 위면 거의 안 나오고, 한참 아래면 줄어든다
   const band = t.who && roleBand(t.who.r);
@@ -2152,7 +2158,7 @@ function* runTpl(P, t, month, extra = {}) {
   if (LIFE.onTpl) LIFE.onTpl(P, t);
   // 속사정은 한 번만 정하고, 조사와 실제 행동에서 같은 값을 쓴다.
   if (t.variants && t.variants.length) t = Object.assign({}, t, pk(P, t.variants));
-  P.used[t.id] = (P.used[t.id] || 0) + 1; P.usedYear[t.id] = P.year;
+  P.used[t.id] = (P.used[t.id] || 0) + 1; P.usedYear[t.id] = P.year; if (t.n) { (P.titleY = P.titleY || {})[t.n] = P.year; (P.titleN = P.titleN || {})[t.n] = (P.titleN[t.n] || 0) + 1; }
   if (t.id === 'lf_parent_death' && P.flags.parentDeathAge == null) P.flags.parentDeathAge = P.age;
   let npc = null, per = null;
   if (t.who) {
@@ -3624,9 +3630,14 @@ function* tourneyYear(P) {
     const cities = placesInRange(P, ['성']).concat([[P.place, here]]).filter(([, p]) => p && p.t === '성' && p.r === here.r);
     if (cities.length) {
       const [city] = pk(P, cities);
-      const ch = yield { ask: '무림대회', text: `${atText({ place: city })}에서 3년 만의 무림대회가 열린다. ${G.REGIONS[G.PLACES2[city].r] ? G.PLACES2[city].r + ' 일대의' : '고을의'} 젊은 무인들이 모인다.`, options: [['나간다', '비무 셋, 상대는 삼류~일류'], ['구경만 한다', '']] };
-      say(P, `${atText({ place: city })}에서 무림대회가 열렸다.`, 'big');
-      if (ch === 0) { moveTo(P, city); yield* tourney(P, '지역'); }
+      const went = P.flags.regionN || 0, mf = P.member && facDef(P.member.fid), picked = mf && ['sect', 'clan'].includes(mf.lad) && orgBound(P) && (P.flags.regionN || 0) < 4 && P.R() < (went >= 2 ? 0.2 : 0.35);
+      if (went >= 2 && !picked) { if (P.R() < 0.3) say(P, `${atText({ place: city })}에서 또 무림대회가 열린다는 방이 붙었다. 이제는 나갈 마음이 들지 않았다.`, 'muted'); }
+      else {
+        const head = picked ? `${mf.n}에서 이번 ${atText({ place: city })} 무림대회에 나갈 제자를 뽑았다. 이름이 불렸다.` : went ? `${atText({ place: city })}에서 또 무림대회가 열린다. 지난번에 맞붙었던 얼굴들이 명단에 있을 것이다.` : `${atText({ place: city })}에서 3년 만의 무림대회가 열린다. ${G.REGIONS[G.PLACES2[city].r] ? G.PLACES2[city].r + ' 일대의' : '고을의'} 젊은 무인들이 모인다.`;
+        const ch = yield { ask: '무림대회', text: head, options: picked ? [['사문을 대표해 나간다', '비무 셋, 상대는 삼류~일류'], ['몸이 좋지 않다며 사양한다', '사문 어른들의 눈이 차가워진다']] : [['나간다', '비무 셋, 상대는 삼류~일류'], ['구경만 한다', '']] };
+        say(P, `${atText({ place: city })}에서 무림대회가 열렸다.`, 'big');
+        if (ch === 0) { P.flags.regionN = went + 1; moveTo(P, city); yield* tourney(P, '지역'); } else if (picked) P.merit = Math.max(0, P.merit - 5);
+      }
     }
   }
   // 23단계: 초청장은 이름이 고을 밖까지 난 사람(명성 5만), 혹은 명문 사문이 내보내는 윗자리 제자에게만 온다. 이름 없는 이는 예선부터 치른다
@@ -5980,6 +5991,7 @@ function* year(P) {
     else if (!closed && (mo === 3 || mo === 7 || mo === 11)) { yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
     if (mo === 2 && !P.captivity && !P.jail && (P.threats || []).length) { yield* threatYear(P); if (!P.alive) return; }
     if (mo === 5 && !P.captivity && !P.jail) { yield* pillStashYear(P); if (!P.alive) return; }
+    if (mo === 12 && !closed && LIFE.E && LIFE.E.elixirDay) { yield* LIFE.E.elixirDay(P); if (!P.alive) return; }
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
     if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
       // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
@@ -6613,7 +6625,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

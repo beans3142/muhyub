@@ -70,10 +70,11 @@ E.woundOffers = function (P) {
     treatWound(P, r.ok ? 0.4 : 0.6, `${J(doc.name, '이가')} 침을 놓고 약을 지어 주었다. 낫는 날이 크게 당겨졌다.`);
     if (r.ok) { meet(P, doc, '아는 사람'); doc.bond = 15; say(P, `${J(doc.name, '이가')} 몸이 또 상하면 찾아오라 했다.`, 'bond', P.month); }
   } });
-  if (w.k === '내상' && ok1('qi')) out.push({ n: '운기로 내상을 다스린다', hint: '정신력. 잘못하면 도진다', go: function* () {
-    mark('qi'); const r = check(P, '정신력', 55);
-    if (r.ok) treatWound(P, 0.55, fresh(P, 'qiok', ['기를 실낱처럼 돌려 막힌 혈을 하나씩 풀었다. 가슴의 응어리가 옅어졌다.', '새벽마다 한 주천씩, 서두르지 않고 기를 돌렸다. 숨이 한결 깊어졌다.', '뭉친 어혈을 기로 밀어내자 검은 피를 한 사발 토했다. 그 뒤로 몸이 가벼웠다.']));
-    else { w.left += 2; w.total += 2; say(P, fresh(P, 'qing', ['기를 서두르다 피를 한 모금 토했다. 내상이 두 달 더 간다.', '막힌 혈을 억지로 뚫으려다 눈앞이 캄캄해졌다. 두 달을 더 누워야 한다.', '기가 엉뚱한 맥으로 새어 식은땀만 흘렸다. 낫는 날이 두 달 밀렸다.']), 'ng', P.month); }
+  if (w.k === '내상' && ok1('qi')) out.push({ n: '운기로 내상을 다스린다', hint: '낫는 날이 당겨진다. 서두르는 성미면 도질 수 있다', go: function* () {
+    // 2026-12-02: 운기 요상은 상처를 빨리 아물게 하는 일이다. 대개 된다. 성급하거나 마음이 흔들리는 사람만 가끔 도진다
+    mark('qi'); const r = check(P, '정신력', 45), neg = ['조급함', '성급함', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
+    if (P.R() >= 0.05 + neg * 0.15) treatWound(P, r.ok ? 0.5 : 0.7, r.ok ? fresh(P, 'qiok', ['기를 실낱처럼 돌려 막힌 혈을 하나씩 풀었다. 가슴의 응어리가 옅어졌다.', '새벽마다 한 주천씩, 서두르지 않고 기를 돌렸다. 숨이 한결 깊어졌다.', '뭉친 어혈을 기로 밀어내자 검은 피를 한 사발 토했다. 그 뒤로 몸이 가벼웠다.']) : '하루 두 번 기를 돌려 상처 언저리를 데웠다. 더디지만 조금씩 나아졌다.');
+    else { w.left += 1; w.total += 1; say(P, fresh(P, 'qing', ['기를 서두르다 피를 한 모금 토했다. 내상이 한 달 더 간다.', '막힌 혈을 억지로 뚫으려다 눈앞이 캄캄해졌다. 한 달을 더 누워야 한다.', '기가 엉뚱한 맥으로 새어 식은땀만 흘렸다. 낫는 날이 한 달 밀렸다.']), 'ng', P.month); }
   } });
   const m = mainArt(P);
   if (m && ok1('train')) out.push({ n: '다친 몸으로 수련을 잇는다', hint: '수련은 이어지지만 덧날 수 있다', go: function* () {
@@ -281,6 +282,46 @@ E.routine = function* (P) {
       `${J(n.name, '이가')} 산 아래 마을에 마음에 둔 사람이 있다고 털어놓았다. 사문의 규율을 아는 터라 둘 다 한참 말이 없었다.`]), 'bond', mo);
     n.bond += 5;
   }
+};
+// ---------- 3-3 영약 분배의 날(2026-12-02, docs/무협-클리셰-사전.md 13-2) ----------
+// 영약은 누가 받느냐가 곧 서열이다. 문파는 세 해마다 대 비무 뒤, 세가는 두 해마다 연말 회합, 마교는 세 해마다 성화의 날에 나눈다.
+// 받으면: 못 받은 사형제의 눈빛이 남고, 혼자 먹지 않는다. 호법을 서 줄 사람을 고른다. 아무도 없으면 기운이 날뛸 수 있다
+// 못 받으면: 받은 사형제가 호법을 청할 수 있다. 서 주면 정이 깊어지고, 돌아서면 시기가 남는다
+const ELIXIR_GAP = { sect: 3, clan: 2, demon: 3 };
+E.elixirDay = function* (P) {
+  const f = myOrg(P); if (!f || !(LIFE.orgBound && LIFE.orgBound(P)) || P.age < 10) return;
+  const gap = ELIXIR_GAP[f.lad]; if (!gap || (P.year + [...f.id].length) % gap) return;
+  const { J, say, check, makeNpc, pk } = I(), m = P.member, mo = 12;
+  const sect = f.lad === 'sect', clan = f.lad === 'clan', demon = f.lad === 'demon';
+  const rival = peerOf(P, f, null);
+  const score = (m.rank || 0) * 25 + Math.min(40, P.merit / 4) + P.realm * 8 + (m.cls === '갑' || m.noticed ? 15 : 0) + (clan && m.kind === '직계' ? 25 : 0) + P.R() * 30;
+  const me = score >= 55;
+  const g = (f.prestige || 1) >= 3 && P.R() < 0.3 ? '상품' : '중품';
+  const nth = (P.flags.elixirN = (P.flags.elixirN || 0) + 1);
+  const day = sect ? fresh(P, 'ex_s', ['세 해 만의 대 비무가 끝났다. 장문인이 단 아래에 붉은 함을 열었다.', '대 비무의 마지막 판이 끝나자 장로 하나가 약방에서 함을 받쳐 들고 나왔다.', '대 비무 뒤 대전. 이번 함은 지난번보다 작았다. 사문 살림이 빠듯하다는 말이 돌았다.'])
+    : clan ? fresh(P, 'ex_c', ['연말 회합 날, 가주가 큰상 머리에서 작은 옥함을 열었다. "올해는 누구 차례냐."', '연말 회합. 숙부들이 술잔을 내려놓았다. 가주가 옥함을 상 위에 올렸다.', '올해 회합은 조용했다. 가주가 옥함을 열기 전에 한참 자식들 얼굴을 훑었다.'])
+    : demon ? fresh(P, 'ex_d', ['성화의 날. 제단 앞에 붉은 함이 놓였다. 교도들이 이마를 땅에 댔다.', '성화의 날. 천마의 이름을 세 번 외자 단주가 붉은 함을 열었다.']) : '';
+  if (me) {
+    const helpers = I().relPeople(P, ['스승', '사형', '사저', '사제', '사매', '벗', '의형제', '동료']).filter(b => !b.captive && b.bond >= 40 && b !== rival);
+    say(P, `${day} ${sect ? '내 이름이 불렸다.' : clan ? '가주의 손이 나를 가리켰다.' : '단주가 내 이름을 불렀다.'} ${g === '상품' ? '상품' : '중품'} 영약 한 알이 손바닥에 놓였다. 돌아서는데 ${J(rival.name, '이가')} 박수를 치지 않는 것이 보였다.`, 'big', mo);
+    rival.bond -= 8; (rival.rels.includes('맞수') || rival.rels.push('맞수'));
+    const opts = helpers.slice(0, 2).map(b => [`${b.name}에게 호법을 부탁한다`, `정 ${b.bond >= 70 ? '깊음' : '보통'}`, 'fore']).concat([['혼자 문을 걸어 잠그고 먹는다', '날뛰는 기운을 잡아 줄 사람이 없다', 'fore'], ['먹지 않고 간직한다', '나중에 필요한 사람에게', 'fore']]);
+    const ch = yield { ask: '영약의 차례', text: '영약은 혼자 먹지 않는다고 했다. 기운이 날뛸 때 등 뒤에서 잡아 줄 사람이 있어야 한다.', month: mo, options: opts };
+    const pick = (opts[ch] || opts[opts.length - 2])[0]; say(P, `▸ ${pick}`, 'pick', mo);
+    if (/간직한다/.test(pick)) { (P.pillStash = P.pillStash || []).push({ g, from: f.n, y: P.year }); say(P, '영약을 기름종이에 싸서 품에 넣었다.', 'muted', mo); return; }
+    const h = helpers.find(b => pick.startsWith(b.name));
+    if (h) { h.bond += 10; say(P, `${J(h.name, '이가')} 정실 문 앞에 앉아 밤을 새웠다. 새벽 무렵 기운이 거꾸로 치솟자 등 뒤에서 손바닥이 닿았다. 기운이 제 길로 돌아갔다.`, 'bond', mo); P.flags.guarded = P.year; }
+    else if (!check(P, '정신력', 60).ok) { I().hurtMe(P, 1, { kind: '내상', why: '호법 없이 영약을 녹이다' }); say(P, '새벽에 기운이 날뛰었다. 혼자 붙잡느라 피를 한 모금 토했다.', 'ng', mo); }
+    yield* I().eatPill(P, g);
+    return;
+  }
+  say(P, `${day} ${J(rival.name, '이가')} 앞으로 나갔다. 내 이름은 불리지 않았다.`, 'act', mo);
+  if (nth >= 2 && P.R() < 0.5) { say(P, fresh(P, 'ex_no', ['돌아오는 길에 아무 말도 하지 않았다. 다음 차례까지 또 세 해다.', '그날 저녁 밥이 넘어가지 않았다.', `${J(rival.name, '이가')} 함을 받쳐 들고 지나가며 눈을 피했다.`]), 'muted', mo); return; }
+  const opts = [[`${rival.name}의 호법을 서 준다`, '밤을 새워 문 앞을 지킨다'], ['연무장으로 간다', '분한 마음을 칼에 싣는다']];
+  const ch = yield { ask: '영약의 차례', text: `그날 밤 ${J(rival.name, '이가')} 찾아왔다. "호법을 서 줄 사람이 없다. 네가 서 주겠느냐."`, month: mo, who: rival, options: opts };
+  say(P, `▸ ${(opts[ch] || opts[1])[0]}`, 'pick', mo);
+  if (ch === 0) { rival.bond += 15; rival.realm = Math.max(rival.realm || 0, rival.realm || 0); say(P, `${J(rival.name, '이가')} 기운을 다 녹이고 눈을 떴을 때 가장 먼저 나를 보았다. "이 빚은 잊지 않는다."`, 'bond', mo); if (!rival.rels.includes('은혜 입은 이')) rival.rels.push('은혜 입은 이'); }
+  else { rival.bond -= 5; const mm = I().mainArt(P); if (mm) mm.sung = Math.min(I().artMax(mm.def), mm.sung + I().artMax(mm.def) / 50); say(P, '달빛 아래서 같은 초식을 이백 번 펼쳤다. 손바닥이 터졌다. 다음 차례에는 내 이름이 불리게 할 것이다.', 'act', mo); }
 };
 // ---------- 4 사문과 이웃 세력의 사이 ----------
 // 해마다 한 번까지. 사이가 틀어지면 몇 해 동안 시비·심부름의 상대가 그 세력이 된다
