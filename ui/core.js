@@ -249,15 +249,13 @@ const hashStr = s => { let h = 2166136261; for (const c of String(s)) h = Math.i
 // 같은 그림을 쓰는 사람끼리도 옷이 달라 보이게 화면에 띄울 때 필터를 씌운다(그림 파일은 하나, palSwap이 칠한다).
 // 평민·생업 그림(A·B)은 옷 색을 돌리고(v1~v3, 갈색·살색은 그대로), 문파·세력 그림(F_·C)은 문파 색을 지키려고 짙고 옅음만(t1·t2),
 // 주인공 평민 옷(P_…_civ)도 색을 돌린다. 이름난 사람(N·M)과 이미 팔레트를 쓰는 그림(~)은 그대로. 사람마다 하나로 고정(salt)
-// 머리색도 사람마다 조금 다르게: 젊으면 검정·짙은 갈색(hb)·밤색(hc), 서른다섯부터 잿빛(ha)도, 쉰다섯 넘으면 희끗(hg), 일흔 넘으면 백발(hw).
-// 이국적인 색은 쓰지 않는다. 이미 늙은 모습으로 그린 그림(그린 나이 55 이상)과 이름난 사람은 그대로
+// 머리색도 사람마다 조금 다르게(현실적인 차이만): 그린 그대로, 아주 검게(hk), 조금 연한 검정(hs), 갈색 도는 검정(hb).
+// 흰색·회색·밝은 갈색·이국적인 색은 쓰지 않는다(사용자 요청). 이미 늙은 모습으로 그린 그림(그린 나이 55 이상)과 이름난 사람은 그대로
 const hairTag = (id, salt, age) => {
   if (!id || /^[NM]\d/.test(id) || age == null) return null;
   const meta = window.PORTRAIT_META && PORTRAIT_META[artFile(id)];
   if (meta && meta.age >= 55) return null;
-  if (age >= 70) return 'hw';
-  if (age >= 55) return 'hg';
-  const list = age >= 35 ? ['hb', 'ha'] : ['hb', 'hc'], i = hashStr(salt + '^') % (list.length + 1);
+  const list = ['hk', 'hs', 'hb'], i = hashStr(salt + '^') % (list.length + 1);
   return i ? list[i - 1] : null;
 };
 const varyTag = (id, salt, age) => {
@@ -291,7 +289,7 @@ function portrait(P) {
   return P._face.id;
 }
 // 상대의 얼굴(사건·갈림길). 이름난 사람이면 그 사람 그림, 아니면 소속·역할·성별·나이로 고른다
-function npcFace(n, P) { const id = npcFace0(n, P); return id && id[0] !== 'N' && id[0] !== 'M' ? variant(id, n.name || n.role, npcAge(n, P)) : id; }
+function npcFace(n, P) { const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id; return variant(id, n.name || n.role, npcAge(n, P)); }
 function npcFaceCandidate(n, P) {
   if (!n) return null;
   const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
@@ -460,8 +458,8 @@ const BAND = {
   r_indigo: [0.90, 0.05, 0.62, 0.9, 0.85, 0.12, 1], r_jade: [0.90, 0.05, 0.42, 0.9, 0.8, 0.12, 1],
   r_purple: [0.90, 0.05, 0.80, 0.9, 0.9, 0.12, 1], r_ink: [0.90, 0.05, 0.60, 0.25, 0.55, 0.12, 1],
 };
-// 머리색 [R, G, B, 세기]. 어두운 머리칼만 그 색 쪽으로 옮기고 밝은 결(하이라이트)은 살린다
-const HAIR = { hb: [66, 43, 28, 0.55], hc: [92, 56, 33, 0.65], ha: [107, 107, 112, 0.6], hg: [158, 158, 163, 0.75], hw: [219, 219, 224, 0.95] };
+// 머리색 [R, G, B, 세기]. 머리칼 평균색을 그 색 쪽으로 통째로 옮겨(더하기) 결·선·하이라이트 명암은 그대로 둔다
+const HAIR = { hk: [12, 11, 14, 0.9], hs: [40, 36, 34, 0.9], hb: [56, 40, 30, 0.85] };
 // 머리칼 찾기: 위 20%의 살색으로 얼굴 자리를 잡고, 그 둘레(턱 아래 조금까지)에서 두껍게 어두운 곳(선이 아닌 칠)만 고른다. 얼굴 바로 옆(눈·눈썹)은 뺀다
 function hairPass(a, w, h, t) {
   const n = w * h, sk = new Uint8Array(n), dk = new Uint8Array(n), vv = new Float32Array(n), fx = [], fy = [];
@@ -480,13 +478,21 @@ function hairPass(a, w, h, t) {
   const x0 = Math.min(...ks), x1 = Math.max(...ks), fw = x1 - x0, cx = (x0 + x1) / 2, fy1 = ys.sort((p, q) => p - q)[Math.floor(ys.length * 0.95)];
   const integ = m => { const I = new Float32Array((w + 1) * (h + 1)); for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += m[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row; } } return I; };
   const Id = integ(dk), Is = integ(sk), mean = (I, x, y, r) => { const xa = Math.max(0, x - r), xb = Math.min(w, x + r + 1), ya = Math.max(0, y - r), yb = Math.min(h, y + r + 1); return (I[yb * (w + 1) + xb] - I[ya * (w + 1) + xb] - I[yb * (w + 1) + xa] + I[ya * (w + 1) + xa]) / ((xb - xa) * (yb - ya)); };
-  const r = Math.max(2, (h / 300) | 0), yEnd = Math.min(h, Math.floor(fy1 + h * 0.06)), [tr, tg, tb, lift] = t;
+  const r = Math.max(2, (h / 300) | 0), yEnd = Math.min(h, Math.floor(fy1 + h * 0.06)), [tr, tg, tb, lift] = t, pk = [], pw = [];
+  let sw = 0, mr = 0, mg = 0, mb = 0;
   for (let y = 0; y < yEnd; y++) for (let x = Math.max(0, Math.floor(cx - fw * 1.7)); x < Math.min(w, Math.ceil(cx + fw * 1.7)); x++) {
     const k = y * w + x; if (!dk[k]) continue;
     const th = mean(Id, x, y, r); if (th <= 0.6 || mean(Is, x, y, r * 2) > 0.02) continue;
-    const wt = Math.min(1, (th - 0.6) / 0.2) * Math.min(1, Math.max(0, 1 - (y - fy1) / (h * 0.06))), i = k * 4, f = lift * (0.4 + vv[k]) * wt;
-    a[i] += (tr - a[i]) * f; a[i + 1] += (tg - a[i + 1]) * f; a[i + 2] += (tb - a[i + 2]) * f;
+    const wt = Math.min(1, (th - 0.6) / 0.2) * Math.min(1, Math.max(0, 1 - (y - fy1) / (h * 0.06))), i = k * 4;
+    pk.push(i); pw.push(wt); sw += wt; mr += a[i] * wt; mg += a[i + 1] * wt; mb += a[i + 2] * wt;
   }
+  if (sw < 1) return;
+  // 턱 아래로 두껍게 어두운 칠이 이어지면(어깨 너머로 늘어진 긴 머리·땋은 머리, 또는 검은 옷) 그 끝을 가를 수 없어 위만 물들면 이음매가 드러난다. 그럴 땐 원래 색을 둔다
+  let below = 0, tot = 0;
+  for (let y = yEnd; y < Math.min(h, yEnd + Math.floor(h * 0.1)); y++) for (let x = Math.max(0, Math.floor(cx - fw * 1.7)); x < Math.min(w, Math.ceil(cx + fw * 1.7)); x++) { tot++; if (dk[y * w + x] && mean(Id, x, y, r) > 0.6) below++; }
+  if (below > tot * 0.12) return;
+  const dr = (tr - mr / sw) * lift, dg = (tg - mg / sw) * lift, db = (tb - mb / sw) * lift;
+  pk.forEach((i, j) => { const f = pw[j]; a[i] += dr * f; a[i + 1] += dg * f; a[i + 2] += db * f; });
 }
 // 아무 그림에나 쓰는 바리에이션. v는 옷 색상을 돌린다(rot), t는 채도·명도만 바꾼다. d(때)는 따로 얹는다
 const VAR = { v1: { rot: 0.33 }, v2: { rot: 0.55 }, v3: { rot: 0.8 }, t1: { sk: 1.1, vk: 0.72 }, t2: { sk: 0.55, vk: 1.15 } };
@@ -555,7 +561,8 @@ function palSwap(img) {
           // 갈색·가죽·금붙이(색상 0~0.15)는 그대로, 진홍(채도 높은 붉은색)과 나머지 색 천만 돌린다
           if (s <= 0.15 || mx <= 0.08 || !((h >= 0.15 && h <= 0.94) || ((h > 0.94 || h < 0.03) && s >= 0.55))) continue;
           p = [(h + vr.rot) % 1, 1, 1];
-        } else { if (mx <= 0.05) continue; p = [h, vr.sk, vr.vk]; }
+        }
+        else { if (mx <= 0.05) continue; p = [h, vr.sk, vr.vk]; }
       } else if (band) {
         const [lo, hi, nh, sk, vk, smin, skin] = band;
         if (i < top || s <= smin || !(lo < hi ? h >= lo && h <= hi : h >= lo || h <= hi) || (skin && mx > 0.55 && s < 0.5)) continue;
