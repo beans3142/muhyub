@@ -294,15 +294,18 @@ const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
 function portrait(P) {
   const reborn = (P.traits || []).filter(t => /환골탈태|반로환동/.test(t.n)).length;
   const age = P.flags && P.flags.rejuv ? Math.min(P.age, 30) : P.age;
+  const ow = P.origin ? P.origin.wealth || 0 : 1;
+  // 어른의 옷차림: 천 냥이 넘으면 비단옷, 그 아래는 평민 옷. 누더기는 가난한 집 출신이 돈도 없을 때만 입는다
+  // (평민 집 출신이 잠깐 빈털터리가 됐다고 거지 옷을 입지 않게 한다)
+  const wb = age < 16 ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : (P.wealth >= 1000 ? 2 : P.wealth >= 30 || ow >= 1 ? 1 : 0);
+  P._wb = wb;
   // 주인공 전용 그림은 같은 얼굴에 옷만 바뀌므로, 소속이 바뀌면 나이 단계 안에서도 옷을 갈아입는다
   const outfit = playerArt(age === P.age ? P : Object.assign(Object.create(P), { age }));
-  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}`;
+  // 피부 톤은 지금 사는 처지를 따라 바뀐다(밭일을 그만두고 글을 읽으면 차츰 희어진다)
+  const tone = toneOf(P.career || (P.origin && P.origin.career), '', wb, P.seed);
+  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}|${tone}`;
   if (!P._face || P._face.key !== key || !compatibleArt(P._face.id, age, P.sex)) {
-    const ow = P.origin ? P.origin.wealth || 0 : 1;
-    // 어른의 옷차림: 천 냥이 넘으면 비단옷, 그 아래는 평민 옷. 누더기는 가난한 집 출신이 돈도 없을 때만 입는다
-    // (평민 집 출신이 잠깐 빈털터리가 됐다고 거지 옷을 입지 않게 한다)
-    P._wb = age < 16 ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : (P.wealth >= 1000 ? 2 : P.wealth >= 30 || ow >= 1 ? 1 : 0);
-    let id = variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age, toneOf(P.career || (P.origin && P.origin.career), '', P._wb, P.seed));
+    let id = variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age, tone);
     // 돈 없는 어른 주인공이 평민 옷을 입으면 옷에 때를 얹는다(얼굴은 그대로)
     if (P._wb === 0 && age >= 16 && /^P_[mf]\d_\d_civ/.test(id)) id = id.includes('~') ? id + '+d' : id + '~d';
     P._face = { key, id };
@@ -516,7 +519,7 @@ function hairPass(a, w, h, t) {
   pk.forEach((i, j) => { const f = pw[j]; a[i] += dr * f; a[i + 1] += dg * f; a[i + 2] += db * f; });
 }
 // 피부 톤 [색상 이동, 채도 배율, 명도 배율]. 짙게 그을림 st2 · 그을림 st · 흰 낯 sp · 아주 흰 낯 sp2 (toneOf)
-const SKIN = { st2: [-0.007, 1.25, 0.84], st: [-0.004, 1.13, 0.92], sp: [0.003, 0.72, 1.03], sp2: [0.005, 0.5, 1.06] };
+const SKIN = { st2: [-0.005, 1.16, 0.9], st: [-0.0025, 1.08, 0.95], sp: [0.002, 0.86, 1.015], sp2: [0.003, 0.72, 1.03] };
 // 얼굴(위 20%)의 살색 중앙값을 기준으로, 그 색상·채도에 가까운 곳(얼굴·목·손·팔다리)만 바꾼다. 베이지 옷은 채도가 얼굴보다 낮아 빠진다
 function skinPass(a, w, h, t) {
   const hs = [], ss = [], vs = [], hsv = i => { const r = a[i] / 255, g = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn + 1e-6;
