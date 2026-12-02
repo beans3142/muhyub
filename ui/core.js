@@ -258,16 +258,27 @@ const hairTag = (id, salt, age) => {
   const list = ['hk', 'hs', 'hb'], i = hashStr(salt + '^') % (list.length + 1);
   return i ? list[i - 1] : null;
 };
-// 피부 톤은 무작위가 아니라 처지로: 볕 아래서 일하는 사람은 그을리고(st), 안에서 지내는 사람은 희다(sp). 그 밖은 그린 그대로
-const TAN_CAREER = new Set(['farm', 'fisher', 'hunter', 'herb', 'smith', 'military', 'troupe']), PALE_CAREER = new Set(['scholar', 'eunuch', 'doctor', 'artist']);
-const TAN_ROLE = /농부|농사|어부|어민|사공|사냥꾼|포수|약초꾼|나무꾼|숯|목동|마부|짐꾼|머슴|품팔이|인부|일꾼|광부|대장장이|산적|녹림|수적|도적|표사|표두|쟁자수|낭인|떠돌이|유랑|거지|병사|병졸|군졸|군관|장수|장군|포졸|포쾌|노비|하인/;
-const PALE_ROLE = /서생|선비|학사|유생|훈장|문사|공자|도련님|아가씨|규수|소저|귀부인|마님|기녀|기생|환관|내관|궁녀|병자|병약|의원|관리|서리|지주|부호/;
-const toneOf = (career, role, wb) => TAN_CAREER.has(career) || TAN_ROLE.test(role || '') || (!career && wb === 0) ? 'st'
-  : PALE_CAREER.has(career) || PALE_ROLE.test(role || '') || (!career && wb >= 2) ? 'sp' : null;
+// 피부 톤 다섯 단계(짙게 그을림 st2 · 그을림 st · 그대로 · 흰 낯 sp · 아주 흰 낯 sp2)는 처지로 정한다.
+// 종일 볕 아래(농사·고기잡이·사냥·막일·거지) st2, 밖을 도는 일(약초·대장간·병졸·표사·산적·떠돌이) st, 안에서 글·약·예를 하는 사람 sp,
+// 해를 거의 안 보는 사람(규수·귀부인·환관·궁녀·병약) sp2. 어느 쪽도 아닌 보통 사람은 사람마다 st·그대로·sp 중 하나(반은 그대로)
+const TONE_CAREER = { farm: 'st2', fisher: 'st2', hunter: 'st2', herb: 'st', smith: 'st', military: 'st', troupe: 'st', scholar: 'sp', doctor: 'sp', artist: 'sp', eunuch: 'sp2' };
+const TONE_ROLE = [
+  [/농부|농사|어부|어민|사공|사냥꾼|포수|나무꾼|숯|목동|짐꾼|머슴|품팔이|인부|일꾼|광부|거지|노비/, 'st2'],
+  [/약초꾼|마부|하인|대장장이|산적|녹림|수적|도적|표사|표두|쟁자수|낭인|떠돌이|유랑|병사|병졸|군졸|군관|장수|장군|포졸|포쾌/, 'st'],
+  [/아가씨|규수|소저|귀부인|마님|궁녀|환관|내관|병자|병약|공자|도련님/, 'sp2'],
+  [/서생|선비|학사|유생|훈장|문사|기녀|기생|의원|관리|서리|지주|부호/, 'sp'],
+];
+const toneOf = (career, role, wb, salt) => {
+  if (TONE_CAREER[career]) return TONE_CAREER[career];
+  const r = TONE_ROLE.find(([re]) => re.test(role || '')); if (r) return r[1];
+  if (!career && wb === 0) return 'st2';
+  if (!career && wb >= 2) return 'sp2';
+  return [null, null, 'st', 'sp'][hashStr(String(salt) + '#') % 4];
+};
 const varyTag = (id, salt, age, tone) => {
   if (!id) return id;
   // 이름난 사람(N·M)은 그린 그대로, 열 살 아래는 톤을 두지 않는다. 경국지색은 그을리지 않는다
-  if (/^[NM]\d/.test(id) || age < 10 || (tone === 'st' && /^P_fb/.test(id))) tone = null;
+  if (/^[NM]\d/.test(id) || age < 10 || (/^st/.test(tone) && /^P_fb/.test(id))) tone = null;
   const hair = hairTag(id, salt, age), add = t => t ? (String(id).includes('~') ? `${id}+${t}` : `${id}~${t}`) : id;
   if (!String(id).includes('~')) {
     const list = /^[AB]\d/.test(id) || /^P_[mf]\d_[234]_civ$/.test(id) ? ['v1', 'v2', 'v3'] : /^(F_|C\d)/.test(id) ? ['t1', 't2'] : null;
@@ -291,7 +302,7 @@ function portrait(P) {
     // 어른의 옷차림: 천 냥이 넘으면 비단옷, 그 아래는 평민 옷. 누더기는 가난한 집 출신이 돈도 없을 때만 입는다
     // (평민 집 출신이 잠깐 빈털터리가 됐다고 거지 옷을 입지 않게 한다)
     P._wb = age < 16 ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : (P.wealth >= 1000 ? 2 : P.wealth >= 30 || ow >= 1 ? 1 : 0);
-    let id = variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age, toneOf(P.career || (P.origin && P.origin.career), '', P._wb));
+    let id = variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age, toneOf(P.career || (P.origin && P.origin.career), '', P._wb, P.seed));
     // 돈 없는 어른 주인공이 평민 옷을 입으면 옷에 때를 얹는다(얼굴은 그대로)
     if (P._wb === 0 && age >= 16 && /^P_[mf]\d_\d_civ/.test(id)) id = id.includes('~') ? id + '+d' : id + '~d';
     P._face = { key, id };
@@ -299,7 +310,7 @@ function portrait(P) {
   return P._face.id;
 }
 // 상대의 얼굴(사건·갈림길). 이름난 사람이면 그 사람 그림, 아니면 소속·역할·성별·나이로 고른다
-function npcFace(n, P) { const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id; return variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, roleWb(n.role || ''))); }
+function npcFace(n, P) { const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id; return variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, roleWb(n.role || ''), n.name || n.role)); }
 function npcFaceCandidate(n, P) {
   if (!n) return null;
   const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
@@ -504,8 +515,8 @@ function hairPass(a, w, h, t) {
   const dr = (tr - mr / sw) * lift, dg = (tg - mg / sw) * lift, db = (tb - mb / sw) * lift;
   pk.forEach((i, j) => { const f = pw[j]; a[i] += dr * f; a[i + 1] += dg * f; a[i + 2] += db * f; });
 }
-// 피부 톤 [색상 이동, 채도 배율, 명도 배율]. st 볕에 그은(밭일·물일·떠돌이·병졸), sp 볕을 덜 본 흰 낯(서생·규수·기녀·병약)
-const SKIN = { st: [-0.004, 1.15, 0.91], sp: [0.004, 0.6, 1.05] };
+// 피부 톤 [색상 이동, 채도 배율, 명도 배율]. 짙게 그을림 st2 · 그을림 st · 흰 낯 sp · 아주 흰 낯 sp2 (toneOf)
+const SKIN = { st2: [-0.007, 1.25, 0.84], st: [-0.004, 1.13, 0.92], sp: [0.003, 0.72, 1.03], sp2: [0.005, 0.5, 1.06] };
 // 얼굴(위 20%)의 살색 중앙값을 기준으로, 그 색상·채도에 가까운 곳(얼굴·목·손·팔다리)만 바꾼다. 베이지 옷은 채도가 얼굴보다 낮아 빠진다
 function skinPass(a, w, h, t) {
   const hs = [], ss = [], vs = [], hsv = i => { const r = a[i] / 255, g = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn + 1e-6;

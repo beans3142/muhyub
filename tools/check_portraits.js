@@ -8,7 +8,7 @@ ctx.window = ctx;
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
 // 옷 바리에이션 필터(~v1~v3 색, ~t1·t2 짙고 옅음, d 때)는 그림 고르기와 따로 검사한다
-const GEN = /[~+](?:v\d|t\d|d|h[ksb]|s[tp])(?=[+]|$)/g;
+const GEN = /[~+](?:v\d|t\d|d|h[ksb]|s[tp]2?)(?=[+]|$)/g;
 const plain = x => { if (typeof x !== 'string') return x; let y = x; for (let k = 0; k < 3; k++) y = y.replace(GEN, ''); return y.replace(/~\+/, '~'); };
 const run = s => plain(vm.runInContext(s, ctx));
 const runRaw = s => vm.runInContext(s, ctx);
@@ -113,15 +113,17 @@ assert.match(runRaw("varyTag('F_gaibang_0m', 'x2')"), /^F_gaibang_0m(~t[12])?$/,
 assert.equal(runRaw("varyTag('N10', 'x')"), 'N10', '이름난 사람은 그대로');
 assert.equal(runRaw("varyTag('P_m2_2_sect~kunlun', 'x')"), 'P_m2_2_sect~kunlun', '팔레트 그림은 옷 색을 더 바꾸지 않는다');
 // 피부 톤은 처지로: 볕 아래 일(농부·어부·병졸·가난한 집)은 그을림 st, 서생·기녀·부잣집은 흰 낯 sp, 그 밖은 그대로
-assert.equal(runRaw("toneOf('farm', '', 1)"), 'st', '농부는 그을린다');
+assert.equal(runRaw("toneOf('farm', '', 1)"), 'st2', '농부는 짙게 그을린다');
 assert.equal(runRaw("toneOf(null, '산적 두목', 1)"), 'st', '산적은 그을린다');
 assert.equal(runRaw("toneOf('scholar', '', 1)"), 'sp', '학자는 흰 낯');
-assert.equal(runRaw("toneOf(null, '대갓집 아가씨', 2)"), 'sp', '아가씨는 흰 낯');
-assert.equal(runRaw("toneOf('merchant', '', 1)"), null, '상인은 그대로');
-assert.equal(runRaw("toneOf(null, '', 0)"), 'st', '가난한 집 어른은 그을린다');
+assert.equal(runRaw("toneOf(null, '대갓집 아가씨', 2)"), 'sp2', '아가씨는 아주 흰 낯');
+assert.equal(runRaw("toneOf(null, '', 0)"), 'st2', '가난한 집 어른은 짙게 그을린다');
+const midTones = new Set(); for (let k = 0; k < 60; k++) midTones.add(runRaw(`toneOf('merchant', '', 1, 'm${k}')`));
+assert.deepEqual([...midTones].map(String).sort(), ['null', 'sp', 'st'], '보통 사람은 그을림·그대로·흰 낯 중 하나');
+assert.equal(runRaw("toneOf('merchant', '', 1, '김씨')"), runRaw("toneOf('merchant', '', 1, '김씨')"), '같은 사람은 같은 톤');
 assert.match(runRaw("varyTag('A14', 'k', 30, 'st')"), /[~+]st$/, '톤은 맨 끝에 붙는다');
 assert.equal(runRaw("varyTag('N10', 'x', 30, 'st')"), 'N10', '이름난 사람은 톤도 그대로');
-assert.ok(!/st/.test(runRaw("varyTag('P_fbE_2_civ', 'x', 25, 'st')")), '경국지색은 그을리지 않는다');
+assert.ok(!/st/.test(runRaw("varyTag('P_fbE_2_civ', 'x', 25, 'st')") + runRaw("varyTag('P_fbE_2_civ', 'x', 25, 'st2')")), '경국지색은 그을리지 않는다');
 assert.ok(!/[~+]s[tp]/.test(runRaw("varyTag('A14', 'x', 8, 'sp')")), '열 살 아래는 톤 없음');
 ctx.testP = { age: 25, sex: 'm', member: null, realm: 1, flags: {}, arts: [], wealth: 0, origin: { wealth: 0 }, seed: 9, traits: [], apt: { 풍모: 50 } };
 assert.match(runRaw('portrait(testP)'), /^P_m2_2_civ[~+].*d$|^P_m2_2_civ~d$/, '빈털터리 어른 주인공은 평민 옷에 때');
