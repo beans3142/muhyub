@@ -106,6 +106,67 @@ function foeOf(P, f) {
   if (!l.length) l = I().nearFactions(P, x => x.id !== f.id && x.cat === f.cat && SECTISH.includes(x.lad), 220); // 같은 갈래의 경쟁 문파
   return l.length ? pk2(P, l) : null;
 }
+// 서고 당번(2026-12-02): 아는 만큼 보인다. 옛 주석 한 줄은 사문 무공의 요결일 수도, 숨은 일의 실마리일 수도, 집안의 옛일일 수도 있다.
+// 무엇인지 알아보는 데는 학식·이해와 책 읽는 특성이 든다. 그 자리에서 못 알아들은 줄은 적어 두었다가 몇 해 뒤 경지가 오르면 다시 떠오른다
+const LIB_NOTE = {
+  검: ['검끝이 먼저 가는 것이 아니다. 팔꿈치가 먼저 간다.', '셋째 초식은 보여 주는 칼이다. 벨 칼은 넷째에 숨겨 두었다.', '숨을 내쉬며 베라. 들이쉬며 벤 칼은 반만 든다.'],
+  도: ['도는 무게로 벤다. 손목으로 베려 들면 손목이 먼저 상한다.', '물러서는 척 반 걸음. 이 도법은 그 반 걸음이 전부다.'],
+  권: ['주먹은 허리에서 나온다. 어깨로 친 주먹은 반만 들어간다.', '막는 손이 곧 치는 손이다. 둘로 나누는 순간 늦는다.'],
+  장: ['손바닥은 때리는 것이 아니라 밀어 넣는 것이다.', '닿기 한 치 앞에서 힘을 풀어라. 그래야 안에서 터진다.'],
+  각: ['발은 땅을 차고 나서야 상대를 찬다. 디딤발이 먼저다.'],
+  창: ['창은 찌르고 거두는 것이 한 동작이다. 거두지 못한 창은 빼앗긴다.'],
+  심법: ['기를 끌어올리지 말고 가라앉혀라. 가라앉힌 만큼 다시 오른다.', '셋째 주천에서 숨을 멈추지 마라. 이 대목에서 사조 둘이 상했다.'],
+  보법: ['발이 아니라 무릎으로 걷는다. 무릎이 먼저 가면 몸은 따라온다.'],
+};
+const LIB_DEF = ['초식을 외우지 말고 까닭을 외워라. 까닭을 아는 자는 초식을 새로 짓는다.'];
+function* libraryDuty(P, f, foe) {
+  const X = I(), { J, say, check, pk, baseOf, giveArt, mainArt, applyFx, makeNpc, meet } = X;
+  const clan = f.lad === 'clan', room = clan ? '가문 서고' : '장경각';
+  P.merit += 3;
+  const sharp = P.traits.reduce((x, t) => x + ({ 꼼꼼함: 15, 박학: 15, 일목십행: 12, '눈치 빠름': 10, '책을 가까이함': 10, 똑똑함: 8, 난독증: -15, 문맹: -30 }[t.n] || 0), 0);
+  const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + (P.apt.오성 - 50) / 3;
+  const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : ['장경각을 지키는 노승', '귀가 어두운 서고지기 노인']);
+  say(P, pk(P, [`${room}에 앉아 한 달 동안 먼지를 털고 책을 말렸다. ${J(keeper, '이가')} "책은 바람을 쐬어야 오래간다" 하며 창을 열어 두라 했다.`, `${room} 당번이 돌아왔다. 등잔 하나를 켜 두고 좀먹은 책들을 한 권씩 손보았다. ${J(keeper, '은는')} 구석에서 졸고 있었다.`]), 'act', P.month);
+  const a = mainArt(P), r = P.R();
+  if (eye < 35 && P.R() < 0.6) { say(P, pk(P, ['글자를 따라가다 보면 눈이 감겼다. 무엇이 적혀 있었는지는 한 달이 지나도 떠오르지 않았다.', '책장마다 무언가 빼곡했지만 내 눈에는 먹물 자국일 뿐이었다.']), 'muted', P.month); return; }
+  // 1) 사문 무공의 요결
+  if (a && r < 0.55) {
+    const k = a.def.role === '심법' ? '심법' : a.def.role === '보법' ? '보법' : (a.def.k || '').replace(/법$/, '');
+    const line = pk(P, LIB_NOTE[k] || LIB_DEF), who = pk(P, ['삼대', '사대', '오대']) + ' 조사';
+    say(P, `「${a.def.n}」 필사본 여백에 ${who}의 잔글씨가 있었다. "${line}"`, 'act', P.month);
+    if (check(P, '이해', 50 + X.gIdx(a.def.g) * 5, sharp).ok) {
+      say(P, pk(P, ['그날 밤 연무장에 나가 그대로 해 보았다. 늘 반 박자 늦던 곳이 맞아 들어갔다. 백 년 전 사람이 내 손을 잡아 주는 것 같았다.', '읽는 순간 몸이 먼저 알아들었다. 몇 해를 막혀 있던 대목이 그 한 줄로 풀렸다.']), 'ok', P.month);
+      giveArt(P, '견식'); a.sung = Math.min(X.artMax(a.def), a.sung + X.artMax(a.def) / 24);
+    } else {
+      (P.libNotes = P.libNotes || []).push({ art: a.def.n, line, y: P.year, realm: P.realm });
+      say(P, '무슨 뜻인지는 알 수 없었다. 버리기엔 아까워 내 수첩에 옮겨 적어 두었다.', 'muted', P.month);
+    }
+    return;
+  }
+  // 2) 숨은 일의 실마리: 알아보는 눈이 있어야 실마리로 보인다
+  if (r < 0.8) {
+    const at = X.nearPlace ? X.nearPlace(P) : null, place = at ? X.atText({ place: at }) : '산 너머';
+    if (eye >= 60 || check(P, '수읽기', 60, sharp).ok) {
+      say(P, `오래된 출입 장부 끝장에 누군가 덧붙인 한 줄이 있었다. "${place}, 셋째 바위 아래. 돌아오지 못하면 아무도 찾지 마라." 날짜는 사십 년 전이다. 장부를 덮고도 그 글씨가 눈에 남았다.`, 'act', P.month);
+      say(P, `${keeper}에게 슬쩍 물었다. 노인은 한참 말이 없더니 "그 사람은 끝내 돌아오지 않았다" 하고는 다시 눈을 감았다.`, 'bond', P.month);
+      yield* applyFx(P, ['rumor:any']);
+    } else say(P, '장부 끝에 낙서 같은 한 줄이 있었지만 대수롭지 않게 넘겼다.', 'muted', P.month);
+    return;
+  }
+  // 3) 집안·사문의 옛일
+  const enemy = foe ? foe.n : '이웃 문파';
+  say(P, `${clan ? '선대 가주' : '전대 장문인'}의 일기 한 권이 서가 뒤로 떨어져 있었다. "${J(enemy, '과와')}의 일은 내 대에서 끝내지 못했다. 뒤를 잇는 아이들에게 짐을 남긴다." 마지막 장은 찢겨 나가고 없었다.`, 'act', P.month);
+  if (eye >= 55) say(P, `찢긴 자국이 고르다. 누군가 칼로 도려낸 것이다. ${room}의 열쇠를 가진 사람은 몇 되지 않는다.`, 'ng', P.month);
+  else say(P, `${J(keeper, '이가')} 다가와 책을 받아 들었다. "아이가 볼 책은 아니다." 노인은 그 책을 품에 넣고 나갔다.`, 'muted', P.month);
+}
+// 서고에서 적어 둔 줄이 경지가 오르며 다시 떠오른다
+E.libRecall = function (P) {
+  const { say, mainArt } = I(); if (!P.libNotes || !P.libNotes.length) return;
+  const n = P.libNotes.find(x => P.realm > x.realm && P.year - x.y >= 2); if (!n) return;
+  P.libNotes = P.libNotes.filter(x => x !== n);
+  say(P, `${P.year - n.y}년 전 서고에서 옮겨 적은 그 한 줄이 문득 떠올랐다. "${n.line}" 이제야 무슨 말인지 알 것 같다.`, 'big');
+  const a = P.arts.find(x => x.def.n === n.art) || mainArt(P); if (a) a.sung = Math.min(I().artMax(a.def), a.sung + I().artMax(a.def) / 18);
+};
 E.memberOffers = function (P) {
   const f = myFac(P); if (!f) return [];
   const { J, say, check, makeNpc, meet, fightAsk, addFame, repAdd, atText, giveArt, mainArt } = I();
@@ -137,9 +198,7 @@ E.memberOffers = function (P) {
     else say(P, '차를 따르다 손이 떨려 찻물을 쏟았다. 사절은 웃어넘겼지만 사부의 얼굴이 굳었다.', 'ng', P.month);
   });
   add('library', f.lad === 'clan' ? '가문 서고 당번을 선다' : '장경각 당번을 선다', '학식. 사문 무공의 옛 주석을 읽는다', function* () {
-    const c = check(P, '학식', 50); P.merit += 3;
-    if (c.ok && mainArt(P)) { say(P, fresh(P, 'libok', ['먼지 쌓인 옛 주석 한 권에서 막혔던 대목의 풀이를 찾았다.', '앞선 대의 사조가 여백에 적어 둔 한 줄이 눈에 박혔다.', '찢어진 책장을 기우다 그 책장의 초식도를 외워 버렸다.']), 'ok', P.month); giveArt(P, '견식'); }
-    else say(P, fresh(P, 'libng', ['한 달 내내 책장 먼지만 털었다.', '졸다가 등잔 기름을 엎어 사형에게 혼이 났다.', '글자는 읽었지만 뜻은 들어오지 않았다.']), 'muted', P.month);
+    yield* libraryDuty(P, f, foe);
   });
   if (foe && P.realm >= 2 && (m.rank || 0) >= 1) add('trail', `사형을 따라 ${foe.t === '정' ? '사문의 적' : foe.n + '의 흔적'}을 쫓는다`, '사문의 명. 진검', function* () {
     const n = makeNpc(P, `${foe.n}의 무인`, [-1, 1]); n.org = foe.n; n.fid = foe.id;

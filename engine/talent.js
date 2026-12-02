@@ -243,7 +243,7 @@ function* sectYear(P, cnt) {
   if (!f || !['sect', 'clan'].includes(f.lad) || m.kind === '객경' || P.age < 8) return;
   const training = (cnt.수련 || cnt.사문 || cnt.폐관 || 0) > 0 || ['무학 정진', '소속의 일', '사제와 함께'].includes(P.plan);
   if (!m.cls) m.cls = T.assessClass(P, f);
-  const cls = m.cls, gap = { 갑: 1, 을: 2, 병: 3 }[cls], pr = Math.min(3, Math.max(1, f.prestige || 1));
+  const cls = m.cls, quick = apt(P, '오성') >= 72 ? 1 : apt(P, '오성') <= 37 ? -1 : 0, gap = Math.max(1, { 갑: 1, 을: 2, 병: 3 }[cls] - quick), pr = Math.min(3, Math.max(1, f.prestige || 1));
   // 반에 따른 영약: 갑 두 해마다, 을 네 해마다(위상이 높을수록 좋은 것)
   if (P.age >= 8 && P.age <= 35 && cls !== '병' && P.year - (m.pillY || 0) >= (cls === '갑' ? 2 : 4)) {
     m.pillY = P.year;
@@ -275,7 +275,7 @@ function* sectYear(P, cnt) {
     // 갑반은 몸에 맞는 무공(체질의 결·주무공 갈래)을 먼저 골라 준다
     const suits = d => (fit && (d.k === fit || (/음|양/.test(fit) && d.role === '심법' && new RegExp(fit === '음양' ? '음|양' : fit).test(d.yy || '')))) || (X.mainArt(P) && d.k === X.mainArt(P).def.k);
     const next = (m.cls === '갑' && avail.find(suits)) || avail[0];
-    if (next) { m.cy = P.year; X.learn(P, next, teacher ? `사부 ${teacher.name}에게 과정의 다음 무공으로 전수받았다` : '사문의 과정을 따라 전수받았다'); (P.currLog = P.currLog || []).push(next.n); }
+    if (next) { m.cy = P.year; X.learn(P, next, `${quick > 0 && P.year - (m.cy0 || -9) <= gap ? '배움이 빨라 ' : ''}${teacher ? `사부 ${teacher.name}에게 과정의 다음 무공으로 전수받았다` : f.lad === 'clan' ? '가문의 과정을 따라 전수받았다' : '사문의 과정을 따라 전수받았다'}`); m.cy0 = P.year; (P.currLog = P.currLog || []).push(next.n); }
   }
   // 입문 3년째 기초 시험
   if (!m.test1 && P.year - m.since >= 3 && m.rank <= 1) {
