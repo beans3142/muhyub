@@ -360,7 +360,7 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 - 사람 보는 눈: `sizeUp`·`sizeEye`·`pickCand`(life.js). 제자 지망생(행동 'disciple'), 세력 모집(forceOffers), 충성의 맹세, 찾아온 사람에서 후보의 재능(n.tal)을 말로, 특성(n.traits)은 눈만큼만 보인다. 힌트는 'fore' 표시를 달아야 거르개를 지난다
 - 부모에게 듣는 것: `parentTales`(life.js, earlyYear 머리). 부모 특성은 `trKnown`에 아는 것만 쌓인다(물려받은 것은 처음부터). 4~15세 해마다 부모 하나당 25%로 하나 알려지고, 10%로 내 숨은 특성(천품·극품 제외)을 하나 말해 준다
 - 아이 싸움: `kidVsAdult`·`kidTurnedAway`(life.js, fightAsk·fight 머리). forced만 예외. 소속의 일은 life.js memberOffers `KID_OK`, fit.js memberOffers rough 셋을 15세 미만에서 뺀다
-- 신체 칸: `AXIS_WORD20`·`axisStep`(life.js). index.html `.gax.gq0~5`, 특성 칩 `.chips span.q0~5,qa`. 세부 막대(.pg)는 신체 칸에서 뺐다
+- 신체 칸: `AXIS_WORD20`·`axisStep`(life.js). index.html `.gax.gq0~5`, 특성 칩 `.chips span.q0~5,qa`, 품 색 변수 `--q0~5`(평면, 효과 없음). 세부 막대(.pg)는 신체 칸에서 뺐다
 - 확인: 회귀 검사 10개, 화면 없이 수백 생(scratchpad `heartsim.js`, `grepsim.js`), 웹에서 열다섯 갈림길.
 
 ## 6. 파일 지도
