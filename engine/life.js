@@ -744,7 +744,18 @@ function rankName(P) { const m = P.member; if (!m) return null; const f = facDef
 LIFE.rankName = rankName;
 function join(P, fid, how, rank = 0, disc, kind) {
   const f = facDef(fid); if (!f) return;
-  if (P.member) { const old = facDef(P.member.fid), nf = facDef(fid); if (old && nf && old.t !== nf.t && [old.t, nf.t].includes('정')) P.flags.turncoat = P.year; say(P, `${J(old.n, '을를')} 떠났다.`); }
+  // 24단계: 사문과 은원. 매인 몸(정식 제자·직계·방계·교도)은 파문당하지 않고서는 다른 데로 가지 않는다. 등지기로 한 경우(P._betray)만 떠나고, 배신자 낙인과 추격이 따른다
+  const bound = P.member && !['속가', '고용', '객경'].includes(P.member.kind) && ['sect', 'clan', 'demon', 'league', 'shadow', 'assassin'].includes((facDef(P.member.fid) || {}).lad);
+  if (P.member && P.member.fid !== fid && bound && !P._betray) { say(P, `${facDef(P.member.fid).n}의 사람으로서 ${f.n}의 문을 두드릴 수는 없었다. 사문을 등지지 않고는 갈 수 없는 길이다.`, 'muted'); return; }
+  if (P.force && !P._betray && kind !== '객경') { say(P, `${P.force.name}을 이끄는 몸으로 남의 문하에 들 수는 없었다.`, 'muted'); return; }
+  // 정파는 사문을 등진 자·정사를 오간 자·무림공적을 받지 않는다
+  if (f.t === '정' && (P.flags.gongjeok || (P.flags.turncoat && P.year - P.flags.turncoat < 20) || (P.flags.apostate && P.year - P.flags.apostate.y < 15))) { say(P, `${J(f.n, '은는')} 사문을 등지거나 정사를 오간 자를 받지 않는다.`, 'muted'); return; }
+  if (P.member && P.member.fid !== fid) { const old = facDef(P.member.fid), nf = f;
+    if (bound) { P.flags.apostate = { fid: old.id, y: P.year }; repAdd(P, old.id, -60); say(P, `${J(old.n, '을를')} 등졌다. ${old.n}에서는 이제 나를 배신자라 부른다. 사문의 무공을 들고 나간 자를 그냥 두지 않을 것이다.`, 'big'); P.events.push(`${P.age}세에 ${J(old.n, '을를')} 등졌다`);
+      if (LIFE.V) { const hunter = makeNpc(P, `${old.n}의 추격자`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); hunter.org = old.n; hunter.fid = old.id; addHook(P, { k: '사문의 추격', n: hunter, due: P.year + 1 + Math.floor(P.R() * 3), why: `${J(old.n, '을를')} 등진 일`, u: { fid: old.id } }); } }
+    else say(P, `${J(old.n, '을를')} 떠났다.`);
+    if (old && old.t !== nf.t && [old.t, nf.t].includes('정')) { P.flags.turncoat = P.year; for (const x of G.FACTIONS) if (x.t === '정') repAdd(P, x.id, -25); say(P, `정사의 경계를 넘었다. ${nf.t === '정' ? '사·마의 옛 동료들은 나를 버린 자라 부르고, 새 동료들은 아직 나를 믿지 않는다.' : '정파는 나를 변절자라 부른다. 새로 몸담은 곳도 한동안 나를 지켜볼 것이다.'}`, 'ng'); rank = 0; } }
+  P._betray = false;
   P.member = { fid, rank, disc: disc || (f.lad === 'sect' ? (rank >= 3 ? '진산제자' : rank >= 2 ? '내문제자' : '입문제자') : null), since: P.year, kind: kind || (f.lad === 'sect' ? '정식' : f.lad === 'clan' ? '방계' : '고용') };
   if (f.at && G.PLACES2[f.at]) moveTo(P, f.at);
   say(P, `${how || ''}<b>${f.n}</b>의 ${J(rankName(P), '이가')} 되었다.`, 'big');
@@ -1301,8 +1312,8 @@ function* proposalYear(P, forced = false) {
     const ch = yield { ask: `${f.n}의 영입 제안`, text: `상대는 ${f.n}의 신표를 꺼냈다. ${standing === 'senior' ? '"선배님을 객경으로 모시고 싶습니다. 잡일을 맡기려는 뜻은 아닙니다."' : standing === 'peer' ? '"우리와 뜻을 함께하지 않겠소? 자리와 역할은 실력으로 정할 수 있소."' : '"우리 문하에서 시작해 보아라. 처음에는 말단의 일을 해야 한다."'}${P.member ? ' 지금 소속을 떠나야 한다.' : ''}`, major: true, who: n, options: [[standing === 'senior' ? '객경 자리를 논의한다' : '입문을 청한다', standing === 'senior' ? '지금 소속과 맡을 일을 고려한다' : '시험에 합격하면 말단부터 시작'], ['이번에는 사양한다', '']] };
     if (ch === 0) {
       if (f.entry && f.entry.sex && f.entry.sex !== P.sex) say(P, '사문의 입문 규율에 맞지 않아 정식 입문은 허락되지 않았다.', 'muted');
-      else if (standing === 'senior') join(P, f.id, '예우를 받아 ', Math.min(ladderOf(f).length - 2, Math.max(1, P.realm)), undefined, '객경');
-      else if (check(P, '자질:근골', 55, (P.apt.오성 - 50) / 4).ok) join(P, f.id, '제안을 받아 ');
+      else if (standing === 'senior') { P._betray = true; join(P, f.id, '예우를 받아 ', Math.min(ladderOf(f).length - 2, Math.max(1, P.realm)), undefined, '객경'); }
+      else if (check(P, '자질:근골', 55, (P.apt.오성 - 50) / 4).ok) { P._betray = true; join(P, f.id, '제안을 받아 '); }
       else say(P, '입문 시험을 넘지 못했다. 더 준비하고 다시 찾아오라 한다.', 'muted');
     }
   } else if (motive === 'probe') {
@@ -1836,7 +1847,7 @@ function* applyFx(P, list, npc, t) {
     else if (e === 'enlight') { P.trigger = Math.max(P.trigger, 1); }
     else if ((m = e.match(/^art:(.+)$/))) giveArt(P, m[1], npc, '전수받았다');
     else if ((m = e.match(/^manual:(.+)$/))) { const g = m[1] === '완본' ? '절세' : m[1], dc = 50 + gIdx(g) * 8; if (check(P, '학식', dc).ok) giveArt(P, g, null, '비급으로 익히기 시작했다'); else { const gi = g === '다음 등급' ? Math.min(5, (mainArt(P) ? gIdx(mainArt(P).def.g) : 0) + 1) : Math.max(0, gIdx(g)); say(P, '비급을 얻었지만 당장은 해독하지 못했다.', 'ng'); stashBook(P, pickArtDef(P, gi, null), dc, '사건'); } }
-    else if ((m = e.match(/^pill:(.+)$/))) givePill(P, m[1]);
+    else if ((m = e.match(/^pill:(.+)$/))) yield* eatPill(P, m[1]);
     else if ((m = e.match(/^qi\+(\d+)$/))) { P.pqi += +m[1]; say(P, +m[1] >= 20 ? '몸 안에 기운이 차올랐다. 다스려 녹이면 내공이 될 것이다.' : '몸 안에 기운이 조금 고였다.'); }
     else if ((m = e.match(/^weapon:(.+)$/))) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[m[1]] || 1; if (lv > P.weapon) { P.weapon = lv; say(P, `${J(m[1], '을를')} 손에 넣었다.`, 'big'); } }
     else if ((m = e.match(/^trait:(-?)(.+)$/))) { const tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_ACQ || []), ...(G.TRAITS_EVENT || []), ...(G.TRAITS_LIFE || []), ...(G.TRAITS_AGE || [])].find(x => x.n === m[2]); if (m[1]) { if (LIFE.D) LIFE.D.traitOff(P, m[2]); P.traits = P.traits.filter(x => x.n !== m[2]); } else if (tr && !hasTrait(P, tr.n)) { P.traits.push(tr); if (LIFE.D) LIFE.D.traitOn(P, tr); say(P, `특성 「${tr.n}」${J(tr.n, '이가').slice(-1)} 붙었다.`, 'big'); } }
@@ -1916,11 +1927,32 @@ const PILL_NATURE = [
   { k: '독기', w: 1, t: '쓰고 탁한 독기가 섞여 있었다. 속이 뒤집혔다가 가라앉았다.', fx: q => { q.ma = Math.min(100, q.ma + 6); } },
 ];
 function pillNature(P, g) { const l = g === '내단' ? PILL_NATURE.filter(x => ['양기', '극양', '독기', '음기'].includes(x.k)) : g === '극품' || g === '상품' ? PILL_NATURE.filter(x => x.k !== '독기') : PILL_NATURE; return wpick(P, l, x => x.w); }
-function givePill(P, g) { P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; if (LIFE.V) LIFE.V.latent(P, ['pill'], true);
+// 24단계: 영약을 어떻게 받아들일지 고른다. 정순한 기운만 거르거나, 상처를 다스리는 데 쓰거나, 위험을 안고 최대한 흡수한다
+function* eatPill(P, g) {
+  const lv = { 하품: 5, 중품: 15, 상품: 30, 극품: 60, 내단: 40 }[g] || 10, nat = pillNature(P, g), hurt = P.hurt > 0;
+  if (P.auto || P.age < 12) { givePill(P, g, nat); return; }
+  const dc = 40 + Math.round(lv * 0.6), V = LIFE.V, read = V ? V.insight(P, '정신력') : 0;
+  const hint = (a, b) => read >= 95 ? b : read >= 70 ? a : '';
+  const opts = [
+    ['정순한 기운만 걸러 받아들인다', hint('탈은 없겠지만 덜 남을 것 같다', '탈 없이 절반 남짓이 내공이 되고, 기운이 맑아진다'), 'fore'],
+    ...(hurt ? [['상처를 다스리는 데 쓴다', hint('상처가 크게 나을 것 같다', '상처가 거의 다 낫고, 남는 기운은 조금이다'), 'fore']] : []),
+    ['최대한 흡수한다', hint(`다 받아들이면 크게 늘겠지만 탈이 날 수도 있을 것 같다`, `${V ? V.oddsWord(V.odds(P, '정신력', dc), true) : ''}. 버티면 모두 내공이 되고 단전이 넓어진다. 못 버티면 내상을 입는다`), 'fore'],
+  ];
+  const ch = yield { ask: g === '내단' ? '내단' : `${g} 영약`, text: `${nat.t} 이 기운을 어떻게 받아들일까.`, month: P.month, options: opts };
+  const pick = opts[ch] ? opts[ch][0] : opts[0][0];
+  say(P, `▸ ${pick}`, 'pick', P.month);
+  P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; P.pillYear = P.year; if (LIFE.V) LIFE.V.latent(P, ['pill'], true);
+  if (/정순/.test(pick)) { P.pqi += lv * 0.55; const q = qn(P); q.jeong = Math.min(100, q.jeong + 6); P.pur = Math.min(100, P.pur + 3); say(P, '탁한 것은 땀으로 흘려보내고 맑은 기운만 단전에 앉혔다. 몸이 가벼워졌다.', 'ok', P.month); }
+  else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.'); if (P.wounds) for (const w of P.wounds) w.left = Math.max(0, w.left * 0.5); P.pqi += lv * 0.2; }
+  else { const r = check(P, '정신력', dc, 0, '영약 흡수'); nat.fx(qn(P)); nat.fx(qn(P));
+    if (r.ok) { P.pqi += lv; P.capa = Math.min(CAPA[P.realm] * 2, P.capa + lv * 0.15); say(P, `${nat.k === '독기' ? '독기까지 억지로 삼켜 녹였다' : '밀려드는 기운을 끝까지 붙들었다'}. 단전이 한 뼘 넓어진 것 같다.`, 'ok', P.month); if (g === '극품') P.apt.근골 = Math.min(9999, P.apt.근골 + 5); }
+    else { P.pqi += lv * 0.5; hurtMe(P, lv >= 30 ? 2 : 1, { kind: '내상', why: '영약의 기운을 감당하지 못해' }); say(P, '기운이 경맥을 거슬러 올랐다. 절반은 흩어지고 몸만 상했다.', 'ng', P.month); } }
+}
+function givePill(P, g, nat0) { P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; if (LIFE.V) LIFE.V.latent(P, ['pill'], true);
   const lv = { 하품: 5, 중품: 15, 상품: 30, 극품: 60, 내단: 40 }[g] || 10;
   P.pqi += lv; P.pillYear = P.year;
   // 24단계: 영약마다 기운의 성질이 다르다. 내공 몇 년이 아니라 몸이 느끼는 기운으로 말하고, 성질은 내공의 음양·맑음·마기에 남는다
-  const nat = pillNature(P, g);
+  const nat = nat0 || pillNature(P, g);
   const amount = lv >= 40 ? '단전이 넘칠 듯 차올랐다' : lv >= 20 ? '단전이 묵직해졌다' : lv >= 10 ? '단전에 기운이 고였다' : '단전이 조금 따뜻해졌다';
   say(P, `${g === '내단' ? '내단을 삼켰다' : `${g} 영약을 먹었다`}. ${nat.t} ${amount}. 다스려 녹이면 내공이 될 것이다.`, 'big');
   nat.fx(qn(P));
@@ -3714,7 +3746,7 @@ function* npcYear(P) {
 // ---------- 인연의 떡밥(15단계 2-2): 싸움과 도움이 사람을 남기고, 그 사람이 성정대로 돌아온다 ----------
 const T_HONOR = ['의리가 있다', '속이 깊다', '다정하다', '당차다'], T_PROUD = ['고집이 세다', '허영심이 있다', '차갑다'], T_GREED = ['욕심이 많다', '짓궂다'];
 function temperOf(P, n) { if (!n.temper) n.temper = pk(P, TEMPER); return T_HONOR.includes(n.temper) ? '의' : T_PROUD.includes(n.temper) ? '오만' : T_GREED.includes(n.temper) ? '탐' : '담담'; }
-const NPC_HOOKS = ['보은', '설욕적', '복수', '배신', '따름', '협박', '앙금', '연', '장물', '찾는 물건', '영입의 첫 수'];
+const NPC_HOOKS = ['보은', '설욕적', '복수', '배신', '따름', '협박', '앙금', '연', '장물', '찾는 물건', '영입의 첫 수', '사문의 추격'];
 LIFE.temperOf = temperOf;
 // 성정을 꾸밈말로: '허영심이 있다' → '허영심이 있는'
 const TEMPER_ADN = { '다정하다': '다정한', '무뚝뚝하다': '무뚝뚝한', '당차다': '당찬', '수줍음이 많다': '수줍음이 많은', '고집이 세다': '고집이 센', '쾌활하다': '쾌활한', '차갑다': '차가운', '욕심이 많다': '욕심이 많은', '의리가 있다': '의리 있는', '허영심이 있다': '허영심이 있는', '속이 깊다': '속이 깊은', '짓궂다': '짓궂은' };
@@ -4269,7 +4301,7 @@ function* postsYear(P) {
       const ch = P.auto ? 0 : yield { ask: '두 자리 사이', text: `${me.n}와 ${f.n}의 사이가 틀어졌다. 양쪽에 다 발을 걸치고 있을 수는 없다.`, month: P.month, options: [[`${f.n}의 자리를 내려놓는다`, `${f.n} 평판이 깎인다`], [`${me.n}를 떠난다`, `${f.n}에 남는다`]] };
       if (ch === 0) { repAdd(P, p.fid, -10); dropPost(P, p, `${postTitle(p)} 자리를 내려놓았다. ${f.n} 사람들이 등을 돌렸다.`, 'muted'); continue; }
       repAdd(P, me.id, -40); say(P, `${J(me.n, '을를')} 떠나 ${f.n}에 남았다. 옛 사문 사람들은 배신자라 부른다.`, 'big'); P.events.push(`${P.age}세에 ${J(me.n, '을를')} 떠나 ${f.n}에 남았다`);
-      P.member = null; P.flags.ronin = true;
+      P.flags.apostate = { fid: me.id, y: P.year }; P.member = null; P.flags.ronin = true;
       if (p.k === '객경') { P.posts = postsOf(P).filter(x => x !== p); join(P, p.fid, '', Math.min(3, ladderOf(f).length - 2), null, '객경'); }
       continue;
     }

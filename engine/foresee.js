@@ -187,7 +187,7 @@ V.afterUnder = function (P, t, c, stage, U) {
   else if (U.k === 'sought') { const f = i.facDef(U.fid), o = i.makeNpc(P, `${f.n}의 추적자`, [0, 1]); o.org = f.n; o.fid = f.id; i.addHook(P, { k: '찾는 물건', n: o, due, why, u: { what: U.what, fid: f.id, giver: U.npc.name, t: t.n, eat: U.what === '영약' } }); }
   else if (U.k === 'recruit') { U.npc.hiddenFid = U.fid; i.addHook(P, { k: '영입의 첫 수', n: U.npc, due, why, u: { fid: U.fid, t: t.n } }); }
 };
-V.HOOKS = ['장물', '찾는 물건', '영입의 첫 수'];
+V.HOOKS = ['장물', '찾는 물건', '영입의 첫 수', '사문의 추격'];
 
 // ---------- 칭호(23단계): 지금 가진 것은 「현」, 내려놓은 것은 「전」 ----------
 // P.titles = [{ n, at, y0, y1 }] — y1이 있으면 전(前). 사건 효과 title:이름 / title-:이름, 소속·겸직·내 세력·별호의 변화는 해마다 맞춰 본다.
@@ -289,6 +289,22 @@ V.hook = function* (P, h, mo) {
     ];
     const ch = yield { ask: `${f.n}의 추적자`, text: text + (LIFE.senseScene ? LIFE.senseScene(P, n) : ''), month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
     yield* resolve(P, C[ch] || C[0], n, `${f.n}의 추적자`, mo, text);
+    return;
+  }
+  if (h.k === '사문의 추격') {
+    const f = i.facDef(u.fid); if (!f || !i.factionAlive(P, f.id)) return;
+    const text = `${lead} ${f.n}에서 사람이 왔다. ${i.J(n.name, '이가')} 길을 막고 말했다. "사문의 무공을 두고 가라."`;
+    const per = i.perceive(P, n);
+    const C = [
+      { t: '맞선다', c: '싸움', ok: ['fame+200', 'rep-20'], bad: ['hurt:중상', 'rep-10'], fac: f.id },
+      { t: '사문의 무공을 스스로 폐한다', c: '없음', ok: ['rep+30'], seal: 1, fac: f.id },
+      { t: '옛정에 호소한다', c: '성품', dc: 60, ok: ['rep+10'], bad: ['hurt:경상'], fac: f.id },
+    ];
+    const ch = yield { ask: `${f.n}의 추격자`, text: text + (LIFE.senseScene ? LIFE.senseScene(P, n) : ''), month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
+    const c = C[ch] || C[0];
+    if (c.seal) { const a = P.arts.find(x => x.def.f === f.id) || i.mainArt(P); i.say(P, text, 'big', mo); i.say(P, `▸ ${c.t}`, 'pick', mo); if (a) { a.sung = Math.max(0, a.sung * 0.3); i.say(P, `스스로 「${a.def.n}」의 혈을 끊었다. 몸에서 무언가가 빠져나갔다. ${i.J(n.name, '이가')} 고개를 끄덕이고 돌아갔다.`, 'ng', mo); } i.repAdd(P, f.id, 30); return; }
+    if (P.R() < 0.4) i.addHook(P, Object.assign({}, h, { due: P.year + 2 + Math.floor(P.R() * 4), n: i.makeNpc(P, `${f.n}의 추격자`, [0, 1]) }));
+    yield* resolve(P, c, n, `${f.n}의 추격자`, mo, text);
     return;
   }
   if (h.k === '영입의 첫 수') {
