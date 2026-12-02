@@ -3709,9 +3709,11 @@ function* tourney(P, kind) {
     say(P, `${i + 1}회전 — ${J(perceive(P, npc).txt, '과와')} 겨뤄 ${r.win ? '이겼다' : '졌다'}.`, r.win ? 'ok' : 'ng');
     if (!r.win) break; w++;
   }
-  const PRIZE = { 고을: 10, 지역: 80, 용봉: 800, 천하: 20000 };
-  if (w >= rounds) { say(P, `<b>${T.n}</b>에서 우승했다! 상금 ${money(PRIZE[kind] || 50)}과 함께 사방에서 예물이 들어왔다.`, 'big'); P.wealth += (PRIZE[kind] || 50) * 2; addFame(P, T.fameWin); P.flags.bigWin = true; P.events.push(`${P.age}세에 ${T.n}에서 우승했다`); addAch(P, T.n + ' 우승'); if (kind === '천하') P.flags.tianxiaWin = true; }
-  else if (w >= rounds - 1) { say(P, `${T.n}에서 입상했다. 상금 ${money(Math.round((PRIZE[kind] || 50) / 4))}을 받았다.`, 'big'); P.wealth += Math.round((PRIZE[kind] || 50) / 4); addFame(P, T.fameIn); addAch(P, T.n + ' 입상'); }
+  // 상금 눈금은 생업 한 해 벌이(data/careers.js income: 견습 5~12, 숙련 35, 이름난 장인 150, 큰 상단 1000)에 맞춘다
+  const PRIZE = { 고을: 30, 지역: 300, 용봉: 2000, 천하: 20000 };
+  const PURSE = { 고을: ['고을 유지들이 추렴한', '솜씨 좋은 장인의 한 해 벌이쯤 된다'], 지역: ['성의 큰 상단들이 내건', '이름난 장인이 두 해를 벌어야 모을 돈이다'], 용봉: ['무림맹이 내건', '큰 상단 행수의 두 해 벌이다'], 천하: ['천하 문파들이 모은', '작은 고을 하나가 한 해 동안 내는 세금만 하다'] }[kind] || ['', ''];
+  if (w >= rounds) { say(P, `<b>${T.n}</b>에서 우승했다! ${PURSE[0]} 상금 ${money(PRIZE[kind] || 50)}. ${PURSE[1]}. 사방에서 예물이 따로 들어왔다.`, 'big'); P.wealth += (PRIZE[kind] || 50) * 2; addFame(P, T.fameWin); P.flags.bigWin = true; P.events.push(`${P.age}세에 ${T.n}에서 우승했다`); addAch(P, T.n + ' 우승'); if (kind === '천하') P.flags.tianxiaWin = true; }
+  else if (w >= rounds - 1) { say(P, `${T.n}에서 입상했다. ${PURSE[0]} 상금에서 ${money(Math.round((PRIZE[kind] || 50) / 4))}을 받았다.`, 'big'); P.wealth += Math.round((PRIZE[kind] || 50) / 4); addFame(P, T.fameIn); addAch(P, T.n + ' 입상'); }
   P.trigger = Math.max(P.trigger, 1);
 }
 // 지역 무림대회는 성(省)마다 3년에 한 번, 성마다 해가 어긋난다
