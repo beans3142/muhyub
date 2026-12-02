@@ -31,7 +31,7 @@ F.raidOk = function (P, kind) {
 F.orgFits = function (f, role) {
   role = role || '';
   if (/떠돌이|늙은|길에서|노인|지나가던|행인|술 취한|취객/.test(role)) return false;
-  const rough = /산적|녹림|수적|수로채|수채|마적|채주|흑도|졸개|왈패|건달|방회/.test(role);
+  const rough = /산채|산적|녹림|수적|수로채|수채|마적|채주|흑도|졸개|왈패|건달|방회/.test(role);
   if (rough) return ['bandit', 'info'].includes(f.lad);
   if (['bandit', 'info'].includes(f.lad)) return /두목|졸개|무리|자객|살수|복면/.test(role);
   return true;
