@@ -7,7 +7,10 @@ const ctx = vm.createContext({ console, Set, localStorage: { getItem: () => null
 ctx.window = ctx;
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
-const run = s => vm.runInContext(s, ctx);
+// 옷 바리에이션 필터(~v1~v3 색, ~t1·t2 짙고 옅음, d 때)는 그림 고르기와 따로 검사한다
+const plain = x => typeof x === 'string' ? x.replace(/[~+](?:v\d|t\d|d)$/, '').replace(/[~+](?:v\d|t\d|d)$/, '') : x;
+const run = s => plain(vm.runInContext(s, ctx));
+const runRaw = s => vm.runInContext(s, ctx);
 const young = `{ age:16, sex:'m', member:{fid:'yaowang',rank:0}, realm:1, flags:{}, arts:[], wealth:60, origin:{wealth:1}, seed:42, traits:[] }`;
 assert.match(run(`portrait(${young})`), /^A1[34](?:_\d)?$/, '16세 약왕곡 입문제자는 55세 의원 대신 청년 평민 초상');
 assert.match(run(`portrait(Object.assign(${young}, {_face:{key:'2|0',id:'B27'}}))`), /^A1[34](?:_\d)?$/, '이전 저장 캐시의 노년 초상도 교정');
@@ -40,19 +43,53 @@ assert.equal(pc({ sex: 'f', apt: { 풍모: 80 } }), 'P_f3_2_civ', '풍모 80 여
 assert.equal(pc({ apt: { 풍모: 30 } }), 'P_m1_2_civ', '풍모 30은 하');
 assert.equal(pc({ member: { fid: 'kunlun', rank: 0 } }), 'P_m2_2_sect~kunlun', '곤륜 제자는 문파 무복에 곤륜 색');
 assert.equal(pc({ member: { fid: 'huashan', rank: 0 } }), 'P_m2_2_huashan', '화산은 전용 옷');
-// 특별 그림: 반로환동 > 세력 수장(부수장 포함) > 경국지색 > 소속 옷. 나이 단계와 상관없는 것은 P_…_x_…
-const spec = (o, want, why) => { if (fs.existsSync(path.join(root, 'art', 'chars', want + '.png'))) assert.equal(pc(o), want, why); else console.log('skip (no file):', want); };
+// 특별 그림: 반로환동 > 세력 수장(부수장 포함) > 소속 옷. 나이 단계와 상관없는 것은 P_…_x_…
+const artOn = id => fs.existsSync(path.join(root, 'art', 'chars', id.split('~')[0] + '.png'));
+// 경국지색 그림은 그 나이 단계 그림이 없으면 다른 단계 그림을 쓴다
+const spec = (o, want, why) => { if (/^P_fb\w_[23]_/.test(want) && !artOn(want)) want = want.replace(/^(P_fb\w)_([23])_/, (m, a, t) => `${a}_${5 - t}_`); if (fs.existsSync(path.join(root, 'art', 'chars', want.split('~')[0] + '.png'))) assert.equal(pc(o), want, why); else console.log('skip (no file):', want); };
 spec({ age: 90, flags: { rejuv: true } }, 'P_m2_x_rejuv', '반로환동');
 spec({ age: 50, member: { fid: 'demon', rank: 10 } }, 'P_m2_x_leader_demon', '천마신교 교주');
 spec({ age: 50, sex: 'f', member: { fid: 'demon', rank: 9 } }, 'P_f2_x_leader_demon', '부교주도 교주 그림');
 spec({ age: 45, member: { fid: 'league', rank: 8 } }, 'P_m2_x_leader_league', '무림맹주');
 spec({ age: 45, sex: 'f', member: { fid: 'sado', rank: 7 } }, 'P_f2_x_leader_sado', '사도련주');
-spec({ sex: 'f', traits: [{ n: '경국지색' }] }, 'P_f2_2_beauty', '경국지색');
-spec({ traits: [{ n: '경국지색' }], member: { fid: 'huashan', rank: 0 } }, 'P_m2_2_beauty', '경국지색은 소속 옷보다 앞');
+// 경국지색 남자, 서른다섯 넘은 여자는 풍모 상 얼굴
+spec({ apt: { 풍모: 40 }, traits: [{ n: '경국지색' }] }, 'P_m3_2_civ', '경국지색 남자는 풍모 상 얼굴');
+spec({ age: 60, sex: 'f', apt: { 풍모: 40 }, traits: [{ n: '경국지색' }] }, 'P_f3_4_civ', '경국지색 예순 여자는 풍모 상 얼굴');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }] }, 'P_fbE_3_civ~e_civ', '경국지색 마흔다섯 평민은 3단계 그림');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'demon', rank: 2 } }, 'P_fbA_2_ma', '3단계 그림이 없으면 2단계 그림');
+// 경국지색 여자 16~34세: 처지마다 다른 여섯 미인(A 마교, B 정파, C 사파, G 관부, D 방사, E 평민, F 기녀)
+const BF = { sex: 'f', traits: [{ n: '경국지색' }] };
+spec({ ...BF }, 'P_fbE_2_civ~e_civ', '경국지색 평민');
+spec({ ...BF, wealth: 0, origin: { wealth: 0 } }, 'P_fbE_2_civ~e_poor', '경국지색 하층민');
+spec({ ...BF, member: { fid: 'demon', rank: 2 } }, 'P_fbA_2_ma', '경국지색 마교');
+spec({ ...BF, member: { fid: 'huashan', rank: 2 } }, 'P_fbB_2_jeong~huashan', '경국지색 정파는 문파 색');
+spec({ ...BF, member: { fid: 'namgung', rank: 2 } }, 'P_fbB_2_jeong~jeong', '경국지색 정파 색 없는 곳');
+spec({ ...BF, member: { fid: 'sado', rank: 2 } }, 'P_fbC_2_sa', '경국지색 사파');
+spec({ ...BF, member: { fid: 'liushan', rank: 2 } }, 'P_fbG_2_gwan', '경국지색 관부');
+spec({ ...BF, career: 'geomancer' }, 'P_fbD_2_fangshi', '경국지색 방사(풍수가)');
+spec({ ...BF, origin: { id: 'taoistfam', wealth: 1 } }, 'P_fbD_2_fangshi', '경국지색 화거도사 집');
+spec({ ...BF, seed: 10, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '경국지색 기녀(seed 0번 색은 원래 색)');
+spec({ ...BF, seed: 7, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '경국지색 기녀 옷 색은 사람마다');
+spec({ ...BF, member: { fid: 'riyue', rank: 2 } }, 'P_fbA_2_ma~a_purple', '다른 마도 세력은 마교 옷 색을 바꾼다');
+spec({ ...BF, age: 12, origin: { id: 'shaman', wealth: 1 } }, 'P_fbK_1_kid~e_civ', '경국지색 평민 여자아이는 키 색 옷에 평민 색');
+spec({ ...BF, age: 12, origin: { wealth: 0 } }, 'P_fbK_1_kid~e_poor', '경국지색 가난한 집 여자아이');
+spec({ ...BF, age: 12, origin: { wealth: 3 } }, 'P_f3_1_rich', '경국지색 부잣집 여자아이는 부잣집 아이 그림');
+spec({ ...BF, age: 13, member: { fid: 'huashan', rank: 0 } }, 'P_fbK_1_kid~huashan', '경국지색 화산 어린 제자');
+spec({ ...BF, age: 13, member: { fid: 'demon', rank: 0 } }, 'P_fbK_1_kid~k_ma', '경국지색 마교 여자아이');
+spec({ ...BF, age: 12, origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbK_1_kid~k_gis', '경국지색 기루에서 난 여자아이');
+spec({ ...BF, seed: 10, wealth: 1500, origin: { wealth: 3 } }, 'P_fbE_3_rich', '경국지색 넉넉한 집은 비단옷(2단계 그림이 없으면 3단계)');
+spec({ ...BF, member: { fid: 'demon', rank: 10 } }, 'P_f2_x_leader_demon', '경국지색이어도 교주는 교주 그림');
+spec({ age: 12, apt: { 풍모: 30 }, traits: [{ n: '경국지색' }], origin: { wealth: 1 } }, 'P_m3_1_civ', '경국지색은 어려서부터 풍모 상 얼굴');
 assert.notEqual(pc({ member: { fid: 'demon', rank: 3 } }), 'P_m2_x_leader_demon', '평교도는 수장 그림이 아님');
+// 10~15세: 집안 형편·문파·세가로 다섯 가지
+spec({ age: 12, origin: { wealth: 0 } }, 'P_m2_1_poor', '가난한 집 아이');
+spec({ age: 12, origin: { wealth: 1 } }, 'P_m2_1_civ', '평민 집 아이');
+spec({ age: 12, sex: 'f', origin: { wealth: 3 } }, 'P_f2_1_rich', '부잣집 아이');
+spec({ age: 13, member: { fid: 'huashan', rank: 0 } }, 'P_m2_1_sect~huashan', '화산 어린 제자는 키 색 무복에 화산 색');
+spec({ age: 11, origin: { wealth: 4, f: 'namgung', rank: 1 } }, 'P_m2_1_clan', '세가 직계로 난 아이');
 assert.equal(pc({ member: { fid: 'jianke', rank: 0 } }), 'P_m2_2_sect', '색이 정해지지 않은 문파는 키 색 무복');
 assert.equal(pc({ sex: 'f', apt: { 풍모: 80 }, member: { fid: 'namgung', rank: 0 } }), 'P_f3_2_namgung', '남궁세가는 전용 옷');
-for (const [o, why] of [[{ member: { fid: 'shaolin', rank: 0 } }, '소림 승려'], [{ age: 40 }, '그림 없는 나이'], [{ career: 'merchant' }, '생업'], [{ wealth: 1500, origin: { wealth: 3 } }, '부자 옷'], [{ age: 12 }, '어린 시절']])
+for (const [o, why] of [[{ member: { fid: 'shaolin', rank: 0 } }, '소림 승려'], [{ age: 40 }, '그림 없는 나이'], [{ career: 'merchant' }, '생업'], [{ wealth: 1500, origin: { wealth: 3 } }, '부자 옷'], [{ age: 7 }, '열 살 아래']])
   assert(!pc(o).startsWith('P_'), `${why}는 NPC 규칙으로`);
 // 같은 단계 안에서 소속이 바뀌면 옷만 갈아입는다
 ctx.testP = Object.assign({ age: 22, sex: 'm', member: null, realm: 1, flags: {}, arts: [], wealth: 60, origin: { wealth: 1 }, seed: 7, traits: [], apt: { 풍모: 50 } });
@@ -63,4 +100,12 @@ assert.equal(run('portrait(testP)'), 'P_m2_2_wudang', '입문하면 무복으로
 assert.equal(run(`npcFace({name:'장삼봉', role:'이름난 고수', sex:'f', realm:8}, {age:25,origin:{wealth:1}})`), 'N10', '네임드는 만난 자리의 나이·성별과 상관없이 그 사람 그림');
 assert.equal(run(`npcFace({name:'아무개', role:'제자', sex:'f', realm:1, fid:'namgung', age:20}, {age:25,origin:{wealth:1}})`), 'C04f', '세가 여자 제자');
 assert.equal(pc({ age: 13, member: { fid: 'shaolin', rank: 0 } }), 'F_shaolin_0m', '열세 살 소림 입문제자');
+// 같은 그림을 쓰는 사람마다 옷 필터가 고정으로 붙는다
+const tags = new Set(); for (let k = 0; k < 40; k++) tags.add(runRaw(`varyTag('A14', 'n${k}')`)); assert.deepEqual([...tags].sort(), ['A14', 'A14~v1', 'A14~v2', 'A14~v3'], '평민 그림 색 바리에이션');
+assert.equal(runRaw("varyTag('A14', '김씨')"), runRaw("varyTag('A14', '김씨')"), '같은 사람은 같은 색');
+assert.match(runRaw("varyTag('F_gaibang_0m', 'x2')"), /^F_gaibang_0m(~t[12])?$/, '문파 그림은 짙고 옅음만');
+assert.equal(runRaw("varyTag('N10', 'x')"), 'N10', '이름난 사람은 그대로');
+assert.equal(runRaw("varyTag('P_m2_2_sect~kunlun', 'x')"), 'P_m2_2_sect~kunlun', '팔레트 그림은 그대로');
+ctx.testP = { age: 25, sex: 'm', member: null, realm: 1, flags: {}, arts: [], wealth: 0, origin: { wealth: 0 }, seed: 9, traits: [], apt: { 풍모: 50 } };
+assert.match(runRaw('portrait(testP)'), /^P_m2_2_civ[~+].*d$|^P_m2_2_civ~d$/, '빈털터리 어른 주인공은 평민 옷에 때');
 console.log('portrait checks passed (240 age/sex/faction/wealth assignments + regressions)');

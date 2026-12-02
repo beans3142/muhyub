@@ -1384,6 +1384,58 @@ window.PORTRAIT_META = {
   "age": 45,
   "sex": "m"
  },
+ "P_fbA_2_ma": {
+  "age": 24,
+  "sex": "f"
+ },
+ "P_fbB_2_jeong": {
+  "age": 24,
+  "sex": "f"
+ },
+ "P_fbC_3_sa": {
+  "age": 45,
+  "sex": "f"
+ },
+ "P_fbD_3_fangshi": {
+  "age": 45,
+  "sex": "f"
+ },
+ "P_fbE_3_civ": {
+  "age": 45,
+  "sex": "f"
+ },
+ "P_fbE_3_rich": {
+  "age": 45,
+  "sex": "f"
+ },
+ "P_fbF_2_gisaeng": {
+  "age": 24,
+  "sex": "f"
+ },
+ "P_fbG_2_gwan": {
+  "age": 24,
+  "sex": "f"
+ },
+ "P_fbK_1_kid": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f1_1_civ": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f1_1_poor": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f1_1_rich": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f1_1_sect": {
+  "age": 12,
+  "sex": "f"
+ },
  "P_f1_2_civ": {
   "age": 22,
   "sex": "f"
@@ -1396,8 +1448,20 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "f"
  },
- "P_f2_2_beauty": {
-  "age": 22,
+ "P_f2_1_civ": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f2_1_poor": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f2_1_rich": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f2_1_sect": {
+  "age": 12,
   "sex": "f"
  },
  "P_f2_2_civ": {
@@ -1448,6 +1512,26 @@ window.PORTRAIT_META = {
   "age": 30,
   "sex": "f"
  },
+ "P_f3_1_clan": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f3_1_civ": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f3_1_poor": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f3_1_rich": {
+  "age": 12,
+  "sex": "f"
+ },
+ "P_f3_1_sect": {
+  "age": 12,
+  "sex": "f"
+ },
  "P_f3_2_civ": {
   "age": 22,
   "sex": "f"
@@ -1459,6 +1543,26 @@ window.PORTRAIT_META = {
  "P_f3_2_sect": {
   "age": 22,
   "sex": "f"
+ },
+ "P_m1_1_clan": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m1_1_civ": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m1_1_poor": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m1_1_rich": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m1_1_sect": {
+  "age": 12,
+  "sex": "m"
  },
  "P_m1_2_civ": {
   "age": 22,
@@ -1472,8 +1576,20 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "m"
  },
- "P_m2_2_beauty": {
-  "age": 22,
+ "P_m2_1_clan": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m2_1_civ": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m2_1_rich": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m2_1_sect": {
+  "age": 12,
   "sex": "m"
  },
  "P_m2_2_civ": {
@@ -1522,6 +1638,26 @@ window.PORTRAIT_META = {
  },
  "P_m2_x_rejuv": {
   "age": 30,
+  "sex": "m"
+ },
+ "P_m3_1_clan": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m3_1_civ": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m3_1_poor": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m3_1_rich": {
+  "age": 12,
+  "sex": "m"
+ },
+ "P_m3_1_sect": {
+  "age": 12,
   "sex": "m"
  },
  "P_m3_2_civ": {

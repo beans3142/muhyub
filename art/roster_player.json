@@ -1,5 +1,96 @@
 [
  {
+  "id": "P_fbA_2_ma",
+  "ko": "주인공 여 경국지색 A(마교) · 마교 옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_A_ma.png"
+ },
+ {
+  "id": "P_fbB_2_jeong",
+  "ko": "주인공 여 경국지색 B(정파) · 정파 옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_B_jeong.png"
+ },
+ {
+  "id": "P_fbC_3_sa",
+  "ko": "주인공 여 경국지색 C(사파) · 사파 옷 · 35~54세",
+  "age": 45,
+  "sex": "female",
+  "src": "beauty_C3_sa.png"
+ },
+ {
+  "id": "P_fbD_3_fangshi",
+  "ko": "주인공 여 경국지색 D(방사) · 방사 옷 · 35~54세",
+  "age": 45,
+  "sex": "female",
+  "src": "beauty_D3_fangshi.png"
+ },
+ {
+  "id": "P_fbE_3_civ",
+  "ko": "주인공 여 경국지색 E(평민) · 평민 옷 · 35~54세",
+  "age": 45,
+  "sex": "female",
+  "src": "beauty_E3_civ.png"
+ },
+ {
+  "id": "P_fbE_3_rich",
+  "ko": "주인공 여 경국지색 E(평민) · 부잣집 비단옷 · 35~54세",
+  "age": 45,
+  "sex": "female",
+  "src": "beauty_E3_rich.png"
+ },
+ {
+  "id": "P_fbF_2_gisaeng",
+  "ko": "주인공 여 경국지색 F(기녀) · 기녀",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_F_gisaeng.png"
+ },
+ {
+  "id": "P_fbG_2_gwan",
+  "ko": "주인공 여 경국지색 G(관부) · 관복",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_G_gwan.png"
+ },
+ {
+  "id": "P_fbK_1_kid",
+  "ko": "주인공 여 경국지색 K(아이) · 열두 살 키 색 옷 · 10~15세",
+  "age": 12,
+  "sex": "female",
+  "src": "beauty_K1_kid.png"
+ },
+ {
+  "id": "P_f1_1_civ",
+  "ko": "주인공 여 풍모 하 · 평민 옷",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f1_12_commoner.png"
+ },
+ {
+  "id": "P_f1_1_poor",
+  "ko": "주인공 여 풍모 하 · 가난한 집 아이",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f1_12_poor.png"
+ },
+ {
+  "id": "P_f1_1_rich",
+  "ko": "주인공 여 풍모 하 · 부잣집 아이",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f1_12_rich.png"
+ },
+ {
+  "id": "P_f1_1_sect",
+  "ko": "주인공 여 풍모 하 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f1_12_sect_key.png"
+ },
+ {
   "id": "P_f1_2_civ",
   "ko": "주인공 여 풍모 하 · 평민 옷",
   "age": 22,
@@ -21,11 +112,32 @@
   "src": "player_f1_22_sect_key.png"
  },
  {
-  "id": "P_f2_2_beauty",
-  "ko": "주인공 여 풍모 중 · 경국지색",
-  "age": 22,
+  "id": "P_f2_1_civ",
+  "ko": "주인공 여 풍모 중 · 평민 옷",
+  "age": 12,
   "sex": "female",
-  "src": "player_f2_22_beauty.png"
+  "src": "player_f2_12_commoner.png"
+ },
+ {
+  "id": "P_f2_1_poor",
+  "ko": "주인공 여 풍모 중 · 가난한 집 아이",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f2_12_poor.png"
+ },
+ {
+  "id": "P_f2_1_rich",
+  "ko": "주인공 여 풍모 중 · 부잣집 아이",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f2_12_rich.png"
+ },
+ {
+  "id": "P_f2_1_sect",
+  "ko": "주인공 여 풍모 중 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f2_12_sect_key.png"
  },
  {
   "id": "P_f2_2_civ",
@@ -112,6 +224,41 @@
   "src": "player_f2_x_rejuv.png"
  },
  {
+  "id": "P_f3_1_clan",
+  "ko": "주인공 여 풍모 상 · 세가 자제",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f3_12_clan.png"
+ },
+ {
+  "id": "P_f3_1_civ",
+  "ko": "주인공 여 풍모 상 · 평민 옷",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f3_12_commoner.png"
+ },
+ {
+  "id": "P_f3_1_poor",
+  "ko": "주인공 여 풍모 상 · 가난한 집 아이",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f3_12_poor.png"
+ },
+ {
+  "id": "P_f3_1_rich",
+  "ko": "주인공 여 풍모 상 · 부잣집 아이",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f3_12_rich.png"
+ },
+ {
+  "id": "P_f3_1_sect",
+  "ko": "주인공 여 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 12,
+  "sex": "female",
+  "src": "player_f3_12_sect_key.png"
+ },
+ {
   "id": "P_f3_2_civ",
   "ko": "주인공 여 풍모 상 · 평민 옷",
   "age": 22,
@@ -131,6 +278,41 @@
   "age": 22,
   "sex": "female",
   "src": "player_f3_22_sect_key.png"
+ },
+ {
+  "id": "P_m1_1_clan",
+  "ko": "주인공 남 풍모 하 · 세가 자제",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m1_12_clan.png"
+ },
+ {
+  "id": "P_m1_1_civ",
+  "ko": "주인공 남 풍모 하 · 평민 옷",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m1_12_commoner.png"
+ },
+ {
+  "id": "P_m1_1_poor",
+  "ko": "주인공 남 풍모 하 · 가난한 집 아이",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m1_12_poor.png"
+ },
+ {
+  "id": "P_m1_1_rich",
+  "ko": "주인공 남 풍모 하 · 부잣집 아이",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m1_12_rich.png"
+ },
+ {
+  "id": "P_m1_1_sect",
+  "ko": "주인공 남 풍모 하 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m1_12_sect_key.png"
  },
  {
   "id": "P_m1_2_civ",
@@ -154,11 +336,32 @@
   "src": "player_m1_22_sect_key.png"
  },
  {
-  "id": "P_m2_2_beauty",
-  "ko": "주인공 남 풍모 중 · 경국지색",
-  "age": 22,
+  "id": "P_m2_1_clan",
+  "ko": "주인공 남 풍모 중 · 세가 자제",
+  "age": 12,
   "sex": "male",
-  "src": "player_m2_22_beauty.png"
+  "src": "player_m2_12_clan.png"
+ },
+ {
+  "id": "P_m2_1_civ",
+  "ko": "주인공 남 풍모 중 · 평민 옷",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m2_12_commoner.png"
+ },
+ {
+  "id": "P_m2_1_rich",
+  "ko": "주인공 남 풍모 중 · 부잣집 아이",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m2_12_rich.png"
+ },
+ {
+  "id": "P_m2_1_sect",
+  "ko": "주인공 남 풍모 중 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m2_12_sect_key.png"
  },
  {
   "id": "P_m2_2_civ",
@@ -243,6 +446,41 @@
   "age": 30,
   "sex": "male",
   "src": "player_m2_x_rejuv.png"
+ },
+ {
+  "id": "P_m3_1_clan",
+  "ko": "주인공 남 풍모 상 · 세가 자제",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m3_12_clan.png"
+ },
+ {
+  "id": "P_m3_1_civ",
+  "ko": "주인공 남 풍모 상 · 평민 옷",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m3_12_commoner.png"
+ },
+ {
+  "id": "P_m3_1_poor",
+  "ko": "주인공 남 풍모 상 · 가난한 집 아이",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m3_12_poor.png"
+ },
+ {
+  "id": "P_m3_1_rich",
+  "ko": "주인공 남 풍모 상 · 부잣집 아이",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m3_12_rich.png"
+ },
+ {
+  "id": "P_m3_1_sect",
+  "ko": "주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함)",
+  "age": 12,
+  "sex": "male",
+  "src": "player_m3_12_sect_key.png"
  },
  {
   "id": "P_m3_2_civ",
