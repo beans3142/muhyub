@@ -226,6 +226,8 @@ const LESSON = {
   // 제자가 나를 넘어섰을 때: 다정하면 기뻐하고, 도도하면 질투한다
   passed: { warm: ['이제 내가 짚어 줄 데가 별로 없구나. …오래 산 보람이 있다.'], cold: ['…가르칠 것이 없다.'], proud: ['…네 칼이 내 칼을 앞서는구나. 기분이 묘하다. 한동안 찾아오지 마라.'], shy: ['나, 나보다 낫구나. 이제 네가 날 가르쳐야겠다.'], tease: ['이제 내가 너한테 배워야겠다. 수업료는 술로 내마.'], plain: ['이제 내가 짚어 줄 데가 없다.'] },
 };
+LESSON.yielded = { warm: ['요즘은 내가 네 칼을 보며 배운다. 부끄러울 것도 없지.', '오늘 그 세 번째 수, 다시 한번 보여 줄 수 있겠느냐?'], cold: ['…', '…됐다. 네 칼이다.'], proud: ['…볼일 없다. 지나가던 길이다.', '비무 한 번 이겼다고 우쭐하지 마라. 나도 손을 놓고 있지는 않다.'], shy: ['그, 그날 일은… 미안했다.', '나, 나도 요즘 새벽마다 나온다.'], tease: ['오, 사부님 납시었네. 오늘은 무엇을 가르쳐 주시렵니까?', '그날 나 진짜 아팠다? 알지?'], plain: ['요즘은 지적할 데가 없구나.'] };
+LESSON.taughtBack = { warm: ['네가 일러 준 대로 해 보니 막혔던 데가 풀리더구나. 고맙다.', '나이 먹고 아랫사람에게 배우는 것도 나쁘지 않구나.'], cold: ['…그날 말한 것, 맞았다.', '…해 봤다. 된다.'], proud: ['…네 말이 맞았다고는 하지 않겠다. 다만 고쳐는 봤다.', '흥. 그 정도는 나도 알고 있었다.'], shy: ['그, 그날 일러 준 것… 정말 도움이 됐어.'], tease: ['선생님, 오늘 수업은 없습니까?'], plain: ['그날 일러 준 것, 쓸 만하더구나.'] };
 const NARR = ['{who}{이가} 수련을 지켜보다 말했다.', '{who}{이가} 내 칼을 멈춰 세웠다.', '{who}{이가} 팔짱을 낀 채 한참 보더니 입을 열었다.', '{who}{이가} 목검 끝으로 내 팔꿈치를 툭 쳤다.'];
 LIFE.lesson = function (P, n) {
   const i = I(); if (!n || !n.name || !P.arts || !P.arts.length) return null;
@@ -234,6 +236,8 @@ LIFE.lesson = function (P, n) {
   const T = k => TOPICS.find(t => t.k === k);
   const weakest = skip => TOPICS.filter(t => t.k !== skip).slice().sort((a, b) => i.baseOf(P, a.st) - i.baseOf(P, b.st))[Math.floor(P.R() * 2)];
   let key, t, line;
+  // 비무로 증명했거나 역으로 가르친 뒤로는 더 지적하지 않는다. 대신 그 사람만의 말이 남는다
+  if (m.yielded) { const Y = m.yielded === 'taught' ? LESSON.taughtBack : LESSON.yielded; line = pk(P, Y[tone] || Y.plain); m.c.lesson = (m.c.lesson || 0) + 1; return `${pk(P, ['{who}{이가} 내 수련을 멀찍이서 지켜보았다.', '{who}{이가} 연무장 가에 서 있었다.', '{who}{이가} 내 칼이 멈추기를 기다렸다가 다가왔다.']).replace('{who}{이가}', J(n.name, '이가'))} "${line}"`; }
   if (P.realm > (n.realm || 0) && (n.realm || 0) > 0) { line = pk(P, LESSON.passed[tone] || LESSON.passed.plain); if (tone === 'proud') n.jealous = P.year; m.c.lesson = (m.c.lesson || 0) + 1; return `${narr} "${line}"`; }
   if (!m.top) { t = weakest(); key = 'first'; m.top = { k: t.k, b: i.baseOf(P, t.st), n: 1 }; }
   else {
@@ -262,5 +266,37 @@ LIFE.friendTalk = function (P, f) {
   if (tone === 'warm') pool.push(`"밥은 먹고 다니냐."`);
   if (m.c.friend >= 5) pool.push(`"우리 이렇게 마신 게 몇 번째냐. 손가락으로 못 센다."`);
   return pool.length ? pk(P, pool) : '';
+};
+
+// ---------- 인연별 대사: 그 사람이 나와 어떤 사이인지, 그 사이에 무슨 일이 있었는지로 ----------
+// 사건 본문에 대사가 없을 때 아는 사람이 먼저 건네는 한마디. 관계(스승·제자·의형제·배우자·정인·맞수·원수·부모),
+// 처지(파문·공적 뒤 믿어 준 사람인지 돌아선 사람인지), 경지 차이, 성정, 몇 번째 보는지로 고른다
+const BT = {
+  스승: { first: ['왔느냐.', '얼굴이 좋아졌구나.', '밥은 먹고 다니느냐.'], again: ['또 무슨 일로 왔느냐. …아니다, 앉아라.', '네가 오는 날은 차를 한 잔 더 우린다.'], above: ['이제는 네가 나보다 멀리 보겠구나.', '네 소문은 듣고 있다. 나보다 낫다더구나.'] },
+  제자: { first: ['사부님!', '사부님, 오셨습니까.'], again: ['사부님, 지난번에 일러 주신 것 아직 붙들고 있습니다.', '사부님 오시는 날만 손꼽았습니다.'], above: ['사부님… 이제 제가 한 수 위라는 말이 돕니다. 송구합니다.'] },
+  의형제: { first: ['형님!', '아우야, 여기다!'], again: ['죽은 줄 알았다. 살아 있었구나.', '같은 날 죽자고 했지. 아직은 아니다.'], above: [] },
+  배우자: { first: ['왔어요?', '늦었네요. 국 데워 놨어요.'], again: ['이번엔 얼마나 있다 가요?', '다친 데는 없어요? 보여 줘요.'], above: [] },
+  정인: { first: ['…보고 싶었어요.', '왔네요. 진짜 왔네.'], again: ['이번에는 좀 오래 있다 가요.', '또 떠날 거죠. 알아요.'], above: [] },
+  맞수: { first: ['너로구나.', '마침 잘 만났다.'], again: ['또 보는구나. 이번엔 내가 이긴다.', '네 칼이 그새 달라졌다는 소문이 있더군.'], above: ['…또 한 걸음 앞서 갔구나. 기다려라.'] },
+  원수: { first: ['…네 얼굴을 여기서 보다니.'], again: ['아직 살아 있었구나.', '그날 일, 나는 하루도 잊은 적 없다.'], above: [] },
+  아버지: { first: ['왔느냐.', '…들어와라.'], again: ['네 어미가 매일 문밖을 내다본다.', '밥상은 차려 놨다.'], above: [] },
+  어머니: { first: ['아이고, 내 새끼.', '얼굴이 반쪽이 됐구나.'], again: ['이번엔 며칠이라도 있다 가라.', '또 다쳤구나. 숨기지 마라.'], above: [] },
+  형제자매: { first: ['왔냐.', '야, 너 소식 좀 전하고 살아라.'], again: ['또 왔냐. 이번엔 무슨 사고 쳤냐.'], above: [] },
+};
+const CUT_T = { trust: ['남들이 뭐라든 나는 안다.', '…사람 눈이 있다. 짧게 하자.', '몸은 괜찮으냐. 그것만 묻자.'], cold: ['…할 말 없다.', '아는 척하지 마라.', '…그냥 지나가라.'], hostile: ['네가 감히 내 앞에 얼굴을 들이미느냐.', '사문의 수치가 여기 있었구나.', '다시 보면 그때는 칼이다.'], disown: ['나는 너 같은 자식을 둔 적이 없다.', '…남이다. 그렇게 알아라.'] };
+const BT_ORDER = ['배우자', '정인', '어머니', '아버지', '스승', '제자', '의형제', '형제자매', '맞수', '원수'];
+LIFE.bondTalk = function (P, n) {
+  if (!n || !n.name || n.alive === false) return '';
+  const m = mem(n), rel = BT_ORDER.find(r => (n.rels || []).includes(r));
+  let line = '';
+  if (n.cut) line = pk(P, CUT_T[n.cut.m] || CUT_T.cold);
+  else if (rel) {
+    const B = BT[rel], t = m.c.bond || 0, above = P.realm > (n.realm || 0) && (n.realm || 0) > 0 && B.above.length;
+    line = pk(P, above && P.R() < 0.5 ? B.above : t && B.again.length ? B.again : B.first);
+    if (rel === '스승' && n.jealous && P.year - n.jealous < 6) line = pk(P, ['…요즘 네 이름이 자주 들리더구나.', '바쁜 사람이 여기까지 웬일이냐.']);
+  } else if ((n.bond || 0) >= 30) line = pk(P, m.c.bond ? ['또 보는구려. 반갑소.', '요즘도 칼은 놓지 않았소?'] : ['오랜만이오.', '여기서 다 보는구려.']);
+  else return '';
+  m.c.bond = (m.c.bond || 0) + 1;
+  return line ? `${I().J(n.name, '이가')} ${pk(P, ['먼저 말을 건넸다.', '나를 보고 말했다.', '입을 열었다.'])} "${line}"` : '';
 };
 })();

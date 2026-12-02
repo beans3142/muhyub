@@ -224,9 +224,92 @@ function* wantedYear(P) {
   else if (ch === 2) { const far = i.nearPlace(P, 200); if (far) i.moveTo(P, far); i.say(P, `밤을 틈타 ${i.atText(P)}까지 내려갔다. 이곳 관아는 아직 내 얼굴을 모른다.`, 'muted'); }
   else { const g = i.makeNpc(P, '관군 장수', [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); g.men = 8 + Math.floor(P.R() * 12); const r = yield* i.fightAsk(P, g, '관군', { lethal: true, forced: true }); if (!P.alive) return; P.wanted = Math.max(P.wanted || 0, P.year + 3); if (r && r.win) { i.addFame(P, 80, 'infamy'); i.say(P, '관군을 흩어 놓았다. 방에 적힌 현상금이 두 배가 되었다.', 'ng'); } }
 }
+
+// ---------- 나보다 약한 스승·사형이 나를 지적할 때 ----------
+// 고개를 숙이고 듣거나, 비무로 보여 주거나(이기면 다시는 지적하지 않는다), 역으로 한 수 일러 준다.
+// 다정한 사람은 기뻐하고, 도도한 사람은 이겨도 앙금이 남는다. 지면 내가 아직 모자랐던 것이다
+const WEAKER = (P, n) => (n.realm || 0) < P.realm || ((n.realm || 0) === P.realm && (n.stage || 0) < (P.stage || 0));
+TI.seniorAsk = function* (P, n, who) {
+  const i = I(), J = i.J, m = n.tk || (n.tk = { c: {}, top: null }), tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain';
+  if (m.yielded) return false;
+  const T = ['손목이 뜬다', '왼발이 반 박자 늦다', '허리가 높다', '초식 중간에 숨이 끊긴다', '눈이 칼끝만 쫓는다'][Math.floor(P.R() * 5)];
+  const knows = (n.realm || 0) >= P.realm - 1 && who === '스승';
+  const lead = who === '스승'
+    ? `스승 ${J(n.name, '이가')} 수련을 지켜보다 내 칼을 멈춰 세웠다. "${T}." ${knows ? '스승도 알고 있을 것이다. 내 경지가 이미 스승을 넘었다는 것을. 그래도 스승은 늘 하던 대로 짚었다.' : '스승은 내 경지가 이미 자신을 넘었다는 것을 모르는 눈치다.'}`
+    : `${who} ${J(n.name, '이가')} 사제들 앞에서 내 칼을 멈춰 세웠다. "${T}. 그래서야 어디 가서 ${n.org || '사문'} 이름을 대겠냐." 다들 이쪽을 본다. ${J(n.name, '은는')} 아직 내가 자기보다 위라는 것을 모른다.`;
+  const opts = [['고개를 숙이고 듣는다', '사이는 그대로다'], ['비무로 보여 준다', '이기면 다시는 지적하지 않는다. 도도한 사람이면 앙금이 남을 수 있다'], ['역으로 한 수 일러 준다', '이해. 받아들이면 사이가 깊어진다. 자존심을 건드릴 수도 있다']];
+  const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: who === '스승' ? '스승의 지적' : '손윗사람의 지적', text: lead, who: n, options: opts };
+  i.say(P, lead, 'bond'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
+  if (ch === 0) {
+    n.bond = (n.bond || 0) + 3;
+    i.say(P, pk(P, who === '스승' ? ['"예." 고개를 숙였다. 스승이 짚은 자리를 백 번 다시 그었다. 넘어선 뒤에도 스승은 스승이다.', '묵묵히 들었다. 스승의 손이 떨리는 것이 보였다. 늙으셨다.'] : ['"예, 사형." 그렇게만 답했다. 굳이 드러낼 까닭이 없었다.', '듣는 척하고 넘겼다. 사제 하나가 나를 이상하다는 듯 보았다.']), 'muted');
+    return true;
+  }
+  if (ch === 1) {
+    i.say(P, who === '스승' ? '"한 수 청하겠습니다." 스승의 눈썹이 꿈틀했다.' : `"그럼 한 수 겨뤄 보시지요, ${who}." 연무장이 조용해졌다.`, 'act');
+    const r = yield* i.fightAsk(P, n, who === '스승' ? '스승과의 비무' : '사형과의 비무', { spar: true }); if (!P.alive) return true;
+    if (r && r.win) {
+      m.yielded = 'won';
+      const W = { warm: who === '스승' ? '스승이 목검을 내려놓고 한참 웃었다. "언제 이렇게 컸느냐. …이제 내가 짚을 것이 없구나."' : `${J(n.name, '이가')} 머쓱하게 웃었다. "내가 눈이 어두웠다. 미안하다."`,
+        proud: `${J(n.name, '은는')} 아무 말 없이 돌아섰다. 그 뒤로 나를 지적하지 않았다. 대신 나를 보지도 않았다.`,
+        cold: `${J(n.name, '이가')} 짧게 고개를 끄덕였다. "…알았다." 그것으로 끝이었다.`,
+        shy: `${J(n.name, '이가')} 얼굴을 붉혔다. "나, 나는 몰랐어. 미안해."`, tease: `${J(n.name, '이가')} 바닥에 주저앉아 웃었다. "알았다, 알았어. 다음부턴 네가 나 좀 봐줘라."` };
+      i.say(P, W[tone] || W.cold, tone === 'proud' ? 'ng' : 'ok');
+      if (tone === 'proud') { n.jealous = P.year; n.bond = (n.bond || 0) - 12; } else n.bond = (n.bond || 0) + 6;
+      if (who !== '스승') i.addFame(P, 20);
+    } else { n.bond = (n.bond || 0) + 2; i.say(P, who === '스승' ? '스승의 목검이 내 손목을 쳤다. "경지가 높다고 다 아는 것은 아니다." 할 말이 없었다.' : `${J(n.name, '이가')} 코웃음을 쳤다. "그래서 내가 짚어 준 거다." 사제들 앞에서 고개를 들 수 없었다.`, 'ng'); }
+    return true;
+  }
+  const ok = i.check(P, '이해', 50, (i.baseOf(P, '성품') - 50) / 3).ok;
+  if (ok && tone !== 'proud') { m.yielded = 'taught'; n.bond = (n.bond || 0) + 10; n.stage = Math.min(2, (n.stage || 0) + 1);
+    i.say(P, who === '스승' ? `"스승님, 제가 요즘 깨친 것이 있습니다." 조심스레 꺼낸 말을 스승이 끝까지 들었다. 이튿날 새벽 연무장에서 스승이 그 자리를 혼자 몇 번이고 긋고 있었다. "…네 말이 맞다."` : `"사형, 그 자리는 이렇게 하면 어떻습니까." ${J(n.name, '이가')} 처음엔 얼굴을 찌푸렸다가, 따라 해 보고는 말이 없어졌다. 며칠 뒤 술병을 들고 찾아왔다.`, 'ok'); }
+  else if (ok) { m.yielded = 'taught'; n.jealous = P.year; n.bond = (n.bond || 0) - 8; i.say(P, `말은 맞았다. ${n.name}도 안다. 그래서 더 얼굴이 굳었다. "…네가 나를 가르쳐?" 그 뒤로 나를 지적하지 않았지만, 웃는 얼굴도 보여 주지 않았다.`, 'ng'); }
+  else { n.bond = (n.bond || 0) - 5; i.say(P, '말이 꼬였다. 머릿속에서는 분명했는데 입으로 나오니 엉뚱한 소리였다. 비웃음만 샀다.', 'ng'); }
+  return true;
+};
+function* seniorYear(P) {
+  if (!P.member || P.age < 15 || P.R() >= 0.25) return;
+  const l = P.bonds.filter(n => n.alive !== false && !n.cut && n.fid === P.member.fid && (n.rels || []).some(r => ['사형', '사저'].includes(r)) && WEAKER(P, n) && !(n.tk && n.tk.yielded));
+  if (!l.length) return;
+  const n = pk(P, l); yield* TI.seniorAsk(P, n, (n.rels || []).includes('사저') ? '사저' : '사형');
+}
+TI.weaker = WEAKER;
+
+// ---------- 인연 정보를 산문으로 ----------
+// 목록은 이름·나이·하는 일·사는 곳·아는 정도만. 나머지는 아는 만큼 문장으로 풀어 쓴다
+const kk = n => (n.family || (n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) ? Math.max(n.know || 1, 4) : (n.know || 1);
+LIFE.npcProse = function (P, n) {
+  const i = I(), J = i.J, rows = LIFE.npcInfo(P, n), g = k => (rows.find(r => r[0] === k) || [])[1];
+  const known = v => v && v !== UNK;
+  const list = [['나이', g('나이')], ['하는 일', g('하는 일')], ['사는 곳', g('사는 곳')]].filter(r => known(r[1]));
+  const nm = n.name, out = [];
+  if (known(g('출신'))) out.push(`${J(nm, '은는')} ${g('출신')} 출신이다.`);
+  if (known(g('성정'))) out.push(`성정은 ${g('성정').replace(/다$/, '고')}, ${known(g('좋아하는 것')) ? `${J(g('좋아하는 것'), '을를')} 좋아한다` : '무엇을 좋아하는지는 아직 모른다'}${known(g('싫어하는 것')) ? `. ${J(g('싫어하는 것'), '이라')}면 질색한다` : ''}.`);
+  if (known(g('무재'))) out.push(`무공으로 보면 ${g('무재').replace(/다\. /, '다. ')}${/\.$/.test(g('무재')) ? '' : '.'}`);
+  if (known(g('경지'))) out.push(`경지는 ${J(g('경지'), '으로')} 보인다.`);
+  if (known(g('사연'))) out.push(g('사연'));
+  if (g('숨은 사정')) out.push(`남모르는 사정이 있다. ${g('숨은 사정')}`);
+  if (g('속내')) out.push(`속으로는 ${g('속내')}`.replace(/\.?$/, '.'));
+  if (known(g('나를 대하는 마음'))) out.push(`${g('나를 대하는 마음')}.`);
+  { const m = n.tk; if (m) { const t = [];
+    if (m.wins && m.wins[0] + m.wins[1]) t.push(`칼을 맞댄 것이 ${m.wins[0] + m.wins[1]}번, 그 가운데 내가 ${m.wins[0]}번 이겼다`);
+    if (m.yielded === 'won') t.push('비무로 내 실력을 보인 뒤로는 나를 지적하지 않는다');
+    else if (m.yielded === 'taught') t.push('내가 한 수 일러 준 뒤로 나를 대하는 눈이 달라졌다');
+    else if (m.top) t.push(`요즘은 내 ${m.top.k}을 짚어 준다${m.top.n >= 2 ? `. 벌써 ${m.top.n}번째다` : ''}`.replace(/(손목|발|숨|눈|허리|마음|수)을/, (a, w) => J(w, '을를')));
+    if (m.fixed) t.push(`지금까지 고쳐 준 버릇이 ${m.fixed}가지다`);
+    if (m.c && m.c.friend >= 2) t.push(`함께 기울인 술잔이 ${m.c.friend}번이다`);
+    if (t.length) out.push(t.join('. ') + '.'); } }
+  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); return mm ? `${mm[1]}세 때의 「${mm[2]}」` : null; }).filter(Boolean); if (kk(n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
+  const unknown = ['출신', '성정', '좋아하는 것', '무재'].filter(k => !known(g(k))).length;
+  if (unknown >= 3) out.push('그 밖의 것은 아직 잘 모른다. 더 가까워지거나 함께 지내다 보면 보일 것이다.');
+  else if (unknown) out.push('아직 모르는 것도 있다.');
+  return { list, prose: out.join(' ').replace(/\.\./g, '.') };
+};
+
 TI.year = function* (P) {
   knowYear(P);
   yield* cutYear(P); if (!P.alive) return;
+  yield* seniorYear(P); if (!P.alive) return;
   if (P.flags.gongjeok) { yield* outlawYear(P); if (!P.alive) return; }
   else if ((P.wanted || 0) > P.year) { yield* wantedYear(P); }
 };
