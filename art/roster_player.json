@@ -21,11 +21,32 @@
   "src": "player_f1_22_sect_key.png"
  },
  {
+  "id": "P_f2_2_beauty",
+  "ko": "주인공 여 풍모 중 · 경국지색",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_beauty.png"
+ },
+ {
   "id": "P_f2_2_civ",
   "ko": "주인공 여 풍모 중 · 평민 옷",
   "age": 22,
   "sex": "female",
   "src": "player_f2_22_commoner.png"
+ },
+ {
+  "id": "P_f2_2_huashan",
+  "ko": "주인공 여 풍모 중 · 화산파",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_huashan.png"
+ },
+ {
+  "id": "P_f2_2_murong",
+  "ko": "주인공 여 풍모 중 · 모용세가",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_murong.png"
  },
  {
   "id": "P_f2_2_namgung",
@@ -35,11 +56,60 @@
   "src": "player_f2_22_namgung.png"
  },
  {
+  "id": "P_f2_2_peng",
+  "ko": "주인공 여 풍모 중 · 하북팽가",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_peng.png"
+ },
+ {
   "id": "P_f2_2_sect",
   "ko": "주인공 여 풍모 중 · 문파 무복(키 색, 세력 색으로 칠함)",
   "age": 22,
   "sex": "female",
   "src": "player_f2_22_sect_key.png"
+ },
+ {
+  "id": "P_f2_2_wudang",
+  "ko": "주인공 여 풍모 중 · 무당파",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_wudang.png"
+ },
+ {
+  "id": "P_f2_2_zhuge",
+  "ko": "주인공 여 풍모 중 · 제갈세가",
+  "age": 22,
+  "sex": "female",
+  "src": "player_f2_22_zhuge.png"
+ },
+ {
+  "id": "P_f2_x_leader_demon",
+  "ko": "주인공 여 풍모 중 · 마교 교주·부교주",
+  "age": 30,
+  "sex": "female",
+  "src": "player_f2_x_leader_demon.png"
+ },
+ {
+  "id": "P_f2_x_leader_league",
+  "ko": "주인공 여 풍모 중 · 무림맹 맹주·부맹주",
+  "age": 30,
+  "sex": "female",
+  "src": "player_f2_x_leader_league.png"
+ },
+ {
+  "id": "P_f2_x_leader_sado",
+  "ko": "주인공 여 풍모 중 · 사도련주",
+  "age": 30,
+  "sex": "female",
+  "src": "player_f2_x_leader_sado.png"
+ },
+ {
+  "id": "P_f2_x_rejuv",
+  "ko": "주인공 여 풍모 중 · 반로환동",
+  "age": 30,
+  "sex": "female",
+  "src": "player_f2_x_rejuv.png"
  },
  {
   "id": "P_f3_2_civ",
@@ -84,11 +154,32 @@
   "src": "player_m1_22_sect_key.png"
  },
  {
+  "id": "P_m2_2_beauty",
+  "ko": "주인공 남 풍모 중 · 경국지색",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_beauty.png"
+ },
+ {
   "id": "P_m2_2_civ",
   "ko": "주인공 남 풍모 중 · 평민 옷",
   "age": 22,
   "sex": "male",
   "src": "player_m2_22_commoner.png"
+ },
+ {
+  "id": "P_m2_2_huashan",
+  "ko": "주인공 남 풍모 중 · 화산파",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_huashan.png"
+ },
+ {
+  "id": "P_m2_2_murong",
+  "ko": "주인공 남 풍모 중 · 모용세가",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_murong.png"
  },
  {
   "id": "P_m2_2_namgung",
@@ -98,11 +189,60 @@
   "src": "player_m2_22_namgung.png"
  },
  {
+  "id": "P_m2_2_peng",
+  "ko": "주인공 남 풍모 중 · 하북팽가",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_peng.png"
+ },
+ {
   "id": "P_m2_2_sect",
   "ko": "주인공 남 풍모 중 · 문파 무복(키 색, 세력 색으로 칠함)",
   "age": 22,
   "sex": "male",
   "src": "player_m2_22_sect_key.png"
+ },
+ {
+  "id": "P_m2_2_wudang",
+  "ko": "주인공 남 풍모 중 · 무당파",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_wudang.png"
+ },
+ {
+  "id": "P_m2_2_zhuge",
+  "ko": "주인공 남 풍모 중 · 제갈세가",
+  "age": 22,
+  "sex": "male",
+  "src": "player_m2_22_zhuge.png"
+ },
+ {
+  "id": "P_m2_x_leader_demon",
+  "ko": "주인공 남 풍모 중 · 마교 교주·부교주",
+  "age": 30,
+  "sex": "male",
+  "src": "player_m2_x_leader_demon.png"
+ },
+ {
+  "id": "P_m2_x_leader_league",
+  "ko": "주인공 남 풍모 중 · 무림맹 맹주·부맹주",
+  "age": 30,
+  "sex": "male",
+  "src": "player_m2_x_leader_league.png"
+ },
+ {
+  "id": "P_m2_x_leader_sado",
+  "ko": "주인공 남 풍모 중 · 사도련주",
+  "age": 30,
+  "sex": "male",
+  "src": "player_m2_x_leader_sado.png"
+ },
+ {
+  "id": "P_m2_x_rejuv",
+  "ko": "주인공 남 풍모 중 · 반로환동",
+  "age": 30,
+  "sex": "male",
+  "src": "player_m2_x_rejuv.png"
  },
  {
   "id": "P_m3_2_civ",

@@ -38,7 +38,18 @@ const pc = (o) => { ctx.testP = Object.assign({ age: 22, sex: 'm', member: null,
 assert.equal(pc({}), 'P_m2_2_civ', '22세 평범한 남자 평민');
 assert.equal(pc({ sex: 'f', apt: { 풍모: 80 } }), 'P_f3_2_civ', '풍모 80 여자는 상');
 assert.equal(pc({ apt: { 풍모: 30 } }), 'P_m1_2_civ', '풍모 30은 하');
-assert.equal(pc({ member: { fid: 'huashan', rank: 0 } }), 'P_m2_2_sect~huashan', '화산 제자는 문파 무복에 화산 색');
+assert.equal(pc({ member: { fid: 'kunlun', rank: 0 } }), 'P_m2_2_sect~kunlun', '곤륜 제자는 문파 무복에 곤륜 색');
+assert.equal(pc({ member: { fid: 'huashan', rank: 0 } }), 'P_m2_2_huashan', '화산은 전용 옷');
+// 특별 그림: 반로환동 > 세력 수장(부수장 포함) > 경국지색 > 소속 옷. 나이 단계와 상관없는 것은 P_…_x_…
+const spec = (o, want, why) => { if (fs.existsSync(path.join(root, 'art', 'chars', want + '.png'))) assert.equal(pc(o), want, why); else console.log('skip (no file):', want); };
+spec({ age: 90, flags: { rejuv: true } }, 'P_m2_x_rejuv', '반로환동');
+spec({ age: 50, member: { fid: 'demon', rank: 10 } }, 'P_m2_x_leader_demon', '천마신교 교주');
+spec({ age: 50, sex: 'f', member: { fid: 'demon', rank: 9 } }, 'P_f2_x_leader_demon', '부교주도 교주 그림');
+spec({ age: 45, member: { fid: 'league', rank: 8 } }, 'P_m2_x_leader_league', '무림맹주');
+spec({ age: 45, sex: 'f', member: { fid: 'sado', rank: 7 } }, 'P_f2_x_leader_sado', '사도련주');
+spec({ sex: 'f', traits: [{ n: '경국지색' }] }, 'P_f2_2_beauty', '경국지색');
+spec({ traits: [{ n: '경국지색' }], member: { fid: 'huashan', rank: 0 } }, 'P_m2_2_beauty', '경국지색은 소속 옷보다 앞');
+assert.notEqual(pc({ member: { fid: 'demon', rank: 3 } }), 'P_m2_x_leader_demon', '평교도는 수장 그림이 아님');
 assert.equal(pc({ member: { fid: 'jianke', rank: 0 } }), 'P_m2_2_sect', '색이 정해지지 않은 문파는 키 색 무복');
 assert.equal(pc({ sex: 'f', apt: { 풍모: 80 }, member: { fid: 'namgung', rank: 0 } }), 'P_f3_2_namgung', '남궁세가는 전용 옷');
 for (const [o, why] of [[{ member: { fid: 'shaolin', rank: 0 } }, '소림 승려'], [{ age: 40 }, '그림 없는 나이'], [{ career: 'merchant' }, '생업'], [{ wealth: 1500, origin: { wealth: 3 } }, '부자 옷'], [{ age: 12 }, '어린 시절']])
@@ -47,5 +58,9 @@ for (const [o, why] of [[{ member: { fid: 'shaolin', rank: 0 } }, '소림 승려
 ctx.testP = Object.assign({ age: 22, sex: 'm', member: null, realm: 1, flags: {}, arts: [], wealth: 60, origin: { wealth: 1 }, seed: 7, traits: [], apt: { 풍모: 50 } });
 assert.equal(run('portrait(testP)'), 'P_m2_2_civ');
 run("testP.member = {fid:'wudang', rank:0}");
-assert.equal(run('portrait(testP)'), 'P_m2_2_sect~wudang', '입문하면 무복으로');
+assert.equal(run('portrait(testP)'), 'P_m2_2_wudang', '입문하면 무복으로');
+// 만들어 둔 초상은 모두 어느 처지에선가 쓰인다(안 쓰이는 그림이 없게): 나이를 따로 두지 않은 네임드, 세가 여자 제자, 어린 소림 제자
+assert.equal(run(`npcFace({name:'장삼봉', role:'이름난 고수', sex:'f', realm:8}, {age:25,origin:{wealth:1}})`), 'N10', '네임드는 만난 자리의 나이·성별과 상관없이 그 사람 그림');
+assert.equal(run(`npcFace({name:'아무개', role:'제자', sex:'f', realm:1, fid:'namgung', age:20}, {age:25,origin:{wealth:1}})`), 'C04f', '세가 여자 제자');
+assert.equal(pc({ age: 13, member: { fid: 'shaolin', rank: 0 } }), 'F_shaolin_0m', '열세 살 소림 입문제자');
 console.log('portrait checks passed (240 age/sex/faction/wealth assignments + regressions)');

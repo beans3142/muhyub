@@ -1396,7 +1396,19 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "f"
  },
+ "P_f2_2_beauty": {
+  "age": 22,
+  "sex": "f"
+ },
  "P_f2_2_civ": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f2_2_huashan": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f2_2_murong": {
   "age": 22,
   "sex": "f"
  },
@@ -1404,8 +1416,36 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "f"
  },
+ "P_f2_2_peng": {
+  "age": 22,
+  "sex": "f"
+ },
  "P_f2_2_sect": {
   "age": 22,
+  "sex": "f"
+ },
+ "P_f2_2_wudang": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f2_2_zhuge": {
+  "age": 22,
+  "sex": "f"
+ },
+ "P_f2_x_leader_demon": {
+  "age": 30,
+  "sex": "f"
+ },
+ "P_f2_x_leader_league": {
+  "age": 30,
+  "sex": "f"
+ },
+ "P_f2_x_leader_sado": {
+  "age": 30,
+  "sex": "f"
+ },
+ "P_f2_x_rejuv": {
+  "age": 30,
   "sex": "f"
  },
  "P_f3_2_civ": {
@@ -1432,7 +1472,19 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "m"
  },
+ "P_m2_2_beauty": {
+  "age": 22,
+  "sex": "m"
+ },
  "P_m2_2_civ": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m2_2_huashan": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m2_2_murong": {
   "age": 22,
   "sex": "m"
  },
@@ -1440,8 +1492,36 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "m"
  },
+ "P_m2_2_peng": {
+  "age": 22,
+  "sex": "m"
+ },
  "P_m2_2_sect": {
   "age": 22,
+  "sex": "m"
+ },
+ "P_m2_2_wudang": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m2_2_zhuge": {
+  "age": 22,
+  "sex": "m"
+ },
+ "P_m2_x_leader_demon": {
+  "age": 30,
+  "sex": "m"
+ },
+ "P_m2_x_leader_league": {
+  "age": 30,
+  "sex": "m"
+ },
+ "P_m2_x_leader_sado": {
+  "age": 30,
+  "sex": "m"
+ },
+ "P_m2_x_rejuv": {
+  "age": 30,
   "sex": "m"
  },
  "P_m3_2_civ": {

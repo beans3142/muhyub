@@ -3,7 +3,7 @@ const L = LIFE; L.init();
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const R = L.REALMS, GORDER = ['神', '天', '地', '玄', '黃'];
+const R = L.REALMS, GORDER = ['천품', '극품', '상품', '중품', '하품', '범품'];
 const yr = y => (y < 0 ? '기원전 ' + -y : y) + '년';
 
 // ---------- 기록 ----------
@@ -11,6 +11,8 @@ const KEY = 'gangho_v3';
 const old = JSON.parse(localStorage.getItem('gangho_v2') || '{}');
 const rec = Object.assign({ lives: 0, endings: {}, achs: {}, origins: [], traits: [], legends: [], on: {}, pick: {} }, old.endings ? { lives: old.lives || 0, endings: old.endings, achs: old.achs || {}, origins: old.origins || [], traits: old.traits || [] } : {}, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(rec));
+// 엔딩 등급을 天地玄黃에서 품으로 바꿨다(2026-12-02). 예전 기록도 품으로 읽는다
+{ const OLD_G = { 神: '천품', 天: '극품', 地: '상품', 玄: '중품', 黃: '하품' }; for (const [n, e] of Object.entries(rec.endings)) if (OLD_G[e.g]) e.g = n === '범부의 일생' ? '범품' : OLD_G[e.g]; }
 const endCount = () => Object.values(rec.endings).reduce((a, e) => a + e.c, 0);
 const endKinds = g => Object.values(rec.endings).filter(e => !g || g.includes(e.g)).length;
 const has = n => !!rec.achs[n];
@@ -47,9 +49,9 @@ const UNLOCKS = [
     { open: () => !!rec.endings['장로'], why: '장로로 생을 마치면', d: '이름난 문파·세가 집안에서 태어나기 쉽다', set: o => { o.noble = true; } },
     { open: () => has('수장의 자리'), why: '세력의 수장이 되면', d: '세가 직계로 태어나기 쉽다', set: o => { o.noble = true; o.nobleMain = true; } }]),
   G_('gift', '특성 운', [
-    { open: () => endKinds(['玄', '地', '天', '神']) >= 1, why: '玄 이상으로 생을 마치면', d: '큰 특성이 두 배 잘 나온다', set: o => { o.traitMul = 2; } },
-    { open: () => endKinds(['地', '天', '神']) >= 3, why: '地 이상의 끝을 세 가지 보면', d: '큰 특성이 두 배 잘 나오고, 한 번 더 굴린다', set: o => { o.traitMul = 2; o.extraBig = true; } },
-    { open: () => endKinds(['天', '神']) >= 1, why: '天 이상으로 생을 마치면', d: '큰 특성이 다섯 배 잘 나오고, 한 번 더 굴린다', set: o => { o.traitMul = 5; o.extraBig = true; } }]),
+    { open: () => endKinds(['중품', '상품', '극품', '천품']) >= 1, why: '중품 이상으로 생을 마치면', d: '큰 특성이 두 배 잘 나온다', set: o => { o.traitMul = 2; } },
+    { open: () => endKinds(['상품', '극품', '천품']) >= 3, why: '상품 이상의 끝을 세 가지 보면', d: '큰 특성이 두 배 잘 나오고, 한 번 더 굴린다', set: o => { o.traitMul = 2; o.extraBig = true; } },
+    { open: () => endKinds(['극품', '천품']) >= 1, why: '극품 이상으로 생을 마치면', d: '큰 특성이 다섯 배 잘 나오고, 한 번 더 굴린다', set: o => { o.traitMul = 5; o.extraBig = true; } }]),
   G_('reveal', '제 몸을 안다', [{ open: () => endCount() >= 3, why: '세 번 살아 보면', d: '타고난 특성을 처음부터 안다', set: o => { o.revealTraits = true; } }]),
   G_('longLife', '장수 집안의 피', [{ open: () => has('백세'), why: '백 살을 넘기면', d: '「장수 집안」을 타고난다', set: o => { o.longLife = true; } }]),
   G_('masterLuck', '스승 복', [{ open: () => has('스승의 부름') && has('청출어람'), why: '스승의 부름을 받고, 그 스승을 넘어서면', d: '고수가 먼저 찾아와 제자로 삼겠다는 일이 두 배', set: o => { o.masterLuck = true; } }]),
@@ -128,7 +130,8 @@ function famArt(f, tier, sex, age) {
   if (f.lad === 'escort') return catArt(9, tier, sex);
   if (f.cat === '연합' && f.t === '사') return catArt(4, tier, sex);
   if (cat === 0 || cat === 7 || cat < 0) return sex === 'm' ? TAO_M(tier >= 2 ? 2 : tier === 1 && age >= 40 ? 1 : 0) : TAO_F(tier);
-  if (cat === 1 && sex === 'f' && tier < 2) return civArt(age, 'f', 2);
+  // 세가 여자 제자·고수: 반대 성별 그림(C04f 젊은 제자, C05f 노고수)이 나이 단계에 맞으면 그것, 아니면 부잣집 옷
+  if (cat === 1 && sex === 'f' && tier < 2) { const c = ['C04f', 'C05f'].find(c => compatibleArt(c, age, 'f')); return c || civArt(age, 'f', 2); }
   if (cat === 9 && tier < 2) return careerArt(f.id === 'smithunion' ? 'smith' : 'merchant', sex);
   return catArt(cat, tier, sex);
 }
@@ -143,9 +146,17 @@ const SECT_PAL = {
   jiange: 'tan', taibai: 'tan', xueshan: 'snow', changbaip: 'purple', qilian: 'purple',
   zhongnan: 'grey', kongtong: 'grey', quanzhen: 'grey', taishanp: 'grey', hengshanS: 'grey', maoshan: 'grey', wuyi: 'grey', luofu: 'grey', penglai: 'grey',
 };
+// 특별 그림(나이 단계와 상관없는 것은 단계 자리에 x): 반로환동 > 세력 수장(교주·맹주·사도련주, 부수장 포함) > 경국지색 > 소속 옷
+const LEADER_ART = f => f.lad === 'demon' ? 'leader_demon' : f.lad === 'league' ? 'leader_league' : f.id === 'sado' ? 'leader_sado' : null;
 function playerArt(P) {
   if (P.age < 16) return null;
-  const base = `P_${P.sex}${lookTier(P)}_${faceStage(P.age)}_`, has = o => hasArt(base + o);
+  const tier = lookTier(P), base = `P_${P.sex}${tier}_${faceStage(P.age)}_`, has = o => hasArt(base + o), anyAge = o => hasArt(`P_${P.sex}${tier}_x_${o}`) ? `P_${P.sex}${tier}_x_${o}` : null;
+  if (P.flags && P.flags.rejuv && anyAge('rejuv')) return anyAge('rejuv');
+  if (P.member) {
+    const f = L.facDef(P.member.fid), lad = f && LADDERS[f.lad], lead = f && lad && P.member.rank >= lad.length - 2 && LEADER_ART(f);
+    if (lead && anyAge(lead)) return anyAge(lead);
+  }
+  if ((P.traits || []).some(t => t.n === '경국지색') && has('beauty')) return base + 'beauty';
   if (P.member) {
     const f = L.facDef(P.member.fid);
     if (!f) return null;
@@ -159,6 +170,7 @@ function playerArt(P) {
 function rawPortraitCandidate(P) {
   const pa = playerArt(P);
   if (pa) return pa;
+  if (P.age >= 10 && P.age < 16 && P.member && compatibleArt(`F_${P.member.fid}_0${P.sex}`, P.age, P.sex)) return `F_${P.member.fid}_0${P.sex}`;
   if (P.age >= 16 && P.member) {
     const f = L.facDef(P.member.fid), lad = LADDERS[f.lad] ? f.lad : 'sect';
     const id = `F_${f.id}_${facTier(lad, P.member.rank, LADDERS[lad].length)}${P.sex}`;
@@ -206,6 +218,7 @@ function npcFaceCandidate(n, P) {
   const age = npcAge(n, P);
   // 아이의 옷차림은 역할의 형편을 따른다: 거지·고아·머슴 아이는 가난한 그림, 도련님·아가씨는 부잣집 그림
   const kidWb = /거지|가난|빈|고아|떠돌이|소매치기|머슴|하인|노비|업둥|동냥/.test(role) ? 0 : /도련님|공자|아가씨|부잣집|세가|귀한|규수/.test(role) ? 2 : hashStr(n.name || role) % 2;
+  if (age >= 10 && age < 16 && n.fid && compatibleArt(`F_${n.fid}_0${sex}`, age, sex)) return `F_${n.fid}_0${sex}`;
   if (age < 16) return civArt(age, sex, kidWb);
   if (n.disguise) return civArt(age, sex, 1);
   if (n.fid) {
@@ -257,7 +270,8 @@ const MARTIAL_POOL = ['B31', 'B32', 'C07', 'C08', 'C29', 'D01', 'D02', 'D05', 'D
 // 소속·직업보다 실제 그림의 나이 단계와 성별을 먼저 지킨다.
 function compatibleArt(id, age, sex) {
   const meta = window.PORTRAIT_META && PORTRAIT_META[artFile(id)];
-  return hasArt(id) && !!meta && meta.sex === sex && faceStage(meta.age) === faceStage(age);
+  // 주인공 특별 그림 중 나이를 가리지 않는 것(P_…_x_…)은 나이 단계를 보지 않는다
+  return hasArt(id) && !!meta && meta.sex === sex && (/^P_[mf]\d_x_/.test(id) || faceStage(meta.age) === faceStage(age));
 }
 function rawPortrait(P) {
   const id = rawPortraitCandidate(P);
@@ -284,6 +298,9 @@ const RICH_ROLE = /도련님|공자|아가씨|규수|부잣집|부호|대인|나
 const roleWb = role => POOR_ROLE.test(role) ? 0 : RICH_ROLE.test(role) ? 2 : 1;
 function npcFace0(n, P) {
   if (!n) return null;
+  // (engine legendNpc는 이름만 옮기고 성별·나이는 만난 자리에서 새로 정한다. 그래도 그림은 그 사람이다)
+  const named = !n.family && (window.NAMED || []).find(x => x.name === n.name);
+  if (named && hasArt(named.id)) return named.id;
   const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm';
   const ow = P && P.origin ? P.origin.wealth || 0 : 1;
   const wb = n.family ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : roleWb(n.role || '');
@@ -339,8 +356,8 @@ const ITEM_ART = [
   [/천잠보의|천잠사/, 'tiancansi'], [/야명주/, 'yemingzhu'], [/인피면구/, 'renpi'], [/피독주/, 'bidu'],
   [/만년한철|현철|묵철|운철/, 'wanniantie'], [/진천뢰/, 'zhentianlei'],
   [/신병이기/, 'w_shenbing'], [/보검/, 'w_baojian'], [/명병|쓸 만한 칼/, 'w_mingbing'],
-  [/극품 영약|대환단|만년삼왕/, 'pill_4'], [/상품 영약|자소단|태청신단|구천신단|설련단|혈혼단|세수단/, 'pill_3'],
-  [/중품 영약|소환단|매화단|소청단|금정단|주안단|독단/, 'pill_2'], [/하품 영약|금창약|호심단|해독단|벽곡단/, 'pill_1'],
+  [/극품 영약|대환단/, 'pill_4'], [/상품 영약|자소단|태청신단|구천신단|설련단|혈혼단|세수단/, 'pill_3'],
+  [/중품 영약|소환단|매화단|소청단|금정단|주안단|(?<!해)독단/, 'pill_2'], [/하품 영약|금창약|호심단|해독단|벽곡단/, 'pill_1'],
   [/내단/, 'naedan'], [/공청석유/, 'kongqing'], [/설련/, 'xuelian'], [/영지/, 'lingzhi'], [/[백천만]년(?:설|화)?삼|인형(?:설)?삼|산삼/, 'shanshen'],
   [/화리/, 'huoli'], [/빙잠/, 'bingcan'], [/혈망/, 'xuemang'], [/금섬/, 'jinchan'], [/금구/, 'jingui'], [/백호|은호/, 'baihu'],
   [/이무기|교룡/, 'jiao'], [/영호|구미호/, 'huli'], [/백원|통비원/, 'baiyuan'],
