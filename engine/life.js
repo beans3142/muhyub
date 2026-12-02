@@ -630,6 +630,7 @@ function* fight(P, n, opts = {}) {
   let res = '평상';
   capRealm(P, n);
   const per = perceive(P, n);
+  if (!opts.noGap && kidVsAdult(P, n, opts)) return kidTurnedAway(P, n, per);
   if (!opts.noGap) { const g = yield* realmGap(P, n, '싸움', opts, per); if (g) return g; }
   if (LIFE.onFight) LIFE.onFight(P, n, opts);
   // 비무에서 사생결단(2026-12-01): 상대를 죽이려 들면 이겨도 강호가 용서하지 않는다(engine/depth.js D.sparResolve·afterFight)
@@ -1284,7 +1285,7 @@ function inherit(P) {
       const tr = traitByName(name); if (!tr || P.traits.some(x => x.n === name)) continue;
       const p = HP[tr.c === '재능' ? '재능' : (G.HEREDITY.body || []).includes(name) ? '몸' : '기본'] || 0.25;
       if (P.R() >= p || traitClash(P.traits, tr)) continue;
-      P.traits.push(tr); // 부모에게 보이는 것을 물려받았으니 처음부터 드러나 있다
+      P.traits.push(tr); (par.trKnown = par.trKnown || []).push(name); // 부모를 닮은 것은 처음부터 드러나 있다
       (P.inherited = P.inherited || []).push({ n: name, from: par.rels.includes('아버지') ? '아버지' : '어머니' });
       say(P, `${par.rels.includes('아버지') ? '아버지' : '어머니'}를 닮아 「${name}」${J(name, '을를').slice(-1)} 타고났다.`, 'birth');
     }
@@ -1368,7 +1369,7 @@ LIFE.aptView = function (P) {
 LIFE.fiberText = P => { const f = P.fiber || 0; return f >= 15 ? '속근이 많다 — 순간은 빠르나 쉬 지친다' : f >= 5 ? '속근이 조금 많다' : f <= -15 ? '지근이 많다 — 느리지만 오래 버틴다' : f <= -5 ? '지근이 조금 많다' : '속근과 지근이 고르다'; };
 // 몸과 마음: 숫자 대신 말로. 바탕값(경지 배율을 뺀 값)으로 말을 고르고, 막대는 지금 경지에서 이 몸이 닿을 수 있는 끝까지 얼마나 채웠는지다
 const STAT_USE = { 근력: '힘이 붙으면 무거운 일도, 내리치는 칼도 달라질 것 같다', 근질: '근육이 여물면 힘이 오래 갈 것 같다', 발경: '내공을 한곳에 터뜨리는 데 쓰이는 것 같다', 순발: '빠르면 먼저 거리를 좁힐 수 있을 것 같다', 지속: '오래 끄는 싸움에서 버티는 데 쓰이는 것 같다', 반응: '먼저 보고 먼저 움직이는 데 쓰이는 것 같다', 체력: '쓰러지지 않고 버티는 데 쓰이는 것 같다', 강골: '뼈가 단단하면 맞아도 덜 다칠 것 같다', 회복: '상처와 병이 낫는 빠르기와 이어진 것 같다', 정교: '칼끝이 노린 데로 가는 데 쓰이는 것 같다', 유연: '피하고 흘리는 몸놀림과 이어진 것 같다', 수읽기: '상대의 다음 수를 읽는 데 쓰이는 것 같다', 이해: '이치를 알아듣고, 내게 무엇이 모자란지 아는 데 쓰이는 것 같다', 지략: '꾀와 셈에 쓰인다', 학식: '글과 옛일에 쓰인다', 정신력: '관문 앞이나 마가 낄 때 버티는 데 쓰이는 것 같다', 의지: '목숨을 걸 때 끝까지 버티는 데 쓰이는 것 같다', 성품: '사람을 대할 때 드러난다' };
-const BASE_WORD = [[10, '아직 여림'], [30, '서투름'], [55, '보통 사람만큼'], [85, '단련됨'], [115, '빼어남'], [150, '남다름'], [1e9, '사람의 끝에 닿음']];
+const BASE_WORD = [[6, '아직 여림'], [16, '서투름'], [30, '어설픔'], [46, '보통 사람만큼'], [60, '제법임'], [75, '단련됨'], [95, '잘 다듬어짐'], [115, '빼어남'], [135, '남다름'], [160, '드묾'], [200, '사람의 끝에 가까움'], [1e9, '사람의 끝에 닿음']];
 const baseWord = v => BASE_WORD.find(x => v < x[0])[1];
 LIFE.bodyView = function (P) {
   return Object.keys(BRANCH).map(b => {
@@ -1386,12 +1387,26 @@ function liftOf(P, k) {
   if (k === '오성') return P.enl >= 4 ? 2 : P.enl >= 2 ? 1 : 0;
   return P.enl >= 5 ? 2 : P.enl >= 3 || P.realm >= 6 ? 1 : 0;
 }
+// 그릇의 말은 스무 단계다(2026-12-02 사용자 요청). 품과 같은 잣대(타고난 몫의 드묾 + 경지·깨달음이 올린 만큼)를 스무 칸으로 나눈다
+const AXIS_WORD20 = {
+  근골: ['병골', '허약한 골격', '근골이 약함', '여린 몸', '조금 여림', '보통의 몸', '쓸 만한 몸', '단단한 편', '다부진 몸', '근골이 좋음', '무골', '타고난 근골', '빼어난 근골', '드문 근골', '기골이 장대함', '천고의 근골', '금강의 바탕', '하늘이 내린 몸', '신선의 골격', '천상의 신체'],
+  오성: ['몇 번을 들어도 모름', '깨우침이 더딤', '이해가 더딘 편', '조금 더딤', '배운 만큼은 함', '보통의 머리', '눈치가 있음', '머리가 잘 돎', '이해가 빠른 편', '총명함', '깨우침이 빠름', '하나를 들으면 셋을 앎', '영민함', '남다른 오성', '하나를 들으면 열을 앎', '드문 오성', '천재', '귀재', '하늘이 낸 오성', '천상의 혜안'],
+  심성: ['바람 앞의 등불', '쉽게 흔들림', '마음이 여림', '조금 여림', '여린 듯 버팀', '보통의 마음', '차분한 편', '심지가 있음', '꿋꿋함', '마음이 굳음', '흔들림이 적음', '깊은 마음', '고요한 마음', '강철 같은 마음', '큰 그릇', '태산 같은 마음', '바다 같은 마음', '부동심', '명경지수', '천상의 심성'],
+};
+const GRADE_EDGE = [0, 0.125, 0.456, 1, 2, 3, 4]; // 품 경계(드묾의 -log10)
+function axisStep(P, k) {
+  const L = -Math.log10(Math.max(1e-6, aptTop(P.apt[k] ?? 50))), born = bornGrade(P.apt[k] ?? 50);
+  const within = clamp((L - GRADE_EDGE[born]) / (GRADE_EDGE[born + 1] - GRADE_EDGE[born]), 0, 0.999);
+  const x = Math.min(5.999, born + within + liftOf(P, k));
+  return clamp(Math.floor(x / 6 * 20), 0, 19);
+}
+LIFE.axisStep = axisStep;
 const AXIS_WHY = { 근골: '경지를 지나며 몸이 바뀌었다', 오성: '깨달음이 머리를 틔웠다', 심성: '겪은 일과 깨달음이 마음을 다졌다' };
 LIFE.gradeView = function (P) {
   const body = LIFE.bodyView(P), byB = Object.fromEntries(body.map(x => [x.b, x]));
   const out = Object.entries(AXIS).map(([k, bs]) => {
     const born = bornGrade(P.apt[k] ?? 50), g = Math.min(5, born + liftOf(P, k)), facets = bs.map(b => byB[b]).filter(Boolean);
-    return { k, g: GRADE6[g], gi: g, born: GRADE6[born], lifted: g > born, why: g > born ? AXIS_WHY[k] : '', word: (G.APT_WORD && G.APT_WORD[k] ? G.APT_WORD[k][[8, 6, 4, 2, 1, 0][g]] : ''), facets };
+    return { k, g: GRADE6[g], gi: g, born: GRADE6[born], lifted: g > born, why: g > born ? AXIS_WHY[k] : '', word: AXIS_WORD20[k][axisStep(P, k)], step: axisStep(P, k), facets };
   });
   const lt = P.apt.풍모 >= 72 ? '상' : P.apt.풍모 <= 37 ? '하' : '중';
   out.push({ k: '풍모', g: lt, gi: -1, word: (LIFE.aptView(P).find(a => a.k === '풍모') || {}).word || '', facets: [] });
@@ -1417,7 +1432,8 @@ function birthFamily(P) {
     n.temper = pk(P, G.PARENT_TEMPER); n.backstory = sex === 'm' ? pk(P, G.FATHER_STORY[og.martial ? 'martial' : og.wealth >= 3 ? 'rich' : og.wealth >= 1 ? 'mid' : 'poor']) : pk(P, G.MOTHER_STORY);
     n.alive = !orphan && !(key === '아버지' && /유복자/.test(og.n)); n.missing = orphan; meet(P, n, key); n.rels.push('가족'); n.bond = 65;
     n.traits = parentTraits(P, og);
-    say(P, `${key} ${n.name}. ${n.temper}. ${n.backstory}.${n.traits.length && !orphan ? ` 타고난 것: ${n.traits.map(x => `「${x}」`).join(' ')}.` : ''}${orphan ? ' 아이가 기억할 무렵에는 곁에 없었다.' : ''}`, 'bond');
+    n.trKnown = []; // 부모의 타고난 것은 처음엔 모른다. 자라며 부모에게 듣는다(parentTales)
+    say(P, `${key} ${n.name}. ${n.temper}. ${n.backstory}.${orphan ? ' 아이가 기억할 무렵에는 곁에 없었다.' : ''}`, 'bond');
   }
   // 손위 형제 나이는 두세 살 터울로 쌓는다(쌍둥이는 드물게). 전에는 따로 굴려 두 살이 둘, 한 살과 갓난아이가 붙곤 했다
   const sibAges = []; for (let i = 0, cnt = Math.floor(P.R() * 5), a = 1 + Math.floor(P.R() * 3); i < cnt && a <= 14; i++) { sibAges.push(a); a += P.R() < 0.05 ? 0 : 2 + Math.floor(P.R() * 2); }
@@ -1434,7 +1450,29 @@ function birthFamily(P) {
   P.birthDream = dream.t; P.birthSign = sign.t; P.earlyUsed = new Set();
   say(P, `태몽 — ${dream.t}.`, 'birth'); say(P, sign.t, 'birth');
 }
+// 부모에게 듣는 것(2026-12-02): 함께 사는 동안 부모가 제 젊은 날 이야기를 하며 부모의 타고난 것이 하나씩 알려지고,
+// 가끔은 부모가 먼저 알아본 내 타고난 것(천품·극품 제외)을 말해 준다
+function parentTales(P) {
+  if (P.age < 4 || P.age > 15 || P.captivity) return;
+  for (const par of familyOf(P).filter(b => (b.rels.includes('아버지') || b.rels.includes('어머니')) && b.alive && !b.apart && !b.missing)) {
+    const key = par.rels.includes('아버지') ? '아버지' : '어머니', kn = par.trKnown || (par.trKnown = []);
+    const left = (par.traits || []).filter(x => !kn.includes(x));
+    if (left.length && P.R() < 0.25) {
+      const x = left[0]; kn.push(x); const xo = J(x, '을를').slice(x.length);
+      say(P, pk(P, [`${J(key, '이가')} 젊은 날 이야기를 들려주었다. 「${x}」${xo} 타고났다고 했다.`, `${J(key, '이가')} "나도 너만 할 때는…" 하며 웃었다. ${key}에게 「${x}」${J(x, '이가').slice(x.length)} 있다는 것을 그때 알았다.`, `밤에 ${J(key, '이가')} 제 어린 시절 이야기를 했다. 「${x}」 때문에 겪은 일들이었다.`]), 'bond');
+      continue;
+    }
+    if (P.age >= 5 && P.R() < 0.1) {
+      const mine = P.traits.filter(t => P.hidden.includes(t.id) && !['천품', '극품'].includes(t.tier));
+      if (!mine.length) continue;
+      const t = pk(P, mine); P.hidden = P.hidden.filter(id => id !== t.id);
+      say(P, t.good > 0 && !/노름|손버릇|도벽|색|술|살기|독/.test(t.n) ? `${J(key, '이가')} 이웃에게 내 자랑을 하는 것을 들었다. 내게 「${t.n}」${J(t.n, '이가').slice(t.n.length)} 있다고 했다.` : `${J(key, '이가')} 걱정스레 말했다. "너는 어려서부터 그랬다." 내게 「${t.n}」${J(t.n, '이가').slice(t.n.length)} 있다는 것을 그때 알았다.`, 'bond');
+      return;
+    }
+  }
+}
 function earlyYear(P) {
+  parentTales(P);
   const sa = P.flags.sectAt;
   if (sa && P.age >= sa.age && !P.member && !P.captivity && P.alive) {
     P.flags.sectAt = null; const f = facDef(sa.fid);
@@ -3190,8 +3228,21 @@ function* realmGap(P, n, title, opts, per) {
   }
   return null;
 }
+// 열다섯이 안 된 아이는 어른과 칼을 섞지 않는다(2026-12-02). 습격처럼 피할 수 없는 싸움(forced)만 예외다.
+// 비무 상대가 사형·제자 같은 또래 자리면 나이를 아이 쪽으로 맞춘다
+const KID_ROLE = /아이|꼬마|또래|소년|소녀|동무|골목대장|어린/;
+function kidVsAdult(P, n, opts) {
+  if (!n || P.age >= 15 || opts.forced || KID_ROLE.test(n.role || '')) return false;
+  if (opts.spar) { if (/사형|사저|사제|사매|형님|고참|제자|자제/.test(n.role || '') && (n.age == null || n.age > P.age + 4)) { n.age = P.age + 1 + Math.floor(P.R() * 4); if (n.realm > P.realm + 1) { n.realm = P.realm + 1; n.shown = Math.min(n.shown ?? n.realm, n.realm); } } return false; }
+  return !(n.age != null && n.age < 16);
+}
+function kidTurnedAway(P, n, per) {
+  say(P, pk(P, [`${J(n.name || n.role, '은는')} 아이와 칼을 섞지 않았다. 귓바퀴를 잡혀 끌려 나왔다.`, '"애송이는 집에 가라." 상대는 상대해 주지도 않았다.', '어른들 일에 끼어들었다가 뒷덜미를 잡혀 밀려났다.']), 'muted');
+  return { win: false, retreat: true, outcome: '실패', per };
+}
 function* fightAsk(P, n, title, opts = {}) {
   capRealm(P, n);
+  if (kidVsAdult(P, n, opts)) return kidTurnedAway(P, n, perceive(P, n));
   let per = perceive(P, n);
   // 경지 차이의 흐름: 두 경지 이상 벌어지면 약한 쪽은 덤비지 않는다. 피하거나 숙이고 들어간다
   { const g = yield* realmGap(P, n, title, opts, per); if (g) return g; }
@@ -4688,7 +4739,9 @@ function memberOffers(P) {
   const m = P.member; if (!m || m.kind === '객경' || m.kind === '속가') return [];
   const f = facDef(m.fid), lad = f.lad === 'escort' || m.fid === 'escortunion' ? 'escort' : f.lad, out = [], r = m.rank, sq = squadOf(P);
   P.actUsed = P.actUsed || {};
-  const add = (id, n, hint, go, cond = true) => { if (cond && !(P.actUsed['m_' + id] >= P.year - 1)) out.push({ n, hint, go: function* () { P.actUsed['m_' + id] = P.year; yield* go(); } }); };
+  // 열다섯이 안 된 아이에게는 칼을 쓰는 일을 맡기지 않는다(2026-12-02). 소문 모으기·정보 팔기 같은 심부름만 남는다
+  const KID_OK = new Set(['sell', 'ears']);
+  const add = (id, n, hint, go, cond = true) => { if (cond && (P.age >= 15 || KID_OK.has(id)) && !(P.actUsed['m_' + id] >= P.year - 1)) out.push({ n, hint, go: function* () { P.actUsed['m_' + id] = P.year; yield* go(); } }); };
   const water = WATER.includes(m.fid);
   // 절정 이상이 길목에서 통행세를 걷거나 공물을 거두러 다니지 않는다. 잔일은 아랫사람 몫이다
   const big = P.realm >= 4;

@@ -110,7 +110,7 @@ E.memberOffers = function (P) {
   const f = myFac(P); if (!f) return [];
   const { J, say, check, makeNpc, meet, fightAsk, addFame, repAdd, atText, giveArt, mainArt } = I();
   const m = P.member, out = [], used = st(P).used;
-  const add = (id, n, hint, go, cond = true) => { if (cond && !(used['m_' + id] >= P.year - 2) && P.R() < 0.6) out.push({ n, hint, rough: ['errand', 'quarrel', 'trail'].includes(id), go: function* () { used['m_' + id] = P.year; yield* go(); } }); };
+  const add = (id, n, hint, go, cond = true) => { if (cond && !(P.age < 15 && ['errand', 'quarrel', 'trail'].includes(id)) && !(used['m_' + id] >= P.year - 2) && P.R() < 0.6) out.push({ n, hint, rough: ['errand', 'quarrel', 'trail'].includes(id), go: function* () { used['m_' + id] = P.year; yield* go(); } }); };
   const ally = friendOf(P, f), foe = foeOf(P, f), elder = f.lad === 'clan' ? '가문 어른' : '사문 어른';
   if (ally) add('errand', `${elder}의 서신을 ${ally.n + '에'} 전한다`, `${atText({ place: ally.at })}. 다녀오는 길`, function* () {
     P.merit += 5; repAdd(P, ally.id, 5);
