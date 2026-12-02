@@ -4124,7 +4124,8 @@ function* squadFight(P, squad, enemy) {
   return r;
 }
 function squadOf(P) { const m = P.member; return Math.max(unitSize(P), 3 + (m ? m.rank : 0) * 4); }
-function foeGroup(P, role, band, men) { const leader = makeNpc(P, role, [band[0] - P.realm, band[1] - P.realm], { band, keep: true }); leader.men = men; return { men, avg: Math.max(0, band[0] - 1), leader }; }
+function foeGroup(P, role, band, men) { const rb = roleBand(role); if (rb) band = [Math.min(band[0], rb[1]), Math.min(band[1], rb[1])]; // 24단계: 산적 두목이 내 경지를 따라 현경이 되지 않게
+  const leader = makeNpc(P, role, [band[0] - P.realm, band[1] - P.realm], { band, keep: true }); leader.men = men; return { men, avg: Math.max(0, band[0] - 1), leader }; }
 function memberOffers(P) {
   const m = P.member; if (!m || m.kind === '객경' || m.kind === '속가') return [];
   const f = facDef(m.fid), lad = f.lad === 'escort' || m.fid === 'escortunion' ? 'escort' : f.lad, out = [], r = m.rank, sq = squadOf(P);
