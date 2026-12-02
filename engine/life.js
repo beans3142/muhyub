@@ -2813,7 +2813,22 @@ function qiNatureYear(P, d, k) {
   if (isPureArt(d)) q.jeong = Math.min(100, q.jeong + 2.5 * k * jMul); else q.jeong = Math.max(0, q.jeong - 0.3);
   for (const a of P.arts) if (a !== heartArt(P) && !a.lock && isDemonArt(a.def) && s12(a) >= 4) q.ma = Math.min(100, q.ma + 0.5);
   // 마기와 정기가 한 단전에서 부딪친다
+  maStage(P, q);
   if (q.ma >= 40 && q.jeong >= 40 && !check(P, '정신력', 60).ok) { hurtMe(P, 2, { kind: '내상', why: '마기와 정기가 부딪쳐' }); P.pur = Math.max(30, P.pur - 5); say(P, '단전에서 마기와 맑은 기운이 부딪쳤다. 기혈이 들끓어 한동안 앓았다.', 'ng'); }
+}
+// 마공의 맛(2026-12-03 사용자 지적: 마공을 익히는데 마공 같지 않다). 마기가 짙어지는 고비마다 몸과 마음이 달라지는 것이 보이고, 깊어지면 스스로를 놓칠 때가 온다
+function maStage(P, q) {
+  const f = P.flags, st = f.maSt || 0, h = heartArt(P), hn = h && isDemonArt(h.def) ? `「${h.def.n}」` : '마공';
+  if (st < 1 && q.ma >= 10) { f.maSt = 1; say(P, `${hn}을 돌리고 나면 손끝이 차고 눈 밑이 검어졌다. 기운은 남들보다 갑절은 빨리 쌓인다. 대신 꿈에 자꾸 피 냄새가 났다.`, 'big'); return; }
+  if (st < 2 && q.ma >= 30) { f.maSt = 2; P.align -= 5; say(P, `성이 나면 눈자위가 붉게 물든다. 저잣거리 사람들이 내 눈을 마주치지 못하고 길을 비켰다. 정파의 무인이라면 멀리서도 이 기운을 알아볼 것이다.`, 'big'); return; }
+  if (st < 3 && q.ma >= 60) { f.maSt = 3; say(P, `마기가 뼛속까지 배었다. 칼을 쥐면 피를 보고 싶어진다. 그 마음이 내 것인지 마공의 것인지 가끔 모르겠다.`, 'big'); return; }
+  // 마기가 몸을 잠식하면 해마다 스스로를 다잡아야 한다. 놓치면 곁의 사람을 다치게 한다
+  if (st >= 3 && q.ma >= 60 && P.R() < 0.25 && !check(P, '정신력', 55 + Math.round((q.ma - 60) / 2)).ok) {
+    const n = P.bonds.find(b => b.alive && !b.captive && b.rels.some(r => ['수하', '사제', '사매', '벗', '동료', '제자'].includes(r)));
+    P.align -= 5;
+    if (n) { n.bond -= 25; say(P, `수련 끝에 기운이 거꾸로 치솟았다. 정신이 들었을 때 ${J(n.name, '이가')} 피투성이로 쓰러져 있었다. 말리러 왔다가 내 손에 맞았다고 한다. ${J(n.name, '은는')} 그 뒤로 나를 똑바로 보지 않았다.`, 'ng'); }
+    else { hurtMe(P, 2, { kind: '내상', why: '마기가 폭주해' }); say(P, '수련 끝에 기운이 거꾸로 치솟았다. 정신이 들었을 때 석실 벽이 온통 손자국이었다.', 'ng'); }
+  }
 }
 // 주무공과 심법·내공 성질의 궁합
 function natureFit(P, m, h) {
@@ -3553,7 +3568,8 @@ function realmCap(P, n) {
   if (c >= 7 && alive(7) >= lim[7] && !(n.seatLv >= 7)) c = 6;
   return Math.min(c, 7);
 }
-function capRealm(P, n) { if (!n) return; const c = realmCap(P, n); if (n.realm > c) { n.realm = c; n.g = COMMON_GRADE[c]; if (n.shown > c) n.shown = c; } }
+// 한 번 정해진 경지는 뒤에 자리를 잃었다고 내려가지 않는다. 새로 오른 몫만 자리 수에 맞춰 깎는다(2026-12-03 사용자 지적: 화경이던 사람이 수하가 되자 초절정)
+function capRealm(P, n) { if (!n) return; const c = Math.max(realmCap(P, n), Math.min(n.realm, n.capR ?? -1)); if (n.realm > c) { n.realm = c; n.g = COMMON_GRADE[c]; if (n.shown > c) n.shown = c; } n.capR = n.realm; }
 LIFE.capRealm = capRealm;
 function* realmGap(P, n, title, opts, per) {
   if (!n || n.realm == null || n.legend) return null;
@@ -4985,7 +5001,10 @@ function* spareAsk(P, n, fo = {}) {
   fleshOut(P, n); P._killCtx = null;
   // 보는 눈(2026-12-02): 비무대·대회, 상대가 거느린 무리 앞에서는 숨길 수 없다. 그 밖에는 아무도 모르게 끝낼 수도 있다
   const seen = !!(fo.spar || /대회|비무|도장/.test(fo.title || '')) || (n.men || 0) > 1;
-  const kneel = (n.men || 0) > 1 || temperOf(P, n) === '의';
+  // 이름 있는 세력(무림맹·문파·세가·마교·관부, 위상 2 이상)에 몸담은 자는 진다고 남의 수하가 되지 않는다. 진영이 다르면 더더욱. 무릎 꿇는 것은 떠돌이·군소 흑도뿐이다(2026-12-03 사용자 지적: 마교에 굴복하는 무림맹 추살대주)
+  const nf = n.fid ? facDef(n.fid) : n.org ? facDef(facIdByName(P, n.org)) : null;
+  const sworn = !!nf && !(P.member && P.member.fid === nf.id) && ((nf.prestige || 0) >= 2 || ['sect', 'clan', 'demon', 'league', 'guard'].includes(nf.lad));
+  const kneel = !sworn && ((n.men || 0) > 1 || temperOf(P, n) === '의');
   const opts = [['숨통을 끊는다', P.member && (facDef(P.member.fid).rules || []).includes('살생 금지') ? '사문의 살생 금지를 어긴다' : n.t === '사' || n.t === '마' ? '' : '악명'], ['살려 보낸다', '은혜로 갚을지 원한으로 갚을지는 그 사람에게 달렸다']];
   if (kneel) opts.push(['무릎 꿇린다', (n.men || 0) > 1 ? `무리 ${n.men}명과 함께 수하로` : '수하로 삼는다']);
   let ch;
@@ -5009,7 +5028,8 @@ function* spareAsk(P, n, fo = {}) {
   }
   if (ch === 2) {
     meet(P, n, '수하'); n.bond = Math.max(n.bond, 10); n.kneelY = P.year;
-    if ((n.men || 0) > 1) gainMen(P, Math.min(n.men, 3 + Math.floor(n.men / 3)), `${n.name}의 무리`);
+    // 무릎 꿇은 우두머리도 머릿수에 든다
+    gainMen(P, 1 + ((n.men || 0) > 1 ? Math.min(n.men, 3 + Math.floor(n.men / 3)) : 0), (n.men || 0) > 1 ? `${J(n.name, '과와')} 그 무리` : null);
     say(P, `${J(n.name, '이가')} 머리를 땅에 찧었다. 오늘부터 네 사람이 되겠다 한다.`, 'bond', P.month);
     if (temperOf(P, n) !== '의' && P.R() < 0.35) addHook(P, { k: '배신', n, due: P.year + 1 + Math.floor(P.R() * 4), why: `무릎 꿇린 ${n.name}` });
     return false;
