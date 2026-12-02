@@ -548,6 +548,28 @@ const ROLE_BANDS = [
   [/산적|수적|마적|녹림|흑도|표사|무사|무인|낭인|쟁탈자|도굴꾼|습격자|복면|살수|자객|경쟁|사형|사매|연적|젊은|도전자|흉적|마교도|혈교/, [1, 3]],
 ];
 function roleBand(role) { for (const [re, b] of ROLE_BANDS) if (re.test(role || '')) return b; return null; }
+// 강한 문파·세가(명망 2 이상)의 위계(2026-12-02). 한 도시의 최고수가 절정~초절정, 한 지역의 패자가 초절정~화경이다
+// 장문인·가주와 최고수(태상장로 등)는 다른 사람일 수 있고 둘 다 화경이다. 장로·당주·각주·단주는 초절정~화경
+// 일대제자(35~50)는 절정~초절정, 이대제자(20~35)는 일류~절정, 삼대제자(5~20)는 이류~일류. 명망 1인 작은 곳은 한 단계 낮다
+const SECT_RANK = [
+  ['top', /최고수|태상장로|태상가주|검존|무존/, [6, 7]], ['head', /장문인|가주|방주|궁주|문주|주지|교주/, [6, 6]],
+  ['elder', /장로|원로|당주|각주|단주|호법|총관|원주/, [5, 6]], ['gen1', /일대제자|대사형|대사저/, [4, 5]],
+  ['gen2', /이대제자/, [3, 4]], ['gen3', /삼대제자/, [2, 3]], ['kid', /어린 제자|사손/, [1, 2]],
+];
+const GEN_OF_AGE = a => a < 12 ? 'kid' : a < 20 ? 'gen3' : a < 35 ? 'gen2' : a < 50 ? 'gen1' : 'elder';
+function sectBand(f, key) {
+  const row = SECT_RANK.find(r => r[0] === key); if (!row || !f) return null;
+  const b = row[2];
+  if ((f.prestige || 1) >= 2) return b;
+  return [Math.max(0, b[0] - 1), b[1] - 1 - (key === 'top' ? 1 : 0)];
+}
+function facBand(P, role, opts) {
+  const f = opts.fac || (G.FACTIONS || []).find(x => ['sect', 'clan'].includes(x.lad) && String(role || '').startsWith(x.n));
+  if (!f || !['sect', 'clan'].includes(f.lad)) return null;
+  const key = opts.gen || (SECT_RANK.find(r => r[1].test(role)) || [])[0];
+  return key ? sectBand(f, key) : null;
+}
+LIFE.sectBand = sectBand;
 function makeNpc(P, role, d, opts = {}) {
   const lo = d ? d[0] : 0, hi = d ? d[1] : 0;
   // 무공 없는 사람이 만나는 상대는 대개 범인·삼류다. 이류 이상은 드물다
@@ -555,7 +577,7 @@ function makeNpc(P, role, d, opts = {}) {
   // 역할마다 경지의 끝이 있다: 졸개·왈패·마을 사람은 이류까지, 두목·관주·표두는 일류까지
   // 역할마다 경지 폭이 있다(9-21). 상대는 내 경지를 따라가되 그 폭을 벗어나지 않는다
   // 현경은 당대에 0~3명(각 세력의 최강자)이라 길에서 만나는 상대가 되지 않는다. 역할 폭이 없는 상대는 초절정까지다
-  const band = opts.band || roleBand(role) || [0, 5];
+  const band = opts.band || facBand(P, role, opts) || roleBand(role) || [0, 5];
   let realm = clamp(base + lo + Math.floor(P.R() * (hi - lo + 1)), band[0], Math.min(band[1], opts.legendary ? 8 : 7));
   // 당대 현경 자리는 셋까지다. 내가 아는 산 현경(나 포함)이 이미 셋이면 화경에 머문다
   if (realm === 7 && !opts.legendary && (P.realm >= 7 ? 1 : 0) + (P.bonds || []).filter(b => b.alive && b.realm >= 7).length >= 3) realm = 6;
@@ -4202,7 +4224,7 @@ function worldNews(P) {
 }
 // ---------- 인연 인물의 삶(9-27): 아는 사람들도 해마다 자라고, 자리에 오르고, 혼인하고, 곤경에 빠진다 ----------
 const CLOSE = ['가족', '아버지', '어머니', '형제자매', '스승', '벗', '의형제', '제자', '정인', '배우자', '맞수', '원수', '수하', '은인'];
-const TITLES = { 3: ['표국의 표두', '무관의 관주', '문파의 당주', '세가의 무사장'], 4: ['문파의 장로', '세가의 총관', '표국의 국주', '산채의 채주'], 5: ['문파의 장문인', '세가의 가주', '무림맹의 호법'] };
+const TITLES = { 3: ['표국의 표두', '무관의 관주', '세가의 무사장'], 4: ['표국의 국주', '산채의 채주', '세가의 총관', '작은 문파의 장문인'], 5: ['문파의 장로', '문파의 당주', '세가의 장로', '무림맹의 호법'] };
 // 형제자매를 부르는 말(언니·누나·오빠·형·동생)
 function kinWord(P, n) {
   const KIN = ['아버지', '어머니', '형제자매', '배우자', '자식'], r = n.rels.find(x => KIN.includes(x)) || n.rels[0] || ''; if (r !== '형제자매') return r;
@@ -4258,6 +4280,17 @@ function npcJob(P, n) {
     if (loud) newsOf(P, n, `${JOB_DOWN[n.career]} 다시 ${J(lad0[n.cLv], '으로')} 산다.`);
   }
 }
+// 문파의 별호(2026-12-02). 기준: 서른다섯 전에 절정에 오른 후기지수나 용봉지회 우승자는 「문파 상징 + 병기 + 룡/봉」(매화검룡),
+// 화경에 오른 사람은 「상징 + 병기 + 왕」(매화검왕). 현경의 성·존·신은 seatUp이 붙인다
+const SECT_MARK = { huashan: ['매화', '검'], wudang: ['태극', '검'], shaolin: ['나한', '권'], emei: ['아미', '검'], kunlun: ['곤륜', '검'], kongtong: ['칠상', '권'], diancang: ['사일', '검'], qingcheng: ['송풍', '검'], zhongnan: ['종남', '검'], hainan: ['해남', '검'],
+  namgung: ['창궁', '검'], murong: ['모용', '검'], zhuge: ['신산', '선'], peng: ['오호', '도'], tang: ['만천', '수'], huangfu: ['황보', '창'], yang: ['신창', '창'], yue: ['악가', '창'], dugu: ['독고', '검'], bingung: ['빙백', '장'], taiyanggong: ['태양', '장'] };
+function sectMark(f) { return SECT_MARK[f.id] || [f.n.replace(/파$|세가$|궁$|문$|사$/, '').slice(0, 2), '검']; }
+function sectEpithet(P, n, f, why) {
+  const [m, w] = sectMark(f), king = n.realm >= 6, ep = m + w + (king ? '왕' : n.sex === 'f' ? '봉' : '룡');
+  if (n.epithet === ep) return;
+  const old = n.epithet; n.epithet = ep; n.sectEp = king ? 'king' : 'dragon';
+  return [why, `강호가 ${J(n.name, '을를')} ${J('「' + ep + '」', '이라')} 부르기 시작했다.`, old && `${J('「' + old + '」', '이라')}는 이름은 이제 아무도 쓰지 않았다.`].filter(Boolean).join(' ');
+}
 // 열두어 살이 된 아이는 갈 길을 정한다. 무가의 아이, 제자, 재주가 빼어난 아이는 무공을 익히고, 나머지는 생업을 배운다
 function kidPath(P, n) {
   if (n.pathSet || n.martial === true || n.realm > 0 || (n.age || 0) < 12 || n.age > 18) return;
@@ -4274,12 +4307,22 @@ function npcLife(P, n) {
   if (!n.rels.some(r => CLOSE.includes(r) || SIB.includes(r))) return;
   if (n.tal == null) n.tal = (0.3 + P.R() * 0.9) * (0.85 + 0.15 * vigorOf(P)); // 쇠퇴기에는 사람들의 재주도 평균이 낮다
   kidPath(P, n); npcJob(P, n);
+  const nf = n.fid && facDef(n.fid);
   const sameHouse = n.rels.some(r => SIB.includes(r)) && P.member && n.fid === P.member.fid;
+  if (nf && ['sect', 'clan'].includes(nf.lad) && n.martial && n.rels.some(r => SIB.includes(r))) {
+    const gen = GEN_OF_AGE(n.age || 0), elder = gen === 'elder' && n.realm >= 5;
+    const t = nf.lad === 'clan' ? (elder ? `${nf.n}의 장로` : null) : elder ? `${nf.n} 장로` : gen === 'elder' ? `${nf.n} 일대제자` : `${nf.n} ${{ kid: '어린 제자', gen3: '삼대제자', gen2: '이대제자', gen1: '일대제자' }[gen]}`;
+    const gb = sectBand(nf, gen === 'elder' ? 'gen1' : gen);
+    if (gb && n.realm < gb[0] && (n.age || 0) < 60 && n.realm < realmCap(P, n) && P.R() < 0.4) { n.realm++; n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); n.shown = Math.max(n.shown || 0, n.realm); if (sameHouse) peerRise(P, n); }
+    if (t && n.title !== t) { const was = n.title; n.title = t; if (elder && was) newsOf(P, n, `${nf.n}의 장로가 되었다.`); }
+    if ((nf.prestige || 1) >= 2 && n.realm >= 4 && !n.sectEp && (n.age || 0) <= 35) { const line = sectEpithet(P, n, nf, `${J(n.name, '이가')} 서른다섯이 되기 전에 절정에 올랐다.`); if (line) say(P, line, 'bond'); }
+    else if ((nf.prestige || 1) >= 2 && n.realm >= 6 && n.sectEp !== 'king') { const line = sectEpithet(P, n, nf, `${J(n.name, '이가')} 화경에 올랐다.`); if (line) say(P, line, 'bond'); }
+  }
   // 경지: 젊고 재능 있을수록 오른다. 화경은 드물고 현경은 없다
   const trains = n.martial === true || (n.martial == null && n.realm > 0) || n.rels.includes('제자');
   if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(5, realmCap(P, n)) && P.R() < (0.015 + 0.05 * n.tal) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : 0.12) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1)) { n.realm++; n.shown = Math.max(n.shown || 0, n.realm); n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
   // 자리
-  const tl = trains && TITLES[Math.min(5, n.realm)];
+  const tl = trains && !(nf && ['sect', 'clan'].includes(nf.lad) && n.rels.some(r => SIB.includes(r))) && TITLES[Math.min(5, n.realm)];
   if (tl && n.age >= 28 && (!n.title || (n.titleLv || 0) < Math.min(5, n.realm)) && P.R() < 0.08) { n.title = pk(P, tl); n.titleLv = Math.min(5, n.realm); newsOf(P, n, `${J(n.title, '이가')} 되었다.`); }
   // 화경·현경 돌파(2026-12-02): 아무나 오르지 못한다. 초절정에서 타고난 재주가 빼어난 사람만, 시대의 기세만큼, 남은 자리만큼 오른다.
   // 오르면 자리가 바뀐다: 화경은 한 문파·가문의 주인(장문인·가주·태상장로), 현경은 천하제일인급. 명성도 그만큼 붙는다
@@ -4311,7 +4354,7 @@ function peerRise(P, n) {
   n.newsY = P.year; n.newsK = 'rise';
   const junior = ['사제', '사매'].includes(rel), k = n.riseN = (n.riseN || 0) + 1, elder = rel === '사촌' ? '집안 어른들이' : '사부가', kid = P.age < 16;
   say(P, [ahead ? `${rel} ${J(n.name, '이가')} ${REALMS[n.realm]}에 올랐다.` : `${rel} ${J(n.name, '이가')} 늦게나마 ${REALMS[n.realm]}에 올라섰다.`,
-    ahead && (k === 1 ? `${elder} 처음으로 그를 칭찬했다.` : k === 2 ? `${elder} 그만 따로 불러 새 초식을 일러 주었다.` : `이제 ${rel === '사촌' ? '집안에서' : '문하에서'} 그의 이름을 모르는 사람이 없었다.`),
+    ahead && (k === 1 ? `${elder} 처음으로 ${n.sex === 'f' ? '그녀' : '그'}를 칭찬했다.` : k === 2 ? `${elder} 그만 따로 불러 새 초식을 일러 주었다.` : `이제 ${rel === '사촌' ? '집안에서' : '문하에서'} 그의 이름을 모르는 사람이 없었다.`),
     ahead && (junior ? '나보다 늦게 들어온 사람이었다. 그날은 밥이 넘어가지 않았다.' : '나는 아직이었다.'),
     ahead && n.bond >= 40 && `"너도 곧 올 거다." ${J(n.name, '이가')} 내 어깨를 쳤다. 그 말이 더 아팠다.`,
     ahead && n.bond < 20 && `${J(n.name, '이가')} 연무장을 지나며 나를 힐끗 보았다.`,
@@ -4323,21 +4366,47 @@ function sectPeers(P) {
   const m = P.member; if (!m || m.peers || P.age < 6 || !['정식', '직계', '방계', '속가'].includes(m.kind)) return;
   const f = facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad)) return;
   m.peers = P.year;
-  const clan = f.lad === 'clan';
-  const mk = older => {
-    const n = makeNpc(P, `${f.n}의 ${clan ? '자제' : '제자'}`, older ? [0, 1] : [-1, 0], { martial: true });
-    n.martial = true; n.realm = Math.max(1, n.realm); n.g = COMMON_GRADE[n.realm];
-    n.age = Math.max(8, P.age + (older ? 2 + Math.floor(P.R() * 5) : -1 - Math.floor(P.R() * 3)));
-    n.org = f.n; n.fid = f.id; n.tal = 0.4 + P.R() * 0.8; n.bond = 15 + Math.floor(P.R() * 20);
-    const rel = clan ? '사촌' : older ? (n.sex === 'f' ? '사저' : '사형') : (n.sex === 'f' ? '사매' : '사제');
-    meet(P, n, rel); return [n, rel];
+  const clan = f.lad === 'clan', strong = (f.prestige || 1) >= 2, HEAD = clan ? '가주' : '장문인', HOME = clan ? '집안' : '산';
+  // 사람 하나를 그 대(代)의 경지 폭 안에서 만든다
+  const mk = (role, age, gen, rel, o = {}) => {
+    const band = sectBand(f, gen);
+    const n = makeNpc(P, role, [band[0] - P.realm, band[1] - P.realm], { band, keep: true, martial: true, sex: o.sex });
+    n.martial = true; n.age = age; n.org = f.n; n.fid = f.id; n.home = f.at || P.place; n.g = COMMON_GRADE[n.realm];
+    n.tal = o.tal || 0.4 + P.R() * 0.8; n.bond = o.bond ?? 15 + Math.floor(P.R() * 20);
+    meet(P, n, rel); return n;
   };
-  const [a, ra] = mk(true);
-  say(P, [`${ra} ${a.name}. 나보다 ${a.age - P.age}년 먼저 ${clan ? '태어나 집안 무공을 익혔다' : '입문했다'}.`,
-    a.tal >= 1 ? '사부가 가장 아끼는 제자였다. 연무장에서 그의 검만 소리가 달랐다.' : '검은 느렸지만 끼니때면 내 몫까지 챙겨 두었다.'].join(' '), 'bond');
+  const sib = (sex, older) => clan ? '사촌' : older ? (sex === 'f' ? '사저' : '사형') : (sex === 'f' ? '사매' : '사제');
+  const sexR = () => P.R() < 0.35 ? 'f' : 'm';
+  // 문파의 어른: 장문인(가주)과 최고수. 대개 장문인이 곧 최고수지만, 가장 강한 사람이 따로 있는 곳도 있다
+  const head = mk(`${f.n} ${HEAD}`, 55 + Math.floor(P.R() * 20), 'head', '사문 어른', { bond: 5 });
+  const top = P.R() < 0.4 ? mk(`${f.n} ${clan ? '태상가주' : '태상장로'}`, 70 + Math.floor(P.R() * 25), 'top', '사문 어른', { bond: 0, tal: 1.2 }) : null;
+  if (top) { top.realm = Math.max(top.realm, head.realm); top.g = COMMON_GRADE[top.realm]; top.stage = 2; head.stage = Math.min(head.stage || 0, 1); }
+  say(P, [
+    `${HEAD} ${head.name}.`, P.age < 12 ? '멀리서 한 번 보았을 뿐인데도 숨이 막혔다.' : `${J(REALMS[head.realm], '이라')}고들 했다.`,
+    top ? `그러나 ${HOME}에서 가장 강한 사람은 ${HEAD}이 아니라고들 했다. 뒤채에 머무는 ${clan ? '태상가주' : '태상장로'} ${top.name}. ${HEAD}도 그 앞에서는 허리를 굽혔다.` : `${HEAD}이 곧 ${HOME}의 최고수였다.`,
+    !strong && '천하에 이름난 곳은 아니었다. 그래도 고을에서는 손꼽혔다.',
+  ].filter(Boolean).join(' '), 'bond');
+  // 함께 수련하는 손윗사람과 손아랫사람
+  const role = clan ? `${f.n}의 자제` : `${f.n}의 제자`;
+  const ageA = P.age + 2 + Math.floor(P.R() * 5), sexA = sexR();
+  const a = mk(role, ageA, GEN_OF_AGE(ageA), sib(sexA, true), { sex: sexA });
+  say(P, [`${sib(sexA, true)} ${a.name}. 나보다 ${ageA - P.age}년 먼저 ${clan ? '태어나 집안 무공을 익혔다' : '입문했다'}.`,
+    a.tal >= 1 ? `어른들이 가장 아끼는 아이였다. 연무장에서 ${a.sex === 'f' ? '그녀' : '그'}의 검만 소리가 달랐다.` : '검은 느렸지만 끼니때면 내 몫까지 챙겨 두었다.'].join(' '), 'bond');
   if (P.age >= 12) {
-    const [b, rb] = mk(false);
-    say(P, [clan ? `집안 어른들이 어린 사촌 ${J(b.name, '을를')} 데려와 함께 수련하게 했다.` : `몇 달 뒤 ${rb} ${J(b.name, '이가')} 들어왔다.`, b.age <= 12 ? '첫날 밤 울다가 내 방문을 두드렸다.' : '들어온 날부터 나를 이기겠다고 덤볐다.'].join(' '), 'bond');
+    const ageB = Math.max(8, P.age - 1 - Math.floor(P.R() * 3)), sexB = sexR();
+    const b = mk(role, ageB, GEN_OF_AGE(ageB), sib(sexB, false), { sex: sexB });
+    say(P, [clan ? `집안 어른들이 어린 사촌 ${J(b.name, '을를')} 데려와 함께 수련하게 했다.` : `몇 달 뒤 ${sib(sexB, false)} ${J(b.name, '이가')} 들어왔다.`, ageB <= 12 ? '첫날 밤 울다가 내 방문을 두드렸다.' : '들어온 날부터 나를 이기겠다고 덤볐다.'].join(' '), 'bond');
+  }
+  // 강한 곳에는 한 대에 한둘, 남다른 인재가 있다. 서른다섯 전에 절정에 올라 이미 별호로 불린다
+  if (strong && P.R() < 0.75) {
+    const age = 24 + Math.floor(P.R() * 9), sex = sexR();
+    const g = mk(clan ? `${f.n}의 자제` : `${f.n} 이대제자`, age, 'gen2', sib(sex, true), { tal: 1.15 + P.R() * 0.2, bond: 5, sex });
+    g.realm = 4; g.g = COMMON_GRADE[4]; g.shown = 4;
+    const won = P.R() < 0.5; if (won) g.won = '용봉지회';
+    sectEpithet(P, g, f, '');
+    say(P, [`${f.n}에서 가장 자주 들리는 이름은 ${sib(sex, true)} ${g.name}.`, `나이 ${age}에 이미 절정이었다.`,
+      won ? `지난 용봉지회에서 우승한 뒤로 사람들은 ${sex === 'f' ? '그녀' : '그'}를 ${J('「' + g.epithet + '」', '이라')} 불렀다.` : `${f.n}의 어른들이 먼저 ${J('「' + g.epithet + '」', '이라')} 부르기 시작했다고 한다.`,
+      P.age < 16 ? `아이들은 ${sex === 'f' ? '그녀' : '그'}가 지나가면 목검을 내려놓고 쳐다보았다.` : '연무장에서 검을 거두는 것을 보았다. 땀 한 방울 흘리지 않았다.'].join(' '), 'bond');
   }
 }
 // 찾아갈 까닭(14단계 2-3)
