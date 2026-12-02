@@ -2097,7 +2097,7 @@ function heroScale(P) {
   return Math.min(4, sc);
 }
 LIFE.heroScale = heroScale; LIFE.SCALE_N = SCALE_N;
-const AT_SCALE = { 마을: 0, 골목: 0, '강가 마을': 0, 고향: 0, 서당: 0, 논밭: 0, 우물가: 0, 장터: 1, 저잣거리: 1, 주막: 1, 객잔: 1, 무관: 1, 관아: 1, '관아 앞': 1, 나루: 1, 찻집: 1, 성: 2, 도성: 2, 도시: 2, 성도: 2, 전장: 2, 표국: 2, 기루: 2, 흑점: 2 };
+const AT_SCALE = { 마을: 0, 들판: 0, 골목: 0, '강가 마을': 0, 고향: 0, 서당: 0, 논밭: 0, 우물가: 0, 장터: 1, 저잣거리: 1, 주막: 1, 객잔: 1, 무관: 1, 관아: 1, '관아 앞': 1, 나루: 1, 찻집: 1, 성: 2, 도성: 2, 도시: 2, 성도: 2, 전장: 2, 표국: 2, 기루: 2, 흑점: 2 };
 function tplScale(t) {
   if (t._sc !== undefined) return t._sc;
   let v = AT_SCALE[t.at]; if (v == null) v = null;
