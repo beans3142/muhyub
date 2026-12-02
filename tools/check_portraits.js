@@ -8,7 +8,8 @@ ctx.window = ctx;
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
 // 옷 바리에이션 필터(~v1~v3 색, ~t1·t2 짙고 옅음, d 때)는 그림 고르기와 따로 검사한다
-const plain = x => typeof x === 'string' ? x.replace(/[~+](?:v\d|t\d|d)$/, '').replace(/[~+](?:v\d|t\d|d)$/, '') : x;
+const GEN = /[~+](?:v\d|t\d|d|h[bcagw])(?=[+]|$)/g;
+const plain = x => { if (typeof x !== 'string') return x; let y = x; for (let k = 0; k < 3; k++) y = y.replace(GEN, ''); return y.replace(/~\+/, '~'); };
 const run = s => plain(vm.runInContext(s, ctx));
 const runRaw = s => vm.runInContext(s, ctx);
 const young = `{ age:16, sex:'m', member:{fid:'yaowang',rank:0}, realm:1, flags:{}, arts:[], wealth:60, origin:{wealth:1}, seed:42, traits:[] }`;
@@ -102,10 +103,15 @@ assert.equal(run(`npcFace({name:'아무개', role:'제자', sex:'f', realm:1, fi
 assert.equal(pc({ age: 13, member: { fid: 'shaolin', rank: 0 } }), 'F_shaolin_0m', '열세 살 소림 입문제자');
 // 같은 그림을 쓰는 사람마다 옷 필터가 고정으로 붙는다
 const tags = new Set(); for (let k = 0; k < 40; k++) tags.add(runRaw(`varyTag('A14', 'n${k}')`)); assert.deepEqual([...tags].sort(), ['A14', 'A14~v1', 'A14~v2', 'A14~v3'], '평민 그림 색 바리에이션');
+const hairs = new Set(); for (let k = 0; k < 40; k++) hairs.add(runRaw(`hairTag('A14', 'n${k}', 25)`)); assert.deepEqual([...hairs].sort(), ['hb', 'hc', null], '젊은이 머리색은 검정·짙은 갈색·밤색');
+assert.equal(runRaw("hairTag('A14', 'x', 60)"), 'hg', '쉰다섯 넘으면 희끗');
+assert.equal(runRaw("hairTag('A14', 'x', 75)"), 'hw', '일흔 넘으면 백발');
+assert.equal(runRaw("hairTag('A26', 'x', 75)"), null, '이미 노인으로 그린 그림은 그대로');
+assert.match(runRaw("varyTag('P_m2_2_sect~kunlun', 'x', 60)"), /^P_m2_2_sect~kunlun\+hg$/, '팔레트 그림에도 머리색은 더한다');
 assert.equal(runRaw("varyTag('A14', '김씨')"), runRaw("varyTag('A14', '김씨')"), '같은 사람은 같은 색');
 assert.match(runRaw("varyTag('F_gaibang_0m', 'x2')"), /^F_gaibang_0m(~t[12])?$/, '문파 그림은 짙고 옅음만');
 assert.equal(runRaw("varyTag('N10', 'x')"), 'N10', '이름난 사람은 그대로');
-assert.equal(runRaw("varyTag('P_m2_2_sect~kunlun', 'x')"), 'P_m2_2_sect~kunlun', '팔레트 그림은 그대로');
+assert.equal(runRaw("varyTag('P_m2_2_sect~kunlun', 'x')"), 'P_m2_2_sect~kunlun', '팔레트 그림은 옷 색을 더 바꾸지 않는다');
 ctx.testP = { age: 25, sex: 'm', member: null, realm: 1, flags: {}, arts: [], wealth: 0, origin: { wealth: 0 }, seed: 9, traits: [], apt: { 풍모: 50 } };
 assert.match(runRaw('portrait(testP)'), /^P_m2_2_civ[~+].*d$|^P_m2_2_civ~d$/, '빈털터리 어른 주인공은 평민 옷에 때');
 console.log('portrait checks passed (240 age/sex/faction/wealth assignments + regressions)');
