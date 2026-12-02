@@ -4884,7 +4884,7 @@ function* npcYear(P) {
 // ---------- 인연의 떡밥(15단계 2-2): 싸움과 도움이 사람을 남기고, 그 사람이 성정대로 돌아온다 ----------
 const T_HONOR = ['의리가 있다', '속이 깊다', '다정하다', '당차다'], T_PROUD = ['고집이 세다', '허영심이 있다', '차갑다'], T_GREED = ['욕심이 많다', '짓궂다'];
 function temperOf(P, n) { if (!n.temper) n.temper = pk(P, TEMPER); return T_HONOR.includes(n.temper) ? '의' : T_PROUD.includes(n.temper) ? '오만' : T_GREED.includes(n.temper) ? '탐' : '담담'; }
-const NPC_HOOKS = ['보은', '설욕적', '복수', '배신', '따름', '협박', '앙금', '연', '장물', '찾는 물건', '영입의 첫 수', '사문의 추격'];
+const NPC_HOOKS = ['보은', '설욕적', '복수', '배신', '따름', '협박', '앙금', '연', '장물', '찾는 물건', '영입의 첫 수', '사문의 추격', '뒤탈'];
 LIFE.temperOf = temperOf;
 // 성정을 꾸밈말로: '허영심이 있다' → '허영심이 있는'
 const TEMPER_ADN = { '다정하다': '다정한', '무뚝뚝하다': '무뚝뚝한', '당차다': '당찬', '수줍음이 많다': '수줍음이 많은', '고집이 세다': '고집이 센', '쾌활하다': '쾌활한', '차갑다': '차가운', '욕심이 많다': '욕심이 많은', '의리가 있다': '의리 있는', '허영심이 있다': '허영심이 있는', '속이 깊다': '속이 깊은', '짓궂다': '짓궂은' };
@@ -5023,6 +5023,7 @@ function* hookEvent(P, h, mo) {
   const n = h.n; if (!n) return;
   (P.hookPaid = P.hookPaid || []).push(h.k);
   if (h.k === '협박') { yield* blackmail(P, h, mo); return; }
+  if (h.k === '뒤탈') { if (LIFE.K) yield* LIFE.K.hook(P, h, mo); return; }
   if (LIFE.V && LIFE.V.HOOKS.includes(h.k)) { yield* LIFE.V.hook(P, h, mo); return; }
   const ago = Math.max(1, P.year - h.y);
   if (h.k === '복수') {

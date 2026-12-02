@@ -66,11 +66,12 @@ C.month = function* (P, mo) {
     if (P.hurt < 2) { S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다
       if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }
+      else if (S.until && now(P) > S.until) { /* 앓는 사이 때를 놓쳤다: 다시 오르지 않고 아래에서 끝낸다 */ }
       else if (D.resume) { const go = D.resume(P, S, I()); if (go) S.step = go; }
       else I().say(P, `몸이 나았다. ${LIFE.agoText ? LIFE.agoText(P, Math.floor(S.since / 12), S.since % 12) : ''} 시작한 「${D.n}」의 길에 다시 올랐다.`, 'recall', mo); }
     return;
   }
-  if (S.until && now(P) > S.until) { yield* end(P, S, { t: D.late || '너무 늦었다. 누군가 먼저 끝을 보았다는 소식이 들렸다.' }); return; }
+  if (S.until && now(P) > S.until) { yield* end(P, S, { t: D.late || '너무 늦었다. 누군가 먼저 끝을 보았다는 소식이 들렸다.', quit: !!D.lateQuit }); return; }
   if (now(P) < S.at) return;
   if ((yield* interrupts(P, S, mo)) === 'stop') return;
   if (!P.chain) return;
@@ -85,7 +86,7 @@ function hintOf(P, S, c) {
   const parts = [];
   if (c.fight && c.fight.npc) { const per = LIFE.perceive(P, c.fight.npc); parts.push(I().guessOdds(P, c.fight.npc, per)); }
   else if (c.squad) { const sm = typeof c.squad.men === 'function' ? c.squad.men(P, S) : c.squad.men; parts.push(lv >= 2 ? (S.v.unit >= sm ? '머릿수는 우리가 많다' : '머릿수는 저쪽이 많다') : ''); }
-  else if (c.c && c.c !== '없음' && lv >= 1) parts.push(V.oddsWord(V.odds(P, c.c, c.dc || 50), lv >= 3));
+  else if (c.c && c.c !== '없음' && lv >= 1) parts.push(V.oddsWord(V.odds(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50), lv >= 3));
   if (c.h) { if (lv >= 3 && c.h[1]) parts.push(fillS(P, S, c.h[1])); else if (lv >= 2 && c.h[0]) parts.push(fillS(P, S, c.h[0])); }
   return parts.filter(Boolean).join('. ');
 }
@@ -121,7 +122,7 @@ function* runStep(P, S, D, st, mo) {
     P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
     if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${lost}명이 돌아오지 못했다. 남은 이는 ${S.v.unit}명이다.` : `남은 이는 ${S.v.unit}명이다.`, 'muted', mo); } }
   }
-  else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, c.dc || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
+  else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
   if (!P.alive) { P.chain = null; return; }
   let out = (ok ? c.ok : c.bad) || {};
   if (!ok && S._retreat) out = Object.assign({}, out, { t: c.retreatT || '싸움을 접고 물러났다.' }); S._retreat = 0; // 내가 물러난 것을 저쪽에 밀린 것으로 적지 않는다
@@ -151,9 +152,9 @@ function* end(P, S, o) {
   const i = I(), D = G.CHAINS[S.id];
   if (o.t) i.say(P, fillS(P, S, o.t), o.quit ? 'muted' : 'big');
   if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, fillS(P, S, S.v.rank));
-  if (S.v.unit && !o.keepUnit) i.say(P, `「${D.n}」이 끝나자 함께하던 ${S.v.unit}명도 제 갈 길로 흩어졌다.`, 'muted');
+  if (S.v.unit && !o.keepUnit) i.say(P, `「${D.n}」${i.J(D.n, '이가').slice(-1)} 끝나자 함께하던 ${S.v.unit}명도 제 갈 길로 흩어졌다.`, 'muted');
   if (D.onEnd) D.onEnd(P, S, i, o);
-  if (!o.quit) { i.addAch(P, '이야기의 끝: ' + D.n); P.events.push(`${P.age}세에 「${D.n}」을 끝까지 갔다`); }
+  if (!o.quit) { i.addAch(P, '이야기의 끝: ' + D.n); P.events.push(`${P.age}세에 「${D.n}」${I().J(D.n, '을를').slice(-1)} 끝까지 갔다`); }
   P.chain = null;
 }
 C.end = end;
