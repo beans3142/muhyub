@@ -6795,6 +6795,8 @@ LIFE.init = function () {
   for (const t of LIFE.TPL) if (t && t.ch) t.ch = t.ch.map(c => Object.assign({}, c));
   // 사실 조각 덧붙이기(data/factpatch.js): 자주 뜨는 사건에 보는 힘에 따른 단서와 그 단서로 열리는 선택지
   for (const [id, o] of Object.entries(G.FACTPATCH || {})) { const tp = LIFE.TPL.find(x => x.id === id); if (!tp || tp._fp) continue; tp._fp = true; tp.facts = (tp.facts || []).concat(o.facts || []); tp.ch = tp.ch.concat((o.add || []).map(c => Object.assign({}, c))); }
+  // 사문 일과 사건의 비어 있던 결과 이야기(data/sectoutcomes.js): 원래 선택지 번호마다
+  for (const [id, o] of Object.entries(G.SECT_R || {})) { const tp = LIFE.TPL.find(x => x.id === id); if (!tp) continue; for (const [i, r] of Object.entries(o)) { const c = tp.ch[+i]; if (c && !(c.r && (c.r.ok || Array.isArray(c.r)))) c.r = Object.assign({}, r); } }
   // 결과 이야기 덧입히기(data/outcomes.js): 선택마다 r(변주), base(효과 바꿈), 사건마다 add(선택 추가)
   for (const [id, o] of Object.entries(G.OUTCOMES || {})) {
     const tp = LIFE.TPL.find(x => x.id === id); if (!tp || tp._ov) continue; tp._ov = true;
