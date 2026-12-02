@@ -11,6 +11,7 @@ function fillS(P, S, x) {
   if (x == null) return '';
   if (typeof x === 'function') x = x(P, S);
   if (Array.isArray(x)) x = I().pk(P, x);
+  if (LIFE.reveal) x = LIFE.reveal(P, String(x), null);
   // {이름:조사} — 이/가, 을/를, 은/는, 과/와, 로/으로, 이다/다 를 받침에 맞춰 붙인다
   const JP = { 이: '이가', 가: '이가', 을: '을를', 를: '을를', 은: '은는', 는: '은는', 과: '과와', 와: '과와', 로: '으로', 으로: '으로', 이다: '이다' };
   return String(x).replace(/\{(\w+)(?::(이|가|을|를|은|는|과|와|로|으로|이다))?\}/g, (m, k, j) => { const v = S.v[k] != null ? S.v[k] : (S.n && S.n[k] ? S.n[k].name : null); if (v == null) return m; return j ? I().J(String(v), JP[j]) : v; });
@@ -92,7 +93,9 @@ function hintOf(P, S, c) {
 function* runStep(P, S, D, st, mo) {
   const i = I();
   if (st.enter) st.enter(P, S, i);
-  const text = fillS(P, S, st.s);
+  P._seen = null;
+  let text = fillS(P, S, st.s);
+  if (st.facts) { const fs = st.facts.map(f => typeof f === 'string' ? fillS(P, S, f) : Object.assign({}, f, f.t ? { t: fillS(P, S, f.t) } : {}, f.lv ? { lv: f.lv.map(x => x && fillS(P, S, x)) } : {})); const sc = i.scene(P, fs, null); text = [text, sc].filter(Boolean).join(' '); for (const k of P._seen || []) S.v['seen_' + k] = 1; }
   // 읽는 힘(눈치·경지)만큼 더 보인다
   let read = '';
   if (st.read && LIFE.V) { const lv = (v => v >= 95 ? 3 : v >= 70 ? 2 : v >= 50 ? 1 : 0)(LIFE.V.insight(P, st.readStat || null)); for (let k = Math.min(lv, st.read.length); k >= 1; k--) if (st.read[k - 1]) { read = fillS(P, S, st.read[k - 1]); break; } }
