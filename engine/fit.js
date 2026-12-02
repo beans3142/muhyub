@@ -223,6 +223,65 @@ E.memberOffers = function (P) {
   return out;
 };
 
+// ---------- 3-2 소속의 일과(2026-12-02) ----------
+// 소속에 몸담은 사람이 "하던 대로 지낸다"를 고르면 아무 일 없이 지나가지 않는다. 그 소속의 하루가 한 장면으로 온다:
+// 윗사람의 가르침, 사형제·동료와의 대련, 아랫사람 가르치기, 일과 노동, 밤의 수다. 이름은 이미 아는 사람을 먼저 쓴다
+function peers(P, f) { const { relPeople } = I(); return relPeople(P, f.lad === 'sect' ? ['사형', '사저', '사제', '사매'] : ['동료', '사형', '사제', '벗']).filter(b => !b.captive); }
+function peerOf(P, f, up) {
+  const { makeNpc, meet, J } = I(), sect = f.lad === 'sect';
+  const l = peers(P, f).filter(b => up == null || (up ? (b.age || 0) >= P.age : (b.age || 0) < P.age));
+  if (l.length) return pk2(P, l);
+  const rel = sect ? (up ? (P.R() < 0.5 ? '사형' : '사저') : (P.R() < 0.5 ? '사제' : '사매')) : '동료';
+  const n = makeNpc(P, sect ? rel : `${f.n}의 동료`, up ? [0, 1] : [-1, 0]); n.org = f.n; n.fid = f.id; n.home = f.at; n.age = Math.max(8, P.age + (up ? 2 + Math.floor(P.R() * 6) : -(2 + Math.floor(P.R() * 5))));
+  meet(P, n, rel); n.bond = 20; return n;
+}
+function elderOf(P, f) { const { relPeople } = I(); const t = relPeople(P, ['스승']).find(b => !b.captive); return t ? { name: t.name, t } : { name: f.lad === 'sect' ? (P.age < 20 ? '교두' : '사부') : f.lad === 'clan' ? '가문 어른' : '윗사람', t: null }; }
+E.routineName = function (P) { const f = LIFE.orgBound && LIFE.orgBound(P) && myOrg(P); return f ? [`${f.lad === 'sect' ? '사문' : f.n}의 일과를 따른다`, f.lad === 'sect' ? '가르침을 받고 사형제와 부대낀다' : '윗사람에게 배우고 동료와 부대낀다'] : null; };
+function myOrg(P) { const m = P.member; if (!m || ['객경', '고용'].includes(m.kind)) return null; return I().facDef(m.fid) || null; }
+E.routine = function* (P) {
+  const f = myOrg(P); if (!f) return;
+  const { J, say, check, mainArt, artMax, pk } = I(), sect = f.lad === 'sect', mo = P.month, m = mainArt(P), art = m ? `「${m.def.n}」` : '기본 초식';
+  const bump = d => { if (m) m.sung = Math.min(artMax(m.def), m.sung + artMax(m.def) * d); };
+  const beats = ['teach', 'spar', 'chore', 'night'];
+  if (P.age >= 18 || (P.member.rank || 0) >= 1) beats.push('junior', 'junior');
+  const k = fresh(P, 'routine', beats);
+  if (k === 'teach') {
+    const e = elderOf(P, f), r = check(P, '이해', 50);
+    say(P, fresh(P, 'r_teach', [
+      `${J(e.name, '이가')} 연무장을 돌다 내 앞에 섰다. "${art}의 둘째 초식, 다시." 열 번을 펼치자 손목을 탁 쳤다. "칼이 아니라 허리가 먼저다."`,
+      `새벽 강습. ${J(e.name, '이가')} 반 아이들 앞에서 내 자세를 본보기로 세웠다. 잘해서가 아니라 틀린 곳이 많아서였다. "이것이 다리가 먼저 나간 칼이다."`,
+      `${J(e.name, '이가')} 찻잔 하나를 내 정수리에 얹었다. "물이 흔들리지 않게 보법을 밟아라." 첫날은 잔을 일곱 번 깼다.`,
+      `${J(e.name, '이가')} 구결 한 대목을 외게 했다. 뜻을 물으니 "몸이 먼저 알면 입은 나중에 안다"고만 했다.`]) + (r.ok ? ' 저녁 무렵 무엇을 말한 것인지 알 것 같았다.' : ' 몇 번을 다시 해도 감이 오지 않았다.'), r.ok ? 'ok' : 'act', mo);
+    bump(r.ok ? 1 / 30 : 1 / 80); if (e.t) e.t.bond += 2;
+  } else if (k === 'spar') {
+    const n = peerOf(P, f, true), r = check(P, '싸움', 50, (P.realm - (n.realm || 0)) * 10);
+    say(P, fresh(P, 'r_spar', [
+      `${J(n.name, '이가')} 목검 두 자루를 들고 왔다. "한 판. 지는 쪽이 저녁 설거지." ${r.ok ? '세 합째에 목검을 떨어뜨린 것은 그쪽이었다. 그는 투덜대며 소매를 걷었다.' : '다섯 합을 못 버텼다. 그날 밤 손이 퉁퉁 붇도록 그릇을 씻었다.'}`,
+      `${J(n.name, '이가')} 대련 짝으로 나왔다. ${r.ok ? '빈틈을 하나 찾아 찔렀다. "언제 그걸 배웠냐." 그가 웃으며 이마를 훔쳤다.' : '그는 일부러 늘 같은 자리를 비워 두었다. 세 번을 걸려들고서야 미끼라는 것을 알았다.'}`,
+      `${J(n.name, '과와')} 둘이 남아 해가 질 때까지 초식을 맞췄다. ${r.ok ? '마지막에는 말없이도 서로의 칼이 어디로 올지 알았다.' : '그의 칼은 늘 반 박자 먼저 와 있었다. "내일 또 하자." 그가 말했다.'}`]), r.ok ? 'ok' : 'act', mo);
+    n.bond += 4; bump(1 / 60); if (I().grow) I().grow(P, '반응', 0.03);
+  } else if (k === 'junior') {
+    const n = peerOf(P, f, false);
+    say(P, fresh(P, 'r_jr', [
+      `${J(n.name, '이가')} 초식 순서를 또 거꾸로 외웠다. 손을 잡고 천천히 세 번 같이 밟아 주었다. 네 번째에 혼자 해냈다.`,
+      `${J(n.name, '이가')} 몰래 와서 물었다. "${sect ? '사형' : '선배'}은 처음에 몇 번이나 맞았어요?" 셀 수 없었다고 하자 그제야 웃었다.`,
+      `점검에서 떨어진 ${J(n.name, '이가')} 장작더미 뒤에서 울고 있었다. 옆에 앉아 내가 떨어졌던 날 이야기를 해 주었다.`]), 'bond', mo);
+    n.bond += 6; P.merit += 1;
+  } else if (k === 'chore') {
+    say(P, fresh(P, 'r_chore', [
+      `한 달 내내 ${sect ? '산문 돌계단' : '연무장 바닥'}을 쓸었다. 빗자루질도 보법으로 하라는 말에 처음엔 웃었다. 그믐 무렵에는 발이 먼저 움직였다.`,
+      '장작 패기 당번. 도끼 대신 손날로 쪼개 보려다 손바닥이 터졌다. 사형들이 보고 한참 웃었다.',
+      '물지게를 지고 산길을 하루 열두 번 올랐다. 어깨가 짓물렀지만 숨은 처음보다 덜 찼다.']), 'act', mo);
+    if (I().grow) I().grow(P, '체력', 0.04);
+  } else {
+    const n = peerOf(P, f, null);
+    say(P, fresh(P, 'r_night', [
+      `소등 뒤에 ${J(n.name, '이가')} 이불 속에서 속삭였다. "장로님들 사이가 요즘 좀 이상하대." 누구에게 들었냐고 묻자 입을 다물었다.`,
+      `${J(n.name, '이가')} 부엌에서 몰래 얻어 온 누룽지를 반 갈라 주었다. 둘이 지붕에 올라 별을 보며 고향 이야기를 했다.`,
+      `${J(n.name, '이가')} 산 아래 마을에 마음에 둔 사람이 있다고 털어놓았다. 사문의 규율을 아는 터라 둘 다 한참 말이 없었다.`]), 'bond', mo);
+    n.bond += 5;
+  }
+};
 // ---------- 4 사문과 이웃 세력의 사이 ----------
 // 해마다 한 번까지. 사이가 틀어지면 몇 해 동안 시비·심부름의 상대가 그 세력이 된다
 E.factionYear = function* (P) {

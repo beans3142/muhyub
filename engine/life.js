@@ -4620,7 +4620,7 @@ function visitReason(P, n) {
   if (since < 3) return null;
   if (boundWhy(P)) return null; // 산문을 못 나가는 몸이면 찾아가지 못한다
   // 문파·세가·마교의 단에 몸담은 사람은 제 마음대로 사람을 찾아 나서지 않는다. 부모가 늙어 앓는다는 기별만은 말미를 얻는다(2026-12-02)
-  if (orgBound(P)) return (n.age || 0) >= 60 && since >= 6 && ['아버지', '어머니'].some(r => rel.includes(r)) ? { k: 'old', t: `${n.age}세, 몸이 예전 같지 않다는 기별이 왔다` } : null;
+  if (orgBound(P)) return null;
   if (n.newsY >= P.year - 1 && n.newsK === 'wed') return { k: 'wed', t: '혼례 소식' };
   if (n.newsY >= P.year - 1 && n.newsK === 'rise' && n.martial) return { k: 'rise', t: '자리에 올랐다는 소식' };
   if ((n.age || 0) >= 60 && since >= 5 && (['아버지', '어머니'].some(r => rel.includes(r)) || rel.includes('스승'))) return { k: 'old', t: `${n.age}세, 몸이 예전 같지 않다고 한다` };
@@ -5157,14 +5157,16 @@ function* opportunity(P, withTravel) {
   if (LIFE.E) { take(LIFE.E.memberOffers(P), 1); take(LIFE.E.allyOffers(P), 1); if (P.hurt >= 1) take(LIFE.E.woundOffers(P), P.hurt >= 2 ? 2 : 1); }
   take(hookOffers(P), 2); take(localOffers(P), 1); take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(conquestOffers(P), 1); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
   if (P.hurt >= 2 && LIFE.E) for (let i = pool.length - 1; i >= 0; i--) if (LIFE.E.rough(pool[i])) pool.splice(i, 1);
-  if (!pool.length) return;
+  // 소속에 몸담은 사람은 고를 일이 없는 달에도 가끔 소속의 하루가 지나간다(2026-12-02)
+  const rt = LIFE.E && LIFE.E.routineName && LIFE.E.routineName(P);
+  if (!pool.length) { if (rt && P.R() < 0.35) yield* LIFE.E.routine(P); return; }
   // 여러 갈래에서 모인 일을 섞어 넷만 보인다
   const opts = pool.sort(() => P.R() - 0.5).slice(0, 4);
   // 9-60: 무슨 갈림길인지 처음 보는 사람도 알게, 해 볼 만한 일이 몇 가지인지 적는다
   const nOpt = ['', '하나', '두 가지', '세 가지', '네 가지', '다섯 가지'][opts.length] || '여럿';
   const hasTrav = opts.some(o => trav.includes(o)); // 떠날 거리가 실제로 들어 있을 때만 길을 말한다
-  const ch = yield { ask: hasTrav ? '이번 달 할 일 · 길' : '이번 달 할 일', text: `${P.month}월, ${atText(P)}. ${sceneOf(P, P.month)}해 볼 만한 일이 ${nOpt} 있다${opts.length > 1 ? '. 하나만 고를 수 있다' : ''}.${hasTrav ? ' ' + pk(P, OPP_TRAVEL) : ''}`, month: P.month, options: opts.map(o => [o.n, o.hint || '']).concat([['하던 대로 지낸다', '']]) };
-  if (ch >= opts.length) return;
+  const ch = yield { ask: hasTrav ? '이번 달 할 일 · 길' : '이번 달 할 일', text: `${P.month}월, ${atText(P)}. ${sceneOf(P, P.month)}해 볼 만한 일이 ${nOpt} 있다${opts.length > 1 ? '. 하나만 고를 수 있다' : ''}.${hasTrav ? ' ' + pk(P, OPP_TRAVEL) : ''}`, month: P.month, options: opts.map(o => [o.n, o.hint || '']).concat([rt || ['하던 대로 지낸다', '']]) };
+  if (ch >= opts.length) { if (rt) { say(P, `▸ ${rt[0]}`, 'pick', P.month); yield* LIFE.E.routine(P); } return; }
   say(P, `▸ ${opts[ch].n}`, 'pick', P.month);
   yield* opts[ch].go();
 }
@@ -6611,7 +6613,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);
