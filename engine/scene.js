@@ -48,7 +48,7 @@ SC.duel = function* (P, n, opts, per) {
   if (unaware) A.push(['먼저 친다', '상대가 아직 나를 알아채지 못한 것 같다', 'fore']);
   if ((i.myMen(P) || 0) > 0 && !opts.spar) A.push(['수하를 불러 함께 친다', '머릿수로 누를 수 있을 것 같다', 'fore']);
   if (!opts.spar) A.push(['물러난다', '몸을 빼면 체면이 깎일 것 같다', 'fore']);
-  const a = yield { ask: title, text: `${per.txt}${opts.spar ? '와 마주 섰다.' : '가 앞을 막았다.'}${sense}${unaware ? '<div class="sense">상대는 아직 이쪽을 알아채지 못했다.</div>' : ''}`, who: n, options: A };
+  const a = yield { ask: title, text: `${LIFE._in.J(per.txt, opts.spar ? '과와' : '이가')}${opts.spar ? ' 마주 섰다.' : ' 앞을 막았다.'}${LIFE.talk ? ' ' + LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : ''}${sense}${unaware ? '<div class="sense">상대는 아직 이쪽을 알아채지 못했다.</div>' : ''}`, who: n, options: A };
   const pick = (A[a] || A[0])[0]; i.say(P, `▸ ${pick}`, 'pick');
   if (pick === '물러난다') { const r = i.check(P, '순발', 50, P.real / 60); if (r.ok) { i.say(P, '틈을 보아 몸을 뺐다.', 'muted'); return { win: false, retreat: true, outcome: '실패' }; } i.say(P, '물러나려 했지만 상대가 놓아주지 않았다.', 'ng'); m -= 0.5; }
   else if (/수를 읽는다/.test(pick)) { const r = i.check(P, '수읽기', 50, P.real / 50); if (r.ok) { m += 0.7; i.say(P, `몇 합을 흘려보내며 지켜보았다. ${i.pk(P, ['오른 어깨가 먼저 움직인다.', '세 번째 수 뒤에 숨을 고른다.', '왼발을 디딜 때 틈이 생긴다.'])}`, 'ok'); } else { m -= 0.3; i.say(P, '지켜보는 사이 상대가 먼저 몰아쳤다.', 'ng'); } }

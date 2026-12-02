@@ -903,7 +903,7 @@ D.sparResolve = function* (P, n) {
   const dark = P.align <= -20 || P.traits.some(t => ['잔혹', '살기', '광기', '피에 익숙함', '광신'].includes(t.n));
   if (!n || !(grudge || dark) || P.age < 15) return false;
   if (P.auto) return P.R() < (grudge && dark ? 0.06 : 0.012);
-  const ch = yield { ask: '비무', text: `${n.name}과 마주 섰다. ${grudge ? '묵은 감정이 칼끝에 실린다.' : '피 냄새가 그리운 손이다.'}`, who: n, options: [['비무답게 겨룬다', ''], ['사생결단으로 나선다', '비무에서 사람을 죽이면 강호가 용서하지 않을 것 같다']] };
+  const ch = yield { ask: '비무', text: `${I().J(n.name, '과와')} 마주 섰다. ${grudge ? '묵은 감정이 칼끝에 실린다.' : '피 냄새가 그리운 손이다.'}`, who: n, options: [['비무답게 겨룬다', ''], ['사생결단으로 나선다', '비무에서 사람을 죽이면 강호가 용서하지 않을 것 같다']] };
   return ch === 1;
 };
 function sparKill(P, n, win, opts) {
