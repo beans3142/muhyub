@@ -203,11 +203,13 @@ D.plan = function (P, put, closed, sch) {
   if (P.age >= 16 && (P.kills || 0) > (P.flags.lawK || 0) && ['성', '진'].includes((G.PLACES2[P.place] || {}).t) && P.R() < 0.1) { P.flags.lawK = P.kills; put(R12(P), 'd:law'); }
   if (P.wanted > P.year && P.R() < 0.3) put(R12(P), 'd:law');
   if (P.debt && P.R() < 0.3) put(R12(P), 'd:debt');
+  if (LIFE.H && P.age >= 5) LIFE.H.plan(P, put); // 인연의 속내(engine/heart.js)
 };
 const SLOT_SRC = { trait: '특성', age: '나이', fam: '가족2', rest: '요양', blade: '병기', law: '관부', jail: '옥중', debt: '빚' };
 D.slot = function* (P, k, mo) {
   if (D.skip && D.skip.includes(k)) return;
   const { pickTpl, runTpl, atText } = I();
+  if (k === 'heart') { if (LIFE.H) yield* LIFE.H.slot(P, mo); return; }
   if (k === 'news') {
     const sd = P.seedNow; P.seedNow = null; if (!sd) return;
     const l = LIFE.TPL.filter(x => x.src === '소문' && x.kind === sd.kind && I().tplOk(P, x)); if (!l.length) return;
@@ -522,6 +524,92 @@ D.traitStages = function (P, sch) {
   P.ckSnap = Object.assign({}, P.ckHit || {}, { '@생사': (P.cnt || {}).생사결 || 0 });
 };
 
+// ---------- 특성의 거듭남과 합쳐짐(2026-12-02) ----------
+// 거듭남: 깊어질 대로 깊어진 특성은 한 단계 위의 특성이 된다(눈썰미 → 매의 눈). 작은 특성은 '깊음'에서 오래 묵으면, 큰 특성은 '극에 달함'에서
+// 합쳐짐: 몇 가지가 함께 무르익으면 하나의 경지가 된다(검재 + 싸움 감각 + 집념 + 검을 쓰는 몸 → 신검합일). 재료 특성은 남는다
+const EVO_NEW = [
+  { n: '궁지의 범', e: '몰릴수록 사나워진다. 벼랑 끝에서 오히려 칼이 맑아진다.', fx: { resolve: 10, check: { 싸움: 4 } } },
+  { n: '일격필살', e: '첫 칼에 모든 것을 싣는다. 첫 수를 막아 낸 사람이 드물다.', fx: { check: { 싸움: 6, 기습: 12 } } },
+  { n: '전장의 감', e: '칼끝이 오기 전에 몸이 먼저 안다. 싸울수록 밝아진다.', fx: { real: { gain: { mul: 1.8 } }, inner: { mul: 1.08 } } },
+  { n: '검심', e: '검을 손이 아니라 마음으로 쥔다. 검법의 이치가 저절로 풀린다.', fx: { mastery: { 검: 2 }, train: { mul: 1.45 } } },
+  { n: '도심', e: '칼을 휘두르는 것이 숨 쉬는 것처럼 자연스럽다.', fx: { mastery: { 도: 2 }, train: { mul: 1.45 } } },
+  { n: '권심', e: '맨주먹이 곧 병기다. 권장의 이치가 몸에 붙는다.', fx: { mastery: { 권: 2 }, train: { mul: 1.45 } } },
+  { n: '창심', e: '창끝과 몸이 한 줄로 이어진다.', fx: { mastery: { 창: 2 }, train: { mul: 1.45 } } },
+  { n: '꿰뚫어 보는 눈', e: '말보다 눈빛을 먼저 읽는다. 속이려 드는 사람이 먼저 눈을 피한다.', fx: { check: { 지략: 10, 간파: 15 } } },
+  { n: '신검합일', e: '검과 몸의 경계가 사라졌다. 검을 들면 검이 길을 안다.', fx: { mastery: { 검: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } } },
+  { n: '인도합일', e: '사람과 칼이 하나다. 칼이 무거운 줄을 모른다.', fx: { mastery: { 도: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } } },
+  { n: '이목총명', e: '눈과 귀가 함께 열렸다. 어둠 속 기척도, 먼 데 칼빛도 놓치지 않는다.', fx: { check: { 수읽기: 12, '기습 간파': 15, 반응: 6 } } },
+  { n: '만독불침', e: '독을 먹고 독을 다루며 살아온 몸이다. 웬만한 독은 몸이 받아들이지 않는다.', fx: { check: { 독: 25, '독 감별': 15 } } },
+  { n: '불굴의 몸', e: '꺾여도 다시 일어선다. 몸이 먼저 포기하지 않는다.', fx: { check: { 체력: 8, 의지: 8 }, resolve: 6 } },
+  { n: '노강호', e: '강호의 길, 사람, 죽음을 두루 겪었다. 웬만한 수작은 첫눈에 보인다.', fx: { check: { 수읽기: 15, 간파: 10 }, inner: { mul: 1.05 } } },
+  { n: '일대종사', e: '배우고 가르치며 한 길을 끝까지 갔다. 그 이름 아래 사람들이 모인다.', fx: { train: { mul: 1.2 }, enlight: { mul: 1.2 }, check: { 가르침: 20 } } },
+];
+// [이전 이름] → [새 이름, 거듭날 때의 말]
+const EVOLVE = {
+  눈썰미: ['매의 눈', '보이는 것이 달라졌다. 멀리서도 칼끝의 떨림이 보인다.'],
+  '귀가 조금 밝음': ['밝은 귀', '바람 소리 사이로 발소리가 갈려 들린다.'],
+  '냄새에 민감함': ['개코', '음식에 탄 독 냄새까지 맡게 되었다.'],
+  '기억력이 조금 좋음': ['과목불망', '한 번 본 것은 잊히지 않는다.'],
+  '손재주가 조금 있음': ['손재주', '손이 머리보다 먼저 안다.'],
+  손재주: ['신의 손', '손끝이 귀신같다는 말을 듣는다.'],
+  끈기: ['꾸준함', '하루도 거르지 않은 날들이 쌓였다.'],
+  근면: ['꾸준함', '하루도 거르지 않은 날들이 쌓였다.'],
+  '넉살 좋음': ['말재주', '말 한마디로 막힌 일이 풀린다.'],
+  대담함: ['강심장', '칼 앞에서도 심장이 고르게 뛴다.'],
+  '위기에 강함': ['궁지의 범', '몰릴수록 칼이 맑아진다.'],
+  '첫 수에 강함': ['일격필살', '첫 칼에 모든 것을 싣게 되었다.'],
+  '싸움 감각': ['전장의 감', '칼끝이 오기 전에 몸이 먼저 안다.'],
+  검재: ['검심', '검을 마음으로 쥐게 되었다.'], 도재: ['도심', '칼이 숨처럼 자연스럽다.'], 권재: ['권심', '주먹이 곧 병기다.'], 창재: ['창심', '창끝과 몸이 한 줄로 이어졌다.'],
+  똑똑함: ['천재', '막히던 이치가 한꺼번에 풀렸다.'],
+  '눈치 빠름': ['꿰뚫어 보는 눈', '말보다 눈빛이 먼저 읽힌다.'],
+};
+const any = (P, l) => l.some(n => P.traits.some(t => t.n === n));
+const FUSE = [
+  { n: '신검합일', need: [['검재', '검심'], ['싸움 감각', '전장의 감'], ['집념', '꾸준함', '끈기', '한 우물']], rule: P => P.realm >= 4 && ((I().mainArt(P) || {}).def || {}).k === '검', line: '어느 새벽, 검을 휘두르는 내가 없고 검만 있었다.' },
+  { n: '인도합일', need: [['도재', '도심'], ['싸움 감각', '전장의 감'], ['대담함', '강심장', '궁지의 범']], rule: P => P.realm >= 4 && ((I().mainArt(P) || {}).def || {}).k === '도', line: '칼을 든 손이 가벼웠다. 칼이 나를 이끌었다.' },
+  { n: '이목총명', need: [['매의 눈'], ['밝은 귀'], ['눈치 빠름', '꿰뚫어 보는 눈', '눈치 빠른 아이']], rule: P => P.age >= 20, line: '눈과 귀가 한꺼번에 열렸다.' },
+  { n: '만독불침', need: [['독에 익은 손'], ['튼튼한 위장', '비위가 좋음', '아무거나 잘 먹음'], ['개코', '냄새에 민감함']], rule: P => P.age >= 25, line: '독이 더는 몸에 들지 않는다.' },
+  { n: '불굴의 몸', need: [['털고 일어남', '궁지의 쥐'], ['집념', '끈기'], ['흉터투성이', '맞으며 자란 몸', '사선을 넘은 눈']], rule: P => P.age >= 25, line: '쓰러질 때마다 조금씩 더 단단해졌다.' },
+  { n: '노강호', need: [['길 위의 사람'], ['잡학', '술벗이 많음'], ['사람을 잃어 본 마음', '패배를 아는 칼']], rule: P => P.age >= 40, line: '강호에서 볼 것은 다 보았다.' },
+  { n: '일대종사', need: [['가르치는 눈'], ['한 우물', '꾸준함'], ['검심', '도심', '권심', '창심', '신검합일', '인도합일', '천재']], rule: P => P.realm >= 5 && P.age >= 45, line: '내 무공이 한 갈래의 길이 되었다.' },
+];
+function defOf(n) {
+  const l = (G.TRAITS_ACQ || []).concat(G.TRAITS_LIFE || [], G.TRAITS_AGE || [], G.TRAITS || [], G.TRAITS_MINOR || []);
+  return l.find(t => t.n === n);
+}
+G.TRAITS_LIFE = G.TRAITS_LIFE || [];
+for (const t of EVO_NEW) if (!G.TRAITS_LIFE.some(x => x.n === t.n)) G.TRAITS_LIFE.push({ id: 'evo_' + t.n, n: t.n, e: t.e, fx: t.fx, how: '거듭남', lose: '-', tier: '후천', c: '후천', good: 1 });
+// 큰 특성·작은 특성에서 데려온 것도 얻을 수 있게 후천 목록에 사본을 둔다
+for (const [, [to]] of Object.entries(EVOLVE)) if (!G.TRAITS_LIFE.some(x => x.n === to)) { const d = defOf(to); if (d) G.TRAITS_LIFE.push(Object.assign({}, d, { id: 'evo_' + to, c: '후천', how: '거듭남' })); }
+function addT(P, n) {
+  const d = (G.TRAITS_LIFE || []).find(t => t.n === n) || defOf(n); if (!d) return null;
+  const t = Object.assign({}, d); P.traits.push(t); if (D.traitOn) D.traitOn(P, t); (P.tst = P.tst || {})[n] = { lv: 1, xp: 0 }; return t;
+}
+D.evolve = function (P) {
+  const { say, J } = I();
+  if (P.year - (P.flags.evoY ?? -99) < 3) return;
+  for (const t of P.traits.slice()) {
+    const e = EVOLVE[t.n], r = (P.tst || {})[t.n]; if (!e || !r || P.traits.some(x => x.n === e[0])) continue;
+    const minor = !t.tier || t.tier === '범품' || t.c === '소소';
+    if (!((minor && r.lv >= 2 && r.xp >= 24 && P.age >= 16) || (!minor && r.lv >= 3))) continue;
+    P.traits = P.traits.filter(x => x !== t); delete P.tst[t.n];
+    if (!addT(P, e[0])) { P.traits.push(t); continue; }
+    P.flags.evoY = P.year;
+    say(P, `<b>「${t.n}」${J(t.n, '이가').slice(-1)} 「${e[0]}」${J(e[0], '으로').slice(e[0].length)} 거듭났다.</b> ${e[1]}`, 'big');
+    P.events.push(`${P.age}세에 「${t.n}」이 「${e[0]}」로 거듭났다`);
+    return;
+  }
+  for (const f of FUSE) {
+    if (P.traits.some(t => t.n === f.n)) continue;
+    if (!f.need.every(g => any(P, g)) || !f.rule(P)) continue;
+    if (!addT(P, f.n)) continue;
+    P.flags.evoY = P.year;
+    const parts = f.need.map(g => g.find(n => P.traits.some(t => t.n === n))).map(n => `「${n}」`).join(', ');
+    say(P, `<b>${parts}${J(parts, '이가').slice(-1)} 하나로 모여 「${f.n}」${J(f.n, '이가').slice(-1)} 되었다.</b> ${f.line}`, 'big');
+    P.events.push(`${P.age}세에 「${f.n}」에 이르렀다`);
+    return;
+  }
+};
 // ---------- 살며 얻는 특성(추가) ----------
 const LIFE_MORE = [
   { n: '굳은살 박인 손', e: '열 해를 넘게 같은 동작을 되풀이했다. 정교·근력 판정 +6', fx: { check: { 정교: 6, 근력: 6 } }, how: '열 해 넘게 수련', good: 1, rule: P => ((P.cnt || {}).운기년 || 0) >= 10, p: 0.4, why: '손바닥의 굳은살이 칼자루 모양으로 굳었다.' },
@@ -553,7 +641,7 @@ D.acq = function (P, sch) {
   if (D.skip && D.skip.includes('acq')) return;
   const { hasTrait, gainTrait, loseTrait, oldAge, pk, relPeople } = I();
   const c = P.cnt || (P.cnt = {});
-  if (P.age >= 8) { D.traitStages(P, sch); D.lifeMore(P); }
+  if (P.age >= 8) { D.traitStages(P, sch); D.evolve(P); D.lifeMore(P); }
   if (sch.cnt.운기 || sch.cnt.수련 || sch.cnt.폐관) c.운기년 = (c.운기년 || 0) + 1;
   if (P.age >= 50 && ['수련', '폐관'].includes(P.plan)) c.노수련 = (c.노수련 || 0) + 1; else if (P.age >= 50) c.노수련 = 0;
   // 뒤집기(해마다)
@@ -671,6 +759,8 @@ D.yearEnd = function (P, sch) {
     const I = LIFE._in, base = Math.max(I.baseOf(P, '지략'), I.baseOf(P, '수읽기'));
     let s = base + P.traits.reduce((a, t) => a + (SHARP[t.n] || 0), 0);
     if (P.age < 10) s -= 40;
+    // 살아온 경험(사람·길·큰일)만큼 더 읽는다(engine/heart.js)
+    if (LIFE.H) s += LIFE.H.worldly(P) * 0.5;
     return s;
   };
   function guessOf(h) {
