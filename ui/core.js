@@ -258,16 +258,26 @@ const hairTag = (id, salt, age) => {
   const list = ['hk', 'hs', 'hb'], i = hashStr(salt + '^') % (list.length + 1);
   return i ? list[i - 1] : null;
 };
-const varyTag = (id, salt, age) => {
+// 피부 톤은 무작위가 아니라 처지로: 볕 아래서 일하는 사람은 그을리고(st), 안에서 지내는 사람은 희다(sp). 그 밖은 그린 그대로
+const TAN_CAREER = new Set(['farm', 'fisher', 'hunter', 'herb', 'smith', 'military', 'troupe']), PALE_CAREER = new Set(['scholar', 'eunuch', 'doctor', 'artist']);
+const TAN_ROLE = /농부|농사|어부|어민|사공|사냥꾼|포수|약초꾼|나무꾼|숯|목동|마부|짐꾼|머슴|품팔이|인부|일꾼|광부|대장장이|산적|녹림|수적|도적|표사|표두|쟁자수|낭인|떠돌이|유랑|거지|병사|병졸|군졸|군관|장수|장군|포졸|포쾌|노비|하인/;
+const PALE_ROLE = /서생|선비|학사|유생|훈장|문사|공자|도련님|아가씨|규수|소저|귀부인|마님|기녀|기생|환관|내관|궁녀|병자|병약|의원|관리|서리|지주|부호/;
+const toneOf = (career, role, wb) => TAN_CAREER.has(career) || TAN_ROLE.test(role || '') || (!career && wb === 0) ? 'st'
+  : PALE_CAREER.has(career) || PALE_ROLE.test(role || '') || (!career && wb >= 2) ? 'sp' : null;
+const varyTag = (id, salt, age, tone) => {
   if (!id) return id;
+  // 이름난 사람(N·M)은 그린 그대로, 열 살 아래는 톤을 두지 않는다. 경국지색은 그을리지 않는다
+  if (/^[NM]\d/.test(id) || age < 10 || (tone === 'st' && /^P_fb/.test(id))) tone = null;
   const hair = hairTag(id, salt, age), add = t => t ? (String(id).includes('~') ? `${id}+${t}` : `${id}~${t}`) : id;
-  if (String(id).includes('~')) return add(hair);
-  const list = /^[AB]\d/.test(id) || /^P_[mf]\d_[234]_civ$/.test(id) ? ['v1', 'v2', 'v3'] : /^(F_|C\d)/.test(id) ? ['t1', 't2'] : null;
-  const i = list ? hashStr(salt + '~') % (list.length + 1) : 0;
-  if (i) id = `${id}~${list[i - 1]}`;
-  return add(hair);
+  if (!String(id).includes('~')) {
+    const list = /^[AB]\d/.test(id) || /^P_[mf]\d_[234]_civ$/.test(id) ? ['v1', 'v2', 'v3'] : /^(F_|C\d)/.test(id) ? ['t1', 't2'] : null;
+    const i = list ? hashStr(salt + '~') % (list.length + 1) : 0;
+    if (i) id = `${id}~${list[i - 1]}`;
+  }
+  id = add(hair);
+  return add(tone);
 };
-const variant = (id, salt, age) => varyTag(variant0(id, salt), salt, age);
+const variant = (id, salt, age, tone) => varyTag(variant0(id, salt), salt, age, tone);
 const variant0 = (id, salt) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
 const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
 function portrait(P) {
@@ -281,7 +291,7 @@ function portrait(P) {
     // 어른의 옷차림: 천 냥이 넘으면 비단옷, 그 아래는 평민 옷. 누더기는 가난한 집 출신이 돈도 없을 때만 입는다
     // (평민 집 출신이 잠깐 빈털터리가 됐다고 거지 옷을 입지 않게 한다)
     P._wb = age < 16 ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : (P.wealth >= 1000 ? 2 : P.wealth >= 30 || ow >= 1 ? 1 : 0);
-    let id = variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age);
+    let id = variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age, toneOf(P.career || (P.origin && P.origin.career), '', P._wb));
     // 돈 없는 어른 주인공이 평민 옷을 입으면 옷에 때를 얹는다(얼굴은 그대로)
     if (P._wb === 0 && age >= 16 && /^P_[mf]\d_\d_civ/.test(id)) id = id.includes('~') ? id + '+d' : id + '~d';
     P._face = { key, id };
@@ -289,7 +299,7 @@ function portrait(P) {
   return P._face.id;
 }
 // 상대의 얼굴(사건·갈림길). 이름난 사람이면 그 사람 그림, 아니면 소속·역할·성별·나이로 고른다
-function npcFace(n, P) { const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id; return variant(id, n.name || n.role, npcAge(n, P)); }
+function npcFace(n, P) { const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id; return variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, roleWb(n.role || ''))); }
 function npcFaceCandidate(n, P) {
   if (!n) return null;
   const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
@@ -427,7 +437,7 @@ function auraOf(x, isPlayer) {
 // ---------- 그림 주소 ----------
 const faceSrc = id => id ? `art/thumbs/${artFile(id)}.webp` : '';
 const bodySrc = id => id ? `art/chars/${artFile(id)}.png` : '';
-const palKnown = pal => pal && pal.split('+').every(t => PAL[t] || BAND[t] || VAR[t] || HAIR[t] || t === 'd');
+const palKnown = pal => pal && pal.split('+').every(t => PAL[t] || BAND[t] || VAR[t] || HAIR[t] || SKIN[t] || t === 'd');
 const imgTag = (id, cls = '', big = false) => { if (!id) return ''; const pal = String(id).split('~')[1]; return `<img class="${cls}" src="${big ? bodySrc(id) : faceSrc(id)}"${palKnown(pal) ? ` data-pal="${pal}" onload="palSwap(this)"` : ''} onerror="this.onerror=null;this.src='${big ? faceSrc(id) : bodySrc(id)}'" alt="">`; };
 // 키 색 옷을 세력 색으로 칠한다(tools/palette_swap.py와 같은 방식). 상의 키는 파랑(색상 0.53~0.70), 하의 키는 초록(0.26~0.42).
 // 팔레트는 [상의, 하의], 각각 [색상, 채도 배율, 명도 배율]. 채도를 낮추면 흰·회색·검은 옷이 된다. 한 키(파랑만)로 그린 그림은 상의 색만 쓴다
@@ -494,6 +504,31 @@ function hairPass(a, w, h, t) {
   const dr = (tr - mr / sw) * lift, dg = (tg - mg / sw) * lift, db = (tb - mb / sw) * lift;
   pk.forEach((i, j) => { const f = pw[j]; a[i] += dr * f; a[i + 1] += dg * f; a[i + 2] += db * f; });
 }
+// 피부 톤 [색상 이동, 채도 배율, 명도 배율]. st 볕에 그은(밭일·물일·떠돌이·병졸), sp 볕을 덜 본 흰 낯(서생·규수·기녀·병약)
+const SKIN = { st: [-0.004, 1.15, 0.91], sp: [0.004, 0.6, 1.05] };
+// 얼굴(위 20%)의 살색 중앙값을 기준으로, 그 색상·채도에 가까운 곳(얼굴·목·손·팔다리)만 바꾼다. 베이지 옷은 채도가 얼굴보다 낮아 빠진다
+function skinPass(a, w, h, t) {
+  const hs = [], ss = [], vs = [], hsv = i => { const r = a[i] / 255, g = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn + 1e-6;
+    let hu = (mx === r ? (((g - b) / d) % 6 + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) / 6; if (hu > 0.5) hu -= 1; return [hu, (mx - mn) / (mx + 1e-6), mx]; };
+  for (let i = 0, end = Math.floor(h * 0.2) * w * 4; i < end; i += 4) {
+    if (a[i + 3] < 128) continue; const [hu, s, v] = hsv(i);
+    if (hu > -0.03 && hu < 0.11 && s > 0.12 && s < 0.75 && v > 0.42) { hs.push(hu); ss.push(s); vs.push(v); }
+  }
+  if (hs.length < 200) return;
+  const med = l => l.sort((p, q) => p - q)[l.length >> 1], fh = med(hs), fs = med(ss), fv = med(vs), [dh, sk, vk] = t;
+  // 이미 그을리게 그린 얼굴(가죽옷 사냥꾼 등)은 옷도 살색과 비슷해 가를 수 없고, 바꿀 까닭도 없다
+  if (fv < 0.8) return;
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i + 3] < 128) continue; const [hu, s, v] = hsv(i);
+    // 밝은 살(얼굴 밝기 가까이)이거나, 그늘진 살(어둡지만 채도는 얼굴보다 높다)만. 어둡고 채도도 비슷한 것은 베이지 천
+    if (v < fv * 0.45 || (v < fv - 0.1 && s < fs + 0.04)) continue;
+    const wt = Math.min(1, Math.max(0, 1 - (Math.abs(hu - fh) - 0.015) / 0.02)) * Math.min(1, Math.max(0, (s - (fs - 0.09)) / 0.04)) * (s > fs + 0.3 ? 0 : 1);
+    if (wt <= 0) continue;
+    const nh = ((hu + dh) % 1 + 1) % 1, ns = Math.min(1, s * sk), nv = Math.min(1, v * vk), k = Math.floor(nh * 6) % 6, f = nh * 6 - Math.floor(nh * 6);
+    const P_ = nv * (1 - ns), Q = nv * (1 - f * ns), T = nv * (1 - (1 - f) * ns), [R, G, B] = [[nv, T, P_], [Q, nv, P_], [P_, nv, T], [P_, Q, nv], [T, P_, nv], [nv, P_, Q]][k];
+    a[i] += (R * 255 - a[i]) * wt; a[i + 1] += (G * 255 - a[i + 1]) * wt; a[i + 2] += (B * 255 - a[i + 2]) * wt;
+  }
+}
 // 아무 그림에나 쓰는 바리에이션. v는 옷 색상을 돌린다(rot), t는 채도·명도만 바꾼다. d(때)는 따로 얹는다
 const VAR = { v1: { rot: 0.33 }, v2: { rot: 0.55 }, v3: { rot: 0.8 }, t1: { sk: 1.1, vk: 0.72 }, t2: { sk: 0.55, vk: 1.15 } };
 const A_BAND = { riyue: 'a_purple', bailian: 'a_navy', mijiao: 'a_navy', baijiao: 'a_teal', mingjiao: 'a_gold', persia: 'a_gold' };
@@ -535,9 +570,9 @@ function grime(a, cloth, w, h) {
   }
 }
 function palSwap(img) {
-  const name = img.dataset.pal, toks = String(name).split('+'), hair = HAIR[toks.find(t => HAIR[t])], c0 = toks.find(t => t !== 'd' && !HAIR[t]), pal = PAL[c0], band = BAND[c0], vr = VAR[c0], dirt = toks.includes('d') || DIRTY.has(c0), key = img.src + '|' + name;
+  const name = img.dataset.pal, toks = String(name).split('+'), hair = HAIR[toks.find(t => HAIR[t])], tone = SKIN[toks.find(t => SKIN[t])], c0 = toks.find(t => t !== 'd' && !HAIR[t] && !SKIN[t]), pal = PAL[c0], band = BAND[c0], vr = VAR[c0], dirt = toks.includes('d') || DIRTY.has(c0), key = img.src + '|' + name;
   img.removeAttribute('data-pal'); img.onload = null;
-  if (!pal && !band && !vr && !dirt && !hair) return;
+  if (!pal && !band && !vr && !dirt && !hair && !tone) return;
   if (palCache.has(key)) { img.src = palCache.get(key); return; }
   try {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -580,6 +615,7 @@ function palSwap(img) {
     }
     if (cloth) grime(a, cloth, c.width, c.height);
     if (hair) hairPass(a, c.width, c.height, hair);
+    if (tone) skinPass(a, c.width, c.height, tone);
     g.putImageData(d, 0, 0);
     const url = c.toDataURL('image/png'); palCache.set(key, url); img.src = url;
   } catch (e) { /* file:// 등에서 캔버스가 막히면 키 색 그대로 둔다 */ }
