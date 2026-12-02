@@ -284,6 +284,36 @@ E.routine = function* (P) {
     n.bond += 5;
   }
 };
+// ---------- 3-2b 사문의 정: 윗사람이 끌어 주고 사형제가 당겨 준다(2026-12-03 사용자 지적: 사문 안에 돌봄이 없다) ----------
+// 까닭이 있을 때 온다: 다쳤으면 돌봐 주고, 무공이 더디면 따로 봐 주고, 그 밖에는 가끔 제 것을 나눈다. 마교는 강자존이라 이 돌봄이 없다
+E.care = function (P) {
+  const f = myOrg(P); if (!f || !['sect', 'clan'].includes(f.lad) || !(LIFE.orgBound && LIFE.orgBound(P)) || P.age < 8) return;
+  const { J, say, mainArt, artMax, treatWound, grow, s12 } = I(), mo = 8, m = mainArt(P), e = elderOf(P, f), sect = f.lad === 'sect';
+  if ((P.hurt || 0) >= 1) {
+    const n = P.R() < 0.5 && e.t ? e.t : peerOf(P, f, true), who = n.name || e.name;
+    say(P, fresh(P, 'c_hurt', [
+      `${J(who, '이가')} 밤마다 약탕을 달여 들고 왔다. "식기 전에 마셔라." 쓴 약을 다 비울 때까지 문 앞에서 기다렸다.`,
+      `${J(who, '이가')} 내 등 뒤에 앉아 손바닥을 댔다. 따뜻한 기운이 막힌 데를 하나씩 더듬어 풀었다. "${sect ? '사문' : '집안'}의 아이를 이렇게 두지는 않는다."`,
+      `내 몫의 일과는 ${J(who, '이가')} 말없이 대신 섰다. 고맙다고 하자 "나도 그때 그렇게 받았다"고만 했다.`]), 'bond', mo);
+    if (n.bond != null) n.bond += 6; treatWound(P, 0.6); return;
+  }
+  if (m && s12(m) < 6 && P.age <= 24 && P.R() < 0.5) {
+    const n = peerOf(P, f, true);
+    say(P, fresh(P, 'c_slow', [
+      `「${m.def.n}」이 영 늘지 않자 ${J(n.name, '이가')} 저녁마다 연무장에 남았다. "나도 이 대목에서 석 달을 막혔다. 발을 반 치만 당겨 봐라."`,
+      `${J(n.name, '이가')} 자기가 처음 배울 때 적어 둔 초식 요점을 건넸다. 귀퉁이마다 "여기서 넘어짐"이라고 적혀 있었다.`,
+      `${J(e.name, '이가')} 따로 불렀다. "남보다 늦다고 조급해하지 마라. 늦게 익힌 것이 오래 간다." 그날부터 한 초식씩 짚어 주었다.`]), 'bond', mo);
+    if (n.bond != null) n.bond += 5; m.sung = Math.min(artMax(m.def), m.sung + artMax(m.def) / 12); return;
+  }
+  if (P.R() < 0.3) {
+    const n = peerOf(P, f, true);
+    say(P, fresh(P, 'c_share', [
+      `강호에 나갔다 돌아온 ${J(n.name, '이가')} 밤새 바깥 이야기를 해 주었다. 객잔에서 누구를 조심해야 하는지, 칼을 뽑기 전에 무엇을 보는지.`,
+      `${J(n.name, '이가')} 아껴 둔 건량 한 봉을 내 짐에 넣어 주었다. "산 아래 심부름 갈 때 배곯지 마라."`,
+      `${J(e.name, '이가')} 구결의 막힌 대목을 한 줄씩 풀어 주었다. 책에는 없는 말이었다.`]), 'bond', mo);
+    if (n.bond != null) n.bond += 4; if (grow) grow(P, P.R() < 0.5 ? '수읽기' : '이해', 0.04);
+  }
+};
 // ---------- 3-3 영약 분배의 날(2026-12-02, docs/무협-클리셰-사전.md 13-2) ----------
 // 영약은 누가 받느냐가 곧 서열이다. 문파는 세 해마다 대 비무 뒤, 세가는 두 해마다 연말 회합, 마교는 세 해마다 성화의 날에 나눈다.
 // 받으면: 못 받은 사형제의 눈빛이 남고, 혼자 먹지 않는다. 호법을 서 줄 사람을 고른다. 아무도 없으면 기운이 날뛸 수 있다

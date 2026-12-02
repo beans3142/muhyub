@@ -242,8 +242,47 @@ K.offers = function (P) {
   const dark = P.career === 'thief' || P.align <= -20 || ['bandit', 'info', 'assassin'].includes(lad);
   if (dark && P.R() < 0.18) { const t = heistTier(P); out.push({ n: ['장물아비가 들고 온 일', '흑점에서 온 기별', '세가의 밤손님', '궁에서 온 늙은 내관'][t], hint: ['고을 부호의 곳간을 털자는 말', '전장 금고를 털자는 말', '세가의 비고를 털자는 말', '황궁 내탕고를 털자는 말'][t], go: function* () { P.flags.kY = P.year; LIFE.C.start(P, 'k_heist', { tier: t }); yield* LIFE.C.month(P, P.month); } }); }
   if (P.align > -40 && (lad === 'escort' || i.stageOf(P.fame) >= 2) && P.R() < 0.18) { const t = escortTier(P); out.push({ n: ['상단 행수의 부탁', '세가 총관의 예물', '예부의 청첩', '이름 없는 귀인의 시위'][t], hint: ['산길 호위', '혼행 호위', '사신 호위', '신분을 숨긴 귀인의 호위'][t], go: function* () { P.flags.kY = P.year; LIFE.C.start(P, 'k_escort', { tier: t }); yield* LIFE.C.month(P, P.month); } }); }
+  if (P.R() < 0.12) { const t = heistTier(P), A = AUCTION[t]; if (P.wealth >= A.price * 0.8) out.push({ n: A.n, hint: A.hint, go: function* () { P.flags.kY = P.year; yield* auction(P, t); } }); }
   return out;
 };
+
+// ---------- 경매(H2): 판이 커지면 경매장과 걸린 물건과 맞수가 바뀐다 ----------
+const AUCTION = [
+  { n: '장날의 골동 경매', hint: '고을 객주가 여는 경매', at: '고을 객주의 뒷마당', host: '객주 주인', item: '이름 모를 고수의 검보 한 권', price: 60, rival: '고을 무관의 관주', why: '고을 객주가 망한 표국의 짐을 넘겨받아 장날에 경매를 연다고 했다. 짐 속에 검보가 한 권 섞여 있다는 말이 돌았다.', got: P => I().giveArt(P, '이류', null, '경매에서 사들인 검보로 익혔다') },
+  { n: '흑점의 밤 경매', hint: '흑점이 여는 밤 경매', at: '흑점 지하', host: '흑점 대행수', item: '상품 영약 한 알', price: 600, rival: '흑도 방주의 대리인', why: '흑점이 석 달에 한 번 여는 밤 경매에 이름이 올랐다. 이번 물건 가운데 어느 문파 약방에서 빠져나온 영약이 있다고 한다.', got: P => I().givePill(P, '상품', null, '경매에서 사들였다') },
+  { n: '세가의 비보 경매', hint: '몰락한 세가의 비보를 파는 자리', at: '성도의 큰 장원', host: '몰락한 세가의 늙은 총관', item: '몰락한 세가의 가전 비급', price: 6000, rival: '다른 세가의 소가주', why: '빚에 몰려 문을 닫는 세가가 대대로 지켜 온 비고를 연다고 했다. 비급 한 권이 걸렸다는 말에 이름난 집안들이 사람을 보냈다.', got: P => I().giveArt(P, '상승', null, '세가의 비보 경매에서 사들인 비급으로 익혔다') },
+  { n: '왕부의 은밀한 경매', hint: '황족의 집사가 여는 자리', at: '도성 왕부의 별채', host: '왕부의 집사', item: '전대 검성의 패검', price: 60000, rival: '다른 왕부의 집사', why: '빚이 산더미인 왕야 하나가 선대에게 받은 보물을 몰래 판다고 했다. 이름난 칼 한 자루가 나온다는 말에 초대장이 손에서 손으로 넘어갔다.', got: P => { if ((P.weapon || 0) < 2) P.weapon = 2; I().addFame(P, 300); } },
+];
+function* auction(P, t) {
+  const i = I(), A = AUCTION[t], mo = P.month, fake = P.R() < 0.3;
+  const rv = i.makeNpc(P, A.rival, [0, 1]);
+  const text = `${A.why} ${A.at}. ${i.J(A.host, '이가')} 물건을 꺼내 들었다. 「${A.item}」. 값은 ${i.money(A.price)}부터다. 맞은편에서 ${i.J(rv.name, '이가')} 손을 들었다. "${pick(P, ['이 정도 물건에 그 값이면 거저요.', '오늘 저것은 내가 가져가겠소.', '시골 사람이 올 자리가 아닐 텐데.'])}"`;
+  const dark = P.align <= -20 || P.career === 'thief';
+  const opts = [['값을 부른다', `${i.money(A.price)}부터. 맞수가 값을 올릴 수 있다`, 'fore'], ['물건부터 살핀다', '가짜가 섞이는 자리다', 'fore']].concat(dark ? [['낙찰자를 뒤쫓는다', '물건을 가져간 쪽을 길에서 친다', 'fore']] : []).concat([['구경만 한다', '', 'fore']]);
+  const ch = P.auto ? (P.R() < 0.5 ? 1 : 0) : yield { ask: A.n, text, month: mo, who: rv, options: opts };
+  i.say(P, text, 'act', mo); const pk2 = opts[ch][0]; i.say(P, `▸ ${pk2}`, 'pick', mo);
+  if (pk2 === '구경만 한다') { i.say(P, `${i.J(rv.name, '이가')} 「${A.item}」${i.J(A.item, '을를').slice(-1)} 가져갔다. 값이 오를 때마다 장내가 술렁였다.`, 'muted', mo); return; }
+  if (pk2 === '낙찰자를 뒤쫓는다') {
+    i.say(P, `${i.J(rv.name, '이가')} 물건을 사 들고 나갔다. 성문 밖 어두운 길에서 앞을 막았다.`, 'act', mo);
+    const r = yield* i.fightAsk(P, rv, '경매의 낙찰자', {}); if (!P.alive) return;
+    if (r && r.win) { if (fake) i.say(P, `빼앗은 「${A.item}」${i.J(A.item, '은는').slice(-1)} 가짜였다. 경매장이 처음부터 짠 판이었다.`, 'ng', mo); else { A.got(P); i.say(P, `「${A.item}」${i.J(A.item, '이가').slice(-1)} 내 손에 들어왔다.`, 'ok', mo); } i.addFame(P, 40 * (t + 1), 'infamy'); i.addHook(P, { k: '뒤탈', n: rv, due: P.year + 1 + Math.floor(P.R() * 2), why: `경매에서 산 물건을 빼앗긴 일`, kind: 'heist', tier: t }); }
+    return;
+  }
+  let bonus = 0;
+  if (pk2 === '물건부터 살핀다') {
+    const r = i.check(P, '수읽기', 50 + t * 8);
+    if (r.ok && fake) { i.say(P, `가까이서 보니 ${pick(P, ['종이가 너무 새것이다. 묵을 차로 물들인 흔적이 있다.', '봉인의 인장이 거꾸로 찍혀 있다.', '칼자루의 이음매가 요즘 대장간 솜씨다.'])} 가짜다. 손을 거두었다. ${i.J(rv.name, '이가')} 웃으며 값을 올려 가져갔다.`, 'ok', mo); return; }
+    if (r.ok) { bonus = 15; i.say(P, '진짜다. 맞수가 모르는 흠이 하나 있다는 것도 보였다. 그 흠을 들먹이면 값을 깎을 수 있다.', 'ok', mo); }
+    else i.say(P, '봐도 잘 모르겠다. 남들이 다 탐내니 좋은 물건이겠거니 했다.', 'muted', mo);
+  }
+  const r = i.check(P, '지략', 50 + t * 8, bonus);
+  let pay = r.crit ? Math.round(A.price * 0.7) : r.ok ? A.price : Math.round(A.price * 2);
+  if (pay > P.wealth) { i.say(P, `${i.J(rv.name, '이가')} 값을 ${i.money(pay)}까지 불렀다. 내 주머니로는 따라갈 수 없었다.`, 'ng', mo); return; }
+  P.wealth -= pay;
+  i.say(P, r.ok ? `${i.money(pay)}에 「${A.item}」${i.J(A.item, '을를').slice(-1)} 낙찰받았다. ${i.J(rv.name, '이가')} 입술을 깨물었다.` : `${i.J(rv.name, '이가')} 끝까지 따라붙었다. 값이 두 배가 되고서야 손을 내렸다. ${i.money(pay)}.`, 'ok', mo);
+  if (fake) { i.say(P, `집에 돌아와 다시 보니 가짜였다. 경매장 사람들은 이미 자리를 걷은 뒤였다.`, 'ng', mo); return; }
+  A.got(P); rv.bond -= 10; i.meet(P, rv, '맞수');
+}
 
 // ---------- 뒤탈 ----------
 // 털린 쪽, 판이 깨진 쪽이 사람을 풀어 나를 찾아낸다. 왜 왔는지부터 말한다
