@@ -55,7 +55,7 @@ const TRIGGER = {
     st(P).maimName = n.n;
     return ['maimed', { maim: `「${n.n}」${n.d ? ' — ' + String(n.d).replace(/\.$/, '') : ''}` }];
   },
-  firstChild: P => { if (P.kids < 1 || fired(P, 'child') || P.age > 45 || P.age < 18) return null; const k = P.bonds.find(b => b.rels.includes('자식') && b.alive && (b.age || 0) <= 2); if (!k) return null; return ['child', { kid: I().J(`자식 ${k.name}`, '이가') }]; },
+  firstChild: P => { if (P.kids < 1 || fired(P, 'child') || (LIFE.orgBound && LIFE.orgBound(P)) || P.age > 45 || P.age < 18) return null; const k = P.bonds.find(b => b.rels.includes('자식') && b.alive && (b.age || 0) <= 2); if (!k) return null; return ['child', { kid: I().J(`자식 ${k.name}`, '이가') }]; },
   plateau: P => { const s = st(P); if (P.realm !== s.realm) { s.realm = P.realm; s.realmY = P.year; } if (P.realm < 1 || P.age < 28 || P.year - s.realmY < 8 || fired(P, 'pl' + P.realm)) return null; return ['pl' + P.realm, { realm: I().REALMS[P.realm], years: P.year - s.realmY }]; },
   outlaw: P => (!outlaw(P) || fired(P, 'outlaw') || P.age < 18) ? null : ['outlaw', {}],
   unmasked: P => (!P.flags.unmasked || P.year - P.flags.unmasked > 2 || fired(P, 'um' + P.flags.unmasked)) ? null : ['um' + P.flags.unmasked, {}],
