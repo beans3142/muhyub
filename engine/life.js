@@ -2080,6 +2080,8 @@ function tplOk(P, t) {
   // 묶인 몸에게 먼 길을 떠나는 선택지가 든 사건(편지를 들고 천 리를 간다 등)은 오지 않는다(O2)
   if (orgBound(P) && t.ch && t.ch.some(c => (c.ok || []).includes('move'))) return false;
   if (boundWhy(P) && !(n.member || n.fid || n.lad || n.fcat) && (OUT_SRC.has(t.src) || OUT_AT.test(t.at || ''))) return false;
+  // 산문에 사는 아이에게 집·고향에서 벌어지는 일(부모가 일 나간 사이 동생, 어머니의 병, 아버지가 깎아 준 칼)은 오지 않는다. 집안 소식은 편지와 명절 귀성으로 온다(2026-12-03 QA)
+  if (settledIn(P) && !(n.member || n.fid || n.lad || n.fcat) && (HOME_AT.has(t.at) || HOME_TPL.has(t.id))) return false;
   // 중상 이상이면 스스로 나서는 일(의뢰·협행·유람·비무 무대)은 오지 않는다. 습격·보복·후속은 처지와 상관없이 온다(2026-12-02 QA: 위중한 몸으로 두 해 동안 구출·호위를 네 번 맡아 상처가 네 번 덧났다)
   if ((P.hurt || 0) >= 2 && HURT_SKIP.has(t.src)) return false;
   // 사문이 정해 세우는 대련·비무는 다친 제자를 내보내지 않는다. 마교의 힘겨루기와 괴롭힘은 처지를 가리지 않는다(2026-12-03 사용자 지적)
@@ -2175,6 +2177,8 @@ const LOW_OK_SRC = new Set(['가족', '가족2', '벗', '연애', '스승', '제
 const LOW_SRC = new Set(['표행', '의뢰', '낭인', '약탈']);
 const SECT_SPAR = new Set(['s_sparring_brother', 'j4_sect_disciple_duel', 'p12_junior_test', 'sb_inner_bout']);
 const HURT_SKIP = new Set(['무대', '표행', '낭인', '의뢰', '의뢰반전', '유람', '협행', '가면', '관문']);
+const HOME_AT = new Set(['집', '사당', '고향', '서당', '집 앞', '부엌', '안방', '마당']);
+const HOME_TPL = new Set(['k_herb', 'cl_monk_woodcut', 'k_melon', 'k_kite']);
 const OUT_SRC = new Set(['무대', '표행', '낭인', '의뢰반전', '유람', '강호', '협행', '관부', '가면', '빚', '관문', '옥중']);
 const OUT_AT = /^(객잔|주루|저잣거리|찻집|장터|골목|관아|관아 앞|도박장|기루|가게|약방|대장간|나루|관도|거리|성|도성|성도|도시|표국|전장|헌책방|흑점|주막|강가 마을|마을|역병 마을|무관|서원)$/;
 // 문파·세가 안에서 자라는 아이(열다섯 아래)에게 바깥 동네 아이의 사건은 오지 않는다. 담 너머로 엿볼 무관도, 입문 시험도 필요 없다(2026-12-02)
