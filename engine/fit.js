@@ -121,11 +121,11 @@ const LIB_NOTE = {
 const LIB_DEF = ['초식을 외우지 말고 까닭을 외워라. 까닭을 아는 자는 초식을 새로 짓는다.'];
 function* libraryDuty(P, f, foe) {
   const X = I(), { J, say, check, pk, baseOf, giveArt, mainArt, applyFx, makeNpc, meet } = X;
-  const clan = f.lad === 'clan', room = clan ? '가문 서고' : '장경각';
+  const clan = f.lad === 'clan', room = clan ? '가문 서고' : LIFE.archOf(f);
   P.merit += 3;
   const sharp = P.traits.reduce((x, t) => x + ({ 꼼꼼함: 15, 박학: 15, 일목십행: 12, '눈치 빠름': 10, '책을 가까이함': 10, 똑똑함: 8, 난독증: -15, 문맹: -30 }[t.n] || 0), 0);
   const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + (P.apt.오성 - 50) / 3;
-  const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : ['장경각을 지키는 노승', '귀가 어두운 서고지기 노인']);
+  const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : f.rel === '불' ? [`${room}을 지키는 노승`, '귀가 어두운 서고지기 노승'] : f.rel === '도' ? [`${room}을 지키는 늙은 도인`, '귀가 어두운 서고지기 노인'] : [`${room}을 지키는 노인`, '귀가 어두운 서고지기 노인']);
   say(P, pk(P, [`${room}에 앉아 한 달 동안 먼지를 털고 책을 말렸다. ${J(keeper, '이가')} "책은 바람을 쐬어야 오래간다" 하며 창을 열어 두라 했다.`, `${room} 당번이 돌아왔다. 등잔 하나를 켜 두고 좀먹은 책들을 한 권씩 손보았다. ${J(keeper, '은는')} 구석에서 졸고 있었다.`]), 'act', P.month);
   const a = mainArt(P), r = P.R();
   if (eye < 35 && P.R() < 0.6) { say(P, pk(P, ['글자를 따라가다 보면 눈이 감겼다. 무엇이 적혀 있었는지는 한 달이 지나도 떠오르지 않았다.', '책장마다 무언가 빼곡했지만 내 눈에는 먹물 자국일 뿐이었다.']), 'muted', P.month); return; }
@@ -197,7 +197,7 @@ E.memberOffers = function (P) {
     if (c.ok) { P.merit += 6; repAdd(P, ally.id, 6); const n = makeNpc(P, `${ally.n}의 사절`, [0, 1]); n.org = ally.n; n.fid = ally.id; n.home = ally.at; meet(P, n, '아는 사람'); n.bond = 15; say(P, `${ally.n} 사절단을 객당에 모셨다. ${J(n.name, '이가')} 떠나며 내 이름을 기억해 두겠다 했다.`, 'ok', P.month); }
     else say(P, '차를 따르다 손이 떨려 찻물을 쏟았다. 사절은 웃어넘겼지만 사부의 얼굴이 굳었다.', 'ng', P.month);
   });
-  add('library', f.lad === 'clan' ? '가문 서고 당번을 선다' : '장경각 당번을 선다', '학식. 사문 무공의 옛 주석을 읽는다', function* () {
+  add('library', f.lad === 'clan' ? '가문 서고 당번을 선다' : `${LIFE.archOf(f)} 당번을 선다`, '학식. 사문 무공의 옛 주석을 읽는다', function* () {
     yield* libraryDuty(P, f, foe);
   });
   if (foe && P.realm >= 2 && (m.rank || 0) >= 1) add('trail', `사형을 따라 ${foe.t === '정' ? '사문의 적' : foe.n + '의 흔적'}을 쫓는다`, '사문의 명. 진검', function* () {

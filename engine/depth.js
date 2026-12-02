@@ -214,6 +214,7 @@ D.plan = function (P, put, closed, sch) {
   if (!P.flags.hermit && P.age >= 12 && P.age <= 45 && !P.captivity && P.R() < hermitRate(P)) put(R12(P), 'd:hermit');
   if (P.flags.crippled && !P.flags.bodyPath && P.age >= 12 && P.year - (P.flags.mendY ?? -99) >= 2 && P.R() < 0.5) put(R12(P), 'd:mend');
   if (P.age >= 13 && !P.fakeChase && P.year - (P.flags.doubtY ?? -99) >= 5 && P.R() < 0.08 && doubtTarget(P)) { P.flags.doubtY = P.year; put(R12(P), 'd:doubt'); }
+  if (P.age >= 16 && !P.captivity && (guTarget(P) || guHeld(P)) && P.R() < (guHeld(P) ? 0.7 : 0.05)) put(R12(P), 'd:gu');
   if (LIFE.H && P.age >= 5) LIFE.H.plan(P, put); // 인연의 속내(engine/heart.js)
 };
 const SLOT_SRC = { trait: '특성', age: '나이', fam: '가족2', rest: '요양', blade: '병기', law: '관부', jail: '옥중', debt: '빚' };
@@ -228,6 +229,7 @@ D.slot = function* (P, k, mo) {
   if (k === 'seen') { yield* seenSlot(P, mo); return; }
   if (k === 'mend') { yield* mendSlot(P, mo); return; }
   if (k === 'hermit') { yield* hermitSlot(P, mo); return; }
+  if (k === 'gu') { yield* guSlot(P, mo); return; }
   if (k === 'doubt') { yield* bookDoubt(P, mo); return; }
   if (k === 'news') {
     const sd = P.seedNow; P.seedNow = null; if (!sd) return;
@@ -776,6 +778,68 @@ function* hermitSlot(P, mo) {
   P.events.push(`${P.age}세에 「${ms.epithet}」의 마지막 제자가 되었다`);
 }
 
+// ---------- 고독(모자고)에 묶인 사람(2026-12-02, docs/무협-클리셰-사전.md 1-1) ----------
+// 가까운 사람 하나가 모자고의 새끼 고를 품고 있다. 어미 고를 쥔 자가 그를 부린다.
+// 1막: 보름마다 식은땀, 목 옆을 지나가는 꿈틀거림(내가 본 것만). 의술·독공을 알면 고독이라 알아챈다
+// 2막: 정이 깊으면(70+) 털어놓고, 얕으면 배신이 먼저 온다
+// 3막: 어미 고를 쥔 자를 찾아 꺾거나, 고를 꾀어내거나, 놓친다. 해독약 한 첩으로 풀리지 않는다
+const GU_REL = ['벗', '의형제', '수하', '동행', '사형', '사저', '사제', '사매', '정인'];
+function guRisk(P) { const dz = (P.era && P.era.dz) || {}; return (dz.demon || 0) >= 0.3 || /묘강|남만|운남/.test(I().atText(P)) || (P.bonds || []).some(b => b.alive && /오독|혈교|마교/.test(b.org || '')); }
+function guTarget(P) { if (P.flags.guDone || !guRisk(P)) return null; return (P.bonds || []).find(b => b.alive && !b.captive && b.bond >= 25 && GU_REL.some(r => b.rels.includes(r)) && !b.family) || null; }
+function guHeld(P) { return (P.bonds || []).find(b => b.alive && b.gu && b.gu.stage < 3) || null; }
+const knowsGu = P => ['의원의 손', '독공의 재능', '만독불침', '독을 아는 혀'].some(t => P.traits.some(x => x.n === t)) || P.career === 'doctor' || (P.arts || []).some(a => /독|고/.test(a.def.sp || '') || /오독|독/.test(a.def.n));
+function* guSlot(P, mo) {
+  const { say, J, pk, check, makeNpc, meet, fight, addFame, hurtMe } = I();
+  let n = guHeld(P);
+  if (!n) {
+    n = guTarget(P); if (!n) return;
+    n.gu = { stage: 1, y: P.year, by: pk(P, ['마교', '혈교', '오독문']) };
+    const sense = knowsGu(P);
+    say(P, lay(`보름날 밤, ${J(n.name, '이가')} 또 자리를 비웠다.`, `새벽에 돌아온 ${n.name}의 얼굴이 종이처럼 하얬다. 식은땀에 옷이 젖어 있었다.`,
+      '물을 건네다 보았다. 목 옆 살갗 아래로 무언가 꿈틀하고 지나갔다.',
+      sense ? '맥을 짚어 볼 것도 없었다. 병이 아니라 산 것이었다. 누군가 이 사람 몸에 고를 심어 두었다.' : `"체한 것뿐이야." ${J(n.name, '이가')} 웃었다. 병이 깊은가 보다 했다.`), 'act', mo);
+    if (sense) n.gu.seen = true;
+    return;
+  }
+  const g = n.gu, years = P.year - g.y;
+  if (g.stage === 1 && years >= 1) {
+    g.stage = 2;
+    if (n.bond >= 70 || g.seen) {
+      say(P, lay(`${J(n.name, '이가')} 술잔을 내려놓고 오래 말이 없었다.`, `"${g.by}의 고야. 열다섯에 먹었어. 보름마다 해약 대신 명을 받아."`,
+        `"너한테 칼을 겨누라는 명이 오면… 그날 나는 죽을 거야. 그러니 그 전에 말해 두는 거다."`, n.bond >= 85 && '떨리는 손으로 소매를 걷어 보였다. 손목에 검은 줄이 팔꿈치까지 올라와 있었다.'), 'bond', mo);
+    } else {
+      const lost = Math.min(300, Math.round(P.wealth * 0.3)); P.wealth -= lost;
+      say(P, lay(`돌아와 보니 ${n.name}의 짐이 없었다. 내 궤짝도 비어 있었다${lost ? `(${lost}냥)` : ''}.`, '탁자 위에 쪽지 한 장이 남아 있었다. "미안하다. 날짜를 넘기면 안 됐어."',
+        g.seen ? '목 옆을 지나가던 그것이 떠올랐다. 도둑질이 아니라 명이었다.' : '처음에는 화가 났다. 그러다 보름마다 하얗던 얼굴이 떠올랐다.'), 'ng', mo);
+      n.bond -= 10; g.betrayed = true;
+    }
+    return;
+  }
+  if (g.stage !== 2) return;
+  // 3막: 어미 고를 쥔 자
+  const holder = makeNpc(P, `${g.by}의 고주`, [0, 1], { band: [Math.max(2, P.realm), Math.min(6, P.realm + 1)] });
+  const opts = [['어미 고를 쥔 자를 찾아간다', `${n.name}을 살리는 길은 그것뿐일 것 같다`, 'fore'], ...(knowsGu(P) ? [['고를 꾀어낸다', '내력과 손이 버텨야 한다', 'fore']] : []), ['손을 뗀다', `${n.name}의 일이다`, 'fore']];
+  const text = lay(`${n.name}의 손목에 오른 검은 줄이 어깨까지 닿았다.`, g.betrayed ? `소식을 수소문했다. ${J(n.name, '이가')} ${g.by}의 거처 근처에서 보였다고 했다.` : `"다음 보름이 마지막일 거야." ${J(n.name, '이가')} 담담하게 말했다.`);
+  const ch = yield { ask: '어미 고', text, who: n, month: mo, options: opts };
+  const pick = (opts[ch] || opts[opts.length - 1])[0]; say(P, text, 'act', mo); say(P, `▸ ${pick}`, 'pick', mo);
+  g.stage = 3; P.flags.guDone = true;
+  if (pick === '손을 뗀다') { n.alive = false; n.died = P.year; say(P, `보름이 지나고 ${n.name}의 부고가 왔다. 마지막까지 내 이름은 말하지 않았다고 했다.`, 'ng', mo); P.trigger = Math.max(P.trigger || 0, 1); return; }
+  if (pick === '고를 꾀어낸다') {
+    const r = check(P, '정신력', 60, (P.realm - 2) * 5);
+    if (r.ok) { n.bond += 25; say(P, lay(`${n.name}의 등 뒤에 앉아 손바닥에 내력을 모았다. 사흘째 밤, 피와 함께 손가락만 한 검은 벌레가 기어 나왔다.`, '벌레를 불에 던지자 비명 같은 소리가 났다.', `${J(n.name, '이가')} 처음으로 보름날 밤을 잤다.`), 'ok', mo); addFame(P, 300); return; }
+    hurtMe(P, 2, { kind: '내상', why: '고를 꾀어내다 내력이 거꾸로 흘러' }); n.alive = false; n.died = P.year;
+    say(P, '벌레가 내력을 거슬러 심맥으로 파고들었다. 손을 떼었을 때는 늦었다. 마지막에 그가 내 손을 쥐었다.', 'ng', mo); return;
+  }
+  meet(P, holder, '원수');
+  say(P, lay(`${g.by}의 거처는 강가 사당이었다. 향로 옆에 검게 옻칠한 단지가 놓여 있었다.`, `${J(holder.name, '이가')} 단지를 쓰다듬으며 웃었다. "그 아이 대신 네가 먹으러 왔느냐."`), 'act', mo);
+  const r = yield* fight(P, holder, { lethal: true });
+  if (!P.alive) return;
+  if (r.win) {
+    n.bond += 30; addFame(P, 800); holder.rels = holder.rels.filter(x => x !== '원수');
+    say(P, lay('단지를 깨뜨렸다. 안에서 주먹만 한 벌레가 꿈틀거리다 멎었다.', `그 시각, ${J(n.name, '이가')} 피를 한 사발 토하고 쓰러졌다가 일어났다고 했다. 목 옆의 꿈틀거림은 다시 오지 않았다.`,
+      '사당 뒤 움막에는 같은 고를 품은 사람이 여럿 있었다. 모두 한꺼번에 주저앉아 울었다.'), 'big', mo);
+  } else { n.alive = false; n.died = P.year; say(P, `${holder.name}의 손에서 겨우 몸을 뺐다. 보름이 지나고 ${n.name}의 부고가 왔다.`, 'ng', mo); }
+}
 // ---------- 가짜 비급의 뒤끝(2026-12-02) ----------
 // 익히다 가짜임을 알면 판 사람을 찾아 나서거나 관아에 고발한다. 해가 오래 지났을수록 이미 떠났을 공산이 크다
 function* fakeChase(P, mo) {
