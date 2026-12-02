@@ -409,7 +409,10 @@ function byMonth(ls) { let m = 0; return ls.map((l, i) => ({ l, i, m: l.m ? (m =
 const INV_ICON = { 병기: '劍', 보물: '寶', 약기: '藥', 비급: '書', 가게: '店', 장원: '莊', 투자: '錢', 요리: '食', '벼린 칼': '鍛' };
 const BOND_ORDER = ['배우자', '정인', '혼약', '마음에 둔 사람', '스승', '제자', '의형제', '벗', '수하', '맞수', '원수', '은인'];
 function bondList(P) { const rk = b => Math.min(...b.rels.map(r => { const i = BOND_ORDER.indexOf(r); return i < 0 ? 99 : i; })); return P.bonds.filter(b => b.rels.length).sort((a, b) => (b.alive - a.alive) || rk(a) - rk(b)); }
-const nextText = P => { const ax = L.nextAxes(P); if (!ax) return null; return { to: ax.to, fill: ax.rows.reduce((a, r) => a + r[2], 0) / ax.rows.length, need: ax.ok.every(Boolean) ? '문턱에 섰다' : '모자란 것: ' + ax.rows.filter((r, i) => !ax.ok[i]).map(r => r[0]).join(', ') }; };
+// 23단계: 모자란 것을 이름으로 대지 않고 몸이 느끼는 말로(가장 모자란 것 하나만)
+const NEXT_FEEL = { 내공: '단전이 아직 다 차지 않은 것 같다', 깨달음: '무언가 하나를 아직 깨치지 못한 것 같다', 주무공: '손에 익은 무공이 아직 모자란 것 같다', 운용: '기운이 몸 안에서 매끄럽게 돌지 않는 것 같다', 관문: '넘어야 할 벽 하나가 앞을 막고 있는 것 같다' };
+const nextText = P => { const ax = L.nextAxes(P); if (!ax) return null; const fill = ax.rows.reduce((a, r) => a + r[2], 0) / ax.rows.length; const lack = ax.rows.filter((r, i) => !ax.ok[i]).sort((x, y) => x[2] - y[2])[0];
+  return { to: ax.to, fill, need: !lack ? '문턱에 섰다. 때만 오면 넘을 것 같다' : (fill >= 0.85 ? '거의 다 왔다. ' : fill >= 0.5 ? '' : '아직 멀다. ') + (NEXT_FEEL[lack[0]] || '아직 무언가 모자란 것 같다') }; };
 
 // ---------- 지도 ----------
 // 활동 범위(all이면 천하)를 맞춰 그린 SVG와 볼일 있는 곳 목록. 점은 .pl[data-p]

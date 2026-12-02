@@ -41,7 +41,8 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .ln .m{font-family:"Noto Sans KR";font-size:11.5px;color:var(--ink3);padding-top:5px}
 .ln .tx{display:flex;align-items:flex-start;gap:8px}
 .ln .tx img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:var(--soft);flex:none;margin-top:2px}
-.ln.world,.ln.muted{color:var(--ink3);font-size:14.5px}.ln.big,.ln.realm{font-weight:700}.ln.ok{color:var(--jade)}.ln.ng{color:var(--red)}.ln.rumor,.ln.thread{color:#6a4c8c}.ln.recall{color:#6f6352;font-style:italic;border-left:2px solid #c9b48c;padding-left:10px}.ln.bond{color:#8a4b2f}
+.ln.world,.ln.muted{color:var(--ink3);font-size:14.5px}.ln.big,.ln.realm{font-weight:700}.ln.ok{color:var(--jade)}.ln.ng{color:var(--red)}.ln.rumor,.ln.thread{color:#6a4c8c}.ln.hint{color:#7a6a50;font-style:italic}.trc .guess{border-style:dashed}
+.ln.recall{color:#6f6352;font-style:italic;border-left:2px solid #c9b48c;padding-left:10px}.ln.bond{color:#8a4b2f}
 .ln.pick .tx{font-family:"Noto Sans KR";font-size:13.5px;color:var(--ink2)}
 .ln.intro .tx,.scene-line.intro{font-family:"Noto Sans KR";font-size:13px;color:#4f6576;border-left:2px solid #b9c7d1;padding-left:8px}
 .rs{margin:6px 0 10px 40px;display:flex;flex-wrap:wrap;gap:5px}
@@ -67,6 +68,8 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .resb .pickl{font-size:14px;color:var(--ink2);margin-top:4px}.resb .judge{display:inline-block;margin:6px 0 2px;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:10px;background:#e3f0ea;color:var(--jade)}.resb .judge.b{background:#f7e2de;color:var(--red)}
 .whys{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:5px}.whys li{display:grid;grid-template-columns:76px auto 1fr;gap:10px;align-items:baseline;font-size:14px;padding:5px 10px;border-radius:6px;background:#eef5f0}.whys li.b{background:#fbecea}.whys li b{font-size:13px;color:var(--jade)}.whys li.b b{color:var(--red)}.whys li small{color:#7b6d58;font-size:12.5px}
 .tale{font-size:14px;line-height:1.8;color:#4a3f30;margin:8px 0 12px}.tale span.b{color:#9a4a3c}.rs.tale{display:block;font-size:13px;color:#6f6352}.rs.tale span{font-weight:400;padding:0;background:none;border-radius:0;color:inherit}.rs.tale span.b{color:#9a4a3c}
+.titles{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.titles span{font-size:11.5px;padding:1px 7px;border-radius:9px;border:1px solid #d8cbb2}.titles .now{background:#f3ead7;color:#5d4a2a}.titles .past{color:#8a7d68}
+.resb .rlines.step p{margin:4px 0}.resb .rlines .fresh{animation:fadeIn .35s ease}.resb .bang{color:#b23a2a}@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 .resb .rlines{margin:4px 0 8px;font-size:14.5px;line-height:1.75;color:#3d3326}.resb .rlines p{margin:2px 0}.resb .rlines .ok{color:#2f6b55}.resb .rlines .ng{color:#9a4a3c}.resb .rlines .muted{color:#8a7d68;font-size:13px}.resb .rlines .big{font-weight:700}.resb .rlines .recall{color:#6f6352;font-style:italic}
 .resb .later{font-size:12.5px;color:#7b6d58;margin:-4px 0 12px}
 .resb button{border:0;background:var(--ink);color:#fff;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:14px}
@@ -194,8 +197,8 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 <section id="end" class="hide"></section>
 <div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="data/factions.js?v=mx5itjqs"></script><script src="data/places.js?v=mx5itjqs"></script><script src="data/regions.js?v=mx5itjqs"></script><script src="data/names.js?v=mx5itjqs"></script><script src="data/anchors.js?v=mx5itjqs"></script><script src="data/traits.js?v=mx5itjqs"></script><script src="data/traits_life.js?v=mx5itjqs"></script><script src="data/traits_compat.js?v=mx5itjqs"></script><script src="data/traits_more.js?v=mx5itjqs"></script><script src="data/arts.js?v=mx5itjqs"></script><script src="data/careers.js?v=mx5itjqs"></script><script src="data/origins.js?v=mx5itjqs"></script><script src="data/birthbook.js?v=mx5itjqs"></script><script src="data/origins_more.js?v=mx5itjqs"></script><script src="data/sagabook.js?v=mx5itjqs"></script><script src="data/traits_story.js?v=mx5itjqs"></script><script src="data/talentbook.js?v=mx5itjqs"></script><script src="data/heirbook.js?v=mx5itjqs"></script><script src="data/items.js?v=mx5itjqs"></script><script src="data/eventbook.js?v=mx5itjqs"></script><script src="data/lifebook.js?v=mx5itjqs"></script><script src="data/murimbook.js?v=mx5itjqs"></script><script src="data/murimbook2.js?v=mx5itjqs"></script><script src="data/factionbook.js?v=mx5itjqs"></script><script src="data/murimbook3.js?v=mx5itjqs"></script><script src="data/murimbook4.js?v=mx5itjqs"></script><script src="data/murimbook5.js?v=mx5itjqs"></script><script src="data/murimbook6.js?v=mx5itjqs"></script><script src="data/genrebook.js?v=mx5itjqs"></script><script src="data/scopebook.js?v=mx5itjqs"></script><script src="data/localbook.js?v=mx5itjqs"></script><script src="data/outcomes.js?v=mx5itjqs"></script><script src="data/outcomes_b1.js?v=mx5itjqs"></script><script src="data/outcomes_b2.js?v=mx5itjqs"></script><script src="data/outcomes_b3.js?v=mx5itjqs"></script><script src="data/outcomes_b4.js?v=mx5itjqs"></script><script src="data/outcomes_b5.js?v=mx5itjqs"></script><script src="data/outcomes_b6.js?v=mx5itjqs"></script><script src="data/outcomes_b7.js?v=mx5itjqs"></script><script src="data/outcomes_b8.js?v=mx5itjqs"></script><script src="data/outcomes_b9.js?v=mx5itjqs"></script><script src="data/outcomes_b10.js?v=mx5itjqs"></script><script src="data/outcomes_b11.js?v=mx5itjqs"></script><script src="data/outcomes_b12.js?v=mx5itjqs"></script><script src="data/clichebook.js?v=mx5itjqs"></script><script src="data/situations.js?v=mx5itjqs"></script><script src="data/agebook.js?v=mx5itjqs"></script><script src="data/traitbook.js?v=mx5itjqs"></script><script src="data/depthbook.js?v=mx5itjqs"></script><script src="data/flowbook.js?v=mx5itjqs"></script><script src="data/events.js?v=mx5itjqs"></script><script src="data/starts.js?v=mx5itjqs"></script><script src="data/canon.js?v=mx5itjqs"></script><script src="data/named.js?v=mx5itjqs"></script><script src="art/fac_art.js?v=mx5itjqs"></script><script src="art/portrait_meta.js?v=mx5itjqs"></script>
-<script src="engine/world.js?v=mx5itjqs"></script><script src="engine/life.js?v=mx5itjqs"></script><script src="engine/flow.js?v=mx5itjqs"></script><script src="engine/talent.js?v=mx5itjqs"></script><script src="engine/fit.js?v=mx5itjqs"></script><script src="engine/depth.js?v=mx5itjqs"></script><script src="ui/core.js?v=mx5itjqs"></script>
+<script src="data/factions.js?v=mx5k6psi"></script><script src="data/places.js?v=mx5k6psi"></script><script src="data/regions.js?v=mx5k6psi"></script><script src="data/names.js?v=mx5k6psi"></script><script src="data/anchors.js?v=mx5k6psi"></script><script src="data/traits.js?v=mx5k6psi"></script><script src="data/traits_life.js?v=mx5k6psi"></script><script src="data/traits_compat.js?v=mx5k6psi"></script><script src="data/traits_more.js?v=mx5k6psi"></script><script src="data/arts.js?v=mx5k6psi"></script><script src="data/careers.js?v=mx5k6psi"></script><script src="data/origins.js?v=mx5k6psi"></script><script src="data/birthbook.js?v=mx5k6psi"></script><script src="data/origins_more.js?v=mx5k6psi"></script><script src="data/sagabook.js?v=mx5k6psi"></script><script src="data/traits_story.js?v=mx5k6psi"></script><script src="data/talentbook.js?v=mx5k6psi"></script><script src="data/heirbook.js?v=mx5k6psi"></script><script src="data/items.js?v=mx5k6psi"></script><script src="data/eventbook.js?v=mx5k6psi"></script><script src="data/lifebook.js?v=mx5k6psi"></script><script src="data/murimbook.js?v=mx5k6psi"></script><script src="data/murimbook2.js?v=mx5k6psi"></script><script src="data/factionbook.js?v=mx5k6psi"></script><script src="data/murimbook3.js?v=mx5k6psi"></script><script src="data/murimbook4.js?v=mx5k6psi"></script><script src="data/murimbook5.js?v=mx5k6psi"></script><script src="data/murimbook6.js?v=mx5k6psi"></script><script src="data/genrebook.js?v=mx5k6psi"></script><script src="data/scopebook.js?v=mx5k6psi"></script><script src="data/localbook.js?v=mx5k6psi"></script><script src="data/outcomes.js?v=mx5k6psi"></script><script src="data/outcomes_b1.js?v=mx5k6psi"></script><script src="data/outcomes_b2.js?v=mx5k6psi"></script><script src="data/outcomes_b3.js?v=mx5k6psi"></script><script src="data/outcomes_b4.js?v=mx5k6psi"></script><script src="data/outcomes_b5.js?v=mx5k6psi"></script><script src="data/outcomes_b6.js?v=mx5k6psi"></script><script src="data/outcomes_b7.js?v=mx5k6psi"></script><script src="data/outcomes_b8.js?v=mx5k6psi"></script><script src="data/outcomes_b9.js?v=mx5k6psi"></script><script src="data/outcomes_b10.js?v=mx5k6psi"></script><script src="data/outcomes_b11.js?v=mx5k6psi"></script><script src="data/outcomes_b12.js?v=mx5k6psi"></script><script src="data/clichebook.js?v=mx5k6psi"></script><script src="data/situations.js?v=mx5k6psi"></script><script src="data/agebook.js?v=mx5k6psi"></script><script src="data/traitbook.js?v=mx5k6psi"></script><script src="data/depthbook.js?v=mx5k6psi"></script><script src="data/flowbook.js?v=mx5k6psi"></script><script src="data/foresight_b1.js?v=mx5k6psi"></script><script src="data/foresight_b2.js?v=mx5k6psi"></script><script src="data/foresight_b3.js?v=mx5k6psi"></script><script src="data/foresight_b4.js?v=mx5k6psi"></script><script src="data/foresight_b5.js?v=mx5k6psi"></script><script src="data/foresight_b6.js?v=mx5k6psi"></script><script src="data/latent.js?v=mx5k6psi"></script><script src="data/events.js?v=mx5k6psi"></script><script src="data/starts.js?v=mx5k6psi"></script><script src="data/canon.js?v=mx5k6psi"></script><script src="data/named.js?v=mx5k6psi"></script><script src="art/fac_art.js?v=mx5k6psi"></script><script src="art/portrait_meta.js?v=mx5k6psi"></script>
+<script src="engine/world.js?v=mx5k6psi"></script><script src="engine/life.js?v=mx5k6psi"></script><script src="engine/flow.js?v=mx5k6psi"></script><script src="engine/talent.js?v=mx5k6psi"></script><script src="engine/foresee.js?v=mx5k6psi"></script><script src="engine/fit.js?v=mx5k6psi"></script><script src="engine/depth.js?v=mx5k6psi"></script><script src="ui/core.js?v=mx5k6psi"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
 const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
@@ -241,9 +244,18 @@ const STAT_TALE = { 근력: ['팔에 힘이 붙었다', '힘이 눈에 띄게 �
   이해: ['이치가 조금 더 잘 들어온다', '이치가 막힘없이 들어오기 시작했다', '머리가 굳었다'], 지략: ['머리가 조금 더 잘 돌아간다', '꾀가 몰라보게 늘었다', '생각이 무뎌졌다'], 학식: ['아는 것이 늘었다', '아는 것이 크게 늘었다', '배운 것을 잊어 갔다'],
   정신력: ['마음이 조금 단단해졌다', '마음이 바위처럼 단단해졌다', '마음이 흔들렸다'], 의지: ['버티는 마음이 생겼다', '쉽게 꺾이지 않는 마음이 되었다', '의지가 약해졌다'], 성품: ['마음씨가 조금 깊어졌다', '사람 됨됨이가 깊어졌다', '마음이 거칠어졌다'] };
 const HURT_T = { 경상: '조금 다쳤다', 중상: '크게 다쳤다', 위중: '목숨이 위태로울 만큼 다쳤다' };
-function taleOf(d, said) {
+// 23단계: 스탯의 변화는 그 일과 이어서, 느낌으로 말한다("비록 졌지만 끈기가 조금 강해진 것 같다")
+const STAT_FEEL = { 근력: ['팔 힘이 조금 붙은', '힘이 눈에 띄게 세진', '힘이 빠진'], 근질: ['몸이 조금 단단해진', '몸이 몰라보게 단단해진', '몸이 물러진'], 발경: ['힘을 싣는 법이 조금 몸에 붙은', '한 방에 싣는 힘이 부쩍 는', '힘을 싣는 감각이 무뎌진'],
+  순발: ['몸놀림이 조금 가벼워진', '몸놀림이 몰라보게 빨라진', '몸이 굼떠진'], 지속: ['숨이 조금 길어진', '오래 버티는 힘이 부쩍 는', '숨이 짧아진'], 반응: ['눈과 손이 조금 빨라진', '눈보다 몸이 먼저 움직이게 된', '반응이 굼떠진'],
+  체력: ['몸이 조금 튼튼해진', '몸이 몰라보게 튼튼해진', '기력이 떨어진'], 강골: ['뼈가 조금 단단해진', '뼈가 쇠처럼 단단해진', '뼈가 약해진'], 회복: ['몸이 조금 빨리 회복되는', '상처가 남보다 빨리 아무는', '회복이 더뎌진'],
+  정교: ['손끝이 조금 섬세해진', '손끝이 몰라보게 정교해진', '손끝이 무뎌진'], 유연: ['몸이 조금 부드러워진', '몸이 버들가지처럼 부드러워진', '몸이 굳은'], 수읽기: ['보는 눈이 조금 넓어진', '보는 눈이 크게 트인', '보는 눈이 흐려진'],
+  이해: ['이치가 조금 더 잘 들어오는', '이치가 막힘없이 들어오는', '머리가 굳은'], 지략: ['머리가 조금 더 잘 돌아가는', '꾀가 몰라보게 는', '생각이 무뎌진'], 학식: ['아는 것이 조금 는', '아는 것이 부쩍 는', '배운 것을 잊어 가는'],
+  정신력: ['마음이 조금 단단해진', '마음이 바위처럼 단단해진', '마음이 흔들리는'], 의지: ['끈기가 조금 강해진', '쉽게 꺾이지 않게 된', '끈기가 약해진'], 성품: ['마음씨가 조금 깊어진', '사람 됨됨이가 깊어진', '마음이 거칠어진'] };
+function taleOf(d, said, ctx) {
   const n = +String(d.v).replace(/[^0-9.-]/g, '') || 0, neg = /^[−-]/.test(String(d.v));
-  if (STAT_TALE[d.k]) { const t = STAT_TALE[d.k]; return (neg ? t[2] : Math.abs(n) >= 3 ? t[1] : t[0]) + '.'; }
+  if (STAT_FEEL[d.k]) { const t = STAT_FEEL[d.k], f = neg ? t[2] : Math.abs(n) >= 3 ? t[1] : t[0];
+    const lead = !ctx ? '' : ctx.lost ? (ctx.fight ? '비록 졌지만 ' : '비록 뜻대로 되지 않았지만 ') : ctx.fight ? '싸우는 동안 ' : '그 일로 ';
+    return `${neg ? '' : lead}${f} 것 같다.`; }
   const inSaid = w => w && said.includes(String(w));
   switch (d.k) {
     case '명성': return neg ? '이름에 흠이 갔다.' : n >= 5000 ? '강호에 이름이 퍼졌다.' : n >= 300 ? '근방에 이름이 알려졌다.' : '이름이 조금 알려졌다.';
@@ -272,7 +284,9 @@ function taleOf(d, said) {
 function talesOf(r) {
   const said = (r.lines || []).map(l => String(l.t).replace(/<[^>]+>/g, '')).join(' ');
   const notes = r.notes || [], seen = new Set(), out = [];
-  const push = (d, good) => { if (seen.has(d.k + d.v)) return; seen.add(d.k + d.v); const t = taleOf(d, said); if (t && !out.some(x => x.t === t)) out.push({ t, good }); };
+  const jn = notes.find(n => n.judge), ctx = jn ? { lost: !jn.good, fight: /싸움/.test(jn.v || '') } : { lost: (r.lines || []).some(l => l.cls === 'ng') && !(r.lines || []).some(l => l.cls === 'ok'), fight: (r.lines || []).some(l => /싸워|겨뤄|졌다|이겼다/.test(plain(l.t))) };
+  let ledOnce = false;
+  const push = (d, good) => { if (seen.has(d.k + d.v)) return; seen.add(d.k + d.v); const t = taleOf(d, said, ledOnce ? null : ctx); if (t && STAT_FEEL[d.k]) ledOnce = true; if (t && !out.some(x => x.t === t)) out.push({ t, good }); };
   for (const d of r.deltas || []) push(d, d.good);
   for (const n of notes) if (!n.judge && n.v && !STAT_KEYS.has(n.k) && !(r.deltas || []).some(d => d.k === n.k)) push(n, !/사\(邪\)/.test(n.v));
   return out;
@@ -281,13 +295,16 @@ function talesOf(r) {
 const CLOSE_QUIET = ['그렇게 그 일에서 손을 뗐다.', '그 일은 그렇게 지나갔다.', '더 얽히지 않고 발길을 돌렸다.'];
 const CLOSE_DONE = ['일은 그렇게 마무리되었다.', '그 일은 그렇게 끝났다.', '큰 탈 없이 일이 끝났다.'];
 function closeLine(r) { const l = /사양|거절|지나|물러|돌아선|그만|웃어넘|모른 척|피한다/.test(r.pick || '') ? CLOSE_QUIET : CLOSE_DONE; return l[(r.pick || '').length % l.length]; }
-function resultWhy(r, head) {
-  const tales = talesOf(r);
-  const rest = (r.lines || []).filter(l => l.t !== head && l.cls !== 'pick' && !(l.cls === 'muted' && /^(들어온|나간) 돈/.test(plain(l.t))));
-  return `<div class="pickl">▸ ${esc(r.pick)}</div><div class="big">${head}</div>
-    ${rest.length ? `<div class="rlines">${rest.slice(0, 8).map(l => `<p class="${LC(l.cls)}">${l.t}</p>`).join('')}</div>` : ''}
+// 23단계: 결과는 한꺼번에 내놓지 않고 일어난 차례대로 한 줄씩 넘긴다(계속·Space로 다음 줄). 다 넘기면 몸·이름·재물에 남은 것을 적는다
+const SUDDEN = /길을 막|나타났|덮쳤|들이닥|튀어나|가로막|뒤를 밟|칼을 뽑/;
+function resultSeq(r) { const l = (r.lines || []).filter(x => x.cls !== 'pick' && x.cls !== 'intro' && !(x.cls === 'muted' && /^(들어온|나간) 돈/.test(plain(x.t)))); return l.length ? l : [{ t: closeLine(r), cls: 'muted' }]; }
+function resultWhy(r, step) {
+  const seq = resultSeq(r), n = Math.min(seq.length, (step || 0) + 1), done = n >= seq.length, tales = done ? talesOf(r) : [];
+  const line = (l, i) => `<p class="${LC(l.cls)}${i === n - 1 ? ' fresh' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${l.t}</p>`;
+  return `<div class="pickl">▸ ${esc(r.pick)}</div><div class="rlines step">${seq.slice(0, n).map(line).join('')}</div>
     ${tales.length ? `<p class="tale">${tales.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</p>` : ''}`;
 }
+function resNext() { if (!cur || cur.type !== 'res') return; const n = resultSeq(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
 function story() {
   const P = P_(), fm = faceMap(P);
   $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}`;
@@ -318,13 +335,13 @@ function story() {
   }
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
-    h += `<div class="ask"><div class="top ${cur.face ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : ''}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${esc(who.name)}${who.role ? ' · ' + esc(who.role) : ''}</div>` : ''}<div class="q">${q.text}</div></div></div>
+    h += `<div class="ask"><div class="top ${cur.face ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : ''}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${who.role ? ' · ' + esc(who.role) : ''}</div>` : ''}<div class="q">${q.text}</div></div></div>
       ${q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
       <div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(o[1])}</em>` : ''}</button>`).join('')}</div></div>`;
   } else if (cur && cur.type === 'res') {
     const r = cur.r, good = r.lines.some(l => l.cls === 'ok') || r.deltas.some(d => d.good), bad = r.lines.some(l => l.cls === 'ng') || r.deltas.some(d => !d.good);
-    const head = (r.lines.find(l => l.cls === 'ok' || l.cls === 'ng' || l.cls === 'big') || r.lines.find(l => l.cls !== 'pick') || { t: closeLine(r) }).t;
-    h += `<div class="resb ${good && !bad ? '' : bad && !good ? 'ng' : 'mid'}"><div class="k">${esc(r.title)}</div>${resultWhy(r, head)}<button id="contBtn">계속 <kbd>Space</kbd></button></div>`;
+    const st = cur.step || 0, more = st < resultSeq(r).length - 1;
+    h += `<div class="resb ${good && !bad ? '' : bad && !good ? 'ng' : 'mid'}"><div class="k">${esc(r.title)}</div>${resultWhy(r, st)}<button id="contBtn">${more ? '다음 ▸' : '계속'} <kbd>Space</kbd></button></div>`;
   }
   const fd = $('feed');
   const box = document.createElement('div'); box.innerHTML = h;
@@ -337,7 +354,7 @@ function story() {
   if (stick) fd.scrollTop = fd.scrollHeight;
   decision.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(+b.dataset.i));
   const ng = $('nameGo'); if (ng) { const go = () => { const v = $('nameIn').value.trim(); if (v && pickResolve) pickResolve(v); }; ng.onclick = go; $('nameIn').onkeydown = e => { if (e.key === 'Enter') go(); }; }
-  const cb = $('contBtn'); if (cb) cb.onclick = () => cur && cur.go();
+  const cb = $('contBtn'); if (cb) cb.onclick = () => resNext();
   const mo = $('more'); if (mo) mo.onclick = () => { shown += 10; stick = false; story(); fd.scrollTop = 0; };
 }
 $('feed').addEventListener('scroll', () => { const f = $('feed'); stick = f.scrollHeight - f.scrollTop - f.clientHeight < 40; });
@@ -374,6 +391,9 @@ function traitList(P, list) {
   const order = t => L.isHidden(P, t) ? 9 : t.good === 0 ? 1 : t.good === 2 ? 2 : 0;
   // 효과는 마우스를 올리면 보인다(특성이 많아져도 한눈에 보이게)
   return `<div class="chips trc">${list.slice().sort((a, b) => order(a) - order(b) || (['천품', '극품', '상품', '중품', '하품', '범품'].indexOf(a.tier) - ['천품', '극품', '상품', '중품', '하품', '범품'].indexOf(b.tier))).map(t => {
+    // 23단계: 살면서 드러나는 특성 — 짐작 단계면 「이름?」, 아직이면 [???]에 언제쯤 드러날지
+    if (L.isHidden(P, t) && L.V && L.V.latentHint(P, t)) return `<span class="u guess" data-tip="${esc('아직 확실하지 않다 — ' + L.V.latentHint(P, t))}">${esc(t.n)}?</span>`;
+    if (L.isHidden(P, t) && L.V && L.V.latentWhen(P, t)) return `<span class="u" data-tip="${esc('아직 모른다 — ' + L.V.latentWhen(P, t))}">[???]</span>`;
     if (L.isHidden(P, t)) return `<span class="u" data-tip="아직 드러나지 않은 것 — ${esc(REVEAL_AT[t.c] || '때가 되면')} 드러난다${['지체', '맥', '재능', '몸'].includes(t.c) ? ' · 좋은 스승의 눈, 입문 때 체질 검사로도' : ''} · 기연으로도">[???]</span>`;
     const inh = (P.inherited || []).find(x => x.n === t.n), mark = t.good === 0 ? ['b', '해로움'] : t.good === 2 ? ['m', '양면'] : ['g', '이로움'];
     const tier = t.c === '후천' ? '후천' : (t.tier || '범품');
@@ -382,7 +402,7 @@ function traitList(P, list) {
 }
 function tSum() {
   const P = P_(), fam = L.fameName(P), nx = nextText(P), bi = L.birthInfo(P);
-  return `<div class="hero"><div class="pic">${imgTag(portrait(P), '', true)}</div><div><div class="nm">${esc(nameText(P))}</div>${P.epithet ? `<div class="ep">「${esc(P.epithet)}」</div>` : ''}<div class="mut">${esc(roleText(P))}</div>
+  return `<div class="hero"><div class="pic">${imgTag(portrait(P), '', true)}</div><div><div class="nm">${esc(nameText(P))}</div>${P.epithet ? `<div class="ep">「${esc(P.epithet)}」</div>` : ''}<div class="mut">${esc(roleText(P))}</div>${(() => { const tl = L.V ? L.V.titleList(P) : []; return tl.length ? `<div class="titles" data-tip="${esc(tl.join(' · '))}">${tl.slice(0, 3).map(t => `<span class="${t.startsWith('현') ? 'now' : 'past'}">${esc(t)}</span>`).join('')}${tl.length > 3 ? `<span class="past">외 ${tl.length - 3}</span>` : ''}</div>` : ''; })()}
     <div class="rl" data-tip="${esc(TIP.realm + ' / ' + TIP.ww)}">${realmText(P)}<small>무위 ${wwText(P)}</small></div>${nx ? `<div class="pg" data-tip="${esc(nx.need)}"><i style="width:${Math.round(nx.fill * 100)}%"></i></div><small class="mut">다음 ${nx.to} · ${esc(nx.need)}</small>` : ''}</div></div>
     <div class="tiles"><div data-tip="${esc(TIP.fame)}"><small>명성</small><b>${fam.fame}</b></div><div><small>재산</small><b>${L.money(P.wealth)}</b></div><div class="${P.infamy >= 1000 ? 'bad' : ''}"><small>악명</small><b>${P.infamy >= 1000 ? fam.infamy : '없음'}</b></div><div class="${P.hurt || P.poison ? 'bad' : ''}"><small>몸</small><b>${bodyText(P)}</b></div></div>
     <div class="h5">타고난 그릇</div><div class="aptg">${L.aptGrade(P).map(a => `<div class="${a.cls}" data-tip="${esc(a.k + ' ' + a.grade + ' — ' + a.word)}"><small>${a.k}</small><b>${a.grade.replace(/\(.*\)/, '')}<span>${a.grade.match(/\((.*)\)/)[1]}</span></b><i class="pips">${'<u></u>'.repeat(9 - a.i)}${'<u class="o"></u>'.repeat(a.i)}</i><em>${esc(a.word)}</em></div>`).join('')}</div>
@@ -421,7 +441,7 @@ function tAch() { const P = P_(); return `<div class="mut" style="margin-bottom:
 document.addEventListener('keydown', e => {
   if ($('life').classList.contains('hide') || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
   const t = TABS.find(x => x[1] === e.key.toUpperCase()); if (t) { tab = t[0]; tabs(); pane(); return; }
-  if (e.key === ' ') { e.preventDefault(); if (cur && cur.type === 'res') cur.go(); else { Game.paused = !Game.paused; bar(); story(); } }
+  if (e.key === ' ') { e.preventDefault(); if (cur && cur.type === 'res') resNext(); else { Game.paused = !Game.paused; bar(); story(); } }
   if (cur && cur.type === 'ask' && /^[1-9]$/.test(e.key)) { const b = $('decision').querySelector(`[data-i="${+e.key - 1}"]`); if (b) b.click(); }
 });
 

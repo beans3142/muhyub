@@ -559,9 +559,10 @@ D.yearEnd = function (P, sch) {
     // 상대가 감춘 사정
     if (npc && npc.secret && !npc.secret.shown && sh >= 70) out.push(sh >= 95 ? '웃는 얼굴 뒤에 감춘 사정이 있다. 언젠가 드러날 것이다.' : '웃는 얼굴 뒤에 무언가 감추고 있는 것 같다.');
     // 살펴볼 거리가 있는 사건: 아주 밝으면 단서를 바로 본다
-    if (t.inspect && t.clue) { if (sh >= 95) out.push(t.clue); else if (sh >= 65) out.push('자세히 보면 걸리는 데가 있을 것 같다.'); }
+    const own = ((typeof window !== 'undefined' ? window : globalThis).FORESIGHT || {})[t.id]; // 사건마다 쓴 도입부가 있으면 단서·반전 낌새는 그쪽이 말한다
+    if (t.inspect && t.clue && !own) { if (sh >= 95) out.push(t.clue); else if (sh >= 65) out.push('자세히 보면 걸리는 데가 있을 것 같다.'); }
     // 반전의 낌새(미리 정해 둔 것만)
-    if (P._twPre && sh >= 75) out.push(sh >= 100 ? '일이 말처럼 단순하지 않다. 뒤에 다른 사정이 숨어 있다.' : '일이 말처럼 단순하지는 않을 것 같다.');
+    if (P._twPre && sh >= 75 && !own) out.push(sh >= 100 ? '일이 말처럼 단순하지 않다. 뒤에 다른 사정이 숨어 있다.' : '일이 말처럼 단순하지는 않을 것 같다.');
     // 상대의 성정
     if (stranger && npc.temper && sh >= 65 && !fight && out.length < 2 && (LIFE.TEMPER_ADN || {})[npc.temper]) out.push(`${LIFE.TEMPER_ADN[npc.temper]} 사람 같다.`);
     return out.length ? `<div class="sense">${out.join(' ')}</div>` : '';
@@ -584,7 +585,7 @@ D.yearEnd = function (P, sch) {
     const p = Math.max(0.05, Math.min(0.95, (D.sharp(P) - 70) / 80));
     const read = P.R() < p;
     const options = q.options.map(o => {
-      if (!Array.isArray(o) || !o[1]) return o;
+      if (!Array.isArray(o) || !o[1] || o[2] === 'fore') return o;
       const h = String(o[1]);
       if (KEEP.test(h)) return o;
       if (MECH.test(h)) return [o[0], ''];
