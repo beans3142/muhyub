@@ -129,7 +129,7 @@ function* runStep(P, S, D, st, mo) {
   if (out.t) i.say(P, fillS(P, S, out.t), ok ? 'ok' : 'ng', mo);
   if (out.set) Object.assign(S.v, typeof out.set === 'function' ? out.set(P, S) : out.set);
   if (out.run) out.run(P, S, i, ok);
-  P.fxWhy = `「${D.n}」에서`;
+  P.fxWhy = `「${D.n}」에서`; P._od = 0;
   for (const e of (out.fxFn ? out.fxFn(P, S) : out.fx) || []) { if (!P.alive) break; yield* chainFx(P, S, e); }
   P.fxWhy = null;
   if (!P.alive) { P.chain = null; return; }
@@ -150,7 +150,7 @@ function* chainFx(P, S, e) {
 
 function* end(P, S, o) {
   const i = I(), D = G.CHAINS[S.id];
-  if (o.t) i.say(P, fillS(P, S, o.t), o.quit ? 'muted' : 'big');
+  if (o.t && !P._od) i.say(P, fillS(P, S, o.t), o.quit ? 'muted' : 'big'); P._od = 0;
   if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, fillS(P, S, S.v.rank));
   if (S.v.unit && !o.keepUnit) i.say(P, `「${D.n}」${i.J(D.n, '이가').slice(-1)} 끝나자 함께하던 ${S.v.unit}명도 제 갈 길로 흩어졌다.`, 'muted');
   if (D.onEnd) D.onEnd(P, S, i, o);

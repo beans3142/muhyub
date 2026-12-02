@@ -947,6 +947,8 @@ const VARY = {
 D.vary = function (P, k, t) { let l = VARY[k];
   // 산문에 묶인 몸은 집이 아니라 사문에서 한 해를 보낸다
   if (k === '가족' && LIFE.orgBound && LIFE.orgBound(P)) l = ['이해에는 사형제들과 부대끼며 지냈다.', '사문의 일과 속에 조용한 한 해가 갔다.', '고향에서 온 편지를 몇 번이고 다시 읽었다. 이해에는 산문을 나서지 않았다.'];
+  // 산채·마교·살막에 몸을 둔 사람(고용이라도)은 그 소굴에서 한 해를 보낸다
+  else if (k === '가족' && P.member && !P.captivity) { const f = I().facDef(P.member.fid); if (f && ['bandit', 'demon', 'assassin', 'shadow'].includes(f.lad)) l = [`이해에는 ${f.n}의 일로 한 해가 갔다.`, `${f.n}의 ${f.lad === 'demon' ? '교도들' : f.lad === 'bandit' ? '패거리' : '동료들'}과 부대끼며 한 해를 보냈다.`, '시키는 일을 하며 한 해를 넘겼다. 고향 소식은 장꾼 편에 가끔 들었다.']; }
   // 곁에 없는 식구를 곁에 있는 것처럼 쓰지 않는다
   if (k === '가족' && l) { const near = P.bonds.filter(b => b.alive && !b.apart && b.rels.some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))); const par = near.some(b => b.rels.includes('아버지') || b.rels.includes('어머니')); l = l.filter(x => par || !/부모/.test(x)); if (!near.length) { l = ['이해에는 집에 머물렀다.', '빈집을 지키며 한 해를 보냈다.']; t = l[0]; } } if (!l || P.R() < 0.2) return t; return fresh(P, 'v' + k, l); };
 D.restOut = function (P) { return fresh(P, 'out', ((G.REST_LINES || {}).out) || ['몸을 추스르고 하던 일로 돌아갔다.']); };
