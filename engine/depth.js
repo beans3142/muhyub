@@ -414,6 +414,7 @@ function sparKill(P, n, win, opts) {
     say(P, '비무에서 사람을 죽인 자를 강호는 두고 보지 않았다. 무림맹이 그를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big');
     P.events.push(`${P.age}세에 무림공적이 되었다`);
     for (const f of G.FACTIONS) if (f.t === '정') repAdd(P, f.id, -40);
+    if (LIFE.outlawFallout) LIFE.outlawFallout(P);
   } else if (!P.flags.gongjeok) say(P, '비무에서 사람을 죽였다는 소문이 강호에 퍼졌다. 한 번만 더 그러면 무림맹이 움직일 것이다.', 'ng');
 }
 // ---------- 2-19 반복 문장 ----------
@@ -543,6 +544,28 @@ D.yearEnd = function (P, sch) {
   const SUFFIX = [[/깎인다$/, '깎일 것 같다'], [/깨진다$/, '깨질 것 같다'], [/늘어난다$/, '늘어날 것 같다'], [/가까워진다$/, '가까워질 것 같다'], [/흔들린다$/, '흔들릴 것 같다'], [/틀어진다$/, '틀어질 것 같다'], [/된다$/, '될 것 같다'], [/진다$/, '질 것 같다'], [/있다$/, '있을 것 같다'], [/없다$/, '없을 것 같다']];
   const SHARP = { '눈치 빠름': 35, '눈치 빠른 아이': 25, '늙은 여우': 40, '노강호': 30, '강호 견문': 20, '전략가의 머리': 30, '육감': 20, '의심': 10, '의심의 눈': 10, '천하를 본 눈': 15, '똑똑함': 20, '천재': 25, '열린 귀': 20,
     '둔감': -30, '멍청함': -40, '경계선 지능': -30, '천치': -50, '순진함': -15, '세상 물정 모름': -20, '사람을 잘 믿음': -10, '귀가 얇음': -10, '노망기': -30 };
+  // 22단계(docs/p22-events.md 4장): 같은 사건도 눈치에 따라 읽히는 것이 다르다.
+  // 눈치 60 이상(스물다섯 살의 위 2할쯤)은 짐작으로, 85 이상은 확신으로 말한다. 거짓은 말하지 않는다: 실제로 있는 것만 읽는다
+  D.readScene = function (P, t, npc, per) {
+    if (P.age < 10) return '';
+    const sh = D.sharp(P), out = [], fight = (t.ch || []).some(c => c.c === '싸움');
+    const stranger = npc && !(npc.rels || []).length && !npc.family;
+    if (sh < 50) return '';
+    // 상대가 어디 사람인지: 문장에 소속이 드러나지 않았을 때만
+    if (stranger && npc.org && !npc.local && !fight && !String(t.s || '').includes(npc.org)) {
+      if (sh >= 85) out.push(`${npc.org} 사람이 틀림없다. 손에 밴 굳은살과 말끝의 버릇이 그렇다.`);
+      else if (sh >= 60) out.push(`말씨와 차림새로 보아 ${npc.org} 쪽 사람인 것 같다.`);
+    }
+    // 상대가 감춘 사정
+    if (npc && npc.secret && !npc.secret.shown && sh >= 70) out.push(sh >= 95 ? '웃는 얼굴 뒤에 감춘 사정이 있다. 언젠가 드러날 것이다.' : '웃는 얼굴 뒤에 무언가 감추고 있는 것 같다.');
+    // 살펴볼 거리가 있는 사건: 아주 밝으면 단서를 바로 본다
+    if (t.inspect && t.clue) { if (sh >= 95) out.push(t.clue); else if (sh >= 65) out.push('자세히 보면 걸리는 데가 있을 것 같다.'); }
+    // 반전의 낌새(미리 정해 둔 것만)
+    if (P._twPre && sh >= 75) out.push(sh >= 100 ? '일이 말처럼 단순하지 않다. 뒤에 다른 사정이 숨어 있다.' : '일이 말처럼 단순하지는 않을 것 같다.');
+    // 상대의 성정
+    if (stranger && npc.temper && sh >= 65 && !fight && out.length < 2 && (LIFE.TEMPER_ADN || {})[npc.temper]) out.push(`${LIFE.TEMPER_ADN[npc.temper]} 사람 같다.`);
+    return out.length ? `<div class="sense">${out.join(' ')}</div>` : '';
+  };
   // 눈치: 지략·수읽기 바탕값(보통 사람 100 안팎)에 특성을 더한다. 열 살 아래는 거의 못 읽는다
   D.sharp = function (P) {
     const I = LIFE._in, base = Math.max(I.baseOf(P, '지략'), I.baseOf(P, '수읽기'));

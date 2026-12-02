@@ -50,7 +50,11 @@ const exact = make(42, { name: '검산', sex: 'f', age: 20, realm: 4, apt: { 오
 assert.equal(exact.name, '검산'); assert.equal(exact.sex, 'f'); assert.equal(exact.realm, 4); assert.equal(exact.apt.오성, 90); assert.equal(exact.wealth, 17.25); assert.equal(exact.saga.def.id, 'rival');
 const senseNpc = { alive: true, name: '검산상대', role: '복면인', realm: 2, stage: 0, g: 1, sung: 8, qiK: 1, real: 100, shown: 2, men: 30 };
 exact.realm = 0; exact.real = 0; assert.equal(LIFE.senseScene(exact, senseNpc), '');
-exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /30명/);
+// 22단계 기감 단계: 절정+실전은 머릿수 어림과 기척 수준, 초절정이면 정확한 머릿수와 자리
+exact.realm = 2; exact.real = 0; assert.match(LIFE.senseScene(exact, senseNpc), /시선이 느껴진다/);
+exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /스무 명 남짓이 주위를 에워싸고 있다\. 숨결로 보아 삼류/);
+exact.realm = 5; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /모두 30명/);
+exact.realm = 4;
 assert.notEqual(LIFE.itemSense(exact, { k: 'pill', q: '상품', qi: 30 }), LIFE.itemSense({ ...exact, realm: 0 }, { k: 'pill', q: '상품', qi: 30 }));
 const t0 = Date.now(), stats = { lives: 1000, sagaLives: 0, sagaAdults: 0, adults: 0, completed: 0, crises: 0, captives: 0, rich: 0 }, kinds = new Set(), realms = {};
 for (let i = 0; i < stats.lives; i++) {

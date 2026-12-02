@@ -349,13 +349,17 @@ const Game = {
         if (this.auto && hooks.onAuto) hooks.onAuto(q, ans);
         P.fxNotes = []; r = gen.next(ans); const notes = P.fxNotes.slice();
         // 다음 멈춤까지 엔진을 돌린 뒤 무엇이 바뀌었는지 센다
-        if (hooks.onResult && !(r.value && r.value.ask)) {
+        // 22단계: 고른 일은 대화창에서 끝맺는다. 다음 갈림길이 곧바로 이어져도 그 사이에 생긴 일을 먼저 보여 주고,
+        // 아무것도 바뀌지 않았어도 사건이 끝났으면 끝맺는 한 줄을 띄운다. 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
+        if (hooks.onResult) {
+          const nextAsk = !!(r.value && r.value.ask);
           const lines = allLines(P).slice(from).filter(l => l.cls !== 'pick' && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim());
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
-          if (!lines.length && !deltas.length) continue; // 그냥 지나친 선택은 결과 카드를 띄우지 않는다
-          if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines, deltas, notes, face, month: q.month });
+          if (q.notice || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다
+          if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines, deltas, notes, face, month: q.month, cont: nextAsk });
           else if (hooks.onAutoResult) hooks.onAutoResult({ title: q.ask, pick, lines, deltas, face });
+          if (this.run !== run) return;
         }
         continue;
       }

@@ -88,7 +88,9 @@ F.year = function* (P) {
 function* crossroad(P, x, v) {
   const { say, cond } = I();
   const chs = x.ch.filter(c => !c.need || cond(P, c.need));
-  const text = fillX(x.s, v);
+  let text = fillX(x.s, v);
+  // 22단계: 이미 혼인한 사람에게 '사위로 삼겠다'는 손님은 오지 않는다
+  if (P.spouse && P.spouse.alive) text = text.replace(/, 사위로 삼겠다는 사람까지 온다\./, '까지 온다.').replace(/사람, 겨뤄 보자는 사람까지/, '사람과 겨뤄 보자는 사람까지');
   st(P).shown++;
   const ch = yield { ask: x.n, text, major: true, month: P.month, options: chs.map(c => [fillX(c.t, v), c.hint]) };
   const c = chs[Number.isInteger(ch) && chs[ch] ? ch : 0];
