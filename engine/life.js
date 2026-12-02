@@ -990,6 +990,8 @@ function join(P, fid, how, rank = 0, disc, kind) {
   if (f.at && G.PLACES2[f.at]) moveTo(P, f.at);
   say(P, `${how || ''}<b>${f.n}</b>의 ${J(rankName(P), '이가')} 되었다.`, 'big');
   P.events.push(`${P.age}세에 ${f.n}에 들었다`);
+  // 군적에 이름이 있는 채로 산채·흑도에 들 수는 없다(2026-12-02 QA): 군영을 버리고 온 것이다
+  if (P.career === 'military' && ['bandit', 'info', 'assassin'].includes(f.lad)) { say(P, '군적에서 이름을 지우고 왔다. 관에서는 이제 나를 탈영병으로 친다.', 'ng'); P.career = null; P.flags.deserter = P.year; }
   const rn = G.RENAME_ON_JOIN && G.RENAME_ON_JOIN[fid];
   if (rn && P.sex === 'm' && P.age < 30 && rn === 'monk' && fid === 'shaolin') { const nm = pk(P, G.NAME_STYLE.monk.dharma) + pk(P, G.NAME_STYLE.monk.second); say(P, `법명 「${nm}」${J(nm, '을를').slice(String(nm).length)} 받았다.`); P.dharma = nm; }
   repAdd(P, fid, 30);
