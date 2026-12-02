@@ -1954,6 +1954,7 @@ function cond(P, s, npc) {
     if (tok === 'arts') return P.arts.length > 0; if (tok === 'noArts') return !P.arts.length;
     if (tok === 'rich') return P.wealth >= 300; if (tok === 'poor') return P.wealth < 10;
     if (tok === 'member') return !!P.member; if (tok === 'force') return !!P.force;
+    if (tok === 'newbie') return !!P.member && !P.member.born && P.year - (P.member.since ?? P.year) <= 1; // 갓 들어온 사람(신고식)
     if (tok === 'married') return !!(P.spouse && P.spouse.alive); if (tok === 'head') return isHead(P); if (tok === 'outlaw') return !!P.flags.gongjeok;
     if (tok === 'female') return P.sex === 'f'; if (tok === 'male') return P.sex === 'm';
     if ((m = tok.match(/^yy:(음|양)$/))) return m[1] === '음' ? qn(P).yy <= -20 : qn(P).yy >= 20;
@@ -2320,7 +2321,7 @@ function* runTpl(P, t, month, extra = {}) {
   if (c.c === '싸움') {
     if (!npc) { npc = makeNpc(P, '상대', [0, 1]); per = perceive(P, npc); }
     // 내 편(벗·형제)이 나오는 사건에서 싸우는 상대는 따로 있다(2026-12-02 QA: 노름빚 진 남동생을 두들겨 수하로 삼았다)
-    const mine = c.foe && npc && (npc.family || (npc.rels || []).some(r => MY_SIDE.includes(r)));
+    const mine = c.foe && npc; // 사건의 {who}와 싸울 상대가 다르면 c.foe로 따로 세운다(벗·형제·다친 신참)
     if (mine) { allyNpc = npc; npc = makeNpc(P, c.foe, [0, 0]); per = perceive(P, npc); }
     meet(P, npc);
     if (/떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men && P.R() < 0.7) { npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15)); if (!npc.org && RE_BANDIT.test(npc.role) && P.era && P.era.banditF) npc.org = P.era.banditF; }
@@ -6779,7 +6780,7 @@ LIFE.init = function () {
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
   LIFE.TPL_KIN_DONE = false;
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
   // 여러 사건이 같은 선택지 객체를 나눠 쓴다(예: 공용 '지나친다'). 결과 이야기가 서로 덮이지 않게 사건마다 복사한다
   for (const t of LIFE.TPL) if (t && t.ch) t.ch = t.ch.map(c => Object.assign({}, c));
   // 결과 이야기 덧입히기(data/outcomes.js): 선택마다 r(변주), base(효과 바꿈), 사건마다 add(선택 추가)
