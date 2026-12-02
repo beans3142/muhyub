@@ -285,8 +285,8 @@ function* sectYear(P, cnt) {
     if (r.ok) { X.say(P, '통과했다. 사형들의 눈빛이 달라졌다.', 'ok'); X.promote(P, 'merit'); } else { m.t1fail = (m.t1fail || 0) + 1; if (m.t1fail >= 3) { X.say(P, '세 번째로 떨어졌다. 사형들은 더는 묻지 않는다. 기초는 기초대로 두고 내 길을 가기로 했다.', 'ng'); } else { X.say(P, m.t1fail === 2 ? '또 떨어졌다. 사제들이 먼저 붙어 나가는 것을 보았다.' : '떨어졌다. 한 해를 더 기초로 보내야 한다.', 'ng'); m.test1 = null; m.since = P.year - 2; } }
     return;
   }
-  // 사형제 대련: 내문 이후 세 해마다
-  if (m.rank >= 2 && P.age >= 14 && P.age <= 35 && P.year - (m.sparY || m.since) >= 3 && P.R() < 0.5) {
+  // 사형제 대련: 내문 이후 세 해마다. 다친 제자는 낫기 전까지 대련에 세우지 않는다(2026-12-03 사용자 지적: 내상 입었는데 사문에서 계속 비무)
+  if (m.rank >= 2 && !(P.hurt > 0) && P.age >= 14 && P.age <= 35 && P.year - (m.sparY || m.since) >= 3 && P.R() < 0.5) {
     m.sparY = P.year;
     const n = X.makeNpc(P, P.R() < 0.5 ? '사형' : '사제', [0, 0], { band: [Math.max(0, P.realm - 1), P.realm + 1] }); n.org = f.n; n.fid = f.id;
     X.say(P, `${f.n}의 사형제 대련 날이다. 상대는 ${n.name}.`, 'path');
