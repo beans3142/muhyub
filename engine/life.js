@@ -2102,7 +2102,7 @@ function tplScale(t) {
   if (t._sc !== undefined) return t._sc;
   let v = AT_SCALE[t.at]; if (v == null) v = null;
   const x = (t.s || '') + ' ' + t.n;
-  if (/골목대장|동네 아이|이웃집|마을 사람|마을 이장|동네 왈패/.test(x)) v = 0;
+  if (/골목대장|동네 아이|이웃집|마을 사람|마을 이장|동네 왈패|이웃 마을|두 마을|옆 마을/.test(x)) v = 0;
   else if (v == null && /고을|장날|저잣거리/.test(x)) v = 1;
   return (t._sc = v);
 }
