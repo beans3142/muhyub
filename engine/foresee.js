@@ -196,15 +196,21 @@ function endTitle(P, n) { for (const t of P.titles || []) if (t.n === n && t.y1 
 V.addTitle = addTitle; V.endTitle = endTitle;
 V.titles = function (P) {
   V.latentYear(P);
-  const i = I(), now = new Set();
-  if (P.member) { const f = i.facDef(P.member.fid); const rk = LIFE.rankName ? LIFE.rankName(P) : null; if (f && rk) now.add(`${f.n} ${rk}`); }
-  for (const p of P.posts || []) { const f = i.facDef(p.fid); if (f) now.add(`${f.n} ${p.k}`); }
-  if (P.force) now.add(`${P.force.name}의 주인`);
-  if (P.career && LIFE.careerDef) { const c = LIFE.careerDef(P.career); if (c && P.rung >= 2) now.add(c.lad[P.rung]); }
-  for (const n of now) addTitle(P, n, null);
-  for (const t of P.titles || []) if (t.y1 == null && t.auto !== false && !now.has(t.n) && !t.event) t.y1 = P.year;
+  // 24단계: 같은 자리(같은 세력·같은 생업) 안에서 오르면 칭호를 갈아 끼운다. 그 자리를 떠날 때만 마지막 칭호가 「전」으로 남는다
+  const i = I(), now = new Map();
+  if (P.member) { const f = i.facDef(P.member.fid); const rk = LIFE.rankName ? LIFE.rankName(P) : null; if (f && rk) now.set('m:' + f.id, `${f.n} ${rk}`); }
+  for (const p of P.posts || []) { const f = i.facDef(p.fid); if (f) now.set('p:' + f.id, `${f.n} ${p.k}`); }
+  if (P.force) now.set('f', `${P.force.name}의 주인`);
+  if (P.career && LIFE.careerDef) { const c = LIFE.careerDef(P.career); if (c && P.rung >= 2) now.set('c:' + P.career, c.lad[P.rung]); }
+  const l = P.titles || (P.titles = []);
+  for (const [key, n] of now) { const cur = l.find(t => t.key === key && t.y1 == null); if (cur) cur.n = n; else if (!l.some(t => t.n === n && t.y1 == null)) l.push({ n, key, at: null, y0: P.year }); }
+  for (const t of l) if (t.y1 == null && t.key && !now.has(t.key)) t.y1 = P.year;
+  // 예전 방식으로 붙은 칭호(key 없음, 사건 칭호 아님)는 하나만 남기고 정리한다
+  for (const t of l) if (t.y1 == null && !t.key && !t.event && ![...now.values()].includes(t.n)) t.y1 = P.year;
   // 아이 때의 칭호는 열다섯에 끝난다
-  for (const t of P.titles || []) if (t.y1 == null && t.kid && P.age >= 15) t.y1 = P.year;
+  for (const t of l) if (t.y1 == null && t.kid && P.age >= 15) t.y1 = P.year;
+  // 같은 이름의 「전」 칭호는 하나만
+  const seen = new Set(); P.titles = l.filter(t => { if (t.y1 == null) return true; const k = t.n; if (seen.has(k)) return false; seen.add(k); return true; });
 };
 // ---------- 살면서 드러나는 특성(data/latent.js) ----------
 // P.latent[이름] = 0 숨김 / 1 짐작(화면에 「이름?」) / 2 드러남. 계기가 맞으면 한 단계씩 나아간다.

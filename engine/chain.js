@@ -125,7 +125,7 @@ function* runStep(P, S, D, st, mo) {
 function* chainFx(P, S, e) {
   const i = I(); let m;
   if ((m = e.match(/^unit([+-])(\d+)$/))) { const n = +m[2] * (m[1] === '-' ? -1 : 1); S.v.unit = Math.max(0, (S.v.unit || 0) + n); if (n > 0) i.say(P, `내 밑에 ${n}명이 붙었다. 아직은 이 일 동안만 따르는 사람들이다.`, 'ok'); return; }
-  if ((m = e.match(/^rank:(.+)$/))) { if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, S.v.rank); S.v.rank = m[1]; if (LIFE.V) LIFE.V.addTitle(P, fillS(P, S, m[1]), S.v.where || null, { event: true }); i.say(P, `「${fillS(P, S, m[1])}」 자리를 맡았다.`, 'big'); return; }
+  if ((m = e.match(/^rank:(.+)$/))) { const nm = fillS(P, S, m[1]); if (S.v.rank && LIFE.V) { const old = (P.titles || []).find(t => t.n === S.v.rank && t.y1 == null); if (old) old.n = nm; else LIFE.V.addTitle(P, nm, S.v.where || null, { event: true }); } else if (LIFE.V) LIFE.V.addTitle(P, nm, S.v.where || null, { event: true }); S.v.rank = nm; i.say(P, `「${nm}」 자리를 맡았다.`, 'big'); return; }
   if (e === 'oath') { const u = S.v.unit || 0; if (!u) return; const k = Math.max(1, Math.round(u * (0.25 + P.R() * 0.35 + (P.apt.풍모 - 50) / 200))); i.gainMen(P, Math.min(u, k), `함께 피를 흘린 이들 가운데`); i.addAch(P, '충성의 맹세'); return; }
   yield* i.applyFx(P, [fillS(P, S, e)], null, null);
 }
