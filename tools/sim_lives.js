@@ -54,7 +54,7 @@ for (let i = 0; i < N; i++) {
 }
 const pct = (o, k) => Object.entries(o).sort((a, b) => (k ? k(a, b) : b[1] - a[1])).map(([x, v]) => `${x} ${(100 * v / N).toFixed(2)}%`).join(', ');
 console.log(`${N}생, ${((Date.now() - t0) / 1000).toFixed(1)}초${WORLD ? ' (세계 포함)' : ''}`);
-console.log('등급:', ['神', '天', '地', '玄', '黃'].map(g => `${g} ${(100 * (grade[g] || 0) / N).toFixed(2)}%`).join(', '));
+console.log('등급:', ['천품', '극품', '상품', '중품', '하품', '범품'].map(g => `${g} ${(100 * (grade[g] || 0) / N).toFixed(2)}%`).join(', '));
 console.log('최고 경지:', LIFE.REALMS.map((r, i) => `${r} ${(100 * (peak[i] || 0) / N).toFixed(2)}%`).join(', '));
 console.log('엔딩:', pct(names));
 ages.sort((a, b) => a - b); console.log(`향년 중앙 ${ages[N >> 1]}, 사인:`, pct(causes));

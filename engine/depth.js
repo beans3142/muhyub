@@ -214,9 +214,10 @@ D.slot = function* (P, k, mo) {
     const sd = P.seedNow; P.seedNow = null; if (!sd) return;
     const l = LIFE.TPL.filter(x => x.src === '소문' && x.kind === sd.kind && I().tplOk(P, x)); if (!l.length) return;
     const t0 = I().pk(P, l);
-    const sub = s => s.replace(/\{f\}/g, sd.f).replace(/\{n\}/g, sd.nm).replace(/\{p\}/g, atText({ place: sd.place }));
+    const PJ = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와' };
+    const sub = s => s.replace(/\{f\}/g, sd.f).replace(/\{n\}(이|가|은|는|을|를|과|와)(?![가-힣])/g, (_, p) => I().J(sd.nm, PJ[p])).replace(/\{n\}/g, sd.nm).replace(/\{p\}/g, atText({ place: sd.place }));
     st(P).src.소문 = (st(P).src.소문 || 0) + 1;
-    yield* runTpl(P, Object.assign({}, t0, { s: sub(t0.s), ch: JSON.parse(sub(JSON.stringify(t0.ch))) }), mo);
+    yield* runTpl(P, Object.assign({}, t0, { s: sub(t0.s), ch: JSON.parse(sub(JSON.stringify(t0.ch))) }), mo, { npcName: sd.nm });
     return;
   }
   if (k === 'jail') {
@@ -439,7 +440,9 @@ const VARY = {
   집안: ['집안 이야기로 밤을 새웠다. 동네 누가 죽고 누가 혼인했는지 다 들었다.', '국 끓는 냄새가 나는 부엌 앞에서 집 이야기를 했다. 이야기는 끝이 없었다.', '집 앞 감나무가 그새 많이 컸다. 밤늦게까지 이야기했다.', '식구들과 둘러앉아 옛날 이야기를 했다. 웃다가 울다가 했다.', '오랜만에 고향 집 구들에 등을 댔다. 잠이 잘 왔다.'],
   빠짐: ['틈을 보아 몸을 뺐다.', '연막처럼 흙을 뿌리고 빠져나왔다.', '등을 보이지 않고 한 걸음씩 물러나 빠져나왔다.', '숲으로 뛰어들어 추격을 따돌렸다.', '경공을 끌어올려 단숨에 거리를 벌렸다.'],
 };
-D.vary = function (P, k, t) { const l = VARY[k]; if (!l || P.R() < 0.2) return t; return fresh(P, 'v' + k, l); };
+D.vary = function (P, k, t) { let l = VARY[k];
+  // 곁에 없는 식구를 곁에 있는 것처럼 쓰지 않는다
+  if (k === '가족' && l) { const near = P.bonds.filter(b => b.alive && !b.apart && b.rels.some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))); const par = near.some(b => b.rels.includes('아버지') || b.rels.includes('어머니')); l = l.filter(x => par || !/부모/.test(x)); if (!near.length) { l = ['이해에는 집에 머물렀다.', '빈집을 지키며 한 해를 보냈다.']; t = l[0]; } } if (!l || P.R() < 0.2) return t; return fresh(P, 'v' + k, l); };
 D.restOut = function (P) { return fresh(P, 'out', ((G.REST_LINES || {}).out) || ['몸을 추스르고 하던 일로 돌아갔다.']); };
 
 // ---------- 2-4 해마다 뒤집기 · 2-6 나이 특성 ----------

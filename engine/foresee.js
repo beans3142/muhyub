@@ -224,7 +224,7 @@ function latentStep(P, n, how) {
   if (P.latent[n] === 0) { P.latent[n] = 1; i.say(P, `${L[1]}`, 'hint'); return; }
   P.latent[n] = 2; P.hidden = P.hidden.filter(x => x !== t.id);
   const who = how === 'teacher' ? (i.relPeople(P, ['스승']).find(b => b.alive) || null) : null;
-  i.say(P, `${who ? `${i.J(who.name, '이가')} 오래 지켜보더니 한마디 했다. ` : ''}${L[2]} — <b>${n}</b>`, 'big');
+  { const l2 = String(L[2]); const own = who && /^(스승|사부)이 /.test(l2); i.say(P, `${own ? `${i.J(who.name, '이가')} ${l2.replace(/^(스승|사부)이 /, '')}` : `${who ? `${i.J(who.name, '이가')} 오래 지켜보더니 한마디 했다. ` : ''}${l2}`} — <b>${n}</b>`, 'big'); }
 }
 // kinds: 계기 목록. sure: 이번 계기로 단번에 확실해질 수 있는가(영약을 먹은 몸·첫 술처럼 몸이 바로 말해 주는 것)
 V.latent = function (P, kinds, sure) {

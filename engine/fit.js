@@ -34,7 +34,7 @@ E.arrive = function (P) {
     b.visited = P.year; know(P, b);
     if (b.rels.includes('원수')) { say(P, `원수 ${J(b.name, '이가')} 이 고을에 산다. 길에서 마주치지 않게 조심해야 한다.`, 'ng', P.month); continue; }
     b.bond += 5; b.met = P.year;
-    say(P, `${b.rels[0]} ${J(b.name, '이가')} 이 고을에 산다. 짐을 풀자마자 얼굴을 보러 갔다.`, 'bond', P.month);
+    say(P, `${LIFE.kinWord(P, b)} ${J(b.name, '이가')} 이 고을에 산다. 짐을 풀자마자 얼굴을 보러 갔다.`, 'bond', P.month);
   }
 };
 
@@ -68,7 +68,7 @@ E.woundOffers = function (P) {
     else say(P, `성한 쪽 몸만 써서 「${m.def.n}」의 초식을 되새겼다. 손이 굳지는 않았다.`, 'ok', P.month);
   } });
   const fr = relPeople(P, ['벗', '의형제', '정인', '스승', '제자']).filter(b => b.alive && b.bond >= 20 && !b.captive)[0];
-  if (fr && w.lv >= 2) out.push({ n: `${fr.rels[0]} ${fr.name + '에게'} 기별을 넣는다`, hint: '앓는 소식을 알린다', go: function* () {
+  if (fr && w.lv >= 2) out.push({ n: `${LIFE.kinWord(P, fr)} ${fr.name + '에게'} 기별을 넣는다`, hint: '앓는 소식을 알린다', go: function* () {
     fr.bond += 8; fr.met = P.year;
     treatWound(P, 0.8, fresh(P, 'visit', [`${J(fr.name, '이가')} 약재를 한 짐 지고 찾아왔다. 머리맡에 앉아 밤새 말동무를 해 주었다.`, `${J(fr.name, '이가')} 먼 길을 달려왔다. "꼴이 이게 뭐냐" 하며 웃었지만 눈가가 붉었다.`, `${fr.name}에게서 답장과 함께 귀한 금창약 한 병이 왔다.`]));
   } });

@@ -68,8 +68,13 @@ H.assign = function (P) {
     const r = P.R();
     if (par) {
       if (P.age > 12) continue; // 다 큰 뒤에 새로 생기는 부모의 속내는 없다
-      const s = sib(P);
-      if (r < 0.06) n.sok = { k: '노름', st: 0, due: P.year + 1 + Math.floor(P.R() * 3), guile: 10, debt: 0 };
+      const s = sib(P), bio = `${n.temper || ''} ${n.backstory || ''}`;
+      // 소개글에 노름·술이 적힌 부모는 그 속내가 될 확률이 높다. 소개글과 어긋나는 쪽에 붙이지 않는다
+      const otherBio = P.bonds.filter(b => b !== n && (b.rels.includes('아버지') || b.rels.includes('어머니'))).map(b => `${b.temper || ''} ${b.backstory || ''}`).join(' ');
+      if (/노름/.test(bio) && P.R() < 0.45) n.sok = { k: '노름', st: 0, due: P.year + 1 + Math.floor(P.R() * 3), guile: 10, debt: 0 };
+      else if (/술/.test(bio) && P.R() < 0.35) n.sok = { k: '주벽', st: 0, due: P.year + 1 + Math.floor(P.R() * 3), guile: 0 };
+      else if (/노름|술/.test(otherBio) && !/노름|술/.test(bio)) { if (r < 0.08 && s) n.sok = { k: '편애', st: 0, due: P.year + 1 + Math.floor(P.R() * 2), guile: 0, fav: s.id }; }
+      else if (r < 0.06) n.sok = { k: '노름', st: 0, due: P.year + 1 + Math.floor(P.R() * 3), guile: 10, debt: 0 };
       else if (r < 0.12) n.sok = { k: '주벽', st: 0, due: P.year + 1 + Math.floor(P.R() * 3), guile: 0 };
       else if (r < 0.2 && s) n.sok = { k: '편애', st: 0, due: P.year + 1 + Math.floor(P.R() * 2), guile: 0, fav: s.id };
     } else if (tea) {
@@ -287,7 +292,8 @@ function free(P, line, mo, fled) {
   gainTrait(P, '팔려 갔던 아이', fled ? '팔려 간 곳에서 달아났다.' : '몸값을 치르고 풀려났다.');
   if (fled) P.flags.fledSold = P.year;
   // 아이 몸으로 풀려나면 어디로 가는지 적는다. 부모 곁(apart)으로는 돌아가지 않는다
-  if (P.age < 15) say(P, fled ? '집으로는 돌아가지 않았다. 나를 판 집이다. 저잣거리 처마 밑에서 자며 혼자 살아갔다.' : '돌아갈 집은 이미 없었다. 품을 팔며 혼자 살아갔다.', 'muted', mo);
+  if (P.age >= 15 && P.home != null && P.place !== P.home) { I().moveTo(P, P.home); say(P, `${I().J(I().atText({ place: P.home }), '으로')} 돌아왔다. 나를 판 집 문 앞에서 한참을 서 있다가 발길을 돌렸다.`, 'muted', mo); }
+  else if (P.age < 15) say(P, fled ? '집으로는 돌아가지 않았다. 나를 판 집이다. 저잣거리 처마 밑에서 자며 혼자 살아갔다.' : '돌아갈 집은 이미 없었다. 품을 팔며 혼자 살아갔다.', 'muted', mo);
 }
 // 몇 해 뒤 나를 판 부모가 찾아온다
 AFTER.노름 = function* (P, n, s, mo) {
@@ -319,7 +325,7 @@ ARC.주벽 = function* (P, n, s, mo) {
   const k = keyOf(n), o = other(P, n), sb = sib(P), lv = H.read(P, n);
   if (s.st === 0) {
     const c = yield ask(P, n, '술 냄새', `${k}가 술에 취해 들어온 밤이면 집 안이 숨을 죽인다.${lv >= 1 ? ` 술이 깨면 ${k}는 아무 일 없던 듯 군다. 그게 더 무섭다.` : ''}`, [['구석에 숨는다', ''], [sb ? `${sb.name}부터 감싼다` : (o ? `${o.rels.includes('어머니') ? '어머니' : '아버지'}를 감싼다` : '이를 악문다'), '대신 맞는다'], ['맞선다', '']], mo);
-    echo(P, `${k}가 술에 취해 들어왔다.`, ['구석에 숨었다', '대신 맞았다', '맞섰다'][c], mo);
+    echo(P, `${k}가 술에 취해 들어왔다.`, ['구석에 숨었다', sb ? `${I().J(sb.name, '을를')} 감싸고 대신 맞았다` : o ? `${o.rels.includes('어머니') ? '어머니' : '아버지'}를 감싸고 대신 맞았다` : '이를 악물고 맞았다', '맞섰다'][c], mo);
     if (c === 1) { hurtMe(P, 1); if (sb) bump(sb, 15); else if (o) bump(o, 10); gainTrait(P, '맞으며 자란 몸', '매를 대신 받아 냈다.'); }
     else if (c === 2) { const g = grade(check(P, '의지', 60, 0, '맞섬')); if (g >= 3) { say(P, `${k}의 팔목을 붙잡았다. ${k}가 처음으로 멈칫했다.`, 'ok', mo); s.cracked = true; } else { hurtMe(P, g === 0 ? 2 : 1); say(P, '더 크게 맞았다.', 'ng', mo); } bump(n, -10); }
     else say(P, '아궁이 옆에 웅크려 새벽을 기다렸다.', 'muted', mo);

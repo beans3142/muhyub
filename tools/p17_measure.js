@@ -45,7 +45,7 @@ const pc = (n, d = N) => (100 * n / d).toFixed(1) + '%';
 console.log(`${N}생 seed ${S0}+i×7919, ${((Date.now() - t0) / 1000).toFixed(1)}초`);
 console.log(`향년 중앙 ${ages[N >> 1]} | 40세 ${pc(ages.filter(a => a >= 40).length)} 50세 ${pc(ages.filter(a => a >= 50).length)} 60세 ${pc(ages.filter(a => a >= 60).length)} 70세 ${pc(ages.filter(a => a >= 70).length)}`);
 console.log('사인:', Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pc(v)}`).join(', '));
-console.log('등급:', ['神', '天', '地', '玄', '黃'].map(g => `${g} ${pc(grade[g] || 0)}`).join(', '));
+console.log('등급:', ['천품', '극품', '상품', '중품', '하품', '범품'].map(g => `${g} ${pc(grade[g] || 0)}`).join(', '));
 const hitKeys = [...allKeys].filter(k => hit[k]);
 console.log(`판정에 붙은 특성 키: ${hitKeys.length}/${allKeys.size}`);
 console.log('안 붙은 키:', [...allKeys].filter(k => !hit[k]).join(' | '));
