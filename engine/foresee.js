@@ -93,7 +93,7 @@ function gainSentence(gs, end, eat) {
 function lossSentence(ls, end) { return ls.length ? `${ls[0]} ${end}` : ''; }
 const TEN = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
 function oddsWord(p, sure) {
-  if (sure) { if (p >= 0.92) return '틀림없이 된다'; if (p <= 0.1) return '거의 안 된다'; const k = Math.max(1, Math.min(9, Math.round(p * 10))); return k === 5 ? '반반이다' : `열에 ${TEN[k]}은 된다`; }
+  if (sure) { if (p >= 0.92) return '틀림없이 된다'; if (p <= 0.1) return '거의 안 된다'; const k = Math.max(1, Math.min(9, Math.round(p * 10))); return k === 5 ? '반반이다' : `열에 ${I().J(TEN[k], '은는')} 된다`; }
   return p >= 0.8 ? '어렵지 않아 보인다' : p >= 0.55 ? '해볼 만해 보인다' : p >= 0.3 ? '쉽지 않아 보인다' : '어려워 보인다';
 }
 V.oddsWord = oddsWord;
@@ -174,7 +174,7 @@ V.readUnder = function (P, U) {
   const i = I(), sh = LIFE.D ? LIFE.D.sharp(P) : 0, f = U.fid && i.facDef(U.fid);
   if (U.k === 'pure') { if (sh + P.realm * 8 >= 90) return '다른 속셈은 없어 보인다. 말 그대로의 호의다.'; return ''; }
   if (U.k === 'stolen') { const v = sh + P.realm * 8; U.seen = v >= 88 ? 2 : v >= 62 ? 1 : 0; return U.seen === 2 ? `${U.what === '재물' ? '돈' : U.what}의 출처가 수상하다. 장물이다. 받으면 언젠가 임자가 찾아올 것이다.` : U.seen ? `${U.what === '재물' ? '이 돈' : '이 물건'}의 출처가 개운치 않은 것 같다.` : ''; }
-  if (U.k === 'sought') { const v = Math.max(i.baseOf(P, '학식'), P.realm * 22) + (P.career === 'doctor' || P.career === 'herb' || P.career === 'smith' ? 20 : 0); U.seen = v >= 95 ? 2 : v >= 68 ? 1 : 0; return U.seen === 2 ? `${f.n}에서 잃어버린 비전의 ${U.what}이다. 그들이 찾아 나섰을 것이다.` : U.seen ? `예사 ${U.what}가 아닌 것 같다. 어디선가 애타게 찾고 있을지도 모르겠다.`.replace('영약가', '영약이').replace('비급가', '비급이') : ''; }
+  if (U.k === 'sought') { const v = Math.max(i.baseOf(P, '학식'), P.realm * 22) + (P.career === 'doctor' || P.career === 'herb' || P.career === 'smith' ? 20 : 0); U.seen = v >= 95 ? 2 : v >= 68 ? 1 : 0; return U.seen === 2 ? `${f.n}에서 잃어버린 비전의 ${U.what}이다. 그들이 찾아 나섰을 것이다.` : U.seen ? `예사 ${I().J(U.what, '이가')} 아닌 것 같다. 어디선가 애타게 찾고 있을지도 모르겠다.`.replace('영약가', '영약이').replace('비급가', '비급이') : ''; }
   if (U.k === 'recruit') { const v = sh + P.realm * 6; U.seen = v >= 88 ? 2 : v >= 62 ? 1 : 0; return U.seen === 2 ? `${f.n}에서 사람을 모으는 중이다. 이 호의는 첫 수다.` : U.seen ? '호의 뒤에 사람을 끌어들이려는 셈이 있는 것 같다.' : ''; }
   return '';
 };

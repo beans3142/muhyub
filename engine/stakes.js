@@ -228,7 +228,7 @@ CH.k_escort = {
     // 판을 깬 사람은 저쪽에 남는다: 배후가 사람을 보낸다
     const E = ESCORT[S.v.tier];
     const n = i.makeNpc(P, `${E.foe.replace(/ 우두머리| 수장| 무사대장/, '')} 쪽에서 보낸 자`, E.fd);
-    i.addHook(P, { k: '뒤탈', n, due: P.year + 1 + Math.floor(P.R() * 3), why: `${S.v.cargo}을 지켜 낸 일`, kind: 'escort', tier: S.v.tier });
+    i.addHook(P, { k: '뒤탈', n, due: P.year + 1 + Math.floor(P.R() * 3), why: `${I().J(S.v.cargo, '을를')} 지켜 낸 일`, kind: 'escort', tier: S.v.tier });
   },
 };
 

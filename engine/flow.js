@@ -133,7 +133,7 @@ F.fx = function (P, e, npc, t) {
   if (e === 'home') { if (P.home && P.home !== P.place) In.moveTo(P, P.home); return true; }
   if (e === 'far') { In.moveTo(P, In.nearPlace(P, 300)); return true; }
   if ((m = e.match(/^infamy-(\d+)%$/))) { const k = 1 - +m[1] / 100; P.infamy *= k; P.infamyMax *= k; return true; }
-  if (e === 'pupil') { const n = In.makeNpc(P, '제자', [-9, -9], { band: [0, 0], martial: false }); In.fleshOut(P, n); n.age = 10 + Math.floor(P.R() * 6); In.meet(P, n, '제자'); In.relHook(P, n, '제자'); n.bond = 20; In.say(P, `${n.name}을 제자로 들였다.`, 'bond'); return true; }
+  if (e === 'pupil') { const n = In.makeNpc(P, '제자', [-9, -9], { band: [0, 0], martial: false }); In.fleshOut(P, n); n.age = 10 + Math.floor(P.R() * 6); In.meet(P, n, '제자'); In.relHook(P, n, '제자'); n.bond = 20; In.say(P, `${I().J(n.name, '을를')} 제자로 들였다.`, 'bond'); return true; }
   if ((m = e.match(/^spouseBond([+-])(\d+)$/))) { const n = lover(P); if (n) n.bond += (m[1] === '-' ? -1 : 1) * +m[2]; return true; }
   if (e === 'loverGo') { const nt = st(P).loverT; seek(P, nt === '정' ? '정' : nt === '마' ? '마' : '사'); const n = lover(P); if (n) n.bond += 20; return true; }
   if (e === 'loverLeave') { const n = lover(P); if (n) { n.rels = n.rels.filter(r => r !== '정인' && r !== '배우자').concat('아는 사람'); n.bond -= 30; if (P.spouse === n) P.spouse = null; } return true; }

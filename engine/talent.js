@@ -154,7 +154,7 @@ T.year = function (P, cnt) {
     const has = isYY ? h && (fit === '음양' ? /음|양/.test(h.def.yy || '') : yyOf(h.def) === fit) : P.arts.some(a => a.def.k === fit);
     if (!has) {
       const pool = G.ARTS.filter(d => gIdx(d.g) <= lim && !P.arts.some(a => a.def.n === d.n) && (isYY ? d.role === '심법' && (fit === '음양' ? /음|양/.test(d.yy || '') : yyOf(d) === fit) : d.k === fit));
-      if (pool.length) { const d = pool.sort((x, y) => gIdx(y.g) - gIdx(x.g)).slice(0, 8)[Math.floor(P.R() * Math.min(8, pool.length))]; learn(P, d, isYY ? `몸이 먼저 반기는 결의 심법이었다. ${pk(P, ['떠돌이 노인이 남긴 책', '헌책방 구석의 낡은 책', '폐사의 벽에 새겨진 구결'])}으로 익히기 시작했다` : `손에 맞는 무공을 만났다. ${pk(P, ['떠돌이 무사가 남긴 책', '헌책방 구석의 낡은 책'])}으로 익히기 시작했다`); }
+      if (pool.length) { const d = pool.sort((x, y) => gIdx(y.g) - gIdx(x.g)).slice(0, 8)[Math.floor(P.R() * Math.min(8, pool.length))]; learn(P, d, isYY ? `몸이 먼저 반기는 결의 심법이었다. ${I().J(pk(P, ['떠돌이 노인이 남긴 책', '헌책방 구석의 낡은 책', '폐사의 벽에 새겨진 구결']), '으로')} 익히기 시작했다` : `손에 맞는 무공을 만났다. ${I().J(pk(P, ['떠돌이 무사가 남긴 책', '헌책방 구석의 낡은 책']), '으로')} 익히기 시작했다`); }
     }
   }
   // 숨만 쉬어도: 심법이 없어도 단전에 기운이 고인다(breath 2 이상)

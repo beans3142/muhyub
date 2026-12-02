@@ -56,7 +56,7 @@ E.woundOffers = function (P) {
   const cost = [0, 8, 30, 80][w.lv] || 30;
   // 소속에 묶인 몸이면 바깥 의원을 찾아 나서지 않는다. 소속 안의 의료 처소에 몸을 맡긴다. 처소 이름은 소속마다 다르다(2026-12-02)
   const og = LIFE.orgBound && LIFE.orgBound(P) && I().facDef(P.member.fid);
-  if (og && ok1('doc')) { const hall = medHall(og), doc0 = medDoc(og); out.push({ n: `${hall}에 몸을 맡긴다`, hint: `${doc0}이 돌본다. 돈은 들지 않는다`, go: function* () {
+  if (og && ok1('doc')) { const hall = medHall(og), doc0 = medDoc(og); out.push({ n: `${hall}에 몸을 맡긴다`, hint: `${I().J(doc0, '이가')} 돌본다. 돈은 들지 않는다`, go: function* () {
     mark('doc'); P.merit = Math.max(0, P.merit - 2);
     const doc = makeNpc(P, doc0, [-1, 0]); doc.org = og.n; doc.fid = og.id;
     const r = check(P, '풍모', 40);
@@ -141,7 +141,7 @@ function* libraryDuty(P, f, foe) {
   P.merit += 3;
   const sharp = P.traits.reduce((x, t) => x + ({ 꼼꼼함: 15, 박학: 15, 일목십행: 12, '눈치 빠름': 10, '책을 가까이함': 10, 똑똑함: 8, 난독증: -15, 문맹: -30 }[t.n] || 0), 0);
   const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + (P.apt.오성 - 50) / 3;
-  const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : f.rel === '불' ? [`${room}을 지키는 노승`, '귀가 어두운 서고지기 노승'] : f.rel === '도' ? [`${room}을 지키는 늙은 도인`, '귀가 어두운 서고지기 노인'] : [`${room}을 지키는 노인`, '귀가 어두운 서고지기 노인']);
+  const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : f.rel === '불' ? [`${I().J(room, '을를')} 지키는 노승`, '귀가 어두운 서고지기 노승'] : f.rel === '도' ? [`${I().J(room, '을를')} 지키는 늙은 도인`, '귀가 어두운 서고지기 노인'] : [`${I().J(room, '을를')} 지키는 노인`, '귀가 어두운 서고지기 노인']);
   say(P, pk(P, [`${room}에 앉아 한 달 동안 먼지를 털고 책을 말렸다. ${J(keeper, '이가')} "책은 바람을 쐬어야 오래간다" 하며 창을 열어 두라 했다.`, `${room} 당번이 돌아왔다. 등잔 하나를 켜 두고 좀먹은 책들을 한 권씩 손보았다. ${J(keeper, '은는')} 구석에서 졸고 있었다.`]), 'act', P.month);
   const a = mainArt(P), r = P.R();
   if (eye < 35 && P.R() < 0.6) { say(P, pk(P, ['글자를 따라가다 보면 눈이 감겼다. 무엇이 적혀 있었는지는 한 달이 지나도 떠오르지 않았다.', '책장마다 무언가 빼곡했지만 내 눈에는 먹물 자국일 뿐이었다.']), 'muted', P.month); return; }
@@ -216,7 +216,7 @@ E.memberOffers = function (P) {
   add('library', f.lad === 'clan' ? '가문 서고 당번을 선다' : `${LIFE.archOf(f)} 당번을 선다`, '학식. 사문 무공의 옛 주석을 읽는다', function* () {
     yield* libraryDuty(P, f, foe);
   });
-  if (foe && P.realm >= 2 && (m.rank || 0) >= 1) add('trail', `사형을 따라 ${foe.t === '정' ? '사문의 적' : foe.n + '의 흔적'}을 쫓는다`, '사문의 명. 진검', function* () {
+  if (foe && P.realm >= 2 && (m.rank || 0) >= 1) add('trail', `사형을 따라 ${I().J(foe.t === '정' ? '사문의 적' : foe.n + '의 흔적', '을를')} 쫓는다`, '사문의 명. 진검', function* () {
     const n = makeNpc(P, `${foe.n}의 무인`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
     say(P, `사형 몇과 함께 ${J(foe.n, '이가')} 남긴 흔적을 쫓았다.`, 'act', P.month);
     const x = yield* fightAsk(P, n, `${foe.n}의 무인`, { lethal: true });
@@ -266,12 +266,12 @@ E.routine = function* (P) {
     const n = peerOf(P, f, false);
     say(P, fresh(P, 'r_jr', [
       `${J(n.name, '이가')} 초식 순서를 또 거꾸로 외웠다. 손을 잡고 천천히 세 번 같이 밟아 주었다. 네 번째에 혼자 해냈다.`,
-      `${J(n.name, '이가')} 몰래 와서 물었다. "${sect ? '사형' : '선배'}은 처음에 몇 번이나 맞았어요?" 셀 수 없었다고 하자 그제야 웃었다.`,
+      `${J(n.name, '이가')} 몰래 와서 물었다. "${I().J(sect ? '사형' : '선배', '은는')} 처음에 몇 번이나 맞았어요?" 셀 수 없었다고 하자 그제야 웃었다.`,
       `점검에서 떨어진 ${J(n.name, '이가')} 장작더미 뒤에서 울고 있었다. 옆에 앉아 내가 떨어졌던 날 이야기를 해 주었다.`]), 'bond', mo);
     n.bond += 6; P.merit += 1;
   } else if (k === 'chore') {
     say(P, fresh(P, 'r_chore', [
-      `한 달 내내 ${sect ? '산문 돌계단' : '연무장 바닥'}을 쓸었다. 빗자루질도 보법으로 하라는 말에 처음엔 웃었다. 그믐 무렵에는 발이 먼저 움직였다.`,
+      `한 달 내내 ${I().J(sect ? '산문 돌계단' : '연무장 바닥', '을를')} 쓸었다. 빗자루질도 보법으로 하라는 말에 처음엔 웃었다. 그믐 무렵에는 발이 먼저 움직였다.`,
       '장작 패기 당번. 도끼 대신 손날로 쪼개 보려다 손바닥이 터졌다. 사형들이 보고 한참 웃었다.',
       '물지게를 지고 산길을 하루 열두 번 올랐다. 어깨가 짓물렀지만 숨은 처음보다 덜 찼다.']), 'act', mo);
     if (I().grow) I().grow(P, '체력', 0.04);
