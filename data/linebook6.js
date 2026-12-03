@@ -1,6 +1,7 @@
 // 대사 갈래 묶음 6: 같은 대사가 매번 똑같이 나오지 않도록 성정별 갈래를 둔다(engine/speech.js SP.vary).
 LIFE.LINEBOOK = LIFE.LINEBOOK || {};
-Object.assign(LIFE.LINEBOOK, {
+LIFE.addLines = LIFE.addLines || (o => { for (const [k, e] of Object.entries(o)) { const d = LIFE.LINEBOOK[k] || (LIFE.LINEBOOK[k] = {}); for (const [t, a] of Object.entries(e)) d[t] = [...new Set([...(d[t] || []), ...a])]; } });
+LIFE.addLines({
   '밥은 먹고 다니냐.': {
     any: ['끼니 굶는 낯이다. 뭐라도 먹고 다니냐?', '객잔 밥이라도 제때 챙겨 먹냐.', '끼니는 거르지 않고 챙기냐.', '얼굴 보니 밥을 굶은 것 같다. 먹긴 먹냐?', '요즘 뭘 먹고 사냐.', '때 되면 밥은 꼬박꼬박 먹지?', '배는 안 곯고 다니냐.'],
     warm: ['밥은 제대로 먹냐? 볼이 쏙 들어갔다.', '먹는 건 챙기고 다녀야지. 굶고 다니는 거 아니지?', '아이고, 말랐다. 밥은 먹고 다니는 거냐.', '뭘 하든 밥심이다. 끼니 거르지 마라.'],
