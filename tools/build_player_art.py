@@ -58,7 +58,7 @@ BEAUTY = {'K': '아이', 'A': '마교', 'B': '정파', 'C': '사파', 'D': '방�
 BEAUTY_KO = {'kid': '열두 살 키 색 옷', 'gisaeng': '기녀', 'ma': '마교 옷', 'jeong': '정파 옷', 'sa': '사파 옷', 'fangshi': '방사 옷', 'gwan': '관복', 'civ': '평민 옷', 'rich': '부잣집 비단옷'}
 rows = []
 for f in sorted(glob.glob(os.path.join(SRC, 'player_*.png')) + glob.glob(os.path.join(SRC, 'beauty_*.png'))):
-    b = re.match(r'beauty_([A-GK])([13]?)_(\w+)\.png$', os.path.basename(f))
+    b = re.match(r'beauty_([A-GK])([123]?)_(\w+)\.png$', os.path.basename(f))
     if b:
         # 경국지색 여자 주인공(ui/core.js beautyArt·beautyKid). beauty_<사람>_<옷>은 16~34세(2단계),
         # beauty_<사람>3_<옷>은 35~54세(3단계), beauty_<사람>1_<옷>은 10~15세(1단계)

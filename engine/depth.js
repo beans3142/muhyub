@@ -257,6 +257,7 @@ D.slot = function* (P, k, mo) {
 D.cond = function (P, tok, npc) {
   const { hasTrait, relPeople } = I();
   if (tok === 'blade') return !!P.blade && !P.blade.lost;
+  if (tok === 'idleBlade') return !!P.blade && !P.blade.lost && P.year - (P.fightY ?? -99) >= 3;
   if (tok === 'bladeBroken') return !!(P.blade && P.blade.broken);
   if (tok === 'bladeNamed') return !!(P.blade && P.blade.name && !P.blade.broken && !P.blade.lost);
   if (tok === 'wanted') return (P.wanted || 0) > P.year;
@@ -422,7 +423,7 @@ const lay = (...xs) => xs.filter(Boolean).join(' ');
 const COMP_REL = ['배우자', '정인', '의형제', '벗', '제자', '수하', '사형', '사제', '사저', '사매', '동료', '옛 동문'];
 function compOf(P) { const c = P.comp && P.bonds.find(b => b.id === P.comp); if (c && c.alive && !c.captive) return c; if (P.comp) P.comp = null; return null; }
 D.compOf = compOf;
-function compCand(P) { return P.bonds.filter(b => b.alive && !b.captive && (b.age || 20) >= 15 && b.bond >= 50 && b.rels.some(r => COMP_REL.includes(r))).sort((a, b) => b.bond - a.bond)[0] || null; }
+function compCand(P) { return P.bonds.filter(b => b.alive && !b.captive && (b.age || 20) >= 15 && b.bond >= 50 && !(P.year - (b.compAskY ?? -99) < 6) && b.rels.some(r => COMP_REL.includes(r))).sort((a, b) => b.bond - a.bond)[0] || null; }
 const relOf = c => COMP_REL.find(r => c.rels.includes(r)) || '벗';
 const isLove = rel => rel === '정인' || rel === '배우자';
 function compAfterFight(P, c, foe, win, opts) {
@@ -451,10 +452,11 @@ function* compSlot(P, mo) {
   if (!c) { // 함께 가겠다고 나선다
     c = compCand(P); if (!c) return; const rel = relOf(c);
     const text = lay(rel === '배우자' ? `${J(c.name, '이가')} 짐을 꾸리는 내 곁에 제 짐을 내려놓았다.` : `${J(c.name, '이가')} 찾아왔다.`,
-      rel === '제자' ? '"사부, 이번 길에는 저도 데려가 주십시오. 산속에서 초식만 외우는 건 이제 지겹습니다."' : rel === '수하' ? '"어디를 가시든 앞장서겠습니다."' : isLove(rel) ? '"혼자 보내 놓고 밤마다 문밖을 내다보는 건 이제 못 하겠어."' : rel === '의형제' ? '"형제가 혼자 강호를 떠도는 꼴을 어찌 보고만 있겠나."' : '"혼자 다니는 꼴을 더는 못 보겠네. 나도 가지."',
+      rel === '제자' ? ((c.realm || 0) >= 4 ? '"사부, 이번 길은 제가 뒤를 맡겠습니다."' : '"사부, 이번 길에는 저도 데려가 주십시오. 산속에서 초식만 외우는 건 이제 지겹습니다."') : rel === '수하' ? '"어디를 가시든 앞장서겠습니다."' : isLove(rel) ? '"혼자 보내 놓고 밤마다 문밖을 내다보는 건 이제 못 하겠어."' : rel === '의형제' ? '"형제가 혼자 강호를 떠도는 꼴을 어찌 보고만 있겠나."' : '"혼자 다니는 꼴을 더는 못 보겠네. 나도 가지."',
       c.bond >= 80 && '대답을 기다리지도 않는 얼굴이었다.', (c.realm || 0) < P.realm - 1 && '실력이 나보다 한참 아래라는 걸 본인도 알았다. 그래도 눈빛은 흔들리지 않았다.');
     const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '함께 가겠다는 사람', month: mo, who: c, text, options: [['함께 간다', '싸움에서 등을 맡긴다. 위험도 함께 진다', 'fore'], ['이번에는 혼자 간다', '서운해할 것이다', 'fore']] };
     say(P, text, 'bond', mo);
+    c.compAskY = P.year;
     if (ch === 0) { P.comp = c.id; say(P, `${J(c.name, '과와')} 길을 함께 나섰다.`, 'ok', mo); }
     else { c.bond -= 3; say(P, `이번에는 혼자 가겠다고 했다. ${J(c.name, '은는')} 고개를 끄덕였지만 서운한 기색을 감추지 못했다.`, 'muted', mo); }
     return;
@@ -519,7 +521,7 @@ function* forceSlot(P, mo) {
   const [a, b] = lieutenants(P), big = f.men >= 100, good = P.align >= 20, bad = P.align <= -20, r = P.R();
   if (r < 0.3) { // 두 수하의 다툼(한 쟁점을 두고 맞선다)
     const q = Math.floor(P.R() * 3);
-    const text = lay(`${f.name}의 ${J(a.role, '과와')} ${J(b.role, '이가')} 대청에서 언성을 높였다.`,
+    const text = lay(a.role === b.role ? `${f.name}의 ${a.role} 둘, ${J(a.name, '과와')} ${J(b.name, '이가')} 대청에서 언성을 높였다.` : `${f.name}의 ${J(a.role, '과와')} ${J(b.role, '이가')} 대청에서 언성을 높였다.`,
       `${a.name}: "${['우리 몫을 줄여서 이웃 패거리 배를 불리자는 말이오?', '지금 칼을 들면 다 죽소!', '저 사람이 장부를 만진 뒤로 은자가 샌다고!'][q]}"`,
       `${b.name}: "${['몫을 나눠야 싸움이 안 나오. 그게 세력을 지키는 길이오.', '지금 칼을 들지 않으면 영영 못 드오!', '증거를 대 보시오, 증거를!'][q]}"`,
       big && '대청 밖에서 수하들이 숨을 죽였다. 오늘 누구 편을 드느냐가 내일의 세력을 가른다.');
@@ -912,6 +914,8 @@ D.sparResolve = function* (P, n) {
 function sparKill(P, n, win, opts) {
   const { say, J, addFame, repAdd, facDef, addHook, hurtMe } = I();
   if (!win) { hurtMe(P, 2, { why: '죽이려 덤볐다가 오히려 크게 당했다' }); say(P, `${J(n.name, '이가')} 살기를 읽고 칼을 거두지 않았다. 죽이려 덤빈 값을 몸으로 치렀다.`, 'ng'); return; }
+  // 이름 없는 자들끼리의 일이면 무림맹까지 움직이지 않는다: 일류 이상이 끼었거나 한 지방에 이름이 난 뒤라야 공적이 된다
+  const big = P.realm >= 3 || (n.realm || 0) >= 3 || I().stageOf(Math.max(P.fame, P.infamy)) >= 2;
   n.alive = false; n.died = P.year; P.kills = (P.kills || 0) + 1; P.deeds.비무살인 = (P.deeds.비무살인 || 0) + 1;
   const lost = Math.round(P.fame * 0.6); P.fame -= lost; P.fameMax = Math.min(P.fameMax, Math.max(P.fame * 1.5, 1000));
   addFame(P, 2000 + 1500 * (n.realm || 0), 'infamy'); P.align = Math.max(-100, P.align - 15);
@@ -920,6 +924,7 @@ function sparKill(P, n, win, opts) {
   const fid = n.fid || null; if (fid) repAdd(P, fid, -40);
   if (n.surname || n.name) addHook(P, { k: '복수', n, due: P.year + 3 + Math.floor(P.R() * 5), why: `비무에서 ${I().J(n.name, '을를')} 죽인 일` });
   const righteous = n.t === '정' || (fid && facDef(fid) && facDef(fid).t === '정');
+  if (!big && !P.flags.gongjeok) { say(P, '이름 없는 자들 사이의 일이라 무림맹까지 움직이지는 않았다. 대신 관아에서 살인범을 잡는다는 방이 붙었고, 고을 사람들은 나를 보면 길을 비켰다.', 'ng'); return; }
   if (!P.flags.gongjeok && (opts.quiet || righteous || P.deeds.비무살인 >= 2)) {
     P.flags.gongjeok = P.year;
     say(P, '비무에서 사람을 죽인 자를 강호는 두고 보지 않았다. 무림맹이 나를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big');
@@ -948,6 +953,9 @@ const VARY = {
   빠짐: ['틈을 보아 몸을 뺐다.', '연막처럼 흙을 뿌리고 빠져나왔다.', '등을 보이지 않고 한 걸음씩 물러나 빠져나왔다.', '숲으로 뛰어들어 추격을 따돌렸다.', '경공을 끌어올려 단숨에 거리를 벌렸다.'],
 };
 D.vary = function (P, k, t) { let l = VARY[k];
+  // 글을 모르는 사람의 글공부는 글자 깨치기다
+  if (k === '글공부' && P.traits && P.traits.some(x => x.n === '맹인')) return fresh(P, 'v맹인', ['이해에는 남이 읽어 주는 글을 귀로 외웠다.', '서당 처마 밑에서 글 읽는 소리를 받아 외우며 한 해를 보냈다.']);
+  if (k === '글공부' && P.traits && P.traits.some(x => x.n === '문맹')) return fresh(P, 'v문맹', ['이해에는 글자를 깨치려 붓을 쥐었다. 획 하나가 산 하나 같았다.', '이해에는 천자문 첫 장을 붙들고 한 해를 보냈다.', '서당 아이들 틈에 끼어 글자를 따라 그렸다.']);
   // 산문에 묶인 몸은 집이 아니라 사문에서 한 해를 보낸다
   if (k === '가족' && LIFE.orgBound && LIFE.orgBound(P)) l = ['이해에는 사형제들과 부대끼며 지냈다.', '사문의 일과 속에 조용한 한 해가 갔다.', '고향에서 온 편지를 몇 번이고 다시 읽었다. 이해에는 산문을 나서지 않았다.'];
   // 산채·마교·살막에 몸을 둔 사람(고용이라도)은 그 소굴에서 한 해를 보낸다
@@ -994,7 +1002,7 @@ const T_DEEP_LINE = {
   맥: ['경맥이 그 성질대로 더 깊이 열렸다.', '기운이 흐르는 길이 그 결로 완전히 굳었다.'],
   지체: ['타고난 체질이 내공과 맞물려 깨어났다.', '체질이 극에 달했다. 몸 안의 기운이 저절로 돈다.'],
   운명: ['운명의 실이 더 단단하게 감겼다.', '운명이 제 길을 다 드러냈다.'],
-  후천: ['몸에 밴 것이 버릇을 넘어 본성이 되었다.', '오래 쌓인 것이 끝내 그 사람이 되었다.'],
+  후천: [['몸에 밴 것이 버릇을 넘어 본성이 되었다.', '이제는 생각하기 전에 그렇게 한다.', '해가 갈수록 그 결이 짙어진다.', '남들이 먼저 그것으로 나를 알아본다.'], ['오래 쌓인 것이 끝내 그 사람이 되었다.', '이제 그것을 빼고는 나를 말할 수 없다.', '평생 쌓은 것이 끝에 닿았다.']],
   _: ['타고난 것이 한 겹 더 깊어졌다.', '타고난 것이 끝에 닿았다.'],
 };
 const FX_KEYS_ST = new Set(['check', 'cap', 'grow', 'train', 'enlight', 'mastery', 'inner', 'outer', 'ng', 'capa', 'resolve', 'real', 'flow', 'career', 'bond', 'stat', 'break']);
@@ -1018,8 +1026,10 @@ D.traitStages = function (P, sch) {
     if (t.good === 0) {
       const xp = traitXp(P, t, sch, snap) + (P.age >= 16 ? 0.5 : 0);
       if (xp > 0.5 && check(P, '의지', 55).ok) r.xp += xp;
-      if (r.lv === 1 && r.xp >= 8) { r.lv = 2; say(P, `「${t.n}」${J(t.n, '이가').slice(-1)} 조금 옅어졌다. 이겨 낼 수 있을 것 같다.`, 'ok'); }
-      else if (r.lv === 2 && r.xp >= 22) { r.lv = 3; loseTrait(P, t.n, `여러 해를 버틴 끝에 「${t.n}」${J(t.n, '을를').slice(-1)} 이겨 냈다.`); }
+      // 27단계(docs/p27-traits.md): 몸에 새겨진 것(타고난 몸의 결함·후유증)은 사라지지 않고 몸에 익는다. 마음의 버릇은 더 오래 버텨야 이겨 낸다
+      const perm = LIFE.MK && LIFE.MK.perm(t.n);
+      if (r.lv === 1 && r.xp >= (perm ? 10 : 12)) { r.lv = 2; say(P, perm ? (LIFE.MK.soft(t.n) ? `「${t.n}」의 아픔이 조금 무뎌졌다.` : `「${t.n}」의 몸에 조금씩 익어 간다.`) : `「${t.n}」${J(t.n, '이가').slice(-1)} 조금 옅어졌다. 이겨 낼 수 있을 것 같다.`, 'ok'); }
+      else if (r.lv === 2 && r.xp >= (perm ? 26 : 32)) { if (perm) LIFE.MK.adapt(P, t.n); else { r.lv = 3; loseTrait(P, t.n, `여러 해를 버틴 끝에 「${t.n}」${J(t.n, '을를').slice(-1)} 이겨 냈다.`); } }
       continue;
     }
     r.xp += traitXp(P, t, sch, snap) * (t.good === 2 ? 0.7 : 1);
@@ -1032,7 +1042,9 @@ D.traitStages = function (P, sch) {
     const [t, r, lv] = deep[0]; r.lv = lv;
     if (t.fx.stat) for (const [k, v] of Object.entries(t.fx.stat)) if (k in P.apt) P.apt[k] = Math.max(5, P.apt[k] + Math.round(v * (lv === 2 ? 0.6 : 0.8)));
     const L = T_DEEP_LINE[t.c] || T_DEEP_LINE._;
-    say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv === 2 ? '깊어졌다' : '극에 달했다'}. ${L[lv - 2]}`, 'big');
+    // 같은 맺음말을 해마다 되풀이하지 않는다(2026-12-03 QA: 한 생에 같은 줄이 서른 번). 깊어짐은 조용히, 극은 크게 적는다
+    const ln = Array.isArray(L[lv - 2]) ? (() => { const pool = L[lv - 2].filter(x => x !== P.flags.deepLast); return pool[Math.floor(P.R() * pool.length)]; })() : L[lv - 2]; P.flags.deepLast = ln;
+    say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv === 2 ? '깊어졌다' : '극에 달했다'}. ${ln}`, lv === 2 ? 'muted' : 'big');
     P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${lv === 2 ? '깊어졌다' : '극에 달했다'}`);
   }
   P.ckSnap = Object.assign({}, P.ckHit || {}, { '@생사': (P.cnt || {}).생사결 || 0 });
@@ -1302,7 +1314,19 @@ D.yearEnd = function (P, sch) {
   const run0 = LIFE.run;
   LIFE.run = function* (P) {
     const g = run0(P); let r = g.next();
-    while (!r.done) { const v = r.value && r.value.ask && r.value.options ? D.hints(P, r.value) : r.value; const a = yield v; r = g.next(a); }
+    while (!r.done) {
+      let v = r.value && r.value.ask && r.value.options ? D.hints(P, r.value) : r.value, keep = null;
+      // 몸과 머리가 막는 길은 어느 질문에서든 뺀다(벙어리의 '묻는다' 등). 다 막히면 그대로 둔다. 고른 번호는 원래 번호로 돌려준다
+      if (v && v.ask && Array.isArray(v.options) && v.options.length > 1 && LIFE.traitBlocked) {
+        const k = v.options.map((o, i) => i).filter(i => !LIFE.traitBlocked(P, v.options[i][0]));
+        if (k.length && k.length < v.options.length) { keep = k; v = Object.assign({}, v, { options: k.map(i => v.options[i]) }); }
+      }
+      // 기록에 고를 수 있던 길을 남긴다(2026-12-03 사용자 요청: 기록만 보고도 그때 무엇을 고를 수 있었는지 알게). 고른 줄(▸) 바로 뒤에 붙는다
+      if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
+      if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) { if (!P._askN || P._askN.y !== P.year) P._askN = { y: P.year, n: 0 }; P._askN.n++; } // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
+      P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(o => String(o[0]).replace(/<[^>]+>/g, '')) : null;
+      const a = yield v; r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
+    }
     return r.value;
   };
 })();

@@ -95,7 +95,7 @@ function* runStep(P, S, D, st, mo) {
   const i = I();
   if (st.enter) st.enter(P, S, i);
   P._seen = null;
-  let text = fillS(P, S, st.s);
+  let text = fillS(P, S, st.s).replace(/^!\s*/, ''); // '!'는 급한 장면 표시일 뿐 본문에 나오지 않는다
   if (st.facts) { const fs = st.facts.map(f => typeof f === 'string' ? fillS(P, S, f) : Object.assign({}, f, f.t ? { t: fillS(P, S, f.t) } : {}, f.lv ? { lv: f.lv.map(x => x && fillS(P, S, x)) } : {})); const sc = i.scene(P, fs, null); text = [text, sc].filter(Boolean).join(' '); for (const k of P._seen || []) S.v['seen_' + k] = 1; }
   // 읽는 힘(눈치·경지)만큼 더 보인다
   let read = '';
@@ -114,7 +114,7 @@ function* runStep(P, S, D, st, mo) {
   if (chs.length > 1) i.say(P, `▸ ${fillS(P, S, c.t)}`, 'pick', mo);
   P.curPick = fillS(P, S, c.t);
   let ok = true, stage = '성공';
-  if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar }); if (r.retreat) { ok = false; stage = '실패'; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } if (!c.fight.use) c.fight.npc = null; }
+  if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar }); if (r.retreat) { ok = false; stage = '실패'; S._retreat = 1; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } if (!c.fight.use) c.fight.npc = null; }
   else if (c.squad) {
     const sq = c.squad, men = typeof sq.men === 'function' ? sq.men(P, S) : sq.men;
     const g = i.foeGroup(P, fillS(P, S, sq.role), sq.band ? sq.band(P, S) : [Math.max(1, P.realm - 1), P.realm + 1], men);
@@ -125,8 +125,8 @@ function* runStep(P, S, D, st, mo) {
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
   if (!P.alive) { P.chain = null; return; }
   let out = (ok ? c.ok : c.bad) || {};
-  if (!ok && S._retreat) out = Object.assign({}, out, { t: c.retreatT || '싸움을 접고 물러났다.' }); S._retreat = 0; // 내가 물러난 것을 저쪽에 밀린 것으로 적지 않는다
-  if (out.t) i.say(P, fillS(P, S, out.t), ok ? 'ok' : 'ng', mo);
+  if (!ok && S._retreat) out = Object.assign({}, out, { t: c.retreatT || '싸움을 접고 물러났다.', fx: (out.fx || []).filter(e => !/^hurt|^death|^die/.test(e)) }); /* 몸을 뺐으면 진 싸움의 상처를 또 얹지 않는다 */ S._wasRetreat = !ok && !!S._retreat; S._retreat = 0; // 내가 물러난 것을 저쪽에 밀린 것으로 적지 않는다
+  if (out.t && !(S._wasRetreat && !c.retreatT && out.t === '싸움을 접고 물러났다.')) i.say(P, fillS(P, S, out.t), ok ? 'ok' : 'ng', mo); /* 무리 싸움에서 이미 물러난 줄을 찍었으면 같은 말을 다시 하지 않는다 */
   if (out.set) Object.assign(S.v, typeof out.set === 'function' ? out.set(P, S) : out.set);
   if (out.run) out.run(P, S, i, ok);
   P.fxWhy = `「${D.n}」에서`; P._od = 0;

@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 594장 중 292장 있음.
+전체 603장 중 311장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -143,26 +143,26 @@
 | C30m | 생업·수장·남 · head of a great merchant guild, 50 | 50 | 남 | 있음 |
 | B21f | 풍수가·여 · geomancer, 50 | 50 | 여 | 있음 |
 
-## 무림 클리셰·직업(D) (0/22)
+## 무림 클리셰·직업(D) (10/22)
 
 원본 `art/roster_more.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| D01 | 낭인 검객·남 · wandering swordsman, 32 | 32 | 남 | 없음 |
-| D02 | 여협·여 · wandering swordswoman, 26 | 26 | 여 | 없음 |
-| D03 | 은거 고수·남 · reclusive old martial master, 74 | 74 | 남 | 없음 |
-| D04 | 은거 고수·여 · reclusive old martial mistress, 70 | 70 | 여 | 없음 |
-| D05 | 후기지수·남 · promising young martial artist, 19 | 19 | 남 | 없음 |
-| D06 | 후기지수·여 · promising young martial artist, 19 | 19 | 여 | 없음 |
-| D07 | 무관 관주·남 · owner of a small town martial school, 52 | 52 | 남 | 없음 |
+| D01 | 낭인 검객·남 · wandering swordsman, 32 | 32 | 남 | 있음 |
+| D02 | 여협·여 · wandering swordswoman, 26 | 26 | 여 | 있음 |
+| D03 | 은거 고수·남 · reclusive old martial master, 74 | 74 | 남 | 있음 |
+| D04 | 은거 고수·여 · reclusive old martial mistress, 70 | 70 | 여 | 있음 |
+| D05 | 후기지수·남 · promising young martial artist, 19 | 19 | 남 | 있음 |
+| D06 | 후기지수·여 · promising young martial artist, 19 | 19 | 여 | 있음 |
+| D07 | 무관 관주·남 · owner of a small town martial school, 52 | 52 | 남 | 있음 |
 | D08 | 복면 무사·남 · masked fighter, about 30 | 30 | 남 | 없음 |
 | D09 | 복면 무사·여 · masked woman fighter, about 28 | 28 | 여 | 없음 |
 | D10 | 호탕한 의형·남 · hearty sworn-brother type, 38 | 38 | 남 | 없음 |
 | D11 | 거상·남 · great merchant, 62 | 62 | 남 | 없음 |
-| D12 | 흑점 거간·남 · black-market broker, 45 | 45 | 남 | 없음 |
-| D13 | 이야기꾼·남 · street storyteller, 58 | 58 | 남 | 없음 |
-| D14 | 집사·남 · steward of a wealthy household, 50 | 50 | 남 | 없음 |
+| D12 | 흑점 거간·남 · black-market broker, 45 | 45 | 남 | 있음 |
+| D13 | 이야기꾼·남 · street storyteller, 58 | 58 | 남 | 있음 |
+| D14 | 집사·남 · steward of a wealthy household, 50 | 50 | 남 | 있음 |
 | D15 | 점소이·남 · inn waiter, 17 | 17 | 남 | 없음 |
 | D16 | 기녀·여 · courtesan musician of a pleasure house, 24 | 24 | 여 | 없음 |
 | D17 | 동영 낭인·남 · Japanese ronin swordsman, 34 | 34 | 남 | 없음 |
@@ -584,19 +584,28 @@
 | genre_market_credit_trait_f | 약속의 값 · market bookkeeper | 25 | 여 | 없음 |
 | genre_market_credit_scene | 약속의 값 ·  |  |  | 없음 |
 
-## 주인공 전용(P_성별풍모_나이단계_옷, tools/build_player_art.py) (72/72)
+## 주인공 전용(P_성별풍모_나이단계_옷, tools/build_player_art.py) (81/81)
 
 원본 `art/roster_player.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
+| P_fbA_3_ma | 주인공 여 경국지색 A(마교) · 마교 옷 · 35~54세 ·  | 45 | 여 | 있음 |
 | P_fbA_2_ma | 주인공 여 경국지색 A(마교) · 마교 옷 ·  | 24 | 여 | 있음 |
+| P_fbA_2_malead | 주인공 여 경국지색 A(마교) · malead ·  | 24 | 여 | 있음 |
+| P_fbB_3_jeong | 주인공 여 경국지색 B(정파) · 정파 옷 · 35~54세 ·  | 45 | 여 | 있음 |
 | P_fbB_2_jeong | 주인공 여 경국지색 B(정파) · 정파 옷 ·  | 24 | 여 | 있음 |
 | P_fbC_3_sa | 주인공 여 경국지색 C(사파) · 사파 옷 · 35~54세 ·  | 45 | 여 | 있음 |
+| P_fbC_2_sa | 주인공 여 경국지색 C(사파) · 사파 옷 ·  | 24 | 여 | 있음 |
 | P_fbD_3_fangshi | 주인공 여 경국지색 D(방사) · 방사 옷 · 35~54세 ·  | 45 | 여 | 있음 |
+| P_fbD_2_fangshi | 주인공 여 경국지색 D(방사) · 방사 옷 ·  | 24 | 여 | 있음 |
 | P_fbE_3_civ | 주인공 여 경국지색 E(평민) · 평민 옷 · 35~54세 ·  | 45 | 여 | 있음 |
 | P_fbE_3_rich | 주인공 여 경국지색 E(평민) · 부잣집 비단옷 · 35~54세 ·  | 45 | 여 | 있음 |
+| P_fbE_2_civ | 주인공 여 경국지색 E(평민) · 평민 옷 ·  | 24 | 여 | 있음 |
+| P_fbE_2_rich | 주인공 여 경국지색 E(평민) · 부잣집 비단옷 ·  | 24 | 여 | 있음 |
+| P_fbF_3_gisaeng | 주인공 여 경국지색 F(기녀) · 기녀 · 35~54세 ·  | 45 | 여 | 있음 |
 | P_fbF_2_gisaeng | 주인공 여 경국지색 F(기녀) · 기녀 ·  | 24 | 여 | 있음 |
+| P_fbG_3_gwan | 주인공 여 경국지색 G(관부) · 관복 · 35~54세 ·  | 45 | 여 | 있음 |
 | P_fbG_2_gwan | 주인공 여 경국지색 G(관부) · 관복 ·  | 24 | 여 | 있음 |
 | P_fbK_1_kid | 주인공 여 경국지색 K(아이) · 열두 살 키 색 옷 · 10~15세 ·  | 12 | 여 | 있음 |
 | P_f1_1_civ | 주인공 여 풍모 하 · 평민 옷 ·  | 12 | 여 | 있음 |

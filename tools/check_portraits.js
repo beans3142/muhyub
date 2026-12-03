@@ -58,31 +58,39 @@ spec({ age: 45, sex: 'f', member: { fid: 'sado', rank: 7 } }, 'P_f2_x_leader_sad
 spec({ apt: { 풍모: 40 }, traits: [{ n: '경국지색' }] }, 'P_m3_2_civ', '경국지색 남자는 풍모 상 얼굴');
 spec({ age: 60, sex: 'f', apt: { 풍모: 40 }, traits: [{ n: '경국지색' }] }, 'P_f3_4_civ', '경국지색 예순 여자는 풍모 상 얼굴');
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }] }, 'P_fbE_3_civ~e_civ', '경국지색 마흔다섯 평민은 3단계 그림');
-spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'demon', rank: 2 } }, 'P_fbA_2_ma', '3단계 그림이 없으면 2단계 그림');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'demon', rank: 2 } }, 'P_fbA_3_ma', '경국지색 마흔다섯 마교는 35~54세 그림');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'huashan', rank: 2 } }, 'P_fbB_3_jeong~huashan', '경국지색 마흔다섯 정파도 문파 색');
+assert.ok(!/^P_fb/.test(pc({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'liushan', rank: 2 } })), '관부 35~54는 기각(안 예쁨)이라 일반 그림');
+spec({ age: 42, sex: 'f', traits: [{ n: '경국지색' }], career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_3_gisaeng~f_sky', '경국지색 마흔둘 기녀도 옷 색은 사람마다');
 // 경국지색 여자 16~34세: 처지마다 다른 여섯 미인(A 마교, B 정파, C 사파, G 관부, D 방사, E 평민, F 기녀)
 const BF = { sex: 'f', traits: [{ n: '경국지색' }] };
-spec({ ...BF }, 'P_fbE_2_civ~e_civ', '경국지색 평민');
-spec({ ...BF, wealth: 0, origin: { wealth: 0 } }, 'P_fbE_2_civ~e_poor', '경국지색 하층민');
-spec({ ...BF, member: { fid: 'demon', rank: 2 } }, 'P_fbA_2_ma', '경국지색 마교');
+assert.ok(!/^P_fb/.test(pc({ ...BF })), '경국지색 평민: 확정 전이라 일반 그림');
+assert.ok(!/^P_fb/.test(pc({ ...BF, wealth: 0, origin: { wealth: 0 } })), '경국지색 하층민: 확정 전이라 일반 그림');
+assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 2 } })), '경국지색 마교: 확정 전이라 일반 그림');
 spec({ ...BF, member: { fid: 'huashan', rank: 2 } }, 'P_fbB_2_jeong~huashan', '경국지색 정파는 문파 색');
 spec({ ...BF, member: { fid: 'namgung', rank: 2 } }, 'P_fbB_2_jeong~jeong', '경국지색 정파 색 없는 곳');
 spec({ ...BF, member: { fid: 'sado', rank: 2 } }, 'P_fbC_2_sa', '경국지색 사파');
-spec({ ...BF, member: { fid: 'liushan', rank: 2 } }, 'P_fbG_2_gwan', '경국지색 관부');
+assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'liushan', rank: 2 } })), '경국지색 관부: 확정 전이라 일반 그림');
 spec({ ...BF, career: 'geomancer' }, 'P_fbD_2_fangshi', '경국지색 방사(풍수가)');
 spec({ ...BF, origin: { id: 'taoistfam', wealth: 1 } }, 'P_fbD_2_fangshi', '경국지색 화거도사 집');
 spec({ ...BF, seed: 10, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '경국지색 기녀(seed 0번 색은 원래 색)');
 spec({ ...BF, seed: 7, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '경국지색 기녀 옷 색은 사람마다');
-spec({ ...BF, member: { fid: 'riyue', rank: 2 } }, 'P_fbA_2_ma~a_purple', '다른 마도 세력은 마교 옷 색을 바꾼다');
+assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'riyue', rank: 2 } })), '다른 마도 세력은 마교 옷 색을 바꾼다: 확정 전이라 일반 그림');
 spec({ ...BF, age: 12, origin: { id: 'shaman', wealth: 1 } }, 'P_fbK_1_kid~e_civ', '경국지색 평민 여자아이는 키 색 옷에 평민 색');
 spec({ ...BF, age: 12, origin: { wealth: 0 } }, 'P_fbK_1_kid~e_poor', '경국지색 가난한 집 여자아이');
 spec({ ...BF, age: 12, origin: { wealth: 3 } }, 'P_f3_1_rich', '경국지색 부잣집 여자아이는 부잣집 아이 그림');
 spec({ ...BF, age: 13, member: { fid: 'huashan', rank: 0 } }, 'P_fbK_1_kid~huashan', '경국지색 화산 어린 제자');
 spec({ ...BF, age: 13, member: { fid: 'demon', rank: 0 } }, 'P_fbK_1_kid~k_ma', '경국지색 마교 여자아이');
 spec({ ...BF, age: 12, origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbK_1_kid~k_gis', '경국지색 기루에서 난 여자아이');
-spec({ ...BF, seed: 10, wealth: 1500, origin: { wealth: 3 } }, 'P_fbE_3_rich', '경국지색 넉넉한 집은 비단옷(2단계 그림이 없으면 3단계)');
-spec({ ...BF, member: { fid: 'demon', rank: 10 } }, 'P_f2_x_leader_demon', '경국지색이어도 교주는 교주 그림');
+assert.ok(!/^P_fb/.test(pc({ ...BF, seed: 10, wealth: 1500, origin: { wealth: 3 } })), '경국지색 넉넉한 집은 비단옷: 확정 전이라 일반 그림');
+assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 10 } })), '경국지색 젊은 교주: 마교 16~34 확정 전이라 일반 그림');
+assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 8 } })), '경국지색 젊은 장로: 확정 전이라 일반 그림');
+assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 3 } })), '경국지색 마교 무사는 젊은 그림: 확정 전이라 일반 그림');
+spec({ ...BF, age: 40, member: { fid: 'demon', rank: 10 } }, 'P_fbA_3_ma', '경국지색 마흔 교주는 35~54 그림');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], career: 'geomancer' }, 'P_fbD_3_fangshi', '경국지색 마흔다섯 방사');
 spec({ age: 12, apt: { 풍모: 30 }, traits: [{ n: '경국지색' }], origin: { wealth: 1 } }, 'P_m3_1_civ', '경국지색은 어려서부터 풍모 상 얼굴');
 assert.notEqual(pc({ member: { fid: 'demon', rank: 3 } }), 'P_m2_x_leader_demon', '평교도는 수장 그림이 아님');
+assert.notEqual(run(`npcFaceCandidate({name:'x',role:'비단 장수',martial:false,realm:0,age:40,sex:'m'}, null)`), run(`npcFaceCandidate({name:'x',role:'관군 장수',martial:true,realm:2,age:40,sex:'m'}, null)`), '비단 장수는 장군 그림이 아님');
 // 10~15세: 집안 형편·문파·세가로 다섯 가지
 spec({ age: 12, origin: { wealth: 0 } }, 'P_m2_1_poor', '가난한 집 아이');
 spec({ age: 12, origin: { wealth: 1 } }, 'P_m2_1_civ', '평민 집 아이');
@@ -132,14 +140,34 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
 {
   const P = { place: 'fushun' }, bg = (pl, t) => { P.place = pl; return vm.runInContext('bgOf', ctx)(P, t ? { q: { ask: '', text: t } } : null); };
   if (vm.runInContext('window.BG_FILES && BG_FILES.size', ctx)) {
-    assert.equal(bg('fushun'), 'village', '북쪽 진은 마을');
-    assert.equal(bg('fushun', '달빛 아래 밤길'), 'village_night', '밤 글이면 밤 배경');
+    assert.match(bg('fushun'), /^village[23]?$/, '북쪽 진은 마을');
+    assert.equal(bg('beijing'), bg('beijing'), '다른 판이 있어도 곳마다 하나로 고정');
+    { const PL = vm.runInContext('PLACES2', ctx), seen = new Set(Object.keys(PL).filter(id => PL[id].t === '성').map(id => bg(id))); assert.ok(seen.size >= 3, '성마다 판이 갈린다: ' + [...seen]); }
+    assert.match(bg('fushun', '달빛 아래 밤길'), /^village[23]?_night$/, '밤 글이면 밤 배경');
     assert.equal(bg('fushun', '마을이 불타고 약탈이 벌어졌다'), 'village_war', '전쟁 글이면 전쟁 배경');
-    assert.equal(bg('wuzhen'), 'village_s', '강남의 진은 물가 마을');
-    assert.equal(bg('beijing'), 'town', '성은 읍내 거리');
-    assert.equal(bg('huashan'), 'mountain', '산은 산길');
-    assert.equal(bg('hainan'), 'coast', '섬은 바닷가');
+    assert.match(bg('wuzhen'), /^village_s[23]?$/, '강남의 진은 물가 마을');
+    assert.match(bg('beijing'), /^town[23]?$/, '성은 읍내 거리');
+    assert.match(bg('huashan'), /^mountain[23]?$/, '산은 산길');
+    assert.match(bg('hainan'), /^coast[23]?$/, '섬은 바닷가');
     assert.ok(vm.runInContext('BG_FILES', ctx).has(bg('beihai')), '없는 지역 그림은 있는 그림으로 대신한다');
+    assert.equal(bg('beihai'), 'snow', '북해는 눈벌판');
+    assert.match(bg('menggu', '밤하늘에 별빛이'), /^steppe2?_night$/, '몽골 밤은 초원 밤');
+    assert.match(bg('fushun', '객잔에 들어서니'), /^inn[23]?$/, '객잔 글이면 객잔 안');
+    assert.match(bg('fushun', '한밤 객잔'), /^inn[23]?_night$/, '객잔 밤');
+    assert.equal(bg('beijing', '관아에 끌려가'), 'yamen', '관아');
+    assert.equal(bg('fushun', '도관에 들러'), 'daoguan', '도관은 도교 사원');
+    assert.match(bg('fushun', '장원급제 소식'), /^village[23]?$/, '장원급제는 장원이 아니다');
+    assert.equal(bg('beihai', '마을이 불타고 약탈이'), 'snow_war', '눈벌판 전쟁판');
+    assert.match(bg('fushun', '전장에 나섰다'), /^battlefield2?$/, '전장 글이면 싸움터');
+    assert.match(bg('fushun', '한밤 전장'), /^battlefield2?_night$/, '싸움터 밤');
+    const bgAt = (pl, at, t) => { P.place = pl; return vm.runInContext('bgOf', ctx)(P, { q: { ask: '', text: t, at } }); };
+    assert.match(bg('fushun', '이웃 고을 전장이 망했다'), /^village[23]?$/, '돈집 전장은 싸움터가 아니다');
+    assert.match(bg('fushun', '이 계절에 나는 약초'), /^village[23]?$/, '계절에는 절이 아니다');
+    assert.match(bgAt('fushun', '대장간', '관아에서 주문한 칼'), /^village[23]?$/, '대장간 사건은 글에 관아가 나와도 있는 곳');
+    assert.match(bgAt('fushun', '관아 앞', '송사'), /^yamen[23]?$/, '장소가 관아 앞이면 관아');
+    assert.match(bgAt('fushun', '나루', '관아 나리가 배를'), /^river[23]?$/, '나루는 물가');
+    assert.match(bgAt('fushun', '주루', ''), /^inn[23]?$/, '주루는 객잔 안');
+    assert.match(bg('fushun', '불타는 객잔'), /^inn[23]?$/, '실내 장면은 전쟁이어도 그 자리');
   }
 }
 console.log('background checks passed');

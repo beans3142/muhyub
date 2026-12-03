@@ -8,12 +8,31 @@ const CH = G.CHAINS = G.CHAINS || {};
 const BAND = P => [Math.max(1, P.realm - 1), Math.max(1, P.realm)];
 const pick = (P, l) => l[Math.floor(P.R() * l.length)];
 const now = P => P.year * 12 + (P.month || 1);
+// 본산을 꺾은 결과를 세계에 남긴다. 뿌리 깊은 곳(무림맹·마교·명문)은 봉문, 그 밖은 멸문
+function crush(P, S, ok) {
+  if (!ok) return; S.v.razed = S.v.foeBig ? 'ruin' : 'wipe';
+  if (P.world && G.WORLDSIM && G.WORLDSIM.crush) G.WORLDSIM.crush(P.world, S.v.foeFid, P.member && P.member.fid, P.year, S.v.razed);
+}
 const win = n => (P, S, i, ok) => { S.v.score += ok ? n : -n; };
+// 저쪽의 직책 사다리(2026-12-03 사용자): 아래에서는 단주·검주·각주를 상대하고, 자리가 높을수록 장로·원로·태상장로를 상대한다. 맨 끝(장문인)은 본산을 칠 때만 나온다
+const FOE_LADS = { sect: ['단주', '검주', '각주', '장로', '원로', '태상장로', '장문인'], clan: ['무사대주', '총관', '각주', '장로', '원로', '태상가주', '가주'], demon: ['조장', '단주', '당주', '호법', '장로', '부교주', '교주'], bandit: ['소두목', '두목', '부채주', '채주', '대채주', '부총채주', '총채주'], league: ['조장', '대주', '단주', '각주', '호법', '장로', '맹주'] };
+function myTier(P, i) { if (i.isHead(P)) return 3; const r = P.member ? P.member.rank || 0 : 0; if (r >= 7 || P.realm >= 6) return 2; if (r >= 4 || P.realm >= 4) return 1; return 0; }
+function mkCmdr(P, S, i) {
+  const lv = S.v.foeLv, lad = S.v.foeLad, t = lad[lv], top = lv >= lad.length - 1;
+  const n = i.makeNpc(P, `${S.v.foe} ${t}`, [0, 1], { band: [Math.max(1, P.realm - 1 + (lv >= 4 ? 1 : 0)), Math.min(8, P.realm + 1 + (lv >= 5 ? 1 : 0))] });
+  n.org = S.v.foe; n.role = `${S.v.foe} ${t}`; if (S.v.foeFid) n.fid = S.v.foeFid;
+  const wl = top && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].leader; if (wl && wl.name) n.name = wl.name;
+  S.n.cmdr = n; S.v.cmdrT = t;
+}
+// 이기면 저쪽이 더 높은 사람을 내보낸다
+const escalate = n => (P, S, i, ok) => { S.v.score += ok ? n : -n; if (ok) { S.v.hero = 1; if (S.v.foeLv < S.v.foeLad.length - 2) { S.v.foeLv++; mkCmdr(P, S, i); S.v.cmdrDone = 0; } } };
+// 본산을 칠 수 있는가: 내가 이끄는 자리이고, 저쪽이 세계에 있는 세력이고, 크게 이기고 있을 때
+const canPursue = (P, S) => !S.v.pursued && S.v.tier >= 1 && S.v.score >= 6 && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].alive;
 
 // 다음에 무슨 일이 올지: 전쟁의 시계가 다 됐으면 끝, 아니면 진중의 일 하나
 function next(P, S) {
   const el = now(P) - S.v.t0;
-  if (el >= S.v.len) return S.v.score >= 2 ? 'won' : S.v.score <= -2 ? 'lost' : 'truce';
+  if (el >= S.v.len) return canPursue(P, S) ? 'pursue' : S.v.score >= 2 ? 'won' : S.v.score <= -2 ? 'lost' : 'truce';
   if (el >= 6 && P.R() < (S.v.parley ? 0.2 : 0.04)) return 'truce';
   if (S.v.unit < S.v.unit0 * 0.5 && P.R() < 0.5) return 'reinforce';
   if (S.v.score <= -3 && !S.v.fellBack) { S.v.fellBack = 1; return 'fallback'; }
@@ -21,6 +40,7 @@ function next(P, S) {
   if (!S.v.fallen && el >= 3) pool.push(['fallen', 1]);
   if (!S.v.parleyDone && el >= 5) pool.push(['parley', 1]);
   if (!S.v.cmdrDone && el >= 4) pool.push(['cmdr', 1.5]);
+  if (S.v.tier >= 2 && el >= 2) pool.push(['vanguard', 2]);
   const opts = pool.filter(p => p[0] !== S.v.last);
   let r = P.R() * opts.reduce((a, p) => a + p[1], 0);
   for (const [k, w] of opts) { r -= w; if (r <= 0) { S.v.last = k; return k; } }
@@ -63,8 +83,12 @@ CH.war = {
     S.v.len = /정마대전/.test(S.v.txt) ? 18 + Math.floor(P.R() * 42) : 6 + Math.floor(P.R() * 24); // 아무도 모른다
     S.v.score = 0;
     const foeT = side === '마' ? '정파' : '마교';
-    S.n.cmdr = i.makeNpc(P, `${foeT} ${S.v.foeUnit} 대주`, [0, 1], { band: [Math.max(1, P.realm - 1), P.realm + 1] });
-    S.n.cmdr.org = S.v.foe; S.n.cmdr.role = `${S.v.foe} ${S.v.foeUnit} 대주`;
+    const ff = (G.FACTIONS || []).find(f => f.n === S.v.foe);
+    S.v.foeFid = ff ? ff.id : null; S.v.foeBig = !ff || ['league', 'demon'].includes(ff.lad) || (ff.prestige || 1) >= 3;
+    S.v.foeLad = FOE_LADS[ff ? ff.lad : (side === '마' ? 'league' : 'demon')] || FOE_LADS.sect;
+    S.v.tier = myTier(P, i); S.v.foeLv = [0, 1, 3, 4][S.v.tier];
+    if (S.v.tier >= 2) S.v.foeUnit = pick(P, ['정예대', '친위대', '장로원 무사들']);
+    mkCmdr(P, S, i); void foeT;
     S.v.ally = i.makeNpc(P, '옆 단 단주', [-1, 0]).name;
     S.v.where = S.v.front;
   },
@@ -231,12 +255,53 @@ CH.war = {
     cmdr: {
       title: '적장',
       enter(P, S) { S.v.cmdrDone = 1; },
-      s: ['들판 한가운데서 피비린내 속에 {cmdr:이} 앞을 막았다. {foe}의 {foeUnit:를} 이끄는 자다.', '저쪽 깃발 아래 {cmdr:이} 칼을 뽑아 들고 서 있다. 주위가 물러나 길을 텄다.'],
+      s: ['들판 한가운데서 피비린내 속에 {cmdr:이} 앞을 막았다. {foe}의 {cmdrT:이다}.', '저쪽 깃발 아래 {foe}의 {cmdrT} {cmdr:이} 칼을 뽑아 들고 서 있다. 주위가 물러나 길을 텄다.'],
       ch: [
-        { t: '맞선다', fight: { use: 'cmdr', lethal: true }, ok: { t: '{cmdr:이} 쓰러졌다. 저쪽 깃발이 기울었다.', set: { hero: 1 }, run: win(3), fx: ['fame+2000', 'real+60'], go: next }, bad: { t: '{cmdr}의 칼끝에 밀려 단원들 틈으로 물러났다.', run: win(1), go: next } },
+        { t: '맞선다', fight: { use: 'cmdr', lethal: true }, ok: { t: '{cmdr:이} 쓰러졌다. 저쪽 깃발이 기울었다.', set: { hero: 1 }, run: escalate(3), fx: ['fame+2000', 'real+60'], go: next }, bad: { t: '{cmdr}의 칼끝에 밀려 단원들 틈으로 물러났다.', run: win(1), go: next } },
         { t: '단원들과 함께 에워싼다', need: (P, S) => S.v.unit >= 5, squad: { band: BAND, role: '{foe} {foeUnit} 친위', men: (P, S) => Math.max(4, Math.round(S.v.unit * 0.5)) }, h: ['함께 치면 덜 위험하겠지만 공은 나뉠 것 같다', '단원을 몇 잃겠지만 {cmdr:을} 확실히 잡는다'],
-          ok: { t: '단원들이 친위를 막는 사이 {cmdr:을} 베었다.', set: { hero: 1 }, run: win(2), fx: ['fame+1200'], go: next }, bad: { t: '친위가 단단했다. {cmdr:은} 빠져나갔다.', run: win(1), go: next } },
+          ok: { t: '단원들이 친위를 막는 사이 {cmdr:을} 베었다.', set: { hero: 1 }, run: escalate(2), fx: ['fame+1200'], go: next }, bad: { t: '친위가 단단했다. {cmdr:은} 빠져나갔다.', run: win(1), go: next } },
       ],
+    },
+    // 높은 자리에서는 전면전의 선봉에 선다. 저쪽의 우두머리급을 꺾고 진을 가른다
+    vanguard: {
+      title: '전면전',
+      s: ['양쪽 본진이 들판에서 맞붙는다. {hq}에서 나에게 선봉을 맡겼다. 저쪽 맨 앞에 {foe}의 {cmdrT} {cmdr:이} 서 있다.', '북이 세 번 울리고 두 진이 마주 달렸다. 앞장선 나를 보고 {foe}의 {cmdrT} {cmdr:이} 마주 나왔다.'],
+      ch: [
+        { t: '선봉에 서서 저쪽 진을 가른다', fight: { use: 'cmdr', lethal: true }, h: ['꺾으면 저쪽 진이 통째로 무너질 것 같다', '우두머리를 꺾으면 저쪽 진이 갈라지고, 저쪽은 더 높은 사람을 내보낸다'],
+          ok: { t: '{cmdr:을} 꺾고 저쪽 진 한가운데로 파고들었다. 뒤따른 단원들이 갈라진 진을 휩쓸었다.', run: escalate(3), fx: ['fame+2500', 'real+60'], go: next },
+          bad: { t: '{cmdr}의 칼에 막혀 선봉이 꺾였다. 진을 다시 추슬렀다.', run: win(1), go: next } },
+        { t: '본진을 지키며 단원들을 보낸다', squad: { band: BAND, role: '{foe} {foeUnit}', men: (P, S) => Math.round(S.v.unit * (0.8 + P.R() * 0.4)) }, h: ['덜 위험하겠지만 공은 작을 것 같다', '단원들이 맞붙는다. 우두머리는 그대로 남는다'],
+          ok: { t: '단원들이 저쪽 앞줄을 밀어냈다.', run: win(1), go: next }, bad: { t: '단원들이 밀려 돌아왔다.', run: win(1), go: next } },
+      ],
+    },
+    // 크게 이기고 있으면 본산까지 몰아칠 수 있다
+    pursue: {
+      title: '패주',
+      enter(P, S) { S.v.pursued = 1; },
+      s: '{foe:가} 무너지고 있다. 저쪽 깃발이 본산 쪽으로 달아난다. {hq}에서는 여기서 화의를 받자는 말과 끝까지 몰아치자는 말이 엇갈린다.',
+      read: ['저쪽은 다시 일어설 힘이 없어 보인다.', (P, S) => S.v.foeBig ? '저쪽은 뿌리가 깊다. 본산을 쳐도 문을 닫게 할 수는 있어도 뿌리째 뽑기는 어렵다.' : '저쪽 본산은 비어 간다. 산문만 넘으면 끝이다.'],
+      ch: [
+        { t: '끝까지 몰아쳐 본산을 친다', h: ['저쪽 우두머리와 마주하게 될 것 같다', '본산 앞에서 저쪽의 맨 윗사람이 기다린다'], ok: { t: '단원들을 이끌고 패주하는 저쪽의 뒤를 밟았다.', go: 'siege', wait: 0 } },
+        { t: '화의를 받아들인다', h: ['전쟁을 여기서 끝낸다', '이긴 채로 끝내고, 저쪽은 살아남는다'], ok: { t: '화의를 받아들였다.', go: 'won', wait: 0 } },
+      ],
+    },
+    siege: {
+      title: '본산',
+      enter(P, S, i) { S.v.foeLv = S.v.foeLad.length - 1; mkCmdr(P, S, i); },
+      s: ['{foe}의 본산 앞이다. 부서진 산문 위에 {foe}의 {cmdrT} {cmdr:이} 홀로 섰다. "여기까지 왔으면 나를 넘어가라."', '{foe}의 본산 마당. 남은 제자들이 물러서고 {cmdrT} {cmdr:이} 칼을 들고 내려왔다.'],
+      ch: [
+        { t: '맞선다', fight: { use: 'cmdr', lethal: true }, h: ['저쪽의 마지막 칼이다', '이기면 저쪽은 끝난다'],
+          ok: { t: '{cmdr:이} 쓰러졌다. 남은 제자들이 칼을 내려놓았다.', run(P, S, i, ok) { crush(P, S, ok); }, fx: ['fame+3000', 'real+80'], go: 'razed' },
+          bad: { t: '끝내 산문을 넘지 못했다. 군을 물렸다.', go: 'won', wait: 0 } },
+        { t: '단원들과 함께 산문을 깨뜨린다', need: (P, S) => S.v.unit >= 5, squad: { band: BAND, role: '{foe}의 남은 제자', men: (P, S) => Math.max(5, Math.round(S.v.unit * 0.8)) }, h: ['함께 치면 덜 위험하겠지만 우두머리는 빠져나갈 수 있다', '산문은 깨지지만 우두머리는 달아날 수 있다'],
+          ok: { t: '산문이 깨졌다. {cmdr:은} 남은 제자 몇을 데리고 뒷산으로 사라졌다.', run(P, S, i, ok) { S.v.foeBig = true; crush(P, S, ok); }, fx: ['fame+1500'], go: 'razed' },
+          bad: { t: '산문은 끝내 열리지 않았다. 군을 물렸다.', go: 'won', wait: 0 } },
+      ],
+    },
+    razed: {
+      title: '전쟁의 끝',
+      s: (P, S) => S.v.razed === 'wipe' ? '{foe}의 현판이 떨어졌다. 전각마다 불길이 올랐다. {foe:는} 이날로 강호에서 이름이 지워졌다.' : '{foe:는} 남은 제자들을 거두어 문을 닫았다. 봉문이다. 다시 일어서기까지 오랜 세월이 걸릴 것이다.',
+      ch: [{ t: '진을 거둔다', ok: { set: { endK: 'won' }, go: 'reward', wait: 0 } }],
     },
     fallback: {
       title: '물러나라는 명',

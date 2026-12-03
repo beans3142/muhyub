@@ -91,7 +91,8 @@ const KID = {
   plain: ['"어디 사는 아이냐?"', '"다부지게 생겼구나."', '"누구네 집 아이냐?"'],
 };
 function kidLine(P, n, c) {
-  const l = pk(P, KID[c.tone] || KID.plain), nm = n.name;
+  /* 열두 살이 넘으면 엄마를 찾거나 콧물을 닦으라는 말은 맞지 않는다 */
+  const pool = (KID[c.tone] || KID.plain).filter(x => P.age < 12 || !/엄마|길 잃었니|콧물|사탕|볼이 빨갛/.test(x)), l = pk(P, pool.length ? pool : ['"제법 다부지구나. 몇 살이냐?"', '"어린 나이에 혼자 다니느냐?"']), nm = n.name;
   return pk(P, [`${J(nm, '이가')} 허리를 숙여 눈높이를 맞췄다. ${l}`, `${J(nm, '은는')} 나를 내려다보았다. ${l}`, `${J(nm, '이가')} 걸음을 멈추고 말했다. ${l}`]);
 }
 
@@ -136,7 +137,7 @@ function hostileLine(P, n, c) {
 }
 
 // 같은 소속의 동료·선후배: 처음 말을 섞어도 이미 얼굴은 아는 사이다
-const COLLEAGUE = /동료|사형|사제|사저|사매|동문|동기|문도|같은 소속|같은 문하|고참|선배|후배|교두|윗사람|당주|장로|분타|표사|쟁자수|일꾼|점원/;
+const COLLEAGUE = /국주|표두|조장|분타주|행수|동료|사형|사제|사저|사매|동문|동기|문도|같은 소속|같은 문하|고참|선배|후배|교두|윗사람|당주|장로|분타|표사|쟁자수|일꾼|점원/;
 const MATE = {
   warm: ['"오늘도 고생했다. 밥은 먹었냐?"', '"힘들면 말해라. 혼자 끙끙대지 말고."', '"네 몫 남겨 뒀다. 식기 전에 먹어."'],
   cold: ['"…늦지 마라."', '"말 걸 시간에 한 번 더 휘둘러라."', '"…네 차례다."'],
@@ -205,9 +206,9 @@ V2.face = function (P, n) {
 };
 
 // 처음 만난 자리에서 붙는 말. 본문에 대사가 없을 때만 부른다
-V2.kid = (P, n) => HOSTILE.test(n.role || "") ? hostileLine(P, n, ctx(P, n)) : COLLEAGUE.test(n.role || "") ? "" : kidLine(P, n, ctx(P, n)); // 아이인 나를 처음 보는 어른의 한마디
+V2.kid = (P, n) => n.beast || /영물/.test(n.role || '') ? '' : HOSTILE.test(n.role || "") ? hostileLine(P, n, ctx(P, n)) : COLLEAGUE.test(n.role || "") ? "" : kidLine(P, n, ctx(P, n)); // 아이인 나를 처음 보는 어른의 한마디
 V2.first = function (P, n) {
-  if (!n || !n.name || n.family) return '';
+  if (!n || !n.name || n.family || n.beast || /영물/.test(n.role || '')) return ''; /* 짐승은 말을 걸지 않는다 */
   const c = ctx(P, n), out = [];
   if (HOSTILE.test(n.role || '')) return hostileLine(P, n, c); // 빚쟁이·도적·자객은 내 얼굴을 반기지 않는다
   if (COLLEAGUE.test(n.role || '') || (P.member && n.org && n.org === (I().facDef(P.member.fid) || {}).n)) return mateLine(P, n, c); // 같은 소속은 낯선 사람이 아니다
@@ -241,14 +242,17 @@ const TAILOR = [
   [/몰락|곤경|빚을|빚에|빚 때문|빚더미|부탁|도와/, { warm: ['"염치없는 줄 안다. 그래도 너밖에 없다."'], cold: ['"…갚을 길은 내가 찾는다. 이번 한 번만."'], proud: ['"이런 말 하는 거, 내 평생 처음이다."'], shy: ['"죄, 죄송해요. 정말 어쩔 수가 없어서…"'], tease: ['"꼴이 말이 아니지? 웃어도 된다."'], plain: ['"사정이 이렇게 됐다."'] }],
   [/작별|떠나|이별|헤어/, { warm: ['"몸조심해. 꼭 다시 보자."'], cold: ['"…잘 가라."'], proud: ['"다음에 볼 때는 더 강해져 있어라."'], shy: ['"…잊지 마요."'], tease: ['"울지 마라. 나 없어도 밥은 먹고."'], plain: ['"인연이 있으면 또 보겠지."'] }],
 ];
+const DUEL = LIFE.DUEL_RE = LIFE.DUEL_RE || /결투|비무|겨루|대련|설욕|재대결|도전장|칼을 겨|칼끝을 겨|복수하러|원수라|원수를 갚/; // 겨루는 자리(engine/life.js와 같이 쓴다)
 const ABSENT = /소식|소문|부고|유언|무덤|편지|서신|전갈|기별|꿈에/;
-const MUTE = /상여|장례|상갓|상가|조문|빈소|관을 지|관이 무겁|복면|칼을 뽑|쓰러|피를 흘리|피투성이|물에 빠|습격|불이 났|목숨|엎어져|주먹부터|주먹다짐|방에 붙|방이 붙|수배|현상금|소문이 돌|전해 들|숨을 거두|숨이 끊|죽었|세상을 떠|임종|시신|주검|무덤|앓아누|위독|혼절|정신을 잃|끌려가|잡혀가|끌려간|잡혀간|사라졌|행방|실종|납치|"|“/;
+const MUTE = /피를 토|짓밟|칼자루에 손|칼자루를 쥐|노려보|시비를 걸|으름장|가로막|앞을 막|길을 막|멱살|행패|위협|상여|장례|상갓|상가|조문|빈소|관을 지|관이 무겁|복면|칼을 뽑|쓰러|피를 흘리|피투성이|물에 빠|습격|불이 났|목숨|엎어져|주먹부터|주먹다짐|방에 붙|방이 붙|수배|현상금|소문이 돌|전해 들|숨을 거두|숨이 끊|죽었|세상을 떠|임종|시신|주검|무덤|앓아누|위독|혼절|정신을 잃|끌려가|잡혀가|끌려간|잡혀간|사라졌|행방|실종|납치|"|“/;
 LIFE.anyTalk = function (P, n, ask, text) {
   if (!n || typeof n !== 'object' || !n.name || n.alive === false || n.captive || (n.age != null && n.age < 6)) return '';
   if (ABSENT.test(ask || '') || MUTE.test(text || '') || /상갓집|상주|유족/.test(n.role || '')) return '';
+  // 내 사람 둘을 맺어 주는 자리, 그 사람이 나를 찾아온 자리에는 '왔구나, 앉아라' 같은 맞이 인사가 어울리지 않는다(2026-12-03 QA)
+  if (/둘 다 내 사람|서로는 처음 본다/.test(text || '') || new RegExp(n.name + '[이가]? (나를 )?찾아왔다').test(text || '')) return '';
   if (P.R() < 0.12) return ''; // 가끔은 말없이 지나가는 장면도 있다
   const rels = n.rels || [], tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain';
-  if (/다시 찾아|설욕|재대결|비무|겨루|대련|도전/.test(ask || '') && LIFE.talk) return LIFE.talk(P, n, /비무|대련/.test(ask) ? 'spar' : 'foe'); // 겨루는 자리는 겨루는 말로(지난번 승패를 기억한다)
+  if ((/다시 찾아|설욕|재대결|비무|겨루|대련|도전/.test(ask || '') || DUEL.test(text || '') || /도전자|맞수|원수/.test(n.role || '')) && LIFE.talk) return LIFE.talk(P, n, /비무|대련/.test(ask || '') ? 'spar' : 'foe'); // 겨루는 자리는 겨루는 말로(지난번 승패를 기억한다)
   const T = /빚쟁이|도적|산적|자객|흉적|패거리|두목|마두|살수/.test(n.role || '') ? null : TAILOR.find(([re]) => re.test(ask || ''));
   if (T) { const pool = T[1][tone] || T[1].plain; return `${I().J(n.name, '이가')} ${pk(P, ['말했다.', '먼저 입을 열었다.', '낮게 말했다.'])} ${pk(P, pool)}`; }
   if (ACTED.test(String(text || '').slice(-40))) return ''; // 방금 그 사람이 말하거나 움직였으면 덧붙이지 않는다

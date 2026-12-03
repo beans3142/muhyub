@@ -67,7 +67,7 @@ const TRIGGER = {
     st(P).loverT = nt; return ['love', { lover: n.name, loverSide: MY_SIDE_T[nt] || '다른 편' }];
   },
   wanderer: P => { const s = st(P); if (s.wanderY !== P.year) { s.wanderY = P.year; if (!P.member && !P.force && P.realm >= 1 && P.age >= 18 && P.age <= 35 && !(P.career && /생업/.test(P.plan))) s.wander++; else s.wander = 0; } return s.wander < 4 || fired(P, 'wander') ? null : ['wander', { years: s.wander }]; },
-  sectDecade: P => { const f = memberF(P), m = P.member; return !f || P.year - m.since < 10 || P.age < 25 || P.age > 45 || fired(P, 'dec' + m.fid) ? null : ['dec' + m.fid, { sect: f.n, years: P.year - m.since }]; },
+  sectDecade: P => { const f = memberF(P), m = P.member; return !f || f.lad !== 'sect' || P.year - m.since < 10 || P.age < 25 || P.age > 45 || fired(P, 'dec' + m.fid) ? null : ['dec' + m.fid, { sect: f.n, years: P.year - m.since }]; },
   // 부모를 여읜 해: 가업·고향·유품
   parentDied: P => { const p = P.bonds.find(b => (b.rels.includes('아버지') || b.rels.includes('어머니')) && b.died != null && P.year - b.died <= 1 && !fired(P, 'pd' + b.id)); if (!p || P.age < 16 || P.age > 50 || fired(P, 'pdAny')) return null; st(P).parentId = p.id; return ['pdAny', { parentGa: I().J(`${p.rels.includes('아버지') ? '아버지' : '어머니'} ${p.name}`, '이가'), home: (G.PLACES2[P.home] || {}).n || '고향' }]; },
   // 처음 큰 대회에서 우승한 다음 해: 이름이 났을 때 무엇을 할 것인가
@@ -105,6 +105,7 @@ function* crossroad(P, x, v) {
 // ---------- 3. 갈림목 효과 ----------
 const LADS_OK = ['sect', 'clan', 'bandit', 'demon', 'info', 'assassin', 'beggar', 'escort', 'guard', 'shadow'];
 function seek(P, side) {
+  if (P.force) return; // 내 세력을 이끄는 사람은 남의 문하에 객으로 들지 않는다
   const { facDef, say, check, hasTrait, join, guestRealm, ladderOf, pk } = I();
   const me = G.PLACES2[P.place];
   const pool = G.FACTIONS.filter(f => LIFE.facDef && G.PLACES2[f.at] && (side === '표국' ? f.lad === 'escort' : f.t === side && LADS_OK.includes(f.lad) && f.lad !== 'escort') && !(P.member && P.member.fid === f.id) && (!P.world || (P.world.F[f.id] && P.world.F[f.id].alive)) && (!f.from || f.from[0] <= P.year) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex));
@@ -126,6 +127,7 @@ function bestCareer(P) {
 F.fx = function (P, e, npc, t) {
   const In = I(); let m;
   if ((m = e.match(/^plan:(.+)$/))) { P.plan = m[1]; return true; }
+  if ((m = e.match(/^roam:(\d+)$/))) { P.flags.roamUntil = P.year + +m[1]; return true; }
   if (e === 'leave') { const mm = P.member; if (mm) { const f = In.facDef(mm.fid); In.say(P, `${In.J(f.n, '을를')} 떠났다.`, 'path'); P.member = null; P.flags.ronin = true; } return true; }
   if ((m = e.match(/^seek:(.+)$/))) { seek(P, m[1]); return true; }
   if (e === 'career:home') { if (!P.career) { const h = P.flags.homeCareer && (G.CAREERS || []).find(c => c.id === P.flags.homeCareer); if (h) In.setCareer(P, h.id, '가업을 이어 '); else { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } } return true; }
@@ -137,7 +139,7 @@ F.fx = function (P, e, npc, t) {
   if ((m = e.match(/^spouseBond([+-])(\d+)$/))) { const n = lover(P); if (n) n.bond += (m[1] === '-' ? -1 : 1) * +m[2]; return true; }
   if (e === 'loverGo') { const nt = st(P).loverT; seek(P, nt === '정' ? '정' : nt === '마' ? '마' : '사'); const n = lover(P); if (n) n.bond += 20; return true; }
   if (e === 'loverLeave') { const n = lover(P); if (n) { n.rels = n.rels.filter(r => r !== '정인' && r !== '배우자').concat('아는 사람'); n.bond -= 30; if (P.spouse === n) P.spouse = null; } return true; }
-  if (e === 'maimHeal') { const s = st(P), nm = s.maimName || [...maimNames()].find(x => P.traits.some(t => t.n === x)); if (nm && P.traits.some(t => t.n === nm)) In.loseTrait(P, nm, '세 해를 버틴 끝에 다친 자리가 더는 발목을 잡지 않았다.'); return true; }
+  if (e === 'maimHeal') { const s = st(P), nm = s.maimName || [...maimNames()].find(x => P.traits.some(t => t.n === x)); if (nm && P.traits.some(t => t.n === nm)) { if (LIFE.MK) LIFE.MK.adapt(P, nm, `세 해를 버틴 끝에 「${nm}」의 몸으로 싸우는 법을 익혔다. 다친 자리가 더는 발목을 잡지 않는다.`); else In.loseTrait(P, nm, '세 해를 버틴 끝에 다친 자리가 더는 발목을 잡지 않았다.'); } return true; }
   return false;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

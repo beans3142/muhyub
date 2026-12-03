@@ -1,10 +1,31 @@
 [
  {
+  "id": "P_fbA_3_ma",
+  "ko": "주인공 여 경국지색 A(마교) · 마교 옷 · 35~54세",
+  "age": 45,
+  "sex": "female",
+  "src": "beauty_A3_ma.png"
+ },
+ {
   "id": "P_fbA_2_ma",
   "ko": "주인공 여 경국지색 A(마교) · 마교 옷",
   "age": 24,
   "sex": "female",
   "src": "beauty_A_ma.png"
+ },
+ {
+  "id": "P_fbA_2_malead",
+  "ko": "주인공 여 경국지색 A(마교) · malead",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_A_malead.png"
+ },
+ {
+  "id": "P_fbB_3_jeong",
+  "ko": "주인공 여 경국지색 B(정파) · 정파 옷 · 35~54세",
+  "age": 45,
+  "sex": "female",
+  "src": "beauty_B3_jeong.png"
  },
  {
   "id": "P_fbB_2_jeong",
@@ -21,11 +42,25 @@
   "src": "beauty_C3_sa.png"
  },
  {
+  "id": "P_fbC_2_sa",
+  "ko": "주인공 여 경국지색 C(사파) · 사파 옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_C_sa.png"
+ },
+ {
   "id": "P_fbD_3_fangshi",
   "ko": "주인공 여 경국지색 D(방사) · 방사 옷 · 35~54세",
   "age": 45,
   "sex": "female",
   "src": "beauty_D3_fangshi.png"
+ },
+ {
+  "id": "P_fbD_2_fangshi",
+  "ko": "주인공 여 경국지색 D(방사) · 방사 옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_D_fangshi.png"
  },
  {
   "id": "P_fbE_3_civ",
@@ -42,11 +77,39 @@
   "src": "beauty_E3_rich.png"
  },
  {
+  "id": "P_fbE_2_civ",
+  "ko": "주인공 여 경국지색 E(평민) · 평민 옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_E_civ.png"
+ },
+ {
+  "id": "P_fbE_2_rich",
+  "ko": "주인공 여 경국지색 E(평민) · 부잣집 비단옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_E_rich.png"
+ },
+ {
+  "id": "P_fbF_3_gisaeng",
+  "ko": "주인공 여 경국지색 F(기녀) · 기녀 · 35~54세",
+  "age": 45,
+  "sex": "female",
+  "src": "beauty_F3_gisaeng.png"
+ },
+ {
   "id": "P_fbF_2_gisaeng",
   "ko": "주인공 여 경국지색 F(기녀) · 기녀",
   "age": 24,
   "sex": "female",
   "src": "beauty_F_gisaeng.png"
+ },
+ {
+  "id": "P_fbG_3_gwan",
+  "ko": "주인공 여 경국지색 G(관부) · 관복 · 35~54세",
+  "age": 45,
+  "sex": "female",
+  "src": "beauty_G3_gwan.png"
  },
  {
   "id": "P_fbG_2_gwan",
