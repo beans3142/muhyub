@@ -248,10 +248,10 @@ K.offers = function (P) {
 
 // ---------- 경매(H2): 판이 커지면 경매장과 걸린 물건과 맞수가 바뀐다 ----------
 const AUCTION = [
-  { n: '장날의 골동 경매', hint: '고을 객주가 여는 경매', at: '고을 객주의 뒷마당', host: '객주 주인', item: '이름 모를 고수의 검보 한 권', price: 60, rival: '고을 무관의 관주', why: '고을 객주가 망한 표국의 짐을 넘겨받아 장날에 경매를 연다고 했다. 짐 속에 검보가 한 권 섞여 있다는 말이 돌았다.', got: P => I().giveArt(P, '이류', null, '경매에서 사들인 검보로 익혔다') },
-  { n: '흑점의 밤 경매', hint: '흑점이 여는 밤 경매', at: '흑점 지하', host: '흑점 대행수', item: '상품 영약 한 알', price: 600, rival: '흑도 방주의 대리인', why: '흑점이 석 달에 한 번 여는 밤 경매에 이름이 올랐다. 이번 물건 가운데 어느 문파 약방에서 빠져나온 영약이 있다고 한다.', got: P => I().givePill(P, '상품', null, '경매에서 사들였다') },
-  { n: '세가의 비보 경매', hint: '몰락한 세가의 비보를 파는 자리', at: '성도의 큰 장원', host: '몰락한 세가의 늙은 총관', item: '몰락한 세가의 가전 비급', price: 6000, rival: '다른 세가의 소가주', why: '빚에 몰려 문을 닫는 세가가 대대로 지켜 온 비고를 연다고 했다. 비급 한 권이 걸렸다는 말에 이름난 집안들이 사람을 보냈다.', got: P => I().giveArt(P, '상승', null, '세가의 비보 경매에서 사들인 비급으로 익혔다') },
-  { n: '왕부의 은밀한 경매', hint: '황족의 집사가 여는 자리', at: '도성 왕부의 별채', host: '왕부의 집사', item: '전대 검성의 패검', price: 60000, rival: '다른 왕부의 집사', why: '빚이 산더미인 왕야 하나가 선대에게 받은 보물을 몰래 판다고 했다. 이름난 칼 한 자루가 나온다는 말에 초대장이 손에서 손으로 넘어갔다.', got: P => { if ((P.weapon || 0) < 2) P.weapon = 2; I().addFame(P, 300); } },
+  { n: '장날의 골동 경매', hint: '고을 객주가 여는 경매', at: '고을 객주의 뒷마당', host: '객주 주인', item: '이름 모를 고수의 검보 한 권', price: 60, rival: '고을 무관의 관주', why: '고을 객주가 망한 표국의 짐을 넘겨받아 장날에 경매를 연다고 했다. 짐 속에 검보가 한 권 섞여 있다는 말이 돌았다.', got: (P, rob) => I().giveArt(P, '이류', null, rob ? '빼앗은 검보로 익혔다' : '경매에서 사들인 검보로 익혔다') },
+  { n: '흑점의 밤 경매', hint: '흑점이 여는 밤 경매', at: '흑점 지하', host: '흑점 대행수', item: '상품 영약 한 알', price: 600, rival: '흑도 방주의 대리인', why: '흑점이 석 달에 한 번 여는 밤 경매에 이름이 올랐다. 이번 물건 가운데 어느 문파 약방에서 빠져나온 영약이 있다고 한다.', got: P => I().givePill(P, '상품') },
+  { n: '세가의 비보 경매', hint: '몰락한 세가의 비보를 파는 자리', at: '성도의 큰 장원', host: '몰락한 세가의 늙은 총관', item: '몰락한 세가의 가전 비급', price: 6000, rival: '다른 세가의 소가주', why: '빚에 몰려 문을 닫는 세가가 대대로 지켜 온 비고를 연다고 했다. 비급 한 권이 걸렸다는 말에 이름난 집안들이 사람을 보냈다.', got: (P, rob) => I().giveArt(P, '상승', null, rob ? '빼앗은 세가의 비급으로 익혔다' : '세가의 비보 경매에서 사들인 비급으로 익혔다') },
+  { n: '왕부의 은밀한 경매', hint: '황족의 집사가 여는 자리', at: '도성 왕부의 별채', host: '왕부의 집사', item: '전대 검성의 패검', price: 60000, rival: '다른 왕부의 집사', why: '빚이 산더미인 왕야 하나가 선대에게 받은 보물을 몰래 판다고 했다. 이름난 칼 한 자루가 나온다는 말에 초대장이 손에서 손으로 넘어갔다.', got: P => { if ((P.weapon || 0) < 2) P.weapon = 2; I().say(P, '칼집에서 반 치만 뽑아도 서늘한 기운이 손목을 타고 올랐다. 전대 검성의 패검이다.', 'big'); I().addFame(P, 300); } },
 ];
 function* auction(P, t) {
   const i = I(), A = AUCTION[t], mo = P.month, fake = P.R() < 0.3;
@@ -265,7 +265,7 @@ function* auction(P, t) {
   if (pk2 === '낙찰자를 뒤쫓는다') {
     i.say(P, `${i.J(rv.name, '이가')} 물건을 사 들고 나갔다. 성문 밖 어두운 길에서 앞을 막았다.`, 'act', mo);
     const r = yield* i.fightAsk(P, rv, '경매의 낙찰자', {}); if (!P.alive) return;
-    if (r && r.win) { if (fake) i.say(P, `빼앗은 「${A.item}」${i.J(A.item, '은는').slice(-1)} 가짜였다. 경매장이 처음부터 짠 판이었다.`, 'ng', mo); else { A.got(P); i.say(P, `「${A.item}」${i.J(A.item, '이가').slice(-1)} 내 손에 들어왔다.`, 'ok', mo); } i.addFame(P, 40 * (t + 1), 'infamy'); i.addHook(P, { k: '뒤탈', n: rv, due: P.year + 1 + Math.floor(P.R() * 2), why: `경매에서 산 물건을 빼앗긴 일`, kind: 'heist', tier: t }); }
+    if (r && r.win) { if (fake) i.say(P, `빼앗은 「${A.item}」${i.J(A.item, '은는').slice(-1)} 가짜였다. 경매장이 처음부터 짠 판이었다.`, 'ng', mo); else { i.say(P, `「${A.item}」${i.J(A.item, '이가').slice(-1)} 내 손에 들어왔다.`, 'ok', mo); A.got(P, true); } i.addFame(P, 40 * (t + 1), 'infamy'); i.addHook(P, { k: '뒤탈', n: rv, due: P.year + 1 + Math.floor(P.R() * 2), why: `경매에서 산 물건을 빼앗긴 일`, kind: 'heist', tier: t }); }
     return;
   }
   let bonus = 0;
