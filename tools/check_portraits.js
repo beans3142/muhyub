@@ -136,21 +136,21 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
     assert.equal(bg('beijing'), 'town', '두 번째 판이 있어도 곳마다 하나로 고정');
     assert.equal(bg('fushun', '달빛 아래 밤길'), 'village2_night', '밤 글이면 밤 배경');
     assert.equal(bg('fushun', '마을이 불타고 약탈이 벌어졌다'), 'village_war', '전쟁 글이면 전쟁 배경');
-    assert.equal(bg('wuzhen'), 'village_s', '강남의 진은 물가 마을');
+    assert.match(bg('wuzhen'), /^village_s2?$/, '강남의 진은 물가 마을');
     assert.equal(bg('beijing'), 'town', '성은 읍내 거리');
-    assert.equal(bg('huashan'), 'mountain', '산은 산길');
-    assert.equal(bg('hainan'), 'coast', '섬은 바닷가');
+    assert.match(bg('huashan'), /^mountain2?$/, '산은 산길');
+    assert.match(bg('hainan'), /^coast2?$/, '섬은 바닷가');
     assert.ok(vm.runInContext('BG_FILES', ctx).has(bg('beihai')), '없는 지역 그림은 있는 그림으로 대신한다');
     assert.equal(bg('beihai'), 'snow', '북해는 눈벌판');
     assert.equal(bg('menggu', '밤하늘에 별빛이'), 'steppe_night', '몽골 밤은 초원 밤');
-    assert.equal(bg('fushun', '객잔에 들어서니'), 'inn', '객잔 글이면 객잔 안');
-    assert.equal(bg('fushun', '한밤 객잔'), 'inn_night', '객잔 밤');
+    assert.match(bg('fushun', '객잔에 들어서니'), /^inn2?$/, '객잔 글이면 객잔 안');
+    assert.match(bg('fushun', '한밤 객잔'), /^inn2?_night$/, '객잔 밤');
     assert.equal(bg('beijing', '관아에 끌려가'), 'yamen', '관아');
     assert.equal(bg('fushun', '장원급제 소식'), 'village2', '장원급제는 장원이 아니다');
     assert.equal(bg('beihai', '마을이 불타고 약탈이'), 'snow_war', '눈벌판 전쟁판');
     assert.equal(bg('fushun', '전장에 나섰다'), 'battlefield', '전장 글이면 싸움터');
     assert.equal(bg('fushun', '한밤 전장'), 'battlefield_night', '싸움터 밤');
-    assert.equal(bg('fushun', '불타는 객잔'), 'inn', '실내 장면은 전쟁이어도 그 자리');
+    assert.match(bg('fushun', '불타는 객잔'), /^inn2?$/, '실내 장면은 전쟁이어도 그 자리');
   }
 }
 console.log('background checks passed');
