@@ -3370,9 +3370,12 @@ function threadFoe(P, th) {
   if (!th.foe) { th.foe = makeNpc(P, '원수', [0, 1]); fleshOut(P, th.foe); if (n && n.alive === false && th.k === '복수') say(P, `${J(n.name, '을를')} 해친 자는 ${ESS(th.foe.name)}.`, 'thread'); }
   return th.foe;
 }
+// 실의 한 걸음을 지난 일로 적는다(「음모」: 단서를 쫓는다 — 뜻을 이뤘다 같은 표 말투 대신)
+const THREAD_PAST = { 묻는다: '물었다', 알아낸다: '알아냈다', 맞선다: '맞섰다', 따라붙는다: '따라붙었지만 떨쳐 냈다', 찾는다: '찾았다', 모은다: '모았다', 푼다: '풀었다', 싸운다: '싸워 이겼다', 마주한다: '마주했다', 쫓는다: '쫓았다', 이룬다: '이뤘다', 찾아간다: '찾아갔다', 밝힌다: '밝혔다', 넣는다: '넣었다', 듣는다: '들었다', 담판한다: '담판을 지었다', 넘는다: '넘었다', 올린다: '올렸다', 적응한다: '적응했다', 딛는다: '디뎠다', 만난다: '만났다' };
+function threadPast(t) { const m = String(t).match(/^(.*?)(\S+)$/); if (!m) return t; const v = THREAD_PAST[m[2]]; return v ? m[1] + v : t; }
 function* threadYear(P) {
   for (const th of P.threads.slice()) {
-    const T = G.EVENT_THREADS[th.k]; if (!T) continue;
+    const T = G.EVENT_THREADS[th.k]; if (!T) continue; if (P.plan === '폐관' && th.k !== '추격') continue; // 문을 건 해에는 실마리를 쫓으러 나가지 않는다(쫓아오는 자는 온다)
     if (P.R() >= T.p) continue;
     const step = T.steps[th.step], m = step.match(/^(.*)\((.+)\)$/);
     const txt = m ? m[1] : step, st = m ? m[2] : null;
@@ -3381,7 +3384,7 @@ function* threadYear(P) {
     else if (st) ok = check(P, st, 55).ok;
     const lead = th.from && !th.told ? `${agoText(P, th.y, th.m)} 「${th.from}」에서 생긴 실마리를 쫓았다. ` : ''; th.told = true;
     if (!ok) th.fails = (th.fails || 0) + 1;
-    say(P, `${lead}「${th.k}」: ${txt} — ${ok ? '뜻을 이뤘다' : th.fails >= 2 ? '이번에도 헛걸음이었다' : '실패했다'}.`, 'thread');
+    say(P, ok ? `${lead}「${th.k}」의 일로 ${threadPast(txt)}.` : `${lead}「${th.k}」의 일로 나섰지만 ${th.fails >= 2 ? '이번에도 헛걸음이었다' : '뜻대로 되지 않았다'}.`, 'thread');
     if (!P.alive) return;
     if (!ok && st === '싸움') { yield* applyFx(P, T.fail, th.foe || th.npc); P.threads.splice(P.threads.indexOf(th), 1); continue; }
     if (ok) { th.step++; th.fails = 0; }
