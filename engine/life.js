@@ -2733,6 +2733,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^wealth%([+-])(\d+)$/))) { const v = Math.round(P.wealth * +m[2] / 100) * (m[1] === '-' ? -1 : 1); P.wealth = Math.max(0, P.wealth + v); if (v) say(P, `${(q => q >= 50 ? '재산의 절반 넘게' : q >= 25 ? '재산의 사분의 일 넘게' : '재산의 일부')(Math.abs(+m[2]))}, ${money(Math.abs(v))}${v > 0 ? '이 늘었다' : '을 잃었다'}.`, v > 0 ? 'ok' : 'ng'); }
     else if ((m = e.match(/^align([+-])(\d+)$/))) P.align = clamp(P.align + (m[1] === '-' ? -1 : 1) * +m[2], -100, 100);
     else if ((m = e.match(/^real\+(\d+)$/))) P.real = Math.min(1000, P.real + +m[1] * mulOf(P, 'real'));
+    else if (e === 'rungup') rungUp(P); // 생업 관문을 넘었다
     else if ((m = e.match(/^mark:(\w+)$/))) { P.flags[m[1]] = { y: P.year, who: npc ? npc.name : null, role: npc ? npc.role : null }; } // 뒤에 이어질 일을 위한 표시(예: 돈으로 덮은 일)
     else if ((m = e.match(/^comp\+(\d+)$/))) { const c = LIFE.D && LIFE.D.compOf ? LIFE.D.compOf(P) : null; if (c) { c.bond += +m[1]; c.trust = (c.trust || 0) + +m[1]; } } // 동행에게 맡긴 일: 동행의 정과 믿음이 오른다
     else if ((m = e.match(/^bond([+-])(\d+)$/))) { if (npc) { meet(P, npc); npc.bond += m[1] === '-' ? -m[2] : Math.round(+m[2] * bondRate(P)); if (m[1] === '+') localHelp(P, npc, 1); } }
@@ -2941,7 +2942,7 @@ function* pathEvents(P) {
     const options = [], acts = [];
     if (P.member) { options.push([`${facDef(P.member.fid).n}에 남아 수련한다`, rankName(P)]); acts.push('stay'); }
     // 사문에 매인 제자(속가 아님)가 다른 길을 고르면 사문을 나온다. 남은 채로 서당에 다니거나 가게를 잇지 않는다(2026-12-02 QA)
-    const out = P.member && orgBound(P) ? `${J(facDef(P.member.fid).n, '을를')} 나와 ` : '';
+    /* 2026-12-03: 산채에서 자란 아이가 가업을 골라도 산채에 남아 통행세를 걷던 일 */ const out = P.member ? `${J(facDef(P.member.fid).n, '을를')} 나와 ` : '';
     if (home) { options.push([`${out}가업을 잇는다 (${home.n})`, '그동안 거든 숙련을 쓴다']); acts.push('home'); }
     options.push([`${out}다른 생업을 배운다`, '']); acts.push('other');
     if (!P.member) { options.push(['무림인으로 떠난다', '낭인으로 강호를 떠돈다']); acts.push('wander'); }
@@ -2951,7 +2952,7 @@ function* pathEvents(P) {
     const ch = yield { ask: '성인식', text: `열다섯, 성인식을 치렀다. 어떤 길을 가는가?`, options };
     say(P, '열다섯, 성인식을 치렀다.', 'path'); say(P, `▸ ${options[ch][0]}`, 'pick');
     const act = acts[ch];
-    if (out && act !== 'stay') { P.flags.leftSect = P.member.fid; say(P, `${J(facDef(P.member.fid).n, '을를')} 나왔다. 사부는 붙잡지 않았다. "칼만이 길은 아니다."`, 'big'); P.member = null; }
+    if (out && act !== 'stay') { P.flags.leftSect = P.member.fid; say(P, ['bandit', 'info', 'assassin', 'shadow'].includes(facDef(P.member.fid).lad) ? `${J(facDef(P.member.fid).n, '을를')} 나왔다. 붙잡는 사람도 있었지만 끝내 보내 주었다.` : `${J(facDef(P.member.fid).n, '을를')} 나왔다. 사부는 붙잡지 않았다. "칼만이 길은 아니다."`, 'big'); P.member = null; }
     if (act === 'stay') { P.plan = '무학 정진'; }
     else if (act === 'home') { setCareer(P, home.id, '가업을 이어 '); P.plan = P.arts.length ? '무공과 생업' : '생업 전념'; if (P.skill[home.id]) say(P, `그동안 거든 덕에 손에 익은 일이었다.`); }
     else if (act === 'other') {
@@ -3249,9 +3250,16 @@ function* careerPromote(P, force) {
   if (!force) {
     if (sk < fr.th[next]) return;
     if (P.R() >= (fr.gate[next] || 0)) return;
+    const gt = LIFE.TPL.filter(t => t.src === '생업관문' && t.need.to === next && tplOk(P, t));
+    if (gt.length) { yield* runTpl(P, wpick(P, gt, t => t.w || 10), P.month || 1 + Math.floor(P.R() * 12)); return; }
     if (next === fr.rungs - 1 && next !== 6) { if (sk < fr.apexSkill || P.R() >= fr.apexWin) return; }
     else if (!check(P, null, fr.dc[next] || 60, (sk - fr.th[next]) / 10, c.n).ok) return;
   }
+  rungUp(P);
+}
+// 생업에서 한 단 오른다(조용한 승급과 관문 사건의 rungup 효과가 같이 쓴다)
+function rungUp(P) {
+  const c = careerDef(P.career); if (!c) return; const next = P.rung + 1; if (next >= careerFrame(c).rungs) return;
   P.rung = next; P.flags['rung_' + c.id] = next;
   say(P, `${c.n} 일에서 한 단 올랐다: <b>${c.lad[next]}</b>.`, next >= 3 ? 'big' : 'ok');
   if (next >= 4) { addFame(P, next === 4 ? 20000 : 200000); P.events.push(`${P.age}세에 ${J(c.lad[next], '이가')} 되었다`); }
@@ -7333,7 +7341,7 @@ LIFE.init = function () {
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
   LIFE.TPL_KIN_DONE = false;
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
   // 여러 사건이 같은 선택지 객체를 나눠 쓴다(예: 공용 '지나친다'). 결과 이야기가 서로 덮이지 않게 사건마다 복사한다
   for (const t of LIFE.TPL) if (t && t.ch) { t.ch = t.ch.map(c => Object.assign({}, c)); t._nOrig = t.ch.length; }
   // 사실 조각 덧붙이기(data/factpatch.js): 자주 뜨는 사건에 보는 힘에 따른 단서와 그 단서로 열리는 선택지
