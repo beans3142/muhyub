@@ -201,7 +201,7 @@ E.memberOffers = function (P) {
       const x = yield* fightAsk(P, n, '서신을 노린 자', {}); if (P.alive && x.win) { P.merit += 8; addFame(P, 40); say(P, '서신을 지켜 냈다. 사문 어른이 고개를 끄덕였다.', 'ok', P.month); } }
     else say(P, `${ally.n}의 어른이 서신을 읽고 "${f.n}에 쓸 만한 아이가 있구나" 했다.`, 'ok', P.month);
   });
-  if (foe && P.realm >= 1 && P.age >= 13) add('quarrel', `${foe.n} 제자들과 시비가 붙었다`, `${f.n}의 체면이 걸렸다. 비무로 끝낼지는 상대 하기`, function* () {
+  if (foe && P.realm >= 1 && P.age >= 13 && !seniorOf(P)) add('quarrel', `${foe.n} 제자들과 시비가 붙었다`, `${f.n}의 체면이 걸렸다. 비무로 끝낼지는 상대 하기`, function* () {
     const n = makeNpc(P, `${foe.n}의 제자`, [-1, 1]); n.org = foe.n; n.fid = foe.id; n.home = foe.at;
     say(P, fresh(P, 'quarrel', [`장터에서 ${foe.n} 제자들이 ${f.n}의 이름을 비웃었다.`, `${foe.n}의 ${J(n.name, '이가')} 사문의 약초밭에 함부로 들어왔다.`, `객잔 자리를 두고 ${foe.n} 제자들과 언성이 높아졌다.`]), 'act', P.month);
     const x = yield* fightAsk(P, n, `${foe.n}의 제자`, { spar: foe.t === f.t });
@@ -214,12 +214,12 @@ E.memberOffers = function (P) {
     if (c.ok) { P.merit += 6; repAdd(P, ally.id, 6); const n = makeNpc(P, `${ally.n}의 사절`, [0, 1]); n.org = ally.n; n.fid = ally.id; n.home = ally.at; meet(P, n, '아는 사람'); n.bond = 15; say(P, `${ally.n} 사절단을 객당에 모셨다. ${J(n.name, '이가')} 떠나며 내 이름을 기억해 두겠다 했다.`, 'ok', P.month); }
     else say(P, '차를 따르다 손이 떨려 찻물을 쏟았다. 사절은 웃어넘겼지만 사부의 얼굴이 굳었다.', 'ng', P.month);
   });
-  add('library', f.lad === 'clan' ? '가문 서고 당번을 선다' : `${LIFE.archOf(f)} 당번을 선다`, '학식. 사문 무공의 옛 주석을 읽는다', function* () {
+  add('library', seniorOf(P) ? `${f.lad === 'clan' ? '가문 서고' : LIFE.archOf(f)}의 옛 주석을 살핀다` : f.lad === 'clan' ? '가문 서고 당번을 선다' : `${LIFE.archOf(f)} 당번을 선다`, '학식. 사문 무공의 옛 주석을 읽는다', function* () {
     yield* libraryDuty(P, f, foe);
   });
-  if (foe && P.realm >= 2 && (m.rank || 0) >= 1) add('trail', `사형을 따라 ${I().J(foe.t === '정' ? '사문의 적' : foe.n + '의 흔적', '을를')} 쫓는다`, '사문의 명. 진검', function* () {
+  if (foe && P.realm >= 2 && (m.rank || 0) >= 1) add('trail', `${seniorOf(P) ? '아랫사람들을 이끌고' : '사형을 따라'} ${I().J(foe.t === '정' ? '사문의 적' : foe.n + '의 흔적', '을를')} 쫓는다`, '사문의 명. 진검', function* () {
     const n = makeNpc(P, `${foe.n}의 무인`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
-    say(P, `사형 몇과 함께 ${J(foe.n, '이가')} 남긴 흔적을 쫓았다.`, 'act', P.month);
+    say(P, `${seniorOf(P) ? '아랫사람 몇을 이끌고' : '사형 몇과 함께'} ${J(foe.n, '이가')} 남긴 흔적을 쫓았다.`, 'act', P.month);
     const x = yield* fightAsk(P, n, `${foe.n}의 무인`, { lethal: true });
     if (P.alive && x.win) { P.merit += 12; addFame(P, 80); repAdd(P, foe.id, -6); }
   });

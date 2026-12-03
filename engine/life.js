@@ -4693,9 +4693,9 @@ function confessScene(P, n, ok) {
       sd.side && `"당신이 걷는 길이 무섭지 않다고는 못 하겠어요. 그래도 곁에 있을게요."`,
       '그날부터 정인이 되었다.')
     : lay(
-      sd.blood ? `${J(nm, '은는')} 내 손을 오래 보았다. "그 손에 묻은 피가… 무서워요."` : sd.side ? `"당신이 가는 길과 내가 가는 길은 달라요." 조용한 목소리였다.` : sd.status ? `"우리 집이 허락할 리 없어요. 서로 아프기만 할 거예요."` : n.bond < 40 ? `"아직 당신을 잘 몰라요." ${J(nm, '이가')} 곤란한 듯 웃었다.` : `"고마워요. 그런데 저는…" ${J(nm, '은는')} 끝내 말을 맺지 못했다.`,
+      sd.blood ? `${J(nm, '은는')} 내 손을 오래 보았다. "그 손에 묻은 피가… 무서워요."` : sd.side ? `"당신이 가는 길과 내가 가는 길은 달라요." 조용한 목소리였다.` : sd.status ? `"우리 집이 허락할 리 없어요. 서로 아프기만 할 거예요."` : n.bond < 40 ? (P.year - (n.since ?? P.year) >= 5 ? (n.confY ? `"그 말은 전에도 들었어요. 마음은 그대로예요." ${J(nm, '이가')} 미안한 얼굴로 고개를 저었다.` : `"오래 알았지만… 그런 마음은 아니에요." ${J(nm, '이가')} 눈을 피했다.`) : `"아직 당신을 잘 몰라요." ${J(nm, '이가')} 곤란한 듯 웃었다.`) : `"고마워요. 그런데 저는…" ${J(nm, '은는')} 끝내 말을 맺지 못했다.`,
       n.heart > 0.6 && '돌아서는 뒷모습이 떨리고 있었다.');
-  return [say1, say2];
+  n.confY = P.year; return [say1, say2];
 }
 function proposeGift(P) {
   const mom = familyOf(P).find(b => b.rels.includes('어머니'));
@@ -6104,6 +6104,7 @@ function* forceBizYear(P) {
   const ch = P.auto ? 0 : yield { ask: `${f.name}의 ${b.n}`, text: e.s, month: P.month, options: e.ch.map(o => [o.t, '']) };
   const o = e.ch[ch | 0] || e.ch[0];
   const ok = o.c === '싸움' ? P.R() < 0.5 + P.realm * 0.07 : o.c ? check(P, o.c, o.dc || 50, 0, b.n).ok : true;
+  say(P, e.s, 'act', P.month); // 무슨 일이었는지 기록에도 남긴다
   say(P, `▸ ${o.t}`, 'pick', P.month); say(P, ok || !o.badT ? o.okT : o.badT, ok ? 'ok' : 'ng', P.month);
   bizApply(P, ok ? o.ok : o.bad);
 }
