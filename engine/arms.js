@@ -6,16 +6,18 @@ const I = () => LIFE._in;
 const W = LIFE.W = {};
 
 // ---------- 갈래 ----------
-const GROUPS = ['검', '도', '창봉', '맨손', '암기'];
-const KIND_G = { 검: '검', 도: '도', 부: '도', 창: '창봉', 봉: '창봉', 편: '창봉', 권: '맨손', 장: '맨손', 각: '맨손', 조: '맨손', 지: '맨손', 퇴: '맨손', 암기: '암기' };
+// 2026-12-03 사용자: 이름을 매번 짓지 않게 「하급·중급·상급 + 검술·도술·창술·권술·각법·암기술」로 단계를 둔다
+const GROUPS = ['검', '도', '창', '권', '각', '암기'];
+const KIND_G = { 검: '검', 도: '도', 부: '도', 창: '창', 봉: '창', 편: '창', 권: '권', 장: '권', 조: '권', 지: '권', 각: '각', 퇴: '각', 암기: '암기' };
 const grp = k => KIND_G[k] || null;
 W.grp = grp; W.GROUPS = GROUPS;
-const LV = [[100, '입신'], [90, '달인'], [70, '숙달'], [50, '능숙'], [30, '쓸 만함'], [10, '손에 익음'], [0, '서툶']];
+const TIERS = [[85, '상급'], [60, '중급'], [30, '하급']];
+const LV = [[100, '입신'], ...TIERS, [0, '입문']];
 const lvName = v => LV.find(x => v >= x[0])[1];
 W.lvName = lvName;
 const CAP = [55, 70, 80, 90, 100, 100, 100, 100, 100];
-const handOf = g => g === '맨손' ? '맨손 솜씨가' : `${I().J(G_WORD[g], '을를')} 다루는 손이`;
-const G_WORD = { 검: '검', 도: '도', 창봉: '창봉', 맨손: '맨손 무예', 암기: '암기' };
+const G_WORD = { 검: '검술', 도: '도술', 창: '창술', 권: '권술', 각: '각법', 암기: '암기술' };
+const tierName = (t, g) => `${t} ${G_WORD[g]}`;
 
 // ---------- 공용 기초 무공 ----------
 const B = (n, k, my, eff, gr) => ({ n, k, g: '삼류', f: 'free', yy: null, my: [my], eff, gr, cost: '낮음', tech: 1, max: 12, o: 'fixed', role: '공격', basic: 1 });
@@ -39,25 +41,24 @@ const basics = () => W._b || (W._b = (G.ARTS || []).filter(a => a.basic));
 // ---------- 특성 ----------
 const M = (id, n, e, fx) => ({ id: 'w_' + id, n, e, fx, tier: '범품', c: '성정', w: 2 });
 const MINOR = [
-  M('sword', '검을 쥐면 편한 손', '검 병기술 성장 ×1.5', { wpn: { 검: 1.5 } }),
-  M('axe', '도끼질에 익은 어깨', '도 병기술 성장 ×1.5', { wpn: { 도: 1.5 } }),
-  M('pole', '긴 자루를 아는 몸', '창봉 병기술 성장 ×1.5', { wpn: { 창봉: 1.5 } }),
-  M('fist', '단단한 주먹', '맨손 병기술 성장 ×1.5', { wpn: { 맨손: 1.5 } }),
-  M('throw', '던지는 눈', '암기 병기술 성장 ×1.5', { wpn: { 암기: 1.5 } }),
-  M('clumsy', '병기에 둔한 손', '병기술 성장 ×0.7', { wpn: { 검: 0.7, 도: 0.7, 창봉: 0.7, 맨손: 0.7, 암기: 0.7 } }),
+  ...GROUPS.map(g => M('knack_' + g, `${G_WORD[g]} 소질`, `${G_WORD[g]} 성장 ×1.5`, { wpn: { [g]: 1.5 } })),
+  M('clumsy', '무기에 둔함', '모든 무기술 성장 ×0.7', { wpn: Object.fromEntries(GROUPS.map(g => [g, 0.7])) }),
 ];
 const A = (id, n, e, fx, how) => ({ id: 'w_' + id, n, e, fx, how, lose: '-', tier: '후천', c: '후천' });
-const MAD = { 검: '검치', 도: '도치', 창봉: '창치', 맨손: '권치', 암기: '암기광' };
-// 합일: 검·도는 engine/depth.js의 신검합일·인도합일(재능 특성이 합쳐지는 길)을 병기술로도 연다. 창·맨손은 engine/edge.js의 이름을 따른다
-const UNITY = { 검: '신검합일', 도: '인도합일', 창봉: '창인합일', 맨손: '권의일체' };
-const UNITY_E = { 검: '몸과 검이 하나가 되었다. 검이 팔의 끝이 아니라 몸의 일부다.', 도: '몸과 도가 하나가 되었다. 칼날의 무게가 더는 느껴지지 않는다.', 창봉: '몸과 창이 하나가 되었다. 자루 끝까지 내 손끝처럼 느껴진다.', 맨손: '주먹을 쥐는 일과 숨 쉬는 일이 다르지 않게 되었다.' };
-// 이미 있는 재능 특성도 병기술이 느는 속도에 실린다
-const OLD_TALENT = { 검재: ['검', 1.5], 도재: ['도', 1.5], 권재: ['맨손', 1.5], 창재: ['창봉', 1.5], 검심: ['검', 1.3], 도심: ['도', 1.3], 권심: ['맨손', 1.3], 창심: ['창봉', 1.3] };
+const MAD = Object.fromEntries(GROUPS.map(g => [g, `${G_WORD[g]} 외길`]));
+// 합일: 검·도는 engine/depth.js의 신검합일·인도합일(재능 특성이 합쳐지는 길)을 무기술로도 연다. 창·권은 engine/edge.js의 이름을 따른다
+const UNITY = { 검: '신검합일', 도: '인도합일', 창: '창인합일', 권: '권의일체' };
+const UNITY_E = { 검: '몸과 검이 하나가 되었다. 검이 팔의 끝이 아니라 몸의 일부다.', 도: '몸과 도가 하나가 되었다. 칼날의 무게가 더는 느껴지지 않는다.', 창: '몸과 창이 하나가 되었다. 자루 끝까지 내 손끝처럼 느껴진다.', 권: '주먹을 쥐는 일과 숨 쉬는 일이 다르지 않게 되었다.' };
+// 이미 있는 재능 특성도 무기술이 느는 속도에 실린다
+const OLD_TALENT = { 검재: ['검', 1.5], 도재: ['도', 1.5], 권재: ['권', 1.5], 창재: ['창', 1.5], 검심: ['검', 1.3], 도심: ['도', 1.3], 권심: ['권', 1.3], 창심: ['창', 1.3] };
+const TIER_CHECK = { 하급: 2, 중급: 4, 상급: 6 };
 const LIFE_T = [
-  ...GROUPS.map(g => A('mad_' + g, MAD[g], `${G_WORD[g]} 병기술 성장 ×1.3`, { wpn: { [g]: 1.3 } }, `${G_WORD[g]} 병기술 숙달(70) 이상으로 수련·폐관에 여덟 해`)),
-  A('hundred', '백병에 통함', '무학의 병기술 배율 +0.05', { wpnPlus: 0.05 }, '세 갈래 병기술이 숙달(70) 이상'),
-  A('unity_pole', '창인합일', '창과 몸의 경계가 사라졌다', { mastery: { 창: 2, 봉: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } }, '창봉 병기술 입신(100), 절정 이상, 깨달음 3단계 이상, 창치 또는 창재·창심'),
-  A('unity_fist', '권의일체', '주먹과 뜻이 하나다', { mastery: { 권: 2, 장: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } }, '맨손 병기술 입신(100), 절정 이상, 깨달음 3단계 이상, 권치 또는 권재·권심'),
+  // 하급·중급·상급 ○○술: 무기술 값이 30·60·85를 넘으면 붙고, 윗 단계가 붙으면 아랫 단계는 그 자리를 넘겨준다(group)
+  ...GROUPS.flatMap(g => TIERS.map(([v, t]) => Object.assign(A(`tier_${g}_${t}`, tierName(t, g), `${G_WORD[g]} ${v} 이상. 싸움 판정 +${TIER_CHECK[t]}`, { check: { 싸움: TIER_CHECK[t] } }, `${G_WORD[g]} ${v} 이상`), { group: 'wtier_' + g, good: 1 }))),
+  ...GROUPS.map(g => A('mad_' + g, MAD[g], `${G_WORD[g]} 성장 ×1.3`, { wpn: { [g]: 1.3 } }, `${G_WORD[g]} 70 이상으로 수련·폐관에 여덟 해`)),
+  A('hundred', '백병에 통함', '무학의 무기술 배율 +0.05', { wpnPlus: 0.05 }, '세 갈래 무기술이 70 이상'),
+  A('unity_pole', '창인합일', '창과 몸의 경계가 사라졌다', { mastery: { 창: 2, 봉: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } }, '창술 100(입신), 절정 이상, 깨달음 3단계 이상, 창술 외길 또는 창재·창심'),
+  A('unity_fist', '권의일체', '주먹과 뜻이 하나다', { mastery: { 권: 2, 장: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } }, '권술 100(입신), 절정 이상, 깨달음 3단계 이상, 권술 외길 또는 권재·권심'),
   A('heartsword', '심검', '뜻이 먼저 닿는 검', { mastery: { 검: 1 }, inner: { mul: 1.1 } }, '신검합일, 화경 이상, 깨달음 4단계 이상'),
 ];
 if (G.TRAITS_MINOR) for (const t of MINOR) if (!G.TRAITS_MINOR.some(x => x.n === t.n)) G.TRAITS_MINOR.push(t);
@@ -83,7 +84,11 @@ function raise(P, g, amt, quietly) {
   if (cur >= cap) return 0;
   const nv = Math.min(cap, cur + amt * Math.max(0.05, Math.pow(Math.max(0, 1 - cur / 110), 1.3)));
   w[g] = nv;
-  if (!quietly) for (const mk of [10, 30, 50, 70, 90, 100]) if (cur < mk && nv >= mk) I().say(P, `${handOf(g)} 「${lvName(nv)}」에 이르렀다.`, mk >= 70 ? 'big' : 'art');
+  for (const [mk, t] of TIERS.slice().reverse()) if (cur < mk && nv >= mk) {
+    const low = (P.traits || []).find(x => x.group === 'wtier_' + g);
+    if (low) I().loseTrait(P, low.n, false);
+    I().gainTrait(P, tierName(t, g), low ? `${G_WORD[g]} 솜씨가 한 단 올라` : `${G_WORD[g]}이 손에 붙어`);
+  }
   return nv - cur;
 }
 W.raise = raise;
@@ -106,10 +111,10 @@ W.year = function (P, cnt) {
   const { mainArt, hasTrait, gainTrait, say } = I();
   const w = wp(P);
   let slots = (cnt.수련 || 0) + (cnt.사문 || 0) * 0.5 + (cnt.폐관 || 0) * 0.85;
-  if (P.career === 'military' && !P.flags.quiet) { slots += (cnt.생업 || 0) * 0.5; if (!focusOf(P)) P.wpnFocus = '창봉'; }
+  if (P.career === 'military' && !P.flags.quiet) { slots += (cnt.생업 || 0) * 0.5; if (!focusOf(P)) P.wpnFocus = '창'; }
   if (P.career === 'hunter' && !P.flags.quiet && (cnt.생업 || 0)) raise(P, '암기', (cnt.생업 || 0) * 0.3 * 1.6, true);
   let g = focusOf(P);
-  if (!g && slots > 0) g = P.wpnFocus = '맨손';
+  if (!g && slots > 0) g = P.wpnFocus = '권';
   const apt = 0.6 + ((P.apt && P.apt.근골) || 50) / 100;
   const teacher = (P.bonds || []).some(b => b.alive && b.rels && b.rels.includes('스승') && !b.apart);
   const drilled = P.member && ['sect', 'clan', 'escort', 'gov', 'military'].includes(I().ladOf ? I().ladOf(P) : '');
@@ -131,7 +136,7 @@ W.year = function (P, cnt) {
 };
 
 // ---------- 기초 무공 고르기 ----------
-const HINT = [[/주먹|권법|맨손|발차기|발바닥/, '맨손'], [/창|봉|몽둥이|막대|장대/, '창봉'], [/검|칼끝|검술/, '검'], [/도|칼|식칼|도끼/, '도'], [/비수|돌팔매|던지/, '암기']];
+const HINT = [[/발차기|발길질|다리/, '각'], [/주먹|권법|맨손|발바닥/, '권'], [/창|봉|몽둥이|막대|장대/, '창'], [/검|칼끝|검술/, '검'], [/도|칼|식칼|도끼/, '도'], [/비수|돌팔매|던지/, '암기']];
 W.hintOf = function (s) { for (const [re, g] of HINT) if (re.test(s || '')) return g; return null; };
 // 무소속 삼류 무공: 공용 기초 무공만 나온다. 다 익혔으면 null
 W.basicFor = function (P, role) {
@@ -145,13 +150,13 @@ W.basicFor = function (P, role) {
   const want = hint || P.wpnFocus || bestGroup(P);
   const same = atk.filter(a => grp(a.k) === want);
   if (same.length) return pk(P, same);
-  return wpick(P, atk, a => ({ 검: 3, 도: 2, 창봉: 1.5, 맨손: 3, 암기: 0.5 })[grp(a.k)] || 1);
+  return wpick(P, atk, a => ({ 검: 3, 도: 2, 창: 1.5, 권: 2.5, 각: 1, 암기: 0.5 })[grp(a.k)] || 1);
 };
 // 기초 무공을 다 익혔거나 무공 대신 손을 다듬는 경우
 W.drill = function (P, g, amt, npc) {
-  g = g || focusOf(P) || '맨손'; if (!P.wpnFocus && !I().mainArt(P)) P.wpnFocus = g;
+  g = g || focusOf(P) || '권'; if (!P.wpnFocus && !I().mainArt(P)) P.wpnFocus = g;
   raise(P, g, amt, true);
-  I().say(P, `${npc && npc.name ? I().J(npc.name, '이가') + ' ' : ''}몇 수를 짚어 주었다. 무공 한 권을 통째로 배운 것은 아니지만 ${handOf(g)} 달라졌다.`, 'art');
+  I().say(P, `${npc && npc.name ? I().J(npc.name, '이가') + ' ' : ''}몇 수를 짚어 주었다. 무공 한 권을 통째로 배운 것은 아니지만 ${G_WORD[g]} 솜씨가 달라졌다.`, 'art');
 };
 
 // ---------- 사건 효과 art: 의 문 ----------
@@ -223,6 +228,6 @@ W.tplOk = function (P, t) {
 W.html = function (P, esc) {
   const rows = GROUPS.filter(g => val(P, g) >= 1).sort((a, b) => val(P, b) - val(P, a));
   const t = P.flags && P.flags.quiet ? `<div class="mut">강호와 연을 끊고 산 지 ${P.year - P.flags.quiet}해</div>` : '';
-  return `<div class="h5">병기술</div>${t}${rows.map(g => `<div class="artrow"><span>${esc(G_WORD[g])}</span><span class="mut">${lvName(val(P, g))}</span><span>${Math.floor(val(P, g))}</span></div>`).join('') || '<span class="mut">병기를 제대로 쥐어 본 적이 없다.</span>'}`;
+  return `<div class="h5">무기술</div>${t}${rows.map(g => `<div class="artrow"><span>${esc(G_WORD[g])}</span><span class="mut">${lvName(val(P, g))}</span><span>${Math.floor(val(P, g))}</span></div>`).join('') || '<span class="mut">무기를 제대로 쥐어 본 적이 없다.</span>'}`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);
