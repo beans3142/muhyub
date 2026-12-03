@@ -238,10 +238,10 @@ function currOf(P, f) {
   m.curr = defs.map(d => d.n); m.currF = f.id; m.cy = m.cy || 0;
   return m.curr;
 }
-T.curriculum = function (P) { const X = I(), m = P.member, f = m && X.facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad)) return null; return currOf(P, f).map(n => ({ n, done: P.arts.some(a => a.def.n === n) })); };
+T.curriculum = function (P) { const X = I(), m = P.member, f = m && X.facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad) || m.kind === '고용') return null; return currOf(P, f).map(n => ({ n, done: P.arts.some(a => a.def.n === n) })); };
 function* sectYear(P, cnt) {
   const X = I(), m = P.member, f = m && X.facDef(m.fid);
-  if (!f || !['sect', 'clan'].includes(f.lad) || m.kind === '객경' || P.age < 8) return;
+  if (!f || !['sect', 'clan'].includes(f.lad) || m.kind === '객경' || m.kind === '고용' || P.age < 8) return; /* 외성 무사·고용인에게는 사문 과정·영약·병기가 내려오지 않는다 */
   const training = (cnt.수련 || cnt.사문 || cnt.폐관 || 0) > 0 || ['무학 정진', '소속의 일', '사제와 함께'].includes(P.plan);
   if (!m.cls) m.cls = T.assessClass(P, f);
   const cls = m.cls, quick = apt(P, '오성') >= 72 ? 1 : apt(P, '오성') <= 37 ? -1 : 0, gap = Math.max(1, { 갑: 1, 을: 2, 병: 3 }[cls] - quick), pr = Math.min(3, Math.max(1, f.prestige || 1));
@@ -249,7 +249,7 @@ function* sectYear(P, cnt) {
   if (P.age >= 8 && P.age <= 35 && cls !== '병' && P.year - (m.pillY || 0) >= (cls === '갑' ? 2 : 4)) {
     m.pillY = P.year;
     const g = cls === '갑' ? (pr >= 3 ? (P.age >= 16 ? '상품' : '중품') : pr >= 2 ? '중품' : '하품') : (pr >= 3 ? '중품' : '하품');
-    X.say(P, `${f.n}에서 ${cls === '갑' ? '장로의 친전제자에게' : '삼대제자 가운데 눈에 띈 아이에게'} 내리는 영약을 받았다.`, 'muted');
+    X.say(P, `${f.n}에서 ${cls === '갑' ? '장로의 친전제자에게' : P.age >= 18 || (m.rank || 0) >= 2 ? '공을 쌓은 제자에게' : '삼대제자 가운데 눈에 띈 아이에게'} 내리는 영약을 받았다.`, 'muted');
     X.givePill(P, g);
   }
   // 반에 따른 병기: 갑은 열다섯에 사문의 병기, 을은 내문 이상이 되면
@@ -267,7 +267,7 @@ function* sectYear(P, cnt) {
     if (f.lad === 'sect') m.disc = CLASS_DISC.갑;
   }
   const curr = currOf(P, f);
-  const teacher = X.relPeople(P, ['스승']).find(b => b.alive && (b.fid === f.id || b.org === f.n)) || X.relPeople(P, ['스승']).find(b => b.alive);
+  const teacher = X.relPeople(P, ['스승']).find(b => b.alive && (b.fid === f.id || b.org === f.n)); /* 문파 밖 스승(어릴 적 떠돌이 무인 등)을 사문 사부로 세우지 않는다(2026-12-03 QA) */
   // 과정의 다음 무공: 두 해에 하나, 열린 등급과 경지 안에서
   if (training && P.year - (m.cy || 0) >= gap) {
     const acc = X.accessGrade(P) + (m.cls === '갑' ? 1 : 0), lim = Math.min(5, (X.COMMON_GRADE[P.realm] || 0) + (m.cls === '갑' ? 2 : 1));

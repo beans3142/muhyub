@@ -259,6 +259,7 @@ LIFE.friendTalk = function (P, f) {
   m.seenY = P.year; m.c.friend = (m.c.friend || 0) + 1;
   const pool = [];
   // 아이끼리는 아이의 말로(2026-12-03 QA: 열세 살 동무가 "밥은 먹고 다니냐")
+  if (P.age < 15 && f.age != null && f.age >= 18) { const kp = [`"밥은 잘 먹고 다니느냐? 키가 또 컸구나."`, `"다음 장날에 또 오마. 그때까지 내가 일러 준 것 연습해 둬라."`, `"네 나이 때 나는 더 말썽꾸러기였다."`].filter(x => x !== m.lastL); const l = pk(P, kp); m.lastL = l; return l; } /* 어른 벗이 아이에게 동무 말투를 쓰지 않는다 */
   if (P.age < 15) { const kp = [`"내일도 여기서 보자."`, `"우리 엄마가 너 저녁 먹고 가래."`, `"이거 너 주려고 아껴 뒀어."`, `"너희 집 감나무에 감 익었더라. 하나만 따 줘."`, `"이다음에 커서도 우리 같이 다니자."`].filter(x => x !== m.lastL); const l = pk(P, kp); m.lastL = l; return l; }
   if (gap >= 3) pool.push(`"${gap}년 만이다. 얼굴이 많이 상했구나."`, `"이게 얼마 만이냐. 연락 한 번 없더니."`);
   if ((P.hurt || 0) >= 1) pool.push(`"또 다쳤냐. 그러다 명대로 못 산다."`);

@@ -282,6 +282,9 @@ function lastWord(P, n) {
   let w = pk(P, (LAST[k][t] || LAST[k].plain));
   // 어려서 간 아이에게 "잘 살았다", "제일 멀리 간 사람"은 맞지 않는다(2026-12-03 QA: 한 살에 마마로 간 아이)
   if (P.age < 15 && (k === 'parent' || k === 'kin' || k === 'peer')) w = pk(P, (YOUNG[k] || {})[t] || YOUNG[k].plain);
+  // 서른 전에 자식을 앞세운 부모는 '잘 살았다'고 하지 않는다. 한자리에서 같은 말을 두 번 하지도 않는다
+  if (k === 'parent' && P.age < 30 && /잘 살았다|당당하게 살았다/.test(w)) w = pk(P, LAST.parent.warm.concat(LAST.parent.shy || []));
+  const said = P._lastSaid || (P._lastSaid = []); if (said.includes(w)) { const alt = Object.values(P.age < 15 && YOUNG[k] ? YOUNG[k] : LAST[k]).flat().filter(x => !said.includes(x) && !(k === 'parent' && P.age < 30 && /잘 살았다|당당하게 살았다/.test(x))); if (alt.length) w = pk(P, alt); } said.push(w);
   if (k === 'child') w = w.replace('아버지처럼', P.sex === 'f' ? '어머니처럼' : '아버지처럼');
   if (k === 'parent') w = w.replace('어미 아비', has(n, ['어머니']) ? '어미' : '아비');
   if (n.trips >= 3 && k === 'peer') w = pk(P, [`"${n.trips}번을 함께 넘겼다. 이번엔 혼자 가는구나."`, w]);
@@ -495,7 +498,10 @@ const WHISPER = [
 ];
 function* whisper(P, n) {
   const i = I(); P.flags.earN = (P.flags.earN || 0) + 1; if (P.flags.earN >= 3) i.addAch(P, '정보망');
-  const w = i.wpick(P, WHISPER.filter(x => x.k !== 'danger' || P.flags.earN >= 3), x => x.k === 'danger' ? 0.6 : 1);
+  const eK = P.flags.earK || (P.flags.earK = {}); /* 같은 귓속말이 해마다 되풀이되지 않게(2026-12-03 QA: 나루터 매복 소식이 세 해 내리) */
+  const pool = WHISPER.filter(x => (x.k !== 'danger' || P.flags.earN >= 3) && !(eK[x.k] != null && P.year - eK[x.k] < 5) && !(x.k === 'danger' && eK.danger != null));
+  if (!pool.length) return;
+  const w = i.wpick(P, pool, x => x.k === 'danger' ? 0.6 : 1); eK[w.k] = P.year;
   const f = w.k === 'bounty' ? i.makeNpc(P, pk(P, ['현상수배된 흉적', '쫓기는 강도', '이름난 인신매매범']), [0, 1], { martial: true }) : null;
   const v = Math.max(5, (f ? (f.realm || 1) : 1) * 15);
   yield* ask(P, '기루의 귓속말', w.s(P, n, f), n, w.o(f, v));
@@ -515,7 +521,7 @@ BE.year = function* (P) {
   // 돈으로 덮은 일은 소문이 되어 돌아온다(하면 좋을 것 10)
   { const f = P.flags.payoff; if (f && P.year > f.y && P.R() < 0.6) { P.flags.payoff = null; yield* payoffBack(P, f); return; } }
   // 기루·주루에서 쌓은 정이 소식으로 돌아온다(하면 좋을 것 11)
-  { const ear = P.bonds.find(b => b.alive && !b.captive && (b.bond || 0) >= 25 && /기녀|기루|점소이|객잔|주루|하오문|정보/.test((b.role || '') + ' ' + (b.job || ''))); if (ear && P.R() < 0.3) { yield* whisper(P, ear); return; } }
+  { const ear = P.bonds.find(b => b.alive && !b.captive && (b.bond || 0) >= 25 && /기녀|기루|점소이|객잔|주루/.test(b.role || '') && !(b.rels || []).some(r => ['스승', '아버지', '어머니', '제자'].includes(r))); /* 기루의 귓속말은 기루·객잔 사람만. 스승·부모는 아니다 */ if (ear && P.R() < 0.3) { yield* whisper(P, ear); return; } }
   // 다음을 기약하고 헤어진 동료가 두 해 넘게 지나 다시 찾아온다
   if (!P.comp) { const r = P.bonds.find(b => b.promise != null && b.alive && !b.captive && P.year - b.promise >= 2); if (r && P.R() < 0.4) { yield* reunion(P, r); return; } }
   if (P.R() > 0.38) return;

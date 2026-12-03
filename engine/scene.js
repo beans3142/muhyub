@@ -49,11 +49,11 @@ SC.duel = function* (P, n, opts, per) {
   if ((i.myMen(P) || 0) > 0 && !opts.spar) A.push(['수하를 불러 함께 친다', '머릿수로 누를 수 있을 것 같다', 'fore']);
   if (!opts.spar) A.push(['물러난다', '몸을 빼면 체면이 깎일 것 같다', 'fore']);
   const a = yield { ask: title, text: `${LIFE._in.J(per.txt, opts.spar ? '과와' : '이가')}${opts.spar ? ' 마주 섰다.' : ' 앞을 막았다.'}${LIFE.talk ? ' ' + LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : ''}${sense}${unaware ? '<div class="sense">상대는 아직 이쪽을 알아채지 못했다.</div>' : ''}`, who: n, options: A };
-  const pick = (A[a] || A[0])[0]; i.say(P, `▸ ${pick}`, 'pick');
+  const pick = (A[a] || A[0])[0]; { const lc = P.log[P.log.length - 1], ll = lc && lc.lines && lc.lines[lc.lines.length - 1]; if (!ll || ll.t !== `▸ ${pick}`) i.say(P, `▸ ${pick}`, 'pick'); } /* 숙명의 '정면으로 맞선다' 바로 뒤에 같은 줄이 두 번 찍히지 않게 */
   if (pick === '물러난다') { const r = i.check(P, '순발', 50, P.real / 60); if (r.ok) { i.say(P, '틈을 보아 몸을 뺐다.', 'muted'); return { win: false, retreat: true, outcome: '실패' }; } i.say(P, '물러나려 했지만 상대가 놓아주지 않았다.', 'ng'); m -= 0.5; }
   else if (/수를 읽는다/.test(pick)) { const r = i.check(P, '수읽기', 50, P.real / 50); if (r.ok) { m += 0.7; i.say(P, `몇 합을 흘려보내며 지켜보았다. ${i.pk(P, ['오른 어깨가 먼저 움직인다.', '세 번째 수 뒤에 숨을 고른다.', '왼발을 디딜 때 틈이 생긴다.'])}`, 'ok'); } else { m -= 0.3; i.say(P, '지켜보는 사이 상대가 먼저 몰아쳤다.', 'ng'); } }
   else if (/먼저 친다/.test(pick)) { m += 1.2; i.say(P, '상대가 고개를 돌리는 순간 먼저 파고들었다.', 'ok'); }
-  else if (/수하를/.test(pick)) { m += 0.9; i.say(P, `수하들이 사방을 막았다. 상대가 혼자 버텨야 한다.`, 'ok'); }
+  else if (/수하를/.test(pick)) { m += 0.9; i.say(P, i.pk(P, ['수하들이 사방을 막았다. 상대가 혼자 버텨야 한다.', '휘파람 한 번에 수하들이 뒤를 끊었다. 상대의 눈이 흔들렸다.', '수하 둘이 좌우로 붙고 하나가 뒤를 막았다. 달아날 길이 없어졌다.', '내가 앞을 막는 사이 수하들이 상대를 둥글게 에워쌌다.']), 'ok'); }
   // 2. 교전
   for (let round = 0; round < 2; round++) {
     m += roll(P, p0, m * 0.08) * (round === 0 ? 0.8 : 1);

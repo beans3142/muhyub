@@ -91,7 +91,8 @@ const KID = {
   plain: ['"어디 사는 아이냐?"', '"다부지게 생겼구나."', '"누구네 집 아이냐?"'],
 };
 function kidLine(P, n, c) {
-  const l = pk(P, KID[c.tone] || KID.plain), nm = n.name;
+  /* 열두 살이 넘으면 엄마를 찾거나 콧물을 닦으라는 말은 맞지 않는다 */
+  const pool = (KID[c.tone] || KID.plain).filter(x => P.age < 12 || !/엄마|길 잃었니|콧물|사탕|볼이 빨갛/.test(x)), l = pk(P, pool.length ? pool : ['"제법 다부지구나. 몇 살이냐?"', '"어린 나이에 혼자 다니느냐?"']), nm = n.name;
   return pk(P, [`${J(nm, '이가')} 허리를 숙여 눈높이를 맞췄다. ${l}`, `${J(nm, '은는')} 나를 내려다보았다. ${l}`, `${J(nm, '이가')} 걸음을 멈추고 말했다. ${l}`]);
 }
 
