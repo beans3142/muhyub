@@ -622,7 +622,7 @@ function bgOf(P, cur) {
   const alt = k + '2', v = BG_FILES.has(alt) && [...String(P.place || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 ? alt : k;
   if (night && BG_FILES.has(v + '_night')) return v + '_night';
   if (night && BG_FILES.has(k + '_night')) return k + '_night';
-  return BG_FILES.has(k) ? k : null;
+  return BG_FILES.has(v) ? v : BG_FILES.has(k) ? k : null;
 }
 const palCache = new Map();
 // 하층민 옷: 색을 바꾼 옷 위에 때 층을 얹는다(얼룩진 큰 반점 + 옷자락 아래로 갈수록 더러움 + 잔 얼룩). 그림마다 같은 무늬가 나오게 고정 난수
