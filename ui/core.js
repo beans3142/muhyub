@@ -343,6 +343,8 @@ function npcFaceCandidate(n, P) {
   // 아이의 옷차림은 역할의 형편을 따른다: 거지·고아·머슴 아이는 가난한 그림, 도련님·아가씨는 부잣집 그림
   const kidWb = /거지|가난|빈|고아|떠돌이|소매치기|머슴|하인|노비|업둥|동냥/.test(role) ? 0 : /도련님|공자|아가씨|부잣집|세가|귀한|규수/.test(role) ? 2 : hashStr(n.name || role) % 2;
   if (age >= 10 && age < 16 && n.fid && compatibleArt(`F_${n.fid}_0${sex}`, age, sex)) return `F_${n.fid}_0${sex}`;
+  // 정파 문파의 어린 제자는 키 색 수련복(K_sect_k…)
+  if (age >= 10 && age < 16 && n.fid && L.facDef(n.fid) && KID_SECT(L.facDef(n.fid)) && compatibleArt(`K_sect_k${sex}`, age, sex)) return `K_sect_k${sex}`;
   if (age < 16) return civArt(age, sex, kidWb);
   if (n.disguise) return civArt(age, sex, 1);
   if (n.fid) {
@@ -439,6 +441,9 @@ function npcFace0(n, P) {
   const famCareer = n.career && !/artist|troupe|thief/.test(n.career) ? n.career : null;
   const id = civilFamily ? careerArt(famCareer, sex) : npcFaceCandidate(n, P);
   if (compatibleArt(id, age, sex)) return id;
+  // 직업·계열 그림의 다른 나이 판(B31_s2 = 청년 표사, B27_s2 = 청년 의원, C15_s4 = 늙은 채주, art/roster_npc3.json)이 있으면 그것
+  const alt = id && /^[BC]\d\d$/.test(artFile(id)) && `${artFile(id)}_s${faceStage(age)}`;
+  if (alt && compatibleArt(alt, age, sex)) return alt;
   // 역할이 정한 그림(의원·훈장·표두 등)이 나이 한 단계만 어긋나면 그대로 쓴다. 평민 그림으로 바꾸면 직업이 사라진다
   const m0 = id && window.PORTRAIT_META && PORTRAIT_META[id];
   // (무인 그림 C·표사 B31·무관 B32는 나이 맞는 다른 무인 그림이 많으니 봐주지 않는다)

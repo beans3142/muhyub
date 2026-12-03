@@ -70,8 +70,8 @@ FACES = [
     ('el', 'f', 67, 'an old woman, 67: small, thin and hunched, deeply wrinkled narrow face, hooked nose, sunken mouth, thin white hair in a small tight bun with a wooden pin; sharp beady eyes, both hands on a staff'),
     ('hd', 'f', 57, 'a woman, 57: tall, gaunt and bony, high cheekbones, deep lines around the mouth, grey hair in a severe bun under the small crown, heavy brows, cold steady eyes; austere and stern, not pretty'),
     ('g3', 'm', 19, 'a man, 19: chubby and soft, round cheeks, small nose, small cheerful eyes, a little double chin, hair in a short messy topknot; friendly goofy smile'),
-    ('g2', 'm', 25, 'a man, 25: thin and pale, narrow fox-like face, slightly protruding teeth, sparse thin mustache, hair half-tied; watchful sly eyes, slouching a little'),
-    ('g3', 'm', 20, 'a man, 20: dark-skinned and muscular farm boy, wide face, thick lips, a flat nose, close-cropped hair with a small topknot, a scar on the chin; blunt honest expression'),
+    ('g2', 'm', 25, 'a man, 25: scrawny and pale, a narrow pointed fox-like face with hollow cheeks, clearly visible buck teeth, a weak chin, a sparse wispy mustache, short untidy hair in a small topknot; watchful sly squinting eyes, hunched slouch; plainly unattractive'),
+    ('g3', 'm', 20, 'a man, 20: an East Asian farm boy with deeply sunburnt tan skin, muscular and thick-necked, a wide flat face, thick lips, a flat nose, close-cropped hair with a small topknot, a scar on the chin; blunt honest expression'),
     ('g2', 'm', 31, 'a man, 31: average height, a long horse face, droopy eyelids, a big nose, a thin chin beard, hair in a topknot with a cloth band; bored impassive look'),
     ('k', 'm', 12, 'a boy, 12: skinny with knobby knees, a shaved head except a small tuft, big ears, a scab on the nose, gap-toothed grin'),
     ('k', 'f', 12, 'a girl, 12: small and plump, round face, two short pigtails, a runny-nosed sulky pout, a bandage on one knee'),
@@ -95,7 +95,20 @@ def rows():
                   'Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. ' + KEY)
         out.append({'id': pid, 'ko': f'정파 문파 {TIER_KO[tier]} {"여" if sex == "f" else "남"}' + (f' 얼굴{seen[k]}' if seen[k] > 1 else '') + ' · 키 색 무복(문파 색으로 칠함)',
                     'age': age, 'sex': 'female' if sex == 'f' else 'male', 'tier': tier, 'prompt': prompt})
+    for pid, sex, age, ko, desc in JOBS:
+        out.append({'id': pid, 'ko': ko, 'age': age, 'sex': 'female' if sex == 'f' else 'male',
+                    'prompt': HEAD + STYLE + PLAIN + f'Character ({"a woman" if sex == "f" else "a man"}): {desc}.'})
     return out
+
+
+# Job pictures at another age (<base>_s<stage>): ui/core.js npcFace0 uses them when the NPC's age stage
+# does not fit the base picture. Picked by the same frequency count (young escorts fell to a farmer picture,
+# old bandit chiefs to a generic old master, young medical-sect disciples to a wandering swordsman).
+JOBS = [
+    ('B31_s2', 'm', 24, '표사 남 청년', 'a young escort guard of an escort agency, a man, 24: wiry and sunburnt, a crooked nose, a short scruffy beard starting, short hair tied with a cloth band, alert squinting eyes; a short padded brown leather vest over a plain jacket, leg wraps, a small escort agency pennant tucked at his back, a broad saber at the hip'),
+    ('B27_s2', 'm', 26, '의원·약문 제자 남 청년', 'a young physician apprentice, a man, 26: thin with narrow shoulders, a long plain face, small round eyes, slightly uneven teeth, hair in a neat topknot under a small cloth cap; a plain grey-brown robe with sleeves tied back, an apron, a wooden medicine box on a strap, a bundle of dried herbs in one hand'),
+    ('C15_s4', 'm', 63, '녹림 채주 남 노년', 'an old greenwood bandit king, a man, 63: still huge and heavy but gone to fat, a wild grey-and-white beard, a bald scarred head, one cloudy blind eye, heavy brows; a worn tiger-skin vest over a dark jacket, iron armbands, a fur mantle, leaning on a giant two-handed axe'),
+]
 
 
 if __name__ == '__main__':

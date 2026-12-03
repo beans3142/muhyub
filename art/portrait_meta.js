@@ -1472,6 +1472,18 @@ window.PORTRAIT_META = {
   "age": 39,
   "sex": "m"
  },
+ "B31_s2": {
+  "age": 24,
+  "sex": "m"
+ },
+ "B27_s2": {
+  "age": 26,
+  "sex": "m"
+ },
+ "C15_s4": {
+  "age": 63,
+  "sex": "m"
+ },
  "P_fbA_3_ma": {
   "age": 45,
   "sex": "f"
