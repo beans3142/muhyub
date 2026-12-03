@@ -1,6 +1,7 @@
 // 대사 갈래 묶음 5: 같은 대사가 매번 똑같이 나오지 않도록 성정별 갈래를 둔다(engine/speech.js SP.vary).
 LIFE.LINEBOOK = LIFE.LINEBOOK || {};
-Object.assign(LIFE.LINEBOOK, {
+LIFE.addLines = LIFE.addLines || (o => { for (const [k, e] of Object.entries(o)) { const d = LIFE.LINEBOOK[k] || (LIFE.LINEBOOK[k] = {}); for (const [t, a] of Object.entries(e)) d[t] = [...new Set([...(d[t] || []), ...a])]; } });
+LIFE.addLines({
   '뽑히면 배는 안 곯는다.': {
     any: ['뽑히기만 하면 굶을 걱정은 없다.', '문파에 들면 하루 세 끼는 나온다.', '저 줄에 들어가면 적어도 밥은 먹는다.', '눈에 들기만 해라. 끼니 걱정은 끝이다.', '가서 서라. 뽑히면 배곯을 일은 없다.', '거기 가면 밥은 준다더라. 어서 가거라.'],
     warm: ['어서 가 봐라. 뽑히면 따신 밥이 매일 나온단다.', '가슴 펴고 서 있거라. 뽑히기만 하면 배곯는 날은 끝이다.'],

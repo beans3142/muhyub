@@ -1,6 +1,7 @@
 // 대사 갈래 묶음 3: 같은 대사가 매번 똑같이 나오지 않도록 성정별 갈래를 둔다(engine/speech.js SP.vary).
 LIFE.LINEBOOK = LIFE.LINEBOOK || {};
-Object.assign(LIFE.LINEBOOK, {
+LIFE.addLines = LIFE.addLines || (o => { for (const [k, e] of Object.entries(o)) { const d = LIFE.LINEBOOK[k] || (LIFE.LINEBOOK[k] = {}); for (const [t, a] of Object.entries(e)) d[t] = [...new Set([...(d[t] || []), ...a])]; } });
+LIFE.addLines({
   '계율당 순찰은 자시에 한 번이다.': {
     any: [
       '자시에 계율당 순찰이 한 바퀴 돈다. 그 전에 치우자.',
@@ -178,7 +179,7 @@ Object.assign(LIFE.LINEBOOK, {
     warm: ['여기 내가 제일 좋아하는 데야. 너한테만 알려 주는 거다. 아무한테도 말하지 마라.', '이제 여기는 우리 둘 자리다. 약속이야, 아무한테도 말하지 마라.'],
     tease: ['말하면 너랑 안 놀 거다. 여기는 우리 둘만 아는 데니까.', '여기 누구한테 말하면 혼난다. 알았지?'],
     proud: ['이런 데 찾은 건 나밖에 없다. 너니까 보여 주는 거야. 아무한테도 말하지 마라.'],
-    kid: ['쉿, 여기 우리 둘만 아는 데다. 손가락 걸어.', '여기는 비밀 기지야. 아무한테도 말하지 마라.', '딴 애들한테는 절대 말하지 마라. 우리 둘만 아는 데니까.']
+    kid: ['쉿, 여기 우리 둘만 아는 데다. 손가락 걸어.', '여기는 우리 둘만의 은신처야. 아무한테도 말하지 마라.', '딴 애들한테는 절대 말하지 마라. 우리 둘만 아는 데니까.']
   },
   '한 번만 얼굴을 보고 싶다고 하셨어요.': {
     any: [

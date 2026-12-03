@@ -1,6 +1,7 @@
 // 대사 갈래 묶음 4: 같은 대사가 매번 똑같이 나오지 않도록 성정별 갈래를 둔다(engine/speech.js SP.vary).
 LIFE.LINEBOOK = LIFE.LINEBOOK || {};
-Object.assign(LIFE.LINEBOOK, {
+LIFE.addLines = LIFE.addLines || (o => { for (const [k, e] of Object.entries(o)) { const d = LIFE.LINEBOOK[k] || (LIFE.LINEBOOK[k] = {}); for (const [t, a] of Object.entries(e)) d[t] = [...new Set([...(d[t] || []), ...a])]; } });
+LIFE.addLines({
   '호법을 서 줄 사람이 없다. 네가 서 주겠느냐.': {
     any: ['운공하는 동안 곁을 지켜 줄 사람이 없다. 네가 맡아 주겠느냐.', '오늘 밤 기를 돌려야 하는데 등 뒤가 비었다. 호법을 부탁해도 되겠느냐.', '혼자 운기하다 주화입마라도 들면 끝이다. 네가 옆에 앉아 주겠느냐.', '믿고 등을 맡길 사람이 너밖에 없다. 호법을 서라.', '한 시진이면 된다. 그동안 아무도 못 들어오게 지켜 주겠느냐.'],
     warm: ['너라면 마음 놓고 눈을 감을 수 있겠다. 호법 좀 서 줄 수 있겠느냐.', '다들 바빠서 부탁할 데가 없구나. 네가 곁에 있어 주면 든든하겠다.'],
