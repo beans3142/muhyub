@@ -6695,7 +6695,7 @@ function projectOffers(P) {
   if (!l.length) return [];
   const [k, x] = pk(P, l);
   return [{ n: `여러 해의 일: ${x.n}`, hint: `${x.yrs}년쯤 걸린다${x.cost ? `, 해마다 ${money(x.cost)}` : ''}. 해마다 조금씩 나아간다`, go: function* () {
-    P.project = { k, prog: 0, y: P.year, fail: 0 }; if (x.start) x.start(P);
+    P.project = { k, prog: 0, y: P.year, fail: 0 }; if (x.start) x.start(P); if (k === 'journey' && !['강호 유람', '협행·의뢰'].includes(P.plan)) P.plan = '강호 유람';
     say(P, `${x.n}을(를) 시작했다. 몇 해가 걸릴 것이다.`.replace('을(를)', J(x.n, '을를').slice(x.n.length)), 'big', P.month);
   } }];
 }
@@ -6704,6 +6704,7 @@ function* projectYear(P) {
   const x = PROJECTS[pj.k]; if (!x) { P.project = null; return; }
   if (x.cost) { if (P.wealth < x.cost) { say(P, `돈이 모자라 ${J(x.n, '이가')} 한 해 멈췄다.`, 'muted'); return; } P.wealth -= x.cost; }
   if (x.each) x.each(P);
+  if (pj.k === 'journey' && !['강호 유람', '협행·의뢰'].includes(P.plan) && !(P.flags.roamUntil > P.year)) { pj.idle = (pj.idle || 0) + 1; if (pj.idle >= 3) { P.project = null; P.projectEndY = P.year; say(P, `세 해 동안 길에 오르지 못했다. 「${x.n}」${J(x.n, '은는').slice(x.n.length)} 접었다.`, 'muted'); } return; } // 집에 머문 해에 새 고을에 닿는 모순(2026-12-03 QA)
   if (pj.k === 'journey' && orgBound(P)) { say(P, `「${x.n}」 사문에 묶인 몸이라 올해는 산문을 나서지 못했다.`, 'muted'); return; }
   // 폐관 중에는 사람을 만나야 하는 일(아이 기르기·제자 시연·손님)은 한 해 쉰다. 혼자 하는 대목만 적는다(2026-12-03 QA: 폐관 중에 아이에게 마보를 세웠다)
   const shut = P.plan === '폐관' || P.closed, solo = shut ? x.lines.filter(l => !/제자|사람|손님|찾아|아이|함께|데리고|시연/.test(l)) : x.lines;
