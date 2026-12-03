@@ -183,6 +183,8 @@ function* cutYear(P) {
 function* outlawYear(P) {
   const i = I(), J = i.J, yrs = P.year - P.flags.gongjeok;
   if (P.age < 16) return;
+  // 현경 이상을 쫓을 추살대는 없다. 방은 붙어 있어도 찾아오는 이가 없다(2026-12-03 QA: 생사경이 추살령을 피해 변방으로 달아났다)
+  if (P.realm >= 7) { if (P.R() < 0.15) i.say(P, `${i.atText(P)}에도 무림맹의 방은 붙어 있다. 그러나 방을 들고 나를 찾아오는 이는 이제 없다.`, 'muted'); return; }
   if (P.flags.warnedY === P.year) { if (P.R() < 0.5) i.say(P, '전갈 덕에 추격대가 지나가는 길을 피했다.', 'muted'); return; }
   if (P.R() < 0.35) {
     const text = `${i.atText(P)}에도 추살령이 닿았다. 무림맹의 방이 관문과 객잔마다 붙고, 정파 무인들이 고을 어귀를 지킨다. ${yrs >= 3 ? '공적이 된 지 여러 해, 현상금은 해마다 올랐다.' : ''}`;

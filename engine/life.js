@@ -1887,7 +1887,7 @@ function* bigProposal(P) {
   const v = pk(P, VENTURES), scam = P.R() < 0.35;
   const amt = Math.round(P.wealth * (0.06 + P.R() * 0.09) / 100) * 100;
   const n = makeNpc(P, v.who, [-3, -2]); n.cunning = 40 + Math.floor(P.R() * 51); n.age = 38 + Math.floor(P.R() * 20);
-  const text = [`${atText(P)}의 객잔 별채로 ${J(n.name, '이가')} 찾아왔다. ${v.who}라 했다. 비단옷에 시종 둘을 데리고 왔다.`,
+  const text = [`${atText(P)}의 객잔 별채로 ${J(n.name, '이가')} 찾아왔다. ${J(v.who, '이라')} 했다. 비단옷에 시종 둘을 데리고 왔다.`,
     `"${v.n}입니다. ${v.what}." 탁자 위에 두꺼운 장부를 펼쳐 놓았다.`, `"어르신 몫으로 ${money(amt)}을 받고, 세 해 안에 두 배 넘게 돌려 드리겠습니다."`].join(' ');
   const opts = [['출자한다', money(amt)], ['장부를 꼼꼼히 읽어 본다', '지략. 진짜인지 가려낸다'], ['돌려보낸다', '']];
   const ch = yield { ask: '큰 장사의 제안', text, who: n, month: P.month, options: opts };
@@ -3148,7 +3148,7 @@ function trainYear(P, cnt) {
   // 노화(1단계 2-2): 55세부터 해마다 2%. 내공이 깊으면 늦게 시작하고 느리게 빠진다
   // 9-57: 마흔다섯부터 빠지고, 해가 갈수록 빨리 빠진다. 절정부터만 내공이 늦춘다(oldAge)
   const oaS = oldAge(P);
-  if (oaS >= 45 && !P.flags.rejuv) { const k = Math.min(0.12, 0.015 * Math.exp(0.04 * (oaS - 45))); for (const s of ['근력', '순발', '지속', '체력']) P.st[s] *= 1 - k; }
+  if (oaS >= 45) { const k = Math.min(0.12, 0.015 * Math.exp(0.04 * (oaS - 45))); for (const s of ['근력', '순발', '지속', '체력']) P.st[s] *= 1 - k; }
   // 내공(1단계 4장): 운기 칸이 있을 때만
   // 19단계 2-2: 숨만 쉬어도 내공이 쌓이는 몸(breath). 운기 칸이 없으면 breath × 0.4칸, 있으면 그 칸에 breath를 곱한다
   // 단전이 깨진 몸에는 내공이 쌓이지 않는다. 어디서 기운이 들어와도(약·전수·숨) 그달에 흩어진다
@@ -3220,6 +3220,19 @@ function trainYear(P, cnt) {
         addFame(P, [0, 0, 0, 0, 20000, 100000, 500000, 2000000, 5000000][P.realm] || 0);
         if (P.realm === 4 && !P.epithet) makeEpithet(P, 'realm');
         if (P.realm === 7) { const others = P.bonds.filter(x => x.alive && x.realm >= 7).length; say(P, others ? `이제 천하제일을 다투는 사람이 ${['', '둘', '셋'][others] || '여럿'}이다. 그 가운데 하나가 나다.` : '지금 천하에 나를 넘는 사람이 없다. 사람들이 나를 천하제일인이라 부르기 시작했다.', 'big'); }
+        // 생사경: 전인미답·등봉조극의 자리. 세상이 아는지에 따라 반응이 갈린다(2026-12-03 사용자: 전인미답 같은 표현)
+        if (P.realm === 8) {
+          const seen = !(P.flags.hidden || P.plan === '폐관');
+          say(P, pk(P, [
+            '<b>전인미답(前人未踏)</b> — 앞선 누구도 밟아 보지 못한 땅에 발을 디뎠다. 살고 죽는 것의 경계가 눈앞에서 걷혔다.',
+            '<b>등봉조극(登峰造極)</b> — 무(武)라는 산의 꼭대기에 섰다. 고개를 들어도 더 오를 곳이 보이지 않는다.',
+            '삶과 죽음이 한 호흡 안에 들었다. 옛이야기 속에만 있는 줄 알았던 자리, <b>전인미답</b>의 경지다.',
+          ]) + ' ' + (seen ? pk(P, [
+            '강호에 <b>고금제일인(古今第一人)</b>이라는 말이 돌기 시작했다. 산 아래까지 와서 절만 하고 돌아가는 이들이 생겼다.',
+            '천 년에 하나 날까 말까 한 사람이라고들 했다. 이름난 문파의 장문인들이 먼저 사람을 보내 인사를 청했다.',
+            '사람들은 이제 나를 사람이 아니라 <b>살아 있는 전설</b>이라 부른다. 칼을 쥔 이들이 내 이름 앞에서 목소리를 낮춘다.',
+          ]) : '아는 사람은 아무도 없다. 문밖의 산은 어제와 같았다.'), 'big');
+        }
         realmTraits(P);
         if (P.realm === 3) revealTraits(P, '재능');
       } else if (r.fum || P.R() < 0.03 * (mulOf(P, 'deviate') - 1)) {
@@ -3461,12 +3474,13 @@ function mortality(P) {
   if (P.deathWin && P.age >= P.deathWin[0] && P.age <= P.deathWin[1] && P.realm < 4 && P.R() < 0.04) { die(P, '타고난 절맥이 터져 세상을 떠났다', 'vein'); return; }
   // 9-57: 절정 아래는 그 시대 사람의 수명을 따른다. 쉰을 넘으면 늙음·병·상처의 위험이 해마다 곱으로 늘어난다.
   // 절정부터는 깊은 내공이 늙음을 조금 늦춘다(oldAge). 반로환동이면 늙음이 멎는다
-  const oa = oldAge(P), ageF = P.flags.rejuv ? 1 : oa > 50 ? Math.exp(0.07 * (oa - 50)) : 1;
+  // 반로환동은 늙음을 서른 해 되돌릴 뿐 멈추지는 않는다(2026-12-03 QA: 반로환동한 생사경이 400살 상한까지 죽지 않았다)
+  const oa = oldAge(P), ageF = oa > 50 ? Math.exp(0.07 * (oa - 50)) : 1;
   const sick = (oa >= 50 && P.realm < 4 ? Math.max(SICK[P.realm], 0.7) : SICK[P.realm]) * (hasTrait(P, '병약') ? 2 : 1), poor = P.wealth < 10 ? 1.4 : P.wealth >= 1000 ? 0.7 : 1;
   // 한 해 앓는 병: 보이게 적고, 그해 죽을 확률을 올린다
   let q = 0.006 * sick * poor;
   if (P.age >= 10 && P.R() < Math.min(0.7, 0.07 * sick * poor * ageF)) { const ill = pk(P, ILLS); P.illYear = ill; say(P, `${J(ill, '을를')} 앓아 한 철을 누워 지냈다.`, 'ng'); q += Math.min(0.5, 0.05 * poor * ageF); P.flags.illSurvive = 1; }
-  if (!P.flags.rejuv) q += 0.012 * Math.exp(0.09 * (oa - 50));
+  q += 0.012 * Math.exp(0.09 * (oa - 50));
   const wf = Math.sqrt(ageF);
   // 위중한 상처는 다친 해와 이듬해에 목숨을 노린다. 그 뒤로는 요양 중이라도 위험이 크게 줄어든다
   { const fresh = (P.wounds || []).some(w => w.lv >= 3 && P.year - w.y <= 1); if (P.hurt === 3) q += (fresh ? 0.12 : 0.02) * WOUND[P.realm] * wf; else if (P.hurt === 2) q += 0.01 * WOUND[P.realm] * wf; }
@@ -3489,7 +3503,8 @@ function oldAge(P) {
   const tr = fxAll(P, 'life').concat(fxAll(P, 'aging')).reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0);
   // 초절정부터 늙음이 느려진다. 절정은 아직 제 나이를 따른다
   const deep = P.realm >= 5 ? [0, 0, 0, 0, 0, 10, 25, 50, 100][P.realm] + Math.min(15, effQi(P) / 20) : 0;
-  return P.age - deep - tr;
+  // 늦추는 몫에 상한: 특성·영약은 서른 해까지, 경지·반로환동까지 합쳐 백열 해까지(2026-12-03 QA: 생사경이 324세까지 살아 같은 해가 수백 번 이어졌다)
+  return P.age - Math.min(110, deep + Math.max(-30, Math.min(30, tr)) + (P.flags.rejuv ? 30 : 0));
 }
 LIFE.oldAge = oldAge;
 // 회복(12단계 보강): 가만히 두면 더디다. 요양 방침이면 두세 배 빠르고, 몸을 쓰는 방침(수련·유람·협행·의뢰)이면 더디고 가끔 도진다
@@ -4407,7 +4422,8 @@ function loot(P, n, scale = 1, why) {
   if (P.R() < 0.05 * scale * (1 + lv * 0.4)) { giveArt(P, GRADES[Math.min(5, COMMON_GRADE[lv] || 0)], null, `${n.name}의 품에서 나온 비급으로 익혔다`); got.push('비급'); }
   if (!P.flags.armor && P.R() < 0.05 * scale * (1 + lv * 0.3)) { P.flags.armor = true; got.push(lv >= 4 ? '금사로 엮은 호신의' : '가죽 호신갑'); }
   if (got.length) { say(P, `${why || `쓰러진 ${n.name}의 품을 뒤졌다.`} ${J(got.join(', '), '을를')} 챙겼다.`, 'ok'); addAch(P, '전리품'); }
-  if (pill) keepPill(P, pill, `${n.name}의 품`, `그날 밤 환약의 향을 맡아 보았다. ${gradeN(pill)} 영약이었다. ${n.name}${J(n.name, '이가').slice(-1)} 목숨처럼 지니던 것이었다. 기름종이로 다시 싸서 품에 넣었다.`);
+  // 이미 품에 영약이 있으면 향을 맡아 보는 장면은 되풀이하지 않는다(2026-12-03 QA: 한 생에 같은 줄이 서른아홉 번)
+  if (pill) keepPill(P, pill, `${n.name}의 품`, (P.pills || []).length ? '' : `그날 밤 환약의 향을 맡아 보았다. ${gradeN(pill)} 영약이었다. ${n.name}${J(n.name, '이가').slice(-1)} 목숨처럼 지니던 것이었다. 기름종이로 다시 싸서 품에 넣었다.`);
 }
 function sackForce(P, name, men, avgRealm) {
   const coin = Math.round(men * (20 + avgRealm * avgRealm * 40) * (0.6 + P.R() * 0.8)); // 24단계: 세력을 꺾으면 곳간이 통째로 넘어온다
