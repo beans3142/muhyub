@@ -323,7 +323,7 @@ const ksectTier = (role, age) => /장문|가주|교주|방주|맹주|궁주|곡�
   : /이대제자/.test(role) ? 'g2' : /삼대제자/.test(role) ? 'g3' : age < 21 ? 'g3' : age < 35 ? 'g2' : age < 55 ? 'g1' : age < 75 ? 'el' : 'ts';
 // 엔진이 소속을 붙이지 않은 같은 문파 사람(같은 소속의 동료·동문·사형·수련을 맡은 윗사람)은 주인공의 소속으로 본다.
 // 전에는 소속 없는 사람으로 쳐서 문파 동료 대부분이 청년 평민 그림(A14)으로 나왔다
-const PEER_ROLE = /같은 소속|같은 항렬|동문|수련을 맡은 윗사람|^대?사형|^대?사저|^사제|^사매|^사숙|^사백/;
+const PEER_ROLE = /같은 소속|같은 항렬|동문|수련을 맡은 윗사람|^동료$|사형|사저|사제|사매|사숙|사백/;
 const withFid = (n, P) => n && !n.fid && P && P.member && P.member.fid && PEER_ROLE.test(n.role || '') ? Object.assign({}, n, { fid: P.member.fid }) : n;
 // 문파 NPC 키 색 무복(K_sect_…)은 얼굴·머리·피부를 고른 뒤 맨 앞에 그 문파 색 팔레트를 붙인다(SECT_PAL, 없으면 흰 옷에 남색)
 function npcFace(n, P) {
@@ -410,7 +410,7 @@ function rawPortrait(P) {
   return compatibleArt(id, P.age, P.sex) ? id : civArt(P.age, P.sex, P._wb ?? 1);
 }
 // 나이가 없는 상대는 역할 이름으로 어림한다. 전에는 모두 28세로 쳐서 훈장·집안 어른·표두가 스물두 살 그림으로 나왔다
-const OLD_ROLE = /노인|노파|노승|늙은|할아범|할미|할머니|할아버지|원로|태상/;
+const OLD_ROLE = /노인|노파|노승|늙은|할아범|할미|할머니|할아버지|원로|태상|영감/;
 const ELDER_ROLE = /훈장|어른|이야기꾼|의원|장로|관주|사부|스승|족장|촌장|지주|부호|고리대금|전주|주인|표두|국주|두목|채주|우두머리|수령|방주|문주|장문|가주|맹주|교주|현령|대인|나리|과부|어머니|아버지|어미|아비|부모/;
 const YOUNG_ROLE = /규수|아가씨|낭자|소저|공자|도련님|사매|사제|견습|새내기|막내/;
 function npcAge(n, P) {

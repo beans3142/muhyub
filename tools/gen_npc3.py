@@ -50,8 +50,8 @@ OUTFIT = {
            'a formal ankle-length robe with a square rank badge on the chest (badge in the same blue, slightly lighter), a broad sash, wide-ish sleeves, trousers and boots, a sword at the hip; hands clasped behind the back'),
     'el': ('an elder (장로) of an orthodox martial sect',
            'a long ankle-length elder robe with wide sleeves over an inner robe, a broad sash, loose trousers, holding a plain wooden staff or a horsetail whisk'),
-    'ts': ('a grand elder (태상장로) of an orthodox martial sect, very old, long retired from sect affairs, a hermit in the back mountain',
-           'a worn, simple ankle-length robe with very wide sleeves, a thin loose sash, straw sandals; holding a gnarled walking stick; no weapon'),
+    'ts': ('a grand elder (태상장로) of an orthodox martial sect: the most senior elder, ranked above all the elders, very old but a great master with commanding presence; clearly a high-ranking sect figure, not an ordinary old villager',
+           'the most formal elder dress of the sect, grander than an ordinary elder: a layered ankle-length robe with very wide sleeves and a high collar, a long sleeveless outer mantle over it reaching the ankles, a broad sash with a small jade sect token hanging from it, cloth boots; holding a horsetail whisk; standing upright despite age, calm overwhelming aura'),
     'hd': ('the head (장문인) of an orthodox martial sect, with strong presence and dignity',
            'a grand layered ankle-length robe with very wide sleeves and a high collar, a broad sash with one thin gold ornament, a fine sword at the hip, a small metal hair crown'),
 }
@@ -77,8 +77,8 @@ FACES = [
     ('k', 'f', 12, 'a girl, 12: small and plump, round face, two short pigtails, a runny-nosed sulky pout, a bandage on one knee'),
     ('dg', 'm', 50, 'a man, 50: heavy-set with a round belly, a fleshy face, double chin, a thin trimmed mustache, small calculating eyes, hair in a neat topknot with a pin; composed businesslike look'),
     ('dg', 'f', 49, 'a woman, 49: medium build, a square plain face, thin lips pressed together, faint crow\'s feet, greying hair in a neat bun with a plain pin; brisk efficient look'),
-    ('ts', 'm', 82, 'a very old man, 82: tiny and frail, skin and bones, long thin white beard down to the waist, long white eyebrows hanging over the eyes, mostly bald, deeply bent back; serene blank expression'),
-    ('ts', 'f', 80, 'a very old woman, 80: tiny and bent, a face like a dried apple, thin white hair in a wisp of a bun, toothless smile, cloudy half-closed eyes'),
+    ('ts', 'm', 82, 'a very old man, 82: thin and wiry, long thin white beard down to the waist, long white eyebrows hanging over deep-set piercing eyes, mostly bald with a small white topknot, deep wrinkles, sunken cheeks; serene but awe-inspiring expression'),
+    ('ts', 'f', 80, 'a very old woman, 80: small and thin, a deeply wrinkled face, sunken mouth, thin white hair in a high tight bun with a jade pin, heavy-lidded eyes that are sharp and knowing; serene, faintly stern expression'),
     ('el', 'm', 63, 'an old man, 63: tall and gaunt, a long narrow face, hawk nose, grey hair in a tight topknot, a thin grey goatee, deep vertical frown lines; severe disapproving eyes, holding a plain wooden staff'),
     ('g1', 'm', 39, 'a man, 39: burly and bear-like, a big round face, a full short black beard, a scar across one cheek, thick neck; loud cheerful expression, hands on the hips'),
 ]
