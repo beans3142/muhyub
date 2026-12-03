@@ -338,13 +338,13 @@ function artReq(P, def) {
   const rq = def.req || {}, gi = gIdx(def.g), why = [];
   if (rq.realm && REALMS.indexOf(rq.realm) > P.realm) why.push(`${rq.realm} 이상의 경지`);
   for (const [k, v] of Object.entries(rq)) if (k !== 'realm' && k !== 'align' && STAT_BRANCH[k] && baseOf(P, k) < v) why.push(`${J(k, '이가')} 더 받쳐 주는 몸`);
-  if (rq.align != null && P.align > +rq.align) why.push('독한 마음(성향이 사도 쪽이어야 한다)');
+  if (rq.align != null && P.align > +rq.align) why.push('사도에 가까운 독한 마음');
   const wit = P.apt.오성 + fxAll(P, 'check').reduce((a, c) => a + (c.오성 || c.깨달음 || 0), 0);
   if (wit < WIT_NEED[gi]) why.push('신(神)이 받쳐 주지 않아 이치가 덜 들어온다');
   const q = qn(P);
-  if (def.yy === '음' && q.yy > 25) why.push('음한 기운(지금 내공은 양기 쪽이라 몸이 밀어낸다)');
-  if (def.yy === '양' && q.yy < -25) why.push('양강한 기운(지금 내공은 음기 쪽이라 몸이 밀어낸다)');
-  if (isDemonArt(def) && q.jeong >= 60) why.push('마기를 받아들일 단전(맑은 기운이 마공을 밀어낸다)');
+  if (def.yy === '음' && q.yy > 25) why.push('음한 기운. 지금 내공은 양기 쪽이다');
+  if (def.yy === '양' && q.yy < -25) why.push('양강한 기운. 지금 내공은 음기 쪽이다');
+  if (isDemonArt(def) && q.jeong >= 60) why.push('마기를 받아들일 단전. 지금은 맑은 기운이 마공을 막는다');
   return why.length ? why : null;
 }
 LIFE.artReq = artReq;
@@ -362,7 +362,7 @@ function learn(P, def, how) {
   for (const b of P.arts) if (b.def.nx && b.def.nx.includes(def.n) && s12(b) >= 10) a.sung = artMax(def) * (s12(b) * 0.4 / Math.max(1, gIdx(def.g) - gIdx(b.def.g))) / 12;
   P.arts.push(a);
   say(P, `「${def.n}」(${def.g} ${def.k})${J(def.n, '을를').slice(-1)} ${how || '익히기 시작했다'}.`, 'art');
-  if (a.lock) say(P, `다만 몸이 이 무공을 밀어낸다. 필요한 것: ${a.lock.join(', ')}.`, 'muted');
+  if (a.lock) say(P, `다만 몸이 이 무공을 밀어낸다(${a.lock.join(', ')}).`, 'muted');
   else if (soft) say(P, `「${def.n}」${J(def.n, '은는').slice(-1)} 그릇이 아직 모자라 익히는 데 오래 걸리고, 반성(半成)에서 더 오르지 못할 것이다(${soft.join(', ')}).`, 'muted');
   // 마공은 구결을 읽는 것부터 몸에 남는다(2026-12-03 사용자 지적: 마공을 배웠는데 안 배운 것과 다름없다)
   // 재정립(무협 공통: 마공 심법을 익히면 쌓은 내공을 마기로 물들이거나 흩고 단전을 다시 세운다). 정파에 매인 몸이면서 마음이 정파 쪽이면 구결만 품고 돌리지 않는다
@@ -2890,7 +2890,7 @@ function bookYear(P, cnt) {
   if (!P.books || !P.books.length || !study) return;
   const b = P.books.slice().sort((x, y) => (x.dc - x.tries * 5) - (y.dc - y.tries * 5))[0];
   const lock = artReq(P, b.def);
-  if (lock && lock.some(w => HARD_REQ.test(w))) { if (!b.noted || P.year - b.noted >= 5) { b.noted = P.year; say(P, `『${b.def.n}』을 다시 펼쳤다. 아직 그릇이 모자라 뜻이 들어오지 않는다(${lock[0]}).`, 'muted'); } return; }
+  if (lock && lock.some(w => HARD_REQ.test(w))) { if (!b.noted || P.year - b.noted >= 8) { b.noted = P.year; say(P, `『${b.def.n}』을 다시 펼쳤다. 아직 그릇이 모자라 뜻이 들어오지 않는다(${lock[0]}).`, 'muted'); } return; }
   b.tries++;
   const r = check(P, '학식', Math.max(25, b.dc - b.tries * 5), cnt.글공부 ? 10 : 0);
   if (r.ok) { P.books.splice(P.books.indexOf(b), 1); learn(P, b.def, b.tries > 1 ? `${b.tries}해를 붙들고 있던 비급을 마침내 풀어 익히기 시작했다` : '품고 있던 비급을 풀어 익히기 시작했다'); }
@@ -2906,7 +2906,7 @@ const PILL_NATURE = [
   { k: '청기', w: 2, t: '맑은 청기가 머릿속까지 씻어 내렸다.', fx: q => { q.jeong = Math.min(100, q.jeong + 8); } },
   { k: '독기', w: 1, t: '쓰고 탁한 독기가 섞여 있었다. 속이 뒤집혔다가 가라앉았다.', fx: q => { q.ma = Math.min(100, q.ma + 6); } },
 ];
-function pillNature(P, g) { const l = g === '내단' ? PILL_NATURE.filter(x => ['양기', '극양', '독기', '음기'].includes(x.k)) : g === '극품' || g === '상품' ? PILL_NATURE.filter(x => x.k !== '독기') : PILL_NATURE; return wpick(P, l, x => x.w); }
+function pillNature(P, g, fid) { let l = g === '내단' ? PILL_NATURE.filter(x => ['양기', '극양', '독기', '음기'].includes(x.k)) : g === '극품' || g === '상품' ? PILL_NATURE.filter(x => x.k !== '독기') : PILL_NATURE; if (fid && LIFE.ARTS_BY_F && LIFE.ARTS_BY_F[fid]) { const yy = LIFE.ARTS_BY_F[fid].reduce((a, x) => a + (x.yy === '양' ? 1 : x.yy === '음' ? -1 : 0), 0), bad = yy > 0 ? ['음기', '한기'] : yy < 0 ? ['양기', '극양'] : ['음기', '한기', '양기', '극양']; const l2 = l.filter(x => !bad.includes(x.k) && x.k !== '독기'); if (l2.length) l = l2; } /* 문파가 내리는 약은 그 문파 무공의 결을 따른다(2026-12-03 QA: 양강한 무공을 가르치는 문파가 음기 약을 내려 제 무공을 막았다) */ return wpick(P, l, x => x.w); }
 // 영약(2026-12-03 사용자): 최하급~최상급 다섯 등급으로 나누고 효과를 키운다. 먹는 것 자체는 탈이 없고, 실패는 「욕심을 부려 본다」에만 있다.
 // 경지가 약이 노리는 자리보다 높으면 약효가 줄고, 같은 이름의 약을 두 번 먹으면 몸이 알아 거의 받지 않는다. 문파가 내리는 약은 그 문파의 이름을 단다
 const PILL_BASE = { 최하품: 8, 하품: 15, 중품: 30, 상품: 60, 극품: 120, 내단: 80 };
@@ -2938,7 +2938,7 @@ function absorbPill(P, qi, capaK) {
 const pillNote = w => w.ate ? ' 전에 먹어 본 약이다. 몸이 이미 알아 약효가 거의 들지 않는다.' : w.gap >= 2 ? ' 지금 내 경지에는 약효가 크게 못 미친다.' : w.gap === 1 ? ' 지금 경지에는 약효가 조금 덜 든다.' : '';
 const pillAmount = qi => qi >= 60 ? '단전이 넘칠 듯 차올랐다' : qi >= 25 ? '단전이 묵직해졌다' : qi >= 10 ? '단전에 기운이 고였다' : '단전이 조금 따뜻해졌다';
 function* eatPill(P, g, o = {}) {
-  const name = o.name || pillName(P, g, o.fid), nat = pillNature(P, g), hurt = P.hurt > 0, w = pillWorth(P, g, name), over = pillOver(P.realm, g);
+  const name = o.name || pillName(P, g, o.fid), nat = pillNature(P, g, o.fid), hurt = P.hurt > 0, w = pillWorth(P, g, name), over = pillOver(P.realm, g);
   if (P.auto || P.age < 12) { givePill(P, g, nat, null, { name }); return; }
   const dc = 40 + (PILL_TIER[g] ?? 2) * 8 + Math.max(0, over) * 15, V = LIFE.V;
   const opts = [
@@ -3002,7 +3002,7 @@ function* pillStashYear(P) {
 }
 function givePill(P, g, nat0, how, o = {}) { P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; if (LIFE.V) LIFE.V.latent(P, ['pill'], true);
   const name = o.name || pillName(P, g, o.fid), w = pillWorth(P, g, name), over = pillOver(P.realm, g); pillMark(P, name);
-  const nat = nat0 || pillNature(P, g), q = w.qi * pillSafeK(over);
+  const nat = nat0 || pillNature(P, g, o.fid), q = w.qi * pillSafeK(over);
   const eatT = how || (g === '내단' ? '내단을 삼켰다.' : `「${name}」(${pillGN(g)} 영약)을 먹었다.`);
   absorbPill(P, q, 0.25);
   say(P, `${eatT} ${nat.t}${pillNote(w)} ${over >= 1 ? '그릇에 비해 센 기운이라 받는 만큼만 받았다. ' : ''}${pillAmount(q)}.`, 'big');
@@ -4987,7 +4987,7 @@ function* bondStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
     // 해마다 같은 줄이 반복되지 않게: 열 가지 장면 가운데 하나, 그것도 절반만 적는다
     const away = T.fid != null && (!P.member || P.member.fid !== T.fid); // 사문을 떠났으면 곁에서 가르칠 수 없다
     if (!away && LIFE.TI && LIFE.TI.weaker(P, T) && !(T.tk && T.tk.yielded) && P.R() < 0.4) { yield* LIFE.TI.seniorAsk(P, T, '스승'); if (!P.alive) return; } // 스승보다 강해졌는데 스승이 짚는다
-    else if (P.R() < 0.5) { const ls = !away && LIFE.lesson && P.R() < 0.6 ? LIFE.lesson(P, T) : null; say(P, ls || fill(pk(P, (away ? TEACH_AWAY : TEACH_LINES).filter(x => (P.age >= 16 || !/술/.test(x)) && (!/칼|검로/.test(x) || ['검', '도'].includes(((mainArt(P) || {}).def || {}).k)))), T.name, ''), 'bond', P.month); }
+    else if (P.R() < 0.5 && !(away && P.flags.tAwayY > P.year - 3) && (!away || (P.flags.tAwayY = P.year))) { const ls = !away && LIFE.lesson && P.R() < 0.6 ? LIFE.lesson(P, T) : null; say(P, ls || fill(pk(P, (away ? TEACH_AWAY : TEACH_LINES).filter(x => (P.age >= 16 || !/술/.test(x)) && (!/칼|검로/.test(x) || ['검', '도'].includes(((mainArt(P) || {}).def || {}).k)))), T.name, ''), 'bond', P.month); }
     if (T.bond >= 30 && !T.taught1) { T.taught1 = 1; giveArt(P, GRADES[Math.min(5, COMMON_GRADE[T.realm] || 0)], T, `스승 ${T.name}에게서 전수받았다`); }
     if (T.bond >= 85 && T.realm > P.realm && !T.taught2) { T.taught2 = 1; giveArt(P, GRADES[Math.min(5, (COMMON_GRADE[T.realm] || 0) + 1)], T, `스승 ${T.name}의 비전으로 받았다`); addAch(P, '비전을 잇다'); }
   }
