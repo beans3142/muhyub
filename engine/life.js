@@ -2314,6 +2314,9 @@ function dueFollowUps(P) { const l = (P.followUps || []).filter(f => f.y <= P.ye
 const monIn = (m, [a, b]) => a <= b ? m >= a && m <= b : m >= a || m <= b;
 const monLen = ([a, b]) => a <= b ? b - a + 1 : 12 - a + b + 1;
 // 본문이 철을 말하는 사건(눈·장마·가뭄·명절). 데이터의 need.mon이 없을 때 init이 붙인다. 집안일의 mo 목록도 철로 바꾼다
+/* 본문에 철이 박힌 사건은 그 철에만 나온다(2026-12-04 QA: 2월에 「여름밤 모깃불 곁에」) */
+const SEASON_TXT = [[/여름밤|모깃불|삼복|땡볕|장맛비|장마철|한여름/, [6, 8]], [/한겨울|함박눈|눈발|섣달|고드름|눈 덮인|설날/, [12, 2]], [/단풍|한가위|추석|추수/, [9, 10]], [/단오/, [5, 5]], [/정월|대보름/, [1, 2]], [/진달래|모내기|꽃이 핀|꽃이 흐드러/, [3, 5]]];
+function seasonOfText(s) { const x = SEASON_TXT.find(([re]) => re.test(String(s || ''))); return x ? x[1] : null; }
 const SEASON_MON = { lf_child_fall: [6, 8], qy_spring: [12, 2], k_stream: [4, 6], k_kite: [1, 2], k_rain: [5, 8], k_beast: [10, 2], k_monk: [5, 8], c_farm_famine: [5, 9], b_village: [10, 1], m_escort_storm: [11, 2], p_sick_season: [11, 2], r_festival: [1, 1], ob_clan_ancestor_manual: [6, 8], ob_escort_rain_bridge: [6, 8], ob_beggar_rich_kindness: [11, 1], w3_flood_ship: [6, 8], s3_new_year: [1, 1], s3_dragon_boat: [5, 5], s3_mid_autumn: [8, 9], p12_pawn: [10, 12], p12_rice: [5, 9], p13_yang_frost: [12, 2], sc_v_water: [5, 8], sc_t_child: [12, 2], ag_ev_vigor: [5, 5], al_dano: [5, 5], al_flood: [6, 8], lf_parent_death: [3, 5] };
 function tplOk(P, t) {
   if (t.need && t.need.mon && P.month && !monIn(P.month, t.need.mon)) return false; // 철이 있는 일(참외 서리는 여름, 추수는 가을). [11, 2]처럼 해를 넘기는 철도 된다
@@ -2572,7 +2575,7 @@ const TRAIT_BLOCK = [
   ['경계선 지능', /속임수|계략|꾀를|머리를 써|셈을 |이간|암호|함정을 판|거짓 (소문|정보)|판을 짠/],
 ];
 LIFE.traitBlocked = (P, txt) => TRAIT_BLOCK.some(([n, re]) => re.test(String(txt || '')) && hasTrait(P, n));
-function* runTpl(P, t, month, extra = {}) {
+function* runTpl(P, t, month, extra = {}) { P._oathN = null;
   fillP = P;
   if (LIFE.onTpl) LIFE.onTpl(P, t);
   if (t.mo && t.mo.length && !t.mo.includes(month)) month = t.mo[Math.floor(P.R() * t.mo.length)]; // 철이 정해진 일(모내기는 오뉴월, 추수는 가을)
@@ -2684,7 +2687,7 @@ function* runTpl(P, t, month, extra = {}) {
     if (mine) { allyNpc = npc; npc = makeNpc(P, c.foe, [0, 0]); per = perceive(P, npc); }
     meet(P, npc);
     if (/떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men && P.R() < 0.7) { npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15)); if (!npc.org && RE_BANDIT.test(npc.role) && P.era && P.era.banditF) npc.org = P.era.banditF; }
-    const r = yield* fightAsk(P, npc, t.n, { sit: c._sit || t._sit, pMul: abPen, lethal: (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n), spar: /비무|대회|도장/.test(t.n) });
+    const r = yield* fightAsk(P, npc, t.n, { deferOath: true, sit: c._sit || t._sit, pMul: abPen, lethal: (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n), spar: /비무|대회|도장/.test(t.n) });
     if (r.retreat) return;
     stage = r.outcome; margin = { 대승: 25, 승: 10, 신승: 2, 패: -10, 대패: -25 }[r.stage] ?? null;
     if (npc && npc.rivalSect) { if (r.win) { P.merit += 8; say(P, `${npc.org} 사람을 꺾어 사문의 체면을 세웠다.`, 'ok'); } else P.merit = Math.max(0, P.merit - 5); }
@@ -2724,6 +2727,7 @@ function* runTpl(P, t, month, extra = {}) {
     const tws = t.tw.map(n => [n, G.EVENT_TWISTS[n]]).filter(([k, x]) => x && x.when.includes(stage) && !(npc && (npc.age || 30) < 25 && ['개방 장로', '숨은 고수'].includes(k))); // 아이·젊은이가 장로나 숨은 고수일 수는 없다
     if (tws.length) { const [n, x] = pk(P, tws); say(P, fill(x.s, npc ? npc.name : '그', at), 'big', month); P.fxWhy = n; yield* applyFx(P, x.eff, npc, t); P.fxWhy = null; }
   }
+  if (P._oathN) { const o = P._oathN; P._oathN = null; if (P.alive) yield* oath(P, o); }
   if (t.src === '기연' && !passed) { if (LIFE.T) LIFE.T.kiyonReveal(P); P.kiyon++; addAch(P, '기연'); if (P.kiyon >= 3) addAch(P, '세 번의 기연'); }
   if (npc && P.bonds.includes(npc)) { npc.log.push(`${P.age}세 · ${t.n}`); npc.met = P.year; know(P, npc); }
 }
@@ -2877,7 +2881,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^merit([+-])(\d+)$/))) P.merit += (m[1] === '-' ? -1 : 1) * +m[2];
     else if ((m = e.match(/^rumor:(.+)$/))) { const ks = Object.keys(G.RUMORS); const kind = m[1] === 'any' ? wpick(P, ks, k => GRADE_W[G.RUMORS[k].grade || '흔함']) : m[1]; if (G.RUMORS[kind] && !(P.rumorSeen[kind] > P.year - RUMOR_GAP[G.RUMORS[kind].grade || '흔함'])) { const R0 = G.RUMORS[kind]; P.rumorSeen[kind] = P.year; const cand = placesInRange(P, R0.where); const pl = cand.length ? pk(P, cand)[0] : P.place; const mo = Math.min(12, (P.month || 1) + 1 + Math.floor(P.R() * 3)); P.rumorQueue.push({ kind, place: pl, month: mo, until: P.year * 12 + mo + RUMOR_LIFE[R0.grade || '흔함'] }); } }
     else if (e.startsWith('qiNature:')) { const q = qn(P), k = e.split(':')[1]; if (k === 'yin') q.yy = clamp(q.yy - 5, -100, 100); if (k === 'yang') q.yy = clamp(q.yy + 5, -100, 100); if (k === 'pure') q.jeong = Math.min(100, q.jeong + 5); if (k === 'demon') q.ma = Math.min(100, q.ma + 5); }
-    else if ((m = e.match(/^title(-?):(.+)$/))) { if (LIFE.V) { if (m[1]) LIFE.V.endTitle(P, m[2]); else { LIFE.V.addTitle(P, m[2], (G.PLACES2[P.place] || {}).n, { event: true, kid: P.age < 15 }); say(P, `이제 사람들이 나를 「${m[2]}」${P.age < 15 ? '라 부른다' : '이라 부른다'}.`, 'big'); } } }
+    else if ((m = e.match(/^title(-?):(.+)$/))) { if (LIFE.V) { if (m[1]) LIFE.V.endTitle(P, m[2]); else { LIFE.V.addTitle(P, m[2], (G.PLACES2[P.place] || {}).n, { event: true, kid: P.age < 15 }); say(P, `이제 사람들이 나를 ${J('「' + m[2] + '」', '이라')} 부른다.`, 'big'); } } }
     else if (e === 'heal') { P.wounds = []; P.hurt = 0; P.poison = 0; }
     else if (e === 'move') moveTo(P, nearPlace(P, RANGE_DIST[rangeLevel(P)] > 200 ? 160 : RANGE_DIST[rangeLevel(P)]));
     else if (LIFE.F && LIFE.F.fx(P, e, npc, t)) {}
@@ -4137,7 +4141,7 @@ function* fightAsk(P, n, title, opts = {}) {
     if (c3 === 0) { meet(P, n, '수하'); gainMen(P, Math.ceil(n.men * 0.4), `${J(n.name, '과와')} 그 무리 가운데`); }
     else { addFame(P, 40); P.align = clamp(P.align + 3, -100, 100); }
   } else if (r.win && n.men && P.auto && P.R() < 0.4) { meet(P, n, '수하'); gainMen(P, Math.ceil(n.men * 0.4)); }
-  if (r.win && !n.men && !opts.spar) yield* oath(P, n);
+  if (r.win && !n.men && !opts.spar) { if (opts.deferOath) P._oathN = n; else yield* oath(P, n); } /* 사건 속 싸움은 결과 이야기를 다 들려준 뒤에 맹세를 받는다 */
   return r;
 }
 
@@ -6058,6 +6062,7 @@ function memberOffers(P) {
 // 이긴 상대가 충성을 맹세할 수 있다(사용자 검토 2026-11-25)
 function* oath(P, n) {
   if (!n || n.men || !n.alive || n.rels.includes('수하') || n.legend) return;
+  if (P.age < 15 || (n.age || 30) < 15) return; /* 아이들 싸움 끝에 목숨을 거두지 말라는 맹세는 없다(2026-12-04 QA: 여덟 살 골목대장이 무릎을 꿇었다) */
   const p = 0.12 + Math.max(stageOf(P.fame), stageOf(P.infamy)) * 0.05 + (P.apt.풍모 - 50) / 300 + (P.realm - n.realm) * 0.04;
   if (P.R() >= p) return;
   const text = `${J(n.name, '이가')} 무릎을 꿇었다. "목숨을 거두지 않으신다면 평생 모시겠습니다." 충성을 맹세한다.`;
@@ -7572,7 +7577,7 @@ LIFE.init = function () {
     const pairs = Object.values(twin).filter(l => l.length > 1).concat(SAME_STORY), byId = new Map(careerTpl.map(t => [t.id, t]));
     for (const l of pairs) for (const id of l) { const t = byId.get(id); if (!t) continue; const no = l.filter(x => x !== id).map(x => '!did:' + x).join('&'); t.need = Object.assign({}, t.need, { cond: t.need.cond ? t.need.cond + '&' + no : no }); } }
   // 사실 조각 덧붙이기(data/factpatch.js): 자주 뜨는 사건에 보는 힘에 따른 단서와 그 단서로 열리는 선택지
-  for (const t of LIFE.TPL) { if (t.need && t.need.mon) continue; const m = SEASON_MON[t.id] || (t.mo && t.mo.length ? [t.mo[0], t.mo[t.mo.length - 1]] : null); if (m) t.need = Object.assign({}, t.need, { mon: m }); }
+  for (const t of LIFE.TPL) { if (t.need && t.need.mon) continue; const m = SEASON_MON[t.id] || (t.mo && t.mo.length ? [t.mo[0], t.mo[t.mo.length - 1]] : null) || seasonOfText(t.s); if (m) t.need = Object.assign({}, t.need, { mon: m }); }
   for (const [id, o] of Object.entries(G.FACTPATCH || {})) { const tp = LIFE.TPL.find(x => x.id === id); if (!tp || tp._fp) continue; tp._fp = true; tp.facts = (tp.facts || []).concat(o.facts || []); tp.ch = tp.ch.concat((o.add || []).map(c => Object.assign({}, c))); }
   // 사문 일과 사건의 비어 있던 결과 이야기(data/sectoutcomes.js): 원래 선택지 번호마다
   for (const [id, o] of Object.entries(G.SECT_R || {})) { const tp = LIFE.TPL.find(x => x.id === id); if (!tp) continue; for (const [i, r] of Object.entries(o)) { const c = tp.ch[+i]; if (c && !(c.r && (c.r.ok || Array.isArray(c.r)))) c.r = Object.assign({}, r); } }
