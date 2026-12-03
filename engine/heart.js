@@ -51,7 +51,7 @@ const other = (P, n) => P.bonds.find(b => b.alive && b !== n && (b.rels.includes
 const sib = P => { const l = P.bonds.filter(b => b.alive && b.rels.includes('형제자매')); return l.length ? l[0] : null; };
 const pick = (P, l) => l[Math.floor(P.R() * l.length)];
 function ask(P, n, title, text, options, mo) { return { ask: title, text, who: n, month: mo, options }; }
-function echo(P, text, opt, mo) { const { say } = I(); say(P, text, 'bond', mo); if (opt) say(P, `▸ ${opt}`, 'pick', mo); }
+function echo(P, text, opt, mo) { const { say } = I(); say(P, text, 'intro', mo); /* 기록에 남기는 장면 요약이다. 결과 창에서 본문을 한 번 더 읽히지 않게 intro로 둔다(2026-12-04 플레이 QA) */ if (opt) say(P, `▸ ${opt}`, 'pick', mo); }
 // 집을 떠난 아이: 부모가 살아 있어도 곁에 없다(사건 문장의 부모 등장을 막는다. life.js parentHere)
 function apart(P) { for (const b of P.bonds) if (b.rels.includes('아버지') || b.rels.includes('어머니')) b.apart = true; }
 function bump(n, v) { n.bond = (n.bond || 0) + v; }
@@ -219,6 +219,8 @@ ARC.노름 = function* (P, n, s, mo) {
       say(P, `${I().J(k, '은는')} 대답 대신 술잔을 비웠다. "너 하나면 집이 산다."`, 'ng', mo);
     }
   }
+  // 어려서 눈치채지 못한 아이도 팔려 가는 날은 창으로 겪는다(2026-12-04 플레이 QA: 아홉 살이 기록 한 줄로 팔려 갔다)
+  if (!(lv >= 1 || P.age >= 12)) yield ask(P, n, '팔려 가는 날', `낯선 사내가 아침 일찍 집에 왔다. ${I().J(k, '은는')} 사내와 마당 구석에서 한참 수군대더니 나를 불렀다. "⁠오늘부터 이 아저씨를 따라가거라. 거기 가면 밥은 굶지 않는다."`, [['보따리를 들고 따라나선다', '']], mo);
   const OWNER = { 기루: '기루 「' + pick(P, ['취월루', '홍향각', '연화원', '만춘루']) + '」', 대갓집: pick(P, ['왕', '조', '유', '전']) + '씨 대갓집', 객잔: pick(P, ['장터 객잔', '나루터 객잔', '역참 객잔']), 광산: '산골 광산' }[where];
   const job = { 기루: '부엌일과 심부름', 대갓집: '종살이', 객잔: '허드렛일', 광산: '돌 나르기' }[where];
   const o2 = o ? (o.rels.includes('어머니') ? '어머니' : '아버지') : null;

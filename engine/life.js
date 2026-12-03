@@ -147,7 +147,7 @@ const PLAN_WORD = {
 };
 function planWord(P, n) {
   if (n === '소속의 일') { const f = P.member && facDef(P.member.fid), l = ladOf(P); const t = l === 'escort' ? '표행을 따라다니며 공을 쌓' : l === 'bandit' ? '산채의 일에 몸을 담그' : f ? `${f.n}의 일을 맡아 공을 쌓` : P.career === 'military' ? '군영의 일에 매이' : '맡은 일에 매이'; return [t.replace(/쌓$/, '쌓는다').replace(/그$/, '근다').replace(/이$/, '인다'), 3, t + '기로 했다']; }
-  return PLAN_WORD[n] || [n, 2];
+  return PLAN_WORD[n] || (n === '생업' ? ['강호와 연을 끊고 생업에 몰두한다', 5, '강호와 연을 끊고 생업에 몰두하기로 했다'] : [n, 2, `${n}에 힘쓰기로 했다`]); // 표에 없는 길도 '하고 보낸 해들' 머리말이 비지 않게(2026-12-04 QA: "undefined" 하고 보낸 해들)
 }
 const YN = ['', '한', '두', '세', '네', '다섯'];
 const planCtx = P => `${P.member ? P.member.fid : '-'}|${P.force ? 1 : 0}|${P.career || '-'}`;
@@ -184,8 +184,8 @@ function* commitYear(P) {
   if (jinsan) { P.flags.jinsanAsked = true; opts.push({ n: '수련', t: '진산제자 수련에 든다', h: '다섯 해 동안 산문을 떠나지 못한다', y: 5, jin: true }); }
   for (const d of l) { const w = planWord(P, d.n); opts.push({ n: d.n, t: w[0], h: `${YN[w[1]] || w[1]} 해`, y: w[1], did: w[2] }); }
   // 25단계: 강호와 연을 끊고 생업에 몰두한다 / 다섯 해가 지나면 다시 나설 수 있다
-  if (LIFE.W && !P.flags.quiet && P.career && !P.member && !P.force && !P.captivity) opts.push({ n: '생업', t: '강호와 연을 끊고 생업에 몰두한다', h: '다섯 해. 칼 쓰는 일과 무림의 부름에서 멀어지고 생업이 빨리 는다', y: 5, quiet: 1 });
-  if (LIFE.W && P.flags.quiet && LIFE.W.quietYears(P) >= 5) opts.push({ n: '강호 유람', t: '다시 강호로 나선다', h: '두 해. 걸어 둔 칼을 내린다', y: 2, unquiet: 1 });
+  if (LIFE.W && !P.flags.quiet && P.career && !P.member && !P.force && !P.captivity) opts.push({ n: '생업', t: '강호와 연을 끊고 생업에 몰두한다', h: '다섯 해. 칼 쓰는 일과 무림의 부름에서 멀어지고 생업이 빨리 는다', y: 5, quiet: 1, did: '강호와 연을 끊고 생업에 몰두하기로 했다' });
+  if (LIFE.W && P.flags.quiet && LIFE.W.quietYears(P) >= 5) opts.push({ n: '강호 유람', t: '다시 강호로 나선다', h: '두 해. 걸어 둔 칼을 내린다', y: 2, unquiet: 1, did: '걸어 둔 칼을 내리고 다시 강호로 나서기로 했다' });
   const first = !P.flags.planCtx, changed = !first && P.flags.planCtx !== ctx;
   const head = first ? '이제 한 사람 몫을 하는 나이다. 앞날은 내가 정한다.' : changed ? '처지가 달라졌다. 앞으로를 다시 정해야 한다.' : `"${planWord(P, P.plan)[2]}" 하고 보낸 해들이 지났다. 앞으로를 다시 정한다.`;
   const lead = jinsan ? ` ${f.n}의 장로가 나를 불렀다. "진산제자가 될 그릇인지 보자. 다섯 해 동안 산문 밖으로 나가지 말고 무공만 닦아라."` : '';
@@ -958,7 +958,10 @@ function hurtMe(P, lv, o = {}) {
   if (o.lifeTrial && lv >= 3) rememberLifeTrial(P);
   if (lv >= 2) { const c = P.cnt || (P.cnt = {}); c.중상 = (c.중상 || 0) + 1; if (lv >= 3) { c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; } }
   const k = o.kind || (lv >= 2 && P.R() < 0.45 ? '내상' : '외상');
-  const part = k === '외상' ? pk(P, WOUND_PART) : null;
+  // 다친 자리는 방금 적힌 글을 따른다(무릎이 까졌는데 옆구리 상처가 되던 것, 2026-12-04 플레이 QA)
+  const near = (c => c ? c.lines.slice(-2).map(l => String(l.t)).join(' ') : '')(P.log && P.log[P.log.length - 1]);
+  const hint = /무릎|정강이|발목|종아리|다리가|다리를|다리에|발을 헛/.test(near) ? pk(P, ['왼다리', '오른다리']) : /팔꿈치|손목|팔뚝|팔이 |팔을 |손바닥/.test(near) ? pk(P, ['왼팔', '오른팔']) : /어깨/.test(near) ? '어깨' : /이마|뺨|얼굴|코피/.test(near) ? '얼굴' : /갈비/.test(near) ? '갈비뼈' : /옆구리/.test(near) ? '옆구리' : /등에 |등을 |등짝/.test(near) ? '등' : null;
+  const part = k === '외상' ? (o.part || hint || pk(P, WOUND_PART)) : null;
   const [a, b] = WOUND_MONTHS[k][lv]; const months = a + Math.floor(P.R() * (b - a + 1));
   const why = o.why || P.fxWhy || null;
   // 23단계: 상처는 따로따로 쌓이지 않는다. 이미 더 무겁거나 같은 상처가 있으면 그 상처가 덧난다
@@ -2229,6 +2232,7 @@ function cond(P, s, npc) {
     if ((m = tok.match(/^eye>=(\d+)$/))) return !!(LIFE.V && LIFE.V.insight(P, null) >= +m[1]);
     if ((m = tok.match(/^st:([가-힣]+)>=(\d+)$/))) return baseOf(P, m[1]) >= +m[2];
     if (tok === 'info') return hasInfo(P);
+    if (tok === 'dadWarm') { const f = P.bonds.find(b => b.rels.includes('아버지')); return !!f && f.alive && (f.bond || 0) > -5 && !(f.sok && /노름|주벽/.test(f.sok.k) && f.sok.st > 0 && !f.sok.end); } // 아버지가 살갑게 굴 수 있는 사이(노름·술에 빠졌거나 등을 돌렸으면 아니다, 2026-12-04 플레이 QA)
     // 출생의 처지(2026-12-03 집안일 사건): home:farm 가업, og:정규식 출신 이름, house>=n 집안 살림 단계(0 빈농 … 5 거부), flag:x 표시
     if (/\|(?=[a-z]+:)/.test(tok)) return tok.split(/\|(?=[a-z]+:)/).some(x => cond(P, x, npc)); // home:merchant|home:cook 처럼 토큰끼리 '또는'
     if ((m = tok.match(/^home:(\w+)$/))) return P.flags.homeCareer === m[1] || (m[1] === 'farm' && /소작|빈농|자작농|전답/.test(P.origin.n));
@@ -2615,7 +2619,7 @@ function* runTpl(P, t, month, extra = {}) {
   const ftalk0 = !btalk && npc && !mute && !/"|“/.test(body0) && !(t.who && t.who.k === 'family') ? (P.age < 15 ? (wasNew && LIFE.V2 && LIFE.V2.kid && (npc.age == null || npc.age >= 18) && !/아이|꼬마|아기|동무|소년|소녀/.test(npc.role || '') && P.R() < 0.85 ? LIFE.V2.kid(P, npc) : '') : wasNew && LIFE.V2 ? (P.R() < 0.85 ? (duelAt ? (l => l && `${J(npc.name, '이가')} 말했다. ${l}`)(LIFE.talk(P, npc, /비무|대련/.test(t.n + body0) ? 'spar' : 'foe')) : LIFE.V2.first(P, npc)) : '') : !P.bonds.includes(npc) || !(npc.rels || []).length ? (P.R() < 0.6 && LIFE.talk ? LIFE.talk(P, npc, 'greet') : '') : '') : '';
   /* 본문에 이름이 안 나온 사람이 한마디 하면 누구인지(역할)부터 붙인다(2026-12-03 QA: 헌책방 장면의 '량진은 나를 내려다보았다') */
   const ftalk = ftalk0 && npc && !body0.includes(npc.name) && whoTxt && whoTxt !== npc.name ? ftalk0.replace(new RegExp(npc.name.replace(/[^가-힣 ]/g, '.') + '([이가은는과와을를](?![가-힣]))?'), (m0, p) => p ? J(whoTxt, { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 과: '과와', 와: '과와', 을: '을를', 를: '을를' }[p]) : whoTxt) : ftalk0; // 이름을 역할로 바꾸면 조사도 다시 고른다(2026-12-03 QA: '도전자이 말했다')
-  const body = btalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + btalk : ftalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + ftalk : body0, text = recall + (t.homeLife ? '' : sceneOf(P, month, t.at)) + body + (sensed ? (/\s$/.test(body) ? '' : ' ') + senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? (rs => rs && !/^\s/.test(rs) ? ' ' + rs : rs || '')(LIFE.D.readScene(P, t, npc, per)) : '');
+  const body = btalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + btalk : ftalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + ftalk : body0, text = recall + (t.homeLife || /봄|여름|가을|겨울|눈이|눈발|함박눈|장마|단오|대보름|정월|섣달|한가위|추석|모깃불|단풍|삼복/.test(body0) ? '' : sceneOf(P, month, t.at)) /* 본문이 제 계절을 말하면 계절 머리말을 붙이지 않는다(살구꽃 지는 무렵 + 여름밤, 2026-12-04 플레이 QA) */ + body + (sensed ? (/\s$/.test(body) ? '' : ' ') + senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? (rs => rs && !/^\s/.test(rs) ? ' ' + rs : rs || '')(LIFE.D.readScene(P, t, npc, per)) : '');
   // 선택지마다 조건(need: 조건 문법)이 있으면 맞을 때만 보인다(예: 수하가 있어야 '사람을 보낸다')
   const live0 = t.ch.map((c, i) => [c, i]).filter(([c]) => !c.need || cond(P, c.need, npc));
   // 몸과 머리가 막는 길(2026-12-03): 벙어리는 말로 하는 길, 귀머거리는 듣는 길, 문맹은 글, 외팔은 두 손, 맹인은 눈, 경계선 지능은 꾀가 막힌다. 다 막히면 그대로 둔다
@@ -5828,7 +5832,7 @@ function recruitOffers(P) {
   }
   if (!mem && age >= 7 && age <= 15) {
     if (P.month <= 4) { const l = nearFactions(P, f => f.lad === 'sect' && f.id !== P.flags.leftSect && (f.prestige || 0) <= 2 && f.entry && (f.entry.via || []).includes('산문 시험') && (!f.entry.sex || f.entry.sex === P.sex));
-    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n} 입문 시험`, hint: '정과 신을 본다', go: function* () { const r = check(P, null, 40 + f.prestige * 10 + (P.origin.status === '천민' ? 15 : 0), (P.apt.근골 + P.apt.오성 - 100) / 4 + (P.apt.심성 - 50) / 8, '입문'); if (r.ok) { join(P, f.id, '시험을 통과해 ', 0, '입문제자', '정식'); if (r.crit && P.member) { P.member.noticed = true; say(P, '심사하던 장로 하나가 내 이름을 따로 물었다.', 'big', P.month); } } else say(P, `${f.n} 입문 시험에서 떨어졌다.`, 'ng', P.month); } }); } }
+    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n} 입문 시험`, hint: '정과 신을 본다', go: function* () { const r = check(P, null, 40 + f.prestige * 10 + (P.origin.status === '천민' ? 15 : 0), (P.apt.근골 + P.apt.오성 - 100) / 4 + (P.apt.심성 - 50) / 8, '입문'); if (r.ok) { join(P, f.id, '시험을 통과해 ', 0, '입문제자', '정식'); if (r.crit && P.member) { P.member.noticed = true; say(P, '심사하던 장로 하나가 내 이름을 따로 물었다.', 'big', P.month); } } else { /* 떨어진 까닭을 장면으로(2026-12-04 플레이 QA: 한 줄로 끝나던 것) */ const lo = ['근골', '오성', '심성'].sort((a, b) => P.apt[a] - P.apt[b])[0]; say(P, lo === '근골' ? `${f.n} 산문 앞 마당에 아이들이 백 명 넘게 모였다. 마보를 반 시진 서는 시험에서 내 다리가 먼저 풀렸다. 심사하던 사형이 명부에서 내 이름을 지우며 말했다. "뼈가 아직 덜 여물었다. 내년 봄에 다시 오너라."` : lo === '오성' ? `${f.n} 사형이 초식 하나를 세 번 보여 주고 따라 하라 했다. 세 번을 봐도 발이 엇갈렸다. "손이 눈을 못 따라오는구나." 명부에 내 이름은 오르지 않았다. 내년 봄에도 시험은 있다.` : `${f.n} 시험의 마지막 물음은 "무공을 배워 무엇을 하겠느냐"였다. 대답이 입안에서 맴돌았다. 장로가 고개를 저었다. "마음이 먼저 와야 칼이 온다." 산을 내려오는 길이 멀었다.`, 'ng', P.month); } } }); } }
   }
   if (!mem && age >= 10 && age <= 30 && P.R() < 0.6) {
     const l = nearFactions(P, f => f.lad === 'sect' && f.t === '정' && sideOk(P, f) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex));
