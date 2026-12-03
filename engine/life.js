@@ -2307,6 +2307,7 @@ function* runTpl(P, t, month, extra = {}) {
   // 23단계: 별호가 있는 상대·스승은 별호를 붙여 부른다(아는 사이이거나 이름이 난 사람)
   const epi = npc && npc.epithet && ((npc.rels || []).length || npc.intel || npc.fame >= 500000 || npc.legend) ? `「${npc.epithet}」 ` : '';
   const whoTxt = npc ? (t.who && (t.who.k === 'family' || (npc.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) ? `${kinWord(P, npc)} ${npc.name}` : t.ch.some(c => c.c === '싸움') ? per.txt : (npc.known ? `${epi}${npc.name}(${npc.local ? npc.org + ' ' : ''}${npc.role})` : `${npc.local ? npc.org + ' ' : ''}${npc.role} ${epi}${npc.name}`)) : '';
+  const wasNew = !!(npc && !npc.known && !npc.family && t.who && t.who.k !== 'family');
   if (npc) npc.known = true;
   const at = atText(P, t.at);
   if (npc && t.ch.some(c => c.c === '싸움') && /떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men) npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15));
@@ -2320,7 +2321,9 @@ function* runTpl(P, t, month, extra = {}) {
   const body0 = fill(reveal(P, [t.s, t.facts ? scene(P, t.facts, npc) : ''].filter(Boolean).join(' '), npc), whoTxt, at);
   // 아는 사람이면 그 사이에 맞는 한마디를 먼저 건넨다(본문에 대사가 없을 때만)
   const btalk = npc && P.bonds.includes(npc) && (npc.rels || []).length && LIFE.bondTalk && !/"|“/.test(body0) && P.R() < 0.45 ? LIFE.bondTalk(P, npc) : '';
-  const body = btalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + btalk : body0, text = recall + sceneOf(P, month, t.at) + body + (sensed ? (/\s$/.test(body) ? '' : ' ') + senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? (rs => rs && !/^\s/.test(rs) ? ' ' + rs : rs || '')(LIFE.D.readScene(P, t, npc, per)) : '');
+  // 처음 보는 사람은 내 풍모·나이·재산·명성·특성을 보고 말한다(본문에 대사가 없을 때만)
+  const ftalk = !btalk && wasNew && LIFE.V2 && !/"|“/.test(body0) && P.R() < 0.55 ? LIFE.V2.first(P, npc) : '';
+  const body = btalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + btalk : ftalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + ftalk : body0, text = recall + sceneOf(P, month, t.at) + body + (sensed ? (/\s$/.test(body) ? '' : ' ') + senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? (rs => rs && !/^\s/.test(rs) ? ' ' + rs : rs || '')(LIFE.D.readScene(P, t, npc, per)) : '');
   // 선택지마다 조건(need: 조건 문법)이 있으면 맞을 때만 보인다(예: 수하가 있어야 '사람을 보낸다')
   const live = t.ch.map((c, i) => [c, i]).filter(([c]) => !c.need || cond(P, c.need, npc));
   // 선택지 글에도 {who}가 들어 있으면 사람 이름으로 채운다
@@ -2513,6 +2516,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^wealth%([+-])(\d+)$/))) { const v = Math.round(P.wealth * +m[2] / 100) * (m[1] === '-' ? -1 : 1); P.wealth = Math.max(0, P.wealth + v); if (v) say(P, `${(q => q >= 50 ? '재산의 절반 넘게' : q >= 25 ? '재산의 사분의 일 넘게' : '재산의 일부')(Math.abs(+m[2]))}, ${money(Math.abs(v))}${v > 0 ? '이 늘었다' : '을 잃었다'}.`, v > 0 ? 'ok' : 'ng'); }
     else if ((m = e.match(/^align([+-])(\d+)$/))) P.align = clamp(P.align + (m[1] === '-' ? -1 : 1) * +m[2], -100, 100);
     else if ((m = e.match(/^real\+(\d+)$/))) P.real = Math.min(1000, P.real + +m[1] * mulOf(P, 'real'));
+    else if ((m = e.match(/^comp\+(\d+)$/))) { const c = LIFE.D && LIFE.D.compOf ? LIFE.D.compOf(P) : null; if (c) { c.bond += +m[1]; c.trust = (c.trust || 0) + +m[1]; } } // 동행에게 맡긴 일: 동행의 정과 믿음이 오른다
     else if ((m = e.match(/^bond([+-])(\d+)$/))) { if (npc) { meet(P, npc); npc.bond += m[1] === '-' ? -m[2] : Math.round(+m[2] * bondRate(P)); if (m[1] === '+') localHelp(P, npc, 1); } }
     else if ((m = e.match(/^shade\+(\d+)$/))) addShade(P, +m[1], t, npc);
     else if ((m = e.match(/^rel:(-?)(.+)$/))) { if (npc && !m[1] && m[2] === '스승' && (npc.realm <= P.realm || P.age > 45)) m = ['rel:벗', '', '벗']; // 24단계: 나보다 높지 않은 이나 마흔 중반 넘어 만난 이는 스승이 아니라 벗이 된다
@@ -3679,6 +3683,7 @@ function* fightAsk(P, n, title, opts = {}) {
   if (opts.spar && LIFE.TI) LIFE.TI.sideSpar(P, n, opts); // 정파 대 마두·공적: 비무가 생사결로 바뀐다(말도 그쪽으로)
   if (LIFE.talk && n.name && !opts.quiet && !opts.sideChecked && P.age >= 12 && (P.auto || !LIFE.SC) && P.R() < 0.6) { const l = LIFE.talk(P, n, opts.spar ? 'spar' : 'foe'); if (l) say(P, `${J(n.name, '이가')} ${pk(P, ['말했다.', '입을 열었다.', '칼끝을 들며 말했다.'])} ${l}`, 'act', P.month); }
   const r = yield* fight(P, n, Object.assign({ title }, opts));
+  if (r && r.win && n.cut && n.cut.m === 'hostile') gainTrait(P, '옛정을 끊은 자', `옛정이 있던 ${J(n.name, '과와')} 칼을 맞댔다.`);
   if (LIFE.talkAfter && P.alive && n.name && !opts.quiet && !r.retreat && n.alive !== false && P.age >= 12 && P.R() < 0.65) { const l = LIFE.talkAfter(P, n, !!r.win, opts); if (l) say(P, `${J(n.name, '이가')} ${r.win ? pk(P, ['숨을 몰아쉬며', '무릎을 짚고 일어나며', '피를 닦으며']) : pk(P, ['칼을 거두며', '돌아서며', '내려다보며'])} 말했다. ${l}`, r.win ? 'ok' : 'ng', P.month); }
   if (r.win && n.men && !P.auto) {
     const c3 = yield { ask: '수하로 삼는다', text: `${J(n.name, '이가')} 무릎을 꿇었다. 따르던 ${n.men}명이 눈치를 본다.`, options: [['수하로 삼는다', '악명이 조금 붙을 수 있다'], ['풀어 준다', '협명']], who: n };
@@ -4550,7 +4555,7 @@ function* bondStep(P, sch) {
     const d = pk(P, D); d.met = P.year; d.bond += 6; know(P, d);
     if (P.realm > d.realm && d.realm < realmCap(P, d) && P.R() < 0.25) { d.realm++; say(P, `제자 ${J(d.name, '이가')} ${REALMS[d.realm]}에 올랐다.`, 'ok', P.month); if (d.realm >= 3) addFame(P, 300 * d.realm); }
     else say(P, `제자 ${d.name}에게 무공을 가르쳤다.`, 'bond', P.month);
-    if (d.realm > P.realm && P.realm >= 2) addAch(P, '청출어람(제자)');
+    if (d.realm > P.realm && P.realm >= 2) { addAch(P, '청출어람(제자)'); gainTrait(P, '제자를 넘겨준 스승', `제자 ${J(d.name, '이가')} 나를 넘어섰다.`); }
   }
 }
 // 인물의 한 해: 나이·죽음·경지, 원수와 맞수의 재방문
@@ -6286,7 +6291,7 @@ function* year(P) {
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
     if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
       // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
-      localYear(P); if (!closed && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; }
+      localYear(P); if (!closed && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; }
         if (LIFE.F) { yield* LIFE.F.year(P); if (!P.alive) return; }
         for (let rr = 2; rr <= P.realm; rr++) if (P.flags['react' + rr] && P.flags['react' + rr] !== true && P.year >= P.flags['react' + rr]) { P.flags['react' + rr] = true; yield* realmReaction(P, rr); if (!P.alive) return; } } }
     if (closedTpl[mo]) { yield* runTpl(P, closedTpl[mo], mo); if (!P.alive) return; }

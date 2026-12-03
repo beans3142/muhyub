@@ -71,6 +71,7 @@ D.traitChoices = function (P, t, chs, npc) {
 D.afterTpl = function* (P, t, c, stage, npc, month) {
   const { addHook, hasTrait, pk } = I();
   if (c.traitCh) st(P).tcPick++;
+  if (/기루|기녀/.test((t.at || '') + (t.s || ''))) { P.flags.gibang = (P.flags.gibang || 0) + 1; if (P.flags.gibang >= 3) I().gainTrait(P, '기루의 단골', '기루를 자주 드나들었다.'); }
   // 2-17 스승을 얻은 사건 뒤 드물게: 스승이 사문을 등진 사람이었다
   if (npc && npc.rels.includes('스승') && (c.ok || []).includes('rel:스승') && P.R() < 0.06) I().gainTrait(P, '배신자의 제자', `${npc.name}의 옛 사문에서 사람이 찾아와 문 앞에서 그를 "배신자"라 불렀다. ${I().J(npc.name, '은는')} 대꾸하지 않았다.`);
   // 살인 뒤 고을을 떠야 할 때: 쫓기는 과거
@@ -353,10 +354,10 @@ function bladeFx(P, k) {
   const b = P.blade; if (!b) return;
   const { say } = I();
   if (k === 'name') nameBlade(P);
-  else if (k === 'fix') { b.broken = false; b.reforged = (b.reforged || 0) + 1; say(P, `부러진 ${I().J('「' + b.name || b.kind + '」', '을를')} 다시 벼렸다. 칼날에 옛 금이 희미하게 남았다.`, 'ok'); }
+  else if (k === 'fix') { b.broken = false; b.reforged = (b.reforged || 0) + 1; say(P, `부러진 ${I().J('「' + (b.name || b.kind) + '」', '을를')} 다시 벼렸다. 칼날에 옛 금이 희미하게 남았다.`, 'ok'); }
   else if (k === 'new') { const old = b.name; Object.assign(b, { name: null, broken: false, born: P.year }); say(P, `${old ? `「${old}」의 조각을 묻고 ` : ''}새 ${I().J(b.kind, '을를')} 손에 쥐었다.`, 'muted'); }
-  else if (k === 'lose') { b.lost = true; say(P, `${I().J('「' + b.name || b.kind + '」', '을를')} 잃었다.`, 'ng'); P.events.push(`${P.age}세에 ${I().J('「' + b.name || b.kind + '」', '을를')} 잃었다`); }
-  else if (k === 'pass') { b.passed = P.year; b.lost = true; say(P, `${I().J('「' + b.name || b.kind + '」', '을를')} 물려주었다. 손이 가벼웠다.`, 'big'); P.events.push(`${P.age}세에 ${I().J('「' + b.name || b.kind + '」', '을를')} 물려주었다`); }
+  else if (k === 'lose') { b.lost = true; say(P, `${I().J('「' + (b.name || b.kind) + '」', '을를')} 잃었다.`, 'ng'); P.events.push(`${P.age}세에 ${I().J('「' + (b.name || b.kind) + '」', '을를')} 잃었다`); }
+  else if (k === 'pass') { b.passed = P.year; b.lost = true; say(P, `${I().J('「' + (b.name || b.kind) + '」', '을를')} 물려주었다. 손이 가벼웠다.`, 'big'); P.events.push(`${P.age}세에 ${I().J('「' + (b.name || b.kind) + '」', '을를')} 물려주었다`); }
 }
 D.afterFight = function (P, n, stage, win, opts) {
   if (P.compFought) { const c = compOf(P); P.compFought = null; if (c) compAfterFight(P, c, n, win, opts || {}); }
@@ -439,7 +440,7 @@ function compAfterFight(P, c, foe, win, opts) {
     say(P, lay(`${J(c.name, '이가')} 나를 밀쳐 내고 칼을 대신 받았다.`, '"가… 가."',
       isLove(rel) ? '마지막까지 내 손을 놓지 않았다.' : rel === '제자' ? '"사부… 제 초식… 늘었지요?" 그 말이 마지막이었다.' : rel === '수하' ? '"모실 수 있어… 좋았습니다." 그렇게 눈을 감았다.' : '"빚은… 이걸로 갚은 걸로 하세." 웃으며 눈을 감았다.',
       '나는 그 자리에서 한참을 일어나지 못했다.'), 'big');
-    P.events.push(`${P.age}세에 ${J(c.name, '이가')} 나를 대신해 죽었다`); return;
+    P.events.push(`${P.age}세에 ${J(c.name, '이가')} 나를 대신해 죽었다`); I().gainTrait(P, '동료를 잃은 자', ''); return;
   }
   say(P, lay(`${J(c.name, '이가')} 나를 감싸다 크게 다쳤다.`, '업고 달리는 내내 등이 뜨겁게 젖었다.', isLove(rel) ? '"괜찮아. 괜찮으니까 울지 마."' : '"이 정도로 안 죽네. 엄살 떨지 말게."'), 'ng');
   c.hurtY = P.year; c.bond += 8;
@@ -459,7 +460,7 @@ function* compSlot(P, mo) {
     return;
   }
   const rel = relOf(c), r = P.R();
-  if (LIFE.BE && LIFE.BE.travel && !(c.hurtY != null && P.year - c.hurtY <= 1) && P.R() < 0.6) { yield* LIFE.BE.travel(P, c, mo); return; } // 유람 사건: 함께 풀고 함께 강해진다
+  if (LIFE.BE && LIFE.BE.travel && !(c.hurtY != null && P.year - c.hurtY <= 1) && P.R() < 0.6 + Math.min(0.25, I().fxAll(P, 'check').reduce((x, k) => x + ((k && k.유람) || 0), 0) / 60)) { yield* LIFE.BE.travel(P, c, mo); return; } // 유람 사건: 함께 풀고 함께 강해진다
   if (c.hurtY != null && P.year - c.hurtY <= 1) { // 다친 동행을 돌본다
     const rich = P.wealth >= 30;
     say(P, lay(`${c.name}의 상처가 덧났다. 객잔 방에 눕혀 놓고 밤새 이마의 열을 쟀다.`, rich && '가진 돈을 털어 이름난 의원을 불렀다.',
