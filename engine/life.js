@@ -982,6 +982,7 @@ LIFE.renown = function (P) {
   if (masked) line += ' 뒤로 한 일은 아직 아무도 모른다.'; else if (unmasked) line += ' 숨겨 온 일이 드러난 뒤로 보는 눈이 달라졌다.';
   return { st, reach: REACH[st], face, views, where, masked, line, fameN: FAME_NAME[fs], infamyN: INFAMY_NAME[is] };
 };
+const EP_WORD = /^(의지|정교|반응|지략|풍모|성품|근골|오성|심성|기연|학식|순발|유연|위압|정신력|수읽기|의사|의자|의술|지도|도사|사자|사지|기사|광대|설사|도장|철도|청소|홍수)$/;
 function makeEpithet(P, src) {
   const E = G.EPITHET; if (!E) return;
   const m = mainArt(P), kind = m ? (E.kind[m.def.k] ? m.def.k : '검') : null;
@@ -4814,7 +4815,7 @@ function expel(P, why) {
   if (f.lad === 'clan' && m.born) { P.flags.disowned = f.id; if (P.house) P.house.split = P.year; }
   if (LIFE.TI) LIFE.TI.fallout(P, 'expel', f.id); // 같은 사문 사람들이 저마다 다르게 돌아선다
   // 파문된 뒤로는 사형·사제가 아니다. 부를 때도 「전 사형」이다(2026-12-03)
-  for (const b of P.bonds || []) if ((b.fid === f.id || b.fid == null) && b.rels) b.rels = b.rels.map(r => ['사형', '사저', '사제', '사매'].includes(r) ? '전 ' + r : r);
+  for (const b of P.bonds || []) if ((b.fid === f.id || b.fid == null) && b.rels) b.rels = b.rels.map(r => ['사형', '사저', '사제', '사매'].includes(r) ? '전 ' + r : r === '사문 어른' ? '옛 사문 어른' : r);
   const t = acqTrait('낙인'); if (t && !P.traits.some(x => x.n === '낙인')) P.traits.push(t);
   addAch(P, '파문');
 }
@@ -4988,7 +4989,7 @@ function npcLife(P, n) {
   }
   if (n.seat && n.alive) { const before = n.fame || 0; n.fame = Math.min(2e7, Math.round(before * 1.05 + 1000)); }
   // 별호
-  if (trains && n.realm >= 4 && !n.epithet && P.R() < 0.1) { n.epithet = pk(P, ['일검', '철장', '비연', '광풍', '청운', '흑수', '백의', '쾌도', '무영', '독행']) + pk(P, ['객', '검', '수', '도', '신룡', '호', '랑']); newsOf(P, n, `「${n.epithet}」라 불리기 시작했다.`); }
+  if (trains && n.realm >= 4 && !n.epithet && P.R() < 0.1) { n.epithet = pk(P, ['일검', '철장', '비연', '광풍', '청운', '흑수', '백의', '쾌도', '무영', '독행']) + pk(P, ['객', '검', '수', '도', '신룡', '호', '랑']); newsOf(P, n, `${J('「' + n.epithet + '」', '이라')} 불리기 시작했다.`); }
   // 혼인과 자식
   if (!n.married && n.age >= 20 && n.age <= 40 && !n.rels.some(r => r === '정인' || r === '배우자' || r === '마음에 둔 사람') && P.R() < 0.07) { n.married = P.year; if (n.bond >= 30) newsOf(P, n, '혼례를 올렸다. 청첩장이 왔다.'); }
   // 곤경: 가까운 사람이면 도움을 청한다(bondOffers)
