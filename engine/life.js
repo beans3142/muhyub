@@ -2206,7 +2206,7 @@ function cond(P, s, npc) {
     }
     if (tok === 'arts') return P.arts.length > 0; if (tok === 'noArts') return !P.arts.length;
     if (tok === 'rich') return P.wealth >= 300; if (tok === 'poor') return P.wealth < 10;
-    if (tok === 'member') return !!P.member; if (tok === 'force') return !!P.force;
+    if (tok === 'member') return !!P.member; if (tok === 'school') { const f = P.member && facDef(P.member.fid); return !!f && (f.lad === 'sect' || f.lad === 'clan'); } if (tok === 'force') return !!P.force;
     if ((m = tok.match(/^fk:(.+)$/))) return !!P.force && m[1].split('/').includes(P.force.kind);
     if ((m = tok.match(/^ftier>=(\d)$/))) return !!P.force && (P.force.tier || 0) >= +m[1];
     if (tok === 'newbie') return !!P.member && !P.member.born && P.year - (P.member.since ?? P.year) <= 1; // 갓 들어온 사람(신고식)

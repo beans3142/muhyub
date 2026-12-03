@@ -188,7 +188,7 @@ EG.sectAxis = function (f) {
   return w[top] > 0 ? top : '신';
 };
 const SECT_DRILL = {
-  정: f => `${f.n}${ps(f.n, '은는')} 정(精)부터 다진다. 새벽마다 젖은 모래 자루를 맨팔로 치고, 사형이 휘두르는 몽둥이를 등으로 받는다.`,
+  정: f => `${f.n}${ps(f.n, '은는')} 정(精)부터 다진다. 새벽마다 젖은 모래 자루를 맨팔로 치고, ${f.lad === 'sect' ? '사형' : '고참'}이 휘두르는 몽둥이를 등으로 받는다.`,
   기: f => `${f.n}${ps(f.n, '은는')} 기(氣)를 먼저 가르친다. 해 뜨기 전 두 시진, 해 진 뒤 두 시진을 가부좌로 기를 돌린다. 칼은 그다음이다.`,
   신: f => f.lad === 'clan' ? `${f.n}의 핏줄에게는 가전의 구결을 밤마다 외우게 한다. 초식보다 그 뜻(神)을 먼저 몸에 새기라 한다.` : `${f.n}${ps(f.n, '은는')} 신(神)을 닦는다. 같은 초식을 하루에 천 번 긋게 하고, 칼끝이 한 치라도 흔들리면 뜻이 흐트러졌다며 처음부터 다시 세운다.`,
 };
@@ -207,7 +207,7 @@ function axisYear(P) {
   let k = fo.k;
   if (k === '정') {
     let a = P.arts.filter(x => !x.lock && x.def.k === '외공').sort((x, y) => i.s12(y) - i.s12(x))[0];
-    if (!a && fo.sect) { const d = G.ARTS.filter(x => x.k === '외공' && x.f === P.member.fid && i.gIdx(x.g) <= i.accessGrade(P)).sort((x, y) => i.gIdx(x.g) - i.gIdx(y.g))[0]; if (d) a = i.learn(P, d, '사문의 새벽 일과로 몸에 들이기 시작했다'); }
+    if (!a && fo.sect) { const d = G.ARTS.filter(x => x.k === '외공' && x.f === P.member.fid && i.gIdx(x.g) <= i.accessGrade(P)).sort((x, y) => i.gIdx(x.g) - i.gIdx(y.g))[0]; if (d) a = i.learn(P, d, `${i.facDef(P.member.fid).lad === 'sect' ? '사문' : '소속'}의 새벽 일과로 몸에 들이기 시작했다`); }
     if (a) grind(P, a, 0.6); else k = '신';
   }
   if (k === '기') P.qi = Math.min(P.capa || P.qi, P.qi + REQQI[P.realm] * 0.12);
@@ -261,11 +261,17 @@ function axisInsight(P, fo) {
   }
   // 고르게: 정·기·신의 합이 깨달음 단계마다 높아지는 문턱을 넘고, 가장 모자란 갈래도 가장 앞선 갈래의 절반은 될 때
   const tri = AXES.map(x => a[x]), sum = tri.reduce((x, v) => x + v, 0), need = 170 + 25 * P.enl;
-  if (sum >= need && Math.min(...tri) >= Math.max(...tri) * 0.5 && (P.flags.axBal ?? -1) < P.enl && P.enl < 5) {
-    P.flags.axBal = P.enl;
+  if (sum >= need && Math.min(...tri) >= Math.max(...tri) * 0.5 && (P.flags.axBal ?? -1) < P.enl && P.enl < 5 && !(P.flags.axBalY > P.year - 3)) {
+    P.flags.axBal = P.enl; P.flags.axBalY = P.year; const bn = P.flags.axBalN = (P.flags.axBalN || 0) + 1;
     const m = i.mainArt(P), nm = m ? m.def.n : '초식';
     for (const x of AXES) aptUp(P, x, 1);
-    i.say(P, `대련에서 「${nm}」의 한 수를 내지르자, 받아 낸 상대보다 내 몸이 먼저 놀랐다. 반동이 어깨에서 멈추지 않고 허리와 발로 흘러 땅에 박혔다. 따로 닦던 정(精)과 기(氣)와 신(神)이 한 줄로 꿰여 있었다. 이제 한 수에 셋이 함께 실린다.${enlUp(P) ? ` 깨달음이 한 단계 깊어졌다 — <b>${i.ENL[P.enl]}</b>.` : ''}`, 'big');
+    const balTxt = [
+      `대련에서 「${nm}」의 한 수를 내지르자, 받아 낸 상대보다 내 몸이 먼저 놀랐다. 반동이 어깨에서 멈추지 않고 허리와 발로 흘러 땅에 박혔다. 따로 닦던 정(精)과 기(氣)와 신(神)이 한 줄로 꿰여 있었다. 이제 한 수에 셋이 함께 실린다.`,
+      `새벽 수련을 마치고 숨을 고르는데, 땀이 식기도 전에 기운이 다시 찼다. 몸이 지친 만큼 기운이 메우고, 기운이 흐트러진 만큼 뜻이 붙잡았다. 정·기·신이 서로를 받친다.`,
+      `「${nm}」의 마지막 초식을 거두고 보니 발자국이 처음 자리에서 한 치도 벗어나지 않았다. 힘을 쓴 데도 기를 돌린 데도 따로 표가 나지 않는다. 쌓은 것이 이제 하나의 결로 남았다.`,
+      `오래 앓던 어깨가 어느 날 아프지 않았다. 몸을 고친 것도 아닌데, 기운이 그 자리를 돌아 흐르고 초식이 그 자리를 비켜 쓰고 있었다. 고르게 쌓은 것이 서로의 빈 데를 메운다.`,
+    ][Math.min(bn - 1, 3)];
+    i.say(P, `${balTxt}${enlUp(P) ? ` 깨달음이 한 단계 깊어졌다 — <b>${i.ENL[P.enl]}</b>.` : ''}`, 'big');
     P.events.push(`${P.age}세에 정·기·신이 한 줄로 꿰였다`);
     (P.fxNotes || (P.fxNotes = [])).push({ k: '깨달음', v: '정·기·신의 일관', why: '셋을 고르게 쌓은 끝에', good: true });
   }
