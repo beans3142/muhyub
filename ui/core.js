@@ -185,17 +185,20 @@ function beautyKid(P) {
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
+// 사용자가 확정한 그림만 쓴다(정파·사파·기녀 두 단계와 마교 고위직 원판). 마교 일반·방사·평민·부잣집·관부는 다시 그리는 중이라
+// 확정될 때까지 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
+const BEAUTY_DONE = /^P_fb[BCF]_[23]_|^P_fbA_2_malead$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
   if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색')) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
   const o = P.origin || {}, mf = P.member && L.facDef(P.member.fid);
   // 그 나이 단계 그림이 없으면 다른 단계(16~34 ↔ 35~54) 그림
-  const id = (w, k) => [st, 5 - st].map(t => `P_fb${w}_${t}_${k}`).find(hasArt) || null;
+  const id = (w, k) => [st, 5 - st].map(t => `P_fb${w}_${t}_${k}`).find(beautyHas) || null;
   // B 정파 옷과 E 평민 옷은 키 색으로 그려 팔레트로 칠한다: 정파는 문파 색(SECT_PAL, 없으면 흰 옷에 남색), 평민은 형편(_wb 0 하층민, 1 평민, 2 넉넉한 집)
   if (mf) {
     // 마교 고위직(호법·장로·부교주·교주)은 16~34세에 화려한 원판(P_fbA_2_malead), 35~54세는 꾸민 3단계 그림
     const L0 = LADDERS[mf.lad], hi = mf.t === '마' && L0 && (P.member.rank >= L0.length - 1 || TIER_ELDER.test(L0[P.member.rank] || ''));
-    const w = BEAUTY_T[mf.t], b = w && (hi && st === 2 && hasArt('P_fbA_2_malead') ? 'P_fbA_2_malead' : id(w, BEAUTY_OUT[w]));
+    const w = BEAUTY_T[mf.t], b = w && (hi && st === 2 && beautyHas('P_fbA_2_malead') ? 'P_fbA_2_malead' : id(w, BEAUTY_OUT[w]));
     return !b ? null : w === 'B' ? b + '~' + (SECT_PAL[mf.id] || 'jeong') : w === 'A' && A_BAND[mf.id] ? b + '~' + A_BAND[mf.id] : b;
   }
   if (P.force) return null;
