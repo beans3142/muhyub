@@ -32,11 +32,11 @@ const BASE = [
   ['eunuch', '환관에게 팔려 간 아이', 2, 0, -5, 'eunuch', ['dongchang']], ['palacemaid', '궁녀의 사생아', 1, 1, 0, 'artist'],
   ['royal', '황족의 서출', 0.5, 5, 0, 'scholar'], ['fallenroyal', '망국 왕족의 후손', 0.3, 1, 0, 'scholar', null, ['비밀']],
   // 종교·의술
-  ['doctor', '시골 의원의 집', 20, 2, 5, 'doctor'], ['famousdoc', '명의 집안', 2, 4, 10, 'doctor'], ['shaman', '무당(무녀)의 집', 6, 0, 0, 'geomancer', null, ['사술']],
+  ['doctor', '시골 의원의 집', 20, 2, 5, 'doctor'], ['famousdoc', '명의 집안', 2, 4, 10, 'doctor'], ['shaman', '무당(무녀)의 집', 6, 0, 0, 'mudang', null, ['사술']],
   ['medclan', '의가(대대로 의술을 잇는 가문) 방계', 3, 3, 10, 'doctor', null, ['의가'], { martial: 1 }], ['medclanmain', '의가 직계', 0.8, 4, 10, 'doctor', null, ['의가'], { martial: 1 }],
   ['yaowang', '약왕곡에 맡겨진 아이', 1, 0, 5, 'doctor', null, ['의가', '독']], ['drugstore', '약방(약재상) 집', 12, 2, 0, 'doctor'], ['midwife', '산파의 집', 6, 0, 5, 'doctor'],
   ['innboy2', '주루에서 일하는 점소이 아이', 15, 0, 0, 'cook', null, ['객잔', '점소이', '하오']], ['innorphan', '객잔 주인이 거둔 고아(점소이)', 12, 0, 5, 'cook', null, ['객잔', '점소이', '고아']],
-  ['taoistfam', '화거도사의 집', 6, 1, 5, 'geomancer'], ['templeboy', '절에 맡겨진 아이', 12, 0, 10, null, ['shaolin', 'emei'], ['불가']], ['daoguan', '도관에 맡겨진 아이', 10, 0, 10, null, ['wudang', 'huashan', 'qingcheng', 'zhongnan', 'kunlun'], ['도가']],
+  ['taoistfam', '화거도사의 집', 6, 1, 5, 'fangshi'], ['templeboy', '절에 맡겨진 아이', 12, 0, 10, null, ['shaolin', 'emei'], ['불가']], ['daoguan', '도관에 맡겨진 아이', 10, 0, 10, null, ['wudang', 'huashan', 'qingcheng', 'zhongnan', 'kunlun'], ['도가']],
   // 무림 주변
   ['escort', '표국 표사의 집', 25, 2, 5, null, null, ['표국'], { martial: 1 }], ['escortlord', '표국주의 집', 4, 4, 5, 'merchant', null, ['표국'], { martial: 1 }], ['zhengzi', '쟁자수의 집', 15, 0, 0, null, null, ['표국']],
   ['dojo', '동네 무관', 20, 1, 5, null, null, ['무관'], { martial: 1 }], ['ronin', '낭인의 자식', 8, 0, 0, null, null, ['낭인'], { martial: 1 }], ['retired', '은퇴한 무인의 집', 6, 1, 5, null, null, null, { martial: 1 }],
