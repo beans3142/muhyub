@@ -288,7 +288,7 @@ function* sectYear(P, cnt) {
     return;
   }
   // 사형제 대련: 내문 이후 세 해마다. 다친 제자는 낫기 전까지 대련에 세우지 않는다(2026-12-03 사용자 지적: 내상 입었는데 사문에서 계속 비무)
-  if (m.rank >= 2 && !(P.hurt > 0) && P.age >= 14 && P.age <= 35 && P.year - (m.sparY || m.since) >= 3 && P.R() < 0.5) {
+  if (m.rank >= 2 && !(P.flags.roamUntil > P.year) && !(P.hurt > 0) && P.age >= 14 && P.age <= 35 && P.year - (m.sparY || m.since) >= 3 && P.R() < 0.5) {
     m.sparY = P.year;
     const n = X.makeNpc(P, P.R() < 0.5 ? '사형' : '사제', [0, 0], { band: [Math.max(0, P.realm - 1), P.realm + 1] }); n.org = f.n; n.fid = f.id;
     X.say(P, `${f.n}의 사형제 대련 날이다. 상대는 ${n.name}.`, 'path');

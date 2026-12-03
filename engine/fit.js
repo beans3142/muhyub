@@ -185,7 +185,7 @@ E.libRecall = function (P) {
   const a = P.arts.find(x => x.def.n === n.art) || mainArt(P); if (a) a.sung = Math.min(I().artMax(a.def), a.sung + I().artMax(a.def) / 18);
 };
 E.memberOffers = function (P) {
-  const f = myFac(P); if (!f) return [];
+  const f = myFac(P); if (!f || P.flags.roamUntil > P.year) return [];
   const { J, say, check, makeNpc, meet, fightAsk, addFame, repAdd, atText, giveArt, mainArt } = I();
   const m = P.member, out = [], used = st(P).used;
   const add = (id, n, hint, go, cond = true) => { if (cond && !(P.age < 15 && ['errand', 'quarrel', 'trail'].includes(id)) && !(used['m_' + id] >= P.year - 2) && P.R() < 0.6) out.push({ n, hint, rough: ['errand', 'quarrel', 'trail'].includes(id), go: function* () { used['m_' + id] = P.year; yield* go(); } }); };
