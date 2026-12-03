@@ -3429,7 +3429,7 @@ function realmTraits(P) {
     P.traits.push(t);
     for (const [k, v] of Object.entries((t.fx || {}).stat || {})) if (k in P.apt) P.apt[k] += v;
     if (n === '반로환동') { P.flags.rejuv = true; for (const k of ['근력', '순발', '지속', '체력']) P.st[k] = Math.max(P.st[k], statCap(P, k) * 0.9); }
-    say(P, { 환골탈태: '뼈와 살이 새로 맞춰졌다. 묵은 탁기가 검은 땀으로 빠져나가고, 살결이 맑아지고 눈빛이 깊어졌다 — <b>환골탈태</b>.', '두 번째 환골탈태': '다시 한번 뼈와 살이 새로 짜였다. 거울 속 얼굴이 낯설 만큼 맑다 — <b>두 번째 환골탈태</b>.', 반로환동: `흰머리가 검어지고 주름이 펴졌다. 거울 속에 ${J(P.sex === 'f' ? '가장 고왔던 스무 살 무렵의 여인' : '가장 빛나던 스무 살 무렵의 청년', '이가')} 서 있다 — <b>반로환동</b>.`, '임독양맥 타통': '임맥과 독맥이 뚫려 기운이 막힘없이 돈다.', '생사현관 타통': '생사현관이 열렸다.', 천인합일: '하늘과 땅의 기운이 내 숨과 하나가 되었다.' }[n] || `<b>${n}</b>`, 'big');
+    say(P, { 환골탈태: '뼈와 살이 새로 맞춰졌다. 묵은 탁기가 검은 땀으로 빠져나가고, 살결이 맑아지고 눈빛이 깊어졌다 — <b>환골탈태</b>.', '두 번째 환골탈태': '다시 한번 뼈와 살이 새로 짜였다. 거울 속 얼굴이 낯설 만큼 맑다 — <b>두 번째 환골탈태</b>.', 반로환동: `흰머리가 검어지고 주름이 펴졌다. 거울 속에 ${J(P.sex === 'f' ? '가장 고왔던 스무 살 무렵의 여인' : '가장 빛나던 스무 살 무렵의 청년', '이가')} 서 있다 — <b>반로환동</b>.`, '임독양맥 타통': '임맥과 독맥이 뚫려 기운이 막힘없이 돈다.', '생사현관 타통': '생사현관이 열렸다.', 천인합일: '하늘과 땅의 기운이 내 숨과 하나가 되었다.', 삼화취정: '정·기·신 세 기운이 정수리에 모였다 — <b>삼화취정</b>.', 한서불침: '한겨울 눈밭에서도 한여름 볕 아래서도 몸이 흔들리지 않는다 — <b>한서불침</b>.', 반박귀진: '기세가 안으로 갈무리되어 겉으로는 평범한 사람처럼 보인다 — <b>반박귀진</b>.' }[n] || `「<b>${n}</b>」에 이르렀다.`, 'big');
     P.events.push(`${P.age}세에 ${n}`);
     if (/환골탈태/.test(n)) rebornBody(P, n, n === '환골탈태' ? 75 : 85);
     if (n === '반로환동') rebornBody(P, n, 90);
@@ -4734,7 +4734,7 @@ function* meetSomeone(P) {
   say(P, loveMeetScene(P, n, r), r.ok ? 'ok' : '');
   addAch(P, '첫 만남');
 }
-function* loveStep(P, sch) {
+function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해에는 나들이·술자리가 없다
   const n = loveOf(P); if (!n) return;
   const want = (sch.cnt.연애 || 0) > 0 ? 0.35 : 0.08;
   if (P.R() >= want || n.dateY === P.year) return; // 한 해에 한 번만
@@ -4818,7 +4818,7 @@ function relPeople(P, rels) { return P.bonds.filter(b => b.alive && !b.gone && b
 const TEACH_AWAY = ['{who}에게서 서신이 왔다. 몸 성히 지내라는 말뿐이었다.', '지나는 길에 {who}의 안부를 물었다. 아직 정정하다고 한다.', '{who}가 일러 준 구결 한 줄이 문득 떠올랐다.', '{who}에게 서신을 띄웠다. 답은 짧았지만 글씨가 반가웠다.'];
 const TEACH_LINES = ['스승 {who}가 새벽 수련을 지켜보다 손목 각도를 고쳐 주었다.', '{who}가 차를 따르며 옛 싸움 이야기를 들려주었다.', '{who}에게 초식 하나를 열 번 넘게 퇴짜 맞았다.', '{who}가 말없이 나뭇가지로 땅에 검로를 그려 보였다.', '{who}와 밤새 운기의 이치를 두고 이야기를 나눴다.', '{who}가 처음으로 술 한 잔을 따라 주었다.', '{who}에게 꾸지람을 들었다. 마음이 들떠 있다고.', '{who}의 심부름으로 산 아래 마을에 다녀왔다.', '{who}가 내 칼을 받아 들고 한참을 들여다보았다.', '{who}가 아프다. 탕약을 달여 올렸다.'];
 // 관계별 발전(칸을 쓴 달에 한 번)
-function* bondStep(P, sch) {
+function* bondStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해에는 나들이·술자리가 없다
   const c = sch.cnt;
   // 스승
   const T = relPeople(P, ['스승'])[0];
@@ -6722,11 +6722,12 @@ function* year(P) {
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
     if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
       // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
-      localYear(P); if (!closed && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; }
+      localYear(P); if (!closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; }
         if (LIFE.F) { yield* LIFE.F.year(P); if (!P.alive) return; }
         for (let rr = 2; rr <= P.realm; rr++) if (P.flags['react' + rr] && P.flags['react' + rr] !== true && P.year >= P.flags['react' + rr]) { P.flags['react' + rr] = true; yield* realmReaction(P, rr); if (!P.alive) return; } } }
     if (closedTpl[mo]) { yield* runTpl(P, closedTpl[mo], mo); if (!P.alive) return; }
     for (const f of plan[mo] || []) {
+      if (!closed && P.plan === '폐관' && f !== 'path') continue; // 한 해 중간에 문을 걸었으면 남은 달의 바깥일은 오지 않는다
       if (f && typeof f === 'object' && f.k) { P.hooks = P.hooks.filter(x => x !== f); yield* hookEvent(P, f, mo); if (!P.alive) return; continue; }
       if (typeof f === 'string' && f.startsWith('follow:')) { const tp = LIFE.TPL.find(x => x.id === f.slice(7)); if (tp && tplOk(P, tp)) yield* runTpl(P, tp, mo); }
       else if (f === 'path') yield* pathEvents(P);
