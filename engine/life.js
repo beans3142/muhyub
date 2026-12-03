@@ -6786,6 +6786,7 @@ LIFE.diff = function (P, a) {
 };
 
 // ---------- 한 해(달 단위, 10단계 9-1) ----------
+const YEAR_ASK_CAP = 8, YEAR_SIDE = new Set(['life', 'state', 'scope', 'career', 'mask', 'meet', 'match', 'heir', 'incident', 'single', 'fitJob', 'fitBond', 'sect']);
 function* year(P) {
   // 어린 날의 기초 단련: 사문이나 스승 밑에서 여섯~열여덟 살에 몸을 다지면 근골이 조금씩 붙는다
   if (P.age >= 6 && P.age <= 18 && (settledIn(P) || (P.teacher && P.teacher.alive)) && P.R() < 0.5) aptUp(P, '근골', 1);
@@ -6881,6 +6882,7 @@ function* year(P) {
         for (let rr = 2; rr <= P.realm; rr++) if (P.flags['react' + rr] && P.flags['react' + rr] !== true && P.year >= P.flags['react' + rr]) { P.flags['react' + rr] = true; yield* realmReaction(P, rr); if (!P.alive) return; } } }
     if (closedTpl[mo]) { yield* runTpl(P, closedTpl[mo], mo); if (!P.alive) return; }
     for (const f of plan[mo] || []) {
+      if (typeof f === 'string' && YEAR_SIDE.has(f) && P._askN && P._askN.y === P.year && P._askN.n >= YEAR_ASK_CAP) continue; // 이미 고를 일이 많았던 해에는 곁가지 사건을 건너뛴다(피로)
       if (!closed && P.plan === '폐관' && f !== 'path' && !(typeof f === 'string' && f.startsWith('follow:')) && !(f && typeof f === 'object' && f.k)) continue; // 이어지던 일(후속·인연의 떡밥)은 문을 걸기 전에 마저 치른다 // 한 해 중간에 문을 걸었으면 남은 달의 바깥일은 오지 않는다
       if (f && typeof f === 'object' && f.k) { P.hooks = P.hooks.filter(x => x !== f); yield* hookEvent(P, f, mo); if (!P.alive) return; continue; }
       if (typeof f === 'string' && f.startsWith('follow:')) { const tp = LIFE.TPL.find(x => x.id === f.slice(7)); if (tp && tplOk(P, tp)) yield* runTpl(P, tp, mo); }
@@ -6909,8 +6911,9 @@ function* year(P) {
     }
     if (P.pendingTravel) { yield* travelStep(P); if (!P.alive) return; }
     if (!closed) { yield* leadStep(P); if (!P.alive) return; }
-    // 소문
-    for (const r of (P.chain && !P.chain.paused) ? [] : P.rumorQueue.filter(x => x.month === mo)) { P.rumorQueue.splice(P.rumorQueue.indexOf(r), 1); yield* rumorHear(P, r); if (!P.alive) return; }
+    // 소문. 붐비는 해의 소문은 미뤄 둔다(아직 살아 있으면 이듬해 같은 달에 닿는다)
+    if (P.rumorQueue.length) P.rumorQueue = P.rumorQueue.filter(x => !(x.until < P.year * 12 + mo)); // 철 지난 소문은 버린다
+    for (const r of (P.chain && !P.chain.paused) || (P._askN && P._askN.y === P.year && P._askN.n >= YEAR_ASK_CAP) ? [] : P.rumorQueue.filter(x => x.month === mo)) { P.rumorQueue.splice(P.rumorQueue.indexOf(r), 1); yield* rumorHear(P, r); if (!P.alive) return; }
     // 사슬·소문 쫓기(달마다 조금씩)
     for (const th of closed ? [] : P.threads.slice()) {
       if (th.k.startsWith('소문:')) { if (P.R() < 0.25) { const res = yield* rumorStep(P, th); if (res !== 'go') P.threads.splice(P.threads.indexOf(th), 1); if (!P.alive) return; } }

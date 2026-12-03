@@ -1321,6 +1321,7 @@ D.yearEnd = function (P, sch) {
       }
       // 기록에 고를 수 있던 길을 남긴다(2026-12-03 사용자 요청: 기록만 보고도 그때 무엇을 고를 수 있었는지 알게). 고른 줄(▸) 바로 뒤에 붙는다
       if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
+      if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) { if (!P._askN || P._askN.y !== P.year) P._askN = { y: P.year, n: 0 }; P._askN.n++; } // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
       P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(o => String(o[0]).replace(/<[^>]+>/g, '')) : null;
       const a = yield v; r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
     }
