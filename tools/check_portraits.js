@@ -140,7 +140,7 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
     assert.match(bg('wuzhen'), /^village_s[23]?$/, '강남의 진은 물가 마을');
     assert.match(bg('beijing'), /^town[23]?$/, '성은 읍내 거리');
     assert.match(bg('huashan'), /^mountain[23]?$/, '산은 산길');
-    assert.match(bg('hainan'), /^coast2?$/, '섬은 바닷가');
+    assert.match(bg('hainan'), /^coast[23]?$/, '섬은 바닷가');
     assert.ok(vm.runInContext('BG_FILES', ctx).has(bg('beihai')), '없는 지역 그림은 있는 그림으로 대신한다');
     assert.equal(bg('beihai'), 'snow', '북해는 눈벌판');
     assert.match(bg('menggu', '밤하늘에 별빛이'), /^steppe2?_night$/, '몽골 밤은 초원 밤');
