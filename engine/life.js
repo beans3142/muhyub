@@ -5777,17 +5777,22 @@ function conquestOffers(P) {
   const inMyLeague = id => P.flags.leagueHead && ((G.ALLIANCE_MEMBERS || {})[P.flags.leagueHead] || []).includes(id);
   const pool = G.FACTIONS.filter(f => (f.prestige || 0) >= 2 && f.prestige <= cap && f.t !== '관' && factionAlive(P, f.id) && !done.has(f.id) && !inMyLeague(f.id));
   if (!pool.length) return [];
-  const f = pk(P, pool), ally = good && ['정', '중'].includes(f.t);
-  const men = Math.round(Math.sqrt(f.size || 500) * 4);
-  return [{ n: ally ? `${f.n}에 맹약을 청한다` : good ? `${f.n} 토벌` : `${J(f.n, '을를')} 무릎 꿇린다`, hint: ally ? `${C.name} 아래 뜻을 모으자 한다` : `${f.n}, 문도 ${(f.size || 0).toLocaleString()}명. ${C.name}의 힘으로 친다`, go: function* () {
+  const great = pool.filter(x => (x.prestige || 0) >= 3), wc = (U.wronged || []).length ? pool.filter(x => U.wronged.includes(x.id)) : [];
+  const f = wc.length && P.R() < 0.5 ? pk(P, wc) : great.length && U.won.length + U.allied.length >= 6 && P.R() < 0.5 ? pk(P, great) : pk(P, pool), ally = good && ['정', '중'].includes(f.t) && !(U.wronged || []).includes(f.id); // 이웃을 다 거둔 뒤에는 천하 대문파가 눈앞에 선다
+  const coal = U.coal && U.coal.ids.includes(f.id) ? U.coal.ids.filter(id => factionAlive(P, id) && !done.has(id)) : null; // 연합에 든 곳을 치면 연합 전체가 막는다
+  const men = coal ? Math.round(coal.reduce((s, id) => s + facMen(facDef(id)), 0) * 0.8) : facMen(f);
+  const cause = ally ? null : causeOf(P, f);
+  if (ally && coal) return [];
+  return [{ n: ally ? `${f.n}에 맹약을 청한다` : good ? `${f.n} 토벌` : `${J(f.n, '을를')} 무릎 꿇린다`, hint: ally ? `${C.name} 아래 뜻을 모으자 한다${dreadOf(P) >= 40 ? '. 강호가 우리를 경계한다' : ''}` : `${coal ? `연합 ${coal.length}곳, ${men.toLocaleString()}명이 함께 막는다` : `${f.n}, 문도 ${(f.size || 0).toLocaleString()}명`}. ${cause ? `명분: ${cause}` : '명분이 없다. 강호가 등을 돌린다'}`, go: function* () {
     P.conqY = P.year;
+    if (!ally && !cause) { U.noCause = (U.noCause || 0) + 1; rivalsLeft(P).forEach(x => repAdd(P, x.id, -8)); if (good) P.align = clamp(P.align - 8, -100, 100); say(P, `명분 없는 싸움이다. ${J(f.n, '을를')} 친다는 소식에 강호의 큰 문파들이 서로 사람을 보내기 시작했다.`, 'muted', P.month); }
     if (ally) {
-      const r = check(P, '풍모', 55 + (f.prestige || 2) * 5, stageOf(P.fame) * 6 + U.allied.length * 3 + U.won.length * 2);
+      const r = check(P, '풍모', 55 + (f.prestige || 2) * 5 + ((f.prestige || 0) >= 3 ? 15 : 0) + Math.max(0, dreadOf(P) - 30) / 2, stageOf(P.fame) * 6 + U.allied.length * 3 + U.won.length * 2);
       if (r.ok) { U.allied.push(f.id); repAdd(P, f.id, 20); addFame(P, 50000 * f.prestige); say(P, `${J(f.n, '이가')} ${J(C.name, '과와')} 맹약을 맺었다. 이제 같은 깃발 아래 선다.`, 'big', P.month); P.events.push(`${P.age}세에 ${J(f.n, '을를')} 맹약으로 거두었다`); }
       else { repAdd(P, f.id, -5); say(P, `${J(f.n, '은는')} 아직 ${C.name} 아래 설 뜻이 없다고 답했다.`, 'muted', P.month); }
     } else {
       const role = f.prestige >= 3 ? (f.t === '마' ? `${f.n}의 교주` : f.lad === 'clan' ? `${f.n}의 가주` : `${f.n}의 장문인`) : `${f.n}의 장로`;
-      const leader = makeNpc(P, role, [-1, 1], { band: f.prestige >= 3 ? (f.t === '마' ? [6, 7] : [5, 6]) : [4, 5] }); leader.org = f.n; leader.fid = f.id; leader.men = men;
+      const leader = makeNpc(P, role, [-1, 1], { band: f.prestige >= 3 || coal ? (f.t === '마' ? [6, 7] : [5, 6]) : [4, 5] }); leader.org = coal ? `반${C.name} 연합` : f.n; leader.fid = f.id; leader.men = men;
       say(P, `${J(C.name, '을를')} 이끌고 ${J(f.n, '을를')} 쳤다.`, 'act', P.month);
       P.flags.leadMen = C.men;
       const r = yield* groupFight(P, { men, avg: Math.max(1, leader.realm - 2), leader });
@@ -5795,21 +5800,88 @@ function conquestOffers(P) {
       if (!P.alive) return;
       if (r.win) {
         U.won.push(f.id); if (P.world && G.WORLDSIM.subjugate) G.WORLDSIM.subjugate(P.world, f.id, C.wid, P.year);
+        if (coal) { U.coal = null; say(P, `${J(f.n, '이가')} 꺾이자 연합이 흩어졌다.`, 'ok', P.month); }
         if (P.force) gainMen(P, Math.round(men * (good ? 0.1 : 0.3)), good ? `${f.n}에서 칼을 내려놓은 이들 가운데` : `무릎 꿇은 ${f.n}의 무사 가운데`);
         addFame(P, 100000 * f.prestige, good ? 'fame' : 'infamy'); P.align = clamp(P.align + (good ? 3 : -5), -100, 100);
         say(P, `${J(f.n, '이가')} ${good ? '무너졌다' : `${C.name} 앞에 무릎을 꿇었다`}.`, 'big', P.month); P.events.push(`${P.age}세에 ${J(f.n, '을를')} ${good ? '토벌했다' : '굴복시켰다'}`);
-      } else repAdd(P, f.id, -20);
+      } else { repAdd(P, f.id, -20); const all = U.won.concat(U.allied); if (all.length && P.R() < Math.min(0.5, dreadOf(P) / 120)) { const id = pk(P, all); U.won = U.won.filter(x => x !== id); U.allied = U.allied.filter(x => x !== id); say(P, `패전 소식에 ${J(facDef(id).n, '이가')} ${C.name}의 깃발을 내렸다.`, 'ng', P.month); P.events.push(`${P.age}세에 ${J(facDef(id).n, '이가')} 떨어져 나갔다`); } }
     }
     // 천하일통: 큰 세력 점수 12 이상, 힘으로 꺾은 곳 둘 이상, 위상 3 세력이 하나 이상 따르면 선포한다
-    if (!P.flags.unified && unifyPts(P) >= 12 && (U.won.length >= 2 || (good && U.allied.length >= 5)) && U.won.concat(U.allied).some(id => (facDef(id).prestige || 0) >= 3)) { // 패도는 꺾어서, 협도는 맹약으로도 모은다
+    const greatLeft = G.FACTIONS.filter(x => (x.prestige || 0) >= 3 && x.t !== '관' && factionAlive(P, x.id) && x.id !== C.wid && !U.won.includes(x.id) && !U.allied.includes(x.id));
+    if (!P.flags.unified && !U.coal && !greatLeft.length && unifyPts(P) >= 12 && (U.won.length >= 2 || (good && U.allied.length >= 5))) { // 천하 대문파가 모두 따라야 일통이다 // 패도는 꺾어서, 협도는 맹약으로도 모은다
       P.flags.unified = good ? '무림일통' : '천하패업';
       say(P, good ? `강호의 큰 문파들이 모두 ${C.name}의 깃발 아래 섰다. <b>무림일통</b>이 선포되었다.` : `천하의 문파와 세가가 ${C.name} 앞에 머리를 숙였다. <b>천하일통</b>이다.`, 'big', P.month);
       P.events.push(`${P.age}세에 ${J(good ? '무림일통' : '천하일통', '을를')} 이루었다`); addAch(P, '천하일통');
       addFame(P, 5000000, good ? 'fame' : 'infamy'); if (P.world) P.world.flags['player.unify'] = P.flags.unified;
-    } else if (!P.flags.unified) say(P, `큰 세력 가운데 ${J(C.name, '을를')} 따르는 곳: ${U.won.concat(U.allied).map(id => facDef(id).n).join(', ') || '아직 없다'}. ${(r => r <= 0 ? '천하가 내 깃발 아래 모였다.' : r <= 3 ? '천하가 거의 손에 들어왔다.' : r <= 7 ? '절반은 넘었다. 아직 버티는 곳이 많다.' : '일통은 아직 멀다.')(12 - unifyPts(P))}`, 'muted', P.month);
+    } else if (!P.flags.unified) say(P, `큰 세력 가운데 ${J(C.name, '을를')} 따르는 곳: ${U.won.concat(U.allied).map(id => facDef(id).n).join(', ') || '아직 없다'}. ${(r => r <= 0 ? '천하가 내 깃발 아래 모였다.' : r <= 3 ? '천하가 거의 손에 들어왔다.' : r <= 7 ? '절반은 넘었다. 아직 버티는 곳이 많다.' : '일통은 아직 멀다.')(12 - unifyPts(P))}${greatLeft.length ? ` 아직 고개를 숙이지 않은 천하 대문파: ${greatLeft.map(x => x.n).join(', ')}.` : ''}${U.coal ? ` 반${C.name} 연합이 서 있는 한 일통은 없다.` : ''}`, 'muted', P.month);
   } }];
 }
 LIFE.conquestOffers = conquestOffers;
+// ---------- 견제(2026-12-03): 대의명분, 반(反) 연합, 먼저 쳐들어오는 세력 ----------
+// 내 깃발이 커질수록 남은 큰 세력들이 겁을 먹는다. 명분 없는 싸움과 악명은 그 겁을 키운다.
+// 겁이 쌓이면 서로 손을 잡아 연합을 만들고, 연합이 서 있는 동안에는 일통을 선포할 수 없다. 겁이 크면 먼저 쳐들어온다.
+function facMen(f) { return Math.round(Math.sqrt(f.size || 500) * 4); }
+function dreadOf(P) {
+  const U = P.unify || { won: [], allied: [] };
+  return unifyPts(P) * 5 + U.won.length * 4 + Math.max(0, stageOf(P.infamy) - 1) * 6 + (U.noCause || 0) * 12 - (P.align >= 40 ? 12 : 0);
+}
+LIFE.dreadOf = dreadOf;
+function rivalsLeft(P) {
+  const U = P.unify || { won: [], allied: [] }, C = commandOf(P);
+  const done = new Set(U.won.concat(U.allied, [C && C.wid, P.member && P.member.fid]));
+  return G.FACTIONS.filter(f => (f.prestige || 0) >= 2 && f.t !== '관' && factionAlive(P, f.id) && !done.has(f.id));
+}
+function causeOf(P, f) { // 칠 명분
+  const U = P.unify || {}, good = P.align >= 0;
+  if ((U.wronged || []).includes(f.id)) return '먼저 우리에게 칼을 들었다';
+  if ((P.rep[f.id] || 0) <= -20) return '묵은 원한이 있다';
+  if (good && ['사', '마'].includes(f.t)) return `${f.t === '마' ? '마도' : '사파'}를 친다`;
+  return null;
+}
+function* dreadYear(P) {
+  const C = commandOf(P), U = P.unify; if (!C || !U || P.flags.unified) return;
+  const d = dreadOf(P), good = P.align >= 0;
+  if (U.coal && !U.coal.ids.some(id => factionAlive(P, id) && !U.won.includes(id) && !U.allied.includes(id))) U.coal = null;
+  // 연합이 선다
+  if (!U.coal && d >= 30 && P.R() < Math.min(0.6, d / 90)) {
+    const pool = rivalsLeft(P).filter(f => good ? f.t !== '정' || d >= 60 : true).sort((a, b) => (b.prestige || 0) - (a.prestige || 0) + (P.R() - 0.5));
+    const ids = pool.slice(0, Math.min(pool.length, 2 + Math.floor(d / 40))).map(f => f.id);
+    if (ids.length >= 2) {
+      U.coal = { ids, y: P.year };
+      const names = ids.map(id => facDef(id).n);
+      say(P, `${J(names.join(', '), '이가')} 손을 잡았다. ${J(`반${C.name} 연합`, '이가')} 섰다. ${good ? `"한 세력이 강호를 다 쥐면 그다음은 우리 차례다."` : `"저놈을 두면 다음은 우리 산문이다."`}`, 'big', P.month);
+      P.events.push(`${P.age}세에 ${J(names.join('·'), '이가')} 반${C.name} 연합을 세웠다`);
+    }
+  }
+  // 먼저 쳐들어온다
+  const pAtk = U.coal ? 0.45 : d >= 45 ? 0.2 : 0;
+  if (!pAtk || P.R() >= pAtk || P.year - (U.atkY ?? -9) < 2) return;
+  U.atkY = P.year;
+  const left = rivalsLeft(P); if (!U.coal && !left.length) return;
+  const ids = U.coal ? U.coal.ids.filter(id => factionAlive(P, id)) : [pk(P, left).id];
+  if (!ids.length) return;
+  const head = facDef(ids[0]), men = Math.round(ids.reduce((s, id) => s + facMen(facDef(id)), 0) * (ids.length > 1 ? 0.8 : 1));
+  const g = foeGroup(P, `${head.n}의 ${head.t === '마' ? '호법' : '장로'}`, [Math.max(3, P.realm - 1), Math.min(7, P.realm + (ids.length > 1 ? 1 : 0))], men);
+  g.leader.org = ids.length > 1 ? `반${C.name} 연합` : head.n; g.leader.fid = head.id;
+  const who = ids.length > 1 ? `반${C.name} 연합(${ids.map(id => facDef(id).n).join(', ')})` : head.n;
+  const txt = `${J(who, '이가')} ${men.toLocaleString()}명을 이끌고 먼저 쳐들어왔다. ${d >= 60 ? '"더 커지기 전에 꺾어야 한다."' : '"저들이 우리 문 앞에 오기 전에 먼저 친다."'}`;
+  const ch = yield { ask: '먼저 온 칼', text: txt, month: P.month, options: [['맞서 싸운다', '무리 싸움. 지면 거둔 세력이 떨어져 나간다'], ['화친을 청한다', '곳간 절반을 내주고 거둔 곳 하나를 놓아준다'], ['물러나 지킨다', '사람을 잃고 거둔 곳 하나가 떨어져 나간다']] };
+  say(P, txt, 'act'); say(P, `▸ ${['맞서 싸운다', '화친을 청한다', '물러나 지킨다'][ch] || '물러나 지킨다'}`, 'pick');
+  const breakAway = why => { const all = U.won.concat(U.allied); if (!all.length) return; const id = pk(P, all); U.won = U.won.filter(x => x !== id); U.allied = U.allied.filter(x => x !== id); say(P, `${J(facDef(id).n, '이가')} ${why} ${C.name}의 깃발을 내렸다.`, 'ng', P.month); P.events.push(`${P.age}세에 ${J(facDef(id).n, '이가')} 떨어져 나갔다`); };
+  U.wronged = Array.from(new Set((U.wronged || []).concat(ids)));
+  if (ch === 0) {
+    P.flags.leadMen = C.men; const r = yield* groupFight(P, g); P.flags.leadMen = 0; if (!P.alive) return;
+    if (r.win) {
+      U.coal = null; U.noCause = Math.max(0, (U.noCause || 0) - 1); addFame(P, 50000 * (head.prestige || 2), good ? 'fame' : 'infamy');
+      say(P, `${J(who, '을를')} 물리쳤다. ${ids.length > 1 ? '연합은 흩어졌다. ' : ''}먼저 칼을 든 쪽은 그들이다. 이제 ${J(ids.map(id => facDef(id).n).join(', '), '을를')} 칠 명분이 생겼다.`, 'big', P.month);
+      P.events.push(`${P.age}세에 ${J(who, '을를')} 막아 냈다`);
+    } else { breakAway('패전 소식에'); if (P.force) P.force.treasury = Math.round((P.force.treasury || 0) * 0.7); }
+  } else if (ch === 1) {
+    if (P.force) P.force.treasury = Math.round((P.force.treasury || 0) * 0.5); else P.wealth = Math.round(P.wealth * 0.7);
+    breakAway('화친의 값으로'); U.coal = null; ids.forEach(id => repAdd(P, id, 10));
+    say(P, `${J(who, '과와')} 화친했다. 몇 해는 조용할 것이다.`, 'muted', P.month);
+  } else { loseMen(P, Math.round(myMen(P) * 0.15)); breakAway('지켜 주지 못하는 깃발이라며'); }
+}
 function forceOffers(P) {
   const f = P.force, out = []; if (!f || P.year - (P.forceOfferY || -9) < 2) return out;
   P.forceOfferY = P.year;
@@ -6478,6 +6550,7 @@ function* year(P) {
     // 기회는 넉 달마다(3·7·11월), 이동은 해마다 7월에 한 번 + 다른 달에 가끔 섞인다(9-16, 9-18)
     else if (!closed && (mo === 3 || mo === 7 || mo === 11)) { yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
     if (mo === 2 && !P.captivity && !P.jail && (P.threats || []).length) { yield* threatYear(P); if (!P.alive) return; }
+    if (mo === 4 && P.unify && !P.captivity && !P.jail) { yield* dreadYear(P); if (!P.alive) return; }
     if (mo === 5 && !P.captivity && !P.jail) { yield* pillStashYear(P); if (!P.alive) return; }
     if (mo === 12 && P.member && (P.hiddenSins || []).length) {
       for (const sn of P.hiddenSins.slice()) if (P.R() < 0.07) {
