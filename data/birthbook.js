@@ -116,7 +116,7 @@ G.ORIGINS_STORY = [
   { id: 'st_twin', n: '버려진 쌍둥이 가운데 하나', w: 3, wealth: 0, align: 0, status: '천민', tag: ['고아'], saga: { hiddenblood: 4, demonSpy: 3 } },
   { id: 'st_exiled', n: '귀양 간 관리의 집', w: 4, wealth: 1, align: 5, status: '양민', career: 'scholar', tag: ['몰락'], saga: { betrothal: 3, legacy: 3, hometown: 2 } },
   { id: 'st_fallenescort', n: '몰락한 표국의 막내', w: 4, wealth: 1, align: 0, status: '양민', martial: true, tag: ['표국', '몰락'], saga: { escortFrame: 10 } },
-  { id: 'st_shamandaughter', n: '마을 무당의 집', w: 3, wealth: 0, align: 0, status: '천민', tag: ['무당'], saga: { hiddenblood: 3, doctor: 3 } },
+  { id: 'st_shamandaughter', n: '마을 무당의 집', w: 3, wealth: 0, align: 0, status: '천민', career: 'mudang', tag: ['무당'], saga: { hiddenblood: 3, doctor: 3 } },
   { id: 'st_debtor', n: '빚에 팔려 갈 처지의 집', w: 4, wealth: 0, align: 0, status: '천민', career: 'farm', tag: ['빚'], saga: { slave: 8, merchant: 2 } },
   { id: 'st_bandithideout', n: '산채에서 태어난 아이', w: 3, wealth: 0, align: -10, status: '천민', tag: ['산적'], saga: { banditChild: 12 } },
   { id: 'st_halfbook', n: '비급 반 권을 물려받은 집', w: 3, wealth: 0, align: 0, status: '양민', career: 'farm', tag: ['유산'], saga: { legacy: 12 } },
