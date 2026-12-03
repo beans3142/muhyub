@@ -127,7 +127,7 @@ function render(a, reg) {
   const st = a.stem;
   if (a.cop) {
     const N = a.noun, b = bat(N);
-    if (N === '아니' || / 아니$/.test(N)) { if (reg === 'haeyo') return N + '에요'; if (reg === 'hao') return N + '오'; }
+    if (N === '아니' || / 아니$/.test(N)) { if (reg === 'haeyo') return N + '에요'; if (reg === 'hao') return N + '오'; if (reg === 'hage') return N.slice(0, -1) + (a.mood === 'q' ? '닌가' : '닐세'); }
     switch (a.mood) {
       case 'q': return { hapsyo: b || PRO1(N) ? N + '입니까' : setT(N, T_B) + '니까', haeyo: N + (b ? '이에요' : '예요'), hao: N + (b ? '이오' : '요'), hage: N + '인가', hae: N + (b ? '이야' : '야'), haera: N + (b ? '이냐' : '냐') }[reg];
       case 'excl': return N + (b ? '이' : '') + EXCL[reg];

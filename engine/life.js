@@ -972,7 +972,7 @@ function addFame(P, base, kind = 'fame') {
   P[key] = Math.max(0, cur + add); P[key + 'Max'] = Math.max(P[key + 'Max'], P[key]);
   const after = stageOf(P[key]);
   if (after > before) {
-    say(P, `${J(key === 'fame' ? '이름' : '악명', '이가')} ${['', '고을에', '한 지방에', '여러 성에', '천하에'][after]} 퍼졌다. ${after >= 3 ? '처음 보는 사람도 내 이름을 안다. ' : after === 2 ? '이웃 고을 객잔에서도 내 이야기가 들린다. ' : '장터에서 사람들이 나를 알아본다. '}사람들이 나를 ${J('「' + (key === 'fame' ? FAME_NAME : INFAMY_NAME)[after] + '」', '이라')} 한다.`, 'big');
+    say(P, `${J(key === 'fame' ? '이름' : '악명', '이가')} ${['', '고을에', '한 지방에', '여러 성에', '천하에'][after]} 퍼졌다. ${after >= 3 ? '처음 보는 사람도 내 이름을 안다. ' : after === 2 ? '이웃 고을 객잔에서도 내 이야기가 들린다. ' : '장터에서 사람들이 나를 알아본다. '}이른바 ${J('「' + (key === 'fame' ? FAME_NAME : INFAMY_NAME)[after] + '」', '이다')}.`, 'big');
     P.flags.tierUp = true;
     if (key === 'infamy') ruleBreak(P, '명예', '악명이 가문의 이름을 더럽혔다');
     if (after === 4) addAch(P, key === 'fame' ? '명동천하' : '문풍상담');
@@ -1751,7 +1751,8 @@ function* storyFx(P, list, npc) {
     else if (cmd === 'kill') {
       const people = key === '가족' ? familyOf(P) : [n];
       for (const b of people.filter(Boolean)) if (b.alive) { b.alive = false; b.died = P.year; say(P, `${J(b.name, '이가')} 목숨을 잃었다.`, 'ng'); }
-    } else if (cmd === 'castrel' && n && n.alive) { meet(P, n, arg); relHook(P, n, arg); }
+    } else if (cmd === 'castrel' && n && n.alive) { n.gone = 0; meet(P, n, arg); relHook(P, n, arg); }
+    else if (cmd === 'gone' && n) n.gone = P.year;
     else if (cmd === 'meet' && n && n.alive) meet(P, n, key);
     else if (cmd === 'teach' && n && n.alive) { meet(P, n); giveArt(P, arg, n, `${n.name}에게 전수받았다`); }
     else if (cmd === 'book') stashBook(P, pickArtDef(P, Math.max(0, gIdx(key))), 50 + Math.max(0, gIdx(key)) * 8, '유산');
@@ -2522,7 +2523,9 @@ function* runTpl(P, t, month, extra = {}) {
   // 23단계: 겉으로 같은 제안도 속사정이 다르다(순수·영입·장물·찾는 물건). 읽는 힘만큼 도입부에 드러난다
   const U = LIFE.V ? LIFE.V.under(P, t, npc, chs) : null, uTxt = U ? LIFE.V.readUnder(P, U) : '';
   // 15단계 2-3: 싸움이 걸린 사건에는 내 능력이 여는 길이 더해진다(기세·이름·경공·점혈·독, 두 개까지)
-  if (npc && chs.some(c => c.c === '싸움')) for (const a of abilityChoices(P, npc, per)) chs.push(a);
+  // 규칙을 정한 겨루기(항렬 시합·대련·비무)에서는 달아나기·이름 대기·독은 길이 아니다(2026-12-03 QA)
+  const ruled = /항렬|겨루는 날|대련|비무|시합|장로들이 적어/.test(body0);
+  if (npc && chs.some(c => c.c === '싸움')) for (const a of abilityChoices(P, npc, per)) if (!ruled || ['기세', '점혈'].includes(a.ab)) chs.push(a);
   // 17단계 2-2: 특성이 여는 선택지
   if (LIFE.D) for (const a of LIFE.D.traitChoices(P, t, chs, npc)) chs.push(a);
   if (LIFE.TI && npc) for (const a of LIFE.TI.bondChoices(P, t, chs, npc)) chs.push(a); // 아는 사람이면 그 사이가 여는 길
@@ -2925,7 +2928,7 @@ function* pathEvents(P) {
     const ch = yield { ask: '성인식', text: `열다섯, 성인식을 치렀다. 어떤 길을 가는가?`, options };
     say(P, '열다섯, 성인식을 치렀다.', 'path'); say(P, `▸ ${options[ch][0]}`, 'pick');
     const act = acts[ch];
-    if (out && act !== 'stay') { say(P, `${J(facDef(P.member.fid).n, '을를')} 나왔다. 사부는 붙잡지 않았다. "칼만이 길은 아니다."`, 'big'); P.member = null; }
+    if (out && act !== 'stay') { P.flags.leftSect = P.member.fid; say(P, `${J(facDef(P.member.fid).n, '을를')} 나왔다. 사부는 붙잡지 않았다. "칼만이 길은 아니다."`, 'big'); P.member = null; }
     if (act === 'stay') { P.plan = '무학 정진'; }
     else if (act === 'home') { setCareer(P, home.id, '가업을 이어 '); P.plan = P.arts.length ? '무공과 생업' : '생업 전념'; if (P.skill[home.id]) say(P, `그동안 거든 덕에 손에 익은 일이었다.`); }
     else if (act === 'other') {
@@ -3715,6 +3718,8 @@ function* rumorYear(P) {
     const R0 = G.RUMORS[kind], gr = R0.grade || '흔함';
     if (P.rumorSeen[kind] > P.year - RUMOR_GAP[gr]) continue;
     // 급에 맞는 소문만 귀에 든다. 현상금 흉적은 절정까지의 일거리이고, 화경·수장에게 흔한 소문을 쫓는 일은 없다(2026-12-03)
+    // 세력을 거느렸으면 흉적은 내 땅의 치안 문제다. 직접 쫓지 않고 수하를 보낸다(2026-12-03 사용자: 문파 운영 느낌)
+    if (kind === '흉적 현상금') { const C = commandOf(P), land = C && myMen(P) >= 5 ? myLands(P, C) : []; if (land.length) { if (P.R() < RUMOR_P.흔함 * 2 * (1 + 1.5 * P.era.dz.bandit)) { P.rumorSeen[kind] = P.year; yield* turfBounty(P, C, pk(P, land)); } continue; } }
     if (kind === '흉적 현상금' && (P.realm >= 5 || stageOf(P.fame) >= 3)) continue;
     if (gr === '흔함' && (P.realm >= 6 || isHead(P))) continue;
     let p = RUMOR_P[gr] * (1 + 0.4 * lv) * (seek && gr !== '흔함' ? 2.5 : 1);
@@ -3732,6 +3737,31 @@ function* rumorYear(P) {
     const month = 1 + Math.floor(P.R() * 12);
     P.rumorQueue.push({ kind, place: pid, legend, month, until: P.year * 12 + month + RUMOR_LIFE[gr] - wider * 2 });
   }
+}
+// 내 땅: 세계 모의에서 내 세력이 잡은 고을, 내 세력·이끄는 세력의 근거지, 거둔 세력의 근거지
+function myLands(P, C) {
+  const out = new Set(), W = P.world && C.wid && P.world.F && P.world.F[C.wid];
+  if (W && W.places) for (const id of W.places) out.add(id);
+  if (P.force && P.force.home) out.add(P.force.home);
+  if (C.kind === 'lead') { const f = facDef(C.wid); if (f && f.home) out.add(f.home); }
+  for (const id of ((P.unify || {}).won || [])) { const f = facDef(id); if (f && f.home) out.add(f.home); }
+  return [...out].filter(id => G.PLACES2[id]);
+}
+function* turfBounty(P, C, pid) {
+  const at = atText({ place: pid }), mo = 1 + Math.floor(P.R() * 12);
+  const text = `${at}에 피 묻은 흉적이 숨어들었다. ${C.name}의 땅이다. 고을 사람들이 ${J(C.name, '이가')} 어찌하는지 지켜본다.`;
+  const opts = [['수하를 풀어 잡게 한다', '지략이 받쳐야 한다. 그르치면 수하를 잃는다']];
+  if (P.realm >= 4) opts.push(['가장 믿는 수하 하나를 보내 끝낸다', '틀림없지만 이름은 덜 오른다']);
+  const dark = ['사', '마'].includes(sideOf(P)) || (P.force && ['산채', '교단'].includes(P.force.kind));
+  opts.push(dark ? ['내버려 둔다', '내 땅 사람들이 등을 돌린다'] : ['관아에 맡긴다', '내 땅 사람들의 믿음이 준다']);
+  const ch = yield { ask: '내 땅의 흉적', text, month: mo, options: opts };
+  const pick = (opts[ch] || opts[opts.length - 1])[0]; say(P, text, 'act', mo); say(P, `▸ ${pick}`, 'pick', mo);
+  if (pick.startsWith('수하를 풀어')) {
+    if (check(P, '지략', 45).ok) { say(P, `수하들이 길목마다 사람을 세웠다. 사흘 만에 흉적이 묶여 왔다. 장터 사람들이 ${C.name}의 깃발 아래에서 장사를 하겠다며 자릿세를 들고 찾아왔다.`, 'ok', mo); addFame(P, 150); if (P.force) P.force.treasury = (P.force.treasury || 0) + 30; }
+    else { say(P, '흉적이 길목을 뚫으며 수하 둘을 베고 달아났다. 한 달 뒤 이웃 고을에서 잡혔다는 말이 들렸다. 체면이 깎였다.', 'ng', mo); addFame(P, -30); if (P.force) P.force.men = Math.max(0, (P.force.men || 0) - 2); }
+  } else if (pick.startsWith('가장 믿는')) { say(P, '말없이 고개만 끄덕인 수하가 그날 밤 길을 떠났다. 이틀 뒤 흉적의 목이 관아 앞에 걸렸다.', 'ok', mo); addFame(P, 60); }
+  else if (dark) { say(P, `내버려 두었다. 흉적이 장터 두 곳을 털고 사라졌다. 장사꾼들이 "${C.name}에 자릿세를 낼 까닭이 없다"며 수군댔다.`, 'ng', mo); addFame(P, -20); }
+  else { say(P, `관아에 넘겼다. 포쾌들이 한 달을 헤맸다. 장터에서 "${C.name}도 제 땅은 못 지킨다"는 말이 돌았다.`, 'ng', mo); addFame(P, -20); }
 }
 function* rumorHear(P, r) {
   const R0 = G.RUMORS[r.kind]; P.seenRumors.add(r.kind);
@@ -4312,6 +4342,8 @@ LIFE.ledgerOf = P => P.ledger;
 // ---------- 전리품(9-38): 꺾은 상대가 지니던 것, 무너뜨린 세력의 곳간 ----------
 function loot(P, n, scale = 1, why) {
   const lv = Math.max(0, n.realm || 0), dirty = n.t === '사' || n.t === '마' || /흑도|산적|수적|마적|녹림|채주|두목|마두|교도|살수|자객/.test(n.role || '');
+  // 정파 사람은 흑도·도적이 아닌 상대의 품을 뒤지지 않는다(2026-12-03 QA: 산문 앞 낭인의 은자를 챙긴 전진교 제자)
+  if (!dirty && !why && sideOf(P) === '정') return;
   const got = [];
   // 몸에 지닌 은자: 졸개는 몇 냥, 일류 두목도 수십 냥이다(1냥 ≈ 쌀 한 섬, 농가 한 해 살림 10냥)
   const coin = Math.round((1 + lv * lv * 3) * scale * (dirty ? 1.5 : 0.6) * (0.5 + P.R()));
@@ -4666,7 +4698,7 @@ function* meetSomeone(P) {
   if (P.member && P.R() < 0.35) { n = makeNpc(P, sexW === 'f' ? '사매' : '사형', [-1, 0]); n.org = facDef(P.member.fid).n; scene = ['같은 사문의', '연무장']; }
   else { scene = pk(P, MEET); n = makeNpc(P, sexW === 'f' ? '아가씨' : '젊은이', [-4, -1]); }
   n.sex = sexW; fleshOut(P, n);
-  const text = `${atText(P, scene[1])}에서 ${scene[0]} ${n.sex === 'f' ? '여인' : '사내'} ${n.name}. 자꾸 눈길이 간다.`;
+  const text = `${atText(P, scene[1])}에서 ${scene[0].replace(new RegExp('^' + scene[1] + '에서 '), '')} ${n.sex === 'f' ? '여인' : '사내'} ${n.name}. 자꾸 눈길이 간다.`;
   const ch = yield { ask: '눈에 들어온 사람', text, options: [['말을 건다', '풍모'], ['그냥 지나친다', '']], who: n };
   say(P, text, 'love'); say(P, `▸ ${ch ? '그냥 지나친다' : '말을 건다'}`, 'pick');
   if (ch === 1) return;
@@ -4754,7 +4786,8 @@ function facIdByName(P, name) {
 }
 function repAdd(P, fid, v) { if (!fid) return; P.rep[fid] = clamp((P.rep[fid] || 0) + v, -100, 100); }
 LIFE.repOf = (P, fid) => P.rep[fid] || 0;
-function relPeople(P, rels) { return P.bonds.filter(b => b.alive && b.rels.some(r => rels.includes(r))); }
+// 자취를 감춘 사람(사가에서 '그날 그는 보이지 않았다')은 다시 나타나기 전까지 일상 사건에 끼지 않는다
+function relPeople(P, rels) { return P.bonds.filter(b => b.alive && !b.gone && b.rels.some(r => rels.includes(r))); }
 const TEACH_AWAY = ['{who}에게서 서신이 왔다. 몸 성히 지내라는 말뿐이었다.', '지나는 길에 {who}의 안부를 물었다. 아직 정정하다고 한다.', '{who}가 일러 준 구결 한 줄이 문득 떠올랐다.', '{who}에게 서신을 띄웠다. 답은 짧았지만 글씨가 반가웠다.'];
 const TEACH_LINES = ['스승 {who}가 새벽 수련을 지켜보다 손목 각도를 고쳐 주었다.', '{who}가 차를 따르며 옛 싸움 이야기를 들려주었다.', '{who}에게 초식 하나를 열 번 넘게 퇴짜 맞았다.', '{who}가 말없이 나뭇가지로 땅에 검로를 그려 보였다.', '{who}와 밤새 운기의 이치를 두고 이야기를 나눴다.', '{who}가 처음으로 술 한 잔을 따라 주었다.', '{who}에게 꾸지람을 들었다. 마음이 들떠 있다고.', '{who}의 심부름으로 산 아래 마을에 다녀왔다.', '{who}가 내 칼을 받아 들고 한참을 들여다보았다.', '{who}가 아프다. 탕약을 달여 올렸다.'];
 // 관계별 발전(칸을 쓴 달에 한 번)
@@ -4767,7 +4800,7 @@ function* bondStep(P, sch) {
     // 해마다 같은 줄이 반복되지 않게: 열 가지 장면 가운데 하나, 그것도 절반만 적는다
     const away = T.fid != null && (!P.member || P.member.fid !== T.fid); // 사문을 떠났으면 곁에서 가르칠 수 없다
     if (!away && LIFE.TI && LIFE.TI.weaker(P, T) && !(T.tk && T.tk.yielded) && P.R() < 0.4) { yield* LIFE.TI.seniorAsk(P, T, '스승'); if (!P.alive) return; } // 스승보다 강해졌는데 스승이 짚는다
-    else if (P.R() < 0.5) { const ls = !away && LIFE.lesson && P.R() < 0.6 ? LIFE.lesson(P, T) : null; say(P, ls || fill(pk(P, (away ? TEACH_AWAY : TEACH_LINES).filter(x => P.age >= 16 || !/술/.test(x))), T.name, ''), 'bond', P.month); }
+    else if (P.R() < 0.5) { const ls = !away && LIFE.lesson && P.R() < 0.6 ? LIFE.lesson(P, T) : null; say(P, ls || fill(pk(P, (away ? TEACH_AWAY : TEACH_LINES).filter(x => (P.age >= 16 || !/술/.test(x)) && (!/칼|검로/.test(x) || ['검', '도'].includes(((mainArt(P) || {}).def || {}).k)))), T.name, ''), 'bond', P.month); }
     if (T.bond >= 30 && !T.taught1) { T.taught1 = 1; giveArt(P, GRADES[Math.min(5, COMMON_GRADE[T.realm] || 0)], T, `스승 ${T.name}에게서 전수받았다`); }
     if (T.bond >= 85 && T.realm > P.realm && !T.taught2) { T.taught2 = 1; giveArt(P, GRADES[Math.min(5, (COMMON_GRADE[T.realm] || 0) + 1)], T, `스승 ${T.name}의 비전으로 받았다`); addAch(P, '비전을 잇다'); }
   }
@@ -4987,7 +5020,7 @@ function npcLife(P, n) {
   }
   // 경지: 젊고 재능 있을수록 오른다. 화경은 드물고 현경은 없다
   const trains = n.martial === true || (n.martial == null && n.realm > 0) || n.rels.includes('제자');
-  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(5, realmCap(P, n)) && P.R() < (0.015 + 0.05 * n.tal) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : 0.12) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1)) { n.realm++; n.shown = Math.max(n.shown || 0, n.realm); n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
+  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(5, realmCap(P, n)) && P.R() < (0.015 + 0.05 * n.tal) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : 0.12) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1) * (n.age >= 45 ? 0.3 : n.age >= 35 ? 0.55 : 1)) { n.realm++; n.shown = Math.max(n.shown || 0, n.realm); n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
   // 자리
   const tl = trains && !(nf && ['sect', 'clan'].includes(nf.lad) && n.rels.some(r => SIB.includes(r))) && TITLES[Math.min(5, n.realm)];
   // 이름은 해마다 조금씩 쌓인다(경지가 높을수록 빨리). 홀로 일어서는 자리(관주·국주·채주·장문인)는 이름이 쌓여야 오른다(W4)
@@ -5556,11 +5589,11 @@ function recruitOffers(P) {
   }
   // 문파의 눈: 소속 없는 재목에게 문파가 먼저 손을 내민다
   if (!mem && age >= 8 && age <= 25 && P.apt.근골 + P.apt.오성 >= 120 && P.R() < 0.12) {
-    const l = nearFactions(P, f => ['sect', 'clan'].includes(f.lad) && sideOk(P, f) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex) && (f.prestige || 0) <= 2 + (P.apt.근골 + P.apt.오성 >= 140 ? 1 : 0), 300);
+    const l = nearFactions(P, f => ['sect', 'clan'].includes(f.lad) && f.id !== P.flags.leftSect && sideOk(P, f) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex) && (f.prestige || 0) <= 2 + (P.apt.근골 + P.apt.오성 >= 140 ? 1 : 0), 300);
     if (l.length) { const f = pk(P, l); out.push({ n: `${f.n}에서 사람이 왔다`, hint: '재목을 알아보고 시험 없이 들이겠다 한다', go: function* () { addAch(P, '문파가 먼저 찾아오다'); join(P, f.id, '먼저 찾아온 손을 잡고 ', 0, f.lad === 'sect' ? '입문제자' : null, f.lad === 'sect' ? '정식' : undefined); } }); } /* 세가는 피가 다르면 외성 무사로(join 기본값) */
   }
   if (!mem && age >= 7 && age <= 15) {
-    if (P.month <= 4) { const l = nearFactions(P, f => f.lad === 'sect' && (f.prestige || 0) <= 2 && f.entry && (f.entry.via || []).includes('산문 시험') && (!f.entry.sex || f.entry.sex === P.sex));
+    if (P.month <= 4) { const l = nearFactions(P, f => f.lad === 'sect' && f.id !== P.flags.leftSect && (f.prestige || 0) <= 2 && f.entry && (f.entry.via || []).includes('산문 시험') && (!f.entry.sex || f.entry.sex === P.sex));
     if (l.length) { const f = pk(P, l); out.push({ n: `${f.n} 입문 시험`, hint: '근골·오성을 본다', go: function* () { const r = check(P, null, 40 + f.prestige * 10 + (P.origin.status === '천민' ? 15 : 0), (P.apt.근골 + P.apt.오성 - 100) / 4 + (P.apt.심성 - 50) / 8, '입문'); if (r.ok) { join(P, f.id, '시험을 통과해 ', 0, '입문제자', '정식'); if (r.crit && P.member) { P.member.noticed = true; say(P, '심사하던 장로 하나가 내 이름을 따로 물었다.', 'big', P.month); } } else say(P, `${f.n} 입문 시험에서 떨어졌다.`, 'ng', P.month); } }); } }
   }
   if (!mem && age >= 10 && age <= 30 && P.R() < 0.6) {

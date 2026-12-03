@@ -531,12 +531,13 @@ BE.year = function* (P) {
     let ppl = i.relPeople(P, b.rel).filter(n => !n.captive && n.alive && !(n.cut && n.cut.m === 'hostile') && !(n.rels || []).includes('원수'));
     if (b.men && !ppl.length && i.myMen(P) >= 5) { const n = (P._menHead && P._menHead.alive) ? P._menHead : (P._menHead = i.makeNpc(P, '수하들의 맏이', [-2, 0], { martial: true })); if (!P.bonds.includes(n)) { i.meet(P, n, '수하'); n.bond = 30; } ppl = [n]; }
     const used = P.beUsed || (P.beUsed = {});
-    for (const e of b.ev) { const c = ppl.filter(n => !(n.be || []).includes(e.k) && e.on(P, n)); if (c.length) pool.push({ n: i.pk(P, c), e, w: b.w / b.ev.length }); }
+    // 같은 갈래의 일은 사람만 바꿔 해마다 되풀이되지 않게, 네 해에 한 번(2026-12-03 QA: 두 해 연속 '피투성이로 실려 왔다')
+    for (const e of b.ev) { if ((P.beY || {})[e.k] > P.year - 4) continue; const c = ppl.filter(n => !(n.be || []).includes(e.k) && e.on(P, n)); if (c.length) pool.push({ n: i.pk(P, c), e, w: b.w / b.ev.length }); }
   }
   if (!pool.length) return;
   const x = i.wpick(P, pool, q => q.w);
   if (x.e.pre) x.e.pre(P, x.n);
-  (x.n.be = x.n.be || []).push(x.e.k); x.n.met = P.year; P.beUsed[x.e.k] = (P.beUsed[x.e.k] || 0) + 1;
+  (x.n.be = x.n.be || []).push(x.e.k); x.n.met = P.year; P.beUsed[x.e.k] = (P.beUsed[x.e.k] || 0) + 1; (P.beY = P.beY || {})[x.e.k] = P.year;
   yield* ask(P, x.e.title, x.e.s(P, x.n), x.n, x.e.o.map(o => Object.assign({}, o, { h: typeof o.h === 'function' ? o.h(P) : o.h })));
 };
 
@@ -732,7 +733,8 @@ BE.ctx = function (P, t, chs, n) {
     // 수하를 거느렸으면 혼자 칼을 뽑을 까닭이 없다
     if (men >= 5 && P.age >= 16 && n && (n.men || 0) * 2 < men && !/수하|사람을|부하/.test(cur) && P.R() < 0.55) add(CC(`수하들을 불러 에워싼다 (수하 ${men}명)`, '위압', Math.max(35, 45 + ((n.realm || 0) - P.realm) * 12 + (n.men || 0)), ['fame+10'], ['hurt:경상'], { ok: `손짓 한 번에 수하들이 둘레를 막았다. ${J(who, '이가')} 사방을 둘러보더니 칼을 내려놓았다. 피 한 방울 흘리지 않았다.`, bad: `수하들이 에워쌌지만 ${J(who, '이가')} 수하 하나를 베고 그 틈으로 달아났다.` }));
     // 사문에 몸담았으면 사문의 이름이 칼보다 먼저 나간다
-    if (P.member && fame < 2 && !/이름|사문/.test(cur) && P.age >= 14) { const fn = i.facDef(P.member.fid).n; add(CC(`${fn}의 이름을 대고 물러가라 한다`, '풍모', 50, ['merit+3'], ['merit-2'], { ok: `"${fn}의 제자다. 이 일은 사문이 알게 될 것이다." ${J(who, '이가')} 머뭇거리다 물러섰다. 사문의 이름이 무겁다.`, bad: `"${fn}? 그래서 뭐." 사문의 이름이 통하지 않았다. 오히려 비웃음만 샀다.` })); }
+    // 같은 사문 사람끼리의 일에 사문의 이름을 댈 수는 없다
+    if (P.member && fame < 2 && !/이름|사문/.test(cur) && P.age >= 14 && !(n && n.fid === P.member.fid) && !/동문|항렬|사형|사저|사제|사매|교두|장로|계율|대련|산문 안/.test(t.s || '')) { const fn = i.facDef(P.member.fid).n; add(CC(`${fn}의 이름을 대고 물러가라 한다`, '풍모', 50, ['merit+3'], ['merit-2'], { ok: `"${fn}의 제자다. 이 일은 사문이 알게 될 것이다." ${J(who, '이가')} 머뭇거리다 물러섰다. 사문의 이름이 무겁다.`, bad: `"${fn}? 그래서 뭐." 사문의 이름이 통하지 않았다. 오히려 비웃음만 샀다.` })); }
     // 관부에 몸담았으면 관패
     if (side === '관' && !/관패|관아/.test(cur)) add(CC('관패를 내보인다', '없음', 0, ['fame+5'], [], { ok: `허리춤의 관패를 내보였다. ${J(who, '이가')} 얼굴이 하얘져 머리를 조아렸다. 관을 건드리면 저쪽도 끝이다.` }));
     // 사도·마도는 본보기를 보인다

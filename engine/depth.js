@@ -912,6 +912,8 @@ D.sparResolve = function* (P, n) {
 function sparKill(P, n, win, opts) {
   const { say, J, addFame, repAdd, facDef, addHook, hurtMe } = I();
   if (!win) { hurtMe(P, 2, { why: '죽이려 덤볐다가 오히려 크게 당했다' }); say(P, `${J(n.name, '이가')} 살기를 읽고 칼을 거두지 않았다. 죽이려 덤빈 값을 몸으로 치렀다.`, 'ng'); return; }
+  // 이름 없는 자들끼리의 일이면 무림맹까지 움직이지 않는다: 일류 이상이 끼었거나 한 지방에 이름이 난 뒤라야 공적이 된다
+  const big = P.realm >= 3 || (n.realm || 0) >= 3 || I().stageOf(Math.max(P.fame, P.infamy)) >= 2;
   n.alive = false; n.died = P.year; P.kills = (P.kills || 0) + 1; P.deeds.비무살인 = (P.deeds.비무살인 || 0) + 1;
   const lost = Math.round(P.fame * 0.6); P.fame -= lost; P.fameMax = Math.min(P.fameMax, Math.max(P.fame * 1.5, 1000));
   addFame(P, 2000 + 1500 * (n.realm || 0), 'infamy'); P.align = Math.max(-100, P.align - 15);
@@ -920,6 +922,7 @@ function sparKill(P, n, win, opts) {
   const fid = n.fid || null; if (fid) repAdd(P, fid, -40);
   if (n.surname || n.name) addHook(P, { k: '복수', n, due: P.year + 3 + Math.floor(P.R() * 5), why: `비무에서 ${I().J(n.name, '을를')} 죽인 일` });
   const righteous = n.t === '정' || (fid && facDef(fid) && facDef(fid).t === '정');
+  if (!big && !P.flags.gongjeok) { say(P, '이름 없는 자들 사이의 일이라 무림맹까지 움직이지는 않았다. 대신 관아에서 살인범을 잡는다는 방이 붙었고, 고을 사람들은 나를 보면 길을 비켰다.', 'ng'); return; }
   if (!P.flags.gongjeok && (opts.quiet || righteous || P.deeds.비무살인 >= 2)) {
     P.flags.gongjeok = P.year;
     say(P, '비무에서 사람을 죽인 자를 강호는 두고 보지 않았다. 무림맹이 나를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big');
