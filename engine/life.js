@@ -1053,7 +1053,8 @@ const EP_WORD = /^(의지|정교|반응|지략|풍모|성품|근골|오성|심�
 function makeEpithet(P, src) {
   const E = G.EPITHET; if (!E) return;
   const m = mainArt(P), kind = m ? (E.kind[m.def.k] ? m.def.k : '검') : null;
-  const core = kind ? pk(P, E.kind[kind]) : pk(P, ['객', '자', '랑']);
+  // '신검·신권·신창'은 절정 위의 사람에게만(삼류에게 신검은 비웃음이다)
+  const kw = kind ? E.kind[kind].filter(w => P.realm >= 4 || !/^신/.test(w)) : [], core = kind ? pk(P, kw.length ? kw : E.kind[kind]) : pk(P, ['객', '자', '랑']);
   let front;
   if (P.infamy > P.fame) front = pk(P, E.deed.살생많음);
   else if ((P.deeds.협행 || 0) >= 3) front = pk(P, E.deed.협행);
@@ -7005,6 +7006,7 @@ function* year(P) {
   if (LIFE.T) { LIFE.T.year(P, sch.cnt); paceUp(P); }
   forceYear(P);
   if (P.flags.tierUp && !P.epithet && stageOf(Math.max(P.fame, P.infamy)) >= 1) makeEpithet(P, 'tier');
+  else if (P.epithet && !(P.flags.epFaceY > P.year - 5) && ((/(협|대협)$|[^마]존$/.test(P.epithet) && stageOf(P.infamy) > stageOf(P.fame)) || (/(마|마왕|마존)$/.test(P.epithet) && stageOf(P.fame) > stageOf(P.infamy) + 1))) { P.flags.epFaceY = P.year; makeEpithet(P, 'face'); } /* 협명이 악명에 덮이면(또는 그 반대) 별호도 따라 바뀐다 */
   else if (P.flags.tierUp && P.epithet && P.R() < 0.5) makeEpithet(P, 'tier');
   if (P.age >= 5 && P.age <= 15 && P.R() < 0.12) revealTraits(P, '맥');
   if (P.age === 16) revealTraits(P, '운명'); if (P.age === 18) revealTraits(P, '몸');
