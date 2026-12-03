@@ -207,7 +207,8 @@ function* scoutYear(P) {
     n.epithet = n.epithet || X.pk(P, ['검성', '권왕', '천수', '일검', '무영', '청운']) + X.pk(P, ['노인', '거사', '진인', '선생']);
     return n;
   };
-  const a = mk(), two = tal && tal.n === '천무지체' && P.R() < 0.3 ? mk() : null;
+  const a = mk(); let two = tal && tal.n === '천무지체' && P.R() < 0.3 ? mk() : null;
+  if (two && (two === a || two.name === a.name)) two = null; // 같은 고수가 둘로 찾아오지 않는다(2026-12-03 사용자 지적)
   const name = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
   const lead = two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 먼 곳에서 내 기운을 느끼고 왔다고 한다.` : `${X.J(name(a), '이가')} 찾아왔다. 먼 곳에서 내 기운을 느끼고 왔다고 한다. ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`;
   if (tal) T.reveal(P, tal, `${X.J(a.name, '이가')} 네 손목을 쥐고 오래 놓지 않았다.`);
@@ -271,7 +272,8 @@ function* sectYear(P, cnt) {
   if (training && P.year - (m.cy || 0) >= gap) {
     const acc = X.accessGrade(P) + (m.cls === '갑' ? 1 : 0), lim = Math.min(5, (X.COMMON_GRADE[P.realm] || 0) + (m.cls === '갑' ? 2 : 1));
     const fit = X.fxAll(P, 'fit')[0];
-    const avail = curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= Math.min(acc, lim));
+    const heirOk2 = (T.isHeir && T.isHeir(P)) || X.isHead(P);
+    const avail = curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= Math.min(acc, lim) && (heirOk2 || X.gIdx(d.g) <= 3));
     // 갑반은 몸에 맞는 무공(체질의 결·주무공 갈래)을 먼저 골라 준다
     const suits = d => (fit && (d.k === fit || (/음|양/.test(fit) && d.role === '심법' && new RegExp(fit === '음양' ? '음|양' : fit).test(d.yy || '')))) || (X.mainArt(P) && d.k === X.mainArt(P).def.k);
     const next = (m.cls === '갑' && avail.find(suits)) || avail[0];
@@ -297,7 +299,9 @@ function* sectYear(P, cnt) {
   }
   // 절학 전수: 일류부터, 과정의 맨 끝(가장 높은) 무공
   if (P.realm >= 3 && !m.jeol && curr.length) {
-    const top = curr.map(n => G.ARTS.find(a => a.n === n)).filter(Boolean).sort((a, b) => X.gIdx(b.g) - X.gIdx(a.g))[0];
+    // 신공·절세(자하신공 같은 진산 절학)는 장문인과 후계자에게만 내려간다. 일반 제자의 절학 시험은 상승까지(2026-12-03 사용자 지적)
+    const heirOk = (T.isHeir && T.isHeir(P)) || X.isHead(P);
+    const top = curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && (heirOk || X.gIdx(d.g) <= 3)).sort((a, b) => X.gIdx(b.g) - X.gIdx(a.g))[0];
     if (top && !P.arts.some(a => a.def.n === top.n) && X.gIdx(top.g) >= 3) {
       m.jeol = P.year;
       X.say(P, `${f.n}의 장로들이 절학 「${top.n}」의 전수를 두고 시험을 열었다.`, 'path');

@@ -381,7 +381,9 @@ function muhak(P) {
 }
 // 세력 무공 고르기: 등급 상한 안에서 역할 우선(심법 → 공격 → 경신 → 방어)
 function factionArt(P, fid, maxG, prefer) {
-  const pool = (LIFE.ARTS_BY_F[fid] || []).filter(a => gIdx(a.g) <= maxG && !P.arts.some(b => b.def.n === a.n) && (!a.req || !a.req.realm || REALMS.indexOf(a.req.realm) <= P.realm));
+  // 신공·절세 가운데 독문·비전은 진산 절학이다. 그 세력의 장문인·후계자만 받는다(2026-12-03 사용자 지적: 자하신공을 아무 제자에게)
+  const heirOk = isHead(P) || (LIFE.T && LIFE.T.isHeir && LIFE.T.isHeir(P) && P.member && P.member.fid === fid);
+  const pool = (LIFE.ARTS_BY_F[fid] || []).filter(a => gIdx(a.g) <= maxG && !P.arts.some(b => b.def.n === a.n) && (!a.req || !a.req.realm || REALMS.indexOf(a.req.realm) <= P.realm) && (heirOk || gIdx(a.g) < 4 || !(a.tg || []).some(t => t === '독문' || t === '비전')));
   if (!pool.length) return null;
   const roles = prefer ? [prefer] : [!heartArt(P) && '심법', !mainArt(P) && '공격', !byRole(P, '경신') && '경신', !byRole(P, '방어') && '방어', '공격', '심법'].filter(Boolean);
   for (const r of roles) {
@@ -430,11 +432,70 @@ LIFE.itemSense = itemSense;
 
 // ---------- 무위와 경지 ----------
 function effQi(P) { return P.qi * P.pur / 100; }
-function stageFill(P) {
-  const n = NEXT[P.realm + 1]; if (!n) return 1;
-  const m = gateArt(P, n[2]), parts = [Math.min(1, effQi(P) / n[0]), n[1] ? Math.min(1, P.enl / n[1]) : 1, m ? Math.min(1, s12(m) / n[3]) : 0, n[4] ? Math.min(1, P.flow / n[4]) : 1];
-  return parts.reduce((a, v) => a + v, 0) / parts.length;
+// 경지는 힘을 쓰는 원리, 단계는 그 원리를 몸에 익힌 정도다. 다음 경지의 조건을 평균 내지 않는다.
+function realmPractice(P) {
+  if (!P.realmPractice || P.realmPractice.realm !== P.realm) {
+    // 예전 생의 도달 단계는 보존한다. 새로 돌파할 때는 enterRealm이 반드시 초기화한다.
+    P.realmPractice = { realm: P.realm, progress: clamp(P.stage || 0, 0, 2) * 50, lastYear: null, enteredYear: null, fights: P.fights || 0 };
+  }
+  return P.realmPractice;
 }
+function enterRealm(P, to) {
+  P.realm = to; P.stage = 0;
+  P.realmPractice = { realm: to, progress: 0, lastYear: P.year, enteredYear: P.year, fights: P.fights || 0 };
+  // 생사 체험은 현경에서 겪은 것만 쓴다. 경지를 잃었다가 되찾으면 새로 준비한다.
+  delete P.transcend;
+  P.capa = Math.max(P.capa, CAPA[to] * mulOf(P, 'capa'));
+}
+const REALM_EFFORT = [1, 1, 1.2, 1.5, 2, 2.5, 3.5, 5, 7];
+function practiceYear(P, cnt) {
+  const p = realmPractice(P), freshFights = Math.min(3, Math.max(0, (P.fights || 0) - p.fights));
+  p.fights = P.fights || 0;
+  if (!P.realm || P.stage >= 2 || P.flags.crippled || !P.arts.length) return;
+  const work = Math.min(1.6, ((cnt.수련 || 0) + (cnt.사문 || 0) * 0.5 + (cnt.운기 || 0) * 0.5 + (cnt.폐관 || 0) * 1.6) / 4);
+  if (!work && !freshFights) return;
+  const m = mainArt(P), body = ['근력', '체력', '강골'].reduce((v, s) => v + clamp((P.st[s] || 0) / statCap(P, s), 0, 1), 0) / 3;
+  const talent = clamp(0.65 + P.apt.오성 / 140, 0.7, 1.8);
+  const foundation = (0.7 + body * 0.3) * clamp(effQi(P) / REQQI[P.realm], 0.7, 1.25) * (0.75 + (m ? Math.min(1, s12(m) / 12) : 0) * 0.25);
+  const gain = Math.min(45, (40 * work + 6 * freshFights) * talent * foundation * Math.sqrt(mulOf(P, 'train')) * woundTrain(P) / REALM_EFFORT[P.realm]);
+  p.progress = Math.min((P.stage + 1) * 50, p.progress + gain);
+  if (p.progress >= (P.stage + 1) * 50) {
+    P.stage++;
+    say(P, P.stage === 1 ? `${REALMS[P.realm]}에서 얻은 이치가 몸에 익었다. 힘을 거두고 펼치는 데 막힘이 줄었다 — <b>완숙</b>.` : `${REALMS[P.realm]}의 이치를 자유롭게 펼치게 되었다. 익숙한 길 끝에 다음 벽이 어렴풋하다 — <b>극</b>.`, 'realm');
+  }
+}
+function transcendState(P) {
+  if (!P.transcend) P.transcend = { unity: 0, contemplation: 0, deathInsight: 0, crisisYear: null, path: null };
+  return P.transcend;
+}
+function rememberLifeTrial(P) {
+  if (P.realm !== 7) return;
+  const t = transcendState(P);
+  if (t.crisisYear == null) {
+    t.crisisYear = P.year;
+    say(P, '숨이 끊어질 듯한 순간, 삶과 죽음의 경계를 스쳤다. 살아 돌아간다면 이 순간을 되짚어 볼 수 있을 것이다.', 'big');
+  }
+}
+function transcendYear(P, cnt) {
+  if (P.realm !== 7 || P.stage < 2 || P.hurt > 1 || P.flags.crippled) return;
+  const t = transcendState(P);
+  if (t.path || !LIFE.nextAxes(P).ok.slice(0, 4).every(Boolean)) return;
+  const work = Math.min(1.6, ((cnt.수련 || 0) + (cnt.운기 || 0) * 0.5 + (cnt.폐관 || 0) * 1.6) / 4);
+  if (!work) return;
+  const insight = clamp(0.6 + P.apt.오성 / 150, 0.7, 1.6);
+  const whole = ['공격', '심법', '경신', '방어'].every(role => P.arts.some(a => !a.lock && (a.def.roles || [a.def.role]).includes(role) && s12(a) >= (role === '공격' || role === '심법' ? 11 : 9)));
+  if (whole) t.unity = Math.min(100, t.unity + 10 * work * insight);
+  if (cnt.폐관) t.contemplation = Math.min(100, t.contemplation + 3 * Math.min(1.6, cnt.폐관 / 4) * insight);
+  // 상처를 거듭 입어도 더해지지 않는다. 현경에서 살아남은 체험을 회복 후 수련으로 이해한다.
+  if (t.crisisYear != null && P.year > t.crisisYear) t.deathInsight = Math.min(100, t.deathInsight + 18 * work * insight);
+  const paths = [['unity', '무학의 일원화'], ['deathInsight', '생사의 통찰'], ['contemplation', '좌망의 관조']];
+  const ready = paths.find(([k]) => t[k] >= 100);
+  if (ready) {
+    t.path = ready[1];
+    say(P, { unity: '평생 배운 초식의 이름을 놓았다. 공격과 수비, 움직임과 호흡이 한 이치로 이어졌다. 무공을 잃은 것이 아니라, 정해진 초식 없이도 그 뜻을 펼칠 수 있게 되었다.', deathInsight: '죽음의 문턱에서 붙잡았던 숨을 비로소 이해했다. 살아 움직이는 몸과 기운, 마음이 갈라진 것이 아니었다.', contemplation: '오랜 좌정 끝에 몸을 움직이는 마음과 기운을 구분할 수 없게 되었다. 초식을 떠올리지 않아도 그 이치가 몸을 지났다.' }[ready[0]] + ' <b>생사경으로 나아갈 문이 보인다.</b>', 'big');
+  }
+}
+LIFE.realmProgress = P => { const p = realmPractice(P); return { progress: p.progress, stage: STAGES[P.stage], transcending: P.realm === 7 ? transcendState(P) : null }; };
 function wuwei(P, state = 1) {
   const bare = Math.max(3, (branchBase(P, '힘') + branchBase(P, '속도')) / 20);
   if (P.realm === 0 && !P.arts.length) return bare;
@@ -459,7 +520,9 @@ LIFE.nextAxes = function (P) {
   const need = TECH[n[2]] * Math.pow(n[3] / 12, 1.4), powOf = a => TECH[gIdx(a.def.g)] * Math.pow(s12(a) / 12, 1.4);
   const m = P.arts.filter(a => (a.def.roles || [a.def.role]).includes('공격') && gIdx(a.def.g) >= n[2]).sort((x, y) => powOf(y) - powOf(x))[0] || gateArt(P, n[2]) || mainArt(P);
   const qn0 = n[0] * (LIFE.T ? LIFE.T.qiReq(P) : 1);
-  const ok = [effQi(P) >= qn0, P.enl >= n[1], !!(m && gIdx(m.def.g) >= n[2] && powOf(m) >= need * 0.999), P.flow >= n[4], !n[5] || !!P.gates[P.realm + 1]];
+  const p = realmPractice(P), mature = P.realm === 0 || P.stage >= 2;
+  const t = P.realm === 7 ? transcendState(P) : null;
+  const ok = [effQi(P) >= qn0, P.enl >= n[1], !!(m && !m.lock && gIdx(m.def.g) >= n[2] && powOf(m) >= need * 0.999), P.flow >= n[4], mature, ...(t ? [!!t.path] : []), !n[5] || !!P.gates[P.realm + 1]];
   return {
     to: REALMS[P.realm + 1], ok,
     rows: [
@@ -467,6 +530,8 @@ LIFE.nextAxes = function (P) {
       ['깨달음', `${ENL[P.enl]} / ${ENL[n[1]]}`, n[1] ? Math.min(1, P.enl / n[1]) : 1],
       ['주무공', m ? `${m.def.n} ${m.def.g} ${s12(m).toFixed(1)}성 / ${GRADES[n[2]]} ${n[3]}성의 위력` : `없음 / ${GRADES[n[2]]} 이상 ${n[3]}성`, m && gIdx(m.def.g) >= n[2] ? Math.min(1, powOf(m) / need) : 0],
       ['운용', `${Math.floor(P.flow)} / ${n[4]}`, n[4] ? Math.min(1, P.flow / n[4]) : 1],
+      ['경지 숙련', P.realm === 0 ? '첫 경지에 들 준비' : `${REALMS[P.realm]} ${STAGES[P.stage]} / 극`, P.realm === 0 ? 1 : Math.min(1, p.progress / 100)],
+      ...(t ? [['생사 통찰', t.path || '무학 통합·생사 체험 후 성찰·폐관 관조 중 한 길', Math.max(t.unity, t.deathInsight, t.contemplation) / 100]] : []),
       ...(n[5] ? [['관문', P.gates[P.realm + 1] ? `${n[5]} 넘음` : n[5], P.gates[P.realm + 1] ? 1 : 0]] : []),
     ],
   };
@@ -765,8 +830,8 @@ function* fight(P, n, opts = {}) {
     // 자비 없는 상대(산적·수적·마두·살수·흉적·복면의 습격)와의 생사결은 지면 대개 목숨을 잃는다
     const merciless = opts.lethal && !opts.spar && (n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || /살수|자객|마두|흉적|복면|추살|습격|사냥개|인신매매/.test(n.role || ''));
     const rm = res === '신중' ? 0.5 : res === '사생결단' ? 1.4 : res === '동귀어진' ? 2.5 : 1;
-    if (stage === '패') { hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless }); if (P.R() < (merciless && !fled && !ally ? 0.3 : lk * 0.2) * rm) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
-    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2, { why: `${n.name}에게 크게 져서`, maim: true, merciless }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3))) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    if (stage === '패') { hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless, lifeTrial: !!opts.lethal }); if (P.R() < (merciless && !fled && !ally ? 0.3 : lk * 0.2) * rm) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2, { why: `${n.name}에게 크게 져서`, maim: true, merciless, lifeTrial: !!opts.lethal }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3))) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
     if (reversal) { P.trigger = 2; addAch(P, '하극상'); }
     // 후천 특성의 계수기(9-22)
@@ -808,6 +873,7 @@ function spanText(m) { m = Math.max(1, Math.round(m)); return m < 3 ? '한두 �
 function hurtMe(P, lv, o = {}) {
   if (P.flags.armor && lv > 1 && P.R() < 0.4) lv--;
   if (lv <= 0) return;
+  if (o.lifeTrial && lv >= 3) rememberLifeTrial(P);
   if (lv >= 2) { const c = P.cnt || (P.cnt = {}); c.중상 = (c.중상 || 0) + 1; if (lv >= 3) { c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; } }
   const k = o.kind || (lv >= 2 && P.R() < 0.45 ? '내상' : '외상');
   const part = k === '외상' ? pk(P, WOUND_PART) : null;
@@ -820,7 +886,7 @@ function hurtMe(P, lv, o = {}) {
     const add = Math.max(1, Math.round(months * (worst.lv > lv ? 0.5 : 0.8)));
     if (worst.lv === lv && lv < 3) { worst.lv++; const [a2, b2] = WOUND_MONTHS[worst.k][worst.lv]; worst.left = Math.max(worst.left + add, a2); worst.total = Math.max(worst.total, worst.left); syncHurt(P);
       say(P, `${worst.part ? worst.part + '의 ' : ''}상처 위로 또 상처를 입었다. 상처가 겹쳐 ${WOUND_LV[worst.lv] === '위중' ? '목숨이 위태로워졌다' : '더 깊어졌다'}. ${spanText(worst.left)}.${why ? ` (${why})` : ''}`, 'ng');
-      if (worst.lv >= 3) { const c = P.cnt || (P.cnt = {}); c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; } }
+      if (worst.lv >= 3) { const c = P.cnt || (P.cnt = {}); c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; if (o.lifeTrial) rememberLifeTrial(P); } }
     else { worst.left += add; worst.total += add; say(P, `가뜩이나 성치 않은 몸에 상처가 더해졌다. 낫는 날이 더 멀어졌다. ${spanText(worst.left)}.${why ? ` (${why})` : ''}`, 'ng'); }
     (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${worst.k}·${WOUND_LV[worst.lv]} 덧남`, why, good: false });
     maimRoll(P, o, k === '외상' ? (worst.part || part) : null, k, worst.lv, why);
@@ -872,7 +938,7 @@ function treatWound(P, f, txt) {
   if (txt) say(P, txt, 'ok'); return true;
 }
 
-function die(P, cause, kind) { if (!P.alive) return; if (LIFE.T && LIFE.T.save(P, kind, cause)) return; P.alive = false; P.cause = cause; P.causeKind = kind || ''; }
+function die(P, cause, kind) { if (!P.alive) return; if (LIFE.T && LIFE.T.save(P, kind, cause)) { if (['combat', 'sick', 'disaster'].includes(kind)) rememberLifeTrial(P); return; } P.alive = false; P.cause = cause; P.causeKind = kind || ''; }
 
 // ---------- 명성 ----------
 function addFame(P, base, kind = 'fame') {
@@ -1391,7 +1457,7 @@ function rareText(q) {
 LIFE.qiWords = function (P) {
   const q = effQi(P), cap = P.capa || 1;
   const amt = q < 1 ? '기운이 겨우 잡혔다' : q < 5 ? '몇 해 치 내공' : q < 12 ? '십 년 남짓한 내공' : q < 30 ? '반 갑자에 못 미치는 내공' : q < 45 ? '반 갑자의 내공' : q < 60 ? '한 갑자에 다가선 내공' : q < 100 ? '한 갑자의 내공' : q < 150 ? '두 갑자에 가까운 내공' : q < 240 ? `${['', '', '두', '세', '네'][Math.min(4, Math.floor(q / 60))]} 갑자의 내공` : '헤아리기 어려운 내공';
-  const room = q / cap >= 0.95 ? '단전이 가득 찼다' : q / cap >= 0.7 ? '단전이 거의 찼다' : q / cap >= 0.35 ? '단전에 아직 자리가 있다' : '단전이 아직 비어 있다';
+  const room = P.realm >= 7 ? '단전의 한계에 얽매이지 않는다' : q / cap >= 0.95 ? '단전이 가득 찼다' : q / cap >= 0.7 ? '단전이 거의 찼다' : q / cap >= 0.35 ? '단전에 아직 자리가 있다' : '단전이 아직 비어 있다';
   return `${amt} · ${room}`;
 };
 LIFE.realWords = P => { const r = P.real || 0; return r < 30 ? '칼을 섞어 본 적이 거의 없다' : r < 150 ? '몇 번 싸워 보았다' : r < 350 ? '싸움이 낯설지 않다' : r < 600 ? '실전에 닳았다' : r < 850 ? '산전수전을 다 겪었다' : '싸움터에서 늙은 몸이다'; };
@@ -2862,7 +2928,7 @@ LIFE.jeongWord = v => v < 10 ? '옅음' : v < 30 ? '맑음' : v < 60 ? '정순�
 LIFE.qiText = P => { const q = qn(P), w = qnWx(P); return { yy: YY_NAME(q.yy), yyv: Math.round(q.yy), wx: w, ma: Math.round(q.ma), jeong: Math.round(q.jeong), pur: Math.round(P.pur) }; };
 // 낮은 경지(삼류·이류·일류로 오를 때)는 모자란 축을 다른 축이 메울 수 있다. 깨달음·실전이 넘치면 내공·무공이 모자라도 넘어간다
 function lowRealmPass(P, n, ax) {
-  const to = P.realm + 1; if (to > 3 || !ax.ok[4]) return null;
+  const to = P.realm + 1; if (to > 3 || !ax.ok.slice(4).every(Boolean)) return null;
   const rows = ax.rows.slice(0, 4).map(r => r[2]);
   const over = [effQi(P) / Math.max(1, n[0]), n[1] ? P.enl / n[1] : 1 + P.enl * 0.5, rows[2], n[4] ? P.flow / n[4] : 1];
   const score = over.reduce((a, v) => a + Math.min(1.6, v), 0) + Math.min(0.8, P.real / 750);
@@ -2872,6 +2938,9 @@ function lowRealmPass(P, n, ax) {
   return null;
 }
 function trainYear(P, cnt) {
+  const practice = realmPractice(P);
+  if (!P.alive || practice.lastYear === P.year) return;
+  practice.lastYear = P.year;
   // 폐관: 수련과 운기를 함께 하고 ×1.6(9-20)
   const closed = cnt.폐관 ? 1.6 : 1;
   const tr = cnt.폐관 ? slotEff(cnt.폐관) * 0.85 : slotEff((cnt.수련 || 0) + (cnt.사문 || 0) * 0.5);
@@ -2958,14 +3027,13 @@ function trainYear(P, cnt) {
     if (P.R() < p) { P.enl++; enlApt(P); enlArt(P); say(P, `깨달음이 왔다. <b>${ENL[P.enl]}</b>의 경지다.`, 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); }
   }
   // 관문 사건과 돌파(2단계 1-4)
-  // 생사경은 전설의 경지다. 현경 극에 이르고 백 세를 넘기면 한평생 단 한 번 문이 보이는지 하늘이 정한다(3%)
-  if (P.realm === 7 && P.stage >= 2 && P.age >= 100 && !P.flags.ssRoll) { P.flags.ssRoll = 1; P.flags.ssDoor = P.R() < 0.03; if (P.flags.ssDoor) say(P, '어느 새벽 좌정한 채로 삶과 죽음 사이에 걸린 문 하나를 보았다.', 'big'); }
-  const sealed = P.realm === 7 && !P.flags.ssDoor;
-  const n = sealed ? null : NEXT[P.realm + 1];
+  practiceYear(P, cnt);
+  transcendYear(P, cnt);
+  const n = NEXT[P.realm + 1];
   if (n && (P.arts.length || P.enl > 0 || P.real >= 300) && !P.flags.crippled) {
     const ax = LIFE.nextAxes(P);
     stallNote(P, ax);
-    const four = ax.ok.slice(0, 4).every(Boolean);
+    const four = ax.ok.slice(0, -1).every(Boolean);
     if (four && n[5] && !P.gates[P.realm + 1]) {
       const st = { '기 발출': ['이해', 60], 강기: ['정신력', 70], 삼화취정: ['정신력', 75], 천인합일: ['정신력', 85], '생사현관 너머': ['정신력', 110] }[n[5]];
       const r = check(P, st[0], st[1], (P.trigger ? 10 : 0) + (LIFE.T ? LIFE.T.gate(P) : 0));
@@ -2979,7 +3047,9 @@ function trainYear(P, cnt) {
       const brk = fxAll(P, 'break').reduce((a, v) => a + v, 0);
       const r = check(P, null, dc, (P.apt.오성 - 50) / 2 + (P.trigger ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk + (LIFE.T ? LIFE.T.breakBonus(P, h) : 0));
       if (r.ok) {
-        P.realm++; if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1; P.stage = r.crit ? 1 : 0; P.capa = Math.max(P.capa, CAPA[P.realm] * mulOf(P, 'capa'));
+        const path = P.realm === 7 ? transcendState(P).path : null;
+        enterRealm(P, P.realm + 1); if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1;
+        if (path) { P.flags.transcendedBy = path; say(P, '배웠던 무공의 이치가 한 호흡에 녹아들었다. 초식을 떠올리지 않아도 몸과 기운과 뜻이 함께 움직인다.', 'big'); }
         say(P, `<b>${REALMS[P.realm]}</b>의 경지에 올랐다!`, 'realm');
         if (P.realm >= 2 && !P.flags['react' + P.realm]) P.flags['react' + P.realm] = P.year + 1;
         P.events.push(`${P.age}세에 ${REALMS[P.realm]}에 올랐다`);
@@ -3003,8 +3073,6 @@ function trainYear(P, cnt) {
       }
     }
   }
-  // 경지 안 단계
-  const f = stageFill(P); P.stage = Math.max(P.stage, f < 1 / 3 ? 0 : f < 2 / 3 ? 1 : 2);
   if (P.realm >= 6) realmTraits(P);
   P.trigger = Math.max(0, P.trigger - 1);
 }
@@ -6902,9 +6970,11 @@ LIFE.init = function () {
 function paceUp(P) {
   if (!LIFE.T || !P.alive || P.flags.crippled || P.captivity) return;
   const target = LIFE.T.paceFloor(P); if (target == null || P.realm >= target) return;
+  const p = realmPractice(P);
+  if (p.enteredYear === P.year || (P.realm > 0 && P.stage < 2)) return;
   if (!heartArt(P)) learn(P, pk(P, LIFE.FREE_HEART), '몸이 스스로 운기하는 길을 찾아 익히기 시작했다');
-  while (P.realm < target && P.realm < 8) {
-    const to = P.realm + 1, n = NEXT[to]; if (!n) break;
+  if (P.realm < target && P.realm < 8) {
+    const to = P.realm + 1, n = NEXT[to]; if (!n) return;
     const need = n[0] * LIFE.T.qiReq(P); P.capa = Math.max(P.capa, CAPA[P.realm] * mulOf(P, 'capa'), need * 1.1);
     if (effQi(P) < need) P.qi = Math.max(P.qi, need * 1.05 / Math.max(0.5, effQi(P) / Math.max(0.01, P.qi) || 1));
     if (P.enl < n[1]) { P.enl = n[1]; enlApt(P); say(P, `깨달음이 왔다. <b>${ENL[P.enl]}</b>의 경지다.`, 'big'); }
@@ -6914,7 +6984,7 @@ function paceUp(P) {
     let m = P.arts.filter(a => (a.def.roles || [a.def.role]).includes('공격') && gIdx(a.def.g) >= n[2]).sort((x, y) => gIdx(y.def.g) - gIdx(x.def.g))[0];
     if (!m) { const def = pickArtDef(P, Math.min(5, g), null); if (def) { learn(P, def, '눈으로 한 번 본 초식을 몸이 먼저 따라 하며 익히기 시작했다'); m = P.arts.find(a => a.def.n === def.n); } }
     if (m) { m.lock = null; m.sung = Math.max(m.sung, artMax(m.def) * Math.min(1, n[3] / 12 + 0.05)); }
-    P.realm = to; P.stage = 0; P.capa = Math.max(P.capa, CAPA[P.realm] * mulOf(P, 'capa'));
+    enterRealm(P, to);
     say(P, `<b>${REALMS[P.realm]}</b>의 경지에 올랐다! ${P.age}세. ${pk(P, ['남들이 몇 해를 들이는 문턱을 몇 달 만에 넘었다.', '막힌 곳이 처음부터 없었던 것처럼 기운이 흘렀다.', '스승도 무엇을 가르쳤는지 모르겠다며 웃었다.'])}`, 'realm');
     if (P.realm >= 2 && !P.flags['react' + P.realm]) P.flags['react' + P.realm] = P.year + 1;
     P.events.push(`${P.age}세에 ${REALMS[P.realm]}에 올랐다`);
