@@ -614,7 +614,7 @@ function bodyNote(P) {
   for (const b of Object.keys(BRANCH)) for (const [st] of BRANCH[b]) {
     const lv = lvOf(baseOf(P, st));
     if (bw[st] == null) { bw[st] = lv; continue; }
-    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + BODY_HINT[st], 'muted'); else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
+    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + BODY_HINT[st], 'muted'); } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
   }
 }
 // ---------- 인물(상대) ----------
@@ -4130,7 +4130,9 @@ LIFE.actions = function (P) {
   add('travel', '다른 고을로 떠난다', P.age >= 15, '열다섯 살부터', `활동 범위: ${RANGE_NAME[lv]}`);
   add('found', '문파를 세운다', !P.force && P.wealth >= 1000 * (P.opts.founder ? 0.5 : 1) && P.age >= 20, P.force ? '이미 세력이 있다' : P.age < 20 ? '스무 살부터' : '재산 1,000냥', (P.realm >= 4 || fs >= 2) ? '내 세력' : '이름이 없으면 사람이 잘 모이지 않는다', P.realm >= 4 || fs >= 2);
   add('found2', '방회·산채·상단을 세운다', !P.force && P.wealth >= 300 && P.age >= 18, P.force ? '이미 세력이 있다' : P.age < 18 ? '열여덟 살부터' : '재산 300냥', (P.realm >= 3 || P.rung >= 3) ? '사파·상인 쪽 세력' : '이름이 없으면 사람이 잘 모이지 않는다', P.realm >= 3 || P.rung >= 3);
-  add('create', '무공을 창안한다', !!mainArt(P) && P.age >= (aptTop(P.apt.오성 ?? 50) < 0.001 ? 12 : 16), mainArt(P) ? (aptTop(P.apt.오성 ?? 50) < 0.001 ? '열두 살부터' : '열여섯 살부터') : '익힌 무공이 있어야 한다', P.realm >= 3 && P.enl >= 2 ? '한 해 폐관' : '한 해 폐관. 그릇이 얕으면 대개 헛된다', P.realm >= 3 && P.enl >= 2);
+  // 별호로 지은 무공이 이미 지을 수 있는 끝 등급이면 또 지어 봐야 같은 것이다(2026-12-03 QA: 화경에서 '한 걸음도 나아가지 못했다'가 아홉 번)
+  const createDone = (() => { const m = mainArt(P); if (!m || !P.epithet) return false; const nm = P.epithet.slice(0, 2) + (m.def.k === '검' ? '검법' : m.def.k === '도' ? '도법' : m.def.k === '심법' ? '신공' : m.def.k + '법'); const pv = P.arts.find(x => x.def.n === nm); return !!pv && gIdx(pv.def.g) >= Math.min(5, gIdx(m.def.g) + 1, Math.max(0, P.realm - 2)); })();
+  add('create', '무공을 창안한다', !!mainArt(P) && !createDone && P.age >= (aptTop(P.apt.오성 ?? 50) < 0.001 ? 12 : 16), createDone ? '지은 무공이 지금 경지로 지을 수 있는 끝이다' : mainArt(P) ? (aptTop(P.apt.오성 ?? 50) < 0.001 ? '열두 살부터' : '열여섯 살부터') : '익힌 무공이 있어야 한다', P.realm >= 3 && P.enl >= 2 ? '한 해 폐관' : '한 해 폐관. 그릇이 얕으면 대개 헛된다', P.realm >= 3 && P.enl >= 2);
   add('manual', '비급을 구한다', P.wealth >= 5 && P.age >= 15, P.age < 15 ? '열다섯 살부터' : '재산 5냥 이상', '헌책방·책장수·흑점·사문 장경각');
   // 같은 무관·같은 문파를 되풀이해 깨지 않는다: 두 해에 한 번, 꺾은 곳은 다시 고르지 않는다
   const dHosts = P.realm >= 3 ? dojoHosts(P) : null, dBeat = P.realm < 3 && (P.flags.dojoAt || {})[P.place] > P.year - 10;
@@ -4371,7 +4373,13 @@ function economyYear(P, cnt) {
   if (P.wealth >= 100000) addAch(P, '거부');
   // 큰 변화가 있는 해만 장부를 적는다
   const tin = led.in.reduce((a, x) => a + x[1], 0), tout = led.out.reduce((a, x) => a + x[1], 0);
-  if (P.age >= 16 && (Math.abs(tin - tout) >= 200 || P.R() < 0.08)) say(P, `한 해 살림(${riceOf(tin)} 벌이): 들어온 돈 ${money(tin)}${led.in.length ? `(${led.in.map(x => x[0]).join(', ')})` : ''}, 나간 돈 ${money(tout)}.`, 'muted');
+  // 해마다 같은 벌이 목록을 되풀이하지 않는다: 벌이의 갈래가 바뀌었거나, 남는 돈이 크게 달라졌거나, 다섯 해가 지났을 때만 적고, 갈래가 같으면 목록은 뺀다(2026-12-03 QA: 부유한 생에서 같은 장부 줄이 마흔 번)
+  const lkey = led.in.map(x => x[0]).join(', '), net = tin - tout, lf = P.flags;
+  const ledNew = lkey !== lf.ledKey, ledShift = lf.ledNet == null || Math.abs(net - lf.ledNet) >= Math.max(200, Math.abs(lf.ledNet) * 0.5);
+  if (P.age >= 16 && (Math.abs(net) >= 200 || P.R() < 0.08) && (ledNew || ledShift || P.year - (lf.ledY ?? -99) >= 5)) {
+    say(P, `한 해 살림(${riceOf(tin)} 벌이): 들어온 돈 ${money(tin)}${led.in.length && ledNew ? `(${lkey})` : ''}, 나간 돈 ${money(tout)}.`, 'muted');
+    lf.ledKey = lkey; lf.ledNet = net; lf.ledY = P.year;
+  }
 }
 LIFE.ledgerOf = P => P.ledger;
 
@@ -6565,7 +6573,10 @@ function* projectYear(P) {
   if (x.cost) { if (P.wealth < x.cost) { say(P, `돈이 모자라 ${J(x.n, '이가')} 한 해 멈췄다.`, 'muted'); return; } P.wealth -= x.cost; }
   if (x.each) x.each(P);
   if (pj.k === 'journey' && orgBound(P)) { say(P, `「${x.n}」 사문에 묶인 몸이라 올해는 산문을 나서지 못했다.`, 'muted'); return; }
-  if (x.step(P)) { pj.prog++; say(P, `「${x.n}」 ${pk(P, (P.plan === '폐관' || P.closed) && x.lines.some(l => !/제자|사람|손님|찾아/.test(l)) ? x.lines.filter(l => !/제자|사람|손님|찾아/.test(l)) : x.lines)}${pj.prog === x.yrs - 1 ? ' 이제 끝이 보인다.' : ''}`, 'thread'); }
+  // 폐관 중에는 사람을 만나야 하는 일(아이 기르기·제자 시연·손님)은 한 해 쉰다. 혼자 하는 대목만 적는다(2026-12-03 QA: 폐관 중에 아이에게 마보를 세웠다)
+  const shut = P.plan === '폐관' || P.closed, solo = shut ? x.lines.filter(l => !/제자|사람|손님|찾아|아이|함께|데리고|시연/.test(l)) : x.lines;
+  if (shut && (!solo.length || pj.k === 'revenge' || pj.k === 'journey')) return;
+  if (x.step(P)) { pj.prog++; say(P, `「${x.n}」 ${pk(P, solo)}${pj.prog === x.yrs - 1 ? ' 이제 끝이 보인다.' : ''}`, 'thread'); }
   else { pj.fail++; say(P, `「${x.n}」 ${['이번 해는 나아간 것이 없다.', '한 해를 붙들었지만 제자리였다.', '실마리가 또 끊겼다.', '이제는 손에 잡히는 것이 없다.'][Math.min(3, pj.fail - 1)]}`, 'muted'); if (pj.fail >= 4) { say(P, `${J(x.n, '을를')} 끝내 접었다.`, 'ng'); P.project = null; return; } }
   if (pj.prog >= x.yrs) { P.project = null; P.projectEndY = P.year; P.projDone = (P.projDone || []).concat(pj.k); say(P, `여러 해에 걸친 「${x.n}」${J(x.n, '을를').slice(String(x.n).length)} 마쳤다.`, 'big'); P.events.push(`${P.age}세에 「${x.n}」${J(x.n, '을를').slice(String(x.n).length)} 마쳤다`); const r = x.done(P); if (r && r.next) yield* r; }
 }
