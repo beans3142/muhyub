@@ -1,0 +1,228 @@
+// 25단계(docs/p25-arms-trades.md): 병기술, 공용 기초 무공, 무공을 얻는 길 좁히기, 강호와 연을 끊는 삶, 평범한 사람에게 무인의 일을 주지 않기.
+// life.js가 LIFE.W의 함수를 연결 지점에서 부른다. 데이터(기초 무공·특성)는 LIFE.init 전에 G에 넣는다.
+(function (G) {
+const LIFE = G.LIFE; if (!LIFE) return;
+const I = () => LIFE._in;
+const W = LIFE.W = {};
+
+// ---------- 갈래 ----------
+const GROUPS = ['검', '도', '창봉', '맨손', '암기'];
+const KIND_G = { 검: '검', 도: '도', 부: '도', 창: '창봉', 봉: '창봉', 편: '창봉', 권: '맨손', 장: '맨손', 각: '맨손', 조: '맨손', 지: '맨손', 퇴: '맨손', 암기: '암기' };
+const grp = k => KIND_G[k] || null;
+W.grp = grp; W.GROUPS = GROUPS;
+const LV = [[100, '입신'], [90, '달인'], [70, '숙달'], [50, '능숙'], [30, '쓸 만함'], [10, '손에 익음'], [0, '서툶']];
+const lvName = v => LV.find(x => v >= x[0])[1];
+W.lvName = lvName;
+const CAP = [55, 70, 80, 90, 100, 100, 100, 100, 100];
+const handOf = g => g === '맨손' ? '맨손 솜씨가' : `${I().J(G_WORD[g], '을를')} 다루는 손이`;
+const G_WORD = { 검: '검', 도: '도', 창봉: '창봉', 맨손: '맨손 무예', 암기: '암기' };
+
+// ---------- 공용 기초 무공 ----------
+const B = (n, k, my, eff, gr) => ({ n, k, g: '삼류', f: 'free', yy: null, my: [my], eff, gr, cost: '낮음', tech: 1, max: 12, o: 'fixed', role: '공격', basic: 1 });
+const NEW_BASICS = [
+  B('개산도법', '도', '강', { 힘: 1.05 }, ['근력', '발경', '반응']),
+  B('육합창', '창', '변', { 속도: 1.05 }, ['정교', '순발', '유연']),
+  B('태조곤법', '봉', '강', { 맷집: 1.05 }, ['근력', '체력', '강골']),
+  B('태조장권', '권', '강', { 힘: 1.05 }, ['근력', '체력', '강골']),
+  B('탄퇴', '각', '쾌', { 속도: 1.05 }, ['순발', '유연', '근력']),
+  B('비도술', '암기', '쾌', { 기술: 1.05 }, ['정교', '반응']),
+  { n: '기초 토납법', k: '심법', g: '삼류', f: 'free', yy: '중화', wx: '토', my: ['유'], gr: ['운용', '회복', '이해'], cost: '낮음', ng: 0.5, pur: 100, tech: 1, layers: 3, o: 'fixed', role: '심법', basic: 1 },
+];
+const OLD_BASICS = ['삼재검법', '삼재공', '양생공', '나려타곤', '금나수'];
+if (G.ARTS) {
+  for (const a of NEW_BASICS) if (!G.ARTS.some(x => x.n === a.n)) G.ARTS.push(a);
+  for (const a of G.ARTS) if (OLD_BASICS.includes(a.n) && a.f === 'free') a.basic = 1;
+}
+W.isBasic = def => !!(def && def.basic);
+const basics = () => W._b || (W._b = (G.ARTS || []).filter(a => a.basic));
+
+// ---------- 특성 ----------
+const M = (id, n, e, fx) => ({ id: 'w_' + id, n, e, fx, tier: '범품', c: '성정', w: 2 });
+const MINOR = [
+  M('sword', '검을 쥐면 편한 손', '검 병기술 성장 ×1.5', { wpn: { 검: 1.5 } }),
+  M('axe', '도끼질에 익은 어깨', '도 병기술 성장 ×1.5', { wpn: { 도: 1.5 } }),
+  M('pole', '긴 자루를 아는 몸', '창봉 병기술 성장 ×1.5', { wpn: { 창봉: 1.5 } }),
+  M('fist', '단단한 주먹', '맨손 병기술 성장 ×1.5', { wpn: { 맨손: 1.5 } }),
+  M('throw', '던지는 눈', '암기 병기술 성장 ×1.5', { wpn: { 암기: 1.5 } }),
+  M('clumsy', '병기에 둔한 손', '병기술 성장 ×0.7', { wpn: { 검: 0.7, 도: 0.7, 창봉: 0.7, 맨손: 0.7, 암기: 0.7 } }),
+];
+const A = (id, n, e, fx, how) => ({ id: 'w_' + id, n, e, fx, how, lose: '-', tier: '후천', c: '후천' });
+const MAD = { 검: '검치', 도: '도치', 창봉: '창치', 맨손: '권치', 암기: '암기광' };
+// 합일: 검·도는 engine/depth.js의 신검합일·인도합일(재능 특성이 합쳐지는 길)을 병기술로도 연다. 창·맨손은 engine/edge.js의 이름을 따른다
+const UNITY = { 검: '신검합일', 도: '인도합일', 창봉: '창인합일', 맨손: '권의일체' };
+const UNITY_E = { 검: '몸과 검이 하나가 되었다. 검이 팔의 끝이 아니라 몸의 일부다.', 도: '몸과 도가 하나가 되었다. 칼날의 무게가 더는 느껴지지 않는다.', 창봉: '몸과 창이 하나가 되었다. 자루 끝까지 내 손끝처럼 느껴진다.', 맨손: '주먹을 쥐는 일과 숨 쉬는 일이 다르지 않게 되었다.' };
+// 이미 있는 재능 특성도 병기술이 느는 속도에 실린다
+const OLD_TALENT = { 검재: ['검', 1.5], 도재: ['도', 1.5], 권재: ['맨손', 1.5], 창재: ['창봉', 1.5], 검심: ['검', 1.3], 도심: ['도', 1.3], 권심: ['맨손', 1.3], 창심: ['창봉', 1.3] };
+const LIFE_T = [
+  ...GROUPS.map(g => A('mad_' + g, MAD[g], `${G_WORD[g]} 병기술 성장 ×1.3`, { wpn: { [g]: 1.3 } }, `${G_WORD[g]} 병기술 숙달(70) 이상으로 수련·폐관에 여덟 해`)),
+  A('hundred', '백병에 통함', '무학의 병기술 배율 +0.05', { wpnPlus: 0.05 }, '세 갈래 병기술이 숙달(70) 이상'),
+  A('unity_pole', '창인합일', '창과 몸의 경계가 사라졌다', { mastery: { 창: 2, 봉: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } }, '창봉 병기술 입신(100), 절정 이상, 깨달음 3단계 이상, 창치 또는 창재·창심'),
+  A('unity_fist', '권의일체', '주먹과 뜻이 하나다', { mastery: { 권: 2, 장: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } }, '맨손 병기술 입신(100), 절정 이상, 깨달음 3단계 이상, 권치 또는 권재·권심'),
+  A('heartsword', '심검', '뜻이 먼저 닿는 검', { mastery: { 검: 1 }, inner: { mul: 1.1 } }, '신검합일, 화경 이상, 깨달음 4단계 이상'),
+];
+if (G.TRAITS_MINOR) for (const t of MINOR) if (!G.TRAITS_MINOR.some(x => x.n === t.n)) G.TRAITS_MINOR.push(t);
+G.TRAITS_LIFE = G.TRAITS_LIFE || [];
+for (const t of LIFE_T) if (!G.TRAITS_LIFE.some(x => x.n === t.n)) G.TRAITS_LIFE.push(t);
+
+// ---------- 병기술 값 ----------
+const wp = P => P.wpn || (P.wpn = {});
+const val = (P, g) => (g && wp(P)[g]) || 0;
+W.val = val;
+function traitMul(P, key, g) { let m = 1; for (const t of P.traits || []) { const v = t.fx && t.fx[key]; if (v && v[g]) m *= v[g]; if (key === 'wpn' && OLD_TALENT[t.n] && OLD_TALENT[t.n][0] === g) m *= OLD_TALENT[t.n][1]; } return m; }
+function bestGroup(P) { let b = null, bv = -1; for (const g of GROUPS) if (val(P, g) > bv) { bv = val(P, g); b = g; } return bv > 0 ? b : null; }
+W.bestGroup = bestGroup;
+function focusOf(P) {
+  const m = I().mainArt(P), g = m && grp(m.def.k);
+  if (g) return g;
+  return P.wpnFocus || bestGroup(P);
+}
+W.focusOf = focusOf;
+function raise(P, g, amt, quietly) {
+  if (!g || !(amt > 0)) return 0;
+  const w = wp(P), cur = w[g] || 0, cap = CAP[Math.min(8, P.realm || 0)];
+  if (cur >= cap) return 0;
+  const nv = Math.min(cap, cur + amt * Math.max(0.05, Math.pow(Math.max(0, 1 - cur / 110), 1.3)));
+  w[g] = nv;
+  if (!quietly) for (const mk of [10, 30, 50, 70, 90, 100]) if (cur < mk && nv >= mk) I().say(P, `${handOf(g)} 「${lvName(nv)}」에 이르렀다.`, mk >= 70 ? 'big' : 'art');
+  return nv - cur;
+}
+W.raise = raise;
+
+// ---------- 무위·수련에 미치는 몫 ----------
+W.mul = function (P, def) {
+  const g = def ? grp(def.k) : bestGroup(P);
+  if (!g) return 1;
+  let v = 0.9 + 0.3 * val(P, g) / 100;
+  for (const t of P.traits || []) if (t.fx && t.fx.wpnPlus) v += t.fx.wpnPlus;
+  return v;
+};
+W.trainMul = function (P, a) { const g = a && a.def && grp(a.def.k); return g ? 0.8 + 0.5 * val(P, g) / 100 : 1; };
+
+// ---------- 해마다 ----------
+W.year = function (P, cnt) {
+  if (!P.alive || P.age < 6) return;
+  if (P.member) P.flags.everOrg = 1;
+  if (P.flags.quiet && (P.member || P.force) && !P.captivity) { P.flags.quiet = null; I().say(P, '강호와 연을 끊으려 했지만 다시 강호에 몸을 담았다.', 'muted'); }
+  const { mainArt, hasTrait, gainTrait, say } = I();
+  const w = wp(P);
+  let slots = (cnt.수련 || 0) + (cnt.사문 || 0) * 0.5 + (cnt.폐관 || 0) * 0.85;
+  if (P.career === 'military' && !P.flags.quiet) { slots += (cnt.생업 || 0) * 0.5; if (!focusOf(P)) P.wpnFocus = '창봉'; }
+  if (P.career === 'hunter' && !P.flags.quiet && (cnt.생업 || 0)) raise(P, '암기', (cnt.생업 || 0) * 0.3 * 1.6, true);
+  let g = focusOf(P);
+  if (!g && slots > 0) g = P.wpnFocus = '맨손';
+  const apt = 0.6 + ((P.apt && P.apt.근골) || 50) / 100;
+  const teacher = (P.bonds || []).some(b => b.alive && b.rels && b.rels.includes('스승') && !b.apart);
+  const drilled = P.member && ['sect', 'clan', 'escort', 'gov', 'military'].includes(I().ladOf ? I().ladOf(P) : '');
+  if (g && slots > 0) raise(P, g, slots * 1.6 * apt * (teacher ? 1.3 : 1) * (drilled ? 1.3 : 1) * traitMul(P, 'wpn', g));
+  // 다른 공격 무공의 갈래도 조금씩
+  const m = mainArt(P);
+  if (slots > 0) for (const a of P.arts || []) { const ag = grp(a.def.k); if (a !== m && ag && ag !== g && !a.lock) raise(P, ag, slots * 0.5 * apt * traitMul(P, 'wpn', ag), true); }
+  // 실전
+  const dr = (P.real || 0) - (P.wpnReal == null ? (P.real || 0) : P.wpnReal); P.wpnReal = P.real || 0;
+  if (g && dr > 0) raise(P, g, dr / 40, true);
+  // 특성
+  const yrs = P.wpnYrs || (P.wpnYrs = {});
+  if (g && val(P, g) >= 70 && slots >= 2.5) { yrs[g] = (yrs[g] || 0) + 1; if (yrs[g] >= 8 && !hasTrait(P, MAD[g])) gainTrait(P, MAD[g], `${G_WORD[g]}에만 매달린 여덟 해 끝에`); }
+  if (GROUPS.filter(x => val(P, x) >= 70).length >= 3 && !hasTrait(P, '백병에 통함')) gainTrait(P, '백병에 통함', '여러 병기를 두루 손에 익힌 끝에');
+  for (const ug of Object.keys(UNITY)) if (val(P, ug) >= 100 && P.realm >= 4 && (P.enl || 0) >= 3 && !hasTrait(P, UNITY[ug]) && (hasTrait(P, MAD[ug]) || (P.traits || []).some(t => OLD_TALENT[t.n] && OLD_TALENT[t.n][0] === ug))) {
+    if (gainTrait(P, UNITY[ug], '')) { say(P, `${UNITY_E[ug]} 사람들은 이것을 ${I().J('「' + UNITY[ug] + '」', '이라')} 부른다.`, 'big'); (P.events || []).push(`${P.age}세에 ${UNITY[ug]}에 이르렀다`); }
+  }
+  if (hasTrait(P, '신검합일') && P.realm >= 6 && (P.enl || 0) >= 4 && !hasTrait(P, '심검') && gainTrait(P, '심검', '')) { say(P, '검을 뽑지 않아도 뜻이 먼저 닿는다. 마음이 곧 검이 되었다. 「심검」이다.', 'big'); (P.events || []).push(`${P.age}세에 심검에 이르렀다`); }
+};
+
+// ---------- 기초 무공 고르기 ----------
+const HINT = [[/주먹|권법|맨손|발차기|발바닥/, '맨손'], [/창|봉|몽둥이|막대|장대/, '창봉'], [/검|칼끝|검술/, '검'], [/도|칼|식칼|도끼/, '도'], [/비수|돌팔매|던지/, '암기']];
+W.hintOf = function (s) { for (const [re, g] of HINT) if (re.test(s || '')) return g; return null; };
+// 무소속 삼류 무공: 공용 기초 무공만 나온다. 다 익혔으면 null
+W.basicFor = function (P, role) {
+  const known = new Set((P.arts || []).map(a => a.def.n)), { heartArt, pk, wpick } = I();
+  const free = basics().filter(a => !known.has(a.n));
+  if (!free.length) return null;
+  const hint = P._wpnHint; P._wpnHint = null;
+  if (role === '심법' || (!hint && !heartArt(P) && !role && P.R() < 0.35)) { const h = free.filter(a => a.role === '심법'); if (h.length) return pk(P, h); }
+  const atk = free.filter(a => a.role === '공격');
+  if (!atk.length) return pk(P, free);
+  const want = hint || P.wpnFocus || bestGroup(P);
+  const same = atk.filter(a => grp(a.k) === want);
+  if (same.length) return pk(P, same);
+  return wpick(P, atk, a => ({ 검: 3, 도: 2, 창봉: 1.5, 맨손: 3, 암기: 0.5 })[grp(a.k)] || 1);
+};
+// 기초 무공을 다 익혔거나 무공 대신 손을 다듬는 경우
+W.drill = function (P, g, amt, npc) {
+  g = g || focusOf(P) || '맨손'; if (!P.wpnFocus && !I().mainArt(P)) P.wpnFocus = g;
+  raise(P, g, amt, true);
+  I().say(P, `${npc && npc.name ? I().J(npc.name, '이가') + ' ' : ''}몇 수를 짚어 주었다. 무공 한 권을 통째로 배운 것은 아니지만 ${handOf(g)} 달라졌다.`, 'art');
+};
+
+// ---------- 사건 효과 art: 의 문 ----------
+const OPEN_SRC = new Set(['기연', '스승', '큰', '세계', '문파', '명문', '후속']);
+// 반환 true면 여기서 처리했다(무공을 넘기지 않았다)
+W.eventArt = function (P, g, npc, t, list) {
+  if (g === '견식') return false;
+  if (t) P._wpnHint = W.hintOf((t.s || '') + ' ' + (t.n || ''));
+  const teach = npc && npc.rels && npc.rels.includes('스승');
+  const sameOrg = npc && npc.fid && P.member && npc.fid === P.member.fid;
+  const relSelf = (list || []).some(e => e === 'rel:스승');
+  const grade = t && LIFE.gradeOf ? LIFE.gradeOf(t) : '';
+  if (teach || sameOrg || relSelf || (t && OPEN_SRC.has(t.src)) || grade === '희귀' || grade === '전설') { P._wpnHint = null; return false; }
+  // 지나가던 사람이 가르치는 삼류는 누구나 아는 기초 무공이다(그 사람의 문파 무공이 아니다)
+  if (g === '삼류') { const d = W.basicFor(P); if (d) { I().learn(P, d, npc && npc.name ? `${npc.name}에게서 배웠다` : '배우기 시작했다'); return true; } }
+  const hg = P._wpnHint; P._wpnHint = null;
+  W.drill(P, hg, 6, npc);
+  if (I().mainArt(P)) I().giveArt(P, '견식');
+  return true;
+};
+
+// ---------- 강호와 연을 끊은 삶 ----------
+const Q_SRC = new Set(['무대', '협행', '의뢰', '의뢰반전', '강호', '낭인', '표행', '가면', '관문', '약탈', '기연', '유람']);
+const Q_OFFER = /영입|사람이 왔다|사람을 구한다|모셔|청한다|표행|호위|비무|대회|도장|객경|초빙|모병|입문|비급|현상|의뢰|스승|제자로|무관|무사|문하|협행|강호|고수|원수를 찾/;
+const QUIET_PLANS = new Set(['생업', '사람과 함께', '요양']);
+W.QUIET_PLANS = QUIET_PLANS;
+W.planOk = (P, n) => !P.flags.quiet || QUIET_PLANS.has(n);
+W.filterOffers = function (P, pool) { if (!P.flags.quiet) return; for (let i = pool.length - 1; i >= 0; i--) if (Q_OFFER.test((pool[i].n || '') + ' ' + (pool[i].hint || ''))) pool.splice(i, 1); };
+W.quietYears = P => P.flags.quiet ? P.year - P.flags.quiet : 0;
+W.goQuiet = function (P, why) {
+  if (P.flags.quiet) return;
+  P.flags.quiet = P.year; P.wpnFocus = P.wpnFocus || focusOf(P);
+  I().say(P, why || '칼을 벽에 걸고 강호 일에서 손을 뗐다. 이제 내 일은 생업과 식구다.', 'big');
+  (P.events || []).push(`${P.age}세에 강호와 연을 끊었다`);
+};
+W.leaveQuiet = function (P) { if (!P.flags.quiet) return; P.flags.quiet = null; I().say(P, '걸어 두었던 칼을 다시 내렸다. 다시 강호로 나선다.', 'big'); (P.events || []).push(`${P.age}세에 다시 강호로 나섰다`); };
+
+// ---------- 평범한 사람(무인이 아닌 사람) ----------
+// 범인이고, 기초 무공 말고 익힌 공격 무공이 없고, 소속이 없다
+// 기초 무공 말고 익힌 공격 무공이 없다
+W.basicOnly = P => !(P.arts || []).some(a => !a.def.basic && (a.def.roles || [a.def.role]).includes('공격'));
+// 평범한 사람: 삼류 이하이고, 기초 무공뿐이고, 소속·세력이 없다. 기초 주먹질을 아는 농부·점소이도 여기에 든다
+W.civil = function (P) {
+  if (P.member || P.force) return false;
+  if (P.flags.quiet) return true;
+  if ((P.realm || 0) > 1) return false;
+  return W.basicOnly(P);
+};
+const CIVIL_SRC = new Set(['무대', '강호', '낭인', '의뢰반전', '가면', '관문']);
+const CIVIL_WHO = /살수|자객|암살|현상범|마두|흑도 고수|이름난 고수|고수|검객|도객|무림|협객|낭인 고수|마교|혈교|사파 무인|정파 무인|문파 제자|추격자/;
+const CIVIL_TXT = /살수|자객|현상금|현상수배|비무|도전장|무림 대회|뒤를 쫓|추적|청부/;
+// 무인의 지난날을 전제하는 문장(옛 동문, 하산한 제자, 빼앗긴 칼, 구해 준 사람). 소속을 거친 적 없는 평범한 사람에게는 오지 않는다
+const CIVIL_PAST = /동문|사형|사매|사저|사문|하산|문파가 위기|칼은 내려놓|빼앗긴 내 칼|구해 준|강호에서 이름/;
+const CIVIL_ID = new Set(['p13_roof', 'ag_ev_white']);
+W.tplOk = function (P, t) {
+  if (P.flags.quiet && Q_SRC.has(t.src)) return false;
+  if (!W.civil(P) || P.age < 15) return true;
+  if (CIVIL_SRC.has(t.src) || CIVIL_ID.has(t.id)) return false;
+  if (t.src === '소문' && t.id !== 'nw_gate') return false; // 명검·비급·파문자 소문을 쫓아다니는 것은 무인의 일이다. 산문을 연다는 소문만 듣는다
+  if (!P.flags.everOrg && CIVIL_PAST.test((t.s || '') + ' ' + ((t.who && t.who.r) || '') + ' ' + t.n)) return false;
+  if (['의뢰', '협행', '유람', '표행'].includes(t.src)) {
+    const who = (t.who && t.who.r) || '';
+    if (CIVIL_TXT.test((t.s || '') + ' ' + t.n) || (CIVIL_WHO.test(who) && (t.ch || []).some(c => c.c === '싸움'))) return false;
+  }
+  return true;
+};
+
+// ---------- 화면 ----------
+W.html = function (P, esc) {
+  const rows = GROUPS.filter(g => val(P, g) >= 1).sort((a, b) => val(P, b) - val(P, a));
+  const t = P.flags && P.flags.quiet ? `<div class="mut">강호와 연을 끊고 산 지 ${P.year - P.flags.quiet}해</div>` : '';
+  return `<div class="h5">병기술</div>${t}${rows.map(g => `<div class="artrow"><span>${esc(G_WORD[g])}</span><span class="mut">${lvName(val(P, g))}</span><span>${Math.floor(val(P, g))}</span></div>`).join('') || '<span class="mut">병기를 제대로 쥐어 본 적이 없다.</span>'}`;
+};
+})(typeof window !== 'undefined' ? window : globalThis);
