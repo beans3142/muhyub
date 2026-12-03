@@ -259,12 +259,12 @@ function* sectYear(P, cnt) {
     X.say(P, `${f.n}의 병기고에서 ${cls === '갑' && pr >= 3 ? '이름 있는 보검을' : '잘 벼린 병기를'} 내주었다. 사문의 이름을 걸고 쓰라는 뜻이다.`, 'muted');
   }
   // 반이 오른다: 병 → 을(기초 시험 통과·삼류), 을 → 갑(스물둘 전에 일류, 또는 대련 두 번 승리)
-  if (cls === '병' && m.test1 && P.realm >= 1) { m.cls = '을'; if (f.lad === 'sect') m.disc = CLASS_DISC.을; X.say(P, `외문을 벗어나 당주 문하의 삼대제자가 되었다. 이제 당주들이 이름을 안다.`, 'ok'); }
+  if (cls === '병' && m.test1 && P.realm >= 1 && (m.gen || 3) > 1) { m.cls = '을'; if (f.lad === 'sect' && (!m.disc || m.disc === '외문제자')) m.disc = CLASS_DISC.을; X.say(P, `외문을 벗어나 당주 문하의 삼대제자가 되었다. 이제 당주들이 이름을 안다.`, 'ok'); }
   else if (cls === '을' && (apt(P, '근골') + apt(P, '오성')) / 2 >= 65 && ((P.realm >= 3 && P.age <= 20) || (m.sparWin || 0) >= 3 || (m.noticed && P.realm >= 2 && P.age <= 18))) {
     m.cls = '갑'; X.say(P, [m.noticed ? '입문 날 내 이름을 물었던 장로가 연무장에 나타났다.' : `${f.n}의 장로 하나가 연무장 가장자리에서 한참 지켜보았다.`, '다음 날 아침 당주가 나를 불렀다. "짐을 싸라. 장로님 처소로 간다."', '삼대제자 반의 또래들이 말없이 내 짐을 날라 주었다. 이제 일대제자의 항렬에 선다.'].join(' '), 'big');
     const t = X.makeNpc(P, '장로', [0, 0], { band: [4, Math.min(6, 3 + pr)] }); t.org = f.n; t.fid = f.id; t.age = 55 + Math.floor(P.R() * 25);
     X.meet(P, t, '스승'); t.bond = 25; X.relHook(P, t, '스승');
-    if (f.lad === 'sect') m.disc = CLASS_DISC.갑;
+    if (f.lad === 'sect') { m.disc = CLASS_DISC.갑; m.gen = 1; }
   }
   const curr = currOf(P, f);
   const teacher = X.relPeople(P, ['스승']).find(b => b.alive && (b.fid === f.id || b.org === f.n)); /* 문파 밖 스승(어릴 적 떠돌이 무인 등)을 사문 사부로 세우지 않는다(2026-12-03 QA) */
@@ -323,7 +323,7 @@ T.directDisciple = (P, f) => T.assessClass(P, f) === '갑' && P.age < 25;
 // 사문의 대(代): 재능 있는 아이는 장로·단주급의 친전제자(이대제자, 도제식), 보통은 당주 문하 삼대제자, 외문은 교두들의 단체 지도
 // 2026-12-02: 입문하면 누구나 삼대제자로 단체 수련부터 한다. 장로의 친전제자는 입문 뒤 따로 거두어지는 자리이고, 일대제자의 항렬에 선다
 const CLASS_NAME = { 갑: '장로의 친전제자(일대제자 항렬)', 을: '당주 문하의 삼대제자', 병: '외문 삼대제자' };
-const CLASS_DISC = { 갑: '친전제자', 을: '삼대제자', 병: '외문제자' };
+const CLASS_DISC = { 갑: '친전제자', 을: '입문제자', 병: '외문제자' };  // 신분. 배분(삼대·일대)은 m.gen이 따로 든다
 T.CLASS_DISC = CLASS_DISC;
 T.CLASS_NAME = CLASS_NAME;
 })(typeof window !== 'undefined' ? window : globalThis);
