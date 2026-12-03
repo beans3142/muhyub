@@ -2054,6 +2054,7 @@ function cond(P, s, npc) {
     if ((m = tok.match(/^eye>=(\d+)$/))) return !!(LIFE.V && LIFE.V.insight(P, null) >= +m[1]);
     if ((m = tok.match(/^st:([가-힣]+)>=(\d+)$/))) return baseOf(P, m[1]) >= +m[2];
     if (tok === 'info') return hasInfo(P);
+    if ((m = tok.match(/^did:(.+)$/))) return (P.used[m[1]] || 0) > 0; // 앞 사건을 겪었을 때만(이어지는 이야기의 순서)
     if ((m = tok.match(/^seen:(.+)$/))) return !!((P._seen && P._seen.has(m[1])) || (P.chain && P.chain.v && P.chain.v['seen_' + m[1]]));
     if ((m = tok.match(/^tier>=(\d)$/))) return standing(P).cap >= +m[1];
     if (tok === 'npc:realm>me') return !!(npc && npc.realm > P.realm);
@@ -2109,7 +2110,7 @@ function recallLine(P, r) { if (!r) return ''; const ago = agoText(P, r.y, r.m);
   return r.pick ? `${ago} 「${r.from}」 때 「${r.pick}」 쪽을 골랐었다. 그 일이 다시 찾아왔다.` : `${ago} 「${r.from}」 때의 일이 다시 찾아왔다.`; }
 LIFE.agoText = agoText;
 // 후속 사건 예약(next:사건id:몇 해 뒤)
-function dueFollowUps(P) { const l = (P.followUps || []).filter(f => f.y <= P.year); P.followUps = (P.followUps || []).filter(f => f.y > P.year); for (const f of l) if (f.from) (P.recallFor = P.recallFor || {})[f.id] = f; return l; }
+function dueFollowUps(P) { const l = (P.followUps || []).filter(f => f.y <= P.year); P.followUps = (P.followUps || []).filter(f => f.y > P.year); for (const f of l) if (f.from && !/^al_/.test(f.id)) (P.recallFor = P.recallFor || {})[f.id] = f; return l; }
 
 // ---------- 사건 해석기 (7단계 문법) ----------
 function tplOk(P, t) {
@@ -2122,6 +2123,8 @@ function tplOk(P, t) {
   if (LIFE.TI && !LIFE.TI.tplSideOk(P, t)) return false; // 마두·공적이 정파와 비무를 즐기는 사건은 거른다 // 열다섯 성인식(진로)을 이미 치렀으면 관례를 또 치르지 않는다
   if (t.need && t.need.traitsAny && !P.traits.some(x => t.need.traitsAny.includes(x.n))) return false;
   if (t.who && t.who.k === 'family' && !P.bonds.some(b => b.alive && !b.captive && !b.apart && b.rels.includes(t.who.rel))) return false;
+  // 이미 아는 사람을 다시 부르는 사건은 그 사람이 살아 있을 때만 뽑는다(없으면 뽑혀 놓고 조용히 사라졌다)
+  if (t.who && t.who.k === 'known' && !P.bonds.some(b => b.alive && !b.captive && (t.who.rel ? b.rels.includes(t.who.rel) : b.role === t.who.r))) return false;
   const n = t.need || {};
   if (n.age && (P.age < n.age[0] || P.age > n.age[1])) return false;
   if (n.realm && (P.realm < n.realm[0] || P.realm > n.realm[1])) return false;
@@ -2356,8 +2359,10 @@ function* runTpl(P, t, month, extra = {}) {
   if (t.id === 'lf_parent_death' && P.flags.parentDeathAge == null) P.flags.parentDeathAge = P.age;
   let npc = null, per = null;
   if (t.who) {
-    const known = t.id === 'lf_parent_death' ? findKnown(P, b => b.rels.some(r => ['아버지', '어머니'].includes(r)) && !b.captive) : t.who.k === 'family' ? findKnown(P, b => b.rels.includes(t.who.rel) && !b.captive && !b.apart) : t.who.k !== 'new' && (t.who.k === 'known' || P.R() < 0.6) ? findKnown(P, b => (!t.who.rel || b.rels.includes(t.who.rel)) && (t.who.rel || b.role === t.who.r) && (t.who.rel || !t.ch.some(c => c.c === '싸움') || !b.rels.some(r => MY_SIDE.includes(r)))) : null;
+    const known = t.id === 'lf_parent_death' ? findKnown(P, b => b.rels.some(r => ['아버지', '어머니'].includes(r)) && !b.captive) : t.who.k === 'family' ? findKnown(P, b => b.rels.includes(t.who.rel) && !b.captive && !b.apart) : t.who.k !== 'new' && (t.who.k === 'known' || P.R() < 0.6) ? findKnown(P, b => (!t.who.rel || b.rels.includes(t.who.rel)) && (t.who.rel || b.role === t.who.r || (t.who.r === '어릴 적 동무' && b.role === '옆집 아이')) && (t.who.rel || !t.ch.some(c => c.c === '싸움') || !b.rels.some(r => MY_SIDE.includes(r)))) : null;
     npc = known || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d));
+    // 어린 날 옆집 아이는 커서 만나면 어릴 적 동무다
+    if (npc && npc.role === '옆집 아이' && P.age >= 15) npc.role = '어릴 적 동무';
     // 소문으로 먼저 이름이 난 사람이면 그 이름을 그대로 쓴다(소문 속 이름과 칼을 맞댄 사람이 달라지지 않게)
     if (npc && !known && extra.npcName) npc.name = extra.npcName;
     // 숙적의 그림자(9-28): 소속이 있으면 싸움 상대가 숙적·적대 세력 사람일 때가 있다
@@ -6938,7 +6943,7 @@ LIFE.init = function () {
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
   LIFE.TPL_KIN_DONE = false;
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
   // 여러 사건이 같은 선택지 객체를 나눠 쓴다(예: 공용 '지나친다'). 결과 이야기가 서로 덮이지 않게 사건마다 복사한다
   for (const t of LIFE.TPL) if (t && t.ch) t.ch = t.ch.map(c => Object.assign({}, c));
   // 사실 조각 덧붙이기(data/factpatch.js): 자주 뜨는 사건에 보는 힘에 따른 단서와 그 단서로 열리는 선택지

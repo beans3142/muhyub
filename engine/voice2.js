@@ -10,7 +10,8 @@ const hasT = (P, t) => I().hasTrait(P, t);
 
 function ctx(P, n) {
   const i = I(), look = (P.apt && P.apt.풍모) || 50, w = P.wealth || 0;
-  const na = n.age || 30, d = na - P.age;
+  // 나이를 모르는 사람: 아이·동료·사형제 같은 역할이면 또래로 본다(동무가 "어디 사는 아이냐" 하지 않게)
+  const na = n.age || (/아이|꼬마|또래|소년|소녀|동무|골목대장|어린|동료|사형|사저|사제|사매|도반|동기/.test(n.role || '') ? P.age : 30), d = na - P.age;
   return {
     look, rich: w >= 1500, poor: w < 30, fame: i.stageOf(P.fame || 0), inf: i.stageOf(P.infamy || 0),
     kid: P.age < 16, old: P.age >= 55, elder: d >= 15, younger: d <= -15, near: Math.abs(d) <= 8,
