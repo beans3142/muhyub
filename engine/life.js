@@ -49,8 +49,9 @@ const SLOPE = [2, 1.77, 1.73, 1.97, 2.36, 2.72, 3.38, 4.36, 5.45];
 const CAPA = [10, 20, 40, 70, 120, 200, 360, 99999, 99999];
 const REQQI = [1, 1, 10, 20, 40, 60, 90, 120, 200];
 // 다음 경지 조건: [유효 내공, 깨달음, 주무공 최소 등급(0 삼류…), 성(12 기준), 운용, 관문]
-const NEXT = [null, [1, 0, 0, 3, 0, null], [10, 0, 1, 6, 20, null], [20, 1, 2, 6, 35, null], [40, 2, 2, 9, 50, '기 발출'], [60, 3, 3, 8, 70, '강기'], [90, 4, 3, 12, 85, '삼화취정'], [120, 5, 4, 11, 95, '천인합일'], [200, 5, 5, 12, 100, '생사현관 너머']];
-const BREAK_DC = [0, 30, 45, 62, 82, 92, 100, 110, 130];
+const NEXT = [null, [1, 0, 0, 3, 0, null], [10, 0, 1, 6, 20, null], [20, 1, 2, 6, 35, null], [40, 2, 2, 9, 50, '기 발출'], [60, 3, 3, 8, 70, '강기'], [110, 4, 3, 12, 85, '삼화취정'], [160, 5, 4, 11, 95, '천인합일'], [260, 5, 5, 12, 100, '생사현관 너머']]; // 화경 이상 내공 조건: 예전 90·120·200
+// 화경부터 문이 좁아진다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 예전 [.., 100, 110, 130]
+const BREAK_DC = [0, 30, 45, 62, 82, 92, 120, 132, 150];
 const GRADES = ['삼류', '이류', '일류', '상승', '절세', '신공'];
 const TECH = [1, 1.5, 2.2, 4, 8, 15];
 const NGB = [0.5, 0.8, 1, 1.5, 2, 2.5];
@@ -486,7 +487,7 @@ function enterRealm(P, to) {
   delete P.transcend;
   P.capa = Math.max(P.capa, CAPA[to] * mulOf(P, 'capa'));
 }
-const REALM_EFFORT = [1, 1, 1.2, 1.5, 2, 2.5, 3.5, 5, 7];
+const REALM_EFFORT = [1, 1, 1.2, 1.5, 2, 4.5, 5.5, 8, 9]; // 초절정부터 숙련이 더디다(예전 2.5·3.5·5·7)
 function practiceYear(P, cnt) {
   const p = realmPractice(P), freshFights = Math.min(3, Math.max(0, (P.fights || 0) - p.fights));
   p.fights = P.fights || 0;
@@ -777,6 +778,21 @@ function combatInsight(P, n, stage, reversal, opts) {
   P.events.push(`${P.age}세에 싸움 속에서 ${ENL[P.enl]}에 이르렀다`);
   (P.fxNotes || (P.fxNotes = [])).push({ k: '깨달음', v: ENL[P.enl], why: `${n.name}과의 ${reversal ? '뒤집힌 ' : ''}싸움에서`, good: true });
 }
+// 한꺼번에 크게 나아감(돈오·큰 기연): 경지 숙련(prog, 100이면 초입에서 극까지), 깨달음(enl), 내공(qiAdd는 그대로 더하고, qiTo는 다음 경지 내공 조건의 몇 배까지 채운다)
+function surge(P, o = {}) {
+  const out = {};
+  if (o.prog && P.realm > 0 && P.stage < 2) {
+    const rp = realmPractice(P), st0 = P.stage; rp.progress = Math.min(100, rp.progress + o.prog);
+    while (P.stage < 2 && rp.progress >= (P.stage + 1) * 50) P.stage++;
+    if (P.stage > st0) { out.stage = P.stage; say(P, P.stage === 2 ? `${REALMS[P.realm]}의 이치가 한꺼번에 몸에 들어왔다. 익숙한 길 끝에 다음 벽이 또렷하다 — <b>극</b>.` : `${REALMS[P.realm]}에서 얻은 이치가 단숨에 몸에 익었다 — <b>완숙</b>.`, 'realm'); }
+  }
+  if (o.enl && P.enl < 5) { const need = NEXT[Math.min(8, P.realm + 1)] ? NEXT[Math.min(8, P.realm + 1)][1] : 5; const k = o.force ? o.enl : Math.max(0, Math.min(o.enl, Math.max(1, need - P.enl))); for (let j = 0; j < k && P.enl < 5; j++) { P.enl++; enlApt(P); enlArt(P); } if (k) { out.enl = P.enl; say(P, `깨달음이 왔다. <b>${ENL[P.enl]}</b>의 경지다.`, 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); } }
+  let add = o.qiAdd || 0;
+  if (o.qiTo && NEXT[P.realm + 1]) { const want = NEXT[P.realm + 1][0] * (LIFE.T ? LIFE.T.qiReq(P) : 1) * o.qiTo / Math.max(0.5, P.pur / 100); add = Math.max(add, want - P.qi); }
+  if (add > 0 && !P.flags.crippled) { const room = Math.max(CAPA[P.realm] * 2, CAPA[Math.min(8, P.realm + 1)]); P.capa = Math.min(room, Math.max(P.capa, P.qi + add)); const b = P.qi; P.qi = Math.min(P.capa, P.qi + add); out.qi = P.qi - b; }
+  P.trigger = 2;
+  return out;
+}
 const RESOLVE = { 신중: [0.95, 1.15], 평상: [1, 1], 사생결단: [1.1, 0.8], 동귀어진: [1.25, 0.6] };
 // 싸움(1단계 6장): 결과 단계와 부상·죽음
 function* fight(P, n, opts = {}) {
@@ -817,7 +833,7 @@ function* fight(P, n, opts = {}) {
   if (kid && n.kidW == null) n.kidW = kidPow(30 + P.R() * 45, P.age, n.real || 0);
   // 상대에게 맞는 무공을 고른다: 대성한 주무공보다 상성이 맞는 무공이 낫다면 그것으로 맞선다
   let sMul = 1;
-  if (!kid && P.arts.length) {
+  if (!kid && P.arts.length && !n.beast) { // 짐승(영물)에게는 무공의 결도, 객잔의 소문도 없다
     const ns = npcStyle(P, n), main = byRole(P, '공격'), atk = P.arts.filter(x => !x.lock && (x.def.roles || [x.def.role]).includes('공격'));
     // 상대의 무공을 알아야 바꿔 잡는다: 소문·눈썰미(engine/heart.js), 아는 사이, 아니면 몇 합 나눈 뒤에야(이해)
     const known = !LIFE.H || LIFE.H.prefight(P, n, opts), late = !known && check(P, '이해', 65, 0, '간파').ok;
@@ -836,6 +852,8 @@ function* fight(P, n, opts = {}) {
   P.useArt = null;
   let p = winP(P, a, b, m, tilt, hi);
   if (opts.pMul) p = clamp(p * opts.pMul, 0, 1);
+  // 전투 중 돈오(2026-12-03 사용자: 전투 중에 깨달음을 얻어 내공이 극적으로 오르는 맛): 목숨을 건 팽팽한 싸움, 특히 밀리는 중에 사생결단으로 나설 때 드물게 벽이 깨진다(engine/scene.js SC.dono)
+  if (!kid && LIFE.SC && LIFE.SC.dono && P.alive) { const d = yield* LIFE.SC.dono(P, n, opts, res, p); if (d) p = clamp(p + (1 - p) * 0.6, 0, 0.97); }
   // 세부 몸: 반응은 첫 수를, 지속은 목숨을 건 긴 싸움을 가른다
   if (!kid) { const re = clamp(statMod(P, '반응') / 200, -0.1, 0.1), ji = opts.lethal ? clamp(statMod(P, '지속') / 300, -0.07, 0.07) : 0; p = clamp(p * (1 + re + ji), 0, 1); P.bodyEdge = Math.abs(re) >= 0.06 ? (re > 0 ? '반응' : '굼뜸') : Math.abs(ji) >= 0.05 ? (ji > 0 ? '지속' : '지침') : null; }
   const u = P.R();
@@ -3277,6 +3295,11 @@ function trainYear(P, cnt) {
       const dc = BREAK_DC[P.realm + 1] + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0);
       const brk = fxAll(P, 'break').reduce((a, v) => a + v, 0);
       const r = check(P, null, dc, (P.apt.오성 - 50) / 2 + (P.trigger ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk + (LIFE.T ? LIFE.T.breakBonus(P, h) : 0));
+      // 화경부터는 해가 바뀐다고 넘는 벽이 아니다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 계기(싸움·깨달음·폐관·영약)가 있는 해에만, 주사위 운이 아니라 실력으로 넘는다
+      const big = P.realm + 1 >= 6, cue = P.trigger > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
+      // 예순이 넘으면 큰 벽을 넘기 해마다 더 어렵다. 벽 앞에서 늙어 가는 사람이 더 많다
+      if (big) r.margin -= Math.max(0, P.age - 60) * (P.realm + 1 === 6 ? 1.2 : 0.25);
+      if (big && r.ok && (!cue || r.margin < 0)) { r.ok = false; r.fum = false; if (!cue && !P.flags['cueSay' + P.realm]) { P.flags['cueSay' + P.realm] = 1; say(P, `${REALMS[P.realm + 1]}의 문 앞까지는 왔다. 하지만 이 문은 그냥 두드려서는 열리지 않는다. 무언가 계기가 필요하다.`, 'muted'); } }
       if (r.ok) {
         const path = P.realm === 7 ? transcendState(P).path : null;
         enterRealm(P, P.realm + 1); if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1;
@@ -6941,9 +6964,12 @@ function* year(P) {
         if (src === '의뢰' && lad === 'bandit' && P.R() < 0.7) s = '약탈';
         if (src === '유람' && P.flags.ronin && P.R() < 0.35) s = '낭인';
         if ((src === '유람' || src === '협행') && lv >= 1 && P.R() < 0.12 * lv) s = '강호';
-        if ((src === '유람' || src === '협행' || src === '놀이') && P.R() < 0.05 * (0.5 + P.apt.기연 / 100)) s = '기연';
+        if ((src === '유람' || src === '협행' || src === '놀이') && P.R() < 0.04 * Math.min(3, LIFE.T ? LIFE.T.cur(P.apt.기연) : 1)) s = '기연'; // 기연 자질이 실제로 만나는 횟수를 가른다(예전에는 자질 30과 90의 차이가 1.6배뿐)
         if (src === '생업' && P.career && P.R() < 0.6) s = '생업';
-        const t = pickTpl(P, s) || pickTpl(P, src);
+        // 큰 기연(engine/fortune.js): 기연 자질이 높을수록, 평범한 기연 대신 여러 단계짜리 큰 기연이 온다
+        const big = s === '기연' && LIFE.KY && LIFE.KY.want(P);
+        if (big) { got++; yield* LIFE.KY.run(P, mo); if (!P.alive) return; }
+        const t = big ? null : pickTpl(P, s) || pickTpl(P, src);
         if (t) { got++; if (src === '협행') P.deeds.협행 = (P.deeds.협행 || 0) + 1; if (s === '표행') P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (s === '약탈') P.deeds.약탈 = (P.deeds.약탈 || 0) + 1; yield* runTpl(P, t, mo); if (!P.alive) return; }
       }
       // 사문을 나온 몸(낭인)에게는 칸과 상관없이 가끔 낭인의 일이 온다: 사람이 붙고, 터가 생기고, 현판을 걸 때(2026-12-03 사용자 요청: 문파를 나와 세우는 이야기)
@@ -7374,7 +7400,7 @@ LIFE.ENDING_COUNT = 97;
 const BASE_ACHS = ['겸직', '맹주', '천하일통', '천하제일인', '첫걸음', '벽을 넘다', '늦깎이', '소년고수', '대성', '박학', '신공', '갑자', '둔재의 노력', '약골의 집념', '무공 없이 백 세', '주화입마를 넘다',
   '첫 승', '하극상', '백전노장', '숨은 고수를 만나다', '동귀어진', '용봉지회 입상', '용봉지회 우승', '고을 비무대회 입상', '고을 비무대회 우승', '무림대회 입상', '무림대회 우승', '천하제일 비무', '천하제일 비무대회 우승', '혈겁의 생존자',
   '사부님', '청출어람', '결의형제', '원수를 갚다', '백년해로', '다복', '사제의 연', '배신당하다',
-  '별호', '명동천하', '문풍상담', '거부', '장원급제', '가업을 잇다', '기연', '세 번의 기연', '천무지체', '세상이 바뀌다', '정마대전', '유랑', '백세',
+  '별호', '명동천하', '문풍상담', '거부', '장원급제', '가업을 잇다', '기연', '세 번의 기연', '큰 기연', '싸움 속의 돈오', '천무지체', '세상이 바뀌다', '정마대전', '유랑', '백세',
   '소문을 쫓다', '정보는 힘', '전설의 무덤', '전생과 마주치다', '도장 깨기', '개파', '세력을 세우다', '무공 창안', '은거',
   '수하 열 명', '수하 쉰 명', '백인을 거느리다', '오백 무리', '천인을 거느리다',
   '신메뉴', '분점', '상단주', '명검을 벼리다', '땅부자', '돈으로 산 강함', '첫 만남', '정인', '짝사랑', '혼례', '비전을 잇다', '청출어람(제자)', '생사지교', '원한을 끊다', '파문', '근신', '투자의 귀재', '동맹', '연맹에 들다', '장원의 주인', '천하를 돌다', '손버릇', '큰 세력의 주인', '대문파를 세우다', '삼대 제자', '오대 제자', '이름을 짓다', '전리품', '곳간을 털다', '뒷배를 꺾다', '배상금', '청부 열 번', '표행 스무 번', '수장의 자리', '부자', '이백 세', '역병을 이겨 내다', '스승의 부름', '문파가 먼저 찾아오다', '용병', '대문파의 산문', '장로의 후인', '절대고수의 후인', '폐관 수련', '길 떠나기', '충성의 맹세', '제자 모집', '사파 토벌', '하위 세력', '표행 열 번', '약탈 열 번', '협행 열 번', '어린 날의 모험', '신동'];
@@ -7536,7 +7562,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

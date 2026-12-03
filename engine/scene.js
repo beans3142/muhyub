@@ -31,6 +31,62 @@ function* insightBeat(P, n, hard) {
   return true;
 }
 
+// ---------- 전투 중 돈오(頓悟) ----------
+// 2026-12-03 사용자: "내공이 좀 극적으로 오르거나 (전투중에 깨달음을 얻어서)". 묘리(위)는 작은 깨달음이고, 돈오는 한 생에 한두 번 오는 큰 깨달음이다.
+// 계기: 목숨을 건 싸움, 승산이 반 아래로 팽팽하거나 밀릴 때, 특히 사생결단으로 나섰을 때. 판정: 정신력(오성이 돕는다). 오면 싸움이 뒤집히고 경지가 크게 다가온다.
+const DONO_WORD = {
+  스승: ['"칼은 손으로 쥐는 것이 아니다. 뜻으로 쥐는 것이다."', '"막히거든 버려라. 버린 자리에 길이 난다."', '"초식을 외우지 마라. 초식이 너를 외우게 해라."', '"두려우면 숨을 봐라. 숨이 먼저 무너진다."'],
+  부모: ['"사람은 쓰러질 때 앞으로 쓰러져야 한다."', '"끝까지 보거라. 끝을 보는 놈이 산다."', '"겁이 나면 한 걸음만 더 가라. 그다음은 몸이 안다."'],
+  나: ['살려고 하면 죽고, 죽으려 하면 산다는 말이 떠올랐다.', '처음 칼을 쥐던 날의 손 떨림이 떠올랐다. 그때도 지금처럼 무서웠다.', '수천 번 되풀이하던 첫 초식이 떠올랐다. 그 단순한 한 수가 모든 초식의 뿌리였다.'],
+};
+const DONO_SEE = [
+  n => `${jo(n.name, '의', '의')} 칼끝이 목젖 한 치 앞까지 들어오는 순간, 세상이 소리를 잃었다.`,
+  n => `피가 눈으로 흘러들었다. 반쯤 가려진 눈에 ${jo(n.name, '이', '가')} 내미는 칼의 궤적이 실처럼 가늘게 보였다.`,
+  n => `${jo(n.name, '의', '의')} 장력이 가슴을 때렸다. 숨이 끊어질 듯한 찰나, 머릿속이 거짓말처럼 맑아졌다.`,
+  n => `무릎이 꺾였다. ${jo(n.name, '이', '가')} 마지막 일격을 위해 기운을 모으는 것이 느리게, 아주 느리게 보였다.`,
+];
+const DONO_SEE_BEAST = [
+  n => `${jo(n.name, '이', '가')} 아가리를 벌리고 덮쳐 오는 순간, 세상이 소리를 잃었다.`,
+  n => `피가 눈으로 흘러들었다. 반쯤 가려진 눈에 ${jo(n.name, '의', '의')} 꼬리가 바람을 가르며 날아드는 것이 느리게, 아주 느리게 보였다.`,
+  n => `${jo(n.name, '이', '가')} 온몸으로 나를 짓눌렀다. 갈비뼈가 울리는 찰나, 머릿속이 거짓말처럼 맑아졌다.`,
+];
+const DONO_BREAK = ['단전 깊은 곳에서 막혀 있던 둑이 터졌다. 기운이 혈맥을 거슬러 정수리까지 치솟았다.', '몸 안에서 무언가 깨지는 소리가 났다. 뼈가 아니었다. 오래 막혀 있던 벽이었다.', '손에 쥔 무공이 갑자기 낯설어졌다. 아니, 처음으로 제대로 보였다. 초식과 초식 사이에 숨은 길이 환했다.'];
+SC.dono = function* (P, n, opts, res, p) {
+  const i = I();
+  if (opts.spar || opts.quiet || P.realm < 1 || P.realm >= 8 || P.age < 14 || !P.arts.length) return false;
+  if (!(opts.lethal || opts.saga || n.saga) || p < 0.06 || p > 0.62 || (n.realm || 0) < P.realm) return false;
+  const f = P.flags, n0 = f.donoN || 0;
+  if (n0 >= 3 || f.donoY === P.year) return false;
+  const ch = 0.6 * (res === '사생결단' ? 2.5 : res === '동귀어진' ? 3 : 1) * (p < 0.4 ? 1.6 : 1) * ((n.realm || 0) > P.realm ? 1.3 : 1) * Math.pow(0.3, n0);
+  if (P.R() >= ch) return false;
+  // 벽이 깨지려면 마음이 버텨야 한다. 오성이 높으면 보인 것을 붙잡는다
+  const r = i.check(P, '정신력', 60, (P.apt.오성 - 50) / 2 + (res === '사생결단' || res === '동귀어진' ? 8 : 0));
+  if (!r.ok) { if (!(f.donoMissY > P.year - 5)) { f.donoMissY = P.year; i.say(P, `${jo(n.name, '과', '와')} 칼을 섞던 찰나, 무언가 보일 듯하다가 사라졌다. 손끝에 남은 그 감각이 오래 잊히지 않았다.`, 'muted'); P.trigger = Math.max(P.trigger || 0, 1); } return false; }
+  f.donoN = n0 + 1; f.donoY = P.year;
+  const t = P.bonds.find(b => b.rels.includes('스승')), par = P.bonds.find(b => b.rels.includes('아버지') || b.rels.includes('어머니'));
+  const why = res === '사생결단' || res === '동귀어진' ? '물러설 길은 이미 스스로 지웠다.' : p < 0.4 ? `${jo(n.name, '은', '는')} 한 수 위였다. 어깨와 옆구리에서 피가 흘렀다.` : '한 치도 물러설 수 없는 싸움이었다.';
+  const mem = t ? `${t.alive ? '스승' : '세상을 떠난 스승'} ${jo(t.name, '의', '의')} 목소리가 귓가에 울렸다. ${i.pk(P, DONO_WORD.스승)}` : par && P.R() < 0.6 ? `${par.rels.includes('아버지') ? '아버지' : '어머니'}가 하던 말이 떠올랐다. ${i.pk(P, DONO_WORD.부모)}` : i.pk(P, DONO_WORD.나);
+  const m = i.mainArt(P), art = m ? `「${m.def.n}」` : '내 무공';
+  const text = [n.beast ? (res === '사생결단' || res === '동귀어진' ? '물러설 길은 이미 스스로 지웠다.' : '짐승의 힘은 사람의 것이 아니었다. 어깨와 옆구리에서 피가 흘렀다.') : why, i.pk(P, n.beast ? DONO_SEE_BEAST : DONO_SEE)(n), mem, i.pk(P, DONO_BREAK)].join(' ');
+  i.say(P, text, 'big');
+  const A = [['보인 길을 따라 칼을 낸다', `${art}의 이치가 몸에 새겨질 것 같다`, 'fore'], ['터진 기운을 끝까지 끌어올린다', '내공이 크게 불어날 것 같다. 몸이 버틸지는 모르겠다', 'fore']];
+  const a = yield { ask: '돈오', text, who: n, npc: n, options: A };
+  const pick = (A[a] || A[0])[0]; i.say(P, `▸ ${pick}`, 'pick');
+  if (/길을 따라/.test(pick)) {
+    i.say(P, `생각하기 전에 칼이 나갔다. ${art}의 초식 셋이 한 줄기로 이어지며 ${jo(n.name, '의', '의')} 빈틈으로 흘러들었다. 머리로만 알던 이치가 몸에 새겨졌다.`, 'big');
+    i.surge(P, { prog: 80, enl: 1, qiAdd: (i.REQQI[Math.min(8, P.realm + 1)] || 20) * 0.12 });
+  } else {
+    const ok = i.check(P, '정신력', 60, (P.apt.근골 - 50) / 3).ok;
+    i.say(P, ok ? `터진 기운을 놓치지 않고 끌어올렸다. 단전이 넓어지며 기운이 강물처럼 차올랐다. ${jo(n.name, '이', '가')} 내 칼에 실린 힘을 받다가 뒷걸음질 쳤다.` : `터진 기운을 끝까지 붙잡았지만 혈맥이 다 받아 내지 못했다. 입가로 피가 흘렀다. 그래도 단전은 전보다 훨씬 깊어졌다.`, ok ? 'big' : 'ng');
+    if (!ok) i.hurtMe(P, 1, { kind: '내상', why: '돈오의 기운을 억지로 끌어올려' });
+    i.surge(P, { prog: 30, qiAdd: (i.REQQI[Math.min(8, P.realm + 1)] || 20) * (ok ? 0.4 : 0.25) });
+  }
+  i.say(P, n.beast ? `${jo(n.name, '이', '가')} 낮게 울며 처음으로 몸을 사렸다.` : `${jo(n.name, '이', '가')} 한 걸음 물러섰다. "${i.pk(P, ['너… 방금 그건 뭐냐.', '싸우는 도중에 벽을 넘다니…', '눈빛이 달라졌다. 아까의 그놈이 아니야.'])}"`, 'act');
+  P.events.push(`${P.age}세에 ${jo(n.name, '과', '와')}의 사투 속에서 돈오했다`);
+  (P.fxNotes || (P.fxNotes = [])).push({ k: '돈오', v: '경지의 벽이 깨짐', why: `${jo(n.name, '과', '와')} 목숨을 걸고 싸우다`, good: true });
+  i.addAch(P, '싸움 속의 돈오');
+  return true;
+};
 const aheadUs = (m, us) => us ? ahead(m).replace('내가', '우리가') : ahead(m);
 const ahead = m => m >= 1.5 ? '내가 확실히 앞선다' : m >= 0.5 ? '내가 조금 앞선다' : m > -0.5 ? '서로 쉽게 물러서지 않는다' : m > -1.5 ? '조금씩 밀린다' : '크게 밀린다';
 function trueP(P, n) { const i = I(); return i.winP(P, LIFE.wuwei(P) * SC.myoriMul(P), i.npcWuwei(n), 1, 1, Math.max(P.realm, n.realm)); }
@@ -44,32 +100,58 @@ SC.duel = function* (P, n, opts, per) {
   // 내 쪽이 크게 앞서면 장면으로 묻지 않고 넘긴다(2026-12-03 사용자: 경지 차이가 극심하면 자동으로 넘어가도 된다)
   if (!opts.mustAsk && !opts.saga && !n.saga && p0 >= (opts.spar ? 0.93 : 0.9)) { i.say(P, `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}. ${i.pk(P, ['겨룰 만한 상대가 아니었다.', '몇 합이면 끝날 싸움이었다.', '칼을 다 뽑을 것도 없었다.'])}`, 'act'); return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, quiet: opts.quiet })); }
   const unaware = !opts.spar && P.R() < (LIFE.senseScore ? Math.min(0.5, LIFE.senseScore(P) / 400) : 0.2) && P.realm >= n.realm - 1;
+  // 싸움의 무게(2026-12-03 사용자: 늘 대치·교전·결정 세 박자라 밋밋하다): 쉬운 싸움은 짧게, 목숨이 걸린 팽팽한 싸움은 마지막 한 수를 따로 묻는다
+  const lethal = !!(opts.lethal || opts.saga || n.saga), decisive = !opts.spar && (lethal || n.realm > P.realm) && p0 < 0.7, routine = !decisive && p0 >= 0.7;
+  // 기습: 살수·흉적·복면은 말을 섞지 않는다. 대치 없이 첫 칼부터 받는다(내가 먼저 알아챈 때는 아니다)
+  const ambush = !opts.spar && !opts.mustAsk && !unaware && lethal && !opts.saga && !n.saga && (n.t === '사' || n.t === '마' || /살수|자객|복면|흉적|산적|마두|추살/.test(n.role || '')) && P.R() < 0.25;
+  if (ambush) {
+    const r = i.check(P, '반응', 55, P.real / 60);
+    i.say(P, `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}.`, 'act');
+    i.say(P, r.ok ? `말을 건넬 틈도 없었다. ${jo(n.name, '이', '가')} 그림자처럼 덮쳐 왔다. 몸을 비틀어 첫 칼을 흘렸다.` : `말을 건넬 틈도 없었다. ${jo(n.name, '이', '가')} 그림자처럼 덮쳐 왔다. 첫 칼이 옷깃을 가르고 살을 스쳤다.`, r.ok ? 'act' : 'ng');
+    m += r.ok ? -0.1 : -0.6;
+  }
   // 1. 대치
   const sense = LIFE.senseScene ? LIFE.senseScene(P, n, true) : '';
   const A = [['정면으로 맞선다', i.guessOdds(P, n, per), 'fore'], ['먼저 피하며 수를 읽는다', '버릇이 보이면 한결 나을 것 같다', 'fore']];
   if (unaware) A.push(['먼저 친다', '상대가 아직 나를 알아채지 못한 것 같다', 'fore']);
   if ((i.myMen(P) || 0) > 0 && !opts.spar) A.push(['수하를 불러 함께 친다', '머릿수로 누를 수 있을 것 같다', 'fore']);
   if (!opts.spar) A.push(['물러난다', '몸을 빼면 체면이 깎일 것 같다', 'fore']);
-  const a = yield { ask: title, text: `${LIFE._in.J(per.txt, opts.spar ? '과와' : '이가')}${opts.spar ? ' 마주 섰다.' : ' 앞을 막았다.'}${LIFE.talk ? ' ' + LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : ''}${sense}${unaware ? '<div class="sense">상대는 아직 이쪽을 알아채지 못했다.</div>' : ''}`, who: n, options: A };
-  const pick = (A[a] || A[0])[0]; { const lc = P.log[P.log.length - 1], ll = lc && lc.lines && lc.lines[lc.lines.length - 1]; if (!ll || ll.t !== `▸ ${pick}`) { i.say(P, `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}.`, 'act'); i.say(P, `▸ ${pick}`, 'pick'); } } /* 상대 소개도 기록에 남긴다 */ /* 숙명의 '정면으로 맞선다' 바로 뒤에 같은 줄이 두 번 찍히지 않게 */
+  const a = ambush ? 0 : yield { ask: title, text: `${LIFE._in.J(per.txt, opts.spar ? '과와' : '이가')}${opts.spar ? ' 마주 섰다.' : ' 앞을 막았다.'}${LIFE.talk ? ' ' + LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : ''}${sense}${unaware ? '<div class="sense">상대는 아직 이쪽을 알아채지 못했다.</div>' : ''}`, who: n, options: A };
+  const pick = ambush ? '받아친다' : (A[a] || A[0])[0]; if (!ambush) { const lc = P.log[P.log.length - 1], ll = lc && lc.lines && lc.lines[lc.lines.length - 1]; if (!ll || ll.t !== `▸ ${pick}`) { i.say(P, `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}.`, 'act'); i.say(P, `▸ ${pick}`, 'pick'); } } /* 상대 소개도 기록에 남긴다 */ /* 숙명의 '정면으로 맞선다' 바로 뒤에 같은 줄이 두 번 찍히지 않게 */
   if (pick === '물러난다') { const r = i.check(P, '순발', 50, P.real / 60); if (r.ok) { i.say(P, '틈을 보아 몸을 뺐다.', 'muted'); return { win: false, retreat: true, outcome: '실패' }; } i.say(P, '물러나려 했지만 상대가 놓아주지 않았다.', 'ng'); m -= 0.5; }
   else if (/수를 읽는다/.test(pick)) { const r = i.check(P, '수읽기', 50, P.real / 50); if (r.ok) { m += 0.7; i.say(P, `몇 합을 흘려보내며 지켜보았다. ${i.pk(P, ['오른 어깨가 먼저 움직인다.', '세 번째 수 뒤에 숨을 고른다.', '왼발을 디딜 때 틈이 생긴다.'])}`, 'ok'); } else { m -= 0.3; i.say(P, '지켜보는 사이 상대가 먼저 몰아쳤다.', 'ng'); } }
   else if (/먼저 친다/.test(pick)) { m += 1.2; i.say(P, '상대가 고개를 돌리는 순간 먼저 파고들었다.', 'ok'); }
   else if (/수하를/.test(pick)) { m += 0.9; i.say(P, i.pk(P, ['수하들이 사방을 막았다. 상대가 혼자 버텨야 한다.', '휘파람 한 번에 수하들이 뒤를 끊었다. 상대의 눈이 흔들렸다.', '수하 둘이 좌우로 붙고 하나가 뒤를 막았다. 달아날 길이 없어졌다.', '내가 앞을 막는 사이 수하들이 상대를 둥글게 에워쌌다.']), 'ok'); }
-  // 2. 교전
-  for (let round = 0; round < 2; round++) {
+  // 2. 교전 — 쉬운 싸움은 묻지 않고 한 번에 넘긴다
+  if (routine && !ambush) {
+    m += roll(P, p0, m * 0.08) + 0.3;
+    i.say(P, m >= 0.5 ? i.pk(P, [`몇 합 만에 ${jo(n.name, '의', '의')} 손이 느려졌다.`, `${jo(n.name, '이', '가')} 세 번째 칼을 내기 전에 승부가 기울었다.`, '칼이 몇 번 부딪치고 나자 더 볼 것이 없었다.']) : i.pk(P, ['쉽게 끝날 줄 알았는데 상대가 생각보다 끈질겼다.', `${jo(n.name, '이', '가')} 뜻밖에 버텼다. 방심할 일이 아니었다.`]), m >= 0.5 ? 'ok' : 'muted');
+  }
+  const CLASH = [m => m >= 1 ? '칼과 칼이 열 합을 넘었다. 상대의 숨이 거칠어진다.' : m > -1 ? '칼과 칼이 열 합을 넘었다.' : '열 합을 넘기는 사이 옷자락이 몇 군데 찢겼다.', m => m >= 1 ? '상대가 한 걸음씩 밀려난다. 발밑의 흙이 패였다.' : m > -1 ? '서로 한 치도 내주지 않는다. 칼끝이 부딪칠 때마다 불똥이 튄다.' : '상대의 칼이 점점 깊이 들어온다. 막는 팔이 저려 온다.', m => m >= 1 ? '상대의 초식이 흐트러지기 시작했다.' : m > -1 ? '숨을 고를 틈도 없이 다시 맞붙었다.' : '등 뒤로 벽이 느껴졌다. 더 물러설 곳이 줄어든다.'];
+  for (let round = routine && !ambush ? 1 : 0; round < 2; round++) {
     m += roll(P, p0, m * 0.08) * (round === 0 ? 0.8 : 1);
     if (P.alive && (yield* insightBeat(P, n, hard + (m < 0 ? 1 : 0)))) m += 0.6;
     if (round === 1) break;
     const B = [['몰아친다', m >= 0 ? '이 기세면 끝낼 수 있을 것 같다' : '밀리는 중에 몰아치면 크게 다칠 것 같다', 'fore'], ['버티며 틈을 본다', '크게 무너지지는 않을 것 같다', 'fore']];
     if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', '마음이 버텨 주면 뒤집을 수도 있을 것 같다', 'fore']);
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
-    const b = yield { ask: title, text: `칼과 칼이 열 합을 넘었다. ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}`, who: n, options: B };
+    const b = yield { ask: title, text: `${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}`, who: n, options: B };
     const pb = (B[b] || B[1])[0]; i.say(P, `▸ ${pb}`, 'pick');
     if (pb === '몰아친다') { m += 0.4; if (m < 0 && P.R() < 0.3) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 무리하게 덤비다` }); }
     else if (pb === '버티며 틈을 본다') m += 0.15;
     else if (/사생결단/.test(pb)) { if (i.check(P, '의지', 50).ok) { res = '사생결단'; m += 0.5; i.say(P, '물러설 길을 지웠다. 칼끝에 살기가 실렸다.', 'big'); } else i.say(P, '마음이 따라 주지 않았다.', 'muted'); }
     else if (pb === '물러난다') { const r = i.check(P, '순발', 55, P.real / 60 + m * 10); if (r.ok) { i.say(P, '틈을 보아 몸을 뺐다.', 'muted'); return { win: false, retreat: true, outcome: '실패' }; } i.say(P, '등을 보인 순간 칼이 날아왔다.', 'ng'); m -= 0.6; }
+  }
+  // 2-2. 마지막 한 수 — 목숨이 걸린 싸움이 아직 어느 쪽으로도 기울지 않았을 때만
+  if (decisive && P.alive && Math.abs(m) < 1.5) {
+    const C = [['필살의 한 수에 모든 것을 건다', m >= 0 ? '들어가면 끝낼 것 같다. 빗나가면 크게 열린다' : '뒤집을 길은 이것뿐인 것 같다. 빗나가면 끝이다', 'fore'], ['상대의 한 수를 받아 흘린다', '수를 읽어 내면 빈틈이 생길 것 같다', 'fore']];
+    if (i.effQi(P) >= (i.REQQI[P.realm] || 1) * 1.3) C.push(['내공을 끌어올려 맞받는다', '내공으로는 밀리지 않을 것 같다', 'fore']);
+    const txt = m >= 0.5 ? `${jo(n.name, '이', '가')} 숨을 몰아쉬며 자세를 다시 잡았다. 다음 한 수에 모든 것을 걸 눈빛이다.` : m > -0.5 ? `둘 다 피를 흘리며 마주 섰다. 다음 한 수로 갈린다.` : `${jo(n.name, '이', '가')} 마지막 일격을 위해 기운을 모은다. 이 한 수를 넘기지 못하면 끝이다.`;
+    const c = yield { ask: '마지막 한 수', text: txt, who: n, npc: n, options: C }; // npc를 두면 곁말(anyTalk)이 붙지 않는다
+    const pc = (C[c] || C[0])[0]; i.say(P, txt, 'act'); i.say(P, `▸ ${pc}`, 'pick');
+    if (/필살/.test(pc)) { const hit = P.R() < Math.min(0.85, Math.max(0.15, p0 + 0.1 + m * 0.1)); m += hit ? 1.3 : -1.1; i.say(P, hit ? '모든 것을 실은 한 수가 상대의 방어를 꿰뚫었다.' : '한 수가 허공을 갈랐다. 열린 옆구리로 상대의 칼이 들어왔다.', hit ? 'big' : 'ng'); if (!hit && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 필살의 한 수를 걸었다가 빗나가` }); if (!hit && !/사생결단|동귀어진/.test(res)) res = '사생결단'; }
+    else if (/받아 흘린다/.test(pc)) { const r = i.check(P, '수읽기', 55, P.real / 50); m += r.ok ? 0.8 : -0.4; i.say(P, r.ok ? '상대의 칼을 반 치 차이로 흘려보냈다. 그 반 치가 빈틈이 되었다.' : '읽은 수가 한 박자 늦었다. 칼끝이 어깨를 스쳤다.', r.ok ? 'ok' : 'ng'); }
+    else { const r = i.check(P, '의지', 50, (i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1) - 1) * 20); m += r.ok ? 0.7 : 0.1; i.say(P, r.ok ? '단전의 기운을 한꺼번에 끌어올렸다. 맞부딪친 기운에 상대의 손목이 떨렸다.' : '기운을 끌어올렸지만 상대도 물러서지 않았다. 팔이 저릿했다.', r.ok ? 'ok' : 'muted'); }
   }
   // 3. 끝 — 바탕 판정에 기세를 싣는다
   const r = yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, res, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) }));
