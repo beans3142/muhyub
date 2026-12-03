@@ -235,7 +235,7 @@ function senseFix(P, t) {
   if (P.traits.some(x => x.n === '귀머거리')) t = t.replace(/(이)?라는 소리가 들렸다/g, '$1라고 했다는 것을 나중에 알았다').replace(/(묻는|말하는|속삭이는|부르는|외치는|떠드는|소곤거리는|수군대는) 소리가 들렸다/g, '$1 입 모양이 보였다').replace(/(발)?소리가 들렸다/g, '기척이 느껴졌다').replace(/목소리가 들렸다/g, '기척이 느껴졌다').replace(/소리가 들린다/g, '기척이 느껴진다').replace(/소리에 귀를 기울였다/g, '울림을 살갗으로 느꼈다').replace(/귀를 기울였다/g, '눈을 떼지 않았다').replace(/소리를 들었다/g, '기척을 느꼈다');
   // 맹인은 눈을 맞추지 못한다: 기척으로 마주 선다
   // 여자 주인공을 동생이 형님이라 부르지 않는다
-  if (P.sex === 'f') t = t.replace(/형님(이|께서)? (오시|얼굴|들르)/g, '누님$1 $2');
+  if (P.sex === 'f') t = t.replace(/형님(이|께서)? (오시|얼굴|들르)/g, '누님$1 $2').replace('"형님이 나서면 다들', '"누님이 나서면 다들').replace('"형님 술판에', '"두목 술판에').replace('동무들은 장가를 들거나', '동무들은 시집을 가거나').replace('"도련님 인정에', '"아가씨 인정에');
   if (P.traits.some(x => x.n === '벙어리')) t = t.replace(/^▸ "/, '▸ 손짓으로 "');
   if (P.traits.some(x => x.n === '문맹' || x.n === '맹인')) t = t.replace(/책을 읽었다/g, '책을 남에게 읽어 달라 했다').replace(/편지를 읽(었|는)다/g, '편지를 남에게 읽어 달라 했다');
   if (P.traits.some(x => x.n === '맹인')) t = t.replace(/눈이 마주친 (사내|여인|사람|소년|소녀)/g, '스치듯 마주친 $1').replace(/자꾸 눈길이 간다/g, '자꾸 마음이 간다').replace(/눈이 마주친 나에게/g, '곁에 앉은 나에게').replace(/눈이 마주친다/g, '기척이 마주 닿는다').replace(/눈이 마주치자/g, '기척이 마주 닿자').replace(/눈이 마주쳤다/g, '기척이 마주 닿았다').replace(/눈이 마주친 순간/g, '기척이 마주 닿은 순간').replace(/눈이 마주칠 뻔한 순간/g, '기척이 마주 닿을 뻔한 순간');
@@ -4215,10 +4215,16 @@ function* doAction(P, id) {
     if (r.ok) {
       const E = G.EPITHET, syl = ['청', '운', '천', '무', '현', '비', '혈', '설', '광', '태', '일', '귀'];
       const nm = (P.epithet ? P.epithet.slice(0, 2) : pk(P, syl) + pk(P, syl)) + (m.def.k === '검' ? '검법' : m.def.k === '도' ? '도법' : m.def.k === '심법' ? '신공' : m.def.k + '법');
-      const def = Object.assign({}, m.def, { n: nm, g: GRADES[r.crit ? Math.min(5, gi + 1) : gi], f: 'own', o: 'own', nx: null, uq: null, tech: TECH[r.crit ? Math.min(5, gi + 1) : gi] });
-      learn(P, def, '스스로 지어 익히기 시작했다');
-      P.created = (P.created || []).concat(nm); addAch(P, '무공 창안'); P.events.push(`${P.age}세에 「${nm}」${J(nm, '을를').slice(-1)} 창안했다`);
-      addFame(P, 1000 * (gi + 1));
+      const gg = r.crit ? Math.min(5, gi + 1) : gi, def = Object.assign({}, m.def, { n: nm, g: GRADES[gg], f: 'own', o: 'own', nx: null, uq: null, tech: TECH[gg] });
+      // 별호에서 이름을 따므로 두 번째 창안은 같은 이름이 된다: 전에 지은 무공을 고쳐 짓는다(예전엔 learn이 조용히 빠져 업적·명성만 붙었다)
+      const prev = P.arts.find(x => x.def.n === nm);
+      if (prev && gIdx(prev.def.g) >= gg) sayA(`다 짓고 보니 전에 지은 「${nm}」에서 한 걸음도 나아가지 못했다. 한 해가 헛되이 갔다.`);
+      else {
+        if (prev) { prev.def = Object.assign({}, prev.def, { g: GRADES[gg], tech: TECH[gg] }); prev.sung *= 0.6; prev.lock = null; say(P, `전에 지은 「${nm}」${J(nm, '을를').slice(-1)} 처음부터 다시 다듬었다. 이제 ${GRADES[gg]}의 무공이다. 고친 초식이 손에 붙으려면 다시 익혀야 한다.`, 'art'); }
+        else learn(P, def, '스스로 지어 익히기 시작했다');
+        P.created = (P.created || []).concat(nm); addAch(P, '무공 창안'); P.events.push(`${P.age}세에 「${nm}」${J(nm, '을를').slice(-1)} ${prev ? '고쳐 지었다' : '창안했다'}`);
+        addFame(P, 1000 * (gi + 1));
+      }
     } else sayA('무공의 꼴이 잡히지 않았다. 한 해가 헛되이 갔다.');
     P.trigger = 1;
   } else if (id === 'manual') {
@@ -6559,7 +6565,7 @@ function* projectYear(P) {
   if (x.cost) { if (P.wealth < x.cost) { say(P, `돈이 모자라 ${J(x.n, '이가')} 한 해 멈췄다.`, 'muted'); return; } P.wealth -= x.cost; }
   if (x.each) x.each(P);
   if (pj.k === 'journey' && orgBound(P)) { say(P, `「${x.n}」 사문에 묶인 몸이라 올해는 산문을 나서지 못했다.`, 'muted'); return; }
-  if (x.step(P)) { pj.prog++; say(P, `「${x.n}」 ${pk(P, x.lines)}${pj.prog === x.yrs - 1 ? ' 이제 끝이 보인다.' : ''}`, 'thread'); }
+  if (x.step(P)) { pj.prog++; say(P, `「${x.n}」 ${pk(P, (P.plan === '폐관' || P.closed) && x.lines.some(l => !/제자|사람|손님|찾아/.test(l)) ? x.lines.filter(l => !/제자|사람|손님|찾아/.test(l)) : x.lines)}${pj.prog === x.yrs - 1 ? ' 이제 끝이 보인다.' : ''}`, 'thread'); }
   else { pj.fail++; say(P, `「${x.n}」 ${['이번 해는 나아간 것이 없다.', '한 해를 붙들었지만 제자리였다.', '실마리가 또 끊겼다.', '이제는 손에 잡히는 것이 없다.'][Math.min(3, pj.fail - 1)]}`, 'muted'); if (pj.fail >= 4) { say(P, `${J(x.n, '을를')} 끝내 접었다.`, 'ng'); P.project = null; return; } }
   if (pj.prog >= x.yrs) { P.project = null; P.projectEndY = P.year; P.projDone = (P.projDone || []).concat(pj.k); say(P, `여러 해에 걸친 「${x.n}」${J(x.n, '을를').slice(String(x.n).length)} 마쳤다.`, 'big'); P.events.push(`${P.age}세에 「${x.n}」${J(x.n, '을를').slice(String(x.n).length)} 마쳤다`); const r = x.done(P); if (r && r.next) yield* r; }
 }

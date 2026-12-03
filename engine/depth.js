@@ -521,7 +521,7 @@ function* forceSlot(P, mo) {
   const [a, b] = lieutenants(P), big = f.men >= 100, good = P.align >= 20, bad = P.align <= -20, r = P.R();
   if (r < 0.3) { // 두 수하의 다툼(한 쟁점을 두고 맞선다)
     const q = Math.floor(P.R() * 3);
-    const text = lay(`${f.name}의 ${J(a.role, '과와')} ${J(b.role, '이가')} 대청에서 언성을 높였다.`,
+    const text = lay(a.role === b.role ? `${f.name}의 ${a.role} 둘, ${J(a.name, '과와')} ${J(b.name, '이가')} 대청에서 언성을 높였다.` : `${f.name}의 ${J(a.role, '과와')} ${J(b.role, '이가')} 대청에서 언성을 높였다.`,
       `${a.name}: "${['우리 몫을 줄여서 이웃 패거리 배를 불리자는 말이오?', '지금 칼을 들면 다 죽소!', '저 사람이 장부를 만진 뒤로 은자가 샌다고!'][q]}"`,
       `${b.name}: "${['몫을 나눠야 싸움이 안 나오. 그게 세력을 지키는 길이오.', '지금 칼을 들지 않으면 영영 못 드오!', '증거를 대 보시오, 증거를!'][q]}"`,
       big && '대청 밖에서 수하들이 숨을 죽였다. 오늘 누구 편을 드느냐가 내일의 세력을 가른다.');
