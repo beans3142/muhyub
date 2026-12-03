@@ -140,6 +140,14 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
     assert.equal(bg('huashan'), 'mountain', '산은 산길');
     assert.equal(bg('hainan'), 'coast', '섬은 바닷가');
     assert.ok(vm.runInContext('BG_FILES', ctx).has(bg('beihai')), '없는 지역 그림은 있는 그림으로 대신한다');
+    assert.equal(bg('beihai'), 'snow', '북해는 눈벌판');
+    assert.equal(bg('menggu', '밤하늘에 별빛이'), 'steppe_night', '몽골 밤은 초원 밤');
+    assert.equal(bg('fushun', '객잔에 들어서니'), 'inn', '객잔 글이면 객잔 안');
+    assert.equal(bg('fushun', '한밤 객잔'), 'inn_night', '객잔 밤');
+    assert.equal(bg('beijing', '관아에 끌려가'), 'yamen', '관아');
+    assert.equal(bg('fushun', '장원급제 소식'), 'village', '장원급제는 장원이 아니다');
+    assert.equal(bg('beihai', '마을이 불타고 약탈이'), 'battlefield', '전쟁판이 없는 곳은 싸움터');
+    assert.equal(bg('fushun', '불타는 객잔'), 'inn', '실내 장면은 전쟁이어도 그 자리');
   }
 }
 console.log('background checks passed');

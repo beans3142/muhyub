@@ -578,6 +578,22 @@ const BG_SOUTH = new Set(['강남', '호남', '호북', '복건', '광동']);
 const BG_OUT = { 대막: 'desert', 서역: 'desert', 북해: 'snow', 남만: 'jungle', 천축: 'jungle', 서장: 'plateau', 해동: 'coast', 동영: 'coast' };
 const BG_NIGHT = /밤|달빛|달이 |야음|자정|한밤|어둠 속|횃불|등불 아래|별빛|야습|밤길/;
 const BG_WAR = /전쟁|전란|습격|불타|불길|약탈|공성|난리|피란|패잔병|불탄|잿더미/;
+// 장면 글이 가리키는 자리(실내·특정 장소)가 있으면 있는 곳보다 먼저 쓴다. 위에서부터 처음 맞는 것
+const BG_SCENE = [
+  ['prison', /감옥|뇌옥|옥에 갇|옥사에|투옥|하옥|옥졸/],
+  ['yamen', /관아|현청|포청|현령|지현|포쾌|송사|재판/],
+  ['palace', /황궁|궁궐|대궐|어전|입궐/],
+  ['gibang', /기루|기방|청루|홍루|기녀/],
+  ['inn', /객잔|주루|객점|주막|점소이/],
+  ['cave', /동굴|석굴|폐관/],
+  ['temple', /사찰|법당|대웅전|불당|산사|절에/],
+  ['grave', /무덤|묘지|산소|장례|묘소|성묘/],
+  ['manor', /저택|대갓집|안채|장원(?!급제)/],
+  ['market', /장터|저잣거리|시장|장날/],
+  ['sect', /연무장|산문|사문|본산|장문인/],
+  ['battlefield', /전장|싸움터|대군이|진영/],
+  ['forest', /숲길|숲속|숲 속|산길|오솔길/],
+];
 function bgOf(P, cur) {
   if (!window.BG_FILES || !BG_FILES.size) return null;
   const p = window.PLACES2 && PLACES2[P.place];
@@ -597,8 +613,11 @@ function bgOf(P, cur) {
   if (!BG_FILES.has(k) && NEAR[k]) k = NEAR[k];
   if (!BG_FILES.has(k)) k = 'village';
   const q = cur && (cur.q || cur.r), txt = q ? plain([q.ask, q.text, q.title, ...((q.lines || []).map(l => l.t))].filter(Boolean).join(' ')) : '';
+  const sc = BG_SCENE.find(([key, re]) => BG_FILES.has(key) && re.test(txt));
+  if (sc) k = sc[0];
   const war = (P.chain && P.chain.id === 'war') || BG_WAR.test(txt), night = BG_NIGHT.test(txt);
   if (war && BG_FILES.has(k + '_war')) return k + '_war';
+  if (war && !sc && BG_FILES.has('battlefield')) return 'battlefield';
   if (night && BG_FILES.has(k + '_night')) return k + '_night';
   return BG_FILES.has(k) ? k : null;
 }
