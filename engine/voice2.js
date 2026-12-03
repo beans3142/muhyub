@@ -248,6 +248,8 @@ const MUTE = /피를 토|짓밟|칼자루에 손|칼자루를 쥐|노려보|시�
 LIFE.anyTalk = function (P, n, ask, text) {
   if (!n || typeof n !== 'object' || !n.name || n.alive === false || n.captive || (n.age != null && n.age < 6)) return '';
   if (ABSENT.test(ask || '') || MUTE.test(text || '') || /상갓집|상주|유족/.test(n.role || '')) return '';
+  // 내 사람 둘을 맺어 주는 자리, 그 사람이 나를 찾아온 자리에는 '왔구나, 앉아라' 같은 맞이 인사가 어울리지 않는다(2026-12-03 QA)
+  if (/둘 다 내 사람|서로는 처음 본다/.test(text || '') || new RegExp(n.name + '[이가]? (나를 )?찾아왔다').test(text || '')) return '';
   if (P.R() < 0.12) return ''; // 가끔은 말없이 지나가는 장면도 있다
   const rels = n.rels || [], tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain';
   if ((/다시 찾아|설욕|재대결|비무|겨루|대련|도전/.test(ask || '') || DUEL.test(text || '') || /도전자|맞수|원수/.test(n.role || '')) && LIFE.talk) return LIFE.talk(P, n, /비무|대련/.test(ask || '') ? 'spar' : 'foe'); // 겨루는 자리는 겨루는 말로(지난번 승패를 기억한다)
