@@ -31,7 +31,7 @@ STYLE = ('Art style: modern Korean action webtoon (murim genre) digital coloring
 PLAIN = ('This is an ordinary background character, NOT a protagonist and NOT a beauty: an everyday, plain, unglamorous face '
          'with the specific irregular features described, normal proportions, no idealized pretty or handsome face, no makeup, '
          'no sparkling eyes. ')
-SAGE = ('This is not a protagonist and not a beauty: no idealized pretty face and no makeup, but a dignified, otherworldly old master. ')
+SAGE = ('This is not a protagonist and not a beauty: no idealized pretty face and no makeup, but a dignified, powerful old master. ')
 KEY = ('IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) '
        'must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the '
        'sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and '
@@ -49,8 +49,8 @@ OUTFIT = {
            'a calf-length outer robe worn open over the fitted uniform, a broad sash, wrist guards, trousers and boots; a well-used sword with a long tassel; looks like someone who drills students every day'),
     'dg': ('a hall master (당주) of an orthodox martial sect, an administrator and fighter in middle age',
            'a formal ankle-length robe with a square rank badge on the chest (badge in the same blue, slightly lighter), a broad sash, wide-ish sleeves, trousers and boots, a sword at the hip; hands clasped behind the back'),
-    'el': ('an elder (장로) of an orthodox martial sect',
-           'a long ankle-length elder robe with wide sleeves over an inner robe, a broad sash, loose trousers, holding a plain wooden staff or a horsetail whisk'),
+    'el': ('an elder (장로) of an orthodox martial sect: a senior master who sits on the sect council and teaches the inner disciples; clearly a high-ranking, powerful martial artist, not an ordinary old villager',
+           'a fine martial robe for an elder: an ankle-length layered robe with wide sleeves and a standing collar, a knee-length sleeveless outer coat over it, subtle tonal cloud embroidery along the hems and cuffs in a slightly lighter shade of the same blue, a broad sash with a jade rank token and a short silk tassel, a small metal hair crown holding the topknot, fine cloth boots; a sword at the hip or a horsetail whisk in hand; upright, firm stance, quiet authority. Exception to the color rule for this character: the tonal embroidery in a lighter blue, the jade token and the metal hair crown are allowed'),
     'ts': ('a grand elder (태상장로) of an orthodox martial sect: the most senior elder, above all the elders, a transcendent great master who looks almost like a Taoist immortal (신선); clearly the highest figure of the sect, not an ordinary old man and not a hermit in rags',
            'the finest ceremonial martial robe of the sect: a flowing layered silk robe reaching the floor with very wide, long trailing sleeves and a high crossed collar, a long open outer mantle over it that drifts behind as if in a light wind, silver-white embroidered cloud-and-crane patterns along the hems, collar and wide cuffs, a broad sash with a white jade sect token and long silk tassels, a small white jade crown (도관) with a jade hairpin, fine cloth boots; holding a white horsetail whisk resting in the crook of one arm, the other hand behind the back; perfectly upright, light and unhurried, an otherworldly calm. Exception to the color rule for this character: the silver-white embroidery, the white jade and the white whisk are allowed; every robe and mantle is still the blue, the sash still the green'),
     'hd': ('the head (장문인) of an orthodox martial sect, with strong presence and dignity',
@@ -63,12 +63,12 @@ FACES = [
     ('g3', 'm', 18, 'a man, 18: gangly and a little awkward, long neck, slightly big ears, small eyes under thick straight eyebrows, a few pimples, short hair tied in a small rough topknot with a cloth strip; nervous earnest look, standing stiffly at attention'),
     ('g2', 'm', 27, 'a man, 27: stocky and broad-faced, flat wide nose, heavy jaw with stubble, narrow calm eyes, hair in a plain topknot; steady unremarkable face, relaxed stance with one hand on the sword hilt'),
     ('g1', 'm', 44, 'a man, 44: lean and weathered, sunken cheeks, deep frown line between the brows, a crooked once-broken nose, short grey-streaked mustache, hair in a tight topknot with a wooden pin; stern tired eyes, arms folded'),
-    ('el', 'm', 66, 'an old man, 66: round bald head with a thin white fringe tied in a tiny topknot at the back, puffy eyelids, big earlobes, a short scraggly white beard, a paunch; mild sleepy expression, holding a horsetail whisk'),
+    ('el', 'm', 66, 'an old man, 66: broad-shouldered and still powerfully built, a square weathered face, thick white eyebrows, a neat white beard to the collarbone, white hair gathered in a topknot under the small crown, deep lines at the eyes; stern steady gaze, hands clasped behind the back'),
     ('hd', 'm', 58, 'a man, 58: tall and big-boned, a square heavy face with deep nasolabial lines, small sharp eyes, a short neat black-and-grey beard, a mole on the cheek, hair gathered under the small crown; calm heavy presence, not handsome'),
     ('g3', 'f', 17, 'a girl, 17: short and sturdy, round flat face with freckles across the nose and cheeks, small single-lidded eyes, slightly crooked front teeth, thick hair in a single short practical braid; earnest determined look'),
     ('g2', 'f', 28, 'a woman, 28: tall and wiry, long face, strong square jaw, a thin scar through one eyebrow, narrow single-lidded eyes, hair pulled tightly into a plain bun with a cloth wrap; flat serious expression'),
     ('g1', 'f', 45, 'a woman, 45: broad-shouldered and solid, plain wide face, faint smallpox marks on the cheeks, heavy-lidded patient eyes, greying hair in a low practical bun; firm motherly but strict look, holding a bamboo rod for drills'),
-    ('el', 'f', 67, 'an old woman, 67: small, thin and hunched, deeply wrinkled narrow face, hooked nose, sunken mouth, thin white hair in a small tight bun with a wooden pin; sharp beady eyes, both hands on a staff'),
+    ('el', 'f', 67, 'an old woman, 67: lean and straight-backed, a long face with high cheekbones and fine wrinkles, grey-white hair in a neat high bun under the small crown, thin straight eyebrows, sharp cool eyes, thin pressed lips; strict and composed, one hand on the sword hilt'),
     ('hd', 'f', 57, 'a woman, 57: tall, gaunt and bony, high cheekbones, deep lines around the mouth, grey hair in a severe bun under the small crown, heavy brows, cold steady eyes; austere and stern, not pretty'),
     ('g3', 'm', 19, 'a man, 19: chubby and soft, round cheeks, small nose, small cheerful eyes, a little double chin, hair in a short messy topknot; friendly goofy smile'),
     ('g2', 'm', 25, 'a man, 25: scrawny and pale, a narrow pointed fox-like face with hollow cheeks, clearly visible buck teeth, a weak chin, a sparse wispy mustache, short untidy hair in a small topknot; watchful sly squinting eyes, hunched slouch; plainly unattractive'),
@@ -80,7 +80,7 @@ FACES = [
     ('dg', 'f', 49, 'a woman, 49: medium build, a square plain face, thin lips pressed together, faint crow\'s feet, greying hair in a neat bun with a plain pin; brisk efficient look'),
     ('ts', 'm', 84, 'a very old man, 84, but with the youthful rosy smooth face of an immortal (학발동안): long silky snow-white hair falling down the back below the crown, a long flowing snow-white beard to the chest, long white eyebrows, bright clear calm eyes, a faint gentle smile; not handsome, but serene and awe-inspiring'),
     ('ts', 'f', 80, 'a very old woman, 80, but with the smooth rosy face of an immortal (학발동안): long silky snow-white hair, part of it in a high bun under the small jade crown and the rest falling down the back, fine white eyebrows, clear cold bright eyes, thin lips with a faint knowing smile, slender upright figure; not a beauty, but serene and otherworldly'),
-    ('el', 'm', 63, 'an old man, 63: tall and gaunt, a long narrow face, hawk nose, grey hair in a tight topknot, a thin grey goatee, deep vertical frown lines; severe disapproving eyes, holding a plain wooden staff'),
+    ('el', 'm', 63, 'an old man, 63: tall and gaunt, a long narrow face, hawk nose, iron-grey hair in a tight topknot under the small crown, a long thin grey goatee, deep vertical frown lines; severe piercing eyes, holding a horsetail whisk across one arm'),
     ('g1', 'm', 39, 'a man, 39: burly and bear-like, a big round face, a full short black beard, a scar across one cheek, thick neck; loud cheerful expression, hands on the hips'),
 ]
 
@@ -92,7 +92,7 @@ def rows():
         seen[k] = seen.get(k, 0) + 1
         pid = f'K_sect_{k}' + (f'_{seen[k]}' if seen[k] > 1 else '')
         role, outfit = OUTFIT[tier]
-        prompt = (HEAD + STYLE + (SAGE if tier == 'ts' else PLAIN) + f'Character ({"a woman" if sex == "f" else "a man"}): {role}; {face}. Outfit: {outfit}. '
+        prompt = (HEAD + STYLE + (SAGE if tier in ('ts', 'el') else PLAIN) + f'Character ({"a woman" if sex == "f" else "a man"}): {role}; {face}. Outfit: {outfit}. '
                   'Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. ' + KEY)
         out.append({'id': pid, 'ko': f'정파 문파 {TIER_KO[tier]} {"여" if sex == "f" else "남"}' + (f' 얼굴{seen[k]}' if seen[k] > 1 else '') + ' · 키 색 무복(문파 색으로 칠함)',
                     'age': age, 'sex': 'female' if sex == 'f' else 'male', 'tier': tier, 'prompt': prompt})
