@@ -3155,7 +3155,7 @@ function qiNatureYear(P, d, k) {
   for (const a of P.arts) if (a !== heartArt(P) && !a.lock && isDemonArt(a.def) && s12(a) >= 1) q.ma = Math.min(100, q.ma + 0.3 + 0.15 * s12(a)); // 펼칠 때마다 마기가 남는다. 4성이면 한 해 0.9, 10성이면 1.8
   // 마기와 정기가 한 단전에서 부딪친다
   maStage(P, q);
-  if (q.ma >= 40 && q.jeong >= 40 && !check(P, '정신력', 60).ok) { hurtMe(P, 2, { kind: '내상', why: '마기와 정기가 부딪쳐' }); P.pur = Math.max(30, P.pur - 5); say(P, '단전에서 마기와 맑은 기운이 부딪쳤다. 기혈이 들끓어 한동안 앓았다.', 'ng'); }
+  if (q.ma >= 40 && q.jeong >= 40 && !(P.flags.clashY > P.year - 3) && !check(P, '정신력', 60).ok) { const cn = P.flags.clashN = (P.flags.clashN || 0) + 1; P.flags.clashY = P.year; hurtMe(P, 2, { kind: '내상', why: '마기와 정기가 부딪쳐' }); P.pur = Math.max(30, P.pur - 5); say(P, cn === 1 ? '단전에서 마기와 맑은 기운이 부딪쳤다. 기혈이 들끓어 한동안 앓았다.' : pk(P, ['또 단전 안에서 두 기운이 엉켰다. 한쪽을 버리지 않는 한 이 싸움은 끝나지 않는다.', '운기 도중 마기가 맑은 기운을 물어뜯었다. 피를 한 모금 토하고 자리에 누웠다.', '두 기운이 서로 밀어내며 경맥을 긁었다. 둘 중 하나를 내려놓아야 할 때가 오고 있다.']), 'ng'); }
 }
 // 마공의 맛(2026-12-03 사용자 지적: 마공을 익히는데 마공 같지 않다). 마기가 짙어지는 고비마다 몸과 마음이 달라지는 것이 보이고, 깊어지면 스스로를 놓칠 때가 온다
 function maStage(P, q) {
