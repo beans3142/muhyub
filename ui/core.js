@@ -326,11 +326,15 @@ const ksectTier = (role, age) => /장문|가주|교주|방주|맹주|궁주|곡�
   : /이대제자/.test(role) ? 'g2' : /삼대제자/.test(role) ? 'g3' : age < 21 ? 'g3' : age < 35 ? 'g2' : age < 55 ? 'g1' : age < 75 ? 'el' : 'ts';
 // 엔진이 소속을 붙이지 않은 같은 문파 사람(같은 소속의 동료·동문·사형·수련을 맡은 윗사람)은 주인공의 소속으로 본다.
 // 전에는 소속 없는 사람으로 쳐서 문파 동료 대부분이 청년 평민 그림(A14)으로 나왔다
-const PEER_ROLE = /같은 소속|같은 항렬|동문|수련을 맡은 윗사람|^동료$|사형|사저|사제|사매|사숙|사백/;
+// 사문의 장로·사범·교두처럼 플레이어 문파 사람이 분명한 역할도 소속을 받는다(강론하는 장로가 표두 그림으로 나오던 문제)
+const PEER_ROLE = /같은 소속|같은 항렬|동문|수련을 맡은 윗사람|^동료$|사형|사저|사제|사매|사숙|사백|강론하는 장로|폐관 중인 장로|계율당 장로|사문의 장로|^문파 장로$|반 교두|제자 반의 아이|같은 반/;
+// 역할 이름 끝이 성별을 말하면 그쪽을 따른다(주막 아주머니가 젊은 사내 그림으로 나오던 문제)
+const ROLE_F = /(아주머니|아낙|할머니|노파|할미|처녀|아가씨|누이|누나|언니|어머니|과부|기녀|기생|비구니|여인|부인|며느리|규수|낭자|여협|아내|모친|이모|고모|숙모)$/, ROLE_M = /(아버지|아비|할아버지|영감|총각|아들|사내|오라비)$/;
+const roleSex = n => { const r = (n && n.role) || ''; return ROLE_F.test(r) && n.sex !== 'f' ? Object.assign({}, n, { sex: 'f' }) : ROLE_M.test(r) && n.sex === 'f' ? Object.assign({}, n, { sex: 'm' }) : n; };
 const withFid = (n, P) => n && !n.fid && P && P.member && P.member.fid && PEER_ROLE.test(n.role || '') ? Object.assign({}, n, { fid: P.member.fid }) : n;
 // 문파 NPC 키 색 무복(K_sect_…)은 얼굴·머리·피부를 고른 뒤 맨 앞에 그 문파 색 팔레트를 붙인다(SECT_PAL, 없으면 흰 옷에 남색)
 function npcFace(n, P) {
-  n = withFid(n, P);
+  n = withFid(roleSex(n), P);
   const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id;
   const v = variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, roleWb(n.role || ''), n.name || n.role));
   if (!/^K_sect/.test(v)) return v;
@@ -357,15 +361,18 @@ function npcFaceCandidate(n, P) {
       const id = `F_${f.id}_${facTier(lad, rk, LADDERS[lad].length)}${sex}`;
       if (hasArt(id)) return id;
       // 전용 그림이 없는 정파·도가 문파는 키 색 무복 그림(K_sect_<직위><성별>)을 직위로, 직위 말이 없으면 나이로 고른다
-      if (KID_SECT(f)) for (const t of [ksectTier(role, age), ksectTier('', age)]) { const k = `K_sect_${t}${sex}`; if (compatibleArt(k, age, sex)) return k; }
+      if (KID_SECT(f)) for (const t of [ksectTier(role, age), ksectTier('', age)]) for (const v of ['', '_2', '_3', '_4']) { const k = `K_sect_${t}${sex}${v}`; if (hasArt(k) && compatibleArt(k, age, sex)) return k; }
       return famArt(f, /장문|가주|교주|방주|맹주|두목|채주|우두머리|수령|국주|문주/.test(role) ? 2 : n.realm >= 4 || /장로|호법|표두|조장|대주|당주/.test(role) ? 1 : 0, sex, age);
     }
   }
   const boss = /두목|채주|우두머리|수령|대장/.test(role) ? 2 : n.realm >= 3 ? 1 : 0;
-  if (/산적|녹림|수적|수로채|수채|해적|도적|왈패|패거리|흑도|채주|강도/.test(role)) return catArt(4, boss, sex);
+  if (/산적|녹림|산채|수적|수로채|수채|해적|도적|왈패|패거리|흑도|채주|강도/.test(role)) return catArt(4, boss, sex);
   if (/마교|마두|사교|혈교/.test(role)) return catArt(3, boss, sex);
   if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
   if (/지현|현령|현감|지부|지주부|태수|관아의 주인/.test(role)) return catArt(6, 2, sex);
+  // 군관·백호는 군관 그림(B24), 포두는 포두 그림(E06). 둘 다 전에는 포졸·금의위 그림이나 젊은 평민으로 나왔다
+  if (/관군|백호|천호|군관|장수|장군|병사|병졸|군졸/.test(role)) { const b = careerArt('military', sex); if (b && hasArt(b)) return b; }
+  if (/포두|포교/.test(role) && sex === 'm' && hasArt('E06')) return 'E06';
   if (/포쾌|포졸|포두|포교|관병|관리|금의위|관원|군관|아전/.test(role)) return catArt(6, /포두|포교/.test(role) ? Math.max(1, boss) : boss, sex);
   if (/스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|승$/.test(role)) return MONK(sex, boss || (age >= 35 ? 1 : 0), age);
   if (/도사|도인|진인|도장/.test(role)) return sex === 'm' ? TAO_M(boss || (age >= 40 ? 1 : 0)) : TAO_F(boss);
@@ -373,16 +380,19 @@ function npcFaceCandidate(n, P) {
   // 소속이 정해지지 않은 세가 사람(대회를 연 세가 가주, 소가주, 총관, 가문 원로)은 세가 그림(C04 제자·C05 고수·C06 가주)
   if ((/세가|가문|명문가/.test(role) && /가주|총관|원로|장로|어른/.test(role)) || /소가주|총관/.test(role)) return catArt(1, /소가주/.test(role) ? 0 : /원로|장로|어른|총관/.test(role) ? 1 : 2, sex);
   // 무공 없는 노인은 경지가 있어도 노인 그림(무인 그림 묶음에는 노인이 없다)
-  if (OLD_ROLE.test(role) && !/무사|검객|고수|도사|도인|승|장로/.test(role)) return civArt(age, sex, roleWb(role));
-  const CR = { 약재상: 'merchant', 상인: 'merchant', 객잔: 'cook', 숙수: 'cook', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 훈장: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
+  // 마을 사람 중 하는 일이 분명한 역할은 그 그림(대장간 영감=대장장이, 약방 할아버지=약초꾼, 촌장·나무꾼·중매쟁이). 나이가 안 맞으면 npcFace0이 다른 나이 그림이나 평민으로 돌린다
+  for (const [re, c] of [[/대장간/, 'smith'], [/약방/, 'herb']]) if (re.test(role)) { const b = careerArt(c, sex); if (b) return b; }
+  for (const [re, m, f] of [[/촌장|이장/, 'E01', null], [/나무꾼|짐을 진|짐꾼|소작/, 'E02', null], [/중매/, null, 'E03']]) if (re.test(role)) { const d = sex === 'm' ? m : f; if (d && hasArt(d)) return d; }
+  if (OLD_ROLE.test(role) && !/무사|검객|고수|도사|도인|승|장로|표두|졸개|무인/.test(role)) return civArt(age, sex, roleWb(role));
+  const CR = { 약재상: 'merchant', 상인: 'merchant', 객잔: 'cook', 주막: 'cook', 숙수: 'cook', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 훈장: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
   for (const k in CR) if (role.includes(k)) { const b = careerArt(CR[k], sex); if (b) return b; }
   // 무림 클리셰·직업 그림(D 묶음, art/roster_more.json). 그림이 아직 없으면 아래 원래 규칙으로 고른다
   const D_ROLE = [
     [/동영|왜구/, 'D17', 'D18'], [/해동/, 'D19', 'D20'], [/빙궁|북해/, 'D21', 'D22'],
     [/은거|절대고수|떠돌이 고수|늙은 무인|노사부/, 'D03', 'D04'], [/무관 관주|관주|사범/, 'D07', null],
     [/복면/, 'D08', 'D09'], [/의형|호탕/, 'D10', null], [/거상|상단의 주인|부호/, 'D11', null],
-    [/흑점|고리대금|거간/, 'D12', null], [/이야기꾼/, 'D13', null], [/사자|식객|집사|청지기/, 'D14', null],
-    [/점소이/, 'D15', null], [/기녀|기생|악사/, null, 'D16'],
+    [/흑점|고리대금|거간|도박장/, 'D12', null], [/이야기꾼/, 'D13', null], [/사자|식객|집사|청지기/, 'D14', null],
+    [/점소이/, 'D15', null], [/골목대장/, 'E04', null], [/하오문/, 'E05', null], [/기녀|기생|악사/, null, 'D16'],
     [/맞수|사형|사매|사제|젊은 무사|세가의 젊은이|후기지수/, 'D05', 'D06'],
   ];
   for (const [re, m, f] of D_ROLE) if (re.test(role)) { const d = sex === 'm' ? m : f; if (d && hasArt(d)) return d; }
@@ -445,7 +455,7 @@ function npcFace0(n, P) {
   const id = civilFamily ? careerArt(famCareer, sex) : npcFaceCandidate(n, P);
   if (compatibleArt(id, age, sex)) return id;
   // 직업·계열 그림의 다른 나이 판(B31_s2 = 청년 표사, B27_s2 = 청년 의원, C15_s4 = 늙은 채주, art/roster_npc3.json)이 있으면 그것
-  const alt = id && /^[BC]\d\d$/.test(artFile(id)) && `${artFile(id)}_s${faceStage(age)}`;
+  const alt = id && /^[BCDE]\d\d$/.test(artFile(id)) && `${artFile(id)}_s${faceStage(age)}`;
   if (alt && compatibleArt(alt, age, sex)) return alt;
   // 역할이 정한 그림(의원·훈장·표두 등)이 나이 한 단계만 어긋나면 그대로 쓴다. 평민 그림으로 바꾸면 직업이 사라진다
   const m0 = id && window.PORTRAIT_META && PORTRAIT_META[id];

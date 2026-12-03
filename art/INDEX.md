@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 603장 중 303장 있음.
+전체 603장 중 311장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -143,26 +143,26 @@
 | C30m | 생업·수장·남 · head of a great merchant guild, 50 | 50 | 남 | 있음 |
 | B21f | 풍수가·여 · geomancer, 50 | 50 | 여 | 있음 |
 
-## 무림 클리셰·직업(D) (2/22)
+## 무림 클리셰·직업(D) (10/22)
 
 원본 `art/roster_more.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| D01 | 낭인 검객·남 · wandering swordsman, 32 | 32 | 남 | 없음 |
-| D02 | 여협·여 · wandering swordswoman, 26 | 26 | 여 | 없음 |
+| D01 | 낭인 검객·남 · wandering swordsman, 32 | 32 | 남 | 있음 |
+| D02 | 여협·여 · wandering swordswoman, 26 | 26 | 여 | 있음 |
 | D03 | 은거 고수·남 · reclusive old martial master, 74 | 74 | 남 | 있음 |
 | D04 | 은거 고수·여 · reclusive old martial mistress, 70 | 70 | 여 | 있음 |
-| D05 | 후기지수·남 · promising young martial artist, 19 | 19 | 남 | 없음 |
-| D06 | 후기지수·여 · promising young martial artist, 19 | 19 | 여 | 없음 |
-| D07 | 무관 관주·남 · owner of a small town martial school, 52 | 52 | 남 | 없음 |
+| D05 | 후기지수·남 · promising young martial artist, 19 | 19 | 남 | 있음 |
+| D06 | 후기지수·여 · promising young martial artist, 19 | 19 | 여 | 있음 |
+| D07 | 무관 관주·남 · owner of a small town martial school, 52 | 52 | 남 | 있음 |
 | D08 | 복면 무사·남 · masked fighter, about 30 | 30 | 남 | 없음 |
 | D09 | 복면 무사·여 · masked woman fighter, about 28 | 28 | 여 | 없음 |
 | D10 | 호탕한 의형·남 · hearty sworn-brother type, 38 | 38 | 남 | 없음 |
 | D11 | 거상·남 · great merchant, 62 | 62 | 남 | 없음 |
-| D12 | 흑점 거간·남 · black-market broker, 45 | 45 | 남 | 없음 |
-| D13 | 이야기꾼·남 · street storyteller, 58 | 58 | 남 | 없음 |
-| D14 | 집사·남 · steward of a wealthy household, 50 | 50 | 남 | 없음 |
+| D12 | 흑점 거간·남 · black-market broker, 45 | 45 | 남 | 있음 |
+| D13 | 이야기꾼·남 · street storyteller, 58 | 58 | 남 | 있음 |
+| D14 | 집사·남 · steward of a wealthy household, 50 | 50 | 남 | 있음 |
 | D15 | 점소이·남 · inn waiter, 17 | 17 | 남 | 없음 |
 | D16 | 기녀·여 · courtesan musician of a pleasure house, 24 | 24 | 여 | 없음 |
 | D17 | 동영 낭인·남 · Japanese ronin swordsman, 34 | 34 | 남 | 없음 |

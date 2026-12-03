@@ -1468,6 +1468,14 @@ window.PORTRAIT_META = {
   "age": 63,
   "sex": "m"
  },
+ "K_sect_elm_3": {
+  "age": 52,
+  "sex": "m"
+ },
+ "K_sect_elf_2": {
+  "age": 50,
+  "sex": "f"
+ },
  "K_sect_g1m_2": {
   "age": 39,
   "sex": "m"
@@ -1482,6 +1490,66 @@ window.PORTRAIT_META = {
  },
  "C15_s4": {
   "age": 63,
+  "sex": "m"
+ },
+ "B09_s4": {
+  "age": 66,
+  "sex": "m"
+ },
+ "E01": {
+  "age": 60,
+  "sex": "m"
+ },
+ "E02": {
+  "age": 70,
+  "sex": "m"
+ },
+ "E03": {
+  "age": 48,
+  "sex": "f"
+ },
+ "B22_s3": {
+  "age": 46,
+  "sex": "m"
+ },
+ "B27_s3": {
+  "age": 44,
+  "sex": "m"
+ },
+ "D13_s3": {
+  "age": 42,
+  "sex": "m"
+ },
+ "E01_s3": {
+  "age": 45,
+  "sex": "m"
+ },
+ "C05_s2": {
+  "age": 30,
+  "sex": "m"
+ },
+ "C21_s2": {
+  "age": 30,
+  "sex": "m"
+ },
+ "B24_s2": {
+  "age": 26,
+  "sex": "m"
+ },
+ "E04": {
+  "age": 22,
+  "sex": "m"
+ },
+ "E05": {
+  "age": 48,
+  "sex": "m"
+ },
+ "E06": {
+  "age": 31,
+  "sex": "m"
+ },
+ "E06_s3": {
+  "age": 46,
   "sex": "m"
  },
  "P_fbA_3_ma": {
