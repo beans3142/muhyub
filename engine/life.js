@@ -652,7 +652,9 @@ function surnameOf(name) {
 function npcName(P, sex, surname) {
   const NS = G.NAME_STYLE, sur = surname || plainSur(P);
   const st = NS.martial[sex === 'f' ? 'f' : 'm'];
-  return sur + (P.R() < 0.4 ? pk(P, st[0]) : pk(P, st[1]) + pk(P, st[2]));
+  // 관계 낱말과 겹치는 이름은 피한다('왕원수'가 원수로, '고사부'가 사부로 읽히지 않게)
+  for (let i = 0; i < 6; i++) { const nm = sur + (P.R() < 0.4 ? pk(P, st[0]) : pk(P, st[1]) + pk(P, st[2])); if (!/원수|사부|사형|사제|스승|제자|정인|맞수|은인|수하/.test(nm.slice(1)) && !/원수|사부|사형|사제|스승|제자|정인|맞수|은인|수하/.test(nm)) return nm; }
+  return sur + pk(P, st[0]);
 }
 // 역할의 경지 폭 [최소, 최대](0 범인 … 7 현경). 맞는 것이 없으면 null(내 경지 기준만)
 const ROLE_BANDS = [
