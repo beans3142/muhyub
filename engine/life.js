@@ -230,7 +230,8 @@ const d6 = P => 1 + Math.floor(P.R() * 6);
 // 특성 단계(깊이): 이로운 특성은 쓰고 겪을수록 깊어져(1→2→3) 효과가 커지고, 해로운 특성은 이겨 낼수록 옅어진다(1→2→3, 3이면 사라짐)
 const T_MULT_GOOD = [1, 1, 1.6, 2.4], T_MULT_BAD = [1, 1, 0.55, 0.25];
 const tLv = (P, t) => ((P.tst || {})[t.n] || {}).lv || 1;
-function tMult(P, t) { const lv = tLv(P, t); return lv === 1 ? 1 : (t.good === 0 ? T_MULT_BAD : T_MULT_GOOD)[lv]; }
+const T_MULT_PERM = [1, 1, 0.7, 0.5]; // 27단계: 몸에 새겨진 것은 사라지지 않고 몸에 익을수록 덜 거슬린다
+function tMult(P, t) { const lv = tLv(P, t); return lv === 1 ? 1 : (t.good === 0 ? (LIFE.MK && LIFE.MK.perm(t.n) ? T_MULT_PERM : T_MULT_BAD) : T_MULT_GOOD)[lv]; }
 const FX_SCALE_KEYS = new Set(['check', 'cap', 'grow', 'train', 'enlight', 'mastery', 'inner', 'outer', 'ng', 'capa', 'resolve', 'real', 'flow', 'career', 'bond', 'eventRate', 'break', 'qi', 'luck', 'mul']);
 const fxMemo = new Map();
 function scaleFx(v, k) {
@@ -963,6 +964,7 @@ function hurtMe(P, lv, o = {}) {
   const hint = /무릎|정강이|발목|종아리|다리가|다리를|다리에|발을 헛/.test(near) ? pk(P, ['왼다리', '오른다리']) : /팔꿈치|손목|팔뚝|팔이 |팔을 |손바닥/.test(near) ? pk(P, ['왼팔', '오른팔']) : /어깨/.test(near) ? '어깨' : /이마|뺨|얼굴|코피/.test(near) ? '얼굴' : /갈비/.test(near) ? '갈비뼈' : /옆구리/.test(near) ? '옆구리' : /등에 |등을 |등짝/.test(near) ? '등' : null;
   const part = k === '외상' ? (o.part || hint || pk(P, WOUND_PART)) : null;
   const [a, b] = WOUND_MONTHS[k][lv]; const months = a + Math.floor(P.R() * (b - a + 1));
+  if (LIFE.MK) LIFE.MK.hurt(P, k, lv, part, months);
   const why = o.why || P.fxWhy || null;
   // 23단계: 상처는 따로따로 쌓이지 않는다. 이미 더 무겁거나 같은 상처가 있으면 그 상처가 덧난다
   //  더 가벼운 새 상처 → 가장 무거운 상처의 요양이 늘어난다. 같은 무게(중상 이상)가 겹치면 한 단계 무거워진다
@@ -1113,10 +1115,12 @@ const careerDef = id => G.CAREERS.find(c => c.id === id);
 function careerFrame(c) { return G.CAREER_FRAMES[c.frame]; }
 function careerCap(P, c) {
   const [a, b] = c.st; let cap = baseOf(P, a) * 4 + baseOf(P, b) * 2;
-  for (const x of fxAll(P, 'career')) for (const [k, v] of Object.entries(x)) if (k === c.n || k === c.full) cap += ((v.mul || 1) - 1) * 300;
+  for (const x of fxAll(P, 'career')) for (const [k, v] of Object.entries(x)) if (k === c.n || k === c.full || k === c.id) cap += (careerV(v) - 1) * 300;
   return Math.min(1000, cap);
 }
-function careerApt(P, c) { let m = 1; for (const x of fxAll(P, 'career')) for (const [k, v] of Object.entries(x)) if (k === c.n || k === c.full) m *= v.mul || 1; return m; }
+function careerApt(P, c) { let m = 1; for (const x of fxAll(P, 'career')) for (const [k, v] of Object.entries(x)) if (k === c.n || k === c.full || k === c.id) m *= careerV(v); return m; }
+// 생업 배율: { 상인: { mul: 1.1 } }와 { merchant: 1.3 }(data/traits_more.js) 둘 다 읽는다. 앞의 것만 읽혀 뒤의 것이 효과가 없었다
+function careerV(v) { return typeof v === 'number' ? v : (v && v.mul) || 1; }
 function setCareer(P, id, how) {
   const c = careerDef(id); if (!c) return;
   if (P.career && P.career !== id) {
@@ -6354,7 +6358,7 @@ function gainTrait(P, n, why) {
 }
 function loseTrait(P, n, why) {
   if (!P.traits.some(t => t.n === n)) return false;
-  if (LIFE.D) LIFE.D.traitOff(P, n); P.traits = P.traits.filter(t => t.n !== n); (P.flags.lostT || (P.flags.lostT = {}))[n] = P.year; if (why !== false) say(P, `${why ? why + ' ' : ''}「${n}」${J(n, '이가').slice(-1)} 사라졌다.`, 'ok'); return true;
+  if (LIFE.D) LIFE.D.traitOff(P, n); P.traits = P.traits.filter(t => t.n !== n); (P.flags.lostT || (P.flags.lostT = {}))[n] = P.year; if (why !== false) say(P, `${why ? why + ' ' : ''}「${n}」${J(n, '이가').slice(-1)} 사라졌다.`, 'ok'); if (LIFE.MK) LIFE.MK.after(P, n, why); return true;
 }
 function acqYear(P, sch) {
   const c = P.cnt || (P.cnt = {}), has = n => P.traits.some(t => t.n === n);
@@ -6407,7 +6411,7 @@ function acqYear(P, sch) {
   if ((c.대패들 || []).length >= 3) { gainTrait(P, '패배의 쓴맛', '다섯 해 사이 세 번 크게 졌다.'); c.쓴맛 = c.생사승 || 0; }
   if (T('패배의 쓴맛') && (c.생사승 || 0) - (c.쓴맛 || 0) >= 3) loseTrait(P, '패배의 쓴맛', '세 번을 이기고 나서야 쓴맛이 가셨다.');
   if (c.겁 === P.year) { gainTrait(P, '겁먹은 마음', '크게 진 뒤로 칼을 쥔 손이 떨린다.'); c.겁승 = c.생사승 || 0; }
-  if (T('겁먹은 마음') && (c.생사승 || 0) > (c.겁승 || 0)) loseTrait(P, '겁먹은 마음', '목숨을 건 싸움에서 이기고 떨림이 멎었다.');
+  if (T('겁먹은 마음') && (c.생사승 || 0) - (c.겁승 || 0) >= 2) loseTrait(P, '겁먹은 마음', '목숨을 건 싸움을 두 번 이기고서야 떨림이 멎었다.');
   if (P.fame >= 5e5) gainTrait(P, '이름의 무게', '천하가 이름을 안다. 가는 곳마다 일이 따라온다.');
   if (relPeople(P, ['은인']).length >= 3) gainTrait(P, '은혜를 아는 사람', '은혜를 입은 사람이 셋이다.');
   if (['수련', '폐관'].includes(P.plan)) { c.무공바보 = (c.무공바보 || 0) + 1; c.사람 = 0; if (c.무공바보 >= 15) gainTrait(P, '무공 바보', '열다섯 해를 무공만 보고 살았다.'); }
@@ -6460,7 +6464,7 @@ function acqYear(P, sch) {
   if ((P.deeds.술 || 0) >= 3) gainTrait(P, '술꾼', '술 없이는 잠이 오지 않는다.');
   if (relPeople(P, ['의형제']).length >= 2) gainTrait(P, P.sex === 'f' ? '의리의 여걸' : '의리의 사나이', P.sex === 'f' ? '의자매·의남매가 둘이 되었다.' : '의형제가 둘이 되었다.');
   if (T('원한')) { yrs('원한년'); if (c.원한년 >= 10) gainTrait(P, '복수귀', '십 년을 원수만 생각하며 살았다.'); } else { c.원한년 = 0; if (T('복수귀')) loseTrait(P, '복수귀', '원수가 사라지자 살아갈 까닭이 흐려졌다.'); } // 원한이 풀리면 햇수도 처음부터(2026-12-03 QA: 새 원수 한 해 만에 '십 년을 원수만')
-  if (P.region !== regionOf(P.home)) { yrs('타향'); if (c.타향 >= 15) gainTrait(P, '고향을 등진 자', '고향을 떠난 지 열다섯 해다.'); } else { c.타향 = 0; if (T('고향을 등진 자')) loseTrait(P, '고향을 등진 자', '고향 땅을 다시 밟았다.'); }
+  if (P.region !== regionOf(P.home)) { yrs('타향'); if (c.타향 >= 15) gainTrait(P, '고향을 등진 자', '고향을 떠난 지 열다섯 해다.'); } else { c.타향 = 0; if (T('고향을 등진 자') && (!LIFE.MK || LIFE.MK.homeYears(P, true) >= 3)) loseTrait(P, '고향을 등진 자', '고향에서 세 해를 다시 살았다.'); }
   if (P.closed && P.age >= 50) { yrs('노폐관'); if (c.노폐관 >= 5) gainTrait(P, '은자의 마음', '늘그막에 다섯 해를 문 닫고 보냈다.'); }
   if (P.ach.has('용병') || P.ach.has('정마대전')) gainTrait(P, '전장의 감', '전장의 피비린내를 안다.');
   if ((P.kiyon || 0) >= 3) gainTrait(P, '기연의 아이', '하늘이 세 번 손을 내밀었다.');
@@ -7029,6 +7033,7 @@ function* year(P) {
   if (LIFE.W) LIFE.W.year(P, sch.cnt);
   bookYear(P, sch.cnt);
   acqYear(P, sch);
+  if (LIFE.MK) LIFE.MK.year(P, sch);
   yield* careerYear(P, sch.cnt);
   economyYear(P, sch.cnt);
   investYear(P);

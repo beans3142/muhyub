@@ -1026,8 +1026,10 @@ D.traitStages = function (P, sch) {
     if (t.good === 0) {
       const xp = traitXp(P, t, sch, snap) + (P.age >= 16 ? 0.5 : 0);
       if (xp > 0.5 && check(P, '의지', 55).ok) r.xp += xp;
-      if (r.lv === 1 && r.xp >= 8) { r.lv = 2; say(P, `「${t.n}」${J(t.n, '이가').slice(-1)} 조금 옅어졌다. 이겨 낼 수 있을 것 같다.`, 'ok'); }
-      else if (r.lv === 2 && r.xp >= 22) { r.lv = 3; loseTrait(P, t.n, `여러 해를 버틴 끝에 「${t.n}」${J(t.n, '을를').slice(-1)} 이겨 냈다.`); }
+      // 27단계(docs/p27-traits.md): 몸에 새겨진 것(타고난 몸의 결함·후유증)은 사라지지 않고 몸에 익는다. 마음의 버릇은 더 오래 버텨야 이겨 낸다
+      const perm = LIFE.MK && LIFE.MK.perm(t.n);
+      if (r.lv === 1 && r.xp >= (perm ? 10 : 12)) { r.lv = 2; say(P, perm ? (LIFE.MK.soft(t.n) ? `「${t.n}」의 아픔이 조금 무뎌졌다.` : `「${t.n}」의 몸에 조금씩 익어 간다.`) : `「${t.n}」${J(t.n, '이가').slice(-1)} 조금 옅어졌다. 이겨 낼 수 있을 것 같다.`, 'ok'); }
+      else if (r.lv === 2 && r.xp >= (perm ? 26 : 32)) { if (perm) LIFE.MK.adapt(P, t.n); else { r.lv = 3; loseTrait(P, t.n, `여러 해를 버틴 끝에 「${t.n}」${J(t.n, '을를').slice(-1)} 이겨 냈다.`); } }
       continue;
     }
     r.xp += traitXp(P, t, sch, snap) * (t.good === 2 ? 0.7 : 1);
