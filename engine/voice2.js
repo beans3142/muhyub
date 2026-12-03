@@ -126,7 +126,7 @@ function toneLine(P, n, c) {
   return `${J(n.name, '이가')} 말했다. ${pk(P, t[k])}`;
 }
 // 적대하는 자리의 사람: 성정과 경지 차이로 위협하거나 떠본다
-const HOSTILE = /빚쟁이|도적|산적|흉적|자객|첩자|불한당|패거리|왈패|건달|수적|마적|살수|추격|사냥꾼|두목|채주|녹림|흑도|강도|노름판|고리대/;
+const HOSTILE = /빚쟁이|도적|산적|흉적|자객|첩자|불한당|패거리|왈패|건달|수적|마적|살수|추격|현상금 사냥꾼|두목|채주|녹림|흑도|강도|노름판|고리대/;
 function hostileLine(P, n, c) {
   const gap = (n.realm || 0) - P.realm, nm = n.name;
   if (gap <= -2) return pk(P, [`${J(nm, '이가')} 내 기세를 읽고 침을 삼켰다. 큰소리가 반쯤 목에 걸렸다.`, `${J(nm, '은는')} 나를 보자 웃음을 거두고 한 걸음 물러섰다.`]);
@@ -201,6 +201,7 @@ V2.face = function (P, n) {
 };
 
 // 처음 만난 자리에서 붙는 말. 본문에 대사가 없을 때만 부른다
+V2.kid = (P, n) => HOSTILE.test(n.role || "") ? hostileLine(P, n, ctx(P, n)) : COLLEAGUE.test(n.role || "") ? "" : kidLine(P, n, ctx(P, n)); // 아이인 나를 처음 보는 어른의 한마디
 V2.first = function (P, n) {
   if (!n || !n.name || n.family) return '';
   const c = ctx(P, n), out = [];
@@ -237,7 +238,7 @@ const TAILOR = [
   [/작별|떠나|이별|헤어/, { warm: ['"몸조심해. 꼭 다시 보자."'], cold: ['"…잘 가라."'], proud: ['"다음에 볼 때는 더 강해져 있어라."'], shy: ['"…잊지 마요."'], tease: ['"울지 마라. 나 없어도 밥은 먹고."'], plain: ['"인연이 있으면 또 보겠지."'] }],
 ];
 const ABSENT = /소식|소문|부고|유언|무덤|편지|서신|전갈|기별|꿈에/;
-const MUTE = /방에 붙|방이 붙|수배|현상금|소문이 돌|전해 들|숨을 거두|숨이 끊|죽었|세상을 떠|임종|시신|주검|무덤|앓아누|위독|혼절|정신을 잃|끌려가|잡혀가|끌려간|잡혀간|사라졌|행방|실종|납치|"|“/;
+const MUTE = /복면|칼을 뽑|쓰러|피를 흘리|피투성이|물에 빠|습격|불이 났|목숨|엎어져|주먹부터|주먹다짐|방에 붙|방이 붙|수배|현상금|소문이 돌|전해 들|숨을 거두|숨이 끊|죽었|세상을 떠|임종|시신|주검|무덤|앓아누|위독|혼절|정신을 잃|끌려가|잡혀가|끌려간|잡혀간|사라졌|행방|실종|납치|"|“/;
 LIFE.anyTalk = function (P, n, ask, text) {
   if (!n || typeof n !== 'object' || !n.name || n.alive === false || n.captive || (n.age != null && n.age < 6)) return '';
   if (ABSENT.test(ask || '') || MUTE.test(text || '')) return '';
@@ -247,6 +248,9 @@ LIFE.anyTalk = function (P, n, ask, text) {
   const T = TAILOR.find(([re]) => re.test(ask || ''));
   if (T) { const pool = T[1][tone] || T[1].plain; return `${I().J(n.name, '이가')} ${pk(P, ['말했다.', '먼저 입을 열었다.', '낮게 말했다.'])} ${pk(P, pool)}`; }
   if (ACTED.test(String(text || '').slice(-40))) return ''; // 방금 그 사람이 말하거나 움직였으면 덧붙이지 않는다
+  // 아이의 갈림길(2026-12-03 QA): 같은 집 식구는 "왔느냐, 차를 끓였다"처럼 찾아온 사람 맞듯 말하지 않고, 또래 아이는 길손의 인사("이 근처는 처음이오?")를 하지 않는다. 처음 보는 어른만 아이를 보는 말을 건넨다
+  if (P.age < 18 && rels.some(r => ['아버지', '어머니', '형제자매', '사촌', '조부모'].includes(r))) return '';
+  if (P.age < 15) return (!n.known && !P.bonds.includes(n) && (n.age == null || n.age >= 18) && LIFE.V2 && LIFE.V2.kid) ? (n.known = true, LIFE.V2.kid(P, n)) : '';
   if (P.bonds.includes(n) && rels.length && LIFE.bondTalk) return LIFE.bondTalk(P, n) || '';
   if (!n.known && !P.bonds.includes(n) && LIFE.V2) { n.known = true; return LIFE.V2.first(P, n); }
   return LIFE.talk ? LIFE.talk(P, n, 'greet') : '';
