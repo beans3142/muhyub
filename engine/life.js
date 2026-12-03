@@ -332,6 +332,14 @@ function learn(P, def, how) {
   say(P, `「${def.n}」(${def.g} ${def.k})${J(def.n, '을를').slice(-1)} ${how || '익히기 시작했다'}.`, 'art');
   if (a.lock) say(P, `다만 몸이 이 무공을 밀어낸다. 필요한 것: ${a.lock.join(', ')}.`, 'muted');
   else if (soft) say(P, `「${def.n}」${J(def.n, '은는').slice(-1)} 그릇이 아직 모자라 익히는 데 오래 걸리고, 반성(半成)에서 더 오르지 못할 것이다(${soft.join(', ')}).`, 'muted');
+  // 마공은 구결을 읽는 것부터 몸에 남는다(2026-12-03 사용자 지적: 마공을 배웠는데 안 배운 것과 다름없다)
+  // 재정립(무협 공통: 마공 심법을 익히면 쌓은 내공을 마기로 물들이거나 흩고 단전을 다시 세운다). 정파에 매인 몸이면서 마음이 정파 쪽이면 구결만 품고 돌리지 않는다
+  if (isDemonArt(def) && !a.lock && def.k === '심법' && !P.flags.maHeart && !(P.member && facDef(P.member.fid).t === '정' && P.align >= 0)) {
+    const q = qn(P), old = heartArt(P); P.flags.maHeart = def.n; P.qi = Math.round(P.qi * 0.75); q.jeong = 0; q.ma = Math.min(100, q.ma + 20); P.align -= 10;
+    for (const b of P.arts) if (b !== a && isPureArt(b.def)) b.dim = 0.8;
+    say(P, `「${def.n}」의 구결대로 단전을 다시 세웠다. ${old && old !== a ? '「' + old.def.n + '」' + J(old.def.n, '으로').slice(String(old.def.n).length) + ' 쌓은 내공의 넷 중 하나는 흩어지고, 남은 것은 검붉게 물들었다.' : '몸 안의 기운이 검붉게 물들었다.'} ${P.arts.some(b => b.dim) ? '불가·도가의 맑은 무공은 이제 손에서 겉돈다.' : ''} 이제부터 내 무공의 뿌리는 마공이다.`.replace(/  +/g, ' '), 'big'); P.events.push(`${P.age}세에 「${def.n}」${J(def.n, '으로').slice(String(def.n).length)} 단전을 다시 세웠다`);
+  }
+  if (isDemonArt(def) && !a.lock) { const q = qn(P), first = !P.arts.some(b => b !== a && isDemonArt(b.def)); q.ma = Math.min(100, q.ma + (def.k === '심법' ? 8 : 4)); if (first) say(P, `첫 구결을 따라 기운을 돌리자 속이 뒤틀리고 입안에 쇠맛이 돌았다. 대신 몸 안에서 무언가 사납게 깨어났다.`, 'big'); }
   if (def.g === '신공') addAch(P, '신공');
   if (P.arts.length >= 10) addAch(P, '박학');
   if (def.role === '심법' || def.k === '심법') revealTraits(P, '지체');
@@ -341,9 +349,11 @@ function learn(P, def, how) {
 function byRole(P, role) {
   const l = P.arts.filter(a => !a.lock && (a.def.roles || [a.def.role]).includes(role));
   if (role === '공격') return l.sort((x, y) => artPow(y) - artPow(x))[0] || null;
+  // 마공으로 단전을 다시 세웠으면 그 심법이 몸의 중심이다(재정립)
+  if (role === '심법' && P.flags.maHeart) { const h = l.find(a => a.def.n === P.flags.maHeart); if (h) return h; }
   return l.sort((x, y) => gIdx(y.def.g) - gIdx(x.def.g) || y.sung - x.sung)[0] || null;
 }
-function artPow(a) { const s = s12(a); return TECH[gIdx(a.def.g)] * Math.pow(Math.max(0.01, s) / 12, 1.4) * (s >= 12 ? 1.15 : 1); }
+function artPow(a) { const s = s12(a); return (a.dim || 1) * TECH[gIdx(a.def.g)] * Math.pow(Math.max(0.01, s) / 12, 1.4) * (s >= 12 ? 1.15 : 1); }
 const mainArt = P => P.useArt || byRole(P, '공격');
 // 무공의 결(쾌·강·유·변)과 상성: 유는 강을, 강은 변을, 변은 쾌를, 쾌는 유를 이긴다(유능제강, 힘으로 변화를 부수고, 변화가 빠른 칼을 헛치게 하고, 빠른 칼은 흘리기 전에 꽂힌다)
 const STYLE_N = { 쾌: '빠른', 강: '무거운', 유: '부드러운', 변: '변화가 많은' };
@@ -790,7 +800,10 @@ function* fight(P, n, opts = {}) {
     }
     const used = P.useArt || main; if (used) { sMul = styleMul(styleOf(used.def), ns); if (P.lateSwitch) { sMul = 1 + (sMul - 1) * 0.5; P.lateSwitch = false; } const mk = ns + (sMul > 1 ? '+' : '-'), ms = P.flags.matchSay || (P.flags.matchSay = {}); if (!opts.quiet && !P.useArt && sMul !== 1 && P.R() < 0.5 && !(ms[mk] > P.year - 3)) { const again = ms[mk] != null; ms[mk] = P.year; say(P, sMul > 1 ? (again ? pk(P, [`또 ${STYLE_N[ns]} 칼을 쓰는 상대였다. 이런 칼은 내 무공이 잘 받아 낸다.`, `${STYLE_N[ns]} 칼이 다시 내 결 앞에서 힘을 잃었다.`]) : `상대의 ${STYLE_N[ns]} 칼이 내 무공의 결 앞에서 자꾸 길을 잃었다.`) : (again ? pk(P, [`이번에도 ${STYLE_N[ns]} 칼이었다. 내 무공은 이런 칼에 약하다.`, `${STYLE_N[ns]} 칼 앞에서 또 손이 엇나갔다.`]) : `상대의 ${STYLE_N[ns]} 칼이 내 무공과 상극이었다. 힘을 실을 때마다 엇나갔다.`), 'muted'); } }
   }
-  const a = (kid ? kidPow(P.apt.근골, P.age, P.real) : wuwei(P) * sMul * (n.recogMul || 1)) * mulOf(P, 'inner') * (LIFE.D ? LIFE.D.fightMul(P, opts) : 1) * outer * (1 + rsv / 200) * (1 + ck / 100) * (kid ? 1 : exp) * studied, b = kid ? n.kidW : npcWuwei(n), hi = Math.max(P.realm, n.realm);
+  // 마기는 싸움에서 힘이 된다: 마기 30이면 1할, 60이면 2할, 목숨을 건 싸움이면 더 사납다. 마공으로 맞서면 조금 더(2026-12-03 사용자 지적)
+  const maQ = kid ? 0 : qn(P).ma, maMulF = 1 + Math.min(0.25, maQ / 300) * (opts.lethal ? 1.3 : 1) + ((P.useArt || byRole(P, '공격')) && isDemonArt((P.useArt || byRole(P, '공격')).def) ? 0.05 : 0);
+  if (maQ >= 30 && !opts.quiet && P.R() < 0.2) say(P, pk(P, ['눈자위가 붉게 물들며 마기가 칼끝에 실렸다.', '피 냄새를 맡자 기운이 사납게 치솟았다.', '마기가 손을 먼저 움직였다. 상대가 움찔 물러섰다.']), 'muted');
+  const a = (kid ? kidPow(P.apt.근골, P.age, P.real) : wuwei(P) * maMulF * sMul * (n.recogMul || 1)) * mulOf(P, 'inner') * (LIFE.D ? LIFE.D.fightMul(P, opts) : 1) * outer * (1 + rsv / 200) * (1 + ck / 100) * (kid ? 1 : exp) * studied, b = kid ? n.kidW : npcWuwei(n), hi = Math.max(P.realm, n.realm);
   P.useArt = null;
   let p = winP(P, a, b, m, tilt, hi);
   if (opts.pMul) p = clamp(p * opts.pMul, 0, 1);
@@ -1064,6 +1077,7 @@ function join(P, fid, how, rank = 0, disc, kind) {
   // 24단계: 사문과 은원. 매인 몸(정식 제자·직계·방계·교도)은 파문당하지 않고서는 다른 데로 가지 않는다. 등지기로 한 경우(P._betray)만 떠나고, 배신자 낙인과 추격이 따른다
   const bound = P.member && !['속가', '고용', '객경'].includes(P.member.kind) && ['sect', 'clan', 'demon', 'league', 'shadow', 'assassin'].includes((facDef(P.member.fid) || {}).lad);
   if (P.member && P.member.fid !== fid && bound && !P._betray) { say(P, `${facDef(P.member.fid).n}의 사람으로서 ${f.n}의 문을 두드릴 수는 없었다. 사문을 등지지 않고는 갈 수 없는 길이다.`, 'muted'); return; }
+  if (shutOut(P, fid)) { say(P, `${J(f.n, '은는')} 한번 내친 사람을 다시 들이지 않는다.`, 'muted'); return; }
   if (P.force && !P._betray && kind !== '객경') { say(P, `${J(P.force.name, '을를')} 이끄는 몸으로 남의 문하에 들 수는 없었다.`, 'muted'); return; }
   // 정파는 사문을 등진 자·정사를 오간 자·무림공적을 받지 않는다
   if (f.t === '정' && (P.flags.gongjeok || (P.flags.turncoat && P.year - P.flags.turncoat < 20) || (P.flags.apostate && P.year - P.flags.apostate.y < 15))) { say(P, `${J(f.n, '은는')} 사문을 등지거나 정사를 오간 자를 받지 않는다.`, 'muted'); return; }
@@ -1119,7 +1133,9 @@ function sideOf(P) {
   if (P.align >= 30) return '정';
   return f ? (f.t === '정' ? '정' : '중') : '중';
 }
-function sideOk(P, f) { return !!f && (SIDE_OK[sideOf(P)] || []).includes(f.t); }
+// 나를 내쳤거나 내가 등진 사문은 다시 나를 들이지 않는다(2026-12-03 QA: 동정십팔채에서 파문당한 지 한 해 만에 그곳에 다시 들어 부채주까지 올랐다)
+function shutOut(P, fid) { return fid != null && ((P.flags.shut || []).includes(fid) || P.flags.expelled === fid || !!(P.flags.apostate && P.flags.apostate.fid === fid)); }
+function sideOk(P, f) { return !!f && (SIDE_OK[sideOf(P)] || []).includes(f.t) && !shutOut(P, f.id); }
 // 객경으로 모실 만한 경지: 위상 1 이류, 2 일류, 3 절정
 function guestRealm(f) { return [2, 2, 3, 4][(f && f.prestige) || 1]; }
 LIFE.sideOf = sideOf; LIFE.sideOk = sideOk; LIFE.guestRealm = guestRealm;
@@ -1130,7 +1146,7 @@ function isHead(P) { return !!(P.force || P.flags.leagueHead || (P.member && P.f
 function outlawFallout(P) {
   const m = P.member, f = m && facDef(m.fid);
   if (LIFE.TI) LIFE.TI.fallout(P, 'outlaw', f ? f.id : null);
-  if (f && f.t === '정') { say(P, `${f.n}에서 나를 파문했다. 사문의 이름에 먹칠한 자를 둘 수 없다고 했다.`, 'ng'); P.events.push(`${P.age}세에 ${f.n}에서 파문당했다`); P.member = null; P.flags.ronin = true; if (P.flags.leader === f.id) P.flags.leader = null; }
+  if (f && f.t === '정') { say(P, `${f.n}에서 나를 파문했다. 사문의 이름에 먹칠한 자를 둘 수 없다고 했다.`, 'ng'); P.events.push(`${P.age}세에 ${f.n}에서 파문당했다`); P.member = null; P.flags.ronin = true; P.flags.expelled = f.id; (P.flags.shut || (P.flags.shut = [])).push(f.id); if (P.flags.leader === f.id) P.flags.leader = null; }
   if (P.posts) for (const p of P.posts.slice()) { const pf = facDef(p.fid); if (pf && pf.t === '정') { P.posts = P.posts.filter(x => x !== p); if (P.flags.leagueHead === p.fid) P.flags.leagueHead = null; say(P, `${pf.n}에서 ${p.k} 자리를 거두어 갔다.`, 'ng'); } }
 }
 LIFE.isHead = isHead; LIFE.outlawFallout = outlawFallout;
@@ -3008,7 +3024,7 @@ function qiNatureYear(P, d, k) {
   const maMul = lean.reduce((a, l) => a * (l.ma || 1), 1), jMul = lean.reduce((a, l) => a * (l.jeong || 1), 1);
   if (isDemonArt(d)) q.ma = Math.min(100, q.ma + 4 * k * maMul); else q.ma = Math.max(0, q.ma - 0.6);
   if (isPureArt(d)) q.jeong = Math.min(100, q.jeong + 2.5 * k * jMul); else q.jeong = Math.max(0, q.jeong - 0.3);
-  for (const a of P.arts) if (a !== heartArt(P) && !a.lock && isDemonArt(a.def) && s12(a) >= 4) q.ma = Math.min(100, q.ma + 0.5);
+  for (const a of P.arts) if (a !== heartArt(P) && !a.lock && isDemonArt(a.def) && s12(a) >= 1) q.ma = Math.min(100, q.ma + 0.3 + 0.15 * s12(a)); // 펼칠 때마다 마기가 남는다. 4성이면 한 해 0.9, 10성이면 1.8
   // 마기와 정기가 한 단전에서 부딪친다
   maStage(P, q);
   if (q.ma >= 40 && q.jeong >= 40 && !check(P, '정신력', 60).ok) { hurtMe(P, 2, { kind: '내상', why: '마기와 정기가 부딪쳐' }); P.pur = Math.max(30, P.pur - 5); say(P, '단전에서 마기와 맑은 기운이 부딪쳤다. 기혈이 들끓어 한동안 앓았다.', 'ng'); }
@@ -3016,7 +3032,7 @@ function qiNatureYear(P, d, k) {
 // 마공의 맛(2026-12-03 사용자 지적: 마공을 익히는데 마공 같지 않다). 마기가 짙어지는 고비마다 몸과 마음이 달라지는 것이 보이고, 깊어지면 스스로를 놓칠 때가 온다
 function maStage(P, q) {
   const f = P.flags, st = f.maSt || 0, h = heartArt(P), hn = h && isDemonArt(h.def) ? `「${h.def.n}」` : '마공';
-  if (st < 1 && q.ma >= 10) { f.maSt = 1; say(P, `${hn}을 돌리고 나면 손끝이 차고 눈 밑이 검어졌다. 기운은 남들보다 갑절은 빨리 쌓인다. 대신 꿈에 자꾸 피 냄새가 났다.`, 'big'); return; }
+  if (st < 1 && q.ma >= 10) { f.maSt = 1; const ma1 = P.arts.find(a => !a.lock && isDemonArt(a.def)); say(P, hn !== '마공' ? `${hn}을 돌리고 나면 손끝이 차고 눈 밑이 검어졌다. 기운은 남들보다 갑절은 빨리 쌓인다. 대신 꿈에 자꾸 피 냄새가 났다.` : `${ma1 ? '「' + ma1.def.n + '」' : '마공'}을 펼치고 나면 손끝이 차고 눈 밑이 검어졌다. 칼끝이 전보다 한결 매섭다. 대신 꿈에 자꾸 피 냄새가 났다.`, 'big'); return; }
   if (st < 2 && q.ma >= 30) { f.maSt = 2; P.align -= 5; say(P, `성이 나면 눈자위가 붉게 물든다. 저잣거리 사람들이 내 눈을 마주치지 못하고 길을 비켰다. 정파의 무인이라면 멀리서도 이 기운을 알아볼 것이다.`, 'big'); return; }
   if (st < 3 && q.ma >= 60) { f.maSt = 3; say(P, `마기가 뼛속까지 배었다. 칼을 쥐면 피를 보고 싶어진다. 그 마음이 내 것인지 마공의 것인지 가끔 모르겠다.`, 'big'); return; }
   // 마기가 몸을 잠식하면 해마다 스스로를 다잡아야 한다. 놓치면 곁의 사람을 다치게 한다
@@ -4816,7 +4832,7 @@ function expel(P, why) {
   const m = P.member; if (!m) return; const f = facDef(m.fid);
   say(P, f.lad === 'clan' && m.born ? `${why} <b>${f.n}에서 내쳐졌다.</b> 족보에서 내 이름이 지워졌다. 가문의 무공을 남 앞에서 쓰지 말라는 말이 뒤따랐다.` : `${why} <b>${f.n}에서 파문당했다.</b> 무공을 거두겠다는 말까지 나왔다.`, 'big');
   P.events.push(`${P.age}세에 ${f.n}에서 파문당했다`); repAdd(P, m.fid, -40);
-  P.member = null; P.flags.ronin = true; P.flags.expelled = f.id;
+  P.member = null; P.flags.ronin = true; P.flags.expelled = f.id; (P.flags.shut || (P.flags.shut = [])).push(f.id);
   // 족보에서 지워진 세가의 자식은 가산에 손댈 수 없다. 용돈도 상속도 끊긴다(2026-12-03)
   if (f.lad === 'clan' && m.born) { P.flags.disowned = f.id; if (P.house) P.house.split = P.year; }
   if (LIFE.TI) LIFE.TI.fallout(P, 'expel', f.id); // 같은 사문 사람들이 저마다 다르게 돌아선다
@@ -4825,7 +4841,7 @@ function expel(P, why) {
   const t = acqTrait('낙인'); if (t && !P.traits.some(x => x.n === '낙인')) P.traits.push(t);
   addAch(P, '파문');
 }
-LIFE.ruleBreak = ruleBreak; LIFE.expel = expel;
+LIFE.ruleBreak = ruleBreak; LIFE.expel = expel; LIFE.shutOut = shutOut;
 // ---------- 강호 소문(9-31): 내가 없는 곳에서도 세상은 돈다 ----------
 const NEWS = [
   '{s1}의 장문인이 폐관에 들었다는 말이 돈다.', '{f1}과 {f2}의 제자들이 {p}에서 칼부림을 벌였다.', '{s1}에서 십 년 만에 산문을 열어 제자를 받는다고 한다.',
