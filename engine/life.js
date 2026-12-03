@@ -2158,6 +2158,7 @@ function dueFollowUps(P) { const l = (P.followUps || []).filter(f => f.y <= P.ye
 
 // ---------- 사건 해석기 (7단계 문법) ----------
 function tplOk(P, t) {
+  if (t.need && t.need.mon && P.month && !(P.month >= t.need.mon[0] && P.month <= t.need.mon[1])) return false; // 철이 있는 일(참외 서리는 여름, 추수는 가을)
   if (P.age < 15 && P.member && !['객경', '고용'].includes(P.member.kind) && OUTSIDE_KID.test(t.n || '')) return false;
   // 15단계 2-1: 부모가 나오는 사건은 그 부모가 살아 곁에 있을 때만, 처지(산채·노비·밀사) 중에는 집·가족·문파 입문 사건이 없다
   if (t._kin && !parentHere(P, t._kin)) return false;
@@ -5839,6 +5840,7 @@ function gainTrait(P, n, why) {
   if (P.traits.some(t => t.n === n)) return false;
   if (P.flags.lostT && P.year - (P.flags.lostT[n] ?? -99) < 10) return false; // 사라진 지 열 해가 안 된 특성은 다시 붙지 않는다(붙었다 떨어졌다를 되풀이하지 않게)
   const t = acqTrait(n); if (!t) return false;
+  { const OPP = traitOpp(); for (const x of P.traits.filter(x => (OPP.get(x.n) && OPP.get(x.n).has(n)) || (t.group && x.group && t.group === x.group))) loseTrait(P, x.n, `「${n}」${J(n, '이가').slice(-1)} 생기며`); } // 반대되는 특성은 함께 지니지 않는다(태어날 때만이 아니라 살면서 얻을 때도)
   P.traits.push(t); if (LIFE.D) LIFE.D.traitOn(P, t); P.flags.gainY = P.year;
   if (n === '단전 파괴' || n === '폐공') { P.flags.crippled = true; P.qi = 0; P.pqi = 0; } const tail = t.good === 0 ? ['몸에 붙었다', '떨쳐지지 않는다', '생겼다'] : ['몸에 붙었다', '내 것이 되었다', '몸에 배었다', '생겼다']; const tl = tail.filter(x => !String(why || "").includes(x.slice(-3)) && !n.includes(x.slice(0, 1) === '몸' ? '몸' : '@')); const tt = tl.length ? tl : ['생겼다']; say(P, `${why ? why + ' ' : ''}<b>「${n}」</b>${J(n, '이가').slice(-1)} ${tt[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % tt.length]}.`, 'big'); P.events.push(`${P.age}세에 「${n}」${J(n, '을를').slice(String(n).length)} 얻었다`); return true;
 }
