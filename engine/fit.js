@@ -209,7 +209,7 @@ E.memberOffers = function (P) {
     if (x.win) { P.merit += 8; addFame(P, 40); repAdd(P, foe.id, -4); say(P, `${J(n.name, '이가')} 무릎을 털고 물러났다. 돌아가니 사형들이 등을 두드렸다.`, 'ok', P.month); if (P.R() < 0.4) { meet(P, n, '맞수'); n.bond = 10; say(P, `${J(n.name, '이가')} 돌아서며 이름을 물었다. 다시 보게 될 얼굴이다.`, 'bond', P.month); } }
     else if (!x.retreat) { P.merit = Math.max(0, P.merit - 3); say(P, `사문 어른이 "${f.n}의 제자가 밖에서 맞고 다니느냐" 하며 벌로 한 달 물을 긷게 했다.`, 'ng', P.month); }
   });
-  if (ally && (m.rank || 0) >= 1) add('envoy', `${ally.n} 사절을 맞는다`, '풍모. 사문의 얼굴이 된다', function* () {
+  if (ally && (m.rank || 0) >= 1) add('envoy', `${ally.n} 사절을 맞는다`, '풍채. 사문의 얼굴이 된다', function* () {
     const c = check(P, '풍모', 50);
     if (c.ok) { P.merit += 6; repAdd(P, ally.id, 6); const n = makeNpc(P, `${ally.n}의 사절`, [0, 1]); n.org = ally.n; n.fid = ally.id; n.home = ally.at; meet(P, n, '아는 사람'); n.bond = 15; say(P, `${ally.n} 사절단을 객당에 모셨다. ${J(n.name, '이가')} 떠나며 내 이름을 기억해 두겠다 했다.`, 'ok', P.month); }
     else say(P, '차를 따르다 손이 떨려 찻물을 쏟았다. 사절은 웃어넘겼지만 사부의 얼굴이 굳었다.', 'ng', P.month);

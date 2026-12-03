@@ -337,7 +337,7 @@ function artReq(P, def) {
   for (const [k, v] of Object.entries(rq)) if (k !== 'realm' && k !== 'align' && STAT_BRANCH[k] && baseOf(P, k) < v) why.push(`${J(k, '이가')} 더 받쳐 주는 몸`);
   if (rq.align != null && P.align > +rq.align) why.push('독한 마음(성향이 사도 쪽이어야 한다)');
   const wit = P.apt.오성 + fxAll(P, 'check').reduce((a, c) => a + (c.오성 || c.깨달음 || 0), 0);
-  if (wit < WIT_NEED[gi]) why.push('더 깊은 깨달음(오성이 모자라 이치가 들어오지 않는다)');
+  if (wit < WIT_NEED[gi]) why.push('더 깊은 깨달음(신이 모자라 이치가 들어오지 않는다)');
   const q = qn(P);
   if (def.yy === '음' && q.yy > 25) why.push('음한 기운(지금 내공은 양기 쪽이라 몸이 밀어낸다)');
   if (def.yy === '양' && q.yy < -25) why.push('양강한 기운(지금 내공은 음기 쪽이라 몸이 밀어낸다)');
@@ -1578,8 +1578,8 @@ const CK_N = { 싸움: '싸움', 비무: '비무', 위협: '남을 겁줄 때', 
 LIFE.traitProse = function (t, P) {
   const fx = t.fx || {}, out = [];
   const lv = P ? tMult(P, t) : 1;
-  for (const [k, v] of Object.entries(fx.stat || {})) if (typeof v === 'number') out.push(`${k}${J(k, '이가').slice(-1)} ${FX_WORD(v * lv)} ${v > 0 ? '낫다' : '못하다'}`);
-  for (const [k, v] of Object.entries(fx.check || {})) if (typeof v === 'number' && v) out.push(`${CK_N[k] || k + ' 쪽 일'}${CK_N[k] && /때|서$/.test(CK_N[k]) ? '' : '에서'} ${FX_WORD(v * lv)} ${v > 0 ? '유리하다' : '불리하다'}`);
+  for (const [k0, v] of Object.entries(fx.stat || {})) { const k = statName(k0); if (typeof v === 'number') out.push(`${J(k, '이가')} ${FX_WORD(v * lv)} ${v > 0 ? '낫다' : '못하다'}`); }
+  for (const [k, v] of Object.entries(fx.check || {})) if (typeof v === 'number' && v) out.push(`${CK_N[k] || statName(k) + ' 쪽 일'}${CK_N[k] && /때|서$/.test(CK_N[k]) ? '' : '에서'} ${FX_WORD(v * lv)} ${v > 0 ? '유리하다' : '불리하다'}`);
   for (const [k, v] of Object.entries(fx.cap || {})) if (typeof v === 'number') out.push(`${k}${J(k, '이가').slice(-1)} 자랄 수 있는 끝이 ${FX_WORD(v / 2)} ${v > 0 ? '높다' : '낮다'}`);
   const mk = (key, txtUp, txtDn) => { const v = fx[key]; const m = v && typeof v === 'object' && typeof v.mul === 'number' ? v.mul : typeof v === 'number' && key !== 'resolve' ? null : null; if (m != null) { const mm = 1 + (m - 1) * lv; out.push(`${mm >= 1 ? txtUp : txtDn} ${MUL_WORD(mm)} ${mm >= 1 ? '빠르다' : '더디다'}`.replace('빠르다 빠르다', '빠르다')); } };
   mk('train', '수련이', '수련이'); mk('enlight', '깨달음이', '깨달음이'); mk('ng', '내공이 쌓이는 것이', '내공이 쌓이는 것이');
@@ -1636,6 +1636,20 @@ LIFE.bodyView = function (P) {
 // 품 = 타고난 바탕(같은 나이 사람 가운데 몇째인지) + 경지와 깨달음이 바꾼 몸과 머리. 화경에 이르면 타고난 근골이 중품이어도 극품까지 오른다(환골탈태)
 const GRADE6 = ['범품', '하품', '중품', '상품', '극품', '천품'];
 const AXIS = { 근골: ['힘', '속도', '맷집'], 오성: ['기술', '지능'], 심성: ['마음'] };
+// 정·기·신(2026-12-03 사용자 요청): 보이는 자질은 셋뿐이다. 속 이름(근골·심성·오성·풍모)은 데이터와 판정에 그대로 두고, 보이는 곳에서만 바꿔 부른다.
+// 정(精) = 근골: 몸(힘·속도·맷집). 내공이 쌓이는 빠르기도 몸이 받친다(talent.js qiMul).
+// 기(氣) = 심성: 기운을 다스리는 바탕. 심성이 받치는 정신력이 영약 흡수·주화입마·마기 판정을, 심성이 경지 관문을 가른다.
+// 신(神) = 오성: 깨우침(기술·지능). 풍모는 신 아래 풍채로 보인다. 기연은 여전히 숨은 자질이다
+const APT_NAME = { 근골: '정', 심성: '기', 오성: '신', 풍모: '풍채', 기연: '기연' };
+const APT_ORDER = ['근골', '심성', '오성'];
+LIFE.APT_NAME = APT_NAME;
+LIFE.aptName = k => APT_NAME[k] || k;
+// 판정 이름·특성 효과의 열쇠(자질:근골, 풍모 등)를 보이는 이름으로
+const statName = s => { s = String(s || '').replace(/^자질:/, ''); return APT_NAME[s] || s; };
+LIFE.statName = statName;
+// 짧은 표시 문구(해금 이름, 선택지 꼬리말) 안의 옛 자질 이름을 바꾼다. 조사는 새 이름의 받침에 맞춘다. 줄글에는 쓰지 않는다
+const JOSA_PAIR = { 이: '이가', 가: '이가', 을: '을를', 를: '을를', 은: '은는', 는: '은는', 과: '과와', 와: '과와' };
+LIFE.aptLabel = s => typeof s === 'string' ? s.replace(/(근골|오성|심성|풍모)(이|가|을|를|은|는|과|와)?(?![가-힣])/g, (m, k, j) => j ? J(APT_NAME[k], JOSA_PAIR[j]) : APT_NAME[k]) : s;
 function bornGrade(v) { const q = aptTop(v); return q < 0.001 ? 5 : q < 0.01 ? 4 : q < 0.1 ? 3 : q < 0.35 ? 2 : q < 0.75 ? 1 : 0; }
 function liftOf(P, k) {
   if (k === '근골') return (P.realm >= 7 ? 3 : P.realm >= 6 ? 2 : P.realm >= 4 ? 1 : 0) + (P.flags && P.flags.rejuv ? 1 : 0);
@@ -1644,9 +1658,9 @@ function liftOf(P, k) {
 }
 // 그릇의 말은 스무 단계다(2026-12-02 사용자 요청). 품과 같은 잣대(타고난 몫의 드묾 + 경지·깨달음이 올린 만큼)를 스무 칸으로 나눈다
 const AXIS_WORD20 = {
-  근골: ['병골', '허약한 골격', '근골이 약함', '여린 몸', '조금 여림', '보통의 몸', '쓸 만한 몸', '단단한 편', '다부진 몸', '근골이 좋음', '무골', '타고난 근골', '빼어난 근골', '드문 근골', '기골이 장대함', '천고의 근골', '금강의 바탕', '하늘이 내린 몸', '신선의 골격', '천상의 신체'],
-  오성: ['몇 번을 들어도 모름', '깨우침이 더딤', '이해가 더딘 편', '조금 더딤', '배운 만큼은 함', '보통의 머리', '눈치가 있음', '머리가 잘 돎', '이해가 빠른 편', '총명함', '깨우침이 빠름', '하나를 들으면 셋을 앎', '영민함', '남다른 오성', '하나를 들으면 열을 앎', '드문 오성', '천재', '귀재', '하늘이 낸 오성', '천상의 혜안'],
-  심성: ['바람 앞의 등불', '쉽게 흔들림', '마음이 여림', '조금 여림', '여린 듯 버팀', '보통의 마음', '차분한 편', '심지가 있음', '꿋꿋함', '마음이 굳음', '흔들림이 적음', '깊은 마음', '고요한 마음', '강철 같은 마음', '큰 그릇', '태산 같은 마음', '바다 같은 마음', '부동심', '명경지수', '천상의 심성'],
+  근골: ['병골', '허약한 골격', '골격이 약함', '여린 몸', '조금 여림', '보통의 몸', '쓸 만한 몸', '단단한 편', '다부진 몸', '골격이 좋음', '무골', '타고난 골격', '빼어난 골격', '드문 골격', '기골이 장대함', '천고의 골격', '금강의 바탕', '하늘이 내린 몸', '신선의 골격', '천상의 신체'],
+  오성: ['몇 번을 들어도 모름', '깨우침이 더딤', '이해가 더딘 편', '조금 더딤', '배운 만큼은 함', '보통의 머리', '눈치가 있음', '머리가 잘 돎', '이해가 빠른 편', '총명함', '깨우침이 빠름', '하나를 들으면 셋을 앎', '영민함', '남다른 총기', '하나를 들으면 열을 앎', '드문 총기', '천재', '귀재', '하늘이 낸 총기', '천상의 혜안'],
+  심성: ['바람 앞의 등불', '기운이 쉬 흩어짐', '기혈이 여림', '조금 여림', '여린 듯 버팀', '보통의 기운', '차분한 편', '기운이 고름', '기혈이 든든함', '기운이 맑음', '흔들림이 적음', '기운이 깊음', '고요한 단전', '강철 같은 심지', '큰 그릇', '태산 같은 기상', '바다 같은 기운', '부동심', '명경지수', '천상의 기운'],
 };
 const GRADE_EDGE = [0, 0.125, 0.456, 1, 2, 3, 4]; // 품 경계(드묾의 -log10)
 function axisStep(P, k) {
@@ -1662,15 +1676,17 @@ function axisStep(P, k) {
   return idx;
 }
 LIFE.axisStep = axisStep;
-const AXIS_WHY = { 근골: '경지를 지나며 몸이 바뀌었다', 오성: '깨달음이 머리를 틔웠다', 심성: '겪은 일과 깨달음이 마음을 다졌다' };
+const AXIS_WHY = { 근골: '경지를 지나며 몸이 바뀌었다', 오성: '깨달음이 머리를 틔웠다', 심성: '겪은 일과 깨달음이 기운을 다졌다' };
+// 정·기·신 셋을 보인다. key는 속 이름, k는 보이는 이름. extra는 그 아래 한 줄씩 붙는 것(기: 지금 내공과 운용, 신: 풍채)
 LIFE.gradeView = function (P) {
   const body = LIFE.bodyView(P), byB = Object.fromEntries(body.map(x => [x.b, x]));
-  const out = Object.entries(AXIS).map(([k, bs]) => {
-    const born = bornGrade(P.apt[k] ?? 50), g = Math.min(5, born + liftOf(P, k)), facets = bs.map(b => byB[b]).filter(Boolean);
-    return { k, g: GRADE6[g], gi: g, born: GRADE6[born], lifted: g > born, why: g > born ? AXIS_WHY[k] : '', word: AXIS_WORD20[k][axisStep(P, k)], step: axisStep(P, k), facets };
+  const out = APT_ORDER.map(k => {
+    const born = bornGrade(P.apt[k] ?? 50), g = Math.min(5, born + liftOf(P, k)), facets = AXIS[k].map(b => byB[b]).filter(Boolean);
+    return { key: k, k: APT_NAME[k], g: GRADE6[g], gi: g, born: GRADE6[born], lifted: g > born, why: g > born ? AXIS_WHY[k] : '', word: AXIS_WORD20[k][axisStep(P, k)], step: axisStep(P, k), facets, extra: [] };
   });
-  const lt = P.apt.풍모 >= 72 ? '상' : P.apt.풍모 <= 37 ? '하' : '중';
-  out.push({ k: '풍모', g: lt, gi: -1, word: (LIFE.aptView(P).find(a => a.k === '풍모') || {}).word || '', facets: [] });
+  out[1].extra.push(['내공', P.realm > 0 || effQi(P) >= 1 ? LIFE.qiWords(P) : '아직 쌓인 내공이 없다'], ['운용', P.arts.length ? LIFE.flowWords(P) : '기운을 돌려 본 적이 없다']);
+  const lt = P.apt.풍모 >= 72 ? '빼어남' : P.apt.풍모 <= 37 ? '못남' : '보통';
+  out[2].extra.push(['풍채', `${(LIFE.aptView(P).find(a => a.k === '풍모') || {}).word || ''} (${lt})`]);
   return out;
 };
 // 품이 오르면 기록에 남긴다
@@ -1678,7 +1694,7 @@ function gradeNote(P) {
   const seen = P.flags.gseen || (P.flags.gseen = {});
   for (const [k] of Object.entries(AXIS)) {
     const g = Math.min(5, bornGrade(P.apt[k] ?? 50) + liftOf(P, k));
-    if (seen[k] != null && g > seen[k]) say(P, `${k === '근골' ? '뼈마디가 새로 맞춰지는 듯했다' : k === '오성' ? '막혀 있던 머리가 트였다' : '마음이 한결 깊어졌다'}. ${k}${J(k, '이가').slice(-1)} <b>${GRADE6[g]}</b>에 이르렀다.`, 'big');
+    if (seen[k] != null && g > seen[k]) say(P, `${k === '근골' ? '뼈마디가 새로 맞춰지는 듯했다' : k === '오성' ? '막혀 있던 머리가 트였다' : '단전의 기운이 한결 고요하고 깊어졌다'}. ${J(APT_NAME[k], '이가')} <b>${GRADE6[g]}</b>에 이르렀다.`, 'big');
     seen[k] = g;
   }
 }
@@ -1972,7 +1988,7 @@ function* mediateOffer(P) {
   const why = pk(P, [`${b.n} 쪽이 ${a.n}의 표물을 털었다는 의심`, `국경처럼 갈라 쓰던 나루 하나를 두고 생긴 다툼`, `${a.n}의 제자가 ${b.n}의 객잔에서 죽은 일`]);
   const text = [`${J(n.name, '이가')} ${a.n}의 총관 자격으로 찾아왔다.`, `${J(a.n, '과와')} ${b.n} 사이에 ${why} 때문에 양쪽 모두 사람을 모으고 있다 했다.`,
     `"어느 쪽에도 빚이 없는 분이 가운데 서 주셔야 피를 안 봅니다. 양쪽이 다 당신 이름이라면 자리에 앉겠다 합니다."`].join(' ');
-  const opts = [['중재를 맡는다', '풍모·지략'], ['사양한다', '']];
+  const opts = [['중재를 맡는다', '풍채·지략'], ['사양한다', '']];
   const ch = yield { ask: '두 세력 사이', text, who: n, month: P.month, options: opts };
   say(P, text, 'act'); say(P, `▸ ${(opts[ch] || opts[1])[0]}`, 'pick');
   if (ch !== 0) { say(P, `얼마 뒤 ${J(a.n, '과와')} ${J(b.n, '이가')} 칼을 섞었다는 소식이 들렸다.`, 'muted'); return; }
@@ -4073,13 +4089,13 @@ function* singleYear(P) {
         art && `「${art[0]}」${J(art[0], '을를').slice(-1)} 익힌 ${J(f.rel === '불' ? '고승' : f.rel === '도' ? '도인' : '고수', '은는')} ${art[1] === '검' ? '검기로 바위를 가른다' : /장|권|지|수/.test(art[1]) ? '맨손으로 바위를 부순다' : art[1] === '심법' ? '한겨울에도 홑옷으로 눈밭에 앉아 있다' : '한 수로 이름을 떨친다'}고들 했다.`,
         (f.rules || []).some(r => /혼인 금지/.test(r)) && '들어가면 머리를 깎고 평생 혼인하지 않는다.', (f.rules || []).some(r => /살생 금지/.test(r)) && '칼을 들어도 사람을 죽여서는 안 된다.',
         `${atText({ place: f.at })}까지 ${road}. 천하의 아이들이 몰려든다고 한다.`].filter(Boolean).join(' ');
-      const ch = yield { ask: '산문이 열린다', text: intro, month: P.month, options: [['길을 떠나 시험을 본다', '근골·오성·심성 세 관문, 경쟁이 거세다'], ['집에 남는다', '']] };
+      const ch = yield { ask: '산문이 열린다', text: intro, month: P.month, options: [['길을 떠나 시험을 본다', '정·기·신 세 관문, 경쟁이 거세다'], ['집에 남는다', '']] };
       say(P, `${J(f.n, '이가')} 산문을 크게 연다는 소식이 왔다.`, 'path', P.month);
       if (ch === 0) {
         say(P, `▸ ${atText({ place: f.at })}까지 길을 떠났다. 산문 앞에는 아이들이 구름처럼 모였다.`, 'pick', P.month);
         const a = check(P, '자질:근골', 65, 0, '입문'), b = a.ok && check(P, '자질:오성', 65, 0, '입문'), c = b && b.ok && check(P, '자질:심성', 55, 0, '입문');
         if (c && c.ok) { join(P, f.id, '세 관문을 모두 넘어 ', 0, c.crit ? '내문제자' : '입문제자', '정식'); addAch(P, '대문파의 산문'); meet(P, rival, '맞수'); say(P, `함께 붙은 ${J(rival.name, '이가')} 나를 흘겨본다.`, 'bond', P.month); }
-        else say(P, `${['근골', '오성', '심성'][!a.ok ? 0 : !b.ok ? 1 : 2]}의 관문에서 떨어졌다. 다음 산문은 십수 년 뒤에나 열린다.`, 'ng', P.month);
+        else say(P, `${['정(몸)', '신(깨우침)', '기(심지)'][!a.ok ? 0 : !b.ok ? 1 : 2]}의 관문에서 떨어졌다. 다음 산문은 십수 년 뒤에나 열린다.`, 'ng', P.month);
       }
       return;
     }
@@ -5756,7 +5772,7 @@ function recruitOffers(P) {
   }
   if (!mem && age >= 7 && age <= 15) {
     if (P.month <= 4) { const l = nearFactions(P, f => f.lad === 'sect' && f.id !== P.flags.leftSect && (f.prestige || 0) <= 2 && f.entry && (f.entry.via || []).includes('산문 시험') && (!f.entry.sex || f.entry.sex === P.sex));
-    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n} 입문 시험`, hint: '근골·오성을 본다', go: function* () { const r = check(P, null, 40 + f.prestige * 10 + (P.origin.status === '천민' ? 15 : 0), (P.apt.근골 + P.apt.오성 - 100) / 4 + (P.apt.심성 - 50) / 8, '입문'); if (r.ok) { join(P, f.id, '시험을 통과해 ', 0, '입문제자', '정식'); if (r.crit && P.member) { P.member.noticed = true; say(P, '심사하던 장로 하나가 내 이름을 따로 물었다.', 'big', P.month); } } else say(P, `${f.n} 입문 시험에서 떨어졌다.`, 'ng', P.month); } }); } }
+    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n} 입문 시험`, hint: '정과 신을 본다', go: function* () { const r = check(P, null, 40 + f.prestige * 10 + (P.origin.status === '천민' ? 15 : 0), (P.apt.근골 + P.apt.오성 - 100) / 4 + (P.apt.심성 - 50) / 8, '입문'); if (r.ok) { join(P, f.id, '시험을 통과해 ', 0, '입문제자', '정식'); if (r.crit && P.member) { P.member.noticed = true; say(P, '심사하던 장로 하나가 내 이름을 따로 물었다.', 'big', P.month); } } else say(P, `${f.n} 입문 시험에서 떨어졌다.`, 'ng', P.month); } }); } }
   }
   if (!mem && age >= 10 && age <= 30 && P.R() < 0.6) {
     const l = nearFactions(P, f => f.lad === 'sect' && f.t === '정' && sideOk(P, f) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex));
