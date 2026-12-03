@@ -51,7 +51,7 @@ D.fightMul = function (P, opts) {
   let m = 1;
   if (hasTrait(P, '취중 고수') && (P.deeds.술 || 0) > 0 && P.R() < 0.3) m *= 1.08;
   // 동행이 곁에 있으면 등을 맡긴다. 비무·결투는 혼자 치른다. 동행의 경지가 높을수록 힘이 된다
-  const c = compOf(P); if (c && !opts.spar && !opts.duel && !opts.quiet) { m *= 1 + Math.max(0.03, Math.min(0.3, 0.08 + ((c.realm || 0) - P.realm) * 0.07)); P.compFought = c.id; }
+  const c = compOf(P); if (c && !opts.spar && !opts.duel && !opts.quiet) { m *= 1 + Math.max(0.03, Math.min(0.3, 0.08 + ((c.realm || 0) - P.realm) * 0.07)) + (c.duo || 0) * 0.03; /* 합격술 단계만큼 더 */ P.compFought = c.id; }
   return m;
 };
 
@@ -418,8 +418,9 @@ D.fakeYear = function (P, cnt) {
 // 정이 깊은 사람(벗·의형제·정인·배우자·제자·수하, 정 50 이상)은 길을 함께 나선다. 싸움에서 등을 맡기고, 길 위에서 저만의 이야기를 꺼낸다.
 // 장면은 조건을 겹쳐 짓는다: 관계, 정의 깊이, 그 사람의 경지·지난날·숨은 사정, 내 성향이 각각 문장을 더한다
 const lay = (...xs) => xs.filter(Boolean).join(' ');
-const COMP_REL = ['배우자', '정인', '의형제', '벗', '제자', '수하'];
+const COMP_REL = ['배우자', '정인', '의형제', '벗', '제자', '수하', '사형', '사제', '사저', '사매', '동료', '옛 동문'];
 function compOf(P) { const c = P.comp && P.bonds.find(b => b.id === P.comp); if (c && c.alive && !c.captive) return c; if (P.comp) P.comp = null; return null; }
+D.compOf = compOf;
 function compCand(P) { return P.bonds.filter(b => b.alive && !b.captive && (b.age || 20) >= 15 && b.bond >= 50 && b.rels.some(r => COMP_REL.includes(r))).sort((a, b) => b.bond - a.bond)[0] || null; }
 const relOf = c => COMP_REL.find(r => c.rels.includes(r)) || '벗';
 const isLove = rel => rel === '정인' || rel === '배우자';
@@ -458,6 +459,7 @@ function* compSlot(P, mo) {
     return;
   }
   const rel = relOf(c), r = P.R();
+  if (LIFE.BE && LIFE.BE.travel && !(c.hurtY != null && P.year - c.hurtY <= 1) && P.R() < 0.6) { yield* LIFE.BE.travel(P, c, mo); return; } // 유람 사건: 함께 풀고 함께 강해진다
   if (c.hurtY != null && P.year - c.hurtY <= 1) { // 다친 동행을 돌본다
     const rich = P.wealth >= 30;
     say(P, lay(`${c.name}의 상처가 덧났다. 객잔 방에 눕혀 놓고 밤새 이마의 열을 쟀다.`, rich && '가진 돈을 털어 이름난 의원을 불렀다.',

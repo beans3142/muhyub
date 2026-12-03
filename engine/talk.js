@@ -73,7 +73,7 @@ function sideN(n) { const f = facOf(n); return f ? f.t : (n.t || '중'); }
 function sideP(P) { return P.flags.gongjeok ? '공적' : (I().sideOf(P) || '중'); }
 // 서로 칼부터 나가는 편: 정파 대 마도·무림공적, 마도 대 정파. 사파는 정파와 비무는 해도 말이 곱지 않다
 function enemyOf(P, n) { const a = sideN(n), b = sideP(P); return (a === '정' && (b === '마' || b === '공적')) || (a === '마' && b === '정'); }
-function mem(n) { return n.tk || (n.tk = { c: {}, top: null }); }
+function mem(n) { const m = n.tk || (n.tk = { c: {}, top: null }); if (!m.c) m.c = {}; return m; }
 const pickV = (P, pair, plain) => (plain ? pair[1] : pair[0]);
 // 경지 차이·편·명성·풍모·소속 가운데 하나를 덧붙인다(가장 무거운 것부터)
 function modClause(P, n, kind, plain) {

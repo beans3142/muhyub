@@ -12,7 +12,7 @@ for (const match of html.matchAll(/<script src="([^"?]+)/g)) {
 }
 for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if (match[1].trim()) new vm.Script(match[1]);
 LIFE.init();
-assert.equal(SAGAS.length, 15);
+assert.equal(SAGAS.length, 18);
 assert.equal(MURIMBOOK5.length, 58);
 assert.equal(MURIMBOOK6.length, 50);
 assert.equal(new Set(TRAITS_MINOR.map(t => t.id)).size, TRAITS_MINOR.length);
