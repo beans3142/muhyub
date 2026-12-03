@@ -379,7 +379,8 @@ function npcFaceCandidate(n, P) {
   if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
   if (/지현|현령|현감|지부|지주부|태수|관아의 주인/.test(role)) return catArt(6, 2, sex);
   // 군관·백호는 군관 그림(B24), 포두는 포두 그림(E06). 둘 다 전에는 포졸·금의위 그림이나 젊은 평민으로 나왔다
-  if (/관군|백호|천호|군관|장수|장군|병사|병졸|군졸/.test(role)) { const b = careerArt('military', sex); if (b && hasArt(b)) return b; }
+  // 장수는 앞에 물건 이름이 붙으면(비단 장수, 엿장수) 장사꾼이다. 맨 앞이거나 '…의 장수'일 때만 장수(將帥)
+  if (/관군|백호|천호|군관|장군|병사|병졸|군졸/.test(role) || /(^|의 )장수/.test(role)) { const b = careerArt('military', sex); if (b && hasArt(b)) return b; }
   if (/포두|포교/.test(role) && sex === 'm' && hasArt('E06')) return 'E06';
   if (/포쾌|포졸|포두|포교|관병|관리|금의위|관원|군관|아전/.test(role)) return catArt(6, /포두|포교/.test(role) ? Math.max(1, boss) : boss, sex);
   if (/스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|승$/.test(role)) return MONK(sex, boss || (age >= 35 ? 1 : 0), age);
@@ -392,7 +393,7 @@ function npcFaceCandidate(n, P) {
   for (const [re, c] of [[/대장간/, 'smith'], [/약방/, 'herb']]) if (re.test(role)) { const b = careerArt(c, sex); if (b) return b; }
   for (const [re, m, f] of [[/촌장|이장/, 'E01', null], [/나무꾼|짐을 진|짐꾼|소작/, 'E02', null], [/중매/, null, 'E03']]) if (re.test(role)) { const d = sex === 'm' ? m : f; if (d && hasArt(d)) return d; }
   if (OLD_ROLE.test(role) && !/무사|검객|고수|도사|도인|승|장로|표두|졸개|무인/.test(role)) return civArt(age, sex, roleWb(role));
-  const CR = { 약재상: 'merchant', 상인: 'merchant', 객잔: 'cook', 주막: 'cook', 숙수: 'cook', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 훈장: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
+  const CR = { 약재상: 'merchant', 상인: 'merchant', 객잔: 'cook', 주막: 'cook', 숙수: 'cook', 주루: 'cook', 목재상: 'merchant', 행수: 'merchant', 객주: 'merchant', 장수: 'merchant', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 훈장: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
   for (const k in CR) if (role.includes(k)) { const b = careerArt(CR[k], sex); if (b) return b; }
   // 무림 클리셰·직업 그림(D 묶음, art/roster_more.json). 그림이 아직 없으면 아래 원래 규칙으로 고른다
   const D_ROLE = [
@@ -636,6 +637,12 @@ const BG_OUT = { 대막: 'desert', 서역: 'desert', 북해: 'snow', 남만: 'ju
 const BG_NIGHT = /밤|달빛|달이 |야음|자정|한밤|어둠 속|횃불|등불 아래|별빛|야습|밤길/;
 const BG_WAR = /전쟁|전란|습격|불타|불길|약탈|공성|난리|피란|패잔병|불탄|잿더미/;
 // 장면 글이 가리키는 자리(실내·특정 장소)가 있으면 있는 곳보다 먼저 쓴다. 위에서부터 처음 맞는 것
+// 사건이 장소(q.at)를 알려 주면 글의 낱말보다 먼저 쓴다. 표에 없는 장소(대장간·약방·신당·서원 등)는 있는 곳 배경 그대로
+const BG_AT = [
+  ['yamen', /^관아/], ['inn', /^(객잔|주루|주막|주방)/], ['gibang', /^기루/], ['manor', /^장원/], ['market', /^(장터|저잣거리|가게)/],
+  ['palace', /^(도성|궁|어전|사례감|동궁|내각|후궁|내탕고|궁성)/], ['daoguan', /^(도관|단방)/], ['temple', /^절/], ['grave', /^무덤/],
+  ['mountain', /^(산|깊은 산|산중)/], ['river', /^(나루|포구)/], ['pass', /^(군영|위소|변방|관문)/], ['sect', /^(연무장|산문|문파)/],
+];
 const BG_SCENE = [
   ['prison', /감옥|뇌옥|옥에 갇|옥사에|투옥|하옥|옥졸/],
   ['yamen', /관아|현청|포청|현령|지현|포쾌|송사|재판/],
@@ -644,12 +651,13 @@ const BG_SCENE = [
   ['inn', /객잔|주루|객점|주막|점소이/],
   ['cave', /동굴|석굴|폐관/],
   ['daoguan', /도관|삼청전|도교 사원/],
-  ['temple', /사찰|법당|대웅전|불당|산사|절에/],
+  ['temple', /사찰|법당|대웅전|불당|산사|(?<![계시])절에/],
   ['grave', /무덤|묘지|산소|장례|묘소|성묘/],
   ['manor', /저택|대갓집|안채|장원(?!급제)/],
   ['market', /장터|저잣거리|시장|장날/],
   ['sect', /연무장|산문|사문|본산|장문인/],
-  ['battlefield', /전장|싸움터|대군이|진영/],
+  // 전장(錢莊)은 돈집이기도 하다. 금고·주인·어음·맡긴 돈·망했다 같은 돈 말이 붙으면 싸움터로 치지 않는다
+  ['battlefield', /전장(?!\s*(?:금고|주인|어음|표|이 망|에 맡|에서 빌|돈|의 돈))|싸움터|대군이|진영/],
   ['forest', /숲길|숲속|숲 속|산길|오솔길/],
 ];
 function bgOf(P, cur) {
@@ -671,7 +679,7 @@ function bgOf(P, cur) {
   if (!BG_FILES.has(k) && NEAR[k]) k = NEAR[k];
   if (!BG_FILES.has(k)) k = 'village';
   const q = cur && (cur.q || cur.r), txt = q ? plain([q.ask, q.text, q.title, ...((q.lines || []).map(l => l.t))].filter(Boolean).join(' ')) : '';
-  const sc = BG_SCENE.find(([key, re]) => BG_FILES.has(key) && re.test(txt));
+  const at = q && q.at, sc = at ? BG_AT.find(([key, re]) => BG_FILES.has(key) && re.test(at)) : BG_SCENE.find(([key, re]) => BG_FILES.has(key) && re.test(txt));
   if (sc) k = sc[0];
   const war = (P.chain && P.chain.id === 'war') || BG_WAR.test(txt), night = BG_NIGHT.test(txt);
   if (war && BG_FILES.has(k + '_war')) return k + '_war';

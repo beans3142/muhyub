@@ -89,6 +89,7 @@ spec({ ...BF, member: { fid: 'demon', rank: 3 } }, 'P_fbA_2_ma', '경국지색 �
 spec({ ...BF, age: 40, member: { fid: 'demon', rank: 10 } }, 'P_fbA_3_ma', '경국지색 마흔 교주는 35~54 그림');
 spec({ age: 12, apt: { 풍모: 30 }, traits: [{ n: '경국지색' }], origin: { wealth: 1 } }, 'P_m3_1_civ', '경국지색은 어려서부터 풍모 상 얼굴');
 assert.notEqual(pc({ member: { fid: 'demon', rank: 3 } }), 'P_m2_x_leader_demon', '평교도는 수장 그림이 아님');
+assert.notEqual(run(`npcFaceCandidate({name:'x',role:'비단 장수',martial:false,realm:0,age:40,sex:'m'}, null)`), run(`npcFaceCandidate({name:'x',role:'관군 장수',martial:true,realm:2,age:40,sex:'m'}, null)`), '비단 장수는 장군 그림이 아님');
 // 10~15세: 집안 형편·문파·세가로 다섯 가지
 spec({ age: 12, origin: { wealth: 0 } }, 'P_m2_1_poor', '가난한 집 아이');
 spec({ age: 12, origin: { wealth: 1 } }, 'P_m2_1_civ', '평민 집 아이');
@@ -158,6 +159,13 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
     assert.equal(bg('beihai', '마을이 불타고 약탈이'), 'snow_war', '눈벌판 전쟁판');
     assert.match(bg('fushun', '전장에 나섰다'), /^battlefield2?$/, '전장 글이면 싸움터');
     assert.match(bg('fushun', '한밤 전장'), /^battlefield2?_night$/, '싸움터 밤');
+    const bgAt = (pl, at, t) => { P.place = pl; return vm.runInContext('bgOf', ctx)(P, { q: { ask: '', text: t, at } }); };
+    assert.match(bg('fushun', '이웃 고을 전장이 망했다'), /^village[23]?$/, '돈집 전장은 싸움터가 아니다');
+    assert.match(bg('fushun', '이 계절에 나는 약초'), /^village[23]?$/, '계절에는 절이 아니다');
+    assert.match(bgAt('fushun', '대장간', '관아에서 주문한 칼'), /^village[23]?$/, '대장간 사건은 글에 관아가 나와도 있는 곳');
+    assert.match(bgAt('fushun', '관아 앞', '송사'), /^yamen[23]?$/, '장소가 관아 앞이면 관아');
+    assert.match(bgAt('fushun', '나루', '관아 나리가 배를'), /^river[23]?$/, '나루는 물가');
+    assert.match(bgAt('fushun', '주루', ''), /^inn[23]?$/, '주루는 객잔 안');
     assert.match(bg('fushun', '불타는 객잔'), /^inn[23]?$/, '실내 장면은 전쟁이어도 그 자리');
   }
 }
