@@ -279,7 +279,8 @@ H.soldYear = function* (P) {
       else if (cap.where === '객잔') { if (giveArt && !P.arts.length && g === 3) giveArt(P, '삼류', null, '객잔 뒤뜰에서 낭인의 수련을 엿보며 익혔다'); else { P.st.반응 = (P.st.반응 || 0) + 6; say(P, '밤마다 장작더미 뒤에서 낭인의 발놀림을 흉내 냈다.', 'ok', mo); } }
       else { P.st.체력 = (P.st.체력 || 0) + 8; P.st.근력 = (P.st.근력 || 0) + 6; say(P, '돌짐을 지고 비탈을 뛰어오르게 되었다. 감독이 혀를 찼다.', 'ok', mo); }
     } else { hurtMe(P, 1); say(P, '들켜서 매를 맞았다. "종놈이 무슨."', 'ng', mo); }
-  } else if (P.R() < 0.3) { cap.debt = Math.max(0, cap.debt - 6); say(P, '부지런하다며 주인이 몸값을 조금 깎아 주었다.', 'muted', mo); }
+  } else if (P.R() < 0.3) { cap.debt = Math.max(0, cap.debt - 6); say(P, `부지런하다며 주인이 몸값을 조금 깎아 주었다. 이제 ${money(cap.debt)} 남았다.`, 'muted', mo); }
+  else if (c === opts.findIndex(o => o[0] === '묵묵히 일한다')) say(P, `${pick(P, ['한 해를 말없이 버텼다.', '눈에 띄지 않게 한 해를 넘겼다.', '시키는 일만 하며 한 해가 갔다.'])} 품삯 ${money(earn)}이 몸값에서 깎여 ${money(cap.debt)} 남았다.`, 'muted', mo);
   // 은인이 몸값을 대신 치러 주기도 한다
   const fr = cap.friend && P.bonds.find(b => b.id === cap.friend);
   if (fr && fr.alive && fr.bond >= 40 && yrs >= 3 && P.R() < 0.3) { bump(fr, 10); return free(P, `${I().J(fr.name, '이가')} 모아 둔 돈을 털어 내 몸값을 치렀다. "너는 여기서 늙지 마라."`, mo); }
