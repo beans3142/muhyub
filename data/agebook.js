@@ -211,4 +211,6 @@ G.AGEBOOK = [
   T('ag_last_lesson', '마지막 가르침', 4, { cond: 'disciple', realm: [2, 7] }, { r: '제자', k: 'known', rel: '제자' }, '연무장', '몸이 예전 같지 않다. {who}에게 남은 것을 다 보여 줘야겠다.',
     [C('비전을 전한다', '없음', 0, ['bond+30', 'enlight'], [], { ok: '평생 숨겨 온 한 초식을 보여 주었다. 제자가 눈물을 흘리며 따라 했다.' })]),
 ];
+// 늘그막의 칼은 둘 중 하나다: 살생이 적던 사람이 뒤늦게 많이 베면 둥근 칼이 다시 날이 선다
+(G.TRAIT_EXCLUSIVE = G.TRAIT_EXCLUSIVE || []).push(['둥글어진 칼', '날 선 칼']);
 })(typeof window !== 'undefined' ? window : globalThis);
