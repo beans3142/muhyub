@@ -76,7 +76,7 @@ SC.duel = function* (P, n, opts, per) {
 
 // ---------- 무리 싸움 ----------
 SC.melee = function* (P, enemy, core) {
-  const i = I(), L = enemy.leader; let mine = i.myMen(P) + (i.allyHelp ? i.allyHelp(P) : 0), theirs = enemy.men, m = 0;
+  const i = I(), L = enemy.leader; let mine = P._squadN != null ? P._squadN : i.myMen(P) + (i.allyHelp ? i.allyHelp(P) : 0), theirs = enemy.men, m = 0;
   const read = LIFE.V ? LIFE.V.insight(P, '수읽기') : 0;
   const myAvg = P._squadAvg != null ? P._squadAvg : Math.max(0.6, P.realm * 0.4 + (P.force ? P.force.avg || 1 : 1) * 0.6 - 0.3); // 이야기 속 임시 단원은 그 이야기가 정한 무위
   const stronger = enemy.avg > myAvg + 0.3 ? `상대들의 평균적인 무위가 ${mine > 1 ? '우리' : '나'}보다 높은 것 같다` : enemy.avg < myAvg - 0.3 ? '상대들은 머릿수만 많고 손이 서툰 것 같다' : '양쪽 무위가 엇비슷한 것 같다';
@@ -89,7 +89,7 @@ SC.melee = function* (P, enemy, core) {
   if (open) { A.length = 0; A.push([open.t, '', 'fore']); }
   const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 마주 섰다. ${read >= 50 ? stronger + '.' : ''}${LIFE.senseScene ? '<div class="sense">앞장선 자는 ' + jo(L.name, '이다', '다') + '.</div>' + LIFE.senseScene(P, Object.assign({}, L, { men: 0 })) : ''}`, who: L, options: A };
   const pa = (A[a] || A[0])[0]; i.say(P, mine > 1 ? `우리 ${mine}명과 저쪽 ${theirs}명이 맞붙었다.` : `혼자서 ${theirs}명과 맞붙었다.`, 'act'); i.say(P, `▸ ${pa}`, 'pick');
-  if (pa === '물러난다') { const lost = Math.round(mine * 0.1); i.loseMen(P, lost); i.say(P, `싸움을 피해 물러났다.${lost ? ` 뒤를 막던 ${lost}명을 잃었다.` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
+  if (pa === '물러난다') { const lost = Math.min(theirs, Math.round(mine * 0.1 * Math.min(1, 2 * theirs / Math.max(1, mine)))); i.loseMen(P, lost); i.say(P, `싸움을 피해 물러났다.${lost ? ` 뒤를 막던 ${lost}명을 잃었다.` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   if (/진을/.test(pa)) { if (i.check(P, '지략', 55).ok) { m += 0.6; i.say(P, '진을 짜고 받아 냈다. 저쪽의 첫 돌격이 꺾였다.', 'ok'); } else { m -= 0.3; i.say(P, '진이 채 짜이기 전에 저쪽이 들이쳤다.', 'ng'); } }
   if (open) { m += open.m || 1; if (open.say) i.say(P, open.say, 'ok'); }
   if (/옆구리|등 뒤/.test(pa)) { m += 1; i.say(P, mine > 1 ? '능선을 돌아 저쪽 옆구리를 쳤다. 저쪽 대열이 흔들렸다.' : '몸을 숨겨 돌아가 저쪽 등 뒤를 쳤다. 대열이 흔들렸다.', 'ok'); }

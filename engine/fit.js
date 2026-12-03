@@ -239,12 +239,23 @@ function peerOf(P, f, up) {
   meet(P, n, rel); n.bond = 20; return n;
 }
 function elderOf(P, f) { const { relPeople } = I(); const t = relPeople(P, ['스승']).find(b => !b.captive); return t ? { name: t.name, t } : { name: f.lad === 'sect' ? (P.age < 20 ? '교두' : '사부') : f.lad === 'clan' ? '가문 어른' : '윗사람', t: null }; }
-E.routineName = function (P) { const f = LIFE.orgBound && LIFE.orgBound(P) && myOrg(P); return f ? [`${f.lad === 'sect' ? '사문' : f.n}의 일과를 따른다`, f.lad === 'sect' ? '가르침을 받고 사형제와 부대낀다' : '윗사람에게 배우고 동료와 부대낀다'] : null; };
+// 윗자리(직위 셋째 단 이상·절정 이상·마흔 이상)는 배우는 일과가 아니라 돌보는 일과다
+const seniorOf = P => (P.member && (P.member.rank || 0) >= 3) || P.realm >= 4 || P.age >= 40;
+E.routineName = function (P) { const f = LIFE.orgBound && LIFE.orgBound(P) && myOrg(P); if (f && seniorOf(P)) return [`${f.lad === 'sect' ? '사문' : f.n}의 일을 돌본다`, '아랫사람을 살피고 안살림을 본다']; return f ? [`${f.lad === 'sect' ? '사문' : f.n}의 일과를 따른다`, f.lad === 'sect' ? '가르침을 받고 사형제와 부대낀다' : '윗사람에게 배우고 동료와 부대낀다'] : null; };
 function myOrg(P) { const m = P.member; if (!m || ['객경', '고용'].includes(m.kind)) return null; return I().facDef(m.fid) || null; }
 E.routine = function* (P) {
   const f = myOrg(P); if (!f) return;
   const { J, say, check, mainArt, artMax, pk } = I(), sect = f.lad === 'sect', mo = P.month, m = mainArt(P), art = m ? `「${m.def.n}」` : '기본 초식';
   const bump = d => { if (m) m.sung = Math.min(artMax(m.def), m.sung + artMax(m.def) * d); };
+  if (seniorOf(P)) {
+    const n = peerOf(P, f, false);
+    say(P, fresh(P, 'r_sr', [
+      `아침 수련 때 연무장을 한 바퀴 돌며 아랫사람들 자세를 바로잡았다. ${n.name}의 발끝만 세 번 고쳐 주었다.`,
+      '윗자리 사람들과 둘러앉아 안살림을 의논했다. 쌀값과 약값 이야기로 해가 졌다.',
+      `${J(n.name, '이가')} 다른 아이와 겨루는 것을 끝까지 지켜보고 한마디만 했다. "너는 이기려고 쳤고, 저 아이는 안 지려고 쳤다."`,
+      '해 질 녘 담장을 따라 한 바퀴 돌며 무너진 데와 빈 물독을 짚어 두었다. 이튿날 아랫사람들이 말없이 손을 보았다.']), 'act', mo);
+    if (n.bond != null) n.bond += 3; P.merit += 2; return;
+  }
   const beats = ['teach', 'spar', 'chore', 'night'];
   if (P.age >= 18 || (P.member.rank || 0) >= 1) beats.push('junior', 'junior');
   const k = fresh(P, 'routine', beats);
@@ -306,7 +317,7 @@ E.care = function (P) {
       `${J(e.name, '이가')} 따로 불렀다. "남보다 늦다고 조급해하지 마라. 늦게 익힌 것이 오래 간다." 그날부터 한 초식씩 짚어 주었다.`]), 'bond', mo);
     if (n.bond != null) n.bond += 5; m.sung = Math.min(artMax(m.def), m.sung + artMax(m.def) / 12); return;
   }
-  if (P.R() < 0.3) {
+  if (P.R() < 0.3 && P.age <= 30 && !P.closed) { // 바깥 이야기·건량은 막 들어온 젊은 제자 몫이다
     const n = peerOf(P, f, true);
     say(P, fresh(P, 'c_share', [
       `강호에 나갔다 돌아온 ${J(n.name, '이가')} 밤새 바깥 이야기를 해 주었다. 객잔에서 누구를 조심해야 하는지, 칼을 뽑기 전에 무엇을 보는지.`,

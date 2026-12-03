@@ -762,7 +762,7 @@ function combatInsight(P, n, stage, reversal, opts) {
 const RESOLVE = { 신중: [0.95, 1.15], 평상: [1, 1], 사생결단: [1.1, 0.8], 동귀어진: [1.25, 0.6] };
 // 싸움(1단계 6장): 결과 단계와 부상·죽음
 function* fight(P, n, opts = {}) {
-  let res = '평상';
+  let res = '평상'; P.fightY = P.year; // 마지막으로 칼을 쓴 해(녹슨 칼 같은 일이 맞게)
   capRealm(P, n);
   const per = perceive(P, n);
   if (!opts.noGap && kidVsAdult(P, n, opts)) return kidTurnedAway(P, n, per);
@@ -3707,7 +3707,7 @@ const GROUP_CORE = {
 };
 function* groupFight(P, enemy) {
   if (LIFE.SC && !P.auto && P.age >= 14) return yield* LIFE.SC.melee(P, enemy, GROUP_CORE);
-  const mine = myMen(P) + allyHelp(P), myAvg = Math.max(0.6, P.realm * 0.4 + (P.force ? P.force.avg || 1 : 1) * 0.6 - 0.3);
+  const mine = P._squadN != null ? P._squadN : myMen(P) + allyHelp(P), myAvg = Math.max(0.6, P.realm * 0.4 + (P.force ? P.force.avg || 1 : 1) * 0.6 - 0.3);
   const a = groupPow(myAvg, mine, wuwei(P)), b = groupPow(enemy.avg, enemy.men, npcWuwei(enemy.leader));
   const p = winP(P, a, b, 1, 1, Math.max(P.realm, enemy.leader.realm));
   const win = P.R() < p;
@@ -5710,7 +5710,7 @@ function travelOffers(P) {
 const OPP_SKIP = new Set(['travel', 'seclude']);
 const OPP_TRAVEL = ['떠날 까닭도 생겼다.', '다른 고을 소식도 들린다.', '길이 부른다.'];
 function* opportunity(P, withTravel) {
-  if (P.age < 10) return;
+  if (P.age < 10 || P.plan === '폐관') return; // 문을 걸어 잠근 해에는 바깥일을 고르지 않는다
   P.actUsed = P.actUsed || {};
   const acts = LIFE.actions(P).filter(a => a.ok && a.ready !== false && !OPP_SKIP.has(a.id) && !(P.member && (a.id === 'found' || a.id === 'found2')) && a.id !== 'master' && a.id !== 'askmaster' && !(a.id === 'shop' && (P.wealth < 100 || P.R() < 0.6)) && !(a.id === 'manual' && P.R() < 0.6) && !(P.actUsed[a.id] >= P.year - 2)).map(a => ({ n: a.n, hint: a.desc, go: function* () { P.actUsed[a.id] = P.year; yield* doAction(P, a.id); } }));
   // 옮긴 지 두 해가 안 됐으면 떠날 곳은 덜 나온다
@@ -5742,7 +5742,8 @@ const WATER = ['river', 'dongting18', 'haisha'];
 // 내 무리: 직위가 거느리는 수(UNIT)와 사다리 단계로 정한 조. 싸움 뒤 잃은 만큼만 내 수하에서 빠진다
 function* squadFight(P, squad, enemy) {
   const before = P.men || 0; P.men = before + squad;
-  const r = yield* groupFight(P, enemy);
+  P._squadN = squad; // 이끌고 나간 형제만 싸운다(산채에 남은 무리까지 세지 않는다)
+  let r; try { r = yield* groupFight(P, enemy); } finally { P._squadN = null; }
   const lost = Math.max(0, before + squad - (P.men || 0)); // 싸움이 실제로 잃은 사람 수(이야기 쪽이 따로 굴리지 않게)
   P.men = Math.min(before, P.men || 0);
   return Object.assign({}, r, { lost: Math.min(squad, lost) });
@@ -6153,7 +6154,7 @@ function acqYear(P, sch) {
   if (P.real >= 500 && baseOf(P, '근질') > baseOf(P, '근력')) gainTrait(P, '실전 근육', '싸움으로 다져진 몸이다.');
   if (P.realm >= 3 && baseOf(P, '강골') >= 160 && P.arts.some(a => a.def.role === '방어') && !has('금강불괴') && P.R() < 0.2 && check(P, '자질:근골', 75).ok) gainTrait(P, '금강불괴', '쇠처럼 단련된 몸이 마침내 칼을 튕겨 낸다.');
   if (has('금강불괴') && P.realm >= 5) gainTrait(P, '도검불침', '초절정의 기운이 금강불괴의 몸을 감쌌다.');
-  if ((c.폐관 || 0) >= 10) { gainTrait(P, '고요한 마음', '십 년 폐관 끝에 마음이 가라앉았다.'); gainTrait(P, '세상 물정 모름', '문을 열고 나오니 세상이 낯설다.'); }
+  if ((c.폐관 || 0) >= 10) { gainTrait(P, '고요한 마음', '폐관으로 보낸 해가 열 해를 넘었다. 마음이 가라앉았다.'); gainTrait(P, '세상 물정 모름', '문을 열고 나오니 세상이 낯설다.'); }
   if ((c.유람 || 0) >= 4) gainTrait(P, '강호 견문', '네 해를 떠돌며 강호의 물정을 익혔다.');
   if ((c['업:cook'] || 0) >= 12) gainTrait(P, '손맛', '열두 해 부엌을 지켰다.');
   if ((c['업:smith'] || 0) >= 12) gainTrait(P, '쇳소리를 듣는 귀', '열두 해 망치를 들었다.');

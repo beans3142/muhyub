@@ -257,6 +257,7 @@ D.slot = function* (P, k, mo) {
 D.cond = function (P, tok, npc) {
   const { hasTrait, relPeople } = I();
   if (tok === 'blade') return !!P.blade && !P.blade.lost;
+  if (tok === 'idleBlade') return !!P.blade && !P.blade.lost && P.year - (P.fightY ?? -99) >= 3;
   if (tok === 'bladeBroken') return !!(P.blade && P.blade.broken);
   if (tok === 'bladeNamed') return !!(P.blade && P.blade.name && !P.blade.broken && !P.blade.lost);
   if (tok === 'wanted') return (P.wanted || 0) > P.year;
