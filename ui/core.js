@@ -317,7 +317,23 @@ function portrait(P) {
   return P._face.id;
 }
 // 상대의 얼굴(사건·갈림길). 이름난 사람이면 그 사람 그림, 아니면 소속·역할·성별·나이로 고른다
-function npcFace(n, P) { const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id; return variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, roleWb(n.role || ''), n.name || n.role)); }
+// 정파 문파 직위(엔진 배분: 삼대제자 ~20, 이대제자 20~35, 일대제자 35~50, 그 위 당주·장로·태상장로·장문인)
+const ksectTier = (role, age) => /장문|가주|교주|방주|맹주|궁주|곡주|문주/.test(role) ? 'hd' : /태상/.test(role) ? 'ts' : /장로|원로|호법/.test(role) ? 'el'
+  : /당주|각주|단주|총관|원주/.test(role) ? 'dg' : age < 16 || /어린 제자|사손/.test(role) ? 'k' : /일대제자|대사형|대사저|교두|사범/.test(role) ? 'g1'
+  : /이대제자/.test(role) ? 'g2' : /삼대제자/.test(role) ? 'g3' : age < 21 ? 'g3' : age < 35 ? 'g2' : age < 55 ? 'g1' : age < 75 ? 'el' : 'ts';
+// 엔진이 소속을 붙이지 않은 같은 문파 사람(같은 소속의 동료·동문·사형·수련을 맡은 윗사람)은 주인공의 소속으로 본다.
+// 전에는 소속 없는 사람으로 쳐서 문파 동료 대부분이 청년 평민 그림(A14)으로 나왔다
+const PEER_ROLE = /같은 소속|같은 항렬|동문|수련을 맡은 윗사람|^대?사형|^대?사저|^사제|^사매|^사숙|^사백/;
+const withFid = (n, P) => n && !n.fid && P && P.member && P.member.fid && PEER_ROLE.test(n.role || '') ? Object.assign({}, n, { fid: P.member.fid }) : n;
+// 문파 NPC 키 색 무복(K_sect_…)은 얼굴·머리·피부를 고른 뒤 맨 앞에 그 문파 색 팔레트를 붙인다(SECT_PAL, 없으면 흰 옷에 남색)
+function npcFace(n, P) {
+  n = withFid(n, P);
+  const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id;
+  const v = variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, roleWb(n.role || ''), n.name || n.role));
+  if (!/^K_sect/.test(v)) return v;
+  const f = n.fid && L.facDef(n.fid), pal = (f && SECT_PAL[f.id]) || 'jeong', [b, rest] = v.split('~');
+  return b + '~' + pal + (rest ? '+' + rest : '');
+}
 function npcFaceCandidate(n, P) {
   if (!n) return null;
   const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
@@ -335,6 +351,8 @@ function npcFaceCandidate(n, P) {
       const lad = LADDERS[f.lad] ? f.lad : 'sect', L0 = LADDERS[lad], rk = /장문|가주|교주|방주|맹주|채주/.test(role) ? L0.length - 1 : /장로|호법/.test(role) ? Math.max(0, L0.findIndex(x => TIER_ELDER.test(x))) : n.realm >= 4 ? Math.min(3, L0.length - 2) : 1;
       const id = `F_${f.id}_${facTier(lad, rk, LADDERS[lad].length)}${sex}`;
       if (hasArt(id)) return id;
+      // 전용 그림이 없는 정파·도가 문파는 키 색 무복 그림(K_sect_<직위><성별>)을 직위로, 직위 말이 없으면 나이로 고른다
+      if (KID_SECT(f)) for (const t of [ksectTier(role, age), ksectTier('', age)]) { const k = `K_sect_${t}${sex}`; if (compatibleArt(k, age, sex)) return k; }
       return famArt(f, /장문|가주|교주|방주|맹주|두목|채주|우두머리|수령|국주|문주/.test(role) ? 2 : n.realm >= 4 || /장로|호법|표두|조장|대주|당주/.test(role) ? 1 : 0, sex, age);
     }
   }

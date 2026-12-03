@@ -1,0 +1,111 @@
+"""Orthodox sect NPC portraits by rank (K_sect_<tier><sex>[_n]), drawn in ChatGPT one picture per new chat.
+
+Why: in 400 simulated lives orthodox sect members were the largest group with no picture of their own
+(young male disciples all showed C01, middle-aged masters showed escort pictures, sect heads showed an old monk).
+See the frequency table in the session notes (npc_portrait_gaps.md).
+
+All ranks wear one uniform drawn in two key colors (robe steel blue #4A78A8, sash/trousers green #4AA85A);
+ui/core.js palSwap paints them in the sect's colors (SECT_PAL), so one drawing serves every sect.
+Rank follows the sect generation ladder (engine/life.js: 삼대제자 5~20, 이대제자 20~35, 일대제자 35~50,
+then 당주·각주, 장로, 태상장로, 장문인):
+  k  어린 제자 (<16)      g3 삼대제자 (16~20)   g2 이대제자 (21~34)   g1 일대제자·교두·대사형 (35~54)
+  dg 당주·각주·단주       el 장로 (55+)          ts 태상장로 (70+)      hd 장문인
+Faces are plain and different from each other on purpose (the first batch converged on pretty faces).
+
+Writes art/roster_npc3.json. `--prompts` prints {id: prompt} JSON for the browser runner.
+Usage: python tools/gen_npc3.py [--prompts] [--only ID,ID]
+"""
+import json, os, sys
+
+sys.stdout.reconfigure(encoding='utf-8')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+HEAD = ('Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. '
+        'Square canvas, character centered, whole body visible head to feet with clear margin above the head, '
+        'fully transparent PNG background with alpha channel, no ground shadow, no text. ')
+STYLE = ('Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong '
+         'line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) '
+         'under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft '
+         'airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp '
+         'fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. ')
+PLAIN = ('This is an ordinary background character, NOT a protagonist and NOT a beauty: an everyday, plain, unglamorous face '
+         'with the specific irregular features described, normal proportions, no idealized pretty or handsome face, no makeup, '
+         'no sparkling eyes. ')
+KEY = ('IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) '
+       'must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the '
+       'sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and '
+       'lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim '
+       'unless stated. Boots and shoes dark grey. ')
+
+OUTFIT = {
+    'k': ('a child disciple (어린 제자) of an orthodox martial sect',
+          'a short plain training tunic with crossed collar, cloth sash, trousers tied at the ankle, cloth shoes, holding a wooden practice sword'),
+    'g3': ('a third-generation disciple (삼대제자), the lowest adult rank of an orthodox martial sect',
+           'a plain fitted training uniform: thigh-length tunic with crossed collar and narrow sleeves, a simple cloth sash, wrist wraps, trousers tucked into cloth boots; a plain straight sword with no tassel in a dark wooden scabbard'),
+    'g2': ('a second-generation disciple (이대제자) of an orthodox martial sect, a capable young fighter',
+           'the same fitted training uniform plus a sleeveless knee-length outer vest over it, a wider sash with a small plain wooden rank token hanging from it, wrist guards, trousers tucked into boots; a sword with a short tassel'),
+    'g1': ('a first-generation disciple (일대제자) and drill instructor (교두) of an orthodox martial sect, experienced and strict',
+           'a calf-length outer robe worn open over the fitted uniform, a broad sash, wrist guards, trousers and boots; a well-used sword with a long tassel; looks like someone who drills students every day'),
+    'dg': ('a hall master (당주) of an orthodox martial sect, an administrator and fighter in middle age',
+           'a formal ankle-length robe with a square rank badge on the chest (badge in the same blue, slightly lighter), a broad sash, wide-ish sleeves, trousers and boots, a sword at the hip; hands clasped behind the back'),
+    'el': ('an elder (장로) of an orthodox martial sect',
+           'a long ankle-length elder robe with wide sleeves over an inner robe, a broad sash, loose trousers, holding a plain wooden staff or a horsetail whisk'),
+    'ts': ('a grand elder (태상장로) of an orthodox martial sect, very old, long retired from sect affairs, a hermit in the back mountain',
+           'a worn, simple ankle-length robe with very wide sleeves, a thin loose sash, straw sandals; holding a gnarled walking stick; no weapon'),
+    'hd': ('the head (장문인) of an orthodox martial sect, with strong presence and dignity',
+           'a grand layered ankle-length robe with very wide sleeves and a high collar, a broad sash with one thin gold ornament, a fine sword at the hip, a small metal hair crown'),
+}
+TIER_KO = {'k': '어린 제자', 'g3': '삼대제자', 'g2': '이대제자', 'g1': '일대제자·교두', 'dg': '당주·각주', 'el': '장로', 'ts': '태상장로', 'hd': '장문인'}
+
+# (tier, sex, age, face). The first of each tier/sex is K_sect_<tier><sex>, then _2, _3 ...
+FACES = [
+    ('g3', 'm', 18, 'a man, 18: gangly and a little awkward, long neck, slightly big ears, small eyes under thick straight eyebrows, a few pimples, short hair tied in a small rough topknot with a cloth strip; nervous earnest look, standing stiffly at attention'),
+    ('g2', 'm', 27, 'a man, 27: stocky and broad-faced, flat wide nose, heavy jaw with stubble, narrow calm eyes, hair in a plain topknot; steady unremarkable face, relaxed stance with one hand on the sword hilt'),
+    ('g1', 'm', 44, 'a man, 44: lean and weathered, sunken cheeks, deep frown line between the brows, a crooked once-broken nose, short grey-streaked mustache, hair in a tight topknot with a wooden pin; stern tired eyes, arms folded'),
+    ('el', 'm', 66, 'an old man, 66: round bald head with a thin white fringe tied in a tiny topknot at the back, puffy eyelids, big earlobes, a short scraggly white beard, a paunch; mild sleepy expression, holding a horsetail whisk'),
+    ('hd', 'm', 58, 'a man, 58: tall and big-boned, a square heavy face with deep nasolabial lines, small sharp eyes, a short neat black-and-grey beard, a mole on the cheek, hair gathered under the small crown; calm heavy presence, not handsome'),
+    ('g3', 'f', 17, 'a girl, 17: short and sturdy, round flat face with freckles across the nose and cheeks, small single-lidded eyes, slightly crooked front teeth, thick hair in a single short practical braid; earnest determined look'),
+    ('g2', 'f', 28, 'a woman, 28: tall and wiry, long face, strong square jaw, a thin scar through one eyebrow, narrow single-lidded eyes, hair pulled tightly into a plain bun with a cloth wrap; flat serious expression'),
+    ('g1', 'f', 45, 'a woman, 45: broad-shouldered and solid, plain wide face, faint smallpox marks on the cheeks, heavy-lidded patient eyes, greying hair in a low practical bun; firm motherly but strict look, holding a bamboo rod for drills'),
+    ('el', 'f', 67, 'an old woman, 67: small, thin and hunched, deeply wrinkled narrow face, hooked nose, sunken mouth, thin white hair in a small tight bun with a wooden pin; sharp beady eyes, both hands on a staff'),
+    ('hd', 'f', 57, 'a woman, 57: tall, gaunt and bony, high cheekbones, deep lines around the mouth, grey hair in a severe bun under the small crown, heavy brows, cold steady eyes; austere and stern, not pretty'),
+    ('g3', 'm', 19, 'a man, 19: chubby and soft, round cheeks, small nose, small cheerful eyes, a little double chin, hair in a short messy topknot; friendly goofy smile'),
+    ('g2', 'm', 25, 'a man, 25: thin and pale, narrow fox-like face, slightly protruding teeth, sparse thin mustache, hair half-tied; watchful sly eyes, slouching a little'),
+    ('g3', 'm', 20, 'a man, 20: dark-skinned and muscular farm boy, wide face, thick lips, a flat nose, close-cropped hair with a small topknot, a scar on the chin; blunt honest expression'),
+    ('g2', 'm', 31, 'a man, 31: average height, a long horse face, droopy eyelids, a big nose, a thin chin beard, hair in a topknot with a cloth band; bored impassive look'),
+    ('k', 'm', 12, 'a boy, 12: skinny with knobby knees, a shaved head except a small tuft, big ears, a scab on the nose, gap-toothed grin'),
+    ('k', 'f', 12, 'a girl, 12: small and plump, round face, two short pigtails, a runny-nosed sulky pout, a bandage on one knee'),
+    ('dg', 'm', 50, 'a man, 50: heavy-set with a round belly, a fleshy face, double chin, a thin trimmed mustache, small calculating eyes, hair in a neat topknot with a pin; composed businesslike look'),
+    ('dg', 'f', 49, 'a woman, 49: medium build, a square plain face, thin lips pressed together, faint crow\'s feet, greying hair in a neat bun with a plain pin; brisk efficient look'),
+    ('ts', 'm', 82, 'a very old man, 82: tiny and frail, skin and bones, long thin white beard down to the waist, long white eyebrows hanging over the eyes, mostly bald, deeply bent back; serene blank expression'),
+    ('ts', 'f', 80, 'a very old woman, 80: tiny and bent, a face like a dried apple, thin white hair in a wisp of a bun, toothless smile, cloudy half-closed eyes'),
+    ('el', 'm', 63, 'an old man, 63: tall and gaunt, a long narrow face, hawk nose, grey hair in a tight topknot, a thin grey goatee, deep vertical frown lines; severe disapproving eyes, holding a plain wooden staff'),
+    ('g1', 'm', 39, 'a man, 39: burly and bear-like, a big round face, a full short black beard, a scar across one cheek, thick neck; loud cheerful expression, hands on the hips'),
+]
+
+
+def rows():
+    out, seen = [], {}
+    for tier, sex, age, face in FACES:
+        k = tier + sex
+        seen[k] = seen.get(k, 0) + 1
+        pid = f'K_sect_{k}' + (f'_{seen[k]}' if seen[k] > 1 else '')
+        role, outfit = OUTFIT[tier]
+        prompt = (HEAD + STYLE + PLAIN + f'Character ({"a woman" if sex == "f" else "a man"}): {role}; {face}. Outfit: {outfit}. '
+                  'Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. ' + KEY)
+        out.append({'id': pid, 'ko': f'정파 문파 {TIER_KO[tier]} {"여" if sex == "f" else "남"}' + (f' 얼굴{seen[k]}' if seen[k] > 1 else '') + ' · 키 색 무복(문파 색으로 칠함)',
+                    'age': age, 'sex': 'female' if sex == 'f' else 'male', 'tier': tier, 'prompt': prompt})
+    return out
+
+
+if __name__ == '__main__':
+    r = rows()
+    json.dump(r, open(os.path.join(ROOT, 'art', 'roster_npc3.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
+    only = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--only=')), None)
+    if only:
+        r = [x for x in r if x['id'] in only.split(',')]
+    if '--prompts' in sys.argv:
+        print(json.dumps({x['id']: x['prompt'] for x in r}, ensure_ascii=False))
+    else:
+        for x in r:
+            print(x['id'], x['age'], x['ko'])
