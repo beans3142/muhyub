@@ -1002,7 +1002,7 @@ const T_DEEP_LINE = {
   맥: ['경맥이 그 성질대로 더 깊이 열렸다.', '기운이 흐르는 길이 그 결로 완전히 굳었다.'],
   지체: ['타고난 체질이 내공과 맞물려 깨어났다.', '체질이 극에 달했다. 몸 안의 기운이 저절로 돈다.'],
   운명: ['운명의 실이 더 단단하게 감겼다.', '운명이 제 길을 다 드러냈다.'],
-  후천: ['몸에 밴 것이 버릇을 넘어 본성이 되었다.', '오래 쌓인 것이 끝내 그 사람이 되었다.'],
+  후천: [['몸에 밴 것이 버릇을 넘어 본성이 되었다.', '이제는 생각하기 전에 그렇게 한다.', '해가 갈수록 그 결이 짙어진다.', '남들이 먼저 그것으로 나를 알아본다.'], ['오래 쌓인 것이 끝내 그 사람이 되었다.', '이제 그것을 빼고는 나를 말할 수 없다.', '평생 쌓은 것이 끝에 닿았다.']],
   _: ['타고난 것이 한 겹 더 깊어졌다.', '타고난 것이 끝에 닿았다.'],
 };
 const FX_KEYS_ST = new Set(['check', 'cap', 'grow', 'train', 'enlight', 'mastery', 'inner', 'outer', 'ng', 'capa', 'resolve', 'real', 'flow', 'career', 'bond', 'stat', 'break']);
@@ -1040,7 +1040,9 @@ D.traitStages = function (P, sch) {
     const [t, r, lv] = deep[0]; r.lv = lv;
     if (t.fx.stat) for (const [k, v] of Object.entries(t.fx.stat)) if (k in P.apt) P.apt[k] = Math.max(5, P.apt[k] + Math.round(v * (lv === 2 ? 0.6 : 0.8)));
     const L = T_DEEP_LINE[t.c] || T_DEEP_LINE._;
-    say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv === 2 ? '깊어졌다' : '극에 달했다'}. ${L[lv - 2]}`, 'big');
+    // 같은 맺음말을 해마다 되풀이하지 않는다(2026-12-03 QA: 한 생에 같은 줄이 서른 번). 깊어짐은 조용히, 극은 크게 적는다
+    const ln = Array.isArray(L[lv - 2]) ? (() => { const pool = L[lv - 2].filter(x => x !== P.flags.deepLast); return pool[Math.floor(P.R() * pool.length)]; })() : L[lv - 2]; P.flags.deepLast = ln;
+    say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv === 2 ? '깊어졌다' : '극에 달했다'}. ${ln}`, lv === 2 ? 'muted' : 'big');
     P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${lv === 2 ? '깊어졌다' : '극에 달했다'}`);
   }
   P.ckSnap = Object.assign({}, P.ckHit || {}, { '@생사': (P.cnt || {}).생사결 || 0 });
