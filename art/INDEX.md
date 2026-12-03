@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 602장 중 302장 있음.
+전체 603장 중 303장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -584,7 +584,7 @@
 | genre_market_credit_trait_f | 약속의 값 · market bookkeeper | 25 | 여 | 없음 |
 | genre_market_credit_scene | 약속의 값 ·  |  |  | 없음 |
 
-## 주인공 전용(P_성별풍모_나이단계_옷, tools/build_player_art.py) (80/80)
+## 주인공 전용(P_성별풍모_나이단계_옷, tools/build_player_art.py) (81/81)
 
 원본 `art/roster_player.json`
 
@@ -592,6 +592,7 @@
 |---|---|---|---|---|
 | P_fbA_3_ma | 주인공 여 경국지색 A(마교) · 마교 옷 · 35~54세 ·  | 45 | 여 | 있음 |
 | P_fbA_2_ma | 주인공 여 경국지색 A(마교) · 마교 옷 ·  | 24 | 여 | 있음 |
+| P_fbA_2_malead | 주인공 여 경국지색 A(마교) · malead ·  | 24 | 여 | 있음 |
 | P_fbB_3_jeong | 주인공 여 경국지색 B(정파) · 정파 옷 · 35~54세 ·  | 45 | 여 | 있음 |
 | P_fbB_2_jeong | 주인공 여 경국지색 B(정파) · 정파 옷 ·  | 24 | 여 | 있음 |
 | P_fbC_3_sa | 주인공 여 경국지색 C(사파) · 사파 옷 · 35~54세 ·  | 45 | 여 | 있음 |

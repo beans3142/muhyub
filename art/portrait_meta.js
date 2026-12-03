@@ -1492,6 +1492,10 @@ window.PORTRAIT_META = {
   "age": 24,
   "sex": "f"
  },
+ "P_fbA_2_malead": {
+  "age": 24,
+  "sex": "f"
+ },
  "P_fbB_3_jeong": {
   "age": 45,
   "sex": "f"

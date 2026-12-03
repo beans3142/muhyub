@@ -193,15 +193,17 @@ function beautyArt(P) {
   const id = (w, k) => [st, 5 - st].map(t => `P_fb${w}_${t}_${k}`).find(hasArt) || null;
   // B 정파 옷과 E 평민 옷은 키 색으로 그려 팔레트로 칠한다: 정파는 문파 색(SECT_PAL, 없으면 흰 옷에 남색), 평민은 형편(_wb 0 하층민, 1 평민, 2 넉넉한 집)
   if (mf) {
-    const w = BEAUTY_T[mf.t], b = w && id(w, BEAUTY_OUT[w]);
-    return !b ? null : w === 'B' ? b + '~' + (SECT_PAL[mf.id] || 'jeong') : w === 'A' && A_BAND[mf.id] && b.startsWith('P_fbA_2_') ? b + '~' + A_BAND[mf.id] : b;
+    // 마교 고위직(호법·장로·부교주·교주)은 16~34세에 화려한 원판(P_fbA_2_malead), 35~54세는 꾸민 3단계 그림
+    const L0 = LADDERS[mf.lad], hi = mf.t === '마' && L0 && (P.member.rank >= L0.length - 1 || TIER_ELDER.test(L0[P.member.rank] || ''));
+    const w = BEAUTY_T[mf.t], b = w && (hi && st === 2 && hasArt('P_fbA_2_malead') ? 'P_fbA_2_malead' : id(w, BEAUTY_OUT[w]));
+    return !b ? null : w === 'B' ? b + '~' + (SECT_PAL[mf.id] || 'jeong') : w === 'A' && A_BAND[mf.id] ? b + '~' + A_BAND[mf.id] : b;
   }
   if (P.force) return null;
-  if (P.career === 'artist' || (!P.career && o.id === 'gisaeng')) { const g = id('F', 'gisaeng'); return g && g.startsWith('P_fbF_2_') ? g + seedBand(P, ['f_pink', 'f_sky', 'f_lime', 'f_apricot']) : g; }
+  if (P.career === 'artist' || (!P.career && o.id === 'gisaeng')) { const g = id('F', 'gisaeng'); return g ? g + seedBand(P, ['f_pink', 'f_sky', 'f_lime', 'f_apricot']) : g; }
   if (P.career === 'geomancer' || (!P.career && o.id === 'taoistfam')) return id('D', 'fangshi');
   // 넉넉한 집(_wb 2)은 같은 사람의 비단옷 그림. 팔레트만 바꾼 평민 옷은 부잣집으로 안 보였다
   const rich = !P.career && (P._wb ?? 1) >= 2 && id('E', 'rich');
-  if (rich) return rich.startsWith('P_fbE_3_') ? rich + seedBand(P, ['r_indigo', 'r_jade', 'r_purple', 'r_ink']) : rich;
+  if (rich) return rich + seedBand(P, ['r_indigo', 'r_jade', 'r_purple', 'r_ink']);
   const e = !P.career && id('E', 'civ');
   return e ? e + '~' + ['e_poor', 'e_civ', 'e_mid'][Math.min(2, P._wb ?? 1)] : null;
 }
@@ -212,7 +214,8 @@ function playerArt(P) {
   if (P.flags && P.flags.rejuv && anyAge('rejuv')) return anyAge('rejuv');
   if (P.member) {
     const f = L.facDef(P.member.fid), lad = f && LADDERS[f.lad], lead = f && lad && P.member.rank >= lad.length - 2 && LEADER_ART(f);
-    if (lead && anyAge(lead)) return anyAge(lead);
+    // 경국지색 마교 여자는 교주가 되어도 자기 얼굴(beautyArt의 고위직 그림)
+    if (lead && anyAge(lead) && !(f.t === '마' && beautyArt(P))) return anyAge(lead);
   }
   const beauty = !(P.flags && P.flags.rejuv) && beautyArt(P);
   if (beauty) return beauty;
