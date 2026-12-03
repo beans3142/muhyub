@@ -27,7 +27,7 @@ function makeName(ctx, f) {
   const m = NS.martial.m;
   return sur + (R() < 0.4 ? pk(m[0]) : pk(m[1]) + pk(m[2]));
 }
-const GEN_SYL1 = '혈 천 흑 백 광 무 암 귀 신 현 음 적 청 자'.split(' ');
+const GEN_SYL1 = '혈 천 흑 백 광 무 암 귀 신 현 음 적 청 독'.split(' ');
 const GEN_SYL2 = '영 월 마 화 련 심 해 극 령 운 사 명'.split(' ');
 const GEN_SUF = { 마: ['교', '마교', '신교'], 암: ['회', '문', '교'], 사: ['방', '채', '련'], 정: ['문', '파', '검문'], 중: ['궁', '문'], 관: ['위'] };
 
@@ -156,7 +156,8 @@ const MINOR = { 성: [['무관', '정'], ['검문', '정'], ['도문', '정'], [
 function spawnMinor(ctx, year) {
   const id = freeSpot(ctx, ['성', '진', '산', '물']); if (!id) return;
   const p = P(id), [suf, t] = MINOR[p.t][Math.floor(ctx.R() * MINOR[p.t].length)];
-  const n = p.n.slice(0, 2) + suf;
+  const SA = G.LOCAL_WORDS_SA || ['흑풍', '혈랑', '흑사', '귀검', '독사', '광풍', '칠살', '흑룡'];
+  const n = (t === '사' ? SA[Math.floor(ctx.R() * SA.length)] : p.n.slice(0, 2)) + suf; // 흑도 무리는 지명이 아니라 사나운 이름을 단다
   if (ctx.list.some(f => f.alive && f.n === n)) return;
   const def = { id: 'gen' + (ctx.list.length + 1), n, t, cat: '군소', rel: suf === '사' ? '불' : suf === '도관' ? '도' : '없음', prestige: 1, size: 60, at: id };
   const f = newFaction(ctx, def, year); f.generated = true; ctx.F[f.id] = f; ctx.list.push(f); f.rels = {};

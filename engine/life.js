@@ -1776,6 +1776,8 @@ function* sagaYear(P) {
     if (n.alive && c.mirror) { n.realm = P.realm; n.g = COMMON_GRADE[P.realm]; n.sung = 7 + P.R() * 4; }
   }
   const ch = S.def.ch.find(c => c.id === S.chapter); if (!ch) return;
+  // 흑도의 이야기(산채의 아이)는 정파·관부에 몸을 담으면 끊긴다(2026-12-03 QA: 남궁세가 사람이 산채 약탈에 끌려 나갔다)
+  if (S.def.side === '사' && P.member && ['정', '관'].includes((facDef(P.member.fid) || {}).t)) { S.end = { n: '끊어진 산채의 연', s: `${facDef(P.member.fid).n}에 몸을 담은 뒤로 산채 사람들과는 길이 갈렸다.` }; return; }
   const win = ch.when.age || ch.when.gap || [0, 1], age = ch.when.gap ? P.age - S.lastAge : P.age;
   if (age < win[0] || (age < win[1] && P.R() >= 0.45)) return;
   if (S.def.civil && orgBound(P) && age < win[1] + 8) return; /* 산문에 묶인 몸에게 장사·고을 이야기는 산문을 나설 때까지 미룬다(2026-12-03 QA: 진산제자 수련 중 고향 가게를 열었다) */
@@ -6818,7 +6820,7 @@ function makeLocal(P, region, kind, at) {
   const K = G.LOCAL_KINDS[kind];
   const taken = new Set(Object.values(P.locals || {}).flat().map(x => x.n));
   let n = '';
-  for (let k = 0; k < 8 && (!n || taken.has(n)); k++) n = (kind === '의방' || kind === '상회') && P.R() < 0.5 ? `${pk(P, ['왕', '이', '장', '유', '진', '양', '조', '황', '주', '오', '서', '마', '한', '곽', '임'])}씨 ${pk(P, K.suf)}` : pk(P, G.LOCAL_WORDS) + pk(P, K.suf);
+  for (let k = 0; k < 8 && (!n || taken.has(n)); k++) n = (kind === '의방' || kind === '상회') && P.R() < 0.5 ? `${pk(P, ['왕', '이', '장', '유', '진', '양', '조', '황', '주', '오', '서', '마', '한', '곽', '임'])}씨 ${pk(P, K.suf)}` : pk(P, K.t === '사' && G.LOCAL_WORDS_SA ? G.LOCAL_WORDS_SA : G.LOCAL_WORDS.filter(w => !/흑|혈/.test(w))) + pk(P, K.suf);
   const f = nearBigFac(P, at, x => x.t === K.t || (K.t === '중' && x.t !== '마'));
   const bid = placeBacker(P, at), bk = bid ? facDef(bid) : nearBigFac(P, at, x => x.t === '사');
   const fill16 = s => s.replace(/\{f\}/g, f ? f.n : '이름난 문파').replace(/\{backer\}/g, bk ? bk.n : '고을 토호');
