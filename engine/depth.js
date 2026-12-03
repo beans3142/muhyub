@@ -456,7 +456,7 @@ function* compSlot(P, mo) {
     const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '함께 가겠다는 사람', month: mo, who: c, text, options: [['함께 간다', '싸움에서 등을 맡긴다. 위험도 함께 진다', 'fore'], ['이번에는 혼자 간다', '서운해할 것이다', 'fore']] };
     say(P, text, 'bond', mo);
     if (ch === 0) { P.comp = c.id; say(P, `${J(c.name, '과와')} 길을 함께 나섰다.`, 'ok', mo); }
-    else { c.bond -= 3; say(P, `${J(c.name, '은는')} 고개를 끄덕였지만 서운한 기색을 감추지 못했다.`, 'muted', mo); }
+    else { c.bond -= 3; say(P, `이번에는 혼자 가겠다고 했다. ${J(c.name, '은는')} 고개를 끄덕였지만 서운한 기색을 감추지 못했다.`, 'muted', mo); }
     return;
   }
   const rel = relOf(c), r = P.R();

@@ -232,6 +232,8 @@ const WEAKER = (P, n) => (n.realm || 0) < P.realm || ((n.realm || 0) === P.realm
 TI.seniorAsk = function* (P, n, who) {
   const i = I(), J = i.J, m = n.tk || (n.tk = { c: {}, top: null }), tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain';
   if (m.yielded) return false;
+  // 같은 사람이 해마다 같은 지적을 되풀이하지 않게: 세 해에 한 번
+  if (m.askY > P.year - 3) return false; m.askY = P.year;
   const T = ['손목이 뜬다', '왼발이 반 박자 늦다', '허리가 높다', '초식 중간에 숨이 끊긴다', '눈이 칼끝만 쫓는다'][Math.floor(P.R() * 5)];
   const knows = (n.realm || 0) >= P.realm - 1 && who === '스승';
   const lead = who === '스승'
@@ -242,7 +244,7 @@ TI.seniorAsk = function* (P, n, who) {
   i.say(P, lead, 'bond'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
   if (ch === 0) {
     n.bond = (n.bond || 0) + 3;
-    i.say(P, pk(P, who === '스승' ? ['"예." 고개를 숙였다. 스승이 짚은 자리를 백 번 다시 그었다. 넘어선 뒤에도 스승은 스승이다.', '묵묵히 들었다. 스승의 손이 떨리는 것이 보였다. 늙으셨다.'] : ['"예, 사형." 그렇게만 답했다. 굳이 드러낼 까닭이 없었다.', '듣는 척하고 넘겼다. 사제 하나가 나를 이상하다는 듯 보았다.']), 'muted');
+    i.say(P, pk(P, who === '스승' ? ['"예." 고개를 숙였다. 스승이 짚은 자리를 백 번 다시 그었다. 넘어선 뒤에도 스승은 스승이다.', '묵묵히 들었다. 스승의 손이 떨리는 것이 보였다. 늙으셨다.'] : [`"예${/^(사형|사저|사숙|사백|대사형|대사저)$/.test(who) ? ', ' + who : ''}." 그렇게만 답했다. 굳이 드러낼 까닭이 없었다.`, '듣는 척하고 넘겼다. 사제 하나가 나를 이상하다는 듯 보았다.']), 'muted');
     return true;
   }
   if (ch === 1) {

@@ -401,7 +401,9 @@ E.bondYear = function* (P) {
     for (const r of b.rels) if (FOLLOW.includes(r) && b.relY[r] == null) b.relY[r] = P.year;
   }
   // 맺은 지 1~4년, 아직 후속이 없던 인연 하나
-  const cand = P.bonds.filter(b => b.alive && !b.captive && FOLLOW.some(r => b.rels.includes(r) && b.relY[r] < P.year && b.relY[r] >= P.year - 4 && !(b.fu || {})[r]));
+  // 동네 사람(옆집 아이·대장간·주막·약방·골목대장)은 어린 날 동안 골목 사건이 맡는다. 일곱 살 동무가 문파에 들었다는 편지가 오지 않게
+  const NEIGH = /옆집 아이|대장간 영감|주막 아주머니|약방 할아버지|골목대장/;
+  const cand = P.bonds.filter(b => b.alive && !b.captive && !(P.age < 15 && NEIGH.test(b.role || '')) && FOLLOW.some(r => b.rels.includes(r) && b.relY[r] < P.year && b.relY[r] >= P.year - 4 && !(b.fu || {})[r]));
   if (!cand.length || P.R() >= 0.55) return;
   const b = pk2(P, cand), r = FOLLOW.find(x => b.rels.includes(x) && !(b.fu || {})[x] && b.relY[x] < P.year);
   if (!r) return;
@@ -445,7 +447,7 @@ E.bondYear = function* (P) {
   if (r === '의형제') { b.bond += 8; say(P, fresh(P, 'sworn', [`의형제 ${J(b.name, '이가')} 처음 얻은 녹봉으로 술을 샀다. 결의하던 날 이야기로 밤을 새웠다.`, `의형제 ${J(b.name, '이가')} 원수의 이름을 알려 달라 했다. 네 원수는 내 원수라 했다.`, `의형제 ${J(b.name, '이가')} 낳은 아이의 이름을 지어 달라 했다.`]), 'bond', P.month); return; }
   // 은인·은혜 입은 이
   b.bond += 6;
-  say(P, r === '은인' ? `은인 ${J(b.name, '이가')} 지나는 길에 들러 안부를 물었다. 그때 그 일은 잊으라 했지만 잊을 수 없었다.` : `전에 도와준 ${J(b.name, '이가')} 떡 한 시루를 지고 찾아왔다. 이 고을에 일이 있으면 자기를 부르라 했다.`, 'bond', P.month);
+  say(P, r === '은인' && NEIGH.test(b.role || '') ? `어릴 적 동네의 ${J(b.name, '이가')} 장에 나왔다가 들러 안부를 물었다. 아직도 나를 꼬맹이 적 이름으로 불렀다.` : r === '은인' ? `은인 ${J(b.name, '이가')} 지나는 길에 들러 안부를 물었다. 그때 그 일은 잊으라 했지만 잊을 수 없었다.` : `전에 도와준 ${J(b.name, '이가')} 떡 한 시루를 지고 찾아왔다. 이 고을에 일이 있으면 자기를 부르라 했다.`, 'bond', P.month);
 };
 
 // ---------- 6 본업 ----------
