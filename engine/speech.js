@@ -214,6 +214,7 @@ function deInf(x) {
 }
 function parse(w, q) {
   if (!w || !isH(lastCh(w))) return null;
+  if (/^(우와+|와+|오+|어+|에이|흥|쳇|칫|아이고|어이쿠|어머|세상에|허|허허|하하|호호|헤헤|흐흐|에헤|저런|이런|맙소사|옳지|좋아|됐다|그래|네|예|응|어휴|휴|으악|아야|앗|엥|헉|쉿|음|흠|글쎄)$/.test(w)) return null;
   let m;
   const C = (noun, mood, reg) => (noun ? { cop: true, noun, mood, reg } : null);
   // 이다(이름씨 + 이다)
