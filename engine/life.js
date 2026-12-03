@@ -2583,6 +2583,8 @@ function* runTpl(P, t, month, extra = {}) {
     npc = known || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, civilTpl(t) ? { band: [0, 0] } : {}));
     // 어린 날 옆집 아이는 커서 만나면 어릴 적 동무다
     if (npc && npc.role === '옆집 아이' && P.age >= 15) npc.role = '어릴 적 동무';
+    /* 영물은 짐승이다. 사람 이름과 말씨를 붙이지 않는다(2026-12-04 QA: 수호 영물 「태숙결」이 커서 뭐가 되고 싶으냐고 물었다) */
+    if (npc && !known && /영물/.test(t.who.r)) Object.assign(npc, { name: pk(P, ['흰 여우', '외뿔 산양', '검은 구렁이', '늙은 원숭이']), beast: true, org: null, fid: null, role: '영물' });
     // 소문으로 먼저 이름이 난 사람이면 그 이름을 그대로 쓴다(소문 속 이름과 칼을 맞댄 사람이 달라지지 않게)
     if (npc && !known && extra.npcName) npc.name = extra.npcName;
     // 숙적의 그림자(9-28): 소속이 있으면 싸움 상대가 숙적·적대 세력 사람일 때가 있다
@@ -2705,7 +2707,8 @@ function* runTpl(P, t, month, extra = {}) {
     (P.fxNotes || (P.fxNotes = [])).push({ judge: true, k: '판정', v: c.c === '싸움' ? `싸움 · ${stage}` : statN ? `${statN} 판정 · ${stage}` : '판정 없이 정해짐', good }); }
   let eff = stage === '대성공' ? (c.ok || []).concat(c.crit || []) : stage === '성공' ? c.ok || [] : stage === '실패' ? c.bad || [] : (c.bad || []).concat(c.fum || []);
   if (ov && ov.fx) eff = ov.fx.slice(); if (ov && ov.plus) eff = eff.concat(ov.plus);
-  if (stage === '대성공' || stage === '성공') eff = eff.concat(gradeBonus(P, t, c, stage, eff, npc));
+  const passed = c.c === '없음' && !(c.ok || []).length; /* 지나친 선택: 판정이 없어도 「성공」으로 잡히지만 얻은 것도 겪은 것도 없다 */
+  if ((stage === '대성공' || stage === '성공') && !passed) eff = eff.concat(gradeBonus(P, t, c, stage, eff, npc));
   if (margin != null && !(ov && ov.fx)) eff = gradeEff(P, eff, c, stage, margin);
   if (allyNpc) { yield* applyFx(P, eff.filter(e => /^bond/.test(e)), allyNpc, t); eff = eff.filter(e => !/^bond/.test(e)); }
   yield* applyFx(P, eff, npc, t);
@@ -2714,11 +2717,11 @@ function* runTpl(P, t, month, extra = {}) {
   if (LIFE.D && P.alive) yield* LIFE.D.afterTpl(P, t, c, stage, npc, month);
   if ((t.id === 'lf_parent_death' || t.id === 'ms_master_dies') && npc) { npc.alive = false; npc.died = P.year; if (t.id === 'lf_parent_death' && P.house && !P.house.split && P.house.w >= 10) inheritHouse(P, npc); }
   // 반전(7단계 3-5)
-  if (P.alive && P._twPre) {
+  if (P.alive && P._twPre && !passed) { /* 지나친 일에는 반전이 붙지 않는다(2026-12-04 QA: 열매를 지나쳤는데 먹고 중독됐다) */
     const tws = t.tw.map(n => [n, G.EVENT_TWISTS[n]]).filter(([k, x]) => x && x.when.includes(stage) && !(npc && (npc.age || 30) < 25 && ['개방 장로', '숨은 고수'].includes(k))); // 아이·젊은이가 장로나 숨은 고수일 수는 없다
     if (tws.length) { const [n, x] = pk(P, tws); say(P, fill(x.s, npc ? npc.name : '그', at), 'big', month); P.fxWhy = n; yield* applyFx(P, x.eff, npc, t); P.fxWhy = null; }
   }
-  if (t.src === '기연') { if (LIFE.T) LIFE.T.kiyonReveal(P); P.kiyon++; addAch(P, '기연'); if (P.kiyon >= 3) addAch(P, '세 번의 기연'); }
+  if (t.src === '기연' && !passed) { if (LIFE.T) LIFE.T.kiyonReveal(P); P.kiyon++; addAch(P, '기연'); if (P.kiyon >= 3) addAch(P, '세 번의 기연'); }
   if (npc && P.bonds.includes(npc)) { npc.log.push(`${P.age}세 · ${t.n}`); npc.met = P.year; know(P, npc); }
 }
 // 결과는 둘로 갈리지 않는다: 문턱을 얼마나 넘었는지(margin)에 따라 얻는 양과 확률이 오르내리고, 실패해도 건지는 것이 있고, 간신히 이기면 대가가 따른다
@@ -3051,7 +3054,7 @@ function* pathEvents(P) {
   const og = P.origin;
   // 가업 거들기
   if (P.age === 10 && P.lot && (P.lot.k === '산채' || P.lot.k === '노비')) { say(P, P.lot.k === '산채' ? '산채의 잡일을 맡았다. 물을 긷고 말을 먹이고 칼을 닦았다.' : '주인댁의 잡일을 맡았다. 새벽부터 물을 긷고 마당을 쓸었다.'); return; }
-  if (P.age === 10 && P.flags.homeCareer && !P.career && parentHere(P, 'any')) { P.skill[P.flags.homeCareer] = Math.max(30, P.skill[P.flags.homeCareer] || 0); say(P, `부모의 ${careerDef(P.flags.homeCareer).n} 일을 거들기 시작했다.`); return; }
+  if (P.age === 10 && P.flags.homeCareer && !P.career && !P.member && !P.captivity && parentHere(P, 'any')) { P.skill[P.flags.homeCareer] = Math.max(30, P.skill[P.flags.homeCareer] || 0); say(P, `부모의 ${careerDef(P.flags.homeCareer).n} 일을 거들기 시작했다.`); return; }
   if (P.age === 10 && P.flags.memoryArt && !P.flags.memoryUsed) { P.flags.memoryUsed = 1; say(P, '꿈에서 본 초식이 손에 익는다. 전생의 기억인가.', 'big'); learn(P, P.flags.memoryArt, '꿈결에 떠올려 익히기 시작했다'); if (!heartArt(P)) learn(P, pk(P, LIFE.FREE_HEART), '함께 떠올렸다'); }
   // 성인식과 진로
   if (P.age === 15 && !P.flags.path && P.lot && P.lot.k !== '채주') {
@@ -3103,7 +3106,7 @@ function* pathEvents(P) {
       if (l.length) join(P, pk(P, l).id, '연줄을 타고 '); else { P.flags.ronin = true; say(P, '뒷골목 패거리에 끼었다.'); giveArt(P, '삼류', null, '패거리에게 배웠다'); }
       P.align -= 15;
     }
-    if (!P.career && P.flags.homeCareer && act !== 'monk') setCareer(P, P.flags.homeCareer, '틈틈이 ');
+    if (!P.career && P.flags.homeCareer && act !== 'monk' && !P.member) setCareer(P, P.flags.homeCareer, '틈틈이 '); /* 사문·흑점에 든 몸은 소작을 겸하지 않는다(2026-12-04 QA) */
     return;
   }
   // 문파 밖 무공 길: 무공이 없는 청년에게 떠돌이 스승
