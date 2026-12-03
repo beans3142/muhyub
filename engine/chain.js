@@ -125,8 +125,8 @@ function* runStep(P, S, D, st, mo) {
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
   if (!P.alive) { P.chain = null; return; }
   let out = (ok ? c.ok : c.bad) || {};
-  if (!ok && S._retreat) out = Object.assign({}, out, { t: c.retreatT || '싸움을 접고 물러났다.', fx: (out.fx || []).filter(e => !/^hurt|^death|^die/.test(e)) }); /* 몸을 뺐으면 진 싸움의 상처를 또 얹지 않는다 */ S._retreat = 0; // 내가 물러난 것을 저쪽에 밀린 것으로 적지 않는다
-  if (out.t) i.say(P, fillS(P, S, out.t), ok ? 'ok' : 'ng', mo);
+  if (!ok && S._retreat) out = Object.assign({}, out, { t: c.retreatT || '싸움을 접고 물러났다.', fx: (out.fx || []).filter(e => !/^hurt|^death|^die/.test(e)) }); /* 몸을 뺐으면 진 싸움의 상처를 또 얹지 않는다 */ S._wasRetreat = !ok && !!S._retreat; S._retreat = 0; // 내가 물러난 것을 저쪽에 밀린 것으로 적지 않는다
+  if (out.t && !(S._wasRetreat && !c.retreatT && out.t === '싸움을 접고 물러났다.')) i.say(P, fillS(P, S, out.t), ok ? 'ok' : 'ng', mo); /* 무리 싸움에서 이미 물러난 줄을 찍었으면 같은 말을 다시 하지 않는다 */
   if (out.set) Object.assign(S.v, typeof out.set === 'function' ? out.set(P, S) : out.set);
   if (out.run) out.run(P, S, i, ok);
   P.fxWhy = `「${D.n}」에서`; P._od = 0;

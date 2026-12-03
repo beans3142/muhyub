@@ -1162,7 +1162,7 @@ function join(P, fid, how, rank = 0, disc, kind) {
   let cls = LIFE.T && ['sect', 'clan'].includes(f.lad) && !['객경', '속가', '고용'].includes(P.member.kind) ? LIFE.T.assessClass(P, f) : null;
   // 입문하면 삼대제자 단체 수련부터. 심사에서 빼어났던 아이는 장로의 눈에 들었다는 흔적만 남고, 친전제자는 나중에 따로 거두어진다
   const eyed = cls === '갑' && f.lad === 'sect'; if (eyed) { cls = '을'; P.member.noticed = true; }
-  if (cls) { P.member.cls = cls; say(P, [`입문 심사에서 ${LIFE.T.CLASS_NAME[cls]}에 들었다.`, eyed && '시험장 위 정자에서 장로 하나가 내 이름을 물었다고 했다.'].filter(Boolean).join(' '), eyed ? 'big' : 'muted'); }
+  if (cls) { P.member.cls = cls; say(P, [cls === '갑' ? `입문 심사에서 ${LIFE.T.CLASS_NAME[cls]}에 들었다.` : `입문 심사 끝에 ${cls === '을' ? '당주 문하' : '외문'}에 배정되었다.`, eyed && '시험장 위 정자에서 장로 하나가 내 이름을 물었다고 했다.'].filter(Boolean).join(' '), eyed ? 'big' : 'muted'); }
   const direct = cls === '갑' && P.age < 25, mid = cls === '을';
   if ((!relPeople(P, ['스승']).length || direct) && ['sect', 'clan', 'demon', 'beggar'].includes(f.lad) && kind !== '객경') {
     const pr = f.prestige || 1;
@@ -7091,6 +7091,7 @@ function leadOf(P, L) {
 function localize(P, npc) {
   const role = npc.role || '';
   if (/아이|또래|소년|소녀|꼬마|동무/.test(role) || P.age < 14) return npc;
+  if (/[일이삼]대제자|사문|사숙|사형|사저|사부|문하|반 교두/.test(role)) return npc; // 사문 안의 사람을 동네 무관 사람으로 바꾸지 않는다(2026-12-03 QA: 공동파 제자의 반 점검에 금룡무관 교두)
   const ls = localsOf(P).filter(L => L.alive);
   for (const L of ls) { const K = G.LOCAL_KINDS[L.kind]; if (K.leadRe.test(role) && (K.role.test(role) || role.includes(K.lead))) { const ld = leadOf(P, L); if (ld.met16) P16(P).reuse++; ld.met16 = true; return ld; } }
   const L = ls.find(x => G.LOCAL_KINDS[x.kind].role.test(role));
