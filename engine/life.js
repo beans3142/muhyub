@@ -5043,7 +5043,8 @@ function seatUp(P, n, r) {
   if (r === 6) {
     let line = `${n.role}의 자리에 있다`;
     if (!/장문|가주|태상|호법|맹주|교주|련주|천마/.test(n.role || '')) {
-      if (n.org && typeof n.org === 'string') { const t = n.age >= 55 ? '태상장로' : '장문인'; n.role = `${n.org} ${t}`; line = `${n.org}의 ${J(t, '이가')} 되었다`; }
+      // 이름 있는 문파의 장문 자리는 세계가 정한다. 아는 사람이 화경에 올라도 장문인을 갈아 치우지 않는다(2026-12-03 QA: 사형이 열일곱에 형산파 장문인이 되어 세계의 장문과 어긋났다)
+      if (n.org && typeof n.org === 'string') { const big = n.fid && facDef(n.fid), t = n.age >= 55 ? '태상장로' : big ? (n.age >= 35 ? '장로' : null) : n.age >= 30 ? '장문인' : null; if (t) { n.role = `${n.org} ${t}`; line = `${n.org}의 ${J(t, '이가')} 되었다`; } else line = `${n.org}에서 장로들도 함부로 대하지 못하는 이름이 되었다`; }
       else { const clan = P.R() < 0.4, org = n.name[0] + (clan ? '가' : pk(P, ['검문', '도문', '권문', '장문'])), t = clan ? '가주' : '장문인'; n.org = org; n.role = `${org} ${t}`; n.seat = { org, y: P.year }; line = `「${org}」${J(org, '을를').slice(org.length)} ${clan ? '일으켜' : '세워'} ${J(t, '이가')} 되었다`; }
     }
     n.fame = Math.max(n.fame || 0, 1e5);
@@ -5195,6 +5196,7 @@ function sectPeers(P) {
   const sexR = () => P.R() < 0.35 ? 'f' : 'm';
   // 문파의 어른: 장문인(가주)과 최고수. 대개 장문인이 곧 최고수지만, 가장 강한 사람이 따로 있는 곳도 있다
   const head = mk(`${f.n} ${HEAD}`, 55 + Math.floor(P.R() * 20), 'head', '사문 어른', { bond: 5 });
+  { const wl = P.world && P.world.F && P.world.F[f.id] && P.world.F[f.id].leader; if (wl && wl.name) { head.name = wl.name; if (wl.age) head.age = Math.max(40, wl.age + (P.year - wl.from)); } }  /* 세계가 기록한 장문과 같은 사람이다 */
   const top = P.R() < 0.4 ? mk(`${f.n} ${clan ? '태상가주' : '태상장로'}`, 70 + Math.floor(P.R() * 25), 'top', '사문 어른', { bond: 0, tal: 1.2 }) : null;
   if (top) { top.realm = Math.max(top.realm, head.realm); top.g = COMMON_GRADE[top.realm]; top.stage = 2; head.stage = Math.min(head.stage || 0, 1); }
   say(P, [

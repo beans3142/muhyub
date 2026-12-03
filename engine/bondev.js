@@ -469,7 +469,7 @@ function* payoffBack(P, f) {
   const text = `${f.who ? `지난해 ${f.who}에게 돈을 쥐여 주고 끝낸 일이 있다. ` : '지난해 돈으로 덮은 일이 있다. '}그 소문이 돌았다. "저 사람은 겁을 주면 돈을 낸다더라." 오늘 ${J(big.name, '이가')} 졸개들을 데리고 찾아왔다. "듣자 하니 인심이 후하다지? 이번엔 ${i.money(v)}이다."`;
   yield* ask(P, '돌아온 돈 냄새', text, big, [
     { t: `또 낸다 (${i.money(v)})`, need: P => P.wealth >= v, go: function* (P, n) { P.wealth -= v; P.flags.payoff = { y: P.year, who: n.name }; say(P, '돈을 냈다. 졸개들이 낄낄거리며 돌아갔다. 내년에도 올 것이다.', 'ng'); yield* fx(P, ['fame-10'], n); } },
-    { t: '이번엔 칼로 답한다', h: '싸움', go: function* (P, n) { const r = yield* i.fightAsk(P, n, '돈 냄새를 맡은 자', { why: '돈으로 덮은 일이 소문이 되어 돌아왔다' }); if (!P.alive) return; if (r && r.win) { say(P, '우두머리가 쓰러지자 졸개들이 흩어졌다. 그 뒤로 내게 돈을 달라는 사람은 없었다. 처음부터 이랬어야 했다.', 'ok'); yield* fx(P, ['fame+15'], n); } } },
+    { t: '이번엔 칼로 답한다', h: '싸움', go: function* (P, n) { const r = yield* i.fightAsk(P, n, '돈 냄새를 맡은 자', { why: '돈으로 덮은 일이 소문이 되어 돌아온 것' }); if (!P.alive) return; if (r && r.win) { say(P, '우두머리가 쓰러지자 졸개들이 흩어졌다. 그 뒤로 내게 돈을 달라는 사람은 없었다. 처음부터 이랬어야 했다.', 'ok'); yield* fx(P, ['fame+15'], n); } } },
     { t: '관아에 고발한다', h: '학식', go: function* (P, n) { if (ok(P, '학식', 45)) { say(P, '지난번 일까지 적어 관아에 올렸다. 포졸들이 패거리를 잡아갔다. 번거로웠지만 깨끗했다.', 'ok'); yield* fx(P, ['fame+5', 'merit+2'], n); } else { say(P, '관아는 뒷돈을 받고 고발장을 덮었다. 패거리가 그 사실을 알고 더 기세등등해졌다.', 'ng'); P.flags.payoff = { y: P.year, who: n.name }; } } },
   ]);
 }
