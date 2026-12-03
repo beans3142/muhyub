@@ -146,6 +146,7 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
     assert.match(bg('fushun', '객잔에 들어서니'), /^inn2?$/, '객잔 글이면 객잔 안');
     assert.match(bg('fushun', '한밤 객잔'), /^inn2?_night$/, '객잔 밤');
     assert.equal(bg('beijing', '관아에 끌려가'), 'yamen', '관아');
+    assert.equal(bg('fushun', '도관에 들러'), 'daoguan', '도관은 도교 사원');
     assert.equal(bg('fushun', '장원급제 소식'), 'village2', '장원급제는 장원이 아니다');
     assert.equal(bg('beihai', '마을이 불타고 약탈이'), 'snow_war', '눈벌판 전쟁판');
     assert.equal(bg('fushun', '전장에 나섰다'), 'battlefield', '전장 글이면 싸움터');
