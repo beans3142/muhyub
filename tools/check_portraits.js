@@ -146,7 +146,9 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
     assert.equal(bg('fushun', '한밤 객잔'), 'inn_night', '객잔 밤');
     assert.equal(bg('beijing', '관아에 끌려가'), 'yamen', '관아');
     assert.equal(bg('fushun', '장원급제 소식'), 'village', '장원급제는 장원이 아니다');
-    assert.equal(bg('beihai', '마을이 불타고 약탈이'), 'battlefield', '전쟁판이 없는 곳은 싸움터');
+    assert.equal(bg('beihai', '마을이 불타고 약탈이'), 'snow_war', '눈벌판 전쟁판');
+    assert.equal(bg('fushun', '전장에 나섰다'), 'battlefield', '전장 글이면 싸움터');
+    assert.equal(bg('fushun', '한밤 전장'), 'battlefield_night', '싸움터 밤');
     assert.equal(bg('fushun', '불타는 객잔'), 'inn', '실내 장면은 전쟁이어도 그 자리');
   }
 }

@@ -617,7 +617,7 @@ function bgOf(P, cur) {
   if (sc) k = sc[0];
   const war = (P.chain && P.chain.id === 'war') || BG_WAR.test(txt), night = BG_NIGHT.test(txt);
   if (war && BG_FILES.has(k + '_war')) return k + '_war';
-  if (war && !sc && BG_FILES.has('battlefield')) return 'battlefield';
+  if (war && !sc && BG_FILES.has('battlefield')) return night && BG_FILES.has('battlefield_night') ? 'battlefield_night' : 'battlefield';
   if (night && BG_FILES.has(k + '_night')) return k + '_night';
   return BG_FILES.has(k) ? k : null;
 }
