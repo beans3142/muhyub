@@ -105,6 +105,7 @@ function* crossroad(P, x, v) {
 // ---------- 3. 갈림목 효과 ----------
 const LADS_OK = ['sect', 'clan', 'bandit', 'demon', 'info', 'assassin', 'beggar', 'escort', 'guard', 'shadow'];
 function seek(P, side) {
+  if (P.force) return; // 내 세력을 이끄는 사람은 남의 문하에 객으로 들지 않는다
   const { facDef, say, check, hasTrait, join, guestRealm, ladderOf, pk } = I();
   const me = G.PLACES2[P.place];
   const pool = G.FACTIONS.filter(f => LIFE.facDef && G.PLACES2[f.at] && (side === '표국' ? f.lad === 'escort' : f.t === side && LADS_OK.includes(f.lad) && f.lad !== 'escort') && !(P.member && P.member.fid === f.id) && (!P.world || (P.world.F[f.id] && P.world.F[f.id].alive)) && (!f.from || f.from[0] <= P.year) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex));

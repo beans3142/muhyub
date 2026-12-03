@@ -96,9 +96,10 @@ function* exileYear(P) {
     if (i.stageOf(P.fame) < 2 && P.realm < 5) return;
     const el = i.makeNpc(P, `${f.n} 장로`, [0, 0], { fac: f, gen: 'elder' }); el.org = f.n; el.fid = f.id;
     const ch = yield* ask(P, '찾아온 장로', `${J2(el.name)} 찾아왔다. ${f.n}의 장로다. 내 이름이 강호에 퍼진 뒤였다. "그때 사문이 성급했소. 장문인께서 다시 이름을 올리자 하시오."`, [
-      ['사문으로 돌아간다', '객경으로'], ['사과만 받는다', ''], ['돌려보낸다', ''],
+      P.force ? ['서로 오가며 지내기로 한다', '돌아가지는 않는다'] : ['사문으로 돌아간다', '객경으로'], ['사과만 받는다', ''], ['돌려보낸다', ''],
     ], el);
-    if (ch === 0 && !P.member) { healed(P, f, `${f.n}의 명부에 내 이름이 다시 올랐다. 산문을 오르는 계단이 쫓겨나던 날보다 짧게 느껴졌다.`); i.join(P, f.id, '다시 ', Math.min(3, i.ladderOf(f).length - 2), null, '객경'); }
+    if (ch === 0 && P.force) healed(P, f, '내게는 이끌 ' + i.J(P.force.name, '이가') + ' 있다. 돌아가는 대신 ' + i.J(f.n, '과와') + ' 서로 사람을 보내 오가기로 했다. 쫓겨난 자에게 옛 사문의 사자가 드나드는 것을 보고 강호가 수군댔다.'); // 내 세력을 이끄는 사람은 옛 사문의 객경으로 들어가지 않는다
+    else if (ch === 0 && !P.member) { healed(P, f, `${f.n}의 명부에 내 이름이 다시 올랐다. 산문을 오르는 계단이 쫓겨나던 날보다 짧게 느껴졌다.`); i.join(P, f.id, '다시 ', Math.min(3, i.ladderOf(f).length - 2), null, '객경'); }
     else if (ch <= 1) healed(P, f, `장로의 사과를 받았다. 돌아가지는 않았다. 그날의 일은 이제 지나간 일이다.`);
     else { healed(P, f, `장로를 돌려보냈다. 사문이 먼저 찾아왔다는 것으로 충분했다.`); i.addFame(P, 800); }
   }

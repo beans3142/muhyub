@@ -4177,7 +4177,7 @@ function foundForce(P, kind, name) {
   P.force = { name, kind, home: P.place, men, avg: Math.max(1, P.realm - 2), since: P.year };
   P.men = 0;
   if (P.member) { say(P, `${J(facDef(P.member.fid).n, '을를')} 나왔다.`, 'act', P.month); P.member = null; }
-  say(P, `<b>${name}</b>${J(name, '을를').slice(-1)} 세웠다. ${atText(P)}에 현판이 걸렸다. 따르는 사람 ${men}명.`, 'act', P.month);
+  say(P, `<b>${name}</b>${J(name, '을를').slice(-1)} 세웠다. ${atText(P)}에 ${['산채', '방회', '살막'].includes(kind) ? '깃발이 올랐다' : kind === '상단' ? '간판이 걸렸다' : '현판이 걸렸다'}. 따르는 사람 ${men}명.`, 'act', P.month);
   P.events.push(`${P.age}세에 ${J(name, '을를')} 세웠다`);
   addAch(P, kind === '문파' ? '개파' : '세력을 세우다');
   if (P.world && G.WORLDSIM.addFaction) { const t = kind === '교단' ? '마' : kind === '산채' ? '사' : kind === '상단' ? '중' : P.align < -20 ? '사' : '정'; P.force.wid = G.WORLDSIM.addFaction(P.world, { n: name, t, at: P.place, prestige: 1, size: men }, P.year); }
