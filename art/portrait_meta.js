@@ -1552,6 +1552,86 @@ window.PORTRAIT_META = {
   "age": 46,
   "sex": "m"
  },
+ "B14_s2": {
+  "age": 27,
+  "sex": "f",
+  "pal": "civ"
+ },
+ "B09_s2": {
+  "age": 22,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "B01_s2": {
+  "age": 22,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "B01_s4": {
+  "age": 66,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "B07_s3": {
+  "age": 46,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "B13_s2": {
+  "age": 24,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "B28_s3": {
+  "age": 46,
+  "sex": "f",
+  "pal": "civ"
+ },
+ "B02_s4": {
+  "age": 66,
+  "sex": "f",
+  "pal": "civ"
+ },
+ "B11_s3": {
+  "age": 46,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "B05_s2": {
+  "age": 23,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "B05_s4": {
+  "age": 64,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "B15_s2": {
+  "age": 23,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "C22m_2": {
+  "age": 26,
+  "sex": "m",
+  "pal": "monk"
+ },
+ "C22m_3": {
+  "age": 22,
+  "sex": "m",
+  "pal": "monk"
+ },
+ "C29_s4": {
+  "age": 63,
+  "sex": "m",
+  "pal": "civ"
+ },
+ "D07_s4": {
+  "age": 66,
+  "sex": "m",
+  "pal": "civ"
+ },
  "P_fbA_3_ma": {
   "age": 45,
   "sex": "f"

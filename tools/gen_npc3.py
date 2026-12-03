@@ -38,6 +38,10 @@ KEY = ('IMPORTANT two-color rule for recoloring later: every robe, tunic, vest a
        'lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim '
        'unless stated. Boots and shoes dark grey. ')
 
+# Key colors for job pictures (pal 'civ' or 'monk'): ui/core.js paints each NPC's clothes from a palette list, so one picture
+# shows up in many cloth colors. Leather, straw, wood, metal and fur keep their own colors.
+KEY_JOB = (KEY + 'Leather, fur, straw, wood, metal, rope and baskets keep their natural colors; only the cloth garments follow the two key colors. ')
+
 OUTFIT = {
     'k': ('a child disciple (어린 제자) of an orthodox martial sect',
           'a short plain training tunic with crossed collar, cloth sash, trousers tied at the ankle, cloth shoes, holding a wooden practice sword'),
@@ -99,9 +103,12 @@ def rows():
                   'Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. ' + KEY)
         out.append({'id': pid, 'ko': f'정파 문파 {TIER_KO[tier]} {"여" if sex == "f" else "남"}' + (f' 얼굴{seen[k]}' if seen[k] > 1 else '') + ' · 키 색 무복(문파 색으로 칠함)',
                     'age': age, 'sex': 'female' if sex == 'f' else 'male', 'tier': tier, 'prompt': prompt})
-    for pid, sex, age, ko, desc in JOBS:
-        out.append({'id': pid, 'ko': ko, 'age': age, 'sex': 'female' if sex == 'f' else 'male',
-                    'prompt': HEAD + STYLE + PLAIN + f'Character ({"a woman" if sex == "f" else "a man"}): {desc}.'})
+    for pid, sex, age, ko, desc, *pal in JOBS:
+        row = {'id': pid, 'ko': ko, 'age': age, 'sex': 'female' if sex == 'f' else 'male',
+               'prompt': HEAD + STYLE + PLAIN + f'Character ({"a woman" if sex == "f" else "a man"}): {desc}.' + (' ' + KEY_JOB if pal else '')}
+        if pal:
+            row['pal'] = pal[0]
+        out.append(row)
     return out
 
 
@@ -128,6 +135,23 @@ JOBS = [
     ('E05', 'm', 48, '하오문 장로 남', 'an elder of the Haomen (하오문), the guild of innkeepers, waiters, porters and informants, a man, 48: small and wiry, a sharp ratty face, a thin drooping mustache, darting clever eyes, a cloth head wrap; a modest grey servant-style jacket over a surprisingly fine dark silk inner robe, an abacus and a bundle of folded notes at the belt; leaning forward as if sharing a secret'),
     ('E06', 'm', 31, '포두 남 청년', 'a young head constable (포두) of a county office, a man, 31: sturdy and quick, a square tanned face, a short stiff mustache, hard watchful eyes; a black-and-red constable uniform with a broad leather belt and a tasselled constable badge, a black flat-topped constable hat, an iron chain coiled at the hip and a saber in hand'),
     ('E06_s3', 'm', 46, '포두 남 중년', 'a veteran head constable (포두) of a county office, a man, 46: heavy and thick-necked, a pockmarked weathered face, a bristly greying beard, one drooping eyelid from an old cut; the same black-and-red constable uniform let out at the belly, a tasselled constable badge, a black flat-topped constable hat, an iron chain coiled at the hip, one hand on the saber hilt'),
+    # third batch (2026-12-03): age versions of job pictures that most NPCs of that job do not fit, drawn in key colors
+    ('B14_s2', 'f', 27, '주막·객잔 여 청년', 'a young tavern keeper woman, 27: sturdy and quick, a round plain face with a few freckles, a gap between the front teeth, hair tied up in a cloth kerchief; a cloth jacket with sleeves tied back, a long skirt, a cloth apron, a wine jar on her hip and a ladle in the other hand', 'civ'),
+    ('B09_s2', 'm', 22, '대장장이 남 청년', 'a young blacksmith apprentice, 22: tall and bony but with thick forearms, a long face smudged with soot, singed short hair under a sweatband, a burn mark on one hand; a sleeveless cloth tunic, trousers tied at the ankle, a scorched leather apron, heavy leather gloves, a pair of tongs in hand', 'civ'),
+    ('B01_s2', 'm', 22, '농부 남 청년', 'a young farmer, 22: lean and sun-browned, a long plain face, crooked nose, short scruffy hair tied with a cloth strip, a straw hat hanging on the back; a short cloth work jacket, trousers rolled up to the knee, bare muddy feet, a hoe over one shoulder', 'civ'),
+    ('B01_s4', 'm', 66, '농부 남 노년', 'an old farmer, 66: small and bent, a deeply sunburnt wrinkled face, a wispy white chin beard, a few teeth missing, a cloth tied around the head; a faded cloth jacket and rolled trousers, straw sandals, leaning on a long-handled hoe, a straw rain cape over the shoulders', 'civ'),
+    ('B07_s3', 'm', 46, '약초꾼·약방 남 중년', 'a middle-aged herbalist who keeps a small medicine shop, 46: thin and neat, a long calm face, a short black beard, a cloth headband; a cloth robe with sleeves tied back, a cloth apron with herb stains, a basket of dried roots on his back, a small brass scale in one hand', 'civ'),
+    ('B13_s2', 'm', 24, '숙수·객잔 남 청년', 'a young cook, 24: chubby and red-faced from the stove, a round face, small eyes, a sweat-stained cloth cap; a cloth work jacket, a long cloth apron, trousers tied at the ankle, a big kitchen cleaver in one hand and a towel over the shoulder', 'civ'),
+    ('B28_s3', 'f', 46, '의원 여 중년', 'a middle-aged woman physician, 46: lean and upright, a long plain face, fine lines at the eyes, greying hair in a tight knot with a wooden pin; a plain long cloth robe with sleeves tied back, a cloth apron, a wooden medicine box on a strap, an acupuncture needle case in one hand', 'civ'),
+    ('B02_s4', 'f', 66, '농부 여 노년', 'an old farm woman, 66: short and stooped, a round wrinkled face, a few teeth missing, thin grey hair under a headscarf; a cloth work jacket, a long skirt hitched up, an apron, a basket of vegetables on her hip and a small sickle in hand', 'civ'),
+    ('B11_s3', 'm', 46, '상인 남 중년', 'a middle-aged shopkeeper merchant, 46: plump and soft, a round face, a thin long mustache, small shrewd eyes, a cloth cap; a long cloth robe with a vest over it, a cloth sash with a coin purse, an abacus in one hand and a ledger under the arm', 'civ'),
+    ('B05_s2', 'm', 23, '사냥꾼 남 청년', 'a young hunter, 23: wiry and quick, a narrow sunburnt face, a scar on the chin, sharp eyes, hair tied back with a leather thong; a short cloth tunic under a fur vest, trousers with leg wraps, a short bow on the back, a quiver, two pheasants hanging from the belt', 'civ'),
+    ('B05_s4', 'm', 64, '사냥꾼 남 노년', 'an old hunter, 64: lean and hard, a weathered hawk-like face, one milky eye, a short grey beard, a fur cap; a cloth tunic under a worn fur vest, trousers with leg wraps, a long old bow on the back, a skinning knife at the belt, leaning on a spear', 'civ'),
+    ('B15_s2', 'm', 23, '장인 남 청년', 'a young carpenter apprentice, 23: skinny with big hands, a long face, sleepy eyes, wood shavings in his messy hair, a cloth headband; a short cloth work jacket, trousers tied at the ankle, a leather tool belt, a saw over the shoulder and a wooden mallet in hand', 'civ'),
+    ('C22m_2', 'm', 26, '탁발승 남 청년', 'a young wandering mendicant monk (탁발승), 26: thin and travel-worn, a shaved head with stubble growing back, a long sunburnt face, dusty feet; a monk robe and a patched outer kasaya draped over one shoulder, a cloth belt, straw sandals, a wide conical bamboo hat on the back, a wooden alms bowl in one hand and prayer beads in the other', 'monk'),
+    ('C22m_3', 'm', 22, '무승 수련승 남 청년', 'a young warrior-monk trainee, 22: stocky and broad, a shaved head, a square plain face with a flattened nose, bruised knuckles; a short monk training robe with the sleeves tied back, a cloth belt, trousers tied at the ankle, cloth shoes, a long wooden staff held across the body', 'monk'),
+    ('C29_s4', 'm', 63, '표두 남 노년', 'an old retired chief escort of an escort agency, 63: still broad but grey, a weathered square face, a short white beard, a scar across one eyebrow; a cloth robe under a worn leather armored vest with an escort agency badge, a cloth sash, an iron rod in hand', 'civ'),
+    ('D07_s4', 'm', 66, '무관 관주 남 노년', 'an old owner of a small town martial school, 66: thickset but softened with age, a square face, a bushy white beard, white topknot, loud laugh lines; a cloth training jacket with the sleeves rolled up, a wide cloth sash, loose trousers, a wooden training staff, arms folded', 'civ'),
 ]
 
 

@@ -333,11 +333,19 @@ const ROLE_F = /(아주머니|아낙|할머니|노파|할미|처녀|아가씨|�
 const roleSex = n => { const r = (n && n.role) || ''; return ROLE_F.test(r) && n.sex !== 'f' ? Object.assign({}, n, { sex: 'f' }) : ROLE_M.test(r) && n.sex === 'f' ? Object.assign({}, n, { sex: 'm' }) : n; };
 const withFid = (n, P) => n && !n.fid && P && P.member && P.member.fid && PEER_ROLE.test(n.role || '') ? Object.assign({}, n, { fid: P.member.fid }) : n;
 // 문파 NPC 키 색 무복(K_sect_…)은 얼굴·머리·피부를 고른 뒤 맨 앞에 그 문파 색 팔레트를 붙인다(SECT_PAL, 없으면 흰 옷에 남색)
+// 키 색으로 그린 직업 그림(PORTRAIT_META.pal: civ 평민 옷, monk 승복)은 사람마다 옷 색을 골라 칠한다. 같은 그림이 여러 색으로 나온다
+const KEY_PALS = { civ: ['c_hemp', 'c_brown', 'c_indigo', 'c_slate', 'c_olive', 'c_rust', 'c_teal', 'e_civ', 'e_poor'], monk: ['m_grey', 'm_ochre', 'm_brown'] };
+const keyPal = (v, salt) => {
+  const [b, rest] = String(v).split('~'), g = window.PORTRAIT_META && PORTRAIT_META[b] && KEY_PALS[PORTRAIT_META[b].pal];
+  if (!g) return v;
+  const keep = (rest ? rest.split('+') : []).filter(t => !/^(v[123]|t[12])$/.test(t));
+  return b + '~' + [g[hashStr(String(salt) + '|pal') % g.length], ...keep].join('+');
+};
 function npcFace(n, P) {
   n = withFid(roleSex(n), P);
   const id = npcFace0(n, P); if (!id || id[0] === 'N' || id[0] === 'M') return id;
   const v = variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, roleWb(n.role || ''), n.name || n.role));
-  if (!/^K_sect/.test(v)) return v;
+  if (!/^K_sect/.test(v)) return keyPal(v, n.name || n.role);
   const f = n.fid && L.facDef(n.fid), pal = (f && SECT_PAL[f.id]) || 'jeong', [b, rest] = v.split('~');
   return b + '~' + pal + (rest ? '+' + rest : '');
 }
@@ -514,6 +522,11 @@ const PAL = {
   k_ma: [[0.60, 0.10, 0.35], [0.98, 0.90, 0.80]], k_sa: [[0.60, 0.15, 0.45], [0.78, 0.50, 0.70]], k_gwan: [[0.99, 0.90, 0.95], [0.60, 0.15, 0.40]],
   k_fang: [[0.60, 0.06, 1.50], [0.62, 0.60, 0.60]], k_gis: [[0.78, 0.35, 1.20], [0.85, 0.60, 0.60]],
   e_poor: [[0.09, 0.28, 1.05], [0.08, 0.22, 0.85]], e_civ: [[0.63, 0.45, 0.70], [0.60, 0.12, 0.55]], e_mid: [[0.50, 0.70, 0.85], [0.10, 0.55, 0.75]],
+  // 키 색 직업 그림(KEY_PALS): 삼베·갈색·쪽빛·잿빛·국방색·녹슨 붉은빛·청록 평민 옷, 승복은 잿빛·황토·갈색
+  c_hemp: [[0.10, 0.35, 1.25], [0.08, 0.35, 0.80]], c_brown: [[0.07, 0.55, 0.80], [0.08, 0.30, 0.55]], c_indigo: [[0.63, 0.55, 0.70], [0.60, 0.12, 0.55]],
+  c_slate: [[0.58, 0.12, 0.85], [0.08, 0.30, 0.60]], c_olive: [[0.17, 0.45, 0.75], [0.08, 0.30, 0.55]], c_rust: [[0.03, 0.55, 0.80], [0.60, 0.12, 0.50]],
+  c_teal: [[0.48, 0.45, 0.70], [0.08, 0.30, 0.55]],
+  m_grey: [[0.60, 0.05, 0.95], [0.60, 0.05, 0.60]], m_ochre: [[0.10, 0.75, 1.05], [0.07, 0.55, 0.70]], m_brown: [[0.07, 0.45, 0.70], [0.60, 0.05, 0.65]],
 };
 // 키 색이 아닌 그림의 색 바리에이션: 한 색으로 칠한 옷의 색상 띠 [lo, hi]만 새 색상으로 돌린다.
 // [lo, hi, 새 색상, 채도 배율, 명도 배율, 최소 채도, 살색 보호]. 머리 쪽(위 17%)은 눈·입술 색이 바뀌지 않게 건드리지 않고,
