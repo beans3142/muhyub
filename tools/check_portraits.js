@@ -58,7 +58,10 @@ spec({ age: 45, sex: 'f', member: { fid: 'sado', rank: 7 } }, 'P_f2_x_leader_sad
 spec({ apt: { 풍모: 40 }, traits: [{ n: '경국지색' }] }, 'P_m3_2_civ', '경국지색 남자는 풍모 상 얼굴');
 spec({ age: 60, sex: 'f', apt: { 풍모: 40 }, traits: [{ n: '경국지색' }] }, 'P_f3_4_civ', '경국지색 예순 여자는 풍모 상 얼굴');
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }] }, 'P_fbE_3_civ~e_civ', '경국지색 마흔다섯 평민은 3단계 그림');
-spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'demon', rank: 2 } }, 'P_fbA_2_ma', '3단계 그림이 없으면 2단계 그림');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'demon', rank: 2 } }, 'P_fbA_3_ma', '경국지색 마흔다섯 마교는 35~54세 그림');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'huashan', rank: 2 } }, 'P_fbB_3_jeong~huashan', '경국지색 마흔다섯 정파도 문파 색');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'liushan', rank: 2 } }, 'P_fbG_3_gwan', '경국지색 마흔다섯 관부');
+spec({ age: 42, sex: 'f', traits: [{ n: '경국지색' }], career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_3_gisaeng', '경국지색 마흔둘 기녀(3단계는 색 바꾸지 않음)');
 // 경국지색 여자 16~34세: 처지마다 다른 여섯 미인(A 마교, B 정파, C 사파, G 관부, D 방사, E 평민, F 기녀)
 const BF = { sex: 'f', traits: [{ n: '경국지색' }] };
 spec({ ...BF }, 'P_fbE_2_civ~e_civ', '경국지색 평민');
@@ -79,7 +82,7 @@ spec({ ...BF, age: 12, origin: { wealth: 3 } }, 'P_f3_1_rich', '경국지색 부
 spec({ ...BF, age: 13, member: { fid: 'huashan', rank: 0 } }, 'P_fbK_1_kid~huashan', '경국지색 화산 어린 제자');
 spec({ ...BF, age: 13, member: { fid: 'demon', rank: 0 } }, 'P_fbK_1_kid~k_ma', '경국지색 마교 여자아이');
 spec({ ...BF, age: 12, origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbK_1_kid~k_gis', '경국지색 기루에서 난 여자아이');
-spec({ ...BF, seed: 10, wealth: 1500, origin: { wealth: 3 } }, 'P_fbE_3_rich', '경국지색 넉넉한 집은 비단옷(2단계 그림이 없으면 3단계)');
+spec({ ...BF, seed: 10, wealth: 1500, origin: { wealth: 3 } }, 'P_fbE_2_rich', '경국지색 넉넉한 집은 비단옷');
 spec({ ...BF, member: { fid: 'demon', rank: 10 } }, 'P_f2_x_leader_demon', '경국지색이어도 교주는 교주 그림');
 spec({ age: 12, apt: { 풍모: 30 }, traits: [{ n: '경국지색' }], origin: { wealth: 1 } }, 'P_m3_1_civ', '경국지색은 어려서부터 풍모 상 얼굴');
 assert.notEqual(pc({ member: { fid: 'demon', rank: 3 } }), 'P_m2_x_leader_demon', '평교도는 수장 그림이 아님');

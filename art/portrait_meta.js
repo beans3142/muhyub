@@ -1384,11 +1384,23 @@ window.PORTRAIT_META = {
   "age": 45,
   "sex": "m"
  },
+ "P_fbA_3_ma": {
+  "age": 45,
+  "sex": "f"
+ },
  "P_fbA_2_ma": {
   "age": 24,
   "sex": "f"
  },
+ "P_fbB_3_jeong": {
+  "age": 45,
+  "sex": "f"
+ },
  "P_fbB_2_jeong": {
+  "age": 24,
+  "sex": "f"
+ },
+ "P_fbC_2_sa": {
   "age": 24,
   "sex": "f"
  },
@@ -1396,8 +1408,20 @@ window.PORTRAIT_META = {
   "age": 45,
   "sex": "f"
  },
+ "P_fbD_2_fangshi": {
+  "age": 24,
+  "sex": "f"
+ },
  "P_fbD_3_fangshi": {
   "age": 45,
+  "sex": "f"
+ },
+ "P_fbE_2_civ": {
+  "age": 24,
+  "sex": "f"
+ },
+ "P_fbE_2_rich": {
+  "age": 24,
   "sex": "f"
  },
  "P_fbE_3_civ": {
@@ -1408,8 +1432,16 @@ window.PORTRAIT_META = {
   "age": 45,
   "sex": "f"
  },
+ "P_fbF_3_gisaeng": {
+  "age": 45,
+  "sex": "f"
+ },
  "P_fbF_2_gisaeng": {
   "age": 24,
+  "sex": "f"
+ },
+ "P_fbG_3_gwan": {
+  "age": 45,
   "sex": "f"
  },
  "P_fbG_2_gwan": {
