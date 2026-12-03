@@ -28,13 +28,6 @@
   "src": "beauty_B_jeong.png"
  },
  {
-  "id": "P_fbC_2_sa",
-  "ko": "주인공 여 경국지색 C(사파) · 사파 옷",
-  "age": 24,
-  "sex": "female",
-  "src": "beauty_C2_sa.png"
- },
- {
   "id": "P_fbC_3_sa",
   "ko": "주인공 여 경국지색 C(사파) · 사파 옷 · 35~54세",
   "age": 45,
@@ -42,11 +35,11 @@
   "src": "beauty_C3_sa.png"
  },
  {
-  "id": "P_fbD_2_fangshi",
-  "ko": "주인공 여 경국지색 D(방사) · 방사 옷",
+  "id": "P_fbC_2_sa",
+  "ko": "주인공 여 경국지색 C(사파) · 사파 옷",
   "age": 24,
   "sex": "female",
-  "src": "beauty_D2_fangshi.png"
+  "src": "beauty_C_sa.png"
  },
  {
   "id": "P_fbD_3_fangshi",
@@ -56,18 +49,11 @@
   "src": "beauty_D3_fangshi.png"
  },
  {
-  "id": "P_fbE_2_civ",
-  "ko": "주인공 여 경국지색 E(평민) · 평민 옷",
+  "id": "P_fbD_2_fangshi",
+  "ko": "주인공 여 경국지색 D(방사) · 방사 옷",
   "age": 24,
   "sex": "female",
-  "src": "beauty_E2_civ.png"
- },
- {
-  "id": "P_fbE_2_rich",
-  "ko": "주인공 여 경국지색 E(평민) · 부잣집 비단옷",
-  "age": 24,
-  "sex": "female",
-  "src": "beauty_E2_rich.png"
+  "src": "beauty_D_fangshi.png"
  },
  {
   "id": "P_fbE_3_civ",
@@ -82,6 +68,20 @@
   "age": 45,
   "sex": "female",
   "src": "beauty_E3_rich.png"
+ },
+ {
+  "id": "P_fbE_2_civ",
+  "ko": "주인공 여 경국지색 E(평민) · 평민 옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_E_civ.png"
+ },
+ {
+  "id": "P_fbE_2_rich",
+  "ko": "주인공 여 경국지색 E(평민) · 부잣집 비단옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_E_rich.png"
  },
  {
   "id": "P_fbF_3_gisaeng",
