@@ -15,7 +15,7 @@ const gain = (P, n, why) => I().gainTrait(P, n, why);
 const HALLS = [['집법당', '규율과 상벌'], ['전공당', '무공 교습'], ['약당', '영약과 치료'], ['외당', '바깥일과 살림'], ['장경각', '비급 관리']];
 // 자리와 성정의 궁합: 냉정·오만은 집법, 따뜻함은 교습, 수줍음은 서고, 놀림은 바깥일
 const FIT = { 집법당: { cold: 2, proud: 1, warm: -1, tease: -1 }, 전공당: { warm: 2, plain: 1, cold: -1, proud: 0 }, 약당: { shy: 1, warm: 1, plain: 1, proud: -1 }, 외당: { tease: 2, warm: 1, proud: 1, shy: -2 }, 장경각: { shy: 2, cold: 1, plain: 1, tease: -1 } };
-const fitOf = (hall, n) => ((FIT[hall] || {})[toneOf(n)] || 0) + ((n.realm || 0) >= 3 ? 1 : 0);
+const fitOf = (hall, n) => ((FIT[hall] || {})[toneOf(n)] || 0) + ((n.realm || 0) >= 3 ? 1 : 0) + (n.fitB || 0);
 const FIT_WORD = v => v >= 3 ? '자리에 꼭 맞는다' : v >= 2 ? '잘 맞는다' : v >= 1 ? '무난하다' : v >= 0 ? '조금 어긋난다' : '맞지 않는다';
 const TEMPER_W = { warm: '따뜻한', cold: '냉정한', proud: '자존심 센', shy: '수줍은', tease: '넉살 좋은', plain: '무던한' };
 
@@ -46,6 +46,7 @@ function teachQ(P, o) {
   q *= 1 + tsum(P, '교습') / 60;
   q += { 전체: 0.3, 일대: 0.15, 친전: 0.05 }[o.share] || 0;
   if (o.art) q += 0.15;
+  { const lib = byId(P, o.halls.장경각); if (lib) q += fitOf('장경각', lib) * 0.05; } // 장경각주가 맞으면 구결 정리가 낫다
   return q;
 }
 S.teachQ = teachQ;
@@ -92,9 +93,13 @@ S.year = function* (P) {
   if (!o.share || (P.created || []).length > (o.sharedN || 0)) l.push([share, 1.2]);
   l.push([teach, o.teach ? 0.3 : 2]);
   if (o.elders.filter(id => byId(P, id)).length >= 2 && !o.seen.faction) l.push([faction, 0.8]);
-  if (o.gen[1] > 0) l.push([mishap, 0.7]);
-  if (['일대', '전체'].includes(o.share) && people(P, o).some(n => (n.bond || 0) < 40) && !o.seen.betray) l.push([betray, 0.5]);
+  const law = byId(P, o.halls.집법당), lawF = law ? Math.max(-1, fitOf('집법당', law)) : -0.5; // 집법당이 맞으면 사고와 배신이 준다
+  if (o.gen[1] > 0) l.push([mishap, Math.max(0.2, 0.7 - lawF * 0.15)]);
+  const odd = HALLS.map(([h]) => [h, byId(P, o.halls[h])]).filter(([h, n]) => n && fitOf(h, n) < 0);
+  if (odd.length) l.push([function* (P, o) { yield* misfit(P, o, odd); }, 1.2]);
+  if (['일대', '전체'].includes(o.share) && people(P, o).some(n => (n.bond || 0) < 40) && !o.seen.betray) l.push([betray, Math.max(0.15, 0.5 - lawF * 0.1)]);
   l.push([challenge, 0.7]);
+  if (P.year - o.since >= 3) l.push([diplomacy, 0.9]); // 이웃 문파와의 외교
   if ((P.year - o.since) % 10 === 0 && P.year > o.since) l.push([anniversary, 4]);
   const pick = i.wpick(P, l, x => x[1]);
   yield* pick[0](P, o);
@@ -119,6 +124,56 @@ function seat(P, o, n, post) {
   if (!P.bonds.includes(n)) { i.meet(P, n, '문도'); n.bond = Math.max(n.bond || 0, 25); }
   else if (!n.rels.includes('문도') && !n.rels.includes('제자')) n.rels.push('문도');
   n.sectPost = post; n.title = `${sectName(P)}의 ${post === '장로' ? '장로' : post + '주'}`; n.org = sectName(P);
+}
+
+// ---------- 문파 외교(하면 좋을 것 12) ----------
+// 이웃 문파와 혼약, 교류 비무, 동맹, 견제. 정사가 같은 쪽과는 손잡기 쉽고, 다른 쪽과는 날이 선다
+function* diplomacy(P, o) {
+  const i = I(), side = i.sideOf(P), f = P.force;
+  const near = i.nearFactions(P, x => x.lad === 'sect' || x.lad === 'clan' || x.lad === 'gang', 260).filter(x => !(o.ties || {})[x.id]);
+  if (!near.length) return;
+  const g = pk(P, near), same = g.t === side || (side === '중' && g.t !== '마'), ties = o.ties || (o.ties = {});
+  const kind = same ? pk(P, ['marry', 'spar', 'ally']) : pk(P, ['spar', 'check', 'check']);
+  const dirs = o.direct.map(id => byId(P, id)).filter(n => n && (n.age || 14) >= 17);
+  if (kind === 'marry' && dirs.length) {
+    const d = pk(P, dirs);
+    yield* ask(P, '혼약 제의', `${g.n}에서 사람이 왔다. "${sectName(P)}의 ${J(d.name, '과와')} 저희 가주의 ${d.sex === 'f' ? '아들' : '딸'}을 맺어 두 집안의 정을 잇고 싶습니다." ${J(d.name, '이가')} 문 뒤에서 숨을 죽이고 있다.`, d, [
+      { t: '받아들인다', h: '두 문파가 혼맹을 맺는다', go: function* (P) { ties[g.id] = 'marry'; d.bond = (d.bond || 0) + (P.R() < 0.6 ? 8 : -6); (f.allies = f.allies || []).push({ k: '동맹', fid: g.id, n: g.n, y: P.year }); say(P, `혼례 날 두 문파의 깃발이 한 마당에 섰다. ${J(g.n, '과와')} 혼맹을 맺었다. ${J(d.name, '이가')} 가마에 오르기 전 내게 절을 올렸다.`, 'ok'); i.addFame(P, 20); i.addAch(P, '문파 동맹'); } },
+      { t: `${d.name}에게 먼저 묻는다`, go: function* (P) { const yes = P.R() < 0.5 + (toneOf(d) === 'warm' ? 0.2 : 0); if (yes) { ties[g.id] = 'marry'; (f.allies = f.allies || []).push({ k: '동맹', fid: g.id, n: g.n, y: P.year }); d.bond = (d.bond || 0) + 12; say(P, `${J(d.name, '이가')} 얼굴을 붉히며 고개를 끄덕였다. 혼맹이 맺어졌다. 제 뜻을 물어 준 것을 평생 고마워했다.`, 'ok'); i.addAch(P, '문파 동맹'); } else { ties[g.id] = 'cool'; d.bond = (d.bond || 0) + 10; say(P, `${J(d.name, '이가')} 고개를 저었다. 정중히 거절했다. ${g.n}의 사자는 서운한 얼굴로 돌아갔다.`, 'muted'); } } },
+      { t: '거절한다', go: function* (P) { ties[g.id] = 'cool'; say(P, `"아직 이르오." 사자는 예를 갖춰 물러갔지만 ${g.n}과의 사이는 한동안 서먹했다.`.replace(`${g.n}과의`, `${J(g.n, '과와')}의`), 'muted'); } },
+    ]);
+  } else if (kind === 'ally' || kind === 'marry') {
+    yield* ask(P, '동맹 제의', `${g.n}의 장로가 찾아왔다. "요즘 산 아래가 시끄럽습니다. 서로 등을 맡기면 어떻겠소." 함께 지키면 든든하지만, 그쪽 싸움에 끌려갈 수도 있다.`, null, [
+      { t: '동맹을 맺는다', go: function* (P) { ties[g.id] = 'ally'; (f.allies = f.allies || []).push({ k: '동맹', fid: g.id, n: g.n, y: P.year }); f.men += Math.round(f.men * 0.05); say(P, `${J(g.n, '과와')} 동맹을 맺었다. 동맹의 이름을 보고 찾아온 문도가 몇 늘었다.`, 'ok'); i.addAch(P, '문파 동맹'); } },
+      { t: '교류만 하자고 한다', go: function* (P) { ties[g.id] = 'friend'; o.gen[3] += 2; say(P, '해마다 서로의 제자들을 보내 배우게 하기로 했다. 칼은 섞되 운명은 섞지 않는다.', 'ok'); } },
+      { t: '거절한다', go: function* (P) { ties[g.id] = 'cool'; say(P, '정중히 거절했다. 우리 일은 우리가 한다.', 'muted'); } },
+    ]);
+  } else if (kind === 'spar') {
+    const champ = dirs[0];
+    yield* ask(P, '교류 비무', `${J(g.n, '이가')} 교류 비무를 청해 왔다. 양쪽 일대제자 셋씩 나와 겨룬다. ${same ? '서로 배우자는 자리다.' : '말은 교류지만 실은 서로의 칼을 재 보자는 자리다.'}`, champ || null, [
+      { t: '받아들인다', go: function* (P) { const w = P.R() < 0.4 + ((f.avg || 1) - 2) * 0.1 + (champ ? 0.1 : 0) + teachQ(P, o) * 0.1; ties[g.id] = same ? 'friend' : 'rival'; if (w) { i.addFame(P, 30); o.gen[2] += 3; say(P, `세 판 가운데 두 판을 이겼다.${champ ? ` 마지막 판의 ${J(champ.name, '이가')} 큰 박수를 받았다.` : ''} ${sectName(P)}의 이름을 듣고 입문하겠다는 아이들이 늘었다.`, 'ok'); if (champ) champ.bond = (champ.bond || 0) + 6; } else { say(P, `세 판을 다 졌다. 문도들이 고개를 들지 못했다. 그날 밤 연무장에 불이 꺼지지 않았다.`, 'ng'); f.avg = Math.min(P.realm, (f.avg || 1) + 0.05); } } },
+      { t: '때가 아니라며 미룬다', go: function* (P) { say(P, `${J(g.n, '이가')} 겁을 먹었다고 떠들었다. 문도들의 어깨가 처졌다.`, 'muted'); } },
+    ]);
+  } else {
+    yield* ask(P, '이웃의 견제', `${J(g.n, '이가')} ${sectName(P)}의 문도가 장터에서 행패를 부렸다는 소문을 퍼뜨린다. 우리 제자를 받던 마을 하나가 그쪽으로 돌아섰다. ${g.t === '마' ? '마도의 무리답게 뒤에서 칼을 간다.' : ''}`, null, [
+      { t: '사람을 보내 소문을 바로잡는다', h: '언변', go: function* (P) { if (i.check(P, '언변', 50).ok) { say(P, '마을 어른들을 모아 사실을 밝혔다. 소문을 퍼뜨린 쪽이 오히려 웃음거리가 되었다.', 'ok'); i.addFame(P, 15); ties[g.id] = 'rival'; } else { say(P, '말은 길었지만 사람들은 믿고 싶은 것을 믿었다.', 'ng'); f.men = Math.max(2, f.men - 3); ties[g.id] = 'rival'; } } },
+      { t: '산문 앞까지 찾아가 따진다', h: '위압', go: function* (P) { if (i.check(P, '위압', 55).ok) { say(P, `${g.n}의 산문 앞에서 이름을 걸고 섰다. 아무도 나오지 않았다. 그 뒤로 소문은 잦아들었다.`, 'ok'); i.addFame(P, 20); } else { say(P, '그쪽 장로가 나와 맞섰다. 말이 칼이 되기 직전에 물러났다. 원한이 하나 생겼다.', 'ng'); } ties[g.id] = 'feud'; } },
+      { t: '무시하고 우리 일을 한다', go: function* (P) { say(P, '대꾸하지 않았다. 몇 해 지나 소문은 저절로 사그라들었다. 다만 빠져나간 마을은 돌아오지 않았다.', 'muted'); f.men = Math.max(2, f.men - 2); ties[g.id] = 'cool'; } },
+    ]);
+  }
+}
+
+// ---------- 맞지 않는 자리(C1) ----------
+// 성정과 어긋난 당주는 그 당의 일을 꼬이게 한다. 갈아 앉히거나, 다독여 맞춰 가거나, 그대로 둔다
+const MISFIT = { 집법당: n => `집법당에서 벌이 들쭉날쭉하다는 말이 돈다. ${J(n.name, '은는')} 제자들을 다그치지 못하고, 다그칠 때는 엉뚱한 아이를 친다.`, 전공당: n => `전공당 아이들이 ${n.name} 앞에서 주눅이 들었다. 가르침은 맞는데 아무도 묻지를 않는다.`, 약당: n => `약당의 약재 장부가 맞지 않는다. ${J(n.name, '은는')} 약재상과 다투느라 솥을 비워 둔 날이 많다.`, 외당: n => `외당에 들어오는 돈이 줄었다. ${J(n.name, '은는')} 장사꾼들 앞에서 말이 막힌다고 한다.`, 장경각: n => `장경각 책이 제자리에 없다. ${J(n.name, '은는')} 책보다 연무장을 더 좋아한다.` };
+function* misfit(P, o, odd) {
+  const [hall, n] = pk(P, odd), i = I();
+  const text = `${MISFIT[hall](n)} ${voice(P, n)}`;
+  yield* ask(P, '맞지 않는 자리', text, n, [
+    { t: '다른 사람으로 갈아 앉힌다', h: '자리가 빈다. 당사자는 서운해한다', go: function* (P) { delete o.halls[hall]; n.sectPost = null; n.title = `${sectName(P)}의 문도`; n.bond = (n.bond || 0) - 8; say(P, `${J(n.name, '을를')} ${hall}주에서 내렸다. ${toneOf(n) === 'proud' ? `${J(n.name, '이가')} 이를 악물었다. "…알겠습니다."` : `${J(n.name, '이가')} 오히려 짐을 내려놓은 얼굴이었다.`} 자리는 맞는 사람을 기다린다.`, 'muted'); } },
+    { t: '불러서 그 당의 일을 함께 짚어 준다', h: '언변·용인', go: function* (P) { if (i.check(P, '언변', 50, tsum(P, '용인') / 2 + tsum(P, '통솔') / 3).ok) { n.fitB = (n.fitB || 0) + 2; n.bond = (n.bond || 0) + 6; say(P, `밤늦게까지 ${J(n.name, '과와')} ${hall}의 일을 하나하나 짚었다. 이튿날부터 ${J(n.name, '이가')} 자기 방식대로 일을 풀기 시작했다. 사람은 자리에 맞춰 자라기도 한다.`, 'ok'); } else { n.fitB = (n.fitB || 0) + 1; say(P, `이야기는 길었지만 ${J(n.name, '은는')} 고개만 끄덕였다. 그래도 조금은 나아졌다.`, 'muted'); } } },
+    { t: '그대로 맡겨 둔다', go: function* (P) { n.bond = (n.bond || 0) + 2; if (hall === '외당') P.wealth = Math.max(0, P.wealth - Math.max(1, P.force.men * 0.02)); o.gen[1] = Math.max(0, o.gen[1] - (hall === '전공당' ? 1 : 0)); say(P, `${J(n.name, '은는')} 믿어 준 것을 고마워했다. 다만 ${hall}의 일은 한동안 더 꼬였다.`, 'muted'); } },
+  ]);
 }
 // ---------- 당주 임명 ----------
 function* appoint(P, o) {
