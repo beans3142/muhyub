@@ -19,7 +19,7 @@ const KID = /아이|소년|소녀|꼬마|동자/;
 const BAD = /빚쟁이|고리대|사채|산적|도적|두목|채주|졸개|왈패|마두|살수|자객|흉적|마교|혈교|복면|습격|패거리|무뢰배|낭인 무리|추살|사냥꾼/;
 const IN = /사형|사저|사제|사매|동문|동기|동료|교두/;
 function regOf(P, n) {
-  const role = n.role || '', age = n.age || 30, rel = n.rels || [];
+  const role = n.role || '', age = LIFE.SP ? LIFE.SP.ageOf(n, P) : (n.age || 30), rel = n.rels || [];
   if (KID.test(role) || age < 15) return P.age < 15 ? 'kidpal' : 'kid';
   if (P.age < 15) return BAD.test(role) ? 'bad' : 'tokid';
   if (rel.some(r => ['벗', '의형제', '정인', '배우자'].includes(r)) && Math.abs(age - P.age) < 12) return 'close';
@@ -75,6 +75,8 @@ function sideP(P) { return P.flags.gongjeok ? '공적' : (I().sideOf(P) || '중'
 function enemyOf(P, n) { const a = sideN(n), b = sideP(P); return (a === '정' && (b === '마' || b === '공적')) || (a === '마' && b === '정'); }
 function mem(n) { const m = n.tk || (n.tk = { c: {}, top: null }); if (!m.c) m.c = {}; return m; }
 const pickV = (P, pair, plain) => (plain ? pair[1] : pair[0]);
+// 짝 대사 가운데 고를 쪽: 말씨 체계가 있으면 그 사이의 말단계로(해·해라·하게면 반말 쪽)
+const plainOf = (P, n, reg) => (LIFE.SP ? /^(hae|haera|hage)$/.test(LIFE.SP.rel(P, n).reg) : PLAIN.has(reg));
 // 경지 차이·편·명성·풍모·소속 가운데 하나를 덧붙인다(가장 무거운 것부터)
 function modClause(P, n, kind, plain) {
   const i = I(), gap = (n.realm || 0) - P.realm, a = sideN(n), b = sideP(P), look = (P.apt && P.apt.풍모) || 50, tone = toneOf(n);
@@ -131,7 +133,7 @@ LIFE.talk = function (P, n, kind = 'greet') {
   const reg = regOf(P, n), m = mem(n);
   const k2 = kind === 'foe' && reg === 'grudge' ? 'grudge' : kind;
   const pool = (kind === 'spar' ? SPAR : kind === 'foe' ? FOE : GREET)[reg] || GREET.peer;
-  const plain = PLAIN.has(reg), kidish = /^kid/.test(reg) || reg === 'tokid';
+  const plain = plainOf(P, n, reg), kidish = /^kid/.test(reg) || reg === 'tokid';
   const parts = [];
   const again = kidish ? '' : againClause(P, n, k2, plain);
   if (again) parts.push(again);
@@ -191,7 +193,7 @@ function afterCtx(P, n, win, spar, plain) {
 }
 LIFE.talkAfter = function (P, n, win, opts = {}) {
   if (!n || !n.name || n.alive === false) return '';
-  const m = mem(n), reg = regOf(P, n), plain = PLAIN.has(reg), tone = toneOf(n), enemy = enemyOf(P, n), spar = !!opts.spar;
+  const m = mem(n), reg = regOf(P, n), plain = plainOf(P, n, reg), tone = toneOf(n), enemy = enemyOf(P, n), spar = !!opts.spar;
   m.last = win ? 'me' : 'them'; m.wins = m.wins || [0, 0]; m.wins[win ? 0 : 1]++;
   if (/^kid/.test(reg) || reg === 'tokid' || reg === 'low') return '';
   let base;
