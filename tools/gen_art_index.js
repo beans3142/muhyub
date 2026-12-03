@@ -36,5 +36,8 @@ const ids = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/
 // 물건 그림(art/items/<id>.webp, tools/item_sheet.py)도 같은 파일에 적는다
 const itemDir = path.join(root, 'art', 'items');
 const items = fs.existsSync(itemDir) ? fs.readdirSync(itemDir).filter(f => /\.webp$/.test(f)).map(f => f.slice(0, -5)).sort() : [];
-fs.writeFileSync(path.join(root, 'art', 'fac_art.js'), '// 실제 파일을 기준으로 한 초상·물건 그림 목록. tools/gen_art_index.js가 만든다.\nwindow.FAC_ART = new Set(' + JSON.stringify(ids) + ');\nwindow.ITEM_FILES = new Set(' + JSON.stringify(items) + ');\n');
+// 장면 배경(art/bg/<장소>[_night|_war].webp, tools/bg_clean.py)도 적는다
+const bgDir = path.join(root, 'art', 'bg');
+const bgs = fs.existsSync(bgDir) ? fs.readdirSync(bgDir).filter(f => /\.webp$/.test(f)).map(f => f.slice(0, -5)).sort() : [];
+fs.writeFileSync(path.join(root, 'art', 'fac_art.js'), '// 실제 파일을 기준으로 한 초상·물건·배경 그림 목록. tools/gen_art_index.js가 만든다.\nwindow.FAC_ART = new Set(' + JSON.stringify(ids) + ');\nwindow.ITEM_FILES = new Set(' + JSON.stringify(items) + ');\nwindow.BG_FILES = new Set(' + JSON.stringify(bgs) + ');\n');
 console.log(`art/INDEX.md: ${made}/${total}`);

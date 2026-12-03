@@ -568,6 +568,39 @@ const itemArt = t => { if (!t || !window.ITEM_FILES) return null; for (const [re
 const GAIN_RE = /손에 넣|얻었|얻어|먹었|삼켰|샀다|받았|캐냈|캤다|건졌|주웠|챙겼|물려받|벼려 냈/;
 const logItemArt = t => { const id = itemArt(t); return id && (ITEM_BEAST.has(id) || GAIN_RE.test(t)) ? id : null; };
 const itemTag = (id, cls = 'itm') => id ? `<img class="${cls}" src="art/items/${id}.webp" alt="">` : '';
+// ---------- 장면 배경(art/bg/<장소>[_night|_war].webp, tools/bg_clean.py) ----------
+// 지금 있는 곳의 종류(data/places.js t)와 지역으로 배경을 고른다. 강남·호남·호북·복건·광동의 마을은 물가 마을(village_s).
+// 새외는 땅마다: 대막·서역 사막, 몽고 초원, 북해 눈벌판, 남만·천축 밀림, 서장 고원, 해동·동영 바닷가.
+// 밤: 지금 사건 글에 밤·달빛·야음 같은 말이 있으면. 전쟁: 전장 줄기(chain war)에 있거나 사건 글이 전쟁·습격·불탄 마을을 말하면.
+// 그 장소의 밤·전쟁 그림이 없으면 낮 그림을 쓴다
+const BG_SOUTH = new Set(['강남', '호남', '호북', '복건', '광동']);
+const BG_OUT = { 대막: 'desert', 서역: 'desert', 북해: 'snow', 남만: 'jungle', 천축: 'jungle', 서장: 'plateau', 해동: 'coast', 동영: 'coast' };
+const BG_NIGHT = /밤|달빛|달이 |야음|자정|한밤|어둠 속|횃불|등불 아래|별빛|야습|밤길/;
+const BG_WAR = /전쟁|전란|습격|불타|불길|약탈|공성|난리|피란|패잔병|불탄|잿더미/;
+function bgOf(P, cur) {
+  if (!window.BG_FILES || !BG_FILES.size) return null;
+  const p = window.PLACES2 && PLACES2[P.place];
+  let k = 'village';
+  if (p) {
+    if (p.t === '성') k = 'town';
+    else if (p.t === '산') k = 'mountain';
+    else if (p.t === '물') k = 'river';
+    else if (p.t === '관문') k = 'pass';
+    else if (p.t === '섬') k = 'coast';
+    else if (p.t === '특수') k = 'gorge';
+    else if (p.t === '새외') k = P.place === 'menggu' ? 'steppe' : BG_OUT[p.r] || 'village';
+    else k = BG_SOUTH.has(p.r) ? 'village_s' : 'village';
+  }
+  // 아직 없는 그림은 가까운 곳으로: 물가 마을은 마을, 초원은 사막, 눈벌판·고원·귀곡·밀림은 산
+  const NEAR = { village_s: 'village', steppe: 'desert', snow: 'mountain', plateau: 'mountain', gorge: 'mountain', jungle: 'mountain', coast: 'river', desert: 'pass' };
+  if (!BG_FILES.has(k) && NEAR[k]) k = NEAR[k];
+  if (!BG_FILES.has(k)) k = 'village';
+  const q = cur && (cur.q || cur.r), txt = q ? plain([q.ask, q.text, q.title, ...((q.lines || []).map(l => l.t))].filter(Boolean).join(' ')) : '';
+  const war = (P.chain && P.chain.id === 'war') || BG_WAR.test(txt), night = BG_NIGHT.test(txt);
+  if (war && BG_FILES.has(k + '_war')) return k + '_war';
+  if (night && BG_FILES.has(k + '_night')) return k + '_night';
+  return BG_FILES.has(k) ? k : null;
+}
 const palCache = new Map();
 // 하층민 옷: 색을 바꾼 옷 위에 때 층을 얹는다(얼룩진 큰 반점 + 옷자락 아래로 갈수록 더러움 + 잔 얼룩). 그림마다 같은 무늬가 나오게 고정 난수
 const DIRTY = new Set(['e_poor', 'k_poor']);
