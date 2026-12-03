@@ -239,9 +239,11 @@ function parse(w, q) {
   if (NOUN_END.test(w)) return null;
   const A = (stem, mood, reg, act, ext) => (stem ? Object.assign({ stem, mood, reg, act: !!act }, ext || {}) : null);
   // 합쇼
-  if ((m = w.match(/^(.+)습니(다|까)$/))) return A(m[1], m[2] === '까' ? 'q' : 'decl', 'hapsyo', false);
+  // 움직씨만 해라체에서 '-는다/-ㄴ다'가 된다. 그림씨(느리다·좋다)·지난 일(했)·겠은 바탕형 그대로
+  const actOf = st => !isAdj(st) && Tof(st) !== T_SS && !/겠$/.test(st);
+  if ((m = w.match(/^(.+)습니(다|까)$/))) return A(m[1], m[2] === '까' ? 'q' : 'decl', 'hapsyo', actOf(m[1]));
   if ((m = w.match(/^(.+)니(다|까)$/)) && Tof(m[1]) === T_B && VNW(setT(m[1], 0))) return C(setT(m[1], 0), m[2] === '까' ? 'q' : 'decl', 'hapsyo');
-  if ((m = w.match(/^(.+)니(다|까)$/)) && Tof(m[1]) === T_B) return A(restoreL(setT(m[1], 0)), m[2] === '까' ? 'q' : 'decl', 'hapsyo', true);
+  if ((m = w.match(/^(.+)니(다|까)$/)) && Tof(m[1]) === T_B) { const st = restoreL(setT(m[1], 0)); return A(st, m[2] === '까' ? 'q' : 'decl', 'hapsyo', actOf(st)); }
   const euStrip = (p, sfx) => { if (!p) return null; if (/우$/.test(p) && BIRR_RE.test(setT(p.slice(0, -1) + p.slice(-1), 0) + '') && false) return null; if (p.endsWith('으')) return p.slice(0, -1); if (p.endsWith('우') && BIRR_RE.test(setT(p.slice(0, -1), T_B) || '')) return setT(p.slice(0, -1), T_B); return LSTEM.has(setT(p, T_L)) && sfx ? setT(p, T_L) : p; };
   if ((m = w.match(/^(.+?)십시오$/))) return /^마$/.test(m[1]) || /\s마$/.test(m[1]) ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)시지요$/))) return /(^|\s)마$/.test(m[1]) || m[1] === '마' ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
@@ -269,8 +271,8 @@ function parse(w, q) {
   if ((m = w.match(/^(.+)(는데|은데|거든|던데)(요)?$/))) return { raw: m[1] + m[2], mood: 'tail', reg: m[3] ? 'haeyo' : 'hae', stem: m[1] };
   if (/(다오|이라오)$/.test(w)) return null; // 했다오: 그대로 둔다
   // 하오
-  if ((m = w.match(/^(.+)소$/)) && [1, 2, 5, 6, 7, 9, 10, 11, 15, 16, 17, 18, 19, 20, 22, 23, 25, 27].includes(Tof(m[1]))) return A(m[1], q ? 'q' : 'decl', 'hao', false);
-  if ((m = w.match(/^(.*하)오$/))) return A(m[1], q ? 'q' : 'decl', 'hao', true);
+  if ((m = w.match(/^(.+)소$/)) && [1, 2, 5, 6, 7, 9, 10, 11, 15, 16, 17, 18, 19, 20, 22, 23, 25, 27].includes(Tof(m[1]))) return A(m[1], q ? 'q' : 'decl', 'hao', actOf(m[1]));
+  if ((m = w.match(/^(.*하)오$/))) return A(m[1], q ? 'q' : 'decl', 'hao', actOf(m[1]));
   if ((m = w.match(/^(.+)오$/)) && Tof(m[1]) === 0 && !/이$/.test(m[1]) && !/^(어서|그러|이리|저리)$/.test(m[1])) return A(restoreL(m[1]), q ? 'q' : 'decl', 'hao', !isAdj(m[1]));
   // 하게(네)
   if ((m = w.match(/^(.+)네$/)) && !/(언니|누|오라버|어르|이)$/.test(m[1])) return A(m[1], 'ne', 'hae', false);
