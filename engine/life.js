@@ -2216,6 +2216,9 @@ function cond(P, s, npc) {
     if (!tok) return true;
     if (tok[0] === '!') return !cond(P, tok.slice(1), npc);
     if ((m = tok.match(/^career:(\w+)$/))) return P.career === m[1]; // 지금 하는 생업
+    if ((m = tok.match(/^pt:(.+)$/))) return m[1].split('|').includes((G.PLACES2[P.place] || {}).t || '진'); // 지금 있는 곳의 종류(성·진·산·물·관문·섬·새외·특수)
+    if ((m = tok.match(/^since:(\w+)>=(\d+)$/))) { const f = P.flags[m[1]]; return !f || P.year - (f.y ?? P.year) >= +m[2]; } // 표시(mark)가 붙은 지 몇 해
+    if ((m = tok.match(/^latey>=(\d+)$/))) return !P.flags.lateCareer || P.year - P.flags.lateCareer.y >= +m[1]; // 다 커서 생업을 바꾼 지 몇 해
     if ((m = tok.match(/^(근골|오성|심성|풍모|기연):(상|중|하)$/))) return aptLv(P, m[1]) === LV_WORD[m[2]];
     if ((m = tok.match(/^trait:(.+)$/))) return P.traits.some(x => x.n === m[1]);
     if ((m = tok.match(/^kin:(직계|방계)$/))) return !!P.member && P.member.kind === m[1];
