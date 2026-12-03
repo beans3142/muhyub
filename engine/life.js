@@ -1860,9 +1860,9 @@ function* storyFx(P, list, npc) {
     else { yield* applyFx(P, [e], npc); if (e === 'trait:역천의 단전') P.flags.crippled = false; }
   }
 }
-function* sagaYear(P) {
+function* sagaYear(P, now) {
   const S = P.saga; if (!S || S.end) return;
-  for (const [key, n] of Object.entries(S.cast)) {
+  if (!now) for (const [key, n] of Object.entries(S.cast)) {
     const c = S.def.cast[key];
     if (!P.bonds.includes(n)) n.age++;
     if (n.alive && c.grow && n.realm < (c.cap || 5) && P.R() < c.grow) { n.realm++; n.g = COMMON_GRADE[n.realm]; }
@@ -1872,7 +1872,7 @@ function* sagaYear(P) {
   // 흑도의 이야기(산채의 아이)는 정파·관부에 몸을 담으면 끊긴다(2026-12-03 QA: 남궁세가 사람이 산채 약탈에 끌려 나갔다)
   if (S.def.side === '사' && P.member && ['정', '관'].includes((facDef(P.member.fid) || {}).t)) { S.end = { n: '끊어진 산채의 연', s: `${facDef(P.member.fid).n}에 몸을 담은 뒤로 산채 사람들과는 길이 갈렸다.` }; return; }
   const win = ch.when.age || ch.when.gap || [0, 1], age = ch.when.gap ? P.age - S.lastAge : P.age;
-  if (age < win[0] || (age < win[1] && P.R() >= 0.45)) return;
+  if (!now && (age < win[0] || (age < win[1] && P.R() >= 0.45))) return;
   if (S.def.civil && orgBound(P) && age < win[1] + 8) return; /* 산문에 묶인 몸에게 장사·고을 이야기는 산문을 나설 때까지 미룬다(2026-12-03 QA: 진산제자 수련 중 고향 가게를 열었다) */
   if (ch.need && !ch.need(P, S)) { if (age < win[1]) return; if (ch.miss) { S.chapter = ch.miss; S.lastAge = P.age; return; } }
   const options = ch.ch.filter(c => (!c.need || c.need(P, S)) && (!c.fight || S.alive(c.fight)));
@@ -1901,6 +1901,8 @@ function* sagaYear(P) {
   if (!P.alive) return;
   if (c.end) { S.end = c.end[ok ? 0 : 1]; if (S.end.s) say(P, S.end.s, 'big'); }
   else { S.chapter = Array.isArray(c.go) ? c.go[ok ? 0 : 1] : c.go; if (!S.chapter) S.end = { n: '이야기의 끝', s: '' }; }
+  /* 「사흘 만에」처럼 앞 장에 바로 붙는 장은 해를 넘기지 않고 잇는다(2026-12-04 QA: 피의 밤 한 해 뒤에야 은인이 업어 갔다) */
+  const nx = !S.end && S.def.ch.find(x => x.id === S.chapter); if (nx && nx.when.now) yield* sagaYear(P, true);
 }
 
 // 겉말과 속사정은 따로 정한다. 감지는 실제 배치된 사람과 물건만 읽는다.
