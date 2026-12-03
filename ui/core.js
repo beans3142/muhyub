@@ -117,7 +117,9 @@ const civArt = (age, sex, wb) => `A${pad((age < 10 ? 0 : age < 16 ? 1 : age < 35
 const MED_FAC = new Set(['shenyi', 'yaowang', 'yijia']);
 const or_ = (id, alt) => hasArt(id) ? id : alt;
 // 승려: 남 제자 C22m(없으면 무승 C23), 여 고수·수장 C23f(없으면 비구니 C22). 도사: 남 수장 C24m, 여 제자·고수 C01f·C02f
-const MONK = (sex, t) => sex === 'm' ? (t === 0 ? or_('C22m', 'C23') : 'C23') : (t >= 1 ? or_('C23f', 'C22') : 'C22');
+// 쉰다섯 넘은 승려는 노승 그림(C24m·C24, 수장 그림이지만 늙은 스님은 이것뿐이다)
+// 나이를 알면 나이로 고른다: 서른다섯 아래는 젊은 승려(C22m·C22), 그 위는 무승·여승 고수(C23·C23f)
+const MONK = (sex, t, age) => { if (age != null) t = age < 35 ? 0 : 1; return age >= 55 ? (sex === 'm' ? or_('C24m', 'C23') : 'C24') : sex === 'm' ? (t === 0 ? or_('C22m', 'C23') : 'C23') : (t >= 1 ? or_('C23f', 'C22') : 'C22'); };
 const TAO_M = t => t >= 2 ? or_('C24m', 'C02') : t === 1 ? 'C02' : 'C01';
 const TAO_F = t => t >= 2 ? 'C24' : t === 1 ? or_('C02f', 'B32') : or_('C01f', 'B32');
 function famArt(f, tier, sex, age) {
@@ -126,7 +128,7 @@ function famArt(f, tier, sex, age) {
   // 동영·해동·북해빙궁은 새외 공용 그림(초원 기마병·서역 무희) 대신 전용 그림(D17~D22)
   const FOREIGN = { dongying: 'D17', dongyingro: 'D17', haidongp: 'D19', bingung: 'D21' }[f.id];
   if (FOREIGN) { const d = sex === 'm' ? FOREIGN : `D${pad(+FOREIGN.slice(1) + 1)}`; if (hasArt(d)) return d; }
-  if (f.rel === '불') return MONK(sex, tier);
+  if (f.rel === '불') return MONK(sex, tier, age);
   if (MED_FAC.has(f.id) && tier < 2) return careerArt('doctor', sex);
   if (f.lad === 'assassin') return catArt(5, tier, sex);
   if (f.lad === 'escort') return catArt(9, tier, sex);
@@ -341,10 +343,12 @@ function npcFaceCandidate(n, P) {
   if (/마교|마두|사교|혈교/.test(role)) return catArt(3, boss, sex);
   if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
   if (/지현|현령|현감|지부|지주부|태수|관아의 주인/.test(role)) return catArt(6, 2, sex);
-  if (/포쾌|포졸|관병|관리|금의위|관원|군관|아전/.test(role)) return catArt(6, boss, sex);
-  if (/스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|승$/.test(role)) return MONK(sex, boss || (age >= 35 ? 1 : 0));
+  if (/포쾌|포졸|포두|포교|관병|관리|금의위|관원|군관|아전/.test(role)) return catArt(6, /포두|포교/.test(role) ? Math.max(1, boss) : boss, sex);
+  if (/스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|승$/.test(role)) return MONK(sex, boss || (age >= 35 ? 1 : 0), age);
   if (/도사|도인|진인|도장/.test(role)) return sex === 'm' ? TAO_M(boss || (age >= 40 ? 1 : 0)) : TAO_F(boss);
   if (/왜구|낭인|새외|오랑캐/.test(role)) return catArt(8, boss, sex);
+  // 소속이 정해지지 않은 세가 사람(대회를 연 세가 가주, 소가주, 총관, 가문 원로)은 세가 그림(C04 제자·C05 고수·C06 가주)
+  if ((/세가|가문|명문가/.test(role) && /가주|총관|원로|장로|어른/.test(role)) || /소가주|총관/.test(role)) return catArt(1, /소가주/.test(role) ? 0 : /원로|장로|어른|총관/.test(role) ? 1 : 2, sex);
   // 무공 없는 노인은 경지가 있어도 노인 그림(무인 그림 묶음에는 노인이 없다)
   if (OLD_ROLE.test(role) && !/무사|검객|고수|도사|도인|승|장로/.test(role)) return civArt(age, sex, roleWb(role));
   const CR = { 약재상: 'merchant', 상인: 'merchant', 객잔: 'cook', 숙수: 'cook', 의원: 'doctor', 대장장이: 'smith', 사냥꾼: 'hunter', 어부: 'fisher', 농부: 'farm', 약초: 'herb', 기녀: 'artist', 악사: 'artist', 광대: 'troupe', 선비: 'scholar', 서생: 'scholar', 훈장: 'scholar', 도둑: 'thief', 풍수: 'geomancer', 장인: 'craft' };
@@ -366,12 +370,14 @@ function npcFaceCandidate(n, P) {
   if (RICH_ROLE.test(role) && !/무사|검객|고수/.test(role)) return civArt(age, sex, 2);
   // 소속 없는 무인은 이름으로 그림 하나를 고정해 고른다. 같은 그림이 줄줄이 겹치지 않게 한다
   const h = hashStr(n.name || role);
-  if (n.realm >= 2 || /무사|검객|고수|관주|사범|무인|협객/.test(role)) { const pool = MARTIAL_POOL.filter(id => artSex(id) === sex); return pool[h % pool.length]; }
+  // 소속 모르는 장로·호법은 표사·무관·클리셰 그림 말고 고수 그림에서 고른다
+  if (n.realm >= 2 || /무사|검객|고수|관주|사범|무인|협객|장로|호법/.test(role)) { const all = MARTIAL_POOL.filter(id => !(/장로|호법/.test(role) && /^(B3|D)/.test(id)) && hasArt(id) && (window.PORTRAIT_META && PORTRAIT_META[id] ? PORTRAIT_META[id].sex : artSex(id)) === sex), fit = all.filter(id => compatibleArt(id, age, sex)), pool = fit.length ? fit : all; return pool[h % pool.length]; }
   return civArt(age, sex, roleWb(role));
 }
 // 소속 없는 무인 그림: 표사·무관 사범·무림맹 순찰·노련한 표두처럼 어느 세력 복장도 아닌 그림만 쓴다
 // (전에는 세가 도련님·초원 기마병·서역 무희까지 섞여 길에서 만난 무인이 새외인으로 나왔다)
-const MARTIAL_POOL = ['B31', 'B32', 'C07', 'C08', 'C29', 'D01', 'D02', 'D05', 'D06'].filter(id => !/^D/.test(id) || hasArt(id));
+// 나이 단계마다 고를 수 있게 젊은 제자(C07·C28·C07f·C01f)와 늙은 고수(C02·C05·C02f·C05f)도 넣는다. 고를 때 나이·성별이 맞는 것만 쓴다
+const MARTIAL_POOL = ['B31', 'B32', 'C07', 'C08', 'C29', 'C28', 'C07f', 'C01f', 'C08f', 'C29f', 'C02', 'C05', 'C02f', 'C05f', 'D01', 'D02', 'D05', 'D06'];
 
 // 소속·직업보다 실제 그림의 나이 단계와 성별을 먼저 지킨다.
 function compatibleArt(id, age, sex) {
@@ -417,10 +423,12 @@ function npcFace0(n, P) {
   if (compatibleArt(id, age, sex)) return id;
   // 역할이 정한 그림(의원·훈장·표두 등)이 나이 한 단계만 어긋나면 그대로 쓴다. 평민 그림으로 바꾸면 직업이 사라진다
   const m0 = id && window.PORTRAIT_META && PORTRAIT_META[id];
-  if (m0 && hasArt(id) && m0.sex === sex && /^[BC]/.test(id) && Math.abs(faceStage(m0.age) - faceStage(age)) <= 1) return id;
+  // (무인 그림 C·표사 B31·무관 B32는 나이 맞는 다른 무인 그림이 많으니 봐주지 않는다)
+  if (m0 && hasArt(id) && m0.sex === sex && /^B/.test(id) && !/^B3[12]/.test(id) && Math.abs(faceStage(m0.age) - faceStage(age)) <= 1) return id;
   // 나이가 안 맞으면 같은 소속·같은 계열·무인 그림에서 나이와 성별이 맞는 것을 먼저 찾는다(무인이 범인 그림으로 떨어지지 않게)
   const role = n.role || '';
-  if (!civilFamily && (n.realm >= 1 || n.fid || /복면|자객|살수|무사|검객|고수|마두|채주|두목|장수|협객|낭인/.test(role))) {
+  // 관부·세가처럼 계열 그림(C)으로 정해진 사람도 나이가 안 맞으면 같은 계열의 다른 단을 먼저 찾는다(포두가 평민 그림으로 떨어지던 문제)
+  if (!civilFamily && (n.realm >= 1 || n.fid || /^C\d/.test(id || '') || /복면|자객|살수|무사|검객|고수|마두|채주|두목|장수|협객|낭인/.test(role))) {
     // 수장 그림(각 계열 3번째: C03 개방 방주, C09 무림맹 맹주 …)은 수장이 아닌 무인의 대체 후보에서 뺀다
     const leader = k => /^C\d\d/.test(k) && (+k.slice(1, 3)) % 3 === 0;
     const isBoss = /장문|가주|교주|방주|맹주|두목|채주|우두머리|수령|국주|문주/.test(role);
@@ -436,7 +444,7 @@ function npcFace0(n, P) {
     if (tiers[0].length) return tiers[0][hashStr(n.name || role) % tiers[0].length];
     // 역할이 정한 그림(승려·도사·자객 등)이 나이 한 단계만 어긋나면 다른 계열로 바꾸기보다 그대로 쓴다
     const m = id && window.PORTRAIT_META && PORTRAIT_META[id];
-    if (m && hasArt(id) && m.sex === sex && Math.abs(faceStage(m.age) - faceStage(age)) <= 1) return id;
+    if (m && hasArt(id) && m.sex === sex && /^C(2[2-4]|1[6-8])/.test(id) && Math.abs(faceStage(m.age) - faceStage(age)) <= 1) return id;
     const pool = tiers.slice(1).find(l => l.length);
     if (pool) return pool[hashStr(n.name || role) % pool.length];
   }
