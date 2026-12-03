@@ -4529,9 +4529,11 @@ function leadOffers(P) {
     P.leadUsed = P.leadUsed || {}; P.leadUsed[x.k] = P.year;
     const sk = check(P, '수읽기', 50, (P.knownBackers || []).length * 2 + (ladOf(P) === 'info' || ladOf(P) === 'beggar' ? 15 : 0));
     const at = P.year * 12 + P.month + 2 + Math.floor(P.R() * 6);
-    const via = pk(P, ['객잔 주인', '하오문 꼬마', '거지 아이들', '표국 쟁자수들', '찻집 노인들']);
+    // 거느린 사람이 있으면 수하를 풀고, 이름 높은 고수는 하오문·개방 분타에 맡긴다. 쟁자수에게 몇 냥 쥐여 주는 건 이름 없는 시절의 일이다
+    const men = myMen(P) >= 5, big = P.realm >= 5 || stageOf(P.fame) >= 3;
+    const via = men ? '수하들' : big ? pk(P, ['하오문 지부', '개방 분타']) : pk(P, ['객잔 주인', '하오문 꼬마', '거지 아이들', '표국 쟁자수들', '찻집 노인들']);
     P.leads.push({ k: x.k, at, good: sk.ok, crit: sk.crit, via, y: P.year, m: P.month, n: x.n, cost: x.cost });
-    say(P, `${via}에게 ${money(x.cost)}을 쥐여 주고 「${x.n}」${J(x.n, '을를').slice(x.n.length)} 알아봐 달라 했다.`, 'act', P.month);
+    say(P, men ? `수하들을 풀어 「${x.n}」${J(x.n, '을를').slice(x.n.length)} 알아보게 했다.` : `${via}에 사람을 보내 「${x.n}」${J(x.n, '을를').slice(x.n.length)} 알아봐 달라 했다.`.replace(/^(객잔 주인|하오문 꼬마|거지 아이들|표국 쟁자수들|찻집 노인들)에 사람을 보내/, `$1에게 ${money(x.cost)}을 쥐여 주고`), 'act', P.month);
   } }];
 }
 // 답만 듣고 끝나는 수소문(소식·뒷배·속사정·마음)
@@ -4550,7 +4552,7 @@ function* leadStep(P) {
   for (const L of due) {
     // 22단계: 맡긴 지 얼마나 됐고 누구에게 무엇을 맡겼는지 먼저 떠올린다
     const nm = L.n || (LEAD_KINDS.find(x => x.k === L.k) || {}).n;
-    const head = `${agoText(P, L.y || P.year, L.m)} ${L.via || '사람'}에게 맡긴 「${nm}」 수소문의 답이 왔다.`;
+    const head = `${agoText(P, L.y || P.year, L.m)} ${L.via || '사람'}${/지부|분타/.test(L.via || '') ? '에' : '에게'} 맡긴 「${nm}」 수소문의 답이 왔다.`;
     if (!L.good && P.R() < 0.6) { say(P, `${head} ${pk(P, ['헛소문뿐이었다. 돈만 날렸다.', '알아 온 것은 저잣거리에 이미 도는 말뿐이었다.', '확인해 보니 엉뚱한 사람 이야기였다.'])}`, 'muted', P.month); continue; }
     say(P, head + (L.crit ? ' 생각보다 깊은 데까지 알아 왔다.' : ''), 'recall', P.month);
     // 돈을 주고 맡긴 일의 답은 대화창으로 알린다(갈림길이 이어지는 종류는 그 갈림길이 알린다)

@@ -250,7 +250,7 @@ const DISC = [
       { t: '왜 조급한지 묻는다', h: '언변', go: function* (P, n) { if (ok(P, '언변', 40, stage(n) * 5)) { say(P, `"…고향 형이 산적에게 죽었습니다. 빨리 강해져야 합니다." 그날부터 제자의 수련을 둘로 나눴다. 하나는 칼, 하나는 마음.`, 'ok'); yield* fx(P, ['bond+12'], n); n.know = Math.min(5, (n.know || 1) + 1); } else { say(P, '"말해도 모르십니다." 제자가 입을 닫았다.', 'muted'); yield* fx(P, ['bond-2'], n); } } },
     ] },
   { k: 'proud', on: (P, n) => (n.realm || 0) >= 1, title: '제자의 첫 승',
-    s: (P, n) => `제자 ${J(n.name, '이가')} 처음으로 다른 문하 사람과 겨뤄 이겼다. 흙투성이로 달려와 외쳤다. ${voice(P, n)}`,
+    s: (P, n) => `제자 ${J(n.name, '이가')} 처음으로 다른 문하 사람과 겨뤄 이겼다. 흙투성이로 달려와 외쳤다. ${pk(P, ['"사부님! 이겼습니다! 가르쳐 주신 대로 했습니다!"', '"사부님, 제가… 제가 이겼습니다!"', '"보셨습니까, 사부님! 셋째 초식이 들어갔습니다!"'])}`,
     o: [
       { t: '크게 칭찬하고 술을 내린다', go: function* (P, n) { say(P, '처음으로 제자와 잔을 나눴다. 제자가 두 잔 만에 얼굴이 빨개져 울기 시작했다. "사부님이 처음으로 웃으셨습니다."', 'ok'); yield* fx(P, ['bond+10'], n); } },
       { t: '이긴 싸움의 허점을 짚어 준다', h: '이해', go: function* (P, n) { say(P, ok(P, '이해', 45) ? '세 번째 합에서 진 것이나 다름없었다는 것을 짚어 주었다. 제자가 얼굴을 붉히다 이내 고개를 끄덕였다. 다음 날 새벽 제일 먼저 연무장에 나와 있었다.' : '허점을 짚었지만 제자는 들뜬 마음에 듣지 않았다.', 'muted'); yield* fx(P, ['bond+5', 'grow:이해'], n); } },
@@ -626,7 +626,7 @@ const TRAVEL = [
     o: [
       { t: '그 이름을 받아들인다', go: function* (P, c) { const nm = c.duoEp = c.duoEp || pk(P, ['흑백쌍협', '쌍검협', '강호쌍웅', '쌍비객', '동심쌍협']); say(P, `사람들은 이제 우리를 「${nm}」이라 부른다. ${J(c.name, '이가')} 그 이름을 처음 들은 날 밤새 웃었다. "혼자였으면 못 얻었을 이름이다."`, 'big'); P.events && P.events.push(`${P.age}세에 ${J(c.name, '과와')} 함께 「${nm}」이라 불리게 되었다`); I().addAch && I().addAch(P, '쌍협'); yield* fx(P, ['fame+120', 'bond+15'], c); } },
     ] },
-  { k: 'over', rep: true, title: '먼저 넘은 벽', on: (P, c) => (c.lastSeenR != null && c.lastSeenR !== (c.realm || 0)) || (c.lastMyR != null && c.lastMyR !== P.realm),
+  { k: 'over', rep: true, title: '먼저 넘은 벽', on: (P, c) => ((c.lastSeenR != null && c.lastSeenR !== (c.realm || 0)) || (c.lastMyR != null && c.lastMyR !== P.realm)) && ((c.realm || 0) > (c.lastSeenR ?? 0) ? (c.realm || 0) > P.realm : P.realm > (c.realm || 0)), // 벽을 넘은 쪽이 실제로 앞섰을 때만(화경인 내게 '이류의 벽을 먼저 넘었다, 나는 아직이다'가 뜨던 일)
     s: (P, c) => (c.realm || 0) > (c.lastSeenR ?? 0) ? `${J(c.name, '이가')} 먼저 ${I().REALMS[c.realm]}의 벽을 넘었다. 나는 아직이다.` : `내가 먼저 ${I().REALMS[P.realm]}의 벽을 넘었다. ${J(c.name, '은는')} 아직이다.`,
     o: [
       { t: '진심으로 축하한다 / 손을 내민다', go: function* (P, c) { const tone = toneOf(c), mine = (c.realm || 0) <= (c.lastSeenR ?? 0); say(P, mine ? { warm: `${J(c.name, '이가')} 제 일처럼 기뻐했다. "다음은 나야. 기다려."`, proud: `${J(c.name, '이가')} 입술을 깨물었다. "…축하한다. 금방 따라간다." 그날 밤 혼자 연무장에 나갔다.`, cold: `${J(c.name, '이가')} 짧게 말했다. "잘됐다." 이튿날부터 수련 시간이 배로 늘었다.`, shy: `${J(c.name, '이가')} 작게 손뼉을 쳤다. "역시 너야."`, tease: `${J(c.name, '이가')} 내 등을 세게 쳤다. "이제 술값은 네 몫이다!"`, plain: `${J(c.name, '이가')} 웃었다. "축하한다. 나도 곧 간다."` }[tone] || '' : `내가 먼저 축하했다. ${J(c.name, '이가')} 쑥스럽게 웃었다. "네가 늘 앞에서 끌어 줘서다."`, 'ok'); if (mine) growTogether(P, c, 0.3); yield* fx(P, ['bond+6'], c); } },
