@@ -64,7 +64,7 @@ SC.duel = function* (P, n, opts, per) {
     const B = [['몰아친다', m >= 0 ? '이 기세면 끝낼 수 있을 것 같다' : '밀리는 중에 몰아치면 크게 다칠 것 같다', 'fore'], ['버티며 틈을 본다', '크게 무너지지는 않을 것 같다', 'fore']];
     if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', '마음이 버텨 주면 뒤집을 수도 있을 것 같다', 'fore']);
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
-    const b = yield { ask: title, text: `칼과 칼이 열 합을 넘었다. ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}`, who: n, options: B };
+    const b = yield { ask: title, text: `칼과 칼이 열 합을 넘었다. ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}`, who: n, options: B };
     const pb = (B[b] || B[1])[0]; i.say(P, `▸ ${pb}`, 'pick');
     if (pb === '몰아친다') { m += 0.4; if (m < 0 && P.R() < 0.3) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 무리하게 덤비다` }); }
     else if (pb === '버티며 틈을 본다') m += 0.15;
