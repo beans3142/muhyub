@@ -231,11 +231,16 @@ function card(P) {
 }
 // 귀머거리에게는 소리가 들리지 않는다: 서술의 '소리가 들렸다·귀를 기울였다'를 보이는 것·몸으로 느끼는 것으로 바꾼다(2026-12-03 특성 모순 스캔)
 function senseFix(P, t) {
-  if (typeof t !== 'string' || !P.traits || !P.traits.some(x => x.n === '귀머거리')) return t;
-  return t.replace(/(묻는|말하는|속삭이는|부르는|외치는|떠드는|소곤거리는|수군대는) 소리가 들렸다/g, '$1 입 모양이 보였다').replace(/(발)?소리가 들렸다/g, '기척이 느껴졌다').replace(/목소리가 들렸다/g, '기척이 느껴졌다').replace(/소리가 들린다/g, '기척이 느껴진다').replace(/소리에 귀를 기울였다/g, '울림을 살갗으로 느꼈다').replace(/귀를 기울였다/g, '눈을 떼지 않았다');
+  if (typeof t !== 'string' || !P.traits) return t;
+  if (P.traits.some(x => x.n === '귀머거리')) t = t.replace(/(이)?라는 소리가 들렸다/g, '$1라고 했다는 것을 나중에 알았다').replace(/(묻는|말하는|속삭이는|부르는|외치는|떠드는|소곤거리는|수군대는) 소리가 들렸다/g, '$1 입 모양이 보였다').replace(/(발)?소리가 들렸다/g, '기척이 느껴졌다').replace(/목소리가 들렸다/g, '기척이 느껴졌다').replace(/소리가 들린다/g, '기척이 느껴진다').replace(/소리에 귀를 기울였다/g, '울림을 살갗으로 느꼈다').replace(/귀를 기울였다/g, '눈을 떼지 않았다').replace(/소리를 들었다/g, '기척을 느꼈다');
+  // 맹인은 눈을 맞추지 못한다: 기척으로 마주 선다
+  if (P.traits.some(x => x.n === '벙어리')) t = t.replace(/^▸ "/, '▸ 손짓으로 "');
+  if (P.traits.some(x => x.n === '문맹' || x.n === '맹인')) t = t.replace(/책을 읽었다/g, '책을 남에게 읽어 달라 했다').replace(/편지를 읽(었|는)다/g, '편지를 남에게 읽어 달라 했다');
+  if (P.traits.some(x => x.n === '맹인')) t = t.replace(/눈이 마주친 (사내|여인|사람|소년|소녀)/g, '스치듯 마주친 $1').replace(/자꾸 눈길이 간다/g, '자꾸 마음이 간다').replace(/눈이 마주친 나에게/g, '곁에 앉은 나에게').replace(/눈이 마주친다/g, '기척이 마주 닿는다').replace(/눈이 마주치자/g, '기척이 마주 닿자').replace(/눈이 마주쳤다/g, '기척이 마주 닿았다').replace(/눈이 마주친 순간/g, '기척이 마주 닿은 순간').replace(/눈이 마주칠 뻔한 순간/g, '기척이 마주 닿을 뻔한 순간');
+  return t;
 }
 LIFE.senseFix = senseFix;
-function say(P, t, cls, m) { t = senseFix(P, archFix(P, t)); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; L.push({ t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); }
+function say(P, t, cls, m) { t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; L.push({ t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); }
 const yr = y => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
 
 // ---------- 스탯 ----------
@@ -2938,7 +2943,7 @@ function* pathEvents(P) {
     if (home) { options.push([`${out}가업을 잇는다 (${home.n})`, '그동안 거든 숙련을 쓴다']); acts.push('home'); }
     options.push([`${out}다른 생업을 배운다`, '']); acts.push('other');
     if (!P.member) { options.push(['무림인으로 떠난다', '낭인으로 강호를 떠돈다']); acts.push('wander'); }
-    if (P.origin.status !== '천민' && baseOf(P, '학식') > 10) { options.push([`${out}과거를 본다`, '글공부로 벼슬길에']); acts.push('exam'); }
+    if (P.origin.status !== '천민' && baseOf(P, '학식') > 10 && !hasTrait(P, '문맹')) { options.push([`${out}과거를 본다`, '글공부로 벼슬길에']); acts.push('exam'); }
     if (!P.member) { options.push(['출가한다', '절이나 도관에 든다']); acts.push('monk'); }
     if (!P.member && P.align < 20) { options.push(['흑도에 든다', '뒷골목 방회']); acts.push('black'); }
     const ch = yield { ask: '성인식', text: `열다섯, 성인식을 치렀다. 어떤 길을 가는가?`, options };
