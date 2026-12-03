@@ -2004,14 +2004,14 @@ function* captivityYear(P) {
   const f = facDef(cap.fid), foe = P.bonds.find(n => n.id === cap.foe);
   const talent = P.apt.근골 >= 65 || P.apt.오성 >= 65;
   const opts = [['감시가 느슨한 밤에 달아난다', '실패하면 처벌·죽음'], ['노역을 견디며 기회를 기다린다', '부상 위험']];
-  if (talent && P.age >= 6 && P.realm < 4 && !isHead(P)) opts.push(['재능을 보이고 말단 입문을 청한다', '시험·기존 소속 상실']);
+  if (talent && !cap.noJoin && P.age >= 6 && P.realm < 4 && !isHead(P)) opts.push(['재능을 보이고 말단 입문을 청한다', '시험·기존 소속 상실']);
   const i = yield { ask: `${f.n}의 포로`, text: `붙잡힌 지 ${P.year - cap.since + 1}년째. ${talent ? '감시자가 내 골격과 눈빛을 유심히 살핀다.' : '밤낮으로 품을 팔아도 풀어 주겠다는 말은 없다.'}`, major: true, who: foe, options: opts };
   if (i === 0) {
     const r = check(P, '지략', 65 - Math.min(20, (P.year - cap.since) * 5), 0, '도주');
     if (r.ok) { P.captivity = null; moveTo(P, cap.backPlace); P.plan = cap.backPlan; if (cap.backCareer) setCareer(P, cap.backCareer); else P.career = null; say(P, '추격을 따돌리고 자유를 되찾았다.', 'big'); gainTrait(P, '도망친 포로', '사슬을 끊고 살아 나왔다.'); }
     else { hurtMe(P, 2); say(P, '산길에서 붙잡혀 모진 매를 맞았다.', 'ng'); if (P.R() < 0.12) die(P, `${f.n}의 추격대에게 살해당했다`, 'combat'); }
   } else if (i === 2 && opts.length > 2) {
-    if (check(P, '자질:근골', 50, (P.apt.오성 - 50) / 4).ok) { P.captivity = null; P.career = null; join(P, f.id, '재능을 인정받아 강제로 '); P.member.coerced = true; P.plan = '소속의 일'; say(P, '사슬은 풀렸지만 도망치면 배신자로 쫓긴다. 말단의 무공과 일을 배운다.', 'big'); }
+    if (check(P, '자질:근골', 50, (P.apt.오성 - 50) / 4).ok) { join(P, f.id, '재능을 인정받아 강제로 '); if (!(P.member && P.member.fid === f.id)) { cap.noJoin = true; return; } P.captivity = null; P.career = null; P.member.coerced = true; P.plan = '소속의 일'; say(P, '사슬은 풀렸지만 도망치면 배신자로 쫓긴다. 말단의 무공과 일을 배운다.', 'big'); }
     else { hurtMe(P, 1); say(P, '시험에서 쓰러져 다시 노역장으로 끌려갔다.', 'ng'); }
   } else if (P.R() < 0.25) { hurtMe(P, 1); say(P, '혹독한 노역으로 몸이 상했다.', 'ng'); }
 }
