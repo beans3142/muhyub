@@ -726,7 +726,8 @@ function hiText(html) {
 //  onEnd(e, rec)                  생의 끝
 const Game = {
   P: null, speed: 1, paused: false, auto: false, hooks: null,
-  async wait(ms, run = this.run) { let t = 0; while (t < ms || this.paused) { if (this.run !== run) return; await sleep(40); if (!this.paused) t += 40 * this.speed; } },
+  // 한 번 쉴 때 40ms보다 짧게 쉴 수 없으므로, 50배에서는 남은 시간을 다음 달로 넘겨 여러 달을 한 번에 흘린다
+  async wait(ms, run = this.run) { let t = this.speed >= 50 ? this.carry || 0 : 0; while (t < ms || this.paused) { if (this.run !== run) return; await sleep(40); if (!this.paused) t += 40 * this.speed; } this.carry = t - ms; },
   async start(hooks, opts) {
     this.hooks = hooks; this.paused = false;
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
