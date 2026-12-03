@@ -1132,7 +1132,7 @@ function facIntroText(f) {
   const kind = f.cat === '연합' ? '연합' : f.lad === 'bandit' && /수로|수채|해사|동정/.test(f.n) ? '수적' : f.lad === 'bandit' ? '도적 무리' : FAC_KIND[f.lad] || '세력';
   // 23단계: 백과사전 말투가 아니라 주인공이 들어 아는 말로. 아이는 어른들에게 들은 말로
   const bat = w => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
-  const d = (f.d || '').replace(/\.?$/, '.').replace(/^([^.]*?)(이다|다)?\./, (m0, a) => /[다요]$/.test(a) ? a + '.' : a + (bat(a) ? '이라고' : '라고') + ' 한다.');
+  const d = (f.d || '').replace(/\.?$/, '.').replace(/^([^.]*?)(이다|다)?\./, (m0, a, e) => /[다요]$/.test(a) ? a + '.' : e === '다' && (a.charCodeAt(a.length - 1) - 0xAC00) % 28 === 4 ? a + '다고 한다.' : a + (bat(a) ? '이라고' : '라고') + ' 한다.'); // '기른다'는 동사: '기른다고 한다'
   return `${f.n}${bat(f.n) ? '이라면' : '라면'} 들어 본 이름이다. ${where}에 자리 잡은 ${f.t === '암' && kind === '숨은 조직' ? '' : (FAC_SIDE[f.t] || f.t) + ' '}${kind}${bat(kind) && !/[ㄹ]$/.test(kind) && (String(kind).charCodeAt(kind.length - 1) - 0xAC00) % 28 !== 8 ? '으로' : '로'}, ${d}`;
 }
 function facIntro(P, t) {
@@ -2733,12 +2733,15 @@ LIFE.keepPill = keepPill;
 // 간직한 영약: 두 해에 한 번쯤 꺼내 본다. 먹거나, 제자에게 주거나, 더 간직한다
 function* pillStashYear(P) {
   if (!(P.pills || []).length || P.auto || P.age < 12 || P.flags.pillAskY > P.year - 2) return;
+  // 더 간직하기로 한 뒤에는 경지가 바뀌거나 다섯 해가 지나기 전엔 다시 묻지 않는다(같은 물음 되풀이 금지)
+  if (P.flags.pillKeep && P.flags.pillKeep.r === P.realm && P.flags.pillKeep.y > P.year - 5) return;
   P.flags.pillAskY = P.year;
   const x = P.pills[0], over = pillOver(P.realm, x.g), kid = relPeople(P, ['제자']).filter(n => n.alive && (n.realm || 0) < 6).sort((a, b) => b.bond - a.bond)[0];
   const text = [`${x.from}에서 나온 ${gradeN(x.g)} 영약을 꺼내 보았다.`, over >= 2 ? '향만 맡아도 머리가 핑 돌았다. 지금의 내 그릇으로는 버거워 보였다.' : over === 1 ? '기운이 꽤 셌다. 먹으면 한동안 고생할 것 같았다.' : '지금이면 탈 없이 받아들일 수 있을 것 같았다.', P.hurt >= 2 ? '몸은 아직 성치 않았다.' : ''].filter(Boolean).join(' ');
   const opts = [['먹는다', over >= 1 ? '그릇에 비해 세다. 탈이 날 수 있다' : '', 'fore'], ...(kid ? [[`제자 ${kid.name}에게 준다`, pillOver(kid.realm || 0, x.g) >= 1 ? '제자의 그릇에는 버거울 수 있다' : '제자의 경지가 오를 수 있다', 'fore']] : []), ['더 간직한다', '', 'fore']];
   const ch = yield { ask: '간직한 영약', text, month: P.month, options: opts };
   const pick = (opts[ch] || opts[opts.length - 1])[0]; say(P, text, 'act'); say(P, `▸ ${pick}`, 'pick');
+  if (pick === '더 간직한다') P.flags.pillKeep = { r: P.realm, y: P.year };
   if (pick === '먹는다') { P.pills.shift(); yield* eatPill(P, x.g); }
   else if (kid && pick.startsWith('제자')) {
     P.pills.shift(); kid.bond += 12;
@@ -3021,7 +3024,7 @@ function trainYear(P, cnt) {
     const ref = 5 + (h ? gIdx(h.def.g) : 0) * 5;
     const take = Math.min(P.pqi, ref * (cnt.운기 || cnt.폐관 ? 1 : 0.4));
     P.pqi -= take; const room = P.capa - P.qi;
-    if (take > room) { if (take - room >= 3 && !(P.flags.spillY >= P.year)) { P.flags.spillY = P.year; say(P, '단전이 이미 그득해 약 기운이 다 담기지 않았다. 넘친 기운의 절반은 흩어지고 절반은 단전을 조금 넓혔다. 경지가 올라 단전이 커져야 더 담긴다.', 'muted'); } P.capa = Math.min(CAPA[P.realm] * 2, P.capa + (take - room) * 0.5); if (!check(P, '정신력', 50 + Math.min(50, (take - room) / P.capa * 50)).ok) { hurtMe(P, 2, { kind: '내상', why: '넘치는 기운을 다스리지 못해' }); say(P, '넘치는 기운을 다스리지 못해 기혈이 역류했다.', 'ng'); } }
+    if (take > room) { if (take - room >= 3 && !(P.flags.spillY >= P.year)) { P.flags.spillY = P.year; say(P, '단전이 이미 그득해 약 기운이 다 담기지 않았다. 넘친 기운의 절반은 흩어지고 절반은 단전을 조금 넓혔다. 경지가 올라 단전이 커져야 더 담긴다.', 'muted'); } P.capa = Math.min(CAPA[P.realm] * 2, P.capa + (take - room) * 0.5); if (!(P.hurt >= 1) && !(P.flags.spillHurtY > P.year - 3) && !check(P, '정신력', 50 + Math.min(50, (take - room) / P.capa * 50)).ok) { P.flags.spillHurtY = P.year; hurtMe(P, 2, { kind: '내상', why: '넘치는 기운을 다스리지 못해' }); say(P, '넘치는 기운을 다스리지 못해 기혈이 역류했다.', 'ng'); } }
     P.qi = Math.min(P.capa, P.qi + take); P.pur = (P.pur * P.qi + 80 * take) / Math.max(1, P.qi + take);
   }
   if (effQi(P) >= 60) addAch(P, '갑자');
@@ -4246,7 +4249,7 @@ function* doShop(P) {
       x = st.slice().sort((a, b) => b.price - a.price)[Math.floor(P.R() * Math.min(2, st.length))];
       const hard = { 흑점: 80, 경매: 90, 골동품점: 65, '큰 가게': 60, '서역 상인': 60 }[shop] || 50;
       const r = check(P, '정교', hard, (baseOf(P, '순발') - 100) / 6 + (P.career === 'thief' ? 20 : 0));
-      if (r.ok) { say(P, `${shop}에서 ${J(x.n, '을를')} 슬쩍했다.`, 'act', P.month); x = Object.assign({}, x, { price: 0 }); addFame(P, 15, 'infamy'); P.align = clamp(P.align - 3, -100, 100); addAch(P, '손버릇'); P.deeds.도둑질 = (P.deeds.도둑질 || 0) + 1; }
+      if (r.ok) { say(P, `${shop}에서 ${J(x.n, '을를')} 슬쩍했다.`, 'act', P.month); x = Object.assign({}, x, { price: 0, stolen: true }); addFame(P, 15, 'infamy'); P.align = clamp(P.align - 3, -100, 100); addAch(P, '손버릇'); P.deeds.도둑질 = (P.deeds.도둑질 || 0) + 1; }
       else { say(P, `${x.n}에 손을 대다 들켰다.`, 'ng', P.month); if (shop === '흑점' || shop === '경매') { const g = makeNpc(P, shop === '흑점' ? '흑점의 칼잡이' : '경매장 호위대장', [0, 1]); yield* fight(P, g, { lethal: shop === '흑점' }); } else if (P.R() < 0.5) { const g = makeNpc(P, '가게 호위', [-1, 0]); yield* fight(P, g); } else { const fine = Math.min(P.wealth, x.price); P.wealth -= fine; addFame(P, 30, 'infamy'); say(P, `관아에 끌려가 ${money(fine)}을 물었다.`, 'ng', P.month); } return; }
     }
     if (x.price > P.wealth) { say(P, `${J(x.n, '을를')} 사기엔 돈이 모자랐다.`, 'muted', P.month); continue; }
@@ -4269,7 +4272,7 @@ function* doShop(P) {
       if (P.flags.crippled && x.side && /단전/.test(x.side.cure || '')) { P.flags.crippled = false; for (const k of ['단전 파괴', '폐공']) loseTrait(P, k); say(P, `「${x.n}」의 기운이 깨진 단전 자리로 스며들었다. 사흘 밤낮을 앓고 나서야 아랫배에 아주 작은 온기가 다시 고였다. 처음부터 다시 쌓아야 한다.`, 'big', P.month); }
       else if (P.flags.crippled && x.qi) { P.pqi -= x.qi; say(P, `${J('「' + x.n + '」', '을를')} 먹었지만 기운이 고일 자리가 없었다. 약 기운이 깨진 단전을 그대로 빠져나갔다.`, 'ng', P.month); }
       if (x.big || x.q === '극품') P.apt.근골 = Math.min(100, P.apt.근골 + 5);
-      say(P, `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} ${money(x.price)}에 사서 먹었다.${x.qi ? ` ${pillNature(P, x.q || '중품').t} ${x.qi >= 30 ? '단전이 묵직해졌다' : '단전에 기운이 고였다'}.` : ''}`, 'act', P.month);
+      say(P, `${x.stolen ? `슬쩍한 「${x.n}」${J(x.n, '을를').slice(-1)} 먹었다.` : `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} ${money(x.price)}에 사서 먹었다.`}${x.qi ? ` ${pillNature(P, x.q || '중품').t} ${x.qi >= 30 ? '단전이 묵직해졌다' : '단전에 기운이 고였다'}.` : ''}`, 'act', P.month);
     } else if (x.k === 'weapon') { if (x.lv > P.weapon) P.weapon = x.lv; say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); }
     else if (x.k === 'manual') { say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); const def = pickArtDef(P, x.g), dc = 45 + x.g * 8; if (def && !artReq(P, def) && check(P, '학식', dc).ok) learn(P, def, '산 비급으로 익히기 시작했다'); else stashBook(P, def, dc, shop); }
     else if (x.k === 'treasure') { P.treasures = (P.treasures || []).concat(x.n); if (x.id === 'tiancansi') P.flags.armor = true; if (x.id === 'lengyu') P.flags.jadeSeat = true; say(P, `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} 손에 넣었다.`, 'act', P.month); }
@@ -4313,7 +4316,7 @@ function* buyManual(P) {
   const can = tiers.filter(t => t[2] <= P.wealth);
   if (!can.length) { say(P, `${J(who, '을를')} 찾아갔지만 살 만한 돈이 없었다.`, 'muted', P.month); return; }
   const ch = yield { ask: who, text: `${J(who, '이가')} 책 몇 권을 늘어놓는다.${who.startsWith('떠돌이') ? ' 진짜인지는 펼쳐 봐야 안다.' : who.startsWith('흑점') ? ' 어디서 나온 물건인지는 묻지 않는 것이 규칙이다.' : ''}`, month: P.month, options: can.map(t => [t[0], `${money(t[2])}`]).concat([['그만둔다', '']]) };
-  if (ch >= can.length) return;
+  if (ch >= can.length) { say(P, `${who}의 책을 몇 권 뒤적이다 그냥 내려놓았다.`, 'muted', P.month); return; }
   const t = can[ch];
   const def = pickArtDef(P, t[1], who.includes('사문') ? { fid: P.member.fid } : null);
   if (P.R() < t[3]) {
@@ -4519,13 +4522,13 @@ function* meetSomeone(P) {
 function* loveStep(P, sch) {
   const n = loveOf(P); if (!n) return;
   const want = (sch.cnt.연애 || 0) > 0 ? 0.35 : 0.08;
-  if (P.R() >= want) return;
-  n.met = P.year;
+  if (P.R() >= want || n.dateY === P.year) return; // 한 해에 한 번만
+  n.met = P.year; n.dateY = P.year;
   const [txt, st] = pk(P, DATE);
   const r = check(P, st, 45);
   n.bond += r.crit ? 15 : r.ok ? 9 : r.fum ? -5 : 2;
   if (r.ok) know(P, n);
-  say(P, `${J(n.name, '과와')} ${txt}. ${r.ok ? '한 걸음 가까워졌다.' : '어딘가 어긋났다.'}`, 'love', P.month);
+  say(P, `${J(n.name, '과와')} ${txt}. ${r.ok ? pk(P, ['한 걸음 가까워졌다.', '헤어질 때 손끝이 스쳤다.', '처음으로 둘이 크게 웃었다.', '돌아오는 길이 짧게 느껴졌다.']) : pk(P, ['말이 자꾸 엇갈렸다.', '사소한 일로 언성이 높아졌다.', '돌아오는 길 내내 말이 없었다.', `${J(n.name, '이가')} 딴생각을 하는 것 같았다.`])}`, 'love', P.month);
   if (n.rels.includes('마음에 둔 사람') && n.bond >= 30 && !(n.confY > P.year - 2)) { // 거절당한 고백을 같은 해에 되풀이하지 않는다
     const ch = yield { ask: '고백', text: `${n.name}에게 마음을 털어놓을까? 지금은 ${BOND_STAGE(n.bond)}다.`, month: P.month, options: [['마음을 털어놓는다', '받아 줄지는 모른다'], ['아직이다', '']], who: n };
     if (ch === 0) {
@@ -5051,6 +5054,7 @@ function* npcYear(P) {
   if (rv && P.age >= 12 && P.hurt < 2 && P.R() < 0.15) {
     say(P, pk(P, [`맞수 ${J(rv.name, '이가')} 다시 겨루자며 찾아왔다.`, `맞수 ${J(rv.name, '이가')} 그새 무엇을 익혔는지 보자며 찾아왔다.`, `맞수 ${J(rv.name, '이가')} 보낸 결투장이 왔다. 장소는 고을 밖 둑길.`]), 'bond');
     const r = yield* fight(P, rv, { spar: true, quiet: true });
+    if (rv.alive === false) return; // 비무에서 숨통을 끊었으면 전적 줄을 붙이지 않는다
     rv.bond += 5; know(P, rv);
     const rec = rv.rec || (rv.rec = { w: 0, l: 0 }); if (r.win) rec.w++; else rec.l++;
     say(P, `${r.win ? pk(P, ['이번에는 이겼다.', '끝내 상대의 칼을 떨어뜨렸다.', '마지막 한 수가 먼저 닿았다.']) : pk(P, ['이번에도 졌다.', '한 끗 차이로 밀렸다.', '상대가 그새 한 수를 더 익혀 왔다.'])} ${J(rv.name, '과와')}의 겨룸은 ${rec.w}승 ${rec.l}패.`, r.win ? 'ok' : 'ng');
@@ -6088,7 +6092,9 @@ function* threatYear(P) {
     if (P.force && (P.force.allies || []).length && P.R() < 0.3 * P.force.allies.length) { say(P, `${J(f.n, '이가')} 보복을 벼르다가 동맹들의 눈치를 보고 물러났다.`, 'muted'); continue; }
     const g = foeGroup(P, `${f.n}의 보복대장`, [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)], 6 + (f.prestige || 1) * 6);
     g.leader.org = f.n; g.leader.fid = f.id;
-    const ch = yield { ask: '뒷배의 보복', text: `${t.who}의 일로 ${f.n}에서 사람을 보냈다. ${g.men}명이 문 앞에 섰다.`, month: P.month, options: [['맞서 싸운다', '무리 싸움'], ['배상금을 낸다', `${money(100 + (f.prestige || 1) * 100)}`], ['자리를 피한다', '다른 고을로 떠난다']] };
+    const btxt = `${t.who}의 일로 ${f.n}에서 사람을 보냈다. ${g.men}명이 문 앞에 섰다.`;
+    const ch = yield { ask: '뒷배의 보복', text: btxt, month: P.month, options: [['맞서 싸운다', '무리 싸움'], ['배상금을 낸다', `${money(100 + (f.prestige || 1) * 100)}`], ['자리를 피한다', '다른 고을로 떠난다']] };
+    say(P, btxt, 'act'); say(P, `▸ ${['맞서 싸운다', '배상금을 낸다', '자리를 피한다'][ch] || '자리를 피한다'}`, 'pick');
     if (ch === 0) { const r = (P.men || 0) + (P.force ? P.force.men : 0) > 0 ? yield* groupFight(P, g) : yield* fight(P, g.leader, { lethal: true }); if (r.win) { addFame(P, 150); say(P, `${f.n}의 보복을 물리쳤다.`, 'ok'); addAch(P, '뒷배를 꺾다'); } }
     else if (ch === 1) { const c = 100 + (f.prestige || 1) * 100; P.wealth = Math.max(0, P.wealth - c); repAdd(P, f.id, 10); say(P, `${money(c)}을 물어 주고 일을 덮었다.`, 'muted'); addAch(P, '배상금'); }
     else { moveTo(P, nearPlace(P, 140)); say(P, `${J(atText(P), '으로')} 몸을 피했다.`, 'muted'); }
