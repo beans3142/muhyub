@@ -618,7 +618,7 @@ function bgOf(P, cur) {
   if (sc) k = sc[0];
   const war = (P.chain && P.chain.id === 'war') || BG_WAR.test(txt), night = BG_NIGHT.test(txt);
   if (war && BG_FILES.has(k + '_war')) return k + '_war';
-  if (war && !sc && BG_FILES.has('battlefield')) return night && BG_FILES.has('battlefield_night') ? 'battlefield_night' : 'battlefield';
+  if (war && !sc && BG_FILES.has('battlefield')) k = 'battlefield';
   // 같은 종류의 곳도 고을마다 달라 보이게: 두 번째 판(<곳>2)이 있으면 곳 이름으로 둘 중 하나를 고정해서 쓴다
   const alt = k + '2', v = BG_FILES.has(alt) && [...String(P.place || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 ? alt : k;
   if (night && BG_FILES.has(v + '_night')) return v + '_night';
