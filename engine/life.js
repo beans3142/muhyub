@@ -621,6 +621,7 @@ const ROLE_BANDS = [
   [/표사|쟁자수/, [0, 2]],
   // 장사치·부호가 부리는 호위나 객잔·장원의 사람은 이류 언저리다. 초절정은 남의 집 호위를 서지 않는다
   [/호위|경비|가솔|하인|점소이|머슴|문지기/, [0, 3]],
+  [/고참|칼잡이|현상금 사냥꾼|옛 동료|표적|아들|딸|방계|형님|교도|타 문파 제자|의 제자$/, [1, 4]],
   [/떠돌이 검객/, [1, 3]],
   // p1 6장 위상: 일류 = 대문파 당주·장로, 절정 = 장문인·원로, 화경 = 구파 장문인·가주·호법, 현경 = 한 세대 몇 명
   // 현경은 당대 0~3명: 천마·교주·맹주·사도련주 같은 각 세력의 최강자만
@@ -655,7 +656,7 @@ function facBand(P, role, opts) {
   const f = opts.fac || (G.FACTIONS || []).find(x => ['sect', 'clan'].includes(x.lad) && String(role || '').startsWith(x.n));
   if (!f || !['sect', 'clan'].includes(f.lad)) return null;
   // 그냥 「○○의 제자」·「○○의 자제」는 이대제자 폭으로 본다. 이름 없는 제자가 초절정일 수는 없다
-  const key = opts.gen || (SECT_RANK.find(r => r[1].test(role)) || [])[0] || (/제자|자제|무사/.test(role) ? 'gen2' : null);
+  const key = opts.gen || (SECT_RANK.find(r => r[1].test(role)) || [])[0] || (/제자|자제|무사|방계|형님|사형|사제|사매|사저|길에서 만난/.test(role) ? 'gen2' : null);
   return key ? sectBand(f, key) : null;
 }
 LIFE.sectBand = sectBand;
@@ -666,7 +667,8 @@ function makeNpc(P, role, d, opts = {}) {
   // 역할마다 경지의 끝이 있다: 졸개·왈패·마을 사람은 이류까지, 두목·관주·표두는 일류까지
   // 역할마다 경지 폭이 있다(9-21). 상대는 내 경지를 따라가되 그 폭을 벗어나지 않는다
   // 현경은 당대에 0~3명(각 세력의 최강자)이라 길에서 만나는 상대가 되지 않는다. 역할 폭이 없는 상대는 초절정까지다
-  const band = opts.band || facBand(P, role, opts) || roleBand(role) || [0, 5];
+  // 역할 폭이 없는 상대는 절정까지다. 초절정 이상은 이름(장로·장문인·고수·마두 등)이 말해 주는 사람만 나온다(2026-12-03)
+  const band = opts.band || facBand(P, role, opts) || roleBand(role) || [0, 4];
   let realm = clamp(base + lo + Math.floor(P.R() * (hi - lo + 1)), band[0], Math.min(band[1], opts.legendary ? 8 : 7));
   // 당대 현경 자리는 셋까지다. 내가 아는 산 현경(나 포함)이 이미 셋이면 화경에 머문다
   if (realm === 7 && !opts.legendary && (P.realm >= 7 ? 1 : 0) + (P.bonds || []).filter(b => b.alive && b.realm >= 7).length >= 3) realm = 6;
@@ -3831,18 +3833,21 @@ function* fightAsk(P, n, title, opts = {}) {
   if (P.hurt >= 2 && !opts.forced && !opts.spar) {
     // 20단계: 습격·생사결은 몸 사정을 봐주지 않는다. 달아나려면 순발로 틈을 봐야 한다
     const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `상대: ${per.txt}. 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.`, options: [['맞선다', guessOdds(P, n, per)], ['틈을 봐 달아난다', '순발. 놓치면 그대로 싸운다']], who: n };
+    if (!P.auto) { say(P, `상대: ${per.txt}. 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.`, 'act'); say(P, `▸ ${ch === 1 ? '틈을 봐 달아난다' : '맞선다'}`, 'pick'); } /* 싸움 앞의 소개 글도 기록에 남긴다 */
     if (ch === 1) { if (check(P, '순발', 45).ok) { addFame(P, -5); say(P, '다친 몸을 끌고 간신히 몸을 뺐다.', 'muted'); return { win: false, retreat: true, outcome: '실패' }; } say(P, pk(P, ['달아나려다 길이 막혔다. 다친 몸으로 맞설 수밖에 없다.', '몸을 돌렸지만 다리가 따라 주지 않았다. 다시 칼을 들었다.', '물러설 길을 상대가 먼저 막아섰다.']), 'ng'); }
   }
   if (P.hurt >= 2 && !opts.forced && opts.spar) {
     const w = (P.wounds || []).slice().sort((x, y) => y.lv - x.lv)[0];
     const wt = w ? `${w.part ? w.part + ' ' : ''}${w.k}·${WOUND_LV[w.lv]}, 낫기까지 ${spanText(w.left).replace(/ 요양해야 한다| 아문다/, '').replace(/이면$/, '')}` : '부상';
     const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `상대: ${per.txt}. 몸이 성치 않다(${wt}). 지금 싸우면 힘을 다 쓰지 못한다.`, options: [['그래도 맞선다', guessOdds(P, n, per)], ['몸을 사리고 물러선다', '명성이 조금 깎인다']], who: n };
+    if (!P.auto) { say(P, `상대: ${per.txt}. 몸이 성치 않다(${wt}).`, 'act'); say(P, `▸ ${ch === 1 ? '몸을 사리고 물러선다' : '그래도 맞선다'}`, 'pick'); }
     if (ch === 1) { addFame(P, -5); say(P, `상처(${wt})가 낫지 않아 싸움을 피했다.`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   }
   if (!P.auto && P.age >= 12 && !n.intel && (n.realm >= P.realm || n.epithet || n.men) && P.wealth >= 1 && !LIFE.SC) { // 25단계: 장면 싸움이 읽기를 대신한다
     // 23단계: 알아보기는 쓸모가 있어야 한다. 눈썰미로 보거나(돈 안 듦) 근처 사람에게 몇 푼 쥐여 주고 묻는다. 진짜 경지·쓰는 무공·성미·버릇을 알면 이번 싸움이 한결 낫다
     const cost = Math.max(1, Math.round(1 + (n.realm || 0) * 2 + (n.epithet ? 3 : 0)));
     const ch = yield { ask: title, text: `${per.txt}${n.men ? `, 무리 ${n.men}명` : ''}. ${guessOdds(P, n, per)}.${backerText(P, n)}${senseScene(P, n)}`, options: [['맞선다', ''], ['먼저 지켜보며 버릇을 읽는다', '눈썰미가 받쳐 줘야 한다'], ...(P.wealth >= cost ? [['근처 사람에게 몇 푼 쥐여 주고 묻는다', `${money(cost)}`]] : [])], who: n };
+    say(P, `상대: ${per.txt}${n.men ? `, 무리 ${n.men}명` : ''}.`, 'act'); say(P, `▸ ${['맞선다', '먼저 지켜보며 버릇을 읽는다', '근처 사람에게 몇 푼 쥐여 주고 묻는다'][ch] || '맞선다'}`, 'pick');
     if (ch === 1 || ch === 2) {
       const paid = ch === 2; if (paid) P.wealth -= cost;
       const ok = paid ? P.R() < 0.85 : check(P, P.R() < 0.5 ? '수읽기' : '지략', 50, P.real / 60).ok;
