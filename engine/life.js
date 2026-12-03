@@ -3429,7 +3429,8 @@ function promote(P, force) {
   // 직위가 올라도 제자 신분을 낮은 이름으로 덮지 않는다(2026-12-03 사용자: 입문제자·진산제자·배분이 애매하다. 친전제자가 승급하자 '내문제자'가 됐다)
   else if (f.lad === 'sect') { const nd = ['입문제자', '평제자', '내문제자', '진산제자'][next]; same = !!nd && !discUp(m, nd); }
   const sub = f.lad === 'sect' && next < 4;
-  say(P, same ? `${f.n}에서 ${m.disc}의 이름은 그대로지만, 맡는 일이 한 단 무거워졌다.` : sub ? `${f.n}의 ${rankName(P)} 가운데 <b>${J(m.disc, '으로')}</b> 올랐다.` : `${f.n}에서 <b>${rankName(P)}</b>에 올랐다.`, 'big');
+  if (rankName(P) === '속가제자') same = true; // 속가는 직위 이름이 따로 없다: '속가제자에 올랐다'가 되지 않게
+  say(P, same ? `${f.n}에서 ${m.disc || '속가제자'}의 이름은 그대로지만, 맡는 일이 한 단 무거워졌다.` : sub ? `${f.n}의 ${rankName(P)} 가운데 <b>${J(m.disc, '으로')}</b> 올랐다.` : `${f.n}에서 <b>${rankName(P)}</b>에 올랐다.`, 'big');
   if (!same) P.events.push(`${P.age}세에 ${f.n}의 ${J(sub ? m.disc : rankName(P), '이가')} 되었다`);
   if (top) { addFame(P, (f.size || 100) * 200); P.flags.leader = f.id; addAch(P, '수장의 자리'); }
   const a = factionArt(P, m.fid, accessGrade(P)); if (a && gIdx(a.g) >= (mainArt(P) ? gIdx(mainArt(P).def.g) : 0)) learn(P, a, '사문에서 전수받았다');
