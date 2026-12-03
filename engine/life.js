@@ -993,7 +993,10 @@ function makeEpithet(P, src) {
   // 대협·마왕은 초절정, 존·마존은 화경 위의 사람에게만 붙는다. 이름만 퍼졌다고 존이 되지 않는다
   const tier = Math.min(Math.max(stageOf(P.fame), stageOf(P.infamy)), P.realm >= 6 ? 4 : P.realm >= 5 ? 3 : 2);
   const tail = P.infamy > P.fame ? ['', '', '마', '마왕', '마존'][tier] : ['', '', '협', '대협', '존'][tier];
-  const old = P.epithet; P.epithet = front + core + (tail || '');
+  let ep = front + core + (tail || '');
+  // 낱말과 겹치는 별호(의지·정교 같은 능력 이름, 흔한 말)나 남이 쓰는 별호는 다시 짓는다(2026-12-03 QA: 「의지」라는 별호)
+  for (let k = 0; k < 8 && (EP_WORD.test(ep) || (tail && front.includes(tail[0]) && ep === front + core + tail) || (tail && ep.indexOf(tail[0]) < ep.length - tail.length) || (P.bonds || []).some(b => b.epithet === ep && b.alive !== false)); k++) ep = (P.infamy > P.fame ? pk(P, E.deed.살생많음) : pk(P, ['청풍', '백룡', '무영', '추혼', '일섬', '철', '운중', '낙화', '비천', '광', '설', '청', '홍'])) + (kind ? pk(P, E.kind[kind]) : pk(P, ['객', '자', '랑'])) + (tail || '');
+  const old = P.epithet; P.epithet = ep;
   say(P, old ? `별호가 「${old}」에서 ${J('「' + P.epithet + '」', '으로')} 바뀌었다.` : `사람들이 나를 ${J('「' + P.epithet + '」', '이라')} 부르기 시작했다.`, 'big');
   addAch(P, '별호');
 }
