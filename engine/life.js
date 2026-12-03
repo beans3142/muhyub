@@ -229,7 +229,13 @@ function card(P) {
   if (!P.card || P.card.year !== P.year) { P.card = { year: P.year, age: P.age, place: P.place, lines: [] }; P.log.push(P.card); }
   return P.card;
 }
-function say(P, t, cls, m) { t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; L.push({ t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); }
+// 귀머거리에게는 소리가 들리지 않는다: 서술의 '소리가 들렸다·귀를 기울였다'를 보이는 것·몸으로 느끼는 것으로 바꾼다(2026-12-03 특성 모순 스캔)
+function senseFix(P, t) {
+  if (typeof t !== 'string' || !P.traits || !P.traits.some(x => x.n === '귀머거리')) return t;
+  return t.replace(/(묻는|말하는|속삭이는|부르는|외치는|떠드는|소곤거리는|수군대는) 소리가 들렸다/g, '$1 입 모양이 보였다').replace(/(발)?소리가 들렸다/g, '기척이 느껴졌다').replace(/목소리가 들렸다/g, '기척이 느껴졌다').replace(/소리가 들린다/g, '기척이 느껴진다').replace(/소리에 귀를 기울였다/g, '울림을 살갗으로 느꼈다').replace(/귀를 기울였다/g, '눈을 떼지 않았다');
+}
+LIFE.senseFix = senseFix;
+function say(P, t, cls, m) { t = senseFix(P, archFix(P, t)); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; L.push({ t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); }
 const yr = y => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
 
 // ---------- 스탯 ----------
@@ -2451,7 +2457,7 @@ const OUTCOME = {
 const MARTIAL_ROLE = /무사|무인|검객|도객|제자|고수|낭인|살수|자객|사형|사매|사제|사저|도전자|복면|추격|추살|호법|당주|장로|마두|마교도|흑도|두목/;
 const DYING_TPL = new Set(['q_dying_monk', 'rs_old_patient', 'cw_dying_client', 'tr_promise']);
 const TRAIT_BLOCK = [
-  ['벙어리', /묻는다|물어본다|캐묻|되묻|설득|달랜다|타이른다|농담|말한다|말을 건|말로 |따진다|변명|소리친다|외친다|노래|흥정|협상|부탁한다|사과한다|꾸짖|이야기를 (들려|한다)|구슬린다|호통|위로한다|담판|중재|연설|거짓말/],
+  ['벙어리', /^"|" ?하고|아뢴다|알린다|고한다|일러 준다|묻는다|물어본다|캐묻|되묻|설득|달랜다|타이른다|농담|말한다|말을 건|말로 |따진다|변명|소리친다|외친다|노래|흥정|협상|부탁한다|사과한다|꾸짖|이야기를 (들려|한다)|구슬린다|호통|위로한다|담판|중재|연설|거짓말/],
   ['귀머거리', /엿듣|귀를 기울|소리를 (듣|따라)|노래를 듣|악기|거문고를 듣|소리로/],
   ['문맹', /읽는다|읽어 |글을 |글로 |서찰을 쓴|편지를 쓴|베낀다|베껴|시를 짓|붓을|문서를|장부를 (살|뒤|고)|해독|구결을 풀|시험을 본/],
   ['외팔', /양손|두 손으로|쌍검|활을 쏜|노를 젓/],
