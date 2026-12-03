@@ -185,9 +185,9 @@ function beautyKid(P) {
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
-// 사용자가 확정한 그림만 쓴다. 확정은 나이 단계별이다: 정파·사파·기녀는 두 단계, 마교·평민·관부는 35~54만, 마교 고위직은 16~34 원판.
-// 확정 안 된 단계(마교 일반·평민·관부 16~34, 방사·부잣집 두 단계)는 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
-const BEAUTY_DONE = /^P_fb[BCF]_[23]_|^P_fbA_2_malead$|^P_fb(A_3_ma|E_3_civ|G_3_gwan)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
+// 사용자가 확정한 그림만 쓴다. 확정은 나이 단계별이다: 정파·사파·기녀·방사는 두 단계, 마교·평민은 35~54만(마교는 고위직도 같은 그림).
+// 확정 안 된 단계(마교·평민 16~34, 부잣집·관부 두 단계)는 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
+const BEAUTY_DONE = /^P_fb[BCDF]_[23]_|^P_fb(A_3_ma|E_3_civ)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
   if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색')) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
@@ -195,9 +195,7 @@ function beautyArt(P) {
   const id = (w, k) => beautyHas(`P_fb${w}_${st}_${k}`) ? `P_fb${w}_${st}_${k}` : null; // 다른 나이 단계 그림으로 메우지 않는다
   // B 정파 옷과 E 평민 옷은 키 색으로 그려 팔레트로 칠한다: 정파는 문파 색(SECT_PAL, 없으면 흰 옷에 남색), 평민은 형편(_wb 0 하층민, 1 평민, 2 넉넉한 집)
   if (mf) {
-    // 마교 고위직(호법·장로·부교주·교주)은 16~34세에 화려한 원판(P_fbA_2_malead), 35~54세는 꾸민 3단계 그림
-    const L0 = LADDERS[mf.lad], hi = mf.t === '마' && L0 && (P.member.rank >= L0.length - 1 || TIER_ELDER.test(L0[P.member.rank] || ''));
-    const w = BEAUTY_T[mf.t], b = w && (hi && st === 2 && beautyHas('P_fbA_2_malead') ? 'P_fbA_2_malead' : id(w, BEAUTY_OUT[w]));
+    const w = BEAUTY_T[mf.t], b = w && id(w, BEAUTY_OUT[w]);
     return !b ? null : w === 'B' ? b + '~' + (SECT_PAL[mf.id] || 'jeong') : w === 'A' && A_BAND[mf.id] ? b + '~' + A_BAND[mf.id] : b;
   }
   if (P.force) return null;
@@ -216,7 +214,7 @@ function playerArt(P) {
   if (P.flags && P.flags.rejuv && anyAge('rejuv')) return anyAge('rejuv');
   if (P.member) {
     const f = L.facDef(P.member.fid), lad = f && LADDERS[f.lad], lead = f && lad && P.member.rank >= lad.length - 2 && LEADER_ART(f);
-    // 경국지색 마교 여자는 교주가 되어도 자기 얼굴(beautyArt의 고위직 그림)
+    // 경국지색 마교 여자는 교주가 되어도 자기 얼굴(35~54 확정 그림이 있을 때)
     if (lead && anyAge(lead) && !(f.t === '마' && beautyArt(P))) return anyAge(lead);
   }
   const beauty = !(P.flags && P.flags.rejuv) && beautyArt(P);

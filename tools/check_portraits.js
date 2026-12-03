@@ -60,7 +60,7 @@ spec({ age: 60, sex: 'f', apt: { 풍모: 40 }, traits: [{ n: '경국지색' }] }
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }] }, 'P_fbE_3_civ~e_civ', '경국지색 마흔다섯 평민은 3단계 그림');
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'demon', rank: 2 } }, 'P_fbA_3_ma', '경국지색 마흔다섯 마교는 35~54세 그림');
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'huashan', rank: 2 } }, 'P_fbB_3_jeong~huashan', '경국지색 마흔다섯 정파도 문파 색');
-spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'liushan', rank: 2 } }, 'P_fbG_3_gwan', '경국지색 마흔다섯 관부');
+assert.ok(!/^P_fb/.test(pc({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'liushan', rank: 2 } })), '관부 35~54는 기각(안 예쁨)이라 일반 그림');
 spec({ age: 42, sex: 'f', traits: [{ n: '경국지색' }], career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_3_gisaeng~f_sky', '경국지색 마흔둘 기녀도 옷 색은 사람마다');
 // 경국지색 여자 16~34세: 처지마다 다른 여섯 미인(A 마교, B 정파, C 사파, G 관부, D 방사, E 평민, F 기녀)
 const BF = { sex: 'f', traits: [{ n: '경국지색' }] };
@@ -71,8 +71,8 @@ spec({ ...BF, member: { fid: 'huashan', rank: 2 } }, 'P_fbB_2_jeong~huashan', '�
 spec({ ...BF, member: { fid: 'namgung', rank: 2 } }, 'P_fbB_2_jeong~jeong', '경국지색 정파 색 없는 곳');
 spec({ ...BF, member: { fid: 'sado', rank: 2 } }, 'P_fbC_2_sa', '경국지색 사파');
 assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'liushan', rank: 2 } })), '경국지색 관부: 확정 전이라 일반 그림');
-assert.ok(!/^P_fb/.test(pc({ ...BF, career: 'geomancer' })), '경국지색 방사(풍수가): 확정 전이라 일반 그림');
-assert.ok(!/^P_fb/.test(pc({ ...BF, origin: { id: 'taoistfam', wealth: 1 } })), '경국지색 화거도사 집: 확정 전이라 일반 그림');
+spec({ ...BF, career: 'geomancer' }, 'P_fbD_2_fangshi', '경국지색 방사(풍수가)');
+spec({ ...BF, origin: { id: 'taoistfam', wealth: 1 } }, 'P_fbD_2_fangshi', '경국지색 화거도사 집');
 spec({ ...BF, seed: 10, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '경국지색 기녀(seed 0번 색은 원래 색)');
 spec({ ...BF, seed: 7, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '경국지색 기녀 옷 색은 사람마다');
 assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'riyue', rank: 2 } })), '다른 마도 세력은 마교 옷 색을 바꾼다: 확정 전이라 일반 그림');
@@ -83,11 +83,11 @@ spec({ ...BF, age: 13, member: { fid: 'huashan', rank: 0 } }, 'P_fbK_1_kid~huash
 spec({ ...BF, age: 13, member: { fid: 'demon', rank: 0 } }, 'P_fbK_1_kid~k_ma', '경국지색 마교 여자아이');
 spec({ ...BF, age: 12, origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbK_1_kid~k_gis', '경국지색 기루에서 난 여자아이');
 assert.ok(!/^P_fb/.test(pc({ ...BF, seed: 10, wealth: 1500, origin: { wealth: 3 } })), '경국지색 넉넉한 집은 비단옷: 확정 전이라 일반 그림');
-spec({ ...BF, member: { fid: 'demon', rank: 10 } }, 'P_fbA_2_malead', '경국지색 교주는 자기 얼굴의 고위직 그림');
-spec({ ...BF, member: { fid: 'demon', rank: 8 } }, 'P_fbA_2_malead', '경국지색 마교 장로도 고위직 그림');
+assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 10 } })), '경국지색 젊은 교주: 마교 16~34 확정 전이라 일반 그림');
+assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 8 } })), '경국지색 젊은 장로: 확정 전이라 일반 그림');
 assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 3 } })), '경국지색 마교 무사는 젊은 그림: 확정 전이라 일반 그림');
 spec({ ...BF, age: 40, member: { fid: 'demon', rank: 10 } }, 'P_fbA_3_ma', '경국지색 마흔 교주는 35~54 그림');
-assert.ok(!/^P_fb/.test(pc({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], career: 'geomancer' })), '방사 35~54는 확정 전이라 일반 그림');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], career: 'geomancer' }, 'P_fbD_3_fangshi', '경국지색 마흔다섯 방사');
 spec({ age: 12, apt: { 풍모: 30 }, traits: [{ n: '경국지색' }], origin: { wealth: 1 } }, 'P_m3_1_civ', '경국지색은 어려서부터 풍모 상 얼굴');
 assert.notEqual(pc({ member: { fid: 'demon', rank: 3 } }), 'P_m2_x_leader_demon', '평교도는 수장 그림이 아님');
 assert.notEqual(run(`npcFaceCandidate({name:'x',role:'비단 장수',martial:false,realm:0,age:40,sex:'m'}, null)`), run(`npcFaceCandidate({name:'x',role:'관군 장수',martial:true,realm:2,age:40,sex:'m'}, null)`), '비단 장수는 장군 그림이 아님');
