@@ -88,19 +88,41 @@ function myLine(P, n, e) {
     신공: `${pre}「${e.art}」의 기세가 ${n.name}${ps(n.name, '을를')} 눌렀다. ${gap > 0 ? gWord(e.g) + '의 격은 경지 하나쯤은 덮는다.' : '같은 경지라면 무공의 격이 먼저 드러난다.'}`,
   }[e.k];
 }
-EG.after = function (P, n, win, opts) {
+// 같은 문장이 해마다 되풀이되지 않게(2026-12-03 QA: 외공 줄이 서른 해 동안 열한 번 그대로 나옴).
+// 처음 그 강함이 승부를 가를 때, 그리고 처음 맞는 윗 급의 상대에게만 다 풀어 쓴다. 그 밖에는 팽팽했던 싸움에서만 짧게, 같은 줄은 몇 해 안에 다시 쓰지 않는다
+const SHORT_MY = {
+  외공: [t => `칼이 몸에 닿았다가 미끄러졌다.`, t => `맨팔로 상대의 칼을 걷어 냈다.`, t => `맞고도 물러서지 않았다. 상대가 먼저 숨을 몰아쉬었다.`],
+  내공: [t => `장력이 실린 한 수에 상대가 두 걸음 밀렸다.`, t => `맞부딪칠 때마다 상대 쪽 기운이 먼저 흩어졌다.`, t => `숨 한 번 흐트러지지 않고 끝까지 밀어붙였다.`],
+  합일: [t => `생각하기 전에 ${t}${ps(t, '이가')} 먼저 나갔다.`, t => `${t}${ps(t, '과와')} 몸 사이에 틈이 없었다.`, t => `초식의 이름을 떠올릴 새도 없이 승부가 났다.`],
+  신공: [(t, a) => `「${a}」의 기운이 ${t}끝에 실렸다.`, (t, a) => `「${a}」의 격이 상대의 초식을 눌렀다.`, (t, a) => `상대가 「${a}」의 기세에 한 걸음 물러섰다.`],
+};
+const SHORT_FOE = {
+  외공: [n => `${n.name}의 몸은 이번에도 칼을 받아 냈다.`, n => `칼이 ${n.name}의 살갗에서 미끄러졌다.`],
+  내공: [n => `${n.name}의 장력에 또 기운이 밀렸다.`, n => `맞부딪칠 때마다 손바닥이 저렸다. ${n.name}의 내공이 깊었다.`],
+  합일: [n => `${n.name}의 칼에는 이번에도 틈이 없었다.`, n => `${n.name}의 칼이 생각보다 먼저 왔다.`],
+  신공: [n => `${n.name}의 기세가 경지 이상으로 무거웠다.`, n => `${n.name}의 초식은 격이 달랐다.`],
+};
+function shortOf(P, pool, key, ...args) {
+  const last = P.flags.edgeLast || (P.flags.edgeLast = {}), l = pool[key]; if (!l) return null;
+  let k = Math.floor(P.R() * l.length); if (l.length > 1 && last[key] === k) k = (k + 1) % l.length;
+  last[key] = k; return l[k](...args);
+}
+EG.after = function (P, n, win, opts, stage) {
   if (!n || (opts && opts.quiet) || P.realm < 1) return;
-  const i = I(), ne = n.edge || [], ep = EG.edgesP(P);
+  const i = I(), ne = n.edge || [], ep = EG.edgesP(P), close = stage === '신승' || stage === '패';
+  const said = P.flags.edgeSaid || (P.flags.edgeSaid = {}), cool = key => (said[key] && P.year - said[key].y < 4);
   if (ne.length) {
-    const e = ne[0];
-    if (!win) { i.say(P, npcLine(P, n, e, false), 'ng'); n.edgeSeen = true; return; }
-    if (n.realm >= P.realm || P.R() < 0.5) { i.say(P, npcLine(P, n, e, true), 'ok'); n.edgeSeen = true; return; }
+    const e = ne[0], key = 'foe' + e.k;
+    // 그 상대에게서 처음 본 것이면 다 풀어 쓴다(몇 해 안에 같은 갈래를 풀어 썼으면 짧게)
+    if (!n.edgeSeen && (!win || n.realm >= P.realm)) { n.edgeSeen = true; if (!cool(key)) { said[key] = { y: P.year }; i.say(P, npcLine(P, n, e, win), win ? 'ok' : 'ng'); } else i.say(P, shortOf(P, SHORT_FOE, e.k, n), win ? 'ok' : 'ng'); return; }
+    if (close && P.R() < 0.5) { i.say(P, shortOf(P, SHORT_FOE, e.k, n), win ? 'ok' : 'ng'); return; }
   }
-  if (win && !ep.length && P.flags.axBal != null && n.realm >= P.realm && P.R() < 0.25) { i.say(P, `받아 낸 반동이 허리와 발로 흘러 땅에 박혔다. 몸과 기운과 초식이 한 수에 실리자 ${n.name}${ps(n.name, '이가')} 한 걸음 물러섰다.`, 'ok'); return; }
-  if (win && ep.length && n.realm >= P.realm && P.R() < 0.6) {
-    const e = ep.find(x => x.k === '신공') || ep[Math.floor(P.R() * ep.length)];
-    i.say(P, myLine(P, n, e), 'ok');
-  }
+  if (!win || n.realm < P.realm) return;
+  if (!ep.length) { if (P.flags.axBal != null && close && !cool('bal') && P.R() < 0.4) { said.bal = { y: P.year }; i.say(P, `받아 낸 반동이 허리와 발로 흘러 땅에 박혔다. 몸과 기운과 초식이 한 수에 실리자 ${n.name}${ps(n.name, '이가')} 한 걸음 물러섰다.`, 'ok'); } return; }
+  const e = ep.find(x => x.k === '신공') || ep[Math.floor(P.R() * ep.length)], rec = said[e.k];
+  // 처음, 또는 처음 맞는 윗 급(전보다 높은 경지)의 상대: 다 풀어 쓴다
+  if (!rec || n.realm > rec.r) { said[e.k] = { y: P.year, r: Math.max(n.realm, rec ? rec.r : 0) }; i.say(P, myLine(P, n, e), 'ok'); return; }
+  if (close && P.R() < 0.5) { const m = i.mainArt(P); i.say(P, shortOf(P, SHORT_MY, e.k, toolOf(m && m.def.k).t, e.art), 'ok'); }
 };
 
 // ---------- 강함의 갈래(축): 외공·내공·무술·신공 ----------

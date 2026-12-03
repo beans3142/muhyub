@@ -867,7 +867,7 @@ function* fight(P, n, opts = {}) {
   }
   // 승패를 한 줄로 남긴다(9-57): 결과 카드가 이 줄을 보여 준다
   if (!opts.quiet) say(P, `${J(n.name, '과와')} ${opts.spar ? '겨뤄' : '싸워'} ${{ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
-  if (LIFE.EG) LIFE.EG.after(P, n, /승/.test(stage), opts); // 무엇이 승부를 갈랐나(신공의 기세·칼이 박히지 않는 외공 등)
+  if (LIFE.EG) LIFE.EG.after(P, n, /승/.test(stage), opts, stage); // 무엇이 승부를 갈랐나(신공의 기세·칼이 박히지 않는 외공 등)
   if (!opts.quiet && P.bodyEdge && P.R() < 0.4) { const w0 = stage === '대승' || stage === '승' || stage === '신승'; const t = { 반응: w0 ? '상대의 손이 움직이기 전에 내 몸이 먼저 나갔다.' : '', 굼뜸: w0 ? '' : '한 박자 늦었다. 보고 나서 움직이면 이미 늦다.', 지속: w0 ? '오래 끈 싸움이었다. 먼저 숨이 무너진 쪽은 상대였다.' : '', 지침: w0 ? '' : '싸움이 길어지자 팔이 무거워졌다.' }[P.bodyEdge]; const es = P.flags.edgeSay || (P.flags.edgeSay = {}), ek = P.bodyEdge + (w0 ? 1 : 0); if (t && !(es[ek] > P.year - 3)) { es[ek] = P.year; say(P, t, 'muted'); } }
   if (!opts.spar && (n.fid || n.org)) repAdd(P, n.fid || facIdByName(P, n.org), -8);
   const win = stage === '대승' || stage === '승' || stage === '신승';
