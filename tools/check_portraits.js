@@ -132,8 +132,9 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
 {
   const P = { place: 'fushun' }, bg = (pl, t) => { P.place = pl; return vm.runInContext('bgOf', ctx)(P, t ? { q: { ask: '', text: t } } : null); };
   if (vm.runInContext('window.BG_FILES && BG_FILES.size', ctx)) {
-    assert.equal(bg('fushun'), 'village', '북쪽 진은 마을');
-    assert.equal(bg('fushun', '달빛 아래 밤길'), 'village_night', '밤 글이면 밤 배경');
+    assert.equal(bg('fushun'), 'village2', '북쪽 진은 마을(무순은 두 번째 판)');
+    assert.equal(bg('beijing'), 'town', '두 번째 판이 있어도 곳마다 하나로 고정');
+    assert.equal(bg('fushun', '달빛 아래 밤길'), 'village2_night', '밤 글이면 밤 배경');
     assert.equal(bg('fushun', '마을이 불타고 약탈이 벌어졌다'), 'village_war', '전쟁 글이면 전쟁 배경');
     assert.equal(bg('wuzhen'), 'village_s', '강남의 진은 물가 마을');
     assert.equal(bg('beijing'), 'town', '성은 읍내 거리');
@@ -145,7 +146,7 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
     assert.equal(bg('fushun', '객잔에 들어서니'), 'inn', '객잔 글이면 객잔 안');
     assert.equal(bg('fushun', '한밤 객잔'), 'inn_night', '객잔 밤');
     assert.equal(bg('beijing', '관아에 끌려가'), 'yamen', '관아');
-    assert.equal(bg('fushun', '장원급제 소식'), 'village', '장원급제는 장원이 아니다');
+    assert.equal(bg('fushun', '장원급제 소식'), 'village2', '장원급제는 장원이 아니다');
     assert.equal(bg('beihai', '마을이 불타고 약탈이'), 'snow_war', '눈벌판 전쟁판');
     assert.equal(bg('fushun', '전장에 나섰다'), 'battlefield', '전장 글이면 싸움터');
     assert.equal(bg('fushun', '한밤 전장'), 'battlefield_night', '싸움터 밤');
