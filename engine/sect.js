@@ -241,7 +241,7 @@ function* pills(P, o) {
     yield* ask(P, '영약 분배', `${kind === 'great' ? '상품 영약 한 알' : '하품 영약 한 솥'}이 나왔다. 누구에게 줄까.`, null, [
       { t: '일대제자들에게 나눈다', h: '문파 전체의 평균이 오른다', go: function* (P) { const u = Math.floor(o.gen[2] * (kind === 'great' ? 0.04 : 0.08)); o.gen[2] -= u; o.gen[1] += u; P.force.avg = Math.min(P.realm, (P.force.avg || 1) + (kind === 'great' ? 0.15 : 0.1)); say(P, `영약이 일대제자들에게 돌아갔다. 그해 이대에서 ${u}명이 일대로 올랐다.`, 'ok'); } },
       { t: '이름 있는 제자들에게 준다', h: '직접 거둔 제자들의 경지가 오를 수 있다', need: () => dirs.length > 0, go: function* (P) { for (const n of dirs) if (P.R() < (kind === 'great' ? 0.8 : 0.4) && (n.realm || 0) < P.realm) { n.realm = (n.realm || 0) + 1; n.g = I().COMMON_GRADE[n.realm]; n.capR = Math.max(n.capR ?? 0, n.realm); say(P, `${J(n.name, '이가')} 영약을 먹고 ${I().REALMS[n.realm]}에 올랐다.`, 'ok'); } } },
-      { t: '내가 먹는다', go: function* (P) { I().givePill(P, kind === 'great' ? '상품' : '하품', null, `${sectName(P)} 약당에서 빚은 영약을 먹었다.`); if (P.R() < 0.3) say(P, '문도들 사이에 작은 말이 돌았다. 장문인이 영약을 혼자 먹는다고.', 'muted'); } },
+      { t: '내가 먹는다', go: function* (P) { I().givePill(P, kind === 'great' ? '상품' : '하품', null, `${sectName(P)} 약당에서 빚은 영약을 먹었다.`, { fid: P.member && P.member.fid }); if (P.R() < 0.3) say(P, '문도들 사이에 작은 말이 돌았다. 장문인이 영약을 혼자 먹는다고.', 'muted'); } },
       { t: '비축해 둔다', go: function* (P) { if (kind === 'great') o.great++; else o.pills += 10; say(P, '영약을 약당 깊은 곳에 넣어 두었다. 급할 때 쓸 것이다.', 'muted'); } },
     ]);
   };

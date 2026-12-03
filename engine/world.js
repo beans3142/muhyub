@@ -459,6 +459,15 @@ WS.subjugate = function (ctx, loserId, winnerId, year) {
   if (w && w.alive) { for (const id of [...l.places]) claim(ctx, w, id); w.pow += l.pow * 0.5; }
   kill(ctx, l, year, w ? `${w.n}에게 꺾였다` : '꺾였다');
 };
+// 전쟁을 끝까지 몰아친 결과(2026-12-03 사용자: 전쟁을 했으면 몰락시키거나 끝까지 해서 멸문). wipe는 멸문, ruin은 크게 꺾여 봉문
+WS.crush = function (ctx, loserId, winnerId, year, mode) {
+  const l = ctx.F[loserId], w = winnerId && ctx.F[winnerId]; if (!l || !l.alive) return;
+  if (l.war) { const o = ctx.F[l.war.with]; if (o) o.war = null; l.war = null; }
+  if (mode === 'wipe') { kill(ctx, l, year, w ? `${w.n}에게 멸문당했다` : '멸문당했다'); return; }
+  l.pow *= 0.3; l.state = '봉문'; l.sealUntil = year + 12;
+  for (const id of l.places.filter(x => x !== l.home)) release(ctx, l, id);
+  ctx.ev.push({ y: year, k: '봉문', f: l.id, t: `${J(l.n, '이가')} 크게 꺾여 봉문했다.` });
+};
 WS.START = START; WS.END = END;
 G.WORLDSIM = WS;
 })(typeof window !== 'undefined' ? window : globalThis);

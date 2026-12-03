@@ -41,6 +41,8 @@ SC.duel = function* (P, n, opts, per) {
   const i = I(), title = opts.title || '싸움';
   let m = 0, res = '평상', hard = n.realm > P.realm ? n.realm - P.realm : 0;
   const p0 = trueP(P, n);
+  // 내 쪽이 크게 앞서면 장면으로 묻지 않고 넘긴다(2026-12-03 사용자: 경지 차이가 극심하면 자동으로 넘어가도 된다)
+  if (!opts.mustAsk && !opts.saga && !n.saga && p0 >= (opts.spar ? 0.93 : 0.9)) { i.say(P, `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}. ${i.pk(P, ['겨룰 만한 상대가 아니었다.', '몇 합이면 끝날 싸움이었다.', '칼을 다 뽑을 것도 없었다.'])}`, 'act'); return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, quiet: opts.quiet })); }
   const unaware = !opts.spar && P.R() < (LIFE.senseScore ? Math.min(0.5, LIFE.senseScore(P) / 400) : 0.2) && P.realm >= n.realm - 1;
   // 1. 대치
   const sense = LIFE.senseScene ? LIFE.senseScene(P, n, true) : '';

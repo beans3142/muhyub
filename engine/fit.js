@@ -346,16 +346,16 @@ E.elixirDay = function* (P) {
     : demon ? fresh(P, 'ex_d', ['성화의 날. 제단 앞에 붉은 함이 놓였다. 교도들이 이마를 땅에 댔다.', '성화의 날. 천마의 이름을 세 번 외자 단주가 붉은 함을 열었다.']) : '';
   if (me) {
     const helpers = I().relPeople(P, ['스승', '사형', '사저', '사제', '사매', '벗', '의형제', '동료']).filter(b => !b.captive && b.bond >= 40 && b !== rival);
-    say(P, `${day} ${sect ? '내 이름이 불렸다.' : clan ? '가주의 손이 나를 가리켰다.' : '단주가 내 이름을 불렀다.'} ${g === '상품' ? '상품' : '중품'} 영약 한 알이 손바닥에 놓였다. 돌아서는데 ${J(rival.name, '이가')} 박수를 치지 않는 것이 보였다.`, 'big', mo);
+    say(P, `${day} ${sect ? '내 이름이 불렸다.' : clan ? '가주의 손이 나를 가리켰다.' : '단주가 내 이름을 불렀다.'} ${LIFE.pillGN(g)} 영약 한 알이 손바닥에 놓였다. 돌아서는데 ${J(rival.name, '이가')} 박수를 치지 않는 것이 보였다.`, 'big', mo);
     rival.bond -= 8; (rival.rels.includes('맞수') || rival.rels.push('맞수'));
     const opts = helpers.slice(0, 2).map(b => [`${b.name}에게 호법을 부탁한다`, `정 ${b.bond >= 70 ? '깊음' : '보통'}`, 'fore']).concat([['혼자 문을 걸어 잠그고 먹는다', '날뛰는 기운을 잡아 줄 사람이 없다', 'fore'], ['먹지 않고 간직한다', '나중에 필요한 사람에게', 'fore']]);
     const ch = yield { ask: '영약의 차례', text: '영약은 혼자 먹지 않는다고 했다. 기운이 날뛸 때 등 뒤에서 잡아 줄 사람이 있어야 한다.', month: mo, options: opts };
     const pick = (opts[ch] || opts[opts.length - 2])[0]; say(P, `▸ ${pick}`, 'pick', mo);
-    if (/간직한다/.test(pick)) { (P.pillStash = P.pillStash || []).push({ g, from: f.n, y: P.year }); say(P, '영약을 기름종이에 싸서 품에 넣었다.', 'muted', mo); return; }
+    if (/간직한다/.test(pick)) { LIFE.keepPill(P, g, f.n, '', f.id); say(P, '영약을 기름종이에 싸서 품에 넣었다.', 'muted', mo); return; }
     const h = helpers.find(b => pick.startsWith(b.name));
     if (h) { h.bond += 10; say(P, `${J(h.name, '이가')} 정실 문 앞에 앉아 밤을 새웠다. 새벽 무렵 기운이 거꾸로 치솟자 등 뒤에서 손바닥이 닿았다. 기운이 제 길로 돌아갔다.`, 'bond', mo); P.flags.guarded = P.year; }
     else if (!check(P, '정신력', 60).ok) { I().hurtMe(P, 1, { kind: '내상', why: '호법 없이 영약을 녹이다' }); say(P, '새벽에 기운이 날뛰었다. 혼자 붙잡느라 피를 한 모금 토했다.', 'ng', mo); }
-    yield* I().eatPill(P, g);
+    yield* I().eatPill(P, g, { fid: f.id });
     return;
   }
   say(P, `${day} ${J(rival.name, '이가')} 앞으로 나갔다. 내 이름은 불리지 않았다.`, 'act', mo);
