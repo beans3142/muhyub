@@ -212,7 +212,7 @@ E.memberOffers = function (P) {
   if (ally && (m.rank || 0) >= 1) add('envoy', `${ally.n} 사절을 맞는다`, '풍채. 사문의 얼굴이 된다', function* () {
     const c = check(P, '풍모', 50);
     if (c.ok) { P.merit += 6; repAdd(P, ally.id, 6); const n = makeNpc(P, `${ally.n}의 사절`, [0, 1]); n.org = ally.n; n.fid = ally.id; n.home = ally.at; meet(P, n, '아는 사람'); n.bond = 15; say(P, `${ally.n} 사절단을 객당에 모셨다. ${J(n.name, '이가')} 떠나며 내 이름을 기억해 두겠다 했다.`, 'ok', P.month); }
-    else say(P, '차를 따르다 손이 떨려 찻물을 쏟았다. 사절은 웃어넘겼지만 사부의 얼굴이 굳었다.', 'ng', P.month);
+    else say(P, fresh(P, 'envoyNg', ['차를 따르다 손이 떨려 찻물을 쏟았다. 사절은 웃어넘겼지만 사부의 얼굴이 굳었다.', `${ally.n} 사절의 이름을 한 번 잘못 불렀다. 사절은 못 들은 척했지만 돌아가는 길에 사부가 한숨을 쉬었다.`, '사절이 사문의 내력을 묻는데 말문이 막혔다. 옆에 선 사형이 대신 답했다.']), 'ng', P.month);
   });
   add('library', seniorOf(P) ? `${f.lad === 'clan' ? '가문 서고' : LIFE.archOf(f)}의 옛 주석을 살핀다` : f.lad === 'clan' ? '가문 서고 당번을 선다' : `${LIFE.archOf(f)} 당번을 선다`, '학식. 사문 무공의 옛 주석을 읽는다', function* () {
     yield* libraryDuty(P, f, foe);
