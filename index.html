@@ -528,8 +528,23 @@ function tAch() { const P = P_(); return `<div class="mut" style="margin-bottom:
 document.addEventListener('keydown', e => {
   if ($('life').classList.contains('hide') || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
   const t = TABS.find(x => x[1] === e.key.toUpperCase()); if (t) { tab = t[0]; tabs(); pane(); return; }
-  if (e.key === ' ' || (e.key === 'Enter' && cur && cur.type === 'ask' && cur.q.options.length === 1)) { e.preventDefault(); if (cur && cur.type === 'res') resNext(); else if (cur && cur.type === 'ask' && cur.q.options.length === 1 && !cur.q.input) choose(0); else { Game.paused = !Game.paused; bar(); story(); } }
+  // 결과 대화창은 Space·Enter·아무 곳 클릭으로 넘긴다. 연타한 Space가 대화창이 닫힌 직후 시간을 멈추지 않게 잠깐 무시한다
+  if (e.key === ' ' || e.key === 'Enter') {
+    const one = cur && cur.type === 'ask' && cur.q.options.length === 1 && !cur.q.input;
+    if (e.key === 'Enter' && !(cur && cur.type === 'res') && !one) return;
+    e.preventDefault(); if (e.repeat) return;
+    if (cur && cur.type === 'res') { resNext(); lastAdvance = Date.now(); }
+    else if (one) choose(0);
+    else if (e.key === ' ' && Date.now() - lastAdvance > 600) { Game.paused = !Game.paused; bar(); story(); }
+  }
   if (cur && cur.type === 'ask' && /^[1-9]$/.test(e.key)) { const b = $('decision').querySelector(`[data-i="${+e.key - 1}"]`); if (b) b.click(); }
+});
+let lastAdvance = 0;
+document.addEventListener('click', e => {
+  if ($('life').classList.contains('hide') || !cur || cur.type !== 'res') return;
+  if (e.target.closest('button, a, input, select, textarea, label, [data-p], [data-i], .tabs, #bar, dialog')) return;
+  if (String(window.getSelection && window.getSelection()).trim()) return;
+  resNext(); lastAdvance = Date.now();
 });
 
 let touching = false, redrawQueued = false;
