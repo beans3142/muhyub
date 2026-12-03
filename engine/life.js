@@ -1047,7 +1047,7 @@ function accessGrade(P) {
   if (m.disc && G.ART_ACCESS[m.disc]) return gIdx(G.ART_ACCESS[m.disc]);
   return clamp(Math.floor(m.rank / (lad.length - 1) * 5.4), 0, 5);
 }
-function rankName(P) { const m = P.member; if (!m) return null; const f = facDef(m.fid); const lad = ladderOf(f); if (m.kind === '속가') return '속가제자'; if (m.kind === '객경') return '객경'; const r = m.disc && f.lad === 'sect' && m.rank < 4 ? m.disc : lad[m.rank]; return f.lad === 'clan' && m.rank === 0 ? (m.kind === '직계' ? '직계' : '방계') : r; }
+function rankName(P) { const m = P.member; if (!m) return null; const f = facDef(m.fid); const lad = ladderOf(f); if (m.kind === '속가') return '속가제자'; if (m.kind === '객경') return '객경'; const r = m.disc && f.lad === 'sect' && m.rank < 4 ? m.disc : lad[m.rank]; return f.lad === 'clan' && m.rank === 0 ? (m.kind === '직계' ? '직계' : m.kind === '고용' ? '외성 무사' : '방계') : r; }
 LIFE.rankName = rankName;
 function join(P, fid, how, rank = 0, disc, kind) {
   const f = facDef(fid); if (!f) return;
@@ -1063,7 +1063,7 @@ function join(P, fid, how, rank = 0, disc, kind) {
     else say(P, `${J(old.n, '을를')} 떠났다.`);
     if (old && old.t !== nf.t && [old.t, nf.t].includes('정')) { P.flags.turncoat = P.year; if (LIFE.TI && !bound) LIFE.TI.fallout(P, 'turncoat', old.id); for (const x of G.FACTIONS) if (x.t === '정') repAdd(P, x.id, -25); say(P, `정사의 경계를 넘었다. ${nf.t === '정' ? '사·마의 옛 동료들은 나를 버린 자라 부르고, 새 동료들은 아직 나를 믿지 않는다.' : '정파는 나를 변절자라 부른다. 새로 몸담은 곳도 한동안 나를 지켜볼 것이다.'}`, 'ng'); rank = 0; } }
   P._betray = false;
-  P.member = { fid, rank, disc: disc || (f.lad === 'sect' ? (rank >= 3 ? '진산제자' : rank >= 2 ? '내문제자' : '입문제자') : null), since: P.year, kind: kind || (f.lad === 'sect' ? '정식' : f.lad === 'clan' ? '방계' : '고용') };
+  P.member = { fid, rank, disc: disc || (f.lad === 'sect' ? (rank >= 3 ? '진산제자' : rank >= 2 ? '내문제자' : '입문제자') : null), since: P.year, kind: kind || (f.lad === 'sect' ? '정식' : f.lad === 'clan' && P.origin && P.origin.f === fid ? '방계' : '고용') }; /* 남의 세가에는 피가 다르니 방계가 아니라 외성 무사로 든다(2026-12-03) */
   if (f.at && G.PLACES2[f.at]) moveTo(P, f.at);
   say(P, `${how || ''}<b>${f.n}</b>의 ${J(rankName(P), '이가')} 되었다.`, 'big');
   P.events.push(`${P.age}세에 ${f.n}에 들었다`);
@@ -1075,7 +1075,7 @@ function join(P, fid, how, rank = 0, disc, kind) {
   // 19단계 2-4: 열여섯 아래에 문파·세가에 들면 체질 검사
   if (LIFE.T) LIFE.T.bodyExam(P, f);
   // 19단계 2-5: 집안이 사문 안에 있거나 큰 재목이면 장로·장문인급의 직전제자
-  let cls = LIFE.T && ['sect', 'clan'].includes(f.lad) && kind !== '객경' && kind !== '속가' ? LIFE.T.assessClass(P, f) : null;
+  let cls = LIFE.T && ['sect', 'clan'].includes(f.lad) && !['객경', '속가', '고용'].includes(P.member.kind) ? LIFE.T.assessClass(P, f) : null;
   // 입문하면 삼대제자 단체 수련부터. 심사에서 빼어났던 아이는 장로의 눈에 들었다는 흔적만 남고, 친전제자는 나중에 따로 거두어진다
   const eyed = cls === '갑' && f.lad === 'sect'; if (eyed) { cls = '을'; P.member.noticed = true; }
   if (cls) { P.member.cls = cls; say(P, [`입문 심사에서 ${LIFE.T.CLASS_NAME[cls]}에 들었다.`, eyed && '시험장 위 정자에서 장로 하나가 내 이름을 물었다고 했다.'].filter(Boolean).join(' '), eyed ? 'big' : 'muted'); }
@@ -1307,7 +1307,7 @@ function* birth(P) {
     const fid = og.join[0], f = facDef(fid);
     // 문파는 갓난아이를 제자로 받지 않는다. 문파 곁에서 태어난 아이는 자라서 입문 시험을 치른다(장로 손주 여덟, 속가 아홉, 하인·마을 열 살)
     if (f && f.lad === 'sect' && !/개방|거지/.test(og.n)) P.flags.sectAt = { fid, age: /장로|관주/.test(og.n) ? 8 : /속가/.test(og.n) ? 9 : 10, sure: /장로|관주|속가/.test(og.n), rank: og.rank || 0 };
-    else if (f) { P.member = { fid, rank: og.rank || 0, disc: f.lad === 'sect' ? ['입문제자', '평제자', '내문제자', '진산제자', '직전제자'][og.rank || 0] : null, since: P.year, born: true, kind: f.lad === 'clan' ? ((og.rank || 0) >= 1 || /직계|가주|본가/.test(og.n) ? '직계' : '방계') : /속가/.test(og.n) ? '속가' : f.lad === 'sect' ? '정식' : '고용' }; if (P.member.kind === '직계' && P.member.rank < 1) P.member.rank = 1; }
+    else if (f) { P.member = { fid, rank: og.rank || 0, disc: f.lad === 'sect' ? ['입문제자', '평제자', '내문제자', '진산제자', '직전제자'][og.rank || 0] : null, since: P.year, born: true, kind: f.lad === 'clan' ? ((og.rank || 0) >= 1 || /직계|가주|본가/.test(og.n) ? '직계' : /가솔|하인|식객/.test(og.n) ? '고용' : '방계') : /속가/.test(og.n) ? '속가' : f.lad === 'sect' ? '정식' : '고용' }; if (P.member.kind === '직계' && P.member.rank < 1) P.member.rank = 1; }
   }
   if (og.career) P.flags.homeCareer = og.career;
   if (o.wealthMul) P.wealth *= o.wealthMul;
@@ -1749,6 +1749,7 @@ function* sagaYear(P) {
   const options = ch.ch.filter(c => (!c.need || c.need(P, S)) && (!c.fight || S.alive(c.fight)));
   if (!options.length) { S.end = { n: '갈림길에서 멈춘 이야기', s: '그 자리에 있어야 할 사람은 이미 세상을 떠났다.' }; return; }
   const npc = storyPerson(P, ch.who); if (npc && npc.alive) meet(P, npc, ch.who);
+  if (npc && npc.fid == null && P.member && (S.def.cast[ch.who] || {}).sameSect) { npc.fid = P.member.fid; npc.org = facDef(P.member.fid).n; } /* 같은 사문 사람으로 처음 나올 때 소속을 붙인다 */
   // 싸움이 걸린 갈림길에서만 상대의 기척을 읽는다. 연모·상거래 장면에 '맞붙어도 밀리지 않겠다'가 붙지 않게
   const text = storyText(P, ch.s) + (options.some(c => c.fight) ? senseScene(P, npc) : '');
   const idx = yield { ask: ch.n.replace(/^제\s*\S+장\s*/, ''), text, major: true, story: true, who: npc, month: P.month, options: options.map(c => [storyText(P, c.t), c.fight ? '대결' : c.c === '없음' ? '' : c.c]) };
@@ -1757,7 +1758,7 @@ function* sagaYear(P) {
   let ok = true;
   let stg = null, foeN = null;
   if (c.fight) { const foe = storyPerson(P, c.fight); foeN = foe && foe.name; meet(P, foe, c.fight); const r = yield* fight(P, foe, { lethal: !!c.lethal, spar: !!c.spar, pMul: c.ally && S.alive(c.ally) ? 1.2 : 1 }); ok = r.win; stg = r.stage; }
-  else if (c.c !== '없음') { const r = check(P, c.c, c.dc); ok = r.ok; stg = r.stage; if (!c.r) say(P, pk(P, OUTCOME[r.stage]), ok ? 'ok' : 'ng'); }
+  else if (c.c !== '없음') { const r = check(P, c.c, typeof c.dcf === 'function' ? c.dcf(P, S) : c.dc); ok = r.ok; stg = r.stage; if (!c.r) say(P, pk(P, OUTCOME[r.stage]), ok ? 'ok' : 'ng'); }
   // 고른 뒤의 장면(2026-12-02): 선택지마다 성공·실패 장면 r: [성공, 실패]. 판정 없는 선택은 r[0]만 쓴다
   if (c.r) { const rs = c.r[ok ? 0 : 1] || c.r[0]; if (rs) say(P, storyText(P, rs), ok ? 'ok' : 'ng'); }
   S.history.push({ id: ch.id, age: P.age, ok, choice: c.t });
@@ -3197,6 +3198,7 @@ function promote(P, force) {
   const f = facDef(m.fid), lad = ladderOf(f), next = m.rank + 1;
   if (next >= lad.length) return;
   if (m.kind === '방계' && f.lad === 'clan' && next >= lad.length - 1) return;
+  if (m.kind === '고용' && f.lad === 'clan' && next >= lad.length - 2) return; /* 외성 무사는 피가 달라 장로·가주 자리에 오르지 못한다 */
   const top = next === lad.length - 1;
   // 자리마다 최소 나이·경지·그 자리에 머문 햇수가 있다(9-32). 스무 살 장로·채주는 없다
   const rule = (LADDER_RULE[f.lad] || [])[next] || [Math.round(16 + next * 3), Math.min(6, Math.floor(1 + 4 * next / (lad.length - 1)))];
@@ -4761,7 +4763,7 @@ function ruleBreak(P, kind, why, ctx = {}) {
 }
 function expel(P, why) {
   const m = P.member; if (!m) return; const f = facDef(m.fid);
-  say(P, `${why} <b>${f.n}에서 파문당했다.</b> 무공을 거두겠다는 말까지 나왔다.`, 'big');
+  say(P, f.lad === 'clan' && m.born ? `${why} <b>${f.n}에서 내쳐졌다.</b> 족보에서 내 이름이 지워졌다. 가문의 무공을 남 앞에서 쓰지 말라는 말이 뒤따랐다.` : `${why} <b>${f.n}에서 파문당했다.</b> 무공을 거두겠다는 말까지 나왔다.`, 'big');
   P.events.push(`${P.age}세에 ${f.n}에서 파문당했다`); repAdd(P, m.fid, -40);
   P.member = null; P.flags.ronin = true; P.flags.expelled = f.id;
   if (LIFE.TI) LIFE.TI.fallout(P, 'expel', f.id); // 같은 사문 사람들이 저마다 다르게 돌아선다
@@ -5478,7 +5480,7 @@ function recruitOffers(P) {
   // 문파의 눈: 소속 없는 재목에게 문파가 먼저 손을 내민다
   if (!mem && age >= 8 && age <= 25 && P.apt.근골 + P.apt.오성 >= 120 && P.R() < 0.12) {
     const l = nearFactions(P, f => ['sect', 'clan'].includes(f.lad) && sideOk(P, f) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex) && (f.prestige || 0) <= 2 + (P.apt.근골 + P.apt.오성 >= 140 ? 1 : 0), 300);
-    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n}에서 사람이 왔다`, hint: '재목을 알아보고 시험 없이 들이겠다 한다', go: function* () { addAch(P, '문파가 먼저 찾아오다'); join(P, f.id, '먼저 찾아온 손을 잡고 ', 0, f.lad === 'sect' ? '입문제자' : null, f.lad === 'sect' ? '정식' : '방계'); } }); }
+    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n}에서 사람이 왔다`, hint: '재목을 알아보고 시험 없이 들이겠다 한다', go: function* () { addAch(P, '문파가 먼저 찾아오다'); join(P, f.id, '먼저 찾아온 손을 잡고 ', 0, f.lad === 'sect' ? '입문제자' : null, f.lad === 'sect' ? '정식' : undefined); } }); } /* 세가는 피가 다르면 외성 무사로(join 기본값) */
   }
   if (!mem && age >= 7 && age <= 15) {
     if (P.month <= 4) { const l = nearFactions(P, f => f.lad === 'sect' && (f.prestige || 0) <= 2 && f.entry && (f.entry.via || []).includes('산문 시험') && (!f.entry.sex || f.entry.sex === P.sex));

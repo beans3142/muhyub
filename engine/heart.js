@@ -101,7 +101,7 @@ function ok(P, n) {
   const s = n.sok;
   if (s.k === '노름' || s.k === '주벽' || s.k === '편애') return s.k === '편애' ? P.age >= 6 && (s.st === 0 ? P.age <= 14 : s.st === 1 ? P.age >= 15 : P.age >= 28) : P.age >= 5 && P.age <= 15 && !P.member && !P.flags.sectAt && (n.home == null || n.home === P.place);
   // 떠도는 해에는 스승 곁에 없다. 돌아온 뒤로 미룬다
-  if (s.k === '시기') return !!(P.member || n.rels.includes('스승')) && P.plan !== '강호 유람';
+  if (s.k === '시기') { const mf = P.member && I().facDef(P.member.fid); if (!P.member && P.flags.expelled) return false; if ((n.fid && (!P.member || P.member.fid !== n.fid)) || (!n.fid && n.org && (!mf || mf.n !== n.org))) return false; /* 파문·이적 뒤에는 옛 사문 스승과의 일이 이어지지 않는다 */ return !!(P.member || n.rels.includes('스승')) && P.plan !== '강호 유람'; }
   if (s.k === '텃세') return !!P.member && P.member.fid === s.fid;
   if (s.k === '색탐') return P.age >= 18;
   if (s.k === '기루') return P.age >= 18;

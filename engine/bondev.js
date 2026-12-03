@@ -373,7 +373,7 @@ BE.between = between;
 // ---------- 사형제: 같은 사문에서 함께 크는 사이(T4) ----------
 // 같은 스승 아래 비급을 나눠 받고, 서로의 폐관을 지키고, 함께 벌을 받고, 함께 산을 내려가 임무를 치른다. 스승의 편애도 겪는다.
 const SIB = ['사형', '사제', '사저', '사매', '동문'];
-const sameGate = (P, n) => { if (!P.member || P.age < 13 || (n.rels || []).includes('옛 동문')) return false; const fn = (I().facDef(P.member.fid) || {}).n; return n.fid === P.member.fid || (n.fid == null && (!n.org || n.org === fn)); };
+const sameGate = (P, n) => { if (!P.member || P.age < 13 || (n.rels || []).includes('옛 동문')) return false; if (n.saga && n.fid !== P.member.fid) return false; /* 숙명 인물은 소속이 비어 있어도 지금 사문 사람이 아니다(파문 뒤 사부의 편애가 뜨던 일) */ const fn = (I().facDef(P.member.fid) || {}).n; return n.fid === P.member.fid || (n.fid == null && (!n.org || n.org === fn)); };
 const SIBS = [
   { k: 'manual', on: sameGate, title: '반쪽 비급',
     s: (P, n) => `사부가 낡은 비급 한 권을 반으로 갈라 나와 ${n.name}에게 한 쪽씩 내렸다. "앞은 너, 뒤는 너. 둘이 다 익히면 한 권이 된다." ${stage(n) >= 2 ? `${J(n.name, '이가')} 웃었다. "같이 보면 되겠네."` : `${J(n.name, '은는')} 제 몫을 품에 넣고 먼저 나갔다.`}`,
