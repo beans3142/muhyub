@@ -199,9 +199,9 @@ SC.melee = function* (P, enemy, core) {
   const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 마주 섰다. ${read >= 50 ? stronger + '.' : ''}${LIFE.senseScene ? '<div class="sense">앞장선 자는 ' + jo(L.name, '이다', '다') + '.</div>' + LIFE.senseScene(P, Object.assign({}, L, { men: 0 })) : ''}`, who: L, options: A };
   const pa = (A[a] || A[0])[0]; i.say(P, mine > 1 ? `우리 ${mine}명과 저쪽 ${theirs}명이 맞붙었다.` : `혼자서 ${theirs}명과 맞붙었다.`, 'act'); i.say(P, `▸ ${pa}`, 'pick');
   if (pa === '물러난다') { const lost = Math.min(theirs, Math.round(mine * 0.1 * Math.min(1, 2 * theirs / Math.max(1, mine)))); i.loseMen(P, lost); i.say(P, `싸움을 피해 물러났다.${lost ? ` 뒤를 막던 ${lost}명을 잃었다.` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
-  if (/진을/.test(pa)) { if (i.check(P, '지략', 55).ok) { m += 0.6; i.say(P, '진을 짜고 받아 냈다. 저쪽의 첫 돌격이 꺾였다.', 'ok'); } else { m -= 0.3; i.say(P, '진이 채 짜이기 전에 저쪽이 들이쳤다.', 'ng'); } }
+  if (/진을/.test(pa)) { if (i.check(P, '지략', 55).ok) { m += 0.6; i.say(P, i.pk(P, ['진을 짜고 받아 냈다. 저쪽의 첫 돌격이 꺾였다.', '방패와 창을 앞에 세우고 버텼다. 들이친 저쪽이 진 앞에서 멈칫했다.', '좌우를 좁혀 길목을 막았다. 저쪽이 한꺼번에 들어오지 못했다.']), 'ok'); } else { m -= 0.3; i.say(P, '진이 채 짜이기 전에 저쪽이 들이쳤다.', 'ng'); } }
   if (open) { m += open.m || 1; if (open.say) i.say(P, open.say, 'ok'); }
-  if (/옆구리|등 뒤/.test(pa)) { m += 1; i.say(P, mine > 1 ? '능선을 돌아 저쪽 옆구리를 쳤다. 저쪽 대열이 흔들렸다.' : '몸을 숨겨 돌아가 저쪽 등 뒤를 쳤다. 대열이 흔들렸다.', 'ok'); }
+  if (/옆구리|등 뒤/.test(pa)) { m += 1; i.say(P, mine > 1 ? i.pk(P, ['능선을 돌아 저쪽 옆구리를 쳤다. 저쪽 대열이 흔들렸다.', '덤불 사이로 돌아 들어가 저쪽 허리를 끊었다. 뒤쪽이 앞쪽을 놓쳤다.', '해를 등지고 비탈을 내려가 옆을 쳤다. 저쪽이 눈을 찡그리며 돌아섰다.']) : '몸을 숨겨 돌아가 저쪽 등 뒤를 쳤다. 대열이 흔들렸다.', 'ok'); }
   let leaderDown = false;
   if (/적장/.test(pa)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, quiet: false }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else m -= 1; }
   // 난전 두 마당
@@ -218,7 +218,7 @@ SC.melee = function* (P, enemy, core) {
     const pb = (B[b] || B[0])[0]; i.say(P, `▸ ${pb}`, 'pick');
     if (/달아난다/.test(pb)) { i.hurtMe(P, 1, { kind: '외상', why: '포위를 뚫고 달아나다' }); i.say(P, '포위를 뚫고 몸을 뺐다. 등에 칼자국 하나를 얻었다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
     if (/물러난다/.test(pb)) { const lost = Math.round(mine * 0.15); i.loseMen(P, lost); i.say(P, lost ? `피해를 감수하고 물러났다. ${lost}명을 더 잃었다.` : '피해를 감수하고 물러났다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
-    if (/사생결단/.test(pb)) { m += 0.7; if (P.R() < 0.35) i.hurtMe(P, 1, { why: '앞장서 싸우다' }); i.say(P, '맨 앞에서 칼을 휘둘렀다. 뒤따르는 함성이 커졌다.', 'big'); }
+    if (/사생결단/.test(pb)) { m += 0.7; if (P.R() < 0.35) i.hurtMe(P, 1, { why: '앞장서 싸우다' }); i.say(P, i.pk(P, ['맨 앞에서 칼을 휘둘렀다. 뒤따르는 함성이 커졌다.', '가장 먼저 뛰어들었다. 뒤에서 머뭇거리던 발소리가 따라붙었다.', '칼을 높이 들고 앞장섰다. 내 등을 보고 우리 쪽이 한 덩어리로 밀고 나갔다.']), 'big'); }
     if (/적장/.test(pb)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else m -= 1; }
   }
   // 수장을 잃은 저쪽의 반응

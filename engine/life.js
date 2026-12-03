@@ -60,6 +60,8 @@ const GRADE_DIFF = [1, 0.8, 0.6, 0.45, 0.3, 0.2];
 const SUNG_CAP = [[3, 1, 0, 0, 0, 0], [12, 8, 5, 3, 1, 0], [12, 12, 8, 5, 3, 2], [12, 12, 12, 8, 5, 4], [12, 12, 12, 10, 8, 6], [12, 12, 12, 12, 10, 8], [12, 12, 12, 12, 12, 11], [12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12]];
 const COMMON_GRADE = [0, 0, 1, 2, 3, 3, 4, 4, 5];
 const ENL = ['범안', '견리', '득의', '통달', '조화', '현묘'];
+// 깨달음 단계마다 무엇이 보이게 되었는지(2026-12-03 QA: '깨달음이 왔다. 견리의 경지다'만으로는 무엇이 달라졌는지 알 수 없다)
+const ENL_LINE = ['', '같은 초식을 수없이 펼치다 손이 멈췄다. 초식마다 왜 그렇게 움직이는지가 처음으로 보였다.', '초식의 모양이 아니라 그 뜻이 손에 잡혔다. 뜻이 같으면 모양을 바꿔 펼쳐도 될 것 같다.', '따로 배운 무공들이 한 줄기로 이어졌다. 검과 장과 보법이 서로 다른 말이 아니었다.', '안의 기운과 밖의 몸이 따로 놀지 않는다. 숨 한 번에 초식이 저절로 따라 나온다.', '상대가 칼을 들기 전에 그 마음이 먼저 보였다. 보이는 것과 보이지 않는 것의 경계가 흐려졌다.'];
 const STAGES = ['초입', '완숙', '극'];
 const STAGE_K = [1, 1.35, 1.7];
 // 스탯 18 (1단계 2-1): [이름, 그릇]. 그릇 '근오'는 (근골+오성)/2
@@ -338,7 +340,7 @@ function artReq(P, def) {
   for (const [k, v] of Object.entries(rq)) if (k !== 'realm' && k !== 'align' && STAT_BRANCH[k] && baseOf(P, k) < v) why.push(`${J(k, '이가')} 더 받쳐 주는 몸`);
   if (rq.align != null && P.align > +rq.align) why.push('독한 마음(성향이 사도 쪽이어야 한다)');
   const wit = P.apt.오성 + fxAll(P, 'check').reduce((a, c) => a + (c.오성 || c.깨달음 || 0), 0);
-  if (wit < WIT_NEED[gi]) why.push('더 깊은 깨달음(신이 모자라 이치가 들어오지 않는다)');
+  if (wit < WIT_NEED[gi]) why.push('신(神)이 받쳐 주지 않아 이치가 덜 들어온다');
   const q = qn(P);
   if (def.yy === '음' && q.yy > 25) why.push('음한 기운(지금 내공은 양기 쪽이라 몸이 밀어낸다)');
   if (def.yy === '양' && q.yy < -25) why.push('양강한 기운(지금 내공은 음기 쪽이라 몸이 밀어낸다)');
@@ -609,6 +611,8 @@ const BODY_HINT = {
   이해: '전에는 안 들리던 구결의 뜻이 들린다. 내게 무엇이 모자란지도 보일 것 같다.', 지략: '셈이 빨라졌다.', 학식: '글이 눈에 잘 들어온다.',
   정신력: '마음이 흔들리지 않는다. 벽 앞에서도 덜 무너질 것 같다.', 의지: '물러서지 않는 마음이 생겼다.', 성품: '사람들이 전보다 나를 편하게 대한다.',
 };
+// 몸을 잘 모르는 사람이 느끼는 변화: 무엇이 늘었는지 짚지는 못해도 겪은 일은 구체적으로(2026-12-03 QA: '몸이 어딘가 달라졌다'만 반복)
+const BODY_FELT = { 근력: '물동이를 들다 놀랐다. 전처럼 무겁지 않았다. 왜 그런지는 모르겠다.', 근질: '팔뚝을 눌러 보니 돌처럼 단단했다. 언제 이리 되었는지 모르겠다.', 순발: '넘어지는 아이를 보고 손이 먼저 나갔다. 내가 그렇게 빨랐던가.', 지속: '고갯길을 단숨에 올랐다. 뒤따르던 사람들이 한참 뒤처져 있었다.', 반응: '날아든 돌을 고개만 틀어 피했다. 피하고 나서야 돌을 보았다.', 체력: '밤새 짐을 나르고도 아침밥이 달았다.', 강골: '계단에서 굴렀는데 멍 하나로 끝났다.', 회복: '베인 손가락이 사흘 만에 아물었다. 전에는 열흘은 갔다.', 정교: '바늘귀에 실이 한 번에 들어갔다. 손이 떨리지 않았다.', 유연: '허리를 숙이니 손바닥이 땅에 닿았다. 어릴 때도 안 되던 일이다.' };
 const FAST_KIND = new Set(['권', '각', '도', '창', '봉', '암기']), SLOW_CAREER = new Set(['farm', 'fisher', 'hunter', 'smith', 'craft', 'military', 'troupe']);
 function bodyNote(P) {
   gradeNote(P);
@@ -631,7 +635,7 @@ function bodyNote(P) {
   for (const b of Object.keys(BRANCH)) for (const [st] of BRANCH[b]) {
     const lv = lvOf(baseOf(P, st));
     if (bw[st] == null) { bw[st] = lv; continue; }
-    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + BODY_HINT[st], 'muted'); } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
+    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + BODY_HINT[st], 'muted'); } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, BODY_FELT[st] || '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
   }
 }
 // ---------- 인물(상대) ----------
@@ -786,7 +790,7 @@ function surge(P, o = {}) {
     while (P.stage < 2 && rp.progress >= (P.stage + 1) * 50) P.stage++;
     if (P.stage > st0) { out.stage = P.stage; say(P, P.stage === 2 ? `${REALMS[P.realm]}의 이치가 한꺼번에 몸에 들어왔다. 익숙한 길 끝에 다음 벽이 또렷하다 — <b>극</b>.` : `${REALMS[P.realm]}에서 얻은 이치가 단숨에 몸에 익었다 — <b>완숙</b>.`, 'realm'); }
   }
-  if (o.enl && P.enl < 5) { const need = NEXT[Math.min(8, P.realm + 1)] ? NEXT[Math.min(8, P.realm + 1)][1] : 5; const k = o.force ? o.enl : Math.max(0, Math.min(o.enl, Math.max(1, need - P.enl))); for (let j = 0; j < k && P.enl < 5; j++) { P.enl++; enlApt(P); enlArt(P); } if (k) { out.enl = P.enl; say(P, `깨달음이 왔다. <b>${ENL[P.enl]}</b>의 경지다.`, 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); } }
+  if (o.enl && P.enl < 5) { const need = NEXT[Math.min(8, P.realm + 1)] ? NEXT[Math.min(8, P.realm + 1)][1] : 5; const k = o.force ? o.enl : Math.max(0, Math.min(o.enl, Math.max(1, need - P.enl))); for (let j = 0; j < k && P.enl < 5; j++) { P.enl++; enlApt(P); enlArt(P); } if (k) { out.enl = P.enl; say(P, `${ENL_LINE[P.enl] || ''} 깨달음이 왔다 — <b>${ENL[P.enl]}</b>.`.trim(), 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); } }
   let add = o.qiAdd || 0;
   if (o.qiTo && NEXT[P.realm + 1]) { const want = NEXT[P.realm + 1][0] * (LIFE.T ? LIFE.T.qiReq(P) : 1) * o.qiTo / Math.max(0.5, P.pur / 100); add = Math.max(add, want - P.qi); }
   if (add > 0 && !P.flags.crippled) { const room = Math.max(CAPA[P.realm] * 2, CAPA[Math.min(8, P.realm + 1)]); P.capa = Math.min(room, Math.max(P.capa, P.qi + add)); const b = P.qi; P.qi = Math.min(P.capa, P.qi + add); out.qi = P.qi - b; }
@@ -874,7 +878,7 @@ function* fight(P, n, opts = {}) {
   // 23단계: 경지가 위인 상대와의 싸움은 남는 것이 크다. 이기면 경지 차이마다 실전이 크게 늘고, 져도 조금 더 남는다
   const up = Math.max(0, (n.realm || 0) - P.realm), gapK = win ? 1 + 0.9 * up : 1 + 0.3 * up;
   P.fights++; P.real = Math.min(1000, P.real + (opts.spar ? 10 + 15 * up : 60 + Math.floor(P.R() * 60)) * gapK * mulOf(P, 'real'));
-  if (win && up >= 1 && !kid) { for (const st of ['반응', '수읽기', '의지']) grow(P, st, 0.03 * up); if (!opts.quiet) say(P, up >= 2 ? '나보다 한참 위의 상대를 넘었다. 몸 안의 무언가가 한 겹 벗겨진 것 같다.' : '버거운 상대를 넘었다. 싸움 감각이 한 뼘 자란 것 같다.', 'ok'); }
+  if (win && up >= 1 && !kid) { for (const st of ['반응', '수읽기', '의지']) grow(P, st, 0.03 * up); if (!opts.quiet && (up >= 2 || !(P.flags.overY > P.year - 3))) { P.flags.overY = P.year; say(P, up >= 2 ? pk(P, ['나보다 한참 위의 상대를 넘었다. 몸 안의 무언가가 한 겹 벗겨진 것 같다.', '이길 수 없다고 여긴 상대였다. 칼을 거두고도 손이 한참 떨렸다. 그 떨림 끝에 무언가가 남았다.']) : pk(P, ['버거운 상대를 넘었다. 싸움 감각이 한 뼘 자란 것 같다.', `${n.name}의 마지막 수가 눈에 남았다. 다음에 같은 수가 오면 먼저 움직일 수 있을 것 같다.`, '숨이 턱에 찼지만 끝까지 칼을 놓지 않았다. 버티는 법을 몸이 하나 더 배웠다.']), 'ok'); } }
   // 극품·천품 오성은 맞서 본 초식을 눈으로 익힌다. 사문이 있는 상대의 무공 가운데 내 경지로 감당할 만한 것 하나(두 해에 한 번)
   { const q = aptTop(P.apt.오성 ?? 50), fid = n.fid || (n.org && facIdByName(P, n.org));
     if (q < 0.01 && fid && !kid && P.age >= 8 && !(P.flags.sightY > P.year - 2) && P.R() < (q < 0.001 ? 0.35 : 0.12)) {
@@ -2990,6 +2994,8 @@ function* pillStashYear(P) {
   else if (kid && pick.startsWith('제자')) {
     P.pills.shift(); kid.bond += 12;
     const o2 = pillOver(kid.realm || 0, x.g), ok = o2 <= 0 || P.R() < 0.5;
+    kid.pillGot = (kid.pillGot || 0) + 1;
+    if (kid.pillGot > 1) say(P, ok ? pk(P, [`${J(kid.name, '이가')} 이번에는 말없이 받아 품에 넣었다. 그달 운기하는 숨소리가 길어졌다.`, `"또 주십니까." ${J(kid.name, '이가')} 머뭇거리다 받았다. 이듬해 봄 ${kid.name}의 손이 한결 묵직해졌다.`]) : `${J(kid.name, '이가')} 약 기운을 다 담지 못하고 이레를 앓았다.`, ok ? 'ok' : 'ng'); else
     say(P, [`${J(kid.name, '이가')} 무릎을 꿇고 두 손으로 받았다.`, ok ? `석 달 뒤 ${kid.name}의 기도가 달라져 있었다.` : `${J(kid.name, '이가')} 사흘을 앓았다. 깨어나서 먼저 사죄했다. "사부님 것을 헛되이 했습니다."`].join(' '), ok ? 'ok' : 'ng');
     if (ok && (kid.realm || 0) < 5 && P.R() < 0.6) { kid.realm = (kid.realm || 0) + 1; kid.g = Math.max(kid.g || 0, COMMON_GRADE[kid.realm]); kid.shown = Math.max(kid.shown || 0, kid.realm); say(P, `${J(kid.name, '이가')} ${REALMS[kid.realm]}에 올랐다.`, 'ok'); }
   }
@@ -3155,7 +3161,7 @@ function maStage(P, q) {
   if (st < 2 && q.ma >= 30) { f.maSt = 2; P.align -= 5; say(P, `성이 나면 눈자위가 붉게 물든다. 저잣거리 사람들이 내 눈을 마주치지 못하고 길을 비켰다. 정파의 무인이라면 멀리서도 이 기운을 알아볼 것이다.`, 'big'); return; }
   if (st < 3 && q.ma >= 60) { f.maSt = 3; say(P, `마기가 뼛속까지 배었다. 칼을 쥐면 피를 보고 싶어진다. 그 마음이 내 것인지 마공의 것인지 가끔 모르겠다.`, 'big'); return; }
   // 마기가 몸을 잠식하면 해마다 스스로를 다잡아야 한다. 놓치면 곁의 사람을 다치게 한다
-  if (st >= 3 && q.ma >= 60 && P.R() < 0.25 && !check(P, '정신력', 55 + Math.round((q.ma - 60) / 2)).ok) {
+  if (st >= 3 && q.ma >= 60 && !(f.maHitY > P.year - 4) && P.R() < 0.25 && (f.maHitY = P.year) && !check(P, '정신력', 55 + Math.round((q.ma - 60) / 2)).ok) {
     const n = P.bonds.find(b => b.alive && !b.captive && b.rels.some(r => ['수하', '사제', '사매', '벗', '동료', '제자'].includes(r)));
     P.align -= 5;
     if (n) { n.bond -= 25; say(P, `수련 끝에 기운이 거꾸로 치솟았다. 정신이 들었을 때 ${J(n.name, '이가')} 피투성이로 쓰러져 있었다. 말리러 왔다가 내 손에 맞았다고 한다. ${J(n.name, '은는')} 그 뒤로 나를 똑바로 보지 않았다.`, 'ng'); }
@@ -3183,7 +3189,7 @@ function lowRealmPass(P, n, ax) {
   const score = over.reduce((a, v) => a + Math.min(1.6, v), 0) + Math.min(0.8, P.real / 750);
   if (to === 1 && (P.enl >= 1 || P.real >= 400)) return P.enl >= 1 ? '무공을 제대로 배운 적은 없지만, 깨달음이 몸을 먼저 열었다.' : '배운 것은 없어도 싸움으로 다진 몸이 먼저 문턱을 넘으려 한다.';
   const missing = ax.ok.slice(0, 4).filter(x => !x).length;
-  if (score >= 4.2 && missing <= (to === 2 ? 2 : 1) && Math.min(...rows) >= (to === 2 ? 0 : 0.35)) return `모자란 것(${ax.rows.slice(0, 4).filter((r, i) => !ax.ok[i]).map(r => r[0]).join('·')})은 깨달음과 실전으로 메운다.`;
+  if (score >= 4.2 && missing <= (to === 2 ? 2 : 1) && Math.min(...rows) >= (to === 2 ? 0 : 0.35)) return `${ax.rows.slice(0, 4).filter((r, i) => !ax.ok[i]).map(r => r[0]).join('·')} 쪽은 아직 모자라지만, 깨달음과 실전으로 쌓은 것이 그 빈자리를 메운다.`;
   return null;
 }
 function trainYear(P, cnt) {
@@ -3273,7 +3279,7 @@ function trainYear(P, cnt) {
   if (P.arts.length && P.enl < 5) {
     const trig = P.trigger > 0 || cnt.폐관 || (LIFE.T && LIFE.T.enlTrig(P));
     const p = (trig ? 0.055 : 0.004) * (0.5 + P.apt.오성 / 90) * (LIFE.T ? LIFE.T.enlMul(P) : 1) * emul * Math.pow(0.62, P.enl) * (1 + 0.02 * P.realm) * (cnt.폐관 ? 1.5 : 1);
-    if (P.R() < p) { P.enl++; enlApt(P); enlArt(P); say(P, `깨달음이 왔다. <b>${ENL[P.enl]}</b>의 경지다.`, 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); }
+    if (P.R() < p) { P.enl++; enlApt(P); enlArt(P); say(P, `${ENL_LINE[P.enl] || ''} 깨달음이 왔다 — <b>${ENL[P.enl]}</b>.`.trim(), 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); }
   }
   // 관문 사건과 돌파(2단계 1-4)
   practiceYear(P, cnt);
@@ -7284,7 +7290,7 @@ function* shadeYear(P) {
     for (const f of G.FACTIONS) if (f.t === '정') repAdd(P, f.id, -40);
     outlawFallout(P);
   }
-  if (P.flags.gongjeok && P.age >= 16 && P.R() < 0.3) say(P, pk(P, [`${atText(P)} 관문에 내 얼굴을 그린 방이 붙었다. 무림맹의 인장이 찍혀 있다.`, '무림맹 사람이 객잔마다 들러 내 행색을 묻고 다닌다고 한다.', '현상금이 또 올랐다는 말이 들렸다.']), 'ng');
+  if (P.flags.gongjeok && P.age >= 16 && !(P.flags.gjSayY > P.year - 3) && P.R() < 0.3 && (P.flags.gjSayY = P.year)) say(P, pk(P, [`${atText(P)} 관문에 내 얼굴을 그린 방이 붙었다. 무림맹의 인장이 찍혀 있다.`, '무림맹 사람이 객잔마다 들러 내 행색을 묻고 다닌다고 한다.', '현상금이 또 올랐다는 말이 들렸다.']), 'ng');
   // 추살대·현상금 사냥꾼은 engine/ties.js(outlawYear)에서 온다
 }
 // 협박: 목격자가 몇 해 뒤 돈을 요구한다
@@ -7546,7 +7552,7 @@ function paceUp(P) {
     const to = P.realm + 1, n = NEXT[to]; if (!n) return;
     const need = n[0] * LIFE.T.qiReq(P); P.capa = Math.max(P.capa, CAPA[P.realm] * mulOf(P, 'capa'), need * 1.1);
     if (effQi(P) < need) P.qi = Math.max(P.qi, need * 1.05 / Math.max(0.5, effQi(P) / Math.max(0.01, P.qi) || 1));
-    if (P.enl < n[1]) { P.enl = n[1]; enlApt(P); say(P, `깨달음이 왔다. <b>${ENL[P.enl]}</b>의 경지다.`, 'big'); }
+    if (P.enl < n[1]) { P.enl = n[1]; enlApt(P); say(P, `${ENL_LINE[P.enl] || ''} 깨달음이 왔다 — <b>${ENL[P.enl]}</b>.`.trim(), 'big'); }
     P.flow = Math.max(P.flow, n[4]);
     if (n[5]) P.gates[to] = true;
     const g = Math.max(n[2], COMMON_GRADE[to] || 0);
