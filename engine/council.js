@@ -16,7 +16,7 @@ const LOC = {
   clan: [['상대 문파', '상대 세력'], ['두 문파', '두 세력'], ['다른 문파', '다른 세력'], ['그 문파', '그 세력'], ['조사님들', '선조님들'], ['조사님', '선조님'], ['조사전', '사당'], ['문규', '가법'], ['집법당', '가법당'], ['약당', '약방'], [/(?<![가-힣])산문/g, '대문'], ['일대제자', '직계 자제'], ['이대제자', '방계 자제'], ['사제들', '아우들'], ['사제의 팔', '사촌 아우의 팔'], ['입문을 청하', '가문에 들기를 청하'], ['입문제자', '새 식솔'], ['문파', '가문'], ['사문', '가문'], ['산 위', '담 안'], ['산 아래', '담 밖'], ['산을 내려', '집을 나서'], ['하산하는 제자', '집을 떠나는 식솔'], ['장로원', '대청'], ['장로', '원로']],
   demon: [['상대 문파', '상대 세력'], ['두 문파', '두 세력'], ['다른 문파', '다른 세력'], ['그 문파', '그 세력'], ['조사님들', '역대 교주님들'], ['조사님', '천마님'], ['조사전', '천마전'], ['문규', '교규'], ['집법당', '형당'], ['약당', '약전'], [/(?<![가-힣])산문/g, '교단'], ['일대제자', '상급 무사'], ['이대제자', '중급 무사'], ['사제들', '아랫사람들'], ['사제의 팔', '동료의 팔'], ['입문을 청하', '입교를 청하'], ['입문제자', '새 교도'], ['문파', '교단'], ['사문', '교단'], ['하산하는 제자', '교단을 떠나는 교도'], ['장로원', '장로전']],
 };
-let CUR = null;
+let CUR = null, CURK = null;
 // 바꾼 낱말 뒤의 조사는 새 낱말의 받침에 맞춘다(문규가→가법이, 문파는→가문은, 산 위로→담 안으로)
 const PART = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로' };
 const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -124,8 +124,12 @@ function* ask(P, title, text, who, opts) {
   const l = opts.filter(x => !x.need || x.need(P));
   if (!l.length) return;
   title = loc(title); text = loc(text);
+  // 같은 회의가 한 생에 다시 열리면 지난번 일을 먼저 꺼낸다(2026-12-03 QA: 출전 제자가 스물세 해 뒤 같은 말로 되풀이됐다). 출전 제자는 제 안에서 지난 대회 결과를 짚는다
+  const c = CUR && P.cc, last = c && CURK && c.last && c.last[CURK];
+  if (last && last.y < P.year && CURK !== 'tourney') text = `${P.year - last.y}년 전에도 「${title}」 일로 ${J(CUR.T.hall, '이가')} 열렸다. 그때 나는 「${last.pick}」 쪽이었다. ` + text;
   const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(x => [loc(x.t), loc(x.h || '')]) };
   const k = Number.isInteger(ch) && l[ch] ? ch : 0;
+  if (c && CURK) { c.last = c.last || {}; c.last[CURK] = { y: P.year, pick: loc(l[k].t), n: ((c.last[CURK] || {}).n || 0) + 1 }; }
   say(P, text, 'bond'); say(P, `▸ ${loc(l[k].t)}`, 'pick');
   yield* l[k].go(P);
 }
@@ -149,9 +153,22 @@ function* tourney(P, s) {
   const star = kidOf(P, s, c, `${c.name}의 직전제자`, [-1, 0]), plain = kidOf(P, s, null, `${s.f.n}의 ${s.kind === 'demon' ? '중급 무사' : '이대제자'}`, [-2, -1]);
   const mine = P.bonds.find(x => x.alive && !x.captive && x.rels.includes('제자') && (x.age || 0) >= 16 && (x.age || 0) <= 32);
   const stage = s.kind === 'demon' ? '사도와 마도의 젊은 무인들이 피를 보는 혈투장' : '강호 각파의 젊은 고수들이 겨루는 비무 대회';
-  const text = `${s.head ? '' : J(presider(P, s), '이가') + ' '}${s.T.room}에 ${s.elder ? s.T.elderT + '들을' : '당주들까지'} 불렀다. 내년 봄 ${stage}에 ${s.f.n}의 이름으로 둘을 내보낸다. ${s.wf && s.wf.fame < s.wf.prestige * 20 ? '요 몇 해 문파의 이름이 강호에서 시들했으니 이번에 되찾아야 한다는 말이 먼저 나왔다. ' : ''}` +
-    `${J(c.name, '이가')} 먼저 일어났다. "제 제자 ${J(star.name, '이가')} 나가야지요. ${s.f.n}에서 그 또래에 저 아이를 이길 자가 없소." ` +
-    `${J(b.name, '이가')} 찻잔을 내려놓았다. "지난달 비무에서 사제의 팔을 꺾은 아이요. 이기는 법은 알아도 멈추는 법은 모르오. 밖에 내보내면 이름을 얻는 만큼 원수도 얻어 올 것이오. 저는 ${J(plain.name, '을를')} 올리겠소. 재주는 한 수 아래지만 칼끝이 반듯합니다."` +
+  // 흠과 장점은 사람마다 다르다. 지난 대회가 있었으면 그 결과가 먼저 입에 오른다
+  const flaw = pk(P, ['지난달 비무에서 사제의 팔을 꺾은 아이요. 이기는 법은 알아도 멈추는 법은 모르오.', '진 상대의 등에 대고 침을 뱉은 아이요. 칼은 빠른데 속이 좁소.', '교습 때 사형을 바닥에 눕혀 놓고 웃던 아이요. 위아래를 모르오.', '이기고 나면 사흘을 술에 절어 사는 아이요. 판이 이어지면 무너지오.']);
+  const virtue = pk(P, ['재주는 한 수 아래지만 칼끝이 반듯합니다.', '진 판에서도 먼저 포권하는 아이요. 이름을 잃을 일은 없소.', '한 번 배운 초식을 백 번 다시 긋는 아이요. 판이 길어질수록 강하오.', '사제들이 다치면 제일 먼저 업고 오는 아이요. 밖에서 문파 얼굴로 세울 만하오.']);
+  const tr = st(P, s).tres;
+  const memo = !tr ? '' : (() => {
+    const y = P.year - tr.y, nm = tr.name;
+    if (tr.out === 'harm') return `${J(b.name, '이가')} 먼저 ${y}년 전 일을 꺼냈다. "지난번에 이기는 아이를 내보냈다가 ${J(nm, '이가')} 상대 단전을 쳐서 원수만 얻어 왔소. 또 그러시겠소?" `;
+    if (tr.out === 'lose') return `${J(b.name, '이가')} ${y}년 전 일을 꺼냈다. "지난번 ${J(nm, '은는')} 지고 나서 욕까지 하고 왔소. 그 일을 벌써 잊으셨소?" `;
+    if (tr.out === 'win') return `${J(c.name, '이가')} ${y}년 전 일을 꺼냈다. "지난번 ${J(nm, '이가')} 넷 안에 든 걸 잊지들 마시오. 이기는 아이가 이름을 가져오는 법이오." `;
+    if (tr.out === 'pwin') return `${J(b.name, '이가')} ${y}년 전 일을 꺼냈다. "지난번 ${nm}처럼 반듯한 칼이 넷 안에 들었소. 이번에도 그 길로 갑시다." `;
+    if (tr.out === 'plose') return `${J(c.name, '이가')} ${y}년 전 일을 꺼냈다. "지난번 ${s.T.elderT} 말대로 반듯한 아이를 보냈다가 셋째 판에서 떨어졌소. 이번엔 이기는 아이를 보냅시다." `;
+    return `${J(c.name, '이가')} ${y}년 전 일을 꺼냈다. "지난번엔 ${s.T.elderT} 제자가 나갔지요. 이번엔 공평하게 합시다." `;
+  })();
+  const text = `${s.head ? '' : J(presider(P, s), '이가') + ' '}${s.T.room}에 ${s.elder ? s.T.elderT + '들을' : '당주들까지'} 불렀다. ${tr ? '또 ' : ''}내년 봄 ${stage}에 ${s.f.n}의 이름으로 둘을 내보낸다. ${s.wf && s.wf.fame < s.wf.prestige * 20 ? '요 몇 해 문파의 이름이 강호에서 시들했으니 이번에 되찾아야 한다는 말이 먼저 나왔다. ' : ''}${memo}` +
+    `${J(c.name, '이가')} ${tr ? '' : '먼저 '}일어났다. "제 제자 ${J(star.name, '이가')} 나가야지요. ${s.f.n}에서 그 또래에 저 아이를 이길 자가 없소." ` +
+    `${J(b.name, '이가')} 찻잔을 내려놓았다. "${flaw} 밖에 내보내면 이름을 얻는 만큼 원수도 얻어 올 것이오. 저는 ${J(plain.name, '을를')} 올리겠소. ${virtue}"` +
     ` 눈이 모두 나에게 왔다.${mine ? ` 내 제자 ${mine.name}도 나이가 맞는다는 것을 다들 알고 있다.` : ''}`;
   const pickK = (who, q) => function* () {
     const win = sway(P, s, '풍모', who === 'star' ? 45 : 55, [a, b, c]);
@@ -178,6 +195,7 @@ function* tourneyAfter(P, s, d) {
   const hdr = `${ago(P, d)} ${s.T.hall}에서 출전 제자를 정했다. `;
   if (!n || !n.alive) { say(P, `${hdr}보낸 아이는 대회를 보지 못하고 세상을 떴다. 빈자리를 두고 아무도 말을 꺼내지 않았다.`, 'ng'); return; }
   const r = P.R(), [a, b, c] = roster(P, s);
+  st(P, s).tres = { y: d.from, name: n.name, out: d.kind === 'star' ? (r < 0.55 ? 'win' : r < 0.8 ? 'harm' : 'lose') : d.kind === 'plain' ? (r < 0.35 ? 'pwin' : 'plose') : 'mine' };
   if (d.kind === 'star') {
     if (r < 0.55) { say(P, `${hdr}${J(n.name, '이가')} 넷 안에 들었다. 결승에서 진 상대에게도 먼저 포권했다는 소문이 따라왔다. ${J(c.name, '이가')} 장로원에서 처음으로 크게 웃었다.`, 'ok'); W.fame(s, 15); yield* fx(P, ['merit+8', 'rep+5'], null); }
     else if (r < 0.8) { say(P, `${hdr}${J(n.name, '이가')} 셋째 판에서 상대의 단전을 쳐 버렸다. 이겼지만 상대 문파 사람들이 시신 같은 제자를 메고 돌아갔다. 그 문파에서 서신이 왔다. "${J(s.f.n, '은는')} 아이에게 칼만 가르치는가."`, 'ng'); W.fame(s, 5); yield* fx(P, ['bond+5'], b); const x = foe(P, s); if (x) relAdd(P, s, x, -15); }
@@ -564,14 +582,25 @@ C.year = function* (P) {
   const c = st(P, s); CUR = s;
   // 몇 해 뒤 돌아오는 일 먼저
   const due = c.due.find(d => d.y <= P.year);
-  if (due) { c.due = c.due.filter(d => d !== due); const fn = AFTER[due.k]; if (fn) { yield* fn(P, s, due); c.log.push([P.year, due.k]); } return; }
-  const p = s.head ? 0.55 : s.elder ? 0.5 : 0.25;
+  if (due) { c.due = c.due.filter(d => d !== due); const fn = AFTER[due.k]; if (fn) { CURK = due.k; yield* fn(P, s, due); CURK = null; c.log.push([P.year, due.k]); } return; }
+  // 늙으면 물러난다(2026-12-03 QA: 아흔넷 장로가 출전 제자를 고르고 있었다). 장로는 일흔여덟에 회의 자리를 내놓고(문파는 태상장로로 오른다), 수장은 여든다섯부터 큰일만 본다
+  const old = s.head ? P.age >= 85 : P.age >= 78;
+  if (old && !s.head && !c.retired) {
+    c.retired = P.year; const m = P.member, n = s.lad.length;
+    if (s.kind === 'sect' && m.rank < n - 2) { m.rank = n - 2; s.myT = s.lad[m.rank]; }
+    say(P, s.kind === 'sect' ? `나이 일흔여덟, ${s.T.hall}의 자리를 내놓았다. <b>태상장로로 뒷방에 앉는다.</b> 문파의 앞날이 걸린 일이 아니면 이제 부르지 않는다.` : `나이 일흔여덟, ${s.T.hall}의 자리를 내놓았다. 이제 뒷방의 늙은이다. 큰일이 아니면 부르지 않는다.`, 'big');
+    P.events.push(`${P.age}세에 ${s.f.n}의 ${s.T.hall}에서 물러났다`);
+    return;
+  }
+  const p = old ? 0.15 : s.head ? 0.55 : s.elder ? 0.5 : 0.25;
   if (P.R() > p) return;
-  const l = EVENTS.filter(e => e[3](s) && !(c.cd[e[0]] > P.year));
+  // 같은 회의는 한 생에 세 번까지, 두 번째부터는 사이를 더 둔다
+  const l = EVENTS.filter(e => e[3](s) && !(c.cd[e[0]] > P.year) && ((c.last && c.last[e[0]] && c.last[e[0]].n) || 0) < 3 && (!old || ['heir', 'seal', 'plotHead'].includes(e[0])));
   if (!l.length) return;
   const e = I().wpick(P, l, x => x[2]);
-  c.cd[e[0]] = P.year + (e[0] === 'heir' ? 15 : e[0] === 'seal' ? 12 : 6);
+  const again = c.last && c.last[e[0]] ? 4 : 0;
+  c.cd[e[0]] = P.year + (e[0] === 'heir' ? 15 : e[0] === 'seal' ? 12 : e[0] === 'tourney' ? 8 : 6) + again;
   c.log.push([P.year, e[0]]);
-  yield* e[1](P, s);
+  CURK = e[0]; yield* e[1](P, s); CURK = null;
 };
 })();
