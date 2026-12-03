@@ -139,7 +139,7 @@ V.hint = function (P, c, npc, per, U, t) {
 };
 V.fore = (P, c) => LV(insight(P, c && c.c));
 // 도입부: 사건마다 쓴 세 단(눈치·경지로 읽는 깊이). 높은 단이 낮은 단을 대신한다
-V.intro = function (P, t) { const A = (G.FORESIGHT || {})[t.id]; if (!A || !A.r) return ''; const lv = LV(insight(P, null)); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 1; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; };
+V.intro = function (P, t) { const A = (G.FORESIGHT || {})[t.id]; if (!A || !A.r) return ''; const lv = LV(insight(P, null)); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 2; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; }; // 1단(짐작)은 본문을 한 줄로 되풀이할 뿐이라 쓰지 않는다
 
 // ---------- 제안 뒤의 속사정 ----------
 // 겉으로는 같은 "~가 ~를 제안한다"이다. 속은 순수한 호의, 사람을 끌어들이려는 첫 수(영입), 장물, 어느 세력이 찾는 물건 넷 중 하나다.

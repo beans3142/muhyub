@@ -716,7 +716,7 @@ SP.wrapAll = function () {
   wrap(LIFE, 'lesson', 'lesson');
   wrap(LIFE, 'friendTalk', 'friend');
   wrap(LIFE, 'bondTalk', 'bond');
-  if (LIFE.V2) wrap(LIFE.V2, 'first', 'first');
+  if (LIFE.V2) { wrap(LIFE.V2, 'first', 'first'); wrap(LIFE.V2, 'kid', 'first'); }
   wrap(LIFE, 'anyTalk', 'any');
 };
 SP.wrapAll();

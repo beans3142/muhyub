@@ -258,6 +258,8 @@ LIFE.friendTalk = function (P, f) {
   const m = mem(f), tone = toneOf(f), gap = m.seenY != null ? P.year - m.seenY : 0, deep = (f.bond || 0) >= 60;
   m.seenY = P.year; m.c.friend = (m.c.friend || 0) + 1;
   const pool = [];
+  // 아이끼리는 아이의 말로(2026-12-03 QA: 열세 살 동무가 "밥은 먹고 다니냐")
+  if (P.age < 15) { const kp = [`"내일도 여기서 보자."`, `"우리 엄마가 너 저녁 먹고 가래."`, `"이거 너 주려고 아껴 뒀어."`, `"너희 집 감나무에 감 익었더라. 하나만 따 줘."`, `"이다음에 커서도 우리 같이 다니자."`].filter(x => x !== m.lastL); const l = pk(P, kp); m.lastL = l; return l; }
   if (gap >= 3) pool.push(`"${gap}년 만이다. 얼굴이 많이 상했구나."`, `"이게 얼마 만이냐. 연락 한 번 없더니."`);
   if ((P.hurt || 0) >= 1) pool.push(`"또 다쳤냐. 그러다 명대로 못 산다."`);
   if (P.flags.gongjeok) pool.push(`"세상이 너를 뭐라 부르든, 나한테 너는 그냥 너다."`, `"…방에 붙은 네 얼굴, 하나도 안 닮았더라. 그래서 웃었다."`);
@@ -267,7 +269,9 @@ LIFE.friendTalk = function (P, f) {
   if (tone === 'cold') pool.push(`"…왔냐." 그 한마디에 다 들어 있었다.`);
   if (tone === 'warm') pool.push(`"밥은 먹고 다니냐."`);
   if (m.c.friend >= 5) pool.push(`"우리 이렇게 마신 게 몇 번째냐. 손가락으로 못 센다."`);
-  return pool.length ? pk(P, pool) : '';
+  const p2 = pool.filter(x => x !== m.lastL); // 바로 앞에 한 말은 되풀이하지 않는다
+  if (!p2.length) return '';
+  const l = pk(P, p2); m.lastL = l; return l;
 };
 
 // ---------- 인연별 대사: 그 사람이 나와 어떤 사이인지, 그 사이에 무슨 일이 있었는지로 ----------

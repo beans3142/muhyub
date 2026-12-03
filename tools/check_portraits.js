@@ -128,3 +128,18 @@ assert.ok(!/[~+]s[tp]/.test(runRaw("varyTag('A14', 'x', 8, 'sp')")), '열 살 �
 ctx.testP = { age: 25, sex: 'm', member: null, realm: 1, flags: {}, arts: [], wealth: 0, origin: { wealth: 0 }, seed: 9, traits: [], apt: { 풍모: 50 } };
 assert.match(runRaw('portrait(testP)'), /^P_m2_2_civ[~+].*d$|^P_m2_2_civ~d$/, '빈털터리 어른 주인공은 평민 옷에 때');
 console.log('portrait checks passed (240 age/sex/faction/wealth assignments + regressions)');
+// 장면 배경(ui/core.js bgOf): 장소 종류·지역으로 고르고, 사건 글의 밤·전쟁 말로 바꾼다. 없는 그림은 가까운 곳으로
+{
+  const P = { place: 'fushun' }, bg = (pl, t) => { P.place = pl; return vm.runInContext('bgOf', ctx)(P, t ? { q: { ask: '', text: t } } : null); };
+  if (vm.runInContext('window.BG_FILES && BG_FILES.size', ctx)) {
+    assert.equal(bg('fushun'), 'village', '북쪽 진은 마을');
+    assert.equal(bg('fushun', '달빛 아래 밤길'), 'village_night', '밤 글이면 밤 배경');
+    assert.equal(bg('fushun', '마을이 불타고 약탈이 벌어졌다'), 'village_war', '전쟁 글이면 전쟁 배경');
+    assert.equal(bg('wuzhen'), 'village_s', '강남의 진은 물가 마을');
+    assert.equal(bg('beijing'), 'town', '성은 읍내 거리');
+    assert.equal(bg('huashan'), 'mountain', '산은 산길');
+    assert.equal(bg('hainan'), 'coast', '섬은 바닷가');
+    assert.ok(vm.runInContext('BG_FILES', ctx).has(bg('beihai')), '없는 지역 그림은 있는 그림으로 대신한다');
+  }
+}
+console.log('background checks passed');
