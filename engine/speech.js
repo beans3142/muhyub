@@ -620,9 +620,25 @@ SP.voice = voice;
 // line: 따옴표 없는 대사. opts.ctx 장면, opts.reg 강제 말단계
 const MARK = '⁠'; // 이미 고친 대사 표시(보이지 않는다). 사건 글을 다시 훑을 때 건너뛴다
 SP.MARK = MARK;
+// ---------- 같은 대사의 여러 갈래(data/linebook*.js): 그 사람의 성정에 맞는 갈래를 고른다 ----------
+// 열쇠는 원래 대사(숫자는 #). 갈래 안의 #은 원래 대사의 숫자로 차례대로 채운다
+const LKEY = q => String(q || '').replace(/\u2060/g, '').trim().replace(/\d+/g, '#');
+SP.lkey = LKEY;
+SP.vary = function (P, n, q, tone) {
+  const B = LIFE.LINEBOOK; if (!B || !q || q[0] === MARK) return q;
+  const e = B[LKEY(q)]; if (!e) return q;
+  const t = tone || (n && LIFE.talkTone ? LIFE.talkTone(n) : 'plain'), kid = n && n.age != null && n.age < 13;
+  const pool = [].concat(e[t] || [], e.any || [], kid && e.kid ? e.kid : []);
+  if (!pool.length) return q;
+  const r = (P && P.R ? P.R() : Math.random());
+  if (r < 1 / (pool.length + 1)) return q;
+  const nums = String(q).match(/\d+/g) || []; let i = 0;
+  return pool[Math.floor((P && P.R ? P.R() : Math.random()) * pool.length)].replace(/#/g, () => nums[Math.min(i++, nums.length - 1)] || '');
+};
 SP.line = function (P, n, line, opts = {}) {
   if (!line || !n || !P) return line;
   if (line[0] === MARK) return line;
+  if (opts.vary !== false) line = SP.vary(P, n, line);
   const r = opts.reg ? { reg: opts.reg, humble: POLITE.has(opts.reg), hon: POLITE.has(opts.reg) } : SP.rel(P, n, opts.ctx);
   r.addr = r.addr || addrFor(P, n, r);
   let s = fit(line, r.reg, { addr: r.addr, you: r.you, humble: r.humble, hon: r.hon, proud: /^(hae|haera|hage)$/.test(r.reg), inGroup: r.kind === 'sect' || r.kind === 'man',
@@ -660,6 +676,8 @@ function whoSaid(P, n, before) {
   const nm = n.name || '\u0000';
   if (!last) return '';
   if (last.includes(nm)) return 'n';
+  const prev = (sents[sents.length - 2] || '').trim();
+  if (prev.includes(nm) && !/[가-힣](이|가|은|는)\s/.test(last.replace(/^(내|나|제)\s?[가-힣]*\s/, '')) && !/(^|\s)(내가|나는|난)\s/.test(' ' + last + ' ')) return 'n';
   if (/(^|\s)(내가|나는|나도|난|나)\s/.test(' ' + last + ' ') && !/(나를|내게|나에게|날)\s/.test(' ' + last + ' ')) return 'me';
   if (/(^|\s)(상대|그가|그는|그녀가|그녀는|사내가|사내는|노인이|노인은|여인이|여인은|아이가|아이는|녀석이|녀석은|그쪽이|그 사람이|그 사람은)/.test(last)) return 'n';
   const role = (n.role || '').split(/\s+/).pop();
@@ -678,6 +696,7 @@ SP.event = function (P, n, text, opts = {}) {
     let q = m[1];
     if (q[0] === SP.MARK) { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = ''; continue; }
     if (w === 'n') q = SP.line(P, n, q, { ctx: opts.ctx || 'event', voice: false });
+    else if (!w && LIFE.LINEBOOK && LIFE.LINEBOOK[SP.lkey(q)]) q = SP.MARK + SP.vary(P, null, q, 'plain');
     else if (w === 'me') { const r = SP.relMe(P, n); q = SP.MARK + SP.fit(q, r.reg, { you: r.you, addr: SP.addrOf ? SP.addrOf(P, n) : '', humble: r.humble, hon: r.hon, proud: !r.humble, keepPolite: r.reg === 'hao' }); }
     out += text.slice(last, m.index) + `"${q}"`; last = m.index + m[0].length; prevWho = w;
   }
