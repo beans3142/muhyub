@@ -5829,7 +5829,7 @@ function* oath(P, n) {
   const p = 0.12 + Math.max(stageOf(P.fame), stageOf(P.infamy)) * 0.05 + (P.apt.풍모 - 50) / 300 + (P.realm - n.realm) * 0.04;
   if (P.R() >= p) return;
   const text = `${J(n.name, '이가')} 무릎을 꿇었다. "목숨을 거두지 않으신다면 평생 모시겠습니다." 충성을 맹세한다.`;
-  const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '충성의 맹세', text, who: n, month: P.month, options: [['받아들인다', `수하가 된다. ${sizeUp(P, n).txt}`, 'fore'], ['돌려보낸다', '', 'fore']] };
+  const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '충성의 맹세', text, who: n, keepTalk: true, month: P.month, options: [['받아들인다', `수하가 된다. ${sizeUp(P, n).txt}`, 'fore'], ['돌려보낸다', '', 'fore']] };
   say(P, text, 'bond', P.month);
   if (ch === 0) { meet(P, n, '수하'); n.bond = Math.max(n.bond, 25); gainMen(P, 1); say(P, `${J(n.name, '이가')} 수하가 되었다.`, 'ok', P.month); addAch(P, '충성의 맹세'); }
   else { addFame(P, 30); say(P, '돌려보냈다.', 'muted', P.month); }
@@ -7243,7 +7243,7 @@ function* archAsks(P, g) {
     if (q && q.ask && P.member) { q.text = archFix(P, q.text); q.ask = archFix(P, q.ask); if (q.options) q.options = q.options.map(o => Array.isArray(o) ? o.map(x => archFix(P, x)) : o); }
     // 사람이 나오는 갈림길인데 글에 그 사람의 말이 없으면, 그 사이와 처지에 맞는 한마디를 붙인다(기록에도 같은 줄이 남는다)
     // 글 속 그 사람의 말(과 내 말)은 둘 사이의 말씨로 고친다(나이·직책·소속·친분). 기록에도 고친 글이 남는다
-    if (q && q.ask && q.who && typeof q.who === 'object' && typeof q.text === 'string' && LIFE.SP && /"/.test(q.text)) { const o = archFix(P, q.text), f = LIFE.SP.event(P, q.who, o); if (f !== o) { P._talkFix = { t: o, l: f }; q.text = f; } }
+    if (q && q.ask && q.who && !q.keepTalk && typeof q.who === 'object' && typeof q.text === 'string' && LIFE.SP && /"/.test(q.text)) { const o = archFix(P, q.text), f = LIFE.SP.event(P, q.who, o); if (f !== o) { P._talkFix = { t: o, l: f }; q.text = f; } }
     if (q && q.ask && q.who && !q.npc && typeof q.text === 'string' && LIFE.anyTalk) { const l = LIFE.anyTalk(P, q.who, q.ask, q.text); if (l) { P._talkAdd = { t: archFix(P, q.text), l }; q.text = q.text + ' ' + l; } }
     v = yield q; r = g.next(v);
   }

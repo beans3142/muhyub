@@ -234,6 +234,8 @@ const NARR = ['{who}{이가} 수련을 지켜보다 말했다.', '{who}{이가} 
 LIFE.lesson = function (P, n) {
   const i = I(); if (!n || !n.name || !P.arts || !P.arts.length) return null;
   const m = mem(n), tone = toneOf(n), J = i.J;
+  // 한 사람의 지적은 해마다 한 번. 크게 다쳐 누운 몸에는 자세 지적을 하지 않는다
+  if (m.lessonY === P.year || (P.hurt || 0) >= 2) return null; m.lessonY = P.year;
   const narr = pk(P, NARR).replace('{who}{이가}', J(n.name, '이가'));
   const T = k => TOPICS.find(t => t.k === k);
   const weakest = skip => TOPICS.filter(t => t.k !== skip).slice().sort((a, b) => i.baseOf(P, a.st) - i.baseOf(P, b.st))[Math.floor(P.R() * 2)];

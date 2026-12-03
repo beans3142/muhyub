@@ -117,6 +117,7 @@ function plainStem(a) {
   let st = a.stem;
   const D = [[/뵙$/, '보'], [/뵙겠$/, '보겠'], [/드리$/, '주'], [/드리겠$/, '주겠'], [/여쭈$/, '묻'], [/여쭙$/, '묻'], [/계시$/, '있'], [/계셨$/, '있었'], [/주무시$/, '자'], [/드시$/, '먹'], [/말씀하$/, '말하'], [/말씀드리$/, '말하']];
   for (const [re, to] of D) if (re.test(st)) { st = st.replace(re, to); return Object.assign({}, a, { stem: st }); }
+  if (/(모|마)(시겠|셨|시)$/.test(st)) return a; // 모시다·마시다의 '시'는 높임이 아니다
   if (/셨$/.test(st)) { const b = st.slice(0, -1) + '시', base = b.replace(/으?시$/, ''); if (base) return Object.assign({}, a, { stem: setT(inf(base), T_SS) }); }
   if (/(으)?시겠$/.test(st)) return Object.assign({}, a, { stem: st.replace(/(으)?시겠$/, '겠') });
   return a;
