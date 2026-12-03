@@ -2136,8 +2136,8 @@ function cond(P, s, npc) {
     if ((m = tok.match(/^rank>=(\d)$/))) return !!P.member && (P.member.rank || 0) >= +m[1];
     if (tok === '내상') return (P.wounds || []).some(w => w.k === '내상' && w.lv >= 2);
     if (tok === '외상') return (P.wounds || []).some(w => w.k === '외상' && w.lv >= 2);
-    if ((m = tok.match(/^(hurt|realm|age|ma|align|real|men|enl|wealth)(>=|<=|<|>)(-?\d+)$/))) {
-      const v = { hurt: P.hurt, realm: P.realm, age: P.age, ma: qn(P).ma, align: P.align, real: P.real, men: myMen(P), enl: P.enl, wealth: P.wealth }[m[1]], n = +m[3];
+    if ((m = tok.match(/^(hurt|realm|age|ma|align|real|men|enl|wealth|rung|biz|fame|infamy|skill)(>=|<=|<|>)(-?\d+)$/))) {
+      const v = { hurt: P.hurt, realm: P.realm, age: P.age, ma: qn(P).ma, align: P.align, real: P.real, men: myMen(P), enl: P.enl, wealth: P.wealth, rung: P.rung || 0, biz: P.biz || 0, fame: stageOf(P.fame), infamy: stageOf(P.infamy), skill: P.career ? P.skill[P.career] || 0 : 0 }[m[1]], n = +m[3];
       return m[2] === '>=' ? v >= n : m[2] === '<=' ? v <= n : m[2] === '<' ? v < n : v > n;
     }
     if (tok === 'arts') return P.arts.length > 0; if (tok === 'noArts') return !P.arts.length;
@@ -2772,6 +2772,9 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^found:(.+)$/)) && !P.force) { const kind = m[1] === 'auto' ? (P.align <= -20 ? (P.flags.expelled || P.realm >= 3 ? '방회' : '산채') : '문파') : m[1]; const nm = forceName(P, kind); foundForce(P, kind, P.epithet ? nm[2] : nm[1]); }
     else if ((m = e.match(/^men([+-])(\d+)$/))) { if (m[1] === '+') gainMen(P, +m[2], '사람들 가운데'); else loseMen(P, +m[2]); }
     else if (e === 'biz+1') { P.biz = (P.biz || 0) + 1; say(P, '가진 것이 하나 늘었다.', 'ok'); }
+    else if (e === 'biz-1') { if (P.biz) { P.biz--; say(P, P.biz ? `가게 하나를 잃었다. 남은 것이 ${P.biz}곳이다.` : '가게를 잃었다.', 'ng'); } } // 생업의 저점: 불이 나거나 빚에 넘어가거나
+    else if (e === 'rungdown') { const c = careerDef(P.career); if (c && P.rung > 0) { P.rung--; P.flags['rung_' + c.id] = P.rung; P.skill[c.id] = Math.min(P.skill[c.id] || 0, careerFrame(c).th[P.rung + 1] - 1); say(P, `${c.n} 일에서 자리를 잃었다: <b>${c.lad[P.rung]}</b>로 내려앉았다.`, 'ng'); } } // 송사·추문·큰 실수로 이름과 자리를 잃는다
+    else if ((m = e.match(/^unmark:(\w+)$/))) delete P.flags[m[1]]; // 이어지던 일이 끝났다(재기에 성공하는 등)
     else if ((m = e.match(/^merit([+-])(\d+)$/))) P.merit += (m[1] === '-' ? -1 : 1) * +m[2];
     else if ((m = e.match(/^rumor:(.+)$/))) { const ks = Object.keys(G.RUMORS); const kind = m[1] === 'any' ? wpick(P, ks, k => GRADE_W[G.RUMORS[k].grade || '흔함']) : m[1]; if (G.RUMORS[kind] && !(P.rumorSeen[kind] > P.year - RUMOR_GAP[G.RUMORS[kind].grade || '흔함'])) { const R0 = G.RUMORS[kind]; P.rumorSeen[kind] = P.year; const cand = placesInRange(P, R0.where); const pl = cand.length ? pk(P, cand)[0] : P.place; const mo = Math.min(12, (P.month || 1) + 1 + Math.floor(P.R() * 3)); P.rumorQueue.push({ kind, place: pl, month: mo, until: P.year * 12 + mo + RUMOR_LIFE[R0.grade || '흔함'] }); } }
     else if (e.startsWith('qiNature:')) { const q = qn(P), k = e.split(':')[1]; if (k === 'yin') q.yy = clamp(q.yy - 5, -100, 100); if (k === 'yang') q.yy = clamp(q.yy + 5, -100, 100); if (k === 'pure') q.jeong = Math.min(100, q.jeong + 5); if (k === 'demon') q.ma = Math.min(100, q.ma + 5); }
@@ -7357,7 +7360,7 @@ LIFE.init = function () {
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
   LIFE.TPL_KIN_DONE = false;
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], ...Object.keys(G).filter(k => /^TRADE_[A-Z]+$/.test(k)).sort().flatMap(k => G[k] || []), /* 생업별 사건 책(data/trade_*.js) */ G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
   // 여러 사건이 같은 선택지 객체를 나눠 쓴다(예: 공용 '지나친다'). 결과 이야기가 서로 덮이지 않게 사건마다 복사한다
   for (const t of LIFE.TPL) if (t && t.ch) { t.ch = t.ch.map(c => Object.assign({}, c)); t._nOrig = t.ch.length; }
   // 사실 조각 덧붙이기(data/factpatch.js): 자주 뜨는 사건에 보는 힘에 따른 단서와 그 단서로 열리는 선택지
