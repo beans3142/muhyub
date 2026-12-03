@@ -4699,7 +4699,7 @@ function* meetSomeone(P) {
   }
   const sexW = P.sex === 'm' ? 'f' : 'm';
   let n, scene;
-  if (P.member && P.R() < 0.35) { n = makeNpc(P, sexW === 'f' ? '사매' : '사형', [-1, 0]); n.org = facDef(P.member.fid).n; scene = ['같은 사문의', '연무장']; }
+  if (P.member && P.R() < 0.35) { const mf = facDef(P.member.fid), gate = ['sect', 'clan'].includes(mf.lad); n = makeNpc(P, gate ? (sexW === 'f' ? '사매' : '사형') : (sexW === 'f' ? '같은 패의 여인' : '같은 패의 사내'), [-1, 0]); n.org = mf.n; scene = mf.lad === 'sect' ? ['같은 사문의', '연무장'] : mf.lad === 'clan' ? ['같은 세가의', '연무장'] : mf.lad === 'bandit' ? ['같은 산채의', '산채 마당'] : [`같은 ${mf.n}의`, '거리']; }
   else { scene = pk(P, MEET); n = makeNpc(P, sexW === 'f' ? '아가씨' : '젊은이', [-4, -1]); }
   n.sex = sexW; fleshOut(P, n);
   const text = `${atText(P, scene[1])}에서 ${scene[0].replace(new RegExp('^' + scene[1] + '에서 '), '')} ${n.sex === 'f' ? '여인' : '사내'} ${n.name}. 자꾸 눈길이 간다.`;
@@ -6825,7 +6825,7 @@ function makeLocal(P, region, kind, at) {
   for (let k = 0; k < 8 && (!n || taken.has(n)); k++) n = (kind === '의방' || kind === '상회') && P.R() < 0.5 ? `${pk(P, ['왕', '이', '장', '유', '진', '양', '조', '황', '주', '오', '서', '마', '한', '곽', '임'])}씨 ${pk(P, K.suf)}` : pk(P, K.t === '사' && G.LOCAL_WORDS_SA ? G.LOCAL_WORDS_SA : G.LOCAL_WORDS.filter(w => !/흑|혈/.test(w))) + pk(P, K.suf);
   const f = nearBigFac(P, at, x => x.t === K.t || (K.t === '중' && x.t !== '마'));
   const bid = placeBacker(P, at), bk = bid ? facDef(bid) : nearBigFac(P, at, x => x.t === '사');
-  const fill16 = s => s.replace(/\{f\}/g, f ? f.n : '이름난 문파').replace(/\{backer\}/g, bk ? bk.n : '고을 토호');
+  const fill16 = s => s.replace(/\{f\}/g, f ? f.n : '이름난 문파').replace(/\{backer\}이 /g, bk ? J(bk.n, '이가') + ' ' : '고을 토호가 ').replace(/\{backer\}/g, bk ? bk.n : '고을 토호');
   const st = wpick(P, ['한창', '기울어감', '빚', '후계', '뒷배'], s => ({ 한창: 3, 기울어감: 3, 빚: bk ? 2 : 0, 후계: 2, 뒷배: bk && K.t !== '정' ? 3 : 0 })[s]);
   const L = { id: (P.localSeq = (P.localSeq || 0) + 1), n, kind, t: K.t, at, region, since: P.year - 5 - Math.floor(P.R() * 60), past: fill16(pk(P, G.LOCAL_PAST[kind])), state: st, stateTxt: fill16(G.LOCAL_STATE[st]), power: clamp(1 + Math.floor(P.R() * 3) + (st === '한창' ? 1 : st === '기울어감' ? -1 : 0), 1, 5), alive: true, rep: 0, fid: f ? f.id : null, bk: bk ? bk.id : null };
   if (P.R() < 0.5) { const s = pk(P, G.LOCAL_SECRET); L.secret = { k: s.k, t: fill16(s.t) }; }

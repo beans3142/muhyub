@@ -95,7 +95,7 @@ function* runStep(P, S, D, st, mo) {
   const i = I();
   if (st.enter) st.enter(P, S, i);
   P._seen = null;
-  let text = fillS(P, S, st.s);
+  let text = fillS(P, S, st.s).replace(/^!\s*/, ''); // '!'는 급한 장면 표시일 뿐 본문에 나오지 않는다
   if (st.facts) { const fs = st.facts.map(f => typeof f === 'string' ? fillS(P, S, f) : Object.assign({}, f, f.t ? { t: fillS(P, S, f.t) } : {}, f.lv ? { lv: f.lv.map(x => x && fillS(P, S, x)) } : {})); const sc = i.scene(P, fs, null); text = [text, sc].filter(Boolean).join(' '); for (const k of P._seen || []) S.v['seen_' + k] = 1; }
   // 읽는 힘(눈치·경지)만큼 더 보인다
   let read = '';
