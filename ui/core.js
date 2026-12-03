@@ -692,6 +692,31 @@ function recordEnding(P, e) {
 // P.log의 해마다 카드에서 줄을 꺼낸다. 각 줄은 { age, year, place, m, t, cls }
 function allLines(P) { const out = []; for (const c of P.log) for (const l of c.lines) out.push({ age: c.age, year: c.year, place: c.place, m: l.m, t: l.t, cls: l.cls || '' }); return out; }
 const plain = t => String(t || '').replace(/<[^>]+>/g, '');
+// ---------- 장면 글 강조: 사람·세력·곳 이름을 굵게, 갈래마다 다른 색으로(index.html .hi-n/.hi-f/.hi-p) ----------
+// 곳 이름은 세 글자 이상과 지역 이름, 그리고 낱말과 헷갈리지 않는 이름난 두 글자만 쓴다(이해·장사·진정·대리 같은 지명은 뺀다)
+const HI_PLACE_OK = new Set(['태산', '화산', '형산', '항산', '숭산', '천산', '황산', '황하', '장강', '태호', '서호', '낙양', '항주', '성도', '금릉', '무창', '양양', '계림', '곤명', '돈황', '난주', '북경', '묘강', '귀곡', '독곡', '검총', '풍도']);
+const HI_FAC_SKIP = new Set(['의가', '연합', '철방']);
+let hiBase = null, hiNames = [];
+function hiTerms() {
+  if (hiBase) return hiBase;
+  const m = new Map(), W = window;
+  for (const f of W.FACTIONS || []) if (f.n && f.n.length >= 2 && !/\s/.test(f.n) && !HI_FAC_SKIP.has(f.n)) m.set(f.n, 'f');
+  for (const w of ['마교', '사파', '정파', '관부', '관군']) m.set(w, 'f');
+  for (const p of Object.values(W.PLACES2 || {})) {
+    if (p.n && (p.n.length >= 3 || HI_PLACE_OK.has(p.n)) && !m.has(p.n)) m.set(p.n, 'p');
+    if (p.r && !m.has(p.r)) m.set(p.r, 'p');
+  }
+  return (hiBase = m);
+}
+// 지금 장면에 나오는 사람 이름을 정한다(story()가 그릴 때마다 부른다)
+function hiSet(names) { hiNames = [...new Set((names || []).filter(n => n && n.length >= 2))]; }
+function hiText(html) {
+  const m = new Map(hiTerms());
+  for (const n of hiNames) m.set(n, 'n');
+  if (!m.size) return html;
+  const re = new RegExp([...m.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(re, w => `<b class="hi-${m.get(w)}">${w}</b>`)).join('');
+}
 
 // ---------- 진행 ----------
 // 화면은 hooks로 받는다.
