@@ -482,7 +482,7 @@ const WHISPER = [
   { k: 'ambush', s: (P, n) => `${J(n.name, '이가')} 문을 닫고 목소리를 낮췄다. "어젯밤 손님들이 당신 이름을 말했어요. 사흘 뒤 나루터에서 덮친다고. 칼 찬 놈이 일곱은 됐어요."`,
     o: () => [
       { t: '길을 바꾸고 거꾸로 덮친다', h: '지략', go: function* (P, n) { if (ok(P, '지략', 45)) { say(P, '다른 길로 돌아 그들이 숨은 갈대밭 뒤로 들어갔다. 덮치려던 자들이 덮쳐졌다. 우두머리가 누가 보냈는지 털어놓았다.', 'ok'); yield* fx(P, ['fame+12', 'bond+6'], n); } else { say(P, '길을 바꿨지만 그들도 바보는 아니었다. 그래도 미리 알고 있던 덕에 크게 다치진 않았다.', 'muted'); yield* fx(P, ['hurt:경상', 'bond+4'], n); } } },
-      { t: '고을을 조용히 뜬다', go: function* (P, n) { say(P, '그날 밤 짐을 쌌다. 떠나기 전 기루 뒷문에 은자 한 덩이를 두고 왔다.', 'muted'); P.wealth = Math.max(0, P.wealth - 1); yield* fx(P, ['bond+6'], n); } },
+      { t: '고을을 조용히 뜬다', go: function* (P, n) { say(P, `그날 밤 짐을 쌌다. 떠나기 전 ${/객잔|점소이|주루/.test(n.role || '') ? '객잔' : '기루'} 뒷문에 은자 한 덩이를 두고 왔다.`, 'muted'); P.wealth = Math.max(0, P.wealth - 1); yield* fx(P, ['bond+6'], n); } },
     ] },
   { k: 'deal', s: (P, n) => `${J(n.name, '이가')} 웃으며 말했다. "큰손 상인 둘이 우리 집에서 흥정하는 걸 들었어요. 다음 달 소금값이 뛴대요. 아는 사람만 아는 얘기예요."`,
     o: () => [
@@ -499,12 +499,12 @@ const WHISPER = [
 function* whisper(P, n) {
   const i = I(); P.flags.earN = (P.flags.earN || 0) + 1; if (P.flags.earN >= 3) i.addAch(P, '정보망');
   const eK = P.flags.earK || (P.flags.earK = {}); /* 같은 귓속말이 해마다 되풀이되지 않게(2026-12-03 QA: 나루터 매복 소식이 세 해 내리) */
-  const pool = WHISPER.filter(x => (x.k !== 'danger' || P.flags.earN >= 3) && !(eK[x.k] != null && P.year - eK[x.k] < 5) && !(x.k === 'danger' && eK.danger != null));
+  const pool = WHISPER.filter(x => (x.k !== 'danger' || (P.flags.earN >= 3 && !/객잔|점소이|주루/.test(n.role || ''))) && !(eK[x.k] != null && P.year - eK[x.k] < 5) && !(x.k === 'danger' && eK.danger != null));
   if (!pool.length) return;
   const w = i.wpick(P, pool, x => x.k === 'danger' ? 0.6 : 1); eK[w.k] = P.year;
   const f = w.k === 'bounty' ? i.makeNpc(P, pk(P, ['현상수배된 흉적', '쫓기는 강도', '이름난 인신매매범']), [0, 1], { martial: true }) : null;
   const v = Math.max(5, (f ? (f.realm || 1) : 1) * 15);
-  yield* ask(P, '기루의 귓속말', w.s(P, n, f), n, w.o(f, v));
+  yield* ask(P, /객잔|점소이|주루/.test(n.role || '') ? '객잔의 귓속말' : '기루의 귓속말', w.s(P, n, f), n, w.o(f, v));
 }
 BE.reunion = reunion;
 const BOOK = [
@@ -521,7 +521,7 @@ BE.year = function* (P) {
   // 돈으로 덮은 일은 소문이 되어 돌아온다(하면 좋을 것 10)
   { const f = P.flags.payoff; if (f && P.year > f.y && P.R() < 0.6) { P.flags.payoff = null; yield* payoffBack(P, f); return; } }
   // 기루·주루에서 쌓은 정이 소식으로 돌아온다(하면 좋을 것 11)
-  { const ear = P.bonds.find(b => b.alive && !b.captive && (b.bond || 0) >= 25 && /기녀|기루|점소이|객잔|주루/.test(b.role || '') && !(b.rels || []).some(r => ['스승', '아버지', '어머니', '제자'].includes(r))); /* 기루의 귓속말은 기루·객잔 사람만. 스승·부모는 아니다 */ if (ear && P.R() < 0.3) { yield* whisper(P, ear); return; } }
+  { const ear = P.bonds.find(b => b.alive && !b.captive && (b.bond || 0) >= 25 && /기녀|기루|점소이|객잔|주루/.test(b.role || '') && !/묵는|손님|낭인/.test(b.role || '') && !(b.rels || []).some(r => ['스승', '아버지', '어머니', '제자'].includes(r))); /* 기루의 귓속말은 기루·객잔 사람만. 스승·부모는 아니다 */ if (ear && P.R() < 0.3) { yield* whisper(P, ear); return; } }
   // 다음을 기약하고 헤어진 동료가 두 해 넘게 지나 다시 찾아온다
   if (!P.comp) { const r = P.bonds.find(b => b.promise != null && b.alive && !b.captive && P.year - b.promise >= 2); if (r && P.R() < 0.4) { yield* reunion(P, r); return; } }
   if (P.R() > 0.38) return;
