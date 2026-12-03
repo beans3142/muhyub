@@ -7539,8 +7539,11 @@ LIFE.init = function () {
   for (const t of LIFE.TPL) if (t && t.ch) { t.ch = t.ch.map(c => Object.assign({}, c)); t._nOrig = t.ch.length; }
   // 생업 사건은 한 생애에 한 번만 온다. 옛 책(scopebook·murimbook 등)의 생업 사건에 횟수 제한이 없어 '자물쇠 주문'·'상회의 자리'가 같은 글로 두세 번 떴다(2026-12-03)
   // 같은 이름의 사건이 같은 생업에 둘 있으면(새 책과 옛 책의 '대풍', '가뭄') 하나를 겪은 뒤 다른 하나는 오지 않는다. 이름이 달라도 같은 이야기인 짝도 함께 묶는다
+  // 특수 길(독·색공·술법)의 단계 사건은 판정에 실패해도 길이 끊기지 않는다(2026-12-03). 실패 글이 "처음부터 다시 해야 한다"라고 하는데
+  // 사건이 한 번뿐이라 2단계에 오른 생애가 없었다. 성공하면 제 조건(!flag:단계)이 닫으므로 세 번까지 다시 온다
+  for (const t of LIFE.TPL) { if (!t || !t.need || !t.ch) continue; const c = String(t.need.cond || ''); const m = c.match(/!flag:((?:poison|charm|sorc)_\d)/); if (m && t.ch.some(x => x.dc > 0 && (x.ok || []).includes('mark:' + m[1]))) { t.max = null; t.need = Object.assign({}, t.need, { max: 3, retryPath: m[1] }); } }
   { const SAME_STORY = [['cb_sch_bribe', 'j_scholar_exam_bribe']], twin = {}, careerTpl = LIFE.TPL.filter(t => t && t.src === '생업' && t.need && t.need.career);
-    for (const t of careerTpl) { if (t.max > 1) t.max = 1; if (t.need.max > 1) t.need = Object.assign({}, t.need, { max: 1 }); if (t.need.max == null && t.max == null) t.need.max = 1; for (const c of [].concat(t.need.career)) (twin[c + '|' + t.n] = twin[c + '|' + t.n] || []).push(t.id); }
+    for (const t of careerTpl) { if (t.need.retryPath) continue; if (t.max > 1) t.max = 1; if (t.need.max > 1) t.need = Object.assign({}, t.need, { max: 1 }); if (t.need.max == null && t.max == null) t.need.max = 1; for (const c of [].concat(t.need.career)) (twin[c + '|' + t.n] = twin[c + '|' + t.n] || []).push(t.id); }
     const pairs = Object.values(twin).filter(l => l.length > 1).concat(SAME_STORY), byId = new Map(careerTpl.map(t => [t.id, t]));
     for (const l of pairs) for (const id of l) { const t = byId.get(id); if (!t) continue; const no = l.filter(x => x !== id).map(x => '!did:' + x).join('&'); t.need = Object.assign({}, t.need, { cond: t.need.cond ? t.need.cond + '&' + no : no }); } }
   // 사실 조각 덧붙이기(data/factpatch.js): 자주 뜨는 사건에 보는 힘에 따른 단서와 그 단서로 열리는 선택지
