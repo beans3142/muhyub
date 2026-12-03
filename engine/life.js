@@ -4294,7 +4294,7 @@ LIFE.actions = function (P) {
   // 14단계 2-2: 사제의 연은 서른까지 맺는다. 그 뒤로는 고수에게 한 수를 청할 뿐이다
   if (P.age <= 30 && P.realm <= 3) add('master', relPeople(P, ['스승']).length ? '더 높은 스승을 찾는다' : '스승을 찾는다', P.age >= 10 && !settledIn(P) && !relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm), P.age < 10 ? '열 살부터' : settledIn(P) ? '사문에서 배우는 몸이다' : '지금 스승에게 배울 것이 남았다', '시험이 있다');
   else add('askmaster', '고수에게 한 수 청한다', P.realm <= 5 && !(P.flags.askY > P.year - 3), P.realm > 5 ? '청할 만한 윗사람이 없다' : '세 해에 한 번', '스승을 모시지는 않는다. 깨달음의 계기');
-  add('disciple', '제자를 들인다', P.age >= 25 && P.arts.length > 0, P.age < 25 ? '스물다섯 살부터' : '가르칠 무공이 있어야 한다', P.realm >= 3 || P.force ? '' : '이름 없는 스승에게는 재목이 잘 오지 않는다', P.realm >= 4 || P.force);
+  { const lock = P.member && (facDef(P.member.fid).rules || []).some(r => /무단 전수|유출 금지/.test(r)); /* 사문이 비전 전수를 막으면 미리 알린다(사문 밖 제자는 규율에 걸릴 수 있다) */ add('disciple', '제자를 들인다', P.age >= 25 && P.arts.length > 0, P.age < 25 ? '스물다섯 살부터' : '가르칠 무공이 있어야 한다', [P.realm >= 3 || P.force ? '' : '이름 없는 스승에게는 재목이 잘 오지 않는다', lock ? `사문 밖 사람을 들이면 ${facDef(P.member.fid).n}의 비전 전수 금지에 걸릴 수 있다` : ''].filter(Boolean).join(' · '), P.realm >= 4 || P.force); }
   add('seclude', P.flags.hidden ? '세상으로 돌아온다' : '은거한다', P.age >= 25 || P.flags.hidden, '스물다섯 살부터', '명성이 멈추고 수련이 깊어진다');
   add('intel', '소문을 수소문한다', P.age >= 15 && P.wealth >= 5, P.age < 15 ? '열다섯 살부터' : '은자 5냥이 필요하다', (c => `${c.t ? `${J(c.name, '을를')} 만난다. ${c.fee}냥 남짓` : `${c.name}에게 엽전을 쥐여 준다`}. 내 돈과 이름만큼의 사람이 나온다`)(contactOf(P, 'info')));
   const shops = shopsHere(P); add('shop', '가게에 들른다', P.age >= 10 && shops.length, '성·진에 있을 때', shops.join(' · ') || '');
