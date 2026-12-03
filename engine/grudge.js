@@ -138,7 +138,8 @@ function* avengerYear(P) {
 function* woundedYear(P) {
   const i = I();
   const w = (P.wounds || []).filter(x => x.left >= 3 && x.lv >= 2).sort((a, b) => b.lv - a.lv)[0];
-  if (!w || P.captivity || P.year - (P.flags.woundHuntY || -99) < 4) return;
+  // 일류까지는 fit.js의 '다친 틈을 노린 자'가 맡는다. 여기서는 절정 위의 이름 난 사람만 본다(같은 상처에 습격이 두 번 오지 않게)
+  if (!w || P.realm <= 3 || P.captivity || P.year - (P.flags.woundHuntY || -99) < 4) return;
   const st = Math.max(i.stageOf(P.fame), i.stageOf(P.infamy)); if (st < 2) return;
   const foes = i.relPeople(P, ['원수']).filter(b => (b.realm || 0) >= Math.max(1, P.realm - 2));
   const side = i.sideOf(P), FOE = { 정: ['사', '마'], 사: ['정'], 마: ['정'], 중: [] }[side] || [];
