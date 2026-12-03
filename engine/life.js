@@ -2215,6 +2215,7 @@ function cond(P, s, npc) {
     tok = tok.trim(); let m;
     if (!tok) return true;
     if (tok[0] === '!') return !cond(P, tok.slice(1), npc);
+    if ((m = tok.match(/^career:(\w+)$/))) return P.career === m[1]; // 지금 하는 생업
     if ((m = tok.match(/^(근골|오성|심성|풍모|기연):(상|중|하)$/))) return aptLv(P, m[1]) === LV_WORD[m[2]];
     if ((m = tok.match(/^trait:(.+)$/))) return P.traits.some(x => x.n === m[1]);
     if ((m = tok.match(/^kin:(직계|방계)$/))) return !!P.member && P.member.kind === m[1];
@@ -2865,6 +2866,7 @@ function* applyFx(P, list, npc, t) {
     else if (e === 'biz+1') { P.biz = (P.biz || 0) + 1; say(P, '가진 것이 하나 늘었다.', 'ok'); }
     else if (e === 'biz-1') { if (P.biz) { P.biz--; say(P, P.biz ? `가게 하나를 잃었다. 남은 것이 ${P.biz}곳이다.` : '가게를 잃었다.', 'ng'); } } // 생업의 저점: 불이 나거나 빚에 넘어가거나
     else if (e === 'rungdown') { const c = careerDef(P.career); if (c && P.rung > 0) { P.rung--; P.flags['rung_' + c.id] = P.rung; P.skill[c.id] = Math.min(P.skill[c.id] || 0, careerFrame(c).th[P.rung + 1] - 1); say(P, `${c.n} 일에서 자리를 잃었다: <b>${c.lad[P.rung]}</b>로 내려앉았다.`, 'ng'); } } // 송사·추문·큰 실수로 이름과 자리를 잃는다
+    else if ((m = e.match(/^career:(\w+)$/))) { if (P.career !== m[1]) { setCareer(P, m[1], P.career ? '하던 일을 접고 ' : ''); P.flags.lateCareer = { c: m[1], y: P.year }; if (!P.arts.length) P.plan = '생업'; } } // 다 커서 새 생업에 들어선다(놀이패를 따라가거나 내림굿을 받거나)
     else if ((m = e.match(/^unmark:(\w+)$/))) delete P.flags[m[1]]; // 이어지던 일이 끝났다(재기에 성공하는 등)
     else if ((m = e.match(/^merit([+-])(\d+)$/))) P.merit += (m[1] === '-' ? -1 : 1) * +m[2];
     else if ((m = e.match(/^rumor:(.+)$/))) { const ks = Object.keys(G.RUMORS); const kind = m[1] === 'any' ? wpick(P, ks, k => GRADE_W[G.RUMORS[k].grade || '흔함']) : m[1]; if (G.RUMORS[kind] && !(P.rumorSeen[kind] > P.year - RUMOR_GAP[G.RUMORS[kind].grade || '흔함'])) { const R0 = G.RUMORS[kind]; P.rumorSeen[kind] = P.year; const cand = placesInRange(P, R0.where); const pl = cand.length ? pk(P, cand)[0] : P.place; const mo = Math.min(12, (P.month || 1) + 1 + Math.floor(P.R() * 3)); P.rumorQueue.push({ kind, place: pl, month: mo, until: P.year * 12 + mo + RUMOR_LIFE[R0.grade || '흔함'] }); } }
@@ -3393,6 +3395,7 @@ function* careerYear(P, cnt) {
 function* careerPromote(P, force) {
   const c = careerDef(P.career), fr = careerFrame(c), next = P.rung + 1;
   if (next >= fr.rungs) return;
+  if (!force && P.flags.lateCareer && P.flags.lateCareer.c === c.id && P.year - P.flags.lateCareer.y < 2) return; // 다 커서 들어선 생업은 두 해는 지나야 첫 관문이 온다(관문 글이 '여러 해 따라다닌' 사람을 말한다)
   const sk = P.skill[c.id] || 0;
   if (!force) {
     if (sk < fr.th[next]) return;
