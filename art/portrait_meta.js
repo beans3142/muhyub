@@ -1457,7 +1457,7 @@ window.PORTRAIT_META = {
   "sex": "f"
  },
  "K_sect_tsm": {
-  "age": 82,
+  "age": 84,
   "sex": "m"
  },
  "K_sect_tsf": {

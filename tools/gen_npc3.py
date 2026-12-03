@@ -31,6 +31,7 @@ STYLE = ('Art style: modern Korean action webtoon (murim genre) digital coloring
 PLAIN = ('This is an ordinary background character, NOT a protagonist and NOT a beauty: an everyday, plain, unglamorous face '
          'with the specific irregular features described, normal proportions, no idealized pretty or handsome face, no makeup, '
          'no sparkling eyes. ')
+SAGE = ('This is not a protagonist and not a beauty: no idealized pretty face and no makeup, but a dignified, otherworldly old master. ')
 KEY = ('IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) '
        'must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the '
        'sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and '
@@ -50,8 +51,8 @@ OUTFIT = {
            'a formal ankle-length robe with a square rank badge on the chest (badge in the same blue, slightly lighter), a broad sash, wide-ish sleeves, trousers and boots, a sword at the hip; hands clasped behind the back'),
     'el': ('an elder (장로) of an orthodox martial sect',
            'a long ankle-length elder robe with wide sleeves over an inner robe, a broad sash, loose trousers, holding a plain wooden staff or a horsetail whisk'),
-    'ts': ('a grand elder (태상장로) of an orthodox martial sect: the most senior elder, ranked above all the elders, very old but a great master with commanding presence; clearly a high-ranking sect figure, not an ordinary old villager',
-           'the most formal elder dress of the sect, grander than an ordinary elder: a layered ankle-length robe with very wide sleeves and a high collar, a long sleeveless outer mantle over it reaching the ankles, a broad sash with a small jade sect token hanging from it, cloth boots; holding a horsetail whisk; standing upright despite age, calm overwhelming aura'),
+    'ts': ('a grand elder (태상장로) of an orthodox martial sect: the most senior elder, above all the elders, a transcendent great master who looks almost like a Taoist immortal (신선); clearly the highest figure of the sect, not an ordinary old man and not a hermit in rags',
+           'the finest ceremonial martial robe of the sect: a flowing layered silk robe reaching the floor with very wide, long trailing sleeves and a high crossed collar, a long open outer mantle over it that drifts behind as if in a light wind, silver-white embroidered cloud-and-crane patterns along the hems, collar and wide cuffs, a broad sash with a white jade sect token and long silk tassels, a small white jade crown (도관) with a jade hairpin, fine cloth boots; holding a white horsetail whisk resting in the crook of one arm, the other hand behind the back; perfectly upright, light and unhurried, an otherworldly calm. Exception to the color rule for this character: the silver-white embroidery, the white jade and the white whisk are allowed; every robe and mantle is still the blue, the sash still the green'),
     'hd': ('the head (장문인) of an orthodox martial sect, with strong presence and dignity',
            'a grand layered ankle-length robe with very wide sleeves and a high collar, a broad sash with one thin gold ornament, a fine sword at the hip, a small metal hair crown'),
 }
@@ -77,8 +78,8 @@ FACES = [
     ('k', 'f', 12, 'a girl, 12: small and plump, round face, two short pigtails, a runny-nosed sulky pout, a bandage on one knee'),
     ('dg', 'm', 50, 'a man, 50: heavy-set with a round belly, a fleshy face, double chin, a thin trimmed mustache, small calculating eyes, hair in a neat topknot with a pin; composed businesslike look'),
     ('dg', 'f', 49, 'a woman, 49: medium build, a square plain face, thin lips pressed together, faint crow\'s feet, greying hair in a neat bun with a plain pin; brisk efficient look'),
-    ('ts', 'm', 82, 'a very old man, 82: thin and wiry, long thin white beard down to the waist, long white eyebrows hanging over deep-set piercing eyes, mostly bald with a small white topknot, deep wrinkles, sunken cheeks; serene but awe-inspiring expression'),
-    ('ts', 'f', 80, 'a very old woman, 80: small and thin, a deeply wrinkled face, sunken mouth, thin white hair in a high tight bun with a jade pin, heavy-lidded eyes that are sharp and knowing; serene, faintly stern expression'),
+    ('ts', 'm', 84, 'a very old man, 84, but with the youthful rosy smooth face of an immortal (학발동안): long silky snow-white hair falling down the back below the crown, a long flowing snow-white beard to the chest, long white eyebrows, bright clear calm eyes, a faint gentle smile; not handsome, but serene and awe-inspiring'),
+    ('ts', 'f', 80, 'a very old woman, 80, but with the smooth rosy face of an immortal (학발동안): long silky snow-white hair, part of it in a high bun under the small jade crown and the rest falling down the back, fine white eyebrows, clear cold bright eyes, thin lips with a faint knowing smile, slender upright figure; not a beauty, but serene and otherworldly'),
     ('el', 'm', 63, 'an old man, 63: tall and gaunt, a long narrow face, hawk nose, grey hair in a tight topknot, a thin grey goatee, deep vertical frown lines; severe disapproving eyes, holding a plain wooden staff'),
     ('g1', 'm', 39, 'a man, 39: burly and bear-like, a big round face, a full short black beard, a scar across one cheek, thick neck; loud cheerful expression, hands on the hips'),
 ]
@@ -91,7 +92,7 @@ def rows():
         seen[k] = seen.get(k, 0) + 1
         pid = f'K_sect_{k}' + (f'_{seen[k]}' if seen[k] > 1 else '')
         role, outfit = OUTFIT[tier]
-        prompt = (HEAD + STYLE + PLAIN + f'Character ({"a woman" if sex == "f" else "a man"}): {role}; {face}. Outfit: {outfit}. '
+        prompt = (HEAD + STYLE + (SAGE if tier == 'ts' else PLAIN) + f'Character ({"a woman" if sex == "f" else "a man"}): {role}; {face}. Outfit: {outfit}. '
                   'Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. ' + KEY)
         out.append({'id': pid, 'ko': f'정파 문파 {TIER_KO[tier]} {"여" if sex == "f" else "남"}' + (f' 얼굴{seen[k]}' if seen[k] > 1 else '') + ' · 키 색 무복(문파 색으로 칠함)',
                     'age': age, 'sex': 'female' if sex == 'f' else 'male', 'tier': tier, 'prompt': prompt})
