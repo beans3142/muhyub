@@ -423,7 +423,7 @@ const lay = (...xs) => xs.filter(Boolean).join(' ');
 const COMP_REL = ['배우자', '정인', '의형제', '벗', '제자', '수하', '사형', '사제', '사저', '사매', '동료', '옛 동문'];
 function compOf(P) { const c = P.comp && P.bonds.find(b => b.id === P.comp); if (c && c.alive && !c.captive) return c; if (P.comp) P.comp = null; return null; }
 D.compOf = compOf;
-function compCand(P) { return P.bonds.filter(b => b.alive && !b.captive && (b.age || 20) >= 15 && b.bond >= 50 && b.rels.some(r => COMP_REL.includes(r))).sort((a, b) => b.bond - a.bond)[0] || null; }
+function compCand(P) { return P.bonds.filter(b => b.alive && !b.captive && (b.age || 20) >= 15 && b.bond >= 50 && !(P.year - (b.compAskY ?? -99) < 6) && b.rels.some(r => COMP_REL.includes(r))).sort((a, b) => b.bond - a.bond)[0] || null; }
 const relOf = c => COMP_REL.find(r => c.rels.includes(r)) || '벗';
 const isLove = rel => rel === '정인' || rel === '배우자';
 function compAfterFight(P, c, foe, win, opts) {
@@ -452,10 +452,11 @@ function* compSlot(P, mo) {
   if (!c) { // 함께 가겠다고 나선다
     c = compCand(P); if (!c) return; const rel = relOf(c);
     const text = lay(rel === '배우자' ? `${J(c.name, '이가')} 짐을 꾸리는 내 곁에 제 짐을 내려놓았다.` : `${J(c.name, '이가')} 찾아왔다.`,
-      rel === '제자' ? '"사부, 이번 길에는 저도 데려가 주십시오. 산속에서 초식만 외우는 건 이제 지겹습니다."' : rel === '수하' ? '"어디를 가시든 앞장서겠습니다."' : isLove(rel) ? '"혼자 보내 놓고 밤마다 문밖을 내다보는 건 이제 못 하겠어."' : rel === '의형제' ? '"형제가 혼자 강호를 떠도는 꼴을 어찌 보고만 있겠나."' : '"혼자 다니는 꼴을 더는 못 보겠네. 나도 가지."',
+      rel === '제자' ? ((c.realm || 0) >= 4 ? '"사부, 이번 길은 제가 뒤를 맡겠습니다."' : '"사부, 이번 길에는 저도 데려가 주십시오. 산속에서 초식만 외우는 건 이제 지겹습니다."') : rel === '수하' ? '"어디를 가시든 앞장서겠습니다."' : isLove(rel) ? '"혼자 보내 놓고 밤마다 문밖을 내다보는 건 이제 못 하겠어."' : rel === '의형제' ? '"형제가 혼자 강호를 떠도는 꼴을 어찌 보고만 있겠나."' : '"혼자 다니는 꼴을 더는 못 보겠네. 나도 가지."',
       c.bond >= 80 && '대답을 기다리지도 않는 얼굴이었다.', (c.realm || 0) < P.realm - 1 && '실력이 나보다 한참 아래라는 걸 본인도 알았다. 그래도 눈빛은 흔들리지 않았다.');
     const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '함께 가겠다는 사람', month: mo, who: c, text, options: [['함께 간다', '싸움에서 등을 맡긴다. 위험도 함께 진다', 'fore'], ['이번에는 혼자 간다', '서운해할 것이다', 'fore']] };
     say(P, text, 'bond', mo);
+    c.compAskY = P.year;
     if (ch === 0) { P.comp = c.id; say(P, `${J(c.name, '과와')} 길을 함께 나섰다.`, 'ok', mo); }
     else { c.bond -= 3; say(P, `이번에는 혼자 가겠다고 했다. ${J(c.name, '은는')} 고개를 끄덕였지만 서운한 기색을 감추지 못했다.`, 'muted', mo); }
     return;
