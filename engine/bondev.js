@@ -107,7 +107,7 @@ LIFE.bondTalk = function (P, n) {
 function* ask(P, title, text, n, opts) {
   const i = I(), l = opts.filter(o => !o.need || o.need(P, n));
   if (!l.length) return;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => [o.t, (typeof o.h === 'function' ? o.h(P) : o.h) || '']) };
+  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${l[ch].t}`, 'pick', P.month);
   if (n && typeof n === 'object') (n.log = n.log || []).push(`${P.age}세 · ${title}`); // 인연 연대기
   yield* l[ch].go(P, n);

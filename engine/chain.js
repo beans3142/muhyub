@@ -86,6 +86,7 @@ function hintOf(P, S, c) {
   const parts = [];
   if (c.fight && c.fight.npc) { const per = LIFE.perceive(P, c.fight.npc); parts.push(I().guessOdds(P, c.fight.npc, per)); }
   else if (c.squad) { const sm = typeof c.squad.men === 'function' ? c.squad.men(P, S) : c.squad.men; parts.push(lv >= 2 ? (S.v.unit >= sm ? '머릿수는 우리가 많다' : '머릿수는 저쪽이 많다') : ''); }
+  else if (c.c && c.c !== '없음' && LIFE.READ) { const RD = LIFE.READ, L = RD.lens(P), k = RD.clarity(P, st, L); L._used = new Set(); parts.push(RD.chance(P, V.odds(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50), k, L)); if (c.h) parts.push(RD.authored(P, [c.h[0] && fillS(P, S, c.h[0]), c.h[1] && fillS(P, S, c.h[1])], k, L)); return parts.filter(Boolean).join('. ').replace(/([?!])\./g, '$1'); }
   else if (c.c && c.c !== '없음' && lv >= 1) parts.push(V.oddsWord(V.odds(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50), lv >= 3));
   if (c.h) { if (lv >= 3 && c.h[1]) parts.push(fillS(P, S, c.h[1])); else if (lv >= 2 && c.h[0]) parts.push(fillS(P, S, c.h[0])); }
   return parts.filter(Boolean).join('. ');

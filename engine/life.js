@@ -29,6 +29,13 @@ function money(n) {
 // 쌀값 눈금: 1석 ≈ 1냥
 function riceOf(n) { return n < 1 ? '쌀 몇 되 값' : n < 2 ? '쌀 한 섬 값' : n < 1000 ? `쌀 ${Math.round(n)}섬 값` : n < 10000 ? `쌀 ${Math.round(n / 100) * 100}섬 값` : `쌀 ${money(n).replace(' 냥', '').replace('냥', '')}섬 값`; }
 LIFE.money = money; LIFE.riceOf = riceOf;
+// 머릿수를 느낌으로(2026-12-03): "우리 몇이 서너 배 되는 적과", "혼자서 떼거리와"
+LIFE.headcount = function (P, mine, theirs) {
+  const few = n => n <= 1 ? '혼자' : n <= 3 ? '몇 안 되는 우리' : n <= 9 ? '우리 여남은' : n <= 30 ? '우리 수십' : '우리 대군';
+  const r = theirs / Math.max(1, mine);
+  const them = theirs <= 3 ? '몇 안 되는 적' : r >= 4 ? '몇 배나 되는 적' : r >= 1.8 ? '곱절은 되는 적' : r >= 1.2 ? '조금 더 많은 적' : r >= 0.8 ? '비슷한 수의 적' : '그보다 적은 적';
+  return mine <= 1 ? (theirs <= 1 ? '혼자서 한 사람과 ' : theirs <= 3 ? '혼자서 몇 사람과 ' : '혼자서 떼거리와 ') : `${J(few(mine), '이가')} ${them}과 `;
+};
 // 자발적인 유료 의뢰는 전액을 지불할 때만 실행한다. 손실·벌금 효과와 구분한다.
 function pay(P, amount) {
   const have = Math.round(P.wealth * 1000), due = Math.round(amount * 1000);
@@ -773,9 +780,10 @@ function perceive(P, n) {
   return { txt: `가늠할 수 없는 ${who}`, level: 'unknown', know: null };
 }
 function guessOdds(P, n, per) {
-  if (per.know == null) return '가늠할 수 없다';
+  if (per.know == null) return LIFE.READ ? LIFE.READ.fight(P, 0.5, per) : '가늠할 수 없다';
   const guess = Object.assign({}, n, { realm: per.know, stage: 1, g: COMMON_GRADE[per.know], sung: 9, qiK: 1, edge: n.edgeSeen ? n.edge : null });
   const p = winP(P, wuwei(P), npcWuwei(guess), 1);
+  if (LIFE.READ) return LIFE.READ.fight(P, p, per); // 누가 보느냐에 따라 느낌으로(engine/reader.js)
   const odds = p > 0.75 ? '이길 만하다' : p > 0.45 ? '팽팽하다' : p > 0.2 ? '어렵다' : '승산이 거의 없다';
   return per.level === 'odd' && (odds === '이길 만하다' || odds === '팽팽하다') ? '방심할 수 없다' : odds;
 }
@@ -2522,13 +2530,15 @@ LIFE.reveal = reveal;
 //           { k: '!eye>=60', t: '속는 사람에게만 보이는 겉모습' } ]
 //  open: 그 사실을 본 사람에게 열리는 선택지 꼬리표. 선택지 need에 'seen:꼬리표'
 const LVN = v => v >= 95 ? 3 : v >= 70 ? 2 : v >= 50 ? 1 : 0;
+// 아이·우둔한 사람은 어른의 속사정까지 꿰뚫어 보지 못한다(2026-12-03): 열 살 아래와 경계선 지능·천치는 짐작까지, 열네 살 아래는 눈치까지
+function factCap(P) { if (P.age < 10 || (P.traits || []).some(t => /^(경계선 지능|천치|멍청함|노망기)$/.test(t.n))) return 1; return P.age < 14 ? 2 : 3; }
 function scene(P, facts, npc) {
   const seen = P._seen = new Set(), out = [];
   for (const f of facts || []) {
     if (typeof f === 'string') { out.push(f); continue; }
     if (f.k && !cond(P, f.k, npc)) continue;
     let t = f.t;
-    if (f.lv) { const lv = LIFE.V ? LVN(LIFE.V.insight(P, f.by || null)) : 0; t = null; for (let k = lv; k >= 0; k--) if (f.lv[k]) { t = f.lv[k]; if (f.open && k >= (f.at || 1)) seen.add(f.open); break; } }
+    if (f.lv) { let lv = LIFE.V ? LVN(LIFE.V.insight(P, f.by || null)) : 0; lv = Math.min(lv, factCap(P)); t = null; for (let k = lv; k >= 0; k--) if (f.lv[k]) { t = f.lv[k]; if (f.open && k >= (f.at || 1)) seen.add(f.open); break; } }
     else if (f.open) seen.add(f.open);
     if (t) out.push(t);
   }
@@ -3916,7 +3926,7 @@ function* groupFight(P, enemy) {
   const win = P.R() < p;
   const lossMine = Math.round(mine * (win ? 0.05 + P.R() * 0.1 : 0.2 + P.R() * 0.25)), lossEnemy = Math.round(enemy.men * (win ? 0.3 + P.R() * 0.3 : 0.05 + P.R() * 0.1));
   loseMen(P, lossMine);
-  say(P, `${mine > 1 ? `${mine}명이` : '혼자서'} ${enemy.men}명과 맞붙었다. ${win ? `이겼다. 적 ${lossEnemy}명이 쓰러졌다` : lossMine > 0 ? `밀렸다. ${lossMine}명을 잃었다` : '밀렸다'}.`, win ? 'ok' : 'ng');
+  say(P, `${LIFE.headcount ? LIFE.headcount(P, mine, enemy.men) : `${mine}명이 ${enemy.men}명과`}맞붙었다. ${win ? `이겼다. ${lossEnemy >= enemy.men * 0.6 ? '적이 거의 다 쓰러졌다' : lossEnemy >= 3 ? '적 여럿이 쓰러졌다' : lossEnemy > 0 ? '적 몇이 쓰러졌다' : '적이 흩어졌다'}` : lossMine > 0 ? `밀렸다. ${lossMine === 1 ? '한 사람을 잃었다' : lossMine >= mine * 0.5 ? '절반 넘게 잃었다' : '여럿을 잃었다'}` : '밀렸다'}.`, win ? 'ok' : 'ng');
   P.real = Math.min(1000, P.real + 40);
   if (win) afterBeatBacked(P, enemy.leader);
   if (win) loot(P, enemy.leader, 1 + Math.sqrt(enemy.men) / 3, `${enemy.leader.org || enemy.leader.name + '의 무리'}에게서`);

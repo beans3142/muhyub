@@ -680,6 +680,14 @@ function whoSaid(P, n, before) {
   const tail = before.slice(-140), sents = tail.split(/(?<=[.?!…])\s+/), last = (sents[sents.length - 1] || '').trim() || (sents[sents.length - 2] || '').trim();
   const nm = n.name || '\u0000';
   if (!last) return '';
+  // 한 문장에 나와 상대가 다 나오면("내가 기웃거리자 노인이 고개를 들었다") 문장 끝에 가까운 주어가 말한 사람이다
+  {
+    const L = ' ' + last + ' ', role0 = (n.role || '').split(/\s+/).pop();
+    const meM = [...L.matchAll(/(^|\s)(내가|나는|나도|난)\s/g)].map(m => m.index);
+    const nPat = new RegExp('(' + [nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:이|가|은|는)?', '상대가', '상대는', '그가', '그는', '그녀가', '그녀는', '사내가', '사내는', '노인이', '노인은', '여인이', '여인은', '아이가', '아이는', '녀석이', '녀석은'].concat(role0 && role0.length >= 2 ? [role0 + '(?:이|가|은|는)'] : []).join('|') + ')', 'g');
+    const nM = [...L.matchAll(nPat)].map(m => m.index);
+    if (meM.length && nM.length) return Math.max(...meM) > Math.max(...nM) ? 'me' : 'n';
+  }
   if (last.includes(nm)) return 'n';
   const prev = (sents[sents.length - 2] || '').trim();
   if (prev.includes(nm) && !/[가-힣](이|가|은|는)\s/.test(last.replace(/^(내|나|제)\s?[가-힣]*\s/, '')) && !/(^|\s)(내가|나는|난)\s/.test(' ' + last + ' ')) return 'n';
