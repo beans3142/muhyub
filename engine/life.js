@@ -706,6 +706,11 @@ function facBand(P, role, opts) {
   return key ? sectBand(f, key) : null;
 }
 LIFE.sectBand = sectBand;
+// 생업 사건에서 처음 만나는 장사치·이웃·관리는 무공 없는 사람이다(2026-12-03). 전에는 상대 경지가 내 경지를 따라가서
+// 내가 절정이면 목재상·행수·병부 상서도 절정 무인이 되었고, 초상도 표두·무인 그림이 붙었다. 싸움 선택지가 있거나 무인 이름표면 그대로 둔다
+const CIVIL_ROLE = /상인|상단|행수|거상|객주|주인|숙수|목수|장인|대장장이|농부|어부|사냥꾼|약초|의원|약방|약재|무당|박수|신어미|서생|선비|수재|훈장|지현|현령|아전|상서|대감|태감|내시|집사|청지기|마름|지주|소작|이웃|아낙|할머니|할아버지|노인|노파|손님|단골|미식가|과부|홀아비|촌장|이장|목재상|포목|기녀|악사|광대|꼭두쇠|화공|점쟁이|풍수|도공|직공|사공|뗏목꾼|머슴|하인|어미|아비|아내|남편|누이|사촌|친구|유사|중매|선주|도제|점원|어른/;
+const ARMED_ROLE = /무사|무인|검객|고수|낭인|표사|표두|국주|자객|살수|산적|녹림|수적|수로채|마적|도적|두목|채주|왈패|협객|제자|장로|문파|세가|무관|교두|군졸|병사|백호|천호|장군|금의위|포쾌|포두|복면|흉적|기병|적장|호위|무림/;
+function civilTpl(t) { return (t.src === '생업' || t.src === '생업관문') && t.who && CIVIL_ROLE.test(t.who.r || '') && !ARMED_ROLE.test(t.who.r || '') && !(t.ch || []).some(c => c.c === '싸움'); }
 function makeNpc(P, role, d, opts = {}) {
   const lo = d ? d[0] : 0, hi = d ? d[1] : 0;
   // 무공 없는 사람이 만나는 상대는 대개 범인·삼류다. 이류 이상은 드물다
@@ -722,7 +727,7 @@ function makeNpc(P, role, d, opts = {}) {
   // 우두머리·고수 역할이 아니면 위로 한 단계 치우친 상대는 절반만 남긴다
   if (realm > P.realm && !opts.band && !/두목|채주|고수|관주|우두머리|후보|마두/.test(role) && P.R() < 0.5) realm = Math.max(band[0], realm - 1);
   // 역할 이름이 성별을 말하면 그대로 따른다(아가씨·사매는 여, 총각·사형은 남). 말하지 않을 때만 굴린다
-  const sex = opts.sex || (/처녀|여|노파|기녀|부인|어미|딸|아가씨|사매|사저|낭자|소저|규수|비구니|사태|과부|할미|누이/.test(role) ? 'f' : /총각|공자|사형|청년|사내|노인|노승|스님|도사|할아범|젊은이/.test(role) ? 'm' : P.R() < 0.15 ? 'f' : 'm');
+  const sex = opts.sex || (/처녀|여|노파|기녀|부인|어미|딸|아가씨|사매|사저|낭자|소저|규수|비구니|사태|과부|할미|누이|아낙|할머니|아내|며느리|무녀|어멈|마님/.test(role) ? 'f' : /총각|공자|사형|청년|사내|노인|노승|스님|도사|할아범|젊은이|할아버지|영감|홀아비|남편|박수/.test(role) ? 'm' : P.R() < 0.15 ? 'f' : 'm');
   const n = { name: opts.name || npcName(P, sex, opts.surname), role, sex, realm, martial: opts.martial ?? realm > 0, stage: Math.floor(P.R() * 3), g: COMMON_GRADE[realm] - (P.R() < 0.3 ? 1 : 0) + (P.R() < 0.1 ? 1 : 0), sung: 6 + Math.floor(P.R() * 6), qiK: 0.8 + P.R() * 0.7, real: 100 + Math.floor(P.R() * 600), t: ROLE_T(role), bond: 0, rels: [], met: P.year, alive: true };
   // 주인공과 같은 이름은 다시 짓는다(아버지와 아들이 같은 이름으로 나오지 않게)
   for (let k = 0; k < 6 && !opts.name && P.name && n.name === P.name; k++) n.name = npcName(P, sex, opts.surname);
@@ -2558,7 +2563,7 @@ function* runTpl(P, t, month, extra = {}) {
   let npc = null, per = null;
   if (t.who && t.who.r !== '없음') { // '없음'은 사람 없이 혼자 겪는 일이다
     const known = t.id === 'lf_parent_death' ? findKnown(P, b => b.rels.some(r => ['아버지', '어머니'].includes(r)) && !b.captive) : t.who.k === 'family' ? findKnown(P, b => b.rels.includes(t.who.rel) && !b.captive && !b.apart) : t.who.k !== 'new' && (t.who.k === 'known' || P.R() < 0.6) ? findKnown(P, b => (!t.who.rel || b.rels.includes(t.who.rel)) && (t.who.rel || b.role === t.who.r || (t.who.r === '어릴 적 동무' && b.role === '옆집 아이')) && (t.who.rel || !t.ch.some(c => c.c === '싸움') || !b.rels.some(r => MY_SIDE.includes(r)))) : null;
-    npc = known || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d));
+    npc = known || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, civilTpl(t) ? { band: [0, 0] } : {}));
     // 어린 날 옆집 아이는 커서 만나면 어릴 적 동무다
     if (npc && npc.role === '옆집 아이' && P.age >= 15) npc.role = '어릴 적 동무';
     // 소문으로 먼저 이름이 난 사람이면 그 이름을 그대로 쓴다(소문 속 이름과 칼을 맞댄 사람이 달라지지 않게)
@@ -2628,7 +2633,7 @@ function* runTpl(P, t, month, extra = {}) {
   const textQ = readAll ? text + `<div class="sense">${readAll}</div>` : text;
   let i = 0;
   if (chs.length > 1 || t.inspect) {
-    const question = { ask: t.n, text: textQ, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc };
+    const question = { ask: t.n, text: textQ, at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc };
     i = yield question;
     if (t.inspect && i === chs.length) {
       const r = check(P, t.inspect.c, t.inspect.dc || 55, Math.min(10, P.real / 100), `조사 ${t.n}`);
@@ -4769,8 +4774,12 @@ function fleshOut(P, n) {
   // 아이 역할(거지 아이·또래·소년)은 아이 나이로, 노인 역할은 노인 나이로 둔다
   const role = n.role || '';
   n.age = /아이|또래|소년|소녀|어린|꼬마|동무/.test(role) ? clamp(P.age + Math.round((P.R() - 0.5) * 4), 5, 15)
-    : /노인|노파|노승|늙은|할미|할아범/.test(role) ? 60 + Math.floor(P.R() * 20)
+    : /노인|노파|노승|늙은|할미|할아범|할머니|할아버지|영감|은퇴한/.test(role) ? 60 + Math.floor(P.R() * 20)
+    : /젊은|청년|총각|처녀|신병|신참|새내기|애송이|막내|도제|견습/.test(role) ? 17 + Math.floor(P.R() * 10)
     : clamp(P.age + Math.round((P.R() - 0.5) * 12), 15, 90);
+  // 자리나 처지가 나이를 말하는 이름표는 그 나이 아래로 내려가지 않는다(2026-12-03). 열여섯 살 주인공 앞에 열다섯 살 촌장·지현·신어미가 나오던 문제
+  if (/촌장|이장|지현|현령|지부|태수|상서|대감|원로|장로|신어미|큰무당|터줏대감|훈장|주지|도독|장군|태감|교두|총숙수|향교|장인태감|병필|도목수/.test(role)) n.age = Math.max(n.age, 42 + Math.floor(P.R() * 16));
+  else if (/주인|행수|거상|지주|두목|채주|고참|백호|천호|국주|표두|스승|사부|마름|집사|청지기|아전|포두|상관|단골|홀아비|과부|어미|아비|아낙|객주|선주|꼭두쇠/.test(role)) n.age = Math.max(n.age, 28 + Math.floor(P.R() * 14));
   n.from = og ? og.n : '평범한 집';
   n.temper = pk(P, TEMPER);
   n.job = og && og.career ? careerDef(og.career).n : og && (og.join || og.f) ? (facDef((og.join || [og.f])[0]) || {}).n || '무가' : '집안일';
