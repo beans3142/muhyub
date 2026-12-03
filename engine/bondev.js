@@ -734,8 +734,25 @@ BE.ctx = function (P, t, chs, n) {
     // 어린아이는 어른을 부른다
     if (P.age < 13 && !/어른/.test(cur)) add(CC('어른을 부르러 달려간다', '순발', 35, ['grow:순발'], ['hurt:경상'], { ok: '죽어라 달려 어른들을 데려왔다. 몽둥이를 든 어른들을 보자 상대가 달아났다.', bad: '달려가다 넘어졌다. 어른들이 왔을 때는 이미 늦었다.' }));
     // 공통: 칼보다 까닭부터(오해로 시작한 싸움이 많다)
-    if (P.age >= 14 && n && !(n.rels || []).includes('원수') && !/까닭|묻는다|말로/.test(cur) && P.R() < 0.5) add(CC('칼을 뽑기 전에 까닭부터 묻는다', '언변', 50, ['align+1', 'real+2', 'chance:35:trait:까닭을 먼저 묻는 자'], ['hurt:경상'], { ok: `"무슨 일로 이러시오." ${J(who, '이가')} 멈칫하더니 사정을 털어놓았다. ${pk(P, ['오해였다. 쫓던 자와 내 옷차림이 같았다.', '누군가 내 이름을 팔고 다녔다고 한다.', '굶주린 식구들 때문이었다. 칼을 거두었다.'])}`, bad: '"말이 많구나." 대답 대신 칼이 날아와 팔을 스쳤다. 상대는 그 틈에 사라졌다.' }));
+    if (P.age >= 14 && n && !(n.rels || []).includes('원수') && !/까닭|묻는다|말로/.test(cur) && !/원한|때문|까닭|사정|앙갚음|복수|노리|현상금|청부/.test((t && t.s) || '') && P.R() < 0.5) add(CC('칼을 뽑기 전에 까닭부터 묻는다', '언변', 50, ['align+1', 'real+2', 'chance:35:trait:까닭을 먼저 묻는 자'], ['hurt:경상'], { ok: `"무슨 일로 이러시오." ${J(who, '이가')} 멈칫하더니 사정을 털어놓았다. ${pk(P, ['오해였다. 쫓던 자와 내 옷차림이 같았다.', '누군가 내 이름을 팔고 다녔다고 한다.', '굶주린 식구들 때문이었다. 칼을 거두었다.'])}`, bad: '"말이 많구나." 대답 대신 칼이 날아와 팔을 스쳤다. 상대는 그 틈에 사라졌다.' }));
   }
   return out;
 };
+// 같은 말 되풀이 막기(2026-12-03 QA: 벗이 한 해에 "또 다쳤냐. 그러다 명대로 못 산다"를 세 번).
+// 말 생성기를 감싸, 세 해 안에 이미 들은 대사면 다른 줄을 다시 고르고, 끝내 없으면 말을 붙이지 않는다.
+['friendTalk', 'bondTalk', 'talk'].forEach(k => {
+  const f = LIFE[k]; if (!f || f._dd) return;
+  LIFE[k] = function (P, n, ...a) {
+    const S = P._said || (P._said = {});
+    for (let t = 0; t < 4; t++) {
+      const s = f.call(this, P, n, ...a), q = (String(s || '').match(/"[^"]{4,}"/) || [])[0];
+      if (!q) return s;
+      if (S[q] != null && P.year - S[q] < 3) continue;
+      S[q] = P.year; const ks = Object.keys(S); if (ks.length > 300) for (const x of ks) if (P.year - S[x] >= 3) delete S[x];
+      return s;
+    }
+    return '';
+  };
+  LIFE[k]._dd = true;
+});
 })();
