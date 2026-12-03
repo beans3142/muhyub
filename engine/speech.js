@@ -685,13 +685,23 @@ function whoSaid(P, n, before) {
   return '';
 }
 SP.whoSaid = whoSaid;
+// 앞에서 못 가리면 대사 바로 뒤 문장("…" 내가 답했다 / "…" 그가 웃었다)으로 가린다
+function whoAfter(P, n, after) {
+  const f = (String(after || '').match(/^\s*([^."]{0,40}?)(?:[.?!…]|"|$)/) || [])[1] || '';
+  if (!f.trim()) return '';
+  if (n.name && f.includes(n.name)) return 'n';
+  if (/^\s*(내가|나는|난|나도)\s/.test(f)) return 'me';
+  if (/^\s*(그가|그는|그녀가|상대가|상대는|사내가|노인이|여인이|아이가|녀석이)\s/.test(f)) return 'n';
+  return '';
+}
+SP.whoAround = (P, n, before, after) => whoSaid(P, n, before) || whoAfter(P, n, after);
 SP.event = function (P, n, text, opts = {}) {
   if (!text || typeof text !== 'string' || !/"/.test(text) || !n || typeof n !== 'object' || !n.name) return text;
   let out = '', last = 0, prevWho = '';
   const re = /"([^"]+)"/g; let m;
   while ((m = re.exec(text))) {
     const before = text.slice(0, m.index);
-    let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before);
+    let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before) || whoAfter(P, n, text.slice(m.index + m[0].length));
     if (!w && opts.strict === false && prevWho) w = prevWho;
     let q = m[1];
     if (q[0] === SP.MARK) { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = ''; continue; }
