@@ -1814,8 +1814,8 @@ function earlyYear(P) {
     P.flags.sectAt = null; const f = facDef(sa.fid);
     if (f) {
       const pass = sa.sure || check(P, '자질:근골', 45, (P.apt.오성 - 50) / 4).ok;
-      if (pass) { say(P, sa.sure ? `${P.age}살 되던 봄, 집안 어른 손에 이끌려 ${f.n}의 산문을 넘었다.` : `${P.age}살 되던 봄, ${f.n}에서 산 아래 아이들을 불러 입문 시험을 보였다. 사흘을 물지게를 지고 버틴 끝에 이름이 불렸다.`, 'big'); join(P, sa.fid, '', sa.rank, null, '정식'); }
-      else say(P, `${P.age}살 되던 봄, ${f.n}의 입문 시험에 나갔다. 사흘째 물지게를 놓쳤다. 산문은 다시 열리지 않았다.`, 'ng');
+      if (pass) { say(P, sa.sure ? `${P.age}살 되던 ${SEASON(P.month || 3)}, 집안 어른 손에 이끌려 ${f.n}의 산문을 넘었다.` : `${P.age}살 되던 ${SEASON(P.month || 3)}, ${f.n}에서 산 아래 아이들을 불러 입문 시험을 보였다. 사흘을 물지게를 지고 버틴 끝에 이름이 불렸다.`, 'big'); join(P, sa.fid, '', sa.rank, null, '정식'); }
+      else say(P, `${P.age}살 되던 ${SEASON(P.month || 3)}, ${f.n}의 입문 시험에 나갔다. 사흘째 물지게를 놓쳤다. 산문은 다시 열리지 않았다.`, 'ng');
     }
   }
   if (P.age < 1 || P.age > 5 || !G.EARLY) return;
@@ -2560,10 +2560,15 @@ const SCENE = {
   겨울: ['눈이 발목까지 쌓인 날', '삭풍이 문풍지를 울리는 밤', '강이 꽁꽁 언 아침', '세밑 장이 선 날', '함박눈이 소리 없이 내리는 밤', '처마에 고드름이 달린 날', '입김이 하얗게 서리는 새벽'],
 };
 const PLACE_SCENE = { 산: ['솔바람이 분다.', '산새도 울지 않는다.', '골짜기에 물소리가 울린다.'], 물: ['물비린내가 난다.', '사공들의 노랫소리가 들린다.'], 성: ['저잣거리가 시끌벅적하다.', '관아의 북소리가 들린다.', '주루마다 등불이 걸렸다.'], 진: ['장꾼들이 오간다.', '개 짖는 소리만 들린다.'], 새외: ['모래바람이 분다.', '말 울음소리가 멀리서 들린다.'] };
-function sceneOf(P, month, atKey) {
+// 이른 봄·늦봄처럼 달이 정해진 머리말, 본문이 때를 말하면 때가 박힌 머리말은 고르지 않는다(아지랑이 피는 한낮 + 새벽 안개, 5월에 얼음 풀린 개울, 2026-12-04 플레이 QA)
+const SCENE_MON = { '얼음이 풀린': [2, 3], '살구꽃': [3, 4], '보리가 패기': [4, 5], '장맛비': [6, 7], '반딧불': [6, 7, 8], '서리가 처음': [9, 10], '단풍': [9, 10], '세밑': [12], '고드름': [12, 1, 2] };
+const TIME_RE = /새벽|아침|한낮|낮에|오후|저녁|밤|해 질|해가 지|해가 뜨|동이 트/;
+function sceneOf(P, month, atKey, body) {
   if (P.R() > 0.55) return '';
-  const p = G.PLACES2[P.place];
-  let s = pk(P, SCENE[SEASON(month || P.month || 1)]) + '. ';
+  const p = G.PLACES2[P.place], mo = month || P.month || 1, timed = TIME_RE.test(body || '');
+  const cand = SCENE[SEASON(mo)].filter(x => !(timed && TIME_RE.test(x)) && Object.entries(SCENE_MON).every(([k, ms]) => !x.includes(k) || ms.includes(mo)));
+  if (!cand.length) return '';
+  let s = pk(P, cand) + '. ';
   const ps = p && (PLACE_SCENE[p.t] || (p.t === '섬' ? PLACE_SCENE.물 : p.t === '관문' || p.t === '특수' ? PLACE_SCENE.산 : null));
   if (ps && P.R() < 0.4) s += pk(P, ps) + ' ';
   const dz = P.era && P.era.dz;
@@ -2670,7 +2675,7 @@ function* runTpl(P, t, month, extra = {}) { P._oathN = null;
   const ftalk0 = !btalk && npc && !mute && !/"|“/.test(body0) && !(t.who && t.who.k === 'family') ? (P.age < 15 ? (wasNew && LIFE.V2 && LIFE.V2.kid && (npc.age == null || npc.age >= 18) && !/아이|꼬마|아기|동무|소년|소녀/.test(npc.role || '') && P.R() < 0.85 ? LIFE.V2.kid(P, npc) : '') : wasNew && LIFE.V2 ? (P.R() < 0.85 ? (duelAt ? (l => l && `${J(npc.name, '이가')} 말했다. ${l}`)(LIFE.talk(P, npc, /비무|대련/.test(t.n + body0) ? 'spar' : 'foe')) : LIFE.V2.first(P, npc)) : '') : !P.bonds.includes(npc) || !(npc.rels || []).length ? (P.R() < 0.6 && LIFE.talk ? LIFE.talk(P, npc, 'greet') : '') : '') : '';
   /* 본문에 이름이 안 나온 사람이 한마디 하면 누구인지(역할)부터 붙인다(2026-12-03 QA: 헌책방 장면의 '량진은 나를 내려다보았다') */
   const ftalk = ftalk0 && npc && !body0.includes(npc.name) && whoTxt && whoTxt !== npc.name ? ftalk0.replace(new RegExp(npc.name.replace(/[^가-힣 ]/g, '.') + '([이가은는과와을를](?![가-힣]))?'), (m0, p) => p ? J(whoTxt, { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 과: '과와', 와: '과와', 을: '을를', 를: '을를' }[p]) : whoTxt) : ftalk0; // 이름을 역할로 바꾸면 조사도 다시 고른다(2026-12-03 QA: '도전자이 말했다')
-  const body = btalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + btalk : ftalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + ftalk : body0, text = recall + (t.homeLife || /봄|여름|가을|겨울|눈이|눈발|함박눈|장마|단오|대보름|정월|섣달|한가위|추석|모깃불|단풍|삼복/.test(body0) ? '' : sceneOf(P, month, t.at)) /* 본문이 제 계절을 말하면 계절 머리말을 붙이지 않는다(살구꽃 지는 무렵 + 여름밤, 2026-12-04 플레이 QA) */ + body + (sensed ? (/\s$/.test(body) ? '' : ' ') + senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? (rs => rs && !/^\s/.test(rs) ? ' ' + rs : rs || '')(LIFE.D.readScene(P, t, npc, per)) : '');
+  const body = btalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + btalk : ftalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + ftalk : body0, text = recall + (t.homeLife || /봄|여름|가을|겨울|눈이|눈발|함박눈|장마|단오|대보름|정월|섣달|한가위|추석|모깃불|단풍|삼복/.test(body0) ? '' : sceneOf(P, month, t.at, body0)) /* 본문이 제 계절을 말하면 계절 머리말을 붙이지 않는다(살구꽃 지는 무렵 + 여름밤, 2026-12-04 플레이 QA) */ + body + (sensed ? (/\s$/.test(body) ? '' : ' ') + senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? (rs => rs && !/^\s/.test(rs) ? ' ' + rs : rs || '')(LIFE.D.readScene(P, t, npc, per)) : '');
   // 선택지마다 조건(need: 조건 문법)이 있으면 맞을 때만 보인다(예: 수하가 있어야 '사람을 보낸다')
   const live0 = t.ch.map((c, i) => [c, i]).filter(([c]) => !c.need || cond(P, c.need, npc));
   // 몸과 머리가 막는 길(2026-12-03): 벙어리는 말로 하는 길, 귀머거리는 듣는 길, 문맹은 글, 외팔은 두 손, 맹인은 눈, 경계선 지능은 꾀가 막힌다. 다 막히면 그대로 둔다
