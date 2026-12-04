@@ -301,7 +301,7 @@ function* lordRevenge(P) {
 // 사문의 정략혼: 동맹을 굳히려 어른들이 혼인을 정한다
 function* sectMatch(P) {
   const i = I(), m = P.member, f = m && i.facDef(m.fid); if (!f) return false;
-  const near = i.nearFactions ? i.nearFactions(P, x => x.id !== f.id && (x.cat === '세가' || x.t === '정' || x.lad === 'clan')) : [];
+  const near = i.nearFactions ? i.nearFactions(P, x => x.id !== f.id && (x.cat === '세가' || x.t === '정' || x.lad === 'clan') && (f.t === '마' || f.t === '사' ? (x.t === f.t || x.t === '중') : !['마', '사'].includes(x.t)) /* 마교 어른들이 화산파와 혼인으로 손잡던 일(2026-12-04 사용자 로그) */) : [];
   const o = near && near.length ? pk(P, near) : null; if (!o) return false;
   const mate = npc(P, `${o.n}의 ${P.sex === 'm' ? '규수' : '공자'}`, P.sex === 'm' ? 'f' : 'm', { age: Math.max(17, P.age + Math.floor(P.R() * 6) - 3) }); mate.org = o.n; mate.fid = o.id;
   const lv = lovers(P)[0];

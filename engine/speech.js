@@ -717,6 +717,13 @@ function whoAfter(P, n, after) {
   return '';
 }
 SP.whoAround = (P, n, before, after) => whoSaid(P, n, before) || whoAfter(P, n, after);
+// 상대가 나를 부르는 말(문장 첫머리·끝의 부름말)만 바꾼다. 「오늘만은 사형이 아니라」처럼 제 자신을 가리키는 말은 그대로 둔다
+function femAddr(q) {
+  const V = { 사형: '사저', 사형님: '사저님', 사제: '사매', 대사형: '대사저' };
+  return q.replace(/(^|[.!?…]\s+)(대사형|사형님|사형|사제)(?=[,!?.…]|$)/g, (_, a, w) => a + V[w])
+    .replace(/(,\s*)(대사형|사형님|사형|사제)(?=[.!?…]|$)/g, (_, a, w) => a + V[w]);
+}
+SP.femAddr = femAddr;
 SP.event = function (P, n, text, opts = {}) {
   if (!text || typeof text !== 'string' || !/"/.test(text) || !n || typeof n !== 'object' || !n.name) return text;
   let out = '', last = 0, prevWho = '';
@@ -728,6 +735,7 @@ SP.event = function (P, n, text, opts = {}) {
     let q = m[1];
     if (text[m.index - 1] === '=') continue; // 태그 속성의 따옴표
     if (q[0] === SP.MARK) { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = ''; continue; }
+    if (w === 'n' && P.sex === 'f') q = femAddr(q); /* 여자 주인공을 「사형」「사제」로 부르던 일(2026-12-04 사용자 로그: 사제 임검이 "사형!" 하고 불렀다) */
     if (w === 'n') q = SP.line(P, n, q, { ctx: opts.ctx || 'event', voice: false });
     else if (!w && LIFE.LINEBOOK && LIFE.LINEBOOK[SP.lkey(q)]) q = SP.MARK + SP.vary(P, null, q, 'plain');
     else if (w === 'me') { const r = SP.relMe(P, n); q = SP.MARK + SP.fit(q, r.reg, { you: r.you, addr: SP.addrOf ? SP.addrOf(P, n) : '', humble: r.humble, hon: r.hon, proud: !r.humble, keepPolite: r.reg === 'hao' }); }
