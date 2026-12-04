@@ -7607,7 +7607,9 @@ function giveStory(P, n) {
   const f = nearBigFac(P, n.home || P.place) || { n: '이름난 문파' };
   const fl = s => s.replace(/\{f\}/g, f.n);
   n.past = fl(pk(P, G.NPC_PAST || ['지난날을 말하지 않는다.'])); P16(P).pasts++;
-  if (G.NPC_SECRET && P.R() < 0.4) { const s = pk(P, G.NPC_SECRET); n.secret = { k: s.k, t: fl(s.t), f: f.id }; }
+  // 스승·윗사람에게는 '집으로 돌려보낼' 세가 자제나 끄나풀 같은 사정을 붙이지 않는다(2026-12-04 QA: 문파 사범이 숨은 세가 자제라 아이가 집으로 돌려보냄)
+  const up = n.rels.some(r => /스승|사부|윗사람|당주|장로/.test(r)), sp = (G.NPC_SECRET || []).filter(s => !(up && /세가 자제|끄나풀|쫓기는 몸/.test(s.k)) && !(s.k === '세가 자제' && (n.age || 30) >= 30));
+  if (sp.length && P.R() < 0.4) { const s = pk(P, sp); n.secret = { k: s.k, t: fl(s.t), f: f.id }; }
 }
 // 숨은 사정이 드러난다(호감 30 이상, 해마다 8%, 한 해에 한 사람)
 function* secretEvent(P, n) {

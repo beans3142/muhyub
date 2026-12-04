@@ -615,11 +615,12 @@ function voice(P, n, s, r, ctx) {
   if (v.flat) s = s.replace(/!/g, '.');
   if (v.bang && (calm || spar) && x < 0.5 && /[^?]\.$/.test(s) && !/…\.$/.test(s)) s = s.replace(/\.$/, '!');
   if (v.stut && x < 0.55 && !/^[가-힣], /.test(s)) s = stutter(s);
-  const lead = calm && v.lead && v.lead.length && x < 0.2 && !/^(…|흠|그래|좋아|하하|오호|어라|아이고|아니|이야|자,|음)/.test(s) ? v.lead[Math.floor(P.R() * v.lead.length)] : '';
+  const lead = calm && v.lead && v.lead.length && x < 0.2 && !/^(…|흠|그래|좋아|하하|오호|어라|아이고|아니|이야|자,|음|어이|이봐|저기|야,|어,|오,|허)/.test(s) ? v.lead[Math.floor(P.R() * v.lead.length)] : '';
   if (lead) return (lead === '…' ? '…' : fit(lead, reg, {}) + ' ') + s;
   const tails = (calm ? v.greet : spar ? v.spar : null) || [];
   const ok = tails.filter(([, up]) => (!up || !r.humble) && !(up === 2 && P.age < 20));
-  if (ok.length && x > 0.84) s = s + ' ' + fit(ok[Math.floor(P.R() * ok.length)][0], reg, { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble });
+  // 이미 두 마디 넘게 말했으면 말버릇 꼬리를 덧붙이지 않는다(2026-12-04 QA: '끝까지 간다'가 한 대사에 두 번)
+  if (ok.length && x > 0.84 && (s.match(/[.?!…]+/g) || []).length < 2) s = s + ' ' + fit(ok[Math.floor(P.R() * ok.length)][0], reg, { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble });
   return s;
 }
 SP.voice = voice;
