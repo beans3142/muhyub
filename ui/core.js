@@ -185,9 +185,9 @@ function beautyKid(P) {
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
-// 사용자가 확정한 그림만 쓴다. 확정은 나이 단계별이다: 정파·사파·기녀·방사는 두 단계, 마교·평민은 35~54만(마교는 고위직도 같은 그림).
-// 확정 안 된 단계(마교·평민 16~34, 부잣집·관부 두 단계)는 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
-const BEAUTY_DONE = /^P_fb[BCDF]_[23]_|^P_fb(A_3_ma|E_3_civ)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
+// 사용자가 확정한 그림만 쓴다. 확정은 나이 단계별이다: 정파·사파·기녀·관부는 두 단계, 마교·부잣집은 35~54만(마교는 고위직도 같은 그림).
+// 확정 안 된 단계(마교·부잣집 16~34, 방사·평민 두 단계)는 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
+const BEAUTY_DONE = /^P_fb[BCFG]_[23]_|^P_fb(A_3_ma|E_3_rich)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
   if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색')) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
@@ -203,7 +203,8 @@ function beautyArt(P) {
   if (P.career === 'geomancer' || (!P.career && o.id === 'taoistfam')) return id('D', 'fangshi');
   // 넉넉한 집(_wb 2)은 같은 사람의 비단옷 그림. 팔레트만 바꾼 평민 옷은 부잣집으로 안 보였다
   const rich = !P.career && (P._wb ?? 1) >= 2 && id('E', 'rich');
-  if (rich) return rich + seedBand(P, ['r_indigo', 'r_jade', 'r_purple', 'r_ink']);
+  // 35~54 비단옷(P_fbE_3_rich)은 키 색 없이 그린 그림이라 원래 색 그대로 쓴다
+  if (rich) return /_3_/.test(rich) ? rich : rich + seedBand(P, ['r_indigo', 'r_jade', 'r_purple', 'r_ink']);
   const e = !P.career && id('E', 'civ');
   return e ? e + '~' + ['e_poor', 'e_civ', 'e_mid'][Math.min(2, P._wb ?? 1)] : null;
 }
