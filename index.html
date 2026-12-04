@@ -412,9 +412,9 @@ function taleOf(d, said, ctx) {
   switch (d.k) {
     case '명성': return neg ? '등 뒤에서 수군거리는 소리가 들렸다.' : n >= 5000 ? '길손들이 주막마다 내 이름을 입에 올렸다.' : n >= 300 ? '장터에서 누군가 내 이름을 들먹이는 소리가 들렸다.' : '아는 얼굴 몇이 고개를 끄덕여 인사했다.';
     case '악명': return n >= 3000 ? '내가 들어서자 주막이 조용해졌다.' : '등 뒤에서 수군거리는 소리가 들렸다.';
-    case '재산': return inSaid('돈') ? null : neg ? `${d.v.replace(/^[−-]/, '')}을 잃었다.` : `${d.v.replace(/^\+/, '')}이 들어왔다.`;
+    case '재산': return /돈|냥|털렸|털어|내주|내밀|물어 주|값을|부조/.test(said) ? null : neg ? `${d.v.replace(/^[−-]/, '')}을 잃었다.` : `${d.v.replace(/^\+/, '')}이 들어왔다.`;
     case '경지': return `${d.v}의 경지에 올랐다.`;
-    case '부상': return d.v === '나음' ? '몸이 나았다.' : inSaid('다쳤') || inSaid('상처') ? null : (HURT_T[d.v] || '다쳤다') + '.';
+    case '부상': return d.v === '나음' ? '몸이 나았다.' : /다쳤|상처|내상|요양|몸져|얻어맞|베였|부러|오장육부/.test(said) ? null : (HURT_T[d.v] || '다쳤다') + '.';
     case '중독': return inSaid('독') ? null : '독이 몸에 스몄다.';
     case '무공': return inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '을', '를')} 익히기 시작했다.`;
     case '특성': return inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '이', '가')} 몸에 붙었다.`;

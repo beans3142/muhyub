@@ -141,7 +141,7 @@ D.seedReturn = function* (P, h, mo) {
   const wasKid = /아이|소녀|소년|고아|동무|도련님/.test(n.role || '');
   const was = n.role;
   if (wasKid) {
-    n.age = Math.max(16, (n.age || 10) + ago);
+    n.age = Math.max(16, P.bonds.includes(n) && n.age != null ? n.age : (n.age || 10) + ago); // 인연 목록에 있던 아이는 해마다 이미 나이를 먹었다. 지난 햇수를 한 번 더 더하면 동갑내기 거지 동무가 열네 살 손위 어른이 된다(2026-12-04 사용자 로그: 「젊은이, 얼굴이 좋아 보이는구나」)
     n.role = pk(P, h.k === '앙금' ? ['하오문 정보원', '산채의 졸개', '관아의 포두', '객잔 주인', '전장의 집사', '흑도 왈패'] : ['표국의 표사', '하오문 정보원', '관아의 포두', '객잔 주인', '상단의 행수', '문파의 제자']);
     n.realm = Math.max(n.realm || 0, P.R() < 0.5 ? 1 : 2); n.g = COMMON_GRADE[n.realm]; n.shown = n.realm;
   }
