@@ -835,7 +835,8 @@ function* fight(P, n, opts = {}) {
   if (opts.res) res = opts.res;
   if (opts.lethal && !P.auto && !opts.res) {
     const odds = guessOdds(P, n, per);
-    if (odds !== '이길 만하다') {
+    const pw = winP(P, wuwei(P), npcWuwei(Object.assign({}, n, { realm: per.know ?? n.realm, edge: n.edgeSeen ? n.edge : null })), 1), grave = (n.rels || []).some(r => ['원수', '맞수'].includes(r));
+    if (odds !== '이길 만하다' && (pw <= 0.45 || grave)) { /* 각오를 묻는 것은 밀리거나 원수·맞수와 붙을 때만(2026-12-04 QA: 목숨 건 싸움마다 물었다) */
       const ch = yield { ask: '결단', text: `${per.txt}. ${odds}.`, options: [['신중하게 싸운다', '지면 달아날 틈을 본다'], ['평소대로 싸운다', ''], ['사생결단', '의지가 받쳐야 한다'], ['동귀어진', '함께 죽을 각오']] };
       res = ['신중', '평상', '사생결단', '동귀어진'][ch];
       if (res === '사생결단' && !check(P, '의지', 50).ok) { say(P, '마음이 따라 주지 않았다.'); res = '평상'; }
@@ -5612,6 +5613,8 @@ function* spareAsk(P, n, fo = {}) {
   const hideI = noKill && !seen ? opts.push(['외진 곳으로 끌고 가 아무도 모르게 끝낸다', '들키면 숨기려 한 죄까지 더해진다']) - 1 : -1;
   if (P.auto && noKill) ch = kneel && P.R() < 0.3 ? 2 : 1;
   else if (P.auto) { const r = P.R(); ch = P.align >= 20 ? (r < 0.7 ? 1 : kneel && r < 0.85 ? 2 : 0) : P.align <= -20 ? (r < 0.6 ? 0 : kneel && r < 0.8 ? 2 : 1) : kneel && r < 0.25 ? 2 : r < 0.6 ? 1 : 0; }
+  /* 두 경지 넘게 아래인 이름 없는 상대는 묻지 않고 내 성향대로 넘긴다(2026-12-04 QA: 졸개를 이길 때마다 「쓰러진 상대」를 물어 한 해 스무 번 넘게 묻는 해가 생겼다) */
+  else if ((n.realm || 0) <= P.realm - 2 && !n.saga && !n.legend && !(n.men > 1) && !(n.rels || []).some(r => ['원수', '맞수', '스승', '벗', '의형제', '정인', '배우자'].includes(r))) ch = !noKill && P.align <= -30 ? 0 : 1;
   else ch = yield { ask: '쓰러진 상대', text: `${J(n.name, '이가')} 무릎을 꿇고 피를 토한다.${n.temper ? ` 눈빛을 보니 ${temperWord(n)} 자다.` : ''}${seen ? ' 보는 눈이 많다.' : noKill ? ' 둘러보니 지켜보는 사람은 없다.' : ''}`, who: n, options: opts };
   if (ch === hideI && hideI >= 0) {
     const r = check(P, '지략', 50, P.realm * 4);
