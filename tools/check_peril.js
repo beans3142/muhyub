@@ -31,4 +31,13 @@ const lines = P => P.log.flatMap(c => (c.lines || []).map(l => String(l.t)));
 // 5. 사경을 헤매는 몸에 또 큰 상처가 나면 죽기도 한다(범인), 상처가 겹쳐 위중이 되면 갓 입은 위중으로 다시 센다
 { let d = 0; for (let s = 0; s < 200; s++) { const P = adult(1300 + s, 0, 0); LIFE._in.hurtMe(P, 3, { kind: '외상' }); P.year += 3; LIFE._in.hurtMe(P, 3, { kind: '외상' }); if (!P.alive) d++; else assert.equal(Math.max(...P.wounds.map(w => w.y)), P.year); }
   console.log(`범인 위중+위중 200번 중 그 자리 죽음 ${d}번`); assert(d >= 50 && d <= 140); }
+// 6. 억지 부상 정리: 평범한 선택은 글에 없는 상처를 입지 않고, 몸을 건 선택만 적힌 대로 다친다(위중은 대실패에서만)
+{ const tame = LIFE._in.tameHurt, P = adult(1700, 2, 0), T0 = { n: '장부 다툼', s: '빚쟁이가 장부를 내민다.' };
+  assert.deepEqual(tame(P, T0, { t: '장부를 펴 놓고 따진다', c: '지략' }, '실패', ['hurt:중상', 'wealth-5'], '말이 막혔다.'), ['wealth-5']);
+  assert.deepEqual(tame(P, T0, { t: '묵묵히 해낸다', c: '지속' }, '실패', ['hurt:중상'], '도끼가 미끄러져 발등을 찍었다.'), ['hurt:경상']);
+  assert.deepEqual(tame(P, { n: '주화입마의 조짐', s: '' }, { t: '멈추고 다스린다', c: '정신력' }, '실패', ['hurt:중상'], '기가 엉켰다.'), ['hurt:경상']);
+  assert.deepEqual(tame(P, T0, { t: '벼랑을 탄다', c: '지속' }, '실패', ['hurt:위중'], ''), ['hurt:중상']);
+  assert.deepEqual(tame(P, T0, { t: '벼랑을 탄다', c: '지속' }, '대실패', ['hurt:위중'], ''), ['hurt:위중']);
+  assert.deepEqual(tame(P, T0, { t: '정면으로 나선다', c: '싸움' }, '실패', ['hurt:중상'], ''), ['hurt:중상']);
+  console.log('억지 부상 정리 6건 통과'); }
 console.log('check_peril 통과');

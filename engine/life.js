@@ -910,7 +910,7 @@ function* fight(P, n, opts = {}) {
     } }
   if (win) { P.wins++; if (n.realm > P.realm) { P.upsets++; addAch(P, '하극상'); } if (!opts.spar) addAch(P, '첫 승'); if (res === '동귀어진') addAch(P, '동귀어진'); if (n.realm > n.shown) addAch(P, '숨은 고수를 만나다'); }
   if (!opts.spar) {
-    const hit = (stage === '신승' && P.R() < 0.5) || (stage === '승' && P.R() < 0.3);
+    const hit = (stage === '신승' && P.R() < 0.5) || (stage === '승' && P.R() < 0.15); /* 무난히 이긴 싸움에서 자꾸 스치지 않게(2026-12-04) */
     if (hit && check(P, '강골', 70).ok) { if (!opts.quiet && P.R() < 0.5) say(P, '칼이 몸에 닿았지만 뼈가 받아냈다. 멍만 들었다.', 'muted'); }
     else if (hit) hurtMe(P, 1, { kind: '외상', why: stage === '신승' ? `${J(n.name, '을를')} 간신히 이기며 칼을 맞았다` : `${J(n.name, '과와')} 싸우다 스쳤다` });
     if (res === '동귀어진' && win) { hurtMe(P, 2, { why: '동귀어진의 수로 이긴 대가', maim: true }); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
@@ -2242,7 +2242,9 @@ function* localCrisis(P, forced) {
     const i = yield { ask: data[0], text: data[1], major: true, options: [['식구와 함께 피한다', '실패하면 부상·가족 피해'], ['이웃까지 구한다', '더 어려운 판정'], ['재물을 챙겨 달아난다', '가족을 돌볼 여유가 없다']] };
     const r = check(P, data[2], i === 1 ? 70 : i === 2 ? 55 : 45);
     if (r.ok) { say(P, i === 1 ? '이웃과 식구를 데리고 재난을 벗어났다.' : '위험한 고비를 넘겼다.', 'ok'); if (i === 1) addFame(P, 80); }
-    else { hurtMe(P, 2); if (P.R() < 0.35) loseFamily(P, `${data[0]}에`); if (P.R() < 0.04) die(P, `${J(data[0], '을를')} 피하지 못했다`, 'disaster'); }
+    else { // 2026-12-04: 피하기만 하다 실패하면 가볍게, 이웃까지 구하려다 실패하면 크게 다친다. 무엇에 다쳤는지 먼저 적는다
+      say(P, { flood: i === 1 ? '이웃 아이를 안고 물살을 건너다 떠내려오는 들보에 부딪쳤다.' : '불어난 물에 발이 휩쓸려 담벼락에 몸을 찧었다.', fire: i === 1 ? '이웃집 불길 속으로 다시 들어갔다가 무너지는 서까래에 깔렸다.' : '연기를 헤치고 나오다 불붙은 문짝에 팔을 데었다.', plague: i === 1 ? '앓는 이웃을 돌보다 열병이 옮았다.' : '문을 걸어 잠갔지만 열병이 기어이 집 안까지 들어왔다.' }[kind], 'ng');
+      hurtMe(P, i === 1 ? 2 : 1, kind === 'plague' ? { kind: '병', why: data[0] } : { kind: '외상', why: data[0] }); if (P.R() < 0.35) loseFamily(P, `${data[0]}에`); if (P.R() < (i === 1 ? 0.06 : 0.03)) die(P, `${J(data[0], '을를')} 피하지 못했다`, 'disaster'); }
     P.wealth *= i === 2 && r.ok ? 0.85 : 0.6;
     if (P.alive && kind !== 'plague') moveTo(P, nearPlace(P, 90));
     return;
@@ -2849,6 +2851,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   const passed = c.c === '없음' && !(c.ok || []).length; /* 지나친 선택: 판정이 없어도 「성공」으로 잡히지만 얻은 것도 겪은 것도 없다 */
   if ((stage === '대성공' || stage === '성공') && !passed) eff = eff.concat(gradeBonus(P, t, c, stage, eff, npc));
   if (margin != null && !(ov && ov.fx)) eff = gradeEff(P, eff, c, stage, margin);
+  if (stage === '실패' || stage === '대실패') eff = tameHurt(P, t, c, stage, eff, ov && ov.t);
   if (allyNpc) { yield* applyFx(P, eff.filter(e => /^bond/.test(e)), allyNpc, t); eff = eff.filter(e => !/^bond/.test(e)); }
   yield* applyFx(P, eff, npc, t);
   P.fxWhy = null;
@@ -2985,6 +2988,23 @@ function gradeBonus(P, t, c, stage, eff, npc) {
   return out;
 }
 LIFE.gradeBonus = gradeBonus; LIFE.fxWorth = fxWorth;
+// 억지 부상 정리(2026-12-04 사용자: 도박수를 둔 것도 아닌데 억지스럽게 다치는 일이 많다)
+//  사건 판정에 실패해 다치는 것은 몸을 걸고 위험을 무릅쓴 선택일 때만이다: 싸움, 뛰어들기·벼랑·몰래 들기·맞서기 같은 행동, 산적·불·물난리 같은 위험한 자리.
+//  위험한 자리에서 조심스러운 선택을 했거나, 평범한 선택인데 결과 글에 다친 일이 적혀 있으면 가볍게만 다친다. 글에 없으면 상처도 없다. 위중한 상처는 몸을 건 선택의 대실패에서만 나온다
+const RISK_ACT = /싸우|싸움|칼을|칼로|검을 뽑|쳐들어|쳐낸|친다|덮친|덮쳐|뚫는|뚫고|막아선|막아 선|맞선|맞서|물린다|걷어차|붙잡|잡는다|잡아 온|쫓는다|쫓아|뛰어든|뛰어들|벼랑|절벽|낭떠러지|지붕|성벽|담을 넘|담장을|물에 들|물속|건진다|헤엄|불길|불 속|숨어든|숨어 든|들어간다|쳐들|매복|기습|토벌|앞장|대신 맞|받아 낸|받아낸|사냥|업고|업혀|침을 맞|작두|독을|맛본다|먹어 본다|줄에 오|나무 위로|기어 |끝까지 버틴/;
+const RISK_SCENE = /산적|수적|해적|녹림|흑도|마적|마교|마두|살수|자객|복면|흉적|습격|도적|강도|불길|불이 번|불난|불타|화재|홍수|물난리|큰물|짐승|호랑이|늑대|곰이|멧돼지|독사|함정|진법|나한진|벼랑|절벽|전쟁|난리|포위|토벌|칼부림|결투|생사|주화입마|역류/;
+const HURT_TXT = /피를|피가|피투성|베였|베이|베인|찍었|찍혔|부러|다쳤|다친|쓰러졌|쓰러져|얻어맞|두들겨|맞았|맞아|상처|멍이|멍든|토했|화살|데었|삐었|굴러|떨어졌|떨어져|물렸|할퀴|찢|박혔|꺾였|기혈|내상|피멍|절뚝|앓아|몸져/;
+function tameHurt(P, t, c, stage, eff, ovT) {
+  if (!eff.some(e => /^hurt:/.test(e))) return eff;
+  const bold = c.c === '싸움' || RISK_ACT.test(c.t || ''), scene = RISK_SCENE.test(`${t.n || ''} ${t.s || ''}`);
+  const told = HURT_TXT.test(String(ovT || ''));
+  return eff.map(e => {
+    const m = String(e).match(/^hurt:([^:]+)(:.*)?$/); if (!m) return e;
+    if (bold) return stage === '실패' && m[1] === '위중' ? `hurt:중상${m[2] || ''}` : e; // 몸을 건 선택: 적힌 대로(위중은 대실패에서만)
+    if (scene || told) return `hurt:경상${m[2] || ''}`; // 위험한 자리의 조심스러운 선택, 또는 글에 다친 일이 적힌 평범한 선택: 가볍게
+    return null; // 평범한 선택에 글에도 없는 상처는 없다
+  }).filter(Boolean);
+}
 const COMMON_BEAT = /(머슴|하인|하졸|포졸|일꾼|장정|마을 사람|패거리|왈패|졸개)[^.]*(맞았|몽둥이|두들|매를|얻어)/;
 function commonBeatFix(P, ov, c) {
   const sents = String(ov.t).match(/[^.]+\./g) || [String(ov.t)], beat = x => /(맞았|몽둥이|두들|매를|얻어|맞고)/.test(x);
@@ -3513,7 +3533,7 @@ function trainYear(P, cnt) {
     const ref = 5 + (h ? gIdx(h.def.g) : 0) * 5;
     const take = Math.min(P.pqi, ref * (cnt.운기 || cnt.폐관 ? 1 : 0.4));
     P.pqi -= take; const room = P.capa - P.qi;
-    if (take > room) { if (take - room >= 3 && !(P.flags.spillY > P.year - 4)) { const first = P.flags.spillY == null; P.flags.spillY = P.year; say(P, first ? '단전이 이미 그득해 약 기운이 다 담기지 않았다. 넘친 기운의 절반은 흩어지고 절반은 단전을 조금 넓혔다. 경지가 올라 단전이 커져야 더 담긴다.' : pk(P, ['약 기운이 또 단전을 넘쳐 흘렀다. 그릇이 그대로이니 담기는 것도 그대로다.', '먹은 약의 태반이 담기지 못하고 흩어졌다. 경지가 먼저다.', '단전 가장자리가 뻐근했다. 넘친 기운이 그 언저리를 조금 넓혔을 뿐이다.']), 'muted'); } P.capa = Math.min(CAPA[P.realm] * 2, P.capa + (take - room) * 0.5); if (!(P.hurt >= 1) && !(P.flags.spillHurtY > P.year - 3) && !check(P, '정신력', 50 + Math.min(50, (take - room) / P.capa * 50)).ok) { P.flags.spillHurtY = P.year; hurtMe(P, 2, { kind: '내상', why: '넘치는 기운을 다스리지 못해' }); say(P, pk(P, ['넘치는 기운을 다스리지 못해 기혈이 역류했다.', '운기 도중 기운이 엇길로 치달았다. 입안에 비린 맛이 돌았다.', '가슴께가 꽉 막히더니 기혈이 거꾸로 돌았다.']), 'ng'); } }
+    if (take > room) { if (take - room >= 3 && !(P.flags.spillY > P.year - 4)) { const first = P.flags.spillY == null; P.flags.spillY = P.year; say(P, first ? '단전이 이미 그득해 약 기운이 다 담기지 않았다. 넘친 기운의 절반은 흩어지고 절반은 단전을 조금 넓혔다. 경지가 올라 단전이 커져야 더 담긴다.' : pk(P, ['약 기운이 또 단전을 넘쳐 흘렀다. 그릇이 그대로이니 담기는 것도 그대로다.', '먹은 약의 태반이 담기지 못하고 흩어졌다. 경지가 먼저다.', '단전 가장자리가 뻐근했다. 넘친 기운이 그 언저리를 조금 넓혔을 뿐이다.']), 'muted'); } P.capa = Math.min(CAPA[P.realm] * 2, P.capa + (take - room) * 0.5); if (!(P.hurt >= 1) && !(P.flags.spillHurtY > P.year - 3) && (take - room) >= P.capa * 0.25 && !check(P, '정신력', 50 + Math.min(50, (take - room) / P.capa * 50)).ok) { /* 크게 넘칠 때만, 가볍게(2026-12-04: 받아먹은 영약이 몇 해 뒤 수련 중 중상을 만들던 일) */ P.flags.spillHurtY = P.year; hurtMe(P, 1, { kind: '내상', why: '넘치는 기운을 다스리지 못해' }); say(P, pk(P, ['넘치는 기운을 다스리지 못해 기혈이 역류했다.', '운기 도중 기운이 엇길로 치달았다. 입안에 비린 맛이 돌았다.', '가슴께가 꽉 막히더니 기혈이 거꾸로 돌았다.']), 'ng'); } }
     P.qi = Math.min(P.capa, P.qi + take); P.pur = (P.pur * P.qi + 80 * take) / Math.max(1, P.qi + take);
   }
   if (effQi(P) >= 60) addAch(P, '갑자');
@@ -7913,7 +7933,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);
