@@ -31,7 +31,7 @@ function clsOf(id) {
 }
 // 먼저 맞는 것을 쓴다: 'sly smile'은 sly, 'cruel smile'은 cold
 const MOOD = [['sly', /sly|shrewd|cunning|smirk|mischievous|calculating/i], ['cold', /stern|cold|serious|grim|scowl|fierce|cruel|blank/i],
-  ['proud', /arrogant|haughty|proud|confident|sneer/i], ['shy', /shy|nervous|timid|wary/i], ['warm', /cheerful|smil|grin|kind|gentle|friendly|laugh|bright/i], ['calm', /calm|serene|tired|bored/i]];
+  ['proud', /arrogant|haughty|proud|confident|sneer/i], ['shy', /\bshy|nervous|timid|wary/i], ['warm', /cheerful|smil|grin|kind|gentle|friendly|laugh|bright/i], ['calm', /calm|serene|tired|bored/i]];
 for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).sort()) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
     const age = row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
