@@ -185,9 +185,9 @@ function beautyKid(P) {
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
-// 사용자가 확정한 그림만 쓴다. 확정은 나이 단계별이다: 정파·사파·기녀·관부는 두 단계, 마교·부잣집·방사는 35~54만(마교는 고위직도 같은 그림).
-// 확정 안 된 단계(마교·부잣집·방사 16~34, 평민 두 단계)는 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
-const BEAUTY_DONE = /^P_fb[BCFG]_[23]_|^P_fb(A_3_ma|E_3_rich|D_3_fangshi)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
+// 사용자가 확정한 그림만 쓴다. 확정은 나이 단계별이다: 정파·사파·기녀·관부·마교·부잣집·방사는 두 단계(마교는 고위직도 같은 그림).
+// 확정 안 된 단계(평민 두 단계)는 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
+const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_rich$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
   if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색')) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
@@ -203,8 +203,8 @@ function beautyArt(P) {
   if (P.career === 'geomancer' || (!P.career && o.id === 'taoistfam')) return id('D', 'fangshi');
   // 넉넉한 집(_wb 2)은 같은 사람의 비단옷 그림. 팔레트만 바꾼 평민 옷은 부잣집으로 안 보였다
   const rich = !P.career && (P._wb ?? 1) >= 2 && id('E', 'rich');
-  // 35~54 비단옷(P_fbE_3_rich)은 키 색 없이 그린 그림이라 원래 색 그대로 쓴다
-  if (rich) return /_3_/.test(rich) ? rich : rich + seedBand(P, ['r_indigo', 'r_jade', 'r_purple', 'r_ink']);
+  // 비단옷 그림은 두 단계 다 키 색 없이 그린 그림이라 원래 색 그대로 쓴다
+  if (rich) return rich;
   const e = !P.career && id('E', 'civ');
   return e ? e + '~' + ['e_poor', 'e_civ', 'e_mid'][Math.min(2, P._wb ?? 1)] : null;
 }
@@ -698,9 +698,6 @@ const BAND = {
   // 경국지색 기녀(F, 연보라 비단): 분홍·하늘·연두·살구
   f_pink: [0.68, 0.97, 0.95, 1.2, 1.05, 0.08, 0], f_sky: [0.68, 0.97, 0.55, 1.2, 1.05, 0.08, 0],
   f_lime: [0.68, 0.97, 0.25, 1.1, 1.05, 0.08, 0], f_apricot: [0.68, 0.97, 0.06, 1.3, 1.05, 0.08, 0],
-  // 경국지색 넉넉한 집(E 비단옷, 진홍): 쪽빛·비취·자주·먹빛
-  r_indigo: [0.90, 0.05, 0.62, 0.9, 0.85, 0.12, 1], r_jade: [0.90, 0.05, 0.42, 0.9, 0.8, 0.12, 1],
-  r_purple: [0.90, 0.05, 0.80, 0.9, 0.9, 0.12, 1], r_ink: [0.90, 0.05, 0.60, 0.25, 0.55, 0.12, 1],
 };
 // 머리색 [R, G, B, 세기]. 머리칼 평균색을 그 색 쪽으로 통째로 옮겨(더하기) 결·선·하이라이트 명암은 그대로 둔다
 const HAIR = { hk: [12, 11, 14, 0.9], hs: [40, 36, 34, 0.9], hb: [56, 40, 30, 0.85] };
