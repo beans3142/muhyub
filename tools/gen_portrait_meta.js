@@ -8,7 +8,10 @@ const JOB_B = ['farm', 'farm', 'fish', 'fish', 'hunt', 'hunt', 'herb', 'herb', '
   'artist', 'artist', 'troupe', 'troupe', 'geo', 'scholar', 'scholar', 'gov', 'gov', 'gov', 'med', 'med', 'shady', 'shady', 'escort', 'mart'];
 const C_GROUP = ['tao', 'clan', 'mart', 'demon', 'black', 'shadow', 'gov', 'monk', 'foreign', 'escort']; // C22·C23 승려, C24 도가 수장
 const MORE = { D01: 'mart', D02: 'mart', D03: 'mart', D04: 'mart', D05: 'mart', D06: 'mart', D07: 'mart', D12: 'shady', D13: 'story', D14: 'steward',
-  E01: 'village', E02: 'porter', E03: 'village', E04: 'civ', E05: 'shady', E06: 'gov' };
+  E01: 'village', E02: 'porter', E03: 'village', E04: 'shady', E05: 'shady', E06: 'gov' };
+// G: 버린 경국지색 초안을 NPC로 쓴 그림(art/roster_npcb.json). [부류, 형편, 우두머리, 원로]
+const BEAUTY_NPC = { G01: ['geo'], G02: ['geo'], G03: ['civ', 2], G04: ['merchant'], G05: ['artist', null, true], G06: ['artist'], G07: ['demon', null, false, true],
+  G08: ['black'], G09: ['black', null, true], G10: ['black', null, true], G11: ['merchant'], G12: ['farm'], G13: ['court'] };
 function clsOf(id) {
   const base = id.replace(/(_s\d)?(_\d)?$/, '').replace(/_s\d$/, '');
   let m;
@@ -20,13 +23,15 @@ function clsOf(id) {
   if ((m = base.match(/^C(\d\d)/))) {
     const n = +m[1], g = Math.floor((n - 1) / 3);
     const cls = n === 3 ? 'beggar' : n === 24 ? 'tao' : n === 30 ? 'merchant' : C_GROUP[g];
-    return { cls, lead: n % 3 === 0, elder: [2, 5].includes(n) };
+    return { cls, lead: n % 3 === 0, elder: [2, 5, 11].includes(n) };
   }
+  if (BEAUTY_NPC[base]) { const [cls, wb, lead, elder] = BEAUTY_NPC[base]; return { cls, wb, lead, elder }; }
   if (MORE[base.slice(0, 3)]) return { cls: MORE[base.slice(0, 3)], lead: base.startsWith('D07'), elder: base.startsWith('E05') };
   return null;
 }
-const MOOD = [['warm', /cheerful|smil|grin|kind|gentle|friendly|laugh|bright/i], ['cold', /stern|cold|serious|grim|scowl|fierce|cruel|blank/i],
-  ['proud', /arrogant|haughty|proud|confident|sneer/i], ['sly', /sly|shrewd|cunning|smirk|mischievous|calculating/i], ['shy', /shy|nervous|timid|wary/i], ['calm', /calm|serene|tired|bored/i]];
+// 먼저 맞는 것을 쓴다: 'sly smile'은 sly, 'cruel smile'은 cold
+const MOOD = [['sly', /sly|shrewd|cunning|smirk|mischievous|calculating/i], ['cold', /stern|cold|serious|grim|scowl|fierce|cruel|blank/i],
+  ['proud', /arrogant|haughty|proud|confident|sneer/i], ['shy', /shy|nervous|timid|wary/i], ['warm', /cheerful|smil|grin|kind|gentle|friendly|laugh|bright/i], ['calm', /calm|serene|tired|bored/i]];
 for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).sort()) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
     const age = row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);

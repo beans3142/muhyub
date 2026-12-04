@@ -1,0 +1,108 @@
+[
+ {
+  "id": "G01",
+  "ko": "저잣거리 점집 주인 여 중년",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r2_fat/old_D3_fangshi.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump fortune teller who keeps a stall in the market street, 50: calm knowing look; navy robe with bagua patterns, bronze geomantic compass in her hands."
+ },
+ {
+  "id": "G02",
+  "ko": "떠돌이 풍수가·관상쟁이 여 중년",
+  "age": 40,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r3_slim_batch/slim_D3_fangshi.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a slim wandering geomancer and face reader, 40: calm, shrewd eyes; navy robe with bagua patterns, bronze compass."
+ },
+ {
+  "id": "G03",
+  "ko": "부잣집 안방마님 여 중년",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r2_fat/old_E3_rich.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump mistress of a rich household, 50: proud composed look; crimson silk robe with gold peonies, jade necklace, a small pot in her hands."
+ },
+ {
+  "id": "G04",
+  "ko": "상단·전장 안주인 여 중년",
+  "age": 40,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r3_slim_batch/slim_E3_rich.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a slim wife who runs a silk or money-changing house, 40: shrewd calculating look; crimson silk robe with gold peonies, jade pendant, holding a small pot."
+ },
+ {
+  "id": "G05",
+  "ko": "기루 행수(주인) 여 중년",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r2_fat/old_F3_gisaeng.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump owner of a pleasure house, 50: sly smile; teal silk robe with brocade, fur stole, long tobacco pipe, ornate hairpins."
+ },
+ {
+  "id": "G06",
+  "ko": "퇴기·기방 노기 여 중년",
+  "age": 40,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r3_slim_batch/slim_F3_gisaeng.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a slim retired courtesan who still works in the pleasure house, 40: sly practiced smile; teal brocade robe, fur stole, long pipe."
+ },
+ {
+  "id": "G07",
+  "ko": "마교 형당 여당주·여호법 여 중년",
+  "age": 42,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r5_unused/cand_A3_ma_v2_M3.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a demonic cult enforcer, 42: cold cruel look; crimson robe with gold embroidery, black fur mantle, a coiled whip, very long black hair."
+ },
+ {
+  "id": "G08",
+  "ko": "흑도 요녀 여 중년",
+  "age": 36,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r4_jeong/2_v4_seductive.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a seductive woman of a black-path gang, 36: sly smirk; loose blue robe slipping off one shoulder, green sash, horsetail whisk over her shoulder."
+ },
+ {
+  "id": "G09",
+  "ko": "녹림 산채 여채주 여 중년",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r2_fat/old_C3_sa.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump bandit chief of a greenwood fort, 50: fierce stern look, arms crossed; dark robe, dragon-embroidered fur-trimmed cloak, dagger at the belt."
+ },
+ {
+  "id": "G10",
+  "ko": "흑도 방파 여두목 여 중년",
+  "age": 40,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r3_slim_batch/slim_C3_sa.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a slim boss of a black-path gang, 40: stern cold look, arms crossed; dark robe, dragon-embroidered fur-trimmed cloak, dagger."
+ },
+ {
+  "id": "G11",
+  "ko": "장터 채소장수 아낙 여 중년",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r2_fat/old_E3_civ.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump market woman selling vegetables, 50: cheerful bright look, hand on hip; blue jacket, green apron and skirt, head scarf, basket of greens.",
+  "pal": "civ"
+ },
+ {
+  "id": "G12",
+  "ko": "농가 아낙 여 중년",
+  "age": 40,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r3_slim_batch/slim_E3_civ.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a slim farm wife, 40: cheerful look, hand on hip; blue jacket, green apron and skirt, head scarf, basket of greens.",
+  "pal": "civ"
+ },
+ {
+  "id": "G13",
+  "ko": "궁중 상궁·관아 여관 여 중년",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r2_fat/old_G3_gwan.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump palace court lady or government female official, 50: serious stern look; purple official robe with gold patterns, black winged hat, a scroll."
+ }
+]
