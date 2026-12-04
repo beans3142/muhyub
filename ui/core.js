@@ -934,8 +934,10 @@ let hiMood = new Map();
 function hiMoodSet(list) { hiMood = new Map(list || []); for (const [n] of hiMood) if (n && n.length >= 2 && !hiNames.includes(n)) hiNames.push(n); }
 // 대사는 서술과 한 줄에 몰아넣지 않는다: 따옴표로 묶인 말은 제 줄로 떼어 놓는다(태그 속 따옴표는 건드리지 않는다)
 function dlg(html) {
-  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(/\s*("[^"<>]{2,}"|“[^”<>]{2,}”)\s*/g, (_, q) => `<span class="dq">${q}</span>`)).join('');
+  // 말만 전하는 꼬리표(「노인이 말했다.」「내가 물었다.」)는 따로 한 줄을 차지하지 않고 대사 위 이름표가 된다
+  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(DLG_RE, (_, who, q) => `<span class="dq">${who ? `<i class="spk">${who === '내' ? '나' : who}</i>` : ''}${q}</span>`)).join('');
 }
+const DLG_RE = /(?:(?:^|(?<=[.!?"”]\s))([가-힣]{1,8}(?: [가-힣]{1,6})?)(?:이|가|은|는|께서) (?:다시 |낮게 |조용히 |작게 |크게 |먼저 )?(?:물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다)\.\s*)?\s*("[^"<>]{2,}"|“[^”<>]{2,}”)\s*/g;
 function hiText(html) {
   const m = new Map(hiTerms());
   for (const n of hiNames) m.set(n, 'n');

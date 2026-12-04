@@ -216,6 +216,9 @@ D.plan = function (P, put, closed, sch) {
   if (P.flags.crippled && !P.flags.bodyPath && P.age >= 12 && P.year - (P.flags.mendY ?? -99) >= 2 && P.R() < 0.5) put(R12(P), 'd:mend');
   if (P.age >= 13 && !P.fakeChase && P.year - (P.flags.doubtY ?? -99) >= 5 && P.R() < 0.08 && doubtTarget(P)) { P.flags.doubtY = P.year; put(R12(P), 'd:doubt'); }
   if (P.age >= 16 && !P.captivity && (guTarget(P) || guHeld(P)) && P.R() < (guHeld(P) ? 0.7 : 0.05)) put(R12(P), 'd:gu');
+  // 아이의 몸 먼저(2026-12-04 사용자 지적: 몸도 갖추기 전에 무공부터 받는다). 무인 집안 아이는 여섯 살에 부모 곁에서 몸을 만들기 시작한다
+  if (P.origin && P.origin.martial && !P.member && !P.captivity && P.age >= 6 && P.age <= 12 && (P.age === 6 ? !P.flags.kinDrill : P.flags.kinDrill > 0 && P.flags.kinY !== P.year)) put(R12(P), 'd:kin');
+  if (P.flags.artLater && P.age >= 10 && !P.captivity) put(R12(P), 'd:later');
   if (LIFE.H && P.age >= 5) LIFE.H.plan(P, put); // 인연의 속내(engine/heart.js)
 };
 const SLOT_SRC = { trait: '특성', age: '나이', fam: '가족2', rest: '요양', blade: '병기', law: '관부', jail: '옥중', debt: '빚' };
@@ -228,6 +231,8 @@ D.slot = function* (P, k, mo) {
   if (k === 'force') { yield* forceSlot(P, mo); return; }
   if (k === 'vein') { yield* veinSlot(P, mo); return; }
   if (k === 'seen') { yield* seenSlot(P, mo); return; }
+  if (k === 'kin') { yield* kinDrill(P, mo); return; }
+  if (k === 'later') { artLaterSlot(P, mo); return; }
   if (k === 'mend') { yield* mendSlot(P, mo); return; }
   if (k === 'hermit') { yield* hermitSlot(P, mo); return; }
   if (k === 'gu') { yield* guSlot(P, mo); return; }
@@ -690,6 +695,60 @@ function* seenSlot(P, mo) {
   say(P, lay(clanKid(P) ? '가주는 해마다 몇 달씩만 보낸다는 조건으로 허락했다.' : `${J(n.name, '을를')} 따라 길을 나섰다.`, gift(P) >= 85 && `첫날 보여 준 걸음을 이튿날 그대로 밟자 ${J(n.name, '이가')} 웃음을 터뜨렸다. "십 년을 기다린 보람이 있구나."`), 'ok', mo);
   giveArt(P, gift(P) >= 85 && P.R() < 0.3 ? '절세' : '상승', n, `${n.name}에게서 배웠다`);
   if (v && v.sev >= 2) cureVein(P, v, `${J(n.name, '이가')} 내 등 뒤에 앉아 막힌 맥을 하나씩 밀어 뚫었다. "이걸 풀어야 네 몸이 제 값을 한다."`, mo);
+}
+
+// 아이의 몸 먼저: 열 살 전에는 초식보다 다리와 숨이다(2026-12-04 사용자: 일반인 기준으로 그냥 운동한다 정도는 괜찮다)
+const KID_BODY = ['근력', '체력', '강골', '유연', '지속'];
+function kidBody(P, rate) { for (const s of KID_BODY) I().grow(P, s, rate); }
+D.kidBody = kidBody;
+// 무인 부모가 있는 집: 여섯 살에 묻고, 일곱~아홉 살은 새벽 단련, 열 살에 집안 무공
+function* kinDrill(P, mo) {
+  const { say, J, pk, giveArt, check } = I();
+  const par = parentsOf(P).filter(b => (b.realm || 0) >= 1).sort((a, b) => (b.realm || 0) - (a.realm || 0));
+  if (P.age === 6) {
+    const head = par[0]; if (!head) { P.flags.kinDrill = -1; return; }
+    const side = head.rels.includes('아버지') ? '아버지' : '어머니';
+    const text = lay(`새벽 마당에서 ${side}가 혼자 수련하는 것을 문틈으로 훔쳐보다 들켰다.`, `${J(side, '은는')} 나를 불러 세우고 한참 내려다보았다.`, '"배우고 싶으냐."');
+    const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: `${side}의 새벽 마당`, month: mo, who: head, text, options: [['"네."', '무공이 아니라 몸부터. 매일 새벽', 'fore'], ['"그냥 구경한 건데요."', '하던 대로 논다', 'fore']] };
+    say(P, text, '', mo);
+    if (ch === 1) { P.flags.kinDrill = -1; say(P, lay(`${J(side, '은는')} 피식 웃었다.`, '"그래, 아직은 뛰어노는 게 일이다."'), 'muted', mo); kidBody(P, 0.03); return; }
+    P.flags.kinDrill = head.id; head.bond = (head.bond || 0) + 5;
+    say(P, lay(`${J(side, '은는')} 내 다리를 벌려 세우고 무릎을 눌렀다.`, '"초식은 아직이다. 다리가 서야 손이 산다."', '그날부터 해 뜨기 전에 마당에서 마보를 섰다.'), 'bond', mo);
+    kidBody(P, 0.08); return;
+  }
+  P.flags.kinY = P.year;
+  const head = P.bonds.find(b => b.id === P.flags.kinDrill);
+  if (!head || !head.alive || head.apart) { P.flags.kinDrill = -1; say(P, '새벽 마당은 혼자 섰다. 다리를 눌러 줄 사람이 없었다.', 'muted', mo); kidBody(P, 0.04); return; }
+  const side = head.rels.includes('아버지') ? '아버지' : '어머니';
+  if (P.age < 10) {
+    const used = P.flags.kinUsed = P.flags.kinUsed || [];
+    const DR = [
+      lay('물동이를 양손에 들고 마보를 섰다. 향 한 대가 다 탈 때까지.', `${J(side, '이가')} 말없이 향을 하나 더 꽂았다.`),
+      lay('산길을 뛰어 오르내렸다. 처음엔 중턱에서 주저앉았다.', `"오늘은 어디까지 갔느냐." "바위 둘째 것까지요." "내일은 셋째다."`),
+      lay('앉았다 일어서기를 백 번 했다. 다리가 후들거려 밥상 앞에서 숟가락을 떨어뜨렸다.', `${J(side, '이가')} 못 본 척 반찬을 내 쪽으로 밀었다.`),
+      lay('나무 막대로 허공을 찌르는 흉내를 냈다가 꿀밤을 맞았다.', '"아직이라 했다. 숨부터 고르게 쉬어라."'),
+    ];
+    const left = DR.map((_, i) => i).filter(i => !used.includes(i)), i = left.length ? pk(P, left) : -1;
+    if (i < 0) { kidBody(P, 0.08); return; }
+    used.push(i); say(P, DR[i], 'muted', mo);
+    kidBody(P, 0.08); return;
+  }
+  // 열 살: 몸이 섰다. 집안에 내려온 것을 처음 손에 쥐여 준다
+  P.flags.kinDrill = -1;
+  say(P, lay(`열 살 되던 ${I().SEASON(mo || 3)}, ${J(side, '이가')} 목검 하나를 내밀었다.`, '"이제 초식을 배워도 되겠다. 다리가 섰다."'), 'bond', mo);
+  giveArt(P, '삼류', head, `${side}께 배우기 시작했다`);
+}
+// 열 살 전에 미뤄 둔 가르침: 그 사람이 살아 있고 연락이 닿으면 약속대로, 아니면 혼자 배운다
+function artLaterSlot(P, mo) {
+  const { say, J, giveArt } = I();
+  const L = P.flags.artLater; P.flags.artLater = null; if (!L) return;
+  const n = L.id != null && P.bonds.find(b => b.id === L.id);
+  if (n && n.alive && !n.captive) {
+    say(P, lay(`열 살이 넘거든 오라던 말을 잊지 않고 ${J(n.name, '을를')} 찾아갔다.`, `${J(n.name, '은는')} 내 종아리를 눌러 보더니 고개를 끄덕였다.`, '"이제 가르쳐도 되겠구나."'), 'bond', mo);
+    if (!(LIFE.W && LIFE.W.eventArt(P, L.g, n, null, []))) giveArt(P, L.g, n, `${n.name}에게서 배웠다`);
+  } else if (LIFE.W && LIFE.W.basicFor) {
+    const d = LIFE.W.basicFor(P); if (d) I().learn(P, d, '어릴 적 들은 대로 혼자 흉내 내며 익히기 시작했다');
+  }
 }
 
 // 3) 깨진 단전: 신의, 영약, 외공

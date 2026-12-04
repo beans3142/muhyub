@@ -237,6 +237,99 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 @media(max-width:1100px){#life{grid-template-columns:340px minmax(0,1fr)}.stage{padding:14px}.scene-message{font-size:16px;padding:16px 20px}.shead{padding:9px 14px}.shead .age{font-size:24px}.shead .era{display:none}}
 @media(max-width:700px){#life{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:30dvh minmax(0,1fr)}.info{grid-column:1;grid-row:1}.story{grid-column:1;grid-row:2}.stage{padding:10px;gap:6px}.shead{padding:5px 12px;gap:8px}.shead .at{font-size:11px}.shead button{font-size:12px;padding:5px 8px}.shead .age{font-size:22px}.scene-art{inset:0 -10% 25%}.scene-art.ensemble{inset:0 -16% 30%}.scene-art.ensemble figure{margin:0 -10%}.scene-art figcaption{font-size:11px;padding:2px 8px}.scene-message{padding:12px 16px;font-size:15px;line-height:1.8;max-height:46%}.scene-message,#decision.scene-decision{max-height:68%}#decision.scene-decision .top{padding:12px 16px 8px}#decision.scene-decision .q{font-size:15px;line-height:1.8}#decision.scene-decision .opts{grid-template-columns:1fr;padding:9px 12px;gap:5px}#decision.scene-decision .opts button{font-size:13px;min-height:44px;padding:9px 12px}.feed{inset:52px 0 0;padding:10px 14px 24px}.scene-art img{max-width:none}}
 
+
+/* 2026-12-04 대화창: 모던하되 무협 고풍. 한지 바탕, 먹선 두 겹, 붉은 낙관, 명조 본문. 대사는 말한 사람 이름표 아래 먹색으로 */
+.scene-message,#decision.scene-decision{background:linear-gradient(180deg,#faf5ea 0%,#f4ecdc 100%);border:1px solid #6f5a3c;border-radius:4px;box-shadow:inset 0 0 0 4px #faf5ea,inset 0 0 0 5px #cdb58a,0 14px 40px #2a1f1233}
+.stage.has-bg .scene-message,.stage.has-bg #decision.scene-decision{background:linear-gradient(180deg,#faf5eaee 0%,#f4ecdced 100%);backdrop-filter:blur(8px)}
+#decision.scene-decision::before,#decision.scene-decision::after,.scene-message::before,.scene-message::after{content:"";position:sticky;display:block;width:14px;height:14px;border:2px solid #8f2a1d;pointer-events:none;z-index:2}
+#decision.scene-decision::before,.scene-message::before{top:6px;margin:6px 0 -20px 6px;border-right:0;border-bottom:0}
+#decision.scene-decision::after,.scene-message::after{bottom:6px;margin:-20px 6px 6px auto;border-left:0;border-top:0}
+#decision.scene-decision .ask .k,#decision.scene-decision .resb .k{display:inline-block;background:#8f2a1d;color:#fbf3e2;font:700 12px/1.6 "Noto Sans KR",sans-serif;letter-spacing:.14em;padding:2px 10px 2px 11px;border-radius:2px}
+#decision.scene-decision .ask .who{margin-top:6px;font-size:12.5px;color:#7a6a52;letter-spacing:.04em}
+#decision.scene-decision .q,.resb .rlines,.scene-message{color:#4e4030;font-family:"Gowun Batang",serif}
+#decision.scene-decision .q{font-size:17px;line-height:1.95}
+.dq{display:block;margin:.5em 0 .5em 1.1em;color:#211a12;font-weight:700;letter-spacing:-.005em;border-left:0;padding-left:0}
+.dq .spk{display:block;font:600 11.5px/1.5 "Noto Sans KR",sans-serif;color:#8f2a1d;letter-spacing:.12em;margin:0 0 1px -1px;font-style:normal}
+.dq .spk::before{content:"";display:inline-block;width:10px;height:1px;background:#8f2a1d;vertical-align:middle;margin-right:6px}
+#decision.scene-decision .opts{background:transparent!important;border-top:1px solid #d6c4a0;margin:0 18px;padding:14px 0 18px!important;gap:10px}
+#decision.scene-decision .opts button{background:#fffaf0!important;border:1px solid #b49a6d;border-radius:3px;font-family:"Gowun Batang",serif;font-size:15px;color:#2b2218;transition:background .15s,color .15s,border-color .15s}
+#decision.scene-decision .opts button kbd{background:#8f2a1d;color:#fbf3e2;border:0;border-radius:2px;font:700 11px/1 "Noto Sans KR",sans-serif;padding:4px 6px}
+#decision.scene-decision .opts button em{font-family:"Noto Sans KR",sans-serif}
+#decision.scene-decision .opts button:hover{background:#2b2218!important;color:#f6ecd6;border-color:#2b2218}#decision.scene-decision .opts button:hover em{color:#d8c9a8}
+.resb .pickl{font:600 13px/1.6 "Noto Sans KR",sans-serif;color:#8f2a1d;letter-spacing:.04em}
+.resb .rlines{font-size:16px;line-height:1.9}.resb .rlines p{margin:6px 0}
+.resb .tale{border-top:1px dashed #cdb58a;padding-top:10px;margin-top:12px;font-size:14px}
+.pgnext{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font:12px/1 "Noto Sans KR",sans-serif;color:#8a775a}.pgnext kbd{background:#8f2a1d;color:#fbf3e2;border:0;border-radius:2px;padding:3px 6px;margin-left:4px}
+.pgnext .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d8c8a6;margin-right:5px}.pgnext .dots i.on{background:#8f2a1d}
+.q.page{min-height:5.8em;animation:fadeIn .3s ease}
+
+/* ===== 2026-12-04 전체 테마: 모던하되 무협 고풍(한지·먹·낙관). 아래 층이 앞의 규칙을 덮는다 ===== */
+:root{--bg:#f2ead9;--paper:#faf5ea;--paper2:#f1e8d5;--ink:#211a12;--ink2:#4e4030;--ink3:#7a6a52;--line:#d9c8a6;--soft:#efe6d3;--red:#8f2a1d;--seal:#8f2a1d;--gold:#b08a4a;--jade:#2f6b55}
+body{background:var(--bg);color:var(--ink)}
+/* 왼쪽 판: 한지, 오른쪽 가장자리에 먹선·금선 두 겹 */
+.info{background:var(--paper)!important;border-right:1px solid #6f5a3c!important;box-shadow:inset -4px 0 0 var(--paper),inset -5px 0 0 #cdb58a,6px 0 22px #2a1f1214!important}
+/* 위 조작줄: 먹빛 띠 */
+.bar{background:#2a2219!important;color:#e9dcbd;border-bottom:2px solid var(--seal)!important;padding:10px 14px 12px!important;gap:8px 12px!important;flex-wrap:wrap}
+.bar .pnow{flex-basis:100%;font-family:"Gowun Batang",serif;font-size:14px;color:#efe3c8!important;letter-spacing:.02em}
+.bar .seg{border:1px solid #6b5a40!important;border-radius:3px!important;background:transparent}
+.bar .seg button{background:transparent!important;color:#cdbd99!important;padding:5px 11px!important;font-size:12.5px!important;border-right:1px solid #4a3d2c!important}
+.bar .seg button:last-child{border-right:0!important}.bar .seg button:hover{color:#fff!important;background:#3a2f22!important}
+.bar .seg button.on{background:var(--seal)!important;color:#fbf3e2!important;font-weight:700}
+.bar .autoL{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cdbd99;white-space:nowrap}
+.bar .tg{background:#5a4b37}.bar .tg.on{background:var(--seal)}
+.tg.on{background:var(--seal)}
+/* 탭: 명조 글씨, 지금 탭은 붉은 낙관 줄 */
+.tabs{background:var(--paper)!important;border-bottom:1px solid var(--line)!important;padding:0 10px!important;gap:2px}
+.tabs button{font-family:"Gowun Batang",serif;font-size:15px!important;color:var(--ink3)!important;padding:12px 10px 9px!important;border-bottom:2px solid transparent!important}
+.tabs button:hover{color:var(--ink)!important}
+.tabs button.on{color:var(--ink)!important;font-weight:700;border-bottom-color:var(--seal)!important}
+.tabs .dot{background:var(--seal)}
+/* 칸 제목: 붉은 짧은 획 + 자간 넓은 작은 글씨 */
+.h5{display:flex;align-items:center;gap:8px;font:700 12px/1.4 "Noto Sans KR",sans-serif!important;color:var(--ink2)!important;letter-spacing:.16em!important;margin:20px 0 8px!important}
+.h5::before{content:"";width:3px;height:12px;background:var(--seal);border-radius:1px}
+.h5::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.kv span{color:var(--ink3)}.kv b{font-weight:600;color:var(--ink)}
+/* 위 머리줄 */
+.shead{background:#faf5eaee!important;border-bottom:1px solid #cdb58a!important;box-shadow:0 1px 0 #faf5ea,0 2px 0 #e3d4b3}
+.shead .age{color:var(--ink)}.shead .age small{color:var(--seal)!important;font-weight:700}
+.shead button{border:1px solid #6f5a3c!important;background:transparent!important;border-radius:3px!important;font-family:"Gowun Batang",serif;color:var(--ink)!important}
+.shead button:hover{background:#2a2219!important;color:#f3e7cc!important}
+/* 기록(지난 일) */
+.feed{background:var(--paper)}
+.yh{background:var(--paper)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
+.yh small{color:var(--ink3)!important}
+/* 시작 화면 */
+#intro h1{font-family:"Gowun Batang",serif;color:var(--ink);display:flex;align-items:center;gap:18px}
+#intro h1::after{content:"一";display:inline-grid;place-items:center;width:.9em;height:.9em;font-size:.55em;background:var(--seal);color:#fbf3e2;border-radius:4px;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px #fbf3e233}
+#intro .sub{color:var(--seal)!important;font-weight:700}
+.go{background:#2a2219!important;border-radius:3px!important;font-family:"Gowun Batang",serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #6f5a3c,inset 0 0 0 3px #2a2219,inset 0 0 0 4px #b08a4a}
+.go:hover{background:var(--seal)!important}
+.unl{background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:3px!important}
+.unl b{font-family:"Gowun Batang",serif;font-size:14.5px}
+
+/* 특성 칩: 등급은 글자 대신 테두리와 빛으로(2026-12-04 사용자: 범·중 글자 빼고 꾸밈으로 나눈다). 이로움·해로움은 바탕색 */
+.trc span:not(.u){position:relative;border-radius:3px!important;padding:3px 10px!important;font-family:var(--serif,serif)}
+.trc span.q0{border:1px solid #d9cfbd!important}
+.trc span.q1{border:1px solid #b89a74!important}
+.trc span.q2{border:1px solid var(--q2)!important;box-shadow:inset 0 0 0 1px #f3dcc4}
+.trc span.q3{border:1.5px solid var(--q3)!important;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #c5d2df}
+.trc span.q4{border:1.5px solid var(--q4)!important;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #d8c6ee,0 0 6px #7d52b333}
+.trc span.q5{border:2px solid transparent!important;background:linear-gradient(#fffaf0,#fff3d6) padding-box,linear-gradient(135deg,#f7dc8a,#b8860b 40%,#fff1c2 55%,#b8860b 75%,#e6c060) border-box!important;box-shadow:0 0 8px #d4a52e55;color:#5a3c00;font-weight:600}
+.trc span.qa{border:1px dashed #8fb8a6!important}
+.trc span.b.q0,.trc span.b.q1,.trc span.b.q2,.trc span.b.q3{color:#8a2f22}
+.trc span.q5::before,.trc span.q4::before{content:'';position:absolute;top:-1px;left:6px;width:10px;height:2px;background:currentColor;opacity:.35}
+
+/* 몸 그림 */
+.bodyv{display:grid;grid-template-columns:1fr;gap:8px;margin:2px 0 10px;padding:10px 12px;background:linear-gradient(#fbf6ec,#f4ead6);border:1px solid #d8c7a4;box-shadow:inset 0 0 0 3px #fbf6ec,inset 0 0 0 4px #e6d6b4}
+.bvsvg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+.bvbody{fill:url(#bvB);filter:drop-shadow(0 2px 2px #6b55331f);stroke:#3a2e22;stroke-width:1.3;stroke-linejoin:round}
+.bvl{font-size:10.5px;fill:#5b4a36;font-family:var(--serif,serif)}
+.bodyv .bvk{margin:0}
+.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.bvsw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 1px #0002}
+.bvsvg.dark .bvbody{filter:drop-shadow(0 0 4px #5e0f1a66)}.bvsvg.holy .bvbody{filter:drop-shadow(0 0 5px #e8c45c88)}
+.bvsmoke{animation:bvp 4.5s ease-in-out infinite;transform-origin:100px 140px}
+.bvpulse{animation:bvp 3.2s ease-in-out infinite}@keyframes bvp{50%{opacity:.55;transform:scale(.92)}}@media (prefers-reduced-motion:reduce){.bvpulse{animation:none}}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -249,10 +342,10 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 <section id="end" class="hide"></section>
 <div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="data/factions.js?v=mx8mw4dh"></script><script src="data/places.js?v=mx8mw4dh"></script><script src="data/regions.js?v=mx8mw4dh"></script><script src="data/names.js?v=mx8mw4dh"></script><script src="data/anchors.js?v=mx8mw4dh"></script><script src="data/traits.js?v=mx8mw4dh"></script><script src="data/traits_life.js?v=mx8mw4dh"></script><script src="data/traits_compat.js?v=mx8mw4dh"></script><script src="data/traits_more.js?v=mx8mw4dh"></script><script src="data/traits_lead.js?v=mx8mw4dh"></script><script src="data/arts.js?v=mx8mw4dh"></script><script src="data/signature.js?v=mx8mw4dh"></script><script src="data/careers.js?v=mx8mw4dh"></script><script src="data/origins.js?v=mx8mw4dh"></script><script src="data/birthbook.js?v=mx8mw4dh"></script><script src="data/origins_more.js?v=mx8mw4dh"></script><script src="data/sagabook.js?v=mx8mw4dh"></script><script src="data/sagabook2.js?v=mx8mw4dh"></script><script src="data/traits_story.js?v=mx8mw4dh"></script><script src="data/talentbook.js?v=mx8mw4dh"></script><script src="data/heirbook.js?v=mx8mw4dh"></script><script src="data/items.js?v=mx8mw4dh"></script><script src="data/eventbook.js?v=mx8mw4dh"></script><script src="data/lifebook.js?v=mx8mw4dh"></script><script src="data/alleybook.js?v=mx8mw4dh"></script><script src="data/homebook.js?v=mx8mw4dh"></script><script src="data/spiritbook.js?v=mx8mw4dh"></script><script src="data/dutybook.js?v=mx8mw4dh"></script><script src="data/murimbook.js?v=mx8mw4dh"></script><script src="data/murimbook2.js?v=mx8mw4dh"></script><script src="data/factionbook.js?v=mx8mw4dh"></script><script src="data/murimbook3.js?v=mx8mw4dh"></script><script src="data/murimbook4.js?v=mx8mw4dh"></script><script src="data/murimbook5.js?v=mx8mw4dh"></script><script src="data/murimbook6.js?v=mx8mw4dh"></script><script src="data/sectbook.js?v=mx8mw4dh"></script><script src="data/orgbook.js?v=mx8mw4dh"></script><script src="data/orgbook2.js?v=mx8mw4dh"></script><script src="data/forcebook.js?v=mx8mw4dh"></script><script src="data/warbook.js?v=mx8mw4dh"></script><script src="data/tradebook.js?v=mx8mw4dh"></script><script src="data/trade_med.js?v=mx8mw4dh"></script><script src="data/trade_market.js?v=mx8mw4dh"></script><script src="data/trade_stage.js?v=mx8mw4dh"></script><script src="data/trade_spirit.js?v=mx8mw4dh"></script><script src="data/trade_hand.js?v=mx8mw4dh"></script><script src="data/trade_office.js?v=mx8mw4dh"></script><script src="data/hazebook.js?v=mx8mw4dh"></script>
-<script src="data/factpatch.js?v=mx8mw4dh"></script><script src="data/factpatch2.js?v=mx8mw4dh"></script><script src="data/factpatch3.js?v=mx8mw4dh"></script><script src="data/sectoutcomes.js?v=mx8mw4dh"></script><script src="data/genrebook.js?v=mx8mw4dh"></script><script src="data/scopebook.js?v=mx8mw4dh"></script><script src="data/localbook.js?v=mx8mw4dh"></script><script src="data/outcomes.js?v=mx8mw4dh"></script><script src="data/outcomes_b1.js?v=mx8mw4dh"></script><script src="data/outcomes_b2.js?v=mx8mw4dh"></script><script src="data/outcomes_b3.js?v=mx8mw4dh"></script><script src="data/outcomes_b4.js?v=mx8mw4dh"></script><script src="data/outcomes_b5.js?v=mx8mw4dh"></script><script src="data/outcomes_b6.js?v=mx8mw4dh"></script><script src="data/outcomes_b7.js?v=mx8mw4dh"></script><script src="data/outcomes_b8.js?v=mx8mw4dh"></script><script src="data/outcomes_b9.js?v=mx8mw4dh"></script><script src="data/outcomes_b10.js?v=mx8mw4dh"></script><script src="data/outcomes_b11.js?v=mx8mw4dh"></script><script src="data/outcomes_b12.js?v=mx8mw4dh"></script><script src="data/clichebook.js?v=mx8mw4dh"></script><script src="data/situations.js?v=mx8mw4dh"></script><script src="data/agebook.js?v=mx8mw4dh"></script><script src="data/traitbook.js?v=mx8mw4dh"></script><script src="data/depthbook.js?v=mx8mw4dh"></script><script src="data/flowbook.js?v=mx8mw4dh"></script><script src="data/latent.js?v=mx8mw4dh"></script><script src="data/chainbook.js?v=mx8mw4dh"></script><script src="data/chainbook2.js?v=mx8mw4dh"></script>
-<script src="data/chainbook3.js?v=mx8mw4dh"></script><script src="data/foresight_b1.js?v=mx8mw4dh"></script><script src="data/foresight_b2.js?v=mx8mw4dh"></script><script src="data/foresight_b3.js?v=mx8mw4dh"></script><script src="data/foresight_b4.js?v=mx8mw4dh"></script><script src="data/foresight_b5.js?v=mx8mw4dh"></script><script src="data/foresight_b6.js?v=mx8mw4dh"></script><script src="data/foresight_b7.js?v=mx8mw4dh"></script><script src="data/foresight_b8.js?v=mx8mw4dh"></script><script src="data/events.js?v=mx8mw4dh"></script><script src="data/starts.js?v=mx8mw4dh"></script><script src="data/canon.js?v=mx8mw4dh"></script><script src="data/named.js?v=mx8mw4dh"></script><script src="art/fac_art.js?v=mx8mw4dh"></script><script src="art/portrait_meta.js?v=mx8mw4dh"></script>
-<script src="engine/world.js?v=mx8mw4dh"></script><script src="engine/life.js?v=mx8mw4dh"></script><script src="engine/talk.js?v=mx8mw4dh"></script><script src="engine/flow.js?v=mx8mw4dh"></script><script src="engine/talent.js?v=mx8mw4dh"></script><script src="engine/reader.js?v=mx8mw4dh"></script><script src="engine/foresee.js?v=mx8mw4dh"></script><script src="engine/scene.js?v=mx8mw4dh"></script><script src="engine/fortune.js?v=mx8mw4dh"></script><script src="engine/edge.js?v=mx8mw4dh"></script><script src="engine/chain.js?v=mx8mw4dh"></script><script src="engine/stakes.js?v=mx8mw4dh"></script><script src="engine/fit.js?v=mx8mw4dh"></script><script src="engine/depth.js?v=mx8mw4dh"></script><script src="engine/arms.js?v=mx8mw4dh"></script><script src="engine/marks.js?v=mx8mw4dh"></script><script src="engine/heart.js?v=mx8mw4dh"></script><script src="engine/ties.js?v=mx8mw4dh"></script><script src="engine/bondev.js?v=mx8mw4dh"></script><script src="engine/sect.js?v=mx8mw4dh"></script><script src="data/orgforms.js?v=mx8mw4dh"></script><script src="engine/orgs.js?v=mx8mw4dh"></script><script src="engine/romance.js?v=mx8mw4dh"></script><script src="engine/marry.js?v=mx8mw4dh"></script><script src="engine/council.js?v=mx8mw4dh"></script><script src="engine/grudge.js?v=mx8mw4dh"></script><script src="engine/voice2.js?v=mx8mw4dh"></script><script src="data/linebook1.js?v=mx8mw4dh"></script><script src="data/linebook2.js?v=mx8mw4dh"></script><script src="data/linebook3.js?v=mx8mw4dh"></script><script src="data/linebook4.js?v=mx8mw4dh"></script><script src="data/linebook5.js?v=mx8mw4dh"></script><script src="data/linebook6.js?v=mx8mw4dh"></script><script src="data/scenebook2.js?v=mx8mw4dh"></script><script src="data/scenebook8.js?v=mx8mw4dh"></script><script src="data/scenebook6.js?v=mx8mw4dh"></script><script src="data/scenebook3.js?v=mx8mw4dh"></script><script src="data/scenebook7.js?v=mx8mw4dh"></script><script src="data/scenebook10.js?v=mx8mw4dh"></script><script src="data/scenebook11.js?v=mx8mw4dh"></script><script src="data/scenebook4.js?v=mx8mw4dh"></script><script src="data/scenebook2x.js?v=mx8mw4dh"></script><script src="data/scenebook1.js?v=mx8mw4dh"></script><script src="data/scenebook3x.js?v=mx8mw4dh"></script><script src="data/scenebook5.js?v=mx8mw4dh"></script><script src="data/scenebook6x.js?v=mx8mw4dh"></script><script src="data/scenebook8x.js?v=mx8mw4dh"></script><script src="data/scenebook7x.js?v=mx8mw4dh"></script><script src="data/scenebook10x.js?v=mx8mw4dh"></script><script src="data/scenebook9.js?v=mx8mw4dh"></script><script src="engine/speech.js?v=mx8mw4dh"></script><script src="ui/core.js?v=mx8mw4dh"></script>
+<script src="data/factions.js?v=mx8q9c8x"></script><script src="data/places.js?v=mx8q9c8x"></script><script src="data/regions.js?v=mx8q9c8x"></script><script src="data/names.js?v=mx8q9c8x"></script><script src="data/anchors.js?v=mx8q9c8x"></script><script src="data/traits.js?v=mx8q9c8x"></script><script src="data/traits_life.js?v=mx8q9c8x"></script><script src="data/traits_compat.js?v=mx8q9c8x"></script><script src="data/traits_more.js?v=mx8q9c8x"></script><script src="data/traits_lead.js?v=mx8q9c8x"></script><script src="data/arts.js?v=mx8q9c8x"></script><script src="data/signature.js?v=mx8q9c8x"></script><script src="data/careers.js?v=mx8q9c8x"></script><script src="data/origins.js?v=mx8q9c8x"></script><script src="data/birthbook.js?v=mx8q9c8x"></script><script src="data/origins_more.js?v=mx8q9c8x"></script><script src="data/sagabook.js?v=mx8q9c8x"></script><script src="data/sagabook2.js?v=mx8q9c8x"></script><script src="data/traits_story.js?v=mx8q9c8x"></script><script src="data/talentbook.js?v=mx8q9c8x"></script><script src="data/heirbook.js?v=mx8q9c8x"></script><script src="data/items.js?v=mx8q9c8x"></script><script src="data/eventbook.js?v=mx8q9c8x"></script><script src="data/lifebook.js?v=mx8q9c8x"></script><script src="data/alleybook.js?v=mx8q9c8x"></script><script src="data/homebook.js?v=mx8q9c8x"></script><script src="data/spiritbook.js?v=mx8q9c8x"></script><script src="data/dutybook.js?v=mx8q9c8x"></script><script src="data/murimbook.js?v=mx8q9c8x"></script><script src="data/murimbook2.js?v=mx8q9c8x"></script><script src="data/factionbook.js?v=mx8q9c8x"></script><script src="data/murimbook3.js?v=mx8q9c8x"></script><script src="data/murimbook4.js?v=mx8q9c8x"></script><script src="data/murimbook5.js?v=mx8q9c8x"></script><script src="data/murimbook6.js?v=mx8q9c8x"></script><script src="data/sectbook.js?v=mx8q9c8x"></script><script src="data/orgbook.js?v=mx8q9c8x"></script><script src="data/orgbook2.js?v=mx8q9c8x"></script><script src="data/forcebook.js?v=mx8q9c8x"></script><script src="data/warbook.js?v=mx8q9c8x"></script><script src="data/tradebook.js?v=mx8q9c8x"></script><script src="data/trade_med.js?v=mx8q9c8x"></script><script src="data/trade_market.js?v=mx8q9c8x"></script><script src="data/trade_stage.js?v=mx8q9c8x"></script><script src="data/trade_spirit.js?v=mx8q9c8x"></script><script src="data/trade_hand.js?v=mx8q9c8x"></script><script src="data/trade_office.js?v=mx8q9c8x"></script><script src="data/hazebook.js?v=mx8q9c8x"></script>
+<script src="data/factpatch.js?v=mx8q9c8x"></script><script src="data/factpatch2.js?v=mx8q9c8x"></script><script src="data/factpatch3.js?v=mx8q9c8x"></script><script src="data/sectoutcomes.js?v=mx8q9c8x"></script><script src="data/genrebook.js?v=mx8q9c8x"></script><script src="data/scopebook.js?v=mx8q9c8x"></script><script src="data/localbook.js?v=mx8q9c8x"></script><script src="data/outcomes.js?v=mx8q9c8x"></script><script src="data/outcomes_b1.js?v=mx8q9c8x"></script><script src="data/outcomes_b2.js?v=mx8q9c8x"></script><script src="data/outcomes_b3.js?v=mx8q9c8x"></script><script src="data/outcomes_b4.js?v=mx8q9c8x"></script><script src="data/outcomes_b5.js?v=mx8q9c8x"></script><script src="data/outcomes_b6.js?v=mx8q9c8x"></script><script src="data/outcomes_b7.js?v=mx8q9c8x"></script><script src="data/outcomes_b8.js?v=mx8q9c8x"></script><script src="data/outcomes_b9.js?v=mx8q9c8x"></script><script src="data/outcomes_b10.js?v=mx8q9c8x"></script><script src="data/outcomes_b11.js?v=mx8q9c8x"></script><script src="data/outcomes_b12.js?v=mx8q9c8x"></script><script src="data/clichebook.js?v=mx8q9c8x"></script><script src="data/situations.js?v=mx8q9c8x"></script><script src="data/agebook.js?v=mx8q9c8x"></script><script src="data/traitbook.js?v=mx8q9c8x"></script><script src="data/depthbook.js?v=mx8q9c8x"></script><script src="data/flowbook.js?v=mx8q9c8x"></script><script src="data/latent.js?v=mx8q9c8x"></script><script src="data/chainbook.js?v=mx8q9c8x"></script><script src="data/chainbook2.js?v=mx8q9c8x"></script>
+<script src="data/chainbook3.js?v=mx8q9c8x"></script><script src="data/foresight_b1.js?v=mx8q9c8x"></script><script src="data/foresight_b2.js?v=mx8q9c8x"></script><script src="data/foresight_b3.js?v=mx8q9c8x"></script><script src="data/foresight_b4.js?v=mx8q9c8x"></script><script src="data/foresight_b5.js?v=mx8q9c8x"></script><script src="data/foresight_b6.js?v=mx8q9c8x"></script><script src="data/foresight_b7.js?v=mx8q9c8x"></script><script src="data/foresight_b8.js?v=mx8q9c8x"></script><script src="data/events.js?v=mx8q9c8x"></script><script src="data/starts.js?v=mx8q9c8x"></script><script src="data/canon.js?v=mx8q9c8x"></script><script src="data/named.js?v=mx8q9c8x"></script><script src="art/fac_art.js?v=mx8q9c8x"></script><script src="art/portrait_meta.js?v=mx8q9c8x"></script>
+<script src="engine/world.js?v=mx8q9c8x"></script><script src="engine/life.js?v=mx8q9c8x"></script><script src="engine/talk.js?v=mx8q9c8x"></script><script src="engine/flow.js?v=mx8q9c8x"></script><script src="engine/talent.js?v=mx8q9c8x"></script><script src="engine/reader.js?v=mx8q9c8x"></script><script src="engine/foresee.js?v=mx8q9c8x"></script><script src="engine/scene.js?v=mx8q9c8x"></script><script src="engine/fortune.js?v=mx8q9c8x"></script><script src="engine/edge.js?v=mx8q9c8x"></script><script src="engine/chain.js?v=mx8q9c8x"></script><script src="engine/stakes.js?v=mx8q9c8x"></script><script src="engine/fit.js?v=mx8q9c8x"></script><script src="engine/depth.js?v=mx8q9c8x"></script><script src="engine/arms.js?v=mx8q9c8x"></script><script src="engine/marks.js?v=mx8q9c8x"></script><script src="engine/heart.js?v=mx8q9c8x"></script><script src="engine/ties.js?v=mx8q9c8x"></script><script src="engine/bondev.js?v=mx8q9c8x"></script><script src="engine/sect.js?v=mx8q9c8x"></script><script src="data/orgforms.js?v=mx8q9c8x"></script><script src="engine/orgs.js?v=mx8q9c8x"></script><script src="engine/romance.js?v=mx8q9c8x"></script><script src="engine/marry.js?v=mx8q9c8x"></script><script src="engine/council.js?v=mx8q9c8x"></script><script src="engine/grudge.js?v=mx8q9c8x"></script><script src="engine/voice2.js?v=mx8q9c8x"></script><script src="data/linebook1.js?v=mx8q9c8x"></script><script src="data/linebook2.js?v=mx8q9c8x"></script><script src="data/linebook3.js?v=mx8q9c8x"></script><script src="data/linebook4.js?v=mx8q9c8x"></script><script src="data/linebook5.js?v=mx8q9c8x"></script><script src="data/linebook6.js?v=mx8q9c8x"></script><script src="data/scenebook2.js?v=mx8q9c8x"></script><script src="data/scenebook8.js?v=mx8q9c8x"></script><script src="data/scenebook6.js?v=mx8q9c8x"></script><script src="data/scenebook3.js?v=mx8q9c8x"></script><script src="data/scenebook7.js?v=mx8q9c8x"></script><script src="data/scenebook10.js?v=mx8q9c8x"></script><script src="data/scenebook11.js?v=mx8q9c8x"></script><script src="data/scenebook4.js?v=mx8q9c8x"></script><script src="data/scenebook2x.js?v=mx8q9c8x"></script><script src="data/scenebook1.js?v=mx8q9c8x"></script><script src="data/scenebook3x.js?v=mx8q9c8x"></script><script src="data/scenebook5.js?v=mx8q9c8x"></script><script src="data/scenebook6x.js?v=mx8q9c8x"></script><script src="data/scenebook8x.js?v=mx8q9c8x"></script><script src="data/scenebook7x.js?v=mx8q9c8x"></script><script src="data/scenebook10x.js?v=mx8q9c8x"></script><script src="data/scenebook9.js?v=mx8q9c8x"></script><script src="engine/speech.js?v=mx8q9c8x"></script><script src="ui/core.js?v=mx8q9c8x"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
 const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
@@ -355,12 +448,35 @@ const SUDDEN = /길을 막|나타났|덮쳤|들이닥|튀어나|가로막|뒤를
 function resultReal(r) { return (r.lines || []).filter(x => x.cls !== 'pick' && x.cls !== 'opts' && x.cls !== 'intro' && !(x.cls === 'muted' && /^(들어온|나간) 돈/.test(plain(x.t)))); }
 function resultSeq(r) { const l = resultReal(r); return l.length ? l : [{ t: closeLine(r), cls: 'muted' }]; }
 // 짧은 줄은 묶어 한 번에 보인다(2026-12-04 플레이 QA: 입문 결과 다섯 줄에 「다음」을 네 번 눌렀다). 한 번에 110자 안팎
+// 2026-12-04 장면은 한 상자에 다 쏟지 않고 한 장씩 넘긴다(Space·Enter·클릭). 서술 한 줄과 바로 뒤 대사는 한 장에 묶고, 선택지는 마지막 장에서 나온다
+const TAG_END = /(물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다|웃었다|말을 이었다)\.$/;
+function askPages(text) {
+  const t = String(text || ''), si = t.indexOf('<div class="sense">'), main = si >= 0 ? t.slice(0, si) : t, sense = si >= 0 ? t.slice(si) : '';
+  const toks = [];
+  for (const piece of main.match(/"[^"]*"|“[^”]*”|[^"“”]+/g) || []) {
+    if (/^["“]/.test(piece)) toks.push({ q: true, t: piece });
+    else for (const x of piece.split(/(?<=[.!?…])\s+/)) if (x.trim()) toks.push({ q: false, t: x.trim() });
+  }
+  const beats = [];
+  for (let i = 0; i < toks.length; i++) {
+    const a = toks[i], b = toks[i + 1];
+    if (!a.q && b && b.q) { beats.push(a.t + ' ' + b.t); i++; } else beats.push(a.t);
+  }
+  const pages = []; let curP = [], len = 0;
+  for (const b of beats) { const n = plain(b).length; if (curP.length && len + n > 120) { pages.push(curP.join(' ')); curP = []; len = 0; } curP.push(b); len += n; }
+  if (curP.length) pages.push(curP.join(' '));
+  if (!pages.length) pages.push('');
+  pages[pages.length - 1] += sense;
+  return pages;
+}
+function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
+const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text).length - 1;
 function resultCuts(r) { const seq = resultSeq(r), cuts = []; let len = 0; seq.forEach((l, i) => { const n = plain(l.t).length; if (i && len + n > 110) { cuts.push(i); len = 0; } len += n; }); cuts.push(seq.length); return cuts; }
 function resultWhy(r, step) {
   hiMoodSet((r.deltas || []).filter(d => d.k === '인연').map(d => { const [nm, rel] = String(d.v).split(' · '); return [nm, /원수/.test(rel || '') ? 'c' : 'w']; }));
   const seq = resultSeq(r), cuts = resultCuts(r), k = Math.min(cuts.length - 1, step || 0), n = cuts[k], from = k ? cuts[k - 1] : 0, done = n >= seq.length, tales = done ? talesOf(r) : [];
   const line = (l, i) => `<p class="${LC(l.cls)}${i >= from ? ' fresh' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${hiText(dlg(l.t))}</p>`;
-  return `<div class="pickl">▸ ${esc(r.pick)}</div><div class="rlines step">${seq.slice(0, n).map(line).join('')}</div>
+  return `<div class="pickl">▸ ${esc(r.pick)}</div><div class="rlines step">${seq.slice(from, n).map((l, j) => line(l, from + j)).join('')}</div>${!done ? `<div class="pgnext"><span class="dots">${cuts.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span><span>넘기기 <kbd>Space</kbd></span></div>` : ''}
     ${tales.length ? `<p class="tale">${tales.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</p>` : ''}`;
 }
 function resNext() { if (!cur || cur.type !== 'res') return; const n = resultCuts(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
@@ -400,9 +516,10 @@ function story() {
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
-    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${whoNote(q, who)}<div class="q">${hiText(dlg(q.text))}</div></div></div>
-      ${q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
-      <div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(L.aptLabel(o[1]))}</em>` : ''}</button>`).join('')}</div></div>`;
+    const pgs = askPages(q.text); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
+    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${whoNote(q, who)}<div class="q page fresh">${hiText(dlg(pgs[qp]))}</div>${qp < pgs.length - 1 ? `<div class="pgnext"><span class="dots">${pgs.map((_, i) => `<i class="${i <= qp ? 'on' : ''}"></i>`).join('')}</span><span>넘기기 <kbd>Space</kbd></span></div>` : ''}</div></div>
+      ${qp < pgs.length - 1 ? '' : q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
+      ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(L.aptLabel(o[1]))}</em>` : ''}</button>`).join('')}</div>`}</div>`;
   } else if (cur && cur.type === 'res') {
     const r = cur.r, good = r.lines.some(l => l.cls === 'ok') || r.deltas.some(d => d.good), bad = r.lines.some(l => l.cls === 'ng') || r.deltas.some(d => !d.good);
     const st = cur.step || 0, more = st < resultCuts(r).length - 1;
@@ -433,9 +550,9 @@ function bar() {
   const P = P_(), pn = L.planNow(P);
   $('bar').innerHTML = `<span class="pnow" data-tip="${esc(pn.tip)}">${esc(pn.t)}</span>
     <div class="seg">${['멈춤', '1배', '3배', '10배', '50배'].map((t, i) => `<button data-v="${i}" class="${(i === 0 && Game.paused) || (i > 0 && !Game.paused && Game.speed === [0, 1, 3, 10, 50][i]) ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <span class="autoL" data-tip="켜면 고를 것이 없는 일(특성이 붙은 일 등)을 대화창으로 띄우지 않고 기록에만 남긴다">선택 없는 일 넘기기 <span class="tg ${rec.quietSkip ? 'on' : ''}" id="quietT"></span></span>
+    <span class="autoL" data-tip="켜면 고를 것이 없는 일(특성이 붙은 일 등)을 대화창으로 띄우지 않고 기록에만 남긴다">넘기기 <span class="tg ${rec.quietSkip ? 'on' : ''}" id="quietT"></span></span>
     <span class="autoL" data-tip="켜면 갈림길에서 멈추지 않는다">자동 <span class="tg ${Game.auto ? 'on' : ''}" id="autoT"></span></span>`;
-  $('bar').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v === 0) Game.paused = !Game.paused; else { Game.paused = false; Game.speed = [0, 1, 3, 10][v]; } bar(); story(); });
+  $('bar').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v === 0) Game.paused = !Game.paused; else { Game.paused = false; Game.speed = [0, 1, 3, 10, 50][v]; } bar(); story(); });
   $('quietT').onclick = () => { rec.quietSkip = !rec.quietSkip; save(); P.quietSkip = rec.quietSkip; bar(); };
   $('autoT').onclick = () => { Game.auto = !Game.auto; P.auto = Game.auto; if (Game.auto && pickResolve && cur && cur.type === 'ask') pickResolve(Math.floor(Math.random() * cur.q.options.length)); if (Game.auto && cur && cur.type === 'res') cur.go(); bar(); };
 }
@@ -473,7 +590,7 @@ function traitList(P, list) {
     const tier = t.c === '후천' ? '후천' : (t.tier || '범품');
     const lv = L.tLv ? L.tLv(P, t) : 1, lvN = L.D && L.D.T_STAGE_N ? L.D.T_STAGE_N[t.good === 0 ? 'bad' : 'good'][lv] : '';
     return `<span class="${mark[0]} q${(TIER_CLS[tier] || 't0').slice(1)}" data-tip="${esc(`${L.traitProse(t, P)}
-${L.gradeN(tier)} · ${mark[1]} · 깊이 ${lvN}${t.good === 0 ? (lv >= 2 ? ' · 효과가 줄었다' : ' · 버티면 옅어질 것 같다') : lv === 3 ? ' · 효과가 크게 늘었다' : lv === 2 ? ' · 효과가 늘었다' : ' · 쓰면 깊어질 것 같다'}${inh ? ` · ${inh.from}에게 물려받음` : ''}`)}"><i class="tb ${TIER_CLS[tier] || 't0'}">${esc(tier === '후천' ? '후' : L.GRADE_C[tier] || tier.replace('품', ''))}</i>${esc(t.n)}${lv > 1 ? `<sup class="lv">${['', '', 'Ⅱ', 'Ⅲ'][lv]}</sup>` : ''}${inh ? '<sup>유전</sup>' : ''}</span>`;
+${L.gradeN(tier)} · ${mark[1]} · 깊이 ${lvN}${t.good === 0 ? (lv >= 2 ? ' · 효과가 줄었다' : ' · 버티면 옅어질 것 같다') : lv === 3 ? ' · 효과가 크게 늘었다' : lv === 2 ? ' · 효과가 늘었다' : ' · 쓰면 깊어질 것 같다'}${inh ? ` · ${inh.from}에게 물려받음` : ''}`)}">${esc(t.n)}${lv > 1 ? `<sup class="lv">${['', '', 'Ⅱ', 'Ⅲ'][lv]}</sup>` : ''}${inh ? '<sup>유전</sup>' : ''}</span>`;
   }).join('')}</div>`;
 }
 function tSum() {
@@ -495,9 +612,76 @@ function tBonds() { const P = P_(), ppl = L.bondsByDepth ? L.bondsByDepth(P) : b
   if (!ppl.length) return '<span class="mut">아직 깊은 인연이 없다.</span>';
   if (!L.ORG) return ppl.map(card).join('');
   return BOND_GROUPS.map(g => { const l = ppl.filter(b => L.ORG.groupOf(b) === g); return l.length ? `<div class="h5">${g} ${l.length}</div>` + l.map(card).join('') : ''; }).join(''); }
+// 몸 그림(2026-12-04 사용자: 무공 쪽에 신체 그림, 상·하단전, 혈맥, 외공, 나이, 내공 성질별 빛깔). 엔진에 있는 것만 그린다:
+// 단전·맥 = 드러난 맥 특성과 화경·현경 특성, 차오름 = 내공/단전 그릇, 빛깔 = 내공 성질(정순·탁함·마기·음양), 경맥 선 = 운용, 몸 = 나이·힘·외공
+const BV_SEEN = (P, n) => P.traits.some(t => t.n === n && !L.isHidden(P, t));
+function bvColor(qt, pur) {
+  // 마기가 짙을수록 검붉게, 정기가 깊을수록 희고 금빛으로, 음은 서리빛, 양은 불빛. 탁하면 잿빛이 섞인다
+  let c = qt.ma >= 60 ? [94, 15, 26] : qt.ma >= 30 ? [163, 35, 45] : qt.jeong >= 60 ? [232, 196, 92] : qt.yyv >= 60 ? [214, 84, 30] : qt.yyv >= 20 ? [217, 119, 43] : qt.yyv <= -60 ? [70, 130, 190] : qt.yyv <= -20 ? [96, 150, 196] : qt.jeong >= 30 ? [212, 165, 46] : [192, 138, 58];
+  const mud = Math.max(0, Math.min(1, (90 - (pur ?? 100)) / 50));
+  c = c.map((v, i) => Math.round(v * (1 - mud * .6) + [120, 112, 100][i] * mud * .6));
+  return `rgb(${c.join(',')})`;
+}
+function bodyView(P) {
+  const qt = L.qiText(P), eq = (P.qi || 0) * (P.pur ?? 100) / 100, seen = n => BV_SEEN(P, n);
+  const open = P.realm >= 7, fill = open ? 1 : Math.max(0, Math.min(1, eq / (P.capa || 1))), broke = !!P.flags.crippled || seen('단전 기형');
+  const col = bvColor(qt, P.pur), dark = qt.ma >= 60, holy = qt.jeong >= 60 && qt.ma < 30;
+  const amt = Math.min(1, Math.log10(1 + eq) / 2.4), rG = 9 + amt * 22, flow = Math.min(1, (P.flow || 0) / 100);
+  const ren = seen('임독양맥 타통') || seen('임독 자연타통'), sanh = seen('삼화취정'), ogi = seen('오기조원'), ss = seen('생사현관 타통');
+  const vein = ['구음절맥', '구양절맥', '음양절맥', '삼음절맥', '단음절맥'].find(seen), sev = { 단음절맥: 1, 삼음절맥: 2 }[vein] || (vein ? 3 : 0);
+  const god = seen('신맥'), evil = seen('사맥'), dual = seen('이중 단전');
+  const capR = seen('기해(바다 같은 하단전)') ? 22 : seen('넓은 하단전') ? 19.5 : seen('좁은 하단전') ? 13 : 17;
+  const heartW = seen('굳센 심맥') ? 2.4 : seen('약한 심맥') ? .7 : 1.2, topOpen = sanh || seen('열린 상단전'), topShut = seen('막힌 상단전');
+  const mid = sanh || ogi;
+  // 몸: 나이(아이는 작고 머리가 크다, 노인은 흰 머리와 수염 — 반로환동이면 젊다), 힘·외공(어깨 너비와 윤곽, 구릿빛·금빛)
+  const age = P.flags.rejuv ? Math.min(P.age, 30) : P.age, kid = age < 12, teen = age < 16, old = age >= 60;
+  const bo = L._in && L._in.baseOf, mus = bo ? Math.max(0, Math.min(1, ((bo(P, '근력') + bo(P, '강골')) / 2 - 70) / 90)) : .3;
+  const ext = Math.max(0, ...P.arts.filter(a => a.def.k === '외공' && !a.lock).map(a => L.s12(a))), iron = seen('금강불괴') || seen('도검불침');
+  const skin = iron ? ['#f7e6a8', '#c9a24a'] : ext >= 8 ? ['#ecd2ac', '#b98a55'] : ext >= 4 ? ['#f1dfc2', '#d0b088'] : ['#f6ecd8', '#e2d0ad'];
+  const sx = (kid ? .86 : teen ? .94 : 1) * (1 + mus * .08 + (ext >= 6 ? .04 : 0)), sy = kid ? .84 : teen ? .93 : 1, headR = kid ? 22 : 19;
+  const stroke = 1.1 + mus * .9 + (ext >= 6 ? .5 : 0) + (iron ? .4 : 0);
+  const fy = y => +(226 - (226 - y) * sy).toFixed(1), Y1 = fy(kid ? 43 : 46), Y2 = fy(112), Y3 = fy(160);
+  const tip = (t, inner) => `<g data-tip="${esc(t)}">${inner}</g>`;
+  const dot = (cx, cy, on, r, t, lab, x) => tip(t, `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="${on ? 'url(#bvG)' : 'none'}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${on ? col : 'none'}" fill-opacity="${on ? .55 : 0}" stroke="${on ? col : '#9b8f7c'}" stroke-width="1.2" stroke-dasharray="${on ? '' : '2 3'}"/>${x ? `<path d="M${cx - 4} ${cy - 4}l8 8M${cx + 4} ${cy - 4}l-8 8" stroke="#7a5a3a" stroke-width="1.2"/>` : ''}<path d="M${cx + r + 2} ${cy}L150 ${cy}" stroke="#9b8f7c" stroke-width=".6"/><text x="154" y="${cy + 4}" class="bvl">${lab}</text>`);
+  // 경맥: 양팔·몸통 양옆·다리. 운용이 좋을수록 또렷하고, 신맥은 굵고 밝게, 사맥은 검보랏빛
+  const MER = ['M72 90 Q52 132 66 178', 'M128 90 Q148 132 134 178', 'M82 88 L78 172', 'M118 88 L122 172', 'M40 208 Q100 186 160 208', 'M86 92 Q100 100 114 92'];
+  const merC = evil ? '#5b2a5e' : col, merO = (god ? .55 : .12) + flow * (god ? .35 : .45), merW = god ? 2.2 : 1.1;
+  const knotN = [0, 1, 3, 9][sev], knotPts = [[66, 150], [134, 150], [79, 130], [121, 130], [58, 118], [142, 118], [100, 140], [60, 206], [140, 206]].slice(0, knotN);
+  const knotC = vein === '구양절맥' ? '#c4391d' : '#4f86b8', knot = ([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${vein === '음양절맥' ? (i % 2 ? '#c4391d' : '#4f86b8') : knotC}" stroke="#fff" stroke-width=".8"/>`;
+  const svg = `<svg viewBox="0 0 230 250" class="bvsvg${dark ? ' dark' : holy ? ' holy' : ''}" role="img" aria-label="몸 안의 기운">
+  <defs><linearGradient id="bvB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skin[0]}"/><stop offset="1" stop-color="${skin[1]}"/></linearGradient><radialGradient id="bvG"><stop offset="0" stop-color="${col}" stop-opacity=".6"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bvM"><stop offset=".35" stop-color="#3a0a12" stop-opacity=".32"/><stop offset="1" stop-color="#3a0a12" stop-opacity="0"/></radialGradient><clipPath id="bvC"><circle cx="100" cy="${Y3}" r="${capR}"/></clipPath></defs>
+  ${holy ? `<ellipse cx="100" cy="128" rx="96" ry="116" fill="url(#bvG)" opacity=".35"/>` : ''}${dark ? `<ellipse class="bvsmoke" cx="100" cy="150" rx="92" ry="96" fill="url(#bvM)"/>` : ''}
+  ${ss ? `<ellipse cx="100" cy="135" rx="92" ry="112" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="6"/><ellipse cx="100" cy="135" rx="86" ry="106" fill="none" stroke="${col}" stroke-opacity=".35" stroke-dasharray="1 5"/>` : ''}
+  ${eq >= 1 ? `<circle class="bvpulse" style="transform-origin:100px ${Y3}px" cx="100" cy="${Y3}" r="${rG + 14}" fill="url(#bvG)"/>` : ''}
+  <g transform="translate(100 226) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-100 -226)">
+  <g class="bvbody" style="stroke-width:${stroke.toFixed(2)}${iron ? ';stroke:#8a6a1e' : ''}"><circle cx="100" cy="${kid ? 47 : 50}" r="${headR}"/><path d="M92 68 L92 76 Q72 80 64 92 Q56 108 60 130 L64 172 Q100 184 136 172 L140 130 Q144 108 136 92 Q128 80 108 76 L108 68"/>
+  <path d="M64 96 Q48 140 66 178 Q84 186 100 182 Q116 186 134 178 Q152 140 136 96"/>
+  <path d="M30 206 Q60 176 100 186 Q140 176 170 206 Q176 222 158 226 L42 226 Q24 222 30 206 Z"/></g>
+  <path d="M${kid ? '88 30 Q100 18 112 30' : '90 34 Q100 24 110 34'}" fill="${old ? '#d9d4cc' : '#2a2219'}" stroke="none"/><circle cx="100" cy="${kid ? 26 : 29}" r="${kid ? 6 : 5}" fill="${old ? '#d9d4cc' : '#2a2219'}"/>
+  ${old ? '<path d="M88 58 Q90 70 94 74 Q97 92 100 98 Q103 92 106 74 Q110 70 112 58 Q100 68 88 58Z" fill="#ece8e0" stroke="#a9a196" stroke-width=".8"/><path d="M92 63 Q100 60 108 63" stroke="#a9a196" stroke-width="1.2" fill="none"/>' : ''}
+  ${MER.map(d => `<path d="${d}" stroke="${merC}" stroke-opacity="${merO.toFixed(2)}" stroke-width="${merW}" fill="none" stroke-dasharray="${flow < .3 && !god ? '2 3' : ''}"/>`).join('')}
+  <path d="M100 ${kid ? 32 : 34} L100 158" stroke="${col}" stroke-opacity="${(0.12 + flow * 0.6).toFixed(2)}" stroke-width="${ren ? 2.6 : 1.2}" stroke-dasharray="${ren ? '' : '3 4'}" fill="none"/>
+  ${ren ? `<path d="M100 158 Q124 140 120 100 Q118 60 100 32" stroke="${col}" stroke-opacity=".45" stroke-width="1.6" fill="none"/>` : ''}
+  ${sanh ? [84, 100, 116].map((x, i) => `<circle cx="${x}" cy="${i === 1 ? 14 : 18}" r="4" fill="${col}" opacity=".8"/>`).join('') : ''}
+  ${ogi ? [[88, 104], [112, 104], [92, 124], [108, 124], [100, 114]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${col}" opacity=".7"/>`).join('') : ''}
+  ${knotN ? tip(`${vein} — 맥이 ${sev >= 3 ? '아홉 군데' : sev === 2 ? '세 군데' : '한 군데'} 막혀 ${vein === '구양절맥' ? '불덩이' : vein === '음양절맥' ? '얼음과 불' : '얼음'}처럼 맺혀 있다`, knotPts.map(knot).join('')) : ''}
+  </g>
+  ${dot(100, Y1, topOpen, 6, topOpen ? (sanh ? '상단전 — 셋이 모였다(삼화취정)' : '상단전 — 처음부터 열려 있다') : topShut ? '상단전 — 막혀 있다' : '상단전 — 아직 닫혀 있다. 화경에 이르러 정·기·신이 모일 때 열린다', '상단전', topShut)}
+  ${tip(`중단전 — ${mid ? '기운이 머문다' : '아직 닫혀 있다'}${heartW > 2 ? ' · 심맥이 굳세다' : heartW < 1 ? ' · 심맥이 약하다' : ''}`, `<circle cx="100" cy="${Y2}" r="13" fill="${mid ? 'url(#bvG)' : 'none'}"/><circle cx="100" cy="${Y2}" r="7" fill="${mid ? col : 'none'}" fill-opacity="${mid ? .55 : 0}" stroke="${mid ? col : '#9b8f7c'}" stroke-width="${heartW}" stroke-dasharray="${mid ? '' : '2 3'}"/><path d="M109 ${Y2}L150 ${Y2}" stroke="#9b8f7c" stroke-width=".6"/><text x="154" y="${Y2 + 4}" class="bvl">중단전</text>`)}
+  ${tip('하단전 — ' + L.qiWords(P) + (capR > 17 ? ' · 그릇이 넓다' : capR < 17 ? ' · 그릇이 좁다' : ''), `<${broke ? 'ellipse rx="' + (capR + 2) + '" ry="' + (capR - 3) + '"' : 'circle r="' + capR + '"'} cx="100" cy="${Y3}" fill="#fffaf0" stroke="${broke ? '#a3232d' : col}" stroke-width="1.6" stroke-dasharray="${broke ? '4 3' : ''}"/>
+  <rect x="${100 - capR}" y="${(Y3 + capR - 2 * capR * fill).toFixed(1)}" width="${2 * capR}" height="${(2 * capR * fill).toFixed(1)}" fill="${col}" fill-opacity=".72" clip-path="url(#bvC)"/>
+  ${P.flags.crippled ? `<path transform="translate(0 ${Y3 - 160})" d="M92 148 L101 160 L95 168 L108 175" stroke="#a3232d" stroke-width="1.5" fill="none"/>` : ''}<path d="M${100 + capR + 2} ${Y3}L150 ${Y3}" stroke="#9b8f7c" stroke-width=".6"/><text x="154" y="${Y3 + 4}" class="bvl">하단전</text>`)}
+  ${dual ? tip('이중 단전 — 두 심법을 따로 쌓는다', `<circle cx="100" cy="${fy(186)}" r="7" fill="${col}" fill-opacity=".35" stroke="${col}"/>`) : ''}
+  </svg>`;
+  const row = (k, v) => `<span>${k}</span><b>${v}</b>`;
+  const merWord = vein ? `${vein} — 막힌 맥이 있다` : god ? '신맥 — 경맥이 넓고 곧다' : evil ? '사맥 — 마공 쪽으로 기운이 흐른다' : ss ? '생사현관이 뚫렸다' : ren ? '임독양맥이 뚫렸다' : '큰 맥은 아직 막혀 있다';
+  const extWord = iron ? '칼이 박히지 않는 몸' : ext >= 8 ? '외공이 깊이 배었다' : ext >= 4 ? '외공을 익히는 몸' : mus >= .6 ? '단단히 단련된 몸' : mus >= .3 ? '보통의 몸' : '여린 몸';
+  return `<div class="bodyv">${svg}<div class="kv bvk">${row('하단전', esc(P.flags.crippled ? '깨졌다 · ' : '') + L.qiWords(P))}${row('빛깔', `<i class="bvsw" style="background:${col}"></i>${esc(qt.yy)} · ${esc(qt.wx || '오행 미정')} · 마기 ${L.maWord(qt.ma)} · 정기 ${L.jeongWord(qt.jeong)}`)}${row('운용', L.flowWords(P))}${row('혈맥', esc(merWord))}${row('외공', esc(extWord))}</div></div>`;
+}
 function tArts() {
   const P = P_(), m = L.mainArt(P);
-  return `<div class="kv"><span>경지</span><b>${realmText(P)} · 깨달음 ${L.ENL[P.enl]}</b><span>내공</span><b>${L.qiWords(P)}</b><span>내공 성질</span><b>${esc(L.qiText(P).yy)} · ${L.qiText(P).wx || "오행 미정"} · 마기 ${L.maWord(L.qiText(P).ma)} · 정기 ${L.jeongWord(L.qiText(P).jeong)}</b><span>실전</span><b>${L.realWords(P)}</b><span>기운</span><b>${L.flowWords(P)}</b></div>${realmTrainingView(P)}
+  return `${bodyView(P)}<div class="kv"><span>경지</span><b>${realmText(P)} · 깨달음 ${L.ENL[P.enl]}</b><span>실전</span><b>${L.realWords(P)}</b></div>${realmTrainingView(P)}
     ${L.W ? L.W.html(P, esc) : ''}<div class="h5">품고 있는 비급</div>${L.books(P).map(b => `<div class="artrow"><b>${esc(b.def.n)}</b><span>${esc(b.def.g)}</span><span>${b.tries}회 해독</span></div>`).join('') || '<span class="mut">없음</span>'}<div class="h5">익힌 무공 ${P.arts.length}</div>${P.arts.slice().sort((a, b) => (b === m) - (a === m) || L.GRADES.indexOf(b.def.g) - L.GRADES.indexOf(a.def.g)).map(a => { const s = L.s12(a); return `<div class="artrow ${a === m ? 'main' : ''}"><span>${esc(a.def.n)}${a === m ? ' · 주무공' : ''}</span><span class="mut">${a.def.g} ${esc(a.def.k)}${L.styleOf && a.def.role !== '심법' ? ` · ${L.styleOf(a.def)}(${L.STYLE_N[L.styleOf(a.def)]})` : ''}</span><span title="${esc((L.artReq(P, a.def) || []).join(', '))}">${a.lock ? '조건 미달 · ' : ''}${artLevel(s)}${s < 12 ? ' ' + Math.floor(s) + '성' : ''}</span></div>`; }).join('') || '<span class="mut">아직 없다.</span>'}`;
 }
 function tInv() { const P = P_(), inv = L.inventory(P); return `<div class="it"><div class="ic">銀</div><div><b>${Math.round(P.wealth).toLocaleString()}냥</b><small>은자</small></div></div>` + inv.map(x => `<div class="it"><div class="ic">${itemTag(itemArt(x.n), '') || INV_ICON[x.k] || '物'}</div><div><b>${esc(x.n)}</b><small>${esc(x.k)}${x.d ? ' · ' + esc(x.d) : ''}</small></div></div>`).join(''); }
@@ -532,19 +716,22 @@ document.addEventListener('keydown', e => {
   // 결과 대화창은 Space·Enter·아무 곳 클릭으로 넘긴다. 연타한 Space가 대화창이 닫힌 직후 시간을 멈추지 않게 잠깐 무시한다
   if (e.key === ' ' || e.key === 'Enter') {
     const one = cur && cur.type === 'ask' && cur.q.options.length === 1 && !cur.q.input;
-    if (e.key === 'Enter' && !(cur && cur.type === 'res') && !one) return;
+    if (e.key === 'Enter' && !(cur && cur.type === 'res') && !one && askOnLast()) return;
     e.preventDefault(); if (e.repeat) return;
     if (cur && cur.type === 'res') { resNext(); lastAdvance = Date.now(); }
+    else if (!askOnLast()) askNext();
     else if (one) choose(0);
     else if (e.key === ' ' && Date.now() - lastAdvance > 600) { Game.paused = !Game.paused; bar(); story(); }
   }
+  if (cur && cur.type === 'ask' && /^[1-9]$/.test(e.key) && !askOnLast()) { while (askNext()); return; }
   if (cur && cur.type === 'ask' && /^[1-9]$/.test(e.key)) { const b = $('decision').querySelector(`[data-i="${+e.key - 1}"]`); if (b) b.click(); }
 });
 let lastAdvance = 0;
 document.addEventListener('click', e => {
-  if ($('life').classList.contains('hide') || !cur || cur.type !== 'res') return;
-  if (e.target.closest('button, a, input, select, textarea, label, [data-p], [data-i], .tabs, #bar, dialog')) return;
+  if ($('life').classList.contains('hide') || !cur || (cur.type !== 'res' && askOnLast())) return;
+  if (e.target.closest('button, a, input, select, textarea, label, [data-p], [data-i], .tabs, #bar, dialog, .info')) return;
   if (String(window.getSelection && window.getSelection()).trim()) return;
+  if (cur.type === 'ask') { askNext(); return; }
   resNext(); lastAdvance = Date.now();
 });
 
