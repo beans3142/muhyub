@@ -189,7 +189,7 @@ const LOVER = [
 // ---------- 동료(사형제·벗) ----------
 const PEERS = [
   { k: 'debt', on: (P, n) => (n.age || 20) >= 16, title: '동료의 빚',
-    s: (P, n) => `${J(n.name, '이가')} 노름빚에 몰렸다. 빚쟁이들이 ${n.org ? `${n.org}에까지` : '집에까지'} 찾아와 행패를 부린다. ${stage(n) >= 2 ? `"…미안하다. 너한테밖에 말할 데가 없다."` : '그는 내게 아무 말도 하지 않았다. 남에게 들었다.'}`,
+    s: (P, n) => `${J(n.name, '이가')} 노름빚에 몰렸다. 빚쟁이들이 ${n.org ? `${n.org}에까지` : '집에까지'} 찾아와 행패를 부린다. ${stage(n) >= 2 ? `"…미안하다. 너한테밖에 말할 데가 없다."` : (n.sex === 'f' ? '그녀는' : '그는') + ' 내게 아무 말도 하지 않았다. 남에게 들었다.'}`,
     o: [
       { t: '대신 갚아 준다', h: P => `${I().money(cost(P, 1))}`, need: P => P.wealth >= cost(P, 1) + 0.5, go: function* (P, n) { P.wealth -= cost(P, 1); P.flags.softN = (P.flags.softN || 0) + 1; if (P.flags.softN >= 2) I().gainTrait(P, '정에 약한 사람', '또 아는 사람의 빚을 대신 갚았다.'); say(P, `빚을 갚아 주었다. ${J(n.name, '이가')} 고개를 들지 못했다. "꼭 갚을게." ${P.R() < 0.4 ? '두 해 뒤 정말로 갚았다.' : ''}`); yield* fx(P, ['bond+12'], n); } },
       { t: '빚쟁이들을 찾아가 담판한다', h: '위압', need: P => P.realm >= 1, go: function* (P, n) { if (ok(P, '위압', 50)) { say(P, `노름판 주인 앞에서 탁자를 손바닥으로 눌렀다. 탁자가 반으로 갈라졌다. "이자는 없는 걸로 하지." 주인이 장부에서 이자를 지웠다.`, 'ok'); yield* fx(P, ['bond+10', 'infamy+5'], n); } else { say(P, '담판은 주먹다짐이 됐다. 이자는 그대로였고 원한만 늘었다.', 'ng'); yield* fx(P, ['bond+4', 'hurt:경상'], n); } } },
@@ -215,7 +215,7 @@ const PEERS = [
     s: (P, n) => `위로 올라갈 자리가 하나 났다. 후보는 나와 ${n.name}이다. ${stage(n) >= 3 ? `${J(n.name, '이가')} 먼저 말했다. "누가 되든 원망하지 말자."` : '요즘 둘 사이에 말이 줄었다.'}`,
     o: [
       { t: '정정당당 비무로 정하자 한다', h: '비무', need: P => P.realm >= 1, go: function* (P, n) { const r = yield* I().fightAsk(P, n, '자리를 건 비무', { spar: true }); if (!P.alive) return; if (r && r.win) { say(P, `자리는 내게 왔다. ${J(n.name, '이가')} 먼저 손을 내밀었다. ${stage(n) >= 2 ? '"축하한다. 진심이다."' : '그 손이 차가웠다.'}`, 'ok'); yield* fx(P, ['merit+15', stage(n) >= 2 ? 'bond+5' : 'bond-5'], n); } else { say(P, `자리는 ${n.name}에게 갔다. 그날 밤 ${J(n.name, '이가')} 술을 들고 찾아왔다.`, 'muted'); yield* fx(P, ['bond+5'], n); } } },
-      { t: '자리를 양보한다', go: function* (P, n) { say(P, `"네가 해라. 나는 아직 칼이 덜 됐다." ${J(n.name, '이가')} 한참 나를 보다 고개를 숙였다. ${stage(n) >= 2 ? '그 빚을 그는 평생 기억했다.' : ''}`); yield* fx(P, ['bond+15', 'merit-3'], n); } },
+      { t: '자리를 양보한다', go: function* (P, n) { say(P, `"네가 해라. 나는 아직 칼이 덜 됐다." ${J(n.name, '이가')} 한참 나를 보다 고개를 숙였다. ${stage(n) >= 2 ? '그 빚을 ' + (n.sex === 'f' ? '그녀는' : '그는') + ' 평생 기억했다.' : ''}`); yield* fx(P, ['bond+15', 'merit-3'], n); } },
       { t: '뒤에서 윗선에 손을 쓴다', h: '지략. 들키면 사이가 끝난다', need: P => P.wealth >= 1, go: function* (P, n) { if (ok(P, '지략', 55)) { say(P, '장로에게 선물을 넣었다. 자리는 내게 왔다. 아무도 몰랐다. 나만 알았다.', 'muted'); yield* fx(P, ['merit+15', 'align-5', 'wealth-1'], n); } else { say(P, `들켰다. ${J(n.name, '이가')} 내 앞에 침을 뱉었다. "너를 믿은 내가 바보지."`, 'ng'); yield* fx(P, ['bond-30', 'merit-10', 'rel:원수'], n); } } },
     ] },
 ];
@@ -414,7 +414,7 @@ const SIBS = [
     ] },
   { k: 'favor', on: (P, n) => sameGate(P, n) && I().relPeople(P, ['스승']).length > 0, title: '사부의 편애',
     pre: P => { P._favMe = P.R() < 0.5; }, // 누가 편애를 받는지는 본문보다 먼저 정한다
-    s: (P, n) => { const meF = P._favMe; const m = I().relPeople(P, ['스승'])[0]; return meF ? `${J(m.name, '은는')} 요즘 나만 따로 불러 비전을 짚어 준다. 연무장에서 ${n.name}의 눈길이 자꾸 내 등에 닿는다. ${stage(n) >= 3 ? '그래도 그는 웃으며 물었다. "오늘은 뭘 배웠냐."' : '말을 걸어도 대답이 짧다.'}` : `${J(m.name, '은는')} 요즘 ${n.name}만 따로 불러 비전을 짚어 준다. 같은 사부 밑에서 배우는데 나는 늘 뒷전이다.`; },
+    s: (P, n) => { const meF = P._favMe; const m = I().relPeople(P, ['스승'])[0]; return meF ? `${J(m.name, '은는')} 요즘 나만 따로 불러 비전을 짚어 준다. 연무장에서 ${n.name}의 눈길이 자꾸 내 등에 닿는다. ${stage(n) >= 3 ? (n.sex === 'f' ? '그래도 그녀는' : '그래도 그는') + ' 웃으며 물었다. "오늘은 뭘 배웠냐."' : '말을 걸어도 대답이 짧다.'}` : `${J(m.name, '은는')} 요즘 ${n.name}만 따로 불러 비전을 짚어 준다. 같은 사부 밑에서 배우는데 나는 늘 뒷전이다.`; },
     o: [
       { t: '사부께 함께 가르쳐 달라 청한다', need: P => P._favMe, go: function* (P, n) { say(P, `"${n.name}도 같이 배우게 해 주십시오." 사부가 한참 나를 보다 고개를 끄덕였다. 그날부터 둘이 함께 불려 갔다. ${voice(P, n)}`, 'ok'); growTogether(P, n, 0.3); yield* fx(P, ['bond+14'], n); } },
       { t: '모른 척 내 몫을 챙긴다', need: P => P._favMe, go: function* (P, n) { say(P, '배운 것은 내 것이 되었다. 연무장에서 나를 보는 눈이 하나 줄었다.', 'muted'); yield* fx(P, ['grow:이해', 'grow:정교', 'bond-8'], n); } },
