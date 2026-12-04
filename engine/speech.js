@@ -704,7 +704,20 @@ function whoSaid(P, n, before) {
   if (/(^|\s)(상대|그가|그는|그녀가|그녀는|사내가|사내는|노인이|노인은|여인이|여인은|아이가|아이는|녀석이|녀석은|그쪽이|그 사람이|그 사람은)/.test(last)) return 'n';
   const role = (n.role || '').split(/\s+/).pop();
   if (role && role.length >= 2 && last.includes(role)) return 'n';
+  // 앞 문장의 주어가 나도 그 사람도 아닌 제삼자(「촌장이 뒤에서 불렀다」「어머니가 내 등에 손을 얹었다」)면 그 사람 말이다. 뒤 문장의 「내가」로 내 말로 읽어 말씨를 바꾸지 않는다(2026-12-04: 「후회 안 하냐?」가 「후회 안 하세요?」로 바뀌던 일)
+  if (thirdSubj(last)) return 'x';
   return '';
+}
+const THIRD = /^(어머니|아버지|할머니|할아버지|어미|아비|형|누나|언니|오빠|오라비|동생|아우|누이|삼촌|숙부|이모|고모|외숙|조카|아들|딸|며느리|아내|남편|촌장|이장|훈장|사범|교두|스승|사부|사형|사제|사저|사매|사숙|사백|장로|장문인|노인|노파|영감|할멈|할미|노승|스님|도사|아이|꼬마|소년|소녀|사내|여인|아낙|아낙네|아주머니|아저씨|처녀|총각|주인|주모|점소이|의원|약방 주인|상인|행상|포졸|포쾌|관리|병사|무사|낭인|표사|표두|두목|졸개|산적|도적|거지|이웃|동무|친구|벗|손님|나그네|하인|하녀|시녀|머슴|사공|뱃사공|어부|농부|사냥꾼|대장장이|목수|선비|서생|무인|검객|협객|살수|자객|사람들|누군가|상대)$/;
+function thirdSubj(sent) {
+  const ws = String(sent).trim().split(/\s+/).slice(0, 3);
+  for (const w of ws) {
+    const m = w.match(/^([가-힣]{1,6}?)(님)?(이|가|께서|들이)$/);
+    if (!m) continue;
+    if (/^(내|나|제|저|그|그녀|상대)$/.test(m[1])) return false;
+    return THIRD.test(m[1]) || (typeof SPK_ROLES !== 'undefined' && SPK_ROLES.includes(m[1]));
+  }
+  return false;
 }
 SP.whoSaid = whoSaid;
 // 앞에서 못 가리면 대사 바로 뒤 문장("…" 내가 답했다 / "…" 그가 웃었다)으로 가린다
@@ -723,7 +736,7 @@ SP.event = function (P, n, text, opts = {}) {
   const re = /"([^"]+)"/g; let m;
   while ((m = re.exec(text))) {
     const before = text.slice(0, m.index);
-    let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before) || whoAfter(P, n, text.slice(m.index + m[0].length));
+    let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before); if (w === 'x') w = 'other'; else w = w || whoAfter(P, n, text.slice(m.index + m[0].length));
     if (!w && opts.strict === false && prevWho) w = prevWho;
     let q = m[1];
     if (text[m.index - 1] === '=') continue; // 태그 속성의 따옴표

@@ -194,7 +194,7 @@ function* commitYear(P) {
   if (LIFE.W && !P.flags.quiet && P.career && !P.member && !P.force && !P.captivity) opts.push({ n: '생업', t: '강호와 연을 끊고 생업에 몰두한다', h: '다섯 해. 칼 쓰는 일과 무림의 부름에서 멀어지고 생업이 빨리 는다', y: 5, quiet: 1, did: '강호와 연을 끊고 생업에 몰두하기로 했다' });
   if (LIFE.W && P.flags.quiet && LIFE.W.quietYears(P) >= 5) opts.push({ n: '강호 유람', t: '다시 강호로 나선다', h: '두 해. 걸어 둔 칼을 내린다', y: 2, unquiet: 1, did: '걸어 둔 칼을 내리고 다시 강호로 나서기로 했다' });
   const first = !P.flags.planCtx, changed = !first && P.flags.planCtx !== ctx;
-  const head = first ? '이제 한 사람 몫을 하는 나이다. 앞날은 내가 정한다.' : changed ? '처지가 달라졌다. 앞으로를 다시 정해야 한다.' : `"${planWord(P, P.plan)[2]}" 하고 보낸 해들이 지났다. 앞으로를 다시 정한다.`;
+  const head = first ? '이제 한 사람 몫을 하는 나이다. 앞날은 내가 정한다.' : changed ? '처지가 달라졌다. 앞으로를 다시 정해야 한다.' : `${planWord(P, P.plan)[2].replace(/기로 했다$/, '기로 하고').replace(/들었다$/, '들어')} 보낸 해들이 지났다. 앞으로를 다시 정한다.` /* 따옴표로 묶으면 대사창이 화자 없는 대사로 띄웠다(2026-12-04) */;
   const lead = jinsan ? ` ${f.n}의 장로가 나를 불렀다. "진산제자가 될 그릇인지 보자. 다섯 해 동안 산문 밖으로 나가지 말고 무공만 닦아라."` : '';
   const ch = yield { ask: '앞으로 몇 해', text: head + lead, options: opts.map(o => [o.t, o.h]) };
   const o = opts[Number.isInteger(ch) && opts[ch] ? ch : 0];

@@ -1014,6 +1014,7 @@ function dlg(html, ctx) {
     const toks = s.match(/"[^"<>]{2,}"|“[^”<>]{2,}”|[^"“”]+|["“”]/g) || [];
     let out = '', held = '', prevQ = false;
     toks.forEach((tk, i) => {
+      if (ctx.cnt && i > 0 && toks[i - 1].trim()) ctx.cnt.n++;
       const isQ = /^["“].{2,}["”]$/s.test(tk);
       if (!isQ) {
         const parts = tk.split(/(?<=[.!?…])(\s+)/);
@@ -1031,6 +1032,8 @@ function dlg(html, ctx) {
       // 바로 앞이 대사였으면(서술 없이 말이 이어지면) 주고받는 말로 본다: 앞앞 사람이 받는다
       const consec = prevQ || ctx.afterQ;
       let who = ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || null : null);
+      // 글이 대사로 바로 시작하면(「"긴말 필요 없다."」) 이 일의 상대가 먼저 입을 연 것이다
+      if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
       if (who && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
       (ctx.seq = ctx.seq || []).push(who);
       if (held) { if (!who) out += held; held = ''; }
@@ -1042,6 +1045,7 @@ function dlg(html, ctx) {
       out += `<span class="dq${me ? ' me' : ''}${!who && consec ? ' cont' : ''}"${who ? ` data-spk="${who}"` : ''}>${who ? `<i class="spk">${who}</i>` : ''}<span class="dqt">${tk}</span></span>`;
       prevQ = true;
     });
+    if (ctx.cnt && toks.some(t => t.trim())) ctx.cnt.n++;
     if (held) out += held;
     return out;
   }).join('');
