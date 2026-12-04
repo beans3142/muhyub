@@ -330,6 +330,10 @@ body{background:var(--bg);color:var(--ink)}
 .bvsvg.dark .bvbody{filter:drop-shadow(0 0 4px #5e0f1a66)}.bvsvg.holy .bvbody{filter:drop-shadow(0 0 5px #e8c45c88)}
 .bvsmoke{animation:bvp 4.5s ease-in-out infinite;transform-origin:100px 140px}
 .bvpulse{animation:bvp 3.2s ease-in-out infinite}@keyframes bvp{50%{opacity:.55;transform:scale(.92)}}@media (prefers-reduced-motion:reduce){.bvpulse{animation:none}}
+
+.bvwrap{position:relative;max-width:300px;width:100%;margin:0 auto;border:1px solid #3a2e22;box-shadow:inset 0 0 0 2px #0b0806,0 0 0 3px #e6d6b4}
+.bvfx{display:block;width:100%;aspect-ratio:230/250}
+.bvhot{position:absolute;display:block}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -342,10 +346,10 @@ body{background:var(--bg);color:var(--ink)}
 <section id="end" class="hide"></section>
 <div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="data/factions.js?v=mx8q9c8x"></script><script src="data/places.js?v=mx8q9c8x"></script><script src="data/regions.js?v=mx8q9c8x"></script><script src="data/names.js?v=mx8q9c8x"></script><script src="data/anchors.js?v=mx8q9c8x"></script><script src="data/traits.js?v=mx8q9c8x"></script><script src="data/traits_life.js?v=mx8q9c8x"></script><script src="data/traits_compat.js?v=mx8q9c8x"></script><script src="data/traits_more.js?v=mx8q9c8x"></script><script src="data/traits_lead.js?v=mx8q9c8x"></script><script src="data/arts.js?v=mx8q9c8x"></script><script src="data/signature.js?v=mx8q9c8x"></script><script src="data/careers.js?v=mx8q9c8x"></script><script src="data/origins.js?v=mx8q9c8x"></script><script src="data/birthbook.js?v=mx8q9c8x"></script><script src="data/origins_more.js?v=mx8q9c8x"></script><script src="data/sagabook.js?v=mx8q9c8x"></script><script src="data/sagabook2.js?v=mx8q9c8x"></script><script src="data/traits_story.js?v=mx8q9c8x"></script><script src="data/talentbook.js?v=mx8q9c8x"></script><script src="data/heirbook.js?v=mx8q9c8x"></script><script src="data/items.js?v=mx8q9c8x"></script><script src="data/eventbook.js?v=mx8q9c8x"></script><script src="data/lifebook.js?v=mx8q9c8x"></script><script src="data/alleybook.js?v=mx8q9c8x"></script><script src="data/homebook.js?v=mx8q9c8x"></script><script src="data/spiritbook.js?v=mx8q9c8x"></script><script src="data/dutybook.js?v=mx8q9c8x"></script><script src="data/murimbook.js?v=mx8q9c8x"></script><script src="data/murimbook2.js?v=mx8q9c8x"></script><script src="data/factionbook.js?v=mx8q9c8x"></script><script src="data/murimbook3.js?v=mx8q9c8x"></script><script src="data/murimbook4.js?v=mx8q9c8x"></script><script src="data/murimbook5.js?v=mx8q9c8x"></script><script src="data/murimbook6.js?v=mx8q9c8x"></script><script src="data/sectbook.js?v=mx8q9c8x"></script><script src="data/orgbook.js?v=mx8q9c8x"></script><script src="data/orgbook2.js?v=mx8q9c8x"></script><script src="data/forcebook.js?v=mx8q9c8x"></script><script src="data/warbook.js?v=mx8q9c8x"></script><script src="data/tradebook.js?v=mx8q9c8x"></script><script src="data/trade_med.js?v=mx8q9c8x"></script><script src="data/trade_market.js?v=mx8q9c8x"></script><script src="data/trade_stage.js?v=mx8q9c8x"></script><script src="data/trade_spirit.js?v=mx8q9c8x"></script><script src="data/trade_hand.js?v=mx8q9c8x"></script><script src="data/trade_office.js?v=mx8q9c8x"></script><script src="data/hazebook.js?v=mx8q9c8x"></script>
-<script src="data/factpatch.js?v=mx8q9c8x"></script><script src="data/factpatch2.js?v=mx8q9c8x"></script><script src="data/factpatch3.js?v=mx8q9c8x"></script><script src="data/sectoutcomes.js?v=mx8q9c8x"></script><script src="data/genrebook.js?v=mx8q9c8x"></script><script src="data/scopebook.js?v=mx8q9c8x"></script><script src="data/localbook.js?v=mx8q9c8x"></script><script src="data/outcomes.js?v=mx8q9c8x"></script><script src="data/outcomes_b1.js?v=mx8q9c8x"></script><script src="data/outcomes_b2.js?v=mx8q9c8x"></script><script src="data/outcomes_b3.js?v=mx8q9c8x"></script><script src="data/outcomes_b4.js?v=mx8q9c8x"></script><script src="data/outcomes_b5.js?v=mx8q9c8x"></script><script src="data/outcomes_b6.js?v=mx8q9c8x"></script><script src="data/outcomes_b7.js?v=mx8q9c8x"></script><script src="data/outcomes_b8.js?v=mx8q9c8x"></script><script src="data/outcomes_b9.js?v=mx8q9c8x"></script><script src="data/outcomes_b10.js?v=mx8q9c8x"></script><script src="data/outcomes_b11.js?v=mx8q9c8x"></script><script src="data/outcomes_b12.js?v=mx8q9c8x"></script><script src="data/clichebook.js?v=mx8q9c8x"></script><script src="data/situations.js?v=mx8q9c8x"></script><script src="data/agebook.js?v=mx8q9c8x"></script><script src="data/traitbook.js?v=mx8q9c8x"></script><script src="data/depthbook.js?v=mx8q9c8x"></script><script src="data/flowbook.js?v=mx8q9c8x"></script><script src="data/latent.js?v=mx8q9c8x"></script><script src="data/chainbook.js?v=mx8q9c8x"></script><script src="data/chainbook2.js?v=mx8q9c8x"></script>
-<script src="data/chainbook3.js?v=mx8q9c8x"></script><script src="data/foresight_b1.js?v=mx8q9c8x"></script><script src="data/foresight_b2.js?v=mx8q9c8x"></script><script src="data/foresight_b3.js?v=mx8q9c8x"></script><script src="data/foresight_b4.js?v=mx8q9c8x"></script><script src="data/foresight_b5.js?v=mx8q9c8x"></script><script src="data/foresight_b6.js?v=mx8q9c8x"></script><script src="data/foresight_b7.js?v=mx8q9c8x"></script><script src="data/foresight_b8.js?v=mx8q9c8x"></script><script src="data/events.js?v=mx8q9c8x"></script><script src="data/starts.js?v=mx8q9c8x"></script><script src="data/canon.js?v=mx8q9c8x"></script><script src="data/named.js?v=mx8q9c8x"></script><script src="art/fac_art.js?v=mx8q9c8x"></script><script src="art/portrait_meta.js?v=mx8q9c8x"></script>
-<script src="engine/world.js?v=mx8q9c8x"></script><script src="engine/life.js?v=mx8q9c8x"></script><script src="engine/talk.js?v=mx8q9c8x"></script><script src="engine/flow.js?v=mx8q9c8x"></script><script src="engine/talent.js?v=mx8q9c8x"></script><script src="engine/reader.js?v=mx8q9c8x"></script><script src="engine/foresee.js?v=mx8q9c8x"></script><script src="engine/scene.js?v=mx8q9c8x"></script><script src="engine/fortune.js?v=mx8q9c8x"></script><script src="engine/edge.js?v=mx8q9c8x"></script><script src="engine/chain.js?v=mx8q9c8x"></script><script src="engine/stakes.js?v=mx8q9c8x"></script><script src="engine/fit.js?v=mx8q9c8x"></script><script src="engine/depth.js?v=mx8q9c8x"></script><script src="engine/arms.js?v=mx8q9c8x"></script><script src="engine/marks.js?v=mx8q9c8x"></script><script src="engine/heart.js?v=mx8q9c8x"></script><script src="engine/ties.js?v=mx8q9c8x"></script><script src="engine/bondev.js?v=mx8q9c8x"></script><script src="engine/sect.js?v=mx8q9c8x"></script><script src="data/orgforms.js?v=mx8q9c8x"></script><script src="engine/orgs.js?v=mx8q9c8x"></script><script src="engine/romance.js?v=mx8q9c8x"></script><script src="engine/marry.js?v=mx8q9c8x"></script><script src="engine/council.js?v=mx8q9c8x"></script><script src="engine/grudge.js?v=mx8q9c8x"></script><script src="engine/voice2.js?v=mx8q9c8x"></script><script src="data/linebook1.js?v=mx8q9c8x"></script><script src="data/linebook2.js?v=mx8q9c8x"></script><script src="data/linebook3.js?v=mx8q9c8x"></script><script src="data/linebook4.js?v=mx8q9c8x"></script><script src="data/linebook5.js?v=mx8q9c8x"></script><script src="data/linebook6.js?v=mx8q9c8x"></script><script src="data/scenebook2.js?v=mx8q9c8x"></script><script src="data/scenebook8.js?v=mx8q9c8x"></script><script src="data/scenebook6.js?v=mx8q9c8x"></script><script src="data/scenebook3.js?v=mx8q9c8x"></script><script src="data/scenebook7.js?v=mx8q9c8x"></script><script src="data/scenebook10.js?v=mx8q9c8x"></script><script src="data/scenebook11.js?v=mx8q9c8x"></script><script src="data/scenebook4.js?v=mx8q9c8x"></script><script src="data/scenebook2x.js?v=mx8q9c8x"></script><script src="data/scenebook1.js?v=mx8q9c8x"></script><script src="data/scenebook3x.js?v=mx8q9c8x"></script><script src="data/scenebook5.js?v=mx8q9c8x"></script><script src="data/scenebook6x.js?v=mx8q9c8x"></script><script src="data/scenebook8x.js?v=mx8q9c8x"></script><script src="data/scenebook7x.js?v=mx8q9c8x"></script><script src="data/scenebook10x.js?v=mx8q9c8x"></script><script src="data/scenebook9.js?v=mx8q9c8x"></script><script src="engine/speech.js?v=mx8q9c8x"></script><script src="ui/core.js?v=mx8q9c8x"></script>
+<script src="data/factions.js?v=mx8qifh8"></script><script src="data/places.js?v=mx8qifh8"></script><script src="data/regions.js?v=mx8qifh8"></script><script src="data/names.js?v=mx8qifh8"></script><script src="data/anchors.js?v=mx8qifh8"></script><script src="data/traits.js?v=mx8qifh8"></script><script src="data/traits_life.js?v=mx8qifh8"></script><script src="data/traits_compat.js?v=mx8qifh8"></script><script src="data/traits_more.js?v=mx8qifh8"></script><script src="data/traits_lead.js?v=mx8qifh8"></script><script src="data/arts.js?v=mx8qifh8"></script><script src="data/signature.js?v=mx8qifh8"></script><script src="data/careers.js?v=mx8qifh8"></script><script src="data/origins.js?v=mx8qifh8"></script><script src="data/birthbook.js?v=mx8qifh8"></script><script src="data/origins_more.js?v=mx8qifh8"></script><script src="data/sagabook.js?v=mx8qifh8"></script><script src="data/sagabook2.js?v=mx8qifh8"></script><script src="data/traits_story.js?v=mx8qifh8"></script><script src="data/talentbook.js?v=mx8qifh8"></script><script src="data/heirbook.js?v=mx8qifh8"></script><script src="data/items.js?v=mx8qifh8"></script><script src="data/eventbook.js?v=mx8qifh8"></script><script src="data/lifebook.js?v=mx8qifh8"></script><script src="data/alleybook.js?v=mx8qifh8"></script><script src="data/homebook.js?v=mx8qifh8"></script><script src="data/spiritbook.js?v=mx8qifh8"></script><script src="data/dutybook.js?v=mx8qifh8"></script><script src="data/murimbook.js?v=mx8qifh8"></script><script src="data/murimbook2.js?v=mx8qifh8"></script><script src="data/factionbook.js?v=mx8qifh8"></script><script src="data/murimbook3.js?v=mx8qifh8"></script><script src="data/murimbook4.js?v=mx8qifh8"></script><script src="data/murimbook5.js?v=mx8qifh8"></script><script src="data/murimbook6.js?v=mx8qifh8"></script><script src="data/sectbook.js?v=mx8qifh8"></script><script src="data/orgbook.js?v=mx8qifh8"></script><script src="data/orgbook2.js?v=mx8qifh8"></script><script src="data/forcebook.js?v=mx8qifh8"></script><script src="data/warbook.js?v=mx8qifh8"></script><script src="data/tradebook.js?v=mx8qifh8"></script><script src="data/trade_med.js?v=mx8qifh8"></script><script src="data/trade_market.js?v=mx8qifh8"></script><script src="data/trade_stage.js?v=mx8qifh8"></script><script src="data/trade_spirit.js?v=mx8qifh8"></script><script src="data/trade_hand.js?v=mx8qifh8"></script><script src="data/trade_office.js?v=mx8qifh8"></script><script src="data/hazebook.js?v=mx8qifh8"></script>
+<script src="data/factpatch.js?v=mx8qifh8"></script><script src="data/factpatch2.js?v=mx8qifh8"></script><script src="data/factpatch3.js?v=mx8qifh8"></script><script src="data/sectoutcomes.js?v=mx8qifh8"></script><script src="data/genrebook.js?v=mx8qifh8"></script><script src="data/scopebook.js?v=mx8qifh8"></script><script src="data/localbook.js?v=mx8qifh8"></script><script src="data/outcomes.js?v=mx8qifh8"></script><script src="data/outcomes_b1.js?v=mx8qifh8"></script><script src="data/outcomes_b2.js?v=mx8qifh8"></script><script src="data/outcomes_b3.js?v=mx8qifh8"></script><script src="data/outcomes_b4.js?v=mx8qifh8"></script><script src="data/outcomes_b5.js?v=mx8qifh8"></script><script src="data/outcomes_b6.js?v=mx8qifh8"></script><script src="data/outcomes_b7.js?v=mx8qifh8"></script><script src="data/outcomes_b8.js?v=mx8qifh8"></script><script src="data/outcomes_b9.js?v=mx8qifh8"></script><script src="data/outcomes_b10.js?v=mx8qifh8"></script><script src="data/outcomes_b11.js?v=mx8qifh8"></script><script src="data/outcomes_b12.js?v=mx8qifh8"></script><script src="data/clichebook.js?v=mx8qifh8"></script><script src="data/situations.js?v=mx8qifh8"></script><script src="data/agebook.js?v=mx8qifh8"></script><script src="data/traitbook.js?v=mx8qifh8"></script><script src="data/depthbook.js?v=mx8qifh8"></script><script src="data/flowbook.js?v=mx8qifh8"></script><script src="data/latent.js?v=mx8qifh8"></script><script src="data/chainbook.js?v=mx8qifh8"></script><script src="data/chainbook2.js?v=mx8qifh8"></script>
+<script src="data/chainbook3.js?v=mx8qifh8"></script><script src="data/foresight_b1.js?v=mx8qifh8"></script><script src="data/foresight_b2.js?v=mx8qifh8"></script><script src="data/foresight_b3.js?v=mx8qifh8"></script><script src="data/foresight_b4.js?v=mx8qifh8"></script><script src="data/foresight_b5.js?v=mx8qifh8"></script><script src="data/foresight_b6.js?v=mx8qifh8"></script><script src="data/foresight_b7.js?v=mx8qifh8"></script><script src="data/foresight_b8.js?v=mx8qifh8"></script><script src="data/events.js?v=mx8qifh8"></script><script src="data/starts.js?v=mx8qifh8"></script><script src="data/canon.js?v=mx8qifh8"></script><script src="data/named.js?v=mx8qifh8"></script><script src="art/fac_art.js?v=mx8qifh8"></script><script src="art/portrait_meta.js?v=mx8qifh8"></script>
+<script src="engine/world.js?v=mx8qifh8"></script><script src="engine/life.js?v=mx8qifh8"></script><script src="engine/talk.js?v=mx8qifh8"></script><script src="engine/flow.js?v=mx8qifh8"></script><script src="engine/talent.js?v=mx8qifh8"></script><script src="engine/reader.js?v=mx8qifh8"></script><script src="engine/foresee.js?v=mx8qifh8"></script><script src="engine/scene.js?v=mx8qifh8"></script><script src="engine/fortune.js?v=mx8qifh8"></script><script src="engine/edge.js?v=mx8qifh8"></script><script src="engine/chain.js?v=mx8qifh8"></script><script src="engine/stakes.js?v=mx8qifh8"></script><script src="engine/fit.js?v=mx8qifh8"></script><script src="engine/depth.js?v=mx8qifh8"></script><script src="engine/arms.js?v=mx8qifh8"></script><script src="engine/marks.js?v=mx8qifh8"></script><script src="engine/heart.js?v=mx8qifh8"></script><script src="engine/ties.js?v=mx8qifh8"></script><script src="engine/bondev.js?v=mx8qifh8"></script><script src="engine/sect.js?v=mx8qifh8"></script><script src="data/orgforms.js?v=mx8qifh8"></script><script src="engine/orgs.js?v=mx8qifh8"></script><script src="engine/romance.js?v=mx8qifh8"></script><script src="engine/marry.js?v=mx8qifh8"></script><script src="engine/council.js?v=mx8qifh8"></script><script src="engine/grudge.js?v=mx8qifh8"></script><script src="engine/voice2.js?v=mx8qifh8"></script><script src="data/linebook1.js?v=mx8qifh8"></script><script src="data/linebook2.js?v=mx8qifh8"></script><script src="data/linebook3.js?v=mx8qifh8"></script><script src="data/linebook4.js?v=mx8qifh8"></script><script src="data/linebook5.js?v=mx8qifh8"></script><script src="data/linebook6.js?v=mx8qifh8"></script><script src="data/scenebook2.js?v=mx8qifh8"></script><script src="data/scenebook8.js?v=mx8qifh8"></script><script src="data/scenebook6.js?v=mx8qifh8"></script><script src="data/scenebook3.js?v=mx8qifh8"></script><script src="data/scenebook7.js?v=mx8qifh8"></script><script src="data/scenebook10.js?v=mx8qifh8"></script><script src="data/scenebook11.js?v=mx8qifh8"></script><script src="data/scenebook4.js?v=mx8qifh8"></script><script src="data/scenebook2x.js?v=mx8qifh8"></script><script src="data/scenebook1.js?v=mx8qifh8"></script><script src="data/scenebook3x.js?v=mx8qifh8"></script><script src="data/scenebook5.js?v=mx8qifh8"></script><script src="data/scenebook6x.js?v=mx8qifh8"></script><script src="data/scenebook8x.js?v=mx8qifh8"></script><script src="data/scenebook7x.js?v=mx8qifh8"></script><script src="data/scenebook10x.js?v=mx8qifh8"></script><script src="data/scenebook9.js?v=mx8qifh8"></script><script src="engine/speech.js?v=mx8qifh8"></script><script src="ui/core.js?v=mx8qifh8"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
 const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
@@ -612,72 +616,146 @@ function tBonds() { const P = P_(), ppl = L.bondsByDepth ? L.bondsByDepth(P) : b
   if (!ppl.length) return '<span class="mut">아직 깊은 인연이 없다.</span>';
   if (!L.ORG) return ppl.map(card).join('');
   return BOND_GROUPS.map(g => { const l = ppl.filter(b => L.ORG.groupOf(b) === g); return l.length ? `<div class="h5">${g} ${l.length}</div>` + l.map(card).join('') : ''; }).join(''); }
-// 몸 그림(2026-12-04 사용자: 무공 쪽에 신체 그림, 상·하단전, 혈맥, 외공, 나이, 내공 성질별 빛깔). 엔진에 있는 것만 그린다:
-// 단전·맥 = 드러난 맥 특성과 화경·현경 특성, 차오름 = 내공/단전 그릇, 빛깔 = 내공 성질(정순·탁함·마기·음양), 경맥 선 = 운용, 몸 = 나이·힘·외공
+// 몸 그림(2026-12-04 사용자: 신체 그림, 단전, 혈맥, 외공, 나이, 내공 성질별 빛깔 → 정적인 그림 말고 VFX처럼). 엔진에 있는 값만 그린다:
+// 단전·맥 = 드러난 맥 특성과 화경·현경 특성, 차오름 = 내공/단전 그릇, 빛깔 = 내공 성질(정순·탁함·마기·음양), 흐름 = 운용, 몸 = 나이·힘·외공
+// canvas 한 장에 빛 입자를 가산 합성으로 그린다. 화면이 다시 그려져도 입자 상태(BVFX)는 이어진다
 const BV_SEEN = (P, n) => P.traits.some(t => t.n === n && !L.isHidden(P, t));
 function bvColor(qt, pur) {
   // 마기가 짙을수록 검붉게, 정기가 깊을수록 희고 금빛으로, 음은 서리빛, 양은 불빛. 탁하면 잿빛이 섞인다
-  let c = qt.ma >= 60 ? [94, 15, 26] : qt.ma >= 30 ? [163, 35, 45] : qt.jeong >= 60 ? [232, 196, 92] : qt.yyv >= 60 ? [214, 84, 30] : qt.yyv >= 20 ? [217, 119, 43] : qt.yyv <= -60 ? [70, 130, 190] : qt.yyv <= -20 ? [96, 150, 196] : qt.jeong >= 30 ? [212, 165, 46] : [192, 138, 58];
+  let c = qt.ma >= 60 ? [200, 20, 40] : qt.ma >= 30 ? [220, 50, 60] : qt.jeong >= 60 ? [255, 224, 140] : qt.yyv >= 60 ? [255, 110, 40] : qt.yyv >= 20 ? [255, 150, 60] : qt.yyv <= -60 ? [110, 180, 255] : qt.yyv <= -20 ? [140, 200, 255] : qt.jeong >= 30 ? [255, 205, 90] : [240, 180, 90];
   const mud = Math.max(0, Math.min(1, (90 - (pur ?? 100)) / 50));
-  c = c.map((v, i) => Math.round(v * (1 - mud * .6) + [120, 112, 100][i] * mud * .6));
-  return `rgb(${c.join(',')})`;
+  return c.map((v, i) => Math.round(v * (1 - mud * .55) + [130, 122, 110][i] * mud * .55));
+}
+const BV_BODY = ['M92 68 L92 76 Q72 80 64 92 Q56 108 60 130 L64 172 Q100 184 136 172 L140 130 Q144 108 136 92 Q128 80 108 76 L108 68 Z', 'M64 96 Q48 140 66 178 Q84 186 100 182 Q116 186 134 178 Q152 140 136 96', 'M30 206 Q60 176 100 186 Q140 176 170 206 Q176 222 158 226 L42 226 Q24 222 30 206 Z'];
+const BVFX = { st: null, parts: [], raf: 0, sprites: {}, last: 0 };
+const bvQ = (a, c, b, n) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; });
+function bvState(P) {
+  const qt = L.qiText(P), eq = (P.qi || 0) * (P.pur ?? 100) / 100, seen = n => BV_SEEN(P, n);
+  const age = P.flags.rejuv ? Math.min(P.age, 30) : P.age, kid = age < 12, teen = age < 16;
+  const bo = L._in && L._in.baseOf, mus = bo ? Math.max(0, Math.min(1, ((bo(P, '근력') + bo(P, '강골')) / 2 - 70) / 90)) : .3;
+  const ext = Math.max(0, ...P.arts.filter(a => a.def.k === '외공' && !a.lock).map(a => L.s12(a)));
+  const sx = (kid ? .86 : teen ? .94 : 1) * (1 + mus * .08 + (ext >= 6 ? .04 : 0)), sy = kid ? .84 : teen ? .93 : 1;
+  const T = ([x, y]) => [100 + (x - 100) * sx, 226 - (226 - y) * sy];
+  const vein = ['구음절맥', '구양절맥', '음양절맥', '삼음절맥', '단음절맥'].find(seen), sev = { 단음절맥: 1, 삼음절맥: 2 }[vein] || (vein ? 3 : 0);
+  const sanh = seen('삼화취정'), ogi = seen('오기조원');
+  const S = {
+    col: bvColor(qt, P.pur), qt, eq, fill: P.realm >= 7 ? 1 : Math.max(0, Math.min(1, eq / (P.capa || 1))), amt: Math.min(1, Math.log10(1 + eq) / 2.4), flow: Math.min(1, (P.flow || 0) / 100),
+    dark: qt.ma >= 30, holy: qt.jeong >= 60 && qt.ma < 30, ren: seen('임독양맥 타통') || seen('임독 자연타통'), sanh, ogi, ss: seen('생사현관 타통'),
+    god: seen('신맥'), evil: seen('사맥'), dual: seen('이중 단전'), broke: !!P.flags.crippled || seen('단전 기형'), crippled: !!P.flags.crippled,
+    capR: seen('기해(바다 같은 하단전)') ? 22 : seen('넓은 하단전') ? 19.5 : seen('좁은 하단전') ? 13 : 17,
+    top: sanh || seen('열린 상단전'), topShut: seen('막힌 상단전'), mid: sanh || ogi, heart: seen('굳센 심맥') ? 1.5 : seen('약한 심맥') ? .5 : 1,
+    vein, sev, kid, old: age >= 60, sx, sy, mus, ext, iron: seen('금강불괴') || seen('도검불침'),
+  };
+  S.Y = [T([100, kid ? 43 : 46])[1], T([100, 112])[1], T([100, 160])[1]];
+  // 경맥: 하단전에서 나가 양팔·몸통 양옆·다리로, 임맥은 위로
+  S.paths = [bvQ([100, 160], [80, 120], [72, 90], 12).concat(bvQ([72, 90], [52, 132], [66, 178], 16).slice(1)), bvQ([100, 160], [120, 120], [128, 90], 12).concat(bvQ([128, 90], [148, 132], [134, 178], 16).slice(1)),
+    bvQ([100, 160], [84, 130], [82, 88], 14), bvQ([100, 160], [116, 130], [118, 88], 14), bvQ([100, 160], [60, 180], [40, 208], 12), bvQ([100, 160], [140, 180], [160, 208], 12), bvQ([100, 160], [100, 100], [100, kid ? 30 : 32], 16)]
+    .map(p => p.map(T));
+  if (S.ren) S.paths.push(bvQ([100, 32], [124, 90], [100, 160], 16).map(T));
+  // 절맥 매듭: 어느 맥의 어디서 막히는지(한 군데·세 군데·아홉 군데)
+  const KN = [[0, .7], [1, .7], [2, .55], [3, .55], [4, .7], [5, .7], [6, .45], [0, .35], [1, .35]];
+  S.knots = KN.slice(0, [0, 1, 3, 9][sev]).map(([p, u], i) => ({ p, u, c: vein === '구양절맥' || (vein === '음양절맥' && i % 2) ? [255, 90, 40] : [120, 190, 255] }));
+  S.body = BV_BODY.map(d => new Path2D(d));
+  return S;
+}
+function bvSprite(c) {
+  const k = c.join(','); if (BVFX.sprites[k]) return BVFX.sprites[k];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, `rgba(255,255,255,1)`); g.addColorStop(.18, `rgba(${k},.95)`); g.addColorStop(.5, `rgba(${k},.28)`); g.addColorStop(1, `rgba(${k},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (BVFX.sprites[k] = cv);
+}
+const bvAt = (pts, u) => { const f = Math.max(0, Math.min(.9999, u)) * (pts.length - 1), i = Math.floor(f), r = f - i, a = pts[i], b = pts[i + 1]; return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]; };
+function bvDraw(cv, ts) {
+  const S = BVFX.st, dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 230, H = W * 250 / 230;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const x = cv.getContext('2d'), k = cv.width / 230, t = ts / 1000, dt = Math.min(.05, BVFX.last ? t - BVFX.last : .016); BVFX.last = t;
+  const [r, g, b] = S.col, C = (a) => `rgba(${r},${g},${b},${a})`, spr = bvSprite(S.col);
+  const glow = (px, py, s, a, sp) => { x.globalAlpha = Math.max(0, Math.min(1, a)); x.drawImage(sp || spr, px - s, py - s, s * 2, s * 2); };
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  const bg = x.createRadialGradient(cv.width / 2, cv.height * .62, 4, cv.width / 2, cv.height * .55, cv.width * .8);
+  bg.addColorStop(0, S.dark ? '#2a0e10' : '#2b2119'); bg.addColorStop(1, '#0b0806'); x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height);
+  x.setTransform(k, 0, 0, k, 0, 0);
+  // 마기: 검붉은 연기가 몸에서 피어오른다
+  if (S.dark) { x.globalCompositeOperation = 'source-over'; for (let i = 0; i < 14; i++) { const ph = (t * .12 + i / 14) % 1, sx0 = 100 + Math.sin(i * 7.3 + t * .6) * 38; const sg = x.createRadialGradient(sx0, 200 - ph * 190, 0, sx0, 200 - ph * 190, 18 + ph * 26); sg.addColorStop(0, `rgba(60,0,10,${.38 * (1 - ph)})`); sg.addColorStop(1, 'rgba(60,0,10,0)'); x.fillStyle = sg; x.fillRect(0, 0, 230, 250); } }
+  x.globalCompositeOperation = 'lighter';
+  // 정기: 등 뒤로 도는 금빛 서광
+  if (S.holy) { x.save(); x.translate(100, S.Y[0] + 40); x.rotate(t * .08); for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); const lg = x.createLinearGradient(0, 0, 0, -120); lg.addColorStop(0, C(.16)); lg.addColorStop(1, C(0)); x.fillStyle = lg; x.beginPath(); x.moveTo(-3, 0); x.lineTo(-10, -120); x.lineTo(10, -120); x.lineTo(3, 0); x.fill(); } x.restore(); }
+  // 생사현관: 몸 둘레를 도는 빛의 테
+  if (S.ss) for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2 + t * .25; glow(100 + Math.cos(a) * 92, 135 + Math.sin(a) * 112, 4 + (i % 3), .35 + .25 * Math.sin(t * 2 + i)); }
+  // 몸: 먹빛 실루엣, 가장자리는 내공 빛(외공이 깊으면 구릿빛, 금강불괴면 금빛)
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.save(); x.translate(100, 226); x.scale(S.sx, S.sy); x.translate(-100, -226);
+  const rim = S.iron ? 'rgba(255,214,110,.95)' : S.ext >= 8 ? 'rgba(214,150,90,.85)' : C(.45 + S.amt * .4);
+  const bf = x.createLinearGradient(0, 30, 0, 226); bf.addColorStop(0, S.iron ? '#3a2f1a' : S.ext >= 6 ? '#2e2218' : '#1c1612'); bf.addColorStop(1, '#0f0c0a');
+  x.fillStyle = bf; x.strokeStyle = rim; x.lineWidth = .9 + S.mus * .8 + (S.ext >= 6 ? .5 : 0) + (S.iron ? .5 : 0); x.shadowColor = rim; x.shadowBlur = (4 + S.amt * 10 + (S.iron ? 6 : 0)) * k / 2;
+  const hy = S.kid ? 47 : 50, hr = S.kid ? 22 : 19;
+  x.beginPath(); x.arc(100, hy, hr, 0, Math.PI * 2); x.fill(); x.stroke();
+  for (const p of S.body) { x.fill(p); x.stroke(p); }
+  x.shadowBlur = 0; x.fillStyle = S.old ? '#cfc8bc' : '#000';
+  x.beginPath(); x.arc(100, S.kid ? 26 : 29, S.kid ? 6 : 5, 0, Math.PI * 2); x.fill();
+  if (S.old) { const bd = x.createLinearGradient(0, 60, 0, 94); bd.addColorStop(0, 'rgba(220,214,204,.55)'); bd.addColorStop(1, 'rgba(220,214,204,0)'); x.fillStyle = bd; x.beginPath(); x.moveTo(90, 60); x.quadraticCurveTo(92, 74, 96, 80); x.quadraticCurveTo(99, 90, 100, 94); x.quadraticCurveTo(101, 90, 104, 80); x.quadraticCurveTo(108, 74, 110, 60); x.quadraticCurveTo(100, 68, 90, 60); x.fill(); }
+  x.restore();
+  x.globalCompositeOperation = 'lighter';
+  // 경맥 선: 운용이 좋을수록 또렷하다. 신맥은 굵고 밝게, 사맥은 검보랏빛
+  const mc = S.evil ? [150, 60, 170] : S.col;
+  x.lineCap = 'round';
+  S.paths.forEach((pts, pi) => {
+    const kn = S.knots.find(q => q.p === pi), end = kn ? kn.u : 1;
+    x.strokeStyle = `rgba(${mc.join(',')},${(S.god ? .3 : .06) + S.flow * (S.god ? .3 : .22)})`; x.lineWidth = S.god ? 2.2 : 1; x.beginPath();
+    const n = Math.max(2, Math.round(end * (pts.length - 1))); for (let i = 0; i <= n; i++) { const q = bvAt(pts, i / (pts.length - 1)); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); } x.stroke();
+  });
+  // 흐르는 기운: 내공이 많을수록 입자가 많고, 운용이 좋을수록 빠르다. 막힌 맥에서는 멈춰 흩어진다
+  const want = S.eq < 1 ? 4 : Math.round(16 + S.amt * 150), P = BVFX.parts;
+  while (P.length < want) P.push({ p: Math.floor(Math.random() * S.paths.length), u: Math.random(), v: .5 + Math.random() });
+  P.length = Math.min(P.length, want);
+  const mspr = S.evil ? bvSprite(mc) : spr;
+  for (const q of P) {
+    if (q.p >= S.paths.length) q.p = 0;
+    const kn = S.knots.find(z => z.p === q.p), lim = kn ? kn.u : 1;
+    q.u += dt * (.05 + S.flow * .32) * q.v;
+    if (q.u >= lim) { if (kn) glow(...bvAt(S.paths[q.p], lim), 7, .5, bvSprite(kn.c)); q.u = 0; q.p = Math.floor(Math.random() * S.paths.length); q.v = .5 + Math.random(); }
+    const [px, py] = bvAt(S.paths[q.p], q.u), fade = Math.min(1, q.u * 8, (lim - q.u) * 8);
+    glow(px, py, (S.god ? 4.5 : 3.2) * (.7 + q.v * .4), (S.eq < 1 ? .25 : .75) * fade, mspr);
+  }
+  // 단전: 하단전은 찬 만큼 밝고, 둘레를 기운이 소용돌이친다
+  const [y1, y2, y3] = S.Y, pulse = .85 + .15 * Math.sin(t * 2.2);
+  if (S.eq >= 1) { glow(100, y3, (S.capR * 1.6 + S.amt * 18) * pulse, .35 + S.fill * .5); glow(100, y3, S.capR * (.35 + .45 * S.fill), .9); }
+  const vort = S.eq < 1 ? 3 : Math.round(8 + S.fill * 28);
+  for (let i = 0; i < vort; i++) { const ph = (t * (.25 + S.flow * .5) + i / vort) % 1, a = i * 2.399 + t * (1.2 + S.flow * 2.5), rr = S.capR * (1.5 - ph * 1.1); glow(100 + Math.cos(a) * rr, y3 + Math.sin(a) * rr * .42, 3 + (1 - ph) * 2, (S.eq < 1 ? .2 : .7) * Math.sin(ph * Math.PI)); }
+  if (S.broke) { x.strokeStyle = `rgba(255,60,50,${.5 + .4 * Math.sin(t * 9)})`; x.lineWidth = 1.2; x.beginPath(); x.moveTo(92, y3 - 12); x.lineTo(101, y3); x.lineTo(95, y3 + 8); x.lineTo(108, y3 + 15); x.stroke(); if (S.crippled) for (let i = 0; i < 6; i++) { const ph = (t * .5 + i / 6) % 1, a = i * 1.7; glow(100 + Math.cos(a) * ph * 40, y3 + Math.sin(a) * ph * 30, 3, .5 * (1 - ph)); } }
+  if (S.dual) glow(100, y3 + 24, 8 * pulse, .5);
+  // 중단전: 열리면 빛나고, 심맥이 굳세면 크게 뛴다
+  if (S.mid) { glow(100, y2, (12 + 6 * Math.max(0, Math.sin(t * 3.1))) * S.heart, .55); glow(100, y2, 4, .9); }
+  if (S.ogi) [[-12, -8], [12, -8], [-8, 12], [8, 12], [0, 0]].forEach(([dx, dy], i) => glow(100 + dx, y2 + dy, 4 + Math.sin(t * 2 + i) * 1.2, .7));
+  // 상단전과 삼화취정: 머리 위에 세 송이 불꽃
+  if (S.top) { glow(100, y1, 10 * pulse, .6); glow(100, y1, 3, .95); }
+  if (S.sanh) [84, 100, 116].forEach((fx, i) => { const fy = (S.kid ? 12 : 14) + (i === 1 ? -4 : 0); for (let j = 0; j < 4; j++) { const ph = (t * .9 + j / 4 + i * .3) % 1; glow(fx + Math.sin(t * 5 + j) * 1.5, fy - ph * 10, 5 * (1 - ph) + 1, .8 * (1 - ph)); } });
+  // 절맥 매듭: 얼음(푸른빛)·불(붉은빛)이 맺혀 떤다
+  for (const q of S.knots) { const [kx, ky] = bvAt(S.paths[q.p], q.u), fl = .6 + .4 * Math.sin(t * 7 + q.u * 20); glow(kx, ky, 8 * fl, .8, bvSprite(q.c)); x.strokeStyle = `rgba(${q.c.join(',')},${.6 * fl})`; x.lineWidth = .8; x.beginPath(); for (let j = 0; j < 4; j++) { const a = j * 1.57 + t * 3; x.moveTo(kx, ky); x.lineTo(kx + Math.cos(a) * 6, ky + Math.sin(a) * 6); } x.stroke(); }
+  // 이름표
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.font = '9.5px "Gowun Batang",serif'; x.textBaseline = 'middle';
+  [['상단전', y1, S.top, S.topShut], ['중단전', y2, S.mid], ['하단전', y3, S.eq >= 1]].forEach(([n, yy, on, shut]) => {
+    x.strokeStyle = 'rgba(200,180,150,.25)'; x.lineWidth = .6; x.beginPath(); x.moveTo(n === '하단전' ? 100 + S.capR + 3 : 110, yy); x.lineTo(156, yy); x.stroke();
+    x.fillStyle = on ? C(.95) : shut ? 'rgba(200,120,110,.8)' : 'rgba(200,185,160,.55)'; x.fillText(n + (shut ? ' ✕' : on ? '' : ' ·닫힘'), 159, yy);
+  });
+}
+function bvLoop(ts) {
+  BVFX.raf = 0;
+  const cv = document.querySelector('canvas.bvfx'); if (!cv || !BVFX.st) return;
+  bvDraw(cv, ts);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) BVFX.raf = requestAnimationFrame(bvLoop);
 }
 function bodyView(P) {
-  const qt = L.qiText(P), eq = (P.qi || 0) * (P.pur ?? 100) / 100, seen = n => BV_SEEN(P, n);
-  const open = P.realm >= 7, fill = open ? 1 : Math.max(0, Math.min(1, eq / (P.capa || 1))), broke = !!P.flags.crippled || seen('단전 기형');
-  const col = bvColor(qt, P.pur), dark = qt.ma >= 60, holy = qt.jeong >= 60 && qt.ma < 30;
-  const amt = Math.min(1, Math.log10(1 + eq) / 2.4), rG = 9 + amt * 22, flow = Math.min(1, (P.flow || 0) / 100);
-  const ren = seen('임독양맥 타통') || seen('임독 자연타통'), sanh = seen('삼화취정'), ogi = seen('오기조원'), ss = seen('생사현관 타통');
-  const vein = ['구음절맥', '구양절맥', '음양절맥', '삼음절맥', '단음절맥'].find(seen), sev = { 단음절맥: 1, 삼음절맥: 2 }[vein] || (vein ? 3 : 0);
-  const god = seen('신맥'), evil = seen('사맥'), dual = seen('이중 단전');
-  const capR = seen('기해(바다 같은 하단전)') ? 22 : seen('넓은 하단전') ? 19.5 : seen('좁은 하단전') ? 13 : 17;
-  const heartW = seen('굳센 심맥') ? 2.4 : seen('약한 심맥') ? .7 : 1.2, topOpen = sanh || seen('열린 상단전'), topShut = seen('막힌 상단전');
-  const mid = sanh || ogi;
-  // 몸: 나이(아이는 작고 머리가 크다, 노인은 흰 머리와 수염 — 반로환동이면 젊다), 힘·외공(어깨 너비와 윤곽, 구릿빛·금빛)
-  const age = P.flags.rejuv ? Math.min(P.age, 30) : P.age, kid = age < 12, teen = age < 16, old = age >= 60;
-  const bo = L._in && L._in.baseOf, mus = bo ? Math.max(0, Math.min(1, ((bo(P, '근력') + bo(P, '강골')) / 2 - 70) / 90)) : .3;
-  const ext = Math.max(0, ...P.arts.filter(a => a.def.k === '외공' && !a.lock).map(a => L.s12(a))), iron = seen('금강불괴') || seen('도검불침');
-  const skin = iron ? ['#f7e6a8', '#c9a24a'] : ext >= 8 ? ['#ecd2ac', '#b98a55'] : ext >= 4 ? ['#f1dfc2', '#d0b088'] : ['#f6ecd8', '#e2d0ad'];
-  const sx = (kid ? .86 : teen ? .94 : 1) * (1 + mus * .08 + (ext >= 6 ? .04 : 0)), sy = kid ? .84 : teen ? .93 : 1, headR = kid ? 22 : 19;
-  const stroke = 1.1 + mus * .9 + (ext >= 6 ? .5 : 0) + (iron ? .4 : 0);
-  const fy = y => +(226 - (226 - y) * sy).toFixed(1), Y1 = fy(kid ? 43 : 46), Y2 = fy(112), Y3 = fy(160);
-  const tip = (t, inner) => `<g data-tip="${esc(t)}">${inner}</g>`;
-  const dot = (cx, cy, on, r, t, lab, x) => tip(t, `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="${on ? 'url(#bvG)' : 'none'}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${on ? col : 'none'}" fill-opacity="${on ? .55 : 0}" stroke="${on ? col : '#9b8f7c'}" stroke-width="1.2" stroke-dasharray="${on ? '' : '2 3'}"/>${x ? `<path d="M${cx - 4} ${cy - 4}l8 8M${cx + 4} ${cy - 4}l-8 8" stroke="#7a5a3a" stroke-width="1.2"/>` : ''}<path d="M${cx + r + 2} ${cy}L150 ${cy}" stroke="#9b8f7c" stroke-width=".6"/><text x="154" y="${cy + 4}" class="bvl">${lab}</text>`);
-  // 경맥: 양팔·몸통 양옆·다리. 운용이 좋을수록 또렷하고, 신맥은 굵고 밝게, 사맥은 검보랏빛
-  const MER = ['M72 90 Q52 132 66 178', 'M128 90 Q148 132 134 178', 'M82 88 L78 172', 'M118 88 L122 172', 'M40 208 Q100 186 160 208', 'M86 92 Q100 100 114 92'];
-  const merC = evil ? '#5b2a5e' : col, merO = (god ? .55 : .12) + flow * (god ? .35 : .45), merW = god ? 2.2 : 1.1;
-  const knotN = [0, 1, 3, 9][sev], knotPts = [[66, 150], [134, 150], [79, 130], [121, 130], [58, 118], [142, 118], [100, 140], [60, 206], [140, 206]].slice(0, knotN);
-  const knotC = vein === '구양절맥' ? '#c4391d' : '#4f86b8', knot = ([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${vein === '음양절맥' ? (i % 2 ? '#c4391d' : '#4f86b8') : knotC}" stroke="#fff" stroke-width=".8"/>`;
-  const svg = `<svg viewBox="0 0 230 250" class="bvsvg${dark ? ' dark' : holy ? ' holy' : ''}" role="img" aria-label="몸 안의 기운">
-  <defs><linearGradient id="bvB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skin[0]}"/><stop offset="1" stop-color="${skin[1]}"/></linearGradient><radialGradient id="bvG"><stop offset="0" stop-color="${col}" stop-opacity=".6"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
-  <radialGradient id="bvM"><stop offset=".35" stop-color="#3a0a12" stop-opacity=".32"/><stop offset="1" stop-color="#3a0a12" stop-opacity="0"/></radialGradient><clipPath id="bvC"><circle cx="100" cy="${Y3}" r="${capR}"/></clipPath></defs>
-  ${holy ? `<ellipse cx="100" cy="128" rx="96" ry="116" fill="url(#bvG)" opacity=".35"/>` : ''}${dark ? `<ellipse class="bvsmoke" cx="100" cy="150" rx="92" ry="96" fill="url(#bvM)"/>` : ''}
-  ${ss ? `<ellipse cx="100" cy="135" rx="92" ry="112" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="6"/><ellipse cx="100" cy="135" rx="86" ry="106" fill="none" stroke="${col}" stroke-opacity=".35" stroke-dasharray="1 5"/>` : ''}
-  ${eq >= 1 ? `<circle class="bvpulse" style="transform-origin:100px ${Y3}px" cx="100" cy="${Y3}" r="${rG + 14}" fill="url(#bvG)"/>` : ''}
-  <g transform="translate(100 226) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-100 -226)">
-  <g class="bvbody" style="stroke-width:${stroke.toFixed(2)}${iron ? ';stroke:#8a6a1e' : ''}"><circle cx="100" cy="${kid ? 47 : 50}" r="${headR}"/><path d="M92 68 L92 76 Q72 80 64 92 Q56 108 60 130 L64 172 Q100 184 136 172 L140 130 Q144 108 136 92 Q128 80 108 76 L108 68"/>
-  <path d="M64 96 Q48 140 66 178 Q84 186 100 182 Q116 186 134 178 Q152 140 136 96"/>
-  <path d="M30 206 Q60 176 100 186 Q140 176 170 206 Q176 222 158 226 L42 226 Q24 222 30 206 Z"/></g>
-  <path d="M${kid ? '88 30 Q100 18 112 30' : '90 34 Q100 24 110 34'}" fill="${old ? '#d9d4cc' : '#2a2219'}" stroke="none"/><circle cx="100" cy="${kid ? 26 : 29}" r="${kid ? 6 : 5}" fill="${old ? '#d9d4cc' : '#2a2219'}"/>
-  ${old ? '<path d="M88 58 Q90 70 94 74 Q97 92 100 98 Q103 92 106 74 Q110 70 112 58 Q100 68 88 58Z" fill="#ece8e0" stroke="#a9a196" stroke-width=".8"/><path d="M92 63 Q100 60 108 63" stroke="#a9a196" stroke-width="1.2" fill="none"/>' : ''}
-  ${MER.map(d => `<path d="${d}" stroke="${merC}" stroke-opacity="${merO.toFixed(2)}" stroke-width="${merW}" fill="none" stroke-dasharray="${flow < .3 && !god ? '2 3' : ''}"/>`).join('')}
-  <path d="M100 ${kid ? 32 : 34} L100 158" stroke="${col}" stroke-opacity="${(0.12 + flow * 0.6).toFixed(2)}" stroke-width="${ren ? 2.6 : 1.2}" stroke-dasharray="${ren ? '' : '3 4'}" fill="none"/>
-  ${ren ? `<path d="M100 158 Q124 140 120 100 Q118 60 100 32" stroke="${col}" stroke-opacity=".45" stroke-width="1.6" fill="none"/>` : ''}
-  ${sanh ? [84, 100, 116].map((x, i) => `<circle cx="${x}" cy="${i === 1 ? 14 : 18}" r="4" fill="${col}" opacity=".8"/>`).join('') : ''}
-  ${ogi ? [[88, 104], [112, 104], [92, 124], [108, 124], [100, 114]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${col}" opacity=".7"/>`).join('') : ''}
-  ${knotN ? tip(`${vein} — 맥이 ${sev >= 3 ? '아홉 군데' : sev === 2 ? '세 군데' : '한 군데'} 막혀 ${vein === '구양절맥' ? '불덩이' : vein === '음양절맥' ? '얼음과 불' : '얼음'}처럼 맺혀 있다`, knotPts.map(knot).join('')) : ''}
-  </g>
-  ${dot(100, Y1, topOpen, 6, topOpen ? (sanh ? '상단전 — 셋이 모였다(삼화취정)' : '상단전 — 처음부터 열려 있다') : topShut ? '상단전 — 막혀 있다' : '상단전 — 아직 닫혀 있다. 화경에 이르러 정·기·신이 모일 때 열린다', '상단전', topShut)}
-  ${tip(`중단전 — ${mid ? '기운이 머문다' : '아직 닫혀 있다'}${heartW > 2 ? ' · 심맥이 굳세다' : heartW < 1 ? ' · 심맥이 약하다' : ''}`, `<circle cx="100" cy="${Y2}" r="13" fill="${mid ? 'url(#bvG)' : 'none'}"/><circle cx="100" cy="${Y2}" r="7" fill="${mid ? col : 'none'}" fill-opacity="${mid ? .55 : 0}" stroke="${mid ? col : '#9b8f7c'}" stroke-width="${heartW}" stroke-dasharray="${mid ? '' : '2 3'}"/><path d="M109 ${Y2}L150 ${Y2}" stroke="#9b8f7c" stroke-width=".6"/><text x="154" y="${Y2 + 4}" class="bvl">중단전</text>`)}
-  ${tip('하단전 — ' + L.qiWords(P) + (capR > 17 ? ' · 그릇이 넓다' : capR < 17 ? ' · 그릇이 좁다' : ''), `<${broke ? 'ellipse rx="' + (capR + 2) + '" ry="' + (capR - 3) + '"' : 'circle r="' + capR + '"'} cx="100" cy="${Y3}" fill="#fffaf0" stroke="${broke ? '#a3232d' : col}" stroke-width="1.6" stroke-dasharray="${broke ? '4 3' : ''}"/>
-  <rect x="${100 - capR}" y="${(Y3 + capR - 2 * capR * fill).toFixed(1)}" width="${2 * capR}" height="${(2 * capR * fill).toFixed(1)}" fill="${col}" fill-opacity=".72" clip-path="url(#bvC)"/>
-  ${P.flags.crippled ? `<path transform="translate(0 ${Y3 - 160})" d="M92 148 L101 160 L95 168 L108 175" stroke="#a3232d" stroke-width="1.5" fill="none"/>` : ''}<path d="M${100 + capR + 2} ${Y3}L150 ${Y3}" stroke="#9b8f7c" stroke-width=".6"/><text x="154" y="${Y3 + 4}" class="bvl">하단전</text>`)}
-  ${dual ? tip('이중 단전 — 두 심법을 따로 쌓는다', `<circle cx="100" cy="${fy(186)}" r="7" fill="${col}" fill-opacity=".35" stroke="${col}"/>`) : ''}
-  </svg>`;
+  const S = BVFX.st = bvState(P), qt = S.qt; if (!BVFX.raf) BVFX.raf = requestAnimationFrame(bvLoop);
+  const hot = (x0, y0, w, h, t) => `<i class="bvhot" style="left:${x0 / 2.3}%;top:${y0 / 2.5}%;width:${w / 2.3}%;height:${h / 2.5}%" data-tip="${esc(t)}"></i>`;
   const row = (k, v) => `<span>${k}</span><b>${v}</b>`;
-  const merWord = vein ? `${vein} — 막힌 맥이 있다` : god ? '신맥 — 경맥이 넓고 곧다' : evil ? '사맥 — 마공 쪽으로 기운이 흐른다' : ss ? '생사현관이 뚫렸다' : ren ? '임독양맥이 뚫렸다' : '큰 맥은 아직 막혀 있다';
-  const extWord = iron ? '칼이 박히지 않는 몸' : ext >= 8 ? '외공이 깊이 배었다' : ext >= 4 ? '외공을 익히는 몸' : mus >= .6 ? '단단히 단련된 몸' : mus >= .3 ? '보통의 몸' : '여린 몸';
-  return `<div class="bodyv">${svg}<div class="kv bvk">${row('하단전', esc(P.flags.crippled ? '깨졌다 · ' : '') + L.qiWords(P))}${row('빛깔', `<i class="bvsw" style="background:${col}"></i>${esc(qt.yy)} · ${esc(qt.wx || '오행 미정')} · 마기 ${L.maWord(qt.ma)} · 정기 ${L.jeongWord(qt.jeong)}`)}${row('운용', L.flowWords(P))}${row('혈맥', esc(merWord))}${row('외공', esc(extWord))}</div></div>`;
+  const merWord = S.vein ? `${S.vein} — 막힌 맥이 있다` : S.god ? '신맥 — 경맥이 넓고 곧다' : S.evil ? '사맥 — 마공 쪽으로 기운이 흐른다' : S.ss ? '생사현관이 뚫렸다' : S.ren ? '임독양맥이 뚫렸다' : '큰 맥은 아직 막혀 있다';
+  const extWord = S.iron ? '칼이 박히지 않는 몸' : S.ext >= 8 ? '외공이 깊이 배었다' : S.ext >= 4 ? '외공을 익히는 몸' : S.mus >= .6 ? '단단히 단련된 몸' : S.mus >= .3 ? '보통의 몸' : '여린 몸';
+  return `<div class="bodyv"><div class="bvwrap"><canvas class="bvfx" role="img" aria-label="몸 안의 기운: ${esc(L.qiWords(P))}"></canvas>
+  ${hot(84, S.Y[0] - 14, 70, 28, S.top ? (S.sanh ? '상단전 — 셋이 모였다(삼화취정)' : '상단전 — 처음부터 열려 있다') : S.topShut ? '상단전 — 막혀 있다' : '상단전 — 아직 닫혀 있다. 화경에 이르러 정·기·신이 모일 때 열린다')}
+  ${hot(84, S.Y[1] - 14, 70, 28, `중단전 — ${S.mid ? '기운이 머문다' : '아직 닫혀 있다'}${S.heart > 1 ? ' · 심맥이 굳세다' : S.heart < 1 ? ' · 심맥이 약하다' : ''}`)}
+  ${hot(80, S.Y[2] - 20, 76, 40, '하단전 — ' + L.qiWords(P) + (S.capR > 17 ? ' · 그릇이 넓다' : S.capR < 17 ? ' · 그릇이 좁다' : ''))}
+  ${hot(30, 80, 46, 140, '경맥 — ' + merWord + ' · ' + L.flowWords(P))}</div>
+  <div class="kv bvk">${row('하단전', esc(S.crippled ? '깨졌다 · ' : '') + L.qiWords(P))}${row('빛깔', `<i class="bvsw" style="background:rgb(${S.col.join(',')})"></i>${esc(qt.yy)} · ${esc(qt.wx || '오행 미정')} · 마기 ${L.maWord(qt.ma)} · 정기 ${L.jeongWord(qt.jeong)}`)}${row('운용', L.flowWords(P))}${row('혈맥', esc(merWord))}${row('외공', esc(extWord))}</div></div>`;
 }
 function tArts() {
   const P = P_(), m = L.mainArt(P);

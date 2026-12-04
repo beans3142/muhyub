@@ -502,5 +502,5 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 ## 2026-12-04 몸 먼저, 몸 그림, 특성 칩
 - 열 살 전·소속 없는 아이에게 오는 `art:` 효과와 숙명 `teach:`는 무공 대신 몸 단련(`LIFE.D.kidBody`)이 되고, 가르침은 `P.flags.artLater`로 미뤄 열 살 넘어 `d:later` 칸에서 같은 사람이 준다(engine/life.js applyFx·storyFx, engine/depth.js artLaterSlot). 측정(scratch firstart.js 400생): 일반 아이 6~9세 첫 무공 23 → 1.
 - 무인 집안(origin.martial)·비소속 아이: 여섯 살 `d:kin` 「새벽 마당」 물음 → 일곱~아홉 해마다 단련 한 줄(겹치지 않음, flags.kinUsed) → 열 살 부모에게 삼류 무공. 붙잡혀 간 해(closed)에는 오지 않는다.
-- 무공 탭 `bodyView(P)`(index.html): 상·중·하단전, 내공 차오름(qi/capa), 빛깔(정기·마기·음양·탁함), 경맥(운용·신맥·사맥), 절맥 매듭, 임독·삼화취정·오기조원·생사현관, 나이(아이·노인), 힘·외공·금강불괴. 엔진 값만 그린다. 숨은 특성은 그리지 않는다(L.isHidden).
+- 무공 탭 `bodyView(P)`(index.html): canvas 빛 입자 VFX(BVFX 전역 상태, requestAnimationFrame, 가산 합성 lighter; 화면이 다시 그려져도 입자는 이어진다. prefers-reduced-motion이면 한 장만). 상·중·하단전, 내공 차오름(qi/capa), 빛깔(정기·마기·음양·탁함), 경맥(운용·신맥·사맥), 절맥 매듭, 임독·삼화취정·오기조원·생사현관, 나이(아이·노인), 힘·외공·금강불괴. 엔진 값만 그린다. 숨은 특성은 그리지 않는다(L.isHidden).
 - 특성 칩은 등급 글자(범·중…)를 빼고 테두리·빛으로 나눈다(.trc span.q0~q5).
