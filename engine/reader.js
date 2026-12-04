@@ -287,6 +287,35 @@ R.soft = function (P, h, npc) {
   return out.join('. ').replace(/([?!])\./g, '$1');
 };
 R.toAdn = toAdn;
+
+// ---------- 싸움 장면 안의 선택지 귀띔(scene.js) ----------
+// 같은 싸움 선택지도 매번 다른 말로, 수읽기·경험에 따라 단정하는 정도가 다르다
+const TIP = {
+  read: [['버릇이 보이면 한결 나을', '몇 합 지켜보면 틈이 보일', '흘려보내며 보면 수가 읽힐'], ['저 사람 버릇부터 알아내면 좋을']],
+  first: [['기습이 먹힐', '먼저 치면 기세를 잡을'], ['먼저 때리면 이길']],
+  men: [['머릿수로 누를 수 있을', '수하들과 에워싸면 쉬울'], ['다 같이 덤비면 이길']],
+  retreat: [['몸을 빼면 체면이 깎일', '물러나면 뒷말이 남을', '지금 빠지면 겁쟁이 소리를 들을'], ['도망치면 놀림받을']],
+  pushUp: [['이 기세면 끝낼 수 있을', '밀어붙이면 무너질', '한 번 더 몰면 끝날'], ['계속 때리면 이길']],
+  pushDn: [['밀리는 중에 몰아치면 크게 다칠', '무리하게 덤비면 칼을 맞을', '지금 덤비면 빈틈을 내줄'], ['덤비면 다칠']],
+  hold: [['크게 무너지지는 않을', '버티면 틈이 날', '숨을 고르면 버틸 수 있을'], ['버티면 괜찮을']],
+  allin: [['마음이 버텨 주면 뒤집을 수도 있을', '목숨을 걸면 판이 뒤집힐', '물러설 곳을 지우면 길이 열릴'], ['죽을힘을 다하면 될']],
+  killUp: [['들어가면 끝낼', '이 한 수면 끝날'], ['한 방이면 이길']],
+  killDn: [['뒤집을 길은 이것뿐일', '이 한 수에 걸어야 할'], ['이거 말고는 없을']],
+  parry: [['수를 읽어 내면 빈틈이 생길', '받아 흘리면 열린 데가 보일'], ['막으면 될']],
+  qi: [['내공으로는 밀리지 않을', '내력으로 맞받으면 버틸'], ['힘으로는 안 질']],
+};
+const TIP_TAIL = { killUp: ['빗나가면 크게 열린다', '빗나가면 내가 위험하다'], killDn: ['빗나가면 끝이다', '빗나가면 다시는 기회가 없다'] };
+R.tip = function (P, key) {
+  const L = R.lens(P); L._used = new Set();
+  const T = TIP[key]; if (!T) return '';
+  const simple = L.dim || L.kid;
+  const sh = LIFE.D && LIFE.D.sharp ? LIFE.D.sharp(P) : 100;
+  let k = clamp((Math.max(sh, I().baseOf(P, '수읽기')) - 50) / 90 + (L.vet ? 0.1 : 0) + (L.warrior ? 0.08 : 0) + (P.R() - 0.5) * 0.15, 0.2, 0.92);
+  if (simple) k = Math.min(k, 0.4);
+  let t = R.hedge(P, pk(P, T[simple ? 1 : 0]), k, L, true);
+  if (TIP_TAIL[key] && !simple) t += '. ' + pk(P, TIP_TAIL[key]);
+  return t;
+};
 R.band = band;
 R.pk = pk;
 })(typeof window !== 'undefined' ? window : globalThis);
