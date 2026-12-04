@@ -12,7 +12,10 @@ const MORE = { E07: 'civ', E08: 'civ', D01: 'mart', D02: 'mart', D03: 'mart', D0
 // G: 버린 경국지색 초안을 NPC로 쓴 그림(art/roster_npcb.json). [부류, 형편, 우두머리, 원로]
 const BEAUTY_NPC = { G01: ['geo'], G02: ['geo'], G03: ['civ', 2], G04: ['merchant'], G05: ['artist', null, true], G06: ['artist'], G07: ['demon', null, false, true],
   G08: ['black'], G09: ['black', null, true], G10: ['black', null, true], G11: ['merchant'], G12: ['farm'], G13: ['court'] };
+// 따로 정한 그림: 거지 아이는 개방 무인이 아니라 가난한 평민 아이(ui/core.js에서 그냥 거지는 평민 부류)
+const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 } };
 function clsOf(id) {
+  if (CLS_FIX[id]) return CLS_FIX[id];
   const base = id.replace(/(_s\d)?(_\d)?$/, '').replace(/_s\d$/, '');
   let m;
   if (/^[NM]\d/.test(id) || /^P_/.test(id)) return null;
@@ -36,8 +39,8 @@ for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).s
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
     const age = row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
     if (!Number.isFinite(age) || age <= 0 || !['male','female'].includes(row.sex)) continue;
-    const c = clsOf(row.id), desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
-    meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(row.pal ? { pal: row.pal } : {}), ...(c ? Object.fromEntries(Object.entries(c).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}) };
+    const c = clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
+    meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}) };
   }
 }
 fs.writeFileSync(path.join(dir, 'portrait_meta.js'), '// tools/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.\nwindow.PORTRAIT_META = ' + JSON.stringify(meta, null, 1) + ';\n');

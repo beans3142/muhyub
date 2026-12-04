@@ -458,14 +458,17 @@ function fitFace(n, P, cand) {
     if (m.lead) s += 15;
     if (m.elder && elder) s += 10;
     if (m.wb != null && wb != null) s -= 6 * Math.abs(m.wb - wb);
-    if (mood && m.mood) s += m.mood === mood ? 4 : (mood === 'warm' && m.mood === 'cold') || (mood === 'cold' && m.mood === 'warm') ? -3 : 0;
+    // 성격이 맞는 그림의 덤은 동점 폭(2) 안: 맞는 그림 하나가 독식하거나, 표시 없는 그림만 남던 문제
+    if (mood && m.mood) s += m.mood === mood ? 1 : (mood === 'warm' && m.mood === 'cold') || (mood === 'cold' && m.mood === 'warm') ? -3 : 0;
     if (s <= 0) continue;
     if (s > best) best = s;
     list.push([k, s]);
   }
   list = list.filter(x => x[1] >= best - 2).map(x => x[0]).sort();
   // 역할 규칙이 고른 그림이 맞으면 그것(같은 그림의 얼굴 판 고르기는 variant가 한다)
-  const pick = list.length ? list[hashStr((n.name || role) + '|fit') % list.length] : null;
+  // FNV 해시의 낮은 비트는 이름 글자에 묶여 있어(아이 형편 %2와 같이 움직임) 섞은 뒤 고른다. 안 섞으면 동무 그림 일부가 전혀 안 나왔다
+  const hv = hashStr((n.name || role) + '|fit'), hm = Math.imul(hv ^ (hv >>> 16), 0x45d9f3b) >>> 0;
+  const pick = list.length ? list[((hm ^ (hm >>> 13)) >>> 0) % list.length] : null;
   // 뽑힌 그림이 역할 규칙의 그림이면 그 규칙이 붙인 꼬리(옷 색 등)를 그대로 둔다
   const out = !pick ? null : c0 && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') ? cand : pick;
   fitCache.set(key, out);

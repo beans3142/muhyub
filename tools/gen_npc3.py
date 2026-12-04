@@ -31,6 +31,8 @@ STYLE = ('Art style: modern Korean action webtoon (murim genre) digital coloring
 PLAIN = ('This is an ordinary background character, NOT a protagonist and NOT a beauty: an everyday, plain, unglamorous face '
          'with the specific irregular features described, normal proportions, no idealized pretty or handsome face, no makeup, '
          'no sparkling eyes. ')
+NICE = ('This is a background NPC, not a protagonist, but good-looking: an attractive, pleasant face with balanced features, clear skin and lively eyes, '
+        'natural and not glamorous, no heavy makeup; a distinct individual with the specific features and body type described, not a generic pretty face. ')
 SAGE_TS = ('This is not a protagonist and not a beauty: no makeup and no idealized pretty face, but also NOT an old person: an immortal-like great master whose face and body stay young and powerful while the hair is white. ')
 SAGE = ('This is not a protagonist and not a beauty: no idealized pretty face and no makeup, but a dignified, powerful old master. ')
 KEY = ('IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) '
@@ -107,6 +109,13 @@ FACES = [
     ('g2', 'f', 25, 'a woman, 25: stocky and strong, a square freckled face, a broken nose, short cropped hair tied back; blunt confident look, hands on the sword pommel'),
     ('g2', 'f', 31, 'a woman, 31: lean and tall, a long angular face, hollow cheeks, a mole under one eye, hair in a tight low bun; cool watchful eyes, arms folded'),
     ('g1', 'f', 41, 'a woman, 41: medium build, a round face with laugh lines, a slightly crooked jaw, greying hair in a practical bun with a wooden pin; brisk warm look, one hand raised giving instructions'),
+    # good-looking faces and more children (user, 2026-12-04: too few children, all faces ugly, vary the body types)
+    ('k', 'm', 10, 'NICE: a cute boy of 10: small and lively, a round bright face, big curious eyes, a little snub nose, hair in a small topknot with a cloth tie; cheerful grin, holding the practice sword proudly'),
+    ('k', 'f', 13, 'NICE: a pretty girl of 13: slim and quick, an oval face, large clear eyes, a small mole under one eye, hair in two neat buns with ribbons; confident little smile, practice sword on her shoulder'),
+    ('g3', 'f', 18, 'NICE: a pretty girl of 18: petite and slim, a soft round face, big bright eyes, rosy cheeks, long hair in a high ponytail with a cloth band; cheerful eager smile, sword held in front with both hands'),
+    ('g2', 'f', 24, 'NICE: an attractive woman of 24: tall and athletic with long legs and strong shoulders, a sharp oval face, clear almond eyes, straight brows, long black hair tied high; cool confident look, one hand on the sword hilt'),
+    ('g3', 'm', 20, 'NICE: a good-looking young man of 20: tall and lean, a clean-cut face, bright clear eyes, straight nose, neat topknot with a few loose strands; friendly easy smile, sword resting on the shoulder'),
+    ('g2', 'm', 27, 'NICE: a handsome man of 27: broad-shouldered and muscular, a strong square jaw, warm steady eyes, thick brows, hair in a topknot; calm reliable look, arms folded'),
 ]
 
 
@@ -117,13 +126,13 @@ def rows():
         seen[k] = seen.get(k, 0) + 1
         pid = f'K_sect_{k}' + (f'_{seen[k]}' if seen[k] > 1 else '')
         role, outfit = OUTFIT[tier]
-        prompt = (HEAD + STYLE + (SAGE_TS if tier == 'ts' else SAGE if tier == 'el' else PLAIN) + f'Character ({"a woman" if sex == "f" else "a man"}): {role}; {face}. Outfit: {outfit}. '
+        prompt = (HEAD + STYLE + (SAGE_TS if tier == 'ts' else SAGE if tier == 'el' else NICE if face.startswith('NICE: ') else PLAIN) + f'Character ({("a girl" if sex == "f" else "a boy") if age < 16 else ("a woman" if sex == "f" else "a man")}): {role}; {face.removeprefix("NICE: ")}. Outfit: {outfit}. '
                   'Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. ' + KEY)
         out.append({'id': pid, 'ko': f'정파 문파 {TIER_KO[tier]} {"여" if sex == "f" else "남"}' + (f' 얼굴{seen[k]}' if seen[k] > 1 else '') + ' · 키 색 무복(문파 색으로 칠함)',
                     'age': age, 'sex': 'female' if sex == 'f' else 'male', 'tier': tier, 'prompt': prompt})
     for pid, sex, age, ko, desc, *pal in JOBS:
         row = {'id': pid, 'ko': ko, 'age': age, 'sex': 'female' if sex == 'f' else 'male',
-               'prompt': HEAD + STYLE + PLAIN + f'Character ({("a girl" if sex == "f" else "a boy") if age < 16 else ("a woman" if sex == "f" else "a man")}): {desc}.' + (' ' + KEY_JOB if pal else '')}
+               'prompt': HEAD + STYLE + (NICE if desc.startswith('NICE: ') else PLAIN) + f'Character ({("a girl" if sex == "f" else "a boy") if age < 16 else ("a woman" if sex == "f" else "a man")}): {desc.removeprefix("NICE: ")}.' + (' ' + KEY_JOB if pal else '')}
         if pal:
             row['pal'] = pal[0]
         out.append(row)
@@ -205,6 +214,27 @@ JOBS = [
     ('C04_n2', 'm', 34, '세가 호위무사 남 청년', 'a guard warrior serving a martial clan family (세가 호위무사), 34: broad and solid, a square expressionless face, a flat nose, a short beard, hair in a tight topknot; a dark grey fitted martial uniform with a small clan emblem on the shoulder, a leather belt, leather bracers, boots, a long saber at the hip, standing at guard with one hand on the hilt, blank stern look'),
     ('C04_n3', 'f', 22, '세가 여식 무사 청년', 'a young woman of a martial clan family who trains as a fighter, 22: tall and athletic, a long plain face, a strong nose, thick straight eyebrows, a small mole by the mouth, hair in a high bun with a silver pin; a fitted wine-red silk martial robe with the clan emblem small on the chest, a black sash, wrist guards, boots, a slender sword at the hip, proud serious look'),
     ('C04_n4', 'm', 46, '세가 중년 무사 남', 'a middle-aged warrior of a martial clan family who commands its guards, 46: tall and heavy-shouldered, a long rugged face, a scar on the forehead, a neat black beard streaked with grey, hair in a topknot with a silver crown; a dark navy brocade martial robe with the clan emblem on the chest, a broad black sash with a jade token, leather bracers, boots, a heavy sword at the hip, stern look'),
+    # children of both sexes at more ages and kinds, and good-looking adults with varied builds (user, 2026-12-04)
+    ('A01_n1', 'm', 8, '가난한 집 사내아이', 'NICE: a cute poor village boy of 8: skinny with scabbed knees, a round sunburnt face, big eyes, a missing front tooth, hair in a tiny tuft; a patched short tunic, short trousers, barefoot, holding a frog in cupped hands, delighted grin', 'civ'),
+    ('A04_n1', 'f', 8, '가난한 집 계집아이', 'NICE: a cute poor village girl of 8: small and thin, a round face with freckles, big shy eyes, hair in two short pigtails tied with straw; a patched short jacket and skirt, barefoot, carrying a small basket of greens, shy smile', 'civ'),
+    ('A05_n1', 'f', 5, '평민 집 어린 계집아이', 'NICE: a cute little girl of 5: chubby cheeks, big round eyes, a tiny topknot with a red string, a little runny nose; a padded short jacket and trousers, cloth shoes, hugging a straw doll, curious look', 'civ'),
+    ('A02_n1', 'm', 9, '평민 집 사내아이', 'NICE: a cute boy of 9: chubby and sturdy, a round cheerful face, rosy cheeks, hair in two small tufts; a short jacket with a sash, trousers, cloth shoes, a wooden toy sword in hand, proud pose', 'civ'),
+    ('E04_n1', 'f', 13, '골목 계집아이·소매치기 소녀', 'NICE: a pretty street girl of 13 who picks pockets: wiry and quick, a sharp little face, bright clever eyes, a smudge on the cheek, messy hair tied in a short ponytail; an oversized ragged tunic with rolled sleeves, short trousers, bare dirty feet, tossing a stolen coin purse, sly grin', 'civ'),
+    ('D14_n1', 'f', 12, '심부름꾼 계집아이', 'NICE: a cute errand girl of a shop or inn, 12: slim, a round eager face, big eyes, hair in two buns with cloth ties; a short cloth jacket with a sash and an apron, trousers tied at the ankle, straw sandals, a covered food basket in both hands, hurrying with a smile', 'civ'),
+    ('C03_n1', 'm', 11, '거지 사내아이', 'NICE: a beggar boy of 11: very thin, a dirty but bright face, big clever eyes, wild uncombed hair; a ragged patched tunic far too big, a rope belt, bare feet, a chipped bowl and a short stick, cheeky grin', 'civ'),
+    ('C03_n2', 'f', 10, '거지 계집아이', 'NICE: a beggar girl of 10: small and thin, a dirty face with big sad eyes, tangled hair tied with a rag; a ragged patched dress too big for her, bare feet, holding a chipped bowl in both hands', 'civ'),
+    ('C16_n1', 'f', 14, '어린 살수 소녀', 'NICE: a girl of 14 trained as an assassin: slight and pale, a pretty but expressionless face, cold clear eyes, short black bob hair; a fitted dark grey-black night outfit, a black cloth mask pulled down under the chin, wrapped forearms and shins, soft dark shoes, two thin daggers held low'),
+    ('C04_n5', 'm', 13, '세가 도련님 소년', 'NICE: a young master of a martial clan family, 13: slim and neat, a handsome proud little face, bright sharp eyes, hair in a topknot with a small silver ring; a fine dark-teal silk robe with the clan emblem small on the chest, a black sash with a jade pendant, boots, a short fine sword, haughty chin up'),
+    ('C04_n6', 'f', 12, '세가 아가씨 소녀', 'NICE: a young lady of a martial clan family, 12: slender, a pretty delicate face, large clear eyes, long hair half tied with silver pins and ribbons; a fine pale-rose silk robe with embroidered sleeves, a sash with a jade pendant, embroidered shoes, holding a folding fan, prim smile'),
+    ('B13_n1', 'f', 23, '주막 딸·주모 처녀', 'NICE: a pretty young woman who works at her family inn, 23: curvy and full-figured, a round warm face, bright laughing eyes, rosy cheeks, hair in a loose bun with a wooden pin; a short cloth jacket with sleeves rolled, a long skirt and an apron, carrying a wine jar on her hip, warm smile', 'civ'),
+    ('B27_n1', 'f', 20, '약방 딸', 'NICE: a pretty young woman of a herbal medicine shop, 20: slender and small, a gentle oval face, calm clear eyes, long hair in a single braid; a long plain robe with a sash and an apron, a small herb basket and a mortar in her hands, gentle smile', 'civ'),
+    ('B02_n1', 'f', 19, '농가 처녀', 'NICE: a pretty farm girl of 19: sturdy and healthy with strong arms, a round sun-kissed face, bright eyes, dimples, hair braided and pinned under a kerchief; a short cloth jacket with sleeves tied back, a long skirt hitched up, carrying a bundle of rice sheaves, bright smile', 'civ'),
+    ('B12_n1', 'f', 38, '상인 아낙 중년', 'NICE: an attractive middle-aged merchant woman, 38: plump and shapely, a round handsome face, sharp lively eyes, a beauty mark by the mouth, hair in a neat bun with a silver pin; a cloth jacket and long skirt, an apron with pockets, an abacus in one hand, knowing smile', 'civ'),
+    ('C07_n6', 'f', 21, '여무인 청년', 'NICE: an attractive young woman martial artist, 21: tall and slender with long legs, a sharp pretty face, clear determined eyes, long hair in a high ponytail; a fitted short martial tunic, a cloth sash, wrist guards, trousers tucked into boots, a long sword at the hip, cool confident look', 'civ'),
+    ('C07_n7', 'm', 27, '낭인 미남', 'NICE: a handsome wandering swordsman, 27: tall and muscular, a rugged good-looking face, light stubble, warm lazy eyes, long hair loosely tied back; a faded travel robe open at the chest, a cloth sash, wrapped shins, boots, a bamboo hat on his back, a sword over the shoulder, easy smile', 'civ'),
+    ('C13_n6', 'f', 23, '흑도 여인', 'NICE: an attractive young woman of a black-path gang, 23: curvy and shapely, a sharp pretty face, sly narrow eyes, red lips with a smirk, long hair in a loose high tail; a fitted short jacket with rolled sleeves, a cloth sash with throwing knives, trousers tucked into boots, a dagger twirling in one hand', 'civ'),
+    ('C04_n7', 'm', 23, '세가 공자', 'NICE: a handsome young master of a martial clan family, 23: tall and slim, a refined face, cool sharp eyes, straight nose, hair in a topknot with a silver crown; a fine dark-navy silk martial robe with the clan emblem on the chest, a black sash with a jade token, boots, a fine sword at the hip, proud composed look'),
+    ('B11_n1', 'm', 25, '젊은 상인 미남', 'NICE: a good-looking young merchant, 25: slim, a friendly handsome face, smiling eyes, neat hair under a merchant cap; a long cloth robe with a vest over it, a cloth sash with a coin purse, a ledger and an abacus in his hands, charming smile', 'civ'),
     # the first 태상장로 drafts read as ordinary frail old villagers (user, 2026-12-04): used for 고향 노인·이웃 노인
     ('E07', 'm', 82, '마을 노인 남 노년', 'a frail old village man, 82: bald and stooped, a long deeply wrinkled face, a long thin white beard, drooping white eyebrows; a long plain robe with a sash, straw sandals, leaning on a crooked wooden cane', 'civ'),
     ('E08', 'f', 80, '마을 노파 여 노년', 'a frail old village woman, 80: small and bent, a round wrinkled smiling face, white hair in a loose bun; a long plain robe with a sash, straw sandals, leaning on a crooked wooden cane', 'civ'),
