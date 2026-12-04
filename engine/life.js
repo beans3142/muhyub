@@ -1902,7 +1902,7 @@ function sagaStart(P) {
   for (const [key, c] of Object.entries(def.cast)) {
     const sex = c.opposite ? (P.sex === 'm' ? 'f' : 'm') : c.sex;
     const n = makeNpc(P, c.role, [0, 0], { band: c.band, sex });
-    n.age = c.mirror || c.follow ? 0 : 25 + Math.floor(P.R() * 20); n.saga = true; n.sagaKey = key; n.home = P.home;
+    n.age = c.mirror || c.follow ? 0 : c.peer ? Math.max(0, P.age + Math.floor(P.R() * 3) - 1) : 25 + Math.floor(P.R() * 20); // 또래(등불 장수의 딸, 개울가 동무)는 내 나이 언저리(2026-12-04 QA: 열여덟 살 주인공의 소꿉 벗이 예순넷) n.saga = true; n.sagaKey = key; n.home = P.home;
     const fs = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.id === c.fac || (c.fac === 'righteous' ? f.t === '정' : c.fac === 'dark' ? f.t === '사' : c.fac === 'demon' ? f.lad === 'demon' : c.fac === 'clan' ? f.lad === 'clan' : false)));
     if (fs.length) { const f = pk(P, fs); n.fid = f.id; n.org = f.n; }
     S.cast[key] = n;
@@ -2271,8 +2271,12 @@ function* localCrisis(P, forced) {
 function* rescueYear(P) {
   const kin = familyOf(P).find(n => n.alive && n.captive); if (!kin || P.age < 12 || P.R() >= 0.3) return;
   const cap = kin.captive, f = facDef(cap.fid);
-  const i = yield { ask: '끌려간 식구의 소식', text: `${f.n}의 노역장에서 ${J(kin.name, '을를')} 보았다는 소식이 왔다.`, major: true, who: kin, options: [['몸값 30냥을 내고 데려온다', P.wealth >= 30 ? '거래가 깨질 수도 있다' : '돈이 모자라다'], ['잠입해 구한다', '실패하면 나포·죽음 위험'], ['준비하며 다음 기회를 기다린다', '']] };
-  if (i === 2 || (i === 0 && P.wealth < 30)) return;
+  // '기다린다'를 고르면 두 해는 같은 소식을 다시 묻지 않는다. 돈이 모자라면 몸값 길은 내놓지 않는다(2026-12-04 QA: 해마다 같은 물음, 고를 수 없는 몸값)
+  if (cap.waitY > P.year - 2) return;
+  const pay = P.wealth >= 30, opts = [pay && ['몸값 30냥을 내고 데려온다', '거래가 깨질 수도 있다'], ['잠입해 구한다', '실패하면 나포·죽음 위험'], ['준비하며 다음 기회를 기다린다', '']].filter(Boolean);
+  const i0 = yield { ask: '끌려간 식구의 소식', text: `${f.n}의 노역장에서 ${J(kin.name, '을를')} 보았다는 소식이 왔다.`, major: true, who: kin, options: opts };
+  const i = pay ? i0 : i0 + 1;
+  if (i === 2) { cap.waitY = P.year; return; }
   if (i === 0) P.wealth -= 30;
   if (check(P, i === 0 ? '풍모' : '지략', i === 0 ? 40 : 65).ok) { kin.captive = null; kin.home = P.place; kin.bond += 20; say(P, `${J(kin.name, '을를')} 되찾았다. 서로를 안고 한참 울었다.`, 'big'); }
   else { say(P, '거래가 틀어져 감시병들이 몰려왔다.', 'ng'); hurtMe(P, 1); if (i === 1 && P.R() < 0.25) { const foe = P.bonds.find(n => n.id === cap.foe); if (foe) yield* capture(P, f, foe); } }
@@ -2751,7 +2755,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   // 한집 식구는 찾아온 사람 맞듯 말하지 않는다(2026-12-03 QA: 열한 살 아이에게 어머니가 "왔느냐. 마침 차를 끓였다")
   const homeKin = npc && P.age < 18 && (npc.rels || []).some(r => ['아버지', '어머니', '형제자매', '사촌', '조부모'].includes(r));
   const tradeEv = t.src === '생업' || t.src === '생업관문'; // 생업 사건은 제 장면과 대사를 갖고 온다. 길손 인사("어디서 왔느냐", "길을 묻고 싶습니다")나 아는 사람 안부를 덧붙이지 않는다(2026-12-04 생업 세션 보고: 빌린 소 주인이 "나를 몰라보시오?")
-  const btalk = npc && !homeKin && !tradeEv && P.bonds.includes(npc) && (npc.rels || []).length && LIFE.bondTalk && !/"|“/.test(body0) && !/숨을 거두|숨이 끊|임종|위독|세상을 떠|상여|장례|빈소|조문|시신|주검|무릎을 꿇|돈을 빌리|빌리러 왔|빚쟁이/.test(body0) && P.R() < 0.8 ? LIFE.bondTalk(P, npc) : '';
+  const btalk = npc && !homeKin && !tradeEv && P.bonds.includes(npc) && (npc.rels || []).length && LIFE.bondTalk && !/"|“/.test(body0) && !/숨을 거두|숨이 끊|임종|위독|세상을 떠|상여|장례|빈소|조문|시신|주검|무릎을 꿇|돈을 빌리|빌리러 왔|빚쟁이|소식이 왔|소식이 들|소식을 들|편지가 왔|기별이 왔|부고/.test(body0) && P.R() < 0.8 ? LIFE.bondTalk(P, npc) : '';
   // 처음 보는 사람은 내 풍모·나이·재산·명성·특성을 보고 말한다(본문에 대사가 없을 때만)
   const mute = (npc && /상갓집|상주|유족/.test(npc.role || '')) || /상여|장례|상갓|조문|빈소|노인의 관|관이 무겁|복면|칼을 뽑|쓰러|피를 흘리|피투성이|물에 빠|습격|불이 났|목숨|엎어져|주먹부터|주먹다짐|숨을 거두|숨이 끊|죽었|세상을 떠|임종|시신|주검|앓아누|위독|혼절|끌려가|잡혀가|끌려간|잡혀간|행방|실종|방에 붙|방이 붙|수배|현상금|부고|소문이 돌|전해 들|담을 넘|그림자|훔쳐|도둑|휩쓸려|떠내려|살려 줘|숨어 있|몸을 숨|숨죽|엿듣|엿본|부러진|누워 있|선 자리|중매|피를 토|짓밟|칼자루에 손|칼자루를 쥐|노려보|시비를 걸|으름장|가로막|앞을 막|길을 막|멱살|행패|위협/.test(body0) || (npc && npc.age != null && npc.age < 6) || t.src === '세력'; // 내 세력 일(토벌·징발·원수의 침공)에 낯선 이의 길손 인사를 붙이지 않는다
   LIFE.DUEL_RE = LIFE.DUEL_RE || /결투|비무|겨루|대련|설욕|재대결|도전장|칼을 겨|칼끝을 겨|복수하러|원수라|원수를 갚/;
@@ -4698,7 +4702,7 @@ function* doAction(P, id) {
     sayA(`당대 천하제일인이라 불리는 「${n.epithet}」 ${n.name}에게 결투장을 보냈다. 소문이 먼저 강호를 돌았다.`);
     const r = yield* fightAsk(P, n, '천하제일인과의 결투', { forced: true });
     if (!P.alive) return;
-    if (r.win) { P.flags.tianxiaWin = true; addFame(P, 5000000); addAch(P, '천하제일인'); sayA(`「${n.epithet}」 ${J(n.name, '이가')} 칼을 거두고 고개를 숙였다. 오늘부터 천하제일인은 ${P.name}이다.`); P.events.push(`${P.age}세에 ${J(n.name, '을를')} 꺾고 천하제일인이 되었다`); }
+    if (r.win) { P.flags.tianxiaWin = true; addFame(P, 5000000); addAch(P, '천하제일인'); sayA(`「${n.epithet}」 ${J(n.name, '이가')} 칼을 거두고 고개를 숙였다. 오늘부터 천하제일인은 ${J(P.name, '이다')}.`); P.events.push(`${P.age}세에 ${J(n.name, '을를')} 꺾고 천하제일인이 되었다`); }
     else if (!r.retreat) { addFame(P, -100000); sayA(`${J(n.name, '은는')} 아직 넘을 수 없는 벽이었다. 다섯 해 뒤를 기약했다.`); }
   } else if (id === 'dojo') {
     // 14단계 2-5: 동네 무관의 관주는 이류, 성의 큰 무관이라야 일류다. 일류부터는 문파·세가의 당주급과 겨룬다
@@ -5320,9 +5324,11 @@ function* bondStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   if (F.length && P.R() < ((c.벗 || 0) ? 0.3 : 0.02)) {
     const f = pk(P, F); f.met = P.year; f.bond += 3 + Math.floor(P.R() * 5); know(P, f);
     if (f.lineY !== P.year) { f.lineY = P.year; const ft = LIFE.friendTalk && P.R() < 0.55 ? LIFE.friendTalk(P, f) : ''; /* 같은 벗과 한 해에 한 장면만 */ say(P, `${pk(P, P.age < 15 && f.age != null && f.age >= 18 ? [`${J(f.name, '이가')} 찾아와 강호 이야기를 들려주었다`, `${f.name}에게 초식 하나만 보여 달라고 졸랐다`, `${J(f.name, '이가')} 장에서 엿을 사 들고 왔다`] : P.age < 15 ? [`${J(f.name, '과와')} 해 질 때까지 냇가에서 놀았다`, `${J(f.name, '과와')} 뒷산에 올라 산딸기를 땄다`, `${J(f.name, '이가')} 몰래 찾아와 곶감을 나눠 먹었다`, `${J(f.name, '과와')} 공터에서 막대기로 칼싸움을 했다`] : [`${J(f.name, '과와')} 술잔을 기울였다`, `${J(f.name, '과와')} 함께 산을 올랐다`, `${J(f.name, '이가')} 찾아와 밤새 이야기를 나눴다`, `${J(f.name, '과와')} 비무로 손을 섞었다`])}.${ft ? ' ' + ft : ''}`, 'bond', P.month); }
-    if (f.rels.includes('벗') && !f.rels.includes('의형제') && f.bond >= 60) {
+    if (f.rels.includes('벗') && !f.rels.includes('의형제') && f.bond >= 60 && !(f.swornAskY > P.year - 2 * 2 ** Math.min(3, (f.swornAskN || 1) - 1))) { // '벗으로 남는다'면 두 해·네 해·여덟 해 뒤에야 다시 묻는다(2026-12-04 QA: 석 달 내리 물음)
+      f.swornAskY = P.year;
       const ch = yield { ask: '결의', text: `${J(f.name, '과와')} 의형제를 맺을까? 지금은 ${BOND_STAGE(f.bond)}다.`, month: P.month, options: [['결의형제를 맺는다', '생사를 함께한다'], ['벗으로 남는다', '']], who: f };
       if (ch === 0) { f.rels.push('의형제'); say(P, `${J(f.name, '과와')} 의형제를 맺었다.`, 'big', P.month); addAch(P, '결의형제'); }
+      else f.swornAskN = (f.swornAskN || 0) + 1;
     }
   }
   // 제자
