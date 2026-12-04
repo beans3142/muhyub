@@ -125,7 +125,7 @@ R.fight = function (P, p, per) {
   const q = R.seen(P, p, k, L);
   if (per.level === 'odd' && q > 0.4) return pk(P, ['방심할 수 없다', '기척이 묘하다. 방심할 수 없을 것 같다', '보이는 게 다가 아닌 것 같다']);
   if (L.dim || L.kid) return R.hedge(P, pk(P, bandOf(FT_DIM, q)), k, L);
-  const row = FT.find(x => q >= x[0]);
+  const row = FT.find(x => q >= x[0]) || FT[FT.length - 1];
   // 확신이 서면 단정, 아니면 말끝을 흐린다. 높은 경지는 기도(氣度)로 말한다
   if (band(k) >= 3 && P.R() < 0.55) return pk(P, row[2]);
   return R.hedge(P, pk(P, row[1]), k, L);
