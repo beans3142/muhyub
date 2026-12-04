@@ -504,4 +504,4 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 - 무인 집안(origin.martial)·비소속 아이: 여섯 살 `d:kin` 「새벽 마당」 물음 → 일곱~아홉 해마다 단련 한 줄(겹치지 않음, flags.kinUsed) → 열 살 부모에게 삼류 무공. 붙잡혀 간 해(closed)에는 오지 않는다.
 - 무공 탭 `bodyView(P)`(index.html): canvas 빛 입자 VFX(BVFX 전역 상태, requestAnimationFrame, 가산 합성 lighter; 화면이 다시 그려져도 입자는 이어진다. prefers-reduced-motion이면 한 장만). 상·중·하단전, 내공 차오름(qi/capa), 빛깔(정기·마기·음양·탁함), 경맥(운용·신맥·사맥), 절맥 매듭, 임독·삼화취정·오기조원·생사현관, 나이(아이·노인), 힘·외공·금강불괴. 엔진 값만 그린다. 숨은 특성은 그리지 않는다(L.isHidden).
 - 특성 칩은 등급 글자(범·중…)를 빼고 테두리·빛으로 나눈다(.trc span.q0~q5).
-- 2026-12-04 몸 그림 바탕은 웹툰 그림(art/med/{m,f}_{kid,young,adult,old}.webp, 개정 4 스타일, tools/med_gen.py로 Codex 생성). 위치표 MED_ANCHOR(index.html, tools/med_anchors.py로 측정)에 맞춰 소주천(미려·협척·옥침), 대주천, 혈도, 단전 소용돌이, 기 발출 오라(gates[4]), 강기 막(gates[5]), 마기 붉은 눈을 canvas로 겹친다. 무협 웹툰 운기조식 장면의 공통 연출만 쓴다.
+- 2026-12-04 몸 그림 바탕은 웹툰 그림(art/med/{m,f}_{kid,young,adult,old}.webp, 개정 4 스타일, tools/med_gen.py로 Codex 생성). 위치표 MED_ANCHOR(index.html, tools/med_anchors.py로 측정)에 맞춰(그림은 윤곽만 쓴다: 얼굴 없는 먹빛 실루엣 + 빛 테두리) 소주천(미려·협척·옥침), 대주천, 혈도, 단전 소용돌이, 기 발출 오라(gates[4]), 강기 막(gates[5]), 마기 붉은 눈을 canvas로 겹친다. 무협 웹툰 운기조식 장면의 공통 연출만 쓴다.
