@@ -1109,7 +1109,7 @@ for (const t of EVO_NEW) if (!G.TRAITS_LIFE.some(x => x.n === t.n)) G.TRAITS_LIF
 for (const [, [to]] of Object.entries(EVOLVE)) if (!G.TRAITS_LIFE.some(x => x.n === to)) { const d = defOf(to); if (d) G.TRAITS_LIFE.push(Object.assign({}, d, { id: 'evo_' + to, c: '후천', how: '거듭남' })); }
 function addT(P, n) {
   const d = (G.TRAITS_LIFE || []).find(t => t.n === n) || defOf(n); if (!d) return null;
-  const t = Object.assign({}, d); P.traits.push(t); if (D.traitOn) D.traitOn(P, t); (P.tst = P.tst || {})[n] = { lv: 1, xp: 0 }; return t;
+  const t = Object.assign({}, d); if (LIFE.traitClash) P.traits = P.traits.filter(x => !LIFE.traitClash([t], x)); P.traits.push(t); if (D.traitOn) D.traitOn(P, t); (P.tst = P.tst || {})[n] = { lv: 1, xp: 0 }; return t;
 }
 D.evolve = function (P) {
   const { say, J } = I();
