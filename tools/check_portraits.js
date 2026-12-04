@@ -172,3 +172,25 @@ console.log('portrait checks passed (240 age/sex/faction/wealth assignments + re
   }
 }
 console.log('background checks passed');
+
+// 한 사람은 한 생 동안 같은 그림이다(2026-12-04, 대화 중에 NPC 그림이 바뀌던 문제). 엔진은 사건 줄마다 이름·역할만 든 조각을 넘기기도 한다.
+// 같은 이름·같은 성별의 사람이 나이 단계와 변장이 그대로인데 그림이 바뀌면 실패. 처음에 나이를 몰랐던 사람(짐작한 나이가 틀린 경우)은 뺀다
+{
+  const LIFE = ctx.LIFE, face = runRaw('npcFace'), age = runRaw('npcAge'), resolve = runRaw('npcResolve'), stg = runRaw('faceStage');
+  let looks = 0; const bad = [];
+  for (let i = 0; i < 25; i++) {
+    const P = LIFE.create({ seed: 9000 + i * 7919, noWorld: true }); P.auto = true;
+    const gen = LIFE.run(P), seen = new Map(); let r = gen.next(), k = 0;
+    const look = n => {
+      if (!n || typeof n !== 'object' || !n.name) return;
+      const b = String(face(n, P) || '').split('~')[0], nr = resolve(n, P), s = stg(age(nr, P)), prev = seen.get(n.name); looks++;
+      if (prev && prev.known && prev.s === s && prev.dis === !!n.disguise && (prev.sex == null || nr.sex == null || prev.sex === nr.sex) && prev.b !== b) bad.push(`${n.name}(${n.role}) ${prev.b} -> ${b}`);
+      seen.set(n.name, { b, s, dis: !!n.disguise, sex: nr.sex, known: nr.age != null });
+    };
+    while (!r.done && k++ < 100000) { const v = r.value || {}; for (const n of [v.who, v.npc, ...(v.people || [])]) look(n); r = gen.next(v.ask && v.options ? Math.floor(P.R() * v.options.length) : undefined); }
+    for (const b of P.bonds || []) look(b);
+  }
+  assert.ok(looks > 1000, 'NPC를 충분히 봤다: ' + looks);
+  assert.deepEqual(bad, [], 'NPC 그림이 생 도중에 바뀌지 않는다');
+  console.log(`portrait stability passed (${looks} NPC looks in 25 lives)`);
+}

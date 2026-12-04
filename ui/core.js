@@ -450,7 +450,9 @@ function fitFace(n, P, cand) {
     if (w[m.cls] >= maxW - 10 && m0 && m.cls === m0.cls && !m.lead === !m0.lead && faceStage(m.age) === faceStage(m0.age) && (m.wb == null || m0.wb == null || m.wb === m0.wb)) s += 25;
     if (pref.has(k.replace(/_\d$/, ''))) s += 20;
     if (own) s += 30;
-    if (m.lead) s += boss ? 15 : -30;
+    // 우두머리 그림은 우두머리에게만(늙은 채주 그림이 강론하는 장로로 나오던 문제)
+    if (m.lead && !boss) continue;
+    if (m.lead) s += 15;
     if (m.elder && elder) s += 10;
     if (m.wb != null && wb != null) s -= 6 * Math.abs(m.wb - wb);
     if (mood && m.mood) s += m.mood === mood ? 4 : (mood === 'warm' && m.mood === 'cold') || (mood === 'cold' && m.mood === 'warm') ? -3 : 0;
@@ -469,7 +471,34 @@ function fitFace(n, P, cand) {
 // 때 묻은 옷: 하층민·산적·거지·갇힌 사람
 const DIRT_ROLE = /거지|구걸|동냥|굶주린|난민|유랑민|산적|녹림|졸개|왈패|포로|갇힌|옥에|도망|머슴|노비|짐꾼|소작/;
 const addDirt = (v, n) => !v || /~(e_poor|k_poor)/.test(v) || /^[NM]\d|^P_/.test(v) || !(DIRT_ROLE.test(n.role || '') || (!n.family && roleWb(n.role || '') === 0)) ? v : String(v).includes('~') ? v + '+d' : v + '~d';
+// 한 사람은 한 생 동안 한 그림이다(2026-12-04). 사건 줄마다 엔진이 넘기는 상대가 이름·역할만 든 조각일 때가 있어(성별·나이·경지 없음)
+// 줄마다 다른 그림이 나왔다. 이름으로 인연 목록의 온전한 사람을 찾아 빈 칸을 채우고, 한 번 고른 그림은 그 사람의 나이 단계·성별·변장이
+// 바뀌기 전까지 다시 쓴다
+const FACE_MEMO = new WeakMap();
+// 이름·역할만 든 조각이면 같은 이름의 인연(온전한 사람)으로 빈 칸을 채운다
+function npcResolve(n, P) {
+  if (!n || !n.name || !P || (n.sex != null && n.age != null)) return n;
+  // 같은 이름이 둘이면 역할까지 같은 사람을 먼저
+  const bs = (P.bonds || []).filter(x => x && x.name === n.name && x !== n), b = bs.find(x => x.role === n.role) || bs[0];
+  return b ? Object.assign({}, b, Object.fromEntries(Object.entries(n).filter(([, v]) => v != null))) : n;
+}
 function npcFace(n, P) {
+  if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
+  let memo = FACE_MEMO.get(P); if (!memo) FACE_MEMO.set(P, memo = new Map());
+  // 이미 본 사람의 조각이면 본 그림 그대로(같은 이름의 다른 인연으로 채우지 않는다)
+  if (n.sex == null && memo.has(n.name) && memo.get(n.name).dis === !!n.disguise) return memo.get(n.name).id;
+  n = npcResolve(n, P);
+  const m = memo.get(n.name), whole = n.sex != null, sex = roleSex(n).sex === 'f' ? 'f' : 'm', age = npcAge(n, P), st = faceStage(age), dis = !!n.disguise;
+  if (m && m.dis === dis) {
+    if (!whole || (!m.id && m.sex === sex && m.st === st)) return m.id;
+    // 고른 그림이 지금의 나이·성별에도 맞으면 그대로 쓴다(조각으로 먼저 본 사람도 여기서 굳는다). 나이 단계가 바뀌었거나 처음 짐작한 나이가 틀렸으면 다시 고른다
+    if (m.id && (/^[NM]\d/.test(m.id) || compatibleArt(artFile(m.id), age, sex))) { if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
+  }
+  const id = npcFaceOnce(n, P);
+  memo.set(n.name, { id, sex, st, dis, weak: !whole });
+  return id;
+}
+function npcFaceOnce(n, P) {
   n = withFid(roleSex(n), P);
   const id0 = npcFace0(n, P); if (!id0 || id0[0] === 'N' || id0[0] === 'M') return id0;
   const id = fitFace(n, P, id0); if (!id) return null;
