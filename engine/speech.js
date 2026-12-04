@@ -188,7 +188,7 @@ function render(a, reg) {
 }
 
 // ---------- 어미 읽기: 마지막 낱말 → {바탕, 갈래, 말투} ----------
-const restoreL = s => (LSTEM.has(setT(s, T_L)) ? setT(s, T_L) : s);
+const restoreL = s => (!Tof(s) && LSTEM.has(setT(s, T_L)) ? setT(s, T_L) : s); // 받침 있는 줄기(먹·않)는 ㄹ 탈락이 아니다(2026-12-04 QA: 먹느냐→머오)
 function deInf(x) {
   if (!x) return null;
   if (HINV[x.slice(-2)]) return x.slice(0, -2) + HINV[x.slice(-2)];

@@ -175,7 +175,7 @@ LOVE.year = function* (P) {
   const lv = lovers(P)[0];
   if (lv && r < 0.45) {
     const l = LOVER.filter(e => !e.need || e.need(P)); const e = pk(P, l); const c = e.pre ? e.pre(P, lv) : {};
-    yield* ask(P, e.t, e.s(P, lv, c), lv, e.o.map(o => Object.assign({}, o, { t: o.t.replace('정인', lv.name).replace('상대', c.r ? c.r.name : '상대'), go: function* (P2) { yield* o.go(P2, lv, c); } })));
+    yield* ask(P, e.t, e.s(P, lv, c), lv, e.o.map(o => Object.assign({}, o, { t: o.t.replace(/정인(을)?/, (a, p) => p ? J(lv.name, '을를') : lv.name).replace(/상대(를)?/, (a, p) => c.r ? (p ? J(c.r.name, '을를') : c.r.name) : a), go: function* (P2) { yield* o.go(P2, lv, c); } })));
     return;
   }
   const cr = crushes(P)[0];
