@@ -671,3 +671,39 @@
 | P_m3_2_civ | 주인공 남 풍모 상 · 평민 옷 ·  | 22 | 남 | 있음 |
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
+
+## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (4/29)
+
+원본 `art/roster_npc2.json`
+
+| id | 설명 | 나이 | 성별 | 그림 |
+|---|---|---|---|---|
+| K_sect_km | 문파 NPC 아이 제자 남 · 키 색 무복(세력 색으로 칠함) · a child disciple of an orthodox martial sect; a boy, 13 | 13 | 남 | 있음 |
+| K_sect_kf | 문파 NPC 아이 제자 여 · 키 색 무복(세력 색으로 칠함) · a child disciple of an orthodox martial sect; a girl, 13 | 13 | 여 | 있음 |
+| K_sect_0m | 문파 NPC 제자 남 · 키 색 무복(세력 색으로 칠함) · a disciple of an orthodox martial sect; a man, 20 | 20 | 남 | 없음 |
+| K_sect_0m_2 | 문파 NPC 제자 남 얼굴2 · 키 색 무복(세력 색으로 칠함) · a disciple of an orthodox martial sect; a man, 22 | 22 | 남 | 없음 |
+| K_sect_0m_3 | 문파 NPC 제자 남 얼굴3 · 키 색 무복(세력 색으로 칠함) · a disciple of an orthodox martial sect; a man, 21 | 21 | 남 | 없음 |
+| K_sect_0f | 문파 NPC 제자 여 · 키 색 무복(세력 색으로 칠함) · a disciple of an orthodox martial sect; a woman, 19 | 19 | 여 | 없음 |
+| K_sect_0f_2 | 문파 NPC 제자 여 얼굴2 · 키 색 무복(세력 색으로 칠함) · a disciple of an orthodox martial sect; a woman, 22 | 22 | 여 | 없음 |
+| K_sect_0f_3 | 문파 NPC 제자 여 얼굴3 · 키 색 무복(세력 색으로 칠함) · a disciple of an orthodox martial sect; a woman, 20 | 20 | 여 | 없음 |
+| K_sect_1m | 문파 NPC 고수·사범 남 · 키 색 무복(세력 색으로 칠함) · a senior disciple and instructor of an orthodox martial sect; a man, 42 | 42 | 남 | 없음 |
+| K_sect_1m_2 | 문파 NPC 고수·사범 남 얼굴2 · 키 색 무복(세력 색으로 칠함) · a senior disciple and instructor of an orthodox martial sect; a man, 44 | 44 | 남 | 없음 |
+| K_sect_1m_3 | 문파 NPC 고수·사범 남 얼굴3 · 키 색 무복(세력 색으로 칠함) · a senior disciple and instructor of an orthodox martial sect; a man, 40 | 40 | 남 | 없음 |
+| K_sect_1f | 문파 NPC 고수·사범 여 · 키 색 무복(세력 색으로 칠함) · a senior disciple and instructor of an orthodox martial sect; a woman, 42 | 42 | 여 | 없음 |
+| K_sect_1f_2 | 문파 NPC 고수·사범 여 얼굴2 · 키 색 무복(세력 색으로 칠함) · a senior disciple and instructor of an orthodox martial sect; a woman, 44 | 44 | 여 | 없음 |
+| K_sect_1f_3 | 문파 NPC 고수·사범 여 얼굴3 · 키 색 무복(세력 색으로 칠함) · a senior disciple and instructor of an orthodox martial sect; a woman, 40 | 40 | 여 | 없음 |
+| K_sect_2m | 문파 NPC 장로 남 · 키 색 무복(세력 색으로 칠함) · an elder of an orthodox martial sect; an old man, 64 | 64 | 남 | 없음 |
+| K_sect_2m_2 | 문파 NPC 장로 남 얼굴2 · 키 색 무복(세력 색으로 칠함) · an elder of an orthodox martial sect; an old man, 62 | 62 | 남 | 없음 |
+| K_sect_2f | 문파 NPC 장로 여 · 키 색 무복(세력 색으로 칠함) · an elder of an orthodox martial sect; an old woman, 63 | 63 | 여 | 없음 |
+| K_sect_2f_2 | 문파 NPC 장로 여 얼굴2 · 키 색 무복(세력 색으로 칠함) · an elder of an orthodox martial sect; an old woman, 65 | 65 | 여 | 없음 |
+| K_sect_3m | 문파 NPC 장문 남 · 키 색 무복(세력 색으로 칠함) · the head (sect leader) of an orthodox martial sect, with strong presence and dignity; a man, 60 | 60 | 남 | 없음 |
+| K_sect_3f | 문파 NPC 장문 여 · 키 색 무복(세력 색으로 칠함) · the head (sect leader) of an orthodox martial sect, with strong presence and dignity; a woman, 58 | 58 | 여 | 없음 |
+| B27_s3 | 의원·남 중년 · a village doctor, a man, 45 | 45 | 남 | 있음 |
+| B22_s3 | 선비·훈장 남 중년 · a village schoolmaster, a man, 50 | 50 | 남 | 있음 |
+| B11_s3 | 상인·남 중년 · a town merchant, a man, 46 | 46 | 남 | 없음 |
+| B15_s2 | 장인·남 청년 · a young carpenter craftsman, a man, 25 | 25 | 남 | 없음 |
+| B09_s2 | 대장장이·남 청년 · a young blacksmith, a man, 24 | 24 | 남 | 없음 |
+| B01_s2 | 농부·남 청년 · a young farmer, a man, 22 | 22 | 남 | 없음 |
+| B05_s2 | 사냥꾼·남 청년 · a young mountain hunter, a man, 24 | 24 | 남 | 없음 |
+| B14_s2 | 객잔 주인·여 청년 · a young innkeeper, a woman, 27 | 27 | 여 | 없음 |
+| B02_s4 | 농부·여 노년 · an old farm woman, a woman, 66 | 66 | 여 | 없음 |

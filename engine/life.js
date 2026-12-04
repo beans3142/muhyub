@@ -418,7 +418,7 @@ function trainTarget(P, role) {
 }
 // 경지 조건의 주무공(2단계 1-2): 조건 등급 이상 공격 무공 중 가장 많이 익힌 것
 function gateArt(P, minG) {
-  const l = P.arts.filter(a => (a.def.roles || [a.def.role]).includes('공격') && gIdx(a.def.g) >= minG);
+  const l = P.arts.filter(a => !a.lock && (a.def.roles || [a.def.role]).includes('공격') && gIdx(a.def.g) >= minG);
   return l.sort((x, y) => s12(y) - s12(x))[0] || null;
 }
 const heartArt = P => byRole(P, '심법');
@@ -500,6 +500,7 @@ function enterRealm(P, to) {
   P.realmPractice = { realm: to, progress: 0, lastYear: P.year, enteredYear: P.year, fights: P.fights || 0 };
   // 생사 체험은 현경에서 겪은 것만 쓴다. 경지를 잃었다가 되찾으면 새로 준비한다.
   delete P.transcend;
+  delete P.flags.ssRoll; delete P.flags.ssDoor;
   P.capa = Math.max(P.capa, CAPA[to] * mulOf(P, 'capa'));
 }
 const REALM_EFFORT = [1, 1, 1.2, 1.5, 2, 4.5, 5.5, 8, 9]; // 초절정부터 숙련이 더디다(예전 2.5·3.5·5·7)
@@ -520,7 +521,7 @@ function practiceYear(P, cnt) {
   }
 }
 function transcendState(P) {
-  if (!P.transcend) P.transcend = { unity: 0, contemplation: 0, deathInsight: 0, crisisYear: null, path: null };
+  if (!P.transcend) P.transcend = { unity: 0, contemplation: 0, deathInsight: 0, crisisYear: null, path: P.flags.ssDoor ? '생사현관의 기연' : null };
   return P.transcend;
 }
 function rememberLifeTrial(P) {
@@ -573,7 +574,7 @@ LIFE.nextAxes = function (P) {
   const n = NEXT[P.realm + 1]; if (!n) return null;
   // 19단계: 주무공 조건은 위력으로 본다. 더 높은 등급은 더 낮은 성으로도 채운다(상승 무공이 이류 경지의 성 상한에 막혀 일류로 못 가던 교착)
   const need = TECH[n[2]] * Math.pow(n[3] / 12, 1.4), powOf = a => TECH[gIdx(a.def.g)] * Math.pow(s12(a) / 12, 1.4);
-  const m = P.arts.filter(a => (a.def.roles || [a.def.role]).includes('공격') && gIdx(a.def.g) >= n[2]).sort((x, y) => powOf(y) - powOf(x))[0] || gateArt(P, n[2]) || mainArt(P);
+  const m = P.arts.filter(a => !a.lock && (a.def.roles || [a.def.role]).includes('공격') && gIdx(a.def.g) >= n[2]).sort((x, y) => powOf(y) - powOf(x))[0] || gateArt(P, n[2]) || mainArt(P);
   const qn0 = n[0] * (LIFE.T ? LIFE.T.qiReq(P) : 1);
   const p = realmPractice(P), mature = P.realm === 0 || P.stage >= 2;
   const t = P.realm === 7 ? transcendState(P) : null;
@@ -583,7 +584,7 @@ LIFE.nextAxes = function (P) {
     rows: [
       ['내공', `${effQi(P).toFixed(1)} / ${+qn0.toFixed(1)}년`, Math.min(1, effQi(P) / qn0)],
       ['깨달음', `${ENL[P.enl]} / ${ENL[n[1]]}`, n[1] ? Math.min(1, P.enl / n[1]) : 1],
-      ['주무공', m ? `${m.def.n} ${m.def.g} ${s12(m).toFixed(1)}성 / ${GRADES[n[2]]} ${n[3]}성의 위력` : `없음 / ${GRADES[n[2]]} 이상 ${n[3]}성`, m && gIdx(m.def.g) >= n[2] ? Math.min(1, powOf(m) / need) : 0],
+      ['주무공', m ? `${m.def.n} ${m.def.g} ${s12(m).toFixed(1)}성 / ${GRADES[n[2]]} ${n[3]}성의 위력` : `없음 / ${GRADES[n[2]]} 이상 ${n[3]}성`, m && !m.lock && gIdx(m.def.g) >= n[2] ? Math.min(1, powOf(m) / need) : 0],
       ['운용', `${Math.floor(P.flow)} / ${n[4]}`, n[4] ? Math.min(1, P.flow / n[4]) : 1],
       ['경지 숙련', P.realm === 0 ? '첫 경지에 들 준비' : `${REALMS[P.realm]} ${STAGES[P.stage]} / 극`, P.realm === 0 ? 1 : Math.min(1, p.progress / 100)],
       ...(t ? [['생사 통찰', t.path || '무학 통합·생사 체험 후 성찰·폐관 관조 중 한 길', Math.max(t.unity, t.deathInsight, t.contemplation) / 100]] : []),
@@ -2818,6 +2819,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   if (allyNpc) { yield* applyFx(P, eff.filter(e => /^bond/.test(e)), allyNpc, t); eff = eff.filter(e => !/^bond/.test(e)); }
   yield* applyFx(P, eff, npc, t);
   P.fxWhy = null;
+  if (P.alive && npc && !allyNpc && !DYING_TPL.has(t.id)) yield* regardAfter(P, t, c, stage, npc, eff, ov && ov.t, month);
   if (LIFE.V && P.alive) LIFE.V.afterUnder(P, t, c, stage, U);
   if (LIFE.D && P.alive) yield* LIFE.D.afterTpl(P, t, c, stage, npc, month);
   if ((t.id === 'lf_parent_death' || t.id === 'ms_master_dies') && npc) { npc.alive = false; npc.died = P.year; if (t.id === 'lf_parent_death' && P.house && !P.house.split && P.house.w >= 10) inheritHouse(P, npc); }
@@ -2829,6 +2831,65 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   if (P._oathN) { const o = P._oathN; P._oathN = null; if (P.alive) yield* oath(P, o); }
   if (t.src === '기연' && !passed) { if (LIFE.T) LIFE.T.kiyonReveal(P); P.kiyon++; addAch(P, '기연'); if (P.kiyon >= 3) addAch(P, '세 번의 기연'); }
   if (npc && P.bonds.includes(npc)) { npc.log.push(`${P.age}세 · ${t.n}`); npc.met = P.year; know(P, npc); }
+}
+// 상대의 마음(2026-12-04 사용자 요청): 일의 성패와 그 사람이 나를 어떻게 보았는가는 따로 간다.
+// 그르쳤어도 애쓴 것을 본 사람은 벗이 되고, 해냈어도 체면이 깎인 사람은 앙금을 품는다. 비무에서 진 상대가 손을 내밀기도 한다.
+// 결과 이야기나 효과가 이미 관계를 정했으면(rel·bond·hook, 적의·호의 문장) 끼어들지 않는다. 한 해에 한 번까지.
+const REGARD_SKIP_PICK = /속인|속여|훔|빼앗|협박|모른 척|거절|사양|지나친|외면|달아|도망|못 본 척|피한다|물러난다|돌아선다|베어|죽인/;
+const REGARD_HOSTILE = /노려|침을|욕을|원망|쫓겨|화를|이를 갈|멱살|비웃|뺨|내쫓/;
+const REGARD_WARM = /웃었|고마|손을 잡|술을|이름을 물|벗이|형님|아우/;
+const REGARD = {
+  // 그르쳤지만 마음이 닿았다. 관계는 말로 선언하지 않고 대사와 몸짓으로만, 글씨색(bond)으로 비춘다
+  failWarm: {
+    의: ['{who}가 엉망이 된 자리를 한참 보다가 내 어깨를 툭 쳤다. "끝까지 안 물러서더군. 다음엔 같이 하세."', '{who}가 남은 술병을 내밀었다. "네 탓만은 아니다. 한 잔 받아라." 등잔 기름이 다 닳도록 이야기가 이어졌다.'],
+    담담: ['{who}가 내 몰골을 보더니 웃음을 터뜨렸다. "나도 처음엔 딱 그 꼴이었소." 나도 따라 웃고 말았다.', '뒷수습을 하는 내내 {who}가 옆에서 거들었다. "손은 서툴러도 마음 쓰는 건 보이는구려." 돌아가는 길이 같은 방향이었다.'],
+    오만: ['{who}가 혀를 찼다. 변명 대신 고개를 숙였다. 한동안 말이 없던 {who}가 입을 열었다. "핑계를 대지 않는군. 그건 마음에 드오."'],
+    탐: ['내 몫을 내려놓고 {who}의 손해부터 메웠다. {who}가 엽전을 세다 말고 나를 올려다보았다. "...별난 사람이로군. 다음에 일 있으면 먼저 부르겠소."'],
+  },
+  fumWarm: ['둘 다 흙바닥에 주저앉았다. {who}가 내 얼굴을 보고, 내가 {who}의 얼굴을 보았다. 누가 먼저랄 것도 없이 웃음이 터졌다. "살다 살다 이런 날이 다 있소."', '{who}는 끝까지 자리를 뜨지 않고 같이 뒤치다꺼리를 했다. 해가 질 무렵 {who}가 허리를 펴며 말했다. "오늘 일은 둘만 아는 걸로 합시다."'],
+  kidWarm: ['{who}가 혀를 차더니 커다란 손으로 머리를 쓰다듬었다. "애쓴 건 안다. 밥은 먹고 다니냐?"'],
+  // 해냈지만 상대 마음엔 가시가 남았다(글씨색 cold)
+  winSour: {
+    오만: ['사람들이 나를 치켜세우는 동안 {who}는 입을 다물고 있었다. 눈이 마주치자 {who}가 먼저 고개를 돌렸다.', '{who}가 굳은 얼굴로 포권했다. "...운이 좋았구려." 돌아서는 소맷자락이 거칠게 펄럭였다.'],
+    탐: ['셈을 끝내고도 {who}는 장부를 덮지 않았다. "내 몫이 이것뿐이라…" 혼잣말 같았지만 들으라는 소리였다.', '{who}가 웃으며 술잔을 들었다. 그런데 잔을 내려놓는 소리가 유난히 컸다.'],
+  },
+  sparLoseWarm: ['칼끝이 목 앞에서 멈췄다. {who}가 칼을 거두고 손을 내밀었다. "좋은 칼이었소. 다음에 또 겨룹시다."', '한 끗 차이였다. {who}가 숨을 고르며 웃었다. "이렇게 손이 맞는 상대는 오랜만이오. 이름이 뭐요?"'],
+  sparWinWarm: ['{who}가 떨어진 칼을 주워 들고 깊이 포권했다. "졌소. 다음에는 내가 이기겠소." 웃는 얼굴이었다.'],
+  sparWinSour: ['{who}는 칼을 거두면서도 끝내 포권하지 않았다. 이를 악문 얼굴이 오래 눈에 남았다.'],
+};
+function* regardAfter(P, t, c, stage, npc, eff, said, month) {
+  if (npc.saga || npc.legend || npc.family || npc.alive === false || npc.captive || P.age < 8) return;
+  if ((P.flags.regardY || 0) === P.year) return;
+  if ((eff || []).some(e => /^(rel:|bond[+-]|hook:)/.test(e))) return;
+  if (REGARD_SKIP_PICK.test(c.t || '')) return;
+  const rels = npc.rels || [], close = rels.some(r => MY_SIDE.includes(r)), foe = rels.some(r => ['원수', '맞수'].includes(r));
+  const g = temperOf(P, npc), good = stage === '대성공' || stage === '성공', s = String(said || '');
+  const gap = Math.abs((npc.age || 30) - P.age);
+  let line = null, fx = null, why = null;
+  if (c.c === '싸움') {
+    if (!/비무|대회|도장/.test(t.n) || foe || close) return;
+    if (!good && (g === '의' || g === '담담') && P.R() < 0.35) { line = pk(P, REGARD.sparLoseWarm); fx = ['bond+15', Math.abs(npc.realm - P.realm) <= 1 ? 'rel:맞수' : 'rel:벗']; why = '졌지만 칼을 알아봐서'; }
+    else if (good && g === '의' && P.R() < 0.3) { line = pk(P, REGARD.sparWinWarm); fx = ['bond+10', 'rel:아는 사람']; why = '이긴 뒤 예를 갖춰서'; }
+    else if (good && g === '오만' && P.R() < 0.3) { line = pk(P, REGARD.sparWinSour); fx = ['bond-10', 'hook:앙금:2:5']; why = '꺾인 체면 때문에'; }
+  } else if (!good) {
+    if (close || foe || FOE_ROLE.test(npc.role || '') || REGARD_HOSTILE.test(s)) return;
+    const kind = /성품|풍모/.test(c.c || '') ? 0.15 : 0;
+    const p = ({ 의: 0.4, 담담: 0.28, 오만: 0.1, 탐: 0.12 }[g] || 0.2) + kind + (stage === '대실패' ? 0.05 : 0);
+    if (P.R() >= p || !check(P, '성품', 45, 0).ok) return;
+    const adult = P.age < 16 && gap >= 15;
+    line = adult ? pk(P, REGARD.kidWarm) : stage === '대실패' ? pk(P, REGARD.fumWarm) : pk(P, REGARD.failWarm[g] || REGARD.failWarm.담담);
+    fx = adult ? ['bond+12', 'rel:아는 사람'] : gap > 25 ? ['bond+15', 'rel:아는 사람', 'hook:연:2:6'] : ['bond+18', 'rel:벗'];
+    why = stage === '대실패' ? '크게 망쳤지만 함께 겪어서' : '그르쳤지만 애쓴 것을 보아서';
+  } else {
+    if (close || REGARD_WARM.test(s) || !(g === '오만' || g === '탐')) return;
+    if (P.R() >= (stage === '대성공' ? 0.3 : 0.18)) return;
+    line = pk(P, REGARD.winSour[g]); fx = ['bond-12', 'hook:앙금:2:6']; why = g === '오만' ? '해냈지만 체면을 건드려서' : '해냈지만 제 몫이 줄었다 여겨서';
+  }
+  if (!line) return;
+  P.flags.regardY = P.year;
+  say(P, fill(line, npc.name, atText(P, t.at)), /^bond\+/.test(fx[0]) ? 'bond' : 'cold', month);
+  P.fxWhy = why; yield* applyFx(P, fx, npc, t); P.fxWhy = null;
+  (P.regardLog = P.regardLog || []).push({ y: P.year, k: why, t: t.id });
 }
 // 결과는 둘로 갈리지 않는다: 문턱을 얼마나 넘었는지(margin)에 따라 얻는 양과 확률이 오르내리고, 실패해도 건지는 것이 있고, 간신히 이기면 대가가 따른다
 // 이야기를 움직이는 효과(인연·실마리·특성·자리)는 결과 문장과 어긋나지 않게 그대로 두고 양과 확률만 바꾼다
