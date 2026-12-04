@@ -628,6 +628,57 @@ function voice(P, n, s, r, ctx) {
   return s;
 }
 SP.voice = voice;
+// ---------- 세력의 말투(2026-12-04 사용자: "흑도 사파 마도 이런 애들 너무 정상이고 특색이 없음") ----------
+// 흑도(뒷골목 방회·빚쟁이·인신매매)는 은어와 셈, 녹림(산적·수적)은 허세와 고함, 사파는 비꼼과 실리, 마도는 낮게 웃는 섬뜩한 담담함.
+// 말머리(lead)·말꼬리(tail)는 맞서는 자리(foe)와 평소 자리(calm)를 나눈다. 한 대사에 하나만, 늘 붙이지는 않는다.
+const FAC_RE = {
+  ma: /마교|마두|마인|혈교|천마|마도|마공|혈마|사마|귀왕|마녀|마존|혈수/,
+  rok: /산적|녹림|채주|수적|마적|산채|두령|도적 떼|도적 두목/,
+  heuk: /흑도|왈패|건달|패거리|방회|흑점|고리대|빚쟁이|사채|도박장|소매치기|인신매매|불한당|뒷골목|조폭|깡패|하오문|장물|밀수|흑사|기루 (주인|행수)|어깨/,
+  sa: /사파|살수|자객|독문|독수|흑의|사도|살막|청부|암살/,
+};
+const FAC_VOICE = {
+  heuk: { lead: { foe: ['어이,', '이봐, 형씨.', '쯧,', '하, 이거 참.'], calm: ['어이, 형씨.', '거참,', '이봐,'] },
+    tail: { foe: ['좋게 말할 때 들어라.', '뒷골목엔 뒷골목 셈법이 있는 거다.', '값은 치르고 가야지.', '칼밥 먹는 놈들은 뒤끝이 길다.', '형님들 얼굴에 먹칠하면 곤란하지.'],
+      calm: ['셈은 정확히 하자고.', '뭐, 좋은 건수라도 있나?', '이 바닥은 다 돈이다.', '우리끼리 얘기지만 말이야.'] } },
+  rok: { lead: { foe: ['야, 이놈아!', '흐하하!', '멈춰라!', '어디 보자!'], calm: ['하하!', '어이!'] }, bang: 1,
+    tail: { foe: ['이 산에선 내가 법이다!', '목숨값은 따로 받는다!', '짐 내려놓고 썩 꺼져라!', '형제들, 구경들 해라!'],
+      calm: ['산에 사는 놈은 말을 돌리지 않는다!', '술이나 한잔하자!'] } },
+  sa: { lead: { foe: ['흥,', '후후,', '이런, 이런.', '쯧쯧,'], calm: ['후후,', '흠,'] },
+    tail: { foe: ['정파 나리들은 꼭 이렇다니까.', '세상에 공짜는 없다.', '의리? 그건 배부른 놈들 말이지.', '이득 없는 칼은 안 뽑는다.', '살아남는 놈이 옳은 거다.'],
+      calm: ['손해 보는 장사는 안 한다.', '서로 얻을 게 있으면 친구지.', '말이 통하는군.'] } },
+  ma: { lead: { foe: ['흐흐…', '…후후.', '…', '아아,'], calm: ['흐흐…', '…'] }, flat: 1, pause: 1,
+    tail: { foe: ['피는 거짓말을 하지 않는다.', '천마께서 보고 계신다.', '약한 것은 죄다.', '두려워해도 된다. 곧 끝난다.', '네 비명은 어떤 소리일까.'],
+      calm: ['재미있는 사람이군.', '정파의 냄새가 안 나서 좋군.', '언젠가 다시 보게 될 거다.'] } },
+};
+function facOfN(n) {
+  if (!n || n.family || (n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) return null;
+  if (n.age != null && n.age < 14) return null;
+  const role = (n.role || '') + ' ' + (n.org || '');
+  for (const k of ['ma', 'rok', 'heuk', 'sa']) if (FAC_RE[k].test(role)) return k;
+  const sd = sideN(n);
+  return sd === '마' ? 'ma' : sd === '사' ? 'sa' : null;
+}
+SP.facOf = facOfN;
+function facVoice(P, n, s, r, ctx, rate) {
+  const k = facOfN(n); if (!k || !s || /^(grief|death|mourn|sad)$/.test(ctx || '')) return s;
+  const v = FAC_VOICE[k], foe = /^(foe|grudge|after|spar)$/.test(ctx || '') || !!r.rough || (ctx === 'event' && HOSTILE.test(n.role || '')), side = foe ? 'foe' : 'calm', x = P.R();
+  if (v.flat) s = s.replace(/!/g, '.');
+  if (v.bang && /[^?…]\.$/.test(s) && P.R() < 0.5) s = s.replace(/\.$/, '!');
+  if (v.pause && P.R() < 0.35) s = s.replace(/^([^,.?!…]{4,}?)(,|\s)/, (a, h, d) => h + '…' + (d === ',' ? ' ' : ' '));
+  if (x > (rate == null ? 0.55 : rate)) return s;
+  const sent = (s.match(/[.?!…]+/g) || []).length;
+  const opt = { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble, keepPolite: r.reg === 'hao', keepPlain: r.reg === 'hao' && foe };
+  if (P.R() < 0.5 && !/^(…|흠|흥|후후|흐흐|어이|이봐|야,|쯧|하,|하하|흐하하|이런|아아|거참|멈춰|어디)/.test(s)) {
+    const l = v.lead[side][Math.floor(P.R() * v.lead[side].length)];
+    if (/…/.test(l)) s = s.replace(/^([^…]*?)… /, '$1 ');
+    return (/^…/.test(l) || /…$/.test(l) ? l + ' ' : fit(l, r.reg, opt) + ' ') + s;
+  }
+  if (sent >= 3 || rate != null && rate < 0.4 || /정파|천마|산에선|셈/.test(s)) return s; // 사건 대본 안(낮은 확률)에서는 말머리만: 남의 말에 꼬리가 붙지 않게
+  const t = v.tail[side][Math.floor(P.R() * v.tail[side].length)];
+  return s + ' ' + fit(t, r.reg, opt);
+}
+SP.facVoice = facVoice;
 
 // ---------- 들머리: 대사 하나를 그 사람의 말로 ----------
 // line: 따옴표 없는 대사. opts.ctx 장면, opts.reg 강제 말단계
@@ -657,6 +708,7 @@ SP.line = function (P, n, line, opts = {}) {
   let s = fit(line, r.reg, { addr: r.addr, you: r.you, humble: r.humble, hon: r.hon, proud: /^(hae|haera|hage)$/.test(r.reg), inGroup: r.kind === 'sect' || r.kind === 'man',
     keepPolite: r.reg === 'hao', keepPlain: r.reg === 'hao' && (r.rough || /^(foe|after|spar|grudge)$/.test(opts.ctx || '')) });
   if (opts.voice !== false) s = voice(P, n, s, r, opts.ctx);
+  if (opts.fac !== false) s = facVoice(P, n, s, r, opts.ctx, opts.voice === false ? 0.3 : 0.55);
   return MARK + s;
 };
 // 글 안의 따옴표 대사를 모두 그 사람의 말로(그 글의 따옴표가 모두 n의 말일 때만 쓴다)
@@ -701,7 +753,11 @@ function whoSaid(P, n, before) {
   const prev = (sents[sents.length - 2] || '').trim();
   if (prev.includes(nm) && !/[가-힣](이|가|은|는)\s/.test(last.replace(/^(내|나|제)\s?[가-힣]*\s/, '')) && !/(^|\s)(내가|나는|난)\s/.test(' ' + last + ' ')) return 'n';
   if (/(^|\s)(내가|나는|나도|난|나)\s/.test(' ' + last + ' ') && !/(^|\s)(나를|내게|나에게|날)\s/.test(' ' + last + ' ')) return 'me';
-  if (/(^|\s)(상대|그가|그는|그녀가|그녀는|사내가|사내는|노인이|노인은|여인이|여인은|아이가|아이는|녀석이|녀석은|그쪽이|그 사람이|그 사람은)/.test(last)) return 'n';
+  { // 일반 지칭은 그 사람의 성별·나이와 맞을 때만 그 사람이다(남자 흑도가 상대인데 "여인이 울먹였다" 뒤의 말을 그의 말로 읽던 것)
+    const f = n.sex === 'f', m = n.sex === 'm', a = n.age, gen = [...last.matchAll(/(^|\s)(상대|그가|그는|그녀가|그녀는|사내가|사내는|노인이|노인은|여인이|여인은|아이가|아이는|녀석이|녀석은|그쪽이|그 사람이|그 사람은)/g)].map(x => x[2]);
+    const fits = w => /^그녀|^여인/.test(w) ? !m : /^사내/.test(w) ? !f : /^노인/.test(w) ? !(a != null && a < 45) : /^아이/.test(w) ? !(a != null && a >= 16) : true;
+    if (gen.length && fits(gen[gen.length - 1])) return 'n';
+  }
   const role = (n.role || '').split(/\s+/).pop();
   if (role && role.length >= 2 && last.includes(role)) return 'n';
   return '';
