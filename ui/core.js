@@ -967,29 +967,43 @@ function hiMoodSet(list) { hiMood = new Map(list || []); for (const [n] of hiMoo
 // 대사는 서술과 한 줄에 몰아넣지 않는다: 따옴표로 묶인 말은 제 줄로 떼어 놓고, 누가 한 말인지 이름표를 단다(2026-12-04 사용자: 화자가 잘 안 보인다)
 // 화자 찾기: ① 「노인이 말했다.」 같은 꼬리표(이름표가 되고 문장은 빠진다) ② 대사 바로 앞 문장의 주어(이름·호칭·「내가」) ③ 「그가 말했다」의 「그」는 앞서 나온 사람
 // ctx는 한 장면 안에서 이어진다(앞 장의 「할아버지가…」 뒤 「그가 말했다」). 바로 앞이 대사면 이름표 없이 이어 말한 것으로 둔다
-const SPK_ROLES = ['어른', '훈장', '행수', '사자', '분타주', '타주', '당주', '향주', '채주', '장궤', '점주', '포쾌', '고참', '동료', '교두', '교관', '표두', '쟁자수', '마부', '사공', '뱃사공', '하녀', '머슴', '노비', '과부', '처녀', '총각', '중매쟁이', '매파', '법사', '무당', '점쟁이', '악사', '기녀', '광대', '상단주', '주인장', '영감님', '사범', '아재비', '여승', '행자', '시동', '서동', '산적', '두령', '채주', '형', '동생', '오빠', '누나', '삼촌', '숙부', '이모', '고모', '외숙', '사촌', '아재', '할아범', '꼬마', '아우', '부하', '수하', '제자', '손님', '장군', '대협', '선배', '후배', '노사', '대사', '진인', '할아버지', '할머니', '아버지', '어머니', '아비', '어미', '아이', '사내', '노인', '노파', '주인', '스승', '사부', '사형', '사제', '사매', '사저', '사숙', '사백', '형님', '누이', '언니', '오라비', '소년', '소녀', '여인', '아낙', '장정', '상인', '의원', '포졸', '포두', '관리', '도사', '스님', '노승', '승려', '청년', '낭인', '무사', '장문인', '문주', '방주', '교주', '대인', '공자', '소저', '부인', '아가씨', '점소이', '주모', '두목', '도적', '산적', '거지', '노인장', '장로', '호법', '사신', '표사', '객', '나그네', '사냥꾼', '어부', '농부', '대장장이', '약초꾼', '선비', '서생', '아낙네', '동무', '벗', '친구', '사람', '놈', '녀석', '여자', '남자', '노장', '장수', '병사', '군관', '현령', '자객', '살수', '도인', '비구니', '할멈', '영감', '아저씨', '아주머니', '총관', '집사', '하인', '시녀', '계집', '사또'];
+const SPK_ROLES = ['어른', '훈장', '행수', '사자', '분타주', '타주', '당주', '향주', '채주', '장궤', '점주', '포쾌', '고참', '동료', '교두', '교관', '표두', '쟁자수', '마부', '사공', '뱃사공', '하녀', '머슴', '노비', '과부', '처녀', '총각', '중매쟁이', '매파', '법사', '무당', '점쟁이', '악사', '기녀', '광대', '상단주', '주인장', '영감님', '사범', '아재비', '여승', '행자', '시동', '서동', '산적', '두령', '채주', '형', '동생', '오빠', '누나', '삼촌', '숙부', '이모', '고모', '외숙', '사촌', '아재', '할아범', '꼬마', '아우', '부하', '수하', '제자', '손님', '장군', '대협', '선배', '후배', '노사', '대사', '진인', '할아버지', '할머니', '아버지', '어머니', '아비', '어미', '아이', '사내', '노인', '노파', '주인', '스승', '사부', '사형', '사제', '사매', '사저', '사숙', '사백', '형님', '누이', '언니', '오라비', '소년', '소녀', '여인', '아낙', '장정', '상인', '의원', '포졸', '포두', '관리', '도사', '스님', '노승', '승려', '청년', '낭인', '무사', '장문인', '문주', '방주', '교주', '대인', '공자', '소저', '부인', '아가씨', '점소이', '주모', '두목', '도적', '산적', '거지', '노인장', '장로', '호법', '사신', '표사', '객', '나그네', '사냥꾼', '어부', '농부', '대장장이', '약초꾼', '선비', '서생', '아낙네', '동무', '벗', '친구', '사람', '놈', '녀석', '여자', '남자', '노장', '장수', '병사', '군관', '현령', '자객', '살수', '도인', '비구니', '할멈', '영감', '아저씨', '아주머니', '총관', '집사', '하인', '시녀', '계집', '사또', '우두머리', '촌장', '이장', '약방 주인', '책방 주인', '주정뱅이', '술꾼', '불량배', '왈패', '패거리', '심부름꾼', '전도사', '경전지기', '아전', '여관 주인', '객잔 주인', '상대', '이웃', '막내', '형제', '졸개', '조카', '며느리', '아들', '딸', '할미', '무인', '원수', '사위', '손자', '손녀', '아내', '남편', '장인', '장모', '문지기', '수문장', '보초', '관원', '나졸', '군졸', '선원', '뱃사람', '애', '꼬맹이', '유모', '마님', '나리', '도령', '도련님', '아씨', '사장', '형수', '제수', '동서', '식객', '가솔', '하객', '구경꾼', '노름꾼', '술손님', '거간', '중개인', '전주', '대장', '부대장', '부두목', '향도', '길잡이', '안내인', '문도', '제자들', '동문', '사질', '사손', '사조', '태사부', '방장', '주지', '대주', '조장', '대원', '수비', '역졸', '노복', '종', '마름', '지주', '소작인', '장꾼', '행상', '약장수', '떠돌이', '거렁뱅이', '광부', '목수', '석수', '도공', '숙수', '요리사', '서기', '역관', '통역', '사신'];
+// 그녀만 가리키는 호칭: 「그가」를 풀 때 건너뛴다
+const SPK_FEM = /^(며느리|딸|할미|아내|손녀|장모|유모|아씨|형수|제수|어머니|어미|할머니|할멈|노파|누나|누이|언니|이모|고모|아주머니|아낙|아낙네|여인|소녀|아가씨|처녀|과부|부인|소저|사저|사매|여승|비구니|하녀|시녀|기녀|주모|계집|여자|매파|무당|마님|엄마)$/;
+function spkHe(ctx, fem) { const h = ctx.hist || []; for (let i = h.length - 1; i >= 0; i--) { const f = SPK_FEM.test(h[i]); if (fem ? f || !SPK_ROLES.includes(h[i]) : !f) return h[i]; } return ctx.last && (fem || !SPK_FEM.test(ctx.last)) ? ctx.last : ctx.mention || null; }
+function spkNote(ctx, w) { if (!w || w === '나' || w === '누군가') return; ctx.last = w; const h = ctx.hist || (ctx.hist = []); const i = h.indexOf(w); if (i >= 0) h.splice(i, 1); h.push(w); if (h.length > 6) h.shift(); }
+function spkIsRole(st, ctx) { const b = String(st).replace(/(님들|님|들)$/, ''); return b && b !== st && spkIsRole(b, ctx) || (ctx.names || []).includes(st) || SPK_ROLES.some(r => st === r || (r.length >= 2 && st.endsWith(r) && st.length <= r.length + 2)); }
 const SPK_VERB = '물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다|말을 이었다|웃으며 말했다|소리를 질렀다|말을 건넸다|말을 꺼냈다';
 const SPK_TAG = new RegExp(`^([가-힣]{1,8}(?: [가-힣]{1,6})?)(?:이|가|은|는|께서) (?:다시 |낮게 |조용히 |작게 |크게 |먼저 |천천히 |나직이 |불쑥 |웃으며 |혀를 차며 )?(?:${SPK_VERB})\\.$`);
-function spkResolve(w, ctx) { w = String(w).replace(/^(한|어떤|웬|저|이|그) (?=[가-힣])/, '').replace(/^[가-힣]+(에서|에게|에|으로|로|와|과|며|고|서) /, ''); if (w === '누군') return '누군가'; if (/^(사람|한 사람)$/.test(w)) return '누군가'; if (/^(내|나|저|제)$/.test(w)) return '나'; if (/^(그|그녀|그들)$/.test(w)) return ctx.last || null; return w; }
+function spkResolve(w, ctx) { w = String(w).replace(/ (하나|둘|셋|한 명|한 분)$/, '').replace(/^(한|어떤|웬|저|이|그) (?=[가-힣])/, '').replace(/^[가-힣]+(에서|에게|에|으로|로|와|과|며|고|서) /, ''); if (w === '누군') return '누군가'; if (/^(사람|한 사람)$/.test(w)) return '누군가'; if (/^(내|나|저|제)$/.test(w)) return '나'; if (/^(그|그들)$/.test(w)) return spkHe(ctx, false); if (w === '그녀') return spkHe(ctx, true); return w; }
 // 문장의 주어: 첫 주어를 잡되, 「~하자·~는데·~고」로 절이 넘어가면 뒤 절의 주어로 바꾼다(「내가 고개를 들자 노인이 웃었다」→ 노인)
 function spkWho(w, ctx) {
   const m = w.replace(/[,.!?…]+$/, '').match(/^([가-힣]+?)(이|가|은|는|께서|도)$/) || (/^(내가|나는|나도|제가|저는)$/.test(w) ? [w, w.slice(0, 1)] : null);
   if (!m) return undefined;
   const st = m[1];
   if (/^(내|나|제|저)$/.test(st)) return '나';
-  if (/^(그|그녀)$/.test(st)) return ctx.last || null;
+  if (st === '그') return spkHe(ctx, false);
+  if (st === '그녀') return spkHe(ctx, true);
   if (st === '누군' || st === '사람') return '누군가';
-  if ((ctx.names || []).includes(st)) return st;
-  if (SPK_ROLES.some(r => st === r || (r.length >= 2 && st.endsWith(r) && st.length <= r.length + 2))) return st;
+  if (spkIsRole(st, ctx)) return st;
   return undefined;
 }
+const SPK_SAYV = /(말했다|물었다|웃었다|외쳤다|속삭였다|소리쳤다|중얼거렸다|혀를 찼다|불렀다|투덜댔다|투덜거렸다|울먹였다|수군거렸다|수군댔다|비웃었다|대답했다|답했다|되물었다|졸랐다|한숨을 쉬었다|고개를 저었다|입을 열었다|말을 이었다|덧붙였다|일렀다|타일렀다|소리를 질렀다|웃음을 터뜨렸다|울음을 터뜨렸다|코웃음을 쳤다|빈정거렸다|으르렁거렸다|호통쳤다|다그쳤다|재촉했다|우겼다|빌었다|애원했다)\.$/;
 function spkSubject(sent, ctx) {
-  let who, open = true;
+  let who, open = true, prev = '';
   for (const w of sent.split(/\s+/).slice(0, 16)) {
-    const r = spkWho(w, ctx);
+    let r = spkWho(w, ctx);
+    // 「아낙 하나가」: 수를 세는 말이 주어면 앞 낱말이 그 사람이다
+    if (r === undefined && /^(하나|둘|셋|한 명|몇)(가|이)$/.test(w) && spkIsRole(prev, ctx)) r = prev === '사람' ? '누군가' : prev;
+    // 「우두머리 장석이」: 직함 뒤에 이름이 오면 그 직함은 이 사람이다
+    if (r && r !== '나' && prev && prev !== r && SPK_ROLES.includes(prev) && (ctx.names || []).includes(r)) (ctx.alias || (ctx.alias = {}))[prev] = r;
+    // 주어가 아니어도 이름이나 호칭이 나오면 기억해 둔다(「할머니를 따라」 뒤의 「그가」)
+    if (r === undefined) { const b = w.replace(/[,.!?…]+$/, '').replace(/(을|를|의|에게|께|와|과|하고|한테)$/, ''); if (b !== w && b.length >= 2 && spkIsRole(b, ctx) && !/^(사람|놈|녀석)$/.test(b)) ctx.mention = b; }
+    prev = w.replace(/[,.!?…]+$/, '');
     if (r !== undefined && open) { who = r; open = false; }
-    if (/(자|고|는데|은데|니|며|면서|어서|아서|때|지만|더니|다가)[,]?$/.test(w) && r === undefined) open = true;
+    if ((/(자|고|는데|은데|니|며|면서|어서|아서|때|지만|더니|다가)[,]?$/.test(w) || /^(순간|찰나|참에|무렵|즈음|사이|뒤|후|때에|순간에|틈에)[,]?$/.test(w)) && r === undefined) open = true;
   }
+  if (!who && SPK_SAYV.test(sent)) { let g = sent.split(/\s+/).slice(0, 3).map(w => w.match(/^([가-힣]{1,5}?)(이|가|께서)$/)).find(Boolean); if (!g) { const c = sent.match(/([가-힣]{2,4}) (?:하나|한 명|한 분|한 사람)(?:이|가) /); if (c) g = [c[0], c[1]]; } if (g && !/^(소리|목소리|말|그것|이것|저것|그것|무엇|누구|아무|모두|다들|하나|둘|셋|몇)$/.test(g[1])) who = g[1]; }
   return who || null;
 }
 function dlg(html, ctx) {
@@ -1008,7 +1022,7 @@ function dlg(html, ctx) {
           if (held) { out += held; held = ''; }
           const tm = x.trim().match(SPK_TAG);
           if (tm && !/^[가-힣]+(이|가|은|는) /.test(tm[1])) { const w = spkResolve(tm[1], ctx); if (w) { held = x; ctx.tag = w; ctx.subj = null; continue; } }
-          ctx.tag = null; ctx.afterQ = false; const sb = spkSubject(x.trim(), ctx); ctx.subj = sb; if (sb && sb !== '나') ctx.last = sb;
+          ctx.tag = null; ctx.afterQ = false; let sb = spkSubject(x.trim(), ctx); if (!sb && SPK_SAYV.test(x.trim()) && !/^[^\s]+(이|가|은|는|께서) /.test(x.trim())) sb = ctx.prevSubj || null; ctx.subj = sb; ctx.prevSubj = sb; spkNote(ctx, sb);
           out += x;
         }
         if (tk.trim()) prevQ = false;
@@ -1017,12 +1031,12 @@ function dlg(html, ctx) {
       // 바로 앞이 대사였으면(서술 없이 말이 이어지면) 주고받는 말로 본다: 앞앞 사람이 받는다
       const consec = prevQ || ctx.afterQ;
       let who = ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || null : null);
-      if (who && ctx.alias && ctx.alias[who]) who = ctx.alias[who]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
+      if (who && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
       (ctx.seq = ctx.seq || []).push(who);
       if (held) { if (!who) out += held; held = ''; }
       out = out.replace(/\s+$/, '');
       ctx.tag = null; ctx.subj = null; ctx.afterQ = true;
-      if (who && who !== '나') ctx.last = who;
+      spkNote(ctx, who);
       if (who && who !== ctx.lastSpk) { ctx.other = ctx.lastSpk || null; ctx.lastSpk = who; }
       const me = who === '나';
       out += `<span class="dq${me ? ' me' : ''}${!who && consec ? ' cont' : ''}"${who ? ` data-spk="${who}"` : ''}>${who ? `<i class="spk">${who}</i>` : ''}<span class="dqt">${tk}</span></span>`;
