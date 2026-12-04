@@ -1,5 +1,17 @@
 # 인수인계 — 강호 천만 분의 일
 
+## 2026-12-04 Changes in the people around the player (28단계)
+
+- User request: the people around the player change with the player's position. Joining a sect can cut news from home. 입산제자 and 속가제자 differ, and each sect differs. Sect peers travel along, get group names such as ○○오검, and someone becomes 대제자.
+- Design and measurements: `docs/p28-circle.md`. Code: `engine/circle.js` (`LIFE.CIRCLE`), loaded after `engine/marry.js`; January hook after `HOUSE.year`. The two sect send-off options in life.js call `CIRCLE.sendOff`.
+- Contact state per bond (`n.contact` near / visit / letter / lost, `n.seenY`) comes from the sect form:
+  - 불 (출가), 마교, 사파, 살수 cut news from home.
+  - Other 본산제자 get letters only.
+  - 속가제자, 객경 and 고용 keep their old contact.
+- Offscreen changes (`n.away`) arrive by letter or at the next reunion: 귀향, 명절 말미, 옛 동무.
+- 대제자 (`P.flags.daeje`) and group names (`P.flags.group`, `n.group`) show in the 세력 tab ("동문 사이의 이름"). Contact shows on each 인연 card.
+- Test: `node tools/check_circle.js` (27 branch runs plus 240 auto lives).
+
 ## 2026-12-04 세력의 체제·문파 생활·연애·혼인·집안·누가 누구인지 (26단계)
 
 사용자 지적: 인연 시스템이 얕고, 사건에 나온 사람이 누군지 모르겠다. 문파 생활을 평판·기관·수장·돈벌이·교류가 있는 구조로, 형태(대문파·중소 문파·사파…)를 먼저 짜고 세력 창설과 남의 세력에도 적용. 삼대제자가 장로의 마지막 제자가 되는 일이 쉽다. 사소한 일이 극단으로 간다. 연애·정인·바람·자식, 데릴사위·강제 혼인, 지킬 것이 생기는 특성. 초기 인연을 너무 많이 공개하지 말고 외가 어른 등은 이야기·방문으로 알게. 전체적으로 깊이가 얕다.

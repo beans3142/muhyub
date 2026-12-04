@@ -33,7 +33,7 @@ function insts(f, F) {
     return Object.assign({}, x, { n: x.n.replace('{병}각', w[0]), head: x.head.replace('{병}주', w[1]) });
   });
 }
-ORG.insts = insts;
+ORG.insts = insts; ORG.weaponOf = weaponOf;
 const instOf = (f, id) => insts(f).find(x => x.id === id);
 
 // ---------- 수장(이름 있는 사람, 해가 가도 같은 사람) ----------

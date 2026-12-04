@@ -24,8 +24,10 @@ function run(name, setup, fn, maxPick = 3, check) {
         const P = setup(seed); if (!P) continue;
         const L0 = P.log.reduce((a, c) => a + c.lines.length, 0);
         const asked = drive(P, fn(P), pick);
-        const after = P.log.flatMap(c => c.lines).slice(L0).map(l => String(l.t)).join(' ');
-        if (/undefined|NaN|\[object|을를|이가|과와|은는/.test(after)) { fail++; console.log('BAD LOG', name, pick, after.slice(0, 400)); }
+        const after = P.log.flatMap(c => c.lines).slice(L0).map(l => String(l.t)).join(' ')
+        // 이름이 「~이」로 끝나면 「초아이가」처럼 조사와 붙어 날것 쌍으로 보인다. 이름을 지우고 본다
+        const bare = P.bonds.concat(P.spouse ? [P.spouse] : [], P.hh && P.hh.ux && P.hh.ux.wife ? [P.hh.ux.wife] : []).map(b => b.name).filter(Boolean).sort((x, y) => y.length - x.length).reduce((t, nm) => t.split(nm).join('＠'), after);
+        if (/undefined|NaN|\[object|을를|이가|과와|은는/.test(bare)) { fail++; console.log('BAD LOG', name, pick, (bare.match(/.{0,60}(undefined|NaN|\[object|을를|이가|과와|은는).{0,30}/)||[''])[0]); }
         if (pick === 0 && after) texts.push(`   -> ${after.replace(/<[^>]+>/g, '').slice(0, 260)}`);
         if (asked[0]) texts.push(`[${name}/${pick}] ${asked[0].text.slice(0, 160)} || ${asked[0].options.map(o => o[0]).join(' / ')}`);
         if (/undefined|NaN|\[object/.test(asked.map(a => a.text + a.options.join()).join(''))) { fail++; console.log('BAD TEXT', name, pick, asked.map(a => a.text).join(' | ').slice(0, 300)); }

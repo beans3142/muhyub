@@ -5983,7 +5983,7 @@ function recruitOffers(P) {
   // 소속이 있어도 길은 열린다(9-23): 사문의 명으로 강호행, 더 큰 곳의 초빙
   if (mem && mem.kind === '정식' && facDef(mem.fid).lad === 'sect' && age >= 14 && age < 20 && P.realm >= 1 && !(P.flags.jinsan > P.year) && !(P.flags.errandY > P.year - 3) && P.R() < 0.4) {
     const f = facDef(mem.fid), to = pk(P, placesInRange(P, ['성', '진'], 1)), sib = relPeople(P, ['사형', '사저'])[0];
-    if (to) out.push({ n: '사문의 심부름으로 산을 내려간다', hint: `${sib ? sib.name + '을 따라 ' : ''}한 해 동안 서신과 물건을 나른다`, go: function* () { P.flags.errandY = P.year; P.flags.roamUntil = P.year + 1; P.flags.roamBack = P.plan; P.plan = '강호 유람'; P.merit += 4; moveTo(P, to[0]); say(P, [`${f.n}의 서신을 품에 넣고 ${J(atText(P), '으로')} 내려왔다.`, sib && `${sib.rels[0]} ${J(sib.name, '이가')} 앞장섰다. "길에서는 내 말만 들어라. 사문 이름에 흙 묻히지 말고."`, '산 아래 저잣거리는 생각보다 시끄러웠다.'].filter(Boolean).join(' '), 'act', P.month); } });
+    if (to) out.push({ n: '사문의 심부름으로 산을 내려간다', hint: `${sib ? sib.name + '을 따라 ' : ''}한 해 동안 서신과 물건을 나른다`, go: function* () { P.flags.errandY = P.year; P.flags.roamUntil = P.year + 1; P.flags.roamBack = P.plan; P.plan = '강호 유람'; P.merit += 4; moveTo(P, to[0]); if (LIFE.CIRCLE) LIFE.CIRCLE.sendOff(P, 'errand'); say(P, [`${f.n}의 서신을 품에 넣고 ${J(atText(P), '으로')} 내려왔다.`, sib && `${sib.rels[0]} ${J(sib.name, '이가')} 앞장섰다. "길에서는 내 말만 들어라. 사문 이름에 흙 묻히지 말고."`, '산 아래 저잣거리는 생각보다 시끄러웠다.'].filter(Boolean).join(' '), 'act', P.month); } });
   }
   if (boundWhy(P) && !(P.flags.jinsan > P.year) && age >= 15 && !(P.flags.runAskY > P.year - 3) && P.R() < (P.align <= -20 ? 0.3 : P.trigger >= 1 ? 0.12 : 0.04)) {
     P.flags.runAskY = P.year;
@@ -5997,7 +5997,7 @@ function recruitOffers(P) {
   }
   if (mem && mem.kind === '정식' && facDef(mem.fid).lad === 'sect' && P.realm >= 2 && age >= 20 && age <= 45 && !(P.flags.roamUntil > P.year - 4)) {
     const f = facDef(mem.fid), to = pk(P, placesInRange(P, ['성', '진', '산'], 1));
-    if (to) out.push({ n: '사문의 명으로 강호에 나간다', hint: '두 해 동안 떠돈다. 공적과 견문', go: function* () { P.flags.roamUntil = P.year + 2; P.flags.roamBack = P.plan; P.plan = '강호 유람'; P.merit += 10; moveTo(P, to[0]); say(P, `${f.n}의 명을 받고 ${J(atText(P), '으로')} 떠났다.`, 'act', P.month); addAch(P, '길 떠나기'); } });
+    if (to) out.push({ n: '사문의 명으로 강호에 나간다', hint: '두 해 동안 떠돈다. 공적과 견문', go: function* () { P.flags.roamUntil = P.year + 2; P.flags.roamBack = P.plan; P.plan = '강호 유람'; P.merit += 10; moveTo(P, to[0]); if (LIFE.CIRCLE) LIFE.CIRCLE.sendOff(P, 'roam'); say(P, `${f.n}의 명을 받고 ${J(atText(P), '으로')} 떠났다.`, 'act', P.month); addAch(P, '길 떠나기'); } });
   }
   if (mem && P.realm >= 4 && age >= 20 && ['고용', '객경'].includes(mem.kind)) {
     const cur = facDef(mem.fid), l = nearFactions(P, f => f.id !== mem.fid && (f.prestige || 0) > (cur.prestige || 0) && ['sect', 'clan', 'league'].includes(f.lad) && (f.t === cur.t || f.t === '중') && sideOk(P, f) && P.realm >= guestRealm(f), 300);
@@ -7064,7 +7064,7 @@ function* year(P) {
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
     if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
       // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
-      localYear(P); if (!closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.ORG) { yield* LIFE.ORG.year(P); if (!P.alive) return; } if (LIFE.LOVE) { yield* LIFE.LOVE.year(P); if (!P.alive) return; } if (LIFE.HOUSE) { yield* LIFE.HOUSE.year(P); if (!P.alive) return; } if (LIFE.COUNCIL) { yield* LIFE.COUNCIL.year(P); if (!P.alive) return; } /* 남의 문파 장로회(engine/council.js) */ if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; }
+      localYear(P); if (!closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.ORG) { yield* LIFE.ORG.year(P); if (!P.alive) return; } if (LIFE.LOVE) { yield* LIFE.LOVE.year(P); if (!P.alive) return; } if (LIFE.HOUSE) { yield* LIFE.HOUSE.year(P); if (!P.alive) return; } if (LIFE.CIRCLE) { yield* LIFE.CIRCLE.year(P); if (!P.alive) return; } if (LIFE.COUNCIL) { yield* LIFE.COUNCIL.year(P); if (!P.alive) return; } /* 남의 문파 장로회(engine/council.js) */ if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; }
         if (LIFE.F) { yield* LIFE.F.year(P); if (!P.alive) return; }
         for (let rr = 2; rr <= P.realm; rr++) if (P.flags['react' + rr] && P.flags['react' + rr] !== true && P.year >= P.flags['react' + rr]) { P.flags['react' + rr] = true; yield* realmReaction(P, rr); if (!P.alive) return; } } }
     if (closedTpl[mo]) { yield* runTpl(P, closedTpl[mo], mo); if (!P.alive) return; }
