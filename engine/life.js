@@ -6224,7 +6224,7 @@ function memberOffers(P) {
   const f = facDef(m.fid), lad = f.lad === 'escort' || m.fid === 'escortunion' ? 'escort' : f.lad, out = [], r = m.rank, sq = squadOf(P);
   P.actUsed = P.actUsed || {};
   // 열다섯이 안 된 아이에게는 칼을 쓰는 일을 맡기지 않는다(2026-12-02). 소문 모으기·정보 팔기 같은 심부름만 남는다
-  const KID_OK = new Set(['sell', 'ears']);
+  const KID_OK = new Set(['ears']); // 정보 흥정은 어른 일이다(열 살이 은자를 두둑이 받던 것, 2026-12-04 플레이 QA)
   const add = (id, n, hint, go, cond = true) => { if (cond && (P.age >= 15 || KID_OK.has(id)) && !(P.actUsed['m_' + id] >= P.year - 1)) out.push({ n, hint, go: function* () { P.actUsed['m_' + id] = P.year; yield* go(); } }); };
   const water = WATER.includes(m.fid);
   // 절정 이상이 길목에서 통행세를 걷거나 공물을 거두러 다니지 않는다. 잔일은 아랫사람 몫이다
