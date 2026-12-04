@@ -327,7 +327,7 @@ BE.farewell = function (P) {
 };
 // ---------- 인연끼리의 사이(하면 좋을 것 5) ----------
 // 지금까지 인연은 나를 가운데 둔 방사형이었다. 인연 둘 사이에 선을 긋는다: 질투, 맞수, 반목, 우정
-const LINK_W = { friend: '벗이 되었다', rival: '맞수다', cold: '서먹한 사이다', jealous: '서로를 꺼린다', learn: '서로 배우는 사이다', feud: '앙숙이다' };
+const LINK_W = { friend: '벗이다', rival: '맞수다', cold: '서먹한 사이다', jealous: '서로를 꺼린다', learn: '서로 배우는 사이다', feud: '앙숙이다' };
 const link = (a, b, k) => { (a.links = a.links || {})[b.id] = k; (b.links = b.links || {})[a.id] = k; };
 const linked = (a, b) => (a.links || {})[b.id];
 function pairs(P) {
@@ -357,13 +357,13 @@ const BETWEEN = {
     ] },
   feud: { title: '아랫사람들의 반목', s: (P, a, b) => `${J(a.name, '과와')} ${b.name}. 둘이 일을 두고 부딪쳤다. ${J(pk(P, ['몫을 나누는 일', '누가 앞장설지', '지난 싸움의 공']), '을를')} 두고 언성이 높아지더니 이제는 서로 인사도 하지 않는다. 아랫사람들이 편을 가르기 시작했다.`,
     o: [
-      { t: '둘을 불러 화해시킨다', h: '언변·용인', go: function* (P, a, b) { if (ok(P, '언변', 55, tsum(P, '용인') / 2 + tsum(P, '통솔') / 3)) { link(a, b, 'friend'); say(P, `둘의 손을 잡게 했다. 어색하게 술잔을 부딪쳤다. 한 해 뒤, 둘은 서로 등을 맡기는 사이가 되었다.`, 'ok'); } else { link(a, b, 'feud'); say(P, '손은 잡았지만 눈은 피했다. 불씨가 남았다.', 'ng'); } } },
+      { t: '둘을 불러 화해시킨다', h: '언변·용인', go: function* (P, a, b) { if (ok(P, '언변', 55, tsum(P, '용인') / 2 + tsum(P, '통솔') / 3)) { link(a, b, 'friend'); say(P, `둘의 손을 잡게 했다. 어색하게 술잔을 부딪쳤다. 한 해 뒤 다시 보니 둘이 나란히 서서 칼을 닦고 있었다.`, 'ok'); } else { link(a, b, 'feud'); say(P, '손은 잡았지만 눈은 피했다. 불씨가 남았다.', 'ng'); } } },
       { t: '공이 큰 쪽의 손을 들어 준다', go: function* (P, a, b) { const w = (a.realm || 0) >= (b.realm || 0) ? a : b, l = w === a ? b : a; link(a, b, 'feud'); w.bond = (w.bond || 0) + 6; l.bond = (l.bond || 0) - 10; say(P, `${J(w.name, '이가')} 웃었고 ${J(l.name, '은는')} 말없이 나갔다. 앙금이 남았다.`, 'muted'); } },
       { t: '둘이 알아서 풀게 둔다', go: function* (P, a, b) { const f = P.R() < 0.4; link(a, b, f ? 'friend' : 'feud'); say(P, f ? '한 달 뒤 둘이 술에 취해 어깨동무를 하고 들어왔다. 사내들 일은 사내들이 푼다고들 했다.' : '반목은 깊어졌다. 결국 한 사람의 수하들이 다른 사람의 일을 방해했다.', f ? 'ok' : 'ng'); } },
     ] },
   meet: { title: '벗과 벗', s: (P, a, b) => `${J(a.name, '과와')} ${b.name}. 둘 다 내 사람이지만 서로는 처음 본다. 한자리에 앉히자 ${toneOf(a) === toneOf(b) ? '말씨부터 닮아서 금세 웃음이 터졌다' : '처음엔 서로 데면데면했다'}.`,
     o: [
-      { t: '술상을 차려 둘을 맺어 준다', go: function* (P, a, b) { const f = toneOf(a) === toneOf(b) || P.R() < 0.6; link(a, b, f ? 'friend' : 'cold'); say(P, f ? `밤이 깊도록 둘이 떠들었다. 다음 날부터 내가 없어도 서로 안부를 묻는 사이가 되었다.` : '둘은 예의만 지켰다. 사람 사이는 억지로 되지 않는다.', f ? 'ok' : 'muted'); } },
+      { t: '술상을 차려 둘을 맺어 준다', go: function* (P, a, b) { const f = toneOf(a) === toneOf(b) || P.R() < 0.6; link(a, b, f ? 'friend' : 'cold'); say(P, f ? `밤이 깊도록 둘이 떠들었다. 다음 날, 둘이 내 안부를 핑계로 서로를 찾는 것을 보았다.` : '둘은 예의만 지켰다. 사람 사이는 억지로 되지 않는다.', f ? 'ok' : 'muted'); } },
       { t: '각자 따로 만난다', go: function* (P, a, b) { say(P, '둘을 굳이 엮지 않았다. 각자와의 정은 각자의 것이다.', 'muted'); } },
     ] },
 };

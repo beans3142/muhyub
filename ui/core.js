@@ -928,7 +928,10 @@ function hiTerms() {
   return (hiBase = m);
 }
 // 지금 장면에 나오는 사람 이름을 정한다(story()가 그릴 때마다 부른다)
-function hiSet(names) { hiNames = [...new Set((names || []).filter(n => n && n.length >= 2))]; }
+function hiSet(names) { hiNames = [...new Set((names || []).filter(n => n && n.length >= 2))]; hiMood = new Map(); }
+// 관계가 움직인 사람은 이름 색으로만 비춘다(따뜻해짐 w, 차가워짐 c). "벗이 되었다"처럼 말로 선언하지 않는다
+let hiMood = new Map();
+function hiMoodSet(list) { hiMood = new Map(list || []); for (const [n] of hiMood) if (n && n.length >= 2 && !hiNames.includes(n)) hiNames.push(n); }
 // 대사는 서술과 한 줄에 몰아넣지 않는다: 따옴표로 묶인 말은 제 줄로 떼어 놓는다(태그 속 따옴표는 건드리지 않는다)
 function dlg(html) {
   return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(/\s*("[^"<>]{2,}"|“[^”<>]{2,}”)\s*/g, (_, q) => `<span class="dq">${q}</span>`)).join('');
@@ -938,7 +941,7 @@ function hiText(html) {
   for (const n of hiNames) m.set(n, 'n');
   if (!m.size) return html;
   const re = new RegExp([...m.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(re, w => `<b class="hi-${m.get(w)}">${w}</b>`)).join('');
+  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(re, w => `<b class="hi-${m.get(w)}${m.get(w) === 'n' && hiMood.get(w) ? ' hi-' + hiMood.get(w) : ''}">${w}</b>`)).join('');
 }
 
 // ---------- 진행 ----------

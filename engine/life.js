@@ -3001,7 +3001,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^bond([+-])(\d+)$/))) { if (npc) { meet(P, npc); npc.bond += m[1] === '-' ? -m[2] : Math.round(+m[2] * bondRate(P)); if (m[1] === '+') localHelp(P, npc, 1); } }
     else if ((m = e.match(/^shade\+(\d+)$/))) addShade(P, +m[1], t, npc);
     else if ((m = e.match(/^rel:(-?)(.+)$/))) { if (npc && !m[1] && m[2] === '스승' && (npc.realm <= P.realm || P.age > 45)) m = ['rel:벗', '', '벗']; // 24단계: 나보다 높지 않은 이나 마흔 중반 넘어 만난 이는 스승이 아니라 벗이 된다
-      if (npc && !m[1] && /중매/.test(npc.role || '') && ['배우자', '혼약', '정인'].includes(m[2])) { const mate = makeNpc(P, P.sex === 'm' ? '혼담이 오간 집 규수' : '혼담이 오간 집 공자', [-2, 0]); say(P, `${J(npc.name, '이가')} 말한 ${J(mate.name, '과와')} 연이 맺어졌다.`, 'bond'); npc = mate; } // 22단계: 중매쟁이 본인과 맺어지지 않게
+      if (npc && !m[1] && /중매/.test(npc.role || '') && ['배우자', '혼약', '정인'].includes(m[2])) { const mate = makeNpc(P, P.sex === 'm' ? '혼담이 오간 집 규수' : '혼담이 오간 집 공자', [-2, 0]); say(P, `${J(npc.name, '이가')} 말한 집에서 사주단자가 왔다. 상대는 ${mate.name}이라 했다.`, 'bond'); npc = mate; } // 22단계: 중매쟁이 본인과 맺어지지 않게
       if (npc && !m[1] && m[2] === '원수' && LIFE.ORG && !LIFE.ORG.grudgeGate(P, npc, list, t)) { meet(P, npc); continue; } // 26단계: 사소한 일 한 번으로 원수가 되지 않는다. 앙금이 쌓여야 한다
       if (npc) { meet(P, npc); if (m[1]) npc.rels = npc.rels.filter(r => r !== m[2]); else if (!npc.rels.includes(m[2])) { npc.rels.push(m[2]); if (['원수', '맞수'].includes(m[2])) npc.feud = { y: P.year, t: t ? t.n : (P.fxWhy || ''), pick: P.curPick || '' }; relHook(P, npc, m[2]); if (m[2] === '은혜 입은 이') addHook(P, { k: '보은', n: npc, due: P.year + 2 + Math.floor(P.R() * 6), why: t ? `「${t.n}」 때 도와준 일` : '도와준 일' }); } } }
     else if ((m = e.match(/^hurt:([^:]+)(?::(.+))?$/))) { /* hurt:중상:얼굴 — 글이 정한 자리를 다친다 */ const lv = { 경상: 1, 중상: 2, 위중: 3 }[m[1]] || 1, st = ((P.fxWhy || '').match(/^(\S+) 판정/) || [])[1];
@@ -5124,7 +5124,7 @@ function confessScene(P, n, ok) {
       (n.realm || 0) >= 2 && `칼을 쥐던 손이 내 손 위에 얹혔다. 굳은살이 따뜻했다.`,
       sd.status && `그러고는 작게 덧붙였다. "우리 집에서는 반기지 않을 거예요. 그래도요."`,
       sd.side && `"당신이 걷는 길이 무섭지 않다고는 못 하겠어요. 그래도 곁에 있을게요."`,
-      '그날부터 정인이 되었다.')
+      '돌아오는 길, 손을 놓기가 아쉬웠다.')
     : lay(
       sd.blood ? `${J(nm, '은는')} 내 손을 오래 보았다. "그 손에 묻은 피가… 무서워요."` : sd.side ? `"당신이 가는 길과 내가 가는 길은 달라요." 조용한 목소리였다.` : sd.status ? `"우리 집이 허락할 리 없어요. 서로 아프기만 할 거예요."` : n.bond < 40 ? (P.year - (n.since ?? P.year) >= 5 ? (n.confY ? `"그 말은 전에도 들었어요. 마음은 그대로예요." ${J(nm, '이가')} 미안한 얼굴로 고개를 저었다.` : `"오래 알았지만… 그런 마음은 아니에요." ${J(nm, '이가')} 눈을 피했다.`) : `"아직 당신을 잘 몰라요." ${J(nm, '이가')} 곤란한 듯 웃었다.`) : `"고마워요. 그런데 저는…" ${J(nm, '은는')} 끝내 말을 맺지 못했다.`,
       n.heart > 0.6 && '돌아서는 뒷모습이 떨리고 있었다.');
@@ -5688,7 +5688,7 @@ function bondOffers(P) {
       else { n.bond -= 5; say(P, '힘이 닿지 않았다.', 'ng', P.month); if (LIFE.D) LIFE.D.favorFail(P, n); }
     } }); continue; }
     if (n.rels.includes('벗') && !n.rels.includes('의형제') && n.bond >= 70) out.push({ n: `${J(n.name, '과와')} 의형제를 맺는다`, hint: '같은 날 죽기를 맹세한다', go: function* () { n.rels.push('의형제'); n.bond += 10; say(P, `${J(n.name, '과와')} 술잔을 깨고 의형제를 맺었다.`, 'bond', P.month); addAch(P, '결의형제'); } });
-    if (n.rels.includes('맞수') && !n.rels.includes('벗') && n.bond >= 35) out.push({ n: `맞수 ${J(n.name, '과와')} 술잔을 나눈다`, hint: '칼을 섞던 사이가 벗이 될지도', go: function* () { if (check(P, '성품', 50).ok) { n.rels.push('벗'); n.bond += 15; say(P, `밤새 술을 마셨다. ${J(n.name, '과와')} 벗이 되었다.`, 'bond', P.month); } else { n.bond += 5; say(P, pk(P, ['서로 말이 없었다. 그래도 술은 달았다.', '지난 싸움 이야기만 하다 잔을 내려놓았다.', '술이 몇 순배 돌았지만 끝내 속말은 나오지 않았다.']), 'muted', P.month); } } });
+    if (n.rels.includes('맞수') && !n.rels.includes('벗') && n.bond >= 35) out.push({ n: `맞수 ${J(n.name, '과와')} 술잔을 나눈다`, hint: '칼을 섞던 사이가 벗이 될지도', go: function* () { if (check(P, '성품', 50).ok) { n.rels.push('벗'); n.bond += 15; say(P, `밤새 술을 마셨다. 새벽에 ${J(n.name, '이가')} 빈 잔을 엎으며 말했다. "칼 섞던 사이치고 술이 잘 받는구려."`, 'bond', P.month); } else { n.bond += 5; say(P, pk(P, ['서로 말이 없었다. 그래도 술은 달았다.', '지난 싸움 이야기만 하다 잔을 내려놓았다.', '술이 몇 순배 돌았지만 끝내 속말은 나오지 않았다.']), 'muted', P.month); } } });
     if (n.rels.includes('원수') && P.age >= 50 && (n.age || 0) >= 50 && n.bond > -60 && !(n.reconY > P.year - 5)) out.push({ n: `원수 ${J(n.name, '과와')} 묵은 원한을 푼다`, hint: '둘 다 늙었다', go: function* () { if (check(P, '성품', 60).ok) { n.rels = n.rels.filter(r => r !== '원수'); n.bond = 10; say(P, `${J(n.name, '과와')} 마주 앉아 지난 일을 털었다.`, 'bond', P.month); addAch(P, '원한을 끊다'); } else { n.reconY = P.year; say(P, `${J(n.name, '과와')} 마주 앉았지만 끝내 서로 등을 돌렸다.`, 'ng', P.month); } } });
     if (n.rels.includes('제자') && n.realm >= 3 && !n.sentDown && n.realm >= P.realm - 1) out.push({ n: `제자 ${J(n.name, '을를')} 하산시킨다`, hint: '이제 제 길을 가게 한다', go: function* () { n.sentDown = true; n.bond += 15; addFame(P, 300); say(P, `${J(n.name, '이가')} 큰절을 올리고 산을 내려갔다.`, 'bond', P.month); addAch(P, '청출어람(제자)'); } });
     // 14단계 2-3: 찾아가기는 까닭이 있을 때만, 살 곳은 옮기지 않고 다녀온다. 배우자·자식이 사는 집만 돌아간다
@@ -5883,7 +5883,7 @@ function* askLessonFrom(P, n, h) {
   }
   if (ok) {
     meet(P, n, '스승'); relHook(P, n, '스승'); n.bond = Math.max(n.bond, 20);
-    say(P, `${J(n.name, '이가')} 끝내 고개를 끄덕였다. 나를 꺾은 사람이 스승이 되었다.`, 'big', P.month); addAch(P, '스승의 부름');
+    say(P, `${J(n.name, '이가')} 끝내 고개를 끄덕였다. "내일 새벽, 해 뜨기 전에 와라. 늦으면 그걸로 끝이다."`, 'big', P.month); addAch(P, '스승의 부름');
     if (P.R() < 0.5) giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${n.name}에게서 배웠다`);
   }
 }

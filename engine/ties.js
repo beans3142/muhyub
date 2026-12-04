@@ -330,7 +330,7 @@ TI.why = function (P, n, opts) {
   const i = I(), J = i.J; let t = null;
   if (opts && opts.why) t = `싸울 까닭은 ${opts.why}이다.`;
   else if (n.rels && n.rels.includes('원수') && n.feud && n.feud.t) t = `${J(n.name, '과와')}는 「${n.feud.t}」 때 얽힌 원한이 있다. 오늘 그 셈을 하러 왔다.`;
-  else if (n.cut && n.cut.m === 'hostile') t = `${J(n.name, '은는')} ${({ expel: '내가 파문당한', apostate: '내가 사문을 버린', turncoat: '내가 등을 돌린', outlaw: '내가 공적이 된' })[n.cut.k] || '그'} 일 뒤로 원수가 되었다. ${P.year - n.cut.y > 1 ? `${P.year - n.cut.y}년 묵은 ` : ''}옛정이 칼끝에서 원한이 되었다.`;
+  else if (n.cut && n.cut.m === 'hostile') t = `${J(n.name, '과와')}는 ${({ expel: '내가 파문당한', apostate: '내가 사문을 버린', turncoat: '내가 등을 돌린', outlaw: '내가 공적이 된' })[n.cut.k] || '그'} 일 뒤로 처음 마주쳤다. ${P.year - n.cut.y > 1 ? `${P.year - n.cut.y}년 만에 ` : ''}마주한 눈에 옛정은 없었다. "이제 와서 무슨 낯으로."`;
   else if (n.rels && n.rels.includes('원수')) t = `${J(n.name, '은는')} ${['내 원수다. 마주친 이상 그냥 지나칠 수 없다.', '내 원수다. 피할 길이 없다면 끝을 볼 뿐이다.', '오랜 원수다. 눈이 마주친 순간 둘 다 칼자루를 쥐었다.'][Math.floor(P.R() * 3)]}`;
   else if (P.flags.gongjeok && LIFE.talkSideN && LIFE.talkSideN(n) === '정') t = ['내 목에 걸린 추살령 때문이다. 정파의 칼은 공적을 보면 묻지 않는다.', '무림공적에게 까닭은 따로 없다. 내 목에 현상금이 걸려 있다.', '추살령이 붙은 몸이다. 저쪽은 나를 베는 것을 협의라 부른다.'][Math.floor(P.R() * 3)];
   else if (LIFE.talkEnemy && LIFE.talkEnemy(P, n)) t = LIFE.talkSideN(n) === '마' ? '정사가 다르다. 마도의 무리와는 말보다 칼이 먼저다.' : '정사가 다르다. 저쪽은 나를 마도의 무리로 본다.';
