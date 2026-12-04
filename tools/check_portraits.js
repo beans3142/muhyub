@@ -88,7 +88,7 @@ assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 10 } })), '경
 assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 8 } })), '경국지색 젊은 장로: 확정 전이라 일반 그림');
 assert.ok(!/^P_fb/.test(pc({ ...BF, member: { fid: 'demon', rank: 3 } })), '경국지색 마교 무사는 젊은 그림: 확정 전이라 일반 그림');
 spec({ ...BF, age: 40, member: { fid: 'demon', rank: 10 } }, 'P_fbA_3_ma', '경국지색 마흔 교주는 35~54 그림');
-assert.ok(!/^P_fb/.test(pc({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], career: 'geomancer' })), '방사 35~54는 확정 전이라 일반 그림');
+spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], career: 'geomancer' }, 'P_fbD_3_fangshi', '경국지색 마흔다섯 방사');
 spec({ age: 12, apt: { 풍모: 30 }, traits: [{ n: '경국지색' }], origin: { wealth: 1 } }, 'P_m3_1_civ', '경국지색은 어려서부터 풍모 상 얼굴');
 assert.notEqual(pc({ member: { fid: 'demon', rank: 3 } }), 'P_m2_x_leader_demon', '평교도는 수장 그림이 아님');
 assert.notEqual(run(`npcFaceCandidate({name:'x',role:'비단 장수',martial:false,realm:0,age:40,sex:'m'}, null)`), run(`npcFaceCandidate({name:'x',role:'관군 장수',martial:true,realm:2,age:40,sex:'m'}, null)`), '비단 장수는 장군 그림이 아님');
