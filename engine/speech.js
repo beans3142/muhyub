@@ -250,6 +250,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.+?)십시오$/))) return /^마$/.test(m[1]) || /\s마$/.test(m[1]) ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)시지요$/))) return /(^|\s)마$/.test(m[1]) || m[1] === '마' ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)세요$/))) return m[1] === '마' ? A('말', 'imp', 'haeyo', true, { neg: true }) : A(euStrip(m[1], 1), q ? 'q' : 'imp', 'haeyo', true, q ? { hon: 1 } : {});
+  if ((m = w.match(/^(.+?)시오$/)) && q && m[1] !== '마') { const b = euStrip(m[1], 1); if (b) return A(restoreL(b), 'q', 'hao', true); } // '아시오?'는 묻는 말이다(2026-12-04 UI QA: 알아라?)
   if ((m = w.match(/^(.+?)시오$/))) return m[1] === '마' ? A('말', 'imp', 'hao', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hao', true);
   if (w === '마오') return A('말', 'imp', 'hao', true, { neg: true });
   if ((m = w.match(/^(.+)읍시다$/))) return A(m[1], 'prop', 'hao', true);
