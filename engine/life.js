@@ -2576,6 +2576,15 @@ const OUTCOME = {
 // 문파 소속을 달 만한 역할(부호의 아들·하졸·탐관오리 같은 이에게 문파 딱지를 붙이지 않는다)
 const MARTIAL_ROLE = /무사|무인|검객|도객|제자|고수|낭인|살수|자객|사형|사매|사제|사저|도전자|복면|추격|추살|호법|당주|장로|마두|마교도|흑도|두목/;
 const DYING_TPL = new Set(['q_dying_monk', 'rs_old_patient', 'cw_dying_client', 'tr_promise']);
+// 장면 대본 덧붙이기(2026-12-04): 이미 있는 사건의 본문 갈래·결과 갈래에 더 붙인다(같은 사건이 매번 같은 말로 나오지 않게)
+LIFE.moreScenes = function (o) {
+  const S = LIFE.SCENES = LIFE.SCENES || {}, arr = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
+  for (const [id, x] of Object.entries(o || {})) {
+    const cur = S[id]; if (!cur) { S[id] = x; continue; }
+    if (x.s) cur.s = arr(cur.s).concat(arr(x.s));
+    if (x.ch) { cur.ch = cur.ch || {}; for (const [i, r] of Object.entries(x.ch)) { const c = cur.ch[i] = cur.ch[i] || {}; for (const k of ['ok', 'bad', 'crit', 'fum']) if (r[k]) c[k] = arr(c[k]).concat(arr(r[k])); } }
+  }
+};
 function withScene(P, t, sc) {
   const one = v => (Array.isArray(v) ? v[Math.floor(P.R() * v.length)] : v);
   const o = Object.assign({}, t);
