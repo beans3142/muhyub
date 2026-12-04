@@ -5538,7 +5538,7 @@ function npcLife(P, n) {
   // 혼인과 자식
   if (!n.married && n.age >= 20 && n.age <= 40 && !n.rels.some(r => r === '정인' || r === '배우자' || r === '마음에 둔 사람') && P.R() < 0.07) { n.married = P.year; if (n.bond >= 30) newsOf(P, n, '혼례를 올렸다. 청첩장이 왔다.'); }
   // 곤경: 가까운 사람이면 도움을 청한다(bondOffers)
-  if (!n.trouble && n.bond >= 25 && n.rels.some(r => ['벗', '의형제', '제자', '스승', '은인'].includes(r)) && P.R() < 0.04) n.trouble = { y: P.year, k: pk(P, ['원수에게 쫓긴다', '빚에 몰렸다', '누명을 썼다', '문파에서 쫓겨날 처지다', '식솔이 납치되었다']) };
+  if (!n.trouble && P.age >= 15 && (n.age || 20) >= 15 && n.bond >= 25 && n.rels.some(r => ['벗', '의형제', '제자', '스승', '은인'].includes(r)) && P.R() < 0.04) n.trouble = { y: P.year, k: pk(P, ['원수에게 쫓긴다', '빚에 몰렸다', '누명을 썼다', '문파에서 쫓겨날 처지다', '식솔이 납치되었다']) };
   if (n.trouble && P.year - n.trouble.y > 2) { if (P.R() < 0.4) { n.alive = false; say(P, `${J(n.name, '이가')} 끝내 화를 면치 못하고 세상을 떠났다는 소식이 들렸다.`, 'ng'); } n.trouble = null; n.bond -= 10; }
   // 원수의 원한은 대를 잇는다
   if (n.rels.includes('원수') && !n.alive) n.heir = true;
@@ -5683,7 +5683,8 @@ function bondOffers(P) {
   if (P.captivity) return out; // 매인 몸은 사람을 찾아 나설 수 없다
   for (const n of P.bonds) {
     if (!n.alive) continue;
-    if (n.trouble) { const t = n.trouble; out.push({ n: `${n.rels[0] || ''} ${n.name}의 부탁`, hint: `${t.k}. 도움을 청한다`, go: function* () {
+    if (n.trouble && (n.trouble.shown || 0) >= 3) continue; /* 같은 부탁이 달마다 몇 해씩 뜨지 않는다: 세 번 보이고 안 받으면 접는다(2026-12-04 플레이 QA: 벗의 부탁 아홉 번) */
+    if (n.trouble) { const t = n.trouble; t.shown = (t.shown || 0) + 1; out.push({ n: `${n.rels[0] || ''} ${n.name}의 부탁`, hint: `${t.k}. 도움을 청한다`, go: function* () {
       n.trouble = null; say(P, `${J(n.name, '을를')} 도우러 나섰다.`, 'act', P.month);
       let ok;
       if (/쫓긴다|납치/.test(t.k)) { const e = makeNpc(P, pk(P, ['흑도 두목', '복면 살수', '산적 두목']), [0, 1]); const r = yield* fightAsk(P, e, `${n.name}의 부탁`, { lethal: true }); ok = r.win; }

@@ -35,22 +35,23 @@ EG.edgesP = function (P) {
 // 같은 세력의 신공·절세 무공을 한 일맥으로 본다. 갈래마다 실리는 곳이 다르다(심법은 기, 검·도·권 같은 초식은 신, 외공·보법·신법·경공은 정).
 // 일맥의 갈래를 여럿 쥘수록 신공의 기세가 커진다(한 갈래 1.5배, 갈래 하나 더할 때마다 +0.15, 셋이면 1.8배)
 const PART_LABEL = k => k === '심법' ? '심' : /외공/.test(k) ? '체' : /보법|신법|경공/.test(k) ? '보' : /권|장|지|수|각/.test(k) ? '권' : k;
+// 갈래의 자리(심·초·보·체). 검과 장은 둘 다 초식 갈래라 한 갈래로 센다
+const BRK = k => k === '심법' ? '심' : /외공/.test(k) ? '체' : /보법|신법|경공/.test(k) ? '보' : '초';
 const PART_AXIS = k => k === '심법' ? '기' : /외공|보법|신법|경공/.test(k) ? '정' : '신';
 EG.PART_AXIS = PART_AXIS;
+// 일맥의 무공들: data/sglines.js(신공·절세를 줏대로 빠진 갈래를 채운 표). 표가 없으면 그 세력의 신공·절세끼리
+const lineOf = f => (G.SG_LINES && G.SG_LINES[f]) || null;
+const inLine = d => { if (!d || d.f === 'free') return false; const l = lineOf(d.f); return l ? l.all.includes(d.n) : isSg(d); };
+EG.lineOf = lineOf;
 EG.family = function (P, def) {
   // 무소속(free) 비급끼리는 일맥이 아니다
-  const own = def.f === 'free' ? [] : P.arts.filter(a => !a.lock && isSg(a.def) && a.def.f === def.f && I().s12(a) >= 3);
-  const labels = [...new Set(own.map(a => PART_LABEL(a.def.k)))];
+  const own = def.f === 'free' ? [] : P.arts.filter(a => !a.lock && a.def.f === def.f && inLine(a.def) && I().s12(a) >= 3);
+  const seen = new Set(), labels = []; for (const a of own) { const b = BRK(a.def.k); if (!seen.has(b)) { seen.add(b); labels.push(PART_LABEL(a.def.k)); } }
   // 일맥의 이름: 갈래들이 같은 머리(천마·태극·자하…)를 쓰면 그 머리, 아니면 세력 이름
   const heads = own.map(a => a.def.n.slice(0, 2)), head = heads.find(h => heads.filter(x => x === h).length >= 2);
   const f = I().facDef(def.f);
   return { name: head || (f ? f.n : def.n.slice(0, 2)), parts: labels.length ? labels : [PART_LABEL(def.k)], arts: own.map(a => a.def.n) };
 };
-// 천마신공 일맥의 검 갈래(사용자 예시). 데이터 생성기 밖에서 하나만 더한다. '천마검공'은 일월신교의 일류 검법으로 이미 있어 '천마신검'으로 짓는다: 태극혜검의 틀을 빌려 천마신교의 마공 검법으로
-if (G.ARTS && !G.ARTS.some(d => d.n === '천마신검')) {
-  const base = G.ARTS.find(d => d.n === '태극혜검');
-  if (base) G.ARTS.push(Object.assign({}, base, { n: '천마신검', f: 'demon', tg: ['마공', '비전'], yy: null, my: ['쾌'], fx: ['출혈'], req: { realm: '일류', 정교: 70, align: -30 }, st: undefined, pre: undefined, nx: undefined, uq: undefined, syn: undefined, sty: undefined, o: 'fixed' }));
-}
 // deep: 그 갈래를 끝까지 파고들어 깨친 사람(축 깨달음)은 같은 강함이 한 겹 더 단단하다
 const mulOfList = (l, deep) => Math.min(2.4, (l || []).reduce((x, e) => x * ((EDGE[e.k] || 1) + (deepOf(deep, e.k) ? 0.25 : 0) + (e.k === '신공' && e.span > 1 ? 0.15 * Math.min(2, e.span - 1) : 0)), 1));
 // 몸·기운·초식이 한 줄로 꿰인 사람(고른 깨달음)은 한 수에 셋이 함께 실린다
@@ -166,7 +167,7 @@ EG.axes = function (P) {
   const i = I(), a = { 정: 0, 기: 0, 신: 0 }; if (!P || !P.arts) return a;
   const best = f => P.arts.filter(x => !x.lock && f(x.def)).reduce((v, x) => Math.max(v, i.s12(x)), 0);
   // 신공 일맥의 갈래는 제 갈래(정·기·신)에 한 겹 더 얹힌다
-  const sgOn = ax => Math.round(best(d => isSg(d) && PART_AXIS(d.k) === ax) / 12 * 15);
+  const sgOn = ax => Math.round(best(d => inLine(d) && PART_AXIS(d.k) === ax) / 12 * 15);
   a.정 = Math.min(100, Math.round(best(d => d.k === '외공') / 12 * 70 + aptPart(P, '정')) + sgOn('정'));
   a.기 = P.realm >= 1 ? Math.min(100, Math.round(Math.min(1, P.qi * (P.pur || 100) / 100 / (REQQI[P.realm] * 3)) * 70 + aptPart(P, '기')) + sgOn('기')) : 0;
   const m = i.mainArt(P);
@@ -225,8 +226,10 @@ function axisYear(P) {
 function familyNext(P) {
   const i = I(), fid = P.member.fid, f = i.facDef(fid); if (!f || P.realm < 3 || P.flags.famY > P.year - 5 || P.R() > 0.25) return;
   const have = P.arts.filter(a => !a.lock && isSg(a.def) && a.def.f === fid && i.s12(a) >= 4); if (!have.length) return;
-  const own = new Set(P.arts.map(a => a.def.n)), haveL = new Set(have.map(a => PART_LABEL(a.def.k)));
-  const next = G.ARTS.find(d => isSg(d) && d.f === fid && !own.has(d.n) && !haveL.has(PART_LABEL(d.k)) && (f.t === '마' || !(d.tg || []).includes('마공')));
+  const own = new Set(P.arts.map(a => a.def.n)), heldL = new Set(P.arts.filter(a => a.def.f === fid && inLine(a.def)).map(a => BRK(a.def.k))), line = lineOf(fid);
+  // 일맥 표의 갈래 가운데 아직 쥐지 못한 것(심 → 초식 → 보 순)
+  const next = line ? ['심', '초', '보', '체'].map(l => line.br[l]).filter(Boolean).map(n => G.ARTS.find(d => d.n === n)).find(d => d && !own.has(d.n) && !heldL.has(BRK(d.k)) && (f.t === '마' || !(d.tg || []).includes('마공')))
+    : G.ARTS.find(d => isSg(d) && d.f === fid && !own.has(d.n) && !heldL.has(BRK(d.k)));
   if (!next) return;
   P.flags.famY = P.year;
   const h = have[0].def.n, fm = EG.family(P, have[0].def);
