@@ -835,7 +835,8 @@ function* fight(P, n, opts = {}) {
   if (opts.res) res = opts.res;
   if (opts.lethal && !P.auto && !opts.res) {
     const odds = guessOdds(P, n, per);
-    if (odds !== '이길 만하다') {
+    const pw = winP(P, wuwei(P), npcWuwei(Object.assign({}, n, { realm: per.know ?? n.realm, edge: n.edgeSeen ? n.edge : null })), 1), grave = (n.rels || []).some(r => ['원수', '맞수'].includes(r));
+    if (odds !== '이길 만하다' && (pw <= 0.45 || grave)) { /* 각오를 묻는 것은 밀리거나 원수·맞수와 붙을 때만(2026-12-04 QA: 목숨 건 싸움마다 물었다) */
       const ch = yield { ask: '결단', text: `${per.txt}. ${odds}.`, options: [['신중하게 싸운다', '지면 달아날 틈을 본다'], ['평소대로 싸운다', ''], ['사생결단', '의지가 받쳐야 한다'], ['동귀어진', '함께 죽을 각오']] };
       res = ['신중', '평상', '사생결단', '동귀어진'][ch];
       if (res === '사생결단' && !check(P, '의지', 50).ok) { say(P, '마음이 따라 주지 않았다.'); res = '평상'; }
@@ -917,12 +918,12 @@ function* fight(P, n, opts = {}) {
     if (fled) say(P, LIFE.D ? LIFE.D.vary(P, '빠짐', '틈을 보아 몸을 뺐다.') : '틈을 보아 몸을 뺐다.', 'muted');
     const ally = !win && !fled && opts.lethal && relPeople(P, ['의형제', '벗']).find(b => (b.rels.includes('의형제') || b.bond >= 50) && P.R() < 0.25);
     if (ally) { say(P, `쓰러지려는 찰나 ${J(ally.name, '이가')} 달려와 막아섰다.`, 'big'); ally.bond += 10; addAch(P, '생사지교'); }
-    const lk = fled || ally ? 0 : opts.lethal ? 0.4 : 0.06;
+    const lk = fled || ally || (P.age < 15 && !opts.lethal) ? 0 : opts.lethal ? 0.4 : 0.06;
     // 자비 없는 상대(산적·수적·마두·살수·흉적·복면의 습격)와의 생사결은 지면 대개 목숨을 잃는다
     const merciless = opts.lethal && !opts.spar && (n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || /살수|자객|마두|흉적|복면|추살|습격|사냥개|인신매매/.test(n.role || ''));
     const rm = res === '신중' ? 0.5 : res === '사생결단' ? 1.4 : res === '동귀어진' ? 2.5 : 1;
     if (stage === '패') { hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless, lifeTrial: !!opts.lethal }); if (P.R() < (merciless && !fled && !ally ? 0.3 : lk * 0.2) * rm) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
-    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2, { why: `${n.name}에게 크게 져서`, maim: true, merciless, lifeTrial: !!opts.lethal }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3))) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : P.age < 15 ? 1 : 2, { why: `${n.name}에게 크게 져서`, maim: opts.lethal || P.age >= 15, merciless, lifeTrial: !!opts.lethal }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3))) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
     if (reversal) { P.trigger = 2; addAch(P, '하극상'); }
     // 후천 특성의 계수기(9-22)
@@ -5206,7 +5207,7 @@ function councilOust(P, why) {
     P.events.push(`${P.age}세에 ${hall}의 결의로 ${f.n}의 수장 자리에서 물러났다`);
   } else {
     m.rank = Math.max(0, m.rank - 2);
-    say(P, `${why} ${f.n}에 ${J(hall, '이가')} 열렸다. 내 자리를 두고 말이 오갔다. 결의는 짧았다. <b>${lad[m.rank + 2]} 자리를 내놓고 근신한다.</b> 산문 밖으로 내치지는 않았다.`, 'big');
+    say(P, `${why} ${f.n}에 ${J(hall, '이가')} 열렸다. 내 자리를 두고 말이 오갔다. 결의는 짧았다. <b>${lad[m.rank + 2]} 자리를 내놓고 근신한다.</b> ${f.lad === 'clan' ? '가문에서 내치지는' : f.lad === 'sect' ? '산문 밖으로 내치지는' : '무리에서 내치지는'} 않았다.`, 'big');
     P.events.push(`${P.age}세에 ${hall}의 결의로 ${f.n}에서 자리를 내놓았다`);
   }
   return true;
@@ -5666,6 +5667,8 @@ function* spareAsk(P, n, fo = {}) {
   const hideI = noKill && !seen ? opts.push(['외진 곳으로 끌고 가 아무도 모르게 끝낸다', '들키면 숨기려 한 죄까지 더해진다']) - 1 : -1;
   if (P.auto && noKill) ch = kneel && P.R() < 0.3 ? 2 : 1;
   else if (P.auto) { const r = P.R(); ch = P.align >= 20 ? (r < 0.7 ? 1 : kneel && r < 0.85 ? 2 : 0) : P.align <= -20 ? (r < 0.6 ? 0 : kneel && r < 0.8 ? 2 : 1) : kneel && r < 0.25 ? 2 : r < 0.6 ? 1 : 0; }
+  /* 두 경지 넘게 아래인 이름 없는 상대는 묻지 않고 내 성향대로 넘긴다(2026-12-04 QA: 졸개를 이길 때마다 「쓰러진 상대」를 물어 한 해 스무 번 넘게 묻는 해가 생겼다) */
+  else if ((n.realm || 0) <= P.realm - 2 && !n.saga && !n.legend && !(n.men > 1) && !(n.rels || []).some(r => ['원수', '맞수', '스승', '벗', '의형제', '정인', '배우자'].includes(r))) ch = !noKill && P.align <= -30 ? 0 : 1;
   else ch = yield { ask: '쓰러진 상대', text: `${J(n.name, '이가')} 무릎을 꿇고 피를 토한다.${n.temper ? ` 눈빛을 보니 ${temperWord(n)} 자다.` : ''}${seen ? ' 보는 눈이 많다.' : noKill ? ' 둘러보니 지켜보는 사람은 없다.' : ''}`, who: n, options: opts };
   if (ch === hideI && hideI >= 0) {
     const r = check(P, '지략', 50, P.realm * 4);
