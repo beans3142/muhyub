@@ -13,8 +13,8 @@ const dec = ch => { const c = ch.charCodeAt(0) - H0; return { L: Math.floor(c / 
 const com = (L, V, T) => String.fromCharCode(H0 + L * 588 + V * 28 + (T || 0));
 const lastCh = s => s[s.length - 1];
 const Tof = s => { const ch = lastCh(s || ''); return ch && isH(ch) ? dec(ch).T : -1; };
-const setT = (s, T) => { const d = dec(lastCh(s)); return s.slice(0, -1) + com(d.L, d.V, T); };
-const setV = (s, V) => { const d = dec(lastCh(s)); return s.slice(0, -1) + com(d.L, V, d.T); };
+const setT = (s, T) => { if (!s || !isH(lastCh(s))) return s || ''; const d = dec(lastCh(s)); return s.slice(0, -1) + com(d.L, d.V, T); };
+const setV = (s, V) => { if (!s || !isH(lastCh(s))) return s || ''; const d = dec(lastCh(s)); return s.slice(0, -1) + com(d.L, V, d.T); };
 const bat = s => Tof(s) > 0;
 const T_N = 4, T_L = 8, T_B = 17, T_SS = 20;
 
@@ -248,7 +248,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.+)습니(다|까)$/))) return A(m[1], m[2] === '까' ? 'q' : 'decl', 'hapsyo', actOf(m[1]));
   if ((m = w.match(/^(.+)니(다|까)$/)) && Tof(m[1]) === T_B && VNW(setT(m[1], 0))) return C(setT(m[1], 0), m[2] === '까' ? 'q' : 'decl', 'hapsyo');
   if ((m = w.match(/^(.+)니(다|까)$/)) && Tof(m[1]) === T_B) { const st = restoreL(setT(m[1], 0)); return A(st, m[2] === '까' ? 'q' : 'decl', 'hapsyo', actOf(st)); }
-  const euStrip = (p, sfx) => { if (!p) return null; if (/우$/.test(p) && BIRR_RE.test(setT(p.slice(0, -1) + p.slice(-1), 0) + '') && false) return null; if (p.endsWith('으')) return p.slice(0, -1); if (p.endsWith('우') && BIRR_RE.test(setT(p.slice(0, -1), T_B) || '')) return setT(p.slice(0, -1), T_B); return LSTEM.has(setT(p, T_L)) && sfx ? setT(p, T_L) : p; };
+  const euStrip = (p, sfx) => { if (!p) return null; if (/우$/.test(p) && BIRR_RE.test(setT(p.slice(0, -1) + p.slice(-1), 0) + '') && false) return null; if (p.endsWith('으')) return p.slice(0, -1); if (p.length > 1 && p.endsWith('우') && BIRR_RE.test(setT(p.slice(0, -1), T_B) || '')) return setT(p.slice(0, -1), T_B); return LSTEM.has(setT(p, T_L)) && sfx ? setT(p, T_L) : p; };
   if ((m = w.match(/^(.+?)십시오$/))) return /^마$/.test(m[1]) || /\s마$/.test(m[1]) ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)시지요$/))) return /(^|\s)마$/.test(m[1]) || m[1] === '마' ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)세요$/))) return m[1] === '마' ? A('말', 'imp', 'haeyo', true, { neg: true }) : A(euStrip(m[1], 1), q ? 'q' : 'imp', 'haeyo', true, q ? { hon: 1 } : {});
