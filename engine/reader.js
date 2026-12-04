@@ -189,7 +189,7 @@ function lossOf(P, e, L, cost) {
   let m;
   // 고르는 순간 치르는 값(돈을 내는 선택)은 위험이 아니라 드는 값으로 말한다
   if (cost && (m = e.match(/^wealth-(\d+(?:\.\d+)?)$/))) { const x = +m[1]; if (x < 0.3) return null; const r = x / Math.max(0.3, P.wealth || 0.3); return r >= 0.8 ? '가진 돈을 거의 다 털어야 할' : r >= 0.3 ? '돈이 꽤 들' : '돈이 조금 들'; }
-  if ((m = e.match(/^hurt:(.+)$/))) return { 경상: '조금 다칠', 중상: '크게 다칠', 위중: '목숨이 위태로울' }[m[1]] || '다칠';
+  if ((m = e.match(/^hurt:([^:]+)/))) return { 경상: '조금 다칠', 중상: '크게 다칠', 위중: '목숨이 위태로울' }[m[1]] || '다칠';
   if (/^death:/.test(e)) return L.dim ? '죽을' : '목숨을 잃을';
   if ((m = e.match(/^wealth-(\d+(?:\.\d+)?)$/))) { const x = +m[1]; if (x < 0.3) return null; const r = x / Math.max(1, P.wealth || 1); return r >= 0.8 ? '가진 돈을 다 날릴' : r >= 0.3 ? '돈을 꽤 잃을' : '돈을 조금 잃을'; }
   if (/^wealth%-/.test(e)) return '재산을 잃을';

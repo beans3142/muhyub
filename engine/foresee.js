@@ -61,7 +61,7 @@ function gainOf(e) {
 }
 function lossOf(e) {
   const i = I(); let m;
-  if ((m = e.match(/^hurt:(.+)$/))) return { 경상: '조금 다칠', 중상: '크게 다칠', 위중: '목숨이 위태로울' }[m[1]] || '다칠';
+  if ((m = e.match(/^hurt:([^:]+)/))) return { 경상: '조금 다칠', 중상: '크게 다칠', 위중: '목숨이 위태로울' }[m[1]] || '다칠';
   if ((m = e.match(/^death:(\d+)$/))) return '목숨을 잃을 수도 있을';
   if ((m = e.match(/^wealth-(\d+(?:\.\d+)?)$/))) return +m[1] >= 1 ? `${i.money(+m[1])}을 잃을` : null;
   if (/^wealth%-/.test(e)) return '재산을 잃을';

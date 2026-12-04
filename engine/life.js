@@ -970,7 +970,10 @@ function hurtMe(P, lv, o = {}) {
   const k = o.kind || (lv >= 2 && P.R() < 0.45 ? '내상' : '외상');
   // 다친 자리는 방금 적힌 글을 따른다(무릎이 까졌는데 옆구리 상처가 되던 것, 2026-12-04 플레이 QA)
   const near = (c => c ? c.lines.slice(-2).map(l => String(l.t)).join(' ') : '')(P.log && P.log[P.log.length - 1]);
-  const hint = /무릎|정강이|발목|종아리|다리가|다리를|다리에|발을 헛/.test(near) ? pk(P, ['왼다리', '오른다리']) : /팔꿈치|손목|팔뚝|팔이 |팔을 |손바닥/.test(near) ? pk(P, ['왼팔', '오른팔']) : /어깨/.test(near) ? '어깨' : /이마|뺨|얼굴|코피/.test(near) ? '얼굴' : /갈비/.test(near) ? '갈비뼈' : /옆구리/.test(near) ? '옆구리' : /등에 |등을 |등짝/.test(near) ? '등' : null;
+  // 글에 몸의 자리가 여럿 나오면 마지막에 나온 자리가 다친 곳이다(2026-12-04 플레이 QA: 원수의 다리에 달려들었다가 얼굴을 베였는데 왼다리 상처로 적혔다)
+  const HINT_PART = [[/무릎|정강이|발목|종아리|다리가|다리를|다리에|발을 헛/g, () => pk(P, ['왼다리', '오른다리'])], [/팔꿈치|손목|팔뚝|팔이 |팔을 |손바닥/g, () => pk(P, ['왼팔', '오른팔'])], [/어깨/g, () => '어깨'], [/이마|뺨|얼굴|코피/g, () => '얼굴'], [/갈비/g, () => '갈비뼈'], [/옆구리/g, () => '옆구리'], [/등에 |등을 |등짝/g, () => '등']];
+  const lastHit = HINT_PART.map(([re, f]) => [Math.max(-1, ...[...near.matchAll(re)].map(x => x.index)), f]).sort((x, y) => y[0] - x[0])[0];
+  const hint = lastHit && lastHit[0] >= 0 ? lastHit[1]() : null;
   const part = k === '외상' ? (o.part || hint || pk(P, WOUND_PART)) : null;
   const [a, b] = WOUND_MONTHS[k][lv]; const months = a + Math.floor(P.R() * (b - a + 1));
   if (LIFE.MK) LIFE.MK.hurt(P, k, lv, part, months);
@@ -1925,7 +1928,10 @@ function* sagaYear(P, now) {
   if (!now && (age < win[0] || (age < win[1] && P.R() >= 0.45))) return;
   if (S.def.civil && orgBound(P) && age < win[1] + 8) return; /* 산문에 묶인 몸에게 장사·고을 이야기는 산문을 나설 때까지 미룬다(2026-12-03 QA: 진산제자 수련 중 고향 가게를 열었다) */
   if (ch.need && !ch.need(P, S)) { if (age < win[1]) return; if (ch.miss) { S.chapter = ch.miss; S.lastAge = P.age; return; } }
-  const options = ch.ch.filter(c => (!c.need || c.need(P, S)) && (!c.fight || S.alive(c.fight)));
+  // {아버지}·{어머니}가 산 사람으로 나오는 장과 선택지는 그 사람이 살아 있어야 열린다(2026-12-04 플레이 QA: 태어나기 전에 죽은 아버지가 피의 밤에 칼을 뽑았다)
+  const kinGone = x => [...String(x || '').matchAll(/\{(아버지|어머니)\}/g)].some(m => { const k = storyPerson(P, m[1]); return !k || !k.alive; });
+  if (kinGone(ch.s)) { if (!S.history.length) P.saga = null; else S.end = { n: '갈림길에서 멈춘 이야기', s: '그 자리에 있어야 할 사람은 이미 세상을 떠났다.' }; return; }
+  const options = ch.ch.filter(c => (!c.need || c.need(P, S)) && (!c.fight || S.alive(c.fight)) && !kinGone(c.t));
   if (!options.length) { S.end = { n: '갈림길에서 멈춘 이야기', s: '그 자리에 있어야 할 사람은 이미 세상을 떠났다.' }; return; }
   const npc = storyPerson(P, ch.who); if (npc && npc.alive) meet(P, npc, ch.who);
   if (npc && npc.fid == null && P.member && (S.def.cast[ch.who] || {}).sameSect) { npc.fid = P.member.fid; npc.org = facDef(P.member.fid).n; } /* 같은 사문 사람으로 처음 나올 때 소속을 붙인다 */
@@ -2937,10 +2943,10 @@ function* applyFx(P, list, npc, t) {
       if (npc && !m[1] && /중매/.test(npc.role || '') && ['배우자', '혼약', '정인'].includes(m[2])) { const mate = makeNpc(P, P.sex === 'm' ? '혼담이 오간 집 규수' : '혼담이 오간 집 공자', [-2, 0]); say(P, `${J(npc.name, '이가')} 말한 ${J(mate.name, '과와')} 연이 맺어졌다.`, 'bond'); npc = mate; } // 22단계: 중매쟁이 본인과 맺어지지 않게
       if (npc && !m[1] && m[2] === '원수' && LIFE.ORG && !LIFE.ORG.grudgeGate(P, npc, list, t)) { meet(P, npc); continue; } // 26단계: 사소한 일 한 번으로 원수가 되지 않는다. 앙금이 쌓여야 한다
       if (npc) { meet(P, npc); if (m[1]) npc.rels = npc.rels.filter(r => r !== m[2]); else if (!npc.rels.includes(m[2])) { npc.rels.push(m[2]); if (['원수', '맞수'].includes(m[2])) npc.feud = { y: P.year, t: t ? t.n : (P.fxWhy || ''), pick: P.curPick || '' }; relHook(P, npc, m[2]); if (m[2] === '은혜 입은 이') addHook(P, { k: '보은', n: npc, due: P.year + 2 + Math.floor(P.R() * 6), why: t ? `「${t.n}」 때 도와준 일` : '도와준 일' }); } } }
-    else if ((m = e.match(/^hurt:(.+)$/))) { const lv = { 경상: 1, 중상: 2, 위중: 3 }[m[1]] || 1, st = ((P.fxWhy || '').match(/^(\S+) 판정/) || [])[1];
+    else if ((m = e.match(/^hurt:([^:]+)(?::(.+))?$/))) { /* hurt:중상:얼굴 — 글이 정한 자리를 다친다 */ const lv = { 경상: 1, 중상: 2, 위중: 3 }[m[1]] || 1, st = ((P.fxWhy || '').match(/^(\S+) 판정/) || [])[1];
       // 판정 실패의 상처는 실패한 갈래를 따른다: 몸을 쓰다 실패하면 외상, 기를 다루다 실패하면 내상, 마음·머리를 쓰다 실패하면 몸져눕는다
       const kind = !st || /싸움/.test(P.fxWhy || '') ? null : ['정신력', '이해'].includes(st) ? '내상' : ['근력', '체력', '순발', '지속', '반응', '유연', '정교', '강골', '근골'].includes(st) ? '외상' : '병';
-      if (kind === '병' && lv === 1 && P.R() < 0.5) say(P, '며칠 앓아누웠다가 털고 일어났다.', 'muted'); else hurtMe(P, lv, kind ? { kind } : {}); }
+      if (kind === '병' && lv === 1 && P.R() < 0.5) say(P, '며칠 앓아누웠다가 털고 일어났다.', 'muted'); else hurtMe(P, lv, m[2] ? { kind: '외상', part: m[2] } : kind ? { kind } : {}); }
     else if ((m = e.match(/^death:(\d+)$/))) { if (P.R() * 100 < +m[1] * 0.5) die(P, t ? `${t.n}에서 목숨을 잃었다` : '목숨을 잃었다', 'combat'); }
     else if ((m = e.match(/^poison:(.+)$/))) { if (!fxAll(P, 'special').flat().includes('독 면역')) { P.poison = 1; P.cnt = P.cnt || {}; P.cnt.중독 = (P.cnt.중독 || 0) + 1; say(P, '독이 몸에 스몄다.', 'ng'); } }
     else if ((m = e.match(/^grow:([^:]+):(-?[\d.]+)$/))) { if (+m[2] >= 0) grow(P, m[1], +m[2]); else if (P.st[m[1]] != null) P.st[m[1]] *= 1 + +m[2]; }
