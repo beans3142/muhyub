@@ -277,7 +277,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.*하)오$/))) return A(m[1], q ? 'q' : 'decl', 'hao', actOf(m[1]));
   if ((m = w.match(/^(.+)오$/)) && Tof(m[1]) === 0 && !/이$/.test(m[1]) && !/^(어서|그러|이리|저리)$/.test(m[1])) return A(restoreL(m[1]), q ? 'q' : 'decl', 'hao', !isAdj(m[1]));
   // 하게(네)
-  if ((m = w.match(/^(.+)네$/)) && !/(언니|누|오라버|어르|이)$/.test(m[1])) return A(m[1], 'ne', 'hae', false);
+  if ((m = w.match(/^(.+)네$/)) && !/(언니|누|오라버|어르|이)$/.test(m[1]) && m[1] !== '자' /* 부르는 말 '자네'(2026-12-04 UI QA: 자군요) */) return A(m[1], 'ne', 'hae', false);
   if ((m = w.match(/^(.+)(는|은)가$/)) && q) return A(m[2] === '는' ? restoreL(m[1]) : m[1], 'q', 'hage', m[2] === '는');
   // 해라
   if ((m = w.match(/^(.+)는다$/))) return A(m[1], 'decl', 'haera', true);
@@ -324,6 +324,8 @@ function pron(s, reg, o) {
   const J = I().J;
   const P2 = /(^|[\s"'(…,])(너|네|당신|그쪽|자네|그대|형씨|넌|널)(이랑|하고|과|께|는|가|를|도|한테|에게|랑|와|의|만|보다|처럼|부터|까지|이|을|은)?(?=[\s.,?!…~]|$)/g;
   const src = s, rest = (off, all) => src.slice(off + all.length, off + all.length + 3);
+  // 높임말인데 부를 말이 없으면 맨 '너'·'자네'(조사 없이 부르는 말)는 뺀다(2026-12-04 UI QA: 너 또 여기 계세요?·자네, 날짜를)
+  if (!you && POLITE.has(reg)) s = s.replace(/(^|["'(…]⁠?)(너|자네|당신)(,\s*|\s+)(?=[가-힣])/g, '$1');
   s = s.replace(P2, (all, a, p, j, off) => {
     if (!you) return all;
     if (/^(너|네|넌|널)$/.test(p) && (you === '너' || you === '네놈')) return all;
@@ -378,7 +380,7 @@ function fixSentence(sen, reg, o) {
   }
   // 맨 낱말(해체 아·어)은 뜻이 시킴인지 말함인지 모호하다: 나·내가가 없고 지난 일이 아니면 시킴
   if (a.bare && a.mood === 'decl' && a.act && o.impGuess !== false && Tof(a.stem) !== T_SS && (/!$/.test(punc) || /(줘|봐|와|둬|줘라|놔|먹어|앉아|일어나|기다려|가져와|말해|비켜|덤벼|꺼져|들어와|나와|따라와)$/.test(word)) && !/(^|\s)(내가|난)\s/.test(' ' + head)) a = Object.assign({}, a, { mood: 'imp' });
-  if (o.hon && POLITE.has(reg) && !POLITE.has(a.reg) && (a.mood === 'q') && !a.cop && !/(^|\s)(나|내|저|제|우리|저희)[가는도를의]?\s/.test(' ' + head + ' ') && !/(여쭈|여쭤|드리|드려|뵙|뵈|모시|모셔|올리|올려|도 되|도 될)/.test(head + word)) a = honor(a);
+  if (o.hon && POLITE.has(reg) && !POLITE.has(a.reg) && (a.mood === 'q') && !a.cop && !/(^|\s)(나|내|저|제|우리|저희)[가는도를의]?\s/.test(' ' + head + ' ') && !/(여쭈|여쭤|드리|드려|뵙|뵈|모시|모셔|올리|올려|도 되|도 될)/.test(head + word)) a = a.stem === '있' && !/(여기|거기|저기|어디|안에|댁|집에|곁에|방에|자리에|안녕)/.test(head) ? Object.assign({}, a, { stem: '있으시', hon: 1, act: false }) /* '말한 적 있나'는 계십니까가 아니다(2026-12-04 UI QA) */ : honor(a);
   if (!POLITE.has(reg) && reg !== 'hao') a = plainStem(a);
   const out = render(a, reg);
   if (!out) return sen;
