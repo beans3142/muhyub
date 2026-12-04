@@ -478,7 +478,7 @@ E.bondYear = function* (P) {
   if (r === '벗') {
     const x = P.R();
     if (x < 0.35) { const fs = G.FACTIONS.filter(f => ['sect', 'clan', 'escort', 'beggar'].includes(f.lad) && G.PLACES2[f.at]); const f = fs.length ? pk2(P, fs) : null; if (f) { b.org = f.n; b.home = f.at; } say(P, f ? `벗 ${J(b.name, '이가')} ${f.n + '에'} 들었다는 편지가 왔다. ${atText({ place: f.at })}에 오거든 찾으라 한다.` : `벗 ${J(b.name, '이가')} 먼 길을 떠난다며 작별 인사를 왔다.`, 'bond', P.month); b.bond += 5; return; }
-    if (x < 0.7 && P.age >= 14 && P.realm <= 3 && I().stageOf(P.fame) < 2) { // 품삯 받으러 같이 가는 일은 이름 없는 시절의 일이다
+    if (x < 0.7 && P.age >= 14 && P.realm <= 3 && I().stageOf(P.fame) < 2 && (b.realm || 0) <= 2 && !/수장|장문|가주|장로|두목|분타주|채주|대협/.test(b.role || '')) { // 세력 수장 벗은 떼인 품삯을 들고 오지 않는다 // 품삯 받으러 같이 가는 일은 이름 없는 시절의 일이다
       const text = `벗 ${J(b.name, '이가')} 찾아왔다. 이웃 고을 장사치가 품삯을 떼먹었다며 같이 가 달라 한다.`, opts = [['같이 간다', '싸움이 날 수도 있다'], ['말로 달랜다', '']];
       const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '벗의 청', text, who: b, month: P.month, options: opts };
       say(P, text, 'bond', P.month); say(P, `▸ ${opts[ch][0]}`, 'pick', P.month);
