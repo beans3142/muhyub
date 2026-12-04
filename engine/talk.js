@@ -24,7 +24,7 @@ function regOf(P, n) {
   if (P.age < 15) return BAD.test(role) ? 'bad' : 'tokid';
   if (rel.some(r => ['벗', '의형제', '정인', '배우자'].includes(r)) && Math.abs(age - P.age) < 12) return 'close';
   if (IN.test(role) || rel.some(r => ['사형', '사저', '사제', '사매'].includes(r))) return age > P.age ? 'senior' : 'close';
-  if (/앙금|원수|원한/.test(role) || rel.some(r => ['원수', '맞수'].includes(r))) return 'grudge';
+  if ((/앙금|원수|원한/.test(role) && !/의 (옛 )?원수/.test(role)) || rel.some(r => ['원수', '맞수'].includes(r))) return 'grudge';
   if (LOW.test(role)) return 'low';
   if (BAD.test(role)) return 'bad';
   if (age - P.age >= 25) return 'elder';
@@ -132,7 +132,9 @@ LIFE.talk = function (P, n, kind = 'greet') {
   if (!n || !n.name) return '';
   const reg = regOf(P, n), m = mem(n);
   const k2 = kind === 'foe' && reg === 'grudge' ? 'grudge' : kind;
-  const pool = (kind === 'spar' ? SPAR : kind === 'foe' ? FOE : GREET)[reg] || GREET.peer;
+  // 쫓기는 흉적은 강도처럼 '내놓으면 살려 주마' 하지 않는다(2026-12-04 QA: 현상금 사냥에서 흉적이 강도 말)
+  const hunted = kind === 'foe' && reg === 'bad' && /수배|쫓기는|현상/.test(n.role || '');
+  const pool = hunted ? ['여기까지 쫓아왔구나.', '현상금에 눈이 멀었구나. 살아서는 못 돌아간다.', '쫓는 놈이 하나뿐이냐.'] : (kind === 'spar' ? SPAR : kind === 'foe' ? FOE : GREET)[reg] || GREET.peer;
   const plain = plainOf(P, n, reg), kidish = /^kid/.test(reg) || reg === 'tokid';
   const parts = [];
   const again = kidish ? '' : againClause(P, n, k2, plain);

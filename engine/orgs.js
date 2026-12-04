@@ -404,7 +404,9 @@ ORG.whoNote = function (P, n) {
     return rel ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`;
   }
   if (P.year - seen >= 3) {
-    const first = (n.log || [])[0];
+    // 첫 만남 머리말은 짧은 사건 이름일 때만, 식구에게는 붙이지 않는다(2026-12-04 QA: '1428년 일류에 올랐다고 한다.」 때', 아버지 '28살 때 처음 얽혔다')
+    const fam = n.family || ['아버지', '어머니', '자식', '형제자매'].some(r => (n.rels || []).includes(r));
+    const first0 = (n.log || [])[0], first = !fam && /^\d+세 · [^.!?」「]{1,30}$/.test(first0 || '') ? first0 : null;
     const ago = P.year - seen;
     return `${ago}년 만에 보는 ${rel ? rel + ' ' : ''}${cop(n.name)}.${first ? ` ${first.replace(/^(\d+)세 · /, '$1살 때 「')}」 때 처음 얽혔다.` : ''}`;
   }
