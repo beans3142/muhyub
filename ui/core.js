@@ -1032,7 +1032,8 @@ function dlg(html, ctx) {
           if (held) { out += held; held = ''; }
           const tm = x.trim().match(SPK_TAG);
           if (tm && !/^[가-힣]+(이|가|은|는) /.test(tm[1])) { const w = spkResolve(tm[1], ctx); if (w) { held = x; ctx.tag = w; ctx.subj = null; ctx.sm = null; continue; } }
-          ctx.tag = null; ctx.afterQ = false; ctx.mNow = undefined; let sb = spkSubject(x.trim(), ctx); if (!sb && SPK_SAYV.test(x.trim()) && !/^[^\s]+(이|가|은|는|께서) /.test(x.trim())) sb = ctx.prevSubj || null; ctx.carry = sb ? null : ctx.subj && ctx.mNow === undefined && !SPK_SAYV.test(x.trim()) ? ctx.subj : null; ctx.subj = sb; ctx.prevSubj = sb; spkNote(ctx, sb); ctx.sm = sb || SPK_SAYV.test(x.trim()) ? null : ctx.mNow !== undefined ? (ctx.mNow && ctx.mNow !== '나' ? ctx.mNow : null) : ctx.sm || null;
+          ctx.tag = null; ctx.afterQ = false; ctx.mNow = undefined; { const pm = x.trim().match(/^(?:[가-힣]+ )?([가-힣]{2,6}?)(?:였다|이었다|이다)\.$/); if (pm && spkIsRole(pm[1], ctx)) { spkNote(ctx, pm[1]); ctx.mention = pm[1]; } } // 「집법사였다.」: 나타난 사람을 기억해 다음 「그가」로 잇는다
+          let sb = spkSubject(x.trim(), ctx); if (!sb && SPK_SAYV.test(x.trim()) && !/^[^\s]+(이|가|은|는|께서) /.test(x.trim())) sb = ctx.prevSubj || null; ctx.carry = sb ? null : ctx.subj && ctx.mNow === undefined && !SPK_SAYV.test(x.trim()) ? ctx.subj : null; ctx.subj = sb; ctx.prevSubj = sb; spkNote(ctx, sb); ctx.sm = sb || SPK_SAYV.test(x.trim()) ? null : ctx.mNow !== undefined ? (ctx.mNow && ctx.mNow !== '나' ? ctx.mNow : null) : ctx.sm || null;
           out += x;
         }
         if (tk.trim()) prevQ = false;
