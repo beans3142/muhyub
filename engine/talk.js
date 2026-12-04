@@ -96,9 +96,9 @@ function modClause(P, n, kind, plain) {
   } else if (kind === 'spar') {
     if (gap >= 2) out.push(['몇 수 받아 주겠소. 마음껏 오시오.', '몇 수 받아 주마. 마음껏 와라.']);
     else if (gap <= -2) out.push(['한 수 지도를 청하오.', '한 수 배운다.']);
-    else if (gap === 0) out.push(['비슷한 경지끼리군. 재밌겠소.', '비슷한 경지끼리네. 재밌겠다.']);
+    else if (gap === 0) out.push(['솜씨가 엇비슷하겠군. 볼만하겠소.', '솜씨가 엇비슷하겠네. 재밌겠다.']);
   }
-  if (kind === 'foe' || kind === 'grudge') { /* 칼을 겨눈 자리에서 얼굴 품평은 하지 않는다 */ }
+  if (kind === 'foe' || kind === 'grudge' || kind === 'spar') { /* 칼을 겨눈 자리(비무 포함)에서 얼굴 품평은 하지 않는다(2026-12-04 QA: '삼 할만 쓰겠소. 풍채가 훤하구려') */ }
   else if (look >= 80) out.push(tone === 'proud' || tone === 'tease' ? ['얼굴만 반반한 줄 알았더니.', '얼굴값은 하는지 보자.'] : ['풍채가 훤하구려.', '인물이 훤하네.']);
   else if (look <= 35) out.push(tone === 'warm' ? ['겉보다 눈빛이 맑구려.', '눈빛은 살아 있네.'] : ['꼴은 그래도 눈빛은 살아 있군.', '생긴 건 그래도 눈빛은 있네.']);
   if (P.member && n.fid === P.member.fid && kind === 'spar') out.push(['같은 문하끼리 봐주기는 없소.', '같은 문하끼리 봐주기 없다.']);
