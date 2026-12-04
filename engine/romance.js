@@ -167,7 +167,7 @@ LOVE.year = function* (P) {
   if (kids(P).length && P.R() < 0.55 && (yield* kidYear(P))) return;
   const r = P.R();
   if (sp) {
-    if (r < 0.08 && P.age >= 22 && !P.flags.affair && (P.year - (P.flags.tempY || 0)) >= 6) { P.flags.tempY = P.year; yield* temptation(P, sp); return; }
+    if (r < 0.08 * (P.traits.some(t => t.n === '정 없는 혼인') ? 2.5 : 1) * (P.traits.some(t => t.n === '지킬 것이 있는 몸') && (sp.bond || 0) >= 40 ? 0.6 : 1) && P.age >= 22 && !P.flags.affair && (P.year - (P.flags.tempY || 0)) >= 6) { P.flags.tempY = P.year; yield* temptation(P, sp); return; }
     if (r < 0.14 && (sp.bond || 0) < 45 && !sp.cheat) { yield* doubt(P, sp); return; }
     if (r < 0.4) { const e = pk(P, MARRIED.filter(e => !e.need || e.need(P))); const c = e.pre ? e.pre(P, sp) : {}; yield* ask(P, e.t, e.s(P, sp, c), sp, e.o.map(o => Object.assign({}, o, { go: function* (P2) { yield* o.go(P2, sp, c); } }))); }
     return;

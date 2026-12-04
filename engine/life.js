@@ -4078,17 +4078,19 @@ function* realmGap(P, n, title, opts, per) {
     if (opts.spar) { say(P, line(GAP_TAUGHT), 'muted'); P.real = Math.min(1000, P.real + 15); return { win: false, stage: '패', outcome: '실패', per, res: '평상', taught: true }; }
     // 상대가 한참 위다. 기척만으로도 숨이 막힌다. 숙이고 들어가거나 피한다
     const merciless = opts.lethal && (n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || /살수|자객|마두|흉적|추살/.test(n.role || ''));
-    const txt = `${per.txt}. 기척만으로 숨이 막힌다. 맞설 상대가 아니다.`;
+    // 지킬 것이 있는 몸(26단계 집안 일): 집에서 기다리는 사람이 떠오른다. 숙여도 흉이 되지 않고, 달아날 때 한 번 더 힘이 난다
+    const home = P.traits.some(t => t.n === '지킬 것이 있는 몸') && (P.spouse && P.spouse.alive !== false ? P.spouse : P.bonds.find(b => b.alive !== false && (b.rels || []).includes('자식') && (b.age || 0) < 15));
+    const txt = `${per.txt}. 기척만으로 숨이 막힌다. 맞설 상대가 아니다.${home ? ` 집에서 기다리는 ${home.name}의 얼굴이 먼저 떠올랐다.` : ''}`;
     const ch = P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.75 ? 1 : 2) : yield { ask: title, text: txt, options: [['고개를 숙인다', merciless ? '가진 것을 내주어야 할 수도 있다' : '명성이 조금 깎인다'], ['틈을 봐 달아난다', '순발'], ['그래도 맞선다', '승산이 거의 없다']], who: n };
     if (ch === 0) {
       if (!merciless || P.R() < 0.55) {
         if (merciless) { const t = Math.round(P.wealth * 0.4); P.wealth -= t; say(P, `무릎을 꿇고 가진 것을 내밀었다${t ? `(${money(t)})` : ''}. ${J(who, '이가')} 코웃음 치며 지나갔다.`, 'ng'); }
         else say(P, pk(P, [`고개를 숙이고 길을 비켰다. ${J(who, '은는')} 눈길 한 번 주지 않고 지나갔다.`, `포권하고 물러섰다. ${J(who, '이가')} 가볍게 고개를 끄덕였다.`]), 'muted');
-        addFame(P, -3); return { win: false, retreat: true, outcome: '실패', per };
+        if (home) say(P, '식구 딸린 몸이 물러선 것을 두고 흉보는 사람은 없었다.', 'muted'); else addFame(P, -3); return { win: false, retreat: true, outcome: '실패', per };
       }
       say(P, '숙여도 소용없었다. 상대는 처음부터 목숨을 노리고 있었다.', 'ng');
     } else if (ch === 1) {
-      if (check(P, '순발', 50, (gap + 2) * 10 + P.real / 50).ok) { say(P, '틈을 보아 정신없이 달아났다. 뒤돌아볼 겨를도 없었다.', 'muted'); addFame(P, -5); return { win: false, retreat: true, outcome: '실패', per }; }
+      if (check(P, '순발', 50, (gap + 2) * 10 + P.real / 50 + (home ? 10 : 0)).ok) { say(P, '틈을 보아 정신없이 달아났다. 뒤돌아볼 겨를도 없었다.', 'muted'); addFame(P, -5); return { win: false, retreat: true, outcome: '실패', per }; }
       say(P, '달아나려 했지만 한 걸음 만에 길이 막혔다.', 'ng');
     }
   }
@@ -4200,11 +4202,18 @@ function* singleYear(P) {
   // 장로의 후인 찾기: 문파 정식 제자만
   if (P.member && P.member.kind === '정식' && facDef(P.member.fid).lad === 'sect' && P.member.rank <= 2 && P.age >= 12 && P.age <= 30 && !P.flags.elderHeir && (!LIFE.ORG || (P.member.st ?? 30) >= 55) && P.R() < 0.025) { // 26단계: 사문 안에서 믿음을 얻은 제자만 장로의 눈에 든다
     P.flags.elderHeir = 1;
-    const f = facDef(P.member.fid), el = bandNpc(P, '장로', [Math.max(3, P.realm + 1), Math.min(5, P.realm + 3)]); el.org = f.n; el.fid = f.id; el.age = 70 + Math.floor(P.R() * 20);
-    const ch = yield { ask: '장로의 후인', text: `${f.n}의 ${J(el.name, '이가')} 늙어 마지막 제자를 들인다고 한다. 제자들 가운데 셋을 골라 시험한다.`, month: P.month, options: [['나선다', '오성과 심성을 본다. 붙으면 장로의 친전제자(일대제자 항렬)'], ['나서지 않는다', '']], who: el };
+    // 26단계: 처음 보는 장로가 아니라 이미 아는 어른이 마지막 제자를 찾는다(장로원·기관의 수장, 또는 사문에서 알게 된 늙은 장로)
+    const f = facDef(P.member.fid);
+    const elInst = LIFE.ORG && LIFE.ORG.insts(f).find(x => x.kind === 'elder' || x.kind === 'lib');
+    const known = P.bonds.filter(o => o.alive !== false && (o.fid === f.id || o.org === f.n) && (o.realm || 0) > P.realm && (o.age || 0) >= 55 && /장로|각주|원주|당주|전주|수좌/.test(`${o.role || ''} ${o.title || ''}`) && !(o.rels || []).includes('스승')).sort((x, y) => (y.bond || 0) - (x.bond || 0));
+    let el = known[0] || (elInst && LIFE.ORG.head(P, f, elInst));
+    if (!el) { el = bandNpc(P, '장로', [Math.max(3, P.realm + 1), Math.min(5, P.realm + 3)]); el.org = f.n; el.fid = f.id; }
+    if ((el.age || 0) < 66) el.age = 66 + Math.floor(P.R() * 14);
+    const seen = (el.log || []).slice(-1)[0], why = seen ? `${String(seen).replace(/^(\d+)세 · (.+)$/, '$1세 때의 「$2」')} 일로 나를 눈여겨본 분이다.` : (el.bond || 0) >= 10 ? '사문을 오가며 몇 번 내게 말을 건넨 분이다.' : '';
+    const ch = yield { ask: '장로의 후인', text: `${el.title || `${f.n}의 ${el.role || '장로'}`} ${J(el.name, '이가')} 늙어 마지막 제자를 들인다고 한다. ${why} 제자들 가운데 셋을 골라 시험하는데, 그 셋에 내 이름이 있다.`, month: P.month, options: [['나선다', '오성과 심성을 본다. 붙으면 장로의 친전제자(일대제자 항렬)'], ['나서지 않는다', '']], who: el };
     say(P, `${f.n}의 장로 ${J(el.name, '이가')} 마지막 제자를 찾는다.`, 'path', P.month);
     if (ch === 0) {
-      const r = check(P, '자질:오성', 60, (P.apt.심성 - 50) / 4 + P.realm * 3, '입문');
+      const r = check(P, '자질:오성', 60, (P.apt.심성 - 50) / 4 + P.realm * 3 + Math.max(0, (el.bond || 0)) / 5, '입문');
       if (r.ok) { P.member.rank = Math.max(P.member.rank, 3); discUp(P.member, '친전제자'); P.member.gen = 1; meet(P, el, '스승'); relHook(P, el, '스승'); giveArt(P, r.crit ? '상승' : '일류', el, `${el.name}에게서 배웠다`); say(P, `${el.name}의 마지막 제자가 되었다. 장로의 친전제자이니 배분으로는 이제 일대제자의 항렬이다. 나이 많은 이대제자들도 나를 사숙이라 불러야 한다.`, 'big', P.month); addAch(P, '장로의 후인'); P.events.push(`${P.age}세에 장로 ${el.name}의 마지막 제자가 되었다`); }
       else say(P, '다른 사형제가 뽑혔다.', 'ng', P.month);
     }
@@ -6985,7 +6994,7 @@ function* year(P) {
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
     if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
       // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
-      localYear(P); if (!closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.ORG) { yield* LIFE.ORG.year(P); if (!P.alive) return; } if (LIFE.LOVE) { yield* LIFE.LOVE.year(P); if (!P.alive) return; } if (LIFE.COUNCIL) { yield* LIFE.COUNCIL.year(P); if (!P.alive) return; } /* 남의 문파 장로회(engine/council.js) */ if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; }
+      localYear(P); if (!closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.ORG) { yield* LIFE.ORG.year(P); if (!P.alive) return; } if (LIFE.LOVE) { yield* LIFE.LOVE.year(P); if (!P.alive) return; } if (LIFE.HOUSE) { yield* LIFE.HOUSE.year(P); if (!P.alive) return; } if (LIFE.COUNCIL) { yield* LIFE.COUNCIL.year(P); if (!P.alive) return; } /* 남의 문파 장로회(engine/council.js) */ if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; }
         if (LIFE.F) { yield* LIFE.F.year(P); if (!P.alive) return; }
         for (let rr = 2; rr <= P.realm; rr++) if (P.flags['react' + rr] && P.flags['react' + rr] !== true && P.year >= P.flags['react' + rr]) { P.flags['react' + rr] = true; yield* realmReaction(P, rr); if (!P.alive) return; } } }
     if (closedTpl[mo]) { yield* runTpl(P, closedTpl[mo], mo); if (!P.alive) return; }
@@ -7085,7 +7094,7 @@ function* year(P) {
   if (!P.flags.hidden) { P.fame = Math.max(P.fameMax * 0.3, P.fame * 0.98); P.infamy = Math.max(P.infamyMax * 0.3, P.infamy * 0.99); }
   if (P.spouse && P.married && P.year - P.married >= 40) addAch(P, '백년해로');
   { const lv = loveOf(P); if (lv && lv.met < P.year) lv.bond -= 5; }
-  if (P.spouse && P.spouse.alive && !P.spouse.captive && !P.captivity && P.age >= 19 && P.age <= 45 && P.R() < 0.18) { P.kids++; const child = makeNpc(P, '자식', [0, 0], { band: [0, 0], sex: P.R() < 0.5 ? 'f' : 'm', martial: false, surname: P.sex === 'm' ? P.surname : (P.spouse.surname || surnameOf(P.spouse.name)) }); child.age = 0; child.family = true; child.home = (P.spouse && P.spouse.home) || P.place; child.bond = 55; meet(P, child, '자식'); child.rels.push('가족'); say(P, `자식 ${J(child.name, '이가')} 태어났다. (${P.kids}째)`, 'bond'); if (P.kids >= 5) addAch(P, '다복'); }
+  if (P.spouse && P.spouse.alive && !P.spouse.captive && !P.captivity && P.age >= 19 && P.age <= 45 && P.R() < 0.18) { P.kids++; const child = makeNpc(P, '자식', [0, 0], { band: [0, 0], sex: P.R() < 0.5 ? 'f' : 'm', martial: false, surname: (LIFE.HOUSE ? LIFE.HOUSE.kidSurname : (P2, d) => d)(P, P.sex === 'm' ? P.surname : (P.spouse.surname || surnameOf(P.spouse.name))) }); child.age = 0; child.family = true; child.home = (P.spouse && P.spouse.home) || P.place; child.bond = 55; meet(P, child, '자식'); child.rels.push('가족'); say(P, `자식 ${J(child.name, '이가')} 태어났다. (${P.kids}째)`, 'bond'); if (P.kids >= 5) addAch(P, '다복'); }
   if (stageOf(P.fame) >= 2 && P.R() < 0.15) gainMen(P, 1 + Math.floor(P.R() * 4), '이름을 듣고 찾아온 사람');
   if (P.real >= 900) addAch(P, '백전노장');
   if (P.flags.bloodYear && P.year > P.flags.bloodYear) { addAch(P, '혈겁의 생존자'); P.flags.bloodYear = null; }
@@ -7650,7 +7659,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { settledIn, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

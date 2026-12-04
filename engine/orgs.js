@@ -381,14 +381,16 @@ ORG.hallText = function (P, s) {
 };
 
 // ---------- 누가 누구인지: 대화창 이름표와 머리말 ----------
-const REL_ORDER = ['배우자', '혼약', '정혼자', '정인', '마음에 둔 사람', '아버지', '어머니', '자식', '형제자매', '스승', '제자', '사형', '사저', '사제', '사매', '의형제', '벗', '수하', '원수', '맞수', '은인', '은혜 입은 이', '윗사람', '고참', '아는 사람'];
+const REL_ORDER = ['배우자', '혼약', '정혼자', '정인', '마음에 둔 사람', '아버지', '어머니', '자식', '형제자매', '손주', '장인어른', '친척', '처가 사람', '옛 배우자', '헤어진 사람', '스승', '제자', '사형', '사저', '사제', '사매', '의형제', '벗', '수하', '원수', '맞수', '은인', '은혜 입은 이', '윗사람', '고참', '아는 사람'];
 ORG.relWord = function (P, n) {
   const r = (n.rels || []).slice().sort((a, b) => (REL_ORDER.indexOf(a) + 1 || 99) - (REL_ORDER.indexOf(b) + 1 || 99))[0];
   if (!r) return '';
   if (['배우자', '아버지', '어머니', '형제자매', '자식'].includes(r) && LIFE.kinWord) return LIFE.kinWord(P, n);
+  if (r === '친척' && n.role) return n.role;
   return r === '아는 사람' ? '' : r;
 };
 // 처음 화면에 나오는 사람이면 소개 한 줄, 3년 넘게 안 보였으면 회상 한 줄(주인공이 아는 것만)
+const cop = w => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? `${w}이다` : `${w}다`; };
 ORG.whoNote = function (P, n) {
   if (!n || !n.name || !P.bonds.includes(n)) return '';
   const rel = ORG.relWord(P, n), seen = n.seenY;
@@ -397,20 +399,20 @@ ORG.whoNote = function (P, n) {
     if (n.family || ['아버지', '어머니', '자식', '형제자매'].some(r => (n.rels || []).includes(r))) return '';
     const where = n.title || (n.org ? `${n.org}의 ${n.role || '사람'}` : n.role || '');
     const when = n.since != null && n.since < P.year ? `${P.year - n.since}년 전에 처음 알게 된 ` : '';
-    return `${when}${where ? where + ' ' : ''}${n.name}${rel ? `, 내게는 ${rel}` : ''}다.`;
+    return rel ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`;
   }
   if (P.year - seen >= 3) {
     const first = (n.log || [])[0];
     const ago = P.year - seen;
-    return `${ago}년 만에 보는 ${rel ? rel + ' ' : ''}${n.name}이다.${first ? ` ${first.replace(/^(\d+)세 · /, '$1살 때 「')}」 때 처음 얽혔다.` : ''}`;
+    return `${ago}년 만에 보는 ${rel ? rel + ' ' : ''}${cop(n.name)}.${first ? ` ${first.replace(/^(\d+)세 · /, '$1살 때 「')}」 때 처음 얽혔다.` : ''}`;
   }
   return '';
 };
 // 인연 탭 묶음
 ORG.groupOf = function (n) {
   const r = n.rels || [];
-  if (r.some(x => ['아버지', '어머니', '형제자매', '배우자', '자식', '가족'].includes(x))) return '집안';
-  if (r.some(x => ['정인', '혼약', '정혼자', '마음에 둔 사람', '헤어진 사람'].includes(x))) return '마음';
+  if (r.some(x => ['아버지', '어머니', '형제자매', '배우자', '자식', '가족', '손주', '친척', '장인어른', '처가 사람'].includes(x)) || n.kinOf) return '집안';
+  if (r.some(x => ['정인', '혼약', '정혼자', '마음에 둔 사람', '헤어진 사람', '옛 배우자'].includes(x))) return '마음';
   if (r.some(x => ['스승', '사형', '사저', '사제', '사매', '동문', '윗사람', '고참'].includes(x)) || n.instHead) return '사문·소속';
   if (r.some(x => ['제자', '수하'].includes(x))) return '내 사람';
   return '강호';
