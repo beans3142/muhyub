@@ -191,7 +191,9 @@ function* commitYear(P) {
   if (jinsan) { P.flags.jinsanAsked = true; opts.push({ n: '수련', t: '진산제자 수련에 든다', h: '다섯 해 동안 산문을 떠나지 못한다', y: 5, jin: true }); }
   for (const d of l) { const w = planWord(P, d.n); opts.push({ n: d.n, t: w[0], h: `${YN[w[1]] || w[1]} 해`, y: w[1], did: w[2] }); }
   // 25단계: 강호와 연을 끊고 생업에 몰두한다 / 다섯 해가 지나면 다시 나설 수 있다
-  if (LIFE.W && !P.flags.quiet && P.career && !P.member && !P.force && !P.captivity) opts.push({ n: '생업', t: '강호와 연을 끊고 생업에 몰두한다', h: '다섯 해. 칼 쓰는 일과 무림의 부름에서 멀어지고 생업이 빨리 는다', y: 5, quiet: 1, did: '강호와 연을 끊고 생업에 몰두하기로 했다' });
+  // 29단계 이어서: 누구든 무인의 길을 포기할 수 있다(사문 제자·세력의 주인·생업이 없는 떠돌이도). 매인 몸이면 사문을 떠나고, 세력은 넘긴다
+  if (LIFE.W && LIFE.P29 && !P.flags.quiet && !P.captivity && P.age >= 15 && (P.realm >= 1 || P.member || P.force || (P.arts || []).some(a => !a.def.basic))) opts.push({ n: '생업', t: '무인의 길을 포기한다', h: LIFE.P29.giveUpHint(P), y: 5, giveUp: 1, did: '칼을 놓고 생업으로 살기로 했다' });
+  else if (LIFE.W && !P.flags.quiet && P.career && !P.member && !P.force && !P.captivity) opts.push({ n: '생업', t: '강호와 연을 끊고 생업에 몰두한다', h: '다섯 해. 칼 쓰는 일과 무림의 부름에서 멀어지고 생업이 빨리 는다', y: 5, quiet: 1, did: '강호와 연을 끊고 생업에 몰두하기로 했다' });
   if (LIFE.W && P.flags.quiet && LIFE.W.quietYears(P) >= 5) opts.push({ n: '강호 유람', t: '다시 강호로 나선다', h: '두 해. 걸어 둔 칼을 내린다', y: 2, unquiet: 1, did: '걸어 둔 칼을 내리고 다시 강호로 나서기로 했다' });
   const first = !P.flags.planCtx, changed = !first && P.flags.planCtx !== ctx;
   const head = first ? '이제 한 사람 몫을 하는 나이다. 앞날은 내가 정한다.' : changed ? '처지가 달라졌다. 앞으로를 다시 정해야 한다.' : `"${planWord(P, P.plan)[2]}" 하고 보낸 해들이 지났다. 앞으로를 다시 정한다.`;
@@ -205,6 +207,11 @@ function* commitYear(P) {
     if (due.length) say(P, '문을 걸기 전에, 이어지던 일부터 매듭지었다.', 'muted');
     for (const x of due) { const tp = LIFE.TPL.find(t => t.id === x.id); if (tp && tplOk(P, tp)) { yield* runTpl(P, tp, P.month || 1); if (!P.alive) return; } else keep.push(Object.assign(x, { y: P.year + o.y })); }
     P.followUps = (P.followUps || []).concat(keep);
+  }
+  if (o.giveUp) {
+    let cid = null;
+    if (!P.career) { const picks = LIFE.P29.careerPicks(P); if (picks.length) { const c2 = yield { ask: '칼 대신 무엇을', text: '칼을 놓으면 먹고살 일이 있어야 한다. 무엇으로 살아갈까?', options: picks.map(c => [c.n, c.id === P.flags.homeCareer ? '집안의 일' : `${c.lad[0]}부터`]) }; cid = (picks[c2] || picks[0]).id; } }
+    say(P, '▸ 무인의 길을 포기한다', 'pick'); LIFE.P29.giveUp(P, cid);
   }
   if (o.quiet) LIFE.W.goQuiet(P); if (o.unquiet) LIFE.W.leaveQuiet(P);
   P.plan = o.n; P.flags.planUntil = P.year + o.y; P.flags.planCtx = ctx;

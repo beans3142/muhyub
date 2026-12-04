@@ -228,7 +228,7 @@ function* independence(P, f) {
   const hunter = i.makeNpc(P, `${f.n}의 추격자`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); hunter.org = f.n; hunter.fid = f.id;
   i.addHook(P, { k: '사문의 추격', n: hunter, due: P.year + 1 + Math.floor(P.R() * 2), why: `${J(f.n, '을를')} 등진 일`, u: { fid: f.id } });
   P.events.push(`${P.age}세에 ${J(f.n, '을를')} 나와 독립했다`); i.addAch(P, '독립');
-  if (demon) say(P, '교단은 배교자를 살려 두지 않는다. 등 뒤로 추살령이 내려졌다는 소문이 따라왔다.', 'ng');
+  if (demon) say(P, '교단은 등진 자를 살려 두지 않는다. 등 뒤로 추살령이 내려졌다는 소문이 따라왔다.', 'ng');
 }
 
 // ---------- 5. 마교·사파의 하루 ----------
@@ -356,6 +356,54 @@ X.forceRun = function* (P) {
       else { lt.bond -= 10; say(P, `${J(lt.name, '이가')} 금고에 손을 댔다는 말이 들린다. ${dark ? '형제들의 눈이 내게 쏠렸다. 어떻게 할지 보고 있다.' : '아직 확인되지 않았다.'}`, 'ng'); if (dark) i.addHook(P, { k: '앙금', n: lt, due: P.year + 1 + Math.floor(P.R() * 3), why: '금고에 손을 댄 대주' }); }
     } else say(P, '별일 없이 한 해가 갔다.', 'muted');
   }
+};
+
+// ---------- 7. 무인의 길을 포기한다(29단계 이어서: 사용자 "무인의 길을 포기한다를 선택지에") ----------
+// 누구든(사문 제자·세력의 주인·떠돌이) 칼을 놓고 생업으로 돌아갈 수 있다. 매인 몸이면 사문을 떠나야 하고, 마교·살막·암중 세력은 그것을 배교로 본다
+const HARD_LAD = ['demon', 'assassin', 'shadow'];
+X.giveUpHint = function (P) {
+  const i = I(), f = P.member && i.facDef(P.member.fid), bits = [];
+  if (f && HARD_LAD.includes(f.lad) && !['속가', '고용', '객경'].includes(P.member.kind)) bits.push(`${f.n}은 떠나는 자를 배신자로 쫓는다`);
+  else if (f) bits.push(`${J(f.n, '을를')} 떠난다`);
+  if (P.force) bits.push(`${J(P.force.name, '을를')} 넘긴다`);
+  bits.push(P.career ? '생업에 몰두한다' : '생업을 고른다');
+  bits.push('다섯 해 뒤 다시 칼을 잡을 수 있다');
+  return bits.join('. ');
+};
+X.careerPicks = function (P) {
+  const l = (G.CAREERS || []).filter(c => !['scholar', 'eunuch', 'military', 'thief'].includes(c.id));
+  const home = P.flags.homeCareer && l.find(c => c.id === P.flags.homeCareer);
+  const bs = I().baseOf, fit = l.filter(c => c.st).sort((a, b) => (bs(P, b.st[0]) + bs(P, b.st[1])) - (bs(P, a.st[0]) + bs(P, a.st[1])));
+  const out = []; for (const c of [home, fit[0], fit[1], pk(P, l)]) if (c && !out.includes(c) && out.length < 3) out.push(c);
+  return out;
+};
+X.giveUp = function (P, careerId) {
+  const i = I(), m = P.member;
+  if (m) {
+    const f = i.facDef(m.fid), hard = f && HARD_LAD.includes(f.lad) && !['속가', '고용', '객경'].includes(m.kind);
+    if (hard) {
+      say(P, `${J(f.n, '을를')} 등지고 칼을 놓았다. ${f.lad === 'demon' ? '교단은 칼을 놓는 것도 배신으로 친다. 피로 들어온 곳은 피로만 나갈 수 있다.' : '이 바닥은 발을 빼는 자를 입막음하려 든다.'}`, 'big');
+      P.flags.apostate = { fid: f.id, y: P.year }; i.repAdd(P, f.id, -50);
+      const hunter = i.makeNpc(P, `${f.n}의 추격자`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); hunter.org = f.n; hunter.fid = f.id;
+      i.addHook(P, { k: '사문의 추격', n: hunter, due: P.year + 1 + Math.floor(P.R() * 3), why: `${J(f.n, '을를')} 등지고 칼을 놓은 일`, u: { fid: f.id } });
+    } else if (f) {
+      const bound = ['sect', 'clan', 'league'].includes(f.lad) && !['속가', '고용', '객경'].includes(m.kind);
+      say(P, bound ? `${f.n}의 어른들 앞에 무릎을 꿇고 칼을 내려놓겠다 청했다. 한참의 침묵 끝에 허락이 떨어졌다. "사문의 무공은 사문에 두고 가거라. 몸에 익은 것까지야 어쩌겠느냐."` : `${J(f.n, '을를')} 떠났다. 붙잡는 사람은 없었다.`, 'big');
+      P.flags.leftSect = f.id; i.repAdd(P, f.id, bound ? -10 : -3);
+    }
+    P.member = null;
+  }
+  if (P.force) {
+    const F = P.force, lt = liegeOf(P, F)[0];
+    say(P, lt ? `${J(F.name, '을를')} ${lt.name}에게 넘겼다. ${J(lt.name, '이가')} 말없이 고개를 숙였다. 그날 밤 형제들이 술잔을 들고 찾아와 한 사람씩 절을 하고 갔다.` : `${J(F.name, '을를')} 흩었다. 따르던 이들은 저마다 제 갈 길로 갔다.`, 'big');
+    P.events.push(`${P.age}세에 ${J(F.name, '을를')} ${lt ? '넘기고' : '흩고'} 물러났다`);
+    P.force = null; P.men = 0;
+  }
+  if (!P.career) { const c = (careerId && (G.CAREERS || []).find(x => x.id === careerId)) || X.careerPicks(P)[0]; if (c) i.setCareer(P, c.id, '칼 대신 '); }
+  P.flags.ronin = false; P.flags.gaveUp = P.year;
+  if (LIFE.W) LIFE.W.goQuiet(P, pk(P, ['칼을 벽에 걸었다. 무인의 길은 여기까지다. 이제 내 일은 생업과 식구다.', '칼을 기름종이에 싸서 궤짝 깊이 넣었다. 다시 꺼낼 일이 없기를 바랐다.', '연무장에 나가지 않은 첫날 아침, 생각보다 마음이 가벼웠다. 무인의 길을 내려놓았다.']));
+  P.plan = '생업'; P.flags.planUntil = P.year + 5;
+  i.addAch(P, '칼을 놓다');
 };
 
 // ---------- 해마다 ----------

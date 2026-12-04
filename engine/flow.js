@@ -131,6 +131,7 @@ F.fx = function (P, e, npc, t) {
   if (e === 'leave') { const mm = P.member; if (mm) { const f = In.facDef(mm.fid); In.say(P, `${In.J(f.n, '을를')} 떠났다.`, 'path'); P.member = null; P.flags.ronin = true; } return true; }
   if ((m = e.match(/^seek:(.+)$/))) { seek(P, m[1]); return true; }
   if (e === 'career:home') { if (!P.career) { const h = P.flags.homeCareer && (G.CAREERS || []).find(c => c.id === P.flags.homeCareer); if (h) In.setCareer(P, h.id, '가업을 이어 '); else { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } } return true; }
+  if (e === 'giveup') { if (LIFE.P29 && !P.flags.quiet) LIFE.P29.giveUp(P); return true; } // 29단계: 무인의 길을 포기한다
   if (e === 'career:auto') { if (!P.career) { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } return true; }
   if (e === 'home') { if (P.home && P.home !== P.place) In.moveTo(P, P.home); return true; }
   if (e === 'far') { In.moveTo(P, In.nearPlace(P, 300)); return true; }
