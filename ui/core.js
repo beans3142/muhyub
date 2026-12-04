@@ -928,13 +928,22 @@ function hiTerms() {
   return (hiBase = m);
 }
 // 지금 장면에 나오는 사람 이름을 정한다(story()가 그릴 때마다 부른다)
-function hiSet(names) { hiNames = [...new Set((names || []).filter(n => n && n.length >= 2))]; }
+function hiSet(names) { hiNames = [...new Set((names || []).filter(n => n && n.length >= 2))]; hiMood = new Map(); }
+// 관계가 움직인 사람은 이름 색으로만 비춘다(따뜻해짐 w, 차가워짐 c). "벗이 되었다"처럼 말로 선언하지 않는다
+let hiMood = new Map();
+function hiMoodSet(list) { hiMood = new Map(list || []); for (const [n] of hiMood) if (n && n.length >= 2 && !hiNames.includes(n)) hiNames.push(n); }
+// 대사는 서술과 한 줄에 몰아넣지 않는다: 따옴표로 묶인 말은 제 줄로 떼어 놓는다(태그 속 따옴표는 건드리지 않는다)
+function dlg(html) {
+  // 말만 전하는 꼬리표(「노인이 말했다.」「내가 물었다.」)는 따로 한 줄을 차지하지 않고 대사 위 이름표가 된다
+  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(DLG_RE, (_, who, q) => `<span class="dq">${who ? `<i class="spk">${who === '내' ? '나' : who}</i>` : ''}${q}</span>`)).join('');
+}
+const DLG_RE = /(?:(?:^|(?<=[.!?"”]\s))([가-힣]{1,8}(?: [가-힣]{1,6})?)(?:이|가|은|는|께서) (?:다시 |낮게 |조용히 |작게 |크게 |먼저 )?(?:물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다)\.\s*)?\s*("[^"<>]{2,}"|“[^”<>]{2,}”)\s*/g;
 function hiText(html) {
   const m = new Map(hiTerms());
   for (const n of hiNames) m.set(n, 'n');
   if (!m.size) return html;
   const re = new RegExp([...m.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(re, w => `<b class="hi-${m.get(w)}">${w}</b>`)).join('');
+  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(re, w => `<b class="hi-${m.get(w)}${m.get(w) === 'n' && hiMood.get(w) ? ' hi-' + hiMood.get(w) : ''}">${w}</b>`)).join('');
 }
 
 // ---------- 진행 ----------
@@ -950,7 +959,7 @@ const Game = {
   async start(hooks, opts) {
     this.hooks = hooks; this.paused = false;
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
-    const P = this.P = L.create(settings); P.auto = this.auto;
+    const P = this.P = L.create(settings); P.auto = this.auto; P.quietSkip = !!rec.quietSkip;
     const gen = L.run(P), run = this.run = (this.run || 0) + 1;
     let r = gen.next(), ticks = 0;
     hooks.onTick && hooks.onTick('start');
@@ -1011,7 +1020,7 @@ const GUIDE = [
   '죽으면 한 생이 끝난다. 이룬 일이 업적으로 남고, 업적이 다음 생의 「타고날 것」을 연다.',
 ];
 const TIP = {
-  realm: '경지: 범인(무공 없는 보통 사람) → 삼류 → 이류 → 일류 → 절정 → 초절정 → 화경 → 현경 → 생사경(전설 속 인물의 경지). 막대는 다음 경지까지 얼마나 찼는지다',
+  realm: '경지: 범인 → 삼류 → 이류 → 일류 → 절정 → 초절정 → 화경 → 현경 → 생사경. 돌파는 초입에서 시작하며, 그 경지에서 수련하고 힘을 다루어 완숙·극에 이른다. 내공의 양과 경지 숙련은 다르다',
   ww: '무위: 싸움 실력을 하나로 센 값. 경지가 오르면 크게 뛴다',
   fame: '명성: 강호에 이름이 알려진 정도. 무명소졸에서 시작한다',
   plan: '방침: 한 해를 무엇에 쓸지. 수련·생업·유랑 등에 따라 크는 것과 만나는 일이 달라진다',
@@ -1031,9 +1040,23 @@ const INV_ICON = { 병기: '劍', 보물: '寶', 약기: '藥', 비급: '書', �
 const BOND_ORDER = ['배우자', '정인', '혼약', '마음에 둔 사람', '스승', '제자', '의형제', '벗', '수하', '맞수', '원수', '은인'];
 function bondList(P) { const rk = b => Math.min(...b.rels.map(r => { const i = BOND_ORDER.indexOf(r); return i < 0 ? 99 : i; })); return P.bonds.filter(b => b.rels.length).sort((a, b) => (b.alive - a.alive) || rk(a) - rk(b)); }
 // 23단계: 모자란 것을 이름으로 대지 않고 몸이 느끼는 말로(가장 모자란 것 하나만)
-const NEXT_FEEL = { 내공: '단전이 아직 다 차지 않은 것 같다', 깨달음: '무언가 하나를 아직 깨치지 못한 것 같다', 주무공: '손에 익은 무공이 아직 모자란 것 같다', 운용: '기운이 몸 안에서 매끄럽게 돌지 않는 것 같다', 관문: '넘어야 할 벽 하나가 앞을 막고 있는 것 같다' };
+const NEXT_FEEL = { 내공: '다음 경지에 필요한 내공이 아직 모자란 것 같다', 깨달음: '무언가 하나를 아직 깨치지 못한 것 같다', 주무공: '손에 익은 무공이 아직 모자란 것 같다', 운용: '기운이 몸 안에서 매끄럽게 돌지 않는 것 같다', '경지 숙련': '지금 경지의 이치를 수련과 실전으로 더 익혀야 한다', '생사 통찰': '무학을 하나로 엮거나, 생사의 경험을 성찰하거나, 폐관하여 깊이 관조할 길이 남아 있다', 관문: '넘어야 할 벽 하나가 앞을 막고 있는 것 같다' };
 const nextText = P => { const ax = L.nextAxes(P); if (!ax) return null; const fill = ax.rows.reduce((a, r) => a + r[2], 0) / ax.rows.length; const lack = ax.rows.filter((r, i) => !ax.ok[i]).sort((x, y) => x[2] - y[2])[0];
   return { to: ax.to, fill, need: !lack ? '문턱에 섰다. 때만 오면 넘을 것 같다' : (fill >= 0.85 ? '거의 다 왔다. ' : fill >= 0.5 ? '' : '아직 멀다. ') + (NEXT_FEEL[lack[0]] || '아직 무언가 모자란 것 같다') }; };
+function realmTrainingView(P) {
+  if (!P.realm) return '';
+  const p = L.realmProgress(P), next = nextText(P);
+  const mastery = ['새로 얻은 이치를 집중하여 펼치는 단계다. 수련과 실전으로 몸에 익힌다', '이치가 몸에 익었다. 여러 상황에서 자유롭게 펼치는 수련이 남았다', '지금 경지의 이치를 자유롭게 펼친다'][P.stage];
+  let rows = `<span>숙련</span><b>${esc(mastery)}</b>`;
+  if (next) rows += `<span>${esc(next.to)}으로</span><b>${esc(next.need)}</b>`;
+  const t = p.transcending;
+  if (t) {
+    const depth = v => v >= 100 ? '이치를 깨쳤다' : v >= 65 ? '하나의 이치에 가까워졌다' : v > 0 ? '이치를 되짚으며 쌓는 중이다' : '아직 길을 닦지 않았다';
+    rows += t.path ? `<span>생사 통찰</span><b>${esc(t.path)}. 문이 보인다. 관문과 돌파는 실패해도 다시 도전할 수 있다</b>` : `<span>생사경 준비</span><b>현경 극에서 내공·깨달음·무공·운용의 바탕을 갖춘 뒤, 아래 세 길 중 하나를 깊이 닦는다</b><span>무학 통합</span><b>${depth(t.unity)}. 공격·심법을 깊이 익히고 경신·방어를 숙련한 뒤 수련으로 한 이치에 엮는다</b><span>생사의 통찰</span><b>${t.crisisYear == null ? '현경에서 겪은 생사의 경험을 회복 후 수련과 성찰로 이해하는 길이다' : P.hurt > 1 ? '생사의 경계를 스쳤다. 먼저 몸을 회복해야 한다' : depth(t.deathInsight) + '. 살아 돌아온 순간을 수련과 성찰로 되짚는다'}</b><span>폐관 관조</span><b>${depth(t.contemplation)}. 오랜 폐관으로 몸·기운·의식의 경계를 관조한다</b>`;
+  }
+  if (P.flags.transcendedBy) rows += `<span>무학의 이치</span><b>${esc(P.flags.transcendedBy)}의 길로 초식의 형식을 넘어섰다. 평생 익힌 무공의 이치가 한 호흡에 녹아 있다</b>`;
+  return `<div class="h5">경지 수련</div><div class="kv">${rows}</div>`;
+}
 
 // ---------- 지도 ----------
 // 활동 범위(all이면 천하)를 맞춰 그린 SVG와 볼일 있는 곳 목록. 점은 .pl[data-p]

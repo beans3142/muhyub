@@ -691,7 +691,7 @@ function whoSaid(P, n, before) {
   if (last.includes(nm)) return 'n';
   const prev = (sents[sents.length - 2] || '').trim();
   if (prev.includes(nm) && !/[가-힣](이|가|은|는)\s/.test(last.replace(/^(내|나|제)\s?[가-힣]*\s/, '')) && !/(^|\s)(내가|나는|난)\s/.test(' ' + last + ' ')) return 'n';
-  if (/(^|\s)(내가|나는|나도|난|나)\s/.test(' ' + last + ' ') && !/(나를|내게|나에게|날)\s/.test(' ' + last + ' ')) return 'me';
+  if (/(^|\s)(내가|나는|나도|난|나)\s/.test(' ' + last + ' ') && !/(^|\s)(나를|내게|나에게|날)\s/.test(' ' + last + ' ')) return 'me';
   if (/(^|\s)(상대|그가|그는|그녀가|그녀는|사내가|사내는|노인이|노인은|여인이|여인은|아이가|아이는|녀석이|녀석은|그쪽이|그 사람이|그 사람은)/.test(last)) return 'n';
   const role = (n.role || '').split(/\s+/).pop();
   if (role && role.length >= 2 && last.includes(role)) return 'n';

@@ -74,7 +74,7 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .tale{font-size:14px;line-height:1.8;color:#4a3f30;margin:8px 0 12px}.tale span.b{color:#9a4a3c}.rs.tale{display:block;font-size:13px;color:#6f6352}.rs.tale span{font-weight:400;padding:0;background:none;border-radius:0;color:inherit}.rs.tale span.b{color:#9a4a3c}
 .titles{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.titles span{font-size:11.5px;padding:1px 7px;border-radius:9px;border:1px solid #d8cbb2}.titles .now{background:#f3ead7;color:#5d4a2a}.titles .past{color:#8a7d68}
 .resb .rlines.step p{margin:4px 0}.resb .rlines .fresh{animation:fadeIn .35s ease}.resb .bang{color:#b23a2a}@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
-.resb .rlines{margin:4px 0 8px;font-size:14.5px;line-height:1.75;color:#3d3326}.resb .rlines p{margin:2px 0}.resb .rlines .ok{color:#2f6b55}.resb .rlines .ng{color:#9a4a3c}.resb .rlines .muted{color:#8a7d68;font-size:13px}.resb .rlines .big{font-weight:700}.resb .rlines .recall{color:#6f6352;font-style:italic}
+.resb .rlines{margin:4px 0 8px;font-size:14.5px;line-height:1.75;color:#3d3326}.resb .rlines p{margin:2px 0}.resb .rlines .ok{color:#2f6b55}.resb .rlines .ng{color:#9a4a3c}.resb .rlines .muted{color:#8a7d68;font-size:13px}.resb .rlines .big{font-weight:700}.resb .rlines .recall{color:#6f6352;font-style:italic}.resb .rlines .bond{color:#a3522f}.resb .rlines .cold{color:#56677a}.dq{display:block;margin:3px 0 3px 12px;padding-left:8px;border-left:2px solid #d8c7a4}.ln.cold{color:#56677a}
 .resb .later{font-size:12.5px;color:#7b6d58;margin:-4px 0 12px}
 .resb button{border:0;background:var(--ink);color:#fff;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:14px}
 /* 정보 쪽 */
@@ -228,7 +228,7 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 .stage.has-bg .scene-message,.stage.has-bg #decision.scene-decision{background:#fcfaf3b8;backdrop-filter:blur(6px)}.stage.has-bg #decision.scene-decision .opts{background:#f0e9da8c}.stage.has-bg #decision.scene-decision .opts button{background:#fffdf8d9}
 /* 이름표가 대화창에 가리지 않게(fitCaps가 --cap을 정한다), 장면 글의 사람·세력·곳 이름 강조(ui/core.js hiText) */
 .scene-art figcaption{bottom:max(8%,var(--cap,0px));z-index:1}.scene-art.ensemble figcaption{bottom:max(5%,var(--cap,0px))}
-.hi-n{color:#8c2f1f;font-weight:700}.hi-f{color:#2f5677;font-weight:700}.hi-p{color:#3d6b4c;font-weight:700}
+.hi-n{color:#8c2f1f;font-weight:700}.hi-n.hi-w{color:#b0601e}.hi-n.hi-c{color:#3f5f80}.hi-f{color:#2f5677;font-weight:700}.hi-p{color:#3d6b4c;font-weight:700}
 .stage.history-open{visibility:hidden}.feed{position:absolute;inset:78px 0 0;background:var(--bg);z-index:3;padding:12px 24px 30px}
 .ln{line-height:1.95;padding:5px 0}.ln.world,.ln.muted{color:#716656}.yh small,.ln .m{color:#716656}
 .ln .tx img{width:42px;height:48px;border-radius:5px;object-fit:cover;object-position:50% 13%;background:#e9dfc9}
@@ -237,6 +237,103 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 @media(max-width:1100px){#life{grid-template-columns:340px minmax(0,1fr)}.stage{padding:14px}.scene-message{font-size:16px;padding:16px 20px}.shead{padding:9px 14px}.shead .age{font-size:24px}.shead .era{display:none}}
 @media(max-width:700px){#life{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:30dvh minmax(0,1fr)}.info{grid-column:1;grid-row:1}.story{grid-column:1;grid-row:2}.stage{padding:10px;gap:6px}.shead{padding:5px 12px;gap:8px}.shead .at{font-size:11px}.shead button{font-size:12px;padding:5px 8px}.shead .age{font-size:22px}.scene-art{inset:0 -10% 25%}.scene-art.ensemble{inset:0 -16% 30%}.scene-art.ensemble figure{margin:0 -10%}.scene-art figcaption{font-size:11px;padding:2px 8px}.scene-message{padding:12px 16px;font-size:15px;line-height:1.8;max-height:46%}.scene-message,#decision.scene-decision{max-height:68%}#decision.scene-decision .top{padding:12px 16px 8px}#decision.scene-decision .q{font-size:15px;line-height:1.8}#decision.scene-decision .opts{grid-template-columns:1fr;padding:9px 12px;gap:5px}#decision.scene-decision .opts button{font-size:13px;min-height:44px;padding:9px 12px}.feed{inset:52px 0 0;padding:10px 14px 24px}.scene-art img{max-width:none}}
 
+
+/* 2026-12-04 대화창: 모던하되 무협 고풍. 한지 바탕, 먹선 두 겹, 붉은 낙관, 명조 본문. 대사는 말한 사람 이름표 아래 먹색으로 */
+.scene-message,#decision.scene-decision{background:linear-gradient(180deg,#faf5ea 0%,#f4ecdc 100%);border:1px solid #6f5a3c;border-radius:4px;box-shadow:inset 0 0 0 4px #faf5ea,inset 0 0 0 5px #cdb58a,0 14px 40px #2a1f1233}
+.stage.has-bg .scene-message,.stage.has-bg #decision.scene-decision{background:linear-gradient(180deg,#faf5eaee 0%,#f4ecdced 100%);backdrop-filter:blur(8px)}
+#decision.scene-decision::before,#decision.scene-decision::after,.scene-message::before,.scene-message::after{content:"";position:sticky;display:block;width:14px;height:14px;border:2px solid #8f2a1d;pointer-events:none;z-index:2}
+#decision.scene-decision::before,.scene-message::before{top:6px;margin:6px 0 -20px 6px;border-right:0;border-bottom:0}
+#decision.scene-decision::after,.scene-message::after{bottom:6px;margin:-20px 6px 6px auto;border-left:0;border-top:0}
+#decision.scene-decision .ask .k,#decision.scene-decision .resb .k{display:inline-block;background:#8f2a1d;color:#fbf3e2;font:700 12px/1.6 "Noto Sans KR",sans-serif;letter-spacing:.14em;padding:2px 10px 2px 11px;border-radius:2px}
+#decision.scene-decision .ask .who{margin-top:6px;font-size:12.5px;color:#7a6a52;letter-spacing:.04em}
+#decision.scene-decision .q,.resb .rlines,.scene-message{color:#4e4030;font-family:"Gowun Batang",serif}
+#decision.scene-decision .q{font-size:17px;line-height:1.95}
+.dq{display:block;margin:.5em 0 .5em 1.1em;color:#211a12;font-weight:700;letter-spacing:-.005em;border-left:0;padding-left:0}
+.dq .spk{display:block;font:600 11.5px/1.5 "Noto Sans KR",sans-serif;color:#8f2a1d;letter-spacing:.12em;margin:0 0 1px -1px;font-style:normal}
+.dq .spk::before{content:"";display:inline-block;width:10px;height:1px;background:#8f2a1d;vertical-align:middle;margin-right:6px}
+#decision.scene-decision .opts{background:transparent!important;border-top:1px solid #d6c4a0;margin:0 18px;padding:14px 0 18px!important;gap:10px}
+#decision.scene-decision .opts button{background:#fffaf0!important;border:1px solid #b49a6d;border-radius:3px;font-family:"Gowun Batang",serif;font-size:15px;color:#2b2218;transition:background .15s,color .15s,border-color .15s}
+#decision.scene-decision .opts button kbd{background:#8f2a1d;color:#fbf3e2;border:0;border-radius:2px;font:700 11px/1 "Noto Sans KR",sans-serif;padding:4px 6px}
+#decision.scene-decision .opts button em{font-family:"Noto Sans KR",sans-serif}
+#decision.scene-decision .opts button:hover{background:#2b2218!important;color:#f6ecd6;border-color:#2b2218}#decision.scene-decision .opts button:hover em{color:#d8c9a8}
+.resb .pickl{font:600 13px/1.6 "Noto Sans KR",sans-serif;color:#8f2a1d;letter-spacing:.04em}
+.resb .rlines{font-size:16px;line-height:1.9}.resb .rlines p{margin:6px 0}
+.resb .tale{border-top:1px dashed #cdb58a;padding-top:10px;margin-top:12px;font-size:14px}
+.pgnext{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font:12px/1 "Noto Sans KR",sans-serif;color:#8a775a}.pgnext kbd{background:#8f2a1d;color:#fbf3e2;border:0;border-radius:2px;padding:3px 6px;margin-left:4px}
+.pgnext .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d8c8a6;margin-right:5px}.pgnext .dots i.on{background:#8f2a1d}
+.q.page{min-height:5.8em;animation:fadeIn .3s ease}
+
+/* ===== 2026-12-04 전체 테마: 모던하되 무협 고풍(한지·먹·낙관). 아래 층이 앞의 규칙을 덮는다 ===== */
+:root{--bg:#f2ead9;--paper:#faf5ea;--paper2:#f1e8d5;--ink:#211a12;--ink2:#4e4030;--ink3:#7a6a52;--line:#d9c8a6;--soft:#efe6d3;--red:#8f2a1d;--seal:#8f2a1d;--gold:#b08a4a;--jade:#2f6b55}
+body{background:var(--bg);color:var(--ink)}
+/* 왼쪽 판: 한지, 오른쪽 가장자리에 먹선·금선 두 겹 */
+.info{background:var(--paper)!important;border-right:1px solid #6f5a3c!important;box-shadow:inset -4px 0 0 var(--paper),inset -5px 0 0 #cdb58a,6px 0 22px #2a1f1214!important}
+/* 위 조작줄: 먹빛 띠 */
+.bar{background:#2a2219!important;color:#e9dcbd;border-bottom:2px solid var(--seal)!important;padding:10px 14px 12px!important;gap:8px 12px!important;flex-wrap:wrap}
+.bar .pnow{flex-basis:100%;font-family:"Gowun Batang",serif;font-size:14px;color:#efe3c8!important;letter-spacing:.02em}
+.bar .seg{border:1px solid #6b5a40!important;border-radius:3px!important;background:transparent}
+.bar .seg button{background:transparent!important;color:#cdbd99!important;padding:5px 11px!important;font-size:12.5px!important;border-right:1px solid #4a3d2c!important}
+.bar .seg button:last-child{border-right:0!important}.bar .seg button:hover{color:#fff!important;background:#3a2f22!important}
+.bar .seg button.on{background:var(--seal)!important;color:#fbf3e2!important;font-weight:700}
+.bar .autoL{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cdbd99;white-space:nowrap}
+.bar .tg{background:#5a4b37}.bar .tg.on{background:var(--seal)}
+.tg.on{background:var(--seal)}
+/* 탭: 명조 글씨, 지금 탭은 붉은 낙관 줄 */
+.tabs{background:var(--paper)!important;border-bottom:1px solid var(--line)!important;padding:0 10px!important;gap:2px}
+.tabs button{font-family:"Gowun Batang",serif;font-size:15px!important;color:var(--ink3)!important;padding:12px 10px 9px!important;border-bottom:2px solid transparent!important}
+.tabs button:hover{color:var(--ink)!important}
+.tabs button.on{color:var(--ink)!important;font-weight:700;border-bottom-color:var(--seal)!important}
+.tabs .dot{background:var(--seal)}
+/* 칸 제목: 붉은 짧은 획 + 자간 넓은 작은 글씨 */
+.h5{display:flex;align-items:center;gap:8px;font:700 12px/1.4 "Noto Sans KR",sans-serif!important;color:var(--ink2)!important;letter-spacing:.16em!important;margin:20px 0 8px!important}
+.h5::before{content:"";width:3px;height:12px;background:var(--seal);border-radius:1px}
+.h5::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.kv span{color:var(--ink3)}.kv b{font-weight:600;color:var(--ink)}
+/* 위 머리줄 */
+.shead{background:#faf5eaee!important;border-bottom:1px solid #cdb58a!important;box-shadow:0 1px 0 #faf5ea,0 2px 0 #e3d4b3}
+.shead .age{color:var(--ink)}.shead .age small{color:var(--seal)!important;font-weight:700}
+.shead button{border:1px solid #6f5a3c!important;background:transparent!important;border-radius:3px!important;font-family:"Gowun Batang",serif;color:var(--ink)!important}
+.shead button:hover{background:#2a2219!important;color:#f3e7cc!important}
+/* 기록(지난 일) */
+.feed{background:var(--paper)}
+.yh{background:var(--paper)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
+.yh small{color:var(--ink3)!important}
+/* 시작 화면 */
+#intro h1{font-family:"Gowun Batang",serif;color:var(--ink);display:flex;align-items:center;gap:18px}
+#intro h1::after{content:"一";display:inline-grid;place-items:center;width:.9em;height:.9em;font-size:.55em;background:var(--seal);color:#fbf3e2;border-radius:4px;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px #fbf3e233}
+#intro .sub{color:var(--seal)!important;font-weight:700}
+.go{background:#2a2219!important;border-radius:3px!important;font-family:"Gowun Batang",serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #6f5a3c,inset 0 0 0 3px #2a2219,inset 0 0 0 4px #b08a4a}
+.go:hover{background:var(--seal)!important}
+.unl{background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:3px!important}
+.unl b{font-family:"Gowun Batang",serif;font-size:14.5px}
+
+/* 특성 칩: 등급은 글자 대신 테두리와 빛으로(2026-12-04 사용자: 범·중 글자 빼고 꾸밈으로 나눈다). 이로움·해로움은 바탕색 */
+.trc span:not(.u){position:relative;border-radius:3px!important;padding:3px 10px!important;font-family:var(--serif,serif)}
+.trc span.q0{border:1px solid #d9cfbd!important}
+.trc span.q1{border:1px solid #b89a74!important}
+.trc span.q2{border:1px solid var(--q2)!important;box-shadow:inset 0 0 0 1px #f3dcc4}
+.trc span.q3{border:1.5px solid var(--q3)!important;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #c5d2df}
+.trc span.q4{border:1.5px solid var(--q4)!important;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #d8c6ee,0 0 6px #7d52b333}
+.trc span.q5{border:2px solid transparent!important;background:linear-gradient(#fffaf0,#fff3d6) padding-box,linear-gradient(135deg,#f7dc8a,#b8860b 40%,#fff1c2 55%,#b8860b 75%,#e6c060) border-box!important;box-shadow:0 0 8px #d4a52e55;color:#5a3c00;font-weight:600}
+.trc span.qa{border:1px dashed #8fb8a6!important}
+.trc span.b.q0,.trc span.b.q1,.trc span.b.q2,.trc span.b.q3{color:#8a2f22}
+.trc span.q5::before,.trc span.q4::before{content:'';position:absolute;top:-1px;left:6px;width:10px;height:2px;background:currentColor;opacity:.35}
+
+/* 몸 그림 */
+.bodyv{display:grid;grid-template-columns:1fr;gap:8px;margin:2px 0 10px;padding:10px 12px;background:linear-gradient(#fbf6ec,#f4ead6);border:1px solid #d8c7a4;box-shadow:inset 0 0 0 3px #fbf6ec,inset 0 0 0 4px #e6d6b4}
+.bvsvg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+.bvbody{fill:url(#bvB);filter:drop-shadow(0 2px 2px #6b55331f);stroke:#3a2e22;stroke-width:1.3;stroke-linejoin:round}
+.bvl{font-size:10.5px;fill:#5b4a36;font-family:var(--serif,serif)}
+.bodyv .bvk{margin:0}
+.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.bvsw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 1px #0002}
+.bvsvg.dark .bvbody{filter:drop-shadow(0 0 4px #5e0f1a66)}.bvsvg.holy .bvbody{filter:drop-shadow(0 0 5px #e8c45c88)}
+.bvsmoke{animation:bvp 4.5s ease-in-out infinite;transform-origin:100px 140px}
+.bvpulse{animation:bvp 3.2s ease-in-out infinite}@keyframes bvp{50%{opacity:.55;transform:scale(.92)}}@media (prefers-reduced-motion:reduce){.bvpulse{animation:none}}
+
+.bvwrap{position:relative;max-width:300px;width:100%;margin:0 auto;border:1px solid #3a2e22;box-shadow:inset 0 0 0 2px #0b0806,0 0 0 3px #e6d6b4}
+.bvfx{display:block;width:100%;aspect-ratio:1/1}
+.bvhot{position:absolute;display:block}.bvhot.acu{z-index:3;border-radius:50%}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -249,10 +346,10 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 <section id="end" class="hide"></section>
 <div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="data/factions.js?v=mx8udknf"></script><script src="data/places.js?v=mx8udknf"></script><script src="data/regions.js?v=mx8udknf"></script><script src="data/names.js?v=mx8udknf"></script><script src="data/anchors.js?v=mx8udknf"></script><script src="data/traits.js?v=mx8udknf"></script><script src="data/traits_life.js?v=mx8udknf"></script><script src="data/traits_compat.js?v=mx8udknf"></script><script src="data/traits_more.js?v=mx8udknf"></script><script src="data/traits_lead.js?v=mx8udknf"></script><script src="data/arts.js?v=mx8udknf"></script><script src="data/signature.js?v=mx8udknf"></script><script src="data/careers.js?v=mx8udknf"></script><script src="data/origins.js?v=mx8udknf"></script><script src="data/birthbook.js?v=mx8udknf"></script><script src="data/origins_more.js?v=mx8udknf"></script><script src="data/sagabook.js?v=mx8udknf"></script><script src="data/sagabook2.js?v=mx8udknf"></script><script src="data/traits_story.js?v=mx8udknf"></script><script src="data/talentbook.js?v=mx8udknf"></script><script src="data/heirbook.js?v=mx8udknf"></script><script src="data/items.js?v=mx8udknf"></script><script src="data/eventbook.js?v=mx8udknf"></script><script src="data/lifebook.js?v=mx8udknf"></script><script src="data/alleybook.js?v=mx8udknf"></script><script src="data/homebook.js?v=mx8udknf"></script><script src="data/spiritbook.js?v=mx8udknf"></script><script src="data/dutybook.js?v=mx8udknf"></script><script src="data/murimbook.js?v=mx8udknf"></script><script src="data/murimbook2.js?v=mx8udknf"></script><script src="data/factionbook.js?v=mx8udknf"></script><script src="data/murimbook3.js?v=mx8udknf"></script><script src="data/murimbook4.js?v=mx8udknf"></script><script src="data/murimbook5.js?v=mx8udknf"></script><script src="data/murimbook6.js?v=mx8udknf"></script><script src="data/sectbook.js?v=mx8udknf"></script><script src="data/orgbook.js?v=mx8udknf"></script><script src="data/orgbook2.js?v=mx8udknf"></script><script src="data/forcebook.js?v=mx8udknf"></script><script src="data/warbook.js?v=mx8udknf"></script><script src="data/tradebook.js?v=mx8udknf"></script><script src="data/trade_med.js?v=mx8udknf"></script><script src="data/trade_market.js?v=mx8udknf"></script><script src="data/trade_stage.js?v=mx8udknf"></script><script src="data/trade_spirit.js?v=mx8udknf"></script><script src="data/trade_hand.js?v=mx8udknf"></script><script src="data/trade_office.js?v=mx8udknf"></script><script src="data/hazebook.js?v=mx8udknf"></script>
-<script src="data/factpatch.js?v=mx8udknf"></script><script src="data/factpatch2.js?v=mx8udknf"></script><script src="data/factpatch3.js?v=mx8udknf"></script><script src="data/sectoutcomes.js?v=mx8udknf"></script><script src="data/genrebook.js?v=mx8udknf"></script><script src="data/scopebook.js?v=mx8udknf"></script><script src="data/localbook.js?v=mx8udknf"></script><script src="data/outcomes.js?v=mx8udknf"></script><script src="data/outcomes_b1.js?v=mx8udknf"></script><script src="data/outcomes_b2.js?v=mx8udknf"></script><script src="data/outcomes_b3.js?v=mx8udknf"></script><script src="data/outcomes_b4.js?v=mx8udknf"></script><script src="data/outcomes_b5.js?v=mx8udknf"></script><script src="data/outcomes_b6.js?v=mx8udknf"></script><script src="data/outcomes_b7.js?v=mx8udknf"></script><script src="data/outcomes_b8.js?v=mx8udknf"></script><script src="data/outcomes_b9.js?v=mx8udknf"></script><script src="data/outcomes_b10.js?v=mx8udknf"></script><script src="data/outcomes_b11.js?v=mx8udknf"></script><script src="data/outcomes_b12.js?v=mx8udknf"></script><script src="data/clichebook.js?v=mx8udknf"></script><script src="data/situations.js?v=mx8udknf"></script><script src="data/agebook.js?v=mx8udknf"></script><script src="data/traitbook.js?v=mx8udknf"></script><script src="data/depthbook.js?v=mx8udknf"></script><script src="data/flowbook.js?v=mx8udknf"></script><script src="data/latent.js?v=mx8udknf"></script><script src="data/chainbook.js?v=mx8udknf"></script><script src="data/chainbook2.js?v=mx8udknf"></script>
-<script src="data/chainbook3.js?v=mx8udknf"></script><script src="data/foresight_b1.js?v=mx8udknf"></script><script src="data/foresight_b2.js?v=mx8udknf"></script><script src="data/foresight_b3.js?v=mx8udknf"></script><script src="data/foresight_b4.js?v=mx8udknf"></script><script src="data/foresight_b5.js?v=mx8udknf"></script><script src="data/foresight_b6.js?v=mx8udknf"></script><script src="data/foresight_b7.js?v=mx8udknf"></script><script src="data/foresight_b8.js?v=mx8udknf"></script><script src="data/events.js?v=mx8udknf"></script><script src="data/starts.js?v=mx8udknf"></script><script src="data/canon.js?v=mx8udknf"></script><script src="data/named.js?v=mx8udknf"></script><script src="art/fac_art.js?v=mx8udknf"></script><script src="art/portrait_meta.js?v=mx8udknf"></script>
-<script src="engine/world.js?v=mx8udknf"></script><script src="engine/life.js?v=mx8udknf"></script><script src="engine/talk.js?v=mx8udknf"></script><script src="engine/flow.js?v=mx8udknf"></script><script src="engine/talent.js?v=mx8udknf"></script><script src="engine/reader.js?v=mx8udknf"></script><script src="engine/foresee.js?v=mx8udknf"></script><script src="engine/scene.js?v=mx8udknf"></script><script src="engine/fortune.js?v=mx8udknf"></script><script src="engine/edge.js?v=mx8udknf"></script><script src="engine/chain.js?v=mx8udknf"></script><script src="engine/stakes.js?v=mx8udknf"></script><script src="engine/fit.js?v=mx8udknf"></script><script src="engine/depth.js?v=mx8udknf"></script><script src="engine/arms.js?v=mx8udknf"></script><script src="engine/marks.js?v=mx8udknf"></script><script src="engine/heart.js?v=mx8udknf"></script><script src="engine/ties.js?v=mx8udknf"></script><script src="engine/bondev.js?v=mx8udknf"></script><script src="engine/sect.js?v=mx8udknf"></script><script src="data/orgforms.js?v=mx8udknf"></script><script src="engine/orgs.js?v=mx8udknf"></script><script src="engine/romance.js?v=mx8udknf"></script><script src="engine/marry.js?v=mx8udknf"></script><script src="engine/circle.js?v=mx8udknf"></script><script src="engine/council.js?v=mx8udknf"></script><script src="engine/grudge.js?v=mx8udknf"></script><script src="engine/voice2.js?v=mx8udknf"></script><script src="data/linebook1.js?v=mx8udknf"></script><script src="data/linebook2.js?v=mx8udknf"></script><script src="data/linebook3.js?v=mx8udknf"></script><script src="data/linebook4.js?v=mx8udknf"></script><script src="data/linebook5.js?v=mx8udknf"></script><script src="data/linebook6.js?v=mx8udknf"></script><script src="data/scenebook2.js?v=mx8udknf"></script><script src="data/scenebook8.js?v=mx8udknf"></script><script src="data/scenebook6.js?v=mx8udknf"></script><script src="data/scenebook3.js?v=mx8udknf"></script><script src="data/scenebook7.js?v=mx8udknf"></script><script src="data/scenebook10.js?v=mx8udknf"></script><script src="data/scenebook11.js?v=mx8udknf"></script><script src="data/scenebook4.js?v=mx8udknf"></script><script src="data/scenebook2x.js?v=mx8udknf"></script><script src="data/scenebook1.js?v=mx8udknf"></script><script src="data/scenebook3x.js?v=mx8udknf"></script><script src="data/scenebook5.js?v=mx8udknf"></script><script src="data/scenebook6x.js?v=mx8udknf"></script><script src="data/scenebook8x.js?v=mx8udknf"></script><script src="data/scenebook7x.js?v=mx8udknf"></script><script src="data/scenebook10x.js?v=mx8udknf"></script><script src="data/scenebook9.js?v=mx8udknf"></script><script src="engine/speech.js?v=mx8udknf"></script><script src="ui/core.js?v=mx8udknf"></script>
+<script src="data/factions.js?v=mx8ue9n2"></script><script src="data/places.js?v=mx8ue9n2"></script><script src="data/regions.js?v=mx8ue9n2"></script><script src="data/names.js?v=mx8ue9n2"></script><script src="data/anchors.js?v=mx8ue9n2"></script><script src="data/traits.js?v=mx8ue9n2"></script><script src="data/traits_life.js?v=mx8ue9n2"></script><script src="data/traits_compat.js?v=mx8ue9n2"></script><script src="data/traits_more.js?v=mx8ue9n2"></script><script src="data/traits_lead.js?v=mx8ue9n2"></script><script src="data/arts.js?v=mx8ue9n2"></script><script src="data/signature.js?v=mx8ue9n2"></script><script src="data/careers.js?v=mx8ue9n2"></script><script src="data/origins.js?v=mx8ue9n2"></script><script src="data/birthbook.js?v=mx8ue9n2"></script><script src="data/origins_more.js?v=mx8ue9n2"></script><script src="data/sagabook.js?v=mx8ue9n2"></script><script src="data/sagabook2.js?v=mx8ue9n2"></script><script src="data/traits_story.js?v=mx8ue9n2"></script><script src="data/talentbook.js?v=mx8ue9n2"></script><script src="data/heirbook.js?v=mx8ue9n2"></script><script src="data/items.js?v=mx8ue9n2"></script><script src="data/eventbook.js?v=mx8ue9n2"></script><script src="data/lifebook.js?v=mx8ue9n2"></script><script src="data/alleybook.js?v=mx8ue9n2"></script><script src="data/homebook.js?v=mx8ue9n2"></script><script src="data/spiritbook.js?v=mx8ue9n2"></script><script src="data/dutybook.js?v=mx8ue9n2"></script><script src="data/murimbook.js?v=mx8ue9n2"></script><script src="data/murimbook2.js?v=mx8ue9n2"></script><script src="data/factionbook.js?v=mx8ue9n2"></script><script src="data/murimbook3.js?v=mx8ue9n2"></script><script src="data/murimbook4.js?v=mx8ue9n2"></script><script src="data/murimbook5.js?v=mx8ue9n2"></script><script src="data/murimbook6.js?v=mx8ue9n2"></script><script src="data/sectbook.js?v=mx8ue9n2"></script><script src="data/orgbook.js?v=mx8ue9n2"></script><script src="data/orgbook2.js?v=mx8ue9n2"></script><script src="data/forcebook.js?v=mx8ue9n2"></script><script src="data/warbook.js?v=mx8ue9n2"></script><script src="data/tradebook.js?v=mx8ue9n2"></script><script src="data/trade_med.js?v=mx8ue9n2"></script><script src="data/trade_market.js?v=mx8ue9n2"></script><script src="data/trade_stage.js?v=mx8ue9n2"></script><script src="data/trade_spirit.js?v=mx8ue9n2"></script><script src="data/trade_hand.js?v=mx8ue9n2"></script><script src="data/trade_office.js?v=mx8ue9n2"></script><script src="data/hazebook.js?v=mx8ue9n2"></script>
+<script src="data/factpatch.js?v=mx8ue9n2"></script><script src="data/factpatch2.js?v=mx8ue9n2"></script><script src="data/factpatch3.js?v=mx8ue9n2"></script><script src="data/sectoutcomes.js?v=mx8ue9n2"></script><script src="data/genrebook.js?v=mx8ue9n2"></script><script src="data/scopebook.js?v=mx8ue9n2"></script><script src="data/localbook.js?v=mx8ue9n2"></script><script src="data/outcomes.js?v=mx8ue9n2"></script><script src="data/outcomes_b1.js?v=mx8ue9n2"></script><script src="data/outcomes_b2.js?v=mx8ue9n2"></script><script src="data/outcomes_b3.js?v=mx8ue9n2"></script><script src="data/outcomes_b4.js?v=mx8ue9n2"></script><script src="data/outcomes_b5.js?v=mx8ue9n2"></script><script src="data/outcomes_b6.js?v=mx8ue9n2"></script><script src="data/outcomes_b7.js?v=mx8ue9n2"></script><script src="data/outcomes_b8.js?v=mx8ue9n2"></script><script src="data/outcomes_b9.js?v=mx8ue9n2"></script><script src="data/outcomes_b10.js?v=mx8ue9n2"></script><script src="data/outcomes_b11.js?v=mx8ue9n2"></script><script src="data/outcomes_b12.js?v=mx8ue9n2"></script><script src="data/clichebook.js?v=mx8ue9n2"></script><script src="data/situations.js?v=mx8ue9n2"></script><script src="data/agebook.js?v=mx8ue9n2"></script><script src="data/traitbook.js?v=mx8ue9n2"></script><script src="data/depthbook.js?v=mx8ue9n2"></script><script src="data/flowbook.js?v=mx8ue9n2"></script><script src="data/latent.js?v=mx8ue9n2"></script><script src="data/chainbook.js?v=mx8ue9n2"></script><script src="data/chainbook2.js?v=mx8ue9n2"></script>
+<script src="data/chainbook3.js?v=mx8ue9n2"></script><script src="data/foresight_b1.js?v=mx8ue9n2"></script><script src="data/foresight_b2.js?v=mx8ue9n2"></script><script src="data/foresight_b3.js?v=mx8ue9n2"></script><script src="data/foresight_b4.js?v=mx8ue9n2"></script><script src="data/foresight_b5.js?v=mx8ue9n2"></script><script src="data/foresight_b6.js?v=mx8ue9n2"></script><script src="data/foresight_b7.js?v=mx8ue9n2"></script><script src="data/foresight_b8.js?v=mx8ue9n2"></script><script src="data/events.js?v=mx8ue9n2"></script><script src="data/starts.js?v=mx8ue9n2"></script><script src="data/canon.js?v=mx8ue9n2"></script><script src="data/named.js?v=mx8ue9n2"></script><script src="art/fac_art.js?v=mx8ue9n2"></script><script src="art/portrait_meta.js?v=mx8ue9n2"></script>
+<script src="engine/world.js?v=mx8ue9n2"></script><script src="engine/life.js?v=mx8ue9n2"></script><script src="engine/talk.js?v=mx8ue9n2"></script><script src="engine/flow.js?v=mx8ue9n2"></script><script src="engine/talent.js?v=mx8ue9n2"></script><script src="engine/reader.js?v=mx8ue9n2"></script><script src="engine/foresee.js?v=mx8ue9n2"></script><script src="engine/scene.js?v=mx8ue9n2"></script><script src="engine/fortune.js?v=mx8ue9n2"></script><script src="engine/edge.js?v=mx8ue9n2"></script><script src="engine/chain.js?v=mx8ue9n2"></script><script src="engine/stakes.js?v=mx8ue9n2"></script><script src="engine/fit.js?v=mx8ue9n2"></script><script src="engine/depth.js?v=mx8ue9n2"></script><script src="engine/arms.js?v=mx8ue9n2"></script><script src="engine/marks.js?v=mx8ue9n2"></script><script src="engine/heart.js?v=mx8ue9n2"></script><script src="engine/ties.js?v=mx8ue9n2"></script><script src="engine/bondev.js?v=mx8ue9n2"></script><script src="engine/sect.js?v=mx8ue9n2"></script><script src="data/orgforms.js?v=mx8ue9n2"></script><script src="engine/orgs.js?v=mx8ue9n2"></script><script src="engine/romance.js?v=mx8ue9n2"></script><script src="engine/marry.js?v=mx8ue9n2"></script><script src="engine/circle.js?v=mx8ue9n2"></script><script src="engine/council.js?v=mx8ue9n2"></script><script src="engine/grudge.js?v=mx8ue9n2"></script><script src="engine/voice2.js?v=mx8ue9n2"></script><script src="data/linebook1.js?v=mx8ue9n2"></script><script src="data/linebook2.js?v=mx8ue9n2"></script><script src="data/linebook3.js?v=mx8ue9n2"></script><script src="data/linebook4.js?v=mx8ue9n2"></script><script src="data/linebook5.js?v=mx8ue9n2"></script><script src="data/linebook6.js?v=mx8ue9n2"></script><script src="data/scenebook2.js?v=mx8ue9n2"></script><script src="data/scenebook8.js?v=mx8ue9n2"></script><script src="data/scenebook6.js?v=mx8ue9n2"></script><script src="data/scenebook3.js?v=mx8ue9n2"></script><script src="data/scenebook7.js?v=mx8ue9n2"></script><script src="data/scenebook10.js?v=mx8ue9n2"></script><script src="data/scenebook11.js?v=mx8ue9n2"></script><script src="data/scenebook4.js?v=mx8ue9n2"></script><script src="data/scenebook2x.js?v=mx8ue9n2"></script><script src="data/scenebook1.js?v=mx8ue9n2"></script><script src="data/scenebook3x.js?v=mx8ue9n2"></script><script src="data/scenebook5.js?v=mx8ue9n2"></script><script src="data/scenebook6x.js?v=mx8ue9n2"></script><script src="data/scenebook8x.js?v=mx8ue9n2"></script><script src="data/scenebook7x.js?v=mx8ue9n2"></script><script src="data/scenebook10x.js?v=mx8ue9n2"></script><script src="data/scenebook9.js?v=mx8ue9n2"></script><script src="engine/speech.js?v=mx8ue9n2"></script><script src="ui/core.js?v=mx8ue9n2"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
 const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
@@ -313,8 +410,8 @@ function taleOf(d, said, ctx) {
     return `${neg ? '' : lead}${f} 것 같다.`; }
   const inSaid = w => w && said.includes(String(w));
   switch (d.k) {
-    case '명성': return neg ? '이름에 흠이 갔다.' : n >= 5000 ? '강호에 이름이 퍼졌다.' : n >= 300 ? '근방에 이름이 알려졌다.' : '이름이 조금 알려졌다.';
-    case '악명': return n >= 3000 ? '이름만 들어도 사람들이 꺼리게 되었다.' : '좋지 않은 소문이 돌았다.';
+    case '명성': return neg ? '등 뒤에서 수군거리는 소리가 들렸다.' : n >= 5000 ? '길손들이 주막마다 내 이름을 입에 올렸다.' : n >= 300 ? '장터에서 누군가 내 이름을 들먹이는 소리가 들렸다.' : '아는 얼굴 몇이 고개를 끄덕여 인사했다.';
+    case '악명': return n >= 3000 ? '내가 들어서자 주막이 조용해졌다.' : '등 뒤에서 수군거리는 소리가 들렸다.';
     case '재산': return inSaid('돈') ? null : neg ? `${d.v.replace(/^[−-]/, '')}을 잃었다.` : `${d.v.replace(/^\+/, '')}이 들어왔다.`;
     case '경지': return `${d.v}의 경지에 올랐다.`;
     case '부상': return d.v === '나음' ? '몸이 나았다.' : inSaid('다쳤') || inSaid('상처') ? null : (HURT_T[d.v] || '다쳤다') + '.';
@@ -322,9 +419,9 @@ function taleOf(d, said, ctx) {
     case '무공': return inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '을', '를')} 익히기 시작했다.`;
     case '특성': return inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '이', '가')} 몸에 붙었다.`;
     case '특성 사라짐': return inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '이', '가')} 사라졌다.`;
-    case '인연': { const [nm, rel] = String(d.v).split(' · '); if (inSaid(nm)) return null; return rel === '원수' ? `${JO(nm, '과', '와')} 원수가 되었다.` : rel === '맞수' ? `${JO(nm, '과', '와')} 맞수가 되었다.` : rel === '스승' ? `${JO(nm, '을', '를')} 스승으로 모셨다.` : rel === '제자' ? `${JO(nm, '을', '를')} 제자로 받았다.` : `${JO(nm, '과', '와')} 연이 닿았다.`; }
+    case '인연': { const [nm, rel] = String(d.v).split(' · '); if (inSaid(nm)) return null; return rel === '스승' ? `${JO(nm, '을', '를')} 스승으로 모셨다.` : rel === '제자' ? `${JO(nm, '을', '를')} 제자로 받았다.` : null; } // 그 밖의 관계는 이름 색으로만(hiMoodSet)
     case '직위': return inSaid(d.v) ? null : `${d.v} 자리에 올랐다.`;
-    case '수하': return neg ? `따르던 사람 ${d.v.replace(/^[−-]/, '')}이 떠났다.` : `따르는 사람이 ${d.v.replace(/^\+/, '')} 늘었다.`;
+    case '수하': if (/따르|수하|사람이 되겠|무릎|머리를 땅/.test(said)) return null; return neg ? '아침에 보니 몇 사람의 짐이 없어졌다.' : '따르겠다는 사람이 문 앞에 서 있었다.';
     case '내공': return neg ? '내공이 줄었다.' : n >= 10 ? '단전에 기운이 크게 쌓였다.' : '단전에 기운이 조금 쌓였다.';
     case '실전': return n >= 50 ? '싸움이 몸에 배었다.' : '싸움 감각이 조금 붙었다.';
     case '이동': return inSaid(d.v) ? null : `${d.v}에 머물게 되었다.`;
@@ -355,11 +452,35 @@ const SUDDEN = /길을 막|나타났|덮쳤|들이닥|튀어나|가로막|뒤를
 function resultReal(r) { return (r.lines || []).filter(x => x.cls !== 'pick' && x.cls !== 'opts' && x.cls !== 'intro' && !(x.cls === 'muted' && /^(들어온|나간) 돈/.test(plain(x.t)))); }
 function resultSeq(r) { const l = resultReal(r); return l.length ? l : [{ t: closeLine(r), cls: 'muted' }]; }
 // 짧은 줄은 묶어 한 번에 보인다(2026-12-04 플레이 QA: 입문 결과 다섯 줄에 「다음」을 네 번 눌렀다). 한 번에 110자 안팎
+// 2026-12-04 장면은 한 상자에 다 쏟지 않고 한 장씩 넘긴다(Space·Enter·클릭). 서술 한 줄과 바로 뒤 대사는 한 장에 묶고, 선택지는 마지막 장에서 나온다
+const TAG_END = /(물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다|웃었다|말을 이었다)\.$/;
+function askPages(text) {
+  const t = String(text || ''), si = t.indexOf('<div class="sense">'), main = si >= 0 ? t.slice(0, si) : t, sense = si >= 0 ? t.slice(si) : '';
+  const toks = [];
+  for (const piece of main.match(/"[^"]*"|“[^”]*”|[^"“”]+/g) || []) {
+    if (/^["“]/.test(piece)) toks.push({ q: true, t: piece });
+    else for (const x of piece.split(/(?<=[.!?…])\s+/)) if (x.trim()) toks.push({ q: false, t: x.trim() });
+  }
+  const beats = [];
+  for (let i = 0; i < toks.length; i++) {
+    const a = toks[i], b = toks[i + 1];
+    if (!a.q && b && b.q) { beats.push(a.t + ' ' + b.t); i++; } else beats.push(a.t);
+  }
+  const pages = []; let curP = [], len = 0;
+  for (const b of beats) { const n = plain(b).length; if (curP.length && len + n > 120) { pages.push(curP.join(' ')); curP = []; len = 0; } curP.push(b); len += n; }
+  if (curP.length) pages.push(curP.join(' '));
+  if (!pages.length) pages.push('');
+  pages[pages.length - 1] += sense;
+  return pages;
+}
+function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
+const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text).length - 1;
 function resultCuts(r) { const seq = resultSeq(r), cuts = []; let len = 0; seq.forEach((l, i) => { const n = plain(l.t).length; if (i && len + n > 110) { cuts.push(i); len = 0; } len += n; }); cuts.push(seq.length); return cuts; }
 function resultWhy(r, step) {
+  hiMoodSet((r.deltas || []).filter(d => d.k === '인연').map(d => { const [nm, rel] = String(d.v).split(' · '); return [nm, /원수/.test(rel || '') ? 'c' : 'w']; }));
   const seq = resultSeq(r), cuts = resultCuts(r), k = Math.min(cuts.length - 1, step || 0), n = cuts[k], from = k ? cuts[k - 1] : 0, done = n >= seq.length, tales = done ? talesOf(r) : [];
-  const line = (l, i) => `<p class="${LC(l.cls)}${i >= from ? ' fresh' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${hiText(l.t)}</p>`;
-  return `<div class="pickl">▸ ${esc(r.pick)}</div><div class="rlines step">${seq.slice(0, n).map(line).join('')}</div>
+  const line = (l, i) => `<p class="${LC(l.cls)}${i >= from ? ' fresh' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${hiText(dlg(l.t))}</p>`;
+  return `<div class="pickl">▸ ${esc(r.pick)}</div><div class="rlines step">${seq.slice(from, n).map((l, j) => line(l, from + j)).join('')}</div>${!done ? `<div class="pgnext"><span class="dots">${cuts.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span><span>넘기기 <kbd>Space</kbd></span></div>` : ''}
     ${tales.length ? `<p class="tale">${tales.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</p>` : ''}`;
 }
 function resNext() { if (!cur || cur.type !== 'res') return; const n = resultCuts(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
@@ -399,9 +520,10 @@ function story() {
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
-    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${whoNote(q, who)}<div class="q">${hiText(q.text)}</div></div></div>
-      ${q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
-      <div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(L.aptLabel(o[1]))}</em>` : ''}</button>`).join('')}</div></div>`;
+    const pgs = askPages(q.text); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
+    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${whoNote(q, who)}<div class="q page fresh">${hiText(dlg(pgs[qp]))}</div>${qp < pgs.length - 1 ? `<div class="pgnext"><span class="dots">${pgs.map((_, i) => `<i class="${i <= qp ? 'on' : ''}"></i>`).join('')}</span><span>넘기기 <kbd>Space</kbd></span></div>` : ''}</div></div>
+      ${qp < pgs.length - 1 ? '' : q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
+      ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(L.aptLabel(o[1]))}</em>` : ''}</button>`).join('')}</div>`}</div>`;
   } else if (cur && cur.type === 'res') {
     const r = cur.r, good = r.lines.some(l => l.cls === 'ok') || r.deltas.some(d => d.good), bad = r.lines.some(l => l.cls === 'ng') || r.deltas.some(d => !d.good);
     const st = cur.step || 0, more = st < resultCuts(r).length - 1;
@@ -432,8 +554,10 @@ function bar() {
   const P = P_(), pn = L.planNow(P);
   $('bar').innerHTML = `<span class="pnow" data-tip="${esc(pn.tip)}">${esc(pn.t)}</span>
     <div class="seg">${['멈춤', '1배', '3배', '10배', '50배'].map((t, i) => `<button data-v="${i}" class="${(i === 0 && Game.paused) || (i > 0 && !Game.paused && Game.speed === [0, 1, 3, 10, 50][i]) ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <span class="autoL" data-tip="켜면 고를 것이 없는 일(특성이 붙은 일 등)을 대화창으로 띄우지 않고 기록에만 남긴다">넘기기 <span class="tg ${rec.quietSkip ? 'on' : ''}" id="quietT"></span></span>
     <span class="autoL" data-tip="켜면 갈림길에서 멈추지 않는다">자동 <span class="tg ${Game.auto ? 'on' : ''}" id="autoT"></span></span>`;
-  $('bar').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v === 0) Game.paused = !Game.paused; else { Game.paused = false; Game.speed = [0, 1, 3, 10][v]; } bar(); story(); });
+  $('bar').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v === 0) Game.paused = !Game.paused; else { Game.paused = false; Game.speed = [0, 1, 3, 10, 50][v]; } bar(); story(); });
+  $('quietT').onclick = () => { rec.quietSkip = !rec.quietSkip; save(); P.quietSkip = rec.quietSkip; bar(); };
   $('autoT').onclick = () => { Game.auto = !Game.auto; P.auto = Game.auto; if (Game.auto && pickResolve && cur && cur.type === 'ask') pickResolve(Math.floor(Math.random() * cur.q.options.length)); if (Game.auto && cur && cur.type === 'res') cur.go(); bar(); };
 }
 function tabs() {
@@ -470,7 +594,7 @@ function traitList(P, list) {
     const tier = t.c === '후천' ? '후천' : (t.tier || '범품');
     const lv = L.tLv ? L.tLv(P, t) : 1, lvN = L.D && L.D.T_STAGE_N ? L.D.T_STAGE_N[t.good === 0 ? 'bad' : 'good'][lv] : '';
     return `<span class="${mark[0]} q${(TIER_CLS[tier] || 't0').slice(1)}" data-tip="${esc(`${L.traitProse(t, P)}
-${L.gradeN(tier)} · ${mark[1]} · 깊이 ${lvN}${t.good === 0 ? (lv >= 2 ? ' · 효과가 줄었다' : ' · 버티면 옅어질 것 같다') : lv === 3 ? ' · 효과가 크게 늘었다' : lv === 2 ? ' · 효과가 늘었다' : ' · 쓰면 깊어질 것 같다'}${inh ? ` · ${inh.from}에게 물려받음` : ''}`)}"><i class="tb ${TIER_CLS[tier] || 't0'}">${esc(tier === '후천' ? '후' : L.GRADE_C[tier] || tier.replace('품', ''))}</i>${esc(t.n)}${lv > 1 ? `<sup class="lv">${['', '', 'Ⅱ', 'Ⅲ'][lv]}</sup>` : ''}${inh ? '<sup>유전</sup>' : ''}</span>`;
+${L.gradeN(tier)} · ${mark[1]} · 깊이 ${lvN}${t.good === 0 ? (lv >= 2 ? ' · 효과가 줄었다' : ' · 버티면 옅어질 것 같다') : lv === 3 ? ' · 효과가 크게 늘었다' : lv === 2 ? ' · 효과가 늘었다' : ' · 쓰면 깊어질 것 같다'}${inh ? ` · ${inh.from}에게 물려받음` : ''}`)}">${esc(t.n)}${lv > 1 ? `<sup class="lv">${['', '', 'Ⅱ', 'Ⅲ'][lv]}</sup>` : ''}${inh ? '<sup>유전</sup>' : ''}</span>`;
   }).join('')}</div>`;
 }
 function tSum() {
@@ -492,9 +616,376 @@ function tBonds() { const P = P_(), ppl = L.bondsByDepth ? L.bondsByDepth(P) : b
   if (!ppl.length) return '<span class="mut">아직 깊은 인연이 없다.</span>';
   if (!L.ORG) return ppl.map(card).join('');
   return BOND_GROUPS.map(g => { const l = ppl.filter(b => L.ORG.groupOf(b) === g); return l.length ? `<div class="h5">${g} ${l.length}</div>` + l.map(card).join('') : ''; }).join(''); }
+// 몸 그림(2026-12-04 사용자: 신체 그림, 단전, 혈맥, 외공, 나이, 내공 성질별 빛깔 → 정적인 그림 말고 VFX처럼). 엔진에 있는 값만 그린다:
+// 단전·맥 = 드러난 맥 특성과 화경·현경 특성, 차오름 = 내공/단전 그릇, 빛깔 = 내공 성질(정순·탁함·마기·음양), 흐름 = 운용, 몸 = 나이·힘·외공
+// 무협 웹툰 운기조식 장면의 공통 연출: 투시한 몸, 혈도 마디, 소주천(미려·협척·옥침 삼관), 대주천, 성운 같은 단전, 기 발출 오라·강기 막, 마기의 붉은 눈.
+// canvas 한 장에 빛 입자를 가산 합성으로 그린다. 화면이 다시 그려져도 입자 상태(BVFX)는 이어진다
+const BV_SEEN = (P, n) => P.traits.some(t => t.n === n && !L.isHidden(P, t));
+// 빛깔(무협 관습을 엔진 값에 맞춘 것, 2026-12-04):
+// 음양이 색조를 정한다(극음 서리빛 ↔ 중화 담금빛 ↔ 극양 불빛). 오행이 뚜렷하면 그 빛(목 초록·화 붉음·토 누름·금 흼·수 검푸름)이 조금 밴다.
+// 정기가 깊을수록 희고 맑아지고(정파 심법의 정순한 빛), 마기가 짙을수록 검붉어진다(마공). 순도가 낮으면 잿빛 잡기가 섞인다
+const BV_WX = { 목: [110, 220, 130], 화: [255, 90, 60], 토: [235, 200, 90], 금: [240, 240, 250], 수: [80, 120, 220] };
+function bvColor(qt, pur) {
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
+  const yy = (qt.yyv || 0) / 100;
+  let c = yy < 0 ? mix([255, 226, 170], [120, 200, 255], -yy * 1.1) : mix([255, 226, 170], [255, 110, 45], yy * 1.1);
+  if (qt.wx && BV_WX[qt.wx]) c = mix(c, BV_WX[qt.wx], .2);
+  c = mix(c, [250, 252, 255], (qt.jeong || 0) / 100 * .55);
+  c = mix(c, [150, 8, 24], (qt.ma || 0) / 100 * .95);
+  c = mix(c, [128, 120, 110], (92 - (pur ?? 100)) / 45 * .6);
+  return c.map(Math.round);
+}
+// 문파의 결: 주 심법의 문파마다 여러 작품에 되풀이되는 상징을 단전 둘레에 얹는다
+// 소림·뇌음 금빛 불광, 무당·전진·종남 태극, 화산 매화, 아미·보타 연꽃, 곤륜·청성 구름, 남궁 창궁의 뇌기, 당가·오독 독무, 빙궁·설산 서리, 태양궁·명교 불꽃, 혈교 핏방울
+const BV_SECT = {
+  shaolin: ['halo', [255, 205, 90], '금빛 불광'], leiyin: ['halo', [255, 205, 90], '금빛 불광'], xiaoleiyin: ['halo', [255, 205, 90], '금빛 불광'], potala: ['halo', [255, 190, 90], '금빛 불광'], mijiao: ['halo', [255, 180, 80], '금빛 불광'],
+  wudang: ['taiji', [205, 230, 255], '태극'], quanzhen: ['taiji', [205, 230, 255], '태극'], zhongnan: ['taiji', [205, 230, 255], '태극'], maoshan: ['taiji', [210, 225, 255], '태극'],
+  huashan: ['plum', [255, 135, 165], '매화'], emei: ['lotus', [200, 225, 255], '연꽃'], putuo: ['lotus', [255, 225, 190], '연꽃'],
+  kunlun: ['cloud', [225, 240, 255], '구름'], qingcheng: ['cloud', [190, 235, 220], '구름'], namgung: ['bolt', [130, 195, 255], '창궁의 뇌기'],
+  tang: ['poison', [120, 220, 90], '독무'], wudu: ['poison', [130, 210, 80], '독무'], bingung: ['frost', [170, 225, 255], '서리'], xueshan: ['frost', [190, 230, 255], '서리'], bingung2: 0,
+  taiyanggong: ['flame', [255, 140, 40], '불꽃'], mingjiao: ['flame', [255, 110, 40], '성화'], blood: ['blood', [220, 10, 25], '핏방울'],
+};
+// 단전의 모양: 처음엔 좁쌀만 한 기운이 맺히고, 쌓이며 콩알·구슬로 뭉치고, 절정 무렵 소용돌이, 화경부터는 작은 하늘(은하)처럼 돈다
+const bvShape = S => S.eq < 1 ? '좁쌀만 한 기운이 맺혔다' : S.realm >= 7 && S.calm ? '갈무리되어 겉으로 드러나지 않는다' : S.realm >= 6 ? '작은 하늘처럼 별무리가 돈다' : S.realm >= 4 ? '소용돌이치며 돈다' : S.eq < 5 ? '콩알만 하게 뭉쳤다' : '구슬처럼 뭉쳐 돈다';
+const bvVeinWord = S => { const why = [S.god && '신맥', S.pills && `영약 ${S.pills}번`, S.bone && '환골탈태', S.vein].filter(Boolean).join('·');
+  const w = S.vw >= 1.4 ? '강줄기처럼 넓다' : S.vw >= 1 ? '넓어졌다' : S.vw >= .65 ? '보통이다' : '가늘다';
+  return `${w}${why ? ' (' + why + ')' : ''} · 열린 경맥 ${S.openNames.length}/12${S.openNames.length && S.openNames.length < 12 ? ' (' + S.openNames.join('·') + ')' : ''}${S.ren ? ' · 임독' : ''} · 세맥 ${S.twigs.length ? '잔가지가 온몸에 뻗었다' : '아직 드러나지 않는다'} · 혈도 ${S.acuOpen}/361혈이 열렸다`; };
+const bvPurWord = p => p >= 92 ? '맑고 정순하다' : p >= 82 ? '잡기가 조금 섞였다' : p >= 68 ? '탁하다' : '몹시 탁하다';
+// 바탕 그림: 운기조식 자세의 웹툰 그림(art/med/<성별>_<나이대>.webp)의 윤곽만 쓴다. 위치표(0~1)로 경맥·단전을 그 몸에 맞춘다
+const MED_ANCHOR = {"f_adult":{"crown":[0.5,0.02],"head":[0.5,0.21],"hr":0.131,"brow":[0.5,0.144],"chest":[0.5,0.575],"dan":[0.5,0.751],"shL":[0.348,0.4],"shR":[0.64,0.4],"elL":[0.308,0.638],"elR":[0.667,0.638],"hand":[0.505,0.816],"kneeL":[0.152,0.916],"kneeR":[0.832,0.916],"seat":0.986},"f_kid":{"crown":[0.5,0.059],"head":[0.5,0.254],"hr":0.135,"brow":[0.5,0.187],"chest":[0.5,0.596],"dan":[0.5,0.76],"shL":[0.36,0.44],"shR":[0.64,0.44],"elL":[0.311,0.659],"elR":[0.68,0.659],"hand":[0.501,0.825],"kneeL":[0.17,0.913],"kneeR":[0.825,0.913],"seat":0.983},"f_old":{"crown":[0.5,0.027],"head":[0.5,0.173],"hr":0.153,"brow":[0.5,0.096],"chest":[0.5,0.561],"dan":[0.5,0.74],"shL":[0.374,0.383],"shR":[0.627,0.383],"elL":[0.303,0.624],"elR":[0.693,0.624],"hand":[0.499,0.805],"kneeL":[0.147,0.906],"kneeR":[0.848,0.906],"seat":0.976},"f_young":{"crown":[0.5,0.12],"head":[0.5,0.262],"hr":0.098,"brow":[0.5,0.213],"chest":[0.5,0.586],"dan":[0.5,0.751],"shL":[0.361,0.42],"shR":[0.638,0.42],"elL":[0.29,0.648],"elR":[0.674,0.648],"hand":[0.498,0.816],"kneeL":[0.141,0.919],"kneeR":[0.855,0.919],"seat":0.989},"m_adult":{"crown":[0.5,0.079],"head":[0.5,0.225],"hr":0.101,"brow":[0.5,0.175],"chest":[0.5,0.565],"dan":[0.5,0.743],"shL":[0.311,0.386],"shR":[0.686,0.386],"elL":[0.258,0.627],"elR":[0.736,0.627],"hand":[0.498,0.808],"kneeL":[0.135,0.918],"kneeR":[0.862,0.918],"seat":0.988},"m_kid":{"crown":[0.5,0.108],"head":[0.5,0.268],"hr":0.11,"brow":[0.5,0.212],"chest":[0.5,0.591],"dan":[0.5,0.743],"shL":[0.36,0.44],"shR":[0.64,0.44],"elL":[0.32,0.653],"elR":[0.663,0.653],"hand":[0.5,0.808],"kneeL":[0.187,0.911],"kneeR":[0.81,0.911],"seat":0.981},"m_old":{"crown":[0.5,0.082],"head":[0.5,0.241],"hr":0.11,"brow":[0.5,0.186],"chest":[0.5,0.581],"dan":[0.5,0.751],"shL":[0.35,0.411],"shR":[0.646,0.411],"elL":[0.292,0.643],"elR":[0.709,0.643],"hand":[0.499,0.816],"kneeL":[0.16,0.919],"kneeR":[0.829,0.919],"seat":0.989},"m_young":{"crown":[0.5,0.132],"head":[0.5,0.261],"hr":0.089,"brow":[0.5,0.216],"chest":[0.5,0.576],"dan":[0.5,0.741],"shL":[0.348,0.41],"shR":[0.65,0.41],"elL":[0.28,0.638],"elR":[0.708,0.638],"hand":[0.499,0.806],"kneeL":[0.141,0.923],"kneeR":[0.85,0.923],"seat":0.993}};
+const MED_DEF = { crown: [.5, .07], head: [.5, .17], hr: .085, brow: [.5, .15], chest: [.5, .44], dan: [.5, .66], shL: [.33, .36], shR: [.67, .36], elL: [.24, .58], elR: [.76, .58], hand: [.5, .7], kneeL: [.16, .86], kneeR: [.84, .86], seat: .93 };
+const medKey = P => { const age = P.flags.rejuv ? Math.min(P.age, 30) : P.age; return `${P.sex === 'f' ? 'f' : 'm'}_${age < 12 ? 'kid' : age < 26 ? 'young' : age < 56 ? 'adult' : 'old'}`; };
+const BVFX = { st: null, parts: [], raf: 0, sprites: {}, last: 0, img: {}, fig: {} };
+function medImg(key) {
+  let m = BVFX.img[key]; if (m) return m;
+  m = BVFX.img[key] = { im: new Image(), ok: false, rim: null }; m.im.onload = () => { m.ok = true; };
+  m.im.src = `art/med/${key}.webp`; return m;
+}
+const bvQ = (a, c, b, n) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; });
+const bvL = (a, b, n) => bvQ(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b, n);
+// 경락도: 12정경(유주 순서)과 임맥·독맥. 경혈 이름과 자리는 표준 경락도를 앞모습·결가부좌 자세에 맞춰 옮긴 것이다
+// 몸통은 동신촌(촌)으로 잡는다: 가로는 젖꼭지 사이 8촌, 세로는 천돌에서 신궐(배꼽)까지 17촌. 팔·다리는 마디(어깨→팔꿈치→손목→손끝, 엉덩이→무릎→발목→발끝)를 0~3으로 놓고 너비 방향 -1~1로 짚는다
+// 얼굴은 눈썹선에서 머리 반지름(hr) 단위로 잡는다. 등·뒤통수에 있는 혈(방광경 대부분, 풍지 등)은 앞모습에 보이지 않아 그리지 않고 수만 센다
+const BV_KEY_ACU = new Set(['백회', '인당', '단중', '중완', '기해', '관원', '노궁', '합곡', '곡지', '내관', '견정', '족삼리', '삼음교', '용천', '풍시', '천추', '중부']);
+const BV_MER_N = [['폐경', 11], ['대장경', 20], ['위경', 45], ['비경', 21], ['심경', 9], ['소장경', 19], ['방광경', 67], ['신경', 27], ['심포경', 9], ['삼초경', 23], ['담경', 44], ['간경', 14]];
+function bvMeridians(A) {
+  const cx = A.dan[0], hw = (A.shR[0] - A.shL[0]) / 2, cun = hw / 8.5, ny0 = A.shL[1] - cun * .6, navel = ny0 + (A.dan[1] - ny0) * .88, cv = (navel - ny0) / 17, hr = A.hr, hx = A.head[0], br = A.brow[1];
+  const T = (g, xc, yc) => [cx + g * xc * cun, ny0 + yc * cv], F = (g, xh, yh) => [hx + g * xh * hr, br + yh * hr];
+  const limb = (segs, wid, up) => (u, o) => { const k = Math.max(0, Math.min(2, Math.floor(u))), f = u - k, [a, b] = segs[k], px = a[0] + (b[0] - a[0]) * f, py = a[1] + (b[1] - a[1]) * f, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+    let nx = -dy / d, ny = dx / d; if (up ? ny > 0 : (nx * (px - cx) < 0)) { nx = -nx; ny = -ny; } return [px + nx * wid[k] * o, py + ny * wid[k] * o]; };
+  const side = g => {
+    const sh = g < 0 ? A.shL : A.shR, el = g < 0 ? A.elL : A.elR, kn = g < 0 ? A.kneeL : A.kneeR;
+    const wr = [el[0] + (A.hand[0] + g * hw * .32 - el[0]) * .85, el[1] + (A.hand[1] - el[1]) * .85], tip = [A.hand[0] + g * hw * .04, A.hand[1] + 2];
+    const a = limb([[sh, el], [el, wr], [wr, tip]], [hr * .26, hr * .2, hr * .12], false);
+    const hip = T(g, 2.2, 22.5), ank = [cx + g * hw * .42, A.seat - hr * .12], toe = [cx - g * hw * .08, A.seat - hr * .2];
+    const l = limb([[hip, kn], [kn, ank], [ank, toe]], [hr * .42, hr * .28, hr * .14], true);
+    const nk = (xh, yh) => [hx + g * xh * hr, br + yh * hr], shTop = [cx + g * hw * .62, sh[1] - hr * .15];
+    // 각 경맥: [이름, [[혈 이름, 자리], …] 줄기들]
+    return [
+      ['폐경', [[['중부', T(g, 6.2, 1.2)], ['운문', T(g, 6.2, 0)], ['천부', a(.35, .6)], ['협백', a(.5, .6)], ['척택', a(1, .6)], ['공최', a(1.45, .6)], ['열결', a(1.8, .7)], ['경거', a(1.9, .6)], ['태연', a(2, .6)], ['어제', a(2.4, .8)], ['소상', a(2.95, .9)]]]],
+      ['대장경', [[['상양', a(2.97, 1.05)], ['이간', a(2.8, 1.05)], ['삼간', a(2.6, 1.05)], ['합곡', a(2.35, 1.1)], ['양계', a(2, 1.05)], ['편력', a(1.8, 1.05)], ['온류', a(1.6, 1.05)], ['하렴', a(1.4, 1.05)], ['상렴', a(1.3, 1.05)], ['수삼리', a(1.17, 1.05)], ['곡지', a(1, 1.05)], ['주료', a(.93, 1.05)], ['수오리', a(.7, 1.05)], ['비노', a(.45, 1.05)], ['견우', a(.02, 1.05)], ['거골', T(g, 7.6, -1.2)], ['천정', nk(.55, 1.45)], ['부돌', nk(.45, 1.25)], ['화료', F(g, .18, .62)], ['영향', F(g, .22, .5)]]]],
+      ['위경', [[['두유', F(g, .62, -.45)], ['하관', F(g, .76, .4)], ['협거', F(g, .7, .8)], ['대영', F(g, .55, .95)]],
+        [['승읍', F(g, .32, .32)], ['사백', F(g, .32, .42)], ['거료', F(g, .3, .55)], ['지창', F(g, .25, .78)], ['대영', F(g, .55, .95)], ['인영', nk(.35, 1.35)], ['수돌', nk(.33, 1.5)], ['기사', nk(.3, 1.62)], ['결분', T(g, 4, -.7)], ['기호', T(g, 4, .3)], ['고방', T(g, 4, 1.6)], ['옥예', T(g, 4, 3.2)], ['응창', T(g, 4, 4.8)], ['유중', T(g, 4, 6.4)], ['유근', T(g, 4, 8)],
+          ['불용', T(g, 2, 11)], ['승만', T(g, 2, 12)], ['양문', T(g, 2, 13)], ['관문', T(g, 2, 14)], ['태을', T(g, 2, 15)], ['활육문', T(g, 2, 16)], ['천추', T(g, 2, 17)], ['외릉', T(g, 2, 18)], ['대거', T(g, 2, 19)], ['수도', T(g, 2, 20)], ['귀래', T(g, 2, 21)], ['기충', T(g, 2, 22)],
+          ['비관', l(.35, .5)], ['복토', l(.6, .5)], ['음시', l(.8, .5)], ['양구', l(.88, .5)], ['독비', l(1, .5)], ['족삼리', l(1.2, .5)], ['상거허', l(1.4, .5)], ['조구', l(1.55, .5)], ['하거허', l(1.7, .5)], ['해계', l(2, .5)], ['충양', l(2.3, .5)], ['함곡', l(2.6, .5)], ['내정', l(2.85, .5)], ['여태', l(2.97, .5)]],
+        [['조구', l(1.55, .5)], ['풍륭', l(1.6, .85)]]]],
+      ['비경', [[['은백', l(2.97, -.3)], ['대도', l(2.85, -.3)], ['태백', l(2.65, -.3)], ['공손', l(2.45, -.3)], ['상구', l(2.05, -.3)], ['삼음교', l(1.75, -.3)], ['누곡', l(1.6, -.3)], ['지기', l(1.35, -.3)], ['음릉천', l(1.08, -.3)], ['혈해', l(.85, -.3)], ['기문', l(.45, -.3)], ['충문', T(g, 3.5, 22)], ['부사', T(g, 4, 21)], ['복결', T(g, 4, 18.3)], ['대횡', T(g, 4, 17)], ['복애', T(g, 4, 14)], ['식두', T(g, 6, 6.4)], ['천계', T(g, 6, 4.8)], ['흉향', T(g, 6, 3.2)], ['주영', T(g, 6, 1.6)], ['대포', T(g, 7.6, 9)]]]],
+      ['심경', [[['극천', T(g, 7.6, 3.5)], ['청령', a(.6, -.6)], ['소해', a(1, -.6)], ['영도', a(1.82, -.6)], ['통리', a(1.87, -.6)], ['음극', a(1.93, -.6)], ['신문', a(2, -.6)], ['소부', a(2.4, -.6)], ['소충', a(2.95, -.8)]]]],
+      ['소장경', [[['소택', a(2.97, -1.05)], ['전곡', a(2.8, -1.05)], ['후계', a(2.6, -1.05)], ['완골', a(2.2, -1.05)], ['양곡', a(2, -1.05)], ['양로', a(1.9, -1.05)], ['지정', a(1.5, -1.05)], ['소해', a(1, -1.05)], ['견정', a(.08, -1.05)]], [['천창', nk(.62, 1.3)], ['천용', F(g, .75, 1.05)], ['관료', F(g, .45, .5)], ['청궁', F(g, .86, .3)]]]],
+      ['방광경', [[['정명', F(g, .12, .2)], ['찬죽', F(g, .15, 0)], ['미충', F(g, .13, -.35)], ['곡차', F(g, .22, -.4)], ['오처', F(g, .22, -.6)], ['승광', F(g, .22, -.85)], ['통천', F(g, .2, -1.08)]]]],
+      ['신경', [[['용천', l(2.8, -.65)], ['연곡', l(2.5, -.65)], ['태계', l(2.1, -.65)], ['대종', l(2.15, -.75)], ['수천', l(2.25, -.8)], ['조해', l(2.05, -.75)], ['복류', l(1.8, -.6)], ['교신', l(1.78, -.45)], ['축빈', l(1.5, -.6)], ['음곡', l(1.05, -.65)], ['', l(.5, -.7)], ['횡골', T(g, .5, 22)], ['대혁', T(g, .5, 21)], ['기혈', T(g, .5, 20)], ['사만', T(g, .5, 19)], ['중주', T(g, .5, 18)], ['황수', T(g, .5, 17)], ['상곡', T(g, .5, 15)], ['석관', T(g, .5, 14)], ['음도', T(g, .5, 13)], ['복통곡', T(g, .5, 12)], ['유문', T(g, .5, 11)], ['보랑', T(g, 2, 8)], ['신봉', T(g, 2, 6.4)], ['영허', T(g, 2, 4.8)], ['신장', T(g, 2, 3.2)], ['욱중', T(g, 2, 1.6)], ['유부', T(g, 2, .3)]]]],
+      ['심포경', [[['천지', T(g, 5, 6.4)], ['천천', a(.3, 0)], ['곡택', a(1, 0)], ['극문', a(1.45, 0)], ['간사', a(1.75, 0)], ['내관', a(1.85, 0)], ['대릉', a(2, 0)], ['노궁', a(2.4, 0)], ['중충', a(2.97, 0)]]]],
+      ['삼초경', [[['견료', [sh[0] + g * hr * .05, sh[1] - hr * .08]], ['천료', shTop], ['천유', nk(.7, 1.2)], ['예풍', F(g, .95, .55)], ['이문', F(g, .9, .25)], ['화료', F(g, .85, .05)], ['사죽공', F(g, .5, 0)]]]],
+      ['담경', [[['동자료', F(g, .5, .22)], ['청회', F(g, .9, .45)], ['상관', F(g, .85, .15)], ['곡빈', F(g, .95, -.05)], ['현리', F(g, .85, -.2)], ['현로', F(g, .8, -.35)], ['함염', F(g, .75, -.5)], ['솔곡', F(g, .9, -.6)]],
+        [['양백', F(g, .32, -.3)], ['두임읍', F(g, .32, -.6)], ['목창', F(g, .32, -.8)], ['정영', F(g, .32, -1)], ['승령', F(g, .35, -1.15)]],
+        [['견정', shTop], ['연액', T(g, 8, 6.5)], ['첩근', T(g, 7.4, 7.2)], ['일월', T(g, 4, 10)], ['경문', T(g, 9, 15)], ['대맥', T(g, 8.6, 17)], ['오추', T(g, 7.2, 20)], ['유도', T(g, 6.8, 20.8)], ['거료', T(g, 7.6, 22.4)],
+          ['환도', l(.15, 1.1)], ['풍시', l(.55, 1.05)], ['중독', l(.7, 1.05)], ['슬양관', l(.97, 1)], ['양릉천', l(1.15, 1)], ['양교', l(1.55, 1)], ['외구', l(1.55, 1.1)], ['광명', l(1.65, 1)], ['양보', l(1.75, 1)], ['현종', l(1.85, 1)], ['구허', l(2.05, 1)], ['족임읍', l(2.5, 1)], ['지오회', l(2.6, 1)], ['협계', l(2.8, 1)], ['족규음', l(2.97, 1)]]]],
+      ['간경', [[['대돈', l(2.97, -.1)], ['행간', l(2.85, -.1)], ['태충', l(2.65, -.1)], ['중봉', l(2.1, -.15)], ['여구', l(1.65, -.15)], ['중도', l(1.45, -.15)], ['슬관', l(1.1, -.1)], ['곡천', l(1.03, -.15)], ['음포', l(.75, -.15)], ['족오리', l(.35, -.15)], ['음렴', l(.25, -.15)], ['급맥', T(g, 2.5, 22.6)], ['장문', T(g, 8, 14)], ['기문', T(g, 4, 9.2)]]]],
+    ];
+  };
+  // 임맥·독맥(가운데 한 줄): 선은 소주천 고리로 그리고 여기서는 혈만 놓는다
+  const mid = [['임맥', [['곡골', T(0, 0, 22)], ['중극', T(0, 0, 21)], ['관원', T(0, 0, 20)], ['석문', T(0, 0, 19)], ['기해', T(0, 0, 18.5)], ['음교', T(0, 0, 18)], ['신궐', T(0, 0, 17)], ['수분', T(0, 0, 16)], ['하완', T(0, 0, 15)], ['건리', T(0, 0, 14)], ['중완', T(0, 0, 13)], ['상완', T(0, 0, 12)], ['거궐', T(0, 0, 11)], ['구미', T(0, 0, 10)], ['중정', T(0, 0, 9)], ['단중', T(0, 0, 7.4)], ['옥당', T(0, 0, 5.8)], ['자궁', T(0, 0, 4.2)], ['화개', T(0, 0, 2.6)], ['선기', T(0, 0, 1)], ['천돌', T(0, 0, 0)], ['염천', [hx, br + hr * 1.3]], ['승장', F(0, 0, .95)]]],
+    ['독맥', [['은교', F(0, 0, .74)], ['태단', F(0, 0, .72)], ['수구', F(0, 0, .66)], ['소료', F(0, 0, .5)], ['인당', F(0, 0, -.02)], ['신정', F(0, 0, -.55)], ['상성', F(0, 0, -.7)], ['신회', F(0, 0, -.85)], ['전정', F(0, 0, -1)], ['백회', F(0, 0, -1.15)]]]];
+  const dens = list => { const pts = [], acu = []; list.forEach(([n, p], i) => { if (i) { const q = list[i - 1][1]; for (const f of [1 / 3, 2 / 3]) pts.push([q[0] + (p[0] - q[0]) * f, q[1] + (p[1] - q[1]) * f]); } const pt = [p[0], p[1]]; pts.push(pt); if (n) acu.push({ n, p: pt }); }); return { pts, acu }; };
+  const out = [];
+  for (const g of [-1, 1]) side(g).forEach(([n, strands], k) => { const ss = strands.map(dens); out.push({ n, k, g, strands: ss.map(s => s.pts), acu: ss.flatMap(s => s.acu) }); });
+  for (const [n, list] of mid) { const s = dens(list); out.push({ n, k: n === '임맥' ? 12 : 13, g: 0, strands: [], acu: s.acu }); }
+  return out;
+}
+function bvState(P) {
+  const qt = L.qiText(P), eq = (P.qi || 0) * (P.pur ?? 100) / 100, seen = n => BV_SEEN(P, n);
+  const age = P.flags.rejuv ? Math.min(P.age, 30) : P.age, kid = age < 12;
+  const bo = L._in && L._in.baseOf, mus = bo ? Math.max(0, Math.min(1, ((bo(P, '근력') + bo(P, '강골')) / 2 - 70) / 90)) : .3;
+  const ext = Math.max(0, ...P.arts.filter(a => a.def.k === '외공' && !a.lock).map(a => L.s12(a)));
+  const vein = ['구음절맥', '구양절맥', '음양절맥', '삼음절맥', '단음절맥'].find(seen), sev = { 단음절맥: 1, 삼음절맥: 2 }[vein] || (vein ? 3 : 0);
+  const sanh = seen('삼화취정'), ogi = seen('오기조원'), realm = P.realm || 0, gates = P.gates || {};
+  const ren = seen('임독양맥 타통') || seen('임독 자연타통') || seen('생사현관 타통'), key = medKey(P);
+  const A0 = Object.assign({}, MED_DEF, MED_ANCHOR[key] || {}), W = 240, p = v => [v[0] * W, v[1] * W];
+  const A = {}; for (const [k, v] of Object.entries(A0)) A[k] = Array.isArray(v) ? p(v) : v * W;
+  const S = {
+    key, A, col: bvColor(qt, P.pur), qt, eq, fill: realm >= 7 ? 1 : Math.max(0, Math.min(1, eq / (P.capa || 1))), amt: Math.min(1, Math.log10(1 + eq) / 2.4), flow: Math.min(1, (P.flow || 0) / 100),
+    dark: qt.ma >= 30, demon: qt.ma >= 60, holy: qt.jeong >= 60 && qt.ma < 30, ren, sanh, ogi, ss: seen('생사현관 타통'), bone: seen('환골탈태') || seen('두 번째 환골탈태'),
+    god: seen('신맥'), evil: seen('사맥'), dual: seen('이중 단전'), broke: !!P.flags.crippled || seen('단전 기형'), crippled: !!P.flags.crippled,
+    realm, sect: (() => { const h = L.heartArt && L.heartArt(P); return h && BV_SECT[h.def.f] || null; })(),
+    capR: (seen('기해(바다 같은 하단전)') ? 22 : seen('넓은 하단전') ? 19.5 : seen('좁은 하단전') ? 13 : 17) * (kid ? .8 : 1),
+    top: sanh || seen('열린 상단전'), topShut: seen('막힌 상단전'), mid: sanh || ogi, heart: seen('굳센 심맥') ? 1.5 : seen('약한 심맥') ? .5 : 1,
+    vein, sev, kid, mus, ext, iron: seen('금강불괴') || seen('도검불침'),
+    // 경지의 관문(엔진 NEXT): 절정의 기 발출이면 몸 밖으로 기운이 피어오르고, 초절정의 강기면 몸을 감싸는 막이 선다
+    aura: realm >= 4 || !!gates[4], shell: realm >= 5 || !!gates[5], realm, big: realm >= 3 || ren,
+    // 현경: 반박귀진이면 겉으로 드러나던 빛(오라·강기·서광)이 안으로 갈무리돼 평범해 보이고, 천인합일이면 바깥 기운이 몸으로 스며든다
+    calm: seen('반박귀진'), union: seen('천인합일'),
+    // 그릇(capa)과 그 안의 내공: 그릇 테의 크기는 단전의 넓이, 속의 빛은 찬 정도. 현경부터 그릇에 얽매이지 않는다(테가 풀린다)
+    vessel: realm >= 7 ? 1 : Math.min(1, Math.log(1 + (P.capa || 10)) / Math.log(361)), open: realm >= 7,
+    murk: Math.max(0, Math.min(1, (92 - (P.pur ?? 100)) / 40)), pur: P.pur ?? 100, raw: Math.min(1, (P.pqi || 0) / 30), rawQi: P.pqi || 0,
+    clash: qt.ma >= 40 && qt.jeong >= 40,
+    // 다친 몸: 주화입마로 생긴 내상이 낫지 않았으면 기혈이 거꾸로 뒤틀리고, 다른 내상은 흐름을 흐리게 한다
+    dev: (P.wounds || []).some(w => w.left > 0 && w.why === '주화입마'), inj: (P.wounds || []).some(w => w.left > 0 && w.k === '내상'),
+  };
+  if (S.sect && qt.ma < 30) S.col = S.col.map((v, i) => Math.round(v * .65 + S.sect[1][i] * .35));
+  if (S.calm) S.col = S.col.map(v => Math.round(v * .45 + 235 * .55));
+  S.Y = [A.brow[1], A.chest[1], A.dan[1]];
+  // 소주천: 하단전 → 회음 → 등줄기(독맥: 미려·협척·옥침, 몸 뒤라 살짝 비켜 그린다) → 백회 → 앞줄기(임맥) → 하단전
+  const o = W * .05, peri = [A.dan[0], A.dan[1] + (A.seat - A.dan[1]) * .4], mir = [A.dan[0] + o, peri[1] - 4], hyp = [A.dan[0] + o * 1.4, (A.dan[1] + A.shL[1]) / 2], ok = [A.head[0] + o * .9, A.head[1] + A.hr * .7];
+  const back = bvL(A.dan, peri, 4).concat(bvQ(peri, [peri[0] + o, peri[1] + 2], mir, 3).slice(1), bvQ(mir, [mir[0] + o * .8, (mir[1] + hyp[1]) / 2], hyp, 7).slice(1), bvQ(hyp, [hyp[0] + o * .4, (hyp[1] + ok[1]) / 2], ok, 7).slice(1), bvQ(ok, [ok[0] + 2, A.crown[1] + 4], A.crown, 5).slice(1));
+  const front = bvL(A.crown, A.brow, 3).concat(bvL(A.brow, A.chest, 8).slice(1), bvL(A.chest, A.dan, 8).slice(1));
+  S.loop = back.concat(front.slice(1));
+  const nL = S.loop.length - 1, gi = [4 + 3, 4 + 3 + 7, 4 + 3 + 7 + 7];
+  S.gates3 = [['미려관', gi[0]], ['협척관', gi[1]], ['옥침관', gi[2]]].map(([n, i]) => ({ n, u: i / nL, at: S.loop[i] }));
+  S.loopEnd = ren ? 1 : S.gates3[S.flow < .3 ? 0 : S.flow < .6 ? 1 : 2].u;
+  S.backU = (back.length - 1) / nL;
+  // 경락: 실제 경락도(12정경·임독)를 몸에 놓는다. 운용과 경지만큼 유주 순서(폐→대장→위→비→심→소장→방광→신→심포→삼초→담→간)로 경맥이 열리고, 임독이 뚫리면 모두 열린다
+  // 닫힌 경맥도 흐린 선과 점으로 자리는 보인다
+  S.openAcu = ren ? 1 : Math.min(1, (S.flow || 0) * .6 + realm * .08);
+  const nOpen = ren ? 12 : Math.max(0, Math.min(12, Math.round(S.openAcu * 12) + (S.god ? 2 : 0)));
+  S.mer = bvMeridians(A); S.mer.forEach(m => { m.open = m.k < 12 ? m.k < nOpen : ren; });
+  S.openNames = BV_MER_N.slice(0, nOpen).map(v => v[0]); S.acuOpen = BV_MER_N.slice(0, nOpen).reduce((a0, v) => a0 + v[1], 0) + (ren ? 52 : 0);
+  const byN = (n, g) => S.mer.find(m => m.n === n && m.g === g);
+  S.paths = [byN('폐경', -1).strands[0], byN('폐경', 1).strands[0], byN('위경', -1).strands[1], byN('위경', 1).strands[1], byN('비경', -1).strands[0], byN('비경', 1).strands[0]];
+  S.lines = S.mer.filter(m => m.open).flatMap(m => m.strands); S.latent = S.mer.filter(m => !m.open).flatMap(m => m.strands);
+  S.nodes = []; for (const m of S.mer) for (const c of m.acu) S.nodes.push({ pi: -1, p: c.p, h: 0, open: m.open, n: c.n, m: m.n });
+  const KN = [[0, .7], [1, .7], [2, .55], [3, .55], [4, .7], [5, .7], [0, .4], [1, .4], [2, .3]];
+  S.knots = KN.slice(0, [0, 1, 3, 9][sev]).map(([pp, u], i) => ({ p: pp, u, c: vein === '구양절맥' || (vein === '음양절맥' && i % 2) ? [255, 90, 40] : [120, 190, 255] }));
+  // 경맥의 굵기: 보통은 가늘다. 신맥은 타고나 넓고, 영약을 먹을 때마다 조금씩, 환골탈태 때 크게 넓어진다. 절맥이면 좁다
+  const pills = (P.cnt && P.cnt.영약) || 0, bone2 = seen('두 번째 환골탈태'), bone1 = seen('환골탈태');
+  S.pills = pills; S.vw = Math.max(.35, Math.min(2, .5 + (S.god ? .6 : 0) + Math.min(.5, pills * .08) + (bone1 ? .4 : 0) + (bone2 ? .25 : 0) + realm * .04 - (vein ? .15 : 0)));
+  // 세맥: 넓어진 만큼 큰 경맥에서 잔가지가 뻗어 온몸에 퍼진다
+  const twig = Math.min(5, (S.god ? 2 : 0) + (bone1 ? 2 : 0) + (bone2 ? 1 : 0) + (pills >= 3 ? 1 : 0) + (realm >= 2 ? 1 : 0) + (realm >= 4 ? 1 : 0));
+  S.twigs = []; if (twig) [S.loop].concat(S.lines).forEach((pts, pi) => { for (let i = 3; i < pts.length - 2; i += Math.max(2, 7 - twig)) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], dx0 = x1 - x0, dy0 = y1 - y0, d = Math.hypot(dx0, dy0) || 1, sg = (i + pi) % 2 ? 1 : -1, nx = -dy0 / d * sg, ny = dx0 / d * sg, L0 = 3 + ((i * 7 + pi * 3) % 4) + twig * .7, tx = dx0 / d, ty = dy0 / d; S.twigs.push([pi, i, [x0, y0], [x0 + nx * L0 * .35 + tx * L0 * .5, y0 + ny * L0 * .35 + ty * L0 * .5], [x0 + nx * L0 + tx * L0 * .9, y0 + ny * L0 + ty * L0 * .9]]); } });
+  // 혈도: 운용과 경지만큼 열린다. 열린 혈은 밝은 점, 닫힌 혈은 흐린 점
+  // 몸 둘레(기 발출 오라가 피어오르는 자리): 그림의 알파 경계에서 뽑는다. 그림이 아직이면 대강의 타원
+  S.rim = []; for (let i = 0; i <= 28; i++) { const a = Math.PI * (1 + i / 28); S.rim.push([W / 2 + Math.cos(a) * W * .36, W * .55 + Math.sin(a) * W * .45]); }
+  S.eyes = [[A.head[0] - A.hr * .38, A.head[1] + A.hr * .1], [A.head[0] + A.hr * .38, A.head[1] + A.hr * .1]];
+  return S;
+}
+function bvSprite(c) {
+  const k = c.join(','); if (BVFX.sprites[k]) return BVFX.sprites[k];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, `rgba(${k},.95)`); g.addColorStop(.5, `rgba(${k},.28)`); g.addColorStop(1, `rgba(${k},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (BVFX.sprites[k] = cv);
+}
+const bvAt = (pts, u) => { const f = Math.max(0, Math.min(.9999, u)) * (pts.length - 1), i = Math.floor(f), r = f - i, a = pts[i], b = pts[i + 1]; return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]; };
+// 그림을 어둡게 눌러 둔 판(운기 장면은 몸이 가라앉고 기운만 빛난다). 크기·빛깔별로 한 번만 만든다
+// 그림은 윤곽만 쓴다(2026-12-04 사용자: 그린 사람이 내 인물과 안 맞으니 얼굴 없이 테두리 느낌으로만). 속은 먹빛, 가장자리만 기운 빛
+function medFig(m, size, S) {
+  const key = `${S.key}|${size}|${S.col}|${S.iron}|${S.ext >= 8}`; if (BVFX.fig[key]) return BVFX.fig[key];
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = size; return c; };
+  const sil = mk(), sx = sil.getContext('2d'); sx.drawImage(m.im, 0, 0, size, size); sx.globalCompositeOperation = 'source-in';
+  const fg = sx.createLinearGradient(0, 0, 0, size); fg.addColorStop(0, S.iron ? '#2a2112' : '#141019'); fg.addColorStop(1, '#07060a'); sx.fillStyle = fg; sx.fillRect(0, 0, size, size);
+  const rimC = S.iron ? 'rgb(255,214,110)' : S.ext >= 8 ? 'rgb(214,150,90)' : `rgb(${S.col.join(',')})`;
+  const edge = mk(), ex = edge.getContext('2d'); ex.drawImage(m.im, 0, 0, size, size); ex.globalCompositeOperation = 'source-in'; ex.fillStyle = rimC; ex.fillRect(0, 0, size, size);
+  const c = mk(), x = c.getContext('2d'), w = Math.max(1, size / 260) * (1.1 + S.mus * .6 + (S.ext >= 6 ? .4 : 0) + (S.iron ? .4 : 0));
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; x.drawImage(edge, Math.cos(a) * w, Math.sin(a) * w); }
+  x.drawImage(sil, 0, 0);
+  // 안쪽 가장자리에 옅은 역광(실루엣이 납작해 보이지 않게)
+  const inner = mk(), ix = inner.getContext('2d'); ix.drawImage(edge, 0, 0); ix.globalCompositeOperation = 'destination-out'; ix.drawImage(m.im, w * 2.2, w * 1.4, size, size);
+  x.globalAlpha = .35; x.drawImage(inner, 0, 0); x.globalAlpha = 1;
+  if (!m.rim) { // 알파 경계에서 둘레 점을 뽑는다(오라·환골탈태 반짝임 자리)
+    const s = 120, t = document.createElement('canvas'); t.width = t.height = s; const tx = t.getContext('2d'); tx.drawImage(m.im, 0, 0, s, s);
+    const d = tx.getImageData(0, 0, s, s).data, pts = [];
+    for (let yy = 1; yy < s - 1; yy += 3) for (let xx = 1; xx < s - 1; xx += 1) { const a = d[(yy * s + xx) * 4 + 3]; if (a > 60 && (d[(yy * s + xx - 1) * 4 + 3] <= 60 || d[(yy * s + xx + 1) * 4 + 3] <= 60 || d[((yy - 3) * s + xx) * 4 + 3] <= 60)) pts.push([xx / s * 240, yy / s * 240]); }
+    m.rim = pts.length > 20 ? pts : null;
+  }
+  return (BVFX.fig[key] = c);
+}
+// 몸 윤곽 가리개(그림의 알파를 조금 안쪽으로 좁힌 것): 경맥 층을 잘라 낼 때 쓴다
+function bvMask(m, size) {
+  const key = 'mask' + size; if (m[key]) return m[key];
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), s = size / 240;
+  g.drawImage(m.im, 0, 0, size, size); g.globalCompositeOperation = 'destination-in'; for (const [ox, oy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) g.drawImage(m.im, ox * s, oy * s, size, size);
+  return (m[key] = c);
+}
+// 경맥 점 맞추기: 몸 밖(팔과 몸통 사이 틈, 머리 옆)에 떨어진 점은 가장 가까운 몸 안쪽 자리로 옮긴다
+function bvSnap(S, m) {
+  if (S.snapped) return; S.snapped = true;
+  if (!m.alpha) { const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d'); g.drawImage(m.im, 0, 0, 240, 240); m.alpha = g.getImageData(0, 0, 240, 240).data; }
+  const d = m.alpha, inn = (px, py) => { px = Math.round(px); py = Math.round(py); return px >= 2 && py >= 2 && px < 238 && py < 238 && d[(py * 240 + px) * 4 + 3] > 140 && d[(py * 240 + px + 2) * 4 + 3] > 140 && d[(py * 240 + px - 2) * 4 + 3] > 140; };
+  const fix = p => { if (inn(p[0], p[1])) return; for (let r = 1; r <= 12; r++) for (let a = 0; a < 16; a++) { const qx = p[0] + Math.cos(a / 16 * Math.PI * 2) * r, qy = p[1] + Math.sin(a / 16 * Math.PI * 2) * r; if (inn(qx, qy)) { p[0] = qx; p[1] = qy; return; } } };
+  for (const pts of [S.loop].concat(S.lines, S.latent)) pts.forEach(fix); for (const nd of S.nodes) fix(nd.p);
+  for (const tw of S.twigs) { fix(tw[2]); fix(tw[3]); fix(tw[4]); }
+}
+function bvSectFx(x, S, dx, y3, fr, RV, t, glow) {
+  const [m, c] = S.sect, sp = bvSprite(c), A = S.A, lvl = Math.min(1, .35 + S.realm * .1);
+  const at = (i, n, sp0, r0) => { const a = i / n * Math.PI * 2 + t * sp0; return [dx + Math.cos(a) * r0, y3 + Math.sin(a) * r0 * .5, a]; };
+  if (m === 'halo') { x.globalCompositeOperation = 'lighter'; x.strokeStyle = `rgba(${c},${.18 * lvl})`; x.lineWidth = 1.2; for (const rr of [24, 30]) { x.beginPath(); x.arc(A.head[0], A.head[1] - 2, rr, 0, Math.PI * 2); x.stroke(); } glow(dx, y3, fr * 1.4, .35 * lvl, sp); }
+  else if (m === 'taiji') { const r0 = Math.max(4, fr * .8), a0 = t * .9; x.globalCompositeOperation = 'source-over'; x.globalAlpha = .55 * lvl; x.fillStyle = 'rgba(15,20,35,1)'; x.beginPath(); x.arc(dx, y3, r0, a0, a0 + Math.PI); x.arc(dx + Math.cos(a0 + Math.PI) * r0 / 2, y3 + Math.sin(a0 + Math.PI) * r0 / 2, r0 / 2, a0, a0 + Math.PI, true); x.arc(dx + Math.cos(a0) * r0 / 2, y3 + Math.sin(a0) * r0 / 2, r0 / 2, a0 + Math.PI, a0); x.fill(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .8; x.strokeStyle = `rgba(${c},${.6 * lvl})`; x.lineWidth = .8; x.beginPath(); x.arc(dx, y3, r0, 0, Math.PI * 2); x.stroke(); }
+  else if (m === 'plum' || m === 'lotus') { const n = m === 'plum' ? 5 : 8, rr = Math.max(7, fr * 1.25); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const [px, py, a] = at(i, n, m === 'plum' ? .25 : .12, rr); x.save(); x.translate(px, py); x.rotate(a + Math.PI / 2); x.globalAlpha = .55 * lvl; x.fillStyle = `rgb(${c})`; x.beginPath(); x.ellipse(0, 0, m === 'plum' ? 2.4 : 1.6, m === 'plum' ? 2.4 : 4.2, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+    if (m === 'plum') for (let i = 0; i < 6; i++) { const ph = (t * .15 + i / 6) % 1, px = dx + Math.sin(i * 3.1 + t * .5) * 30 * ph, py = y3 - 6 - ph * 60; x.globalAlpha = .6 * (1 - ph) * lvl; x.fillStyle = `rgb(${c})`; x.beginPath(); x.ellipse(px, py, 1.8, 1.2, i + t, 0, Math.PI * 2); x.fill(); } }
+  else if (m === 'cloud' || m === 'poison') { for (let i = 0; i < 7; i++) { const [px, py] = at(i, 7, .2, RV * 1.15 + Math.sin(t + i) * 3); glow(px, py, 7 + Math.sin(t * .8 + i) * 2, (m === 'poison' ? .3 : .22) * lvl, sp); } }
+  else if (m === 'bolt') { if (Math.sin(t * 7) > .55) { x.globalCompositeOperation = 'lighter'; x.strokeStyle = `rgba(${c},${.8 * lvl})`; x.lineWidth = .8; for (let k = 0; k < 2; k++) { let a = Math.floor(t * 7) * 1.7 + k * 3, px = dx + Math.cos(a) * fr, py = y3 + Math.sin(a) * fr * .5; x.beginPath(); x.moveTo(px, py); for (let s2 = 0; s2 < 4; s2++) { px += Math.cos(a) * 5 + Math.sin(s2 * 7 + a) * 3; py += Math.sin(a) * 3 + Math.cos(s2 * 5 + a) * 3; x.lineTo(px, py); } x.stroke(); } } glow(dx, y3, fr * 1.2, .3 * lvl, sp); }
+  else if (m === 'frost') { x.globalCompositeOperation = 'lighter'; x.strokeStyle = `rgba(${c},${.6 * lvl})`; x.lineWidth = .7; for (let i = 0; i < 6; i++) { const [px, py] = at(i, 6, .1, RV * 1.1); for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + t * .2; x.beginPath(); x.moveTo(px - Math.cos(a) * 2.6, py - Math.sin(a) * 2.6); x.lineTo(px + Math.cos(a) * 2.6, py + Math.sin(a) * 2.6); x.stroke(); } } }
+  else if (m === 'flame') { for (let i = 0; i < 10; i++) { const ph = (t * .6 + i / 10) % 1, px = dx + Math.sin(i * 2.3) * fr * .9, py = y3 - fr * .3 - ph * (14 + fr); glow(px, py, 3.5 * (1 - ph) + 1, .6 * (1 - ph) * lvl, sp); } }
+  else if (m === 'blood') { x.globalCompositeOperation = 'source-over'; for (let i = 0; i < 5; i++) { const ph = (t * .35 + i / 5) % 1, px = dx + (i - 2) * fr * .4, py = y3 + fr * .4 + ph * 26; x.globalAlpha = .75 * (1 - ph) * lvl; x.fillStyle = `rgb(${c})`; x.beginPath(); x.arc(px, py, 1.4, 0, Math.PI * 2); x.moveTo(px - 1.4, py); x.lineTo(px, py - 3.4); x.lineTo(px + 1.4, py); x.fill(); } }
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1;
+}
+function bvDraw(cv, ts) {
+  const S = BVFX.st, A = S.A, dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 240;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = cv.height = Math.round(W * dpr); }
+  let x = cv.getContext('2d'); const k = cv.width / 240, t = ts / 1000, dt = Math.min(.05, BVFX.last ? t - BVFX.last : .016); BVFX.last = t;
+  const [r, g, b] = S.col, C = a => `rgba(${r},${g},${b},${a})`, spr = bvSprite(S.col), white = bvSprite([255, 255, 255]);
+  const glow = (px, py, s, a, sp) => { if (a <= 0) return; x.globalAlpha = Math.min(1, a); x.drawImage(sp || spr, px - s, py - s, s * 2, s * 2); };
+  const m = medImg(S.key), cx = A.dan[0];
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  const bg = x.createRadialGradient(cv.width / 2, cv.height * .6, 4, cv.width / 2, cv.height * .55, cv.width * .8);
+  bg.addColorStop(0, S.dark ? '#240a0d' : S.holy ? '#2c2416' : '#1d1813'); bg.addColorStop(1, '#070504'); x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height);
+  x.setTransform(k, 0, 0, k, 0, 0);
+  // 운기의 기류: 바닥에서 위로 흐르는 옅은 바람(내공이 많을수록 짙다)
+  x.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 12; i++) { const ph = (t * .07 + i / 12) % 1, xx = 10 + (i * 53) % 220 + Math.sin(t + i) * 6; x.strokeStyle = C(.05 + S.amt * .08); x.lineWidth = .7; x.beginPath(); x.moveTo(xx, 250 - ph * 270); x.quadraticCurveTo(xx + 10 * Math.sin(t * .8 + i), 220 - ph * 270, xx, 190 - ph * 270); x.stroke(); }
+  // 마기: 검붉은 연기
+  if (S.dark) { x.globalCompositeOperation = 'source-over'; for (let i = 0; i < 16; i++) { const ph = (t * .12 + i / 16) % 1, sx0 = cx + Math.sin(i * 7.3 + t * .6) * 50, sy0 = 225 - ph * 215; const sg = x.createRadialGradient(sx0, sy0, 0, sx0, sy0, 18 + ph * 30); sg.addColorStop(0, `rgba(40,0,6,${(S.demon ? .5 : .3) * (1 - ph)})`); sg.addColorStop(1, 'rgba(40,0,6,0)'); x.fillStyle = sg; x.fillRect(0, 0, 240, 240); } x.globalCompositeOperation = 'lighter'; }
+  // 정기: 등 뒤 서광
+  if (S.holy && !S.calm) { x.save(); x.translate(A.head[0], A.head[1] + 20); x.rotate(t * .06); for (let i = 0; i < 18; i++) { x.rotate(Math.PI / 9); const lg = x.createLinearGradient(0, 0, 0, -150); lg.addColorStop(0, C(.15)); lg.addColorStop(1, C(0)); x.fillStyle = lg; x.beginPath(); x.moveTo(-2, 0); x.lineTo(-10, -150); x.lineTo(10, -150); x.lineTo(2, 0); x.fill(); } x.restore(); }
+  // 강기(초절정): 몸을 감싸는 반투명 막
+  if (S.shell && !S.calm) { const ey = 132, rx = 112, ry = 112; const sg = x.createRadialGradient(cx, ey, rx * .7, cx, ey, rx * 1.05); sg.addColorStop(0, C(0)); sg.addColorStop(.85, C(.1)); sg.addColorStop(1, C(0)); x.fillStyle = sg; x.beginPath(); x.ellipse(cx, ey, rx, ry, 0, 0, Math.PI * 2); x.fill();
+    x.lineWidth = .8; for (let j = 0; j < 3; j++) { const a0 = (t * .6 + j * 2.1) % (Math.PI * 2); x.strokeStyle = C(.35); x.beginPath(); x.ellipse(cx, ey, rx, ry, 0, a0, a0 + .9); x.stroke(); } }
+  // 생사현관: 몸 둘레를 도는 빛의 테
+  if (S.ss) for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 + t * .25; glow(cx + Math.cos(a) * 114, 128 + Math.sin(a) * 110, (S.calm ? 1.6 : 3) + (i % 3) * (S.calm ? .3 : 1), (S.calm ? .12 : .3) + (S.calm ? .08 : .25) * Math.sin(t * 2 + i)); }
+  // 천인합일: 사방의 기운이 몸으로 빨려 든다
+  if (S.union) for (let i = 0; i < 40; i++) { const ph = (t * .18 + i / 40) % 1, a = i * 2.399, R0 = 150 * (1 - ph); glow(cx + Math.cos(a) * R0, 130 + Math.sin(a) * R0, 1.4, .5 * ph * (1 - ph) * 4 * .5); }
+  // 기 발출(절정): 몸 가장자리에서 불꽃처럼 기운이 피어오른다
+  const rim = (m.ok && m.rim) || S.rim;
+  if (S.aura && !S.calm) { const BA = BVFX.aura = BVFX.aura || []; while (BA.length < 90) BA.push({ i: Math.floor(Math.random() * 1e6), ph: Math.random(), v: .4 + Math.random() * .6 });
+    for (const a of BA) { a.ph += dt * a.v * .7; if (a.ph >= 1) { a.ph = 0; a.i = Math.floor(Math.random() * 1e6); } const pt = rim[a.i % rim.length]; glow(pt[0] + Math.sin(t * 3 + a.i) * 2, pt[1] - a.ph * 28, 6 * (1 - a.ph) + 1.5, .5 * Math.sin(a.ph * Math.PI)); } }
+  // 몸: 웹툰 그림을 어둡게 눌러 두고, 가장자리에 기운 빛을 두른다
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  if (m.ok) {
+    const fig = medFig(m, Math.round(240 * k), S), rc = S.iron ? 'rgba(255,214,110,.95)' : S.ext >= 8 ? 'rgba(214,150,90,.9)' : C(.4 + S.amt * .5);
+    x.shadowColor = rc; x.shadowBlur = (S.calm ? 2 : 4 + S.amt * 14 + (S.iron ? 6 : 0) + S.mus * 3) * k; x.drawImage(fig, 0, 0, 240, 240); x.shadowBlur = 0;
+  }
+  x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+  // 마기가 짙으면 감은 눈 위로 붉은 빛이 번뜩인다
+  if (S.demon) { const red = bvSprite([255, 30, 30]); for (const [ex, ey] of S.eyes) glow(ex, ey, 5 + Math.sin(t * 4) * 1.2, .9, red); }
+  // 경맥 층: 몸 안에 든 것처럼 보이도록 따로 그린 뒤 몸 그림의 윤곽으로 잘라 얹는다. 처음 한 번은 경맥 점을 몸 안쪽으로 당겨 맞춘다
+  const X0 = x, LY = BVFX.ly = BVFX.ly || document.createElement('canvas'); if (LY.width !== cv.width) LY.width = LY.height = cv.width;
+  if (m.ok) { bvSnap(S, m); x = LY.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, LY.width, LY.height); x.setTransform(k, 0, 0, k, 0, 0); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; }
+  // 경맥: 굵기(S.vw)로 넓이를 보이고, 은은히 숨 쉬듯 빛난다. 막힌 맥(절맥)은 맺힌 곳 너머가 끊겨 흐리다
+  const mc = S.evil ? [170, 70, 200] : S.col, breath = .85 + .15 * Math.sin(t * 1.6);
+  const line = (pts, end, a, w) => { const n = Math.max(1, Math.round(end * (pts.length - 1))); x.beginPath(); for (let i = 0; i <= n; i++) i ? x.lineTo(...pts[i]) : x.moveTo(...pts[i]);
+    x.strokeStyle = `rgba(${mc.join(',')},${a * .25})`; x.lineWidth = w * 3; x.stroke(); x.strokeStyle = `rgba(${mc.join(',')},${a})`; x.lineWidth = w; x.stroke(); };
+  const la = (.22 + S.flow * .25 + (S.god ? .15 : 0)) * breath * (S.eq < 1 ? .6 : 1) * (S.inj && !S.dev ? .7 : 1);
+  line(S.loop, S.loopEnd, la * 1.2, S.vw * (S.ren ? 1.1 : .9));
+  if (!S.ren) { x.setLineDash([1.5, 3]); line(S.loop.slice(Math.round(S.loopEnd * (S.loop.length - 1))), 1, .08, S.vw * .7); x.setLineDash([]); }
+  for (const pts of S.latent) line(pts, 1, la * .2, .35);
+  for (const pts of S.lines) { const pi = S.paths.indexOf(pts), kn = pi >= 0 && S.knots.find(q => q.p === pi); line(pts, kn ? kn.u : 1, la * .85, Math.max(.4, S.vw * .6)); if (kn) { const rest = pts.slice(Math.round(kn.u * (pts.length - 1))); x.setLineDash([1, 3]); line(rest, 1, .12, S.vw * .5); x.setLineDash([]); } }
+  for (const [pi, i, a0, a1, a2] of S.twigs) { x.strokeStyle = `rgba(${mc.join(',')},${la * .45})`; x.lineWidth = Math.max(.25, S.vw * .28); x.beginPath(); x.moveTo(...a0); x.quadraticCurveTo(...a1, ...a2); x.stroke(); }
+  // 탁기: 순도가 낮으면 경맥에 잿빛 찌꺼기가 끼어 있다
+  if (S.murk > .1) { x.globalCompositeOperation = 'source-over'; x.fillStyle = '#4a4238'; const all = [S.loop].concat(S.paths); for (let k2 = 0; k2 < Math.round(S.murk * 26); k2++) { const pts = all[k2 % all.length], q = pts[(k2 * 7) % pts.length]; x.globalAlpha = .7; x.beginPath(); x.arc(q[0] + .6, q[1], .7 + S.murk * .5, 0, Math.PI * 2); x.fill(); } x.globalCompositeOperation = 'lighter'; }
+  // 덜 녹인 약 기운(P.pqi): 적으면 단전 둘레만 돌고, 쌓이면 세맥 곳곳에 비취빛 알갱이로 걸려 천천히 단전 쪽으로 끌려가며, 넘치면 온몸에 퍼진 안개가 된다
+  if (S.rawQi >= 1) { const js = bvSprite([150, 235, 170]), RP = BVFX.raw = BVFX.raw || [], nW = S.rawQi >= 8 ? Math.round(Math.min(36, 6 + S.rawQi * .6)) : 0, lanes = S.lines.length ? S.lines : S.paths;
+    while (RP.length < nW) RP.push({ p: Math.floor(Math.random() * lanes.length), u: .3 + Math.random() * .7, v: .5 + Math.random() }); RP.length = Math.min(RP.length, nW);
+    for (const q of RP) { const pts = lanes[q.p % lanes.length]; q.u -= dt * .025 * q.v; if (q.u < .05) { q.u = .5 + Math.random() * .5; q.p = Math.floor(Math.random() * lanes.length); } const [px, py] = bvAt(pts, q.u), f = Math.min(1, (q.u - .05) * 6); glow(px + Math.sin(t * 1.3 + q.v * 9) * .8, py, 1.6 + q.v * .9, .5 * f, js); }
+    if (S.rawQi >= 25) { const hz = Math.min(.28, (S.rawQi - 25) / 70 + .08) * (.8 + .2 * Math.sin(t * 1.1)); for (const [hx, hy, hr] of [[A.dan[0], A.dan[1] - 8, 46], [A.chest[0], A.chest[1], 40], [A.kneeL[0], A.kneeL[1], 26], [A.kneeR[0], A.kneeR[1], 26]]) glow(hx, hy, hr, hz, js); } }
+  // 흐르는 기운: 일류부터, 내공이 쌓였을 때만 소주천 고리를 따라 가는 알갱이로. 그 아래는 경맥이 빛나기만 한다
+  const want = S.realm >= 3 && S.eq >= 5 ? Math.round((6 + S.amt * 30) * (S.calm ? .45 : 1)) : 0, PP = BVFX.parts, limbShare = 0;
+  while (PP.length < want) PP.push({ l: false, p: 0, u: Math.random() * .3, v: .5 + Math.random() });
+  PP.length = Math.min(PP.length, want);
+  const mspr = S.dev ? bvSprite([255, 60, 40]) : S.evil ? bvSprite(mc) : spr, speed = (.05 + S.flow * .3 + (S.ren ? .08 : 0)) * (S.calm ? .55 : S.inj && !S.dev ? .6 : 1);
+  for (const q of PP) {
+    const pts = S.loop, lim = S.loopEnd;
+    q.u += dt * speed * q.v * (S.ren ? .7 : .9) * (S.dev ? (Math.sin(t * 6 + q.v * 20) > .3 ? -1.4 : 1.6) : 1); if (q.u < 0) q.u = lim * .99;
+    if (q.u >= lim) { const at = bvAt(pts, lim); if (lim < 1) glow(at[0], at[1], 3, .4, bvSprite([255, 70, 50])); q.u = 0; q.v = .5 + Math.random(); continue; }
+    let [px, py] = bvAt(pts, q.u); if (S.dev) { px += (Math.random() - .5) * 3.5; py += (Math.random() - .5) * 3.5; } const fade = Math.min(1, q.u * 10, (lim - q.u) * 10), behind = q.u < S.backU && q.u > .05;
+    glow(px, py, (.6 + S.vw * .5) * (.75 + q.v * .3), .6 * fade * (behind ? .5 : 1) * (S.inj && !S.dev ? .6 : 1), mspr);
+    
+  }
+  if (S.dev) { x.strokeStyle = `rgba(255,50,40,${.35 + .35 * Math.random()})`; x.lineWidth = .8; for (const pts of [S.loop].concat(S.paths)) { const i = Math.floor(Math.random() * (pts.length - 2)); x.beginPath(); x.moveTo(...pts[i]); x.lineTo(pts[i + 1][0] + (Math.random() - .5) * 6, pts[i + 1][1] + (Math.random() - .5) * 6); x.lineTo(...pts[i + 2]); x.stroke(); } }
+  // 혈도: 기운이 지나가면 잠깐 불이 들어온다
+  for (const nd of S.nodes) { nd.h = Math.max(0, nd.h - dt * 1.4); if (nd.open) glow(nd.p[0], nd.p[1], .8 + S.vw * .35 + nd.h, (.45 + nd.h * .5) * breath, nd.h > .5 ? white : spr); else glow(nd.p[0], nd.p[1], .6, .14, bvSprite([170, 160, 150])); }
+  // 소주천 관문: 뚫렸으면 금빛 마디, 막혔으면 기운이 부딪혀 붉게 튄다
+  for (const gt of S.gates3) { const open = S.ren || gt.u < S.loopEnd; if (open) glow(gt.at[0], gt.at[1], 2.4, .5); else if (Math.abs(gt.u - S.loopEnd) < .001) { const fl = .6 + .4 * Math.sin(t * 8); glow(gt.at[0], gt.at[1], 5 * fl, .85, bvSprite([255, 70, 50])); } else glow(gt.at[0], gt.at[1], 2.5, .2, bvSprite([150, 140, 130])); }
+  if (x !== X0) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(bvMask(m, LY.width), 0, 0); x = X0; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'lighter'; x.drawImage(LY, 0, 0); x.restore(); x.globalCompositeOperation = 'lighter'; }
+  // 단전: 성운처럼 도는 소용돌이. 찬 만큼 밝다
+  const [y1, y2, y3] = S.Y, pulse = .85 + .15 * Math.sin(t * 2.2), dx = A.dan[0];
+  const shake = S.dev ? .7 + Math.random() * .6 : 1;
+  // 그릇: 단전의 넓이를 가는 테로. 아이는 작다. 현경부터는 테가 풀려 끊긴 점선으로 돈다
+  const RV = (9 + 19 * S.vessel) * (S.kid ? .85 : 1), fillR = S.eq <= 0 ? 0 : Math.min(RV * (.22 + .78 * S.fill), 1.2 + 1.6 * Math.sqrt(S.eq));
+  x.strokeStyle = C(S.open ? .4 : .5 + .3 * S.fill); x.lineWidth = 1; x.setLineDash(S.open ? [2, 5] : []); x.lineDashOffset = -t * 6;
+  x.beginPath(); x.ellipse(dx, y3, RV, RV * .5, 0, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+  // 속의 내공: 찬 만큼 크고, 양(갑자)이 많을수록 빛이 멀리 번진다
+  if (S.calm && S.eq >= 1) { glow(dx, y3, fillR * 1.5, .35); glow(dx, y3, fillR * .6, 1, white); glow(dx, y3, fillR, .55); }
+  else if (S.eq > 0) {
+    const cR = S.realm >= 6 ? fillR * .55 : fillR;
+    glow(dx, y3, (cR * 1.5 + S.amt * 9) * pulse * shake, (.25 + S.amt * .3) * (S.inj ? .75 : 1));
+    if (S.clash) { const rs = bvSprite([255, 40, 50]), ws = white; for (let i = 0; i < 2; i++) { const a0 = t * 1.3 + i * Math.PI; glow(dx + Math.cos(a0) * fillR * .35, y3 + Math.sin(a0) * fillR * .18, fillR * .75, .85, i ? rs : ws); } }
+    else glow(dx, y3, cR * 1.05, .75);
+    if (S.demon) { glow(dx, y3, fillR * 1.3, .9, bvSprite([255, 30, 40])); x.globalCompositeOperation = 'source-over'; x.globalAlpha = .85; const dg = x.createRadialGradient(dx, y3, 0, dx, y3, fillR * .62); dg.addColorStop(0, 'rgba(5,0,2,1)'); dg.addColorStop(1, 'rgba(5,0,2,0)'); x.fillStyle = dg; x.beginPath(); x.arc(dx, y3, fillR * .62, 0, Math.PI * 2); x.fill(); x.globalCompositeOperation = 'lighter'; }
+    else glow(dx, y3, cR * (.22 + .2 * (1 - S.murk)), .9, white);
+  }
+  // 잡기: 순도가 낮으면 단전 속에 잿빛 알갱이가 떠다닌다(영약 찌꺼기·탁기)
+  if (S.murk > .05 && S.eq >= 1 && S.realm < 6) { x.globalCompositeOperation = 'source-over'; for (let i = 0; i < Math.round(4 + S.murk * 18); i++) { const a0 = i * 2.399 + t * (.4 + (i % 3) * .2), rr = fillR * (.2 + ((i * 37) % 10) / 12); x.globalAlpha = .35 + S.murk * .4; x.fillStyle = '#3a342c'; x.beginPath(); x.arc(dx + Math.cos(a0) * rr, y3 + Math.sin(a0) * rr * .5, .9 + (i % 3) * .5, 0, Math.PI * 2); x.fill(); } x.globalCompositeOperation = 'lighter'; }
+  // 덜 녹인 영약 기운: 단전 둘레에 비취빛 구름으로 맴돌며 천천히 빨려 든다
+  if (S.raw > 0) { const js = bvSprite([150, 235, 170]); for (let i = 0; i < Math.round(6 + S.raw * 22); i++) { const ph = (t * .12 + i / 20) % 1, a0 = i * 2.399 + t * .7, rr = RV * (1.6 - ph * 1.1); glow(dx + Math.cos(a0) * rr, y3 + Math.sin(a0) * rr * .5, 2.6 + (1 - ph) * 2.5, .55 * Math.sin(ph * Math.PI)); x.globalAlpha = 1; glow(dx + Math.cos(a0) * rr, y3 + Math.sin(a0) * rr * .5, 2, .5 * Math.sin(ph * Math.PI), js); } }
+  // 도는 모양: 좁쌀(이류 전·한 해치 미만)은 돌지 않고 맺혀만 있다. 이류·일류는 한 줄기, 절정·초절정은 세 줄기 소용돌이, 화경부터는 별무리 은하
+  if (!S.calm && S.eq >= 1 && S.realm >= 2) {
+    const sp = .8 + S.flow * 1.6;
+    if (S.realm >= 6) {
+      const GR = Math.max(fillR * 1.9, RV * 1.25), stars = [white, spr, bvSprite([180, 200, 255]), bvSprite([255, 200, 150])];
+      for (let a = 0; a < 2; a++) for (let i = 0; i < 46; i++) { const f = i / 46, th = a * Math.PI + f * 5.2 + t * sp * .45, rr = GR * (.12 + f * .95), jit = Math.sin(i * 12.9 + a) * 3 * f; glow(dx + Math.cos(th) * rr + jit, y3 + (Math.sin(th) * rr + jit) * .42, .9 + (1 - f) * 1.6 + (i % 7 === 0 ? 1 : 0), .85 * (1 - f * .55), stars[(i + a) % 4]); }
+      glow(dx, y3, GR * .6, .12);
+    } else {
+      const arms = S.realm >= 4 ? 3 : 1, per = Math.round(6 + S.fill * (S.realm >= 4 ? 18 : 8));
+      for (let a = 0; a < arms; a++) for (let i = 0; i < per; i++) { const f = i / per, th = a * 2.094 + f * 3.4 + t * sp, rr = Math.max(3, fillR) * (.3 + f * 1.05); glow(dx + Math.cos(th) * rr, y3 + Math.sin(th) * rr * .45, 1.8 + (1 - f) * 2, .7 * (1 - f * .6)); }
+    }
+  }
+  // 문파의 결
+  if (S.sect && S.eq >= 1) bvSectFx(x, S, dx, y3, fillR, RV, t, glow);
+  if (S.broke) { x.strokeStyle = `rgba(255,60,50,${.55 + .4 * Math.sin(t * 9)})`; x.lineWidth = 1.3; x.beginPath(); x.moveTo(dx - 8, y3 - 12); x.lineTo(dx + 1, y3); x.lineTo(dx - 5, y3 + 8); x.lineTo(dx + 8, y3 + 15); x.stroke(); if (S.crippled) for (let i = 0; i < 8; i++) { const ph = (t * .5 + i / 8) % 1, a = i * 1.7; glow(dx + Math.cos(a) * ph * 48, y3 + Math.sin(a) * ph * 34, 3, .5 * (1 - ph)); } }
+  if (S.dual) glow(dx, y3 + 24, 8 * pulse, .5);
+  if (S.mid) { glow(A.chest[0], y2, (16 + 7 * Math.max(0, Math.sin(t * 3.1))) * S.heart, .6); glow(A.chest[0], y2, 7, .95, white); }
+  if (S.ogi) for (let i = 0; i < 5; i++) { const a = t * .7 + i * 1.256; glow(A.chest[0] + Math.cos(a) * 14, y2 + Math.sin(a) * 6, 4 + Math.sin(t * 2 + i), .75); }
+  if (S.top) { glow(A.brow[0], y1, 14 * pulse, .65); glow(A.brow[0], y1, 5, .95, white); }
+  // 삼화취정: 머리 위 세 송이 불꽃
+  if (S.sanh) [-16, 0, 16].forEach((ox, i) => { const fx = A.crown[0] + ox, fy = A.crown[1] - 8 + (i === 1 ? -4 : 0); for (let j = 0; j < 5; j++) { const ph = (t * .9 + j / 5 + i * .3) % 1; glow(fx + Math.sin(t * 5 + j) * 1.5, fy - ph * 10, 5 * (1 - ph) + 1, .85 * (1 - ph)); } glow(fx, fy + 2, 3, .9, white); });
+  // 내공이 넘치면 정수리 위로 기운이 피어오른다
+  if (S.amt > .45) for (let i = 0; i < 6; i++) { const ph = (t * .5 + i / 6) % 1; glow(A.crown[0] + Math.sin(t * 2 + i) * 4, A.crown[1] - ph * 22, 3 * (1 - ph) + 1, .5 * (1 - ph)); }
+  // 환골탈태: 살갗 위로 맑은 빛 알갱이가 반짝인다
+  if (S.bone) for (let i = 0; i < 16; i++) { const pt = rim[(i * 37) % rim.length], tw = Math.max(0, Math.sin(t * 3 + i * 2.1)); glow(pt[0], pt[1], 2 + tw * 3, tw * .8, white); }
+  // 절맥 매듭
+  for (const q of S.knots) { const [kx, ky] = bvAt(S.paths[q.p], q.u), fl = .6 + .4 * Math.sin(t * 7 + q.u * 20); glow(kx, ky, 5 * fl, .9, bvSprite(q.c)); x.strokeStyle = `rgba(${q.c.join(',')},${.6 * fl})`; x.lineWidth = .6; x.beginPath(); for (let j = 0; j < 4; j++) { const a = j * 1.57 + t * 3; x.moveTo(kx, ky); x.lineTo(kx + Math.cos(a) * 4, ky + Math.sin(a) * 4); } x.stroke(); }
+}
+function bvLoop(ts) {
+  BVFX.raf = 0;
+  const cv = document.querySelector('canvas.bvfx'); if (!cv || !BVFX.st) return;
+  bvDraw(cv, ts);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) BVFX.raf = requestAnimationFrame(bvLoop);
+}
+function bodyView(P) {
+  const S = BVFX.st = bvState(P), qt = S.qt, A = S.A; medImg(S.key); if (!BVFX.raf) BVFX.raf = requestAnimationFrame(bvLoop);
+  const hot = (x0, y0, w, h, t) => `<i class="bvhot" style="left:${x0 / 2.4}%;top:${y0 / 2.4}%;width:${w / 2.4}%;height:${h / 2.4}%" data-tip="${esc(t)}"></i>`;
+  const row = (k, v) => `<span>${k}</span><b>${v}</b>`;
+  const merWord = S.vein ? `${S.vein} — 막힌 맥이 있다` : S.god ? '신맥 — 경맥이 넓고 곧다' : S.evil ? '사맥 — 마공 쪽으로 기운이 흐른다' : S.ss ? '생사현관이 뚫렸다' : S.ren ? '임독양맥이 뚫렸다' : (() => { const gt = S.gates3.find(z => Math.abs(z.u - S.loopEnd) < .001); return gt && S.eq >= 1 ? `소주천이 ${gt.n}에서 막힌다` : '큰 맥은 아직 막혀 있다'; })();
+  const extWord = S.iron ? '칼이 박히지 않는 몸' : S.ext >= 8 ? '외공이 깊이 배었다' : S.ext >= 4 ? '외공을 익히는 몸' : S.mus >= .6 ? '단단히 단련된 몸' : S.mus >= .3 ? '보통의 몸' : '여린 몸';
+  return `<div class="bodyv"><div class="bvwrap"><canvas class="bvfx" role="img" aria-label="몸 안의 기운: ${esc(L.qiWords(P))}"></canvas>
+  ${S.nodes.filter(nd => BV_KEY_ACU.has(nd.n)).map(nd => hot(nd.p[0] - 4, nd.p[1] - 4, 8, 8, `${nd.n} — ${nd.m}의 혈 · ${nd.open ? '열렸다' : '아직 닫혀 있다'}`).replace('class="bvhot"', 'class="bvhot acu"')).join('')}
+  ${hot(A.brow[0] - 20, S.Y[0] - 12, 40, 24, S.top ? (S.sanh ? '상단전 — 셋이 모였다(삼화취정)' : '상단전 — 처음부터 열려 있다') : S.topShut ? '상단전 — 막혀 있다' : '상단전 — 아직 닫혀 있다. 화경에 이르러 정·기·신이 모일 때 열린다')}
+  ${hot(A.chest[0] - 22, S.Y[1] - 14, 44, 28, `중단전 — ${S.mid ? '기운이 머문다' : '아직 닫혀 있다'}${S.heart > 1 ? ' · 심맥이 굳세다' : S.heart < 1 ? ' · 심맥이 약하다' : ''}`)}
+  ${hot(A.dan[0] - 26, S.Y[2] - 18, 52, 36, '하단전 — ' + L.qiWords(P) + (S.capR > 17 ? ' · 그릇이 넓다' : S.capR < 13.6 ? ' · 그릇이 좁다' : ''))}
+  ${hot(A.elL[0] - 14, A.shL[1], 34, A.hand[1] - A.shL[1], '경맥 — ' + merWord + ' · ' + L.flowWords(P))}${hot(A.elR[0] - 20, A.shR[1], 34, A.hand[1] - A.shR[1], '경맥 — ' + merWord + ' · ' + L.flowWords(P))}</div>
+  <div class="kv bvk">${row('하단전', esc((S.crippled ? '깨졌다 · ' : '') + bvShape(S) + ' · ' + L.qiWords(P).replace('단전이 아직 비어 있다', '그릇은 아직 거의 비었다')))}${S.sect ? row('문파의 결', esc(S.sect[2] + ' — 주 심법의 빛')) : ''}${row('빛깔', `<i class="bvsw" style="background:rgb(${S.col.join(',')})"></i>${esc(qt.yy)} · ${esc(qt.wx || '오행 미정')} · 마기 ${L.maWord(qt.ma)} · 정기 ${L.jeongWord(qt.jeong)}`)}${row('순도', esc(bvPurWord(S.pur)) + (S.clash ? ' · 마기와 정기가 한 단전에서 부딪친다' : ''))}${S.rawQi >= 1 ? row('약 기운', S.rawQi >= 25 ? '녹이지 못한 영약 기운이 온몸에 퍼져 있다. 운기해 단전으로 모아야 한다' : S.rawQi >= 8 ? '녹이지 못한 영약 기운이 단전 둘레를 돌고, 세맥 곳곳에 걸려 있다' : '녹이지 못한 영약 기운이 단전 둘레에 조금 맴돈다') : ''}${row('운용', L.flowWords(P))}${row('혈맥', esc(merWord))}${row('경맥', esc(bvVeinWord(S)))}${row('외공', esc(extWord))}${(() => { const l = ['임독양맥 타통', '삼화취정', '오기조원', '환골탈태', '생사현관 타통', '천인합일', '반박귀진'].filter(n => BV_SEEN(P, n)); return l.length ? row('이룬 것', esc(l.join(' · '))) : ''; })()}${S.dev ? row('기혈', '<span style="color:var(--red)">주화입마의 내상이 낫지 않았다</span>') : S.inj ? row('기혈', '내상으로 기운이 흐리다') : ''}</div></div>`;
+}
 function tArts() {
   const P = P_(), m = L.mainArt(P);
-  return `<div class="kv"><span>경지</span><b>${realmText(P)} · 깨달음 ${L.ENL[P.enl]}</b><span>내공</span><b>${L.qiWords(P)}</b><span>내공 성질</span><b>${esc(L.qiText(P).yy)} · ${L.qiText(P).wx || "오행 미정"} · 마기 ${L.maWord(L.qiText(P).ma)} · 정기 ${L.jeongWord(L.qiText(P).jeong)}</b><span>실전</span><b>${L.realWords(P)}</b><span>기운</span><b>${L.flowWords(P)}</b></div>
+  return `${bodyView(P)}<div class="kv"><span>경지</span><b>${realmText(P)} · 깨달음 ${L.ENL[P.enl]}</b><span>실전</span><b>${L.realWords(P)}</b></div>${realmTrainingView(P)}
     ${L.W ? L.W.html(P, esc) : ''}<div class="h5">품고 있는 비급</div>${L.books(P).map(b => `<div class="artrow"><b>${esc(b.def.n)}</b><span>${esc(b.def.g)}</span><span>${b.tries}회 해독</span></div>`).join('') || '<span class="mut">없음</span>'}<div class="h5">익힌 무공 ${P.arts.length}</div>${P.arts.slice().sort((a, b) => (b === m) - (a === m) || L.GRADES.indexOf(b.def.g) - L.GRADES.indexOf(a.def.g)).map(a => { const s = L.s12(a); return `<div class="artrow ${a === m ? 'main' : ''}"><span>${esc(a.def.n)}${a === m ? ' · 주무공' : ''}</span><span class="mut">${a.def.g} ${esc(a.def.k)}${L.styleOf && a.def.role !== '심법' ? ` · ${L.styleOf(a.def)}(${L.STYLE_N[L.styleOf(a.def)]})` : ''}</span><span title="${esc((L.artReq(P, a.def) || []).join(', '))}">${a.lock ? '조건 미달 · ' : ''}${artLevel(s)}${s < 12 ? ' ' + Math.floor(s) + '성' : ''}</span></div>`; }).join('') || '<span class="mut">아직 없다.</span>'}`;
 }
 function tInv() { const P = P_(), inv = L.inventory(P); return `<div class="it"><div class="ic">銀</div><div><b>${Math.round(P.wealth).toLocaleString()}냥</b><small>은자</small></div></div>` + inv.map(x => `<div class="it"><div class="ic">${itemTag(itemArt(x.n), '') || INV_ICON[x.k] || '物'}</div><div><b>${esc(x.n)}</b><small>${esc(x.k)}${x.d ? ' · ' + esc(x.d) : ''}</small></div></div>`).join(''); }
@@ -527,8 +1018,26 @@ function tAch() { const P = P_(); return `<div class="mut" style="margin-bottom:
 document.addEventListener('keydown', e => {
   if ($('life').classList.contains('hide') || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
   const t = TABS.find(x => x[1] === e.key.toUpperCase()); if (t) { tab = t[0]; tabs(); pane(); return; }
-  if (e.key === ' ') { e.preventDefault(); if (cur && cur.type === 'res') resNext(); else { Game.paused = !Game.paused; bar(); story(); } }
+  // 결과 대화창은 Space·Enter·아무 곳 클릭으로 넘긴다. 연타한 Space가 대화창이 닫힌 직후 시간을 멈추지 않게 잠깐 무시한다
+  if (e.key === ' ' || e.key === 'Enter') {
+    const one = cur && cur.type === 'ask' && cur.q.options.length === 1 && !cur.q.input;
+    if (e.key === 'Enter' && !(cur && cur.type === 'res') && !one && askOnLast()) return;
+    e.preventDefault(); if (e.repeat) return;
+    if (cur && cur.type === 'res') { resNext(); lastAdvance = Date.now(); }
+    else if (!askOnLast()) askNext();
+    else if (one) choose(0);
+    else if (e.key === ' ' && Date.now() - lastAdvance > 600) { Game.paused = !Game.paused; bar(); story(); }
+  }
+  if (cur && cur.type === 'ask' && /^[1-9]$/.test(e.key) && !askOnLast()) { while (askNext()); return; }
   if (cur && cur.type === 'ask' && /^[1-9]$/.test(e.key)) { const b = $('decision').querySelector(`[data-i="${+e.key - 1}"]`); if (b) b.click(); }
+});
+let lastAdvance = 0;
+document.addEventListener('click', e => {
+  if ($('life').classList.contains('hide') || !cur || (cur.type !== 'res' && askOnLast())) return;
+  if (e.target.closest('button, a, input, select, textarea, label, [data-p], [data-i], .tabs, #bar, dialog, .info')) return;
+  if (String(window.getSelection && window.getSelection()).trim()) return;
+  if (cur.type === 'ask') { askNext(); return; }
+  resNext(); lastAdvance = Date.now();
 });
 
 let touching = false, redrawQueued = false;
