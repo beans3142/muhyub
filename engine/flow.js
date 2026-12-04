@@ -139,7 +139,7 @@ F.fx = function (P, e, npc, t) {
   if ((m = e.match(/^spouseBond([+-])(\d+)$/))) { const n = lover(P); if (n) n.bond += (m[1] === '-' ? -1 : 1) * +m[2]; return true; }
   if (e === 'loverGo') { const nt = st(P).loverT; seek(P, nt === '정' ? '정' : nt === '마' ? '마' : '사'); const n = lover(P); if (n) n.bond += 20; return true; }
   if (e === 'loverLeave') { const n = lover(P); if (n) { n.rels = n.rels.filter(r => r !== '정인' && r !== '배우자').concat('아는 사람'); n.bond -= 30; if (P.spouse === n) P.spouse = null; } return true; }
-  if (e === 'maimHeal') { const s = st(P), nm = s.maimName || [...maimNames()].find(x => P.traits.some(t => t.n === x)); if (nm && P.traits.some(t => t.n === nm)) In.loseTrait(P, nm, '세 해를 버틴 끝에 다친 자리가 더는 발목을 잡지 않았다.'); return true; }
+  if (e === 'maimHeal') { const s = st(P), nm = s.maimName || [...maimNames()].find(x => P.traits.some(t => t.n === x)); if (nm && P.traits.some(t => t.n === nm)) { if (LIFE.MK) LIFE.MK.adapt(P, nm, `세 해를 버틴 끝에 「${nm}」의 몸으로 싸우는 법을 익혔다. 다친 자리가 더는 발목을 잡지 않는다.`); else In.loseTrait(P, nm, '세 해를 버틴 끝에 다친 자리가 더는 발목을 잡지 않았다.'); } return true; }
   return false;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -215,6 +215,7 @@ function deInf(x) {
 }
 function parse(w, q) {
   if (!w || !isH(lastCh(w))) return null;
+  if (/^(우와+|와+|오+|어+|에이|흥|쳇|칫|아이고|어이쿠|어머|세상에|허|허허|하하|호호|헤헤|흐흐|에헤|저런|이런|맙소사|옳지|좋아|됐다|그래|네|예|응|어휴|휴|으악|아야|앗|엥|헉|쉿|음|흠|글쎄)$/.test(w)) return null;
   let m;
   const C = (noun, mood, reg) => (noun ? { cop: true, noun, mood, reg } : null);
   // 이다(이름씨 + 이다)
@@ -679,6 +680,14 @@ function whoSaid(P, n, before) {
   const tail = before.slice(-140), sents = tail.split(/(?<=[.?!…])\s+/), last = (sents[sents.length - 1] || '').trim() || (sents[sents.length - 2] || '').trim();
   const nm = n.name || '\u0000';
   if (!last) return '';
+  // 한 문장에 나와 상대가 다 나오면("내가 기웃거리자 노인이 고개를 들었다") 문장 끝에 가까운 주어가 말한 사람이다
+  {
+    const L = ' ' + last + ' ', role0 = (n.role || '').split(/\s+/).pop();
+    const meM = [...L.matchAll(/(^|\s)(내가|나는|나도|난)\s/g)].map(m => m.index);
+    const nPat = new RegExp('(' + [nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:이|가|은|는)?', '상대가', '상대는', '그가', '그는', '그녀가', '그녀는', '사내가', '사내는', '노인이', '노인은', '여인이', '여인은', '아이가', '아이는', '녀석이', '녀석은'].concat(role0 && role0.length >= 2 ? [role0 + '(?:이|가|은|는)'] : []).join('|') + ')', 'g');
+    const nM = [...L.matchAll(nPat)].map(m => m.index);
+    if (meM.length && nM.length) return Math.max(...meM) > Math.max(...nM) ? 'me' : 'n';
+  }
   if (last.includes(nm)) return 'n';
   const prev = (sents[sents.length - 2] || '').trim();
   if (prev.includes(nm) && !/[가-힣](이|가|은|는)\s/.test(last.replace(/^(내|나|제)\s?[가-힣]*\s/, '')) && !/(^|\s)(내가|나는|난)\s/.test(' ' + last + ' ')) return 'n';
@@ -689,13 +698,23 @@ function whoSaid(P, n, before) {
   return '';
 }
 SP.whoSaid = whoSaid;
+// 앞에서 못 가리면 대사 바로 뒤 문장("…" 내가 답했다 / "…" 그가 웃었다)으로 가린다
+function whoAfter(P, n, after) {
+  const f = (String(after || '').match(/^\s*([^."]{0,40}?)(?:[.?!…]|"|$)/) || [])[1] || '';
+  if (!f.trim()) return '';
+  if (n.name && f.includes(n.name)) return 'n';
+  if (/^\s*(내가|나는|난|나도)\s/.test(f)) return 'me';
+  if (/^\s*(그가|그는|그녀가|상대가|상대는|사내가|노인이|여인이|아이가|녀석이)\s/.test(f)) return 'n';
+  return '';
+}
+SP.whoAround = (P, n, before, after) => whoSaid(P, n, before) || whoAfter(P, n, after);
 SP.event = function (P, n, text, opts = {}) {
   if (!text || typeof text !== 'string' || !/"/.test(text) || !n || typeof n !== 'object' || !n.name) return text;
   let out = '', last = 0, prevWho = '';
   const re = /"([^"]+)"/g; let m;
   while ((m = re.exec(text))) {
     const before = text.slice(0, m.index);
-    let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before);
+    let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before) || whoAfter(P, n, text.slice(m.index + m[0].length));
     if (!w && opts.strict === false && prevWho) w = prevWho;
     let q = m[1];
     if (q[0] === SP.MARK) { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = ''; continue; }

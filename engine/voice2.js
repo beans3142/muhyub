@@ -206,9 +206,9 @@ V2.face = function (P, n) {
 };
 
 // 처음 만난 자리에서 붙는 말. 본문에 대사가 없을 때만 부른다
-V2.kid = (P, n) => HOSTILE.test(n.role || "") ? hostileLine(P, n, ctx(P, n)) : COLLEAGUE.test(n.role || "") ? "" : kidLine(P, n, ctx(P, n)); // 아이인 나를 처음 보는 어른의 한마디
+V2.kid = (P, n) => n.beast || /영물/.test(n.role || '') ? '' : HOSTILE.test(n.role || "") ? hostileLine(P, n, ctx(P, n)) : COLLEAGUE.test(n.role || "") ? "" : kidLine(P, n, ctx(P, n)); // 아이인 나를 처음 보는 어른의 한마디
 V2.first = function (P, n) {
-  if (!n || !n.name || n.family) return '';
+  if (!n || !n.name || n.family || n.beast || /영물/.test(n.role || '')) return ''; /* 짐승은 말을 걸지 않는다 */
   const c = ctx(P, n), out = [];
   if (HOSTILE.test(n.role || '')) return hostileLine(P, n, c); // 빚쟁이·도적·자객은 내 얼굴을 반기지 않는다
   if (COLLEAGUE.test(n.role || '') || (P.member && n.org && n.org === (I().facDef(P.member.fid) || {}).n)) return mateLine(P, n, c); // 같은 소속은 낯선 사람이 아니다

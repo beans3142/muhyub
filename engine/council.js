@@ -127,7 +127,7 @@ function* ask(P, title, text, who, opts) {
   // 같은 회의가 한 생에 다시 열리면 지난번 일을 먼저 꺼낸다(2026-12-03 QA: 출전 제자가 스물세 해 뒤 같은 말로 되풀이됐다). 출전 제자는 제 안에서 지난 대회 결과를 짚는다
   const c = CUR && P.cc, last = c && CURK && c.last && c.last[CURK];
   if (last && last.y < P.year && CURK !== 'tourney') text = `${P.year - last.y}년 전에도 「${title}」 일로 ${J(CUR.T.hall, '이가')} 열렸다. 그때 나는 「${last.pick}」 쪽이었다. ` + text;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(x => [loc(x.t), loc(x.h || '')]) };
+  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(x => [loc(x.t), LIFE.READ ? LIFE.READ.soft(P, loc(x.h || ''), who) : loc(x.h || '')]) };
   const k = Number.isInteger(ch) && l[ch] ? ch : 0;
   if (c && CURK) { c.last = c.last || {}; c.last[CURK] = { y: P.year, pick: loc(l[k].t), n: ((c.last[CURK] || {}).n || 0) + 1 }; }
   say(P, text, 'bond'); say(P, `▸ ${loc(l[k].t)}`, 'pick');

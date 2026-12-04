@@ -93,7 +93,7 @@ function gainSentence(gs, end, eat) {
 function lossSentence(ls, end) { return ls.length ? `${ls[0]} ${end}` : ''; }
 const TEN = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
 function oddsWord(p, sure) {
-  if (sure) { if (p >= 0.92) return '틀림없이 된다'; if (p <= 0.1) return '거의 안 된다'; const k = Math.max(1, Math.min(9, Math.round(p * 10))); return k === 5 ? '반반이다' : `열에 ${I().J(TEN[k], '은는')} 된다`; }
+  if (sure) return p >= 0.92 ? '틀림없이 된다' : p >= 0.75 ? '거의 될 것이다' : p >= 0.58 ? '될 공산이 크다' : p >= 0.42 ? '될지 말지 반반이다' : p >= 0.22 ? '쉽지 않을 것이다' : '거의 안 된다';
   return p >= 0.8 ? '어렵지 않아 보인다' : p >= 0.55 ? '해볼 만해 보인다' : p >= 0.3 ? '쉽지 않아 보인다' : '어려워 보인다';
 }
 V.oddsWord = oddsWord;
@@ -107,6 +107,40 @@ function effOf(P, c, stage, npc) {
 // 선택지 하나의 힌트. 돌려주는 값이 빈 문자열이면 아무것도 안 보인다
 // 사건마다 직접 쓴 문장(data/foresight*.js, G.FORESIGHT[id] = { r: [짐작, 눈치, 확신 도입부], c: [[짐작, 확신], …] })이 있으면 그것을 쓴다
 V.hint = function (P, c, npc, per, U, t) {
+  if (!c || c.ab) return '';
+  const RD = LIFE.READ; if (!RD) return oldHint(P, c, npc, per, U, t);
+  const L = RD.lens(P), fight = c.c === '싸움', st = fight ? null : c.c, free = !c.c || c.c === '없음';
+  const k = RD.clarity(P, st, L), b = RD.band(k), pk = a => RD.pk(P, a); L._used = new Set();
+  const A = t && (G.FORESIGHT || {})[t.id], ai = A && A.c ? t.ch.indexOf(c) : -1, own = ai >= 0 && A.c[ai];
+  const okE = effOf(P, c, 'ok', npc), badE = effOf(P, c, 'bad', npc), eat = EAT.test(c.t || '');
+  const parts = [];
+  // 될까 말까: 싸움은 상대를 가늠하고, 판정은 내 눈으로 짐작한다
+  let p = 1;
+  if (fight) { if (per && I().guessOdds) parts.push(I().guessOdds(P, npc, per)); }
+  else if (!free) { p = odds(P, c.c, c.dc || 50); parts.push(RD.chance(P, p, k, L)); }
+  // 무엇을 얻고 잃나: 사건마다 쓴 문장이 있으면 그것, 없으면 효과를 느낌으로
+  const au = RD.authored(P, own, k, L);
+  if (au) parts.push(au);
+  else if (b >= 1) {
+    const kg = Math.max(0, k - 0.1), gs = RD.gains(P, okE, L);
+    if (gs.length && RD.band(kg) >= 1 && (b >= 2 || free || P.R() < 0.45)) {
+      const pre = free || eat || gs[0].luck ? '' : fight ? pk(['이기면 ', '꺾으면 ', '이겨 내면 ']) : pk(['잘되면 ', '일이 풀리면 ', '뜻대로 되면 ']);
+      parts.push(pre + RD.hedge(P, RD.gainClaim(P, gs, eat, L), kg, L, !!pre));
+      if (gs[1] && gs[1].pri >= 2 && b >= 3 && P.R() < 0.45) { const p2 = pk(['게다가 ', '덤으로 ', '']); parts.push(p2 + RD.hedge(P, gs[1].a, kg, L, !!p2)); }
+    }
+    const ls = free ? RD.losses(P, okE, L, true) : RD.losses(P, badE, L);
+    if (ls.length && RD.band(kg) >= 1 && (b >= 3 || (b >= 2 && (free || p < 0.5 || fight)))) {
+      const pre = free ? '' : fight ? pk(['지면 ', '밀리면 ']) : pk(['잘못되면 ', '일이 꼬이면 ', '틀어지면 ']);
+      parts.push(pre + RD.hedge(P, ls[0], kg, L, !!pre));
+    }
+  }
+  // 속사정을 읽었으면 받는 선택지에 뒤끝을 단다
+  if (U && U.ci === c && U.seen) parts.push(U.seen >= 2 ? UNDER_WARN[U.k][1] : UNDER_WARN[U.k][0]);
+  if (!parts.length) return '';
+  const fl = RD.flavor(P, L, { npc, st: fight ? '싸움' : st, head: LIFE.isHead && LIFE.isHead(P) }); if (fl && parts.length >= 2) parts.unshift(fl.replace(/\.$/, ''));
+  return parts.filter(Boolean).join('. ').replace(/([?!])\./g, '$1').replace(/\.\./g, '.');
+};
+function oldHint(P, c, npc, per, U, t) {
   if (!c || c.ab) return '';
   const fight = c.c === '싸움', st = fight ? null : c.c;
   const v = insight(P, st), lv = LV(v), sure = lv >= 3, end = sure ? '것이다' : '것 같다';
@@ -136,7 +170,7 @@ V.hint = function (P, c, npc, per, U, t) {
   // 속사정을 읽었으면 받는 선택지에 뒤끝을 단다
   if (U && U.ci === c && U.seen) parts.push(U.seen >= 2 ? UNDER_WARN[U.k][1] : UNDER_WARN[U.k][0]);
   return parts.filter(Boolean).join('. ');
-};
+}
 V.fore = (P, c) => LV(insight(P, c && c.c));
 // 도입부: 사건마다 쓴 세 단(눈치·경지로 읽는 깊이). 높은 단이 낮은 단을 대신한다
 V.intro = function (P, t) { const A = (G.FORESIGHT || {})[t.id]; if (!A || !A.r) return ''; const lv = LV(insight(P, null)); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 2; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; }; // 1단(짐작)은 본문을 한 줄로 되풀이할 뿐이라 쓰지 않는다

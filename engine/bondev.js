@@ -114,7 +114,7 @@ LIFE.bondTalk = function (P, n) {
 function* ask(P, title, text, n, opts) {
   const i = I(), l = opts.filter(o => !o.need || o.need(P, n));
   if (!l.length) return;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => [o.t, (typeof o.h === 'function' ? o.h(P) : o.h) || '']) };
+  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${l[ch].t}`, 'pick', P.month);
   if (n && typeof n === 'object') (n.log = n.log || []).push(`${P.age}세 · ${title}`); // 인연 연대기
   yield* l[ch].go(P, n);
@@ -489,7 +489,7 @@ const WHISPER = [
   { k: 'ambush', s: (P, n) => `${J(n.name, '이가')} 문을 닫고 목소리를 낮췄다. "어젯밤 손님들이 당신 이름을 말했어요. 사흘 뒤 나루터에서 덮친다고. 칼 찬 놈이 일곱은 됐어요."`,
     o: () => [
       { t: '길을 바꾸고 거꾸로 덮친다', h: '지략', go: function* (P, n) { if (ok(P, '지략', 45)) { say(P, '다른 길로 돌아 그들이 숨은 갈대밭 뒤로 들어갔다. 덮치려던 자들이 덮쳐졌다. 우두머리가 누가 보냈는지 털어놓았다.', 'ok'); yield* fx(P, ['fame+12', 'bond+6'], n); } else { say(P, '길을 바꿨지만 그들도 바보는 아니었다. 그래도 미리 알고 있던 덕에 크게 다치진 않았다.', 'muted'); yield* fx(P, ['hurt:경상', 'bond+4'], n); } } },
-      { t: '고을을 조용히 뜬다', go: function* (P, n) { say(P, '그날 밤 짐을 쌌다. 떠나기 전 기루 뒷문에 은자 한 덩이를 두고 왔다.', 'muted'); P.wealth = Math.max(0, P.wealth - 1); yield* fx(P, ['bond+6'], n); } },
+      { t: '고을을 조용히 뜬다', go: function* (P, n) { say(P, `그날 밤 짐을 쌌다. 떠나기 전 ${/객잔|점소이|주루/.test(n.role || '') ? '객잔' : '기루'} 뒷문에 은자 한 덩이를 두고 왔다.`, 'muted'); P.wealth = Math.max(0, P.wealth - 1); yield* fx(P, ['bond+6'], n); } },
     ] },
   { k: 'deal', s: (P, n) => `${J(n.name, '이가')} 웃으며 말했다. "큰손 상인 둘이 우리 집에서 흥정하는 걸 들었어요. 다음 달 소금값이 뛴대요. 아는 사람만 아는 얘기예요."`,
     o: () => [
@@ -506,12 +506,12 @@ const WHISPER = [
 function* whisper(P, n) {
   const i = I(); P.flags.earN = (P.flags.earN || 0) + 1; if (P.flags.earN >= 3) i.addAch(P, '정보망');
   const eK = P.flags.earK || (P.flags.earK = {}); /* 같은 귓속말이 해마다 되풀이되지 않게(2026-12-03 QA: 나루터 매복 소식이 세 해 내리) */
-  const pool = WHISPER.filter(x => (x.k !== 'danger' || P.flags.earN >= 3) && !(eK[x.k] != null && P.year - eK[x.k] < 5) && !(x.k === 'danger' && eK.danger != null));
+  const pool = WHISPER.filter(x => (x.k !== 'danger' || (P.flags.earN >= 3 && !/객잔|점소이|주루/.test(n.role || ''))) && !(eK[x.k] != null && P.year - eK[x.k] < 5) && !(x.k === 'danger' && eK.danger != null));
   if (!pool.length) return;
   const w = i.wpick(P, pool, x => x.k === 'danger' ? 0.6 : 1); eK[w.k] = P.year;
   const f = w.k === 'bounty' ? i.makeNpc(P, pk(P, ['현상수배된 흉적', '쫓기는 강도', '이름난 인신매매범']), [0, 1], { martial: true }) : null;
   const v = Math.max(5, (f ? (f.realm || 1) : 1) * 15);
-  yield* ask(P, '기루의 귓속말', w.s(P, n, f), n, w.o(f, v));
+  yield* ask(P, /객잔|점소이|주루/.test(n.role || '') ? '객잔의 귓속말' : '기루의 귓속말', w.s(P, n, f), n, w.o(f, v));
 }
 BE.reunion = reunion;
 const BOOK = [
@@ -528,7 +528,7 @@ BE.year = function* (P) {
   // 돈으로 덮은 일은 소문이 되어 돌아온다(하면 좋을 것 10)
   { const f = P.flags.payoff; if (f && P.year > f.y && P.R() < 0.6) { P.flags.payoff = null; yield* payoffBack(P, f); return; } }
   // 기루·주루에서 쌓은 정이 소식으로 돌아온다(하면 좋을 것 11)
-  { const ear = P.bonds.find(b => b.alive && !b.captive && (b.bond || 0) >= 25 && /기녀|기루|점소이|객잔|주루/.test(b.role || '') && !(b.rels || []).some(r => ['스승', '아버지', '어머니', '제자'].includes(r))); /* 기루의 귓속말은 기루·객잔 사람만. 스승·부모는 아니다 */ if (ear && P.R() < 0.3) { yield* whisper(P, ear); return; } }
+  { const ear = P.bonds.find(b => b.alive && !b.captive && (b.bond || 0) >= 25 && /기녀|기루|점소이|객잔|주루/.test(b.role || '') && !/묵는|손님|낭인/.test(b.role || '') && !(b.rels || []).some(r => ['스승', '아버지', '어머니', '제자'].includes(r))); /* 기루의 귓속말은 기루·객잔 사람만. 스승·부모는 아니다 */ if (ear && P.R() < 0.3) { yield* whisper(P, ear); return; } }
   // 다음을 기약하고 헤어진 동료가 두 해 넘게 지나 다시 찾아온다
   if (!P.comp) { const r = P.bonds.find(b => b.promise != null && b.alive && !b.captive && P.year - b.promise >= 2); if (r && P.R() < 0.4) { yield* reunion(P, r); return; } }
   if (P.R() > 0.38) return;
@@ -749,7 +749,8 @@ BE.ctx = function (P, t, chs, n) {
     // 사도·마도는 본보기를 보인다
     if (['사', '마'].includes(side) && n && (n.realm || 0) < P.realm && !/본보기|꺾/.test(cur)) add(CC('본보기로 손목을 꺾어 버린다', '위압', 45, ['infamy+20', 'fame+10', 'align-3', 'chance:40:trait:본보기의 공포'], ['hurt:경상'], { ok: `말이 끝나기도 전에 ${who}의 손목을 꺾었다. 뼈 부러지는 소리에 구경꾼들이 숨을 삼켰다. 이 바닥에서 이름은 이렇게 쌓는다.`, bad: `손목을 노렸지만 ${J(who, '이가')} 빠져나가며 내 팔을 그었다. 체면만 구겼다.` }));
     // 어린아이는 어른을 부른다
-    if (P.age < 13 && !/어른/.test(cur)) add(CC('어른을 부르러 달려간다', '순발', 35, ['grow:순발'], ['hurt:경상'], { ok: '죽어라 달려 어른들을 데려왔다. 몽둥이를 든 어른들을 보자 상대가 달아났다.', bad: '달려가다 넘어졌다. 어른들이 왔을 때는 이미 늦었다.' }));
+    /* 사문 안의 일(사형의 텃세·대련)에 몽둥이 든 마을 어른들이 올 수는 없다(2026-12-04 QA). 그런 자리엔 교두에게 알리는 길이 따로 있다 */
+    if (P.age < 13 && !/어른/.test(cur) && !(P.member && ((n && n.fid === P.member.fid) || /동문|항렬|사형|사저|사제|사매|교두|장로|계율|대련|산문 안/.test((t.s || '') + ' ' + (n && n.role || ''))))) add(CC('어른을 부르러 달려간다', '순발', 35, ['grow:순발'], ['hurt:경상'], { ok: '죽어라 달려 어른들을 데려왔다. 몽둥이를 든 어른들을 보자 상대가 달아났다.', bad: '달려가다 넘어졌다. 어른들이 왔을 때는 이미 늦었다.' }));
     // 공통: 칼보다 까닭부터(오해로 시작한 싸움이 많다)
     if (P.age >= 14 && n && !(n.rels || []).includes('원수') && !/까닭|묻는다|말로/.test(cur) && !/원한|때문|까닭|사정|앙갚음|복수|노리|현상금|청부/.test((t && t.s) || '') && P.R() < 0.5) add(CC('칼을 뽑기 전에 까닭부터 묻는다', '언변', 50, ['align+1', 'real+2', 'chance:35:trait:까닭을 먼저 묻는 자'], ['hurt:경상'], { ok: `"무슨 일로 이러시오." ${J(who, '이가')} 멈칫하더니 사정을 털어놓았다. ${pk(P, ['오해였다. 쫓던 자와 내 옷차림이 같았다.', '누군가 내 이름을 팔고 다녔다고 한다.', '굶주린 식구들 때문이었다. 칼을 거두었다.'])}`, bad: '"말이 많구나." 대답 대신 칼이 날아와 팔을 스쳤다. 상대는 그 틈에 사라졌다.' }));
   }

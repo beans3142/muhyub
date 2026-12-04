@@ -192,7 +192,7 @@ W.goQuiet = function (P, why) {
   I().say(P, why || '칼을 벽에 걸고 강호 일에서 손을 뗐다. 이제 내 일은 생업과 식구다.', 'big');
   (P.events || []).push(`${P.age}세에 강호와 연을 끊었다`);
 };
-W.leaveQuiet = function (P) { if (!P.flags.quiet) return; P.flags.quiet = null; I().say(P, '걸어 두었던 칼을 다시 내렸다. 다시 강호로 나선다.', 'big'); (P.events || []).push(`${P.age}세에 다시 강호로 나섰다`); };
+W.leaveQuiet = function (P) { if (!P.flags.quiet) return; P.flags.quiet = null; P.flags.reJianghu = 1; I().say(P, '걸어 두었던 칼을 다시 내렸다. 다시 강호로 나선다.', 'big'); (P.events || []).push(`${P.age}세에 다시 강호로 나섰다`); };
 
 // ---------- 평범한 사람(무인이 아닌 사람) ----------
 // 범인이고, 기초 무공 말고 익힌 공격 무공이 없고, 소속이 없다
