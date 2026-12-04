@@ -292,7 +292,7 @@ function parse(w, q) {
   if (w === '마라' || /지마라$/.test(w)) return A('말', 'imp', 'haera', true, { neg: true });
   if ((m = w.match(/^(.+)라$/)) && !/이$/.test(m[1])) { const st = deInf(m[1]); if (st) return A(st, 'imp', 'haera', true); }
   if ((m = w.match(/^(.+)자$/)) && !NOUN_END.test(w)) return A(m[1], 'prop', 'haera', true);
-  if ((m = w.match(/^(.+?)(으)?마$/)) && !/^(아|이|어|엄|아줌|할|치|장|고구|설|잠|파|마|부디|제발|애|녀)$/.test(m[1])) /* '엄마,'·'설마'는 '하마'가 아니다(2026-12-04 QA: '엄을게요') */ return A(m[1], 'prom', 'haera', true);
+  if ((m = w.match(/^(.+?)(으)?마$/)) && !/^[…·.,"'\s]*(아|이|어|엄|아줌|할|치|장|고구|설|잠|파|마|부디|제발|애|녀)$/.test(m[1])) /* '엄마,'·'설마'는 '하마'가 아니다(2026-12-04 QA: '엄을게요') */ return A(m[1], 'prom', 'haera', true);
   if ((m = w.match(/^(.+)지$/)) && !/(가|버|바|처|아버|할아버)$/.test(m[1]) && !NOUN_END.test(w)) return A(m[1], 'soft', 'hae', false);
   if ((m = w.match(/^(.+)다$/))) {
     const p = m[1];
@@ -303,11 +303,11 @@ function parse(w, q) {
   if ((m = w.match(/^(.+(까|나|가|데|래|대|고|든|며|서|다고|라고|자고|냐고|면|잖|야지|거든))요$/))) return { raw: m[1], mood: 'tail', reg: 'haeyo', stem: m[1] };
   if (/까$/.test(w) && w.length >= 2 && (Tof(w.slice(0, -1)) === T_L || /을까$/.test(w))) return { raw: w, mood: 'tail', reg: 'hae', stem: w };
   // 해요(아요·어요·해요) / 하오(이름씨+요)
-  if ((m = w.match(/^(.+)요$/))) { const st = deInf(m[1]); if (st) return A(st, q ? 'q' : 'decl', 'haeyo', !isAdj(st) && Tof(st) !== T_SS); return null; }
+  if ((m = w.match(/^(.+)요$/))) { const st = m[1] === '물어' ? '묻' : deInf(m[1]); if (st) return A(st, q ? 'q' : 'decl', 'haeyo', !isAdj(st) && Tof(st) !== T_SS); return null; }
   // 해(아·어)
   if (w.length < 2 && !/^(해|가|와|봐|줘|돼|써|서|사|놔|둬|자|타|떠|꺼)$/.test(w) || /^(뭐|왜|아니|그래도|정말|진짜|아마|글쎄|어디|여기|저기|거기|아직|벌써|이제|다시|또|좀|자|저|어|아|오|응|예|네|흥|허|하|쯧|에이|이야)$/.test(w)) return null;
   if (/(다며|라며|냐며|자며|으며|면서|면|고|서|니|며|도)$/.test(w) && w.length >= 2 && !/^(서|도)$/.test(w)) return null;
-  const st = deInf(w);
+  const st = w === '물어' ? '묻' : deInf(w); // '물어'는 묻다(ㄷ 불규칙)로 읽는다(2026-12-04 QA: 왜 그런 걸 물어→무오)
   if (st && st !== w) return A(st, q ? 'q' : 'decl', 'hae', !isAdj(st) && Tof(st) !== T_SS, { bare: 1 });
   if (st && /[아어]$/.test(w)) return A(st, q ? 'q' : 'decl', 'hae', !isAdj(st), { bare: 1 });
   return null;
