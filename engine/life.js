@@ -2827,7 +2827,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
     meet(P, npc);
     if (/떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men && P.R() < 0.7) { npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15)); if (!npc.org && RE_BANDIT.test(npc.role) && P.era && P.era.banditF) npc.org = P.era.banditF; }
     // 2026-12-04 사용자: 흑도·산적·마두와 칼을 섞고 져도 살아 돌아왔다. 악당과의 싸움은 결과 표에 상처만 적혀 있어도 목숨이 걸린다(왈패·비무는 아니다)
-    const spar = /비무|대회|도장/.test(t.n), villain = !spar && (VILLAIN_ROLE.test(npc.role || '') || npc.t === '사' || npc.t === '마');
+    const spar = /비무|대회|도장/.test(t.n) || !!t.spar || (P.age < 15 && t.src === '놀이' && !VILLAIN_ROLE.test(npc.role || '')), villain = !spar && (VILLAIN_ROLE.test(npc.role || '') || npc.t === '사' || npc.t === '마');
     const r = yield* fightAsk(P, npc, t.n, { deferOath: true, sit: c._sit || t._sit, pMul: abPen, lethal: villain || (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n), spar });
     if (r.retreat) return;
     stage = r.outcome; margin = { 대승: 25, 승: 10, 신승: 2, 패: -10, 대패: -25 }[r.stage] ?? null;
@@ -2903,7 +2903,7 @@ function* regardAfter(P, t, c, stage, npc, eff, said, month) {
   if (npc.saga || npc.legend || npc.family || npc.alive === false || npc.captive || P.age < 8) return;
   if ((P.flags.regardY || 0) === P.year) return;
   if ((eff || []).some(e => /^(rel:|bond[+-]|hook:)/.test(e))) return;
-  if (REGARD_SKIP_PICK.test(c.t || '')) return;
+  if (t.noRegard || REGARD_SKIP_PICK.test(c.t || '')) return; // 사건이 상대의 마음을 이미 대본으로 정한 경우(풍모 사건 등)
   const rels = npc.rels || [], close = rels.some(r => MY_SIDE.includes(r)), foe = rels.some(r => ['원수', '맞수'].includes(r));
   const g = temperOf(P, npc), good = stage === '대성공' || stage === '성공', s = String(said || '');
   const gap = Math.abs((npc.age || 30) - P.age);
