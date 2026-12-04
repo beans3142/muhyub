@@ -657,7 +657,8 @@ SP.line = function (P, n, line, opts = {}) {
 // 글 안의 따옴표 대사를 모두 그 사람의 말로(그 글의 따옴표가 모두 n의 말일 때만 쓴다)
 SP.text = function (P, n, text, opts = {}) {
   if (!text || !n || !P || typeof text !== 'string' || !/"/.test(text)) return text;
-  return text.replace(/"([^"]+)"/g, (a, q) => `"${SP.line(P, n, q, opts)}"`);
+  // 태그 속성(class="sense")의 따옴표는 대사가 아니다
+  return text.replace(/(=?)"([^"]+)"/g, (a, eq, q) => eq ? a : `"${SP.line(P, n, q, opts)}"`);
 };
 // 짝 대사([하오, 해라])에서 그 사이에 가까운 쪽을 고른다
 SP.pair = function (P, n, pair) { const r = SP.rel(P, n); return Array.isArray(pair) ? (familyOf(r.reg) === 'plain' || r.reg === 'hage' ? pair[1] : pair[0]) : pair; };
@@ -720,6 +721,7 @@ SP.event = function (P, n, text, opts = {}) {
     let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before) || whoAfter(P, n, text.slice(m.index + m[0].length));
     if (!w && opts.strict === false && prevWho) w = prevWho;
     let q = m[1];
+    if (text[m.index - 1] === '=') continue; // 태그 속성의 따옴표
     if (q[0] === SP.MARK) { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = ''; continue; }
     if (w === 'n') q = SP.line(P, n, q, { ctx: opts.ctx || 'event', voice: false });
     else if (!w && LIFE.LINEBOOK && LIFE.LINEBOOK[SP.lkey(q)]) q = SP.MARK + SP.vary(P, null, q, 'plain');
