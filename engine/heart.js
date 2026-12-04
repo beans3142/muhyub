@@ -117,7 +117,7 @@ H.spawn = function (P) {
   if (m && m.since >= P.year - 1 && !m.hazed && P.age >= 9) {
     m.hazed = true;
     const f = facDef(m.fid);
-    if (f && P.R() < 0.35 && P.realm <= 3) { // 절정 넘은 이에게 고참이 신고식을 하자고 덤비지 않는다
+    if (f && P.R() < 0.35 && P.realm <= 3 && !(f.lad === 'sect' && P.age < 18)) { /* 산문 안 아이 시절의 텃세는 sectbook 「사형의 텃세」가 맡는다(한 해에 신고식·텃세·사형의 텃세가 겹치던 것, 2026-12-04 플레이 QA) */ // 절정 넘은 이에게 고참이 신고식을 하자고 덤비지 않는다
       const role = { sect: '사형', clan: '방계의 형님', escort: '고참 표사', beggar: '선배 거지', gang: '형님', demon: '고참 교도', league: '고참 무사', guild: '선임' }[f.lad] || '고참';
       const n = makeNpc(P, role, [0, 1], { band: [Math.max(0, P.realm), Math.min(4, P.realm + 1)] });
       n.org = f.n; n.fid = f.id; fleshOut(P, n); n.age = Math.max(P.age + 2, Math.min(P.age + 8, n.age));

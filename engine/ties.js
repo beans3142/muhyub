@@ -53,23 +53,32 @@ function talkLog(n) {
   if (m.c && m.c.friend >= 2) out.push(`술잔 ${m.c.friend}번`);
   return out.join(' · ');
 }
+// 집안 사람은 함께 자라며 알아 간다(2026-12-04 사용자 지적: 갓난아이가 부모의 성정·좋아하는 것까지 안다).
+// 집안 사람은 내 나이에 따라 아는 정도가 오른다(세 살 2, 일곱 살 3, 열두 살 4). 생사를 모르는 집안 사람은 오르지 않는다
+const famKnow = (P, n) => n.missing ? 1 : (P.age >= 12 ? 4 : P.age >= 7 ? 3 : P.age >= 3 ? 2 : 1);
+// 아이는 아무리 함께 지내도 어른 속을 다 알지 못한다: 열두 살 전에는 집안 어른을 아는 정도에 끝이 있다(세 살 전 1, 일곱 살 전 3, 열두 살 전 4)
+const famCap = P => P.age < 3 ? 1 : P.age < 7 ? 3 : P.age < 12 ? 4 : 5;
+const famKOf = (P, n) => Math.min(famCap(P), Math.max(n.know || 1, famKnow(P, n)));
+// 집안 사람의 role은 '아버지'·'형제자매' 같은 관계말이라 하는 일 칸에 그대로 쓰면 안 된다. 생업이 있으면 그 이름을 쓴다
+const jobOf = (n, P) => { const c = n.career && window.CAREERS && window.CAREERS.find(x => x.id === n.career); if (c) return c.n; if (['아버지', '어머니'].includes(n.role) && P && P.origin && P.origin.n) return P.origin.n.replace(/(의 집|의 자식|의 후손|의 딸|의 아들)$/, ''); if (n.role !== '형제자매') return ''; if (n.age != null && n.age < 15) return '아이'; const pa = P && P.bonds.find(b => (b.rels || []).includes('아버지') && b.career); const pc = pa && window.CAREERS && window.CAREERS.find(x => x.id === pa.career); return pc ? `${pc.n} 일을 거든다` : ''; };
+LIFE.knowOf = (P, n) => (n.family || (n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) ? famKOf(P, n) : (n.know || 1);
 // 아는 만큼 보인다. 칸은 [이름, 값] 쌍
 LIFE.npcInfo = function (P, n) {
   const i = I(); likes(n);
   const k = n.know || 1, rows = [];
   const famK = n.family || (n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r));
-  const kk = famK ? Math.max(k, 4) : k;
+  const kk = famK ? famKOf(P, n) : k;
   rows.push(['사이', `${(n.rels || []).join('·') || '아는 사람'} · ${n.alive === false ? '고인' : LIFE.BOND_STAGE(n.bond || 0)}`]);
   rows.push(['나를 대하는 마음', kk >= 2 || n.cut ? mindText(P, n) : UNK]);
   rows.push(['나이', n.age == null ? UNK : kk >= 2 ? `${n.age}세` : ageWord(n.age)]);
   rows.push(['출신', kk >= 2 ? (n.from || UNK) : UNK]);
-  rows.push(['하는 일', kk >= 2 ? [n.title, n.org, n.job || n.role].filter(Boolean).filter((x, j, a) => a.indexOf(x) === j).join(' · ') : (n.role || UNK)]);
+  rows.push(['하는 일', kk >= 2 ? [n.title, n.org, n.job || jobOf(n, P) || (famK ? '' : n.role)].filter(Boolean).filter((x, j, a) => a.indexOf(x) === j).join(' · ') : (famK ? (jobOf(n, P) || UNK) : (n.role || UNK))]);
   if (n.home) rows.push(['사는 곳', i.atText({ place: n.home })]);
   rows.push(['성정', kk >= 3 ? (n.temper || UNK) : UNK]);
   rows.push(['좋아하는 것', kk >= 3 ? n.likes : UNK]);
   rows.push(['싫어하는 것', kk >= 4 ? n.hates : UNK]);
   rows.push(['무재', kk >= 3 ? talentWord(n) : UNK]);
-  { let rl; if (kk >= 5 || P.realm - (n.realm || 0) >= 2) rl = n.realm ? i.REALMS[n.realm] : '무공을 모른다'; else { const per = i.perceive(P, n); rl = per && per.txt ? per.txt.replace(new RegExp(`\\s*(「[^」]*」 )?${n.name},?\\s*`), ' ').trim() : UNK; } rows.push(['경지', rl]); }
+  { let rl; if (kk >= 5 || P.realm - (n.realm || 0) >= 2) rl = n.realm ? i.REALMS[n.realm] : '무공을 모른다'; else { const per = i.perceive(P, n); rl = per && per.txt ? per.txt.replace(new RegExp(`\\s*(「[^」]*」 )?${n.name},?\\s*`), ' ').trim() : UNK; if (n.role && rl !== UNK && rl.endsWith(n.role) && rl !== n.role) rl = rl.slice(0, -n.role.length) + '사람'; } rows.push(['경지', rl]); }
   if (n.past) rows.push(['사연', kk >= 3 ? n.past : UNK]);
   if (n.secret && n.secret.shown) rows.push(['숨은 사정', n.secret.t]);
   { const sk = LIFE.H && LIFE.H.info(P, n); if (sk) rows.push(['속내', sk]); }
@@ -283,16 +292,16 @@ TI.weaker = WEAKER;
 
 // ---------- 인연 정보를 산문으로 ----------
 // 목록은 이름·나이·하는 일·사는 곳·아는 정도만. 나머지는 아는 만큼 문장으로 풀어 쓴다
-const kk = n => (n.family || (n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) ? Math.max(n.know || 1, 4) : (n.know || 1);
+const kk = (P, n) => LIFE.knowOf(P, n);
 LIFE.npcProse = function (P, n) {
   const i = I(), J = i.J, rows = LIFE.npcInfo(P, n), g = k => (rows.find(r => r[0] === k) || [])[1];
   const known = v => v && v !== UNK;
   const list = [['나이', g('나이')], ['하는 일', g('하는 일')], ['사는 곳', g('사는 곳')]].filter(r => known(r[1]));
   const nm = n.name, out = [];
   if (known(g('출신'))) out.push(`${J(nm, '은는')} ${g('출신')} 출신이다.`);
-  if (known(g('성정'))) out.push(`성정은 ${g('성정').replace(/다$/, '고')}, ${known(g('좋아하는 것')) ? `${J(g('좋아하는 것'), '을를')} 좋아한다` : '무엇을 좋아하는지는 아직 모른다'}${known(g('싫어하는 것')) ? `. ${J(g('싫어하는 것'), '이라')}면 질색한다` : ''}.`);
+  if (known(g('성정'))) out.push(`${J(nm, '은는')} ${g('성정').replace(/\.?$/, '.')} ${known(g('좋아하는 것')) ? `${J(g('좋아하는 것'), '을를')} 좋아한다` : '무엇을 좋아하는지는 아직 모른다'}${known(g('싫어하는 것')) ? `. ${J(g('싫어하는 것'), '이라')}면 질색한다` : ''}.`);
   if (known(g('무재'))) out.push(`무공으로 보면 ${g('무재').replace(/다\. /, '다. ')}${/\.$/.test(g('무재')) ? '' : '.'}`);
-  if (known(g('경지'))) out.push(`경지는 ${J(g('경지'), '으로')} 보인다.`);
+  if (known(g('경지'))) out.push(/다$/.test(g('경지')) ? `${g('경지')}.` : /사람$/.test(g('경지')) ? `겉으로 보기에는 ${g('경지')}이다.` : `경지는 ${J(g('경지'), '으로')} 보인다.`);
   if (known(g('사연'))) out.push(g('사연'));
   if (g('숨은 사정')) out.push(`남모르는 사정이 있다. ${g('숨은 사정')}`);
   if (g('속내')) out.push(`속으로는 ${g('속내')}`.replace(/\.?$/, '.'));
@@ -305,7 +314,7 @@ LIFE.npcProse = function (P, n) {
     if (m.fixed) t.push(`지금까지 고쳐 준 버릇이 ${m.fixed}가지다`);
     if (m.c && m.c.friend >= 2) t.push(`함께 기울인 술잔이 ${m.c.friend}번이다`);
     if (t.length) out.push(t.join('. ') + '.'); } }
-  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); return mm ? `${mm[1]}세 때의 「${mm[2]}」` : null; }).filter(Boolean); if (kk(n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
+  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); return mm ? `${mm[1]}세 때의 「${mm[2]}」` : null; }).filter(Boolean); if (kk(P, n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
   if (LIFE.BE && LIFE.BE.prose) { const x = LIFE.BE.prose(P, n); if (x) out.push(x); }
   const unknown = ['출신', '성정', '좋아하는 것', '무재'].filter(k => !known(g(k))).length;
   if (unknown >= 3) out.push('그 밖의 것은 아직 잘 모른다. 더 가까워지거나 함께 지내다 보면 보일 것이다.');

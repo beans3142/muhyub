@@ -7,7 +7,8 @@ const S = LIFE.SECT = {};
 const I = () => LIFE._in;
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
 const J = (w, p) => I().J(w, p);
-const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
+const hn = (P, s) => (LIFE.ORG && LIFE.ORG.hallText ? LIFE.ORG.hallText(P, s) : s); // 26단계: 고른 체제의 기관 이름으로 부른다
+const say = (P, s, k) => I().say(P, hn(P, s), k || 'bond', P.month);
 const tsum = (P, k) => I().fxAll(P, 'check').reduce((a, c) => a + ((c && c[k]) || 0), 0);
 const toneOf = n => (LIFE.talkTone ? LIFE.talkTone(n) : 'plain');
 const voice = (P, n) => (LIFE.BE && LIFE.BE.voice ? LIFE.BE.voice(P, n) : '');
@@ -109,7 +110,7 @@ S.year = function* (P) {
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(x => !x.need || x.need(P));
   if (!l.length) return;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n || null, options: l.map(x => [x.t, x.h || '']) };
+  text = hn(P, text); const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: hn(P, title), text, month: P.month, who: n || null, options: l.map(x => [hn(P, x.t), hn(P, typeof x.h === 'string' ? x.h : x.h || '')]) };
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   yield* l[ch].go(P);
 }
