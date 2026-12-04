@@ -5153,7 +5153,7 @@ function councilOust(P, why) {
     P.events.push(`${P.age}세에 ${hall}의 결의로 ${f.n}의 수장 자리에서 물러났다`);
   } else {
     m.rank = Math.max(0, m.rank - 2);
-    say(P, `${why} ${f.n}에 ${J(hall, '이가')} 열렸다. 내 자리를 두고 말이 오갔다. 결의는 짧았다. <b>${lad[m.rank + 2]} 자리를 내놓고 근신한다.</b> 산문 밖으로 내치지는 않았다.`, 'big');
+    say(P, `${why} ${f.n}에 ${J(hall, '이가')} 열렸다. 내 자리를 두고 말이 오갔다. 결의는 짧았다. <b>${lad[m.rank + 2]} 자리를 내놓고 근신한다.</b> ${f.lad === 'clan' ? '가문에서 내치지는' : f.lad === 'sect' ? '산문 밖으로 내치지는' : '무리에서 내치지는'} 않았다.`, 'big');
     P.events.push(`${P.age}세에 ${hall}의 결의로 ${f.n}에서 자리를 내놓았다`);
   }
   return true;
