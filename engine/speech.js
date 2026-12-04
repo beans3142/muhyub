@@ -169,6 +169,7 @@ function render(a, reg) {
     case 'excl': case 'ne': {
       if (a.mood === 'ne' && (reg === 'hage' || reg === 'hae')) return dropL(st) + '네';
       if (a.mood === 'ne' && reg === 'haeyo') return dropL(st) + '네요';
+      if (a.mood === 'ne' && reg === 'hapsyo') return render(Object.assign({}, a, { mood: 'decl', act: true }), reg); /* 하게체 '부탁하네'는 서술이다. 합쇼체 감탄으로 옮기면 '부탁하군요'가 된다 */
       return (a.act ? dropL(st) + '는' : st) + EXCL[reg];
     }
     case 'prom': {
@@ -250,6 +251,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.+?)십시오$/))) return /^마$/.test(m[1]) || /\s마$/.test(m[1]) ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)시지요$/))) return /(^|\s)마$/.test(m[1]) || m[1] === '마' ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)세요$/))) return m[1] === '마' ? A('말', 'imp', 'haeyo', true, { neg: true }) : A(euStrip(m[1], 1), q ? 'q' : 'imp', 'haeyo', true, q ? { hon: 1 } : {});
+  if ((m = w.match(/^(누구|어디|무엇|뭐|언제|얼마|웬일|뉘)(시오|세요|십니까|신가|신지요)$/))) return C(m[1], 'q', { 시오: 'hao', 세요: 'haeyo', 십니까: 'hapsyo', 신가: 'hage', 신지요: 'haeyo' }[m[2]]); /* 누구시오?는 물음이다(2026-12-04: 누구느냐?) */
   if ((m = w.match(/^(.+?)시오$/))) return m[1] === '마' ? A('말', 'imp', 'hao', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hao', true);
   if (w === '마오') return A('말', 'imp', 'hao', true, { neg: true });
   if ((m = w.match(/^(.+)읍시다$/))) return A(m[1], 'prop', 'hao', true);
@@ -286,6 +288,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.+)으냐$/))) return A(m[1], 'q', 'haera', false);
   if ((m = w.match(/^(.+)냐$/))) return A(m[1], 'q', 'haera', !isAdj(m[1]) && Tof(m[1]) !== T_SS);
   if ((m = w.match(/^(.+)니$/)) && q && !/(언|어머|할머|오라버|누)$/.test(m[1])) return A(m[1], 'q', 'hae', !isAdj(m[1]));
+  if ((m = w.match(/^(.+)나$/)) && q && /(기억|생각|화|짜증|겁|싫증|소문|맛|재미|눈물|땀|탈|끝|티|난리|큰일|신|힘)$/.test(m[1])) return A(m[1] + '나', 'q', 'hae', true, { bare: 1 }); /* 기억나?·생각나?는 '나다'의 해체 물음이다(2026-12-04 플레이 로그: 기억소?) */
   if ((m = w.match(/^(.+)나$/)) && q && !/^(하|누|아)$/.test(m[1])) return A(m[1], 'q', 'hage', true);
   if ((m = w.match(/^(.+)거라$/))) return A(m[1], 'imp', 'haera', true);
   if ((m = w.match(/^(.+)너라$/))) return A(m[1], 'imp', 'haera', true);
@@ -671,7 +674,12 @@ SP.relMe = function (P, n) {
     serve: P.age < 15 ? 'haeyo' : 'hao', gisaeng: P.age < 15 ? 'haeyo' : 'hao', sectUp: 'hapsyo', sect: d >= 10 ? 'hae' : 'hae', mate: Math.abs(d) <= 10 ? 'hae' : d > 0 ? 'haeyo' : 'hae',
     rival: 'hae', foe: 'haera', foeWary: 'hao', friend: 'hae', friendO: 'haeyo', friendY: 'hae', official: 'hao', healer: d >= 20 ? 'hapsyo' : 'hao',
     toElder: 'hage', toFamous: 'hao', toMaster: 'hao', elder: 'hapsyo', junior: 'hao', highElder: 'hapsyo', peerSoft: 'hao', peerCasual: 'hao', peer: 'hao' };
-  const reg = M[r.kind] || 'hao';
+  let reg = M[r.kind] || 'hao';
+  /* 2026-12-04 플레이 로그: 어른이 아홉 살 아이에게 '그쪽 몇 살이오?', 투기장의 또래 아이에게 '기억소?'. 아이에게, 아이끼리는 반말이다 */
+  if (!/master|parent|sibO|swornO|sectUp|elder|highElder/.test(r.kind)) {
+    if (na < 15 && P.age - na >= 6) reg = 'hae';
+    else if (na < 18 && P.age < 18 && Math.abs(d) <= 4 && /hao|hage/.test(reg)) reg = 'hae';
+  }
   return { reg, humble: reg === 'hapsyo' || reg === 'haeyo', hon: reg === 'hapsyo' || reg === 'haeyo', you: reg === 'hage' ? '자네' : reg === 'hao' ? '그쪽' : '너' };
 };
 // 사건 글 안의 대사가 누구 말인지: 바로 앞 문장에 그 사람의 이름·지칭이 있으면 그 사람, 내가 주어면 나

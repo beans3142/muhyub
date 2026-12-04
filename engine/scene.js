@@ -247,7 +247,7 @@ SC.melee = function* (P, enemy, core) {
       const pd = (D[d] || D[0])[0]; i.say(P, t0, 'act'); i.say(P, `▸ ${pd}`, 'pick');
       if (/친다/.test(pd)) {
         const g = i.makeNpc(P, `${home}의 부두목`, [-1, 0], { band: [Math.max(1, (L.realm || 1) - 1), Math.max(1, L.realm || 1)], keep: true });
-        i.say(P, `자정이 지나 목책을 넘었다. 막사에서 뛰쳐나온 ${g.name}${jo(g.name, '이', '가')} 앞을 막았다. "두목을 쓰러뜨린 놈이 제 발로 왔구나."`, 'act');
+        i.say(P, `자정이 지나 목책을 넘었다. 막사에서 뛰쳐나온 ${jo(g.name, '이', '가')} 앞을 막았다. "두목을 쓰러뜨린 놈이 제 발로 왔구나."`, 'act');
         const r = yield* i.fight(P, g, { lethal: true, noScene: true });
         if (!P.alive) return { win: false, outcome: '실패' };
         if (r.win) {
