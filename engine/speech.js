@@ -497,7 +497,7 @@ function addrFor(P, n, r) {
   return f ? (age <= 30 ? '낭자' : '부인') : (age <= 30 ? '공자' : '형씨');
 }
 const ROUGH_T = /무뚝뚝|차갑|당차|고집|허영|욕심/;
-const ROUGH_R = /낭인|무뢰|왈패|건달|흑도|녹림|산채|수채|채주|두목|패거리|망나니|술 취한|사파|도박|노름|사냥개|불량|깡패|흑점/;
+const ROUGH_R = /낭인|무뢰|왈패|건달|흑도|녹림|산채|수채|채주|두목|패거리|망나니|술 취한|사파|도박|노름|사냥개|불량|깡패|흑점|마교|마두|마인|교도|혈교|혈마|살수|살막|하오문|녹림도/;
 // 사이: 말단계·호칭·낮춤(나→저)·높임(-시-). ctx가 싸움(foe·after·spar)이면 신분 높임이 아니라 싸움의 말씨로
 SP.rel = function (P, n, ctx) {
   const na = ageOf(n, P), d = na - P.age, rels = n.rels || [], role = (n.role || '') + ' ' + (n.title || '');
@@ -530,6 +530,7 @@ SP.rel = function (P, n, ctx) {
   if (sameOrg || /사형|사저|사제|사매|동문|동기|같은 문|같은 소속|같은 항렬|같은 반|교두|고참|윗사람|맏이/.test(role) || ['사형', '사저', '사제', '사매', '옛 동문', '고참', '윗사람', '사문 어른', '동료'].some(x => rels.includes(x))) {
     const nl = PLV[pos] || 2, pl = myLv(P);
     if (pos !== 'junior' && (nl > pl || (nl === pl && d >= 8))) {
+      if (['마', '사'].includes(sideN(n))) return R('haera', 'sectUp', { you: '너', rough: true }); // 마교·사파의 윗줄은 아랫사람에게 말을 섞지 않는다(29단계: 강자존)
       if (nl >= 4) return R(P.age >= 30 ? 'hage' : 'haera', 'sectUp', { you: P.age >= 30 ? '자네' : '너' });
       return R(bond >= 20 || Math.abs(d) <= 6 ? 'hae' : 'haera', 'sectUp');
     }
@@ -622,6 +623,19 @@ function voice(P, n, s, r, ctx) {
   if (ok.length && x > 0.84) s = s + ' ' + fit(ok[Math.floor(P.R() * ok.length)][0], reg, { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble });
   return s;
 }
+// 29단계: 마교·사파 사람의 말버릇 — 정파처럼 점잖지 않다. 강자존, 피, 비웃음
+const DARK_VOICE = {
+  마: { lead: ['흥,', '쯧,', '크흐,'], spar: ['약한 놈은 죽는다. 그게 교의 법이다.', '피를 보자.', '천마께서 보고 계신다.', '살아서 걸어 나갈 생각은 마라.'], greet: ['교의 일 말고는 내게 말 걸지 마라.', '약해지면 그날로 끝이다. 명심해라.'] },
+  사: { lead: ['흐흐,', '킬킬,', '어이,'], spar: ['목이나 씻고 기다려라.', '돈 되는 놈이면 좋겠는데.', '이 바닥은 이긴 놈이 법이다.'], greet: ['요즘 짭짤한 건수 없냐?', '칼밥 먹는 놈끼리 의리는 무슨.'] },
+};
+function darkVoice(P, n, s, r, ctx) {
+  const t = sideN(n); const v = DARK_VOICE[t]; if (!v || !s || n.age < 16) return s;
+  const calm = /^(greet|bond|first|friend|mate)$/.test(ctx || ''), spar = /^(spar|foe|grudge)$/.test(ctx || ''), x = P.R();
+  if ((calm || spar) && x < 0.22 && !/^(…|흠|흥|쯧|크|흐|킬|어이|그래|좋아|하하|오호|어라|아이고)/.test(s)) s = v.lead[Math.floor(P.R() * v.lead.length)] + ' ' + s;
+  const pool = spar ? v.spar : calm && !r.humble ? v.greet : null;
+  if (pool && x > 0.8) s = s + ' ' + fit(pool[Math.floor(P.R() * pool.length)], r.reg, { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble });
+  return s;
+}
 SP.voice = voice;
 
 // ---------- 들머리: 대사 하나를 그 사람의 말로 ----------
@@ -651,7 +665,7 @@ SP.line = function (P, n, line, opts = {}) {
   r.addr = r.addr || addrFor(P, n, r);
   let s = fit(line, r.reg, { addr: r.addr, you: r.you, humble: r.humble, hon: r.hon, proud: /^(hae|haera|hage)$/.test(r.reg), inGroup: r.kind === 'sect' || r.kind === 'man',
     keepPolite: r.reg === 'hao', keepPlain: r.reg === 'hao' && (r.rough || /^(foe|after|spar|grudge)$/.test(opts.ctx || '')) });
-  if (opts.voice !== false) s = voice(P, n, s, r, opts.ctx);
+  if (opts.voice !== false) { s = voice(P, n, s, r, opts.ctx); s = darkVoice(P, n, s, r, opts.ctx); }
   return MARK + s;
 };
 // 글 안의 따옴표 대사를 모두 그 사람의 말로(그 글의 따옴표가 모두 n의 말일 때만 쓴다)

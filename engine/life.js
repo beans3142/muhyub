@@ -759,7 +759,7 @@ function makeNpc(P, role, d, opts = {}) {
   n.g = clamp(n.g, 0, 5);
   // 이름값: 경지가 높을수록 이름이 알려지고 별호가 붙는다(10단계 9-9)
   n.fame = realm >= 2 ? Math.round(Math.pow(10, 2 + realm * 0.8) * (0.3 + P.R())) : 0;
-  if (realm >= 3 && P.R() < 0.4 + realm * 0.08 && G.EPITHET) { const E = G.EPITHET, ks = Object.keys(E.kind); for (let k = 0; k < 6 && (!n.epithet || n.epithet === P.epithet || (P.bonds || []).some(b => b.epithet === n.epithet && b.alive !== false)); k++) n.epithet = pk(P, ['철혈', '청풍', '무영', '추혼', '광', '귀', '일섬', '쌍', '흑', '백', '혈', '비']) + pk(P, E.kind[pk(P, ks)]); } /* 별호는 한 사람 것이다 */
+  if (realm >= 3 && P.R() < 0.4 + realm * 0.08 && G.EPITHET) { const E = G.EPITHET, ks = Object.keys(E.kind); for (let k = 0; k < 6 && (!n.epithet || n.epithet === P.epithet || (P.bonds || []).some(b => b.epithet === n.epithet && b.alive !== false)); k++) n.epithet = pk(P, EP_FRONT[sideT(n)] || ['철혈', '청풍', '무영', '추혼', '광', '귀', '일섬', '쌍', '흑', '백', '혈', '비']) + pk(P, E.kind[pk(P, ks)]); } /* 별호는 한 사람 것이다 */
   // 보이는 경지(10단계 5장): 15% 낮춰 보임(숨은 고수), 10% 높여 보임(허세)
   const r = P.R(); n.shown = r < 0.15 ? Math.max(0, realm - 1 - (P.R() < 0.3 ? 1 : 0)) : r < 0.25 ? Math.min(7, realm + 1) : realm;
   if (realm >= 7) n.shown = 0;
@@ -773,13 +773,40 @@ function npcWuwei(n, state = 1) {
   return BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (n.edge && LIFE.EG ? LIFE.EG.mulN(n) : 1);
 }
 // 가늠: 내가 상대를 어떻게 보나
+/* 보이는 것과 느껴지는 것(2026-12-04 사용자: 갑작스러운 싸움이면 나이·병기·보이는 경지로 판단하고, 이름난 자·전쟁 중인 세력·백대고수면 이름·별호·주무공까지).
+   한 사람의 겉모습은 한 번 정하면 그대로 둔다 */
+const ART_BY_N = {};
+function artKindOf(nm) { if (!nm) return null; if (!(nm in ART_BY_N)) { const d = (G.ARTS || []).find(a => a.n === nm); ART_BY_N[nm] = d ? d.k : null; } return ART_BY_N[nm]; }
+const WEAPON_CUE = { 검: ['검을 찬', '허리에 장검을 찬', '등에 검을 멘'], 도: ['도를 멘', '두꺼운 도를 든', '허리에 박도를 찬'], 창: ['창을 든', '창대를 짚은'], 권: ['맨손의', '주먹이 굳은살투성이인'], 장: ['맨손의', '손바닥이 유난히 두꺼운'], 지: ['손끝이 검게 물든'], 암기: ['소매가 불룩한', '허리에 가죽 주머니를 여럿 찬'], 편: ['허리에 채찍을 감은'], 봉: ['곤봉을 짚은'], 부: ['도끼를 멘'] };
+function looksOf(P, n) {
+  if (n.looks != null) return n.looks;
+  const cues = [], na = n.age || 30, side = sideT(n), rl = n.role || '', k = artKindOf(n.arts && n.arts[0]) || (/검/.test(rl) ? '검' : /도객|도수|박도|대도/.test(rl) ? '도' : /창/.test(rl) ? '창' : /권|주먹|역사/.test(rl) ? '권' : /살수|자객|암기/.test(rl) ? '암기' : null);
+  cues.push(na < 18 ? '앳된' : na < 28 ? pk(P, ['젊은', '새파란']) : na < 45 ? '' : na < 62 ? pk(P, ['수염이 희끗한', '귀밑머리가 센']) : pk(P, ['백발의', '주름이 깊은']));
+  if (k && WEAPON_CUE[k]) cues.push(pk(P, WEAPON_CUE[k])); else if (n.martial || n.realm >= 2) cues.push(pk(P, ['칼을 찬', '병장기를 든', '손에 굳은살이 박인']));
+  if (side === '마' && n.realm >= 3) cues.push(pk(P, ['눈자위가 붉은', '피 냄새가 밴', '음습한 기운을 두른']));
+  else if (side === '사' && n.realm >= 2) cues.push(pk(P, ['눈빛이 사나운', '흉터투성이인']));
+  else if (side === '정' && n.realm >= 4) cues.push(pk(P, ['기도가 단정한', '눈빛이 맑은']));
+  return (n.looks = cues.filter(Boolean).slice(0, 2).join(', '));
+}
+function famedBits(P, n) {
+  const bits = [];
+  if (n.rank100) bits.push(`백대고수 ${n.rank100}위`);
+  const mf = P.member && P.member.fid, w = P.world && mf && P.world.F[mf];
+  if (w && w.war && n.fid && w.war.with === n.fid) bits.push('지금 칼을 맞대는 세력의 사람');
+  if (n.arts && n.arts[0] && (n.intel || n.fame >= 500000 || n.rank100 || n.legend)) bits.push(`주무공 「${n.arts[0]}」`);
+  return bits.length ? ` — ${bits.join(', ')}` : '';
+}
 function perceive(P, n) {
+  fitEpithet(P, n);
   const diff = P.realm - n.realm, read = baseOf(P, '수읽기');
-  const orgName = n.org && !String(n.role || '').includes(n.org) ? n.org + '의 ' : '';
+  const orgName0 = n.org && !String(n.role || '').includes(n.org) ? n.org + '의 ' : '';
+  const famous0 = n.epithet && (n.intel || n.fame >= 500000 || diff >= 1 || n.legend || n.rank100 || (n.rels || []).length > 0);
+  const lk = !famous0 && !(n.rels || []).length && n.role && !/아버지|어머니|형제|자식|배우자/.test(n.role) ? looksOf(P, n) : '';
+  const orgName = (lk ? lk + ' ' : '') + orgName0;
   // 이름난 상대는 별호로 알아본다(명성 50만 이상이거나 알아본 경우, 또는 내가 경지까지 읽을 때)
   // 23단계: 아는 사이(스승·벗·맞수 등 관계가 있음)면 별호를 부른다
   const famous = n.epithet && (n.intel || n.fame >= 500000 || diff >= 1 || n.legend || (n.rels || []).length > 0);
-  const who = famous ? `「${n.epithet}」 ${n.name}, ${orgName}${n.role}` : `${orgName}${n.role}`;
+  const who = famous ? `「${n.epithet}」 ${n.name}, ${orgName0}${n.role}${famedBits(P, n)}` : `${orgName}${n.role}${n.rank100 || (n.arts && n.intel) ? famedBits(P, n) : ''}`;
   if (n.realm >= 7 && P.realm < n.realm) return { txt: `평범해 보이는 ${who}`, level: 'unknown', know: null };
   if (n.realm === 0 && diff >= 1) return { txt: `무공을 모르는 ${who}`, level: 'exact', know: 0 };
   if (diff >= 2) return { txt: `${REALMS[n.realm]} ${STAGES[n.stage]}의 ${who}`, level: 'exact', know: n.realm };
@@ -1056,9 +1083,14 @@ function addFame(P, base, kind = 'fame') {
   if (P.flags.hidden) add *= 0.1;
   const before = stageOf(cur);
   P[key] = Math.max(0, cur + add); P[key + 'Max'] = Math.max(P[key + 'Max'], P[key]);
+  /* 29단계: 무엇으로 이름이 났는지(무공·협행·외모·맛·재물·의술·학문·재주·악행·공포) 쌓는다(engine/p29.js) */
+  const srcK = LIFE.P29 ? LIFE.P29.srcOf(P, key) : null; if (srcK && add > 0) LIFE.P29.note(P, key, srcK, add);
+  if (add > 0) P._fameLog = (P._fameLog || []).concat({ y: P.year, k: key, v: Math.round(add), src: srcK }).slice(-40);
   const after = stageOf(P[key]);
   if (after > before) {
-    say(P, `${J(key === 'fame' ? '이름' : '악명', '이가')} ${['', '고을에', '한 지방에', '여러 성에', '천하에'][after]} 퍼졌다. ${after >= 3 ? '처음 보는 사람도 내 이름을 안다. ' : after === 2 ? '이웃 고을 객잔에서도 내 이야기가 들린다. ' : '장터에서 사람들이 나를 알아본다. '}이른바 ${J('「' + (key === 'fame' ? FAME_NAME : INFAMY_NAME)[after] + '」', '이다')}.`, 'big');
+    const nm = (key === 'fame' ? FAME_NAME : INFAMY_NAME)[after], srcN = srcK && LIFE.P29 ? LIFE.P29.SRC[srcK] : null;
+    say(P, `<b>${key === 'fame' ? '명성' : '악명'} ${after}단계 「${nm}」</b>(${Math.round(P[key]).toLocaleString()}) — ${srcN ? `${srcN}${J(srcN, '으로').slice(srcN.length)} ` : ''}${['', '고을', '한 지방', '여러 성', '천하'][after]}에 이름이 났다. 다음 단계까지 ${FAME_STAGE[after + 1] ? Math.round(FAME_STAGE[after + 1] - P[key]).toLocaleString() : '없음'}.`, 'big');
+    say(P, `${after >= 3 ? '처음 보는 사람도 내 이름을 안다.' : after === 2 ? '이웃 고을 객잔에서도 내 이야기가 들린다.' : '장터에서 사람들이 나를 알아본다.'} ${key === 'fame' ? (after >= 2 ? '이 이름을 보고 찾아오는 사람과 일이 늘 것이다.' : '') : '이 이름을 듣고 피하는 사람도, 노리는 사람도 늘 것이다.'}`.trim(), 'muted');
     P.flags.tierUp = true;
     if (key === 'infamy') ruleBreak(P, '명예', '악명이 가문의 이름을 더럽혔다');
     if (after === 4) addAch(P, key === 'fame' ? '명동천하' : '문풍상담');
@@ -1082,18 +1114,35 @@ LIFE.renown = function (P) {
   return { st, reach: REACH[st], face, views, where, masked, line, fameN: FAME_NAME[fs], infamyN: INFAMY_NAME[is] };
 };
 const EP_WORD = /^(의지|정교|반응|지략|풍모|성품|근골|오성|심성|기연|학식|순발|유연|위압|정신력|수읽기|의사|의자|의술|지도|도사|사자|사지|기사|광대|설사|도장|철도|청소|홍수)$/;
+/* 별호의 결(2026-12-04 사용자: 마교 최고수가 「백룡검존」). 정파는 맑은 말, 사파는 거친 말, 마교는 피와 어둠의 말을 쓴다. '천마'는 교주에게만 */
+const EP_FRONT = { 정: ['청풍', '백룡', '운중', '낙화', '비천', '청', '설', '일섬', '청운', '태허'], 사: ['흑', '귀', '추혼', '독', '광', '철', '낭', '살', '흉'], 마: ['혈', '흑', '귀', '마', '적', '멸혼', '파천', '음', '시혈', '혈영'] };
+const EP_TAIL = { 정: ['', '', '협', '대협', '존'], 사: ['', '', '귀', '패', '패왕'], 마: ['', '', '마', '마왕', '마존'] };
+function sideT(x) { const t = x && (x.t || (x.org && (G.FACTIONS.find(f => f.n === x.org) || {}).t) || (x.fid && facDef(x.fid) && facDef(x.fid).t)); return t === '마' ? '마' : t === '사' ? '사' : t === '정' ? '정' : null; }
+function mySide(P) { const t = P.member && facDef(P.member.fid) && facDef(P.member.fid).t; return t === '마' ? '마' : t === '사' ? '사' : t === '정' ? '정' : P.align <= -40 ? (qn(P).ma >= 30 ? '마' : '사') : P.align >= 30 ? '정' : null; }
+// 진영과 어긋난 남의 별호를 고친다: 마교 사람에게 백룡·청풍·협, 정파 사람에게 혈·마는 붙지 않는다
+function fitEpithet(P, n) {
+  if (!n || !n.epithet || n.legend || n.sectEp) return;
+  const side = sideT(n); if (!side) return;
+  const bad = side === '마' ? /청풍|백룡|운중|낙화|청운|대협|협$|검성|진인|선생|거사/ : side === '정' ? /혈|마|귀|살|시|흉/ : null;
+  if (!bad || !bad.test(n.epithet)) return;
+  const core = (n.epithet.match(/(검|도|권|장|창|수|편|지|객|룡|봉|왕|존|신|성)$/) || [, '검'])[1];
+  n.epithet = pk(P, EP_FRONT[side]) + (side === '마' ? { 존: '마존', 성: '마성', 신: '마신', 왕: '마왕' }[core] || core : core);
+}
+LIFE.fitEpithet = fitEpithet;
 function makeEpithet(P, src) {
   const E = G.EPITHET; if (!E) return;
   const m = mainArt(P), kind = m ? (E.kind[m.def.k] ? m.def.k : '검') : null;
   // '신검·신권·신창'은 절정 위의 사람에게만(삼류에게 신검은 비웃음이다)
   const kw = kind ? E.kind[kind].filter(w => P.realm >= 4 || !/^신/.test(w)) : [], core = kind ? pk(P, kw.length ? kw : E.kind[kind]) : pk(P, ['객', '자', '랑']);
-  let front;
-  if (P.infamy > P.fame) front = pk(P, E.deed.살생많음);
+  let front; const side = mySide(P), mf = P.member && facDef(P.member.fid);
+  if (side === '마' || side === '사') front = pk(P, EP_FRONT[side]);
+  else if (mf && SECT_MARK[mf.id] && P.realm >= 5 && P.R() < 0.6) front = SECT_MARK[mf.id][0];
+  else if (P.infamy > P.fame) front = pk(P, E.deed.살생많음);
   else if ((P.deeds.협행 || 0) >= 3) front = pk(P, E.deed.협행);
   else front = pk(P, ['청풍', '백룡', '무영', '추혼', '일섬', '철', '운중', '낙화', '비천', '광', '설', '청', '홍']);
   // 대협·마왕은 초절정, 존·마존은 화경 위의 사람에게만 붙는다. 이름만 퍼졌다고 존이 되지 않는다
   const tier = Math.min(Math.max(stageOf(P.fame), stageOf(P.infamy)), P.realm >= 6 ? 4 : P.realm >= 5 ? 3 : 2);
-  const tail = P.infamy > P.fame ? ['', '', '마', '마왕', '마존'][tier] : ['', '', '협', '대협', '존'][tier];
+  const tail = (side ? EP_TAIL[side] : P.infamy > P.fame ? EP_TAIL.마 : EP_TAIL.정)[tier];
   let ep = front + core + (tail || '');
   // 낱말과 겹치는 별호(의지·정교 같은 능력 이름, 흔한 말)나 남이 쓰는 별호는 다시 짓는다(2026-12-03 QA: 「의지」라는 별호)
   for (let k = 0; k < 8 && (EP_WORD.test(ep) || (tail && front.includes(tail[0]) && ep === front + core + tail) || (tail && ep.indexOf(tail[0]) < ep.length - tail.length) || (P.bonds || []).some(b => b.epithet === ep && b.alive !== false)); k++) ep = (P.infamy > P.fame ? pk(P, E.deed.살생많음) : pk(P, ['청풍', '백룡', '무영', '추혼', '일섬', '철', '운중', '낙화', '비천', '광', '설', '청', '홍'])) + (kind ? pk(P, E.kind[kind]) : pk(P, ['객', '자', '랑'])) + (tail || '');
@@ -1169,6 +1218,17 @@ function discName(P) { const m = P.member; if (!m || !m.disc || m.disc === '속�
 LIFE.discName = discName;
 function rankName(P) { const m = P.member; if (!m) return null; const f = facDef(m.fid); const lad = ladderOf(f); if (m.kind === '속가' || m.disc === '속가제자') return '속가제자'; if (m.kind === '객경') return '객경'; const r = f.lad === 'sect' && m.rank < 4 ? GEN_NAME[genOf(m)] : lad[m.rank]; return f.lad === 'clan' && m.rank === 0 ? (m.kind === '직계' ? '직계' : m.kind === '고용' ? '외성 무사' : '방계') : r; }
 LIFE.rankName = rankName;
+// 디버그 버튼(index.html 세력 탭, #debug): 지금 소속을 내려놓고 고른 세력에 고른 자리로 든다. 기록에 [디버그]로 남긴다
+LIFE.debugJoin = function (P, fid, rank) {
+  const f = facDef(fid); if (!f) return;
+  const lad = ladderOf(f); P._betray = true; const keepForce = P.force; P.force = null;
+  if (P.member && P.member.fid !== fid) P.member = null;
+  join(P, fid, '[디버그] ', Math.min(rank | 0, lad.length - 1), f.lad === 'sect' ? '내문제자' : null, '정식');
+  P._betray = false; P.force = keepForce; if (P.member) { P.member.rank = Math.min(rank | 0, lad.length - 1); P.member.rankY = P.year; }
+  if (LIFE.SECT && P.member) try { sectPeers(P); } catch (e) {}
+};
+LIFE.debugRealm = function (P) { if (P.realm >= 8) return; enterRealm(P, P.realm + 1); P.qi = Math.max(P.qi, REQQI[P.realm] || 0); say(P, `[디버그] ${REALMS[P.realm]}에 올렸다.`, 'muted'); };
+LIFE.debugMan = function (P) { const n = makeNpc(P, '수하', [-1, 0]); n.age = 25 + Math.floor(P.R() * 15); meet(P, n, '수하'); n.bond = 40; gainMen(P, 1); say(P, `[디버그] ${J(n.name, '을를')} 수하로 들였다.`, 'muted'); };
 function join(P, fid, how, rank = 0, disc, kind) {
   const f = facDef(fid); if (!f) return;
   // 24단계: 사문과 은원. 매인 몸(정식 제자·직계·방계·교도)은 파문당하지 않고서는 다른 데로 가지 않는다. 등지기로 한 경우(P._betray)만 떠나고, 배신자 낙인과 추격이 따른다
@@ -4412,7 +4472,7 @@ LIFE.actions = function (P) {
   // 같은 무관·같은 문파를 되풀이해 깨지 않는다: 두 해에 한 번, 꺾은 곳은 다시 고르지 않는다
   const dHosts = P.realm >= 3 ? dojoHosts(P) : null, dBeat = P.realm < 3 && (P.flags.dojoAt || {})[P.place] > P.year - 10;
   const dCool = P.flags.dojoY > P.year - 2, dNone = P.realm >= 3 && !dHosts.length;
-  add('dojo', P.realm >= 3 ? '이름난 문파에 비무를 청한다' : '도장 깨기', P.age >= 16 && (P.hurt || 0) < 2 && !(P.realm < 3 && heroScale(P) >= 3) && !dCool && !dBeat && !dNone, P.age < 16 ? '열여섯 살부터' : P.realm < 3 && heroScale(P) >= 3 ? '명문의 제자가 동네 무관을 깨면 사문의 얼굴이 깎인다' : (P.hurt || 0) >= 2 ? '몸이 성치 않다' : dCool ? '두 해에 한 번' : dBeat ? '이 고을 무관은 이미 꺾었다. 다른 고을로 가야 한다' : '근처 문파와는 이미 다 겨뤄 보았다', P.realm >= 3 ? '근처 문파·세가의 당주급과 겨룬다' : '이 고을 무관에 비무를 건다');
+  add('dojo', P.realm >= 3 ? (mySide(P) === '마' ? '정파 문파의 고수를 친다' : mySide(P) === '사' ? '명문 정파의 콧대를 꺾으러 간다' : '이름난 문파에 비무를 청한다') : '도장 깨기', P.age >= 16 && (P.hurt || 0) < 2 && !(P.realm < 3 && heroScale(P) >= 3) && !dCool && !dBeat && !dNone, P.age < 16 ? '열여섯 살부터' : P.realm < 3 && heroScale(P) >= 3 ? '명문의 제자가 동네 무관을 깨면 사문의 얼굴이 깎인다' : (P.hurt || 0) >= 2 ? '몸이 성치 않다' : dCool ? '두 해에 한 번' : dBeat ? '이 고을 무관은 이미 꺾었다. 다른 고을로 가야 한다' : '근처 문파와는 이미 다 겨뤄 보았다', P.realm >= 3 ? '근처 문파·세가의 당주급과 겨룬다' : '이 고을 무관에 비무를 건다');
   add('champion', '천하제일인에게 도전한다', P.realm >= 6 && stageOf(Math.max(P.fame, P.infamy)) >= 3 && !P.flags.tianxiaWin && !(P.flags.champY > P.year - 5) && (P.hurt || 0) < 2, P.realm < 6 ? '화경 이상' : P.flags.tianxiaWin ? '이미 천하제일인이다' : '명성 3단계 이상, 다섯 해에 한 번', '당대 최강자와의 결투');
   // 14단계 2-2: 사제의 연은 서른까지 맺는다. 그 뒤로는 고수에게 한 수를 청할 뿐이다
   if (P.age <= 30 && P.realm <= 3) add('master', relPeople(P, ['스승']).length ? '더 높은 스승을 찾는다' : '스승을 찾는다', P.age >= 10 && !settledIn(P) && !relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm), P.age < 10 ? '열 살부터' : settledIn(P) ? '사문에서 배우는 몸이다' : '지금 스승에게 배울 것이 남았다', '시험이 있다');
@@ -4526,6 +4586,16 @@ function* doAction(P, id) {
     if (host) (P.flags.dojoHosts = P.flags.dojoHosts || []).push(host.id); else (P.flags.dojoAt = P.flags.dojoAt || {})[P.place] = P.year;
     if (host) {
       const n = makeNpc(P, `${host.n}의 ${host.lad === 'clan' ? '무사대주' : '당주'}`, [0, 1], { band: [3, Math.min(5, 3 + (host.prestige || 1) - 1)] }); n.fid = host.id; n.org = host.n;
+      /* 마교·사파 사람은 정파 문파에 비무를 청하지 않는다. 쳐들어가 목숨을 걸고 싸운다(2026-12-04 사용자: 나 마교인데 정파랑 비무 신청?) */
+      const raid = (mySide(P) === '마' || mySide(P) === '사') && host.t === '정';
+      if (raid) {
+        sayA(mySide(P) === '마' ? pk(P, [`달 없는 밤 ${host.n}의 산문을 넘었다. 경계를 서던 제자 둘을 소리 없이 눕히고 ${J(n.name, '을를')} 불러냈다.`, `${host.n}의 산문 앞 돌계단에 피로 글을 남겼다. "${n.name}, 나와라." 이튿날 ${J(n.name, '이가')} 칼을 들고 내려왔다.`]) : `${host.n}의 분타에 들이닥쳐 탁자를 걷어찼다. "${n.name}이 있다지? 얼굴 좀 보자."`);
+        const r = yield* fightAsk(P, n, `${host.n} 습격`, { lethal: true, forced: true });
+        if (!P.alive) return;
+        if (r.win) { P.infamy += 300 * (host.prestige || 1); repAdd(P, host.id, -20); if (P.member) { P.merit += 15; repAdd(P, P.member.fid, 8); } addAch(P, '도장 깨기'); sayA(`${host.n}의 ${J(n.role.replace(host.n + '의 ', ''), '을를')} 꺾었다. 정파의 이름 하나가 땅에 떨어졌다. ${P.member ? facDef(P.member.fid).n + '에서 내 이름이 오르내렸다.' : ''}`); }
+        else if (!r.retreat) { addFame(P, -50); }
+        return;
+      }
       const r = yield* fightAsk(P, n, '비무 청하기', { spar: true });
       if (r.win) { addFame(P, 400 * (host.prestige || 1)); repAdd(P, host.id, -5); addAch(P, '도장 깨기'); sayA(`${host.n}의 문 앞에서 이름을 얻었다. ${host.n}의 체면은 상했다.`); } else if (!r.retreat) { addFame(P, -50); repAdd(P, host.id, 3); }
     } else {
@@ -4555,7 +4625,7 @@ function* doAction(P, id) {
   } else if (id === 'dish') {
     const r = check(P, '정교', 55, ((P.skill.cook || 0) - 300) / 20);
     const food = ['동파육', '팔보오리', '용정새우', '마파두부', '불도장', '사자머리', '취계', '홍소육', '만두', '양고기탕'], adj = ['옥', '금', '비취', '천향', '홍', '설', '무림'];
-    if (r.ok) { const nm = pk(P, adj) + pk(P, food); P.dishes = (P.dishes || []).concat(nm); addFame(P, r.crit ? 3000 : 200); P.skill.cook = Math.min(1000, (P.skill.cook || 0) + 30); sayA(`새 요리 「${nm}」${J(nm, '을를').slice(String(nm).length)} 내놓았다. ${r.crit ? '고을이 들썩였다.' : '손님들이 찾기 시작했다.'}`); addAch(P, '신메뉴'); }
+    if (r.ok) { const nm = pk(P, adj) + pk(P, food); P.dishes = (P.dishes || []).concat(nm); P._fameSrc = '맛'; addFame(P, r.crit ? 3000 : 200); P._fameSrc = null; P.skill.cook = Math.min(1000, (P.skill.cook || 0) + 30); sayA(`새 요리 「${nm}」${J(nm, '을를').slice(String(nm).length)} 내놓았다. ${r.crit ? '고을이 들썩였다.' : '손님들이 찾기 시작했다.'}`); addAch(P, '신메뉴'); }
     else sayA('새 요리를 내놓았지만 손님들 반응이 시큰둥했다.');
   } else if (['branch', 'caravan', 'land'].includes(id)) {
     const cost = { branch: 300, caravan: 200, land: 150 }[id] * (1 + (P.biz || 0));
@@ -5285,7 +5355,7 @@ function seatUp(P, n, r) {
     newsOf(P, n, `화경에 이르렀다. ${line}. 당대에 손꼽히는 고수다.`);
   } else {
     const ones = P.bonds.filter(x => x !== n && x.alive && x.realm >= 7).length + (P.realm >= 7 ? 1 : 0);
-    n.role = ones === 0 ? '천하제일인' : '천하제일을 다투는 절대고수'; n.fame = Math.max(n.fame || 0, 5e6); n.epithet = n.epithet || pk(P, ['검성', '권왕', '도존', '무신', '천존']);
+    n.role = ones === 0 ? '천하제일인' : '천하제일을 다투는 절대고수'; n.fame = Math.max(n.fame || 0, 5e6); n.epithet = n.epithet || (sideT(n) === '마' ? (/교주|천마/.test(n.role || '') ? '천마' : pk(P, ['혈마존', '마신', '멸천마존', '혈영마왕'])) : sideT(n) === '사' ? pk(P, ['귀왕', '패왕', '흑천존']) : pk(P, ['검성', '권왕', '도존', '무신', '천존'])); fitEpithet(P, n);
     newsOf(P, n, ones === 0 ? `현경에 이르렀다는 말이 돈다. 지금 천하에 그를 넘는 사람은 없다. 사람들은 그를 천하제일인이라 부른다.` : `현경에 이르렀다는 말이 돈다. 이제 천하제일을 다투는 사람이 ${J(['', '둘', '셋'][ones] || '여럿', '이가')} 되었다.`);
   }
 }
@@ -6979,7 +7049,8 @@ function* year(P) {
   // 23단계: 연계 이야기를 따라가는 동안에는 그 자리의 재난·제안이 끼어들지 않는다(이야기가 끼어드는 일을 따로 고른다)
   const inChain = !!(P.chain && !P.chain.paused);
   if (!P.captivity && !inChain) { yield* localCrisis(P); if (!P.alive) return; }
-  if (LIFE.TIDE && !P.captivity) { yield* LIFE.TIDE.year(P); if (!P.alive) return; } // 28단계: 소속과 상관없이 휩쓸리는 큰 사건·객잔 난투·부서진 집(engine/tide.js)
+  if (LIFE.TIDE && !P.captivity) { yield* LIFE.TIDE.year(P); if (!P.alive) return; }
+  if (LIFE.P29 && !P.captivity && !inChain) { yield* LIFE.P29.year(P); if (!P.alive) return; } // 29단계: 명성의 갈래와 명성 사건, 풍모, 사문 안의 입지·정벌·독립, 마교·사파의 하루(engine/p29.js) // 28단계: 소속과 상관없이 휩쓸리는 큰 사건·객잔 난투·부서진 집(engine/tide.js)
   if (!P.captivity && !inChain) { yield* proposalYear(P); if (!P.alive) return; }
   if (!P.captivity) { yield* rescueYear(P); if (!P.alive) return; yield* sagaYear(P); if (!P.alive) return; }
   autoRest(P);
@@ -7027,6 +7098,13 @@ function* year(P) {
   if (LIFE.D) LIFE.D.plan(P, (m, f) => (plan[m] = plan[m] || []).push(f), closed, sch);
   // 23단계: 연계 이야기 동안에는 다른 사건 칸을 비운다(끼어드는 일은 engine/chain.js가 고른다)
   if (inChain) for (const k of Object.keys(plan)) delete plan[k];
+  /* 긴 일과 짧은 일(2026-12-04 사용자: 강호 유람 같은 긴 일 동안에는 다른 사건이 줄어야 한다). 길 위에 있는 해에는 집·가게·사문 안의 일이 오지 않고,
+     잔일도 덜 온다. 대신 길 위의 만남·의뢰·기연(incident·meet·match·scope·fitJob)은 남는다 */
+  else if (!closed && (P.plan === '강호 유람' || P.plan === '협행·의뢰' || P.plan === '원정') && (sch.cnt.유람 || sch.cnt.의뢰 || sch.cnt.원정)) {
+    const HOME = ['sect', 'career', 'life', 'fitBond', 'state', 'heir', 'fbiz', 'mask'], MINOR = ['single', 'talent', 'invite'];
+    for (const k of Object.keys(plan)) { plan[k] = plan[k].filter(f => typeof f !== 'string' || (!HOME.includes(f) && !(MINOR.includes(f) && P.R() < 0.5))); if (!plan[k].length) delete plan[k]; }
+    P.flags.roamY = P.year;
+  }
   if (closed && P.R() < 0.12) { const t = LIFE.TPL.find(x => x.id === 'st_deviation'); if (t && tplOk(P, t)) put0(1 + Math.floor(P.R() * 12), t); }
   const lv = rangeLevel(P);
   const dz = P.era.dz, mulF = mulOf(P, 'eventRate') * Math.pow(1.15, Math.max(stageOf(P.fame), stageOf(P.infamy))) * Math.pow(1.1, Math.max(0, P.realm - 1)) * (hasTrait(P, '행운아') || hasTrait(P, '불운') ? 1.2 : 1) * (1 + 0.4 * Math.max(dz.bandit, dz.demon, dz.war));
@@ -7079,7 +7157,7 @@ function* year(P) {
       else if (f === 'edge') yield* LIFE.EG.year(P);
       else if (f === 'heir') { const t = pickTpl(P, '명문'); if (t) yield* runTpl(P, t, mo); }
       else if (f === 'scope') { if (orgBound(P)) continue; const t = pickTpl(P, '무대'); if (t) yield* runTpl(P, t, mo); }
-      else if (f === 'career') { if (orgBound(P)) continue; const t = pickTpl(P, '생업'); if (t) yield* runTpl(P, t, mo); }
+      else if (f === 'career') { if (orgBound(P)) continue; const t = pickTpl(P, '생업'); if (t) { P._fameSrc = LIFE.P29 ? LIFE.P29.careerSrc(P) : null; try { yield* runTpl(P, t, mo); } finally { P._fameSrc = null; } } }
       else if (f === 'sect') { const t = pickTpl(P, '문파'); if (t) yield* runTpl(P, t, mo); }
       else if (f === 'mask') { if (orgBound(P)) continue; const t = pickTpl(P, '가면'); if (t) yield* runTpl(P, t, mo); }
       else if (f === 'fitBond') yield* LIFE.E.bondYear(P);
@@ -7144,7 +7222,7 @@ function* year(P) {
   investYear(P);
   yield* projectYear(P); if (!P.alive) return;
   if (P.plan === '생업' && SHOP_CAREERS.includes(P.career) && P.wealth >= 400 * ((P.biz || 0) + 1) && P.R() < 0.2) { P.wealth -= 200 * ((P.biz || 0) + 1); P.biz = (P.biz || 0) + 1; say(P, `가게를 하나 더 냈다(${P.biz}곳).`, 'ok'); if (P.biz >= 2) addAch(P, '분점'); }
-  if (P.member) { P.merit += 3 + (sch.cnt.의뢰 || 0) * 2 + (sch.cnt.사문 || 0) * 3; promote(P); artFromMerit(P); }
+  if (P.member) { P.merit += 3 + (sch.cnt.의뢰 || 0) * 2 + (sch.cnt.사문 || 0) * 3; /* 경지가 자리보다 한참 높으면 한 해에 여러 단을 오른다(2026-12-04 플레이 로그: 생사경 천하제일인이 천마신교 상급 무사) */ for (let k = 0, r0; k < 4; k++) { r0 = P.member && P.member.rank; promote(P); if (!P.member || P.member.rank === r0) break; } artFromMerit(P); }
   if (LIFE.T) { LIFE.T.year(P, sch.cnt); paceUp(P); }
   forceYear(P);
   if (P.flags.tierUp && !P.epithet && stageOf(Math.max(P.fame, P.infamy)) >= 1) makeEpithet(P, 'tier');
@@ -7728,6 +7806,6 @@ function paceUp(P) {
 }
 LIFE.paceUp = paceUp;
 LIFE._in = { surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
-Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt, loseFamily, presentFamily, capture, senseScene, localRaiders });
+Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt, loseFamily, presentFamily, capture, senseScene, localRaiders, factionsClash, mySide, sideT, rankName, sectMul, squadOf, qn, enterRealm, isDemonArt, oath, foundForce, forceName, addHook, FAME_NAME, INFAMY_NAME, FAME_STAGE });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);
