@@ -123,7 +123,7 @@ TI.fallout = function (P, kind, fid) {
     const r = P.R();
     if (r < t) { n.cut = { k: kind, y: P.year, m: 'trust' }; n.bond = (n.bond || 0) - 5; trust.push(n); }
     else if (r < t + 0.5 || deep >= 40) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); }
-    else { n.cut = { k: kind, y: P.year, m: 'hostile' }; n.bond = Math.min(deep - 45, -25); n.hostile = P.year; turn.push(n); if (n.bond <= -30 && !rels.includes('원수')) rels.push('원수'); }
+    else { n.cut = { k: kind, y: P.year, m: 'hostile' }; n.bond = Math.min(deep - 45, -25); n.hostile = P.year; turn.push(n); } /* 원수 딱지는 등 돌린 이름을 다 부른 뒤에 붙인다(사형이 '원수 아무개'로 불리던 것, 2026-12-04 QA) */
     // 끊긴 스승은 더 가르치지 않는다
     if (n.cut.m !== 'trust' && rels.includes('스승')) { n.rels = rels.filter(x => x !== '스승').concat('옛 스승'); }
     if (same && n.cut.m !== 'trust' && !n.rels.includes('옛 동문') && !n.rels.includes('옛 스승')) n.rels.push('옛 동문');
@@ -131,6 +131,7 @@ TI.fallout = function (P, kind, fid) {
   const why = { expel: '파문', apostate: '사문을 등진 일', outlaw: '공적 선포', turncoat: '정사를 넘은 일' }[kind] || '그 일';
   if (disown.length) { const d = disown[0]; i.say(P, `${J(label(P, d), '이가')} 족보에서 내 이름을 파냈다는 말이 들려왔다. "그런 자식은 둔 적이 없다." 의절이었다.`, 'ng'); P.events.push(`${P.age}세에 아버지와 의절했다`); i.gainTrait(P, '의절당한 자식', ''); }
   if (turn.length) i.say(P, `${why} 뒤로 ${J(names(P, turn), '이가')} 등을 돌렸다. ${turn.length > 1 ? '어제까지 같은 밥을 먹던 얼굴들이' : '어제까지 같은 밥을 먹던 얼굴이'} 이제 나를 원수처럼 본다.`, 'ng');
+  for (const n of turn) if (n.bond <= -30 && !(n.rels || []).includes('원수')) n.rels.push('원수');
   if (cold.length) i.say(P, `${J(names(P, cold), '은는')} 더는 내 눈을 보지 않았다. 욕하지도 감싸지도 않았다.`, 'muted');
   if (trust.length) { const t0 = trust[0]; i.say(P, `${J(names(P, trust), '은는')} 끝내 나를 믿어 주었다. ${pk(P, [`밤늦게 ${t0.name}의 전갈이 왔다. "나는 네가 어떤 사람인지 안다."`, `${J(t0.name, '이가')} 사람을 시켜 노자와 옷 한 벌을 보내왔다. 쪽지는 없었다.`, `${J(t0.name, '이가')} 몰래 찾아와 한참 앉아 있다 갔다. "몸조심해라." 그 말뿐이었다.`])}`, 'bond'); if (trust.length >= 3) i.gainTrait(P, '사람을 얻은 자', '모든 것을 잃었을 때 믿어 준 사람이 셋 넘게 있었다.'); }
 };
