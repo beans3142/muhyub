@@ -950,7 +950,7 @@ const Game = {
   async start(hooks, opts) {
     this.hooks = hooks; this.paused = false;
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
-    const P = this.P = L.create(settings); P.auto = this.auto;
+    const P = this.P = L.create(settings); P.auto = this.auto; P.quietSkip = !!rec.quietSkip;
     const gen = L.run(P), run = this.run = (this.run || 0) + 1;
     let r = gen.next(), ticks = 0;
     hooks.onTick && hooks.onTick('start');

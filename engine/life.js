@@ -2651,7 +2651,22 @@ const TRAIT_BLOCK = [
   ['경계선 지능', /속임수|계략|꾀를|머리를 써|셈을 |이간|암호|함정을 판|거짓 (소문|정보)|판을 짠/],
 ];
 LIFE.traitBlocked = (P, txt) => TRAIT_BLOCK.some(([n, re]) => re.test(String(txt || '')) && hasTrait(P, n));
-function* runTpl(P, t, month, extra = {}) { P._oathN = null;
+// 고를 것이 없는 사건이라도 특성이 붙거나 떨어지면 대화창으로 띄운다(2026-12-04 플레이 QA: 물에 빠져 「물이 무서움」이 붙은 일이 기록에만 지나갔다).
+// 설정 「선택지 없는 일 건너뛰기」(P.quietSkip)를 켜면 예전처럼 기록에만 남긴다
+function* runTpl(P, t, month, extra = {}) {
+  const c = card(P), c0 = c.lines.length, before = new Set(P.traits.map(x => x.n));
+  const g = runTplBody(P, t, month, extra);
+  let asked = false, r = g.next();
+  while (!r.done) { if (r.value && r.value.ask) asked = true; r = g.next(yield r.value); }
+  if (asked || P.auto || P.quietSkip || !P.alive) return r.value;
+  const now = P.traits.map(x => x.n), got = P.traits.filter(x => !before.has(x.n)), lost = [...before].filter(n => !now.includes(n));
+  if (!got.length && !lost.length) return r.value;
+  const lines = (card(P) === c ? c.lines.slice(c0) : card(P).lines).filter(l => typeof l.t === 'string' && l.cls !== 'pick').map(l => l.t);
+  const fx = got.filter(x => x.e && !/[`{}]/.test(x.e)).map(x => `「${x.n}」 — ${x.e.replace('물속 판정', '물에 드는 일(헤엄·배·물에 빠짐) 판정')}`);
+  yield { ask: t.n || '지난 일', notice: true, month, text: lines.join(' ') + (fx.length ? `<div class="sense">${fx.join('<br>')}</div>` : ''), options: [['계속', '']] };
+  return r.value;
+}
+function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   fillP = P;
   if (LIFE.onTpl) LIFE.onTpl(P, t);
   if (t.mo && t.mo.length && !t.mo.includes(month)) month = t.mo[Math.floor(P.R() * t.mo.length)]; // 철이 정해진 일(모내기는 오뉴월, 추수는 가을)
@@ -4250,17 +4265,59 @@ function* singleYear(P) {
         art && `「${art[0]}」${J(art[0], '을를').slice(-1)} 익힌 ${J(f.rel === '불' ? '고승' : f.rel === '도' ? '도인' : '고수', '은는')} ${art[1] === '검' ? '검기로 바위를 가른다' : /장|권|지|수/.test(art[1]) ? '맨손으로 바위를 부순다' : art[1] === '심법' ? '한겨울에도 홑옷으로 눈밭에 앉아 있다' : '한 수로 이름을 떨친다'}고들 했다.`,
         (f.rules || []).some(r => /혼인 금지/.test(r)) && '들어가면 머리를 깎고 평생 혼인하지 않는다.', (f.rules || []).some(r => /살생 금지/.test(r)) && '칼을 들어도 사람을 죽여서는 안 된다.',
         `${atText({ place: f.at })}까지 ${road}. 천하의 아이들이 몰려든다고 한다.`].filter(Boolean).join(' ');
-      const ch = yield { ask: '산문이 열린다', text: intro, month: P.month, options: [['길을 떠나 시험을 본다', '정·기·신 세 관문, 경쟁이 거세다'], ['집에 남는다', '']] };
-      if (ch !== 0) say(P, `${J(f.n, '이가')} 산문을 크게 연다는 소식이 왔지만 집에 남았다.`, 'path', P.month);
-      if (ch === 0) {
-        say(P, `▸ ${atText({ place: f.at })}까지 길을 떠났다. 산문 앞에는 아이들이 구름처럼 모였다.`, 'pick', P.month);
+      // 아이가 길을 나서려면 부모의 허락과 길 위의 날수가 있다(2026-12-04 플레이 QA: 일곱 살이 부모 말 없이 천 리 길을 떠나 그 달에 시험을 봤다).
+      // 부모의 성격(temper)이 여기서 드러난다: 허락하는지, 누가 따라나서는지
+      const days = far >= 250 ? 40 : far >= 120 ? 15 : 5, gone = days >= 40 ? '한 달 남짓' : days >= 15 ? '보름' : '닷새', poor = (P.origin.wealth || 0) === 0;
+      const mom = relPeople(P, ['어머니'])[0], kin = [dad, mom].filter(x => x && x.alive && !x.apart && !x.captive), head = P.age < 15 ? kin[0] : null;
+      const hw = head && kinWord(P, head), tp = (head && head.temper) || '';
+      // 허락(yes)·반대(no)와 그 말. 반대면 조를 때 얼마나 버티는지(dc)
+      const V = !head ? null : /겁이 많다/.test(tp) ? { no: 1, dc: 75, s: `${hw}${J(hw, '은는').slice(-1)} 숟가락을 내려놓았다. "${days >= 15 ? '그 먼 길을' : '그 길을'} 어린 것 혼자 어찌 보내느냐. 도적이라도 만나면 어쩌려고." 그 뒤로 그 이야기는 꺼내지도 못하게 했다.` }
+        : /고집이 세다/.test(tp) ? (P.R() < 0.5 ? { no: 1, dc: 80, s: `"안 된다." ${hw}${J(hw, '은는').slice(-1)} 한마디로 잘랐다. "농사꾼 자식이 무슨 무공이냐." 한번 안 된다고 하면 끝까지 안 되는 사람이다.` } : { s: `"가거라." ${hw}${J(hw, '은는').slice(-1)} 한마디로 정했다. "가서 떨어지면 두말 말고 돌아와 일해라."` })
+        : /셈이 밝다/.test(tp) ? (poor && days >= 15 ? { no: 1, dc: 65, s: `${hw}${J(hw, '이가').slice(-1)} 손가락을 꼽았다. "${gone} 길이면 노자만 해도 한 해 양식이다. 붙는다는 보장도 없고." 고개를 저었다.` } : { s: `${hw}${J(hw, '이가').slice(-1)} 한참 셈을 하더니 고개를 끄덕였다. "붙기만 하면 평생 밥걱정은 없겠지. 노자는 내가 대마."` })
+        : /부지런하기로/.test(tp) ? { no: 1, dc: 60, s: `"${P.month >= 8 && P.month <= 10 ? '가을걷이가 코앞인데' : '일손이 모자란데'} 놀러 갈 생각부터 하느냐." ${hw}${J(hw, '은는').slice(-1)} 날이 밝기도 전에 밭으로 나갔다.` }
+        : /불같이 화를/.test(tp) ? { s: `"어디서 바람이 들었어!" ${hw}${J(hw, '이가').slice(-1)} 상을 치며 소리쳤다. 그날 밤 늦게 방문이 열렸다. "…가 보고 싶으냐." 이튿날 아침 ${hw}${J(hw, '이가').slice(-1)} 짚신 두 켤레를 삼아 놓았다.` }
+        : /말수가 적고/.test(tp) ? { s: `${hw}${J(hw, '은는').slice(-1)} 아무 말이 없었다. 이튿날 새벽 문간에 봇짐 하나가 꾸려져 있었다.` }
+        : /정이 많다/.test(tp) ? { s: `${hw}${J(hw, '이가').slice(-1)} 눈시울을 붉혔다. "그 어린 걸 어찌 혼자 보내." 그러고는 제가 따라가겠다며 주먹밥을 쌌다.`, go: 1 }
+        : /남의 일에 잘 나선다/.test(tp) ? { s: `${hw}${J(hw, '이가').slice(-1)} 이튿날 장터를 돌며 그쪽으로 가는 짐수레를 수소문해 왔다. "내가 데려다주마."`, go: 1 }
+        : /술을 좋아한다/.test(tp) ? { s: `${hw}${J(hw, '이가').slice(-1)} 막걸리 사발을 비우며 웃었다. "우리 집에서 무림 고수가 나오겠구먼." 다음 날 술이 깨서도 말을 물리지 않았다.` }
+        : { s: `${hw}${J(hw, '이가').slice(-1)} 한참 생각하더니 고개를 끄덕였다. "한번 가 보거라."` };
+      // 데려다줄 사람: 허락한 부모가 길이 멀거나 아이가 어리면 따라나선다. 부모가 없으면 그쪽으로 가는 장사꾼 행렬에 낀다
+      const along = V && !V.no && (V.go || P.age < 12 || days >= 15) ? head : null;
+      const alone = !head && P.age < 12;
+      const intro2 = intro + (V ? ' ' + V.s : '') + (days >= 15 ? ` 가는 데만 ${gone}이 걸린다.` : '');
+      const goHint = `${gone} 길${along ? `, ${hw}${J(hw, '이가').slice(-1)} 데려다준다` : alone ? ', 장사꾼 행렬에 끼어 간다' : ''}. 근골·오성·심성 세 관문, 경쟁이 거세다`;
+      const canSneak = P.age >= 10 && days < 40; // 열 살 아래이거나 천 리 길이면 몰래 나설 수 없다
+      const opts = V && V.no ? [[`${hw}${J(hw, '을를').slice(-1)} 조른다`, `의지를 본다. ${/겁이 많다|고집이 세다/.test(tp) ? '좀처럼 꺾이지 않을 사람이다' : '사정을 알아주면 꺾인다'}`], ...(canSneak ? [['몰래 집을 나선다', `혼자 ${gone} 길. 돌아오면 혼이 난다`]] : []), ['말을 듣고 집에 남는다', '']]
+        : [['길을 떠나 시험을 본다', goHint], ['집에 남는다', '']];
+      let ch = yield { ask: '산문이 열린다', text: intro2, month: P.month, options: opts, who: head || undefined };
+      let go = false, sneak = false;
+      if (V && V.no) {
+        if (ch === 0) {
+          const r = check(P, '의지', V.dc, (head.bond || 0) / 10, '조르기');
+          if (r.ok) { go = true; say(P, `사흘을 밥상머리에서 졸랐다. 나흘째 아침 ${hw}${J(hw, '이가').slice(-1)} 한숨을 쉬었다. "…그렇게 가고 싶으면 가 봐라. 대신 내가 데려다준다."`, 'path', P.month); }
+          else say(P, `열흘을 졸랐지만 ${hw}${J(hw, '은는').slice(-1)} 끝내 고개를 젓지 않았다. 산문이 열리는 날, 마당에 앉아 ${atText({ place: f.at })} 쪽 하늘만 보았다.`, 'ng', P.month);
+        } else if (canSneak && ch === 1) { go = true; sneak = true; }
+        else say(P, `${J(f.n, '이가')} 산문을 크게 연다는 소식이 왔지만 ${hw}의 말을 따라 집에 남았다.`, 'path', P.month);
+      } else if (ch !== 0) say(P, `${J(f.n, '이가')} 산문을 크게 연다는 소식이 왔지만 집에 남았다.`, 'path', P.month);
+      else go = true;
+      if (go) {
+        const with_ = sneak ? null : along || (V && V.no ? head : null);
+        const m1 = Math.min(12, P.month + (days >= 15 ? 1 : 0)); // 길 위에서 보낸 날만큼 시험 날이 늦다
+        say(P, sneak ? `▸ 새벽에 봇짐 하나만 들고 몰래 집을 나섰다. ${J(gone, '을를')} 걸어 ${atText({ place: f.at })}에 닿았다. 발바닥이 다 부르텄다. 산문 앞에는 아이들이 구름처럼 모였다.`
+          : `▸ ${with_ ? `${J(hw, '과와')} 함께` : alone ? '그쪽으로 가는 장사꾼 행렬에 끼어' : '혼자'} ${J(gone, '을를')} 걸어 ${atText({ place: f.at })}에 닿았다. 산문 앞에는 아이들이 구름처럼 모였다.`, 'pick', m1);
         const a = check(P, '자질:근골', 65, 0, '입문'), b = a.ok && check(P, '자질:오성', 65, 0, '입문'), c = b && b.ok && check(P, '자질:심성', 55, 0, '입문');
-        if (c && c.ok) { join(P, f.id, '세 관문을 모두 넘어 ', 0, c.crit ? '내문제자' : '입문제자', '정식'); addAch(P, '대문파의 산문'); meet(P, rival, '맞수'); say(P, `함께 붙은 ${J(rival.name, '이가')} 나를 흘겨본다.`, 'bond', P.month); }
-        else { /* 어느 관문에서 어떻게 떨어졌는지 장면으로(2026-12-04 QA: 한 줄로만 떨어졌다) */
+        if (c && c.ok) {
+          join(P, f.id, '세 관문을 모두 넘어 ', 0, c.crit ? '내문제자' : '입문제자', '정식'); addAch(P, '대문파의 산문'); meet(P, rival, '맞수'); say(P, `함께 붙은 ${J(rival.name, '이가')} 나를 흘겨본다.`, 'bond', m1);
+          if (sneak && head) { head.bond = (head.bond || 0) - 10; say(P, `산문에 든 뒤에야 집에 편지를 보냈다. 한 달 뒤 온 답장에는 ${hw}의 글씨로 한 줄만 적혀 있었다. "몸 성히 있거라."`, 'bond', Math.min(12, m1 + 1)); }
+          else if (with_) say(P, `${hw}${J(hw, '은는').slice(-1)} 산문 앞에서 내 머리를 한 번 쓰다듬고 혼자 돌아갔다.`, 'bond', m1);
+        } else { /* 어느 관문에서 어떻게 떨어졌는지 장면으로(2026-12-04 QA: 한 줄로만 떨어졌다) */
           const gate = !a.ok ? 0 : !b.ok ? 1 : 2, who = f.rel === '불' ? '승려' : f.rel === '도' ? '도사' : '사범';
           say(P, [`첫 관문은 돌짐을 지고 돌계단 천 칸을 오르는 일이었다. 중턱에서 다리가 풀려 주저앉았다. 감독하던 ${J(who, '이가')} 명부에서 내 이름 위에 붓으로 줄을 그었다.`,
             `몸의 관문은 넘었다. 둘째 관문에서 늙은 ${J(who, '이가')} 초식 하나를 세 번 보여 주고 따라 하라 했다. 세 번을 보고도 손발이 따로 놀았다. ${J(who, '은는')} 말없이 다음 아이를 불렀다.`,
-            `두 관문을 넘었다. 마지막은 향 한 대가 다 탈 때까지 꿇어앉아 있는 일이었다. 향이 반쯤 탔을 때 저린 다리를 못 이겨 몸을 틀었다. 그것으로 끝이었다.`][gate] + ' 다음 산문은 십수 년 뒤에나 열린다.', 'ng', P.month);
+            `두 관문을 넘었다. 마지막은 향 한 대가 다 탈 때까지 꿇어앉아 있는 일이었다. 향이 반쯤 탔을 때 저린 다리를 못 이겨 몸을 틀었다. 그것으로 끝이었다.`][gate] + ' 다음 산문은 십수 년 뒤에나 열린다.', 'ng', m1);
+          const back = Math.min(12, m1 + (days >= 15 ? 1 : 0));
+          if (sneak && head) { head.bond = (head.bond || 0) - 15; say(P, `${J(gone, '을를')} 걸어 집에 돌아왔다. ${/불같이|고집|부지런/.test(tp) ? `${hw}${J(hw, '이가').slice(-1)} 회초리를 꺾어 왔다. 종아리에 붉은 줄이 열 개 그어졌다.` : `${hw}${J(hw, '은는').slice(-1)} 나를 보자마자 끌어안았다. 그러고는 한참을 말이 없었다.`}`, 'bond', back); }
+          else if (days >= 15) say(P, `${with_ ? `${J(hw, '과와')} 함께 ` : ''}${gone} 길을 되짚어 집에 돌아왔다. ${with_ ? `돌아오는 길 내내 ${hw}${J(hw, '은는').slice(-1)} 아무것도 묻지 않았다.` : ''}`, 'muted', back);
         }
       }
       return;
