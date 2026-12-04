@@ -157,7 +157,7 @@ SC.duel = function* (P, n, opts, per) {
     if (P.alive && (yield* insightBeat(P, n, hard + (m < 0 ? 1 : 0)))) m += 0.6;
     if (round === 1) break;
     const B = [['몰아친다', m >= 0 ? TIP('pushUp', '이 기세면 끝낼 수 있을 것 같다') : TIP('pushDn', '밀리는 중에 몰아치면 크게 다칠 것 같다'), 'fore'], ['버티며 틈을 본다', TIP('hold', '크게 무너지지는 않을 것 같다'), 'fore']];
-    if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', TIP('allin', '마음이 버텨 주면 뒤집을 수도 있을 것 같다'), 'fore']);
+    if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', TIP('allin', '마음이 버텨 주면 판을 뒤집을 것 같다'), 'fore']);
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
     const b = yield { ask: title, text: `${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}`, who: n, npc: n, options: B }; // 칼을 섞는 중에는 곁말(첫인사·자기소개)을 붙이지 않는다
     const pb = (B[b] || B[1])[0]; i.say(P, `▸ ${pb}`, 'pick');
