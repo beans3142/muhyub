@@ -119,7 +119,7 @@ SC.duel = function* (P, n, opts, per) {
   let m = 0, res = '평상', hard = n.realm > P.realm ? n.realm - P.realm : 0;
   const p0 = trueP(P, n);
   // 내 쪽이 크게 앞서면 장면으로 묻지 않고 넘긴다(2026-12-03 사용자: 경지 차이가 극심하면 자동으로 넘어가도 된다)
-  if (!opts.mustAsk && !opts.saga && !n.saga && p0 >= (opts.spar ? 0.93 : 0.9)) { { const fl = i.pk(P, ['겨룰 만한 상대가 아니었다.', '몇 합이면 끝날 싸움이었다.', '칼을 다 뽑을 것도 없었다.']); i.say(P, foeShown(P, per) ? fl : `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}. ${fl}`, 'act'); } return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, quiet: opts.quiet })); }
+  if (!opts.mustAsk && !opts.saga && !n.saga && p0 >= (opts.spar ? 0.93 : 0.9)) { { const fl = i.pk(P, ['겨룰 만한 상대로 보이지 않았다.', '몇 합이면 끝날 싸움 같았다.', '칼을 다 뽑을 것도 없어 보였다.', '어깨에 힘이 들어가지 않았다. 쉬운 상대 같았다.']); i.say(P, foeShown(P, per) ? fl : `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}. ${fl}`, 'act'); } return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, quiet: opts.quiet })); }
   const unaware = !opts.spar && P.R() < (LIFE.senseScore ? Math.min(0.5, LIFE.senseScore(P) / 400) : 0.2) && P.realm >= n.realm - 1;
   // 싸움의 무게(2026-12-03 사용자: 늘 대치·교전·결정 세 박자라 밋밋하다): 쉬운 싸움은 짧게, 목숨이 걸린 팽팽한 싸움은 마지막 한 수를 따로 묻는다
   const lethal = !!(opts.lethal || opts.saga || n.saga), decisive = !opts.spar && (lethal || n.realm > P.realm) && p0 < 0.7, routine = !decisive && p0 >= 0.7;
@@ -159,7 +159,7 @@ SC.duel = function* (P, n, opts, per) {
     const B = [['몰아친다', m >= 0 ? TIP('pushUp', '이 기세면 끝낼 수 있을 것 같다') : TIP('pushDn', '밀리는 중에 몰아치면 크게 다칠 것 같다'), 'fore'], ['버티며 틈을 본다', TIP('hold', '크게 무너지지는 않을 것 같다'), 'fore']];
     if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', TIP('allin', '마음이 버텨 주면 뒤집을 수도 있을 것 같다'), 'fore']);
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
-    const b = yield { ask: title, text: `${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}`, who: n, options: B };
+    const b = yield { ask: title, text: `${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}`, who: n, npc: n, options: B }; // 칼을 섞는 중에는 곁말(첫인사·자기소개)을 붙이지 않는다
     const pb = (B[b] || B[1])[0]; i.say(P, `▸ ${pb}`, 'pick');
     if (pb === '몰아친다') { m += 0.4; if (m < 0 && P.R() < 0.3) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 무리하게 덤비다` }); }
     else if (pb === '버티며 틈을 본다') m += 0.15;

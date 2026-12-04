@@ -1,4 +1,4 @@
-"""Bring NPC portraits (ids of art/roster_npc3.json and art/roster_more.json) into the game.
+"""Bring NPC portraits (ids of art/roster_npc3.json, art/roster_more.json and art/roster_npcb.json) into the game.
 
 Looks for <id>.png in _workspace/gen_in and in Downloads (ChatGPT pictures saved there by the browser
 under their id), crops each to the figure and writes art/chars/<id>.png and a 360px-high thumbnail
@@ -39,7 +39,7 @@ def thumb_crop(im, ratio=0.5):
 FORCE = '--force' in sys.argv
 ONLY = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--only=')), None)
 DIRS = [os.path.join(ROOT, '_workspace', 'gen_in'), os.path.expanduser(r'~\Downloads')]
-ids = [r['id'] for f in ('roster_npc3.json', 'roster_more.json') for r in json.load(open(os.path.join(ROOT, 'art', f), encoding='utf-8'))]
+ids = [r['id'] for f in ('roster_npc3.json', 'roster_more.json', 'roster_npcb.json') for r in json.load(open(os.path.join(ROOT, 'art', f), encoding='utf-8'))]
 done = []
 for i in ids:
     if ONLY and i not in ONLY:

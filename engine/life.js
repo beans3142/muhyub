@@ -1893,7 +1893,9 @@ function* sagaYear(P, now) {
   if (npc && npc.fid == null && P.member && (S.def.cast[ch.who] || {}).sameSect) { npc.fid = P.member.fid; npc.org = facDef(P.member.fid).n; } /* 같은 사문 사람으로 처음 나올 때 소속을 붙인다 */
   if (npc && !P.member && P.flags.expelled && (S.def.cast[ch.who] || {}).sameSect && !/전 사/.test(npc.role || '')) npc.role = String(npc.role || '').replace(/(사형|사제|사저|사매)/, '전 $1'); /* 파문된 뒤의 사형은 「전 사형」 */
   // 싸움이 걸린 갈림길에서만 상대의 기척을 읽는다. 연모·상거래 장면에 '맞붙어도 밀리지 않겠다'가 붙지 않게
-  const text = storyText(P, ch.s) + (options.some(c => c.fight) ? senseScene(P, npc) : '');
+  /* 산문에 든 아이에게 집 안에서 벌어지는 장은 집에 내려와 있던 까닭부터(2026-12-04 QA: 입문한 그해 아버지가 밤중에 집에서 나를 불렀다) */
+  const homePre = orgBound(P) ? ({ 'legacy.c1': '아버지가 위독하다는 전갈이 산문에 닿았다. 교두의 허락을 받고 집에 내려왔다.', 'bloodfeud.c1': '명절이라 산문에서 집에 내려와 있던 밤이었다.' })[S.def.id + '.' + ch.id] : null;
+  const text = (homePre ? homePre + ' ' : '') + storyText(P, ch.s) + (options.some(c => c.fight) ? senseScene(P, npc) : '');
   const idx = yield { ask: ch.n.replace(/^제\s*\S+장\s*/, ''), text, major: true, story: true, who: npc, month: P.month, options: options.map(c => [storyText(P, c.t), c.fight ? '대결' : c.c === '없음' ? '' : c.c]) };
   const c = options[Number.isInteger(idx) && options[idx] ? idx : 0];
   say(P, text, 'thread'); say(P, `▸ ${storyText(P, c.t)}`, 'pick');
@@ -2576,6 +2578,15 @@ const OUTCOME = {
 // 문파 소속을 달 만한 역할(부호의 아들·하졸·탐관오리 같은 이에게 문파 딱지를 붙이지 않는다)
 const MARTIAL_ROLE = /무사|무인|검객|도객|제자|고수|낭인|살수|자객|사형|사매|사제|사저|도전자|복면|추격|추살|호법|당주|장로|마두|마교도|흑도|두목/;
 const DYING_TPL = new Set(['q_dying_monk', 'rs_old_patient', 'cw_dying_client', 'tr_promise']);
+// 장면 대본 덧붙이기(2026-12-04): 이미 있는 사건의 본문 갈래·결과 갈래에 더 붙인다(같은 사건이 매번 같은 말로 나오지 않게)
+LIFE.moreScenes = function (o) {
+  const S = LIFE.SCENES = LIFE.SCENES || {}, arr = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
+  for (const [id, x] of Object.entries(o || {})) {
+    const cur = S[id]; if (!cur) { S[id] = x; continue; }
+    if (x.s) cur.s = arr(cur.s).concat(arr(x.s));
+    if (x.ch) { cur.ch = cur.ch || {}; for (const [i, r] of Object.entries(x.ch)) { const c = cur.ch[i] = cur.ch[i] || {}; for (const k of ['ok', 'bad', 'crit', 'fum']) if (r[k]) c[k] = arr(c[k]).concat(arr(r[k])); } }
+  }
+};
 function withScene(P, t, sc) {
   const one = v => (Array.isArray(v) ? v[Math.floor(P.R() * v.length)] : v);
   const o = Object.assign({}, t);
@@ -3646,7 +3657,7 @@ const SICK = [1, 0.85, 0.65, 0.45, 0.25, 0.15, 0.08, 0.03, 0.01];
 const WOUND = [1.3, 1.1, 1, 0.8, 0.6, 0.4, 0.25, 0.1, 0.03];
 const ILLS = ['학질', '이질', '폐병', '열병', '돌림병', '종기', '고뿔이 도진 것', '배앓이'];
 function mortality(P) {
-  if (P.age < 6) { const q = P.wealth < 10 ? 0.03 : P.wealth < 100 ? 0.022 : 0.012; if (P.R() < q * (hasTrait(P, '병약') ? 2 : 1)) { if (LIFE.D && LIFE.D.nearDeath(P, 'child')) return; die(P, J(pk(P, ['홍역', '열병', '설사병', '겨울 추위', '마마']), '으로') + ' 세상을 떠났다', 'child'); } return; }
+  if (P.age < 6) { const q = P.wealth < 10 ? 0.03 : P.wealth < 100 ? 0.022 : 0.012; if (P.R() < q * (hasTrait(P, '병약') ? 2 : 1)) { if (LIFE.D && LIFE.D.nearDeath(P, 'child')) return; const ill = pk(P, ['홍역', '열병', '설사병', '겨울 추위', '마마']); /* 갈림길 하나 없이 끝나는 생이 되지 않게: 병약하지 않으면 앓고 살아난다(2026-12-04 QA: 열다섯 전에 일곱에 하나꼴로 죽었다) */ if (!hasTrait(P, '병약')) { say(P, `${J(ill === '겨울 추위' ? '겨울 추위에 고뿔' : ill, '을를')} 앓아 죽을 고비를 넘겼다.`, 'birth'); return; } die(P, J(ill, '으로') + ' 세상을 떠났다', 'child'); } return; }
   if (P.deathWin && P.age >= P.deathWin[0] && P.age <= P.deathWin[1] && P.realm < 4 && P.R() < 0.04) { die(P, '타고난 절맥이 터져 세상을 떠났다', 'vein'); return; }
   // 9-57: 절정 아래는 그 시대 사람의 수명을 따른다. 쉰을 넘으면 늙음·병·상처의 위험이 해마다 곱으로 늘어난다.
   // 절정부터는 깊은 내공이 늙음을 조금 늦춘다(oldAge). 반로환동이면 늙음이 멎는다
@@ -3672,6 +3683,8 @@ function mortality(P) {
   if (P.poison) q += 0.03 * WOUND[P.realm];
   if (LIFE.D) q += LIFE.D.extraQ(P);
   if (P.R() < q) {
+    /* 고를 틈 없이 아이가 죽지 않게: 병약하지 않은 아이는 크게 앓고 일어난다(2026-12-04 QA: 정 극품 아이가 여덟 살에 오한 한 줄 뒤 죽었다) */
+    if (P.age < 12 && !hasTrait(P, '병약') && !P.hurt && !P.poison) { say(P, pk(P, ['한여름에 오한이 들었다. 이불을 세 겹 덮어도 이가 딱딱 부딪쳤다. 사흘 밤을 넘기고서야 열이 내렸다.', '어느 아침 머리가 깨질 듯 아프다며 자리에 누웠다. 의원이 다녀가고 열흘을 앓았다. 일어난 날 죽 한 그릇을 다 비웠다.']), 'ng'); hurtMe(P, 1, { kind: '병' }); return; }
     if (LIFE.D && LIFE.D.nearDeath(P, 'ill')) return;
     if (P.illYear && P.R() < 0.6) { die(P, `${J(P.illYear, "으로")} 세상을 떠났다`, 'sick'); return; }
     const fresh2 = (P.wounds || []).some(w => w.lv >= 2 && P.year - w.y <= 1);

@@ -87,7 +87,7 @@ R.blank = (P, L) => pk(P, BLANK[L.dim ? 'dim' : L.kid ? 'kid' : L.fate ? 'fate' 
 
 // ---------- 될까 말까 ----------
 const CH = {
-  base: [[0.86, ['어렵지 않게 될', '무난히 풀릴', '손쉽게 될']], [0.66, ['잘될', '해낼 수 있을', '뜻대로 될']], [0.46, ['해볼 만할', '될 듯 말 듯 할']], [0.26, ['쉽지 않을', '버거울', '힘에 부칠']], [0, ['안 될', '무리일', '어림없을']]],
+  base: [[0.86, ['어렵지 않게 될', '무난히 풀릴', '손쉽게 될']], [0.66, ['잘될', '해낼 수 있을', '뜻대로 될']], [0.46, ['해볼 만할', '반반일']], [0.26, ['쉽지 않을', '버거울', '힘에 부칠']], [0, ['안 될', '무리일', '어림없을']]],
   dim: [[0.66, ['쉬울', '될']], [0.4, ['될']], [0.2, ['어려울']], [0, ['안 될']]],
   kid: [[0.66, ['될', '쉬울']], [0.35, ['어려울']], [0, ['안 될']]],
 };
@@ -240,7 +240,7 @@ R.flavor = function (P, L, ctx = {}) {
 // 직접 쓴 예견 문장(짐작 / 확신)을 눈에 맞게 고른다. 흐린 눈은 짐작 문장도 다 못 읽는다
 R.authored = function (P, own, k, L) {
   if (!own) return '';
-  const b = band(k), g = own[0] || '', f = own[1] || '';
+  const b = band(k), g = R.numFeel(P, own[0] || ''), f = R.numFeel(P, own[1] || '');
   // 확신 문장 가운데 "빼어나면 정인."처럼 말이 끊긴 것은 쓰지 않는다
   const natural = f && f.split(/\.\s*/).filter(Boolean).every(x => /(다|요|라|지|네|군)$/.test(x.trim()));
   const sure = x => x.replace(/ 것 같다$/, pk(P, [' 것이다', ' 것이 분명하다', ' 것이다'])).replace(/ 듯하다$/, ' 것이다');
@@ -315,6 +315,17 @@ R.tip = function (P, key) {
   let t = R.hedge(P, pk(P, T[simple ? 1 : 0]), k, L, true);
   if (TIP_TAIL[key] && !simple) t += '. ' + pk(P, TIP_TAIL[key]);
   return t;
+};
+
+// 손으로 쓴 문장 속 숫자를 느낌으로(30냥 → 쏠쏠한 돈, 내공 15년 → 꽤 깊은 내공, 열에 셋 → 드물다)
+R.numFeel = function (P, t) {
+  if (!t || !/\d|열에/.test(t)) return t;
+  const L = R.lens(P), qa = y => (y < 8 ? '조금' : y < 20 ? '꽤' : y < 40 ? '크게' : '몰라보게'), qn = y => (y < 8 ? '얕은 내공' : y < 20 ? '꽤 깊은 내공' : y < 40 ? '깊은 내공' : '아주 깊은 내공');
+  return t.replace(/(\d+)냥(?:\s?\d+문)?/g, (_, n) => wealthNoun(P, +n, L))
+    .replace(/내공이 (?:약 )?(\d+)년 (늘|는)/g, (_, y, v) => `내공이 ${qa(+y)} ${v}`)
+    .replace(/내공 (?:약 )?(\d+)년/g, (_, y) => qn(+y))
+    .replace(/(\d+)년/g, '더 많이').replace(/(\d+)문/g, '푼돈')
+    .replace(/열에 여덟은 된다/g, '대개 된다').replace(/열에 (하나|둘)는/g, '아주 드물게').replace(/열에 (셋|넷)이다/g, '드물다').replace(/열에 ([가-힣]+)/g, '몇몇');
 };
 R.band = band;
 R.pk = pk;
