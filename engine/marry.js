@@ -42,7 +42,7 @@ function* ask(P, title, text, n, opts) {
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
   yield* l[ch].go(P, n);
 }
-function npc(P, role, sex, o = {}) { const n = I().makeNpc(P, role, o.band || [-2, 0], Object.assign({ sex, martial: false }, o)); n.sex = sex; if (o.age != null) n.age = o.age; n.role = role; return n; }
+function npc(P, role, sex, o = {}) { const n = I().makeNpc(P, role, o.band || [-2, 0], Object.assign({ sex, martial: false }, o)); n.sex = sex; if (o.age != null) n.age = o.age; n.role = role; if (!(n.realm >= 0)) n.realm = 0; return n; } // 경지 띠가 내 아래로 잡히면 -1이 나와 카드에 undefined가 뜬다
 function* marry(P, n, how) {
   const i = I();
   if (i.wed) yield* i.wed(P, n); else i.meet(P, n, '배우자');
@@ -396,7 +396,7 @@ function* kinYear(P) {
   const debtor = rel.find(b => b.owe && P.year - b.owe >= 3);
   if (debtor) { debtor.owe = null; if (alive(debtor) && (debtor.bond || 0) >= 30 && P.R() < 0.6) { P.wealth += 5; bump(debtor, 8); say(P, `${debtor.role} ${J(debtor.name, '이가')} 꾸어 간 돈에 쌀 두 섬을 얹어 보내왔다. "그때 네가 아니었으면."`, 'bond'); } else say(P, `${debtor.role} ${J(debtor.name, '이가')} 꾸어 간 돈은 끝내 돌아오지 않았다. 따지지 않기로 했다.`, 'muted'); return false; }
   // 앓는 부모
-  const sick = parents(P).find(p => alive(p) && (p.age || 0) >= 58 && !p.sickY && P.age >= 18);
+  const sick = parents(P).find(p => alive(p) && (p.age || 0) >= 58 && !p.sickY && P.age >= 18 && p.contact !== 'lost'); /* 28단계: 소식이 끊긴 집의 병은 들려오지 않는다 */
   if (sick && P.R() < 0.15) {
     sick.sickY = P.year; const away = P.place !== sick.home;
     yield* ask(P, '앓는 부모', `${away ? '고향에서 기별이 왔다. ' : ''}${J(kin(P, sick), '이가')} 자리에 누운 지 한 달째다. 의원은 겨울을 넘기기 어렵다고 했다.${P.member ? ' 사문의 일이 밀려 있다.' : ''}`, sick, [

@@ -8,6 +8,8 @@ const G = typeof window !== 'undefined' ? window : globalThis;
 const I = () => LIFE._in;
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
 const J = (w, p) => I().J(w, p);
+// '창고를 지킨다' → '창고를 지키는'('지킨는 일' 막음, 2026-12-04 QA)
+const jobAdn = j => /는다$/.test(j) ? j.replace(/는다$/, '는') : j.replace(/(.)다$/, (m, c) => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k % 28 === 4 ? String.fromCharCode(c.charCodeAt(0) - 4) + '는' : c + '는'; });
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
 const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;
 const fx = function* (P, list, n) { yield* I().applyFx(P, list, n); };
@@ -33,7 +35,7 @@ function insts(f, F) {
     return Object.assign({}, x, { n: x.n.replace('{병}각', w[0]), head: x.head.replace('{병}주', w[1]) });
   });
 }
-ORG.insts = insts;
+ORG.insts = insts; ORG.weaponOf = weaponOf;
 const instOf = (f, id) => insts(f).find(x => x.id === id);
 
 // ---------- 수장(이름 있는 사람, 해가 가도 같은 사람) ----------
@@ -99,7 +101,7 @@ function* pickInst(P, f, again) {
     return;
   }
   const hs = l.map(x => head(P, f, x));
-  const text = again ? `${f.n}에서 맡은 일을 바꿀 수 있다는 말이 내려왔다. 지금은 ${(instOf(f, m.inst) || {}).n || '정해진 곳 없이'} 있다.` : `${f.n}의 일을 배울 곳을 정해야 한다. 어디서 일하느냐에 따라 만나는 사람과 맡는 일이 다르다.`;
+  const text = again ? `${f.n}에서 맡은 일을 바꿀 수 있다는 말이 내려왔다. 지금은 ${(instOf(f, m.inst) || {}).n ? instOf(f, m.inst).n + '에' : '정해진 곳 없이'} 있다.` : `${f.n}의 일을 배울 곳을 정해야 한다. 어디서 일하느냐에 따라 만나는 사람과 맡는 일이 다르다.`;
   const ch = yield { ask: again ? '맡은 일을 바꾼다' : '일할 곳', text, month: P.month, options: l.map((x, k) => [x.n, `${x.does} · ${x.head} ${hs[k].name}${P.bonds.includes(hs[k]) && hs[k].rels.length ? `(${hs[k].rels[0]})` : ''}`]).concat(again ? [['그대로 있는다', '']] : []) };
   if (again && ch >= l.length) return;
   const x = l[ch]; m.inst = x.id; m.instY = P.year;
@@ -211,7 +213,7 @@ function* incomeEvent(P, c) {
     return;
   }
   const job = def.job || '세력의 일을 거든다';
-  const ch = yield { ask: def.n || '세력의 돈벌이', text: `${c.f.n}의 밥줄은 ${def.n || '여러 일'}이다. 이번에는 내가 ${job.replace(/다$/, '는 일을 맡았다.')}`, month: P.month, who: c.h, options: [['성실히 한다', ''], ['요령 있게 빨리 끝낸다', '지략'], ['돈 셈을 따로 챙긴다', '들키면 끝이다']] };
+  const ch = yield { ask: def.n || '세력의 돈벌이', text: `${c.f.n}의 밥줄은 ${def.n || '여러 일'}이다. 이번에는 내가 ${jobAdn(job)} 일을 맡았다.`, month: P.month, who: c.h, options: [['성실히 한다', ''], ['요령 있게 빨리 끝낸다', '지략'], ['돈 셈을 따로 챙긴다', '들키면 끝이다']] };
   say(P, `▸ ${['성실히 했다', '요령 있게 끝냈다', '셈을 따로 챙겼다'][ch]}`, 'pick');
   if (ch === 0) { st(P, 4); merit(P, 5); say(P, `맡은 일을 마쳤다. ${def.d || ''}. 세력이 무엇으로 먹고사는지 조금 알게 되었다.`, 'ok'); }
   else if (ch === 1) { if (ok(P, '지략', 45)) { st(P, 5); merit(P, 6); say(P, '남들 절반 만에 끝냈다. 윗사람이 눈여겨보았다.', 'ok'); } else { st(P, -2); say(P, '서두르다 셈이 틀렸다. 다시 했다.', 'muted'); } }
@@ -224,7 +226,7 @@ function* exchangeEvent(P, c) {
   const guest = i.makeNpc(P, pk(P, ['제자', '사절', '젊은 무인']), [0, 1], { band: [Math.max(0, P.realm - 1), P.realm + 1], martial: true }); guest.org = o.n; guest.fid = o.id; guest.age = Math.max(15, P.age + Math.floor(P.R() * 9) - 4);
   const T = {
     spar: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${o.n}의 ${en}가 열렸다. 명단에 내 이름이 있다. 상대는 ${o.n}의 ${guest.name}.`, [['예를 갖춰 겨룬다', '이기든 지든 얼굴을 익힌다'], ['사문의 체면을 위해 반드시 이긴다', '이기면 평판이 크게 오른다']]],
-    envoy: [`${o.n}에 사절이 간다. 장로 한 분을 모시고 짐을 지는 자리에 내가 뽑혔다. 그쪽에서 맞는 사람은 ${guest.name}이다.`, [['예법을 지키며 조용히 따른다', ''], ['그쪽 제자들과 어울린다', '언변']]],
+    envoy: [`${o.n}에 사절이 간다. 장로 한 분을 모시고 짐을 지는 자리에 내가 뽑혔다. 그쪽에서 맞는 사람은 ${J(guest.name, '이다')}.`, [['예법을 지키며 조용히 따른다', ''], ['그쪽 제자들과 어울린다', '언변']]],
     pillTrade: [`${o.n}${J(o.n, '과와').slice(-1)} 영약을 맞바꾸는 자리에 섰다. 상자를 열어 보니 그쪽이 가져온 것이 한 알 모자란다. ${J(guest.name, '이가')} 얼굴을 붉힌다.`, [['장로에게만 조용히 아뢴다', ''], ['그 자리에서 짚는다', '체면이 걸린다']]],
     guest: [`${o.n}에서 손님이 왔다. 며칠 묵어 가는 동안 시중을 내가 든다. 손님 가운데 ${J(guest.name, '이가')} 나와 나이가 비슷하다.`, [['말을 붙여 본다', '벗이 될 수도 있다'], ['맡은 시중만 든다', '']]],
     alliance: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${o.n}이 손을 잡는 자리다. 맹약의 술잔이 돌았다. 옆자리의 ${J(guest.name, '이가')} 잔을 건넨다.`, [['잔을 받고 이름을 나눈다', ''], ['정중히 사양한다', '']]],
@@ -402,7 +404,9 @@ ORG.whoNote = function (P, n) {
     return rel ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`;
   }
   if (P.year - seen >= 3) {
-    const first = (n.log || [])[0];
+    // 첫 만남 머리말은 짧은 사건 이름일 때만, 식구에게는 붙이지 않는다(2026-12-04 QA: '1428년 일류에 올랐다고 한다.」 때', 아버지 '28살 때 처음 얽혔다')
+    const fam = n.family || ['아버지', '어머니', '자식', '형제자매'].some(r => (n.rels || []).includes(r));
+    const first0 = (n.log || [])[0], first = !fam && /^\d+세 · [^.!?」「]{1,30}$/.test(first0 || '') ? first0 : null;
     const ago = P.year - seen;
     return `${ago}년 만에 보는 ${rel ? rel + ' ' : ''}${cop(n.name)}.${first ? ` ${first.replace(/^(\d+)세 · /, '$1살 때 「')}」 때 처음 얽혔다.` : ''}`;
   }

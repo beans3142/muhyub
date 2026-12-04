@@ -185,9 +185,9 @@ function beautyKid(P) {
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
-// 사용자가 확정한 그림만 쓴다. 확정은 나이 단계별이다: 정파·사파·기녀·관부는 두 단계, 마교·부잣집은 35~54만(마교는 고위직도 같은 그림).
-// 확정 안 된 단계(마교·부잣집 16~34, 방사·평민 두 단계)는 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
-const BEAUTY_DONE = /^P_fb[BCFG]_[23]_|^P_fb(A_3_ma|E_3_rich)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
+// 확정한 그림만 쓴다. 확정은 나이 단계별이고, 지금은 모든 처지가 두 단계 다 확정됐다(마교는 고위직도 같은 그림).
+// 새 처지를 더할 때는 확정 전까지 여기서 빼 두면 일반 주인공 그림이 나온다
+const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_(rich|civ)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
   if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색')) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
@@ -203,8 +203,8 @@ function beautyArt(P) {
   if (P.career === 'geomancer' || (!P.career && o.id === 'taoistfam')) return id('D', 'fangshi');
   // 넉넉한 집(_wb 2)은 같은 사람의 비단옷 그림. 팔레트만 바꾼 평민 옷은 부잣집으로 안 보였다
   const rich = !P.career && (P._wb ?? 1) >= 2 && id('E', 'rich');
-  // 35~54 비단옷(P_fbE_3_rich)은 키 색 없이 그린 그림이라 원래 색 그대로 쓴다
-  if (rich) return /_3_/.test(rich) ? rich : rich + seedBand(P, ['r_indigo', 'r_jade', 'r_purple', 'r_ink']);
+  // 비단옷 그림은 두 단계 다 키 색 없이 그린 그림이라 원래 색 그대로 쓴다
+  if (rich) return rich;
   const e = !P.career && id('E', 'civ');
   return e ? e + '~' + ['e_poor', 'e_civ', 'e_mid'][Math.min(2, P._wb ?? 1)] : null;
 }
@@ -444,23 +444,31 @@ function fitFace(n, P, cand) {
     // (소림 승복 F_shaolin은 다른 절의 승려에게도 쓴다. 승복은 절마다 크게 다르지 않다)
     const own = n.fid && k.startsWith(`F_${n.fid}_`);
     if (/^F_/.test(k) && !own && m.cls !== 'monk') continue;
-    let s = w[m.cls];
+    // 태상장로 그림(흰머리에 젊은 얼굴의 신선형)은 태상장로에게만, 태상장로는 그 그림을 먼저(장로와 섞여 나오던 문제)
+    const ts = /^K_sect_ts/.test(k);
+    if (ts && !/태상/.test(role)) continue;
+    let s = w[m.cls] + (ts ? 40 : 0);
     // 역할 규칙이 고른 그림은 그 부류가 이 사람에게 으뜸 부류일 때만 덤을 받는다(평민 덤으로 흑도·표사를 이기던 문제)
     // 같은 부류·같은 나이·같은 우두머리 여부의 그림(동무 그림)도 같은 덤을 받아 사람마다 고루 나온다(새로 들인 그림이 묻히지 않게)
     if (w[m.cls] >= maxW - 10 && m0 && m.cls === m0.cls && !m.lead === !m0.lead && faceStage(m.age) === faceStage(m0.age) && (m.wb == null || m0.wb == null || m.wb === m0.wb)) s += 25;
     if (pref.has(k.replace(/_\d$/, ''))) s += 20;
     if (own) s += 30;
-    if (m.lead) s += boss ? 15 : -30;
+    // 우두머리 그림은 우두머리에게만(늙은 채주 그림이 강론하는 장로로 나오던 문제)
+    if (m.lead && !boss) continue;
+    if (m.lead) s += 15;
     if (m.elder && elder) s += 10;
     if (m.wb != null && wb != null) s -= 6 * Math.abs(m.wb - wb);
-    if (mood && m.mood) s += m.mood === mood ? 4 : (mood === 'warm' && m.mood === 'cold') || (mood === 'cold' && m.mood === 'warm') ? -3 : 0;
+    // 성격이 맞는 그림의 덤은 동점 폭(2) 안: 맞는 그림 하나가 독식하거나, 표시 없는 그림만 남던 문제
+    if (mood && m.mood) s += m.mood === mood ? 1 : (mood === 'warm' && m.mood === 'cold') || (mood === 'cold' && m.mood === 'warm') ? -3 : 0;
     if (s <= 0) continue;
     if (s > best) best = s;
     list.push([k, s]);
   }
   list = list.filter(x => x[1] >= best - 2).map(x => x[0]).sort();
   // 역할 규칙이 고른 그림이 맞으면 그것(같은 그림의 얼굴 판 고르기는 variant가 한다)
-  const pick = list.length ? list[hashStr((n.name || role) + '|fit') % list.length] : null;
+  // FNV 해시의 낮은 비트는 이름 글자에 묶여 있어(아이 형편 %2와 같이 움직임) 섞은 뒤 고른다. 안 섞으면 동무 그림 일부가 전혀 안 나왔다
+  const hv = hashStr((n.name || role) + '|fit'), hm = Math.imul(hv ^ (hv >>> 16), 0x45d9f3b) >>> 0;
+  const pick = list.length ? list[((hm ^ (hm >>> 13)) >>> 0) % list.length] : null;
   // 뽑힌 그림이 역할 규칙의 그림이면 그 규칙이 붙인 꼬리(옷 색 등)를 그대로 둔다
   const out = !pick ? null : c0 && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') ? cand : pick;
   fitCache.set(key, out);
@@ -469,7 +477,34 @@ function fitFace(n, P, cand) {
 // 때 묻은 옷: 하층민·산적·거지·갇힌 사람
 const DIRT_ROLE = /거지|구걸|동냥|굶주린|난민|유랑민|산적|녹림|졸개|왈패|포로|갇힌|옥에|도망|머슴|노비|짐꾼|소작/;
 const addDirt = (v, n) => !v || /~(e_poor|k_poor)/.test(v) || /^[NM]\d|^P_/.test(v) || !(DIRT_ROLE.test(n.role || '') || (!n.family && roleWb(n.role || '') === 0)) ? v : String(v).includes('~') ? v + '+d' : v + '~d';
+// 한 사람은 한 생 동안 한 그림이다(2026-12-04). 사건 줄마다 엔진이 넘기는 상대가 이름·역할만 든 조각일 때가 있어(성별·나이·경지 없음)
+// 줄마다 다른 그림이 나왔다. 이름으로 인연 목록의 온전한 사람을 찾아 빈 칸을 채우고, 한 번 고른 그림은 그 사람의 나이 단계·성별·변장이
+// 바뀌기 전까지 다시 쓴다
+const FACE_MEMO = new WeakMap();
+// 이름·역할만 든 조각이면 같은 이름의 인연(온전한 사람)으로 빈 칸을 채운다
+function npcResolve(n, P) {
+  if (!n || !n.name || !P || (n.sex != null && n.age != null)) return n;
+  // 같은 이름이 둘이면 역할까지 같은 사람을 먼저
+  const bs = (P.bonds || []).filter(x => x && x.name === n.name && x !== n), b = bs.find(x => x.role === n.role) || bs[0];
+  return b ? Object.assign({}, b, Object.fromEntries(Object.entries(n).filter(([, v]) => v != null))) : n;
+}
 function npcFace(n, P) {
+  if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
+  let memo = FACE_MEMO.get(P); if (!memo) FACE_MEMO.set(P, memo = new Map());
+  // 이미 본 사람의 조각이면 본 그림 그대로(같은 이름의 다른 인연으로 채우지 않는다)
+  if (n.sex == null && memo.has(n.name) && memo.get(n.name).dis === !!n.disguise) return memo.get(n.name).id;
+  n = npcResolve(n, P);
+  const m = memo.get(n.name), whole = n.sex != null, sex = roleSex(n).sex === 'f' ? 'f' : 'm', age = npcAge(n, P), st = faceStage(age), dis = !!n.disguise;
+  if (m && m.dis === dis) {
+    if (!whole || (!m.id && m.sex === sex && m.st === st)) return m.id;
+    // 고른 그림이 지금의 나이·성별에도 맞으면 그대로 쓴다(조각으로 먼저 본 사람도 여기서 굳는다). 나이 단계가 바뀌었거나 처음 짐작한 나이가 틀렸으면 다시 고른다
+    if (m.id && (/^[NM]\d/.test(m.id) || compatibleArt(artFile(m.id), age, sex))) { if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
+  }
+  const id = npcFaceOnce(n, P);
+  memo.set(n.name, { id, sex, st, dis, weak: !whole });
+  return id;
+}
+function npcFaceOnce(n, P) {
   n = withFid(roleSex(n), P);
   const id0 = npcFace0(n, P); if (!id0 || id0[0] === 'N' || id0[0] === 'M') return id0;
   const id = fitFace(n, P, id0); if (!id) return null;
@@ -669,9 +704,6 @@ const BAND = {
   // 경국지색 기녀(F, 연보라 비단): 분홍·하늘·연두·살구
   f_pink: [0.68, 0.97, 0.95, 1.2, 1.05, 0.08, 0], f_sky: [0.68, 0.97, 0.55, 1.2, 1.05, 0.08, 0],
   f_lime: [0.68, 0.97, 0.25, 1.1, 1.05, 0.08, 0], f_apricot: [0.68, 0.97, 0.06, 1.3, 1.05, 0.08, 0],
-  // 경국지색 넉넉한 집(E 비단옷, 진홍): 쪽빛·비취·자주·먹빛
-  r_indigo: [0.90, 0.05, 0.62, 0.9, 0.85, 0.12, 1], r_jade: [0.90, 0.05, 0.42, 0.9, 0.8, 0.12, 1],
-  r_purple: [0.90, 0.05, 0.80, 0.9, 0.9, 0.12, 1], r_ink: [0.90, 0.05, 0.60, 0.25, 0.55, 0.12, 1],
 };
 // 머리색 [R, G, B, 세기]. 머리칼 평균색을 그 색 쪽으로 통째로 옮겨(더하기) 결·선·하이라이트 명암은 그대로 둔다
 const HAIR = { hk: [12, 11, 14, 0.9], hs: [40, 36, 34, 0.9], hb: [56, 40, 30, 0.85] };
@@ -928,13 +960,22 @@ function hiTerms() {
   return (hiBase = m);
 }
 // 지금 장면에 나오는 사람 이름을 정한다(story()가 그릴 때마다 부른다)
-function hiSet(names) { hiNames = [...new Set((names || []).filter(n => n && n.length >= 2))]; }
+function hiSet(names) { hiNames = [...new Set((names || []).filter(n => n && n.length >= 2))]; hiMood = new Map(); }
+// 관계가 움직인 사람은 이름 색으로만 비춘다(따뜻해짐 w, 차가워짐 c). "벗이 되었다"처럼 말로 선언하지 않는다
+let hiMood = new Map();
+function hiMoodSet(list) { hiMood = new Map(list || []); for (const [n] of hiMood) if (n && n.length >= 2 && !hiNames.includes(n)) hiNames.push(n); }
+// 대사는 서술과 한 줄에 몰아넣지 않는다: 따옴표로 묶인 말은 제 줄로 떼어 놓는다(태그 속 따옴표는 건드리지 않는다)
+function dlg(html) {
+  // 말만 전하는 꼬리표(「노인이 말했다.」「내가 물었다.」)는 따로 한 줄을 차지하지 않고 대사 위 이름표가 된다
+  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(DLG_RE, (m, who, q) => /^(그|그녀|그들)$/.test(who || '') ? `${m.slice(0, m.indexOf(q))}<span class="dq">${q}</span>` /* '그가 덧붙였다.'를 이름표 「그」로 바꾸지 않는다(2026-12-04 UI QA) */ : `<span class="dq">${who ? `<i class="spk">${who === '내' ? '나' : who}</i>` : ''}${q}</span>`)).join('');
+}
+const DLG_RE = /(?:(?:^|(?<=[.!?"”]\s))([가-힣]{1,8}(?: [가-힣]{1,6})?)(?:이|가|은|는|께서) (?:다시 |낮게 |조용히 |작게 |크게 |먼저 )?(?:물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다)\.\s*)?\s*("[^"<>]{2,}"|“[^”<>]{2,}”)\s*/g;
 function hiText(html) {
   const m = new Map(hiTerms());
   for (const n of hiNames) m.set(n, 'n');
   if (!m.size) return html;
   const re = new RegExp([...m.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(re, w => `<b class="hi-${m.get(w)}">${w}</b>`)).join('');
+  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(re, w => `<b class="hi-${m.get(w)}${m.get(w) === 'n' && hiMood.get(w) ? ' hi-' + hiMood.get(w) : ''}">${w}</b>`)).join('');
 }
 
 // ---------- 진행 ----------
@@ -950,7 +991,7 @@ const Game = {
   async start(hooks, opts) {
     this.hooks = hooks; this.paused = false;
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
-    const P = this.P = L.create(settings); P.auto = this.auto;
+    const P = this.P = L.create(settings); P.auto = this.auto; P.quietSkip = !!rec.quietSkip;
     const gen = L.run(P), run = this.run = (this.run || 0) + 1;
     let r = gen.next(), ticks = 0;
     hooks.onTick && hooks.onTick('start');
@@ -1011,7 +1052,7 @@ const GUIDE = [
   '죽으면 한 생이 끝난다. 이룬 일이 업적으로 남고, 업적이 다음 생의 「타고날 것」을 연다.',
 ];
 const TIP = {
-  realm: '경지: 범인(무공 없는 보통 사람) → 삼류 → 이류 → 일류 → 절정 → 초절정 → 화경 → 현경 → 생사경(전설 속 인물의 경지). 막대는 다음 경지까지 얼마나 찼는지다',
+  realm: '경지: 범인 → 삼류 → 이류 → 일류 → 절정 → 초절정 → 화경 → 현경 → 생사경. 돌파는 초입에서 시작하며, 그 경지에서 수련하고 힘을 다루어 완숙·극에 이른다. 내공의 양과 경지 숙련은 다르다',
   ww: '무위: 싸움 실력을 하나로 센 값. 경지가 오르면 크게 뛴다',
   fame: '명성: 강호에 이름이 알려진 정도. 무명소졸에서 시작한다',
   plan: '방침: 한 해를 무엇에 쓸지. 수련·생업·유랑 등에 따라 크는 것과 만나는 일이 달라진다',
@@ -1031,9 +1072,23 @@ const INV_ICON = { 병기: '劍', 보물: '寶', 약기: '藥', 비급: '書', �
 const BOND_ORDER = ['배우자', '정인', '혼약', '마음에 둔 사람', '스승', '제자', '의형제', '벗', '수하', '맞수', '원수', '은인'];
 function bondList(P) { const rk = b => Math.min(...b.rels.map(r => { const i = BOND_ORDER.indexOf(r); return i < 0 ? 99 : i; })); return P.bonds.filter(b => b.rels.length).sort((a, b) => (b.alive - a.alive) || rk(a) - rk(b)); }
 // 23단계: 모자란 것을 이름으로 대지 않고 몸이 느끼는 말로(가장 모자란 것 하나만)
-const NEXT_FEEL = { 내공: '단전이 아직 다 차지 않은 것 같다', 깨달음: '무언가 하나를 아직 깨치지 못한 것 같다', 주무공: '손에 익은 무공이 아직 모자란 것 같다', 운용: '기운이 몸 안에서 매끄럽게 돌지 않는 것 같다', 관문: '넘어야 할 벽 하나가 앞을 막고 있는 것 같다' };
+const NEXT_FEEL = { 내공: '다음 경지에 필요한 내공이 아직 모자란 것 같다', 깨달음: '무언가 하나를 아직 깨치지 못한 것 같다', 주무공: '손에 익은 무공이 아직 모자란 것 같다', 운용: '기운이 몸 안에서 매끄럽게 돌지 않는 것 같다', '경지 숙련': '지금 경지의 이치를 수련과 실전으로 더 익혀야 한다', '생사 통찰': '무학을 하나로 엮거나, 생사의 경험을 성찰하거나, 폐관하여 깊이 관조할 길이 남아 있다', 관문: '넘어야 할 벽 하나가 앞을 막고 있는 것 같다' };
 const nextText = P => { const ax = L.nextAxes(P); if (!ax) return null; const fill = ax.rows.reduce((a, r) => a + r[2], 0) / ax.rows.length; const lack = ax.rows.filter((r, i) => !ax.ok[i]).sort((x, y) => x[2] - y[2])[0];
   return { to: ax.to, fill, need: !lack ? '문턱에 섰다. 때만 오면 넘을 것 같다' : (fill >= 0.85 ? '거의 다 왔다. ' : fill >= 0.5 ? '' : '아직 멀다. ') + (NEXT_FEEL[lack[0]] || '아직 무언가 모자란 것 같다') }; };
+function realmTrainingView(P) {
+  if (!P.realm) return '';
+  const p = L.realmProgress(P), next = nextText(P);
+  const mastery = ['새로 얻은 이치를 집중하여 펼치는 단계다. 수련과 실전으로 몸에 익힌다', '이치가 몸에 익었다. 여러 상황에서 자유롭게 펼치는 수련이 남았다', '지금 경지의 이치를 자유롭게 펼친다'][P.stage];
+  let rows = `<span>숙련</span><b>${esc(mastery)}</b>`;
+  if (next) rows += `<span>${esc(next.to)}으로</span><b>${esc(next.need)}</b>`;
+  const t = p.transcending;
+  if (t) {
+    const depth = v => v >= 100 ? '이치를 깨쳤다' : v >= 65 ? '하나의 이치에 가까워졌다' : v > 0 ? '이치를 되짚으며 쌓는 중이다' : '아직 길을 닦지 않았다';
+    rows += t.path ? `<span>생사 통찰</span><b>${esc(t.path)}. 문이 보인다. 관문과 돌파는 실패해도 다시 도전할 수 있다</b>` : `<span>생사경 준비</span><b>현경 극에서 내공·깨달음·무공·운용의 바탕을 갖춘 뒤, 아래 세 길 중 하나를 깊이 닦는다</b><span>무학 통합</span><b>${depth(t.unity)}. 공격·심법을 깊이 익히고 경신·방어를 숙련한 뒤 수련으로 한 이치에 엮는다</b><span>생사의 통찰</span><b>${t.crisisYear == null ? '현경에서 겪은 생사의 경험을 회복 후 수련과 성찰로 이해하는 길이다' : P.hurt > 1 ? '생사의 경계를 스쳤다. 먼저 몸을 회복해야 한다' : depth(t.deathInsight) + '. 살아 돌아온 순간을 수련과 성찰로 되짚는다'}</b><span>폐관 관조</span><b>${depth(t.contemplation)}. 오랜 폐관으로 몸·기운·의식의 경계를 관조한다</b>`;
+  }
+  if (P.flags.transcendedBy) rows += `<span>무학의 이치</span><b>${esc(P.flags.transcendedBy)}의 길로 초식의 형식을 넘어섰다. 평생 익힌 무공의 이치가 한 호흡에 녹아 있다</b>`;
+  return `<div class="h5">경지 수련</div><div class="kv">${rows}</div>`;
+}
 
 // ---------- 지도 ----------
 // 활동 범위(all이면 천하)를 맞춰 그린 SVG와 볼일 있는 곳 목록. 점은 .pl[data-p]

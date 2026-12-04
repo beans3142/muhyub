@@ -61,7 +61,7 @@ function gainOf(e) {
 }
 function lossOf(e) {
   const i = I(); let m;
-  if ((m = e.match(/^hurt:(.+)$/))) return { 경상: '조금 다칠', 중상: '크게 다칠', 위중: '목숨이 위태로울' }[m[1]] || '다칠';
+  if ((m = e.match(/^hurt:([^:]+)/))) return { 경상: '조금 다칠', 중상: '크게 다칠', 위중: '목숨이 위태로울' }[m[1]] || '다칠';
   if ((m = e.match(/^death:(\d+)$/))) return '목숨을 잃을 수도 있을';
   if ((m = e.match(/^wealth-(\d+(?:\.\d+)?)$/))) return +m[1] >= 1 ? `${i.money(+m[1])}을 잃을` : null;
   if (/^wealth%-/.test(e)) return '재산을 잃을';
@@ -189,7 +189,7 @@ const ITEMISH = e => /^(wealth\+|weapon:|manual:|art:|pill:|qi\+|biz\+1)/.test(e
 const PRIZE = e => /^(weapon:|manual:|pill:|qi\+)/.test(e);
 const CLOSE_REL = ['배우자', '아버지', '어머니', '가족', '스승', '제자', '의형제', '자식', '형제자매'];
 V.under = function (P, t, npc, chs) {
-  if (!npc || npc.family || (npc.rels || []).some(r => CLOSE_REL.includes(r)) || P.age < 14 || !chs || chs.length < 2) return null;
+  if (!npc || t.src === '생업' || t.src === '생업관문' || npc.family || /* 내 생업의 거래(땅·볍씨·송아지)에 장물·세력 영입 속셈을 붙이지 않는다(2026-12-04: 고을 아전의 둠벙 논 호의가 북해빙궁의 첫 수) */ (npc.rels || []).some(r => CLOSE_REL.includes(r)) || P.age < 14 || !chs || chs.length < 2) return null;
   const ci = chs.find(c => c.c !== '싸움' && !c.ab && TAKE_C.test(c.t || '') && (c.ok || []).some(e => ITEMISH(e) || /^rel:(벗|스승|은혜 입은 이)/.test(e)));
   if (!ci || !(OFFER_S.test(t.s || '') || /제안|선물|거래|흥정|의뢰|부탁/.test(t.n))) return null;
   const i = I(), item = (ci.ok || []).some(ITEMISH), prize = (ci.ok || []).some(PRIZE);

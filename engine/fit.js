@@ -51,41 +51,94 @@ function worst(P) { return (P.wounds || []).slice().sort((x, y) => y.lv - x.lv |
 E.woundOffers = function (P) {
   const w = worst(P); if (!w) return [];
   const { J, say, money, check, treatWound, relPeople, mainArt, artMax, makeNpc, meet } = I();
-  const used = st(P).used, ok1 = k => !(used['w_' + k] >= P.year - 1), mark = k => { used['w_' + k] = P.year; };
+  const used = st(P).used, ok1 = k => !(used['w_' + k] >= P.year - 1), mark = k => { used['w_' + k] = P.year; P.wActM = P.year * 12 + P.month; };
   const out = [], what = `${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상' : w.k === '병' ? '병' : '상처'}`;
-  const cost = [0, 8, 30, 80][w.lv] || 30;
+  // 2026-12-04 사용자: 30냥만 내면 낫고, 경지 높은 사람의 큰 상처도 동네 의원이 고친다. 결과도 늘 같다.
+  //  값은 상처 무게와 경지를 따른다. 경지 높은 사람의 큰 상처(위중, 또는 일류 이상 중상, 이류 이상 깊은 내상)는 동네 의원·사문 의원이 손을 못 대고 큰 의원(명의)을 찾아가라 한다.
+  //  명의는 비싸고 길이 멀고, 자리에 없기도 하고, 고칠 수 없는 것은 고칠 수 없다고 말한다. 치료마다 잘 맞음·보통·효과 없음·덧남·뜻밖의 덤이 갈린다
+  const big = w.lv >= 3 || (w.lv >= 2 && (P.realm >= 3 || (w.k === '내상' && P.realm >= 2)));
+  const cost = Math.round([0, 3, 12, 30][w.lv] * (1 + P.realm * 0.5));
+  const bigCost = Math.round([0, 0, 120, 400][w.lv] * (1 + P.realm * 0.6));
+  const roll = W => { let r = P.R() * W.reduce((a, x) => a + x[1], 0); for (const x of W) if ((r -= x[1]) <= 0) return x[0]; return W[0][0]; };
+  const tell = (t, cls) => say(P, t, cls || 'muted', P.month);
+  // 보통 의원의 손: 잘 맞음 / 보통 / 효과 없음 / 덧남 / 다른 데까지 짚어 줌
+  function* plainDoc(doc, where, warm) {
+    if (big) { tell(`${J(doc.name, '이가')} ${where ? where + '에서 ' : ''}맥을 짚고 상처를 들여다보더니 오래 말이 없었다. "${P.realm >= 3 ? '고수의 몸은 제 손으로 다룰 그릇이 아닙니다.' : '이건 제 손으로는 안 됩니다.'} 큰 의원을 찾아가십시오. 늦으면 늦을수록 덧납니다." 아픈 것만 달래는 약을 지어 주었다.`, 'ng'); w.left = Math.max(0, w.left - 1); st(P).referY = P.year; return; }
+    const k = roll([['good', warm ? 0.32 : 0.26], ['ok', 0.38], ['none', 0.16], ['worse', 0.08 + (w.lv >= 2 ? 0.04 : 0)], ['extra', 0.06]]);
+    if (k === 'good') treatWound(P, 0.5, `${J(doc.name, '이가')} ${fresh(P, 'docG', ['상처를 씻고 살을 꿰맨 뒤 고약을 붙였다. 약이 몸에 잘 맞았다. 붓기가 사흘 만에 빠졌다.', '침 일곱 대를 놓았다. 침 자리마다 따뜻한 기운이 번졌다. 낫는 날이 크게 당겨졌다.', '쓴 탕약을 지어 주었다. 이레 만에 잠을 깊이 잤다.'])}`);
+    else if (k === 'ok') treatWound(P, 0.75, `${J(doc.name, '이가')} ${fresh(P, 'docO', ['약을 지어 주고 보름 뒤에 다시 오라 했다. 조금씩 나아졌다.', '맥을 짚고 고개를 끄덕였다. "시간이 약이오. 덧나지만 않게 하시오."', '상처를 다시 싸매 주었다. 아픈 것은 그대로지만 덧날 걱정은 덜었다.'])}`);
+    else if (k === 'none') tell(`${J(doc.name, '이가')} ${fresh(P, 'docN', ['지어 준 약을 다 먹었지만 차도가 없었다.', '침을 맞았지만 아픈 자리는 그대로였다. 의원도 고개를 갸웃했다.', '"약이 들지 않는 몸이구려." 의원이 약값만 받고 돌려보냈다.'])}`, 'ng');
+    else if (k === 'worse') { const add = 1 + Math.floor(P.R() * 3); w.left += add; w.total += add; tell(`${fresh(P, 'docW', ['고약을 붙인 자리가 곪았다. 다른 의원에게 가서야 고약이 상했다는 것을 알았다.', '센 약이 몸에 맞지 않았다. 사흘을 토하고 설사했다.', '꿰맨 자리가 덧나 다시 째야 했다.'])} 낫는 날이 ${add}달 밀렸다.`, 'ng'); }
+    else { treatWound(P, 0.7, `${J(doc.name, '이가')} 상처를 보다가 손목을 다시 잡았다. "상처보다 이게 문제요. 오래 묵은 체기가 있소." 상처 약과 함께 묵은 병까지 다스리는 약을 지어 주었다.`); I().grow(P, '회복', 0.03); }
+  }
+  // 큰 의원(명의): 비싸고 멀다. 잘 고침 / 고침 / 자리에 없음(헛걸음) / 고칠 수 없는 것은 못 고친다 / 조건을 건다 / 묵은 몸까지 고친다
+  function* bigDoc(pay) {
+    const name = pk2(P, ['귀수신의', '만리의선', '청낭자', '백초선옹', '침성']), far = 1 + Math.floor(P.R() * 3);
+    tell(`${J(name, '이가')} ${pk2(P, ['깊은 산 약초 움막', '강남의 한 의가', '먼 고을의 절간', '성 밖 오두막'])}에 있다는 말을 듣고 길을 나섰다. 다친 몸으로 ${far}달 길이었다.`, 'act');
+    const k = roll([['great', 0.22], ['good', 0.33], ['away', 0.13], ['limit', w.lv >= 3 ? 0.14 : 0.06], ['task', 0.1], ['body', 0.06]]);
+    if (k === 'away') { pay(0.3); tell(`찾아가 보니 ${J(name, '은는')} 한 달 전에 길을 떠났다고 했다. 언제 돌아올지는 아무도 몰랐다. 길에서 덧난 상처를 안고 돌아왔다.`, 'ng'); w.left += far; w.total += far; return; }
+    pay(1);
+    if (k === 'great') { treatWound(P, 0.3, `${J(name, '이가')} 상처를 보고 코웃음을 쳤다. "이걸 여태 이리 두었나." 칼로 썩은 살을 도려내고 금침으로 막힌 맥을 이었다. 열흘 만에 몸이 제 것 같아졌다.`); return; }
+    if (k === 'good') { treatWound(P, 0.5, `${J(name, '이가')} 사흘을 곁에 두고 침과 약을 번갈아 썼다. "나머지는 시간이 할 일이오."`); return; }
+    if (k === 'limit') { treatWound(P, 0.6, `${J(name, '이가')} 오래 맥을 짚었다. "살은 붙일 수 있소. 그러나 한번 상한 것은 예전 같지 않을 게요." 숨기지 않는 말이 오히려 무거웠다.`); if (P.R() < 0.4) I().gainTrait(P, w.k === '내상' ? '묵은 내상' : '굳은 몸', `${name}도 다 고치지는 못했다.`); return; }
+    if (k === 'task') { treatWound(P, 0.45, `${J(name, '이가')} 고쳐 주는 값으로 돈 대신 부탁을 걸었다. "다 나으면 내 약초밭을 노리는 자들을 쫓아 주게." 손이 빨랐다.`); const n = I().makeNpc(P, name, [-9, -9]); n.realm = 0; I().meet(P, n, '은인'); I().addHook(P, { k: '연', n, due: P.year + 1 + Math.floor(P.R() * 3), why: `${name}에게 진 치료의 빚` }); return; }
+    treatWound(P, 0.35, `${J(name, '이가')} 상처를 고치다 말고 혀를 찼다. "몸이 오래 막혀 있었군." 상처와 함께 묵은 혈까지 풀어 주었다. 일어서니 몸이 다치기 전보다 가벼웠다.`); I().grow(P, '회복', 0.06); I().grow(P, '체력', 0.03);
+  }
   // 소속에 묶인 몸이면 바깥 의원을 찾아 나서지 않는다. 소속 안의 의료 처소에 몸을 맡긴다. 처소 이름은 소속마다 다르다(2026-12-02)
   const og = LIFE.orgBound && LIFE.orgBound(P) && I().facDef(P.member.fid);
-  if (og && ok1('doc')) { const hall = medHall(og), doc0 = medDoc(og); out.push({ n: `${hall}에 몸을 맡긴다`, hint: `${I().J(doc0, '이가')} 돌본다. 돈은 들지 않는다`, go: function* () {
+  if (og && ok1('doc')) { const hall = medHall(og), doc0 = medDoc(og); out.push({ n: `${hall}에 몸을 맡긴다`, hint: big ? `${I().J(doc0, '이가')} 돌본다. 이 정도 상처를 다룰 수 있을지는 모르겠다` : `${I().J(doc0, '이가')} 돌본다. 돈은 들지 않는다`, go: function* () {
     mark('doc'); P.merit = Math.max(0, P.merit - 2);
     const doc = makeNpc(P, doc0, [-1, 0]); doc.org = og.n; doc.fid = og.id;
     const r = check(P, '풍모', 40);
-    treatWound(P, r.ok ? 0.4 : 0.55, `${hall}의 ${J(doc.name, '이가')} ${fresh(P, 'hall', ['맥을 짚고 침을 놓았다. 쓴 탕약을 하루 세 번 들이켰다.', '상처를 씻고 고약을 붙였다. "보름은 연무장에 얼씬도 마라."', '사흘 밤을 곁에 앉아 열을 쟀다.'])} 낫는 날이 당겨졌다.`);
-    if (r.ok) { meet(P, doc, '아는 사람'); doc.bond = 15; say(P, `${J(doc.name, '이가')} 다음에는 덜 다쳐서 오라며 혀를 찼다.`, 'bond', P.month); }
+    yield* plainDoc(doc, hall, r.ok);
+    if (r.ok && !big) { meet(P, doc, '아는 사람'); doc.bond = 15; say(P, `${J(doc.name, '이가')} 다음에는 덜 다쳐서 오라며 혀를 찼다.`, 'bond', P.month); }
   } }); }
-  if (!og && P.wealth >= cost && ok1('doc')) out.push({ n: '이름난 의원을 찾아간다', hint: `${money(cost)}. ${J(what, '이가')} 빨리 낫는다`, go: function* () {
+  if (!og && !big && P.wealth >= cost && ok1('doc')) out.push({ n: '고을 의원을 찾아간다', hint: `${money(cost)}. 잘 맞으면 빨리 낫는다`, go: function* () {
     P.wealth -= cost; mark('doc');
     const doc = makeNpc(P, pk2(P, ['떠돌이 의원', '약방 노의원', '침술에 밝은 의녀']), [-9, -9]); doc.realm = 0;
     const r = check(P, '풍모', 40);
-    treatWound(P, r.ok ? 0.4 : 0.6, `${J(doc.name, '이가')} 침을 놓고 약을 지어 주었다. 낫는 날이 크게 당겨졌다.`);
+    yield* plainDoc(doc, null, r.ok);
     if (r.ok) { meet(P, doc, '아는 사람'); doc.bond = 15; say(P, `${J(doc.name, '이가')} 몸이 또 상하면 찾아오라 했다.`, 'bond', P.month); }
   } });
-  if (w.k === '내상' && ok1('qi')) out.push({ n: '운기로 내상을 다스린다', hint: '낫는 날이 당겨진다. 서두르는 성미면 도질 수 있다', go: function* () {
-    // 2026-12-02: 운기 요상은 상처를 빨리 아물게 하는 일이다. 대개 된다. 성급하거나 마음이 흔들리는 사람만 가끔 도진다
-    mark('qi'); const r = check(P, '정신력', 45), neg = ['조급함', '성급함', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
-    if (P.R() >= 0.05 + neg * 0.15) treatWound(P, r.ok ? 0.5 : 0.7, r.ok ? fresh(P, 'qiok', ['기를 실낱처럼 돌려 막힌 혈을 하나씩 풀었다. 가슴의 응어리가 옅어졌다.', '새벽마다 한 주천씩, 서두르지 않고 기를 돌렸다. 숨이 한결 깊어졌다.', '뭉친 어혈을 기로 밀어내자 검은 피를 한 사발 토했다. 그 뒤로 몸이 가벼웠다.']) : '하루 두 번 기를 돌려 상처 언저리를 데웠다. 더디지만 조금씩 나아졌다.');
-    else { w.left += 1; w.total += 1; say(P, fresh(P, 'qing', ['기를 서두르다 피를 한 모금 토했다. 내상이 한 달 더 간다.', '막힌 혈을 억지로 뚫으려다 눈앞이 캄캄해졌다. 한 달을 더 누워야 한다.', '기가 엉뚱한 맥으로 새어 식은땀만 흘렸다. 낫는 날이 한 달 밀렸다.']), 'ng', P.month); }
+  if (!og && big && !(st(P).referY >= P.year - 1) && P.wealth >= cost && ok1('doc')) out.push({ n: '고을 의원에게 보인다', hint: `${money(cost)}. 이 정도 상처를 볼 수 있을지는 모르겠다`, go: function* () {
+    P.wealth -= cost; mark('doc');
+    const doc = makeNpc(P, pk2(P, ['떠돌이 의원', '약방 노의원', '침술에 밝은 의녀']), [-9, -9]); doc.realm = 0;
+    yield* plainDoc(doc, null, false);
+  } });
+  if (big && ok1('bigdoc')) {
+    const viaSect = og && P.merit >= 10, afford = P.wealth >= bigCost;
+    if (viaSect || afford) out.push({ n: '큰 의원을 찾아간다', hint: viaSect ? `사문에 청을 넣는다(공로가 깎인다). 먼 길이다` : `${money(bigCost)}. 먼 길이다. 만나지 못할 수도 있다`, go: function* () {
+      mark('bigdoc'); mark('doc');
+      yield* bigDoc(f => { if (viaSect) P.merit = Math.max(0, P.merit - Math.round(10 * f)); else P.wealth -= Math.round(bigCost * f); });
+    } });
+  }
+  if (w.k === '내상' && ok1('qi')) out.push({ n: '운기로 내상을 다스린다', hint: '잘 되면 낫는 날이 당겨진다. 서두르면 도지고, 무거운 내상이면 위험하다', go: function* () {
+    // 2026-12-04: 크게 풀림 / 조금 / 효과 없음 / 도짐 / 막힌 혈이 트임 / (위중이면) 기운이 되돌아쳐 폐인이 될 수도
+    mark('qi'); const r = check(P, '정신력', 45 + w.lv * 5), neg = ['조급함', '성급함', '성급한 버릇', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
+    const k = roll([['great', r.ok ? 0.24 : 0.08], ['some', 0.34], ['none', 0.18], ['relapse', (0.06 + 0.05 * w.lv) * (1 + neg)], ['open', r.ok ? 0.06 : 0.02], ['wreck', w.lv >= 3 ? 0.05 * (1 + neg) : 0]]);
+    if (k === 'great') treatWound(P, 0.5, fresh(P, 'qiok', ['기를 실낱처럼 돌려 막힌 혈을 하나씩 풀었다. 가슴의 응어리가 옅어졌다.', '뭉친 어혈을 기로 밀어내자 검은 피를 한 사발 토했다. 그 뒤로 몸이 가벼웠다.']));
+    else if (k === 'some') treatWound(P, 0.8, fresh(P, 'qisome', ['하루 두 번 기를 돌려 상처 언저리를 데웠다. 더디지만 조금씩 나아졌다.', '새벽마다 한 주천씩, 서두르지 않고 기를 돌렸다. 숨이 조금 깊어졌다.']));
+    else if (k === 'none') tell(fresh(P, 'qinone', ['기를 돌릴 때마다 상처 앞에서 막혔다. 몇 달을 해도 그대로다.', '기는 돌았지만 상처까지 닿지 않았다. 헛돈 셈이다.']), 'ng');
+    else if (k === 'relapse') { const add = 1 + Math.floor(P.R() * 2); w.left += add; w.total += add; tell(fresh(P, 'qing', ['기를 서두르다 피를 한 모금 토했다. 내상이 도졌다.', '막힌 혈을 억지로 뚫으려다 눈앞이 캄캄해졌다.', '기가 엉뚱한 맥으로 새어 식은땀만 흘렸다.']) + ` 낫는 날이 ${add}달 밀렸다.`, 'ng'); }
+    else if (k === 'open') { treatWound(P, 0.6, '상처 언저리에 막혀 있던 혈 하나가 기를 돌리던 중에 탁 트였다. 상처도 풀리고, 기가 지나는 길이 한 뼘 넓어졌다.'); P.qi = Math.min(P.capa || P.qi, (P.qi || 0) + 2); }
+    else { tell('위중한 내상을 안고 기를 억지로 돌렸다. 막힌 혈 앞에서 기운이 되돌아쳤다.', 'ng'); if (!I().crippleByQi(P, '내상을 안고 무리한 운기')) { w.left += 6; w.total += 6; tell('피를 한 사발 토하고 쓰러졌다. 반년은 더 누워야 한다.', 'ng'); } }
   } });
   const m = mainArt(P);
-  if (m && ok1('train')) out.push({ n: '다친 몸으로 수련을 잇는다', hint: '수련은 이어지지만 덧날 수 있다', go: function* () {
-    mark('train'); m.sung = Math.min(artMax(m.def), m.sung + artMax(m.def) / 30);
-    if (P.R() < 0.5) { w.left += 3; w.total += 3; say(P, `「${m.def.n}」의 초식을 붙들고 버텼다. ${J(what, '이가')} 덧나 석 달이 더 걸린다.`, 'ng', P.month); }
-    else say(P, `성한 쪽 몸만 써서 「${m.def.n}」의 초식을 되새겼다. 손이 굳지는 않았다.`, 'ok', P.month);
+  if (m && ok1('train')) out.push({ n: '다친 몸으로 수련을 잇는다', hint: '어떻게 될지 모른다. 더디거나, 상처가 벌어지거나, 뜻밖에 트이기도 한다', go: function* () {
+    // 2026-12-04: 결과는 life.js woundedTrainRoll이 고른다(벌어짐·헛수고·더딤·조금·안 다친 듯·막힌 곳이 뚫림)
+    mark('train'); const r = I().woundedTrainRoll(P, w, m); if (!P.alive) return;
+    m.sung = Math.min(artMax(m.def), m.sung + artMax(m.def) / 30 * r.mul);
   } });
   const fr = relPeople(P, ['벗', '의형제', '정인', '스승', '제자']).filter(b => b.alive && b.bond >= 20 && !b.captive)[0];
   if (fr && w.lv >= 2 && ok1('visit')) out.push({ n: `${LIFE.kinWord(P, fr)} ${fr.name + '에게'} 기별을 넣는다`, hint: '앓는 소식을 알린다', go: function* () {
-    mark('visit'); fr.bond += 8; fr.met = P.year;
-    treatWound(P, 0.8, fresh(P, 'visitT', ['{a} 약재를 한 짐 지고 찾아왔다. 머리맡에 앉아 밤새 말동무를 해 주었다.', '{a} 먼 길을 달려왔다. "꼴이 이게 뭐냐" 하며 웃었지만 눈가가 붉었다.', '{n}에게서 답장과 함께 귀한 금창약 한 병이 왔다.', '{a} 사흘을 머물며 죽을 쑤고 약을 달였다. 떠나는 날 아무 말 없이 어깨만 두드렸다.', '{a} 아는 의원을 데리고 왔다. 의원이 상처를 다시 꿰매는 동안 손을 꽉 잡아 주었다.', '{n}의 편지가 왔다. "다 나으면 술 한잔하자. 그때까지 죽지 마라." 짧은 글에 웃음이 났다.', '{a} 문을 열자마자 혀를 찼다. "또냐." 그래도 밤마다 상처를 갈아 주었다.', '{a} 고향에서 담근 약술 한 병을 들고 왔다. 먹지는 말고 상처에 바르라 했다.']).replace('{a}', J(fr.name, '이가')).replace('{n}', fr.name)); /* 틀로 거른다: 사람이 달라도 같은 장면이 되풀이되지 않게 */
+    mark('visit'); fr.met = P.year;
+    // 2026-12-04: 찾아와 돌봄 / 약만 보냄 / 답장만 옴 / 소식이 없음 / 아는 명의를 데려옴
+    const vk = roll([['come', 0.4 + Math.min(0.2, fr.bond / 500)], ['letter', 0.25], ['none', 0.15], ['doc', big ? 0.12 : 0.05]]);
+    if (vk === 'none') { tell(`${fr.name}에게서 끝내 답이 없었다. 기별이 닿지 않았는지, 바쁜 것인지 알 수 없었다.`, 'muted'); return; }
+    fr.bond += 8;
+    if (vk === 'letter') { tell(`${fr.name}의 답장이 왔다. ${pk2(P, ['"다 나으면 술 한잔하자. 그때까지 죽지 마라."', '"지금은 갈 수가 없다. 미안하다. 몸조심해라."', '"또 다쳤냐. 네 몸은 네가 아껴라."'])} 짧은 글에 마음이 조금 놓였다.`, 'bond'); return; }
+    if (vk === 'doc') { treatWound(P, 0.45, `${J(fr.name, '이가')} 아는 이름난 의원을 모시고 왔다. 의원이 상처를 다시 손보는 동안 ${J(fr.name, '이가')} 곁을 지켰다.`); return; }
+    treatWound(P, 0.75, fresh(P, 'visitT', ['{a} 약재를 한 짐 지고 찾아왔다. 머리맡에 앉아 밤새 말동무를 해 주었다.', '{a} 먼 길을 달려왔다. "꼴이 이게 뭐냐" 하며 웃었지만 눈가가 붉었다.', '{n}에게서 답장과 함께 귀한 금창약 한 병이 왔다.', '{a} 사흘을 머물며 죽을 쑤고 약을 달였다. 떠나는 날 아무 말 없이 어깨만 두드렸다.', '{a} 아는 의원을 데리고 왔다. 의원이 상처를 다시 꿰매는 동안 손을 꽉 잡아 주었다.', '{n}의 편지가 왔다. "다 나으면 술 한잔하자. 그때까지 죽지 마라." 짧은 글에 웃음이 났다.', '{a} 문을 열자마자 혀를 찼다. "또냐." 그래도 밤마다 상처를 갈아 주었다.', '{a} 고향에서 담근 약술 한 병을 들고 왔다. 먹지는 말고 상처에 바르라 했다.']).replace('{a}', J(fr.name, '이가')).replace('{n}', fr.name)); /* 틀로 거른다: 사람이 달라도 같은 장면이 되풀이되지 않게 */
   } });
   return out;
 };
@@ -97,7 +150,7 @@ E.woundYear = function* (P) {
   const r = P.R();
   if (r < 0.35 && P.member && !['고용', '객경'].includes(P.member.kind) && ['sect', 'clan'].includes((I().facDef(P.member.fid) || {}).lad)) { say(P, fresh(P, 'wmem', ['누워 있는 동안 사형제들이 번갈아 약을 달여 왔다.', '사문 어른이 사람을 보내 몸을 먼저 돌보라 일렀다. 맡은 일은 다른 제자가 대신한다.', '앓아누운 사이 사문의 소식이 한 박자씩 늦게 닿았다.']), 'muted', P.month); return; }
   // 다친 틈을 노리는 자는 나에게 앙심을 품은 사람이어야 한다(2026-12-02). 원한이 없으면 아무도 찾아오지 않는다
-  const grudge = r < 0.6 && P.realm <= 3 ? I().relPeople(P, ['원수', '맞수']).find(b => b.alive && !b.captive) : null;
+  const grudge = r < 0.6 && P.realm <= 3 ? I().relPeople(P, ['원수', '맞수']).find(b => b.alive && !b.captive && !/노파|노인|할머니|할아버지|아낙|과부|어미|아비|농부|소작농|점원|하녀|약재상|부탁한|딸을 찾는|아들을 찾는|서생|선비|훈장/.test(b.role || '')) : null;
   if (grudge) {
     const n = grudge, fd = n.feud;
     say(P, `${fd && fd.t ? `「${fd.t}」 일로 앙심을 품은 ` : ''}${J(n.name, '이가')} 내가 누워 있다는 말을 들었다. 사흘 뒤 밤, 묵는 곳 담 너머로 그의 목소리가 들렸다. "몸은 좀 어떠냐."`, 'ng', P.month);
@@ -380,12 +433,14 @@ E.factionYear = function* (P) {
     const ally = friendOf(P, f); if (!ally) return;
     s.allyF = { id: ally.id, until: P.year + 3 };
     say(P, fresh(P, 'ally', [`${J(f.n, '과와')} ${J(ally.n, '이가')} 해마다 제자들끼리 교류 비무를 하기로 약조했다.`, `${ally.n}의 장로가 ${J(f.n, '을를')} 찾아와 사흘을 머물렀다. 두 문의 사이가 가까워졌다.`, `${J(ally.n, '이가')} ${f.n}에 혼담을 넣었다는 말이 돈다.`]), 'world', P.month);
-  } else if (f.t === '정' && P.realm >= 1 && P.age >= 15) {
-    // 사파·마도가 사문을 친다: 폐관이든 부상이든 사문에 있으면 피할 수 없다
-    const foe = foeOf(P, f); if (!foe || foe.t === '정') return;
-    const n = makeNpc(P, `${foe.n}의 습격대`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
-    say(P, `${J(foe.n, '이가')} 밤을 틈타 ${f.n}의 외원을 덮쳤다. 잠자던 제자들이 칼을 찾아 뛰쳐나왔다.`, 'big', P.month);
-    const x = yield* fightAsk(P, n, '사문 습격', { forced: true });
+  } else if (P.age >= 15) {
+    // 적대 세력이 사문을 친다: 폐관이든 부상이든 사문에 있으면 피할 수 없다. 정파는 사파·마도의 습격을, 사파·마도는 정파의 토벌을 받는다.
+    // 목숨이 걸린 싸움이다(2026-12-04 사용자: 사문에서 잘 살다가 마교가 쳐들어와 죽을 수 있어야 한다)
+    const foe = foeOf(P, f); if (!foe || foe.t === f.t) return;
+    const purge = foe.t === '정';
+    const n = makeNpc(P, purge ? `${foe.n}의 토벌대` : `${foe.n}의 습격대`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
+    say(P, purge ? `${J(foe.n, '이가')} 토벌을 내걸고 ${f.n}의 근거지를 에워쌌다. 새벽 안개 속에서 화살이 먼저 날아들었다.` : `${J(foe.n, '이가')} 밤을 틈타 ${f.n}의 외원을 덮쳤다. 잠자던 제자들이 칼을 찾아 뛰쳐나왔다.`, 'big', P.month);
+    const x = yield* fightAsk(P, n, purge ? '토벌' : '사문 습격', { forced: true, lethal: true });
     if (P.alive && x.win) { P.merit += 15; addFame(P, 120); say(P, '외원 담장 아래에서 습격자를 막아 냈다.', 'ok', P.month); }
   }
 };
@@ -423,7 +478,7 @@ E.bondYear = function* (P) {
   if (r === '벗') {
     const x = P.R();
     if (x < 0.35) { const fs = G.FACTIONS.filter(f => ['sect', 'clan', 'escort', 'beggar'].includes(f.lad) && G.PLACES2[f.at]); const f = fs.length ? pk2(P, fs) : null; if (f) { b.org = f.n; b.home = f.at; } say(P, f ? `벗 ${J(b.name, '이가')} ${f.n + '에'} 들었다는 편지가 왔다. ${atText({ place: f.at })}에 오거든 찾으라 한다.` : `벗 ${J(b.name, '이가')} 먼 길을 떠난다며 작별 인사를 왔다.`, 'bond', P.month); b.bond += 5; return; }
-    if (x < 0.7 && P.age >= 14 && P.realm <= 3 && I().stageOf(P.fame) < 2) { // 품삯 받으러 같이 가는 일은 이름 없는 시절의 일이다
+    if (x < 0.7 && P.age >= 14 && P.realm <= 3 && I().stageOf(P.fame) < 2 && (b.realm || 0) <= 2 && !/수장|장문|가주|장로|두목|분타주|채주|대협/.test(b.role || '')) { // 세력 수장 벗은 떼인 품삯을 들고 오지 않는다 // 품삯 받으러 같이 가는 일은 이름 없는 시절의 일이다
       const text = `벗 ${J(b.name, '이가')} 찾아왔다. 이웃 고을 장사치가 품삯을 떼먹었다며 같이 가 달라 한다.`, opts = [['같이 간다', '싸움이 날 수도 있다'], ['말로 달랜다', '']];
       const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '벗의 청', text, who: b, month: P.month, options: opts };
       say(P, text, 'bond', P.month); say(P, `▸ ${opts[ch][0]}`, 'pick', P.month);

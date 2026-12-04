@@ -188,7 +188,7 @@ function render(a, reg) {
 }
 
 // ---------- 어미 읽기: 마지막 낱말 → {바탕, 갈래, 말투} ----------
-const restoreL = s => (LSTEM.has(setT(s, T_L)) ? setT(s, T_L) : s);
+const restoreL = s => (!Tof(s) && LSTEM.has(setT(s, T_L)) ? setT(s, T_L) : s); // 받침 있는 줄기(먹·않)는 ㄹ 탈락이 아니다(2026-12-04 QA: 먹느냐→머오)
 function deInf(x) {
   if (!x) return null;
   if (HINV[x.slice(-2)]) return x.slice(0, -2) + HINV[x.slice(-2)];
@@ -250,6 +250,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.+?)십시오$/))) return /^마$/.test(m[1]) || /\s마$/.test(m[1]) ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)시지요$/))) return /(^|\s)마$/.test(m[1]) || m[1] === '마' ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)세요$/))) return m[1] === '마' ? A('말', 'imp', 'haeyo', true, { neg: true }) : A(euStrip(m[1], 1), q ? 'q' : 'imp', 'haeyo', true, q ? { hon: 1 } : {});
+  if ((m = w.match(/^(.+?)시오$/)) && q && m[1] !== '마') { const b = euStrip(m[1], 1); if (b) return A(restoreL(b), 'q', 'hao', true); } // '아시오?'는 묻는 말이다(2026-12-04 UI QA: 알아라?)
   if ((m = w.match(/^(.+?)시오$/))) return m[1] === '마' ? A('말', 'imp', 'hao', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hao', true);
   if (w === '마오') return A('말', 'imp', 'hao', true, { neg: true });
   if ((m = w.match(/^(.+)읍시다$/))) return A(m[1], 'prop', 'hao', true);
@@ -267,6 +268,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.+)(지요|죠)$/))) return A(m[1], 'soft', 'haeyo', false);
   if (/(다며|라며|다면서|라면서|야지)$/.test(w)) return { raw: w, mood: 'tail', reg: 'hae', stem: w };
   if ((m = w.match(/^(.+?)(을|ㄹ)?게요$/))) { const p = m[1]; if (Tof(p) === T_L) return A(m[2] ? p : (LSTEM.has(p) ? p : setT(p, 0)), 'prom', 'haeyo', true); if (m[2] === '을') return A(p, 'prom', 'haeyo', true); }
+  if (q && (m = w.match(/^(.+)게$/)) && !/(을|ㄹ)$/.test(m[1]) && Tof(m[1]) !== T_L && !/[렇떻]$/.test(m[1])) return A(m[1], 'q', 'hage', !isAdj(m[1])); // '뭐 하게?'는 묻는 말이다(2026-12-04 UI QA: 뭐 해라?)
   if ((m = w.match(/^(.+)게$/)) && !/(을|ㄹ)$/.test(m[1]) && Tof(m[1]) !== T_L && !isAdj(m[1]) && !/(렇|떻|같|없|있|싶|쉽|어렵|롭|럽|하)$/.test(m[1]) || w === '하게') { if (m || w === '하게') return A(w === '하게' ? '하' : m[1], 'imp', 'hage', true); }
   if ((m = w.match(/^(.+?)(을)?게$/)) && (m[2] || Tof(m[1]) === T_L) && !/[렇]게$/.test(w)) { const p = m[1]; return A(m[2] ? p : (LSTEM.has(p) ? p : setT(p, 0)), 'prom', 'hae', true); }
   if ((m = w.match(/^(.+)잖(아요|아|소|습니까)$/))) return A(m[1], 'jana', { 아요: 'haeyo', 아: 'hae', 소: 'hao', 습니까: 'hapsyo' }[m[2]], false);
@@ -277,7 +279,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.*하)오$/))) return A(m[1], q ? 'q' : 'decl', 'hao', actOf(m[1]));
   if ((m = w.match(/^(.+)오$/)) && Tof(m[1]) === 0 && !/이$/.test(m[1]) && !/^(어서|그러|이리|저리)$/.test(m[1])) return A(restoreL(m[1]), q ? 'q' : 'decl', 'hao', !isAdj(m[1]));
   // 하게(네)
-  if ((m = w.match(/^(.+)네$/)) && !/(언니|누|오라버|어르|이)$/.test(m[1])) return A(m[1], 'ne', 'hae', false);
+  if ((m = w.match(/^(.+)네$/)) && !/(언니|누|오라버|어르|이)$/.test(m[1]) && m[1] !== '자' /* 부르는 말 '자네'(2026-12-04 UI QA: 자군요) */) return A(m[1], 'ne', 'hae', false);
   if ((m = w.match(/^(.+)(는|은)가$/)) && q) return A(m[2] === '는' ? restoreL(m[1]) : m[1], 'q', 'hage', m[2] === '는');
   // 해라
   if ((m = w.match(/^(.+)는다$/))) return A(m[1], 'decl', 'haera', true);
@@ -292,7 +294,7 @@ function parse(w, q) {
   if (w === '마라' || /지마라$/.test(w)) return A('말', 'imp', 'haera', true, { neg: true });
   if ((m = w.match(/^(.+)라$/)) && !/이$/.test(m[1])) { const st = deInf(m[1]); if (st) return A(st, 'imp', 'haera', true); }
   if ((m = w.match(/^(.+)자$/)) && !NOUN_END.test(w)) return A(m[1], 'prop', 'haera', true);
-  if ((m = w.match(/^(.+?)(으)?마$/)) && !/^(아|이|어)$/.test(m[1])) return A(m[1], 'prom', 'haera', true);
+  if ((m = w.match(/^(.+?)(으)?마$/)) && !/^[…·.,"'\s]*(아|이|어|엄|아줌|할|치|장|고구|설|잠|파|마|부디|제발|애|녀)$/.test(m[1])) /* '엄마,'·'설마'는 '하마'가 아니다(2026-12-04 QA: '엄을게요') */ return A(m[1], 'prom', 'haera', true);
   if ((m = w.match(/^(.+)지$/)) && !/(가|버|바|처|아버|할아버)$/.test(m[1]) && !NOUN_END.test(w)) return A(m[1], 'soft', 'hae', false);
   if ((m = w.match(/^(.+)다$/))) {
     const p = m[1];
@@ -303,11 +305,11 @@ function parse(w, q) {
   if ((m = w.match(/^(.+(까|나|가|데|래|대|고|든|며|서|다고|라고|자고|냐고|면|잖|야지|거든))요$/))) return { raw: m[1], mood: 'tail', reg: 'haeyo', stem: m[1] };
   if (/까$/.test(w) && w.length >= 2 && (Tof(w.slice(0, -1)) === T_L || /을까$/.test(w))) return { raw: w, mood: 'tail', reg: 'hae', stem: w };
   // 해요(아요·어요·해요) / 하오(이름씨+요)
-  if ((m = w.match(/^(.+)요$/))) { const st = deInf(m[1]); if (st) return A(st, q ? 'q' : 'decl', 'haeyo', !isAdj(st) && Tof(st) !== T_SS); return null; }
+  if ((m = w.match(/^(.+)요$/))) { const st = m[1] === '물어' ? '묻' : deInf(m[1]); if (st) return A(st, q ? 'q' : 'decl', 'haeyo', !isAdj(st) && Tof(st) !== T_SS); return null; }
   // 해(아·어)
   if (w.length < 2 && !/^(해|가|와|봐|줘|돼|써|서|사|놔|둬|자|타|떠|꺼)$/.test(w) || /^(뭐|왜|아니|그래도|정말|진짜|아마|글쎄|어디|여기|저기|거기|아직|벌써|이제|다시|또|좀|자|저|어|아|오|응|예|네|흥|허|하|쯧|에이|이야)$/.test(w)) return null;
   if (/(다며|라며|냐며|자며|으며|면서|면|고|서|니|며|도)$/.test(w) && w.length >= 2 && !/^(서|도)$/.test(w)) return null;
-  const st = deInf(w);
+  const st = w === '물어' ? '묻' : deInf(w); // '물어'는 묻다(ㄷ 불규칙)로 읽는다(2026-12-04 QA: 왜 그런 걸 물어→무오)
   if (st && st !== w) return A(st, q ? 'q' : 'decl', 'hae', !isAdj(st) && Tof(st) !== T_SS, { bare: 1 });
   if (st && /[아어]$/.test(w)) return A(st, q ? 'q' : 'decl', 'hae', !isAdj(st), { bare: 1 });
   return null;
@@ -324,6 +326,8 @@ function pron(s, reg, o) {
   const J = I().J;
   const P2 = /(^|[\s"'(…,])(너|네|당신|그쪽|자네|그대|형씨|넌|널)(이랑|하고|과|께|는|가|를|도|한테|에게|랑|와|의|만|보다|처럼|부터|까지|이|을|은)?(?=[\s.,?!…~]|$)/g;
   const src = s, rest = (off, all) => src.slice(off + all.length, off + all.length + 3);
+  // 높임말인데 부를 말이 없으면 맨 '너'·'자네'(조사 없이 부르는 말)는 뺀다(2026-12-04 UI QA: 너 또 여기 계세요?·자네, 날짜를)
+  if (!you && POLITE.has(reg)) s = s.replace(/(^|["'(…]⁠?)(너|자네|당신)(,\s*|\s+)(?=[가-힣])/g, '$1');
   s = s.replace(P2, (all, a, p, j, off) => {
     if (!you) return all;
     if (/^(너|네|넌|널)$/.test(p) && (you === '너' || you === '네놈')) return all;
@@ -378,7 +382,7 @@ function fixSentence(sen, reg, o) {
   }
   // 맨 낱말(해체 아·어)은 뜻이 시킴인지 말함인지 모호하다: 나·내가가 없고 지난 일이 아니면 시킴
   if (a.bare && a.mood === 'decl' && a.act && o.impGuess !== false && Tof(a.stem) !== T_SS && (/!$/.test(punc) || /(줘|봐|와|둬|줘라|놔|먹어|앉아|일어나|기다려|가져와|말해|비켜|덤벼|꺼져|들어와|나와|따라와)$/.test(word)) && !/(^|\s)(내가|난)\s/.test(' ' + head)) a = Object.assign({}, a, { mood: 'imp' });
-  if (o.hon && POLITE.has(reg) && !POLITE.has(a.reg) && (a.mood === 'q') && !a.cop && !/(^|\s)(나|내|저|제|우리|저희)[가는도를의]?\s/.test(' ' + head + ' ') && !/(여쭈|여쭤|드리|드려|뵙|뵈|모시|모셔|올리|올려|도 되|도 될)/.test(head + word)) a = honor(a);
+  if (o.hon && POLITE.has(reg) && !POLITE.has(a.reg) && (a.mood === 'q') && !a.cop && !/(^|\s)(나|내|저|제|우리|저희)[가는도를의]?\s/.test(' ' + head + ' ') && !/(여쭈|여쭤|드리|드려|뵙|뵈|모시|모셔|올리|올려|도 되|도 될)/.test(head + word)) a = a.stem === '있' && !/(여기|거기|저기|어디|안에|댁|집에|곁에|방에|자리에|안녕)/.test(head) ? Object.assign({}, a, { stem: '있으시', hon: 1, act: false }) /* '말한 적 있나'는 계십니까가 아니다(2026-12-04 UI QA) */ : honor(a);
   if (!POLITE.has(reg) && reg !== 'hao') a = plainStem(a);
   const out = render(a, reg);
   if (!out) return sen;
@@ -421,6 +425,7 @@ const GISAENG = /기녀|기루의 언니|기생/;
 const ENVOY = /사절|사자$|혼약서를 가져온|전령|집사|총관의 심부름|가솔/;
 const BEG = /거지|걸개|비렁뱅이|개방/;
 const HEAL = /의원|약방|신의|의녀|의승|약초꾼|약을 다루는/;
+const SOVEREIGN = /(황제|황후|태후|천자|황태자|친왕|왕야)(?!의)/; // 「황제의 밀사」 같은 심부름꾼은 아니다
 const OFFICIAL = /포졸|포두|관병|관군|포쾌|순라|백호|천호|관리|탐관|현령|지현|관아|금의위|동창|무관|장수/;
 const HOSTILE = /사냥개|흑점|습격자|우두머리|빚쟁이|고리대|사채|산적|도적|흉적|자객|첩자|불한당|패거리|왈패|건달|수적|마적|살수|추격|추살|사냥꾼(?!의)|녹림의 흉적|흑도 방회 졸개|인신매매|습격|복면|마두|마교 쪽|표적|원수|칼을 노리는|앞길을 막는|도굴꾼|소매치기|수배|현상/;
 const HEADR = /장문인|문주|방주|교주|련주|맹주|가주|채주|궁주|곡주|성주|국주|관주|총표두|회주|두령|두목|분타주|세력 수장|촌장|막주|살주|수뇌|천하제일인/;
@@ -507,6 +512,8 @@ SP.rel = function (P, n, ctx) {
   const enemy = rels.includes('원수') && (bond < 0 || (n.cut && n.cut.m === 'hostile'));
   const hostile = HOSTILE.test(role) || enemy || rels.includes('습격자') || (n.cut && n.cut.m === 'hostile') || bond <= -40;
   const fight = /^(foe|after|grudge)$/.test(ctx || '');
+  // 지존(황제·황후·태후·황태자·친왕)은 누구에게나 내려 말한다. 사건 글의 "너는 … 있거라"가 "그쪽은 … 계시오"로 바뀌던 일(2026-12-04 생업 세션 보고)
+  if (SOVEREIGN.test(role)) return R('haera', 'sovereign', { you: '너' });
   // 0. 등을 돌린 사이: 옛 스승·제자·동문이라도 원수가 되면 하대한다
   if (enemy) return R(kidMe || d >= 15 ? 'haera' : gap <= -2 ? 'hao' : 'haera', 'foe', { you: '너' });
   // 1. 사승
@@ -612,11 +619,12 @@ function voice(P, n, s, r, ctx) {
   if (v.flat) s = s.replace(/!/g, '.');
   if (v.bang && (calm || spar) && x < 0.5 && /[^?]\.$/.test(s) && !/…\.$/.test(s)) s = s.replace(/\.$/, '!');
   if (v.stut && x < 0.55 && !/^[가-힣], /.test(s)) s = stutter(s);
-  const lead = calm && v.lead && v.lead.length && x < 0.2 && !/^(…|흠|그래|좋아|하하|오호|어라|아이고|아니|이야|자,|음)/.test(s) ? v.lead[Math.floor(P.R() * v.lead.length)] : '';
+  const lead = calm && v.lead && v.lead.length && x < 0.2 && !/^(…|흠|그래|좋아|하하|오호|어라|아이고|아니|이야|자,|음|어이|이봐|저기|야,|어,|오,|허)/.test(s) ? v.lead[Math.floor(P.R() * v.lead.length)] : '';
   if (lead) return (lead === '…' ? '…' : fit(lead, reg, {}) + ' ') + s;
   const tails = (calm ? v.greet : spar ? v.spar : null) || [];
   const ok = tails.filter(([, up]) => (!up || !r.humble) && !(up === 2 && P.age < 20));
-  if (ok.length && x > 0.84) s = s + ' ' + fit(ok[Math.floor(P.R() * ok.length)][0], reg, { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble });
+  // 이미 두 마디 넘게 말했으면 말버릇 꼬리를 덧붙이지 않는다(2026-12-04 QA: '끝까지 간다'가 한 대사에 두 번)
+  if (ok.length && x > 0.84 && (s.match(/[.?!…]+/g) || []).length < 2) s = s + ' ' + fit(ok[Math.floor(P.R() * ok.length)][0], reg, { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble });
   return s;
 }
 SP.voice = voice;
@@ -654,7 +662,8 @@ SP.line = function (P, n, line, opts = {}) {
 // 글 안의 따옴표 대사를 모두 그 사람의 말로(그 글의 따옴표가 모두 n의 말일 때만 쓴다)
 SP.text = function (P, n, text, opts = {}) {
   if (!text || !n || !P || typeof text !== 'string' || !/"/.test(text)) return text;
-  return text.replace(/"([^"]+)"/g, (a, q) => `"${SP.line(P, n, q, opts)}"`);
+  // 태그 속성(class="sense")의 따옴표는 대사가 아니다
+  return text.replace(/(=?)"([^"]+)"/g, (a, eq, q) => eq ? a : `"${SP.line(P, n, q, opts)}"`);
 };
 // 짝 대사([하오, 해라])에서 그 사이에 가까운 쪽을 고른다
 SP.pair = function (P, n, pair) { const r = SP.rel(P, n); return Array.isArray(pair) ? (familyOf(r.reg) === 'plain' || r.reg === 'hage' ? pair[1] : pair[0]) : pair; };
@@ -670,7 +679,7 @@ SP.relMe = function (P, n) {
     spouseF: P.age >= 28 ? 'hao' : 'hae', spouseM: 'haeyo', loverF: 'hae', loverM: 'haeyo', man: 'hae', swornO: 'hapsyo', sworn: 'hae', kidpal: 'hae', kid: 'hae', tokid: 'haeyo',
     serve: P.age < 15 ? 'haeyo' : 'hao', gisaeng: P.age < 15 ? 'haeyo' : 'hao', sectUp: 'hapsyo', sect: d >= 10 ? 'hae' : 'hae', mate: Math.abs(d) <= 10 ? 'hae' : d > 0 ? 'haeyo' : 'hae',
     rival: 'hae', foe: 'haera', foeWary: 'hao', friend: 'hae', friendO: 'haeyo', friendY: 'hae', official: 'hao', healer: d >= 20 ? 'hapsyo' : 'hao',
-    toElder: 'hage', toFamous: 'hao', toMaster: 'hao', elder: 'hapsyo', junior: 'hao', highElder: 'hapsyo', peerSoft: 'hao', peerCasual: 'hao', peer: 'hao' };
+    sovereign: 'hapsyo', toElder: 'hage', toFamous: 'hao', toMaster: 'hao', elder: 'hapsyo', junior: 'hao', highElder: 'hapsyo', peerSoft: 'hao', peerCasual: 'hao', peer: 'hao' };
   const reg = M[r.kind] || 'hao';
   return { reg, humble: reg === 'hapsyo' || reg === 'haeyo', hon: reg === 'hapsyo' || reg === 'haeyo', you: reg === 'hage' ? '자네' : reg === 'hao' ? '그쪽' : '너' };
 };
@@ -717,6 +726,7 @@ SP.event = function (P, n, text, opts = {}) {
     let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before) || whoAfter(P, n, text.slice(m.index + m[0].length));
     if (!w && opts.strict === false && prevWho) w = prevWho;
     let q = m[1];
+    if (text[m.index - 1] === '=') continue; // 태그 속성의 따옴표
     if (q[0] === SP.MARK) { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = ''; continue; }
     if (w === 'n') q = SP.line(P, n, q, { ctx: opts.ctx || 'event', voice: false });
     else if (!w && LIFE.LINEBOOK && LIFE.LINEBOOK[SP.lkey(q)]) q = SP.MARK + SP.vary(P, null, q, 'plain');
@@ -730,6 +740,7 @@ SP.addrOf = function (P, n) {
   const rels = n.rels || [], role = n.role || '', f = n.sex === 'f', na = n.age || 30;
   if (rels.includes('스승') || rels.includes('옛 스승')) return '사부님';
   if (rels.includes('아버지')) return '아버지'; if (rels.includes('어머니')) return '어머니';
+  if (/황제|천자/.test(role)) return '폐하'; if (/황후|태후/.test(role)) return '마마';
   if (/장문인/.test(role)) return '장문인'; if (/장로/.test(role)) return '장로님'; if (/당주/.test(role)) return '당주님'; if (/교두/.test(role)) return '교두님';
   if (rels.includes('사형') || /사형/.test(role)) return '사형'; if (rels.includes('사저') || /사저/.test(role)) return '사저';
   if (P.age < 15) return na >= 55 ? (f ? '할머니' : '할아버지') : na < 28 ? (f ? (P.sex === 'f' ? '언니' : '누나') : (P.sex === 'f' ? '오라버니' : '형')) : (f ? '아주머니' : '아저씨');

@@ -24,7 +24,7 @@ function regOf(P, n) {
   if (P.age < 15) return BAD.test(role) ? 'bad' : 'tokid';
   if (rel.some(r => ['벗', '의형제', '정인', '배우자'].includes(r)) && Math.abs(age - P.age) < 12) return 'close';
   if (IN.test(role) || rel.some(r => ['사형', '사저', '사제', '사매'].includes(r))) return age > P.age ? 'senior' : 'close';
-  if (/앙금|원수|원한/.test(role) || rel.some(r => ['원수', '맞수'].includes(r))) return 'grudge';
+  if ((/앙금|원수|원한/.test(role) && !/의 (옛 )?원수/.test(role)) || rel.some(r => ['원수', '맞수'].includes(r))) return 'grudge';
   if (LOW.test(role)) return 'low';
   if (BAD.test(role)) return 'bad';
   if (age - P.age >= 25) return 'elder';
@@ -96,9 +96,9 @@ function modClause(P, n, kind, plain) {
   } else if (kind === 'spar') {
     if (gap >= 2) out.push(['몇 수 받아 주겠소. 마음껏 오시오.', '몇 수 받아 주마. 마음껏 와라.']);
     else if (gap <= -2) out.push(['한 수 지도를 청하오.', '한 수 배운다.']);
-    else if (gap === 0) out.push(['비슷한 경지끼리군. 재밌겠소.', '비슷한 경지끼리네. 재밌겠다.']);
+    else if (gap === 0) out.push(['솜씨가 엇비슷하겠군. 볼만하겠소.', '솜씨가 엇비슷하겠네. 재밌겠다.']);
   }
-  if (kind === 'foe' || kind === 'grudge') { /* 칼을 겨눈 자리에서 얼굴 품평은 하지 않는다 */ }
+  if (kind === 'foe' || kind === 'grudge' || kind === 'spar') { /* 칼을 겨눈 자리(비무 포함)에서 얼굴 품평은 하지 않는다(2026-12-04 QA: '삼 할만 쓰겠소. 풍채가 훤하구려') */ }
   else if (look >= 80) out.push(tone === 'proud' || tone === 'tease' ? ['얼굴만 반반한 줄 알았더니.', '얼굴값은 하는지 보자.'] : ['풍채가 훤하구려.', '인물이 훤하네.']);
   else if (look <= 35) out.push(tone === 'warm' ? ['겉보다 눈빛이 맑구려.', '눈빛은 살아 있네.'] : ['꼴은 그래도 눈빛은 살아 있군.', '생긴 건 그래도 눈빛은 있네.']);
   if (P.member && n.fid === P.member.fid && kind === 'spar') out.push(['같은 문하끼리 봐주기는 없소.', '같은 문하끼리 봐주기 없다.']);
@@ -132,7 +132,9 @@ LIFE.talk = function (P, n, kind = 'greet') {
   if (!n || !n.name) return '';
   const reg = regOf(P, n), m = mem(n);
   const k2 = kind === 'foe' && reg === 'grudge' ? 'grudge' : kind;
-  const pool = (kind === 'spar' ? SPAR : kind === 'foe' ? FOE : GREET)[reg] || GREET.peer;
+  // 쫓기는 흉적은 강도처럼 '내놓으면 살려 주마' 하지 않는다(2026-12-04 QA: 현상금 사냥에서 흉적이 강도 말)
+  const hunted = kind === 'foe' && reg === 'bad' && /수배|쫓기는|현상/.test(n.role || '');
+  const pool = hunted ? ['여기까지 쫓아왔구나.', '현상금에 눈이 멀었구나. 살아서는 못 돌아간다.', '쫓는 놈이 하나뿐이냐.'] : (kind === 'spar' ? SPAR : kind === 'foe' ? FOE : GREET)[reg] || GREET.peer;
   const plain = plainOf(P, n, reg), kidish = /^kid/.test(reg) || reg === 'tokid';
   const parts = [];
   const again = kidish ? '' : againClause(P, n, k2, plain);
