@@ -1,5 +1,18 @@
 # 인수인계 — 강호 천만 분의 일
 
+## 2026-12-04 휩쓸리는 큰 사건과 그 연쇄 (28단계)
+
+사용자 요구: 내가 주연이든 멀리 사는 사람이든 휩쓸릴 수밖에 없는 큰 사건(정마·정사마 전쟁, 세가·흑도 전쟁, 내분, 암약, 산적·마도 습격)과 작은 것(객잔 난투, 부서진 집)이 있어야 한다. 아주 오지가 아니면 지역 특성을 살린다. 이어서: 대전 → 쑥대밭 → 원한 → 신흥 세력(구무림·신무림) → 갈등 → 몰락·멸문으로 자연스럽게 이어지고, 플레이어가 끼어들 수 있고, 흐름이 읽히고, 장로·후기지수·백대고수와 이어져야 한다.
+
+- 설계·측정: `docs/p28-tide.md`. 코드: `data/regionfx.js`(`G.REGION_FX` 지역 24곳의 오지 정도·교통량·가까운 전선·교역로·피란처·도적, `G.PLACE_FX` 지명 종류 배율), `engine/tide.js`(`LIFE.TIDE`), `engine/tide_chain.js`(`LIFE.TCH`). index.html에서 regions.js 다음, grudge.js 다음에 로드.
+- life.js 연결: `year()`에서 `localCrisis` 바로 뒤 `LIFE.TIDE.year(P)`(폐관·연계 이야기 중에도 강한 전선은 끼어든다). `LIFE._in`에 `loseFamily, presentFamily, capture, senseScene, localRaiders`를 더했다.
+- 전선: 시대 대전(정마대전·혈겁·전란), 세계의 전쟁 쌍(정마·정사·사마·세가·흑도·암투·신구 갈등·정사마 혼전), 내분(후계분쟁·분열·응집 30 미만), 암약(가장 가까운 암중 세력 하나, 실종 → 독살·방화 → 정체), 고을 패권(근처 흑도·세가 둘이 2~4년 다툼).
+- 휩쓸림 세기 E = 무게 × 가까움 × (1 − 오지) × 지명 배율 × (1 + 지역 전선). 1단계 먼 여파(피란민·끊긴 길·모병/징발), 2단계(보호비·편 고르기·패잔병·피란), 3단계(고을 전장·약탈/마도 습격·주인이 바뀐 고을). 처지(아이·평민·무인·한쪽 편)마다 선택지가 다르다.
+- 객잔 난투 5갈래(취한 무인·세가 공자의 행패·한 객잔의 정과 사·젓가락 한 짝·빚쟁이), 숙수면 내 가게가 부서진다. 부서진 집 `P.tide.ruin`(기존 `P.house`는 집안 살림이라 따로 둔다)과 이듬해 수리.
+- 연쇄: `P.tide.saga` 고리마다 원인을 기억해 "흐름 A(연도) → B → C"로 보여 준다. 쑥대밭 여파, 신흥 세력 개파(`WORLDSIM.addFaction`), 신구 갈등(세계 시뮬레이션에 실제 전쟁으로 건다), 멸문·봉문 여파, 살아남은 후기지수와 복수. `P.tide.cast`가 세력별 장문인·장로·후기지수·백대고수를 한 생 안에서 같은 사람으로 유지한다.
+- 측정: `node tools/audit_tide.js 120`. 확인: check_startup·check_story·check_coherence·check_flow·check_fit_events·check_family_economy 통과, 로컬 브라우저 스모크(콘솔 오류 0).
+- 남은 일: 연쇄 흐름을 모아 보는 화면(지금은 기록 줄에만 나온다. `LIFE.TCH.chronicle(P)`가 흐름 목록을 돌려준다), 신흥 세력에 정식 입문(생성 세력은 `G.FACTIONS`에 없어 `facDef`가 비므로 지금은 「힘을 보탠다」 관계만 있다).
+
 ## 2026-12-04 특성 200종 추가, 사라지는 규칙 개편 (27단계)
 
 사용자 요구: 최근 특성 추가가 적다. 25단계 개편과 부상에 맞는 특성을 200개쯤 더하고, 너무 자주 사라지는 특성을 고친다.
@@ -402,6 +415,7 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 | `data/traits.js` | 특성 (`node tools/gen_traits.js`, p2 문서 파싱) |
 | `data/origins.js`, `data/birthbook.js`, `data/genrebook.js` | 로딩 후 출신 합계 705종. 생성기 산출과 수동 확장을 모두 로드해야 한다 |
 | `data/items.js` | 영약 17, 약초 11, 영물 13, 독 6, 보물 12 |
+| `data/regionfx.js`, `engine/tide.js`, `engine/tide_chain.js` | 28단계 지역 강호 특성, 휩쓸리는 큰 사건, 그 연쇄(`docs/p28-tide.md`) |
 | `data/places.js`, `data/regions.js`, `data/events.js`, `data/names.js` | 지명 208·지역 24(`tools/gen_places.js`가 생성), 스승·사건 틀·별호, 이름 |
 | `tools/p1_check3.js`, `tools/p2_sim.js`, `tools/p3_check.js` | 승률 검산(개정 3), 경지 분포 시뮬레이션(d100), 무공 교체·역할 배합·고유 효과 검산. `tools/p1_check2.js`는 개정 2 검산 |
 | `world.js` | 예전 데이터. 시대·연표·옛 특성·테마 등이 남아 있고 단계별로 흡수 중 |

@@ -6913,6 +6913,7 @@ function* year(P) {
   // 23단계: 연계 이야기를 따라가는 동안에는 그 자리의 재난·제안이 끼어들지 않는다(이야기가 끼어드는 일을 따로 고른다)
   const inChain = !!(P.chain && !P.chain.paused);
   if (!P.captivity && !inChain) { yield* localCrisis(P); if (!P.alive) return; }
+  if (LIFE.TIDE && !P.captivity) { yield* LIFE.TIDE.year(P); if (!P.alive) return; } // 28단계: 소속과 상관없이 휩쓸리는 큰 사건·객잔 난투·부서진 집(engine/tide.js)
   if (!P.captivity && !inChain) { yield* proposalYear(P); if (!P.alive) return; }
   if (!P.captivity) { yield* rescueYear(P); if (!P.alive) return; yield* sagaYear(P); if (!P.alive) return; }
   autoRest(P);
@@ -7656,6 +7657,6 @@ function paceUp(P) {
 }
 LIFE.paceUp = paceUp;
 LIFE._in = { surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
-Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt });
+Object.assign(LIFE._in, { groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt, loseFamily, presentFamily, capture, senseScene, localRaiders });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);
