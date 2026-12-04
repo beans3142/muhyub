@@ -292,7 +292,7 @@ function parse(w, q) {
   if (w === '마라' || /지마라$/.test(w)) return A('말', 'imp', 'haera', true, { neg: true });
   if ((m = w.match(/^(.+)라$/)) && !/이$/.test(m[1])) { const st = deInf(m[1]); if (st) return A(st, 'imp', 'haera', true); }
   if ((m = w.match(/^(.+)자$/)) && !NOUN_END.test(w)) return A(m[1], 'prop', 'haera', true);
-  if ((m = w.match(/^(.+?)(으)?마$/)) && !/^(아|이|어)$/.test(m[1])) return A(m[1], 'prom', 'haera', true);
+  if ((m = w.match(/^(.+?)(으)?마$/)) && !/^(아|이|어|엄|아줌|할|치|장|고구|설|잠|파|마|부디|제발|애|녀)$/.test(m[1])) /* '엄마,'·'설마'는 '하마'가 아니다(2026-12-04 QA: '엄을게요') */ return A(m[1], 'prom', 'haera', true);
   if ((m = w.match(/^(.+)지$/)) && !/(가|버|바|처|아버|할아버)$/.test(m[1]) && !NOUN_END.test(w)) return A(m[1], 'soft', 'hae', false);
   if ((m = w.match(/^(.+)다$/))) {
     const p = m[1];

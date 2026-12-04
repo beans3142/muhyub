@@ -5616,7 +5616,8 @@ function visitReason(P, n) {
   if (!n.home || n.home === P.place || n.captive || n.bond < 20 || n.trouble || (n.cut && n.cut.m !== 'trust')) return null;
   const rel = n.rels;
   if (!['가족', '아버지', '어머니', '형제자매', '스승', '벗', '의형제', '제자', '정인', '배우자', '자식'].some(r => rel.includes(r))) return null;
-  const since = P.year - (n.visited ?? n.met ?? P.year);
+  // 명절 말미·귀향에서 본 것(seenY)도 본 것이다(2026-12-04 QA: 3년 전에 본 아버지를 '18년째 못 봤다')
+  const since = P.year - Math.max(n.visited ?? n.met ?? P.year, n.seenY ?? -Infinity);
   // 집은 배우자가 사는 곳 하나다. 배우자가 없으면 어린 자식이 있는 곳
   if (rel.includes('배우자') || (rel.includes('자식') && (n.age || 0) < 16 && !(P.spouse && P.spouse.alive))) return since >= 2 ? { home: true, t: '식구가 기다린다' } : null;
   if (since < 3) return null;
