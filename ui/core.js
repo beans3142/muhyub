@@ -358,9 +358,12 @@ const ROLE_CLS = [
   [/개방|걸개|거지 왕초/, { beggar: 30 }],
   [/마교|혈교|교단|사교|천마|교주|마두|배교|마인/, { demon: 30 }],
   [/자객|살수|암살|복면|살문|추살|첩자|밀정|암영/, { shadow: 30, black: 10 }],
-  [/흑도|산적|녹림|수적|수로채|마적|왈패|졸개|두목|채주|산채|방회|인신매매|흉적|현상범|수배|사도련|사파|흑점|해적|수하|패거리|건달/, { black: 25, shady: 10, mart: 3 }],
+  [/흑도|산적|녹림|수적|수로채|마적|왈패|졸개|두목|채주|산채|방회|인신매매|흉적|현상범|수배|사도련|사파|흑점|해적|수하|패거리|요녀|요부|합환/, { black: 25, shady: 10, mart: 3 }],
   [/장물|도박장|고리대금|거간|하오문|정보원|소매치기|도둑|빚쟁이|노름/, { shady: 25, civ: 2 }],
-  [/포쾌|포두|포교|관군|백호|천호|장수$|장군|병사|군졸|지현|현령|관리|탐관|금의위|아전|관원|태감|환관|어사|사또|순검|옥졸|군관|관아/, { gov: 30 }],
+  [/포쾌|포두|포교|관군|백호|천호|군 장수|^장수$|장군|병사|군졸|지현|현령|관리|탐관|금의위|아전|관원|태감|환관|어사|사또|순검|옥졸|군관|관아/, { gov: 30 }],
+  // 문관 차림(관복·사모): 궁중 여관과 관아의 글 다루는 관리
+  [/상궁|궁녀|나인|여관$|궁중/, { court: 30 }],
+  [/아전|관원|호방|형방|이방|관리$/, { court: 28 }],
   [/표사|표두|표국|국주|호위/, { escort: 30, mart: 10 }],
   [/세가|가주|가문|총관/, { clan: 25, mart: 8 }],
   [/장로|장문|문파|사형|사제|사매|사저|사숙|사백|동문|제자|교두|사범|당주|각주|분타|항렬|사문|태상|문도|입문|무림맹/, { sect: 20, mart: 12 }],
@@ -373,7 +376,8 @@ const ROLE_CLS = [
   [/약초|약방|약재/, { herb: 25, med: 12, merchant: 8, civ: 2 }],
   [/약재상|약재 상인|약장수/, { merchant: 26, herb: 15 }],
   [/대장장이|대장간|야장/, { smith: 25, civ: 2 }],
-  [/상인|행수|객주|상단|장궤|거상|골동품|포목|비단|전주|장사|점원|목재상|전장/, { merchant: 25, civ: 4 }],
+  [/상인|행수|객주|상단|장궤|거상|골동품|포목|비단|전주|장사|점원|목재상|전장|[가-힣]장수$/, { merchant: 25, civ: 4 }],
+  [/골목대장|건달|불량배/, { shady: 25, civ: 4 }],
   [/주막|객잔|숙수|점소이|주모|술집/, { inn: 25, civ: 2 }],
   [/장인|목수|도공|직공|석공|칠장|공방/, { craft: 25, civ: 2 }],
   [/기녀|기생|악사|무희|예인|가객|기루/, { artist: 30 }],
@@ -387,9 +391,9 @@ const ROLE_CLS = [
   [/나무꾼|짐꾼|짐을 진|소작인 늙은이|묘지기|품팔이/, { porter: 25, civ: 6 }],
   [/거지|구걸|동냥|굶주린|난민|유랑민/, { civ: 20 }],
 ];
-const MARTIAL_CLS = new Set(['sect', 'monk', 'tao', 'beggar', 'demon', 'shadow', 'black', 'gov', 'escort', 'clan', 'mart', 'foreign']);
+const MARTIAL_CLS = new Set(['sect', 'monk', 'tao', 'beggar', 'demon', 'shadow', 'black', 'gov', 'escort', 'clan', 'mart', 'foreign', 'court']);
 const CAREER_CLS = { farm: 'farm', fisher: 'fish', hunter: 'hunt', herb: 'herb', smith: 'smith', merchant: 'merchant', cook: 'inn', craft: 'craft', artist: 'artist', troupe: 'troupe', geomancer: 'geo', scholar: 'scholar', military: 'gov', eunuch: 'gov', doctor: 'med', thief: 'shady' };
-const BOSS_ROLE = /장문|가주|교주|방주|수장|맹주|두목|채주|우두머리|수령|국주|문주|관주|촌장|궁주|곡주|분타주|당주|대두목|주지|방장/;
+const BOSS_ROLE = /장문|가주|교주|방주|수장|포주|기루 주인|기방 주인|행수|맹주|두목|채주|우두머리|수령|국주|문주|관주|촌장|궁주|곡주|분타주|당주|대두목|주지|방장/;
 const ELDER_PIC_ROLE = /장로|원로|태상|노승|은거|노고수|사부/;
 const TEMPER_MOOD = { 다정하다: 'warm', 쾌활하다: 'warm', '의리가 있다': 'warm', 무뚝뚝하다: 'cold', 차갑다: 'cold', '고집이 세다': 'proud', '허영심이 있다': 'proud', 당차다: 'proud', '욕심이 많다': 'sly', 짓궂다: 'sly', '수줍음이 많다': 'shy', '속이 깊다': 'calm' };
 // 부모 성정(G.PARENT_TEMPER)처럼 문장으로 된 성정도 읽는다
@@ -398,8 +402,8 @@ const moodOf = t => !t ? null : TEMPER_MOOD[t] || (/웃음|정이 많|다정|쾌
 const KIN_END = /(아비|어미|아버지|어머니|아들|딸|손자|손녀|아내|남편|동생|자제|조카|며느리|사위|식솔|가족)$/;
 const roleCore = r => { r = String(r || '').replace(/형제자매/g, '형제').replace(/제자 ?지망생|입문 지망생/g, '지망생'); return r.includes('의 ') && KIN_END.test(r) ? r.split('의 ').pop() : r; };
 // 역할이 콕 집는 그림: 맞으면 덤을 준다
-const PREF_PIC = [[/관주/, ['D07']], [/탐관|지현|현령/, ['C21', 'C21_s2', 'C21f']], [/포두|포교/, ['E06', 'E06_s3']], [/백호|천호|장수$|장군|군관/, ['B24', 'B24_s2', 'B25']],
-  [/은거/, ['D03', 'D04']], [/이장|촌장/, ['E01', 'E01_s3']], [/집사|청지기|사자$/, ['D14', 'C05_s2']], [/중매/, ['E03']], [/하오문/, ['E05']], [/흑점|장물|도박장|고리대금|거간/, ['D12']]];
+const PREF_PIC = [[/관주/, ['D07']], [/탐관|지현|현령/, ['C21', 'C21_s2', 'C21f']], [/포두|포교/, ['E06', 'E06_s3']], [/백호|천호|군 장수|^장수$|장군|군관/, ['B24', 'B24_s2', 'B25']],
+  [/은거/, ['D03', 'D04']], [/이장|촌장/, ['E01', 'E01_s3']], [/집사|청지기|사자$/, ['D14', 'C05_s2']], [/중매/, ['E03']], [/하오문/, ['E05']], [/흑점|장물|도박장|고리대금|거간/, ['D12']], [/장터|채소|나물/, ['G11']], [/금의위/, ['C20', 'C20f']], [/마님|안주인/, ['G03', 'G04']]];
 function npcClasses(n, P, age) {
   const w = {}, put = (c, v) => { w[c] = Math.max(w[c] || 0, v); };
   if (n.disguise) return { civ: 20 };
@@ -411,7 +415,8 @@ function npcClasses(n, P, age) {
   const f = n.fid && L.facDef(n.fid), fc = !n.family && f && (PEER_ROLE.test(role) || martialRole || n.realm >= 1) ? FAC_CLS(f) : null;
   // 소속이 있으면 소속의 부류가 먼저다: 소림 사형은 정파 무복(sect)이 아니라 승복, 흑도 사형은 흑도 차림
   if (fc) { for (const c of MARTIAL_CLS) if (c !== fc && w[c]) w[c] = c === 'mart' && !['monk', 'tao', 'gov', 'med', 'foreign', 'demon'].includes(fc) ? Math.min(w[c], 8) : 0; put(fc, 40); if (f.rel === '도' && fc === 'sect') put('tao', 10); }
-  if (n.career && CAREER_CLS[n.career]) put(CAREER_CLS[n.career], 20);
+  // 가족은 집안 생업 차림을 하되 관복·기녀·광대·도둑 차림은 입지 않는다(군관 집 어머니가 궁중 여관 옷으로 나오지 않게)
+  if (n.career && CAREER_CLS[n.career] && !(n.family && ['gov', 'artist', 'troupe', 'shady'].includes(CAREER_CLS[n.career]))) put(CAREER_CLS[n.career], 20);
   // 무인 부류가 하나도 없으면 맞는 생업 그림이 없을 때 평민 차림을 쓴다. 가족은 무공이 있어도 집에서는 평민 차림일 수 있다
   if (!Object.keys(w).some(c => MARTIAL_CLS.has(c) && w[c] > 0) && Object.values(w).some(v => v > 0)) put('civ', 6);
   if (n.family) put('civ', 10);
@@ -429,7 +434,7 @@ function fitFace(n, P, cand) {
   const key = [n.name, role, age, sex, n.fid, n.realm, n.career, n.temper, n.family ? 1 : 0, n.disguise ? 1 : 0, cand].join('|');
   if (fitCache.has(key)) return fitCache.get(key);
   const w = npcClasses(n, P, age), wb = n.family ? null : roleWb(role), boss = BOSS_ROLE.test(role), elder = ELDER_PIC_ROLE.test(role) || age >= 70;
-  const mood = moodOf(n.temper), c0 = cand && artFile(cand), maxW = Math.max(...Object.values(w)), core = roleCore(role);
+  const mood = moodOf(n.temper), c0 = cand && artFile(cand), m0 = c0 && PORTRAIT_META[c0], maxW = Math.max(...Object.values(w)), core = roleCore(role);
   const pref = new Set(PREF_PIC.filter(([re]) => re.test(core)).flatMap(([, l]) => l));
   let best = -1, list = [];
   for (const k of PIC_POOL()) {
@@ -441,7 +446,8 @@ function fitFace(n, P, cand) {
     if (/^F_/.test(k) && !own && m.cls !== 'monk') continue;
     let s = w[m.cls];
     // 역할 규칙이 고른 그림은 그 부류가 이 사람에게 으뜸 부류일 때만 덤을 받는다(평민 덤으로 흑도·표사를 이기던 문제)
-    if (w[m.cls] >= maxW - 10 && (k === c0 || (c0 && k.replace(/_\d$/, '') === c0.replace(/_\d$/, '')))) s += 25;
+    // 같은 부류·같은 나이·같은 우두머리 여부의 그림(동무 그림)도 같은 덤을 받아 사람마다 고루 나온다(새로 들인 그림이 묻히지 않게)
+    if (w[m.cls] >= maxW - 10 && m0 && m.cls === m0.cls && !m.lead === !m0.lead && faceStage(m.age) === faceStage(m0.age) && (m.wb == null || m0.wb == null || m.wb === m0.wb)) s += 25;
     if (pref.has(k.replace(/_\d$/, ''))) s += 20;
     if (own) s += 30;
     if (m.lead) s += boss ? 15 : -30;
@@ -449,12 +455,14 @@ function fitFace(n, P, cand) {
     if (m.wb != null && wb != null) s -= 6 * Math.abs(m.wb - wb);
     if (mood && m.mood) s += m.mood === mood ? 4 : (mood === 'warm' && m.mood === 'cold') || (mood === 'cold' && m.mood === 'warm') ? -3 : 0;
     if (s <= 0) continue;
-    if (s > best + 2) { list = list.filter(x => x[1] >= s - 2); best = s; }
-    if (s >= best - 2) list.push([k, s]);
+    if (s > best) best = s;
+    list.push([k, s]);
   }
   list = list.filter(x => x[1] >= best - 2).map(x => x[0]).sort();
   // 역할 규칙이 고른 그림이 맞으면 그것(같은 그림의 얼굴 판 고르기는 variant가 한다)
-  const out = !list.length ? null : c0 && list.some(k => k.replace(/_\d$/, '') === c0.replace(/_\d$/, '')) ? cand : list[hashStr((n.name || role) + '|fit') % list.length];
+  const pick = list.length ? list[hashStr((n.name || role) + '|fit') % list.length] : null;
+  // 뽑힌 그림이 역할 규칙의 그림이면 그 규칙이 붙인 꼬리(옷 색 등)를 그대로 둔다
+  const out = !pick ? null : c0 && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') ? cand : pick;
   fitCache.set(key, out);
   return out;
 }
