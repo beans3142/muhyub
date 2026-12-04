@@ -313,7 +313,7 @@ R.tip = function (P, key) {
   let k = clamp((Math.max(sh, I().baseOf(P, '수읽기')) - 50) / 90 + (L.vet ? 0.1 : 0) + (L.warrior ? 0.08 : 0) + (P.R() - 0.5) * 0.15, 0.2, 0.92);
   if (simple) k = Math.min(k, 0.4);
   let t = R.hedge(P, pk(P, T[simple ? 1 : 0]), k, L, true);
-  if (TIP_TAIL[key] && !simple) t += '. ' + pk(P, TIP_TAIL[key]);
+  if (TIP_TAIL[key] && !simple) t += (/[.?!]$/.test(t) ? ' ' : '. ') + pk(P, TIP_TAIL[key]); // '끝낼지도?.' 겹침 막기(2026-12-04 UI QA)
   return t;
 };
 
