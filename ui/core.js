@@ -185,9 +185,9 @@ function beautyKid(P) {
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
-// 사용자가 확정한 그림만 쓴다. 확정은 나이 단계별이다: 정파·사파·기녀·관부·마교·부잣집·방사는 두 단계(마교는 고위직도 같은 그림).
-// 확정 안 된 단계(평민 두 단계)는 일반 주인공 그림이 나온다. 확정되면 여기에 넣는다
-const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_rich$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
+// 확정한 그림만 쓴다. 확정은 나이 단계별이고, 지금은 모든 처지가 두 단계 다 확정됐다(마교는 고위직도 같은 그림).
+// 새 처지를 더할 때는 확정 전까지 여기서 빼 두면 일반 주인공 그림이 나온다
+const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_(rich|civ)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
   if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색')) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
