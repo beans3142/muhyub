@@ -984,7 +984,16 @@ function hurtMe(P, lv, o = {}) {
   const worst = (P.wounds || []).filter(x => x.left > 0).sort((x, y) => y.lv - x.lv)[0];
   if (worst && worst.lv >= lv && worst.lv >= 2) {
     const add = Math.max(1, Math.round(months * (worst.lv > lv ? 0.5 : 0.8)));
-    if (worst.lv === lv && lv < 3) { worst.lv++; const [a2, b2] = WOUND_MONTHS[worst.k][worst.lv]; worst.left = Math.max(worst.left + add, a2); worst.total = Math.max(worst.total, worst.left); syncHurt(P);
+    // 2026-12-04 사용자: 너무 안 죽는다. 사경을 헤매는 몸에 또 큰 상처가 나면 그 자리에서 목숨이 걸린다. 경지가 낮을수록 버티지 못한다
+    if (worst.lv >= 3 && lv >= 2 && P.age >= 15) {
+      worst.y = P.year; // 새로 덧난 위중한 상처: 올해와 이듬해 다시 목숨을 노린다(mortality)
+      if (P.R() < (lv >= 3 ? 0.35 : 0.15) * WOUND[P.realm]) {
+        say(P, `사경을 헤매던 몸에 또 ${lv >= 3 ? '깊은 ' : ''}상처를 입었다. 숨이 점점 얕아졌다.${why ? ` (${why})` : ''}`, 'ng');
+        die(P, '겹친 상처를 끝내 이기지 못하고 세상을 떠났다', 'combat');
+        if (!P.alive) return;
+      }
+    }
+    if (worst.lv === lv && lv < 3) { worst.lv++; if (worst.lv >= 3) worst.y = P.year; const [a2, b2] = WOUND_MONTHS[worst.k][worst.lv]; worst.left = Math.max(worst.left + add, a2); worst.total = Math.max(worst.total, worst.left); syncHurt(P);
       say(P, `${worst.part && worst.k === k ? worst.part + '의 ' : ''}상처 위로 또 상처를 입었다. 상처가 겹쳐 ${WOUND_LV[worst.lv] === '위중' ? '목숨이 위태로워졌다' : '더 깊어졌다'}. ${spanText(worst.left)}.${why ? ` (${why})` : ''}`, 'ng');
       if (worst.lv >= 3) { const c = P.cnt || (P.cnt = {}); c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; if (o.lifeTrial) rememberLifeTrial(P); } }
     else { worst.left += add; worst.total += add; say(P, `가뜩이나 성치 않은 몸에 상처가 더해졌다. 낫는 날이 더 멀어졌다. ${spanText(worst.left)}.${why ? ` (${why})` : ''}`, 'ng'); }
@@ -1038,6 +1047,18 @@ function treatWound(P, f, txt) {
   if (txt) say(P, txt, 'ok'); return true;
 }
 
+// 주화입마의 폐인(2026-12-04 사용자: 내공이 잘못되어 폐인이 될 수도 있다): 뒤집힌 기혈이 단전을 깨뜨린다. 경지가 높을수록 그릇이 단단해 덜 깨진다
+function crippleByQi(P, why) {
+  if (P.realm < 1 || P.R() >= [0, 0.4, 0.38, 0.35, 0.3, 0.25, 0.18, 0.1, 0][P.realm]) return false;
+  const was = REALMS[P.realm];
+  P.qi = 0; P.pqi = 0; P.realm = 0; P.stage = 0; P.flow = 0; P.gates = {}; P.flags.crippled = true;
+  hurtMe(P, 3, { kind: '내상', why });
+  say(P, pk(P, ['기혈이 단전 한가운데서 부딪쳐 터졌다. 깨어나니 아랫배가 얼음장처럼 비어 있었다. 손가락 하나 들어 올릴 기운도 남지 않았다.', '거꾸로 흐른 기운이 경맥을 찢고 단전을 깨뜨렸다. 의원이 맥을 짚고 고개를 저었다. "목숨은 붙었소. 무공은… 잊으시오."']), 'ng');
+  if (!P.traits.some(t => t.n === '단전 파괴')) gainTrait(P, '단전 파괴', `${why} 끝에 단전이 깨졌다.`);
+  P.events.push(`${P.age}세에 주화입마로 단전이 깨져 ${was}의 무공을 잃었다`);
+  return true;
+}
+LIFE.crippleByQi = crippleByQi;
 function die(P, cause, kind) { if (!P.alive) return; if (LIFE.T && LIFE.T.save(P, kind, cause)) { if (['combat', 'sick', 'disaster'].includes(kind)) rememberLifeTrial(P); return; } P.alive = false; P.cause = cause; P.causeKind = kind || ''; }
 
 // ---------- 명성 ----------
@@ -2793,7 +2814,9 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
     if (mine) { allyNpc = npc; npc = makeNpc(P, c.foe, [0, 0]); per = perceive(P, npc); }
     meet(P, npc);
     if (/떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men && P.R() < 0.7) { npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15)); if (!npc.org && RE_BANDIT.test(npc.role) && P.era && P.era.banditF) npc.org = P.era.banditF; }
-    const r = yield* fightAsk(P, npc, t.n, { deferOath: true, sit: c._sit || t._sit, pMul: abPen, lethal: (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n), spar: /비무|대회|도장/.test(t.n) });
+    // 2026-12-04 사용자: 흑도·산적·마두와 칼을 섞고 져도 살아 돌아왔다. 악당과의 싸움은 결과 표에 상처만 적혀 있어도 목숨이 걸린다(왈패·비무는 아니다)
+    const spar = /비무|대회|도장/.test(t.n), villain = !spar && (VILLAIN_ROLE.test(npc.role || '') || npc.t === '사' || npc.t === '마');
+    const r = yield* fightAsk(P, npc, t.n, { deferOath: true, sit: c._sit || t._sit, pMul: abPen, lethal: villain || (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n), spar });
     if (r.retreat) return;
     stage = r.outcome; margin = { 대승: 25, 승: 10, 신승: 2, 패: -10, 대패: -25 }[r.stage] ?? null;
     if (npc && npc.rivalSect) { if (r.win) { P.merit += 8; say(P, `${npc.org} 사람을 꺾어 사문의 체면을 세웠다.`, 'ok'); } else P.merit = Math.max(0, P.merit - 5); }
@@ -3557,7 +3580,7 @@ function trainYear(P, cnt) {
       } else if (r.fum || P.R() < 0.03 * (mulOf(P, 'deviate') - 1)) {
         say(P, '돌파하다 기혈이 뒤집혔다. <b>주화입마</b>다!', 'ng');
         const r2 = check(P, '정신력', (60 + P.realm * 5) * Math.sqrt(mulOf(P, 'deviate')));
-        if (!r2.ok) { if (P.R() < 0.3) { die(P, '주화입마로 숨이 끊어졌다', 'qi'); return; } P.qi *= 0.5; hurtMe(P, 3, { kind: '내상', why: '주화입마' }); say(P, '내공의 절반을 잃었다.', 'ng'); }
+        if (!r2.ok) { if (P.R() < 0.3) { die(P, '주화입마로 숨이 끊어졌다', 'qi'); return; } if (crippleByQi(P, '돌파하다 뒤집힌 기혈')) return; P.qi *= 0.5; hurtMe(P, 3, { kind: '내상', why: '주화입마' }); say(P, '내공의 절반을 잃었다.', 'ng'); }
         else { say(P, '간신히 기혈을 바로잡았다.'); addAch(P, '주화입마를 넘다'); }
       }
     }
@@ -3671,6 +3694,14 @@ function* worldYear(P) {
   const me = P.member && P.member.fid;
   for (const e of evs) {
     if (e.k === '닻' && (e.t || '').length) { const a = (G.ANCHORS || []).find(x => x.id === e.a); if (a && (a.k === '메인' || a.k === '정사')) say(P, `세상: ${e.t.split(/(?<=다\.)/)[0]}`, 'world'); if (a && /정마대전/.test(a.t || '') && P.realm >= 1 && P.age >= 16) yield* warCall(P, a); if (a && /망|건국|왕조|함락/.test(a.t || '') && a.k === '정사') addAch(P, '세상이 바뀌다'); if (a && /혈겁/.test(a.t || '')) P.flags.bloodYear = P.year; }
+    // 사문이 무너지는 밤에 그 안에 있었다면(2026-12-04 사용자: 잘 살다가 쳐들어온 적에게 죽을 수 있어야 한다). 밖에 나가 있었으면 소식만 듣는다
+    if (me && e.f === me && e.k === '멸문' && P.age >= 15 && !P.captivity && !P.jail && P.R() < 0.7) {
+      const mf = facDef(me), n = makeNpc(P, `${mf.n}을 친 무리의 선봉`, [0, 1]);
+      say(P, pk(P, [`한밤중에 종이 미친 듯이 울렸다. 산문 쪽 하늘이 붉었다. 담장을 넘어온 자들이 보이는 대로 베고 있었다.`, `새벽 안개 속에서 화살이 비처럼 쏟아졌다. 장로들의 거처가 먼저 불탔다. 사형 하나가 내 앞에서 쓰러졌다.`]), 'big');
+      yield* fightAsk(P, n, '무너지는 산문', { forced: true, lethal: true });
+      if (!P.alive) return;
+      say(P, '불길 속을 빠져나왔다. 뒤를 돌아보지 않았다.', 'ng');
+    }
     if (me && e.f === me && e.k === '멸문') { say(P, `<b>${facDef(me).n}</b>${J(facDef(me).n, '이가').slice(-1)} 무너졌다. 사문이 사라졌다.`, 'big'); yield* notice(P, '사문이 무너졌다', [`${facDef(me).n}${J(facDef(me).n, '이가').slice(-1)} 무너졌다는 소식이 왔다.`, relPeople(P, ['사형', '사저', '사제', '사매']).some(b => b.alive) ? '사형제들의 생사는 아무도 몰랐다.' : '', '돌아갈 곳이 없어졌다.'].filter(Boolean).join(' '), '사문의 원수를 잊지 않는다'); P.member = null; P.flags.ronin = true; P.trigger = 2; P.threads.push({ k: '복수', step: 0 }); }
     if (me && e.k === '전쟁' && e.t.includes(facDef(me).n) && P.realm >= 1 && P.age >= 16) yield* warCall(P, null, e.t);
   }
@@ -3879,6 +3910,12 @@ const CHAPTERS = [[-500, -222, '검의 시대'], [-221, 219, '제국과 유협']
 const WAR_ANCHORS = { qin_fall: 5, yellow_turban: 15, anshi: 8, huangchao: 10, fangla: 3, jingkang: 10, yuefei: 6, mongol: 44, xiangyang: 6, song_fall: 3, red_turban: 17, tumu: 3, wokou: 15, ming_fall: 20, bailian_revolt: 9, opium: 3 };
 const RE_BANDIT = /산적|수적|녹림|흑도|왈패|사파|흉적|마적|인신매매|복면|강도|도적/;
 const RE_DEMON = /마교|혈교|마두|사교|마공|마인/;
+// 목숨을 노리는 악당(왈패는 뺀다: 저잣거리 패거리는 두들기고 빼앗을 뿐이다)
+const VILLAIN_ROLE = /산적|수적|녹림|흑도|마적|흉적|복면|강도|도적|마두|마인|살수|자객|인신매매|추살/;
+// 자비 없는 상대에게서 달아나기(2026-12-04 사용자: 너무 안 죽는다): 나보다 경지가 높을수록 놓아주지 않는다. 한 경지마다 판정 -15
+function fleeGap(P, n, opts = {}) { if (!n || opts.spar || !opts.lethal) return 0; if (!(n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || VILLAIN_ROLE.test(n.role || ''))) return 0; return Math.max(0, (n.realm || 0) - P.realm); }
+// 달아나는 데 성공해도 등 뒤로 칼이 온다: 경지 차이가 클수록 깊다
+function fleeCut(P, n, gap) { if (P.R() >= 0.25 + 0.2 * gap) return; hurtMe(P, gap >= 1 ? 2 : 1, { kind: '외상', part: '등', why: `${n.name}에게서 달아나다 등에 칼을 맞아` }); }
 // 무림의 기세(2026-12-02): 시대마다 고수가 나는 정도가 다르다. 전성기에는 현경 셋에 화경 여럿, 쇠퇴기에는 화경도 드물고 기연·영물도 줄어든다
 const VIGOR = { '검의 시대': 0.6, '제국과 유협': 0.7, '산문의 시작': 0.8, '승병과 이교': 0.9, '문파의 태동': 1, '구파 정립': 1.2, '명교와 홍건': 1.1, '마교의 굴기': 1.2, '강호의 전성기': 1.5, '왜구와 동영': 0.9, '반청': 0.7, '황혼': 0.4 };
 function vigorOf(P) { const e = P.era || eraOf(P); return VIGOR[e.chapter] ?? 1; }
@@ -4274,7 +4311,7 @@ function* fightAsk(P, n, title, opts = {}) {
     // 20단계: 습격·생사결은 몸 사정을 봐주지 않는다. 달아나려면 순발로 틈을 봐야 한다
     const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `상대: ${per.txt}. 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.`, options: [['맞선다', guessOdds(P, n, per)], ['틈을 봐 달아난다', '순발. 놓치면 그대로 싸운다']], who: n };
     if (!P.auto) { say(P, `상대: ${per.txt}. 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.`, 'act'); say(P, `▸ ${ch === 1 ? '틈을 봐 달아난다' : '맞선다'}`, 'pick'); } /* 싸움 앞의 소개 글도 기록에 남긴다 */
-    if (ch === 1) { if (check(P, '순발', 45).ok) { addFame(P, -5); say(P, '다친 몸을 끌고 간신히 몸을 뺐다.', 'muted'); return { win: false, retreat: true, outcome: '실패' }; } say(P, pk(P, ['달아나려다 길이 막혔다. 다친 몸으로 맞설 수밖에 없다.', '몸을 돌렸지만 다리가 따라 주지 않았다. 다시 칼을 들었다.', '물러설 길을 상대가 먼저 막아섰다.']), 'ng'); }
+    if (ch === 1) { const fg = fleeGap(P, n, opts); if (check(P, '순발', 45, -fg * 15).ok) { addFame(P, -5); say(P, '다친 몸을 끌고 간신히 몸을 뺐다.', 'muted'); fleeCut(P, n, fg); return { win: false, retreat: true, outcome: '실패' }; } say(P, pk(P, ['달아나려다 길이 막혔다. 다친 몸으로 맞설 수밖에 없다.', '몸을 돌렸지만 다리가 따라 주지 않았다. 다시 칼을 들었다.', '물러설 길을 상대가 먼저 막아섰다.']), 'ng'); }
   }
   if (P.hurt >= 2 && !opts.forced && opts.spar) {
     const w = (P.wounds || []).slice().sort((x, y) => y.lv - x.lv)[0];
@@ -7202,7 +7239,7 @@ function* year(P) {
     if (mo === 8 && LIFE.E && LIFE.E.care) LIFE.E.care(P);
     if (mo === 12 && !closed && LIFE.E && LIFE.E.elixirDay) { yield* LIFE.E.elixirDay(P); if (!P.alive) return; }
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
-    if (mo === 1) { mortality(P); if (!P.alive) return; if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
+    if (mo === 1) { mortality(P); if (!P.alive) return; if (LIFE.PR) { P.month = 2 + Math.floor(P.R() * 9); yield* LIFE.PR.year(P); P.month = 1; if (!P.alive) return; } /* 피할 수 없는 화(engine/peril.js): 폐관·요양 중에도 온다 */ if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
       // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
       localYear(P); if (!closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.ORG) { yield* LIFE.ORG.year(P); if (!P.alive) return; } if (LIFE.LOVE) { yield* LIFE.LOVE.year(P); if (!P.alive) return; } if (LIFE.HOUSE) { yield* LIFE.HOUSE.year(P); if (!P.alive) return; } if (LIFE.CIRCLE) { yield* LIFE.CIRCLE.year(P); if (!P.alive) return; } if (LIFE.COUNCIL) { yield* LIFE.COUNCIL.year(P); if (!P.alive) return; } /* 남의 문파 장로회(engine/council.js) */ if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; }
         if (LIFE.F) { yield* LIFE.F.year(P); if (!P.alive) return; }
@@ -7688,7 +7725,7 @@ function ending(P) {
     ['하품', '백세 장수', P.age >= 100],
     ['하품', '주화입마', P.causeKind === 'qi'],
     ['하품', '요절', P.age < 20],
-    ['하품', '비명횡사', P.causeKind === 'combat'],
+    ['하품', '비명횡사', P.causeKind === 'combat' || P.causeKind === 'poison'],
     ['하품', '산적', P.member && facDef(P.member.fid).lad === 'bandit'],
     ['하품', '표사의 일생', P.member && facDef(P.member.fid).lad === 'escort'],
     ['하품', '강호의 낭인', P.peak >= 1 && P.flags.ronin],
@@ -7870,7 +7907,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -37,9 +37,10 @@ function finish(state) {
   while (!r.done && guard++ < 15000) r = gen.next(r.value && r.value.ask ? Math.floor(P.R() * r.value.options.length) : undefined);
   assert(r.done, `stuck seed ${P.seed}`);
   assert(P.end, `missing ending ${P.seed}`);
+  // 장 머리말 검사에서 사건 본문의 제사장(祭司長)은 빼고 본다
   // 15단계: 숙명은 일부 생에만 붙고, 끝까지 간 생만 엔딩에서 이름이 드러난다
   assert(!P.end.story || (P.saga && P.saga.end), `story shown without finished saga ${P.seed}`);
-  assert(!P.log.flatMap(c => c.lines).some(l => /이 생의 이야기|제\d장|제[일이삼사오육]장/.test(l.t)), `saga revealed in log ${P.seed}`);
+  assert(!P.log.flatMap(c => c.lines).some(l => /이 생의 이야기|제\d장|제[일이삼사오육]장(?![가-힣])/.test(l.t)), `saga revealed in log ${P.seed}`);
   assert(Number.isFinite(P.wealth) && P.wealth >= 0, JSON.stringify({ seed: P.seed, wealth: P.wealth, last: P.log.slice(-1) }));
   assert(P.bonds.some(b => b.rels.includes('아버지')));
   assert(P.bonds.some(b => b.rels.includes('어머니')));

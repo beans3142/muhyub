@@ -74,6 +74,7 @@ E.woundOffers = function (P) {
     // 2026-12-02: 운기 요상은 상처를 빨리 아물게 하는 일이다. 대개 된다. 성급하거나 마음이 흔들리는 사람만 가끔 도진다
     mark('qi'); const r = check(P, '정신력', 45), neg = ['조급함', '성급함', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
     if (P.R() >= 0.05 + neg * 0.15) treatWound(P, r.ok ? 0.5 : 0.7, r.ok ? fresh(P, 'qiok', ['기를 실낱처럼 돌려 막힌 혈을 하나씩 풀었다. 가슴의 응어리가 옅어졌다.', '새벽마다 한 주천씩, 서두르지 않고 기를 돌렸다. 숨이 한결 깊어졌다.', '뭉친 어혈을 기로 밀어내자 검은 피를 한 사발 토했다. 그 뒤로 몸이 가벼웠다.']) : '하루 두 번 기를 돌려 상처 언저리를 데웠다. 더디지만 조금씩 나아졌다.');
+    else if (w.lv >= 3 && P.R() < 0.3) { say(P, '위중한 내상을 안고 기를 억지로 돌렸다. 막힌 혈 앞에서 기운이 되돌아쳤다.', 'ng', P.month); if (!I().crippleByQi(P, '내상을 안고 무리한 운기')) { w.left += 6; w.total += 6; say(P, '피를 한 사발 토하고 쓰러졌다. 반년은 더 누워야 한다.', 'ng', P.month); } }
     else { w.left += 1; w.total += 1; say(P, fresh(P, 'qing', ['기를 서두르다 피를 한 모금 토했다. 내상이 한 달 더 간다.', '막힌 혈을 억지로 뚫으려다 눈앞이 캄캄해졌다. 한 달을 더 누워야 한다.', '기가 엉뚱한 맥으로 새어 식은땀만 흘렸다. 낫는 날이 한 달 밀렸다.']), 'ng', P.month); }
   } });
   const m = mainArt(P);
@@ -380,12 +381,14 @@ E.factionYear = function* (P) {
     const ally = friendOf(P, f); if (!ally) return;
     s.allyF = { id: ally.id, until: P.year + 3 };
     say(P, fresh(P, 'ally', [`${J(f.n, '과와')} ${J(ally.n, '이가')} 해마다 제자들끼리 교류 비무를 하기로 약조했다.`, `${ally.n}의 장로가 ${J(f.n, '을를')} 찾아와 사흘을 머물렀다. 두 문의 사이가 가까워졌다.`, `${J(ally.n, '이가')} ${f.n}에 혼담을 넣었다는 말이 돈다.`]), 'world', P.month);
-  } else if (f.t === '정' && P.realm >= 1 && P.age >= 15) {
-    // 사파·마도가 사문을 친다: 폐관이든 부상이든 사문에 있으면 피할 수 없다
-    const foe = foeOf(P, f); if (!foe || foe.t === '정') return;
-    const n = makeNpc(P, `${foe.n}의 습격대`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
-    say(P, `${J(foe.n, '이가')} 밤을 틈타 ${f.n}의 외원을 덮쳤다. 잠자던 제자들이 칼을 찾아 뛰쳐나왔다.`, 'big', P.month);
-    const x = yield* fightAsk(P, n, '사문 습격', { forced: true });
+  } else if (P.age >= 15) {
+    // 적대 세력이 사문을 친다: 폐관이든 부상이든 사문에 있으면 피할 수 없다. 정파는 사파·마도의 습격을, 사파·마도는 정파의 토벌을 받는다.
+    // 목숨이 걸린 싸움이다(2026-12-04 사용자: 사문에서 잘 살다가 마교가 쳐들어와 죽을 수 있어야 한다)
+    const foe = foeOf(P, f); if (!foe || foe.t === f.t) return;
+    const purge = foe.t === '정';
+    const n = makeNpc(P, purge ? `${foe.n}의 토벌대` : `${foe.n}의 습격대`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
+    say(P, purge ? `${J(foe.n, '이가')} 토벌을 내걸고 ${f.n}의 근거지를 에워쌌다. 새벽 안개 속에서 화살이 먼저 날아들었다.` : `${J(foe.n, '이가')} 밤을 틈타 ${f.n}의 외원을 덮쳤다. 잠자던 제자들이 칼을 찾아 뛰쳐나왔다.`, 'big', P.month);
+    const x = yield* fightAsk(P, n, purge ? '토벌' : '사문 습격', { forced: true, lethal: true });
     if (P.alive && x.win) { P.merit += 15; addFame(P, 120); say(P, '외원 담장 아래에서 습격자를 막아 냈다.', 'ok', P.month); }
   }
 };
