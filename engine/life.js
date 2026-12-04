@@ -1041,9 +1041,11 @@ function maim(P, k, part, why, lv = 3, merciless) {
   // 크게 진 싸움은 마음에도 흔적을 남긴다
   if (key !== '병' && P.R() < 0.25) { const m = pk(P, MAIM_BY.마음.filter(x => !P.traits.some(y => y.n === x[0]) && acqTrait(x[0]))); if (m && check(P, '정신력', 55).ok === false) gainTrait(P, m[0], m[2]); }
 }
-function treatWound(P, f, txt) {
+// 치료는 낫는 날을 당길 뿐 큰 상처를 하루아침에 없애지 못한다(2026-12-04 사용자: 부상이 너무 쉽게 낫는다): 중상은 두 달, 위중은 여섯 달이 남는다. 영약 같은 깊은 치료(o.deep)만 예외
+const MIN_LEFT = [0, 0, 2, 6];
+function treatWound(P, f, txt, o = {}) {
   const w = (P.wounds || []).slice().sort((x, y) => y.lv - x.lv || y.left - x.left)[0]; if (!w) return false;
-  w.left = Math.max(0, Math.floor(w.left * f)); if (w.left <= 0) { P.wounds.splice(P.wounds.indexOf(w), 1); } syncHurt(P);
+  w.left = Math.max(0, Math.floor(w.left * f), o.deep ? 0 : Math.min(w.left, MIN_LEFT[w.lv] || 0)); if (w.left <= 0) { P.wounds.splice(P.wounds.indexOf(w), 1); } syncHurt(P);
   if (txt) say(P, txt, 'ok'); return true;
 }
 
@@ -3214,7 +3216,7 @@ function* eatPill(P, g, o = {}) {
   say(P, `▸ ${pick}`, 'pick', P.month);
   P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; P.pillYear = P.year; if (LIFE.V) LIFE.V.latent(P, ['pill'], true); pillMark(P, name);
   if (pick === '받아들인다') { const q = w.qi * pillSafeK(over); absorbPill(P, q, 0.25); const qq = qn(P); qq.jeong = Math.min(100, qq.jeong + 3); say(P, `${over >= 1 ? '넘치는 기운은 억지로 붙들지 않고 흘려보냈다. ' : ''}${pillAmount(q)}.`, 'ok', P.month); }
-  else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.'); if (P.wounds) for (const x of P.wounds) x.left = Math.max(0, x.left * 0.5); absorbPill(P, w.qi * 0.25, 0); }
+  else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.', { deep: true }); if (P.wounds) for (const x of P.wounds) x.left = Math.max(0, x.left * 0.5); absorbPill(P, w.qi * 0.25, 0); }
   else {
     if (over >= 1) { const od = overdose(P, g, nat); if (od === 2) { absorbPill(P, w.qi * 0.2, 0); return; } }
     const r = check(P, '정신력', dc, 0, '영약 흡수'); nat.fx(qn(P)); nat.fx(qn(P));
@@ -3454,6 +3456,53 @@ function lowRealmPass(P, n, ax) {
   if (score >= 4.2 && missing <= (to === 2 ? 2 : 1) && Math.min(...rows) >= (to === 2 ? 0 : 0.35)) return `${ax.rows.slice(0, 4).filter((r, i) => !ax.ok[i]).map(r => r[0]).join('·')} 쪽은 아직 모자라지만, 깨달음과 실전으로 쌓은 것이 그 빈자리를 메운다.`;
   return null;
 }
+// 다친 몸으로 수련(2026-12-04 사용자: 다친 몸으로 수련하면 한 가지로 끝나지 않는다. 더디거나, 헛수고거나, 살짝 오르거나,
+//  안 다친 것처럼 되거나, 다친 곳을 못 쓰니 다른 감각을 쓰다 막힌 곳이 뚫리거나, 상처가 벌어진다)
+//  비중: 상처가 무거울수록 벌어지고 헛돈다. 성급한 사람은 벌어지기 쉽고, 끈기·인내가 있으면 덜하다. 의지가 받쳐 주면 안 다친 것처럼 간다. 오성이 높으면 뚫리기도 한다
+//  돌려주는 mul은 그해(또는 그 달) 수련 성취에 곱한다
+const WT_PART = w => w.k === '내상' ? '내상' : w.k === '병' ? '병' : /다리/.test(w.part || '') ? '다리' : /팔|어깨|손/.test(w.part || '') ? '팔' : '몸통';
+const WT_TXT = {
+  open: { 다리: ['다리를 끌며 보법을 밟다 상처가 벌어졌다. 바짓가랑이가 다시 붉게 젖었다.', '디딤발에 힘을 싣는 순간 아물던 자리가 터졌다.'], 팔: ['칼을 쥔 손에 힘이 들어가자 감아 둔 천 아래로 피가 배어 나왔다. 상처가 벌어졌다.', '초식을 끝까지 뻗다 아물던 살이 다시 갈라졌다.'], 몸통: ['허리를 비트는 순간 옆구리가 찢어지듯 아팠다. 상처가 벌어졌다.', '숨을 크게 들이쉬며 칼을 내리자 아물던 자리가 다시 터졌다.'], 내상: ['기를 반 바퀴 돌렸을 뿐인데 가슴이 막혔다. 피를 한 모금 토했다. 내상이 도졌다.', '초식에 내공을 싣자 기혈이 거꾸로 치솟았다. 다 나아 가던 내상이 다시 깊어졌다.'], 병: ['열이 내리기도 전에 몸을 굴렸다. 그날 밤 다시 자리에 누웠다.', '땀을 쏟고 찬바람을 맞았다. 병이 도졌다.'] },
+  waste: ['통증이 신경을 다 잡아먹었다. 칼을 쥐고 서 있었을 뿐 몸에 남은 것이 없다.', '초식 하나를 끝까지 이어 가지 못했다. 아픈 자리만 자꾸 의식되었다.', '연무장에 나가기는 나갔다. 해가 질 때까지 한 일은 아픈 곳을 감싸 쥔 것뿐이었다.'],
+  slow: ['다친 곳을 피해 반쪽짜리 수련을 했다. 나아가기는 하는데 달팽이 걸음이다.', '하루에 할 것을 사흘에 나눠 했다. 손이 굳지 않을 만큼은 됐다.', '초식의 절반은 머릿속으로만 그렸다. 몸이 따라오는 것은 조금뿐이다.'],
+  little: ['조심조심 성한 몸만 썼다. 생각보다는 나아갔다.', '아픈 자리를 달래 가며 초식을 이었다. 조금씩이나마 손에 붙는다.'],
+  fine: ['이를 악물었다. 아픈 것은 아픈 것이고 칼은 칼이었다. 다치기 전과 다름없이 수련을 해냈다.', '처음 며칠은 욱신거렸지만 곧 잊었다. 몸이 아픔을 밀어냈다. 하던 대로 다 했다.', '아픈 자리를 의식하지 않기로 했다. 그렇게 마음먹자 정말로 칼이 흔들리지 않았다.'],
+  insight: { 다리: ['다리를 쓸 수 없으니 허리와 어깨만으로 칼을 내야 했다. 그렇게 며칠을 하자 하체에 기대던 힘이 허리에서 나오기 시작했다. 막혀 있던 대목이 뚫렸다.', '한 발로 서서 버티다 보니 몸의 중심이 어디 있는지 비로소 알았다. 흔들리던 초식이 그 자리에 박혔다.'], 팔: ['칼 쥔 손을 쓸 수 없어 보법만 밟았다. 발이 먼저 가니 손은 저절로 따라간다는 것을 그제야 알았다. 막혀 있던 대목이 뚫렸다.', '반대 손으로 칼을 쥐었다. 서툰 손으로 초식을 그리다 보니 늘 쓰던 손이 어디서 힘을 낭비했는지 보였다.'], 몸통: ['몸을 크게 쓸 수 없어 초식을 반으로 줄였다. 줄이고 줄이다 보니 군더더기가 빠졌다. 막혀 있던 대목이 뚫렸다.', '숨을 깊이 쉴 수 없어 얕은 숨으로 칼을 냈다. 그 짧은 호흡이 오히려 초식과 초식 사이를 이어 주었다.'], 내상: ['기를 쓸 수 없으니 힘을 빼고 초식의 형(形)만 따랐다. 힘을 뺀 칼이 오히려 길을 찾아갔다. 막혀 있던 대목이 뚫렸다.', '내공 없이 맨몸으로 초식을 그리자, 내공에 가려 보이지 않던 초식의 뼈대가 드러났다.'] },
+};
+const WT_GROW = { 다리: ['근력', '유연'], 팔: ['순발', '반응'], 몸통: ['정교', '반응'], 내상: ['이해', '정교'] };
+function woundedTrainRoll(P, w, art) {
+  const pt = WT_PART(w), lv = w.lv, an = art ? `「${art.def.n}」` : '초식';
+  const rash = ['성급함', '성급한 버릇', '겁 없는 객기'].filter(t => hasTrait(P, t)).length, calm = ['끈기', '인내심', '느긋함', '느린 머리의 끈기', '뒤의 신중'].some(t => hasTrait(P, t));
+  const tough = check(P, '의지', 45 + lv * 10).ok || (w.k === '외상' && check(P, '강골', 55 + lv * 10).ok);
+  const wit = Math.max(0, (P.apt.오성 || 50) - 50) / 600;
+  const W = [
+    ['open', (0.04 + 0.09 * lv) * (1 + 0.6 * rash) * (calm ? 0.6 : 1) * (hasTrait(P, '몸을 돌보지 않는 사람') ? 1.3 : 1)],
+    ['waste', 0.06 + 0.07 * lv],
+    ['slow', 0.28],
+    ['little', 0.2],
+    ['fine', tough ? 0.18 : 0.03],
+    ['insight', pt === '병' || !art ? 0 : (0.04 + wit) * (lv >= 3 ? 0.6 : 1)],
+  ];
+  let r = P.R() * W.reduce((a, x) => a + x[1], 0), k = 'slow';
+  for (const [n, v] of W) if ((r -= v) <= 0) { k = n; break; }
+  const ln = l => pk(P, Array.isArray(l) ? l : l[pt] || l.몸통);
+  if (k === 'open') {
+    say(P, ln(WT_TXT.open), 'ng', P.month);
+    const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add;
+    if (lv >= 2 && P.R() < 0.2) hurtMe(P, lv, { kind: w.k, part: w.part || undefined, why: '다친 몸으로 무리한 수련' });
+    else say(P, `낫는 날이 ${add}달 밀렸다.`, 'ng', P.month);
+    return { k, mul: 0.3 };
+  }
+  if (k === 'insight') {
+    say(P, ln(WT_TXT.insight).replace('막혀 있던 대목', `${an}의 막혀 있던 대목`), 'big', P.month);
+    for (const st of WT_GROW[pt]) grow(P, st, 0.03);
+    if (art && art.lock) { art.lock = null; say(P, `${an}의 이치가 비로소 몸에 들어왔다.`, 'art', P.month); }
+    P.events.push(`${P.age}세에 다친 몸으로 수련하다 ${an}의 막힌 곳을 뚫었다`);
+    return { k, mul: 1.6 };
+  }
+  say(P, ln(WT_TXT[k]), k === 'waste' ? 'ng' : k === 'fine' ? 'ok' : 'muted', P.month);
+  return { k, mul: { waste: 0.05, slow: 0.35, little: 0.65, fine: 1 }[k] };
+}
 function trainYear(P, cnt) {
   const practice = realmPractice(P);
   if (!P.alive || practice.lastYear === P.year) return;
@@ -3463,7 +3512,11 @@ function trainYear(P, cnt) {
   const tr = cnt.폐관 ? slotEff(cnt.폐관) * 0.85 : slotEff((cnt.수련 || 0) + (cnt.사문 || 0) * 0.5);
   const breath = cnt.폐관 ? slotEff(cnt.폐관) * 0.85 : slotEff((cnt.운기 || 0) + (cnt.수련 || 0) * 0.5);
   const sectFid = P.plan === '소속의 일' && P.member && ['sect', 'clan'].includes(ladOf(P)) ? P.member.fid : null;
-  const tmul = mulOf(P, 'train') * woundTrain(P) * (P.flags.trainPen && P.flags.trainPen.y >= P.year ? P.flags.trainPen.mul : 1), emul = mulOf(P, 'enlight');
+  // 다친 채 수련한 해: 말없이 깎지 않고 그해 어떻게 됐는지 한 번 굴린다(가장 무거운 상처 기준)
+  const hurtW = (cnt.수련 || cnt.폐관) && (PLAN_ALIAS[P.plan] || P.plan) !== '요양' && P.age >= 12 ? (P.wounds || []).filter(x => x.left >= 2).sort((x, y) => y.lv - x.lv)[0] : null;
+  const wRoll = hurtW ? woundedTrainRoll(P, hurtW, trainTarget(P, '공격') || mainArt(P)) : null;
+  if (!P.alive) return;
+  const tmul = mulOf(P, 'train') * (wRoll ? wRoll.mul : woundTrain(P)) * (P.flags.trainPen && P.flags.trainPen.y >= P.year ? P.flags.trainPen.mul : 1), emul = mulOf(P, 'enlight');
   // 대기만성: 첫해 ×0.1에서 해마다 ×1.1, 최대 ×2.5
   const curve = fxAll(P, 'curve')[0]; const cm = curve ? Math.min(curve.max, curve.start * Math.pow(curve.mul, Math.max(0, P.age - 6))) : 1;
   const und = clamp(0.5 + baseOf(P, '이해') / 200, 0.5, 2);
@@ -3902,7 +3955,7 @@ function oldAge(P) {
 LIFE.oldAge = oldAge;
 // 회복(12단계 보강): 가만히 두면 더디다. 요양 방침이면 두세 배 빠르고, 몸을 쓰는 방침(수련·유람·협행·의뢰)이면 더디고 가끔 도진다
 const STRAIN = new Set(['수련', '강호 유람', '협행·의뢰', '소속의 일', '세력 운영']);
-function restMul(P) { const k = PLAN_ALIAS[P.plan] || P.plan; return k === '요양' ? 2.4 : P.closed ? 1.3 : k === '사람과 함께' || k === '생업' ? 1 : STRAIN.has(k) ? 0.55 : 1; }
+function restMul(P) { const k = PLAN_ALIAS[P.plan] || P.plan; return k === '요양' ? 1.8 : P.closed ? 1.3 : k === '사람과 함께' || k === '생업' ? 1 : STRAIN.has(k) ? 0.55 : 1; }
 function recover(P, months = 0) {
   const oa = oldAge(P), slow = oa > 50 ? Math.exp(-0.04 * (oa - 50)) : 1; // 늙으면 상처가 더디 낫는다
   if (months && (P.wounds || []).length) {
@@ -3911,7 +3964,7 @@ function recover(P, months = 0) {
     const young = P.age < 10 ? 2 : P.age < 15 ? 1.7 : P.age < 20 ? 1.3 : 1, rec = P.age < 20 ? Math.max(100, baseOf(P, '회복')) : baseOf(P, '회복');
     const rate = months * slow * (0.5 + rec / 400) * (P.career === 'doctor' ? 1.2 : 1) * rest * young;
     // 덜 나은 몸으로 무리하면 상처가 도진다
-    if (rest < 1 && P.age >= 15) for (const w of P.wounds) if (w.lv >= 2 && P.R() < 0.04 * months) { const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add; say(P, `덜 나은 몸으로 무리하다 ${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상이' : w.k === '병' ? '병이' : '상처가'} 도졌다. 낫는 데 ${add}달이 더 걸린다.`, 'ng', P.month); }
+    if (rest < 1 && P.age >= 15 && (PLAN_ALIAS[P.plan] || P.plan) !== '수련' && P.wActM !== P.year * 12 + P.month) for (const w of P.wounds) if (w.lv >= 2 && P.R() < 0.04 * months) { const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add; say(P, `덜 나은 몸으로 무리하다 ${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상이' : w.k === '병' ? '병이' : '상처가'} 도졌다. 낫는 데 ${add}달이 더 걸린다.`, 'ng', P.month); }
     for (const w of P.wounds.slice()) {
       w.left -= rate;
       if (w.left <= 0) {
@@ -7933,7 +7986,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

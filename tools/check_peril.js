@@ -40,4 +40,15 @@ const lines = P => P.log.flatMap(c => (c.lines || []).map(l => String(l.t)));
   assert.deepEqual(tame(P, T0, { t: '벼랑을 탄다', c: '지속' }, '대실패', ['hurt:위중'], ''), ['hurt:위중']);
   assert.deepEqual(tame(P, T0, { t: '정면으로 나선다', c: '싸움' }, '실패', ['hurt:중상'], ''), ['hurt:중상']);
   console.log('억지 부상 정리 6건 통과'); }
+// 7. 다친 몸으로 수련: 한 가지로 끝나지 않는다. 더딤·헛수고·조금·멀쩡·트임·벌어짐이 모두 나온다
+{ const seen = {}; for (let s = 0; s < 400; s++) { const P = adult(2100 + s, 2, 0); const art = LIFE._in.mainArt(P); const w = { k: '외상', lv: 2, part: '팔', left: 6, total: 6, y: P.year }; P.wounds = [w]; const r = LIFE._in.woundedTrainRoll(P, w, art); seen[r.k] = (seen[r.k] || 0) + 1; }
+  console.log('다친 몸 수련 400번:', JSON.stringify(seen)); for (const k of ['open', 'waste', 'slow', 'little', 'fine']) assert(seen[k] > 0, `다친 몸 수련에 ${k}가 없다`); assert(seen.slow + seen.little + seen.waste > seen.fine, '다쳐도 멀쩡한 게 너무 흔하다'); }
+// 8. 치료는 상처 무게만큼은 걸린다: 위중은 아무리 잘 맞아도 여섯 달, 중상은 두 달 밑으로 줄지 않는다(영약은 예외)
+{ const P = adult(2600, 2, 0); P.wounds = [{ k: '외상', lv: 3, part: '배', left: 12, total: 12, y: P.year }, { k: '내상', lv: 2, part: '', left: 5, total: 5, y: P.year }];
+  LIFE._in.treatWound(P, 0.01); assert(P.wounds.find(w => w.lv === 3).left >= 6, '위중이 한 번에 나았다'); }
+// 9. 경지 높은 사람의 큰 상처는 동네 의원이 아니라 큰 의원 길이 열린다. 값은 상처와 경지를 따른다
+{ const P = adult(2700, 4, 0); P.wealth = 1e6; P.wounds = [{ k: '외상', lv: 2, part: '어깨', left: 8, total: 8, y: P.year }]; P.hurt = 2;
+  const ns = LIFE.E.woundOffers(P).map(o => o.n); assert(!ns.includes('고을 의원을 찾아간다'), '절정의 중상을 동네 의원이 맡는다'); assert(ns.includes('큰 의원을 찾아간다'), '큰 의원 길이 없다');
+  const Q = adult(2701, 0, 0); Q.wealth = 1e6; Q.wounds = [{ k: '외상', lv: 1, part: '팔', left: 2, total: 2, y: Q.year }]; Q.hurt = 1; const o = LIFE.E.woundOffers(Q).find(x => x.n === '고을 의원을 찾아간다');
+  assert(o, '범인 경상에 동네 의원이 없다'); console.log('의원 길:', ns.join(' · '), '| 범인 경상:', o.hint); }
 console.log('check_peril 통과');
