@@ -266,7 +266,7 @@ function senseFix(P, t) {
   if (P.traits.some(x => x.n === '귀머거리')) t = t.replace(/(이)?라는 소리가 들렸다/g, '$1라고 했다는 것을 나중에 알았다').replace(/(묻는|말하는|속삭이는|부르는|외치는|떠드는|소곤거리는|수군대는) 소리가 들렸다/g, '$1 입 모양이 보였다').replace(/(발)?소리가 들렸다/g, '기척이 느껴졌다').replace(/목소리가 들렸다/g, '기척이 느껴졌다').replace(/소리가 들린다/g, '기척이 느껴진다').replace(/소리에 귀를 기울였다/g, '울림을 살갗으로 느꼈다').replace(/귀를 기울였다/g, '눈을 떼지 않았다').replace(/소리를 들었다/g, '기척을 느꼈다');
   // 맹인은 눈을 맞추지 못한다: 기척으로 마주 선다
   // 여자 주인공을 동생이 형님이라 부르지 않는다
-  if (P.sex === 'f') t = t.replace(/형님(이|께서)? (오시|얼굴|들르)/g, '누님$1 $2').replace('"형님이 나서면 다들', '"누님이 나서면 다들').replace('"형님 술판에', '"두목 술판에').replace('동무들은 장가를 들거나', '동무들은 시집을 가거나').replace('"도련님 인정에', '"아가씨 인정에');
+  if (P.sex === 'f') t = t.replace(/형님(이|께서)? (오시|얼굴|들르)/g, '누님$1 $2').replace('"형님이 나서면 다들', '"누님이 나서면 다들').replace('"형님 술판에', '"두목 술판에').replace('동무들은 장가를 들거나', '동무들은 시집을 가거나').replace('"도련님 인정에', '"아가씨 인정에').replace(/형아/g, '누나'); /* 골목 꼬마가 여자아이를 형아라 부르던 것(2026-12-04 플레이 QA) */
   if (P.traits.some(x => x.n === '벙어리')) t = t.replace(/^▸ "/, '▸ 손짓으로 "');
   if (P.traits.some(x => x.n === '문맹' || x.n === '맹인')) t = t.replace(/책을 읽었다/g, '책을 남에게 읽어 달라 했다').replace(/편지를 읽(었|는)다/g, '편지를 남에게 읽어 달라 했다');
   if (P.traits.some(x => x.n === '맹인')) t = t.replace(/눈이 마주친 (사내|여인|사람|소년|소녀)/g, '스치듯 마주친 $1').replace(/자꾸 눈길이 간다/g, '자꾸 마음이 간다').replace(/눈이 마주친 나에게/g, '곁에 앉은 나에게').replace(/눈이 마주친다/g, '기척이 마주 닿는다').replace(/눈이 마주치자/g, '기척이 마주 닿자').replace(/눈이 마주쳤다/g, '기척이 마주 닿았다').replace(/눈이 마주친 순간/g, '기척이 마주 닿은 순간').replace(/눈이 마주칠 뻔한 순간/g, '기척이 마주 닿을 뻔한 순간');
@@ -5348,6 +5348,8 @@ function sectEpithet(P, n, f, why) {
 // 열두어 살이 된 아이는 갈 길을 정한다. 무가의 아이, 제자, 재주가 빼어난 아이는 무공을 익히고, 나머지는 생업을 배운다
 function kidPath(P, n) {
   if (n.pathSet || n.martial === true || n.realm > 0 || (n.age || 0) < 12 || n.age > 18) return;
+  /* 사문 사람은 이미 사문에서 배운다: 사저가 무관에 들어갔다는 소식 금지(2026-12-04 플레이 QA) */
+  if (!n.rels.includes('제자') && (n.fid || n.org || n.rels.some(r => /사형|사저|사매|사제|동문|스승|사부/.test(r)))) { n.pathSet = true; n.martial = true; return; }
   n.pathSet = true;
   const kin = n.rels.some(r => ['형제자매', '자식'].includes(r)), home = kin && ((P.origin && P.origin.martial) || P.member);
   if (n.rels.includes('제자') || (home && P.R() < 0.7) || ((n.tal || 0.7) >= 1 && P.R() < 0.35)) {
