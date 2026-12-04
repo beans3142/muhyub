@@ -16,7 +16,7 @@ const POISON_DIE = [0.6, 0.45, 0.32, 0.22, 0.12, 0.06, 0.02, 0.01, 0];
 function heatOf(P) {
   const i = I();
   const inf = i.stageOf(P.infamy || 0);
-  const foes = i.relPeople(P, ['원수']).filter(b => b.alive !== false && !b.captive && (b.realm || 0) >= Math.max(0, P.realm - 2));
+  const foes = i.relPeople(P, ['원수']).filter(b => b.alive !== false && !b.captive && (b.realm || 0) >= Math.max(0, P.realm - 2) && !/노파|노인|할머니|할아버지|아낙|과부|어미|아비|농부|소작농|점원|하녀|약재상|부탁한|딸을 찾는|아들을 찾는|서생|선비|훈장/.test(b.role || '')); // 칼을 들지 않는 원수(부탁을 외면당한 노파 등)는 찾아와 칼을 겨누지 않는다(2026-12-04 QA)
   const facs = (window.FACTIONS || []).filter(f => ((P.rep || {})[f.id] || 0) <= -100 && i.factionAlive(P, f.id) && !['beggar', 'info'].includes(f.lad));
   const blood = (P.kills || 0) >= 10 ? 1 : 0;
   const h = inf + Math.min(2, foes.length) + Math.min(1, facs.length) + blood;
