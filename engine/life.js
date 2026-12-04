@@ -835,7 +835,8 @@ function* fight(P, n, opts = {}) {
   if (opts.res) res = opts.res;
   if (opts.lethal && !P.auto && !opts.res) {
     const odds = guessOdds(P, n, per);
-    if (odds !== '이길 만하다') {
+    const pw = winP(P, wuwei(P), npcWuwei(Object.assign({}, n, { realm: per.know ?? n.realm, edge: n.edgeSeen ? n.edge : null })), 1), grave = (n.rels || []).some(r => ['원수', '맞수'].includes(r));
+    if (odds !== '이길 만하다' && (pw <= 0.45 || grave)) { /* 각오를 묻는 것은 밀리거나 원수·맞수와 붙을 때만(2026-12-04 QA: 목숨 건 싸움마다 물었다) */
       const ch = yield { ask: '결단', text: `${per.txt}. ${odds}.`, options: [['신중하게 싸운다', '지면 달아날 틈을 본다'], ['평소대로 싸운다', ''], ['사생결단', '의지가 받쳐야 한다'], ['동귀어진', '함께 죽을 각오']] };
       res = ['신중', '평상', '사생결단', '동귀어진'][ch];
       if (res === '사생결단' && !check(P, '의지', 50).ok) { say(P, '마음이 따라 주지 않았다.'); res = '평상'; }
@@ -2758,7 +2759,7 @@ function* runTpl(P, t, month, extra = {}) { P._oathN = null;
   if (LIFE.D && P.alive) yield* LIFE.D.afterTpl(P, t, c, stage, npc, month);
   if ((t.id === 'lf_parent_death' || t.id === 'ms_master_dies') && npc) { npc.alive = false; npc.died = P.year; if (t.id === 'lf_parent_death' && P.house && !P.house.split && P.house.w >= 10) inheritHouse(P, npc); }
   // 반전(7단계 3-5)
-  if (P.alive && P._twPre && !passed) { /* 지나친 일에는 반전이 붙지 않는다(2026-12-04 QA: 열매를 지나쳤는데 먹고 중독됐다) */
+  if (P.alive && P._twPre && !passed && !(npc && npc.alive === false)) { /* 죽은 사람에게 반전(숨은 신분·보은)이 붙지 않는다(2026-12-04 QA: 벤 왕서화 앞에 무사들이 무릎을 꿇고 왕서화가 말했다) */ /* 지나친 일에는 반전이 붙지 않는다(2026-12-04 QA: 열매를 지나쳤는데 먹고 중독됐다) */
     const tws = t.tw.map(n => [n, G.EVENT_TWISTS[n]]).filter(([k, x]) => x && x.when.includes(stage) && !(npc && (npc.age || 30) < 25 && ['개방 장로', '숨은 고수'].includes(k))); // 아이·젊은이가 장로나 숨은 고수일 수는 없다
     if (tws.length) { const [n, x] = pk(P, tws); say(P, fill(x.s, npc ? npc.name : '그', at), 'big', month); P.fxWhy = n; yield* applyFx(P, x.eff, npc, t); P.fxWhy = null; }
   }
@@ -2897,7 +2898,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^pill:(.+)$/))) yield* eatPill(P, m[1]);
     else if ((m = e.match(/^qi\+(\d+)$/))) { P.pqi += +m[1]; say(P, +m[1] >= 20 ? '몸 안에 기운이 차올랐다. 다스려 녹이면 내공이 될 것이다.' : '몸 안에 기운이 조금 고였다.'); }
     else if ((m = e.match(/^weapon:(.+)$/))) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[m[1]] || 1; if (lv > P.weapon) { P.weapon = lv; say(P, `${J(m[1], '을를')} 손에 넣었다.`, 'big'); } }
-    else if ((m = e.match(/^trait:(-?)(.+)$/))) { const tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_ACQ || []), ...(G.TRAITS_EVENT || []), ...(G.TRAITS_LIFE || []), ...(G.TRAITS_AGE || [])].find(x => x.n === m[2]); if (m[1]) { if (LIFE.D) LIFE.D.traitOff(P, m[2]); P.traits = P.traits.filter(x => x.n !== m[2]); } else if (tr && !hasTrait(P, tr.n)) { P.traits.push(tr); if (LIFE.D) LIFE.D.traitOn(P, tr); say(P, `특성 「${tr.n}」${J(tr.n, '이가').slice(-1)} 붙었다.`, 'big'); } }
+    else if ((m = e.match(/^trait:(-?)(.+)$/))) { const tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_ACQ || []), ...(G.TRAITS_EVENT || []), ...(G.TRAITS_LIFE || []), ...(G.TRAITS_AGE || [])].find(x => x.n === m[2]); if (m[1]) { if (LIFE.D) LIFE.D.traitOff(P, m[2]); P.traits = P.traits.filter(x => x.n !== m[2]); } else if (tr && !hasTrait(P, tr.n)) { for (const x of P.traits.filter(x => traitClash([tr], x))) loseTrait(P, x.n, `「${tr.n}」${J(tr.n, '이가').slice(-1)} 생기며`); /* 반대 특성은 함께 지니지 않는다(2026-12-04 QA: 물과 친함·물이 무서움) */ P.traits.push(tr); if (LIFE.D) LIFE.D.traitOn(P, tr); say(P, `특성 「${tr.n}」${J(tr.n, '이가').slice(-1)} 붙었다.`, 'big'); } }
     else if ((m = e.match(/^skill\+(\d+)$/))) { const c = P.career || (P.age < 16 && P.flags.homeCareer); if (c) P.skill[c] = Math.min(1000, (P.skill[c] || 0) + +m[1]); } // 아이는 거드는 가업의 손이 는다
     else if (e === 'rung+1') { if (P.career) yield* careerPromote(P, true); }
     else if (e === 'rank+1') { if (P.member) promote(P, 'merit'); }
@@ -5612,6 +5613,8 @@ function* spareAsk(P, n, fo = {}) {
   const hideI = noKill && !seen ? opts.push(['외진 곳으로 끌고 가 아무도 모르게 끝낸다', '들키면 숨기려 한 죄까지 더해진다']) - 1 : -1;
   if (P.auto && noKill) ch = kneel && P.R() < 0.3 ? 2 : 1;
   else if (P.auto) { const r = P.R(); ch = P.align >= 20 ? (r < 0.7 ? 1 : kneel && r < 0.85 ? 2 : 0) : P.align <= -20 ? (r < 0.6 ? 0 : kneel && r < 0.8 ? 2 : 1) : kneel && r < 0.25 ? 2 : r < 0.6 ? 1 : 0; }
+  /* 두 경지 넘게 아래인 이름 없는 상대는 묻지 않고 내 성향대로 넘긴다(2026-12-04 QA: 졸개를 이길 때마다 「쓰러진 상대」를 물어 한 해 스무 번 넘게 묻는 해가 생겼다) */
+  else if ((n.realm || 0) <= P.realm - 2 && !n.saga && !n.legend && !(n.men > 1) && !(n.rels || []).some(r => ['원수', '맞수', '스승', '벗', '의형제', '정인', '배우자'].includes(r))) ch = !noKill && P.align <= -30 ? 0 : 1;
   else ch = yield { ask: '쓰러진 상대', text: `${J(n.name, '이가')} 무릎을 꿇고 피를 토한다.${n.temper ? ` 눈빛을 보니 ${temperWord(n)} 자다.` : ''}${seen ? ' 보는 눈이 많다.' : noKill ? ' 둘러보니 지켜보는 사람은 없다.' : ''}`, who: n, options: opts };
   if (ch === hideI && hideI >= 0) {
     const r = check(P, '지략', 50, P.realm * 4);
