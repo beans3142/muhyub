@@ -268,6 +268,7 @@ function parse(w, q) {
   if ((m = w.match(/^(.+)(지요|죠)$/))) return A(m[1], 'soft', 'haeyo', false);
   if (/(다며|라며|다면서|라면서|야지)$/.test(w)) return { raw: w, mood: 'tail', reg: 'hae', stem: w };
   if ((m = w.match(/^(.+?)(을|ㄹ)?게요$/))) { const p = m[1]; if (Tof(p) === T_L) return A(m[2] ? p : (LSTEM.has(p) ? p : setT(p, 0)), 'prom', 'haeyo', true); if (m[2] === '을') return A(p, 'prom', 'haeyo', true); }
+  if (q && (m = w.match(/^(.+)게$/)) && !/(을|ㄹ)$/.test(m[1]) && Tof(m[1]) !== T_L && !/[렇떻]$/.test(m[1])) return A(m[1], 'q', 'hage', !isAdj(m[1])); // '뭐 하게?'는 묻는 말이다(2026-12-04 UI QA: 뭐 해라?)
   if ((m = w.match(/^(.+)게$/)) && !/(을|ㄹ)$/.test(m[1]) && Tof(m[1]) !== T_L && !isAdj(m[1]) && !/(렇|떻|같|없|있|싶|쉽|어렵|롭|럽|하)$/.test(m[1]) || w === '하게') { if (m || w === '하게') return A(w === '하게' ? '하' : m[1], 'imp', 'hage', true); }
   if ((m = w.match(/^(.+?)(을)?게$/)) && (m[2] || Tof(m[1]) === T_L) && !/[렇]게$/.test(w)) { const p = m[1]; return A(m[2] ? p : (LSTEM.has(p) ? p : setT(p, 0)), 'prom', 'hae', true); }
   if ((m = w.match(/^(.+)잖(아요|아|소|습니까)$/))) return A(m[1], 'jana', { 아요: 'haeyo', 아: 'hae', 소: 'hao', 습니까: 'hapsyo' }[m[2]], false);
