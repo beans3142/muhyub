@@ -14,7 +14,7 @@ const NEW = (r, d) => ({ r, k: 'new', d: d || [0, 0] });
 const KNOWN = rel => ({ k: 'known', rel });
 const MASTER = (career, id, n, who, at, s, ch) => T(id, n, 30, { career, age: [14, 30], max: 1, cond: '!flag:tr_m_' + career + '&!home:' + career }, who, at, s, ch.map(c => Object.assign(c, { ok: c.ok.map(e => e === 'mark:tr_master' ? 'mark:tr_m_' + career : e) })));
 const BRANCH = (career, id, n, at, s, ch) => T(id, n, 25, { career, rung: 2, age: [25, 60], max: 1 }, null, at, s, ch);
-const AFTER = (career, id, n, who, at, s, ch) => T(id, n, 0.01, { career }, who, at, s, ch);
+const AFTER = (career, id, n, who, at, s, ch) => T(id, n, 0.01, { career, max: 1, cond: 'flag:' + id.replace(/\d+$/, '') }, who, at, s, ch); // 그 갈래를 고른 사람에게만 온다(갈래 표식 = 사건 id, tr_mer_bank2는 tr_mer_bank를 고른 사람)
 const HEIR = (career, id, n, who, at, s, ch) => T(id, n, 20, { career, rung: 3, age: [38, 80], max: 1 }, who, at, s, ch);
 const LAST = (career, id, n, at, s, ch) => T(id, n, 25, { career, age: [28, 70], max: 1 }, KNOWN('사부'), at, s, ch);
 // 다 커서 새 생업에 들어서는 사건: 생애 칸(src '생애')으로 온다. 소속에 매인 사람, 세력의 수장, 환관·무관, 이미 자리 잡은(2단 이상) 사람에게는 오지 않는다.

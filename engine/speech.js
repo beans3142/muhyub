@@ -421,6 +421,7 @@ const GISAENG = /기녀|기루의 언니|기생/;
 const ENVOY = /사절|사자$|혼약서를 가져온|전령|집사|총관의 심부름|가솔/;
 const BEG = /거지|걸개|비렁뱅이|개방/;
 const HEAL = /의원|약방|신의|의녀|의승|약초꾼|약을 다루는/;
+const SOVEREIGN = /(황제|황후|태후|천자|황태자|친왕|왕야)(?!의)/; // 「황제의 밀사」 같은 심부름꾼은 아니다
 const OFFICIAL = /포졸|포두|관병|관군|포쾌|순라|백호|천호|관리|탐관|현령|지현|관아|금의위|동창|무관|장수/;
 const HOSTILE = /사냥개|흑점|습격자|우두머리|빚쟁이|고리대|사채|산적|도적|흉적|자객|첩자|불한당|패거리|왈패|건달|수적|마적|살수|추격|추살|사냥꾼(?!의)|녹림의 흉적|흑도 방회 졸개|인신매매|습격|복면|마두|마교 쪽|표적|원수|칼을 노리는|앞길을 막는|도굴꾼|소매치기|수배|현상/;
 const HEADR = /장문인|문주|방주|교주|련주|맹주|가주|채주|궁주|곡주|성주|국주|관주|총표두|회주|두령|두목|분타주|세력 수장|촌장|막주|살주|수뇌|천하제일인/;
@@ -507,6 +508,8 @@ SP.rel = function (P, n, ctx) {
   const enemy = rels.includes('원수') && (bond < 0 || (n.cut && n.cut.m === 'hostile'));
   const hostile = HOSTILE.test(role) || enemy || rels.includes('습격자') || (n.cut && n.cut.m === 'hostile') || bond <= -40;
   const fight = /^(foe|after|grudge)$/.test(ctx || '');
+  // 지존(황제·황후·태후·황태자·친왕)은 누구에게나 내려 말한다. 사건 글의 "너는 … 있거라"가 "그쪽은 … 계시오"로 바뀌던 일(2026-12-04 생업 세션 보고)
+  if (SOVEREIGN.test(role)) return R('haera', 'sovereign', { you: '너' });
   // 0. 등을 돌린 사이: 옛 스승·제자·동문이라도 원수가 되면 하대한다
   if (enemy) return R(kidMe || d >= 15 ? 'haera' : gap <= -2 ? 'hao' : 'haera', 'foe', { you: '너' });
   // 1. 사승
@@ -670,7 +673,7 @@ SP.relMe = function (P, n) {
     spouseF: P.age >= 28 ? 'hao' : 'hae', spouseM: 'haeyo', loverF: 'hae', loverM: 'haeyo', man: 'hae', swornO: 'hapsyo', sworn: 'hae', kidpal: 'hae', kid: 'hae', tokid: 'haeyo',
     serve: P.age < 15 ? 'haeyo' : 'hao', gisaeng: P.age < 15 ? 'haeyo' : 'hao', sectUp: 'hapsyo', sect: d >= 10 ? 'hae' : 'hae', mate: Math.abs(d) <= 10 ? 'hae' : d > 0 ? 'haeyo' : 'hae',
     rival: 'hae', foe: 'haera', foeWary: 'hao', friend: 'hae', friendO: 'haeyo', friendY: 'hae', official: 'hao', healer: d >= 20 ? 'hapsyo' : 'hao',
-    toElder: 'hage', toFamous: 'hao', toMaster: 'hao', elder: 'hapsyo', junior: 'hao', highElder: 'hapsyo', peerSoft: 'hao', peerCasual: 'hao', peer: 'hao' };
+    sovereign: 'hapsyo', toElder: 'hage', toFamous: 'hao', toMaster: 'hao', elder: 'hapsyo', junior: 'hao', highElder: 'hapsyo', peerSoft: 'hao', peerCasual: 'hao', peer: 'hao' };
   const reg = M[r.kind] || 'hao';
   return { reg, humble: reg === 'hapsyo' || reg === 'haeyo', hon: reg === 'hapsyo' || reg === 'haeyo', you: reg === 'hage' ? '자네' : reg === 'hao' ? '그쪽' : '너' };
 };
@@ -730,6 +733,7 @@ SP.addrOf = function (P, n) {
   const rels = n.rels || [], role = n.role || '', f = n.sex === 'f', na = n.age || 30;
   if (rels.includes('스승') || rels.includes('옛 스승')) return '사부님';
   if (rels.includes('아버지')) return '아버지'; if (rels.includes('어머니')) return '어머니';
+  if (/황제|천자/.test(role)) return '폐하'; if (/황후|태후/.test(role)) return '마마';
   if (/장문인/.test(role)) return '장문인'; if (/장로/.test(role)) return '장로님'; if (/당주/.test(role)) return '당주님'; if (/교두/.test(role)) return '교두님';
   if (rels.includes('사형') || /사형/.test(role)) return '사형'; if (rels.includes('사저') || /사저/.test(role)) return '사저';
   if (P.age < 15) return na >= 55 ? (f ? '할머니' : '할아버지') : na < 28 ? (f ? (P.sex === 'f' ? '언니' : '누나') : (P.sex === 'f' ? '오라버니' : '형')) : (f ? '아주머니' : '아저씨');

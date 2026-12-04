@@ -61,7 +61,8 @@ D.traitChoices = function (P, t, chs, npc) {
   const { hasTrait, cond } = I();
   const text = [t.n, t.s, t.at, ...chs.map(c => c.t)].join(' ');
   const fightOk = chs.some(c => c.c === '싸움');
-  const l = (G.TRAIT_CHOICES || []).filter(c => hasTrait(P, c.tr) && c.on.test(text) && (c.c !== '싸움' || fightOk) && (!c.need || cond(P, c.need, npc)) && !chs.some(x => x.t === c.t));
+  const tradeEv = t.src === '생업' || t.src === '생업관문';
+  const l = (G.TRAIT_CHOICES || []).filter(c => hasTrait(P, c.tr) && !(tradeEv && c.tr === '손버릇' && P.career !== 'thief') /* 내 송아지·볍씨를 팔고 사는 장터에서 슬쩍하기는 길이 아니다(2026-12-04) */ && c.on.test(text) && (c.c !== '싸움' || fightOk) && (!c.need || cond(P, c.need, npc)) && !chs.some(x => x.t === c.t));
   if (!l.length) return [];
   const c = I().pk(P, l); st(P).tcShown++;
   return [Object.assign({}, c, { t: `${c.t} 「${c.tr}」`, _sit: t._sit })];
