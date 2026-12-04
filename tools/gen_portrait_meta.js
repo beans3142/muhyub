@@ -7,7 +7,7 @@ const meta = {};
 const JOB_B = ['farm', 'farm', 'fish', 'fish', 'hunt', 'hunt', 'herb', 'herb', 'smith', 'smith', 'merchant', 'merchant', 'inn', 'inn', 'craft', 'craft',
   'artist', 'artist', 'troupe', 'troupe', 'geo', 'scholar', 'scholar', 'gov', 'gov', 'gov', 'med', 'med', 'shady', 'shady', 'escort', 'mart'];
 const C_GROUP = ['tao', 'clan', 'mart', 'demon', 'black', 'shadow', 'gov', 'monk', 'foreign', 'escort']; // C22·C23 승려, C24 도가 수장
-const MORE = { D01: 'mart', D02: 'mart', D03: 'mart', D04: 'mart', D05: 'mart', D06: 'mart', D07: 'mart', D12: 'shady', D13: 'story', D14: 'steward',
+const MORE = { E07: 'civ', E08: 'civ', D01: 'mart', D02: 'mart', D03: 'mart', D04: 'mart', D05: 'mart', D06: 'mart', D07: 'mart', D12: 'shady', D13: 'story', D14: 'steward',
   E01: 'village', E02: 'porter', E03: 'village', E04: 'shady', E05: 'shady', E06: 'gov' };
 // G: 버린 경국지색 초안을 NPC로 쓴 그림(art/roster_npcb.json). [부류, 형편, 우두머리, 원로]
 const BEAUTY_NPC = { G01: ['geo'], G02: ['geo'], G03: ['civ', 2], G04: ['merchant'], G05: ['artist', null, true], G06: ['artist'], G07: ['demon', null, false, true],

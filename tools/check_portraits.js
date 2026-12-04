@@ -109,7 +109,7 @@ run("testP.member = {fid:'wudang', rank:0}");
 assert.equal(run('portrait(testP)'), 'P_m2_2_wudang', '입문하면 무복으로');
 // 만들어 둔 초상은 모두 어느 처지에선가 쓰인다(안 쓰이는 그림이 없게): 나이를 따로 두지 않은 네임드, 세가 여자 제자, 어린 소림 제자
 assert.equal(run(`npcFace({name:'장삼봉', role:'이름난 고수', sex:'f', realm:8}, {age:25,origin:{wealth:1}})`), 'N10', '네임드는 만난 자리의 나이·성별과 상관없이 그 사람 그림');
-assert.equal(run(`npcFace({name:'아무개', role:'제자', sex:'f', realm:1, fid:'namgung', age:20}, {age:25,origin:{wealth:1}})`), 'C04f', '세가 여자 제자');
+assert.match(run(`npcFace({name:'아무개', role:'제자', sex:'f', realm:1, fid:'namgung', age:20}, {age:25,origin:{wealth:1}})`), /^C04(f|_n3)$/, '세가 여자 제자');
 assert.equal(pc({ age: 13, member: { fid: 'shaolin', rank: 0 } }), 'F_shaolin_0m', '열세 살 소림 입문제자');
 // 같은 그림을 쓰는 사람마다 옷 필터가 고정으로 붙는다
 const tags = new Set(); for (let k = 0; k < 40; k++) tags.add(runRaw(`varyTag('A14', 'n${k}')`)); assert.deepEqual([...tags].sort(), ['A14', 'A14~v1', 'A14~v2', 'A14~v3'], '평민 그림 색 바리에이션');
