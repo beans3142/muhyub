@@ -216,6 +216,8 @@ function deInf(x) {
 function parse(w, q) {
   if (!w || !isH(lastCh(w))) return null;
   if (/^(우와+|와+|오+|어+|에이|흥|쳇|칫|아이고|어이쿠|어머|세상에|허|허허|하하|호호|헤헤|흐흐|에헤|저런|이런|맙소사|옳지|좋아|됐다|그래|네|예|응|어휴|휴|으악|아야|앗|엥|헉|쉿|음|흠|글쎄)$/.test(w)) return null;
+  // 부르는 말(도둑놈아·이 녀석아·얘야)과 되묻는 말(뭐라·뭐라고)은 술어가 아니다(2026-12-04 QA: 뭐라?→무게?, 이 도둑놈아!→도둑놈으시오)
+  if (/(놈|녀석|자식|년|새끼|것|놈들|녀석들|양반|사람|친구|아이|얘|형씨|영감|노인|할멈|아저씨|아줌마|도련님|아가씨|선생|대협)(아|야|들아)$/.test(w) || /^(뭐라|뭐라고|뭐랬|뭐요|뭐야|누구라|어째서|어찌)$/.test(w)) return null;
   let m;
   const C = (noun, mood, reg) => (noun ? { cop: true, noun, mood, reg } : null);
   // 이다(이름씨 + 이다)
@@ -332,6 +334,7 @@ function pron(s, reg, o) {
     if (!you) return all;
     if (/^(너|네|넌|널)$/.test(p) && (you === '너' || you === '네놈')) return all;
     if (p === you) return all;
+    if (!j && p !== '네' && p !== '넌' && p !== '널' && /^\s(이리|여기|거기|저기|저리|좀|지금|또|왜|뭐|어디|혼자|정말|진짜|이제|아직|당장|얼른|빨리|어서|대체|도대체|설마|그만|잠깐)/.test(src.slice(off + all.length, off + all.length + 5))) return a + you + ','; // 너 이리 와 → 대협, 이리 와(부름)
     if (!j && p !== '네' && p !== '넌' && p !== '널' && /^\s[가-힣]/.test(rest(off, all))) return a + (you === '너' ? '네' : you === '자네' || you === '그쪽' || you === '당신' ? you : you + '의');
     if (p === '네' && !j) { // 네 칼(관형) / 네가는 없다
       return a + (you === '너' ? '네' : you === '자네' ? '자네' : you === '그쪽' ? '그쪽' : you + '의');
