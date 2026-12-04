@@ -2585,6 +2585,25 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "E04_s1": {
+  "age": 13,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "shady",
+  "mood": "warm"
+ },
+ "D14_s1": {
+  "age": 12,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "steward"
+ },
+ "C16_s1": {
+  "age": 14,
+  "sex": "m",
+  "cls": "shadow",
+  "mood": "cold"
+ },
  "G01": {
   "age": 50,
   "sex": "f",

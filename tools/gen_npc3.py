@@ -105,7 +105,7 @@ def rows():
                     'age': age, 'sex': 'female' if sex == 'f' else 'male', 'tier': tier, 'prompt': prompt})
     for pid, sex, age, ko, desc, *pal in JOBS:
         row = {'id': pid, 'ko': ko, 'age': age, 'sex': 'female' if sex == 'f' else 'male',
-               'prompt': HEAD + STYLE + PLAIN + f'Character ({"a woman" if sex == "f" else "a man"}): {desc}.' + (' ' + KEY_JOB if pal else '')}
+               'prompt': HEAD + STYLE + PLAIN + f'Character ({("a girl" if sex == "f" else "a boy") if age < 16 else ("a woman" if sex == "f" else "a man")}): {desc}.' + (' ' + KEY_JOB if pal else '')}
         if pal:
             row['pal'] = pal[0]
         out.append(row)
@@ -169,6 +169,9 @@ JOBS = [
     ('B27_s4', 'm', 68, '늙은 의원 남 노년', 'an old village physician, 68: small and stooped, a kind wrinkled face, a long white beard, bushy white eyebrows, a soft cloth cap; a long plain robe with wide sleeves, a sash, cloth shoes, a wooden medicine chest on a strap, a pulse-reading pose with one hand raised', 'civ'),
     ('B11_s4', 'm', 66, '늙은 상인·거상 남 노년', 'an old wealthy merchant, 66: fat and slow, a round jowly face, a thin long white moustache, small shrewd eyes, a merchant cap; a long padded robe with a vest over it, a broad sash with a heavy coin purse, a big abacus in his hands', 'civ'),
     ('B12_s2', 'f', 26, '상인 여 청년', 'a young market trader woman, 26: quick and slim, a narrow plain face, sharp eyes, a crooked smile, hair in a low bun with a wooden pin; a cloth jacket and long skirt, an apron with pockets, a cloth bundle of goods on her back, a small abacus in hand', 'civ'),
+    ('E04_s1', 'm', 13, '골목대장·소매치기 소년', 'a street boy who leads an alley gang and picks pockets, 13: small and wiry, a sharp narrow face, a cocky grin with a chipped front tooth, a scab on the nose, messy hair tied in a short tail; an oversized ragged cloth tunic with the sleeves rolled, short trousers, bare dirty feet, a stolen purse tossed in one hand', 'civ'),
+    ('D14_s1', 'm', 12, '심부름꾼 꼬마 소년', 'an errand boy of a shop or inn, 12: thin, a round eager face, big ears, a gap in his teeth, hair in two small tufts; a short cloth jacket with a sash, trousers tied at the ankle, straw sandals, a wrapped parcel held under one arm and a small lantern in the other hand, mid-stride', 'civ'),
+    ('C16_s1', 'm', 14, '어린 살수 소년', 'a boy trained as an assassin, 14: slight and pale, a thin expressionless face, flat cold eyes, short black hair, a thin scar on the neck; a fitted dark grey-black night outfit, a black cloth mask pulled down under the chin, wrapped forearms and shins, soft dark shoes, a short dagger held reversed along the forearm'),
 ]
 
 
