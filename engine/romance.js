@@ -179,7 +179,9 @@ LOVE.year = function* (P) {
     return;
   }
   const cr = crushes(P)[0];
-  if (cr && r < 0.4) { const e = pk(P, CRUSH); yield* ask(P, e.t, e.s(P, cr), cr, e.o); return; }
+  // 같은 사건을 해마다 되풀이하지 않는다. '같은 길'(우연히 세 번째 마주침)은 아직 서먹할 때 한 번뿐(2026-12-04 QA: '이번이 세 번째다' 네 번)
+  const used = cr && (cr.crushEv || (cr.crushEv = {})), pool = cr ? CRUSH.filter(e => (!e.need || e.need(P)) && !(used[e.t] > P.year - 3) && !(e.t === '같은 길' && (used[e.t] || (cr.bond || 0) >= 40))) : [];
+  if (cr && r < 0.4 && pool.length) { const e = pk(P, pool); used[e.t] = P.year; yield* ask(P, e.t, e.s(P, cr), cr, e.o); return; }
   // 혼담: 세가 교류에서 오간 혼처
   if (P.matchOffer && !sp && P.age >= 16 && P.age <= 40 && r < 0.6) { const o = P.matchOffer; P.matchOffer = null; yield* matchAsk(P, o); }
 };
