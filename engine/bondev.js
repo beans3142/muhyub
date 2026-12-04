@@ -96,7 +96,9 @@ function noticeMe(P, n) {
   if (m.r != null && P.realm > m.r) out.push(tone === 'proud' ? '"…기세가 달라졌군. 인정하긴 싫지만."' : tone === 'tease' ? '"뭘 먹었길래 기세가 이래?"' : `"그새 한 단계 넘었구나. 기세가 다르다."`);
   if (m.f != null && i.stageOf(P.fame || 0) > m.f) out.push(close ? '"요즘 네 이름이 장터에서 들린다. 내가 다 뿌듯하더라."' : '"이름이 꽤 났더군."');
   if (m.inf != null && i.stageOf(P.infamy || 0) > m.inf) out.push(close ? '"요즘 네 소문이… 좋지가 않다. 무슨 일이냐."' : '"험한 소문이 돌더군."');
-  if (yrs >= 6) out.push(P.age < 20 ? '"많이 컸구나. 몰라볼 뻔했다."' : P.age >= 50 ? '"우리 둘 다 늙었구나."' : `"${yrs}년 만인가. 세월 참 빠르다."`);
+  // 같은 문파에서 날마다 보는 스승·동문은 '몇 해 만인가'를 하지 않는다(2026-12-04 QA: 사부가 '7년 만인가')
+  const daily = (P.member && n.fid === P.member.fid) || (n.rels || []).some(r => /스승|사부|사형|사저|사제|사매|동문|배우자|정인/.test(r)) || n.home === P.place;
+  if (yrs >= 6 && !daily) out.push(P.age < 20 ? '"많이 컸구나. 몰라볼 뻔했다."' : P.age >= 50 ? '"우리 둘 다 늙었구나."' : `"${yrs}년 만인가. 세월 참 빠르다."`);
   if (i.hasTrait(P, '냉혈') && close) out.push('"눈빛이 예전보다 차가워졌어."');
   if (i.hasTrait(P, '쾌활') && close) out.push('"너랑 있으면 웃을 일이 생겨서 좋다."');
   n.seenMe = { y: P.year, r: P.realm, f: i.stageOf(P.fame || 0), inf: i.stageOf(P.infamy || 0) };
@@ -104,6 +106,8 @@ function noticeMe(P, n) {
 }
 BE.noticeMe = noticeMe;
 LIFE.bondTalk = function (P, n) {
+  // 원수·맞수나 사이가 틀어진 사람은 반가운 첫마디를 하지 않는다(2026-12-04 QA: 원수가 '9년 만인가. 세월 참 빠르다')
+  if ((n.bond || 0) < 0 || (n.rels || []).some(r => /원수|맞수|배신/.test(r))) return '';
   const nt = noticeMe(P, n); if (nt) return `${I().J(n.name, '이가')} 나를 보자마자 말했다. ${nt}`;
   if (!oldBondTalk || P.R() < 0.5) { const v = voice(P, n); if (v) return `${I().J(n.name, '이가')} 먼저 말을 건넸다. ${v}`; }
   return oldBondTalk ? oldBondTalk(P, n) : '';
