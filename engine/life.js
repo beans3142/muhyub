@@ -1893,7 +1893,9 @@ function* sagaYear(P, now) {
   if (npc && npc.fid == null && P.member && (S.def.cast[ch.who] || {}).sameSect) { npc.fid = P.member.fid; npc.org = facDef(P.member.fid).n; } /* 같은 사문 사람으로 처음 나올 때 소속을 붙인다 */
   if (npc && !P.member && P.flags.expelled && (S.def.cast[ch.who] || {}).sameSect && !/전 사/.test(npc.role || '')) npc.role = String(npc.role || '').replace(/(사형|사제|사저|사매)/, '전 $1'); /* 파문된 뒤의 사형은 「전 사형」 */
   // 싸움이 걸린 갈림길에서만 상대의 기척을 읽는다. 연모·상거래 장면에 '맞붙어도 밀리지 않겠다'가 붙지 않게
-  const text = storyText(P, ch.s) + (options.some(c => c.fight) ? senseScene(P, npc) : '');
+  /* 산문에 든 아이에게 집 안에서 벌어지는 장은 집에 내려와 있던 까닭부터(2026-12-04 QA: 입문한 그해 아버지가 밤중에 집에서 나를 불렀다) */
+  const homePre = orgBound(P) ? ({ 'legacy.c1': '아버지가 위독하다는 전갈이 산문에 닿았다. 교두의 허락을 받고 집에 내려왔다.', 'bloodfeud.c1': '명절이라 산문에서 집에 내려와 있던 밤이었다.' })[S.def.id + '.' + ch.id] : null;
+  const text = (homePre ? homePre + ' ' : '') + storyText(P, ch.s) + (options.some(c => c.fight) ? senseScene(P, npc) : '');
   const idx = yield { ask: ch.n.replace(/^제\s*\S+장\s*/, ''), text, major: true, story: true, who: npc, month: P.month, options: options.map(c => [storyText(P, c.t), c.fight ? '대결' : c.c === '없음' ? '' : c.c]) };
   const c = options[Number.isInteger(idx) && options[idx] ? idx : 0];
   say(P, text, 'thread'); say(P, `▸ ${storyText(P, c.t)}`, 'pick');
