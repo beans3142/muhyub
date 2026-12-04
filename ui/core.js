@@ -990,6 +990,7 @@ function spkWho(w, ctx) {
   if (st === '그') return spkHe(ctx, false);
   if (st === '그녀') return spkHe(ctx, true);
   if (st === '누군' || st === '사람' || st === '누' || st === '누구') return '누군가';
+  if (st === '목소리') return '목소리'; // 모습 없이 들리는 말(마공의 속삭임)
   if (/^(그쪽|그이|그분)$/.test(st)) return spkHe(ctx, false);
   if (spkIsRole(st, ctx) || (ctx.hist || []).includes(st)) return st; // 앞에서 말한 사람(「빚쟁이」)은 다시 주어로 나와도 사람이다
   return undefined;
@@ -1006,7 +1007,7 @@ function spkSubject(sent, ctx) {
     // 「우두머리 장석이」: 직함 뒤에 이름이 오면 그 직함은 이 사람이다
     if (r && r !== '나' && prev && prev !== r && SPK_ROLES.includes(prev) && (ctx.names || []).includes(r)) (ctx.alias || (ctx.alias = {}))[prev] = r;
     // 주어가 아니어도 이름이나 호칭이 나오면 기억해 둔다(「할머니를 따라」 뒤의 「그가」)
-    if (r === undefined && spkIsRole(w.replace(/[,.!?…]+$/, ''), ctx) && w.replace(/[,.!?…]+$/, '').length >= 2 && !/^(사람|놈|녀석)$/.test(w)) { const b = w.replace(/[,.!?…]+$/, ''); ctx.mention = b; ctx.mNow = ctx.mNow === undefined || ctx.mNow === b ? b : null; }
+    if (r === undefined && (SPK_ROLES.includes(w.replace(/[,.!?…]+$/, '')) || (ctx.names || []).includes(w.replace(/[,.!?…]+$/, ''))) && w.replace(/[,.!?…]+$/, '').length >= 2 && !/^(사람|놈|녀석)$/.test(w)) { const b = w.replace(/[,.!?…]+$/, ''); ctx.mention = b; ctx.mNow = ctx.mNow === undefined || ctx.mNow === b ? b : null; }
     else if (r === undefined) { const b = w.replace(/[,.!?…]+$/, '').replace(/(을|를|의|에게|께|와|과|하고|한테)$/, ''); if (b !== w && b.length >= 2 && spkIsRole(b, ctx) && !/^(사람|놈|녀석)$/.test(b)) { ctx.mention = b; ctx.mNow = ctx.mNow === undefined || ctx.mNow === b ? b : null; } }
     prev = w.replace(/[,.!?…]+$/, '');
     if (r !== undefined && open) { who = r; open = false; }
@@ -1041,7 +1042,8 @@ function dlg(html, ctx) {
       }
       // 바로 앞이 대사였으면(서술 없이 말이 이어지면) 주고받는 말로 본다: 앞앞 사람이 받는다
       const consec = prevQ || ctx.afterQ;
-      let who = ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || null : null);
+      // 서술 없이 말이 이어지면 주고받는 말이다: 앞앞 사람이 받고, 처음 주고받는 자리면 나와 그 사람이 주고받는다
+      let who = ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
       // 글이 대사로 바로 시작하면(「"긴말 필요 없다."」) 이 일의 상대가 먼저 입을 연 것이다
       // 「곽위와 마주 섰다.」처럼 주어 없이 한 사람만 마주한 장면 뒤의 말은 그 사람 말이다
       if (!who && !consec && ctx.sm) who = ctx.sm;
