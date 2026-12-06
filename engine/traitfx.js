@@ -14,9 +14,9 @@ const TF = LIFE.TF = {};
 TF.mul = (P, name) => { let m = 1; for (const t of P.traits) { const o = (t.fx || {}).mul; if (o && typeof o[name] === 'number') m *= o[name]; } return m; };
 // check{라벨}을 판정 밖에서 읽는다(라벨이 정확히 같은 것만)
 TF.ck = (P, label) => { let v = 0; for (const c of I().fxAll(P, 'check')) if (typeof c[label] === 'number') { v += c[label]; const h = P.ckHit || (P.ckHit = {}); h[label] = (h[label] || 0) + 1; } return v; };
-const words = s => String(s).split(/[·,\s]+/).filter(w => w.length >= 2 && !/^(판정|생업)$/.test(w));
 // immune[]: 라벨에 그 낱말이 들어 있는 판정은 면제(언제나 넘는다)
-TF.immune = (P, label) => !!label && I().fxAll(P, 'immune').some(l => [].concat(l).some(x => words(x).some(w => label.includes(w))));
+const immWords = s => String(s).replace(/\s*판정$/, '').split('·').filter(w => w.length >= 2);
+TF.immune = (P, label) => !!label && I().fxAll(P, 'immune').some(l => [].concat(l).some(x => immWords(x).some(w => label.includes(w))));
 TF.immuneTo = (P, what) => I().fxAll(P, 'immune').some(l => [].concat(l).some(x => String(x).includes(what)));
 // ban[]: 그 일을 할 수 없다
 TF.banned = (P, what) => I().fxAll(P, 'ban').some(l => [].concat(l).some(x => String(x).includes(what)));
@@ -50,6 +50,9 @@ TF.pillMul = (P, nat) => {
   const k = (nat && nat.k) || '';
   return (/양/.test(k) ? TF.mul(P, '양 영약 효과') : 1) * (/음/.test(k) ? TF.mul(P, '음 영약 효과') : 1) * (/독/.test(k) ? TF.mul(P, '독 영약 효과') : 1);
 };
+
+// 죽을 고비에서 깨침: 그해 생사결에서 살아남았으면 깨달음 ×1.3(12월 결산의 수련보다 앞서 센 생사결 수와 비교)
+TF.lethalEnl = P => ((P.cnt || {}).생사결 || 0) > (P.flags.tfLethal || 0) ? TF.mul(P, '생사결에서 살아남은 해 깨달음 판정') : 1;
 
 // ---------- 몸 ----------
 // 다칠 때: 외상은 부상 라벨, 내상은 내상 라벨. +n이면 n% 확률로 한 단계 가볍게, −n이면 n% 확률로 경상이 중상이 된다
@@ -137,10 +140,10 @@ function alignYear(P) {
     if (v > 0 && P.align < lim) P.align = Math.min(lim, P.align + v);
   }
 }
-// 실전 감각(p1 3장): 폐관한 해 −20, 싸우지 않은 해 −10. 열다섯 넘어 실전이 붙은 사람만
+// 실전 감각(p1 3장): 폐관한 해 −20, 싸우지 않은 해 −10. 열다섯 넘어 실전이 붙은 사람만(백전노장은 줄지 않는다)
 function realYear(P) {
   const f = P.fights || 0, prev = P.flags.tfFights; P.flags.tfFights = f;
-  if (prev == null || P.age < 15 || !(P.real > 0)) return;
+  if (prev == null || P.age < 15 || !(P.real > 0) || I().hasTrait(P, '백전노장')) return; // 백전노장: 실전이 줄지 않음
   const drop = P.closed && !P.jail && !P.captivity ? 20 : f === prev ? 10 : 0;
   if (drop) P.real = Math.max(0, P.real - drop);
 }
@@ -156,6 +159,7 @@ function heartYear(P) {
 }
 TF.year = function (P) {
   alignYear(P); realYear(P); heartYear(P); condYear(P);
+  P.flags.tfLethal = (P.cnt || {}).생사결 || 0;
   // 행운아: 해마다 확인 굴림 하나를 다시 굴린다(쓰지 않은 것은 쌓이지 않는다)
   P.flags.reroll = I().fxAll(P, 'luck').reduce((a, v) => a + (v.reroll || 0), 0);
 };

@@ -326,7 +326,7 @@ function check(P, stat, dc, extra = 0, label = '') {
   // 2026-12-06 특성: 면제(immune) 판정은 넘는다. 몰아치는 기질은 대성공·대실패가 두 배, 실수투성이는 무공 밖 판정에서 1~10이 대실패
   const TF = LIFE.TF, imm = TF && TF.immune(P, `${stat || ''} ${label || ''}`);
   const wild = TF && TF.mul(P, '대성공·대실패 확률') > 1, clumsy = TF && !/싸움|비무|생사|무공|돌파|관문/.test(`${stat || ''} ${label || ''}`) && TF.special(P, '1~10이 대실패');
-  const fumAt = Math.max(fxAll(P, 'luck').some(v => v.crit) ? 8 : 5, wild ? 10 : 0, clumsy ? 10 : 0), critAt = wild ? 91 : 96;
+  const fumAt = Math.max(5, ...fxAll(P, 'luck').map(v => Math.round(v.crit || 0)), wild ? 10 : 0, clumsy ? 10 : 0), critAt = wild ? 91 : 96; // 불운 luck{crit:8}
   const roll = () => { const n = d100(P); return { n, ok: imm || n >= critAt || (n > fumAt && n + mod >= dc), crit: n >= critAt, fum: !imm && n <= fumAt }; };
   let r = roll();
   if (!r.ok && P.flags.reroll > 0) { P.flags.reroll--; r = roll(); }
@@ -945,7 +945,7 @@ function* fight(P, n, opts = {}) {
     const merciless = opts.lethal && !opts.spar && (n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || /살수|자객|마두|흉적|복면|추살|습격|사냥개|인신매매/.test(n.role || ''));
     const rm = (res === '신중' ? 0.5 : res === '사생결단' ? 1.4 : res === '동귀어진' ? 2.5 : 1) * (afx ? afx.deathMul : 1);
     // 죽을 고비: 생에 한 번 회광반조로 마지막 힘을 낸다(engine/artfx.js)
-    const lastLight = () => !!(LIFE.AF && !kid && LIFE.AF.hoegwang(P, n, opts, () => P.R() < winP(P, a * 1.5, b, 1, 0.8, hi)));
+    const lastLight = () => !!(LIFE.AF && !kid && LIFE.AF.hoegwang(P, n, opts, () => P.R() < winP(P, a * (afx ? afx.a : 1) * 1.5, b * 0.85, 1, 0.8, hi)));
     if (stage === '패') { hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless, lifeTrial: !!opts.lethal }); if (P.R() < (merciless && !fled && !ally ? 0.3 : lk * 0.2) * rm && !lastLight()) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
     if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : P.age < 15 ? 1 : 2, { why: `${n.name}에게 크게 져서`, maim: opts.lethal || P.age >= 15, merciless, lifeTrial: !!opts.lethal }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3) * (afx ? afx.deathMul : 1)) && !lastLight()) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
@@ -3560,7 +3560,7 @@ function trainYear(P, cnt) {
   const hurtW = (cnt.수련 || cnt.폐관) && (PLAN_ALIAS[P.plan] || P.plan) !== '요양' && P.age >= 12 ? (P.wounds || []).filter(x => x.left >= 2).sort((x, y) => y.lv - x.lv)[0] : null;
   const wRoll = hurtW ? woundedTrainRoll(P, hurtW, trainTarget(P, '공격') || mainArt(P)) : null;
   if (!P.alive) return;
-  const tmul = mulOf(P, 'train') * (wRoll ? wRoll.mul : woundTrain(P)) * (P.flags.trainPen && P.flags.trainPen.y >= P.year ? P.flags.trainPen.mul : 1), emul = mulOf(P, 'enlight');
+  const tmul = mulOf(P, 'train') * (wRoll ? wRoll.mul : woundTrain(P)) * (P.flags.trainPen && P.flags.trainPen.y >= P.year ? P.flags.trainPen.mul : 1), emul = mulOf(P, 'enlight') * (LIFE.TF ? LIFE.TF.lethalEnl(P) : 1);
   // 대기만성: 첫해 ×0.1에서 해마다 ×1.1, 최대 ×2.5
   const curve = fxAll(P, 'curve')[0]; const cm = curve ? Math.min(curve.max, curve.start * Math.pow(curve.mul, Math.max(0, P.age - 6))) : 1;
   const und = clamp(0.5 + baseOf(P, '이해') / 200, 0.5, 2);
@@ -6797,7 +6797,7 @@ function acqYear(P, sch) {
   if ((c.생사결 || 0) >= 3) gainTrait(P, '담력', '생사를 건 싸움에서 세 번 살아남았다.');
   if ((c.생사결 || 0) >= 15) gainTrait(P, '백전노장', '열다섯 번의 생사결을 넘겼다.');
   if (P.real >= 500 && baseOf(P, '근질') > baseOf(P, '근력')) gainTrait(P, '실전 근육', '싸움으로 다져진 몸이다.');
-  if (P.realm >= 3 && baseOf(P, '강골') >= 160 && P.arts.some(a => a.def.role === '방어') && !has('금강불괴') && P.R() < 0.2 && check(P, '자질:근골', 75).ok) gainTrait(P, '금강불괴', '쇠처럼 단련된 몸이 마침내 칼을 튕겨 낸다.');
+  if (P.realm >= 3 && baseOf(P, '강골') >= 160 && P.arts.some(a => a.def.role === '방어') && !has('금강불괴') && P.R() < 0.2 / (LIFE.TF ? LIFE.TF.mul(P, '금강불괴 문턱') : 1) && check(P, '자질:근골', 75).ok) gainTrait(P, '금강불괴', '쇠처럼 단련된 몸이 마침내 칼을 튕겨 낸다.');
   if (has('금강불괴') && P.realm >= 5) gainTrait(P, '도검불침', '초절정의 기운이 금강불괴의 몸을 감쌌다.');
   if ((c.폐관 || 0) >= 10) { gainTrait(P, '고요한 마음', '폐관으로 보낸 해가 열 해를 넘었다. 마음이 가라앉았다.'); if ((c.폐관 || 0) - (c.물정Base || 0) >= 10) gainTrait(P, '세상 물정 모름', '문을 열고 나오니 세상이 낯설다.'); }
   if ((c.유람 || 0) >= 4) gainTrait(P, '강호 견문', '네 해를 떠돌며 강호의 물정을 익혔다.');

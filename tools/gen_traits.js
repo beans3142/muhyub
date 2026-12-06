@@ -181,7 +181,9 @@ for (const [sec, c] of BIG_SECS) for (const r of rows(section(sec))) {
 
 // ---------- 조건부·후천·사건·경지 ----------
 const COND = rows(section('3-11.')).map((r, i) => ({ id: 'c_' + i, n: r['이름'], when: r['켜지는 조건'], e: r['효과'], fx: parseEffect(r['효과']) }));
-const ACQ = rows(section('3-12.')).map((r, i) => ({ id: 'a_' + i, n: r['이름'], counter: r['계수기 문턱'], check: r['판정'], e: r['효과'], fx: parseEffect(r['효과']), lose: r['사라지는 길'] }));
+// 3-12 표에 있지만 다른 엔진 파일이 따로 정의하는 특성(engine/madness.js, p29). 여기서 만들면 acqTrait가 이쪽을 먼저 집어 효과가 어긋나고 뒤 id가 밀린다
+const ACQ_ELSEWHERE = new Set(['마두의 낙인', '마기 침식', '살심·광증·이지 상실', '입마 / 탈마']);
+const ACQ = rows(section('3-12.')).filter(r => !ACQ_ELSEWHERE.has(r['이름'])).map((r, i) => ({ id: 'a_' + i, n: r['이름'], counter: r['계수기 문턱'], check: r['판정'], e: r['효과'], fx: parseEffect(r['효과']), lose: r['사라지는 길'] }));
 const EVENT = rows(section('3-13.')).map((r, i) => ({ id: 'e_' + i, n: r['이름'], by: r['생기는 사건'], e: r['효과'], fx: parseEffect(r['효과']) }));
 const REALM = rows(section('3-14.')).map((r, i) => ({ id: 'r_' + i, n: r['이름'], realm: r['경지'], e: r['효과'], fx: parseEffect(r['효과']) }));
 

@@ -10,11 +10,12 @@ const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
 const AF = LIFE.AF = {};
 AF.off = false; // 측정용: true면 모든 효과를 끈다(전후 비교)
+if (LIFE.ACHS) for (const a of ['기 발출', '회광반조']) if (!LIFE.ACHS.includes(a)) LIFE.ACHS.push(a);
 AF.stats = {};  // 측정용: 효과가 몇 번 걸렸나
 const tally = k => { AF.stats[k] = (AF.stats[k] || 0) + 1; };
 const GM = [0.5, 0.75, 1, 1.25, 1.5, 1.75];
 const ROLES = a => a.def.roles || [a.def.role];
-const ok = a => a && !a.lock;
+const ok = a => !!(a && a.def && !a.lock);
 const s12 = a => I().s12(a);
 const pj = (w, p) => I().J(String(w), p).slice(String(w).length); // 조사만
 
@@ -56,12 +57,9 @@ function qiEarly(P) {
 }
 AF.qiStage = function (P) {
   if (!P || P.realm < 2) return 0;
-  const early = qiEarly(P); let k = 0;
-  for (const [r, st, f] of QI_ROWS) {
-    const rr = early ? r - 1 : r, reach = P.realm > rr || (P.realm === rr && P.stage >= (early ? 0 : st));
-    if (!reach || (P.flow || 0) < f * (early ? 0.9 : 1)) break; k++;
-  }
-  return k;
+  const count = early => { let k = 0; for (const [r, st, f] of QI_ROWS) { const rr = early ? r - 1 : r, reach = P.realm > rr || (P.realm === rr && P.stage >= (early ? 0 : st)); if (!reach || (P.flow || 0) < f * (early ? 0.9 : 1)) break; k++; } return k; };
+  const k = count(false);
+  return qiEarly(P) ? Math.min(k + 1, count(true)) : k; // 앞당김은 한 단계까지
 };
 AF.qiStageN = n => !n || !n.realm ? 0 : [0, 0, 1, 2, 3, 5, 6, 7, 7][n.realm] + (n.realm === 4 && n.stage === 2 ? 1 : 0);
 AF.qiName = function (P, k) { const m = I().mainArt(P); return k > 0 ? QI_NAME[qiKind(m && m.def.k)][k - 1] : ''; };
@@ -281,7 +279,7 @@ AF.hurtLv = function (P, lv, o) {
 AF.end = function (P, n, win, ctx, opts, res) {
   const i = I(); P._af = null;
   if (!ctx || AF.off) return;
-  if (res === '회광반조' && !P.flags.hoegwang) { P.flags.hoegwang = P.year; hoegwangCost(P, n, win); if (!win && P.alive) i.die(P, `회광반조로 마지막 불꽃을 태웠으나 ${I().J(n.name, '을를')} 넘지 못했다`, 'combat'); }
+  if (res === '회광반조' && !P.flags.hoegwang) { P.flags.hoegwang = 1; P.flags.hoegwangY = P.year; hoegwangCost(P, n, win); if (!win && P.alive) i.die(P, `회광반조로 마지막 불꽃을 태웠으나 ${I().J(n.name, '을를')} 넘지 못했다`, 'combat'); }
   if (!P.alive) return;
   const fx = new Set(P.arts.filter(a => ok(a)).flatMap(a => a.def.fx || []));
   if (win && fx.has('흡기') && P.R() < 0.4) { const best = Math.max(...P.arts.filter(a => ok(a) && (a.def.fx || []).includes('흡기')).map(s12)); const add = Math.min(4, 0.3 + best * 0.15 * ((n.realm || 0) + 1) / (P.realm + 1)); P.pqi = (P.pqi || 0) + add; tally('fx:흡기'); if (!opts.quiet && P.R() < 0.4) i.say(P, `맞닿은 손바닥으로 ${n.name}의 기운이 빨려 들어왔다. 아직 내 것이 되지 않은 기운이 단전 언저리에 고였다.`, 'muted'); }
@@ -310,11 +308,11 @@ AF.hoegwang = function (P, n, opts, roll) {
   if (!AF.canHoegwang(P, opts) || (P._af && P._af.res === '회광반조')) return false;
   const i = I();
   if (!i.check(P, '의지', 60, P.realm * 3).ok) return false;
-  P.flags.hoegwang = P.year;
+  P.flags.hoegwang = 1; P.flags.hoegwangY = P.year;
   i.say(P, `숨이 끊어지려는 찰나, 남은 생을 한꺼번에 태웠다. 꺼져 가던 눈에 마지막 빛이 돌았다 — <b>회광반조(回光返照)</b>.`, 'big');
   const won = roll();
-  if (won) { i.say(P, `모든 것을 실은 한 수가 ${n.name}의 가슴을 꿰뚫었다. ${I().J(n.name, '이가')} 피를 뿜으며 물러났다.`, 'big'); hoegwangCost(P, n, true); return true; }
-  tally('회광반조'); i.say(P, `마지막 불꽃도 ${I().J(n.name, '을를')} 넘지 못했다.`, 'ng');
+  if (won) { tally('회광반조:삶'); i.say(P, `모든 것을 실은 한 수가 ${n.name}의 가슴을 꿰뚫었다. ${I().J(n.name, '이가')} 피를 뿜으며 물러났다.`, 'big'); hoegwangCost(P, n, true); return true; }
+  tally('회광반조:짐'); i.say(P, `마지막 불꽃도 ${I().J(n.name, '을를')} 넘지 못했다.`, 'ng');
   return false;
 };
 
@@ -372,6 +370,7 @@ AF.pillSide = function (P, name, o = {}) {
   const s = SIDE_BY_NAME[name]; if (!s) return;
   const i = I(), f = P.flags, said = [];
   if ((P.pillSideAte = P.pillSideAte || {})[name]) return; // 같은 영약의 부효과는 한 번만
+  if (!['save', 'stat', 'life', 'aging', 'capa', 'ng', 'opening', 'cure'].some(k => s[k])) return; // 상처·해독만 있는 약은 life.js가 다룬다
   P.pillSideAte[name] = P.year; tally('pill:' + name);
   if (s.save) { f.pillSave = (f.pillSave || 0) + 1; f.pillSaveN = name; said.push('죽음 앞에서 한 번 목숨을 붙들어 줄 약력이 몸 깊이 가라앉았다'); }
   if (s.stat) for (const [k, v] of Object.entries(s.stat)) { const add = k === '근골' && o.baseGot ? v - o.baseGot : v; if (add > 0 && i.aptUp(P, k, add)) said.push(k === '오성' ? '머리가 맑게 트였다' : '뼈마디가 새로 맞춰졌다'); }
@@ -380,7 +379,7 @@ AF.pillSide = function (P, name, o = {}) {
   if (s.capa && !f.crippled) { P.capa = (P.capa || 0) + s.capa; said.push('단전이 눈에 띄게 넓어졌다'); }
   if (s.ng) { f.ngLife = f.ngLife || {}; for (const [k, v] of Object.entries(s.ng)) f.ngLife[k] = Math.max(f.ngLife[k] || 1, v); said.push(`앞으로 ${Object.keys(s.ng).join('·')} 기운이 남보다 빨리 쌓일 것이다`); }
   if (s.cure) for (const c of String(s.cure).split(/[·,]/)) { const t = c.replace(/ ?1$/, '').trim(); for (const tr of P.traits.filter(x => x.n === t || (t === '심마' && x.n === '심마')).map(x => x.n)) i.loseTrait(P, tr, `「${name}」의 기운이`); }
-  if (s.heal && /불구|내상/.test(s.heal)) i.treatWound(P, 0.5);
+  if (s.heal && /불구/.test(s.heal) && (P.wounds || []).length) { i.treatWound(P, 0.5, null, { deep: true }); said.push('묵은 상처가 아물었다'); }
   if (s.opening && !f.imdok) {
     const r = i.check(P, '정신력', 60, (P.apt.근골 - 50) / 4);
     if (r.ok) { f.imdok = P.year; tally('imdok'); said.push('막혀 있던 임맥과 독맥이 한 줄기로 뚫렸다. 기운이 몸을 한 바퀴 돌고 정수리로 빠져나갔다'); P.events.push(`${P.age}세에 ${name}의 힘으로 임독양맥을 뚫었다`); }

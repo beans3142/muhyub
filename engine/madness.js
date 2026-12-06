@@ -112,7 +112,7 @@ MAD.afterFight = function (P, n, win, opts) {
   if (opts.quiet || n.beast || P.age < 15) return;
   const a = i.mainArt(P); if (!a || a.lock || i.s12(a) < 3) return;
   const d = a.def, f = i.facDef(d.f); if (!f || d.f === 'free' || d.f === 'own' || (P.member && P.member.fid === d.f)) return;
-  if (!tg(d, '독문') && !a.stolen) return;
+  if ((!tg(d, '독문') && !a.stolen) || a.dokDone) return; // 한 무공에 한 번: 그 세력과 이미 매듭을 지었다
   const m = st(P); if (m.dokQ || m.dokY > P.year - 3) return;
   if (P.R() >= (opts.lethal ? 0.3 : 0.15)) return;
   m.dokY = P.year; m.dok++; m.dokQ = { fid: d.f, art: d.n, stolen: !!a.stolen, legit: !!a.legit, y: P.year };
@@ -249,6 +249,7 @@ function* dokVisit(P, m) {
   const i = I(), J = i.J, Q = m.dokQ; m.dokQ = null;
   const f = i.facDef(Q.fid); if (!f || !i.factionAlive(P, f.id)) return;
   const a = P.arts.find(x => x.def.n === Q.art); if (!a) return;
+  a.dokDone = P.year;
   if (Q.legit && !Q.stolen && P.flags.expelled !== f.id && !(P.flags.apostate && P.flags.apostate.fid === f.id)) {
     i.repAdd(P, f.id, -5);
     i.say(P, `${f.n}에서 서신이 왔다. 사문을 떠난 몸으로 「${Q.art}」${J(Q.art, '을를').slice(-1)} 함부로 펼치지 말라는 당부였다. 독문 무공은 문 밖에서 쓰라고 가르친 것이 아니라 했다.`, 'muted');
