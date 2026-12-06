@@ -334,6 +334,17 @@ body{background:var(--bg);color:var(--ink)}
 .bvwrap{position:relative;max-width:300px;width:100%;margin:0 auto;border:1px solid #3a2e22;box-shadow:inset 0 0 0 2px #0b0806,0 0 0 3px #e6d6b4}
 .bvfx{display:block;width:100%;aspect-ratio:1/1}
 .bvhot{position:absolute;display:block}.bvhot.acu{z-index:3;border-radius:50%}
+/* 모바일 이야기 탭(2026-12-06): 위는 조작줄·탭, 아래는 고른 탭 하나가 화면 전체. 이야기 탭이면 장면·기록, 아니면 정보판 */
+@media(max-width:700px){
+#life:not(.hide){display:flex;flex-direction:column;height:100dvh}
+#life .info{order:0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-right:0!important;border-bottom:1px solid #6f5a3c;box-shadow:none!important}
+#life .info .pane{flex:1;min-height:0;overflow:auto}
+#life .story{order:1;display:none}
+#life.m-story .info{flex:none}#life.m-story .info .pane{display:none}
+#life.m-story .story{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.bar{padding:6px 10px 8px!important;gap:6px 8px!important}.bar .pnow{font-size:13px}.bar .seg button{padding:4px 8px!important}
+.tabs button{padding:9px 8px 7px!important;font-size:14px!important}
+}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -356,6 +367,12 @@ const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', '
 const P_ = () => Game.P;
 // 평소에는 기록이 보이고, 사건(갈림길·결과)이 오면 장면과 대화창이 뜬다. 장면 중에도 기록을 잠깐 볼 수 있다(historyOpen)
 let historyOpen = false, lastCur = null;
+// 모바일(700px 이하)은 한 화면을 나눠 쓰면 배경과 기록이 너무 좁다. 「이야기」를 탭으로 따로 두고, 탭 하나가 화면 전체를 쓴다(2026-12-06)
+const STORY_TAB = '이야기', mobileMQ = matchMedia('(max-width:700px)'), isMobile = () => mobileMQ.matches;
+const tabList = () => isMobile() ? [[STORY_TAB, 'T'], ...TABS] : TABS;
+function layoutTab() { if (!isMobile() && tab === STORY_TAB) tab = '요약'; $('life').classList.toggle('m-story', isMobile() && tab === STORY_TAB); }
+function setTab(n) { tab = n; layoutTab(); tabs(); pane(); if (n === STORY_TAB && P_()) story(); }
+mobileMQ.addEventListener('change', () => { if (!P_() || $('life').classList.contains('hide')) return; if (isMobile() && tab === '요약') tab = STORY_TAB; layoutTab(); tabs(); pane(); story(); });
 let tab = '요약', cur = null, pickResolve = null, results = [], shown = 10, stick = true, mapSel = null, mapAll = false;
 
 function intro() {
@@ -367,7 +384,7 @@ function intro() {
   $('past').textContent = `지난 생 ${rec.lives}번 · 엔딩 ${Object.keys(rec.endings).length}종 · 업적 ${Object.keys(rec.achs).length}/${L.ACHS.length}`;
 }
 function startLife(extra) { if (extra && extra.type) extra = null; // 단추 클릭 이벤트는 설정이 아니다
-  $('intro').classList.add('hide'); $('end').classList.add('hide'); $('life').classList.remove('hide'); Game.auto = $('autoStart').checked; cur = null; results = []; shown = 10; stick = true; tab = '요약'; Game.start(hooks, extra || (customStart ? { custom: customStart, revealTraits: true } : undefined)); }
+  $('intro').classList.add('hide'); $('end').classList.add('hide'); $('life').classList.remove('hide'); Game.auto = $('autoStart').checked; cur = null; results = []; shown = 10; stick = true; tab = isMobile() ? STORY_TAB : '요약'; layoutTab(); Game.start(hooks, extra || (customStart ? { custom: customStart, revealTraits: true } : undefined)); }
 $('goBtn').onclick = startLife;
 
 // ---------- 이야기 ----------
@@ -487,7 +504,7 @@ function resNext() { if (!cur || cur.type !== 'res') return; const n = resultCut
 function story() {
   const P = P_(), fm = faceMap(P);
   $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}`;
-  if (cur !== lastCur) { lastCur = cur; historyOpen = false; } // 새 사건이 오면 장면으로 돌아온다
+  if (cur !== lastCur) { lastCur = cur; historyOpen = false; if (cur && isMobile() && tab !== STORY_TAB) { setTab(STORY_TAB); return; } } // 새 사건이 오면 장면으로 돌아온다(모바일은 이야기 탭으로)
   const ht = $('historyToggle'); if (ht) ht.onclick = () => { historyOpen = !historyOpen; story(); };
   const sceneOn = !!cur && !historyOpen;
   $('feed').classList.toggle('hide', sceneOn);
@@ -561,12 +578,14 @@ function bar() {
   $('autoT').onclick = () => { Game.auto = !Game.auto; P.auto = Game.auto; if (Game.auto && pickResolve && cur && cur.type === 'ask') pickResolve(Math.floor(Math.random() * cur.q.options.length)); if (Game.auto && cur && cur.type === 'res') cur.go(); bar(); };
 }
 function tabs() {
-  const P = P_(), dot = { 인연: P.bonds.some(b => b.alive && b.trouble), 지도: !!P.pendingTravel };
-  $('tabs').innerHTML = TABS.map(([n, k]) => `<button class="${tab === n ? 'on' : ''}" data-t="${n}">${n}<kbd>${k}</kbd>${dot[n] ? '<i class="dot"></i>' : ''}</button>`).join('');
-  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; tabs(); pane(); });
+  const P = P_(), dot = { 인연: P.bonds.some(b => b.alive && b.trouble), 지도: !!P.pendingTravel, [STORY_TAB]: !!cur && tab !== STORY_TAB };
+  layoutTab();
+  $('tabs').innerHTML = tabList().map(([n, k]) => `<button class="${tab === n ? 'on' : ''}" data-t="${n}">${n}<kbd>${k}</kbd>${dot[n] ? '<i class="dot"></i>' : ''}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => setTab(b.dataset.t));
 }
 function pane() {
   const P = P_(), keep = $('pane').scrollTop;
+  if (tab === STORY_TAB) return;
   $('pane').innerHTML = ({ 요약: tSum, 인연: tBonds, 무공: tArts, 소지품: tInv, 세력: tForce, 지도: tMap, 업적: tAch })[tab]();
   $('pane').scrollTop = keep;
   $('pane').querySelectorAll('.pl, .mrow').forEach(g => g.onclick = () => { mapSel = g.dataset.p; pane(); });
@@ -1017,7 +1036,7 @@ function tAch() { const P = P_(); return `<div class="mut" style="margin-bottom:
 
 document.addEventListener('keydown', e => {
   if ($('life').classList.contains('hide') || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
-  const t = TABS.find(x => x[1] === e.key.toUpperCase()); if (t) { tab = t[0]; tabs(); pane(); return; }
+  const t = tabList().find(x => x[1] === e.key.toUpperCase()); if (t) { setTab(t[0]); return; }
   // 결과 대화창은 Space·Enter·아무 곳 클릭으로 넘긴다. 연타한 Space가 대화창이 닫힌 직후 시간을 멈추지 않게 잠깐 무시한다
   if (e.key === ' ' || e.key === 'Enter') {
     const one = cur && cur.type === 'ask' && cur.q.options.length === 1 && !cur.q.input;
@@ -1077,7 +1096,7 @@ const hooks = {
   onAsk(q, face) { return new Promise(res => { cur = { type: 'ask', q, face }; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
   onAutoResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); },
   onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; res(); draw(); } }; stick = true; draw(); }); }, // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
-  onDemo(D) { if (D.s) tab = D.s; draw(); },
+  onDemo(D) { if (D.s) { tab = D.s; layoutTab(); } draw(); },
   onEnd(e, info) {
     const P = P_(), heirs = L.heirs ? L.heirs(P) : [];
     $('decision').className = 'hide';
