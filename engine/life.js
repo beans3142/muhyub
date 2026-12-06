@@ -2791,9 +2791,12 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   if (LIFE.D) for (const a of LIFE.D.traitChoices(P, t, chs, npc)) chs.push(a);
   if (LIFE.TI && npc) for (const a of LIFE.TI.bondChoices(P, t, chs, npc)) chs.push(a); // 아는 사람이면 그 사이가 여는 길
   if (LIFE.BE) for (const a of LIFE.BE.ctx(P, t, chs, npc)) chs.push(a);
+  if (LIFE.PS) for (const a of LIFE.PS.extra(P, t, chs, npc)) chs.push(a); // 내 근골·풍모·나이·성별·정사·기질이 여는 대사 선택지(engine/persona.js)
   if (LIFE.LK) for (const a of LIFE.LK.choices(P, t, chs, npc)) chs.push(a); // 고운 이성에게 따로 말을 붙여 보는 길(engine/looks.js) // 내 처지(재산·의술·수하·소속·정사)가 여는 길
   // 23단계: 선택지마다 읽는 힘(판정 갈래·눈치·경지)만큼 결과를 미리 본다. 'fore' 표시는 힌트 거르개를 지나간다
-  const opts = chs.map(c => LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']);
+  // 2026-12-06: 말로 하는 선택지는 내 기질·나이에 맞는 대사로 보이고, 원래 행동은 힌트 칸 앞머리에 남는다(판정·효과는 그대로)
+  const psSay = LIFE.PS ? LIFE.PS.voice(P, t, chs, npc) : new Map(); for (const c of chs) if (c.say && !psSay.has(c)) psSay.set(c, c.say);
+  const opts = chs.map(c => { const o = LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']; const ln = psSay.get(c); if (ln) { o[1] = o[1] ? `${c.t} · ${o[1]}` : c.t; o[0] = ln; } return o; });
   const introR = LIFE.V ? LIFE.V.intro(P, t) : '', faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = [introR, uTxt, faceR].filter(Boolean).join(' ');
   const textQ = readAll ? text + `<div class="sense">${readAll}</div>` : text;
   let i = 0;
@@ -2808,10 +2811,10 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
     }
   }
   if (!Number.isInteger(i) || !chs[i]) i = 0;
-  let c = chs[i]; P.curPick = c.t;
+  let c = chs[i]; P.curPick = c.t; if (LIFE.PS) LIFE.PS.picked(P, c);
   say(P, `${text}`, t.src === '큰' || t.src === '기연' ? 'big' : '', month);
   if (npc && npc.local) localIntro(P, localById(P, npc.local));
-  if (chs.length > 1) say(P, `▸ ${c.t}`, 'pick', month);
+  if (chs.length > 1) say(P, `▸ ${psSay.get(c) || c.t}`, 'pick', month);
   let stage = '성공', abPen = 1, margin = null;
   if (c.ab) {
     const fc = chs.find(x => x.c === '싸움'), res = abilityTry(P, c, npc);
