@@ -126,7 +126,7 @@ SC.duel = function* (P, n, opts, per) {
   // 기습: 살수·흉적·복면은 말을 섞지 않는다. 대치 없이 첫 칼부터 받는다(내가 먼저 알아챈 때는 아니다)
   const ambush = !opts.spar && !opts.mustAsk && !unaware && lethal && !opts.saga && !n.saga && (n.t === '사' || n.t === '마' || /살수|자객|복면|흉적|산적|마두|추살/.test(n.role || '')) && P.R() < 0.25;
   if (ambush) {
-    const r = i.check(P, '반응', 55, P.real / 60);
+    const r = i.check(P, '반응', 55, P.real / 60 + (P.realm >= 5 ? 15 : 0)); // 초절정부터 암습을 미리 느낀다(docs/p2-traits-realms.md 1-5)
     i.say(P, `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}.`, 'act');
     i.say(P, r.ok ? `말을 건넬 틈도 없었다. ${jo(n.name, '이', '가')} 그림자처럼 덮쳐 왔다. 몸을 비틀어 첫 칼을 흘렸다.` : `말을 건넬 틈도 없었다. ${jo(n.name, '이', '가')} 그림자처럼 덮쳐 왔다. 첫 칼이 옷깃을 가르고 살을 스쳤다.`, r.ok ? 'act' : 'ng');
     m += r.ok ? -0.1 : -0.6;
@@ -171,10 +171,12 @@ SC.duel = function* (P, n, opts, per) {
   if (decisive && P.alive && Math.abs(m) < 1.5) {
     const C = [['필살의 한 수에 모든 것을 건다', m >= 0 ? TIP('killUp', '들어가면 끝낼 것 같다. 빗나가면 크게 열린다') : TIP('killDn', '뒤집을 길은 이것뿐인 것 같다. 빗나가면 끝이다'), 'fore'], ['상대의 한 수를 받아 흘린다', TIP('parry', '수를 읽어 내면 빈틈이 생길 것 같다'), 'fore']];
     if (i.effQi(P) >= (i.REQQI[P.realm] || 1) * 1.3) C.push(['내공을 끌어올려 맞받는다', TIP('qi', '내공으로는 밀리지 않을 것 같다'), 'fore']);
+    if (P.hurt >= 3 && LIFE.AF && LIFE.AF.canHoegwang(P, Object.assign({}, opts, { lethal }))) C.push(['회광반조', '남은 생을 태운다. 이겨도 수명과 내공을 잃고, 지면 죽는다', 'fore']); // 생에 한 번(engine/artfx.js)
     const txt = m >= 0.5 ? `${jo(n.name, '이', '가')} 숨을 몰아쉬며 자세를 다시 잡았다. 다음 한 수에 모든 것을 걸 눈빛이다.` : m > -0.5 ? `둘 다 피를 흘리며 마주 섰다. 다음 한 수로 갈린다.` : `${jo(n.name, '이', '가')} 마지막 일격을 위해 기운을 모은다. 이 한 수를 넘기지 못하면 끝이다.`;
     const c = yield { ask: '마지막 한 수', text: txt, who: n, npc: n, options: C }; // npc를 두면 곁말(anyTalk)이 붙지 않는다
     const pc = (C[c] || C[0])[0]; i.say(P, txt, 'act'); i.say(P, `▸ ${pc}`, 'pick');
     if (/필살/.test(pc)) { const hit = P.R() < Math.min(0.85, Math.max(0.15, p0 + 0.1 + m * 0.1)); m += hit ? 1.3 : -1.1; i.say(P, hit ? '모든 것을 실은 한 수가 상대의 방어를 꿰뚫었다.' : '한 수가 허공을 갈랐다. 열린 옆구리로 상대의 칼이 들어왔다.', hit ? 'big' : 'ng'); if (!hit && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 필살의 한 수를 걸었다가 빗나가` }); if (!hit && !/사생결단|동귀어진/.test(res)) res = '사생결단'; }
+    else if (pc === '회광반조') { res = '회광반조'; m += 0.8; i.say(P, '꺼져 가던 몸에 남은 생을 한꺼번에 불살랐다. 눈앞이 하얗게 타올랐다.', 'big'); }
     else if (/받아 흘린다/.test(pc)) { const r = i.check(P, '수읽기', 55, P.real / 50); m += r.ok ? 0.8 : -0.4; i.say(P, r.ok ? '상대의 칼을 반 치 차이로 흘려보냈다. 그 반 치가 빈틈이 되었다.' : '읽은 수가 한 박자 늦었다. 칼끝이 어깨를 스쳤다.', r.ok ? 'ok' : 'ng'); }
     else { const r = i.check(P, '의지', 50, (i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1) - 1) * 20); m += r.ok ? 0.7 : 0.1; i.say(P, r.ok ? '단전의 기운을 한꺼번에 끌어올렸다. 맞부딪친 기운에 상대의 손목이 떨렸다.' : '기운을 끌어올렸지만 상대도 물러서지 않았다. 팔이 저릿했다.', r.ok ? 'ok' : 'muted'); }
   }

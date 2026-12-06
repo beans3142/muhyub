@@ -10,12 +10,17 @@ require(path.join(__dirname, '..', 'engine', 'world.js'));
 require(path.join(__dirname, '..', 'engine', 'life.js'));
 require(path.join(__dirname, '..', 'engine', 'flow.js'));
 require(path.join(__dirname, '..', 'engine', 'talent.js'));
+require(path.join(__dirname, '..', 'engine', 'traitfx.js'));
 require(path.join(__dirname, '..', 'engine', 'reader.js'));
 require(path.join(__dirname, '..', 'engine', 'foresee.js'));
 require(path.join(__dirname, '..', 'engine', 'scene.js'));
+require(path.join(__dirname, '..', 'engine', 'artfx.js'));
 require(path.join(__dirname, '..', 'engine', 'chain.js'));
 require(path.join(__dirname, '..', 'engine', 'fit.js'));
 require(path.join(__dirname, '..', 'engine', 'depth.js'));
+require(path.join(__dirname, '..', 'engine', 'war.js'));
+require(path.join(__dirname, '..', 'engine', 'society.js'));
+require(path.join(__dirname, '..', 'engine', 'madness.js')); // 마공·사공·광증(engine/madness.js)
 const LIFE = global.LIFE; LIFE.init();
 const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 200), WORLD = args.includes('--world'), LOG = args.includes('--log');
 const PERSONA = ['무학 정진', '무공과 생업', '생업 전념', '강호 유람', '협행'];
