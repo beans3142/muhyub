@@ -1035,6 +1035,7 @@ function dlg(html, ctx) {
           if (tm && !/^[가-힣]+(이|가|은|는) /.test(tm[1])) { const w = spkResolve(tm[1], ctx); if (w) { held = x; ctx.tag = w; ctx.subj = null; ctx.sm = null; continue; } }
           ctx.tag = null; ctx.afterQ = false; ctx.mNow = undefined; { const pm = x.trim().match(/^(?:[가-힣]+ )?([가-힣]{2,6}?)(?:였다|이었다|이다)\.$/); if (pm && spkIsRole(pm[1], ctx)) { spkNote(ctx, pm[1]); ctx.mention = pm[1]; } } // 「집법사였다.」: 나타난 사람을 기억해 다음 「그가」로 잇는다
           let sb = spkSubject(x.trim(), ctx); if (!sb && SPK_SAYV.test(x.trim()) && !/^[^\s]+(이|가|은|는|께서) /.test(x.trim())) sb = ctx.prevSubj || null; ctx.carry = sb ? null : ctx.subj && ctx.mNow === undefined && !SPK_SAYV.test(x.trim()) ? ctx.subj : null; ctx.subj = sb; ctx.prevSubj = sb; spkNote(ctx, sb); ctx.sm = sb || SPK_SAYV.test(x.trim()) ? null : ctx.mNow !== undefined ? (ctx.mNow && ctx.mNow !== '나' ? ctx.mNow : null) : ctx.sm || null;
+          if (!sb && /^(나를|내게|나에게|내 쪽)/.test(x.trim()) && ctx.lastSpk && !/^(나|누군가|목소리)$/.test(ctx.lastSpk)) ctx.carry = ctx.lastSpk; // 「나를 보더니 허리에 손을 얹었다.」: 주어 없이 나를 향한 몸짓은 방금 말한 그 사람의 것
           out += x;
         }
         if (tk.trim()) prevQ = false;
