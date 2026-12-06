@@ -946,7 +946,8 @@ function* fight(P, n, opts = {}) {
   if (P.alive) afterFightHooks(P, n, win, opts);
   if (P.alive && LIFE.D) LIFE.D.afterFight(P, n, stage, win, opts);
   // 23단계: 용모. 이성과 비무로 겨루다 보면 눈이 맞기도 한다(내 풍모와 상대의 용모, 서로 혼인하지 않았을 때)
-  if (opts.spar && P.alive && n.sex && n.sex !== P.sex && P.age >= 16 && P.age <= 40 && (n.age || 25) >= 16 && (n.age || 25) <= 45 && !(P.spouse && P.spouse.alive) && !(n.rels || []).some(r => ['원수', '배우자', '스승', '제자', '가족', '어머니', '아버지', '형제자매'].includes(r))) {
+  if (opts.spar && P.alive && LIFE.LK && (yield* LIFE.LK.afterSpar(P, n, win, stage))) { /* 내가 고른 길(고백·이름·재대결)로 갔다 */ }
+  else if (opts.spar && P.alive && n.sex && n.sex !== P.sex && P.age >= 16 && P.age <= 40 && (n.age || 25) >= 16 && (n.age || 25) <= 45 && !(P.spouse && P.spouse.alive) && !(n.rels || []).some(r => ['원수', '배우자', '스승', '제자', '가족', '어머니', '아버지', '형제자매'].includes(r))) {
     if (n.looks == null) n.looks = 30 + Math.floor(P.R() * 60);
     const look = (P.apt.풍모 + n.looks) / 2, pr = 0.03 + Math.max(0, look - 50) / 250 + (win && stage !== '대승' ? 0.03 : 0);
     if (P.R() < pr) { meet(P, n, '마음에 둔 사람'); n.bond = (n.bond || 0) + 15; n.heart = Math.max(n.heart || 0, 0.45);
@@ -2789,7 +2790,8 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   // 17단계 2-2: 특성이 여는 선택지
   if (LIFE.D) for (const a of LIFE.D.traitChoices(P, t, chs, npc)) chs.push(a);
   if (LIFE.TI && npc) for (const a of LIFE.TI.bondChoices(P, t, chs, npc)) chs.push(a); // 아는 사람이면 그 사이가 여는 길
-  if (LIFE.BE) for (const a of LIFE.BE.ctx(P, t, chs, npc)) chs.push(a); // 내 처지(재산·의술·수하·소속·정사)가 여는 길
+  if (LIFE.BE) for (const a of LIFE.BE.ctx(P, t, chs, npc)) chs.push(a);
+  if (LIFE.LK) for (const a of LIFE.LK.choices(P, t, chs, npc)) chs.push(a); // 고운 이성에게 따로 말을 붙여 보는 길(engine/looks.js) // 내 처지(재산·의술·수하·소속·정사)가 여는 길
   // 23단계: 선택지마다 읽는 힘(판정 갈래·눈치·경지)만큼 결과를 미리 본다. 'fore' 표시는 힌트 거르개를 지나간다
   const opts = chs.map(c => LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']);
   const introR = LIFE.V ? LIFE.V.intro(P, t) : '', faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = [introR, uTxt, faceR].filter(Boolean).join(' ');
@@ -2827,7 +2829,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
     meet(P, npc);
     if (/떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men && P.R() < 0.7) { npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15)); if (!npc.org && RE_BANDIT.test(npc.role) && P.era && P.era.banditF) npc.org = P.era.banditF; }
     // 2026-12-04 사용자: 흑도·산적·마두와 칼을 섞고 져도 살아 돌아왔다. 악당과의 싸움은 결과 표에 상처만 적혀 있어도 목숨이 걸린다(왈패·비무는 아니다)
-    const spar = /비무|대회|도장/.test(t.n), villain = !spar && (VILLAIN_ROLE.test(npc.role || '') || npc.t === '사' || npc.t === '마');
+    const spar = /비무|대회|도장/.test(t.n) || !!t.spar || (P.age < 15 && t.src === '놀이' && !VILLAIN_ROLE.test(npc.role || '')), villain = !spar && (VILLAIN_ROLE.test(npc.role || '') || npc.t === '사' || npc.t === '마');
     const r = yield* fightAsk(P, npc, t.n, { deferOath: true, sit: c._sit || t._sit, pMul: abPen, lethal: villain || (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n), spar });
     if (r.retreat) return;
     stage = r.outcome; margin = { 대승: 25, 승: 10, 신승: 2, 패: -10, 대패: -25 }[r.stage] ?? null;
@@ -2903,7 +2905,7 @@ function* regardAfter(P, t, c, stage, npc, eff, said, month) {
   if (npc.saga || npc.legend || npc.family || npc.alive === false || npc.captive || P.age < 8) return;
   if ((P.flags.regardY || 0) === P.year) return;
   if ((eff || []).some(e => /^(rel:|bond[+-]|hook:)/.test(e))) return;
-  if (REGARD_SKIP_PICK.test(c.t || '')) return;
+  if (t.noRegard || REGARD_SKIP_PICK.test(c.t || '')) return; // 사건이 상대의 마음을 이미 대본으로 정한 경우(풍모 사건 등)
   const rels = npc.rels || [], close = rels.some(r => MY_SIDE.includes(r)), foe = rels.some(r => ['원수', '맞수'].includes(r));
   const g = temperOf(P, npc), good = stage === '대성공' || stage === '성공', s = String(said || '');
   const gap = Math.abs((npc.age || 30) - P.age);
