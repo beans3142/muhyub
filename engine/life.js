@@ -2193,8 +2193,10 @@ function* proposalYear(P, forced = false) {
     else { P.wealth += pay * 3; addFame(P, 80, 'infamy'); P.align = Math.max(-100, P.align - 8); say(P, `금지된 짐을 넘기고 ${money(pay * 3)}을 받았다.`, 'ng'); }
   } else {
     const ch = yield { ask: motive === 'capture' ? '마차 안의 족쇄' : '약속 장소의 매복', text: `도착하자 ${f.n}의 무리가 문을 막았다.${senseScene(P, n)}`, major: true, who: n, options: [['포위를 뚫고 달아난다', '도주·실패 시 나포 또는 죽음'], ['맞서 싸운다', '생사결']] };
+    // 29단계 QA: 매복 장면이 기록에 없이 바로 죽음으로 끝났다. 장면을 적고, 달아나다 막히면 싸움으로 이어진다(판정 한 번에 죽지 않는다)
+    say(P, `약속한 곳에 닿자 ${f.n}의 무리가 문을 막았다. ${J(n.name, '이가')} 웃었다. 처음부터 일 이야기가 아니었다.`, 'ng');
     let escaped = false;
-    if (ch === 0) escaped = check(P, '순발', 65, P.realm * 3, '도주').ok;
+    if (ch === 0) { escaped = check(P, '순발', 65, P.realm * 3, '도주').ok; if (!escaped) { say(P, '담을 넘으려는 순간 그물이 떨어졌다. 칼을 뽑을 수밖에 없었다.', 'ng'); const r = yield* fight(P, n, { lethal: true }); escaped = r.win; } }
     else { const r = yield* fight(P, n, { lethal: true }); escaped = r.win; }
     if (!P.alive) return;
     if (escaped) { say(P, '포위망을 벗어났다. 다음에는 이 얼굴을 잊지 않을 것이다.', 'ok'); meet(P, n, '원수'); }
@@ -4421,13 +4423,13 @@ function* tourneyYear(P) {
   const y = P.year;
   // 고을 비무대회: 큰 고을에서 2년에 한 번, 범인~이류가 나온다
   const hereP = G.PLACES2[P.place];
-  if (P.realm <= 2 && P.age >= 12 && P.age <= 35 && !boundWhy(P) && heroScale(P) <= 2 && hereP && (hereP.t === '성' || hereP.t === '진') && y % 3 === 0 && !(P.realm === 0 && P.R() < 0.6) && (!LIFE.F || LIFE.F.ok(P, '지역대회'))) {
+  if (P.realm <= 2 && P.age >= 12 && P.age <= 35 && !boundWhy(P) && !P.flags.quiet && heroScale(P) <= 2 && hereP && (hereP.t === '성' || hereP.t === '진') && y % 3 === 0 && !(P.realm === 0 && P.R() < 0.6) && (!LIFE.F || LIFE.F.ok(P, '지역대회'))) {
     const ch = yield { ask: '고을 비무대회', text: `${atText(P)} 장터에 비무대가 섰다. 고을의 힘깨나 쓰는 젊은이들이 모인다.`, options: [['나간다', '비무 셋, 상대는 범인~이류'], ['구경만 한다', '']] };
     if (ch === 0) yield* tourney(P, '고을');
   }
   // 지역 대회: 내가 있는 성(省)의 대회만, 15~40세, 한 번 우승하면 다시 나가지 않는다
   const here = G.PLACES2[P.place];
-  if (P.realm >= 1 && P.realm <= 3 && P.age >= 15 && P.age <= 40 && !boundWhy(P) && !P.flags.gongjeok && sideOf(P) !== '마' && !P.ach.has('무림대회 우승') && here && regionCycle(here.r) === ((y % 3) + 3) % 3 && (!LIFE.F || LIFE.F.ok(P, '지역대회'))) {
+  if (P.realm >= 1 && P.realm <= 3 && P.age >= 15 && P.age <= 40 && !boundWhy(P) && !P.flags.quiet && !P.flags.gongjeok && sideOf(P) !== '마' && !P.ach.has('무림대회 우승') && here && regionCycle(here.r) === ((y % 3) + 3) % 3 && (!LIFE.F || LIFE.F.ok(P, '지역대회'))) {
     const cities = placesInRange(P, ['성']).concat([[P.place, here]]).filter(([, p]) => p && p.t === '성' && p.r === here.r);
     if (cities.length) {
       const [city] = pk(P, cities);
@@ -4442,7 +4444,7 @@ function* tourneyYear(P) {
     }
   }
   // 23단계: 초청장은 이름이 고을 밖까지 난 사람(명성 5만), 혹은 명문 사문이 내보내는 윗자리 제자에게만 온다. 이름 없는 이는 예선부터 치른다
-  if (y % 4 === 0 && P.age < 30 && P.age >= 16 && P.realm >= 2 && P.realm <= 5 && (!LIFE.F || LIFE.F.ok(P, '용봉'))) {
+  if (y % 4 === 0 && !P.flags.quiet && P.age < 30 && P.age >= 16 && P.realm >= 2 && P.realm <= 5 && (!LIFE.F || LIFE.F.ok(P, '용봉'))) {
     const invited = stageOf(P.fame) >= 2 || (P.member && facDef(P.member.fid).prestige >= 2 && P.member.rank >= 2);
     if (invited) {
       const ch = yield { ask: '용봉지회', text: `용봉지회 초청장이 왔다. ${stageOf(P.fame) >= 2 ? '이름이 여기까지 닿은 모양이다.' : `${facDef(P.member.fid).n}에서 나를 내보내기로 했다.`} 천하의 후기지수가 겨루는 자리다.`, options: [['나간다', '비무 넷, 상대는 이류~절정'], ['사양한다', '']] };
@@ -4460,7 +4462,7 @@ function* tourneyYear(P) {
       }
     }
   }
-  if (y % 10 === 5 && stageOf(Math.max(P.fame, P.infamy)) >= 3 && P.realm >= 4 && (!LIFE.F || LIFE.F.ok(P, '천하'))) {
+  if (y % 10 === 5 && !P.flags.quiet && stageOf(Math.max(P.fame, P.infamy)) >= 3 && P.realm >= 4 && (!LIFE.F || LIFE.F.ok(P, '천하'))) {
     const ch = yield { ask: '천하제일 비무대회', text: '천하제일 비무대회에 초청받았다.', options: [['나간다', '비무 다섯, 상대는 절정 이상'], ['사양한다', '']] };
     say(P, '<b>천하제일 비무대회</b>에 초청받았다.', 'big');
     if (ch === 0) { addAch(P, '천하제일 비무'); yield* tourney(P, '천하'); }
@@ -5221,8 +5223,8 @@ function* bondStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
     const away = T.fid != null && (!P.member || P.member.fid !== T.fid); // 사문을 떠났으면 곁에서 가르칠 수 없다
     if (!away && LIFE.TI && LIFE.TI.weaker(P, T) && !(T.tk && T.tk.yielded) && P.R() < 0.4) { yield* LIFE.TI.seniorAsk(P, T, '스승'); if (!P.alive) return; } // 스승보다 강해졌는데 스승이 짚는다
     else if (P.R() < 0.5 && !(away && P.flags.tAwayY > P.year - 3) && (!away || (P.flags.tAwayY = P.year))) { const ls = !away && LIFE.lesson && P.R() < 0.6 ? LIFE.lesson(P, T) : null; say(P, ls || fill(pk(P, (away ? TEACH_AWAY : TEACH_LINES).filter(x => (P.age >= 16 || !/술/.test(x)) && (!/칼|검로/.test(x) || ['검', '도'].includes(((mainArt(P) || {}).def || {}).k)))), T.name, ''), 'bond', P.month); }
-    if (T.bond >= 30 && !T.taught1) { T.taught1 = 1; giveArt(P, GRADES[Math.min(5, COMMON_GRADE[T.realm] || 0)], T, `스승 ${T.name}에게서 전수받았다`); }
-    if (T.bond >= 85 && T.realm > P.realm && !T.taught2) { T.taught2 = 1; giveArt(P, GRADES[Math.min(5, (COMMON_GRADE[T.realm] || 0) + 1)], T, `스승 ${T.name}의 비전으로 받았다`); addAch(P, '비전을 잇다'); }
+    if (T.bond >= 30 && !T.taught1 && !P.flags.quiet) { T.taught1 = 1; giveArt(P, GRADES[Math.min(5, COMMON_GRADE[T.realm] || 0)], T, `스승 ${T.name}에게서 전수받았다`); }
+    if (T.bond >= 85 && T.realm > P.realm && !T.taught2 && !P.flags.quiet) { T.taught2 = 1; giveArt(P, GRADES[Math.min(5, (COMMON_GRADE[T.realm] || 0) + 1)], T, `스승 ${T.name}의 비전으로 받았다`); addAch(P, '비전을 잇다'); }
   }
   // 벗
   const F = relPeople(P, ['벗', '의형제']);

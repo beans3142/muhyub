@@ -59,6 +59,7 @@ function tplOk(P, t) {
   if (t.realm && P.realm < t.realm) return false;
   if (t.noRealm && P.realm > t.noRealm) return false;
   if (t.need && !t.need(P)) return false;
+  if (P.flags.quiet && /magistrate|righteous_call|sect_scout|bounty_plea|disciples_flock|recruit_dark|old_master/.test(t.id)) return false; // 칼을 놓은 사람을 강호 일로 부르지 않는다
   const u = (P.fameUsed || {})[t.id]; if (u && P.year - u < (t.cd || 12)) return false;
   return true;
 }

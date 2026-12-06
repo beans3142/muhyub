@@ -253,6 +253,8 @@ LIFE.anyTalk = function (P, n, ask, text) {
   if (P.R() < 0.12) return ''; // 가끔은 말없이 지나가는 장면도 있다
   const rels = n.rels || [], tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain';
   if ((/다시 찾아|설욕|재대결|비무|겨루|대련|도전/.test(ask || '') || DUEL.test(text || '') || /도전자|맞수|원수/.test(n.role || '')) && LIFE.talk) return LIFE.talk(P, n, /비무|대련/.test(ask || '') ? 'spar' : 'foe'); // 겨루는 자리는 겨루는 말로(지난번 승패를 기억한다)
+  // 29단계 QA: 앙금을 품고 노려보는 사람이 "애썼습니다, 굶진 않았지요?" 하고 다정히 인사하던 것. 적의가 드러난 자리에는 맞이 인사를 붙이지 않는다
+  if (n.grudge || (n.bond || 0) < -10 || /곱지 않다|앙금|이를 갈|노려보/.test(text || '')) return '';
   const T = /빚쟁이|도적|산적|자객|흉적|패거리|두목|마두|살수/.test(n.role || '') ? null : TAILOR.find(([re]) => re.test(ask || ''));
   if (T) { const pool = T[1][tone] || T[1].plain; return `${I().J(n.name, '이가')} ${pk(P, ['말했다.', '먼저 입을 열었다.', '낮게 말했다.'])} ${pk(P, pool)}`; }
   if (ACTED.test(String(text || '').slice(-40))) return ''; // 방금 그 사람이 말하거나 움직였으면 덧붙이지 않는다
