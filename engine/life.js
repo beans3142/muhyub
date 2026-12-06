@@ -104,7 +104,7 @@ const ladOf = P => P.member && facDef(P.member.fid) ? (P.member.fid === 'escortu
 const SHOP_CAREERS = ['merchant', 'cook', 'smith', 'doctor'];
 // 방침(9-20, 9-41): 일곱 가지로 줄였다. 칸은 처지에 따라 정해진다
 const PLAN_DEF = [
-  ['수련', P => ['수련', '수련', '운기', '운기'], P => P.arts.length, '초식과 운기에 매달린다'],
+  ['수련', P => P.flags.planFocus === '내공' ? ['운기', '운기', '운기', '수련'] : P.flags.planFocus === '초식' ? ['수련', '수련', '수련', '운기'] : ['수련', '수련', '운기', '운기'], P => P.arts.length, '초식과 운기에 매달린다'], // 2026-12-06: 무공을 닦는 길을 초식·내공·외공으로 가른다(planFocus)
   ['폐관', P => ['폐관', '폐관', '폐관', '폐관'], P => P.arts.length, '문을 닫는다. 사건이 오지 않고 성취·내공 ×1.6'],
   ['소속의 일', P => { const l = ladOf(P); return l === 'escort' ? ['의뢰', '의뢰', '의뢰', '수련'] : l === 'bandit' ? ['의뢰', '의뢰', '수련', '운기'] : P.career === 'military' && !P.member ? ['생업', '생업', '생업', '수련'] : ['사문', '사문', '수련', '운기']; }, P => P.member || P.career === 'military', '소속에서 맡은 일을 한다. 공적이 쌓인다'],
   ['생업', P => P.career === 'scholar' ? ['글공부', '글공부', '글공부', '생업'] : P.arts.length && !P.flags.quiet ? (LIFE.W && LIFE.W.basicOnly(P) ? ['생업', '생업', '생업', '수련'] : ['수련', '운기', '생업', '생업']) : ['생업', '생업', '생업', '생업'], P => true, '먹고살 일을 한다. 무공이 있으면 틈틈이 닦는다'],
@@ -152,7 +152,14 @@ const PLAN_WORD = {
   '강호 유람': ['봇짐을 메고 강호를 떠돈다', 2, '봇짐을 메고 강호를 떠돌기로 했다'], '협행·의뢰': ['칼 한 자루로 남의 일을 맡아 해결한다', 3, '칼 한 자루로 남의 일을 맡기로 했다'], '사람과 함께': ['식구와 벗 곁에서 지낸다', 2, '식구와 벗 곁에서 지내기로 했다'],
   '세력 운영': ['내 세력을 다진다', 3, '내 세력을 다지기로 했다'], 요양: ['몸을 추스른다', 1, '몸부터 추스르기로 했다'],
 };
+// 무공을 닦는 세 갈래(2026-12-06 사용자: 「무공 수련한다 → 폐관·외공·내공」처럼 삶의 선택지를 단계로 가른다)
+const FOCUS_WORD = {
+  초식: ['초식과 병기를 다진다', 3, '초식과 병기를 다지기로 했다', '세 해. 무공 성취와 병기술이 빨리 는다'],
+  내공: ['좌정하고 내공을 쌓는다', 3, '좌정하고 내공을 쌓기로 했다', '세 해. 운기에 매달려 단전이 깊어진다. 초식은 더디다'],
+  외공: ['몸을 두들겨 외공을 단련한다', 3, '몸을 두들겨 외공을 단련하기로 했다', '세 해. 근력·체력·강골이 붙는다. 다칠 일이 조금 늘어난다'],
+};
 function planWord(P, n) {
+  if (n === '수련' && P.flags.planFocus && FOCUS_WORD[P.flags.planFocus]) return FOCUS_WORD[P.flags.planFocus];
   if (n === '소속의 일') { const f = P.member && facDef(P.member.fid), l = ladOf(P); const t = l === 'escort' ? '표행을 따라다니며 공을 쌓' : l === 'bandit' ? '산채의 일에 몸을 담그' : f ? `${f.n}의 일을 맡아 공을 쌓` : P.career === 'military' ? '군영의 일에 매이' : '맡은 일에 매이'; return [t.replace(/쌓$/, '쌓는다').replace(/그$/, '근다').replace(/이$/, '인다'), 3, t + '기로 했다']; }
   return PLAN_WORD[n] || (n === '생업' ? ['강호와 연을 끊고 생업에 몰두한다', 5, '강호와 연을 끊고 생업에 몰두하기로 했다'] : [n, 2, `${n}에 힘쓰기로 했다`]); // 표에 없는 길도 '하고 보낸 해들' 머리말이 비지 않게(2026-12-04 QA: "undefined" 하고 보낸 해들)
 }
@@ -164,6 +171,23 @@ LIFE.planNow = function (P) {
   const w = planWord(P, P.plan), left = Math.max(0, (P.flags.planUntil || P.year) - P.year);
   return { t: w[0], tip: left > 0 ? `${YN[left] || left} 해 더 이 길을 간다. 그 뒤에 다시 정한다` : '올해가 끝나면 다시 정한다' };
 };
+// 앞날은 두 단계로 정한다(2026-12-06 사용자: 선택지는 네 개 이하, 삶의 선택지는 1→2로 갈라서).
+// 먼저 큰 갈래(무공·강호·살림·곁)를 고르고, 그 안에서 구체적인 길을 고른다. 갈래가 하나뿐이거나 길이 넷 이하면 한 번에 묻는다.
+const PLAN_GROUP = o => o.jin ? '강호' : o.n === '수련' || o.n === '폐관' ? '무공' : ['강호 유람', '협행·의뢰', '소속의 일'].includes(o.n) || o.unquiet ? '강호' : o.n === '생업' ? '살림' : '곁';
+function* pickPlan(P, opts, text, jin) {
+  const gs = {}; for (const o of opts) (gs[PLAN_GROUP(o)] = gs[PLAN_GROUP(o)] || []).push(o);
+  const keys = ['무공', '강호', '살림', '곁'].filter(k => gs[k]);
+  const label = { 무공: ['무공을 닦는다', '초식·내공·외공·폐관'], 강호: [P.member ? (jin ? '사문의 부름과 강호의 일' : '소속과 강호의 일') : '세상으로 나선다', ''], 살림: ['살림을 꾸린다', ''], 곁: [P.force ? '세력과 곁을 돌본다' : '곁과 몸을 돌본다', ''] };
+  const pick1 = (l, a) => l[Number.isInteger(a) && l[a] ? a : 0];
+  if (opts.length <= 4 || keys.length < 2) { const l = opts.slice(0, 4); return pick1(l, yield { ask: '앞으로 몇 해', text, options: l.map(o => [o.t, o.h]) }); }
+  const top = keys.map(k => gs[k].length === 1 ? [gs[k][0].t, gs[k][0].h] : [label[k][0], label[k][1] || gs[k].map(o => o.t.replace(/[.,].*$/, '')).join(' · ')]);
+  const a = yield { ask: '앞으로 몇 해', text, options: top };
+  const g = gs[keys[Number.isInteger(a) && keys[a] ? a : 0]];
+  if (g.length === 1) return g[0];
+  const sub = g.slice(0, 4);
+  const sub0 = { 무공: '어떻게 닦을까. 몸이 먼저인지, 단전이 먼저인지, 초식이 먼저인지.', 강호: '어디서 무엇을 할까.', 살림: '어떻게 먹고살까.', 곁: '누구 곁에, 어떻게 머물까.' }[keys[Number.isInteger(a) && keys[a] ? a : 0]];
+  return pick1(sub, yield { ask: '앞으로 몇 해 · ' + top[Number.isInteger(a) && keys[a] ? a : 0][0], text: sub0, options: sub.map(o => [o.t, o.h]) });
+}
 function* commitYear(P) {
   if (P.age < 15 || P.captivity) return;
   const ctx = planCtx(P), until = P.flags.planUntil || 0;
@@ -189,15 +213,17 @@ function* commitYear(P) {
   const f = P.member && facDef(P.member.fid);
   const jinsan = f && f.lad === 'sect' && P.member.kind === '정식' && (DISC_LV[P.member.disc] ?? 0) < 3 && P.realm >= 1 && P.age <= 30 && !P.flags.jinsanAsked && P.R() < 0.5;
   if (jinsan) { P.flags.jinsanAsked = true; opts.push({ n: '수련', t: '진산제자 수련에 든다', h: '다섯 해 동안 산문을 떠나지 못한다', y: 5, jin: true }); }
-  for (const d of l) { const w = planWord(P, d.n); opts.push({ n: d.n, t: w[0], h: `${YN[w[1]] || w[1]} 해`, y: w[1], did: w[2] }); }
+  for (const d of l) {
+    if (d.n === '수련') { for (const [k, w] of Object.entries(FOCUS_WORD)) opts.push({ n: '수련', focus: k, t: w[0], h: w[3], y: w[1], did: w[2] }); continue; }
+    const w = planWord(P, d.n); opts.push({ n: d.n, t: w[0], h: `${YN[w[1]] || w[1]} 해. ${d.desc}`, y: w[1], did: w[2] });
+  }
   // 25단계: 강호와 연을 끊고 생업에 몰두한다 / 다섯 해가 지나면 다시 나설 수 있다
   if (LIFE.W && !P.flags.quiet && P.career && !P.member && !P.force && !P.captivity) opts.push({ n: '생업', t: '강호와 연을 끊고 생업에 몰두한다', h: '다섯 해. 칼 쓰는 일과 무림의 부름에서 멀어지고 생업이 빨리 는다', y: 5, quiet: 1, did: '강호와 연을 끊고 생업에 몰두하기로 했다' });
   if (LIFE.W && P.flags.quiet && LIFE.W.quietYears(P) >= 5) opts.push({ n: '강호 유람', t: '다시 강호로 나선다', h: '두 해. 걸어 둔 칼을 내린다', y: 2, unquiet: 1, did: '걸어 둔 칼을 내리고 다시 강호로 나서기로 했다' });
   const first = !P.flags.planCtx, changed = !first && P.flags.planCtx !== ctx;
   const head = first ? '이제 한 사람 몫을 하는 나이다. 앞날은 내가 정한다.' : changed ? '처지가 달라졌다. 앞으로를 다시 정해야 한다.' : `"${planWord(P, P.plan)[2]}" 하고 보낸 해들이 지났다. 앞으로를 다시 정한다.`;
   const lead = jinsan ? ` ${f.n}의 장로가 나를 불렀다. "진산제자가 될 그릇인지 보자. 다섯 해 동안 산문 밖으로 나가지 말고 무공만 닦아라."` : '';
-  const ch = yield { ask: '앞으로 몇 해', text: head + lead, options: opts.map(o => [o.t, o.h]) };
-  const o = opts[Number.isInteger(ch) && opts[ch] ? ch : 0];
+  const o = yield* pickPlan(P, opts, head + lead, !!jinsan);
   // 문을 걸기 전에 이어지던 일부터 매듭짓는다(2026-12-03 사용자: 진행 중인 연계 사건이 있으면 그것부터). 예전엔 폐관 동안 때가 된 후속이 사라졌다
   if ((o.n === '폐관' || o.jin) && (P.followUps || []).length) {
     for (const x of P.followUps) x.y = Math.min(x.y, P.year);
@@ -207,7 +233,7 @@ function* commitYear(P) {
     P.followUps = (P.followUps || []).concat(keep);
   }
   if (o.quiet) LIFE.W.goQuiet(P); if (o.unquiet) LIFE.W.leaveQuiet(P);
-  P.plan = o.n; P.flags.planUntil = P.year + o.y; P.flags.planCtx = ctx;
+  P.plan = o.n; P.flags.planFocus = o.focus || null; P.flags.planUntil = P.year + o.y; P.flags.planCtx = ctx;
   if (o.jin) { P.flags.jinsan = P.year + 5; say(P, '진산제자 수련에 들었다. 다섯 해 동안 산문을 나서지 않기로 했다.', 'path'); }
   else say(P, `앞으로 ${YN[o.y] || o.y} 해, ${o.did}.`, 'path');
 }
@@ -319,6 +345,7 @@ function check(P, stat, dc, extra = 0, label = '') {
   else if (stat && stat in P.st) mod += statMod(P, stat);
   for (const c of fxAll(P, 'check')) for (const [k, v] of Object.entries(c)) if (typeof v === 'number' && (k === stat || (label && k.split(/[·:, ]/).some(w => w.length >= 2 && label.includes(w))))) { mod += v; const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
   if (P.hurt) mod -= [0, 5, 10, 20][P.hurt];
+  if (P._cbBonus) mod += P._cbBonus; // 먼저 한 일(사부께 여쭙기·장부 펴기…)의 덤·덜(engine/choicebook.js)
   const roll = () => { const n = d100(P); return { n, ok: n >= 96 || (n > 5 && n + mod >= dc), crit: n >= 96, fum: n <= (fxAll(P, 'luck').some(v => v.crit) ? 8 : 5) }; };
   let r = roll();
   if (!r.ok && P.flags.reroll > 0) { P.flags.reroll--; r = roll(); }
@@ -2703,6 +2730,7 @@ function* runTpl(P, t, month, extra = {}) {
   const g = runTplBody(P, t, month, extra);
   let asked = false, r = g.next();
   while (!r.done) { if (r.value && r.value.ask) asked = true; r = g.next(yield r.value); }
+  P._cbBonus = 0;
   if (asked || P.auto || P.quietSkip || !P.alive) return r.value;
   const now = P.traits.map(x => x.n), got = P.traits.filter(x => !before.has(x.n)), lost = [...before].filter(n => !now.includes(n));
   if (!got.length && !lost.length) return r.value;
@@ -2711,7 +2739,7 @@ function* runTpl(P, t, month, extra = {}) {
   yield { ask: t.n || '지난 일', notice: true, month, text: lines.join(' ') + (fx.length ? `<div class="sense">${fx.join('<br>')}</div>` : ''), options: [['계속', '']] };
   return r.value;
 }
-function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
+function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._cbBonus = 0;
   fillP = P;
   if (LIFE.onTpl) LIFE.onTpl(P, t);
   if (t.mo && t.mo.length && !t.mo.includes(month)) month = t.mo[Math.floor(P.R() * t.mo.length)]; // 철이 정해진 일(모내기는 오뉴월, 추수는 가을)
@@ -2786,22 +2814,27 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   // 15단계 2-3: 싸움이 걸린 사건에는 내 능력이 여는 길이 더해진다(기세·이름·경공·점혈·독, 두 개까지)
   // 규칙을 정한 겨루기(항렬 시합·대련·비무)에서는 달아나기·이름 대기·독은 길이 아니다(2026-12-03 QA)
   const ruled = /항렬|겨루는 날|대련|비무|시합|장로들이 적어/.test(body0);
+  const nAuth = chs.length; // 사건에 쓰인 선택지 수(뒤에 붙는 것은 능력·특성·사이·처지·생김새·기질이 여는 길)
   if (npc && chs.some(c => c.c === '싸움')) for (const a of abilityChoices(P, npc, per)) if (!ruled || ['기세', '점혈'].includes(a.ab)) chs.push(a);
   // 17단계 2-2: 특성이 여는 선택지
   if (LIFE.D) for (const a of LIFE.D.traitChoices(P, t, chs, npc)) chs.push(a);
   if (LIFE.TI && npc) for (const a of LIFE.TI.bondChoices(P, t, chs, npc)) chs.push(a); // 아는 사람이면 그 사이가 여는 길
   if (LIFE.BE) for (const a of LIFE.BE.ctx(P, t, chs, npc)) chs.push(a);
-  if (LIFE.PS) for (const a of LIFE.PS.extra(P, t, chs, npc)) chs.push(a); // 내 근골·풍모·나이·성별·정사·기질이 여는 대사 선택지(engine/persona.js)
+  if (LIFE.PS) for (const a of LIFE.PS.extra(P, t, chs, npc)) chs.push(a);
+  const authAll = chs.slice(0, nAuth);
+  if (LIFE.CB) for (const a of LIFE.CB.options(P, t, authAll, npc)) chs.push(a); // 상황 풀이 여는 길(engine/choicebook.js): 어른을 불러온다·허세·울어 버린다·사부께 여쭙는다…
+  if (LIFE.PS) LIFE.PS.cap(P, chs, nAuth, t.inspect ? 3 : 4); // 2026-12-06 사용자: 선택지는 무조건 네 개 이하. 사건의 길을 줄이더라도 내가 여는 길(기질·몸·특성) 하나는 남긴다 // 내 근골·풍모·나이·성별·정사·기질이 여는 대사 선택지(engine/persona.js)
   if (LIFE.LK) for (const a of LIFE.LK.choices(P, t, chs, npc)) chs.push(a); // 고운 이성에게 따로 말을 붙여 보는 길(engine/looks.js) // 내 처지(재산·의술·수하·소속·정사)가 여는 길
   // 23단계: 선택지마다 읽는 힘(판정 갈래·눈치·경지)만큼 결과를 미리 본다. 'fore' 표시는 힌트 거르개를 지나간다
   // 2026-12-06: 말로 하는 선택지는 내 기질·나이에 맞는 대사로 보이고, 원래 행동은 힌트 칸 앞머리에 남는다(판정·효과는 그대로)
   const psSay = LIFE.PS ? LIFE.PS.voice(P, t, chs, npc) : new Map(); for (const c of chs) if (c.say && !psSay.has(c)) psSay.set(c, c.say);
-  const opts = chs.map(c => { const o = LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']; const ln = psSay.get(c); if (ln) { o[1] = o[1] ? `${c.t} · ${o[1]}` : c.t; o[0] = ln; } return o; });
+  const opts = chs.map(c => { const o = LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']; const ln = psSay.get(c); if (ln) { o[1] = o[1] ? `${c.t} · ${o[1]}` : c.t; o[0] = ln; } if (c.cbPre) o[1] = (o[1] ? o[1] + ' · ' : '') + '그다음에 정한다'; return o; });
+  const optOf = c => LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, ''];
   const introR = LIFE.V ? LIFE.V.intro(P, t) : '', faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = [introR, uTxt, faceR].filter(Boolean).join(' ');
   const textQ = readAll ? text + `<div class="sense">${readAll}</div>` : text;
   let i = 0;
   if (chs.length > 1 || t.inspect) {
-    const question = { ask: t.n, text: textQ, at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc };
+    const question = { voiced: true, ask: t.n, text: textQ, at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc };
     i = yield question;
     if (t.inspect && i === chs.length) {
       const r = check(P, t.inspect.c, t.inspect.dc || 55, Math.min(10, P.real / 100), `조사 ${t.n}`);
@@ -2815,6 +2848,8 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   say(P, `${text}`, t.src === '큰' || t.src === '기연' ? 'big' : '', month);
   if (npc && npc.local) localIntro(P, localById(P, npc.local));
   if (chs.length > 1) say(P, `▸ ${psSay.get(c) || c.t}`, 'pick', month);
+  if (LIFE.CB) LIFE.CB.picked(P, c);
+  if (c.cbPre && LIFE.CB) { const pc = yield* LIFE.CB.pre(P, t, c, npc, authAll, month, optOf); if (!P.alive) return; if (pc) { c = pc; P.curPick = c.t; } }
   let stage = '성공', abPen = 1, margin = null;
   if (c.ab) {
     const fc = chs.find(x => x.c === '싸움'), res = abilityTry(P, c, npc);
@@ -2833,7 +2868,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
     if (/떼|무리|졸개들|관군|두목|채주|우두머리/.test(t.s + ' ' + npc.role) && !npc.men && P.R() < 0.7) { npc.men = 5 + Math.floor(P.R() * (10 + npc.realm * 15)); if (!npc.org && RE_BANDIT.test(npc.role) && P.era && P.era.banditF) npc.org = P.era.banditF; }
     // 2026-12-04 사용자: 흑도·산적·마두와 칼을 섞고 져도 살아 돌아왔다. 악당과의 싸움은 결과 표에 상처만 적혀 있어도 목숨이 걸린다(왈패·비무는 아니다)
     const spar = /비무|대회|도장/.test(t.n) || !!t.spar || (P.age < 15 && t.src === '놀이' && !VILLAIN_ROLE.test(npc.role || '')), villain = !spar && (VILLAIN_ROLE.test(npc.role || '') || npc.t === '사' || npc.t === '마');
-    const r = yield* fightAsk(P, npc, t.n, { deferOath: true, sit: c._sit || t._sit, pMul: abPen, lethal: villain || (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n), spar });
+    const r = yield* fightAsk(P, npc, t.n, { deferOath: true, sit: c._sit || t._sit, pMul: abPen * (c.pMulX || 1) * (1 + (P._cbBonus || 0) / 100), lethal: villain || (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n), spar });
     if (r.retreat) return;
     stage = r.outcome; margin = { 대승: 25, 승: 10, 신승: 2, 패: -10, 대패: -25 }[r.stage] ?? null;
     if (npc && npc.rivalSect) { if (r.win) { P.merit += 8; say(P, `${npc.org} 사람을 꺾어 사문의 체면을 세웠다.`, 'ok'); } else P.merit = Math.max(0, P.merit - 5); }
@@ -2865,6 +2900,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   if (stage === '실패' || stage === '대실패') eff = tameHurt(P, t, c, stage, eff, ov && ov.t);
   if (allyNpc) { yield* applyFx(P, eff.filter(e => /^bond/.test(e)), allyNpc, t); eff = eff.filter(e => !/^bond/.test(e)); }
   yield* applyFx(P, eff, npc, t);
+  if (c.psAfter && !c.cbPre) c.psAfter(P, stage === '대성공' || stage === '성공', npc);
   P.fxWhy = null;
   if (P.alive && npc && !allyNpc && !DYING_TPL.has(t.id)) yield* regardAfter(P, t, c, stage, npc, eff, ov && ov.t, month);
   if (LIFE.V && P.alive) LIFE.V.afterUnder(P, t, c, stage, U);
@@ -3562,6 +3598,9 @@ function trainYear(P, cnt) {
   if (cnt.글공부) { add('학식', 0.12 * slotEff(cnt.글공부)); add('이해', 0.08 * slotEff(cnt.글공부)); add('지략', 0.06); }
   if (cnt.가족) add('성품', 0.04 * slotEff(cnt.가족));
   if (cnt.폐관) add('정신력', 0.1);
+  // 2026-12-06: 외공을 단련하는 해는 몸이 붙고, 내공을 쌓는 해는 숨이 깊어진다(planFocus)
+  if (P.plan === '수련' && P.flags.planFocus === '외공' && (cnt.수련 || cnt.운기)) { const e = slotEff((cnt.수련 || 0) + (cnt.운기 || 0)); add('근력', 0.1 * e); add('체력', 0.1 * e); add('강골', 0.09 * e); add('근질', 0.06 * e); add('회복', 0.05 * e); if (P.R() < 0.06 && P.age >= 15) hurtMe(P, 1, { kind: '외상', why: '몸을 두들기다' }); }
+  if (P.plan === '수련' && P.flags.planFocus === '내공' && cnt.운기) { add('정신력', 0.06); add('회복', 0.04); }
   if (P.career && cnt.생업) { const c = careerDef(P.career); const e = slotEff(cnt.생업); add(c.st[0], 0.12 * e); add(c.st[1], 0.06 * e); }
   // 어린 날 몸은 저절로 자란다
   for (const s of ['근력', '체력', '순발', '지속', '반응', '유연', '이해', '학식', '성품', '의지', '정신력', '지략', '수읽기', '정교', '회복', '강골']) add(s, P.age < 18 ? 0.05 : 0.01);
@@ -6329,7 +6368,7 @@ function* opportunity(P, withTravel) {
   const rt = LIFE.E && LIFE.E.routineName && LIFE.E.routineName(P);
   if (!pool.length) { if (rt && P.R() < 0.35) yield* LIFE.E.routine(P); return; }
   // 여러 갈래에서 모인 일을 섞어 넷만 보인다
-  const opts = pool.sort(() => P.R() - 0.5).slice(0, 4);
+  const opts = pool.sort(() => P.R() - 0.5).slice(0, 3); // 「하던 대로 지낸다」까지 넷(2026-12-06: 선택지는 네 개 이하)
   // 9-60: 무슨 갈림길인지 처음 보는 사람도 알게, 해 볼 만한 일이 몇 가지인지 적는다
   const nOpt = ['', '하나', '두 가지', '세 가지', '네 가지', '다섯 가지'][opts.length] || '여럿';
   const hasTrav = opts.some(o => trav.includes(o)); // 떠날 거리가 실제로 들어 있을 때만 길을 말한다

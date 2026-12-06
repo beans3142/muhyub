@@ -265,6 +265,8 @@ PS.voice = function (P, t, chs, npc) {
   }
   return out;
 };
+// 풀(engine/choicebook.js)의 대사 줄을 내 말투·부르는 말·말더듬에 맞춰 하나 고른다
+PS.lineFor = function (P, lines, npc) { if (!lines || !lines.length || has(P, '벙어리') || P.age < 6) return null; let s = putCall(fresh(P, lines), callOf(P, npc, PS.tone(P).main)); if (has(P, '말더듬') && P.R() < 0.6) s = stutter(s); return s; };
 // 힌트 칸 앞에 원래 행동을 남긴다
 PS.hintWith = (c, line, hint) => line ? (hint ? `${c.t} · ${hint}` : c.t) : hint;
 
@@ -414,7 +416,7 @@ EXTRA.push(
     say: X => ['"{c}, 힘으로 하지 말고 이렇게 해 봅시다."', '"내 팔은 이 모양이니, 대신 머리를 빌려 드리리다."'] }
 );
 PS.extra = function (P, t, chs, npc) {
-  if (!npc || npc.beast || P.age < 6 || has(P, '벙어리') || chs.length >= 6) return [];
+  if (!npc || npc.beast || P.age < 6 || has(P, '벙어리')) return [];
   if (chs.some(c => c.psCh)) return [];
   const txt = `${t.n || ''} ${t.s || ''}`;
   if (GRIEF.test(txt)) return [];
@@ -457,4 +459,63 @@ PS.extra = function (P, t, chs, npc) {
 };
 // 고른 뒤 셈(같은 길이 한동안 덜 나오게)
 PS.picked = function (P, c) { if (c && c.psId) (P.flags.psUsed || (P.flags.psUsed = {}))[c.psId] = P.year; };
+
+// ---------- 네 개 이하로(2026-12-06 사용자: "모든 선택지 무조건 4개 이하") ----------
+// 사건에 쓰인 길(auth)과 내가 여는 길(ext)을 나눠, 내가 여는 길을 하나(사건의 길이 둘 이하면 둘)까지 남기고 나머지를 사건의 길로 채운다.
+// 싸움 선택지는 능력 선택지(기세·경공…)가 기대는 자리라 늘 남긴다. 무엇을 뺄지는 그때그때 다르다(같은 사건이 늘 같은 네 길로 오지 않게).
+// 내가 여는 길의 순서: 기질·몸이 여는 대사 > 특성 > 생김새 > 능력 > 처지 > 사이
+// 고정·특별·변동(2026-12-06 사용자: "풍부하고 다양한 선택지 중 고정 혹은 변동 특별 등으로"):
+//  고정 = 사건에 쓰인 길 둘(싸움이 있으면 싸움은 늘 남는다. 나머지는 그때그때 다르다)
+//  특별 = 내 특성·몸·얼굴·기질·식구·벗·스승·수하·능력이 여는 길(PS.extra·특성·생김새·사이·능력·풀의 spec)
+//  변동 = 풀의 var·처지(ctx). 누구에게나 열리지만 매번 다른 것이 뽑힌다
+// 남는 자리는 사건의 길 → 특별 → 변동 순으로 채운다
+const SPEC_PRI = c => c.psCh || c.cbKind === 'spec' ? 0 : c.tr ? 1 : c.lkCh || c.bondCh ? 2 : c.ab ? 3 : 4;
+PS.cap = function (P, chs, nAuth, room) {
+  const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(P.R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const A = chs.slice(0, nAuth), ext = chs.slice(nAuth);
+  if (chs.length <= room && !ext.length) return;
+  const isVar = c => c.cbKind === 'var' || c.ctxCh;
+  const S = shuf(ext.filter(c => !isVar(c))).sort((x, y) => SPEC_PRI(x) - SPEC_PRI(y)), V = shuf(ext.filter(isVar));
+  const fight = A.find(c => c.c === '싸움');
+  const Aord = (fight ? [fight] : []).concat(shuf(A.filter(c => c !== fight)));
+  let kA = Math.min(A.length, room <= 3 ? 2 : (S.length + V.length ? 2 : room));
+  if (A.length <= 1) kA = A.length;
+  let rest = room - kA, kS = Math.min(S.length, rest >= 2 ? 1 : rest), kV = Math.min(V.length, rest - kS), left = rest - kS - kV;
+  const addA = Math.min(left, A.length - kA); kA += addA; left -= addA;
+  const addS = Math.min(left, S.length - kS); kS += addS; left -= addS;
+  kV += Math.min(left, V.length - kV);
+  const keepA = Aord.slice(0, kA);
+  let keepS = S.slice(0, kS);
+  if (!keepA.some(c => c.c === '싸움')) keepS = keepS.filter(c => !c.ab && c.c !== '싸움' || !c.ab);
+  chs.splice(0, chs.length, ...A.filter(c => keepA.includes(c)), ...keepS, ...V.slice(0, kV));
+};
+// ---------- 어느 질문이든(engine/depth.js의 LIFE.run 거르개가 부른다) ----------
+// 1) 사건 틀 밖의 갈림길(연계·사연·운·문파 일…)도 말로 하는 짧은 길은 내 말투의 대사로 보인다(원래 글은 힌트 칸 앞머리).
+// 2) 그래도 다섯 개가 넘는 질문은 세 길 + 「다른 길을 생각해 본다」로 접는다. 고른 번호는 원래 번호로 돌려준다.
+const FIGHT_TXT = /^(싸운다|맞선다|칼을 뽑는다|덤벼든다|덤빈다|겨룬다|맞서 싸운다|정면으로 맞선다|달려든다)$/;
+PS.voiceAsk = function (P, q) {
+  if (P.auto || q.input || q.notice || q.voiced || q.keepTalk === 'raw' || !Array.isArray(q.options) || q.options.length < 2 || P.age < 6 || has(P, '벙어리')) return q;
+  if (/^앞으로 몇 해|태어|이름|시작/.test(q.ask || '')) return q;
+  const npc = q.who || null, chs = q.options.map(o => ({ t: String(o[0]), c: FIGHT_TXT.test(String(o[0])) ? '싸움' : '' }));
+  const t = { n: q.ask || '', s: typeof q.text === 'string' ? q.text.replace(/<[^>]+>/g, '') : '', who: npc && npc.family ? { k: 'family' } : null };
+  const m = PS.voice(P, t, chs, npc && npc.name ? npc : null);
+  if (!m.size) return q;
+  const options = q.options.map((o, i) => { const ln = m.get(chs[i]); if (!ln) return o; const r = o.slice(); r[1] = o[1] ? `${o[0]} · ${o[1]}` : o[0]; r[0] = ln; return r; });
+  return Object.assign({}, q, { options, voiced: true });
+};
+PS.fold = function* (P, q) {
+  // 돌려주는 값: 원래 질문에서 고른 번호
+  let idx = q.options.map((o, i) => i), depth = 0;
+  while (idx.length > 4 && depth++ < 6) {
+    const head = idx.slice(0, 3), more = idx.slice(3);
+    const moreL = /흑점|장터|약방|가게|대장간|골동품|일할 곳|맡은 일|책방|객주|전장/.test(q.ask || '') ? '다른 것도 둘러본다' : '다른 길을 생각해 본다';
+    const opts = head.map(i => q.options[i]).concat([[moreL, more.length > 4 ? '' : more.map(i => String(q.options[i][0]).replace(/<[^>]+>/g, '').slice(0, 14)).join(' · ')]]);
+    const a = yield Object.assign({}, q, { options: opts });
+    if (Number.isInteger(a) && a < 3) return head[a];
+    if (a != null && !Number.isInteger(a)) return a;
+    idx = more;
+  }
+  const a = yield Object.assign({}, q, { options: idx.map(i => q.options[i]) });
+  return Number.isInteger(a) && idx[a] != null ? idx[a] : a;
+};
 })();

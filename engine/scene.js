@@ -195,6 +195,7 @@ SC.melee = function* (P, enemy, core) {
   const A = [['정면으로 부딪친다', '', 'fore'], ['진을 짜고 받아 낸다', '지략이 받쳐 주면 피해가 적을 것 같다', 'fore'], [`적장 ${jo(L.name, '을', '를')} 노린다`, lp < 0.3 && read >= 50 ? '적장을 꺾으면 판이 갈리겠지만, 내 손에 버거운 상대 같다' : '적장을 꺾으면 판이 갈릴 것 같다', 'fore']];
   if (read >= 70 || (LIFE.senseScore && LIFE.senseScore(P) >= 110)) A.push(['돌아가 옆구리를 친다', '저쪽이 아직 측면을 보지 못한 것 같다', 'fore']);
   A.push(['물러난다', '', 'fore']);
+  if (A.length > 4) { const k = A.findIndex(o => /진을/.test(o[0])); A.splice(k >= 0 && P.R() < 0.5 ? k : A.findIndex(o => /옆구리/.test(o[0])), 1); } // 네 길까지: 진과 기습 가운데 하나만
   if (mine <= 1) { const k = A.findIndex(o => /진을/.test(o[0])); if (k >= 0) A.splice(k, 1); const o = A.find(o => /옆구리/.test(o[0])); if (o) o[0] = '돌아가 등 뒤를 친다'; }
   const open = P._squadOpen; P._squadOpen = null; // 이야기 쪽에서 이미 첫 수(매복 등)를 정했으면 대치 없이 그 수로 시작한다
   if (open) { A.length = 0; A.push([open.t, '', 'fore']); }

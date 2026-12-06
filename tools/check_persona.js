@@ -45,14 +45,36 @@ const INS = tpl('사내가 "계집이 어딜" 하고 비웃으며 시비를 건�
 assert(ids({ set: { sex: 'f' } }, INS).has('woman_strong'), 'woman answers contempt'); ok++;
 assert(!ids({ set: { sex: 'm' } }, INS).has('woman_strong'), 'man does not'); ok++;
 assert(ids({ set: { age: 60 } }, T, npc({ age: 25 })).has('elder'), 'elder admonishes'); ok++;
-// 8) 실제 생: 오류 없이, 선택지 대사와 처지 선택지가 나온다
-let voiced = 0, extra = 0; PS.shown = {};
+// 8) 선택지 풀(engine/choicebook.js): 같은 장면이라도 처지·형제·기질에 따라 다른 길이 열린다
+const CB = LIFE.CB;
+{ const BUL = tpl('골목대장 아이가 엿을 빼앗고 밀쳐 넘어뜨렸다.', [C('달려든다', '싸움'), C('모른 척한다', '없음', 0)], { n: '골목대장', who: { r: '골목대장 아이' } });
+  const bully = npc({ role: '골목대장 아이', age: 11 });
+  const cbIds = (o, t, n) => { const out = new Set(); for (let s = 1; s <= 80; s++) { const P = mk(Object.assign({ seed: s }, o)); P.bonds = (o.bonds || []).map(b => Object.assign({ alive: true, met: P.year, rels: [] }, b)); for (const c of CB.options(P, t, t.ch, n)) out.add(c.cbId); } return out; };
+  assert.equal(CB.classify(mk({ set: { age: 9 } }), BUL, bully, BUL.ch), 'kid_bully');
+  const plain = cbIds({ set: { age: 9 } }, BUL, bully);
+  assert(plain.size >= 5, 'bully pool is varied: ' + [...plain]); ok++;
+  assert(!plain.has('kb_sib'), 'no sibling, no 형을 부른다'); ok++;
+  const withSib = cbIds({ set: { age: 9 }, bonds: [{ name: '왕대', sex: 'm', age: 14, rels: ['형제자매'] }] }, BUL, bully);
+  assert(withSib.has('kb_sib'), 'an older sibling opens 형을 부른다'); ok++;
+  // 급한 장면에는 「하룻밤 생각해 본다」 같은 느린 길이 붙지 않는다
+  const AMB = tpl('복면인들이 길을 막고 칼을 뽑아 든다.', [C('맞서 싸운다', '싸움'), C('달아난다', '순발')], { n: '매복', who: { r: '복면인' } });
+  const amb = cbIds({ set: { age: 30, wealth: 20 } }, AMB, npc({ role: '복면인' }));
+  assert(!amb.has('ge_think') && !amb.has('tr_sleep') && amb.size >= 3, 'urgent scene gets in-the-moment options: ' + [...amb]); ok++;
+  // 아이가 겁나는 일 앞에서는 배움·놀이 길이 아니라 숨기·부르기 같은 길
+  const FIRE = tpl('불난 집 앞에 사람들이 몰려 있다. 안에서 아이 울음소리가 들린다.', [C('뛰어든다', '체력'), C('어른들을 부른다', '순발')], { n: '불난 집', who: null });
+  assert.equal(CB.classify(mk({ set: { age: 8 } }), FIRE, null, FIRE.ch), 'kid_danger'); ok++;
+}
+// 9) 실제 생: 오류 없이, 선택지 대사와 처지 선택지가 나오고, 한 물음에 길은 넷을 넘지 않는다
+let voiced = 0, extra = 0, cbShown = 0, maxOpt = 0; PS.shown = {};
+{ const f0 = CB.options; CB.options = function () { const o = f0.apply(this, arguments); cbShown += o.length; return o; }; }
 for (let s = 0; s < 12; s++) {
   const P = LIFE.create({ seed: 500 + s, noWorld: true, custom: { year: 1450 } }); P.auto = false;
   const g = LIFE.run(P); let r = g.next(), k = 0;
-  while (!r.done && k++ < 20000) { const q = r.value; let a; if (q && q.ask && !q.input) { voiced += q.options.filter(o => /^"/.test(o[0])).length; a = Math.floor(P.R() * q.options.length); } r = g.next(a); }
+  while (!r.done && k++ < 20000) { const q = r.value; let a; if (q && q.ask && !q.input) { maxOpt = Math.max(maxOpt, q.options.length); voiced += q.options.filter(o => /^"/.test(o[0])).length; a = Math.floor(P.R() * q.options.length); } r = g.next(a); }
   assert(r.done && P.end, 'life finished ' + P.seed);
 }
 extra = Object.values(PS.shown || {}).reduce((a, b) => a + b, 0);
 assert(voiced > 50 && extra > 10, `voiced ${voiced}, extra ${extra}`); ok++;
-console.log(`check_persona: ${ok} passed (12 lives: voiced options ${voiced}, persona options ${extra})`);
+assert(maxOpt <= 4, 'at most four options per question: ' + maxOpt); ok++;
+assert(cbShown > 100, 'pool options appear in real lives: ' + cbShown); ok++;
+console.log(`check_persona: ${ok} passed (12 lives: voiced options ${voiced}, persona options ${extra}, pool options ${cbShown}, max options ${maxOpt})`);
