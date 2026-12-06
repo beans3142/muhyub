@@ -987,7 +987,8 @@ function hiText(html) {
 const Game = {
   P: null, speed: 1, paused: false, auto: false, hooks: null,
   // 한 번 쉴 때 40ms보다 짧게 쉴 수 없으므로, 50배에서는 남은 시간을 다음 달로 넘겨 여러 달을 한 번에 흘린다
-  async wait(ms, run = this.run) { let t = this.speed >= 50 ? this.carry || 0 : 0; while (t < ms || this.paused) { if (this.run !== run) return; await sleep(40); if (!this.paused) t += 40 * this.speed; } this.carry = t - ms; },
+  // 50배는 남은 시간(carry)으로 여러 달을 잠 없이 넘긴다. 그래도 16ms마다 한 번은 손을 놓아 화면·버튼이 얼지 않게 한다(2026-12-06)
+  async wait(ms, run = this.run) { let t = this.speed >= 50 ? this.carry || 0 : 0; if (t >= ms && performance.now() - (this.yieldAt || 0) > 40) { await sleep(0); this.yieldAt = performance.now(); if (this.run !== run) return; } while (t < ms || this.paused) { if (this.run !== run) return; await sleep(40); this.yieldAt = performance.now(); if (!this.paused) t += 40 * this.speed; } this.carry = t - ms; },
   async start(hooks, opts) {
     this.hooks = hooks; this.paused = false;
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;

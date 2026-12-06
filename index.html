@@ -507,6 +507,7 @@ function story() {
   if (cur !== lastCur) { lastCur = cur; historyOpen = false; if (cur && isMobile() && tab !== STORY_TAB) { setTab(STORY_TAB); return; } } // 새 사건이 오면 장면으로 돌아온다(모바일은 이야기 탭으로)
   const ht = $('historyToggle'); if (ht) ht.onclick = () => { historyOpen = !historyOpen; story(); };
   const sceneOn = !!cur && !historyOpen;
+  const feedWasHidden = $('feed').classList.contains('hide');
   $('feed').classList.toggle('hide', sceneOn);
   $('stage').classList.toggle('history-open', !sceneOn);
   const scene = sceneState(P, cur);
@@ -514,7 +515,8 @@ function story() {
   // 사람이 없는 갈림길에서 물건(영약·내단·병기)이 걸려 있으면 장면에 그 물건을 띄운다
   const sItem = !scene.people.length && cur && cur.type === 'ask' && !cur.face ? itemArt(cur.q.ask + ' ' + plain(cur.q.text || '')) : null;
   hiSet([nameText(P), ...cast.map(n => n.name), cur && cur.q && (cur.q.who || cur.q.npc || {}).name, cur && cur.r && (cur.r.who || cur.r.npc || {}).name]);
-  $('sceneArt').innerHTML = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map(n => `<figure class="${n.aura || ''}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
+  const artH = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map(n => `<figure class="${n.aura || ''}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
+  if (story.artH !== artH) { $('sceneArt').innerHTML = artH; story.artH = artH; } // 같은 인물이면 그림을 다시 깔지 않는다
   $('sceneArt').classList.toggle('ensemble', cast.length > 1);
   // 장면 배경: 있는 곳·밤·전쟁에 맞춰(ui/core.js bgOf). 기록을 펼치면 감춘다
   const bg = bgOf(P, cur); $('stage').style.backgroundImage = bg ? `url(art/bg/${bg}.webp)` : ''; $('stage').classList.toggle('has-bg', !!bg);
@@ -534,6 +536,7 @@ function story() {
       for (const r of rAt[li] || []) if (r.deltas.length && r !== (cur && cur.r)) { const ts = talesOf(r); if (ts.length) h += `<div class="rs tale">${ts.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</div>`; }
     }
   }
+  const feedH = h; h = '';
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
@@ -549,12 +552,14 @@ function story() {
   const fd = $('feed');
   const box = document.createElement('div'); box.innerHTML = h;
   const active = box.querySelector('.ask, .resb');
+  // 기록은 바뀐 때만 다시 그린다. 빠르게 흐를 때 매번 기록 전체를 새로 깔고 높이를 재느라 50배가 10배보다 느렸다(2026-12-06)
+  const feedNew = story.feedH !== feedH;
   const decision = $('decision');
   decision.replaceChildren();
   decision.className = active ? 'scene-decision' : 'hide';
   if (active) decision.append(active);
-  fd.innerHTML = box.innerHTML;
-  if (stick) fd.scrollTop = fd.scrollHeight;
+  if (feedNew) { fd.innerHTML = feedH; story.feedH = feedH; }
+  if (stick && !sceneOn && (feedNew || feedWasHidden)) fd.scrollTop = fd.scrollHeight;
   decision.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(+b.dataset.i));
   const ng = $('nameGo'); if (ng) { const go = () => { const v = $('nameIn').value.trim(); if (v && pickResolve) pickResolve(v); }; ng.onclick = go; $('nameIn').onkeydown = e => { if (e.key === 'Enter') go(); }; }
   const cb = $('contBtn'); if (cb) cb.onclick = () => resNext();
@@ -1063,8 +1068,10 @@ let touching = false, redrawQueued = false;
 document.addEventListener('pointerdown', () => { touching = true; }, true);
 document.addEventListener('pointerup', () => { touching = false; if (redrawQueued) { redrawQueued = false; requestAnimationFrame(draw); } }, true);
 document.addEventListener('pointercancel', () => { touching = false; }, true);
+let lastDraw = 0;
 function draw() {
   if (!P_()) return;
+  lastDraw = performance.now();
   if (touching || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { redrawQueued = true; return; }
   story();
   const key = [P_().age >= 15, !!P_().captivity, P_().plan, P_().flags.planUntil, Game.paused, Game.speed, Game.auto, L.plansFor(P_()).map(x => x.n).join('|')].join(':');
@@ -1092,7 +1099,7 @@ function achShow() {
   setTimeout(() => { el.remove(); achBusy = false; achShow(); }, stay + 450);
 }
 const hooks = {
-  onTick(k) { achWatch(); if (k === 'end') { achQ.length = 0; $('decision').className = 'hide'; return; } if (k === 'month' && ++tick % (Game.speed >= 50 ? 12 : Game.speed >= 3 ? 3 : 1)) return; if (!cur || cur.type !== 'ask') draw(); },
+  onTick(k) { achWatch(); if (k === 'end') { achQ.length = 0; $('decision').className = 'hide'; return; } if (k !== 'start' && performance.now() - lastDraw < (Game.speed >= 50 ? 500 : Game.speed >= 10 ? 250 : Game.speed >= 3 ? 100 : 0)) return; if (!cur || cur.type !== 'ask') draw(); }, /* 빠르기는 달 수가 아니라 실제 시간으로 그리기를 거른다. 기록 전체를 다시 그리는 값이 커서 50배가 10배보다 느렸다(2026-12-06) */
   onAsk(q, face) { return new Promise(res => { cur = { type: 'ask', q, face }; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
   onAutoResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); },
   onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; res(); draw(); } }; stick = true; draw(); }); }, // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
