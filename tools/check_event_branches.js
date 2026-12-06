@@ -124,12 +124,14 @@ for (const b of GENRE_LINKS) {
   for (const roll of [0.01, 0.98]) {
     const p = make(); p.origin = P.origin; p.traits = P.traits.filter(t => t.n === b.trait.n); p.R = () => roll;
     const gen = test.runTpl(p, t, 6), first = gen.next();
-    assert.equal(first.value.options.length, 4);
+    // 선택지 수는 특성에 따라 붙는 갈래(bondev.js 특성 선택지)로 늘 수 있다. 살피기는 늘 마지막이다
+    const nOpt = first.value.options.length, look = nOpt - 1;
+    assert(nOpt >= 4 && first.value.options[look][0] === '상황을 더 살핀다', `${b.id} inspect option last`);
     const variant = t.variants[roll < 0.5 ? 0 : 1];
     p.R = () => 0.98;
-    const investigated = gen.next(3);
+    const investigated = gen.next(look);
     assert(investigated.value.text.includes(variant.clue), `${b.id} stable truth`);
-    assert.equal(investigated.value.options.length, 3, 'inspection cannot repeat');
+    assert.equal(investigated.value.options.length, nOpt - 1, 'inspection cannot repeat');
     drainAfter(gen, gen.next(2));
   }
 }

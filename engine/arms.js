@@ -214,6 +214,7 @@ const CIVIL_ID = new Set(['p13_roof', 'ag_ev_white']);
 W.tplOk = function (P, t) {
   if (P.flags.quiet && Q_SRC.has(t.src)) return false;
   if (!W.civil(P) || P.age < 15) return true;
+  if (/^genre_/.test(t.id || '') && t.need && t.need.tag && (P.origin.tag || []).some(x => [].concat(t.need.tag).includes(x))) return true; // 태어난 배경에 딸린 사건은 그 배경의 이야기다. 평범하게 산다고 막지 않는다(파문당한 제자가 꾸린 집의 옛 사문 사건)
   if (CIVIL_SRC.has(t.src) || CIVIL_ID.has(t.id)) return false;
   if (t.src === '소문' && t.id !== 'nw_gate') return false; // 명검·비급·파문자 소문을 쫓아다니는 것은 무인의 일이다. 산문을 연다는 소문만 듣는다
   if (!P.flags.everOrg && CIVIL_PAST.test((t.s || '') + ' ' + ((t.who && t.who.r) || '') + ' ' + t.n)) return false;

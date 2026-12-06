@@ -55,7 +55,8 @@ run('연락 상태(본산제자)', sectP, () => {}, function* (P) { yield* C.yea
 // 귀향: 오래 못 본 집에 돌아오면 밀린 소식을 한꺼번에 듣는다
 run('귀향', anyP, P => { for (const n of fam(P)) { n.home = P.place; n.seenY = P.year - 5; n.contact = 'lost'; n.away = [`20세 무렵 ${n.name}의 집에 일이 있었다`]; } P.flags.homeY = null; }, function* (P) { yield* T.homecoming(P); }, (P, pick, asked) => {
   if (!asked.length) return '귀향 물음이 안 나옴';
-  if (fam(P).some(n => (n.away || []).length)) return '들은 소식이 남아 있다';
+  const turned = /돌아선다/.test(((asked[0].options || [])[Math.min(pick, asked[0].options.length - 1)] || [''])[0]); // 문 앞에서 돌아서면 소식을 듣지 못한 채 남는다
+  if (!turned && fam(P).some(n => (n.away || []).length)) return '들은 소식이 남아 있다';
 });
 // 명절 말미
 run('명절 말미', sectP, P => { for (const n of fam(P)) { n.contact = 'letter'; n.away = [`19세 무렵 ${n.name}의 소식이 바뀌었다`]; } P.flags.leaveY = P.year - 5; lowR(P); }, function* (P) { yield* T.festival(P); }, (P, pick, asked) => {

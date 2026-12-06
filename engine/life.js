@@ -2681,13 +2681,15 @@ LIFE.moreScenes = function (o) {
   }
 };
 function withScene(P, t, sc) {
-  const one = v => (Array.isArray(v) ? v[Math.floor(P.R() * v.length)] : v);
+  // 덧붙은 장면 대본에 부모가 나오면 그 부모가 살아 곁에 있을 때만 쓴다. 사건 본문은 init에서 걸렀지만 덧붙은 대본은 거르지 못했다(2026-12-06 점검: 세상을 떠난 어머니가 「산문 가면 몇 년씩 못 본다더라」)
+  const kinFine = x => { if (t.who && t.who.k === 'family') return true; const k = myKinIn(String(x)); return !k || parentHere(P, k); };
+  const one = v => { const l = (Array.isArray(v) ? v : [v]).filter(kinFine); return l.length ? l[Math.floor(P.R() * l.length)] : undefined; }; // 맞는 대본이 없으면 원래 글을 쓴다
   const o = Object.assign({}, t);
-  if (sc.s) o.s = one(sc.s);
+  if (sc.s) o.s = one(sc.s) ?? t.s;
   if (sc.ch) o.ch = t.ch.map((c, i) => {
     const x = sc.ch[i]; if (!x) return c;
     const r = Object.assign({}, c.r || {});
-    for (const k of ['ok', 'bad', 'crit', 'fum']) if (x[k]) r[k] = [{ t: one(x[k]) }];
+    for (const k of ['ok', 'bad', 'crit', 'fum']) if (x[k]) { const v = one(x[k]); if (v != null) r[k] = [{ t: v }]; }
     return Object.assign({}, c, { r });
   });
   return o;
@@ -5008,7 +5010,9 @@ function* doShop(P) {
   const shops = shopsHere(P); if (!shops.length) { say(P, '이 근처에는 가게가 없다.', 'muted', P.month); return; }
   const si = shops.length > 1 ? yield { ask: '가게', text: `${atText(P)}. 어느 가게에 갈까?`, options: shops.map(s => [s, SHOP_DESC[s] || '']) } : 0;
   const shop = shops[si];
+  let banNext = false;
   for (let n = 0; n < 30; n++) { // 23단계: 나간다를 고를 때까지 살 수 있는 만큼 산다
+    if (banNext) { P.flags.blackBan = P.year + 3; say(P, pk(P, ['나오는 길에 휘장 뒤에서 누군가 내 뒷모습을 오래 보았다. 다음 날 흑점 문 앞에 내 얼굴을 그린 종이가 붙었다. 한동안 그 문은 내게 열리지 않을 것이다.', '사흘 뒤 객잔 탁자 위에 빈 보자기 하나가 개켜져 있었다. 흑점이 보낸 것이다. 값은 묻지 않겠으니 다시는 오지 말라는 뜻이다.']), 'ng', P.month); if (P.R() < 0.4 && P.alive) { const g = makeNpc(P, '흑점의 추심꾼', [0, 1]); say(P, `며칠 뒤 ${J(g.name, '이가')} 골목에서 길을 막았다. "흑점 물건 값은 피로도 받소."`, 'ng', P.month); yield* fight(P, g, { lethal: true }); if (!P.alive) return; } return; }
     const st = shopStock(P, shop);
     if (!st.length) { say(P, '살 만한 것이 더 없다.', 'muted', P.month); return; }
     const greet = shop === '흑점' && n === 0 ? (c => ` ${c.t >= 2 ? `${J(c.name, '이가')} 직접 나와 안쪽 방으로 모셨다. "이런 분이 손수 오실 줄은."` : c.t === 1 ? `${J(c.name, '이가')} 위아래로 훑더니 휘장을 걷었다.` : `${J(c.name, '이가')} 좌판 아래 물건만 보여 준다. 안쪽 휘장은 걷지 않는다.`}`)(contactOf(P, 'black')) : '';
@@ -5020,7 +5024,10 @@ function* doShop(P) {
       x = st.slice().sort((a, b) => b.price - a.price)[Math.floor(P.R() * Math.min(2, st.length))];
       const hard = { 흑점: 80, 경매: 90, 골동품점: 65, '큰 가게': 60, '서역 상인': 60 }[shop] || 50;
       const r = check(P, '정교', hard, (baseOf(P, '순발') - 100) / 6 + (P.career === 'thief' ? 20 : 0));
-      if (r.ok) { say(P, `${shop}에서 ${J(x.n, '을를')} 슬쩍했다.`, 'act', P.month); x = Object.assign({}, x, { price: 0, stolen: true }); addFame(P, 15, 'infamy'); P.align = clamp(P.align - 3, -100, 100); addAch(P, '손버릇'); P.deeds.도둑질 = (P.deeds.도둑질 || 0) + 1; }
+      if (r.ok) { say(P, `${shop}에서 ${J(x.n, '을를')} 슬쩍했다.`, 'act', P.month); x = Object.assign({}, x, { price: 0, stolen: true }); addFame(P, 15, 'infamy'); P.align = clamp(P.align - 3, -100, 100); addAch(P, '손버릇'); P.deeds.도둑질 = (P.deeds.도둑질 || 0) + 1;
+        // 2026-12-04 플레이 QA: 흑점에서 만년삼왕·대환단을 슬쩍하고도 아무 일이 없었다. 흑점은 장물로 먹고사는 곳이라 제 물건이 빈 것을 안다
+        if (shop === '흑점' && P.R() < 0.6) banNext = true;
+      }
       else { say(P, `${x.n}에 손을 대다 들켰다.`, 'ng', P.month); if (shop === '흑점' || shop === '경매') { const g = makeNpc(P, shop === '흑점' ? '흑점의 칼잡이' : '경매장 호위대장', [0, 1]); yield* fight(P, g, { lethal: shop === '흑점' }); } else if (P.R() < 0.5) { const g = makeNpc(P, '가게 호위', [-1, 0]); yield* fight(P, g); } else { const fine = Math.min(P.wealth, x.price); P.wealth -= fine; addFame(P, 30, 'infamy'); say(P, `관아에 끌려가 ${money(fine)}을 물었다.`, 'ng', P.month); } return; }
     }
     if (x.price > P.wealth) { say(P, `${J(x.n, '을를')} 사기엔 돈이 모자랐다.`, 'muted', P.month); continue; }
@@ -5044,9 +5051,9 @@ function* doShop(P) {
       else if (P.flags.crippled && x.qi) { say(P, `${J('「' + x.n + '」', '을를')} 먹었지만 기운이 고일 자리가 없었다. 약 기운이 깨진 단전을 그대로 빠져나갔다.`, 'ng', P.month); }
       if (x.big || x.q === '극품') P.apt.근골 = Math.min(100, P.apt.근골 + 5);
       say(P, `${x.stolen ? `슬쩍한 「${x.n}」${J(x.n, '을를').slice(-1)} 먹었다.` : `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} ${money(x.price)}에 사서 먹었다.`}${x.qi ? ` ${pillNature(P, x.q || '중품').t}${x._note || ''} ${pillAmount(sq)}.` : ''}`, 'act', P.month);
-    } else if (x.k === 'weapon') { if (x.lv > P.weapon) P.weapon = x.lv; say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); }
-    else if (x.k === 'manual') { say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); const def = pickArtDef(P, x.g), dc = 45 + x.g * 8; if (def && !artReq(P, def) && check(P, '학식', dc).ok) learn(P, def, '산 비급으로 익히기 시작했다'); else stashBook(P, def, dc, shop); }
-    else if (x.k === 'treasure') { P.treasures = (P.treasures || []).concat(x.n); if (x.id === 'tiancansi') P.flags.armor = true; if (x.id === 'lengyu') P.flags.jadeSeat = true; say(P, `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} 손에 넣었다.`, 'act', P.month); }
+    } else if (x.k === 'weapon') { if (x.lv > P.weapon) P.weapon = x.lv; if (!x.stolen) say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); }
+    else if (x.k === 'manual') { if (!x.stolen) say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); const def = pickArtDef(P, x.g), dc = 45 + x.g * 8; if (def && !artReq(P, def) && check(P, '학식', dc).ok) learn(P, def, x.stolen ? '훔친 비급으로 익히기 시작했다' : '산 비급으로 익히기 시작했다'); else stashBook(P, def, dc, shop); }
+    else if (x.k === 'treasure') { P.treasures = (P.treasures || []).concat(x.n); if (x.id === 'tiancansi') P.flags.armor = true; if (x.id === 'lengyu') P.flags.jadeSeat = true; if (!x.stolen) say(P, `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} 손에 넣었다.`, 'act', P.month); }
   }
 }
 
@@ -5065,7 +5072,7 @@ function shopsHere2(P) {
   if (p.t === '성' && rangeLevel(P) >= 1) out.push('큰 가게');
   if (p.t === '성' && rr() < 0.4) out.push('골동품점');
   if ((p.t === '성' || p.t === '관문') && ['서역', '감숙', '섬서', '새외', '대막'].some(k => (p.r || '').includes(k) || (G.REGIONS[p.r] || {}).zone !== '중원') && rr() < 0.6) out.push('서역 상인');
-  if (p.t === '성' && (lad === 'bandit' || lad === 'info' || lad === 'assassin' || P.align <= -20 || fs >= 2 || (P.knownBackers || []).length)) out.push('흑점');
+  if (p.t === '성' && (lad === 'bandit' || lad === 'info' || lad === 'assassin' || P.align <= -20 || fs >= 2 || (P.knownBackers || []).length) && !(P.flags.blackBan >= P.year)) out.push('흑점'); // 흑점에서 훔친 것이 드러나면 몇 해 문이 닫힌다
   if (LIFE.BIG.has(P.place) && (stageOf(P.fame) >= 3 || P.wealth >= 20000)) out.push('경매');
   return out;
 }
