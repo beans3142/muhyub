@@ -964,8 +964,8 @@ function* fight(P, n, opts = {}) {
     // 자비 없는 상대(산적·수적·마두·살수·흉적·복면의 습격)와의 생사결은 지면 대개 목숨을 잃는다
     const merciless = opts.lethal && !opts.spar && (n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || /살수|자객|마두|흉적|복면|추살|습격|사냥개|인신매매/.test(n.role || ''));
     const rm = res === '신중' ? 0.5 : res === '사생결단' ? 1.4 : res === '동귀어진' ? 2.5 : 1;
-    if (stage === '패') { hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless, lifeTrial: !!opts.lethal }); if (P.R() < (merciless && !fled && !ally ? 0.3 : lk * 0.2) * rm) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
-    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2, { why: `${n.name}에게 크게 져서`, maim: true, merciless, lifeTrial: !!opts.lethal }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3))) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    if (stage === '패') { hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless, foeR: n.realm || 0, lifeTrial: !!opts.lethal }); if (P.R() < (merciless && !fled && !ally ? 0.3 : lk * 0.2) * rm) die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); }
+    if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : 2, { why: `${n.name}에게 크게 져서`, maim: true, merciless, foeR: n.realm || 0, lifeTrial: !!opts.lethal }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3))) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
     if (reversal) { P.trigger = 2; addAch(P, '하극상'); }
     // 후천 특성의 계수기(9-22)
@@ -1045,6 +1045,8 @@ function hurtMe(P, lv, o = {}) {
 }
 function maimRoll(P, o, part, k, lv, why) {
   if (!o.maim || lv < 2) return;
+  // 29단계 QA: 무공을 모르는 골목대장에게 진 삼류 무인이 다리를 잃었다. 무공 없는 상대는 사지를 앗지 못한다(덧난 상처라도)
+  if (o.foeR === 0 && P.realm >= 1) { if (P.R() < 0.3) maim(P, k, part, why, 1, false); return; }
   if (P.R() < (lv >= 3 ? (o.merciless ? 0.5 : 0.3) : (o.merciless ? 0.15 : 0.06))) maim(P, k, part, why, lv, o.merciless);
 }
 // 후유증: 크게 진 싸움에서 몸이 영영 상한다
@@ -2664,14 +2666,26 @@ LIFE.moreScenes = function (o) {
     if (x.ch) { cur.ch = cur.ch || {}; for (const [i, r] of Object.entries(x.ch)) { const c = cur.ch[i] = cur.ch[i] || {}; for (const k of ['ok', 'bad', 'crit', 'fum']) if (r[k]) c[k] = arr(c[k]).concat(arr(r[k])); } }
   }
 };
+// 29단계 QA: 장면 대본 가운데 '내 동생'을 전제한 갈래가 많다(손위 오빠 하나뿐인 아이에게 "동생이 내 손을 꽉 잡았다").
+// 손아래 형제가 없으면 그런 갈래를 빼고 고르고, 있으면 여자 주인공을 부르는 "형,"을 누나·언니로 고친다
+const OWN_SIB = s => /동생/.test(String(s).replace(/(그 애|그 아이|아이의|\}의|의|네|고향|이웃방|이웃집|형이|언니가|오빠가|막내|친|사촌|의형|저 집|이 집|남의|제|자기) ?동생/g, '').replace(/동생들|의동생|동생뻘/g, ''));
+function youngerSib(P) { return familyOf(P).find(n => n.alive !== false && n.rels.includes('형제자매') && /동생/.test(kinWord(P, n))); }
+function sibFix(P, v) {
+  if (v == null) return v;
+  const arr = Array.isArray(v) ? v : [v], ys = youngerSib(P);
+  if (!ys) { const ok = arr.filter(x => !OWN_SIB(x)); return ok.length ? ok : null; }
+  if (P.sex === 'f') return arr.map(x => OWN_SIB(x) ? String(x).replace(/"형,/g, ys.sex === 'f' ? '"언니,' : '"누나,') : x);
+  return arr;
+}
 function withScene(P, t, sc) {
   const one = v => (Array.isArray(v) ? v[Math.floor(P.R() * v.length)] : v);
   const o = Object.assign({}, t);
-  if (sc.s) o.s = one(sc.s);
+  const ss = sc.s ? sibFix(P, sc.s) : null; if (sc.s && !ss) return t; // 맞는 갈래가 없으면 대본 없이 원래 글로
+  if (ss) o.s = one(ss);
   if (sc.ch) o.ch = t.ch.map((c, i) => {
     const x = sc.ch[i]; if (!x) return c;
     const r = Object.assign({}, c.r || {});
-    for (const k of ['ok', 'bad', 'crit', 'fum']) if (x[k]) r[k] = [{ t: one(x[k]) }];
+    for (const k of ['ok', 'bad', 'crit', 'fum']) if (x[k]) { const v = sibFix(P, x[k]); if (v) r[k] = [{ t: one(v) }]; }
     return Object.assign({}, c, { r });
   });
   return o;
@@ -3214,7 +3228,10 @@ function* pathEvents(P) {
     const ch = yield { ask: '성인식', text: `열다섯, 성인식을 치렀다. 어떤 길을 가는가?`, options };
     say(P, '열다섯, 성인식을 치렀다.', 'path'); say(P, `▸ ${options[ch][0]}`, 'pick');
     const act = acts[ch];
-    if (out && act !== 'stay') { P.flags.leftSect = P.member.fid; say(P, ['bandit', 'info', 'assassin', 'shadow'].includes(facDef(P.member.fid).lad) ? `${J(facDef(P.member.fid).n, '을를')} 나왔다. 붙잡는 사람도 있었지만 끝내 보내 주었다.` : `${J(facDef(P.member.fid).n, '을를')} 나왔다. 사부는 붙잡지 않았다. "칼만이 길은 아니다."`, 'big'); P.member = null; }
+    if (out && act !== 'stay' && facDef(P.member.fid).lad === 'demon') { // 29단계: 교단은 나가는 아이도 곱게 보내지 않는다(배신자 낙인까지는 아니되 앙금과 감시가 남는다)
+      const df = facDef(P.member.fid); P.flags.leftSect = df.id; repAdd(P, df.id, -30); P.member = null;
+      say(P, `${J(df.n, '을를')} 나왔다. 향주가 피 묻은 손가락으로 내 이마를 짚었다. "교의 피를 먹고 자란 몸이다. 어디로 가든 교는 너를 본다." 아이의 일이라 추살령은 내리지 않았지만, 그 뒤로 낯선 눈길이 오래 따라다녔다.`, 'big');
+    } else if (out && act !== 'stay') { P.flags.leftSect = P.member.fid; say(P, ['bandit', 'info', 'assassin', 'shadow'].includes(facDef(P.member.fid).lad) ? `${J(facDef(P.member.fid).n, '을를')} 나왔다. 붙잡는 사람도 있었지만 끝내 보내 주었다.` : `${J(facDef(P.member.fid).n, '을를')} 나왔다. 사부는 붙잡지 않았다. "칼만이 길은 아니다."`, 'big'); P.member = null; }
     if (act === 'stay') { P.plan = '무학 정진'; }
     else if (act === 'home') { setCareer(P, home.id, '가업을 이어 '); P.plan = P.arts.length ? '무공과 생업' : '생업 전념'; if (P.skill[home.id]) say(P, `그동안 거든 덕에 손에 익은 일이었다.`); }
     else if (act === 'other') {

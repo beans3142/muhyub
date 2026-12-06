@@ -628,11 +628,14 @@ const DARK_VOICE = {
   마: { lead: ['흥,', '쯧,', '크흐,'], spar: ['약한 놈은 죽는다. 그게 교의 법이다.', '피를 보자.', '천마께서 보고 계신다.', '살아서 걸어 나갈 생각은 마라.'], greet: ['교의 일 말고는 내게 말 걸지 마라.', '약해지면 그날로 끝이다. 명심해라.'] },
   사: { lead: ['흐흐,', '킬킬,', '어이,'], spar: ['목이나 씻고 기다려라.', '돈 되는 놈이면 좋겠는데.', '이 바닥은 이긴 놈이 법이다.'], greet: ['요즘 짭짤한 건수 없냐?', '칼밥 먹는 놈끼리 의리는 무슨.'] },
 };
+const G_FAC = id => (LIFE._in && LIFE._in.facDef ? LIFE._in.facDef(id) : null);
 function darkVoice(P, n, s, r, ctx) {
   const t = sideN(n); const v = DARK_VOICE[t]; if (!v || !s || n.age < 16) return s;
   const calm = /^(greet|bond|first|friend|mate)$/.test(ctx || ''), spar = /^(spar|foe|grudge)$/.test(ctx || ''), x = P.R();
   if ((calm || spar) && x < 0.22 && !/^(…|흠|흥|쯧|크|흐|킬|어이|그래|좋아|하하|오호|어라|아이고)/.test(s)) s = v.lead[Math.floor(P.R() * v.lead.length)] + ' ' + s;
-  const pool = spar ? v.spar : calm && !r.humble ? v.greet : null;
+  // 말꼬리는 반말·해라체 자리에서만 붙인다(하오체에 "명심해라"가 섞이던 것, 29단계 QA). 교단을 떠난 사람에게 교단 말은 하지 않는다
+  const plain = r.reg === 'hae' || r.reg === 'haera', gone = t === '마' && P.flags && P.flags.leftSect && (G_FAC(P.flags.leftSect) || {}).lad === 'demon' && !P.member;
+  const pool = !plain || gone ? null : spar ? v.spar : calm && !r.humble ? v.greet : null;
   if (pool && x > 0.8) s = s + ' ' + fit(pool[Math.floor(P.R() * pool.length)], r.reg, { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble });
   return s;
 }
