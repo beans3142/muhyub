@@ -238,15 +238,16 @@ function yearDrift(P) {
   const i = I(), sl = i.planSlots ? i.planSlots(P) : [], drill = sl.includes('수련') || sl.includes('폐관') || sl.includes('사문') || sl.includes('운기');
   if (!drill) return;
   const k = P.flags.trainDir;
-  if (k === '정') { i.grow(P, '강골', 0.04); i.grow(P, '근력', 0.03); }
-  else if (k === '기') { if (P.capa) P.qi = Math.min(P.capa, (P.qi || 0) + (i.REQQI[P.realm] || 1) * 0.04); }
-  else if (k === '신') { P.real = Math.min(1000, (P.real || 0) + 3); i.grow(P, '수읽기', 0.03); }
+  // 2026-12-07 검산: 결·묘리가 해마다 얹는 양을 반으로(끄개로 재 보니 이것만으로 이류+ 7%p가 올랐다)
+  if (k === '정') { i.grow(P, '강골', 0.02); i.grow(P, '근력', 0.015); }
+  else if (k === '기') { if (P.capa) P.qi = Math.min(P.capa, (P.qi || 0) + (i.REQQI[P.realm] || 1) * 0.02); }
+  else if (k === '신') { P.real = Math.min(1000, (P.real || 0) + 2); i.grow(P, '수읽기', 0.015); }
   const y = P.flags.myPick, mr = y && G.ART_RULES && G.ART_RULES.MURI && G.ART_RULES.MURI[MURI_KEY[y]];
-  if (mr) for (const s of mr.stat || []) i.grow(P, s, 0.03);
+  if (mr) for (const s of mr.stat || []) i.grow(P, s, 0.015);
 }
 
 // ---------- T26 실전으로 다듬어지는 무공 ----------
-const TQ = [80, 220, 600];
+const TQ = [120, 330, 900]; // 2026-12-07 검산: 80·220·600이면 일류 무인 대부분이 2~3단까지 다듬었다. 1.5배로 늦춤
 function temperYear(P) {
   if (MH.cfg.noTemper) return;
   const i = I(), real = P.real || 0, last = P.flags.mhReal ?? real; P.flags.mhReal = real;

@@ -22,7 +22,7 @@ function who(P) {
 // 어긋남 규칙: [이름, 갈림길/줄 정규식, 어긋나는 처지]
 const RULES = [
   ['마도에게 천하제일 비무대회 초청', /천하제일 비무대회에 초청/, w => w.demon],
-  ['마도·사파인데 정파 행사 초청', /용봉지회 초청|무림맹이 .*(회의|소집|부른)|무림맹의 군사|정파 연합|후기지수.{0,20}(모임|초청|회합|부름|불러)/, w => w.demon || w.evil || w.outlaw],
+  ['마도·사파인데 정파 행사 초청', /용봉지회 초청|무림맹이 .*(회의|소집|부른)|무림맹의 군사|정파 연합|후기지수.{0,20}(모임|초청장|초청했|초청을|회합|부름|불러 모)/, w => w.demon || w.evil || w.outlaw],
   ['정파 소속인데 마도·사파 영입', /(마교|천마신교|광명성교|혈교|사도련|녹림|흑점|하오문|살막|수로채|사파).{0,12}(영입|초빙|입문|들어오라|손을 잡자)|(마교|천마신교|광명성교|혈교|사도련|녹림|흑점|살막|수로채|사파).{0,12}사람이 왔다/, w => w.good],
   ['무림공적인데 정파의 부탁·초빙', /(무림맹|정파|구파|소림|무당|화산|아미|곤륜|점창|청성|종남|개방).{0,16}(청한다|부탁|초빙|모시겠|도움을)/, w => w.outlaw],
   ['소속이 없는데 사문 사건', /^(?!.*(옛 사문|사문을 떠|파문|버리고 간 사문|사문의 명이오|우리 장로)).*(사문의 (명|장로|어른)|사문이 (다른|너|네게|그대)|장로가 (너|네게|불러)|사형이 사부 앞에서|내문에 오를)/, w => !w.member],
@@ -57,8 +57,9 @@ for (let i = 0; i < N; i++) {
       const wh = who(P), s = `${v.ask} ${v.text || ''}`;
       // 적대 편 사람이 싸움 없이 손을 내미는 갈림길(정파 소속에게 마도 사람이, 마도 소속에게 정파 사람이)
       { const of = v.who && v.who.org && G.FACTIONS.find(x => x.n === v.who.org); const fight = (o || []).some(x => /싸|맞선|벤다|칼|겨룬/.test(x[0]));
-        const own = of && P.member && (of.id === P.member.fid || of.n === ((LIFE._in.facDef(P.member.fid) || {}).n)); // 내 사문 사람(사형·집사)은 적대 편이 아니다
-        if (of && !own && !fight && ((wh.good && of.t === '마') || (wh.demon && of.t === '정'))) { M.odd['적대 편의 호의적 제안'] = (M.odd['적대 편의 호의적 제안'] || 0) + 1; samp('적대 편의 호의적 제안', `${P.age}세 ${wh.side} ← ${of.n}(${of.t}) ${v.who.role} : ${s.slice(0, 80)}`); } }
+        const own = of && ((P.member && (of.id === P.member.fid || of.n === ((LIFE.facDef(P.member.fid) || {}).n))) || (P.est && P.est.spy && P.est.spy.fid === of.id)); // 내 사문(첩자로 몸을 건 곳 포함) 사람은 적대 편이 아니다
+        const personal = v.who && (/동무|벗|정인|의형제|살수|자객|원수|추격/.test(v.who.role || '') || (v.who.rels || []).some(r => /벗|정인|의형제|원수|은인/.test(r))); // 사사로운 연이나 칼을 든 적은 「호의적 제안」이 아니다
+        if (of && !own && !personal && !fight && ((wh.good && of.t === '마') || (wh.demon && of.t === '정'))) { M.odd['적대 편의 호의적 제안'] = (M.odd['적대 편의 호의적 제안'] || 0) + 1; samp('적대 편의 호의적 제안', `${P.age}세 ${wh.side} ← ${of.n}(${of.t}) ${v.who.role} : ${s.slice(0, 80)}`); } }
       for (const [k, re, bad] of RULES) if (re.test(s) && bad(wh)) { M.odd[k] = (M.odd[k] || 0) + 1; samp(k, `${P.age}세 ${wh.side}${wh.demon ? '·마도' : wh.evil ? '·사파' : wh.good ? '·정파' : ''}${wh.outlaw ? '·공적' : ''}${wh.member ? '' : '·무소속'} [물음] ${s.slice(0, 90)}`); }
     }
     if (P.age === 16 && !P.flags.persona) { P.flags.persona = 1; if (P.arts.length || persona.startsWith('생업')) P.plan = persona; }

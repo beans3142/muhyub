@@ -5022,9 +5022,9 @@ function economyYear(P, cnt) {
   for (const p of P.posts || []) { const pf = facDef(p.fid); if (pf) gain(p.k === '객경' ? (30 + P.realm * 25) * (0.5 + (pf.prestige || 1) * 0.5) / 2 * (p.pay || 1) : POST_PAY[p.k] || 0, `${pf.n} ${p.k} 녹봉`); }
   if (!m && !P.career && P.realm >= 1 && P.realm <= 3 && P.age >= 16) gain((3 + P.realm * 5) * (0.5 + P.R()), '품팔이·호위 잡일');
   // 24단계: 이름값. 높은 경지·큰 이름에는 가르침을 청하는 사례, 세가·상단의 예물, 일을 맡기는 값이 따른다(절정 수십 냥 → 현경 수천~만 냥)
-  { const fs = Math.max(stageOf(P.fame), Math.floor(stageOf(P.infamy) * 0.7)), byRealm = [0, 0, 0, 5, 40, 250, 1500, 8000, 40000][P.realm] || 0, byFame = [0, 5, 40, 300, 2000][fs] || 0;
+  { const fs = Math.max(stageOf(P.fame), Math.floor(stageOf(P.infamy) * 0.7)), byRealm = [0, 0, 0, 5, 25, 100, 600, 3000, 15000][P.realm] || 0 /* 2026-12-07 부자 9%→2~6%: 오래 사는 초절정·화경이 이름값만으로 만 냥을 넘겼다(부자의 9할이 이 줄). 초절정 250→100, 화경 1500→600, 현경 8000→3000 */, byFame = [0, 5, 40, 300, 2000][fs] || 0;
     const v = Math.max(byRealm, byFame) * (0.5 + 0.15 * fs) * (P.flags.champWin ? 2 : 1) /* 2026-12-07 부자 조정: 이름값 배수 0.6+0.25×단계 → 0.5+0.15×단계, 대회 우승은 두 배에서 뺌 */ * (P.flags.hidden ? 0.2 : 1);
-    if (v >= 1 && P.age >= 18) gain(v * (0.7 + P.R() * 0.6), P.flags.hidden ? '숨어 사는 와중에도 찾아온 이들의 사례' : stageOf(P.infamy) > stageOf(P.fame) ? '이름을 두려워하는 이들이 바친 것' : '이름을 듣고 찾아온 이들의 예물과 사례'); }
+    if (v >= 1 && P.age >= 18) gain(v * (0.7 + P.R() * 0.6) * (P.age >= 70 ? 0.5 : 1) /* 일흔 넘으면 찾아오는 이가 준다 */, P.flags.hidden ? '숨어 사는 와중에도 찾아온 이들의 사례' : stageOf(P.infamy) > stageOf(P.fame) ? '이름을 두려워하는 이들이 바친 것' : '이름을 듣고 찾아온 이들의 예물과 사례'); }
   const pupils = P.bonds.filter(b => b.alive && b.rels.includes('제자') && !(m && f && b.org === f.n));
   if (pupils.length) gain(pupils.length * (2 + stageOf(P.fame) * 4), `제자 ${pupils.length}명의 사례`);
   if (LIFE.EST) LIFE.EST.income(P, gain, spend); else if (P.biz) gain(P.biz * (P.rung + 1) * 20, '가게 수입'); // 가게 하나하나의 손익·영지의 세(engine/estate.js)
