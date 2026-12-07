@@ -458,7 +458,7 @@ function styleOf(def) {
 }
 function npcStyle(P, n) { if (!n.sty) n.sty = /산적|도적|흑도|왈패|장수|군/.test(n.role || '') ? '강' : /자객|살수|암살/.test(n.role || '') ? '쾌' : /마교|혈교|사파/.test(n.role || '') ? '변' : /무당|아미|여승|도사/.test(n.role || '') ? '유' : pk(P, ['쾌', '강', '유', '변']); return n.sty; }
 const styleMul = (a, b) => STYLE_BEAT[a] === b ? 1.2 : STYLE_BEAT[b] === a ? 0.85 : 1;
-LIFE.styleOf = styleOf; LIFE.STYLE_N = STYLE_N;
+LIFE.styleOf = styleOf; LIFE.STYLE_N = STYLE_N; LIFE.npcStyle = npcStyle;
 // 수련 대상: 그 역할에서 아직 막히지 않은 가장 높은 등급(같으면 덜 익힌 것)
 function trainTarget(P, role) {
   const l = P.arts.filter(a => !a.lock && (a.def.roles || [a.def.role]).includes(role) && s12(a) < sungCap(P, a) - 0.01);

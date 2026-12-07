@@ -133,7 +133,7 @@ F.forms = function (def) {
   }
   // 이름이 겹치면 뒤에 붙은 것을 바꾼다
   const seen = new Set(); for (const f of out) { while (seen.has(f.n) && !known) { f.n = f.n + '세'; f.title = f.title.replace(/[^ ]+$/, f.n); } seen.add(f.n); }
-  return (def._forms = out);
+  return (def._forms = LIFE.QC ? LIFE.QC.markForms(def, out) : out);
 };
 F.formLine = f => `${KIND_LINE[f.t]}${f.fx && FX_LINE[f.fx] ? ` — ${FX_LINE[f.fx]}` : ''}`;
 F.unlocked = a => F.forms(a.def).filter(f => a.sung + 1e-9 >= f.at);
@@ -148,7 +148,7 @@ F.onSung = function (P, a, before12, after12) {
   for (let s = b + 1; s <= e; s++) for (const st of a.def.gr || []) i.grow(P, st, rate);
   if (e >= mx && b < mx && LIFE.CP) LIFE.CP.onMaster(P, a); // 대성하면 그 갈래의 무공 특성(engine/power.js)
   for (const f of F.forms(a.def)) if (f.at > b && f.at <= e) {
-    i.say(P, `「${a.def.n}」 ${f.title}${i.J(f.n, '을를').slice(-1)} 손에 넣었다. ${KIND_N[f.t]}다.`, f.t === '살' ? 'big' : 'art');
+    i.say(P, `「${a.def.n}」 ${f.title}${i.J(f.n, '을를').slice(-1)} 손에 넣었다. ${KIND_N[f.t]}다.${f.q && LIFE.QC ? (LIFE.QC.canForm(P, f) ? ` 기를 실어 내보내는 초식이다(${LIFE.QC.tool(a.def.k)[1]}).` : ' 다만 기를 몸 밖으로 내보내는 초식이라, 기 발출의 벽을 넘기 전에는 형만 흉내 낼 뿐이다.') : ''}`, f.t === '살' ? 'big' : 'art');
     if (f.t === '살') (P.events || []).push(`${P.age}세에 「${a.def.n}」의 절초 「${f.n}」를 깨쳤다`);
   }
 };
@@ -157,7 +157,7 @@ F.onSung = function (P, a, before12, after12) {
 // 장면 싸움(engine/scene.js)의 선택지로 쓰는 초식: 교전에는 공세·변초, 밀릴 때는 수비, 마지막 한 수에는 절초
 F.pick = function (P, kind) {
   const m = I().mainArt(P); if (!m) return null;
-  const l = F.unlocked(m); if (!l.length) return null;
+  const l = F.unlocked(m).filter(f => !LIFE.QC || LIFE.QC.canForm(P, f)); if (!l.length) return null;
   const want = kind === '살' ? ['살'] : kind === '수' ? ['수'] : ['변', '공'];
   const c = l.filter(f => want.includes(f.t)); if (!c.length) return null;
   return { art: m, f: c[c.length - 1] };
@@ -171,10 +171,11 @@ F.use = function (P, pk, foe) {
   const name = `「${f.n}」`;
   const lineOk = { 공: `${name}! ${foe}의 정면으로 파고들었다. 막는 손이 한 박자 늦었다.`, 변: `${name}. 허초에 ${foe}의 칼끝이 따라오는 순간 실초가 옆구리를 노렸다.`, 수: `${name}. 들어오는 수를 받아 흘리자 ${foe}의 자세가 무너졌다.`, 살: `절초 ${name}. 모든 기운을 실은 한 수가 ${foe}의 방어를 꿰뚫었다.` };
   const lineNg = { 공: `${name}${i.J(f.n, '을를').slice(-1)} 펼쳤지만 ${foe}가 읽고 있었다.`, 변: `${name}의 허초가 먹히지 않았다. ${foe}는 눈 하나 깜빡이지 않았다.`, 수: `${name}로 받으려 했지만 힘에 밀려 손목이 저렸다.`, 살: `절초 ${name}${i.J(f.n, '이가').slice(-1)} 허공을 갈랐다. 크게 열린 몸으로 ${foe}의 반격이 들어왔다.` };
-  const fxNote = r.ok && f.fx && FX_LINE[f.fx] ? ` (${FX_LINE[f.fx]})` : '';
+  const fxNote = (r.ok && f.fx && FX_LINE[f.fx] ? ` (${FX_LINE[f.fx]})` : '') + (r.ok && f.q && LIFE.QC ? (LIFE.QC.lv(P) >= 5 ? ` ${i.J(LIFE.QC.tool(art.def.k)[2], '이가')} 실린 한 수였다.` : ` 초식 끝에서 ${i.J(LIFE.QC.tool(art.def.k)[1], '이가')} 뻗어 나갔다.`) : '');
   i.say(P, (r.ok ? lineOk[f.t] : lineNg[f.t]) + fxNote, r.ok ? (f.t === '살' ? 'big' : 'ok') : 'ng');
   if (fu[f.n] === 10) i.say(P, `${name}${i.J(f.n, '이가').slice(-1)} 이제 생각보다 손이 먼저 나간다.`, 'art');
-  const d = r.ok ? f.pow * (r.crit ? 1.6 : 1) + (f.fx ? 0.1 : 0) : -(f.t === '살' ? 0.9 : 0.25);
+  const qm = f.q && LIFE.QC ? (LIFE.QC.lv(P) >= 5 ? 1.5 : 1.3) : 1;
+  const d = r.ok ? f.pow * qm * (r.crit ? 1.6 : 1) + (f.fx ? 0.1 : 0) : -(f.t === '살' ? 0.9 : 0.25);
   return { ok: r.ok, d };
 };
 // 자동 싸움에서 이긴 줄에 초식 이름을 붙인다
@@ -196,7 +197,7 @@ F.html = function (P, a) {
     rows.push(`<div class="fm-r"><b>갈래 활용</b> ${BR5.map(b => `<span>${b} ${Math.round(u[b] * 100)}%<i>대성 ${Math.round(u12[b] * 100)}%</i></span>`).join(' ')}</div>`);
   }
   const fs = F.forms(def);
-  if (fs.length) rows.push(`<div class="fm-f"><b>초식 ${F.unlocked(a).length}/${fs.length}</b>${fs.map(f => { const on = a.sung + 1e-9 >= f.at, u = (a.fu || {})[f.n]; return `<div class="${on ? 'on' : 'off'}" data-tip="${esc(F.formLine(f))}"><span>${esc(f.title)}</span><span class="mut">${KIND_N[f.t]}${f.fx ? ' · ' + esc(f.fx) : ''}</span><span class="mut">${on ? (u ? `${u}번 씀` : '익힘') : `${f.at}${unit}`}</span></div>`; }).join('')}</div>`);
+  if (fs.length) rows.push(`<div class="fm-f"><b>초식 ${F.unlocked(a).length}/${fs.length}</b>${fs.map(f => { const on = a.sung + 1e-9 >= f.at, u = (a.fu || {})[f.n]; return `<div class="${on ? 'on' : 'off'}" data-tip="${esc(F.formLine(f))}"><span>${esc(f.title)}</span><span class="mut">${KIND_N[f.t]}${f.fx ? ' · ' + esc(f.fx) : ''}${LIFE.QC ? esc(LIFE.QC.formTail(P, a, f)) : ''}</span><span class="mut">${on ? (u ? `${u}번 씀` : '익힘') : `${f.at}${unit}`}</span></div>`; }).join('')}</div>`);
   return `<details class="fm"><summary>짜임·초식</summary>${rows.join('')}</details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);
