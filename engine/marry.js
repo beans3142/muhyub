@@ -203,6 +203,7 @@ function* uxYear(P) {
 // 부모의 정혼: 까닭이 먼저 선다(목숨 빚·집안끼리의 오랜 약조·빚)
 function* betrothAsk(P, again) {
   const h = st(P), i = I(), fa = father(P) || mother(P), lv = lovers(P)[0];
+  if (!fa) { if (again) h.betroth = null; return; } // 혼처를 정해 줄 부모가 없다(고아·제물로 바쳐진 아이 등)
   let b = again ? byId(P, h.betroth.id) : null;
   if (!b) {
     const why = pk(P, [['목숨', '젊어서 목숨을 빚진 벗과 아이들을 맺어 주자고 약조했다고 한다'], ['오랜 약조', '두 집안이 할아버지 대부터 정해 둔 혼처라고 한다'], ['빚', '그 집에 진 빚이 있는데, 혼인하면 빚을 덮어 주겠다고 했다고 한다']]);
