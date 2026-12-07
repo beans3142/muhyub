@@ -396,7 +396,14 @@ TI.sideSpar = function (P, n, opts) {
 // 정파 대 마도·공적이 서로를 비무 상대·벗으로 삼는 사건을 거른다(사건 고르기에서 쓴다)
 TI.tplSideOk = function (P, t) {
   const s = (t.n || '') + ' ' + (t.s || '');
-  if (!/비무|대련|겨루|한 수|손을 섞/.test(s)) return true;
+  // A4(2026-12-07): 비무 낱말이 없는 친목 사건(술자리·동행·어울림)도 상대 역할이 맞서는 진영이면 거른다
+  if (!/비무|대련|겨루|한 수|손을 섞/.test(s)) {
+    if (!/술|잔을|동행|함께 길|어울|벗이 되|의기투합|밤새 이야기/.test(s)) return true;
+    const ms0 = P.flags.gongjeok ? '공적' : (I().sideOf(P) || '중'), w0 = ((t.who && t.who.r) || '') + ' ' + (t.n || '');
+    if (ms0 === '정' && /마교|혈교|마두|천마|마인/.test(w0)) return false;
+    if ((ms0 === '마' || ms0 === '공적') && /무림맹|정파 협객|명문 제자|소림 승|무당 도사/.test(w0)) return false;
+    return true;
+  }
   const ms = P.flags.gongjeok ? '공적' : (I().sideOf(P) || '중');
   const who = (t.who && t.who.r) || '';
   if ((ms === '마' || ms === '공적') && /정파|명문|무당|소림|화산|아미|곤륜|점창|청성|무림맹/.test(s + who)) return false;

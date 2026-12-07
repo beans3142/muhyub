@@ -13,6 +13,7 @@
 const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
 const B = LIFE.BEAST = { stats: { hunt: 0, sp: {}, src: {}, how: {}, guard: {}, rival: {}, way: {}, face: {}, end: {}, sig: {}, contest: 0, cPrize: {}, cMode: {}, cEv: {}, cEnd: {}, pal: 0, palDie: 0, palFight: 0, freed: 0, repay: 0, seed: 0, lives: 0 } };
+if (LIFE.ACHS) for (const a of ['영물을 만나다', '영수와 함께', '산의 답례', '쟁탈의 승자']) if (!LIFE.ACHS.includes(a)) LIFE.ACHS.push(a);
 const S_ = (k, v) => { const s = B.stats; if (v === undefined) s[k] = (s[k] || 0) + 1; else s[k][v] = (s[k][v] || 0) + 1; };
 const R = P => P.R();
 const pk = (P, l) => l[Math.floor(R(P) * l.length)];

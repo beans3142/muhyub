@@ -188,7 +188,7 @@ const BIZ_EV = [
   ['pill', (P, s) => !!SHOP[s.k].pill, 1.2],
   ['loan', (P, s) => !!SHOP[s.k].loan || s.k === '전당포', 1.4],
   ['hire', (P, s) => !mgrOf(P, s) && est(P).shops.length >= 2, 0.8],
-  ['buyer', (P, s) => canSell(s) && P.age >= 25, (P, s) => 0.25 + (s.last <= 0 ? 0.5 : 0) + (P.age >= 55 ? 0.4 : 0)],
+  ['buyer', (P, s) => canSell(s) && P.age >= 25, (P, s) => 0.12 + (s.last <= 0 ? 0.4 : 0) + (P.age >= 55 ? 0.3 : 0)],
 ];
 function* bizYear(P) {
   const e = est(P); if (!e.shops.length || P.age < 14 || P.captivity || P.jail) return;
@@ -393,7 +393,7 @@ function* sellShop(P, s, why) {
   if (shady) opts.push(['칼로 거절한다', '흑도의 거간을 쫓아낸다. 싸움이 된다']);
   opts.push(['팔지 않는다', '그대로 둔다']);
   const keep = opts.length - 1;
-  const auto = why === 'loss' ? 1 : m && (m.bond || 0) >= 50 ? opts.findIndex(o => o[0].startsWith('지배인')) : 0;
+  const auto = why === 'offer' ? keep : why === 'loss' ? 1 : m && (m.bond || 0) >= 50 ? opts.findIndex(o => o[0].startsWith('지배인')) : 0;
   const ch = yield* ask(P, `${J(s.n, '을를')} 판다`, `${why === 'loss' ? `${J(s.n, '은는')} 몇 해째 남는 것이 없다. ` : why === 'old' ? '나이가 들자 장부 보는 눈이 침침해졌다. ' : why === 'card' ? `${J(s.n, '을를')} 내놓는다는 말을 회관에 흘려 두었다. ` : ''}${intro}`, opts, auto, by);
   s.sell = false;
   const lab = opts[ch][0];
@@ -568,7 +568,7 @@ function* landWorld(P) {
   }
   // 세력권의 주인이 사람을 보낸다
   const L = e.lands.find(x => x.over && !x.tribute && !(x.envY > P.year - 4));
-  if (!L || P.R() >= 0.2) return false;
+  if (!L || P.R() >= 0.15) return false;
   L.envY = P.year; P.month = 2 + Math.floor(P.R() * 10);
   const o = w.F[L.over], kind = o.t === '정' ? '정' : o.t === '마' ? '마' : '사', F = P.force;
   const n = i.makeNpc(P, `${o.n}의 사자`, [0, 1], { band: [Math.max(1, P.realm - 1), P.realm + 1] }); n.t = kind; n.group = o.n;

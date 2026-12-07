@@ -54,7 +54,7 @@ const CAT_SUBS = {}; for (const [k, d] of Object.entries(SUB)) (CAT_SUBS[d.cat] 
 // 능력: n 이름, d 설명, 엔진 효과는 아래 감싸기에서 읽는다
 const ABIL = {
   aura: { n: '검기 증폭', d: '병기에 실은 기운이 한층 날카롭다(싸울 힘 +6%)' },
-  sever: { n: '병기 절단', d: '이기면 상대의 병기를 자른다(30%)' },
+  sever: { n: '병기 절단', d: '이기면 상대의 병기를 자른다(20%)' },
   antidote: { n: '독 막기', d: '해마다 몸의 독을 빨아낸다. 독 쓰는 상대에게 덜 밀린다' },
   temp: { n: '한서불침', d: '한기·열기를 막는다. 얼음·불의 무공에 덜 밀린다' },
   regen: { n: '내공 회복', d: '축기·운기가 빨라진다(내공 쌓기 ×1.1)' },
@@ -225,7 +225,7 @@ function wrapAF() {
     if (!ctx || !ctx.tr || !P.alive) return;
     const win = /승/.test(stage), q = !(opts && opts.quiet), act = active(P);
     const sv = act.find(x => x.ab.includes('sever'));
-    if (sv && win && !n.beast && !n.broken && RND(P) < 0.3) { n.broken = 1; S('line_sever'); if (q && !ctx.said) { ctx.said = true; say(P, `「${sv.n}」${J(sv.n, '이가').slice(sv.n.length)} 지나간 자리에서 ${n.name}의 칼이 두 동강 났다. 자른 자리가 거울처럼 매끈했다.`, 'ok'); } return; }
+    if (sv && win && !n.beast && !n.broken && RND(P) < 0.2) { n.broken = 1; S('line_sever'); if (q && !ctx.said) { ctx.said = true; say(P, `「${sv.n}」${J(sv.n, '이가').slice(sv.n.length)} 지나간 자리에서 ${n.name}의 칼이 두 동강 났다. 자른 자리가 거울처럼 매끈했다.`, 'ok'); } return; }
     if (!q || ctx.said || !ctx.tr.length || RND(P) > 0.3) return;
     const [a, it] = pk(P, ctx.tr), nm = `「${it.n}」`;
     const L = {
@@ -442,7 +442,7 @@ EV.herb = function* (P) {
 // ---------- 5. 다른 곳에서 부르는 것 ----------
 // 전리품(life.js loot): 강한 상대일수록 지닌 보물이 있다
 TR.loot = function (P, n, scale = 1) {
-  const lv = n.realm || 0; if (lv < 2 || RND(P) >= 0.035 * scale * (lv - 1)) return null;
+  const lv = n.realm || 0; if (lv < 2 || RND(P) >= 0.012 * scale * (lv - 1)) return null;
   const g = lv >= 6 ? 3 : lv >= 4 ? (RND(P) < 0.3 ? 3 : 2) : RND(P) < 0.3 ? 2 : 1;
   const it = make(g, pk(P, ['유물', '암기', '보물', '기물', '비급', '병기']), P); it.owners.push({ name: n.name, y: P.year - 3, end: `${P.name}에게 졌다` });
   give(P, it, `${n.name}의 품`); S('loot');
