@@ -467,6 +467,7 @@ function J(w, p) { return I().J(w, p); }
 const BIG_STEP = new Set(['cmdr', 'challenge', 'vanguard']);
 W.chainBeat = function (P, S, c, ok) {
   const v = S.v; if (v.mom == null) { v.mom = 0; v.mor = 60; }
+  if (S.step === 'reward' && c && /^공을 받고/.test(c.t || '')) v.tookCredit = 1; // 공을 받았으면 하사가 따른다(engine/estate.js)
   v.mom *= 0.85;
   if (W.L && ok && P) W.L.heatAdd(P, c && c.fight && BIG_STEP.has(S.step) ? 10 : c && c.squad ? 2 : 0); // 적장을 베고 무리를 꺾을수록 저쪽이 나를 주목한다
   if (c && c.fight) { if (BIG_STEP.has(S.step)) { v.mom += ok ? 30 : -15; v.mor += ok ? 10 : -6; } else { v.mom += ok ? 10 : -10; v.mor += ok ? 3 : -4; } }
@@ -482,7 +483,7 @@ W.chainMul = S => S.v.mom == null ? 1 : (1 + S.v.mom / 250) * (0.75 + S.v.mor / 
 W.chainStatus = S => S.v.mom == null ? '' : `<div class="sense">우리 단 ${S.v.unit || 0}명 · 진의 사기가 ${mor2(S.v.mor)} · ${mom2(S.v.mom)}</div>`;
 W.chainEnd = function (P, S) {
   // 세계: 내가 싸운 전쟁의 결과가 판도에 남는다. 이긴 전쟁에서 적장을 벤 공이 크면 배율이 크다
-  const v = S.v; if (!P.world || !G.WORLDSIM.hero || !['won', 'lost'].includes(v.endK)) return;
+  const v = S.v; if (LIFE.ES) LIFE.ES.onWar(P, S); if (!P.world || !G.WORLDSIM.hero || !['won', 'lost'].includes(v.endK)) return;
   const side = I().sideOf(P), my = P.member && P.member.fid, foeT = side === '마' ? '정' : '마';
   const mul = Math.min(1.5, 1.1 + (v.hero ? 0.2 : 0) + Math.max(0, v.score || 0) * 0.02 + Math.max(0, v.mom || 0) / 500);
   if (v.endK === 'won') G.WORLDSIM.hero(P.world, { fid: my, t: side, foe: v.foeFid, foeT, mul, pow: true });
