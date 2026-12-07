@@ -161,19 +161,21 @@ LOVE.year = function* (P) {
   if (!P.alive || P.captivity || P.age < 13) return;
   if (P._askN && P._askN.y === P.year && P._askN.n >= 8) return;
   if (P.member && /출가|불|도/.test((I().facDef(P.member.fid) || {}).rel || '') && (I().facDef(P.member.fid) || {}).rel === '불') return; // 출가 사문
+  if (LIFE.ROM && (yield* LIFE.ROM.year(P))) return; // 연모의 길·삼각·혼인 뒤의 날들(engine/court.js)
+  if (!P.alive) return;
   const sp = spouseOf(P);
-  // 바람: 들킬 일부터
-  if (P.flags.affair && sp && sp.id === P.flags.affair.mate) { const n = P.bonds.find(b => b.id === P.flags.affair.n); if (!n || !alive(n)) P.flags.affair = null; else if (P.R() < 0.3) { yield* found(P, sp, n); return; } }
+  // 바람: 들킬 일부터(court.js가 있으면 그쪽 삼각이 맡는다)
+  if (!LIFE.ROM && P.flags.affair && sp && sp.id === P.flags.affair.mate) { const n = P.bonds.find(b => b.id === P.flags.affair.n); if (!n || !alive(n)) P.flags.affair = null; else if (P.R() < 0.3) { yield* found(P, sp, n); return; } }
   if (kids(P).length && P.R() < 0.55 && (yield* kidYear(P))) return;
   const r = P.R();
   if (sp) {
     if (r < 0.08 * (P.traits.some(t => t.n === '정 없는 혼인') ? 2.5 : 1) * (P.traits.some(t => t.n === '지킬 것이 있는 몸') && (sp.bond || 0) >= 40 ? 0.6 : 1) && P.age >= 22 && !P.flags.affair && (P.year - (P.flags.tempY || 0)) >= 6) { P.flags.tempY = P.year; yield* temptation(P, sp); return; }
     if (r < 0.14 && (sp.bond || 0) < 45 && !sp.cheat) { yield* doubt(P, sp); return; }
-    if (r < 0.4) { const e = pk(P, MARRIED.filter(e => !e.need || e.need(P))); const c = e.pre ? e.pre(P, sp) : {}; yield* ask(P, e.t, e.s(P, sp, c), sp, e.o.map(o => Object.assign({}, o, { go: function* (P2) { yield* o.go(P2, sp, c); } }))); }
+    if (r < (LIFE.ROM ? 0.2 : 0.4)) { const e = pk(P, MARRIED.filter(e => !e.need || e.need(P))); const c = e.pre ? e.pre(P, sp) : {}; yield* ask(P, e.t, e.s(P, sp, c), sp, e.o.map(o => Object.assign({}, o, { go: function* (P2) { yield* o.go(P2, sp, c); } }))); }
     return;
   }
   const lv = lovers(P)[0];
-  if (lv && r < 0.45) {
+  if (lv && r < (LIFE.ROM ? 0.25 : 0.45)) {
     const l = LOVER.filter(e => !e.need || e.need(P)); const e = pk(P, l); const c = e.pre ? e.pre(P, lv) : {};
     yield* ask(P, e.t, e.s(P, lv, c), lv, e.o.map(o => Object.assign({}, o, { t: o.t.replace(/정인(을)?/, (a, p) => p ? J(lv.name, '을를') : lv.name).replace(/상대(를)?/, (a, p) => c.r ? (p ? J(c.r.name, '을를') : c.r.name) : a), go: function* (P2) { yield* o.go(P2, lv, c); } })));
     return;

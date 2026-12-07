@@ -5447,11 +5447,11 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
     if (ch !== 0) { n.waitY = P.year; n.waitN = (n.waitN || 0) + 1; } // 미룰수록 다시 묻는 틈이 두 해·네 해·여덟 해로 벌어진다
     if (ch === 0) {
       const ok = n.heart + (P.apt.풍모 - 50) / 200 + (n.bond - 30) / 100 > 0.45;
-      n.confY = P.year; const [c1, c2] = confessScene(P, n, ok); say(P, c1, 'love', P.month);
+      n.confY = P.year; const [c1, c2] = confessScene(P, n, ok); say(P, c1, 'love', P.month); { const rc = LIFE.ROM && LIFE.ROM.recall(P, n); if (rc) say(P, rc, 'love', P.month); } // 둘이 지나온 일을 되짚는다(engine/court.js)
       if (ok) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람').concat('정인'); n.bond += 10; know(P, n); say(P, c2, 'big', P.month); addAch(P, '정인'); }
       else { n.bond -= 15; say(P, c2, 'ng', P.month); addAch(P, '짝사랑'); if (n.bond < 5) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람'); say(P, '돌아오는 길에 오래 강을 보았다. 마음을 접기로 했다. 접힌 자리는 오래 아팠다.', 'muted', P.month); } }
     }
-  } else if (n.rels.includes('정인') && n.bond >= 60 && !P.bonds.some(b => b !== n && b.alive && (b.rels || []).includes('배우자'))) { // 산 배우자가 있으면 청혼하지 않는다(2026-12-06 check_bonds_view 두 배우자)
+  } else if (!LIFE.ROM && n.rels.includes('정인') && n.bond >= 60 && !P.bonds.some(b => b !== n && b.alive && (b.rels || []).includes('배우자'))) { // 청혼은 engine/court.js(연모의 길)가 맡는다: 두 해·함께 겪은 일 셋·고비 하나 // 산 배우자가 있으면 청혼하지 않는다(2026-12-06 check_bonds_view 두 배우자)
     const ch = yield { ask: '청혼', text: `${J(n.name, '과와')} 백년가약을 맺을까?`, month: P.month, options: [['청혼한다', ''], ['아직이다', '']], who: n };
     if (ch === 0) {
       const gap = Math.abs(P.align - (n.t === '사' ? -30 : n.t === '마' ? -60 : 10)) > 60 || (P.origin.status === '천민') !== /천민|노비/.test(n.from || '') || n.rels.includes('원수');
@@ -5459,7 +5459,7 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
       if (gap) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 웃다가 이내 얼굴이 흐려졌다. "그런데 우리 집에서는…" 혼약은 맺었지만 집안의 반대가 거세다.`, 'big', P.month); }
       else { say(P, `${J(n.name, '은는')} 대답 대신 ${J(gift, '을를')} 받아 들고 오래 들여다보았다. "이거, 평생 하고 다닐 거예요."`, 'big', P.month); yield* wed(P, n); }
     }
-  } else if (n.rels.includes('혼약')) {
+  } else if (!LIFE.ROM && n.rels.includes('혼약')) {
     const r2 = check(P, '의지', 60);
     say(P, r2.ok ? pk(P, [`${n.name}의 집 대문 앞에 사흘을 서 있었다. 나흘째 아침, 문이 열리고 그 아버지가 나왔다. "들어오게. 밥은 먹고 서 있어야지." 마침내 허락이 떨어졌다.`, `혼사를 반대하던 어른 앞에 무릎을 꿇었다. "제가 가진 것은 이 몸 하나뿐입니다. 그 몸으로 지키겠습니다." 어른은 오래 담뱃대만 두드리다가 고개를 끄덕였다.`]) : pk(P, [`${n.name}의 집에서 또 문전박대를 당했다. 담 너머로 ${J(n.name, '이가')} 우는 소리가 들렸다.`, `"근본도 모르는 자에게 딸을 줄 수는 없네." 어른의 말은 이번에도 같았다. 아직 벽이 높다.`]), r2.ok ? 'ok' : 'ng', P.month);
     if (r2.ok) yield* wed(P, n);

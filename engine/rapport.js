@@ -748,12 +748,14 @@ const ACTS = [
   { k: 'gift', t: '선물을 건넨다', need: P => P.wealth >= 0.8 },
   { k: 'ask', t: '부탁을 한다', need: (P, n) => (n.bond || 0) >= 30 },
   { k: 'confide', t: '속을 털어놓는다', need: (P, n) => (n.bond || 0) >= 25 && P.age >= 14 },
+  { k: 'heart', t: '둘이서 시간을 보낸다', need: (P, n) => !!(LIFE.ROM && LIFE.ROM.isMate(P, n)) }, // 배우자·정인과의 장면(engine/court.js)
 ];
 RP.canVisit = (P, n) => !!(P && n && alive(n) && P.alive && P.age >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자', '추적자']) && !(n.cut && n.cut.m === 'hostile') && !n.beast && (n.age == null || n.age >= 6) && !P.jail && !P.captivity);
 RP.visitsLeft = P => { const s = S(P); return s.vY === P.year ? Math.max(0, VISIT_CAP - s.vN) : VISIT_CAP; };
 RP.want = function (P, id) { const n = P.bonds.find(b => b.id === +id); if (!n || !RP.canVisit(P, n) || !RP.visitsLeft(P)) return false; P.rpWant = n.id; return true; };
 function useVisit(P) { const s = S(P); if (s.vY !== P.year) { s.vY = P.year; s.vN = 0; } s.vN++; }
 function natural(P, n) {
+  if (LIFE.ROM && LIFE.ROM.isMate(P, n) && P.R() < 0.7) return 'heart';
   if (has(n, ['스승', '사부'])) return 'teach';
   if (has(n, ['맞수'])) return P.realm >= 1 ? 'spar' : 'talk';
   if (has(n, ['은인'])) return P.wealth >= 0.8 ? 'gift' : 'talk';
@@ -761,11 +763,12 @@ function natural(P, n) {
   if (has(n, ['벗', '의형제'])) return P.R() < 0.5 && (n.bond || 0) >= 25 ? 'confide' : 'talk';
   return 'talk';
 }
-const ACT_T = { talk: '찾아가 이야기를 나눈다', teach: '찾아가 가르침을 청한다', spar: '찾아가 비무를 청한다', gift: '선물을 들고 찾아간다', ask: '찾아가 부탁을 한다', confide: '찾아가 속을 털어놓는다' };
+const ACT_T = { heart: '둘이서 시간을 보낸다', talk: '찾아가 이야기를 나눈다', teach: '찾아가 가르침을 청한다', spar: '찾아가 비무를 청한다', gift: '선물을 들고 찾아간다', ask: '찾아가 부탁을 한다', confide: '찾아가 속을 털어놓는다' };
 function* doAct(P, n, k, lead0) {
   const i = I(); useVisit(P);
   const gap = P.year - (n.met ?? n.since ?? P.year), lead = lead0 !== undefined ? lead0 : RP.lead(P, n, '', null, true);
   const open = `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : ''}`;
+  if (k === 'heart') { yield* LIFE.ROM.visit(P, n); RP.saw(P, n); return; }
   if (k === 'talk') {
     const line = LIFE.bondTalk && !lead ? LIFE.bondTalk(P, n) : '';
     say(P, `${open}${line}`.replace(/  +/g, ' '), 'bond');
