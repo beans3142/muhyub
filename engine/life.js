@@ -346,7 +346,7 @@ function sungCap(P, a) {
   if (P.apt.오성 >= 90) c += 2; else if (P.apt.오성 >= 75) c += 1;
   if (P.realm > 0 && NEXT[P.realm + 1]) c += Math.max(0, P.enl - NEXT[P.realm + 1][1]);
   if (LIFE.T) c += LIFE.T.sungPlus(P);
-  if (a.cap) { if (!a.capUp && P.enl >= 3 && P.realm >= 4) a.cap = Math.min(12, a.cap + 3), a.capUp = 1; c = Math.min(c, a.cap); }
+  if (a.cmo) c = Math.min(c, (a.cu || 0) * 12 / artMax(a.def));
   return Math.min(12, c);
 }
 // ---------- 무공의 조건(12단계 5장) ----------
@@ -376,40 +376,52 @@ const HARD_REQ = /기운|단전/;
 function artHard(P, def) { const w = artReq(P, def); const h = w && w.filter(x => HARD_REQ.test(x)); return h && h.length ? h : null; }
 function artSoft(P, def) { const w = artReq(P, def); const s = w && w.filter(x => !HARD_REQ.test(x)); return s && s.length ? s : null; }
 LIFE.artSoft = artSoft;
-// 참오(參悟, 2026-12-07 사용자: 무공 얻기가 너무 쉽다. 세가·속가처럼 제대로 전수받는 자리가 아니면 겉핥기여야 하고, 오성에 따라 깨달음만 얻을 수도 있다)
-// 사부·사문·가문·무관의 전수는 그대로 익힌다. 비급·책·어깨너머·흉내는 오성과 등급으로 판정한다:
-// 온전(그대로) / 반성(6성까지) / 겉핥기(3성까지) / 견식(무공은 못 얻고 깨달음의 계기와 다음 참오의 실마리만 남는다). 나중에 제대로 전수받으면 막힌 성이 풀린다
+// 참오(參悟, 2026-12-07 사용자: 무공 얻기가 너무 쉽다. 세가·속가처럼 제대로 전수받는 자리가 아니면 겉핥기여야 하고, 한 번에 온전히가 아니라 차근차근 깨우쳐야 한다)
+// 사부·사문·가문·무관의 전수는 그대로 익힌다. 비급·책·어깨너머·흉내로 얻은 무공은 구결만 품은 채 시작한다(a.cmo).
+// 해마다 오성·깨달음·경지·수련으로 한 성(층)씩 뜻을 깨치고(a.cu), 깨친 데까지만 익힐 수 있다. 입문(1성)조차 깨쳐야 열린다. 깨치는 길에 초식의 이치도 하나씩 열린다.
+// 나중에 제대로 전수받으면 남은 구결이 한꺼번에 풀린다
 const SELF_HOW = /비급|책|흉내|엿보|엿본|어깨너머|따라 하|무덤|구결|훔쳐|주워|베껴/, GIFT_HOW = /몸이 먼저|손에 맞는|꿈결|지어|맞서 본 초식/;
 const PROPER_HOW = /전수|사부|사문|가문|입문|물려받|무관|과정|에게서 배웠|산사에서/;
+// 참오 조건이면 난이도 보정(비급각 +18: 사문 안이라 선배의 귀띔이 있다, 어깨너머 -8), 아니면 null
 function chamo(P, def, how) {
-  // 비급각 열람: 사문 안이라 선배의 귀띔이 있지만, 결국 책을 붙드는 것은 자기 오성이다(+18)
-  const lib = /비급각/.test(how) ? 18 : 0;
-  if (!how || !lib && (!SELF_HOW.test(how) || GIFT_HOW.test(how) || PROPER_HOW.test(how) && !/산 책/.test(how))) return 'full';
-  const gi = gIdx(def.g), gl = (P.glimpse && P.glimpse[def.n]) || 0;
-  const sight = /흉내|엿보|엿본|어깨너머|따라 하/.test(how) ? 8 : 0;
-  const sc = (P.apt.오성 ?? 50) + P.R() * 40 - gi * 14 - sight + gl * 15 + Math.min(10, (P.enl || 0) * 3) + (P.realm >= 3 ? 6 : 0) + lib;
-  return sc >= 78 ? 'full' : sc >= 60 ? 'half' : sc >= 44 ? 'skin' : 'glimpse';
+  const lib = /비급각/.test(how || '') ? 18 : 0;
+  if (!how || !lib && (!SELF_HOW.test(how) || GIFT_HOW.test(how) || PROPER_HOW.test(how) && !/산 책/.test(how))) return null;
+  return lib - (/흉내|엿보|엿본|어깨너머|따라 하/.test(how) ? 8 : 0);
 }
 LIFE.chamo = chamo;
+// 한 해의 참오 확률: 오성 50·깨달음 1·이류 경지에서 이류 무공이면 대략 한 해 22%, 수련하면 30%
+function chamoP(P, a, cnt) {
+  const gi = gIdx(a.def.g), mx = artMax(a.def);
+  const p = 0.14 + ((P.apt.오성 ?? 50) - 50) / 110 + Math.min(4, P.enl || 0) * 0.03 + P.realm * 0.02 + (a.cmoB || 0) / 100 - gi * 0.07 + (cnt && (cnt.수련 || cnt.폐관) ? 0.08 : 0) + (cnt && cnt.폐관 ? 0.1 : 0);
+  return clamp(p * 12 / Math.max(6, mx) * (a.cu ? 1 : 1.2), 0.02, 0.85);
+}
+function chamoYear(P, cnt) {
+  for (const a of P.arts) {
+    if (!a.cmo || a.lock) continue;
+    const mx = artMax(a.def), unit = a.def.layers ? '층' : '성';
+    if (a.cu && sungN(a) < a.cu - 1) continue; // 깨친 것을 몸에 들이기 전에는 다음 구결이 들어오지 않는다
+    if (P.R() >= chamoP(P, a, cnt)) continue;
+    const was = a.cu || 0; a.cu = was + 1;
+    const forms = LIFE.FM ? LIFE.FM.forms(a.def).filter(f => f.at > was + 1e-9 && f.at <= a.cu + 1e-9) : [];
+    if (a.cu >= mx) { delete a.cmo; delete a.cu; say(P, `「${a.def.n}」의 마지막 구결까지 깨쳤다. 이제 막힘없이 끝까지 오를 수 있다.`, 'big'); P.events.push(`${P.age}세에 「${a.def.n}」의 구결을 홀로 끝까지 깨쳤다`); continue; }
+    say(P, `${was ? '' : '붙들고 있던 '}「${a.def.n}」의 ${a.cu}${unit} 구결을 깨쳤다.${was ? '' : ' 비로소 입문의 문이 열렸다.'}${forms.length ? ` 「${forms.map(f => f.n).join('」·「')}」의 이치가 손에 잡힌다.` : ''}`, 'art', P.month);
+  }
+}
+LIFE.chamoP = chamoP;
 function learn(P, def, how) {
   if (!def) return null;
   const had = P.arts.find(a => a.def.n === def.n);
-  if (had) { if (had.cap && how && PROPER_HOW.test(how) && !SELF_HOW.test(how)) { delete had.cap; say(P, `「${def.n}」의 막혀 있던 대목을 제대로 전수받았다. 이제 끝까지 오를 수 있다.`, 'art'); } return null; }
-  const cm = chamo(P, def, how);
-  if (cm === 'glimpse') {
-    P.glimpse = P.glimpse || {}; P.glimpse[def.n] = (P.glimpse[def.n] || 0) + 1; P.trigger = Math.max(P.trigger || 0, 1);
-    say(P, `「${def.n}」(${def.g} ${def.k})의 구결을 붙들었지만 뜻이 끝내 들어오지 않았다. 몇 대목의 이치만 마음에 남았다 — 무공을 얻지는 못했으나 견식이 넓어졌다.`, 'muted');
-    return null;
-  }
+  if (had) { if (had.cmo && how && PROPER_HOW.test(how) && !SELF_HOW.test(how)) { delete had.cmo; delete had.cu; say(P, `「${def.n}」의 막혀 있던 구결을 제대로 전수받았다. 이제 끝까지 오를 수 있다.`, 'art'); } return null; }
+  const cb = chamo(P, def, how);
   const a = { def, sung: 0, from: how || '', year: P.year };
-  { const mx = artMax(def); if (cm === 'half') a.cap = Math.round(mx / 2) * 12 / mx; else if (cm === 'skin') a.cap = Math.max(1, Math.round(mx / 4)) * 12 / mx; }
+  if (cb != null) { a.cmo = 1; a.cu = 0; a.cmoB = cb; }
   const lock = LIFE.T && LIFE.T.noLock(P) ? null : artHard(P, def); if (lock) { a.lock = lock; }
   const soft = LIFE.T && LIFE.T.noLock(P) ? null : artSoft(P, def);
   // 계보 승계(3단계 9-2): 같은 계보의 앞 무공을 극성 이상 익혔으면 앞 성의 40%에서 시작
   for (const b of P.arts) if (b.def.nx && b.def.nx.includes(def.n) && s12(b) >= 10) a.sung = artMax(def) * (s12(b) * 0.4 / Math.max(1, gIdx(def.g) - gIdx(b.def.g))) / 12;
   P.arts.push(a);
   say(P, `「${def.n}」(${def.g} ${def.k})${J(def.n, '을를').slice(-1)} ${how || '익히기 시작했다'}.`, 'art');
-  if (a.cap) say(P, a.cap <= 3 ? `혼자 붙든 구결이라 겉핥기에 그쳤다. 이대로는 ${sungTxt(a, a.cap)} 너머로 오르지 못한다. 제대로 전수받거나 더 깊이 깨쳐야 한다.` : `혼자 풀어낸 만큼만 익혔다. 이대로는 ${sungTxt(a, a.cap)}(반성) 너머로 오르지 못한다.`, 'muted');
+  if (a.cmo) say(P, `다만 혼자 붙든 구결이라 아직 뜻이 들어오지 않는다. 한 ${def.layers ? '층' : '성'}씩 깨쳐 가야 하고, 깨친 데까지만 익힐 수 있다.`, 'muted');
   if (a.lock) say(P, `다만 몸이 이 무공을 밀어낸다(${a.lock.join(', ')}).`, 'muted');
   else if (soft) say(P, `「${def.n}」${J(def.n, '은는').slice(-1)} 그릇이 아직 모자라 익히는 데 오래 걸리고, 반성(半成)에서 더 오르지 못할 것이다(${soft.join(', ')}).`, 'muted');
   // 마공은 구결을 읽는 것부터 몸에 남는다(2026-12-03 사용자 지적: 마공을 배웠는데 안 배운 것과 다름없다)
@@ -427,7 +439,7 @@ function learn(P, def, how) {
   return a;
 }
 function byRole(P, role) {
-  const l = P.arts.filter(a => !a.lock && (a.def.roles || [a.def.role]).includes(role));
+  const l = P.arts.filter(a => !a.lock && !(a.cmo && !a.cu) && (a.def.roles || [a.def.role]).includes(role));
   if (role === '공격') return l.sort((x, y) => artPow(y) - artPow(x))[0] || null;
   // 마공으로 단전을 다시 세웠으면 그 심법이 몸의 중심이다(재정립)
   if (role === '심법' && P.flags.maHeart) { const h = l.find(a => a.def.n === P.flags.maHeart); if (h) return h; }
@@ -3644,6 +3656,7 @@ function trainYear(P, cnt) {
     if (P.R() < p) { P.enl++; enlApt(P); enlArt(P); say(P, `${ENL_LINE[P.enl] || ''} 깨달음이 왔다 — <b>${ENL[P.enl]}</b>.`.trim(), 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); }
   }
   // 관문 사건과 돌파(2단계 1-4)
+  chamoYear(P, cnt);
   practiceYear(P, cnt);
   transcendYear(P, cnt);
   const n = NEXT[P.realm + 1];

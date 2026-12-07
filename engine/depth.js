@@ -1271,7 +1271,7 @@ D.yearEnd = function (P, sch) {
     for (let n = 0; n < (basic >= 3 ? 2 : 1); n++) {
       const def = I().pickArtDef(P, 0); if (!def) break;
       const a = I().learn(P, def, n ? '그 곁에서 본 다른 동작도 따라 하며 익히기 시작했다' : how);
-      if (a && basic >= 2) { a.sung = I().artMax(def) * (basic >= 3 ? 5 : 3) / 12; }
+      if (a && basic >= 2) { a.sung = I().artMax(def) * (basic >= 3 ? 5 : 3) / 12; if (a.cmo) a.cu = Math.ceil(a.sung - 1e-9); }
     }
     if (basic >= 2) say(P, `해가 바뀌도록 아침저녁으로 같은 동작을 되풀이했다. 몸이 먼저 기억한다.`, 'art');
   }
