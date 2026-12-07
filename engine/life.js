@@ -2844,7 +2844,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   // 15단계 2-3: 싸움이 걸린 사건에는 내 능력이 여는 길이 더해진다(기세·이름·경공·점혈·독, 두 개까지)
   // 규칙을 정한 겨루기(항렬 시합·대련·비무)에서는 달아나기·이름 대기·독은 길이 아니다(2026-12-03 QA)
   // 가르침을 청하는 대련, 집안 밥상의 아이 다툼에서도 경공으로 달아나기는 길이 아니다(2026-12-08 UI QA)
-  const ruled = /항렬|겨루는 날|대련|비무|시합|장로들이 적어/.test(body0) || chs.some(c => /대련|비무/.test(c.t || '')) || /^(sb_)?(hr_elder_lesson|branch_meal|s_clan_branch)$/.test(t.id || '');
+  const ruled = /항렬|겨루는 날|대련|비무|시합|장로들이 적어/.test(body0) || chs.some(c => /대련|비무/.test(c.t || '')) || /^(sb_)?(hr_elder_lesson|hr_rival_kin|branch_meal|s_clan_branch)$/.test(t.id || '');
   if (npc && chs.some(c => c.c === '싸움')) for (const a of abilityChoices(P, npc, per)) if (!ruled || ['기세', '점혈'].includes(a.ab)) chs.push(a);
   // 17단계 2-2: 특성이 여는 선택지
   if (LIFE.D) for (const a of LIFE.D.traitChoices(P, t, chs, npc)) chs.push(a);

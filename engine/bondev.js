@@ -536,7 +536,7 @@ BE.year = function* (P) {
   // 기루·주루에서 쌓은 정이 소식으로 돌아온다(하면 좋을 것 11)
   { const ear = P.bonds.find(b => b.alive && !b.captive && (b.bond || 0) >= 25 && /기녀|기루|점소이|객잔|주루/.test(b.role || '') && !/묵는|손님|낭인/.test(b.role || '') && !(b.rels || []).some(r => ['스승', '아버지', '어머니', '제자'].includes(r))); /* 기루의 귓속말은 기루·객잔 사람만. 스승·부모는 아니다 */ if (ear && P.R() < 0.3) { yield* whisper(P, ear); return; } }
   // 다음을 기약하고 헤어진 동료가 두 해 넘게 지나 다시 찾아온다
-  if (!P.comp) { const r = P.bonds.find(b => b.promise != null && b.alive && !b.captive && P.year - b.promise >= 2); if (r && P.R() < 0.4) { yield* reunion(P, r); return; } }
+  if (!P.comp) { const r = P.bonds.find(b => b.promise != null && b.alive && !b.captive && P.year - b.promise >= 2 && !(b.rels || []).some(x => ['배우자', '혼약', '정인', '아버지', '어머니', '자식', '형제자매'].includes(x))); /* 정인에게 '이름을 얻어 오겠다' 한 약속(romance)은 동료 재회가 아니다(2026-12-08 UI QA: 아내가 '다시 만난 동료'로 아이 손을 잡고 나타남) */ if (r && P.R() < 0.4) { yield* reunion(P, r); return; } }
   if (P.R() > 0.38) return;
   if (P.R() < 0.2 && (yield* between(P))) return; // 가끔은 나와 그 사람이 아니라, 내 사람 둘 사이의 일이다
   const i = I(), pool = [];
