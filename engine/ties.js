@@ -362,7 +362,7 @@ TI.bondChoices = function (P, t, chs, n) {
   const pk = a => a[Math.floor(P.R() * a.length)];
   if (fightIn && !foe && b >= 30) {
     const why = rels.includes('벗') ? '벗' : rels.find(r => ['사형', '사제', '사저', '사매', '스승', '옛 동문', '동문'].includes(r)) ? '같은 문하' : rels.includes('은혜 입은 이') ? '은혜' : '옛정';
-    return [CH(`${J(why, '을를')} 들어 칼을 거두자 한다`, '언변', Math.max(25, 60 - Math.round(b / 3)), ['bond+5'], ['bond-8'], { ok: `"${why === '벗' ? '우리가 칼을 맞댈 사이냐' : why === '같은 문하' ? '한 스승 밑에서 밥 먹은 사이다' : why === '은혜' ? '그날 일을 잊었느냐' : '우리 사이에 이럴 것까지 있나'}." ${J(n.name, '이가')} 한참 나를 보다 칼끝을 내렸다. ${pk(SPARE[tone] || SPARE.plain)}`, bad: `옛정을 꺼냈지만 ${J(n.name, '은는')} 고개를 저었다. ${NOSPARE[tone] || NOSPARE.plain} 사이가 한층 서먹해졌다.` })];
+    return [CH(`${J(why, '을를')} 들어 칼을 거두자 한다`, '언변', Math.max(25, 60 - Math.round(b / 3)), ['bond+5'], ['bond-8'], { ok: `"${why === '벗' ? '우리가 칼을 맞댈 사이냐' : why === '같은 문하' ? '한 스승 밑에서 밥 먹은 사이다' : why === '은혜' ? '그날 일을 잊었느냐' : '우리 사이에 이럴 것까지 있나'}." ${J(n.name, '이가')} 한참 나를 보다 칼끝을 내렸다. ${pk(SPARE[tone] || SPARE.plain)} 칼을 거둔 값으로, 그가 지키던 것도 그 뒤에 누가 있는지도 묻지 않기로 했다. 싸워서 얻을 몫은 거기 두고 왔다.`, bad: `옛정을 꺼냈지만 ${J(n.name, '은는')} 고개를 저었다. ${NOSPARE[tone] || NOSPARE.plain} 사이가 한층 서먹해졌다.` })];
   }
   if (foe && !fightIn && P.realm >= 1 && P.age >= 15) {
     const why = n.feud && n.feud.t ? `「${n.feud.t}」 때의 일` : n.cut ? '등을 돌린 일' : '지난 원한';
