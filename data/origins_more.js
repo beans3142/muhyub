@@ -146,4 +146,144 @@ for (const [id, n, w, wealth, align, status, career, martial, tag, saga, join] o
 }
 G.ORIGINS_MORE = out;
 for (const o of out) if (G.ORIGINS && !G.ORIGINS.some(x => x.id === o.id)) G.ORIGINS.push(o);
+// ---------- 고급 태생·세력 출신 세분화(2026-12-07 사용자: 출신을 더 잘게, 교주의 자식·가주의 손주 같은 고급 태생과 이야기의 큰 출생처를 넣고, 어느 한 세력에 몰리지 않게) ----------
+// 세력마다 직위 사다리(lad)에 맞춰 높은 자리의 혈육과 세력 안 생업 집안을 더한다. rank 1 이상이면 명문의 자제(engine/talent.js isHeir)로 영약·후계 다툼 사건을 받는다.
+// [이름 꼬리, 상대 가중치, 재산, 직책 단(null이면 소속만), 무가, 숙명 배율, tag, 조건(세력) , 생업]
+const TOP = { nokrim: '총채주', river: '총채주', dongting18: '총채주', sado: '련주', mazei: '대두령', kuangfeng: '사주', haisha: '방주', dongying: '두령', dongyingro: '두령',
+  merchants: '상단주', smithunion: '방주', qingbang: '방주', heidian: '흑점주', gaibang: '방주', escortunion: '총국주', league: '맹주', jinyiwei: '지휘사', jinjun: '통령', liushan: '총포두' };
+const celibate = f => (f.rules || []).includes('혼인 금지');
+const top = (f, d) => TOP[f.id] || d;
+const HIGH = {
+  sect: [
+    ['장문인의 손주', 0.12, 4, 1, 1, { rival: 1.8, betrothal: 1.3 }, null, f => !celibate(f)],
+    ['장문인의 속가 조카', 0.15, 3, 1, 1, { rival: 1.5 }, null, f => celibate(f)],
+    ['태상장로의 손주', 0.12, 3, 1, 1, { legacy: 1.6 }, null, f => !celibate(f)],
+    ['전대 장문인의 유복자', 0.05, 2, 1, 1, { masterFoe: 2, bloodfeud: 1.6 }, ['비밀'], f => !celibate(f)],
+    ['문파 총관(집사)의 집', 0.5, 2, 0, 0, { legacy: 1.2 }],
+    ['문파 의방 의원의 집', 0.4, 2, null, 0, { doctor: 1.6 }, ['의가'], null, 'doctor'],
+    ['문파 병기고 장인의 집', 0.4, 1, null, 0, {}, null, null, 'smith'],
+  ],
+  clan: [
+    ['가주의 맏손주', 0.12, 5, 1, 1, { rival: 2, betrothal: 1.5 }],
+    ['가주의 막내 자식', 0.15, 5, 1, 1, { betrothal: 1.6 }],
+    ['소가주의 자식', 0.15, 5, 1, 1, { rival: 1.6 }],
+    ['원로의 손주', 0.3, 4, 1, 1, { legacy: 1.3 }],
+    ['총관의 집', 0.5, 3, 0, 0, { merchant: 1.3 }],
+    ['무사대주의 집', 0.5, 2, 0, 1, { brotherhood: 1.3 }],
+    ['몰락한 방계의 마지막 자식', 0.3, 1, 0, 1, { bloodfeud: 1.4, hometown: 1.2 }, ['몰락']],
+  ],
+  league: [
+    ['맹주의 자식', 0.05, 5, 2, 1, { rival: 2, betrothal: 1.5, demonSpy: 1.3 }],
+    ['군사의 자식', 0.1, 4, 1, 0, { legacy: 1.3 }],
+    ['대주의 집', 0.4, 3, 0, 1, {}],
+  ],
+  demon: [
+    ['교주의 자식', 0.05, 5, 2, 1, { rival: 2, hiddenblood: 1.5 }, null, f => f.id !== 'demon'],
+    ['부교주의 자식', 0.08, 5, 2, 1, { rival: 1.6 }],
+    ['호법의 자식', 0.2, 4, 1, 1, { brotherhood: 1.3 }],
+    ['신단에 바쳐져 길러진 아이', 0.6, 0, 0, 1, { slave: 1.6 }, ['고아']],
+    ['의방(독방) 약사의 집', 0.4, 2, null, 0, { doctor: 1.5 }, ['독'], null, 'doctor'],
+  ],
+  bandit: [
+    [f => `${top(f, '채주')}의 자식`, 0.08, 4, 2, 1, { banditChild: 2, rival: 1.5 }],
+    ['부채주의 자식', 0.15, 3, 1, 1, { banditChild: 1.8 }],
+    ['군사(책사)의 아이', 0.25, 2, 0, 0, { banditChild: 1.5 }],
+    ['끌려와 자란 아이', 0.5, 0, 0, 1, { banditChild: 2.5, hiddenblood: 1.3 }, ['고아']],
+  ],
+  info: [
+    [f => `${top(f, '문주')}의 자식`, 0.06, 4, 2, 0, { legacy: 1.3, demonSpy: 1.3 }],
+    ['장로의 손주', 0.15, 3, 1, 0, {}],
+    ['분타주의 집', 0.4, 2, 0, 0, {}],
+  ],
+  assassin: [
+    ['막주의 혈육', 0.04, 3, 2, 1, { hiddenblood: 1.8 }, ['비밀']],
+    ['살주의 자식', 0.12, 2, 1, 1, {}],
+    ['살막에 팔려 온 아이', 0.5, 0, 0, 1, { slave: 1.8 }, ['고아', '살수']],
+  ],
+  shadow: [
+    ['수뇌의 숨겨진 혈육', 0.05, 4, 2, 1, { hiddenblood: 2 }, ['비밀']],
+    ['간부의 자식', 0.25, 3, 1, 1, {}],
+    ['대대로 비밀 신도인 집', 0.6, 1, 0, 0, { demonSpy: 1.5 }, ['비밀']],
+  ],
+  guard: [
+    [f => `${top(f, '지휘사')}의 자식`, 0.08, 4, 1, 1, { rival: 1.3 }, ['관']],
+    ['천호의 자식', 0.3, 3, 0, 1, {}, ['관']],
+    ['제독 태감의 양자', 0.06, 4, 1, 1, { demonSpy: 1.3 }, ['관'], f => ['dongchang', 'xichang'].includes(f.id)],
+  ],
+  beggar: [
+    [f => `${top(f, '방주')}가 거둔 아이`, 0.06, 0, 1, 1, { brotherhood: 2 }, ['거지', '고아']],
+    ['장로(6결)의 자식', 0.2, 0, 1, 1, { brotherhood: 1.5 }, ['거지']],
+  ],
+  escort: [
+    ['총표두의 자식', 0.4, 3, 1, 1, { escortFrame: 1.8 }, ['표국']],
+  ],
+};
+const T_ALIGN = { 정: 10, 중: 0, 관: 0, 사: -15, 마: -40, 암: -25 };
+const HIGHER = [];
+for (const f of G.FACTIONS || []) {
+  const list = HIGH[f.lad]; if (!list) continue;
+  const scale = Math.min(1.2, Math.sqrt((f.size || 100) / 1000)) * 0.45;
+  list.forEach(([suf, w0, wealth, rank, martial, saga, tag, cond, career], i) => {
+    if (cond && !cond(f)) return;
+    const n = `${f.n} ${typeof suf === 'function' ? suf(f) : suf}`;
+    const o = { id: `oh_${f.id}_${i}`, n, w: +(w0 * scale).toFixed(3), wealth, align: T_ALIGN[f.t] || 0, status: f.lad === 'guard' && rank !== null ? '관원' : '양민', join: [f.id], f: f.id, saga: saga || {} };
+    if (rank !== null && rank !== undefined) o.rank = rank;
+    if (martial) o.martial = 1;
+    if (tag) o.tag = tag;
+    if (career) o.career = career;
+    HIGHER.push(o);
+  });
+}
+// 이야기의 큰 출생처: 한 생의 줄거리를 끌고 갈 태생(숨은 핏줄·멸문·전대 고수의 유산·정마의 혼혈). 대개 본인은 모른다
+// [id, 이름, 가중치, 재산, 성향, 신분, 생업, 무가, tag, 숙명 배율, 소속]
+const STORY = [
+  ['peerlessgrand', '전대 천하제일인의 손주', 0.15, 2, 10, '양민', null, true, ['비밀', '은거'], { legacy: 3, rival: 1.5 }],
+  ['leaguehidden', '무림맹주의 숨겨진 자식', 0.1, 1, 5, '양민', null, false, ['사생아', '비밀'], { hiddenblood: 4, demonSpy: 1.3 }],
+  ['jeongma', '정파 장문인과 마교 성녀 사이에서 난 아이', 0.08, 1, 0, '양민', null, true, ['사생아', '비밀', '마교'], { hiddenblood: 4, demonSpy: 2 }],
+  ['lostdemon', '마교 교주가 잃어버린 아이', 0.06, 0, 0, '양민', null, false, ['비밀', '마교'], { hiddenblood: 5, demonSpy: 1.5 }],
+  ['olddemonblood', '전대 천마의 숨겨진 핏줄', 0.04, 0, -10, '양민', null, false, ['비밀', '마교'], { hiddenblood: 4, legacy: 2 }],
+  ['outlawchild', '무림 공적으로 몰려 죽은 고수의 자식', 0.3, 0, 5, '양민', null, true, ['복수', '비밀'], { bloodfeud: 3, masterFoe: 1.5 }],
+  ['lastclan', '멸문한 명문세가의 마지막 직계', 0.25, 0, 10, '양민', null, true, ['멸문', '복수', '몰락'], { bloodfeud: 4, legacy: 1.5 }],
+  ['betrayedhead', '배신으로 무너진 문파 장문인의 유복자', 0.15, 0, 10, '양민', null, true, ['멸문', '복수'], { bloodfeud: 3, masterFoe: 2 }],
+  ['palacehidden', '황실 비빈이 궁 밖에서 몰래 낳은 아이', 0.06, 1, 0, '양민', null, false, ['비밀', '관', '사생아'], { hiddenblood: 4 }],
+  ['richestheir', '천하제일 상단주의 외동', 0.12, 5, 0, '양민', 'merchant', false, ['상인'], { merchant: 3, betrothal: 1.5 }],
+  ['lateborn', '은퇴한 천하오대고수의 늦둥이', 0.12, 2, 10, '양민', null, true, ['은거'], { legacy: 2.5, rival: 1.5 }],
+  ['demonheadkid', '정파에 죽은 마두의 자식', 0.25, 0, -15, '양민', null, true, ['복수', '마교'], { bloodfeud: 3, demonSpy: 1.5 }],
+  ['herobastard', '이름난 대협의 혼외자', 0.25, 1, 5, '양민', null, false, ['사생아'], { hiddenblood: 3 }],
+  ['bloodchosen', '혈교 잔당이 점찍은 아이', 0.06, 0, -5, '양민', null, false, ['혈교', '비밀'], { demonSpy: 2, hiddenblood: 1.5 }],
+  ['betrothedfall', '명문과 정혼 약조가 걸린 몰락 세가의 자식', 0.35, 1, 5, '양민', null, true, ['몰락'], { betrothal: 3 }],
+  ['divinedocgrand', '천하제일 명의의 손주', 0.12, 3, 10, '양민', 'doctor', false, ['의가'], { doctor: 3 }],
+  ['greatthief', '전설적인 대도(大盜)의 자식', 0.15, 1, -10, '양민', 'thief', true, ['도둑', '비밀'], { legacy: 2, banditChild: 1.5 }],
+  ['assassinmother', '살수였던 어미가 숨어 낳은 아이', 0.2, 0, 0, '양민', null, false, ['살수', '비밀'], { hiddenblood: 2.5 }],
+  ['archivist', '무림 비사를 기록하는 사관 집안', 0.15, 2, 5, '사(士)', 'scholar', false, ['비밀'], { legacy: 2 }],
+  ['swornorphan', '의형제 맹세를 한 고수가 대신 기른 벗의 아이', 0.2, 1, 5, '양민', null, true, ['고아'], { brotherhood: 2.5, bloodfeud: 1.5 }],
+  ['enemyhostage', '적 세력에 볼모로 보내진 명문의 아이', 0.08, 2, 0, '양민', null, true, ['비밀'], { hostage: 3, hiddenblood: 1.3 }],
+];
+for (const [id, n, w, wealth, align, status, career, martial, tag, saga, join] of STORY) {
+  const o = { id: `os_${id}`, n, w, wealth, align, status, tag, saga };
+  if (career) o.career = career; if (martial) o.martial = 1; if (join) o.join = join;
+  HIGHER.push(o);
+}
+G.ORIGINS_HIGH = HIGHER;
+if (G.ORIGINS) for (const o of HIGHER) if (!G.ORIGINS.some(x => x.id === o.id)) G.ORIGINS.push(o);
+
+// ---------- 세력 출신 균형 ----------
+// 성향(정·사·마·중·관·암)마다 출생 몫을 정하고, 같은 성향 안에서는 세력 규모를 0.6제곱으로 눌러 큰 문파가 혼자 몰아가지 않게 한다.
+// 한 세력은 전체의 0.7%를 넘지 않는다. 세력 출신 안의 비율(속가·하인·직계 …)은 그대로 둔다. 무소속 출신 몫은 손대지 않는다.
+const SHARE = { 정: 0.09, 사: 0.05, 마: 0.04, 중: 0.035, 관: 0.018, 암: 0.013 }, CAP = 0.007;
+function balance(list) {
+  const facOf = o => o.f || (o.join && o.join[0]);
+  const fd = id => (G.FACTIONS || []).find(f => f.id === id);
+  let free = 0; const byF = {};
+  for (const o of list) { const d = facOf(o) && fd(facOf(o)); if (!d) { free += o.w; continue; } (byF[d.id] = byF[d.id] || { d, w: 0 }).w += o.w; }
+  const total = free / (1 - Object.values(SHARE).reduce((a, b) => a + b, 0));
+  const mul = {};
+  for (const [t, sh] of Object.entries(SHARE)) {
+    const fs = Object.values(byF).filter(x => x.d.t === t); if (!fs.length) continue;
+    const rel = fs.map(x => Math.pow(x.w, 0.6)), rs = rel.reduce((a, b) => a + b, 0);
+    fs.forEach((x, i) => { const want = Math.min(CAP * total, sh * total * rel[i] / rs); mul[x.d.id] = want / x.w; });
+  }
+  for (const o of list) { const id = facOf(o); if (mul[id]) o.w = +(o.w * mul[id]).toFixed(4); }
+}
+if (G.ORIGINS && G.FACTIONS) balance(G.ORIGINS);
 })(typeof window !== 'undefined' ? window : globalThis);
