@@ -25,10 +25,10 @@ F.ok = function (P, key) {
 // p18 2-1(2026-12-07 정함): 천하제일 비무대회 초청의 문. 'main' 대회를 여는 쪽의 초청, 'sa' 사파 명숙들이 올리는 「사파의 자리」, null 초청 없음.
 //  무림공적·마도는 어느 문으로도 못 들어간다. 현상범(outlaw: 악명 2단계 이상이고 명성의 두 배 넘음)은 본 초청이 막히는 대신, 악명이 3단계면 사파의 자리로 온다
 F.tourInvite = function (P) {
-  if (F.ok(P, '천하')) return 'main';
   const i = I(), side = i.sideOf(P);
-  if (P.flags.gongjeok || side === '마') return null;
-  if (outlaw(P) && i.stageOf(P.infamy || 0) >= 3) { const b = st(P).blocked; b.천하사파 = (b.천하사파 || 0) + 1; return 'sa'; }
+  if (P.flags.gongjeok) return null; // 무림공적은 어느 문으로도 못 든다(2026-12-07 check_flow: 공적에게 정문 초청이 갔다)
+  if (outlaw(P)) { if (side === '마' || i.stageOf(P.infamy || 0) < 3) return null; const b = st(P).blocked; b.천하사파 = (b.천하사파 || 0) + 1; return 'sa'; }
+  if (F.ok(P, '천하')) return 'main';
   return null;
 };
 F.raidOk = function (P, kind) {

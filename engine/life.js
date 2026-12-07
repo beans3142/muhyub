@@ -7241,8 +7241,8 @@ function investYear(P) {
 function allianceOffers(P) {
   const f = P.force; if (!f || P.year - (f.allyY || f.since) < 5 || (f.allies || []).length >= 4 || P.R() < 0.6) return [];
   f.allies = f.allies || [];
-  const good = P.align >= 0, kinds = [];
-  const nearF = G.FACTIONS.filter(x => factionAlive(P, x.id) && (x.prestige || 0) <= Math.max(1, (f.tier || 0)) + 1 && (good ? ['정', '중'] : ['사', '중', '암']).includes(x.t) && !f.allies.some(a => a.fid === x.id));
+  const outl = LIFE.F && LIFE.F.outlaw ? LIFE.F.outlaw(P) : !!P.flags.gongjeok, good = P.align >= 0 && !outl, kinds = []; // 공적·악명 높은 자에게 정파는 손을 내밀지 않는다(2026-12-07 check_flow)
+  const nearF = G.FACTIONS.filter(x => factionAlive(P, x.id) && (x.prestige || 0) <= Math.max(1, (f.tier || 0)) + 1 && (good ? ['정', '중'] : outl ? ['사', '암'] : ['사', '중', '암']).includes(x.t) && !f.allies.some(a => a.fid === x.id));
   const other = nearF.length ? pk(P, nearF) : null;
   if (other) kinds.push({ k: '동맹', n: `${J(other.n, '이가')} 동맹을 청한다`, hint: '서로 원군을 보낸다. 부름에 응해야 한다', fid: other.id, name: other.n });
   if ((f.tier || 0) >= 1 && !f.allies.some(a => a.k === '연맹')) { const lg = good ? facDef('league') : facDef('sado'); if (lg && factionAlive(P, lg.id)) kinds.push({ k: '연맹', n: `${lg.n}에서 연맹에 들라 한다`, hint: '큰 연맹의 비호. 해마다 분담금, 연맹의 전쟁에 사람을 보낸다', fid: lg.id, name: lg.n }); }

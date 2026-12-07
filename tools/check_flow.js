@@ -57,7 +57,7 @@ for (let i = 0; i < N; i++) {
       let t = R() * w.reduce((a, b) => a + b, 0); ans = 0; for (let k = 0; k < w.length; k++) if ((t -= w[k]) <= 0) { ans = k; break; }
       const wh = who(P), s = `${v.ask} ${v.text || ''} ${(o || []).map(x => Array.isArray(x) ? x[0] : x && x.n || x).join(' · ')}`;
       // 적대 편 사람이 싸움 없이 손을 내미는 갈림길(정파 소속에게 마도 사람이, 마도 소속에게 정파 사람이)
-      { const of = v.who && v.who.org && G.FACTIONS.find(x => x.n === v.who.org); const fight = (o || []).some(x => /싸|맞선|벤다|칼|겨룬/.test(x[0]));
+      { const of = v.who && v.who.org && G.FACTIONS.find(x => x.n === v.who.org); const fight = (o || []).some(x => /싸|맞선|막아선|벤다|칼|겨룬/.test(x[0]));
         const own = of && ((P.member && (of.id === P.member.fid || of.n === ((LIFE.facDef(P.member.fid) || {}).n))) || (P.est && P.est.spy && P.est.spy.fid === of.id)); // 내 사문(첩자로 몸을 건 곳 포함) 사람은 적대 편이 아니다
         const personal = v.who && (/동무|벗|정인|의형제|살수|자객|원수|추격/.test(v.who.role || '') || (v.who.rels || []).some(r => /벗|정인|의형제|원수|은인/.test(r))); // 사사로운 연이나 칼을 든 적은 「호의적 제안」이 아니다
         if (of && !own && !personal && !fight && ((wh.good && of.t === '마') || (wh.demon && of.t === '정'))) { M.odd['적대 편의 호의적 제안'] = (M.odd['적대 편의 호의적 제안'] || 0) + 1; samp('적대 편의 호의적 제안', `${P.age}세 ${wh.side} ← ${of.n}(${of.t}) ${v.who.role} : ${s.slice(0, 80)}`); } }
