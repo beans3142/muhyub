@@ -19,6 +19,7 @@ if (args[0] === '--sum') {
 { const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', m[1])); }
 const LIFE = global.LIFE; LIFE.init();
+if (process.env.MHCFG && LIFE.MH) for (const k of process.env.MHCFG.split(',')) LIFE.MH.cfg[k] = true; // 무학 장면 끄개(noDefer·noTemper·noDrift·noStyle)로 원인 가르기
 const START = +args[0] || 0, COUNT = +args[1] || 100, OUT = args[2] || null;
 const PERSONA = ['무학 정진', '무공과 생업', '생업 전념', '강호 유람', '협행'];
 const out = [];

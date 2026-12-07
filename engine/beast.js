@@ -449,7 +449,7 @@ function* palYear(P) {
   // 늙음
   if (age >= p.life) { p.alive = false; p.died = P.year; S_('palDie'); say(P, `${i.J(p.nick, '이가')} 늙었다. 어느 겨울 아침, 늘 자던 자리에서 일어나지 않았다. 양지바른 언덕에 묻어 주었다.`, 'ng'); P.events.push(`${P.age}세에 ${p.n}을 묻었다`.replace(`${p.n}을`, i.J(p.n, '을를'))); return; }
   // 싸움 많은 해에 다침·죽음
-  if (P.fightY === P.year && P.R() < 0.07 && p.lv >= 1) {
+  if (P.fightY === P.year && P.R() < 0.04 && p.lv >= 1) {
     const k = yield* ask(P, p.nick, `싸움 끝에 돌아보니 ${i.J(p.nick, '이가')} 피를 흘리며 쓰러져 있었다. 나를 막아서다 칼을 받은 것이다. 숨이 가늘다.`, [['밤새 상처를 꿰매고 지킨다', hint(P, '정교', 50, '')], ['의원을 찾아 업고 달린다', `${i.money(30)}`], ['편히 보내 준다', '']], 'ng');
     const ok = k === 0 ? ck(P, '정교', 50).ok : k === 1 ? (P.wealth >= 30 ? (P.wealth -= 30, P.R() < 0.75) : P.R() < 0.4) : false;
     if (ok) { p.bond = Math.min(100, p.bond + 15); say(P, `사흘 뒤 ${i.J(p.nick, '이가')} 눈을 떴다. 내 손을 핥았다.`, 'ok'); }

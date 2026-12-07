@@ -359,7 +359,7 @@ EV.delivery = function* (P) {
   const it = make(g, o.sub, P, { plain: true }); it.mat = o.mat; it.maker = `명장 ${o.smith}`; it.owners = [];
   it.n = (g >= 3 ? pk(P, FRONT.병기) + pk(P, FRONT.병기2) : pk(P, FRONT.병기) + pk(P, FRONT.병기2)) + (SUB[o.sub].t[0]);
   const ch = yield* ask(P, '명장의 칼', `${J(o.smith, '이가')} 두 해 만에 사람을 보냈다. 대장간 벽에 ${J(o.mat, '으로')} 벼린 ${J(o.sub, '이가')} 걸려 있었다. "이름은 주인이 짓게." ${desc(it)}.`,
-    [[`「${it.n}」이라 부른다`, ''], ['이름 없이 쓴다', '이름 없는 칼']], 0);
+    [[`${LIFE._in.J('「' + it.n + '」', '이라')} 부른다`, ''], ['이름 없이 쓴다', '이름 없는 칼']], 0);
   if (ch === 1) it.n = `${o.smith}의 ${o.sub}`;
   give(P, it, '명장의 의뢰'); i.addAch(P, '명장의 칼');
   say(P, `${J(`「${it.n}」`, '을를')} 받았다. 손에 쥐니 무게가 팔에 꼭 맞았다.${g >= 4 ? ' 명장이 칼을 건네며 손을 떨었다. "평생 다시는 이런 걸 못 만들 걸세."' : ''}`, 'big');

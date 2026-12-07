@@ -82,6 +82,9 @@ const BRANCH = {
   마음: [['정신력', '심성'], ['의지', '심성'], ['성품', '심성']],
 };
 const STAT_BRANCH = {}; for (const [b, l] of Object.entries(BRANCH)) for (const [s] of l) STAT_BRANCH[s] = b;
+// B16(2026-12-07): 사실 조각의 보는 힘이 수읽기로 몰려 있다. 수읽기 조각은 글의 결에 맞는 다른 갈래로도 볼 수 있게 한다(둘 중 높은 쪽)
+const FACT_ALT = [[/글씨|장부|문서|서찰|책|비문|족보|도장|인장|글자/, '학식'], [/속셈|노리|꾀|계략|함정|미끼|매복|짜고/, '지략'], [/울|눈물|떨리|겁|슬퍼|미안|부끄|외로|마음/, '성품'], [/발소리|기척|숨소리|냄새|소리가|바람|그림자/, '반응'], [/상처|피|멍|절룩|맥|약|독|병/, '이해']];
+function factAlt(f) { if (f._alt !== undefined) return f._alt; const tx = (f.lv || []).join(' '); const hit = FACT_ALT.find(([re]) => re.test(tx)); return (f._alt = hit ? hit[1] : null); }
 const MIND = new Set(['지능', '마음']), BODY_BR = new Set(['힘', '속도', '맷집']);
 // 무공 종류별 갈래 가중치(1단계 2-5)
 const KIND_W = {
@@ -1533,10 +1536,14 @@ LIFE.legacy = function (P, id) {
   const m = mainArt(P), base = 45 + tal * 8 + (n.realm || 0) * 3;
   const foes = P.bonds.filter(b => b.alive && !b.captive && (b.rels || []).includes('원수')).slice(0, 3).map(b => ({ name: b.name, role: b.role, realm: b.realm || 0, org: b.org || null, sex: b.sex }));
   const f = P.force && (n.age || 0) >= 16 ? { name: P.force.name, kind: P.force.kind, men: Math.max(2, Math.round((P.force.men || 2) * 0.75)), avg: P.force.avg || 1 } : null;
+  // G4(2026-12-07): 문파의 사람도 넘어간다. 앞사람의 다른 제자는 내 사형제로, 목숨을 맡긴 수하·심복은 새 주인 곁에 남는다(세력을 물려받을 때만)
+  const pick = b => ({ name: b.name, role: b.role, realm: b.realm || 0, age: b.age || 20, sex: b.sex || 'm', bond: b.bond || 0, tal: b.tal });
+  const sibs = P.bonds.filter(b => b !== n && b.alive && !b.captive && (b.rels || []).includes('제자') && !(b.rels || []).includes('자식') && (b.age || 0) >= 8).sort((a, b) => (b.realm || 0) - (a.realm || 0)).slice(0, 4).map(pick);
+  const core = f ? P.bonds.filter(b => b !== n && b.alive && !b.captive && (b.rels || []).some(r => ['수하', '심복', '호법'].includes(r)) && ((b.rt && b.rt.core) || (b.bond || 0) >= 40)).slice(0, 3).map(pick) : [];
   return {
     revealTraits: true,
     custom: { seed: (P.seed || 1) * 31 + id, name: n.name, sex: n.sex === 'f' ? 'f' : 'm', year: P.year - (n.age || 16), age: n.age || 16, realm: Math.min(8, n.realm || 0), home: P.home, wealth: Math.round((P.wealth || 0) * (child ? 0.6 : 0.3) * 100) / 100, apt: { 근골: Math.min(95, base), 오성: Math.min(95, base + 2) } },
-    legacy: { from: P.name, fromSex: P.sex, epithet: P.epithet || null, rel: child ? '자식' : '제자', died: P.year, age: P.age, art: m ? m.def : null, force: f, foes, gen: (P.legacyGen || 1) + 1, line: (P.legacyLine || []).concat([P.name]).slice(-6) },
+    legacy: { from: P.name, fromSex: P.sex, epithet: P.epithet || null, rel: child ? '자식' : '제자', died: P.year, age: P.age, art: m ? m.def : null, force: f, foes, sibs, core, traits: child ? (P.traits || []).map(t => t.n).slice(0, 8) : [], gen: (P.legacyGen || 1) + 1, line: (P.legacyLine || []).concat([P.name]).slice(-6) },
   };
 };
 function applyLegacy(P, L) {
@@ -1553,6 +1560,26 @@ function applyLegacy(P, L) {
     P.force = { name: L.force.name, kind: L.force.kind, home: P.place, men: L.force.men, avg: Math.min(L.force.avg, Math.max(1, P.realm)), since: P.year, heirOf: L.from };
     say(P, `<b>${L.force.name}</b>의 주인이 되었다. 앞사람을 따르던 문도 가운데 ${L.force.men}명이 남았다. 나머지는 새 주인을 믿지 못하고 떠났다.`, 'big');
     P.events.push(`${P.age}세에 ${J(L.force.name, '을를')} 이어받았다`);
+  }
+  // G3(2026-12-07): 자식은 앞사람의 특성을 물려받을 수 있다(태어날 때 부모를 닮는 확률과 같다)
+  if (L.rel === '자식') for (const name of L.traits || []) {
+    const tr = traitByName(name); if (!tr || P.traits.some(x => x.n === name) || traitClash(P.traits, tr)) continue;
+    const HP = G.HEREDITY_P || {}, p = HP[tr.c === '재능' ? '재능' : ((G.HEREDITY || {}).body || []).includes(name) ? '몸' : '기본'] || 0.25;
+    if (P.R() >= p) continue;
+    P.traits.push(tr); (P.inherited = P.inherited || []).push({ n: name, from: L.fromSex === 'f' ? '어머니' : '아버지' });
+    say(P, `${L.fromSex === 'f' ? '어머니' : '아버지'}를 닮아 「${name}」${J(name, '을를').slice(-1)} 타고났다.`, 'birth');
+  }
+  // G4: 앞사람의 다른 제자는 사형제, 심복은 새 주인의 수하로
+  for (const b of L.sibs || []) {
+    const rel = b.age > P.age ? (b.sex === 'f' ? '사저' : '사형') : (b.sex === 'f' ? '사매' : '사제');
+    const n = makeNpc(P, rel, [0, 0]); n.name = b.name; n.sex = b.sex; n.age = b.age; n.realm = b.realm; n.capR = Math.max(n.capR ?? 0, b.realm); n.tal = b.tal; n.martial = true;
+    meet(P, n, rel); n.bond = Math.max(10, Math.min(60, Math.round(b.bond / 2))); n.heirSib = L.from; if (L.force) n.org = L.force.name;
+  }
+  if ((L.sibs || []).length) say(P, `${(L.sibs || []).map(b => b.name).join('·')}. 같은 ${L.rel === '자식' ? `${L.fromSex === 'f' ? '어머니' : '아버지'} 밑에서 칼을 배운 사람들` : '스승 밑에서 자란 사람들'}이다. 이제 서로가 남은 식구다.`, 'bond');
+  for (const b of L.core || []) {
+    const n = makeNpc(P, b.role || '수하', [0, 0]); n.name = b.name; n.sex = b.sex; n.age = b.age; n.realm = b.realm; n.martial = true;
+    meet(P, n, '수하'); n.bond = Math.max(15, Math.round(b.bond * 0.6)); n.heirMan = L.from;
+    say(P, `${J(n.name, '은는')} ${who}의 심복이었다. 빈소에서 내게 고개를 숙였다. "${pk(P, ['어른께 받은 목숨, 이제 주인께 쓰겠습니다.', '어른이 남긴 것을 지키는 것까지가 제 일입니다.'])}"`, 'bond');
   }
   for (const f of L.foes || []) {
     const n = makeNpc(P, f.role || '원수', [0, 0]); n.name = f.name; n.realm = f.realm; n.capR = Math.max(n.capR ?? 0, f.realm); n.org = f.org; if (f.sex) n.sex = f.sex;
@@ -2678,7 +2705,7 @@ function scene(P, facts, npc) {
     if (typeof f === 'string') { out.push(f); continue; }
     if (f.k && !cond(P, f.k, npc)) continue;
     let t = f.t;
-    if (f.lv) { let lv = LIFE.V ? LVN(LIFE.V.insight(P, f.by || null)) : 0; lv = Math.min(lv, factCap(P)); t = null; for (let k = lv; k >= 0; k--) if (f.lv[k]) { t = f.lv[k]; if (f.open && k >= (f.at || 1)) seen.add(f.open); break; } }
+    if (f.lv) { let lv = LIFE.V ? LVN(Math.max(LIFE.V.insight(P, f.by || null), f.by === '수읽기' && factAlt(f) ? LIFE.V.insight(P, factAlt(f)) : 0)) : 0; lv = Math.min(lv, factCap(P)); t = null; for (let k = lv; k >= 0; k--) if (f.lv[k]) { t = f.lv[k]; if (f.open && k >= (f.at || 1)) seen.add(f.open); break; } }
     else if (f.open) seen.add(f.open);
     if (t) out.push(t);
   }
@@ -8144,5 +8171,6 @@ function paceUp(P) {
 LIFE.paceUp = paceUp;
 LIFE._in = { woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { foundForce, forceName, commandOf, warRun, isDemonArt, qn, byRole, wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt });
+LIFE._in.ESS = ESS; // 받침 따라 「이었다/였다」(T23)
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

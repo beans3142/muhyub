@@ -183,7 +183,7 @@ ARC.노름 = function* (P, n, s, mo) {
   if (s.st === 1) {
     s.debt += 30 + Math.floor(P.R() * 40);
     const opts = [['나서지 않는다', ''], ...(P.age >= 9 ? [['품을 팔아 보탠다', '몸이 고되다']] : []), [`${k}에게 매달려 말린다`, '']];
-    const c = yield ask(P, n, '빚쟁이', `험상궂은 사내 셋이 집에 들이닥쳐 솥과 이불을 들고 나갔다. ${k}의 노름빚이 ${money(s.debt)}이라 한다.${s.relapse ? ` 손을 끊었다던 ${k}였다.` : ''}`, opts, mo);
+    const c = yield ask(P, n, '빚쟁이', `험상궂은 사내 셋이 집에 들이닥쳐 솥과 이불을 들고 나갔다. ${k}의 노름빚이 ${money(s.debt)}이라 한다.${s.relapse ? ` 손을 끊었다던 ${LIFE._in.ESS(k)}.` : ''}`, opts, mo);
     const pickT = opts[c][0]; echo(P, `빚쟁이들이 들이닥쳐 솥과 이불을 들고 나갔다. ${k}의 노름빚이 ${money(s.debt)}이라 한다.`, pickT, mo);
     if (/품을 팔아/.test(pickT)) {
       const g = grade(check(P, '체력', 45, 0, '품팔이'));

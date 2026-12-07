@@ -58,14 +58,14 @@ TONE.dist = function () {
   const share = {}; for (const k of TONES) share[k] = tot ? n[k] / tot : 1 / TONES.length;
   return (TONE._dist = { n, tot, share });
 };
-// 바라는 몫: 기본 몫과 고른 몫(1/7)의 반반. 담담은 기본 몫 그대로 둔다(일상은 일상으로)
+// 바라는 몫: 기본 몫과 고른 몫(1/7)의 반반. 담담은 세 할로 묶는다(사건 틀의 일곱 할이 담담이라 그대로 두면 한 생의 네 할을 넘었다)
 TONE.target = function () {
   if (TONE._tg) return TONE._tg;
   const d = TONE.dist().share, tg = {}, even = 1 / TONES.length;
-  const rest = 1 - d.담담; let sum = 0;
+  const flat = Math.min(d.담담, 0.3), rest = 1 - flat; let sum = 0;
   for (const k of TONES) if (k !== '담담') { tg[k] = 0.5 * d[k] + 0.5 * rest / (TONES.length - 1); sum += tg[k]; }
   for (const k of TONES) if (k !== '담담') tg[k] = tg[k] / sum * rest;
-  tg.담담 = d.담담; void even;
+  tg.담담 = flat; void even;
   return (TONE._tg = tg);
 };
 // 한 생 장부

@@ -133,7 +133,9 @@ function* diplomacy(P, o) {
   const i = I(), side = i.sideOf(P), f = P.force;
   const near = i.nearFactions(P, x => x.lad === 'sect' || x.lad === 'clan' || x.lad === 'gang', 260).filter(x => !(o.ties || {})[x.id]);
   if (!near.length) return;
-  const g = pk(P, near), same = g.t === side || (side === '중' && g.t !== '마'), ties = o.ties || (o.ties = {});
+  // G7(2026-12-07): 정사만이 아니라 그 문파가 나를 보는 눈(평판)과 세계 시뮬의 그 문파 처지(전쟁 중·쇠락)를 본다
+  const g = pk(P, near), ties = o.ties || (o.ties = {}), rep = (P.rep || {})[g.id] || 0, wg = P.world && P.world.F && P.world.F[g.id];
+  const same = rep >= 25 ? true : rep <= -25 ? false : (wg && wg.state && /전쟁|교전|쇠락/.test(wg.state) && g.t !== side) ? false : (g.t === side || (side === '중' && g.t !== '마'));
   const kind = same ? pk(P, ['marry', 'spar', 'ally']) : pk(P, ['spar', 'check', 'check']);
   const dirs = o.direct.map(id => byId(P, id)).filter(n => n && (n.age || 14) >= 17);
   if (kind === 'marry' && dirs.length) {

@@ -62,7 +62,7 @@ LK.afterSpar = function* (P, n, win, stage) {
   const look = LK.ensure(P, n);
   if (!(look >= 62 || P.R() < 0.15) || P.R() > 0.55) {
     // 거꾸로 상대가 내 얼굴에 눈이 간다(T39): 내 풍모가 빼어나면 비무가 끝나고도 상대가 나를 오래 본다. 몇 달 뒤 핑계를 대고 찾아온다(LK.year)
-    if ((P.apt.풍모 || 50) >= 64 && !n.lkSmit && P.R() < 0.4 + ((P.apt.풍모 || 50) - 64) / 60) {
+    if ((P.apt.풍모 || 50) >= 64 && !n.lkSmit && !n.drawn && P.R() < 0.4 + ((P.apt.풍모 || 50) - 64) / 60) {
       n.lkSmit = P.year; n.heart = Math.max(n.heart || 0, 0.35); n._lkSpar = P.year; (P.lk || (P.lk = { c: {} })).c.smit = ((P.lk.c || {}).smit || 0) + 1;
       say(P, pk(P, [`${J(n.name, '이가')} 칼을 거두고도 한참 내 얼굴을 보았다. 눈이 마주치자 얼른 고개를 돌렸다. 귀끝이 붉었다.`, `포권을 하던 ${J(n.name, '이가')} 손을 내리는 것을 잊었다. 동무가 옆구리를 찌르고서야 돌아섰다.`, `${J(n.name, '은는')} 진 것보다 다른 일로 얼굴이 달아오른 듯했다. 돌아가다 두 번이나 돌아보았다.`]), 'bond', n);
     }

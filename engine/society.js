@@ -330,7 +330,7 @@ function* discYear(P) {
     const p = n.teach === '실전' ? 0.65 : n.teach === '전수' ? 0.55 : 0.45;
     const win = P.R() < p * (tal >= 1 ? 1.2 : 1);
     const foe = pk(P, ['장터 왈패', '다른 무관의 제자', '산길의 좀도둑', '시비 거는 낭인']);
-    i.say(P, `${J(n.name, '이가')} 처음으로 칼을 섞었다. 상대는 ${foe}였다.`, 'act');
+    i.say(P, `${J(n.name, '이가')} 처음으로 칼을 섞었다. 상대는 ${LIFE._in.ESS(foe)}.`, 'act');
     if (win) { n.realm = Math.max(n.realm || 0, 1); n.real = (n.real || 0) + 15; n.bond = (n.bond || 0) + 8; i.say(P, `${J(n.name, '이가')} 이겼다. 돌아와서는 내 앞에서 몇 번이고 그 합을 다시 펼쳐 보였다. ${n.teach === '기초' ? '다져 둔 하체가 끝까지 버텼다.' : ''}`, 'ok'); }
     else { n.bond = (n.bond || 0) + 3; i.say(P, `${J(n.name, '이가')} 졌다. 팔에 붕대를 감고 돌아와 고개를 들지 못했다. ${n.teach === '실전' ? '너무 일찍 내보냈나 싶었다.' : '그날 밤 혼자 연무장에 나가 있었다.'}`, 'ng'); }
   } else if (st === 3) {
