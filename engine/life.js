@@ -443,7 +443,7 @@ function learn(P, def, how) {
 }
 function byRole(P, role) {
   const l = P.arts.filter(a => !a.lock && !(a.cmo && !a.cu) && (a.def.roles || [a.def.role]).includes(role));
-  if (role === '공격') return l.sort((x, y) => artPow(y) - artPow(x))[0] || null;
+  if (role === '공격') return l.sort((x, y) => artPow(y) * (LIFE.GA ? LIFE.GA.profK(y) : 1) - artPow(x) * (LIFE.GA ? LIFE.GA.profK(x) : 1))[0] || null; // 주력 무공: 위력 × 실전 숙련(새로 얻은 무공이 바로 주력을 빼앗지 않는다)
   // 마공으로 단전을 다시 세웠으면 그 심법이 몸의 중심이다(재정립)
   if (role === '심법' && P.flags.maHeart) { const h = l.find(a => a.def.n === P.flags.maHeart); if (h) return h; }
   return l.sort((x, y) => gIdx(y.def.g) - gIdx(x.def.g) || y.sung - x.sung)[0] || null;
@@ -3601,7 +3601,7 @@ function trainYear(P, cnt) {
     if (LIFE.FM && after > before) LIFE.FM.onSung(P, a, before, after);
     for (const mk of [4, 8, 12]) if (before < mk && after >= mk) { say(P, `「${a.def.n}」 ${mk === 12 ? '대성' : mk + '성'}에 이르렀다.`, mk === 12 ? 'big' : 'art'); if (mk === 12) addAch(P, '대성'); }
   }
-  if (LIFE.AG) LIFE.AG.year(P, cnt, focus); if (LIFE.BD) LIFE.BD.year(P, cnt, focus);
+  if (LIFE.AG) LIFE.AG.year(P, cnt, focus); if (LIFE.BD) LIFE.BD.year(P, cnt, focus); if (LIFE.GA) LIFE.GA.year(P);
   if (LIFE.D) { LIFE.D.insight(P, m || h, focus, cnt); LIFE.D.fakeYear(P, cnt); }
   if (LIFE.E && LIFE.E.libRecall) LIFE.E.libRecall(P);
   // 스탯 성장

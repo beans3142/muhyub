@@ -97,10 +97,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 CP.html = function (P) {
   const cp = CP.of(P), parts = CP.parts(P), b = CP.body(P);
   const ladder = I().REALMS.map((r, i) => `${r} ${CP.fmt(LADDER[i])}`).join(' · ');
-  return `<details class="cp"><summary><span>전투력</span><b>${CP.fmt(cp)}</b><small>내역·몸의 지표</small></summary>
+  const GA = LIFE.GA;
+  return `<details class="cp"${GA ? ' open' : ''}><summary><span>무위</span><b>${GA ? esc(GA.tile(P)) : CP.fmt(cp)}</b><small>${GA ? '기량·내공·외공·주력 무공' : '내역·몸의 지표'}</small></summary>${GA ? GA.html(P) : ''}
+  <details class="cp-x"><summary>계산 내역 <small>전투력 ${CP.fmt(cp)}</small></summary>
   <div class="cp-l" data-tip="${esc('경지 기준값: ' + ladder)}">경지 기준 ${esc(ladder)}</div>
   <div class="cp-p">${parts.map(([k, v, m]) => `<span>${esc(k)}</span><i>${esc(v)}</i><b>${esc(m)}</b>`).join('')}</div>
   <div class="cp-b">${b.stats.map(g => `<div><small>${g.b}</small>${g.l.map(x => `<span data-tip="${esc(`바탕값 ${x.base} (경지 배율을 뺀 값)`)}">${x.s} <b>${x.v.toLocaleString()}</b></span>`).join('')}</div>`).join('')}</div>
-  <div class="cp-p">${b.rows.map(([k, v, m]) => `<span>${esc(k)}</span><i>${esc(v)}</i><b>${esc(m)}</b>`).join('')}</div></details>`;
+  <div class="cp-p">${b.rows.map(([k, v, m]) => `<span>${esc(k)}</span><i>${esc(v)}</i><b>${esc(m)}</b>`).join('')}</div></details></details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

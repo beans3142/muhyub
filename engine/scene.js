@@ -134,7 +134,7 @@ SC.duel = function* (P, n, opts, per) {
   }
   // 1. 대치
   const TIP = (k, d) => (LIFE.READ ? LIFE.READ.tip(P, k) : d);
-  const sense = LIFE.senseScene ? LIFE.senseScene(P, n, true) : '';
+  const sense = (LIFE.senseScene ? LIFE.senseScene(P, n, true) : '') + (LIFE.GA ? LIFE.GA.sense(P, n) : ''); // 내공은 기감으로 짐작, 외공은 부딪혀 봐야 안다
   const A = [['정면으로 맞선다', i.guessOdds(P, n, per), 'fore'], ['먼저 피하며 수를 읽는다', TIP('read', '버릇이 보이면 한결 나을 것 같다'), 'fore']];
   if (unaware) A.push(['먼저 친다', TIP('first', '상대가 아직 나를 알아채지 못한 것 같다'), 'fore']);
   if ((i.myMen(P) || 0) > 0 && !opts.spar) A.push(['수하를 불러 함께 친다', TIP('men', '머릿수로 누를 수 있을 것 같다'), 'fore']);
@@ -172,6 +172,7 @@ SC.duel = function* (P, n, opts, per) {
     if (LIFE.QC) m += LIFE.QC.tick(P, n, bout);
     P._duelM = m;
     const mv = LIFE.QC ? LIFE.QC.foeMove(P, n, m, bout) : null;
+    if (mv && LIFE.GA) mv.txt = LIFE.GA.firstMove(P, n, bout) + mv.txt;
     const ans = mv ? LIFE.QC.answers(P, n, mv, bout) : [];
     // 대응은 셋까지: 내 기로 받는 수가 있으면 맨몸의 수 하나와 기의 수 둘, 없으면 맨몸의 수 셋
     const keep = ans.filter(x => x.keep), qa = ans.filter(x => x.qi && !x.keep), ba = ans.filter(x => !x.qi && !x.keep), pickA = (qa.length ? ba.slice(0, 3 - Math.min(2, qa.length)).concat(qa.slice(0, 2)) : ba.slice(0, 3)).concat(keep);
@@ -188,7 +189,7 @@ SC.duel = function* (P, n, opts, per) {
     const chosen = B[b] || B[0], pb = chosen[0];
     if (mv) i.say(P, mv.txt, 'act');
     i.say(P, `▸ ${pb}`, 'pick');
-    if (chosen[3]) { m += LIFE.QC.resolve(P, n, mv, chosen[3], bout); if (chosen[3].hold && asks < 4 && round + 1 >= asks) asks++; }
+    if (chosen[3]) { let dm = LIFE.QC.resolve(P, n, mv, chosen[3], bout); if (dm >= 0.5 && LIFE.GA && !chosen[3].hold) dm *= LIFE.GA.onHit(P, n, bout); m += dm; if (chosen[3].hold && asks < 4 && round + 1 >= asks) asks++; }
     else if (fp && pb.startsWith('「')) { const u = LIFE.FM.use(P, fp, n.name); m += u.d; if (!u.ok && m < 0 && P.R() < 0.2) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 초식이 막혀` }); }
     else if (pb === '몰아친다') { m += 0.4; if (m < 0 && P.R() < 0.3) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 무리하게 덤비다` }); }
     else if (pb === '버티며 틈을 본다') m += 0.15;
