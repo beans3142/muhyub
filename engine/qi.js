@@ -62,6 +62,7 @@ const MOVES = {
   맞댐: { w: { 강: 1.5, 유: 1, 쾌: 0.5, 변: 0.5 }, txt: (n, t) => `${jo(n.name, '이', '가')} ${ul(t[3])} 내 ${'{my}'}에 바짝 맞댄 채 내력을 밀어 넣었다. 힘겨루기다.` },
   발출: { w: { 쾌: 1.5, 강: 1.5, 변: 1.5, 유: 1.5 }, min: 3, txt: (n, t) => `${jo(n.name, '의', '의')} ${t[3]}에서 ${ga(t[1])} 뻗어 나왔다. 서너 걸음 밖에서 허공을 가르며 날아든다.` },
   강기: { w: { 강: 2.5, 쾌: 2, 변: 2, 유: 2 }, min: 5, txt: (n, t) => `${jo(n.name, '의', '의')} ${t[3]}에 눈에 보이는 빛이 굳었다. ${ul(t[2])} 두르고 정면으로 짓쳐 든다.` },
+  팔노림: { w: { 강: 0.15, 쾌: 0.2, 변: 0.15, 유: 0.1 }, txt: (n, t) => `${jo(n.name, '의', '의')} ${ga(t[3])} 낮게 파고들어 내 오른팔 힘줄을 노렸다. 죽이려는 수가 아니라 팔을 끊으려는 수다.` },
   암기: { w: { 변: 1, 쾌: 1, 강: 0, 유: 0.3 }, role: /살수|자객|암살|사파|당가|흑도|복면/, txt: n => `${jo(n.name, '이', '가')} 소매를 털었다. 바늘 같은 것이 여러 줄기로 날아들었다.` },
 };
 const BEAST = {
@@ -75,20 +76,67 @@ QC.eye = function (P) {
   const i = I(), a = P.apt || {};
   return Math.max(0.3, 1 + ((a.오성 ?? 50) - 50) / 30 + ((a.근골 ?? 50) - 50) / 80 + (i.baseOf(P, '수읽기') - 50) / 100 + Math.min(1, (P.real || 0) / 200));
 };
-QC.bout = () => ({ read: 0, turn: 0, habit: null, seen: 0 });
+// ---------- 체력·내력과 싸움의 길(2026-12-07 사용자: 체력·내공으로 단기결전·장기전, 팔을 끊는 수, 허초를 거듭 넣는 상대, 특정 초식을 쓰는 상대) ----------
+// 한 싸움 안의 숨(sta)과 내력(qi)은 100에서 줄어든다. 수마다 드는 몫이 다르고(몰아치기·강기는 크다), 버티는 힘(체력·지속, 내공의 두께)이 클수록 덜 준다.
+// 숨이 바닥나면 판정이 무거워지고, 상대의 숨이 먼저 바닥나면 진짜 빈틈이 잦아진다. 합이 이어질수록 숨의 차이가 기세로 넘어간다
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+QC.bout = function (P, n, opts) {
+  const b = { read: 0, turn: 0, habit: null, seen: 0, sta: 100, qi: 100, fsta: 100, fqi: 100, plan: null, feint: 0, foeArm: false, myArm: false, said: {} };
+  if (!P || !n) return Object.assign(b, { mEnd: 1, qEnd: 1, fEnd: 1, fqEnd: 1 });
+  const i = I(), sty = LIFE.npcStyle && !n.beast ? LIFE.npcStyle(P, n) : '강';
+  // 절정 무인의 바탕값(체력 60·지속 55 안팎, engine/forms.js NORM)을 1로 본다
+  b.mEnd = clamp((i.baseOf(P, '체력') / 0.6 + i.baseOf(P, '지속') / 0.55) / 200, 0.4, 2.2);
+  b.qEnd = clamp(i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1), 0.4, 2.2);
+  b.fEnd = clamp(1 + ((n.realm || 0) - P.realm) * 0.15 + (sty === '유' ? 0.1 : sty === '강' ? -0.05 : 0) + (P.R() - 0.5) * 0.3 + (n.beast ? 0.2 : 0), 0.5, 2);
+  b.fqEnd = clamp(1 + ((n.realm || 0) - P.realm) * 0.2 + (P.R() - 0.5) * 0.3, 0.4, 2.2);
+  // 상대의 싸움 버릇: 변초 쓰는 자는 허초를 거듭 넣고, 손속이 독한 자는 팔을 노리고, 사문이 있는 자는 제 무공의 초식을 쓴다
+  if (!n.beast) {
+    let def = null;
+    try { def = (n.arts && n.arts[0] && G.ARTS.find(a => a.n === n.arts[0])) || (n.fid && i.factionArt ? i.factionArt(P, n.fid, Math.min(5, Math.max(0, (n.realm || 1) - 1)), '공격') : null); } catch (e) { def = null; }
+    const fl = def && LIFE.FM ? LIFE.FM.forms(def) : [];
+    if (fl.length) { b.fart = def; b.fforms = fl; const key = Object.keys(TOOL).find(x => String(def.k || '').includes(x)); if (key) n.qtool = key; }
+    b.fPlan = sty === '변' && P.R() < 0.6 ? '허초' : (/사|마/.test(n.t || '') || /살수|자객|마두|흉적|추살/.test(n.role || '')) && P.R() < 0.4 ? '단근' : fl.length && P.R() < 0.7 ? '초식' : null;
+  }
+  return b;
+};
+const BREATH = v => v > 70 ? '고르다' : v > 40 ? '거칠어졌다' : v > 15 ? '턱에 찼다' : '바닥났다';
+QC.status = b => b ? `<div class="sense">내 숨 ${BREATH(b.sta)} · 내력 ${Math.max(0, Math.round(b.qi / 10))}할 남짓${b.myArm ? ' · 오른팔이 저리다' : ''} — 상대의 숨 ${BREATH(b.fsta)}${b.foeArm ? ' · 상대는 한 팔을 늘어뜨렸다' : ''}</div>` : '';
+// 합이 넘어갈 때: 숨의 차이가 기세로 넘어가고, 바닥난 쪽을 한 번 알린다
+QC.tick = function (P, n, b) {
+  if (!b) return 0;
+  const i = I();
+  if (b.sta <= 35 && !b.said.me) { b.said.me = 1; i.say(P, '숨이 턱까지 찼다. 팔이 무거워지기 시작했다.', 'muted'); }
+  if (b.fsta <= 35 && !b.said.foe) { b.said.foe = 1; i.say(P, `${jo(n.name, '의', '의')} 숨소리가 거칠어졌다. ${n.beast ? '움직임이 굼떠졌다.' : '칼끝이 조금씩 처진다.'}`, 'ok'); }
+  return (b.sta - b.fsta) / (b.plan === '장기' ? 110 : 260);
+};
+// 대치에서 고르는 싸움의 길
+QC.planOpts = function (P, n, b) {
+  if (!b || n.beast) return [];
+  const longer = b.mEnd * 0.6 + b.qEnd * 0.4 > b.fEnd * 0.6 + b.fqEnd * 0.4;
+  return [['단기결전으로 몰아붙인다', b.qEnd >= 0.9 ? '내력을 한꺼번에 쏟으면 처음 몇 합은 내 것이다. 길어지면 바닥난다' : '내력이 넉넉지 않다. 쏟고 나면 버틸 것이 없을 것 같다', 'fore'], ['힘을 아끼며 장기전으로 끈다', longer ? '오래 끌면 상대가 먼저 지칠 것 같다' : '오래 끌면 내가 먼저 지칠 것 같다', 'fore']];
+};
+QC.planDo = function (P, n, b, kind) {
+  const i = I();
+  if (kind === '장기') { b.plan = '장기'; i.say(P, '서두르지 않기로 했다. 숨을 길게 고르고 상대가 먼저 지치기를 기다린다.', 'act'); return 0; }
+  b.plan = '단기'; b.burst = 2; b.qi -= 35 / b.qEnd; b.sta -= 15 / b.mEnd;
+  const r = i.check(P, '발경', 50, (b.qEnd - 1) * 15);
+  i.say(P, r.ok ? `단전의 기운을 한꺼번에 끌어올려 첫 합부터 몰아붙였다. ${jo(n.name, '이', '가')} 세 걸음을 밀려났다.` : '기운을 쏟아부었지만 상대가 물러서지 않았다. 아낀 것 없이 쓴 내력이 아깝다.', r.ok ? 'ok' : 'ng');
+  return r.ok ? 1.1 : -0.1;
+};
 const HABIT = ['찌르기 전에 왼 어깨가 먼저 내려간다', '크게 휘두른 뒤에는 반 박자 숨을 고른다', '물러설 때 늘 오른발이 먼저 빠진다', '세 번째 수 뒤에 칼끝이 위로 들린다', '허초를 낼 때 눈이 먼저 그쪽으로 간다', '막을 때 팔꿈치가 몸에서 떨어진다'];
 const OPEN = [n => `${jo(n.name, '의', '의')} 칼끝이 한 박자 늦게 돌아왔다. 왼쪽 옆구리가 비었다.`, n => `${jo(n.name, '이', '가')} 숨을 몰아쉬며 자세가 반쯤 무너졌다. 가슴께가 열렸다.`, n => `${jo(n.name, '이', '가')} 크게 휘두른 뒤 등을 반쯤 보였다.`];
 QC.foeMove = function (P, n, m, bout) {
   const i = I();
   // 허점: 진짜 빈틈일 수도, 일부러 보인 미끼일 수도 있다. 꾀 많은 결(변·유)·경지가 위인 상대일수록 미끼가 많고, 밀리는 상대는 진짜 빈틈을 보인다
-  if (!n.beast && bout && P.R() < 0.2 + Math.min(0.15, bout.turn * 0.05)) {
+  if (!n.beast && bout && P.R() < 0.2 + Math.min(0.15, bout.turn * 0.05) + (bout.fsta < 30 ? 0.2 : 0)) {
     const sty = LIFE.npcStyle ? LIFE.npcStyle(P, n) : '강';
-    const bait = P.R() < Math.max(0.1, Math.min(0.8, (/변|유/.test(sty) ? 0.55 : 0.35) + ((n.realm || 0) - P.realm) * 0.1 - (m > 0.5 ? 0.25 : 0)));
+    const bait = bout.fsta >= 30 && P.R() < Math.max(0.1, Math.min(0.8, (/변|유/.test(sty) ? 0.55 : 0.35) + ((n.realm || 0) - P.realm) * 0.1 - (m > 0.5 ? 0.25 : 0))); // 지친 상대의 빈틈은 진짜다
+    bout.fsta -= 8 / bout.fEnd;
     const sense = P.R() < Math.min(0.9, (QC.eye(P) - 0.6) * 0.3 + bout.read * 0.15);
     const t = toolOfK(foeTool(P, n));
     return { k: '허점', t, nl: QC.npcLv(n), bait, sensed: sense, txt: i.pk(P, OPEN)(n) + (sense ? (bait ? ' 그런데 그 어깨에 힘이 빠지지 않았다. 일부러 보인 틈 같다.' : ' 숨이 진짜로 흐트러졌다. 거짓 틈이 아니다.') : '') };
   }
-  if (n.beast) { const k = i.pk(P, Object.keys(BEAST)); return { k, beast: 1, txt: BEAST[k](n) }; }
+  if (n.beast) { const k = i.pk(P, Object.keys(BEAST)); if (bout) bout.fsta -= 20 / bout.fEnd; return { k, beast: 1, txt: BEAST[k](n) }; }
   const sty = LIFE.npcStyle ? LIFE.npcStyle(P, n) : '강', nl = QC.npcLv(n), t = toolOfK(foeTool(P, n));
   const c = [];
   for (const [k, d] of Object.entries(MOVES)) {
@@ -98,12 +146,30 @@ QC.foeMove = function (P, n, m, bout) {
     if (k === '몰아침' && m < 0) w *= 1.6; // 내가 밀리면 몰아친다
     if (k === '거리' && m > 0.5) w *= 1.5; // 상대가 밀리면 거리를 둔다
     if ((k === '발출' || k === '강기') && nl > QC.lv(P)) w *= 1.8; // 내가 못 하는 것을 쓴다
+    if (bout) {
+      if (bout.fPlan === '허초' && k === '허초') w *= 3;
+      if (bout.fPlan === '단근' && k === '팔노림' && !bout.myArm) w = 2.5;
+      if ((k === '발출' || k === '강기' || k === '맞댐') && bout.fqi < 25) w *= 0.15; // 내력이 바닥나면 기를 못 쓴다
+      if ((k === '몰아침' || k === '내려침') && bout.fsta < 25) w *= 0.4; // 숨이 차면 몰아치지 못한다
+    }
     c.push([k, w]);
   }
   const tot = c.reduce((a, x) => a + x[1], 0); let r = P.R() * tot, k = c[0][0];
   for (const [kk, w] of c) { r -= w; if (r <= 0) { k = kk; break; } }
   const my = toolOfK(i.mainArt(P) && i.mainArt(P).def.k)[3];
-  return { k, t, nl, txt: MOVES[k].txt(n, t).replace('{my}', my) };
+  let txt = MOVES[k].txt(n, t).replace('{my}', my), form = null;
+  if (bout) {
+    const COST = { 몰아침: [28, 0], 내려침: [24, 0], 허초: [14, 0], 거리: [8, 0], 맞댐: [20, 12], 발출: [12, 15], 강기: [16, 25], 암기: [10, 0], 팔노림: [18, 0] }[k] || [14, 0];
+    bout.fsta -= COST[0] / bout.fEnd; bout.fqi -= COST[1] / bout.fqEnd;
+    if (k === '허초') { bout.feint++; if (bout.feint >= 2) txt = `또 허초다. 벌써 ${bout.feint}번째다. ` + txt; }
+    // 제 무공의 초식 이름을 걸고 낸다
+    if (bout.fforms && k !== '거리' && P.R() < (bout.fPlan === '초식' ? 0.6 : 0.25)) {
+      const want = k === '허초' ? ['변'] : k === '강기' || k === '내려침' ? ['살', '공'] : ['공', '변'];
+      const l = bout.fforms.filter(f => want.includes(f.t)); form = l.length ? l[Math.floor(P.R() * l.length)] : null;
+      if (form) txt = `「${form.n}」! ${jo(n.name, '이', '가')} 「${bout.fart.n}」의 ${form.title.replace(/ .*/, '')}을 펼쳤다. ` + txt;
+    }
+  }
+  return { k, t, nl, txt, form };
 };
 
 // ---------- 나의 대응 ----------
@@ -120,8 +186,13 @@ QC.answers = function (P, n, mv, bout) {
     if (lv >= 3) add(`${ro(me[1])} 거리를 둔 채 벤다`, '다가오기 전에 끝낼 수 있다', '정교', 45, 0.8, -0.2, `${ga(me[1])} 허공을 갈라 ${jo(F, '의', '의')} 앞발을 끊었다.`, `${ga(me[1])} 털가죽을 스치기만 했다.`, 0);
     return A;
   }
-  const dcG = 50 + Math.max(0, gap) * 8 - Math.max(0, -gap) * 4;
+  const dcG = 50 + Math.max(0, gap) * 8 - Math.max(0, -gap) * 4 + (mv.form ? 3 : 0);
   switch (mv.k) {
+    case '팔노림':
+      add('팔을 거두며 흘린다', '힘줄만 지키면 된다', '유연', dcG, 0.3, -0.4, `팔을 몸 쪽으로 당기며 비껴 흘렸다. ${ga(mv.t[3])} 소매만 가르고 지나갔다.`, `거두는 팔이 반 박자 늦었다.`, 0); A[A.length - 1].arm = 1;
+      add(`${ro(me[3])} 손목을 쳐 막는다`, '들어오는 손목을 먼저 치면 수가 끊긴다', '정교', dcG + 3, 0.5, -0.4, `들어오는 손목을 먼저 쳤다. ${jo(F, '이', '가')} 손을 거두었다.`, `손목을 노렸지만 빗나갔다.`, 0); A[A.length - 1].arm = 1;
+      if (!bout || !bout.foeArm) { add('되레 상대의 팔을 노린다', '같은 수로 갚는다. 빗나가면 내 팔이 위험하다', '반응', dcG + 8, 1.0, -0.6, `팔을 내주는 척 비틀어 ${jo(F, '의', '의')} 팔꿈치 안쪽을 그었다. ${jo(F, '의', '의')} 팔이 축 늘어졌다.`, `되받으려다 내 팔이 먼저 열렸다.`, 0); A[A.length - 1].arm = 1; A[A.length - 1].armWin = 1; }
+      break;
     case '허점':
       A.push({ n: '빈틈을 찌른다', tip: mv.sensed && mv.bait ? '일부러 보인 틈 같다' : '들어가면 크게 기운다', kind: 'stab', keep: 1 });
       if (mv.sensed && mv.bait) A.push({ n: '미끼를 무는 척 되받아친다', tip: '노리는 칼이 오는 자리를 안다', kind: 'counter', keep: 1 });
@@ -140,6 +211,7 @@ QC.answers = function (P, n, mv, bout) {
       break;
     case '허초':
       add('실초가 나올 때까지 기다린다', '허초에 속지 않으면 실초가 보인다', '수읽기', dcG - 6, 0.5, -0.4, `흔들리는 끝을 보지 않고 어깨를 보았다. 실초가 나오는 자리에 내 ${ga(me[3])} 먼저 가 있었다.`, `기다린 실초가 생각과 다른 데서 나왔다.`, 0.25);
+      if (bout && bout.feint >= 2) { add('같은 허초의 장단을 끊는다', `벌써 ${bout.feint}번째다. 장단이 읽힌다`, '수읽기', dcG - 8 - bout.feint * 3, 0.9, -0.3, `세 박자째에 실초가 온다는 것을 이제 안다. 갈라지는 끝을 무시하고 셋째 박자에 ${ul(me[3])} 놓았다. ${jo(F, '의', '의')} 실초가 내 ${me[3]}에 걸렸다.`, `장단을 바꿨다. 읽었다고 생각한 순간 다른 박자로 들어왔다.`, 0.2); A[A.length - 1].keep = 1; }
       add('허초째 베어 버린다', '빠르기만 하면 허초가 실초가 되기 전에 끝난다', '순발', dcG, 0.7, -0.5, `허초가 갈라지기 전에 한가운데를 베었다. ${jo(F, '의', '의')} 초식이 통째로 끊겼다.`, `허초를 쫓다 진짜 칼을 놓쳤다.`, 0.3);
       break;
     case '거리':
@@ -174,6 +246,10 @@ QC.answers = function (P, n, mv, bout) {
   } else if (lv === 2 && /몰아침|내려침|맞댐/.test(mv.k)) {
     add(`날에 ${ul(me[1])} 둘러 맞선다`, '기를 두른 날이면 범병은 베어진다', '근력', dcG, 0.6, -0.4, `${me[3]}에 희미한 기가 감돌았다. 맞부딪친 ${jo(F, '의', '의')} ${mv.t[3]}에 이가 빠졌다.`, `기를 두르는 데 한 박자가 걸렸다.`, 0.25, 'qi');
   }
+  // 상대의 팔을 노린다: 목숨 대신 싸울 힘을 끊는다(내가 기세를 쥐고 있을 때)
+  if (bout && !bout.foeArm && !mv.beast && P._duelM >= -0.3) A.push({ n: '상대의 팔을 노린다', tip: '목숨 대신 싸울 힘을 끊는다. 빗나가면 품이 열린다', kind: 'arm', keep: 1, dc: dcG + 6 });
+  // 내력이 모자라면 기의 수는 흩어진다
+  if (bout) for (const x of A) if (x.qi && bout.qi < (lv >= 5 ? 22 : 14)) x.tip = '내력이 바닥이다. 기가 제대로 서지 않을 것 같다';
   // 버티며 읽는다: 늘 고를 수 있다. 오성·무재가 좋을수록 버릇이 빨리 보인다
   add('버티며 상대를 읽는다', bout && bout.read >= 1 ? '버릇이 거의 보일 것 같다' : '서두르지 않고 버릇을 읽는다. 기세는 크게 얻지 못한다', '수읽기', 40, 0.1, -0.2, `서두르지 않고 받아 넘기며 ${jo(F, '의', '의')} 어깨와 발을 보았다.`, `받아 넘기는 사이 몇 번 아찔했다.`, 0.1);
   A[A.length - 1].hold = 1; A[A.length - 1].keep = 1;
@@ -199,6 +275,12 @@ function special(P, n, mv, ans, bout) {
     say('진짜 빈틈이었다. 반 박자 늦었지만 끝이 스쳤다.', 'ok'); return 0.5;
   }
   if (ans.kind === 'counter') { const r = i.check(P, '반응', 45, eye * 3); say(r.ok ? `미끼를 무는 척 몸을 던졌다가 반 치 앞에서 꺾었다. 노리고 들어온 ${jo(F, '의', '의')} 칼 옆으로 내 ${ga(me[3])} 먼저 닿았다.` : `되받아치려 했지만 ${jo(F, '이', '가')} 한 수 더 감춰 두고 있었다.`, r.ok ? 'big' : 'ng'); return r.ok ? 1.3 : -0.5; }
+  if (ans.kind === 'arm') {
+    const r = i.check(P, '정교', ans.dc || 56, eye * 2 + (bout.fsta < 35 ? 6 : 0)); bout.sta -= 20 / bout.mEnd;
+    const blade = /검|도|창|조|편/.test(me[0]);
+    if (r.ok) { bout.foeArm = true; n.maimed = '팔'; say(blade ? `칼끝을 낮춰 ${jo(F, '의', '의')} 팔꿈치 안쪽 힘줄을 그었다. ${ga(mv.t[3])} 땅에 떨어질 듯 흔들렸다. 한쪽 팔이 축 늘어졌다.` : `${jo(F, '의', '의')} 팔꿈치를 잡아 꺾었다. 뼈가 어긋나는 소리가 났다.`, 'big'); return 0.9; }
+    say(`팔을 노린 수가 빗나갔다. 내 품이 반쯤 열렸다.`, 'ng'); return -0.4;
+  }
   if (ans.kind === 'read') {
     const r = i.check(P, '반응', 50 - bout.read * 5, eye * 3); const h = bout.habit; bout.habit = null; bout.read = 0;
     say(r.ok ? `${F}의 버릇 — ${h}. 그 순간을 기다렸다가 먼저 들어갔다. ${jo(F, '의', '의')} 눈이 커졌다.` : `버릇을 노렸지만 ${jo(F, '이', '가')} 눈치채고 흐름을 바꿨다.`, r.ok ? 'big' : 'ng');
@@ -222,14 +304,28 @@ function readGain(P, n, ans, ok, bout) {
 QC.resolve = function (P, n, mv, ans, bout) {
   const i = I();
   if (bout) bout.turn++;
-  if (ans.kind) return special(P, n, mv, ans, bout || QC.bout());
+  if (ans.kind) { const b0 = bout || QC.bout(); const v = special(P, n, mv, ans, b0); if (ans.kind !== 'arm') b0.sta -= 18 / (b0.mEnd || 1); return v; }
   let bonus = 0;
   if (ans.qi) { const ratio = i.effQi(P) / Math.max(1, (i.REQQI[n.realm || 0] || 1) * 1.15); bonus += Math.max(-15, Math.min(15, (ratio - 1) * 20)); }
+  if (bout) {
+    const qc = ans.qi ? (QC.lv(P) >= 5 ? 22 : 14) : ans.n === '내력으로 맞선다' ? 12 : 0, sc = (ans.hold ? 13 : ans.qi ? 17 : 22) * (bout.plan === '장기' ? 0.7 : 1);
+    if (qc && bout.qi < qc) { bonus -= 15; i.say(P, '내력이 바닥나 기가 제대로 서지 않았다.', 'muted'); }
+    bout.qi -= qc / bout.qEnd; bout.sta -= sc / bout.mEnd;
+    bonus -= bout.sta < 15 ? 12 : bout.sta < 35 ? 6 : 0;
+    bonus += (bout.fsta < 30 ? 6 : 0) + (bout.foeArm ? 8 : 0) - (bout.myArm ? 6 : 0);
+    if (bout.burst > 0) { bout.burst--; bonus += 10; } // 단기결전: 쏟아부은 내력이 처음 두 합을 민다
+  }
   bonus += (P.real || 0) / 60 + 6; // 받아칠 길을 고른 것 자체가 반은 읽은 것이다(무작위로 골라도 기세가 버티기와 비슷하게)
   const r = i.check(P, ans.st, ans.dc, bonus);
   i.say(P, r.ok ? ans.ok : ans.ng, r.ok ? (ans.up >= 1 ? 'big' : 'ok') : 'ng');
   if (!r.ok && ans.hurt && P.R() < ans.hurt) i.hurtMe(P, 1, { kind: ans.qi ? '내상' : '외상', why: `${n.name}의 수를 받다가` });
   if (!r.ok && ans.qi === 'break') { if ((P.weapon || 0) >= 1 && P.weapon < 3 && P.R() < 0.3) { P.weapon--; i.say(P, '아끼던 병기에 금이 갔다. 예전 같지 않을 것이다.', 'ng'); } }
+  if (bout && ans.armWin && r.ok) { bout.foeArm = true; n.maimed = '팔'; }
+  if (bout && ans.arm && !r.ok && !bout.myArm) {
+    bout.myArm = true;
+    if (P.R() < 0.45) i.hurtMe(P, 2, { kind: '외상', part: '오른팔', maim: true, merciless: /사|마/.test(n.t || ''), why: `${jo(n.name, '이', '가')} 팔 힘줄을 노려` });
+    else i.say(P, '오른팔 힘줄이 끊어질 뻔했다. 팔이 저려 칼끝이 떨린다.', 'ng');
+  }
   readGain(P, n, ans, r.ok, bout);
   return r.ok ? ans.up * (r.crit ? 1.4 : 1) : ans.dn * 0.7;
 };

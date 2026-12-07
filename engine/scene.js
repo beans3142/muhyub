@@ -137,12 +137,16 @@ SC.duel = function* (P, n, opts, per) {
   const A = [['정면으로 맞선다', i.guessOdds(P, n, per), 'fore'], ['먼저 피하며 수를 읽는다', TIP('read', '버릇이 보이면 한결 나을 것 같다'), 'fore']];
   if (unaware) A.push(['먼저 친다', TIP('first', '상대가 아직 나를 알아채지 못한 것 같다'), 'fore']);
   if ((i.myMen(P) || 0) > 0 && !opts.spar) A.push(['수하를 불러 함께 친다', TIP('men', '머릿수로 누를 수 있을 것 같다'), 'fore']);
+  const bout = LIFE.QC ? LIFE.QC.bout(P, n, opts) : null;
+  if (bout && !routine) A.push(...LIFE.QC.planOpts(P, n, bout));
   if (!opts.spar) A.push(['물러난다', TIP('retreat', '몸을 빼면 체면이 깎일 것 같다'), 'fore']);
   const a = ambush ? 0 : yield { ask: title, text: `${LIFE._in.J(per.txt, opts.spar ? '과와' : '이가')}${opts.spar ? ' 마주 섰다.' : ' 앞을 막았다.'}${LIFE.talk ? ' ' + LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : ''}${sense}${unaware ? '<div class="sense">상대는 아직 이쪽을 알아채지 못했다.</div>' : ''}`, who: n, options: A };
   const pick = ambush ? '받아친다' : (A[a] || A[0])[0]; if (!ambush) { const lc = P.log[P.log.length - 1], ll = lc && lc.lines && lc.lines[lc.lines.length - 1]; if ((!ll || ll.t !== `▸ ${pick}`) && !foeShown(P, per)) { i.say(P, `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}.`, 'act'); i.say(P, `▸ ${pick}`, 'pick'); } } /* 상대 소개도 기록에 남긴다 */ /* 숙명의 '정면으로 맞선다' 바로 뒤에 같은 줄이 두 번 찍히지 않게 */
   const fg = i.fleeGap(P, n, opts); // 자비 없는 상대는 경지가 위일수록 놓아주지 않고, 빠져나와도 등에 칼이 온다(2026-12-04)
   if (pick === '물러난다') { const r = i.check(P, '순발', 50, P.real / 60 - fg * 15); if (r.ok) { i.say(P, '틈을 보아 몸을 뺐다.', 'muted'); i.fleeCut(P, n, fg); return { win: false, retreat: true, outcome: '실패' }; } i.say(P, '물러나려 했지만 상대가 놓아주지 않았다.', 'ng'); m -= 0.5; }
   else if (/수를 읽는다/.test(pick)) { const r = i.check(P, '수읽기', 50, P.real / 50); if (r.ok) { m += 0.7; i.say(P, `몇 합을 흘려보내며 지켜보았다. ${i.pk(P, ['오른 어깨가 먼저 움직인다.', '세 번째 수 뒤에 숨을 고른다.', '왼발을 디딜 때 틈이 생긴다.'])}`, 'ok'); } else { m -= 0.3; i.say(P, '지켜보는 사이 상대가 먼저 몰아쳤다.', 'ng'); } }
+  else if (/단기결전/.test(pick)) m += LIFE.QC.planDo(P, n, bout, '단기');
+  else if (/장기전/.test(pick)) LIFE.QC.planDo(P, n, bout, '장기');
   else if (/먼저 친다/.test(pick)) { m += 1.2; i.say(P, '상대가 고개를 돌리는 순간 먼저 파고들었다.', 'ok'); }
   else if (/수하를/.test(pick)) { m += 0.9; i.say(P, i.pk(P, ['수하들이 사방을 막았다. 상대가 혼자 버텨야 한다.', '휘파람 한 번에 수하들이 뒤를 끊었다. 상대의 눈이 흔들렸다.', '수하 둘이 좌우로 붙고 하나가 뒤를 막았다. 달아날 길이 없어졌다.', '내가 앞을 막는 사이 수하들이 상대를 둥글게 에워쌌다.']), 'ok'); }
   // 2. 교전. 전에 싸우며 깨친 것이 있으면 첫머리에 그대로 써먹는다(묘리의 출처)
@@ -158,11 +162,14 @@ SC.duel = function* (P, n, opts, per) {
   // 교전(2026-12-07): 합마다 상대가 제 결·경지·기세대로 수를 내고(engine/qi.js), 나는 내가 가진 것(기의 발현·보법·초식·내력)으로 받는다.
   // 목숨이 걸린 팽팽한 싸움은 두 합을 묻는다
   // 버티며 읽기를 고르면 합이 이어진다(최대 넷): 오성·무재가 좋은 사람은 버티는 사이 상대의 버릇을 찾고, 상대는 일부러 허점을 보이기도 한다
-  let asks = decisive ? 2 : 1; const bout = LIFE.QC ? LIFE.QC.bout() : null;
+  let asks = (decisive ? 2 : 1) + (bout && bout.plan === '장기' ? 1 : 0);
   for (let round = routine && !ambush ? asks : 0; round <= asks; round++) {
     m += roll(P, p0, m * 0.08) * (round === 0 ? 0.8 : round < asks ? 0.6 : 1);
-    if (P.alive && (yield* insightBeat(P, n, hard + (m < 0 ? 1 : 0)))) m += 0.6;
+    // 싸우는 도중의 깨달음은 한 싸움에 한 번(합이 길어져도 묘리가 쏟아지지 않게)
+    if (P.alive && !(bout && bout.insight) && (yield* insightBeat(P, n, hard + (m < 0 ? 1 : 0)))) { m += 0.6; if (bout) bout.insight = 1; }
     if (round === asks) break;
+    if (LIFE.QC) m += LIFE.QC.tick(P, n, bout);
+    P._duelM = m;
     const mv = LIFE.QC ? LIFE.QC.foeMove(P, n, m, bout) : null;
     const ans = mv ? LIFE.QC.answers(P, n, mv, bout) : [];
     // 대응은 셋까지: 내 기로 받는 수가 있으면 맨몸의 수 하나와 기의 수 둘, 없으면 맨몸의 수 셋
@@ -176,7 +183,7 @@ SC.duel = function* (P, n, opts, per) {
     if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', TIP('allin', '마음이 버텨 주면 판을 뒤집을 것 같다'), 'fore']);
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
     const head = `${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}`;
-    const b = yield { ask: title, text: `${head}${mv ? ' ' + mv.txt : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}`, who: n, npc: n, options: B.map(x => x.slice(0, 3)) }; // 칼을 섞는 중에는 곁말(첫인사·자기소개)을 붙이지 않는다
+    const b = yield { ask: title, text: `${head}${mv ? ' ' + mv.txt : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}${LIFE.QC ? LIFE.QC.status(bout) : ''}`, who: n, npc: n, options: B.map(x => x.slice(0, 3)) }; // 칼을 섞는 중에는 곁말(첫인사·자기소개)을 붙이지 않는다
     const chosen = B[b] || B[0], pb = chosen[0];
     if (mv) i.say(P, mv.txt, 'act');
     i.say(P, `▸ ${pb}`, 'pick');
@@ -204,7 +211,12 @@ SC.duel = function* (P, n, opts, per) {
     else if (/받아 흘린다/.test(pc)) { const r = i.check(P, '수읽기', 55, P.real / 50); m += r.ok ? 0.8 : -0.4; i.say(P, r.ok ? '상대의 칼을 반 치 차이로 흘려보냈다. 그 반 치가 빈틈이 되었다.' : '읽은 수가 한 박자 늦었다. 칼끝이 어깨를 스쳤다.', r.ok ? 'ok' : 'ng'); }
     else { const r = i.check(P, '의지', 50, (i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1) - 1) * 20); m += r.ok ? 0.7 : 0.1; i.say(P, r.ok ? '단전의 기운을 한꺼번에 끌어올렸다. 맞부딪친 기운에 상대의 손목이 떨렸다.' : '기운을 끌어올렸지만 상대도 물러서지 않았다. 팔이 저릿했다.', r.ok ? 'ok' : 'muted'); }
   }
-  // 3. 끝 — 바탕 판정에 기세를 싣는다
+  // 3. 끝 — 바탕 판정에 기세를 싣는다. 팔을 끊긴 상대는 끝까지 버티지 못한다
+  if (bout && bout.foeArm) m += 0.4;
+  // 남은 숨의 차이: 오래 끈 싸움일수록, 장기전을 고른 사람일수록 크게 갈린다(단기결전은 처음 몇 합에 걸고 끝은 숨으로 치른다)
+  if (bout && bout.turn >= 2) m += Math.max(-0.8, Math.min(0.8, (bout.sta - bout.fsta) / (bout.plan === '장기' ? 60 : bout.plan === '단기' ? 240 : 120)));
+  if (bout && bout.myArm) m -= 0.2;
+  delete P._duelM;
   const r = yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, res, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) }));
   return r;
 };
