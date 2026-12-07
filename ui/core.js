@@ -973,7 +973,7 @@ const SPK_FEM = /^(며느리|딸|할미|아내|손녀|장모|유모|아씨|형�
 function spkHe(ctx, fem) {
   const h = (ctx.hist || []).slice().reverse(), c = h.concat(ctx.mention ? [ctx.mention] : [], ctx.last ? [ctx.last] : []);
   // 그녀: 여자 호칭을 먼저, 그다음 성별을 모르는 이름. 그: 여자 호칭이 아닌 사람
-  if (fem) return c.find(x => SPK_FEM.test(x)) || c.find(x => !SPK_ROLES.includes(x)) || null;
+  if (fem) return c.find(x => SPK_FEM.test(x)) || c.find(x => !SPK_ROLES.includes(x) && !/(꾼|졸|병|병졸|놈|사내|장정|두목|총각|도령)$/.test(x)) || null; // 사내 일꾼(가마꾼)은 그녀로 잇지 않는다
   return c.find(x => !SPK_FEM.test(x)) || c[0] || null;
 }
 function spkNote(ctx, w) { if (!w || w === '나' || w === '누군가') return; ctx.last = w; const h = ctx.hist || (ctx.hist = []); const i = h.indexOf(w); if (i >= 0) h.splice(i, 1); h.push(w); if (h.length > 6) h.shift(); }
@@ -998,6 +998,7 @@ function spkWho(w, ctx) {
 const SPK_SAYV = /(말했다|물었다|웃었다|외쳤다|속삭였다|소리쳤다|중얼거렸다|혀를 찼다|불렀다|투덜댔다|투덜거렸다|울먹였다|수군거렸다|수군댔다|비웃었다|대답했다|답했다|되물었다|졸랐다|한숨을 쉬었다|고개를 저었다|입을 열었다|말을 이었다|덧붙였다|일렀다|타일렀다|소리를 질렀다|웃음을 터뜨렸다|울음을 터뜨렸다|코웃음을 쳤다|빈정거렸다|으르렁거렸다|호통쳤다|다그쳤다|재촉했다|우겼다|빌었다|애원했다)\.$/;
 // 몸짓(「침을 뱉었다」「어깨를 으쓱했다」)의 주어는 사람이다
 const SPK_BODY = /(?:^|\s)(?:(?:고개|어깨|손|눈|눈살|입|입술|침|코|혀|무릎|손뼉|눈썹|턱|이마|가슴|주먹|이|목청|머리)(?:을|를)|한숨을|콧방귀를) [가-힣 ]{0,12}(었다|았다|였다|했다|쳤다|뀌었다)\.$/;
+const SPK_GSTOP = /^(소리|목소리|말|그것|이것|저것|무엇|누구|아무|모두|다들|하나|둘|셋|몇|눈|손|입|얼굴|발|몸|마음|목|귀|코|피|칼|검|문|해|달|바람|비|불|물|땅|하늘|길|배|말|술|등|종이|편지|글|기운|숨|가슴|머리|고개|어깨|팔|다리|이|눈물|웃음|침묵|분위기|소문|기척|그림자|안개|연기|빛|냄새|같|함께|그중|하나|다른|모두들|사람들|누구|아무도|그쪽|여기|거기|저기|오늘|어제|내일|이제|그때|처음|마침)$/;
 function spkSubject(sent, ctx) {
   let who, open = true, prev = '';
   for (const w of sent.split(/\s+/).slice(0, 16)) {
@@ -1013,7 +1014,8 @@ function spkSubject(sent, ctx) {
     if (r !== undefined && open) { who = r; open = false; }
     if ((/(자|고|는데|은데|니|며|면서|어서|아서|때|지만|더니|다가)[,]?$/.test(w) || /^(순간|찰나|참에|무렵|즈음|사이|뒤|후|때에|순간에|틈에)[,]?$/.test(w)) && r === undefined) open = true;
   }
-  if (!who && (SPK_SAYV.test(sent) || SPK_BODY.test(sent))) { let g = sent.split(/\s+/).slice(0, 3).map(w => w.match(/^([가-힣]{2,5})(이|가|께서)$/)).find(Boolean); if (!g) { const c = sent.match(/([가-힣]{2,4}) (?:하나|한 명|한 분|한 사람)(?:이|가) /); if (c) g = [c[0], c[1]]; } if (g && !/^(소리|목소리|말|그것|이것|저것|무엇|누구|아무|모두|다들|하나|둘|셋|몇|눈|손|입|얼굴|발|몸|마음|목|귀|코|피|칼|검|문|해|달|바람|비|불|물|땅|하늘|길|배|말|술|등|종이|편지|글|기운|숨|가슴|머리|고개|어깨|팔|다리|이|눈물|웃음|침묵|분위기|소문|기척|그림자|안개|연기|빛|냄새|같|함께|그중|하나|다른|모두들|사람들|누구|아무도|그쪽|여기|거기|저기|오늘|어제|내일|이제|그때|처음|마침)$/.test(g[1])) who = g[1]; }
+  if (!who && (SPK_SAYV.test(sent) || SPK_BODY.test(sent))) { const ws = sent.split(/\s+/), ok = x => x && !SPK_GSTOP.test(x[1]) && !/(다|었|았|였|했|찾아|아가|어가)$/.test(x[1]) && !/^(칼끝|칼날|칼등|창끝|검끝|화살|벽돌|돌멩이|발끝|손끝|주먹|피|불길|파도)$/.test(x[1]); let g = ws.slice(0, 3).map(w => w.match(/^([가-힣]{2,5})(이|가|께서)$/)).find(ok); if (!g) { const c = sent.match(/([가-힣]{2,4}) (?:하나|한 명|한 분|한 사람)(?:이|가) /); const n = c && c[1].replace(/의$/, ''); if (n && n.length >= 2 && (spkIsRole(n, ctx) || (SPK_SAYV.test(sent) && !/(나자|하자|되자|오자|가자|서자|들자|지자|리자|치자|르자|고|며|면|니|서)$/.test(n)))) g = [c[0], n]; } // 「삼류로 보이는 정파 첩자가 지나가며 말했다.」: 말하는 꼬리 바로 앞 절의 주어(꾸밈말이 길어 앞 세 낱말 밖에 있다)
+    if (!g && SPK_SAYV.test(sent)) { const k = ws.findIndex(w => /(며|면서|고|서)$/.test(w)); const lim = k > 0 ? k : ws.length - 1; for (let q = Math.min(lim, 10) - 1; q >= 3 && !g; q--) { const mm = ws[q].match(/^([가-힣]{2,5})(이|가|께서)$/); if (ok(mm)) g = mm; } } if (ok(g)) who = g[1]; }
   return who || null;
 }
 function dlg(html, ctx) {
