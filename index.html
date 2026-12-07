@@ -334,18 +334,199 @@ body{background:var(--bg);color:var(--ink)}
 .bvwrap{position:relative;max-width:300px;width:100%;margin:0 auto;border:1px solid #3a2e22;box-shadow:inset 0 0 0 2px #0b0806,0 0 0 3px #e6d6b4}
 .bvfx{display:block;width:100%;aspect-ratio:1/1}
 .bvhot{position:absolute;display:block}.bvhot.acu{z-index:3;border-radius:50%}
-/* 모바일 이야기 탭(2026-12-06): 위는 조작줄·탭, 아래는 고른 탭 하나가 화면 전체. 이야기 탭이면 장면·기록, 아니면 정보판 */
-@media(max-width:700px){
-#life:not(.hide){display:flex;flex-direction:column;height:100dvh}
-#life .info{order:0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-right:0!important;border-bottom:1px solid #6f5a3c;box-shadow:none!important}
-#life .info .pane{flex:1;min-height:0;overflow:auto}
-#life .story{order:1;display:none}
-#life.m-story .info{flex:none}#life.m-story .info .pane{display:none}
-#life.m-story .story{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-.bar{padding:6px 10px 8px!important;gap:6px 8px!important}.bar .pnow{font-size:13px}.bar .seg button{padding:4px 8px!important}
-.tabs button{padding:9px 8px 7px!important;font-size:14px!important}
+
+/* ===== 2026-12-04 대사 가독성: 화자 이름표를 또렷하게, 대사는 제 칸에, 서술과 숨 쉴 틈 ===== */
+.dq{display:block;margin:14px 0 6px;padding:0 0 0 14px;border-left:3px solid #8f2a1d;color:#1d160f;font-weight:600;line-height:1.85}
+.dq .spk{display:table;margin:0 0 6px -1px;padding:3px 10px 3px 9px;font:700 12.5px/1.4 "Noto Sans KR",sans-serif;font-style:normal;letter-spacing:.06em;color:#fbf3e2;background:#8f2a1d;border-radius:2px}
+.dq .spk::before{display:none}
+.dq.me{border-left-color:#2f4a63}.dq.me .spk{background:#2f4a63}
+.dq.cont{margin-top:6px}
+.resb .pgnext{margin-top:8px}.resb .pgnext>span:last-child{display:none}
+.dq .dqt{display:block}
+.dq+.dq{margin-top:10px}
+#decision.scene-decision .q,.resb .rlines{color:#4a3c2c}
+.resb .rlines p{margin:0 0 4px}.resb .rlines p+p{margin-top:8px}
+.resb .rlines p.ok .dq,.resb .rlines p.ng .dq{color:#1d160f}
+#decision.scene-decision .ask .who{margin-top:8px;font:600 14px/1.5 "Noto Sans KR",sans-serif;color:#3a2e22;letter-spacing:.02em}
+#decision.scene-decision .whonote{font-size:12.5px;color:#7a6a52;margin:2px 0 0}
+.q.page{min-height:0}
+/* 말하는 사람 그림: 앞으로, 나머지는 한 발 뒤로 */
+.scene-art figure{transition:opacity .25s,filter .25s,transform .25s}
+.scene-art figure.quiet{opacity:.72;filter:saturate(.55) brightness(.9);transform:scale(.97)}
+.scene-art figure.talk{transform:scale(1.02);z-index:1}
+.scene-art figure.talk figcaption{background:#8f2a1d;color:#fbf3e2;border-color:#8f2a1d}
+/* 넘기기 안내: 손가락으로 하는 기기에는 「눌러 넘기기」 */
+.tapHint{display:none}
+@media (hover:none) and (pointer:coarse){.pgnext kbd,#contBtn kbd,#decision .opts button kbd{display:none}.pgnext .keyHint{display:none}.pgnext .tapHint{display:inline}}
+/* 대사창(모바일 게임처럼): 한 장에 대사 하나, 말하는 사람 이름표를 크게 */
+.vn-name{display:table;margin:12px 0 8px;padding:5px 16px 5px 14px;font:700 15px/1.4 "Noto Sans KR",sans-serif;letter-spacing:.08em;color:#fbf3e2;background:#8f2a1d;border-radius:2px;box-shadow:3px 3px 0 #2a1f1222}
+.vn-name.me{background:#2f4a63}
+.vn-dir{display:block;font-size:.9em;line-height:1.75;color:#6f604c;margin:2px 0 0}
+.pgnext .dots.num{font:600 12px/1 "Noto Sans KR",sans-serif;color:#8f2a1d;letter-spacing:.06em}
+.dq .spk b,.vn-name b{color:inherit!important}
+.q.page.say .dq,.rlines.say .dq{border:0;padding:0;margin:0;font-size:19px;line-height:1.85;font-weight:600;color:#1d160f}
+.q.page.say .dq .spk,.rlines.say .dq .spk{display:none}
+.rlines.say p{border:0!important;padding:0!important}
+#decision.scene-decision .q.page{font-size:17px;line-height:1.95;margin-top:10px}
+#decision.scene-decision{min-height:190px}
+.scene-art figure.quiet{opacity:.42;filter:saturate(.4) brightness(.92);transform:scale(.96)}
+/* ===== 2026-12-04 폰: 이야기는 화면 전체, 인물 정보는 아래에서 끌어올리는 시트(접으면 속도 조절·탭만 보인다) ===== */
+.sheetHandle,#sheetShade{display:none}
+@media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  html,body{height:100%;overflow:hidden}
+  #life{display:block;position:relative;height:100dvh;overflow:hidden;--dock:104px}
+  .story{position:absolute;inset:0 0 var(--dock) 0;height:auto;border:0}
+  .shead{padding:6px 12px calc(6px) 12px!important;gap:6px 10px!important;flex-wrap:nowrap!important;align-items:center}
+  .shead .age{font-size:21px!important;flex:none}.shead .age small{font-size:13px!important}
+  .shead .at{font-size:11.5px!important;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shead .era{display:none!important}
+  .shead button{flex:none;font-size:12.5px!important;padding:7px 10px!important;min-height:36px}
+  .feed{inset:49px 0 0!important;padding:8px 14px 24px!important}
+  .ln{font-size:15.5px!important;line-height:1.8!important;grid-template-columns:30px 1fr!important}
+  .yh{font-size:17px!important;padding-top:14px!important}
+  .stage{padding:8px!important;gap:6px!important}
+  .scene-art{inset:0 -4% 30%!important}.scene-art.ensemble{inset:0 -14% 32%!important}.scene-art.ensemble figure{margin:0 -9%!important}
+  .scene-art figcaption{font-size:11.5px!important;padding:2px 8px!important}
+  .scene-message,#decision.scene-decision{max-height:64%!important;min-height:0}
+  #decision.scene-decision .top,#decision.scene-decision .top.noface{padding:14px 16px 10px!important}
+  #decision.scene-decision .q.page{font-size:15.5px!important;line-height:1.85!important;margin-top:6px!important}
+  .q.page.say .dq,.rlines.say .dq{font-size:17px!important}
+  .vn-name{font-size:14px;margin:8px 0 6px;padding:4px 12px}
+  #decision.scene-decision .ask .who{font-size:13px!important;margin-top:6px!important}
+  #decision.scene-decision .opts{grid-template-columns:1fr!important;margin:0 12px!important;padding:10px 0 12px!important;gap:7px!important}
+  #decision.scene-decision .opts button{font-size:15px!important;min-height:48px!important;padding:10px 12px!important}
+  #decision.scene-decision .resb{padding:14px 16px!important}
+  .resb .rlines{font-size:15.5px!important}
+  .resb .tale{font-size:13px!important;line-height:1.7!important}
+  #contBtn{min-height:44px;padding:10px 22px!important;font-size:15px!important}
+  .scene-message{font-size:15px!important;padding:14px 16px!important}
+  /* 시트 */
+  .info{position:fixed!important;left:0;right:0;bottom:0;top:auto;height:min(88dvh,calc(100dvh - 40px));z-index:40;display:flex;flex-direction:column;border:0!important;border-top:1px solid #6f5a3c!important;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px #2a1f1233!important;transform:translateY(calc(100% - var(--dock)));transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+  #life.sheet .info{transform:none}
+  .sheetHandle{display:block;flex:none;width:100%;height:18px;border:0;background:#2a2219;border-radius:14px 14px 0 0;cursor:pointer;position:relative;padding:0}
+  .sheetHandle::after{content:"";position:absolute;left:50%;top:6px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#8a7759}
+  .bar{border-radius:0!important;padding:4px 10px 8px!important;gap:6px 8px!important;flex-wrap:wrap!important;flex:none}
+  #life:not(.sheet) .bar .pnow{display:none}
+  .bar .pnow{font-size:13px!important}
+  .bar .seg button{padding:8px 9px!important;font-size:12.5px!important;min-height:36px}
+  .bar .autoL{font-size:12px!important}
+  .tabs{flex:none;padding:0 4px!important}
+  .tabs button{font-size:14px!important;padding:11px 9px 10px!important;min-height:44px}
+  .pane{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 30px!important}
+  #sheetShade{display:block;position:fixed;inset:0;z-index:39;background:#1a140d66;opacity:0;pointer-events:none;transition:opacity .2s}
+  #life.sheet #sheetShade{opacity:1;pointer-events:auto}
+  .hero{grid-template-columns:110px 1fr!important}.hero .pic{height:150px!important}
+  .tiles{grid-template-columns:repeat(2,1fr)!important}
+  .kv{grid-template-columns:78px 1fr!important}
+  .mp{height:260px}
+  .achfx{top:56px;max-width:92vw;padding:8px 18px}
+  #tip{max-width:86vw}
+  .bottom-choice{left:8px!important;right:8px!important}
+  /* 시작·끝 화면 */
+  #intro{padding:28px 18px 40px!important;height:100dvh}
+  #intro h1{font-size:34px!important}
+  .guide{font-size:15px!important;padding-left:18px!important}
+  .go{width:100%;margin-bottom:10px}
+  #intro label.mut{display:block;margin:8px 0 0!important}
+  #end .in{grid-template-columns:1fr!important;margin:20px 16px!important;gap:12px!important}
+  #end .in img{width:120px!important;margin:0 auto;display:block}
+  #end .g{font-size:46px!important}
+  #end .heirs .mini{min-height:40px}
+  .custom-start{padding:16px!important;width:96vw!important;max-height:94dvh!important}
 }
 /* 시작 화면 강호 연대기(2026-12-06) */ .chron{max-width:560px;margin:14px auto 0;text-align:left;font-size:13px}.chron summary{cursor:pointer;color:#7a6440}.chron ol{margin:8px 0 6px 18px;padding:0}.chron li{margin:3px 0}.chron li small{color:#8a7a60}
+@media (hover:none){#tip{pointer-events:none}}
+
+.resb .rlines p.big{font-size:inherit;line-height:inherit;margin:0 0 4px}
+@media (hover:none){#decision.scene-decision .opts button:hover{background:#fffaf0!important;color:#2b2218!important;border-color:#b49a6d}#decision.scene-decision .opts button:hover em{color:#6c5c44}.go:hover{background:#2a2219!important}.shead button:hover{background:transparent!important;color:var(--ink)!important}.ask .opts button:hover{background:#fff;color:inherit}}
+#decision.scene-decision .opts button:active{background:#2b2218!important;color:#f6ecd6!important}
+
+.stage{overflow:clip}
+@media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  #decision.scene-decision:has(.opts){max-height:80%!important}
+  #life:not(.sheet) .bar{flex-wrap:nowrap!important}
+  .bar .seg{flex:1;min-width:0}.bar .seg button{flex:1;padding:8px 4px!important}
+  .bar .autoL{gap:4px!important}
+}
+
+/* 기록 속 대사: 제 줄, 작은 화자 표시 */
+.feed .dq{margin:6px 0 6px 2px;padding-left:10px;border-left:2px solid #c9a67a;font-weight:500;font-size:.96em;line-height:1.75}
+.feed .dq .spk{display:inline-block;margin:0 8px 0 0;padding:0 7px;font-size:11px;line-height:1.7;vertical-align:1px;background:#8f2a1d;color:#fbf3e2}
+.feed .dq .dqt{display:inline}
+.feed .dq.me{border-left-color:#7f97ad}.feed .dq.me .spk{background:#2f4a63}
+
+@media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  #decision.scene-decision:has(.opts){max-height:86%!important}
+  #decision.scene-decision .opts button{min-height:44px!important;padding:8px 12px!important;gap:2px 8px!important;font-size:14.5px!important;line-height:1.45}
+  #decision.scene-decision .opts button em{font-size:11.5px!important;line-height:1.35}
+}
+.moreCue{position:sticky;bottom:0;margin-top:-34px;height:34px;pointer-events:none;background:linear-gradient(180deg,#f4ecdc00,#f4ecdcf2 70%);display:flex;align-items:flex-end;justify-content:center;font:700 12px/1 "Noto Sans KR",sans-serif;color:#8f2a1d;padding-bottom:5px;letter-spacing:.08em;z-index:3}
+#end:not(.hide) ~ .achfx{display:none}
+
+/* 폰 가로: 조작줄과 탭을 한 줄로, 손잡이는 얇게 */
+@media (max-height:500px) and (orientation:landscape){
+  #life{--dock:58px}
+  .info{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:10px auto minmax(0,1fr);height:92dvh!important}
+  .sheetHandle{grid-column:1/-1;height:10px}.sheetHandle::after{top:3px;height:4px}
+  .bar{grid-column:1;padding:4px 8px!important;flex-wrap:nowrap!important}.bar .seg{flex:none}.bar .seg button{flex:none;padding:6px 8px!important;min-height:32px}
+  .tabs{grid-column:2;background:#2a2219!important;border-bottom:2px solid var(--seal)!important;overflow-x:auto}
+  .tabs button{color:#cdbd99!important;min-height:40px;padding:8px 8px!important}.tabs button.on{color:#fbf3e2!important}
+  .pane{grid-column:1/-1}
+  .shead{padding:3px 12px!important}.shead .age{font-size:18px!important}.shead button{min-height:30px;padding:4px 10px!important}
+  .feed{inset:38px 0 0!important}
+  .stage{flex-direction:row!important;align-items:flex-end;justify-content:flex-end}
+  .scene-art,.scene-art.ensemble{inset:0 46% 0 0!important}
+  .scene-message,#decision.scene-decision{width:58%!important;max-height:96%!important}
+  #decision.scene-decision:has(.opts){max-height:96%!important}
+  #decision.scene-decision .opts{grid-template-columns:1fr 1fr!important}
+  .scene-art figcaption,.scene-art.ensemble figcaption{bottom:6%!important}
+}
+
+/* ===== 폰 탭 줄(2026-12-06 사용자: 그림이 잘 안 보이고 탭 이동이 어렵다) =====
+   아래쪽 시트 대신 탭 줄이 늘 맨 아래에 있다. 「이야기」면 장면이 위를 다 쓰고, 다른 탭이면 그 탭이 위를 다 쓴다 */
+@media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  .info{transform:none!important;transition:none!important;height:auto!important;top:auto;border-radius:0!important;box-shadow:0 -4px 16px #2a1f1222!important;display:flex!important;flex-direction:column}
+  #life:not(.m-story) .info{top:0!important;height:auto!important;border-top:0!important}
+  .sheetHandle,#sheetShade{display:none!important}
+  .info .pane{order:0}.info .bar{order:1}.info .tabs{order:2}
+  #life.m-story .info .pane{display:none!important}
+  #life:not(.m-story) .info .bar{display:none!important}
+  .bar .pnow{display:none!important}
+  .bar{padding:6px 8px!important}
+  .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;background:#2a2219!important;border-top:2px solid var(--seal)!important;border-bottom:0!important;padding:0 2px env(safe-area-inset-bottom)!important}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:1 1 auto;min-width:0;white-space:nowrap;color:#cdbd99!important;min-height:48px;padding:10px 3px!important;font-size:14px!important;letter-spacing:-.02em;border-bottom:3px solid transparent!important;background:none!important;position:relative}
+  .tabs button.on{color:#fbf3e2!important;border-bottom-color:#e0b35a!important;font-weight:700}
+  .tabs button .dot{position:absolute;top:8px;right:3px}
+  .tabs button kbd{display:none}
+  .pane{padding:14px 14px 24px!important}
+  /* 그림이 더 보이게: 대화창을 낮추고 얼굴을 위로 */
+  .scene-message,#decision.scene-decision{max-height:56%!important}
+  #decision.scene-decision:has(.opts){max-height:72%!important}
+  .scene-art{inset:0 -4% 34%!important}.scene-art.ensemble{inset:0 -14% 36%!important}
+  #decision.scene-decision .top,#decision.scene-decision .top.noface{padding:10px 14px 8px!important}
+  #decision.scene-decision .resb{padding:10px 14px!important}
+  #decision.scene-decision .opts{padding:8px 0 10px!important;gap:6px!important}
+  #peekBtn{margin-left:auto}
+  #life.peek #decision,#life.peek .scene-message{opacity:0!important;pointer-events:none!important;transform:translateY(12px);transition:opacity .15s,transform .15s}
+  #life.peek .scene-art{inset:0 -4% 2%!important}#life.peek .scene-art.ensemble{inset:0 -14% 2%!important}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .info{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .info .pane{grid-column:1/-1;grid-row:1}
+  .info .bar{grid-column:1;grid-row:2}.info .tabs{grid-column:2;grid-row:2;border-top:0!important}
+  #life:not(.m-story) .info .tabs{grid-column:1/-1}
+  .tabs button{min-height:40px;padding:8px 9px!important}
+}
+
+/* 그동안(갈림길 사이 기록에만 쌓인 일) 한 줄 요약 · 2026-12-07 */
+.gap{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 8px;padding:6px 10px;border-left:3px solid #b49a6d;background:#f3ecdc;font:13px/1.5 "Noto Sans KR",sans-serif;color:#5b4c37;border-radius:0 4px 4px 0}
+.gap b{color:#8f2a1d;font-weight:700;font-size:12px}.gap span+span::before{content:"· ";color:#a89677}
+.gap .gapMore{margin-left:auto;border:0;background:none;color:#8f2a1d;font:600 12px "Noto Sans KR",sans-serif;padding:2px 0;cursor:pointer;text-decoration:underline}
+@media(max-width:700px){.gap{font-size:12.5px;padding:5px 8px;margin-bottom:6px}}
+/* 선택지 단추: 글 아래 빈 높이를 없앤다(2026-12-07 사용자: 높이가 너무 많다) */
+#decision.scene-decision .opts button{min-height:0!important;align-items:center;align-content:center}
+@media(max-width:700px){#decision.scene-decision .opts button{padding:9px 12px!important;line-height:1.4}}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -353,27 +534,26 @@ body{background:var(--bg);color:var(--ink)}
 </section>
 <section id="life" class="hide">
   <div class="story"><div class="shead" id="shead"></div><div id="stage" class="stage" aria-label="현재 장면"><div id="sceneArt" class="scene-art"></div><div id="sceneMessage" class="scene-message"></div><div id="decision" class="hide"></div></div><div class="feed hide" id="feed" aria-label="지난 기록"></div></div>
-  <div class="info"><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div><div class="pane" id="pane"></div></div>
+  <div class="info" id="info"><button type="button" class="sheetHandle" id="sheetHandle" aria-label="인물 정보 펼치기·접기" aria-controls="info"></button><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div><div class="pane" id="pane"></div></div>
+<div id="sheetShade"></div>
 </section>
 <section id="end" class="hide"></section>
 <div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="data/factions.js?v=mxcuatkr"></script><script src="data/places.js?v=mxcuatkr"></script><script src="data/regions.js?v=mxcuatkr"></script><script src="data/names.js?v=mxcuatkr"></script><script src="data/anchors.js?v=mxcuatkr"></script><script src="data/traits.js?v=mxcuatkr"></script><script src="data/traits_life.js?v=mxcuatkr"></script><script src="data/traits_compat.js?v=mxcuatkr"></script><script src="data/traits_more.js?v=mxcuatkr"></script><script src="data/traits_lead.js?v=mxcuatkr"></script><script src="data/arts.js?v=mxcuatkr"></script><script src="data/sglines.js?v=mxcuatkr"></script><script src="data/signature.js?v=mxcuatkr"></script><script src="data/careers.js?v=mxcuatkr"></script><script src="data/origins.js?v=mxcuatkr"></script><script src="data/birthbook.js?v=mxcuatkr"></script><script src="data/origins_more.js?v=mxcuatkr"></script><script src="data/sagabook.js?v=mxcuatkr"></script><script src="data/sagabook2.js?v=mxcuatkr"></script><script src="data/traits_story.js?v=mxcuatkr"></script><script src="data/talentbook.js?v=mxcuatkr"></script><script src="data/heirbook.js?v=mxcuatkr"></script><script src="data/items.js?v=mxcuatkr"></script><script src="data/eventbook.js?v=mxcuatkr"></script><script src="data/lifebook.js?v=mxcuatkr"></script><script src="data/alleybook.js?v=mxcuatkr"></script><script src="data/homebook.js?v=mxcuatkr"></script><script src="data/spiritbook.js?v=mxcuatkr"></script><script src="data/dutybook.js?v=mxcuatkr"></script><script src="data/murimbook.js?v=mxcuatkr"></script><script src="data/murimbook2.js?v=mxcuatkr"></script><script src="data/factionbook.js?v=mxcuatkr"></script><script src="data/murimbook3.js?v=mxcuatkr"></script><script src="data/murimbook4.js?v=mxcuatkr"></script><script src="data/murimbook5.js?v=mxcuatkr"></script><script src="data/murimbook6.js?v=mxcuatkr"></script><script src="data/sectbook.js?v=mxcuatkr"></script><script src="data/orgbook.js?v=mxcuatkr"></script><script src="data/orgbook2.js?v=mxcuatkr"></script><script src="data/forcebook.js?v=mxcuatkr"></script><script src="data/warbook.js?v=mxcuatkr"></script><script src="data/tradebook.js?v=mxcuatkr"></script><script src="data/trade_med.js?v=mxcuatkr"></script><script src="data/trade_market.js?v=mxcuatkr"></script><script src="data/trade_stage.js?v=mxcuatkr"></script><script src="data/trade_spirit.js?v=mxcuatkr"></script><script src="data/trade_hand.js?v=mxcuatkr"></script><script src="data/trade_office.js?v=mxcuatkr"></script><script src="data/hazebook.js?v=mxcuatkr"></script>
-<script src="data/factpatch.js?v=mxcuatkr"></script><script src="data/factpatch2.js?v=mxcuatkr"></script><script src="data/factpatch3.js?v=mxcuatkr"></script><script src="data/sectoutcomes.js?v=mxcuatkr"></script><script src="data/genrebook.js?v=mxcuatkr"></script><script src="data/scopebook.js?v=mxcuatkr"></script><script src="data/localbook.js?v=mxcuatkr"></script><script src="data/outcomes.js?v=mxcuatkr"></script><script src="data/outcomes_b1.js?v=mxcuatkr"></script><script src="data/outcomes_b2.js?v=mxcuatkr"></script><script src="data/outcomes_b3.js?v=mxcuatkr"></script><script src="data/outcomes_b4.js?v=mxcuatkr"></script><script src="data/outcomes_b5.js?v=mxcuatkr"></script><script src="data/outcomes_b6.js?v=mxcuatkr"></script><script src="data/outcomes_b7.js?v=mxcuatkr"></script><script src="data/outcomes_b8.js?v=mxcuatkr"></script><script src="data/outcomes_b9.js?v=mxcuatkr"></script><script src="data/outcomes_b10.js?v=mxcuatkr"></script><script src="data/outcomes_b11.js?v=mxcuatkr"></script><script src="data/outcomes_b12.js?v=mxcuatkr"></script><script src="data/clichebook.js?v=mxcuatkr"></script><script src="data/looksbook.js?v=mxcuatkr"></script><script src="data/looksbook2.js?v=mxcuatkr"></script><script src="data/looksbook3.js?v=mxcuatkr"></script><script src="data/situations.js?v=mxcuatkr"></script><script src="data/agebook.js?v=mxcuatkr"></script><script src="data/traitbook.js?v=mxcuatkr"></script><script src="data/depthbook.js?v=mxcuatkr"></script><script src="data/flowbook.js?v=mxcuatkr"></script><script src="data/latent.js?v=mxcuatkr"></script><script src="data/chainbook.js?v=mxcuatkr"></script><script src="data/chainbook2.js?v=mxcuatkr"></script>
-<script src="data/chainbook3.js?v=mxcuatkr"></script><script src="data/foresight_b1.js?v=mxcuatkr"></script><script src="data/foresight_b2.js?v=mxcuatkr"></script><script src="data/foresight_b3.js?v=mxcuatkr"></script><script src="data/foresight_b4.js?v=mxcuatkr"></script><script src="data/foresight_b5.js?v=mxcuatkr"></script><script src="data/foresight_b6.js?v=mxcuatkr"></script><script src="data/foresight_b7.js?v=mxcuatkr"></script><script src="data/foresight_b8.js?v=mxcuatkr"></script><script src="data/events.js?v=mxcuatkr"></script><script src="data/starts.js?v=mxcuatkr"></script><script src="data/canon.js?v=mxcuatkr"></script><script src="data/named.js?v=mxcuatkr"></script><script src="art/fac_art.js?v=mxcuatkr"></script><script src="art/portrait_meta.js?v=mxcuatkr"></script>
-<script src="engine/world.js?v=mxcuatkr"></script><script src="engine/life.js?v=mxcuatkr"></script><script src="engine/talk.js?v=mxcuatkr"></script><script src="engine/flow.js?v=mxcuatkr"></script><script src="engine/talent.js?v=mxcuatkr"></script><script src="engine/traitfx.js?v=mxcuatkr"></script><script src="engine/reader.js?v=mxcuatkr"></script><script src="engine/foresee.js?v=mxcuatkr"></script><script src="engine/scene.js?v=mxcuatkr"></script><script src="engine/artfx.js?v=mxcuatkr"></script><script src="engine/fortune.js?v=mxcuatkr"></script><script src="engine/edge.js?v=mxcuatkr"></script><script src="engine/chain.js?v=mxcuatkr"></script><script src="engine/stakes.js?v=mxcuatkr"></script><script src="engine/fit.js?v=mxcuatkr"></script><script src="engine/depth.js?v=mxcuatkr"></script><script src="engine/arms.js?v=mxcuatkr"></script><script src="engine/marks.js?v=mxcuatkr"></script><script src="engine/heart.js?v=mxcuatkr"></script><script src="engine/ties.js?v=mxcuatkr"></script><script src="engine/society.js?v=mxcuatkr"></script><script src="engine/bondev.js?v=mxcuatkr"></script><script src="engine/sect.js?v=mxcuatkr"></script><script src="data/orgforms.js?v=mxcuatkr"></script><script src="engine/orgs.js?v=mxcuatkr"></script><script src="engine/romance.js?v=mxcuatkr"></script><script src="engine/looks.js?v=mxcuatkr"></script><script src="engine/marry.js?v=mxcuatkr"></script><script src="engine/circle.js?v=mxcuatkr"></script><script src="engine/rapport.js?v=mxcuatkr"></script><script src="engine/epithet.js?v=mxcuatkr"></script><script src="engine/council.js?v=mxcuatkr"></script><script src="engine/grudge.js?v=mxcuatkr"></script><script src="engine/peril.js?v=mxcuatkr"></script><script src="engine/war.js?v=mxcuatkr"></script><script src="engine/warlife.js?v=mxcuatkr"></script><script src="engine/madness.js?v=mxcuatkr"></script><script src="engine/voice2.js?v=mxcuatkr"></script><script src="data/linebook1.js?v=mxcuatkr"></script><script src="data/linebook2.js?v=mxcuatkr"></script><script src="data/linebook3.js?v=mxcuatkr"></script><script src="data/linebook4.js?v=mxcuatkr"></script><script src="data/linebook5.js?v=mxcuatkr"></script><script src="data/linebook6.js?v=mxcuatkr"></script><script src="data/scenebook2.js?v=mxcuatkr"></script><script src="data/scenebook8.js?v=mxcuatkr"></script><script src="data/scenebook6.js?v=mxcuatkr"></script><script src="data/scenebook3.js?v=mxcuatkr"></script><script src="data/scenebook7.js?v=mxcuatkr"></script><script src="data/scenebook10.js?v=mxcuatkr"></script><script src="data/scenebook11.js?v=mxcuatkr"></script><script src="data/scenebook4.js?v=mxcuatkr"></script><script src="data/scenebook2x.js?v=mxcuatkr"></script><script src="data/scenebook1.js?v=mxcuatkr"></script><script src="data/scenebook3x.js?v=mxcuatkr"></script><script src="data/scenebook5.js?v=mxcuatkr"></script><script src="data/scenebook6x.js?v=mxcuatkr"></script><script src="data/scenebook8x.js?v=mxcuatkr"></script><script src="data/scenebook7x.js?v=mxcuatkr"></script><script src="data/scenebook10x.js?v=mxcuatkr"></script><script src="data/scenebook9.js?v=mxcuatkr"></script><script src="data/scenebook_lk1.js?v=mxcuatkr"></script><script src="data/scenebook_lk2.js?v=mxcuatkr"></script><script src="data/scenebook_lk3.js?v=mxcuatkr"></script><script src="engine/speech.js?v=mxcuatkr"></script><script src="ui/core.js?v=mxcuatkr"></script>
+<script src="data/factions.js?v=mxcubss4"></script><script src="data/places.js?v=mxcubss4"></script><script src="data/regions.js?v=mxcubss4"></script><script src="data/names.js?v=mxcubss4"></script><script src="data/anchors.js?v=mxcubss4"></script><script src="data/traits.js?v=mxcubss4"></script><script src="data/traits_life.js?v=mxcubss4"></script><script src="data/traits_compat.js?v=mxcubss4"></script><script src="data/traits_more.js?v=mxcubss4"></script><script src="data/traits_lead.js?v=mxcubss4"></script><script src="data/arts.js?v=mxcubss4"></script><script src="data/sglines.js?v=mxcubss4"></script><script src="data/signature.js?v=mxcubss4"></script><script src="data/careers.js?v=mxcubss4"></script><script src="data/origins.js?v=mxcubss4"></script><script src="data/birthbook.js?v=mxcubss4"></script><script src="data/origins_more.js?v=mxcubss4"></script><script src="data/sagabook.js?v=mxcubss4"></script><script src="data/sagabook2.js?v=mxcubss4"></script><script src="data/traits_story.js?v=mxcubss4"></script><script src="data/talentbook.js?v=mxcubss4"></script><script src="data/heirbook.js?v=mxcubss4"></script><script src="data/items.js?v=mxcubss4"></script><script src="data/eventbook.js?v=mxcubss4"></script><script src="data/lifebook.js?v=mxcubss4"></script><script src="data/alleybook.js?v=mxcubss4"></script><script src="data/homebook.js?v=mxcubss4"></script><script src="data/spiritbook.js?v=mxcubss4"></script><script src="data/dutybook.js?v=mxcubss4"></script><script src="data/murimbook.js?v=mxcubss4"></script><script src="data/murimbook2.js?v=mxcubss4"></script><script src="data/factionbook.js?v=mxcubss4"></script><script src="data/murimbook3.js?v=mxcubss4"></script><script src="data/murimbook4.js?v=mxcubss4"></script><script src="data/murimbook5.js?v=mxcubss4"></script><script src="data/murimbook6.js?v=mxcubss4"></script><script src="data/sectbook.js?v=mxcubss4"></script><script src="data/orgbook.js?v=mxcubss4"></script><script src="data/orgbook2.js?v=mxcubss4"></script><script src="data/forcebook.js?v=mxcubss4"></script><script src="data/warbook.js?v=mxcubss4"></script><script src="data/tradebook.js?v=mxcubss4"></script><script src="data/trade_med.js?v=mxcubss4"></script><script src="data/trade_market.js?v=mxcubss4"></script><script src="data/trade_stage.js?v=mxcubss4"></script><script src="data/trade_spirit.js?v=mxcubss4"></script><script src="data/trade_hand.js?v=mxcubss4"></script><script src="data/trade_office.js?v=mxcubss4"></script><script src="data/hazebook.js?v=mxcubss4"></script>
+<script src="data/factpatch.js?v=mxcubss4"></script><script src="data/factpatch2.js?v=mxcubss4"></script><script src="data/factpatch3.js?v=mxcubss4"></script><script src="data/sectoutcomes.js?v=mxcubss4"></script><script src="data/genrebook.js?v=mxcubss4"></script><script src="data/scopebook.js?v=mxcubss4"></script><script src="data/localbook.js?v=mxcubss4"></script><script src="data/outcomes.js?v=mxcubss4"></script><script src="data/outcomes_b1.js?v=mxcubss4"></script><script src="data/outcomes_b2.js?v=mxcubss4"></script><script src="data/outcomes_b3.js?v=mxcubss4"></script><script src="data/outcomes_b4.js?v=mxcubss4"></script><script src="data/outcomes_b5.js?v=mxcubss4"></script><script src="data/outcomes_b6.js?v=mxcubss4"></script><script src="data/outcomes_b7.js?v=mxcubss4"></script><script src="data/outcomes_b8.js?v=mxcubss4"></script><script src="data/outcomes_b9.js?v=mxcubss4"></script><script src="data/outcomes_b10.js?v=mxcubss4"></script><script src="data/outcomes_b11.js?v=mxcubss4"></script><script src="data/outcomes_b12.js?v=mxcubss4"></script><script src="data/clichebook.js?v=mxcubss4"></script><script src="data/looksbook.js?v=mxcubss4"></script><script src="data/looksbook2.js?v=mxcubss4"></script><script src="data/looksbook3.js?v=mxcubss4"></script><script src="data/situations.js?v=mxcubss4"></script><script src="data/agebook.js?v=mxcubss4"></script><script src="data/traitbook.js?v=mxcubss4"></script><script src="data/depthbook.js?v=mxcubss4"></script><script src="data/flowbook.js?v=mxcubss4"></script><script src="data/latent.js?v=mxcubss4"></script><script src="data/chainbook.js?v=mxcubss4"></script><script src="data/chainbook2.js?v=mxcubss4"></script>
+<script src="data/chainbook3.js?v=mxcubss4"></script><script src="data/foresight_b1.js?v=mxcubss4"></script><script src="data/foresight_b2.js?v=mxcubss4"></script><script src="data/foresight_b3.js?v=mxcubss4"></script><script src="data/foresight_b4.js?v=mxcubss4"></script><script src="data/foresight_b5.js?v=mxcubss4"></script><script src="data/foresight_b6.js?v=mxcubss4"></script><script src="data/foresight_b7.js?v=mxcubss4"></script><script src="data/foresight_b8.js?v=mxcubss4"></script><script src="data/events.js?v=mxcubss4"></script><script src="data/starts.js?v=mxcubss4"></script><script src="data/canon.js?v=mxcubss4"></script><script src="data/named.js?v=mxcubss4"></script><script src="art/fac_art.js?v=mxcubss4"></script><script src="art/portrait_meta.js?v=mxcubss4"></script>
+<script src="engine/world.js?v=mxcubss4"></script><script src="engine/life.js?v=mxcubss4"></script><script src="engine/talk.js?v=mxcubss4"></script><script src="engine/flow.js?v=mxcubss4"></script><script src="engine/talent.js?v=mxcubss4"></script><script src="engine/traitfx.js?v=mxcubss4"></script><script src="engine/reader.js?v=mxcubss4"></script><script src="engine/foresee.js?v=mxcubss4"></script><script src="engine/scene.js?v=mxcubss4"></script><script src="engine/artfx.js?v=mxcubss4"></script><script src="engine/fortune.js?v=mxcubss4"></script><script src="engine/edge.js?v=mxcubss4"></script><script src="engine/chain.js?v=mxcubss4"></script><script src="engine/stakes.js?v=mxcubss4"></script><script src="engine/fit.js?v=mxcubss4"></script><script src="engine/depth.js?v=mxcubss4"></script><script src="engine/arms.js?v=mxcubss4"></script><script src="engine/marks.js?v=mxcubss4"></script><script src="engine/heart.js?v=mxcubss4"></script><script src="engine/ties.js?v=mxcubss4"></script><script src="engine/society.js?v=mxcubss4"></script><script src="engine/bondev.js?v=mxcubss4"></script><script src="engine/sect.js?v=mxcubss4"></script><script src="data/orgforms.js?v=mxcubss4"></script><script src="engine/orgs.js?v=mxcubss4"></script><script src="engine/romance.js?v=mxcubss4"></script><script src="engine/looks.js?v=mxcubss4"></script><script src="engine/marry.js?v=mxcubss4"></script><script src="engine/circle.js?v=mxcubss4"></script><script src="engine/rapport.js?v=mxcubss4"></script><script src="engine/epithet.js?v=mxcubss4"></script><script src="engine/council.js?v=mxcubss4"></script><script src="engine/grudge.js?v=mxcubss4"></script><script src="engine/peril.js?v=mxcubss4"></script><script src="engine/war.js?v=mxcubss4"></script><script src="engine/warlife.js?v=mxcubss4"></script><script src="engine/madness.js?v=mxcubss4"></script><script src="engine/voice2.js?v=mxcubss4"></script><script src="data/linebook1.js?v=mxcubss4"></script><script src="data/linebook2.js?v=mxcubss4"></script><script src="data/linebook3.js?v=mxcubss4"></script><script src="data/linebook4.js?v=mxcubss4"></script><script src="data/linebook5.js?v=mxcubss4"></script><script src="data/linebook6.js?v=mxcubss4"></script><script src="data/scenebook2.js?v=mxcubss4"></script><script src="data/scenebook8.js?v=mxcubss4"></script><script src="data/scenebook6.js?v=mxcubss4"></script><script src="data/scenebook3.js?v=mxcubss4"></script><script src="data/scenebook7.js?v=mxcubss4"></script><script src="data/scenebook10.js?v=mxcubss4"></script><script src="data/scenebook11.js?v=mxcubss4"></script><script src="data/scenebook4.js?v=mxcubss4"></script><script src="data/scenebook2x.js?v=mxcubss4"></script><script src="data/scenebook1.js?v=mxcubss4"></script><script src="data/scenebook3x.js?v=mxcubss4"></script><script src="data/scenebook5.js?v=mxcubss4"></script><script src="data/scenebook6x.js?v=mxcubss4"></script><script src="data/scenebook8x.js?v=mxcubss4"></script><script src="data/scenebook7x.js?v=mxcubss4"></script><script src="data/scenebook10x.js?v=mxcubss4"></script><script src="data/scenebook9.js?v=mxcubss4"></script><script src="data/scenebook_lk1.js?v=mxcubss4"></script><script src="data/scenebook_lk2.js?v=mxcubss4"></script><script src="data/scenebook_lk3.js?v=mxcubss4"></script><script src="engine/speech.js?v=mxcubss4"></script><script src="ui/core.js?v=mxcubss4"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
 const TABS = [['요약', 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
 const P_ = () => Game.P;
 // 평소에는 기록이 보이고, 사건(갈림길·결과)이 오면 장면과 대화창이 뜬다. 장면 중에도 기록을 잠깐 볼 수 있다(historyOpen)
-let historyOpen = false, lastCur = null;
-// 모바일(700px 이하)은 한 화면을 나눠 쓰면 배경과 기록이 너무 좁다. 「이야기」를 탭으로 따로 두고, 탭 하나가 화면 전체를 쓴다(2026-12-06)
-const STORY_TAB = '이야기', mobileMQ = matchMedia('(max-width:700px)'), isMobile = () => mobileMQ.matches;
+let historyOpen = false, lastCur = null, lastAskQ = null;
+const STORY_TAB = '이야기', isMobile = () => isPhone(); // 폰은 「이야기」 탭과 정보 탭을 한 번에 하나씩 화면 전체로(2026-12-06 사용자: 그림이 잘 안 보이고 탭 이동이 어렵다)
 const tabList = () => isMobile() ? [[STORY_TAB, 'T'], ...TABS] : TABS;
 function layoutTab() { if (!isMobile() && tab === STORY_TAB) tab = '요약'; $('life').classList.toggle('m-story', isMobile() && tab === STORY_TAB); }
-function setTab(n) { tab = n; layoutTab(); tabs(); pane(); if (n === STORY_TAB && P_()) story(); }
-mobileMQ.addEventListener('change', () => { if (!P_() || $('life').classList.contains('hide')) return; if (isMobile() && tab === '요약') tab = STORY_TAB; layoutTab(); tabs(); pane(); story(); });
+function setTab(n) { tab = n; layoutTab(); tabs(); pane(); $('pane').scrollTop = 0; if (P_()) story(); sheetDock(); }
 let tab = '요약', cur = null, pickResolve = null, results = [], shown = 10, stick = true, mapSel = null, mapAll = false;
 
 function intro() {
@@ -388,7 +568,8 @@ function intro() {
   if ($('chron')) $('chron').innerHTML = lg.length ? `<details class="chron"><summary>강호 연대기 · 지난 생 ${rec.legends.length}명</summary><ol>${lg.map(x => `<li><b>${esc(x.name)}</b>${x.ep ? ` 「${esc(x.ep)}」` : ''} <small>${yr(x.born)}~${yr(x.died)} · ${esc(R[x.realm] || '범인')}${x.art ? ` · ${esc(x.art)}` : ''}${x.force ? ` · ${esc(x.force.n)}을 세움` : ''}${x.end ? ` · ${esc(x.end)}` : ''}</small></li>`).join('')}</ol><small class="mut">이들은 다음 생의 강호에 전설로 남는다.</small></details>` : '';
 }
 function startLife(extra) { if (extra && extra.type) extra = null; // 단추 클릭 이벤트는 설정이 아니다
-  $('intro').classList.add('hide'); $('end').classList.add('hide'); $('life').classList.remove('hide'); Game.auto = $('autoStart').checked; cur = null; results = []; shown = 10; stick = true; tab = isMobile() ? STORY_TAB : '요약'; layoutTab(); Game.start(hooks, extra || (customStart ? { custom: customStart, revealTraits: true } : undefined)); }
+  seenAt = -1;
+  $('intro').classList.add('hide'); $('end').classList.add('hide'); $('life').classList.remove('hide'); $('life').classList.remove('sheet', 'peek'); Game.auto = $('autoStart').checked; cur = null; results = []; shown = 10; stick = true; tab = isMobile() ? STORY_TAB : '요약'; layoutTab(); Game.start(hooks, extra || (customStart ? { custom: customStart, revealTraits: true } : undefined)); }
 $('goBtn').onclick = startLife;
 
 // ---------- 이야기 ----------
@@ -398,7 +579,7 @@ function sceneState(P, current) {
   const card = (P.log || []).at(-1), month = P.month || 1;
   const lines = card ? card.lines.filter(l => !l.m || l.m === month) : [];
   const visible = lines.length ? lines : card ? card.lines.slice(-3) : [];
-  const q = current && current.type === 'ask' ? current.q : null;
+  const q = current && current.type === 'ask' ? current.q : current && current.type === 'res' && typeof lastAskQ !== 'undefined' ? lastAskQ : null; // 결과에서도 그 일의 사람은 그대로 서 있다
   const people = q && q.people && q.people.length ? q.people : q && (q.who || q.npc) ? [q.who || q.npc] : !current ? (P.bonds || []).filter(n => n.name && n.name.length >= 2 && visible.some(l => String(l.t).includes(n.name))).slice(0, 3) : [];
   const faces = people.map(n => ({ id: npcFace(n, P), name: n.name || n.role || '', aura: auraOf(n) })).filter(n => n.id);
   if (q && !(q.people && q.people.length) && faces.length) faces.push({ id: portrait(P), name: nameText(P), aura: auraOf(P, true) });
@@ -471,45 +652,146 @@ function closeLine(r) { const l = /사양|거절|지나|물러|돌아선|그만|
 // 23단계: 결과는 한꺼번에 내놓지 않고 일어난 차례대로 한 줄씩 넘긴다(계속·Space로 다음 줄). 다 넘기면 몸·이름·재물에 남은 것을 적는다
 const SUDDEN = /길을 막|나타났|덮쳤|들이닥|튀어나|가로막|뒤를 밟|칼을 뽑/;
 function resultReal(r) { return (r.lines || []).filter(x => x.cls !== 'pick' && x.cls !== 'opts' && x.cls !== 'intro' && !(x.cls === 'muted' && /^(들어온|나간) 돈/.test(plain(x.t)))); }
-function resultSeq(r) { const l = resultReal(r); return l.length ? l : [{ t: closeLine(r), cls: 'muted' }]; }
+function resultSeq(r) {
+  if (r._seq) return r._seq;
+  const l = resultReal(r), out = [];
+  // 한 줄에 서술·대사가 여럿 섞였으면 덩이로 나눈다(같은 갈래 색은 그대로)
+  for (const x of l) { const t = String(x.t || ''), si = t.indexOf('<div class="sense">');
+    // 싸움 앞 결과처럼 끝에 감각 글(div.sense)이 붙은 줄도 앞의 글·대사는 장으로 나누고, 감각 글은 마지막 장에 따로 둔다(2026-12-07: 한 장에 350자가 몰렸다)
+    if (si > 0 && /["“]/.test(t.slice(0, si)) && !/<(?!\/?b\b)[a-z]/i.test(t.slice(0, si))) { for (const b of beatsOf(t.slice(0, si))) out.push(Object.assign({}, x, { t: b.t, q: b.q })); out.push(Object.assign({}, x, { t: t.slice(si), q: 0 })); continue; }
+    if (/<(?!\/?b\b)[a-z]/i.test(t) || !/["“]/.test(t)) { out.push(x); continue; } for (const b of beatsOf(t)) out.push(Object.assign({}, x, { t: b.t, q: b.q })); }
+  return (r._seq = out.length ? out : [{ t: closeLine(r), cls: 'muted' }]);
+}
 // 짧은 줄은 묶어 한 번에 보인다(2026-12-04 플레이 QA: 입문 결과 다섯 줄에 「다음」을 네 번 눌렀다). 한 번에 110자 안팎
 // 2026-12-04 장면은 한 상자에 다 쏟지 않고 한 장씩 넘긴다(Space·Enter·클릭). 서술 한 줄과 바로 뒤 대사는 한 장에 묶고, 선택지는 마지막 장에서 나온다
 const TAG_END = /(물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다|웃었다|말을 이었다)\.$/;
-function askPages(text) {
-  const t = String(text || '').replace(/="⁠/g, '="'), si = t.indexOf('<div class="sense">'), main = si >= 0 ? t.slice(0, si) : t, sense = si >= 0 ? t.slice(si) : '';
+// 2026-12-04 사용자: 화자가 잘 안 보이고 우겨넣은 게 싫다 → 모바일 게임 대사창처럼 한 장에 대사 하나. 서술은 서술끼리만 묶는다(좁은 화면은 더 짧게)
+// 한 장의 글 길이(2026-12-07 사용자: 한 번에 보이는 글·대사가 너무 길어 스크롤과 높이가 많다)
+const PG_MAX = () => matchMedia('(max-width:700px)').matches ? 65 : 95;
+const QT_MAX = () => matchMedia('(max-width:700px)').matches ? 60 : 90;
+// 긴 대사는 문장 끝에서 끊어 여러 장으로 나눈다. 이어지는 장은 첫머리에 보이지 않는 표시(U+2063)를 달아 같은 사람이 계속 말하는 것으로 읽힌다
+function splitQuote(q) {
+  const m = String(q).match(/^(["“])([\s\S]*)(["”])$/); if (!m || plain(q).length <= QT_MAX()) return [q];
+  const sents = m[2].split(/(?<=[.!?…~])\s+/), out = []; let cur = '';
+  for (const x of sents) { if (cur && plain(cur + ' ' + x).length > QT_MAX()) { out.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; }
+  if (cur) out.push(cur);
+  if (out.length > 1 && plain(out[out.length - 1]).length < 12) { const t = out.pop(); out[out.length - 1] += ' ' + t; }
+  return out.map((x, i) => m[1] + (i ? '\u2063' + x.replace(/^\u2060/, '') : x) + m[3]);
+}
+const isQuote = t => /^["“]/.test(t);
+const TAG_ONLY = t => SPK_TAG.test(String(t).trim());
+// 말을 꺼내는 문장(「사범이 큰 소리로 말했다.」「그가 웃었다.」)은 바로 뒤 대사와 한 장에 둔다: 지문으로 작게, 그 아래 이름표와 대사
+const SAYS_END = /(말했다|물었다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다|말을 이었다|비웃었다|웃었다|소리를 질렀다|말을 건넸다|말을 꺼냈다|불렀다|소리쳤다)\.$/;
+function beatsOf(main) {
   const toks = [];
-  for (const piece of main.match(/"[^"]*"|“[^”]*”|[^"“”]+/g) || []) {
-    if (/^["“]/.test(piece)) toks.push({ q: true, t: piece });
+  for (const piece of String(main || '').match(/"[^"]*"|“[^”]*”|[^"“”]+/g) || []) {
+    if (isQuote(piece)) for (const x of splitQuote(piece)) toks.push({ q: true, t: x });
     else for (const x of piece.split(/(?<=[.!?…])\s+/)) if (x.trim()) toks.push({ q: false, t: x.trim() });
   }
   const beats = [];
   for (let i = 0; i < toks.length; i++) {
     const a = toks[i], b = toks[i + 1];
-    if (!a.q && b && b.q) { beats.push(a.t + ' ' + b.t); i++; } else beats.push(a.t);
+    // 「노인이 말했다.」 같은 꼬리표만 대사와 한 장(이름표가 되고 문장은 빠진다). 다른 서술은 제 장
+    if (!a.q && b && b.q && (TAG_ONLY(a.t) || (SAYS_END.test(a.t) && plain(a.t).length <= 60))) { beats.push({ t: a.t + ' ' + b.t, q: 1 }); i++; } else beats.push({ t: a.t, q: a.q ? 1 : 0 });
   }
-  const pages = []; let curP = [], len = 0;
-  for (const b of beats) { const n = plain(b).length; if (curP.length && len + n > 120) { pages.push(curP.join(' ')); curP = []; len = 0; } curP.push(b); len += n; }
-  if (curP.length) pages.push(curP.join(' '));
+  return beats;
+}
+// 장으로 묶기: 대사는 늘 홀로, 서술은 한도까지 이어 붙인다
+function packBeats(beats, size) {
+  const max = size || PG_MAX(), out = []; let cur = [], len = 0;
+  for (const b of beats) {
+    const n = plain(b.t).length;
+    if (cur.length && (b.q || cur[0].q || len + n > max)) { out.push(cur); cur = []; len = 0; }
+    cur.push(b); len += n;
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+function askPages(text) {
+  const t = String(text || '').replace(/="⁠/g, '="'), si = t.indexOf('<div class="sense">'), main = si >= 0 ? t.slice(0, si) : t, sense = si >= 0 ? t.slice(si) : '';
+  const pages = /<(?!\/?b\b)[a-z]/i.test(main) ? [main] : packBeats(beatsOf(main)).map(g => g.map(b => b.t).join(' '));
   if (!pages.length) pages.push('');
   pages[pages.length - 1] += sense;
   return pages;
 }
+// 한 장면 안에서 화자 추적을 이어 간다: 앞 장들을 차례로 읽혀 지금 장의 「그」가 누구인지 안다
+let askSpk = null;
+// 갈림길 사이에 기록에만 쌓인 일(2026-12-07 사용자: 이벤트가 뜰 때 그사이 기록에만 보이던 내용을 짧게 알려 달라)
+let seenAt = -1;
+const GAP_TOP = /^(big|bond|path|art|realm|love|birth|sworn|thread|recall|shadow)$/;
+function gapLines(P, skip) {
+  if (seenAt < 0 || !P) return null;
+  const all = allLines(P).slice(seenAt), sk = plain(skip || '').trim();
+  const ls = all.filter(l => !/^(pick|muted|opts|intro|world|rumor|wmem)$/.test(l.cls) && !/["“]/.test(plain(l.t)) && plain(l.t).trim() && plain(l.t).trim() !== sk);
+  if (!ls.length) return null;
+  const first = t => plain(t).trim().split(/(?<=[.!?])\s+/).find(x => /다[.!]$/.test(x) && x.length >= 8) || '', short = t => { const x = first(t); return x.length > 34 ? x.slice(0, 33) + '…' : x; };
+  const good = ls.filter(l => first(l.t)), pick = [...good.filter(l => GAP_TOP.test(l.cls)), ...good.filter(l => !GAP_TOP.test(l.cls))].slice(0, 3);
+  const items = [...new Set(pick.map(l => short(l.t)).filter(Boolean))]; if (!items.length) return null;
+  return { items, more: ls.length - items.length };
+}
+const gapHTML = g => g && g.items.length ? `<div class="gap"><b>그동안</b>${g.items.map(t => `<span>${esc(t)}</span>`).join('')}${g.more > 0 ? `<button type="button" class="gapMore">외 ${g.more}건 · 기록</button>` : ''}</div>` : '';
+function dlgCtx(names, first, pool) {
+  const alias = {};
+  // 이 일에 나오는 사람의 호칭(「약방 할아버지」의 할아버지)은 그 사람 이름으로 읽는다. 한 호칭이 둘에게 걸리면 쓰지 않는다
+  for (const n of pool || []) { if (!n || !n.name) continue; const rw = `${n.role || ''} ${n.title || ''}`; for (const r of SPK_ROLES) if (r.length >= 2 && rw.includes(r)) alias[r] = alias[r] && alias[r] !== n.name ? '' : n.name; }
+  // 「노인」「할머니」「아저씨」 같은 두루 부르는 말은 이 일에 그 나이·성별인 사람이 하나뿐일 때 그 사람으로 읽는다
+  const Pn = P_(), GEN = [[/^(노인|영감|할아버지|노인장|할아범|늙은이|노옹)$/, 'm', 50], [/^(노파|할머니|할멈)$/, 'f', 50], [/^(아저씨|사내)$/, 'm', 20], [/^(아주머니|아낙|여인)$/, 'f', 20], [/^(아이|꼬마|동무|녀석)$/, '*', -15], [/^(소년|사내아이)$/, 'm', -15], [/^(소녀|계집아이)$/, 'f', -15]];
+  for (const w of SPK_ROLES) for (const g of GEN) { if (alias[w] !== undefined || !g[0].test(w)) continue;
+    const fit = (pool || []).filter(n => { try { const a = npcAge(n, Pn) || 0; return n && n.name && (g[1] === '*' || (roleSex(n).sex === 'f' ? 'f' : 'm') === g[1]) && (g[2] < 0 ? a > 0 && a <= -g[2] : a >= g[2]); } catch (e) { return false; } }); if (fit.length === 1) alias[w] = fit[0].name; }
+  return { names: names.concat((pool || []).map(n => n && n.name)).filter(Boolean), last: first || null, first: first || null, cnt: { n: 0 }, alias, seq: [] };
+}
+const scenePool = () => { if (!cur) return []; const q = cur.q || (cur.type === 'res' && lastAskQ) || {}, r = cur.r || {}; return [...(q.people || []), q.who, q.npc, r.who, r.npc].filter(Boolean); };
+// 장면 그림을 말하는 사람에 맞춘다(2026-12-04 사용자: 사건 도중 상대가 바뀐다). 이 일의 사람·인연·호칭 순으로 찾고, 처음 보는 호칭(「주인」)은 그 호칭에 맞는 얼굴을 그린다
+function speakerPerson(P, s, pool) {
+  return pool.find(n => n.name === s) || pool.find(n => `${n.role || ''} ${n.title || ''}`.includes(s))
+    || (P.bonds || []).find(b => b.name === s && b.alive !== false) || (P.bonds || []).find(b => b.alive !== false && (b.rels || []).includes(s))
+    || { role: s, _cap: s };
+}
+function sceneCastFor(P, base, seq) {
+  const me = nameText(P), pool = scenePool(), talk = [];
+  for (let i = seq.length - 1; i >= 0 && talk.length < 2; i--) { const s = seq[i]; if (s && s !== '나' && s !== '누군가' && s !== me && !talk.includes(s)) talk.unshift(s); }
+  if (!talk.length) return base;
+  const said = talk.map(s => { const n = speakerPerson(P, s, pool); return { id: npcFace(n._cap ? { role: n.role } : n, P), name: n._cap || n.name || s, aura: auraOf(n) }; }).filter(f => f.id);
+  // 이 일의 상대(첫 사람)는 늘 남기고, 끼어든 사람은 가장 최근에 말한 이부터 하나 더. 나는 맨 끝. 모두 셋까지
+  const main = base.find(f => f.name && f.name !== me), figs = [];
+  const add = f => { if (f && !figs.some(x => x.name === f.name) && f.name !== me) figs.push(f); };
+  add(main); for (let i = said.length - 1; i >= 0 && figs.length < 2; i--) add(said[i]);
+  if (!main) for (const f of said) if (figs.length < 2) add(f);
+  if (base.some(f => f.name === me) || seq.includes('나') || figs.length) figs.push({ id: portrait(P), name: me, aura: auraOf(P, true) });
+  return figs.length ? figs : base;
+}
+function dlgUpTo(pages, k, ctx) { for (let i = 0; i < k; i++) dlg(pages[i], ctx); return ctx; }
+// 대사 한 마디만 있는 장은 대사창처럼: 말하는 사람 이름표를 크게 위에 단다
+function vnWrap(html) {
+  const ds = html.match(/class="dq(?: [^"]*)?"/g) || [];
+  if (ds.length !== 1) return { html, say: false };
+  const m = html.match(/data-spk="([^"]+)"/), me = /class="dq me/.test(html);
+  const at = html.search(/<span class="dq/), pre = html.slice(0, at), rest = html.slice(at), dir = plain(pre).trim();
+  return { html: `${dir ? `<span class="vn-dir">${pre}</span>` : ''}${m ? `<span class="vn-name${me ? ' me' : ''}">${m[1]}</span>` : ''}${rest}`, say: true };
+}
+let spkSeq = [];
+// 넘길 장이 많으면 점 대신 「3 / 14」
+const dotsHTML = (k, n) => n > 10 ? `<span class="dots num">${k + 1} / ${n}</span>` : `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span>`;
 function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
 const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text).length - 1;
-function resultCuts(r) { const seq = resultSeq(r), cuts = []; let len = 0; seq.forEach((l, i) => { const n = plain(l.t).length; if (i && len + n > 110) { cuts.push(i); len = 0; } len += n; }); cuts.push(seq.length); return cuts; }
+function resultCuts(r) { const seq = resultSeq(r), max = PG_MAX() - 10, cuts = []; let len = 0, prevQ = false; seq.forEach((l, i) => { const n = plain(l.t).length, q = !!(l.q || /^["“]/.test(plain(l.t).trim())); if (i && (q || prevQ || len + n > max)) { cuts.push(i); len = 0; } len += n; prevQ = q; }); cuts.push(seq.length); return cuts; }
 function resultWhy(r, step) {
   hiMoodSet((r.deltas || []).filter(d => d.k === '인연').map(d => { const [nm, rel] = String(d.v).split(' · '); return [nm, /원수/.test(rel || '') ? 'c' : 'w']; }));
   const seq = resultSeq(r), cuts = resultCuts(r), k = Math.min(cuts.length - 1, step || 0), n = cuts[k], from = k ? cuts[k - 1] : 0, done = n >= seq.length, tales = done ? talesOf(r) : [];
-  const line = (l, i) => `<p class="${LC(l.cls)}${i >= from ? ' fresh' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${hiText(dlg(l.t))}</p>`;
-  return `<div class="pickl">▸ ${esc(r.pick)}</div><div class="rlines step">${seq.slice(from, n).map((l, j) => line(l, from + j)).join('')}</div>${!done ? `<div class="pgnext"><span class="dots">${cuts.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span><span>넘기기 <kbd>Space</kbd></span></div>` : ''}
+  const who = r.who || r.npc, ctx = dlgCtx([nameText(P_()), ...hiNames], who && who.name, scenePool()); if (!(who && who.name) && askSpk && askSpk.last) { ctx.hist = askSpk.hist.slice(); ctx.last = askSpk.last; } /* 이름 없는 상대(「딸 잃은 아비」)는 물음 장에서 읽은 사람을 결과의 「그」로 이어 받는다 */ seq.slice(0, from).forEach(l => dlg(l.t, ctx));
+  let says = 0;
+  const line = (l, i) => { const v = vnWrap(hiText(dlg(l.t, ctx))); if (v.say) says++; return `<p class="${LC(l.cls)}${i >= from ? ' fresh' : ''}${v.say ? ' say' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${v.html}</p>`; };
+  const body = seq.slice(from, n).map((l, j) => line(l, from + j)).join(''), rv = { html: body, say: says === 1 && n - from === 1 }; spkSeq = ctx.seq; // 그린 차례 그대로 한 번만 읽는다(따로 미리 읽으면 앞줄 맥락이 끊겼다)
+  return `${k ? '' : `<div class="pickl">▸ ${esc(r.pick)}</div>`}<div class="rlines step${rv.say ? ' say' : ''}">${rv.html}</div>${!done ? `<div class="pgnext">${dotsHTML(k, cuts.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}
     ${tales.length ? `<p class="tale">${tales.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</p>` : ''}`;
 }
 function resNext() { if (!cur || cur.type !== 'res') return; const n = resultCuts(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
 function story() {
   const P = P_(), fm = faceMap(P);
-  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}`;
+  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur && isMobile() && !historyOpen ? `<button type="button" id="peekBtn" aria-pressed="false" title="대화창을 잠시 내리고 그림만 본다">그림</button>` : ''}${cur ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}`;
   if (cur !== lastCur) { lastCur = cur; historyOpen = false; if (cur && isMobile() && tab !== STORY_TAB) { setTab(STORY_TAB); return; } } // 새 사건이 오면 장면으로 돌아온다(모바일은 이야기 탭으로)
-  const ht = $('historyToggle'); if (ht) ht.onclick = () => { historyOpen = !historyOpen; story(); };
+  const ht = $('historyToggle'); if (ht) ht.onclick = () => { historyOpen = !historyOpen; $('life').classList.remove('peek'); story(); };
+  const pk = $('peekBtn'); if (pk) pk.onclick = e => { e.stopPropagation(); $('life').classList.add('peek'); };
   const sceneOn = !!cur && !historyOpen;
   $('feed').classList.toggle('hide', sceneOn);
   $('stage').classList.toggle('history-open', !sceneOn);
@@ -518,8 +800,9 @@ function story() {
   // 사람이 없는 갈림길에서 물건(영약·내단·병기)이 걸려 있으면 장면에 그 물건을 띄운다
   const sItem = !scene.people.length && cur && cur.type === 'ask' && !cur.face ? itemArt(cur.q.ask + ' ' + plain(cur.q.text || '')) : null;
   hiSet([nameText(P), ...cast.map(n => n.name), cur && cur.q && (cur.q.who || cur.q.npc || {}).name, cur && cur.r && (cur.r.who || cur.r.npc || {}).name]);
-  $('sceneArt').innerHTML = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map(n => `<figure class="${n.aura || ''}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
-  $('sceneArt').classList.toggle('ensemble', cast.length > 1);
+  spkSeq = [];
+  const drawCast = cast => { const html = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map(n => `<figure class="${n.aura || ''}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
+    if (html !== $('sceneArt').dataset.h) { $('sceneArt').innerHTML = html; $('sceneArt').dataset.h = html; } $('sceneArt').classList.toggle('ensemble', !sItem && cast.length > 1); };
   // 장면 배경: 있는 곳·밤·전쟁에 맞춰(ui/core.js bgOf). 기록을 펼치면 감춘다
   const bg = bgOf(P, cur); $('stage').style.backgroundImage = bg ? `url(art/bg/${bg}.webp)` : ''; $('stage').classList.toggle('has-bg', !!bg);
   $('sceneMessage').innerHTML = cur ? '' : `<div class="scene-kicker">${P.age}세 · ${P.month || 1}월 · ${esc(L.atText(P))}</div>${scene.lines.map(l => `<div class="scene-line ${LC(l.cls)}">${hiText(l.t)}</div>`).join('') || '<div class="scene-line">강호의 하루가 흐른다.</div>'}`;
@@ -534,7 +817,7 @@ function story() {
     for (const l of byMonth(withIdx)) {
       const li = l.__i;
       const f = /bond|big|ok|ng|act|path/.test(l.cls || '') || !l.cls ? fm.find(([n]) => plain(l.t).includes(n)) : null;
-      h += `<div class="ln ${LC(l.cls)}"><span class="m">${l.m ? l.m + '월' : ''}</span><span class="tx">${f ? imgTag(npcFace(f[1], P)) : itemTag(logItemArt(plain(l.t)))}<span>${l.t}</span></span></div>`;
+      h += `<div class="ln ${LC(l.cls)}"><span class="m">${l.m ? l.m + '월' : ''}</span><span class="tx">${f ? imgTag(npcFace(f[1], P)) : itemTag(logItemArt(plain(l.t)))}<span>${/["“]/.test(l.t) ? dlg(l.t, dlgCtx([nameText(P), ...fm.map(x => x[0])])) : l.t}</span></span></div>`;
       for (const r of rAt[li] || []) if (r.deltas.length && r !== (cur && cur.r)) { const ts = talesOf(r); if (ts.length) h += `<div class="rs tale">${ts.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</div>`; }
     }
   }
@@ -542,7 +825,7 @@ function story() {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
     const pgs = askPages(q.text); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
-    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${whoNote(q, who)}<div class="q page fresh">${hiText(dlg(pgs[qp]))}</div>${qp < pgs.length - 1 ? `<div class="pgnext"><span class="dots">${pgs.map((_, i) => `<i class="${i <= qp ? 'on' : ''}"></i>`).join('')}</span><span>넘기기 <kbd>Space</kbd></span></div>` : ''}</div></div>
+    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${whoNote(q, who)}${qp === 0 ? gapHTML(cur.gap) : ''}${(() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
       ${qp < pgs.length - 1 ? '' : q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
       ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(L.aptLabel(o[1]))}</em>` : ''}</button>`).join('')}</div>`}</div>`;
   } else if (cur && cur.type === 'res') {
@@ -550,6 +833,8 @@ function story() {
     const st = cur.step || 0, more = st < resultCuts(r).length - 1;
     h += `<div class="resb ${good && !bad ? '' : bad && !good ? 'ng' : 'mid'}"><div class="k">${esc(r.title)}</div>${resultWhy(r, st)}<button id="contBtn">${more ? '다음 ▸' : '계속'} <kbd>Space</kbd></button></div>`;
   }
+  // 말한 사람이 그림에 없으면 그 사람을 불러 세운다(사건 도중 상대가 바뀌는 경우)
+  drawCast(cur && !sItem ? sceneCastFor(P, cast, spkSeq) : cast);
   const fd = $('feed');
   const box = document.createElement('div'); box.innerHTML = h;
   const active = box.querySelector('.ask, .resb');
@@ -562,8 +847,24 @@ function story() {
   decision.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(+b.dataset.i));
   const ng = $('nameGo'); if (ng) { const go = () => { const v = $('nameIn').value.trim(); if (v && pickResolve) pickResolve(v); }; ng.onclick = go; $('nameIn').onkeydown = e => { if (e.key === 'Enter') go(); }; }
   const cb = $('contBtn'); if (cb) cb.onclick = () => resNext();
+  markSpeakers(P);
+  moreCue();
   fitCaps();
   const mo = $('more'); if (mo) mo.onclick = () => { shown += 10; stick = false; story(); fd.scrollTop = 0; };
+}
+// 대화창이 넘쳐 아래 선택지가 가려지면 「▾ 아래에 더」를 띄우고, 끝까지 내리면 지운다
+function moreCue() {
+  const d = $('decision'); d.querySelector('.moreCue')?.remove(); if (d.classList.contains('hide')) return;
+  const upd = () => { const c = d.querySelector('.moreCue'), need = d.scrollHeight - d.scrollTop - d.clientHeight > 6; if (need && !c) d.insertAdjacentHTML('beforeend', '<div class="moreCue">▾ 아래에 더</div>'); else if (!need && c) c.remove(); };
+  upd(); d.onscroll = upd;
+}
+// 지금 장에서 말하는 사람의 그림을 앞으로 내고 나머지는 한 발 물린다(이름표도 붉게). 그림에 없는 사람이 말하면 아무도 물리지 않는다
+function markSpeakers(P) {
+  const me = nameText(P), pool = scenePool(), spk = [...$('decision').querySelectorAll('.q.page .dq[data-spk], .rlines p.fresh .dq[data-spk]')].map(e => e.dataset.spk === '나' ? me : e.dataset.spk).flatMap(x => { const n = x === me ? null : speakerPerson(P, x, pool); return [x, n && (n._cap || n.name)].filter(Boolean); });
+  const figs = [...$('sceneArt').querySelectorAll('figure')], nm = f => (f.querySelector('figcaption') || {}).textContent || '';
+  const hit = f => { const n = nm(f); return !!n && spk.some(s => s === n || (s.length >= 2 && (n.endsWith(s) || s.endsWith(n)))); };
+  const any = figs.length > 1 && figs.some(hit);
+  for (const f of figs) { const on = any && hit(f); f.classList.toggle('talk', on); f.classList.toggle('quiet', any && !on); }
 }
 // 이름표를 대화창 위로 올린다: 인물 그림 아래쪽에서 대화창 윗변까지 높이를 --cap으로
 function fitCaps() { const a = $('sceneArt'), d = [$('decision'), $('sceneMessage')].find(e => !e.classList.contains('hide')); if (!d) { a.style.removeProperty('--cap'); return; } const gap = a.getBoundingClientRect().bottom - d.getBoundingClientRect().top; a.style.setProperty('--cap', Math.max(0, Math.round(gap + 8)) + 'px'); }
@@ -586,6 +887,7 @@ function tabs() {
   layoutTab();
   $('tabs').innerHTML = tabList().map(([n, k]) => `<button class="${tab === n ? 'on' : ''}" data-t="${n}">${n}<kbd>${k}</kbd>${dot[n] ? '<i class="dot"></i>' : ''}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => setTab(b.dataset.t));
+  const on = $('tabs').querySelector('button.on'); if (on && isMobile()) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function pane() {
   const P = P_(), keep = $('pane').scrollTop;
@@ -1061,7 +1363,7 @@ document.addEventListener('keydown', e => {
 let lastAdvance = 0;
 document.addEventListener('click', e => {
   if ($('life').classList.contains('hide') || !cur || (cur.type !== 'res' && askOnLast())) return;
-  if (e.target.closest('button, a, input, select, textarea, label, [data-p], [data-i], .tabs, #bar, dialog, .info')) return;
+  if (e.target.closest('button, a, input, select, textarea, label, [data-p], [data-i], .tabs, #bar, dialog, .info, #sheetShade')) return;
   if (String(window.getSelection && window.getSelection()).trim()) return;
   if (cur.type === 'ask') { askNext(); return; }
   resNext(); lastAdvance = Date.now();
@@ -1101,9 +1403,9 @@ function achShow() {
 }
 const hooks = {
   onTick(k) { achWatch(); if (k === 'end') { achQ.length = 0; $('decision').className = 'hide'; return; } if (k === 'month' && ++tick % (Game.speed >= 50 ? 12 : Game.speed >= 3 ? 3 : 1)) return; if (!cur || cur.type !== 'ask') draw(); },
-  onAsk(q, face) { return new Promise(res => { cur = { type: 'ask', q, face }; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
+  onAsk(q, face) { return new Promise(res => { const gP = P_(); cur = { type: 'ask', q, face, gap: gapLines(gP, q.text) }; if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
   onAutoResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); },
-  onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; res(); draw(); } }; stick = true; draw(); }); }, // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
+  onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; seenAt = r.at; results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; res(); draw(); } }; stick = true; draw(); }); }, // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
   onDemo(D) { if (D.s) { tab = D.s; layoutTab(); } draw(); },
   onEnd(e, info) {
     const P = P_(), heirs = L.heirs ? L.heirs(P) : [];
@@ -1177,6 +1479,32 @@ function choose(i) {
   resolve(i);
 }
 
+// ---------- 폰: 아래 탭 줄 ----------
+// 탭 줄(이야기·요약·인연…)은 늘 맨 아래에 있고, 누르면 그 탭이 화면 전체를 쓴다. 이야기 탭에서는 속도 조절이 탭 줄 위에 붙는다
+const isPhone = () => matchMedia('(max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape)').matches;
+function sheetSet() {} // 예전 시트(2026-12-04)는 탭 줄로 바꿨다
+function sheetDock() { if (!isPhone()) return; const h = Math.round($('info').getBoundingClientRect().height); if (h > 30 && $('life').classList.contains('m-story')) $('life').style.setProperty('--dock', h + 'px'); }
+if (window.ResizeObserver) { const ro2 = new ResizeObserver(() => sheetDock()); ro2.observe($('info')); }
+addEventListener('resize', () => { if (!P_() || $('life').classList.contains('hide')) return; if (!isMobile() && tab === STORY_TAB) tab = '요약'; if (isMobile() && tab === '요약' && cur) tab = STORY_TAB; layoutTab(); tabs(); pane(); story(); sheetDock(); });
+// 「그림」: 대화창을 잠시 내려 그림만 본다. 아무 곳이나 누르면 대화창이 돌아온다(그 누름으로 장을 넘기지 않는다)
+document.addEventListener('click', e => { const gm = e.target.closest && e.target.closest('.gapMore'); if (!gm) return; e.stopPropagation(); e.preventDefault(); historyOpen = true; $('life').classList.remove('peek'); story(); }, true);
+document.addEventListener('click', e => { if (!$('life').classList.contains('peek') || e.target.closest('#peekBtn')) return; $('life').classList.remove('peek'); e.stopPropagation(); e.preventDefault(); }, true);
+// 손가락 기기의 풀이(data-tip): 누르면 그 자리 위에 뜨고, 다른 곳을 누르면 사라진다
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  const tip = $('tip'), el = e.target.closest && e.target.closest('[data-tip]');
+  if (!el || !el.dataset.tip) { tip.style.display = 'none'; return; }
+  tip.textContent = el.dataset.tip; tip.style.display = 'block';
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = (r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8) + 'px';
+  clearTimeout(tip._t); tip._t = setTimeout(() => { tip.style.display = 'none'; }, 4000);
+}, true);
+// 시작 설정은 숨겨 둔다([ 키). 자판이 없는 폰에서는 제목을 길게 누르면 열린다
+(() => { let t = null; const h = document.querySelector('#intro h1'); if (!h) return;
+  h.addEventListener('pointerdown', () => { clearTimeout(t); t = setTimeout(() => { t = null; showCustom(); }, 800); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) h.addEventListener(ev, () => clearTimeout(t));
+  h.addEventListener('contextmenu', e => e.preventDefault()); })();
 installTips($('tip'));
 if (Game.demoArgs()) startLife(); else intro();
 </script>
