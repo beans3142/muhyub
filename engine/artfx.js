@@ -86,7 +86,7 @@ AF.muhakMul = function (P, m, h) {
   }
   v *= syn;
   if ([m, h].some(a => ok(a) && a.def.st && s12(a) >= 4)) v *= 1.03; // 신공 이경: 속성이 드러난다
-  if (m.tm) v *= 1 + 0.05 * m.tm; // 실전으로 다듬은 무공: 몸에 맞게 고친 손속(engine/muhak.js, T26)
+  if (m.tm) v *= 1 + 0.03 * m.tm; // 실전으로 다듬은 무공: 몸에 맞게 고친 손속(engine/muhak.js, T26)
   return v;
 };
 // 내공 항: 타구봉법은 1 아래를 1로, 밀종대수인은 한 번 더(^0.5)

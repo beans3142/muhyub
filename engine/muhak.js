@@ -130,18 +130,18 @@ function* gateScene(P, b) {
   if (pick === '올해는 물러선다') { P.flags.mhNext = { y: P.year + 1, v: 6 }; i.say(P, '문 앞에서 숨을 고르고 물러났다. 벽은 도망가지 않는다.', 'muted'); tally('gate:wait'); return; }
   let extra = 0, rough = false, hob = null, cueX = false;
   if (pick.startsWith('기운을')) extra += 4;
-  else if (pick.startsWith('단숨에')) { extra += 14; rough = true; }
+  else if (pick.startsWith('단숨에')) { extra += 10; rough = true; }
   else if (guard) { hob = guard; extra += 6; }
   if (c === '자연' || c === '스승') extra += 3;
-  if (c === '죽음') { extra += 8; cueX = true; }
+  if (c === '죽음') { extra += 6; cueX = to < 7; } // 화경·현경의 계기는 장면이 만들지 않는다(죽음의 문턱은 화경까지)
   // 심마: 절정 이상에서, 화경 이상이면 늘
   if (to >= 4 && (to >= 6 || P.R() < 0.5)) {
     const d = demonOf(P); tally('demon:' + d.k);
     const dch = yield { ask: '심마(心魔)', text: `기운이 막힌 자리를 두드리는 순간, 눈앞이 어두워졌다. ${d.t}`, options: [['마주 본다', '정신력이 버텨 주면 마음의 매듭이 풀린다', 'fore'], ['베어 버린다', '의지로 끊는다. 끊기지 않으면 더 깊이 박힌다', 'fore'], ['외면하고 기운만 돌린다', '덜 위험하지만 얻는 것도 적다', 'fore']].concat(hob ? [[`${hob.name}의 목소리를 붙든다`, '호법이 밖에서 부른다', 'fore']] : []) };
     i.say(P, d.t, 'ng');
-    if (dch === 0) { const r = i.check(P, '정신력', 50 + to * 5, (P.apt.오성 - 50) / 4, '심마'); if (r.ok) { extra += 12; cueX = true; i.say(P, d.k === 'self' ? '그 얼굴을 끝까지 보았다. 재능이 없다는 말은 틀리지 않았다. 그래도 여기까지 왔다. 그걸 인정하자 그 얼굴이 웃으며 흩어졌다.' : d.k === 'dead' ? `${d.w}에게 고개를 숙였다. "늦어서 미안합니다." 그 얼굴이 처음으로 웃었다. 그리고 흩어졌다.` : `${d.w}${pj(d.w, '을를')} 똑바로 보았다. 눈을 피하지 않자 그것은 생각보다 작았다.`, 'big'); tally('demon:win'); } else { extra -= 10; i.say(P, '끝내 그 눈을 마주 보지 못했다. 기운이 흔들렸다.', 'ng'); if (r.fum && !has(P, '심마')) i.gainTrait(P, '심마', '그날 본 것이 마음에 박혔다.'); tally('demon:lose'); } }
-    else if (dch === 1) { const r = i.check(P, '의지', 48 + to * 4, 0, '심마'); if (r.ok) { extra += 8; cueX = true; i.say(P, '마음속에서 칼을 뽑아 그것을 베었다. 베인 자리에서 맑은 바람이 불었다.', 'big'); if (to >= 5) i.addAch(P, '심마를 베다'); tally('demon:cut'); } else { extra -= 6; i.say(P, '베었다고 생각했는데, 그것은 두 갈래로 갈라져 다시 웃었다.', 'ng'); tally('demon:cutFail'); } }
-    else if (dch === 3 && hob) { extra += 6; cueX = true; i.say(P, `문밖에서 ${hob.name}${pj(hob.name, '이가')} 내 이름을 불렀다. 그 목소리를 밧줄처럼 붙잡고 어둠 밖으로 기어 나왔다.`, 'ok'); tally('demon:guard'); }
+    if (dch === 0) { const r = i.check(P, '정신력', 50 + to * 5, (P.apt.오성 - 50) / 4, '심마'); if (r.ok) { extra += 8; cueX = to < 6; i.say(P, d.k === 'self' ? '그 얼굴을 끝까지 보았다. 재능이 없다는 말은 틀리지 않았다. 그래도 여기까지 왔다. 그걸 인정하자 그 얼굴이 웃으며 흩어졌다.' : d.k === 'dead' ? `${d.w}에게 고개를 숙였다. "늦어서 미안합니다." 그 얼굴이 처음으로 웃었다. 그리고 흩어졌다.` : `${d.w}${pj(d.w, '을를')} 똑바로 보았다. 눈을 피하지 않자 그것은 생각보다 작았다.`, 'big'); tally('demon:win'); } else { extra -= 10; i.say(P, '끝내 그 눈을 마주 보지 못했다. 기운이 흔들렸다.', 'ng'); if (r.fum && !has(P, '심마')) i.gainTrait(P, '심마', '그날 본 것이 마음에 박혔다.'); tally('demon:lose'); } }
+    else if (dch === 1) { const r = i.check(P, '의지', 48 + to * 4, 0, '심마'); if (r.ok) { extra += 5; i.say(P, '마음속에서 칼을 뽑아 그것을 베었다. 베인 자리에서 맑은 바람이 불었다.', 'big'); if (to >= 5) i.addAch(P, '심마를 베다'); tally('demon:cut'); } else { extra -= 6; i.say(P, '베었다고 생각했는데, 그것은 두 갈래로 갈라져 다시 웃었다.', 'ng'); tally('demon:cutFail'); } }
+    else if (dch === 3 && hob) { extra += 4; i.say(P, `문밖에서 ${hob.name}${pj(hob.name, '이가')} 내 이름을 불렀다. 그 목소리를 밧줄처럼 붙잡고 어둠 밖으로 기어 나왔다.`, 'ok'); tally('demon:guard'); }
     else { extra -= 2; i.say(P, '눈을 감고 기운만 셌다. 그것은 사라지지 않았지만 다가오지도 않았다.', 'muted'); }
   }
   // 호법: 기운이 엇나가면 한 번 잡아 준다(판정을 한 번 다시 굴린다)
