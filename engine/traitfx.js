@@ -120,11 +120,11 @@ function condYear(P) {
   for (const [n, on, off] of COND) {
     const t = (G.TRAITS_COND || []).find(x => x.n === n); if (!t) continue;
     if (!has(n) && on(P)) {
-      if (LIFE.traitClash(P.traits, t)) continue;
+      if (LIFE.traitClash(P.traits, t) || P.year - ((P.flags.lostT || {})[n] ?? -99) < 10) continue; // 사라진 지 열 해 안에는 다시 붙지 않는다
       P.traits.push(t); if (LIFE.D) LIFE.D.traitOn(P, t);
       I().say(P, `${COND_WHY[n] || ''} 「${n}」${I().J(n, '이가').slice(-1)} ${t.good === 0 || ['비실', '허약', '문맹', '노쇠'].includes(n) ? '몸에 붙었다' : '생겼다'}.`, ['비실', '허약', '문맹', '노쇠'].includes(n) ? 'ng' : 'ok');
     } else if (has(n) && off(P)) {
-      I().loseTrait(P, n, n === '문맹' ? '글자를 깨쳤다.' : n === '노쇠' ? '몸에 다시 기운이 돌았다.' : '몸이 달라졌다.');
+      I().loseTrait(P, n, n === '문맹' ? '글자를 깨쳤다.' : n === '노쇠' ? '몸에 다시 기운이 돌았다.' : ['비실', '허약'].includes(n) ? '몸에 힘이 붙었다.' : P.age >= 45 ? '나이가 들며 몸이 예전 같지 않다.' : '한동안 몸을 놀렸더니 예전만 못하다.');
     }
   }
 }

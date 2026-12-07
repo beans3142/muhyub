@@ -12,6 +12,7 @@ assert(W && W.campaign, 'LIFE.WAR가 없다(index.html에 engine/war.js가 실�
 const lines = P => P.log.flatMap(c => (c.lines || []).map(l => String(l.t)));
 function mk(seed, realm, men, auto) {
   const P = LIFE.create({ seed, noWorld: true, custom: { year: 1450 } }); P.auto = auto;
+  if (!global.PLACES2[P.place]) { P.place = global.PLACES2.luoyang ? 'luoyang' : Object.keys(global.PLACES2)[0]; P.region = global.PLACES2[P.place].r; }
   P.age = 40; P.realm = realm; P.alive = true; P.wounds = []; P.hurt = 0; P.real = 500; P.fame = 2e6;
   P.force = { name: '청운문', kind: '문파', home: P.place, men, avg: Math.max(1, realm - 3), since: 1440, treasury: 600, biz: [] };
   P.month = 3 + (seed % 9); return P;

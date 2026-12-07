@@ -110,14 +110,14 @@ SC.dono = function* (P, n, opts, res, p) {
 };
 const aheadUs = (m, us) => us ? ahead(m).replace('내가', '우리가') : ahead(m);
 const ahead = m => m >= 1.5 ? '내가 확실히 앞선다' : m >= 0.5 ? '내가 조금 앞선다' : m > -0.5 ? '서로 쉽게 물러서지 않는다' : m > -1.5 ? '조금씩 밀린다' : '크게 밀린다';
-function trueP(P, n) { const i = I(); return i.winP(P, LIFE.wuwei(P) * SC.myoriMul(P), i.npcWuwei(n), 1, 1, Math.max(P.realm, n.realm)); }
+function trueP(P, n, opts) { const i = I(); return i.winP(P, LIFE.wuwei(P) * SC.myoriMul(P) * (LIFE.MAD ? LIFE.MAD.fightMul(P, opts || {}) : 1), i.npcWuwei(n), 1, 1, Math.max(P.realm, n.realm)); } // 광기·입마 배율(engine/madness.js)도 장면의 흐름에 싣는다. 마지막 판정은 fight가 다시 곱한다
 const roll = (P, p, bonus) => (P.R() < Math.min(0.95, Math.max(0.05, p + bonus)) ? 1 : -1);
 
 // ---------- 일대일 ----------
 SC.duel = function* (P, n, opts, per) {
   const i = I(), title = opts.title || '싸움';
   let m = 0, res = '평상', hard = n.realm > P.realm ? n.realm - P.realm : 0;
-  const p0 = trueP(P, n);
+  const p0 = trueP(P, n, opts);
   // 내 쪽이 크게 앞서면 장면으로 묻지 않고 넘긴다(2026-12-03 사용자: 경지 차이가 극심하면 자동으로 넘어가도 된다)
   if (!opts.mustAsk && !opts.saga && !n.saga && p0 >= (opts.spar ? 0.93 : 0.9)) { { const fl = i.pk(P, ['겨룰 만한 상대로 보이지 않았다.', '몇 합이면 끝날 싸움 같았다.', '칼을 다 뽑을 것도 없어 보였다.', '어깨에 힘이 들어가지 않았다. 쉬운 상대 같았다.']); i.say(P, foeShown(P, per) ? fl : `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}. ${fl}`, 'act'); } return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, quiet: opts.quiet })); }
   const unaware = !opts.spar && P.R() < (LIFE.senseScore ? Math.min(0.5, LIFE.senseScore(P) / 400) : 0.2) && P.realm >= n.realm - 1;

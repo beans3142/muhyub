@@ -28,7 +28,7 @@ function bestOf(P, role) {
 const uqOn = a => !!(ok(a) && a.def.uq && s12(a) >= (a.def.uq.at || 10) - 0.01);
 const uqK = a => (uqOn(a) ? a.def.uq.k : null) || {};
 function uqRoles(a) { return uqOn(a) && a.def.uq.k.roles ? a.def.uq.k.roles : []; }
-AF.extraRole = (a, role) => !AF.off && uqRoles(a).includes(role);
+AF.extraRole = (a, role) => !AF.off && !!a.def.uq && uqRoles(a).includes(role);
 // 싸움에 실리는 무공들: 주무공(전부), 심법, 경신, 방어
 function inUse(P) {
   const m = P.useArt || I().mainArt(P), h = I().heartArt(P), sh = bestOf(P, '경신'), df = bestOf(P, '방어');
@@ -90,7 +90,7 @@ AF.muhakMul = function (P, m, h) {
 };
 // 내공 항: 타구봉법은 1 아래를 1로, 밀종대수인은 한 번 더(^0.5)
 AF.ngTerm = function (P, ng) {
-  if (AF.off) return ng;
+  if (AF.off || !P.arts.some(a => a.def.uq)) return ng;
   const m = I().mainArt(P), k = m ? uqK(m) : {};
   if (k.ngFloor) ng = Math.max(k.ngFloor, ng);
   if (k.ngAgain) ng *= Math.pow(ng, k.ngAgain);

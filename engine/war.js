@@ -136,8 +136,8 @@ function status(B) {
   const s = B.sup, me = B.me, f = B.foe;
   return `<div class="sense">우리 ${me.men}명 · 사기 ${Math.round(me.mor)} · 기세 ${B.mom > 0 ? '+' : ''}${Math.round(B.mom)} · 장비 ${EQN[me.eq]} · ${supTxt(s)}<br>저쪽 ${f.men}명 · 사기가 ${mor2(f.mor)}${f.sup < 1 ? ' · 보급이 끊겼다' : ''}</div>`;
 }
-// 무리의 힘(머릿수^0.6 × 경지 값^0.2)과 고수 전력(무위)
-const troops = side => Math.pow(Math.max(1, side.men), 0.6) * Math.exp(lv(side.avg) * 0.2);
+// 무리의 힘(머릿수^0.6 × 경지 값^0.12)과 고수 전력(무위)
+const troops = side => Math.pow(Math.max(1, side.men), 0.6) * Math.exp(lv(side.avg) * 0.12);
 const morK = m => 0.5 + clamp(m, 0, 100) / 100;
 function tacMul(B, t, mine, sky) {
   const def = mine ? !B.o.attack : B.o.attack, T = TER[B.ter] || {};
@@ -208,6 +208,8 @@ const NGT = {
   진법: ['진이 채 짜이기 전에 저쪽이 들이쳤다. 깃발 신호가 엇갈렸다.', '진을 펼쳤지만 저쪽이 움직이지 않는 곳을 골라 쳤다.'],
   이간: ['보낸 서신이 저쪽 수장 손에 바로 들어갔다. 저쪽이 오히려 더 단단히 뭉쳤다.', '이간계가 들통났다. 붙잡힌 밀정의 목이 진 앞에 걸렸다.'],
 };
+// 척후가 미리 본 저쪽 채비
+const PLAN = { 정면: '북과 깃발을 앞에 모은다. 정면으로 밀고 올 채비다', 기습: '저녁마다 말에 재갈을 물린다. 밤에 칠 채비다', 매복: '골짜기 쪽으로 사람을 빼돌린다. 길목에 숨을 채비다', 화공: '기름 단지와 마른 섶을 나른다. 불을 쓸 채비다', 포위: '좌우 날개를 넓게 벌린다. 에워쌀 채비다', 수성: '목책을 한 겹 더 두른다. 버틸 채비다', 진법: '깃발 신호를 맞춰 본다. 진법을 펼칠 채비다', 이간: '우리 진 쪽으로 장사치 차림의 사람을 들여보낸다. 이간할 채비다' };
 const FOET = { 정면: '저쪽은 북을 울리며 정면으로 몰려왔다.', 기습: '저쪽은 밤을 틈타 기습해 왔다.', 매복: '저쪽은 길목에 매복을 깔았다.', 화공: '저쪽은 불화살을 준비했다.', 포위: '저쪽은 우리를 에워싸려 날개를 넓혔다.', 수성: '저쪽은 진을 굳히고 나오지 않았다.', 진법: '저쪽은 깃발을 세우고 진법을 펼쳤다.', 이간: '저쪽은 우리 진에 거짓 소문을 퍼뜨렸다.' };
 
 // 휘하 고수: 수하·제자·사제·의형제 가운데 경지 있는 사람
@@ -225,11 +227,14 @@ W.campaign = function* (P, o) {
   P.flags.warN = (P.flags.warN || 0) + 1;
   const C = i.commandOf(P) || { name: '내 무리' }, h = host(P), s = store(P), L = o.leader;
   if (h.eq == null) h.eq = 1;
-  const men0 = Math.max(1, i.myMen(P) + (i.allyHelp ? i.allyHelp(P) : 0));
+  const men0 = Math.max(1, Math.min(o.cap || Infinity, i.myMen(P) + (i.allyHelp ? i.allyHelp(P) : 0))); // cap: 원군·작은 토벌에는 한 갈래만 보낸다
   const myAvg = Math.max(0.6, P.realm * 0.4 + (P.force ? P.force.avg || 1 : Math.max(1, P.realm - 2)) * 0.6 - 0.3);
   const good = P.align >= 0, infam = Math.max(0, i.stageOf(P.infamy) - i.stageOf(P.fame));
   const me = { men: men0, avg: myAvg, eq: h.eq, mor: clamp(45 + Math.min(15, P.realm * 2) + i.stageOf(P.fame) * 2 + (o.cause ? 8 : o.attack ? -10 : 5) - (good ? infam * 4 : 0), 25, 85), used: {}, lost: 0 };
   const foeChamp = i.makeNpc(P, `${o.foe}의 고수`, [-1, 0], { band: [Math.max(1, L.realm - 1), Math.max(1, L.realm)] }); foeChamp.org = o.foe; if (o.fid) foeChamp.fid = o.fid;
+  // 본산이 위태로우면 속가 제자와 이웃 동맹이 몰려온다(위상 2: 내 병력의 0.65배, 위상 3: 0.8배까지)
+  const rally = o.attack && (o.prestige || 1) >= 2 ? Math.round(men0 * (0.35 + 0.15 * o.prestige) * (0.85 + P.R() * 0.3)) : 0;
+  if (rally > o.men) o.men = rally; else o.rally = 0;
   const foe = { men: o.men, men0: o.men, avg: o.avg, eq: clamp((o.prestige || 1) >= 3 ? 2 : 1, 0, 3), mor: clamp(55 + (o.prestige || 1) * 4 + (o.attack ? 8 : 0), 30, 85), used: {}, sup: 1, cunning: L.realm >= 5 || P.R() < 0.3, champs: [L, foeChamp] };
   // 고수 전력: 맨 앞의 고수 + 나머지의 30%
   const myCh = [P].concat(myChamps(P));
@@ -250,7 +255,7 @@ W.campaign = function* (P, o) {
   }
   
   // 0. 앞머리
-  const head = o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 치러 나선다. 저쪽은 ${o.men.toLocaleString()}명, 앞장선 자는 ${J(L.name, '이다')}. 싸울 땅은 ${o.foe}의 ${T.n}, 때는 ${B.se}이다.`
+  const head = o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 치러 나선다. 저쪽은 ${o.men.toLocaleString()}명${rally === o.men ? '(본산이 위태롭다는 말에 속가 제자와 이웃 동맹이 몰려왔다)' : ''}, 앞장선 자는 ${J(L.name, '이다')}. 싸울 땅은 ${o.foe}의 ${T.n}, 때는 ${B.se}이다.`
     : `${J(o.foe, '이가')} ${o.men.toLocaleString()}명을 이끌고 왔다. 우리는 ${me.men.toLocaleString()}명. 싸울 땅은 우리 ${T.n}, 때는 ${B.se}이다.`;
 
   // 1. 출정 준비: 보급 사들이기와 병장기
@@ -264,14 +269,14 @@ W.campaign = function* (P, o) {
     const opts = [], has = purse(P);
     opts.push(fillC > 0 ? ['곳간을 열어 군량과 탄을 채운다', `군량 ${needF}섬${needC ? `·탄 ${needC}짐` : ''}이 든다. 모자란 것을 사는 값 ${i.money(fillC)}${has < fillC ? '(다 사기엔 모자란다)' : ''}`, 'fill'] : ['보급을 점검하고 떠난다', `군량 ${needF}섬${needC ? `·탄 ${needC}짐` : ''}이 든다. 곳간에 넉넉하다`, 'fill']);
     if (me.eq < 3) opts.push(['철을 들여 병장기를 벼린다', `장비 ${EQN[me.eq]}→${EQN[me.eq + 1]}. 철 ${eqIron}짐·탄 ${eqCoal}짐. 보급까지 ${i.money(Math.max(0, eqC))}${has < eqC ? '(모자란다)' : ''}`, 'eq']);
-    if (o.attack) opts.push(['있는 것만 들고 서둘러 떠난다', '저쪽이 채 준비하지 못한다(기세가 오른다). 군량이 모자라면 길에서 흔들린다', 'rush']);
+    if (o.attack) opts.push(['있는 것만 들고 서둘러 떠난다', `저쪽이 채 준비하지 못한다(기세가 오른다). ${s.식 < needF ? `곳간 군량 ${Math.round(s.식)}섬으로는 길에서 굶는다` : '군량은 곳간 것으로 된다'}`, 'rush']);
     else opts.push(['있는 것으로 맞는다', '은자를 아낀다', 'keep']);
     if (o.cause && o.attack) opts.push(['격문을 돌려 명분을 알린다', `명분: ${o.cause}. 사기가 오르고 저쪽이 흔들린다. 저쪽도 사람을 더 모은다`, 'cause']);
     const auto = (() => { const k = opts.findIndex(x => x[2] === 'eq'); if (k >= 0 && me.eq < 2 && has >= eqC * 1.5) return k; if (fillC > 0 && has >= fillC) return 0; const c = opts.findIndex(x => x[2] === 'cause'); if (c >= 0) return c; return fillC > 0 ? opts.findIndex(x => x[2] === 'rush' || x[2] === 'keep') : 0; })();
     const ch = yield* ask('출정 준비', `${head} 떠나기 전, ${P.force ? P.force.name + '의 ' : ''}총관이 장부를 들고 왔다. 곳간에 ${supTxt(s)}, 은자 ${i.money(purse(P))}.`, opts, auto);
     const k = opts[ch][2];
     if (k === 'fill' || k === 'eq') { const r = buy(P, { 식: needF, 탄: needC + (k === 'eq' ? eqCoal : 0), 철: k === 'eq' ? eqIron : 0 }); if (r.spent) log(`${i.money(r.spent)}을 풀어 ${Object.entries(r.got).map(([x, n]) => `${x === '식' ? '군량' : x} ${n}${UNIT[x]}`).join(', ')}을 들였다.`, 'muted'); }
-    if (k === 'eq') { if (s.철 >= eqIron && s.탄 >= eqCoal) { s.철 -= eqIron; s.탄 -= eqCoal; me.eq = h.eq = Math.min(3, me.eq + 1); log(`대장간 화덕이 사흘 밤낮 꺼지지 않았다. 창날을 새로 갈고 갑옷 끈을 바꿨다. 병장기가 ${EQN[me.eq]}이 되었다.`, 'ok'); } else log('철이 모자라 병장기를 다 벼리지 못했다.', 'ng'); }
+    if (k === 'eq') { if (s.철 >= eqIron && s.탄 >= eqCoal) { s.철 -= eqIron; s.탄 -= eqCoal; me.eq = h.eq = Math.min(3, me.eq + 1); log(`대장간 화덕이 사흘 밤낮 꺼지지 않았다. 창날을 새로 갈고 갑옷 끈을 바꿨다. 병장기가 ${J(EQN[me.eq], '이가')} 되었다.`, 'ok'); } else log('철이 모자라 병장기를 다 벼리지 못했다.', 'ng'); }
     if (k === 'rush') { B.mom += 15; log('밤새 짐을 꾸려 새벽에 떠났다. 저쪽은 우리가 이리 빨리 올 줄 몰랐다.', 'ok'); }
     if (k === 'cause') { me.mor += 10; foe.mor -= 6; foe.men = Math.round(foe.men * 1.08); log(`격문이 고을마다 나붙었다. "${o.cause}." 우리 쪽 사람들이 칼자루를 고쳐 쥐었다. 저쪽은 이웃에서 사람을 더 불렀다.`, 'ok'); }
   } else log(head);
@@ -281,12 +286,12 @@ W.campaign = function* (P, o) {
     const nf = Math.ceil(me.men / 25) * march, nc = winter ? Math.ceil(me.men / 40) * march : 0;
     const fs = Math.max(0, nf - s.식) / nf, cs = nc ? Math.max(0, nc - s.탄) / nc : 0;
     s.식 = Math.max(0, s.식 - nf); s.탄 = Math.max(0, s.탄 - nc);
-    const lines = [`${march * 4}일 길이었다.`];
+    const lines = [`${march * 4}일 길이었다.`]; let asked = false;
     if (fs > 0) {
-      const dz = Math.round(me.men * 0.15 * fs); me.mor -= Math.round(30 * fs); me.men -= dz; me.lost += dz;
+      const dz = Math.round(me.men * 0.15 * fs); me.mor -= Math.round(25 * fs); me.men -= dz; me.lost += dz;
       if (!o.short && fs >= 0.3) {
         const opts = [['근처 고을에서 거둬들인다', '굶주림은 면한다. 이름이 검어진다'], ['말을 잡고 허리띠를 졸라맨다', '사기가 더 떨어진다'], ['다친 이와 늙은이를 돌려보낸다', '머릿수가 준다. 남은 이는 먹는다']];
-        const ch = yield* ask('행군', `${lines[0]} 사흘째부터 군량이 바닥났다. 밤마다 몇씩 진을 빠져나갔다.${dz ? ` 벌써 ${dz}명이 없다.` : ''}`, opts, good ? 2 : 0);
+        asked = true; const ch = yield* ask('행군', `${lines[0]} 사흘째부터 군량이 바닥났다. 밤마다 몇씩 진을 빠져나갔다.${dz ? ` 벌써 ${dz}명이 없다.` : ''}`, opts, good ? 2 : 0);
         if (ch === 0) { me.mor += 12; s.식 += Math.ceil(me.men / 25); i.addFame(P, 40 * (1 + (o.prestige || 1)), 'infamy'); if (good) P.align = clamp(P.align - 5, -100, 100); log('고을 곳간 문을 부쉈다. 울며 매달리는 노인을 떼어 내고 쌀가마를 실었다.', 'ng'); }
         else if (ch === 1) { me.mor -= 6; log('말 다섯 필을 잡았다. 죽 한 그릇씩 돌았다. 다들 말이 없었다.', 'muted'); }
         else { const back = Math.round(me.men * 0.1); me.men -= back; me.mor += 6; log(`${back}명을 돌려보냈다. 남은 이들이 그 몫을 나눠 먹었다.`, 'muted'); }
@@ -296,7 +301,7 @@ W.campaign = function* (P, o) {
       if (cs > 0) { const dz = Math.round(me.men * 0.05 * cs); me.mor -= Math.round(12 * cs); me.men -= dz; me.lost += dz; lines.push(`탄이 떨어져 언 땅에서 불 없이 밤을 났다.${dz ? ` 동상으로 ${dz}명이 걷지 못하게 되었다.` : ''}`); }
       else lines.push('밤마다 숯불을 피워 언 손을 녹였다.');
     }
-    if (lines.length > 1 || !(fs >= 0.3 && !o.short)) log(lines.join(' '), fs > 0 || cs > 0 ? 'ng' : 'muted');
+    const rest = asked ? lines.slice(1) : lines; if (rest.length) log(rest.join(' '), fs > 0 || cs > 0 ? 'ng' : 'muted');
   } else if (!o.attack) {
     // 지키는 쪽은 길을 걷지 않는다. 대신 저쪽이 먼 길을 왔다
     if (P.R() < 0.5) { foe.mor -= 6; log('저쪽은 먼 길을 왔다. 진을 치는 손이 느렸다.', 'muted'); }
@@ -361,7 +366,7 @@ W.campaign = function* (P, o) {
     B.known = P.R() < rp ? ft : null; const half = !B.known && P.R() < rp + 0.25 ? KIND[ft] : null;
     const avail = myAvail(B), opts = avail.map(t => [TAC[t].n, hintOf(B, t), t]);
     if (r >= 1 && me.mor < 45) opts.push(['군을 물린다', '이번 싸움은 진다. 사람은 덜 잃는다', 'back']);
-    const intro = `${r === 0 ? '결전의 날이다.' : `${r + 1}합째.`} ${SKY_TXT[B.sky]}. ${mom2(B.mom)}. ${B.known ? `척후가 전하기를, ${FOET[B.known].replace('저쪽은', '저쪽은 이번에')}` : half ? `저쪽은 ${half}를 준비하는 것 같다.` : '저쪽 움직임이 읽히지 않는다.'}`;
+    const intro = `${r === 0 ? '결전의 날이다.' : `${r + 1}합째.`} ${SKY_TXT[B.sky]}. ${mom2(B.mom)}. ${B.known ? `척후가 전하기를, 저쪽이 ${PLAN[B.known]}.` : half ? `저쪽은 ${half}를 준비하는 것 같다.` : '저쪽 움직임이 읽히지 않는다.'}`;
     const autoK = (() => { if (r >= 1 && me.mor < 30 && B.mom < -30 && opts[opts.length - 1][2] === 'back') return opts.length - 1; const t = autoTac(P, B, avail); return avail.indexOf(t); })();
     const ch = yield* ask(o.attack ? '결전' : '방어전', intro, opts, autoK);
     const t = opts[ch][2];
@@ -416,11 +421,11 @@ W.campaign = function* (P, o) {
     } else {
       s.식 = Math.round(s.식 * 0.7);
       log(retreat ? `군을 물려 돌아왔다. ${lostT}` : routed < 0 ? `우리 쪽이 먼저 무너졌다. 대열이 흩어져 저마다 살길을 찾았다. ${lostT} 군량 수레 몇을 버리고 왔다.` : `끝내 밀렸다. ${lostT}`, 'ng');
-      if (P.R() < (routed < 0 ? 0.45 : 0.25)) i.hurtMe(P, 2, { why: `${o.foe}와의 싸움에서` });
-      if (P.alive && !retreat && P.R() < (routed < 0 ? 0.07 : 0.03)) { st.died++; i.die(P, `${o.foe}와의 싸움에서 패주하다 쓰러졌다`, 'combat'); }
+      if (!retreat && P.R() < (routed < 0 ? 0.45 : 0.25)) i.hurtMe(P, 2, { why: `${J(o.foe, '과와')}의 싸움에서` });
+      if (P.alive && !retreat && P.R() < (routed < 0 ? 0.07 : 0.03)) { st.died++; i.die(P, `${J(o.foe, '과와')}의 싸움에서 패주하다 쓰러졌다`, 'combat'); }
     }
     // 병장기는 쓰면 닳는다. 철이 있으면 손보고, 없으면 한 등급 내려간다
-    if (h.eq > 1 && P.R() < 0.5) { const need = Math.ceil(men0 / 30); if (s.철 >= need) s.철 -= need; else { h.eq--; log(`벼린 병장기가 이가 빠졌다. 손볼 철이 없어 장비가 ${EQN[h.eq]}으로 내려갔다.`, 'muted'); } }
+    if (h.eq > 1 && P.R() < 0.5) { const need = Math.ceil(men0 / 30); if (s.철 >= need) s.철 -= need; else { h.eq--; log(`벼린 병장기가 이가 빠졌다. 손볼 철이 없어 장비가 ${J(EQN[h.eq], '으로')} 내려갔다.`, 'muted'); } }
     st.maxAsk = Math.max(st.maxAsk, B.asks);
     if (W.trace) W.trace.push({ k: o.kind, men: men0, foe: foe.men0, r: P.realm, lr: L.realm, avg: +myAvg.toFixed(1), favg: o.avg, mor: Math.round(me.mor), fmor: Math.round(foe.mor), mom: Math.round(B.mom), win, routed, eq: me.eq, feq: foe.eq });
     // 세계: 내가 이끈 싸움의 결과가 다음 판도에 남는다(world.js heroMul, docs/p8-world.md 4-2)

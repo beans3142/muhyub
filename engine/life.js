@@ -6715,7 +6715,7 @@ function forceOffers(P) {
       out.push({ n: good ? `${tgt.n} 토벌` : `${J(tgt.n, '을를')} 쳐서 거둔다`, hint: `${atText({ place: tgt.home })}, 무리 약 ${men}명`, go: function* () {
         const leader = makeNpc(P, `${tgt.n}의 우두머리`, [-1, 1]); leader.org = tgt.n; leader.men = men;
         say(P, `${J(f.name, '을를')} 이끌고 ${atText({ place: tgt.home })}의 ${J(tgt.n, '을를')} 쳤다.`, 'act', P.month);
-        const r = yield* warRun(P, { men, avg: Math.max(0, leader.realm - 1), leader }, { foe: tgt.n, fid: tgt.id, t: tgt.t, home: tgt.home, attack: true, cause: good ? '고을을 괴롭히는 무리를 친다' : null, kind: 'raid', short: true, prestige: tgt.prestige || 1 });
+        const r = yield* warRun(P, { men, avg: Math.max(0, leader.realm - 1), leader }, { foe: tgt.n, fid: tgt.id, t: tgt.t, home: tgt.home, attack: true, cause: good ? '고을을 괴롭히는 무리를 친다' : null, kind: 'raid', short: true, prestige: tgt.prestige || 1, cap: men * 2 + 5 });
         if (r.win) {
           if (G.WORLDSIM.subjugate) G.WORLDSIM.subjugate(P.world, tgt.id, f.wid, P.year);
           sackForce(P, tgt.n, men, Math.max(0, leader.realm - 1));
@@ -7168,7 +7168,7 @@ function* allyYear(P) {
   if (!call.length || P.R() > 0.2) return;
   const a = pk(P, call);
   const ch = yield { ask: '동맹의 부름', text: `${a.n}에서 사람이 왔다. 적이 쳐들어왔으니 원군을 보내 달라고.`, month: P.month, options: [['사람을 이끌고 간다', '무리 싸움'], ['사람만 보낸다', '머릿수가 줄 수 있다'], ['못 들은 척한다', '동맹이 깨진다']] };
-  if (ch === 0) { const g = foeGroup(P, `${a.n}의 적 두목`, [Math.max(1, P.realm - 1), P.realm + 1], 10 + Math.floor(P.R() * 20)); const af = facDef(a.fid) || {}; const r = yield* warRun(P, g, { foe: `${a.n}의 적`, attack: false, home: af.home, cause: '맹약을 지킨다', kind: 'ally', short: true, prestige: 1 }); if (r.win) { repAdd(P, a.fid, 15); addFame(P, 200); } }
+  if (ch === 0) { const g = foeGroup(P, `${a.n}의 적 두목`, [Math.max(1, P.realm - 1), P.realm + 1], 10 + Math.floor(P.R() * 20)); const af = facDef(a.fid) || {}; const r = yield* warRun(P, g, { foe: `${a.n}의 적`, attack: false, home: af.home, cause: '맹약을 지킨다', kind: 'ally', short: true, prestige: 1, cap: Math.round(g.men * 1.4) + 5 }); if (r.win) { repAdd(P, a.fid, 15); addFame(P, 200); } }
   else if (ch === 1) { const lost = Math.round(f.men * (0.03 + P.R() * 0.07)); f.men -= lost; repAdd(P, a.fid, 8); say(P, `${lost}명이 돌아오지 못했다.`, 'muted', P.month); }
   else { f.allies = f.allies.filter(x => x !== a); repAdd(P, a.fid, -30); say(P, `${J(a.n, '과와')}의 맹약이 깨졌다.`, 'ng', P.month); }
 }
