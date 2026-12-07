@@ -98,7 +98,7 @@ CP.html = function (P) {
   const cp = CP.of(P), parts = CP.parts(P), b = CP.body(P);
   const ladder = I().REALMS.map((r, i) => `${r} ${CP.fmt(LADDER[i])}`).join(' · ');
   const GA = LIFE.GA;
-  return `<details class="cp"${GA ? ' open' : ''}><summary><span>무위</span><b>${GA ? esc(GA.tile(P)) : CP.fmt(cp)}</b><small>${GA ? '기량·내공·외공·주력 무공' : '내역·몸의 지표'}</small></summary>${GA ? GA.html(P) : ''}
+  return `<details class="cp"${GA ? ' open' : ''}><summary><span>무위</span><b>${GA ? esc(GA.tile(P)) : CP.fmt(cp)}</b>${GA ? '' : '<small>내역·몸의 지표</small>'}</summary>${GA ? GA.html(P) : ''}
   <details class="cp-x"><summary>계산 내역 <small>전투력 ${CP.fmt(cp)}</small></summary>
   <div class="cp-l" data-tip="${esc('경지 기준값: ' + ladder)}">경지 기준 ${esc(ladder)}</div>
   <div class="cp-p">${parts.map(([k, v, m]) => `<span>${esc(k)}</span><i>${esc(v)}</i><b>${esc(m)}</b>`).join('')}</div>

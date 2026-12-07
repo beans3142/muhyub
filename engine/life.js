@@ -443,7 +443,12 @@ function learn(P, def, how) {
 }
 function byRole(P, role) {
   const l = P.arts.filter(a => !a.lock && !(a.cmo && !a.cu) && (a.def.roles || [a.def.role]).includes(role));
-  if (role === '공격') return l.sort((x, y) => artPow(y) * (LIFE.GA ? LIFE.GA.profK(y) : 1) - artPow(x) * (LIFE.GA ? LIFE.GA.profK(x) : 1))[0] || null; // 주력 무공: 위력 × 실전 숙련(새로 얻은 무공이 바로 주력을 빼앗지 않는다)
+  if (role === '공격') {
+    const pw = a => artPow(a) * (LIFE.GA ? LIFE.GA.profK(a) : 1), best = l.sort((x, y) => pw(y) - pw(x))[0] || null;
+    // 지금 주력은 쉽게 내주지 않는다: 다른 무공이 한 뼘(25%) 넘게 앞설 때만 바뀐다
+    const cur = P.mainN && l.find(a => a.def.n === P.mainN);
+    return cur && best && pw(best) < pw(cur) * 1.25 ? cur : best;
+  } // 주력 무공: 위력 × 실전 숙련(새로 얻은 무공이 바로 주력을 빼앗지 않는다)
   // 마공으로 단전을 다시 세웠으면 그 심법이 몸의 중심이다(재정립)
   if (role === '심법' && P.flags.maHeart) { const h = l.find(a => a.def.n === P.flags.maHeart); if (h) return h; }
   return l.sort((x, y) => gIdx(y.def.g) - gIdx(x.def.g) || y.sung - x.sung)[0] || null;

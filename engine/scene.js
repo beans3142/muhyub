@@ -172,7 +172,7 @@ SC.duel = function* (P, n, opts, per) {
     if (LIFE.QC) m += LIFE.QC.tick(P, n, bout);
     P._duelM = m;
     const mv = LIFE.QC ? LIFE.QC.foeMove(P, n, m, bout) : null;
-    if (mv && LIFE.GA) mv.txt = LIFE.GA.firstMove(P, n, bout) + mv.txt;
+    if (mv && LIFE.GA) mv.txt = LIFE.GA.firstMove(P, n, bout, mv) + mv.txt;
     const ans = mv ? LIFE.QC.answers(P, n, mv, bout) : [];
     // 대응은 셋까지: 내 기로 받는 수가 있으면 맨몸의 수 하나와 기의 수 둘, 없으면 맨몸의 수 셋
     const keep = ans.filter(x => x.keep), qa = ans.filter(x => x.qi && !x.keep), ba = ans.filter(x => !x.qi && !x.keep), pickA = (qa.length ? ba.slice(0, 3 - Math.min(2, qa.length)).concat(qa.slice(0, 2)) : ba.slice(0, 3)).concat(keep);

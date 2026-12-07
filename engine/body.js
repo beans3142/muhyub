@@ -256,7 +256,7 @@ BD.year = function (P, cnt, focus) {
   if (big && P.age >= 12) {
     P.bdLastTop = top[0][0]; P.bdLastY = P.year;
     const why = Object.entries(top[0][1].why).sort((a, b) => b[1] - a[1])[0];
-    i.say(P, `한 해 동안 몸에 붙은 것 — ${top.map(([k, e]) => `${k} +${e.d < 3 ? e.d.toFixed(1) : Math.round(e.d)}`).join(' · ')}${why ? ` (${why[0]})` : ''}`, 'muted');
+    i.say(P, `한 해 동안 몸에 붙은 것 — ${top.map(([k, e]) => `${k} +${e.d < 3 ? e.d.toFixed(1) : Math.round(e.d)}`).join(', ')}${why ? ` (${why[0]})` : ''}`, 'muted');
   }
   P._bdC = null;
 };
@@ -269,6 +269,6 @@ BD.view = function (P) {
 BD.html = function (P) {
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const sg = x => (x > 0 ? '+' : '') + x;
-  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕·단련·연결·몸 상태</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc(`${r.use}\n바탕 ${r.b} · 단련 ${sg(r.t)} · 연결 ${sg(r.l)}${r.s ? ` · 몸 상태 ${sg(r.s)}` : ''}${r.why.length ? `\n${r.why.join(', ')}` : ''}`)}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${r.v}</b><small>${r.t >= 0.5 ? `단련 ${sg(Math.round(r.t))}` : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
+  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc(`${r.use}\n바탕 ${r.b} · 단련 ${sg(r.t)} · 연결 ${sg(r.l)}${r.s ? ` · 몸 상태 ${sg(r.s)}` : ''}${r.why.length ? `\n${r.why.join(', ')}` : ''}`)}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${r.v}</b><small>${r.t >= 0.5 ? `단련 ${sg(Math.round(r.t))}` : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

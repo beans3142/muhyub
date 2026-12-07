@@ -107,7 +107,7 @@ AG.year = function (P, cnt, focus) {
       a.gNote = null;
     } else if (a.gNote !== key && (main || foc)) {
       a.gNote = key;
-      const lack = st2.rows.filter(r => !r[2]).map(r => `${r[0]} ${r[1]}`).join(' · ');
+      const lack = st2.rows.filter(r => !r[2]).map(r => `${r[0]} ${r[1]}`).join(', ');
       i.say(P, `「${a.def.n}」${jo(a.def.n, '이', '가').slice(-1)} ${i.sungTxt(a)}에서 멈췄다. 손에는 다 익었는데 그 너머가 보이지 않는다 — ${WALL_N(b)}. (${lack})`, 'muted');
     }
   }
