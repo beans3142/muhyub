@@ -5087,7 +5087,7 @@ function sackForce(P, name, men, avgRealm) {
   for (const g of pills) keepPill(P, g, `${name}의 약함`);
   if (pills.length) say(P, `약함을 열자 쓴 약재 냄새가 퍼졌다. 영약 ${pills.length}알을 따로 챙겼다.`, 'ok');
 }
-function giveWeapon(P, g) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[g] || 1; if (lv > (P.weapon || 0)) { P.weapon = lv; say(P, `${J(g, '을를')} 손에 넣었다.`, 'ok'); } else P.wealth += [0, 24, 800, 20000][lv]; }
+function giveWeapon(P, g) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[g] || 1; if (lv > (P.weapon || 0)) { P.weapon = lv; say(P, `${J(g, '을를')} 손에 넣었다.`, 'ok'); } else P.wealth += [0, 24, 500, 6000][lv]; } // 2026-12-07 부자 조정: 겹친 신병이기를 2만 냥에 넘기면 그 한 번으로 「부자」였다
 // ---------- 상점(10단계 9-13) ----------
 // 값의 눈금(p5 3장 표): 1냥 ≈ 쌀 한 섬, 농가 한 해 10냥, 표사 한 번 표행 몫 몇 냥
 const PRICE = { 하품: 5, 중품: 80, 상품: 1500, 극품: 30000 };
@@ -7209,7 +7209,7 @@ function investOffers(P) {
   if (P.age < 18 || P.wealth < 200 || (P.invests || []).length >= 2 || P.year - (P.investY || -9) < 4 || P.R() < 0.75) return [];
   const friend = relPeople(P, ['벗', '의형제']).find(b => b.bond >= 40 && P.R() < 0.4);
   const x = friend ? { n: `${friend.name}의 장사에 돈을 댄다`, yrs: [2, 4], risk: 0.3, mul: [1.3, 2.2], friend } : pk(P, INVEST);
-  const amt = Math.round(P.wealth * (0.2 + P.R() * 0.3) / 10) * 10;
+  const amt = Math.round(P.wealth * (0.15 + P.R() * 0.2) / 10) * 10; // 2026-12-07 부자 조정: 가진 돈의 20~50% → 15~35%
   return [{ n: x.n, hint: `${money(amt)}, ${x.yrs[0]}~${x.yrs[1]}년. 잘되면 ${x.mul[0]}~${x.mul[1]}배, 망하면 날린다`, go: function* () {
     P.investY = P.year; P.wealth -= amt;
     const yrs = x.yrs[0] + Math.floor(P.R() * (x.yrs[1] - x.yrs[0] + 1));
@@ -7956,7 +7956,7 @@ function endingRows(P) {
     ['중품', '대마두', P.infamyMax >= 5e5],
     ['중품', '무림공적', !!P.flags.gongjeok],
     ['중품', '협객', (P.deeds.협행 || 0) >= 10 && P.fameMax >= 5e4],
-    ['중품', '명검의 주인', P.weapon >= 3],
+
     ['중품', '다정한 영웅', ((P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2) && P.fameMax >= 5e4], // 정실·측실·정인 셋 넘게 함께한 이름난 사람(engine/looks.js)
 
     ['중품', '가면을 쓴 대협', !P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
@@ -7979,6 +7979,7 @@ function endingRows(P) {
     ['하품', '작은 세력의 주인', !!P.force],
     ['하품', '은거기인', P.peak >= 3 && P.fameMax < 1000],
     ['하품', '천하를 누빈 자', P.regions.size >= 15],
+    ['하품', '명검의 주인', P.weapon >= 3], // 2026-12-07: 신병이기를 가진 생이 7%라(사슬 「신병이기」 16%) 중품에서 내림
     ['하품', '일류 무사', P.peak >= 3],
     ['하품', '백세 장수', P.age >= 100],
     ['하품', '주화입마', P.causeKind === 'qi'],
