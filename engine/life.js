@@ -103,6 +103,8 @@ const sectKind = P => P.member && ['정식', '직계', '방계'].includes(P.memb
 const ladOf = P => P.member && facDef(P.member.fid) ? (P.member.fid === 'escortunion' ? 'escort' : facDef(P.member.fid).lad) : null;
 const SHOP_CAREERS = ['merchant', 'cook', 'smith', 'doctor'];
 // 방침(9-20, 9-41): 일곱 가지로 줄였다. 칸은 처지에 따라 정해진다
+// P.plan(10단계 3-1의 흔적): 지금은 몇 해짜리 「큰 결심」(아래 planPick)의 이름이다. 엔진은 칸 나누기(planSlots)·사건 거르개(폐관·요양·강호 유람)에만 읽고,
+// 화면은 P.plan을 직접 보이지 않고 planNow(P)가 만든 글(「수련에 매달리기로 했다 · 두 해 남음」)만 보인다. 옛 툴팁 TIP.plan은 2026-12-07에 지웠다.
 const PLAN_DEF = [
   ['수련', P => ['수련', '수련', '운기', '운기'], P => P.arts.length, '초식과 운기에 매달린다'],
   ['폐관', P => ['폐관', '폐관', '폐관', '폐관'], P => P.arts.length, '문을 닫는다. 사건이 오지 않고 성취·내공 ×1.6'],
