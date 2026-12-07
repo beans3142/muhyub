@@ -2817,7 +2817,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
     // 소문으로 먼저 이름이 난 사람이면 그 이름을 그대로 쓴다(소문 속 이름과 칼을 맞댄 사람이 달라지지 않게)
     if (npc && !known && extra.npcName) npc.name = extra.npcName;
     // 숙적의 그림자(9-28): 소속이 있으면 싸움 상대가 숙적·적대 세력 사람일 때가 있다
-    if (npc && !known && P.member && !npc.org && t.ch.some(c => c.c === '싸움') && MARTIAL_ROLE.test(npc.role || '') && P.R() < 0.25) { const rv = rivalOf(P); if (rv && (!LIFE.F || LIFE.F.orgFits(rv, npc.role))) { npc.org = rv.n; npc.fid = rv.id; npc.rivalSect = true; } }
+    if (npc && !known && P.member && !npc.org && t.src !== '문파' && !(t.need && t.need.member) && !/사형|사제|사매|사저|사숙|사백|교두|장로|동문/.test(npc.role || '') && t.ch.some(c => c.c === '싸움') && MARTIAL_ROLE.test(npc.role || '') && P.R() < 0.25) { /* 사문 안 사건의 사형·교두는 내 사문 사람이다(2026-12-07 check_flow: 정파 제자의 「사형의 텃세」에 배교 사형) */ const rv = rivalOf(P); if (rv && (!LIFE.F || LIFE.F.orgFits(rv, npc.role))) { npc.org = rv.n; npc.fid = rv.id; npc.rivalSect = true; } }
     if (!npc && ['known', 'family'].includes(t.who.k)) return;
     // 숙명·전설 인물의 죽음은 그 이야기가 정한다. 스승의 임종 사건으로 따로 죽이지 않는다
     if (t.id === 'ms_master_dies' && npc && (npc.saga || npc.legend)) return;
@@ -6673,7 +6673,7 @@ LIFE.unifyPts = unifyPts;
 function conquestOffers(P) {
   const C = commandOf(P); if (!C || P.age < 25 || P.year - (P.conqY ?? -9) < 2) return [];
   const cap = C.kind === 'lead' ? 3 : C.tier >= 4 && P.realm >= 6 ? 3 : C.tier >= 3 && P.realm >= 6 ? 3 : C.tier >= 2 && P.realm >= 6 && ((P.unify || {}).won || []).length + ((P.unify || {}).allied || []).length >= 4 ? 3 : C.tier >= 2 ? 2 : 1; if (cap < 2) return []; // 중소 세력부터 이웃 큰 세력을 하나씩 먹어 간다
-  const U = P.unify || (P.unify = { won: [], allied: [] }), good = P.align >= 0;
+  const U = P.unify || (P.unify = { won: [], allied: [] }), outlaw = !!P.flags.gongjeok || stageOf(P.infamy) >= 2 && P.infamy > P.fame * 2, good = P.align >= 0 && !outlaw; // 무림공적·악명 높은 자에게 정파가 맹약을 받아 줄 리 없다(2026-12-07 check_flow)
   const done = new Set(U.won.concat(U.allied, [C.wid, P.member && P.member.fid]));
   const inMyLeague = id => P.flags.leagueHead && ((G.ALLIANCE_MEMBERS || {})[P.flags.leagueHead] || []).includes(id);
   const pool = G.FACTIONS.filter(f => (f.prestige || 0) >= 2 && f.prestige <= cap && f.t !== '관' && factionAlive(P, f.id) && !done.has(f.id) && !inMyLeague(f.id));

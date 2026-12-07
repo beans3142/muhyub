@@ -44,6 +44,7 @@ for (let i = 0; i < N; i++) {
     for (; seenLines < c.lines.length; seenLines++) {
       if (['world', 'intro', 'rumor', 'muted'].includes(c.lines[seenLines].cls)) continue;
       const t = String(c.lines[seenLines].t).replace(/<[^>]+>/g, '');
+      if (/^(고를 수 있던 길|▸)/.test(t)) continue; // 고르기 전의 길을 고른 뒤 처지로 읽으면 어긋남이 아니다(갈림길에서 고르기 전 처지로 따로 본다)
       for (const [k, re, bad] of RULES) if (re.test(t) && bad(w)) { M.odd[k] = (M.odd[k] || 0) + 1; samp(k, `${P.age}세 ${w.side}${w.demon ? '·마도' : w.evil ? '·사파' : w.good ? '·정파' : ''}${w.outlaw ? '·공적' : ''}${w.member ? '' : '·무소속'} | ${t.slice(0, 90)}`); }
     }
   };
@@ -54,7 +55,7 @@ for (let i = 0; i < N; i++) {
       const o = v.options; asked.add(v.ask);
       const w = o.map(x => /사양|남는다|그만|홀로|숨|피한다|지나/.test(x[0]) ? 0.5 : 1);
       let t = R() * w.reduce((a, b) => a + b, 0); ans = 0; for (let k = 0; k < w.length; k++) if ((t -= w[k]) <= 0) { ans = k; break; }
-      const wh = who(P), s = `${v.ask} ${v.text || ''}`;
+      const wh = who(P), s = `${v.ask} ${v.text || ''} ${(o || []).map(x => Array.isArray(x) ? x[0] : x && x.n || x).join(' · ')}`;
       // 적대 편 사람이 싸움 없이 손을 내미는 갈림길(정파 소속에게 마도 사람이, 마도 소속에게 정파 사람이)
       { const of = v.who && v.who.org && G.FACTIONS.find(x => x.n === v.who.org); const fight = (o || []).some(x => /싸|맞선|벤다|칼|겨룬/.test(x[0]));
         const own = of && ((P.member && (of.id === P.member.fid || of.n === ((LIFE.facDef(P.member.fid) || {}).n))) || (P.est && P.est.spy && P.est.spy.fid === of.id)); // 내 사문(첩자로 몸을 건 곳 포함) 사람은 적대 편이 아니다

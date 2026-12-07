@@ -41,6 +41,11 @@
 - 도구: `tools/sim_lives.js`가 index.html 스크립트 목록을 읽는다(전에는 사건 997개·관문 0개만 읽었다). 새 `tools/sim_bulk.js`(조각·합치기), `tools/check_variety.js`(LCS·사슬). check_coherence·check_trait_impact·check_fit_events 견고화와 오탐 정리.
 - 검산(`docs/검산-기록-2026-12-07.md`): 10만 생은 부하(27~34) 탓에 못 돌리고 1,999생. 천품 1.05%·극품 4.65%·상품 8.1%(목표 0.01·0.1·1~3%), 향년 중앙 23세, 싸움 죽음 61%, 숙명 결말 42.7%(통과), 부자 9.4%(목표 2~6%), LCS 겹침 0.04%(통과). 경지·대회·전투·estate는 다른 담당이라 제안만 적었다.
 - 넘길 오류: estate.js SHOP 「어선」 `nm` 없음(pk 멈춤, 2,000생에 1번), muhak.js 262줄 근처 `t` undefined 로그. check_fit_events 진짜 어긋남 rq_escort·fm_sib_dark·s_sect_errand·p12_family_winter(문주·거부에게 심부름·품삯).
+- 추가(총괄 요청) 등급·부자·경지·잔일(`docs/검산-기록-2026-12-07.md` 11·12장), 같은 시드 1,000생 전→후:
+  - 등급: 천품 0.7→0, 극품 4.6→0, 상품 8.7→2.3, 중품 4.0→13.0%. 엔딩 표를 다시 짰다. 천하 대회 우승 `cupWin`과 천하제일인 결투 승 `champWin`을 가르고, 경지 하나로는 극품을 주지 않는다. 새 `LIFE.endingRows`, 도구 `tools/check_grades.js`.
+  - 부자 8.6→5.8%: 이름값 수입표·배수, 투자 배수·몫, 대회 상금, 겹친 병기 값을 낮췄다.
+  - 경지 초절정+ 9.0→6.6, 화경+ 2.1→1.5%: `engine/muhak.js` 돌파 장면 보정 반감, 결·묘리 해마다 반감, 다듬기 문턱 ×1.5. 장면은 그대로다.
+  - 잔일: rq_escort·fm_sib_dark·s_sect_errand·family_winter 조건을 고쳐 check_fit_events에서 0건.
 - 확인: `node tools/sim_lives.js 300`, `node tools/check_variety.js 100 300`, `node tools/check_coherence.js 300 --samples`, `node tools/sim_bulk.js --merge …`.
 
 ## 2026-12-06 거둔 사람의 뒷이야기 · 이어진 사람의 선물 · 용모가 낳는 인연 · 기억이 가르는 선택지 · 길동무와 귀향
