@@ -134,7 +134,13 @@ if (V && V.afterUnder && !V._omenWrapped) {
     const i = I(), due = P.year + 1 + Math.floor(P.R() * 3), giver = U.npc;
     const took = c === U.ci, good = ['성공', '대성공'].includes(stage);
     // 거절한 제안: 장물이면 임자의 사례, 찾는 물건이면 추적자가 묻고 간다, 영입이면 정체를 밝히고 다시 온다
-    if (!took && U.k !== 'pure' && P.R() < 0.35) {
+    // 2026-12-07: 생당 0.2~0.4번이 되도록 확률을 올리고(속셈 있는 제안 0.6), 순수한 호의를 사양한 것도 0.4로 뒤끝을 남긴다(그 사람의 그 뒤)
+    if (!took && U.k === 'pure' && P.R() < 0.4 && giver && giver.alive !== false) {
+      OM.stat.under['거절:pure'] = (OM.stat.under['거절:pure'] || 0) + 1;
+      i.addHook(P, { k: '거절의 뒤끝', n: giver, due, why: `「${t.n}」 때 ${LIFE._in.J(giver.name, '이가')} 내민 ${LIFE._in.J(U.what, '을를')} 받지 않은 일`, u: { kind: 'pure', what: U.what, giver: giver.name, t: t.n, fid: null } });
+      return;
+    }
+    if (!took && U.k !== 'pure' && P.R() < 0.6) {
       OM.stat.under['거절:' + U.k] = (OM.stat.under['거절:' + U.k] || 0) + 1;
       if (U.k === 'recruit') { giver.hiddenFid = U.fid; i.addHook(P, { k: '영입의 첫 수', n: giver, due, why: `「${t.n}」 때 ${giver.name}의 호의를 사양한 일`, u: { fid: U.fid, t: t.n } }); return; }
       const who = U.k === 'stolen' ? i.makeNpc(P, U.owner, [-1, 0]) : (() => { const f = i.facDef(U.fid), o = i.makeNpc(P, `${f.n}의 추적자`, [0, 1]); o.org = f.n; o.fid = f.id; return o; })();
@@ -148,6 +154,12 @@ if (V && V.afterUnder && !V._omenWrapped) {
     }
   };
   V.HOOKS.push('거절의 뒤끝', '호의의 뒤끝');
+  // 처지 장면에서 청을 사양했을 때(engine/standing.js runScene이 부른다)
+  OM.declined = function (P, sc, c, npc) {
+    if (!npc || !P.alive || P.R() >= 0.3) return;
+    OM.stat.under['거절:scene'] = (OM.stat.under['거절:scene'] || 0) + 1;
+    I().addHook(P, { k: '거절의 뒤끝', n: npc, due: P.year + 1 + Math.floor(P.R() * 3), why: `「${sc.n}」 때 ${I().J(npc.name, '이가')} 청한 일을 사양한 일`, u: { kind: 'scene', what: `「${sc.n}」의 청`, giver: npc.name, t: sc.n, fid: null } });
+  };
   V.hook = function* (P, h, mo) {
     if (h.k !== '거절의 뒤끝' && h.k !== '호의의 뒤끝') { yield* hook0(P, h, mo); return; }
     const i = I(), n = h.n, u = h.u || {}, lead = i.recallLine(P, { y: h.y, m: null, from: u.t, pick: null });
@@ -158,6 +170,20 @@ if (V && V.afterUnder && !V._omenWrapped) {
         { t: '숨겨 준다', c: '수읽기', dc: 50, ok: ['align+4', 'bond+20', 'rel:은혜 입은 이'], bad: ['align+3', 'bond+15', 'hurt:경상'], okT: '쫓던 자들이 문 앞을 지나쳐 갔다. 새벽에 그가 몇 번이고 절하고 떠났다.', badT: '쫓던 자들이 들이닥쳤다. 몸싸움 끝에 그를 뒷문으로 빼냈다.' },
         { t: '노자를 쥐여 다른 길로 보낸다', c: '없음', ok: ['wealth-10', 'bond+5'], okT: '노자를 쥐여 주고 산길을 일러 주었다. 그가 고개를 숙이고 어둠 속으로 사라졌다.' },
         { t: '모른 척 문을 닫는다', c: '없음', ok: ['bond-25', 'align-3'], okT: '문을 닫았다. 문밖에서 한참 숨소리가 들리다 멀어졌다. 그 뒤로 그의 소식은 듣지 못했다.' },
+      ];
+    } else if (u.kind === 'pure' || u.kind === 'scene') {
+      // 사양한 호의·청: 그 사람의 그 뒤. 잘된 쪽과 기운 쪽이 반반
+      const up = P.R() < 0.5;
+      text = up
+        ? `${lead} ${i.J(n.name, '이가')} 다시 찾아왔다. 그때 내가 사양한 ${u.what}${i.J(u.what, '은는').slice(-1)} 다른 사람이 맡아 일이 잘 풀렸다고 한다. 옷차림이 한결 나아졌다. "그때 서운했소. 지금은 고맙게 생각하오. 그 덕에 내 발로 섰으니." 그가 술 한 병을 내려놓는다.`
+        : `${lead} ${i.J(n.name, '이가')} 다시 찾아왔다. 몰라보게 야위었다. 그때 내가 사양한 ${u.what}${i.J(u.what, '은는').slice(-1)} 끝내 맡을 사람을 못 찾았고, 그 일로 많은 것을 잃었다고 한다. "탓하러 온 것은 아니오. 한 번만 더 청하러 왔소."`;
+      opts = up ? [
+        { t: '술잔을 나누며 그간의 이야기를 듣는다', c: '없음', ok: ['bond+15', 'rel:벗'], okT: '밤늦도록 이야기했다. 서운함은 술잔 속에 녹았다.' },
+        { t: '그때 사양한 까닭을 털어놓는다', c: '성품', dc: 45, ok: ['bond+20', 'grow:성품'], bad: ['bond+5'], okT: '그가 한참 듣더니 웃었다. "그런 사정이었구려. 진작 말하지."', badT: '말이 엇나갔다. 그가 웃었지만 눈은 웃지 않았다.' },
+      ] : [
+        { t: '이번에는 청을 받는다', c: '없음', ok: ['wealth-15', 'bond+25', 'rel:은혜 입은 이', 'align+3'], okT: '그의 일을 맡았다. 늦었지만 그가 다시 일어설 발판은 되었다.' },
+        { t: '돈으로 돕고 일은 사양한다', c: '없음', ok: ['wealth-10', 'bond+5'], okT: '은자를 쥐여 주었다. 그가 고개를 숙였다. "고맙소. 그래도 그때 그 손이 더 필요했소."' },
+        { t: '다시 사양한다', c: '없음', ok: ['bond-20', 'align-2'], okT: '그가 말없이 일어섰다. 문을 나서는 등이 처음 왔을 때보다 굽어 있었다.' },
       ];
     } else if (u.kind === 'stolen') {
       text = `${lead} ${n.role} ${i.J(n.name, '이가')} 찾아왔다. 그때 ${u.giver}${i.J(u.giver, '이가').slice(-1)} 내밀던 ${u.what}${i.J(u.what, '은는').slice(-1)} 자기 집에서 도둑맞은 것이었다고 한다. "받은 사람들은 다 찾아냈소. 받지 않은 사람은 당신 하나뿐이더구려."`;

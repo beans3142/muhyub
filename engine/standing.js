@@ -119,6 +119,7 @@ function* runScene(P, sc) {
   const c = chs[idx];
   i.say(P, text, 'path', mo); i.say(P, `▸ ${c.t}`, 'pick', mo);
   P.curPick = c.t;
+  if (LIFE.OM && LIFE.OM.declined && /사양|거절|돌려보낸|지나친|물러난|않는다|않겠다|끼지 않/.test(c.t)) LIFE.OM.declined(P, sc, c, npc); // 사양한 청의 뒤끝(T6)
   ST.stat.scene[sc.id] = (ST.stat.scene[sc.id] || 0) + 1; ST.stat.tier[sc.tier] = (ST.stat.tier[sc.tier] || 0) + 1;
   if (LIFE.TONE) LIFE.TONE.note(P, sc.tone);
   let ok = true;
