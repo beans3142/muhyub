@@ -42,7 +42,8 @@ function kindOfArt(P) { const m = I().mainArt(P), k = m ? m.def.k : '권'; retur
 function* insightBeat(P, n, hard) {
   const i = I(); const p = (0.05 + 0.1 * Math.max(0, hard)) * (0.6 + P.apt.오성 / 100) * Math.pow(0.85, Object.values(P.myori || {}).reduce((a, v) => a + v, 0));
   if (P.R() >= p) return false;
-  const k = P.R() < 0.35 ? '독' : P.R() < 0.6 ? kindOfArt(P) : i.pk(P, ['쾌', '중', '변', '수']);
+  const pick = LIFE.MH && LIFE.MH.myoriPick(P); // 붙든 묘리 쪽으로 깨달음이 기운다(engine/muhak.js)
+  const k = pick && P.R() < 0.4 ? pick : P.R() < 0.35 ? '독' : P.R() < 0.6 ? kindOfArt(P) : i.pk(P, ['쾌', '중', '변', '수']);
   P.myori = P.myori || {}; P.myori[k] = (P.myori[k] || 0) + 1; P.trigger = Math.max(P.trigger, 1);
   const m0 = i.mainArt(P), art = m0 ? m0.def.n : '맨손 초식', t = LIFE.EG ? LIFE.EG.toolOf(m0 && m0.def.k).t : '칼';
   const prev = (P.myoriWhy || {})[k];
@@ -164,7 +165,7 @@ SC.duel = function* (P, n, opts, per) {
     const pb = (B[b] || B[1])[0]; i.say(P, `▸ ${pb}`, 'pick');
     if (pb === '몰아친다') { m += 0.4; if (m < 0 && P.R() < 0.3) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 무리하게 덤비다` }); }
     else if (pb === '버티며 틈을 본다') m += 0.15;
-    else if (/사생결단/.test(pb)) { if (i.check(P, '의지', 50).ok) { res = '사생결단'; m += 0.5; i.say(P, '물러설 길을 지웠다. 칼끝에 살기가 실렸다.', 'big'); } else i.say(P, '마음이 따라 주지 않았다.', 'muted'); }
+    else if (/사생결단/.test(pb)) { if (i.check(P, '의지', 50).ok) { res = '사생결단'; m += 0.5; i.say(P, '물러설 길을 지웠다. 단전의 기운을 바닥까지 긁어 십이성 공력을 끌어올렸다. 칼끝에 살기가 실렸다.', 'big'); } else i.say(P, '마음이 따라 주지 않았다.', 'muted'); }
     else if (pb === '물러난다') { const r = i.check(P, '순발', 55, P.real / 60 + m * 10 - fg * 15); if (r.ok) { i.say(P, '틈을 보아 몸을 뺐다.', 'muted'); i.fleeCut(P, n, fg); return { win: false, retreat: true, outcome: '실패' }; } i.say(P, '등을 보인 순간 칼이 날아왔다.', 'ng'); m -= 0.6; }
   }
   // 2-2. 마지막 한 수 — 목숨이 걸린 싸움이 아직 어느 쪽으로도 기울지 않았을 때만

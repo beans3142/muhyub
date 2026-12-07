@@ -94,7 +94,7 @@ function buy(P, want) {
   return { spent, got };
 }
 const supTxt = s => `군량 ${Math.round(s.식)}섬 · 철 ${Math.round(s.철)}짐 · 탄 ${Math.round(s.탄)}짐`;
-W.supTxt = supTxt;
+W.supTxt = supTxt; W.pay = (P, n) => pay(P, n); W.purse = P => purse(P); W.cost = (P, k, n) => cost(P, k, n);
 
 // 해마다: 돈줄·영지에서 조금 들어오고, 묵은 군량은 조금 상한다. 반연합이 서 있으면 보급로를 노린다
 W.year = function (P) {
@@ -147,6 +147,7 @@ function tacMul(B, t, mine, sky) {
   const def = mine ? !B.o.attack : B.o.attack, T = TER[B.ter] || {};
   let k = (DEF_ONLY.has(t) && !def) ? 0.9 : (T[t] || 1);
   k *= (WEA[sky] || {})[t] || 1;
+  if (W.A && B.X) k *= W.A.tacK(B.X, t, mine, sky); // 특수 병장·이름난 군사의 장기(engine/arsenal.js)
   return k;
 }
 function foeWeights(B, avail) {
@@ -168,6 +169,7 @@ function myAvail(B) {
   l.push('수성');
   if (B.me.eq >= 2 || B.zhi >= 55) l.push('진법');
   if (!B.me.used.이간 && B.zhi >= 45) l.push('이간');
+  if (W.A && B.X) W.A.avail(B.X, l);
   return l;
 }
 function hintOf(B, t) {
@@ -264,7 +266,7 @@ W.campaign = function* (P, o) {
   }
   // 진중의 일(engine/warlife.js): 주목도·군사·적의 계책이 이 판을 건드린다
   const WL = W.L, X = { B, me, foe, L, s, o, h, log, ask, insight, foeChamp, champ: null, strat: null };
-  if (WL) WL.begin(P, X);
+  B.X = X; if (WL) WL.begin(P, X);
   
   // 0. 앞머리
   const head = o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 치러 나선다. 저쪽은 ${o.men.toLocaleString()}명${rally === o.men ? (o.coal ? '(연합의 깃발 아래 여러 문파의 무사들이 모였다)' : '(본산이 위태롭다는 말에 속가 제자와 이웃 동맹이 몰려왔다)') : ''}, 앞장선 자는 ${J(L.name, '이다')}. 싸울 땅은 ${o.foe}의 ${T.n}, 때는 ${B.se}이다.`
@@ -389,7 +391,7 @@ W.campaign = function* (P, o) {
     B.known = P.R() < rp ? ft : null; const half = !B.known && P.R() < rp + 0.25 ? KIND[ft] : null;
     const avail = myAvail(B), opts = avail.map(t => [TAC[t].n, hintOf(B, t), t]);
     if (r >= 1 && me.mor < 45) opts.push(['군을 물린다', '이번 싸움은 진다. 사람은 덜 잃는다', 'back']);
-    const intro = `${r === 0 ? '결전의 날이다.' : `${r + 1}합째.`} ${SKY_TXT[B.sky]}. ${mom2(B.mom)}. ${B.known ? `척후가 전하기를, 저쪽이 ${PLAN[B.known]}.` : half ? `저쪽은 ${half}를 준비하는 것 같다.` : '저쪽 움직임이 읽히지 않는다.'}`;
+    const intro = `${r === 0 ? '결전의 날이다.' : `${r + 1}합째.`} ${SKY_TXT[B.sky]}. ${mom2(B.mom)}. ${B.known ? `척후가 전하기를, 저쪽이 ${PLAN[B.known]}.` : half ? `저쪽은 ${LIFE._in.J(half, '을를')} 준비하는 것 같다.` : '저쪽 움직임이 읽히지 않는다.'}`;
     const autoK = (() => { if (r >= 1 && me.mor < 30 && B.mom < -30 && opts[opts.length - 1][2] === 'back') return opts.length - 1; const t = autoTac(P, B, avail); return avail.indexOf(t); })();
     const ch = yield* ask(o.attack ? '결전' : '방어전', intro, opts, autoK);
     const t = opts[ch][2];
@@ -402,6 +404,7 @@ W.campaign = function* (P, o) {
     if (t === '화공') { const need = Math.ceil(me.men / 40); if (s.탄 >= need) s.탄 -= need; else myM *= 0.6; }
     if (t === '진법' && !i.check(P, '지략', 50, 0, '진법').ok) myM *= 0.85;
     if (t === '이간' && me.used.이간 > 1) myM *= 0.8;
+    if (W.A) { const a = W.A.round(P, X, r, t, ft); if (a) { myM *= a.my; foM *= a.fo; } } // 화탄 소모·독과 해독약·기관·진법 파훼
     const foCW = cw(foe.champs, foeW) * (B.leaderDown ? 0.3 : 1);
     const ratio = (troops(me) / troops(foe)) * champK(myCW, foCW) * (EQK[me.eq] / EQK[foe.eq]) * (morK(me.mor) / morK(foe.mor)) * ((1 + B.mom / 400) / (1 - B.mom / 400)) * Math.pow(myM / foM, K.tacW) * K.edge; // edge: 저쪽은 제 땅·제 사람을 지키는 싸움이거나 먼저 칼을 든 쪽이다(난이도) // 수를 잘 고르는 값이 크다: 생각해서 고른 쪽과 아무렇게나 고른 쪽의 차
     const p = clamp(1 / (1 + Math.pow(ratio, -K.sharp)), 0.05, 0.95); if (W.trace) (B.ps = B.ps || []).push([t, ft, +p.toFixed(2), +(troops(me) / troops(foe)).toFixed(2), +champK(myCW, foCW).toFixed(2), Math.round(B.mom), Math.round(me.mor), Math.round(foe.mor)]); const win = P.R() < p, mg = win ? 1 - p : p; B.rw = (B.rw || 0) + (win ? 1 : -1); // 뜻밖의 승패일수록 크게 흔들린다

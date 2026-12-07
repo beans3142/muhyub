@@ -57,6 +57,7 @@
 | `docs/p30-war.md` | 세력전 고도화: 사기·기세·고수 대결·전략·장비·보급 | `engine/war.js`, `data/warbook.js` |
 | `docs/p31-epithet.md` | 별호 여러 개, 나이·경지에 따른 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름 | `engine/epithet.js` |
 | `docs/p32-rapport.md` | 이어지는 사이: 사람마다 기억, 되풀이되는 만남, 먼저 찾아오는 사람과 은혜·빚, 찾아가기, 오랜만의 인사 | `engine/rapport.js` |
+| `docs/p33-talent.md` | 이름난 군사와 세 걸음 모시기, 지략 대결, 특수 병장(독·철갑·화탄·기관·진법), 인재 영입·대우·빼 오기, 객경 초빙의 흥정 | `engine/recruit.js`, `engine/arsenal.js` |
 
 24단계(대사·문파 운영·생업 사건)는 단계 문서가 따로 없다. 아래 두 작업 문서가 대신한다.
 

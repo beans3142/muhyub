@@ -67,4 +67,26 @@ const WL = W.L; assert(WL, 'engine/warlife.js가 실리지 않았다');
   assert(P.flags.deserter && !P.chain && (P.rep[fid] || 0) <= -100 && (!P.member || P.member.fid !== fid), '거부→탈주가 파문·수배로 이어지지 않는다');
   let n = 0; for (let s = 0; s < 90; s++) { const Q = mkM(1500 + s); if (s % 3 === 1) WL.heatAdd(Q, 60); drive(Q, ['edict', 'marked', 'turn'][s % 3], (q, Q) => Math.floor(Q.R() * q.options.length)); n++; }
   console.log(`진중의 일 ${n}번:`, JSON.stringify({ edict: WL.stats.edict, refuse: WL.stats.refuse, punish: WL.stats.punish, desert: WL.stats.desert, turn: WL.stats.turn })); }
+// 10. 특수 병장(engine/arsenal.js): 철갑은 정면에, 독은 해독약이 막고, 기관은 지킬 때만, 진법 파훼가 뜬다
+const A = W.A, RC = LIFE.RC; assert(A && RC, 'engine/arsenal.js·recruit.js가 실리지 않았다');
+{ const P = mk(1600, 6, 200, true); const X = { o: { attack: true, prestige: 2, fid: 'tang' }, me: { men: 200 }, foe: { men: 200, ars: A.innate('tang') }, myArs: { 철갑: 2, 기관: 3, 해독: 0 }, h: { antidote: 0 }, strat: null };
+  X.foe.ars.bomb = 0; const k2 = A.tacK(X, '정면', true, '맑음'); X.myArs.철갑 = 0; assert(k2 > A.tacK(X, '정면', true, '맑음') * 1.15, '철갑이 정면을 돕지 않는다'); X.myArs.철갑 = 2; assert(A.tacK(X, '수성', true, '맑음') < 1.25, '치러 간 쪽이 기관을 쓴다');
+  const noAnti = A.tacK(X, '매복', false, '맑음'); X.h.antidote = 50; assert(A.tacK(X, '매복', false, '맑음') < noAnti, '해독약이 저쪽 독을 막지 않는다');
+  X.strat = { spec: '화공', zhi: 85 }; assert(A.tacK(X, '화공', true, '맑음') >= 1.2, '화공 군사의 장기가 붙지 않는다'); }
+{ const s0 = JSON.stringify(A.stats); let pois = 0, trap = 0;
+  for (let s = 0; s < 30; s++) { const P = mk(1700 + s, 6, 200, true); P.year = 1450; const o = foeOf(P, s, 2, [4, 5]); o.fid = 'tang'; o.foe = '사천당가'; o.t = '정'; o.attack = s % 2 === 0; if (!o.attack) A.arsOf(P).기관 = 2; A.arsOf(P).화탄 = 20; A.arsOf(P).진법 = 2; run(P, o, () => 0); }
+  console.log('당가 상대 원정 30번:', JSON.stringify(A.stats)); assert(A.stats.poisonHit > 0 && A.stats.trap > 0 && A.stats.bomb > 0, '독·기관·화탄이 결전에 뜨지 않는다'); void s0; void pois; void trap; }
+{ const P = mk(1800, 6, 150, true); P.year = 1450; W.store(P).철 = 300; W.store(P).탄 = 300; P.force.treasury = 5000; const ns = A.offers(P).map(o => o.n); console.log('병장 기회:', ns.join(' / ')); assert(ns.some(n => /철갑/.test(n)) && ns.some(n => /화탄/.test(n)), '철·탄·은자가 있어도 병장을 갖출 길이 없다'); }
+// 11. 인재·이름난 군사(engine/recruit.js): 세 번 걸음 끝에 모셔 오고, 인재를 앉히고, 해마다 일이 이어진다
+{ const drive = (P, g) => { let r = g.next(), k = 0; while (!r.done && k++ < 500) { const q = r.value; r = g.next(q && q.ask ? Math.floor(P.R() * q.options.length) : undefined); } };
+  for (let s = 0; s < 60; s++) { const P = mk(1900 + s * 7, 6, 150, false); P.year = 1450; P.apt.풍모 = 60; P.force.treasury = 4000; P.wealth = 2000;
+    for (let y = 0; y < 8 && P.alive; y++) { P.year = 1450 + y; for (const o of RC.offers(P)) drive(P, o.go()); drive(P, RC.year(P)); } }
+  const r = RC.stats; console.log('인재 60생×8년:', JSON.stringify({ 찾아감: r.sage, 걸음: r.visit, 모심: r.sageGot, 영입시도: r.offer, 앉힘: r.hire, 거절: r.refuse, 빼옴: r.poach, 들킴: r.poachCaught, 공: r.merit, 초빙제의: r.lure, 떠남: r.leave, 배신: r.betray }));
+  assert(r.sageGot > 0 && Object.values(r.hire).reduce((a, b) => a + b, 0) > 10 && r.lure > 0 && r.merit > 0, '인재 영입이 이어지지 않는다'); }
+// 12. 저쪽에 붙은 이름난 군사와 지략 대결
+{ let w = 0; for (let s = 0; s < 20; s++) { const P = mk(2100 + s, 6, 200, true); P.year = 1450; const o = foeOf(P, s, 2, [4, 5]); const sg = RC.sages(P)[0]; sg.fid = o.fid; sg.mine = 0; run(P, o, () => 0); } w = RC.stats.wits; console.log(`이름난 적 군사와의 원정 20번: 지략 대결 ${w}번, 이김 ${RC.stats.witsWin}`); assert(w >= 15, '저쪽 이름난 군사가 나오지 않는다'); }
+// 13. 내가 초빙받는 쪽: 흥정
+{ const drive = (P, g, pick) => { let r = g.next(), k = 0; while (!r.done && k++ < 50) r = g.next(r.value && r.value.ask ? pick : undefined); }; let up = 0;
+  for (let s = 0; s < 40; s++) { const P = mk(2200 + s, 6, 0, false); P.force = null; P.apt.풍모 = 65; let pay = 0; drive(P, RC.guestOffer(P, global.FACTIONS.find(f => f.id === 'zhuge'), (h, p) => { pay = p; }, null), 1); if (pay > 1) up++; }
+  console.log(`객경 대우 흥정 40번: 녹봉이 오른 것 ${up}번`); assert(up >= 10 && up < 40, '대우 흥정이 통하지 않거나 늘 통한다'); }
 console.log('세력전 검사 통과', JSON.stringify(W.stats));

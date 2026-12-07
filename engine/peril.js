@@ -35,7 +35,7 @@ function* poison(P, who, why) {
     '선물로 들어온 찻잎을 우렸다. 향이 유난히 짙었다.',
     '밤에 마신 물 한 사발. 새벽에 배를 움켜쥐고 깼다.',
   ]);
-  const spot = i.check(P, '수읽기', 60 - P.realm * 4, (P.real || 0) / 60);
+  const spot = i.check(P, '수읽기', 60 - P.realm * 4 - (LIFE.OM ? LIFE.OM.poisonBonus(P) : 0), (P.real || 0) / 60); // 낌새를 읽으면 문턱이 낮다(engine/omen.js)
   if (spot.ok) {
     i.say(P, `${scene} 무언가 이상했다. 곧바로 뱉어 내고 손가락을 목에 넣었다. 그릇을 들고 온 자는 이미 사라진 뒤였다. ${who}의 짓이라는 말이 뒤에 돌았다.`, 'ng', P.month);
     i.hurtMe(P, 1, { kind: '내상', why: '독을 뱉어 내고' });

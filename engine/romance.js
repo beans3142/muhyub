@@ -64,7 +64,7 @@ function inlaw(P, sp) {
   sp.inlaw = n; return n;
 }
 const MARRIED = [
-  { t: '처가의 부탁', s: (P, sp, c) => `${sp.name}의 집안에서 사람이 왔다. ${c.ln.name}이 ${pk(P, ['빚에 몰렸다', '땅 문제로 이웃과 송사가 붙었다', '병이 깊다'])}고 한다. ${J(sp.name, '이가')} 말은 못 하고 나만 본다.`, pre: P => ({ ln: inlaw(P, P.spouse) }),
+  { t: '처가의 부탁', s: (P, sp, c) => `${sp.name}의 집안에서 사람이 왔다. ${J(c.ln.name, '이가')} ${pk(P, ['빚에 몰렸다', '땅 문제로 이웃과 송사가 붙었다', '병이 깊다'])}고 한다. ${J(sp.name, '이가')} 말은 못 하고 나만 본다.`, pre: P => ({ ln: inlaw(P, P.spouse) }),
     o: [{ t: '내 일처럼 나선다', h: P => `${I().money(5)}`, need: P => P.wealth >= 5, go: function* (P, sp, c) { P.wealth -= 5; bump(sp, 12); I().meet(P, c.ln, '은혜 입은 이'); say(P, `${sp.name}의 집안 일을 매듭지었다. ${J(c.ln.name, '이가')} 처음으로 내 손을 잡았다.`, 'ok'); } },
       { t: '할 수 있는 만큼만 돕는다', go: function* (P, sp) { bump(sp, 5); say(P, '가진 만큼 보냈다. 모자랐지만 성의는 닿았다.', 'muted'); } },
       { t: '거절한다', go: function* (P, sp) { bump(sp, -12); say(P, `${J(sp.name, '이가')} 그날 밤 등을 돌리고 누웠다.`, 'ng'); } }] },
@@ -84,7 +84,7 @@ function tempter(P) {
 }
 function* temptation(P, mate) {
   const n = tempter(P), old = has(n, '헤어진 사람');
-  const text = old ? `옛 정인 ${J(n.name, '이가')} 같은 고을에 와 있다. 우연히 마주친 자리에서 ${n.name}이 말했다. "잘 사는 것 같네." 눈빛이 옛날 그대로다.` : `${n.role} ${J(n.name, '이가')} 자꾸 내 곁에 앉는다. ${pk(P, ['술잔을 채워 주는 손이 오래 머문다.', '헤어질 때마다 다음 약속을 묻는다.', '내 이야기에만 웃는다.'])} 집에는 ${kin(P, mate) || '짝'} ${J(mate.name, '이가')} 있다.`;
+  const text = old ? `옛 정인 ${J(n.name, '이가')} 같은 고을에 와 있다. 우연히 마주친 자리에서 ${J(n.name, '이가')} 말했다. "잘 사는 것 같네." 눈빛이 옛날 그대로다.` : `${n.role} ${J(n.name, '이가')} 자꾸 내 곁에 앉는다. ${pk(P, ['술잔을 채워 주는 손이 오래 머문다.', '헤어질 때마다 다음 약속을 묻는다.', '내 이야기에만 웃는다.'])} 집에는 ${kin(P, mate) || '짝'} ${J(mate.name, '이가')} 있다.`;
   yield* ask(P, '흔들리는 마음', text, n, [
     { t: '선을 긋고 일어선다', h: '의지', go: function* (P) { if (ok(P, '의지', 40)) { bump(mate, 3); say(P, '자리에서 일어났다. 돌아오는 길에 짝에게 줄 떡을 샀다.', 'ok'); } else { say(P, '일어서긴 했는데 그 얼굴이 며칠 눈에 밟혔다.', 'muted'); P.flags.wavering = P.year; } } },
     { t: '술 한잔만 나누고 돌아온다', go: function* (P) { I().meet(P, n, '아는 사람'); bump(n, 10); say(P, '술 한잔이 두 잔이 되었다. 그래도 밤이 깊기 전에 집으로 돌아왔다.', 'muted'); if (P.R() < 0.3) { bump(mate, -5); say(P, `${J(mate.name, '이가')} 옷에 밴 분 냄새를 맡고 아무 말도 하지 않았다.`, 'ng'); } } },

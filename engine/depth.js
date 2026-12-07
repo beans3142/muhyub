@@ -372,7 +372,7 @@ D.afterFight = function (P, n, stage, win, opts) {
   const b = P.blade;
   if (b && !b.lost) {
     if (win && opts.lethal) { b.kills++; if (!b.name && !b.broken && P.R() < 0.3) nameBlade(P); }
-    if (stage === '대패' && !b.broken && P.R() < 0.2) { b.broken = true; I().say(P, `${b.name ? `「${b.name}」` : '손에 쥔 ' + b.kind}이 부러졌다.`, 'ng'); }
+    if (stage === '대패' && !b.broken && P.R() < 0.2) { b.broken = true; I().say(P, `${I().J(b.name ? `「${b.name}」` : '손에 쥔 ' + b.kind, '이가')} 부러졌다.`, 'ng'); }
   }
   // 2-5 조합 별호
   if (win && (opts.lethal || opts.spar) && !P.epithet && P.R() < 0.5) comboEpithet(P);
@@ -657,7 +657,7 @@ function* veinSlot(P, mo) {
     const r = check(P, '자질:근골', 55, (P.apt.오성 - 50) / 4 + (v.sev >= 3 ? 10 : 0));
     if (!r.ok) { say(P, lay(`${kin.n}의 문 앞에서 열흘을 기다렸다.`, `만나 준 것은 집사 한 사람이었다. "궁주께서는 외인을 보지 않으십니다."`), 'ng', mo); return; }
     meet(P, top, '은인'); top.bond = 40;
-    say(P, lay(`${kin.n}의 ${J(top.role.split(' ').pop(), '이가')} 나를 직접 불렀다.`, `"${v.n}이라. 우리 쪽에서는 그걸 병이라 부르지 않는다. 다룰 줄 모르는 그릇이라 부르지."`, P.member && P.member.fid !== kin.id ? '"남의 문하라도 상관없다. 그 몸이 썩는 꼴은 못 보겠구나."' : ''), 'big', mo);
+    say(P, lay(`${kin.n}의 ${J(top.role.split(' ').pop(), '이가')} 나를 직접 불렀다.`, `"${I().J(v.n, '이라')}. 우리 쪽에서는 그걸 병이라 부르지 않는다. 다룰 줄 모르는 그릇이라 부르지."`, P.member && P.member.fid !== kin.id ? '"남의 문하라도 상관없다. 그 몸이 썩는 꼴은 못 보겠구나."' : ''), 'big', mo);
     giveArt(P, '상승', top, `${kin.n}의 심법을 전해 받았다`);
     cureVein(P, v, '석 달 동안 그 문파의 심법으로 막힌 맥에 고인 기운을 하나씩 풀었다.', mo);
     return;
@@ -712,7 +712,7 @@ function* kinDrill(P, mo) {
   if (P.age === 6) {
     const head = par[0]; if (!head) { P.flags.kinDrill = -1; return; }
     const side = head.rels.includes('아버지') ? '아버지' : '어머니';
-    const text = lay(`새벽 마당에서 ${side}가 혼자 수련하는 것을 문틈으로 훔쳐보다 들켰다.`, `${J(side, '은는')} 나를 불러 세우고 한참 내려다보았다.`, '"배우고 싶으냐."');
+    const text = lay(`새벽 마당에서 ${LIFE._in.J(side, '이가')} 혼자 수련하는 것을 문틈으로 훔쳐보다 들켰다.`, `${J(side, '은는')} 나를 불러 세우고 한참 내려다보았다.`, '"배우고 싶으냐."');
     const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: `${side}의 새벽 마당`, month: mo, who: head, text, options: [['"네."', '무공이 아니라 몸부터. 매일 새벽', 'fore'], ['"그냥 구경한 건데요."', '하던 대로 논다', 'fore']] };
     say(P, text, '', mo);
     if (ch === 1) { P.flags.kinDrill = -1; say(P, lay(`${J(side, '은는')} 피식 웃었다.`, '"그래, 아직은 뛰어노는 게 일이다."'), 'muted', mo); kidBody(P, 0.03); return; }

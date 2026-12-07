@@ -88,6 +88,7 @@ TF.birth = function (P) {
   }
   // 세가 직계는 갓난아기 때 벌모세수를 받는다(30%)
   if (/직계|소가주|가주의/.test(og.n || '') && P.R() < 0.3) { const t = (G.TRAITS_EVENT || []).find(x => x.n === '벌모세수'); if (t && !P.traits.some(x => x.n === t.n)) { P.traits.push(t); P.flags.bulmo = 1; } }
+  if (LIFE.MH) LIFE.MH.birth(P); // 천무지체는 한 시대에 한 사람(engine/muhak.js)
 };
 
 // ---------- 조건부 특성(p2 3-11). 스탯은 바탕값(경지 배율을 뺀 값). 문턱은 엔진 스탯 분포에 맞췄다 ----------

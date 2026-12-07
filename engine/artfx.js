@@ -86,6 +86,7 @@ AF.muhakMul = function (P, m, h) {
   }
   v *= syn;
   if ([m, h].some(a => ok(a) && a.def.st && s12(a) >= 4)) v *= 1.03; // 신공 이경: 속성이 드러난다
+  if (m.tm) v *= 1 + 0.05 * m.tm; // 실전으로 다듬은 무공: 몸에 맞게 고친 손속(engine/muhak.js, T26)
   return v;
 };
 // 내공 항: 타구봉법은 1 아래를 1로, 밀종대수인은 한 번 더(^0.5)
@@ -186,7 +187,7 @@ const A_FX = { 환영: 0.04, 회피: 0.03, 선수: 0.03, 연환: 0.02 };
 AF.pre = function (P, n, opts, res) {
   if (AF.off) return null;
   const i = I(), u = inUse(P), ctx = { a: 1, b: 1, tilt: 1, flee: 0, deathMul: 1, landed: [], post: {}, said: false, n, res, my: AF.qiStage(P), foe: AF.qiStageN(n) };
-  if (!u.m && !u.h) { P._af = ctx; return ctx; }
+  if (!u.m && !u.h) { foeSide(P, n, ctx, u, opts); ctx.a = Math.max(0.8, ctx.a); ctx.b = Math.min(1.25, ctx.b); P._af = ctx; return ctx; }
   // 특수효과: 주무공은 온전히, 심법은 0.6, 경신·방어는 0.8
   const fxs = [];
   for (const [a, w] of [[u.m, 1], [u.h, 0.6], [u.sh, 0.8], [u.df, 0.8]]) if (a) {
@@ -228,13 +229,14 @@ AF.pre = function (P, n, opts, res) {
   }
   // 내공 소모(cost): 목숨을 건 긴 싸움에서 내공이 모자라면 초식이 무뎌진다. 태극신공은 ×0.6
   if (u.m && opts.lethal && u.m.def.cost) {
-    const lc = P.arts.reduce((x, a) => x * (uqK(a).longCost || 1), 1), need = (COST[u.m.def.cost] || 0.6) * lc * 1.2;
+    const lc = P.arts.reduce((x, a) => x * (uqK(a).longCost || 1), 1) * (i.hasTrait(P, '철인') ? 0.85 : 1) * (i.hasTrait(P, '천리마') ? 0.9 : 1) * (i.hasTrait(P, '천인합일') ? 0 : 1), need = (COST[u.m.def.cost] || 0.6) * lc * 1.2;
     const have = i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1);
     if (have < need) { ctx.a *= 1 - 0.08 * Math.min(1, (need - have) / need); ctx.post.dry = true; tally('cost'); }
   }
   // 기 발현이 두 단계 넘게 앞서면 상대의 병기가 내 기를 뚫지 못한다
   if (ctx.my >= ctx.foe + 2 && ctx.my >= 3) tally('qiOver');
-  ctx.a = Math.min(1.3, ctx.a); ctx.b = Math.max(0.8, ctx.b);
+  foeSide(P, n, ctx, u, opts); // 상대의 무공 특수효과·점혈·거리(2026-12-07)
+  ctx.a = Math.max(0.8, Math.min(1.3, ctx.a)); ctx.b = Math.max(0.8, Math.min(1.25, ctx.b));
   ctx.m = u.m; P._af = ctx;
   return ctx;
 };
@@ -258,7 +260,7 @@ AF.post = function (P, n, stage, ctx, opts) {
   const i = I(), win = /승/.test(stage), q = !opts.quiet;
   const line = (t, k, cls) => { if (!q || ctx.said) return; ctx.said = true; i.say(P, t, cls || 'muted'); if (k) tally('line:' + k); };
   // 내가 기운으로 한참 앞서면 상대 칼이 부러진다(병기 파괴), 절정부터는 범병을 부순다
-  const brk = P.arts.reduce((x, a) => x + (uqK(a).breakWeapon || 0), 0) + (ctx.landed.some(x => x.f === '파갑') ? 0.2 : 0);
+  const brk = P.arts.reduce((x, a) => x + (uqK(a).breakWeapon || 0), 0) + (ctx.landed.some(x => x.f === '파갑') ? 0.2 : 0) + (i.hasTrait(P, '천근역사') && ctx.m && /도|봉|권|부/.test(ctx.m.def.k) ? 0.1 : 0); // 천근역사: 병기 파괴 +10%(p2 3-11)
   if (win && !n.beast && (ctx.my >= ctx.foe + 2 || (ctx.my >= 3 && ctx.my > ctx.foe)) && P.R() < (ctx.my >= ctx.foe + 2 ? 0.35 : 0.12) + brk) {
     n.broken = 1; tally('break'); const nm = AF.qiName(P, ctx.my).replace(/\(.*\)/, '');
     line(ctx.my >= ctx.foe + 2 ? `내 ${nm}${pj(nm, '이가')} 닿자 ${n.name}의 칼이 두 동강 났다. 기를 두르지 못한 쇠는 버티지 못했다.` : `${n.name}의 칼이 부러졌다. 기운이 실린 내 ${toolW(ctx.m && ctx.m.def.k)}${pj(toolW(ctx.m && ctx.m.def.k), '을를')} 범병이 받아 내지 못했다.`, '병기 파괴', 'ok');
@@ -274,6 +276,9 @@ AF.post = function (P, n, stage, ctx, opts) {
   if (!win && ctx.landed.length === 0) { /* 아래 */ }
   const fxl = P.arts.filter(a => ok(a)).flatMap(a => (a.def.fx || []).map(f => [f, a]));
   if (!win && fxl.some(([f]) => f === '반탄') && P.R() < 0.5) { ctx.deathMul *= 0.8; tally('fx:반탄'); line(`${n.name}의 손이 내 몸에 닿자마자 튕겨 나갔다. 되돌아간 기운에 ${n.name}도 비틀거렸다.`, '반탄'); }
+  // 상대의 무공이 내게 건 것(한 싸움에 한 줄)
+  if (ctx.foeLanded && ctx.foeLanded.length && !ctx.said && P.R() < (win ? 0.25 : 0.5)) { const x = ctx.foeLanded[Math.floor(P.R() * ctx.foeLanded.length)]; if (FOE_LINE[x.f]) line(FOE_LINE[x.f](n.name, x.art), 'foe:' + x.f, win ? 'muted' : 'ng'); }
+  if (ctx.range && !ctx.said && P.R() < 0.3) line(ctx.range, 'range', 'muted');
   // 걸린 효과 하나를 골라 가끔 적는다
   const shown = ctx.landed.filter(x => FX_LINE[x.f] && (win || ['환영', '회피', '선수'].includes(x.f)));
   if (shown.length && P.R() < 0.45) { const x = shown[Math.floor(P.R() * shown.length)]; line(FX_LINE[x.f](n.name, x.art), x.f, win ? 'ok' : 'muted'); }
@@ -330,6 +335,76 @@ AF.hoegwang = function (P, n, opts, roll) {
   return false;
 };
 
+// ---------- 상대의 무공(2026-12-07) ----------
+// NPC는 무공 데이터를 들고 다니지 않는다(n.arts는 이름 몇 개, n.g는 등급 숫자). 이름이 있으면 그 무공을, 없으면 소속·등급·역할로
+// 대표 무공 하나를 골라 붙인다(n.afArt). 그 무공의 특수효과(fx)가 내게 걸리고, 지법이면 점혈, 창·암기면 거리의 이득을 본다
+let FAC_IDX = null, FREE_IDX = null, BY_N = null;
+function idx() {
+  if (FAC_IDX) return; FAC_IDX = {}; FREE_IDX = {}; BY_N = {};
+  for (const d of G.ARTS || []) { BY_N[d.n] = BY_N[d.n] || d; if (!(d.roles || [d.role]).includes('공격') || (d.tg || []).includes('비전')) continue; if (d.f === 'free') (FREE_IDX[d.k + d.g] = FREE_IDX[d.k + d.g] || []).push(d); else (FAC_IDX[d.f] = FAC_IDX[d.f] || []).push(d); }
+}
+const ROLE_KIND = [[/자객|살수|암살|당가|표창|비도/, ['암기', '검', '지']], [/독|오독|만독|사천당/, ['독공', '암기', '조']], [/산적|도적|녹림|수적|흑도|왈패|도부수/, ['도', '권', '봉']], [/군|병사|장수|기마|관병|포두|포졸/, ['창', '도', '검']], [/개방|걸개|거지/, ['봉', '장', '권']], [/승|소림|나한|화상/, ['권', '봉', '장']], [/무당|도사|도인|청성|아미/, ['검', '장']], [/표사|쟁자수/, ['도', '창', '검']], [/마교|혈교|마인|마두/, ['장', '조', '도', '검']], [/낭인|검객|협객|검수/, ['검', '도']]];
+AF.npcArt = function (P, n) {
+  if (!n || n.beast || n.realm == null) return null;
+  idx(); if (n.afArt !== undefined) return n.afArt ? BY_N[n.afArt] || null : null; const i = I(), g = Math.max(0, Math.min(5, n.g == null ? Math.min(5, Math.max(0, (n.realm || 0) - 1)) : n.g)), GR = i.GRADES;
+  let d = null;
+  for (const nm of n.arts || []) { const x = BY_N[nm]; if (x && (x.roles || [x.role]).includes('공격')) { d = x; break; } }
+  const role = (n.role || '') + ' ' + (n.org || '');
+  if (!d && n.fid && FAC_IDX[n.fid]) { const l = FAC_IDX[n.fid].filter(x => Math.abs(i.gIdx(x.g) - g) <= 1); if (l.length) d = l.sort((x, y) => Math.abs(i.gIdx(x.g) - g) - Math.abs(i.gIdx(y.g) - g) || ((x.fx || []).length ? -1 : 1))[Math.floor(P.R() * Math.min(3, l.length))]; }
+  if (!d) { const ks = (ROLE_KIND.find(([re]) => re.test(role)) || [null, ['검', '도', '권', '장']])[1]; for (let gg = g; gg >= 0 && !d; gg--) { for (const k of ks) { const l = FREE_IDX[k + GR[gg]]; if (l && l.length) { d = l[Math.floor(P.R() * l.length)]; break; } } } }
+  n.afArt = d ? d.n : null; if (d) tally('npcArt');
+  return d;
+};
+const FOE_LINE = {
+  둔화: (n, a) => `${n}의 「${a}」에 실린 기운이 내 다리에 엉겨 붙었다. 발이 한 박자씩 늦었다.`,
+  동결: (n, a) => `${n}의 「${a}」에서 한기가 뻗어 왔다. 손가락이 곱아 칼자루가 미끄러졌다.`,
+  화상: (n, a) => `${n}의 「${a}」${pj(a, '이가')} 스친 자리가 불에 덴 듯 화끈거렸다.`,
+  마비: (n, a) => `${n}의 「${a}」에 맞은 어깨가 저려 왔다. 팔이 내 것 같지 않았다.`,
+  중독: (n, a) => `${n}의 「${a}」에 독이 묻어 있었다. 상처 언저리가 검게 부어올랐다.`,
+  출혈: (n) => `${n}에게 베인 상처에서 피가 멎지 않았다.`,
+  파갑: (n, a) => `${n}의 「${a}」${pj(a, '이가')} 두른 기운을 뚫고 들어왔다.`,
+  탈혼: (n, a) => `${n}의 「${a}」${pj(a, '을를')} 보는 순간 눈앞이 아득해졌다. 한 호흡 동안 손이 멈췄다.`,
+  위압: (n) => `${n}의 기세가 산처럼 눌러 왔다. 발이 저절로 뒤로 물러났다.`,
+  환영: (n, a) => `${n}의 「${a}」${pj(a, '이가')} 잔상을 겹겹이 남겼다. 내 칼이 헛것을 베었다.`,
+  선수: (n) => `${n}의 칼이 반 박자 먼저 왔다.`,
+  연환: (n, a) => `${n}의 「${a}」${pj(a, '이가')} 끊이지 않고 몰아쳤다. 숨 돌릴 틈이 없었다.`,
+  점혈: (n, a) => `${n}의 손가락이 내 옆구리 혈을 짚었다. 「${a}」의 한 갈래 기운이 막혀 초식 하나가 나가지 않았다.`,
+};
+const SHORT = /권|장|지|조|각|검|도|편/; // 거리를 좁혀야 닿는 것
+function foeSide(P, n, ctx, u, opts) {
+  if (AF.off || AF.foeOff || !n || n.beast) return;
+  const i = I(), d = AF.npcArt(P, n); if (!d) return;
+  ctx.foeArt = d.n; ctx.foeLanded = [];
+  const str = GM[i.gIdx(d.g)] * (0.4 + 0.6 * Math.min(1, (n.sung || 6) / 12));
+  const gap = Math.max(0, P.realm - (n.realm || 0)), resist = Math.pow(0.65, gap) * (P.realm >= 6 ? 0.6 : P.realm >= 4 ? 0.8 : 1);
+  const fl = (d.fx || []).filter(f => f !== '상극면제' && f !== '호신').concat(d.k === '지' && (n.realm || 0) >= 2 ? ['점혈'] : []);
+  for (const f of fl) {
+    if (f === '위압' && P.realm > (n.realm || 0) - 1) continue;
+    if (f === '탈혼' && P.realm > (n.realm || 0) + 1) continue;
+    if (f === '중독' && i.hasTrait && (i.hasTrait(P, '만독불침') || i.hasTrait(P, '천독지체') || i.hasTrait(P, '만독지체'))) continue;
+    if (P.R() >= Math.min(0.7, 0.2 + 0.35 * str) * (B_FX[f] || f === '점혈' ? resist : 1)) continue;
+    if (B_FX[f]) ctx.a *= 1 - B_FX[f] * Math.min(1.75, str);
+    else if (f === '점혈') { ctx.a *= 1 - 0.05 * Math.min(1.75, str); ctx.flee -= 10; }
+    else if (A_FX[f]) ctx.b *= 1 + A_FX[f] * Math.min(1.75, str);
+    else continue;
+    ctx.foeLanded.push({ f, art: d.n }); tally('foefx:' + f);
+  }
+  // 내 점혈: 지법 4성 이상이면 상대의 무공 한 갈래를 막는다(이번 싸움)
+  const pt = u && u.m && u.m.def.k === '지' && s12(u.m) >= 4 ? u.m : null;
+  if (pt && !(n.realm > P.realm + 1) && P.R() < Math.min(0.6, 0.2 + 0.3 * strOf(pt)) * Math.pow(0.65, Math.max(0, (n.realm || 0) - P.realm))) { ctx.b *= 1 - 0.05 * Math.min(1.75, strOf(pt)); ctx.landed.push({ f: '점혈', s: strOf(pt), art: pt.def.n }); tally('fx:점혈'); }
+  // 거리: 창·암기는 첫 합에 먼저 닿는다. 상대가 맨손·짧은 병기일 때만. 백보신권(noRangePenalty)은 거리의 불리가 없다
+  const my = u && u.m ? u.m.def : null, longK = k => /창|암기|편/.test(k || ''), noPen = a => !!(a && uqOn(a) && a.def.uq.k.noRangePenalty);
+  if (my && longK(my.k) && SHORT.test(d.k) && !longK(d.k)) { const k = my.k === '암기' ? 1.05 : 1.04; ctx.a *= k; tally('range:me'); ctx.range = my.k === '암기' ? `${n.name}${pj(n.name, '이가')} 거리를 좁히기 전에 내 손을 떠난 것이 먼저 닿았다.` : `${n.name}${pj(n.name, '이가')} 창끝 안으로 들어오지 못해 몇 합을 헛돌았다.`; }
+  else if (longK(d.k) && my && SHORT.test(my.k) && !longK(my.k)) { if (P.arts.some(noPen)) { tally('range:noPen'); ctx.range = `${n.name}${pj(n.name, '이가')} 거리를 벌렸지만, 백 보 밖까지 닿는 권력(拳力)에는 거리가 없었다.`; } else { ctx.b *= d.k === '암기' ? 1.05 : 1.04; tally('range:foe'); ctx.range = d.k === '암기' ? `${n.name}${pj(n.name, '은는')} 좀처럼 거리를 내주지 않았다. 다가가는 동안 날아드는 것을 쳐 내느라 손이 바빴다.` : `${n.name}의 ${d.k}끝이 늘 한 걸음 먼저 닿았다. 안으로 파고들 틈을 찾느라 애를 먹었다.`; } }
+}
+// 몇 성 공력을 끌어올렸나(docs/p3-arts.md 3장): 신중 7성, 평상 10성, 사생결단·동귀어진 12성
+AF.gongLine = function (P, res) {
+  if (AF.off || !P.arts.length || P.realm < 1) return;
+  const t = { 신중: '칠성 공력만 끌어올리고 나머지는 남겨 두었다. 지면 빠질 길을 먼저 보았다.', 사생결단: '단전의 기운을 바닥까지 긁어 십이성 공력을 끌어올렸다. 경맥이 터질 듯 뜨거웠다.', 동귀어진: '십이성 공력을 남김없이 끌어올렸다. 돌아갈 힘은 남기지 않았다.' }[res];
+  if (t) { tally('gong:' + res); I().say(P, t, 'muted'); }
+};
+AF.gongOf = res => ({ 신중: 7, 평상: 10, 사생결단: 12, 동귀어진: 12, 회광반조: 12 })[res] || 10;
+
 // ---------- 그 밖의 연결 ----------
 AF.fleeBonus = P => AF.off ? 0 : P.arts.reduce((x, a) => x + (uqK(a).flee || 0), 0);
 AF.noDemon = P => !AF.off && P.arts.some(a => uqK(a).noDemonCheck);
@@ -355,6 +430,8 @@ AF.lifeAdj = P => AF.off ? 0 : (P.flags.pillLife || 0) - (P.flags.lifeCut || 0);
 AF.ngMul = function (P, d) {
   if (AF.off) return 1;
   let v = 1; for (const a of P.arts) if (a.def === d && uqK(a).ng) v *= uqK(a).ng;
+  // 심법의 층(docs/p3-arts.md 3장): 층이 오를 때마다 축기가 조금씩 빨라진다(설계 +10%/층을 엔진 균형에 맞춰 +3%/층), 실전으로 다듬은 심법은 한 단계마다 +4%
+  const ha = P.arts.find(a => a.def === d); if (ha && d.k === '심법') { v *= 1 + 0.03 * Math.floor(ha.sung || 0); if (ha.tm) v *= 1 + 0.04 * ha.tm; }
   const l = P.flags.ngLife; if (l) for (const k of [d.yy, d.wx, '모두']) if (k && l[k]) v *= l[k];
   return v;
 };

@@ -4,26 +4,10 @@
 //   --log    첫 생의 기록을 출력한다.
 global.window = global;
 const path = require('path');
-for (const f of ['factions', 'places', 'regions', 'names', 'anchors', 'traits', 'traits_life', 'traits_compat', 'traits_more', 'latent', 'chainbook', 'chainbook2', 'chainbook3', 'outcomes', 'outcomes_b1', 'outcomes_b2', 'outcomes_b3', 'outcomes_b4', 'outcomes_b5', 'outcomes_b6', 'outcomes_b7', 'outcomes_b8', 'outcomes_b9', 'outcomes_b10', 'outcomes_b11', 'outcomes_b12', 'clichebook', 'looksbook', 'looksbook2', 'looksbook3', 'situations', 'agebook', 'traitbook', 'depthbook', 'flowbook', 'arts', 'careers', 'origins', 'items', 'eventbook', 'lifebook', 'murimbook', 'murimbook2', 'factionbook', 'murimbook3', 'murimbook4', 'birthbook', 'origins_more', 'sagabook', 'traits_story', 'talentbook', 'heirbook', 'murimbook5', 'murimbook6', 'genrebook', 'scopebook', 'localbook', 'events', 'starts', 'canon', 'named'])
-  require(path.join(__dirname, '..', 'data', f + '.js'));
-require(path.join(__dirname, '..', 'engine', 'world.js'));
-require(path.join(__dirname, '..', 'engine', 'life.js'));
-require(path.join(__dirname, '..', 'engine', 'flow.js'));
-require(path.join(__dirname, '..', 'engine', 'talent.js'));
-require(path.join(__dirname, '..', 'engine', 'traitfx.js'));
-require(path.join(__dirname, '..', 'engine', 'reader.js'));
-require(path.join(__dirname, '..', 'engine', 'foresee.js'));
-require(path.join(__dirname, '..', 'engine', 'scene.js'));
-require(path.join(__dirname, '..', 'engine', 'artfx.js'));
-require(path.join(__dirname, '..', 'engine', 'chain.js'));
-require(path.join(__dirname, '..', 'engine', 'fit.js'));
-require(path.join(__dirname, '..', 'engine', 'depth.js'));
-require(path.join(__dirname, '..', 'engine', 'war.js'));
-require(path.join(__dirname, '..', 'engine', 'warlife.js'));
-require(path.join(__dirname, '..', 'engine', 'society.js'));
-require(path.join(__dirname, '..', 'engine', 'rapport.js')); // 되풀이되는 사이·기억·찾아가기(engine/rapport.js)
-require(path.join(__dirname, '..', 'engine', 'epithet.js')); // 여러 별호·칭호 계승·진영별 이름(engine/epithet.js)
-require(path.join(__dirname, '..', 'engine', 'madness.js')); // 마공·사공·광증(engine/madness.js)
+// 2026-12-07 검산: 화면과 같은 데이터·엔진을 쓴다(index.html의 스크립트 목록). 예전 손 목록은 생업 책(trade_*.js)·골목·사문 책과
+// 엔진 모듈 20여 개(sect·orgs·romance·marry·peril·speech 등)가 빠져 사건 997개(화면 약 3,000개)로 돌았다.
+{ const fs = require('fs'), html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', m[1])); }
 const LIFE = global.LIFE; LIFE.init();
 const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 200), WORLD = args.includes('--world'), LOG = args.includes('--log');
 const PERSONA = ['무학 정진', '무공과 생업', '생업 전념', '강호 유람', '협행'];

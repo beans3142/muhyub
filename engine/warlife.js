@@ -36,7 +36,7 @@ function stratCands(P) { return (P.bonds || []).filter(b => b.alive !== false &&
 // 지금 내 군사: 앉힌 인연 → 없으면 지략 높은 나 자신
 WL.stratOf = function (P) {
   const id = P.flags.stratId;
-  if (id != null) { const b = (P.bonds || []).find(x => x.id === id); if (b && b.alive !== false && !b.captive) return { n: b, name: b.name, zhi: zhiOf(P, b), self: false }; P.flags.stratId = null; }
+  if (id != null) { const b = (P.bonds || []).find(x => x.id === id); if (b && b.alive !== false && !b.captive) return { n: b, name: b.name, zhi: zhiOf(P, b), self: false, spec: b.spec || null, sage: !!b.sage }; P.flags.stratId = null; }
   const z = I().baseOf ? I().baseOf(P, '지략') : 50;
   return z >= 60 ? { n: null, name: P.name, zhi: z, self: true } : null;
 };
@@ -59,6 +59,8 @@ WL.begin = function (P, X) {
   const big = (X.o.prestige || 1) >= 2 || X.o.kind === 'dread' || X.o.coal;
   X.foe.strat = !X.o.short && (big || X.L.realm >= 5) && P.R() < 0.35;
   if (X.foe.strat) WL.stats.foeStrat++;
+  if (LIFE.RC) LIFE.RC.begin(P, X); // 저쪽에 붙은 이름난 군사(engine/recruit.js)
+  if (W.A) W.A.begin(P, X); // 특수 병장(engine/arsenal.js)
 };
 // 행군 뒤: 길에서 책사를 만나거나, 나를 노리는 적이 길목에서 움직인다
 WL.march = function* (P, X) {
@@ -86,11 +88,13 @@ WL.march = function* (P, X) {
 };
 // 척후에 군사의 계책을 하나 더한다(묻는 횟수는 늘지 않는다)
 WL.scoutOpts = function (P, X, opts) {
+  if (W.A) { const n = opts.length; W.A.scoutOpts(P, X, opts); if (opts.length > n && (P.align || 0) < -30 && P.R() < 0.5) X.stratAuto = opts.length - 1; }
   if (!X.strat) return;
   opts.push([`${X.strat.self ? '내가 직접 계책을 짠다' : `군사 ${X.strat.name}의 계책을 쓴다`}: 거짓으로 물러나 끌어낸다`, `지략 ${X.strat.zhi >= 75 ? '깊다' : X.strat.zhi >= 60 ? '밝다' : '보통'}. 걸려들면 기세가 오르고 저쪽 장수가 수를 바꾸지 못한다`, 'feint']);
   if (X.strat.zhi >= 65 && P.R() < 0.5) X.stratAuto = opts.length - 1;
 };
 WL.scoutDo = function (P, X, k) {
+  if (W.A && W.A.scoutDo(P, X, k)) return true;
   if (k !== 'feint') return false;
   const ok = P.R() < clamp(0.25 + X.strat.zhi / 150 - (X.foe.strat ? 0.15 : 0), 0.15, 0.85);
   if (ok) { X.B.mom += 15; X.foe.mor -= 6; X.foe.cunning = false; X.foe.strat = false; X.log(`진 하나를 비우고 물러나는 척했다. ${J(X.L.name, '이가')} 쫓아 들어왔다가 양옆에서 일어난 깃발에 놀라 물러갔다. 저쪽 장수들이 서로 탓을 한다.`, 'ok'); }
@@ -100,6 +104,7 @@ WL.scoutDo = function (P, X, k) {
 // 척후 뒤: 적 군사의 함정, 주목도가 부른 자객·고수
 WL.afterScout = function* (P, X) {
   const i = I();
+  if (LIFE.RC) LIFE.RC.wits(P, X); // 이름난 군사끼리의 지략 대결
   if (X.foe.strat) {
     WL.stats.trap++;
     const seen = X.strat ? P.R() < 0.3 + X.strat.zhi / 160 : P.R() < 0.25;
@@ -111,8 +116,8 @@ WL.afterScout = function* (P, X) {
     const k = X.o.short ? 'assassin' : pk(P, ['assassin', 'champ', 'champ']); WL.stats.heatEv[k] = (WL.stats.heatEv[k] || 0) + 1;
     if (k === 'champ') {
       // 저쪽이 나를 노려 고수를 불렀다: 진 앞의 겨룸에 더 센 자가 나온다
-      const c = i.makeNpc(P, `${X.o.foe}이 부른 고수`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); c.org = X.o.foe; if (X.o.fid) c.fid = X.o.fid;
-      X.champ = c; X.foe.champs = [X.L, c]; X.log(`저쪽 진에 낯선 깃발이 하나 더 섰다. 내 이름을 듣고 ${X.o.foe}이 따로 불러온 ${J(c.name, '이다')}. 나를 노리고 왔다.`, 'ng');
+      const c = i.makeNpc(P, `${LIFE._in.J(X.o.foe, '이가')} 부른 고수`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); c.org = X.o.foe; if (X.o.fid) c.fid = X.o.fid;
+      X.champ = c; X.foe.champs = [X.L, c]; X.log(`저쪽 진에 낯선 깃발이 하나 더 섰다. 내 이름을 듣고 ${LIFE._in.J(X.o.foe, '이가')} 따로 불러온 ${J(c.name, '이다')}. 나를 노리고 왔다.`, 'ng');
     } else {
       const r = i.check(P, '수읽기', 50 + X.heat / 4, (X.strat ? 8 : 0) + (P.real || 0) / 80, '자객');
       const n = i.makeNpc(P, '자객', [-1, 0], { band: [Math.max(1, P.realm - 2), Math.max(1, P.realm)] });

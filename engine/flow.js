@@ -75,7 +75,8 @@ const TRIGGER = {
   driftDark: P => { const f = memberF(P); return !f || f.t !== '정' || P.align > -20 || fired(P, 'dark') ? null : ['dark', { sect: f.n }]; },
   driftLight: P => { const f = memberF(P); return !f || !['사', '마', '암'].includes(f.t) || P.align < 20 || fired(P, 'light') ? null : ['light', { sect: f.n }]; },
 };
-const fillX = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : k);
+const XJ = { 이: '이가', 가: '이가', 을: '을를', 를: '을를', 은: '은는', 는: '은는', 과: '과와', 와: '과와' };
+const fillX = (s, v) => s.replace(/\{(\w+)\}(이|가|을|를|은|는|과|와)(?![가-힣])/g, (m, k, p) => v[k] != null ? LIFE._in.J(v[k], XJ[p]) : m).replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : k); // 조사는 채운 말의 받침에 맞춘다(T23)
 // 해마다 1월: 선 갈림목 가운데 하나만 묻는다. 나머지는 다음 해에 다시 선다
 F.year = function* (P) {
   if (P.age < 14 || P.captivity || P.lot) return;

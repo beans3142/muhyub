@@ -87,7 +87,7 @@ EG.hint = function (P, n) {
 function npcLine(P, n, e, win) {
   const i = I(), nm = n.name, gap = P.realm - n.realm, J = i.J;
   const pre = gap > 0 ? '경지는 내가 위인데, ' : gap === 0 ? '경지는 같은데, ' : '';
-  const sj = e.heart ? `「${e.art}」로 쌓은 기운` : `펼친 「${e.art || gWord(e.g)}」의 기세`;
+  const sj = e.heart ? `${LIFE._in.J('「' + e.art + '」', '으로')} 쌓은 기운` : `펼친 「${e.art || gWord(e.g)}」의 기세`;
   if (!win) return {
     외공: `${pre}칼이 ${nm}의 어깨에 닿고도 박히지 않았다. 외공이 극에 달한 몸이었다. 베지 못하는 상대를 무엇으로 이기나.`,
     내공: `${pre}${nm}의 장력에 실린 내공이 경지의 바닥을 한참 넘어 있었다. 맞부딪칠 때마다 내 기운이 밀려났다.`,
@@ -199,6 +199,7 @@ function focusOf(P) {
   const f = P.member && i.facDef(P.member.fid), sect = f && slots.some(x => x === '사문' || x === '수련') ? EG.sectAxis(f) : null;
   if (sect && (slots.includes('사문') || P.R() < 0.5)) return { k: sect, sect: true, clan: f.lad === 'clan' };
   if (!slots.includes('수련') && !slots.includes('운기')) return null;
+  if (P.flags.trainDir && AXES.includes(P.flags.trainDir)) return { k: P.flags.trainDir, chosen: true }; // T25: 스스로 고른 수련의 결(engine/muhak.js)
   const a = EG.axes(P); return { k: AXES.slice().sort((x, y) => a[y] - a[x])[0] };
 }
 function grind(P, a, d) { const i = I(), cap = i.sungCap(P, a) / 12 * i.artMax(a.def); if (a.sung < cap) a.sung = Math.min(cap, a.sung + i.artMax(a.def) / 12 * d); }
@@ -324,8 +325,8 @@ function* heirGift(P) {
   if (!def) return;
   P.flags.sgGift = 'pending';
   const g = gWord(def.g);
-  i.say(P, `${f.n}의 ${hall}가 사흘째 이어졌다. 연무장에서는 ${who}${ps(who, '이가')} ${g} 「${def.n}」의 비급을 내게 내리려 한다는 말이 돌았다.`, 'path');
-  i.say(P, `"그 아이 근골로 ${g}을 익히면 비급만 썩힙니다." 회의실 문틈으로 새어 나온 목소리였다. ${who}의 목소리가 그 위를 덮었다. "썩히든 말든 내 피붙이다. 영약으로 맥을 넓히면 된다."`, 'act');
+  i.say(P, `${f.n}의 ${LIFE._in.J(hall, '이가')} 사흘째 이어졌다. 연무장에서는 ${who}${ps(who, '이가')} ${g} 「${def.n}」의 비급을 내게 내리려 한다는 말이 돌았다.`, 'path');
+  i.say(P, `"그 아이 근골로 ${LIFE._in.J(g, '을를')} 익히면 비급만 썩힙니다." 회의실 문틈으로 새어 나온 목소리였다. ${who}의 목소리가 그 위를 덮었다. "썩히든 말든 내 피붙이다. 영약으로 맥을 넓히면 된다."`, 'act');
   const ch = yield { ask: '몰아주기', text: `그날 밤 ${who}${ps(who, '이가')} 나를 불렀다. 탁자 위에 낡은 비급 한 권과 옥함 셋이 놓여 있었다. "${peer}들이 뭐라 하든 듣지 마라. 이건 네 것이다."`, options: [['받는다', `${peer}들의 눈총은 감수해야 할 것 같다`], ['사양한다', '이름은 지키겠지만 다시 오지 않을 기회 같다']] };
   if (ch === 1) {
     P.flags.sgGift = 'declined';

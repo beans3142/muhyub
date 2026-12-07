@@ -181,7 +181,7 @@ function* uxYear(P) {
     fa.alive = false; fa.died = P.year;
     const rival = npc(P, pk(P, ['처가 종친의 조카', '처숙부']), 'm', { surname: ux.sur, band: [-1, 1] });
     if (ux.face >= 60) {
-      ux.done = true; h.ux = null; P.wealth += 15; lose(P, '데릴사위', '처가를 물려받았다'); gain(P, '집안을 이은 사위', `장인이 눈을 감으며 ${ux.house}를 내게 맡겼다`);
+      ux.done = true; h.ux = null; P.wealth += 15; lose(P, '데릴사위', '처가를 물려받았다'); gain(P, '집안을 이은 사위', `장인이 눈을 감으며 ${LIFE._in.J(ux.house, '을를')} 내게 맡겼다`);
       say(P, `장인 ${J(fa.name, '이가')} 세상을 떠났다. 임종 자리에서 종친들을 불러 놓고 내 손을 잡았다. "이 사람이 이 집 주인이다." 아무도 토를 달지 않았다.`, 'big');
       return true;
     }

@@ -538,7 +538,7 @@ function* plot(P, s) {
 function* plotVote(P, s, d) {
   const c = P.bonds.find(x => x.id === d.c); const hn = headName(P, s) || s.T.headT;
   const w = s.wf, odds = 0.35 + (w ? (50 - w.coh) / 100 : 0) + (d.side === 'join' ? 0.15 : 0);
-  const hdr = `${ago(P, d)} ${c ? c.name + '이' : '장로 하나가'} 밤에 찾아와 꺼낸 말이 ${s.T.hall}에 올라왔다. `;
+  const hdr = `${ago(P, d)} ${c ? J(c.name, '이가') : '장로 하나가'} 밤에 찾아와 꺼낸 말이 ${s.T.hall}에 올라왔다. `;
   if (P.R() < odds) {
     if (w) { w.gen = (w.gen || 0) + 1; w.leader = { name: c ? c.name : I().makeNpc(P, '장로', [0, 0]).name, age: c ? c.age : 55, from: P.year, gen: w.gen }; w.coh = clamp(w.coh - 10, 0, 100); }
     if (c) { c.cRole = s.T.headT; st(P, s).ids[2] = null; } // 새 수장은 장로 자리를 비운다
@@ -546,7 +546,7 @@ function* plotVote(P, s, d) {
     if (d.side === 'join') { const m = P.member, lad = s.lad; if (m.rank < lad.length - 2) { m.rank += 1; say(P, `<b>${J(lad[m.rank], '으로')} 올랐다.</b> ${J(c ? c.name : '새 수장', '이가')} 약조를 지켰다.`, 'ok'); } if (c) yield* fx(P, ['bond+10'], c); }
     P.events.push(`${P.age}세에 ${s.T.hall}의 결의로 ${s.f.n}의 수장이 바뀌는 것을 지켜보았다`);
   } else {
-    say(P, `${hdr}표는 모이지 않았다. ${J(hn, '은는')} 회의 끝에 조용히 말했다. "누가 이 일을 꾸몄는지 나는 안다." ${c ? c.name + '은 그달로 자리를 내놓았다.' : ''}`, 'big');
+    say(P, `${hdr}표는 모이지 않았다. ${J(hn, '은는')} 회의 끝에 조용히 말했다. "누가 이 일을 꾸몄는지 나는 안다." ${c ? J(c.name, '은는') + ' 그달로 자리를 내놓았다.' : ''}`, 'big');
     if (c) { c.cRole = `물러난 ${c.cRole}`; st(P, s).ids[2] = null; }
     if (d.side === 'join' && LIFE._expel) LIFE._expel(P, `${J(s.T.headT, '을를')} 끌어내리려는 밀담에 이름을 올렸다.`);
   }

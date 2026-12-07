@@ -258,7 +258,7 @@ function inherit(P, t, n, how) {
   t.rival = (how !== '생사결' && n.alive !== false) ? n : null;
   if (t.rival) { t.rival.epithet = null; t.rival.exTitle = t.t; }
   const e = add(P, { n: t.t, side: 'all', from: '계승', who: n.name, fame: t.grand ? 62 : 38, why: `「${t.t}」 ${J(n.name, '을를')} ${how}로 꺾고 이어받았다`, title: t.key, ph: 'title' },
-    { replace: false, line: `${J(n.name, '이가')} 무릎을 꿇었다${how === '생사결' ? '. 다시 일어나지 못했다' : ''}. 그날로 ${RA(t.t)}는 이름이 내게로 넘어왔다. ${t.grand ? '천하에 「' + t.t + '」는 한 사람뿐이다.' : `${t.region || ''}에서 ${t.k[0] === '검' ? '칼' : '손'}을 쓰는 사람들은 이제 내 이름부터 꺼낸다.`}` });
+    { replace: false, line: `${J(n.name, '이가')} 무릎을 꿇었다${how === '생사결' ? '. 다시 일어나지 못했다' : ''}. 그날로 ${RA(t.t)}는 이름이 내게로 넘어왔다. ${t.grand ? '천하에 ' + J('「' + t.t + '」', '은는') + ' 한 사람뿐이다.' : `${t.region || ''}에서 ${t.k[0] === '검' ? '칼' : '손'}을 쓰는 사람들은 이제 내 이름부터 꺼낸다.`}` });
   if (!e) { const old = list(P).find(x => x.n === t.t); if (old) { old.lost = null; old.gone = null; old.fame = Math.max(old.fame, t.grand ? 55 : 32); sync(P); } }
   if (LIFE.V && LIFE.V.addTitle) LIFE.V.addTitle(P, t.t, null, { event: true });
   i.addFame(P, t.grand ? 30000 : 3000); i.addAch(P, '칭호 계승'); cnt(P, 'inherit'); cnt(P, t.grand ? 'inheritG' : 'inheritR');
@@ -331,7 +331,8 @@ EP.tick = function (P) {
 };
 
 // ---------- 칭호 도전의 말 ----------
-const fillT = (l, t, n, P) => l.replace(/\{tra\}/g, J0(t.t, '이라')).replace(/\{t\}/g, t.t).replace(/\{n\}/g, n.name).replace(/\{at\}/g, (P.region || '중원'));
+const JP = { 이: '이가', 가: '이가', 을: '을를', 를: '을를', 은: '은는', 는: '은는', 과: '과와', 와: '과와' };
+const fillT = (l, t, n, P) => l.replace(/\{tra\}/g, J0(t.t, '이라')).replace(/\{t\}/g, t.t).replace(/\{n\}(이|가|을|를|은|는|과|와)(?![가-힣])/g, (_, p) => J0(n.name, JP[p])).replace(/\{n\}/g, n.name).replace(/\{at\}/g, (P.region || '중원'));
 const LETTER_IN = [ // 내게 오는 도전장
   '객잔 탁자에 비수 한 자루가 꽂혔다. 비수에 매인 종이에 「{t} 귀하. 그 이름의 값을 확인하러 왔소. 보름 뒤 성 밖 버드나무 아래.」라고 적혀 있었다.',
   '아침에 문간에 도전장이 놓여 있었다. 「{tra}는 이름은 한 사람의 것이 아니라 강호의 것이오. 내가 들고 갈 수 있는지 보겠소.」 끝에 {n}의 이름이 있었다.',
@@ -379,17 +380,17 @@ function* defend(P) {
   i.meet(P, n);
   const deadly = n.t === '사' && P.R() < 0.35;
   const letter = back ? '' : fillT(pk(P, LETTER_IN), t, n, P) + ' ';
-  const text = back ? `${t.since}년에 내게 「${t.t}」를 내준 ${J(n.name, '이가')} 다시 찾아왔다. ${pk(P, ['그동안 칼을 갈았다고 했다.', '눈빛이 그때와 달랐다.', '한 팔에 새 흉터가 늘어 있었다.'])} "그 이름, 돌려받으러 왔소."` : `${n.role === '후기지수' ? '이름 없는 후기지수' : (n.org ? n.org + '의 고수' : '먼 데서 온 고수')} ${J(n.name, '이가')} 「${t.t}」의 이름을 걸고 겨루자며 찾아왔다. ${letter}${deadly ? '비무가 아니라 생사결을 청했다.' : ''}`.trim();
+  const text = back ? `${t.since}년에 내게 ${J('「' + t.t + '」', '을를')} 내준 ${J(n.name, '이가')} 다시 찾아왔다. ${pk(P, ['그동안 칼을 갈았다고 했다.', '눈빛이 그때와 달랐다.', '한 팔에 새 흉터가 늘어 있었다.'])} "그 이름, 돌려받으러 왔소."` : `${n.role === '후기지수' ? '이름 없는 후기지수' : (n.org ? n.org + '의 고수' : '먼 데서 온 고수')} ${J(n.name, '이가')} 「${t.t}」의 이름을 걸고 겨루자며 찾아왔다. ${letter}${deadly ? '비무가 아니라 생사결을 청했다.' : ''}`.trim();
   const ch = yield* ask(P, '칭호를 건 도전', text, [['도전을 받는다', deadly ? '생사결. 지면 목숨과 칭호를 함께 잃는다' : '비무. 지면 칭호가 넘어간다'], ['거절한다', t.refused ? '두 번째 거절이면 칭호를 잃는다' : '이름값이 깎인다']], n, [4, 1]);
   cnt(P, 'challenged');
   if (ch === 1) {
     t.refused = (t.refused || 0) + 1; const e = list(P).find(x => x.title === t.key && live(x)); if (e) e.fame = Math.max(5, e.fame - 10);
     i.addFame(P, -20);
-    if (t.refused >= 2) lose(P, t, n, '거절'); else i.say(P, `${J(n.name, '이가')} 코웃음을 치고 돌아갔다. 객잔마다 「${t.t}」가 도전을 피했다는 말이 돌았다.`, 'muted');
+    if (t.refused >= 2) lose(P, t, n, '거절'); else i.say(P, `${J(n.name, '이가')} 코웃음을 치고 돌아갔다. 객잔마다 ${J('「' + t.t + '」', '이가')} 도전을 피했다는 말이 돌았다.`, 'muted');
     return true;
   }
   P._epFight = t.key;
-  const r = yield* i.fightAsk(P, n, `「${t.t}」를 건 ${deadly ? '생사결' : '비무'}`, deadly ? { lethal: true, forced: true } : { spar: true, forced: true });
+  const r = yield* i.fightAsk(P, n, `${LIFE._in.J('「' + t.t + '」', '을를')} 건 ${deadly ? '생사결' : '비무'}`, deadly ? { lethal: true, forced: true } : { spar: true, forced: true });
   P._epFight = null;
   if (!P.alive) return true;
   if (r && r.win) {
@@ -422,7 +423,7 @@ function* challenge(P) {
   P._epFight = null;
   if (!P.alive) return true;
   if (r && r.win) { if (n.alive !== false && ch !== 1) i.say(P, `${J(n.name, '이가')} 숨을 고르며 말했다. ${fillT(pk(P, HOLDER_LOSE), t, n, P)}`, 'muted'); inherit(P, t, n, ch === 1 ? '생사결' : '비무'); }
-  else if (r && !r.retreat) { i.addFame(P, -10); n.bond = (n.bond || 0) + 5; i.say(P, `${J(n.name, '이가')} 칼을 거두었다. "몇 해 더 갈고 오게." 「${t.t}」는 아직 멀었다.`, 'muted'); }
+  else if (r && !r.retreat) { i.addFame(P, -10); n.bond = (n.bond || 0) + 5; i.say(P, `${J(n.name, '이가')} 칼을 거두었다. "몇 해 더 갈고 오게." ${J('「' + t.t + '」', '은는')} 아직 멀었다.`, 'muted'); }
   return true;
 }
 // 윗줄 고수(스승·경지 높은 인연)가 비무나 가르침 끝에 이름을 지어 준다

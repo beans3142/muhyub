@@ -313,7 +313,7 @@ LIFE.npcProse = function (P, n) {
     if (m.wins && m.wins[0] + m.wins[1]) t.push(`칼을 맞댄 것이 ${m.wins[0] + m.wins[1]}번, 그 가운데 내가 ${m.wins[0]}번 이겼다`);
     if (m.yielded === 'won') t.push('비무로 내 실력을 보인 뒤로는 나를 지적하지 않는다');
     else if (m.yielded === 'taught') t.push('내가 한 수 일러 준 뒤로 나를 대하는 눈이 달라졌다');
-    else if (m.top) t.push(`요즘은 내 ${m.top.k}을 짚어 준다${m.top.n >= 2 ? `. 벌써 ${m.top.n}번째다` : ''}`.replace(/(손목|발|숨|눈|허리|마음|수)을/, (a, w) => J(w, '을를')));
+    else if (m.top) t.push(`요즘은 내 ${LIFE._in.J(m.top.k, '을를')} 짚어 준다${m.top.n >= 2 ? `. 벌써 ${m.top.n}번째다` : ''}`.replace(/(손목|발|숨|눈|허리|마음|수)을/, (a, w) => J(w, '을를')));
     if (m.fixed) t.push(`지금까지 고쳐 준 버릇이 ${m.fixed}가지다`);
     if (m.c && m.c.friend >= 2) t.push(`함께 기울인 술잔이 ${m.c.friend}번이다`);
     if (t.length) out.push(t.join('. ') + '.'); } }

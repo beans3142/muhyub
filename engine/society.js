@@ -227,7 +227,7 @@ function* statusYear(P) {
     if (murim && P.R() < 0.25) {
       f.impY = P.year;
       const why = f.gongjeok ? '무림공적과 같은 얼굴의 관원' : m ? `${m.n}에 몸담은 관원` : '칼부림으로 이름난 관원';
-      const text = `순안어사가 상소를 올렸다. 「${why}이 녹을 먹는다」는 내용이다. 조정이 해명을 요구한다.`;
+      const text = `순안어사가 상소를 올렸다. 「${LIFE._in.J(why, '이가')} 녹을 먹는다」는 내용이다. 조정이 해명을 요구한다.`;
       const bribe = Math.round(200 + P.wealth * 0.1);
       const opts = [['해명 상소를 올린다', '학식'], ['뇌물로 덮는다', `${i.money(bribe)}`], ['관복을 벗는다', '관원 신분을 내려놓는다']];
       const ch = yield* ask(P, '탄핵', text, opts);

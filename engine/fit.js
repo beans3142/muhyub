@@ -367,7 +367,7 @@ E.care = function (P) {
   if (m && s12(m) < 6 && P.age <= 24 && P.R() < 0.5) {
     const n = peerOf(P, f, true);
     say(P, fresh(P, 'c_slow', [
-      `「${m.def.n}」이 영 늘지 않자 ${J(n.name, '이가')} 저녁마다 연무장에 남았다. "나도 이 대목에서 석 달을 막혔다. 발을 반 치만 당겨 봐라."`,
+      `${J('「' + m.def.n + '」', '이가')} 영 늘지 않자 ${J(n.name, '이가')} 저녁마다 연무장에 남았다. "나도 이 대목에서 석 달을 막혔다. 발을 반 치만 당겨 봐라."`,
       `${J(n.name, '이가')} 자기가 처음 배울 때 적어 둔 초식 요점을 건넸다. 귀퉁이마다 "여기서 넘어짐"이라고 적혀 있었다.`,
       `${J(e.name, '이가')} 따로 불렀다. "남보다 늦다고 조급해하지 마라. 늦게 익힌 것이 오래 간다." 그날부터 한 초식씩 짚어 주었다.`]), 'bond', mo);
     if (n.bond != null) n.bond += 5; m.sung = Math.min(artMax(m.def), m.sung + artMax(m.def) / 12); return;

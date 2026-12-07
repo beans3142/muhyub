@@ -187,7 +187,7 @@ function* appoint(P, o) {
       if (n.out) P.wealth = Math.max(0, P.wealth - Math.max(1, (n.realm || 1) * 2));
       seat(P, o, n, hall); o.halls[hall] = n.id;
       const v = fitOf(hall, n) + (eye >= 15 ? 1 : 0);
-      say(P, `${J(n.name, '을를')} ${hall}주로 앉혔다. ${v >= 2 ? pk(P, [`${J(n.name, '이가')} 두 손을 모았다. "맡겨 주십시오, ${title(P)}."`, `${J(n.name, '은는')} 첫날부터 ${hall}을 제 집처럼 돌보았다.`]) : v >= 1 ? `${J(n.name, '이가')} 고개를 숙였다. "힘써 보겠습니다."` : `${J(n.name, '은는')} 자리를 받았지만 어딘가 겉도는 눈치였다. 사람마다 맞는 자리가 있다.`}`, v >= 1 ? 'ok' : 'muted');
+      say(P, `${J(n.name, '을를')} ${hall}주로 앉혔다. ${v >= 2 ? pk(P, [`${J(n.name, '이가')} 두 손을 모았다. "맡겨 주십시오, ${title(P)}."`, `${J(n.name, '은는')} 첫날부터 ${LIFE._in.J(hall, '을를')} 제 집처럼 돌보았다.`]) : v >= 1 ? `${J(n.name, '이가')} 고개를 숙였다. "힘써 보겠습니다."` : `${J(n.name, '은는')} 자리를 받았지만 어딘가 겉도는 눈치였다. 사람마다 맞는 자리가 있다.`}`, v >= 1 ? 'ok' : 'muted');
       n.bond += v >= 1 ? 8 : 2;
     } })).concat([{ t: '아직 비워 둔다', go: function* (P) { say(P, '서두르지 않기로 했다. 맞는 사람은 때가 되면 온다.', 'muted'); } }]));
 }
@@ -256,12 +256,12 @@ function* pills(P, o) {
 function* share(P, o) {
   const i = I(), art = (P.created || []).slice(-1)[0] || (i.mainArt(P) && i.mainArt(P).def.n) || '내 무공';
   o.sharedN = (P.created || []).length;
-  const text = `「${art}」를 어디까지 전할지 정해야 한다. 넓게 열면 문파가 빨리 강해지지만, 무공이 새어 나갈 길도 넓어진다.`;
+  const text = `${I().J('「' + art + '」', '을를')} 어디까지 전할지 정해야 한다. 넓게 열면 문파가 빨리 강해지지만, 무공이 새어 나갈 길도 넓어진다.`;
   yield* ask(P, '무공 전수', text, null, [
-    { t: '친전제자에게만 전한다', h: '비전으로 지킨다', go: function* (P) { o.share = '친전'; say(P, `「${art}」는 친전제자에게만 입으로 전하기로 했다. 책으로는 남기지 않는다.`, 'ok'); gain(P, '비전을 지키는 자', '비전을 친전에게만 전했다.'); } },
+    { t: '친전제자에게만 전한다', h: '비전으로 지킨다', go: function* (P) { o.share = '친전'; say(P, `${LIFE._in.J('「' + art + '」', '은는')} 친전제자에게만 입으로 전하기로 했다. 책으로는 남기지 않는다.`, 'ok'); gain(P, '비전을 지키는 자', '비전을 친전에게만 전했다.'); } },
     { t: '일대제자까지 전한다', go: function* (P) { o.share = '일대'; say(P, `일대제자들을 모아 「${art}」의 구결을 풀었다. 수련장의 기합 소리가 달라졌다.`, 'ok'); } },
-    { t: '전 문도에게 연다', h: '문파가 크게 강해진다. 유출 위험이 있다', go: function* (P) { o.share = '전체'; say(P, `「${art}」를 삼대제자까지 모두에게 열었다. 문도들이 눈을 반짝였다. "장문인께서 아끼지 않으신다."`, 'ok'); gain(P, '전수를 아끼지 않는 자', '무공을 전 문도에게 열었다.'); for (const n of people(P, o)) n.bond += 3; } },
-    { t: '한 해 들여 문파 무공으로 정리한다', h: '이해. 문파 이름의 무공이 생긴다', need: () => !o.art, go: function* (P) { if (I().check(P, '이해', 55, P.realm * 3).ok) { o.art = `${sectName(P).replace(/(문|파|관|궁|문파)$/, '')}${pk(P, ['검법', '권법', '심법', '보법'])}`; o.share = o.share || '일대'; say(P, `한 해 동안 내 무공을 문파의 것으로 다듬었다. 「${o.art}」. 삼대제자도 익힐 수 있게 첫 장을 쉽게 풀었다.`, 'big'); P.events.push(`${P.age}세에 ${sectName(P)}의 무공 「${o.art}」를 정리했다`); } else say(P, '정리하다 막혔다. 내 몸에 맞는 무공이 남의 몸에 맞으리라는 법은 없었다.', 'muted'); } },
+    { t: '전 문도에게 연다', h: '문파가 크게 강해진다. 유출 위험이 있다', go: function* (P) { o.share = '전체'; say(P, `${LIFE._in.J('「' + art + '」', '을를')} 삼대제자까지 모두에게 열었다. 문도들이 눈을 반짝였다. "장문인께서 아끼지 않으신다."`, 'ok'); gain(P, '전수를 아끼지 않는 자', '무공을 전 문도에게 열었다.'); for (const n of people(P, o)) n.bond += 3; } },
+    { t: '한 해 들여 문파 무공으로 정리한다', h: '이해. 문파 이름의 무공이 생긴다', need: () => !o.art, go: function* (P) { if (I().check(P, '이해', 55, P.realm * 3).ok) { o.art = `${sectName(P).replace(/(문|파|관|궁|문파)$/, '')}${pk(P, ['검법', '권법', '심법', '보법'])}`; o.share = o.share || '일대'; say(P, `한 해 동안 내 무공을 문파의 것으로 다듬었다. 「${o.art}」. 삼대제자도 익힐 수 있게 첫 장을 쉽게 풀었다.`, 'big'); P.events.push(`${P.age}세에 ${sectName(P)}의 무공 ${LIFE._in.J('「' + o.art + '」', '을를')} 정리했다`); } else say(P, '정리하다 막혔다. 내 몸에 맞는 무공이 남의 몸에 맞으리라는 법은 없었다.', 'muted'); } },
   ]);
 }
 // ---------- 교습 배정 ----------
