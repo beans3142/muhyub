@@ -122,7 +122,7 @@ T.year = function (P, cnt) {
     const cap = sungCap(P, m) / 12 * artMax(m.def);
     if (m.sung < cap) {
       const before = s12(m); m.sung = Math.min(cap, m.sung + artMax(m.def) / 12 * (1 + P.R()));
-      say(P, `${pk(P, ['밥을 먹다가', '잠결에', '빗소리를 듣다가', '길을 걷다가'])} 머릿속에서 초식 하나가 떠올랐다. ${I().J('「' + m.def.n + '」', '이가')} ${before.toFixed(0)}성에서 ${s12(m).toFixed(0)}성으로 깊어졌다.`, 'art');
+      say(P, `${pk(P, ['밥을 먹다가', '잠결에', '빗소리를 듣다가', '길을 걷다가'])} 머릿속에서 초식 하나가 떠올랐다. ${I().J('「' + m.def.n + '」', '이가')} ${I().sungTxt(m, before)}에서 ${I().J(I().sungTxt(m), '으로')} 깊어졌다.`, 'art');
       (P.ideaLog = P.ideaLog || []).push(P.age);
     }
     if (P.realm >= 3 && P.enl >= 2 && P.R() < idea * 1.2 && !(P.flags.ideaArtY > P.year - 6)) {

@@ -331,6 +331,16 @@ function check(P, stat, dc, extra = 0, label = '') {
 const gIdx = g => GRADES.indexOf(g);
 function artMax(a) { return a.layers || a.max || 12; }
 const s12 = a => a.sung / artMax(a.def) * 12;
+// 성취 표기(2026-12-07 사용자: 십성과 대성이 같은 말인가). 무공마다 체계가 다르다: 10성 체계는 9성 극성·10성 대성, 12성 체계는 10~11성 극성·12성 대성, 심법은 N층(마지막 층이 대성).
+// 계산은 12성으로 환산(s12)해서 하지만, 화면과 문장에는 그 무공 자신의 성·층을 쓴다
+const LV10 = r => r >= 10 ? '대성' : r >= 9 ? '극성' : r >= 6 ? '중성' : r >= 3 ? '소성' : '입문';
+const LV12 = s => s >= 12 ? '대성' : s >= 10 ? '극성' : s >= 7 ? '중성' : s >= 4 ? '소성' : '입문';
+function sungN(a, v) { const mx = artMax(a.def); return Math.min(mx, Math.floor((v == null ? a.sung : v * mx / 12) + 1e-6)); }
+const sungUnit = a => a.def.layers ? '층' : '성';
+const sungTxt = (a, v) => `${sungN(a, v)}${sungUnit(a)}`;
+function artLv(a) { const mx = artMax(a.def); return !a.def.layers && mx === 10 ? LV10(sungN(a)) : LV12(s12(a)); }
+function artLvTxt(a) { const mx = artMax(a.def), lv = artLv(a); return lv === '대성' ? `대성(${mx}${sungUnit(a)})` : `${lv} ${sungTxt(a)}/${mx}${sungUnit(a)}`; }
+LIFE.sungTxt = sungTxt; LIFE.artLv = artLv; LIFE.artLvTxt = artLvTxt;
 function sungCap(P, a) {
   let c = SUNG_CAP[P.realm][gIdx(a.def.g)];
   if (P.apt.오성 >= 90) c += 2; else if (P.apt.오성 >= 75) c += 1;
@@ -392,14 +402,14 @@ function learn(P, def, how) {
     return null;
   }
   const a = { def, sung: 0, from: how || '', year: P.year };
-  if (cm === 'half') a.cap = 6; else if (cm === 'skin') a.cap = 3;
+  { const mx = artMax(def); if (cm === 'half') a.cap = Math.round(mx / 2) * 12 / mx; else if (cm === 'skin') a.cap = Math.max(1, Math.round(mx / 4)) * 12 / mx; }
   const lock = LIFE.T && LIFE.T.noLock(P) ? null : artHard(P, def); if (lock) { a.lock = lock; }
   const soft = LIFE.T && LIFE.T.noLock(P) ? null : artSoft(P, def);
   // 계보 승계(3단계 9-2): 같은 계보의 앞 무공을 극성 이상 익혔으면 앞 성의 40%에서 시작
   for (const b of P.arts) if (b.def.nx && b.def.nx.includes(def.n) && s12(b) >= 10) a.sung = artMax(def) * (s12(b) * 0.4 / Math.max(1, gIdx(def.g) - gIdx(b.def.g))) / 12;
   P.arts.push(a);
   say(P, `「${def.n}」(${def.g} ${def.k})${J(def.n, '을를').slice(-1)} ${how || '익히기 시작했다'}.`, 'art');
-  if (a.cap) say(P, a.cap <= 3 ? `혼자 붙든 구결이라 겉핥기에 그쳤다. 이대로는 ${a.cap}성 너머로 오르지 못한다. 제대로 전수받거나 더 깊이 깨쳐야 한다.` : `혼자 풀어낸 만큼만 익혔다. 이대로는 ${a.cap}성(반성) 너머로 오르지 못한다.`, 'muted');
+  if (a.cap) say(P, a.cap <= 3 ? `혼자 붙든 구결이라 겉핥기에 그쳤다. 이대로는 ${sungTxt(a, a.cap)} 너머로 오르지 못한다. 제대로 전수받거나 더 깊이 깨쳐야 한다.` : `혼자 풀어낸 만큼만 익혔다. 이대로는 ${sungTxt(a, a.cap)}(반성) 너머로 오르지 못한다.`, 'muted');
   if (a.lock) say(P, `다만 몸이 이 무공을 밀어낸다(${a.lock.join(', ')}).`, 'muted');
   else if (soft) say(P, `「${def.n}」${J(def.n, '은는').slice(-1)} 그릇이 아직 모자라 익히는 데 오래 걸리고, 반성(半成)에서 더 오르지 못할 것이다(${soft.join(', ')}).`, 'muted');
   // 마공은 구결을 읽는 것부터 몸에 남는다(2026-12-03 사용자 지적: 마공을 배웠는데 안 배운 것과 다름없다)
@@ -612,7 +622,7 @@ LIFE.nextAxes = function (P) {
     rows: [
       ['내공', `${effQi(P).toFixed(1)} / ${+qn0.toFixed(1)}년`, Math.min(1, effQi(P) / qn0)],
       ['깨달음', `${ENL[P.enl]} / ${ENL[n[1]]}`, n[1] ? Math.min(1, P.enl / n[1]) : 1],
-      ['주무공', m ? `${m.def.n} ${m.def.g} ${s12(m).toFixed(1)}성 / ${GRADES[n[2]]} ${n[3]}성의 위력` : `없음 / ${GRADES[n[2]]} 이상 ${n[3]}성`, m && !m.lock && gIdx(m.def.g) >= n[2] ? Math.min(1, powOf(m) / need) : 0],
+      ['주무공', m ? `${m.def.n} ${m.def.g} ${sungTxt(m)}(12성 환산 ${s12(m).toFixed(1)}) / ${GRADES[n[2]]} ${n[3]}성(12성 환산)의 위력` : `없음 / ${GRADES[n[2]]} 이상 ${n[3]}성`, m && !m.lock && gIdx(m.def.g) >= n[2] ? Math.min(1, powOf(m) / need) : 0],
       ['운용', `${Math.floor(P.flow)} / ${n[4]}`, n[4] ? Math.min(1, P.flow / n[4]) : 1],
       ['경지 숙련', P.realm === 0 ? '첫 경지에 들 준비' : `${REALMS[P.realm]} ${STAGES[P.stage]} / 극`, P.realm === 0 ? 1 : Math.min(1, p.progress / 100)],
       ...(t ? [['생사 통찰', t.path || '무학 통합·생사 체험 후 성찰·폐관 관조 중 한 길', Math.max(t.unity, t.deathInsight, t.contemplation) / 100]] : []),
@@ -3569,7 +3579,7 @@ function trainYear(P, cnt) {
     // 그릇이 모자라면 반성(半成)까지만 오른다
     const capS = soft ? cap * 0.5 : cap;
     if (a.sung < capS) a.sung = Math.min(capS, a.sung + slow * artMax(a.def) / 12 * 3.0 * share * (a.def.role === '심법' ? breath : tr) * und * tmul * cm * closed * GRADE_DIFF[gIdx(a.def.g)] * (LIFE.T ? LIFE.T.artMul(P, a) : 1) * (LIFE.W ? LIFE.W.trainMul(P, a) : 1) * (LIFE.FM ? LIFE.FM.slow(P, a) : 1)); // 성마다 필요한 몸·내공·병기술(engine/forms.js)
-    else if (focus.includes(a) && a.capNoted == null && a.sung < artMax(a.def)) { a.capNoted = P.realm; P.flags.blockedArt = a; say(P, `「${a.def.n}」${J(a.def.n, '이가').slice(-1)} ${s12(a).toFixed(0)}성에서 막혔다. 경지가 받쳐 주지 않는다.`, 'muted'); }
+    else if (focus.includes(a) && a.capNoted == null && a.sung < artMax(a.def)) { a.capNoted = P.realm; P.flags.blockedArt = a; say(P, `「${a.def.n}」${J(a.def.n, '이가').slice(-1)} ${sungTxt(a)}에서 막혔다. 경지가 받쳐 주지 않는다.`, 'muted'); }
     if (a.capNoted != null && a.capNoted !== P.realm) a.capNoted = null;
     const after = s12(a);
     if (LIFE.FM && after > before) LIFE.FM.onSung(P, a, before, after);
@@ -8034,7 +8044,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
+LIFE._in = { woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungTxt, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq };
 Object.assign(LIFE._in, { wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, planSlots, enlApt });
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -29,7 +29,7 @@ CP.parts = function (P) {
   const pct = v => `×${v.toFixed(2)}`;
   return [
     ['경지 기준', `${I().REALMS[P.realm]}${P.realm ? ' ' + LIFE.STAGES[P.stage] : ''}`, `×${w.st.toFixed(2)}(숙련)`],
-    ['무학', (I().mainArt(P) ? `「${I().mainArt(P).def.n}」 ${I().s12(I().mainArt(P)).toFixed(1)}성` : '무공 없음'), pct(w.mh)],
+    ['무학', (I().mainArt(P) ? `「${I().mainArt(P).def.n}」 ${I().sungTxt(I().mainArt(P))}` : '무공 없음'), pct(w.mh)],
     ['내공', LIFE.qiWords ? LIFE.qiWords(P).split(' · ')[0] : '', pct(w.ng)],
     ['내실', '정순도·운용·실전', pct(w.nae)],
     ['몸(외물)', `갈래 활용 ${w.body.toFixed(2)} · 병기`, pct(w.ext)],
