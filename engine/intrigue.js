@@ -529,14 +529,14 @@ const FU = {
     }
     if (v === 'foe') {
       const f = fac(a.fid); n.realm = Math.min(7, Math.max(n.realm || 0, P.realm) + (P.R() < 0.4 ? 1 : 0)); n.men = 4 + Math.floor(P.R() * 8); if (f) { n.org = f.n; n.fid = f.id; n.t = f.t; }
-      say(P, `${i.atText(P)}에서 ${f ? f.n : '어느 무리'}의 무리를 이끄는 자가 앞을 막았다. ${n.name}였다. ${yrs}년 사이 눈빛이 변해 있었다. "그날 당신이 나를 어떻게 했는지 잊지 않았소."`, 'big');
+      say(P, `${i.atText(P)}에서 ${f ? f.n : '어느 무리'}의 무리를 이끄는 자가 앞을 막았다. ${ESS(n.name)}. ${yrs}년 사이 눈빛이 변해 있었다. "그날 당신이 나를 어떻게 했는지 잊지 않았소."`, 'big');
       const r = yield* i.fightAsk(P, n, '다시 만난 배신자', { lethal: true }); if (!P.alive) return;
       if (r && r.win) { n.alive = false; n.died = P.year; a.fate = 'dead'; say(P, `${J(n.name, '이가')} 무릎을 꿇었다. "…처음 만난 객잔 술은 맛있었소." 그 말이 마지막이었다.`, 'ng'); }
       else { n.missing = true; say(P, `${J(n.name, '은는')} 나를 베지 않았다. "이걸로 한 번 갚았소." 그렇게 떠났다.`, 'ng'); }
       return;
     }
     if (v === 'fallen') {
-      const r = yield* ask(P, '길가의 옛 얼굴', `${i.atText(P)} 다리 밑에 거적을 쓴 사람이 있었다. ${n.name}였다. 한쪽 팔이 없었다. ${a.fid ? `${facN(a)}에서 쓸모가 다해 버려졌다고 했다.` : '오래 떠돌았다고 했다.'}`, n, [
+      const r = yield* ask(P, '길가의 옛 얼굴', `${i.atText(P)} 다리 밑에 거적을 쓴 사람이 있었다. ${ESS(n.name)}. 한쪽 팔이 없었다. ${a.fid ? `${facN(a)}에서 쓸모가 다해 버려졌다고 했다.` : '오래 떠돌았다고 했다.'}`, n, [
         { t: '데려와 거둔다', h: '', k: 'take' }, { t: '돈만 쥐여 준다', h: '', k: 'coin' }, { t: '지나친다', h: '', k: 'pass' }]);
       a.path.push('몰락:' + r.k);
       if (r.k === 'take') { dropRel(n, '식객'); bump(n, 25); n.home = P.place; say(P, `${J(n.name, '을를')} 집에 들였다. 남은 팔로 마당을 쓸었다. 가끔 먼 산을 보았다.`, 'bond'); }
