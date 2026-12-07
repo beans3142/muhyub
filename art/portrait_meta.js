@@ -2424,10 +2424,9 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "K_sect_km_2": {
-  "age": 10,
+  "age": 11,
   "sex": "m",
-  "cls": "sect",
-  "mood": "proud"
+  "cls": "sect"
  },
  "K_sect_kf_2": {
   "age": 13,
@@ -2718,7 +2717,8 @@ window.PORTRAIT_META = {
   "age": 12,
   "sex": "m",
   "pal": "civ",
-  "cls": "steward"
+  "cls": "steward",
+  "mood": "cold"
  },
  "C16_s1": {
   "age": 14,
@@ -2866,8 +2866,7 @@ window.PORTRAIT_META = {
   "sex": "m",
   "pal": "civ",
   "cls": "civ",
-  "wb": 0,
-  "mood": "warm"
+  "wb": 0
  },
  "C03_n2": {
   "age": 10,
@@ -2955,6 +2954,175 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "merchant",
   "mood": "warm"
+ },
+ "A01_2": {
+  "age": 7,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A01_3": {
+  "age": 5,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A02_2": {
+  "age": 6,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "shy"
+ },
+ "A02_3": {
+  "age": 8,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "sly"
+ },
+ "A03_2": {
+  "age": 7,
+  "sex": "m",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "calm"
+ },
+ "A03_3": {
+  "age": 5,
+  "sex": "m",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "warm"
+ },
+ "A04_2": {
+  "age": 7,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "mood": "cold"
+ },
+ "A04_3": {
+  "age": 4,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A05_2": {
+  "age": 6,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
+ "A05_3": {
+  "age": 9,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "cold"
+ },
+ "A06_2": {
+  "age": 7,
+  "sex": "f",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "warm"
+ },
+ "A07_2": {
+  "age": 12,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A07_3": {
+  "age": 15,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A08_2": {
+  "age": 11,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
+ "A08_3": {
+  "age": 15,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1
+ },
+ "A09_2": {
+  "age": 11,
+  "sex": "m",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "shy"
+ },
+ "A09_3": {
+  "age": 15,
+  "sex": "m",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "proud"
+ },
+ "A10_2": {
+  "age": 12,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A10_3": {
+  "age": 15,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "mood": "warm"
+ },
+ "A11_2": {
+  "age": 11,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
+ "A11_3": {
+  "age": 15,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "proud"
+ },
+ "A12_2": {
+  "age": 11,
+  "sex": "f",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "warm"
+ },
+ "A12_3": {
+  "age": 15,
+  "sex": "f",
+  "cls": "civ",
+  "wb": 2
  },
  "E07": {
   "age": 82,
@@ -3378,60 +3546,6 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "m"
  },
- "A01_2": {
-  "age": 6,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 0,
-  "mood": "shy"
- },
- "A01_3": {
-  "age": 6,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 0,
-  "mood": "warm"
- },
- "A02_2": {
-  "age": 6,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 1,
-  "mood": "warm"
- },
- "A02_3": {
-  "age": 6,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 1,
-  "mood": "warm"
- },
- "A03_2": {
-  "age": 6,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 2,
-  "mood": "shy"
- },
- "A03_3": {
-  "age": 6,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 2,
-  "mood": "cold"
- },
- "A04_2": {
-  "age": 6,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 0
- },
- "A04_3": {
-  "age": 6,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 0
- },
  "A04_4": {
   "age": 6,
   "sex": "f",
@@ -3439,45 +3553,11 @@ window.PORTRAIT_META = {
   "wb": 0,
   "mood": "warm"
  },
- "A05_2": {
-  "age": 6,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 1,
-  "mood": "warm"
- },
- "A05_3": {
-  "age": 6,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 1
- },
- "A06_2": {
-  "age": 6,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 2,
-  "mood": "warm"
- },
  "A06_3": {
   "age": 6,
   "sex": "f",
   "cls": "civ",
   "wb": 2,
-  "mood": "cold"
- },
- "A07_2": {
-  "age": 14,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 0,
-  "mood": "sly"
- },
- "A07_3": {
-  "age": 14,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 0,
   "mood": "cold"
  },
  "A07_4": {
@@ -3494,20 +3574,6 @@ window.PORTRAIT_META = {
   "wb": 0,
   "mood": "calm"
  },
- "A08_2": {
-  "age": 14,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 1,
-  "mood": "warm"
- },
- "A08_3": {
-  "age": 14,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 1,
-  "mood": "shy"
- },
  "A08_4": {
   "age": 14,
   "sex": "m",
@@ -3515,67 +3581,11 @@ window.PORTRAIT_META = {
   "wb": 1,
   "mood": "sly"
  },
- "A09_2": {
-  "age": 14,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 2,
-  "mood": "warm"
- },
- "A09_3": {
-  "age": 14,
-  "sex": "m",
-  "cls": "civ",
-  "wb": 2,
-  "mood": "shy"
- },
- "A10_2": {
-  "age": 14,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 0,
-  "mood": "warm"
- },
- "A10_3": {
-  "age": 14,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 0,
-  "mood": "warm"
- },
  "A10_4": {
   "age": 14,
   "sex": "f",
   "cls": "civ",
   "wb": 0,
-  "mood": "cold"
- },
- "A11_2": {
-  "age": 14,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 1,
-  "mood": "sly"
- },
- "A11_3": {
-  "age": 14,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 1,
-  "mood": "warm"
- },
- "A12_2": {
-  "age": 14,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 2,
-  "mood": "calm"
- },
- "A12_3": {
-  "age": 14,
-  "sex": "f",
-  "cls": "civ",
-  "wb": 2,
   "mood": "cold"
  },
  "A13_2": {
