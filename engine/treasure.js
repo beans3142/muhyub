@@ -270,7 +270,7 @@ TR.tick = function (P) {
 };
 
 // ---------- 4. 얻는 길 · 잃는 길(해마다 사건) ----------
-const EV = {};
+const EV = {}; TR._ev = EV; // 측정용
 TR.year = function* (P) {
   if (!P.alive || P.age < 14 || P.captivity || P.jail) return;
   const i = I(), it = items(P), lure = it.filter(x => x.lure);
