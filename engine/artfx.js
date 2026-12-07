@@ -238,6 +238,20 @@ AF.pre = function (P, n, opts, res) {
   ctx.m = u.m; P._af = ctx;
   return ctx;
 };
+// 장면 싸움의 흐름(scene.js trueP)에 쓰는 가늠: 주사위 없이 상대에 따라 정해지는 고유 효과만
+AF.sceneMul = function (P, n) {
+  if (AF.off || !n) return 1;
+  let v = 1; const role = (n.role || '') + (n.org || '');
+  for (const a of inUse(P).all) { const k = uqK(a);
+    if (k.vsKind) for (const [kk, mul] of Object.entries(k.vsKind)) if (FOE_KIND[kk] && FOE_KIND[kk].test(role)) v *= mul;
+    if (k.vsNotYang && !foeYang(n)) v *= k.vsNotYang;
+    if (k.vsYy && k.vsYy.양 && foeYang(n)) v *= k.vsYy.양;
+    if (k.vsTag && foeDemon(n)) v *= k.vsTag.마공 || 1;
+    if (k.vsMy && n.sty === '강') v *= Math.max(...Object.values(k.vsMy));
+    if (k.vsHigherFirst && (n.realm || 0) > P.realm) v *= 1 + (k.vsHigherFirst - 1) * 0.5;
+  }
+  return Math.min(1.3, v);
+};
 // 결과가 나온 뒤: 효과 한 줄, 병기 파괴, 반탄
 AF.post = function (P, n, stage, ctx, opts) {
   if (!ctx || AF.off) return;
