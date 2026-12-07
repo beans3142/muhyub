@@ -1,5 +1,20 @@
 # 인수인계 — 강호 천만 분의 일
 
+## 2026-12-06 무공 데이터의 효과, 기 발현 단계, 회광반조, 극품 영약의 부효과
+
+대조 보고(docs/설계-구현-대조-2026-12-06.md B-0 미구현 4·5·10, A-0 미구현 6·9): data/arts.js의 `fx`·`uq`·`syn`·`eff`·`my`·`mv`·`st`·`cost`와 영약의 `side`를 엔진이 읽지 않았다. 아래 212행 근처 「반영했다」는 문서·생성기 얘기였다.
+
+- 새 파일 `engine/artfx.js`(`LIFE.AF`). index.html(scene.js 뒤)과 tools/sim_lives.js에 넣었다. life.js·scene.js·fortune.js에는 한 줄 연결만: `wuwei`(ngTerm·bodyAdd), `muhak`(muhakMul), `artPow`(peak), `styleOf`(my → 4결), `byRole`(uq roles), `learn`(onLearn), 성취 배율(trainMul), 해마다(`AF.year`), `fight`(pre·post·end·회광반조·도주·반탄), `hurtMe`(hurtLv), `die`(save), 축기(ngMul), 관문(gateBonus), 주화입마(deviateMul), 마기 폭주(noDemon), 상극(noClash), `oldAge`(lifeAdj), `groupPow` 호출 둘(groupFoeMul), 영약 네 길(pillSide), scene.js `trueP`(광기 `LIFE.MAD`·고유 효과 `AF.sceneMul`), 초절정 기습 간파 +15, 「마지막 한 수」의 회광반조.
+- 특수효과 18종: 승률에 작은 배율(상대 ×0.94~0.97, 나 ×1.02~1.04, 상한 ×1.3/×0.8), 호신·반탄·흡기·회복·병기 파괴는 싸움 뒤 처리. 한 싸움에 한 줄까지 기록(「상대 칼이 부러졌다」「피가 멎지 않는다」).
+- 고유 효과 19종 가운데 엔진에 자리가 있는 키는 다 읽는다(목록은 docs/p3-arts.md 9-4 끝). `noRangePenalty`·`noFlexLoss`·`cap`·`foeStanceGain`·`travel`·`teach`는 엔진에 해당 규칙이 없어 안 읽는다.
+- 기 발현 7단계(`AF.qiStage`, 경지+운용, 검골지체·신공 삼경 한 단계 앞당김): 오를 때 기록 한 줄, 두 단계 차이면 병기 피해 한 단계 감소·상대 칼 파괴 / 내 명병·보검 파괴, 절정 범병 파괴. 업적 「기 발출」.
+- 회광반조: 위중한 몸이면 결단·마지막 한 수에 선택지(1.5/0.8, 이기면 수명 −10~20·내공 절반, 지면 사망). 고르지 않아도 생사결의 죽음 판정 순간 이류 이상이면 의지 DC 60으로 한 번(상대 ×0.85로 다시 겨룸). 업적 「회광반조」.
+- 극품 영약: 사망 면제(대환단·구전환혼단·간직한 공청석유), 임독양맥(정신력 DC 60 → 화경 관문 +20), 수명, 단전 +20~30년, `ng{오행}` 평생 배율, 절맥·심마 치료.
+- docs/p1-combat.md 7장 검산표를 지금 BASEV·SLOPE로 다시 계산(tools/p1_check3.js 상수를 엔진 값으로 바꿈): 삼류 극 대 이류 초입 7.1%, 일류 극 대 절정 초입 1.0%, 화경 극 대 현경 초입 0.002%. 4-5·6-1, docs/p2-traits-realms.md 1-5, docs/p3-arts.md 3-3·5·8-3·9-4에 엔진 구현을 적었다.
+- 측정(같은 시드 300생, `LIFE.AF.off`로 끈 것과 비교): 오류 0. 사망 combat 180→186, sick 70→70, 중앙 23→24세, 최고 경지 분포 비슷. 같은 경지 고정 싸움 6,000번: 승률 11.4%→11.0%, 죽음 426→423(잡음 안). 생당 특수효과 걸림 약 13번, 기록 줄 약 2줄, 기 발현 기록 생당 0.4줄(이류 이상만), 병기 파괴 115줄/300생, 내 병기 파괴 11, 회광반조 1~3, 영약 사망 면제 3. audit_death 150: combat 63.3%, 중앙 24세(작업 전 62.0%, 24세).
+- 검사: `node tools/sim_lives.js 300`, `node tools/check_scene.js`, `node tools/check_realm_progression.js`, `node tools/audit_arts.js 150`, `node tools/audit_death.js 150`, `node tools/p1_check3.js`. 효과를 끄고 비교하려면 `LIFE.AF.off = true`.
+- 못 한 것: NPC는 무공 데이터가 없어 특수효과를 쓰지 않는다(내 쪽만). 공력 표기, 심법 층별 보너스, 점혈·추적, 거리 규칙. 신공·절세가 드물어 고유 효과·상성 짝은 시뮬에서 몇 번 안 보인다.
+
 ## 2026-12-06 세력전 고도화: 원정, 사기·기세, 고수의 대전, 전술 상성, 장비, 보급(군량·철·탄)
 
 사용자 요청: 「세력전 고도화. 사기 시스템, 기세 시스템, 고수들의 대전, 실제 전략, 장비, 보급의 철·탄 등 다양한 전술적 요소 추가」. 보급은 군량·철·탄(숯: 대장간과 겨울 야영)으로 읽었다. 규칙·수치 전부: `docs/p30-war.md`.
