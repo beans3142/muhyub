@@ -94,6 +94,18 @@ function hintOf(P, S, c) {
 
 function* runStep(P, S, D, st, mo) {
   const i = I();
+  // 엔진이 장면을 직접 짜는 걸음(gen): 진중의 일(engine/warlife.js). 끝나면 st.go로 넘어간다
+  if (st.gen) {
+    const r = (yield* st.gen(P, S, i, mo)) || {};
+    if (!P.alive) { P.chain = null; return; }
+    if (P.chain !== S) return;
+    if (D.beat) D.beat(P, S, i, r.big ? { fight: 1 } : null, r.ok !== false);
+    S.log.push(S.step);
+    if (r.end) { yield* end(P, S, r.end); return; }
+    const go = typeof st.go === 'function' ? st.go(P, S) : st.go;
+    if (!go || go === 'end') { yield* end(P, S, {}); return; }
+    S.step = go; S.at = Math.max(S.at, now(P) + 1 + Math.floor(P.R() * 2)); return;
+  }
   if (st.enter) st.enter(P, S, i);
   P._seen = null;
   let text = fillS(P, S, st.s).replace(/^!\s*/, ''); // '!'는 급한 장면 표시일 뿐 본문에 나오지 않는다

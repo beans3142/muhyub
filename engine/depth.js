@@ -382,8 +382,11 @@ function comboEpithet(P) {
   const m = mainArt(P), k = m ? m.def.k : '';
   const e = (G.COMBO_EPITHETS || []).find(x => x.need.every(n => hasTrait(P, n)) && (!x.art || x.art.test(k)) && (!x.age || P.age >= x.age));
   if (!e) return;
-  P.epithet = e.ep; st(P).comboEp = 1;
-  say(P, `사람들이 나를 ${I().J('「' + e.ep + '」', '이라')} 부르기 시작했다. ${e.s}라는 뜻이다.`, 'big'); addAch(P, '별호');
+  st(P).comboEp = 1;
+  const line = `사람들이 나를 ${I().J('「' + e.ep + '」', '이라')} 부르기 시작했다. ${e.s}라는 뜻이다.`;
+  if (LIFE.EP) { LIFE.EP.add(P, { n: e.ep, from: '소문', why: e.s + '라는 뜻' }, { line, replace: false }); return; } // 여러 별호(engine/epithet.js)
+  P.epithet = e.ep;
+  say(P, line, 'big'); addAch(P, '별호');
 }
 
 // ---------- 가짜 비급(2026-12-01): 사는 순간이 아니라 익히다가 드러난다 ----------

@@ -10,8 +10,8 @@
 const G = root, LIFE = G.LIFE;
 if (!LIFE) return;
 // 난이도 손잡이(2026-12-07 맞춤, docs/p30-war.md 5장): 본산 결집 배율, 연합 배율, 저쪽 고수·무리 경지 바닥, 명분 없는 싸움의 사기 감점
-const K = { rally: 0.75, rallyP: 0.15, coal: 1.3, dreadFloor: 0.95, champGap: 1, avgGap: 0.3, noCause: 6, champCap: 1.15, momIn: 25, read: 0.6, counter: 0.3, morW: 0.6, sharp: 1.1, leadAcc: [0.6, 0.3], dieP: [0.07, 0.14] };
-const W = LIFE.WAR = { K, legacy: false, stats: { camp: 0, win: 0, asks: 0, rounds: 0, rout: 0, routed: 0, died: 0, duel: 0, duelWin: 0, kinds: {}, kindWin: {}, maxAsk: 0 } };
+const K = { rally: 0.75, rallyP: 0.15, coal: 1.3, dreadFloor: 0.95, champGap: 1, avgGap: 0.3, noCause: 6, champCap: 1.15, momIn: 20, read: 0.6, counter: 0.3, morW: 0.6, sharp: 0.9, leadAcc: [0.6, 0.3], dieP: [0.09, 0.18] };
+const W = LIFE.WAR = { host: P => host(P), K, legacy: false, stats: { camp: 0, win: 0, asks: 0, rounds: 0, rout: 0, routed: 0, died: 0, duel: 0, duelWin: 0, kinds: {}, kindWin: {}, maxAsk: 0 } };
 const I = () => LIFE._in;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = (P, l) => l[Math.floor(P.R() * l.length)];
@@ -242,7 +242,7 @@ W.campaign = function* (P, o) {
   const coalK = o.coal ? K.coal : 1;
   const rally = o.attack && (o.prestige || 1) >= 2 ? Math.round(men0 * (K.rally + K.rallyP * o.prestige) * coalK * (0.85 + P.R() * 0.3)) : !o.attack && o.kind === 'dread' ? Math.round(men0 * K.dreadFloor * coalK * (0.85 + P.R() * 0.3)) : 0;
   if (rally > o.men) o.men = rally;
-  if (big) o.avg = Math.max(o.avg, myAvg - K.avgGap); // 본산·연합의 무리는 오합지졸이 아니다
+  if (big) o.avg = Math.max(o.avg, myAvg - K.avgGap); else if (o.kind === 'ally') o.avg = Math.max(o.avg, myAvg - 2 * K.avgGap); // 맹약의 적도 맹우를 칠 만한 무리다 // 본산·연합의 무리는 오합지졸이 아니다
   const foe = { men: o.men, men0: o.men, avg: o.avg, eq: clamp(Math.max((o.prestige || 1) >= 3 ? 2 : 1, big ? h.eq : 0), 0, 3), /* 큰 세력은 병장기도 내 급으로 갖춘다 */ mor: clamp(55 + (o.prestige || 1) * 4 + (o.attack ? 8 : 0) + (o.attack && !o.cause ? K.noCause : 0), 30, 85), used: {}, sup: 1, cunning: L.realm >= 5 || P.R() < 0.3, champs: [L, foeChamp] };
   // 고수 전력: 맨 앞의 고수 + 나머지의 30%
   const myCh = [P].concat(myChamps(P));
@@ -261,6 +261,9 @@ W.campaign = function* (P, o) {
     if (!P.auto) { B.asks++; st.asks++; ch = yield { ask: title, text: text + status(B), who: L, npc: L, month: P.month, options: opts.map(x => [x[0], x[1] || '', 'fore']) }; if (!Number.isInteger(ch) || !opts[ch]) ch = 0; }
     i.say(P, `▸ ${opts[ch][0]}`, 'pick', P.month); return ch;
   }
+  // 진중의 일(engine/warlife.js): 주목도·군사·적의 계책이 이 판을 건드린다
+  const WL = W.L, X = { B, me, foe, L, s, o, h, log, ask, insight, foeChamp, champ: null, strat: null };
+  if (WL) WL.begin(P, X);
   
   // 0. 앞머리
   const head = o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 치러 나선다. 저쪽은 ${o.men.toLocaleString()}명${rally === o.men ? (o.coal ? '(연합의 깃발 아래 여러 문파의 무사들이 모였다)' : '(본산이 위태롭다는 말에 속가 제자와 이웃 동맹이 몰려왔다)') : ''}, 앞장선 자는 ${J(L.name, '이다')}. 싸울 땅은 ${o.foe}의 ${T.n}, 때는 ${B.se}이다.`
@@ -316,20 +319,24 @@ W.campaign = function* (P, o) {
   }
   me.men = Math.max(1, me.men);
 
+  if (WL) { yield* WL.march(P, X); if (!P.alive) return end(false, true); }
   // 3. 척후: 계책 읽기, 보급로 끊기, 이간
   if (!o.short) {
     const opts = [['척후를 풀어 저쪽 계책을 읽는다', `수읽기. 저쪽이 어떤 수를 쓸지 미리 안다`, 'read'], ['날랜 이들로 저쪽 보급로를 끊는다', '은신. 저쪽 사기가 떨어지고 군량을 빼앗는다', 'cut'], ['밀정을 보내 이간한다', '지략. 저쪽 고수 하나가 진을 떠난다', 'split'], ['진을 치고 쉬게 한다', '사기가 조금 오른다', 'rest']];
-    const auto = insight >= 70 ? 0 : B.zhi >= 60 ? 2 : i.baseOf && i.baseOf(P, '은신') >= 55 ? 1 : insight >= 50 ? 0 : 3;
+    if (WL) WL.scoutOpts(P, X, opts);
+    const auto = WL && X.stratAuto != null ? X.stratAuto : insight >= 70 ? 0 : B.zhi >= 60 ? 2 : i.baseOf && i.baseOf(P, '은신') >= 55 ? 1 : insight >= 50 ? 0 : 3;
     const ch = yield* ask('척후', pick(P, [`저쪽 진이 십 리 앞이다. 밤이면 저쪽 모닥불이 보인다.`, `고개 하나 너머에 저쪽 깃발이 섰다. 밥 짓는 연기가 길게 오른다.`]), opts, auto);
     const k = opts[ch][2], dc = 50 + Math.max(0, L.realm - P.realm) * 8;
     if (k === 'read') { const r = i.check(P, '수읽기', dc, (insight - 60) / 5, '척후'); B.read = r.ok ? 2 : 0; log(r.ok ? `척후가 저쪽 진의 밥 짓는 솥 수와 깃발 자리를 세어 왔다. ${J(L.name, '이가')} 무엇을 노리는지 보인다.` : '척후 둘이 돌아오지 않았다. 저쪽도 우리를 지켜보고 있다.', r.ok ? 'ok' : 'ng'); if (!r.ok) B.mom -= 5; }
     else if (k === 'cut') { const r = i.check(P, '은신', dc, 0, '보급로'); if (r.ok) { foe.sup = 0.5; foe.mor -= 12; const g = Math.ceil(foe.men / 8); s.식 += g; log(`밤길로 돌아가 저쪽 군량 수레를 덮쳤다. 수레 몇은 불태우고 군량 ${g}섬은 끌고 왔다. 저쪽 진에서 죽 냄새가 묽어졌다.`, 'ok'); } else { const d = Math.max(1, Math.round(me.men * 0.03)); me.men -= d; me.lost += d; B.mom -= 8; log(`수레를 지키던 저쪽 기병에게 걸렸다. ${d}명을 잃고 돌아왔다.`, 'ng'); } }
     else if (k === 'split') { const r = i.check(P, '지략', dc + 5, 0, '이간'); if (r.ok) { foe.mor -= 8; foeChamp.alive = false; foe.cunning = false; log(`${foeChamp.name}에게 우리 쪽과 내통한다는 소문을 입혔다. ${J(L.name, '이가')} 그를 의심해 뒤로 물렸다. ${J(foeChamp.name, '은는')} 그날 밤 제 사람들을 데리고 진을 떠났다.`, 'ok'); } else { foe.mor += 5; log('밀정이 붙잡혔다. 저쪽은 오히려 이를 갈며 뭉쳤다.', 'ng'); } }
+    else if (WL && WL.scoutDo(P, X, k)) { /* 군사의 계책 */ }
     else { me.mor += 6; log('불을 크게 피우고 고기를 구웠다. 다들 오래간만에 배불리 먹고 잤다.', 'muted'); }
   } else B.read = insight >= 60 ? 1 : 0;
+  if (WL) { yield* WL.afterScout(P, X); if (!P.alive) return end(false, true); }
 
   // 4. 고수들의 대전: 진 앞의 겨룸
-  const champ = foeChamp.alive === false ? null : foeChamp;
+  const champ = X.champ || (foeChamp.alive === false ? null : foeChamp);
   if (champ && (!o.short || L.realm >= 3)) {
     st.duel++;
     const per = i.perceive(P, champ), pSelf = i.winP(P, i.wuwei(P), i.npcWuwei(champ), 1, 1, Math.max(P.realm, champ.realm));
@@ -377,7 +384,7 @@ W.campaign = function* (P, o) {
     if (r > 0) B.sky = P.R() < 0.6 ? B.sky : skyRoll(P, B.se);
     let ft = B.leaderDown ? pick(P, ['정면', '수성']) : wpick(P, foeWeights(B, foeAvail(B)));
     // 읽기: 척후가 성공했으면 대개, 아니면 수읽기로 가끔
-    const rp = B.read >= 2 ? K.read : B.read >= 1 ? 0.4 : 0.1 + Math.max(0, insight - 60) / 250;
+    const rp = (B.read >= 2 ? K.read : B.read >= 1 ? 0.4 : 0.1 + Math.max(0, insight - 60) / 250) + (X.strat ? 0.12 : 0);
     B.known = P.R() < rp ? ft : null; const half = !B.known && P.R() < rp + 0.25 ? KIND[ft] : null;
     const avail = myAvail(B), opts = avail.map(t => [TAC[t].n, hintOf(B, t), t]);
     if (r >= 1 && me.mor < 45) opts.push(['군을 물린다', '이번 싸움은 진다. 사람은 덜 잃는다', 'back']);
@@ -387,7 +394,7 @@ W.campaign = function* (P, o) {
     const t = opts[ch][2];
     if (t === 'back') { retreat = true; const d = Math.round(me.men * 0.05); me.men -= d; me.lost += d; log(`후위를 남기고 군을 물렸다. ${d ? `뒤를 막던 ${d}명이 돌아오지 못했다.` : ''}`, 'ng'); break; }
     // 영리한 장수는 내 진이 움직이는 것을 보고 마지막에 진을 바꾼다
-    if (foe.cunning && !B.leaderDown && P.R() < K.counter) { const fa = foeAvail(B); const c = fa.reduce((a, x) => M[x][t] * tacMul(B, x, false, B.sky) > M[a][t] * tacMul(B, a, false, B.sky) ? x : a, fa[0]); if (c !== ft) { ft = c; log(`${J(L.name, '이가')} 우리 진이 움직이는 것을 보고 막판에 진을 바꿨다. 저쪽은 ${PLAN[ft]}.`, 'ng'); } }
+    if (foe.cunning && !B.leaderDown && P.R() < K.counter * (X.strat ? 0.5 : 1) + (foe.strat ? 0.15 : 0)) { const fa = foeAvail(B); const c = fa.reduce((a, x) => M[x][t] * tacMul(B, x, false, B.sky) > M[a][t] * tacMul(B, a, false, B.sky) ? x : a, fa[0]); if (c !== ft) { ft = c; log(`${J(L.name, '이가')} 우리 진이 움직이는 것을 보고 막판에 진을 바꿨다. 저쪽은 ${PLAN[ft]}.`, 'ng'); } }
     B.last = t; me.used[t] = 1; foe.used[ft] = 1;
     // 위력: 머릿수^0.6×경지 값 × 장비 × 사기 × 기세 × 고수 전력 × 상성 × 지형·날씨
     let myM = M[t][ft] * tacMul(B, t, true, B.sky), foM = tacMul(B, ft, false, B.sky);
@@ -396,7 +403,7 @@ W.campaign = function* (P, o) {
     if (t === '이간' && me.used.이간 > 1) myM *= 0.8;
     const foCW = cw(foe.champs, foeW) * (B.leaderDown ? 0.3 : 1);
     const ratio = (troops(me) / troops(foe)) * champK(myCW, foCW) * (EQK[me.eq] / EQK[foe.eq]) * (morK(me.mor) / morK(foe.mor)) * ((1 + B.mom / 400) / (1 - B.mom / 400)) * (myM / foM);
-    const p = clamp(1 / (1 + Math.pow(ratio, -K.sharp)), 0.05, 0.95); if (W.trace) (B.ps = B.ps || []).push([t, ft, +p.toFixed(2), +(troops(me) / troops(foe)).toFixed(2), +champK(myCW, foCW).toFixed(2), Math.round(B.mom), Math.round(me.mor), Math.round(foe.mor)]); const win = P.R() < p, mg = win ? 1 - p : p; // 뜻밖의 승패일수록 크게 흔들린다
+    const p = clamp(1 / (1 + Math.pow(ratio, -K.sharp)), 0.05, 0.95); if (W.trace) (B.ps = B.ps || []).push([t, ft, +p.toFixed(2), +(troops(me) / troops(foe)).toFixed(2), +champK(myCW, foCW).toFixed(2), Math.round(B.mom), Math.round(me.mor), Math.round(foe.mor)]); const win = P.R() < p, mg = win ? 1 - p : p; B.rw = (B.rw || 0) + (win ? 1 : -1); // 뜻밖의 승패일수록 크게 흔들린다
     const shield = (t === '수성' || ft === '수성') ? 0.6 : 1;
     const lw = (0.02 + 0.03 * (1 - mg)) * shield, ll = (0.06 + 0.1 * mg) * shield;
     const dm = Math.round(me.men * (win ? lw : ll)), de = Math.round(foe.men * (win ? ll : lw));
@@ -417,7 +424,8 @@ W.campaign = function* (P, o) {
   let win;
   if (retreat) win = false;
   else if (routed) win = routed > 0;
-  else win = (me.mor - foe.mor) + B.mom * 0.4 + Math.log(Math.max(1, me.men) / Math.max(1, foe.men)) * 12 + (P.R() * 30 - 15) > 0;
+  else if (B.rw) win = B.rw > 0; // 이긴 합이 많은 쪽이 이긴다
+  else win = (me.mor - foe.mor) * 0.5 + B.mom * 0.3 + Math.log(Math.max(1, me.men) / Math.max(1, foe.men)) * 12 + (P.R() * 30 - 15) > 0;
   return end(win, false);
 
   function end(win, dead) {
@@ -444,6 +452,7 @@ W.campaign = function* (P, o) {
     // 병장기는 쓰면 닳는다. 철이 있으면 손보고, 없으면 한 등급 내려간다
     if (h.eq > 1 && P.R() < 0.5) { const need = Math.ceil(men0 / 30); if (s.철 >= need) s.철 -= need; else { h.eq--; log(`벼린 병장기가 이가 빠졌다. 손볼 철이 없어 장비가 ${J(EQN[h.eq], '으로')} 내려갔다.`, 'muted'); } }
     st.maxAsk = Math.max(st.maxAsk, B.asks);
+    if (WL) WL.end(P, X, win);
     if (W.trace) W.trace.push({ k: o.kind, men: men0, foe: foe.men0, r: P.realm, lr: L.realm, avg: +myAvg.toFixed(1), favg: o.avg, mor: Math.round(me.mor), fmor: Math.round(foe.mor), mom: Math.round(B.mom), win, routed, eq: me.eq, feq: foe.eq, ps: B.ps, duel: B.duelR });
     // 세계: 내가 이끈 싸움의 결과가 다음 판도에 남는다(world.js heroMul, docs/p8-world.md 4-2)
     if (P.world && G.WORLDSIM.hero && C.wid && o.fid) G.WORLDSIM.hero(P.world, win ? { fid: C.wid, foe: o.fid, mul: Math.min(1.5, 1.15 + Math.max(0, B.mom) / 300) } : { fid: o.fid, foe: C.wid, mul: 1.15 });
@@ -458,6 +467,7 @@ const BIG_STEP = new Set(['cmdr', 'challenge', 'vanguard']);
 W.chainBeat = function (P, S, c, ok) {
   const v = S.v; if (v.mom == null) { v.mom = 0; v.mor = 60; }
   v.mom *= 0.85;
+  if (W.L && ok && P) W.L.heatAdd(P, c && c.fight && BIG_STEP.has(S.step) ? 10 : c && c.squad ? 2 : 0); // 적장을 베고 무리를 꺾을수록 저쪽이 나를 주목한다
   if (c && c.fight) { if (BIG_STEP.has(S.step)) { v.mom += ok ? 30 : -15; v.mor += ok ? 10 : -6; } else { v.mom += ok ? 10 : -10; v.mor += ok ? 3 : -4; } }
   else if (c && c.squad) { v.mom += ok ? 15 : -15; v.mor += ok ? 5 : -10; }
   if (S.step === 'supply') v.mor += ok ? 8 : -12;

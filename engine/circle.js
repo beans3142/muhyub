@@ -324,6 +324,7 @@ function* groupYear(P) {
   const names = mem.map(n => n.name).join(', ');
   say(P, `언제부터인가 강호 사람들이 ${f.n}의 젊은 제자 ${N}명을 묶어 「${g.n}」이라 불렀다. 나와 ${names}. ${pk(P, ['객잔에서 처음 그 이름을 들었을 때는 귀가 뜨거웠다.', '사문 어른들은 이름값을 하라며 수련을 더 시켰다.', '이름이 나자 시비를 걸어 오는 자도 늘었다.'])}`, 'big');
   (P.events = P.events || []).push(`${P.age}세에 「${g.n}」의 하나로 불렸다`);
+  if (LIFE.EP) LIFE.EP.add(P, { n: g.n, from: '소문', fame: 12, group: true, why: `${f.n}의 젊은 제자 ${N}명을 묶은 이름` }, { quiet: true, replace: false }); // 여러 별호의 하나(engine/epithet.js)
   return true;
 }
 function* groupAfter(P) {
@@ -334,6 +335,7 @@ function* groupAfter(P) {
     for (const n of dead) n.groupGone = true;
     const old = g.n; g.N -= dead.length; g.n = groupName(g, g.N);
     const nm = dead.map(n => n.name).join(', ');
+    if (LIFE.EP) { if (g.n) LIFE.EP.rename(P, old, g.n); else LIFE.EP.drop(P, old); }
     if (g.n) { for (const n of P.bonds) if (g.ids.includes(n.id) && n.alive !== false) n.group = g.n; say(P, `${J(nm, '이가')} 떠난 뒤로 사람들은 「${old}」 대신 「${g.n}」이라 불렀다. 빈자리는 이름에서도 지워졌다.`, 'ng'); }
     else { say(P, `${J(nm, '이가')} 떠나자 「${old}」이라는 이름도 더는 불리지 않았다.`, 'ng'); P.flags.group = { n: '', gone: old, ids: g.ids }; }
     return true;

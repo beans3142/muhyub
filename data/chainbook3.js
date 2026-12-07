@@ -43,6 +43,7 @@ function next(P, S) {
   if (!S.v.parleyDone && el >= 5) pool.push(['parley', 1]);
   if (!S.v.cmdrDone && el >= 4) pool.push(['cmdr', 1.5]);
   if (S.v.tier >= 2 && el >= 2) pool.push(['vanguard', 2]);
+  if (G.LIFE && G.LIFE.WAR && G.LIFE.WAR.L) G.LIFE.WAR.L.chainPool(P, S, pool, el); // 상부의 지시·나를 노리는 칼·진중의 일(engine/warlife.js)
   const opts = pool.filter(p => p[0] !== S.v.last);
   let r = P.R() * opts.reduce((a, p) => a + p[1], 0);
   for (const [k, w] of opts) { r -= w; if (r <= 0) { S.v.last = k; return k; } }
@@ -100,6 +101,10 @@ CH.war = {
     S.v.where = S.v.front;
   },
   steps: {
+    // 진중의 일(engine/warlife.js): 상부의 지시, 주목도가 부른 칼, 투항 권유·밀고·포로·공 다툼·적장과의 은원
+    edict: { gen: (P, S, i, mo) => G.LIFE.WAR.L.edict(P, S, mo), go: next },
+    marked: { gen: (P, S, i, mo) => G.LIFE.WAR.L.marked(P, S, mo), go: next },
+    turn: { gen: (P, S, i, mo) => G.LIFE.WAR.L.turn(P, S, mo), go: next },
     order: {
       title: '소집',
       s: (P, S) => S.v.sworn

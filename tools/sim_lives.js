@@ -19,7 +19,9 @@ require(path.join(__dirname, '..', 'engine', 'chain.js'));
 require(path.join(__dirname, '..', 'engine', 'fit.js'));
 require(path.join(__dirname, '..', 'engine', 'depth.js'));
 require(path.join(__dirname, '..', 'engine', 'war.js'));
+require(path.join(__dirname, '..', 'engine', 'warlife.js'));
 require(path.join(__dirname, '..', 'engine', 'society.js'));
+require(path.join(__dirname, '..', 'engine', 'epithet.js')); // 여러 별호·칭호 계승·진영별 이름(engine/epithet.js)
 require(path.join(__dirname, '..', 'engine', 'madness.js')); // 마공·사공·광증(engine/madness.js)
 const LIFE = global.LIFE; LIFE.init();
 const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 200), WORLD = args.includes('--world'), LOG = args.includes('--log');

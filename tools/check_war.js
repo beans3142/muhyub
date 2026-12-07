@@ -51,4 +51,20 @@ for (const a of Object.keys(W.M)) for (const b of Object.keys(W.M)) assert(Math.
 // 6. 세계: 주인공 보정은 최대 1.5배이고, pow면 두 편의 힘이 옮겨 간다
 { const w = global.WORLDSIM.create({ seed: 3, start: 1300 }); global.WORLDSIM.runTo(w, 1400); const a = w.list.find(f => f.alive && f.t === '정'), b = w.list.find(f => f.alive && f.t === '마');
   if (a && b) { const pa = a.pow, pb = b.pow; global.WORLDSIM.hero(w, { fid: a.id, foe: b.id, mul: 9, pow: true }); assert.equal(w.hero.mul, 1.5); assert(a.pow > pa && b.pow < pb, '주인공 보정이 힘을 옮기지 않는다'); } }
+// 7. 진중의 일(engine/warlife.js): 주목도는 오르고 해마다 식는다
+const WL = W.L; assert(WL, 'engine/warlife.js가 실리지 않았다');
+{ const P = mk(1200, 6, 100, true); P.year = 1450; WL.heatAdd(P, 50); assert.equal(WL.heat(P), 50); P.year += 2; assert.equal(WL.heat(P), 18, '주목도가 식지 않는다'); }
+// 8. 군사가 있으면 척후에 계책이 하나 늘고, 주목도가 높으면 나를 노리는 일이 온다
+{ let five = 0, ev = 0; const e0 = Object.values(WL.stats.heatEv).reduce((a, b) => a + b, 0);
+  for (let s = 0; s < 40; s++) { const P = mk(1300 + s, 6, 200, false); P.year = 1450; const b = i.makeNpc(P, '책사', [-2, -1]); i.meet(P, b, '수하'); b.bond = 60; b.zhi = 80; P.flags.stratId = b.id; WL.heatAdd(P, 80);
+    run(P, foeOf(P, s, 2, [4, 5]), q => { if (q.ask === '척후' && q.options.length === 5) five++; return Math.floor(P.R() * q.options.length); }); }
+  ev = Object.values(WL.stats.heatEv).reduce((a, b) => a + b, 0) - e0;
+  console.log(`군사를 둔 원정 40번: 척후 계책 5갈래 ${five}번 · 주목도 80이 부른 일 ${ev}번`); assert(five >= 30, '군사가 척후에 계책을 더하지 않는다'); assert(ev >= 10, '주목도가 높아도 나를 노리는 일이 없다'); }
+// 9. 상부의 지시: 거부하면 항명죄, 탈주하면 파문·수배. 진중의 일 세 갈래가 막힘없이 돈다
+{ const mkM = seed => { const P = mk(seed, 5, 50, false); P.force = null; P.year = 1450; const f = global.FACTIONS.find(f => f.t === '정' && f.lad === 'sect'); P.member = { fid: f.id, rank: 2, kind: '정식', since: 1440 }; return P; };
+  const drive = (P, step, pick) => { LIFE.C.start(P, 'war', { txt: '', foe: '마교' }); P.chain.step = step; P.chain.at = 0; const g = LIFE.C.month(P, 4); let r = g.next(), k = 0; while (!r.done && k++ < 300) { const q = r.value; r = g.next(q && q.ask ? pick(q, P) : undefined); } };
+  const P = mkM(1400), fid = P.member.fid; drive(P, 'edict', q => q.ask === '쫓기는 몸' ? 0 : q.options.length - 1);
+  assert(P.flags.deserter && !P.chain && (P.rep[fid] || 0) <= -100 && (!P.member || P.member.fid !== fid), '거부→탈주가 파문·수배로 이어지지 않는다');
+  let n = 0; for (let s = 0; s < 90; s++) { const Q = mkM(1500 + s); if (s % 3 === 1) WL.heatAdd(Q, 60); drive(Q, ['edict', 'marked', 'turn'][s % 3], (q, Q) => Math.floor(Q.R() * q.options.length)); n++; }
+  console.log(`진중의 일 ${n}번:`, JSON.stringify({ edict: WL.stats.edict, refuse: WL.stats.refuse, punish: WL.stats.punish, desert: WL.stats.desert, turn: WL.stats.turn })); }
 console.log('세력전 검사 통과', JSON.stringify(W.stats));
