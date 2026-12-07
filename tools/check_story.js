@@ -1,4 +1,5 @@
 // 데이터 연결, 숙명 분기, 재난과 포로 상태의 회귀 검산.
+// 실행: node tools/check_story.js [생 수, 기본 1000] — 기계가 붐비면 300 정도로 줄여 돌린다(숙명 몫 문턱은 생 수에 비례).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -57,7 +58,7 @@ exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc)
 exact.realm = 5; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /모두 30명/);
 exact.realm = 4;
 assert.notEqual(LIFE.itemSense(exact, { k: 'pill', q: '상품', qi: 30 }), LIFE.itemSense({ ...exact, realm: 0 }, { k: 'pill', q: '상품', qi: 30 }));
-const t0 = Date.now(), stats = { lives: 1000, sagaLives: 0, sagaAdults: 0, adults: 0, completed: 0, crises: 0, captives: 0, rich: 0 }, kinds = new Set(), realms = {};
+const t0 = Date.now(), stats = { lives: +(process.argv.slice(2).find(a => /^\d+$/.test(a)) || 1000), sagaLives: 0, sagaAdults: 0, adults: 0, completed: 0, crises: 0, captives: 0, rich: 0 }, kinds = new Set(), realms = {};
 for (let i = 0; i < stats.lives; i++) {
   const P = finish(make(1000 + i * 7919)); if (P.saga) { kinds.add(P.saga.def.id); stats.sagaLives++; }
   if (P.age >= 15) { stats.adults++; if (P.saga) stats.sagaAdults++; if (P.saga && P.saga.end) stats.completed++; }
@@ -68,7 +69,7 @@ for (let i = 0; i < stats.lives; i++) {
 }
 const sameOrigin = new Set(); let noSaga = 0; for (let i = 0; i < 100; i++) { const sp = make(i * 977 + 7, { origin: 'st_halfbook' }).P; if (sp.saga) sameOrigin.add(sp.saga.def.id); else noSaga++; }
 assert(sameOrigin.size >= 3, 'same origin needs varied stories');
-assert(noSaga > 0 && stats.sagaLives > 100 && stats.sagaLives < 700, 'sagas must be optional but present');
+assert(noSaga > 0 && stats.sagaLives > stats.lives * 0.1 && stats.sagaLives < stats.lives * 0.7, 'sagas must be optional but present');
 assert(kinds.size >= 12, 'most saga kinds should appear');
 const motives = new Set(); for (let i = 0; i < 200; i++) { const p = make(i * 51 + 3, { age: 20 }).P; const offer = LIFE.proposalBuild(p); if (offer) motives.add(offer.motive); }
 assert(motives.size >= 8, 'offers must contain distinct hidden motives');

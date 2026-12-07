@@ -2773,7 +2773,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   if (LIFE.onTpl) LIFE.onTpl(P, t);
   if (t.mo && t.mo.length && !t.mo.includes(month)) month = t.mo[Math.floor(P.R() * t.mo.length)]; // 철이 정해진 일(모내기는 오뉴월, 추수는 가을)
   // 속사정은 한 번만 정하고, 조사와 실제 행동에서 같은 값을 쓴다.
-  if (t.variants && t.variants.length) t = Object.assign({}, t, pk(P, t.variants));
+  if (t.variants && t.variants.length) { const vv = pk(P, t.variants); t = Object.assign({}, t, vv, { _vi: t.variants.indexOf(vv) }); } // _vi: 갈래별 예견(V.fsOf)
   // 장면 대본(data/scenebook*.js): 본문과 결과를 대사가 오가는 장면으로 바꾼다. 갈래가 여럿이면 하나를 고른다
   if (LIFE.SCENES && LIFE.SCENES[t.id] && !(t.variants && t.variants.length)) t = withScene(P, t, LIFE.SCENES[t.id]);
   P.used[t.id] = (P.used[t.id] || 0) + 1; P.usedYear[t.id] = P.year; if (t.n) { (P.titleY = P.titleY || {})[t.n] = P.year; (P.titleN = P.titleN || {})[t.n] = (P.titleN[t.n] || 0) + 1; }
@@ -7916,14 +7916,14 @@ function ending(P) {
     ['상품', '무림공적', !!P.flags.gongjeok],
     ['상품', '협객', (P.deeds.협행 || 0) >= 10 && P.fameMax >= 5e4],
     ['상품', '명검의 주인', P.weapon >= 3],
-    ['상품', '다정한 영웅', (P.flags.haremMax || 0) >= 3 && P.fameMax >= 5e4], // 정실·측실·정인 셋 넘게 함께한 이름난 사람(engine/looks.js LK.harem, design.md 하렘 엔딩)
+    ['상품', '다정한 영웅', ((P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2) && P.fameMax >= 5e4], // 정실·측실·정인 셋 넘게 함께한 이름난 사람(engine/looks.js LK.harem, design.md 하렘 엔딩)
     ['중품', '천하를 누빈 자', P.regions.size >= 15],
     ...careers.filter(c => careerFrame(c).rungs === 6).map(c => ['상품', c.lad[4], rungTop(c.id) >= 4]),
     ...careers.filter(c => careerFrame(c).rungs === 5).map(c => ['상품', c.lad[4], rungTop(c.id) >= 4]),
     ['상품', '진사', rungTop('scholar') >= 5],
     ['중품', '가면을 쓴 대협', !P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
     ['중품', '가면이 벗겨진 자', !!P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
-    ['중품', '정 많은 일생', (P.flags.haremMax || 0) >= 3],
+    ['중품', '정 많은 일생', (P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2],
     ['중품', '절정 고수', P.peak >= 4],
     ['중품', '작은 세력의 주인', !!P.force],
     ['중품', '수하를 거느린 자', (P.men || 0) + (P.force ? P.force.men : 0) >= 50],

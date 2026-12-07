@@ -104,6 +104,13 @@ function effOf(P, c, stage, npc) {
   if (ov && ov.fx) eff = ov.fx; if (ov && ov.plus) eff = eff.concat(ov.plus);
   return eff;
 }
+// 사건의 예견 문장. 속사정 갈래(variants)가 있는 사건은 고른 갈래(t._vi, life.js runTplBody가 정한다)의 문장 A.v[i]가 있으면 그것을 덮어쓴다(2026-12-07).
+//   형식: F(id, r, tw, c, [ {r?, tw?, c?}, … ])  — 다섯째 인수가 갈래별 문장. 빠진 칸은 공통 문장을 쓴다.
+V.fsOf = function (t) {
+  const A = t && (G.FORESIGHT || {})[t.id]; if (!A) return null;
+  if (A.v && t._vi != null && A.v[t._vi]) return Object.assign({}, A, A.v[t._vi]);
+  return A;
+};
 // 선택지 하나의 힌트. 돌려주는 값이 빈 문자열이면 아무것도 안 보인다
 // 사건마다 직접 쓴 문장(data/foresight*.js, G.FORESIGHT[id] = { r: [짐작, 눈치, 확신 도입부], c: [[짐작, 확신], …] })이 있으면 그것을 쓴다
 V.hint = function (P, c, npc, per, U, t) {
@@ -111,7 +118,7 @@ V.hint = function (P, c, npc, per, U, t) {
   const RD = LIFE.READ; if (!RD) return oldHint(P, c, npc, per, U, t);
   const L = RD.lens(P), fight = c.c === '싸움', st = fight ? null : c.c, free = !c.c || c.c === '없음';
   const k = RD.clarity(P, st, L), b = RD.band(k), pk = a => RD.pk(P, a); L._used = new Set();
-  const A = t && (G.FORESIGHT || {})[t.id], ai = A && A.c ? t.ch.indexOf(c) : -1, own = ai >= 0 && A.c[ai];
+  const A = t && V.fsOf(t), ai = A && A.c ? t.ch.indexOf(c) : -1, own = ai >= 0 && A.c[ai];
   const okE = effOf(P, c, 'ok', npc), badE = effOf(P, c, 'bad', npc), eat = EAT.test(c.t || '');
   const parts = [];
   // 될까 말까: 싸움은 상대를 가늠하고, 판정은 내 눈으로 짐작한다
@@ -144,7 +151,7 @@ function oldHint(P, c, npc, per, U, t) {
   if (!c || c.ab) return '';
   const fight = c.c === '싸움', st = fight ? null : c.c;
   const v = insight(P, st), lv = LV(v), sure = lv >= 3, end = sure ? '것이다' : '것 같다';
-  const A = t && (G.FORESIGHT || {})[t.id], ai = A && A.c ? t.ch.indexOf(c) : -1, own = ai >= 0 && A.c[ai];
+  const A = t && V.fsOf(t), ai = A && A.c ? t.ch.indexOf(c) : -1, own = ai >= 0 && A.c[ai];
   if (own) {
     const parts = [];
     if (fight && per && I().guessOdds) parts.push(I().guessOdds(P, npc, per));
@@ -173,7 +180,7 @@ function oldHint(P, c, npc, per, U, t) {
 }
 V.fore = (P, c) => LV(insight(P, c && c.c));
 // 도입부: 사건마다 쓴 세 단(눈치·경지로 읽는 깊이). 높은 단이 낮은 단을 대신한다
-V.intro = function (P, t) { const A = (G.FORESIGHT || {})[t.id]; if (!A || !A.r) return ''; const lv = LV(insight(P, null)); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 2; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; }; // 1단(짐작)은 본문을 한 줄로 되풀이할 뿐이라 쓰지 않는다
+V.intro = function (P, t) { const A = V.fsOf(t); if (!A || !A.r) return ''; const lv = LV(insight(P, null)); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 2; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; }; // 1단(짐작)은 본문을 한 줄로 되풀이할 뿐이라 쓰지 않는다
 
 // ---------- 제안 뒤의 속사정 ----------
 // 겉으로는 같은 "~가 ~를 제안한다"이다. 속은 순수한 호의, 사람을 끌어들이려는 첫 수(영입), 장물, 어느 세력이 찾는 물건 넷 중 하나다.

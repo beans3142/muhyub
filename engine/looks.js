@@ -138,6 +138,9 @@ function* lkAsk(P, title, text, n, opts) {
 LK.harem = function (P) {
   const k = P.bonds.filter(b => alive(b) && (b.bond || 0) >= 30 && (b.rels || []).some(r => ['배우자', '측실', '정인', '혼약'].includes(r))).length;
   P.flags.haremMax = Math.max(P.flags.haremMax || 0, k);
+  // 측실을 들인 집(정실+측실 둘 이상)도 하렘 엔딩의 문턱으로 센다(2026-12-07: 셋 동시는 너무 드물었다)
+  const c = P.bonds.filter(b => alive(b) && (b.rels || []).includes('측실')).length;
+  if (c && k >= 2) P.flags.haremHouse = Math.max(P.flags.haremHouse || 0, k);
   if (k >= 3) I().addAch(P, '꽃 속의 일생');
   return k;
 };
@@ -236,7 +239,7 @@ LK.year = function* (P) {
     // 4) 측실: 이름·자리·재산이 있는 사내, 정실과 산 지 세 해 넘음, 다섯 해에 한 번, 셋까지
     const k = P.bonds.filter(b => alive(b) && (b.rels || []).includes('측실')).length;
     const status = P.force || i.stageOf(P.fame || 0) >= 2 || P.wealth >= 150 || (P.member && P.member.rank >= 3);
-    if (sp && P.sex === 'm' && status && k < 3 && P.age >= 24 && P.age <= 55 && P.year - (P.married || P.year) >= 3 && !(st.conY > P.year - 5) && !P.flags.affair && P.R() < 0.08 + (look - 50) / 400) { yield* concubine(P, sp); return; }
+    if (sp && P.sex === 'm' && status && k < 3 && P.age >= 24 && P.age <= 55 && P.year - (P.married || P.year) >= 3 && !(st.conY > P.year - 5) && !P.flags.affair && P.R() < 0.13 + (look - 50) / 300) { yield* concubine(P, sp); return; }
     // 5) 정실이 떠난 집의 측실
     const cn = !sp && P.bonds.find(b => alive(b) && (b.rels || []).includes('측실'));
     if (cn && !(st.raiseY > P.year - 4) && !(LIFE.SOC && LIFE.SOC.mourning && LIFE.SOC.mourning(P)) && P.R() < 0.4) { yield* raise(P, cn); return; }

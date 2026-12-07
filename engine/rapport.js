@@ -194,7 +194,7 @@ RP.afterFight = function (P, n, win, stage, opts = {}) {
   } else if (!(n.rels || []).some(r => ['배우자', '자식', '아버지', '어머니'].includes(r))) RP.note(P, n, 'fought', { w: win, m: P.month, t: opts.title || '' });
 };
 RP.afterTpl = function (P, t, c, stage, npc, passed, ally) {
-  if (c && (c.rpOwe || c.rpCold || c.rpWarm) && npc && P.bonds.includes(npc)) RP.afterChoice(P, c, stage, npc);
+  if (c && (c.rpOwe || c.rpCold || c.rpWarm) && ((npc && P.bonds.includes(npc)) || c.rpBy != null)) RP.afterChoice(P, c, stage, npc);
   if (ally && P.bonds.includes(ally) && alive(ally)) { RP.note(P, ally, 'together', { t: t.n, m: P.month }); RP.saw(P, ally); }
   if (!npc || !P.bonds.includes(npc) || npc.alive === false) return;
   RP.saw(P, npc);
@@ -225,9 +225,32 @@ function oweOf(P, n) {
   return (n.mem || []).filter(e => ['helped', 'taught'].includes(e.k)).pop() || { t: '' };
 }
 RP.sourOf = sourOf;
+// 사건에 낀 사람이 아는 사람이 아니어도, 이 고을에 나에게 빚진 사람·나를 미워하는 사람이 있으면 끼어든다(2026-12-07: 0.03/생은 너무 드물었다)
+const nearBy = (P, n) => alive(n) && (n.rels || []).length && !n.beast && (n.home === P.place || P.comp === n.id || (P.member && n.fid === P.member.fid));
+function sideChoices(P, t, chs) {
+  const st = S(P), out = [];
+  const best = chs.find(c => c && c.c && c.c !== '싸움' && c.c !== '없음' && (c.ok || []).length && !(c.ok || []).some(e => /^(death|hurt|rel:원수)/.test(e)));
+  const r = P.R();
+  if (r < 0.10 && best && !chs.some(c => c.c === '싸움')) {
+    const h = P.bonds.filter(n => nearBy(P, n) && (n.owe || 0) > 0 && !sourOf(P, n));
+    if (h.length) {
+      const n = pk(P, h), ev = (oweOf(P, n) || {}).t; st.nOweCh = (st.nOweCh || 0) + 1;
+      out.push({ t: `${J(n.name, '에게')} 손을 빌린다 — ${ev ? `「${ev}」 때의 빚이 있다` : '갚을 것이 있는 사람이다'}`, c: '없음', ok: (best.ok || []).filter(e => !/^bond-/.test(e)), rpOwe: 1, rpBy: n.id,
+        r: { ok: `${J(n.name, '을를')} 찾아가 사정을 말했다. ${quote(P, n, ['그때 일을 갚을 날이 왔구려. 맡겨 두시오.', '그때 갚을 날이 왔네. 맡겨 둬.', '이제야 은혜를 갚습니다. 맡겨 주십시오.'])} 일은 생각보다 쉽게 풀렸다.` } });
+    }
+  } else if (r < 0.16) {
+    const h = P.bonds.filter(n => nearBy(P, n) && sourOf(P, n));
+    if (h.length) {
+      const n = pk(P, h); let hit = 0;
+      for (let k = 0; k < chs.length; k++) { const c = chs[k]; if (!c || !c.c || !TALK_STAT.test(c.c) || c.c === '싸움') continue; chs[k] = Object.assign({}, c, { dc: (c.dc || 50) + 10, rpCold: 1, rpBy: n.id }); hit++; }
+      if (hit) st.nCold = (st.nCold || 0) + 1;
+    }
+  }
+  return out;
+}
 RP.choices = function (P, t, chs, npc) {
-  if (!npc || typeof npc !== 'object' || !P.bonds.includes(npc) || !alive(npc) || !(npc.rels || []).length) return [];
   if (/^(생업|생업관문|큰|기연)$/.test(t.src || '') || chs.some(c => c.rpOwe) || SAD.test(t.s || '')) return [];
+  if (!npc || typeof npc !== 'object' || !P.bonds.includes(npc) || !alive(npc) || !(npc.rels || []).length) return sideChoices(P, t, chs);
   const sour = sourOf(P, npc), owe = !sour && oweOf(P, npc), out = [];
   if (!sour && !owe) return out;
   const st = S(P);
@@ -247,6 +270,8 @@ RP.choices = function (P, t, chs, npc) {
   return out;
 };
 RP.afterChoice = function (P, c, stage, npc) {
+  if (c && c.rpBy != null) { const b = P.bonds.find(x => x.id === c.rpBy); if (!b) return; npc = b;
+    if (c.rpCold) { if (!(stage === '대성공' || stage === '성공')) { say(P, `뒤늦게 들었다. ${J(b.name, '이가')} 이 고을 사람들에게 미리 내 이야기를 흘려 두었다고 했다. ${pk(P, ['지난 일을 잊지 않은 것이다.', '그날의 앙금이 아직 남아 있었다.'])}`, 'muted'); S(P).nColdBite = (S(P).nColdBite || 0) + 1; } return; } }
   if (!c || !npc || typeof npc !== 'object') return;
   const good = stage === '대성공' || stage === '성공';
   if (c.rpOwe) { npc.owe = Math.max(0, (npc.owe || 0) - 1); RP.note(P, npc, 'repaid', { t: '빚을 꺼낸 날' }); S(P).nOweUse = (S(P).nOweUse || 0) + 1; return; }

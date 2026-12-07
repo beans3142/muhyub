@@ -286,7 +286,7 @@ function* spared(P) {
     const text = `${ago}년 전 살려 보낸 ${J(n.name, '이가')} 이웃 고을에서 다시 칼을 휘두른다는 말이 들린다. ${pk(P, ['나룻터 상인들에게 통행세를 뜯는다고 한다.', '그날의 일을 떠벌리며 내 이름을 욕한다고 한다.', '사람 몇을 모아 밤길을 턴다고 한다.'])} 그날 칼을 거둔 것은 나였다.`;
     yield* ask(P, '살려 보낸 사람의 소문', text, n, [
       { t: '찾아가 그날 거둔 칼을 마저 쓴다', h: '싸움', w: 1, need: P => P.realm >= 1, go: function* (P, n) { const r = yield* i.fightAsk(P, n, '살려 보낸 자', { lethal: true }); if (!P.alive) return; if (r && r.win) { if (n.alive !== false) { n.alive = false; n.died = P.year; } P.hooks = (P.hooks || []).filter(h => h.n !== n); say(P, '그날 남긴 매듭을 묶었다. 고을 상인들이 처음으로 밤길을 나섰다.', 'ok'); i.addFame(P, 60); } } },
-      { t: '관아와 그 고을 무관에 알린다', h: '언변', w: 0.8, go: function* (P, n) { if (ok(P, '언변', 48)) { say(P, `포쾌들이 ${J(n.name, '을를')} 잡아갔다. 감옥 창살 너머로 나를 보고 이를 갈았다고 한다.`, 'ok'); n.captive = true; P.hooks = (P.hooks || []).filter(h => h.n !== n); } else say(P, '관아는 움직이지 않았다. 소문은 더 커졌다.', 'muted'); } },
+      { t: '관아와 그 고을 무관에 알린다', h: '언변', w: 0.8, go: function* (P, n) { if (ok(P, '언변', 48)) { say(P, `포쾌들이 ${J(n.name, '을를')} 잡아갔다. 감옥 창살 너머로 나를 보고 이를 갈았다고 한다.`, 'ok'); n.gone = 'jail'; n.jailY = P.year; P.hooks = (P.hooks || []).filter(h => h.n !== n); } else say(P, '관아는 움직이지 않았다. 소문은 더 커졌다.', 'muted'); } },
       { t: '내 일이 아니라며 잊는다', w: 0.5, go: function* (P, n) { say(P, '잊기로 했다. 그래도 그 이름이 들릴 때마다 칼자루가 무거웠다.', 'muted'); P.align = Math.max(-100, P.align - 2); if (hk) hk.due = Math.max(P.year + 1, hk.due - 1); } },
     ]);
   } else {

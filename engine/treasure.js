@@ -47,7 +47,7 @@ const SUB = {
   옥: { cat: '보물', slot: '품', t: ['옥', '옥패', '옥침'], ab: { regen: 3, calm: 2, insight: 2, temp: 1.5 } },
   비급: { cat: '비급', slot: null, t: ['잔본', '주석본', '수기'], ab: {} },
   영약재: { cat: '영약재', slot: null, t: ['내단', '뿌리', '열매'], ab: {} },
-  기물: { cat: '기물', slot: null, t: ['금반', '향로', '병풍', '옥배', '청동정'], ab: {} },
+  기물: { cat: '기물', slot: null, t: ['쟁반', '향로', '병풍', '술잔', '솥'], ab: {} },
 };
 TR.SUB = SUB;
 const CAT_SUBS = {}; for (const [k, d] of Object.entries(SUB)) (CAT_SUBS[d.cat] = CAT_SUBS[d.cat] || []).push(k);
@@ -75,7 +75,7 @@ const FRONT = {
   병기2: ['하', '월', '성', '운', '린', '상', '광', '영', '룡', '봉', '虹', '천', '수', '양', '화'],
   유물: ['금강', '현철', '오금', '청동', '은사', '금사', '철피', '흑룡', '백호', '귀면', '천잠', '자금', '혈사'],
   보물: ['피독', '야명', '정수', '화룡', '빙백', '온양', '청심', '자운', '월화', '혈옥', '만년'],
-  기물: ['금', '은', '칠보', '자기', '청자', '백옥'],
+  기물: ['금', '은', '칠보', '청자', '백옥', '청동'],
 };
 FRONT.병기2 = FRONT.병기2.filter(x => /^[가-힣]+$/.test(x));
 const MAT = ['운철', '한철', '묵철', '서역 강철', '천외 운석', '오금', '교룡의 힘줄', '금사', '천잠사', '만년 거북 등딱지', '용암 속 돌', '설산 빙정'];
@@ -162,7 +162,7 @@ function give(P, it, how) {
   const i = I(); P.items = P.items || [];
   if (it.cat === '병기' && it.g >= 4 && LIFE.RL && LIFE.RL.bind) {
     const rs = LIFE.RL.gen(P), r = { id: rs.length + 1, n: it.n, kind: it.sub === '편' ? '편' : it.sub, maker: it.maker, made: it.made, owners: it.owners.slice(), holder: null, curse: it.ab.includes('rage'), kin: false, abil: it.ab };
-    rs.push(r); LIFE.RL.bind(P, r, how || ''); S('relicGive'); return it;
+    rs.push(r); LIFE.RL.bind(P, r, ''); S('relicGive'); return it;
   }
   it.from = how || it.from || ''; it.y = P.year; it.owners.push({ name: P.name, y: P.year, end: null, me: true });
   P.items.push(it); S('give'); S('give_' + it.cat);
@@ -303,7 +303,7 @@ EV.ruin = function* (P) {
   const i = I(), place = i.nearPlace ? i.nearPlace(P, 120) : P.place, pn = i.placeName ? i.placeName(place) : '';
   const who = pk(P, ['백 년 전에 사라진 검객', '마교를 등진 장로', '이름을 숨긴 기관 명인', '망한 세가의 마지막 가주', '은거한 고승']);
   const how = pk(P, [`${pn} 뒷산 폭포 뒤에 굴이 하나 있다는 나무꾼의 말`, `${pn} 근처 무너진 사당 바닥에서 나온 돌 판`, `약초꾼이 벼랑 아래서 주웠다는 녹슨 열쇠`, `객잔 늙은이가 술값 대신 내민 낡은 지도`]);
-  const ch = yield* ask(P, '동부', `${how}을 따라갔다. 이끼 낀 돌문에 「${who}의 거처」라 새겨져 있다. 문틈에서 찬 바람이 나온다. 안에 기관이 있을지도 모른다.`,
+  const ch = yield* ask(P, '동부', `${J(how, '을를')} 따라갔다. 이끼 낀 돌문에 「${who}의 거처」라 새겨져 있다. 문틈에서 찬 바람이 나온다. 안에 기관이 있을지도 모른다.`,
     [['안으로 들어간다', '수읽기·순발. 기관을 넘으면 보물'], ['문 앞만 살피고 쓸 만한 것을 챙긴다', '덜 위험하다. 작은 것'], ['돌문을 도로 덮고 떠난다', '']], P.realm >= 3 ? 0 : wch(P, [2, 2, 0.5]));
   if (ch === 2) { say(P, '돌문을 이끼로 덮어 두고 내려왔다. 그날 밤 그 문이 꿈에 나왔다.', 'muted'); return; }
   if (ch === 1) { const it = make(gradeFor(P, -0.3) >= 2 ? 1 : 1, pk(P, ['기물', '암기', '구슬', '영약재']), P); give(P, it, '동부 어귀'); say(P, `문 앞 돌 상자에서 ${J(`「${it.n}」`, '을를')} 찾았다. ${desc(it)}.`, 'ok'); return; }
@@ -313,7 +313,7 @@ EV.ruin = function* (P) {
   const it = make(g, pk(P, ['병기', '유물', '유물', '보물', '비급', '암기']), P); give(P, it, `${who}의 동부`); i.addAch(P, '동부를 열다');
   if (!r1.ok || !r2.ok) i.hurtMe(P, 1, { why: '동부의 기관에 스쳐' });
   say(P, `${r1.ok ? '바닥 돌의 결을 읽고 기관을 피했다.' : '기관 하나를 몸으로 받아 냈다.'} 맨 안쪽 돌 침상 위에 해골 하나가 가부좌를 틀고 있었다. 무릎 위에 ${J(`「${it.n}」`, '이가')} 놓여 있었다. ${desc(it)}. ${it.lore || ''}`, 'big');
-  P.events.push(`${P.age}세에 ${who}의 동부에서 「${it.n}」을 얻었다`);
+  P.events.push(`${P.age}세에 ${who}의 동부에서 ${J(`「${it.n}」`, '을를')} 얻었다`);
 };
 // 경매
 EV.auction = function* (P) {
@@ -338,14 +338,14 @@ EV.order = function* (P) {
   const i = I(), smith = i.makeNpc(P, '명장', [-3, -1], { band: [0, 2] }); smith.t = '중';
   const g = I().mainArt(P), sub = LIFE.RL && LIFE.RL.mainG ? ({ 검: '검', 도: '도', 창: '창', 권: '권갑' }[LIFE.RL.mainG(P)] || '검') : '검';
   const mat = pk(P, MAT), cost = Math.round(VALUE[3] * 0.12);
-  const ch = yield* ask(P, '명장', `칼 잘 벼리기로 이름난 ${J(smith.name, '이가')} 근처에 산다. 찾아가니 화로 앞에서 고개도 들지 않았다. "${sub} 하나? ${mat}이 있으면 생각해 보지. 쇠가 없으면 칼도 없다."`,
+  const ch = yield* ask(P, '명장', `칼 잘 벼리기로 이름난 ${J(smith.name, '이가')} 근처에 산다. 찾아가니 화로 앞에서 고개도 들지 않았다. "${sub} 하나? ${J(mat, '이가')} 있으면 생각해 보지. 쇠가 없으면 칼도 없다."`,
     [[`${J(mat, '을를')} 사서 모은다`, `${i.money(cost)}. 두 해 뒤에 받는다`], [`${J(mat, '을를')} 직접 구하러 간다`, '험한 길. 싸움이나 판정. 성공하면 값이 덜 든다'], ['그만둔다', '']], P.wealth >= cost * 2 ? 0 : P.realm >= 3 ? 1 : 2, smith);
   if (ch === 2) { say(P, '화로 소리를 뒤로하고 나왔다.', 'muted'); return; }
   let bonus = 0;
   if (ch === 0) { if (P.wealth < cost) { say(P, '재료값이 모자랐다. 다음을 기약했다.', 'muted'); return; } P.wealth -= cost; }
   else {
     const n = i.makeNpc(P, pk(P, ['광산을 지키는 흑도', '설산의 독사 떼', '운석 자리를 지키는 산적']), [0, 1]);
-    const r = yield* i.fightAsk(P, n, `${mat}을 구하러`, {}); if (!P.alive) return;
+    const r = yield* i.fightAsk(P, n, `${J(mat, '을를')} 구하러`, {}); if (!P.alive) return;
     if (!r.win) { say(P, `${J(mat, '을를')} 끝내 손에 넣지 못했다.`, 'ng'); return; }
     P.wealth -= Math.round(cost * 0.3); bonus = 0.1; say(P, `${J(mat, '을를')} 등에 지고 내려왔다. ${J(smith.name, '이가')} 처음으로 고개를 들었다.`, 'ok');
   }
@@ -358,12 +358,12 @@ EV.delivery = function* (P) {
   const g = RND(P) + o.bonus < 0.12 ? 4 : RND(P) + o.bonus < 0.7 ? 3 : 2;
   const it = make(g, o.sub, P, { plain: true }); it.mat = o.mat; it.maker = `명장 ${o.smith}`; it.owners = [];
   it.n = (g >= 3 ? pk(P, FRONT.병기) + pk(P, FRONT.병기2) : pk(P, FRONT.병기) + pk(P, FRONT.병기2)) + (SUB[o.sub].t[0]);
-  const ch = yield* ask(P, '명장의 칼', `${J(o.smith, '이가')} 두 해 만에 사람을 보냈다. 대장간 벽에 ${o.mat}로 벼린 ${J(o.sub, '이가')} 걸려 있었다. "이름은 주인이 짓게." ${desc(it)}.`,
+  const ch = yield* ask(P, '명장의 칼', `${J(o.smith, '이가')} 두 해 만에 사람을 보냈다. 대장간 벽에 ${J(o.mat, '으로')} 벼린 ${J(o.sub, '이가')} 걸려 있었다. "이름은 주인이 짓게." ${desc(it)}.`,
     [[`「${it.n}」이라 부른다`, ''], ['이름 없이 쓴다', '이름 없는 칼']], 0);
   if (ch === 1) it.n = `${o.smith}의 ${o.sub}`;
   give(P, it, '명장의 의뢰'); i.addAch(P, '명장의 칼');
   say(P, `${J(`「${it.n}」`, '을를')} 받았다. 손에 쥐니 무게가 팔에 꼭 맞았다.${g >= 4 ? ' 명장이 칼을 건네며 손을 떨었다. "평생 다시는 이런 걸 못 만들 걸세."' : ''}`, 'big');
-  P.events.push(`${P.age}세에 명장 ${o.smith}에게서 「${it.n}」을 받았다`);
+  P.events.push(`${P.age}세에 명장 ${o.smith}에게서 ${J(`「${it.n}」`, '을를')} 받았다`);
 };
 // 떠돌이 상인: 진짜일 수도 가짜일 수도
 EV.peddler = function* (P) {
@@ -393,10 +393,10 @@ EV.thief = function* (P) {
   it.lost = true; it.lostY = P.year; it.taker = n.name; it.held = false; S('stolen');
   if (P.blade && P.blade.item === it.id) { P.blade = null; P.weapon = 0; }
   say(P, `깨어 보니 ${J(`「${it.n}」`, '이가')} 없었다. 창틀에 진흙 발자국 하나. ${J(n.name, '의')} 얼굴을 잊지 않기로 했다.`, 'ng');
-  P.events.push(`${P.age}세에 「${it.n}」을 도둑맞았다`);
+  P.events.push(`${P.age}세에 ${J(`「${it.n}」`, '을를')} 도둑맞았다`);
 };
 EV.retake = function* (P) {
-  const i = I(), it = (P.items || []).find(x => x.lost && !x.gone && !x.back), n = i.makeNpc(P, `「${it.n}」을 가진 자`, [0, 1]);
+  const i = I(), it = (P.items || []).find(x => x.lost && !x.gone && !x.back), n = i.makeNpc(P, `${J(`「${it.n}」`, '을를')} 가진 자`, [0, 1]);
   const ch = yield* ask(P, '되찾기', `${J(`「${it.n}」`, '이가')} ${pk(P, ['이웃 고을 전당포에 걸렸다는', '어느 흑도 두목의 허리에 차여 있다는', '경매에 나온다는'])} 소문을 들었다. 가져간 자는 ${it.taker || '모르는 사람'}이다.`,
     [['찾아가 되찾는다', '싸움'], ['값을 치르고 되산다', `${i.money(Math.round(it.val * 0.6))}`], ['잊는다', '']], P.realm >= 2 ? 0 : P.wealth >= it.val ? 1 : 2, n);
   if (ch === 2) { it.back = true; it.gone = true; say(P, '손을 떠난 물건은 손을 떠난 것이다. 마음에서 지웠다.', 'muted'); return; }
@@ -415,7 +415,7 @@ EV.heir = function* (P) {
   it.gone = true; it.heir = h.name; it.held = false; if (P.blade && P.blade.item === it.id) { P.blade = null; P.weapon = 0; }
   h.bond = Math.min(100, (h.bond || 0) + 15); h.relic = it.n; i.addAch(P, '물려준 보물'); S('handed');
   say(P, `${J(`「${it.n}」`, '을를')} ${J(h.name, '에게')} 건넸다. "${it.owners.length > 1 ? `나도 물려받은 것이다. ${it.owners[0].name}에서부터 내려왔다.` : '네가 더 잘 쓸 것이다.'}" ${J(h.name, '은는')} 두 손으로 받아 한참 고개를 들지 못했다.`, 'big');
-  P.events.push(`${P.age}세에 「${it.n}」을 ${h.name}에게 물려주었다`);
+  P.events.push(`${P.age}세에 ${J(`「${it.n}」`, '을를')} ${h.name}에게 물려주었다`);
 };
 // 옛 비급: 해독해 익힌다
 EV.decode = function* (P) {
@@ -425,7 +425,7 @@ EV.decode = function* (P) {
   if (!r.ok) { if (it.tries === 1) say(P, `${J(`「${it.n}」`, '을를')} 펼쳤다. 끊긴 문장 사이를 메우느라 밤을 새웠다. 아직 길이 보이지 않는다.`, 'muted'); return; }
   it.done = true; it.gone = true; S('decoded');
   say(P, `${J(`「${it.n}」`, '의')} 끊긴 구절이 마침내 이어졌다. 주석을 단 사람이 어디서 막혔는지까지 보였다.`, 'big');
-  i.giveArt(P, i.GRADES[Math.min(5, it.ag)], null, `${it.n}을 해독해 익혔다`);
+  i.giveArt(P, i.GRADES[Math.min(5, it.ag)], null, `${J(it.n, '을를')} 해독해 익혔다`);
 };
 // 영약 원료: 먹는다 / 단로에 맡긴다 / 판다
 EV.herb = function* (P) {
@@ -434,8 +434,8 @@ EV.herb = function* (P) {
     [['그대로 삼킨다', '기운이 크다. 몸이 못 받으면 탈이 난다'], ['연단사에게 맡겨 단약으로 빚는다', `${i.money(cost)}. 안전하다`], ['팔아 은자로 바꾼다', `${i.money(Math.round(it.val * 0.7))}`]], P.wealth >= cost * 2 ? 1 : 2);
   it.gone = true; S('herb' + ch);
   if (ch === 2) { P.wealth += Math.round(it.val * 0.7); say(P, `약재상이 눈을 빛내며 값을 쳐주었다.`, 'muted'); return; }
-  if (ch === 1) { if (P.wealth < cost) { it.gone = false; say(P, '맡길 돈이 모자랐다.', 'muted'); return; } P.wealth -= cost; i.givePill(P, it.pq, null, `${it.n}으로 빚은 단약`); return; }
-  if (i.check(P, '자질:근골', 55).ok) i.givePill(P, it.pq, null, `${it.n}을 그대로 삼켰다`);
+  if (ch === 1) { if (P.wealth < cost) { it.gone = false; say(P, '맡길 돈이 모자랐다.', 'muted'); return; } P.wealth -= cost; i.givePill(P, it.pq, null, `연단사가 ${J(it.n, '으로')} 빚은 단약을 먹었다.`); return; }
+  if (i.check(P, '자질:근골', 55).ok) i.givePill(P, it.pq, null, `${J(it.n, '을를')} 그대로 삼켰다.`);
   else { i.hurtMe(P, 2, { kind: '내상', why: `${it.n}의 기운을 받아 내지 못해` }); say(P, '삼키자마자 뱃속에서 불이 일었다. 기운이 길을 찾지 못하고 날뛰었다.', 'ng'); }
 };
 
@@ -464,7 +464,7 @@ TR.html = function (P, esc) {
   const act = new Set(active(P).map(x => x.n));
   const ic = { 병기: '劍', 유물: '甲', 암기: '針', 보물: '珠', 비급: '書', 영약재: '藥', 기물: '寶' };
   let h = `<div class="h5">보물 ${l.length}</div>`;
-  h += l.map(it => `<div class="it"><div class="ic">${ic[it.cat] || '寶'}</div><div><b>「${esc(it.n)}」</b><small>${esc(GRADE[it.g])} ${esc(it.sub)}${act.has(it.n) ? ' · 지님' : it.cat === '병기' || SUB[it.sub].slot ? ' · 짐 속' : ''} · 값 ${it.val.toLocaleString()}냥 · ${esc(it.from || '')}</small>${it.ab.length ? `<small>${it.ab.map(a => `<b>${esc(ABIL[a].n)}</b> ${esc(ABIL[a].d)}`).join(' / ')}</small>` : ''}<small>${esc([it.maker ? `${it.maker}${it.mat ? `가 ${it.mat}로` : '가'} 만들었다` : '', it.owners.filter(o => !o.me).map(o => `${o.name} — ${o.end}`).join(' · '), it.lore].filter(Boolean).join(' · '))}</small></div></div>`).join('');
+  h += l.map(it => `<div class="it"><div class="ic">${ic[it.cat] || '寶'}</div><div><b>「${esc(it.n)}」</b><small>${esc(GRADE[it.g])} ${esc(it.sub)}${act.has(it.n) ? ' · 지님' : it.cat === '병기' || SUB[it.sub].slot ? ' · 짐 속' : ''} · 값 ${it.val.toLocaleString()}냥 · ${esc(it.from || '')}</small>${it.ab.length ? `<small>${it.ab.map(a => `<b>${esc(ABIL[a].n)}</b> ${esc(ABIL[a].d)}`).join(' / ')}</small>` : ''}<small>${esc([it.maker ? `${it.mat ? `${J(it.maker, '이가')} ${J(it.mat, '으로')}` : J(it.maker, '이가')} 만들었다` : '', it.owners.filter(o => !o.me).map(o => `${o.name} — ${o.end}`).join(' · '), it.lore].filter(Boolean).join(' · '))}</small></div></div>`).join('');
   if (lost.length) h += `<div class="mut" style="font-size:12.5px;color:var(--red)">잃은 것: ${lost.map(x => `「${esc(x.n)}」(${esc(x.taker || '')})`).join(', ')}</div>`;
   return h;
 };
