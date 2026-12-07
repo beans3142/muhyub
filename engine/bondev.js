@@ -81,7 +81,9 @@ function voice(P, n) {
   else if (has(n, ['수하'])) pool = REL_VOICE.men[s];
   else if (has(n, ['스승'])) pool = REL_VOICE.master[s];
   else pool = VOICE[ageRel(P, n)][s];
-  const c = callMe(P, n) || (s >= 2 ? P.name : '');
+  // B11(2026-12-07): 손아래·수하가 부를 말이 없을 때 내 이름을 그대로 넣지 않는다(손위·연인·스승만 이름을 부른다)
+  const low = has(n, ['수하']) ? '나리' : !has(n, LOVE) && !has(n, ['마음에 둔 사람', '스승', '제자']) && ageRel(P, n) === 'down' ? '선배' : '';
+  const c = callMe(P, n) || (s >= 2 ? (low || P.name) : '');
   const l = pk(P, pool.filter(l => c || !l.includes('{c}')));
   return c ? l.replace(/\{c\}가/g, J(c, '이가')).replace(/\{c\}는/g, J(c, '은는')).replace(/\{c\}를/g, J(c, '을를')).replace(/\{c\}/g, c) : l;
 }
@@ -591,7 +593,14 @@ const TRAVEL = [
       { t: `동료의 솜씨에 맡긴다`, h: P => '', go: function* (P, c) { const f = forteOf(P, c); const T = { 의술: `${J(c.name, '이가')} 장터에 좌판을 펴고 침을 놓았다. 사흘 만에 노자가 넉넉해졌다.`, 말솜씨: `${J(c.name, '이가')} 상단 행수를 붙잡고 반 시진을 떠들더니 호위 일을 따 왔다.`, 눈치: `${J(c.name, '이가')} 노름판을 한참 구경하더니 속임수를 짚어 판주에게 입막음 값을 받아 왔다.`, 경공: `${J(c.name, '이가')} 급한 서신을 들고 하루 만에 이웃 고을을 다녀와 삯을 받아 왔다.`, 검: `${J(c.name, '이가')} 장터에서 칼춤을 추었다. 동전이 비처럼 쏟아졌다.`, 독: `${J(c.name, '이가')} 산에서 독사를 잡아 약재상에 넘겼다. 값이 꽤 나갔다.` }; say(P, T[f] + ' "이번엔 내가 먹여 살렸다. 기억해."', 'ok'); yield* fx(P, ['wealth+0.8', 'bond+5'], c); } },
     ] },
   { k: 'past', title: '동료의 지난날',
-    s: (P, c) => `객잔에 낯선 자들이 들이닥쳐 ${c.name}의 옛 이름을 불렀다. ${pk(P, ['"빚을 갚을 때가 됐지."', '"네가 버리고 간 사문이 너를 찾는다."', '"그날 밤 일을 잊었느냐."'])} ${J(c.name, '이가')} 처음 보는 얼굴로 굳었다. "…미안. 말 못 한 게 있어."`,
+    // B9(2026-12-07): 그 사람에게 이미 숨은 사정(secret)이 있으면 그 사정을 들이민다. 없으면 고른 사정을 secret으로 남겨 뒤의 카드·사건과 맞춘다
+    s: (P, c) => {
+      const sec = c.secret && c.secret.t;
+      if (sec) return `객잔에 낯선 자들이 들이닥쳐 ${c.name}의 옛 이름을 불렀다. "네가 숨겨 온 일을 우리가 모를 줄 알았느냐." 놈들이 늘어놓는 말을 듣고서야 알았다. ${sec} ${J(c.name, '이가')} 처음 보는 얼굴로 굳었다. "…미안. 말 못 한 게 있어."`;
+      const k = pk(P, [['"빚을 갚을 때가 됐지."', '빚', '노름빚을 지고 고향을 떴다. 빚쟁이들이 아직 찾고 있다.'], ['"네가 버리고 간 사문이 너를 찾는다."', '버린 사문', '사문을 버리고 도망쳤다. 사문에서는 아직 배신자로 부른다.'], ['"그날 밤 일을 잊었느냐."', '그날 밤', '어느 밤 사람을 다치게 하고 달아났다. 그 집안이 아직 원한을 품고 있다.']]);
+      c.secret = { k: k[1], t: k[2] };
+      return `객잔에 낯선 자들이 들이닥쳐 ${c.name}의 옛 이름을 불렀다. ${k[0]} ${J(c.name, '이가')} 처음 보는 얼굴로 굳었다. "…미안. 말 못 한 게 있어."`;
+    },
     o: [
       { t: '말없이 동료 옆에 선다', h: '싸움', go: function* (P, c) { const i = I(), f = i.makeNpc(P, `${J(c.name, '을를')} 쫓아온 자`, [0, 1], { martial: true }); f.men = 2 + Math.floor(P.R() * 5); const r = yield* i.fightAsk(P, f, '동료의 지난날', { why: `${c.name}의 지난날` }); if (!P.alive) return; say(P, r && r.win ? `놈들이 물러갔다. ${J(c.name, '이가')} 밤새 지난날을 털어놓았다. 나는 끝까지 들었다. 묻지 않은 것까지 말해 주었다.` : `둘 다 피를 흘렸지만 놈들도 다시는 오지 않겠다며 물러갔다. ${J(c.name, '이가')} 내 상처를 싸매며 울었다.`, r && r.win ? 'ok' : 'ng'); c.know = Math.min(5, (c.know || 1) + 2); if (c.secret) c.secret.shown = true; yield* fx(P, ['bond+18'], c); } },
       { t: '사연부터 듣고 갚을 길을 찾는다', h: '언변', go: function* (P, c) { if (ok(P, '언변', 50)) { say(P, `놈들과 동료 사이에 앉아 사연을 들었다. 빚은 돈으로, 원한은 사과로 풀 수 있는 것이었다. ${J(c.name, '이가')} 무릎을 꿇었고, 놈들은 돈을 받고 돌아갔다. 그 돈은 내가 냈다.`, 'ok'); P.wealth = Math.max(0, P.wealth - cost(P, 0.5)); c.know = Math.min(5, (c.know || 1) + 2); yield* fx(P, ['bond+15', 'align+2'], c); } else { say(P, '말이 꼬였다. 결국 칼을 뽑았고, 겨우 몸을 뺐다. 둘 다 객잔에서 쫓겨났다.', 'ng'); yield* fx(P, ['bond+6', 'hurt:경상'], c); } } },

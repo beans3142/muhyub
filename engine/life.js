@@ -1955,7 +1955,7 @@ function sagaStart(P) {
   S.rel = (k, rel) => !!(storyPerson(P, k) && storyPerson(P, k).rels.includes(rel));
   for (const [key, c] of Object.entries(def.cast)) {
     const sex = c.opposite ? (P.sex === 'm' ? 'f' : 'm') : c.sex;
-    const n = makeNpc(P, c.role, [0, 0], { band: c.band, sex });
+    const n = makeNpc(P, typeof c.role === 'function' ? c.role(sex) : c.role, [0, 0], { band: c.band, sex }); // 역할말이 성별을 따르는 배역(연등, B14)
     n.age = c.mirror || c.follow ? 0 : c.peer ? Math.max(0, P.age + Math.floor(P.R() * 3) - 1) : 25 + Math.floor(P.R() * 20); // 또래(등불 장수의 딸, 개울가 동무)는 내 나이 언저리(2026-12-04 QA: 열여덟 살 주인공의 소꿉 벗이 예순넷) n.saga = true; n.sagaKey = key; n.home = P.home;
     const fs = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.id === c.fac || (c.fac === 'righteous' ? f.t === '정' : c.fac === 'dark' ? f.t === '사' : c.fac === 'demon' ? f.lad === 'demon' : c.fac === 'clan' ? f.lad === 'clan' : false)));
     if (fs.length) { const f = pk(P, fs); n.fid = f.id; n.org = f.n; }
@@ -4684,9 +4684,9 @@ function* tourney(P, kind) {
     if (!r.win) break; w++;
   }
   // 상금 눈금은 생업 한 해 벌이(data/careers.js income: 견습 5~12, 숙련 35, 이름난 장인 150, 큰 상단 1000)에 맞춘다
-  const PRIZE = { 고을: 30, 지역: 300, 용봉: 2000, 천하: 20000 };
-  const PURSE = { 고을: ['고을 유지들이 추렴한', '솜씨 좋은 장인의 한 해 벌이쯤 된다'], 지역: ['성의 큰 상단들이 내건', '이름난 장인이 두 해를 벌어야 모을 돈이다'], 용봉: ['무림맹이 내건', '큰 상단 행수의 두 해 벌이다'], 천하: ['천하 문파들이 모은', '작은 고을 하나가 한 해 동안 내는 세금만 하다'] }[kind] || ['', ''];
-  if (w >= rounds) { say(P, `<b>${T.n}</b>에서 우승했다! ${PURSE[0]} 상금 ${money(PRIZE[kind] || 50)}. ${PURSE[1]}. 사방에서 예물이 따로 들어왔다.`, 'big'); P.wealth += (PRIZE[kind] || 50) * 2; addFame(P, T.fameWin); P.flags.bigWin = true; P.events.push(`${P.age}세에 ${T.n}에서 우승했다`); addAch(P, T.n + ' 우승'); if (kind === '천하') P.flags.tianxiaWin = true; }
+  const PRIZE = { 고을: 30, 지역: 300, 용봉: 1500, 천하: 6000 }; // 2026-12-07: 천하 2만(예물까지 4만)이면 우승 하나로 「부자」(만 냥)가 되었다. 상금·예물을 합쳐 만 냥 아래
+  const PURSE = { 고을: ['고을 유지들이 추렴한', '솜씨 좋은 장인의 한 해 벌이쯤 된다'], 지역: ['성의 큰 상단들이 내건', '이름난 장인이 두 해를 벌어야 모을 돈이다'], 용봉: ['무림맹이 내건', '큰 상단 행수의 한 해 벌이가 넘는다'], 천하: ['천하 문파들이 모은', '작은 고을 하나가 한 해 동안 내는 세금만 하다'] }[kind] || ['', ''];
+  if (w >= rounds) { say(P, `<b>${T.n}</b>에서 우승했다! ${PURSE[0]} 상금 ${money(PRIZE[kind] || 50)}. ${PURSE[1]}. 사방에서 예물이 따로 들어왔다.`, 'big'); P.wealth += Math.round((PRIZE[kind] || 50) * 1.5); addFame(P, T.fameWin); P.flags.bigWin = true; P.events.push(`${P.age}세에 ${T.n}에서 우승했다`); addAch(P, T.n + ' 우승'); if (kind === '천하') { P.flags.tianxiaWin = true; P.flags.cupWin = true; } }
   else if (w >= rounds - 1) { say(P, `${T.n}에서 입상했다. ${PURSE[0]} 상금에서 ${money(Math.round((PRIZE[kind] || 50) / 4))}을 받았다.`, 'big'); P.wealth += Math.round((PRIZE[kind] || 50) / 4); addFame(P, T.fameIn); addAch(P, T.n + ' 입상'); }
   P.trigger = Math.max(P.trigger, 1);
 }
@@ -4996,7 +4996,7 @@ function economyYear(P, cnt) {
   if (!m && !P.career && P.realm >= 1 && P.realm <= 3 && P.age >= 16) gain((3 + P.realm * 5) * (0.5 + P.R()), '품팔이·호위 잡일');
   // 24단계: 이름값. 높은 경지·큰 이름에는 가르침을 청하는 사례, 세가·상단의 예물, 일을 맡기는 값이 따른다(절정 수십 냥 → 현경 수천~만 냥)
   { const fs = Math.max(stageOf(P.fame), Math.floor(stageOf(P.infamy) * 0.7)), byRealm = [0, 0, 0, 5, 40, 250, 1500, 8000, 40000][P.realm] || 0, byFame = [0, 5, 40, 300, 2000][fs] || 0;
-    const v = Math.max(byRealm, byFame) * (0.6 + 0.25 * fs) * (P.flags.tianxiaWin ? 2 : 1) * (P.flags.hidden ? 0.2 : 1);
+    const v = Math.max(byRealm, byFame) * (0.5 + 0.15 * fs) * (P.flags.champWin ? 2 : 1) /* 2026-12-07 부자 조정: 이름값 배수 0.6+0.25×단계 → 0.5+0.15×단계, 대회 우승은 두 배에서 뺌 */ * (P.flags.hidden ? 0.2 : 1);
     if (v >= 1 && P.age >= 18) gain(v * (0.7 + P.R() * 0.6), P.flags.hidden ? '숨어 사는 와중에도 찾아온 이들의 사례' : stageOf(P.infamy) > stageOf(P.fame) ? '이름을 두려워하는 이들이 바친 것' : '이름을 듣고 찾아온 이들의 예물과 사례'); }
   const pupils = P.bonds.filter(b => b.alive && b.rels.includes('제자') && !(m && f && b.org === f.n));
   if (pupils.length) gain(pupils.length * (2 + stageOf(P.fame) * 4), `제자 ${pupils.length}명의 사례`);
@@ -7169,18 +7169,19 @@ function* threatYear(P) {
 
 // ---------- 투자(9-49): 돈을 맡기면 몇 해 뒤 불어나거나 날아간다 ----------
 const INVEST = [
-  { n: '서역 대상단에 돈을 댄다', yrs: [2, 4], risk: 0.35, mul: [2, 3.5], war: 1 },
-  { n: '표국 지분을 산다', yrs: [2, 3], risk: 0.2, mul: [1.4, 2], bandit: 1 },
-  { n: '객잔을 하나 사들인다', yrs: [3, 5], risk: 0.15, mul: [1.4, 2.2] },
-  { n: '광산에 돈을 묻는다', yrs: [3, 6], risk: 0.45, mul: [2.5, 5] },
-  { n: '염전 지분을 산다', yrs: [2, 4], risk: 0.25, mul: [1.6, 2.6], official: 1 },
+  // 2026-12-07 부자 업적 9.4% → 목표 2~6%(p12 8장): 기대 배수가 1.2~2배라 맡길수록 불어났다. 위험을 빼고 1.1~1.4배로 낮췄다(전장 이자 연 8~10%가 기준)
+  { n: '서역 대상단에 돈을 댄다', yrs: [2, 4], risk: 0.35, mul: [1.5, 2.6], war: 1 },
+  { n: '표국 지분을 산다', yrs: [2, 3], risk: 0.2, mul: [1.15, 1.6], bandit: 1 },
+  { n: '객잔을 하나 사들인다', yrs: [3, 5], risk: 0.15, mul: [1.2, 1.6] },
+  { n: '광산에 돈을 묻는다', yrs: [3, 6], risk: 0.45, mul: [1.8, 3.4] },
+  { n: '염전 지분을 산다', yrs: [2, 4], risk: 0.25, mul: [1.3, 2], official: 1 },
   { n: '전장에 돈을 맡겨 이자를 받는다', yrs: [3, 3], risk: 0.06, mul: [1.25, 1.35] },
-  { n: '조선소에 배 한 척 값을 댄다', yrs: [2, 4], risk: 0.3, mul: [1.8, 3] },
+  { n: '조선소에 배 한 척 값을 댄다', yrs: [2, 4], risk: 0.3, mul: [1.4, 2.3] },
 ];
 function investOffers(P) {
   if (P.age < 18 || P.wealth < 200 || (P.invests || []).length >= 2 || P.year - (P.investY || -9) < 4 || P.R() < 0.75) return [];
   const friend = relPeople(P, ['벗', '의형제']).find(b => b.bond >= 40 && P.R() < 0.4);
-  const x = friend ? { n: `${friend.name}의 장사에 돈을 댄다`, yrs: [2, 4], risk: 0.3, mul: [1.6, 2.8], friend } : pk(P, INVEST);
+  const x = friend ? { n: `${friend.name}의 장사에 돈을 댄다`, yrs: [2, 4], risk: 0.3, mul: [1.3, 2.2], friend } : pk(P, INVEST);
   const amt = Math.round(P.wealth * (0.2 + P.R() * 0.3) / 10) * 10;
   return [{ n: x.n, hint: `${money(amt)}, ${x.yrs[0]}~${x.yrs[1]}년. 잘되면 ${x.mul[0]}~${x.mul[1]}배, 망하면 날린다`, go: function* () {
     P.investY = P.year; P.wealth -= amt;
@@ -7897,35 +7898,40 @@ function endingRows(P) {
     ['천품', '생사경', P.peak >= 8],
     ['천품', '무림일통의 맹주', P.flags.unified === '무림일통'],
     ['천품', '천하를 발아래 둔 자', P.flags.unified === '천하패업'],
-    ['천품', '천하제일 전설', P.peak >= 7 && P.flags.tianxiaWin],
-    ['천품', '우화등선', P.causeKind === 'ascend' || (P.peak >= 7 && P.enl >= 5 && P.age >= 90 && P.causeKind === 'age')],
-    ['천품', '현경의 경지', P.peak >= 7],
-    ['극품', '천하제일인', P.flags.tianxiaWin],
+    // 2026-12-07 등급 문턱 조정(docs/검산-기록-2026-12-07.md 11장): 목표 천품 0.01%·극품 0.1%·상품 1~3%·중품 10% 안팎.
+    // 경지 하나로 등급을 주지 않는다. 천품·극품은 경지와 「천하가 아는 일」(천하제일인 결투 승·세력 정점)이 함께 있어야 한다.
+    // 천하제일 비무대회 우승(cupWin)은 천하제일인을 꺾은 것(champWin)과 다르다: 대회 우승은 중품의 한 줄.
+    ['천품', '우화등선', P.causeKind === 'ascend'],
+    ['극품', '천하제일 전설', P.peak >= 7 && P.flags.champWin],
     ['극품', '마도천하', f && (f.t === '마' || f.t === '사') && P.infamyMax >= 5e6],
     ['극품', '무림지존', f && f.t === '정' && f.prestige >= 3 && P.fameMax >= 5e6],
-    ['극품', '개파조사', P.force && P.force.kind === '문파' && P.force.men >= 300 && P.fameMax >= 5e5],
-    ['극품', '탈마(脫魔)', !!P.flags.talma], // 마기의 고삐를 잡은 마도의 고수(engine/madness.js)
-    ['극품', '무명의 절대고수', P.peak >= 6 && P.fameMax < 1000],
-    ['극품', '화경의 고수', P.peak >= 6],
+    ['극품', '개파조사', P.force && P.force.kind === '문파' && P.force.men >= 1000 && P.fameMax >= 5e6],
     ...careers.filter(c => careerFrame(c).rungs === 6).map(c => ['극품', c.lad[5], rungTop(c.id) >= 5]),
     ['극품', '재상', rungTop('scholar') >= 6],
     ...(f ? [[f.prestige >= 3 ? '극품' : f.prestige >= 2 ? '상품' : '중품', `${f.n}의 ${LEADER_END[f.lad] || '수장'}`, true]] : []),
-    ['상품', '일대종사', P.peak >= 4 && P.bonds.filter(b => b.rels.includes('제자') && b.realm >= 3).length >= 2],
+    ['상품', '현경의 경지', P.peak >= 7],
+    ['상품', '천하제일인', !!P.flags.champWin],
+    ['상품', '탈마(脫魔)', !!P.flags.talma], // 마기의 고삐를 잡은 마도의 고수(engine/madness.js)
+    ['상품', '무명의 절대고수', P.peak >= 6 && P.fameMax < 1000],
+    ['상품', '화경의 고수', P.peak >= 6],
+    ['상품', '문파를 연 자', P.force && P.force.kind === '문파' && P.force.men >= 300 && P.fameMax >= 5e5],
     ['상품', '세력의 주인', P.force && P.force.men >= 300 && P.fameMax >= 5e4],
-    ['상품', '무공의 창시자', (P.created || []).length && P.peak >= 4 && P.arts.some(a => a.def.f === 'own' && gIdx(a.def.g) >= 3)],
-    ['상품', '초절정 고수', P.peak >= 5],
-    ['상품', '명진강호', P.fameMax >= 5e5],
     ['상품', '광마(狂魔)', !!P.flags.gwangma && P.infamyMax >= 5e4], // 이지를 잃고 두 번 넘게 날뛰었거나 돌아오지 못한 자(engine/madness.js)
-    ['상품', '대마두', P.infamyMax >= 5e5],
     ['상품', '대협', P.flags.daehyup && !P.flags.unmasked],
-    ['상품', '무림공적', !!P.flags.gongjeok],
-    ['상품', '협객', (P.deeds.협행 || 0) >= 10 && P.fameMax >= 5e4],
-    ['상품', '명검의 주인', P.weapon >= 3],
-    ['상품', '다정한 영웅', ((P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2) && P.fameMax >= 5e4], // 정실·측실·정인 셋 넘게 함께한 이름난 사람(engine/looks.js LK.harem, design.md 하렘 엔딩)
-    ['중품', '천하를 누빈 자', P.regions.size >= 15],
     ...careers.filter(c => careerFrame(c).rungs === 6).map(c => ['상품', c.lad[4], rungTop(c.id) >= 4]),
     ...careers.filter(c => careerFrame(c).rungs === 5).map(c => ['상품', c.lad[4], rungTop(c.id) >= 4]),
     ['상품', '진사', rungTop('scholar') >= 5],
+    ['중품', '일대종사', P.peak >= 5 && P.bonds.filter(b => b.rels.includes('제자') && b.realm >= 4).length >= 2],
+    ['중품', '천하제일 비무대회의 우승자', !!P.flags.cupWin || (!!P.flags.tianxiaWin && !P.flags.champWin)],
+    ['중품', '무공의 창시자', (P.created || []).length && P.peak >= 4 && P.arts.some(a => a.def.f === 'own' && gIdx(a.def.g) >= 3)],
+    ['중품', '초절정 고수', P.peak >= 5],
+    ['중품', '명진강호', P.fameMax >= 5e5],
+    ['중품', '대마두', P.infamyMax >= 5e5],
+    ['중품', '무림공적', !!P.flags.gongjeok],
+    ['중품', '협객', (P.deeds.협행 || 0) >= 10 && P.fameMax >= 5e4],
+    ['중품', '명검의 주인', P.weapon >= 3],
+    ['중품', '다정한 영웅', ((P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2) && P.fameMax >= 5e4], // 정실·측실·정인 셋 넘게 함께한 이름난 사람(engine/looks.js)
+    ['중품', '천하를 누빈 자', P.regions.size >= 15],
     ['중품', '가면을 쓴 대협', !P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
     ['중품', '가면이 벗겨진 자', !!P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
     ['중품', '정 많은 일생', (P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2],

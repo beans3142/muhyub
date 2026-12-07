@@ -323,7 +323,7 @@ function* fightBeast(P, S) {
   }
   // 이겼다: 윤리 선택
   const opts = [['숨을 끊고 얻는다', `${sp.gives.map(g => g[0]).filter(x => !/영약/.test(x)).slice(0, 3).join('·')}을 얻는다${S.promise ? '. 지키던 이와의 약속을 어긴다' : ''}`, 'kill']];
-  if (sp.tame && !(P.pal && P.pal.alive)) opts.push(['기운이 꺾인 틈에 길들인다', hint(P, '성품', 72 - sp.bond / 2 - S.bondK, '데리고 다닐 수 있다'), 'tame']);
+  if (sp.tame && !(P.pal && P.pal.alive)) opts.push(['기운이 꺾인 틈에 길들인다', hint(P, '성품', 62 - sp.bond / 2 - S.bondK, '데리고 다닐 수 있다'), 'tame']);
   opts.push(['놓아준다', '아무것도 얻지 못하지만 산에 빚을 남긴다', 'free']);
   const k = yield* ask(P, `쓰러진 ${sp.s}`, `${i.J(sp.s, '이가')} 거친 숨을 몰아쉬며 나를 본다. ${pk(P, ['눈빛이 사람 같다.', '더 덤빌 힘은 없어 보인다.', '피가 흙을 적신다.'])}`, opts.map(o => [o[0], o[1]]), 'big');
   const o = opts[k]; S.path.push('e:' + o[2]); S_('face', o[2]);
@@ -332,18 +332,18 @@ function* fightBeast(P, S) {
     if (S.promise && S.guardN) { S.guardN.bond = (S.guardN.bond || 0) - 40; S.guardN.rels = (S.guardN.rels || []).concat(['원수']); say(P, `산을 내려오는 길, 등 뒤에서 ${(S.guardN.name) + '의'} 목소리가 바람에 실려 왔다. "약속을 어겼구나."`.replace(/의$/, '의'), 'ng'); if (S.guardN.fid) i.repAdd(P, S.guardN.fid, -10); }
     if (S.trespass && S.c.f) { const f = (G.FACTIONS || []).find(x => x.n === S.c.f); if (f) i.repAdd(P, f.id, -6); }
     for (const g of gainsOf(P, sp, R(P) < 0.4 ? 2 : 1)) { yield* useGain(P, S, g); if (!P.alive) return { end: '죽음' }; }
-    if (sp.cub && !(P.pal && P.pal.alive) && R(P) < 0.45) yield* cubScene(P, S, true);
+    if (sp.cub && !(P.pal && P.pal.alive) && R(P) < 0.6) yield* cubScene(P, S, true);
     return { got: true, end: '획득' };
   }
   if (o[2] === 'tame') {
-    const r = ck(P, '성품', 72 - sp.bond / 2 - S.bondK, '영물 길들이기 짐승');
+    const r = ck(P, '성품', 62 - sp.bond / 2 - S.bondK, '영물 길들이기 짐승');
     if (r.ok) { makePal(P, sp, false, '길들임'); say(P, `손을 내밀었다. ${i.J(sp.s, '이가')} 한참을 망설이다 이마를 내 손바닥에 댔다. 그날부터 ${i.J(P.pal.nick, '이가')} 내 뒤를 따랐다.`, 'big'); P.align = Math.min(100, P.align + 2); return { got: true, end: '길들임' }; }
     say(P, `손을 뻗자 ${i.J(sp.s, '이가')} 마지막 힘으로 몸을 비틀어 달아났다.`, 'ng'); return { end: '놓침' };
   }
   say(P, fill(P, sp.free, S.c), 'ok'); P.align = Math.min(100, P.align + 3); S_('freed');
   (P.flags.bFreed = P.flags.bFreed || []).push({ sp: sp.id, y: P.year, done: false });
   if (S.guardN) { S.guardN.bond = (S.guardN.bond || 0) + 20; }
-  if (sp.cub && !(P.pal && P.pal.alive) && R(P) < 0.2) yield* cubScene(P, S, false);
+  if (sp.cub && !(P.pal && P.pal.alive) && R(P) < 0.35) yield* cubScene(P, S, false);
   return { got: true, end: '놓아줌' };
 }
 function* cubScene(P, S, killed) {
@@ -656,7 +656,7 @@ function* finish(P, T) {
     if (T.hire) { say(P, `${i.J(T.hire.f.n, '이가')} 「${T.prize.n}」을 차지했다. 약속한 삯 백 냥에 공의 몫이 더해졌다.`.replace(/」을/, `」${i.J(T.prize.n, '을를').slice(-1)}`), 'ok'); P.wealth += 160; i.repAdd(P, T.hire.f.id, 12); worldFx(P, T.hire.f, all); i.addFame(P, 150); return; }
     if (T.govAlly) say(P, '셋에 둘은 관부에 바쳤다. 군관이 공을 장계에 올렸다.', 'muted');
     if (T.mode === 'member') { const f = i.facDef(P.member.fid); P.merit = (P.merit || 0) + (T.front ? 40 : 20); i.repAdd(P, f.id, 10); say(P, `${i.J(f.n, '이가')} 「${T.prize.n}」을 거두었다. 원정대가 돌아가자 장문인이 산문 앞까지 나와 맞았다. ${T.front ? '앞장선 공으로 몫을 내려 받았다.' : '내 몫으로 작은 상이 내려졌다.'}`.replace(/」을/, `」${i.J(T.prize.n, '을를').slice(-1)}`), 'big'); if (P.world && P.world.F && P.world.F[f.id]) { P.world.F[f.id].pow *= 1.05; P.world.F[f.id].fame = (P.world.F[f.id].fame || 0) + 5; } for (const x of all) if (P.world && P.world.F && P.world.F[x.id]) P.world.F[x.id].pow *= 0.985; i.addFame(P, T.front ? 300 : 120); yield* prizeGain(P, T, T.front ? 0.6 : 0.3); }
-    else { say(P, `「${T.prize.n}」이 내 손에 들었다. ${T.mode === 'head' ? `${i.J((i.commandOf(P) || {}).name || '우리', '의')} 깃발이 산마루에 꽂혔다.`.replace(/의 깃발/, '의 깃발') : '세력들 틈에서 혼자 건져 낸 것이다. 강호가 내 이름을 다시 물었다.'}`.replace(/」이/, `」${i.J(T.prize.n, '이가').slice(-1)}`), 'big'); i.addFame(P, T.mode === 'head' ? 500 : 400); for (const x of T.foes) i.repAdd(P, x.f.id, -4); if (T.mode === 'head' && P.force) { P.force.fame = (P.force.fame || 0) + 10; } worldFx(P, null, all); yield* prizeGain(P, T, T.govAlly ? 0.4 : 1); }
+    else { say(P, `「${T.prize.n}」이 내 손에 들었다. ${T.mode === 'head' ? `${(i.commandOf(P) || {}).name || '우리'}의 깃발이 산마루에 꽂혔다.` : '세력들 틈에서 혼자 건져 낸 것이다. 강호가 내 이름을 다시 물었다.'}`.replace(/」이/, `」${i.J(T.prize.n, '이가').slice(-1)}`), 'big'); i.addFame(P, T.mode === 'head' ? 500 : 400); for (const x of T.foes) i.repAdd(P, x.f.id, -4); if (T.mode === 'head' && P.force) { P.force.fame = (P.force.fame || 0) + 10; } worldFx(P, null, all); yield* prizeGain(P, T, T.govAlly ? 0.4 : 1); }
     i.addAch(P, '쟁탈의 승자'); P.events.push(`${P.age}세에 ${T.c.p}의 「${T.prize.n}」 쟁탈에서 이겼다`); return;
   }
   // 남이 차지
