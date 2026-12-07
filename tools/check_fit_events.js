@@ -18,7 +18,7 @@ const RE_JUNG = reOf(facNames('정').concat(['무림맹', '정파'])), RE_EVIL =
 // 남이 나를 데려가려는 말(내가 남을 들이는 말은 빼고 본다)
 const RECRUIT = /객경으로 모시|객경 초빙|영입 제안|모시겠다|모셔 가|입문 시험|문하에 들|말단부터|제자로 받아 주|우리와 뜻을 함께|들어오지 않겠|식객으로|용병으로 들|사람이 되어 달|가입을 권/;
 // 2026-12-07 검산: 남이 보낸 심부름꾼(부고·서찰을 든 사람), 내가 보낸 심부름, 남의 심부름 이야기는 잔일이 아니다(정규식 오탐 정리)
-const LOWJOB = /(?<!하던 아이 |아이 |아는 사람 )심부름(?!하던|꾼| 보낸|을 보낸|을 보내)|품삯|일꾼을 구|짐을 나를|허드렛일/;
+const LOWJOB = /(?<!하던 아이 |아이 |아는 사람 )심부름(?!하던|꾼| 보낸| 온|을 보낸|을 보내)|품삯|일꾼을 구|짐을 나를|허드렛일/;
 const WED = /혼담|정략혼|중매|혼처|선을 보|데릴사위|사위로 삼|며느리로/;
 const ARRANGE = {
   문주: P => { I.join(P, JUNG.id, '', I.ladderOf(JUNG).length - 1); P.flags.leader = JUNG.id; P.fame = 3e6; P.align = 50; },
@@ -59,6 +59,7 @@ for (const [st, fn] of Object.entries(ARRANGE)) {
           asks++;
           const txt = [v.ask, v.text || '', ...v.options.map(o => o[0] + ' ' + (o[1] || ''))].join(' / ').replace(/<[^>]+>/g, '');
           for (const [name, when, bad] of RULES) {
+            if (v.ask === '이번 달 할 일') continue; // 내가 고르는 한 달 행동 목록(맹약을 청한다 등)은 남이 내게 오는 일이 아니다(2026-12-07)
             if (!when(P) || !bad(txt, v)) continue;
             const key = name + ' | ' + (cur && v.ask && txt.includes(v.ask) ? cur : '') + ' | ' + v.ask;
             hit[key] = (hit[key] || 0) + 1;

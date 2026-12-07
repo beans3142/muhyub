@@ -117,7 +117,7 @@ function* gateScene(P, b) {
   let intro;
   const nat = i.pk(P, NATURE);
   if (c === '폐관') intro = `문을 걸어 잠근 지 ${Math.max(1, P.closedYears || 1)}년째다. 밥은 하루 한 번 문 아래 구멍으로 들어온다. ${W.t} 오늘 밤, 그 막힌 자리가 손에 잡힐 듯했다.`;
-  else if (c === '죽음') intro = `상처가 깊어 몇 날을 누워 있었다. 숨이 가늘어질 때마다 단전의 기운이 저절로 돌았다. 죽음의 문턱에서 보니, ${W.n}이 이상하게 쉬워 보였다.`;
+  else if (c === '죽음') intro = `상처가 깊어 몇 날을 누워 있었다. 숨이 가늘어질 때마다 단전의 기운이 저절로 돌았다. 죽음의 문턱에서 보니, ${LIFE._in.J(W.n, '이가')} 이상하게 쉬워 보였다.`;
   else if (c === '싸움') { const f = foeName(P); intro = `${f ? `올해 ${f}${pj(f, '과와')} 목숨을 걸고 싸웠다.` : '올해 목숨을 걸고 싸운 일이 있었다.'} 그날 칼끝에서 무언가가 열릴 뻔했다. ${W.t} 그런데 그 감각이 아직 손바닥에 남아 있다.`; }
   else if (c === '스승') intro = `${P.teacher.name}${pj(P.teacher.name, '이가')} 내 수련을 한참 보다가 한마디 했다. ${i.pk(P, MASTER_WORD)} ${W.t} 그 말이 며칠째 머리를 떠나지 않았다.`;
   else intro = `${nat[1]} ${W.t} 그런데 오늘은 그 문이 조금 열려 있는 것 같았다.`;
@@ -211,7 +211,7 @@ function* dirScene(P) {
   const k = ['정', '기', '신'][ch] || '신';
   const changed = again && k !== P.flags.trainDir;
   P.flags.trainDir = k; P.flags.trainDirR = P.realm;
-  i.say(P, `${lead} — ${DIR[k][0]}. ${changed ? '닦던 결을 바꾸었다. 처음 몇 해는 손에 익지 않을 것이다.' : { 정: '새벽마다 젖은 모래 자루를 쳤다.', 기: '해 뜨기 전 두 시진을 가부좌로 보냈다.', 신: '같은 초식을 긋되, 칼끝이 아니라 그 뜻을 보았다.' }[k]}`, 'path');
+  i.say(P, `${lead} ${DIR[k][0].split(' — ')[0]}부터 닦기로 했다. ${changed ? '닦던 결을 바꾸었다. 처음 몇 해는 손에 익지 않을 것이다.' : { 정: '새벽마다 젖은 모래 자루를 쳤다.', 기: '해 뜨기 전 두 시진을 가부좌로 보냈다.', 신: '같은 초식을 긋되, 칼끝이 아니라 그 뜻을 보았다.' }[k]}`, 'path');
   // 묘리
   const cur = m ? LIFE.styleOf(m.def) : null;
   const mopts = ['쾌', '강', '유', '변'].map(x => [MY[x][0], MY[x][1] + (x === cur ? ` · 「${m.def.n}」의 결` : ''), 'fore']);
@@ -266,7 +266,7 @@ function temperYear(P) {
 function* temperScene(P, a) {
   const i = I(), nm = a.def.n, gi = i.gIdx(a.def.g), ng = Math.min(3, gi + 1), f = P.member && i.facDef(P.member.fid);
   tally('temperScene');
-  const text = `「${nm}」${pj(nm, '은는')} ${i.GRADES[gi]} 무공이다. 저잣거리 책방에서도 구하는 흔한 것이다. 그런데 몇 해를 칼부림 속에서 쓰다 보니, 남은 초식은 책의 절반이고 그 절반도 모양이 다 바뀌었다. 이걸 아직도 「${nm}」이라 불러야 할까.`;
+  const text = `「${nm}」${pj(nm, '은는')} ${i.GRADES[gi]} 무공이다. 저잣거리 책방에서도 구하는 흔한 것이다. 그런데 몇 해를 칼부림 속에서 쓰다 보니, 남은 초식은 책의 절반이고 그 절반도 모양이 다 바뀌었다. 이걸 아직도 ${LIFE._in.J('「' + nm + '」', '이라')} 불러야 할까.`;
   const opts = [['새 이름을 붙인다', `내 무공이 된다. ${i.GRADES[ng]}의 격을 갖추지만 다시 손에 익혀야 한다`, 'fore'], ['원래 이름을 그대로 둔다', '다듬은 손속은 그대로 남는다', 'fore']];
   if (f) opts.push([`${f.n}의 어른께 보인다`, '사문의 이름으로 남는다. 공을 인정받는다', 'fore']);
   const ch = yield { ask: '다듬어진 무공', text, options: opts };

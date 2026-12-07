@@ -271,7 +271,7 @@ function inherit(P, t, n, how) {
   t.prev.push({ name: n.name, y: P.year, how: how === '생사결' ? '죽음' : '패배' }); t.holder = 'P'; t.since = P.year; t.refused = 0;
   t.rival = (how !== '생사결' && n.alive !== false) ? n : null;
   if (t.rival) { t.rival.epithet = null; t.rival.exTitle = t.t; }
-  const e = add(P, { n: t.t, side: 'all', from: '계승', who: n.name, fame: t.grand ? 62 : 38, why: `「${t.t}」 ${J(n.name, '을를')} ${how}로 꺾고 이어받았다`, title: t.key, ph: 'title' },
+  const e = add(P, { n: t.t, side: 'all', from: '계승', who: n.name, fame: t.grand ? 62 : 38, why: `「${t.t}」 ${J(n.name, '을를')} ${LIFE._in.J(how, '으로')} 꺾고 이어받았다`, title: t.key, ph: 'title' },
     { replace: false, line: `${J(n.name, '이가')} 무릎을 꿇었다${how === '생사결' ? '. 다시 일어나지 못했다' : ''}. 그날로 ${RA(t.t)}는 이름이 내게로 넘어왔다. ${t.grand ? '천하에 ' + J('「' + t.t + '」', '은는') + ' 한 사람뿐이다.' : `${t.region || ''}에서 ${t.k[0] === '검' ? '칼' : '손'}을 쓰는 사람들은 이제 내 이름부터 꺼낸다.`}` });
   if (!e) { const old = list(P).find(x => x.n === t.t); if (old) { old.lost = null; old.gone = null; old.fame = Math.max(old.fame, t.grand ? 55 : 32); sync(P); } }
   if (LIFE.V && LIFE.V.addTitle) LIFE.V.addTitle(P, t.t, null, { event: true });

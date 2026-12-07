@@ -165,7 +165,7 @@ RC.offers = function (P) {
     const k = pk(P, ks);
     out.push({ n: `${KINDS[k].role}의 소문을 듣고 찾아간다`, hint: `${KINDS[k].posts.map(x => POST_T[x]).join('·')}로 앉힐 만한 사람이라 한다`, go: function* () { R.lastOffer = P.year; yield* recruit(P, k); } });
     // 빼 오기: 다른 세력의 인재
-    if (C && P.R() < 0.35) { const fl = (G.FACTIONS || []).filter(f => i.factionAlive(P, f.id) && f.t !== '관' && !(P.member && P.member.fid === f.id) && (f.prestige || 1) >= 1); if (fl.length) { const f = pk(P, fl); out.push({ n: `${f.n}의 사람을 빼 온다`, hint: `${f.n}에서 푸대접받는 당주가 있다고 한다. 들키면 ${f.n}과 척진다`, go: function* () { R.lastOffer = P.year; yield* poach(P, f); } }); } }
+    if (C && P.R() < 0.35) { const fl = (G.FACTIONS || []).filter(f => i.factionAlive(P, f.id) && f.t !== '관' && !(P.member && P.member.fid === f.id) && (f.prestige || 1) >= 1); if (fl.length) { const f = pk(P, fl); out.push({ n: `${f.n}의 사람을 빼 온다`, hint: `${f.n}에서 푸대접받는 당주가 있다고 한다. 들키면 ${LIFE._in.J(f.n, '과와')} 척진다`, go: function* () { R.lastOffer = P.year; yield* poach(P, f); } }); } }
   }
   return out;
 };
@@ -208,7 +208,7 @@ function hire(P, n, post, pay, loyal) {
   const i = I(), R = rcOf(P), C = i.commandOf && i.commandOf(P);
   i.meet(P, n, post === '호법' || post === '객경' ? '호법' : '수하'); n.bond = Math.max(n.bond || 0, loyal); n.post = post;
   R.staff.push({ id: n.id, post, pay, y: P.year, type: n.talent || 'sage', craft: n.craft || null });
-  st().hire[post] = (st().hire[post] || 0) + 1; note(P, n, `${post}로 들임`);
+  st().hire[post] = (st().hire[post] || 0) + 1; note(P, n, `${LIFE._in.J(post, '으로')} 들임`);
   if (post === '군사' && P.flags.stratId == null) P.flags.stratId = n.id;
   if (post === '당주' && P.force && i.gainMen) i.gainMen(P, Math.max(3, Math.round((P.force.men || 30) * 0.06)), `${J(n.name, '을를')} 따라온 이들 가운데`);
   if (!C && P.member) { P.merit = (P.merit || 0) + 8; i.repAdd(P, P.member.fid, 5); }

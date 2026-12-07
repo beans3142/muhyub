@@ -138,7 +138,7 @@ if (V && V.afterUnder && !V._omenWrapped) {
       OM.stat.under['거절:' + U.k] = (OM.stat.under['거절:' + U.k] || 0) + 1;
       if (U.k === 'recruit') { giver.hiddenFid = U.fid; i.addHook(P, { k: '영입의 첫 수', n: giver, due, why: `「${t.n}」 때 ${giver.name}의 호의를 사양한 일`, u: { fid: U.fid, t: t.n } }); return; }
       const who = U.k === 'stolen' ? i.makeNpc(P, U.owner, [-1, 0]) : (() => { const f = i.facDef(U.fid), o = i.makeNpc(P, `${f.n}의 추적자`, [0, 1]); o.org = f.n; o.fid = f.id; return o; })();
-      i.addHook(P, { k: '거절의 뒤끝', n: who, due, why: `「${t.n}」 때 ${giver.name}이 내민 ${U.what}을 받지 않은 일`, u: { kind: U.k, what: U.what, giver: giver.name, t: t.n, fid: U.fid || null } });
+      i.addHook(P, { k: '거절의 뒤끝', n: who, due, why: `「${t.n}」 때 ${LIFE._in.J(giver.name, '이가')} 내민 ${LIFE._in.J(U.what, '을를')} 받지 않은 일`, u: { kind: U.k, what: U.what, giver: giver.name, t: t.n, fid: U.fid || null } });
       return;
     }
     // 순수한 호의를 받았다: 몇 해 뒤 그 사람이 곤경에 빠져 찾아온다

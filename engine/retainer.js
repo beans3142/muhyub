@@ -208,7 +208,7 @@ const ARC = {
       n.rt.kin = who;
       const text = `${J(n.name, '이가')} 일을 하다 자꾸 넋을 놓는다. 캐물으니 고향의 ${J(who, '이가')} 앓아누운 지 석 달째라고 했다. 약값을 대느라 제 몫은 한 푼도 안 쓰고 보냈다.`;
       yield* ask(P, '수하의 식구', text, n, [
-        { t: '이름난 의원을 보낸다', h: money(v), w: 1.1, need: P => P.wealth >= v + 0.3, go: function* (P, n) { P.wealth -= v; say(P, `의원을 고향까지 보냈다. 한 달 뒤 ${n.name}에게 서신이 왔다. ${who === '늙은 어머니' ? '어머니가 죽 한 그릇을 다 비웠다고' : `${who}가 일어나 마당을 걸었다고`} 했다. ${J(n.name, '은는')} 서신을 품에 넣고 하루 종일 웃었다.`, 'ok'); bump(n, 15); n.rt.help = 1; note(P, n, 'helped', { t: `${who}의 병` }); n.owe = (n.owe || 0) + 1; } },
+        { t: '이름난 의원을 보낸다', h: money(v), w: 1.1, need: P => P.wealth >= v + 0.3, go: function* (P, n) { P.wealth -= v; say(P, `의원을 고향까지 보냈다. 한 달 뒤 ${n.name}에게 서신이 왔다. ${who === '늙은 어머니' ? '어머니가 죽 한 그릇을 다 비웠다고' : `${LIFE._in.J(who, '이가')} 일어나 마당을 걸었다고`} 했다. ${J(n.name, '은는')} 서신을 품에 넣고 하루 종일 웃었다.`, 'ok'); bump(n, 15); n.rt.help = 1; note(P, n, 'helped', { t: `${who}의 병` }); n.owe = (n.owe || 0) + 1; } },
         { t: '한 철 말미를 주어 다녀오게 한다', w: 0.9, go: function* (P, n) { say(P, `${J(n.name, '은는')} 한 철을 고향에서 보내고 돌아왔다. 돌아온 날부터 누구보다 먼저 일어났다.`, 'ok'); bump(n, 8); n.rt.help = 1; } },
         { t: '제 식구는 제가 돌보라 한다', w: 0.4, go: function* (P, n) { say(P, `${J(n.name, '은는')} 고개를 숙였다. 그해 겨울 고향에서 부고가 왔다는 말을 다른 수하에게 들었다.`, 'muted'); bump(n, -8); n.rt.st = 8; } },
       ]);
@@ -338,9 +338,9 @@ const SUB = [
     const i = I(), nm = subName(n);
     const text = `${nm}에서 피투성이 사내가 달려왔다. "이웃 패거리가 쳐들어왔습니다. ${n.name} 두목께서 버티고 계십니다. 도와주십시오!"`;
     yield* ask(P, '하위 세력의 구원 요청', text, n, [
-      { t: '직접 간다', h: '싸움', w: 1, need: P => P.realm >= 1, go: function* (P, n) { const f = i.makeNpc(P, '쳐들어온 패거리 두목', [-1, 0], { martial: true }); f.men = 6; const r = yield* i.fightAsk(P, f, `${J(nm, '을를')} 지키다`, {}); if (!P.alive) return; if (r && r.win) { say(P, `패거리 두목이 달아났다. ${J(n.name, '이가')} 피 묻은 얼굴로 웃었다. "${q(P, '{c}께서 오실 줄 알았습니다.')}" 그날 ${nm}의 깃발 아래 내 이름이 하나 더 새겨졌다.`, 'ok'); bump(n, 15); I().addAch(P, '하위 세력을 다스리다'); note(P, n, 'together', { t: `${J(nm, '을를')} 지키다` }); } else { say(P, `밀려났다. ${nm}은 땅 절반을 잃었다. ${J(n.name, '은는')} 그래도 내가 와 준 것을 잊지 않았다.`, 'muted'); bump(n, 5); } } },
-      { t: '사람만 보낸다', w: 0.8, go: function* (P, n) { const lost = Math.max(1, Math.round(i.myMen(P) * 0.04)); i.loseMen(P, Math.min(lost, i.myMen(P))); say(P, `수하들을 보냈다. ${lost}명이 돌아오지 못했지만 ${nm}은 버텼다.`, 'muted'); bump(n, 6); } },
-      { t: '스스로 버티게 둔다', w: 0.4, go: function* (P, n) { say(P, `사람을 보내지 않았다. ${nm}은 혼자 버텼다. 그 뒤로 ${n.name}의 공물이 늦게 오기 시작했다.`, 'ng'); bump(n, -15); } },
+      { t: '직접 간다', h: '싸움', w: 1, need: P => P.realm >= 1, go: function* (P, n) { const f = i.makeNpc(P, '쳐들어온 패거리 두목', [-1, 0], { martial: true }); f.men = 6; const r = yield* i.fightAsk(P, f, `${J(nm, '을를')} 지키다`, {}); if (!P.alive) return; if (r && r.win) { say(P, `패거리 두목이 달아났다. ${J(n.name, '이가')} 피 묻은 얼굴로 웃었다. "${q(P, '{c}께서 오실 줄 알았습니다.')}" 그날 ${nm}의 깃발 아래 내 이름이 하나 더 새겨졌다.`, 'ok'); bump(n, 15); I().addAch(P, '하위 세력을 다스리다'); note(P, n, 'together', { t: `${J(nm, '을를')} 지키다` }); } else { say(P, `밀려났다. ${LIFE._in.J(nm, '은는')} 땅 절반을 잃었다. ${J(n.name, '은는')} 그래도 내가 와 준 것을 잊지 않았다.`, 'muted'); bump(n, 5); } } },
+      { t: '사람만 보낸다', w: 0.8, go: function* (P, n) { const lost = Math.max(1, Math.round(i.myMen(P) * 0.04)); i.loseMen(P, Math.min(lost, i.myMen(P))); say(P, `수하들을 보냈다. ${lost}명이 돌아오지 못했지만 ${LIFE._in.J(nm, '은는')} 버텼다.`, 'muted'); bump(n, 6); } },
+      { t: '스스로 버티게 둔다', w: 0.4, go: function* (P, n) { say(P, `사람을 보내지 않았다. ${LIFE._in.J(nm, '은는')} 혼자 버텼다. 그 뒤로 ${n.name}의 공물이 늦게 오기 시작했다.`, 'ng'); bump(n, -15); } },
     ]);
   } },
   { k: 'ambition', w: 0.3, wl: n => (n.bond || 0) < 15 ? 3 : 1, run: function* (P, n) {
@@ -348,8 +348,8 @@ const SUB = [
     const text = `${n.name}의 공물이 두 해째 늦다. ${nm}에서 새 깃발을 만든다는 말이 들린다. 내 이름 대신 제 이름을 쓴 깃발이다.`;
     yield* ask(P, '하위 세력의 딴마음', text, n, [
       { t: '놓아준다. 제 길을 가라 한다', w: 0.7, go: function* (P, n) { if (P.force) P.force.subs = (P.force.subs || []).filter(x => x !== n.rtSub); drop(n, '수하'); n.rels.push('옛 수하'); n.rtAlly = P.year; n.rtSub = null; n.rt.st = 9; say(P, `사자를 보내 말했다. "제 깃발을 올려라. 다만 내 길목은 건드리지 마라." ${J(n.name, '은는')} 놀란 얼굴로 절을 했다고 한다.`, 'muted'); bump(n, 10); } },
-      { t: '불러다 다그친다', h: '위압', w: 1, go: function* (P, n) { if (ok(P, '위압', 52, (P.realm - (n.realm || 0)) * 6 + i.stageOf(P.fame || 0) * 3)) { say(P, `${J(n.name, '이가')} 불려 와 새 깃발을 제 손으로 불살랐다. 그해 공물은 두 배로 왔다.`, 'ok'); bump(n, 5); P.wealth += 3; i.addAch(P, '하위 세력을 다스리다'); } else { say(P, `${J(n.name, '은는')} 오지 않았다. 사자만 돌려보냈다. ${nm}은 이제 내 것이 아니다.`, 'ng'); if (P.force) P.force.subs = (P.force.subs || []).filter(x => x !== n.rtSub); drop(n, '수하'); n.rels.push('원수'); n.rtSub = null; n.rt.st = 9; } } },
-      { t: '본보기로 친다', h: '싸움', w: 0.6, need: P => P.realm >= 1, go: function* (P, n) { const r = yield* i.fightAsk(P, n, `${nm}의 딴마음`, {}); if (!P.alive) return; if (r && r.win) { say(P, `${J(n.name, '이가')} 무릎을 꿇었다. ${nm}의 사내들이 보는 앞이었다. 그 뒤로 딴마음을 먹는 자는 없었다.`, 'ok'); bump(n, -5); i.addAch(P, '하위 세력을 다스리다'); } else { say(P, `졌다. ${nm}은 깃발을 바꿔 달았다.`, 'ng'); if (P.force) P.force.subs = (P.force.subs || []).filter(x => x !== n.rtSub); drop(n, '수하'); n.rels.push('원수'); n.rtSub = null; n.rt.st = 9; } } },
+      { t: '불러다 다그친다', h: '위압', w: 1, go: function* (P, n) { if (ok(P, '위압', 52, (P.realm - (n.realm || 0)) * 6 + i.stageOf(P.fame || 0) * 3)) { say(P, `${J(n.name, '이가')} 불려 와 새 깃발을 제 손으로 불살랐다. 그해 공물은 두 배로 왔다.`, 'ok'); bump(n, 5); P.wealth += 3; i.addAch(P, '하위 세력을 다스리다'); } else { say(P, `${J(n.name, '은는')} 오지 않았다. 사자만 돌려보냈다. ${LIFE._in.J(nm, '은는')} 이제 내 것이 아니다.`, 'ng'); if (P.force) P.force.subs = (P.force.subs || []).filter(x => x !== n.rtSub); drop(n, '수하'); n.rels.push('원수'); n.rtSub = null; n.rt.st = 9; } } },
+      { t: '본보기로 친다', h: '싸움', w: 0.6, need: P => P.realm >= 1, go: function* (P, n) { const r = yield* i.fightAsk(P, n, `${nm}의 딴마음`, {}); if (!P.alive) return; if (r && r.win) { say(P, `${J(n.name, '이가')} 무릎을 꿇었다. ${nm}의 사내들이 보는 앞이었다. 그 뒤로 딴마음을 먹는 자는 없었다.`, 'ok'); bump(n, -5); i.addAch(P, '하위 세력을 다스리다'); } else { say(P, `졌다. ${LIFE._in.J(nm, '은는')} 깃발을 바꿔 달았다.`, 'ng'); if (P.force) P.force.subs = (P.force.subs || []).filter(x => x !== n.rtSub); drop(n, '수하'); n.rels.push('원수'); n.rtSub = null; n.rt.st = 9; } } },
     ]);
   } },
 ];
@@ -392,7 +392,7 @@ function* gift(P) {
   if (k === 'manual') {
     const big = has(n, ['스승', '사부']) && (n.bond || 0) >= 60 && P.R() < 0.25 && (n.realm || 0) > P.realm;
     title = '보내온 요결';
-    text = `${by} 기름종이에 싼 얇은 책 한 권이 들어 있었다. ${big ? `"평생 아껴 둔 것이다. 네 손이면 되겠다 싶어 보낸다."` : `"${m ? `「${m.def.n}」을 쓰는 걸 보니 생각나 적어 보낸다. 내가 막혔던 데를 어찌 넘었는지 적었다.` : '내가 젊어 적어 둔 요결이다. 쓸 데가 있을 것이다.'}"`}`;
+    text = `${by} 기름종이에 싼 얇은 책 한 권이 들어 있었다. ${big ? `"평생 아껴 둔 것이다. 네 손이면 되겠다 싶어 보낸다."` : `"${m ? `${LIFE._in.J('「' + m.def.n + '」', '을를')} 쓰는 걸 보니 생각나 적어 보낸다. 내가 막혔던 데를 어찌 넘었는지 적었다.` : '내가 젊어 적어 둔 요결이다. 쓸 데가 있을 것이다.'}"`}`;
     eff = big ? ['manual:다음 등급'] : ['art:견식'];
   } else if (k === 'weapon') {
     title = '보내온 칼';

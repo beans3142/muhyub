@@ -85,8 +85,8 @@ const EV = {};
 EV.claim = function* (P, r) {
   const i = I(), last = r.owners.filter(o => !o.me).slice(-1)[0] || { name: '옛 주인' };
   const n = i.makeNpc(P, `${last.name}의 ${pk(P, ['손자', '아들', '제자', '딸'])}`, [-1, 1]);
-  const opts = [['돌려준다', `「${r.n}」을 잃는다. 이름이 난다`], ['겨뤄서 정하자고 한다', '생사결은 아니다. 지면 내준다'], ['값을 치르고 매듭짓는다', '은자 2,000냥']];
-  const ch = yield* askI(P, '옛 주인의 집안', `${J(n.name, '이가')} 문 앞에 섰다. "「${r.n}」은 우리 ${J(last.name, '의')} 칼이오. ${J(last.name, '은는')} ${last.end}. 그 칼이 왜 그대 손에 있소."`, opts, P.wealth >= 2000 ? 2 : P.align >= 40 && P.R() < 0.3 ? 0 : 1, n);
+  const opts = [['돌려준다', `${J(`「${r.n}」`, '을를')} 잃는다. 이름이 난다`], ['겨뤄서 정하자고 한다', '생사결은 아니다. 지면 내준다'], ['값을 치르고 매듭짓는다', '은자 2,000냥']];
+  const ch = yield* askI(P, '옛 주인의 집안', `${J(n.name, '이가')} 문 앞에 섰다. "${J(`「${r.n}」`, '은는')} 우리 ${J(last.name, '의')} 칼이오. ${J(last.name, '은는')} ${last.end}. 그 칼이 왜 그대 손에 있소."`, opts, P.wealth >= 2000 ? 2 : P.align >= 40 && P.R() < 0.3 ? 0 : 1, n);
   if (ch === 0) { lose(P, r, n.name, '돌려주었다'); r.lostBy = null; i.addFame(P, 1500); P.align += 3; say(P, `${J(n.name, '은는')} 칼을 받아 들고 오래 고개를 숙였다.`, 'ok'); return; }
   if (ch === 2 && P.wealth >= 2000) { P.wealth -= 2000; r.kin = false; say(P, `${J(n.name, '은는')} 은자를 받고 문서에 손도장을 찍었다. "할아버지도 그 칼이 칼집에서 썩기를 바라진 않을 거요."`, 'muted'); return; }
   const x = yield* i.fightAsk(P, n, '칼의 주인', { spar: true }); if (!P.alive) return;
@@ -95,22 +95,22 @@ EV.claim = function* (P, r) {
 };
 EV.thief = function* (P, r) {
   const i = I(), ok = i.check(P, '수읽기', 55, P.realm * 3).ok;
-  if (ok) { const n = i.makeNpc(P, '밤손님', [-1, 0], { band: [2, 4] }); say(P, '자정 넘어 기와 밟는 소리가 났다. 칼을 쥐고 일어났다.', 'act'); const x = yield* i.fightAsk(P, n, '도둑', { lethal: true }); if (P.alive && x.win) say(P, `복면을 벗기니 ${pk(P, ['흑점의 사람이었다', '이름난 대도였다', '어느 세가의 가노였다'])}. 「${r.n}」을 노리는 눈이 하나가 아니다.`, 'muted'); return; }
+  if (ok) { const n = i.makeNpc(P, '밤손님', [-1, 0], { band: [2, 4] }); say(P, '자정 넘어 기와 밟는 소리가 났다. 칼을 쥐고 일어났다.', 'act'); const x = yield* i.fightAsk(P, n, '도둑', { lethal: true }); if (P.alive && x.win) say(P, `복면을 벗기니 ${pk(P, ['흑점의 사람이었다', '이름난 대도였다', '어느 세가의 가노였다'])}. ${J(`「${r.n}」`, '을를')} 노리는 눈이 하나가 아니다.`, 'muted'); return; }
   const who = pk(P, ['흑점', '하오문', '이름 모를 대도']);
   lose(P, r, who, '도둑맞았다'); r.holder = { name: who, realm: 3, t: '사', place: i.nearPlace ? i.nearPlace(P, 250) : P.place };
-  say(P, `아침에 눈을 뜨니 칼걸이가 비어 있었다. 창호지에 바늘구멍 하나. 「${r.n}」이 사라졌다.`, 'ng');
+  say(P, `아침에 눈을 뜨니 칼걸이가 비어 있었다. 창호지에 바늘구멍 하나. ${J(`「${r.n}」`, '이가')} 사라졌다.`, 'ng');
 };
 EV.covet = function* (P, r) {
-  const i = I(), n = i.makeNpc(P, `「${r.n}」을 탐내는 고수`, [0, 1], { band: [Math.max(2, P.realm - 1), Math.min(7, P.realm + 1)] });
-  const ch = yield* askI(P, '칼을 건 결투', `${J(n.name, '이가')} 객잔 마당에 칼을 꽂았다. "「${r.n}」은 그대에게 과분하오. 내 목과 그 칼을 걸고 겨룹시다."`, [['응한다', '생사결. 지면 칼을 잃는다'], ['피한다', '체면이 깎인다']], P.realm >= 3 ? 0 : 1, n);
+  const i = I(), n = i.makeNpc(P, `${J(`「${r.n}」`, '을를')} 탐내는 고수`, [0, 1], { band: [Math.max(2, P.realm - 1), Math.min(7, P.realm + 1)] });
+  const ch = yield* askI(P, '칼을 건 결투', `${J(n.name, '이가')} 객잔 마당에 칼을 꽂았다. "${J(`「${r.n}」`, '은는')} 그대에게 과분하오. 내 목과 그 칼을 걸고 겨룹시다."`, [['응한다', '생사결. 지면 칼을 잃는다'], ['피한다', '체면이 깎인다']], P.realm >= 3 ? 0 : 1, n);
   if (ch === 1) { P.fame = Math.round(P.fame * 0.95); say(P, `${J(n.name, '은는')} 등 뒤에서 비웃었다. "칼만 좋은 놈이군."`, 'muted'); return; }
   const x = yield* i.fightAsk(P, n, '칼을 건 결투', { lethal: true }); if (!P.alive) return;
   if (x.win) { i.addFame(P, 800); say(P, `「${r.n}」의 이름이 한 번 더 강호에 울렸다.`, 'ok'); } else lose(P, r, n.name, '결투에 져서 빼앗겼다');
 };
 EV.whisper = function* (P, r) {
   const i = I();
-  const ch = yield* askI(P, '칼의 속삭임', `밤마다 「${r.n}」이 칼집 안에서 운다. 꿈에 피 냄새가 난다. 칼을 쥐면 손이 먼저 사람의 목을 찾는다.`, [['칼을 봉인하고 다른 칼을 쓴다', '신병이기의 덕을 잃는다. 마음은 가라앉는다'], ['쥔 손에 더 힘을 준다', '광기가 쌓인다. 칼은 더 날카로워진다']], P.align >= 20 ? 0 : 1);
-  if (ch === 0) { lose(P, r, P.name, '스스로 봉인했다'); r.holder = 'sealed'; r.lostBy = null; say(P, `「${r.n}」을 붉은 끈으로 묶어 궤짝 깊이 넣었다.`, 'muted'); return; }
+  const ch = yield* askI(P, '칼의 속삭임', `밤마다 ${J(`「${r.n}」`, '이가')} 칼집 안에서 운다. 꿈에 피 냄새가 난다. 칼을 쥐면 손이 먼저 사람의 목을 찾는다.`, [['칼을 봉인하고 다른 칼을 쓴다', '신병이기의 덕을 잃는다. 마음은 가라앉는다'], ['쥔 손에 더 힘을 준다', '광기가 쌓인다. 칼은 더 날카로워진다']], P.align >= 20 ? 0 : 1);
+  if (ch === 0) { lose(P, r, P.name, '스스로 봉인했다'); r.holder = 'sealed'; r.lostBy = null; say(P, `${J(`「${r.n}」`, '을를')} 붉은 끈으로 묶어 궤짝 깊이 넣었다.`, 'muted'); return; }
   if (LIFE.MAD) LIFE.MAD.shock(P, 10, `「${r.n}」의 살기`); P.align -= 3; say(P, '칼자루를 쥔 손에 핏줄이 섰다. 칼이 웃는 것 같았다.', 'ng');
 };
 function lose(P, r, who, how) {
@@ -118,14 +118,14 @@ function lose(P, r, who, how) {
   if (b) { b.lost = true; }
   P.weapon = Math.min(P.weapon, 2); S('lost');
   if (P.bladeOld) { P.blade = { kind: P.bladeOld.kind, name: P.bladeOld.name, born: P.year, broken: false, lost: false, kills: 0 }; }
-  P.events.push(`${P.age}세에 신병이기 「${r.n}」을 ${how}`);
+  P.events.push(`${P.age}세에 신병이기 ${J(`「${r.n}」`, '을를')} ${how}`);
 }
 // 되찾기·빼앗기
 function* retake(P, r, mineOnce) {
   const i = I(), h = r.holder; if (!h || h === 'P' || h === 'sealed') return;
   const place = i.atText ? i.atText({ place: h.place }) : '';
-  const opts = [['찾아가 겨룬다', `${h.name}. 생사결. 이기면 「${r.n}」을 손에 넣는다`], ['값을 치르고 산다', '은자 15,000냥'], ['흘려듣는다', '']];
-  const ch = yield* askI(P, mineOnce ? '잃은 칼의 소식' : '신병이기의 소문', mineOnce ? `「${r.n}」이 ${place}의 ${J(h.name, '에게')} 있다는 소문이 들려왔다.` : `${place}의 ${J(h.name, '이가')} 신병이기 「${r.n}」을 쥐고 있다는 말이 돈다. ${RL.history(r)}.`, opts, mineOnce ? 0 : P.wealth >= 15000 ? 1 : P.realm >= 4 && P.R() < 0.5 ? 0 : 2);
+  const opts = [['찾아가 겨룬다', `${h.name}. 생사결. 이기면 ${J(`「${r.n}」`, '을를')} 손에 넣는다`], ['값을 치르고 산다', '은자 15,000냥'], ['흘려듣는다', '']];
+  const ch = yield* askI(P, mineOnce ? '잃은 칼의 소식' : '신병이기의 소문', mineOnce ? `${J(`「${r.n}」`, '이가')} ${place}의 ${J(h.name, '에게')} 있다는 소문이 들려왔다.` : `${place}의 ${J(h.name, '이가')} 신병이기 ${J(`「${r.n}」`, '을를')} 쥐고 있다는 말이 돈다. ${RL.history(r)}.`, opts, mineOnce ? 0 : P.wealth >= 15000 ? 1 : P.realm >= 4 && P.R() < 0.5 ? 0 : 2);
   if (ch === 2) return;
   if (ch === 1) { if (P.wealth < 15000) { say(P, '값이 모자랐다. 손만 비비고 돌아섰다.', 'muted'); return; } P.wealth -= 15000; bind(P, r, `${J(h.name, '에게')} 은자 만오천 냥을 치렀다. `); return; }
   const n = i.makeNpc(P, `「${r.n}」의 주인`, [0, 1], { band: [Math.max(2, Math.min(h.realm || 4, P.realm + 1)), Math.min(7, Math.max(h.realm || 4, P.realm + 1))], keep: true }); n.name = h.name; n.t = h.t;
@@ -159,11 +159,11 @@ RL.weaponK = function (P) {
 function bladeKindYear(P) {
   const b = P.blade; if (!b || b.lost) return;
   if (!mismatch(P)) { b.misY = null; return; }
-  if (b.misY == null) { b.misY = P.year; S('mismatch'); if (b.relic) say(P, `「${b.name}」은 ${b.kind}이고 내 손은 ${mainG(P) === '권' ? '맨손' : mainG(P)}의 무공을 쓴다. 칼이 손에 겉돈다.`, 'muted'); return; }
+  if (b.misY == null) { b.misY = P.year; S('mismatch'); if (b.relic) say(P, `${J(`「${b.name}」`, '은는')} ${b.kind}이고 내 손은 ${mainG(P) === '권' ? '맨손' : mainG(P)}의 무공을 쓴다. 칼이 손에 겉돈다.`, 'muted'); return; }
   if (b.relic || P.year - b.misY < 2) return;
   const g = mainG(P), kind = g === '도' ? '도' : g === '창' ? '창' : '검';
   const old = b.name || b.kind; Object.assign(b, { kind, name: null, born: P.year, misY: null }); S('switch');
-  say(P, `${old ? `「${old}」을 벽에 걸어 두고 ` : ''}${J(kind, '을를')} 새로 쥐었다. ${kind}법을 쓰는 손에는 ${J(kind, '이가')} 맞다.`, 'muted');
+  say(P, `${old ? `${J(`「${old}」`, '을를')} 벽에 걸어 두고 ` : ''}${J(kind, '을를')} 새로 쥐었다. ${kind}법을 쓰는 손에는 ${J(kind, '이가')} 맞다.`, 'muted');
 }
 RL.inv = function (P) {
   const r = mine(P); if (!r) return null;

@@ -140,7 +140,7 @@ EST.offers = function (P) {
     const k = pk(P, BUY.filter(x => !(SHOP[x].shady && good(P)) && !e.shops.some(s => s.k === x))), c = shopCost(P, k);
     if (k && P.wealth >= c * 1.2) mk(`${I().atText(P)}의 ${J(k, '을를')} 사들인다`, `${SHOP[k].d}. 값 ${i.money(c)}`, function* () {
       e.buyY = P.year; P.wealth -= c; const s = newShop(P, k, '인수', { rep: 35 + Math.floor(P.R() * 25) });
-      say(P, `${where(P, s)}의 ${k} 하나가 주인을 찾는다기에 ${i.money(c)}을 치르고 넘겨받았다. 현판을 「${s.n}」으로 바꿔 달았다.`, 'ok');
+      say(P, `${where(P, s)}의 ${k} 하나가 주인을 찾는다기에 ${i.money(c)}을 치르고 넘겨받았다. 현판을 ${J(`「${s.n}」`, '으로')} 바꿔 달았다.`, 'ok');
     });
   }
   if (!e.shops.length) return out;
@@ -151,7 +151,7 @@ EST.offers = function (P) {
     if (P.wealth >= c) mk(`${J(s.n, '을를')} 넓힌다`, `규모 ${s.sz} → ${s.sz + 1}. ${i.money(c)}. 수입이 늘고 일꾼이 는다`, function* () { P.wealth -= c; s.sz++; s.staff = Math.round(s.staff * 1.4); note(P, 'expand'); say(P, `${s.n} 옆집을 사서 벽을 텄다. ${s.k === '객잔' ? '방이' : '자리가'} 배로 늘었다. 일꾼도 ${s.staff}명이 되었다.`, 'ok'); });
   } else if (r < 0.45 && s.sz >= 2 && e.shops.length < 6 && !d.land) {
     const c = Math.round(shopCost(P, s.k) * 0.8);
-    if (P.wealth >= c) mk(`${s.n}의 지점을 낸다`, `가까운 고을에 같은 간판. ${i.money(c)}. 본점의 이름값을 나눠 쓴다`, function* () { P.wealth -= c; const at = i.nearPlace(P, 90) || P.place; const b = newShop(P, s.k, '지점', { at, rep: Math.round(s.rep * 0.8) }); b.n = s.n + ' ' + (i.placeName ? i.placeName(at) : '') + '점'; note(P, 'branch'); say(P, `${i.atText({ place: at })}에 「${b.n}」을 열었다. 본점에서 일 잘하는 사람 둘을 보냈다.`, 'ok'); });
+    if (P.wealth >= c) mk(`${s.n}의 지점을 낸다`, `가까운 고을에 같은 간판. ${i.money(c)}. 본점의 이름값을 나눠 쓴다`, function* () { P.wealth -= c; const at = i.nearPlace(P, 90) || P.place; const b = newShop(P, s.k, '지점', { at, rep: Math.round(s.rep * 0.8) }); b.n = s.n + ' ' + (i.placeName ? i.placeName(at) : '') + '점'; note(P, 'branch'); say(P, `${i.atText({ place: at })}에 ${J(`「${b.n}」`, '을를')} 열었다. 본점에서 일 잘하는 사람 둘을 보냈다.`, 'ok'); });
   } else if (r < 0.62 && !d.land) {
     mk(`${s.n}의 값을 정한다`, `지금 ${PRICE_N[s.price]}. 싸면 평판이 오르고 비싸면 남는 것이 많다`, function* () {
       const ch = yield* ask(P, `${s.n}의 값`, `${s.n}의 장부를 펴 놓고 값을 다시 정한다. 지금은 ${PRICE_N[s.price]}을 받는다. 건너편 가게는 ${pk(P, ['우리보다 한 푼 싸게 받는다', '값을 올렸다가 손님을 잃었다', '값은 같은데 덤을 준다'])}.`, [['싼값에 판다', '평판 해마다 +3, 수입 ×0.85'], ['보통 값', ''], ['비싼 값을 받는다', '수입 ×1.2, 평판 해마다 −3']], s.rep < 40 ? 0 : s.rep > 70 ? 2 : 1);
@@ -288,7 +288,7 @@ EV.famine = function* (P, s) {
 EV.info = function* (P, s) {
   const i = I(), fs = i.nearFactions(P, f => f.id !== (P.member && P.member.fid) && f.t !== '관', 250), f = fs.length ? pk(P, fs) : null; if (!f) return;
   const foe = i.nearFactions(P, x => x.id !== f.id && x.t !== f.t && x.t !== '관', 300)[0];
-  const what = pk(P, [`${f.n}의 장로가 다음 달 은밀히 길을 떠난다`, `${f.n}의 곳간을 지키는 사람이 바뀐다`, `${f.n}이 ${foe ? foe.n + '을 칠' : '이웃을 칠'} 날을 받았다`]);
+  const what = pk(P, [`${f.n}의 장로가 다음 달 은밀히 길을 떠난다`, `${f.n}의 곳간을 지키는 사람이 바뀐다`, `${LIFE._in.J(f.n, '이가')} ${foe ? foe.n + '을 칠' : '이웃을 칠'} 날을 받았다`]);
   const opts = [['그 소문을 판다', `${foe ? foe.n : '그 소문을 살 쪽'}이 값을 잘 쳐준다`], [`${J(f.n, '에')} 귀띔한다`, '평판이 오른다'], ['묻어 둔다', '']];
   const ch = yield* ask(P, '귀동냥', `${J(s.n, '의')} ${s.k === '기루' ? '기녀 하나' : '점소이'}가 문을 닫고 와서 속삭였다. 어젯밤 술에 취한 손님들이 떠든 말이다. ${what}.`, opts, P.align < 0 ? 0 : good(P) ? 1 : wch(P, [1, 1, 1]));
   if (ch === 0) { P.wealth += 30 + 20 * s.sz; i.repAdd(P, f.id, -5); if (foe) i.repAdd(P, foe.id, 5); P.shade = (P.shade || 0) + 3; say(P, `소문 한 자락이 은자 ${30 + 20 * s.sz}냥이 되었다.`, 'muted'); }
@@ -338,12 +338,12 @@ function* loanDue(P, l) {
 EV.hire = function* (P, s) {
   const i = I(), c = mgrCands(P)[0], st = i.makeNpc(P, '떠돌이 장사꾼', [-3, -1], { band: [0, 1] });
   const opts = c ? [[`${J(c.name, '을를')} 앉힌다`, '아는 사람이다'], [`처음 보는 ${J(st.name, '을를')} 쓴다`, '셈이 밝아 보인다. 속은 모른다'], ['내가 다 본다', '가게가 많으면 손이 모자란다']] : [[`처음 보는 ${J(st.name, '을를')} 쓴다`, '셈이 밝아 보인다. 속은 모른다'], ['내가 다 본다', '']];
-  const ch = yield* ask(P, '지배인', `가게가 ${est(P).shops.length}곳이 되자 몸이 하나로는 모자랐다. ${s.n}을 맡을 사람이 필요하다.`, opts, 0);
+  const ch = yield* ask(P, '지배인', `가게가 ${est(P).shops.length}곳이 되자 몸이 하나로는 모자랐다. ${LIFE._in.J(s.n, '을를')} 맡을 사람이 필요하다.`, opts, 0);
   const pick = c ? [c, st, null][ch] : [st, null][ch];
   if (!pick) { say(P, '장부는 내가 다 보기로 했다. 밤이 짧아졌다.', 'muted'); return; }
   if (pick === st) { i.meet(P, st, '아는 사람'); st.bond = 25; st.skim = P.R() < 0.35; }
   s.mgr = pick.id; if (!(pick.rels || []).includes('지배인')) pick.rels.push('지배인'); note(P, 'mgr');
-  say(P, `${J(pick.name, '에게')} ${s.n}을 맡겼다.`, 'ok');
+  say(P, `${J(pick.name, '에게')} ${LIFE._in.J(s.n, '을를')} 맡겼다.`, 'ok');
 };
 
 // ---------- 2. 하사 ----------
@@ -400,7 +400,7 @@ GR.patron = function* (P) {
 GR.zhaoan = function* (P) {
   const i = I(), F = P.force; P.flags.zhaoan = P.year;
   const ch = yield* ask(P, '초안', `관아에서 사람이 왔다. 칼 대신 붉은 비단에 싼 문서를 들었다. "조정에서 ${J(F.name, '을를')} 초안(招安)하기로 했소. 깃발을 내리면 채주는 지휘사 벼슬과 땅을 받고, 무리는 관군에 든다." 졸개들이 수군거렸다.`, [['받아들인다', '세력이 관부에 들어간다. 장원과 땅. 무리 일부가 떠난다'], ['거절한다', '관군이 칠 수 있다'], ['받는 척하고 군량만 챙긴다', '남몰래 한 일. 들키면 토벌']], wch(P, [1, 2, P.align < 0 ? 1 : 0.3]));
-  if (ch === 0) { const lost = Math.round(F.men * 0.3); F.men -= lost; F.kind = F.kind === '산채' ? '방회' : F.kind; P.align += 10; P.infamy = Math.round(P.infamy * 0.5); const a = newShop(P, '장원', '하사', { sz: 2 }); newShop(P, '전답', '하사', { sz: 3 }); i.addAch(P, '하사받은 땅'); say(P, `깃발을 내렸다. ${lost}명은 "관의 개가 되기는 싫다"며 산으로 돌아갔다. 남은 무리는 관군의 갑옷을 입었다. ${a.n}이 내 것이 되었다.`, 'big'); P.events.push(`${P.age}세에 초안을 받아 관부에 들었다`); return; }
+  if (ch === 0) { const lost = Math.round(F.men * 0.3); F.men -= lost; F.kind = F.kind === '산채' ? '방회' : F.kind; P.align += 10; P.infamy = Math.round(P.infamy * 0.5); const a = newShop(P, '장원', '하사', { sz: 2 }); newShop(P, '전답', '하사', { sz: 3 }); i.addAch(P, '하사받은 땅'); say(P, `깃발을 내렸다. ${lost}명은 "관의 개가 되기는 싫다"며 산으로 돌아갔다. 남은 무리는 관군의 갑옷을 입었다. ${LIFE._in.J(a.n, '이가')} 내 것이 되었다.`, 'big'); P.events.push(`${P.age}세에 초안을 받아 관부에 들었다`); return; }
   if (ch === 1) { say(P, '문서를 돌려보냈다. "산에서 사는 것이 내 벼슬이오."', 'muted'); if (P.R() < 0.5) (est(P).govHeat = (est(P).govHeat || 0) + 30); return; }
   P.shade = (P.shade || 0) + 15; if (LIFE.WAR) { const sp = LIFE.WAR.store(P); sp.식 += 30; } P.wealth += 200; est(P).govHeat = (est(P).govHeat || 0) + 40;
   say(P, '받는 척했다. 관에서 보낸 군량 서른 섬과 은자를 받아 놓고 깃발은 내리지 않았다.', 'muted');
@@ -526,7 +526,7 @@ BK.recruit = function* (P) {
   if (!fs.length) return; const o = pk(P, fs);
   const envoy = i.makeNpc(P, `${o.n}의 ${pk(P, ['외당 장로', '총관', '부당주'])}`, [0, 1]); envoy.org = o.n; envoy.fid = o.id; envoy.t = o.t;
   const offer = pk(P, ['당주 자리', '비전 무공 한 권', '지금 녹봉의 세 배']);
-  const opts = [[`${J(o.n, '으로')} 넘어간다`, `${f.n}을 등진다. 배신자 소리를 듣는다`], ['몰래 손을 잡는다', `${f.n}에 남아 소식을 넘긴다. 이중 소속`], ['거절하고 사문에 알린다', '공적이 오르고 저쪽은 앙심을 품는다'], ['조용히 거절한다', '']];
+  const opts = [[`${J(o.n, '으로')} 넘어간다`, `${LIFE._in.J(f.n, '을를')} 등진다. 배신자 소리를 듣는다`], ['몰래 손을 잡는다', `${f.n}에 남아 소식을 넘긴다. 이중 소속`], ['거절하고 사문에 알린다', '공적이 오르고 저쪽은 앙심을 품는다'], ['조용히 거절한다', '']];
   const ch = yield* ask(P, '술자리의 제안', `객잔 안쪽 방에서 ${J(envoy.name, '이가')} 술을 따랐다. "${f.n}에서 그대를 알아주는 사람이 있소? 우리 ${J(o.n, '은는')} ${J(offer, '을를')} 내놓겠소." 문밖에서 누가 엿듣는 기척은 없다.`, opts, wch(P, [P.align < 0 ? 0.7 : 0.2, P.align < 0 ? 1 : 0.3, good(P) ? 1.4 : 0.6, 1.5]), envoy);
   note(P, 'recruit' + ch);
   if (ch === 0) { P._betray = true; i.join(P, o.id, `${J(o.n, '이가')} 문을 열었다. `, Math.min(3, (P.member && P.member.rank) || 1)); P._betray = false; i.repAdd(P, f.id, -60); i.addFame(P, 300, 'infamy'); P.events.push(`${P.age}세에 ${J(o.n, '의')} 영입을 받아 ${J(f.n, '을를')} 떠났다`); return; }
@@ -572,8 +572,8 @@ function* spyYear(P) {
   if (P.R() < Math.min(0.5, sp.heat / 160)) { P.month = 2 + Math.floor(P.R() * 10); yield* spyCaught(P); return; }
   if (P.R() >= 0.5) return;
   P.month = 2 + Math.floor(P.R() * 10);
-  const what = pk(P, [`${f.n}의 순찰 시각표`, `${f.n} 장로회가 정한 다음 해 일`, `${f.n}의 곳간 열쇠가 있는 자리`, `${f.n}이 맹에 보내는 서찰`]);
-  const ch = yield* ask(P, '연락', `${sp.who ? J(sp.who, '이가') : '연락책이'} 쪽지를 남겼다. 「${what}을(를) 알아 오라.」 ${sp.kind === 'demon' ? '쪽지 끝에 불꽃 문양이 찍혀 있다.' : ''}`, [['알아서 넘긴다', '은자와 저쪽의 신임. 들킬 위험이 크게 오른다'], ['거짓을 섞어 넘긴다', '지략. 위험은 조금'], ['이제 끊는다', `${sp.n}이 앙심을 품는다`]], wch(P, [P.align < 0 ? 2 : 1, 1.2, good(P) ? 1.2 : 0.3]));
+  const what = pk(P, [`${f.n}의 순찰 시각표`, `${f.n} 장로회가 정한 다음 해 일`, `${f.n}의 곳간 열쇠가 있는 자리`, `${LIFE._in.J(f.n, '이가')} 맹에 보내는 서찰`]);
+  const ch = yield* ask(P, '연락', `${sp.who ? J(sp.who, '이가') : '연락책이'} 쪽지를 남겼다. 「${J(what, '을를')} 알아 오라.」 ${sp.kind === 'demon' ? '쪽지 끝에 불꽃 문양이 찍혀 있다.' : ''}`, [['알아서 넘긴다', '은자와 저쪽의 신임. 들킬 위험이 크게 오른다'], ['거짓을 섞어 넘긴다', '지략. 위험은 조금'], ['이제 끊는다', `${LIFE._in.J(sp.n, '이가')} 앙심을 품는다`]], wch(P, [P.align < 0 ? 2 : 1, 1.2, good(P) ? 1.2 : 0.3]));
   note(P, 'spy' + ch);
   if (ch === 0) { sp.tasks++; sp.heat += 22; const g = 40 + 15 * sp.tasks; sp.gain += g; P.wealth += g; i.repAdd(P, sp.fid, 8, true); P.shade = (P.shade || 0) + 8; say(P, `밤에 ${J(what, '을를')} 베껴 돌 밑에 넣었다. 다음 날 그 자리에 은자 ${g}냥이 있었다.`, 'muted'); return; }
   if (ch === 1) { const r = i.check(P, '지략', 55); sp.tasks++; sp.heat += r.ok ? 8 : 18; if (r.ok) { P.wealth += 25; say(P, '반은 참말, 반은 지어낸 말을 넘겼다. 저쪽은 눈치채지 못했다.', 'muted'); } else { sp.doubt = (sp.doubt || 0) + 1; say(P, '넘긴 말이 틀렸다는 것이 드러났다. 저쪽이 나를 의심하기 시작했다.', 'ng'); } return; }
@@ -611,7 +611,7 @@ function* chudaeYear(P) {
   const name = P.epithet ? nm[2] : nm[1];
   const n = 18 + i.stageOf(P.fame) * 8 + Math.floor(P.R() * 15);
   const f = P.member && i.facDef(P.member.fid);
-  const opts = [['추대를 받는다', `${name}. 따르겠다는 사람 ${n}명${f ? `. ${f.n}을 떠난다` : ''}`], ['사양한다', '이름이 더 난다']];
+  const opts = [['추대를 받는다', `${name}. 따르겠다는 사람 ${n}명${f ? `. ${LIFE._in.J(f.n, '을를')} 떠난다` : ''}`], ['사양한다', '이름이 더 난다']];
   const best = (P.bonds || []).filter(b => b.alive !== false && !b.gone && (b.realm || 0) >= 2 && (b.bond || 0) >= 40 && !(b.rels || []).some(r => ['아버지', '어머니', '스승'].includes(r))).sort((a, b) => (b.realm || 0) - (a.realm || 0))[0];
   if (best) opts.push([`${J(best.name, '을를')} 대신 천거한다`, '그 사람이 수장이 된다. 사이가 깊어진다']);
   const ch = yield* ask(P, '추대', `${pk(P, ['고을의 군소 문파 셋', '흩어져 지내던 낭인 무리', '내게 목숨을 빚진 사람들'])}의 우두머리들이 함께 찾아왔다. 맨 앞의 노인이 무릎을 꿇었다. "강호가 어지럽습니다. 저희가 기댈 깃발이 되어 주십시오. ${J(P.epithet ? '「' + P.epithet + '」' : P.name, '의')} 이름이라면 모두 따를 것입니다."`, opts, wch(P, [f ? 1 : 2.5, 1, best ? 0.6 : 0]));
@@ -636,8 +636,8 @@ function* raidDefend(P, f) {
   const i = I(), coal = coalOf(P), head = i.isHead && i.isHead(P), C = i.commandOf && i.commandOf(P);
   note(P, 'raidDef');
   const leader = i.makeNpc(P, `${coal}의 토벌대장`, [0, 1], { band: [Math.max(2, P.realm - 1), Math.min(7, P.realm + 1)] }); leader.t = '정'; leader.org = coal;
-  const opts = [['본거지를 지킨다', head ? '내가 지휘한다. 원정 장면' : '성벽 위에서 싸운다'], ['아이들과 비급을 뒷길로 빼낸다', '은신·지략. 되면 사문의 씨앗을 살린다'], ['몰래 빠져나간다', `${f.n}을 버린다. 배신자가 된다`], [`${J(coal, '에')} 내통한다`, '목숨과 은자. 남몰래 한 일. 사문은 무너진다']];
-  const ch = yield* ask(P, '토벌령', `${f.n}의 척후가 피투성이로 돌아왔다. "${coal}이 토벌령을 내렸습니다. 깃발이 산 아래를 덮었습니다. 사흘 뒤면 산문에 닿습니다." ${head ? '모두가 나를 본다.' : '장로들이 대청에 모였다.'}`, opts, head ? 0 : wch(P, [3, P.realm >= 1 ? 1.5 : 0.5, P.align < -30 ? 0.5 : 0.15, P.align < -20 ? 0.3 : 0.05]));
+  const opts = [['본거지를 지킨다', head ? '내가 지휘한다. 원정 장면' : '성벽 위에서 싸운다'], ['아이들과 비급을 뒷길로 빼낸다', '은신·지략. 되면 사문의 씨앗을 살린다'], ['몰래 빠져나간다', `${LIFE._in.J(f.n, '을를')} 버린다. 배신자가 된다`], [`${J(coal, '에')} 내통한다`, '목숨과 은자. 남몰래 한 일. 사문은 무너진다']];
+  const ch = yield* ask(P, '토벌령', `${f.n}의 척후가 피투성이로 돌아왔다. "${LIFE._in.J(coal, '이가')} 토벌령을 내렸습니다. 깃발이 산 아래를 덮었습니다. 사흘 뒤면 산문에 닿습니다." ${head ? '모두가 나를 본다.' : '장로들이 대청에 모였다.'}`, opts, head ? 0 : wch(P, [3, P.realm >= 1 ? 1.5 : 0.5, P.align < -30 ? 0.5 : 0.15, P.align < -20 ? 0.3 : 0.05]));
   if (ch === 0) {
     let win;
     if (head && C) { P.flags.leadMen = C.men; let r; try { r = yield* i.warRun(P, { men: Math.round(Math.max(60, C.men * 1.3)), avg: Math.max(1.5, P.realm - 1), leader }, { foe: coal, t: '정', attack: false, cause: '저들이 먼저 산문에 칼을 들이댔다', kind: 'purge', prestige: 2, home: (f.at || P.place) }); } finally { P.flags.leadMen = 0; } if (!P.alive) return; win = r && r.win; }
@@ -647,7 +647,7 @@ function* raidDefend(P, f) {
       const r1 = yield* i.fightAsk(P, gate, '토벌', { forced: true, lethal: true }); if (!P.alive) return;
       if (r1.win && P.R() < 0.6) { const r2 = yield* i.fightAsk(P, leader, '토벌대장', { lethal: true }); if (!P.alive) return; win = r2.win; } else win = r1.win && P.R() < 0.5;
     }
-    if (win) { P.merit = (P.merit || 0) + 40; i.addFame(P, 600 + P.realm * 300, 'infamy'); i.repAdd(P, f.id, 20); i.addAch(P, '본거지를 지키다'); note(P, 'raidHold'); say(P, `새벽이 되자 ${coal}의 깃발이 물러갔다. 산문 앞에 화살이 짚단처럼 박혀 있었다. ${f.n}은 살아남았다.`, 'big'); P.events.push(`${P.age}세에 ${coal}의 토벌을 막아 냈다`); }
+    if (win) { P.merit = (P.merit || 0) + 40; i.addFame(P, 600 + P.realm * 300, 'infamy'); i.repAdd(P, f.id, 20); i.addAch(P, '본거지를 지키다'); note(P, 'raidHold'); say(P, `새벽이 되자 ${coal}의 깃발이 물러갔다. 산문 앞에 화살이 짚단처럼 박혀 있었다. ${LIFE._in.J(f.n, '은는')} 살아남았다.`, 'big'); P.events.push(`${P.age}세에 ${coal}의 토벌을 막아 냈다`); }
     else { P.merit = Math.max(0, (P.merit || 0) - 10); note(P, 'raidFall'); if (P.R() < 0.4) i.hurtMe(P, 2, { why: '본거지가 무너지던 밤' }); say(P, `산문이 뚫렸다. 대청에 불이 붙었다. 살아남은 사람들과 함께 뒷산으로 흩어졌다. ${f.n}의 현판이 불길 속으로 떨어졌다.`, 'ng'); P.events.push(`${P.age}세에 ${f.n}의 본거지가 토벌로 불탔다`); if (P.world && G.WORLDSIM && G.WORLDSIM.crush && P.R() < 0.3) { /* 세계 시뮬에서는 세력의 생사를 세계가 정한다 */ } }
     return;
   }
