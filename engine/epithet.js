@@ -62,8 +62,13 @@ function young(P, A, bad) {
   return pk(P, l);
 }
 // 진영·태도에 따른 어른의 이름. stance: fond(우러름) · fear(두려움) · hate(미움)
+// 승려·도사(불·도 문파의 정식 제자)는 꼬리말이 따로 있다: 선사·신승(비구니 사태·신니), 진인·진군(여도사 선고)
+function cleric(P) { const m = P.member; if (!m || m.kind === '속가' || m.kind === '객경' || m.kind === '고용') return null; const f = I().facDef(m.fid); return f && (f.rel === '불' || f.rel === '도') ? f.rel : null; }
+EP.cleric = cleric;
 function mature(P, A, side, stance) {
   const t = tierOf(P), f = P.sex === 'f', W = A.W, S1 = A.S1, S2 = A.S2;
+  const cl = cleric(P);
+  if (cl && (side === 'all' || side === '정' || side === '민') && stance === 'fond') return S2 + (cl === '불' ? (f ? (t >= 3 ? '신니' : '사태') : (t >= 3 ? '신승' : '선사')) : (f ? '선고' : (t >= 3 ? '진군' : '진인')));
   const king = f ? '후' : '왕';
   if (side === '마') {
     if (stance === 'fond') return t >= 3 ? S1 + pk(P, ['마존', '마신']) : S1 + pk(P, ['마', '마군', W + '마']);
@@ -325,6 +330,26 @@ EP.tick = function (P) {
   sync(P);
 };
 
+// ---------- 칭호 도전의 말 ----------
+const fillT = (l, t, n, P) => l.replace(/\{t\}/g, t.t).replace(/\{n\}/g, n.name).replace(/\{at\}/g, (P.region || '중원'));
+const LETTER_IN = [ // 내게 오는 도전장
+  '객잔 탁자에 비수 한 자루가 꽂혔다. 비수에 매인 종이에 「{t} 귀하. 그 이름의 값을 확인하러 왔소. 보름 뒤 성 밖 버드나무 아래.」라고 적혀 있었다.',
+  '아침에 문간에 도전장이 놓여 있었다. 「{t}라는 이름은 한 사람의 것이 아니라 강호의 것이오. 내가 들고 갈 수 있는지 보겠소.」 끝에 {n}의 이름이 있었다.',
+  '장터 한복판에서 누가 내 이름을 크게 불렀다. "{t}! 그 이름, 오늘 내가 걸고 겨루겠소!" 구경꾼이 둘러섰다.',
+];
+const LETTER_OUT = [ // 내가 보내는 도전장
+  '밤새 먹을 갈아 도전장을 썼다. 「{t} {n} 어른께. 감히 그 이름을 걸고 한 수 청합니다.」',
+  '{n}이 머문다는 장원 문에 도전장을 걸었다. 「{t}의 이름을 묻습니다. 날짜와 자리는 어른께서 정하십시오.」',
+];
+const HOLDER_SAY = { // 칭호 주인이 싸움 앞에 하는 말
+  정: ['"이름이 탐나서 온 것인가, 칼이 궁금해서 온 것인가. 어느 쪽이든 받아 주지."', '"{t}라는 이름은 칼끝에 붙어 있네. 내 칼끝을 넘어 보게."', '"기개는 좋군. 다치지 말고 돌아가게."'],
+  중: ['"이십 년 동안 아무도 못 가져간 이름이오. 가져가 보시오."', '"이름은 가볍고 칼은 무겁소. 둘 다 들 수 있겠소?"'],
+  사: ['"이름이 탐나면 목숨도 걸어야지. 그게 셈이다."', '"하하, 또 하나 왔구나. 지난번 놈은 아직 다리를 전다."'],
+  마: ['"신교 밖에서 그 이름을 탐하는 자가 있었나. 재미있군."'],
+};
+const HOLDER_LOSE = ['"…졌네. {t}라는 이름, 무거울 걸세. 잘 지고 다니게."', '"오늘부터 그 이름은 자네 것이오. 나는 이제 이름 없는 늙은이로 살겠소."', '"한 수 차이였소. 그 한 수가 이름 값이오."'];
+const RIVAL_WIN = ['"그 이름, 내가 가져가오. 언제든 되찾으러 오시오."', '"오래 기다렸소. 이 이름이 얼마나 무거운지 이제 내가 알아보겠소."'];
+
 // ---------- 해마다 사건: 지켜 내기 · 도전 · 윗줄의 이름 · 장문인의 하사 (한 해에 하나) ----------
 function* ask(P, title, text, opts, who, autoW) {
   let ch;
@@ -353,7 +378,8 @@ function* defend(P) {
   else { const r = Math.max(t.grand ? 4 : 2, P.realm - (P.R() < 0.5 ? 1 : 0)); n = holderNpc(P, r, P.R() < 0.5 ? '후기지수' : '도전자', pk(P, ['정', '중', '사'])); if (n.role === '후기지수') n.age = 20 + Math.floor(P.R() * 10); }
   i.meet(P, n);
   const deadly = n.t === '사' && P.R() < 0.35;
-  const text = back ? `${t.since}년에 내게 「${t.t}」를 내준 ${J(n.name, '이가')} 다시 찾아왔다. ${pk(P, ['그동안 칼을 갈았다고 했다.', '눈빛이 그때와 달랐다.', '한 팔에 새 흉터가 늘어 있었다.'])} "그 이름, 돌려받으러 왔소."` : `${n.role === '후기지수' ? '이름 없는 후기지수' : (n.org ? n.org + '의 고수' : '먼 데서 온 고수')} ${J(n.name, '이가')} 「${t.t}」의 이름을 걸고 겨루자며 찾아왔다.${deadly ? ' 비무가 아니라 생사결을 청했다.' : ''}`;
+  const letter = back ? '' : fillT(pk(P, LETTER_IN), t, n, P) + ' ';
+  const text = back ? `${t.since}년에 내게 「${t.t}」를 내준 ${J(n.name, '이가')} 다시 찾아왔다. ${pk(P, ['그동안 칼을 갈았다고 했다.', '눈빛이 그때와 달랐다.', '한 팔에 새 흉터가 늘어 있었다.'])} "그 이름, 돌려받으러 왔소."` : `${n.role === '후기지수' ? '이름 없는 후기지수' : (n.org ? n.org + '의 고수' : '먼 데서 온 고수')} ${J(n.name, '이가')} 「${t.t}」의 이름을 걸고 겨루자며 찾아왔다. ${letter}${deadly ? '비무가 아니라 생사결을 청했다.' : ''}`.trim();
   const ch = yield* ask(P, '칭호를 건 도전', text, [['도전을 받는다', deadly ? '생사결. 지면 목숨과 칭호를 함께 잃는다' : '비무. 지면 칭호가 넘어간다'], ['거절한다', t.refused ? '두 번째 거절이면 칭호를 잃는다' : '이름값이 깎인다']], n, [4, 1]);
   cnt(P, 'challenged');
   if (ch === 1) {
@@ -371,7 +397,7 @@ function* defend(P) {
     i.addFame(P, t.grand ? 3000 : 400); cnt(P, 'defended'); t.defN = (t.defN || 0) + 1; if (t.defN >= 3) i.addAch(P, '칭호를 지키다');
     if (n.alive !== false) t.rival = n;
     i.say(P, back ? `${J(n.name, '이가')} 또 졌다. 칼을 거두며 "다음에는…" 하고 말끝을 흐렸다.` : `${RA(t.t)}는 이름은 그대로 내 것이었다.`, 'ok');
-  } else if (r && !r.retreat) lose(P, t, n, '패배');
+  } else if (r && !r.retreat) { if (P.alive) i.say(P, `${J(n.name, '이가')} 칼을 거두며 말했다. ${fillT(pk(P, RIVAL_WIN), t, n, P)}`, 'muted'); lose(P, t, n, '패배'); }
   else lose(P, t, n, '거절');
   return true;
 }
@@ -387,14 +413,15 @@ function* challenge(P) {
   const t = cands.find(x => x.grand) && P.R() < 0.6 ? cands.find(x => x.grand) : pk(P, cands), n = t.holder;
   t.seen = true; P.flags.epChY = P.year; i.meet(P, n); n.intel = true;
   const text = `${t.grand ? '천하' : t.region}에서 ${RA(t.t)} 불리는 사람은 ${J(n.name, '이다')}. ${t.since}년부터 그 이름을 지켜 왔다.${t.prev.length ? ` 그 앞의 주인은 ${ESS0(t.prev[t.prev.length - 1].name)}.` : ''} ${A.art ? `${J('「' + A.art + '」', '을를')} 쥔 손이 근질거렸다.` : ''}`;
-  const ch = yield* ask(P, `「${t.t}」에게 도전`, text, [['비무로 칭호를 다툰다', '이기면 칭호가 넘어온다. 지면 이름값이 깎인다'], ['생사결을 청한다', '이기면 칭호를 잇고, 지면 죽을 수 있다'], ['아직은 때가 아니다', '']], n, [3, 1, 2]);
+  const ch = yield* ask(P, `「${t.t}」에게 도전`, text + ' ' + fillT(pk(P, LETTER_OUT), t, n, P), [['비무로 칭호를 다툰다', '이기면 칭호가 넘어온다. 지면 이름값이 깎인다'], ['생사결을 청한다', '이기면 칭호를 잇고, 지면 죽을 수 있다'], ['아직은 때가 아니다', '']], n, [3, 1, 2]);
   cnt(P, 'challenge');
   if (ch === 2) { i.say(P, `「${t.t}」의 이름을 마음에만 새겼다.`, 'muted'); return true; }
+  i.say(P, `${J(n.name, '이가')} 도전장을 읽고 나를 맞았다. ${fillT(pk(P, HOLDER_SAY[n.t] || HOLDER_SAY.중), t, n, P)}`, 'act');
   P._epFight = t.key;
   const r = yield* i.fightAsk(P, n, `「${t.t}」와의 ${ch === 1 ? '생사결' : '비무'}`, ch === 1 ? { lethal: true, forced: true } : { spar: true, forced: true });
   P._epFight = null;
   if (!P.alive) return true;
-  if (r && r.win) inherit(P, t, n, ch === 1 ? '생사결' : '비무');
+  if (r && r.win) { if (n.alive !== false && ch !== 1) i.say(P, `${J(n.name, '이가')} 숨을 고르며 말했다. ${fillT(pk(P, HOLDER_LOSE), t, n, P)}`, 'muted'); inherit(P, t, n, ch === 1 ? '생사결' : '비무'); }
   else if (r && !r.retreat) { i.addFame(P, -10); n.bond = (n.bond || 0) + 5; i.say(P, `${J(n.name, '이가')} 칼을 거두었다. "몇 해 더 갈고 오게." 「${t.t}」는 아직 멀었다.`, 'muted'); }
   return true;
 }
