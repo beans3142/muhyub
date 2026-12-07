@@ -157,21 +157,22 @@ SC.duel = function* (P, n, opts, per) {
   const CLASH = [m => m >= 1 ? '칼과 칼이 열 합을 넘었다. 상대의 숨이 거칠어진다.' : m > -1 ? '칼과 칼이 열 합을 넘었다.' : '열 합을 넘기는 사이 옷자락이 몇 군데 찢겼다.', m => m >= 1 ? '상대가 한 걸음씩 밀려난다. 발밑의 흙이 패였다.' : m > -1 ? '서로 한 치도 내주지 않는다. 칼끝이 부딪칠 때마다 불똥이 튄다.' : '상대의 칼이 점점 깊이 들어온다. 막는 팔이 저려 온다.', m => m >= 1 ? '상대의 초식이 흐트러지기 시작했다.' : m > -1 ? '숨을 고를 틈도 없이 다시 맞붙었다.' : '등 뒤로 벽이 느껴졌다. 더 물러설 곳이 줄어든다.'];
   // 교전(2026-12-07): 합마다 상대가 제 결·경지·기세대로 수를 내고(engine/qi.js), 나는 내가 가진 것(기의 발현·보법·초식·내력)으로 받는다.
   // 목숨이 걸린 팽팽한 싸움은 두 합을 묻는다
-  const asks = decisive ? 2 : 1;
+  // 버티며 읽기를 고르면 합이 이어진다(최대 넷): 오성·무재가 좋은 사람은 버티는 사이 상대의 버릇을 찾고, 상대는 일부러 허점을 보이기도 한다
+  let asks = decisive ? 2 : 1; const bout = LIFE.QC ? LIFE.QC.bout() : null;
   for (let round = routine && !ambush ? asks : 0; round <= asks; round++) {
     m += roll(P, p0, m * 0.08) * (round === 0 ? 0.8 : round < asks ? 0.6 : 1);
     if (P.alive && (yield* insightBeat(P, n, hard + (m < 0 ? 1 : 0)))) m += 0.6;
     if (round === asks) break;
-    const mv = LIFE.QC ? LIFE.QC.foeMove(P, n, m) : null;
-    const ans = mv ? LIFE.QC.answers(P, n, mv) : [];
+    const mv = LIFE.QC ? LIFE.QC.foeMove(P, n, m, bout) : null;
+    const ans = mv ? LIFE.QC.answers(P, n, mv, bout) : [];
     // 대응은 셋까지: 내 기로 받는 수가 있으면 맨몸의 수 하나와 기의 수 둘, 없으면 맨몸의 수 셋
-    const qa = ans.filter(x => x.qi), ba = ans.filter(x => !x.qi), pickA = qa.length ? ba.slice(0, 3 - Math.min(2, qa.length)).concat(qa.slice(0, 2)) : ba.slice(0, 3);
+    const keep = ans.filter(x => x.keep), qa = ans.filter(x => x.qi && !x.keep), ba = ans.filter(x => !x.qi && !x.keep), pickA = (qa.length ? ba.slice(0, 3 - Math.min(2, qa.length)).concat(qa.slice(0, 2)) : ba.slice(0, 3)).concat(keep);
     const B = pickA.map(x => [x.n, x.tip, 'fore', x]);
     if (!B.length) B.push(['몰아친다', m >= 0 ? TIP('pushUp', '이 기세면 끝낼 수 있을 것 같다') : TIP('pushDn', '밀리는 중에 몰아치면 크게 다칠 것 같다'), 'fore'], ['버티며 틈을 본다', TIP('hold', '크게 무너지지는 않을 것 같다'), 'fore']);
     // 초식(engine/forms.js): 상대가 밀고 들어오면 수비 초식, 아니면 공세·변초
-    const def = mv && /몰아침|내려침|강기|발출|암기|덮침|물어뜯음|후려침/.test(mv.k);
+    const def = mv && /몰아침|내려침|강기|발출|암기|덮침|물어뜯음|후려침/.test(mv.k), gap = mv && mv.k === '허점';
     const fp = LIFE.FM && LIFE.FM.pick(P, def || m < -0.3 ? '수' : '공') || (LIFE.FM && LIFE.FM.pick(P, '공'));
-    if (fp) B.splice(Math.min(1, B.length), 0, [`「${fp.f.n}」${i.J(fp.f.n, '을를').slice(fp.f.n.length)} 펼친다`, `${fp.art.def.n} ${fp.f.title} — ${LIFE.FM.formLine(fp.f)}${LIFE.QC ? LIFE.QC.formTail(P, fp.art, fp.f) : ''}`, 'fore']);
+    if (fp && !gap) B.splice(Math.min(1, B.length), 0, [`「${fp.f.n}」${i.J(fp.f.n, '을를').slice(fp.f.n.length)} 펼친다`, `${fp.art.def.n} ${fp.f.title} — ${LIFE.FM.formLine(fp.f)}${LIFE.QC ? LIFE.QC.formTail(P, fp.art, fp.f) : ''}`, 'fore']);
     if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', TIP('allin', '마음이 버텨 주면 판을 뒤집을 것 같다'), 'fore']);
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
     const head = `${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}`;
@@ -179,7 +180,7 @@ SC.duel = function* (P, n, opts, per) {
     const chosen = B[b] || B[0], pb = chosen[0];
     if (mv) i.say(P, mv.txt, 'act');
     i.say(P, `▸ ${pb}`, 'pick');
-    if (chosen[3]) m += LIFE.QC.resolve(P, n, mv, chosen[3]);
+    if (chosen[3]) { m += LIFE.QC.resolve(P, n, mv, chosen[3], bout); if (chosen[3].hold && asks < 4 && round + 1 >= asks) asks++; }
     else if (fp && pb.startsWith('「')) { const u = LIFE.FM.use(P, fp, n.name); m += u.d; if (!u.ok && m < 0 && P.R() < 0.2) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 초식이 막혀` }); }
     else if (pb === '몰아친다') { m += 0.4; if (m < 0 && P.R() < 0.3) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 무리하게 덤비다` }); }
     else if (pb === '버티며 틈을 본다') m += 0.15;
