@@ -341,7 +341,9 @@ const sungTxt = (a, v) => `${sungN(a, v)}${sungUnit(a)}`;
 function artLv(a) { const mx = artMax(a.def); return !a.def.layers && mx === 10 ? LV10(sungN(a)) : LV12(s12(a)); }
 function artLvTxt(a) { const mx = artMax(a.def), lv = artLv(a); return lv === '대성' ? `대성(${mx}${sungUnit(a)})` : `${lv} ${sungTxt(a)}/${mx}${sungUnit(a)}`; }
 LIFE.sungTxt = sungTxt; LIFE.artLv = artLv; LIFE.artLvTxt = artLvTxt;
-function sungCap(P, a) {
+// 성 상한 = 경지가 허락하는 깊이(sungCapRealm)와 무공의 벽(engine/artgate.js) 가운데 낮은 쪽
+function sungCap(P, a) { return Math.min(sungCapRealm(P, a), LIFE.AG ? LIFE.AG.cap12(P, a) : 12); }
+function sungCapRealm(P, a) {
   let c = SUNG_CAP[P.realm][gIdx(a.def.g)];
   if (P.apt.오성 >= 90) c += 2; else if (P.apt.오성 >= 75) c += 1;
   if (P.realm > 0 && NEXT[P.realm + 1]) c += Math.max(0, P.enl - NEXT[P.realm + 1][1]);
@@ -3591,12 +3593,13 @@ function trainYear(P, cnt) {
     // 그릇이 모자라면 반성(半成)까지만 오른다
     const capS = soft ? cap * 0.5 : cap;
     if (a.sung < capS) a.sung = Math.min(capS, a.sung + slow * artMax(a.def) / 12 * 3.0 * share * (a.def.role === '심법' ? breath : tr) * und * tmul * cm * closed * GRADE_DIFF[gIdx(a.def.g)] * (LIFE.T ? LIFE.T.artMul(P, a) : 1) * (LIFE.W ? LIFE.W.trainMul(P, a) : 1) * (LIFE.FM ? LIFE.FM.slow(P, a) : 1)); // 성마다 필요한 몸·내공·병기술(engine/forms.js)
-    else if (focus.includes(a) && a.capNoted == null && a.sung < artMax(a.def)) { a.capNoted = P.realm; P.flags.blockedArt = a; say(P, `「${a.def.n}」${J(a.def.n, '이가').slice(-1)} ${sungTxt(a)}에서 막혔다. 경지가 받쳐 주지 않는다.`, 'muted'); }
+    else if (focus.includes(a) && a.capNoted == null && a.sung < artMax(a.def) && !(LIFE.AG && LIFE.AG.cap12(P, a) < sungCapRealm(P, a))) { a.capNoted = P.realm; P.flags.blockedArt = a; say(P, `「${a.def.n}」${J(a.def.n, '이가').slice(-1)} ${sungTxt(a)}에서 막혔다. 경지가 받쳐 주지 않는다.`, 'muted'); }
     if (a.capNoted != null && a.capNoted !== P.realm) a.capNoted = null;
     const after = s12(a);
     if (LIFE.FM && after > before) LIFE.FM.onSung(P, a, before, after);
     for (const mk of [4, 8, 12]) if (before < mk && after >= mk) { say(P, `「${a.def.n}」 ${mk === 12 ? '대성' : mk + '성'}에 이르렀다.`, mk === 12 ? 'big' : 'art'); if (mk === 12) addAch(P, '대성'); }
   }
+  if (LIFE.AG) LIFE.AG.year(P, cnt, focus);
   if (LIFE.D) { LIFE.D.insight(P, m || h, focus, cnt); LIFE.D.fakeYear(P, cnt); }
   if (LIFE.E && LIFE.E.libRecall) LIFE.E.libRecall(P);
   // 스탯 성장
@@ -3946,7 +3949,7 @@ function realmApt(P) {
   const g = aptUp(P, '근골', P.realm >= 6 ? 6 : P.realm >= 4 ? 4 : P.realm >= 2 ? 2 : 1); aptUp(P, '심성', P.realm >= 4 ? 3 : 1);
   if (g >= 4) say(P, '경지가 오르며 몸이 다시 짜였다. 뼈마디가 굵어지고 숨이 깊어졌다.', 'ok');
 }
-function enlArt(P) { const m = mainArt(P); if (!m) return; const mx = artMax(m.def), b = m.sung; m.sung = Math.min(mx, m.sung + mx / 8); if (m.sung > b) say(P, `「${m.def.n}」에서 늘 막히던 대목이 이어졌다. 초식과 초식 사이가 한 호흡으로 붙는다.`, 'ok'); }
+function enlArt(P) { if (LIFE.AG) LIFE.AG.onEnl(P); const m = mainArt(P); if (!m) return; const mx = artMax(m.def), b = m.sung; m.sung = Math.min(mx, m.sung + mx / 8); if (m.sung > b) say(P, `「${m.def.n}」에서 늘 막히던 대목이 이어졌다. 초식과 초식 사이가 한 호흡으로 붙는다.`, 'ok'); }
 function enlApt(P) { aptUp(P, '오성', 4); aptUp(P, '심성', 2); }
 function realmTraits(P) {
   realmApt(P);

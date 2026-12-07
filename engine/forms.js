@@ -166,6 +166,7 @@ F.pick = function (P, kind) {
 F.use = function (P, pk, foe) {
   const i = I(), { art, f } = pk, st = famOf(art.def).need[0][0];
   const fu = art.fu || (art.fu = {}); fu[f.n] = (fu[f.n] || 0) + 1;
+  if (LIFE.AG) LIFE.AG.onUse(P, art);
   const skill = Math.min(15, fu[f.n] * 1.5) + (i.s12(art) - f.at / maxOf(art.def) * 12) * 2;
   const r = i.check(P, st, f.t === '살' ? 55 : 45, skill);
   const name = `「${f.n}」`;
@@ -186,6 +187,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 F.html = function (P, a) {
   const i = I(), def = a.def, mx = maxOf(def), unit = isHeart(def) ? '층' : '성', s = Math.floor(a.sung + 1e-9), next = s + 1;
   const rows = [];
+  if (LIFE.AG) { const g = LIFE.AG.html(P, a); if (g) rows.push(g); }
   rows.push(`<div class="fm-k">${esc(famOf(def).fam)} · ${esc(def.g)} · ${mx}${unit}${def.my && def.my[0] ? ` · 묘리 ${esc(def.my[0])}` : ''}</div>`);
   if (next <= mx) {
     const need = F.needAt(def, next);

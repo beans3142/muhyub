@@ -94,6 +94,7 @@ SC.dono = function* (P, n, opts, res, p) {
   const a = yield { ask: '돈오', text, who: n, npc: n, options: A };
   const pick = (A[a] || A[0])[0]; i.say(P, `▸ ${pick}`, 'pick');
   if (/길을 따라/.test(pick)) {
+    if (LIFE.AG) LIFE.AG.giveWk(P, i.mainArt(P), '돈오');
     i.say(P, `생각하기 전에 칼이 나갔다. ${art}의 초식 셋이 한 줄기로 이어지며 ${jo(n.name, '의', '의')} 빈틈으로 흘러들었다. 머리로만 알던 이치가 몸에 새겨졌다.`, 'big');
     i.surge(P, { prog: 80, enl: 1, qiAdd: (i.REQQI[Math.min(8, P.realm + 1)] || 20) * 0.12 });
   } else {
