@@ -430,10 +430,11 @@ function npcClasses(n, P, age) {
 }
 const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && hasArt(k)));
 const fitCache = new Map();
+let FIT_AVOID = null;
 function fitFace(n, P, cand) {
   const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
   const key = [n.name, role, age, sex, n.fid, n.realm, n.career, n.temper, n.family ? 1 : 0, n.disguise ? 1 : 0, cand].join('|');
-  if (fitCache.has(key)) return fitCache.get(key);
+  if (!FIT_AVOID && fitCache.has(key)) return fitCache.get(key);
   const w = npcClasses(n, P, age), wb = n.family ? null : roleWb(role), boss = BOSS_ROLE.test(role), elder = ELDER_PIC_ROLE.test(role) || age >= 70;
   const mood = moodOf(n.temper), c0 = cand && artFile(cand), m0 = c0 && PORTRAIT_META[c0], maxW = Math.max(...Object.values(w)), core = roleCore(role);
   const pref = new Set(PREF_PIC.filter(([re]) => re.test(core)).flatMap(([, l]) => l));
@@ -465,14 +466,16 @@ function fitFace(n, P, cand) {
     if (s > best) best = s;
     list.push([k, s]);
   }
-  list = list.filter(x => x[1] >= best - 2).map(x => x[0]).sort();
+  // 이 생에서 다른 사람이 이미 쓰는 그림(FIT_AVOID)은 맞는 그림이 남아 있으면 뺀다. 그때는 점수 폭을 10까지 넓혀 같은 부류의 다른 그림을 찾는다
+  const near = list.filter(x => x[1] >= best - 2).map(x => x[0]), free = FIT_AVOID && list.filter(x => x[1] >= best - 10 && !FIT_AVOID.has(x[0])).map(x => x[0]);
+  list = (free && free.length && near.some(k => FIT_AVOID.has(k)) ? free : near).sort();
   // 역할 규칙이 고른 그림이 맞으면 그것(같은 그림의 얼굴 판 고르기는 variant가 한다)
   // FNV 해시의 낮은 비트는 이름 글자에 묶여 있어(아이 형편 %2와 같이 움직임) 섞은 뒤 고른다. 안 섞으면 동무 그림 일부가 전혀 안 나왔다
   const hv = hashStr((n.name || role) + '|fit'), hm = Math.imul(hv ^ (hv >>> 16), 0x45d9f3b) >>> 0;
   const pick = list.length ? list[((hm ^ (hm >>> 13)) >>> 0) % list.length] : null;
   // 뽑힌 그림이 역할 규칙의 그림이면 그 규칙이 붙인 꼬리(옷 색 등)를 그대로 둔다
   const out = !pick ? null : c0 && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') ? cand : pick;
-  fitCache.set(key, out);
+  if (!FIT_AVOID) fitCache.set(key, out);
   return out;
 }
 // 때 묻은 옷: 하층민·산적·거지·갇힌 사람
@@ -504,7 +507,13 @@ function npcFace(n, P) {
   // 나이 단계가 바뀐 사람은 전에 쓰던 그림의 다른 나이 판(B01_s2 → B01, C29 → C29_s4)이 있으면 그것으로 늙힌다. 다른 사람 얼굴로 바뀌지 않게(2026-12-08)
   const old = m && m.dis === dis && m.id && !/^[NM]\d/.test(m.id) && artFile(m.id).replace(/_s\d$/, '');
   const aged = old && [old, ...[0, 1, 2, 3, 4].map(k => `${old}_s${k}`)].find(k => k !== artFile(m.id) && compatibleArt(k, age, sex));
-  const id = aged ? aged + (String(m.id).includes('~') ? '~' + String(m.id).split('~')[1] : '') : npcFaceOnce(n, P);
+  let id = aged ? aged + (String(m.id).includes('~') ? '~' + String(m.id).split('~')[1] : '') : npcFaceOnce(n, P);
+  // 한 생에서 이미 다른 사람이 쓰는 그림이면 다른 그림을 찾는다. 형제 둘, 손님 둘이 같은 얼굴로 나오던 문제(2026-12-08). 맞는 그림이 그것뿐이면 그대로
+  const taken = new Set([...memo].filter(([k, v]) => k !== n.name && v.id).map(([, v]) => artFile(v.id)));
+  if (!aged && id && !/^[NM]\d|^P_/.test(id) && taken.has(artFile(id))) {
+    FIT_AVOID = taken;
+    try { for (let k = 0; k <= 8 && taken.has(artFile(id)); k++) { const alt = npcFaceOnce(k ? Object.assign({}, n, { name: n.name + '#' + k }) : n, P); if (alt && !taken.has(artFile(alt))) id = alt; } } finally { FIT_AVOID = null; }
+  }
   memo.set(n.name, { id, sex, st, dis, weak: !whole });
   return id;
 }
