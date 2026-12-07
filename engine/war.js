@@ -10,7 +10,7 @@
 const G = root, LIFE = G.LIFE;
 if (!LIFE) return;
 // 난이도 손잡이(2026-12-07 맞춤, docs/p30-war.md 5장): 본산 결집 배율, 연합 배율, 저쪽 고수·무리 경지 바닥, 명분 없는 싸움의 사기 감점
-const K = { rally: 0.6, rallyP: 0.15, coal: 1.3, dreadFloor: 0.75, champGap: 1, avgGap: 1, noCause: 6 };
+const K = { rally: 0.75, rallyP: 0.15, coal: 1.3, dreadFloor: 0.95, champGap: 1, avgGap: 0.3, noCause: 6, champCap: 1.15, momIn: 25, read: 0.6, counter: 0.3, morW: 0.6, sharp: 1.1, leadAcc: [0.6, 0.3], dieP: [0.07, 0.14] };
 const W = LIFE.WAR = { K, legacy: false, stats: { camp: 0, win: 0, asks: 0, rounds: 0, rout: 0, routed: 0, died: 0, duel: 0, duelWin: 0, kinds: {}, kindWin: {}, maxAsk: 0 } };
 const I = () => LIFE._in;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -140,7 +140,9 @@ function status(B) {
 }
 // 무리의 힘(머릿수^0.6 × 경지 값^0.12)과 고수 전력(무위)
 const troops = side => Math.pow(Math.max(1, side.men), 0.6) * Math.exp(lv(side.avg) * 0.12);
-const morK = m => 0.5 + clamp(m, 0, 100) / 100;
+// 고수 전력: 무위 비^0.12, 0.6~1.6배 안에서(주인공의 무위는 같은 경지 상대보다 크게 나와 그대로 두면 대군 싸움을 혼자 정한다)
+const champK = (a, b) => clamp(Math.pow(a / Math.max(1, b), 0.12), 1 / K.champCap, K.champCap);
+const morK = m => 1 - K.morW / 2 + K.morW * clamp(m, 0, 100) / 100;
 function tacMul(B, t, mine, sky) {
   const def = mine ? !B.o.attack : B.o.attack, T = TER[B.ter] || {};
   let k = (DEF_ONLY.has(t) && !def) ? 0.9 : (T[t] || 1);
@@ -241,7 +243,7 @@ W.campaign = function* (P, o) {
   const rally = o.attack && (o.prestige || 1) >= 2 ? Math.round(men0 * (K.rally + K.rallyP * o.prestige) * coalK * (0.85 + P.R() * 0.3)) : !o.attack && o.kind === 'dread' ? Math.round(men0 * K.dreadFloor * coalK * (0.85 + P.R() * 0.3)) : 0;
   if (rally > o.men) o.men = rally;
   if (big) o.avg = Math.max(o.avg, myAvg - K.avgGap); // 본산·연합의 무리는 오합지졸이 아니다
-  const foe = { men: o.men, men0: o.men, avg: o.avg, eq: clamp((o.prestige || 1) >= 3 ? 2 : 1, 0, 3), mor: clamp(55 + (o.prestige || 1) * 4 + (o.attack ? 8 : 0) + (o.attack && !o.cause ? K.noCause : 0), 30, 85), used: {}, sup: 1, cunning: L.realm >= 5 || P.R() < 0.3, champs: [L, foeChamp] };
+  const foe = { men: o.men, men0: o.men, avg: o.avg, eq: clamp(Math.max((o.prestige || 1) >= 3 ? 2 : 1, big ? h.eq : 0), 0, 3), /* 큰 세력은 병장기도 내 급으로 갖춘다 */ mor: clamp(55 + (o.prestige || 1) * 4 + (o.attack ? 8 : 0) + (o.attack && !o.cause ? K.noCause : 0), 30, 85), used: {}, sup: 1, cunning: L.realm >= 5 || P.R() < 0.3, champs: [L, foeChamp] };
   // 고수 전력: 맨 앞의 고수 + 나머지의 30%
   const myCh = [P].concat(myChamps(P));
   const cw = (arr, f) => { const v = arr.filter(x => x && (x === P ? P.alive : x.alive !== false)).map(f).sort((a, b) => b - a); return v.length ? v[0] + v.slice(1).reduce((a, b) => a + b * 0.3, 0) : 1; };
@@ -352,23 +354,30 @@ W.campaign = function* (P, o) {
       const b = opts[ch][3], p = i.winP(P, i.npcWuwei(b), i.npcWuwei(champ), 1, 1, Math.max(b.realm, champ.realm));
       if (P.R() < p) { won(); b.bond = Math.min(100, (b.bond || 0) + 8); log(`${J(b.name, '이가')} 말없이 나섰다. 스무 합 만에 ${champ.name}의 칼이 땅에 떨어졌다. ${J(b.name, '이가')} 돌아와 내 앞에 고개를 숙였다.`, 'big'); }
       else { lost(); if (P.R() < 0.35) { b.alive = false; b.died = P.year; log(`${J(b.name, '이가')} 나섰다. ${champ.name}의 칼이 그의 가슴을 꿰뚫었다. 시신을 거두러 나간 이들이 울었다.`, 'ng'); } else log(`${J(b.name, '이가')} 피투성이가 되어 돌아왔다. 목숨은 건졌다.`, 'ng'); }
+    } else if (k === 'lead' && P.R() < (foe.cunning ? K.leadAcc[0] : K.leadAcc[1])) {
+      // 영리한 적장은 생사결에 잘 응하지 않는다. 저쪽 고수를 대신 받는다
+      log(`${J(L.name, '은는')} 진 뒤에서 웃기만 했다. "장수가 칼 한 자루로 싸우는 줄 아는가." 대신 ${J(champ.name, '이가')} 칼을 뽑았다.`, 'muted');
+      const r = yield* i.fight(P, champ, { title: '진 앞의 겨룸', noGap: true });
+      if (!P.alive) return end(false, true);
+      if (r.win) { won(); log(`${J(champ.name, '이가')} 무릎을 꿇었다. 우리 진에서 함성이 터졌다.`, 'big'); } else { lost(); log(`${J(champ.name, '이가')} 칼을 거두며 웃었다. 저쪽 진에서 북이 울렸다.`, 'ng'); }
     } else if (k === 'lead') {
       const r = yield* i.fight(P, L, { title: '일기토', lethal: true, noGap: true });
       if (!P.alive) return end(false, true);
-      if (r.win) { st.duelWin++; B.mom += 50; me.mor += 15; foe.mor -= 30; B.leaderDown = true; foe.cunning = false; log(`${J(L.name, '이가')} 쓰러졌다. 저쪽 진의 깃발이 하나둘 기울었다.`, 'big'); }
+      if (r.win) { st.duelWin++; B.mom += 40; me.mor += 10; foe.mor -= 20; B.leaderDown = true; foe.cunning = false; log(`${J(L.name, '이가')} 쓰러졌다. 저쪽 진의 깃발이 하나둘 기울었다.`, 'big'); }
       else { B.mom -= 40; me.mor -= 20; log(`${J(L.name, '을를')} 넘지 못했다. 피를 토하며 진으로 돌아왔다.`, 'ng'); }
     } else { B.mom -= 15; me.mor -= 5; log(`진문을 닫았다. ${J(champ.name, '이가')} 해가 질 때까지 욕을 퍼붓다 돌아갔다.`, 'muted'); }
   }
 
-  // 5. 결전: 합마다 전술을 고른다
+  // 5. 결전: 합마다 전술을 고른다. 싸움 앞의 일(겨룸·서두름·연승)로 쌓인 기세는 ±40까지만 들고 들어간다
+  B.mom = clamp(B.mom, -K.momIn, K.momIn);
   const myCW = cw(myCh, myW);
   const rounds = o.short ? 2 : 3;
   for (let r = 0; r < rounds && P.alive; r++) {
     st.rounds++;
     if (r > 0) B.sky = P.R() < 0.6 ? B.sky : skyRoll(P, B.se);
-    const ft = B.leaderDown ? pick(P, ['정면', '수성']) : wpick(P, foeWeights(B, foeAvail(B)));
+    let ft = B.leaderDown ? pick(P, ['정면', '수성']) : wpick(P, foeWeights(B, foeAvail(B)));
     // 읽기: 척후가 성공했으면 대개, 아니면 수읽기로 가끔
-    const rp = B.read >= 2 ? 0.75 : B.read >= 1 ? 0.4 : 0.1 + Math.max(0, insight - 60) / 250;
+    const rp = B.read >= 2 ? K.read : B.read >= 1 ? 0.4 : 0.1 + Math.max(0, insight - 60) / 250;
     B.known = P.R() < rp ? ft : null; const half = !B.known && P.R() < rp + 0.25 ? KIND[ft] : null;
     const avail = myAvail(B), opts = avail.map(t => [TAC[t].n, hintOf(B, t), t]);
     if (r >= 1 && me.mor < 45) opts.push(['군을 물린다', '이번 싸움은 진다. 사람은 덜 잃는다', 'back']);
@@ -377,6 +386,8 @@ W.campaign = function* (P, o) {
     const ch = yield* ask(o.attack ? '결전' : '방어전', intro, opts, autoK);
     const t = opts[ch][2];
     if (t === 'back') { retreat = true; const d = Math.round(me.men * 0.05); me.men -= d; me.lost += d; log(`후위를 남기고 군을 물렸다. ${d ? `뒤를 막던 ${d}명이 돌아오지 못했다.` : ''}`, 'ng'); break; }
+    // 영리한 장수는 내 진이 움직이는 것을 보고 마지막에 진을 바꾼다
+    if (foe.cunning && !B.leaderDown && P.R() < K.counter) { const fa = foeAvail(B); const c = fa.reduce((a, x) => M[x][t] * tacMul(B, x, false, B.sky) > M[a][t] * tacMul(B, a, false, B.sky) ? x : a, fa[0]); if (c !== ft) { ft = c; log(`${J(L.name, '이가')} 우리 진이 움직이는 것을 보고 막판에 진을 바꿨다. 저쪽은 ${PLAN[ft]}.`, 'ng'); } }
     B.last = t; me.used[t] = 1; foe.used[ft] = 1;
     // 위력: 머릿수^0.6×경지 값 × 장비 × 사기 × 기세 × 고수 전력 × 상성 × 지형·날씨
     let myM = M[t][ft] * tacMul(B, t, true, B.sky), foM = tacMul(B, ft, false, B.sky);
@@ -384,8 +395,8 @@ W.campaign = function* (P, o) {
     if (t === '진법' && !i.check(P, '지략', 50, 0, '진법').ok) myM *= 0.85;
     if (t === '이간' && me.used.이간 > 1) myM *= 0.8;
     const foCW = cw(foe.champs, foeW) * (B.leaderDown ? 0.3 : 1);
-    const ratio = (troops(me) / troops(foe)) * Math.pow(myCW / Math.max(1, foCW), 0.2) * (EQK[me.eq] / EQK[foe.eq]) * (morK(me.mor) / morK(foe.mor)) * ((1 + B.mom / 400) / (1 - B.mom / 400)) * (myM / foM);
-    const p = clamp(1 / (1 + Math.pow(ratio, -1.4)), 0.05, 0.95), win = P.R() < p, mg = win ? 1 - p : p; // 뜻밖의 승패일수록 크게 흔들린다
+    const ratio = (troops(me) / troops(foe)) * champK(myCW, foCW) * (EQK[me.eq] / EQK[foe.eq]) * (morK(me.mor) / morK(foe.mor)) * ((1 + B.mom / 400) / (1 - B.mom / 400)) * (myM / foM);
+    const p = clamp(1 / (1 + Math.pow(ratio, -K.sharp)), 0.05, 0.95); if (W.trace) (B.ps = B.ps || []).push([t, ft, +p.toFixed(2), +(troops(me) / troops(foe)).toFixed(2), +champK(myCW, foCW).toFixed(2), Math.round(B.mom), Math.round(me.mor), Math.round(foe.mor)]); const win = P.R() < p, mg = win ? 1 - p : p; // 뜻밖의 승패일수록 크게 흔들린다
     const shield = (t === '수성' || ft === '수성') ? 0.6 : 1;
     const lw = (0.02 + 0.03 * (1 - mg)) * shield, ll = (0.06 + 0.1 * mg) * shield;
     const dm = Math.round(me.men * (win ? lw : ll)), de = Math.round(foe.men * (win ? ll : lw));
@@ -428,12 +439,12 @@ W.campaign = function* (P, o) {
       s.식 = Math.round(s.식 * 0.7);
       log(retreat ? `군을 물려 돌아왔다. ${lostT}` : routed < 0 ? `우리 쪽이 먼저 무너졌다. 대열이 흩어져 저마다 살길을 찾았다. ${lostT} 군량 수레 몇을 버리고 왔다.` : `끝내 밀렸다. ${lostT}`, 'ng');
       if (!retreat && P.R() < (routed < 0 ? 0.45 : 0.25)) i.hurtMe(P, 2, { why: `${J(o.foe, '과와')}의 싸움에서` });
-      if (P.alive && !retreat && P.R() < (routed < 0 ? 0.07 : 0.03)) { st.died++; i.die(P, `${J(o.foe, '과와')}의 싸움에서 패주하다 쓰러졌다`, 'combat'); }
+      if (P.alive && !retreat && P.R() < (routed < 0 ? K.dieP[1] : K.dieP[0])) { st.died++; i.die(P, `${J(o.foe, '과와')}의 싸움에서 패주하다 쓰러졌다`, 'combat'); }
     }
     // 병장기는 쓰면 닳는다. 철이 있으면 손보고, 없으면 한 등급 내려간다
     if (h.eq > 1 && P.R() < 0.5) { const need = Math.ceil(men0 / 30); if (s.철 >= need) s.철 -= need; else { h.eq--; log(`벼린 병장기가 이가 빠졌다. 손볼 철이 없어 장비가 ${J(EQN[h.eq], '으로')} 내려갔다.`, 'muted'); } }
     st.maxAsk = Math.max(st.maxAsk, B.asks);
-    if (W.trace) W.trace.push({ k: o.kind, men: men0, foe: foe.men0, r: P.realm, lr: L.realm, avg: +myAvg.toFixed(1), favg: o.avg, mor: Math.round(me.mor), fmor: Math.round(foe.mor), mom: Math.round(B.mom), win, routed, eq: me.eq, feq: foe.eq });
+    if (W.trace) W.trace.push({ k: o.kind, men: men0, foe: foe.men0, r: P.realm, lr: L.realm, avg: +myAvg.toFixed(1), favg: o.avg, mor: Math.round(me.mor), fmor: Math.round(foe.mor), mom: Math.round(B.mom), win, routed, eq: me.eq, feq: foe.eq, ps: B.ps, duel: B.duelR });
     // 세계: 내가 이끈 싸움의 결과가 다음 판도에 남는다(world.js heroMul, docs/p8-world.md 4-2)
     if (P.world && G.WORLDSIM.hero && C.wid && o.fid) G.WORLDSIM.hero(P.world, win ? { fid: C.wid, foe: o.fid, mul: Math.min(1.5, 1.15 + Math.max(0, B.mom) / 300) } : { fid: o.fid, foe: C.wid, mul: 1.15 });
     return { win, outcome: win ? (routed > 0 && foeLost > foe.men0 * 0.4 ? '대성공' : '성공') : '실패', retreat, lost: me.lost, foeLost, mom: B.mom };

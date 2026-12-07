@@ -112,7 +112,7 @@
 
 | 파일 | 내용 | 처리 |
 |---|---|---|
-| `system.md` | 등급어·경지·특성·초기 스탯 초안 | 단계 1·2 문서로 흡수 후 정리 |
+| `docs/archive/system-초안.md` | 등급어·경지·특성·초기 스탯 초안 | 2026-12-07 p1·p2·p3·p29로 흡수, 보관 |
 | `data/arts.js`, `tools/gen_arts.js` | 무공 10,830종(문파의 결은 `tools/faction_styles.js`가 아니라 `data/factions.js` `style.mr`에 있다. 그 도구 파일은 없다). 3단계 뜻 음절 사전으로 이름과 효과를 함께 생성. `tech`는 무학 등급 위력(1단계 개정 3), 역할·계보·고유 효과·상성 짝 필드(3단계 9장) | 3단계 기준으로 다시 만듦(완료) |
 | `data/signature.js` | 세력 103곳 대표 무공(세력당 15~25) | 4단계에서 세력 확정 후 다시 생성 |
 | `data/traits.js`, `tools/gen_traits.js` | 2단계 문서 3장 표에서 자동 생성. 숫자는 d100·자질 15~90 척도. 2026-12-06 로드 결과(다른 특성 파일 포함): 큰 136·소소 248·조건부 13·후천 30·사건 22·경지 11. 더하는 파일: `data/traits_more.js`, `data/traits_lead.js`, `data/traits_compat.js`, `engine/marks.js` 등 | 2단계 개정 3 기준으로 다시 만듦(완료). 문서를 고치면 다시 생성 |

@@ -53,8 +53,8 @@
 | `docs/p26-orgs.md` | 세력의 체제, 문파 생활, 연애·혼인·집안 | `engine/orgs.js`, `engine/romance.js`, `engine/marry.js`, `data/orgforms.js` |
 | `docs/p27-traits.md` | 특성 약 200종, 사라지는 규칙 | `engine/marks.js`, `data/traits_more.js` |
 | `docs/p28-circle.md` | 주변 인물의 흐름(연락, 동행, 대제자, 무리 이름) | `engine/circle.js` |
-| `docs/p29-madness.md` | (예정) 마공·사공의 값, 광증과 이지 상실 | `engine/madness.js` |
-| `docs/p30-war.md` | (예정) 세력전 고도화: 사기·기세·고수 대결·전략·장비·보급 | `engine/war.js`, `data/warbook.js` |
+| `docs/p29-madness.md` | 마공·사공의 값, 광증과 이지 상실 | `engine/madness.js` |
+| `docs/p30-war.md` | 세력전 고도화: 사기·기세·고수 대결·전략·장비·보급 | `engine/war.js`, `data/warbook.js` |
 
 24단계(대사·문파 운영·생업 사건)는 단계 문서가 따로 없다. 아래 두 작업 문서가 대신한다.
 
@@ -70,7 +70,7 @@
 
 | 문서 | 무엇 |
 |---|---|
-| `system.md` | 등급·특성·초기 스탯 초안(시스템 설계) |
+| `docs/archive/system-초안.md` | 옛 시스템 설계 초안(보관, 지금 기준은 p1·p2·p3·p29) |
 | `docs/stats.md` | 스탯 정리 |
 | `lore.md` | 세계관 설정집 |
 | `docs/서사-작법.md` | 사건과 결과를 이야기로 쓰는 법 |
