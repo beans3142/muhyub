@@ -914,6 +914,7 @@ function pane() {
   $('pane').innerHTML = ({ 요약: tSum, 인연: tBonds, 무공: tArts, 소지품: tInv, 세력: tForce, 지도: tMap, 업적: tAch })[tab]();
   $('pane').scrollTop = keep;
   $('pane').querySelectorAll('.pl, .mrow').forEach(g => g.onclick = () => { mapSel = g.dataset.p; pane(); });
+  $('pane').querySelectorAll('[data-sell]').forEach(b => b.onclick = e => { e.stopPropagation(); if (L.EST) L.EST.markSell(P, +b.dataset.sell); pane(); }); // 사업체 카드의 매물 내놓기(engine/estate.js)
   $('pane').querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.stopPropagation(); L.travelTo(P, b.dataset.go); mapSel = null; pane(); tabs(); });
   $('pane').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { mapAll = b.dataset.all === '1'; pane(); });
   $('pane').querySelectorAll('[data-visit]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); if (L.RP && L.RP.want(P, b.dataset.visit)) { const d = b.closest('details'); pane(); const again = d && d.dataset && $('pane').querySelector(`[data-visit-open="${b.dataset.visit}"]`); if (again) again.open = true; } }); // 32단계: 인연 카드의 「찾아간다」(engine/rapport.js)

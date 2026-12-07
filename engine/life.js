@@ -5586,6 +5586,7 @@ function expel(P, why) {
   P.member = null; P.flags.ronin = true; P.flags.expelled = f.id; (P.flags.shut || (P.flags.shut = [])).push(f.id);
   // 족보에서 지워진 세가의 자식은 가산에 손댈 수 없다. 용돈도 상속도 끊긴다(2026-12-03)
   if (f.lad === 'clan' && m.born) { P.flags.disowned = f.id; if (P.house) P.house.split = P.year; }
+  P.flags.expelWhy = /누명|모함|억울|씌워|갈라졌다/.test(why || '') ? 'framed' : /드러나|어겨|내통|버렸|넘어갔|탈주|빠져나가|밀담/.test(why || '') ? 'guilty' : '';  // A2: 누명이면 믿는 사람이 늘고 실제 죄면 준다(ties.js)
   if (LIFE.TI) LIFE.TI.fallout(P, 'expel', f.id); // 같은 사문 사람들이 저마다 다르게 돌아선다
   // 파문된 뒤로는 사형·사제가 아니다. 부를 때도 「전 사형」이다(2026-12-03)
   for (const b of P.bonds || []) if ((b.fid === f.id || b.fid == null) && b.rels) b.rels = b.rels.map(r => ['사형', '사저', '사제', '사매'].includes(r) ? '전 ' + r : r === '사문 어른' ? '옛 사문 어른' : r);
@@ -7286,6 +7287,7 @@ LIFE.mapData = function (P) {
   if (P.member) { const f = facDef(P.member.fid); if (f && f.at) add(f.at, '사문', f.n); }
   if (P.force) add(P.force.home, '내 세력', P.force.name);
   add(P.home, '고향', '태어난 곳');
+  if (LIFE.EST) for (const [id, k, t] of LIFE.EST.mapMarks(P)) add(id, k, t); // 내 땅·가게(engine/estate.js)
   return { here: P.place, home: P.home, pending: P.pendingTravel || null, range: RANGE_NAME[rangeLevel(P)], places: Object.entries(G.PLACES2).map(([id, p]) => ({ id, n: p.n, x: p.x, y: p.y, t: p.t, r: p.r, reach: reach.has(id), mark: mark[id] || null })) };
 };
 // 이동: 다음 달에 떠난다. 거리만큼 노잣돈이 든다

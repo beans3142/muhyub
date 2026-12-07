@@ -20,7 +20,7 @@ if (args[0] === '--merge') {
   console.log('사인:', pctTable(M.cause, N));
   console.log(`향년 중앙 ${median(M.age)}, 15세 넘김 ${(100 * M.adults / N).toFixed(1)}%, 60세 넘김 ${(100 * (Object.entries(M.age).filter(([a]) => +a >= 60).reduce((s, [, v]) => s + v, 0)) / N).toFixed(1)}%`);
   console.log(`숙명 있는 생 ${(100 * M.sagaLives / N).toFixed(1)}%, 15세 넘긴 숙명 생 중 결말 ${(100 * M.sagaDone / Math.max(1, M.sagaAdults)).toFixed(1)}%, 숙명 종류 ${Object.keys(M.sagaKind).length}`);
-  console.log(`부자 업적 ${(100 * (M.ach['부자'] || 0) / N).toFixed(2)}% (15세 넘긴 생 중 ${(100 * (M.ach['부자'] || 0) / M.adults).toFixed(2)}%), 거부 ${(100 * (M.ach['거부'] || 0) / N).toFixed(2)}%, 마지막 재산/시작 재산 중앙 ${median(M.wratio)}배(15세 넘긴 생, 0.1배 눈금)`);
+  console.log(`부자 업적 ${(100 * (M.ach['부자'] || 0) / N).toFixed(2)}% (15세 넘긴 생 중 ${(100 * (M.ach['부자'] || 0) / M.adults).toFixed(2)}%), 거부 ${(100 * (M.ach['거부'] || 0) / N).toFixed(2)}%, 마지막 재산/출신 층 시작값 중앙 ${median(M.wratio)}배(15세 넘긴 생, 0.1배 눈금)`);
   console.log('출생 세기:', Object.entries(M.century).sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k} ${(100 * v / N).toFixed(1)}%`).join(', '));
   console.log('생업 최고 단(생업 가진 생):', Object.entries(M.trade).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, v]) => `${k} ${v}`).join(', '));
   console.log('업적(상위 60):', pctTable(M.ach, N, 60));
@@ -43,10 +43,10 @@ for (let i = START; i < START + COUNT; i++) {
     while (!r.done && guard++ < 100000) {
       let ans;
       if (r.value && r.value.ask) { const o = r.value.options, w = o.map(x => /사양|남는다|그만|홀로|숨|피한다|지나/.test(x[0]) ? 0.5 : 1); let t = R() * w.reduce((a, b) => a + b, 0); ans = 0; for (let j = 0; j < w.length; j++) if ((t -= w[j]) <= 0) { ans = j; break; } }
-      if (w0 == null && P.age >= 1) w0 = Math.max(0.1, P.wealth || 0);
       if (P.age === 16 && !P.flags.persona) { P.flags.persona = 1; if (P.arts.length || persona.startsWith('생업')) P.plan = persona; }
       r = gen.next(ans);
     }
+    w0 = [3, 30, 300, 3000, 30000, 300000][(P.origin && P.origin.wealth) || 0]; // p12 8장: 출신 층의 시작값(엔진 출신 카드와 같은 눈금)
     D.lives++; inc(D.grade, P.end.grade); inc(D.name, P.end.name); inc(D.peak, LIFE.REALMS[P.peak] || P.peak); inc(D.cause, P.causeKind || '?'); inc(D.age, P.age);
     for (const a of P.ach) inc(D.ach, a);
     inc(D.century, Math.floor(((P.start && P.start.y) || 0) / 100) * 100);

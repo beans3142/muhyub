@@ -117,6 +117,7 @@ EST.income = function (P, gain, spend) {
   e.ledger.push([P.year, Math.round(tot - lost)]); if (e.ledger.length > 12) e.ledger.shift();
   S('incomeSum', Math.round(tot - lost)); S('incomeYears');
   landIncome(P, gain);
+  duesYear(P);
   supply(P);
 };
 // 세력 보급: 미곡전·전답·장원은 군량, 대장간은 철과 탄, 염장은 탄 대신 은자(engine/war.js store)
@@ -145,6 +146,7 @@ EST.offers = function (P) {
   }
   if (!e.shops.length) return out;
   const s = pk(P, e.shops), d = SHOP[s.k];
+  { const q = e.shops.find(x => sellWhy(P, x) && x.sell !== false); const w = q && sellWhy(P, q); if (q && w && P.R() < (w === 'card' ? 1 : 0.3)) { mk(`${J(q.n, '을를')} 내놓는다`, `${w === 'loss' ? '몇 해째 밑진다. ' : w === 'old' ? '물려줄 사람이 없다면 값이 좋을 때. ' : ''}물정 값 ${i.money(shopValue(P, q))}. 흥정·급매·경쟁 상가·지배인`, function* () { yield* sellShop(P, q, w); }); return out; } }
   const r = P.R();
   if (r < 0.3 && s.sz < 5 && !d.land) {
     const c = Math.round(shopCost(P, s.k, s.sz + 1) * 0.6 * s.sz);
@@ -186,12 +188,14 @@ const BIZ_EV = [
   ['pill', (P, s) => !!SHOP[s.k].pill, 1.2],
   ['loan', (P, s) => !!SHOP[s.k].loan || s.k === '전당포', 1.4],
   ['hire', (P, s) => !mgrOf(P, s) && est(P).shops.length >= 2, 0.8],
+  ['buyer', (P, s) => canSell(s) && P.age >= 25, (P, s) => 0.25 + (s.last <= 0 ? 0.5 : 0) + (P.age >= 55 ? 0.4 : 0)],
 ];
 function* bizYear(P) {
   const e = est(P); if (!e.shops.length || P.age < 14 || P.captivity || P.jail) return;
   // 빌려준 돈의 기한
   const due = (e.loans || []).find(l => l.due <= P.year);
   if (due) { yield* loanDue(P, due); return; }
+  { const q = e.shops.find(x => x.sell && canSell(x)); if (q) { P.month = 2 + Math.floor(P.R() * 10); note(P, 'ev_sell'); yield* sellShop(P, q, 'card'); return; } }
   if (P.R() >= Math.min(0.55, 0.3 + e.shops.length * 0.06)) return;
   const cand = [];
   for (const s of e.shops) for (const [k, ok, w] of BIZ_EV) if (ok(P, s)) cand.push([k, s, typeof w === 'function' ? w(P, s) : w]);
@@ -288,7 +292,7 @@ EV.famine = function* (P, s) {
 EV.info = function* (P, s) {
   const i = I(), fs = i.nearFactions(P, f => f.id !== (P.member && P.member.fid) && f.t !== '관', 250), f = fs.length ? pk(P, fs) : null; if (!f) return;
   const foe = i.nearFactions(P, x => x.id !== f.id && x.t !== f.t && x.t !== '관', 300)[0];
-  const what = pk(P, [`${f.n}의 장로가 다음 달 은밀히 길을 떠난다`, `${f.n}의 곳간을 지키는 사람이 바뀐다`, `${LIFE._in.J(f.n, '이가')} ${foe ? foe.n + '을 칠' : '이웃을 칠'} 날을 받았다`]);
+  const what = pk(P, [`${f.n}의 장로가 다음 달 은밀히 길을 떠난다`, `${f.n}의 곳간을 지키는 사람이 바뀐다`, `${LIFE._in.J(f.n, '이가')} ${foe ? J(foe.n, '을를') + ' 칠' : '이웃을 칠'} 날을 받았다`]);
   const opts = [['그 소문을 판다', `${foe ? foe.n : '그 소문을 살 쪽'}이 값을 잘 쳐준다`], [`${J(f.n, '에')} 귀띔한다`, '평판이 오른다'], ['묻어 둔다', '']];
   const ch = yield* ask(P, '귀동냥', `${J(s.n, '의')} ${s.k === '기루' ? '기녀 하나' : '점소이'}가 문을 닫고 와서 속삭였다. 어젯밤 술에 취한 손님들이 떠든 말이다. ${what}.`, opts, P.align < 0 ? 0 : good(P) ? 1 : wch(P, [1, 1, 1]));
   if (ch === 0) { P.wealth += 30 + 20 * s.sz; i.repAdd(P, f.id, -5); if (foe) i.repAdd(P, foe.id, 5); P.shade = (P.shade || 0) + 3; say(P, `소문 한 자락이 은자 ${30 + 20 * s.sz}냥이 되었다.`, 'muted'); }
@@ -335,6 +339,7 @@ function* loanDue(P, l) {
   else { who.bond = Math.min(100, (who.bond || 0) + 35); I().addFame(P, 60); P.align += 2; if (!(who.rels || []).includes('은혜 입은 이')) who.rels.push('은혜 입은 이'); say(P, `${J(who.name, '이가')} 보는 앞에서 빚 문서를 화로에 넣었다.`, 'ok'); }
 }
 // 지배인을 구한다
+EV.buyer = function* (P, s) { yield* sellShop(P, s, sellWhy(P, s) || 'offer'); };
 EV.hire = function* (P, s) {
   const i = I(), c = mgrCands(P)[0], st = i.makeNpc(P, '떠돌이 장사꾼', [-3, -1], { band: [0, 1] });
   const opts = c ? [[`${J(c.name, '을를')} 앉힌다`, '아는 사람이다'], [`처음 보는 ${J(st.name, '을를')} 쓴다`, '셈이 밝아 보인다. 속은 모른다'], ['내가 다 본다', '가게가 많으면 손이 모자란다']] : [[`처음 보는 ${J(st.name, '을를')} 쓴다`, '셈이 밝아 보인다. 속은 모른다'], ['내가 다 본다', '']];
@@ -345,6 +350,94 @@ EV.hire = function* (P, s) {
   s.mgr = pick.id; if (!(pick.rels || []).includes('지배인')) pick.rels.push('지배인'); note(P, 'mgr');
   say(P, `${J(pick.name, '에게')} ${LIFE._in.J(s.n, '을를')} 맡겼다.`, 'ok');
 };
+
+// ---------- 1-2. 가게를 판다 ----------
+// 값: 다시 차리는 값 × 평판 × 규모. 지난 몇 해 장부가 좋으면 더 받는다. 청대 집·가게 매매는 관아에 문서를 올리고 문서세 3%를 냈다(docs/p34-business.md 참고 자료)
+function shopValue(P, s) {
+  const led = s.last > 0 ? Math.min(1.3, 0.8 + s.last / (SHOP[s.k].base * s.sz * 2)) : 0.7;
+  return Math.max(30, Math.round(shopCost(P, s.k, s.sz) * (0.55 + s.rep / 120) * (1 + 0.45 * (s.sz - 1)) * led));
+}
+EST.shopValue = shopValue;
+const canSell = s => s.from !== '사문';
+function dropShop(P, s, how, got) {
+  const e = est(P), i = I(); e.shops.splice(e.shops.indexOf(s), 1); P.biz = e.shops.length;
+  if (got) got = Math.round(got * 0.97); // 산 사람이 관아에 낼 문서세 3%만큼 깎는다(붉은 계약)
+  if (got) P.wealth += got;
+  if (s.mgr != null) { const m = P.bonds.find(b => b.id === s.mgr); if (m && m.rels) m.rels = m.rels.filter(r => r !== '지배인'); }
+  (e.sold = e.sold || []).push({ n: s.n, k: s.k, y: P.year, how, got: Math.round(got || 0) }); if (e.sold.length > 8) e.sold.shift();
+  note(P, 'sold_' + how); S('soldSum', Math.round(got || 0));
+  if (s.from === '하사') { P.fame = Math.max(0, (P.fame || 0) - 60); say(P, '위에서 내린 땅과 가게를 판 셈이 되었다. 좋게 보는 눈은 없었다.', 'muted'); }
+  P.events.push(`${P.age}세에 ${J(`「${s.n}」`, '을를')} ${how === '지배인' ? '지배인에게 넘겼다' : '팔았다'}`);
+}
+// 카드에서 「내놓는다」를 누르면 다음 해에 살 사람이 온다
+EST.markSell = function (P, id) { const s = est(P).shops.find(x => x.id === id); if (!s || !canSell(s)) return false; s.sell = !s.sell; return true; };
+const BUYER = [
+  ['회관 상인', '고을 상인 회관의 객상'],
+  ['건너편 주인', '건너편에서 같은 장사를 하는 사람'],
+  ['외지 큰손', '다른 성에서 온 큰 상단의 사람'],
+];
+function* sellShop(P, s, why) {
+  const i = I(), v = shopValue(P, s), m = mgrOf(P, s), shady = SHOP[s.k].shady && P.R() < 0.4;
+  const bi = shady ? -1 : Math.floor(P.R() * BUYER.length), bt = shady ? '흑도의 거간' : BUYER[bi][0];
+  const by = i.makeNpc(P, bt, [-3, -1], { band: shady ? [1, 3] : [0, 1] }); by.t = shady ? '사' : '중';
+  const intro = shady ? `${J(by.name, '이가')} 칼 찬 사내 둘을 데리고 ${J(s.n, '에')} 들어섰다. "이 집 문서, 우리가 거두겠소. 값은 우리가 매기오."`
+    : bi === 0 ? `회관 대청에서 ${J(by.name, '이가')} 찻잔을 내려놓았다. "${s.n} 문서를 넘길 생각이 있다 들었소. 장부부터 봅시다."`
+    : bi === 1 ? `건너편 ${s.k} 주인 ${J(by.name, '이가')} 손수 찾아왔다. 몇 해를 다툰 사이다. "이참에 두 집을 하나로 합칩시다. 값은 섭섭지 않게 드리리다."`
+    : `${J(by.name, '이가')} 수레 세 대를 끌고 와 ${s.n} 앞에 섰다. "목이 좋소. 값을 부르시오."`;
+  const opts = [
+    ['값을 흥정한다', `흥정 판정. 물정 값 ${i.money(v)}에서 오르내린다`],
+    ['급히 넘긴다', `흥정 없이 ${i.money(Math.round(v * 0.6))}. 그 자리에서 손을 턴다`],
+  ];
+  if (!shady && bi !== 1) opts.push(['건너편 가게 주인에게 넘긴다', `${i.money(Math.round(v * 0.95))}. 경쟁 상가가 커진다. 고을 장사판에서 내 이름은 남는다`]);
+  if (m) opts.push([`지배인 ${J(m.name, '에게')} 넘긴다`, `${i.money(Math.round(v * 0.7))}을 세 해에 나눠 받는다. 그 사람이 은혜로 여긴다`]);
+  if (shady) opts.push(['칼로 거절한다', '흑도의 거간을 쫓아낸다. 싸움이 된다']);
+  opts.push(['팔지 않는다', '그대로 둔다']);
+  const keep = opts.length - 1;
+  const auto = why === 'loss' ? 1 : m && (m.bond || 0) >= 50 ? opts.findIndex(o => o[0].startsWith('지배인')) : 0;
+  const ch = yield* ask(P, `${J(s.n, '을를')} 판다`, `${why === 'loss' ? `${J(s.n, '은는')} 몇 해째 남는 것이 없다. ` : why === 'old' ? '나이가 들자 장부 보는 눈이 침침해졌다. ' : why === 'card' ? `${J(s.n, '을를')} 내놓는다는 말을 회관에 흘려 두었다. ` : ''}${intro}`, opts, auto, by);
+  s.sell = false;
+  const lab = opts[ch][0];
+  if (ch === keep) { say(P, `${J(by.name, '을를')} 돌려보냈다. ${s.n}의 등불은 그날 밤에도 켜졌다.`, 'muted'); return; }
+  if (lab === '칼로 거절한다') {
+    const r = yield* i.fightAsk(P, by, '흑도의 거간', {}); if (!P.alive) return;
+    if (r.win) { s.rep += 3; say(P, '거간은 팔을 감싸 쥐고 물러갔다. 그 뒤로 그쪽 사람들은 가게 앞을 돌아서 다녔다.', 'ok'); }
+    else { s.rep -= 8; s.hits = (s.hits || 0) + 1; say(P, '그날 밤 가게 덧문이 부서졌다. 문서는 지켰지만 손님이 줄었다.', 'ng'); }
+    return;
+  }
+  if (ch === 0) {
+    const r = i.check(P, '흥정', 50, s.sz);
+    if (shady && !r.ok) { const got = Math.round(v * 0.45); dropShop(P, s, '헐값', got); say(P, `거간이 칼자루를 두드렸다. 흥정은 길지 않았다. ${i.money(got)}을 받고 문서를 넘겼다.`, 'ng'); return; }
+    if (!r.ok && P.R() < 0.5) { say(P, `${J(by.name, '은는')} 장부를 덮고 일어섰다. "그 값이면 다른 데를 보겠소." 흥정이 깨졌다.`, 'muted'); return; }
+    const got = Math.round(v * (r.crit ? 1.3 : r.ok ? 1.12 : 0.88)); dropShop(P, s, '흥정', got);
+    say(P, r.ok ? `사흘 동안 찻집을 오가며 값을 맞췄다. 끝내 ${i.money(got)}에 문서에 도장을 찍었다. ${by.name}의 얼굴이 조금 쓴 것을 보니 잘 판 것이다.` : `값을 버티다 지쳤다. ${i.money(got)}에 넘겼다. 돌아오는 길이 허전했다.`, r.ok ? 'ok' : 'muted');
+    return;
+  }
+  if (ch === 1) { const got = Math.round(v * 0.6); dropShop(P, s, '급매', got); say(P, `값을 깎자는 말에 고개를 끄덕였다. ${i.money(got)}을 받고 열쇠를 건넸다. ${shady ? '거간은 웃지도 않았다.' : '살 사람은 저도 모르게 웃음을 흘렸다.'}`, 'muted'); return; }
+  if (lab.startsWith('건너편')) {
+    const got = Math.round(v * 0.95); dropShop(P, s, '경쟁 상가', got); est(P).rivalUp = (est(P).rivalUp || 0) + 1;
+    for (const o of est(P).shops) if (o.k === s.k && o.at === s.at) o.rep = Math.max(5, o.rep - 8);
+    say(P, `건너편 주인에게 문서를 넘겼다. ${i.money(got)}. 이튿날 두 집 사이의 담이 헐렸다. 고을에서 가장 큰 ${J(s.k, '이가')} 되었다는 말이 돌았다.`, 'muted'); return;
+  }
+  // 지배인에게
+  const got = Math.round(v * 0.7), first = Math.round(got / 3); dropShop(P, s, '지배인', first);
+  (est(P).dues = est(P).dues || []).push({ who: m.id, n: m.name, left: got - first, y: P.year, shop: s.n });
+  m.bond = Math.min(100, (m.bond || 0) + 20); m.owner = s.n;
+  say(P, `${J(m.name, '을를')} 불러 ${s.n}의 문서를 내밀었다. "${i.money(got)}. 세 해에 나눠 내게." ${J(m.name, '은는')} 한참 말이 없다가 무릎을 꿇었다. 첫해 몫 ${J(i.money(first), '을를')} 받았다.`, 'ok');
+}
+// 지배인이 나눠 내는 값
+function duesYear(P) {
+  const e = est(P), i = I(); if (!(e.dues || []).length) return;
+  for (const d of e.dues.slice()) {
+    const b = P.bonds.find(x => x.id === d.who), pay = Math.min(d.left, Math.round((d.left + 1) / Math.max(1, 3 - (P.year - d.y) + 1)));
+    if (!b || b.alive === false) { e.dues.splice(e.dues.indexOf(d), 1); continue; }
+    if (b.skim && P.R() < 0.4) { say(P, `${J(d.n, '이가')} 올해 몫을 미뤘다. "${d.shop} 장사가 시원치 않습니다." 정말인지는 모른다.`, 'muted'); continue; }
+    P.wealth += pay; d.left -= pay; S('duesSum', pay);
+    if (d.left <= 0) { e.dues.splice(e.dues.indexOf(d), 1); say(P, `${J(d.n, '이가')} 마지막 몫을 들고 왔다. 술 한 동이도 함께였다. "이제 이 가게가 온전히 제 것입니다. 은혜는 잊지 않겠습니다."`, 'ok'); b.bond = Math.min(100, (b.bond || 0) + 5); }
+  }
+}
+EST.duesYear = duesYear;
+// 경영 제안에서 꺼내는 매각: 밑지는 가게, 늙은 주인, 카드에서 내놓은 가게
+function sellWhy(P, s) { if (!canSell(s)) return null; if (s.sell) return 'card'; if (s.last <= 0 && P.year - s.y >= 3) return 'loss'; if (P.age >= 58) return 'old'; return null; }
 
 // ---------- 2. 하사 ----------
 function* grantYear(P) {
@@ -420,6 +513,8 @@ function landIncome(P, gain) {
     if (L.deputy != null && !dep) L.deputy = null;
     L.mood = clamp(L.mood + TAX_M[L.tax] + (dep ? 2 : 0) + (50 - L.mood) * 0.04, 0, 100);
     const v = (14 + L.mood / 5) * L.size * TAX_K[L.tax] * (0.8 + P.R() * 0.4) * regK(P);
+    if (L.tribute) v *= 0.5; // 세력권 주인에게 반을 바친다
+    if (L.hzY === P.year) v *= 0.5; // 그 지역의 재해(world.js)
     tot += v; L.last = Math.round(v);
     if (L.tax === 2) { I().addFame(P, 20 * L.size, 'infamy'); e.govHeat = (e.govHeat || 0) + 4; }
   }
@@ -436,6 +531,7 @@ function* landYear(P) {
   if (!F && P.member && i.facDef(P.member.fid).lad === 'bandit' && P.age >= 16 && P.R() < 0.08 && !(e.squeezeY > P.year - 4)) { e.squeezeY = P.year; P.month = 2 + Math.floor(P.R() * 10); yield* squeeze(P); return; }
   if (!F) return;
   syncSubs(P);
+  if (yield* landWorld(P)) return;
   // 손에 넣을 마을: 산채·방회·악명 있는 세력은 약탈과 점령 사이에서
   if (e.lands.length < 4 && P.R() < 0.14 && P.year - (e.takeY ?? -9) >= 3 && F.men >= 15) { e.takeY = P.year; P.month = 2 + Math.floor(P.R() * 10); yield* takeVillage(P); return; }
   if (!e.lands.length) return;
@@ -443,6 +539,52 @@ function* landYear(P) {
   if (L.mood < 25 && P.R() < 0.4) { P.month = 2 + Math.floor(P.R() * 10); yield* revolt(P, L); return; }
   if ((e.govHeat || 0) >= 40 && F.kind !== '관' && P.R() < 0.25) { P.month = 2 + Math.floor(P.R() * 10); yield* govStrike(P); return; }
   if (P.R() < 0.18) { P.month = 2 + Math.floor(P.R() * 10); yield* landRule(P, pk(P, e.lands)); }
+}
+// ---------- 3-2. 영지와 세계 지도(engine/world.js) ----------
+// 내 땅이 세계 시뮬의 어느 세력권 안에 있는지, 그 지역에 든 재해를 읽는다. 지도 탭(LIFE.mapData)에 내 땅·가게를 찍는다
+const wOwner = (P, at) => { const w = P.world; if (!w || !w.owner) return null; const id = w.owner[at]; const f = id && w.F[id]; return f && f.alive ? f : null; };
+const mineF = (P, f) => f && P.member && f.id === P.member.fid;
+EST.landOwner = (P, L) => wOwner(P, L.at);
+EST.mapMarks = function (P) {
+  const e = P.est, out = []; if (!e) return out;
+  for (const L of e.lands) { const o = wOwner(P, L.at); out.push([L.at, '내 땅', `${L.n} · 민심 ${Math.round(L.mood)}${o && !mineF(P, o) ? ` · ${o.n}의 세력권` : ''}`]); }
+  for (const s of e.shops) out.push([s.at, SHOP[s.k].land ? '내 땅' : '가게', `${s.n}(${s.k})`]);
+  return out;
+};
+function* landWorld(P) {
+  const e = est(P), w = P.world, i = I(); if (!w || !e.lands.length) return false;
+  // 지역 재해: 세계 시뮬의 홍수·가뭄·역병(w.hz = [해, 지역, 종류])
+  for (const L of e.lands) {
+    const pl = G.PLACES2[L.at]; if (!pl) continue;
+    const h = (w.hz || []).find(x => x[0] === P.year && x[1] === pl.r);
+    if (h && L.hzY !== P.year) { L.hzY = P.year; L.mood = clamp(L.mood - (h[2] === '역병' ? 5 : 8), 0, 100); note(P, 'landHz'); say(P, `${pl.r}에 ${h[2] === '홍수' ? '큰물이 져' : h[2] === '가뭄' ? '가뭄이 들어' : h[2] === '역병' ? '역병이 돌아' : '난리가 나'} ${L.n}의 곳간이 비었다. 올해 세는 반도 걷히지 않을 것이다.`, 'muted'); }
+  }
+  // 세력권: 내 땅이 있는 곳의 주인이 바뀌었는가
+  for (const L of e.lands) {
+    const o = wOwner(P, L.at), was = L.over;
+    L.over = o && !mineF(P, o) ? o.id : null;
+    if (was && !L.over) { say(P, `${J(w.F[was] ? w.F[was].n : '그 세력', '이가')} 물러가자 ${J(L.n, '은는')} 누구의 눈치도 보지 않게 되었다.`, 'muted'); L.tribute = false; }
+  }
+  // 세력권의 주인이 사람을 보낸다
+  const L = e.lands.find(x => x.over && !x.tribute && !(x.envY > P.year - 4));
+  if (!L || P.R() >= 0.2) return false;
+  L.envY = P.year; P.month = 2 + Math.floor(P.R() * 10);
+  const o = w.F[L.over], kind = o.t === '정' ? '정' : o.t === '마' ? '마' : '사', F = P.force;
+  const n = i.makeNpc(P, `${o.n}의 사자`, [0, 1], { band: [Math.max(1, P.realm - 1), P.realm + 1] }); n.t = kind; n.group = o.n;
+  const why = kind === '정' ? `"이 일대는 대대로 ${o.n}이 지켜 온 땅이오. 세를 걷는 자가 따로 있다는 말에 백성들이 헷갈려 하오."` : kind === '마' ? `"교의 땅에서 세를 걷었으면 교에 바쳐야지."` : `"${o.n}의 구역에서 장사를 하려면 몫을 내야 하오. 강호의 법이오."`;
+  note(P, 'landEnvoy');
+  const opts = [['세의 절반을 바친다', '해마다 이 땅의 세가 반으로 준다. 다툼은 없다'], ['버틴다', `${o.n}의 사자와 겨룬다. 이기면 손을 뗀다. 지면 땅을 잃는다`], ['땅을 내준다', '싸우지 않고 물러난다']];
+  if (F && F.men >= 30) opts.push(['맞서 무리를 낸다', `세력 대 세력. ${F.men}명을 끌고 나간다`]);
+  const ch = yield* ask(P, '세력권', `${J(n.name, '이가')} ${J(L.n, '에')} 찾아왔다. ${o.n}의 깃발을 든 사람 열이 뒤에 섰다. ${why}`, opts, wch(P, [2, P.realm >= 4 ? 2 : 0.6, 0.6, F && F.men >= 80 ? 1.5 : 0].slice(0, opts.length)), n);
+  if (ch === 0) { L.tribute = true; note(P, 'landTribute'); say(P, `해마다 ${L.n} 세의 반을 ${J(o.n, '에')} 보내기로 했다. 사자는 고개를 까딱하고 돌아갔다.`, 'muted'); return true; }
+  if (ch === 2) { e.lands.splice(e.lands.indexOf(L), 1); note(P, 'landYield'); say(P, `${J(L.n, '을를')} ${J(o.n, '에')} 넘겼다. 마을 어귀의 깃발이 바뀌었다.`, 'ng'); P.events.push(`${P.age}세에 ${J(L.n, '을를')} ${J(o.n, '에')} 내주었다`); return true; }
+  let win;
+  if (ch === 3 && i.groupFight) { const r = yield* i.groupFight(P, { men: Math.round(F.men * (0.7 + P.R() * 0.6)), avg: Math.max(1, P.realm - 1), leader: n }); win = r && r.win; }
+  else { const r = yield* i.fightAsk(P, n, '세력권 다툼', {}); win = r && r.win; }
+  if (!P.alive) return true;
+  if (win) { L.over = null; L.free = o.id; L.mood = clamp(L.mood + 6, 0, 100); i.addFame(P, 300); note(P, 'landHold'); say(P, `${o.n}의 사람들이 물러갔다. 마을 사람들이 그날 밤 처음으로 내 깃발 아래서 술을 마셨다. 세상은 그 땅을 아직 ${o.n}의 것이라 부르지만, 세는 내가 걷는다.`, 'ok'); L.tribute = false; L.envY = P.year + 4; }
+  else { e.lands.splice(e.lands.indexOf(L), 1); note(P, 'landLost'); say(P, `${J(L.n, '을를')} 잃었다. ${o.n}의 깃발이 마을 어귀에 다시 섰다.`, 'ng'); P.events.push(`${P.age}세에 ${J(L.n, '을를')} ${J(o.n, '에')} 빼앗겼다`); }
+  return true;
 }
 function* takeVillage(P) {
   const i = I(), F = P.force, place = i.nearPlace(P, 80) || P.place, vn = `${i.placeName ? i.placeName(place) : ''} ${pk(P, ['아랫마을', '나루 마을', '장터 마을', '골짜기 마을'])}`.trim();
@@ -721,8 +863,8 @@ EST.ctx = function (P, t, chs, npc) {
 // ---------- 화면: 재산 목록(소지품 탭) ----------
 EST.view = function (P) {
   const e = P.est; if (!e) return null;
-  const shops = e.shops.map(s => { const m = mgrOf(P, s); return { n: s.n, k: s.k, at: I().atText({ place: s.at }), sz: s.sz, rep: Math.round(s.rep), mgr: m ? m.name : null, inc: s.last, from: s.from, price: SHOP[s.k].land ? null : PRICE_N[s.price], pro: s.pro ? s.pro.k : null, d: SHOP[s.k].d, guild: s.guild }; });
-  const lands = e.lands.map(L => { const d = L.deputy != null && P.bonds.find(b => b.id === L.deputy); return { n: L.n, how: L.how, mood: Math.round(L.mood), tax: TAX_N[L.tax], inc: L.last || 0, deputy: d ? d.name : null }; });
+  const shops = e.shops.map(s => { const m = mgrOf(P, s); return { id: s.id, can: canSell(s), sell: !!s.sell, val: shopValue(P, s), n: s.n, k: s.k, at: I().atText({ place: s.at }), sz: s.sz, rep: Math.round(s.rep), mgr: m ? m.name : null, inc: s.last, from: s.from, price: SHOP[s.k].land ? null : PRICE_N[s.price], pro: s.pro ? s.pro.k : null, d: SHOP[s.k].d, guild: s.guild }; });
+  const lands = e.lands.map(L => { const d = L.deputy != null && P.bonds.find(b => b.id === L.deputy); const o = wOwner(P, L.at); return { n: L.n, at: I().atText({ place: L.at }), how: L.how, mood: Math.round(L.mood), tax: TAX_N[L.tax], inc: L.last || 0, deputy: d ? d.name : null, over: o && !mineF(P, o) ? o.n : null, tribute: !!L.tribute }; });
   const ret = P.bonds.filter(b => b.alive !== false && !b.gone && (b.rels || []).includes('가신')).map(b => b.name);
   return { shops, lands, ret, spy: e.spy ? { n: e.spy.n, kind: e.spy.kind, tasks: e.spy.tasks } : null, cartel: e.cartel ? e.cartel.who : null, loans: (e.loans || []).length, ledger: e.ledger.slice(-1)[0] };
 };
@@ -730,8 +872,8 @@ EST.html = function (P, esc) {
   const v = EST.view(P); if (!v || !(v.shops.length || v.lands.length || v.ret.length || v.spy)) return '';
   const FROM = { 창업: '창업', 인수: '사들임', 지점: '지점', 하사: '하사', 사문: '사문이 맡김', 가문: '가문의 몫', 선물: '은혜의 답례' };
   let h = `<div class="h5">재산 · 사업체 ${v.shops.length}${v.ledger ? ` · 지난해 ${v.ledger[1] >= 0 ? '+' : ''}${v.ledger[1].toLocaleString()}냥` : ''}</div>`;
-  h += v.shops.map(s => `<div class="it"><div class="ic">${SHOP[s.k].land ? '田' : '店'}</div><div><b>${esc(s.n)}</b><small>${esc(s.k)} · ${esc(s.at)} · 규모 ${s.sz} · 평판 ${s.rep}${s.price ? ' · ' + esc(s.price) : ''} · 지배인 ${esc(s.mgr || '없음')}${s.pro ? ' · 뒷배 ' + esc(s.pro) : ''}${s.guild ? ' · 회관' : ''} · ${esc(FROM[s.from] || s.from)} · 지난해 ${s.inc >= 0 ? '+' : ''}${s.inc}냥</small></div></div>`).join('');
-  if (v.lands.length) h += `<div class="h5">영지 ${v.lands.length}</div>` + v.lands.map(L => `<div class="it"><div class="ic">領</div><div><b>${esc(L.n)}</b><small>${esc(L.how)} · 민심 ${L.mood} · 세 ${esc(L.tax)} · 간부 ${esc(L.deputy || '없음')} · 지난해 ${L.inc}냥</small></div></div>`).join('');
+  h += v.shops.map(s => `<div class="it"><div class="ic">${SHOP[s.k].land ? '田' : '店'}</div><div><b>${esc(s.n)}</b><small>${esc(s.k)} · ${esc(s.at)} · 규모 ${s.sz} · 평판 ${s.rep}${s.price ? ' · ' + esc(s.price) : ''} · 지배인 ${esc(s.mgr || '없음')}${s.pro ? ' · 뒷배 ' + esc(s.pro) : ''}${s.guild ? ' · 회관' : ''} · ${esc(FROM[s.from] || s.from)} · 지난해 ${s.inc >= 0 ? '+' : ''}${s.inc}냥</small>${s.can ? `<small>물정 값 ${s.val.toLocaleString()}냥 <button class="mini ${s.sell ? '' : 'ghost'}" data-sell="${s.id}">${s.sell ? '내놓음 · 거두기' : '내놓는다'}</button></small>` : ''}</div></div>`).join('');
+  if (v.lands.length) h += `<div class="h5">영지 ${v.lands.length}</div>` + v.lands.map(L => `<div class="it"><div class="ic">領</div><div><b>${esc(L.n)}</b><small>${esc(L.at)} · ${esc(L.how)} · 민심 ${L.mood} · 세 ${esc(L.tax)} · 간부 ${esc(L.deputy || '없음')} · 지난해 ${L.inc}냥${L.over ? ` · ${esc(L.over)}의 세력권${L.tribute ? '(세의 반을 바침)' : ''}` : ''}</small></div></div>`).join('');
   if (v.ret.length) h += `<div class="h5">가신</div><div class="mut" style="font-size:12.5px">${v.ret.map(esc).join(', ')}</div>`;
   if (v.loans) h += `<div class="mut" style="font-size:12.5px">빌려준 돈 문서 ${v.loans}장</div>`;
   if (v.spy) h += `<div class="mut" style="font-size:12.5px;color:var(--red)">남몰래 ${esc(v.spy.n)}과 손을 잡고 있다(넘긴 소식 ${v.spy.tasks}번)</div>`;

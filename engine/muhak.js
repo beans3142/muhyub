@@ -12,7 +12,8 @@
 const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
 const MH = LIFE.MH = {};
-MH.stats = {}; const tally = k => { MH.stats[k] = (MH.stats[k] || 0) + 1; };
+MH.stats = {}; MH.cfg = {}; // 측정용 끄개: noDefer·noDrift·noStyle·noTemper
+const tally = k => { MH.stats[k] = (MH.stats[k] || 0) + 1; };
 if (LIFE.ACHS) for (const a of ['벽 앞의 십 년', '호법의 은혜', '심마를 베다', '손속이 무공이 되다', '계보를 남기다']) if (!LIFE.ACHS.includes(a)) LIFE.ACHS.push(a);
 const pj = (w, p) => I().J(String(w), p).slice(String(w).length);
 const has = (P, t) => I().hasTrait(P, t);
@@ -69,7 +70,7 @@ function foeName(P) { const w = P.myoriWhy && Object.values(P.myoriWhy).sort((a,
 // ---------- 돌파를 미루기 ----------
 const st = P => P.flags.mhBrk || (P.flags.mhBrk = {});
 MH.defer = function (P, fn, info) {
-  if (!P.alive || info.to < 2 || !P._mhOn) return false; // trainYear를 따로 부르는 곳(검사 도구 등)에서는 미루지 않는다
+  if (!P.alive || info.to < 2 || !P._mhOn || MH.cfg.noDefer) return false; // trainYear를 따로 부르는 곳(검사 도구 등)에서는 미루지 않는다
   const s = st(P), k = 'n' + info.to, tries = s[k] = (s[k] || 0) + 1;
   let kind = null;
   if (tries === 1) kind = 'gate';
@@ -223,7 +224,7 @@ function* dirScene(P) {
 }
 MH.myoriPick = P => P.flags.myPick ? MYORI_OF[P.flags.myPick] : null;
 MH.styleMul = function (P, used, ns) {
-  const y = P.flags.myPick; if (!y || !used) return 1;
+  const y = P.flags.myPick; if (!y || !used || MH.cfg.noStyle) return 1;
   let v = 1;
   if (LIFE.styleOf(used.def) === y) v *= 1.04;
   if (BEAT[y] === ns) v *= 1.04; else if (BEAT[ns] === y) v *= 0.98;
@@ -232,6 +233,7 @@ MH.styleMul = function (P, used, ns) {
 };
 // 고른 결과 묘리가 해마다 몸에 남는 것(engine/edge.js가 없을 때도 돈다)
 function yearDrift(P) {
+  if (MH.cfg.noDrift) return;
   if (P.realm < 1 || !P.arts.length || P.age < 14) return;
   const i = I(), sl = i.planSlots ? i.planSlots(P) : [], drill = sl.includes('수련') || sl.includes('폐관') || sl.includes('사문') || sl.includes('운기');
   if (!drill) return;
@@ -246,6 +248,7 @@ function yearDrift(P) {
 // ---------- T26 실전으로 다듬어지는 무공 ----------
 const TQ = [80, 220, 600];
 function temperYear(P) {
+  if (MH.cfg.noTemper) return;
   const i = I(), real = P.real || 0, last = P.flags.mhReal ?? real; P.flags.mhReal = real;
   const gain = Math.max(0, real - last) + ((P.cnt || {}).생사결 || 0) * 6;
   if (gain <= 0) return;

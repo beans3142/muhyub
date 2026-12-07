@@ -122,7 +122,10 @@ TI.fallout = function (P, kind, fid) {
     const tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain', deep = n.bond || 0, rels = n.rels || [];
     let t = deep < 10 ? 0 : 0.05 + deep / 140 + ((n.heart ?? 0.5) - 0.5) * 0.3 + (tone === 'warm' ? 0.1 : tone === 'proud' ? -0.08 : 0)
       + (rels.includes('의형제') ? 0.25 : 0) + (rels.some(r => ['배우자', '정인'].includes(r)) ? 0.3 : 0) - (kind === 'outlaw' ? 0.15 : 0) - (P.flags.bigExposed ? 0.15 : 0) - (P.shade > 30 ? 0.1 : 0);
-    t = Math.max(0, Math.min(0.85, t)); // 아무리 깊어도 다 믿어 주지는 않는다
+    // 파문 사유(A2, 2026-12-07): 누명이면 나를 아는 사람일수록 믿고(끝 92%), 죄가 드러난 파문이면 믿어 주는 사람이 준다
+    const why = kind === 'expel' ? P.flags.expelWhy : '';
+    if (why === 'framed') t += 0.15 + (deep >= 40 ? 0.1 : 0); else if (why === 'guilty') t -= 0.12;
+    t = Math.max(0, Math.min(why === 'framed' ? 0.92 : 0.85, t)); // 아무리 깊어도 다 믿어 주지는 않는다
     const r = P.R();
     if (r < t) { n.cut = { k: kind, y: P.year, m: 'trust' }; n.bond = (n.bond || 0) - 5; trust.push(n); }
     else if (r < t + 0.5 || deep >= 40) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); }
@@ -136,7 +139,7 @@ TI.fallout = function (P, kind, fid) {
   if (turn.length) i.say(P, `${why} 뒤로 ${J(names(P, turn), '이가')} 등을 돌렸다. ${turn.length > 1 ? '어제까지 같은 밥을 먹던 얼굴들이' : '어제까지 같은 밥을 먹던 얼굴이'} 이제 나를 원수처럼 본다.`, 'ng');
   for (const n of turn) if (n.bond <= -30 && !(n.rels || []).includes('원수')) n.rels.push('원수');
   if (cold.length) i.say(P, `${J(names(P, cold), '은는')} 더는 내 눈을 보지 않았다. 욕하지도 감싸지도 않았다.`, 'muted');
-  if (trust.length) { const t0 = trust[0]; i.say(P, `${J(names(P, trust), '은는')} 끝내 나를 믿어 주었다. ${pk(P, [`밤늦게 ${t0.name}의 전갈이 왔다. "나는 네가 어떤 사람인지 안다."`, `${J(t0.name, '이가')} 사람을 시켜 노자와 옷 한 벌을 보내왔다. 쪽지는 없었다.`, `${J(t0.name, '이가')} 몰래 찾아와 한참 앉아 있다 갔다. "몸조심해라." 그 말뿐이었다.`])}`, 'bond'); if (trust.length >= 3) i.gainTrait(P, '사람을 얻은 자', '모든 것을 잃었을 때 믿어 준 사람이 셋 넘게 있었다.'); }
+  if (trust.length) { const t0 = trust[0]; i.say(P, `${J(names(P, trust), '은는')} 끝내 나를 믿어 주었다. ${pk(P, [`밤늦게 ${t0.name}의 전갈이 왔다. "나는 네가 어떤 사람인지 안다."`, `${J(t0.name, '이가')} 사람을 시켜 노자와 옷 한 벌을 보내왔다. 쪽지는 없었다.`, `${J(t0.name, '이가')} 몰래 찾아와 한참 앉아 있다 갔다. "몸조심해라." 그 말뿐이었다.`])}${kind === 'expel' && P.flags.expelWhy === 'framed' ? ` ${J(t0.name, '은는')} 그 누명을 처음부터 믿지 않았다고 했다. "언젠가 밝혀질 거다."` : kind === 'expel' && P.flags.expelWhy === 'guilty' ? ` 내 허물을 모르는 것이 아니었다. 알면서도 믿어 준 것이었다.` : ''}`, 'bond'); if (trust.length >= 3) i.gainTrait(P, '사람을 얻은 자', '모든 것을 잃었을 때 믿어 준 사람이 셋 넘게 있었다.'); }
 };
 
 // ---------- 해마다: 알아 가기, 돌아선 사람과 믿어 준 사람, 공적·수배의 압박 ----------
@@ -255,7 +258,7 @@ TI.seniorAsk = function* (P, n, who) {
   const lead = who === '스승'
     ? `스승 ${J(n.name, '이가')} 수련을 지켜보다 내 칼을 멈춰 세웠다. "${T}." ${knows ? '스승도 알고 있을 것이다. 내 경지가 이미 스승을 넘었다는 것을. 그래도 스승은 늘 하던 대로 짚었다.' : '스승은 내 경지가 이미 자신을 넘었다는 것을 모르는 눈치다.'}`
     : `${who} ${J(n.name, '이가')} 사제들 앞에서 내 칼을 멈춰 세웠다. "${T}. 그래서야 어디 가서 ${n.org || '사문'} 이름을 대겠냐." 다들 이쪽을 본다. ${J(n.name, '은는')} 아직 내가 자기보다 위라는 것을 모른다.`;
-  const opts = [['고개를 숙이고 듣는다', '사이는 그대로다'], ['비무로 보여 준다', '이기면 다시는 지적하지 않는다. 도도한 사람이면 앙금이 남을 수 있다'], ['역으로 한 수 일러 준다', '이해. 받아들이면 사이가 깊어진다. 자존심을 건드릴 수도 있다']];
+  const opts = [['고개를 숙이고 듣는다', '사이는 그대로다'], ['비무로 보여 준다', '이기면 다시는 지적하지 않는다. 도도한 사람이면 앙금이 남을 수 있다'], ['역으로 한 수 일러 준다', '이해·언변. 오만하면 맞는 말도 미움을 산다. 받아들이면 사이가 깊어진다. 자존심을 건드릴 수도 있다']];
   const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: who === '스승' ? '스승의 지적' : '손윗사람의 지적', text: lead, who: n, options: opts };
   i.say(P, lead, 'bond'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
   if (ch === 0) {
@@ -279,7 +282,10 @@ TI.seniorAsk = function* (P, n, who) {
     } else { n.bond = (n.bond || 0) + 2; i.say(P, who === '스승' ? '스승의 목검이 내 손목을 쳤다. "경지가 높다고 다 아는 것은 아니다." 할 말이 없었다.' : `${J(n.name, '이가')} 코웃음을 쳤다. "그래서 내가 짚어 준 거다." 사제들 앞에서 고개를 들 수 없었다.`, 'ng'); }
     return true;
   }
-  const ok = i.check(P, '이해', 50, (i.baseOf(P, '성품') - 50) / 3).ok;
+  // 판정: 이해(무엇이 맞는지)에 말솜씨(언변)와 성품을 더한다. 오만한 사람은 맞는 말도 가르치려 드는 말투가 되고, 겸손한 사람은 듣는 쪽 체면을 세운다(A5, 2026-12-07)
+  const trs = P.traits || [], proud = trs.some(t => ['오만', '오만함'].includes(t.n)), humble = trs.some(t => t.n === '겸손');
+  const ok = i.check(P, '이해', 50, (i.baseOf(P, '성품') - 50) / 4 + (i.baseOf(P, '언변') - 50) / 4 + (proud ? -12 : 0) + (humble ? 8 : 0)).ok;
+  if (proud && ok && P.R() < 0.5) { n.jealous = P.year; n.bond = (n.bond || 0) - 6; i.say(P, `말은 맞았다. 그런데 내 말끝이 올라가 있었다. ${J(n.name, '이가')} 끝까지 듣고 나서 짧게 말했다. "그래, 잘났다." 맞는 말이 사람을 잃게 할 때도 있었다.`, 'ng'); m.yielded = 'taught'; return true; }
   if (ok && tone !== 'proud') { m.yielded = 'taught'; n.bond = (n.bond || 0) + 10; n.stage = Math.min(2, (n.stage || 0) + 1);
     i.say(P, who === '스승' ? `"스승님, 제가 요즘 깨친 것이 있습니다." 조심스레 꺼낸 말을 스승이 끝까지 들었다. 이튿날 새벽 연무장에서 스승이 그 자리를 혼자 몇 번이고 긋고 있었다. "…네 말이 맞다."` : `"사형, 그 자리는 이렇게 하면 어떻습니까." ${J(n.name, '이가')} 처음엔 얼굴을 찌푸렸다가, 따라 해 보고는 말이 없어졌다. 며칠 뒤 술병을 들고 찾아왔다.`, 'ok'); }
   else if (ok) { m.yielded = 'taught'; n.jealous = P.year; n.bond = (n.bond || 0) - 8; i.say(P, `말은 맞았다. ${n.name}도 안다. 그래서 더 얼굴이 굳었다. "…네가 나를 가르쳐?" 그 뒤로 나를 지적하지 않았지만, 웃는 얼굴도 보여 주지 않았다.`, 'ng'); }
