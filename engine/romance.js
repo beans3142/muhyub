@@ -45,7 +45,7 @@ const LOVER = [
     o: [{ t: `${'정인'}을 믿고 기다린다`, go: function* (P, n, c) { if ((n.bond || 0) + (n.heart || 0) * 30 >= 55) { bump(n, 10); say(P, `${J(n.name, '이가')} 혼담을 물렸다고 했다. "기다린 사람이 있다고 했어요."`); } else { bump(n, -12); say(P, `${J(n.name, '이가')} 요즘 말수가 줄었다. 혼담은 아직 살아 있다.`, 'ng'); } I().meet(P, c.r, '아는 사람'); } },
       { t: `${'상대'}를 찾아가 담판한다`, h: '언변', go: function* (P, n, c) { I().meet(P, c.r, '맞수'); if (ok(P, '언변', 50)) { say(P, `${J(c.r.name, '이가')} 한참 나를 보더니 술잔을 비웠다. "졌소. 그 사람 눈이 당신만 보더군." 혼담은 거두어졌다.`, 'ok'); bump(n, 6); } else { say(P, `말이 엇나갔다. ${J(c.r.name, '이가')} "누가 고를지는 그 사람이 정할 일"이라며 일어섰다.`, 'ng'); } } },
       { t: '청혼을 서두른다', need: P => !(P.spouse && P.spouse.alive), go: function* (P, n) { bump(n, 8); n.bond = Math.max(n.bond, 60); say(P, '연적이 생긴 김에 마음을 굳혔다. 다음 달에 정식으로 청하기로 했다.', 'ok'); } }] },
-  { t: '집안의 반대', s: (P, n) => `${n.name}의 ${pk(P, ['아버지', '어머니', '큰오라비'])}가 우리 사이를 알았다. "${P.realm >= 1 ? '칼 쓰는 떠돌이에게' : '가진 것 없는 사람에게'} 우리 아이를 줄 수 없다."`,
+  { t: '집안의 반대', need: (P, n) => P.age >= 16 && !(n && (n.rels || []).includes('혼약')), s: (P, n) => `${n.name}의 ${pk(P, ['아버지', '어머니', '큰오라비'])}가 우리 사이를 알았다. "${P.realm >= 1 ? '칼 쓰는 떠돌이에게' : '가진 것 없는 사람에게'} 우리 아이를 줄 수 없다."`,
     o: [{ t: '찾아가 엎드려 청한다', h: '의지', go: function* (P, n) { if (ok(P, '의지', 55)) { bump(n, 10); say(P, '사흘을 대문 앞에 앉아 있었다. 나흘째 문이 열렸다. "밥은 먹고 앉아 있게."', 'ok'); } else { bump(n, 3); say(P, '문은 끝내 열리지 않았다. 담 너머로 그 사람의 울음소리만 들렸다.', 'ng'); } } },
       { t: '이름을 얻어 다시 오겠다고 한다', go: function* (P, n) { n.promise = P.year; bump(n, 6); say(P, `${J(n.name, '은는')} "기다릴게요"라고만 했다. 몇 해가 될지는 아무도 모른다.`); } },
       { t: '함께 떠나자고 한다', go: function* (P, n) { if ((n.bond || 0) >= 70) { bump(n, 15); say(P, '그날 밤 둘이서 고을을 떠났다. 뒤에서 누군가 이름을 불렀지만 돌아보지 않았다.', 'big'); n.eloped = P.year; } else { bump(n, -10); say(P, `${J(n.name, '은는')} 고개를 저었다. "그럴 수는 없어요."`, 'ng'); } } }] },
@@ -174,7 +174,7 @@ LOVE.year = function* (P) {
   }
   const lv = lovers(P)[0];
   if (lv && r < 0.45) {
-    const l = LOVER.filter(e => !e.need || e.need(P)); const e = pk(P, l); const c = e.pre ? e.pre(P, lv) : {};
+    const l = LOVER.filter(e => !e.need || e.need(P, lv)); const e = pk(P, l); const c = e.pre ? e.pre(P, lv) : {};
     yield* ask(P, e.t, e.s(P, lv, c), lv, e.o.map(o => Object.assign({}, o, { t: o.t.replace(/정인(을)?/, (a, p) => p ? J(lv.name, '을를') : lv.name).replace(/상대(를)?/, (a, p) => c.r ? (p ? J(c.r.name, '을를') : c.r.name) : a), go: function* (P2) { yield* o.go(P2, lv, c); } })));
     return;
   }

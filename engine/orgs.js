@@ -399,7 +399,7 @@ ORG.whoNote = function (P, n) {
   n.seenY = P.year;
   if (seen == null) {
     if (n.family || ['아버지', '어머니', '자식', '형제자매'].some(r => (n.rels || []).includes(r))) return '';
-    const where = n.title || (n.org ? `${n.org}의 ${n.role || '사람'}` : n.role || '');
+    const where = n.title || (n.org && !String(n.role || '').startsWith(n.org) ? `${n.org}의 ${n.role || '사람'}` : n.role || ''); // 직함에 이미 소속이 들어 있으면 겹쳐 붙이지 않는다(2026-12-08: '하북팽가의 하북팽가의 동료')
     const when = n.since != null && n.since < P.year ? `${P.year - n.since}년 전에 처음 알게 된 ` : '';
     return rel ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`;
   }
