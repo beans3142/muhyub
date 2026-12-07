@@ -35,7 +35,7 @@ for (let i = START; i < START + COUNT; i++) {
       r = gen.next(ans);
     }
     const rows = LIFE.endingRows(P).filter(x => x[2]).map(x => x[0] + ':' + x[1]);
-    const line = { i, g: P.end.grade, n: P.end.name, rows, peak: P.peak, age: P.age, cause: P.causeKind, fame: P.fameMax, inf: P.infamyMax, wealth: Math.round(P.wealth || 0), rich: P.ach.has('부자'), grich: P.ach.has('거부'), champ: !!P.flags.champWin, cup: !!P.flags.tianxiaWin && !P.flags.champWin };
+    const line = { i, g: P.end.grade, n: P.end.name, rows, peak: P.peak, age: P.age, cause: P.causeKind, fame: P.fameMax, inf: P.infamyMax, wealth: Math.round(P.wealth || 0), rich: P.ach.has('부자'), grich: P.ach.has('거부'), champ: !!P.flags.champWin, cup: !!(P.flags.cupWin || (P.flags.tianxiaWin && !P.flags.champWin)) };
     if (OUT) fs.appendFileSync(OUT, JSON.stringify(line) + '\n'); else out.push(line);
   } catch (e) { console.error(i, e.stack.split('\n').slice(0, 3).join(' | ')); }
 }

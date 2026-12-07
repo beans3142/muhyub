@@ -7929,7 +7929,7 @@ function endingRows(P) {
     // 경지 하나로 등급을 주지 않는다. 천품·극품은 경지와 「천하가 아는 일」(천하제일인 결투 승·세력 정점)이 함께 있어야 한다.
     // 천하제일 비무대회 우승(cupWin)은 천하제일인을 꺾은 것(champWin)과 다르다: 대회 우승은 중품의 한 줄.
     ['천품', '우화등선', P.causeKind === 'ascend'],
-    ['극품', '천하제일 전설', P.peak >= 7 && P.flags.champWin],
+    ['극품', '천하제일 전설', P.peak >= 7 && P.flags.champWin && P.flags.cupWin], // 현경으로 천하제일 비무대회와 천하제일인 결투를 둘 다 이긴 사람
     ['극품', '마도천하', f && (f.t === '마' || f.t === '사') && P.infamyMax >= 5e6],
     ['극품', '무림지존', f && f.t === '정' && f.prestige >= 3 && P.fameMax >= 5e6],
     ['극품', '개파조사', P.force && P.force.kind === '문파' && P.force.men >= 1000 && P.fameMax >= 5e6],
@@ -7942,8 +7942,8 @@ function endingRows(P) {
     ['상품', '무명의 절대고수', P.peak >= 6 && P.fameMax < 1000],
     ['상품', '화경의 고수', P.peak >= 6],
     ['상품', '문파를 연 자', P.force && P.force.kind === '문파' && P.force.men >= 300 && P.fameMax >= 5e5],
-    ['상품', '세력의 주인', P.force && P.force.men >= 300 && P.fameMax >= 5e4],
-    ['상품', '광마(狂魔)', !!P.flags.gwangma && P.infamyMax >= 5e4], // 이지를 잃고 두 번 넘게 날뛰었거나 돌아오지 못한 자(engine/madness.js)
+    ['중품', '세력의 주인', P.force && P.force.men >= 300 && P.fameMax >= 5e4],
+    ['중품', '광마(狂魔)', !!P.flags.gwangma && P.infamyMax >= 5e4], // 이지를 잃고 두 번 넘게 날뛰었거나 돌아오지 못한 자(engine/madness.js)
     ['상품', '대협', P.flags.daehyup && !P.flags.unmasked],
     ...careers.filter(c => careerFrame(c).rungs === 6).map(c => ['상품', c.lad[4], rungTop(c.id) >= 4]),
     ...careers.filter(c => careerFrame(c).rungs === 5).map(c => ['상품', c.lad[4], rungTop(c.id) >= 4]),
@@ -7958,12 +7958,12 @@ function endingRows(P) {
     ['중품', '협객', (P.deeds.협행 || 0) >= 10 && P.fameMax >= 5e4],
     ['중품', '명검의 주인', P.weapon >= 3],
     ['중품', '다정한 영웅', ((P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2) && P.fameMax >= 5e4], // 정실·측실·정인 셋 넘게 함께한 이름난 사람(engine/looks.js)
-    ['중품', '천하를 누빈 자', P.regions.size >= 15],
+
     ['중품', '가면을 쓴 대협', !P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
     ['중품', '가면이 벗겨진 자', !!P.flags.unmasked && (P.shadeTotal || 0) >= 60 && P.fameMax >= 5e4],
-    ['중품', '정 많은 일생', (P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2],
+
     ['중품', '절정 고수', P.peak >= 4],
-    ['중품', '작은 세력의 주인', !!P.force],
+
     ['중품', '수하를 거느린 자', (P.men || 0) + (P.force ? P.force.men : 0) >= 50],
     ['중품', '장로', P.member && P.member.rank >= Math.ceil(ladderOf(facDef(P.member.fid)).length * 0.6)],
     ['중품', '무공을 지은 자', (P.created || []).length],
@@ -7972,9 +7972,13 @@ function endingRows(P) {
     ['중품', '복수귀', P.ach.has('원수를 갚다')],
     ['중품', '보물 사냥꾼', [...P.ach].filter(a => a.startsWith('소문의 끝')).length >= 4],
     ['중품', '거인', rungTop('scholar') >= 4],
-    ['중품', '은거기인', P.peak >= 3 && P.fameMax < 1000],
+
     ...careers.filter(c => careerFrame(c).rungs === 6).map(c => ['중품', c.lad[3], rungTop(c.id) >= 3]),
     ...careers.filter(c => careerFrame(c).rungs === 5).map(c => ['중품', c.lad[3], rungTop(c.id) >= 3]),
+    ['하품', '정 많은 일생', (P.flags.haremMax || 0) >= 3 || (P.flags.haremHouse || 0) >= 2],
+    ['하품', '작은 세력의 주인', !!P.force],
+    ['하품', '은거기인', P.peak >= 3 && P.fameMax < 1000],
+    ['하품', '천하를 누빈 자', P.regions.size >= 15],
     ['하품', '일류 무사', P.peak >= 3],
     ['하품', '백세 장수', P.age >= 100],
     ['하품', '주화입마', P.causeKind === 'qi'],
