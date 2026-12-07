@@ -235,10 +235,10 @@ function sideChoices(P, t, chs) {
     const h = P.bonds.filter(n => nearBy(P, n) && (n.owe || 0) > 0 && !sourOf(P, n));
     if (h.length) {
       const n = pk(P, h), ev = (oweOf(P, n) || {}).t; st.nOweCh = (st.nOweCh || 0) + 1;
-      out.push({ t: `${J(n.name, '에게')} 손을 빌린다 — ${ev ? `「${ev}」 때의 빚이 있다` : '갚을 것이 있는 사람이다'}`, c: '없음', ok: (best.ok || []).filter(e => !/^bond-/.test(e)), rpOwe: 1, rpBy: n.id,
+      out.push({ t: `${n.name}에게 손을 빌린다 — ${ev ? `「${ev}」 때의 빚이 있다` : '갚을 것이 있는 사람이다'}`, c: '없음', ok: (best.ok || []).filter(e => !/^bond-/.test(e)), rpOwe: 1, rpBy: n.id,
         r: { ok: `${J(n.name, '을를')} 찾아가 사정을 말했다. ${quote(P, n, ['그때 일을 갚을 날이 왔구려. 맡겨 두시오.', '그때 갚을 날이 왔네. 맡겨 둬.', '이제야 은혜를 갚습니다. 맡겨 주십시오.'])} 일은 생각보다 쉽게 풀렸다.` } });
     }
-  } else if (r < 0.16) {
+  } else if (r < 0.40) {
     const h = P.bonds.filter(n => nearBy(P, n) && sourOf(P, n));
     if (h.length) {
       const n = pk(P, h); let hit = 0;

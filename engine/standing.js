@@ -78,8 +78,8 @@ ST.failLine = function (P) { const l = (ST.def(P).fail || {}).lines || []; retur
 // ---------- 누가 찾아와 무슨 일이 생기는가(T12 장면) ----------
 function fillTxt(P, s, npc) {
   const i = I(), m = P.member && i.facDef(P.member.fid);
-  return String(s).replace(/\{(who|name|place|fac|force)\}(이|가|은|는|을|를|과|와)?/g, (_, k, j) => {
-    const v = k === 'who' ? (npc ? `${npc.role} ${npc.name}` : '') : k === 'name' ? (npc ? npc.name : '') : k === 'place' ? i.atText(P) : k === 'fac' ? (m ? m.n : '사문') : (P.force ? P.force.name : '우리');
+  return String(s).replace(/\{(who|name|place|fac|force|dead)\}(이|가|은|는|을|를|과|와)?/g, (_, k, j) => {
+    const v = k === 'who' ? (npc ? `${npc.role} ${npc.name}` : '') : k === 'name' ? (npc ? npc.name : '') : k === 'dead' ? (P._stDead ? P._stDead.name : '그 사람') : k === 'place' ? i.atText(P) : k === 'fac' ? (m ? m.n : '사문') : (P.force ? P.force.name : '우리');
     return j ? i.J(v, { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와' }[j]) : v;
   });
 }
@@ -101,15 +101,27 @@ ST.year = function* (P) {
   const tier = ST.tier(P), p = tier === 'kid' ? 0.22 : tier === 'nobody' ? 0.16 : 0.2;
   if (P.R() >= p) return;
   const seen = P.stSeen || (P.stSeen = {});
-  const pool = (B().scenes || []).filter(s => s.tier === tier && !seen[s.id] && (s.tier !== 'head' || P.force || P.flags.leader));
+  // 처지 장면 + 지금 안고 있는 실(원수·정인·배우자·은인·의형제·제자·스승·재산·빚·수하)에서 나오는 장면(tier 'any', when·bond 조건). 실 장면은 ×3
+  const pool = (B().scenes || []).filter(s => (s.tier === tier || (s.tier === 'any' && tier !== 'kid')) && !seen[s.id] && (s.tier !== 'head' || P.force || P.flags.leader) && (!s.when || s.when(P)) && (!s.bond || ST.bondOf(P, s.bond)));
   if (!pool.length) return;
-  const sc = i.wpick(P, pool, s => LIFE.TONE ? LIFE.TONE.mulTone(P, s.tone) : 1);
+  const sc = i.wpick(P, pool, s => (LIFE.TONE ? LIFE.TONE.mulTone(P, s.tone) : 1) * (s.tier === 'any' ? 3 : 1));
   seen[sc.id] = P.year;
   yield* runScene(P, sc);
 };
+// 실 장면의 상대: 살아 있는(또는 dead:true면 죽은) 그 관계의 인물 하나
+ST.bondOf = function (P, b) {
+  const rel = typeof b === 'string' ? b : b.rel, dead = typeof b === 'object' && b.dead;
+  const l = (P.bonds || []).filter(n => n.rels && n.rels.includes(rel) && (dead ? !n.alive : n.alive !== false));
+  return l.length ? l[Math.floor(P.R() * l.length)] : null;
+};
 function* runScene(P, sc) {
   const i = I(), mo = P.month || 1;
-  const npc = i.makeNpc(P, sc.who.r, sc.who.d || [0, 0]);
+  const npc = (sc.bond && ST.bondOf(P, sc.bond)) || i.makeNpc(P, sc.who.r, sc.who.d || [0, 0]);
+  if (sc.bond && typeof sc.bond === 'object' && sc.bond.dead) { const heir = i.makeNpc(P, sc.who.r, sc.who.d || [0, 0]); heir.kinOf = npc.name; P._stDead = npc; yield* runSceneWith(P, sc, heir); P._stDead = null; return; }
+  yield* runSceneWith(P, sc, npc);
+}
+function* runSceneWith(P, sc, npc) {
+  const i = I(), mo = P.month || 1;
   if (/아낙|어미|아내|아이 손|과부/.test(sc.who.r)) npc.sex = 'f';
   const text = fillTxt(P, sc.s, npc).replace(/^!\s*/, '');
   const chs = sc.ch.map(c => Object.assign({}, c, { t: fillTxt(P, c.t, npc) }));

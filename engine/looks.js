@@ -197,7 +197,7 @@ function* concubine(P, sp) {
   const text = `${how || `${J(n.name, '과와')}의 일이 정실 ${sp.name}의 귀에 들어갔다. ${J(n.name, '은는')} 정실 자리를 바라지 않는다며 곁에만 있게 해 달라고 한다.`} 집안 어른들은 「${P.force ? '세력을 거느린 사람' : '이름 있는 집'}에 측실 하나 둘은 흔한 일」이라 한다. 그래도 ${J(sp.name, '은는')} 말이 없다.`;
   yield* lkAsk(P, '두 번째 인연', text, n, [
     { t: `정실 ${sp.name}에게 먼저 털어놓고 허락을 구한다`, h: '언변. 정실의 마음이 깊을수록 쉽다', w: 1, go: function* (P, n) {
-      if (i.check(P, '언변', 48 + k * 10, (sp.bond || 0) / 6).ok) {
+      if (i.check(P, '언변', 42 + k * 10, (sp.bond || 0) / 6).ok) {
         n.rels = (n.rels || []).filter(r => !['정인', '마음에 둔 사람', '아는 사람'].includes(r)).concat('측실', '가족'); n.family = true; n.home = P.place; n.bond = Math.max(n.bond || 0, 45);
         sp.bond = (sp.bond || 0) - 6;
         say(P, `${J(sp.name, '은는')} 밤새 말이 없다가 새벽에 입을 열었다. "당신 사람이면 내 사람이기도 하지요. 다만 이 집의 안주인은 나예요." 작은 상을 차려 ${J(n.name, '을를')} 들였다. ${J(n.name, '이가')} 정실에게 먼저 절을 올렸다.`, 'big');

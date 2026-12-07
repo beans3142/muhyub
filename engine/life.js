@@ -4877,7 +4877,7 @@ function* doAction(P, id) {
     sayA(`당대 천하제일인이라 불리는 「${n.epithet}」 ${n.name}에게 결투장을 보냈다. 소문이 먼저 강호를 돌았다.`);
     const r = yield* fightAsk(P, n, '천하제일인과의 결투', { forced: true });
     if (!P.alive) return;
-    if (r.win) { P.flags.tianxiaWin = true; addFame(P, 5000000); addAch(P, '천하제일인'); sayA(`「${n.epithet}」 ${J(n.name, '이가')} 칼을 거두고 고개를 숙였다. 오늘부터 천하제일인은 ${J(P.name, '이다')}.`); P.events.push(`${P.age}세에 ${J(n.name, '을를')} 꺾고 천하제일인이 되었다`); }
+    if (r.win) { P.flags.tianxiaWin = true; P.flags.champWin = true; addFame(P, 5000000); addAch(P, '천하제일인'); sayA(`「${n.epithet}」 ${J(n.name, '이가')} 칼을 거두고 고개를 숙였다. 오늘부터 천하제일인은 ${J(P.name, '이다')}.`); P.events.push(`${P.age}세에 ${J(n.name, '을를')} 꺾고 천하제일인이 되었다`); }
     else if (!r.retreat) { addFame(P, -100000); sayA(`${J(n.name, '은는')} 아직 넘을 수 없는 벽이었다. 다섯 해 뒤를 기약했다.`); }
   } else if (id === 'dojo') {
     // 14단계 2-5: 동네 무관의 관주는 이류, 성의 큰 무관이라야 일류다. 일류부터는 문파·세가의 당주급과 겨룬다
@@ -7884,7 +7884,7 @@ function* realmReaction(P, r) {
 
 // ---------- 엔딩(9단계, 개정 2) ----------
 const LEADER_END = { sect: '장문인', clan: '가주', league: '무림맹주', demon: '천마', bandit: '녹림왕', beggar: '개방 방주', info: '하오문주', assassin: '살막주', guard: '지휘사', escort: '국주', shadow: '흑막의 수뇌' };
-function ending(P) {
+function endingRows(P) {
   const f = P.flags.leader && facDef(P.flags.leader);
   const rungTop = id => P.flags['rung_' + id] != null ? P.flags['rung_' + id] : -1;
   const careers = G.CAREERS.filter(c => c.id !== 'scholar');
@@ -7950,10 +7950,13 @@ function ending(P) {
     ...G.CAREERS.map(c => ['하품', `${c.n}의 일생`, P.career === c.id && P.rung >= 1]),
     ['범품', '범부의 일생', true],
   ];
-  const r = rows.find(x => x[2]);
+  return rows;
+}
+function ending(P) {
+  const r = endingRows(P).find(x => x[2]);
   return { grade: r[0], name: r[1] };
 }
-LIFE.ending = ending;
+LIFE.ending = ending; LIFE.endingRows = endingRows; // endingRows: 맞는 줄 전부(tools/check_grades.js가 등급 문턱을 맞출 때 쓴다)
 LIFE.ENDING_COUNT = 99;
 const BASE_ACHS = ['겸직', '맹주', '천하일통', '천하제일인', '첫걸음', '벽을 넘다', '늦깎이', '소년고수', '대성', '박학', '신공', '갑자', '둔재의 노력', '약골의 집념', '무공 없이 백 세', '주화입마를 넘다', '입마', '탈마', '피아를 잊다', '광기를 이겨내다',
   '첫 승', '하극상', '백전노장', '숨은 고수를 만나다', '동귀어진', '용봉지회 입상', '용봉지회 우승', '고을 비무대회 입상', '고을 비무대회 우승', '무림대회 입상', '무림대회 우승', '천하제일 비무', '천하제일 비무대회 우승', '혈겁의 생존자',
