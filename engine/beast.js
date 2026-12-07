@@ -424,7 +424,7 @@ B.year = function* (P) {
   const bound = i.orgBound && i.orgBound(P);
   let p = 0.05; if (P.plan === '강호 유람') p *= 1.8; if (P.career === 'herb' || P.career === 'hunter' || P.career === 'doctor') p *= 1.8; if (i.isHead && i.isHead(P)) p *= 0.4;
   if (R(P) >= p) return;
-  const src = wpick(P, Object.keys(G.BEAST_SRC), k => k === 'errand' ? (P.member && !['객경'].includes(P.member.kind) && P.member.rank <= 3 ? 3 : 0) : bound ? 0 : k === 'plea' ? (P.realm >= 1 ? 2 : 0.3) : k === 'healer' ? 1.2 : k === 'hunter' ? 1.2 : 1.5);
+  const src = wpick(P, Object.keys(G.BEAST_SRC), k => k === 'errand' ? (P.member && !['객경'].includes(P.member.kind) && P.member.rank <= 3 && P.realm < 4 && !(i.isHead && i.isHead(P)) ? 3 : 0) /* 2026-12-07: 절정 이상·수장에게 사문의 심부름은 오지 않는다(check_fit_events) */ : bound ? 0 : k === 'plea' ? (P.realm >= 1 ? 2 : 0.3) : k === 'healer' ? 1.2 : k === 'hunter' ? 1.2 : 1.5);
   if (bound && src !== 'errand') return;
   P.flags.bHuntY = P.year;
   yield* B.hunt(P, { src });
