@@ -36,16 +36,16 @@ const S = {}; const samp = (k, s) => { (S[k] = S[k] || []); if (S[k].length < 6)
 for (let i = 0; i < N; i++) {
   const P = LIFE.create({ seed: 7000 + i * 7919, noWorld: true }); P.auto = true;
   const R = P.R, persona = PERSONA[Math.floor(R() * PERSONA.length)];
-  const gen = LIFE.run(P); let r = gen.next(), g = 0, seenLines = 0, lastCard = null;
+  const gen = LIFE.run(P); let r = gen.next(), g = 0, seenLines = 0, lastCard = null, prevW = null;
   const asked = new Set();
   const scan = () => {
     const c = P.card; if (!c) return; if (c !== lastCard) { lastCard = c; seenLines = 0; }
-    const w = who(P);
+    const w = who(P), w0 = prevW || w; prevW = w; // 줄이 쓰일 때의 처지는 지난번과 이번 사이: 둘 다 어긋날 때만 센다(한 해 안에 공적이 되는 등 처지가 바뀐 뒤 읽으면 오탐)
     for (; seenLines < c.lines.length; seenLines++) {
       if (['world', 'intro', 'rumor', 'muted'].includes(c.lines[seenLines].cls)) continue;
       const t = String(c.lines[seenLines].t).replace(/<[^>]+>/g, '');
       if (/^(고를 수 있던 길|▸)/.test(t)) continue; // 고르기 전의 길을 고른 뒤 처지로 읽으면 어긋남이 아니다(갈림길에서 고르기 전 처지로 따로 본다)
-      for (const [k, re, bad] of RULES) if (re.test(t) && bad(w)) { M.odd[k] = (M.odd[k] || 0) + 1; samp(k, `${P.age}세 ${w.side}${w.demon ? '·마도' : w.evil ? '·사파' : w.good ? '·정파' : ''}${w.outlaw ? '·공적' : ''}${w.member ? '' : '·무소속'} | ${t.slice(0, 90)}`); }
+      for (const [k, re, bad] of RULES) if (re.test(t) && bad(w) && bad(w0)) { M.odd[k] = (M.odd[k] || 0) + 1; samp(k, `${P.age}세 ${w.side}${w.demon ? '·마도' : w.evil ? '·사파' : w.good ? '·정파' : ''}${w.outlaw ? '·공적' : ''}${w.member ? '' : '·무소속'} | ${t.slice(0, 90)}`); }
     }
   };
   while (!r.done && g++ < 100000) {
@@ -57,9 +57,9 @@ for (let i = 0; i < N; i++) {
       let t = R() * w.reduce((a, b) => a + b, 0); ans = 0; for (let k = 0; k < w.length; k++) if ((t -= w[k]) <= 0) { ans = k; break; }
       const wh = who(P), s = `${v.ask} ${v.text || ''} ${(o || []).map(x => Array.isArray(x) ? x[0] : x && x.n || x).join(' · ')}`;
       // 적대 편 사람이 싸움 없이 손을 내미는 갈림길(정파 소속에게 마도 사람이, 마도 소속에게 정파 사람이)
-      { const of = v.who && v.who.org && G.FACTIONS.find(x => x.n === v.who.org); const fight = (o || []).some(x => /싸|맞선|막아선|벤다|칼|겨룬/.test(x[0]));
+      { const of = v.who && v.who.org && G.FACTIONS.find(x => x.n === v.who.org); const fight = (o || []).some(x => /싸|맞선|막아선|벤다|칼|겨룬|한 수|손을 섞/.test(x[0]));
         const own = of && ((P.member && (of.id === P.member.fid || of.n === ((LIFE.facDef(P.member.fid) || {}).n))) || (P.est && P.est.spy && P.est.spy.fid === of.id)); // 내 사문(첩자로 몸을 건 곳 포함) 사람은 적대 편이 아니다
-        const personal = v.who && (/동무|벗|정인|의형제|살수|자객|원수|추격/.test(v.who.role || '') || (v.who.rels || []).some(r => /벗|정인|의형제|원수|은인/.test(r))); // 사사로운 연이나 칼을 든 적은 「호의적 제안」이 아니다
+        const personal = /^(고백|혼담|청혼|연모)|도전|결투|추격|앙금|다툼|원한|서열/.test(v.ask || '') || /도전자|마두|원수|살수|자객/.test((v.who && v.who.role) || '') || v.who && (/동무|벗|정인|의형제|살수|자객|원수|추격/.test(v.who.role || '') || (v.who.rels || []).some(r => /벗|정인|의형제|원수|은인|스승|맞수/.test(r))); // 사사로운 연이나 칼을 든 적은 「호의적 제안」이 아니다
         if (of && !own && !personal && !fight && ((wh.good && of.t === '마') || (wh.demon && of.t === '정'))) { M.odd['적대 편의 호의적 제안'] = (M.odd['적대 편의 호의적 제안'] || 0) + 1; samp('적대 편의 호의적 제안', `${P.age}세 ${wh.side} ← ${of.n}(${of.t}) ${v.who.role} : ${s.slice(0, 80)}`); } }
       for (const [k, re, bad] of RULES) if (re.test(s) && bad(wh)) { M.odd[k] = (M.odd[k] || 0) + 1; samp(k, `${P.age}세 ${wh.side}${wh.demon ? '·마도' : wh.evil ? '·사파' : wh.good ? '·정파' : ''}${wh.outlaw ? '·공적' : ''}${wh.member ? '' : '·무소속'} [물음] ${s.slice(0, 90)}`); }
     }

@@ -74,16 +74,16 @@ const SECRETS = [
   { k: 'hidden', t: () => '무공을 숨기고 있다. 보이는 것보다 훨씬 깊다' },
   { k: 'debt', t: () => '집안 빚을 혼자 갚고 있다. 빚쟁이가 흑도 사람이다' },
   { k: 'sibling', t: () => '어려서 잃어버린 동생을 아직 찾고 있다' },
-  { k: 'spy', t: () => '처음에는 나를 살피라는 누군가의 부탁으로 곁에 왔다' },
 ];
 const facOf = n => { const i = I(); try { return n.fid != null ? i.facDef(n.fid) : null; } catch (e) { return null; } };
 ROM.ensure = function (P, n) {
   if (!n || n.pf) return n && n.pf;
   const i = I(), f = facOf(n), from = n.from || '평범한 집', role = n.role || '';
   let kind = 'plain', ht;
-  if (f && f.lad === 'sect') { kind = 'sect'; ht = `${f.n} 문하. ${pk(P, ['어려서 사문에 맡겨져 자랐다', '열 살 무렵 제 발로 산문을 두드렸다', '집안 어른의 뜻으로 사문에 들었다'])}`; }
+  if (f && f.lad === 'sect') { kind = 'sect'; ht = `${f.n}${/문하$/.test(f.n) ? '' : ' 문하'}. ${pk(P, ['어려서 사문에 맡겨져 자랐다', '열 살 무렵 제 발로 산문을 두드렸다', '집안 어른의 뜻으로 사문에 들었다'])}`; }
   else if (f && (f.lad === 'clan' || f.cat === '세가')) { kind = 'clan'; ht = `${f.n} 사람. ${pk(P, ['방계의 딸', '본가 어른의 막내', '가주의 조카'].map(x => n.sex === 'm' ? x.replace('딸', '아들') : x))}이다`; }
   else if (f) { kind = f.t === '사' || f.t === '마' ? 'outcast' : 'sect'; ht = `${f.n}에 몸담았다`; }
+  else if (/천민|노비|거지|기루|떠돌|하인|가솔|머슴|종의/.test(from + role)) { kind = 'poor'; ht = `${from}. ${pk(P, ['부모 얼굴을 모른다', '어머니가 삯바느질로 키웠다', '어려서부터 남의 집 일을 했다'])}`; }
   else if (/부잣|세가|대행수|거상|양반|관|지주|규수|공자|아가씨/.test(from + role)) { kind = 'rich'; ht = `${from}. ${pk(P, ['아버지는 고을에서 손꼽히는 지주다', '집안이 비단 장사로 일어섰다', '할아버지가 벼슬을 지냈다'])}`; }
   else if (/천민|노비|거지|기루|떠돌/.test(from + role)) { kind = 'poor'; ht = `${from}. ${pk(P, ['부모 얼굴을 모른다', '어머니가 삯바느질로 키웠다', '어려서부터 남의 집 일을 했다'])}`; }
   else ht = `${from}. ${pk(P, ['아버지는 장터에서 국밥집을 한다', '어머니와 남동생 둘이 고향에 있다', '아버지가 나루터 뱃사공이다', '집안이 대대로 약초를 캤다', '아버지가 고을 대장장이다'])}`;
@@ -140,7 +140,7 @@ function addLog(P, n, t) { const r = romOf(P, n); r.n++; r.log.push(`${P.age}세
 // 둘이 지나온 일 하나를 되짚는 말(구애·고백·청혼에서 쓴다)
 function memo(P, n, skip) {
   const r = romOf(P, n), l = r.log.filter(x => !skip || !x.endsWith(skip));
-  if (l.length) { const x = pk(P, l), m = x.match(/^(\d+)세 · (.+)$/); if (m) return `${m[1]}살 적 ${m[2]} 일이 떠올랐다.`; }
+  if (l.length) { const x = pk(P, l), m = x.match(/^(\d+)세 · (.+)$/); if (m) return `${m[1]}살 적, ${J(m[2], '이가')} 떠올랐다.`; }
   const mm = (n.mem || []).filter(e => e.t || e.k === 'together' || e.k === 'spar');
   if (mm.length) { const e = pk(P, mm); return `${e.a}살 적 ${e.t ? `「${e.t}」` : e.k === 'spar' ? '비무' : '함께 칼을 든 날'} 일이 떠올랐다.`; }
   const h = LIFE.SOC && LIFE.SOC.howText ? LIFE.SOC.howText(P, n) : '';
@@ -207,18 +207,18 @@ function* daily(P) {
 // 은인: 내가 구하거나 구함을 받는다
 function* boon(P) {
   const i = I(), sexW = P.sex === 'm' ? 'f' : 'm', me = P.R() < 0.55;
-  const S1 = [['산적에게 붙들린 수레', '산길'], ['물살에 휩쓸린 나룻배', '나루'], ['왈패에게 둘러싸인 골목', '골목'], ['불이 난 객잔', '객잔']];
-  const [sc, at] = pk(P, S1);
+  const S1 = [['산길', '산적 떼가 수레 한 대를 에워싼 것을 보았다', '산적 떼에 둘러싸여'], ['나루', '물살에 휩쓸린 나룻배를 보았다', '탄 배가 물살에 뒤집혀'], ['골목', '왈패들이 골목 안에서 누군가를 둘러싼 것을 보았다', '골목에서 왈패들에게 몰려'], ['객잔', '객잔에 불이 난 것을 보았다', '묵던 객잔에 불이 나'], ['산길', '굶주린 늑대 떼가 길손 하나를 몰아붙이는 것을 보았다', '늑대 떼에 몰려']];
+  const [at, sc, sc2] = pk(P, S1);
   const n = i.makeNpc(P, me ? (sexW === 'f' ? '구해 준 아가씨' : '구해 준 젊은이') : (sexW === 'f' ? '길에서 만난 여협' : '길에서 만난 협객'), [me ? -3 : -1, me ? -1 : 1], { sex: sexW, martial: !me }); n.sex = sexW; n.age = Math.max(16, P.age - 4 + Math.floor(P.R() * 9)); i.fleshOut(P, n);
   cnt(P, me ? 'boonMe' : 'boonThem');
   if (me) {
-    const text = `${i.atText(P, at)}에서 ${sc}을 만났다. 그 안에 ${J(n.name, '이가')} 있다. 누가 나서지 않으면 큰일이 날 판이다.`;
+    const text = `${i.atText(P, at)}에서 ${sc} 거기에 ${J(n.name, '이가')} 있다. 누가 나서지 않으면 큰일이 날 판이다.`;
     return yield* ask(P, '위태로운 사람', text, n, [
       { t: '뛰어든다', h: '의지', go: function* (P, n) { const g = ok(P, '의지', 40, P.realm * 6); i.meet(P, n, '은혜 입은 이'); n.bond = g ? 30 : 18; n.owe = (n.owe || 0) + 1; n.rom = { o: 'savedThem', y0: P.year, n: 0, log: [] }; addLog(P, n, `${at}에서 구해 준 날`); if (!g) { P.hurt = Math.min(3, (P.hurt || 0) + 1); } say(P, g ? `${J(n.name, '을를')} 끌어냈다. ${J(n.name, '이가')} 떨리는 손으로 내 소매를 붙들고 이름을 물었다.` : `${J(n.name, '을를')} 끌어냈지만 나도 다쳤다. ${J(n.name, '이가')} 제 치마를 찢어 내 상처를 동였다.`, 'ok'); i.addFame(P, 6); } },
       { t: '사람을 불러 온다', go: function* (P, n) { i.meet(P, n, '아는 사람'); n.bond = 6; say(P, '사람들을 불러 모았다. 일은 수습됐다. 그 사람은 고맙다는 말을 남기고 사라졌다.', 'muted'); } },
     ]);
   }
-  const text = `${i.atText(P, at)}에서 ${sc} 일에 휘말려 꼼짝없이 당할 뻔했다. 그때 ${J(n.name, '이가')} 끼어들어 나를 끌어냈다. 정신을 차려 보니 ${J(n.name, '이가')} 내 상처를 보고 혀를 차고 있었다.`;
+  const text = `${i.atText(P, at)}에서 ${sc2} 꼼짝없이 당할 뻔했다. 그때 ${J(n.name, '이가')} 끼어들어 나를 끌어냈다. 정신을 차려 보니 ${J(n.name, '이가')} 내 상처를 보고 혀를 차고 있었다.`;
   return yield* ask(P, '나를 구한 사람', text, n, [
     { t: '이름을 묻고 은혜를 갚겠다 한다', go: function* (P, n) { i.meet(P, n, '은인'); n.bond = 22; P.iowe = (P.iowe || 0); n.iowe = (n.iowe || 0) + 1; n.rom = { o: 'savedMe', y0: P.year, n: 0, log: [] }; addLog(P, n, `${at}에서 나를 구한 날`); say(P, `"갚을 생각 말고 몸이나 챙겨요." ${J(n.name, '은는')} 그렇게 말하고 갔다. 이름만은 알려 주었다.`, 'ok'); } },
     { t: '쑥스러워 고개만 숙인다', go: function* (P, n) { i.meet(P, n, '은인'); n.bond = 12; n.rom = { o: 'savedMe', y0: P.year, n: 0, log: [] }; addLog(P, n, `${at}에서 나를 구한 날`); say(P, `${J(n.name, '은는')} 대답도 듣지 않고 떠났다. 등에 멘 칼집만 오래 눈에 남았다.`, 'muted'); } },
@@ -257,27 +257,46 @@ function childSeed(P) {
 
 // ---------- 2. 구애의 길 ----------
 const COURT = {
-  sect: [['사부 몰래 뒷산에서', '사부 몰래 뒷산 폭포 아래서 둘이 검을 맞췄다. 칼끝이 스칠 때마다 웃음이 났다'], ['사문 심부름 길', '사문 심부름으로 둘이 먼 고을까지 다녀왔다. 돌아오는 길을 일부러 돌았다'], ['야간 수련', '밤 수련 끝에 지붕 위에 나란히 앉아 별을 보았다']],
-  child: [['옛 골목', '어린 날 뛰놀던 골목을 함께 걸었다. 담벼락에 새긴 둘의 이름이 아직 있었다'], ['고향 잔치', '고향 마을 잔치에서 어른들이 "그 둘 아직이냐"고 놀렸다']],
-  comrade: [['표행 길 야영', '표행 길 모닥불 앞에서 둘만 깨어 있었다. 마른 떡을 나눠 먹었다'], ['함께 맡은 일', '맡은 일을 둘이서 끝냈다. 끝내고 나니 아쉬웠다']],
-  rival: [['비무 약속', '약속한 비무 날이었다. 칼보다 말이 길어졌다'], ['다친 날', '그 사람이 다쳤다는 말을 듣고 밤길을 달려갔다']],
-  savedMe: [['은혜 갚기', '은혜를 갚겠다고 그 사람 집 지붕을 고쳐 주었다. 지붕은 사흘이면 될 일을 열흘 걸렸다']],
-  savedThem: [['찾아온 날', '그 사람이 또 찾아왔다. 이번엔 핑계도 대지 않았다']],
-  daily: [['단골 자리', '늘 앉던 자리에 늘 그 사람이 있었다. 오늘은 내가 먼저 찻값을 냈다'], ['등불 축제', '등불 축제 날, 둘이 강물에 등을 띄웠다. 소원은 서로 말하지 않았다']],
-  chance: [['다시 우연', '우연이라 하기엔 너무 자주 마주쳤다. 이번에도 우연이라고 우겼다'], ['비 오는 처마', '소나기를 피하다 한 처마 밑에 섰다. 비가 그쳐도 둘 다 움직이지 않았다']],
-  match: [['선 본 뒤', '선을 본 뒤 두 번째 만남이었다. 처음보다 말이 늘었다'], ['집안 어른들 몰래', '어른들 몰래 둘이서만 저잣거리를 걸었다']],
-  any: [['그 사람이 아플 때', '그 사람이 앓아누웠다. 사흘을 곁에서 죽을 쑤었다'], ['그 사람의 일', '그 사람 일을 거들었다. 서툴러서 오히려 일을 늘렸다'], ['좋아하는 것', '그 사람이 좋아하는 것을 들고 찾아갔다'], ['작은 다툼', '사소한 말끝에 다퉜다. 사흘 만에 그 사람이 먼저 떡을 들고 왔다']],
+  sect: [['사부 몰래 뒷산에서', '사부 몰래 뒷산 폭포 아래서 둘이 검을 맞췄다. 칼끝이 스칠 때마다 웃음이 났다', '폭포 아래서 몰래 검을 맞춘 날'], ['사문 심부름 길', '사문 심부름으로 둘이 먼 고을까지 다녀왔다. 돌아오는 길을 일부러 돌았다', '심부름 길을 일부러 돌아온 날'], ['야간 수련', '밤 수련 끝에 지붕 위에 나란히 앉아 별을 보았다', '지붕 위에서 별을 본 밤']],
+  child: [['옛 골목', '어린 날 뛰놀던 골목을 함께 걸었다. 담벼락에 새긴 둘의 이름이 아직 있었다', '담벼락의 두 이름을 다시 찾은 날'], ['고향 잔치', '고향 마을 잔치에서 어른들이 "그 둘 아직이냐"고 놀렸다', '고향 잔치에서 놀림을 받은 날']],
+  comrade: [['표행 길 야영', '표행 길 모닥불 앞에서 둘만 깨어 있었다. 마른 떡을 나눠 먹었다', '모닥불 앞에서 마른 떡을 나눠 먹은 밤'], ['함께 맡은 일', '맡은 일을 둘이서 끝냈다. 끝내고 나니 아쉬웠다', '둘이서 일을 끝낸 날']],
+  rival: [['비무 약속', '약속한 비무 날이었다. 칼보다 말이 길어졌다', '칼보다 말이 길었던 비무 날'], ['다친 날', '그 사람이 다쳤다는 말을 듣고 밤길을 달려갔다', '밤길을 달려간 날']],
+  savedMe: [['은혜 갚기', '은혜를 갚겠다고 그 사람 집 지붕을 고쳐 주었다. 사흘이면 될 일을 열흘 걸렸다', '열흘 걸려 지붕을 고친 일']],
+  savedThem: [['찾아온 날', '그 사람이 또 찾아왔다. 이번엔 핑계도 대지 않았다', '핑계 없이 찾아온 날']],
+  daily: [['단골 자리', '늘 앉던 자리에 늘 그 사람이 있었다. 오늘은 내가 먼저 찻값을 냈다', '처음으로 찻값을 낸 날'], ['등불 축제', '등불 축제 날, 둘이 강물에 등을 띄웠다. 소원은 서로 말하지 않았다', '강물에 등을 띄운 밤']],
+  chance: [['다시 우연', '우연이라 하기엔 너무 자주 마주쳤다. 이번에도 우연이라고 우겼다', '우연이라고 우긴 날'], ['비 오는 처마', '소나기를 피하다 한 처마 밑에 섰다. 비가 그쳐도 둘 다 움직이지 않았다', '한 처마 밑에서 비를 피한 날']],
+  match: [['선 본 뒤', '선을 본 뒤 두 번째 만남이었다. 처음보다 말이 늘었다', '두 번째로 마주 앉은 날'], ['집안 어른들 몰래', '어른들 몰래 둘이서만 저잣거리를 걸었다', '어른들 몰래 저잣거리를 걸은 날']],
+  any: [['그 사람이 아플 때', '그 사람이 앓아누웠다. 사흘을 곁에서 죽을 쑤었다', '사흘을 곁에서 죽을 쑨 일'], ['그 사람의 일', '그 사람 일을 거들었다. 서툴러서 오히려 일을 늘렸다', '서툴게 일을 거들던 날'], ['좋아하는 것', '그 사람이 좋아하는 것을 들고 찾아갔다', '좋아하는 것을 들고 찾아간 날'], ['작은 다툼', '사소한 말끝에 다퉜다. 사흘 만에 그 사람이 먼저 떡을 들고 왔다', '사흘 다투고 떡으로 푼 일']],
 };
 function* court(P, n) {
-  const r = romOf(P, n), pool = (COURT[r.o] || []).concat(COURT.any).filter(c => !r.log.some(x => x.endsWith(c[0])) || P.R() < 0.25);
-  const [t, s] = pk(P, pool.length ? pool : COURT.any); cnt(P, 'court');
+  const r = romOf(P, n), pool = (COURT[r.o] || []).concat(COURT.any).filter(c => !r.log.some(x => x.endsWith(c[2])) || P.R() < 0.25);
+  const [t, s, mem] = pk(P, pool.length ? pool : COURT.any); cnt(P, 'court');
   const like = t === '좋아하는 것' ? ` ${J(n.likes || '꽃', '을를')} 내밀자 ${J(n.name, '이가')} 눈을 크게 떴다.` : '';
   const fight = t === '작은 다툼' && n.hates ? ` 따져 보니 내가 ${J(n.hates, '을를')} 건드린 탓이었다.` : '';
-  const text = `${s}.${like}${fight} ${memo(P, n, t)}`.replace(/  +/g, ' ');
+  const text = `${s}.${like}${fight} ${memo(P, n, mem)}`.replace(/  +/g, ' ');
   return yield* ask(P, t, text, n, [
-    { t: '속마음을 조금 더 보인다', h: '성품', go: function* (P, n) { const g = ok(P, '성품', 40, (n.bond || 0) / 8); bump(n, g ? 9 : 4); addLog(P, n, t); say(P, g ? `${reveal(P, n) || `${J(n.name, '이가')} 가만히 웃었다.`}` : '할 말을 다 하지 못했다. 그래도 곁에 있었다.', g ? 'ok' : 'muted'); } },
-    { t: '농담으로 넘긴다', go: function* (P, n) { bump(n, 4); addLog(P, n, t); say(P, `${J(n.name, '이가')} 웃었다. ${pk(P, ['그걸로 됐다.', '오늘은 그 정도면 충분했다.'])}`, 'muted'); } },
+    { t: '속마음을 조금 더 보인다', h: '성품', go: function* (P, n) { const g = ok(P, '성품', 40, (n.bond || 0) / 8); bump(n, g ? 9 : 4); addLog(P, n, mem); say(P, g ? `${reveal(P, n) || `${J(n.name, '이가')} 가만히 웃었다.`}` : '할 말을 다 하지 못했다. 그래도 곁에 있었다.', g ? 'ok' : 'muted'); } },
+    { t: '농담으로 넘긴다', go: function* (P, n) { bump(n, 4); addLog(P, n, mem); say(P, `${J(n.name, '이가')} 웃었다. ${pk(P, ['그걸로 됐다.', '오늘은 그 정도면 충분했다.'])}`, 'muted'); } },
   ]);
+}
+// 고백: 둘이 지나온 일을 꺼내며
+function* confess(P, n) {
+  const r = romOf(P, n), y = P.year - r.y0; cnt(P, 'confess');
+  const at = pk(P, ['복숭아꽃이 지는 언덕에서', '등불이 떠내려가는 강가에서', '달 밝은 돌다리 위에서', '첫눈 오는 처마 밑에서', '모닥불이 사위어 가는 밤에']);
+  const text = `${at} ${J(n.name, '과와')} 둘만 남았다. ${y >= 2 ? `알고 지낸 지 ${yw(y)}째.` : ''} ${memo(P, n)} 오래 품은 말이 목까지 차올랐다.`.replace(/  +/g, ' ');
+  return yield* ask(P, '고백', text, n, [
+    { t: '그날 일을 꺼내며 마음을 털어놓는다', h: '함께 겪은 일이 많을수록', go: function* (P, n) { yield* confAns(P, n, Math.min(20, r.n * 4)); } },
+    { t: '서툴게, 좋아한다고만 한다', h: '풍모', go: function* (P, n) { yield* confAns(P, n, ok(P, '풍모', 45) ? 12 : 0); } },
+    { t: '아직 말하지 않는다', go: function* (P, n) { bump(n, 1); say(P, '말은 다시 삼켰다. 다음 기회가 있을 것이다.', 'muted'); } },
+  ]);
+}
+function* confAns(P, n, b) {
+  const pf = ROM.ensure(P, n), roll = (n.bond || 0) + b + (n.heart || 0.5) * 25 + (P.R() - 0.5) * 30;
+  n.confY = P.year;
+  if (roll >= 55) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람').concat('정인'); bump(n, 10); romOf(P, n).st = 2; addLog(P, n, '마음을 확인한 날'); I().addAch(P, '정인'); cnt(P, 'confessYes');
+    say(P, `${/수줍/.test(pf.tr.join()) ? `${J(n.name, '은는')} 고개를 숙인 채 내 소매 끝을 쥐었다.` : /장난/.test(pf.tr.join()) ? `${J(n.name, '이가')} 웃음을 터뜨렸다. "그걸 이제 알았어요?"` : `${J(n.name, '이가')} 한참 말이 없다가 내 손을 잡았다.`} "${pk(P, ['나도요. 오래전부터.', '그날부터였어요.', '먼저 말해 줘서 고마워요.'])}"`, 'big'); }
+  else if (roll >= 35) { bump(n, 2); n.waitY = P.year; say(P, `${J(n.name, '은는')} 얼굴을 붉히고 "조금만 생각할 시간을 줘요"라고 했다. 싫다는 말은 아니었다.`, 'muted'); cnt(P, 'confessWait'); }
+  else { bump(n, -12); cnt(P, 'confessNo'); say(P, `${J(n.name, '은는')} 미안한 얼굴로 고개를 저었다. "당신은 좋은 사람이에요. 그런데…" 돌아오는 길에 오래 강을 보았다.`, 'ng'); if ((n.bond || 0) < 10 || P.R() < 0.3) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람'); romOf(P, n).over = P.year; } }
 }
 // 장애: 가문 반대·사문 규율·연적·신분·정사·원수 집안
 function obstacle(P, n) {
@@ -301,12 +320,12 @@ function* obstacleAsk(P, n) {
   const quit = function* (P, n) { n.rels = n.rels.filter(x => !LOVE_R.includes(x)).concat('헤어진 사람'); bump(n, -25); r.over = P.year; say(P, `${J(nm, '은는')} 마지막으로 내 얼굴을 오래 보았다. "알아요. 당신 탓이 아니에요." 그게 끝이었다.`, 'ng'); P.events.push(`${P.age}세에 ${J(nm, '과와')} 헤어졌다`); };
   const T = {
     family: [`${nm}의 ${pk(P, ['아버지', '큰오라비', '어머니'])}가 우리 사이를 알았다. "${P.realm >= 1 ? '칼 쓰는 떠돌이' : '가진 것 없는 사람'}에게 우리 아이를 줄 수는 없다." ${J(nm, '은는')} 집에 갇혔다.`, '집안의 반대'],
-    feud: [`${nf ? nf.n : '그 사람의 사문'}과 ${mf ? mf.n : '내 쪽'}은 피를 본 사이다. 둘의 일이 알려지자 양쪽 어른들이 들고 일어났다. "원수의 사람과 무슨 연이냐."`, '원수 집안'],
+    feud: [`${J(nf ? nf.n : '그 사람의 사문', '과와')} ${J(mf ? mf.n : '내 쪽', '은는')} 피를 본 사이다. 둘의 일이 알려지자 양쪽 어른들이 들고 일어났다. "원수의 사람과 무슨 연이냐."`, '원수 집안'],
     sectrule: [`사부가 우리 일을 알았다. "수련하는 몸이 사사로운 정에 빠지면 칼이 무뎌진다." 사문 규율로 둘은 한 해 동안 서로 말을 섞지 말라는 명이 떨어졌다.`, '사문의 규율'],
     side: [`${J(nm, '은는')} ${n.t === '사' || n.t === '마' ? '사파' : '정파'} 쪽 사람이고 나는 ${P.align < -20 ? '사파' : '정파'} 쪽에 서 있다. 둘이 함께 다니는 것을 본 사람들이 수군댄다. 양쪽 모두에서 "저쪽 사람과 어울리면 너도 저쪽"이라는 말이 들려왔다.`, '정사의 벽'],
     status: [`신분이 다르다. ${P.origin.status === '천민' ? `${nm}의 집안은 내 출신을 듣고 문을 닫았다` : `내 집안 어른들이 ${nm}의 출신을 듣고 얼굴을 굳혔다`}. "근본 없는 혼인은 안 된다."`, '신분의 차'],
     betrothed: [`${nm}에게 어려서 정한 정혼자가 있다는 것을 알게 되었다. 그쪽 집안에서 혼례 날을 잡자고 사람을 보냈다.`, '옛 정혼'],
-    rival: [`${nm} 곁에 ${pk(P, ['부잣집 도령', '이름난 젊은 검객', '세가의 공자', '관아 나리의 아들'])}이 맴돈다. 그쪽 집안이 혼담을 넣었다는 말까지 들린다.`, '연적'],
+    rival: [`${nm} 곁에 ${J(pk(P, ['부잣집 도령', '이름난 젊은 검객', '세가의 공자', '관아 나리의 아들']), '이가')} 맴돈다. 그쪽 집안이 혼담을 넣었다는 말까지 들린다.`, '연적'],
   }[k] || ['둘 사이에 큰 벽이 섰다.', '벽'];
   if (k === 'betrothed' && n.pf.sec) n.pf.sec.shown = true;
   const opts = [];
@@ -333,7 +352,7 @@ function promiseKept(P, n) { const r = n.rom; if (!r || !r.promise || r.obsDone)
 ROM.ready = function (P, n) { const r = romOf(P, n), y = P.year - r.y0, s = r.n + Math.min(3, (n.mem || []).length); return r.o === 'match' ? y >= 1 && s >= 2 : y >= 2 && s >= 3; };
 function giftFor(P, n) {
   const lk = n.likes || '';
-  if (/매화|꽃|버드나무|대나무/.test(lk + (n.pf || {}).like2)) return `${(/매화/.test(lk) ? '매화' : '꽃')}를 새긴 은비녀`;
+  if (/매화|꽃|버드나무|대나무/.test(lk + (n.pf || {}).like2)) return /매화/.test(lk) ? '매화를 새긴 은비녀' : '꽃을 새긴 은비녀';
   if (/칼|검|사냥|말/.test(lk) || (n.martial && P.R() < 0.5)) return '손수 고른 단검 한 자루';
   if (/시|책|바둑|장기|글/.test(lk + (n.pf || {}).like2)) return '옛 시집 한 권과 붓 한 자루';
   if (/차|술|과자|음식|떡|밥/.test(lk + (n.pf || {}).like2)) return '이름난 차 한 봉과 옥가락지';
@@ -520,7 +539,7 @@ const MARRIED = [
 ];
 // 비밀이 드러난다
 function* secretAsk(P, n) {
-  const i = I(), s = n.pf.sec; s.shown = P.year; cnt(P, 'secret'); cnt(P, 'secret_' + s.k); i.know(P, n, 1);
+  const i = I(), s = n.pf.sec; ROM.revealSecret(P, n); cnt(P, 'secret'); cnt(P, 'secret_' + s.k); i.know(P, n, 1);
   const nm = n.name;
   const T = {
     feud: `${J(nm, '이가')} 무릎을 꿇었다. "말해야 할 게 있어요. 나는 ${s.t.replace(/다$/, '어요')}." 손이 떨리고 있었다.`,
@@ -531,7 +550,7 @@ function* secretAsk(P, n) {
     debt: `흑도 빚쟁이들이 문을 두드렸다. ${J(nm, '은는')} 집안 빚을 혼자 갚아 왔다고 했다. 남은 빚이 적지 않다.`,
     sibling: `${J(nm, '이가')} 꿈결에 누군가의 이름을 불렀다. 아침에 물으니 어려서 잃은 동생 이름이라고 했다. 아직 찾고 있다고.`,
     spy: `${J(nm, '이가')} 울며 털어놓았다. "처음엔 누가 시켜서 당신 곁에 왔어요. 지금은… 아니에요. 그건 믿어 줘요."`,
-  }[s.k];
+  }[s.k] || `${J(nm, '이가')} 오래 숨겨 온 이야기를 꺼냈다. ${s.t}`;
   const O = [
     { t: '상관없다고 안아 준다', go: function* (P) { bump(n, 15); if (s.k === 'ill') n.ill = P.year; say(P, `"상관없어." 그 말에 ${J(nm, '이가')} 무너지듯 울었다. 숨길 것이 없어진 얼굴이 처음으로 편해 보였다.`, 'ok'); } },
     { t: '왜 이제야 말하느냐고 따진다', go: function* (P) { bump(n, -12); romOf(P, n).scar = (romOf(P, n).scar || 0) + 1; say(P, `${J(nm, '은는')} 대꾸하지 못했다. 그 밤 둘 사이에 처음으로 금이 갔다.`, 'ng'); } },
@@ -544,7 +563,7 @@ function* secretAsk(P, n) {
 }
 function* married(P, sp) {
   ROM.ensure(P, sp);
-  if (sp.pf.sec && !sp.pf.sec.shown && P.year - (P.married || P.year) >= 1 && P.R() < 0.25) return yield* secretAsk(P, sp);
+  if (sp.pf.sec && !sp.pf.sec.shown && !sp.pf.sec.ext && P.year - (P.married || P.year) >= 1 && P.R() < 0.25) return yield* secretAsk(P, sp);
   const used = st(P).mUsed || (st(P).mUsed = {});
   const pool = MARRIED.filter(e => (!e.need || e.need(P, sp)) && !(used[e.k] > P.year - 4));
   if (!pool.length) return false;
@@ -606,10 +625,11 @@ ROM.year = function* (P) {
     const r = romOf(P, n);
     if (r.over) continue;
     if (r.promise && !r.obsDone && promiseKept(P, n)) { r.obsDone = P.year; addLog(P, n, '약속을 지키고 돌아간 날'); say(P, `이름을 얻어 다시 오겠다던 약속을 지켰다. ${n.name}의 집 대문이 이번엔 먼저 열렸다.`, 'big'); cnt(P, 'promise'); return true; }
+    if (has(n, '마음에 둔 사람') && (n.bond || 0) >= 32 && r.n >= 2 && !(r.confY > P.year - 2) && !(n.confY > P.year - 2) && P.R() < 0.5) { r.confY = P.year; yield* confess(P, n); return true; }
     if (has(n, ['정인', '혼약']) && (n.bond || 0) >= 45 && r.n >= 2 && !r.obs && P.R() < 0.6) r.obs = obstacle(P, n);
     if (r.obs && !r.obsDone && !r.promise && r.obsTry !== P.year && (r.obsAsk || 0) < 3 && P.R() < 0.5) { r.obsAsk = (r.obsAsk || 0) + 1; yield* obstacleAsk(P, n); return true; }
     if (has(n, ['정인', '혼약']) && (n.bond || 0) >= 55 && ROM.ready(P, n) && (!r.obs || r.obsDone) && !(r.wait > P.year - 2) && P.R() < 0.55) { yield* propose(P, n); return true; }
-    if (n.pf && n.pf.sec && !n.pf.sec.shown && has(n, ['정인', '혼약']) && r.n >= 3 && P.R() < 0.12) { yield* secretAsk(P, n); return true; }
+    if (n.pf && n.pf.sec && !n.pf.sec.shown && !n.pf.sec.ext && has(n, ['정인', '혼약']) && r.n >= 3 && P.R() < 0.12) { yield* secretAsk(P, n); return true; }
     if (r.courtY !== P.year && P.R() < 0.4) { r.courtY = P.year; yield* court(P, n); return true; }
   }
   if (L.length || P.age > 40) return false;
@@ -618,7 +638,7 @@ ROM.year = function* (P) {
   if (C.length && P.R() < 0.3) { const n = I().wpick(P, C, n => (n.bond || 0) + 6 * Math.min(6, (n.mem || []).length) + 3 * Math.min(8, yrsOf(P, n))); yield* spark(P, n); return true; }
   // 사형제와의 나날(아직 마음 전)
   const sib = P.bonds.find(b => b.rom && b.rom.o === 'sect' && !b.rom.st && peerOk(P, b) && b.rom.dayY !== P.year);
-  if (sib && P.R() < 0.3) { sib.rom.dayY = P.year; const t = pk(P, SECT_DAYS); addLog(P, sib, t.slice(0, 14)); bump(sib, 6); say(P, `${J(sib.name, '과와')} ${t}.`, 'bond'); cnt(P, 'sectDay'); }
+  if (sib && P.R() < 0.3) { sib.rom.dayY = P.year; const t = pk(P, SECT_DAYS); addLog(P, sib, t.replace(/다$/, '던 날').replace(/었던 날$/, '었던 날')); bump(sib, 6); say(P, `${J(sib.name, '과와')} ${t}.`, 'bond'); cnt(P, 'sectDay'); }
   // 은혜로 맺은 사람이 다시
   const bn = P.bonds.find(b => b.rom && ['savedMe', 'savedThem'].includes(b.rom.o) && !b.rom.st && peerOk(P, b) && (b.rom.k || 1) < 3 && b.rom.ky !== P.year && P.year - b.rom.y0 >= 1);
   if (bn && P.R() < 0.4) { yield* boonAgain(P, bn); return true; }
@@ -634,7 +654,8 @@ ROM.cardHtml = function (P, n, esc) {
     const r = n.rom; if (!r || !r.log.length) return '';
     return `<div class="rpchron"><b>오가며 쌓인 일</b><ol>${r.log.slice(-4).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
   }
-  const pf = ROM.ensure(P, n), sn = pf.seen, U = '아직 모른다', rows = [];
+  const pf = ROM.ensure(P, n), U = '아직 모른다', rows = [], kn = LIFE.knowOf ? LIFE.knowOf(P, n) : (n.know || 1);
+  const TH = { craft: 2, house: 2, tr0: 3, likes: 3, tr1: 4, hates: 4, dream: 4, past: 5, tr2: 5 }, sn = {}; for (const k in TH) sn[k] = pf.seen[k] || kn >= TH[k]; // 함께 겪은 장면에서 알게 된 것 + 아는 정도(know)만큼
   rows.push(['집안·사문', sn.house ? pf.house : U]);
   rows.push(['성품', pf.tr.filter((t, i) => sn['tr' + i]).join(' · ') || U]);
   rows.push(['좋아하는 것', sn.likes ? `${n.likes}, ${pf.like2}` : U]);
@@ -646,7 +667,7 @@ ROM.cardHtml = function (P, n, esc) {
   let h = `<div class="kv pinfo romkv"><span>그 사람</span><b></b>${rows.map(r => `<span>${esc(r[0])}</span><b>${esc(r[1])}</b>`).join('')}</div>`;
   const r = n.rom;
   if (r) {
-    const y = P.year - (r.y0 ?? n.since ?? P.year), bits = [`${ORIGIN_W[r.o] || '알고 지내던 사람'}에서 시작했다`, y >= 1 ? `${yw(y)}째` : '올해 알게 되었다'];
+    const y = (n.alive === false ? (n.diedY || r.wedY || P.year) : P.year) - (r.y0 ?? n.since ?? P.year), bits = [`${ORIGIN_W[r.o] || '알고 지내던 사람'}에서 시작했다`, n.alive === false ? '' : y >= 1 ? `${yw(y)}째` : '올해 알게 되었다'].filter(Boolean);
     if (r.obs) bits.push(r.obsDone ? '고비 하나를 함께 넘었다' : '아직 넘지 못한 벽이 있다');
     if (r.scar) bits.push(r.scar >= 3 ? '깊은 앙금이 남아 있다' : '앙금이 남아 있다');
     if (r.rivalry) { const b = P.bonds.find(x => x.id === r.rivalry.b); if (b) bits.push(r.rivalry.done ? `${J(b.name, '과와')}는 끝내 서로를 받아들였다` : `${J(b.name, '과와')} 신경전 중`); }
@@ -657,4 +678,11 @@ ROM.cardHtml = function (P, n, esc) {
   return h;
 };
 ROM.stats = P => st(P).c;
+// 다른 모듈(숨은 신분·간자 체계 등)이 쓰는 비밀 입구. 비밀은 n.pf.sec = { k, t, shown } 하나다.
+// secretOf: 아직 드러나지 않은 비밀까지 돌려준다. setSecret: 다른 체계가 정한 진실을 그 사람의 비밀로 둔다(카드·고백 장면이 따른다).
+// onReveal: 비밀이 드러날 때 부를 함수를 건다 f(P, n, sec) — court.js 장면에서 드러나든 남이 revealSecret을 부르든.
+ROM.secretOf = (P, n) => (n && (n.pf || ROM.ensure(P, n)).sec) || null;
+ROM.setSecret = function (P, n, sec) { const pf = ROM.ensure(P, n); pf.sec = Object.assign({ shown: false, ext: true }, sec); return pf.sec; };
+const HOOKS = []; ROM.onReveal = f => HOOKS.push(f);
+ROM.revealSecret = function (P, n) { const s = ROM.secretOf(P, n); if (!s || s.shown) return s; s.shown = P.year; for (const f of HOOKS) try { f(P, n, s); } catch (e) {} return s; };
 })();
