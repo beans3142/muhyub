@@ -336,7 +336,7 @@ window.PORTRAIT_META = {
   "cls": "gov"
  },
  "B26": {
-  "age": 50,
+  "age": 28,
   "sex": "m",
   "cls": "gov",
   "mood": "sly"
@@ -478,7 +478,7 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "C18": {
-  "age": 55,
+  "age": 48,
   "sex": "m",
   "cls": "shadow",
   "lead": true,
@@ -490,13 +490,13 @@ window.PORTRAIT_META = {
   "cls": "gov"
  },
  "C20": {
-  "age": 35,
+  "age": 28,
   "sex": "m",
   "cls": "gov",
   "mood": "cold"
  },
  "C21": {
-  "age": 55,
+  "age": 48,
   "sex": "m",
   "cls": "gov",
   "lead": true
@@ -538,7 +538,7 @@ window.PORTRAIT_META = {
   "lead": true
  },
  "C28": {
-  "age": 17,
+  "age": 14,
   "sex": "m",
   "cls": "escort",
   "mood": "shy"
@@ -563,7 +563,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "C02f": {
-  "age": 55,
+  "age": 38,
   "sex": "f",
   "cls": "tao",
   "elder": true,
@@ -3738,13 +3738,13 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "B32_2": {
-  "age": 35,
+  "age": 18,
   "sex": "f",
   "cls": "mart",
   "mood": "warm"
  },
  "B32_3": {
-  "age": 35,
+  "age": 22,
   "sex": "f",
   "cls": "mart",
   "mood": "shy"

@@ -14,6 +14,9 @@ const BEAUTY_NPC = { G01: ['geo'], G02: ['geo'], G03: ['civ', 2], G04: ['merchan
   G08: ['black'], G09: ['black', null, true], G10: ['black', null, true], G11: ['merchant'], G12: ['farm'], G13: ['court'] };
 // 따로 정한 그림: 거지 아이는 개방 무인이 아니라 가난한 평민 아이(ui/core.js에서 그냥 거지는 평민 부류)
 const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 } };
+// 그림에 보이는 나이가 프롬프트 나이와 크게 다른 그림(2026-12-08 얼굴판 전수 검사). 프롬프트 나이를 쓰면 마흔 무인에게 열여섯 얼굴이,
+// 스물 관리에게 쉰 살 자리가 돌아간다. 그림에 보이는 나이로 고친다
+const AGE_FIX = { B32_2: 18, B32_3: 22, C02f: 38, C20: 28, B26: 28, C28: 14, C18: 48, C21: 48 };
 function clsOf(id) {
   if (CLS_FIX[id]) return CLS_FIX[id];
   const base = id.replace(/(_s\d)?(_\d)?$/, '').replace(/_s\d$/, '');
@@ -37,7 +40,7 @@ const MOOD = [['sly', /sly|shrewd|cunning|smirk|mischievous|calculating/i], ['co
   ['proud', /arrogant|haughty|proud|confident|sneer/i], ['shy', /\bshy|nervous|timid|wary/i], ['warm', /cheerful|smil|grin|kind|gentle|friendly|laugh|bright/i], ['calm', /calm|serene|tired|bored/i]];
 for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).sort()) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
-    const age = row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
+    const age = AGE_FIX[row.id] ?? row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
     if (!Number.isFinite(age) || age <= 0 || !['male','female'].includes(row.sex)) continue;
     const c = clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
     meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}) };

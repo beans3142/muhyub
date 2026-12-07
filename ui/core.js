@@ -331,7 +331,8 @@ const ksectTier = (role, age) => /장문|가주|교주|방주|맹주|궁주|곡�
 const PEER_ROLE = /같은 소속|같은 항렬|동문|수련을 맡은 윗사람|^동료$|사형|사저|사제|사매|사숙|사백|강론하는 장로|폐관 중인 장로|계율당 장로|사문의 장로|^문파 장로$|반 교두|제자 반의 아이|같은 반/;
 // 역할 이름 끝이 성별을 말하면 그쪽을 따른다(주막 아주머니가 젊은 사내 그림으로 나오던 문제)
 const ROLE_F = /(아주머니|아낙|할머니|노파|할미|처녀|아가씨|누이|누나|언니|어머니|과부|기녀|기생|비구니|여인|부인|며느리|규수|낭자|여협|아내|모친|이모|고모|숙모)$/, ROLE_M = /(아버지|아비|할아버지|영감|총각|아들|사내|오라비)$/;
-const roleSex = n => { const r = (n && n.role) || ''; return ROLE_F.test(r) && n.sex !== 'f' ? Object.assign({}, n, { sex: 'f' }) : ROLE_M.test(r) && n.sex === 'f' ? Object.assign({}, n, { sex: 'm' }) : n; };
+// 「장물아비」는 장물 거간을 이르는 말이지 아비가 아니다(여자 장물아비가 사내 그림으로 나오던 문제)
+const roleSex = n => { const r = ((n && n.role) || '').replace(/장물아비$/, '장물꾼'); return ROLE_F.test(r) && n.sex !== 'f' ? Object.assign({}, n, { sex: 'f' }) : ROLE_M.test(r) && n.sex === 'f' ? Object.assign({}, n, { sex: 'm' }) : n; };
 const withFid = (n, P) => n && !n.fid && P && P.member && P.member.fid && PEER_ROLE.test(n.role || '') ? Object.assign({}, n, { fid: P.member.fid }) : n;
 // 문파 NPC 키 색 무복(K_sect_…)은 얼굴·머리·피부를 고른 뒤 맨 앞에 그 문파 색 팔레트를 붙인다(SECT_PAL, 없으면 흰 옷에 남색)
 // 키 색으로 그린 직업 그림(PORTRAIT_META.pal: civ 평민 옷, monk 승복)은 사람마다 옷 색을 골라 칠한다. 같은 그림이 여러 색으로 나온다
@@ -500,7 +501,10 @@ function npcFace(n, P) {
     // 고른 그림이 지금의 나이·성별에도 맞으면 그대로 쓴다(조각으로 먼저 본 사람도 여기서 굳는다). 나이 단계가 바뀌었거나 처음 짐작한 나이가 틀렸으면 다시 고른다
     if (m.id && (/^[NM]\d/.test(m.id) || compatibleArt(artFile(m.id), age, sex))) { if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
   }
-  const id = npcFaceOnce(n, P);
+  // 나이 단계가 바뀐 사람은 전에 쓰던 그림의 다른 나이 판(B01_s2 → B01, C29 → C29_s4)이 있으면 그것으로 늙힌다. 다른 사람 얼굴로 바뀌지 않게(2026-12-08)
+  const old = m && m.dis === dis && m.id && !/^[NM]\d/.test(m.id) && artFile(m.id).replace(/_s\d$/, '');
+  const aged = old && [old, ...[0, 1, 2, 3, 4].map(k => `${old}_s${k}`)].find(k => k !== artFile(m.id) && compatibleArt(k, age, sex));
+  const id = aged ? aged + (String(m.id).includes('~') ? '~' + String(m.id).split('~')[1] : '') : npcFaceOnce(n, P);
   memo.set(n.name, { id, sex, st, dis, weak: !whole });
   return id;
 }
@@ -597,19 +601,28 @@ function rawPortrait(P) {
 }
 // 나이가 없는 상대는 역할 이름으로 어림한다. 전에는 모두 28세로 쳐서 훈장·집안 어른·표두가 스물두 살 그림으로 나왔다
 const OLD_ROLE = /노인|노파|노승|늙은|할아범|할미|할머니|할아버지|원로|태상|영감/;
-const ELDER_ROLE = /훈장|어른|이야기꾼|의원|장로|관주|사부|스승|족장|촌장|이장|사범|지주|부호|고리대금|전주|주인|표두|국주|두목|채주|우두머리|수령|방주|문주|장문|가주|맹주|교주|현령|대인|나리|과부|어머니|아버지|어미|아비|부모/;
 const YOUNG_ROLE = /규수|아가씨|낭자|소저|공자|도련님|사매|사제|견습|새내기|막내/;
+// 엔진은 이름·역할만 든 조각을 먼저 넘기고 나이는 나중에 붙인다(engine/life.js fleshOut: 주인공 나이 ±6, 15~90세, 아이 역할 5~15세,
+// 노인 역할 60~79세, 젊은 역할 17~26세, 자리 이름은 42세·28세 아래로 안 내려감). 짐작도 같은 규칙의 가운데 값을 쓴다. 전에는 28세로 쳐서
+// 열다섯 살 주인공의 동료·길에서 만난 무인이 처음엔 스물여덟 살 그림, 나이가 붙은 뒤엔 열다섯 살 그림으로 바뀌었다(2026-12-08)
+const FLESH_TITLE = /촌장|이장|지현|현령|지부|태수|상서|대감|원로|장로|신어미|큰무당|터줏대감|훈장|주지|도독|장군|태감|교두|총숙수|향교|장인태감|병필|도목수/;
+const FLESH_RANK = /주인|행수|거상|지주|두목|채주|고참|백호|천호|국주|표두|스승|사부|마름|집사|청지기|아전|포두|상관|단골|홀아비|과부|어미|아비|아낙|객주|선주|꼭두쇠/;
+const LEADER_ROLE = /장문|가주|교주|맹주|방주|문주|족장|어른|대인|나리/;
 function npcAge(n, P) {
   const role = n.role || '';
   if (n.age != null) return n.age;
-  if (/아이|또래|소년|소녀|어린|꼬마/.test(role)) return 12;
-  if (OLD_ROLE.test(role)) return 66;
+  const pa = P && P.age != null ? P.age : 28, base = Math.max(15, Math.min(90, pa));
+  if (/아이|또래|소년|소녀|어린|꼬마|동무/.test(role)) return Math.max(5, Math.min(15, pa));
+  if (OLD_ROLE.test(role)) return 68;
   if (/장문인/.test(role)) return 58;
   if (/정인|마음에 둔|배우자|혼약/.test((n.rels || []).join())) return P ? P.age : 25;
   if (/부모|어머니|아버지|어미|아비/.test(role) && P) return Math.min(70, P.age + 26);
-  if (ELDER_ROLE.test(role)) return 48;
-  if (YOUNG_ROLE.test(role)) return 19;
-  return n.realm >= 4 ? 45 : 28;
+  if (/젊은|청년|총각|처녀|신병|신참|새내기|애송이|막내|도제|견습/.test(role)) return 21;
+  if (FLESH_TITLE.test(role)) return Math.max(base, 50);
+  if (FLESH_RANK.test(role)) return Math.max(base, 35);
+  if (LEADER_ROLE.test(role)) return Math.max(base, 48);
+  if (YOUNG_ROLE.test(role)) return P ? Math.min(base, 25) : 19;
+  return base;
 }
 // 상대의 형편(옷차림): 역할 이름이 말하면 그대로, 아니면 평민
 const POOR_ROLE = /거지|가난|빈|고아|떠돌이|소매치기|머슴|하인|노비|업둥|동냥|짐꾼|품팔이|유랑민|난민|도망/;
