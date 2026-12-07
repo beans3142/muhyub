@@ -1044,6 +1044,8 @@ function dlg(html, ctx) {
         return;
       }
       // 바로 앞이 대사였으면(서술 없이 말이 이어지면) 주고받는 말로 본다: 앞앞 사람이 받는다
+      // 긴 대사를 나눈 뒤 장(첫머리 U+2063)은 앞 장과 같은 사람이 이어 말한다
+      if (tk.charAt(1) === '\u2063') { const w = ctx.lastSpk || null; (ctx.seq = ctx.seq || []).push(w); if (held) { if (!w) out += held; held = ''; } out = out.replace(/\s+$/, ''); ctx.tag = null; ctx.subj = null; ctx.sm = null; ctx.carry = null; ctx.afterQ = true; prevQ = true; out += `<span class="dq${w === '나' ? ' me' : ''}"${w ? ` data-spk="${w}"` : ''}>${w ? `<i class="spk">${w}</i>` : ''}<span class="dqt">${tk.replace('\u2063', '')}</span></span>`; return; }
       const consec = prevQ || ctx.afterQ;
       // 서술 없이 말이 이어지면 주고받는 말이다: 앞앞 사람이 받고, 처음 주고받는 자리면 나와 그 사람이 주고받는다
       let who = ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
