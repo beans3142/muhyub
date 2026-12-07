@@ -174,6 +174,28 @@ function oldHint(P, c, npc, per, U, t) {
 V.fore = (P, c) => LV(insight(P, c && c.c));
 // 도입부: 사건마다 쓴 세 단(눈치·경지로 읽는 깊이). 높은 단이 낮은 단을 대신한다
 V.intro = function (P, t) { const A = (G.FORESIGHT || {})[t.id]; if (!A || !A.r) return ''; const lv = LV(insight(P, null)); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 2; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; }; // 1단(짐작)은 본문을 한 줄로 되풀이할 뿐이라 쓰지 않는다
+// ---------- 엔진에 박힌 사건의 귀띔(T15) ----------
+// 데이터 사건은 V.hint가 선택지의 효과 목록을 읽는다. 습격·재난·추살대·포로·원수처럼 엔진에 박힌 사건은 효과 목록이 없으므로,
+// 그 자리에서 실제로 굴리는 판정(odds)과 싸움 가늠(guessOdds)에, 그 코드가 실제로 내는 손해·이득을 말로 얹는다. 숫자는 쓰지 않는다.
+// o = { st, dc, extra: 판정 그대로 / foe, per: 싸움 상대(noOdds면 승산은 본문이 이미 말했다) / gain: 잘되면 얻는 것(ㄹ꼴)
+//       lose: 잘못되면 흔히 오는 손해(ㄹ꼴) / worst: 드물게 오는 가장 나쁜 끝(ㄹ꼴) / note: 고르면 늘 치르는 값(문장) }
+V.eng = function (P, o) {
+  const RD = LIFE.READ; if (!RD) return o.note || '';
+  const L = RD.lens(P); L._used = new Set(); const pk = a => RD.pk(P, a), parts = [];
+  let k, p = 1;
+  if (o.foe) { const per = o.per || LIFE.perceive(P, o.foe), gp = I().guessP ? I().guessP(P, o.foe, per) : null; k = RD.clarity(P, '수읽기', L); if (gp != null) p = gp; else p = 0.5; if (!o.noOdds) parts.push(I().guessOdds(P, o.foe, per)); }
+  else if (o.st) { k = RD.clarity(P, o.st, L); p = odds(P, o.st, o.dc, o.extra || 0); parts.push(RD.chance(P, p, k, L)); }
+  else k = RD.clarity(P, null, L);
+  const b = RD.band(k), cond = !!(o.st || o.foe);
+  if (o.gain && b >= 2) { const pre = cond ? (o.foe ? pk(['이기면 ', '꺾으면 ']) : pk(['잘되면 ', '뜻대로 되면 '])) : ''; parts.push(pre + RD.hedge(P, o.gain, k, L, !!pre)); }
+  // 잃을 것은 일이 틀어질 만할 때만 말한다: 될 것이 뻔한 일에 '잘못되면'을 달지 않는다
+  if (o.lose && b >= 2 && (!cond || p < (b >= 3 ? 0.9 : 0.75))) { const pre = cond ? (o.foe ? pk(['지면 ', '밀리면 ']) : pk(['잘못되면 ', '틀어지면 ', '일이 꼬이면 '])) : ''; parts.push(pre + RD.hedge(P, o.lose, k, L, !!pre)); }
+  if (o.note) parts.push(o.note);
+  if (o.worst && b >= 2 && (!cond || p < 0.6)) parts.push(RD.hedge(P, o.worst, Math.min(k, 0.3), L)); // 드문 끝은 단정하지 않는다
+  return parts.filter(Boolean).slice(0, 3).join('. ').replace(/([?!])\./g, '$1').replace(/\.\./g, '.');
+};
+// 엔진 사건의 도입부 낌새: V.intro처럼 눈치·경지 2단(눈치)·3단(확신)에서만 한 줄. 1단은 본문을 되풀이할 뿐이라 쓰지 않는다
+V.sense = function (P, l2, l3) { const lv = LV(insight(P, null)); const l = lv >= 3 ? l3 || l2 : lv >= 2 ? l2 : ''; return l ? `<div class="sense">${l}</div>` : ''; };
 
 // ---------- 제안 뒤의 속사정 ----------
 // 겉으로는 같은 "~가 ~를 제안한다"이다. 속은 순수한 호의, 사람을 끌어들이려는 첫 수(영입), 장물, 어느 세력이 찾는 물건 넷 중 하나다.
