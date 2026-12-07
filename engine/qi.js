@@ -74,7 +74,7 @@ const BEAST = {
 // 눈(eye): 오성이 가장 크고, 근골(무재의 바탕)·수읽기·실전이 거든다. 보통 1, 빼어난 무재는 2를 넘는다
 QC.eye = function (P) {
   const i = I(), a = P.apt || {};
-  return Math.max(0.3, 1 + ((a.오성 ?? 50) - 50) / 30 + ((a.근골 ?? 50) - 50) / 80 + (i.baseOf(P, '수읽기') - 50) / 100 + Math.min(1, (P.real || 0) / 200));
+  return Math.max(0.3, 1 + ((a.오성 ?? 50) - 50) / 30 + ((a.근골 ?? 50) - 50) / 80 + (i.baseOf(P, '수읽기') - 50) / 100 + Math.min(1, (P.real || 0) / 200) + (LIFE.BD ? LIFE.BD.eyeAdd(P) : 0));
 };
 // ---------- 체력·내력과 싸움의 길(2026-12-07 사용자: 체력·내공으로 단기결전·장기전, 팔을 끊는 수, 허초를 거듭 넣는 상대, 특정 초식을 쓰는 상대) ----------
 // 한 싸움 안의 숨(sta)과 내력(qi)은 100에서 줄어든다. 수마다 드는 몫이 다르고(몰아치기·강기는 크다), 버티는 힘(체력·지속, 내공의 두께)이 클수록 덜 준다.
@@ -87,6 +87,7 @@ QC.bout = function (P, n, opts) {
   // 절정 무인의 바탕값(체력 60·지속 55 안팎, engine/forms.js NORM)을 1로 본다
   b.mEnd = clamp((i.baseOf(P, '체력') / 0.6 + i.baseOf(P, '지속') / 0.55) / 200, 0.4, 2.2);
   b.qEnd = clamp(i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1), 0.4, 2.2);
+  if (LIFE.BD) { b.mEnd *= LIFE.BD.endMul(P); b.qEnd *= LIFE.BD.qiMul(P); b.fsta -= LIFE.BD.dread(P); } // 세부 능력치: 지구력·폐활량·내력 순환, 살기
   b.fEnd = clamp(1 + ((n.realm || 0) - P.realm) * 0.15 + (sty === '유' ? 0.1 : sty === '강' ? -0.05 : 0) + (P.R() - 0.5) * 0.3 + (n.beast ? 0.2 : 0), 0.5, 2);
   b.fqEnd = clamp(1 + ((n.realm || 0) - P.realm) * 0.2 + (P.R() - 0.5) * 0.3, 0.4, 2.2);
   // 상대의 싸움 버릇: 변초 쓰는 자는 허초를 거듭 넣고, 손속이 독한 자는 팔을 노리고, 사문이 있는 자는 제 무공의 초식을 쓴다
@@ -254,6 +255,7 @@ QC.answers = function (P, n, mv, bout) {
   add('버티며 상대를 읽는다', bout && bout.read >= 1 ? '버릇이 거의 보일 것 같다' : '서두르지 않고 버릇을 읽는다. 기세는 크게 얻지 못한다', '수읽기', 40, 0.1, -0.2, `서두르지 않고 받아 넘기며 ${jo(F, '의', '의')} 어깨와 발을 보았다.`, `받아 넘기는 사이 몇 번 아찔했다.`, 0.1);
   A[A.length - 1].hold = 1; A[A.length - 1].keep = 1;
   if (bout && bout.habit) A.push({ n: '읽어 둔 버릇을 찌른다', tip: `${F}: ${bout.habit}`, kind: 'read', keep: 1 });
+  if (LIFE.BD) for (const x of A) { const t = LIFE.BD.ansNote(P, mv, x); if (t) x.tip = (x.tip ? x.tip + ' — ' : '') + t; } // 몸이 말해 주는 것
   return A;
 };
 
@@ -304,19 +306,21 @@ function readGain(P, n, ans, ok, bout) {
 QC.resolve = function (P, n, mv, ans, bout) {
   const i = I();
   if (bout) bout.turn++;
-  if (ans.kind) { const b0 = bout || QC.bout(); const v = special(P, n, mv, ans, b0); if (ans.kind !== 'arm') b0.sta -= 18 / (b0.mEnd || 1); return v; }
+  if (ans.kind) { const b0 = bout || QC.bout(); const v = special(P, n, mv, ans, b0); if (LIFE.BD) LIFE.BD.afterAns(P, mv, ans, v > 0, b0); if (ans.kind !== 'arm') b0.sta -= 18 / (b0.mEnd || 1); return v; }
   let bonus = 0;
   if (ans.qi) { const ratio = i.effQi(P) / Math.max(1, (i.REQQI[n.realm || 0] || 1) * 1.15); bonus += Math.max(-15, Math.min(15, (ratio - 1) * 20)); }
   if (bout) {
     const qc = ans.qi ? (QC.lv(P) >= 5 ? 22 : 14) : ans.n === '내력으로 맞선다' ? 12 : 0, sc = (ans.hold ? 13 : ans.qi ? 17 : 22) * (bout.plan === '장기' ? 0.7 : 1);
     if (qc && bout.qi < qc) { bonus -= 15; i.say(P, '내력이 바닥나 기가 제대로 서지 않았다.', 'muted'); }
     bout.qi -= qc / bout.qEnd; bout.sta -= sc / bout.mEnd;
-    bonus -= bout.sta < 15 ? 12 : bout.sta < 35 ? 6 : 0;
+    bonus -= (bout.sta < 15 ? 12 : bout.sta < 35 ? 6 : 0) * (1 - (LIFE.BD ? LIFE.BD.grit(P) : 0)); // 투지·통증 내성이 덜어 준다
     bonus += (bout.fsta < 30 ? 6 : 0) + (bout.foeArm ? 8 : 0) - (bout.myArm ? 6 : 0);
     if (bout.burst > 0) { bout.burst--; bonus += 10; } // 단기결전: 쏟아부은 내력이 처음 두 합을 민다
   }
   bonus += (P.real || 0) / 60 + 6; // 받아칠 길을 고른 것 자체가 반은 읽은 것이다(무작위로 골라도 기세가 버티기와 비슷하게)
+  if (LIFE.BD) bonus += LIFE.BD.ansMod(P, mv, ans); // 그 수에 쓰이는 세부 능력치(악력·균형감·동체시력…)
   const r = i.check(P, ans.st, ans.dc, bonus);
+  if (LIFE.BD) LIFE.BD.afterAns(P, mv, ans, r.ok, bout);
   i.say(P, r.ok ? ans.ok : ans.ng, r.ok ? (ans.up >= 1 ? 'big' : 'ok') : 'ng');
   if (!r.ok && ans.hurt && P.R() < ans.hurt) i.hurtMe(P, 1, { kind: ans.qi ? '내상' : '외상', why: `${n.name}의 수를 받다가` });
   if (!r.ok && ans.qi === 'break') { if ((P.weapon || 0) >= 1 && P.weapon < 3 && P.R() < 0.3) { P.weapon--; i.say(P, '아끼던 병기에 금이 갔다. 예전 같지 않을 것이다.', 'ng'); } }

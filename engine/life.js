@@ -317,6 +317,7 @@ function check(P, stat, dc, extra = 0, label = '') {
   if (stat && stat.startsWith('자질:')) mod += (P.apt[stat.slice(3)] - 50) / 2;
   else if (stat === '풍모') mod += (P.apt.풍모 - 50) / 2;
   else if (stat && stat in P.st) mod += statMod(P, stat);
+  if (LIFE.BD && label) mod += LIFE.BD.ckMod(P, stat, label);
   for (const c of fxAll(P, 'check')) for (const [k, v] of Object.entries(c)) if (typeof v === 'number' && (k === stat || (label && k.split(/[·:, ]/).some(w => w.length >= 2 && label.includes(w))))) { mod += v; const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
   if (P.hurt) mod -= [0, 5, 10, 20][P.hurt];
   const roll = () => { const n = d100(P); return { n, ok: n >= 96 || (n > 5 && n + mod >= dc), crit: n >= 96, fum: n <= (fxAll(P, 'luck').some(v => v.crit) ? 8 : 5) }; };
@@ -394,7 +395,7 @@ LIFE.chamo = chamo;
 // 한 해의 참오 확률: 오성 50·깨달음 1·이류 경지에서 이류 무공이면 대략 한 해 22%, 수련하면 30%
 function chamoP(P, a, cnt) {
   const gi = gIdx(a.def.g), mx = artMax(a.def);
-  const p = 0.14 + ((P.apt.오성 ?? 50) - 50) / 110 + Math.min(4, P.enl || 0) * 0.03 + P.realm * 0.02 + (a.cmoB || 0) / 100 - gi * 0.07 + (cnt && (cnt.수련 || cnt.폐관) ? 0.08 : 0) + (cnt && cnt.폐관 ? 0.1 : 0);
+  const p = 0.14 + ((P.apt.오성 ?? 50) - 50) / 110 + Math.min(4, P.enl || 0) * 0.03 + P.realm * 0.02 + (a.cmoB || 0) / 100 - gi * 0.07 + (cnt && (cnt.수련 || cnt.폐관) ? 0.08 : 0) + (cnt && cnt.폐관 ? 0.1 : 0) + (LIFE.BD ? (LIFE.BD.v(P, '구결 해독') - 50) / 400 : 0);
   return clamp(p * 12 / Math.max(6, mx) * (a.cu ? 1 : 1.2), 0.02, 0.85);
 }
 function chamoYear(P, cnt) {
@@ -1024,6 +1025,7 @@ function hurtMe(P, lv, o = {}) {
   if (o.lifeTrial && lv >= 3) rememberLifeTrial(P);
   if (lv >= 2) { const c = P.cnt || (P.cnt = {}); c.중상 = (c.중상 || 0) + 1; if (lv >= 3) { c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; } }
   const k = o.kind || (lv >= 2 && P.R() < 0.45 ? '내상' : '외상');
+  if (LIFE.BD) { lv = LIFE.BD.soften(P, lv, k); LIFE.BD.onHurt(P, lv, k); } // 세부 능력치: 골강도·근막·장기 강도가 한 단계 덜고, 견딘 몸이 단단해진다
   // 다친 자리는 방금 적힌 글을 따른다(무릎이 까졌는데 옆구리 상처가 되던 것, 2026-12-04 플레이 QA)
   const near = (c => c ? c.lines.slice(-2).map(l => String(l.t)).join(' ') : '')(P.log && P.log[P.log.length - 1]);
   // 글에 몸의 자리가 여럿 나오면 마지막에 나온 자리가 다친 곳이다(2026-12-04 플레이 QA: 원수의 다리에 달려들었다가 얼굴을 베였는데 왼다리 상처로 적혔다)
@@ -1031,7 +1033,7 @@ function hurtMe(P, lv, o = {}) {
   const lastHit = HINT_PART.map(([re, f]) => [Math.max(-1, ...[...near.matchAll(re)].map(x => x.index)), f]).sort((x, y) => y[0] - x[0])[0];
   const hint = lastHit && lastHit[0] >= 0 ? lastHit[1]() : null;
   const part = k === '외상' ? (o.part || hint || pk(P, WOUND_PART)) : null;
-  const [a, b] = WOUND_MONTHS[k][lv]; const months = a + Math.floor(P.R() * (b - a + 1));
+  const [a, b] = WOUND_MONTHS[k][lv]; const months = Math.max(a, Math.round((a + Math.floor(P.R() * (b - a + 1))) * (LIFE.BD ? LIFE.BD.healMul(P, k) : 1)));
   if (LIFE.MK) LIFE.MK.hurt(P, k, lv, part, months);
   const why = o.why || P.fxWhy || null;
   // 23단계: 상처는 따로따로 쌓이지 않는다. 이미 더 무겁거나 같은 상처가 있으면 그 상처가 덧난다
@@ -1071,7 +1073,7 @@ function hurtMe(P, lv, o = {}) {
 }
 function maimRoll(P, o, part, k, lv, why) {
   if (!o.maim || lv < 2) return;
-  if (P.R() < (lv >= 3 ? (o.merciless ? 0.5 : 0.3) : (o.merciless ? 0.15 : 0.06))) maim(P, k, part, why, lv, o.merciless);
+  if (P.R() < (lv >= 3 ? (o.merciless ? 0.5 : 0.3) : (o.merciless ? 0.15 : 0.06)) * (LIFE.BD ? LIFE.BD.maimMul(P, part) : 1)) maim(P, k, part, why, lv, o.merciless);
 }
 // 후유증: 크게 진 싸움에서 몸이 영영 상한다
 // 후유증(12단계 보강): 상처의 종류·부위·무게에 따라 고른다. 무거울수록 심한 것이 나온다. 효과는 data/traits_more.js의 후천 특성
@@ -3599,7 +3601,7 @@ function trainYear(P, cnt) {
     if (LIFE.FM && after > before) LIFE.FM.onSung(P, a, before, after);
     for (const mk of [4, 8, 12]) if (before < mk && after >= mk) { say(P, `「${a.def.n}」 ${mk === 12 ? '대성' : mk + '성'}에 이르렀다.`, mk === 12 ? 'big' : 'art'); if (mk === 12) addAch(P, '대성'); }
   }
-  if (LIFE.AG) LIFE.AG.year(P, cnt, focus);
+  if (LIFE.AG) LIFE.AG.year(P, cnt, focus); if (LIFE.BD) LIFE.BD.year(P, cnt, focus);
   if (LIFE.D) { LIFE.D.insight(P, m || h, focus, cnt); LIFE.D.fakeYear(P, cnt); }
   if (LIFE.E && LIFE.E.libRecall) LIFE.E.libRecall(P);
   // 스탯 성장
