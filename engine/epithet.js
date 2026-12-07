@@ -422,6 +422,7 @@ function* headName(P) {
   const f = i.facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad) || !['정', '중'].includes(f.t)) return false;
   if (P.realm < 3 || stage(P) < 1 || list(P).some(e => e.from === '장문인') || P.R() > 0.1) return false;
   const A = artInfo(P), ph = phaseOf(P), mark = LIFE.sectMark ? LIFE.sectMark(f) : [f.n.slice(0, 2), A.W];
+  if (!mark[0]) return false;
   const W = A.k ? A.W : mark[1];
   const nm = gen(P, () => mark[0] + W + (ph === 'young' ? (P.sex === 'f' ? '봉' : '룡') : P.realm >= 6 ? (P.sex === 'f' ? '후' : '왕') : pk(P, ['객', '호', '수'])));
   if (!nm) return false;

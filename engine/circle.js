@@ -286,9 +286,15 @@ const NUM = { 2: '쌍', 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠' };
 function shortName(f) {
   const s = (f.n || '').replace(/\s/g, '');
   const m = s.match(/^(.{2,}?)(세가|신교|문파|파|문|궁|곡|방|사|교|채|장|보|련|회|각|원)$/);
-  const b = m ? m[1] : s;
-  return b.length > 3 ? b.slice(0, 2) : b; // 긴 이름은 앞 두 글자로 부른다
+  let b = m ? m[1] : s;
+  b = b.replace(/(문하|제자|일문)$/, '');
+  if (b.length >= 3 && /[검도권창]$/.test(b)) b = b.slice(0, -1); // 태백검 + 쌍검 → 태백쌍검(검이 겹치던 일)
+  b = b.length > 3 ? b.slice(0, 2) : b; // 긴 이름은 앞 두 글자로 부른다
+  // 역할어(검객·무사·낭인…)는 묶음 이름의 머리가 될 수 없다(「검객삼검」, 2026-12-06). 빈 값이면 묶음을 만들지 않는다
+  return ROLE_WORD.test(b) ? '' : b;
 }
+const ROLE_WORD = /^(검객|도객|무사|낭인|협객|자객|제자|문하|무인|고수|검수|도수|살수|표사)$/;
+C.roleWord = w => ROLE_WORD.test(w);
 function wordOf(P, f, allF) {
   if (f.t === '마') return '마';
   if (f.t === '사') return '귀';
@@ -304,7 +310,7 @@ function* groupYear(P) {
   const shown = P.ach && (P.ach.has('용봉지회 입상') || P.ach.has('용봉지회 우승'));
   if (!((shown || fs >= 1) && P.R() < 0.25) && !(P.realm >= 3 && P.R() < 0.06)) return false;
   let l = peers(P, f).filter(n => (n.age || 0) <= 35).sort((a, b) => (b.realm || 0) - (a.realm || 0));
-  if (!l.length) return false;
+  if (!l.length || !shortName(f)) return false; // 줄임 이름이 역할어인 세력은 묶음 이름을 만들지 않는다
   const i = I(), clan = f.lad === 'clan';
   while (l.length < 2) { // 셋이 안 되면 이름난 동문을 더한다
     const sex = P.R() < 0.35 ? 'f' : 'm', role = clan ? '사촌' : sex === 'f' ? '사매' : '사제';
@@ -344,7 +350,7 @@ function* groupAfter(P) {
   if (g.met || P.year - g.y < 2 || P.R() >= 0.15) return false;
   const i = I(), f = fac(P); if (!f) return false;
   const of = pk(P, i.nearFactions(P, o => ['sect', 'clan'].includes(o.lad) && o.id !== f.id && (o.prestige || 0) >= 1, 400));
-  if (!of) return false;
+  if (!of || !shortName(of)) return false;
   g.met = P.year;
   const og = { base: shortName(of), word: wordOf(P, of, false) }, on = groupName(og, pk(P, [3, 4, 5, 7]));
   const sex = P.R() < 0.3 ? 'f' : 'm', ld = i.makeNpc(P, `${on}의 맏이`, [0, 1], { martial: true, keep: true, sex });

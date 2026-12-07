@@ -5647,10 +5647,11 @@ function npcJob(P, n) {
 // 화경에 오른 사람은 「상징 + 병기 + 왕」(매화검왕). 현경의 성·존·신은 seatUp이 붙인다
 const SECT_MARK = { huashan: ['매화', '검'], wudang: ['태극', '검'], shaolin: ['나한', '권'], emei: ['아미', '검'], kunlun: ['곤륜', '검'], kongtong: ['칠상', '권'], diancang: ['사일', '검'], qingcheng: ['송풍', '검'], zhongnan: ['종남', '검'], hainan: ['해남', '검'],
   namgung: ['창궁', '검'], murong: ['모용', '검'], zhuge: ['신산', '선'], peng: ['오호', '도'], tang: ['만천', '수'], huangfu: ['황보', '창'], yang: ['신창', '창'], yue: ['악가', '창'], dugu: ['독고', '검'], bingung: ['빙백', '장'], taiyanggong: ['태양', '장'] };
-function sectMark(f) { return SECT_MARK[f.id] || [f.n.replace(/파$|세가$|궁$|문$|사$/, '').slice(0, 2), '검']; }
+function sectMark(f) { if (SECT_MARK[f.id]) return SECT_MARK[f.id]; const m = f.n.replace(/\s*문하$/, '').replace(/파$|세가$|궁$|문$|사$/, '').slice(0, 2); return [/^(검객|도객|무사|낭인|협객|자객|제자|문하)$/.test(m) ? '' : m, '검']; } // 역할어(검객 문하 → 검객)는 상징이 될 수 없다
 LIFE.sectMark = sectMark;
 function sectEpithet(P, n, f, why) {
   const [m, w] = sectMark(f), king = n.realm >= 6, ep = m + w + (king ? '왕' : n.sex === 'f' ? '봉' : '룡');
+  if (!m) return;
   if (n.epithet === ep) return;
   // 별호는 한 사람 것이다. 같은 이름을 가진 사람이 살아 있으면 붙이지 않는다
   if ((P.bonds || []).some(o => o !== n && o.epithet === ep && !o.dead) || P.epithet === ep || (LIFE.EP && LIFE.EP.has(P, ep))) return;
