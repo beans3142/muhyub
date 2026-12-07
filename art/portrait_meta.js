@@ -2955,6 +2955,174 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "B07_n1": {
+  "age": 68,
+  "sex": "m",
+  "cls": "herb",
+  "mood": "warm"
+ },
+ "B07_n2": {
+  "age": 74,
+  "sex": "m",
+  "cls": "herb"
+ },
+ "B09_n1": {
+  "age": 61,
+  "sex": "m",
+  "cls": "smith",
+  "mood": "warm"
+ },
+ "B09_n2": {
+  "age": 70,
+  "sex": "m",
+  "cls": "smith",
+  "mood": "cold"
+ },
+ "D12_n1": {
+  "age": 50,
+  "sex": "m",
+  "cls": "shady",
+  "mood": "warm"
+ },
+ "E05_n1": {
+  "age": 53,
+  "sex": "m",
+  "cls": "shady",
+  "elder": true,
+  "mood": "warm"
+ },
+ "C29_n1": {
+  "age": 66,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "C29_n2": {
+  "age": 59,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "E02_n1": {
+  "age": 64,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "porter",
+  "mood": "warm"
+ },
+ "D14_n2": {
+  "age": 22,
+  "sex": "m",
+  "cls": "steward",
+  "mood": "calm"
+ },
+ "D14_n3": {
+  "age": 31,
+  "sex": "m",
+  "cls": "steward",
+  "mood": "cold"
+ },
+ "D13_n1": {
+  "age": 52,
+  "sex": "m",
+  "cls": "story"
+ },
+ "E04_n2": {
+  "age": 11,
+  "sex": "m",
+  "cls": "shady",
+  "mood": "warm"
+ },
+ "E04_n3": {
+  "age": 14,
+  "sex": "m",
+  "cls": "shady",
+  "mood": "sly"
+ },
+ "E01_n1": {
+  "age": 52,
+  "sex": "m",
+  "cls": "village",
+  "mood": "warm"
+ },
+ "E03_n1": {
+  "age": 40,
+  "sex": "m",
+  "cls": "village",
+  "mood": "warm"
+ },
+ "D12_n2": {
+  "age": 60,
+  "sex": "m",
+  "cls": "shady",
+  "mood": "calm"
+ },
+ "C22_n1": {
+  "age": 24,
+  "sex": "f",
+  "pal": "monk",
+  "cls": "monk",
+  "mood": "calm"
+ },
+ "B22_n1": {
+  "age": 38,
+  "sex": "m",
+  "cls": "scholar",
+  "mood": "warm"
+ },
+ "B22_n2": {
+  "age": 72,
+  "sex": "m",
+  "cls": "scholar",
+  "mood": "warm"
+ },
+ "C05_n1": {
+  "age": 67,
+  "sex": "m",
+  "cls": "clan",
+  "elder": true,
+  "mood": "calm"
+ },
+ "B11_n2": {
+  "age": 58,
+  "sex": "m",
+  "cls": "merchant",
+  "mood": "sly"
+ },
+ "B30_n1": {
+  "age": 27,
+  "sex": "f",
+  "cls": "shady",
+  "mood": "warm"
+ },
+ "B18_n1": {
+  "age": 24,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "calm"
+ },
+ "B18_n2": {
+  "age": 30,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "warm"
+ },
+ "C13f_n1": {
+  "age": 58,
+  "sex": "f",
+  "cls": "black",
+  "mood": "cold"
+ },
+ "B13_n2": {
+  "age": 42,
+  "sex": "m",
+  "cls": "inn",
+  "mood": "warm"
+ },
+ "C26m_n1": {
+  "age": 70,
+  "sex": "m",
+  "cls": "foreign",
+  "mood": "cold"
+ },
  "A01_2": {
   "age": 7,
   "sex": "m",
