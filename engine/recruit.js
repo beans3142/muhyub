@@ -253,8 +253,8 @@ RC.year = function* (P) {
     note(P, b, '배신하고 떠남'); return;
   }
   // 다른 곳의 초빙 제의
-  if (P.R() < 0.4) {
-    st().lure++;
+  if (!(s.lureY && P.year - s.lureY < 6) && P.R() < 0.3) { // 한 사람에게 여섯 해에 한 번까지
+    s.lureY = P.year; st().lure++;
     const fl = (G.FACTIONS || []).filter(f => i.factionAlive(P, f.id) && (f.prestige || 1) >= 2 && !(P.member && P.member.fid === f.id)); if (!fl.length) return;
     const f = pk(P, fl);
     const ch = yield* ask(P, '다른 곳의 초빙', `${J(b.name, '이가')} 찾아왔다. ${f.n}에서 녹봉을 두 배로 주겠다는 서신이 왔다고 한다. "어찌하면 좋겠소?" 그의 눈은 내 대답을 재고 있었다.`, [['녹봉을 올려 붙잡는다', `한 해 ${i.money(Math.round(s.pay * 0.5))} 더`], ['함께한 날을 말하며 붙잡는다', `풍모. 정이 깊으면 남는다`], ['가라고 한다', '좋은 길이면 막지 않는다']], (b.bond || 0) >= 50 ? 1 : 0, b);
