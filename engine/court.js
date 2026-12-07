@@ -151,7 +151,7 @@ ROM.recall = function (P, n) { const m = memo(P, n); const y = yrsOf(P, n); retu
 // ---------- 1. 씨앗: 오래 알아 온 사람에게서 ----------
 const peerOk = (P, n) => alive(n) && n.sex && n.sex !== P.sex && !n.beast && (n.age || 0) >= 16 && (n.age || 0) <= 48 && Math.abs((n.age || P.age) - P.age) <= 11 && !has(n, BLOCK) && !(n.married && !has(n, LOVE_R)) && !n.spouseOf && !(n.romCool > P.year - 4);
 function sparkCands(P) {
-  return P.bonds.filter(n => peerOk(P, n) && (n.bond || 0) >= 18 && (yrsOf(P, n) >= 2 || (n.rom && n.rom.k >= 3)) && ((n.mem || []).length + (n.rom ? n.rom.k || 0 : 0) >= 2 || ['sect', 'child', 'comrade', 'rival', 'savedMe', 'savedThem', 'friend'].includes(classify(P, n))));
+  return P.bonds.filter(n => peerOk(P, n) && (n.bond || 0) >= (n.rom && n.rom.o === 'daily' && n.rom.k >= 3 ? 10 : 18) && (yrsOf(P, n) >= 2 || (n.rom && n.rom.k >= 3)) && ((n.mem || []).length + (n.rom ? n.rom.k || 0 : 0) >= 2 || ['sect', 'child', 'comrade', 'rival', 'savedMe', 'savedThem', 'friend'].includes(classify(P, n))));
 }
 const SPARK = {
   sect: (P, n, y) => `${yw(y)}째 같은 연무장에서 칼을 맞댄 ${n.name}. ${memo(P, n)} 오늘 수련이 끝나고 ${J(n.name, '이가')} 말없이 내 소매 터진 데를 꿰매 주었다. 실을 끊느라 고개를 숙인 그 얼굴에서 눈을 뗄 수 없었다.`,

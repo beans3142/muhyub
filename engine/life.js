@@ -3963,7 +3963,8 @@ function* threadYear(P) {
     else if (st) ok = check(P, st, 55).ok;
     const lead = th.from && !th.told ? `${agoText(P, th.y, th.m)} 「${th.from}」에서 생긴 실마리를 쫓았다. ` : ''; th.told = true;
     if (!ok) th.fails = (th.fails || 0) + 1;
-    say(P, ok ? `${lead}「${th.k}」의 일로 ${threadPast(txt)}.` : `${lead}「${th.k}」의 일로 나섰지만 ${th.fails >= 2 ? '이번에도 헛걸음이었다' : '뜻대로 되지 않았다'}.`, 'thread');
+    const plot = th.k === '음모' && LIFE.INT ? LIFE.INT.plot(P, th, ok) : null; // 배후에 이름을 붙이고 곁의 간자와 잇는다(engine/intrigue.js)
+    say(P, plot ? lead + plot : ok ? `${lead}「${th.k}」의 일로 ${threadPast(txt)}.` : `${lead}「${th.k}」의 일로 나섰지만 ${th.fails >= 2 ? '이번에도 헛걸음이었다' : '뜻대로 되지 않았다'}.`, 'thread');
     if (!P.alive) return;
     if (!ok && st === '싸움') { yield* applyFx(P, T.fail, th.foe || th.npc); P.threads.splice(P.threads.indexOf(th), 1); continue; }
     if (ok) { th.step++; th.fails = 0; }
@@ -7472,7 +7473,7 @@ function* year(P) {
     if (mo === 8 && LIFE.E && LIFE.E.care) LIFE.E.care(P);
     if (mo === 12 && !closed && LIFE.E && LIFE.E.elixirDay) { yield* LIFE.E.elixirDay(P); if (!P.alive) return; }
     if (mo === 5 && !closed && P.force) { yield* allyYear(P); if (!P.alive) return; }
-    if (mo === 1) { mortality(P); if (!P.alive) return; if (LIFE.PR) { P.month = 2 + Math.floor(P.R() * 9); yield* LIFE.PR.year(P); P.month = 1; if (!P.alive) return; } if (LIFE.RC) { P.month = 2 + Math.floor(P.R() * 9); yield* LIFE.RC.year(P); P.month = 1; if (!P.alive) return; } if (LIFE.MAD) { yield* LIFE.MAD.year(P); P.month = 1; if (!P.alive) return; } /* 광증·입마·탈마·정파의 눈·독문(engine/madness.js) */ /* 피할 수 없는 화(engine/peril.js): 폐관·요양 중에도 온다 */ if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
+    if (mo === 1) { mortality(P); if (!P.alive) return; if (LIFE.PR) { P.month = 2 + Math.floor(P.R() * 9); yield* LIFE.PR.year(P); P.month = 1; if (!P.alive) return; } if (LIFE.RC) { P.month = 2 + Math.floor(P.R() * 9); yield* LIFE.RC.year(P); P.month = 1; if (!P.alive) return; } if (LIFE.MAD) { yield* LIFE.MAD.year(P); P.month = 1; if (!P.alive) return; } /* 광증·입마·탈마·정파의 눈·독문(engine/madness.js) */ if (LIFE.INT) { P.month = 2 + Math.floor(P.R() * 9); yield* LIFE.INT.year(P); P.month = 1; if (!P.alive) return; } /* 숨은 신분·간자·배신(engine/intrigue.js): 폐관 중의 배신도 여기서 */ /* 피할 수 없는 화(engine/peril.js): 폐관·요양 중에도 온다 */ if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
       // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
       localYear(P); if (!closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.SOC) { yield* LIFE.SOC.year(P); if (!P.alive) return; } /* 속죄·신분·제자(engine/society.js) */ if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.ORG) { yield* LIFE.ORG.year(P); if (!P.alive) return; } if (LIFE.LOVE) { yield* LIFE.LOVE.year(P); if (!P.alive) return; } if (LIFE.HOUSE) { yield* LIFE.HOUSE.year(P); if (!P.alive) return; } if (LIFE.CIRCLE) { yield* LIFE.CIRCLE.year(P); if (!P.alive) return; } if (LIFE.RP) { yield* LIFE.RP.year(P); if (!P.alive) return; } /* 되풀이되는 사이·먼저 찾아오는 사람·찾아가기(engine/rapport.js) */ if (LIFE.RT) { yield* LIFE.RT.year(P); if (!P.alive) return; } /* 거둔 사람의 뒷이야기·하위 세력·이어진 사람의 선물·늙은 벗의 임종(engine/retainer.js) */ if (LIFE.LK && LIFE.LK.year) { yield* LIFE.LK.year(P); if (!P.alive) return; } /* 용모가 낳는 인연·측실(engine/looks.js) */ if (LIFE.EP) { yield* LIFE.EP.year(P); if (!P.alive) return; } /* 칭호 도전·윗줄이 지어 준 이름(engine/epithet.js) */ if (LIFE.EST) { yield* LIFE.EST.year(P); if (!P.alive) return; } if (LIFE.BEAST) { yield* LIFE.BEAST.year(P); if (!P.alive) return; } /* 영물 사냥·세력 쟁탈·영수 동반자(engine/beast.js) */ /* 사업체·하사·영지·뒤에서 오는 제안·추대·본거지 토벌(engine/estate.js) */ if (LIFE.COUNCIL) { yield* LIFE.COUNCIL.year(P); if (!P.alive) return; } /* 남의 문파 장로회(engine/council.js) */ if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; } if (LIFE.ST) { yield* LIFE.ST.year(P); if (!P.alive) return; } /* 처지별로 찾아오는 사람(engine/standing.js) */
         if (LIFE.F) { yield* LIFE.F.year(P); if (!P.alive) return; }
@@ -7770,12 +7771,13 @@ function giveStory(P, n) {
   const fl = s => s.replace(/\{f\}/g, f.n);
   n.past = fl(pk(P, G.NPC_PAST || ['지난날을 말하지 않는다.'])); P16(P).pasts++;
   // 스승·윗사람에게는 '집으로 돌려보낼' 세가 자제나 끄나풀 같은 사정을 붙이지 않는다(2026-12-04 QA: 문파 사범이 숨은 세가 자제라 아이가 집으로 돌려보냄)
-  const up = n.rels.some(r => /스승|사부|윗사람|당주|장로/.test(r)), sp = (G.NPC_SECRET || []).filter(s => !(up && /세가 자제|끄나풀|쫓기는 몸/.test(s.k)) && !(s.k === '세가 자제' && (n.age || 30) >= 30));
+  const up = n.rels.some(r => /스승|사부|윗사람|당주|장로/.test(r)), sp = (G.NPC_SECRET || []).filter(s => !(LIFE.INT && s.k === '끄나풀') /* 간자는 깔기부터 하는 engine/intrigue.js가 맡는다 */ && !(up && /세가 자제|끄나풀|쫓기는 몸/.test(s.k)) && !(s.k === '세가 자제' && (n.age || 30) >= 30));
   if (LIFE.SOC && LIFE.SOC.foeBlood && LIFE.SOC.foeBlood(P, n)) return; // 숨은 사정 「원수 집안의 핏줄」(engine/society.js 끝)
   if (sp.length && P.R() < 0.4) { const s = pk(P, sp); n.secret = { k: s.k, t: fl(s.t), f: f.id }; }
 }
 // 숨은 사정이 드러난다(호감 30 이상, 해마다 8%, 한 해에 한 사람)
 function* secretEvent(P, n) {
+  if (n.secret.k === '끄나풀' && LIFE.INT && LIFE.INT.adopt(P, n)) return; // 예전 판의 「마교의 끄나풀」: 털어놓기 대신 낌새부터(engine/intrigue.js)
   const s = n.secret; s.shown = P.year; P16(P).secrets++;
   if (s.k === '원수 핏줄' && LIFE.SOC && LIFE.SOC.foeBloodEvent) { yield* LIFE.SOC.foeBloodEvent(P, n); return; }
   const head = `${J(n.name, '이가')} 털어놓았다. ${s.t}`;
