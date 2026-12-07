@@ -83,7 +83,7 @@ LIFE.npcInfo = function (P, n) {
   { let rl; if (kk >= 5 || P.realm - (n.realm || 0) >= 2) rl = n.realm ? i.REALMS[n.realm] : '무공을 모른다'; else { const per = i.perceive(P, n); rl = per && per.txt ? per.txt.replace(new RegExp(`\\s*(「[^」]*」 )?${n.name},?\\s*`), ' ').trim() : UNK; if (n.role && rl !== UNK && rl.endsWith(n.role) && rl !== n.role) rl = rl.slice(0, -n.role.length) + '사람'; } rows.push(['경지', rl]); }
   if (n.past) rows.push(['사연', kk >= 3 ? n.past : UNK]);
   if (n.secret && n.secret.shown) rows.push(['숨은 사정', n.secret.t]);
-  { const iv = LIFE.INT && LIFE.INT.rows(P, n); if (iv) rows.push(iv); } // 드러나기 전의 낌새(engine/intrigue.js)
+  { const iv = LIFE.INT && LIFE.INT.rows(P, n); if (iv) for (const r of iv) rows.push(r); } // 드러나기 전의 낌새(engine/intrigue.js)
   { const sk = LIFE.H && LIFE.H.info(P, n); if (sk) rows.push(['속내', sk]); }
   { const t = talkLog(n); if (t) rows.push(['나눈 것', t]); }
   if (kk >= 2 && (n.log || []).length) rows.push(['함께한 일', n.log.slice(-3).join(' / ')]);

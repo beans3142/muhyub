@@ -37,7 +37,7 @@ function* ask(P, title, text, n, opts) {
 const agJ = (P, l) => J(pk(P, l), '을를');
 const S = P => P.intr || (P.intr = { arcs: [], c: {}, seq: 0 });
 const cnt = (P, k) => { const c = S(P).c; c[k] = (c[k] || 0) + 1; };
-const W_ = INT.stats = { seed: 0, arcs: 0, paths: {}, truth: {}, cover: {}, reveal: {}, pick: {}, fu: {}, lives: 0 };
+const W_ = INT.stats = { tie: {}, seed: 0, arcs: 0, paths: {}, truth: {}, cover: {}, reveal: {}, pick: {}, fu: {}, lives: 0 };
 const tally = (o, k) => { o[k] = (o[k] || 0) + 1; };
 const host = (P, a) => (P.bonds || []).find(b => b.id === a.nid) || null;
 const fac = id => { try { return id ? I().facDef(id) : null; } catch (e) { return null; } };
@@ -57,8 +57,9 @@ const TRUTH = {
   survivor: { n: '멸문가의 생존자', bad: false, w: 10, pool: f => f.t !== '관' && ['sect', 'clan', 'bandit', 'demon', 'shadow'].includes(f.lad) },
   noble: { n: '신분을 숨긴 귀한 집 자식', bad: false, w: 9 },
   exsa: { n: '사파 출신', bad: false, w: 10 },
+  grudge: { n: '원한을 숨긴 사람', bad: true, w: 0, ag: ['내 약점'], pool: f => f.t === '사' || f.t === '마' || f.t === '관' || f.lad === 'info' },
 };
-const TKEYS = Object.keys(TRUTH);
+const TKEYS = Object.keys(TRUTH).filter(k => TRUTH[k].w > 0);
 INT.TRUTH = TRUTH;
 
 // 증거가 되는 표식(낌새에서 한 번 보고, 드러날 때 다시 짚는다)
@@ -83,7 +84,7 @@ function seedP(P) {
   const s = S(P); if (s.arcs.some(a => a.st !== 'done' && a.st !== 'gone')) return 0;
   if (s.arcs.length >= 2) return 0;
   if (s.endY && P.year - s.endY < 8) return 0;
-  let p = 0.018;
+  let p = 0.015;
   if (P.member) p += 0.004;
   if (P.force || (P.men || 0) > 0) p += 0.005;
   if ((P.fame || 0) > 5000) p += 0.003;
@@ -207,7 +208,7 @@ const CLUES = [
 ];
 function clueFor(P, a) {
   const used = new Set(a.used || []);
-  const l = CLUES.filter(c => !used.has(c.k) && !(c.bad && !TRUTH[a.k].bad) && !(c.soft && !['survivor', 'avenger'].includes(a.k)) && !(c.kill && !['assassin', 'avenger', 'cult'].includes(a.k)));
+  const l = CLUES.filter(c => !used.has(c.k) && !(c.bad && !TRUTH[a.k].bad) && !(c.soft && !['survivor', 'avenger'].includes(a.k)) && !(c.kill && !['assassin', 'avenger', 'cult'].includes(a.k)) && !(a.k === 'grudge' && ['style', 'story', 'mark'].includes(c.k)));
   return l.length ? pk(P, l) : null;
 }
 function* clueBeat(P, a, n) {
@@ -275,6 +276,7 @@ function truthLine(P, a, n) {
     case 'avenger': return `${a.tgt.t}의 ${ESS(a.tgt.rel)}. 복수하러 곁에 왔다`;
     case 'survivor': return `${f}${J(f, '이가').slice(-1)} 멸한 집안의 유일한 생존자였다. 원수를 찾고 있었다`;
     case 'noble': return a.royal ? '황실의 먼 핏줄이었다. 궁을 빠져나와 이름을 숨기고 살았다' : '이름난 세가의 자식이었다. 집을 나와 이름을 숨기고 살았다';
+    case 'grudge': return `${a.why ? `「${a.why}」` : '그날'} 일을 잊지 않고 웃는 얼굴로 곁에 남아 있었다. ${fac(a.fid) ? `내 약점을 ${facN(a)}에 팔고 있었다` : '기회만 보고 있었다'}`;
     case 'exsa': return `${pk(P, ['녹림', '흑도', '살수 조직'])}에 몸담았던 사람이었다. 그 일에서 발을 빼고 숨어 살았다`;
   }
   return '숨긴 것이 있었다';
@@ -301,7 +303,7 @@ function* reveal(P, a, n, how) {
   const head = {
     caught: how === 'face' ? `${J(n.name, '을를')} 불러 앉히고 모아 둔 것을 하나씩 늘어놓았다.${evT} ${J(n.name, '은는')} 한참 말이 없다가 웃었다. "언제부터 알았소?"`
       : `밤에 ${J(n.name, '이가')} 나간 뒤를 밟았다. 성 밖 폐사에서 그가 ${facN(a)} 사람에게 무릎을 꿇는 것을 보았다. 손에는 ${J(m, '이가')} 들려 있었다.${evT}`,
-    confess: `${J(n.name, '이가')} 먼저 찾아와 무릎을 꿇었다. ${a.ev.length ? '내가 무엇을 보았는지 알고 있었다. ' : ''}"말해야 할 것이 있소. 나는 처음부터 ${a.k === 'avenger' ? '당신을 죽이러 온' : J(facN(a), '이가') + ' 보낸'} 사람이오. 그런데 더는 못 하겠소."`,
+    confess: `${J(n.name, '이가')} 먼저 찾아와 무릎을 꿇었다. ${a.ev.length ? '내가 무엇을 보았는지 알고 있었다. ' : ''}"말해야 할 것이 있소. ${a.k === 'grudge' ? `${a.why ? `「${a.why}」` : '그날'} 일을 한 번도 잊은 적이 없소. 웃으면서 기다렸소` : `나는 처음부터 ${a.k === 'avenger' ? '당신을 죽이러 온' : J(facN(a), '이가') + ' 보낸'} 사람이오`}. 그런데 더는 못 하겠소."`,
     torn: `${J(n.name, '이가')} 칼을 반쯤 뽑은 채 멈춰 있었다. 손이 떨렸다. "…피하시오. 오늘 밤 저들이 오오."`,
   }[kind];
   const line = ` ${J(n.name, '은는')} ${truth}. ${pk(P, SAD)(n)}${a.hostage ? ` 그러고는 덧붙였다. "${a.hostage}${J(a.hostage, '이가').slice(-1)} 저들 손에 있소."` : ''}`;
@@ -719,12 +721,50 @@ INT.plot = function (P, th, ok2, txt) {
   if (th.step === 2) { if (f) { i.repAdd(P, f.id, -10); const w = P.world && P.world.F && P.world.F[f.id]; if (w && w.pow) w.pow *= 0.97; } return `「음모」를 꾸민 ${J(fn + '의 ' + pk(P, ['연락책', '전장 주인', '집사']), '과와')} 맞섰다. 장부는 불살랐다.`; }
   return null;
 };
-// 인연 창: 드러나기 전의 낌새
+// 인연 창: 사이의 결과 드러나기 전의 낌새
 INT.rows = function (P, n) {
-  if (!n || !n.intr) return null; const a = S(P).arcs.find(x => x.id === n.intr); if (!a || a.st === 'done' || a.st === 'gone') return null;
-  if (!a.ev.length && a.sus < 1) return null;
-  return ['낌새', a.ev.length ? a.ev.slice(-3).join(' · ') : '무언가 숨기는 것 같다'];
+  if (!n) return null; const out = [];
+  const t = n.tie; if (t) { const b = []; if (t.은혜) b.push(`은혜 ${t.은혜}`); if (t.신뢰) b.push(`믿음 ${t.신뢰}`); if (t.원한) b.push(`앙금 ${t.원한}`); if (t.의심) b.push(`의심 ${t.의심}`); if (b.length) out.push(['사이의 결', b.join(' · ')]); }
+  const a = n.intr && S(P).arcs.find(x => x.id === n.intr);
+  if (a && a.st !== 'done' && a.st !== 'gone' && (a.ev.length || a.sus >= 1)) out.push(['낌새', a.ev.length ? a.ev.slice(-3).join(' · ') : '무언가 숨기는 것 같다']);
+  return out.length ? out : null;
 };
+// ---------- 사건마다 달라지는 사이의 결(사용자 1번: 「이벤트 별 인연 체계의 변화」) ----------
+// rapport.js noteEvent가 남긴 기억(helped·betray·gift·event)에 결을 하나 더 얹는다. 같은 도움도 은혜로 새기는 사람, 믿음으로 받는 사람,
+// 빚진 것을 불편해하는 사람이 있다. 내가 등을 돌린 일은 앙금이나 의심으로 남는다. 결은 쌓이면 일이 된다:
+//  은혜 2 → n.owe(빚을 꺼내는 길, rapport.js)  · 믿음 3 → 의심이 걷힌다  · 의심 2 → 나를 보는 눈이 달라진다(정 −5)
+//  앙금 2 + 겉으로는 아직 웃는 사이 → 35%로 「원한을 숨긴 사람」 이야기가 시작된다(웃는 얼굴로 곁에 남아 기회를 본다)
+const TIE_FAM = ['아버지', '어머니', '형제자매', '자식', '배우자', '스승', '사부', '가족', '손주'];
+function tieShift(P, n, e, good) {
+  if (!n || !e || !P.alive || n.alive === false || n.beast || (n.rels || []).some(r => TIE_FAM.includes(r))) return;
+  const t = n.tie || (n.tie = {}), r = P.R(), k = e.k, add = (x, v) => { t[x] = (t[x] || 0) + v; return t[x]; };
+  let x = null;
+  if (k === 'helped') x = r < 0.55 ? '은혜' : r < 0.75 ? '신뢰' : r < 0.88 ? null : 'pride';
+  else if (k === 'betray') x = r < 0.65 ? '원한' : r < 0.85 ? '의심' : null;
+  else if (k === 'refused') x = r < 0.3 ? '원한' : r < 0.5 ? '의심' : null;
+  else if (k === 'gift') x = r < 0.5 ? '신뢰' : null;
+  else if (k === 'event') x = good === false ? (r < 0.2 ? '의심' : null) : good ? (r < 0.25 ? '신뢰' : r < 0.3 ? '은혜' : null) : null;
+  if (!x) return; tally(W_.tie, x);
+  const nm = n.name;
+  if (x === 'pride') { bump(n, -3); if (P.R() < 0.3) say(P, `${J(nm, '은는')} 고맙다는 말을 끝내 하지 않았다. 남에게 빚지는 것을 못 견디는 사람이었다.`, 'muted'); return; }
+  const v = add(x, 1);
+  if (x === '은혜') { bump(n, 2); if (v === 2) { n.owe = (n.owe || 0) + 1; say(P, `${J(nm, '은는')} 내게 진 것을 손가락으로 꼽아 두는 사람이었다. "이건 꼭 갚겠소."`, 'bond'); } }
+  if (x === '신뢰') { bump(n, 2); if (v >= 3 && t.의심) { t.의심 = 0; say(P, `${J(nm, '이가')} 나를 의심하던 눈을 거두었다.`, 'bond'); } }
+  if (x === '의심') { if (v === 2) { bump(n, -5); say(P, `요즘 ${J(nm, '이가')} 나를 보는 눈이 달라졌다. 말끝마다 무언가를 재는 눈이다.`, 'muted'); } }
+  if (x === '원한') { bump(n, -4); if ((v >= 2 || P.R() < 0.3) && !t.seeded && (n.bond || 0) > -10 && !n.intr && !activeArc(P) && P.age >= 17 && !n.family && P.R() < 0.35) { t.seeded = 1; grudgeSeed(P, n, e); } }
+}
+function grudgeSeed(P, n, e) {
+  const s = S(P), f = pickHandler(P, 'grudge');
+  const a = { id: ++s.seq, k: 'grudge', fid: f && f.id, y0: P.year, a0: P.age, st: 'clue', cl: 0, warm: 0, sus: 0, ev: [], fu: [], path: ['grudge', 'old'], need: 1 + Math.floor(P.R() * 3), cover: 'old', rel: (n.rels || [])[0], h: 15 + Math.floor(P.R() * 20), why: e && e.t };
+  s.arcs.push(a); n.intr = a.id; a.nid = n.id; W_.seed++; tally(W_.truth, 'grudge'); tally(W_.cover, 'old'); cnt(P, 'grudgeSeed');
+}
+INT.tieShift = tieShift;
+if (LIFE.RP && LIFE.RP.noteEvent) {
+  const on = LIFE.RP.noteEvent;
+  LIFE.RP.noteEvent = function (P, n, title, pick, good) { const e = on.apply(this, arguments); try { if (e && e.k === 'event') tieShift(P, n, e, good); } catch (x) {} return e; };
+  const nt = LIFE.RP.note; // 도움·배신·뿌리침·선물 기억은 어디서 남든 결을 얹는다
+  LIFE.RP.note = function (P, n, k, o) { const fresh = n && n.mem ? n.mem.length : 0; const e = nt.apply(this, arguments); try { if (e && ['helped', 'betray', 'refused', 'gift'].includes(k) && (!n.mem || n.mem.length > fresh)) tieShift(P, n, e); } catch (x) {} return e; };
+}
 INT.done = function (P) { // 생이 끝날 때 길을 센다
   const s = P.intr; W_.lives++; if (!s) return;
   for (const a of s.arcs) { W_.arcs++; tally(W_.paths, a.path.join('>')); }

@@ -252,6 +252,8 @@ const MUTE = /선 자리|혼담을 넣었다|붙잡힌 지|자꾸 내 곁에|끝
 LIFE.anyTalk = function (P, n, ask, text) {
   if (!n || typeof n !== 'object' || !n.name || n.alive === false || n.captive || (n.age != null && n.age < 6)) return '';
   if (ABSENT.test(ask || '') || /소식이 왔|소식이 들|편지가 왔|기별이 왔|부고/.test(text || '') || MUTE.test(text || '') || /상갓집|상주|유족/.test(n.role || '')) return '';
+  // 구하고 구함받는 자리·위기의 자리에는 맞이 인사를 붙이지 않는다(2026-12-07: 나를 구해 준 사람이 "무슨 일로 나를 찾았어?")
+  if (/위태로운|나를 구한|구해 준|앙갚음|들고 일어난|숨겨 온|쓰러졌|위독/.test(ask || '') || /불이 난|불이 나|물살|휩쓸|당할 뻔|끌어냈|피를 토|입술이 파랗|복면|칼잡이|추격자|칼집을|늑대 떼|산적 떼|에워싼|큰일이 날 판/.test(text || '')) return '';
   // 내 사람 둘을 맺어 주는 자리, 그 사람이 나를 찾아온 자리에는 '왔구나, 앉아라' 같은 맞이 인사가 어울리지 않는다(2026-12-03 QA)
   if (/둘 다 내 사람|서로는 처음 본다/.test(text || '') || new RegExp(n.name + '[이가]? (나를 )?찾아왔다').test(text || '')) return '';
   if (P.R() < 0.12) return ''; // 가끔은 말없이 지나가는 장면도 있다

@@ -5443,12 +5443,13 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   n.bond += r.crit ? 15 : r.ok ? 9 : r.fum ? -5 : 2;
   if (r.ok) know(P, n);
   say(P, `${J(n.name, '과와')} ${txt}. ${r.ok ? pk(P, ['한 걸음 가까워졌다.', '헤어질 때 손끝이 스쳤다.', '처음으로 둘이 크게 웃었다.', '돌아오는 길이 짧게 느껴졌다.']) : pk(P, ['말이 자꾸 엇갈렸다.', '사소한 일로 언성이 높아졌다.', '돌아오는 길 내내 말이 없었다.', `${J(n.name, '이가')} 딴생각을 하는 것 같았다.`])}`, 'love', P.month);
-  if (n.rels.includes('마음에 둔 사람') && n.bond >= 30 && !(n.confY > P.year - 2) && !(n.waitY > P.year - 2 * 2 ** Math.min(4, (n.waitN || 1) - 1)) && !(n.elseY > P.year - 3)) { // '아직이다'면 두 해, 딴 사람을 마음에 두었다는 말을 들었으면 세 해는 다시 묻지 않는다(2026-12-04 QA: 고백 다섯 번) // 거절당한 고백을 같은 해에 되풀이하지 않는다
+  if (!LIFE.ROM && n.rels.includes('마음에 둔 사람') && n.bond >= 30 && !n.confDone && !(n.rom && n.rom.confDone) && (n.confAsk || 0) < 3 && P.age <= 50 && (n.age || 0) <= 55 && !(n.confY > P.year - 2) && !(n.waitY > P.year - 2 * 2 ** Math.min(4, (n.waitN || 1) - 1)) && !(n.elseY > P.year - 3)) { // '아직이다'면 두 해, 딴 사람을 마음에 두었다는 말을 들었으면 세 해는 다시 묻지 않는다(2026-12-04 QA: 고백 다섯 번) // 거절당한 고백을 같은 해에 되풀이하지 않는다
+    n.confAsk = (n.confAsk || 0) + 1;
     const ch = yield { ask: '고백', text: `${n.name}에게 마음을 털어놓을까? 지금은 ${BOND_STAGE(n.bond)}다.`, month: P.month, options: [['마음을 털어놓는다', '받아 줄지는 모른다'], ['아직이다', '']], who: n };
     if (ch !== 0) { n.waitY = P.year; n.waitN = (n.waitN || 0) + 1; } // 미룰수록 다시 묻는 틈이 두 해·네 해·여덟 해로 벌어진다
     if (ch === 0) {
       const ok = n.heart + (P.apt.풍모 - 50) / 200 + (n.bond - 30) / 100 > 0.45;
-      n.confY = P.year; const [c1, c2] = confessScene(P, n, ok); say(P, c1, 'love', P.month); { const rc = LIFE.ROM && LIFE.ROM.recall(P, n); if (rc) say(P, rc, 'love', P.month); } // 둘이 지나온 일을 되짚는다(engine/court.js)
+      n.confY = P.year; n.confDone = P.year; const [c1, c2] = confessScene(P, n, ok); say(P, c1, 'love', P.month); { const rc = LIFE.ROM && LIFE.ROM.recall(P, n); if (rc) say(P, rc, 'love', P.month); } // 둘이 지나온 일을 되짚는다(engine/court.js)
       if (ok) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람').concat('정인'); n.bond += 10; know(P, n); say(P, c2, 'big', P.month); addAch(P, '정인'); }
       else { n.bond -= 15; say(P, c2, 'ng', P.month); addAch(P, '짝사랑'); if (n.bond < 5) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람'); say(P, '돌아오는 길에 오래 강을 보았다. 마음을 접기로 했다. 접힌 자리는 오래 아팠다.', 'muted', P.month); } }
     }
@@ -5469,7 +5470,8 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
 function* wed(P, n) {
   if (P.spouse && P.spouse !== n && P.spouse.alive !== false && (P.spouse.rels || []).includes('배우자')) { say(P, `이미 ${kinWord(P, P.spouse)} ${J(P.spouse.name, '이가')} 있다. 혼례는 올리지 않았다.`, 'muted', P.month); return; } // 26단계: 산 배우자가 있으면 다시 혼인하지 않는다
   if (['자식', '아버지', '어머니', '형제자매', '손주'].some(r => (n.rels || []).includes(r))) return;
-  { const mo = LIFE.SOC && LIFE.SOC.mourning(P); if (mo) { say(P, `${J(mo.name, '을를')} 보낸 지 세 해가 지나지 않았다. 혼례는 미루었다.`, 'muted', P.month); return; } } // 사별 뒤 재혼은 3년 뒤부터(p26-bonds 7장)
+  { const mo = LIFE.SOC && LIFE.SOC.mourning(P); if (mo) { say(P, `${J(mo.name, '을를')} 보낸 지 세 해가 지나지 않았다. 혼례는 미루었다.`, 'muted', P.month); return; } }
+  if (LIFE.ROM && LIFE.ROM.preWed) { yield* LIFE.ROM.preWed(P, n); if (!P.alive) return; } // 정혼·정략혼·혼담: 혼례 전 첫 대면(engine/court.js) // 사별 뒤 재혼은 3년 뒤부터(p26-bonds 7장)
   n.rels = n.rels.filter(x => !['정인', '혼약', '마음에 둔 사람'].includes(x)).concat('배우자', '가족');
   n.family = true; n.home = P.place;
   P.spouse = n; P.married = P.year; know(P, n, 5); ruleBreak(P, '혼인');
