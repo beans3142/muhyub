@@ -790,7 +790,9 @@ function skinPass(a, w, h, t) {
   }
 }
 // 아무 그림에나 쓰는 바리에이션. v는 옷 색상을 돌린다(rot), t는 채도·명도만 바꾼다. d(때)는 따로 얹는다
-const VAR = { v1: { rot: 0.33 }, v2: { rot: 0.55 }, v3: { rot: 0.8 }, t1: { sk: 1.1, vk: 0.72 }, t2: { sk: 0.55, vk: 1.15 } };
+// v1~v3은 옷을 정해 둔 물감 색(쪽빛·쑥색·잿빛 남색)으로 다시 물들인다. 전에는 색상을 통째로 돌려(rot) 저고리만 청록, 치마는 자주로
+// 남는 등 옷 부분마다 따로 놀았다(2026-12-08)
+const VAR = { v1: { dye: 0.61, sk: 0.75 }, v2: { dye: 0.27, sk: 0.5 }, v3: { dye: 0.58, sk: 0.25 }, t1: { sk: 1.1, vk: 0.72 }, t2: { sk: 0.55, vk: 1.15 } };
 const A_BAND = { riyue: 'a_purple', bailian: 'a_navy', mijiao: 'a_navy', baijiao: 'a_teal', mingjiao: 'a_gold', persia: 'a_gold' };
 // 기녀·부잣집 색은 사람마다(seed) 정해진다. 0번은 원래 색
 const seedBand = (P, list) => { const i = (P.seed || 0) % (list.length + 1); return i ? '~' + list[i - 1] : ''; };
@@ -914,11 +916,12 @@ function palSwap(img) {
         if (i < top) continue;
         // 때는 손발에도 묻는다(베이지 옷은 살색과 가려지지 않는다). 머리 쪽(위 17%)만 빼고
         if (cloth) cloth[i / 4] = 1;
-        if (!vr || skin) continue;
-        if (vr.rot) {
-          // 갈색·가죽·금붙이(색상 0~0.15)는 그대로, 진홍(채도 높은 붉은색)과 나머지 색 천만 돌린다
-          if (s <= 0.15 || mx <= 0.08 || !((h >= 0.15 && h <= 0.94) || ((h > 0.94 || h < 0.03) && s >= 0.55))) continue;
-          p = [(h + vr.rot) % 1, 1, 1];
+        // 물들일 때 자주·분홍 천(색상 0.9 위)은 살색으로 보지 않는다. 자주 치마가 살색 보호에 걸려 안 칠해지던 문제
+        if (!vr || (skin && !(vr.dye != null && h > 0.9))) continue;
+        if (vr.dye != null) {
+          // 갈색·가죽·금붙이(색상 0.03~0.15)와 무채색은 그대로, 나머지 색 천(자주·붉은 띠 포함)은 모두 같은 물감으로
+          if (s <= 0.12 || mx <= 0.08 || (h >= 0.03 && h < 0.15)) continue;
+          p = [vr.dye, vr.sk, 1];
         }
         else { if (mx <= 0.05) continue; p = [h, vr.sk, vr.vk]; }
       } else if (band) {
