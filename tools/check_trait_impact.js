@@ -14,7 +14,7 @@ function run(traits) {
   for (let i = 0; i < N; i++) {
     const P = LIFE.create({ seed: 9000 + i * 7919, noWorld: true, custom: { year: 1450, traits } }); P.auto = true;
     const g = LIFE.run(P); let r = g.next(), k = 0;
-    while (!r.done && k++ < 1e5) { let a; if (r.value && r.value.ask) a = Math.floor(P.R() * r.value.options.length); r = g.next(a); }
+    try { while (!r.done && k++ < 1e5) { let a; if (r.value && r.value.ask) a = Math.floor(P.R() * r.value.options.length); r = g.next(a); } } catch (e) { s.err = (s.err || 0) + 1; } // 다른 모듈 오류 한 생이 전체 측정을 멈추지 않게(2026-12-07)
     s.peak += P.peak; s.age += P.age; s.fame += Math.log10(1 + P.fameMax);
     if (P.peak >= 3) s.ilryu++; if (P.peak >= 4) s.jeol++;
     if (P.age >= 30) { s.adult++; s.adultPeak += P.peak; }

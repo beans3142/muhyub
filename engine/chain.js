@@ -26,6 +26,17 @@ C.start = function (P, id, v = {}) {
   return true;
 };
 C.active = P => !!(P.chain && !P.chain.paused);
+// 기회 목록에 얹을 이야기의 시작점(data/chainbook4.js G.CHAIN_OFFERS). 한 해에 하나, 이야기가 진행 중이면 없음
+C.offers = function (P) {
+  const i = I(), out = [];
+  if (P.chain || P.captivity || P.jail || (P.flags.chOfferY || -99) > P.year - 2) return out;
+  for (const o of G.CHAIN_OFFERS || []) {
+    if (!G.CHAINS[o.id] || !o.when(P, i) || P.R() >= o.p) continue;
+    out.push({ n: o.n, hint: o.hint, go: function* () { P.flags.chOfferY = P.year; if (C.start(P, o.id, {})) yield* C.month(P, P.month); } });
+    break;
+  }
+  return out;
+};
 
 // 끼어드는 일: 크게 다친 몸, 본가에 닥친 일. 고르면 이야기를 접거나 미룬다
 function* interrupts(P, S, mo) {

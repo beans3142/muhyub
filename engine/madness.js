@@ -70,7 +70,8 @@ MAD.fightMul = function (P, opts) {
 // 정파 평판 상한: 마공·사공을 쓰면 0, 정파가 마기를 알아본 뒤(낙인)면 −50
 MAD.repCap = function (P, fid) {
   const f = I().facDef(fid); if (!f || f.t !== '정') return 100;
-  if (P.flags.maBrand) return -50;
+  if (P.flags.maBrand || P.flags.madu) return -50; // 마두화도 낙인과 같다
+  if (P.traits.some(t => t.n === '마두의 핏줄') && !(demon(P) || sagong(P))) return 50; // p17 2-17: 마두의 핏줄은 정파 평판 50까지
   return demon(P) || sagong(P) ? 0 : 100;
 };
 function capReps(P) {
@@ -154,8 +155,21 @@ function down(P, m, lv) {
 function endRage(P, m, how) {
   m.rage = 0; m.lv = 2; m.pts = Math.min(m.pts, TH[3] - 5);
   setTrait(P, '이지 상실', false, false); setTrait(P, '광증', true, false);
-  I().say(P, how || pk(P, ['정신이 돌아왔다. 옷이 피로 굳어 있었다. 누구의 피인지 다 알지 못한다.', '몇 달 만에 내 이름이 기억났다. 돌아보니 지나온 길마다 사람들이 문을 걸어 잠갔다.']), 'big');
+  I().say(P, how || pk(P, ['정신이 돌아왔다. 옷이 피로 굳어 있었다. 누구의 피인지 다 알지 못한다.', '몇 달 만에 내 이름이 기억났다. 돌아보니 지나온 길마다 사람들이 문을 걸어 잠갔다.']), 'big');  if (!how) madu(P, m, 70, '돌아온 정신은 예전의 것이 아니었다'); // 스스로 돌아온 광마는 마두가 되기 쉽다(정인·스승의 손으로 돌아오면 how가 있다)
 }
+// 마두화(design.md, data/traits.js a_3 「심마로 살생 20 / 성품 DC 80 실패」): 주화입마·광기의 끝에 성향이 급락하고 후천 특성 「마두화」가 붙는다
+function madu(P, m, dc, why) {
+  const i = I(), f = P.flags; if (f.madu || f.talma || hasT(P, '마두화') || P.age < 16) return false;
+  if (i.check(P, '성품', dc, (P.align || 0) / 10).ok) return false;
+  f.madu = P.year; m.madu = (m.madu || 0) + 1;
+  i.gainTrait(P, '마두화', `${why}. 사람의 목숨이 가볍게 보인다. 거리낄 것이 없어졌다.`);
+  P.align = Math.max(-100, (P.align || 0) - 30); i.addFame(P, 500 + (P.realm || 0) * 400, 'infamy');
+  P.events.push(`${P.age}세에 마두가 되었다`);
+  i.say(P, '거울 속의 얼굴이 낯설다. 사람들은 이제 내 이름 뒤에 「마두」를 붙인다.', 'big');
+  if (LIFE.EP && LIFE.EP.add && P.epithet) LIFE.EP.add(P, { n: P.epithet.replace(/(협|객|검|도|자|랑)$/, '') + '마두', side: '정', from: '적', why: '광기 끝에 마두가 되었다' }, { replace: false });
+  capReps(P); return true;
+}
+MAD.madu = madu;
 
 // 날뛰는 달들: 고르는 대신 폭주가 일어난다
 const KIN = ['배우자', '정인', '자식', '아들', '딸', '형제자매', '제자', '수하', '벗', '사형', '사제', '사저', '사매', '동료', '의형제'];
@@ -352,6 +366,7 @@ MAD.year = function* (P) {
   // 되돌아오는 길을 묻는다
   if (m.lv >= 2 && !(m.askY > P.year - 2) && P.R() < 0.5) { m.askY = P.year; yield* healAsk(P, m); if (!P.alive) return; }
   ipmaTalma(P, m, q);
+  if (hasT(P, '심마') && (P.kills || 0) >= 20 && m.lv >= 1 && !(f.maduTryY > P.year - 3)) { f.maduTryY = P.year; madu(P, m, 80, '심마가 살생을 먹고 자랐다'); }
   // 정파 무인이 마기를 알아본다
   if ((f.maSt || 0) >= 2 && !f.talma && P.age >= 15 && !P.captivity && !P.jail && !(m.seenY > P.year - 4) && P.R() < 0.03 + q.ma / 600) { m.seenY = P.year; P.month = 2 + Math.floor(P.R() * 10); yield* seen(P, m, q); P.month = 1; if (!P.alive) return; }
   // 독문·비전이 드러난 뒤

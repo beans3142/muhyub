@@ -1,5 +1,32 @@
 # 인수인계 — 강호 천만 분의 일
 
+## 2026-12-07 처지별 일 표 · 엔진 사건 암시 · 이야기의 결 · 연계 이야기 둘 · 예견 230개
+
+무엇을, 왜: 사용자 요구 T12(처지마다 누가 찾아오고 무슨 일이 생기는지)·H3·T7·T8·T11, T15(엔진에 박힌 습격·추살대·포로의 암시), T61(처절·아름다움·잔혹 같은 결이 고루), T5·T6(회상, 제안의 뒤끝), T3(표행·사문 임무 연계), T14(사건마다 손으로 쓴 예견), p7·p18·p20 남은 것.
+
+어떻게:
+- **처지 표** `data/standbook.js` + `engine/standing.js`(`LIFE.ST`): 처지 일곱의 판정·규모 문턱·막는 낱말·갈래 가중·실패의 모양·찾아오는 장면 33개. life.js는 짧은 연결만(`fitsStanding`→`ST.ok`, `tplWeight`×`ST.w`, 달의 칸×`ST.alignMul`, `commonBeatFix`+`ST.beatBy`/`failLine`, 해마다 `ST.year`, 객경·영입·용봉 초청에 `ST.offerOk`). docs/p22-events.md 6장.
+- **엔진 사건 암시** `engine/omen.js`(`LIFE.OM`): `fightAsk`를 감싸 습격류 제목에 수읽기 3단계 암시와 채비 갈림길. 산적의 습격·추살대·포로·독 판정에 한 줄씩. 제안 거절·호의의 뒤끝 떡밥(T6). p22 7장.
+- **결** `engine/tone.js` + `data/tonebook.js`: 자동 분류, 손 고침 120개, `TONE.dist()`, 한 생 고르게 뽑기 가중. docs/p7-events.md 12장.
+- **연계** `data/chainbook4.js`(`longhaul` 천 리 표행, `sect_mission` 사문의 밀명) + `engine/chain.js` `C.offers`. docs/p23-foresight.md 6장.
+- **예견 9묶음** `data/foresight_b9.js` 230개(150생에서 자주 뜬 순서, 선택지 수 전부 일치).
+- p7: `EVENT_RULES.recentBlock`→`GRADE_GAP`, `knownShare` 읽음, 정 협행·사마 의뢰 ×1.5. p18: `F.tourInvite`(악명 높은 현상범은 천하제일 비무대회 사파 쪽 자리로), `afterFightHooks`가 숙적 딱지 편을 봄. p20: 세력 사이 문장 3→9.
+- 남의 버그 하나 고침: life.js 기회 줄에서 `take(lairOffers…)`·`take(acts…)`가 `//` 주석에 같이 묻혀 꺼져 있던 것을 `/* */`로 바로잡았다.
+- index.html: `engine/standing.js`·`tone.js`·`omen.js`(peril.js 뒤), `data/standbook.js`·`tonebook.js`·`foresight_b9.js`, `data/chainbook4.js`.
+
+측정(자연 진행):
+- 120생: 처지별 해 수 아이 1,745·무명 786·고을 727·지역 273·천하 193·중진 106·수장 76. 처지 장면 한 생 약 4번. 낱말로 거름 2,083, 규모로 거름 6,825, 막힌 영입 722.
+- 결 몫(120생 겪은 것): 담담 42.5·훈훈 16.3·긴장 13.8·처절 10.3·해학 8.0·아름다움 5.9·잔혹 3.2%. 한 생 결 가짓수 중앙값 7.
+- 암시 단계 [0,19,38,232], 채비 97, 원한 회상 40. 거절 뒤끝 5, 호의 1(드묾).
+- 사건 틀 수(150생): 처지 표·결 가중을 켰을 때 9,032번(1,128종), 껐을 때 9,081번(1,129종) — 한 생 60번 남짓으로 거의 같고, 처지 장면 약 4번이 더 붙는다.
+- 예견 없는 사건이 뜨는 몫: 67% → 18.3%(150생, 9,032번). 손글씨 예견 449 → 679(사건 2,628의 26%).
+- 연계: longhaul 100번 오류 0(끝남 21·죽음 4·다쳐서 미룸 17 — 검산 도구가 해를 넘기지 않아 다친 몸이 낫지 않는 탓).
+- 검산: (아래 명령 결과로 채움)
+
+명령: `node tools/sim_lives.js 300`, `node tools/check_fit_events.js`, `node tools/check_flow.js`, `node tools/check_story.js`, `node tools/check_scene.js`, `node tools/check_peril.js`, `node tools/check_startup.js`, `node tools/check_josa.js`, `node tools/dump_events.js 0 1 --missing`(끝줄: 예견 수).
+
+남은 것: 처지 장면이 처지마다 4~5개뿐, 「지금 안고 있는 실에서 다음 일」은 장면 조건으로 안 읽음, 거절 뒤끝이 드묾, 아름다움·잔혹 틀 자체가 적음, 변주 사건 예견은 형식 밖.
+
 ## 2026-12-07 이름난 군사·특수 병장·인재 영입과 초빙
 - 사용자: 「좋은 전략가 NPC나 무장 상태 보유한 특수(독 철 탄 기관(방어시) 진법) 구현, 인재 영입 시도나 객경 혹은 ~~로 초빙」. 설계·수치·참고 자료는 `docs/p33-talent.md`, 점검표 N19(T35는 부분으로).
 - `engine/recruit.js`(`LIFE.RC`):

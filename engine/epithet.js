@@ -222,9 +222,23 @@ function holderNpc(P, realm, role, side) {
   return n;
 }
 function reg(P) { return P.epReg || (P.epReg = {}); }
+// 세계의 인물(네임드·지난 생 G.NAMED·P.opts.legends)과 칭호를 잇는다(2026-12-07). 그 시대에 살아 있고 무공 갈래가 맞는 초절정 이상이
+// 있으면 그 사람이 천하 칭호의 주인이 되고, 이미 죽은 이들은 명부의 옛 주인으로 적힌다
+const legKind = l => { const d = l.art && (G.ARTS || []).find(a => a.n === l.art); return d ? d.k : null; };
+function legendsFor(P, g) {
+  const all = (G.NAMED || []).concat((P.opts && P.opts.legends) || []).filter(l => l.realm >= 5 && legKind(l) && (g.k.includes(legKind(l)) || (g.k.includes('검') && legKind(l) === '검')));
+  const taken = new Set(Object.values(reg(P)).map(t => t.holder && t.holder !== 'P' && t.holder.name).filter(Boolean));
+  return { live: all.filter(l => l.born <= P.year - 25 && l.died > P.year && !taken.has(l.name)), dead: all.filter(l => l.died <= P.year && l.died > P.year - 300).sort((a, b) => a.died - b.died).slice(-3) };
+}
+EP.legendHold = 0;
 function grandOf(P, g) {
   const R = reg(P);
-  if (!R[g.key]) { const side = pk(P, g.side), n = holderNpc(P, P.R() < 0.7 ? 5 : 6, `천하의 「${g.t}」`, side); n.epithet = g.t; R[g.key] = { key: g.key, t: g.t, k: g.k, sp: g.sp, grand: true, holder: n, since: P.year - 1 - Math.floor(P.R() * 12), prev: [] }; }
+  if (!R[g.key]) {
+    const side = pk(P, g.side), L = legendsFor(P, g), lg = L.live[0];
+    const n = holderNpc(P, lg ? Math.min(7, Math.max(5, lg.realm)) : (P.R() < 0.7 ? 5 : 6), `천하의 「${g.t}」`, lg ? (lg.fid && I().facDef(lg.fid) ? I().facDef(lg.fid).t : side) : side); n.epithet = g.t;
+    if (lg) { n.name = lg.name; n.legend = true; n.lep = lg.ep || null; n.age = P.year - lg.born; EP.legendHold++; }
+    R[g.key] = { key: g.key, t: g.t, k: g.k, sp: g.sp, grand: true, holder: n, since: P.year - 1 - Math.floor(P.R() * 12), prev: L.dead.map(l => ({ name: l.name, y: l.died, how: '죽음', legend: true })) };
+  }
   return R[g.key];
 }
 function regionalOf(P, A) {
@@ -476,6 +490,30 @@ EP.nameFor = function (P, side) {
   return all ? all.n : null;
 };
 EP.nameForN = (P, n) => EP.nameFor(P, n ? sideOfN(n) : 'all');
+// NPC도 진영마다 다르게 불린다(2026-12-07, p31 9장 「NPC의 별호는 하나」 해결). n.epithet은 그 사람 진영의 이름이다.
+// 반대 진영과 저잣거리는 앞말(무공 성질)을 두고 꼬리를 바꿔 부른다. 내가 듣는 이름은 내 진영 쪽 이름이다
+const NPC_TAIL = {
+  정: { 사: ['위군자', '검귀', '살성'], 마: ['정파견', '위선자'], 민: ['대협', '협객'] },
+  사: { 정: ['마두', '악적', '흉적'], 마: ['패객', '광객'], 민: ['살귀', '흉객'] },
+  마: { 정: ['마두', '마왕', '혈마'], 사: ['마존', '흉신'], 민: ['저승사자', '귀신'] },
+  중: { 정: ['객', '기인'], 사: ['괴객', '기인'], 민: ['선생', '어른'] },
+};
+EP.npcEps = function (P, n) {
+  if (!n || !n.epithet || n.eps) return n && n.eps;
+  const e = n.epithet, core = e.length >= 4 ? e.slice(0, e.length - 2) : e.slice(0, Math.max(1, e.length - 1)), own = sideKey(n.t || '중');
+  const T = NPC_TAIL[own === '민' ? '중' : own] || NPC_TAIL.중, eps = { [own]: e };
+  for (const sd of ['정', '사', '마', '민']) if (!eps[sd]) { const l = (T[sd] || T.민 || ['객']); eps[sd] = core + l[(n.id || 0) % l.length]; }
+  n.eps = eps; NPC_ST.made++; return eps;
+};
+const NPC_ST = EP.npcStats = { made: 0, shown: 0 };
+// 내가 그 사람을 부르는 이름(내 진영). 처음으로 진영 이름이 다르게 들릴 때 한 줄
+EP.npcName = function (P, n) {
+  if (!n || !n.epithet) return n && n.epithet;
+  const eps = EP.npcEps(P, n), side = sideKey(LIFE.sideOf ? LIFE.sideOf(P) : '중'), mineN = eps[side === 'all' ? '민' : side] || n.epithet;
+  if (mineN !== n.epithet && !n.epsSaid && P.R() < 0.5) { n.epsSaid = 1; NPC_ST.shown++; I().say(P, `${n.t === '정' ? '정파' : n.t === '사' ? '사파' : n.t === '마' ? '마교' : '제 사람들'}에서는 ${I().J('「' + n.epithet + '」', '이라')} 높여 부르지만, 우리 쪽에서는 ${I().J('「' + mineN + '」', '이라')} 한다.`, 'muted'); }
+  return mineN;
+};
+
 // NPC가 나를 부를 때(speech.js addrFor). 이름이 한 지방 넘게 퍼졌고, 아는 사이가 아닌 사람의 셋 중 둘이 별호로 부른다
 EP.callFor = function (P, n) {
   if (!n || !P.epithet || stage(P) < 2 || (n.rels || []).length || hash(n.name) % 3 === 0) return null;

@@ -54,6 +54,8 @@ function stateOf(P, me, n) {
   const m = P.member;
   if (P.comp === n.id) return 'near';
   if (me.k === 'sect' && m && n.fid === m.fid && has(n, SIB.concat(['스승', '제자']))) return 'near';
+  // 세가에 피로 든 사람(직계)의 식구는 세가 안 사람이다. 같은 담장 안에 산다(p28 2장, 2026-12-07)
+  if (me.k === 'sect' && m && me.f.lad === 'clan' && m.kind === '직계' && isFam(n)) { if (n.fid == null) { n.fid = me.f.id; n.org = n.org || me.f.n; } if (!n.missing) return 'near'; }
   if (n.home && n.home === P.place) return 'near';
   if (isFam(n)) return famState(P, me, n);
   return (n.bond || 0) >= 40 ? 'letter' : 'lost';
@@ -115,15 +117,36 @@ function awayYear(P) {
 // ---------- 3. 다시 만남 ----------
 const awayText = n => (n.away || []).map(x => x.replace(/^\d+세 무렵 /, '')).join('. ');
 function tell(P, l) { for (const n of l) { n.away = []; n.seenY = P.year; n.contact = 'visit'; } }
-function* homecoming(P) {
-  const fam = P.bonds.filter(n => alive(n) && isFam(n) && n.home === P.place);
+// 다른 고을에 사는 몸이 고향에 다녀오는 길(2026-12-07): 네 해 넘게 못 본 부모가 있고, 사문·감옥에 매이지 않았으면 해마다 30%로 묻는다
+function* tripHome(P) {
+  const me = myPlace(P); if (me.k === 'sect' || P.age < 16 || P.jail || P.captivity || P.flags.homeY === P.year) return false;
+  const fam = P.bonds.filter(n => alive(n) && isFam(n) && n.home != null && n.home !== P.place && n.contact !== 'lost');
+  const pa = fam.find(n => has(n, ['어머니'])) || fam.find(n => has(n, ['아버지']));
+  if (!pa || sinceSeen(P, pa) < 4 || P.R() >= 0.15) return false;
+  const home = fam.filter(n => n.home === pa.home), yrs = sinceSeen(P, pa);
+  C.nTrip = (C.nTrip || 0) + 1; (P.circ = P.circ || {}).trip = (P.circ.trip || 0) + 1;
+  const text = `${kin(P, pa)}${J(kin(P, pa), '을를').slice(-1)} 못 본 지 ${yrs}년째다. ${I().placeName(pa.home)}까지는 ${pk(P, ['보름 길', '열흘 길', '스무날 길'])}이다. ${pa.aged ? '서신마다 글씨가 조금씩 흐려진다.' : '올해는 다녀올까.'}`;
+  let went = false;
+  yield* ask(P, '고향 길', text, pa, [
+    { t: '짐을 꾸려 고향에 다녀온다', h: '한 철을 쓴다', go: function* (P) { went = true; P.wealth = Math.max(0, P.wealth - 0.5); } },
+    { t: '서신과 노잣돈만 보낸다', go: function* (P) { for (const n of home) bump(n, 2); say(P, '서신과 돈을 인편에 보냈다. 답장은 짧았다. "몸 성히만 있어라."', 'muted'); } },
+  ]);
+  if (went) {
+    if (P.R() < 0.5 && !pa.knowDeep) { pa.knowDeep = P.year; say(P, `밤늦게 ${kin(P, pa)}${J(kin(P, pa), '이가').slice(-1)} 처음으로 젊은 날 이야기를 꺼냈다. ${pk(P, ['집을 나가려다 주저앉은 해', '먼저 보낸 아이', '한때 마음에 두었던 사람', '빚을 지고 도망치던 밤'])}의 일이었다. 다 큰 자식이라 할 수 있는 말이라고 했다.`, 'bond'); }
+    return yield* homecoming(P, home);
+  }
+  return true;
+}
+function* homecoming(P, trip) {
+  const fam = trip || P.bonds.filter(n => alive(n) && isFam(n) && n.home === P.place);
   if (!fam.length) return false;
   const yrs = Math.max(...fam.map(n => sinceSeen(P, n)));
-  if (yrs < 3 || P.flags.homeY === P.year) return false;
+  if ((!trip && yrs < 3) || (!trip && P.flags.homeY === P.year)) return false;
   const news = fam.filter(n => (n.away || []).length);
   P.flags.homeY = P.year;
   const pa = fam.find(n => has(n, ['어머니'])) || fam.find(n => has(n, ['아버지'])) || fam[0];
-  const text = [`${I().placeName(P.place)}에 돌아온 것은 ${yrs}년 만이었다.`,
+  if (!trip) (P.circ = P.circ || {}).home = (P.circ.home || 0) + 1;
+  const text = [`${I().placeName(trip ? fam[0].home : P.place)}에 돌아온 것은 ${yrs}년 만이었다.`,
     pa ? `문을 연 ${kin(P, pa)}${J(kin(P, pa), '이가').slice(-1)} 한참 내 얼굴을 보았다.` : '',
     news.length ? news.map(n => awayText(n)).join('. ') + '.' : '집은 그대로였는데, 식구들 얼굴이 조금씩 낯설었다.'].filter(Boolean).join(' ');
   yield* ask(P, '귀향', text, pa, [
@@ -166,6 +189,25 @@ function* oldFriend(P) {
   yield* ask(P, '옛 동무를 다시 만나다', text, n, [
     { t: '술 한잔 하며 회포를 푼다', h: '다시 소식이 닿는다', go: function* (P, n) { bump(n, 5); tell(P, [n]); n.contact = 'letter'; say(P, `밤이 깊도록 어릴 적 이야기를 했다. 헤어질 때 ${J(n.name, '이가')} 서신 보낼 곳을 적어 주었다.`, 'ok'); } },
     { t: '인사만 나누고 헤어진다', go: function* (P, n) { bump(n, 1); n.away = []; n.seenY = P.year; say(P, '반가웠지만 할 말이 많지 않았다. 각자 갈 길이 있었다.', 'muted'); } },
+  ]);
+  return true;
+}
+
+// ---------- 길에서 세 번 만난 사람이 동행이 된다(p28, 2026-12-07) ----------
+// 떠도는 몸(사문에 매이지 않음)이 아는 사람(관계말이 「아는 사람」뿐인 사람)과 세 번 넘게 함께 일을 겪었으면 「이쯤 되면 인연」이라며 함께 다니자고 묻는다
+const LOOSE = ['아는 사람', '제안자', '길손', '단골', '벗', '은혜 입은 이', '은인'];
+const MATE_KEEP = ['벗', '은혜 입은 이', '은인'];
+function* roadmate(P) {
+  if (myPlace(P).k === 'sect' || P.comp || P.age < 16 || P.jail || P.captivity) return false;
+  const l = P.bonds.filter(n => alive(n) && (n.rels || []).length && (n.rels || []).every(r => LOOSE.includes(r)) && !n.rtMate && (n.age || 0) >= 16 && (n.age || 0) <= 55 && (n.bond || 0) >= 8 && ((n.log || []).length >= 3 || (n.mem || []).length >= 3) && sinceSeen(P, n) <= 2 && !(n.home && n.home === P.place && n.fid != null));
+  if (!l.length || P.R() >= 0.45) return false;
+  const n = l.sort((a, b) => (b.log || []).length - (a.log || []).length)[0]; n.rtMate = P.year;
+  (P.circ = P.circ || {}).mate = (P.circ.mate || 0) + 1;
+  const times = Math.max(3, (n.log || []).length);
+  const text = `${pk(P, ['갈림길 주막에서', '나루터 배 위에서', '산마루 쉼터에서'])} ${J(n.name, '과와')} 또 마주쳤다. 이번이 ${['', '', '', '세', '네', '다섯', '여섯'][Math.min(6, times)] || '여러'} 번째다. ${J(n.name, '이가')} 먼저 웃었다. "이쯤 되면 인연이오. 가는 길이 같으면 같이 갑시다."`;
+  yield* ask(P, '길에서 세 번', text, n, [
+    { t: '함께 다닌다', h: '동행이 된다', go: function* (P, n) { I().meet(P, n, '동료'); n.rels = n.rels.filter(r => !LOOSE.includes(r) || MATE_KEEP.includes(r)); P.comp = n.id; bump(n, 12); say(P, `그날부터 둘이 길을 나눴다. ${J(n.name, '은는')} ${pk(P, ['길을 잘 알았다.', '밥을 잘 지었다.', '말이 많아 길이 짧았다.', '밤이면 먼저 불침번을 섰다.'])}`, 'ok'); } },
+    { t: '인사만 나누고 각자 간다', go: function* (P, n) { bump(n, 3); say(P, '웃으며 헤어졌다. 또 만날 것 같았다.', 'muted'); } },
   ]);
   return true;
 }
@@ -374,6 +416,8 @@ C.year = function* (P) {
   contactYear(P);
   awayYear(P);
   if (yield* homecoming(P)) return; if (!P.alive) return;
+  if (yield* tripHome(P)) return; if (!P.alive) return;
+  if (yield* roadmate(P)) return; if (!P.alive) return;
   if (yield* festival(P)) return; if (!P.alive) return;
   if (yield* daeje(P)) return; if (!P.alive) return;
   if (yield* groupYear(P)) return; if (!P.alive) return;
@@ -394,5 +438,5 @@ C.status = function (P) {
   if (d && f) { if (d.me && P.member && P.member.disc === '대제자') out.push(`${f.n}의 대제자: 나`); else if (d.id != null) { const rv = P.bonds.find(b => b.id === d.id); if (rv) out.push(`${f.n}의 대제자: ${rv.name}`); } }
   return out;
 };
-C._t = { myPlace, stateOf, famState, shortName, wordOf, groupName, homecoming, festival, oldFriend, daeje, daejeAfter, groupYear, groupAfter, compBack };
+C._t = { tripHome, roadmate, myPlace, stateOf, famState, shortName, wordOf, groupName, homecoming, festival, oldFriend, daeje, daejeAfter, groupYear, groupAfter, compBack };
 })();

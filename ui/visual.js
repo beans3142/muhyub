@@ -95,8 +95,11 @@ function web(P, L, esc) {
   // 사람 점과 이름
   for (const { b } of ppl) {
     const { a, xy: [x, y] } = pos[b.id], at = attitude(b), dead = b.alive === false || b.missing, rel = (b.rels || []).filter(r => r !== '가족' && r !== '아는 사람')[0] || (b.rels || [])[0] || '';
-    const rr = 5 + Math.min(4, Math.abs(b.bond || 0) / 20), cos = Math.cos(a), anchor = cos > 0.35 ? 'start' : cos < -0.35 ? 'end' : 'middle';
-    const tx = +(x + cos * (rr + 4)).toFixed(1), ty = +(y + Math.sin(a) * (rr + 4) + (Math.abs(cos) <= 0.35 ? (Math.sin(a) > 0 ? 9 : -2) : 4)).toFixed(1);
+    const rr = 5 + Math.min(4, Math.abs(b.bond || 0) / 20);
+    // 이름표는 바깥쪽에. 바깥 고리의 세력 네모와 겹치면 안쪽으로 접는다
+    const outX = x + Math.cos(a) * 30, outY = y + Math.sin(a) * 30, flip = fids.some(id => Math.hypot(fpos[id].xy[0] - outX, fpos[id].xy[1] - outY) < 30);
+    const da = flip ? a + Math.PI : a, cos = Math.cos(da), anchor = cos > 0.35 ? 'start' : cos < -0.35 ? 'end' : 'middle';
+    const tx = +(x + cos * (rr + 4)).toFixed(1), ty = +(y + Math.sin(da) * (rr + 4) + (Math.abs(cos) <= 0.35 ? (Math.sin(da) > 0 ? 9 : -2) : 4)).toFixed(1);
     const why = `${b.name} · ${rel}${dead ? (b.missing ? ' · 소식이 끊김' : ' · 고인') : ''} · ${ATT[at].n}${memN(b) ? ` · 함께 겪은 일 ${memN(b) >= 10 ? '많음' : memN(b) >= 4 ? '여럿' : '조금'}` : ''}`;
     out.push(`<g class="w-n${dead ? ' dead' : ''}" data-web="${esc(b.id)}" tabindex="0" role="button"><title>${esc(why)}</title><circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${ATT[at].c}"/><text x="${tx}" y="${ty}" text-anchor="${anchor}" class="w-t">${esc(short(b.name, 5))}</text></g>`);
   }

@@ -113,6 +113,7 @@ const memOf = n => n.mem || (n.mem = []);
 RP.note = function (P, n, k, o = {}) {
   if (!n || typeof n !== 'object' || n.beast || !P.bonds || !P.bonds.includes(n) || !KIND[k]) return null;
   const l = memOf(n), e = Object.assign({ y: P.year, a: P.age, k }, o);
+  if (k === 'confide' && P.age >= 12) n.knowDeep = P.year;  // 속을 들은 사람은 끝까지 안다(ties.js famCap)
   const same = l.find(x => x.y === P.year && x.k === k && (x.t || '') === (e.t || ''));
   if (same) { Object.assign(same, e); return same; }
   l.push(e);

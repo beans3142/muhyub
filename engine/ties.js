@@ -57,8 +57,9 @@ function talkLog(n) {
 // 집안 사람은 내 나이에 따라 아는 정도가 오른다(세 살 2, 일곱 살 3, 열두 살 4). 생사를 모르는 집안 사람은 오르지 않는다
 const famKnow = (P, n) => n.missing ? 1 : (P.age >= 12 ? 4 : P.age >= 7 ? 3 : P.age >= 3 ? 2 : 1);
 // 아이는 아무리 함께 지내도 어른 속을 다 알지 못한다: 열두 살 전에는 집안 어른을 아는 정도에 끝이 있다(세 살 전 1, 일곱 살 전 3, 열두 살 전 4)
-const famCap = P => P.age < 3 ? 1 : P.age < 7 ? 3 : P.age < 12 ? 4 : 5;
-const famKOf = (P, n) => Math.min(famCap(P), Math.max(n.know || 1, famKnow(P, n)));
+// 어른이 되어도 부모·형제의 속(숨긴 일·젊은 날)은 저절로 알지 못한다: 마주 앉아 속을 들은 일(knowDeep)이 있어야 끝(5)까지 간다(2026-12-07 p26)
+const famCap = (P, n) => P.age < 3 ? 1 : P.age < 7 ? 3 : P.age < 12 ? 4 : (n && n.knowDeep) ? 5 : 4;
+const famKOf = (P, n) => Math.min(famCap(P, n), Math.max(n.know || 1, famKnow(P, n)));
 // 집안 사람의 role은 '아버지'·'형제자매' 같은 관계말이라 하는 일 칸에 그대로 쓰면 안 된다. 생업이 있으면 그 이름을 쓴다
 const jobOf = (n, P) => { const c = n.career && window.CAREERS && window.CAREERS.find(x => x.id === n.career); if (c) return c.n; if (['아버지', '어머니'].includes(n.role) && P && P.origin && P.origin.n) return P.origin.n.replace(/(의 집|의 자식|의 후손|의 딸|의 아들)$/, ''); if (n.role !== '형제자매') return ''; if (n.age != null && n.age < 15) return '아이'; const pa = P && P.bonds.find(b => (b.rels || []).includes('아버지') && b.career); const pc = pa && window.CAREERS && window.CAREERS.find(x => x.id === pa.career); return pc ? `${pc.n} 일을 거든다` : ''; };
 LIFE.knowOf = (P, n) => (n.family || (n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) ? famKOf(P, n) : (n.know || 1);

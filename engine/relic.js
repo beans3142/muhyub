@@ -60,21 +60,26 @@ function bind(P, r, how) {
   say(P, `${how || ''}손에 쥔 것은 「${r.n}」이다. ${J(r.maker, '이가')} 벼린 ${r.kind}. ${last ? `마지막 주인 ${J(last.name, '은는')} ${last.end}.` : ''} 칼집에서 반 치만 뽑았는데도 방 안이 서늘해졌다.`, 'big');
   P.events.push(`${P.age}세에 신병이기 「${r.n}」의 주인이 되었다`);
 }
+// 해마다 한 번(life.js 해 끝, 폐관·연계 이야기 중에도): 병기 갈래 맞추기와 신병이기 쥐기
+RL.tick = function (P) {
+  if (!P.alive || P.age < 10) return;
+  bladeKindYear(P);
+  if (P.weapon >= 3 && !mine(P)) {
+    const rs = gen(P).filter(x => x.holder !== 'P' && x.holder !== 'sealed' && !x.gone), g = mainG(P), fit = rs.filter(x => KG[x.kind] === g);
+    const x = (fit.length ? fit : rs)[0]; if (x) bind(P, x, '');
+  }
+};
 RL.year = function* (P) {
   if (!P.alive || P.age < 14) return;
-  const i = I(); bladeKindYear(P);
-  const r = mine(P);
-  if (P.weapon >= 3 && !r && !(P.blade && P.blade.relic && P.blade.lost)) {
-    const rs = gen(P).filter(x => x.holder !== 'P' && !x.gone), g = mainG(P), fit = rs.filter(x => KG[x.kind] === g);
-    const x = (fit.length ? fit : rs)[0]; if (x) bind(P, x, ''); return;
-  }
+  const i = I(), r = mine(P);
+  if (P.weapon >= 3 && !r) return; // 쥐는 것은 RL.tick이 맡는다
   if (P.captivity || P.jail || P.R() >= (r ? 0.1 : 0.05)) return;
   P.month = 2 + Math.floor(P.R() * 10);
   if (r) { const k = pk(P, r.curse ? ['claim', 'thief', 'covet', 'whisper'] : r.kin ? ['claim', 'thief', 'covet'] : ['thief', 'covet']); S('ev_' + k); yield* EV[k](P, r); return; }
   // 잃은 것의 소문
   const lost = (P.relics || []).find(x => x.lostBy === P.name && x.holder !== 'P' && !x.gone);
   if (lost && P.R() < 0.6) { S('ev_retake'); yield* retake(P, lost, true); return; }
-  if (P.realm >= 3 && P.age >= 20) { const c = gen(P).filter(x => x.holder !== 'P' && !x.gone); if (c.length) { S('ev_rumor'); yield* retake(P, pk(P, c), false); } }
+  if (P.realm >= 4 && P.age >= 22 && P.R() < 0.45) { const c = gen(P).filter(x => x.holder !== 'P' && !x.gone); if (c.length) { S('ev_rumor'); yield* retake(P, pk(P, c), false); } }
 };
 const EV = {};
 EV.claim = function* (P, r) {
@@ -123,7 +128,7 @@ function* retake(P, r, mineOnce) {
   const ch = yield* askI(P, mineOnce ? '잃은 칼의 소식' : '신병이기의 소문', mineOnce ? `「${r.n}」이 ${place}의 ${J(h.name, '에게')} 있다는 소문이 들려왔다.` : `${place}의 ${J(h.name, '이가')} 신병이기 「${r.n}」을 쥐고 있다는 말이 돈다. ${RL.history(r)}.`, opts, mineOnce ? 0 : P.wealth >= 15000 ? 1 : P.realm >= 4 && P.R() < 0.5 ? 0 : 2);
   if (ch === 2) return;
   if (ch === 1) { if (P.wealth < 15000) { say(P, '값이 모자랐다. 손만 비비고 돌아섰다.', 'muted'); return; } P.wealth -= 15000; bind(P, r, `${J(h.name, '에게')} 은자 만오천 냥을 치렀다. `); return; }
-  const n = i.makeNpc(P, `「${r.n}」의 주인`, [0, 1], { band: [Math.max(2, Math.min(h.realm || 4, P.realm + 1)), Math.min(7, Math.max(h.realm || 4, P.realm))], keep: true }); n.name = h.name; n.t = h.t;
+  const n = i.makeNpc(P, `「${r.n}」의 주인`, [0, 1], { band: [Math.max(2, Math.min(h.realm || 4, P.realm + 1)), Math.min(7, Math.max(h.realm || 4, P.realm + 1))], keep: true }); n.name = h.name; n.t = h.t;
   const x = yield* i.fightAsk(P, n, '신병이기', { lethal: true }); if (!P.alive) return;
   if (!x.win) { say(P, `「${r.n}」의 칼날이 내 칼을 받아 냈다. 물러설 수밖에 없었다.`, 'ng'); return; }
   if (mineOnce) i.addAch(P, '빼앗긴 칼을 되찾다');

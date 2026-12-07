@@ -62,7 +62,7 @@ function newShop(P, k, from, o = {}) {
   const e = est(P), d = SHOP[k];
   const used = new Set(e.shops.map(s => s.n));
   let n = '';
-  for (let t = 0; t < 6 && (!n || used.has(n)); t++) n = d.land ? `${I().placeName ? I().placeName(P.place) : ''} ${d.tail}`.trim() : pk(P, d.nm) + d.tail;
+  for (let t = 0; t < 6 && (!n || used.has(n)); t++) n = d.land || !d.nm ? `${I().placeName ? I().placeName(o.at || P.place) : ''} ${d.tail}`.trim() : pk(P, d.nm) + d.tail;
   if (used.has(n)) n = n + ' ' + (e.seq + 2) + '호';
   const s = { id: ++e.seq, k, n, at: o.at || P.place, sz: o.sz || 1, rep: o.rep ?? 40 + Math.floor(P.R() * 20), mgr: null, staff: d.staff, y: P.year, from, fid: o.fid || null, pro: null, price: 1, last: 0, guild: false, hits: 0 };
   e.shops.push(s); P.biz = e.shops.length; // 가게 수(땅 포함)
@@ -136,7 +136,7 @@ EST.offers = function (P) {
   if (P.year - (e.offY ?? -9) < 1) return out;
   const mk = (n, hint, go) => out.push({ n, hint, go: function* () { e.offY = P.year; yield* go(); } });
   // 가게를 사들인다(생업이 없어도 은자가 넉넉한 무인·세력의 주인)
-  if (e.shops.length < 6 && P.wealth >= 450 && P.age >= 20 && !P.flags.quiet && !(e.buyY > P.year - 3)) {
+  if (e.shops.length < 6 && P.wealth >= 600 && P.age >= 22 && !P.flags.quiet && !(e.buyY > P.year - 5) && P.R() < 0.35) {
     const k = pk(P, BUY.filter(x => !(SHOP[x].shady && good(P)) && !e.shops.some(s => s.k === x))), c = shopCost(P, k);
     if (k && P.wealth >= c * 1.2) mk(`${I().atText(P)}의 ${J(k, '을를')} 사들인다`, `${SHOP[k].d}. 값 ${i.money(c)}`, function* () {
       e.buyY = P.year; P.wealth -= c; const s = newShop(P, k, '인수', { rep: 35 + Math.floor(P.R() * 25) });
@@ -177,7 +177,7 @@ EST.offers = function (P) {
 const BIZ_EV = [
   ['racket', (P, s) => !s.pro && !SHOP[s.k].land, 1.2],
   ['rival', (P, s) => !SHOP[s.k].land && s.rep >= 30, 1],
-  ['fire', (P, s) => !SHOP[s.k].land || s.k === '장원', 0.5],
+  ['fire', (P, s) => !SHOP[s.k].land || s.k === '장원', 0.22],
   ['tax', (P, s) => !(s.pro && s.pro.k === '관부') || SHOP[s.k].gov, (P, s) => 0.8 + (SHOP[s.k].gov || 0) * 0.4],
   ['skim', (P, s) => !!mgrOf(P, s), 1],
   ['famine', (P, s) => !!SHOP[s.k].grain, 0.6],
@@ -433,7 +433,7 @@ function syncSubs(P) {
 function* landYear(P) {
   const e = est(P), i = I(), F = P.force;
   // 산채 졸개: 채주의 수탈 명령
-  if (!F && P.member && i.facDef(P.member.fid).lad === 'bandit' && P.age >= 16 && P.R() < 0.12 && !(e.squeezeY > P.year - 3)) { e.squeezeY = P.year; P.month = 2 + Math.floor(P.R() * 10); yield* squeeze(P); return; }
+  if (!F && P.member && i.facDef(P.member.fid).lad === 'bandit' && P.age >= 16 && P.R() < 0.08 && !(e.squeezeY > P.year - 4)) { e.squeezeY = P.year; P.month = 2 + Math.floor(P.R() * 10); yield* squeeze(P); return; }
   if (!F) return;
   syncSubs(P);
   // 손에 넣을 마을: 산채·방회·악명 있는 세력은 약탈과 점령 사이에서
@@ -510,7 +510,7 @@ function* squeeze(P) {
 function* backYear(P) {
   const e = est(P), i = I();
   if (e.spy) { yield* spyYear(P); return; }
-  if (P.age < 18 || P.year - (e.backY ?? -99) < 5 || P.R() >= 0.07) return;
+  if (P.age < 18 || P.year - (e.backY ?? -99) < 5 || P.R() >= 0.06) return;
   const m = P.member, f = m && i.facDef(m.fid), cands = [];
   if (f && m.kind !== '객경' && (P.realm >= 2 || m.rank >= 2)) cands.push('recruit');
   if ((est(P).shops.length >= 1 || (P.force && ['상단', '산채', '방회'].includes(P.force.kind)) || (f && ['escort', 'bandit'].includes(f.lad)))) cands.push('cartel');
@@ -627,7 +627,7 @@ function* chudaeYear(P) {
 // ---------- 6. 정파의 사파 본거지 토벌 ----------
 function* raidYear(P) {
   const e = est(P), i = I(), m = P.member, f = m && i.facDef(m.fid);
-  if (!f || P.age < 15 || m.kind === '속가' || P.year - (e.raidY ?? -99) < 8 || P.R() >= 0.045 || P.captivity || P.jail) return;
+  if (!f || P.age < 15 || m.kind === '속가' || P.year - (e.raidY ?? -99) < 10 || P.R() >= 0.018 || P.captivity || P.jail) return;
   if (f.t === '사' || f.t === '마') { e.raidY = P.year; P.month = 3 + Math.floor(P.R() * 8); yield* raidDefend(P, f); }
   else if (f.t === '정' && P.realm >= 2 && P.age >= 16) { const foes = i.nearFactions(P, x => (x.t === '사' || x.t === '마') && i.factionAlive(P, x.id), 500); if (!foes.length) return; e.raidY = P.year; P.month = 3 + Math.floor(P.R() * 8); yield* raidJoin(P, f, pk(P, foes)); }
 }

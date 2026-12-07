@@ -420,3 +420,49 @@ SOC.year = function* (P) {
 };
 SOC.stats = P => C(P).n;
 })(typeof window !== 'undefined' ? window : globalThis);
+// 2026-12-07 p16 보강(docs/p16-stories.md 끝 절): 숨은 사정 「원수 집안의 핏줄」, 정파 장로급 이상을 죽인 자는 무림공적의 문턱이 낮아진다
+(function (G) {
+const LIFE = G.LIFE; if (!LIFE || !LIFE.SOC) return;
+const I = () => LIFE._in, SOC = LIFE.SOC;
+const pk = (P, l) => l[Math.floor(P.R() * l.length)];
+// life.js giveStory: 내게 원수가 있으면 가까워진 사람의 18%가 그 집안 핏줄이다
+SOC.foeBlood = function (P, n) {
+  if (n.secret || P.R() >= 0.18) return false;
+  const foe = (P.bonds || []).find(b => (b.rels || []).includes('원수') && b.id !== n.id && !b.family && !(b.rels || []).some(r => ['아버지', '어머니', '형제자매'].includes(r)));
+  if (!foe) return false;
+  n.secret = { k: '원수 핏줄', t: `${foe.name}의 ${pk(P, ['조카', '배다른 동생', '먼 친척', '외손'])}이다. 그 집안과 연을 끊고 성을 바꿔 살아왔다.`, foe: foe.id };
+  SOC.p16 = (SOC.p16 || 0) + 1; return true;
+};
+SOC.foeBloodEvent = function* (P, n) {
+  const i = I(), s = n.secret, foe = (P.bonds || []).find(b => b.id === s.foe), J = i.J;
+  const opts = [['핏줄은 죄가 아니라며 감싼다', '사이가 깊어진다'], ['곁에서 내친다', '사이가 끝난다'], ['원수를 칠 길잡이로 삼는다', `남몰래 한 일. ${foe && foe.alive !== false ? '원수 앞에 선다' : '원수는 이미 없다'}`], ['둘 사이를 풀어 달라 부탁한다', '풍모. 되면 원한이 풀린다']];
+  const text = `${J(n.name, '이가')} 무릎을 꿇었다. "말하지 못한 것이 있습니다. 저는 ${s.t.replace(/이다\. /, '입니다. ').replace(/살아왔다\.$/, '살아왔습니다.')}"`;
+  let ch = (n.bond || 0) >= 50 ? 0 : P.align < -10 ? 2 : 3;
+  if (!P.auto) { ch = yield { ask: '털어놓은 사정', text, who: n, month: P.month, options: opts.map(o => [o[0], o[1], 'fore']) }; if (!Number.isInteger(ch) || !opts[ch]) ch = 0; }
+  i.say(P, text, 'bond', P.month); i.say(P, `▸ ${opts[ch][0]}`, 'pick', P.month);
+  if (ch === 0) { n.bond = Math.min(100, (n.bond || 0) + 20); i.say(P, `${J(n.name, '은는')} 고개를 들지 못했다. 그날 밤 처음으로 제 본래 성을 말해 주었다.`, 'ok', P.month); return; }
+  if (ch === 1) { n.bond = Math.max(-40, (n.bond || 0) - 40); n.rels = (n.rels || []).filter(r => !['벗', '의형제', '정인', '수하', '제자'].includes(r)); i.say(P, `${J(n.name, '은는')} 짐을 싸서 떠났다. 문간에서 한 번 돌아보았다.`, 'muted', P.month); return; }
+  if (ch === 2) {
+    P.shade = (P.shade || 0) + 10; n.bond = Math.max(0, (n.bond || 0) - 10);
+    if (!foe || foe.alive === false) { i.say(P, '원수는 이미 세상에 없었다. 남은 것은 서먹해진 사이뿐이다.', 'muted', P.month); return; }
+    i.say(P, `${J(n.name, '이가')} 그 집안 뒷문과 ${J(foe.name, '이가')} 혼자 드는 시각을 그려 주었다.`, 'muted', P.month);
+    const r = yield* i.fightAsk(P, foe, '원수', { lethal: true }); if (P.alive && r.win) i.say(P, `${J(n.name, '은는')} 그 소식을 듣고 사흘을 방에서 나오지 않았다.`, 'muted', P.month);
+    return;
+  }
+  const r = i.check(P, '풍모', 60, (n.bond || 0) / 10);
+  if (r.ok && foe && foe.alive !== false) { foe.rels = (foe.rels || []).filter(x => x !== '원수'); if (!foe.rels.length) foe.rels.push('아는 사람'); foe.bond = Math.max(foe.bond || 0, 0); n.bond = Math.min(100, (n.bond || 0) + 25); i.say(P, `${J(n.name, '이가')} 제 집안을 찾아가 석 달을 머물렀다. 돌아올 때 ${foe.name}의 서찰을 들고 왔다. 「지난 일은 땅에 묻자.」`, 'big', P.month); i.addFame(P, 200); SOC.p16r = (SOC.p16r || 0) + 1; }
+  else i.say(P, `${J(n.name, '이가')} 집안에 다녀왔지만 문은 열리지 않았다.`, 'muted', P.month);
+};
+// 정파 장로급 이상을 죽였다(life.js 살해 줄)
+const ELDER = /장로|장문|가주|맹주|방주|태상|호법|당주|원로/;
+SOC.onKill = function (P, n) {
+  const i = I(), f = n.fid && i.facDef(n.fid);
+  if (!((n.t === '정') || (f && f.t === '정')) || !ELDER.test(n.role || '') || (n.realm || 0) < 4) return;
+  P.flags.killedElder = { y: P.year, n: n.name, org: n.org || (f && f.n) || '' };
+  i.addFame(P, 1500 + (n.realm || 4) * 500, 'infamy');
+  for (const x of G.FACTIONS || []) if (x.t === '정') i.repAdd(P, x.id, -10, true);
+  i.say(P, `${n.org || (f && f.n) || '정파'}의 ${i.J(J0(n.role), '을를')} 벤 일이 무림맹에 들어갔다. 맹의 원로들이 모였다는 말이 돈다.`, 'ng');
+  SOC.elderKill = (SOC.elderKill || 0) + 1;
+};
+const J0 = r => String(r || '어른').replace(/^.*의\s*/, '');
+})(typeof window !== 'undefined' ? window : globalThis);

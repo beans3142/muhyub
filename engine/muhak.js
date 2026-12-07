@@ -69,9 +69,8 @@ function foeName(P) { const w = P.myoriWhy && Object.values(P.myoriWhy).sort((a,
 // ---------- 돌파를 미루기 ----------
 const st = P => P.flags.mhBrk || (P.flags.mhBrk = {});
 MH.defer = function (P, fn, info) {
-  if (!P.alive || info.to < 2) return false;
+  if (!P.alive || info.to < 2 || !P._mhOn) return false; // trainYear를 따로 부르는 곳(검사 도구 등)에서는 미루지 않는다
   const s = st(P), k = 'n' + info.to, tries = s[k] = (s[k] || 0) + 1;
-  if (P.auto && P.autoQuiet) return false;
   let kind = null;
   if (tries === 1) kind = 'gate';
   else if ([4, 8, 13].includes(tries)) kind = 'stall';
@@ -245,7 +244,7 @@ function yearDrift(P) {
 }
 
 // ---------- T26 실전으로 다듬어지는 무공 ----------
-const TQ = [80, 220, 480];
+const TQ = [80, 220, 600];
 function temperYear(P) {
   const i = I(), real = P.real || 0, last = P.flags.mhReal ?? real; P.flags.mhReal = real;
   const gain = Math.max(0, real - last) + ((P.cnt || {}).생사결 || 0) * 6;
@@ -259,7 +258,7 @@ function temperYear(P) {
       a.tm = lv; tally('temper' + lv);
       if (lv === 3 && a === m && i.gIdx(a.def.g) <= 1) { P._mhTemper = a; continue; } // 이름을 새로 붙일지 묻는 것은 삼류·이류만
       const nm = a.def.n;
-      i.say(P, a.def.k === '심법' ? [null, `싸움 속에서 「${nm}」의 운기가 바뀌었다. 책에 적힌 대로가 아니라, 숨이 가쁠 때도 끊기지 않는 길로 기운이 돌았다.`, `「${nm}」${pj(nm, '은는')} 흔한 심법이다. 그런데 칼부림 속에서 몇 해를 돌리다 보니 내 몸에 맞는 길이 따로 생겼다.`, `「${nm}」의 구결 가운데 셋을 버리고 둘을 고쳤다. 이제 이 심법은 책보다 내 몸을 따른다.`][lv] : [null, `「${nm}」의 초식 하나를 고쳤다. 책에는 크게 휘두르라 했지만, 실전에서는 반만 휘둘러야 산다.`, `「${nm}」${pj(nm, '은는')} 이제 책과 다르다. 쓸데없는 겉멋이 빠지고, 사람을 쓰러뜨리는 수만 남았다.`][lv], 'art');
+      i.say(P, a.def.k === '심법' ? [null, `싸움 속에서 「${nm}」의 운기가 바뀌었다. 책에 적힌 대로가 아니라, 숨이 가쁠 때도 끊기지 않는 길로 기운이 돌았다.`, `「${nm}」${pj(nm, '은는')} 흔한 심법이다. 그런데 칼부림 속에서 몇 해를 돌리다 보니 내 몸에 맞는 길이 따로 생겼다.`, `「${nm}」의 구결 가운데 셋을 버리고 둘을 고쳤다. 이제 이 심법은 책보다 내 몸을 따른다.`][lv] : [null, `「${nm}」의 초식 하나를 고쳤다. 책에는 크게 휘두르라 했지만, 실전에서는 반만 휘둘러야 산다.`, `「${nm}」${pj(nm, '은는')} 이제 책과 다르다. 쓸데없는 겉멋이 빠지고, 사람을 쓰러뜨리는 수만 남았다.`, `「${nm}」의 초식은 이제 모양만 남았다. 같은 이름을 쓰는 다른 사람과 겨루면 서로 다른 무공처럼 보일 것이다. 칼부림 속에서 내 몸이 고쳐 쓴 무공이다.`][lv] || `「${nm}」${pj(nm, '을를')} 실전으로 한 번 더 다듬었다.`, 'art');
       P.events.push(`${P.age}세에 「${nm}」${pj(nm, '을를')} 실전으로 다듬었다(${lv}단)`);
     }
   }

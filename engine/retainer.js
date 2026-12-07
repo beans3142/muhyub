@@ -432,6 +432,7 @@ const OLD_SKIP = ['스승', '사부', '배우자', '아버지', '어머니', '�
 RT.oldDeath = function (P, n) {
   if (!n || (n.age || 0) < 60 || n.rtDying || has(n, OLD_SKIP) || P.age < 14) return false;
   if ((n.bond || 0) < 25 && !has(n, ['의형제', '은인', '사숙', '사문 어른', '단골', '옛 수하', '수하'])) return false;
+  if (P.R() >= 0.6) return false;  // 나머지는 기별 한 줄로 떠난다(본래 길)
   n.rtDying = P.year; return true;
 };
 function* dyingYear(P) {
@@ -475,7 +476,7 @@ RT.year = function* (P) {
     if (r < 0.40 && (yield* arcYear(P))) return;
     if (r < 0.62 && (yield* subYear(P))) return;
     if (r < 0.70 && (yield* spared(P))) return;
-    if (r >= 0.70 && r < 0.86) yield* gift(P);
+    if (r >= 0.70 && r < 0.775) yield* gift(P);  // 한 생에 0.7번 남짓(첫 측정 1.7번은 너무 잦았다)
   } finally { if (P.alive) P.month = mo0; }
 };
 // 인연 카드 한 줄: 거둔 사람의 지난날과 이야기가 어디까지 왔는가
