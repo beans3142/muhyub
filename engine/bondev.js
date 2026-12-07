@@ -118,10 +118,12 @@ LIFE.bondTalk = function (P, n) {
 function* ask(P, title, text, n, opts) {
   const i = I(), l = opts.filter(o => !o.need || o.need(P, n));
   if (!l.length) return;
+  if (LIFE.RP && n && typeof n === 'object') text = LIFE.RP.leadText(P, n, text); // 32단계: 지난 일을 짚는 한 줄(engine/rapport.js)
   const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${l[ch].t}`, 'pick', P.month);
   if (n && typeof n === 'object') (n.log = n.log || []).push(`${P.age}세 · ${title}`); // 인연 연대기
   yield* l[ch].go(P, n);
+  if (LIFE.RP && n && typeof n === 'object' && P.alive) { LIFE.RP.noteEvent(P, n, title, l[ch].t); LIFE.RP.saw(P, n); }
   return l[ch].t;
 }
 const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;

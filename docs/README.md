@@ -55,6 +55,7 @@
 | `docs/p28-circle.md` | 주변 인물의 흐름(연락, 동행, 대제자, 무리 이름) | `engine/circle.js` |
 | `docs/p29-madness.md` | 마공·사공의 값, 광증과 이지 상실 | `engine/madness.js` |
 | `docs/p30-war.md` | 세력전 고도화: 사기·기세·고수 대결·전략·장비·보급 | `engine/war.js`, `data/warbook.js` |
+| `docs/p31-epithet.md` | 별호 여러 개, 나이·경지에 따른 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름 | `engine/epithet.js` |
 
 24단계(대사·문파 운영·생업 사건)는 단계 문서가 따로 없다. 아래 두 작업 문서가 대신한다.
 

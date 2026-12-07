@@ -21,6 +21,7 @@ require(path.join(__dirname, '..', 'engine', 'depth.js'));
 require(path.join(__dirname, '..', 'engine', 'war.js'));
 require(path.join(__dirname, '..', 'engine', 'warlife.js'));
 require(path.join(__dirname, '..', 'engine', 'society.js'));
+require(path.join(__dirname, '..', 'engine', 'rapport.js')); // 되풀이되는 사이·기억·찾아가기(engine/rapport.js)
 require(path.join(__dirname, '..', 'engine', 'epithet.js')); // 여러 별호·칭호 계승·진영별 이름(engine/epithet.js)
 require(path.join(__dirname, '..', 'engine', 'madness.js')); // 마공·사공·광증(engine/madness.js)
 const LIFE = global.LIFE; LIFE.init();

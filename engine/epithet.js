@@ -223,7 +223,9 @@ function grandOf(P, g) {
   return R[g.key];
 }
 function regionalOf(P, A) {
-  const R = reg(P), rg = P.region || '중원', key = rg + '|' + A.W, t = rg + '제일' + A.W;
+  // 지방 칭호의 병기 글자: 손을 쓰는 무공은 권, 긴 병기는 창으로 묶는다(「운남제일장」은 장(章) 머리말로 읽힌다)
+  const TW = ({ 검: '검', 도: '도', 권: '권', 장: '권', 지: '권', 조: '권', 각: '권', 창: '창', 봉: '창' })[A.W] || '고수';
+  const R = reg(P), rg = P.region || '중원', key = rg + '|' + TW, t = rg + '제일' + TW;
   if (!R[key]) { const n = holderNpc(P, P.R() < 0.6 ? 3 : 4, `「${t}」`, pk(P, ['정', '중', '사'])); n.epithet = t; R[key] = { key, t, k: [A.k], grand: false, region: rg, holder: n, since: P.year - 1 - Math.floor(P.R() * 8), prev: [] }; }
   return R[key];
 }
@@ -285,7 +287,7 @@ EP.tick = function (P) {
   // 명성 단계가 오른 해(옛 makeEpithet 자리)
   const any = l.some(live), face = l.find(x => live(x) && x.side === 'all' && x.from === '소문' && !x.group);
   if (P.flags.tierUp && !any && st >= 1) EP.make(P, 'tier');
-  else if (face && !(P.flags.epFaceY > P.year - 5) && ((/(협|대협|협검|소협|[^마]존)$/.test(face.n) && is(P) > fs(P)) || (/(마|마왕|마존|마두|살마)$/.test(face.n) && fs(P) > is(P) + 1))) { P.flags.epFaceY = P.year; EP.make(P, 'face'); }
+  else if (face && !(P.flags.epFaceY > P.year - 5) && ((/협|[^마]존$/.test(face.n) && is(P) > fs(P)) || (/마|살|귀|흉/.test(face.n) && !/협/.test(face.n) && fs(P) > is(P) + 1))) { P.flags.epFaceY = P.year; EP.make(P, 'face'); }
   else if (P.flags.tierUp && any && P.R() < 0.5) EP.make(P, 'tier');
   // 나이가 들면 젊은 날의 별호 대신 어른의 이름이 붙는다(뇌룡 → 뇌전협검)
   else if (ph === 'old' && st >= 1 && P.epAddY !== P.year && l.some(x => live(x) && x.ph === 'young') && !l.some(x => live(x) && x.ph === 'old' && x.side === 'all') && P.R() < 0.45) {
@@ -379,12 +381,12 @@ function* challenge(P) {
   if (!A.k || P.age < 18 || P.age > 70 || P.hurt >= 2 || (P.flags.epChY > P.year - 3)) return false;
   const cands = [], held = Object.values(reg(P)).filter(x => x.holder === 'P');
   // 칭호는 천하 하나, 지방 하나까지만 쥔다(고을을 옮겨 다니며 지방 칭호를 모으던 일)
-  if (P.realm >= 4 && st >= 2 && P.age >= 20 && !held.some(x => x.grand)) for (const g of GRAND) if (fitsGrand(g, A)) { const t = grandOf(P, g); if (t.holder !== 'P' && P.realm >= t.holder.realm - 1) cands.push(t); }
+  if ((P.realm >= 5 || (P.realm >= 4 && st >= 3)) && st >= 2 && P.age >= 20 && !held.some(x => x.grand)) for (const g of GRAND) if (fitsGrand(g, A)) { const t = grandOf(P, g); if (t.holder !== 'P' && P.realm >= t.holder.realm - 1) cands.push(t); }
   if (P.realm >= 3 && st >= 1 && P.region && !held.length) { const t = regionalOf(P, A); if (t.holder !== 'P' && P.realm >= t.holder.realm - 1) cands.push(t); }
-  if (!cands.length || P.R() > 0.25) return false;
+  if (!cands.length || P.R() > 0.2) return false;
   const t = cands.find(x => x.grand) && P.R() < 0.6 ? cands.find(x => x.grand) : pk(P, cands), n = t.holder;
   t.seen = true; P.flags.epChY = P.year; i.meet(P, n); n.intel = true;
-  const text = `${t.grand ? '천하' : t.region}에서 ${RA(t.t)} 불리는 사람은 ${J(n.name, '이다')}. ${t.since}년부터 그 이름을 지켜 왔다.${t.prev.length ? ` 그 앞의 주인은 ${ESS0(t.prev[t.prev.length - 1].name)}.` : ''} ${A.art ? `「${A.art}」를 쥔 손이 근질거렸다.` : ''}`;
+  const text = `${t.grand ? '천하' : t.region}에서 ${RA(t.t)} 불리는 사람은 ${J(n.name, '이다')}. ${t.since}년부터 그 이름을 지켜 왔다.${t.prev.length ? ` 그 앞의 주인은 ${ESS0(t.prev[t.prev.length - 1].name)}.` : ''} ${A.art ? `${J('「' + A.art + '」', '을를')} 쥔 손이 근질거렸다.` : ''}`;
   const ch = yield* ask(P, `「${t.t}」에게 도전`, text, [['비무로 칭호를 다툰다', '이기면 칭호가 넘어온다. 지면 이름값이 깎인다'], ['생사결을 청한다', '이기면 칭호를 잇고, 지면 죽을 수 있다'], ['아직은 때가 아니다', '']], n, [3, 1, 2]);
   cnt(P, 'challenge');
   if (ch === 2) { i.say(P, `「${t.t}」의 이름을 마음에만 새겼다.`, 'muted'); return true; }
@@ -405,7 +407,7 @@ function* masterName(P) {
   const n = l.sort((a, b) => (b.realm || 0) - (a.realm || 0))[0], A = artInfo(P), ph = phaseOf(P);
   const nm = gen(P, () => (ph === 'young' ? young(P, A, false) : mature(P, A, 'all', 'fond'))); if (!nm) return false;
   const teacher = (n.rels || []).some(r => /스승|사부/.test(r));
-  const sense = A.sp === '뇌' ? '네 칼끝에서 우레 소리가 난다' : A.sp === '독' ? '네 손은 닿는 곳마다 시든다' : A.sp === '혈' ? '네 초식에서 피 냄새가 난다' : /빙|한|설/.test(A.S2) ? '네 검기가 지나간 자리에 서리가 앉는다' : /열|염/.test(A.S2) ? '네 장력이 지나간 자리가 뜨겁다' : `네 ${A.W === '객' ? '손' : A.W}에 「${A.S2}」의 기운이 있다`;
+  const sense = A.sp === '뇌' ? '네 칼끝에서 우레 소리가 난다' : A.sp === '독' ? '네 손은 닿는 곳마다 시든다' : A.sp === '혈' ? '네 초식에서 피 냄새가 난다' : /빙|한|설/.test(A.S2) ? '네 검기가 지나간 자리에 서리가 앉는다' : /열|염/.test(A.S2) ? '네 장력이 지나간 자리가 뜨겁다' : `네 ${({ 검: '검', 도: '칼', 창: '창', 봉: '봉', 편: '채찍' })[A.W] || '손'}에 「${A.S2}」의 기운이 있다`;
   const text = `${teacher ? '스승' : (n.role || '이름난 고수')} ${J(n.name, '이가')} ${teacher ? '가르침을 마치고' : '몇 수를 받아 준 뒤'} 칼을 거두었다. "${sense}. 이름 없이 다니기는 아깝다. 앞으로 ${J('「' + nm + '」', '이라')} 하거라."`;
   const ch = yield* ask(P, '윗줄이 지어 준 이름', text, [['고맙게 받는다', `${J('「' + nm + '」', '이가')} 붙는다`], ['아직 이름을 얻을 때가 아니라며 사양한다', `${n.name}의 정 +5`]], n, [5, 1]);
   cnt(P, 'masterAsk');
@@ -444,6 +446,7 @@ EP.nameFor = function (P, side) {
   const all = a.filter(e => e.side === 'all').sort((x, y) => y.fame - x.fame)[0];
   return all ? all.n : null;
 };
+EP.nameForN = (P, n) => EP.nameFor(P, n ? sideOfN(n) : 'all');
 // NPC가 나를 부를 때(speech.js addrFor). 이름이 한 지방 넘게 퍼졌고, 아는 사이가 아닌 사람의 셋 중 둘이 별호로 부른다
 EP.callFor = function (P, n) {
   if (!n || !P.epithet || stage(P) < 2 || (n.rels || []).length || hash(n.name) % 3 === 0) return null;

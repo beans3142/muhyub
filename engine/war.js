@@ -10,7 +10,7 @@
 const G = root, LIFE = G.LIFE;
 if (!LIFE) return;
 // 난이도 손잡이(2026-12-07 맞춤, docs/p30-war.md 5장): 본산 결집 배율, 연합 배율, 저쪽 고수·무리 경지 바닥, 명분 없는 싸움의 사기 감점
-const K = { rally: 0.75, rallyP: 0.15, coal: 1.3, dreadFloor: 0.95, champGap: 1, avgGap: 0.3, noCause: 6, champCap: 1.15, momIn: 20, read: 0.6, counter: 0.3, morW: 0.6, sharp: 0.9, leadAcc: [0.6, 0.3], dieP: [0.09, 0.18] };
+const K = { rally: 0.75, rallyP: 0.15, coal: 1.3, dreadFloor: 0.95, champGap: 1, avgGap: 0.3, noCause: 6, champCap: 1.15, momIn: 20, read: 0.6, counter: 0.3, morW: 0.6, sharp: 0.9, leadAcc: [0.6, 0.3], dieP: [0.09, 0.18], tacW: 1.6, edge: 0.78 };
 const W = LIFE.WAR = { host: P => host(P), K, legacy: false, stats: { camp: 0, win: 0, asks: 0, rounds: 0, rout: 0, routed: 0, died: 0, duel: 0, duelWin: 0, kinds: {}, kindWin: {}, maxAsk: 0 } };
 const I = () => LIFE._in;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -227,6 +227,7 @@ W.campaign = function* (P, o) {
   const i = I();
   if (W.legacy) return yield* i.groupFight(P, { men: o.men, avg: o.avg, leader: o.leader });
   if (!o.home && o.fid) o.home = (P.world && P.world.F && P.world.F[o.fid] && P.world.F[o.fid].home) || (i.facDef(o.fid) || {}).at || null;
+  if (P.card) P.card.intro = Math.max(P.card.intro || 0, 1); // 「○○라면 들어 본 이름이다」는 한 원정 안에서 한 번까지(facIntro는 카드당 2줄)
   const st = W.stats; st.camp++; st.kinds[o.kind] = (st.kinds[o.kind] || 0) + 1;
   P.flags.warN = (P.flags.warN || 0) + 1;
   const C = i.commandOf(P) || { name: '내 무리' }, h = host(P), s = store(P), L = o.leader;
@@ -402,7 +403,7 @@ W.campaign = function* (P, o) {
     if (t === '진법' && !i.check(P, '지략', 50, 0, '진법').ok) myM *= 0.85;
     if (t === '이간' && me.used.이간 > 1) myM *= 0.8;
     const foCW = cw(foe.champs, foeW) * (B.leaderDown ? 0.3 : 1);
-    const ratio = (troops(me) / troops(foe)) * champK(myCW, foCW) * (EQK[me.eq] / EQK[foe.eq]) * (morK(me.mor) / morK(foe.mor)) * ((1 + B.mom / 400) / (1 - B.mom / 400)) * (myM / foM);
+    const ratio = (troops(me) / troops(foe)) * champK(myCW, foCW) * (EQK[me.eq] / EQK[foe.eq]) * (morK(me.mor) / morK(foe.mor)) * ((1 + B.mom / 400) / (1 - B.mom / 400)) * Math.pow(myM / foM, K.tacW) * K.edge; // edge: 저쪽은 제 땅·제 사람을 지키는 싸움이거나 먼저 칼을 든 쪽이다(난이도) // 수를 잘 고르는 값이 크다: 생각해서 고른 쪽과 아무렇게나 고른 쪽의 차
     const p = clamp(1 / (1 + Math.pow(ratio, -K.sharp)), 0.05, 0.95); if (W.trace) (B.ps = B.ps || []).push([t, ft, +p.toFixed(2), +(troops(me) / troops(foe)).toFixed(2), +champK(myCW, foCW).toFixed(2), Math.round(B.mom), Math.round(me.mor), Math.round(foe.mor)]); const win = P.R() < p, mg = win ? 1 - p : p; B.rw = (B.rw || 0) + (win ? 1 : -1); // 뜻밖의 승패일수록 크게 흔들린다
     const shield = (t === '수성' || ft === '수성') ? 0.6 : 1;
     const lw = (0.02 + 0.03 * (1 - mg)) * shield, ll = (0.06 + 0.1 * mg) * shield;
