@@ -465,6 +465,7 @@ GR.court = function* (P) {
   P._govCk = Math.max(P._govCk || 0, 0); P.flags.granted = P.year; i.addAch(P, '하사받은 땅'); i.addFame(P, 300);
   if (ch === 2) { a.share = 0.5; i.addFame(P, 300); P.align += 2; }
   say(P, `${J(a.n, '에')} 들었다. 가신 ${r1.name}·${J(r2.name, '이가')} 대문 앞에서 절을 올렸다.${ch === 2 ? ' 첫 가을 소출의 절반을 고을 창고에 실어 보냈다.' : ''}`, 'big');
+  if (LIFE.RELIC && P.R() < 0.6) { const it = LIFE.RELIC.grant(P, '황실의 하사'); say(P, `칙서와 함께 비단 상자 하나가 내려왔다. ${J(`「${it.n}」`, '이다')}. ${LIFE.RELIC.desc(it)}.`, 'ok'); } // 보물(engine/treasure.js)
   P.events.push(`${P.age}세에 장원과 전답을 하사받았다`);
 };
 GR.sect = function* (P) {
@@ -512,7 +513,7 @@ function landIncome(P, gain) {
     const dep = L.deputy != null && P.bonds.find(b => b.id === L.deputy && b.alive !== false && !b.gone);
     if (L.deputy != null && !dep) L.deputy = null;
     L.mood = clamp(L.mood + TAX_M[L.tax] + (dep ? 2 : 0) + (50 - L.mood) * 0.04, 0, 100);
-    const v = (14 + L.mood / 5) * L.size * TAX_K[L.tax] * (0.8 + P.R() * 0.4) * regK(P);
+    let v = (14 + L.mood / 5) * L.size * TAX_K[L.tax] * (0.8 + P.R() * 0.4) * regK(P);
     if (L.tribute) v *= 0.5; // 세력권 주인에게 반을 바친다
     if (L.hzY === P.year) v *= 0.5; // 그 지역의 재해(world.js)
     tot += v; L.last = Math.round(v);
@@ -848,6 +849,7 @@ EST.year = function* (P) {
   yield* chudaeYear(P); if (!P.alive) return;
   yield* raidYear(P); if (!P.alive) return;
   if (LIFE.RL) { yield* LIFE.RL.year(P); if (!P.alive) return; } // 신병이기·병기 종류(engine/relic.js)
+  if (LIFE.RELIC) { yield* LIFE.RELIC.year(P); if (!P.alive) return; } // 보물(engine/treasure.js)
   P.month = 1;
 };
 

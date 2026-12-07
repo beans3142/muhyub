@@ -60,6 +60,7 @@ function bind(P, r, how) {
   say(P, `${how || ''}손에 쥔 것은 「${r.n}」이다. ${J(r.maker, '이가')} 벼린 ${r.kind}. ${last ? `마지막 주인 ${J(last.name, '은는')} ${last.end}.` : ''} 칼집에서 반 치만 뽑았는데도 방 안이 서늘해졌다.`, 'big');
   P.events.push(`${P.age}세에 신병이기 「${r.n}」의 주인이 되었다`);
 }
+RL.bind = bind; // 보물 생성기(engine/treasure.js)의 신품 병기가 신병이기로 들어올 때
 // 해마다 한 번(life.js 해 끝, 폐관·연계 이야기 중에도): 병기 갈래 맞추기와 신병이기 쥐기
 RL.tick = function (P) {
   if (!P.alive || P.age < 10) return;

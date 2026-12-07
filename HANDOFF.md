@@ -1,5 +1,17 @@
 # 인수인계 — 강호 천만 분의 일
 
+## 2026-12-07 무인이 아닌 삶의 장(T52) · 과거 관문 · 출생 인구 가중 · 검산 기록
+총괄 요청(T52, trade-events 학자관료·무관, p15 표, design.md 출생 인구 가중, 검산 전담). 규칙: `docs/trade-events.md` 8장, `docs/p15-depth.md` 4-1, `docs/검산-기록-2026-12-07.md`.
+
+- 새 `engine/tradelife.js`(`LIFE.TL`): 생업 한 단 오를 때 「이제 누가 찾아오는가」 장면 한 줄(의원·상인·기예·대장장이·기관·학자관료·무관 36줄). 엔딩 앞에 「생업의 길: 서생 → 수재 → 거인」 한 줄. life.js rungUp·finalAchs 앞에 한 줄씩.
+- 새 `data/trade_links.js`(`G.TRADE_LINKS`, 27개): 생업끼리, 생업과 강호가 얽히는 사슬(의원의 피 묻은 환자 3막·역병, 상인 표국·관세·소금, 기예인 선비·비밀, 대장장이 두 문파·군기, 기관 무덤·자물쇠, 학자 송사 중재·숨은 무인, 무관과 문파). LIFE.TPL이 /^TRADE_[A-Z]+$/로 자동으로 읽는다.
+- `data/trade_office.js`: 과거 관문 10개(원시 3·향시 3·회시/전시 2·내각 2, need.max 3, 장원은 crit `mark:tr_sc_top`), 무관 명성 사건 `to_mi_f_rescue`. life.js careerPromote: 시험 단(1~3)은 3년마다(year%3==0), 45세까지, 한 해 한 번. 떨어지면 examFail, 세 번이면 특성 「낙방 거사」. 300생(과거 강제) 수재 27%·거인 4.4%·진사 1.6%.
+- 새 `engine/population.js`(`LIFE.POP`): 출생 시작점을 「그해 인구 × 맡는 햇수」로 뽑는다. 1700년대 8.9→19.8%, 1100년대 16→10.6%.
+- 도구: `tools/sim_lives.js`가 index.html 스크립트 목록을 읽는다(전에는 사건 997개·관문 0개만 읽었다). 새 `tools/sim_bulk.js`(조각·합치기), `tools/check_variety.js`(LCS·사슬). check_coherence·check_trait_impact·check_fit_events 견고화와 오탐 정리.
+- 검산(`docs/검산-기록-2026-12-07.md`): 10만 생은 부하(27~34) 탓에 못 돌리고 1,999생. 천품 1.05%·극품 4.65%·상품 8.1%(목표 0.01·0.1·1~3%), 향년 중앙 23세, 싸움 죽음 61%, 숙명 결말 42.7%(통과), 부자 9.4%(목표 2~6%), LCS 겹침 0.04%(통과). 경지·대회·전투·estate는 다른 담당이라 제안만 적었다.
+- 넘길 오류: estate.js SHOP 「어선」 `nm` 없음(pk 멈춤, 2,000생에 1번), muhak.js 262줄 근처 `t` undefined 로그. check_fit_events 진짜 어긋남 rq_escort·fm_sib_dark·s_sect_errand·p12_family_winter(문주·거부에게 심부름·품삯).
+- 확인: `node tools/sim_lives.js 300`, `node tools/check_variety.js 100 300`, `node tools/check_coherence.js 300 --samples`, `node tools/sim_bulk.js --merge …`.
+
 ## 2026-12-06 거둔 사람의 뒷이야기 · 이어진 사람의 선물 · 용모가 낳는 인연 · 기억이 가르는 선택지 · 길동무와 귀향
 총괄 요청(T39~T43, p32·p28·p26 남은 것, 인연-대사 A2·A5, design.md 하렘 엔딩). 규칙: `docs/p26-orgs.md` 9장, `docs/p28-circle.md`, `docs/p32-rapport.md`.
 
@@ -92,7 +104,7 @@
 - 사건 틀 수(150생): 처지 표·결 가중을 켰을 때 9,032번(1,128종), 껐을 때 9,081번(1,129종) — 한 생 60번 남짓으로 거의 같고, 처지 장면 약 4번이 더 붙는다.
 - 예견 없는 사건이 뜨는 몫: 67% → 18.3%(150생, 9,032번). 손글씨 예견 449 → 679(사건 2,628의 26%).
 - 연계: longhaul 100번 오류 0(끝남 21·죽음 4·다쳐서 미룸 17 — 검산 도구가 해를 넘기지 않아 다친 몸이 낫지 않는 탓).
-- 검산: (아래 명령 결과로 채움)
+- 검산: `sim_lives 300` 오류 0(이야기의 끝: 천 리 표행 4.33%, 사문의 밀명 2.67%). `check_scene`·`check_peril`·`check_startup` 통과. `check_flow 300` 끝까지 돎: 어긋남 48건 중 「마도·사파인데 정파 행사 초청」 29건은 별호 도전자 이름 「후기지수」가 규칙 정규식에 걸린 오탐(내 변경과 무관), 천하제일 사파 자리 초청은 걸리지 않음. `check_fit_events` 남은 것 4종(혼담 2, 수장에게 「옛 문파의 부름」「금란지교의 술」). `check_josa`는 무기 이름 「…도」을 같은 남의 조사 4건. `check_story`는 기계가 붐벼 1,200초 안에 못 끝남(오류가 아니라 시간 초과).
 
 명령: `node tools/sim_lives.js 300`, `node tools/check_fit_events.js`, `node tools/check_flow.js`, `node tools/check_story.js`, `node tools/check_scene.js`, `node tools/check_peril.js`, `node tools/check_startup.js`, `node tools/check_josa.js`, `node tools/dump_events.js 0 1 --missing`(끝줄: 예견 수).
 

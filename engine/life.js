@@ -5039,6 +5039,7 @@ function loot(P, n, scale = 1, why) {
   if (P.R() < 0.06 * scale * (1 + lv * 0.4)) { const w = lv >= 6 ? '신병이기' : lv >= 4 ? '보검' : '명병'; giveWeapon(P, w); got.push(w); }
   if (P.R() < 0.05 * scale * (1 + lv * 0.4)) { giveArt(P, GRADES[Math.min(5, COMMON_GRADE[lv] || 0)], null, `${n.name}의 품에서 나온 비급으로 익혔다`); got.push('비급'); }
   if (!P.flags.armor && P.R() < 0.05 * scale * (1 + lv * 0.3)) { P.flags.armor = true; got.push(lv >= 4 ? '금사로 엮은 호신의' : '가죽 호신갑'); }
+  if (LIFE.RELIC) { const tr = LIFE.RELIC.loot(P, n, scale); if (tr) got.push(tr); } // 보물(engine/treasure.js)
   if (got.length) { say(P, `${why || `쓰러진 ${n.name}의 품을 뒤졌다.`} ${J(got.join(', '), '을를')} 챙겼다.`, 'ok'); addAch(P, '전리품'); }
   // 이미 품에 영약이 있으면 향을 맡아 보는 장면은 되풀이하지 않는다(2026-12-03 QA: 한 생에 같은 줄이 서른아홉 번)
   if (pill) keepPill(P, pill, `${n.name}의 품`, (P.pills || []).length ? '' : `그날 밤 환약의 향을 맡아 보았다. ${pillGN(pill)} 영약이었다. ${n.name}${J(n.name, '이가').slice(-1)} 목숨처럼 지니던 것이었다. 기름종이로 다시 싸서 품에 넣었다.`);
@@ -5138,7 +5139,7 @@ function* doShop(P) {
       if (LIFE.AF) LIFE.AF.pillSide(P, x.n); // 대환단·만년삼왕·공청석유 등의 부효과
     } else if (x.k === 'weapon') { if (x.lv > P.weapon) P.weapon = x.lv; say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); }
     else if (x.k === 'manual') { say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); const def = pickArtDef(P, x.g), dc = 45 + x.g * 8; if (def && !artReq(P, def) && check(P, '학식', dc).ok) learn(P, def, '산 비급으로 익히기 시작했다'); else stashBook(P, def, dc, shop); }
-    else if (x.k === 'treasure') { P.treasures = (P.treasures || []).concat(x.n); if (x.id === 'tiancansi') P.flags.armor = true; if (x.id === 'lengyu') P.flags.jadeSeat = true; say(P, `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} 손에 넣었다.`, 'act', P.month); }
+    else if (x.k === 'treasure') { if (LIFE.RELIC) LIFE.RELIC.fromShop(P, x); else P.treasures = (P.treasures || []).concat(x.n); if (x.id === 'tiancansi') P.flags.armor = true; if (x.id === 'lengyu') P.flags.jadeSeat = true; say(P, `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} 손에 넣었다.`, 'act', P.month); }
   }
 }
 
@@ -7525,6 +7526,7 @@ function* year(P) {
   if (LIFE.W) LIFE.W.year(P, sch.cnt);
   bookYear(P, sch.cnt);
   acqYear(P, sch);
+  if (LIFE.RELIC) LIFE.RELIC.tick(P); // 보물: 쥔 병기·독 막기(engine/treasure.js)
   if (LIFE.RL) LIFE.RL.tick(P); // 신병이기를 쥐고 병기 종류를 주무공 갈래에 맞춘다(engine/relic.js)
   if (LIFE.TF) LIFE.TF.year(P); // 성향 기울기·실전 감각·성품·조건부 특성·행운아(engine/traitfx.js)
   if (LIFE.MK) LIFE.MK.year(P, sch);
