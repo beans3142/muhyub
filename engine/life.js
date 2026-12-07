@@ -5369,7 +5369,7 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
       if (ok) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람').concat('정인'); n.bond += 10; know(P, n); say(P, c2, 'big', P.month); addAch(P, '정인'); }
       else { n.bond -= 15; say(P, c2, 'ng', P.month); addAch(P, '짝사랑'); if (n.bond < 5) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람'); say(P, '돌아오는 길에 오래 강을 보았다. 마음을 접기로 했다. 접힌 자리는 오래 아팠다.', 'muted', P.month); } }
     }
-  } else if (n.rels.includes('정인') && n.bond >= 60) {
+  } else if (n.rels.includes('정인') && n.bond >= 60 && !P.bonds.some(b => b !== n && b.alive && (b.rels || []).includes('배우자'))) { // 산 배우자가 있으면 청혼하지 않는다(2026-12-06 check_bonds_view 두 배우자)
     const ch = yield { ask: '청혼', text: `${J(n.name, '과와')} 백년가약을 맺을까?`, month: P.month, options: [['청혼한다', ''], ['아직이다', '']], who: n };
     if (ch === 0) {
       const gap = Math.abs(P.align - (n.t === '사' ? -30 : n.t === '마' ? -60 : 10)) > 60 || (P.origin.status === '천민') !== /천민|노비/.test(n.from || '') || n.rels.includes('원수');

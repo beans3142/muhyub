@@ -257,7 +257,7 @@ function* scene(P, title, text, n, opts, kind) {
   if (kind === 'approach') s.nApproach++; else if (kind === 'visit') s.nVisit++; else if (kind === 'repay') s.nRepay++; else s.nScene++;
   let ch;
   if (P.auto) { const w = l.map(o => o.w == null ? 1 : o.w); let r = P.R() * w.reduce((a, b) => a + b, 0); ch = 0; for (let k = 0; k < w.length; k++) if ((r -= w[k]) <= 0) { ch = k; break; } }
-  else ch = yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P, n) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
+  else ch = yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P, n) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) }; // npc를 두면 곁말(anyTalk)이 겹쳐 붙지 않는다
   if (!Number.isInteger(ch) || !l[ch]) ch = 0;
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   if (n && typeof n === 'object') { (n.log = n.log || []).push(`${P.age}세 · ${title} — ${String(l[ch].t).replace(/[".]/g, '').slice(0, 14)}`); }
@@ -585,7 +585,7 @@ const VISIT_CAP = 2;
 const ACTS = [
   { k: 'talk', t: '이야기를 나눈다', need: () => true },
   { k: 'teach', t: '가르침을 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.arts.length > 0 },
-  { k: 'spar', t: '비무를 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.realm >= 1 && P.age >= 12 && !has(n, ['아버지', '어머니', '배우자']) },
+  { k: 'spar', t: '비무를 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.realm >= 1 && P.age >= 12 && (P.hurt || 0) < 2 && !has(n, ['아버지', '어머니', '배우자']) },
   { k: 'gift', t: '선물을 건넨다', need: P => P.wealth >= 0.8 },
   { k: 'ask', t: '부탁을 한다', need: (P, n) => (n.bond || 0) >= 30 },
   { k: 'confide', t: '속을 털어놓는다', need: (P, n) => (n.bond || 0) >= 25 && P.age >= 14 },
@@ -603,9 +603,9 @@ function natural(P, n) {
   return 'talk';
 }
 const ACT_T = { talk: '찾아가 이야기를 나눈다', teach: '찾아가 가르침을 청한다', spar: '찾아가 비무를 청한다', gift: '선물을 들고 찾아간다', ask: '찾아가 부탁을 한다', confide: '찾아가 속을 털어놓는다' };
-function* doAct(P, n, k) {
+function* doAct(P, n, k, lead0) {
   const i = I(); useVisit(P);
-  const gap = P.year - (n.met ?? n.since ?? P.year), lead = RP.lead(P, n, '', null, true);
+  const gap = P.year - (n.met ?? n.since ?? P.year), lead = lead0 !== undefined ? lead0 : RP.lead(P, n, '', null, true);
   const open = `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : ''}`;
   if (k === 'talk') {
     const line = LIFE.bondTalk && !lead ? LIFE.bondTalk(P, n) : '';
@@ -643,15 +643,15 @@ RP.visitNow = function* (P) {
   LIFE._curP = P;
   const id = P.rpWant; P.rpWant = null;
   const n = P.bonds.find(b => b.id === id); if (!n || !RP.canVisit(P, n) || !RP.visitsLeft(P)) return;
-  const l = ACTS.filter(a => a.need(P, n));
-  const text = `${J(named(n), '을를')} 찾아가기로 했다. ${(n.home && n.home !== P.place) ? `${I().placeName(n.home)}까지 길을 나섰다. ` : ''}무엇을 하러 갈까. (올해 ${RP.visitsLeft(P)}번 남았다)`;
+  const l = ACTS.filter(a => a.need(P, n)), lead = RP.lead(P, n, '', null, true);
+  const text = `${J(named(n), '을를')} 찾아가기로 했다. ${(n.home && n.home !== P.place) ? `${I().placeName(n.home)}까지 길을 나섰다. ` : ''}${lead ? lead.pre : ''}무엇을 하러 갈까. (올해 ${RP.visitsLeft(P)}번 남았다)`;
   let ch = 0;
   if (P.auto) { const k = natural(P, n); ch = Math.max(0, l.findIndex(a => a.k === k)); }
-  else ch = yield { ask: '찾아가기', text, month: P.month, who: n, options: l.map(a => [a.t, a.k === 'spar' ? '비무' : a.k === 'gift' ? '재산 조금' : a.k === 'ask' ? '들어주면 빚이 생긴다' : '']) };
+  else ch = yield { ask: '찾아가기', text, month: P.month, who: n, npc: n, options: l.map(a => [a.t, a.k === 'spar' ? '비무' : a.k === 'gift' ? '재산 조금' : a.k === 'ask' ? '들어주면 빚이 생긴다' : '']) };
   if (!l[ch]) ch = 0;
   S(P).nVisit++; say(P, `▸ ${l[ch].t}`, 'pick');
   (n.log = n.log || []).push(`${P.age}세 · 찾아가다 — ${l[ch].t.slice(0, 12)}`);
-  yield* doAct(P, n, l[ch].k);
+  yield* doAct(P, n, l[ch].k, lead || null);
 };
 // 해마다 한 번 묻는 자리: 올해 누구를 찾아갈까
 function* visitAsk(P) {
@@ -690,10 +690,10 @@ RP.year = function* (P) {
     if (P._askN && P._askN.y === P.year && P._askN.n >= 7) return;
     if (yield* repay(P)) return;
     const r = P.R();
-    // 한 해에 고르는 장면은 하나까지(먼저 찾아옴 24% · 되풀이 34% · 찾아가기 12%). 한 해 사건이 늘어지지 않게 나머지 해는 짧은 마주침만
-    if (r < 0.24) { const x = pickFrom(P, APP); if (x) { used(P, x.n, x.x.k); yield* x.x.run(P, x.n); return; } }
-    if (r < 0.58) { const x = pickFrom(P, REG); if (x) { used(P, x.n, x.x.k); yield* x.x.run(P, x.n); return; } }
-    if (r >= 0.58 && r < 0.70 && P.age >= 14) yield* visitAsk(P);
+    // 한 해에 고르는 장면은 하나까지(먼저 찾아옴 20% · 되풀이 30% · 찾아가기 10%). 한 해 사건이 늘어지지 않게 나머지 해는 짧은 마주침만
+    if (r < 0.20) { const x = pickFrom(P, APP); if (x) { used(P, x.n, x.x.k); yield* x.x.run(P, x.n); return; } }
+    if (r < 0.50) { const x = pickFrom(P, REG); if (x) { used(P, x.n, x.x.k); yield* x.x.run(P, x.n); return; } }
+    if (r >= 0.50 && r < 0.60 && P.age >= 14) yield* visitAsk(P);
   } finally { if (P.alive) P.month = mo0; }
 };
 
