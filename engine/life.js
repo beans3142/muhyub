@@ -6597,7 +6597,7 @@ function conquestOffers(P) {
       const leader = makeNpc(P, role, [-1, 1], { band: f.prestige >= 3 || coal ? (f.t === '마' ? [6, 7] : [5, 6]) : [4, 5] }); leader.org = coal ? `반${C.name} 연합` : f.n; leader.fid = f.id; leader.men = men;
       say(P, `${J(C.name, '을를')} 이끌고 ${J(f.n, '을를')} 쳤다.`, 'act', P.month);
       P.flags.leadMen = C.men;
-      let r; try { r = yield* warRun(P, { men, avg: Math.max(1, leader.realm - 2), leader }, { foe: coal ? `반${C.name} 연합` : f.n, fid: f.id, t: f.t, home: f.home, attack: true, cause, kind: 'conquest', prestige: f.prestige }); } finally { P.flags.leadMen = 0; } // 원정 장면(engine/war.js)
+      let r; try { r = yield* warRun(P, { men, avg: Math.max(1, leader.realm - 2), leader }, { foe: coal ? `반${C.name} 연합` : f.n, fid: f.id, t: f.t, home: f.home, attack: true, cause, kind: 'conquest', prestige: f.prestige, coal: !!coal }); } finally { P.flags.leadMen = 0; } // 원정 장면(engine/war.js)
       if (!P.alive) return;
       if (r.win) {
         U.won.push(f.id); if (P.world && G.WORLDSIM.subjugate) G.WORLDSIM.subjugate(P.world, f.id, C.wid, P.year);
@@ -6671,7 +6671,7 @@ function* dreadYear(P) {
   const breakAway = why => { const all = U.won.concat(U.allied); if (!all.length) return; const id = pk(P, all); U.won = U.won.filter(x => x !== id); U.allied = U.allied.filter(x => x !== id); say(P, `${J(facDef(id).n, '이가')} ${why} ${C.name}의 깃발을 내렸다.`, 'ng', P.month); P.events.push(`${P.age}세에 ${J(facDef(id).n, '이가')} 떨어져 나갔다`); };
   U.wronged = Array.from(new Set((U.wronged || []).concat(ids)));
   if (ch === 0) {
-    P.flags.leadMen = C.men; let r; try { r = yield* warRun(P, g, { foe: who, fid: head.id, t: head.t, home: head.home, attack: false, cause: '먼저 칼을 든 쪽은 저들이다', kind: 'dread', prestige: head.prestige }); } finally { P.flags.leadMen = 0; } if (!P.alive) return;
+    P.flags.leadMen = C.men; let r; try { r = yield* warRun(P, g, { foe: who, fid: head.id, t: head.t, home: head.home, attack: false, cause: '먼저 칼을 든 쪽은 저들이다', kind: 'dread', prestige: head.prestige, coal: ids.length > 1 }); } finally { P.flags.leadMen = 0; } if (!P.alive) return;
     if (r.win) {
       U.coal = null; U.noCause = Math.max(0, (U.noCause || 0) - 1); addFame(P, 50000 * (head.prestige || 2), good ? 'fame' : 'infamy');
       say(P, `${J(who, '을를')} 물리쳤다. ${ids.length > 1 ? '연합은 흩어졌다. ' : ''}먼저 칼을 든 쪽은 그들이다. 이제 ${J(ids.map(id => facDef(id).n).join(', '), '을를')} 칠 명분이 생겼다.`, 'big', P.month);

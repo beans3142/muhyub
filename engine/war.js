@@ -9,7 +9,9 @@
 (function (root) {
 const G = root, LIFE = G.LIFE;
 if (!LIFE) return;
-const W = LIFE.WAR = { legacy: false, stats: { camp: 0, win: 0, asks: 0, rounds: 0, rout: 0, routed: 0, died: 0, duel: 0, duelWin: 0, kinds: {}, kindWin: {}, maxAsk: 0 } };
+// 난이도 손잡이(2026-12-07 맞춤, docs/p30-war.md 5장): 본산 결집 배율, 연합 배율, 저쪽 고수·무리 경지 바닥, 명분 없는 싸움의 사기 감점
+const K = { rally: 0.6, rallyP: 0.15, coal: 1.3, dreadFloor: 0.75, champGap: 1, avgGap: 1, noCause: 6 };
+const W = LIFE.WAR = { K, legacy: false, stats: { camp: 0, win: 0, asks: 0, rounds: 0, rout: 0, routed: 0, died: 0, duel: 0, duelWin: 0, kinds: {}, kindWin: {}, maxAsk: 0 } };
 const I = () => LIFE._in;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = (P, l) => l[Math.floor(P.R() * l.length)];
@@ -230,12 +232,16 @@ W.campaign = function* (P, o) {
   const men0 = Math.max(1, Math.min(o.cap || Infinity, i.myMen(P) + (i.allyHelp ? i.allyHelp(P) : 0))); // cap: 원군·작은 토벌에는 한 갈래만 보낸다
   const myAvg = Math.max(0.6, P.realm * 0.4 + (P.force ? P.force.avg || 1 : Math.max(1, P.realm - 2)) * 0.6 - 0.3);
   const good = P.align >= 0, infam = Math.max(0, i.stageOf(P.infamy) - i.stageOf(P.fame));
-  const me = { men: men0, avg: myAvg, eq: h.eq, mor: clamp(45 + Math.min(15, P.realm * 2) + i.stageOf(P.fame) * 2 + (o.cause ? 8 : o.attack ? -10 : 5) - (good ? infam * 4 : 0), 25, 85), used: {}, lost: 0 };
-  const foeChamp = i.makeNpc(P, `${o.foe}의 고수`, [-1, 0], { band: [Math.max(1, L.realm - 1), Math.max(1, L.realm)] }); foeChamp.org = o.foe; if (o.fid) foeChamp.fid = o.fid;
+  const me = { men: men0, avg: myAvg, eq: h.eq, mor: clamp(45 + Math.min(15, P.realm * 2) + i.stageOf(P.fame) * 2 + (o.cause ? 8 : o.attack ? -10 - K.noCause : 5) - (good ? infam * 4 : 0), 25, 85), used: {}, lost: 0 };
+  // 큰 세력은 내 급에 맞는 고수(태상장로·호법)를 진 앞에 세운다
+  const big = (o.attack && (o.prestige || 1) >= 2) || o.kind === 'dread', cLo = Math.max(1, L.realm - 1, big ? P.realm - K.champGap : 0);
+  const foeChamp = i.makeNpc(P, `${o.foe}의 고수`, [-1, 0], { band: [cLo, Math.max(cLo, L.realm, big ? P.realm - K.champGap + 1 : 0)] }); foeChamp.org = o.foe; if (o.fid) foeChamp.fid = o.fid;
   // 본산이 위태로우면 속가 제자와 이웃 동맹이 몰려온다(위상 2: 내 병력의 0.65배, 위상 3: 0.8배까지)
-  const rally = o.attack && (o.prestige || 1) >= 2 ? Math.round(men0 * (0.35 + 0.15 * o.prestige) * (0.85 + P.R() * 0.3)) : 0;
-  if (rally > o.men) o.men = rally; else o.rally = 0;
-  const foe = { men: o.men, men0: o.men, avg: o.avg, eq: clamp((o.prestige || 1) >= 3 ? 2 : 1, 0, 3), mor: clamp(55 + (o.prestige || 1) * 4 + (o.attack ? 8 : 0), 30, 85), used: {}, sup: 1, cunning: L.realm >= 5 || P.R() < 0.3, champs: [L, foeChamp] };
+  const coalK = o.coal ? K.coal : 1;
+  const rally = o.attack && (o.prestige || 1) >= 2 ? Math.round(men0 * (K.rally + K.rallyP * o.prestige) * coalK * (0.85 + P.R() * 0.3)) : !o.attack && o.kind === 'dread' ? Math.round(men0 * K.dreadFloor * coalK * (0.85 + P.R() * 0.3)) : 0;
+  if (rally > o.men) o.men = rally;
+  if (big) o.avg = Math.max(o.avg, myAvg - K.avgGap); // 본산·연합의 무리는 오합지졸이 아니다
+  const foe = { men: o.men, men0: o.men, avg: o.avg, eq: clamp((o.prestige || 1) >= 3 ? 2 : 1, 0, 3), mor: clamp(55 + (o.prestige || 1) * 4 + (o.attack ? 8 : 0) + (o.attack && !o.cause ? K.noCause : 0), 30, 85), used: {}, sup: 1, cunning: L.realm >= 5 || P.R() < 0.3, champs: [L, foeChamp] };
   // 고수 전력: 맨 앞의 고수 + 나머지의 30%
   const myCh = [P].concat(myChamps(P));
   const cw = (arr, f) => { const v = arr.filter(x => x && (x === P ? P.alive : x.alive !== false)).map(f).sort((a, b) => b - a); return v.length ? v[0] + v.slice(1).reduce((a, b) => a + b * 0.3, 0) : 1; };
@@ -255,7 +261,7 @@ W.campaign = function* (P, o) {
   }
   
   // 0. 앞머리
-  const head = o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 치러 나선다. 저쪽은 ${o.men.toLocaleString()}명${rally === o.men ? '(본산이 위태롭다는 말에 속가 제자와 이웃 동맹이 몰려왔다)' : ''}, 앞장선 자는 ${J(L.name, '이다')}. 싸울 땅은 ${o.foe}의 ${T.n}, 때는 ${B.se}이다.`
+  const head = o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 치러 나선다. 저쪽은 ${o.men.toLocaleString()}명${rally === o.men ? (o.coal ? '(연합의 깃발 아래 여러 문파의 무사들이 모였다)' : '(본산이 위태롭다는 말에 속가 제자와 이웃 동맹이 몰려왔다)') : ''}, 앞장선 자는 ${J(L.name, '이다')}. 싸울 땅은 ${o.foe}의 ${T.n}, 때는 ${B.se}이다.`
     : `${J(o.foe, '이가')} ${o.men.toLocaleString()}명을 이끌고 왔다. 우리는 ${me.men.toLocaleString()}명. 싸울 땅은 우리 ${T.n}, 때는 ${B.se}이다.`;
 
   // 1. 출정 준비: 보급 사들이기와 병장기
