@@ -2617,6 +2617,7 @@ const OUT_SRC = new Set(['무대', '표행', '낭인', '의뢰반전', '유람',
 const OUT_AT = /^(객잔|주루|저잣거리|찻집|장터|골목|관아|관아 앞|도박장|기루|가게|약방|대장간|나루|관도|거리|성|도성|성도|도시|표국|전장|헌책방|흑점|주막|강가 마을|마을|역병 마을|무관|서원)$/;
 // 문파·세가 안에서 자라는 아이(열다섯 아래)에게 바깥 동네 아이의 사건은 오지 않는다. 담 너머로 엿볼 무관도, 입문 시험도 필요 없다(2026-12-02)
 const OUTSIDE_KID = /무관 엿보기|서당 담 너머|장날 심부름|거지 노인의 떡|산문의 제자 시험|거지 아이 동무|소매치기|골목대장|담 너머 연무장|표국 구경|장터의 무인/;
+const TONE_KEYS = ['처절', '아름', '잔혹', '통쾌'], TONE_W = { 처절: 1, 아름: 1.8, 잔혹: 2.2, 통쾌: 1.5 };
 function tplWeight(P, t) {
   let w = t.w || 10;
   if (t.need && t.need.mon) w *= 12 / monLen(t.need.mon); // 철에만 뜨는 일은 그 철에 몰아서 뜨게 해 한 해 빈도를 맞춘다
@@ -2637,6 +2638,9 @@ function tplWeight(P, t) {
   // 쇠퇴기에는 기연·영물·영약·이름난 고수가 드물고 전성기에는 잦다(기준은 그대로, 만날 기회가 준다)
   if (t._rare == null) t._rare = t.src === '기연' || /pill:|영약|영초|내단/.test(JSON.stringify(t.ch || '')) || !!(t.who && /영물|은거|이름난 고수|숨은 고수|기인|노승|도사|절대고수/.test(t.who.r || ''));
   if (t._rare) w *= vigorOf(P);
+  // 이야기의 결(T61, data/tonebook.js): 한 생애에 처절·아름·잔혹·통쾌가 고루 오게 한다. 이 생애에 덜 겪은 결을 더 자주 뽑고, 많이 겪은 결은 줄인다.
+  //  잔혹·아름·통쾌는 사건 수가 처절보다 훨씬 적어(2,612개 가운데 40·80·25 남짓) 바탕 가중치를 더 준다. 일상은 그대로
+  if (t.tone && TONE_W[t.tone]) { const tn = P.toneN || {}, avg = TONE_KEYS.reduce((a, k) => a + (tn[k] || 0), 0) / TONE_KEYS.length; w *= TONE_W[t.tone] * Math.min(2.5, Math.max(0.5, (avg + 1) / ((tn[t.tone] || 0) + 1))); }
   if (P.era) { const key = t.n + ' ' + ((t.who && t.who.r) || ''); if (RE_BANDIT.test(key)) w *= 1 + 1.5 * P.era.dz.bandit; if (RE_DEMON.test(key)) w *= 1 + 1.5 * P.era.dz.demon; }
   const p = G.PLACES2[P.place];
   // 집안일·서당·무관 사건(data/homebook.js)은 사는 고을 어디서나 일어난다. 성 안에 사는 농가 아이도 들판에 나간다
@@ -2771,6 +2775,7 @@ function* runTpl(P, t, month, extra = {}) {
 function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   fillP = P;
   if (LIFE.onTpl) LIFE.onTpl(P, t);
+  if (t.tone && t.tone !== '일상') (P.toneN = P.toneN || {})[t.tone] = ((P.toneN || {})[t.tone] || 0) + 1;
   if (t.mo && t.mo.length && !t.mo.includes(month)) month = t.mo[Math.floor(P.R() * t.mo.length)]; // 철이 정해진 일(모내기는 오뉴월, 추수는 가을)
   // 속사정은 한 번만 정하고, 조사와 실제 행동에서 같은 값을 쓴다.
   if (t.variants && t.variants.length) t = Object.assign({}, t, pk(P, t.variants));
@@ -8016,7 +8021,9 @@ LIFE.init = function () {
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
   LIFE.TPL_KIN_DONE = false;
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], ...Object.keys(G).filter(k => /^TRADE_[A-Z]+$/.test(k)).sort().flatMap(k => G[k] || []), /* 생업별 사건 책(data/trade_*.js) */ G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || []);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], ...Object.keys(G).filter(k => /^TRADE_[A-Z]+$/.test(k)).sort().flatMap(k => G[k] || []), /* 생업별 사건 책(data/trade_*.js) */ G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || [], G.STANDBOOK || [] /* 처지별 사건(T12) */);
+  // 이야기의 결(T61): 데이터에 tone이 없으면 data/tonebook.js 표에서 붙인다(처절·아름·잔혹·통쾌·일상)
+  for (const t of LIFE.TPL) if (t && t.id && !t.tone && G.EVENT_TONE && G.EVENT_TONE[t.id]) t.tone = G.EVENT_TONE[t.id];
   // 여러 사건이 같은 선택지 객체를 나눠 쓴다(예: 공용 '지나친다'). 결과 이야기가 서로 덮이지 않게 사건마다 복사한다
   for (const t of LIFE.TPL) if (t && t.ch) { t.ch = t.ch.map(c => Object.assign({}, c)); t._nOrig = t.ch.length; }
   // 생업 사건은 한 생애에 한 번만 온다. 옛 책(scopebook·murimbook 등)의 생업 사건에 횟수 제한이 없어 '자물쇠 주문'·'상회의 자리'가 같은 글로 두세 번 떴다(2026-12-03)
