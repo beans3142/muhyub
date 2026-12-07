@@ -1148,7 +1148,7 @@ const GUIDE = [
 ];
 const TIP = {
   realm: '경지: 범인 → 삼류 → 이류 → 일류 → 절정 → 초절정 → 화경 → 현경 → 생사경. 돌파는 초입에서 시작하며, 그 경지에서 수련하고 힘을 다루어 완숙·극에 이른다. 내공의 양과 경지 숙련은 다르다',
-  ww: '무위: 싸움 실력을 하나로 센 값. 경지가 오르면 크게 뛴다',
+  ww: '전투력: 싸움 실력을 하나로 센 값. 경지가 오르면 크게 뛴다(삼류 무사 10 안팎, 절정 3천, 화경 500만, 현경 1억, 생사경 1조)',
   fame: '명성: 강호에 이름이 알려진 정도. 무명소졸에서 시작한다',
   plan: '방침: 한 해를 무엇에 쓸지. 수련·생업·유랑 등에 따라 크는 것과 만나는 일이 달라진다',
   speed: '시간 빠르기. Space로 멈추고 다시 흐르게 한다',
@@ -1158,7 +1158,7 @@ const TIP = {
 function unlockIntro(render) { const open = UNLOCKS.filter(u => u.open()).length; return open ? render() : `<p style="opacity:.75;font-size:14px;grid-column:1/-1;margin:0">지난 생의 업적으로 「타고날 것」이 열린다. 지금은 열린 것이 없다(0/${UNLOCKS.length}).</p>`; }
 const guideHTML = cls => `<ol class="${cls || 'guide'}">${GUIDE.map(g => `<li>${g}</li>`).join('')}</ol>`;
 const bodyText = P => P.hurt ? ['', '경상', '중상', '위중'][P.hurt] : P.poison ? '중독' : '성함';
-const wwText = P => { const w = L.wuwei(P); return w >= 1e8 ? (w / 1e8).toFixed(w >= 1e9 ? 0 : 1) + '억' : w >= 1e4 ? Math.round(w / 1e4).toLocaleString() + '만' : w >= 100 ? Math.round(w).toLocaleString() : w.toFixed(1); };
+const wwText = P => { if (L.CP) return L.CP.fmt(L.CP.of(P)); const w = L.wuwei(P); return w >= 1e8 ? (w / 1e8).toFixed(w >= 1e9 ? 0 : 1) + '억' : w >= 1e4 ? Math.round(w / 1e4).toLocaleString() + '만' : w >= 100 ? Math.round(w).toLocaleString() : w.toFixed(1); };
 const realmText = P => R[P.realm] + (P.realm ? ' ' + L.STAGES[P.stage] : '');
 const nameText = P => P.dharma || P.name || '';
 // 한 해 안의 줄을 달 순서로(달이 없는 줄은 앞 줄의 달을 따른다)

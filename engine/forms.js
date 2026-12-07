@@ -146,6 +146,7 @@ F.onSung = function (P, a, before12, after12) {
   if (e <= b) return;
   const i = I(), rate = 0.015 * (1 + gi(a.def) * 0.3);
   for (let s = b + 1; s <= e; s++) for (const st of a.def.gr || []) i.grow(P, st, rate);
+  if (e >= mx && b < mx && LIFE.CP) LIFE.CP.onMaster(P, a); // 대성하면 그 갈래의 무공 특성(engine/power.js)
   for (const f of F.forms(a.def)) if (f.at > b && f.at <= e) {
     i.say(P, `「${a.def.n}」 ${f.title}${i.J(f.n, '을를').slice(-1)} 손에 넣었다. ${KIND_N[f.t]}다.`, f.t === '살' ? 'big' : 'art');
     if (f.t === '살') (P.events || []).push(`${P.age}세에 「${a.def.n}」의 절초 「${f.n}」를 깨쳤다`);

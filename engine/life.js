@@ -565,7 +565,9 @@ function wuwei(P, state = 1) {
   const weapon = [1, 1.1, 1.25, 1.5][P.weapon] || 1;
   const hurt = 1; // 부상은 아래 woundMul로 따로 곱한다(경지가 높아도 줄지 않게)
   const ext = clamp(body * (P.realm < 3 ? Math.min(1.1, weapon) : weapon) * hurt * state, 0.3, 2);
-  const v = BASEV[P.realm] * st * muhak(P) * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * woundMul(P) * (LIFE.SC ? LIFE.SC.myoriMul(P) : 1) * (LIFE.EG ? LIFE.EG.mulP(P) : 1); // 경지 밖의 강함: 극한의 외공·깊은 내공·신검합일·신공(engine/edge.js)
+  const mh = muhak(P), wm = woundMul(P), my = LIFE.SC ? LIFE.SC.myoriMul(P) : 1, eg = LIFE.EG ? LIFE.EG.mulP(P) : 1;
+  const v = BASEV[P.realm] * st * mh * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * wm * my * eg;
+  if (state === 1) P._ww = { base: BASEV[P.realm], st, mh, ng, nae: Math.pow(nae, KQ[P.realm]), ext: Math.pow(ext, KO[P.realm]), body, wm, my, eg }; // 전투력 내역(engine/power.js) // 경지 밖의 강함: 극한의 외공·깊은 내공·신검합일·신공(engine/edge.js)
   return P.realm === 0 ? Math.max(bare * woundMul(P), v) : v; // 범인은 맨몸 힘이 바닥이다(무공을 막 배운 범인이 0이 되지 않게)
 }
 LIFE.wuwei = wuwei;
@@ -1424,7 +1426,7 @@ function* birth(P) {
   if (o.extraBig) { const OPPn = new Set(); for (const t of G.TRAITS || []) if (P.R() * 1e7 < t.p && !P.traits.some(x => x.n === t.n)) { P.traits.push(t); if (!o.revealTraits) P.hidden.push(t.id); } }
   // 해금 특전은 타고난 자질을 끌어올릴 뿐, 혼자서 천품(만에 열 명꼴)을 만들지 않는다. 천품은 타고난 굴림에서만 나온다(2026-12-03 사용자 지적: 특성도 없는 열두 살이 천상의 혜안)
   // 특전은 더하기(+)와 비율(%) 둘 다로 묶는다: 자질은 +5/+10/+20까지만 오르고, 위에서 몇 %에 드는지는 그 몫이 3/4·절반 남짓·1/3로 좁혀지는 만큼만 오른다. 그래서 낮은 아이는 +만큼 다 오르고, 이미 높은 아이는 조금만 오른다
-  P._perkAdd = {}; for (const [k, v] of Object.entries(o.aptBonus || {})) if (k in P.apt) { const b = P.apt[k], want = aptTop(b) * (v >= 20 ? 0.35 : v >= 10 ? 0.55 : 0.75); let t = b; while (t < b + v && aptTop(t) > want) t++; P.apt[k] = t; P._perkAdd[k] = t - b; }
+  P._perkAdd = {}; for (const [k, v0] of Object.entries(o.aptBonus || {})) if (k in P.apt) { const v = Math.round(v0 / 2), b = P.apt[k], want = aptTop(b) * (v0 >= 20 ? 0.55 : v0 >= 10 ? 0.7 : 0.85); /* 2026-12-07: 특전은 절반만, 몫도 덜 좁힌다 */ let t = b; while (t < b + v && aptTop(t) > want) t++; P.apt[k] = t; P._perkAdd[k] = t - b; }
   if ((o.childCare | 0) >= 3) P.apt.근골 = Math.min(100, P.apt.근골 + 3); // 어미의 정성 (상): 잘 먹이고 잘 재워 키운다
   // 고른 자질은 한 번 더 굴려 높은 쪽을 쓴다
   if (o.aptFavor === 'lowest') o.aptFavor = ['근골', '오성', '심성', '기연', '풍모'].sort((a, b) => P.apt[a] - P.apt[b])[0];
@@ -1433,6 +1435,7 @@ function* birth(P) {
   fixTraitClash(P, (o.custom && o.custom.traits) || []);
   for (const st of fxAll(P, 'stat')) for (const [k, v] of Object.entries(st)) if (k in P.apt) P.apt[k] = Math.max(15, P.apt[k] + v);
   perkCap(P);
+  P.aptBorn = Object.assign({}, P.apt); // 타고난 자질(aptRoom의 바닥)
   for (const b of Object.values(BRANCH)) for (const [s] of b) P.st[s] = 0;
   P.flags.reroll = fxAll(P, 'luck').reduce((a, v) => a + (v.reroll || 0), 0);
   P.align = (og.align || 0) + fxAll(P, 'align').reduce((a, v) => a + v * 10, 0);
@@ -1595,6 +1598,7 @@ function storyText(P, text) {
 function birthFx(P, fx = {}) {
   for (const [k, v] of Object.entries(fx.apt || {})) P.apt[k] = clamp((P.apt[k] || 50) + v, 5, 150);
   perkCap(P);
+  P.aptBorn = Object.assign({}, P.apt); // 타고난 자질(aptRoom의 바닥)
   if (fx.wealth) P.wealth *= fx.wealth;
   P.sagaWeights = P.sagaWeights || {};
   for (const [k, v] of Object.entries(fx.saga || {})) P.sagaWeights[k] = (P.sagaWeights[k] || 1) * v;
@@ -1635,7 +1639,7 @@ LIFE.aptGrade = function (P) {
 // 자질은 등급 대신 "몇 사람 중 하나"로 보인다(3d6×5 분포에서 그 값 이상이 나올 몫). 90을 넘으면 10마다 열 배씩 드물다
 const D3 = (() => { const c = Array(19).fill(0); for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let d = 1; d <= 6; d++) c[a + b + d]++; return c.map(x => x / 216); })();
 // 특전 몫이 천품을 만들었으면 그 몫 안에서만 깎는다. 특전 없이도 천품인 타고남은 그대로 둔다
-function perkCap(P) { for (const [k, add] of Object.entries(P._perkAdd || {})) { const floor = P.apt[k] - add; while (P.apt[k] > floor && aptTop(P.apt[k]) < 0.001) P.apt[k]--; } }
+function perkCap(P) { for (const [k, add] of Object.entries(P._perkAdd || {})) { const floor = P.apt[k] - add; while (P.apt[k] > floor && aptTop(P.apt[k]) < 0.02) P.apt[k]--; } } // 특전 몫으로는 상중(약 2%)을 넘지 않는다
 function aptTop(v) { // v 이상이 나올 몫(0~1)
   if (v > 90) return D3[18] * Math.pow(0.1, (v - 90) / 10);
   const sNeed = Math.ceil(v / 5); let q = 0; for (let s = Math.max(3, sNeed); s <= 18; s++) q += D3[s]; return Math.min(1, q);
@@ -1698,9 +1702,9 @@ LIFE.traitProse = function (t, P) {
 LIFE.aptView = function (P) {
   const W = G.APT_WORD; if (!W) return [];
   return ['근골', '오성', '심성', '풍모'].map(k => {
-    const v = P.apt[k] ?? 50, q = aptTop(v), pct = 1 - q; let i = q < 0.005 ? 0 : q < 0.03 ? 1 : q < 0.1 ? 2 : q < 0.3 ? 3 : q < 0.6 ? 4 : q < 0.82 ? 5 : q < 0.93 ? 6 : q < 0.985 ? 7 : 8;
-    if (k === '풍모') { const lo = v >= 72 ? 0 : v <= 37 ? 6 : 3; i = clamp(i, lo, lo + 2); } // 초상의 세 단계(상 72 이상·하 37 이하)와 말을 맞춘다
-    return { k, word: W[k][i], rare: rareText(q), fill: pct, cls: i === 0 ? 'top' : i <= 2 ? 'hi' : i >= 8 ? 'bot' : i >= 6 ? 'lo' : 'mid' };
+    // 13단계(data/traits_more.js APT_GRADE): 값으로 등급을 고른다
+    const v = P.apt[k] ?? 50, q = aptTop(v), pct = 1 - q, T = G.APT_GRADE, i = Math.max(0, T.findIndex(x => v >= x[0]));
+    return { k, word: W[k][i] || W[k][W[k].length - 1], grade: T[i][1], rare: rareText(q), fill: pct, cls: i <= 2 ? 'top' : i <= 5 ? 'hi' : i >= 11 ? 'bot' : i >= 9 ? 'lo' : 'mid' };
   });
 };
 // 근섬유: 속근(빠르고 쉬 지친다)과 지근(느리지만 오래 버틴다)의 비율. 순발·지속의 한계를 가른다
@@ -3878,7 +3882,15 @@ function rebornBody(P, n, look) {
 //  심성: 깨달음이 오고 경지가 오를 때 마음이 다져진다
 //  기연: 남을 살린 음덕이 쌓이면 하늘이 한 번 더 돌아본다
 const APT_CAP = 100;
-function aptUp(P, k, v) { if (!(k in P.apt) || v <= 0) return 0; const b = P.apt[k]; if (b >= APT_CAP) return 0; P.apt[k] = Math.min(APT_CAP, b + v); (P.aptGain = P.aptGain || {})[k] = ((P.aptGain || {})[k] || 0) + P.apt[k] - b; return P.apt[k] - b; }
+// 자질이 자라는 몫(2026-12-07 사용자: 어리고 경지 낮고 경험·깨달음이 없는데 쉽게 오른다). 타고난 값에서 나이·경지·실전·깨달음이 허락한 만큼만 오른다.
+// 근골은 몸이 자라는 열여덟까지와 경지·실전, 오성은 깨달음, 심성은 깨달음·경지·실전, 기연·풍모는 조금. 높은 자질일수록 더 더디다(상중 이상 절반, 절품 이상 다시 절반)
+function aptRoom(P, k) {
+  const born = (P.aptBorn || {})[k] ?? P.apt[k], r = P.realm || 0, e = P.enl || 0, x = Math.min(1000, P.real || 0), ag = Math.min(18, P.age || 0);
+  const allow = k === '근골' ? ag / 6 + r * 1.5 + x / 400 : k === '오성' ? e * 2 + r * 0.5 + x / 600 : k === '심성' ? e + r + x / 500 : k === '기연' ? 6 : k === '풍모' ? 4 : 5;
+  return born + allow - P.apt[k];
+}
+LIFE.aptRoom = aptRoom;
+function aptUp(P, k, v) { if (!(k in P.apt) || v <= 0) return 0; const b = P.apt[k]; if (b >= APT_CAP) return 0; v = Math.min(v * (b >= 90 ? 0.25 : b >= 74 ? 0.5 : 1), aptRoom(P, k)); if (v <= 0.05) return 0; P.apt[k] = Math.round(Math.min(APT_CAP, b + v) * 10) / 10; (P.aptGain = P.aptGain || {})[k] = ((P.aptGain || {})[k] || 0) + P.apt[k] - b; return P.apt[k] - b; }
 LIFE.aptUp = aptUp;
 function realmApt(P) {
   const key = 'aptR' + P.realm; if (P.flags[key]) return; P.flags[key] = true;
@@ -7922,7 +7934,7 @@ LIFE.legendOf = function (P) {
 
 // ---------- 내보내기 ----------
 LIFE.REALMS = REALMS; LIFE.GRADES = GRADES; LIFE.ENL = ENL; LIFE.STAGES = STAGES; LIFE.BRANCH = BRANCH;
-LIFE.s12 = s12; LIFE.sungCap = sungCap; LIFE.mainArt = mainArt; LIFE.heartArt = heartArt; LIFE.baseOf = baseOf; LIFE.branchBase = branchBase; LIFE.statCap = statCap;
+LIFE.BASEV = BASEV; LIFE.MULT = MULT; LIFE.s12 = s12; LIFE.sungCap = sungCap; LIFE.mainArt = mainArt; LIFE.heartArt = heartArt; LIFE.baseOf = baseOf; LIFE.branchBase = branchBase; LIFE.statCap = statCap;
 LIFE.effQi = effQi; LIFE.careerDef = careerDef; LIFE.facDef = facDef; LIFE.atText = atText; LIFE.stageOf = stageOf; LIFE.perceive = perceive;
 LIFE.init = function () {
   if (LIFE.ready) return;
