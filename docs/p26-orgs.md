@@ -1,43 +1,42 @@
 # 26단계 — 세력의 체제, 문파 생활, 연애·혼인·집안, 누가 누구인지
 
-Agent-facing. Records what was built, where it lives, and how to measure it.
+agent용 문서. 무엇을 만들었고 어디에 있고 어떻게 재는지 적는다. 2026-12-06에 영어로 적혀 있던 것을 한국어로 옮기고 코드와 대조했다(대조 결과: 모두 구현됨, 달라진 곳은 「바뀜:」). 짝 코드: `data/orgforms.js`, `engine/orgs.js`(`LIFE.ORG`), `engine/romance.js`(`LIFE.LOVE`), `engine/marry.js`(`LIFE.HOUSE`). 인연 명부·제자 단계 같은 인연 쪽 설계는 `docs/p26-bonds.md`(설계 초안, 따로 담당)에 있다.
 
-## 0. User requests (2026-12-03 ~ 12-04)
+## 0. 사용자 요구 (2026-12-03 ~ 12-04)
 
-| # | Request (summary) | Where it is handled |
+| # | 요구(요약) | 다룬 곳 |
 |---|---|---|
-| U1 | Deepen the bond systems: occupation, sect management, sect life, marriage, clans, disciples. In events, the player cannot tell who is who. | §1–§5, §7 |
-| U2 | Sect life should be structured, including standing. Design the forms first (great sect, small sect, unorthodox sect, …). Apply them to founding a force. Other factions' structures must also be selectable. | §1, §2 |
-| U3 | Bug: a third-generation disciple becomes an elder's last disciple too easily. | §2.4 |
-| U4 | Purpose institutions and their heads (각주, 방주, 검주, …). | §1 |
-| U5 | Sect income sources. Events from training through to exchanges between factions. | §1, §2.3 |
-| U6 | Too many trivial things escalate to extremes. | §6 |
-| U7 | Add romance, lovers, affairs and children, not only marriage. | §3 |
-| U8 | Siblings sometimes seem not to live together at the start. | §5.3 |
-| U9 | Initial bonds reveal too much. Relatives such as the maternal grandfather should be learned through parents or visits. | §5.1, §5.2 |
-| U10 | Add 데릴사위 (live-in son-in-law) and forced marriage. | §4 |
-| U11 | Depth is too shallow overall: content, more events, traits (e.g. "something to protect"), choices. | §4, §4.6 |
+| U1 | 인연 체계를 깊게: 직업, 문파 운영, 문파 생활, 혼인, 세가, 제자. 사건에서 누가 누구인지 모르겠다. | 1~5장, 7장 |
+| U2 | 문파 생활에 평판까지 짜임새를. 형태(대문파·중소 문파·사파 문파…)를 먼저 짠다. 세력 창설에도 쓴다. 남의 세력 체제도 고를 수 있어야 한다. | 1장, 2장 |
+| U3 | 버그: 삼대제자가 장로의 마지막 제자가 되는 일이 너무 쉽다. | 2-4 |
+| U4 | 목적이 있는 기관과 그 수장(각주·방주·검주…). | 1장 |
+| U5 | 문파의 돈벌이. 수련부터 세력 사이 교류까지 사건. | 1장, 2-3 |
+| U6 | 사소한 일이 너무 자주 극단으로 간다. | 6장 |
+| U7 | 혼인만이 아니라 연애·정인·바람·자식. | 3장 |
+| U8 | 처음부터 형제가 따로 사는 것처럼 보인다. | 5-3 |
+| U9 | 처음 인연을 너무 많이 드러낸다. 외할아버지 같은 친척은 부모 이야기나 방문으로 알게. | 5-1, 5-2 |
+| U10 | 데릴사위와 강제 혼인. | 4장 |
+| U11 | 전체적으로 깊이가 얕다: 내용, 사건, 특성(「지킬 것이 있는 몸」 등), 선택지. | 4장, 4-6 |
 
-## 1. Forms (`data/orgforms.js`)
+## 1. 체제 (`data/orgforms.js`)
 
-`G.ORG_FORMS` defines 13 forms: great, mid, evil, clanJ, clanS, demon, bandit, beggar, escort, info, shadow, guard, league.
+`G.ORG_FORMS`에 체제 13종: great, mid, evil, clanJ, clanS, demon, bandit, beggar, escort, info, shadow, guard, league.
 
-Each form has these fields:
-- `n` — name.
-- `d` — one-line description.
-- `promo` — how people rise: 시험, 도전, 지명 or 공적.
-- `st` — standing: its name, five words, what raises it, what lowers it.
-- `inst` — institutions: id, name, head title, kind, what it does, required rank.
-- `income` — income keys into `G.ORG_INCOME` (22 types).
-- `exch` — exchange keys into `G.ORG_EXCH` (8 types: spar, envoy, pillTrade, guest, alliance, marriage, turf, tribute).
+체제마다 칸:
+- `n` 이름, `d` 한 줄 설명.
+- `promo` 오르는 법: 시험·도전·지명·공적.
+- `st` 평판: 이름, 다섯 단계 말, 올리는 것, 깎는 것.
+- `inst` 기관: id, 이름, 수장 칭호, 종류, 하는 일, 필요 직위.
+- `income` 돈벌이 키(`G.ORG_INCOME` 22종).
+- `exch` 교류 키(`G.ORG_EXCH` 8종: 비무, 사신, 영약 거래, 객, 동맹, 혼인, 영역, 공물).
 
-Institution kinds the engine reads: lib, law, train, arms, pill, out, money, elder, guard, intel, faith. An `arms` institution takes its name from the faction's main weapon (`{병}각` / `{병}주`, for example 검각 / 검주). In a Buddhist sect, train maps to 나한당.
+엔진이 읽는 기관 종류: lib, law, train, arms, pill, out, money, elder, guard, intel, faith. `arms` 기관은 세력의 주 병기에서 이름을 딴다(`{병}각`·`{병}주`, 예: 검각·검주). 불가 문파에서 train은 나한당이 된다.
 
-Other pieces:
-- `G.orgFormOf(f)` maps a faction to a form by `lad`, `t` and `prestige`. `f.form` overrides it.
-- `G.ORG_FOUND` lists the forms each founding kind may take: 문파 → mid / great / evil; 방회 → evil / beggar / info; 산채 → bandit; 상단 → escort / clanJ; 교단 → demon.
+그 밖:
+- `G.orgFormOf(f)`가 `lad`·`t`·`prestige`로 세력을 체제에 잇는다. `f.form`이 있으면 그것을 쓴다.
+- `G.ORG_FOUND`는 창설 종류마다 고를 수 있는 체제다: 문파 → mid·great·evil, 방회 → evil·beggar·info, 산채 → bandit, 상단 → escort·clanJ, 교단 → demon.
 
-Summary (form · promotion · standing · institutions):
+요약(체제 · 오르는 법 · 평판 · 기관):
 - 대문파 · 시험 · 문중 평판 · 장경각, 계율원, 전공원, {병}각, 약당, 외당, 재무전, 장로원
 - 중소 문파 · 시험 · 문중 평판 · 서각, 연무청, 약방, 외원
 - 사파 문파 · 도전 · 무리 안의 체면 · 형당, 혈전대, 외당, 비고, 독방
@@ -47,210 +46,213 @@ Summary (form · promotion · standing · institutions):
 - 산채·수로채 · 도전 · 무리 안의 체면 · 행동대, 망루, 장물 창고, 군사막
 - 개방 · 공적 · 방 안의 신망 · 분타, 집법, 전공, 협행대
 - 표국 · 공적 · 표국 안의 신용 · 표행대, 장방, 마방, 연무장
-- 정보 단체 / 살수 조직 / 관부 / 무림맹 · all 공적
+- 정보 단체·살수 조직·관부·무림맹 · 모두 공적
 
-## 2. Sect life (`engine/orgs.js`, `LIFE.ORG`)
+## 2. 문파 생활 (`engine/orgs.js`, `LIFE.ORG`)
 
-### 2.1 Institution heads
+### 2-1. 기관 수장
 
-- `ORG.head(P, f, x)` creates a named head for each institution. It stores the head in `P.orgCast[fid].heads`, so the same person stays in the seat.
-- If the player already knows someone from that faction who fits the seat, that person takes it.
-- Heads retire at 72. When the seat changes, the change is announced to members.
-- `touch()` introduces the faction and meets the head as `윗사람`.
+- `ORG.head(P, f, x)`가 기관마다 이름 있는 수장을 만든다. `P.orgCast[fid].heads`에 남겨 같은 사람이 그 자리에 있다.
+- 그 세력에 그 자리에 맞는 아는 사람이 있으면 그 사람이 앉는다.
+- 수장은 72세부터 물러난다(바뀜: 72세 넘으면 해마다 20%, `engine/orgs.js`). 자리가 바뀌면 소속원에게 알린다.
+- `touch()`가 세력을 소개하고 수장을 「윗사람」으로 만나게 한다.
 
-### 2.2 Standing
+### 2-2. 평판
 
-- Stored in `P.member.st` (0–100, default 30). Change it with `ORG.st(P, d, why)`. `ORG.stWord` gives the word for the current value.
-- Promotion gate in `promote()` (life.js): `ORG.promoteOk(P, next, len)` requires `st >= 10 + 60·next/(len−1)`. A forced promotion skips the gate.
-- Promotion check bonus: `ORG.promoteBonus` = `(st − 40) / 4`.
+- `P.member.st`(0~100, 기본 30). `ORG.st(P, d, why)`로 바꾼다. `ORG.stWord`가 지금 값의 말을 준다.
+- 승진 관문(`engine/life.js` `promote()`): `ORG.promoteOk(P, next, len)`은 `st >= 10 + 60·next/(len−1)`을 요구한다. 강제 승진은 건너뛴다.
+- 승진 판정 가산: `ORG.promoteBonus` = `(st − 40) / 4`.
 
-### 2.3 Yearly flow (`ORG.year`, January hook in life.js after `SECT.year`)
+### 2-3. 한 해의 흐름 (`ORG.year`, life.js 1월 훅에서 `SECT.year` 다음)
 
-1. Retire old heads.
-2. If the player has no institution, they choose one (`pickInst`). The list shows each head's name. Under age 14 the institution is assigned automatically.
-3. At rank ≥ ceil(len·0.55), the player becomes head of their institution. `rankName` then shows `기관 수장`.
-4. After 5 years the player may transfer.
-5. One event per year, rolled in this order:
-   - 15%: seat event. A 도전 form gives a duel; a 지명 form gives an appointment by the head.
-   - 20%: exchange event. A guest from a nearby faction comes; spar uses `fight` with spar rules.
-   - 25%: income event. The moral income types are farm, protection, usury, toll, tribute, plunder and offering; every other type uses a generic income event.
-   - Otherwise: an event for the institution's kind.
+1. 늙은 수장을 물린다.
+2. 내 기관이 없으면 하나 고른다(`pickInst`). 목록에 수장 이름이 보인다. 14세 아래는 저절로 정한다.
+3. 직위가 ceil(len·0.55) 이상이면 내 기관의 수장이 된다. `rankName`에 「기관 수장」이 보인다.
+4. 다섯 해 뒤 옮길 수 있다(바뀜: 옮김은 25%).
+5. 해마다 사건 하나를 이 순서로 굴린다:
+   - 15%: 자리 사건. 도전 체제면 결투, 지명 체제면 수장의 지명.
+   - 20%: 교류 사건. 이웃 세력의 손님이 온다. 비무는 `fight`를 비무 규칙으로 쓴다.
+   - 25%: 돈벌이 사건. 도덕이 걸린 돈벌이(농지·보호비·고리대·통행세·공물·약탈·헌금)는 따로, 나머지는 공용 돈벌이 사건.
+   - 그 밖: 기관 종류의 사건.
 
-### 2.4 Founding and the elder heir
+### 2-4. 창설과 장로의 후인
 
-- **Founding (`ORG.pickForm`):** offers the base forms for the founding kind. It also offers "○○의 체제를 본뜬다" for each known faction whose form fits that kind. This covers "other factions' structures selectable" (U2). The result is stored in `P.force.form` / `P.force.model`.
-- **Own-sect hall names:** `ORG.hallText` renames sect.js halls (집법당, 전공당, 약당, 외당, 장경각) to the chosen form's institutions.
-- **장로의 후인 (U3):**
-  - Requires standing ≥ 55 on top of the old conditions.
-  - The elder is now someone the player already knows. Candidates are a same-faction bond aged 55 or more, above the player's realm, whose role or title contains 장로, 각주, 원주, 당주, 전주 or 수좌. If there is none, the head of the faction's elder or lib institution is used. A random elder is the last fallback.
-  - The text says why the elder noticed the player, using the elder's last log entry.
-  - The elder's bond adds bond/5 to the check.
+- **창설(`ORG.pickForm`)**: 창설 종류의 기본 체제를 보여 주고, 아는 세력 가운데 그 종류에 맞는 체제마다 「○○의 체제를 본뜬다」를 더한다(U2 「남의 세력 체제도 고를 수 있다」). 결과는 `P.force.form`·`P.force.model`.
+- **내 문파의 당 이름**: `ORG.hallText`가 sect.js의 다섯 당(집법당, 전공당, 약당, 외당, 장경각)을 고른 체제의 기관 이름으로 바꾼다.
+- **장로의 후인(U3)**:
+  - 옛 조건에 더해 평판 55 이상.
+  - 장로는 이미 아는 사람이다. 후보: 같은 세력 인연 가운데 55세 이상, 내 경지보다 높고, 역할·칭호에 장로·각주·원주·당주·전주·수좌가 든 사람. 없으면 그 세력의 elder·lib 기관 수장, 그것도 없으면 아무 장로.
+  - 장로가 왜 나를 눈여겨봤는지 그 장로의 마지막 기록으로 말한다.
+  - 장로의 호감/5가 판정에 더해진다.
 
-## 3. Romance and children (`engine/romance.js`, `LIFE.LOVE`)
+## 3. 연애와 자식 (`engine/romance.js`, `LIFE.LOVE`)
 
-- **Event sets by situation:**
-  - CRUSH (마음에 둔 사람): 같은 길, 감싸 주기, 선물.
-  - LOVER (정인): 연적, 집안의 반대, 밀회, 정표.
-  - MARRIED: 처가의 부탁, 오래 비운 집, 부부 싸움.
-- **Affairs:**
-  - `temptation()`: an old ex or a new person. The yearly chance is ×2.5 with 정 없는 혼인, and ×0.6 with 지킬 것이 있는 몸 when the spouse's bond is ≥ 40.
-  - `found()`: 30% yearly discovery. `doubt()`: suspecting the spouse. No killing; it ends in words, tears or separation.
-- **Children:** stages 돌잡이 (1), 열병 (2–6), 반항 (13–16), 자식의 정인 (17–28), then grandchildren (`손주`).
-- **Match offers:** an exchange with a clan can leave `P.matchOffer`, which becomes a 혼담 ask.
-- **Guards against bigamy:** `wed()` refuses while a living spouse exists, and refuses kin. A second 배우자 relation while a spouse is alive is turned into 정인.
+- **처지별 사건 묶음**:
+  - 마음에 둔 사람(CRUSH): 같은 길, 감싸 주기, 선물.
+  - 정인(LOVER): 연적, 집안의 반대, 밀회, 정표.
+  - 혼인한 몸(MARRIED): 처가의 부탁, 오래 비운 집, 부부 싸움.
+- **바람**:
+  - `temptation()`: 옛 정인 또는 새 사람. 해마다 확률(기본 8%)이 정 없는 혼인이면 ×2.5, 배우자 호감 40 이상에 「지킬 것이 있는 몸」이면 ×0.6.
+  - `found()`: 해마다 30% 들킴. `doubt()`: 배우자를 의심. 죽이지 않는다. 말·눈물·헤어짐으로 끝난다.
+- **자식**: 돌잡이(1세), 열병(2~6), 반항(13~16), 자식의 정인(17~28), 그 뒤 손주.
+- **혼담 제의**: 세가와의 교류가 `P.matchOffer`를 남기면 혼담 물음이 된다.
+- **중혼 막기**: `wed()`는 살아 있는 배우자가 있거나 친족이면 거절한다. 배우자가 살아 있는데 둘째 「배우자」 관계가 생기면 「정인」으로 바꾼다.
 
-## 4. Household (`engine/marry.js`, `LIFE.HOUSE`)
+## 4. 집안 (`engine/marry.js`, `LIFE.HOUSE`)
 
-State lives in `P.hh`. `P.house` is the older inheritance-wealth object; do not reuse it. `H.year` is the January hook, run after `LOVE.year`.
+상태는 `P.hh`에 둔다. `P.house`는 예전부터 있던 가산 객체라 다시 쓰지 않는다. `H.year`는 1월 훅으로 `LOVE.year` 다음에 돈다.
 
-### 4.1 Traits from relationships
+### 4-1. 관계에서 오는 특성
 
-These are pushed into `TRAITS_LIFE`. `upkeep()` adds and removes them every year.
+`TRAITS_LIFE`에 넣고, `upkeep()`이 해마다 붙이고 뗀다.
 
-| Trait | Effect | Gained | Lost |
+| 특성 | 효과 | 얻는 때 | 잃는 때 |
 |---|---|---|---|
-| 지킬 것이 있는 몸 | 지킨다 / 막아선 / 식구 checks +15, 피신 +10, 결단 +5; see §4.6 | living spouse or child under 15 | neither remains |
-| 데릴사위 | 처가 +10, 장사 +5 | entered the wife's house | left it or inherited |
-| 정 없는 혼인 | 결단 −5; temptation ×2.5 | forced or arranged marriage (always if a lover was given up, otherwise 50%) | spouse bond reaches 50 |
-| 집안의 기둥 | 생업 +10, 흥정 +5, 결단 +5 | father dies while the player is 15+ and the mother or a younger sibling remains | — |
-| 효성 | 설득 +5, bond start +3 | a parent dies within 4 years of being nursed (`careY`) | — |
-| 불효의 한 | 결단 +5, 수련 ×0.97 | a parent dies within 3 years of being left while sick (`leftY`) | — |
-| 집안을 이은 사위 | 처가 +15, 생업 +10 | inherited the wife's house | — |
+| 지킬 것이 있는 몸 | 지킨다·막아선·식구 판정 +15, 피신 +10, 결단 +5; 4-6 | 살아 있는 배우자나 15세 아래 자식 | 둘 다 없을 때 |
+| 데릴사위 | 처가 +10, 장사 +5 | 아내 집에 들어감 | 나오거나 물려받음 |
+| 정 없는 혼인 | 결단 −5, 바람 ×2.5 | 강제·중매 혼인(정인을 포기했으면 늘, 아니면 50%) | 배우자 호감 50 |
+| 집안의 기둥 | 생업 +10, 흥정 +5, 결단 +5 | 15세 넘어 아버지가 죽고 어머니나 동생이 남음 | — |
+| 효성 | 설득 +5, 인연 시작 호감 +3 | 간호한 부모가 4년 안에 죽음(`careY`) | — |
+| 불효의 한 | 결단 +5, 수련 ×0.97 | 앓는 부모를 두고 간 지 3년 안에 죽음(`leftY`) | — |
+| 집안을 이은 사위 | 처가 +15, 생업 +10 | 아내 집을 물려받음 | — |
 
-### 4.2 데릴사위
+### 4-2. 데릴사위
 
-**Male player.** Conditions: unmarried, age 18–32, poor or little known. 5% per year, once per life.
-- The offer comes from a household with no son: a clan branch, or a rich house with a stated trade.
-- Options:
-  - Accept: the first son takes the house's surname. Wealth +3. The player's father's bond −10.
-  - Ask that the first son keep the player's surname: 언변 check. Pass: married without that clause. Fail: the match ends.
-  - Refuse.
-- State `P.hh.ux = { sur, house, fa, face, clause, sonDone }`. `face` is the house's regard for the player, 0–100.
+**남자 주인공.** 조건: 미혼, 18~32세, 가난하거나 이름이 없음. 해마다 5%, 한 생에 한 번.
+- 아들 없는 집(세가 방계나 업이 있는 부잣집)에서 청한다.
+- 선택:
+  - 받는다: 첫아들은 그 집 성을 따른다. 재산 +3. 내 아버지 호감 −10.
+  - 첫아들은 내 성을 따르게 해 달라: 언변 판정. 이기면 그 조건 없이 혼인, 지면 혼사가 깨진다.
+  - 거절한다.
+- 상태 `P.hh.ux = { sur, house, fa, face, clause, sonDone }`. `face`는 처가가 나를 보는 눈(0~100).
 
-**Yearly while living with the wife's family (`uxYear`):**
-- **아이의 성:** when the first son is born and the clause holds.
-  - Keep the promise: the son is renamed to the house surname. face +15.
-  - Insist on the player's own surname: face −20 and the father-in-law's bond −25.
-  - `H.kidSurname` hooks the child-birth line in life.js.
-- **장인의 임종:** the father-in-law is 70+, or 10 years have passed (30% per year).
-  - face ≥ 60: the player inherits.
-  - Otherwise a clan rival disputes it. Options: withdraw with the wife's share, argue (언변 with a face bonus), or leave it to the wife (outcome depends on her bond).
-- **처가의 눈칫밥** (years 1–4): laugh it off, answer with skill (무공 or 생업), or retort (the in-law keeps a grudge).
-- **장인의 시험:** settle it honestly (지략), squeeze extra for the house (align −5), or settle leniently (align +4).
-- **처가를 나올까** (face < 20 and 3+ years): leave with the wife if her bond ≥ 45.
+**처가에 사는 동안 해마다(`uxYear`)**:
+- **아이의 성**: 첫아들이 태어났고 조건이 살아 있을 때.
+  - 약속을 지킨다: 아들 이름을 처가 성으로. face +15.
+  - 내 성을 고집한다: face −20, 장인 호감 −25.
+  - `H.kidSurname`이 life.js의 아이 출생 줄에 걸린다.
+- **장인의 임종**: 장인이 70세 넘었거나 10년이 지남(해마다 30%).
+  - face 60 이상: 물려받는다.
+  - 아니면 집안 맞수가 다툰다. 선택: 아내 몫을 들고 물러난다 / 따진다(언변, face 가산) / 아내에게 맡긴다(아내 호감에 따라).
+- **처가의 눈칫밥**(1~4년째): 웃어넘긴다 / 솜씨(무공·생업)로 답한다 / 맞받아친다(처가 사람이 앙금을 품음).
+- **장인의 시험**: 바르게 처리(지략) / 집안을 위해 더 짜낸다(성향 −5) / 너그럽게(성향 +4).
+- **처가를 나올까**(face 20 아래, 3년 이상): 아내 호감 45 이상이면 함께 나온다.
 
-**Female player whose family has no son** (`inMateAsk`; age 16–24, father alive, 8% per year):
-- The father brings in a live-in husband.
-- Options: obey (may give 정 없는 혼인), ask to bring in the player's lover instead (의지 check), or refuse.
-- Afterwards `P.hh.inMate = true`, so children take the player's surname.
+**아들 없는 집의 여자 주인공**(`inMateAsk`, 16~24세, 아버지 생존, 해마다 8%):
+- 아버지가 데릴사위를 들인다.
+- 선택: 따른다(정 없는 혼인이 될 수 있음) / 내 정인을 들이자고 청한다(의지 판정) / 거절한다.
+- 그 뒤 `P.hh.inMate = true`라 자식이 내 성을 따른다.
 
-### 4.3 Forced marriage
+### 4-3. 강제 혼인
 
-Every arranged match has a stated cause.
+중매 혼인에는 모두 까닭이 적힌다.
 
-- **정혼** (parents alive, age 15–20, 7% per year, once). Cause is one of: a life debt to a friend, a promise between grandfathers, or a family debt.
-  - Options: obey; ask for one year (the betrothed visits meanwhile and their bond rises); confess a lover (의지, +10 difficulty for a life debt); run away (with the lover, a wedding without blessing).
-  - A failed confession or the one-year delay sets `betroth.until`. The next year brings **정혼의 결판**, where a failed confession means eloping.
-  - Eloping: parents' bond −25 and the player moves away. 3+ years later comes **고향에서 온 기별** (a parent is sick): go and kneel (reconcile), send a letter, or stay away (sets `leftY`).
-- **빚 문서** (house wealth level 0; the player is a woman aged 15–22 or has a sister of that age; 6% per year, once). A local landlord wants her as a concubine in place of the debt.
-  - Options: pay 8 냥 now or within a year; negotiate (언변, 2 years); fight the landlord's men (realm ≥ 2); accept.
-  - When the deadline passes, `debtDue` checks the money.
-  - Winning the fight sets `P.flags.lordFoe`. The next year brings **토호의 앙갚음**: the landlord has the magistrate jail a family member. Options: confess and expose him (언변), bribe, or settle it at night (realm ≥ 3).
-- **사문이 정한 혼인** (member with rank ≥ 1, age 18–35, 5% per year, once). The partner comes from a nearby clan or orthodox faction.
-  - Obey: standing +10, reputation with the partner faction +15.
-  - Confess a lover: exempt if standing ≥ 60 or a 언변 check passes; otherwise standing −8.
-  - Refuse: standing −12.
-- **탐내는 자** (has a lover, little fame, 5% per year, once). The magistrate's son, a landlord's son, or a powerful family's nephew wants the lover.
-  - Options: marry quickly (his grudge sets `lordFoe`); confront him (위협 or 언변); leave town together; give the lover up (gives 그리움).
+- **정혼**(부모 생존, 15~20세, 해마다 7%, 한 번). 까닭: 벗에게 진 목숨 빚, 할아버지들의 약속, 집안의 빚.
+  - 선택: 따른다 / 한 해만 미뤄 달라(그동안 정혼자가 찾아와 호감이 오른다) / 정인을 털어놓는다(의지, 목숨 빚이면 난도 +10) / 달아난다(정인과, 축복 없는 혼례).
+  - 털어놓기에 지거나 한 해 미루면 `betroth.until`. 이듬해 **정혼의 결판**, 털어놓기에 졌으면 달아남.
+  - 달아나면 부모 호감 −25, 다른 곳으로 옮긴다. 3년 넘게 지나 **고향에서 온 기별**(부모가 앓음): 가서 무릎 꿇는다(화해) / 서신을 보낸다 / 가지 않는다(`leftY`).
+- **빚 문서**(집 재산 단계 0, 주인공이 15~22세 여자이거나 그 나이 누이가 있음, 해마다 6%, 한 번). 고을 토호가 빚 대신 첩으로 달라 한다.
+  - 선택: 8냥을 지금 또는 한 해 안에 갚는다 / 흥정(언변, 2년) / 토호의 사람들과 싸운다(경지 2 이상) / 받아들인다.
+  - 기한이 지나면 `debtDue`가 돈을 본다.
+  - 싸워 이기면 `P.flags.lordFoe`. 이듬해 **토호의 앙갚음**: 토호가 현령을 시켜 식구를 가둔다. 선택: 고발해 드러낸다(언변) / 뇌물 / 밤에 끝낸다(경지 3 이상).
+- **사문이 정한 혼인**(직위 1 이상 소속원, 18~35세, 해마다 5%, 한 번). 상대는 가까운 세가·정파.
+  - 따른다: 평판 +10, 상대 세력 평판 +15.
+  - 정인을 털어놓는다: 평판 60 이상이거나 언변 판정을 넘으면 면제, 아니면 평판 −8.
+  - 거절한다: 평판 −12.
+- **탐내는 자**(정인이 있고 이름이 없음, 해마다 5%, 한 번). 현령의 아들, 토호의 아들, 세도가의 조카가 정인을 탐한다.
+  - 선택: 서둘러 혼인(그의 원한 → `lordFoe`) / 맞선다(위협·언변) / 함께 고을을 뜬다 / 정인을 포기한다(「그리움」).
 
-**Blocked cases:** no new match offers to a married player, a Buddhist monk, or a member of a sect whose rules include 혼인 금지 (except 객경).
+참고(2026-12-06 대조): 위 확률들은 `engine/marry.js:430-435`에서 같은 난수 하나를 차례로 비교한다. 앞 조건이 맞으면 뒤 사건의 실제 확률은 적힌 값보다 낮다.
 
-### 4.4 A marriage begun without love (`spouse.forced`)
+**막는 경우**: 혼인한 사람, 출가한 승려, 계율에 혼인 금지가 있는 문파 소속(객경 제외)에게는 새 혼담이 없다.
 
-- **First child:** the spouse's bond +12, and the line "처음으로 나를 보고 웃었다".
-- **각방:** open up (풍모), keep the line, or stay out (affair risk).
-- **상대의 옛사람:** ignore it; talk it through (언변, bond +16); let them go (the marriage ends amicably, rel `옛 배우자`).
-- **끝내 남남** (8+ years, bond < 20): separate, or stay together out of duty.
-- **When bond ≥ 50:** 정 없는 혼인 is removed and `forced` is cleared, with a closing line.
+### 4-4. 정 없이 시작한 혼인 (`spouse.forced`)
 
-### 4.5 Relatives and aging parents (`kinYear`)
+- **첫아이**: 배우자 호감 +12, 「처음으로 나를 보고 웃었다」.
+- **각방**: 마음을 연다(풍모) / 선을 지킨다 / 밖으로 돈다(바람 위험).
+- **상대의 옛사람**: 모른 척 / 터놓고 말한다(언변, 호감 +16) / 보내 준다(좋게 헤어짐, 관계 「옛 배우자」).
+- **끝내 남남**(8년 넘게, 호감 20 아래): 헤어진다 / 도리로 함께 산다.
+- **호감 50에 이르면**: 「정 없는 혼인」을 떼고 `forced`를 지운다. 맺음 한 줄.
 
-- **부고:** a relative aged 68+ dies with yearly chance (age − 62)·2%.
-  - If the player only heard of them, or is under 12, there is a news line only.
-  - Otherwise: go and mourn, send condolence money, or stay away.
-  - A paternal grandfather's death, while an elder uncle is alive, sets `estate`.
-- **할아버지가 남긴 땅:** take the father's side, calm the uncle (언변), or stay out.
-- **찾아온 친척** (age 22+, wealth ≥ 6, 12%): lend 4, give 1, or refuse. Three years after a loan, the relative repays with interest (60% if their bond ≥ 30), or never repays.
-- **앓는 부모** (parent aged 58+, player 18+, 15%):
-  - Nurse them: standing −3 for a member; sets `careY`; 40% the parent dies in the player's arms.
-  - Send medicine money.
-  - Cannot go: sets `leftY`; 35% the parent dies within three months.
+### 4-5. 친척과 늙은 부모 (`kinYear`)
 
-### 4.6 지킬 것이 있는 몸 in choices
+- **부고**: 68세 넘은 친척이 해마다 (나이 − 62)×2% 확률로 죽는다.
+  - 이름만 들었거나 12세 아래면 소식 한 줄.
+  - 아니면: 문상 간다 / 부의를 보낸다 / 가지 않는다.
+  - 큰아버지가 살아 있는데 친할아버지가 죽으면 `estate`.
+- **할아버지가 남긴 땅**: 아버지 편을 든다 / 큰아버지를 달랜다(언변) / 빠진다.
+- **찾아온 친척**(22세 이상, 재산 6 이상, 12%): 4를 빌려준다 / 1을 준다 / 거절. 빌려주고 3년 뒤 이자 붙여 갚거나(호감 30 이상이면 60%) 끝내 안 갚는다.
+- **앓는 부모**(58세 넘은 부모, 주인공 18세 이상, 15%):
+  - 간호한다: 소속원이면 평판 −3, `careY`. 40%로 부모가 품에서 숨을 거둔다.
+  - 약값을 보낸다.
+  - 갈 수 없다: `leftY`. 35%로 석 달 안에 부모가 죽는다.
+  - 28단계: 부모 연락이 `lost`면 이 소식이 오지 않는다.
 
-In `realmGap` (life.js), when the opponent is two realms or more above the player:
-- The text adds that the face of the person waiting at home comes to mind.
-- "고개를 숙인다" costs no fame, and the line says nobody mocks a family man for backing down.
-- "틈을 봐 달아난다" gets +10 on its 순발 check.
+### 4-6. 선택지 속 「지킬 것이 있는 몸」
 
-## 5. Gradual family reveal and who-is-who
+`realmGap`(life.js)에서 상대가 두 경지 넘게 위일 때:
+- 집에서 기다리는 사람의 얼굴이 떠오른다는 말이 붙는다.
+- 「고개를 숙인다」에 명성 손실이 없고, 처자식 있는 사람이 물러난다고 비웃는 사람은 없다는 줄이 붙는다.
+- 「틈을 봐 달아난다」의 순발 판정 +10.
 
-### 5.1 At birth
+## 5. 식구를 차츰 알게 되기, 누가 누구인지
 
-- The birth log prints only the parents' names (`birthFamily`).
-- Temper and likes come through the know level. For family, `LIFE.knowOf` uses `famKnow`, a floor by the player's age (3 → 2, 7 → 3, 12 → 4), and `famCap`, a ceiling (under 3 → 1, under 7 → 3, under 12 → 4).
-- The parent's story (`backstory`) is told in `parentTales` from age 6 (30% per year). It is copied to `par.past`, which feeds the 사연 row.
-- npcProse fixes:
-  - The grammar bug "푼고" is fixed.
-  - "하는 일" no longer shows 아버지 or 형제자매. Parents get the origin trade (`P.origin.n` without "의 집 / 의 자식"); adult siblings get "○○ 일을 거든다".
-  - A 경지 phrase ending in the role word becomes "사람".
+### 5-1. 태어날 때
 
-### 5.2 Relatives (`kinTales` in life.js)
+- 출생 기록에는 부모 이름만(`birthFamily`).
+- 성정·좋아하는 것은 아는 정도로 드러난다. 식구의 아는 정도(`LIFE.knowOf`)는 나이에 따른 바닥 `famKnow`(3세 → 2, 7세 → 3, 12세 → 4)와 천장 `famCap`(3세 아래 → 1, 7세 아래 → 3, 12세 아래 → 4)을 쓴다.
+- 부모의 사연(`backstory`)은 6세부터 `parentTales`가 해마다 30%로 들려준다. `par.past`에 옮겨 사연 칸에 쓴다.
+- npcProse 고침:
+  - 「푼고」 문법 오류.
+  - 「하는 일」에 아버지·형제자매가 나오지 않는다. 부모는 출신 생업(`P.origin.n`에서 「의 집·의 자식」을 뗌), 어른 형제는 「○○ 일을 거든다」.
+  - 경지 말이 역할 낱말로 끝나면 「사람」으로.
 
-- **Hearing about them:** from age 5 to 16, 20% per year, at most 4 relatives. A parent mentions one of 외할아버지, 외할머니, 할아버지, 할머니, 큰아버지, 고모, 외삼촌 or 이모, with name and town.
-  - The relative is stored with `kinOf`, `heard`, know 1 and rel `친척`.
-  - Grandparents are already dead 35% of the time and are known only from a memorial-day line.
-- **Visiting:** from age 7, not living at a sect, 25% per year, with the linked parent. This is the first meeting: bond +15, know 2, log "처음 뵙다".
+### 5-2. 친척 (`kinTales`, life.js)
 
-### 5.3 Siblings apart (U8)
+- **들어서 안다**: 5~16세, 해마다 20%, 넷까지. 부모가 외할아버지·외할머니·할아버지·할머니·큰아버지·고모·외삼촌·이모 가운데 하나를 이름과 사는 고을로 말한다.
+  - `kinOf`, `heard`, 아는 정도 1, 관계 「친척」으로 남는다.
+  - 조부모는 35%가 이미 세상을 떠나 제삿날 한 줄로만 안다.
+- **찾아가 뵙다**: 7세부터, 산문에 살지 않을 때, 해마다 25%, 그 부모와 함께. 첫 만남: 호감 +15, 아는 정도 2, 기록 「처음 뵙다」.
 
-- Measured: 0 / 22 siblings lived apart through age 40, in 10 lives.
-- The likely cause was greetings. A sibling living with the player got peer lines such as "오랜만이네" and "얼굴 보기 힘들다".
-- Fix: `HOME_VOICE` in bondev.js gives parent and sibling lines for home life when the relative shares the player's place and the player is not settled at a sect.
+### 5-3. 형제가 따로 사는 것처럼 보임 (U8)
 
-### 5.4 UI (`index.html`)
+- 측정: 10생 40세까지 형제 22명 가운데 따로 산 사람 0.
+- 까닭은 인사말이었다. 함께 사는 형제가 「오랜만이네」「얼굴 보기 힘들다」 같은 또래 인사를 했다.
+- 고침: `engine/bondev.js` `HOME_VOICE`가 같은 곳에 살고 내가 산문에 매이지 않았을 때 부모·형제에게 집안 말을 준다.
 
-- **Ask who-line:** `이름 · 관계 · 직함`, built by `whoTail` with `ORG.relWord`. Kin words come from `kinWord`; a relative shows its role.
-- **Note above the question:** `whoNote` shows `ORG.whoNote` once per ask (cached in `q._note`). It introduces someone on first appearance, or recalls them after 3+ years apart.
-- **인연 tab:** grouped by `ORG.groupOf` into 집안, 마음, 사문·소속, 내 사람, 강호. Know dots use `LIFE.knowOf`.
-- **세력 tab:**
-  - My faction's form, description and promotion method.
-  - Standing value, word, and what raises or lowers it.
-  - Each institution with its head (or "아직 모른다"), what it does, and the player's own seat.
-  - Income and exchange.
-  - 집안 처지 (`HOUSE.status`): 데릴사위 face and clause, live-in husband, loveless marriage bond, betrothal deadline, debt deadline.
-  - A collapsible "아는 세력의 체제" list.
+### 5-4. 화면 (`index.html`)
 
-## 6. Escalation gate (U6)
+- **물음의 인물 줄**: `이름 · 관계 · 직함`, `whoTail`이 `ORG.relWord`로 만든다. 친족 낱말은 `kinWord`, 친척은 역할을 보인다.
+- **물음 위의 짧은 소개**: `whoNote`가 `ORG.whoNote`를 물음마다 한 번(`q._note`) 보인다. 처음 나온 사람은 소개, 3년 넘게 못 본 사람은 회상.
+- **인연 탭**: `ORG.groupOf`로 집안·마음·사문·소속·내 사람·강호로 묶는다. 아는 정도 점은 `LIFE.knowOf`.
+- **세력 탭**:
+  - 내 세력의 체제, 설명, 오르는 법.
+  - 평판 값·말·올리고 깎는 것.
+  - 기관마다 수장(모르면 「아직 모른다」), 하는 일, 내 자리.
+  - 돈벌이와 교류.
+  - 집안 처지(`HOUSE.status`): 데릴사위 face와 조건, 들인 사위, 정 없는 혼인의 호감, 정혼 기한, 빚 기한.
+  - 접히는 「아는 세력의 체제」 목록.
 
-- `ORG.grudgeGate`, called from the rel branch of `applyFx` in life.js.
-- `rel:원수` needs grave context: hurt 중상 or 위중, a death, big infamy, or a saga / 숙명 / 연계 event. Alternatively, `npc.grudge ≥ 2` from earlier slights.
-- Otherwise the effect becomes `grudge++` with the line "앙금이 남았다".
-- New household events set `grudge` directly and never create 원수 out of nothing.
+## 6. 극단으로 가는 것 막기 (U6)
 
-## 7. Measurements and checks
+- `ORG.grudgeGate`, life.js `applyFx`의 rel 갈래에서 부른다.
+- `rel:원수`는 무거운 맥락이 있어야 한다: 중상·위중, 죽음, 큰 악명, 사가·숙명·연계 사건. 아니면 앞선 앙금으로 `npc.grudge ≥ 2`.
+- 그 밖에는 `grudge++`와 「앙금이 남았다」로 바뀐다.
+- 새 집안 사건은 `grudge`를 직접 정하고 없는 원수를 만들지 않는다.
 
-- `node tools/check_house.js`: runs every branch of each household arc (90 runs). It fails on runtime errors and on text containing undefined, NaN, [object or a raw josa pair. Current result: 0 failures.
-- Natural frequency (60 lives to age 50, random picks):
-  - Events: 앓는 부모 15, 각방 11, 정혼 9, 찾아온 친척 6, 부고 5, 정혼의 결판 4, 상대의 옛사람 4, 탐내는 자 3, 고향에서 온 기별 3, 아이의 성 2.
-  - Traits: 지킬 것이 있는 몸 22, 집안의 기둥 4, 데릴사위 2, 정 없는 혼인 2, 효성 2, 불효의 한 1.
-  - Bigamy: 0.
-- Who-line sample (6 lives to age 45): 547 asks, 305 with a person. 163 of those had no relation, mostly strangers outside `P.bonds`, which show `이름 · 직함`. 68 got an intro or recall note.
-- Regression: check_startup, check_family_economy, check_fit_events, check_coherence, check_story, check_flow — see HANDOFF for the latest run.
+## 7. 측정과 검사
 
-## 8. Not done / known gaps
+- `node tools/check_house.js`: 집안 이야기마다 모든 갈래를 돌린다(90번). 실행 오류와 undefined·NaN·[object·날조사가 든 글이면 실패. 지금 실패 0.
+- 자연 빈도(60생, 50세까지, 무작위 선택):
+  - 사건: 앓는 부모 15, 각방 11, 정혼 9, 찾아온 친척 6, 부고 5, 정혼의 결판 4, 상대의 옛사람 4, 탐내는 자 3, 고향에서 온 기별 3, 아이의 성 2.
+  - 특성: 지킬 것이 있는 몸 22, 집안의 기둥 4, 데릴사위 2, 정 없는 혼인 2, 효성 2, 불효의 한 1.
+  - 중혼: 0.
+- 인물 줄 표본(6생, 45세까지): 물음 547, 사람이 든 것 305. 그 가운데 관계 없는 163은 대개 `P.bonds` 밖의 낯선 사람이라 `이름 · 직함`. 소개·회상 줄 68.
+- 회귀: check_startup, check_family_economy, check_fit_events, check_coherence, check_story, check_flow — 최근 결과는 HANDOFF.
 
-- 사문 정략혼, 빚 문서 and 데릴사위 are rare in natural runs (once-per-life gates and 5–8% rolls). They are verified by check_house, not by frequency.
-- Relatives age and die only through `kinYear`. Other NPCs' aging deaths are unchanged.
-- Parents' and siblings' know level is still raised by every shared event (`know()`). `famCap` only caps it during childhood.
-- No browser screenshot. The preview pane was hidden, so the 세력 tab and 인연 tab were checked by calling `tForce()` / `tBonds()` inside the page with an engine-built 30-year-old member. Both rendered with no console errors.
+## 아직 안 된 것
+
+- 사문 정략혼·빚 문서·데릴사위는 자연 빈도가 낮다(한 생 한 번 관문과 5~8% 굴림, 같은 난수를 차례로 비교). 빈도가 아니라 check_house로 확인했다.
+- 친척만 `kinYear`로 늙어 죽는다. 다른 NPC의 노환은 그대로다.
+- 부모·형제의 아는 정도는 함께 겪은 사건마다 여전히 오른다(`know()`). `famCap`은 어린 날에만 막는다.
+- 브라우저 스크린샷이 없다. 미리보기 창이 가려져 있어 세력 탭·인연 탭은 페이지 안에서 `tForce()`·`tBonds()`를 엔진으로 만든 30세 소속원에게 불러 확인했다. 콘솔 오류 없음.

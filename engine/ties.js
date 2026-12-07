@@ -78,12 +78,14 @@ LIFE.npcInfo = function (P, n) {
   rows.push(['좋아하는 것', kk >= 3 ? n.likes : UNK]);
   rows.push(['싫어하는 것', kk >= 4 ? n.hates : UNK]);
   rows.push(['무재', kk >= 3 ? talentWord(n) : UNK]);
+  if ((n.realm || 0) > 0 && LIFE.W && LIFE.W.npc) rows.push(['병기술', kk >= 3 ? LIFE.W.npc(n).name : UNK]);
   { let rl; if (kk >= 5 || P.realm - (n.realm || 0) >= 2) rl = n.realm ? i.REALMS[n.realm] : '무공을 모른다'; else { const per = i.perceive(P, n); rl = per && per.txt ? per.txt.replace(new RegExp(`\\s*(「[^」]*」 )?${n.name},?\\s*`), ' ').trim() : UNK; if (n.role && rl !== UNK && rl.endsWith(n.role) && rl !== n.role) rl = rl.slice(0, -n.role.length) + '사람'; } rows.push(['경지', rl]); }
   if (n.past) rows.push(['사연', kk >= 3 ? n.past : UNK]);
   if (n.secret && n.secret.shown) rows.push(['숨은 사정', n.secret.t]);
   { const sk = LIFE.H && LIFE.H.info(P, n); if (sk) rows.push(['속내', sk]); }
   { const t = talkLog(n); if (t) rows.push(['나눈 것', t]); }
   if (kk >= 2 && (n.log || []).length) rows.push(['함께한 일', n.log.slice(-3).join(' / ')]);
+  { const h = LIFE.SOC && LIFE.SOC.howText(P, n); if (h) rows.push(['처음 만남', h]); const d = LIFE.SOC && LIFE.SOC.discText(n); if (d) rows.push(['제자의 길', d]); }
   return rows;
 };
 // 인연 목록: 깊은 사이부터(살아 있는 사람 먼저, 그다음 깊이·관계의 무게)
@@ -156,7 +158,7 @@ function* cutYear(P) {
   if (foe.length && P.age >= 15 && P.R() < 0.2) {
     const n = pk(P, foe), r = P.R();
     if (r < 0.4 && (P.flags.gongjeok || P.flags.apostate || P.wanted > P.year)) {
-      i.say(P, `${J(label(P, n), '이가')} 내 거처를 ${P.flags.gongjeok ? '무림맹' : P.flags.apostate ? '옛 사문' : '관아'}에 알렸다. 밤중에 문밖이 소란해졌다.`, 'ng');
+      i.say(P, `${J(label(P, n), '이가')} 내 거처를 ${P.flags.gongjeok ? '무림맹' : P.flags.apostate ? '옛 사문' : '관아'}에 알렸다. 밤중에 문밖이 소란해졌다.`, 'ng'); i.addAch(P, '배신당하다');
       const h = i.makeNpc(P, P.flags.gongjeok ? '무림맹 추살대주' : P.flags.apostate ? '사문의 추격자' : '관군 장수', [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); h.men = 3 + Math.floor(P.R() * 8);
       const res = yield* i.fightAsk(P, h, '밀고', { lethal: true, forced: true }); if (!P.alive) return;
       if (res && res.win) i.say(P, `달아나며 ${n.name}의 얼굴을 떠올렸다. 그 이름은 잊지 않을 것이다.`, 'muted');
@@ -297,7 +299,7 @@ const kk = (P, n) => LIFE.knowOf(P, n);
 LIFE.npcProse = function (P, n) {
   const i = I(), J = i.J, rows = LIFE.npcInfo(P, n), g = k => (rows.find(r => r[0] === k) || [])[1];
   const known = v => v && v !== UNK;
-  const list = [['나이', g('나이')], ['하는 일', g('하는 일')], ['사는 곳', g('사는 곳')]].filter(r => known(r[1]));
+  const list = [['나이', g('나이')], ['하는 일', g('하는 일')], ['사는 곳', g('사는 곳')], ['병기술', g('병기술')], ['처음 만남', g('처음 만남')], ['제자의 길', g('제자의 길')]].filter(r => known(r[1]));
   const nm = n.name, out = [];
   if (known(g('출신'))) out.push(`${J(nm, '은는')} ${g('출신')} 출신이다.`);
   if (known(g('성정'))) out.push(`${J(nm, '은는')} ${g('성정').replace(/\.?$/, '.')} ${known(g('좋아하는 것')) ? `${J(g('좋아하는 것'), '을를')} 좋아한다` : '무엇을 좋아하는지는 아직 모른다'}${known(g('싫어하는 것')) ? `. ${J(g('싫어하는 것'), '이라')}면 질색한다` : ''}.`);
@@ -315,7 +317,7 @@ LIFE.npcProse = function (P, n) {
     if (m.fixed) t.push(`지금까지 고쳐 준 버릇이 ${m.fixed}가지다`);
     if (m.c && m.c.friend >= 2) t.push(`함께 기울인 술잔이 ${m.c.friend}번이다`);
     if (t.length) out.push(t.join('. ') + '.'); } }
-  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); return mm ? `${mm[1]}세 때의 「${mm[2]}」` : null; }).filter(Boolean); if (kk(P, n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
+  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); if (!mm) return null; const [ev, res] = mm[2].split(' — '); return `${mm[1]}세 때의 「${ev}」${res ? `(${res})` : ''}`; }).filter(Boolean); if (kk(P, n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
   if (LIFE.BE && LIFE.BE.prose) { const x = LIFE.BE.prose(P, n); if (x) out.push(x); }
   const unknown = ['출신', '성정', '좋아하는 것', '무재'].filter(k => !known(g(k))).length;
   if (unknown >= 3) out.push('그 밖의 것은 아직 잘 모른다. 더 가까워지거나 함께 지내다 보면 보일 것이다.');

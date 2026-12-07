@@ -496,6 +496,7 @@ function addrFor(P, n, r) {
   if (r.kind === 'kid') return kinAddr(P, n);
   if (r.kind === 'serve') return age < 16 ? (f ? '아가씨' : '도련님') : age >= 55 ? '어르신' : f ? (age >= 30 ? '마님' : '아씨') : '나리';
   if (r.kind === 'gisaeng') return age < 16 ? (f ? '아가씨' : '도련님') : age >= 55 ? '어르신' : f ? '언니' : (fame >= 2 ? '대협' : '공자님');
+  { const ep = LIFE.EP && r.kind !== 'sovereign' ? LIFE.EP.callFor(P, n) : null; if (ep) return ep; } // 이름난 나를 그 사람 진영의 별호로 부른다(engine/epithet.js)
   if (age >= 55) return '어르신';
   if (fame >= 2) return f ? '여협' : '대협';
   if (P.realm >= 2) return age <= 35 ? (f ? '소저' : '소협') : (f ? '여협' : '대협');

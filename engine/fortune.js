@@ -187,11 +187,11 @@ STORY.milk = function* (P) {
   if (/호리병/.test(pb)) { P.flags.kongqing = (P.flags.kongqing || 0) + 1; i.surge(P, { prog: 20 }); i.say(P, '조심스레 호리병에 담아 품 깊이 넣었다. 굴을 나서는데 손끝에 묻은 한 방울을 핥았다. 그 한 방울에도 온몸의 혈맥이 시원해졌다.', 'ok'); return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 공청석유를 얻어 간직했다', close: '공청석유를 담은 호리병을 품에 넣고 내려왔다. 언젠가 목숨이 걸린 날, 이 한 병이 나를 붙들 것이다.' }; }
   if (/반은/.test(pb)) {
     i.say(P, '반을 마셨다. 차가운 것이 목을 넘어가더니 단전에서 따뜻하게 퍼졌다. 남은 반을 호리병에 담아 내려가 약초꾼의 다리에 바르고 먹였다. 이레 만에 그가 지팡이 없이 섰다.', 'ok');
-    i.surge(P, { prog: 60, qiTo: 0.9, qiAdd: q4(P) }); P.align = Math.min(100, P.align + 4); i.addFame(P, 100);
+    i.surge(P, { prog: 60, qiTo: 0.9, qiAdd: q4(P) }); P.align = Math.min(100, P.align + 4); i.addFame(P, 100); if (LIFE.AF) LIFE.AF.pillSide(P, '공청석유');
     return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 공청석유를 얻어 약초꾼과 나누었다', close: `${jo(man.name, '이', '가')} 성한 다리로 마을까지 배웅을 나왔다. "내 평생 그런 걸 본 사람은 당신뿐이오." 반만 마셨어도 몸 안의 기운이 전과 달랐다.` };
   }
   const ok = i.check(P, '정신력', 60, (P.apt.근골 - 50) / 3 + 5).ok;
-  if (ok) { i.say(P, '돌확을 두 손으로 들어 남김없이 마셨다. 얼음 같은 기운이 정수리에서 발끝까지 내리꽂혔다. 그 자리에 가부좌를 틀었다. 밤새 몸 안에서 막혀 있던 곳들이 하나씩 뚫렸다. 새벽에 눈을 뜨자 굴 밖 산새 날갯짓까지 들렸다.', 'big'); i.surge(P, { prog: 100, enl: 1, qiTo: 1.2, qiAdd: q4(P) }); }
+  if (ok) { i.say(P, '돌확을 두 손으로 들어 남김없이 마셨다. 얼음 같은 기운이 정수리에서 발끝까지 내리꽂혔다. 그 자리에 가부좌를 틀었다. 밤새 몸 안에서 막혀 있던 곳들이 하나씩 뚫렸다. 새벽에 눈을 뜨자 굴 밖 산새 날갯짓까지 들렸다.', 'big'); i.surge(P, { prog: 100, enl: 1, qiTo: 1.2, qiAdd: q4(P) }); if (LIFE.AF) LIFE.AF.pillSide(P, '공청석유'); }
   else { i.say(P, '남김없이 마셨다. 얼음 같은 기운이 혈맥을 휩쓸었다. 몸이 그 기운을 다 받지 못했다. 사흘을 굴 바닥에서 떨었다. 그래도 정신을 차렸을 때 단전이 전보다 훨씬 깊었다.', 'ng'); i.hurtMe(P, 2, { kind: '내상', why: '공청석유의 기운을 다 받지 못해' }); i.surge(P, { prog: 60, qiTo: 0.9, qiAdd: q4(P) }); }
   return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 수천 년 맺힌 공청석유를 마셨다', close: `굴을 내려와 약초꾼에게 고맙다는 말을 전했다. 그는 내 얼굴을 한참 보더니 "사람이 바뀐다더니 정말이구려" 했다. ${ok ? realmWord(P) + '.' : ''}` };
 };

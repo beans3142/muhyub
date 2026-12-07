@@ -212,12 +212,20 @@ function chooseOut(ctx, a, year) {
   if (ctx.opts.canon) return a.out[0];
   const ws = a.out.map(o => {
     let w = o.w;
-    if (o.by && o.by.pow) { const [A] = resolve(ctx, o.by.pow[0], year), [B] = resolve(ctx, o.by.pow[1], year); if (A && B) w *= Math.pow(power(ctx, A) / Math.max(1, power(ctx, B)), 0.85); }
+    if (o.by && o.by.pow) { const [A] = resolve(ctx, o.by.pow[0], year), [B] = resolve(ctx, o.by.pow[1], year); if (A && B) w *= Math.pow(power(ctx, A) / Math.max(1, power(ctx, B)), 0.85) * Math.sqrt(heroMul(ctx, A, year) / heroMul(ctx, B, year)); }
     return w;
   });
   let r = ctx.R() * ws.reduce((s, w) => s + w, 0);
   for (let i = 0; i < ws.length; i++) if ((r -= ws[i]) <= 0) return a.out[i];
   return a.out[a.out.length - 1];
+}
+// 주인공 보정(docs/p8-world.md 4-2, 2026-12-06 세력전): 주인공이 이끌거나 싸운 전쟁의 결과가 몇 해 동안 그 편의 힘에 곱해진다(최대 1.5).
+// h = { fid: 편든 세력, t: 편든 성향, foe, foeT, mul, until }. 닻 갈래(by.pow)와 세력 사이 전쟁의 해마다 판정에 쓴다
+function heroMul(ctx, f, year) {
+  const h = ctx.hero; if (!h || !f || h.until < year) return 1;
+  if (h.fid === f.id || (h.t && h.t === f.t)) return h.mul;
+  if ((h.foe && h.foe === f.id) || (h.foeT && h.foeT === f.t)) return 1 / h.mul;
+  return 1;
 }
 function handOver(ctx, A, B) { for (const id of [...A.places]) { if (B.mode === 'full') claim(ctx, B, id); else release(ctx, A, id); } }
 // 갈라져 나간 세력이 원래 세력 지명의 30%를 근거지에서 먼 것부터 가져간다. 새 세력의 근거지는 그중 가장 먼 곳
@@ -375,7 +383,7 @@ function stepFactions(ctx, year) {
     if (!a.war) continue; const b = ctx.F[a.war.with];
     if (!b || !b.alive) { a.war = null; continue; }
     if (a.id > b.id) continue; // 한 쌍은 한 번만
-    const sa = power(ctx, a) * (0.7 + R() * 0.6), sb = power(ctx, b) * (0.7 + R() * 0.6);
+    const sa = power(ctx, a) * (0.7 + R() * 0.6) * heroMul(ctx, a, year), sb = power(ctx, b) * (0.7 + R() * 0.6) * heroMul(ctx, b, year); // 주인공이 이끈·싸운 쪽(WS.hero)
     const [w, l] = sa >= sb ? [a, b] : [b, a];
     l.pow *= 0.9; w.pow *= 0.97;
     // 진 쪽은 해마다 40% 확률로 지명 하나를 잃는다. 근거지는 마지막 남은 땅일 때 이웃(거리 120 이내)에게만 빼앗긴다
@@ -467,6 +475,14 @@ WS.crush = function (ctx, loserId, winnerId, year, mode) {
   l.pow *= 0.3; l.state = '봉문'; l.sealUntil = year + 12;
   for (const id of l.places.filter(x => x !== l.home)) release(ctx, l, id);
   ctx.ev.push({ y: year, k: '봉문', f: l.id, t: `${J(l.n, '이가')} 크게 꺾여 봉문했다.` });
+};
+// 주인공이 이끈 세력전·참전한 전쟁의 결과(engine/war.js). pow면 그 자리에서 두 편의 힘도 조금 옮긴다
+WS.hero = function (ctx, h) {
+  const mul = Math.max(1, Math.min(1.5, h.mul || 1)); ctx.hero = Object.assign({}, h, { mul, until: (h.until != null ? h.until : ctx.year + 3) });
+  if (!h.pow) return;
+  const fav = (h.fid && ctx.F[h.fid] && ctx.F[h.fid].alive ? ctx.F[h.fid] : null) || (h.t ? pickTop(ctx, f => f.t === h.t && f.cat !== '새외') : null);
+  const opp = (h.foe && ctx.F[h.foe] && ctx.F[h.foe].alive ? ctx.F[h.foe] : null) || (h.foeT ? pickTop(ctx, f => f.t === h.foeT && f.cat !== '새외') : null);
+  if (fav) fav.pow *= 1 + (mul - 1) * 0.4; if (opp) opp.pow *= 1 - (mul - 1) * 0.4;
 };
 WS.START = START; WS.END = END;
 G.WORLDSIM = WS;

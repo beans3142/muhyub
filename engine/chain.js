@@ -94,6 +94,18 @@ function hintOf(P, S, c) {
 
 function* runStep(P, S, D, st, mo) {
   const i = I();
+  // 엔진이 장면을 직접 짜는 걸음(gen): 진중의 일(engine/warlife.js). 끝나면 st.go로 넘어간다
+  if (st.gen) {
+    const r = (yield* st.gen(P, S, i, mo)) || {};
+    if (!P.alive) { P.chain = null; return; }
+    if (P.chain !== S) return;
+    if (D.beat) D.beat(P, S, i, r.big ? { fight: 1 } : null, r.ok !== false);
+    S.log.push(S.step);
+    if (r.end) { yield* end(P, S, r.end); return; }
+    const go = typeof st.go === 'function' ? st.go(P, S) : st.go;
+    if (!go || go === 'end') { yield* end(P, S, {}); return; }
+    S.step = go; S.at = Math.max(S.at, now(P) + 1 + Math.floor(P.R() * 2)); return;
+  }
   if (st.enter) st.enter(P, S, i);
   P._seen = null;
   let text = fillS(P, S, st.s).replace(/^!\s*/, ''); // '!'는 급한 장면 표시일 뿐 본문에 나오지 않는다
@@ -106,7 +118,7 @@ function* runStep(P, S, D, st, mo) {
   for (const c of chs) if (c.fight && !c.fight.npc) { const f = c.fight; const n = i.makeNpc(P, fillS(P, S, f.role), f.d || [0, 1], f.band ? { band: f.band } : {}); if (f.men) n.men = typeof f.men === 'function' ? f.men(P, S) : f.men; if (f.org) n.org = fillS(P, S, f.org); c.fight.npc = n; }
   let idx = 0;
   if (chs.length > 1 || st.ask) {
-    const q = { ask: D.n + (st.title ? ' · ' + fillS(P, S, st.title) : ''), text: text + (read ? `<div class="sense">${read}</div>` : ''), month: mo, major: !!st.major, options: chs.map(c => [fillS(P, S, c.t), hintOf(P, S, c), 'fore']) };
+    const q = { ask: D.n + (st.title ? ' · ' + fillS(P, S, st.title) : ''), text: text + (read ? `<div class="sense">${read}</div>` : '') + (D.status ? D.status(P, S) : ''), month: mo, major: !!st.major, options: chs.map(c => [fillS(P, S, c.t), hintOf(P, S, c), 'fore']) };
     idx = P.auto ? Math.floor(P.R() * chs.length) : yield q;
     if (!Number.isInteger(idx) || !chs[idx]) idx = 0;
   }
@@ -120,7 +132,7 @@ function* runStep(P, S, D, st, mo) {
     const sq = c.squad, men = typeof sq.men === 'function' ? sq.men(P, S) : sq.men;
     const g = i.foeGroup(P, fillS(P, S, sq.role), sq.band ? sq.band(P, S) : [Math.max(1, P.realm - 1), P.realm + 1], men);
     const mine = Math.max(1, S.v.unit || 0);
-    P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
+    P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; P._warMul = D.mul ? D.mul(P, S) : null; let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; P._warMul = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
     if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${lost}명이 돌아오지 못했다. 남은 이는 ${S.v.unit}명이다.` : `남은 이는 ${S.v.unit}명이다.`, 'muted', mo); } }
   }
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
@@ -130,6 +142,7 @@ function* runStep(P, S, D, st, mo) {
   if (out.t && !(S._wasRetreat && !c.retreatT && out.t === '싸움을 접고 물러났다.')) i.say(P, fillS(P, S, out.t), ok ? 'ok' : 'ng', mo); /* 무리 싸움에서 이미 물러난 줄을 찍었으면 같은 말을 다시 하지 않는다 */
   if (out.set) Object.assign(S.v, typeof out.set === 'function' ? out.set(P, S) : out.set);
   if (out.run) out.run(P, S, i, ok);
+  if (D.beat) D.beat(P, S, i, c, ok); // 전쟁: 진의 사기·기세(engine/war.js)
   P.fxWhy = `「${D.n}」에서`; P._od = 0;
   for (const e of (out.fxFn ? out.fxFn(P, S) : out.fx) || []) { if (!P.alive) break; yield* chainFx(P, S, e); }
   P.fxWhy = null;

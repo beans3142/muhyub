@@ -63,7 +63,10 @@ T.artMul = function (P, a) {
   const { gIdx, facDef } = I();
   let m = Math.pow(cur(apt(P, '오성')), 0.6);
   for (const list of I().fxAll(P, 'artTrain')) for (const it of [].concat(list)) {
-    if (it.all || (it.k && a.def.k === it.k) || (it.yy && yyOf(a.def) === it.yy) || (it.g != null && gIdx(a.def.g) === it.g)) m *= it.mul;
+    // k '권·장·각'은 여럿, nm은 이름 정규식(쌍수), side는 정·사·마, main은 주무공(true)·보조(false). 2026-12-06 종류 한정 수련 배율
+    const hit = it.all || (it.k && it.k.split('·').includes(a.def.k)) || (it.yy && yyOf(a.def) === it.yy) || (it.g != null && gIdx(a.def.g) === it.g)
+      || (it.nm && new RegExp(it.nm).test(a.def.n)) || (it.side && LIFE.TF && LIFE.TF.side(a.def) === it.side) || (it.main != null && (I().mainArt(P) === a) === it.main);
+    if (hit) m *= it.mul;
   }
   const mem = P.member, f = mem && facDef(mem.fid);
   if (f && ['sect', 'clan'].includes(f.lad) && mem.kind !== '객경' && a.def.f === mem.fid) m *= 1.4;
@@ -73,7 +76,7 @@ T.artMul = function (P, a) {
 T.breakBonus = function (P, h) {
   if (!h) return 0;
   const y = yyOf(h.def); if (!y) return 0;
-  return I().fxAll(P, 'artTrain').some(list => [].concat(list).some(it => it.yy === y)) ? 10 : 0;
+  return I().fxAll(P, 'artTrain').some(list => [].concat(list).some(it => it.yy === y && it.mul >= 1.5)) ? 10 : 0;
 };
 
 // ---------- 2-4 드러나는 특성 ----------

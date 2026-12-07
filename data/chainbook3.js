@@ -32,7 +32,9 @@ const canPursue = (P, S) => !S.v.pursued && S.v.tier >= 1 && S.v.score >= 6 && S
 // 다음에 무슨 일이 올지: 전쟁의 시계가 다 됐으면 끝, 아니면 진중의 일 하나
 function next(P, S) {
   const el = now(P) - S.v.t0;
-  if (el >= S.v.len) return canPursue(P, S) ? 'pursue' : S.v.score >= 2 ? 'won' : S.v.score <= -2 ? 'lost' : 'truce';
+  const sc = S.v.score + (G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainEdge(S) : 0); // 진의 기세·사기가 전쟁의 끝에 얹힌다(engine/war.js)
+  if (el >= S.v.len) return canPursue(P, S) ? 'pursue' : sc >= 2 ? 'won' : sc <= -2 ? 'lost' : 'truce';
+  if (S.v.mor != null && S.v.mor < 25 && !S.v.fellBack) { S.v.fellBack = 1; return 'fallback'; } // 사기가 꺾인 진은 물러선다
   if (el >= 6 && P.R() < (S.v.parley ? 0.2 : 0.04)) return 'truce';
   if (S.v.unit < S.v.unit0 * 0.5 && P.R() < 0.5) return 'reinforce';
   if (S.v.score <= -3 && !S.v.fellBack) { S.v.fellBack = 1; return 'fallback'; }
@@ -41,6 +43,7 @@ function next(P, S) {
   if (!S.v.parleyDone && el >= 5) pool.push(['parley', 1]);
   if (!S.v.cmdrDone && el >= 4) pool.push(['cmdr', 1.5]);
   if (S.v.tier >= 2 && el >= 2) pool.push(['vanguard', 2]);
+  if (G.LIFE && G.LIFE.WAR && G.LIFE.WAR.L) G.LIFE.WAR.L.chainPool(P, S, pool, el); // 상부의 지시·나를 노리는 칼·진중의 일(engine/warlife.js)
   const opts = pool.filter(p => p[0] !== S.v.last);
   let r = P.R() * opts.reduce((a, p) => a + p[1], 0);
   for (const [k, w] of opts) { r -= w; if (r <= 0) { S.v.last = k; return k; } }
@@ -51,6 +54,11 @@ CH.war = {
   n: '전쟁',
   first: 'order',
   noHome: true,
+  // 2026-12-06 세력전: 내 활약이 진의 기세·사기를 움직이고, 그것이 무리 싸움 위력과 전쟁의 끝에 얹힌다(engine/war.js)
+  beat: (P, S, i, c, ok) => { if (G.LIFE && G.LIFE.WAR) G.LIFE.WAR.chainBeat(P, S, c, ok); },
+  status: (P, S) => G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainStatus(S) : '',
+  mul: (P, S) => G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainMul(S) : 1,
+  onEnd: (P, S) => { if (G.LIFE && G.LIFE.WAR) G.LIFE.WAR.chainEnd(P, S); },
   lateJoin: {
     t: '{txt} 소집령이 왔지만 아직 자리에서 일어날 수 없는 몸이다. 상처가 아무는 대로 {front}로 가기로 했다.',
     back: '상처가 아물었다. 짐을 꾸려 {front}로 향했다.',
@@ -93,6 +101,10 @@ CH.war = {
     S.v.where = S.v.front;
   },
   steps: {
+    // 진중의 일(engine/warlife.js): 상부의 지시, 주목도가 부른 칼, 투항 권유·밀고·포로·공 다툼·적장과의 은원
+    edict: { gen: (P, S, i, mo) => G.LIFE.WAR.L.edict(P, S, mo), go: next },
+    marked: { gen: (P, S, i, mo) => G.LIFE.WAR.L.marked(P, S, mo), go: next },
+    turn: { gen: (P, S, i, mo) => G.LIFE.WAR.L.turn(P, S, mo), go: next },
     order: {
       title: '소집',
       s: (P, S) => S.v.sworn

@@ -17,7 +17,7 @@ const NEW = [
 // 기존 체질 보강(효과를 덧붙이고 설명을 바꾼다)
 const BOOST = {
   천무지체: { fx: { deviate: { mul: 0.1 }, pace: 3, train: { mul: 3 }, enlight: { mul: 3 }, enlTrig: true, breath: 4, flowMul: 2.5, gate: 40, break: 20, sungPlus: 4, noLock: true, refine: 0.35, idea: 0.08, scout: 0.3, save: 0.85 }, e: '하늘이 내린 몸. 숨만 쉬어도 내공이 쌓이고, 어떤 무공도 가리지 않으며 대충 배워도 스스로 다듬어 한 등급 위로 만든다. 열넷에 일류, 열여덟에 절정, 서른 전에 화경. 쉽게 죽지 않는다' },
-  공령지체: { fx: { breath: 1.5, qiReq: 0.5, inner: { mul: 1.25 }, scout: 0.1 }, e: '천지의 기운을 끌어 쓴다. 숨만 쉬어도 내공(×1.5), 돌파에 필요한 내공 절반, 싸움에서 내공이 마르지 않는다(무위 ×1.25)' },
+  공령지체: { fx: { breath: 1.5, qiReq: 0.5, inner: { mul: 1.25 }, scout: 0.1 }, e: '천지의 기운을 끌어 쓴다. 숨만 쉬어도 내공(×1.5), 돌파에 필요한 내공 절반, 싸움에서 내공이 마르지 않는다(무위 ×1.25), 천인합일 관문 판정 +25' },
   태양지체: { fx: { artTrain: [{ yy: '양', mul: 1.8 }], scout: 0.1, scoutYY: '양' } },
   극양지체: { fx: { artTrain: [{ yy: '양', mul: 1.8 }], scout: 0.06, scoutYY: '양' } },
   순양지체: { fx: { artTrain: [{ yy: '양', mul: 1.8 }], scout: 0.06, scoutYY: '양' } },

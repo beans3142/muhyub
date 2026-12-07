@@ -286,9 +286,15 @@ const NUM = { 2: '쌍', 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠' };
 function shortName(f) {
   const s = (f.n || '').replace(/\s/g, '');
   const m = s.match(/^(.{2,}?)(세가|신교|문파|파|문|궁|곡|방|사|교|채|장|보|련|회|각|원)$/);
-  const b = m ? m[1] : s;
-  return b.length > 3 ? b.slice(0, 2) : b; // 긴 이름은 앞 두 글자로 부른다
+  let b = m ? m[1] : s;
+  b = b.replace(/(문하|제자|일문)$/, '');
+  if (b.length >= 3 && /[검도권창]$/.test(b)) b = b.slice(0, -1); // 태백검 + 쌍검 → 태백쌍검(검이 겹치던 일)
+  b = b.length > 3 ? b.slice(0, 2) : b; // 긴 이름은 앞 두 글자로 부른다
+  // 역할어(검객·무사·낭인…)는 묶음 이름의 머리가 될 수 없다(「검객삼검」, 2026-12-06). 빈 값이면 묶음을 만들지 않는다
+  return ROLE_WORD.test(b) ? '' : b;
 }
+const ROLE_WORD = /^(검객|도객|무사|낭인|협객|자객|제자|문하|무인|고수|검수|도수|살수|표사)$/;
+C.roleWord = w => ROLE_WORD.test(w);
 function wordOf(P, f, allF) {
   if (f.t === '마') return '마';
   if (f.t === '사') return '귀';
@@ -304,7 +310,7 @@ function* groupYear(P) {
   const shown = P.ach && (P.ach.has('용봉지회 입상') || P.ach.has('용봉지회 우승'));
   if (!((shown || fs >= 1) && P.R() < 0.25) && !(P.realm >= 3 && P.R() < 0.06)) return false;
   let l = peers(P, f).filter(n => (n.age || 0) <= 35).sort((a, b) => (b.realm || 0) - (a.realm || 0));
-  if (!l.length) return false;
+  if (!l.length || !shortName(f)) return false; // 줄임 이름이 역할어인 세력은 묶음 이름을 만들지 않는다
   const i = I(), clan = f.lad === 'clan';
   while (l.length < 2) { // 셋이 안 되면 이름난 동문을 더한다
     const sex = P.R() < 0.35 ? 'f' : 'm', role = clan ? '사촌' : sex === 'f' ? '사매' : '사제';
@@ -324,6 +330,7 @@ function* groupYear(P) {
   const names = mem.map(n => n.name).join(', ');
   say(P, `언제부터인가 강호 사람들이 ${f.n}의 젊은 제자 ${N}명을 묶어 「${g.n}」이라 불렀다. 나와 ${names}. ${pk(P, ['객잔에서 처음 그 이름을 들었을 때는 귀가 뜨거웠다.', '사문 어른들은 이름값을 하라며 수련을 더 시켰다.', '이름이 나자 시비를 걸어 오는 자도 늘었다.'])}`, 'big');
   (P.events = P.events || []).push(`${P.age}세에 「${g.n}」의 하나로 불렸다`);
+  if (LIFE.EP) LIFE.EP.add(P, { n: g.n, from: '소문', fame: 12, group: true, why: `${f.n}의 젊은 제자 ${N}명을 묶은 이름` }, { quiet: true, replace: false }); // 여러 별호의 하나(engine/epithet.js)
   return true;
 }
 function* groupAfter(P) {
@@ -334,6 +341,7 @@ function* groupAfter(P) {
     for (const n of dead) n.groupGone = true;
     const old = g.n; g.N -= dead.length; g.n = groupName(g, g.N);
     const nm = dead.map(n => n.name).join(', ');
+    if (LIFE.EP) { if (g.n) LIFE.EP.rename(P, old, g.n); else LIFE.EP.drop(P, old); }
     if (g.n) { for (const n of P.bonds) if (g.ids.includes(n.id) && n.alive !== false) n.group = g.n; say(P, `${J(nm, '이가')} 떠난 뒤로 사람들은 「${old}」 대신 「${g.n}」이라 불렀다. 빈자리는 이름에서도 지워졌다.`, 'ng'); }
     else { say(P, `${J(nm, '이가')} 떠나자 「${old}」이라는 이름도 더는 불리지 않았다.`, 'ng'); P.flags.group = { n: '', gone: old, ids: g.ids }; }
     return true;
@@ -342,7 +350,7 @@ function* groupAfter(P) {
   if (g.met || P.year - g.y < 2 || P.R() >= 0.15) return false;
   const i = I(), f = fac(P); if (!f) return false;
   const of = pk(P, i.nearFactions(P, o => ['sect', 'clan'].includes(o.lad) && o.id !== f.id && (o.prestige || 0) >= 1, 400));
-  if (!of) return false;
+  if (!of || !shortName(of)) return false;
   g.met = P.year;
   const og = { base: shortName(of), word: wordOf(P, of, false) }, on = groupName(og, pk(P, [3, 4, 5, 7]));
   const sex = P.R() < 0.3 ? 'f' : 'm', ld = i.makeNpc(P, `${on}의 맏이`, [0, 1], { martial: true, keep: true, sex });

@@ -70,6 +70,7 @@ E.woundOffers = function (P) {
     else if (k === 'none') tell(`${J(doc.name, '이가')} ${fresh(P, 'docN', ['지어 준 약을 다 먹었지만 차도가 없었다.', '침을 맞았지만 아픈 자리는 그대로였다. 의원도 고개를 갸웃했다.', '"약이 들지 않는 몸이구려." 의원이 약값만 받고 돌려보냈다.'])}`, 'ng');
     else if (k === 'worse') { const add = 1 + Math.floor(P.R() * 3); w.left += add; w.total += add; tell(`${fresh(P, 'docW', ['고약을 붙인 자리가 곪았다. 다른 의원에게 가서야 고약이 상했다는 것을 알았다.', '센 약이 몸에 맞지 않았다. 사흘을 토하고 설사했다.', '꿰맨 자리가 덧나 다시 째야 했다.'])} 낫는 날이 ${add}달 밀렸다.`, 'ng'); }
     else { treatWound(P, 0.7, `${J(doc.name, '이가')} 상처를 보다가 손목을 다시 잡았다. "상처보다 이게 문제요. 오래 묵은 체기가 있소." 상처 약과 함께 묵은 병까지 다스리는 약을 지어 주었다.`); I().grow(P, '회복', 0.03); }
+    if (LIFE.SOC) LIFE.SOC.pulse(P, doc.name, false); // 맥진: 숨은 체질이 드러난다(p19 2-4)
   }
   // 큰 의원(명의): 비싸고 멀다. 잘 고침 / 고침 / 자리에 없음(헛걸음) / 고칠 수 없는 것은 못 고친다 / 조건을 건다 / 묵은 몸까지 고친다
   function* bigDoc(pay) {
@@ -78,6 +79,7 @@ E.woundOffers = function (P) {
     const k = roll([['great', 0.22], ['good', 0.33], ['away', 0.13], ['limit', w.lv >= 3 ? 0.14 : 0.06], ['task', 0.1], ['body', 0.06]]);
     if (k === 'away') { pay(0.3); tell(`찾아가 보니 ${J(name, '은는')} 한 달 전에 길을 떠났다고 했다. 언제 돌아올지는 아무도 몰랐다. 길에서 덧난 상처를 안고 돌아왔다.`, 'ng'); w.left += far; w.total += far; return; }
     pay(1);
+    if (LIFE.SOC) LIFE.SOC.pulse(P, name, true);
     if (k === 'great') { treatWound(P, 0.3, `${J(name, '이가')} 상처를 보고 코웃음을 쳤다. "이걸 여태 이리 두었나." 칼로 썩은 살을 도려내고 금침으로 막힌 맥을 이었다. 열흘 만에 몸이 제 것 같아졌다.`); return; }
     if (k === 'good') { treatWound(P, 0.5, `${J(name, '이가')} 사흘을 곁에 두고 침과 약을 번갈아 썼다. "나머지는 시간이 할 일이오."`); return; }
     if (k === 'limit') { treatWound(P, 0.6, `${J(name, '이가')} 오래 맥을 짚었다. "살은 붙일 수 있소. 그러나 한번 상한 것은 예전 같지 않을 게요." 숨기지 않는 말이 오히려 무거웠다.`); if (P.R() < 0.4) I().gainTrait(P, w.k === '내상' ? '묵은 내상' : '굳은 몸', `${name}도 다 고치지는 못했다.`); return; }

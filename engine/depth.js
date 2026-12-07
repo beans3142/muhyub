@@ -382,8 +382,11 @@ function comboEpithet(P) {
   const m = mainArt(P), k = m ? m.def.k : '';
   const e = (G.COMBO_EPITHETS || []).find(x => x.need.every(n => hasTrait(P, n)) && (!x.art || x.art.test(k)) && (!x.age || P.age >= x.age));
   if (!e) return;
-  P.epithet = e.ep; st(P).comboEp = 1;
-  say(P, `사람들이 나를 ${I().J('「' + e.ep + '」', '이라')} 부르기 시작했다. ${e.s}라는 뜻이다.`, 'big'); addAch(P, '별호');
+  st(P).comboEp = 1;
+  const line = `사람들이 나를 ${I().J('「' + e.ep + '」', '이라')} 부르기 시작했다. ${e.s}라는 뜻이다.`;
+  if (LIFE.EP) { LIFE.EP.add(P, { n: e.ep, from: '소문', why: e.s + '라는 뜻' }, { line, replace: false }); return; } // 여러 별호(engine/epithet.js)
+  P.epithet = e.ep;
+  say(P, line, 'big'); addAch(P, '별호');
 }
 
 // ---------- 가짜 비급(2026-12-01): 사는 순간이 아니라 익히다가 드러난다 ----------
@@ -986,7 +989,7 @@ function sparKill(P, n, win, opts) {
   const righteous = n.t === '정' || (fid && facDef(fid) && facDef(fid).t === '정');
   if (!big && !P.flags.gongjeok) { say(P, '이름 없는 자들 사이의 일이라 무림맹까지 움직이지는 않았다. 대신 관아에서 살인범을 잡는다는 방이 붙었고, 고을 사람들은 나를 보면 길을 비켰다.', 'ng'); return; }
   if (!P.flags.gongjeok && (opts.quiet || righteous || P.deeds.비무살인 >= 2)) {
-    P.flags.gongjeok = P.year;
+    P.flags.gongjeok = P.year; if (LIFE.SOC) LIFE.SOC.onOutlaw(P, 'duel');
     say(P, '비무에서 사람을 죽인 자를 강호는 두고 보지 않았다. 무림맹이 나를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big');
     P.events.push(`${P.age}세에 무림공적이 되었다`);
     for (const f of G.FACTIONS) if (f.t === '정') repAdd(P, f.id, -40);
