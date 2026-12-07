@@ -560,7 +560,7 @@ function wuwei(P, state = 1) {
   let nae = (P.pur >= 90 ? 1 : P.pur >= 70 ? 0.95 : 0.9) * (0.85 + P.flow / 400) * (0.8 + 0.0005 * P.real);
   if (NEXT[P.realm + 1]) nae *= Math.min(1.2, 1 + 0.1 * Math.max(0, P.enl - NEXT[Math.min(8, P.realm + 1)][1]));
   nae = clamp(nae, 0.7, 1.4);
-  const m = mainArt(P), w = KIND_W[m ? m.def.k : '맨몸'] || KIND_W.맨몸;
+  const m = mainArt(P), w0 = KIND_W[m ? m.def.k : '맨몸'] || KIND_W.맨몸, w = LIFE.FM ? LIFE.FM.weights(P, m, w0) : w0; // 무공이 갈래를 얼마나 끌어 쓰나(engine/forms.js 활용률)
   let body = 1; BR5.forEach((b, i) => body += w[i] * (branchBase(P, b) - 100) / 150); body = clamp(body, 0.6, 1.6); // 몸의 차이가 같은 경지 안에서 더 크게 벌어진다
   const weapon = [1, 1.1, 1.25, 1.5][P.weapon] || 1;
   const hurt = 1; // 부상은 아래 woundMul로 따로 곱한다(경지가 높아도 줄지 않게)
@@ -3538,10 +3538,11 @@ function trainYear(P, cnt) {
     if (soft && !a.softNoted) { a.softNoted = P.year; } else if (!soft && a.softNoted) { a.softNoted = null; say(P, `그릇이 차올라 「${a.def.n}」의 이치가 막힘없이 들어오기 시작했다.`, 'art'); }
     // 그릇이 모자라면 반성(半成)까지만 오른다
     const capS = soft ? cap * 0.5 : cap;
-    if (a.sung < capS) a.sung = Math.min(capS, a.sung + slow * artMax(a.def) / 12 * 3.0 * share * (a.def.role === '심법' ? breath : tr) * und * tmul * cm * closed * GRADE_DIFF[gIdx(a.def.g)] * (LIFE.T ? LIFE.T.artMul(P, a) : 1) * (LIFE.W ? LIFE.W.trainMul(P, a) : 1));
+    if (a.sung < capS) a.sung = Math.min(capS, a.sung + slow * artMax(a.def) / 12 * 3.0 * share * (a.def.role === '심법' ? breath : tr) * und * tmul * cm * closed * GRADE_DIFF[gIdx(a.def.g)] * (LIFE.T ? LIFE.T.artMul(P, a) : 1) * (LIFE.W ? LIFE.W.trainMul(P, a) : 1) * (LIFE.FM ? LIFE.FM.slow(P, a) : 1)); // 성마다 필요한 몸·내공·병기술(engine/forms.js)
     else if (focus.includes(a) && a.capNoted == null && a.sung < artMax(a.def)) { a.capNoted = P.realm; P.flags.blockedArt = a; say(P, `「${a.def.n}」${J(a.def.n, '이가').slice(-1)} ${s12(a).toFixed(0)}성에서 막혔다. 경지가 받쳐 주지 않는다.`, 'muted'); }
     if (a.capNoted != null && a.capNoted !== P.realm) a.capNoted = null;
     const after = s12(a);
+    if (LIFE.FM && after > before) LIFE.FM.onSung(P, a, before, after);
     for (const mk of [4, 8, 12]) if (before < mk && after >= mk) { say(P, `「${a.def.n}」 ${mk === 12 ? '대성' : mk + '성'}에 이르렀다.`, mk === 12 ? 'big' : 'art'); if (mk === 12) addAch(P, '대성'); }
   }
   if (LIFE.D) { LIFE.D.insight(P, m || h, focus, cnt); LIFE.D.fakeYear(P, cnt); }
