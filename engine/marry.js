@@ -193,8 +193,8 @@ function* uxYear(P) {
     return true;
   }
   if (P.R() >= 0.45) return false;
-  const l = UX_EV.filter(e => !e.need || e.need(P, ux)); if (!l.length) return false;
-  const e = pk(P, l), c = e.pre ? e.pre(P) : {};
+  const sy = ux.evY = ux.evY || {}, l = UX_EV.filter(e => (!e.need || e.need(P, ux)) && !(P.year - (sy[e.t] ?? -99) < 4)); if (!l.length) return false;
+  const e = pk(P, l), c = e.pre ? e.pre(P) : {}; sy[e.t] = P.year; /* 장인의 시험이 해마다 같은 글로 오지 않게 */
   yield* ask(P, e.t, e.s(P, sp, c, ux), sp, e.o.map(o => Object.assign({}, o, { go: function* (P2) { yield* o.go(P2, sp, c, ux); ux.face = Math.max(0, Math.min(100, ux.face)); } })));
   return true;
 }
