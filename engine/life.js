@@ -1030,6 +1030,7 @@ function hurtMe(P, lv, o = {}) {
   if (o.lifeTrial && lv >= 3) rememberLifeTrial(P);
   if (lv >= 2) { const c = P.cnt || (P.cnt = {}); c.중상 = (c.중상 || 0) + 1; if (lv >= 3) { c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; } }
   const k = o.kind || (lv >= 2 && P.R() < 0.45 ? '내상' : '외상');
+  if (LIFE.GA) lv = LIFE.GA.soften(P, lv, k); // 둘러 둔 내력·호신강기
   if (LIFE.BD) { lv = LIFE.BD.soften(P, lv, k); LIFE.BD.onHurt(P, lv, k); } // 세부 능력치: 골강도·근막·장기 강도가 한 단계 덜고, 견딘 몸이 단단해진다
   // 다친 자리는 방금 적힌 글을 따른다(무릎이 까졌는데 옆구리 상처가 되던 것, 2026-12-04 플레이 QA)
   const near = (c => c ? c.lines.slice(-2).map(l => String(l.t)).join(' ') : '')(P.log && P.log[P.log.length - 1]);
