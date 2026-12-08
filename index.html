@@ -1507,7 +1507,9 @@ document.addEventListener('click', e => {
 });
 
 let touching = false, redrawQueued = false;
-document.addEventListener('pointerdown', () => { touching = true; }, true);
+// 2026-12-09 사용자: 자동으로 넘어가는 도중에는 다른 것을 눌러도 먹지 않는다 → 아무 데나 누르면 자동을 끈다(자동·빠르기 단추 자체는 그대로).
+// 끄는 것만 하고 다시 그리기는 손을 뗀 뒤로 미뤄(touching), 누른 단추가 바뀌어 클릭이 사라지지 않게 한다
+document.addEventListener('pointerdown', e => { touching = true; if (Game.auto && !(e.target.closest && e.target.closest('#bar button, #bar .tg'))) { Game.auto = false; if (P_()) P_().auto = false; redrawQueued = true; } }, true);
 document.addEventListener('pointerup', () => { touching = false; if (redrawQueued) { redrawQueued = false; requestAnimationFrame(draw); } }, true);
 document.addEventListener('pointercancel', () => { touching = false; }, true);
 function draw() {
