@@ -119,7 +119,7 @@ CH.far_escort = {
 
 // ---------- 누명: 내 초식 자국이 찍힌 시신 ----------
 CH.framed = {
-  n: '누명', first: 'accused',
+  n: '누명', first: 'accused', noQuit: true, // 누명은 등을 돌린다고 벗겨지지 않는다: 도중에 손을 떼는 선택을 붙이지 않는다
   init(P, S, i) {
     const art = G.LIFE.mainArt(P);
     S.v.art = art && art.def ? art.def.n : '내 손';

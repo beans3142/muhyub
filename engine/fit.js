@@ -440,6 +440,8 @@ E.factionYear = function* (P) {
     // 목숨이 걸린 싸움이다(2026-12-04 사용자: 사문에서 잘 살다가 마교가 쳐들어와 죽을 수 있어야 한다)
     const foe = foeOf(P, f); if (!foe || foe.t === f.t) return;
     const purge = foe.t === '정';
+    // 연계 이야기를 따라 사문을 떠나 있는 몸은 그 밤 산문에 없다. 기별로만 듣는다(2026-12-08: 용병 전장에 있는데 사문 외원에서 칼을 뽑았다)
+    if (P.chain && !P.chain.paused) { s.feud = { id: foe.id, until: P.year + 3 }; say(P, `멀리서 기별이 닿았다. ${J(foe.n, '이가')} ${purge ? '토벌을 내걸고' : '밤을 틈타'} ${f.n}의 근거지를 덮쳤다고 한다. 그 밤 나는 산문에 없었다.`, 'ng', P.month); return; }
     const n = makeNpc(P, purge ? `${foe.n}의 토벌대` : `${foe.n}의 습격대`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
     say(P, purge ? `${J(foe.n, '이가')} 토벌을 내걸고 ${f.n}의 근거지를 에워쌌다. 새벽 안개 속에서 화살이 먼저 날아들었다.` : `${J(foe.n, '이가')} 밤을 틈타 ${f.n}의 외원을 덮쳤다. 잠자던 제자들이 칼을 찾아 뛰쳐나왔다.`, 'big', P.month);
     const x = yield* fightAsk(P, n, purge ? '토벌' : '사문 습격', { forced: true, lethal: true });

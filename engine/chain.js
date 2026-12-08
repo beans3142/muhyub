@@ -30,8 +30,8 @@ C.active = P => !!(P.chain && !P.chain.paused);
 // 끼어드는 일: 크게 다친 몸, 본가에 닥친 일. 고르면 이야기를 접거나 미룬다
 function* interrupts(P, S, mo) {
   const i = I(), D = G.CHAINS[S.id];
-  if (P.hurt >= 2 && !S.restAsked) {
-    S.restAsked = true;
+  if (P.hurt >= 2 && (!S.restAsked || P.hurt > S.restAsked)) { // 이를 악물고 갔는데 몸이 더 나빠지면(중상→위중) 다시 묻는다(2026-12-08)
+    S.restAsked = P.hurt;
     // 아직 떠나지도 않았는데 막사로 옮겨질 수는 없다: 앓는 몸이면 이 일에서 빠진다
     if (D.camp && S.step === (D.first || 'start')) {
       if (D.lateJoin) { S.paused = true; S.pausedAt = now(P); S.late = 1; i.say(P, fillS(P, S, D.lateJoin.t), 'muted', mo); return 'stop'; } // 낫는 대로 늦게 합류한다
@@ -63,7 +63,7 @@ C.month = function* (P, mo) {
   const S = P.chain; if (!S) return;
   const D = G.CHAINS[S.id]; if (!D) { P.chain = null; return; }
   if (S.paused) {
-    if (P.hurt < 2) { S.paused = false; S.restAsked = false; S.at = now(P);
+    if (P.hurt < 2 && !P.closed) { // 앓는 사이 문을 걸었으면 문을 열고 나올 때까지 접어 둔다(2026-12-08) S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다
       if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }
       else if (S.until && now(P) > S.until) { /* 앓는 사이 때를 놓쳤다: 다시 오르지 않고 아래에서 끝낸다 */ }
@@ -72,6 +72,15 @@ C.month = function* (P, mo) {
     return;
   }
   if (S.until && now(P) > S.until) { yield* end(P, S, { t: D.late || '너무 늦었다. 누군가 먼저 끝을 보았다는 소식이 들렸다.', quit: !!D.lateQuit }); return; }
+  // 2026-12-08: 옥에 갇히거나 붙잡혀 간 몸으로는 이야기를 이어 갈 수 없다(옥중에서 현상금 사냥이 계속 돌았다).
+  // 풀려날 때까지 기다리고, 반년을 넘기면 그사이 일이 흩어진 것으로 접는다
+  if (P.jail || P.captivity) {
+    if (S.heldAt == null) S.heldAt = now(P);
+    if (now(P) - S.heldAt >= 6) { yield* end(P, S, { t: `갇혀 지내는 사이 「${D.n}」의 일은 흩어졌다. 돌아갈 자리는 이미 없었다.`, quit: true }); }
+    return;
+  }
+  if (S.heldAt != null) { S.heldAt = null; S.at = Math.max(S.at, now(P)); I().say(P, `풀려난 몸으로 「${D.n}」의 길에 다시 올랐다.`, 'recall', mo); return; }
+  if (P.closed) return; // 문을 건 동안에는 걸음을 떼지 않는다
   if (now(P) < S.at) return;
   if ((yield* interrupts(P, S, mo)) === 'stop') return;
   if (!P.chain) return;
@@ -92,6 +101,13 @@ function hintOf(P, S, c) {
   return parts.filter(Boolean).join('. ');
 }
 
+// 이야기 데이터에 접는 선택(end.quit)이 하나라도 적혀 있는가
+const quitMemo = new Map();
+function hasQuit(D) {
+  if (quitMemo.has(D)) return quitMemo.get(D);
+  const v = Object.values(D.steps || {}).some(st => (st.ch || []).some(c => [c.ok, c.bad].some(o => o && o.end && o.end.quit)));
+  quitMemo.set(D, v); return v;
+}
 function* runStep(P, S, D, st, mo) {
   const i = I();
   // 엔진이 장면을 직접 짜는 걸음(gen): 진중의 일(engine/warlife.js). 끝나면 st.go로 넘어간다
@@ -119,7 +135,12 @@ function* runStep(P, S, D, st, mo) {
   let idx = 0;
   if (chs.length > 1 || st.ask) {
     const q = { ask: D.n + (st.title ? ' · ' + fillS(P, S, st.title) : ''), text: text + (read ? `<div class="sense">${read}</div>` : '') + (D.status ? D.status(P, S) : ''), month: mo, major: !!st.major, options: chs.map(c => [fillS(P, S, c.t), hintOf(P, S, c), 'fore']) };
+    // 2026-12-08: 소문을 쫓는 이야기(영물·무덤·현상금·영초·신병·비급)에는 도중에 손을 뗄 길이 없었다. 급하지 않은 갈림길에서 위험한 선택이 걸려 있으면
+    // '손을 떼고 돌아선다'를 덧붙인다. 전장(진중)처럼 빠질 수 없는 이야기, 이미 접는 선택을 따로 적어 둔 이야기, 급한 장면·큰 고비에는 붙이지 않는다
+    const canQuit = !P.auto && !D.camp && !D.noQuit && !hasQuit(D) && !st.major && !/^!/.test(String(typeof st.s === 'string' ? st.s : Array.isArray(st.s) ? st.s[0] : '')) && chs.some(c => c.fight || c.squad || (c.c && c.c !== '없음'));
+    if (canQuit) q.options.push(['손을 떼고 돌아선다', '이 일은 여기서 접는다. 얻은 것도 잃은 것도 여기까지다', 'fore']);
     idx = P.auto ? Math.floor(P.R() * chs.length) : yield q;
+    if (canQuit && idx === chs.length) { i.say(P, text, st.cls || 'path', mo); i.say(P, '▸ 손을 떼고 돌아선다', 'pick', mo); yield* end(P, S, { t: fillS(P, S, D.quitT || `「${D.n}」에서 손을 떼고 돌아섰다. 더 쫓을 일이 아니라고 여겼다.`), quit: true }); return; }
     if (!Number.isInteger(idx) || !chs[idx]) idx = 0;
   }
   i.say(P, text, st.cls || 'path', mo);
