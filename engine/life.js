@@ -8202,7 +8202,7 @@ LIFE.summary = function (P) {
   if (P.peak > 0) s.push(`이른 경지는 ${m ? `${REALMS[P.peak]}, 손에 익은 무공은 「${ESS(m.def.n + '」')}` : ESS(REALMS[P.peak])}.`); else s.push('무공의 문턱은 끝내 넘지 못했다.');
   if (P.force) s.push(`${J(P.force.name, '을를')} 세워 ${P.force.men}명을 거느렸다.`);
   else if (P.member) s.push(`${facDef(P.member.fid).n}의 ${J(rankName(P), '으로')} 살았다.`);
-  if (P.career) s.push(`${careerDef(P.career).n} 일로 ${careerDef(P.career).lad[P.rung]}에 이르렀다${(P.dishes || []).length ? `. 「${P.dishes[0]}」 같은 요리를 남겼다` : ''}${(P.forged || []).length ? `. 「${P.forged[0]}」 같은 병기를 벼렸다` : ''}.`);
+  if (P.career && (P.rung > 0 || P.age >= 20)) s.push(`${careerDef(P.career).n} 일로 ${careerDef(P.career).lad[P.rung]}에 이르렀다${(P.dishes || []).length ? `. 「${P.dishes[0]}」 같은 요리를 남겼다` : ''}${(P.forged || []).length ? `. 「${P.forged[0]}」 같은 병기를 벼렸다` : ''}.`);
   if (P.epithet) s.push(`강호는 그를 ${J('「' + P.epithet + '」', '이라')} 불렀다.`);
   { const el = LIFE.EP ? LIFE.EP.endLine(P) : ''; if (el) s.push(el); } // 진영마다 다른 이름, 이어받은 칭호
   if (P.spouse) s.push(`${J(P.spouse.name, '과와')} 혼인해 ${P.kids ? '자식 ' + P.kids + '명을 두었다' : '자식 없이 살았다'}.`);
