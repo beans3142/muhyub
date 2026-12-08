@@ -289,8 +289,8 @@ V.latentYear = function (P) {
   }
 };
 V.latentHint = (P, t) => { const st = P.latent && P.latent[t.n]; return st === 1 ? G.LATENT[t.n][1] : null; };
-V.latentWhen = (P, t) => { const L = (G.LATENT || {})[t.n]; if (!L) return null; const W = { fight: '싸우다 보면', crisis: '크게 다쳐 봐야', teacher: '스승이 짚어 줄 수도', qi: '심법을 익히면', pill: '영약을 먹어 보면', drink: '술을 마셔 보면', craft: '일을 해 보면', doctor: '앓아 보면', study: '배워 보면', crowd: '사람들 앞에 서 보면' };
-  const a = L[0].map(x => /^age:(\d+)$/.test(x) ? `${x.slice(4)}살 무렵` : W[x]).filter(Boolean); return a.join(', ') + ' 드러날 것 같다'; };
+V.latentWhen = (P, t) => { const L = (G.LATENT || {})[t.n]; if (!L) return null; const W = { fight: '싸우다 보면', crisis: '크게 다쳐 봐야', teacher: '스승이 짚어 주면', qi: '심법을 익히면', pill: '영약을 먹어 보면', drink: '술을 마셔 보면', craft: '일을 해 보면', doctor: '앓아 보면', study: '배워 보면', crowd: '사람들 앞에 서 보면' };
+  const a = L[0].map(x => /^age:(\d+)$/.test(x) ? `${x.slice(4)}살 무렵` : W[x]).filter(Boolean); return a.slice(0, 2).join(', 또는 ') + ' 드러난다.'; };
 
 // 화면용: 현 칭호 먼저, 그다음 전 칭호(최근 것부터)
 V.titleList = P => { const l = (P.titles || []).slice(); return l.filter(t => t.y1 == null).map(t => '현 ' + t.n + (t.at ? `(${t.at})` : '')).concat(l.filter(t => t.y1 != null).sort((a, b) => b.y1 - a.y1).map(t => '전 ' + t.n + (t.at ? `(${t.at})` : ''))); };

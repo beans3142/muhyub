@@ -1757,6 +1757,13 @@ LIFE.traitProse = function (t, P) {
   const all = out.concat(rest);
   return all.length ? all.join('. ') + '.' : '어떤 결인지 아직 잘 모르겠다.';
 };
+// 특성 설명은 한 줄만(2026-12-08 사용자: "도재 → 도(刀)류 무공의 성취가 빨라진다." 같은 식. 짐작하는 말은 넣지 않는다)
+LIFE.traitLine = function (t, P) {
+  const d = G.TRAIT_LINE && G.TRAIT_LINE[t.n];
+  if (d) return d;
+  const s = LIFE.traitProse(t, P).split('. ')[0].replace(/\.?$/, '.');
+  return s;
+};
 LIFE.aptView = function (P) {
   const W = G.APT_WORD; if (!W) return [];
   return ['근골', '오성', '심성', '풍모'].map(k => {
