@@ -2967,6 +2967,128 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "C28_n2": {
+  "age": 22,
+  "sex": "m",
+  "cls": "escort",
+  "mood": "proud"
+ },
+ "C28_n3": {
+  "age": 26,
+  "sex": "m",
+  "cls": "escort",
+  "mood": "calm"
+ },
+ "B07_n4": {
+  "age": 70,
+  "sex": "m",
+  "cls": "herb",
+  "mood": "warm"
+ },
+ "C29_n3": {
+  "age": 64,
+  "sex": "m",
+  "cls": "escort",
+  "mood": "warm"
+ },
+ "B09_n4": {
+  "age": 68,
+  "sex": "m",
+  "cls": "smith"
+ },
+ "F_shaolin_2m_n2": {
+  "age": 70,
+  "sex": "m",
+  "pal": "monk",
+  "cls": "monk",
+  "elder": true,
+  "mood": "calm"
+ },
+ "B22_n4": {
+  "age": 48,
+  "sex": "m",
+  "cls": "scholar"
+ },
+ "B22_n5": {
+  "age": 55,
+  "sex": "m",
+  "cls": "scholar"
+ },
+ "C26m_n2": {
+  "age": 26,
+  "sex": "m",
+  "cls": "foreign",
+  "mood": "cold"
+ },
+ "C25_n1": {
+  "age": 24,
+  "sex": "m",
+  "cls": "foreign"
+ },
+ "C26m_n3": {
+  "age": 66,
+  "sex": "m",
+  "cls": "foreign",
+  "mood": "cold"
+ },
+ "B02_n2": {
+  "age": 44,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "farm"
+ },
+ "B02_n3": {
+  "age": 50,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "farm",
+  "mood": "warm"
+ },
+ "B02_n4": {
+  "age": 68,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "farm"
+ },
+ "C28_n4": {
+  "age": 13,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "C16_n2": {
+  "age": 14,
+  "sex": "m",
+  "cls": "shadow",
+  "mood": "cold"
+ },
+ "C01_n1": {
+  "age": 22,
+  "sex": "m",
+  "cls": "tao",
+  "mood": "calm"
+ },
+ "C01_n2": {
+  "age": 28,
+  "sex": "m",
+  "cls": "tao"
+ },
+ "D04_n2": {
+  "age": 68,
+  "sex": "f",
+  "cls": "mart",
+  "mood": "warm"
+ },
+ "B31_n1": {
+  "age": 44,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "D14_n7": {
+  "age": 24,
+  "sex": "m",
+  "cls": "steward",
+  "mood": "warm"
+ },
  "D14_n4": {
   "age": 46,
   "sex": "m",
