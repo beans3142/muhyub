@@ -757,9 +757,13 @@ function leadHTML(lead) { if (!lead || !lead.lines || !lead.lines.length) return
 // 서술은 이어 흐르고 대사는 제 줄에서 시작한다. 한 줄 글자 수·장당 줄 수는 지금 화면(장면 칸 높이의 절반 남짓, 얼굴이 가리지 않는 데까지)에서 잰다.
 // 먼저 최소 장 수를 구한 뒤, 그 장 수를 지키는 가장 작은 한도로 다시 나눠 장마다 글이 고르게 들어가게 한다(첫 장에 한 줄만 남는 일 방지)
 function pageMetrics() {
-  const narrow = NARROW(), d = $('decision'), st = $('stage');
+  // 폭은 대화창이 아니라 장면 칸에서 구한다: 대화창은 숨거나 스크롤 막대가 생기면 폭이 달라져, 그리는 쪽과 넘기는 쪽(askNext)이 장 수를 다르게 셌다(선택지가 안 뜨고 멈춤)
+  const narrow = NARROW(), st = $('stage'), sw = st && st.clientWidth > 200 ? st.clientWidth : narrow ? 375 : 840;
   const fs = narrow ? 15.5 : 17, lh = fs * (narrow ? 1.85 : 1.9);
-  const w = (d && d.clientWidth > 200 ? d.clientWidth : st && st.clientWidth > 200 ? st.clientWidth - 30 : narrow ? 345 : 650) - (narrow ? 40 : 52);
+  let dw = sw - ((st && parseFloat(getComputedStyle(st).paddingLeft) * 2) || (narrow ? 24 : 48));
+  if (matchMedia('(max-height:500px) and (orientation:landscape)').matches) dw = sw * 0.58;
+  if (matchMedia('(min-width:960px) and (min-height:501px)').matches) dw = Math.min(dw, 900);
+  const w = dw - (narrow ? 40 : 52);
   const h = st && st.clientHeight > 200 ? st.clientHeight : narrow ? 560 : 700;
   const cpl = Math.max(14, Math.floor(w / (fs * 0.96)));
   const lines = Math.max(4, Math.min(9, Math.floor((h * (narrow ? 0.62 : 0.55) - (narrow ? 90 : 100)) / lh)));
@@ -887,7 +891,19 @@ let spkSeq = [];
 const dotsHTML = (k, n) => n > 10 ? `<span class="dots num">${k + 1} / ${n}</span>` : `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span>`;
 function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text, cur.q.options.length).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
 const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text, cur.q.options.length).length - 1;
-function resultCuts(r) { const seq = resultSeq(r), max = pgv('res'), cuts = []; let len = 0, cnt = 0, qs = 0; seq.forEach((l, i) => { const q = !!(l.q || /^["“]/.test(plain(l.t).trim())), n = plain(l.t).length + (q ? QCOST() : 0); if (i && (len + n > max || cnt >= PG.beats || (q && qs >= pgQuotes()))) { cuts.push(i); len = 0; cnt = 0; qs = 0; } len += n; cnt++; if (q) qs++; }); cuts.push(seq.length); return cuts; } // 2026-12-08 결과도 한 장에 세 덩이·대사 두 마디까지
+// 2026-12-08 결과 장도 실제 줄 수로, 장마다 고르게(물음 장과 같은 pageMetrics). 줄마다 제 문단이고, 첫 장엔 고른 길(▸), 끝 장엔 바뀐 것(tales)이 붙고, 장마다 「계속」 단추가 있다.
+// 그래도 넘치면 story()가 그 결과만 한도를 줄여 다시 나눈다(r._fix)
+function resultCuts(r) {
+  const m = pageMetrics(), key = m.key + ':' + (r._fix || 0); if (r._cuts && r._cutsKey === key) return r._cuts;
+  const seq = resultSeq(r), cplR = Math.floor(m.cpl * 17 / 16), cost = l => { const t = plain(l.t), q = !!(l.q || /["“]/.test(t)); return beatLines([{ t: l.t, q: q ? 1 : 0 }], cplR) * 0.92 + 0.25; }; // 결과 글은 16px/1.85(물음 장 17px/1.9의 0.92줄), 문단 사이 4px
+  const ts = talesOf(r), tl = ts.length ? Math.ceil(plain(ts.map(x => x.t).join(' ')).length / m.cpl) + 0.4 : 0;
+  const top = Math.max(3, m.lines - 1 - (r._fix || 0)), lastCap = Math.max(1.5, top - tl), cs = seq.map(cost);
+  const pack = cap => { const g = []; let end = seq.length, sum = 0, c = lastCap; for (let i = seq.length - 1; i >= 0; i--) { const add = cs[i] + (i === 0 ? 1 : 0); if (i < end - 1 && sum + add > c) { g.unshift(i + 1); end = i + 1; sum = 0; c = cap; } sum += add; } return g; };
+  const n = pack(top).length; let lo = 1.5, hi = top;
+  for (let k = 0; k < 12; k++) { const mid = (lo + hi) / 2; if (pack(mid).length <= n) hi = mid; else lo = mid; }
+  const cuts = pack(hi).concat(seq.length);
+  r._cuts = cuts; r._cutsKey = key; return cuts;
+}
 function resultWhy(r, step) {
   hiMoodSet((r.deltas || []).filter(d => d.k === '인연').map(d => { const [nm, rel] = String(d.v).split(' · '); return [nm, /원수/.test(rel || '') ? 'c' : 'w']; }));
   const seq = resultSeq(r), cuts = resultCuts(r), k = Math.min(cuts.length - 1, step || 0), n = cuts[k], from = k ? cuts[k - 1] : 0, done = n >= seq.length, tales = done ? talesOf(r) : [];
@@ -955,6 +971,7 @@ function story() {
   decision.replaceChildren();
   decision.className = active ? 'scene-decision' : 'hide';
   if (active) decision.append(active);
+  if (active && cur && cur.type === 'res' && !story.fixing && decision.scrollHeight - decision.clientHeight > 4 && (cur.r._fix || 0) < 8) { cur.r._fix = (cur.r._fix || 0) + Math.ceil((decision.scrollHeight - decision.clientHeight) / (NARROW() ? 28 : 32)) + 0.3; story.fixing = true; try { story(); } finally { story.fixing = false; } return; }
   if (active && cur && cur.type === 'ask' && !story.fixing) { const over = decision.scrollHeight - decision.clientHeight; if (over > 4) { const k = pageKey(cur.q.text, cur.q.options.length), f = pageFix.get(k) || { last: 0, all: 0 }, add = Math.ceil(over / (NARROW() ? 28 : 32)) + 0.3, last = !!decision.querySelector('.opts'); if ((last ? f.last : f.all) < 8) { if (last) f.last += add; else f.all += add; pageFix.set(k, f); story.fixing = true; try { story(); } finally { story.fixing = false; } return; } } }
   fd.innerHTML = box.innerHTML;
   if (stick) fd.scrollTop = fd.scrollHeight;
