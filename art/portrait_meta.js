@@ -2458,6 +2458,18 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "mood": "calm"
  },
+ "K_sect_km_3": {
+  "age": 14,
+  "sex": "m",
+  "cls": "sect",
+  "mood": "cold"
+ },
+ "K_sect_km_4": {
+  "age": 10,
+  "sex": "m",
+  "cls": "sect",
+  "mood": "sly"
+ },
  "B31_s2": {
   "age": 24,
   "sex": "m",
@@ -2955,6 +2967,140 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "D03_n1": {
+  "age": 62,
+  "sex": "m",
+  "cls": "mart",
+  "mood": "calm"
+ },
+ "D03_n2": {
+  "age": 70,
+  "sex": "m",
+  "cls": "mart"
+ },
+ "D03_n3": {
+  "age": 58,
+  "sex": "m",
+  "cls": "mart",
+  "mood": "cold"
+ },
+ "C05_n2": {
+  "age": 72,
+  "sex": "m",
+  "cls": "clan",
+  "elder": true,
+  "mood": "cold"
+ },
+ "F_shaolin_0m_n1": {
+  "age": 12,
+  "sex": "m",
+  "pal": "monk",
+  "cls": "monk"
+ },
+ "F_shaolin_0m_n2": {
+  "age": 11,
+  "sex": "m",
+  "pal": "monk",
+  "cls": "monk",
+  "mood": "shy"
+ },
+ "B29_n1": {
+  "age": 27,
+  "sex": "m",
+  "cls": "shady"
+ },
+ "B29_n2": {
+  "age": 19,
+  "sex": "m",
+  "cls": "shady",
+  "mood": "warm"
+ },
+ "C13_n8": {
+  "age": 66,
+  "sex": "m",
+  "cls": "black"
+ },
+ "C13_n9": {
+  "age": 60,
+  "sex": "m",
+  "cls": "black",
+  "mood": "cold"
+ },
+ "A25_n1": {
+  "age": 72,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A26_n1": {
+  "age": 66,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
+ "A27_n1": {
+  "age": 64,
+  "sex": "m",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "proud"
+ },
+ "A28_n1": {
+  "age": 70,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "mood": "cold"
+ },
+ "A29_n1": {
+  "age": 64,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
+ "A30_n1": {
+  "age": 66,
+  "sex": "f",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "warm"
+ },
+ "B27_n2": {
+  "age": 28,
+  "sex": "m",
+  "cls": "med"
+ },
+ "B27_n3": {
+  "age": 50,
+  "sex": "m",
+  "cls": "med",
+  "mood": "warm"
+ },
+ "F_shaolin_2m_n1": {
+  "age": 68,
+  "sex": "m",
+  "cls": "monk",
+  "elder": true,
+  "mood": "warm"
+ },
+ "C11m_n1": {
+  "age": 66,
+  "sex": "m",
+  "cls": "demon",
+  "elder": true
+ },
+ "D04_n1": {
+  "age": 64,
+  "sex": "f",
+  "cls": "mart",
+  "mood": "calm"
+ },
  "B07_n1": {
   "age": 68,
   "sex": "m",
@@ -3293,17 +3439,17 @@ window.PORTRAIT_META = {
   "wb": 2
  },
  "E07": {
-  "age": 82,
+  "age": 80,
   "sex": "m",
   "pal": "civ",
-  "cls": "civ"
+  "cls": "civ",
+  "mood": "sly"
  },
  "E08": {
-  "age": 80,
+  "age": 78,
   "sex": "f",
   "pal": "civ",
-  "cls": "civ",
-  "mood": "warm"
+  "cls": "civ"
  },
  "G01": {
   "age": 50,
