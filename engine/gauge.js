@@ -75,7 +75,7 @@ const OG = [
   ['나무', 40, '보통 사람의 몸이다'],
   ['가죽', 58, '살갗이 질겨 맨주먹은 크게 아프지 않다'],
   ['쇠뿔', 68, '굳은살과 단단한 살이 웬만한 매질을 받아 낸다'],
-  ['박달나무', 78, '몽둥이로 맞아도 뼈까지 울리지 않는다'],
+  ['돌', 78, '몽둥이로 맞아도 뼈까지 울리지 않는다'],
   ['바위', 90, '둔기를 정면으로 받아도 버틴다'],
   ['구리', 108, '무딘 날은 살갗에서 미끄러진다'],
   ['무쇠', 130, '잘 벼린 칼도 얕게만 든다'],
@@ -83,12 +83,14 @@ const OG = [
   ['도검불침', 195, '범상한 칼과 창이 들지 않는다. 검기도 쉽게 넘지 못한다'],
   ['금강불괴', 265, '무엇으로도 부서지지 않는다'],
 ];
-const SUB = ['초성', '소성', '대성'];
+const SUB = ['초성', '소성', '대성']; // 안에서만 쓴다(화면에는 보이지 않는다)
+// 화면의 이름: 「바위와 같은 몸」. 도검불침·금강불괴는 그대로
+const ogName = k => k >= OG.length - 2 ? OG[k][0] : `${jo(OG[k][0], '과', '와')} 같은 몸`;
 function ogStep(s) {
   const i = Math.max(0, OG.findIndex((x, k) => s >= x[1] && (k === OG.length - 1 || s < OG[k + 1][1])));
-  if (i === OG.length - 1) return { i, w: OG[i][0], say: OG[i][2] };
+  if (i === OG.length - 1) return { i, w: ogName(i), say: OG[i][2] };
   const sub = Math.min(2, Math.max(0, Math.floor((s - OG[i][1]) / ((OG[i + 1][1] - OG[i][1]) / 3))));
-  return { i, w: OG[i][0], say: OG[i][2], subw: SUB[sub] };
+  return { i, w: ogName(i), say: OG[i][2], sub, subw: SUB[sub] };
 }
 const HARD = 6; // 바위부터는 칼이 튕겨 나온다고 말할 만하다
 const ogWord = s => ogStep(s).w;
@@ -102,7 +104,7 @@ GA.og = function (P) {
   if (I().hasTrait(P, '금강불괴')) s = Math.max(s, 270);
   return s;
 };
-GA.axis3 = P => { const st = ogStep(GA.og(P)); return { k: '외공', v: st.w, s: st.subw || '', tip: st.say }; };
+GA.axis3 = P => { const st = ogStep(GA.og(P)); return { k: '외공', v: st.w, s: '', tip: st.say }; };
 
 // ---------- 주력 무공 ----------
 // 실전 숙련(a.prof, engine/artgate.js): 싸움과 수련으로 몸에 붙은 정도. 숙련이 얕은 무공은 제 위력의 일부만 낸다
