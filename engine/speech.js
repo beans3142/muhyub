@@ -197,7 +197,7 @@ function render(a, reg) {
 const restoreL = s => (!Tof(s) && LSTEM.has(setT(s, T_L)) ? setT(s, T_L) : s); // 받침 있는 줄기(먹·않)는 ㄹ 탈락이 아니다(2026-12-04 QA: 먹느냐→머오)
 function deInf(x) {
   if (!x) return null;
-  if (HINV[x.slice(-2)]) return x.slice(0, -2) + HINV[x.slice(-2)];
+  if (HINV[x.slice(-2)]) return x.length > 2 && x.slice(-2) === '이래' ? null : x.slice(0, -2) + HINV[x.slice(-2)]; /* '산적이래'는 이렇+어가 아니라 '산적이라고 해'다(2026-12-08 UI QA: '산적이렇어요') */
   if (HINV[x.slice(-1)] && x.length >= 1 && /^(그래|이래|저래|어때)$/.test(x.slice(-2))) return null;
   if (x.endsWith('해')) return x.slice(0, -1) + '하';
   const ch = lastCh(x); if (!isH(ch)) return null;
@@ -766,7 +766,7 @@ function whoSaid(P, n, before) {
   if (/(^|\s)(내가|나는|나도|난|나)\s/.test(' ' + last + ' ') && !/(^|\s)(나를|내게|나에게|날)\s/.test(' ' + last + ' ')) return 'me';
   { // 일반 지칭은 그 사람의 성별·나이와 맞을 때만 그 사람이다(남자 흑도가 상대인데 "여인이 울먹였다" 뒤의 말을 그의 말로 읽던 것)
     const f = n.sex === 'f', m = n.sex === 'm', a = n.age, gen = [...last.matchAll(/(^|\s)(상대|그가|그는|그녀가|그녀는|사내가|사내는|노인이|노인은|여인이|여인은|아이가|아이는|녀석이|녀석은|그쪽이|그 사람이|그 사람은)/g)].map(x => x[2]);
-    const fits = w => /^그녀|^여인/.test(w) ? !m : /^사내/.test(w) ? !f : /^노인/.test(w) ? !(a != null && a < 45) : /^아이/.test(w) ? !(a != null && a >= 16) : true;
+    const fits = w => /^그녀|^여인/.test(w) ? !m : /^사내/.test(w) ? !f : /^노인/.test(w) ? !(a != null && a < 45) : /^아이/.test(w) ? ((a != null && a < 16) || /아이|꼬마|소년|소녀|동자|동무|또래|어린/.test(n.role || '')) : true; /* 나이를 모르는 어른을 '아이가 말했다'의 주인으로 읽지 않는다 */
     if (gen.length && fits(gen[gen.length - 1])) return 'n';
   }
   const role = (n.role || '').split(/\s+/).pop();
@@ -778,6 +778,7 @@ function whoSaid(P, n, before) {
 const THIRD = /^(어머니|아버지|할머니|할아버지|어미|아비|형|누나|언니|오빠|오라비|동생|아우|누이|삼촌|숙부|이모|고모|외숙|조카|아들|딸|며느리|아내|남편|촌장|이장|훈장|사범|교두|스승|사부|사형|사제|사저|사매|사숙|사백|장로|장문인|노인|노파|영감|할멈|할미|노승|스님|도사|아이|꼬마|소년|소녀|사내|여인|아낙|아낙네|아주머니|아저씨|처녀|총각|주인|주모|점소이|의원|약방 주인|상인|행상|포졸|포쾌|관리|병사|무사|낭인|표사|표두|두목|졸개|산적|도적|거지|이웃|동무|친구|벗|손님|나그네|하인|하녀|시녀|머슴|사공|뱃사공|어부|농부|사냥꾼|대장장이|목수|선비|서생|무인|검객|협객|살수|자객|사람들|누군가|상대)$/;
 function thirdSubj(sent) {
   const ws = String(sent).trim().split(/\s+/).slice(0, 3);
+  for (let i = 1; i < ws.length; i++) if (/^(하나|둘|셋|몇몇?|여럿)(이|가)$/.test(ws[i]) && THIRD.test(ws[i - 1])) return true; /* '아이 하나가 내 옆구리를 찔렀다' */
   for (const w of ws) {
     const m = w.match(/^([가-힣]{1,6}?)(님)?(이|가|께서|들이)$/);
     if (!m) continue;
@@ -805,6 +806,7 @@ SP.event = function (P, n, text, opts = {}) {
     const before = text.slice(0, m.index);
     let w = whoSaid(P, n, text.slice(last ? last : 0, m.index) || before); if (w === 'x') w = 'other'; else w = w || whoAfter(P, n, text.slice(m.index + m[0].length));
     if (!w && opts.strict === false && prevWho) w = prevWho;
+    if (w === 'me' && prevWho === 'other') { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = 'me'; continue; } /* 제삼자의 말에 답하는 내 말은 그 사람에게 하는 말이다. 이 장면 상대에게 맞춘 말씨로 바꾸지 않는다('산적이 밥값을 왜 해?'가 '왜 하세요?'로) */
     let q = m[1];
     if (text[m.index - 1] === '=') continue; // 태그 속성의 따옴표
     if (q[0] === SP.MARK) { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = ''; continue; }
