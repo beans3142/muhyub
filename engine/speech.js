@@ -117,7 +117,7 @@ function plainStem(a) {
   if (!a || a.cop || !a.stem) return a;
   let st = a.stem;
   const D = [[/뵙$/, '보'], [/뵙겠$/, '보겠'], [/드리$/, '주'], [/드리겠$/, '주겠'], [/여쭈$/, '묻'], [/여쭙$/, '묻'], [/계시$/, '있'], [/계셨$/, '있었'], [/주무시$/, '자'], [/드시$/, '먹'], [/말씀하$/, '말하'], [/말씀드리$/, '말하']];
-  for (const [re, to] of D) if (re.test(st)) { st = st.replace(re, to); return Object.assign({}, a, { stem: st }); }
+  for (const [re, to] of D) if (re.test(st)) { st = st.replace(re, to); return Object.assign({}, a, { stem: st }, /(있|없)$/.test(st) ? { act: false } : {}); } /* 계시→있은 '있는다'가 아니라 '있다'(2026-12-08 UI QA) */
   if (/(모|마)(시겠|셨|시)$/.test(st)) return a; // 모시다·마시다의 '시'는 높임이 아니다
   if (/셨$/.test(st)) { const b = st.slice(0, -1) + '시', base = b.replace(/으?시$/, ''); if (base) return Object.assign({}, a, { stem: setT(inf(base), T_SS) }); }
   if (/(으)?시겠$/.test(st)) { let b = st.replace(/(으)?시겠$/, ''); const bl = b && isH(lastCh(b)) && Tof(b) === 0 ? setT(b, T_L) : null; if (bl && LSTEM2.has(bl)) b = bl; return Object.assign({}, a, { stem: b + '겠' }); } /* 아시겠 → 알겠 */
@@ -219,7 +219,7 @@ function deInf(x) {
   if (/[가나]$/.test(x) && pre && Tof(pre) === T_N) return null;
   return x;
 }
-function parse(w, q) {
+function parse(w, q, prevW) {
   if (!w || !isH(lastCh(w))) return null;
   if (/^(우와+|와+|오+|어+|에이|흥|쳇|칫|아이고|어이쿠|어머|세상에|허|허허|하하|호호|헤헤|흐흐|에헤|저런|이런|맙소사|옳지|좋아|됐다|그래|네|예|응|어휴|휴|으악|아야|앗|엥|헉|쉿|음|흠|글쎄)$/.test(w)) return null;
   // 부르는 말(도둑놈아·이 녀석아·얘야)과 되묻는 말(뭐라·뭐라고)은 술어가 아니다(2026-12-04 QA: 뭐라?→무게?, 이 도둑놈아!→도둑놈으시오)
@@ -257,7 +257,9 @@ function parse(w, q) {
   const euStrip = (p, sfx) => { if (!p) return null; if (/우$/.test(p) && BIRR_RE.test(setT(p.slice(0, -1) + p.slice(-1), 0) + '') && false) return null; if (p.endsWith('으')) return p.slice(0, -1); if (p.length > 1 && p.endsWith('우') && BIRR_RE.test(setT(p.slice(0, -1), T_B) || '')) return setT(p.slice(0, -1), T_B); return LSTEM.has(setT(p, T_L)) && sfx ? setT(p, T_L) : p; };
   if ((m = w.match(/^(.+?)십시오$/))) return /^마$/.test(m[1]) || /\s마$/.test(m[1]) ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.+?)시지요$/))) return /(^|\s)마$/.test(m[1]) || m[1] === '마' ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
+  if ((m = w.match(/^(.*)계세요$/))) return q ? A(m[1] + '계시', 'q', 'haeyo', true, { hon: 1 }) : A(m[1] + '있', 'imp', 'haeyo', true); // '계세요?'가 '계?'로 깨지던 일(2026-12-08)
   if ((m = w.match(/^(.+?)세요$/))) return m[1] === '마' ? A('말', 'imp', 'haeyo', true, { neg: true }) : A(euStrip(m[1], 1), q ? 'q' : 'imp', 'haeyo', true, q ? { hon: 1 } : {});
+  if ((m = w.match(/^(.*)계시오$/))) return q || /고\s*$/.test(m[1]) || /고$/.test(prevW || '') ? A(m[1] + '계시', q ? 'q' : 'decl', 'hao', true) : A(m[1] + '있', 'imp', 'hao', true); // '계시오'는 '계시다'의 하오체다. 시키는 말로 읽으면 '계라'가 된다(2026-12-08 UI QA)
   if ((m = w.match(/^(.+?)시오$/)) && q && m[1] !== '마') { const b = euStrip(m[1], 1); if (b) return A(restoreL(b), 'q', 'hao', true); } // '아시오?'는 묻는 말이다(2026-12-04 UI QA: 알아라?)
   if ((m = w.match(/^(.+?)시오$/))) return m[1] === '마' ? A('말', 'imp', 'hao', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hao', true);
   if (w === '마오') return A('말', 'imp', 'hao', true, { neg: true });
@@ -381,7 +383,7 @@ function fixSentence(sen, reg, o) {
   const q = /\?/.test(punc);
   // 낱말 끝에 붙은 따옴표·말줄임 등은 떼어 둔다
   const mm = word0.match(/^(.*?)([』」'"\)]*)$/), word = mm[1], close = mm[2];
-  let a = parse(word, q);
+  let a = parse(word, q, (head.match(/(\S+)\s*$/) || [])[1]);
   if (!a || a.reg === reg) return sen;
   if (o.keepPolite && reg === 'hao' && POLITE.has(a.reg)) return sen; // 낯선 사이의 공손함은 글쓴이의 뜻으로 둔다
   if (o.keepPlain && reg === 'hao' && familyOf(a.reg) === 'plain') return sen; // 거친 사람의 반말은 그대로
