@@ -536,6 +536,19 @@ body{background:var(--bg);color:var(--ink)}
 
 /* 말하는 결은 대사 앞 괄호로(2026-12-07 사용자: 이름표 옆 작은 글씨는 안 보인다) */
 .vn-tone{font-weight:400;color:#6b5a43}
+/* ===== 2026-12-08 소설체 대사(사용자: 이름표·색 막대 대화창이 쓰레기 같다): 서술과 대사는 같은 글씨·같은 크기, 대사는 제 줄에.
+   이름은 앞 서술로 누가 말하는지 알 수 없을 때만(.cue) 대사 앞에 작게 ===== */
+#decision .dq,.feed .dq,.dq{display:block;margin:.55em 0;padding:0;border:0;font-weight:500;color:#1d160f;letter-spacing:0;line-height:inherit}
+#decision .dq .spk,.feed .dq .spk,.dq .spk{display:none}
+#decision .dq.cue .spk,.feed .dq.cue .spk,.dq.cue .spk{display:inline;margin:0 .5em 0 0;padding:0;background:none;box-shadow:none;border:0;font:600 .72em/1 "Noto Sans KR",sans-serif;letter-spacing:.04em;color:#8f2a1d;vertical-align:.12em}
+#decision .dq.cue.me .spk,.feed .dq.cue.me .spk{color:#2f4a63}
+#decision .dq .dqt,.feed .dq .dqt,.dq .dqt{display:inline}
+.dq+.dq{margin-top:.35em}
+#decision.scene-decision .q.page,#decision.scene-decision .rlines{color:#2e251b}
+#decision.scene-decision .q.page{font-size:17px;line-height:1.9}
+.resb .rlines{font-size:16px;line-height:1.85}
+.resb .rlines p{margin:0 0 .3em}.resb .rlines p+p{margin-top:.3em}
+.feed .dq{font-size:1em;margin:.3em 0}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -794,6 +807,7 @@ function sceneCastFor(P, base, seq) {
 function dlgUpTo(pages, k, ctx) { for (let i = 0; i < k; i++) dlg(pages[i], ctx); return ctx; }
 // 대사 한 마디만 있는 장은 대사창처럼: 말하는 사람 이름표를 크게 위에 단다
 function vnWrap(html) {
+  return { html, say: false }; // 2026-12-08 소설체: 대사 한 마디짜리 장도 큰 이름표 없이 글 그대로(아래는 옛 대사창 방식)
   const ds = html.match(/class="dq(?: [^"]*)?"/g) || [];
   if (ds.length !== 1) return { html, say: false };
   const m = html.match(/data-spk="([^"]+)"/), me = /class="dq me/.test(html);
