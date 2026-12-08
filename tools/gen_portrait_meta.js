@@ -11,7 +11,9 @@ const MORE = { E07: 'civ', E08: 'civ', D01: 'mart', D02: 'mart', D03: 'mart', D0
   E01: 'village', E02: 'porter', E03: 'village', E04: 'shady', E05: 'shady', E06: 'gov' };
 // G: 버린 경국지색 초안을 NPC로 쓴 그림(art/roster_npcb.json). [부류, 형편, 우두머리, 원로]
 const BEAUTY_NPC = { G01: ['geo'], G02: ['geo'], G03: ['civ', 2], G04: ['merchant'], G05: ['artist', null, true], G06: ['artist'], G07: ['demon', null, false, true],
-  G08: ['black'], G09: ['black', null, true], G10: ['black', null, true], G11: ['merchant'], G12: ['farm'], G13: ['court'] };
+  G08: ['black'], G09: ['black', null, true], G10: ['black', null, true], G11: ['merchant'], G12: ['farm'], G13: ['court'],
+  // 경국지색으로 버린 기녀 그림(2026-12-08): G14·G15는 젊은 판과 _s3 중년 판이 같은 얼굴, G16은 젊은 판만
+  G14: ['artist'], G15: ['artist'], G16: ['artist'] };
 // 따로 정한 그림: 거지 아이는 개방 무인이 아니라 가난한 평민 아이(ui/core.js에서 그냥 거지는 평민 부류)
 const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 } };
 // 그림에 보이는 나이가 프롬프트 나이와 크게 다른 그림(2026-12-08 얼굴판 전수 검사). 프롬프트 나이를 쓰면 마흔 무인에게 열여섯 얼굴이,

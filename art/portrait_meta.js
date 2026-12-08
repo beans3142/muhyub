@@ -3806,6 +3806,35 @@ window.PORTRAIT_META = {
   "cls": "court",
   "mood": "cold"
  },
+ "G14": {
+  "age": 26,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "sly"
+ },
+ "G14_s3": {
+  "age": 42,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "calm"
+ },
+ "G15": {
+  "age": 22,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "calm"
+ },
+ "G15_s3": {
+  "age": 40,
+  "sex": "f",
+  "cls": "artist"
+ },
+ "G16": {
+  "age": 24,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "warm"
+ },
  "P_fbA_3_ma": {
   "age": 45,
   "sex": "f"
