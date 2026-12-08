@@ -1,0 +1,38 @@
+// 특성 효과의 열쇠가 엔진에 닿는가(T60, 2026-12-08). 몇 분이면 끝난다.
+// 1) check{라벨}: N생을 돌려 실제로 열린 판정(스탯·라벨)을 모으고, 같은 규칙(life.js check)으로 걸리는지 본다.
+// 2) mul{이름}·special·ban: 엔진 코드가 그 이름을 읽는지 본다.
+// 실행: node tools/check_trait_keys.js [생 수=30]
+global.window = global;
+const path = require('path'), fs = require('fs');
+const R = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(R, m[1]));
+const L = global.LIFE; L.init();
+const N = +(process.argv[2] || 30);
+const seenCk = new Map();
+L.ckSpy = (stat, label) => { const k = `${stat || ''}\u0001${label || ''}`; seenCk.set(k, (seenCk.get(k) || 0) + 1); };
+for (let i = 0; i < N; i++) {
+  const P = L.create({ seed: 4242 + i * 131, noWorld: true }); P.auto = true;
+  const g = L.run(P); let r = g.next(), k = 0;
+  while (!r.done && k++ < 3e5) { let a; if (r.value && r.value.ask) a = Math.floor(P.R() * r.value.options.length); r = g.next(a); }
+}
+L.ckSpy = null;
+const opened = [...seenCk.keys()].map(k => k.split('\u0001'));
+const src = fs.readdirSync(path.join(R, 'engine')).map(f => fs.readFileSync(path.join(R, 'engine', f), 'utf8')).join('\n') + fs.readFileSync(path.join(R, 'data', 'traitbook.js'), 'utf8'); // 특성 이름으로 여는 사건(traitbook)도 읽는 곳이다
+const tfSp = [...src.matchAll(/\.special\(P, '([^']+)'/g)].map(m => m[1]);
+const tfCk = new Set([...src.matchAll(/TF\.ck\(P, '([^']+)'/g)].map(m => m[1]));
+const G = global, pool = [...(G.TRAITS || []), ...(G.TRAITS_STORY || []), ...(G.TRAITS_EVENT || []), ...(G.TRAITS_MINOR || [])];
+const seen = new Set(), dead = [];
+const ART_KEYS = new Set(['검', '도', '창', '봉', '권', '장', '각', '지법', '암기', '편', '곤']);
+const fakeP = { arts: [], traits: [] };
+const hit = k => tfCk.has(k) || src.includes(`tsum(P, '${k}')`) || src.includes(`x.${k} `) || src.includes(`c.${k} `) || k.split('·').every(w => ART_KEYS.has(w)) /* 무공 종류 열쇠는 싸움(life.js kindCk)이 읽는다 */ || opened.some(([stat, label]) => L.ckMatch(fakeP, k, stat, label));
+for (const t of pool) {
+  if (seen.has(t.n)) continue; seen.add(t.n);
+  const fx = t.fx || {};
+  for (const k of Object.keys(fx.check || {})) if (!hit(k)) dead.push(['check', t.n, k]);
+  for (const k of Object.keys(fx.mul || {})) if (!src.includes(`'${k}'`)) dead.push(['mul', t.n, k]);
+  for (const k of [].concat(fx.special || [])) if (!src.includes(`'${t.n}'`) && !tfSp.some(a => String(k).includes(a))) dead.push(['special', t.n, k]);
+}
+if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, opened.map(x => x.join(' | ')).join(String.fromCharCode(10)));
+console.log(`특성 ${seen.size}종, ${N}생에서 열린 판정 ${opened.length}가지. 엔진에 닿지 않는 열쇠 ${dead.length}개`);
+for (const d of dead) console.log(d.join(' | '));

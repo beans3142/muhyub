@@ -195,7 +195,7 @@ function* libraryDuty(P, f, foe) {
   const clan = f.lad === 'clan', room = clan ? '가문 서고' : LIFE.archOf(f);
   P.merit += 3;
   const sharp = P.traits.reduce((x, t) => x + ({ 꼼꼼함: 15, 박학: 15, 일목십행: 12, '눈치 빠름': 10, '책을 가까이함': 10, 똑똑함: 8, 난독증: -15, 문맹: -30 }[t.n] || 0), 0);
-  const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + (P.apt.오성 - 50) / 3;
+  const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + LIFE.aptMod(P.apt.오성, 3);
   const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : f.rel === '불' ? [`${I().J(room, '을를')} 지키는 노승`, '귀가 어두운 서고지기 노승'] : f.rel === '도' ? [`${I().J(room, '을를')} 지키는 늙은 도인`, '귀가 어두운 서고지기 노인'] : [`${I().J(room, '을를')} 지키는 노인`, '귀가 어두운 서고지기 노인']);
   say(P, pk(P, [`${room}에 앉아 한 달 동안 먼지를 털고 책을 말렸다. ${J(keeper, '이가')} "책은 바람을 쐬어야 오래간다" 하며 창을 열어 두라 했다.`, `${room} 당번이 돌아왔다. 등잔 하나를 켜 두고 좀먹은 책들을 한 권씩 손보았다. ${J(keeper, '은는')} 구석에서 졸고 있었다.`]), 'act', P.month);
   const a = mainArt(P), r = P.R();

@@ -27,7 +27,7 @@ const LV = v => v >= 95 ? 3 : v >= 70 ? 2 : v >= 50 ? 1 : 0;
 function odds(P, st, dc, extra = 0) {
   const i = I(); let mod = extra;
   if (st && st.startsWith('자질:')) mod += (P.apt[st.slice(3)] - 50) / 2;
-  else if (st === '풍모') mod += (P.apt.풍모 - 50) / 2;
+  else if (st === '풍모') mod += LIFE.aptMod(P.apt.풍모, 2);
   else if (st && P.st && st in P.st) mod += LIFE.statMod ? LIFE.statMod(P, st) : (i.baseOf(P, st) - 100) / 4;
   for (const c of i.fxAll(P, 'check')) if (typeof c[st] === 'number') mod += c[st];
   if (P.hurt) mod -= [0, 5, 10, 20][P.hurt];

@@ -179,7 +179,8 @@ C.sendOff = function (P, kind) {
   const g = P.flags.group, l = peers(P, f);
   const inG = g ? l.filter(n => g.ids.includes(n.id)) : [];
   const pool = kind === 'errand' ? l.filter(n => has(n, ['사형', '사저'])) : (inG.length ? inG : l);
-  const c = pool.sort((a, b) => (b.bond || 0) - (a.bond || 0))[0];
+  const sc = n => LIFE.RP && LIFE.RP.compScore ? LIFE.RP.compScore(P, n) : (n.bond || 0); // 인연끼리의 사이도 본다(engine/rapport.js 8장)
+  const c = pool.sort((a, b) => sc(b) - sc(a))[0];
   if (!c) return null;
   P.comp = c.id; P.flags.circleComp = { id: c.id, until: P.flags.roamUntil };
   const rel = c.rels.find(r => SIB.includes(r));

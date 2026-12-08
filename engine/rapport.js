@@ -158,6 +158,7 @@ RP.lead = function (P, n, body, t, visit) {
   if (!(n.rels || []).length && !(n.mem || []).length) return null;
   const s = S(P); s.nLead++;
   if (SAD.test(body || '') || (t && /^(lf_parent_death|ms_master_dies)$/.test(t.id))) return null;
+  if (/남에게 들었|전해 들|소문이|말이 줄었|아무 말도 하지 않|눈을 피|등을 돌|소식이 왔|서신이 왔|빚쟁이|금이 갔|틀어졌/.test(body || '')) return null; // 그 사람이 눈앞에 없거나 사이가 틀어진 장면에서 '그때 진 빚, 잊지 않았다'를 하지 않는다(2026-12-08)
   if (n.rpLeadY === P.year && P.R() < 0.75) return null;
   const hasQ = /"|“/.test(body || ''), gap = P.year - (n.met ?? n.since ?? P.year);
   let pre = '', q = false;
@@ -573,8 +574,9 @@ function* repay(P) {
   const n = P.bonds.filter(b => alive(b) && (b.owe || 0) > 0 && (b.bond || 0) >= 5 && (b.age || 20) >= 12).sort((a, b) => (b.owe || 0) - (a.owe || 0))[0];
   if (!n || P.R() > 0.4) return false;
   n.owe--; S(P).nRepay++;
-  const e = (n.mem || []).filter(x => x.k === 'helped' || x.k === 'taught').pop();
-  const lead = `${J(named(n), '이가')} 찾아왔다. ${quote(P, n, [`${e && e.t ? `「${e.t}」 때 ` : ''}진 빚은 잊지 않았소.`, `${e && e.t ? `「${e.t}」 때 ` : ''}진 빚, 잊지 않았다.`, `${e && e.t ? `「${e.t}」 때 ` : ''}입은 은혜는 잊지 않았습니다.`])}`;
+  const ms = (n.mem || []).filter(x => x.k === 'helped' || x.k === 'taught'), e = ms.filter(x => !x.rep).pop() || ms.pop(); if (e) e.rep = 1;
+  const again = (n.rpRepN = (n.rpRepN || 0) + 1) >= 2; // 두 번째로 갚으러 올 때는 같은 말을 되풀이하지 않는다
+  const lead = again ? `${J(named(n), '이가')} 또 찾아왔다. ${quote(P, n, pk(P, [['그 일은 한 번으로 갚을 일이 아니오.', '그 일은 한 번으로 갚을 게 아니지.', '그 일은 한 번으로 갚을 일이 아닙니다.'], ['지난번 것으로는 내 마음이 편치 않소.', '지난번 걸로는 내 마음이 안 편하다.', '지난번 것으로는 제 마음이 편치 않습니다.']]))}` : `${J(named(n), '이가')} 찾아왔다. ${quote(P, n, [`${e && e.t ? `「${e.t}」 때 ` : ''}진 빚은 잊지 않았소.`, `${e && e.t ? `「${e.t}」 때 ` : ''}진 빚, 잊지 않았다.`, `${e && e.t ? `「${e.t}」 때 ` : ''}입은 은혜는 잊지 않았습니다.`])}`;
   const strong = (n.realm || 0) > P.realm, rich = /상인|행수|주인|객주|부자|대행수/.test(n.role || '') || P.R() < 0.3;
   let how;
   if (strong && P.arts.length && P.R() < 0.5) { const m = i.mainArt(P); if (m) m.sung = Math.min(Math.max(i.sungCap(P, m) / 12 * i.artMax(m.def), m.sung), m.sung + i.artMax(m.def) / 25); how = `${J(n.name, '이가')} 연무장에 나를 세우고 사흘 동안 내 칼을 보아 주었다. ${m ? `「${m.def.n}」의 막혔던 데가 뚫렸다.` : ''}`; }
@@ -688,12 +690,93 @@ function pickFrom(P, list) {
   for (const x of list) { let c; try { c = x.find(P) || []; } catch (e) { c = []; } c = c.filter(n => n && alive(n)); if (c.length) pool.push({ x, n: pk(P, c), w: x.w }); }
   return pool.length ? I().wpick(P, pool, q => q.w) : null;
 }
+// ---------- 7. 기억이 사건을 가른다(2026-12-08, N18) ----------
+// 사건 틀에 아는 사람이 나오면 그 사람이 나와 겪은 일이 판정과 선택지를 바꾼다.
+// 내가 도왔던 사람·함께 싸운 사람·선물 받은 사람은 내 말에 귀를 연다. 내가 속였거나 부탁을 내친 사람은 쉽게 들어주지 않는다.
+// 열두 해 넘은 일은 흐려진다. 싸움은 이것을 쓰지 않는다(비무 전적은 tally가 맡는다).
+const MEM_V = { helped: 6, repaid: 3, together: 3, gift: 2, teach: 2, taught: 2, confide: 2, drink: 1, reconcile: 2, helpMe: 1, wronged: 4, event: 1, spar: 1, betray: -12, quarrel: -5, refused: -4 };
+const SOCIAL = new Set(['풍모', '언변', '성품', '수읽기', '위압', '지략', '자질:풍모']);
+RP.memMod = function (P, n, c) {
+  if (!n || typeof n !== 'object' || !P.bonds || !P.bonds.includes(n) || !alive(n) || !c || !c.c || c.c === '싸움' || c.c === '없음') return null;
+  if (has(n, ['아버지', '어머니', '자식', '배우자'])) return null;
+  const k = SOCIAL.has(c.c) ? 1 : 0.5; // 말과 낯으로 하는 판정에 크게, 손재주·머리로 하는 판정에는 절반만
+  const l = (n.mem || []).filter(e => P.year - e.y <= 12 && MEM_V[e.k]);
+  if (!l.length) return null;
+  let v = 0, top = null;
+  for (const e of l) { const w = MEM_V[e.k] * (P.year - e.y <= 4 ? 1 : 0.6); v += w; if (!top || Math.abs(w) > Math.abs(top.w)) top = { e, w }; }
+  v = Math.max(-20, Math.min(14, Math.round(v * k)));
+  if (!v) return null;
+  return { v, e: top.e };
+};
+// 판정이 기억 때문에 갈렸을 때만 한 줄을 남긴다
+RP.memSay = function (P, n, mm, r, month) {
+  if (!mm || !r || !n) return;
+  const decided = mm.v > 0 ? (r.ok && r.margin < mm.v) : (!r.ok && -r.margin <= -mm.v);
+  const strong = Math.abs(mm.v) >= 6 && (mm.v > 0) === !!r.ok && P.R() < 0.5; // 기억이 무거우면 판정을 가르지 않았어도 얼굴에 드러난다
+  if (!decided && !strong) return;
+  const e = mm.e, when = P.year - e.y <= 1 ? '지난번' : `${sino(P.year - e.y)} 년 전`, what = e.t ? `「${e.t}」 일` : '그 일';
+  S(P).nMemDecide = (S(P).nMemDecide || 0) + 1;
+  if (mm.v > 0) say(P, `${J(n.name, '이가')} ${pk(P, ['잠깐 나를 보더니 말했다.', '한숨을 쉬고 말했다.', '고개를 끄덕였다.'])} "${ln(P, n, [`${when} ${what}, 잊지 않았소.`, `${when} ${what}, 안 잊었다.`, `${when} ${what}, 잊지 않았습니다.`])}"`, 'ok');
+  else say(P, `${J(n.name, '이가')} 끝내 고개를 돌렸다. ${e.k === 'betray' ? `${when} ${what}을 아직 잊지 못한 얼굴이었다.` : e.k === 'refused' ? `${when} 내가 그의 청을 내친 일을 기억하는 듯했다.` : `${when} 다툰 일이 아직 남아 있었다.`}`, 'ng');
+};
+// 내게 빚진 사람이면 그 빚을 꺼내는 길이 열린다. 말로 청하는 갈래를 빌려, 판정 없이 들어준다. 빚은 한 번 쓰면 줄어든다
+const ASK_RE = /부탁|청한|청을|설득|사정|달랜|타이른|말한다|묻는다|캐묻|말로|이야기한다|권한다/;
+RP.choices = function (P, t, chs, n) {
+  if (!n || typeof n !== 'object' || !P.bonds.includes(n) || !alive(n) || !((n.owe || 0) > 0) || chs.some(c => c._rpOwe)) return [];
+  if (has(n, ['아버지', '어머니', '자식', '배우자', '원수'])) return [];
+  const e = (n.mem || []).filter(x => ['helped', 'reconcile', 'wronged'].includes(x.k) && P.year - x.y <= 15).sort((a, b) => b.y - a.y)[0];
+  if (!e) return [];
+  const base = chs.find(c => c.c && SOCIAL.has(c.c) && ASK_RE.test(c.t || '') && (c.ok || []).length && !c.ab) || chs.find(c => c.c && SOCIAL.has(c.c) && (c.ok || []).length && !c.ab && !/싸움|친다|벤다|때린/.test(c.t || ''));
+  if (!base) return [];
+  const when = P.year - e.y <= 1 ? '지난번' : `${sino(P.year - e.y)} 년 전`;
+  const line = `${J(n.name, '이가')} ${pk(P, ['한참 말이 없다가 고개를 끄덕였다.', '쓴웃음을 지었다.', '내 얼굴을 오래 보았다.'])} "${ln(P, n, ['그 일을 꺼내면 내가 할 말이 없지. 알겠소.', '그 얘길 꺼내면 할 말이 없지. 알았다.', '그 일을 꺼내시면 드릴 말씀이 없지요. 알겠습니다.'])}"`;
+  return [Object.assign({}, base, { t: `${when} ${e.t ? `「${e.t}」` : '그'} 일을 꺼내며 청한다`, c: '없음', dc: 0, _rpOwe: n.id, _rpLine: line, bad: [], fum: [] })];
+};
+RP.oweUsed = function (P, n, c) {
+  if (!c || !c._rpOwe || !n || n.id !== c._rpOwe) return;
+  n.owe = Math.max(0, (n.owe || 0) - 1); S(P).nOweAsk = (S(P).nOweAsk || 0) + 1;
+  RP.note(P, n, 'repaid', { t: '빚을 갚음', m: P.month });
+};
+
+// ---------- 8. 같은 패(사파·산채·살수·속가·표국) ----------
+// 사문 밖 소속에도 날마다 보는 얼굴이 하나쯤 있다. 같은 패 동료는 일이 있을 때 함께 나서고, 오래 함께하면 동료로 남는다
+const crewLife = P => { const f = myFac(P); return f && P.member && (!sectLife(P)) && (['bandit', 'assassin', 'info', 'escort', 'guard'].includes(f.lad) || P.member.disc === '속가제자'); };
+const crew = P => P.bonds.filter(n => alive(n) && has(n, ['같은 패']) && P.member && n.fid === P.member.fid);
+const CREW_W = { bandit: ['산채', '고갯길 매복 때마다 내 옆에 서는 사내다.', '칼보다 입이 먼저 나가는 녀석이다.', '산채에 든 지 오래라 길목마다 훤하다.'], assassin: ['조', '말이 없고 손이 빠르다.', '같은 조에서 일을 받는 사람이다.', '얼굴을 가리는 천을 늘 두 겹으로 감는다.'], info: ['패', '소문을 모아 오는 일을 같이 한다.', '장터 사람들 이름을 다 외운다.', '듣는 귀가 밝다.'], escort: ['표국', '표행마다 같은 수레를 맡는다.', '쟁자수 노릇부터 같이 한 사이다.', '말 다루는 솜씨가 좋다.'], guard: ['호위대', '같은 조로 밤 순찰을 돈다.', '창을 잡는 손이 단단하다.', '고참 노릇을 한다.'] };
+function ensureCrew(P) {
+  if (!crewLife(P) || P.age < 15 || P.captivity || P.flags.roamUntil > P.year || crew(P).length || P.R() >= 0.6) return;
+  const f = myFac(P), i = I(), w = CREW_W[f.lad] || ['문하', '함께 수련하는 속가 동기다.', '집이 같은 고을이라 자주 마주친다.', '배운 날이 나와 같다.'];
+  const fem = P.R() < (f.lad === 'bandit' ? 0.12 : 0.3);
+  const n = i.makeNpc(P, '같은 패', [-2, 4], { band: [Math.max(0, P.realm - 1), Math.min(5, P.realm + 1)], martial: true, sex: fem ? 'f' : 'm' });
+  n.org = f.n; n.fid = f.id; n.age = Math.max(15, P.age - 3 + Math.floor(P.R() * 9));
+  i.meet(P, n, '같은 패'); n.bond = Math.max(n.bond || 0, 10); n.rpCast = P.year; n.rpCrew = 1;
+  say(P, `${f.n}에서 자주 같이 일을 맡는 얼굴이 생겼다. ${J(n.name, '이다')}. ${pk(P, w.slice(1))}`, 'bond');
+}
+reg('crew_job', 0.9, P => crewLife(P) && P.age >= 15 ? crew(P).filter(n => cool(P, n, 'crew_job', 2)) : [], function* (P, n) {
+  const f = myFac(P), op = opener(P, n), lad = f ? f.lad : '';
+  const job = lad === 'bandit' ? '고갯길에 짐을 실은 수레가 지나간다는 말이 들어왔다' : lad === 'assassin' ? '둘이 함께 받은 일의 날짜가 잡혔다' : lad === 'escort' ? '같은 수레를 맡은 표행에서 한밤에 바퀴가 빠졌다' : lad === 'guard' ? '밤 순찰 길에 담 너머로 그림자 둘이 지나갔다' : lad === 'info' ? '장터에서 둘이 맡은 소문의 끝이 서로 달랐다' : '수련 뒤 함께 고을로 내려가는 길이었다';
+  const text = `${job}. ${op || `${J(n.name, '이가')} 내 어깨를 툭 쳤다. ${quote(P, n, ['이번에도 같이 가겠소?', '이번에도 같이 가자.', '이번에도 같이 가시겠습니까?'])}`}`;
+  yield* scene(P, '같은 패의 일', text, n, [
+    { t: '앞장선다', h: '함께 겪은 일이 남는다', w: 1.2, go: function* (P, n) { say(P, `${J(n.name, '과와')} 등을 맞대고 일을 치렀다. 끝나고 나서 ${J(n.name, '이가')} 말없이 술병을 내밀었다.`, 'ok'); RP.note(P, n, 'together', { t: '같은 패의 일' }); yield* fx(P, ['bond+5'], n); } },
+    { t: '뒤를 맡기고 몫을 나눈다', w: 1, go: function* (P, n) { say(P, `${J(n.name, '이가')} 앞에 서고 나는 뒤를 지켰다. 몫은 반으로 나눴다.`, 'ok'); RP.note(P, n, 'together', { t: '같은 패의 일' }); yield* fx(P, ['bond+2'], n); } },
+    { t: '이번에는 빠진다', w: 0.4, go: function* (P, n) { say(P, `${J(n.name, '이가')} 어깨를 으쓱하고 혼자 나갔다. 돌아와서는 내 쪽을 잘 보지 않았다.`, 'muted'); RP.note(P, n, 'refused', { t: '같은 패의 일' }); yield* fx(P, ['bond-4'], n); } },
+  ]);
+  used(P, n, 'crew_job');
+});
+// 동행을 고를 때 인연끼리의 사이를 본다(circle.sendOff가 부른다): 내 정인·배우자·벗과 앙숙인 사람은 빼고, 벗과 친한 사람은 앞세운다
+RP.compScore = function (P, c) {
+  let s = c.bond || 0;
+  const mine = P.bonds.filter(b => alive(b) && has(b, ['배우자', '정인', '벗', '의형제', '스승', '사부']));
+  for (const b of mine) { const k = (c.links || {})[b.id]; if (k === 'friend' || k === 'learn') s += 12; else if (k === 'feud' || k === 'jealous') s -= 40; else if (k === 'cold' || k === 'rival') s -= 15; }
+  return s;
+};
+
 RP.year = function* (P) {
   LIFE._curP = P;
   if (P.age < 10 || P.captivity || P.jail || (P.hurt || 0) >= 3 || P.plan === '폐관') return;
   const mo0 = P.month; P.month = 2 + Math.floor(P.R() * 9);
   try {
-    drift(P); ensureCast(P); flavor(P);
+    drift(P); ensureCast(P); ensureCrew(P); flavor(P);
     if (P._askN && P._askN.y === P.year && P._askN.n >= 7) return;
     if (yield* repay(P)) return;
     const r = P.R();

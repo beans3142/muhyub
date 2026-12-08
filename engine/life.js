@@ -279,7 +279,7 @@ function say(P, t, cls, m) { t = archFix(P, t); if (P._talkFix && t === P._talkF
 const yr = y => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
 
 // ---------- 스탯 ----------
-function aptFor(P, src) { return src === '근오' ? (P.apt.근골 + P.apt.오성) / 2 : P.apt[src]; }
+function aptFor(P, src) { return src === '근오' ? (aptEff(P.apt.근골) + aptEff(P.apt.오성)) / 2 : aptEff(P.apt[src]); }
 function statCap(P, s) {
   const br = STAT_BRANCH[s], src = BRANCH[br].find(x => x[0] === s)[1];
   let base = aptFor(P, src) * 2;
@@ -315,18 +315,39 @@ function statMod(P, stat) {
   return kid * (1 - w) + Math.max(kid, adult) * w;
 }
 LIFE.statMod = statMod;
+// T60(2026-12-08): 특성 check{열쇠}가 판정에 닿는 규칙. 예전에는 두 글자 이상 낱말만 라벨에서 찾아서 「밤」「길」「독」이 끝내 걸리지 않았고,
+// 「위협」「통솔」「교습」처럼 판정 쪽 이름(위압·이끌·가르)과 다른 열쇠도 걸리지 않았다. 한 글자 열쇠는 라벨의 꼬리표 낱말과 통째로 맞춘다.
+const CK_ALIAS = { 위협: /위압|겁을|으름장|기세로/, 통솔: /이끌|지휘|수하/, 용인: /이끌|맡긴다|자리에 앉/, 교습: /가르/, 관상: /간파|속내|얼굴을 살핀/, 제약: /영약|약을 짓|제작/, 잠입: /잠입|숨어든/, 야행: /야행|밤길/ };
+const ART_KEYS = new Set(['검', '도', '창', '봉', '권', '장', '각', '지법', '암기', '편', '곤']);
+function ckMatch(P, k, stat, label, ctx) {
+  if (k === stat) return true;
+  const words = ctx.split(/[\s·:,]+/);
+  return k.split(/[·:, ]/).some(w => {
+    if (!w) return false;
+    if (w.length >= 2 && label && label.includes(w)) return true;
+    if (words.includes(w) && !ART_KEYS.has(w)) return true;
+    if (CK_ALIAS[w] && CK_ALIAS[w].test(ctx)) return true;
+    if (ART_KEYS.has(w) && /싸움|비무|대회|생사/.test(ctx)) { const m = mainArt(P); return !!(m && m.def.k === w); }
+    return false;
+  });
+}
+LIFE.ckMatch = (P, k, stat, label) => ckMatch(P, k, stat, label || '', `${stat || ''} ${label || ''}`);
 function check(P, stat, dc, extra = 0, label = '') {
   let mod = extra;
+  if (LIFE.ckSpy) LIFE.ckSpy(stat, label); // 점검 도구(tools/check_trait_keys.js)가 어떤 판정이 실제로 열리는지 센다
   if (P._govCk) mod += P._govCk; // 관부와 얽힌 사건: 사(士) +10, 관원 +25(engine/society.js)
-  if (stat && stat.startsWith('자질:')) mod += (P.apt[stat.slice(3)] - 50) / 2;
-  else if (stat === '풍모') mod += (P.apt.풍모 - 50) / 2;
+  if (stat && stat.startsWith('자질:')) mod += aptMod(P.apt[stat.slice(3)], 2);
+  else if (stat === '풍모') mod += aptMod(P.apt.풍모, 2);
   else if (stat && stat in P.st) mod += statMod(P, stat);
-  for (const c of fxAll(P, 'check')) for (const [k, v] of Object.entries(c)) if (typeof v === 'number' && (k === stat || (label && k.split(/[·:, ]/).some(w => w.length >= 2 && label.includes(w))))) { mod += v; const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
+  const ctx = `${stat || ''} ${label || ''}`; P._lastCk = ctx;
+  for (const c of fxAll(P, 'check')) for (const [k, v] of Object.entries(c)) if (typeof v === 'number' && ckMatch(P, k, stat, label, ctx)) { mod += v; const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
+  if (LIFE.TF) { const TFx = LIFE.TF; if (/정보/.test(ctx) && TFx.special(P, '정보 +5')) mod += 5; if (/비밀 유지/.test(ctx) && TFx.special(P, '비밀 누설')) mod -= 10; if (/영물/.test(ctx) && TFx.special(P, '영물과 말이 통함')) mod += 20; if (/훔쳐 배우기|한 번 본 초식/.test(ctx) && TFx.special(P, '본 무공을')) mod += 30; if (/취기/.test(ctx)) mod -= 10 * (1 - TFx.mul(P, '주독 문턱')); }
   if (P.hurt) mod -= [0, 5, 10, 20][P.hurt];
   // 2026-12-06 특성: 면제(immune) 판정은 넘는다. 몰아치는 기질은 대성공·대실패가 두 배, 실수투성이는 무공 밖 판정에서 1~10이 대실패
   const TF = LIFE.TF, imm = TF && TF.immune(P, `${stat || ''} ${label || ''}`);
   const wild = TF && TF.mul(P, '대성공·대실패 확률') > 1, clumsy = TF && !/싸움|비무|생사|무공|돌파|관문/.test(`${stat || ''} ${label || ''}`) && TF.special(P, '1~10이 대실패');
-  const fumAt = Math.max(5, ...fxAll(P, 'luck').map(v => Math.round(v.crit || 0)), wild ? 10 : 0, clumsy ? 10 : 0), critAt = wild ? 91 : 96; // 불운 luck{crit:8}
+  let fumAt = Math.max(5, ...fxAll(P, 'luck').map(v => Math.round(v.crit || 0)), wild ? 10 : 0, clumsy ? 10 : 0); const critAt = wild ? 91 : 96; // 불운 luck{crit:8}
+  if (TF && /수련|단련|면벽|운기/.test(ctx)) fumAt = Math.max(1, Math.round(fumAt * TF.mul(P, '수련 결과의 흔들림'))); // 꾸준함: 수련에서 크게 그르치는 일이 절반
   const roll = () => { const n = d100(P); return { n, ok: imm || n >= critAt || (n > fumAt && n + mod >= dc), crit: n >= critAt, fum: !imm && n <= fumAt }; };
   let r = roll();
   if (!r.ok && P.flags.reroll > 0) { P.flags.reroll--; r = roll(); }
@@ -341,7 +362,7 @@ function artMax(a) { return a.layers || a.max || 12; }
 const s12 = a => a.sung / artMax(a.def) * 12;
 function sungCap(P, a) {
   let c = SUNG_CAP[P.realm][gIdx(a.def.g)];
-  if (P.apt.오성 >= 90) c += 2; else if (P.apt.오성 >= 75) c += 1;
+  if (aptAt(P.apt.오성, '이백에하나')) c += 2; else if (aptAt(P.apt.오성, '열에하나')) c += 1;
   if (P.realm > 0 && NEXT[P.realm + 1]) c += Math.max(0, P.enl - NEXT[P.realm + 1][1]);
   if (LIFE.T) c += LIFE.T.sungPlus(P);
   if (LIFE.TF) c += LIFE.TF.mastery(P, a.def); // mastery{검:+1} 같은 종류별 성취 상한
@@ -363,7 +384,7 @@ function artReq(P, def) {
   if (rq.align != null && P.align > +rq.align) why.push('사도에 가까운 독한 마음');
   const wit = P.apt.오성 + fxAll(P, 'check').reduce((a, c) => a + (c.오성 || c.깨달음 || 0), 0);
   if (wit < WIT_NEED[gi]) why.push('신(神)이 받쳐 주지 않아 이치가 덜 들어온다');
-  const q = qn(P), free = LIFE.TF && LIFE.TF.immuneTo(P, '상극'); // 건곤지체: 상극 판정 면제
+  const q = qn(P), free = LIFE.TF && (LIFE.TF.immuneTo(P, '상극') || LIFE.TF.special(P, '심법 두 개를 따로')); // 건곤지체: 상극 판정 면제, 이중 단전: 심법 둘을 따로 쌓는다
   if (free) return why.length ? why : null;
   if (def.yy === '음' && q.yy > 25) why.push('음한 기운. 지금 내공은 양기 쪽이다');
   if (def.yy === '양' && q.yy < -25) why.push('양강한 기운. 지금 내공은 음기 쪽이다');
@@ -573,6 +594,7 @@ function wuwei(P, state = 1) {
   const st = STAGE_K[P.stage];
   let ng = clamp(Math.pow(Math.max(0.5, effQi(P)) / REQQI[P.realm], 0.4), 0.6, 2.5);
   if (LIFE.AF) ng = LIFE.AF.ngTerm(P, ng); // 타구봉법·밀종대수인의 고유 효과
+  if (LIFE.TF && LIFE.TF.special(P, '내공 봉인')) ng = 0.6; // 금제: 내공이 봉인되어 쌓인 만큼 쓰지 못한다
   let nae = (P.pur >= 90 ? 1 : P.pur >= 70 ? 0.95 : 0.9) * (0.85 + P.flow / 400) * (0.8 + 0.0005 * P.real);
   if (NEXT[P.realm + 1]) nae *= Math.min(1.2, 1 + 0.1 * Math.max(0, P.enl - NEXT[Math.min(8, P.realm + 1)][1]));
   nae = clamp(nae, 0.7, 1.4);
@@ -871,8 +893,9 @@ function* fight(P, n, opts = {}) {
   const [m, tilt] = RESOLVE[res];
   // 특성(9-26): inner는 무위 배율, outer는 상황 배율(평균으로 절반만), resolve는 생사결에서 기세, check의 싸움·비무
   const outer = fxAll(P, 'outer').flat().reduce((x, o) => x * (1 + ((o && o.mul) || 1) - 1) ** 0.5, 1);
-  const rsv = opts.lethal ? fxAll(P, 'resolve').reduce((x, v) => x + (typeof v === 'number' ? v : 0), 0) : 0;
-  const ck = fxAll(P, 'check').reduce((x, c) => x + (c.싸움 || 0) + (opts.spar ? c.비무 || 0 : 0), 0) + (LIFE.D ? LIFE.D.fightSit(P, opts) : 0);
+  const rsv = (opts.lethal ? fxAll(P, 'resolve').reduce((x, v) => x + (typeof v === 'number' ? v : 0), 0) : 0) * (P.hurt >= 2 && LIFE.TF ? LIFE.TF.mul(P, '중상·위중이거나 승률 30% 미만일 때 결단배율') : 1); // 위기에 강함
+  const mk0 = (mainArt(P) || { def: {} }).def.k, kindCk = c => Object.entries(c).reduce((x, [k, v]) => x + (typeof v === 'number' && k !== '싸움' && k !== '비무' && mk0 && k.split('·').includes(mk0) ? v : 0), 0); // 손이 큼(권·장)처럼 무공 종류로 적은 것
+  const ck = fxAll(P, 'check').reduce((x, c) => x + (c.싸움 || 0) + (opts.spar ? c.비무 || 0 : 0) + kindCk(c), 0) + (LIFE.D ? LIFE.D.fightSit(P, opts) : 0);
   // 실전 경험의 차이는 무위 차이를 일부 메운다(최대 ±25%)
   const exp = 1 + clamp((P.real - (n.real ?? 300)) / 1000, -0.25, 0.25);
   // 이름이 앞서 간다: 퍼진 이름은 싸움 앞에서 상대를 흔들거나(협명·악명) 독기를 품게 한다(상대 편이 나를 미워하면)
@@ -1068,6 +1091,7 @@ const MAIM_BY = {
 function maim(P, k, part, why, lv = 3, merciless) {
   const key = k === '내상' ? '내상' : k === '병' ? '병' : /팔|어깨/.test(part || '') ? '팔' : /다리/.test(part || '') ? '다리' : part === '얼굴' ? '얼굴' : '몸통';
   const pool = MAIM_BY[key].filter(([n, sev]) => sev <= (lv >= 3 ? 3 : lv - 1) && !P.traits.some(x => x.n === n) && acqTrait(n) && !(n === '외팔' && P.traits.some(x => x.n === '외팔')));
+  if (key === '얼굴' && LIFE.TF && P.R() >= LIFE.TF.mul(P, '흉터 사건')) { for (let i = pool.length - 1; i >= 0; i--) if (/흉터|칼자국|부러진 코/.test(pool[i][0])) pool.splice(i, 1); } // 흉이 잘 안 짐
   if (!pool.length) return;
   const pick = wpick(P, pool, x => 1 + x[1] * (lv >= 3 ? (merciless ? 1.5 : 0.8) : 0.3));
   if (gainTrait(P, pick[0], `${why ? why + ' — ' : ''}${pick[2]}`)) {
@@ -1457,7 +1481,7 @@ function* birth(P) {
   if (o.custom) {
     const pool = [...G.TRAITS, ...G.TRAITS_MINOR];
     if (Array.isArray(o.custom.traits)) { P.traits = pool.filter(t => o.custom.traits.includes(t.id)); P.hidden = []; }
-    for (const [k, v] of Object.entries(o.custom.apt || {})) if (k in P.apt && Number.isFinite(v)) P.apt[k] = clamp(v, 5, 9999);
+    for (const [k, v] of Object.entries(o.custom.apt || {})) if (k in P.apt && Number.isFinite(v)) P.apt[k] = clamp(v, 5, APT_TOP);
   }
   if (o.extraBig) { const OPPn = new Set(); for (const t of G.TRAITS || []) if (P.R() * 1e7 < t.p && !P.traits.some(x => x.n === t.n)) { P.traits.push(t); if (!o.revealTraits) P.hidden.push(t.id); } }
   // 해금 특전은 타고난 자질을 끌어올릴 뿐, 혼자서 천품(만에 열 명꼴)을 만들지 않는다. 천품은 타고난 굴림에서만 나온다(2026-12-03 사용자 지적: 특성도 없는 열두 살이 천상의 혜안)
@@ -1510,7 +1534,7 @@ function* birth(P) {
     if (c.name) P.name = String(c.name).replace(/[<>&"']/g, '').slice(0, 12);
     if (G.PLACES2[c.home]) { moveTo(P, c.home); P.home = c.home; for (const n of familyOf(P)) n.home = c.home; }
     if (Number.isFinite(c.wealth)) P.wealth = clamp(c.wealth, 0, 1e8);
-    for (const [k, v] of Object.entries(c.apt || {})) if (k in P.apt && Number.isFinite(v)) P.apt[k] = clamp(v, 5, 9999);
+    for (const [k, v] of Object.entries(c.apt || {})) if (k in P.apt && Number.isFinite(v)) P.apt[k] = clamp(v, 5, APT_TOP);
     if (c.realm > 0) { P.realm = clamp(Math.floor(c.realm), 0, 8); P.peak = P.realm; P.capa = CAPA[P.realm]; P.qi = REQQI[P.realm]; P.flow = Math.min(100, P.realm * 15); P.enl = Math.min(5, Math.max(0, P.realm - 1)); }
     if (c.age > 0) { P.age = clamp(Math.floor(c.age), 0, 100); P.year += P.age; for (const n of familyOf(P)) n.age += P.age; }
     if (c.name || c.home || c.age) say(P, `${P.age}세, ${atText(P)}에서 ${P.name}의 이야기가 시작된다.`, 'big');
@@ -1680,6 +1704,23 @@ function aptTop(v) { // v 이상이 나올 몫(0~1)
   if (v > 90) return D3[18] * Math.pow(0.1, (v - 90) / 10);
   const sNeed = Math.ceil(v / 5); let q = 0; for (let s = Math.max(3, sNeed); s <= 18; s++) q += D3[s]; return Math.min(1, q);
 }
+// T55(2026-12-08): 자질의 눈금을 무위 눈금(BASEV, 범인 10 → 생사경 5억)과 같은 사다리로 잰다.
+// 사다리의 한 칸 = 경지 한 칸 = 그만큼 드문 사람. 범인은 누구나, 삼류는 둘에 하나, 이류 열에 하나, 일류 백에 하나 … 생사경은 천만에 하나.
+// 자질 값이 아무리 커도 생사경 칸(천만에 하나, 약 137)을 넘는 몫은 없다. 시작 설정의 9999도 137로 읽는다.
+const LADDER_Q = [1, 0.5, 0.1, 0.01, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7];
+const APT_TOP = (() => { let v = 90; while (aptTop(v) > LADDER_Q[8]) v++; return v; })();
+const aptEff = v => Math.min(Number.isFinite(v) ? v : 50, APT_TOP);
+// 사다리 위 자리(0 범인 … 8 생사경, 소수). 같은 칸이면 같은 경지만큼 드물다
+function aptRung(v) { const q = Math.max(LADDER_Q[8], aptTop(aptEff(v))); let i = 0; while (i < 8 && q <= LADDER_Q[i + 1]) i++; if (i >= 8) return 8; return i + Math.log(LADDER_Q[i] / q) / Math.log(LADDER_Q[i] / LADDER_Q[i + 1]); }
+// 무위 눈금으로 옮긴 값: 같은 칸의 BASEV를 기하 보간한다(보통 사람 자질 ≈ 10~30, 백에 하나 ≈ 300, 천에 하나 ≈ 2000)
+function aptWu(v) { const r = aptRung(v), i = Math.min(7, Math.floor(r)), f = r - i; return Math.round(BASEV[i] * Math.pow(BASEV[i + 1] / BASEV[i], f)); }
+// 판정 보정: 예전 (자질−50)÷k를 그대로 두되 생사경 칸 위로는 늘지 않는다
+const aptMod = (v, k) => (aptEff(v) - 50) / k;
+// 「열에 하나」처럼 드묾으로 자르는 문턱. 숫자 72·62 대신 이것을 쓴다
+const RARE = { 넷에하나: 0.26, 열에하나: 0.1, 쉰에하나: 0.02, 이백에하나: 0.005, 스물에하나아래: 0.95, 보통아래: 0.7 };
+const aptAt = (v, q) => aptTop(aptEff(v)) <= (typeof q === 'string' ? RARE[q] : q);
+const aptBelow = (v, q) => aptTop(aptEff(v)) >= (typeof q === 'string' ? RARE[q] : q);
+Object.assign(LIFE, { aptRung, aptWu, aptMod, aptAt, aptBelow, APT_TOP, LADDER_Q });
 function rareText(q) {
   if (q >= 0.5) { const b = 1 - q; return b <= 0.02 ? '백 사람 가운데 가장 처지는 축' : b <= 0.1 ? '열 사람 가운데 처지는 축' : b <= 0.3 ? '보통보다 처짐' : '흔한 정도'; }
   if (q >= 0.3) return '보통보다 조금 나음';
@@ -1920,7 +1961,7 @@ function earlyYear(P) {
   if (sa && P.age >= sa.age && !P.member && !P.captivity && P.alive) {
     P.flags.sectAt = null; const f = facDef(sa.fid);
     if (f) {
-      const pass = sa.sure || check(P, '자질:근골', 45, (P.apt.오성 - 50) / 4).ok;
+      const pass = sa.sure || check(P, '자질:근골', 45, aptMod(P.apt.오성, 4)).ok;
       if (pass) { say(P, sa.sure ? `${P.age}살 되던 ${SEASON(P.month || 3)}, 집안 어른 손에 이끌려 ${f.n}의 산문을 넘었다.` : `${P.age}살 되던 ${SEASON(P.month || 3)}, ${f.n}에서 산 아래 아이들을 불러 입문 시험을 보였다. 사흘을 물지게를 지고 버틴 끝에 이름이 불렸다.`, 'big'); join(P, sa.fid, '', sa.rank, null, '정식'); }
       else say(P, `${P.age}살 되던 ${SEASON(P.month || 3)}, ${f.n}의 입문 시험에 나갔다. 사흘째 물지게를 놓쳤다. 산문은 다시 열리지 않았다.`, 'ng');
     }
@@ -2159,7 +2200,7 @@ function* mediateOffer(P) {
   const ch = yield { ask: '두 세력 사이', text, who: n, month: P.month, options: opts };
   say(P, text, 'act'); say(P, `▸ ${(opts[ch] || opts[1])[0]}`, 'pick');
   if (ch !== 0) { say(P, `얼마 뒤 ${J(a.n, '과와')} ${J(b.n, '이가')} 칼을 섞었다는 소식이 들렸다.`, 'muted'); return; }
-  const r = check(P, '지략', 55, (P.apt.풍모 - 50) / 4 + stageOf(P.fame) * 3);
+  const r = check(P, '지략', 55, aptMod(P.apt.풍모, 4) + stageOf(P.fame) * 3);
   if (r.ok) { addFame(P, 2000); repAdd(P, a.id, 15); repAdd(P, b.id, 15); say(P, `양쪽 장로를 한 상에 앉혔다. 사흘 동안 말을 듣고, 증인을 불러 ${why.split(' ')[0]} 일의 앞뒤를 하나씩 맞췄다. 마지막 날 두 사람이 같은 잔을 비웠다.`, 'big'); addAch(P, '중재'); }
   else { addFame(P, -200); repAdd(P, b.id, -10); say(P, `회담 둘째 날 ${b.n} 쪽 젊은이 하나가 칼을 뽑았다. 자리는 엎어졌고, ${J(b.n, '은는')} 내가 ${a.n} 편을 들었다고 말하고 다녔다.`, 'ng'); }
 }
@@ -2206,7 +2247,7 @@ function* proposalYear(P, forced = false) {
     if (ch === 0) {
       if (f.entry && f.entry.sex && f.entry.sex !== P.sex) say(P, '사문의 입문 규율에 맞지 않아 정식 입문은 허락되지 않았다.', 'muted');
       else if (standing === 'senior') { P._betray = true; join(P, f.id, '예우를 받아 ', Math.min(ladderOf(f).length - 2, Math.max(1, P.realm)), undefined, '객경'); }
-      else if (check(P, '자질:근골', 55, (P.apt.오성 - 50) / 4).ok) { P._betray = true; join(P, f.id, '제안을 받아 '); }
+      else if (check(P, '자질:근골', 55, aptMod(P.apt.오성, 4)).ok) { P._betray = true; join(P, f.id, '제안을 받아 '); }
       else say(P, '입문 시험을 넘지 못했다. 더 준비하고 다시 찾아오라 한다.', 'muted');
     }
   } else if (motive === 'probe') {
@@ -2264,10 +2305,10 @@ function* captivityYear(P) {
   const f = facDef(cap.fid), foe = P.bonds.find(n => n.id === cap.foe);
   // 여섯 해를 넘기면 풀려난다: 해마다 같은 물음이 열 번 넘게 이어지지 않게(2026-12-04 UI QA: 붙잡힌 지 11년째)
   if (P.year - cap.since >= 6) { P.captivity = null; moveTo(P, cap.backPlace); P.plan = cap.backPlan; if (cap.backCareer) setCareer(P, cap.backCareer); else P.career = null; say(P, `${J(f.n, '은는')} 여섯 해를 부린 끝에 쓸모가 다했다며 나를 내쫓았다. 손목에 사슬 자국만 남았다.`, 'big'); return; }
-  const talent = P.apt.근골 >= 65 || P.apt.오성 >= 65;
+  const talent = aptAt(P.apt.근골, '넷에하나') || aptAt(P.apt.오성, '넷에하나');
   const yrs = P.year - cap.since, runDc = 65 - Math.min(20, yrs * 5); // 해가 갈수록 감시가 느슨해진다
   const opts = [engOpt(P, '감시가 느슨한 밤에 달아난다', { st: '지략', dc: runDc, lose: '붙잡혀 모진 매를 맞을', worst: '목숨을 잃을' }, '실패하면 처벌·죽음'), engOpt(P, '노역을 견디며 기회를 기다린다', { worst: '혹독한 노역에 몸이 상할' }, '부상 위험')];
-  if (talent && !cap.noJoin && P.age >= 6 && P.realm < 4 && !isHead(P)) opts.push(engOpt(P, '재능을 보이고 말단 입문을 청한다', { st: '자질:근골', dc: 50, extra: (P.apt.오성 - 50) / 4, lose: '시험에서 쓰러져 노역장으로 돌아갈', note: '붙으면 사슬은 풀리지만 그 세력에 매인다' }, '시험·기존 소속 상실'));
+  if (talent && !cap.noJoin && P.age >= 6 && P.realm < 4 && !isHead(P)) opts.push(engOpt(P, '재능을 보이고 말단 입문을 청한다', { st: '자질:근골', dc: 50, extra: aptMod(P.apt.오성, 4), lose: '시험에서 쓰러져 노역장으로 돌아갈', note: '붙으면 사슬은 풀리지만 그 세력에 매인다' }, '시험·기존 소속 상실'));
   const cs = yrs >= 2 ? ['감시가 처음보다 느슨해진 것 같다.', '감시가 처음보다 느슨해졌다. 이 무리는 몇 해 부리고 나면 쓸모가 다한 포로를 내친다.'] : ['감시가 아직 삼엄하다. 해가 가면 빈틈이 생길 것 같다.', '감시가 아직 삼엄하다. 해가 갈수록 빈틈이 는다. 이 무리는 몇 해 부리고 나면 쓸모가 다한 포로를 내친다.'];
   const i = yield { ask: `${f.n}의 포로`, text: `붙잡힌 지 ${yrs + 1}년째. ${talent ? '감시자가 내 골격과 눈빛을 유심히 살핀다.' : '밤낮으로 품을 팔아도 풀어 주겠다는 말은 없다.'}${engSense(P, cs[0], cs[1])}`, major: true, who: foe, options: opts };
   if (i === 0) {
@@ -2275,7 +2316,7 @@ function* captivityYear(P) {
     if (r.ok) { P.captivity = null; moveTo(P, cap.backPlace); P.plan = cap.backPlan; if (cap.backCareer) setCareer(P, cap.backCareer); else P.career = null; say(P, '추격을 따돌리고 자유를 되찾았다.', 'big'); gainTrait(P, '도망친 포로', '사슬을 끊고 살아 나왔다.'); }
     else { hurtMe(P, 2); say(P, '산길에서 붙잡혀 모진 매를 맞았다.', 'ng'); if (P.R() < 0.12) die(P, `${f.n}의 추격대에게 살해당했다`, 'combat'); }
   } else if (i === 2 && opts.length > 2) {
-    if (check(P, '자질:근골', 50, (P.apt.오성 - 50) / 4).ok) { join(P, f.id, '재능을 인정받아 강제로 '); if (!(P.member && P.member.fid === f.id)) { cap.noJoin = true; return; } P.captivity = null; P.career = null; P.member.coerced = true; P.plan = '소속의 일'; say(P, '사슬은 풀렸지만 도망치면 배신자로 쫓긴다. 말단의 무공과 일을 배운다.', 'big'); }
+    if (check(P, '자질:근골', 50, aptMod(P.apt.오성, 4)).ok) { join(P, f.id, '재능을 인정받아 강제로 '); if (!(P.member && P.member.fid === f.id)) { cap.noJoin = true; return; } P.captivity = null; P.career = null; P.member.coerced = true; P.plan = '소속의 일'; say(P, '사슬은 풀렸지만 도망치면 배신자로 쫓긴다. 말단의 무공과 일을 배운다.', 'big'); }
     else { hurtMe(P, 1); say(P, '시험에서 쓰러져 다시 노역장으로 끌려갔다.', 'ng'); }
   } else if (P.R() < 0.25) { hurtMe(P, 1); say(P, '혹독한 노역으로 몸이 상했다.', 'ng'); }
 }
@@ -2857,6 +2898,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   // 17단계 2-2: 특성이 여는 선택지
   if (LIFE.D) for (const a of LIFE.D.traitChoices(P, t, chs, npc)) chs.push(a);
   if (LIFE.TI && npc) for (const a of LIFE.TI.bondChoices(P, t, chs, npc)) chs.push(a); // 아는 사람이면 그 사이가 여는 길
+  if (LIFE.RP && npc) for (const a of LIFE.RP.choices(P, t, chs, npc)) chs.push(a); // 내게 빚진 사람이면 그 빚을 꺼내는 길(engine/rapport.js 7장)
   if (LIFE.BE) for (const a of LIFE.BE.ctx(P, t, chs, npc, body0)) chs.push(a);
   if (LIFE.LK) for (const a of LIFE.LK.choices(P, t, chs, npc)) chs.push(a); // 고운 이성에게 따로 말을 붙여 보는 길(engine/looks.js) // 내 처지(재산·의술·수하·소속·정사)가 여는 길
   // 23단계: 선택지마다 읽는 힘(판정 갈래·눈치·경지)만큼 결과를 미리 본다. 'fore' 표시는 힌트 거르개를 지나간다
@@ -2879,6 +2921,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   say(P, `${text}`, t.src === '큰' || t.src === '기연' ? 'big' : '', month);
   if (npc && npc.local) localIntro(P, localById(P, npc.local));
   if (chs.length > 1) say(P, `▸ ${c.t}`, 'pick', month);
+  if (c._rpLine) { say(P, c._rpLine, 'bond', month); if (LIFE.RP) LIFE.RP.oweUsed(P, npc, c); }
   let stage = '성공', abPen = 1, margin = null;
   if (c.ab) {
     const fc = chs.find(x => x.c === '싸움'), res = abilityTry(P, c, npc);
@@ -2904,9 +2947,11 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
     // 승패 줄은 fight()가 이미 남긴다(9-56). 여기서는 상대가 숨긴 경지만 덧붙인다
     if (r.stage && npc.realm !== npc.shown && per.level !== 'exact' && per.level !== 'realm') say(P, `겨뤄 보고서야 알았다. 상대는 ${npc.realm >= 4 ? REALMS[npc.realm] + '의 고수' : REALMS[npc.realm] + ' 솜씨'}였다.`, r.win ? 'ok' : 'ng', month);
   } else if (c.c && c.c !== '없음' && !freeC) { /* dc 0에 실패 글도 실패 효과도 없는 선택지(생업 책의 성품 선택)는 굴리지 않고 그대로 된다. 굴리면 "일이 꼬였다" 한 줄로 끝났다(2026-12-04 생업 세션 보고) */
-    const r = check(P, c.c, c.dc || 50, 0, `${t.src} ${t.n} ${c.t} ${LIFE.D ? LIFE.D.sitLabel(P, t, c, month) : ''}`);
+    const mm = LIFE.RP ? LIFE.RP.memMod(P, npc, c) : null; // 그 사람이 나와 겪은 일이 판정을 기울인다(engine/rapport.js 7장)
+    const r = check(P, c.c, c.dc || 50, mm ? mm.v : 0, `${t.src} ${t.n} ${c.t} ${LIFE.D ? LIFE.D.sitLabel(P, t, c, month) : ''}`);
     stage = r.stage; margin = r.margin;
     if (/싸움|근력|순발|반응|강골|체력/.test(c.c) && /달려|덤빈|덤벼|주먹|맞붙|붙잡|매달|들이받|밀친|밀어붙|싸운|싸우|때린|때려|걷어차|팔을 비틀|몸으로 막|막아선|막아서|뛰어든|뛰어들|멱살/.test(c.t || '') && !P.arts.some(x => !x.lock && gIdx(x.def.g) >= 1 && (x.def.roles || [x.def.role]).includes('공격'))) { P.flags.brawlN = (P.flags.brawlN || 0) + 1; if (P.age < 15) P.flags.brawlKid = (P.flags.brawlKid || 0) + 1; } // 배운 무공 없이 몸으로 부딪친 일(T26 손버릇, engine/edge.js EG.forge)
+    if (mm) LIFE.RP.memSay(P, npc, mm, r, month);
     if (!c.r) { const h = aptHint(P, c.c.replace(/^자질:/, ''), r.ok); say(P, h ? `${h} ${pk(P, OUTCOME[stage])}` : pk(P, OUTCOME[stage]), r.ok ? 'ok' : 'ng', month); if (!r.ok && LIFE.D) yield* LIFE.D.failCost(P, t, month); }
   }
   if (!P.alive) return;
@@ -3121,7 +3166,7 @@ function* applyFx(P, list, npc, t) {
     if ((m = e.match(/^fame([+-])(\d+)$/))) addFame(P, (m[1] === '-' ? -1 : 1) * +m[2], 'fame');
     else if ((m = e.match(/^infamy\+(\d+)$/))) addFame(P, +m[1], 'infamy');
     // 12단계 4장: 적힌 냥수 그대로(재산에 비례해 불리지 않는다). 재산에 비례하는 일은 wealth%±N
-    else if ((m = e.match(/^wealth([+-])(\d+(?:\.\d+)?)$/))) { const v = (m[1] === '-' ? -1 : 1) * +m[2] * (LIFE.TF ? LIFE.TF.mul(P, m[1] === '-' ? '재산 감소' : '재산 증가') : 1); P.wealth = Math.max(0, P.wealth + v); if (Math.abs(v) >= 1) say(P, `${v > 0 ? '들어온 돈' : '나간 돈'} ${money(Math.abs(v))}.`, 'muted'); }
+    else if ((m = e.match(/^wealth([+-])(\d+(?:\.\d+)?)$/))) { const v = (m[1] === '-' ? -1 : 1) * +m[2] * (LIFE.TF ? LIFE.TF.mul(P, m[1] === '-' ? '재산 감소' : '재산 증가') * (/도박|노름|투전|주사위/.test(P._lastCk || '') ? LIFE.TF.mul(P, '재산 변동') : 1) : 1); P.wealth = Math.max(0, P.wealth + v); if (Math.abs(v) >= 1) say(P, `${v > 0 ? '들어온 돈' : '나간 돈'} ${money(Math.abs(v))}.`, 'muted'); }
     else if ((m = e.match(/^wealth%([+-])(\d+)$/))) { const v = Math.round(P.wealth * +m[2] / 100) * (m[1] === '-' ? -1 : 1); P.wealth = Math.max(0, P.wealth + v); if (v) say(P, `${(q => q >= 50 ? '재산의 절반 넘게' : q >= 25 ? '재산의 사분의 일 넘게' : '재산의 일부')(Math.abs(+m[2]))}, ${money(Math.abs(v))}${v > 0 ? '이 늘었다' : '을 잃었다'}.`, v > 0 ? 'ok' : 'ng'); }
     else if ((m = e.match(/^align([+-])(\d+)$/))) P.align = clamp(P.align + (m[1] === '-' ? -1 : 1) * +m[2], -100, 100);
     else if ((m = e.match(/^real\+(\d+)$/))) P.real = Math.min(1000, P.real + +m[1] * mulOf(P, 'real'));
@@ -3743,7 +3788,7 @@ function* breakYear(P) {
   if (comp && !P.flags['comp' + P.realm]) { P.flags['comp' + P.realm] = 1; say(P, comp, 'muted'); }
   const dc = BREAK_DC[P.realm + 1] + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0) + (LIFE.MAD ? LIFE.MAD.breakDC(P, h, P.realm + 1) : 0);
   const brk = fxAll(P, 'break').reduce((a, v) => a + v, 0);
-  const r = check(P, null, dc, wayB + (P.apt.오성 - 50) / 2 + (trig ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk + (LIFE.T ? LIFE.T.breakBonus(P, h) : 0), '경지 돌파');
+  const r = check(P, null, dc, wayB + aptMod(P.apt.오성, 2) + (trig ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk + (LIFE.T ? LIFE.T.breakBonus(P, h) : 0), '경지 돌파');
   // 화경부터는 해가 바뀐다고 넘는 벽이 아니다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 계기(싸움·깨달음·폐관·영약)가 있는 해에만, 주사위 운이 아니라 실력으로 넘는다
   const big = P.realm + 1 >= 6, cue = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
   // 예순이 넘으면 큰 벽을 넘기 해마다 더 어렵다. 벽 앞에서 늙어 가는 사람이 더 많다
@@ -3761,8 +3806,8 @@ function* breakYear(P) {
     if (P.realm === 1) addAch(P, '첫걸음'); if (P.realm === 4) addAch(P, '벽을 넘다');
     if (P.realm === 3 && P.age < 20) addAch(P, '소년고수');
     if (P.age >= 40 && !P.firsts.realmUp) addAch(P, '늦깎이');
-    if (P.realm === 4 && P.apt.오성 <= 29) addAch(P, '둔재의 노력');
-    if (P.realm === 3 && P.apt.근골 <= 29) addAch(P, '약골의 집념');
+    if (P.realm === 4 && aptBelow(P.apt.오성, '스물에하나아래')) addAch(P, '둔재의 노력');
+    if (P.realm === 3 && aptBelow(P.apt.근골, '스물에하나아래')) addAch(P, '약골의 집념');
     P.firsts.realmUp = true;
     addFame(P, [0, 0, 0, 0, 20000, 100000, 500000, 2000000, 5000000][P.realm] || 0);
     if (P.realm === 4 && !P.epithet) makeEpithet(P, 'realm');
@@ -4667,7 +4712,7 @@ function* singleYear(P) {
     const ch = yield { ask: '장로의 후인', text: `${el.title || `${f.n}의 ${el.role || '장로'}`} ${J(el.name, '이가')} 늙어 마지막 제자를 들인다고 한다. ${why} 제자들 가운데 셋을 골라 시험하는데, 그 셋에 내 이름이 있다.`, month: P.month, options: [['나선다', '오성과 심성을 본다. 붙으면 장로의 친전제자(일대제자 항렬)'], ['나서지 않는다', '']], who: el };
     say(P, `${f.n}의 장로 ${J(el.name, '이가')} 마지막 제자를 찾는다.`, 'path', P.month);
     if (ch === 0) {
-      const r = check(P, '자질:오성', 60, (P.apt.심성 - 50) / 4 + P.realm * 3 + Math.max(0, (el.bond || 0)) / 5, '입문');
+      const r = check(P, '자질:오성', 60, aptMod(P.apt.심성, 4) + P.realm * 3 + Math.max(0, (el.bond || 0)) / 5, '입문');
       if (r.ok) { P.member.rank = Math.max(P.member.rank, 3); discUp(P.member, '친전제자'); P.member.gen = 1; meet(P, el, '스승'); relHook(P, el, '스승'); giveArt(P, r.crit ? '상승' : '일류', el, `${el.name}에게서 배웠다`); say(P, `${el.name}의 마지막 제자가 되었다. 장로의 친전제자이니 배분으로는 이제 일대제자의 항렬이다. 나이 많은 이대제자들도 나를 사숙이라 불러야 한다.`, 'big', P.month); addAch(P, '장로의 후인'); P.events.push(`${P.age}세에 장로 ${el.name}의 마지막 제자가 되었다`); }
       else say(P, '다른 사형제가 뽑혔다.', 'ng', P.month);
     }
@@ -4680,9 +4725,9 @@ function* singleYear(P) {
     const ch = yield { ask: '절대고수의 후인', text: `강호에 소문이 돈다. 은거한 절대고수 「${ms.epithet}」${J(ms.epithet, '이가').slice(String(ms.epithet).length)} 죽기 전에 후인을 찾는다고. 시험은 세 가지라 한다.`, month: P.month, options: [['찾아간다', '자질·심성·싸움 세 관문. 붙으면 상승 이상 무공'], ['흘려듣는다', '']], who: ms };
     say(P, `「${ms.epithet}」${J(ms.epithet, '이가').slice(String(ms.epithet).length)} 후인을 찾는다는 소문이 돈다.`, 'rumor', P.month);
     if (ch === 0) {
-      const a = check(P, '자질:근골', 70, (P.apt.오성 - 50) / 4, '입문');
+      const a = check(P, '자질:근골', 70, aptMod(P.apt.오성, 4), '입문');
       if (!a.ok) { say(P, '노인은 내 손목을 한 번 짚어 보고는 고개를 저었다.', 'ng', P.month); return; }
-      const b = check(P, '의지', 60, (P.apt.심성 - 50) / 3);
+      const b = check(P, '의지', 60, aptMod(P.apt.심성, 3));
       if (!b.ok) { say(P, '사흘 밤낮을 문 앞에 꿇어앉았지만 끝내 버티지 못했다.', 'ng', P.month); return; }
       const rv = bandNpc(P, '후인 후보', [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)]);
       say(P, `마지막 관문 — 남은 후보 ${J(rv.name, '과와')} 겨룬다.`, 'path', P.month);
@@ -5466,7 +5511,7 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
     const ch = yield { ask: '고백', text: `${n.name}에게 마음을 털어놓을까? 지금은 ${BOND_STAGE(n.bond)}다.`, month: P.month, options: [['마음을 털어놓는다', '받아 줄지는 모른다'], ['아직이다', '']], who: n };
     if (ch !== 0) { n.waitY = P.year; n.waitN = (n.waitN || 0) + 1; } // 미룰수록 다시 묻는 틈이 두 해·네 해·여덟 해로 벌어진다
     if (ch === 0) {
-      const ok = n.heart + (P.apt.풍모 - 50) / 200 + (n.bond - 30) / 100 > 0.45;
+      const ok = n.heart + aptMod(P.apt.풍모, 200) + (n.bond - 30) / 100 > 0.45;
       n.confY = P.year; const [c1, c2] = confessScene(P, n, ok); say(P, c1, 'love', P.month);
       if (ok) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람').concat('정인'); n.bond += 10; know(P, n); say(P, c2, 'big', P.month); addAch(P, '정인'); }
       else { n.bond -= 15; say(P, c2, 'ng', P.month); addAch(P, '짝사랑'); if (n.bond < 5) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람'); say(P, '돌아오는 길에 오래 강을 보았다. 마음을 접기로 했다. 접힌 자리는 오래 아팠다.', 'muted', P.month); } }
@@ -6352,9 +6397,9 @@ function recruitOffers(P) {
   const fee = f => [0, 50, 200, 800][f.prestige] || 200;
   // 스카우트(9-23): 나보다 높은 스승이 없으면 재목을 알아본 고수가 먼저 찾아온다. 자질·명성이 높을수록 잦다
   // 14단계 2-2: 스승이 먼저 찾아오는 것은 스물다섯까지. 서른다섯까지는 일류 이상의 큰 재목에게만 은거 고수가 온다
-  const scoutAge = age >= 8 && (age <= 25 || (age <= 35 && P.realm >= 3 && P.apt.근골 + P.apt.오성 >= 130));
+  const scoutAge = age >= 8 && (age <= 25 || (age <= 35 && P.realm >= 3 && aptRung(P.apt.근골) + aptRung(P.apt.오성) >= 2.8));
   // 15단계 2-2: 고수가 먼저 찾아오는 데는 까닭이 있다. 1년 안에 남들 앞에서 이겼거나, 열두 살 아래 타고난 뼈대가 눈에 띄었다
-  const seen = P.flags.shownY >= P.year - 1, bones = age <= 12 && P.apt.근골 >= 62;
+  const seen = P.flags.shownY >= P.year - 1, bones = age <= 12 && aptAt(P.apt.근골, '넷에하나');
   // 24단계: 스승을 찾아 줄 만한 나이·경지(절정 아래, 서른다섯 아래)일 때만. 화경·현경에게 스승을 권하지 않는다
   // 산문 안에 사는 정식 제자에게는 떠돌이 고수가 스승 자리를 들고 오지 않는다. 사문이 가르친다(2026-12-03 사용자 지적)
   if (scoutAge && !settledIn(P) && P.realm <= 3 && age <= 35 && (seen || bones) && !relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm)) {
@@ -6371,13 +6416,13 @@ function recruitOffers(P) {
     }
   }
   // 문파의 눈: 소속 없는 재목에게 문파가 먼저 손을 내민다
-  if (!mem && age >= 8 && age <= 25 && P.apt.근골 + P.apt.오성 >= 120 && P.R() < 0.12) {
+  if (!mem && age >= 8 && age <= 25 && aptRung(P.apt.근골) + aptRung(P.apt.오성) >= 2.35 && P.R() < 0.12) {
     const l = nearFactions(P, f => ['sect', 'clan'].includes(f.lad) && f.id !== P.flags.leftSect && sideOk(P, f) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex) && (f.prestige || 0) <= 2 + (P.apt.근골 + P.apt.오성 >= 140 ? 1 : 0), 300);
     if (l.length) { const f = pk(P, l); out.push({ n: `${f.n}에서 사람이 왔다`, hint: '재목을 알아보고 시험 없이 들이겠다 한다', go: function* () { addAch(P, '문파가 먼저 찾아오다'); join(P, f.id, '먼저 찾아온 손을 잡고 ', 0, f.lad === 'sect' ? '입문제자' : null, f.lad === 'sect' ? '정식' : undefined); } }); } /* 세가는 피가 다르면 외성 무사로(join 기본값) */
   }
   if (!mem && age >= 7 && age <= 15) {
     if (P.month <= 4) { const l = nearFactions(P, f => f.lad === 'sect' && f.id !== P.flags.leftSect && (f.prestige || 0) <= 2 && f.entry && (f.entry.via || []).includes('산문 시험') && (!f.entry.sex || f.entry.sex === P.sex));
-    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n} 입문 시험`, hint: '정과 신을 본다', go: function* () { const r = check(P, null, 40 + f.prestige * 10 + (P.origin.status === '천민' ? 15 : 0), (P.apt.근골 + P.apt.오성 - 100) / 4 + (P.apt.심성 - 50) / 8, '입문'); if (r.ok) { join(P, f.id, '시험을 통과해 ', 0, '입문제자', '정식'); if (r.crit && P.member) { P.member.noticed = true; say(P, '심사하던 장로 하나가 내 이름을 따로 물었다.', 'big', P.month); } } else { /* 떨어진 까닭을 장면으로(2026-12-04 플레이 QA: 한 줄로 끝나던 것) */ const lo = ['근골', '오성', '심성'].sort((a, b) => P.apt[a] - P.apt[b])[0]; say(P, lo === '근골' ? `${f.n} 산문 앞 마당에 아이들이 백 명 넘게 모였다. 마보를 반 시진 서는 시험에서 내 다리가 먼저 풀렸다. 심사하던 사형이 명부에서 내 이름을 지우며 말했다. "뼈가 아직 덜 여물었다. 내년 봄에 다시 오너라."` : lo === '오성' ? `${f.n} 사형이 초식 하나를 세 번 보여 주고 따라 하라 했다. 세 번을 봐도 발이 엇갈렸다. "손이 눈을 못 따라오는구나." 명부에 내 이름은 오르지 않았다. 내년 봄에도 시험은 있다.` : `${f.n} 시험의 마지막 물음은 "무공을 배워 무엇을 하겠느냐"였다. 대답이 입안에서 맴돌았다. 장로가 고개를 저었다. "마음이 먼저 와야 칼이 온다." 산을 내려오는 길이 멀었다.`, 'ng', P.month); } } }); } }
+    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n} 입문 시험`, hint: '정과 신을 본다', go: function* () { const r = check(P, null, 40 + f.prestige * 10 + (P.origin.status === '천민' ? 15 : 0), (P.apt.근골 + P.apt.오성 - 100) / 4 + aptMod(P.apt.심성, 8), '입문'); if (r.ok) { join(P, f.id, '시험을 통과해 ', 0, '입문제자', '정식'); if (r.crit && P.member) { P.member.noticed = true; say(P, '심사하던 장로 하나가 내 이름을 따로 물었다.', 'big', P.month); } } else { /* 떨어진 까닭을 장면으로(2026-12-04 플레이 QA: 한 줄로 끝나던 것) */ const lo = ['근골', '오성', '심성'].sort((a, b) => P.apt[a] - P.apt[b])[0]; say(P, lo === '근골' ? `${f.n} 산문 앞 마당에 아이들이 백 명 넘게 모였다. 마보를 반 시진 서는 시험에서 내 다리가 먼저 풀렸다. 심사하던 사형이 명부에서 내 이름을 지우며 말했다. "뼈가 아직 덜 여물었다. 내년 봄에 다시 오너라."` : lo === '오성' ? `${f.n} 사형이 초식 하나를 세 번 보여 주고 따라 하라 했다. 세 번을 봐도 발이 엇갈렸다. "손이 눈을 못 따라오는구나." 명부에 내 이름은 오르지 않았다. 내년 봄에도 시험은 있다.` : `${f.n} 시험의 마지막 물음은 "무공을 배워 무엇을 하겠느냐"였다. 대답이 입안에서 맴돌았다. 장로가 고개를 저었다. "마음이 먼저 와야 칼이 온다." 산을 내려오는 길이 멀었다.`, 'ng', P.month); } } }); } }
   }
   if (!mem && age >= 10 && age <= 30 && P.R() < 0.6) {
     const l = nearFactions(P, f => f.lad === 'sect' && f.t === '정' && sideOk(P, f) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex));
@@ -6584,7 +6629,7 @@ function memberOffers(P) {
 function* oath(P, n) {
   if (!n || n.men || !n.alive || n.rels.includes('수하') || n.legend) return;
   if (P.age < 15 || (n.age || 30) < 15) return; /* 아이들 싸움 끝에 목숨을 거두지 말라는 맹세는 없다(2026-12-04 QA: 여덟 살 골목대장이 무릎을 꿇었다) */
-  const p = 0.12 + Math.max(stageOf(P.fame), stageOf(P.infamy)) * 0.05 + (P.apt.풍모 - 50) / 300 + (P.realm - n.realm) * 0.04;
+  const p = 0.12 + Math.max(stageOf(P.fame), stageOf(P.infamy)) * 0.05 + aptMod(P.apt.풍모, 300) + (P.realm - n.realm) * 0.04;
   if (P.R() >= p) return;
   const hint = LIFE.BD ? ' ' + LIFE.BD.hint(P, n) : ''; // 들이기 전에 뒤탈이 말로 보인다(T41)
   const text = `${J(n.name, '이가')} 무릎을 꿇었다. "목숨을 거두지 않으신다면 평생 모시겠습니다." 충성을 맹세한다.${hint}`;

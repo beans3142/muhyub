@@ -395,7 +395,7 @@ AF.pillSide = function (P, name, o = {}) {
   if (s.cure) for (const c of String(s.cure).split(/[·,]/)) { const t = c.replace(/ ?1$/, '').trim(); for (const tr of P.traits.filter(x => x.n === t || (t === '심마' && x.n === '심마')).map(x => x.n)) i.loseTrait(P, tr, `「${name}」의 기운이`); }
   if (s.heal && /불구/.test(s.heal) && (P.wounds || []).length) { i.treatWound(P, 0.5, null, { deep: true }); said.push('묵은 상처가 아물었다'); }
   if (s.opening && !f.imdok) {
-    const r = i.check(P, '정신력', 60, (P.apt.근골 - 50) / 4);
+    const r = i.check(P, '정신력', 60, LIFE.aptMod(P.apt.근골, 4));
     if (r.ok) { f.imdok = P.year; tally('imdok'); said.push('막혀 있던 임맥과 독맥이 한 줄기로 뚫렸다. 기운이 몸을 한 바퀴 돌고 정수리로 빠져나갔다'); P.events.push(`${P.age}세에 ${name}의 힘으로 임독양맥을 뚫었다`); }
     else said.push('임맥과 독맥을 뚫으려던 기운이 끝내 길을 찾지 못하고 흩어졌다');
   }

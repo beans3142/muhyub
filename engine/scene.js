@@ -132,7 +132,7 @@ SC.dono = function* (P, n, opts, res, p) {
   const ch = 0.6 * (res === '사생결단' ? 2.5 : res === '동귀어진' ? 3 : 1) * (p < 0.4 ? 1.6 : 1) * ((n.realm || 0) > P.realm ? 1.3 : 1) * Math.pow(0.3, n0);
   if (P.R() >= ch) return false;
   // 벽이 깨지려면 마음이 버텨야 한다. 오성이 높으면 보인 것을 붙잡는다
-  const r = i.check(P, '정신력', 60, (P.apt.오성 - 50) / 2 + (res === '사생결단' || res === '동귀어진' ? 8 : 0));
+  const r = i.check(P, '정신력', 60, LIFE.aptMod(P.apt.오성, 2) + (res === '사생결단' || res === '동귀어진' ? 8 : 0));
   if (!r.ok) { if (!(f.donoMissY > P.year - 5)) { f.donoMissY = P.year; i.say(P, `${jo(n.name, '과', '와')} 칼을 섞던 찰나, 무언가 보일 듯하다가 사라졌다. 손끝에 남은 그 감각이 오래 잊히지 않았다.`, 'muted'); P.trigger = Math.max(P.trigger || 0, 1); } return false; }
   f.donoN = n0 + 1; f.donoY = P.year;
   const t = P.bonds.find(b => b.rels.includes('스승')), par = P.bonds.find(b => b.rels.includes('아버지') || b.rels.includes('어머니'));
@@ -148,7 +148,7 @@ SC.dono = function* (P, n, opts, res, p) {
     i.say(P, `생각하기 전에 칼이 나갔다. ${art}의 초식 셋이 한 줄기로 이어지며 ${jo(n.name, '의', '의')} 빈틈으로 흘러들었다. 머리로만 알던 이치가 몸에 새겨졌다.`, 'big');
     i.surge(P, { prog: 80, enl: 1, qiAdd: (i.REQQI[Math.min(8, P.realm + 1)] || 20) * 0.12 });
   } else {
-    const ok = i.check(P, '정신력', 60, (P.apt.근골 - 50) / 3).ok;
+    const ok = i.check(P, '정신력', 60, LIFE.aptMod(P.apt.근골, 3)).ok;
     i.say(P, ok ? `터진 기운을 놓치지 않고 끌어올렸다. 단전이 넓어지며 기운이 강물처럼 차올랐다. ${jo(n.name, '이', '가')} 내 칼에 실린 힘을 받다가 뒷걸음질 쳤다.` : `터진 기운을 끝까지 붙잡았지만 혈맥이 다 받아 내지 못했다. 입가로 피가 흘렀다. 그래도 단전은 전보다 훨씬 깊어졌다.`, ok ? 'big' : 'ng');
     if (!ok) i.hurtMe(P, 1, { kind: '내상', why: '돈오의 기운을 억지로 끌어올려' });
     i.surge(P, { prog: 30, qiAdd: (i.REQQI[Math.min(8, P.realm + 1)] || 20) * (ok ? 0.4 : 0.25) });
