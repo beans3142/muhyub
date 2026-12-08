@@ -549,6 +549,8 @@ body{background:var(--bg);color:var(--ink)}
 .resb .rlines{font-size:16px;line-height:1.85}
 .resb .rlines p{margin:0 0 .3em}.resb .rlines p+p{margin-top:.3em}
 .feed .dq{font-size:1em;margin:.3em 0}
+/* 넓은 화면에서 한 줄이 80자를 넘으면 읽기 어렵다: 대화창은 900px까지, 가운데(한 줄 50자 안팎) */
+@media (min-width:960px) and (min-height:501px){#decision.scene-decision{max-width:900px;align-self:center;margin-left:auto;margin-right:auto}}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -751,9 +753,59 @@ function packBeats(beats, size, lastMax) {
 }
 // 같은 일에서 이어진 앞 수의 결과(q.lead, ui/core.js carry)를 첫 장 머리에 작게
 function leadHTML(lead) { if (!lead || !lead.lines || !lead.lines.length) return ''; return `<div class="lead">${lead.pick ? `<span class="lpick">▸ ${esc(lead.pick)}</span>` : ''}${lead.lines.map(l => `<span class="${LC(l.cls)}">${hiText(l.t)}</span>`).join(' ')}</div>`; }
-function askPages(text) {
+// 2026-12-08 소설체: 이름표 상자가 없어졌으니 「대사 몇 마디·덩이 몇 개」로 끊지 않고, 대화창에 실제로 들어가는 줄 수로 끊는다.
+// 서술은 이어 흐르고 대사는 제 줄에서 시작한다. 한 줄 글자 수·장당 줄 수는 지금 화면(장면 칸 높이의 절반 남짓, 얼굴이 가리지 않는 데까지)에서 잰다.
+// 먼저 최소 장 수를 구한 뒤, 그 장 수를 지키는 가장 작은 한도로 다시 나눠 장마다 글이 고르게 들어가게 한다(첫 장에 한 줄만 남는 일 방지)
+function pageMetrics() {
+  const narrow = NARROW(), d = $('decision'), st = $('stage');
+  const fs = narrow ? 15.5 : 17, lh = fs * (narrow ? 1.85 : 1.9);
+  const w = (d && d.clientWidth > 200 ? d.clientWidth : st && st.clientWidth > 200 ? st.clientWidth - 30 : narrow ? 345 : 650) - (narrow ? 40 : 52);
+  const h = st && st.clientHeight > 200 ? st.clientHeight : narrow ? 560 : 700;
+  const cpl = Math.max(14, Math.floor(w / (fs * 0.96)));
+  const lines = Math.max(4, Math.min(9, Math.floor((h * (narrow ? 0.62 : 0.55) - (narrow ? 90 : 100)) / lh)));
+  return { cpl, lines, key: cpl + ':' + lines };
+}
+function beatLines(g, cpl) {
+  let lines = 0, run = 0, qs = 0;
+  const flush = () => { if (run) lines += Math.ceil(run / cpl); run = 0; };
+  for (const b of g) {
+    const t = plain(b.t), qi = b.q ? t.search(/["“]/) : -1;
+    if (qi < 0) { run += t.length + 1; continue; }
+    run += qi; flush(); lines += Math.ceil((t.length - qi) / cpl) + 0.3; qs++;
+  }
+  flush();
+  return lines + Math.max(0, qs - 1) * 0.05;
+}
+function packLines(beats, cap, lastCap, cpl) {
+  const out = []; let cur = [], c = lastCap;
+  for (let i = beats.length - 1; i >= 0; i--) {
+    const next = [beats[i], ...cur];
+    if (cur.length && beatLines(next, cpl) > c) { out.unshift(cur); cur = [beats[i]]; c = cap; } else cur = next;
+  }
+  if (cur.length) out.unshift(cur);
+  return out;
+}
+function packEven(beats, senseLen, nOpt, fix) {
+  // 선택지가 많으면(5개 넘게) 마지막 장의 글을 그만큼 줄인다: 폰에서 선택지 단추 하나가 글 1.7줄쯤
+  const m = pageMetrics(), lastCap = Math.max(1, m.lines * 0.55 - senseLen / m.cpl - Math.max(0, (nOpt || 3) - 4) * (NARROW() ? 1.7 : 1.1) - (fix ? fix.last : 0));
+  const top = Math.max(3, m.lines - (fix ? fix.all : 0));
+  const n = packLines(beats, top, lastCap, m.cpl).length;
+  let lo = 2, hi = top;
+  for (let k = 0; k < 12; k++) { const mid = (lo + hi) / 2; if (packLines(beats, mid, lastCap, m.cpl).length <= n) hi = mid; else lo = mid; }
+  return packLines(beats, hi, lastCap, m.cpl);
+}
+const pageMemo = new Map();
+// 줄 수 짐작이 빗나가 대화창이 넘치면(선택지 단추가 두 줄로 접히는 경우 등) story()가 그 사건만 한도를 줄여 다시 나눈다(pageFix)
+const pageFix = new Map();
+const pageKey = (text, nOpt) => String(text || '') + '\u0000' + pageMetrics().key + ':' + (nOpt || 3);
+function askPages(text, nOpt) {
+  const fk = pageKey(text, nOpt), fix = pageFix.get(fk), mk = fk + (fix ? ':' + fix.last + ':' + fix.all : ''); if (pageMemo.has(mk)) return pageMemo.get(mk).slice();
+  if (pageMemo.size > 200) pageMemo.clear();
+  const res = askPages0(text, nOpt, fix); pageMemo.set(mk, res); return res.slice();
+}
+function askPages0(text, nOpt, fix) {
   const t = inQ(String(text || '').replace(/="⁠/g, '="')), si = t.indexOf('<div class="sense">'), main = si >= 0 ? t.slice(0, si) : t, sense = si >= 0 ? t.slice(si) : '';
-  const pages = /<(?!\/?b\b)[a-z]/i.test(main) ? [main] : packBeats(beatsOf(main), PG_MAX(), Math.max(40, PG_LAST() - Math.round(plain(sense).length * 0.8))).map(g => g.map(b => b.t).join(' '));
+  const pages = /<(?!\/?b\b)[a-z]/i.test(main) ? [main] : packEven(beatsOf(main), plain(sense).length, nOpt, fix).map(g => g.map(b => b.t).join(' '));
   if (!pages.length) pages.push('');
   pages[pages.length - 1] += sense;
   return pages;
@@ -833,8 +885,8 @@ function sayTone(dir) {
 let spkSeq = [];
 // 넘길 장이 많으면 점 대신 「3 / 14」
 const dotsHTML = (k, n) => n > 10 ? `<span class="dots num">${k + 1} / ${n}</span>` : `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span>`;
-function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
-const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text).length - 1;
+function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text, cur.q.options.length).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
+const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text, cur.q.options.length).length - 1;
 function resultCuts(r) { const seq = resultSeq(r), max = pgv('res'), cuts = []; let len = 0, cnt = 0, qs = 0; seq.forEach((l, i) => { const q = !!(l.q || /^["“]/.test(plain(l.t).trim())), n = plain(l.t).length + (q ? QCOST() : 0); if (i && (len + n > max || cnt >= PG.beats || (q && qs >= pgQuotes()))) { cuts.push(i); len = 0; cnt = 0; qs = 0; } len += n; cnt++; if (q) qs++; }); cuts.push(seq.length); return cuts; } // 2026-12-08 결과도 한 장에 세 덩이·대사 두 마디까지
 function resultWhy(r, step) {
   hiMoodSet((r.deltas || []).filter(d => d.k === '인연').map(d => { const [nm, rel] = String(d.v).split(' · '); return [nm, /원수/.test(rel || '') ? 'c' : 'w']; }));
@@ -885,7 +937,7 @@ function story() {
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
-    const pgs = askPages(q.text); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
+    const pgs = askPages(q.text, q.options.length); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
     h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${qp === 0 ? whoNote(q, who) : ''}${qp === 0 ? gapHTML(cur.gap) + leadHTML(q.lead) : ''}${(() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
       ${qp < pgs.length - 1 ? '' : q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
       ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(L.aptLabel(o[1]))}</em>` : ''}</button>`).join('')}</div>`}</div>`;
@@ -903,6 +955,7 @@ function story() {
   decision.replaceChildren();
   decision.className = active ? 'scene-decision' : 'hide';
   if (active) decision.append(active);
+  if (active && cur && cur.type === 'ask' && !story.fixing) { const over = decision.scrollHeight - decision.clientHeight; if (over > 4) { const k = pageKey(cur.q.text, cur.q.options.length), f = pageFix.get(k) || { last: 0, all: 0 }, add = Math.ceil(over / (NARROW() ? 28 : 32)) + 0.3, last = !!decision.querySelector('.opts'); if ((last ? f.last : f.all) < 8) { if (last) f.last += add; else f.all += add; pageFix.set(k, f); story.fixing = true; try { story(); } finally { story.fixing = false; } return; } } }
   fd.innerHTML = box.innerHTML;
   if (stick) fd.scrollTop = fd.scrollHeight;
   decision.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(+b.dataset.i));
