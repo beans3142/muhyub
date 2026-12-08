@@ -3898,7 +3898,7 @@ function* careerYear(P, cnt) {
   const c = careerDef(P.career), fr = careerFrame(c), e = slotEff(cnt.생업 || 0);
   const cap = careerCap(P, c), cur = P.skill[c.id] || 0;
   if (cnt.생업) P.skill[c.id] = Math.min(1000, cur + Math.max(0, cap - cur) * 0.08 * careerApt(P, c) * e * 1.6 * (P.flags.quiet ? 1.5 : 1)); // 25단계: 강호와 연을 끊으면 생업에 몰두한다
-  if (!P.closed && !(P.chain && !P.chain.paused)) yield* careerPromote(P); // 폐관·옥중·연계 이야기 도중에는 생업의 관문(시험·승급)이 오지 않는다
+  if (!P.closed && !P.captivity && !P.jail && !(P.chain && !P.chain.paused)) yield* careerPromote(P); // 폐관·옥중·연계 이야기 도중에는 생업의 관문(시험·승급)이 오지 않는다
   // 돈은 economyYear(9-37)가 센다. 상인은 재산이 장사 밑천이라 오르내린다
   if (c.id === 'merchant' && cnt.생업) P.wealth *= 1 + (-0.2 + P.R() * 0.6 * (0.8 + P.rung * 0.1));
   if (P.wealth >= 100000) addAch(P, '거부');
@@ -4929,8 +4929,8 @@ LIFE.actions = function (P) {
   // 산문을 못 나서는 동안에는 바깥에서 하는 일을 할 수 없다(2026-12-02)
   const bw = boundWhy(P);
   if (bw) for (const a of out) if (['dojo', 'heist', 'deep', 'trade', 'caravan', 'visit', 'found', 'found2', 'intel', 'shop', 'seclude', 'land', 'site', 'rite', 'branch', 'exam'].includes(a.id) && a.ok) { a.ok = false; a.why = bw; }
-  // 2026-12-08 영역 점검: 산문·세가·교에 매인 몸은 예전 생업의 장삿일·도둑질(분점·상단·교역·큰 털이·땅 늘리기·신메뉴)을 벌이지 않는다. 생업 사건(tplOk)과 같은 기준
-  if (orgBound(P)) for (const a of out) if (['branch', 'caravan', 'trade', 'heist', 'land', 'dish'].includes(a.id) && a.ok) { a.ok = false; a.why = '소속에 매인 몸이라 예전 생업의 일을 벌일 수 없다'; }
+  // 2026-12-08 영역 점검: 산문·세가·교에 매인 몸은 예전 생업의 일(분점·상단·교역·큰 털이·땅·신메뉴·병기 벼리기·왕진·과거·깊은 산·명당·굿)을 벌이지 않는다. 생업 사건(tplOk)과 같은 기준
+  if (orgBound(P)) for (const a of out) if (['branch', 'caravan', 'trade', 'heist', 'land', 'dish', 'forge', 'visit', 'exam', 'deep', 'site', 'rite'].includes(a.id) && a.ok) { a.ok = false; a.why = '소속에 매인 몸이라 예전 생업의 일을 벌일 수 없다'; }
   // 20단계 2: 크게 다친 몸으로는 제 발로 나서는 일을 할 수 없다
   if (P.hurt >= 2) for (const a of out) if (['travel', 'dojo', 'heist', 'deep', 'trade', 'caravan', 'found', 'found2', 'create'].includes(a.id) && a.ok) { a.ok = false; a.why = '크게 다친 몸이다. 상처부터 다스린다'; }
   return out;
