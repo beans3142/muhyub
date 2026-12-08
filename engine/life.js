@@ -5793,7 +5793,8 @@ const TITLES = { 3: ['표국의 표두', '무관의 관주', '세가의 무사�
 // 형제자매를 부르는 말(언니·누나·오빠·형·동생)
 function kinWord(P, n) {
   const KIN = ['아버지', '어머니', '형제자매', '배우자', '자식'], r = n.rels.find(x => KIN.includes(x)) || n.rels[0] || ''; if (r !== '형제자매') return r;
-  if ((n.age || 0) < P.age) return n.sex === 'f' ? '여동생' : '남동생';
+  if (n.older == null) n.older = (n.age || 0) >= P.age; /* 손위·손아래는 태어난 순서라 바뀌지 않는다 */
+  if (!n.older) return n.sex === 'f' ? '여동생' : '남동생';
   return n.sex === 'f' ? (P.sex === 'f' ? '언니' : '누나') : (P.sex === 'f' ? '오빠' : '형');
 }
 LIFE.kinWord = kinWord;
@@ -6099,7 +6100,7 @@ function* npcYear(P) {
   sectPeers(P);
   for (const n of P.bonds) {
     if (!n.alive) continue;
-    n.age = (n.age ?? P.age) + 1;
+    n.age = (n.age ?? P.age) + (n.ageY != null && P.year > n.ageY ? P.year - n.ageY : 1); n.ageY = P.year; /* 폐관·떠돌이로 건너뛴 해도 나이에 넣는다(2026-12-08 QA: 스물에 오빠였던 형제가 서른둘에 남동생) */
     const q = 0.002 + 0.0003 * Math.exp(0.09 * (n.age - 20 - (n.realm || 0) * 6));
     if (P.R() < q) {
       n.alive = false;

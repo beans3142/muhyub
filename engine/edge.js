@@ -360,7 +360,7 @@ EG.forge = function* (P) {
   f.forgeY = P.year; f.brawlArt = 'asked';
   const kid = (f.brawlKid || 0) >= 2;
   const own = P.arts.find(x => !x.lock && (x.def.roles || [x.def.role]).includes('공격'));
-  const text = `${kid ? '어릴 적 골목에서부터 주먹을 섞어 왔다.' : '배운 무공 없이 몸으로만 여러 번 싸워 왔다.'} 누가 가르친 것도 아닌데 손에 버릇이 붙었다. 상대가 크게 휘두르면 안으로 파고들고, 붙잡히면 팔꿈치부터 낸다. ${own ? `「${own.def.n}」의 초식보다 그 버릇이 먼저 나갈 때가 많다.` : '이름 없는 주먹이지만 싸움에서 지는 일이 줄었다.'}`;
+  const text = `${kid ? '어릴 적 골목에서부터 주먹을 섞어 왔다.' : own ? '싸움판에서는 배운 초식보다 몸이 먼저 나가곤 했다.' : '배운 무공 없이 몸으로만 여러 번 싸워 왔다.'} 누가 가르친 것도 아닌데 손에 버릇이 붙었다. 상대가 크게 휘두르면 안으로 파고들고, 붙잡히면 팔꿈치부터 낸다. ${own ? `「${own.def.n}」의 초식보다 그 버릇이 먼저 나갈 때가 많다.` : '이름 없는 주먹이지만 싸움에서 지는 일이 줄었다.'}`;
   const opts = [['손버릇을 초식으로 정리한다', '내 주먹이 하나의 무공이 될 것 같다', 'fore'], [own ? '배운 무공에 녹인다' : '몸에 남겨 둔다', own ? `「${own.def.n}」이 내 손에 더 붙을 것 같다` : '이름은 없어도 싸움 감각은 남을 것 같다', 'fore']];
   const c = P.auto ? 0 : yield { ask: '손에 붙은 버릇', text, options: opts };
   i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
@@ -376,7 +376,7 @@ EG.forge = function* (P) {
     P.events.push(`${P.age}세에 싸움에서 붙은 손버릇을 「${nm}」${ps(nm, '으로')} 정리했다`);
   } else {
     f.brawlArt = 'kept';
-    if (own) { const cap = i.sungCap(P, own) / 12 * i.artMax(own.def); own.sung = Math.min(cap, own.sung + i.artMax(own.def) / 12); i.say(P, `버릇을 버리지 않고 「${own.def.n}」의 초식 사이에 끼워 넣었다. 배운 초식이 비로소 내 주먹처럼 나갔다.`, 'ok'); }
+    if (own) { const cap = i.sungCap(P, own) / 12 * i.artMax(own.def); own.sung = Math.min(cap, own.sung + i.artMax(own.def) / 12); i.say(P, `버릇을 버리지 않고 「${own.def.n}」의 초식 사이에 끼워 넣었다. 배운 초식이 비로소 내 몸처럼 나갔다.`, 'ok'); }
     else { P.real = Math.min(1000, (P.real || 0) + 40); i.say(P, '이름은 붙이지 않았다. 버릇은 그대로 몸에 남아 싸울 때마다 먼저 나갔다.', 'muted'); }
   }
 };

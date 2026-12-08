@@ -400,14 +400,14 @@ ORG.whoNote = function (P, n) {
   const rel = ORG.relWord(P, n), seen = n.seenY;
   n.seenY = P.year;
   if (seen == null) {
-    if (n.family || ['아버지', '어머니', '자식', '형제자매'].some(r => (n.rels || []).includes(r))) return '';
+    if (n.family || ['아버지', '어머니', '자식', '형제자매', '친척', '손주'].some(r => (n.rels || []).includes(r))) return ''; /* 친척도 식구다. '8년 전에 처음 알게 된 할머니'는 없다(2026-12-08 QA) */
     const where = n.title || (n.org && !String(n.role || '').startsWith(n.org) ? `${n.org}의 ${n.role || '사람'}` : n.role || ''); // 직함에 이미 소속이 들어 있으면 겹쳐 붙이지 않는다(2026-12-08: '하북팽가의 하북팽가의 동료')
     const when = n.since != null && n.since < P.year ? `${P.year - n.since}년 전에 처음 알게 된 ` : '';
     return rel ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`;
   }
   if (P.year - seen >= 3) {
     // 첫 만남 머리말은 짧은 사건 이름일 때만, 식구에게는 붙이지 않는다(2026-12-04 QA: '1428년 일류에 올랐다고 한다.」 때', 아버지 '28살 때 처음 얽혔다')
-    const fam = n.family || ['아버지', '어머니', '자식', '형제자매'].some(r => (n.rels || []).includes(r));
+    const fam = n.family || ['아버지', '어머니', '자식', '형제자매', '친척', '손주'].some(r => (n.rels || []).includes(r));
     const first0 = String((n.log || [])[0] || '').split(' — ')[0], first = !fam && /^\d+세 · [^.!?」「]{1,30}$/.test(first0) ? first0 : null; // 결과 한 마디(' — ')는 떼고 사건 이름만
     /* 마지막으로 본 해가 처음 만난 해보다 앞서면 처음 만난 해를 쓴다(2026-12-08 QA: 열여섯 살에 '16년 만에 보는 은인', 14살 때 처음 얽힘) */
     let base = seen;
