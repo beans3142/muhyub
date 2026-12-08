@@ -576,7 +576,7 @@ function* repay(P) {
   n.owe--; S(P).nRepay++;
   const ms = (n.mem || []).filter(x => x.k === 'helped' || x.k === 'taught'), e = ms.filter(x => !x.rep).pop() || ms.pop(); if (e) e.rep = 1;
   const again = (n.rpRepN = (n.rpRepN || 0) + 1) >= 2; // 두 번째로 갚으러 올 때는 같은 말을 되풀이하지 않는다
-  const lead = again ? `${J(named(n), '이가')} 또 찾아왔다. ${quote(P, n, pk(P, [['그 일은 한 번으로 갚을 일이 아니오.', '그 일은 한 번으로 갚을 게 아니지.', '그 일은 한 번으로 갚을 일이 아닙니다.'], ['지난번 것으로는 내 마음이 편치 않소.', '지난번 걸로는 내 마음이 안 편하다.', '지난번 것으로는 제 마음이 편치 않습니다.']]))}` : `${J(named(n), '이가')} 찾아왔다. ${quote(P, n, [`${e && e.t ? `「${e.t}」 때 ` : ''}진 빚은 잊지 않았소.`, `${e && e.t ? `「${e.t}」 때 ` : ''}진 빚, 잊지 않았다.`, `${e && e.t ? `「${e.t}」 때 ` : ''}입은 은혜는 잊지 않았습니다.`])}`;
+  const lead = again ? `${J(named(n), '이가')} 또 찾아왔다. ${quote(P, n, pk(P, [['그 일은 한 번으로 갚을 일이 아니오.', '그 일은 한 번으로 갚을 게 아니지.', '그 일은 한 번으로 갚을 일이 아닙니다.'], ['지난번 것으로는 내 마음이 편치 않소.', '지난번 걸로는 내 마음이 안 편하다.', '지난번 것으로는 제 마음이 편치 않습니다.']]))}` : `${J(named(n), '이가')} 찾아왔다. ${quote(P, n, [`그때 진 빚은 잊지 않았소.`, `그때 진 빚, 잊지 않았다.`, `그때 입은 은혜는 잊지 않았습니다.`])}`; /* 말 속에 사건 제목(「다친 동료」)을 넣지 않는다(2026-12-08 UI QA) */
   const strong = (n.realm || 0) > P.realm, rich = /상인|행수|주인|객주|부자|대행수/.test(n.role || '') || P.R() < 0.3;
   let how;
   if (strong && P.arts.length && P.R() < 0.5) { const m = i.mainArt(P); if (m) m.sung = Math.min(Math.max(i.sungCap(P, m) / 12 * i.artMax(m.def), m.sung), m.sung + i.artMax(m.def) / 25); how = `${J(n.name, '이가')} 연무장에 나를 세우고 사흘 동안 내 칼을 보아 주었다. ${m ? `「${m.def.n}」의 막혔던 데가 뚫렸다.` : ''}`; }

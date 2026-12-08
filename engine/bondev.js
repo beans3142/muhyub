@@ -309,7 +309,7 @@ BE.farewell = function (P) {
   const i = I(), gone = !P.alive;
   const near = P.bonds.filter(b => b.alive && !b.captive && (b.bond || 0) >= 25 && !(b.rels || []).includes('원수') && (b.rels || []).length).sort((a, b) => (b.bond || 0) - (a.bond || 0)).slice(0, 3);
   if (near.length) {
-    say(P, `${gone ? '떠난 뒤' : '마지막에'}, 남은 사람들이 나를 두고 한마디씩 했다.`, 'big');
+    say(P, `${gone ? '떠난 뒤' : '마지막에'}, 남은 이들이 나를 두고 한마디씩 했다.`, 'big');
     for (const n of near) say(P, `${n.name}(${(n.rels || [])[0]}): ${lastWord(P, n)}`, 'bond');
     if (near.length >= 2) i.addAch(P, '남은 사람들의 말');
   }

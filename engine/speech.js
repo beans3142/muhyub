@@ -149,6 +149,7 @@ function render(a, reg) {
     case 'decl': case 'q': {
       const q = a.mood === 'q';
       if (reg === 'hapsyo') return (vowelish || k === 'l' ? addT(st, T_B) + '니' : st + '습니') + (q ? '까' : '다');
+      if (/(^|\s|[가-힣])아니$/.test(st) && /아니$/.test(st) && (reg === 'haeyo' || reg === 'hae')) return st + (reg === 'haeyo' ? '에요' : '야'); /* 아니다: 아녀요·아녀가 아니라 아니에요·아니야 */
       if (reg === 'haeyo') return a.hon && /시$/.test(st) ? st.slice(0, -1) + '세요' : inf(st) + '요';
       if (reg === 'hao') return vowelish ? st + '오' : k === 'l' ? setT(st, 0) + '오' : st + '소';
       if (reg === 'hage') { if (!q) return dropL(st) + '네'; return a.act || Tof(st) === T_SS || /(있|없|겠)$/.test(st) || a.hon ? dropL(st) + '나' : addT(st, T_N) + '가'; }
@@ -187,6 +188,7 @@ function render(a, reg) {
     }
     case 'soft': if (reg === 'hao') return render(Object.assign({}, a, { mood: a.q ? 'q' : 'decl' }), 'hao'); return st + (/^(hapsyo|haeyo)$/.test(reg) ? '지요' : '지');
     case 'rec': return st + { hapsyo: '더군요', haeyo: '더라고요', hao: '더구려', hage: '더구먼', hae: '더라', haera: '더라' }[reg];
+    case 'recq': return st + { hapsyo: '던가요', haeyo: '던가요', hao: '던가', hage: '던가', hae: '던', haera: '더냐' }[reg]; // 본 일을 묻는 말('뭘 물어보더냐?')(2026-12-08 UI QA: 물어보더세요)
     case 'jana': return st + { hapsyo: '지 않습니까', haeyo: '잖아요', hao: '잖소', hage: '지 않나', hae: '잖아', haera: '잖느냐' }[reg];
     case 'tail': return a.raw + (/^(hapsyo|haeyo|hao)$/.test(reg) ? '요' : '');
   }
@@ -259,6 +261,7 @@ function parse(w, q, prevW) {
   if ((m = w.match(/^(.+?)시지요$/))) return /(^|\s)마$/.test(m[1]) || m[1] === '마' ? A('말', 'imp', 'hapsyo', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hapsyo', true);
   if ((m = w.match(/^(.*)계세요$/))) return q ? A(m[1] + '계시', 'q', 'haeyo', true, { hon: 1 }) : A(m[1] + '있', 'imp', 'haeyo', true); // '계세요?'가 '계?'로 깨지던 일(2026-12-08)
   if ((m = w.match(/^(.+?)세요$/))) return m[1] === '마' ? A('말', 'imp', 'haeyo', true, { neg: true }) : A(euStrip(m[1], 1), q ? 'q' : 'imp', 'haeyo', true, q ? { hon: 1 } : {});
+  if ((m = w.match(/^(.*)아니에요$/))) return A(m[1] + '아니', q ? 'q' : 'decl', 'haeyo', false); // '아니에요'가 '아니엡니다'로 깨지던 일(2026-12-08 UI QA)
   if ((m = w.match(/^(.*)계시오$/))) return q || /고\s*$/.test(m[1]) || /고$/.test(prevW || '') ? A(m[1] + '계시', q ? 'q' : 'decl', 'hao', true) : A(m[1] + '있', 'imp', 'hao', true); // '계시오'는 '계시다'의 하오체다. 시키는 말로 읽으면 '계라'가 된다(2026-12-08 UI QA)
   if ((m = w.match(/^(.+?)시오$/)) && q && m[1] !== '마') { const b = euStrip(m[1], 1); if (b) return A(restoreL(b), 'q', 'hao', true); } // '아시오?'는 묻는 말이다(2026-12-04 UI QA: 알아라?)
   if ((m = w.match(/^(.+?)시오$/))) return m[1] === '마' ? A('말', 'imp', 'hao', true, { neg: true }) : A(euStrip(m[1], 1), 'imp', 'hao', true);
@@ -272,6 +275,7 @@ function parse(w, q, prevW) {
     if (/더$/.test(m[1])) return A(m[1].slice(0, -1), 'rec', reg, false);
     return A(m[1], 'excl', reg, false);
   }
+  if ((m = w.match(/^(.+)더냐$/)) && q) return A(m[1], 'recq', 'haera', false);
   if ((m = w.match(/^(.+)더(라|라고요|이다)$/))) return A(m[1], 'rec', m[2] === '라' ? 'hae' : m[2] === '이다' ? 'hapsyo' : 'haeyo', false);
   if ((m = w.match(/^(.+)네요$/))) return A(m[1], 'ne', 'haeyo', false);
   if ((m = w.match(/^(.+야)(지요|죠)$/))) return { raw: m[1] + '지', mood: 'tail', reg: 'haeyo', stem: m[1] };
@@ -779,7 +783,7 @@ function whoSaid(P, n, before) {
 }
 const THIRD = /^(어머니|아버지|할머니|할아버지|어미|아비|형|누나|언니|오빠|오라비|동생|아우|누이|삼촌|숙부|이모|고모|외숙|조카|아들|딸|며느리|아내|남편|촌장|이장|훈장|사범|교두|스승|사부|사형|사제|사저|사매|사숙|사백|장로|장문인|노인|노파|영감|할멈|할미|노승|스님|도사|아이|꼬마|소년|소녀|사내|여인|아낙|아낙네|아주머니|아저씨|처녀|총각|주인|주모|점소이|의원|약방 주인|상인|행상|포졸|포쾌|관리|병사|무사|낭인|표사|표두|두목|졸개|산적|도적|거지|이웃|동무|친구|벗|손님|나그네|하인|하녀|시녀|머슴|사공|뱃사공|어부|농부|사냥꾼|대장장이|목수|선비|서생|무인|검객|협객|살수|자객|사람들|누군가|상대)$/;
 function thirdSubj(sent) {
-  const ws = String(sent).trim().split(/\s+/).slice(0, 3);
+  const ws = String(sent).trim().split(/\s+/).slice(0, /(에|에서|때|뒤|무렵|날)$/.test(String(sent).trim().split(/\s+/)[2] || '') ? 5 : 3); /* '집에 오는 길에 아버지가 물었다'처럼 때·곳 말이 앞서면 두 낱말 더 본다(2026-12-08 UI QA: 아버지 말이 사범 말씨로) */
   for (let i = 1; i < ws.length; i++) if (/^(하나|둘|셋|몇몇?|여럿)(이|가)$/.test(ws[i]) && THIRD.test(ws[i - 1])) return true; /* '아이 하나가 내 옆구리를 찔렀다' */
   for (const w of ws) {
     const m = w.match(/^([가-힣]{1,6}?)(님)?(이|가|께서|들이)$/);

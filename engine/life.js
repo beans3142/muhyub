@@ -710,7 +710,7 @@ function npcName(P, sex, surname) {
   const NS = G.NAME_STYLE, sur = surname || plainSur(P);
   const st = NS.martial[sex === 'f' ? 'f' : 'm'];
   // 관계 낱말과 겹치는 이름은 피한다('왕원수'가 원수로, '고사부'가 사부로 읽히지 않게)
-  for (let i = 0; i < 6; i++) { const nm = sur + (P.R() < 0.4 ? pk(P, st[0]) : pk(P, st[1]) + pk(P, st[2])); if (!/원수|사부|사형|사제|스승|제자|정인|맞수|은인|수하/.test(nm.slice(1)) && !/원수|사부|사형|사제|스승|제자|정인|맞수|은인|수하/.test(nm)) return nm; }
+  for (let i = 0; i < 6; i++) { const nm = sur + (P.R() < 0.4 ? pk(P, st[0]) : pk(P, st[1]) + pk(P, st[2])); if (!/원수|사부|사형|사제|스승|제자|정인|맞수|은인|수하/.test(nm.slice(1)) && !/원수|사부|사형|사제|스승|제자|정인|맞수|은인|수하/.test(nm) && !/^(이걸|그걸|저걸|이건|그건|저건|이게|그게|저게|이제|이번|우리|정말|소리|하나|오늘|진정|명령|성명|한번|주정|여기|거기|저기)$/.test(nm)) return nm; } /* 흔한 낱말과 똑같은 이름('이걸 그동안…')은 피한다(2026-12-08 UI QA) */
   return sur + pk(P, st[0]);
 }
 // 역할의 경지 폭 [최소, 최대](0 범인 … 7 현경). 맞는 것이 없으면 null(내 경지 기준만)
@@ -2263,7 +2263,7 @@ function* proposalYear(P, forced = false) {
   const intent = intentSense(P, offer);
   const options = [['제안을 받아들인다', '상대의 사정에 따라 일이 달라진다'], ['구체적인 일과 행선지를 묻는다', '지략·경험으로 살핀다'], ['정중히 거절한다', '']];
   let i = yield { ask: '함께 일하자는 제안', text: text + senseScene(P, n) + intent, month: P.month, who: n, options };
-  say(P, text, 'act'); meet(P, n, '제안자');
+  say(P, `${J(n.name, '이가')} 함께 일하자는 말을 꺼냈다.`, 'act'); meet(P, n, '제안자'); /* 고른 뒤 결과 창에 물음 글을 그대로 다시 띄우지 않는다(2026-12-08 UI QA) */
   let discovered = false;
   if (i === 1) {
     discovered = check(P, '지략', 45 + n.cunning / 3, Math.min(20, P.real / 40) + Math.max(0, P.realm - n.realm) * 5).ok;
@@ -2339,7 +2339,7 @@ function* capture(P, f, foe) {
   P.pendingTravel = null; P.pending = null;
   P.captivity = { fid: f.id, foe: foe.id, since: P.year, backPlan: P.plan, backPlace: P.place, backCareer: P.career };
   if (P.member) { say(P, `${J(facDef(P.member.fid).n, '과와')} 연락이 끊겼다.`, 'ng'); P.member = null; }
-  moveTo(P, f.at); P.wealth = 0; P.plan = '생업'; setCareer(P, 'farm', '붙잡힌 몸으로 ');
+  moveTo(P, f.at); P.wealth = 0; P.plan = '생업'; setCareer(P, 'farm', '붙잡혀 끌려간 곳에서 ');
   say(P, `${f.n}에 나포되어 ${J(f.lad === 'bandit' && /수|강|해/.test(f.n) ? '노를 젓는 노역꾼' : '짐을 나르는 노역꾼', '이가')} 되었다.`, 'ng');
 }
 function* captivityYear(P) {
@@ -4709,7 +4709,7 @@ function* singleYear(P) {
       const hw = head && kinWord(P, head), tp = (head && head.temper) || '';
       // 허락(yes)·반대(no)와 그 말. 반대면 조를 때 얼마나 버티는지(dc)
       const V = !head ? null : /겁이 많다/.test(tp) ? { no: 1, dc: 75, s: `${hw}${J(hw, '은는').slice(-1)} 숟가락을 내려놓았다. "${days >= 15 ? '그 먼 길을' : '그 길을'} 어린 것 혼자 어찌 보내느냐. 도적이라도 만나면 어쩌려고." 그 뒤로 그 이야기는 꺼내지도 못하게 했다.` }
-        : /고집이 세다/.test(tp) ? (P.R() < 0.5 ? { no: 1, dc: 80, s: `"안 된다." ${hw}${J(hw, '은는').slice(-1)} 한마디로 잘랐다. "농사꾼 자식이 무슨 무공이냐." 한번 안 된다고 하면 끝까지 안 되는 사람이다.` } : { s: `"가거라." ${hw}${J(hw, '은는').slice(-1)} 한마디로 정했다. "가서 떨어지면 두말 말고 돌아와 일해라."` })
+        : /고집이 세다/.test(tp) ? (P.R() < 0.5 ? { no: 1, dc: 80, s: `"안 된다." ${hw}${J(hw, '은는').slice(-1)} 한마디로 잘랐다. "농사꾼 자식이 무슨 무공이냐." 한번 안 된다고 하면 끝까지 안 되는 사람이다.` } : { s: `${hw}${J(hw, '은는').slice(-1)} 한마디로 정했다. "가거라. 가서 떨어지면 두말 말고 돌아와 일해라."` })
         : /셈이 밝다/.test(tp) ? (poor && days >= 15 ? { no: 1, dc: 65, s: `${hw}${J(hw, '이가').slice(-1)} 손가락을 꼽았다. "${gone} 길이면 노자만 해도 한 해 양식이다. 붙는다는 보장도 없고." 고개를 저었다.` } : { s: `${hw}${J(hw, '이가').slice(-1)} 한참 셈을 하더니 고개를 끄덕였다. "붙기만 하면 평생 밥걱정은 없겠지. 노자는 내가 대마."` })
         : /부지런하기로/.test(tp) ? { no: 1, dc: 60, s: `"${P.month >= 8 && P.month <= 10 ? '가을걷이가 코앞인데' : '일손이 모자란데'} 놀러 갈 생각부터 하느냐." ${hw}${J(hw, '은는').slice(-1)} 날이 밝기도 전에 밭으로 나갔다.` }
         : /불같이 화를/.test(tp) ? { s: `"어디서 바람이 들었어!" ${hw}${J(hw, '이가').slice(-1)} 상을 치며 소리쳤다. 그날 밤 늦게 방문이 열렸다. "…가 보고 싶으냐." 이튿날 아침 ${hw}${J(hw, '이가').slice(-1)} 짚신 두 켤레를 삼아 놓았다.` }
@@ -5584,7 +5584,7 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
     const ch = yield { ask: '청혼', text: `${J(n.name, '과와')} 백년가약을 맺을까?`, month: P.month, options: [['청혼한다', ''], ['아직이다', '']], who: n };
     if (ch === 0) {
       const gap = Math.abs(P.align - (n.t === '사' ? -30 : n.t === '마' ? -60 : 10)) > 60 || (P.origin.status === '천민') !== /천민|노비/.test(n.from || '') || n.rels.includes('원수');
-      const gift = proposeGift(P); say(P, `${J(gift, '을를')} 품에 넣고 ${J(n.name, '을를')} 찾아갔다. "평생을 함께해 주겠느냐." 내민 손이 떨렸다.`, 'love', P.month);
+      const gift = proposeGift(P); say(P, `${J(gift, '을를')} 품에 넣고 ${J(n.name, '을를')} 찾아갔다. 내가 물었다. "평생을 함께해 주겠느냐." 내민 손이 떨렸다.`, 'love', P.month);
       if (gap) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 웃다가 이내 얼굴이 흐려졌다. "그런데 우리 집에서는…" 혼약은 맺었지만 집안의 반대가 거세다.`, 'big', P.month); }
       else { say(P, `${J(n.name, '은는')} 대답 대신 ${J(gift, '을를')} 받아 들고 오래 들여다보았다. "이거, 평생 하고 다닐 거예요."`, 'big', P.month); yield* wed(P, n); }
     }
@@ -5609,7 +5609,7 @@ function* wed(P, n) {
   else seats.push('부모님 자리는 비워 두고 위패를 올렸다');
   // 파문당했거나 공적으로 쫓기는 몸이면 사부는 오지 못한다(2026-12-02 QA)
   if (mas && (P.flags.expelled || P.flags.gongjeok)) seats.push(`사부의 자리는 비워 두었다. ${P.flags.gongjeok ? '공적으로 쫓기는 제자의 혼례에 올 수 없는 분이다' : '파문당한 제자의 혼례에 올 수 없는 분이다'}`);
-  else if (mas) seats.push(`사부 ${J(mas.name, '이가')} 축사 대신 술잔을 들어 "이놈을 잘 부탁하네" 한마디만 했다`);
+  else if (mas) seats.push(`사부 ${J(mas.name, '이가')} 축사 대신 술잔을 들어 이놈을 잘 부탁한다는 한마디만 했다`);
   if (fr) seats.push(`${J(fr.name, '은는')} 취해서 밤새 노래를 불렀다`);
   say(P, `${J(n.name, '과와')} 혼례를 올렸다. ${seats.join('. ')}. 붉은 초가 새벽까지 탔다.`, 'big', P.month);
   P.events.push(`${P.age}세에 ${J(n.name, '과와')} 혼인했다`);
