@@ -60,39 +60,49 @@ GA.gapja = function (y) {
   return `${n(w)} 갑자${f >= 0.75 ? ` — ${n(w + 1)} 갑자에 가깝다` : f >= 0.45 ? ' 반' : f >= 0.2 ? ' 남짓' : ''}`;
 };
 // 내공의 방어: 몸에 기를 둘러 막는다(기를 두르는 단계부터), 호신강기(강기 단계부터). 내공이 두꺼울수록 단단하다
-const GUARD = [0, 0, 100, 120, 130, 200, 250];
-const guardOf = (lv, k) => GUARD[Math.min(6, lv || 0)] * clamp(k, 0.8, 1.3);
-GA.guard = P => { const lv = LIFE.QC ? LIFE.QC.lv(P) : 0; return { lv, v: guardOf(lv, I().effQi(P) / Math.max(1, I().REQQI[P.realm] || 1)) }; };
+// 방어는 두 겹이다(2026-12-08 사용자: 내공을 뚫고 외공도 뚫는 것. 외공에 내공을 실어 몸을 더 튼튼하게 하는 것이 기본).
+//  ① 몸에 실은 내력: 외공(몸)에 곱한다. 내력을 싣기만 해도 몸이 단단해지고, 기를 다룰수록 더하다
+//  ② 몸 밖에 두른 기: 기를 둘러 막는 막, 강기 단계부터는 호신강기. 칼은 이 막을 먼저 뚫어야 몸에 닿는다
+const INFUSE = [1, 1.15, 1.25, 1.35, 1.35, 1.5, 1.6];
+const GUARD = [0, 0, 30, 40, 45, 90, 120];
+const qk = k => clamp(k, 0.8, 1.2);
+const infOf = (lv, k) => 1 + (INFUSE[Math.min(6, lv || 0)] - 1) * qk(k);
+const guardOf = (lv, k) => GUARD[Math.min(6, lv || 0)] * qk(k);
+GA.guard = P => { const lv = LIFE.QC ? LIFE.QC.lv(P) : 0, k = I().effQi(P) / Math.max(1, I().REQQI[P.realm] || 1); return { lv, v: guardOf(lv, k), inf: infOf(lv, k) }; };
 const guardWord = lv => lv >= 5 ? '호신강기' : lv >= 2 ? '기를 둘러 막는다' : '';
 GA.axis2 = P => { const y = I().effQi(P), g = GA.guard(P); return { k: '내공', v: GA.gapja(y), s: guardWord(g.lv), tip: `${Math.round(y)}년을 쌓았다. 정순도는 ${Math.round(P.pur || 0)}%.${g.lv >= 5 ? ' 몸 둘레에 강기의 막을 세워 칼과 기를 막는다.' : g.lv >= 2 ? ' 몸에 내력을 둘러 날을 밀어낸다.' : ''}` }; };
 
 // ---------- 외공 ----------
 // 외공의 단계(2026-12-08 사용자: 한글 재질로, 단계를 더 잘게, 못한 단계도). 단단한 재질일수록 위이고 마지막 둘은 도검불침·금강불괴.
 // 싸움의 뚫는 힘(GA.pen: 날의 힘 + 검기 + 강기)과 같은 사다리다. 단계 안은 초성·소성·대성. 설명은 화면에서 올려 보면 나온다
+// 2026-12-08 사용자: 15단계. 약한 몸·평범한 몸은 말 그대로, 단련된 뒤로는 「○○와 같은 몸」, 마지막 둘은 도검불침·금강불괴
 const OG = [
-  ['지푸라기', 0, '병들거나 허약해 가벼운 주먹에도 크게 다친다'],
-  ['진흙', 25, '살이 무르다. 맞으면 쉽게 멍들고 찢어진다'],
-  ['나무', 40, '보통 사람의 몸이다'],
-  ['가죽', 58, '살갗이 질겨 맨주먹은 크게 아프지 않다'],
-  ['쇠뿔', 68, '굳은살과 단단한 살이 웬만한 매질을 받아 낸다'],
-  ['돌', 78, '몽둥이로 맞아도 뼈까지 울리지 않는다'],
-  ['바위', 90, '둔기를 정면으로 받아도 버틴다'],
-  ['구리', 108, '무딘 날은 살갗에서 미끄러진다'],
-  ['무쇠', 130, '잘 벼린 칼도 얕게만 든다'],
-  ['강철', 160, '화살과 암기가 박히지 않는다'],
-  ['도검불침', 195, '범상한 칼과 창이 들지 않는다. 검기도 쉽게 넘지 못한다'],
+  ['병약한 몸', 0, '병들어 가벼운 주먹에도 크게 다친다'],
+  ['허약한 몸', 25, '살이 무르다. 맞으면 쉽게 멍들고 찢어진다'],
+  ['평범한 몸', 38, '보통 사람의 몸이다'],
+  ['다부진 몸', 50, '일로 다져진 몸이다. 웬만한 주먹질은 버틴다'],
+  ['가죽', 60, '살갗이 질겨 맨주먹은 크게 아프지 않다'],
+  ['쇠뿔', 70, '굳은살과 단단한 살이 매질을 받아 낸다'],
+  ['돌', 80, '몽둥이로 맞아도 뼈까지 울리지 않는다'],
+  ['바위', 92, '둔기를 정면으로 받아도 버틴다'],
+  ['구리', 106, '무딘 날은 살갗에서 미끄러진다'],
+  ['청동', 120, '날이 서지 않은 칼은 살을 가르지 못한다'],
+  ['무쇠', 136, '잘 벼린 칼도 얕게만 든다'],
+  ['강철', 155, '화살과 암기가 박히지 않는다'],
+  ['벼린 강철', 175, '내리찍는 도끼도 살을 넘지 못한다'],
+  ['도검불침', 200, '범상한 칼과 창이 들지 않는다. 검기도 쉽게 넘지 못한다'],
   ['금강불괴', 265, '무엇으로도 부서지지 않는다'],
 ];
 const SUB = ['초성', '소성', '대성']; // 안에서만 쓴다(화면에는 보이지 않는다)
 // 화면의 이름: 「바위와 같은 몸」. 도검불침·금강불괴는 그대로
-const ogName = k => k >= OG.length - 2 ? OG[k][0] : `${jo(OG[k][0], '과', '와')} 같은 몸`;
+const ogName = k => k >= OG.length - 2 || k <= 3 ? OG[k][0] : `${jo(OG[k][0], '과', '와')} 같은 몸`;
 function ogStep(s) {
   const i = Math.max(0, OG.findIndex((x, k) => s >= x[1] && (k === OG.length - 1 || s < OG[k + 1][1])));
   if (i === OG.length - 1) return { i, w: ogName(i), say: OG[i][2] };
   const sub = Math.min(2, Math.max(0, Math.floor((s - OG[i][1]) / ((OG[i + 1][1] - OG[i][1]) / 3))));
   return { i, w: ogName(i), say: OG[i][2], sub, subw: SUB[sub] };
 }
-const HARD = 6; // 바위부터는 칼이 튕겨 나온다고 말할 만하다
+const HARD = 7; // 바위부터는 칼이 튕겨 나온다고 말할 만하다
 const ogWord = s => ogStep(s).w;
 const ogIdx = s => ogStep(s).i;
 GA.OG = OG; GA.ogWord = ogWord;
@@ -104,7 +114,8 @@ GA.og = function (P) {
   if (I().hasTrait(P, '금강불괴')) s = Math.max(s, 270);
   return s;
 };
-GA.axis3 = P => { const st = ogStep(GA.og(P)); return { k: '외공', v: st.w, s: '', tip: st.say }; };
+GA.body = P => GA.og(P) * GA.guard(P).inf; // 내력을 실은 몸
+GA.axis3 = P => { const g = GA.guard(P), st = ogStep(GA.og(P) * g.inf); return { k: '외공', v: st.w, s: '', tip: `${st.say}.${g.inf > 1.01 ? ' 몸에 내력을 실어 더 단단하다.' : ''}` }; };
 
 // ---------- 주력 무공 ----------
 // 실전 숙련(a.prof, engine/artgate.js): 싸움과 수련으로 몸에 붙은 정도. 숙련이 얕은 무공은 제 위력의 일부만 낸다
@@ -145,7 +156,7 @@ GA.npcOg = function (P, n) {
 const npcQi = n => (I().REQQI[n.realm || 0] || 1) * clamp(n.qiK || 1, 0.5, 2.5);
 // 대치에서 내가 느끼는 것: 내공은 기감으로 짐작(화경 이상이나 기감이 모자라면 느껴지지 않는다), 외공은 부딪혀 보기 전에는 모른다
 // 겉으로 보이는 외공: 연육부터 몸에 드러난다. 세수를 넘으면 오히려 범인처럼 보인다
-const OG_LOOK = [n => '얼굴빛이 누렇고 숨이 가쁘다. 몸이 성치 않아 보인다.', n => '살집이 물러 보인다.', null, null, n => '손마디와 손날에 굳은살이 두껍다.', n => '팔뚝이 단단히 뭉쳐 있다.', n => '어깨와 팔뚝이 바위처럼 단단해 보인다.', n => '살갗이 구릿빛으로 번들거린다.', n => '살갗이 검붉고 거칠다. 쇠를 두드린 것 같다.', n => '목과 팔에 힘줄이 쇠줄처럼 불거졌다.', n => '드러난 팔에 칼자국 하나 없다. 오래 칼밥을 먹은 몸인데도.', n => '평범한 몸이다. 그런데 바람이 그 몸 앞에서 갈라진다.'];
+const OG_LOOK = [n => '얼굴빛이 누렇고 숨이 가쁘다. 몸이 성치 않아 보인다.', n => '살집이 물러 보인다.', null, null, null, n => '손마디와 손날에 굳은살이 두껍다.', n => '팔뚝이 단단히 뭉쳐 있다.', n => '어깨와 팔뚝이 바위처럼 단단해 보인다.', n => '살갗이 구릿빛으로 번들거린다.', n => '살갗이 검푸르게 단단해 보인다.', n => '살갗이 검붉고 거칠다. 쇠를 두드린 것 같다.', n => '목과 팔에 힘줄이 쇠줄처럼 불거졌다.', n => '서 있는 자세에 흔들림이 없다. 몸 전체가 쇳덩이 같다.', n => '드러난 팔에 칼자국 하나 없다. 오래 칼밥을 먹은 몸인데도.', n => '평범한 몸이다. 그런데 바람이 그 몸 앞에서 갈라진다.'];
 GA.sense = function (P, n) {
   if (n.beast || !n.realm) return '';
   const B = LIFE.BD, feel = B ? B.v(P, '기감') : 50, hide = (n.realm >= 7 || (n.realm === 6 && (n.stage || 0) >= 1)) && P.realm < n.realm; // 반박귀진(화경 완숙)부터 기척이 갈무리된다
@@ -175,32 +186,33 @@ const BOUNCE = {
   fist: ['주먹이 꽂혔는데 상대가 꿈쩍도 하지 않았다. 바위를 친 것 같다.', '갈비를 정통으로 쳤는데 되레 내 손목이 울렸다.'],
 };
 // 공격이 통했을 때 부른다: 기세 배율을 돌려준다(1이면 그대로)
-GA.npcGuard = n => n.beast ? { lv: 0, v: 0 } : (lv => ({ lv, v: guardOf(lv, n.qiK || 1) }))(LIFE.QC ? LIFE.QC.npcLv(n) : 0);
+GA.npcGuard = n => n.beast ? { lv: 0, v: 0, inf: 1 } : (lv => ({ lv, v: guardOf(lv, n.qiK || 1), inf: infOf(lv, n.qiK || 1) }))(LIFE.QC ? LIFE.QC.npcLv(n) : 0);
 const QI_BLOCK = {
   wrap: ['칼이 살에 닿기 전에 무언가에 걸렸다. 몸에 내력을 두르고 있다.', '내리친 힘이 살갗 앞에서 미끄러졌다. 둘러 둔 내력이 날을 밀어냈다.'],
   gang: ['칼끝이 살 한 치 앞에서 멈췄다. 몸 둘레에 강기의 막이 서 있다.', '들어간 수가 보이지 않는 벽에 부딪혀 튕겼다. 호신강기다.'],
 };
 GA.onHit = function (P, n, bout) {
   if (!bout) return 1;
-  const og = GA.npcOg(P, n), g = GA.npcGuard(n), qi = g.v > og, def = Math.max(og, g.v) + (Math.min(og, g.v) > Math.max(og, g.v) - 20 ? 10 : 0);
-  const pen = GA.pen(P), gap = def - pen;
+  const og = GA.npcOg(P, n), g = GA.npcGuard(n), body = og * g.inf;
+  const pen = GA.pen(P), left = pen - g.v, gap = body - left; // 막을 뚫고 남은 힘으로 몸을 뚫는다
   const i = I(), m = i.mainArt(P), blade = m && /검|도|창|조|편|암기/.test(m.def.k);
+  const stopped = left <= 0, bounce = stopped || gap > 25;
   if (!bout.ogSeen) {
     bout.ogSeen = 1;
-    if (qi && gap > 25) { n.guardKnown = 1; i.say(P, i.pk(P, QI_BLOCK[g.lv >= 5 ? 'gang' : 'wrap']), 'ng'); }
+    if (stopped) { n.guardKnown = 1; i.say(P, i.pk(P, QI_BLOCK[g.lv >= 5 ? 'gang' : 'wrap']), 'ng'); }
     else {
-      const hard = ogStep(og).i >= HARD;
-      if (gap > 25) { n.ogKnown = 1; n.ogBounce = hard; i.say(P, hard ? i.pk(P, BOUNCE[blade ? 'blade' : 'fist']) : blade ? '베었는데 생각만큼 깊이 들어가지 않았다. 몸이 단단하다.' : '제대로 들어갔는데 상대가 버텼다. 생각보다 단단한 몸이다.', hard ? 'ng' : 'muted'); }
-      else if (hard) { n.ogKnown = 1; i.say(P, `단단한 몸이었지만 ${blade ? '날이' : '힘이'} 먹혀 들었다.`, 'ok'); }
+      const hard = ogStep(body).i >= HARD, qiBody = g.inf > 1.2;
+      if (gap > 25) { n.ogKnown = 1; n.ogBounce = hard; i.say(P, (g.v > 0 ? (g.lv >= 5 ? '강기의 막을 찢고 들어갔다. 그런데 ' : '둘러 둔 내력을 뚫고 들어갔다. 그런데 ') : '') + (hard ? i.pk(P, BOUNCE[blade ? 'blade' : 'fist']) : blade ? '생각만큼 깊이 들어가지 않았다. 몸이 단단하다.' : '상대가 버텼다. 생각보다 단단한 몸이다.') + (qiBody ? ' 몸에 내력이 실려 있다.' : ''), hard ? 'ng' : 'muted'); }
+      else if (hard) { n.ogKnown = 1; i.say(P, `${g.v > 0 ? '두른 기를 뚫고, ' : ''}단단한 몸이었지만 ${blade ? '날이' : '힘이'} 먹혀 들었다.`, 'ok'); }
     }
   }
-  return gap > 25 ? clamp(1 - gap / 200, 0.35, 0.8) : 1;
+  return stopped ? 0.35 : gap > 25 ? clamp(1 - gap / 200, 0.35, 0.8) : 1;
 };
 // 내가 다칠 때: 둘러 둔 내력·호신강기가 큰 상처를 한 단계 덜어 준다(engine/life.js hurtMe)
 GA.soften = function (P, lv, k) {
   if (lv < 2 || k !== '외상') return lv;
-  const g = GA.guard(P), p = g.lv >= 5 ? 0.3 : g.lv >= 2 ? 0.12 : 0;
-  if (p && P.R() < p) { I().say(P, g.lv >= 5 ? '호신강기가 날을 받아 냈다. 막이 깨지며 들어온 끝이 살을 얕게 갈랐을 뿐이다.' : '몸에 두른 내력이 날을 밀어냈다. 깊이 들 칼이 얕게 스쳤다.', 'ok'); return lv - 1; }
+  const g = GA.guard(P), p = (g.lv >= 5 ? 0.25 : g.lv >= 2 ? 0.1 : 0) + (g.inf - 1) * 0.1; // 두른 기와 몸에 실은 내력
+  if (p && P.R() < p) { I().say(P, g.lv >= 5 ? '호신강기가 날을 받아 냈다. 막이 깨지며 들어온 끝이 살을 얕게 갈랐을 뿐이다.' : g.lv >= 2 ? '몸에 두른 내력이 날을 밀어냈다. 깊이 들 칼이 얕게 스쳤다.' : '내력을 실은 살이 날을 붙잡았다. 깊이 들 칼이 얕게 스쳤다.', 'ok'); return lv - 1; }
   return lv;
 };
 // 내공을 못 느꼈는데 경지가 위인 상대: 첫 수에서 놀란다
