@@ -2918,7 +2918,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   if (LIFE.LK) for (const a of LIFE.LK.choices(P, t, chs, npc)) chs.push(a); // 고운 이성에게 따로 말을 붙여 보는 길(engine/looks.js) // 내 처지(재산·의술·수하·소속·정사)가 여는 길
   // 23단계: 선택지마다 읽는 힘(판정 갈래·눈치·경지)만큼 결과를 미리 본다. 'fore' 표시는 힌트 거르개를 지나간다
   const opts = chs.map(c => LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']);
-  const introR = LIFE.V ? LIFE.V.intro(P, t) : '', faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = [introR, uTxt, faceR].filter(Boolean).join(' ');
+  const introR = LIFE.V ? LIFE.V.intro(P, t) : '', faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = senseDedupe(String(text || ''), [introR, uTxt, faceR].filter(Boolean).join(' '));
   const textQ = readAll ? text + `<div class="sense">${readAll}</div>` : text;
   let i = 0;
   if (chs.length > 1 || t.inspect) {
@@ -8083,6 +8083,17 @@ function finalAchs(P) {
 }
 
 // ---------- 일생 ----------
+/* 읽은 낌새 줄에서 본문(단서 층 포함)이나 앞 줄과 같은 말을 뺀다(2026-12-08 QA: '궤짝 하나를 짐꾼 넷이 든다. 은자가 들었다.'가 한 장면에 두 번) */
+function senseDedupe(body, extra) {
+  if (!extra) return '';
+  const norm = x => String(x).replace(/<[^>]+>/g, ' ').replace(/[\s.,!?…"'“”「」·]/g, '');
+  const bg = x => { const a = new Set(); for (let k = 0; k < x.length - 1; k++) a.add(x.slice(k, k + 2)); return a; };
+  const sim = (a, b) => { const A = bg(a), B = bg(b); if (!A.size || !B.size) return 0; let n = 0; for (const x of A) if (B.has(x)) n++; return n / Math.min(A.size, B.size); };
+  const split = x => String(x).replace(/<[^>]+>/g, ' ').split(/(?<=[.!?])\s+/).map(y => y.trim()).filter(Boolean);
+  const seen = split(body).filter(y => !/["“”]/.test(y)).map(norm).filter(y => y.length >= 4), bodyN = norm(body), out = [];
+  for (const y of split(extra)) { const n = norm(y); if (/["“”]/.test(y) || n.length < 4) { out.push(y); continue; } if (bodyN.includes(n) || seen.some(z => z.length >= 6 && n.length >= 6 && sim(n, z) >= 0.6)) continue; seen.push(n); out.push(y); }
+  return out.join(' ');
+}
 function* archAsks(P, g) {
   let r = g.next(), v;
   while (!r.done) {
