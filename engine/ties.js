@@ -177,7 +177,7 @@ function* cutYear(P) {
     const n = pk(P, fr), r = P.R();
     if (r < 0.35) { const amt = 10 + Math.floor(P.R() * 40); P.wealth += amt; i.say(P, `${J(n.name, '이가')} 인편에 은자 ${i.money(amt)}을 보내왔다. 겉봉에는 아무 이름도 없었다.`, 'bond'); }
     else if (r < 0.6 && (P.hurt || 0) > 0) { i.treatWound(P, 0.3, `${J(n.name, '이가')} 몰래 금창약을 보내왔다. 상처가 한결 나았다.`); }
-    else if (r < 0.8) { P.flags.warnedY = P.year; i.say(P, `${J(n.name, '이가')} 전갈을 보냈다. "올해는 ${pk(P, ['동쪽 길', '나루', '큰 고을'])}을 피해라. 사람들이 너를 찾고 있다."`, 'bond'); }
+    else if (r < 0.8) { P.flags.warnedY = P.year; i.say(P, `${J(n.name, '이가')} 전갈을 보냈다. "올해는 ${pk(P, ['동쪽 길을', '나루를', '큰 고을을'])} 피해라. 사람들이 너를 찾고 있다."`, 'bond'); }
     else { n.bond = (n.bond || 0) + 5; i.say(P, `밤늦게 ${J(n.name, '이가')} 찾아왔다. ${LIFE.friendTalk ? LIFE.friendTalk(P, n) || '"몸조심해라."' : '"몸조심해라."'} 새벽이 오기 전에 돌아갔다.`, 'bond'); }
   }
   // 차갑게 돌아선 사람: 드물게 다시 마주친다

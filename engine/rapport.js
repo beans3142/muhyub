@@ -328,10 +328,10 @@ reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P
           `${J(T.name, '이가')} 지난해 보여 준 걸음 뒤에 손 하나를 더 얹었다. "이것이 두 번째 마디다. 셋째는 네 손이 익으면 보여 주마."`,
           `${J(T.name, '이가')} 문을 닫고 처음부터 끝까지 한 번에 이어 보였다. 지난 몇 해 동안 한 마디씩 받은 것이 하나로 꿰였다. "이제 네 것이다."`];
         say(P, L[T.rpSecret - 1], 'ok');
-        if (T.rpSecret >= 3) { i.giveArt(P, '다음 등급', T, `사부 ${T.name}이 여러 해에 걸쳐 한 마디씩 풀어 준 숨은 수`); i.addAch(P, '사부의 숨은 수'); T.taught2 = 1; }
+        if (T.rpSecret >= 3) { i.giveArt(P, '다음 등급', T, `사부 ${J(T.name, '이가')} 여러 해에 걸쳐 한 마디씩 풀어 준 숨은 수`); i.addAch(P, '사부의 숨은 수'); T.taught2 = 1; }
         yield* fx(P, ['bond+4'], T);
       } else { say(P, `${J(T.name, '이가')} 고개를 저었다. "아직 네 손이 그걸 담지 못한다. 내년에 다시 오너라."`, 'muted'); } } },
-    { t: '사부의 젊은 날 이야기를 청한다', w: 0.7, go: function* (P, T) { know(T); say(P, `${J(T.name, '이가')} 찻잔을 굴리며 ${pk(P, ['처음 칼을 잡던 날', '자기 사부에게 크게 혼났던 날', '강호에서 처음 사람을 베던 날', '목숨을 빚진 벗 이야기'])}을 꺼냈다. 처음 듣는 이야기였다. 등잔이 두 번 꺼졌다.`, 'bond'); RP.note(P, T, 'confide', { me: false }); yield* fx(P, ['bond+5'], T); } },
+    { t: '사부의 젊은 날 이야기를 청한다', w: 0.7, go: function* (P, T) { know(T); say(P, `${J(T.name, '이가')} 찻잔을 굴리며 ${J(pk(P, ['처음 칼을 잡던 날', '자기 사부에게 크게 혼났던 날', '강호에서 처음 사람을 베던 날', '목숨을 빚진 벗 이야기']), '을를')} 꺼냈다. 처음 듣는 이야기였다. 등잔이 두 번 꺼졌다.`, 'bond'); RP.note(P, T, 'confide', { me: false }); yield* fx(P, ['bond+5'], T); } },
     { t: '이번에는 혼자 풀어 보겠다며 물러난다', w: 0.3, go: function* (P, T) { T.rpBack = P.year; say(P, '문 앞까지 갔다가 돌아섰다. 막힌 데는 혼자 부딪쳐 보기로 했다.', 'muted'); if (ok(P, '이해', 55)) say(P, '보름 뒤 그 대목이 저절로 풀렸다.', 'ok'); } },
   ]);
 });
@@ -369,7 +369,7 @@ reg('junior', 0.6, P => sectLife(P) && P.realm >= 1 && P.age >= 14 ? sibs(P).fil
 reg('drink', 1.0, P => P.age >= 16 ? P.bonds.filter(n => alive(n) && has(n, ['벗', '의형제']) && cool(P, n, 'drink', 2) && (n.age || 20) >= 16) : [], function* (P, f) {
   const i = I(), lover = P.bonds.find(b => alive(b) && has(b, ['정인', '배우자']) && b !== f), sour = lover && ['jealous', 'cold', 'feud'].includes((f.links || {})[lover.id]);
   const ft = LIFE.friendTalk ? LIFE.friendTalk(P, f) : '', op = opener(P, f);
-  const text = `${J(f.name, '이가')} ${pk(P, ['술 두 병을 들고 찾아왔다.', '저잣거리 주막에서 손을 흔들었다.', '해 질 녘 문을 두드렸다.'])} ${op || ft}${sour ? ` 술이 몇 순배 돌자 ${J(f.name, '이가')} 슬쩍 물었다. "${lover.name}은 요즘도 내 얘기 하면 얼굴 굳히냐?"`.replace(`${lover.name}은`, J(lover.name, '은는')) : ''}`;
+  const text = `${J(f.name, '이가')} ${pk(P, ['술 두 병을 들고 찾아왔다.', '저잣거리 주막에서 손을 흔들었다.', '해 질 녘 문을 두드렸다.'])} ${op || ft}${sour ? ` 술이 몇 순배 돌자 ${J(f.name, '이가')} 슬쩍 물었다. "${J(lover.name, '은는')} 요즘도 내 얘기 하면 얼굴 굳히냐?"`.replace(`${lover.name}은`, J(lover.name, '은는')) : ''}`;
   yield* scene(P, '옛 벗과 술', text, f, [
     { t: '밤새 마신다', w: 1.2, go: function* (P, f) { say(P, `${pk(P, ['어릴 적 얘기', '서로 처음 만난 날 얘기', '강호에서 본 바보들 얘기'])}로 밤이 샜다. 새벽에 ${J(f.name, '이가')} 탁자에 엎드려 코를 골았다.`, 'bond'); RP.note(P, f, 'drink'); yield* fx(P, ['bond+6'], f); } },
     { t: '요즘 내 고민을 털어놓는다', w: 0.9, go: function* (P, f) { say(P, `"${pk(P, ['칼이 어디로 가는지 모르겠다', '사람을 벤 뒤로 잠이 얕다', '나는 누구 편인지 모르겠다', '이 길 끝에 뭐가 있을지 모르겠다'])}." ${J(f.name, '이가')} 한참 잔을 굴리다 말했다. ${quote(P, f, ['모르니까 가는 거요. 알면 재미없지.', '모르니까 가는 거지. 알면 재미없잖아.'])}`, 'bond'); RP.note(P, f, 'confide', { me: true }); yield* fx(P, ['bond+5', 'grow:정신력'], f); } },
@@ -471,7 +471,7 @@ function flavor(P) {
   }
   // 원수의 그림자
   const foe = P.bonds.find(b => alive(b) && has(b, ['원수']) && P.year - (b.met ?? b.since ?? P.year) >= 2);
-  if (foe && P.R() < 0.18) { s.nFlavor++; say(P, `${pk(P, ['장터 인파 사이로', '나루터 건너편에', '객잔 이층 창가에'])} ${foe.name}을 닮은 얼굴이 스쳤다. 다시 보았을 때는 없었다. ${pk(P, ['그날 일을 아직 잊지 않았을 것이다.', '그 뒤로 며칠 동안 잠자리에서도 칼을 곁에 두었다.', '누군가 내 뒤를 묻고 다닌다는 말이 들렸다.'])}`.replace(`${foe.name}을`, J(foe.name, '을를')), 'ng'); }
+  if (foe && P.R() < 0.18) { s.nFlavor++; say(P, `${pk(P, ['장터 인파 사이로', '나루터 건너편에', '객잔 이층 창가에'])} ${J(foe.name, '을를')} 닮은 얼굴이 스쳤다. 다시 보았을 때는 없었다. ${pk(P, ['그날 일을 아직 잊지 않았을 것이다.', '그 뒤로 며칠 동안 잠자리에서도 칼을 곁에 두었다.', '누군가 내 뒤를 묻고 다닌다는 말이 들렸다.'])}`.replace(`${foe.name}을`, J(foe.name, '을를')), 'ng'); }
 }
 
 // ---------- 3. 먼저 다가오는 사람 ----------
@@ -550,10 +550,10 @@ app('match', 0.5, P => { if (P.age < 18 || P.age > 34 || (P.spouse && P.spouse.a
 app('complain', 0.6, P => P.age < 14 ? [] : P.bonds.filter(a => alive(a) && (a.bond || 0) >= 15 && Object.entries(a.links || {}).some(([id, k]) => ['feud', 'jealous', 'cold'].includes(k) && P.bonds.some(b => b.id === +id && alive(b)))).filter(a => cool(P, a, 'complain', 3)), function* (P, A) {
   const [id, k] = Object.entries(A.links).find(([id, k]) => ['feud', 'jealous', 'cold'].includes(k) && P.bonds.some(b => b.id === +id && alive(b)));
   const B = P.bonds.find(b => b.id === +id);
-  const text = `${J(named(A), '이가')} 찾아와 ${named(B)} 이야기를 꺼냈다. ${quote(P, A, [`${k === 'jealous' ? '요즘 그 사람 곁에만 있다면서요.' : `${B.name}이 또 내 일을 막았소.`} 대체 누구 편이오?`, `${k === 'jealous' ? '요즘 그 사람 곁에만 있다며.' : `${B.name}이 또 내 일을 막았다.`} 너 누구 편이냐?`, `${k === 'jealous' ? '요즘 그분 곁에만 계신다면서요.' : `${B.name} 님이 또 제 일을 막았습니다.`} 누구 편이십니까?`]).replace(`${B.name}이 또`, `${J(B.name, '이가')} 또`)}`;
+  const text = `${J(named(A), '이가')} 찾아와 ${named(B)} 이야기를 꺼냈다. ${quote(P, A, [`${k === 'jealous' ? '요즘 그 사람 곁에만 있다면서요.' : `${J(B.name, '이가')} 또 내 일을 막았소.`} 대체 누구 편이오?`, `${k === 'jealous' ? '요즘 그 사람 곁에만 있다며.' : `${J(B.name, '이가')} 또 내 일을 막았다.`} 너 누구 편이냐?`, `${k === 'jealous' ? '요즘 그분 곁에만 계신다면서요.' : `${B.name} 님이 또 제 일을 막았습니다.`} 누구 편이십니까?`]).replace(`${J(B.name, '이가')} 또`, `${J(B.name, '이가')} 또`)}`;
   yield* scene(P, '두 사람 사이에서', text, A, [
     { t: `${A.name}의 편을 든다`, w: 0.8, go: function* (P, A) { bump(A, 5); bump(B, -5); RP.note(P, B, 'quarrel', { t: `${A.name}의 편을 든 일` }); say(P, `${J(A.name, '이가')} 그제야 얼굴을 폈다. 그 말은 ${B.name}의 귀에도 들어갔을 것이다.`, 'muted'); } },
-    { t: `${B.name}을 감싼다`.replace(`${B.name}을`, J(B.name, '을를')), w: 0.7, go: function* (P, A) { bump(A, -4); bump(B, 3); RP.note(P, A, 'quarrel', { t: `${B.name}을 감싼 일` }); say(P, `${J(A.name, '이가')} 말없이 나를 보다 돌아섰다.`, 'muted'); } },
+    { t: `${J(B.name, '을를')} 감싼다`.replace(`${B.name}을`, J(B.name, '을를')), w: 0.7, go: function* (P, A) { bump(A, -4); bump(B, 3); RP.note(P, A, 'quarrel', { t: `${J(B.name, '을를')} 감싼 일` }); say(P, `${J(A.name, '이가')} 말없이 나를 보다 돌아섰다.`, 'muted'); } },
     { t: '둘을 한자리에 불러 매듭짓는다', h: '언변', w: 0.6, go: function* (P, A) { if (ok(P, '언변', 58)) { link(A, B, 'friend'); bump(A, 4); bump(B, 4); I().addAch(P, '앙금을 잇다'); say(P, `셋이 마주 앉았다. 처음엔 서로 다른 데를 보았다. 해가 질 무렵 ${J(B.name, '이가')} 먼저 잔을 채워 주었다.`, 'ok'); } else { say(P, '자리는 더 나빠졌다. 둘 다 나를 원망하며 일어섰다.', 'ng'); bump(A, -2); bump(B, -2); } } },
   ], 'approach');
 });

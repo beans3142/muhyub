@@ -238,7 +238,7 @@ function* daeje(P) {
     } },
     { t: `${rv.name}에게 양보한다`, h: `${rv.name}의 정 +20, 사문 평판 +5`, go: function* (P) {
       bump(rv, 20); if (LIFE.ORG) LIFE.ORG.st(P, 5, '자리를 양보한 일이 사문에 알려졌다.');
-      lose(P, `"사${rel === '사저' ? '저' : '형'}이 맡는 게 맞습니다." 어른들 앞에서 그렇게 말했다.`);
+      lose(P, `"사${rel === '사저' ? '저가' : '형이'} 맡는 게 맞습니다." 어른들 앞에서 그렇게 말했다.`);
     } },
   ]);
   return true;
