@@ -79,7 +79,7 @@ D.afterTpl = function* (P, t, c, stage, npc, month) {
   if (P.wanted > P.year && !I().hasTrait(P, '쫓기는 과거') && P.R() < 0.3) I().gainTrait(P, '쫓기는 과거', '관아의 방이 붙었다. 이제 쫓기는 몸이다.');
   /* 외면이 앙금이 되려면 그 사람이 도움이 필요했던 장면이어야 하고, 앙금은 네 해에 한 번만 심는다(2026-12-08 UI QA: 바둑 두는 노인을 지나친 일이 13년 뒤 원한으로, 다섯 해에 세 번) */
   const needy = /굶|다친|다쳐|울|앓|빚|도와|구걸|거지|쫓기|매를 맞|떨고|애원|살려|도움|피투성이|쓰러|헐벗|버려|구해/.test((t.s || '') + ' ' + (t.n || ''));
-  if (c.seed && c.seed.k === '앙금' && (!needy || P.year - (st(P).grudgeY || -99) < 4)) { /* 심지 않는다 */ }
+  if (c.seed && c.seed.k === '앙금' && (!needy || /표적/.test((npc && npc.role) || '') || /청부|암살/.test(t.n || '') || P.year - (st(P).grudgeY || -99) < 4)) { /* 심지 않는다 */ }
   else if (c.seed && npc && !npc.family && !npc.saga) {
     const p = c.seed.p * (c.seed.k === '연' && hasTrait(P, '은혜는 반드시 갚음') ? 1.5 : 1);
     if (P.R() < p && (P.hooks || []).filter(h => h.k === '앙금' || h.k === '연').length < 3) { addHook(P, { k: c.seed.k, n: npc, due: P.year + c.seed.a + Math.floor(P.R() * (c.seed.b - c.seed.a + 1)), why: `「${t.n}」 때 ${c.seed.k === '연' ? '도와준 일' : '외면한 일'}` }); st(P).seeds++; if (c.seed.k === '앙금') st(P).grudgeY = P.year; }

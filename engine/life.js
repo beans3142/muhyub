@@ -2845,7 +2845,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   // 선택지 글에도 {who}가 들어 있으면 사람 이름으로 채운다
   const chs = live.map(x => x[0]).map(c => /\{who\}/.test(c.t) ? Object.assign({}, c, { t: fill(c.t, npc ? npc.name : '그', at) }) : c);
   // 23단계: 겉으로 같은 제안도 속사정이 다르다(순수·영입·장물·찾는 물건). 읽는 힘만큼 도입부에 드러난다
-  const U = LIFE.V ? LIFE.V.under(P, t, npc, chs) : null, uTxt = U ? LIFE.V.readUnder(P, U) : '';
+  const U = LIFE.V ? LIFE.V.under(P, t, npc, chs) : null, uTxt = U ? (U.k === 'pure' && /속셈|노리|꾸민|꾸며|바란다|손을 잡|빚이 있다|앙갚음|지어낸|미끼|시험한다/.test(body0) ? '' : LIFE.V.readUnder(P, U)) : ''; /* 장면이 이미 속셈을 드러냈으면 '말 그대로의 호의'라 하지 않는다(2026-12-08 UI QA) */
   // 15단계 2-3: 싸움이 걸린 사건에는 내 능력이 여는 길이 더해진다(기세·이름·경공·점혈·독, 두 개까지)
   // 규칙을 정한 겨루기(항렬 시합·대련·비무)에서는 달아나기·이름 대기·독은 길이 아니다(2026-12-03 QA)
   // 가르침을 청하는 대련, 집안 밥상의 아이 다툼에서도 경공으로 달아나기는 길이 아니다(2026-12-08 UI QA)
