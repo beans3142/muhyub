@@ -277,7 +277,7 @@ const SITU = [
 ];
 LIFE.anyTalk = function (P, n, ask, text) {
   if (!n || typeof n !== 'object' || !n.name || n.alive === false || n.captive || (n.age != null && n.age < 6)) return '';
-  if (ABSENT.test(ask || '') || /소식이 왔|소식이 들|편지가 왔|기별이 왔|부고/.test(text || '') || /상갓집|상주|유족/.test(n.role || '')) return '';
+  if (ABSENT.test(ask || '') || /소식이 왔|소식이 들|편지가 왔|기별이 왔|부고|중매인을 보내|중매를 넣|혼담이 들어|혼담을 넣/.test(text || '') || n === P.spouse || (n.rels || []).some(r => /^(배우자|아내|남편)$/.test(r)) || /상갓집|상주|유족/.test(n.role || '')) return '';
   if (!HARD.test(text || '') && !(n.traits || []).includes('벙어리')) { const sx = SITU.find(([a, b, , , here]) => (!a || a.test(ask || '')) && (!b || b.test(text || '')) && (here || !HEARSAY.test(text || ''))); if (sx) { if (!n.name || String(text || '').slice(-40).includes('말했다')) return ''; n.rpSitu = n.rpSitu || {}; const pool = sx[3].filter(x => !n.rpSitu[x]); const l = pk(P, pool.length ? pool : sx[3]); n.rpSitu[l] = 1; return `${I().J(n.name, '이가')} ${pk(P, sx[2])} ${l}`; } }
   if (MUTE.test(text || '')) return '';
   // 내 사람 둘을 맺어 주는 자리, 그 사람이 나를 찾아온 자리에는 '왔구나, 앉아라' 같은 맞이 인사가 어울리지 않는다(2026-12-03 QA)
