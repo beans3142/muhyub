@@ -512,7 +512,7 @@ const WHISPER = [
 function* whisper(P, n) {
   const i = I(); P.flags.earN = (P.flags.earN || 0) + 1; if (P.flags.earN >= 3) i.addAch(P, '정보망');
   const eK = P.flags.earK || (P.flags.earK = {}); /* 같은 귓속말이 해마다 되풀이되지 않게(2026-12-03 QA: 나루터 매복 소식이 세 해 내리) */
-  const pool = WHISPER.filter(x => (x.k !== 'danger' || (P.flags.earN >= 3 && !/객잔|점소이|주루/.test(n.role || ''))) && !(eK[x.k] != null && P.year - eK[x.k] < 5) && !(x.k === 'danger' && eK.danger != null));
+  const pool = WHISPER.filter(x => (x.k !== 'bounty' || P.realm < 5) /* 초절정이 현상금 붙은 흉적을 쫓지 않는다(T8) */ && (x.k !== 'danger' || (P.flags.earN >= 3 && !/객잔|점소이|주루/.test(n.role || ''))) && !(eK[x.k] != null && P.year - eK[x.k] < 5) && !(x.k === 'danger' && eK.danger != null));
   if (!pool.length) return;
   const w = i.wpick(P, pool, x => x.k === 'danger' ? 0.6 : 1); eK[w.k] = P.year;
   const f = w.k === 'bounty' ? i.makeNpc(P, pk(P, ['현상수배된 흉적', '쫓기는 강도', '이름난 인신매매범']), [0, 1], { martial: true }) : null;

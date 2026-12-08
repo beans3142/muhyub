@@ -51,7 +51,8 @@ const fs = P => I().stageOf(P.fame || 0), is = P => I().stageOf(P.infamy || 0);
 const phaseOf = P => (P.realm >= 6 || (P.age >= 35 && P.realm >= 3) || P.age >= 45) ? 'old' : 'young';
 // 호칭의 층: 경지가 먼저, 이름값이 받친다
 const tierOf = P => { const r = P.realm, s = stage(P); return r >= 7 ? 4 : r >= 6 ? 3 : r >= 5 && s >= 3 ? 2 : r >= 4 ? 1 : 0; };
-const evil = P => P.infamy > P.fame * 1.2 || P.align <= -30;
+// 협명인가 악명인가는 이름 체계(LIFE.renown) 하나가 정한다(T53). 마음이 아주 기운 사람은 이름보다 먼저 악명 쪽 별호가 붙는다
+const evil = P => (LIFE.renown ? LIFE.renown(P).face === '악명' : P.infamy > P.fame * 1.2) || P.align <= -30;
 
 // ---------- 이름 짓기 ----------
 function young(P, A, bad) {
@@ -278,7 +279,7 @@ function lose(P, t, n, why) {
 // ---------- 해마다(12월 결산): 이름이 퍼지고 잊히고, 진영마다 새 이름이 생긴다 ----------
 function stanceOf(P, s) {
   const i = I(), my = i.sideOf ? i.sideOf(P) : '중', K = P.epK || {}, f = fs(P), x = is(P);
-  const rep = t => { const l = Object.entries(P.rep || {}).map(([id, v]) => [i.facDef(id), v]).filter(([d, v]) => d && d.t === t && v); return l.length ? l.reduce((a, [, v]) => a + v, 0) / l.length : 0; };
+  const rv = LIFE.renown ? LIFE.renown(P).views : [], rep = t => { const x = rv.find(v => v.t === t); return x ? x.v : 0; }; // 진영이 보는 값도 이름 체계의 것(T53)
   if (s === '정') { if ((K.정 || 0) >= 3 || my === '마' || P.flags.gongjeok || (x >= 2 && x > f)) return 'hate'; if (f >= 2 && (my === '정' || P.align >= 15 || rep('정') >= 12)) return 'fond'; return null; }
   if (s === '사') { if (my === '사' || my === '암') return 'fond'; if ((K.사 || 0) >= 3 || (f >= 2 && P.align >= 30 && ((K.사 || 0) >= 1 || rep('사') <= -12))) return 'fear'; return null; }
   if (s === '마') { if (my === '마') return 'fond'; if ((K.마 || 0) >= 2 || (my === '정' && stage(P) >= 3)) return 'fear'; return null; }

@@ -133,7 +133,7 @@ function changes(P, n) {
   const s = n.rpSnap; if (!s) return [];
   const i = I(), out = [];
   if (P.realm > s.r && P.realm >= 2) out.push([`그새 ${J(i.REALMS[P.realm], '이가')} 됐다고?`, `그새 ${J(i.REALMS[P.realm], '이가')} 됐다며?`, `그새 ${J(i.REALMS[P.realm], '이가')} 되셨다고요?`]);
-  if (P.epithet && P.epithet !== s.ep) out.push([`「${P.epithet}」라는 이름이 여기까지 들리더군.`, `「${P.epithet}」라는 이름이 여기까지 들리더라.`, `「${P.epithet}」라는 이름이 여기까지 들립니다.`]);
+  { const ep = LIFE.seenAs ? LIFE.seenAs(P, n).name : P.epithet; /* 그 사람 진영이 부르는 별호(T53) */ if (ep && P.epithet !== s.ep) out.push([`「${ep}」라는 이름이 여기까지 들리더군.`, `「${ep}」라는 이름이 여기까지 들리더라.`, `「${ep}」라는 이름이 여기까지 들립니다.`]); }
   const fid = P.member ? P.member.fid : null;
   if (fid && fid !== s.fid) { const f = i.facDef(fid); if (f) out.push([`${f.n}에 들었다지?`, `${f.n}에 들었다며?`, `${f.n}에 드셨다지요?`]); }
   else if (!fid && s.fid) out.push(['사문을 나왔다는 말은 들었소.', '사문을 나왔다는 말은 들었다.', '사문을 나오셨다는 말은 들었습니다.']);
