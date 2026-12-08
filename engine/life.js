@@ -2552,6 +2552,7 @@ const SEASON_TXT = [[/여름밤|모깃불|삼복|땡볕|장맛비|장마철|한�
 function seasonOfText(s) { const x = SEASON_TXT.find(([re]) => re.test(String(s || ''))); return x ? x[1] : null; }
 const SEASON_MON = { lf_child_fall: [6, 8], qy_spring: [12, 2], k_stream: [4, 6], k_kite: [1, 2], k_rain: [5, 8], k_beast: [10, 2], k_monk: [5, 8], c_farm_famine: [5, 9], b_village: [10, 1], m_escort_storm: [11, 2], p_sick_season: [11, 2], r_festival: [1, 1], ob_clan_ancestor_manual: [6, 8], ob_escort_rain_bridge: [6, 8], ob_beggar_rich_kindness: [11, 1], w3_flood_ship: [6, 8], s3_new_year: [1, 1], s3_dragon_boat: [5, 5], s3_mid_autumn: [8, 9], p12_pawn: [10, 12], p12_rice: [5, 9], p13_yang_frost: [12, 2], sc_v_water: [5, 8], sc_t_child: [12, 2], ag_ev_vigor: [5, 5], al_dano: [5, 5], al_flood: [6, 8], lf_parent_death: [3, 5] };
 function tplOk(P, t) {
+  if (t.who && t.who.r === '형제' && t.id !== 's4_lost_sibling' && !(P.bonds || []).some(b => (b.rels || []).includes('형제자매') && b.alive !== false && !b.captive && !b.missing)) return false; /* 형제가 없으면 형제 일도 없다 */
   if (LIFE.SOC && !LIFE.SOC.tplOk(P, t)) return false; // 역병 마을은 역병 해에만, 상중에는 연애 사건 없음
   if (t.need && t.need.mon && P.month && !monIn(P.month, t.need.mon)) return false; // 철이 있는 일(참외 서리는 여름, 추수는 가을). [11, 2]처럼 해를 넘기는 철도 된다
   if (P.age < 15 && P.member && !['객경', '고용'].includes(P.member.kind) && OUTSIDE_KID.test(t.n || '')) return false;
@@ -2882,7 +2883,9 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   let npc = null, per = null;
   if (t.who && t.who.r !== '없음') { // '없음'은 사람 없이 혼자 겪는 일이다
     const known = t.id === 'lf_parent_death' ? findKnown(P, b => b.rels.some(r => ['아버지', '어머니'].includes(r)) && !b.captive) : t.who.k === 'family' ? findKnown(P, b => b.rels.includes(t.who.rel) && !b.captive && !b.apart) : t.who.k !== 'new' && (t.who.k === 'known' || P.R() < 0.6) ? findKnown(P, b => (!t.who.rel || b.rels.includes(t.who.rel) && tradeTie(t, b)) && (t.who.rel || b.role === t.who.r || (t.who.r === '어릴 적 동무' && b.role === '옆집 아이')) && (t.who.rel || !t.ch.some(c => c.c === '싸움') || !b.rels.some(r => MY_SIDE.includes(r)))) : null;
-    npc = known || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, civilTpl(t) ? { band: [0, 0] } : {}));
+    /* '형제'는 내 형제다. 성이 다른 낯선 사람을 형제라 부르지 않는다. 잃어버린 동생만 새로 나오되 내 성을 쓴다(2026-12-08 QA: 방씨 집안 형제 「소학」) */
+    const sibOf = t.who.r === '형제' && t.id !== 's4_lost_sibling' && !known ? findKnown(P, b => b.rels.includes('형제자매') && b.alive !== false && !b.captive && !b.missing) : null;
+    npc = known || sibOf || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, Object.assign(civilTpl(t) ? { band: [0, 0] } : {}, t.who.r === '형제' ? { surname: P.surname } : {})));
     // 어린 날 옆집 아이는 커서 만나면 어릴 적 동무다
     if (npc && npc.role === '옆집 아이' && P.age >= 15) npc.role = '어릴 적 동무';
     /* 영물은 짐승이다. 사람 이름과 말씨를 붙이지 않는다(2026-12-04 QA: 수호 영물 「태숙결」이 커서 뭐가 되고 싶으냐고 물었다) */
@@ -8159,7 +8162,7 @@ function senseDedupe(body, extra) {
   const bg = x => { const a = new Set(); for (let k = 0; k < x.length - 1; k++) a.add(x.slice(k, k + 2)); return a; };
   const sim = (a, b) => { const A = bg(a), B = bg(b); if (!A.size || !B.size) return 0; let n = 0; for (const x of A) if (B.has(x)) n++; return n / Math.min(A.size, B.size); };
   const split = x => String(x).replace(/<[^>]+>/g, ' ').split(/(?<=[.!?])\s+/).map(y => y.trim()).filter(Boolean);
-  const seen = split(body).filter(y => !/["“”]/.test(y)).map(norm).filter(y => y.length >= 4), bodyN = norm(body), out = [];
+  const seen = split(body).map(norm).filter(y => y.length >= 4), bodyN = norm(body), out = []; /* 대사 속 문장도 견준다(2026-12-08 QA: 대사로 말한 은자 인장 이야기를 감이 다시 읊었다) */
   for (const y of split(extra)) { const n = norm(y); if (/["“”]/.test(y) || n.length < 4) { out.push(y); continue; } if (bodyN.includes(n) || seen.some(z => z.length >= 6 && n.length >= 6 && sim(n, z) >= 0.6)) continue; seen.push(n); out.push(y); }
   return out.join(' ');
 }
