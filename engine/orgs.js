@@ -390,7 +390,7 @@ ORG.relWord = function (P, n) {
   if (['배우자', '아버지', '어머니', '형제자매', '자식'].includes(r) && LIFE.kinWord) return LIFE.kinWord(P, n);
   if (r === '친척' && n.role) return n.role;
   /* 이야기 배역 이름(두목·왈패 등)은 나와의 사이가 아니라 그 사람의 자리다. '내게는 두목이다'로 읽히지 않게 뺀다(2026-12-08 QA: 자릿세 뜯는 흑도 두목) */
-  if (/^(두목|부두목|우두머리|왈패|건달|졸개|도적|산적|관주|장궤|노인|아이|상인|노상인|거상|훈장|관리|포교|사또|습격자|습격대장|흉수|추격자|빚쟁이)$/.test(r)) return '';
+  if (/^(두목|부두목|우두머리|왈패|건달|졸개|도적|산적|관주|장궤|노인|아이|상인|노상인|거상|훈장|관리|포교|사또|습격자|습격대장|흉수|추격자|빚쟁이|제안자|같은 패)$/.test(r)) return '';
   return r === '아는 사람' ? '' : r;
 };
 // 처음 화면에 나오는 사람이면 소개 한 줄, 3년 넘게 안 보였으면 회상 한 줄(주인공이 아는 것만)
@@ -401,7 +401,7 @@ ORG.whoNote = function (P, n) {
   n.seenY = P.year;
   if (seen == null) {
     if (n.family || ['아버지', '어머니', '자식', '형제자매', '친척', '손주'].some(r => (n.rels || []).includes(r))) return ''; /* 친척도 식구다. '8년 전에 처음 알게 된 할머니'는 없다(2026-12-08 QA) */
-    const where = n.title || (n.org && !String(n.role || '').startsWith(n.org) ? `${n.org}의 ${n.role || '사람'}` : n.role || ''); // 직함에 이미 소속이 들어 있으면 겹쳐 붙이지 않는다(2026-12-08: '하북팽가의 하북팽가의 동료')
+    const where = n.title || (n.org && !String(n.role || '').startsWith(n.org) && !/에서 만난/.test(n.role || '') ? `${n.org}의 ${n.role || '사람'}` : n.role || ''); // 직함에 이미 소속이 들어 있으면 겹쳐 붙이지 않는다(2026-12-08: '하북팽가의 하북팽가의 동료')
     const when = n.since != null && n.since < P.year ? `${P.year - n.since}년 전에 처음 알게 된 ` : '';
     const relIn = rel && where && where.includes(rel); /* '나부파의 사매 진연소, 내게는 사매다'처럼 겹치면 뒤를 뺀다(2026-12-08 QA) */
     return rel && !relIn ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`;
