@@ -508,12 +508,12 @@ function senseScene(P, n, bare) { // bare: 이름·경지 줄은 앞 문장이 �
   }
   if (P.realm >= 2 && per.level !== 'unknown') { if (!bare) lines.push(`${per.txt}.`); }
   else if (P.realm >= 1 && per.level === 'odd') lines.push('숨결이 보이는 몸놀림과 맞지 않는다. 실력을 감춘 듯하다.');
-  if (P.real >= 250 && per.know != null) {
+  if (P.real >= 250 && per.know != null && !bare) { /* 맞선 자리(bare)에서는 선택지가 승산을 말한다. 두 말이 엇갈리지 않게 뺀다(2026-12-08 QA: '위험을 느낀다'와 '가볍게 이길 것 같다') */
     const group = n.men > 1 ? Math.max(1, Math.sqrt(n.men) / Math.sqrt(Math.max(1, myMen(P)))) : 1;
     const foe = Object.assign({}, n, { realm: per.know, stage: 1, g: COMMON_GRADE[per.know], qiK: 1 });
     const p = winP(P, wuwei(P), npcWuwei(foe) * group);
     lines.push(p >= 0.75 ? '움직임에 빈틈이 보인다. 맞붙어도 밀리지는 않겠다.' : p >= 0.45 ? '서로 쉽게 물러서지 않을 상대다. 작은 빈틈이 승부를 가를 듯하다.' : p >= 0.2 ? '정면으로 맞서기엔 버겁다. 먼저 빠져나갈 길을 봐 두는 편이 좋겠다.' : '몸이 먼저 위험을 느낀다. 지금은 맞서지 않는 편이 좋겠다.');
-  } else if (P.realm >= 2 && per.know != null) lines.push('숨결은 읽히지만, 감춘 수가 있는지는 알 수 없다.');
+  } else if (P.realm >= 2 && per.know != null && !bare) lines.push('숨결은 읽히지만, 감춘 수가 있는지는 알 수 없다.');
   return lines.length ? `<div class="sense">${lines.join(' ')}</div>` : '';
 }
 LIFE.senseScene = senseScene;
