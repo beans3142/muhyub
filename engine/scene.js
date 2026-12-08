@@ -42,7 +42,7 @@ function kindOfArt(P) { const m = I().mainArt(P), k = m ? m.def.k : '권'; retur
 function* insightBeat(P, n, hard) {
   const i = I(); const p = (0.05 + 0.1 * Math.max(0, hard)) * (0.6 + P.apt.오성 / 100) * Math.pow(0.85, Object.values(P.myori || {}).reduce((a, v) => a + v, 0));
   if (P.R() >= p) return false;
-  const k = P.R() < 0.35 ? '독' : P.R() < 0.6 ? kindOfArt(P) : i.pk(P, ['쾌', '중', '변', '수']);
+  const k = P.flags.holdK && P.R() < 0.5 ? P.flags.holdK : P.R() < 0.35 ? '독' : P.R() < 0.6 ? kindOfArt(P) : i.pk(P, ['쾌', '중', '변', '수']); // 붙든 이치(SC.hold) 쪽으로 깨달음이 더 자주 온다
   P.myori = P.myori || {}; P.myori[k] = (P.myori[k] || 0) + 1; P.trigger = Math.max(P.trigger, 1);
   const m0 = i.mainArt(P), art = m0 ? m0.def.n : '맨손 초식', t = LIFE.EG ? LIFE.EG.toolOf(m0 && m0.def.k).t : '칼';
   const prev = (P.myoriWhy || {})[k];
@@ -52,6 +52,57 @@ function* insightBeat(P, n, hard) {
   return true;
 }
 
+// ---------- 붙들 이치를 고른다(T25, 2026-12-08) ----------
+// 수련이 정·기·신 가운데 한쪽으로 기울기 시작하면(이류 이상) 한 번, 붙든 이치가 벽에 닿으면(초절정 이상) 한 번 더 묻는다.
+// 고른 이치는 그 자리에서 한 단 깊어지고, 그 뒤 싸우다 오는 깨달음이 절반쯤 그쪽으로 온다(insightBeat). 두 번째에는 끝까지 파거나 다른 이치로 옮긴다
+const HOLD = {
+  쾌: ['빠름을 붙든다', '먼저 닿는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 「${art}」의 첫 수만 되풀이했다. 발을 떼기 전에 ${t}이 먼저 나가도록. 장작을 패던 동네 아이가 내 손이 언제 움직였는지 못 보았다고 했다.`],
+  중: ['무거움을 붙든다', '받아 내기보다 눌러 이기는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 「${art}」의 초식마다 한 번씩 멈춰 섰다. 휘두르지 않고 얹어 누르는 연습이었다. 나무 기둥에 대고 누르기만 했는데 기둥에 ${t} 자국이 파였다.`],
+  변: ['변화를 붙든다', '수가 읽히지 않는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 「${art}」의 같은 첫 수에서 매번 다른 끝을 냈다. 사형제들이 대련 상대로 나를 꺼리기 시작했다. 다음 수를 모르겠다고 했다.`],
+  수: ['지킴을 붙든다', '덜 다치고 오래 버티는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 제자리에 선 채 받기만 했다. 한 걸음도 물러서지 않고 ${t}을 반 자만 움직였다. 대련에서 맞는 일이 눈에 띄게 줄었다.`],
+  독: ['읽기를 붙든다', '처음 보는 상대에게도 덜 당할 것 같다', () => `그 뒤로 몇 달을 대련마다 칼보다 상대의 어깨와 발을 먼저 보았다. 몇 번을 맞고 나서야 보였다. 사람마다 칠 때 먼저 움직이는 곳이 있었다.`],
+};
+const AX_KIND = { 정: '중', 기: '수', 신: '변' };
+SC.hold = function* (P) {
+  const i = I(), f = P.flags;
+  if (P.auto || !P.alive || P.age < 15 || P.realm < 2 || !P.arts.length || (P.hurt || 0) >= 2) return false;
+  const first = !f.holdK, second = f.holdK && !f.hold2 && P.realm >= 5 && P.year - (f.holdY || 0) >= 5;
+  if (!first && !second) return false;
+  const tot = Object.values(P.myori || {}).reduce((a, v) => a + v, 0);
+  if (first && tot < 1 && (P.real || 0) < 300) return false; // 싸워 본 것이 있어야 붙들 것도 생긴다
+  if (P.R() >= 0.5) return false;
+  const a = LIFE.EG ? LIFE.EG.axes(P) : { 정: 0, 기: 0, 신: 0 }, top = ['정', '기', '신'].sort((x, y) => a[y] - a[x])[0];
+  const m0 = i.mainArt(P), art = m0 ? m0.def.n : '맨손 초식', t = LIFE.EG ? LIFE.EG.toolOf(m0 && m0.def.k).t : '칼';
+  let ks, text;
+  if (first) {
+    ks = [kindOfArt(P), AX_KIND[top], '독'];
+    ks = [...new Set(ks)]; for (const x of ['쾌', '변', '수', '중']) if (ks.length < 3 && !ks.includes(x)) ks.push(x);
+    const axW = { 정: '몸을 단련하는 쪽', 기: '내공을 쌓는 쪽', 신: '초식의 뜻을 파는 쪽' }[top];
+    text = `요즘 수련이 ${axW}으로 기울었다. 「${art}」${jo(art, '을', '를').slice(art.length)} 펼칠 때마다 손에 남는 것이 조금씩 달랐다. 빠르게 닿았던 날, 눌러 이겼던 날, 끝을 바꿔 빠져나간 날, 상대의 버릇을 먼저 본 날. 다 붙들 수는 없다. 하나를 골라 몸에 새겨야 한다.`;
+  } else {
+    const h = f.holdK;
+    ks = [h].concat(['쾌', '중', '변', '수', '독'].filter(x => x !== h && (P.myori || {})[x]).slice(0, 1)); for (const x of ['독', '변', '쾌', '수', '중']) if (ks.length < 3 && !ks.includes(x)) ks.push(x);
+    text = `여러 해 ${MYORI[h]}의 이치 하나를 붙들고 왔다. 그 이치가 이제 벽에 닿았다. 같은 자리를 더 파도 손에 잡히는 것이 줄었다. 끝까지 파고들 것인가, 다른 이치에서 길을 찾을 것인가.`;
+  }
+  const opts = ks.map(k => second && k === f.holdK ? ['붙든 이치를 끝까지 판다', '벽을 뚫으면 크게 깊어질 것 같다. 뚫지 못할 수도 있다', 'fore'] : [HOLD[k][0], HOLD[k][1], 'fore']);
+  const c = yield { ask: first ? '붙들 이치' : '이치의 벽', text, options: opts };
+  const pick = (opts[c] || opts[0])[0], k = ks[c] != null ? ks[c] : ks[0];
+  i.say(P, text, 'big'); i.say(P, `▸ ${pick}`, 'pick');
+  P.myori = P.myori || {};
+  if (second && k === f.holdK) {
+    f.hold2 = 'deep';
+    const ok = i.check(P, '이해', 60, (P.apt.오성 - 50) / 3 + (P.myori[k] || 0) * 3).ok;
+    if (ok) { P.myori[k] = (P.myori[k] || 0) + 2; P.trigger = Math.max(P.trigger || 0, 2); i.say(P, `같은 수를 만 번 더 냈다. 어느 날 「${art}」의 초식들이 모두 그 한 이치의 다른 얼굴로 보였다. 벽이 무너진 자리에서 경지의 다음 문이 보였다.`, 'big'); (P.fxNotes || (P.fxNotes = [])).push({ k: '깨달음', v: `${MYORI[k]}의 묘리를 끝까지`, why: '붙든 이치를 놓지 않아', good: true }); }
+    else { P.myori[k] = (P.myori[k] || 0) + 1; i.say(P, '같은 수를 만 번 더 냈다. 벽은 끝내 무너지지 않았다. 그래도 손에 남은 것은 있었다. 한 치쯤 더 깊어졌다.', 'muted'); }
+  } else {
+    if (second) { f.hold2 = 'switch'; i.say(P, `붙들던 이치를 내려놓지는 않았다. 다만 이제 ${MYORI[k]}의 이치 쪽에서 같은 벽을 다시 보았다.`, 'muted'); }
+    P.myori[k] = (P.myori[k] || 0) + 1; f.holdK = k; f.holdY = P.year;
+    i.say(P, HOLD[k][2](art, t), 'ok');
+    (P.fxNotes || (P.fxNotes = [])).push({ k: '수련', v: `${MYORI[k]}의 이치를 붙듦`, why: '수련의 갈림길에서', good: true });
+  }
+  P.events.push(`${P.age}세에 ${MYORI[k]}의 이치를 ${f.hold2 === 'deep' && second ? '끝까지 팠다' : '붙들었다'}`);
+  return true;
+};
 // ---------- 전투 중 돈오(頓悟) ----------
 // 2026-12-03 사용자: "내공이 좀 극적으로 오르거나 (전투중에 깨달음을 얻어서)". 묘리(위)는 작은 깨달음이고, 돈오는 한 생에 한두 번 오는 큰 깨달음이다.
 // 계기: 목숨을 건 싸움, 승산이 반 아래로 팽팽하거나 밀릴 때, 특히 사생결단으로 나섰을 때. 판정: 정신력(오성이 돕는다). 오면 싸움이 뒤집히고 경지가 크게 다가온다.

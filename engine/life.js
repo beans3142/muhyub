@@ -926,6 +926,7 @@ function* fight(P, n, opts = {}) {
   const win = stage === '대승' || stage === '승' || stage === '신승';
   // 23단계: 경지가 위인 상대와의 싸움은 남는 것이 크다. 이기면 경지 차이마다 실전이 크게 늘고, 져도 조금 더 남는다
   const up = Math.max(0, (n.realm || 0) - P.realm), gapK = win ? 1 + 0.9 * up : 1 + 0.3 * up;
+  if (!opts.spar) { const ua = byRole(P, '공격'), uh = opts.lethal ? heartArt(P) : null; if (ua && !kid) ua.fought = (ua.fought || 0) + 1; else P.flags.brawlN = (P.flags.brawlN || 0) + 1; if (kid) P.flags.brawlKid = (P.flags.brawlKid || 0) + 1; if (uh && !kid) uh.fought = (uh.fought || 0) + 1; } // 실전이 무공을 고친다(T26, engine/edge.js EG.forge)
   P.fights++; P.real = Math.min(1000, P.real + (opts.spar ? 10 + 15 * up : 60 + Math.floor(P.R() * 60)) * gapK * mulOf(P, 'real'));
   if (win && up >= 1 && !kid) { for (const st of ['반응', '수읽기', '의지']) grow(P, st, 0.03 * up); if (!opts.quiet && (up >= 2 || !(P.flags.overY > P.year - 3))) { P.flags.overY = P.year; say(P, up >= 2 ? pk(P, ['나보다 한참 위의 상대를 넘었다. 몸 안의 무언가가 한 겹 벗겨진 것 같다.', '이길 수 없다고 여긴 상대였다. 칼을 거두고도 손이 한참 떨렸다. 그 떨림 끝에 무언가가 남았다.']) : pk(P, ['버거운 상대를 넘었다. 싸움 감각이 한 뼘 자란 것 같다.', `${n.name}의 마지막 수가 눈에 남았다. 다음에 같은 수가 오면 먼저 움직일 수 있을 것 같다.`, '숨이 턱에 찼지만 끝까지 칼을 놓지 않았다. 버티는 법을 몸이 하나 더 배웠다.']), 'ok'); } }
   // 극품·천품 오성은 맞서 본 초식을 눈으로 익힌다. 사문이 있는 상대의 무공 가운데 내 경지로 감당할 만한 것 하나(두 해에 한 번)
@@ -2903,6 +2904,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   } else if (c.c && c.c !== '없음' && !freeC) { /* dc 0에 실패 글도 실패 효과도 없는 선택지(생업 책의 성품 선택)는 굴리지 않고 그대로 된다. 굴리면 "일이 꼬였다" 한 줄로 끝났다(2026-12-04 생업 세션 보고) */
     const r = check(P, c.c, c.dc || 50, 0, `${t.src} ${t.n} ${c.t} ${LIFE.D ? LIFE.D.sitLabel(P, t, c, month) : ''}`);
     stage = r.stage; margin = r.margin;
+    if (/싸움|근력|순발|반응|강골|체력/.test(c.c) && /달려|덤빈|덤벼|주먹|맞붙|붙잡|매달|들이받|밀친|밀어붙|싸운|싸우|때린|때려|걷어차|팔을 비틀|몸으로 막|막아선|막아서|뛰어든|뛰어들|멱살/.test(c.t || '') && !P.arts.some(x => !x.lock && gIdx(x.def.g) >= 1 && (x.def.roles || [x.def.role]).includes('공격'))) { P.flags.brawlN = (P.flags.brawlN || 0) + 1; if (P.age < 15) P.flags.brawlKid = (P.flags.brawlKid || 0) + 1; } // 배운 무공 없이 몸으로 부딪친 일(T26 손버릇, engine/edge.js EG.forge)
     if (!c.r) { const h = aptHint(P, c.c.replace(/^자질:/, ''), r.ok); say(P, h ? `${h} ${pk(P, OUTCOME[stage])}` : pk(P, OUTCOME[stage]), r.ok ? 'ok' : 'ng', month); if (!r.ok && LIFE.D) yield* LIFE.D.failCost(P, t, month); }
   }
   if (!P.alive) return;
@@ -3686,59 +3688,108 @@ function trainYear(P, cnt) {
       else if (!(P.flags.gateSayY > P.year - 3)) { const gn = P.flags.gateSayN = (P.flags.gateSayN || 0) + 1; P.flags.gateSayY = P.year; say(P, gn === 1 ? `${n[5]}의 관문 앞에서 번번이 막혔다.` : pk(P, [`${n[5]}의 관문은 여전히 닫혀 있다. 기운은 차 있는데 ${st[0] === '이해' ? '그 기운을 밖으로 내는 이치가' : '마음이'} 따라 주지 않는다.`, `몇 해째 ${n[5]}의 문턱에서 맴돈다. 무엇이 모자란지는 알겠는데 손에 잡히지 않는다.`, `오늘도 ${n[5]}의 관문을 두드렸다. 문은 꿈쩍하지 않았다.`]), 'muted'); }
     }
     const comp = !ax.ok.every(Boolean) && lowRealmPass(P, n, ax);
-    if (ax.ok.every(Boolean) || comp) {
-      if (comp && !P.flags['comp' + P.realm]) { P.flags['comp' + P.realm] = 1; say(P, comp, 'muted'); }
-      const dc = BREAK_DC[P.realm + 1] + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0) + (LIFE.MAD ? LIFE.MAD.breakDC(P, h, P.realm + 1) : 0);
-      const brk = fxAll(P, 'break').reduce((a, v) => a + v, 0);
-      const r = check(P, null, dc, (P.apt.오성 - 50) / 2 + (P.trigger ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk + (LIFE.T ? LIFE.T.breakBonus(P, h) : 0), '경지 돌파');
-      // 화경부터는 해가 바뀐다고 넘는 벽이 아니다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 계기(싸움·깨달음·폐관·영약)가 있는 해에만, 주사위 운이 아니라 실력으로 넘는다
-      const big = P.realm + 1 >= 6, cue = P.trigger > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
-      // 예순이 넘으면 큰 벽을 넘기 해마다 더 어렵다. 벽 앞에서 늙어 가는 사람이 더 많다
-      if (big) r.margin -= Math.max(0, P.age - 60) * (P.realm + 1 === 6 ? 1.2 : 0.25);
-      if (big && r.ok && (!cue || r.margin < 0)) { r.ok = false; r.fum = false; if (!cue && !P.flags['cueSay' + P.realm]) { P.flags['cueSay' + P.realm] = 1; say(P, `${REALMS[P.realm + 1]}의 문 앞까지는 왔다. 하지만 이 문은 그냥 두드려서는 열리지 않는다. 무언가 계기가 필요하다.`, 'muted'); } }
-      if (r.ok) {
-        const path = P.realm === 7 ? transcendState(P).path : null;
-        enterRealm(P, P.realm + 1); if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1;
-        if (path) { P.flags.transcendedBy = path; say(P, '배웠던 무공의 이치가 한 호흡에 녹아들었다. 초식을 떠올리지 않아도 몸과 기운과 뜻이 함께 움직인다.', 'big'); }
-        say(P, `<b>${REALMS[P.realm]}</b>의 경지에 올랐다!`, 'realm');
-        if (P.realm >= 2 && !P.flags['react' + P.realm]) P.flags['react' + P.realm] = P.year + 1;
-        P.events.push(`${P.age}세에 ${REALMS[P.realm]}에 올랐다`);
-        if (P.realm > P.peak) P.peak = P.realm;
-        if (P.realm === 1) addAch(P, '첫걸음'); if (P.realm === 4) addAch(P, '벽을 넘다');
-        if (P.realm === 3 && P.age < 20) addAch(P, '소년고수');
-        if (P.age >= 40 && !P.firsts.realmUp) addAch(P, '늦깎이');
-        if (P.realm === 4 && P.apt.오성 <= 29) addAch(P, '둔재의 노력');
-        if (P.realm === 3 && P.apt.근골 <= 29) addAch(P, '약골의 집념');
-        P.firsts.realmUp = true;
-        addFame(P, [0, 0, 0, 0, 20000, 100000, 500000, 2000000, 5000000][P.realm] || 0);
-        if (P.realm === 4 && !P.epithet) makeEpithet(P, 'realm');
-        if (P.realm === 7) { const others = P.bonds.filter(x => x.alive && x.realm >= 7).length; say(P, others ? `이제 천하제일을 다투는 사람이 ${['', '둘', '셋'][others] || '여럿'}이다. 그 가운데 하나가 나다.` : '지금 천하에 나를 넘는 사람이 없다. 사람들이 나를 천하제일인이라 부르기 시작했다.', 'big'); }
-        // 생사경: 전인미답·등봉조극의 자리. 세상이 아는지에 따라 반응이 갈린다(2026-12-03 사용자: 전인미답 같은 표현)
-        if (P.realm === 8) {
-          P.flags.r8Y = P.year;
-          const seen = !(P.flags.hidden || P.plan === '폐관');
-          say(P, pk(P, [
-            '<b>전인미답(前人未踏)</b> — 앞선 누구도 밟아 보지 못한 땅에 발을 디뎠다. 살고 죽는 것의 경계가 눈앞에서 걷혔다.',
-            '<b>등봉조극(登峰造極)</b> — 무(武)라는 산의 꼭대기에 섰다. 고개를 들어도 더 오를 곳이 보이지 않는다.',
-            '삶과 죽음이 한 호흡 안에 들었다. 옛이야기 속에만 있는 줄 알았던 자리, <b>전인미답</b>의 경지다.',
-          ]) + ' ' + (seen ? pk(P, [
-            '강호에 <b>고금제일인(古今第一人)</b>이라는 말이 돌기 시작했다. 산 아래까지 와서 절만 하고 돌아가는 이들이 생겼다.',
-            '천 년에 하나 날까 말까 한 사람이라고들 했다. 이름난 문파의 장문인들이 먼저 사람을 보내 인사를 청했다.',
-            '사람들은 이제 나를 사람이 아니라 <b>살아 있는 전설</b>이라 부른다. 칼을 쥔 이들이 내 이름 앞에서 목소리를 낮춘다.',
-          ]) : '아는 사람은 아무도 없다. 문밖의 산은 어제와 같았다.'), 'big');
-        }
-        realmTraits(P);
-        if (P.realm === 3) revealTraits(P, '재능');
-      } else if (r.fum || P.R() < 0.03 * (mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1) - 1)) {
-        say(P, '돌파하다 기혈이 뒤집혔다. <b>주화입마</b>다!', 'ng'); if (LIFE.MAD) LIFE.MAD.shock(P, 15, '주화입마');
-        const r2 = check(P, '정신력', (60 + P.realm * 5) * Math.sqrt(mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1)), 0, '주화입마');
-        if (!r2.ok) { if (P.R() < 0.3) { die(P, '주화입마로 숨이 끊어졌다', 'qi'); return; } if (crippleByQi(P, '돌파하다 뒤집힌 기혈')) return; P.qi *= 0.5; hurtMe(P, 3, { kind: '내상', why: '주화입마' }); say(P, '내공의 절반을 잃었다.', 'ng'); }
-        else { say(P, '간신히 기혈을 바로잡았다.'); addAch(P, '주화입마를 넘다'); }
-      }
-    }
+    if (ax.ok.every(Boolean) || comp) P._brk = { comp, cnt: Object.assign({}, cnt), trig: P.trigger || 0 }; // 돌파는 한 해의 끝에 장면으로 치른다(breakYear, T24)
   }
   if (P.realm >= 6) realmTraits(P);
   P.trigger = Math.max(0, P.trigger - 1);
+}
+// 돌파를 장면으로(T24, 2026-12-08). 다섯 갈래가 다 차면 한 해의 끝에 벽 앞에 앉는다. 어떻게 밀지 고른다:
+// 고르게(덜 넘지만 기혈이 뒤집히지 않고, 막힌 자리를 익혀 다음 해가 낫다) · 단번에(잘 넘지만 주화입마가 잦다) · 호법(스승·부모가 위일 때, 엇나가도 붙잡아 준다)
+// 같은 벽 앞에서 묻는 것은 세 해에 한 번이다. 묻지 않는 해에는 지난번에 고른 대로 민다. 자동 진행은 예전 판정 그대로다
+const BRK_WALL = {
+  1: '아랫배에 모인 기운이 처음으로 한 줄기가 되어 맴돌았다. 이 줄기를 혈맥으로 밀어 넣으면 무인의 첫걸음이다.',
+  2: '기운이 소주천을 돌다가 늘 같은 자리에서 멈췄다. 등줄기 한가운데의 혈 하나가 기운을 붙잡고 놓지 않는다.',
+  3: '초식과 기운이 따로 놀았다. 초식을 펼칠 때마다 기운이 반 박자 늦게 따라온다. 그 반 박자가 벽이다.',
+  4: '병기 끝까지 기운이 가기는 하는데 닿는 순간 흩어졌다. 흩어지는 기운을 한 점에 붙들어 둘 수만 있다면.',
+  5: '기운을 내는 것이 아니라 기운이 저절로 나가는 자리가 있다. 그 자리 앞에서 오래 서 있었다.',
+  6: '세 단전의 기운이 서로를 밀어냈다. 셋을 하나로 모으려면 지금까지 쌓은 것을 한 번 녹여야 한다.',
+  7: '안과 밖의 경계가 흐려지는 순간이 가끔 온다. 그 순간을 붙들면 넘는다. 놓치면 처음부터다.',
+  8: '숨을 멈추고 앉아 있으면 삶과 죽음의 경계가 한 걸음 앞에 보인다. 그 한 걸음을 디딜지는 내 몫이다.',
+};
+const BRK_OK = {
+  고르게: () => '서두르지 않았다. 기운을 한 바퀴, 또 한 바퀴 돌리며 벽을 조금씩 밀었다. 새벽녘에 벽이 소리 없이 물러났다.',
+  단번: () => '모은 기운을 한꺼번에 벽에 부딪쳤다. 귓속에서 무언가 터지는 소리가 났다. 벽 너머로 기운이 쏟아져 들어갔다.',
+  호법: g => `${gLb(g)}의 손바닥이 등에 닿아 있었다. 기운이 엇나가려 할 때마다 그 손이 길을 바로잡았다. 눈을 떴을 때 ${J(gLb(g), '이가')} 말없이 고개를 끄덕였다.`,
+};
+const gLb = g => g.rels.includes('스승') ? '사부' : g.rels.includes('아버지') ? '아버지' : '어머니';
+function brkGuard(P) { return P.bonds.filter(b => b.alive && !b.gone && !b.captive && (b.rels.includes('스승') || b.rels.includes('아버지') || b.rels.includes('어머니')) && (b.realm || 0) > P.realm && (b.bond || 0) >= 20).sort((x, y) => (y.realm || 0) - (x.realm || 0))[0] || null; }
+function* breakYear(P) {
+  const b = P._brk; P._brk = null;
+  const n = NEXT[P.realm + 1];
+  if (!b || !n || !P.alive || P.flags.crippled) return;
+  const comp = b.comp, cnt = b.cnt, trig = b.trig, h = trainTarget(P, '심법') || heartArt(P);
+  const cue0 = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
+  let way = P.auto ? null : P.flags.brkWay || null, g = null, asked = false, dev = false;
+  const near = P.flags.brkNear && P.flags.brkNear.r === P.realm ? P.flags.brkNear.v : 0;
+  if (!P.auto && P.age >= 10 && !(P.realm + 1 >= 6 && !cue0) && !(P.flags.brkAskR === P.realm && P.year - P.flags.brkAskY < 3)) {
+    P.flags.brkAskR = P.realm; P.flags.brkAskY = P.year; asked = true;
+    const gd = brkGuard(P);
+    const opts = [['기운을 고르게 다스리며 천천히 민다', '오늘 넘지 못해도 몸은 상하지 않을 것 같다', 'fore'], ['단번에 벽을 친다', '넘을 수 있을 것 같다. 기혈이 뒤집힐 수도 있다', 'fore']];
+    if (gd) opts.push([`${gLb(gd)}께 호법을 청한다`, '곁에서 지켜 주면 기운이 엇나가도 붙잡아 줄 것 같다', 'fore']);
+    const lead = [cnt.폐관 ? '문을 걸어 잠근 지 여러 달이 지났다.' : '', trig ? '지난 싸움에서 본 것이 아직 손끝에 남아 있었다.' : '', near ? '지난번에 막혔던 자리가 어디인지 이제는 안다.' : ''].filter(Boolean).join(' ');
+    const text = `${lead ? lead + ' ' : ''}${BRK_WALL[P.realm + 1]} 오늘 밤 그 벽 앞에 앉았다.`;
+    const a = yield { ask: `${REALMS[P.realm + 1]}의 벽`, text, options: opts };
+    const pick = (opts[a] || opts[0])[0];
+    say(P, text, 'big'); say(P, `▸ ${pick}`, 'pick');
+    way = /호법/.test(pick) ? '호법' : /단번/.test(pick) ? '단번' : '고르게';
+    if (way === '호법') g = gd; else P.flags.brkWay = way;
+  }
+  const wayB = (way === '단번' ? 12 : way === '고르게' ? -6 : way === '호법' ? 6 : 0) + near;
+  if (comp && !P.flags['comp' + P.realm]) { P.flags['comp' + P.realm] = 1; say(P, comp, 'muted'); }
+  const dc = BREAK_DC[P.realm + 1] + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0) + (LIFE.MAD ? LIFE.MAD.breakDC(P, h, P.realm + 1) : 0);
+  const brk = fxAll(P, 'break').reduce((a, v) => a + v, 0);
+  const r = check(P, null, dc, wayB + (P.apt.오성 - 50) / 2 + (trig ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk + (LIFE.T ? LIFE.T.breakBonus(P, h) : 0), '경지 돌파');
+  // 화경부터는 해가 바뀐다고 넘는 벽이 아니다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 계기(싸움·깨달음·폐관·영약)가 있는 해에만, 주사위 운이 아니라 실력으로 넘는다
+  const big = P.realm + 1 >= 6, cue = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
+  // 예순이 넘으면 큰 벽을 넘기 해마다 더 어렵다. 벽 앞에서 늙어 가는 사람이 더 많다
+  if (big) r.margin -= Math.max(0, P.age - 60) * (P.realm + 1 === 6 ? 1.2 : 0.25);
+  if (big && r.ok && (!cue || r.margin < 0)) { r.ok = false; r.fum = false; if (!cue && !P.flags['cueSay' + P.realm]) { P.flags['cueSay' + P.realm] = 1; say(P, `${REALMS[P.realm + 1]}의 문 앞까지는 왔다. 하지만 이 문은 그냥 두드려서는 열리지 않는다. 무언가 계기가 필요하다.`, 'muted'); } }
+  if (r.ok) {
+    if (asked) say(P, BRK_OK[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5;
+    const path = P.realm === 7 ? transcendState(P).path : null;
+    enterRealm(P, P.realm + 1); if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1;
+    if (path) { P.flags.transcendedBy = path; say(P, '배웠던 무공의 이치가 한 호흡에 녹아들었다. 초식을 떠올리지 않아도 몸과 기운과 뜻이 함께 움직인다.', 'big'); }
+    say(P, `<b>${REALMS[P.realm]}</b>의 경지에 올랐다!`, 'realm');
+    if (P.realm >= 2 && !P.flags['react' + P.realm]) P.flags['react' + P.realm] = P.year + 1;
+    P.events.push(`${P.age}세에 ${REALMS[P.realm]}에 올랐다`);
+    if (P.realm > P.peak) P.peak = P.realm;
+    if (P.realm === 1) addAch(P, '첫걸음'); if (P.realm === 4) addAch(P, '벽을 넘다');
+    if (P.realm === 3 && P.age < 20) addAch(P, '소년고수');
+    if (P.age >= 40 && !P.firsts.realmUp) addAch(P, '늦깎이');
+    if (P.realm === 4 && P.apt.오성 <= 29) addAch(P, '둔재의 노력');
+    if (P.realm === 3 && P.apt.근골 <= 29) addAch(P, '약골의 집념');
+    P.firsts.realmUp = true;
+    addFame(P, [0, 0, 0, 0, 20000, 100000, 500000, 2000000, 5000000][P.realm] || 0);
+    if (P.realm === 4 && !P.epithet) makeEpithet(P, 'realm');
+    if (P.realm === 7) { const others = P.bonds.filter(x => x.alive && x.realm >= 7).length; say(P, others ? `이제 천하제일을 다투는 사람이 ${['', '둘', '셋'][others] || '여럿'}이다. 그 가운데 하나가 나다.` : '지금 천하에 나를 넘는 사람이 없다. 사람들이 나를 천하제일인이라 부르기 시작했다.', 'big'); }
+    // 생사경: 전인미답·등봉조극의 자리. 세상이 아는지에 따라 반응이 갈린다(2026-12-03 사용자: 전인미답 같은 표현)
+    if (P.realm === 8) {
+      P.flags.r8Y = P.year;
+      const seen = !(P.flags.hidden || P.plan === '폐관');
+      say(P, pk(P, [
+        '<b>전인미답(前人未踏)</b> — 앞선 누구도 밟아 보지 못한 땅에 발을 디뎠다. 살고 죽는 것의 경계가 눈앞에서 걷혔다.',
+        '<b>등봉조극(登峰造極)</b> — 무(武)라는 산의 꼭대기에 섰다. 고개를 들어도 더 오를 곳이 보이지 않는다.',
+        '삶과 죽음이 한 호흡 안에 들었다. 옛이야기 속에만 있는 줄 알았던 자리, <b>전인미답</b>의 경지다.',
+      ]) + ' ' + (seen ? pk(P, [
+        '강호에 <b>고금제일인(古今第一人)</b>이라는 말이 돌기 시작했다. 산 아래까지 와서 절만 하고 돌아가는 이들이 생겼다.',
+        '천 년에 하나 날까 말까 한 사람이라고들 했다. 이름난 문파의 장문인들이 먼저 사람을 보내 인사를 청했다.',
+        '사람들은 이제 나를 사람이 아니라 <b>살아 있는 전설</b>이라 부른다. 칼을 쥔 이들이 내 이름 앞에서 목소리를 낮춘다.',
+      ]) : '아는 사람은 아무도 없다. 문밖의 산은 어제와 같았다.'), 'big');
+    }
+    realmTraits(P);
+    if (P.realm === 3) revealTraits(P, '재능');
+  } else if ((r.fum && way !== '고르게') || P.R() < (way === '단번' ? 0.06 : 0) + (way === '고르게' || g ? 0.3 : 1) * 0.03 * (mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1) - 1)) {
+    dev = true;
+    if (g && asked) { say(P, `기혈이 뒤집히려는 순간 ${gLb(g)}의 내력이 등을 타고 들어왔다. 엇나간 기운이 한 줄기씩 제자리로 돌아갔다. 눈을 떴을 때 ${gLb(g)}의 얼굴이 하얗게 질려 있었다. "다시는 혼자 이러지 마라."`, 'ng'); P.qi *= 0.9; g.bond = (g.bond || 0) + 8; return; }
+    say(P, '돌파하다 기혈이 뒤집혔다. <b>주화입마</b>다!', 'ng'); if (LIFE.MAD) LIFE.MAD.shock(P, 15, '주화입마');
+    const r2 = check(P, '정신력', (60 + P.realm * 5) * Math.sqrt(mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1)), 0, '주화입마');
+    if (!r2.ok) { if (P.R() < 0.3) { die(P, '주화입마로 숨이 끊어졌다', 'qi'); return; } if (crippleByQi(P, '돌파하다 뒤집힌 기혈')) return; P.qi *= 0.5; hurtMe(P, 3, { kind: '내상', why: '주화입마' }); say(P, '내공의 절반을 잃었다.', 'ng'); }
+    else { say(P, '간신히 기혈을 바로잡았다.'); addAch(P, '주화입마를 넘다'); }
+  }
+  if (!r.ok && !dev && asked) {
+    if (way === '단번') { P.qi *= 0.92; say(P, '벽에 금이 갔다가 다시 닫혔다. 가슴이 한참 울렸고 며칠 동안 기운이 잘 돌지 않았다.', 'ng'); }
+    else { P.flags.brkNear = { r: P.realm, v: Math.min(12, near + 4) }; say(P, way === '호법' ? `벽은 열리지 않았다. ${J(gLb(g), '이가')} 손을 거두며 말했다. "${pk(P, ['서두르지 마라. 기운이 아직 덜 찼다.', '오늘은 여기까지다. 막힌 자리는 내가 보았다. 다음에는 그 자리부터 민다.', '나쁘지 않았다. 문고리는 잡았다.'])}"` : '벽은 꿈쩍하지 않았다. 그래도 기운은 흐트러지지 않았다. 어느 자리를 밀어야 하는지는 조금 알 것 같다.', 'muted'); }
+  } else if (!r.ok && !dev && way === '고르게') P.flags.brkNear = { r: P.realm, v: Math.min(12, near + 2) };
 }
 function* careerYear(P, cnt) {
   if (!P.career) { if (P.age >= 10 && P.flags.homeCareer && P.age < 15) P.skill[P.flags.homeCareer] = Math.min(300, (P.skill[P.flags.homeCareer] || 0) + 12); return; }
@@ -4825,21 +4876,38 @@ function* doAction(P, id) {
     foundForce(P, kind, name);
     if (form && P.force) { P.force.form = form.form; P.force.model = form.model || null; say(P, `${name}${J(name, '은는').slice(-1)} ${form.model ? facDef(form.model).n + '의 체제를 본떠 ' : G.ORG_FORMS[form.form].n + '의 틀로 '}꾸린다.`, 'act', P.month); }
   } else if (id === 'create') {
-    const m = mainArt(P), gi = Math.min(5, gIdx(m.def.g) + 1, Math.max(0, P.realm - 2));
-    sayA('한 해 동안 문을 걸어 잠그고 자신의 무공을 짓기 시작했다.');
+    // 무엇에서 출발할지 고른다(T27, 2026-12-08): 손에 익은 주무공(꼴이 잘 잡힌다) · 다른 갈래의 무공을 엮는다(어렵지만 엮은 무공은 처음부터 손에 익다) · 배운 것을 내려놓고 처음부터(가장 어렵지만 한 단 높이 지을 수 있고, 붙든 이치가 무공의 결이 된다)
+    const m = mainArt(P), cap = Math.max(0, P.realm - 2), gi0 = Math.min(5, gIdx(m.def.g) + 1, cap);
+    const mate = P.arts.filter(x => x !== m && !x.lock && s12(x) >= 6 && x.def.k !== m.def.k && x.def.k !== '심법' && (x.def.roles || [x.def.role]).some(r0 => r0 === '공격' || r0 === '경신')).sort((x, y) => gIdx(y.def.g) - gIdx(x.def.g) || s12(y) - s12(x))[0];
+    const cOpts = [[`「${m.def.n}」에서 출발한다`, '익숙한 바탕이라 꼴이 잘 잡힐 것 같다', 'fore']];
+    if (mate) cOpts.push([`「${m.def.n}」에 「${mate.def.n}」${J(mate.def.n, '을를').slice(-1)} 엮는다`, '꼴이 잡히기는 더 어렵다. 엮이면 처음부터 손에 익은 무공이 될 것 같다', 'fore']);
+    cOpts.push(['배운 것을 내려놓고 처음부터 짓는다', '가장 어렵다. 어느 문파의 흔적도 없는, 한 단 높은 무공이 될 수도 있다', 'fore']);
+    const cText = `한 해 동안 문을 걸어 잠그기로 했다. 무엇을 바탕으로 지을 것인가. 손에 가장 익은 것은 「${m.def.n}」${J(m.def.n, '이다').slice(String(m.def.n).length)}.${mate ? ` 「${mate.def.n}」의 몸놀림도 몸에 배어 있다.` : ''}`;
+    const cc = P.auto ? 0 : yield { ask: '무공의 바탕', text: cText, options: cOpts };
+    const cPick = (cOpts[cc] || cOpts[0])[0], way = /엮는다/.test(cPick) ? 'mix' : /처음부터/.test(cPick) ? 'zero' : 'base';
+    if (!P.auto) { sayA(cText); say(P, `▸ ${cPick}`, 'pick', P.month); }
+    const gi = way === 'zero' ? Math.min(5, gi0 + 1, cap + 1) : gi0;
+    if (P.auto) sayA('한 해 동안 문을 걸어 잠그고 자신의 무공을 짓기 시작했다.'); else if (way === 'zero') sayA('책을 모두 덮고 빈 종이부터 펼쳤다.');
     P.flags.createYear = P.year;
     // 오성이 높을수록 무공의 꼴이 잘 잡힌다. 천품이면 경지가 낮아도 지을 수 있다
-    const r = check(P, '이해', 60 + gi * 8 + Math.max(0, 3 - P.realm) * 10, P.enl * 5 + Math.max(0, (P.apt.오성 ?? 50) - 75));
+    const r = check(P, '이해', 60 + gi * 8 + Math.max(0, 3 - P.realm) * 10 + (way === 'base' ? -5 : way === 'mix' ? 6 : 18), P.enl * 5 + Math.max(0, (P.apt.오성 ?? 50) - 75));
     if (r.ok) {
       const E = G.EPITHET, syl = ['청', '운', '천', '무', '현', '비', '혈', '설', '광', '태', '일', '귀'];
       const nm = (P.epithet ? P.epithet.slice(0, 2) : pk(P, syl) + pk(P, syl)) + (m.def.k === '검' ? '검법' : m.def.k === '도' ? '도법' : m.def.k === '심법' ? '신공' : m.def.k + '법');
-      const gg = r.crit ? Math.min(5, gi + 1) : gi, def = Object.assign({}, m.def, { n: nm, g: GRADES[gg], f: 'own', o: 'own', nx: null, uq: null, tech: TECH[gg] });
+      const gg = r.crit ? Math.min(5, gi + 1) : gi, def = Object.assign({}, m.def, { n: nm, g: GRADES[gg], f: 'own', o: 'own', nx: null, uq: null, tech: TECH[gg], from: way === 'mix' ? [m.def.n, mate.def.n] : way === 'base' ? [m.def.n] : [] });
+      const HOLD_MY = { 쾌: '쾌', 중: '중', 변: '변', 수: '유', 독: '변' };
+      if (way === 'mix') def.my = [...new Set([...(m.def.my || []), ...(mate.def.my || [])])].slice(0, 3);
+      if (way === 'zero') { def.my = [HOLD_MY[P.flags.holdK] || (m.def.my || ['강'])[0]]; def.yy = heartArt(P) ? heartArt(P).def.yy : null; def.eff = null; def.sty = null; }
       // 별호에서 이름을 따므로 두 번째 창안은 같은 이름이 된다: 전에 지은 무공을 고쳐 짓는다(예전엔 learn이 조용히 빠져 업적·명성만 붙었다)
       const prev = P.arts.find(x => x.def.n === nm);
       if (prev && gIdx(prev.def.g) >= gg) sayA(`다 짓고 보니 전에 지은 「${nm}」에서 한 걸음도 나아가지 못했다. 한 해가 헛되이 갔다.`);
       else {
         if (prev) { prev.def = Object.assign({}, prev.def, { g: GRADES[gg], tech: TECH[gg] }); prev.sung *= 0.6; prev.lock = null; say(P, `전에 지은 「${nm}」${J(nm, '을를').slice(-1)} 처음부터 다시 다듬었다. 이제 ${GRADES[gg]}의 무공이다. 고친 초식이 손에 붙으려면 다시 익혀야 한다.`, 'art'); }
-        else learn(P, def, '스스로 지어 익히기 시작했다');
+        else {
+          say(P, way === 'zero' ? `빈 종이에 처음 그린 것은 초식이 아니라 ${P.flags.holdK ? `오래 붙들어 온 ${({ 쾌: '빠름', 중: '무거움', 변: '변화', 수: '지킴', 독: '읽기' })[P.flags.holdK]}의 이치였다` : '내가 싸워 온 방식이었다'}. 초식은 그 위에 하나씩 얹었다. 어느 사문의 흔적도 남지 않았다.` : way === 'mix' ? `「${m.def.n}」의 초식 사이사이에 「${mate.def.n}」의 움직임을 끼워 넣었다. 처음에는 서로 밀어냈다. 겨울이 지나자 두 무공의 이음매가 보이지 않게 되었다.` : `「${m.def.n}」의 초식을 하나씩 뜯어 내 몸에 맞게 다시 맞췄다. 버릴 것은 버리고 남긴 것은 더 깊이 팠다.`, 'art', P.month);
+          const na = learn(P, def, way === 'mix' ? `「${m.def.n}」${J(m.def.n, '과와').slice(-1)} 「${mate.def.n}」${J(mate.def.n, '을를').slice(-1)} 엮어 스스로 지었다` : way === 'base' ? `「${m.def.n}」에서 출발해 스스로 지었다` : '처음부터 스스로 지어 익히기 시작했다');
+          if (na && way === 'mix') na.sung = Math.max(na.sung, artMax(def) * 0.35);
+        }
         P.created = (P.created || []).concat(nm); addAch(P, '무공 창안'); P.events.push(`${P.age}세에 「${nm}」${J(nm, '을를').slice(-1)} ${prev ? '고쳐 지었다' : '창안했다'}`);
         addFame(P, 1000 * (gi + 1));
       }
@@ -7490,6 +7558,8 @@ function* year(P) {
   // 유람을 많이 한 해에만 가끔 떠돈 끝에 머무는 곳이 바뀐다(두 해에 한 번 넘지 않게)
   if ((sch.cnt.유람 || 0) >= 2 && P.year - (P.movedY ?? -99) >= 2 && P.R() < 0.3) { const from = P.place; moveTo(P, nearPlace(P, RANGE_DIST[lv] > 200 ? 160 : RANGE_DIST[lv])); if (P.place !== from) say(P, `떠돌다 보니 ${atText(P)}에 머물게 되었다.`, 'muted'); }
   trainYear(P, sch.cnt); if (!P.alive) return;
+  if (P._brk) { yield* breakYear(P); if (!P.alive) return; } // 돌파 장면(T24)
+  if (LIFE.EG && LIFE.EG.forge) { yield* LIFE.EG.forge(P); if (!P.alive) return; } // 실전이 고친 무공·손버릇(T26)
   if (LIFE.W) LIFE.W.year(P, sch.cnt);
   bookYear(P, sch.cnt);
   acqYear(P, sch);
