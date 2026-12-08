@@ -2029,7 +2029,7 @@ function sagaStart(P) {
   for (const [key, c] of Object.entries(def.cast)) {
     const sex = c.opposite ? (P.sex === 'm' ? 'f' : 'm') : c.sex;
     const n = makeNpc(P, c.role, [0, 0], { band: c.band, sex });
-    n.age = c.mirror || c.follow ? 0 : c.peer ? Math.max(0, P.age + Math.floor(P.R() * 3) - 1) : 25 + Math.floor(P.R() * 20); // 또래(등불 장수의 딸, 개울가 동무)는 내 나이 언저리(2026-12-04 QA: 열여덟 살 주인공의 소꿉 벗이 예순넷) n.saga = true; n.sagaKey = key; n.home = P.home;
+    n.age = c.mirror || c.follow ? 0 : c.peer ? Math.max(0, P.age + Math.floor(P.R() * 3) - 1) : 25 + Math.floor(P.R() * 20); /* 또래(등불 장수의 딸, 개울가 동무)는 내 나이 언저리(2026-12-04 QA: 열여덟 살 주인공의 소꿉 벗이 예순넷) */ n.saga = true; n.sagaKey = key; n.home = P.home;
     const fs = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.id === c.fac || (c.fac === 'righteous' ? f.t === '정' : c.fac === 'dark' ? f.t === '사' : c.fac === 'demon' ? f.lad === 'demon' : c.fac === 'clan' ? f.lad === 'clan' : false)));
     if (fs.length) { const f = pk(P, fs); n.fid = f.id; n.org = f.n; }
     S.cast[key] = n;
@@ -6345,7 +6345,7 @@ function* hookEvent(P, h, mo) {
   }
   if ((P.force || (P.member && P.member.rank >= 3)) && P.R() < 0.6) { meet(P, n, '수하'); n.bond += 15; if (LIFE.BD) { n.bag = n.bag || 'none'; LIFE.BD.take(P, n, '보은'); } say(P, `${lead} "그날 받은 목숨, 이제 대인 곁에서 쓰겠습니다." 수하가 되었다.`, 'bond', mo); return; }
   if (P.wealth < 30) { const w = 20 + Math.floor(P.R() * 40); P.wealth += w; say(P, `${lead} 살림이 어렵다는 말을 듣고 ${money(w)}을 놓고 갔다.`, 'bond', mo); return; }
-  say(P, `${lead} 술 한 동이와 함께 귀한 소식을 들고 왔다.`, 'bond', mo); yield* applyFx(P, ['rumor:any']); n.bond += 10;
+  say(P, `${J(n.name, '이가')} 술 한 동이와 귀한 소식을 들고 찾아왔다(${ago}년 만). ${J(h.why, '을를')} 잊지 않았다고 했다.`, 'bond', mo); /* 지난 일 요약에서 앞 문장이 잘려 주어 없는 말이 남았다(2026-12-08 QA) */ yield* applyFx(P, ['rumor:any']); n.bond += 10;
 }
 // ---------- 능력이 여는 선택지(15단계 2-3) ----------
 function abilityChoices(P, n, per) {

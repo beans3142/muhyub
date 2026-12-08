@@ -63,7 +63,7 @@ C.month = function* (P, mo) {
   const S = P.chain; if (!S) return;
   const D = G.CHAINS[S.id]; if (!D) { P.chain = null; return; }
   if (S.paused) {
-    if (P.hurt < 2 && !P.closed) { // 앓는 사이 문을 걸었으면 문을 열고 나올 때까지 접어 둔다(2026-12-08) S.paused = false; S.restAsked = false; S.at = now(P);
+    if (P.hurt < 2 && !P.closed) { /* 앓는 사이 문을 걸었으면 문을 열고 나올 때까지 접어 둔다(2026-12-08) */ S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다
       if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }
       else if (S.until && now(P) > S.until) { /* 앓는 사이 때를 놓쳤다: 다시 오르지 않고 아래에서 끝낸다 */ }
