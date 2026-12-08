@@ -189,7 +189,7 @@ SC.duel = function* (P, n, opts, per) {
     const chosen = B[b] || B[0], pb = chosen[0];
     if (mv) i.say(P, mv.txt, 'act');
     i.say(P, `▸ ${pb}`, 'pick');
-    if (chosen[3]) { let dm = LIFE.QC.resolve(P, n, mv, chosen[3], bout); if (dm >= 0.5 && LIFE.GA && !chosen[3].hold) dm *= LIFE.GA.onHit(P, n, bout); m += dm; if (chosen[3].hold && asks < 4 && round + 1 >= asks) asks++; }
+    if (chosen[3]) { let dm = LIFE.QC.resolve(P, n, mv, chosen[3], bout); if (dm >= 0.5 && LIFE.GA && !chosen[3].hold) dm *= LIFE.GA.onHit(P, n, bout, chosen[3]); m += dm; if (chosen[3].hold && asks < 4 && round + 1 >= asks) asks++; }
     else if (fp && pb.startsWith('「')) { const u = LIFE.FM.use(P, fp, n.name); m += u.d; if (!u.ok && m < 0 && P.R() < 0.2) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 초식이 막혀` }); }
     else if (pb === '몰아친다') { m += 0.4; if (m < 0 && P.R() < 0.3) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 무리하게 덤비다` }); }
     else if (pb === '버티며 틈을 본다') m += 0.15;
