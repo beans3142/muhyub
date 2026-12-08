@@ -406,7 +406,7 @@ function fixClause(g, reg, o) {
 // 대사 하나(따옴표 안)를 말단계에 맞춘다
 function fit(line, reg, o = {}) {
   if (!line || !reg) return line;
-  const parts = line.match(/[.?!…]*[^.?!…]+[.?!…]*\s*|[.?!…]+\s*/g) || [line];
+  const parts = (line.match(/[.?!…]*[^.?!…]+[.?!…]*\s*|[.?!…]+\s*/g) || [line]).map(p => (reg === 'haera' || reg === 'hage' || reg === 'hapsyo') && /(무슨|왜|어디로|어디서|어디에|누구|누가|어찌|언제|어떻게|뭘|무엇|얼마)/.test(p) && /(시오|소)\.\s*$/.test(p) ? p.replace(/\.(\s*)$/, '?$1') : p); /* '무슨 일로 이러시오.'는 묻는 말이다. 시키는 말('이러라')로 바꾸지 않는다(2026-12-08 UI QA) */
   let s = parts.map(p => {
     // 쉼표 앞 마디도 맺음말(아니다, 좋다)이면 고친다. 이음말(-는데·-고)은 놔둔다
     const segs = p.split(/(?<=,)(?=\s)/);
