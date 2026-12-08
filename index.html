@@ -370,6 +370,7 @@ body{background:var(--bg);color:var(--ink)}
 #decision.scene-decision .q.page{font-size:17px;line-height:1.95;margin-top:10px}
 #decision.scene-decision{min-height:190px}
 .scene-art figure.quiet{opacity:.42;filter:saturate(.4) brightness(.92);transform:scale(.96)}
+.ask .lead{display:block;margin:6px 0 8px;padding:0 0 8px;border-bottom:1px dashed #d6c6a6;font-size:13.5px;line-height:1.75;color:#6d5b44}.ask .lead .lpick{display:block;font:600 12px/1.6 "Noto Sans KR",sans-serif;color:#8a7350;margin-bottom:2px}.ask .lead .ok{color:#2f6b55}.ask .lead .ng{color:#9a4a3c}.ask .lead .big{color:#8f2a1d;font-weight:600}
 /* ===== 2026-12-04 폰: 이야기는 화면 전체, 인물 정보는 아래에서 끌어올리는 시트(접으면 속도 조절·탭만 보인다) ===== */
 .sheetHandle,#sheetShade{display:none}
 @media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
@@ -660,9 +661,17 @@ function closeLine(r) { const l = /사양|거절|지나|물러|돌아선|그만|
 // 23단계: 결과는 한꺼번에 내놓지 않고 일어난 차례대로 한 줄씩 넘긴다(계속·Space로 다음 줄). 다 넘기면 몸·이름·재물에 남은 것을 적는다
 const SUDDEN = /길을 막|나타났|덮쳤|들이닥|튀어나|가로막|뒤를 밟|칼을 뽑/;
 function resultReal(r) { return (r.lines || []).filter(x => x.cls !== 'pick' && x.cls !== 'opts' && x.cls !== 'intro' && !(x.cls === 'muted' && /^(들어온|나간) 돈/.test(plain(x.t)))); }
+// 2026-12-08 한 싸움에서 상처가 여러 번 더해지면 「가뜩이나 성치 않은 몸에…」가 줄마다 되풀이되었다. 마지막 한 줄만 남기고, 상처 줄 끝의 (까닭) 꼬리표는 뗀다
+const WOUND_RE = /요양해야 한다|아문다|낫기까지/;
+function tidyWounds(l) {
+  const out = l.map(x => WOUND_RE.test(plain(x.t)) ? Object.assign({}, x, { t: String(x.t).replace(/\s*\([^()]{2,40}\)\s*$/, '') }) : x);
+  const isW = x => /^가뜩이나 성치 않은 몸에 상처가 더해졌다/.test(plain(x.t));
+  const lastW = out.map(isW).lastIndexOf(true);
+  return out.filter((x, i) => !isW(x) || i === lastW);
+}
 function resultSeq(r) {
   if (r._seq) return r._seq;
-  const l = resultReal(r), out = [];
+  const l = tidyWounds(resultReal(r)), out = [];
   // 한 줄에 서술·대사가 여럿 섞였으면 덩이로 나눈다(같은 갈래 색은 그대로)
   for (const x of l) { const t = String(x.t || ''), si = t.indexOf('<div class="sense">');
     // 싸움 앞 결과처럼 끝에 감각 글(div.sense)이 붙은 줄도 앞의 글·대사는 장으로 나누고, 감각 글은 마지막 장에 따로 둔다(2026-12-07: 한 장에 350자가 몰렸다)
@@ -675,7 +684,10 @@ function resultSeq(r) {
 const TAG_END = /(물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다|웃었다|말을 이었다)\.$/;
 // 2026-12-04 사용자: 화자가 잘 안 보이고 우겨넣은 게 싫다 → 모바일 게임 대사창처럼 한 장에 대사 하나. 서술은 서술끼리만 묶는다(좁은 화면은 더 짧게)
 // 한 장의 글 길이(2026-12-07 사용자: 한 번에 보이는 글·대사가 너무 길어 스크롤과 높이가 많다)
-const PG_MAX = () => matchMedia('(max-width:700px)').matches ? 65 : 95;
+// 한 장 분량(2026-12-08): [좁은 화면, 넓은 화면]. 대사 한 마디는 이름표 한 줄·여백만큼(q) 더 센다. 선택지가 붙는 마지막 장(last)과 결과 장(res)은 짧게
+const PG = { max: [135, 210], last: [75, 120], res: [95, 150], q: [25, 40], quotes: [2, 3], beats: 4 }; // tools 없이 화면에서 잰 값: 이 값에서 대화창이 넘쳐 스크롤이 생기는 장은 넓은 화면 1~2%, 폰 0.5%
+const pgv = k => PG[k][matchMedia('(max-width:700px)').matches ? 0 : 1];
+const PG_MAX = () => pgv('max');
 const QT_MAX = () => matchMedia('(max-width:700px)').matches ? 60 : 90;
 // 긴 대사는 문장 끝에서 끊어 여러 장으로 나눈다. 이어지는 장은 첫머리에 보이지 않는 표시(U+2063)를 달아 같은 사람이 계속 말하는 것으로 읽힌다
 function splitQuote(q) {
@@ -705,19 +717,28 @@ function beatsOf(main) {
   return beats;
 }
 // 장으로 묶기: 대사는 늘 홀로, 서술은 한도까지 이어 붙인다
-function packBeats(beats, size) {
-  const max = size || PG_MAX(), out = []; let cur = [], len = 0;
-  for (const b of beats) {
-    const n = plain(b.t).length;
-    if (cur.length && (b.q || cur[0].q || len + n > max)) { out.push(cur); cur = []; len = 0; }
-    cur.push(b); len += n;
+// 2026-12-08 사용자: 작은 사건에도 대화창이 10개 넘게 이어진다(실측: 사건 하나에 평균 9번 넘김, 최대 34번). 대사 하나에 한 장을 쓰지 않고
+// 한 장에 서술·대사를 세 덩이·대사 두 마디까지 담는다. 대사마다 이름표가 붙으므로 누가 말하는지는 그대로 보인다.
+// 선택지가 함께 뜨는 마지막 장은 짧게(lastMax) 뒤에서부터 채워, 선택지가 아래로 밀려나지 않게 한다
+const NARROW = () => matchMedia('(max-width:700px)').matches;
+const QCOST = () => pgv('q'), pgQuotes = () => pgv('quotes');
+const PG_LAST = () => pgv('last');
+function packBeats(beats, size, lastMax) {
+  const max = size || PG_MAX(), out = []; let cur = [], len = 0, cap = lastMax || max;
+  const qn = g => g.filter(x => x.q).length, cost = b => plain(b.t).length + (b.q ? QCOST() : 0);
+  for (let i = beats.length - 1; i >= 0; i--) {
+    const b = beats[i], n = cost(b);
+    if (cur.length && (len + n > cap || cur.length >= PG.beats || (b.q && qn(cur) >= pgQuotes()))) { out.unshift(cur); cur = []; len = 0; cap = max; }
+    cur.unshift(b); len += n;
   }
-  if (cur.length) out.push(cur);
+  if (cur.length) out.unshift(cur);
   return out;
 }
+// 같은 일에서 이어진 앞 수의 결과(q.lead, ui/core.js carry)를 첫 장 머리에 작게
+function leadHTML(lead) { if (!lead || !lead.lines || !lead.lines.length) return ''; return `<div class="lead">${lead.pick ? `<span class="lpick">▸ ${esc(lead.pick)}</span>` : ''}${lead.lines.map(l => `<span class="${LC(l.cls)}">${hiText(l.t)}</span>`).join(' ')}</div>`; }
 function askPages(text) {
   const t = String(text || '').replace(/="⁠/g, '="'), si = t.indexOf('<div class="sense">'), main = si >= 0 ? t.slice(0, si) : t, sense = si >= 0 ? t.slice(si) : '';
-  const pages = /<(?!\/?b\b)[a-z]/i.test(main) ? [main] : packBeats(beatsOf(main)).map(g => g.map(b => b.t).join(' '));
+  const pages = /<(?!\/?b\b)[a-z]/i.test(main) ? [main] : packBeats(beatsOf(main), PG_MAX(), Math.max(40, PG_LAST() - Math.round(plain(sense).length * 0.8))).map(g => g.map(b => b.t).join(' '));
   if (!pages.length) pages.push('');
   pages[pages.length - 1] += sense;
   return pages;
@@ -798,7 +819,7 @@ let spkSeq = [];
 const dotsHTML = (k, n) => n > 10 ? `<span class="dots num">${k + 1} / ${n}</span>` : `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span>`;
 function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
 const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text).length - 1;
-function resultCuts(r) { const seq = resultSeq(r), max = PG_MAX() - 10, cuts = []; let len = 0, prevQ = false; seq.forEach((l, i) => { const n = plain(l.t).length, q = !!(l.q || /^["“]/.test(plain(l.t).trim())); if (i && (q || prevQ || len + n > max)) { cuts.push(i); len = 0; } len += n; prevQ = q; }); cuts.push(seq.length); return cuts; }
+function resultCuts(r) { const seq = resultSeq(r), max = pgv('res'), cuts = []; let len = 0, cnt = 0, qs = 0; seq.forEach((l, i) => { const q = !!(l.q || /^["“]/.test(plain(l.t).trim())), n = plain(l.t).length + (q ? QCOST() : 0); if (i && (len + n > max || cnt >= PG.beats || (q && qs >= pgQuotes()))) { cuts.push(i); len = 0; cnt = 0; qs = 0; } len += n; cnt++; if (q) qs++; }); cuts.push(seq.length); return cuts; } // 2026-12-08 결과도 한 장에 세 덩이·대사 두 마디까지
 function resultWhy(r, step) {
   hiMoodSet((r.deltas || []).filter(d => d.k === '인연').map(d => { const [nm, rel] = String(d.v).split(' · '); return [nm, /원수/.test(rel || '') ? 'c' : 'w']; }));
   const seq = resultSeq(r), cuts = resultCuts(r), k = Math.min(cuts.length - 1, step || 0), n = cuts[k], from = k ? cuts[k - 1] : 0, done = n >= seq.length, tales = done ? talesOf(r) : [];
@@ -849,7 +870,7 @@ function story() {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
     const pgs = askPages(q.text); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
-    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${whoNote(q, who)}${qp === 0 ? gapHTML(cur.gap) : ''}${(() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
+    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${whoNote(q, who)}${qp === 0 ? gapHTML(cur.gap) + leadHTML(q.lead) : ''}${(() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
       ${qp < pgs.length - 1 ? '' : q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
       ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(L.aptLabel(o[1]))}</em>` : ''}</button>`).join('')}</div>`}</div>`;
   } else if (cur && cur.type === 'res') {
@@ -1431,9 +1452,20 @@ function achShow() {
   setTimeout(() => el.classList.add('out'), stay);
   setTimeout(() => { el.remove(); achBusy = false; achShow(); }, stay + 450);
 }
+// 2026-12-08 같은 일이 이어지는 갈림길마다 똑같은 눈치 글(「몸이 먼저 위험을 느낀다…」)이 되풀이되지 않게, 이미 보인 문장은 뺀다
+let senseQ = null, senseSeen = new Set();
+function senseOnce(q) {
+  if (!senseQ || !sameThread(senseQ, q)) senseSeen = new Set();
+  senseQ = q;
+  if (typeof q.text !== 'string') return;
+  q.text = q.text.replace(/<div class="sense">([\s\S]*?)<\/div>/g, (m, body) => {
+    const kept = (/</.test(body) ? [body] : body.split(/(?<=[.!?…])\s*(?=\S)/)).filter(s => { const k = plain(s).trim(); if (!k || senseSeen.has(k)) return false; senseSeen.add(k); return true; });
+    return kept.length ? `<div class="sense">${kept.join(' ')}</div>` : '';
+  });
+}
 const hooks = {
   onTick(k) { achWatch(); if (k === 'end') { achQ.length = 0; $('decision').className = 'hide'; return; } if (k === 'month' && ++tick % (Game.speed >= 50 ? 12 : Game.speed >= 3 ? 3 : 1)) return; if (!cur || cur.type !== 'ask') draw(); },
-  onAsk(q, face) { return new Promise(res => { const gP = P_(); cur = { type: 'ask', q, face, gap: gapLines(gP, q.text) }; if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
+  onAsk(q, face) { senseOnce(q); return new Promise(res => { const gP = P_(); cur = { type: 'ask', q, face, gap: gapLines(gP, q.text) }; if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
   onAutoResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); },
   onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; seenAt = r.at; results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; res(); draw(); } }; stick = true; draw(); }); }, // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
   onDemo(D) { if (D.s) { tab = D.s; layoutTab(); } draw(); },

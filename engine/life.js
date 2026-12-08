@@ -882,7 +882,7 @@ function* fight(P, n, opts = {}) {
   // 비무에서 사생결단(2026-12-01): 상대를 죽이려 들면 이겨도 강호가 용서하지 않는다(engine/depth.js D.sparResolve·afterFight)
   if (opts.spar && LIFE.D && (yield* LIFE.D.sparResolve(P, n))) { res = '사생결단'; opts.sparKill = true; }
   // 25단계: 손으로 하는 싸움은 장면으로 나눈다(engine/scene.js). 장면이 마지막에 이 함수를 noScene으로 다시 부른다
-  if (LIFE.SC && !P.auto && !opts.noScene && !opts.quiet && P.age >= 12 && !(P.age < 15 && /아이|골목대장|꼬마|동무/.test(n.role || ''))) return yield* LIFE.SC.duel(P, n, opts, per);
+  if (sceneFight(P, n, opts)) return yield* LIFE.SC.duel(P, n, opts, per);
   if (opts.res) res = opts.res;
   if (opts.lethal && !P.auto && !opts.res) {
     const odds = guessOdds(P, n, per);
@@ -4613,6 +4613,8 @@ function kidTurnedAway(P, n, per) {
   say(P, pk(P, [`${J(n.name || n.role, '은는')} 아이와 칼을 섞지 않았다. 귓바퀴를 잡혀 끌려 나왔다.`, '"애송이는 집에 가라." 상대는 상대해 주지도 않았다.', '어른들 일에 끼어들었다가 뒷덜미를 잡혀 밀려났다.']), 'muted');
   return { win: false, retreat: true, outcome: '실패', per };
 }
+// 손으로 하는 싸움이 장면(scene.js)으로 갈지: fight()와 fightAsk()가 같은 조건을 쓴다
+function sceneFight(P, n, opts) { return !!(LIFE.SC && !P.auto && !opts.noScene && !opts.quiet && P.age >= 12 && !(P.age < 15 && /아이|골목대장|꼬마|동무/.test(n.role || ''))); }
 function* fightAsk(P, n, title, opts = {}) {
   capRealm(P, n);
   if (kidVsAdult(P, n, opts)) return kidTurnedAway(P, n, perceive(P, n));
@@ -4620,7 +4622,9 @@ function* fightAsk(P, n, title, opts = {}) {
   // 경지 차이의 흐름: 두 경지 이상 벌어지면 약한 쪽은 덤비지 않는다. 피하거나 숙이고 들어간다
   { const g = yield* realmGap(P, n, title, opts, per); if (g) return g; }
   // 크게 다친 몸이면 싸움을 피할 수 있다(자동 진행은 대개 피한다)
-  if (P.hurt >= 2 && !opts.forced && !opts.spar) {
+  // 2026-12-08 장면 싸움(scene.js SC.duel)으로 넘어가면 대치 장면에 이미 「물러난다」가 있으므로 따로 묻지 않고, 대치 장면 글에 몸 사정을 적는다(창이 하나 줄어든다)
+  if (P.hurt >= 2 && !opts.forced && !opts.spar && sceneFight(P, n, opts)) opts = Object.assign({}, opts, { hurtNote: true });
+  else if (P.hurt >= 2 && !opts.forced && !opts.spar) {
     // 20단계: 습격·생사결은 몸 사정을 봐주지 않는다. 달아나려면 순발로 틈을 봐야 한다
     const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `상대: ${per.txt}. 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.${opts.fore || ''}`, options: [engOpt(P, '맞선다', { foe: n, per, lose: '크게 다칠' }, guessOdds(P, n, per)), engOpt(P, '틈을 봐 달아난다', { st: '순발', dc: 45, extra: -fleeGap(P, n, opts) * 15, lose: '길이 막혀 다친 몸으로 맞서게 될' }, '순발. 놓치면 그대로 싸운다')], who: n };
     if (!P.auto) { say(P, `상대: ${per.txt}. 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.`, 'act'); say(P, `▸ ${ch === 1 ? '틈을 봐 달아난다' : '맞선다'}`, 'pick'); } /* 싸움 앞의 소개 글도 기록에 남긴다 */

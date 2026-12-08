@@ -993,6 +993,10 @@ function recordEnding(P, e) {
 // P.log의 해마다 카드에서 줄을 꺼낸다. 각 줄은 { age, year, place, m, t, cls }
 function allLines(P) { const out = []; for (const c of P.log) for (const l of c.lines) out.push({ age: c.age, year: c.year, place: c.place, m: l.m, t: l.t, cls: l.cls || '' }); return out; }
 const plain = t => String(t || '').replace(/<[^>]+>/g, '');
+// 갈림길 본문을 고른 뒤 기록에 다시 찍는 일(말투 바꿈 때문에 글자가 조금 다르다)을 잡는다: 따옴표·공백을 뺀 앞 30자
+const sameHead = t => { const s = plain(String(t || '').split('<div class="sense">')[0]).replace(/[\s"“”'⁠⁣.,…!?]/g, ''); return s.length >= 30 ? s.slice(0, 30) : ''; };
+// 다음 갈림길이 같은 일의 이어짐인가: 같은 제목, 또는 같은 상대
+const sameThread = (a, b) => { if (!a || !b || b.notice || b.input) return false; if (a.ask === b.ask) return true; const p = a.who || a.npc; return !!p && (b.who === p || b.npc === p); };
 // ---------- 장면 글 강조: 사람·세력·곳 이름을 굵게, 갈래마다 다른 색으로(index.html .hi-n/.hi-f/.hi-p) ----------
 // 곳 이름은 세 글자 이상과 지역 이름, 그리고 낱말과 헷갈리지 않는 이름난 두 글자만 쓴다(이해·장사·진정·대리 같은 지명은 뺀다)
 const HI_PLACE_OK = new Set(['태산', '화산', '형산', '항산', '숭산', '천산', '황산', '황하', '장강', '태호', '서호', '낙양', '항주', '성도', '금릉', '무창', '양양', '계림', '곤명', '돈황', '난주', '북경', '묘강', '귀곡', '독곡', '검총', '풍도']);
@@ -1052,6 +1056,7 @@ const SPK_SAYV = /(말했다|물었다|웃었다|외쳤다|속삭였다|소리�
 const SPK_BODY = /(?:^|\s)(?:(?:고개|어깨|손|눈|눈살|입|입술|침|코|혀|무릎|손뼉|눈썹|턱|이마|가슴|주먹|이|목청|머리)(?:을|를)|한숨을|콧방귀를) [가-힣 ]{0,12}(었다|았다|였다|했다|쳤다|뀌었다)\.$/;
 const SPK_GSTOP = /^(소리|목소리|말|그것|이것|저것|무엇|누구|아무|모두|다들|하나|둘|셋|몇|눈|손|입|얼굴|발|몸|마음|목|귀|코|피|칼|검|문|해|달|바람|비|불|물|땅|하늘|길|배|말|술|등|종이|편지|글|기운|숨|가슴|머리|고개|어깨|팔|다리|이|눈물|웃음|침묵|분위기|소문|기척|그림자|안개|연기|빛|냄새|같|함께|그중|하나|다른|모두들|사람들|누구|아무도|그쪽|여기|거기|저기|오늘|어제|내일|이제|그때|처음|마침)$/;
 function spkSubject(sent, ctx) {
+  sent = String(sent).replace(/([가-힣])\([^()]{1,12}\)(?=[가-힣])/g, '$1'); // 2026-12-08 「곽평(옆집 아이)이 손짓했다」: 이름 뒤 괄호 풀이 때문에 주어를 놓쳐 앞 문장의 「어른들」이 화자가 되었다
   let who, open = true, prev = '';
   for (const w of sent.split(/\s+/).slice(0, 16)) {
     let r = spkWho(w, ctx);
@@ -1145,14 +1150,17 @@ const Game = {
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
     const P = this.P = L.create(settings); P.auto = this.auto; P.quietSkip = !!rec.quietSkip;
     const gen = L.run(P), run = this.run = (this.run || 0) + 1;
-    let r = gen.next(), ticks = 0;
+    let r = gen.next(), ticks = 0, carry = null;
     hooks.onTick && hooks.onTick('start');
     while (!r.done) {
       if (this.run !== run) return; // 새 생이 시작되면 이전 진행은 멈춘다
       let ans;
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
-        const q = r.value, snap = L.snapshot(P), from = allLines(P).length;
+        const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = allLines(P).length;
+        // 2026-12-08 같은 일(같은 사건·같은 상대)의 다음 갈림길이 곧바로 이어지면, 그 사이에 생긴 일을 따로 창으로 띄우지 않고 다음 갈림길 첫 장 머리(q.lead)에 붙인다.
+        // 바뀐 것(deltas)은 첫 갈림길의 스냅샷부터 세어 마지막 결과에 한꺼번에 적는다
+        if (carry) { if (carry.lines.length) q.lead = { pick: carry.pick, lines: carry.lines }; carry = null; }
         const face = npcFace(q.who || q.npc, P);
         // 점검용 빨리 감기: 목표 나이(필요하면 얼굴 있는 갈림길)까지는 아무거나 고른다
         const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face));
@@ -1167,10 +1175,13 @@ const Game = {
         // 아무것도 바뀌지 않았어도 사건이 끝났으면 끝맺는 한 줄을 띄운다. 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
-          const lines = allLines(P).slice(from).filter(l => l.cls !== 'pick' && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim());
+          const qHead = sameHead(q.text);
+          const lines = allLines(P).slice(from).filter(l => l.cls !== 'pick' && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (q.notice || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다
+          { const keep = lines.filter(l => !['world', 'opts', 'intro', 'pick'].includes(l.cls) && !/^(고를 수 있던 길|상대: )/.test(plain(l.t)));
+            if (!this.auto && nextAsk && sameThread(q, r.value) && !/["“]/.test(plain(keep.map(l => l.t).join(' '))) && plain(keep.map(l => l.t).join(' ')).length <= 160) { carry = { snap, pick, lines: keep }; continue; } } // 대사가 섞인 결과는 대사창 그대로 보인다
           if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines, deltas, notes, face, month: q.month, cont: nextAsk });
           else if (hooks.onAutoResult) hooks.onAutoResult({ title: q.ask, pick, lines, deltas, face });
           if (this.run !== run) return;
