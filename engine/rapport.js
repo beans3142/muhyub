@@ -172,7 +172,7 @@ RP.lead = function (P, n, body, t, visit) {
     const wantQ = !hasQ && P.R() < 0.75, e = (wantQ && pickMem(P, n, true)) || pickMem(P, n, false, gap);
     if (!e) return null;
     e.r = (e.r || 0) + 1; e.ry = P.year;
-    if (wantQ && KIND[e.k].q && P.year - e.y <= 6) { pre = `${J(n.name, '이가')} ${pk(P, ['나를 보자 말했다.', '먼저 입을 열었다.', '나를 알아보고 말했다.'])} "${ln(P, n, KIND[e.k].q(e))}" `; q = true; }
+    if (wantQ && KIND[e.k].q && !e.qd && P.year - e.y <= 6) { e.qd = 1; /* 같은 지난 일을 두 번 고맙다고 하지 않는다(2026-12-08 UI QA: '지난번엔 내 넋두리 들어 줘서 고마웠다' 두 해 연달아) */ pre = `${J(n.name, '이가')} ${pk(P, ['나를 보자 말했다.', '먼저 입을 열었다.', '나를 알아보고 말했다.'])} "${ln(P, n, KIND[e.k].q(e))}" `; q = true; }
     else if (KIND[e.k].nar) pre = KIND[e.k].nar(e, n) + ' ';
   }
   if (!pre) return null;
