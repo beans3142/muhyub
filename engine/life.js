@@ -4133,7 +4133,7 @@ LIFE.realmTraits = realmTraits;
 // 늙음은 경지·근골·내공·특성으로 늦춰지고 상한이 없다(현경 고수는 이백 년도 산다). 반로환동이면 늙음이 멎는다
 const SICK = [1, 0.85, 0.65, 0.45, 0.25, 0.15, 0.08, 0.03, 0.01];
 const WOUND = [1.3, 1.1, 1, 0.8, 0.6, 0.4, 0.25, 0.1, 0.03];
-const ILLS = ['학질', '이질', '폐병', '열병', '돌림병', '종기', '고뿔이 도진 것', '배앓이'];
+const ILLS = ['학질', '이질', '폐병', '열병', '돌림병', '종기', '독한 고뿔', '배앓이'];
 function mortality(P) {
   if (P.age < 6) { const q = P.wealth < 10 ? 0.03 : P.wealth < 100 ? 0.022 : 0.012; if (P.R() < q * (hasTrait(P, '병약') ? 2 : 1)) { if (LIFE.D && LIFE.D.nearDeath(P, 'child')) return; const ill = pk(P, ['홍역', '열병', '설사병', '겨울 추위', '마마']); /* 갈림길 하나 없이 끝나는 생이 되지 않게: 병약하지 않으면 앓고 살아난다(2026-12-04 QA: 열다섯 전에 일곱에 하나꼴로 죽었다) */ if (!hasTrait(P, '병약')) { say(P, `${J(ill === '겨울 추위' ? '겨울 추위에 고뿔' : ill, '을를')} 앓아 죽을 고비를 넘겼다.`, 'birth'); return; } die(P, J(ill, '으로') + ' 세상을 떠났다', 'child'); } return; }
   if (P.deathWin && P.age >= P.deathWin[0] && P.age <= P.deathWin[1] && P.realm < 4 && P.R() < 0.04) { die(P, '타고난 절맥이 터져 세상을 떠났다', 'vein'); return; }
@@ -4154,6 +4154,7 @@ function mortality(P) {
   // 한 해 앓는 병: 보이게 적고, 그해 죽을 확률을 올린다
   let q = 0.006 * sick * poor;
   if (P.age >= 10 && P.R() < Math.min(0.7, 0.07 * sick * poor * ageF)) { const ill = pk(P, ILLS); P.illYear = ill; say(P, `${J(ill, '을를')} 앓아 한 철을 누워 지냈다.`, 'ng'); q += Math.min(0.5, 0.05 * poor * ageF); P.flags.illSurvive = 1; }
+  if (P.age >= 12 && P.age < 25) q *= 0.5; /* 한창때 몸은 병을 잘 이긴다. 조심히 살아도 다섯에 하나가 스물 전에 앓다 죽었다(2026-12-08 QA: 열다섯 고뿔, 해수병) */
   q += 0.012 * Math.exp(0.09 * (oa - 50));
   const wf = Math.sqrt(ageF);
   // 위중한 상처는 다친 해와 이듬해에 목숨을 노린다. 그 뒤로는 요양 중이라도 위험이 크게 줄어든다
