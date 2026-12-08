@@ -407,6 +407,7 @@ ORG.whoNote = function (P, n) {
     return rel && !relIn ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`;
   }
   if (P.year - seen >= 3) {
+    if ((n.rels || []).includes('배우자') || ((n.rels || []).includes('자식') && (n.age == null || n.age < 20))) return ''; /* 한집 사는 짝·어린 자식에게 '13년 만에 보는 자식'은 없다(2026-12-08 UI QA) */
     // 첫 만남 머리말은 짧은 사건 이름일 때만, 식구에게는 붙이지 않는다(2026-12-04 QA: '1428년 일류에 올랐다고 한다.」 때', 아버지 '28살 때 처음 얽혔다')
     const fam = n.family || ['아버지', '어머니', '자식', '형제자매', '친척', '손주'].some(r => (n.rels || []).includes(r));
     const first0 = String((n.log || [])[0] || '').split(' — ')[0], first = !fam && /^\d+세 · [^.!?」「]{1,30}$/.test(first0) ? first0 : null; // 결과 한 마디(' — ')는 떼고 사건 이름만
