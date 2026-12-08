@@ -3499,6 +3499,7 @@ window.PORTRAIT_META = {
  "G08": {
   "age": 36,
   "sex": "f",
+  "pal": "civ",
   "cls": "black",
   "mood": "sly"
  },

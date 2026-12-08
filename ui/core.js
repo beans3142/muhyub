@@ -145,7 +145,9 @@ function famArt(f, tier, sex, age) {
 // sect는 키 색(상의 파랑, 하의 초록)으로 그려 두고 세력 색을 칠해 쓴다(id 뒤 ~팔레트, PAL). 전용 그림이 없는 처지
 // (어린 시절, 생업·떠돌이 무인·세력 우두머리, 승려·새외·의가 같은 다른 세력)는 아래 NPC 규칙으로 고른다
 // 경국지색은 타고난 얼굴이라 평생 풍모 상의 얼굴로 그린다(옷차림 그림을 따로 두지 않는다: 수수한 얼굴에 화려한 옷만 입히면 억지스럽다)
-const lookTier = P => { if ((P.traits || []).some(t => t.n === '경국지색')) return 3; const v = P.apt && P.apt.풍모 != null ? P.apt.풍모 : 50; return v >= 72 ? 3 : v <= 37 ? 1 : 2; };
+// 반로환동한 사람도 경국지색 얼굴로 그린다(젊어지며 몸과 낯이 새로 피어난다). 여자는 경국지색 그림, 남자는 풍모 상 얼굴
+const isBeauty = P => (P.traits || []).some(t => t.n === '경국지색') || !!(P.flags && P.flags.rejuv);
+const lookTier = P => { if (isBeauty(P)) return 3; const v = P.apt && P.apt.풍모 != null ? P.apt.풍모 : 50; return v >= 72 ? 3 : v <= 37 ? 1 : 2; };
 const SECT_PAL = {
   huashan: 'huashan', wudang: 'wudang', kunlun: 'kunlun', diancang: 'diancang', hainan: 'teal', qingcheng: 'teal',
   jiange: 'tan', taibai: 'tan', xueshan: 'snow', changbaip: 'purple', qilian: 'purple',
@@ -172,7 +174,7 @@ function kidArt(P) {
 // 경국지색 여자아이(10~15세): 키 색 옷 한 장(P_fbK_1_kid)을 처지 색으로 칠한다. 문파 제자는 문파 색, 마교·사파·관부 소속은 그 색,
 // 기루·화거도사 집 출신은 기녀·방사 색, 그 밖은 형편(가난 e_poor, 평민 e_civ). 세가·부잣집 아이와 다른 소속은 일반 아이 그림
 function beautyKid(P) {
-  if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색') || !hasArt('P_fbK_1_kid')) return null;
+  if (P.sex !== 'f' || !isBeauty(P) || !hasArt('P_fbK_1_kid')) return null;
   const o = P.origin || {}, fid = P.member ? P.member.fid : o.f && o.rank != null ? o.f : null, f = fid && L.facDef(fid), k = 'P_fbK_1_kid~';
   if (f) {
     if (KID_SECT(f)) return k + (SECT_PAL[f.id] || 'jeong');
@@ -189,7 +191,7 @@ const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OU
 // 새 처지를 더할 때는 확정 전까지 여기서 빼 두면 일반 주인공 그림이 나온다
 const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_(rich|civ)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
-  if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색')) return null;
+  if (P.sex !== 'f' || !isBeauty(P)) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
   const o = P.origin || {}, mf = P.member && L.facDef(P.member.fid);
   const id = (w, k) => beautyHas(`P_fb${w}_${st}_${k}`) ? `P_fb${w}_${st}_${k}` : null; // 다른 나이 단계 그림으로 메우지 않는다
@@ -212,13 +214,17 @@ function playerArt(P) {
   if (P.age >= 10 && P.age < 16) return kidArt(P);
   if (P.age < 16) return null;
   const tier = lookTier(P), base = `P_${P.sex}${tier}_${faceStage(P.age)}_`, has = o => hasArt(base + o), anyAge = o => [tier, 2].map(t => `P_${P.sex}${t}_x_${o}`).find(hasArt) || null; // 그 풍모의 특별 그림이 없으면 풍모 중 그림
-  if (P.flags && P.flags.rejuv && anyAge('rejuv')) return anyAge('rejuv');
+  const rejuv = P.flags && P.flags.rejuv, out = playerArt0(P, base, has, anyAge);
+  // 반로환동 전용 그림은 경국지색·풍모 상 옷 그림이 없는 처지(생업·세력 우두머리 등)에서만 쓴다
+  return out || (rejuv && anyAge('rejuv')) || null;
+}
+function playerArt0(P, base, has, anyAge) {
   if (P.member) {
     const f = L.facDef(P.member.fid), lad = f && LADDERS[f.lad], lead = f && lad && P.member.rank >= lad.length - 2 && LEADER_ART(f);
     // 경국지색 마교 여자는 교주가 되어도 자기 얼굴(35~54 확정 그림이 있을 때)
     if (lead && anyAge(lead) && !(f.t === '마' && beautyArt(P))) return anyAge(lead);
   }
-  const beauty = !(P.flags && P.flags.rejuv) && beautyArt(P);
+  const beauty = beautyArt(P);
   if (beauty) return beauty;
   if (P.member) {
     const f = L.facDef(P.member.fid);
@@ -903,6 +909,7 @@ function palSwap(img) {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height), a = d.data, cloth = dirt ? new Uint8Array(a.length / 4) : null;
+    let amb = null, lab = null;
     const top = Math.floor(c.height * 0.17) * c.width * 4;
     for (let i = 0; i < a.length; i += 4) {
       if (a[i + 3] < 128) continue;
@@ -929,15 +936,32 @@ function palSwap(img) {
         if (i < top || s <= smin || !(lo < hi ? h >= lo && h <= hi : h >= lo || h <= hi) || (skin && mx > 0.55 && s < 0.5)) continue;
         p = [nh, sk, vk];
       } else {
-        if (s <= 0.18 || mx <= 0.10) continue;
-        p = h >= 0.53 && h <= 0.70 ? pal[0] : h >= 0.26 && h <= 0.42 ? pal[1] : null;
-        if (!p) continue;
+        const keyH = h >= 0.53 && h <= 0.70 ? 1 : h >= 0.26 && h <= 0.42 ? 2 : 0;
+        // 키 색 그늘(소매 밑·목둘레·바지 주름)은 청록(0.42~0.53)으로 비끼거나 아주 어둡다. 바로 칠하지 않고 아래에서 둘레의 키 색을 따라 칠한다
+        if (i >= top && ((h >= 0.42 && h < 0.53 && s > 0.12 && mx > 0.03) || (keyH && mx > 0.02 && (mx <= 0.10 || (s > 0.10 && s <= 0.18))))) { (amb || (amb = [])).push(i); continue; }
+        if (s <= 0.18 || mx <= 0.10 || !keyH) continue;
+        p = pal[keyH - 1]; (lab || (lab = new Uint8Array(a.length / 4)))[i / 4] = keyH;
       }
       const ns = Math.min(1, s * p[1]), nv = Math.min(1, mx * p[2]), k = Math.floor(p[0] * 6) % 6, f = p[0] * 6 - Math.floor(p[0] * 6);
       const P_ = nv * (1 - ns), Q = nv * (1 - f * ns), T = nv * (1 - (1 - f) * ns);
       const [R, G, B] = [[nv, T, P_], [Q, nv, P_], [P_, nv, T], [P_, Q, nv], [T, P_, nv], [nv, P_, Q]][k];
       a[i] = R * 255; a[i + 1] = G * 255; a[i + 2] = B * 255;
       if (cloth) cloth[i / 4] = 1;
+    }
+    // 둘레(위·아래·좌·우 14px 안)에 칠한 키 색이 있는 그늘만 그 키의 팔레트로 칠한다. 머리칼·장식의 푸른 기는 둘레에 키 색이 없어 그대로
+    if (amb && lab) {
+      const W = c.width;
+      for (const i of amb) {
+        const q = i / 4; let hit = 0;
+        for (let d = 1; d <= 14 && !hit; d++) hit = lab[q - d * W] || lab[q + d * W] || ((q % W) >= d && lab[q - d]) || ((q % W) + d < W && lab[q + d]) || 0;
+        if (!hit) continue;
+        const r = a[i] / 255, gg = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, gg, b), s = (mx - Math.min(r, gg, b)) / (mx + 1e-6), p = pal[hit - 1];
+        const ns = Math.min(1, Math.max(s, 0.2) * p[1]), nv = Math.min(1, mx * p[2]), k = Math.floor(p[0] * 6) % 6, f = p[0] * 6 - Math.floor(p[0] * 6);
+        const P_ = nv * (1 - ns), Q = nv * (1 - f * ns), T = nv * (1 - (1 - f) * ns);
+        const [R, G, B] = [[nv, T, P_], [Q, nv, P_], [P_, nv, T], [P_, Q, nv], [T, P_, nv], [nv, P_, Q]][k];
+        a[i] = R * 255; a[i + 1] = G * 255; a[i + 2] = B * 255;
+        if (cloth) cloth[q] = 1;
+      }
     }
     if (cloth) grime(a, cloth, c.width, c.height);
     if (hair) hairPass(a, c.width, c.height, hair);

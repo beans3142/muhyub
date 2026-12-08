@@ -52,7 +52,11 @@ assert.equal(pc({ member: { fid: 'huashan', rank: 0 } }), 'P_m2_2_huashan', '화
 const artOn = id => fs.existsSync(path.join(root, 'art', 'chars', id.split('~')[0] + '.png'));
 // 경국지색 그림은 그 나이 단계 그림이 없으면 다른 단계 그림을 쓴다
 const spec = (o, want, why) => { if (/^P_fb\w_[23]_/.test(want) && !artOn(want)) want = want.replace(/^(P_fb\w)_([23])_/, (m, a, t) => `${a}_${5 - t}_`); if (fs.existsSync(path.join(root, 'art', 'chars', want.split('~')[0] + '.png'))) assert.equal(pc(o), want, why); else console.log('skip (no file):', want); };
-spec({ age: 90, flags: { rejuv: true } }, 'P_m2_x_rejuv', '반로환동');
+// 반로환동은 경국지색 얼굴로 젊어진다: 여자는 처지에 맞는 경국지색 그림(16~34), 남자는 풍모 상 얼굴. 옷 그림이 없는 처지만 반로환동 전용 그림
+spec({ age: 90, flags: { rejuv: true } }, 'P_m3_2_civ', '반로환동 남자 평민은 풍모 상');
+spec({ age: 90, sex: 'f', flags: { rejuv: true } }, 'P_fbE_2_civ~e_civ', '반로환동 여자 평민은 경국지색');
+spec({ age: 90, sex: 'f', flags: { rejuv: true }, member: { fid: 'huashan', rank: 0 } }, 'P_fbB_2_jeong~huashan', '반로환동 여자 화산 제자는 경국지색 정파 옷');
+spec({ age: 90, flags: { rejuv: true }, career: 'smith' }, 'P_m2_x_rejuv', '반로환동 생업인은 전용 그림');
 spec({ age: 50, member: { fid: 'demon', rank: 10 } }, 'P_m2_x_leader_demon', '천마신교 교주');
 spec({ age: 50, sex: 'f', member: { fid: 'demon', rank: 9 } }, 'P_f2_x_leader_demon', '부교주도 교주 그림');
 spec({ age: 45, member: { fid: 'league', rank: 8 } }, 'P_m2_x_leader_league', '무림맹주');
