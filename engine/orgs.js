@@ -141,7 +141,7 @@ const KIND = {
     { t: '교두의 한 수', s: (P, c) => `대련이 끝나자 ${J(c.h.name, '이가')} 나를 불러 세웠다. "방금 그 초식, 다시 해 봐라."`,
       o: [{ t: '시키는 대로 다시 펼친다', go: function* (P, c) { bump(c.h, 6); if (ok(P, '이해', 45)) { grow(P, '정교', 0.5); P.trigger = Math.max(P.trigger || 0, 1); say(P, `${J(c.h.name, '이가')} 내 팔꿈치를 한 치 내렸다. 그것만으로 초식이 달라졌다.`, 'ok'); } else say(P, '몇 번을 다시 했지만 무엇이 틀렸는지 끝내 몰랐다. 교두는 "내일 또 와라"고 했다.', 'muted'); } },
         { t: '왜 그렇게 하는지 묻는다', h: '이해', go: function* (P, c) { bump(c.h, 3); grow(P, '이해', 0.4); say(P, `${J(c.h.name, '이가')} 한참 나를 보다가 대답 대신 땅에 발 자리 셋을 그어 주었다.`, 'ok'); } }] },
-    { t: '사형제 대련', s: (P, c) => `${c.x.n}에서 짝 대련이 붙었다. 상대는 나보다 한 해 먼저 들어온 사형이다. 진 사람이 저녁 설거지를 맡는다.`,
+    { t: '사형제 대련', noh: 1, s: (P, c) => `${c.x.n}에서 짝 대련이 붙었다. 상대는 나보다 한 해 먼저 들어온 사형이다. 진 사람이 저녁 설거지를 맡는다.`,
       o: [{ t: '정면으로 맞선다', go: function* (P, c) { const w = ok(P, null, 50, (P.realm - 1) * 10); grow(P, '반응', 0.3); if (w) { st(P, 3); say(P, '세 합 만에 사형의 목검을 쳐 냈다. 사형이 웃으며 설거지 통을 들었다.', 'ok'); } else say(P, '팔목을 맞고 목검을 놓쳤다. 저녁 설거지는 내 몫이었다.', 'muted'); } },
         { t: '사형의 버릇을 보고 맞춘다', h: '수읽기', go: function* (P, c) { grow(P, '수읽기', 0.4); if (ok(P, '수읽기', 50)) { st(P, 3); say(P, '사형은 셋째 합마다 왼발이 먼저 나왔다. 그 자리를 막았다.', 'ok'); } else say(P, '버릇을 읽기도 전에 끝났다.', 'muted'); } }] },
   ],
@@ -311,7 +311,7 @@ ORG.year = function* (P) {
   if (roll < 0.6 && P.age >= 14 && (F.income || []).length) { c.inc = pk(P, F.income); yield* incomeEvent(P, c); return; }
   const l = KIND[x.kind] || KIND.train, e = pk(P, l);
   const text = e.s(P, c), opts = e.o.filter(o => !o.need || o.need(P, c));
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: e.t, text, month: P.month, who: h, options: opts.map(o => [o.t.replace('수장', x.head), o.h || '']) };
+  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: e.t, text, month: P.month, who: e.noh ? null : h, options: opts.map(o => [o.t.replace('수장', x.head), o.h || '']) }; /* 상대가 수장이 아닌 장면(사형제 대련)은 수장을 머리에 세우지 않는다(2026-12-08 QA: 사형제 대련에 교두가 나옴) */
   say(P, text, 'bond'); say(P, `▸ ${opts[ch].t.replace('수장', x.head)}`, 'pick');
   (h.log = h.log || []).push(`${P.age}세 · ${e.t}`);
   yield* opts[ch].go(P, c);
@@ -390,7 +390,7 @@ ORG.relWord = function (P, n) {
   if (['배우자', '아버지', '어머니', '형제자매', '자식'].includes(r) && LIFE.kinWord) return LIFE.kinWord(P, n);
   if (r === '친척' && n.role) return n.role;
   /* 이야기 배역 이름(두목·왈패 등)은 나와의 사이가 아니라 그 사람의 자리다. '내게는 두목이다'로 읽히지 않게 뺀다(2026-12-08 QA: 자릿세 뜯는 흑도 두목) */
-  if (/^(두목|부두목|우두머리|왈패|건달|졸개|도적|산적|관주|장궤|노인|아이|상인|훈장|관리|포교|사또)$/.test(r)) return '';
+  if (/^(두목|부두목|우두머리|왈패|건달|졸개|도적|산적|관주|장궤|노인|아이|상인|노상인|거상|훈장|관리|포교|사또)$/.test(r)) return '';
   return r === '아는 사람' ? '' : r;
 };
 // 처음 화면에 나오는 사람이면 소개 한 줄, 3년 넘게 안 보였으면 회상 한 줄(주인공이 아는 것만)
