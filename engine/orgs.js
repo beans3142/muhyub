@@ -407,7 +407,12 @@ ORG.whoNote = function (P, n) {
     // 첫 만남 머리말은 짧은 사건 이름일 때만, 식구에게는 붙이지 않는다(2026-12-04 QA: '1428년 일류에 올랐다고 한다.」 때', 아버지 '28살 때 처음 얽혔다')
     const fam = n.family || ['아버지', '어머니', '자식', '형제자매'].some(r => (n.rels || []).includes(r));
     const first0 = String((n.log || [])[0] || '').split(' — ')[0], first = !fam && /^\d+세 · [^.!?」「]{1,30}$/.test(first0) ? first0 : null; // 결과 한 마디(' — ')는 떼고 사건 이름만
-    const ago = P.year - seen;
+    /* 마지막으로 본 해가 처음 만난 해보다 앞서면 처음 만난 해를 쓴다(2026-12-08 QA: 열여섯 살에 '16년 만에 보는 은인', 14살 때 처음 얽힘) */
+    let base = seen;
+    if (n.since != null && n.since > base) base = n.since;
+    const fa = /^(\d+)세/.exec(first0); if (fa && P.age != null) base = Math.max(base, P.year - (P.age - +fa[1]));
+    const ago = P.year - base;
+    if (ago < 3) return '';
     return `${ago}년 만에 보는 ${rel ? rel + ' ' : ''}${cop(n.name)}.${first ? ` ${first.replace(/^(\d+)세 · /, '$1살 때 「')}」 때 처음 얽혔다.` : ''}`;
   }
   return '';

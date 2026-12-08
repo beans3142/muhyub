@@ -159,8 +159,8 @@ SC.dono = function* (P, n, opts, res, p) {
   i.addAch(P, '싸움 속의 돈오');
   return true;
 };
-const aheadUs = (m, us) => us ? ahead(m).replace('내가', '우리가') : ahead(m);
-const ahead = m => m >= 1.5 ? '내가 확실히 앞선다' : m >= 0.5 ? '내가 조금 앞선다' : m > -0.5 ? '서로 쉽게 물러서지 않는다' : m > -1.5 ? '조금씩 밀린다' : '크게 밀린다';
+const aheadUs = (m, us, few) => { const t = us ? ahead(m).replace('내가', '우리가') : ahead(m); return few && m >= 0.5 ? (us ? '머릿수는 적어도 기세는 우리 쪽이다' : '혼자지만 기세는 내 쪽이다') : t; }; /* 머릿수가 적은데 '확실히 앞선다'만 쓰면 모순으로 읽힌다(2026-12-08 QA: '우리 6명, 저쪽 7명. 우리가 확실히 앞선다') */
+const ahead = m => m >= 1.5 ? '내가 확실히 앞선다' : m >= 0.5 ? '내가 조금 앞선다' : m > -0.5 ? '아직 어느 쪽으로도 기울지 않았다' : m > -1.5 ? '조금씩 밀린다' : '크게 밀린다';
 function trueP(P, n, opts) { const i = I(); return i.winP(P, LIFE.wuwei(P) * SC.myoriMul(P) * (LIFE.MAD ? LIFE.MAD.fightMul(P, opts || {}) : 1) * (LIFE.AF ? LIFE.AF.sceneMul(P, n) : 1), i.npcWuwei(n), 1, 1, Math.max(P.realm, n.realm)); } // 광기·입마 배율(engine/madness.js)도 장면의 흐름에 싣는다. 마지막 판정은 fight가 다시 곱한다
 const roll = (P, p, bonus) => (P.R() < Math.min(0.95, Math.max(0.05, p + bonus)) ? 1 : -1);
 
@@ -265,12 +265,12 @@ SC.melee = function* (P, enemy, core) {
     const s = roll(P, a0, m * 0.08); m += s;
     const lm = Math.round(mine * (s > 0 ? 0.04 + P.R() * 0.05 : 0.08 + P.R() * 0.1)), le = Math.round(theirs * (s > 0 ? 0.12 + P.R() * 0.1 : 0.03 + P.R() * 0.05));
     mine -= lm; theirs -= le; i.loseMen(P, lm);
-    i.say(P, `난전이다. ${lm && le ? `우리 쪽 ${lm}명, 저쪽 ${le}명이 쓰러졌다.` : lm ? `우리 쪽 ${lm}명이 쓰러졌다. 저쪽은 한 명도 쓰러지지 않았다.` : le ? `저쪽 ${le}명이 쓰러졌다. 우리 쪽은 아무도 쓰러지지 않았다.` : '양쪽 다 쓰러진 사람 없이 칼만 부딪친다.'} ${aheadUs(m, mine > 1)}.`, s > 0 ? 'ok' : 'ng');
+    i.say(P, `난전이다. ${lm && le ? `우리 쪽 ${lm}명, 저쪽 ${le}명이 쓰러졌다.` : lm ? `우리 쪽 ${lm}명이 쓰러졌다. 저쪽은 한 명도 쓰러지지 않았다.` : le ? `저쪽 ${le}명이 쓰러졌다. 우리 쪽은 아무도 쓰러지지 않았다.` : '양쪽 다 쓰러진 사람 없이 칼만 부딪친다.'} ${aheadUs(m, mine > 1, mine < theirs)}.`, s > 0 ? 'ok' : 'ng');
     if (P.alive && (yield* insightBeat(P, L, Math.max(0, L.realm - P.realm) + (m < 0 ? 1 : 0)))) m += 0.5;
     if (round === 1) break;
     if (m >= 1.5 && mine >= theirs * 2) { i.say(P, i.pk(P, ['기세가 이미 기울었다. 물을 것도 없이 그대로 밀어붙였다.', '저쪽 대열이 먼저 흔들렸다. 그대로 몰아쳤다.', '머릿수도 기세도 이쪽이다. 멈추지 않고 밀고 들어갔다.']), 'muted'); continue; } /* 이미 기운 싸움에서 물러설지 묻는 것은 의미 없는 갈림길이다(2026-12-03 QA) */
     const B = [['계속 싸운다', '', 'fore'], mine > 1 ? ['피해를 감수하고 물러난다', '사람은 잃겠지만 살아 나갈 것 같다', 'fore'] : ['몸을 빼 달아난다', '상처는 입겠지만 빠져나갈 것 같다', 'fore'], ['사생결단으로 앞장선다', mine > 1 ? '내가 앞서면 기세가 오를 것 같다. 다칠 수도 있을 것 같다' : '목숨을 걸면 뚫을 수도 있을 것 같다. 다칠 것 같다', 'fore'], [`적장 ${L.name}에게 칼을 겨눈다`, '', 'fore']];
-    const b = yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 남았다. ${aheadUs(m, mine > 1)}.`, who: L, options: B };
+    const b = yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 남았다. ${aheadUs(m, mine > 1, mine < theirs)}.`, who: L, options: B };
     const pb = (B[b] || B[0])[0]; i.say(P, `▸ ${pb}`, 'pick');
     if (/달아난다/.test(pb)) { i.hurtMe(P, 1, { kind: '외상', why: '포위를 뚫고 달아나다' }); i.say(P, '포위를 뚫고 몸을 뺐다. 등에 칼자국 하나를 얻었다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
     if (/물러난다/.test(pb)) { const lost = Math.round(mine * 0.15); i.loseMen(P, lost); i.say(P, lost ? `피해를 감수하고 물러났다. ${lost}명을 더 잃었다.` : '피해를 감수하고 물러났다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
