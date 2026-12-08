@@ -20,6 +20,7 @@ const T_N = 4, T_L = 8, T_B = 17, T_SS = 20;
 
 // ---------- 낱말 갈래 ----------
 const LSTEM = new Set('알 놀 만들 열 팔 울 걸 들 벌 빌 불 풀 멀 길 힘들 달 졸 떨 말 밀 끌 깔 낯설 거칠 털 흔들 어질 베풀 이끌 둥글 시들 서툴 들이밀 내밀 떠들 거들 매달 끌어들 몰아붙이'.split(' '));
+const LSTEM2 = new Set('살 머물 놀 만들 알 울 열 팔 썰'.split(' '));
 const DIRR = new Set('듣 묻 걷 깨닫 싣 붇 긷'.split(' '));
 const SIRR = new Set('낫 짓 붓 잇 젓'.split(' '));
 const HIRR = { 그렇: '그래', 이렇: '이래', 저렇: '저래', 어떻: '어때', 파랗: '파래', 하얗: '하얘', 노랗: '노래', 빨갛: '빨개', 까맣: '까매' };
@@ -119,7 +120,12 @@ function plainStem(a) {
   for (const [re, to] of D) if (re.test(st)) { st = st.replace(re, to); return Object.assign({}, a, { stem: st }); }
   if (/(모|마)(시겠|셨|시)$/.test(st)) return a; // 모시다·마시다의 '시'는 높임이 아니다
   if (/셨$/.test(st)) { const b = st.slice(0, -1) + '시', base = b.replace(/으?시$/, ''); if (base) return Object.assign({}, a, { stem: setT(inf(base), T_SS) }); }
-  if (/(으)?시겠$/.test(st)) return Object.assign({}, a, { stem: st.replace(/(으)?시겠$/, '겠') });
+  if (/(으)?시겠$/.test(st)) { let b = st.replace(/(으)?시겠$/, ''); const bl = b && isH(lastCh(b)) && Tof(b) === 0 ? setT(b, T_L) : null; if (bl && LSTEM2.has(bl)) b = bl; return Object.assign({}, a, { stem: b + '겠' }); } /* 아시겠 → 알겠 */
+  /* 높임 '-시-'만 남은 줄기(머무시·가시·앉으시)는 반말·하게에서 뗀다. ㄹ 줄기는 ㄹ을 되살린다(2026-12-08 QA: '혹시 이 근처에 머무셔?') */
+  if (/시$/.test(st) && !/(^|모|마|부|가르|시)시$/.test(st) && st.length >= 2) {
+    let b = st.replace(/으시$/, '').replace(/시$/, '');
+    if (b && isH(lastCh(b))) { const bl = Tof(b) === 0 ? setT(b, T_L) : null; if (bl && LSTEM2.has(bl)) b = bl === '머물' ? '머무르' : bl; return Object.assign({}, a, { stem: b }); }
+  }
   return a;
 }
 // ---------- 어미 짓기 ----------

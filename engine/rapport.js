@@ -309,7 +309,11 @@ reg('sib_spar', 1.2, P => sectLife(P) && P.age >= 11 ? sibs(P).filter(n => cool(
 // 사부에게 가르침을 청한다(초식 교정 → 성취, 숨은 수는 여러 해에 걸쳐 조금씩)
 reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P, T, 'master', 1) ? [T] : []; }, function* (P, T) {
   const i = I(), m = i.mainArt(P), op = opener(P, T), away = P.member && T.fid != null && T.fid !== P.member.fid;
-  const text = `${away ? `옛 스승 ${J(T.name, '을를')} 찾아갔다. ` : `저녁 무렵 사부 ${T.name}의 처소에 불이 켜져 있었다. `}${op || (m ? `「${m.def.n}」의 한 대목이 몇 달째 막혀 있다.` : '물을 것이 쌓여 있다.')}`;
+  /* 해마다 같은 두 문장이 되풀이되지 않게 찾아간 횟수로 장면을 바꾼다(2026-12-08 QA: 「사부의 처소」가 세 해 내리 같은 글) */
+  const vn = T.rpVisit = (T.rpVisit || 0) + 1, back = T.rpBack === P.year - 1;
+  const head = away ? `옛 스승 ${J(T.name, '을를')} 찾아갔다. ` : [`저녁 무렵 사부 ${T.name}의 처소에 불이 켜져 있었다. `, `사부 ${J(T.name, '이가')} 마당에서 혼자 검을 닦고 있었다. `, `새벽 수련이 끝나고 사부 ${J(T.name, '이가')} 나를 따로 불러 세웠다. `, `비 오는 날, 사부 ${T.name}의 방에 찻물 끓는 소리가 났다. `][(vn - 1) % 4];
+  const ask0 = m ? [`「${m.def.n}」의 한 대목이 몇 달째 막혀 있다.`, `「${m.def.n}」${(c => c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '을' : '를')(m.def.n.charCodeAt(m.def.n.length - 1))} 펼칠 때마다 같은 자리에서 손이 멈춘다.`, `「${m.def.n}」이 손에는 붙었는데 왜 그렇게 하는지는 아직 모른다.`, `「${m.def.n}」의 다음 마디가 보일 듯 말 듯 하다.`][(vn - 1) % 4] : '물을 것이 쌓여 있다.';
+  const text = `${head}${back ? '지난해에는 문 앞에서 돌아섰다. ' : ''}${op || ask0}`;
   const secretOk = (P, T) => (T.bond || 0) >= 50 && (T.realm || 0) >= P.realm && (T.rpSecret || 0) < 3 && !away;
   yield* scene(P, away ? '옛 스승을 찾아서' : '사부의 처소', text, T, [
     { t: m ? `「${m.def.n}」의 막힌 대목을 묻는다` : '기초부터 다시 묻는다', h: '성취가 오른다', w: 1.3, go: function* (P, T) {
@@ -328,7 +332,7 @@ reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P
         yield* fx(P, ['bond+4'], T);
       } else { say(P, `${J(T.name, '이가')} 고개를 저었다. "아직 네 손이 그걸 담지 못한다. 내년에 다시 오너라."`, 'muted'); } } },
     { t: '사부의 젊은 날 이야기를 청한다', w: 0.7, go: function* (P, T) { know(T); say(P, `${J(T.name, '이가')} 찻잔을 굴리며 ${pk(P, ['처음 칼을 잡던 날', '자기 사부에게 크게 혼났던 날', '강호에서 처음 사람을 베던 날', '목숨을 빚진 벗 이야기'])}을 꺼냈다. 처음 듣는 이야기였다. 등잔이 두 번 꺼졌다.`, 'bond'); RP.note(P, T, 'confide', { me: false }); yield* fx(P, ['bond+5'], T); } },
-    { t: '이번에는 혼자 풀어 보겠다며 물러난다', w: 0.3, go: function* (P, T) { say(P, '문 앞까지 갔다가 돌아섰다. 막힌 데는 혼자 부딪쳐 보기로 했다.', 'muted'); if (ok(P, '이해', 55)) say(P, '보름 뒤 그 대목이 저절로 풀렸다.', 'ok'); } },
+    { t: '이번에는 혼자 풀어 보겠다며 물러난다', w: 0.3, go: function* (P, T) { T.rpBack = P.year; say(P, '문 앞까지 갔다가 돌아섰다. 막힌 데는 혼자 부딪쳐 보기로 했다.', 'muted'); if (ok(P, '이해', 55)) say(P, '보름 뒤 그 대목이 저절로 풀렸다.', 'ok'); } },
   ]);
 });
 // 사숙의 심부름
