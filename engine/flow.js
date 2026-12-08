@@ -105,14 +105,20 @@ function* crossroad(P, x, v) {
 }
 // ---------- 3. 갈림목 효과 ----------
 const LADS_OK = ['sect', 'clan', 'bandit', 'demon', 'info', 'assassin', 'beggar', 'escort', 'guard', 'shadow'];
-function seek(P, side) {
+// 2026-12-08 아무 데나 고르지 않는다: 가려는 쪽에 아는 사람(정인·벗·옛 동문…)이 있으면 그 사람이 있는 곳으로, 그 사람의 소개로 간다. 없으면 가까운 곳의 문을 직접 두드린다
+function seek(P, side, prefer) {
   if (P.force) return; // 내 세력을 이끄는 사람은 남의 문하에 객으로 들지 않는다
   const { facDef, say, check, hasTrait, join, guestRealm, ladderOf, pk } = I();
   const me = G.PLACES2[P.place];
   const pool = G.FACTIONS.filter(f => LIFE.facDef && G.PLACES2[f.at] && (side === '표국' ? f.lad === 'escort' : f.t === side && LADS_OK.includes(f.lad) && f.lad !== 'escort') && !(P.member && P.member.fid === f.id) && (!P.world || (P.world.F[f.id] && P.world.F[f.id].alive)) && (!f.from || f.from[0] <= P.year) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex));
   if (!pool.length) { say(P, '문을 열어 줄 곳이 마땅치 않았다.', 'muted', P.month); return; }
   const near = pool.map(f => [f, me ? Math.hypot(G.PLACES2[f.at].x - me.x, G.PLACES2[f.at].y - me.y) : 0]).sort((a, b) => a[1] - b[1]).slice(0, 4);
-  const f = pk(P, near)[0];
+  const knows = f => (P.bonds || []).filter(b => b.alive !== false && !b.apart && (b.fid === f.id || b.org === f.n) && !(b.rels || []).some(r => ['원수', '맞수'].includes(r))).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0];
+  const viaPrefer = prefer && prefer.fid && pool.find(f => f.id === prefer.fid);
+  const linked = viaPrefer ? [viaPrefer, prefer] : (() => { for (const f of pool) { const k = knows(f); if (k) return [f, k]; } return null; })();
+  const f = linked ? linked[0] : pk(P, near)[0], via = linked ? linked[1] : null;
+  if (via) say(P, `${I().J(via.name, '이가')} 있는 ${I().J(f.n, '으로')} 갔다. ${via.name}의 말 한마디에 문이 열렸다.`, 'path', P.month);
+  else say(P, `아는 얼굴 하나 없는 ${f.n}의 문 앞에 섰다.`, 'path', P.month);
   // 정파는 낙인·악명을 본다
   if (side === '정' && (hasTrait(P, '낙인') || outlaw(P) || P.infamy > P.fame) && !check(P, '풍모', 60).ok) { say(P, `${f.n}의 산문은 열리지 않았다. 지난 일이 먼저 와 있었다.`, 'ng', P.month); return; }
   const guest = ['sect', 'clan'].includes(f.lad) && P.realm >= guestRealm(f);
@@ -129,7 +135,7 @@ F.fx = function (P, e, npc, t) {
   const In = I(); let m;
   if ((m = e.match(/^plan:(.+)$/))) { P.plan = m[1]; return true; }
   if ((m = e.match(/^roam:(\d+)$/))) { P.flags.roamUntil = P.year + +m[1]; return true; }
-  if (e === 'leave') { const mm = P.member; if (mm) { const f = In.facDef(mm.fid); In.say(P, `${In.J(f.n, '을를')} 떠났다.`, 'path'); P.member = null; P.flags.ronin = true; } return true; }
+  if (e === 'leave') { const mm = P.member; if (mm) { const f = In.facDef(mm.fid); const bound = !['속가', '고용', '객경'].includes(mm.kind) && ['sect', 'clan', 'demon', 'league', 'shadow', 'assassin'].includes(f.lad); /* 2026-12-08 매인 몸이 사문을 버리면 배신자로 남는다(join의 등짐과 같게) */ if (bound) { P.flags.apostate = { fid: f.id, y: P.year }; In.repAdd(P, f.id, -60); In.say(P, `${In.J(f.n, '을를')} 등졌다. 사문의 옷을 벗어 산문 앞에 개어 두고 내려왔다. 이제 ${f.n}에서는 나를 배신자라 부른다.`, 'ng'); } else In.say(P, `${In.J(f.n, '을를')} 떠났다.`, 'path'); P.member = null; P.flags.ronin = true; } return true; }
   if ((m = e.match(/^seek:(.+)$/))) { seek(P, m[1]); return true; }
   if (e === 'career:home') { if (!P.career) { const h = P.flags.homeCareer && (G.CAREERS || []).find(c => c.id === P.flags.homeCareer); if (h) In.setCareer(P, h.id, '가업을 이어 '); else { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } } return true; }
   if (e === 'career:auto') { if (!P.career) { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } return true; }
@@ -138,7 +144,7 @@ F.fx = function (P, e, npc, t) {
   if ((m = e.match(/^infamy-(\d+)%$/))) { const k = 1 - +m[1] / 100; P.infamy *= k; P.infamyMax *= k; return true; }
   if (e === 'pupil') { const n = In.makeNpc(P, '제자', [-9, -9], { band: [0, 0], martial: false }); In.fleshOut(P, n); n.age = 10 + Math.floor(P.R() * 6); In.meet(P, n, '제자'); In.relHook(P, n, '제자'); n.bond = 20; In.say(P, `${I().J(n.name, '을를')} 제자로 들였다.`, 'bond'); return true; }
   if ((m = e.match(/^spouseBond([+-])(\d+)$/))) { const n = lover(P); if (n) n.bond += (m[1] === '-' ? -1 : 1) * +m[2]; return true; }
-  if (e === 'loverGo') { const nt = st(P).loverT; seek(P, nt === '정' ? '정' : nt === '마' ? '마' : '사'); const n = lover(P); if (n) n.bond += 20; return true; }
+  if (e === 'loverGo') { const nt = st(P).loverT, lv = lover(P); seek(P, nt === '정' ? '정' : nt === '마' ? '마' : '사', lv); const n = lover(P); if (n) n.bond += 20; return true; }
   if (e === 'loverLeave') { const n = lover(P); if (n) { n.rels = n.rels.filter(r => r !== '정인' && r !== '배우자').concat('아는 사람'); n.bond -= 30; if (P.spouse === n) P.spouse = null; } return true; }
   if (e === 'maimHeal') { const s = st(P), nm = s.maimName || [...maimNames()].find(x => P.traits.some(t => t.n === x)); if (nm && P.traits.some(t => t.n === nm)) { if (LIFE.MK) LIFE.MK.adapt(P, nm, `세 해를 버틴 끝에 「${nm}」의 몸으로 싸우는 법을 익혔다. 다친 자리가 더는 발목을 잡지 않는다.`); else In.loseTrait(P, nm, '세 해를 버틴 끝에 다친 자리가 더는 발목을 잡지 않았다.'); } return true; }
   return false;

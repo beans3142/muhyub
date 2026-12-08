@@ -1263,6 +1263,36 @@ LIFE.discName = discName;
 function rankName(P) { const m = P.member; if (!m) return null; const f = facDef(m.fid); if (m.instHead && LIFE.ORG) { const x = LIFE.ORG.insts(f).find(y => y.id === m.instHead); if (x) return `${x.n} ${x.head}`; } // 26단계: 기관을 맡으면 그 기관의 수장으로 불린다
  const lad = ladderOf(f); if (m.kind === '속가' || m.disc === '속가제자') return '속가제자'; if (m.kind === '객경') return '객경'; const r = f.lad === 'sect' && m.rank < 4 ? GEN_NAME[genOf(m)] : lad[m.rank]; return f.lad === 'clan' && m.rank === 0 ? (m.kind === '직계' ? '직계' : m.kind === '고용' ? '외성 무사' : '방계') : r; }
 LIFE.rankName = rankName;
+// 사파(산채·뒷골목)가 사람을 들이는 까닭(2026-12-08). 그 세력에 아는 사람이 있으면 그가 다리를 놓고, 없으면 악명이나 근래 칼을 쓴 일로 그쪽이 먼저 눈여겨본다.
+// 같은 세력의 말은 거절하거나 그르치면 세 해 동안 다시 오지 않는다
+function recruitLink(P, f) {
+  if ((P.flags.recruitNo || {})[f.id] > P.year - 3) return null;
+  const n = (P.bonds || []).find(b => b.alive !== false && (b.fid === f.id || b.org === f.n) && !(b.rels || []).some(r => ['원수', '맞수', '스승'].includes(r)));
+  if (n) return { f, n, kind: 'bond', why: `${J(n.name, '이가')} ${f.n}에 있다` };
+  if (stageOf(P.infamy || 0) >= 1) return { f, kind: 'infamy', why: '이름이 뒷골목에 돌았다' };
+  if (P.fightY >= P.year - 1 && P.realm >= 1 && (P.deeds.승 || 0) + (P.deeds.싸움 || 0) >= 1) return { f, kind: 'seen', why: '근래 칼 쓰는 것을 누가 보았다' };
+  return null;
+}
+function* recruitGo(P, x) {
+  const f = x.f, bandit = f.lad === 'bandit';
+  let n = x.n;
+  if (!n) { n = makeNpc(P, bandit ? `${f.n}의 소두목` : `${f.n}의 거간`, [0, 1]); n.org = f.n; n.fid = f.id; }
+  const lead = x.kind === 'bond' ? `${J(n.name, '이가')} 술잔을 내려놓고 목소리를 낮췄다.`
+    : x.kind === 'infamy' ? `낯선 사내가 맞은편에 앉았다. ${f.n} 사람이라 했다. 내 이름을 먼저 꺼낸 것은 그쪽이었다.`
+    : `낯선 사내가 맞은편에 앉았다. ${f.n} 사람이라 했다. 요전에 내가 칼 쓰는 것을 보았다고 했다.`;
+  const offer = bandit ? (x.kind === 'bond' ? '"우리 채에 머릿수가 모자라. 네 몫은 내가 챙겨 주마. 대신 첫 일은 네 손으로 해야 한다."' : '"채주께서 쓸 만한 칼을 찾으시오. 첫 일을 해내면 몫을 나눠 드리리다."')
+    : (x.kind === 'bond' ? '"우리 쪽 일 해 볼 생각 없어? 빚 받아 오는 일 하나만 깔끔하게 하면 위에 말해 줄게."' : '"우리 쪽에 사람 하나가 비었소. 맡긴 일 하나만 해내면 자리를 드리리다."');
+  const water = bandit && /수적|수로|수채|십팔채|해사|해적/.test(f.n + ' ' + (f.desc || '') + ' ' + (f.kind || ''));
+  const job = water ? '나루에서 짐배 하나를 세운다' : bandit ? '길목에서 짐수레 하나를 세운다' : '노름빚을 받아 온다';
+  const c = yield { ask: `${f.n}에서 온 말`, text: `${lead} ${offer}`, who: n, npc: n, options: [[`첫 일을 받는다 (${job})`, bandit ? '근력·담력. 사파에 발을 들인다' : '지략. 사파에 발을 들인다'], ['거절한다', x.kind === 'bond' ? `${n.name}의 낯이 굳을 것 같다` : '']] };
+  if (x.kind !== 'bond') meet(P, n, '아는 사람');
+  (P.flags.recruitNo = P.flags.recruitNo || {});
+  if (c !== 0) { P.flags.recruitNo[f.id] = P.year; if (x.kind === 'bond') n.bond = (n.bond || 0) - 5; say(P, x.kind === 'bond' ? `${J(n.name, '은는')} 어깨를 으쓱하고 잔을 비웠다. "싫으면 말고."` : '사내는 더 조르지 않고 일어섰다. "마음이 바뀌면 나루터 주막으로 오시오."', 'muted'); return; }
+  const ok = check(P, bandit ? '근력' : '지략', 45, P.real / 60).ok;
+  if (!ok) { P.flags.recruitNo[f.id] = P.year; say(P, water ? '뱃사공이 삿대를 휘두르며 버텼다. 짐배는 물살을 타고 빠져나갔다. 돌아오니 아무도 말을 걸지 않았다.' : bandit ? '짐수레꾼이 낫을 휘두르며 버텼다. 수레는 길을 빠져나갔다. 돌아오니 아무도 말을 걸지 않았다.' : '빚쟁이는 문을 걸어 잠그고 나오지 않았다. 빈손으로 돌아오자 거간이 혀를 찼다. "다음에 봅시다."', 'ng'); return; }
+  say(P, water ? '사공은 짐을 두고 물로 뛰어들었다. 소금 섬을 싣고 수채로 돌아갔다.' : bandit ? '수레꾼은 짐을 두고 달아났다. 비단 두 필을 지고 산채로 돌아갔다.' : '사흘을 문 앞에 지켜 앉았다. 빚쟁이가 결국 은자를 내놓았다.', 'ok');
+  join(P, f.id, `${n.name}의 말대로 첫 일을 해내고 `, 0, null, '고용'); P.align = clamp(P.align - 10, -100, 100);
+}
 function join(P, fid, how, rank = 0, disc, kind) {
   const f = facDef(fid); if (!f) return;
   // 24단계: 사문과 은원. 매인 몸(정식 제자·직계·방계·교도)은 파문당하지 않고서는 다른 데로 가지 않는다. 등지기로 한 경우(P._betray)만 떠나고, 배신자 낙인과 추격이 따른다
@@ -2094,6 +2124,8 @@ function proposalBuild(P) {
   const feltQi = effQi(P) * (P.flags.hidden ? 0.15 : 1), otherQi = REQQI[n.realm] * n.qiK;
   const standing0 = apparent > n.realm || (apparent === n.realm && feltQi > otherQi * 1.6) ? 'senior' : apparent < n.realm || (apparent === n.realm && feltQi * 1.6 < otherQi) ? 'junior' : 'peer';
   if (motive === 'recruit' && P.member && P.member.fid === f.id) motive = 'work';
+  // 2026-12-08 매인 몸(정식 제자·직계 등)을 처음 보는 사람의 말 한마디에 사문을 등지게 하지 않는다. 그런 일은 오래 얽힌 인연(foresee 영입의 첫 수, 사연)에서만
+  if (motive === 'recruit' && P.member && !['속가', '고용', '객경'].includes(P.member.kind)) motive = hostile ? 'probe' : 'work';
   // 22단계: 세력을 이끄는 사람에게는 영입·일손 제안이 아니라 손을 잡자는 말이 온다(아래 standing으로 예우)
   if (isHead(P) && ['recruit', 'capture'].includes(motive)) motive = hostile ? 'probe' : 'protect';
   // 14단계 2-1: 내 편이 아닌 세력은 영입하지 않는다. 객경 예우는 세력 위상의 문턱을 넘어야, 말단 입문은 서른까지
@@ -6434,7 +6466,11 @@ function recruitOffers(P) {
   // 문파의 눈: 소속 없는 재목에게 문파가 먼저 손을 내민다
   if (!mem && age >= 8 && age <= 25 && aptRung(P.apt.근골) + aptRung(P.apt.오성) >= 2.35 && P.R() < 0.12) {
     const l = nearFactions(P, f => ['sect', 'clan'].includes(f.lad) && f.id !== P.flags.leftSect && sideOk(P, f) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex) && (f.prestige || 0) <= 2 + (aptRung(P.apt.근골) + aptRung(P.apt.오성) >= 3.4 ? 1 : 0), 300);
-    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n}에서 사람이 왔다`, hint: '재목을 알아보고 시험 없이 들이겠다 한다', go: function* () { addAch(P, '문파가 먼저 찾아오다'); join(P, f.id, '먼저 찾아온 손을 잡고 ', 0, f.lad === 'sect' ? '입문제자' : null, f.lad === 'sect' ? '정식' : undefined); } }); } /* 세가는 피가 다르면 외성 무사로(join 기본값) */
+    // 2026-12-08 사용자: 인연도 까닭도 없이 소속이 딸깍 바뀐다. 문파가 먼저 찾아오려면 내 재목을 알아볼 길이 있어야 한다:
+    // 그 문파에 아는 사람이 있어 말을 넣었거나, 근래 남 앞에서 솜씨를 보였거나(shownY), 이름이 조금이라도 났거나
+    const scout = f => { const kin = (P.bonds || []).find(b => b.alive !== false && (b.fid === f.id || b.org === f.n) && !(b.rels || []).includes('원수')); if (kin) return `${J(kin.name, '이가')} 말을 넣어`; if (P.flags.shownY >= P.year - 1) return `${J(P.flags.shownWhat || '지난번 비무', '을를')} 본 사람이 있어`; if (stageOf(P.fame) >= 1) return '소문을 듣고'; return null; };
+    const ls = l.map(f => [f, scout(f)]).filter(x => x[1]);
+    if (ls.length) { const [f, why] = pk(P, ls); out.push({ n: `${f.n}에서 사람이 왔다`, hint: `${why} 찾아왔다. 재목을 알아보고 시험 없이 들이겠다 한다`, go: function* () { addAch(P, '문파가 먼저 찾아오다'); say(P, `${f.n}의 사람이 ${why} 찾아왔다. 손목과 어깨를 짚어 보더니 고개를 끄덕였다.`, 'act', P.month); join(P, f.id, '그 손을 잡고 ', 0, f.lad === 'sect' ? '입문제자' : null, f.lad === 'sect' ? '정식' : undefined); } }); } /* 세가는 피가 다르면 외성 무사로(join 기본값) */
   }
   if (!mem && age >= 7 && age <= 15) {
     if (P.month <= 4) { const l = nearFactions(P, f => f.lad === 'sect' && f.id !== P.flags.leftSect && (f.prestige || 0) <= 2 && f.entry && (f.entry.via || []).includes('산문 시험') && (!f.entry.sex || f.entry.sex === P.sex));
@@ -6456,7 +6492,10 @@ function recruitOffers(P) {
   if (!mem && age >= 16 && age <= 35 && P.career !== 'military' && !(P.career && P.rung >= 1 && P.era.dz.war < 0.3) && (P.era.dz.war >= 0.3 || P.era.dz.bandit >= 0.5 || P.R() < 0.08)) out.push({ n: '관부의 모병', hint: P.era.dz.war >= 0.3 ? '전란에 관부가 장정을 모은다. 군졸이 된다' : P.era.dz.bandit >= 0.5 ? '도적 떼를 칠 군졸을 모은다' : '관아 앞에 모병 방이 붙었다. 군졸이 된다', go: function* () { setCareer(P, 'military', '모병에 응해 '); } });
   if (!mem && P.align <= 10 && age >= 14 && age <= 40) {
     const l = nearFactions(P, f => f.t === '사' && ['bandit', 'info'].includes(f.lad) && sideOk(P, f));
-    if (l.length) { const f = pk(P, l); out.push({ n: `${f.n}의 영입`, hint: '뒷골목의 일', go: function* () { join(P, f.id, '연줄을 타고 ', 0, null, '고용'); P.align = clamp(P.align - 10, -100, 100); } }); }
+    // 2026-12-08 사용자: 인연도 없는데 딸깍 한 번에 산채·뒷골목에 들었다(40생 측정에서 들어간 일의 3/4). 이제 다리를 놓을 사람(그 세력에 있는 아는 사람)이나
+    // 그쪽이 먼저 눈여겨볼 까닭(악명, 그 근방에서 칼을 쓴 일)이 있어야 말이 오고, 들어가려면 첫 일을 해내야 한다(recruitLink·recruitGo)
+    const rl = l.map(f => recruitLink(P, f)).filter(Boolean);
+    if (rl.length && P.R() < 0.35) { const x = pk(P, rl); out.push({ n: `${x.f.n}에서 온 말`, hint: x.why, go: function* () { yield* recruitGo(P, x); } }); }
   }
   // 용병: 삼류 이상, 전란이 짙을 때, 3년에 한 번만 나온다
   if (P.realm >= 1 && !(P.flags.mercY > P.year - 3) && age >= 16 && age <= 55 && (P.era.dz.war >= 0.3 || P.era.label === '정마대전의 한가운데' || P.era.label === '문파들이 다투는 어지러운 시기')) {
