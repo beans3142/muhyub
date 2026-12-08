@@ -2967,6 +2967,153 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "D14_n4": {
+  "age": 46,
+  "sex": "m",
+  "cls": "steward",
+  "mood": "calm"
+ },
+ "D14_n5": {
+  "age": 52,
+  "sex": "m",
+  "cls": "steward",
+  "mood": "sly"
+ },
+ "D14_n6": {
+  "age": 41,
+  "sex": "m",
+  "cls": "steward"
+ },
+ "C11m_n2": {
+  "age": 68,
+  "sex": "m",
+  "cls": "demon",
+  "elder": true
+ },
+ "C11m_n3": {
+  "age": 63,
+  "sex": "m",
+  "cls": "demon",
+  "elder": true
+ },
+ "C05_n3": {
+  "age": 70,
+  "sex": "m",
+  "cls": "clan",
+  "elder": true
+ },
+ "B07_n3": {
+  "age": 66,
+  "sex": "m",
+  "cls": "herb",
+  "mood": "warm"
+ },
+ "E05_n2": {
+  "age": 47,
+  "sex": "m",
+  "cls": "shady",
+  "elder": true,
+  "mood": "sly"
+ },
+ "B09_n3": {
+  "age": 66,
+  "sex": "m",
+  "cls": "smith",
+  "mood": "warm"
+ },
+ "D12_n3": {
+  "age": 62,
+  "sex": "m",
+  "cls": "shady",
+  "mood": "sly"
+ },
+ "A22_n1": {
+  "age": 44,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A24_n1": {
+  "age": 48,
+  "sex": "f",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "warm"
+ },
+ "E06_n1": {
+  "age": 45,
+  "sex": "m",
+  "cls": "gov",
+  "mood": "cold"
+ },
+ "B32_n1": {
+  "age": 46,
+  "sex": "f",
+  "cls": "mart",
+  "mood": "calm"
+ },
+ "C08f_n1": {
+  "age": 50,
+  "sex": "f",
+  "cls": "mart"
+ },
+ "C28_n1": {
+  "age": 14,
+  "sex": "m",
+  "cls": "escort",
+  "mood": "warm"
+ },
+ "B13_n3": {
+  "age": 50,
+  "sex": "m",
+  "cls": "inn",
+  "mood": "warm"
+ },
+ "E02_n2": {
+  "age": 63,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "porter"
+ },
+ "E01_n2": {
+  "age": 66,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "village",
+  "mood": "warm"
+ },
+ "B24_n2": {
+  "age": 64,
+  "sex": "m",
+  "cls": "gov"
+ },
+ "B22_n3": {
+  "age": 23,
+  "sex": "m",
+  "cls": "scholar",
+  "mood": "warm"
+ },
+ "E03_n2": {
+  "age": 47,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "village",
+  "mood": "warm"
+ },
+ "B14_n1": {
+  "age": 45,
+  "sex": "f",
+  "cls": "inn",
+  "mood": "proud"
+ },
+ "C05f_n1": {
+  "age": 66,
+  "sex": "f",
+  "cls": "clan",
+  "elder": true,
+  "mood": "warm"
+ },
  "D03_n1": {
   "age": 62,
   "sex": "m",
