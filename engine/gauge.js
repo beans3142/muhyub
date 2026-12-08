@@ -117,8 +117,9 @@ GA.og = function (P) {
   if (I().hasTrait(P, '금강불괴')) s = Math.max(s, 270);
   return s;
 };
-GA.body = P => GA.og(P) * GA.guard(P).inf; // 내력을 실은 몸
-GA.axis3 = P => { const g = GA.guard(P), st = ogStep(GA.og(P) * g.inf); return { k: '외공', v: st.w, s: '', tip: `${st.say}.${g.inf > 1.01 ? ' 몸에 내력을 실어 더 단단하다.' : ''}` }; };
+GA.body = P => GA.og(P) * GA.guard(P).inf; // 실제로 막을 때의 몸(외공 × 실은 내력)
+// 외공 단계는 몸만으로 매긴다(2026-12-08 사용자). 내력은 실제로 막을 때(onHit·soften)만 더한다
+GA.axis3 = P => { const g = GA.guard(P), st = ogStep(GA.og(P)); return { k: '외공', v: st.w, s: '', tip: `${st.say}.${g.inf > 1.01 ? ' 싸울 때는 몸에 내력을 실어 이보다 단단하다.' : ''}` }; };
 
 // ---------- 주력 무공 ----------
 // 실전 숙련(a.prof, engine/artgate.js): 싸움과 수련으로 몸에 붙은 정도. 숙련이 얕은 무공은 제 위력의 일부만 낸다
@@ -215,7 +216,7 @@ GA.onHit = function (P, n, bout, ans) {
     bout.ogSeen = 1;
     if (stopped) { n.guardKnown = 1; i.say(P, i.pk(P, QI_BLOCK[g.lv >= 5 ? 'gang' : 'wrap']), 'ng'); }
     else {
-      const hard = ogStep(body).i >= HARD, qiBody = g.inf > 1.2;
+      const hard = ogStep(og).i >= HARD, qiBody = g.inf > 1.2;
       if (gap > 25) { n.ogKnown = 1; n.ogBounce = hard; i.say(P, (g.v > 0 ? (g.lv >= 5 ? '강기의 막을 찢고 들어갔다. 그런데 ' : '둘러 둔 내력을 뚫고 들어갔다. 그런데 ') : '') + (hard ? i.pk(P, BOUNCE[blade ? 'blade' : 'fist']) : blade ? '생각만큼 깊이 들어가지 않았다. 몸이 단단하다.' : '상대가 버텼다. 생각보다 단단한 몸이다.') + (qiBody ? ' 몸에 내력이 실려 있다.' : ''), hard ? 'ng' : 'muted'); }
       else if (hard) { n.ogKnown = 1; i.say(P, inner ? '단단한 살갗 위로 친 수였지만, 실린 내력이 살을 지나 속으로 파고들었다.' : `${g.v > 0 ? '두른 기를 뚫고, ' : ''}단단한 몸이었지만 ${blade ? '날이' : '힘이'} 먹혀 들었다.`, 'ok'); }
     }
