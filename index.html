@@ -551,6 +551,48 @@ body{background:var(--bg);color:var(--ink)}
 .feed .dq{font-size:1em;margin:.3em 0}
 /* 넓은 화면에서 한 줄이 80자를 넘으면 읽기 어렵다: 대화창은 900px까지, 가운데(한 줄 50자 안팎) */
 @media (min-width:960px) and (min-height:501px){#decision.scene-decision{max-width:900px;align-self:center;margin-left:auto;margin-right:auto}}
+
+/* ===== 2026-12-09 사용자: 모바일 가챠 게임(블루 아카이브·리버스 1999)식 전개. 밑에 화면 폭 전체 어두운 띠, 한 번에 한 마디, 이름은 크게.
+   선택지는 화면 가운데 흰 띠(괄호 속마음 + 내 대답). 옛 종이 상자 꾸밈은 끈다 ===== */
+#decision.scene-decision{background:linear-gradient(180deg,#0000 0,#0c0a08b8 34px,#0c0a08e6 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
+  margin:0 -24px -24px!important;width:calc(100% + 48px)!important;max-width:none!important;align-self:stretch!important;max-height:none!important;min-height:min(250px,34%)!important;overflow:visible!important;padding:46px max(5%,calc(50% - 540px)) 22px!important;color:#f4efe6}
+.stage.has-bg #decision.scene-decision{background:linear-gradient(180deg,#0000 0,#0c0a08b8 34px,#0c0a08e6 100%)!important;backdrop-filter:none!important}
+#decision.scene-decision::before,#decision.scene-decision::after{display:none!important}
+#decision.scene-decision .top,#decision.scene-decision .top.noface{padding:0!important}
+#decision.scene-decision .resb{padding:0!important}
+#decision.scene-decision .ask .k,#decision.scene-decision .resb .k{background:none!important;color:#d9b45a!important;padding:0!important;font:700 12.5px/1.4 "Noto Sans KR",sans-serif!important;letter-spacing:.1em}
+#decision.scene-decision .ask .who{color:#cfc4b2!important;font:500 12.5px/1.5 "Noto Sans KR",sans-serif!important;margin-top:2px!important}
+#decision.scene-decision .whonote,#decision.scene-decision .gap,#decision.scene-decision .lead{color:#cfc4b2!important}
+#decision.scene-decision .q.page,#decision.scene-decision .rlines,#decision.scene-decision .rlines p{color:#f4efe6!important;font:500 20px/1.7 "Gowun Batang",serif!important;margin-top:8px!important}
+#decision.scene-decision .dq,#decision.scene-decision .dq .dqt{color:#fff!important;font-weight:500}
+#decision.scene-decision .dq .spk,#decision.scene-decision .dq.cue .spk{display:none!important}
+#decision.scene-decision .vn-name{display:block!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 0 8px!important;margin:6px 0 10px!important;border-bottom:1px solid #ffffff3d;font:700 25px/1.2 "Noto Sans KR",sans-serif!important;letter-spacing:.02em!important;color:#fff!important}
+#decision.scene-decision .vn-name.me{color:#f2d27a!important}
+#decision.scene-decision .vn-dir{color:#d7cdbd!important;font-size:.85em!important}
+#decision.scene-decision .vn-tone{color:#bfb3a0!important}
+#decision.scene-decision .sense{background:none!important;border:0!important;padding:0!important;margin:8px 0 0!important;color:#c3d3e4!important;font:400 19px/1.7 "Gowun Batang",serif!important}
+#decision.scene-decision .sense::before{content:"("}#decision.scene-decision .sense::after{content:")"}
+#decision.scene-decision .pickl{color:#f2d27a!important;font:600 14px/1.5 "Noto Sans KR",sans-serif!important;margin-bottom:2px}
+#decision.scene-decision .tale{color:#f2d27a!important;font:700 15px/1.6 "Noto Sans KR",sans-serif!important}
+#decision.scene-decision .tale .b{color:#f0a08f!important}
+#decision.scene-decision .pgnext{border:0!important;color:#cfc4b2!important;margin-top:6px}
+#decision.scene-decision .pgnext .dots i{background:#ffffff40!important}#decision.scene-decision .pgnext .dots i.on{background:#f2d27a!important}
+#decision.scene-decision #contBtn{background:none!important;border:1px solid #ffffff55!important;color:#fff!important;border-radius:4px;margin-top:12px}
+#decision.scene-decision .opts{position:absolute!important;left:50%!important;bottom:calc(100% + 3vh)!important;transform:translateX(-50%);width:min(760px,92%)!important;display:flex!important;flex-direction:column!important;gap:10px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;z-index:6}
+#decision.scene-decision .opts button{display:block!important;text-align:center!important;min-height:0!important;padding:13px 22px!important;background:#fffffff2!important;border:0!important;border-radius:4px!important;box-shadow:0 4px 18px #0007;font:700 17.5px/1.5 "Gowun Batang",serif!important;color:#1c2633!important}
+#decision.scene-decision .opts button kbd{display:none}
+#decision.scene-decision .opts button i.th{font-style:normal;font-weight:400;font-size:.88em;color:#66768a}
+#decision.scene-decision .opts button:hover{background:#fff!important;color:#0f1a26!important;transform:translateX(0) scale(1.015)}
+#decision.scene-decision .moreCue{display:none!important}
+#decision.scene-decision .q.page b,#decision.scene-decision .rlines b,#decision.scene-decision .sense b{color:#ffe2a0!important;background:none!important}#decision.scene-decision .rlines .ok,#decision.scene-decision .rlines .ng,#decision.scene-decision .rlines .big{color:#f4efe6!important}
+.stage:has(#decision.scene-decision) #sceneArt figcaption{display:none!important}
+@media(max-width:1100px) and (min-width:701px){#decision.scene-decision{margin:0 -14px -14px!important;width:calc(100% + 28px)!important}}
+@media(max-width:700px){
+  #decision.scene-decision{margin:0 -10px -10px!important;width:calc(100% + 20px)!important;padding:34px 16px 14px!important;min-height:0!important}
+  #decision.scene-decision .q.page,#decision.scene-decision .rlines,#decision.scene-decision .rlines p{font-size:17px!important}
+  #decision.scene-decision .vn-name{font-size:20px!important}
+  #decision.scene-decision .opts button{font-size:15.5px!important;padding:11px 14px!important}
+}
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -692,7 +734,12 @@ function resultSeq(r) {
     // 싸움 앞 결과처럼 끝에 감각 글(div.sense)이 붙은 줄도 앞의 글·대사는 장으로 나누고, 감각 글은 마지막 장에 따로 둔다(2026-12-07: 한 장에 350자가 몰렸다)
     if (si > 0 && /["“]/.test(t.slice(0, si)) && !/<(?!\/?b\b)[a-z]/i.test(t.slice(0, si))) { for (const b of beatsOf(t.slice(0, si))) out.push(Object.assign({}, x, { t: b.t, q: b.q })); out.push(Object.assign({}, x, { t: t.slice(si), q: 0 })); continue; }
     if (/<(?!\/?b\b)[a-z]/i.test(t) || !/["“]/.test(t)) { out.push(x); continue; } for (const b of beatsOf(t)) out.push(Object.assign({}, x, { t: b.t, q: b.q })); }
-  return (r._seq = out.length ? out : [{ t: closeLine(r), cls: 'muted' }]);
+  const seq = out.length ? out : [{ t: closeLine(r), cls: 'muted' }];
+  // 2026-12-09 바뀐 것이 없는 결과는 두 덩이, 있으면 네 덩이, 큰 것(무공·경지·특성·큰 인연·죽음)이 바뀌면 여덟 덩이까지. 첫 덩이와 끝 덩이들을 남기고 가운데는 기록에만
+  const ds = r.deltas || [], big = ds.some(d => /경지|무공|죽음|직위|특성|중독|내공|영약|병기|비급/.test(d.k) || (d.k === '인연' && /스승|원수|정인|배우자|의형제|제자|혼약/.test(d.v || '')) || (d.k === '부상' && /중상|위중|폐/.test(d.v || '')));
+  const keep = !ds.length && !(r.notes || []).some(n => !n.judge) ? 2 : big ? 6 : 3;
+  if (seq.length > keep) seq.forEach((l, i) => { if (i >= 1 && i < seq.length - (keep - 1)) l.hide = true; }); // 첫 덩이(내가 한 일)와 끝 덩이들(일이 어떻게 끝났나)만 남긴다
+  return (r._seq = seq);
 }
 // 짧은 줄은 묶어 한 번에 보인다(2026-12-04 플레이 QA: 입문 결과 다섯 줄에 「다음」을 네 번 눌렀다). 한 번에 110자 안팎
 // 2026-12-04 장면은 한 상자에 다 쏟지 않고 한 장씩 넘긴다(Space·Enter·클릭). 서술 한 줄과 바로 뒤 대사는 한 장에 묶고, 선택지는 마지막 장에서 나온다
@@ -802,17 +849,31 @@ const pageMemo = new Map();
 // 줄 수 짐작이 빗나가 대화창이 넘치면(선택지 단추가 두 줄로 접히는 경우 등) story()가 그 사건만 한도를 줄여 다시 나눈다(pageFix)
 const pageFix = new Map();
 const pageKey = (text, nOpt) => String(text || '') + '\u0000' + pageMetrics().key + ':' + (nOpt || 3);
-function askPages(text, nOpt) {
-  const fk = pageKey(text, nOpt), fix = pageFix.get(fk), mk = fk + (fix ? ':' + fix.last + ':' + fix.all : ''); if (pageMemo.has(mk)) return pageMemo.get(mk).slice();
+function askPages(text, nOpt, stake) {
+  const mk = String(text || '') + '\u0000' + (stake == null ? 1 : stake) + ':' + (NARROW() ? 'n' : 'w'), cp = a => { const r = a.slice(); r.pre = a.pre; return r; }; if (pageMemo.has(mk)) return cp(pageMemo.get(mk));
   if (pageMemo.size > 200) pageMemo.clear();
-  const res = askPages0(text, nOpt, fix); pageMemo.set(mk, res); return res.slice();
+  const res = askPages0(text, nOpt, stake); pageMemo.set(mk, res); return cp(res);
 }
-function askPages0(text, nOpt, fix) {
+// 2026-12-09 사용자: 모바일 가챠 게임(블루 아카이브·리버스 1999)처럼 밑 대화창에 한 번에 한 마디. 서술 한 덩이, 한 사람의 한 마디, 낌새 한 줄이 한 장씩.
+// 사건의 무게(q.stake)만큼만 보인다: 첫 덩이와 선택 바로 앞 덩이들. 가운데 빠진 덩이는 기록(이야기 칸)에 그대로 남고, 화자 짐작에는 그대로 읽힌다(pages.pre)
+const ASK_KEEP = [2, 3, 5];
+const isScenePh = t => (window.LIFE && LIFE.SCENE_PH || []).some(p => t === p || t.startsWith(p));
+function mergeNarr(beats) {
+  const out = [], max = NARROW() ? 70 : 110;
+  for (const b of beats) { const p = out[out.length - 1]; if (p && !p.q && !b.q && plain(p.t + ' ' + b.t).length <= max) p.t += ' ' + b.t; else out.push(Object.assign({}, b)); }
+  return out;
+}
+function askPages0(text, nOpt, stake) {
   const t = inQ(String(text || '').replace(/="⁠/g, '="')), si = t.indexOf('<div class="sense">'), main = si >= 0 ? t.slice(0, si) : t, sense = si >= 0 ? t.slice(si) : '';
-  const pages = /<(?!\/?b\b)[a-z]/i.test(main) ? [main] : packEven(beatsOf(main), plain(sense).length, nOpt, fix).map(g => g.map(b => b.t).join(' '));
-  if (!pages.length) pages.push('');
-  pages[pages.length - 1] += sense;
-  return pages;
+  if (/<(?!\/?b\b)[a-z]/i.test(main)) { const p = [main + sense]; p.pre = ['']; return p; }
+  let bs = beatsOf(main); while (bs.length > 1 && !bs[0].q && isScenePh(plain(bs[0].t).trim())) bs.shift();
+  bs = mergeNarr(bs);
+  const keep = ASK_KEEP[stake == null ? 1 : stake] || 5;
+  const pages = [], pre = []; let hid = '';
+  bs.forEach((b, i) => { if (bs.length > keep && i >= 1 && i < bs.length - (keep - 1)) { hid += ' ' + b.t; return; } pages.push(b.t); pre.push(hid); hid = ''; });
+  if (!pages.length) { pages.push(''); pre.push(''); }
+  if (sense) { pages.push(sense); pre.push(''); }
+  pages.pre = pre; return pages;
 }
 // 한 장면 안에서 화자 추적을 이어 간다: 앞 장들을 차례로 읽혀 지금 장의 「그」가 누구인지 안다
 let askSpk = null;
@@ -860,10 +921,9 @@ function sceneCastFor(P, base, seq) {
   if (base.some(f => f.name === me) || seq.includes('나') || figs.length) figs.push({ id: portrait(P), name: me, aura: auraOf(P, true) });
   return figs.length ? figs : base;
 }
-function dlgUpTo(pages, k, ctx) { for (let i = 0; i < k; i++) dlg(pages[i], ctx); return ctx; }
+function dlgUpTo(pages, k, ctx) { const pre = pages.pre || []; for (let i = 0; i < k; i++) { if (pre[i]) dlg(pre[i], ctx); dlg(pages[i], ctx); } if (pre[k]) dlg(pre[k], ctx); return ctx; }
 // 대사 한 마디만 있는 장은 대사창처럼: 말하는 사람 이름표를 크게 위에 단다
 function vnWrap(html) {
-  return { html, say: false }; // 2026-12-08 소설체: 대사 한 마디짜리 장도 큰 이름표 없이 글 그대로(아래는 옛 대사창 방식)
   const ds = html.match(/class="dq(?: [^"]*)?"/g) || [];
   if (ds.length !== 1) return { html, say: false };
   const m = html.match(/data-spk="([^"]+)"/), me = /class="dq me/.test(html);
@@ -889,11 +949,13 @@ function sayTone(dir) {
 let spkSeq = [];
 // 넘길 장이 많으면 점 대신 「3 / 14」
 const dotsHTML = (k, n) => n > 10 ? `<span class="dots num">${k + 1} / ${n}</span>` : `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span>`;
-function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text, cur.q.options.length).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
-const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text, cur.q.options.length).length - 1;
+function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text, cur.q.options.length, cur.q.stake).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
+const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text, cur.q.options.length, cur.q.stake).length - 1;
 // 2026-12-08 결과 장도 실제 줄 수로, 장마다 고르게(물음 장과 같은 pageMetrics). 줄마다 제 문단이고, 첫 장엔 고른 길(▸), 끝 장엔 바뀐 것(tales)이 붙고, 장마다 「계속」 단추가 있다.
 // 그래도 넘치면 story()가 그 결과만 한도를 줄여 다시 나눈다(r._fix)
 function resultCuts(r) {
+  if (r._cuts) return r._cuts;
+  { const seq = resultSeq(r), cuts = []; seq.forEach((l, i) => { if (!l.hide) cuts.push(i + 1); }); if (!cuts.length) cuts.push(seq.length); cuts[cuts.length - 1] = seq.length; return (r._cuts = cuts); }
   const m = pageMetrics(), key = m.key + ':' + (r._fix || 0); if (r._cuts && r._cutsKey === key) return r._cuts;
   const seq = resultSeq(r), cplR = Math.floor(m.cpl * 17 / 16), cost = l => { const t = plain(l.t), q = !!(l.q || /["“]/.test(t)); return beatLines([{ t: l.t, q: q ? 1 : 0 }], cplR) * 0.92 + 0.25; }; // 결과 글은 16px/1.85(물음 장 17px/1.9의 0.92줄), 문단 사이 4px
   const ts = talesOf(r), tl = ts.length ? Math.ceil(plain(ts.map(x => x.t).join(' ')).length / m.cpl) + 0.4 : 0;
@@ -909,7 +971,7 @@ function resultWhy(r, step) {
   const seq = resultSeq(r), cuts = resultCuts(r), k = Math.min(cuts.length - 1, step || 0), n = cuts[k], from = k ? cuts[k - 1] : 0, done = n >= seq.length, tales = done ? talesOf(r) : [];
   const who = r.who || r.npc, ctx = dlgCtx([nameText(P_()), ...hiNames], who && who.name, scenePool()); if (!(who && who.name) && askSpk && askSpk.last) { ctx.hist = askSpk.hist.slice(); ctx.last = askSpk.last; } /* 이름 없는 상대(「딸 잃은 아비」)는 물음 장에서 읽은 사람을 결과의 「그」로 이어 받는다 */ seq.slice(0, from).forEach(l => dlg(l.t, ctx));
   let says = 0;
-  const line = (l, i) => { const v = vnWrap(hiText(dlg(l.t, ctx))); if (v.say) says++; return `<p class="${LC(l.cls)}${i >= from ? ' fresh' : ''}${v.say ? ' say' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${v.html}</p>`; };
+  const line = (l, i) => { if (l.hide) { dlg(l.t, ctx); return ''; } const v = vnWrap(hiText(dlg(l.t, ctx))); if (v.say) says++; return `<p class="${LC(l.cls)}${i >= from ? ' fresh' : ''}${v.say ? ' say' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${v.html}</p>`; };
   const body = seq.slice(from, n).map((l, j) => line(l, from + j)).join(''), rv = { html: body, say: says === 1 && n - from === 1 }; spkSeq = ctx.seq; // 그린 차례 그대로 한 번만 읽는다(따로 미리 읽으면 앞줄 맥락이 끊겼다)
   return `${k ? '' : `<div class="pickl">▸ ${esc(r.pick)}</div>`}<div class="rlines step${rv.say ? ' say' : ''}">${rv.html}</div>${!done ? `<div class="pgnext">${dotsHTML(k, cuts.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}
     ${tales.length ? `<p class="tale">${tales.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</p>` : ''}`;
@@ -953,10 +1015,10 @@ function story() {
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
-    const pgs = askPages(q.text, q.options.length); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
+    const pgs = askPages(q.text, q.options.length, q.stake); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
     h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(q.ask)}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${qp === 0 ? whoNote(q, who) : ''}${qp === 0 ? gapHTML(cur.gap) + leadHTML(q.lead) : ''}${(() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
       ${qp < pgs.length - 1 ? '' : q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
-      ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o[0])}</span>${o[1] ? `<em>${esc(L.aptLabel(o[1]))}</em>` : ''}</button>`).join('')}</div>`}</div>`;
+      ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${o[1] ? `<i class="th">(${esc(String(L.aptLabel(o[1])).replace(/[.。]\s*$/, ''))})</i> ` : ''}${esc(o[0])}</span></button>`).join('')}</div>`}</div>`;
   } else if (cur && cur.type === 'res') {
     const r = cur.r, good = r.lines.some(l => l.cls === 'ok') || r.deltas.some(d => d.good), bad = r.lines.some(l => l.cls === 'ng') || r.deltas.some(d => !d.good);
     const st = cur.step || 0, more = st < resultCuts(r).length - 1;
@@ -971,8 +1033,8 @@ function story() {
   decision.replaceChildren();
   decision.className = active ? 'scene-decision' : 'hide';
   if (active) decision.append(active);
-  if (active && cur && cur.type === 'res' && !story.fixing && decision.scrollHeight - decision.clientHeight > 4 && (cur.r._fix || 0) < 8) { cur.r._fix = (cur.r._fix || 0) + Math.ceil((decision.scrollHeight - decision.clientHeight) / (NARROW() ? 28 : 32)) + 0.3; story.fixing = true; try { story(); } finally { story.fixing = false; } return; }
-  if (active && cur && cur.type === 'ask' && !story.fixing) { const over = decision.scrollHeight - decision.clientHeight; if (over > 4) { const k = pageKey(cur.q.text, cur.q.options.length), f = pageFix.get(k) || { last: 0, all: 0 }, add = Math.ceil(over / (NARROW() ? 28 : 32)) + 0.3, last = !!decision.querySelector('.opts'); if ((last ? f.last : f.all) < 8) { if (last) f.last += add; else f.all += add; pageFix.set(k, f); story.fixing = true; try { story(); } finally { story.fixing = false; } return; } } }
+  if (false && active && cur && cur.type === 'res' && !story.fixing && decision.scrollHeight - decision.clientHeight > 4 && (cur.r._fix || 0) < 8) { cur.r._fix = (cur.r._fix || 0) + Math.ceil((decision.scrollHeight - decision.clientHeight) / (NARROW() ? 28 : 32)) + 0.3; story.fixing = true; try { story(); } finally { story.fixing = false; } return; }
+  if (false && active && cur && cur.type === 'ask' && !story.fixing) { const over = decision.scrollHeight - decision.clientHeight; if (over > 4) { const k = pageKey(cur.q.text, cur.q.options.length), f = pageFix.get(k) || { last: 0, all: 0 }, add = Math.ceil(over / (NARROW() ? 28 : 32)) + 0.3, last = !!decision.querySelector('.opts'); if ((last ? f.last : f.all) < 8) { if (last) f.last += add; else f.all += add; pageFix.set(k, f); story.fixing = true; try { story(); } finally { story.fixing = false; } return; } } }
   fd.innerHTML = box.innerHTML;
   if (stick) fd.scrollTop = fd.scrollHeight;
   decision.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(+b.dataset.i));

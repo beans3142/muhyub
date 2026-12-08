@@ -2796,6 +2796,15 @@ const SCENE = {
 };
 const PLACE_SCENE = { 산: ['솔바람이 분다.', '산새도 울지 않는다.', '골짜기에 물소리가 울린다.'], 물: ['물비린내가 난다.', '사공들의 노랫소리가 들린다.'], 성: ['저잣거리가 시끌벅적하다.', '관아의 북소리가 들린다.', '주루마다 등불이 걸렸다.'], 진: ['장꾼들이 오간다.', '개 짖는 소리만 들린다.'], 새외: ['모래바람이 분다.', '말 울음소리가 멀리서 들린다.'] };
 // 이른 봄·늦봄처럼 달이 정해진 머리말, 본문이 때를 말하면 때가 박힌 머리말은 고르지 않는다(아지랑이 피는 한낮 + 새벽 안개, 5월에 얼음 풀린 개울, 2026-12-04 플레이 QA)
+// 2026-12-09 대화창이 머리말 문장을 걸러 낼 수 있게 내보낸다(한 번에 한 마디씩 보일 때 날씨 머리말이 한 번 누름을 차지했다)
+LIFE.SCENE_PH = [...Object.values(SCENE).flat().map(x => x + '.'), ...Object.values(PLACE_SCENE).flat(), '전란 소식이 끊이지 않는다.', '길마다 도적 이야기뿐이다.', '마교가 움직인다는 말이 돈다.'];
+// 사건의 무게(2026-12-09 사용자: 보상과 내용에 비해 너무 긴 사건이 있다). 0 = 판정도 큰 이득·손해도 없는 일, 1 = 판정이나 싸움이 있는 일, 2 = 무공·비급·영약·병기·경지·특성·큰 인연·큰 상처·죽음이 걸린 일
+const STAKE_FX = /^(art:|manual:|pill:|qi\+|weapon:|realm\+|enlight|trait:|rel:(스승|정인|배우자|원수|의형제|혼약|제자|맞수)|death:|hurt:(중상|위중)|epithet|rank\+|rung\+|wealth%)/;
+function stakeOf(chs) {
+  const fx = c => [].concat(c.ok || [], c.bad || [], c.fum || [], c.crit || []).map(e => String(e).replace(/^chance:\d+:/, ''));
+  if ((chs || []).some(c => fx(c).some(e => STAKE_FX.test(e)))) return 2;
+  return (chs || []).some(c => c.c && c.c !== '없음') ? 1 : 0;
+}
 const SCENE_MON = { '얼음이 풀린': [2, 3], '살구꽃': [3, 4], '보리가 패기': [4, 5], '장맛비': [6, 7], '반딧불': [6, 7, 8], '서리가 처음': [9, 10], '단풍': [9, 10], '세밑': [12], '고드름': [12, 1, 2] };
 const TIME_RE = /새벽|아침|한낮|낮에|오후|저녁|밤|해 질|해가 지|해가 뜨|동이 트/;
 function sceneOf(P, month, atKey, body) {
@@ -2963,7 +2972,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   const textQ = readAll ? text + `<div class="sense">${readAll}</div>` : text;
   let i = 0;
   if (chs.length > 1 || t.inspect) {
-    const question = { ask: String(t.n || '').replace('아내·남편', ((P.spouse && P.spouse.sex) || (P.sex === 'm' ? 'f' : 'm')) === 'f' ? '아내' : '남편'), text: textQ, at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc };
+    const question = { ask: String(t.n || '').replace('아내·남편', ((P.spouse && P.spouse.sex) || (P.sex === 'm' ? 'f' : 'm')) === 'f' ? '아내' : '남편'), text: textQ, stake: stakeOf(chs), at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc };
     i = yield question;
     if (t.inspect && i === chs.length) {
       const r = check(P, t.inspect.c, t.inspect.dc || 55, Math.min(10, P.real / 100), `조사 ${t.n}`);
