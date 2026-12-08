@@ -187,9 +187,9 @@ function beautyKid(P) {
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
-// 확정한 그림만 쓴다. 확정은 나이 단계별이고, 지금은 모든 처지가 두 단계 다 확정됐다(마교는 고위직도 같은 그림).
+// 확정한 그림만 쓴다. 확정은 나이 단계별이다. 평민 16~34는 다시 그리는 중이라 빼 두었다(2026-12-08: 걷다 돌아보는 그림을 35~54로 옮김).
 // 새 처지를 더할 때는 확정 전까지 여기서 빼 두면 일반 주인공 그림이 나온다
-const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_(rich|civ)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
+const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_rich$|^P_fbE_3_civ$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
   if (P.sex !== 'f' || !isBeauty(P)) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
