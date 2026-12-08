@@ -91,7 +91,7 @@ SC.hold = function* (P) {
   P.myori = P.myori || {};
   if (second && k === f.holdK) {
     f.hold2 = 'deep';
-    const ok = i.check(P, '이해', 60, (P.apt.오성 - 50) / 3 + (P.myori[k] || 0) * 3).ok;
+    const ok = i.check(P, '이해', 60, LIFE.aptMod(P.apt.오성, 3) + (P.myori[k] || 0) * 3).ok;
     if (ok) { P.myori[k] = (P.myori[k] || 0) + 2; P.trigger = Math.max(P.trigger || 0, 2); i.say(P, `같은 수를 만 번 더 냈다. 어느 날 「${art}」의 초식들이 모두 그 한 이치의 다른 얼굴로 보였다. 벽이 무너진 자리에서 경지의 다음 문이 보였다.`, 'big'); (P.fxNotes || (P.fxNotes = [])).push({ k: '깨달음', v: `${MYORI[k]}의 묘리를 끝까지`, why: '붙든 이치를 놓지 않아', good: true }); }
     else { P.myori[k] = (P.myori[k] || 0) + 1; i.say(P, '같은 수를 만 번 더 냈다. 벽은 끝내 무너지지 않았다. 그래도 손에 남은 것은 있었다. 한 치쯤 더 깊어졌다.', 'muted'); }
   } else {
