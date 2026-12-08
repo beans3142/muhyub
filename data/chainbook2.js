@@ -37,7 +37,7 @@ CH.bounty = {
 
 CH.herb = {
   n: '천년 영초', first: 'path', late: '너무 늦었다. 영초는 이미 누군가 캐 갔다고 한다.',
-  init(P, S, i) { S.n.guard = i.makeNpc(P, '영초를 지키는 영물', [0, 1]); },
+  init(P, S, i) { const g = S.n.guard = i.makeNpc(P, '영초를 지키는 영물', [0, 1]); Object.assign(g, { name: i.pk(P, ['붉은 눈의 구렁이', '흰 원숭이', '외뿔 산양', '늙은 수리']), beast: true, org: null, fid: null, role: '영물' }); }, /* 영물은 짐승이다(2026-12-08 QA: 영초 지키는 영물 「장청호」) */
   steps: {
     path: { title: '약초꾼의 길', enter: goThere, s: ['{place} 벼랑 어딘가에 붉은 꽃이 피었다고 한다. 늙은 약초꾼들만 아는 길이 있다.'],
       read: ['벼랑 쪽 안개가 이상하게 붉은 것 같다.', '영초 둘레에는 짐승이 산다고 한다.', '영초는 북쪽 벼랑 셋째 턱에 있다. 지키는 영물은 해 질 녘에 잠든다.'],

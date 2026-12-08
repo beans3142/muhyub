@@ -4587,10 +4587,11 @@ function* realmGap(P, n, title, opts, per) {
     // 지킬 것이 있는 몸(26단계 집안 일): 집에서 기다리는 사람이 떠오른다. 숙여도 흉이 되지 않고, 달아날 때 한 번 더 힘이 난다
     const home = P.traits.some(t => t.n === '지킬 것이 있는 몸') && (P.spouse && P.spouse.alive !== false ? P.spouse : P.bonds.find(b => b.alive !== false && (b.rels || []).includes('자식') && (b.age || 0) < 15));
     const txt = `${per.txt}. 기척만으로 숨이 막힌다. 맞설 상대가 아니다.${home ? ` 집에서 기다리는 ${home.name}의 얼굴이 먼저 떠올랐다.` : ''}`;
-    const ch = P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.75 ? 1 : 2) : yield { ask: title, text: txt + (opts.fore || ''), options: [['고개를 숙인다', merciless ? '가진 것을 내주어야 할 수도 있다' : '명성이 조금 깎인다'], engOpt(P, '틈을 봐 달아난다', { st: '순발', dc: 50, extra: (gap + 2) * 10 + P.real / 50 + (home ? 10 : 0), lose: '길이 막혀 맞서게 될' }, '순발'), ['그래도 맞선다', '승산이 거의 없다']], who: n };
+    const ch = P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.75 ? 1 : 2) : yield { ask: title, text: txt + (opts.fore || ''), options: [n.beast ? ['숨을 죽이고 뒷걸음친다', '짐승이 비켜 줄지도 모른다'] : ['고개를 숙인다', merciless ? '가진 것을 내주어야 할 수도 있다' : '명성이 조금 깎인다'], engOpt(P, '틈을 봐 달아난다', { st: '순발', dc: 50, extra: (gap + 2) * 10 + P.real / 50 + (home ? 10 : 0), lose: '길이 막혀 맞서게 될' }, '순발'), ['그래도 맞선다', '승산이 거의 없다']], who: n };
     if (ch === 0) {
       if (!merciless || P.R() < 0.55) {
         if (merciless) { const t = Math.round(P.wealth * 0.4); P.wealth -= t; say(P, `무릎을 꿇고 가진 것을 내밀었다${t ? `(${money(t)})` : ''}. ${J(who, '이가')} 코웃음 치며 지나갔다.`, 'ng'); }
+        else if (n.beast) { say(P, `눈을 내리깔고 한 걸음씩 물러났다. ${J(who, '이가')} 낮게 울더니 몸을 돌렸다.`, 'muted'); return { win: false, retreat: true, outcome: '실패', per }; } /* 짐승 앞에서 물러난 일로 이름이 깎이지 않는다 */
         else say(P, pk(P, [`고개를 숙이고 길을 비켰다. ${J(who, '은는')} 눈길 한 번 주지 않고 지나갔다.`, `포권하고 물러섰다. ${J(who, '이가')} 가볍게 고개를 끄덕였다.`]), 'muted');
         if (home) say(P, '식구 딸린 몸이 물러선 것을 두고 흉보는 사람은 없었다.', 'muted'); else addFame(P, -3); return { win: false, retreat: true, outcome: '실패', per };
       }
