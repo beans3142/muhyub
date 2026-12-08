@@ -202,7 +202,7 @@ const PEERS = [
       { t: '함께 일해 갚자고 한다', go: function* (P, n) { say(P, `석 달 동안 둘이 표국 짐을 지고 날랐다. 빚은 다 갚았고 ${J(n.name, '은는')} 노름판에 다시 가지 않았다. ${voice(P, n)}`); yield* fx(P, ['bond+10', 'grow:지속'], n); } },
       { t: '스스로 해결하라 한다', go: function* (P, n) { say(P, `"네가 진 빚이다." ${J(n.name, '이가')} 아무 말 없이 돌아섰다.`, 'muted'); yield* fx(P, ['bond-8'], n); } },
     ] },
-  { k: 'credit', on: P => !!P.member, title: '가로챈 공',
+  { k: 'credit', on: (P, n) => !!P.member && sameGate(P, n), title: '가로챈 공', /* 사문을 떠난 뒤 옛 사형이 내 공을 가로채는 일은 없다(2026-12-08 플레이 QA) */
     s: (P, n) => `지난 일의 공이 ${n.name}에게 돌아갔다. 사실은 내가 한 일이다. ${stage(n) >= 3 ? `${J(n.name, '은는')} 내 눈을 피했다. 윗선에 바로잡을 기회를 놓친 것 같다.` : `${J(n.name, '은는')} 모른 척 웃고 있다.`}`,
     o: [
       { t: '단둘이 불러 따진다', go: function* (P, n) { if (stage(n) >= 2) { say(P, `"알아. 말하려 했는데…" ${J(n.name, '이가')} 그날 저녁 윗선에 찾아가 바로잡았다.`, 'ok'); yield* fx(P, ['bond+5', 'merit+8'], n); } else { say(P, `"증거 있어?" ${J(n.name, '이가')} 비웃었다. 그 뒤로 사이가 틀어졌다.`, 'ng'); yield* fx(P, ['bond-10'], n); } } },

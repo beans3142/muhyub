@@ -4816,7 +4816,7 @@ const TOURNEY = {
 };
 function bandNpc(P, role, b) { return makeNpc(P, role, [b[0] - P.realm, b[1] - P.realm], { band: b, keep: true }); }
 function* tourney(P, kind) {
-  const T = TOURNEY[kind], rounds = T.bands.length;
+  const T = TOURNEY[kind], rounds = T.bands.length; const kill0 = (P.deeds && P.deeds.비무살인) || 0;
   let w = 0;
   for (let i = 0; i < rounds && P.alive; i++) {
     const ln = kind === '천하' && i >= rounds - 2 && P.R() < 0.35 ? legendNpc(P) : null;
@@ -4830,7 +4830,8 @@ function* tourney(P, kind) {
   // 상금 눈금은 생업 한 해 벌이(data/careers.js income: 견습 5~12, 숙련 35, 이름난 장인 150, 큰 상단 1000)에 맞춘다
   const PRIZE = { 고을: 30, 지역: 300, 용봉: 2000, 천하: 20000 };
   const PURSE = { 고을: ['고을 유지들이 추렴한', '솜씨 좋은 장인의 한 해 벌이쯤 된다'], 지역: ['성의 큰 상단들이 내건', '이름난 장인이 두 해를 벌어야 모을 돈이다'], 용봉: ['무림맹이 내건', '큰 상단 행수의 두 해 벌이다'], 천하: ['천하 문파들이 모은', '작은 고을 하나가 한 해 동안 내는 세금만 하다'] }[kind] || ['', ''];
-  if (w >= rounds) { say(P, `<b>${T.n}</b>에서 우승했다! ${PURSE[0]} 상금 ${money(PRIZE[kind] || 50)}. ${PURSE[1]}. 사방에서 예물이 따로 들어왔다.`, 'big'); P.wealth += (PRIZE[kind] || 50) * 2; addFame(P, T.fameWin); P.flags.bigWin = true; P.events.push(`${P.age}세에 ${T.n}에서 우승했다`); addAch(P, T.n + ' 우승'); if (kind === '천하') P.flags.tianxiaWin = true; }
+  const killed = ((P.deeds && P.deeds.비무살인) || 0) > kill0; /* 대회 중 사람을 죽였으면 축하 예물은 없다(2026-12-08 플레이 QA) */
+  if (w >= rounds) { say(P, `<b>${T.n}</b>에서 우승했다! ${PURSE[0]} 상금 ${money(PRIZE[kind] || 50)}. ${PURSE[1]}. ${killed ? '상금을 건네는 유지의 손이 떨렸다. 예물을 들고 오는 사람은 없었다.' : '사방에서 예물이 따로 들어왔다.'}`, 'big'); P.wealth += (PRIZE[kind] || 50) * (killed ? 1 : 2); addFame(P, T.fameWin); P.flags.bigWin = true; P.events.push(`${P.age}세에 ${T.n}에서 우승했다`); addAch(P, T.n + ' 우승'); if (kind === '천하') P.flags.tianxiaWin = true; }
   else if (w >= rounds - 1) { say(P, `${T.n}에서 입상했다. ${PURSE[0]} 상금에서 ${money(Math.round((PRIZE[kind] || 50) / 4))}을 받았다.`, 'big'); P.wealth += Math.round((PRIZE[kind] || 50) / 4); addFame(P, T.fameIn); addAch(P, T.n + ' 입상'); }
   P.trigger = Math.max(P.trigger, 1);
 }
