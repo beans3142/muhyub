@@ -1378,6 +1378,26 @@ D.yearEnd = function (P, sch) {
     });
     return Object.assign({}, q, { options });
   };
+  const plainT = t => String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  D.recAsk = function (P, v) {
+    const i = LIFE._in; if (!i || !i.say) return null;
+    const lines = () => (P.log.length ? P.log[P.log.length - 1].lines : []);
+    const body = plainT(v.text), head = body.slice(0, 30), near = lines().slice(-12);
+    if (body && !near.some(l => plainT(l.t).includes(head))) i.say(P, `【${plainT(v.ask)}】 ${v.text}`, 'ask', P.month);
+    const card = P.log[P.log.length - 1];
+    return { card, at: card ? card.lines.length : 0, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [] };
+  };
+  D.recPick = function (P, v, a, rec) {
+    const card = rec.card; if (!card) return;
+    const added = card.lines.slice(rec.at);
+    if (added.some(l => l.cls === 'pick')) return;
+    const pick = typeof a === 'string' ? a : rec.opts[a];
+    if (!pick && a == null) return;
+    const add = [{ t: `▸ ${pick || a}`, cls: 'pick', m: P.month || null }];
+    if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${rec.opts.join(' · ')}`, cls: 'opts', m: P.month || null });
+    card.lines.splice(rec.at, 0, ...add);
+    P._optsRec = null;
+  };
   // 모든 질문은 LIFE.run을 지난다. 여기서 한 번에 거른다
   const run0 = LIFE.run;
   LIFE.run = function* (P) {
@@ -1393,7 +1413,10 @@ D.yearEnd = function (P, sch) {
       if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
       if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) { if (!P._askN || P._askN.y !== P.year) P._askN = { y: P.year, n: 0 }; P._askN.n++; } // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
       P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(o => String(o[0]).replace(/<[^>]+>/g, '')) : null;
+      // QA(2026-12-09 사용자: 이벤트의 선택·대화가 기록에 전부 나와야 한다): 질문 본문과 고른 것을 엔진이 안 남겼으면 여기서 남긴다
+      const rec = v && v.ask && !v.notice ? D.recAsk(P, v) : null;
       const a = yield v; r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
+      if (rec) D.recPick(P, v, a, rec);
     }
     return r.value;
   };
