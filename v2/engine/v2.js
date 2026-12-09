@@ -872,6 +872,12 @@ if (LIFE.AF && LIFE.AF.save) {
   LIFE.AF.save = function (P, kind, cause) {
     if (oSave.apply(this, arguments)) return true;
     const st = P && P.v2 && W.STARTS[P.v2.start], line = st && RESCUE[st.side];
+    // 여덟 살 전 굶주림·병·사고로 끝나면 메인스트림을 하나도 못 본다(배포 QA 36생 중 3생이 한두 살에 굶어 죽었다). 두 번까지 고비를 넘긴다
+    if (P && P.v2 && P.age < 8 && kind !== 'combat' && (P.v2.infant || 0) < 2) {
+      P.v2.infant = (P.v2.infant || 0) + 1;
+      I().say(P, kind === 'hunger' ? '굶주려 숨이 가늘어졌다. 어머니가 동냥해 온 미음 한 그릇으로 겨우 고비를 넘겼다.' : '앓다가 숨이 넘어가는 줄 알았다. 이레 만에 열이 내렸다.', 'big');
+      return true;
+    }
     if (line && kind === 'combat' && P.age < 18 && (P.v2.rescued || 0) < 2) {
       P.v2.rescued = (P.v2.rescued || 0) + 1; I().say(P, line, 'big'); P.hurt = Math.max(P.hurt || 0, 2);
       P.events.push(`${P.age}세에 칼끝에서 끌려 나와 살았다`); return true;

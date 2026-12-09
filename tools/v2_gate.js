@@ -138,5 +138,6 @@ let bad = 0;
 console.log(`ver 2 게이트: ${ONE != null ? '시드 ' + ONE : N + '생'} (${((Date.now() - t0) / 1000).toFixed(1)}초)`);
 for (const g of ZERO) { const l = fails[g] || []; if (l.length) bad++; console.log(`${l.length ? '실패' : '통과'} ${g} ${l.length}건`); if (SHOW || l.length) for (const x of l.slice(0, SHOW ? 30 : 3)) console.log('   ', x); }
 for (const [g, [th]] of Object.entries(RATIO)) { if (SHOW && fails[g]) for (const x of fails[g].slice(0, 30)) console.log('   ', g, x); const r = RES[g]; if (!r || !r.n) { console.log(`없음 ${g} (대상 없음)`); continue; } const v = r.ok / r.n; const ok = v >= th; if (!ok) bad++; console.log(`${ok ? '통과' : '실패'} ${g} ${(100 * v).toFixed(1)}% (기준 ${th * 100}% 이상, ${r.n}건)`); }
-const ages = notes.age || []; if (ages.length) console.log(`참고: 죽은 나이 중앙 ${ages.slice().sort((a, b) => a - b)[ages.length >> 1]}, 까닭 ${Object.entries(notes.cause).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + ' ' + v).join(', ')}`);
+const ages = notes.age || []; if (ages.length) console.log(`참고: 여덟 살 전에 끝난 생 ${ages.filter(a => a < 8).length}, 서른 전 ${ages.filter(a => a < 30).length}/${ages.length}`);
+if (ages.length) console.log(`참고: 죽은 나이 중앙 ${ages.slice().sort((a, b) => a - b)[ages.length >> 1]}, 까닭 ${Object.entries(notes.cause).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + ' ' + v).join(', ')}`);
 process.exit(bad ? 1 : 0);
