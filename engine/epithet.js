@@ -415,6 +415,7 @@ function* challenge(P) {
   if (P.realm >= 3 && st >= 1 && P.region && !held.length) { const t = regionalOf(P, A); if (t.holder !== 'P' && P.realm >= t.holder.realm - 1) cands.push(t); }
   if (!cands.length || P.R() > 0.2) return false;
   const t = cands.find(x => x.grand) && P.R() < 0.6 ? cands.find(x => x.grand) : pk(P, cands), n = t.holder;
+  if (LIFE.CULT && LIFE.CULT.dojoWhy(P) && LIFE.talkEnemy && LIFE.talkEnemy(P, n)) return false; // 교도는 홀로 정파 사람에게 도전장을 보내지 않는다(engine/cult.js, 2026-12-09)
   t.seen = true; P.flags.epChY = P.year; i.meet(P, n); n.intel = true;
   const text = `${t.grand ? '천하' : t.region}에서 ${RA(t.t)} 불리는 사람은 ${J(n.name, '이다')}. ${t.since}년부터 그 이름을 지켜 왔다.${t.prev.length ? ` 그 앞의 주인은 ${ESS0(t.prev[t.prev.length - 1].name)}.` : ''} ${A.art ? `${J('「' + A.art + '」', '을를')} 쥔 손이 근질거렸다.` : ''}`;
   const ch = yield* ask(P, `「${t.t}」에게 도전`, text + ' ' + fillT(pk(P, LETTER_OUT), t, n, P), [['비무로 칭호를 다툰다', '이기면 칭호가 넘어온다. 지면 이름값이 깎인다'], ['생사결을 청한다', '이기면 칭호를 잇고, 지면 죽을 수 있다'], ['아직은 때가 아니다', '']], n, [3, 1, 2]);

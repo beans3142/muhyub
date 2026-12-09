@@ -21,6 +21,9 @@ MAD.STAGE = STAGE; MAD.TH = TH;
 // 단계마다 몸에 붙는 특성(살며 얻은 것 목록에 보인다)
 const T_ = (id, n, e, fx, good) => ({ id: 'mad_' + id, n, e, fx, tier: '후천', c: '후천', good: good == null ? 0 : good, how: '마기·살생·큰 충격', lose: '광기가 가라앉으면' });
 const TRAITS = [
+  // 마공은 성정부터 바꾼다(2026-12-09 사용자): 조급 → 울화 → 살심. 이지를 잃는 데까지 가는 것은 하승 마공이다
+  Object.assign(T_('haste', '조급증', '마기가 성미를 재촉한다. 기다리는 일을 못 견딘다. 지속 −5, 수읽기 −3, 생사결 결단 +2', { check: { 지속: -5, 수읽기: -3 }, resolve: 2 }), { group: 'maTemper' }),
+  Object.assign(T_('temper', '울화', '사소한 일에도 속에서 불길이 치민다. 설득 −8, 정신력 −3, 생사결 결단 +5', { check: { 설득: -8, 정신력: -3 }, resolve: 5 }), { group: 'maTemper' }),
   T_('erode', '마기 침식', '마기가 뼛속까지 배었다. 정신력 판정 −5, 생사결 결단 +5', { check: { 정신력: -5 }, resolve: 5 }),
   T_('kill', '살심', '칼을 쥐면 죽이고 싶은 마음이 먼저 인다. 생사결 결단 +5, 설득 −5', { resolve: 5, check: { 설득: -5 } }),
   T_('mad', '광증', '가끔 정신을 놓는다. 지략·수읽기·설득 −10, 주화입마 ×1.3', { check: { 지략: -10, 수읽기: -10, 설득: -10 }, deviate: { mul: 1.3 } }),
@@ -43,6 +46,15 @@ function inUse(P) { const i = I(); return [i.mainArt(P), i.heartArt(P)].filter(a
 const sagong = P => inUse(P).some(a => tg(a.def, '사공'));
 const demon = P => !!P.flags.maHeart || inUse(P).some(a => I().isDemonArt(a.def));
 MAD.sagong = sagong; MAD.demon = demon;
+// 마공의 격(2026-12-09 사용자): 이지를 잃는 것은 하승 마공이다. 상승 마공은 성정을 바꿀 뿐 이지를 앗지 않는다.
+// 심법이 마공이면 심법의 격, 아니면 주무공의 격. 1 하승(삼류·이류) — 광증·이지 상실까지 간다, 2 일류 — 광증까지, 3 상승 이상 — 살심까지
+function tier(P) {
+  const i = I(), h = i.heartArt(P), m = i.mainArt(P);
+  const a = [h, m].find(x => x && !x.lock && i.isDemonArt(x.def)); if (!a) return 0;
+  const g = i.gIdx(a.def.g); return g >= 3 ? 3 : g >= 2 ? 2 : 1;
+}
+MAD.tier = tier;
+const TIER_CAP = [3, 3, 2, 1];
 const blood = (P, fid) => !!((P.origin && P.origin.f === fid) || (P.member && P.member.fid === fid && ['직계', '방계'].includes(P.member.kind)));
 
 // ---------- 무공 꼬리표 ----------
@@ -310,6 +322,10 @@ MAD.year = function* (P) {
   if (sagong(P)) P.align -= 1;
   if (f.ipma && !f.talma) P.align -= 2;
   capReps(P);
+  // 성정이 먼저 바뀐다: 마기가 옅게 배면 조급해지고, 짙어지면 울화가 치민다. 마기가 빠지거나 탈마하면 가라앉는다
+  if (!f.talma && demon(P) && q.ma >= 35) { if (!hasT(P, '울화')) setTrait(P, '조급증', false, false); setTrait(P, '울화', true, pk(P, ['사소한 일에도 속에서 불길이 치민다. 찻잔을 쥔 손에 힘이 들어가 잔이 금 갔다.', '누가 말을 더듬자 저도 모르게 탁자를 내리쳤다. 조급하던 성미가 이제는 불길이 되었다.'])); }
+  else if (!f.talma && demon(P) && q.ma >= 12 && !hasT(P, '울화')) setTrait(P, '조급증', true, pk(P, ['수련을 거르면 손이 근질거린다. 남이 말을 끝내기도 전에 답이 먼저 나간다.', '기다리는 일이 전보다 견디기 어렵다. 밥 뜸 드는 것도 못 참고 솥뚜껑을 열었다.']));
+  else if (f.talma || q.ma < 8) { setTrait(P, '울화', false, f.talma ? '마기에 고삐를 걸자 치밀던 불길도 잦아들었다.' : '마기가 빠지자 치밀던 불길이 잦아들었다.'); setTrait(P, '조급증', false, false); }
   // 마기 침식(data/murimbook6.js demon_hunger 사건이 찾는 특성)
   if (!f.talma) { const on = hasT(P, '마기 침식'); if (!on && q.ma >= 60) setTrait(P, '마기 침식', true, '마기가 뼛속까지 배었다.'); else if (on && q.ma < 40) setTrait(P, '마기 침식', false, '마기가 옅어졌다.'); }
   // 광기 쌓기와 덜기
@@ -319,9 +335,13 @@ MAD.year = function* (P) {
   const nk = (P.kills || 0) - (m.killSeen || 0); m.killSeen = P.kills || 0; add += Math.min(6, Math.max(0, nk) * 1.2);
   const sub = 3 + (q.jeong || 0) / 25 + (hasT(P, '고요한 마음') ? 2 : 0) + (P.plan === '폐관' || P.closed ? 3 : 0) + Math.max(-2, Math.min(3, i.statMod(P, '정신력') / 10));
   if (m.rage > 0) m.pts = Math.min(120, m.pts + add); else m.pts = Math.max(0, Math.min(120, m.pts + add - sub));
+  // 마공의 격이 끝을 정한다: 상승 마공은 살심, 일류 마공은 광증에서 멈춘다(입마하면 격이 없다)
+  const cap = f.ipma && !f.talma ? 3 : TIER_CAP[tier(P)];
+  if (cap < 3 && !(m.rage > 0)) m.pts = Math.min(m.pts, TH[cap + 1] - 1);
   // 단계: 오를 때는 정신력으로 버틴다
-  const target = m.pts >= TH[3] ? 3 : m.pts >= TH[2] ? 2 : m.pts >= TH[1] ? 1 : 0;
+  const target = Math.min(cap, m.pts >= TH[3] ? 3 : m.pts >= TH[2] ? 2 : m.pts >= TH[1] ? 1 : 0);
   if (target > m.lv && !(m.rage > 0)) { const r = i.check(P, '정신력', 40 + 10 * m.lv); if (!r.ok) up(P, m, m.lv + 1); else if (m.lv >= 1 && !(f.madHoldY > P.year - 3)) { f.madHoldY = P.year; i.say(P, '귓가의 속삭임이 커졌다. 이를 악물고 버텼다.', 'muted'); } }
+  else if (m.lv > cap && !(m.rage > 0)) down(P, m, m.lv - 1); // 상승 마공으로 단전을 다시 세우면 광증이 한 단씩 가라앉는다
   else if (m.lv > 0 && !(m.rage > 0) && m.pts < TH[m.lv] - 8) down(P, m, m.lv - 1);
   // 이지 상실: 날뛰는 달들
   if (m.rage > 0) {
