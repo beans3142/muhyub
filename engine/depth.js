@@ -1397,6 +1397,10 @@ D.yearEnd = function (P, sch) {
         P._optsRec = null;
       }
     }
+    else if (rec.opts.length > 1) { // 엔진이 고른 줄만 남기고 선택지를 안 남겼으면 그 줄 바로 뒤에
+      const k = added.findIndex(l => l.cls === 'pick'), nx = added[k + 1];
+      if (!(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, { t: `고를 수 있던 길: ${rec.opts.join(' · ')}`, cls: 'opts', m: added[k].m || null });
+    }
     if (add.length) card.lines.splice(rec.at, 0, ...add);
   };
   // 모든 질문은 LIFE.run을 지난다. 여기서 한 번에 거른다
