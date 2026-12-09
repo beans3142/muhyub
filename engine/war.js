@@ -42,7 +42,35 @@ const BEAT = [
 ];
 const M = {}; for (const a of KEYS) { M[a] = {}; for (const b of KEYS) M[a][b] = 1; }
 for (const [a, b, v] of BEAT) { M[a][b] = v; M[b][a] = 1 / v; }
-W.M = M; W.TAC = TAC; W.BEAT = BEAT;
+W.M = M; W.TAC = TAC; W.BEAT = BEAT; W.sweepLine = sweepLine;
+// 압도한 싸움의 한 줄(2026-12-09 감사: 한 생에 '맞서 보기도 전에 무너졌다. 싸움이라 부를 것도 없었다' 27번, 240명이 267명을 그렇게 무너뜨림).
+// 무엇이 압도했는지(머릿수인가 손속인가 앞장선 나인가), 어디서(땅·철), 누구를(관군·도적·연합·문파·몇 번째로 꺾인 상대) 따라 짠다. 글은 fresh로 돌린다
+function sweepLine(P, x) {
+  const { o, C, L, me, foe, T, B, h } = x, i = I(), J = i.J, fr = LIFE.fresh || ((P, k, l) => i.pk(P, l));
+  const n0 = foe.men0.toLocaleString(), m0 = me.men.toLocaleString(), Ln = L && L.name || '저쪽 우두머리';
+  const many = me.men >= foe.men0 * 1.8, even = !many && foe.men0 >= me.men * 0.8, solo = P.realm >= ((L && L.realm) || 0) + 2;
+  const ter = (T && T.n) || '들판', se = B && B.se || '';
+  const kind = /관군|관병|금의위/.test(o.foe) ? 'gov' : /의 적$|마적|해적|산채|녹림|도적/.test(o.foe) ? 'band' : o.coal || /연합|맹약/.test(o.foe) ? 'coal' : 'sect';
+  const sw = P.flags.swept || (P.flags.swept = {}), again = sw[o.foe] || 0; sw[o.foe] = again + 1;
+  // 앞머리: 누가 누구를 어디서
+  const head = o.attack ? `${J(C.name, '이가')} ${m0}명으로 ${ter}의 ${J(o.foe, '을를')} 쳤다.` : `${J(o.foe, '이가')} ${n0}명으로 ${ter}까지 밀려왔다.`;
+  // 무엇이 판을 갈랐나
+  const how = solo ? [`앞장선 ${J(Ln, '이가')} 내 손에 한 번 꺾이자 ${n0}명의 대열이 그대로 흩어졌다.`, `${Ln}${J(Ln, '과와').slice(-1)} 마주친 것은 한순간이었다. 우두머리가 밀려나는 것을 본 저쪽은 더 버티지 않았다.`, `내가 진 앞에 나서자 ${J(Ln, '이가')} 말머리를 돌렸다. 우두머리가 등을 보이자 저쪽 ${n0}명도 따라 무너졌다.`]
+    : many ? [`저쪽 ${n0}명은 우리 머릿수를 보고 진을 펴기도 전에 흔들렸다.`, `우리 깃발이 ${J(ter, '을를')} 덮자 저쪽 ${n0}명 가운데 칼을 뽑은 자가 절반도 안 되었다.`, `저쪽은 ${n0}명. 에워싸기도 전에 뒷줄부터 달아났다.`]
+    : even ? [`머릿수는 저쪽이 ${n0}명으로 ${foe.men0 > me.men ? '더 많았지만' : '엇비슷했지만'} 손속이 달랐다. 첫 부딪침에 저쪽 앞줄이 통째로 꺾였다.`, `저쪽 ${n0}명도 적은 수가 아니었다. 그러나 우리 쪽 앞줄 하나를 저쪽은 셋이 붙어도 막지 못했다.`, `${n0}명이 ${J(ter, '을를')} 메웠지만 우리 앞줄이 한 번 밀고 들어가자 대열이 실처럼 풀렸다.`]
+    : [`저쪽 ${n0}명은 첫 부딪침에 무너졌다.`, `저쪽 ${n0}명은 오래 버티지 못했다.`];
+  // 땅·철이 거든 한 마디(있을 때만)
+  const place = (o.attack ? { 산길: '좁은 산길이라 달아날 길도 하나뿐이었다.', 물가: '물가로 몰린 자들은 배를 찾다가 무기를 버렸다.', '성벽 아래': '성벽 위에서 버티던 자들이 문을 열고 나왔다.', 관문: '관문은 끝내 닫히지 못했다.', 초원: '초원이라 숨을 곳도 없었다.', 섬: '섬이라 물러설 곳도 없었다.' }
+    : { 산길: '좁은 산길을 줄지어 오르던 저쪽은 앞줄이 꺾이자 뒷줄까지 밀려 내려갔다.', 물가: '물을 건너던 자들이 강 한가운데서 돌아섰다.', '성벽 아래': '저쪽은 성벽에 사다리 하나 걸지 못했다.', 관문: '관문 앞까지 온 자가 하나도 없었다.', 초원: '초원 너머로 흙먼지만 멀어졌다.', 섬: '배에서 내린 자들이 다시 배로 쫓겨 갔다.' })[ter];
+  const sea = se === '겨울' ? '언 땅 위로 깃발이 떨어졌다.' : se === '여름' ? '한낮의 볕 아래 흙먼지만 자욱했다.' : '';
+  // 누구였나
+  const who = kind === 'gov' ? [`관군을 이끈 ${J(Ln, '은는')} 관인을 품에 안고 달아났다.`, `관군은 수레와 깃발을 버리고 고을로 물러갔다.`]
+    : kind === 'band' ? [`${J(Ln, '은는')} 졸개들을 버려두고 산으로 숨었다.`, `도적 떼는 약탈한 짐을 길에 쏟고 흩어졌다.`]
+    : kind === 'coal' ? [`연합의 깃발들이 저마다 다른 쪽으로 달아났다. 처음부터 한 몸이 아니었다.`, `${J(Ln, '은는')} 연합을 추스르려 했지만 먼저 등을 돌린 것은 저쪽 동맹들이었다.`]
+    : [`${J(Ln, '은는')} 깃발을 버리고 달아났다.`, `${J(Ln, '이가')} 남은 사람을 수습해 본산 쪽으로 물러났다.`, `${o.foe}의 무사들이 칼을 땅에 꽂고 길을 비켰다.`];
+  const tail = again ? [`${o.foe}에게는 ${again === 1 ? '두' : again === 2 ? '세' : '몇'} 번째 꺾임이다. 이번에도 버티지 못했다.`, `${J(o.foe, '은는')} 지난번 패배에서 일어서지 못한 채였다.`] : ['싸움이라 부를 것도 없었다.', '해가 기울기 전에 끝났다.', '우리 쪽은 다친 사람을 꼽을 만큼밖에 잃지 않았다.', '함성이 그치자 들리는 것은 말 울음뿐이었다.'];
+  return [head, fr(P, 'sweepHow' + (solo ? 's' : many ? 'm' : even ? 'e' : 'x'), how), place && P.R() < 0.6 ? place : sea && P.R() < 0.4 ? sea : '', fr(P, 'sweepWho' + kind, who), fr(P, 'sweepTail' + (again ? 'a' : ''), tail)].filter(Boolean).join(' ');
+}
 // 지형(싸움터의 곳 종류). 수성·성벽 보정은 그 땅을 지키는 쪽만 받는다
 const TER = {
   산: { n: '산길', 매복: 1.25, 기습: 1.1, 정면: 0.85, 진법: 0.9, 포위: 0.9 },
@@ -272,7 +300,7 @@ W.campaign = function* (P, o) {
     if (ratio >= 6 || (P.realm >= L.realm + 2 && ratio >= 2)) {
       st.sweep = (st.sweep || 0) + 1; B.sweep = true; routed = 1;
       me.lost = Math.round(Math.min(me.men * 0.02, foe.men * 0.03 * (P.R() + 0.3))); foe.men = Math.round(foe.men * (0.2 + P.R() * 0.2)); me.mor = Math.min(95, me.mor + 5);
-      log(o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 쳤다. ${L.name}${J(L.name, '이가').slice(-1)} 이끄는 ${foe.men0.toLocaleString()}명은 맞서 보기도 전에 무너졌다. 싸움이라 부를 것도 없었다.` : `${J(o.foe, '이가')} ${foe.men0.toLocaleString()}명으로 밀려왔다가 첫 부딪침에 무너졌다. ${L.name}${J(L.name, '은는').slice(-1)} 깃발을 버리고 달아났다. 싸움이라 부를 것도 없었다.`, 'ok');
+      log(sweepLine(P, { o, C, L, me, foe, T, B, h }), 'ok');
       return end(true, false);
     } }
   

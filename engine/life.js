@@ -259,6 +259,16 @@ LIFE.create = function (opts = {}) {
 
 // ---------- 도우미 ----------
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
+// 같은 글이 잇달아 나오지 않게 고른다(2026-12-09 감사: 한 생에 '칼을 뽑기도 전에 손목이 꺾였다' 42번). 갈래(key)마다 최근에 쓴 글을 기억해 두고,
+// 목록의 절반 남짓이 돌 때까지는 다시 꺼내지 않는다. 기억은 P.flags에 남아 해를 넘겨도 이어진다
+function fresh(P, key, list) {
+  if (!list || !list.length) return ''; if (list.length === 1) return list[0];
+  const fr = P.flags._fr || (P.flags._fr = {}), seen = fr[key] || (fr[key] = []);
+  const l = list.filter(x => !seen.includes(x)), t = pk(P, l.length ? l : list);
+  seen.push(t); const keep = Math.max(1, Math.ceil(list.length * 0.6)); while (seen.length > keep) seen.shift();
+  return t;
+}
+LIFE.fresh = fresh;
 function wpick(P, list, wf) { let tot = 0; const ws = list.map(x => { const w = Math.max(0, wf(x)); tot += w; return w; }); if (tot <= 0) return null; let r = P.R() * tot; for (let i = 0; i < list.length; i++) if ((r -= ws[i]) <= 0) return list[i]; return list[list.length - 1]; }
 const d100 = P => 1 + Math.floor(P.R() * 100);
 const d6 = P => 1 + Math.floor(P.R() * 6);
@@ -4987,8 +4997,8 @@ const GROUP_CORE = {
   power: (P, mine, theirs, myAvg, enemy) => winP(P, groupPow(myAvg, mine, wuwei(P)), groupPow(enemy.avg, theirs, npcWuwei(enemy.leader)) * (LIFE.AF ? LIFE.AF.groupFoeMul(P, theirs) : 1), P._warMul || 1, 1, Math.max(P.realm, enemy.leader.realm)), // _warMul: 전쟁 연계의 사기·기세(engine/war.js chainMul)
   finish(P, enemy, win, theirs) {
     P.real = Math.min(1000, P.real + 40);
-    if (win) { say(P, theirs > 3 ? `남은 ${theirs}명이 등을 돌려 흩어졌다. 저쪽이 무너졌다.` : `저쪽이 무너졌다.`, 'ok'); afterBeatBacked(P, enemy.leader); loot(P, enemy.leader, 1 + Math.sqrt(enemy.men) / 3, `${enemy.leader.org || enemy.leader.name + '의 무리'}에게서`); }
-    else { say(P, '끝내 밀렸다.', 'ng'); if (P.R() < 0.3) hurtMe(P, 2); if (P.R() < 0.05) die(P, `${enemy.leader.name}의 무리와 싸우다 쓰러졌다`, 'combat'); }
+    if (win) { const ln = enemy.leader && enemy.leader.name; say(P, theirs > 3 ? fresh(P, 'grpWinM', [`남은 ${theirs}명이 등을 돌려 흩어졌다. 저쪽이 무너졌다.`, `저쪽 대열이 갈라지더니 남은 ${theirs}명이 저마다 다른 쪽으로 달아났다.`, `${ln ? J(ln, '이가') + ' 물러나라 외치자' : '누군가 물러나라 외치자'} 남은 ${theirs}명이 한꺼번에 등을 보였다.`, `남은 ${theirs}명이 병기를 버리고 흩어졌다. 쫓지 않았다.`]) : fresh(P, 'grpWin', ['저쪽이 무너졌다.', '마지막 남은 자가 병기를 던지고 달아났다.', '저쪽에 서 있는 자가 없었다.', `${ln ? J(ln, '이가') + ' 쓰러지자' : '우두머리가 쓰러지자'} 남은 자들도 칼을 거두었다.`]), 'ok'); afterBeatBacked(P, enemy.leader); loot(P, enemy.leader, 1 + Math.sqrt(enemy.men) / 3, `${enemy.leader.org || enemy.leader.name + '의 무리'}에게서`); }
+    else { say(P, fresh(P, 'grpLose', ['끝내 밀렸다.', '버티던 대열이 무너졌다. 다친 이들을 끌고 물러났다.', '저쪽 기세를 꺾지 못했다. 자리를 내주고 물러섰다.', '해가 지도록 밀고 밀렸지만 끝내 우리가 먼저 물러났다.']), 'ng'); if (P.R() < 0.3) hurtMe(P, 2); if (P.R() < 0.05) die(P, `${enemy.leader.name}의 무리와 싸우다 쓰러졌다`, 'combat'); }
     return { win, outcome: win ? '성공' : '실패' };
   },
 };
@@ -5124,6 +5134,29 @@ function* rumorStep(P, th) {
 const GAP_LOW = ['기세에 눌린 {who}가 칼을 거두고 물러났다.', '{who}가 눈을 마주치자마자 고개를 숙였다. "몰라뵈었습니다."', '손을 쓰기도 전에 {who}의 무릎이 먼저 꺾였다.', '{who}가 슬금슬금 뒷걸음질 치더니 줄행랑을 놓았다.', '{who}가 포권하고 길을 비켰다. 더 볼 것도 없는 일이었다.'];
 const GAP_RASH = ['{who}가 무모하게 달려들었다. 한 수에 칼이 떨어졌다.', '{who}가 겁 없이 덤볐지만 옷깃 하나 스치지 못하고 나동그라졌다.'];
 const GAP_TEACH = ['{who}가 비무를 청했지만 겨룰 거리가 못 되었다. 몇 수 받아 주며 허점을 짚어 주었다.', '{who}의 초식을 손가락 하나로 흘리고 한마디 일러 주었다. {who}가 깊이 고개를 숙였다.'];
+// 경지 차가 큰 싸움의 한 줄(2026-12-09 감사: 사슴에게도 '칼을 뽑기도 전에 손목이 꺾였다'). 상대가 짐승인지, 맨손인지, 무엇을 드는지,
+// 얼마나 벌어졌는지에 따라 고른다. 고르는 쪽은 fresh로 돌린다
+const GAP_KILL = {
+  beast: ['덮쳐 오는 {who}의 앞발을 비켜 서며 목덜미를 눌렀다. 버둥거림이 곧 멎었다.', '{who}가 땅을 차고 뛰어오르는 순간 손바닥이 먼저 닿았다. 큰 몸이 풀썩 주저앉았다.', '{who}가 이빨을 드러냈지만 한 발도 다가오지 못했다. 손끝 한 번에 끝났다.', '{who}가 몇 번 몸을 틀며 빠져나가려 했지만 이미 등 뒤를 잡은 뒤였다.'],
+  fist: ['{who}의 주먹이 닿기도 전에 팔꿈치가 꺾였다. 한 수에 끝났다.', '{who}가 발을 차올렸지만 정강이를 눌러 바닥에 주저앉혔다. 겨룰 거리가 못 되었다.', '{who}가 몸을 날려 파고들었지만 어깨를 한 번 짚자 그대로 무너졌다.'],
+  pole: ['{who}가 찌른 창대를 맨손으로 잡아 꺾었다. 한 수에 끝났다.', '{who}의 창끝이 겨우 내 소매 언저리를 맴돌았다. 자루를 따라 들어가 한 번 손을 썼다.'],
+  dart: ['{who}가 던진 암기를 소매로 쓸어 담았다. 던질 것을 다 쓰기도 전에 끝났다.', '{who}의 손이 품으로 가는 순간 이미 거리가 사라졌다.'],
+  blade: ['{who}가 칼을 뽑기도 전에 손목이 꺾였다. 한 수에 끝났다.', '{who}의 칼이 내 옷깃에도 닿지 못했다. 단 한 번 손을 썼다.', '{who}가 칼을 휘두른 자리에 나는 이미 없었다. 등 뒤에서 한 번 짚었다.', '{who}의 칼날을 손가락 둘로 집어 비틀었다. 칼이 땅에 떨어졌다.'],
+  any: ['{who}가 몇 걸음 달아나다 등을 잡혔다. 겨룰 거리가 못 되었다.', '{who}는 무엇에 맞았는지도 모르고 쓰러졌다.', '{who}가 기합을 넣고 달려들었다. 기합이 끝나기도 전에 쓰러졌다.'],
+  far: ['{who}는 내가 움직인 것도 보지 못했다. 바람 소리만 남았다.', '눈짓 한 번에 {who}의 몸이 굳었다. 손을 쓸 것도 없었다.', '{who}가 기세에 눌려 무릎부터 꺾였다. 일어서지 못했다.'],
+};
+const GAP_LOW_BEAST = ['눈을 마주치자 {who}가 귀를 접고 물러났다. 이내 숲으로 사라졌다.', '{who}가 낮게 울며 맴돌다가 몸을 돌렸다.', '기척을 조금 풀자 {who}가 놀라 달아났다.'];
+const GAP_RASH_BEAST = ['{who}가 겁 없이 덮쳤다. 한 번 손을 쓰자 나동그라졌다.', '{who}가 이빨을 드러내며 달려들었지만 몸을 비키며 한 번 눌러 두었다.'];
+const GAP_RASH_FIST = ['{who}가 주먹을 휘두르며 덤볐다. 손목을 잡아 비틀자 그대로 주저앉았다.', '{who}가 무모하게 파고들었다. 어깨를 한 번 밀어 내자 저만치 굴렀다.'];
+function gapKind(n) {
+  if (n.beast) return 'beast';
+  const W = LIFE.W && LIFE.W.npc ? LIFE.W.npc(n) : null, g = W && W.g;
+  return g === '권' || g === '각' ? 'fist' : g === '창' ? 'pole' : g === '암기' ? 'dart' : 'blade';
+}
+function gapLine(P, n, gap, kind) {
+  const k = kind || gapKind(n), l = GAP_KILL[k].concat(k === 'beast' ? [] : GAP_KILL.any, gap >= 4 && k !== 'beast' ? GAP_KILL.far : []);
+  return fresh(P, 'gap_' + k, l);
+}
 const GAP_TAUGHT = ['{who}가 소매만 털어 내 칼을 받아 냈다. 겨룬 것이 아니라 배운 것이었다.', '세 수 만에 {who}가 손을 거두었다. "아직 멀었다. 그래도 바탕은 있구나."'];
 // 당대 현경은 각 세력의 최강자(맹주·교주·천마·련주)뿐이다. 맞수·사형처럼 내 경지를 따라 세운 상대도 화경에서 멈춘다
 // 경지의 천장(2026-12-02): 현경은 한 세대 0~3명, 맹주·교주·천마·사도련주·천하제일 같은 자리만.
@@ -5153,9 +5186,10 @@ function* realmGap(P, n, title, opts, per) {
     const backs = P.flags.hidden ? 0.3 : grudge ? 0.4 : gap >= 3 ? 0.97 : 0.8;
     const won = { win: true, stage: '대승', outcome: '대성공', per, res: '평상', cowed: true };
     // 목숨을 건 자리(흉적 소굴·추격)에서는 물러날 데가 없다: '칼을 거두고 물러났다' 뒤에 '바닥에 쓰러졌다'가 이어지지 않게 한 수에 제압한다(2026-12-09 QA)
-    if (opts.lethal) { say(P, line(['{who}가 칼을 뽑기도 전에 손목이 꺾였다. 한 수에 끝났다.', '{who}가 몇 걸음 달아나다 등을 잡혔다. 겨룰 거리가 못 되었다.', '{who}의 칼이 내 옷깃에도 닿지 못했다. 단 한 번 손을 썼다.']), 'ok'); addFame(P, 8); P.wins++; if (n.t === '사' || n.t === '마') loot(P, n, 0.5); return won; }
-    if (P.R() < backs) { say(P, line(GAP_LOW), 'ok'); addFame(P, 3); return won; }
-    say(P, line(GAP_RASH), 'ok'); addFame(P, 8); P.wins++;
+    if (opts.lethal) { say(P, fill(gapLine(P, n, gap), who, ''), 'ok'); addFame(P, 8); P.wins++; if (n.t === '사' || n.t === '마') loot(P, n, 0.5); return won; }
+    const kd = gapKind(n);
+    if (P.R() < backs) { say(P, fill(fresh(P, 'gapLow' + (kd === 'beast' ? 'B' : ''), kd === 'beast' ? GAP_LOW_BEAST : GAP_LOW), who, ''), 'ok'); addFame(P, 3); return won; }
+    say(P, fill(fresh(P, 'gapRash' + kd, kd === 'beast' ? GAP_RASH_BEAST : kd === 'fist' ? GAP_RASH_FIST : GAP_RASH), who, ''), 'ok'); addFame(P, 8); P.wins++;
     if (opts.lethal && (n.t === '사' || n.t === '마')) loot(P, n, 0.5);
     return won;
   }
@@ -7034,7 +7068,7 @@ function* spareAsk(P, n, fo = {}) {
     return false;
   }
   n.spared = P.year; n.bond += 5; meet(P, n, '아는 사람');
-  { const sp = ['{o} 살려 보냈다. 비틀거리며 사라지는 등을 오래 보았다.', '손을 거두고 길을 비켜 주었다. {a} 한동안 나를 노려보다 돌아섰다.', '"다시 내 앞에 서지 마라." {a} 피 묻은 소매로 입가를 훔치며 물러갔다.', '{o} 그냥 보냈다. 목숨 하나 거두지 않은 것이 이상하게 마음을 가볍게 했다.', '쓰러진 {o} 일으켜 세워 보냈다. 고맙다는 말은 끝내 없었다.'], u = P._spareT || (P._spareT = []), l = sp.filter(x => !u.includes(x)), t = pk(P, l.length ? l : sp); u.push(t); say(P, t.replace('{o}', J(n.name, '을를')).replace('{a}', J(n.name, '이가')), 'muted', P.month); } /* 살려 보낸 장면이 판박이로 되풀이되지 않게 */
+  { const sp = ['{o} 살려 보냈다. 비틀거리며 사라지는 등을 오래 보았다.', '손을 거두고 길을 비켜 주었다. {a} 한동안 나를 노려보다 돌아섰다.', '"다시 내 앞에 서지 마라." {a} 피 묻은 소매로 입가를 훔치며 물러갔다.', '{o} 그냥 보냈다. 목숨 하나 거두지 않은 것이 이상하게 마음을 가볍게 했다.', '쓰러진 {o} 일으켜 세워 보냈다. 고맙다는 말은 끝내 없었다.'], u = P._spareT || (P._spareT = []), l = sp.filter(x => !u.includes(x)), t = pk(P, l.length ? l : sp); u.push(t); n.spareCold = /노려보|서지 마라|끝내 없었/.test(t) ? P.year : null; /* 노려보다 돌아선 자, 내가 '다시 서지 마라' 한 자는 그 길로 돌아와 무릎 꿇지 않는다(2026-12-09 감사) */ say(P, t.replace('{o}', J(n.name, '을를')).replace('{a}', J(n.name, '이가')), 'muted', P.month); } /* 살려 보낸 장면이 판박이로 되풀이되지 않게 */
   const g = temperOf(P, n);
   if (g === '의' || (g === '담담' && P.R() < 0.5)) addHook(P, { k: '보은', n, due: P.year + 2 + Math.floor(P.R() * 5), why: `${J(n.name, '을를')} 살려 보낸 일` });
   else if (g === '오만' || g === '탐') addHook(P, { k: '설욕적', n, due: P.year + 2 + Math.floor(P.R() * 4), why: `${J(n.name, '을를')} 살려 보낸 일` });
@@ -7576,14 +7610,29 @@ function* oath(P, n) {
     if (nf && !(P.member && P.member.fid === nf.id) && ((nf.prestige || 0) >= 2 || ['sect', 'clan', 'demon', 'league', 'guard'].includes(nf.lad))) return;
     if (LIFE.talkEnemy && LIFE.talkEnemy(P, n)) return;
     if (P.flags.gongjeok && LIFE.talkSideN && LIFE.talkSideN(n) === '정') return; }
+  // 2026-12-09 감사(143세 생): 충성 맹세 25번, 그 가운데 자동 진행이 반반으로 '돌려보냈다'. 노려보며 돌아선 자·앙심 품은 성미는 맹세하지 않고,
+  // 맹세는 두 해에 한 번까지, 한 사람에게 한 번이다
+  if (n.oathY || (P.flags.oathY && P.year - P.flags.oathY < 2)) return;
+  if (n.spared === P.year && (n.spareCold === P.year || ['오만', '탐'].includes(temperOf(P, n)))) return;
   if (P.R() >= p) return;
+  n.oathY = P.year; P.flags.oathY = P.year;
   const hint = LIFE.BD ? ' ' + LIFE.BD.hint(P, n) : ''; // 들이기 전에 뒤탈이 말로 보인다(T41)
   // 방금 살려 보낸 상대면 돌아서던 걸음을 멈추고 맹세한다(살려 준 뒤에 '목숨을 거두지 않으신다면'이라 빌지 않게)
   const text = n.spared === P.year ? `돌아서던 ${J(n.name, '이가')} 걸음을 멈추고 무릎을 꿇었다. "살려 주신 목숨입니다. 평생 모시겠습니다." 충성을 맹세한다.${hint}` : `${J(n.name, '이가')} 무릎을 꿇었다. "목숨을 거두지 않으신다면 평생 모시겠습니다." 충성을 맹세한다.${hint}`;
-  const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '충성의 맹세', text, who: n, keepTalk: true, month: P.month, options: [['받아들인다', `수하가 된다. ${sizeUp(P, n).txt}`, 'fore'], ['돌려보낸다', '', 'fore']] };
+  // 거둘 자리가 있는가: 세력·수하가 있으면 사람 하나 늘 뿐이다. 홀몸이면 데리고 다닐 처지가 아니다
+  const room = !!P.force || (P.men || 0) > 0, bag = n.bag || 'none', shady = bag === 'turn' || (bag === 'hunted' && !P.force);
+  const ch = P.auto ? (room && !shady ? (P.R() < 0.85 ? 0 : 1) : (P.R() < (shady ? 0.1 : 0.3) ? 0 : 1)) : yield { ask: '충성의 맹세', text, who: n, keepTalk: true, month: P.month, options: [['받아들인다', `수하가 된다. ${sizeUp(P, n).txt}`, 'fore'], ['돌려보낸다', room ? '' : '거느릴 자리가 없는 몸이다', 'fore']] };
   say(P, text, 'bond', P.month);
   if (ch === 0) { meet(P, n, '수하'); n.bond = Math.max(n.bond, 25); gainMen(P, 1); say(P, `${J(n.name, '이가')} 수하가 되었다.`, 'ok', P.month); addAch(P, '충성의 맹세'); if (LIFE.BD) LIFE.BD.take(P, n, '맹세'); }
-  else { addFame(P, 30); say(P, '돌려보냈다.', 'muted', P.month); }
+  else {
+    addFame(P, 30); n.bond = (n.bond || 0) + 5;
+    // 돌려보내는 까닭이 말에 드러난다: 뒤가 구린 눈치, 거느릴 자리가 없는 홀몸, 사문에 매인 몸, 젊은 상대
+    const why = shady ? (bag === 'turn' ? ['문 쪽을 살피는 눈을 곁에 둘 수는 없었다. "마음만 받겠소. 가시오."', '"그 무릎은 더 큰 쪽이 부르면 또 꺾일 무릎이오." 손을 저어 일으켜 세웠다.'] : ['"쫓기는 몸을 거두면 그 칼도 같이 들어오오. 제 일부터 매듭지으시오."', '뒤를 자꾸 돌아보는 사람이었다. "갚을 생각은 마시오. 몸이나 숨기시오."'])
+      : !room ? (P.member ? ['"나도 사문에 매인 몸이오. 사람을 거둘 처지가 못 되오."', '"사문의 허락 없이 사람을 둘 수는 없소. 그 마음은 고맙게 받겠소."'] : ['"나는 거느릴 사람도, 먹일 곳간도 없는 떠돌이요. 제 길을 가시오."', '"혼자 다니는 몸이오. 따라와 봐야 길바닥 잠이오." 손을 저었다.'])
+      : (n.age || 30) < 25 ? ['"살려 준 값은 바르게 사는 것으로 갚으시오. 아직 젊지 않소."'] : ['"목숨 하나 빚졌다고 평생을 걸 일은 아니오." 일으켜 세웠다.', '"모실 사람은 따로 찾으시오. 나는 사람을 부릴 그릇이 못 되오."'];
+    const after = [`${J(n.name, '이가')} 세 번 절하고 떠났다.`, `${J(n.name, '이가')} 한참 땅을 내려다보다 일어섰다. 언젠가 갚겠다는 말을 남겼다.`, `${J(n.name, '이가')} 고개를 숙이고 돌아섰다.`];
+    say(P, `${fresh(P, 'oathNo', why)} ${fresh(P, 'oathNoA', after)}`, 'muted', P.month);
+  }
 }
 
 // 세력이 있을 때의 기회: 제자 모집, 토벌·습격으로 하위 세력 거두기(사용자 검토 2026-11-25)
