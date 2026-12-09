@@ -108,8 +108,8 @@ const PLAN_DEF = [
   ['폐관', P => ['폐관', '폐관', '폐관', '폐관'], P => P.arts.length, '문을 닫는다. 사건이 오지 않고 성취·내공 ×1.6'],
   ['소속의 일', P => { const l = ladOf(P); return l === 'escort' ? ['의뢰', '의뢰', '의뢰', '수련'] : l === 'bandit' ? ['의뢰', '의뢰', '수련', '운기'] : P.career === 'military' && !P.member ? ['생업', '생업', '생업', '수련'] : ['사문', '사문', '수련', '운기']; }, P => P.member || P.career === 'military', '소속에서 맡은 일을 한다. 공적이 쌓인다'],
   ['생업', P => P.career === 'scholar' ? ['글공부', '글공부', '글공부', '생업'] : P.arts.length && !P.flags.quiet ? (LIFE.W && LIFE.W.basicOnly(P) ? ['생업', '생업', '생업', '수련'] : ['수련', '운기', '생업', '생업']) : ['생업', '생업', '생업', '생업'], P => true, '먹고살 일을 한다. 무공이 있으면 틈틈이 닦는다'],
-  ['강호 유람', P => P.arts.length ? ['유람', '탐색', '수련', '운기'] : ['유람', '유람', '생업', '가족'], P => true, '떠돌며 견문을 넓히고 기연과 일거리를 찾는다'],
-  ['협행·의뢰', P => P.align >= 0 ? ['협행', '협행', '의뢰', '수련'] : ['의뢰', '의뢰', '수련', '운기'], P => P.arts.length, '칼로 남의 일을 해결한다'],
+  ['강호 유람', P => P.force ? ['유람', '탐색', '세력', '수련'] : P.arts.length ? ['유람', '탐색', '수련', '운기'] : ['유람', '유람', '생업', '가족'], P => true, '떠돌며 견문을 넓히고 기연과 일거리를 찾는다'],
+  ['협행·의뢰', P => P.force ? [P.align >= 0 ? '협행' : '의뢰', '의뢰', '세력', '수련'] : P.align >= 0 ? ['협행', '협행', '의뢰', '수련'] : ['의뢰', '의뢰', '수련', '운기'], P => P.arts.length, '칼로 남의 일을 해결한다'],
   ['사람과 함께', P => ['가족', '벗', relPeople(P, ['정인', '마음에 둔 사람']).length || !P.spouse ? '연애' : '가족', relPeople(P, ['스승']).length ? '스승' : relPeople(P, ['제자']).length ? '제자' : '생업'], P => true, '식구·벗·스승·제자와 시간을 보낸다'],
   ['세력 운영', P => ['세력', '세력', '수련', '운기'], P => P.force, '내 세력을 돌본다'],
   ['요양', P => ['가족', '가족', P.arts.length ? '운기' : '가족', '가족'], P => (P.wounds || []).length > 0 || P.hurt > 0 || P.age >= 60, '몸을 추스른다. 상처가 두세 배 빨리 낫고 무리해서 도지는 일이 없다'],
@@ -136,7 +136,7 @@ const ARCH = { wudang: '태청각', huashan: '자하각', kunlun: '옥허각', q
 function archOf(f) { if (!f) return '장경각'; return ARCH[f.id] || (f.rel === '불' ? '장경각' : f.lad === 'clan' ? '가전 서각' : f.rel === '도' ? '장서각' : ['demon', 'shadow'].includes(f.lad) ? '비경각' : '비전각'); }
 function archFix(P, s) { if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
 LIFE.archOf = archOf; LIFE.archFix = archFix;
-LIFE.plansFor = P => P.age < 15 || P.captivity ? [] : PLAN_DEF.filter(d => d[2](P) && !(LIFE.W && !LIFE.W.planOk(P, d[0])) && !(boundWhy(P) && ['강호 유람', '협행·의뢰'].includes(d[0])) && !(orgBound(P) && ['사람과 함께', '생업'].includes(d[0]))).map(d => ({ n: d[0], desc: d[3] }));
+LIFE.plansFor = P => P.age < 15 || P.captivity ? [] : PLAN_DEF.filter(d => d[2](P) && !(LIFE.W && !LIFE.W.planOk(P, d[0])) && !(boundWhy(P) && ['강호 유람', '협행·의뢰'].includes(d[0])) && !(orgBound(P) && ['사람과 함께', '생업'].includes(d[0])) && !(d[0] === '생업' && !P.career && isHead(P))).map(d => ({ n: d[0], desc: d[3] }));
 function planSlots(P) { const k = PLAN_ALIAS[P.plan] || P.plan; return (PLANS[k] || PLANS.수련)(P); }
 const CHILD_ROLE = { '옆집 아이': '어릴 적 동무', '동네 골목대장': '어릴 적 골목대장', '골목대장 아이': '어릴 적 골목대장' };
 function fixPlan(P) {
@@ -155,7 +155,22 @@ const PLAN_WORD = {
   '강호 유람': ['봇짐을 메고 강호를 떠돈다', 2, '봇짐을 메고 강호를 떠돌기로 했다'], '협행·의뢰': ['칼 한 자루로 남의 일을 맡아 해결한다', 3, '칼 한 자루로 남의 일을 맡기로 했다'], '사람과 함께': ['식구와 벗 곁에서 지낸다', 2, '식구와 벗 곁에서 지내기로 했다'],
   '세력 운영': ['내 세력을 다진다', 3, '내 세력을 다지기로 했다'], 요양: ['몸을 추스른다', 1, '몸부터 추스르기로 했다'],
 };
+// 세력의 우두머리가 고르는 길(2026-12-09 사용자: 장난파 문주에게 '봇짐을 메고 강호를 떠돈다', '칼 한 자루로 남의 일을 맡아 해결한다',
+// '생업에 힘써 살림을 일군다'가 그대로 떴다). 같은 길이라도 자리에 맞는 말로 부르고, 무엇을 하게 되는지 한 줄 덧붙인다(넷째 칸).
+// 생업이 없는 우두머리에게는 생업 길을 내지 않는다(plansFor). 세운 세력이 있으면 외유·청탁에도 세력 일이 한 칸 섞인다(PLAN_DEF)
+const headOf = P => P.force ? P.force.name : P.member && facDef(P.member.fid) ? facDef(P.member.fid).n : '세력';
+const HEAD_WORD = {
+  수련: P => ['무공에만 매달린다', 3, '무공에만 매달리기로 했다', `${headOf(P)}의 일은 수하들에게 맡기고 초식과 운기에 매달린다`],
+  폐관: P => ['문을 닫아걸고 폐관에 든다', 3, '문을 닫아걸고 폐관에 들었다', `사건이 오지 않고 성취·내공 ×1.6. 그동안 ${J(headOf(P), '은는')} 남은 이들이 지킨다`],
+  생업: P => { const c = careerDef(P.career); return ['살림과 돈줄을 손수 챙긴다', 3, '살림과 돈줄을 손수 챙기기로 했다', `${c ? `내 ${c.n} 벌이로 ` : ''}${headOf(P)}의 돈줄을 댄다. 무공은 틈틈이 닦는다`]; },
+  '강호 유람': P => ['수하 몇을 데리고 강호를 둘러본다', 2, '수하 몇을 데리고 강호를 둘러보기로 했다', `${headOf(P)}의 이름을 걸고 다니며 견문을 넓히고 기연과 인재를 찾는다. 집안일은 남은 이들이 본다`],
+  '협행·의뢰': P => [`${headOf(P)}에 들어온 청탁을 손수 맡는다`, 3, `${headOf(P)}에 들어온 청탁을 손수 맡기로 했다`, '고을과 상인들이 맡긴 분쟁·호위·토벌에 직접 나선다. 이름과 돈이 들어오고 칼을 섞을 일이 잦다'],
+  '사람과 함께': P => ['식구와 벗 곁에서 지낸다', 2, '식구와 벗 곁에서 지내기로 했다', `${headOf(P)}의 일은 수하들에게 맡기고 식구·벗·제자와 시간을 보낸다`],
+  '세력 운영': P => [`${J(headOf(P), '을를')} 다진다`, 3, `${J(headOf(P), '을를')} 다지기로 했다`, '사람을 들이고 빈자리를 채우며 살림과 이웃 세력과의 사이를 돌본다'],
+  '소속의 일': P => [`${headOf(P)}의 대소사를 직접 챙긴다`, 3, `${headOf(P)}의 대소사를 직접 챙기기로 했다`, '문도들의 일과 바깥 세력과의 일을 손수 처리한다. 공적과 위신이 쌓인다'],
+};
 function planWord(P, n) {
+  if (isHead(P) && HEAD_WORD[n]) return HEAD_WORD[n](P);
   if (n === '소속의 일') { const f = P.member && facDef(P.member.fid), l = ladOf(P); const t = l === 'escort' ? '표행을 따라다니며 공을 쌓' : l === 'bandit' ? '산채의 일에 몸을 담그' : f ? `${f.n}의 일을 맡아 공을 쌓` : P.career === 'military' ? '군영의 일에 매이' : '맡은 일에 매이'; return [t.replace(/쌓$/, '쌓는다').replace(/그$/, '근다').replace(/이$/, '인다'), 3, t + '기로 했다']; }
   return PLAN_WORD[n] || (n === '생업' ? ['강호와 연을 끊고 생업에 몰두한다', 5, '강호와 연을 끊고 생업에 몰두하기로 했다'] : [n, 2, `${n}에 힘쓰기로 했다`]); // 표에 없는 길도 '하고 보낸 해들' 머리말이 비지 않게(2026-12-04 QA: "undefined" 하고 보낸 해들)
 }
@@ -192,14 +207,14 @@ function* commitYear(P) {
   const f = P.member && facDef(P.member.fid);
   const jinsan = f && f.lad === 'sect' && P.member.kind === '정식' && (DISC_LV[P.member.disc] ?? 0) < 3 && P.realm >= 1 && P.age <= 30 && !P.flags.jinsanAsked && P.R() < 0.5;
   if (jinsan) { P.flags.jinsanAsked = true; opts.push({ n: '수련', t: '진산제자 수련에 든다', h: '다섯 해 동안 산문을 떠나지 못한다', y: 5, jin: true }); }
-  for (const d of l) { const w = planWord(P, d.n); opts.push({ n: d.n, t: w[0], h: `${YN[w[1]] || w[1]} 해`, y: w[1], did: w[2] }); }
+  for (const d of l) { const w = planWord(P, d.n); opts.push({ n: d.n, t: w[0], h: `${YN[w[1]] || w[1]} 해. ${w[3] || d.desc}`, y: w[1], did: w[2] }); }
   // 25단계: 강호와 연을 끊고 생업에 몰두한다 / 다섯 해가 지나면 다시 나설 수 있다
   if (LIFE.W && !P.flags.quiet && P.career && !P.member && !P.force && !P.captivity) opts.push({ n: '생업', t: '강호와 연을 끊고 생업에 몰두한다', h: '다섯 해. 칼 쓰는 일과 무림의 부름에서 멀어지고 생업이 빨리 는다', y: 5, quiet: 1, did: '강호와 연을 끊고 생업에 몰두하기로 했다' });
   if (LIFE.W && P.flags.quiet && LIFE.W.quietYears(P) >= 5) opts.push({ n: '강호 유람', t: '다시 강호로 나선다', h: '두 해. 걸어 둔 칼을 내린다', y: 2, unquiet: 1, did: '걸어 둔 칼을 내리고 다시 강호로 나서기로 했다' });
   const first = !P.flags.planCtx, changed = !first && P.flags.planCtx !== ctx;
   const head = first ? '이제 한 사람 몫을 하는 나이다. 앞날은 내가 정한다.' : changed ? '처지가 달라졌다. 앞으로를 다시 정해야 한다.' : `${planWord(P, P.plan)[2].replace(/기로 했다$/, '기로 하고').replace(/들었다$/, '들어')} 보낸 해들이 지났다. 앞으로를 다시 정한다.` /* 따옴표로 묶으면 대사창이 화자 없는 대사로 띄웠다(2026-12-04) */;
   const lead = jinsan ? ` ${f.n}의 장로가 나를 불렀다. "진산제자가 될 그릇인지 보자. 다섯 해 동안 산문 밖으로 나가지 말고 무공만 닦아라."` : '';
-  const ch = yield { ask: '앞으로 몇 해', text: head + lead, options: opts.map(o => [o.t, o.h]) };
+  const ch = yield { ask: '앞으로 몇 해', text: head + lead, options: opts.map(o => [o.t, o.h, 'fore']) }; // 'fore': 길의 설명은 눈치로 가리지 않는다(D.hints)
   const o = opts[Number.isInteger(ch) && opts[ch] ? ch : 0];
   // 문을 걸기 전에 이어지던 일부터 매듭짓는다(2026-12-03 사용자: 진행 중인 연계 사건이 있으면 그것부터). 예전엔 폐관 동안 때가 된 후속이 사라졌다
   if ((o.n === '폐관' || o.jin) && (P.followUps || []).length && !P.jail) {
@@ -3417,7 +3432,9 @@ function pickArtDef(P, gi, npc) {
   const fid = (npc && npc.fid) || (P.member && P.member.fid);
   if (!fid && gi === 0 && LIFE.W) return LIFE.W.basicFor(P); // 25단계: 소속 없는 삼류 무공은 누구나 구하는 기초 무공뿐이다
   let a = fid ? factionArt(P, fid, gi) : null;
-  if (!a || gIdx(a.g) < gi - 1) { const pool = LIFE.ARTS_BY_G[gi].filter(x => !P.arts.some(b => b.def.n === x.n) && !(P.books || []).some(b => b.def.n === x.n)); a = pk(P, pool.filter(x => x.f === 'free').length && P.R() < 0.5 ? pool.filter(x => x.f === 'free') : pool); }
+  // 그 세력에서 줄 무공이 없을 때 아무 문파의 무공이나 집어 오지 않는다(2026-12-09 QA: 스승의 비전으로 하북팽가 오호단문도). 상승 이상은 떠도는 무공(free)과 내 문파 것 가운데 자리가 되는 것만
+  if (!a || gIdx(a.g) < gi - 1) { const pool = LIFE.ARTS_BY_G[gi].filter(x => !P.arts.some(b => b.def.n === x.n) && !(P.books || []).some(b => b.def.n === x.n) && (gi < 3 || x.f === 'free' || (P.member && x.f === P.member.fid && LIFE.T && LIFE.T.artSeat && LIFE.T.artSeat(P, facDef(x.f), x))));
+    if (!pool.length && gi >= 3) return a || pickArtDef(P, gi - 1, npc); a = pk(P, pool.filter(x => x.f === 'free').length && P.R() < 0.5 ? pool.filter(x => x.f === 'free') : pool); }
   return a;
 }
 // 비급(12단계 5장): 해독에 실패해도 짐에 남는다. 해마다 다시 펼치고, 펼칠수록 쉬워진다
@@ -7594,7 +7611,12 @@ const PROJECTS = {
   revenge: { n: '원수를 쫓는 길', yrs: 5, ok: P => relPeople(P, ['원수']).length && P.realm >= 1, step: P => check(P, '수읽기', 55).ok, done: function* (P) { const f = relPeople(P, ['원수'])[0]; if (!f) return; say(P, `다섯 해를 쫓은 끝에 ${J(f.name, '을를')} 막다른 곳으로 몰았다.`, 'big'); const r = yield* fight(P, f, { lethal: true, pMul: 1.2 }); if (r.win) { f.rels = f.rels.filter(x => x !== '원수'); f.alive = false; addAch(P, '원수를 갚다'); } }, lines: ['원수가 머물던 객잔을 찾았다. 사흘 늦었다.', '원수의 옛 동료를 만나 행방을 들었다.', '원수의 그림자를 쫓아 강을 건넜다.', '원수가 남긴 흔적이 짙어진다.'] },
   pupil: { n: '아이 하나를 길러 낸다', yrs: 8, ok: P => P.realm >= 3 && P.age >= 30, step: P => true, start: P => { const d = makeNpc(P, '거둔 아이', [-9, -9]); d.realm = 0; d.age = 8; d.tal = 0.8 + P.R() * 0.7; meet(P, d, '제자'); d.bond = 40; P.projectPupil = d.id; say(P, `${J(d.name, '을를')} 거두어 직접 기르기로 했다.`, 'bond'); }, each: P => { const d = P.bonds.find(b => b.id === P.projectPupil); if (d && d.alive && d.realm < P.realm - 1 && P.R() < 0.4) { d.realm++; say(P, `기르는 아이 ${J(d.name, '이가')} ${REALMS[d.realm]}에 올랐다.`, 'bond'); } }, done: P => { const d = P.bonds.find(b => b.id === P.projectPupil); if (d && d.alive) { d.realm = Math.max(d.realm, P.realm - 1); d.bond += 30; addFame(P, 500); say(P, `${J(d.name, '이가')} ${REALMS[d.realm]}의 무인으로 자라 큰절을 올렸다.`, 'big'); addAch(P, '청출어람(제자)'); } }, lines: ['아이에게 마보를 세웠다.', '아이가 처음으로 초식을 이어 펼쳤다.', '아이가 열병을 앓아 밤을 새웠다.', '아이가 사형제들과 비무를 했다.'] },
   journey: { n: '천하를 한 바퀴 돈다', yrs: 5, ok: P => P.age >= 18 && P.realm >= 1 && !orgBound(P) && !lairBound(P), step: P => { moveTo(P, nearPlace(P, 300)); return true; }, done: P => { addFame(P, 400); addAch(P, '천하를 돌다'); P.real = Math.min(1000, P.real + 100); }, lines: ['새 고을에 닿았다. 말도 음식도 다르다.', '사막을 건넜다.', '바다를 처음 보았다.', '이름 모를 고수와 하룻밤 술을 나눴다.'] },
-  create: { n: '평생의 무공을 짓는다', yrs: 6, ok: P => P.realm >= 4 && P.enl >= 2 && mainArt(P), step: P => check(P, '이해', 65, P.enl * 5).ok, done: P => { const m = mainArt(P); const gi = Math.min(5, gIdx(m.def.g) + 1); giveArt(P, GRADES[gi], null, '여섯 해를 바쳐 지은 무공으로 익히기 시작했다'); addAch(P, '무공 창안'); addFame(P, 5000); }, lines: ['초식의 뼈대를 세웠다.', '심법과 초식이 서로 어긋나 처음부터 다시 했다.', '꿈에서 마지막 초식을 보았다.', '제자에게 시연하며 고쳤다.'] },
+  create: { n: '평생의 무공을 짓는다', yrs: 6, ok: P => P.realm >= 4 && P.enl >= 2 && mainArt(P), step: P => check(P, '이해', 65, P.enl * 5).ok, done: P => { const m = mainArt(P); const gi = Math.min(5, gIdx(m.def.g) + 1);
+    /* 평생의 무공은 남의 문파 무공을 집어 오는 것이 아니라 내 이름으로 짓는 것이다(2026-12-09 QA: 여섯 해를 바쳐 지었더니 무당파 태극신공이 나왔다) */
+    const syl = ['청', '운', '천', '무', '현', '비', '혈', '설', '광', '태', '일', '귀'], nm = (P.epithet ? P.epithet.slice(0, 2) : pk(P, syl) + pk(P, syl)) + (m.def.k === '검' ? '검법' : m.def.k === '도' ? '도법' : m.def.k === '심법' ? '신공' : m.def.k + '법');
+    if (P.arts.some(x => x.def.n === nm)) { const prev = P.arts.find(x => x.def.n === nm); if (gIdx(prev.def.g) < gi) { prev.def = Object.assign({}, prev.def, { g: GRADES[gi], tech: TECH[gi] }); say(P, `전에 지은 「${nm}」${J(nm, '을를').slice(-1)} 여섯 해를 바쳐 처음부터 다시 다듬었다.`, 'art'); } }
+    else { learn(P, Object.assign({}, m.def, { n: nm, g: GRADES[gi], f: 'own', o: 'own', nx: null, uq: null, tech: TECH[gi], from: [m.def.n] }), `「${m.def.n}」을 뿌리로 여섯 해를 바쳐 지었다`); P.created = (P.created || []).concat(nm); P.events.push(`${P.age}세에 「${nm}」${J(nm, '을를').slice(-1)} 창안했다`); }
+    addAch(P, '무공 창안'); addFame(P, 5000); }, lines: ['초식의 뼈대를 세웠다.', '심법과 초식이 서로 어긋나 처음부터 다시 했다.', '꿈에서 마지막 초식을 보았다.', '제자에게 시연하며 고쳤다.'] },
 };
 function projectOffers(P) {
   if (P.project || P.age < 18 || P.year - (P.projectEndY || -9) < 3 || P.R() < 0.8) return [];
