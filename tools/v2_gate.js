@@ -25,7 +25,7 @@ const bump = (k, ok) => { const r = RES[k] = RES[k] || { n: 0, ok: 0 }; r.n++; i
 const GONE = V2.GONE_NAMES; // ver 2 세계에 없는 세력 이름
 const PEOPLE = V2.PEOPLE;   // ver 2 인물(이름, born, died)
 const ALLP = PEOPLE.concat(V2.PEERS || []); // 또래도 죽은 뒤 산 사람처럼 나오면 안 된다
-const DEAD_OK = /생전|옛|죽은|돌아가신|무덤|유품|전설|남긴|추모|기리|제사|떠난|잃은|죽었|숨졌|세상을 떠|최후|마지막|입적|위패|영전|일기|먼저 갔다|뒤를 이어/;
+const DEAD_OK = /생전|옛|죽은|돌아가신|무덤|유품|전설|남긴|추모|기리|제사|떠난|잃은|죽었|숨졌|세상을 떠|최후|마지막|입적|위패|영전|일기|먼저 갔다|뒤를 이어|의 일로/;
 const START_HOME = V2.START_HOME;
 // 이름이 글에 나왔는가. 두 글자 이하 이름은 앞뒤가 다른 낱말에 붙어 있지 않을 때만 센다(하연 ≠ 하연화).
 const NAMED_RE = {};

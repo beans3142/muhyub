@@ -46,15 +46,31 @@ function freshName(P, old) {
   const want = hasJong(old.slice(-1));
   for (let i = 0; i < 40; i++) {
     const g = P.R() < 0.4 ? st[0][Math.floor(P.R() * st[0].length)] : st[1][Math.floor(P.R() * st[1].length)] + st[2][Math.floor(P.R() * st[2].length)];
-    const nm = sur + g; if (hasJong(nm.slice(-1)) === want && !BY_NAME[nm] && nm !== old) return nm;
+    const nm = sur + g; if (hasJong(nm.slice(-1)) === want && !BY_NAME[nm] && !PEER_NAME[nm] && nm !== old) return nm;
   }
   return null;
+}
+// v1이 지은 사문 동료와 어릴 적 동무 자리에 설계한 또래를 앉힌다(성별과 이름 끝 받침이 같은 사람으로, 조사가 어긋나지 않게)
+const MATE_ROLE = /^(동료|같은 항렬 동문|같은 반 사제|사제|사형|사저|사매|이대 사형|동기|동문)$/, KID_ROLE = /^(동무|어릴 적 동무|어릴 적 골목대장|골목대장)$/;
+function castPeer(P, X, b) {
+  b._v2cast = true;
+  const used = new Set((P.bonds || []).filter(x => x.v2id).map(x => x.v2id)), by = P.year - P.age;
+  const ok = q => !used.has(q.id) && X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year - 6 && (q.sex === (b.sex || 'm')) && hasJong(q.name.slice(-1)) === hasJong(b.name.slice(-1));
+  let pool = [];
+  if (MATE_ROLE.test(b.role || '') && P.member) pool = PEERS.filter(q => q.fid === P.member.fid && Math.abs(q.born - by) <= 6 && ok(q));
+  else if (KID_ROLE.test(b.role || '') && CHILD_PEERS[P.v2.start]) pool = PEERS.filter(q => CHILD_PEERS[P.v2.start](q) && Math.abs(q.born - by) <= 4 && ok(q));
+  if (!pool.length) return;
+  const q = pool.sort((x, y) => strHash(x.id + P.seed) - strHash(y.id + P.seed))[0], old = b.name;
+  b.name = q.name; b.v2id = q.id; b.v2peer = true; b.peer = true; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n;
+  if (q.want) b.want = q.want; if (q.personality) b.persona = q.personality; if (q.looks) b.looks = q.looks;
+  for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(q.name);
 }
 function fixNames(P) {
   const X = P.world && P.world.v2; if (!X) return;
   const alias = P.v2.alias = P.v2.alias || {};
+  for (const b of P.bonds || []) if (b && b.name && !b.v2id && !b._v2cast && (MATE_ROLE.test(b.role || '') || KID_ROLE.test(b.role || ''))) castPeer(P, X, b);
   for (const b of P.bonds || []) {
-    if (!b || !b.name || b.v2id || b.v2peer || !BY_NAME[b.name]) continue;
+    if (!b || !b.name || b.v2id || b.v2peer || !(BY_NAME[b.name] || PEER_NAME[b.name])) continue;
     const nm = alias[b.name] || freshName(P, b.name); if (!nm) continue;
     alias[b.name] = nm; const old = b.name; b.name = nm;
     for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(nm);
@@ -83,7 +99,7 @@ function varyLine(P, l) {
   return out((m[1] || '') + PREFIX[(n - 4) % PREFIX.length] + m[2]);
 }
 // 이미 죽은 ver 2 인물의 이름이 v1 글에 산 사람처럼 나오면 이름만 같은 다른 사람이다. 다른 이름을 준다
-const MEMORY = /생전|옛|죽은|돌아가신|무덤|유품|전설|남긴|추모|기리|제사|떠난|잃은|죽었|숨졌|세상을 떠|최후|마지막|입적|위패|영전|일기|먼저 갔다|뒤를 이어/;
+const MEMORY = /생전|옛|죽은|돌아가신|무덤|유품|전설|남긴|추모|기리|제사|떠난|잃은|죽었|숨졌|세상을 떠|최후|마지막|입적|위패|영전|일기|먼저 갔다|뒤를 이어|의 일로/;
 const NAME_RE = {};
 function nameIn(t, n) {
   if (n.length > 2) return t.includes(n);
@@ -93,7 +109,7 @@ function nameIn(t, n) {
 function deadNamesake(P, l) {
   const X = P.world && P.world.v2; if (!X || l.cls === 'world' || MEMORY.test(l.t)) return;
   const alias = P.v2.alias = P.v2.alias || {};
-  for (const p of PEOPLE) {
+  for (const p of ALL_NAMED) {
     const q = X.people[p.id], d = q && q.diedY != null ? q.diedY : p.died;
     if (d == null || P.year <= d + 1 || !nameIn(l.t, p.name)) continue;
     const nm = alias[p.name] || freshName(P, p.name); if (!nm) continue;
@@ -122,6 +138,8 @@ const BY_NAME = {}; for (const p of PEOPLE) if (!BY_NAME[p.name]) BY_NAME[p.name
 const BY_ID = {}; for (const p of PEOPLE) BY_ID[p.id] = p;
 const PEERS = G.V2_PEERS || [];
 const PEER_ID = {}; for (const q of PEERS) PEER_ID[q.id] = q;
+const ALL_NAMED = PEOPLE.concat(PEERS);
+const PEER_NAME = {}; for (const q of PEERS) PEER_NAME[q.name] = q;
 // 1490년 무렵 수장: 문서의 자리 글이 수장 자리로 시작하는 사람(태상·부·전대는 뺀다)
 const HEAD_WORD = /^(장문인|방장|방주|가주|문주|궁주|곡주|장주|총표파자|총채주|련주|맹주|도지휘사|제독|총교두|법왕)(?![가-힣])/;
 function isHeadSeat(s) { if (!s || /태상|부방주|부문주|전대|물러/.test(s)) return false; return HEAD_WORD.test(s.trim()) || /, (장문인|가주|방주|궁주|문주)(?![가-힣])/.test(s); }
@@ -220,7 +238,7 @@ function peerYear(ctx, y) {
     const r = X.people[q.id]; if (!r || r.diedY != null || q.born > y) continue;
     const age = y - q.born, side = q.side === '일반' ? (q.fid && (FDEF[q.fid] || {}).t === '정' ? '정' : null) : q.side;
     let risk = age >= 60 ? (age - 55) * 0.012 : age >= 45 ? 0.006 : 0.003;
-    for (const [id, sd, a0, p] of WAR_RISK) if (now.has(id) && sd === side && age >= a0) risk += p;
+    for (const [id, sd, a0, p] of WAR_RISK) if (now.has(id) && sd === side && (side === '마' ? age >= 15 : age >= a0)) risk += p * (side === '정' && age < 30 && WAR_START[id] != null && y - WAR_START[id] < 3 ? 0.4 : 1);
     if (hfrac(X.seed, y, strHash(q.id)) < risk) { r.diedY = y; r.cause = [...now].find(id => WAR_RISK.some(w => w[0] === id && w[1] === side)) || (age >= 60 ? 'old' : 'sick'); }
   }
 }
@@ -404,7 +422,7 @@ const REGION_OF = id => (G.PLACES2[id] || {}).r;
 function reach(P, e) {
   const side = mySide(P), to = e.to || [], reg = P.region, here = P.place === e.at;
   const inSide = side && to.includes(side);
-  if (e.order && P.member && P.age >= 16 && !P.jail && !P.captivity) {
+  if (e.order && P.member && P.age >= (SIDE_OF_T[(I().facDef(P.member.fid) || {}).t] === '마' ? 13 : 15) && !P.jail && !P.captivity) {
     const sides = [].concat(e.order.side);
     if (side && sides.includes(side) && orderedFac(P, e)) return 'order';
   }
@@ -446,7 +464,11 @@ function v2PlayerYear(P, put, closed) {
   // 내 인연 가운데 ver 2 사람의 생사를 세계와 맞춘다. 세계는 살아 있다는데 내 쪽에서 죽었으면 내가 죽인 것이다
   for (const b of P.bonds || []) {
     if (!b.v2id) continue; const q = X.people[b.v2id]; if (!q) continue;
-    if (b.alive === false && q.diedY == null) { if (killP(w, b.v2id, P.year, 'player')) X.broken.push({ y: P.year, k: 'kill', pid: b.v2id }); }
+    if (b.alive === false && q.diedY == null) {
+      // 내 손에 죽었으면(싸운 상대 목록) 주인공이 바꾼 일이다. 인연 사건(병, 사고, 남의 칼)으로 죽었으면 또래는 그냥 세계에 적고, 주요 인물은 운명이 바뀐 것으로 적는다
+      const mine = (P.v2.fought || []).some(n => n === b || n.v2id === b.v2id);
+      if (killP(w, b.v2id, P.year, mine ? 'player' : 'life') && (mine || !b.v2peer)) X.broken.push({ y: P.year, k: mine ? 'kill' : 'fate', pid: b.v2id });
+    }
     else if (q.diedY != null && b.alive !== false) { b.alive = false; b.died = q.diedY; }
     const p = BY_ID[b.v2id]; if (p && b.alive !== false) { b.realm = Math.max(b.realm || 0, realmAt(p, P.year)); b.age = P.year - p.born; }
     const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { b.realm = Math.max(b.realm || 0, peerRealm(pq, P.year)); b.age = P.year - pq.born; }
@@ -521,7 +543,7 @@ function* orderScene(P, e, mo) {
   i.say(P, `${f ? f.n + '에서 명이 내려왔다. ' : ''}${txt}`, 'big', mo);
   if (P.chain) { i.say(P, '이미 싸움터에 나와 있었다. 명은 그대로 이어졌다.', 'muted', mo); return; }
   if (e.raid && P.v2.start === 'ma') return;
-  if (!frontOk(P)) { supportScene(P, e, mo); return; }
+  if (!frontOk(P, e)) { supportScene(P, e, mo); return; }
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1 && (P.hurt || 0) < 2) {
     const foe = e.war ? (i.facDef(e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[0]) || {}).n : null;
@@ -529,13 +551,18 @@ function* orderScene(P, e, mo) {
     yield* LIFE.C.month(P, mo);
   } else i.say(P, '아직 칼을 제대로 쥘 줄 몰라 본산을 지키는 자리에 남았다.', 'muted', mo);
 }
-// 전쟁에는 이대제자부터 나간다. 약관(스물)이 안 된 사람과 아직 삼대제자인 젊은이는 뒷일(잡일, 부상 치료, 보급)을 맡는다
-function frontOk(P) {
-  if (P.age < 20) return false;
-  const m = P.member; if (!m) return true;
-  const f = I().facDef(m.fid);
-  if (f && f.lad === 'sect' && (m.gen || 3) >= 3 && (m.rank || 0) < 2 && P.age < 25) return false;
-  return true;
+// 누가 앞에 서나(2026-12-10 사용자): 일대제자(서른 무렵부터)가 먼저 나가고, 이대제자(열다섯~스물아홉)는 나중에 나가거나 뒷일을 맡는다.
+// 세가는 집안 사람이 일찍 나서고(스물다섯), 사파는 스물이면 칼을 든다. 마도는 나이를 따지지 않는다.
+const WAR_START = { war1: 1520, kunlun_fall: 1520, tongguan_fall: 1520, sword_god: 1520, counter_1526: 1520, tongguan_lost: 1520, yangtze_front: 1527, sado_war: 1527, saeoe_called: 1520, war2: 1604 };
+function frontOk(P, e) {
+  const m = P.member, f = m && I().facDef(m.fid), t = f ? f.t : ({ ma: '마', sa: '사' }[P.v2.start] || '정');
+  if (t === '마') return true;
+  if (P.age < 15) return false;
+  const late = (e && e.order && e.order.front) || (e && WAR_START[e.id] != null && P.year - WAR_START[e.id] >= 3);
+  if (t === '사' || t === '중' || !f) return P.age >= 20 || late;
+  const first = f.lad === 'clan' ? 25 : 30;
+  if (P.age >= first || (m.gen || 3) <= 1) return true;
+  return !!late;
 }
 const SUPPORT = [
   '나는 아직 칼끝에 설 차례가 아니었다. 뒤에서 짐을 나르고 물을 길었다.',
@@ -561,7 +588,7 @@ function* inviteScene(P, e, mo) {
   const ch = P.auto ? ((P.hurt || 0) < 2 && P.R() < 0.7 ? 0 : 1) : yield { ask: '초빙', text: `${why} 삯과 자리를 내걸고 함께 가자고 한다.`, month: mo, options: [['간다', '전장에 나선다'], ['사양한다', '이 싸움은 내 싸움이 아니다']] };
   if (ch !== 0) { i.say(P, '정중히 사양했다. 사자는 더 붙잡지 않았다.', 'muted', mo); return; }
   P.v2.orders.push({ id: e.id, y: P.year, invite: true });
-  if (!frontOk(P)) { supportScene(P, e, mo); return; }
+  if (!frontOk(P, e)) { supportScene(P, e, mo); return; }
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && (P.hurt || 0) < 2) {
     const foe = e.war ? (i.facDef(side === '마' ? (e.war[0] === 'demon' ? e.war[1] : e.war[0]) : (e.war[0] === 'demon' || e.war[0] === 'sado' ? e.war[0] : e.war[1])) || {}).n : null;
@@ -734,12 +761,29 @@ D.slot = function* (P, k, mo) {
   if (k !== 'v2') { yield* oSlot.call(this, P, k, mo); return; }
   if (P.v2) yield* v2Slot(P, mo);
 };
+// 묻지 않고 넘기는 갈림길(2026-12-10 사용자 QA): 할 일 고르기는 계절마다 한 번(3·6·9·11월)만 묻고 나머지 달은 하던 일과대로 둔다.
+// 영초·비급 소문은 두 해에 한 번만 붙잡는다. 나머지는 흘려듣는다
+const ASK_MONTHS = new Set(W.SEASON_MONTH);
+function quietAnswer(P, v) {
+  const k = String(v.ask), opts = v.options || [];
+  const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ? (o.t || o.n || '') : o);
+  if (/^이번 달 할 일/.test(k) && !ASK_MONTHS.has(P.month)) return 99;
+  if (k === '소문') {
+    const skip = opts.findIndex(o => /흘려듣|지나친|그만둔/.test(label(o)));
+    if (skip < 0) return null;
+    if (P.v2.rumorY != null && P.year - P.v2.rumorY < 2) return skip;
+    P.v2.rumorY = P.year;
+  }
+  return null;
+}
 // 갈림길이 있었던 달을 적는다(큰 사건 장면을 다른 갈림길과 같은 달에 두지 않으려고)
 const oRun = LIFE.run;
 LIFE.run = function* (P) {
   const g = oRun(P); let r = g.next();
   while (!r.done) {
     const v = r.value;
+    const auto = P.v2 && v && v.ask ? quietAnswer(P, v) : null;
+    if (auto != null) { scrubLog(P); r = g.next(auto); continue; }
     if (v && v.ask && P.v2) {
       const k = P.year + '-' + (P.month || 0); const m = P.v2.askMo = P.v2.askMo || {};
       if (P.v2.sceneMo && P.v2.sceneMo !== k) P.v2.sceneMo = null;
