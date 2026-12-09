@@ -518,6 +518,8 @@ function fitFace(n, P, cand) {
     // 우두머리 역할은 역할 규칙이 졸개 그림을 골랐어도 같은 부류의 우두머리 그림이 이긴다(후보 덤 25보다 크게). 15일 때 운림검관 문주가 중년 무인(C07) 그림으로 나왔다(2026-12-09)
     if (m.lead) s += 30;
     if (m.elder && elder) s += 10;
+    // 원로 그림(장로 옷)은 원로가 아닌 늙은 제자에게는 뒤로(동점 폭 2보다 크게). 늙은 제자 그림이 없을 때만 나온다. 서각의 제자가 장로 그림(K_sect_elm_2)으로 47번 나왔다(2026-12-09)
+    else if (m.elder) s -= 6;
     if (m.officer && LOW_PIC_ROLE.test(core) && !OFFICER_ROLE.test(core)) continue;
     // 정파 키 색 무복은 직위가 옷의 마름새로 드러나므로 당주 그림을 먼저. 다른 세력의 간부 그림은 같은 부류 그림과 동점 폭 안에서 섞인다(한 장이 표두 전부를 차지하지 않게)
     if (m.officer && OFFICER_ROLE.test(core)) s += /^K_sect/.test(k) ? 15 : 2;

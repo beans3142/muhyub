@@ -5466,6 +5466,54 @@ window.PORTRAIT_META = {
   "line": "K_sect_kf_n2",
   "cls": "sect"
  },
+ "C10_n17": {
+  "age": 8,
+  "sex": "m",
+  "line": "C10_n17",
+  "cls": "demon"
+ },
+ "C10f_n12": {
+  "age": 7,
+  "sex": "f",
+  "line": "C10f_n12",
+  "cls": "demon"
+ },
+ "C10_n18": {
+  "age": 11,
+  "sex": "m",
+  "line": "C10_n18",
+  "cls": "demon"
+ },
+ "C10f_n13": {
+  "age": 10,
+  "sex": "f",
+  "line": "C10f_n13",
+  "cls": "demon"
+ },
+ "C10_n19": {
+  "age": 14,
+  "sex": "m",
+  "line": "C10_n19",
+  "cls": "demon"
+ },
+ "C10f_n14": {
+  "age": 15,
+  "sex": "f",
+  "line": "C10f_n14",
+  "cls": "demon"
+ },
+ "C10_n20": {
+  "age": 13,
+  "sex": "m",
+  "line": "C10_n20",
+  "cls": "demon"
+ },
+ "C10f_n15": {
+  "age": 12,
+  "sex": "f",
+  "line": "C10f_n15",
+  "cls": "demon"
+ },
  "G01": {
   "age": 50,
   "sex": "f",

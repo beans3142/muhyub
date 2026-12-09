@@ -14,7 +14,7 @@
 | A02_3 | 8 | m | civ | buckteeth smile thin | 평민 집 사내아이 | 소년·소녀 civ: A08_3 0.27; shady: E04_s1 0.24; shadow: C16_n3 0.18; sect: K_sect_km 0.21; escort: C28 0.24 |
 | A02_n1 | 9 | m | civ | fat smile | 평민 집 사내아이 | 소년·소녀 civ: A08_2 0.42; shady: E04_n2 0.29; sect: K_sect_km_2 0.50 |
 | A03 | 6 | m | civ | fat pale topknot | 유년·남·부귀 | 소년·소녀 civ: A08_2 0.35 |
-| A03_2 | 7 | m | civ | pale | 부잣집 도련님 | 소년·소녀 civ: A09 0.28; escort: C28_n4 0.17 |
+| A03_2 | 7 | m | civ | pale | 부잣집 도련님 | 소년·소녀 civ: A09 0.28; sect: K_sect_km_n2 0.26; escort: C28_n4 0.17 |
 | A03_3 | 5 | m | civ | fat smile topknot | 부잣집 도련님 | 소년·소녀 civ: A08_2 0.52; shady: E04_n2 0.20; sect: K_sect_km_2 0.26 |
 | A04 | 6 | f | civ | thin | 유년·여·빈천 | 소년·소녀 civ: C03_n2 0.56; shady: E04_n1 0.22; shadow: C16_n1 0.22 |
 | A04_2 | 7 | f | civ | dark tall thin | 가난한 집 계집아이 | 소년·소녀 civ: C03_n2 0.29; shady: E04_n1 0.20 |
@@ -22,7 +22,7 @@
 | A04_n1 | 8 | f | civ | roundface smile thin | 가난한 집 계집아이 | 소년·소녀 civ: C03_n2 0.32; shady: E04_n1 0.20; shadow: C16_n1 0.24; sect: K_sect_kf 0.21 |
 | A05 | 6 | f | civ | fat smile | 유년·여·평민 | 소년·소녀 civ: A11_2 0.45; sect: K_sect_kf 0.26 |
 | A05_2 | 6 | f | civ | braid fat smile | 평민 집 계집아이 | 소년·소녀 civ: A11_3 0.27; sect: K_sect_kf_2 0.20 |
-| A05_3 | 9 | f | civ | braid scowl | 평민 집 계집아이 | 소년·소녀 civ: A11_3 0.32; shadow: C16_n1 0.20 |
+| A05_3 | 9 | f | civ | braid scowl | 평민 집 계집아이 | 소년·소녀 civ: A11_3 0.32; shadow: C16_n1 0.20; sect: K_sect_kf_n2 0.18 |
 | A05_n1 | 5 | f | civ | fat topknot | 평민 집 어린 계집아이 | 소년·소녀 civ: C03_n2 0.23 |
 | A06 | 6 | f | civ | fat tall | 유년·여·부귀 | 소년·소녀 civ: A11_2 0.21 |
 | A06_2 | 7 | f | civ | fat | 부잣집 아가씨 | 소년·소녀 civ: A11_2 0.52; sect: K_sect_kf 0.21 |
@@ -267,35 +267,38 @@
 | C09f | 58 | f | mart | bun muscle square | 연합·수장·여 |   |
 | C10 | 22 | m | demon | bald thin | 사교·제자 | 중년 black: C13_n8 0.27; shady: B29_n1 0.25; sect: K_sect_hdm_n1 0.28; mart: C07_n5 0.19; gov: E06_n2 0.36 |
 | C10_n1 | 22 | m | demon | thin | 마교 교도 | 중년 civ: A27_n1 0.18; black: C14m_o1 0.32; shady: D12 0.30; shadow: C17m_n2 0.23; sect: K_sect_hdm_n1 0.26; mart: D03_n1 0.21; escort: C29_n5 0.19; gov: E06_n1 0.31 |
+| C10_n10 | 25 | m | demon | eyepatch longhair messy scar scowl smile thin | 마교 교도, 광신도 (Gemini) | 중년 black: C14m_o1 0.29; shady: E05_n2 0.31; shadow: C17m_n2 0.23; sect: K_sect_hdm_n3 0.30; clan: C04_n4 0.20; mart: C08 0.33; escort: B31_n1 0.22; gov: E06_n2 0.38 |
 | C10_n11 | 63 | m | demon | bald beard scar scowl smile tall thin | 늙은 마교 교도, 마른 대머리 (Gemini) |   |
 | C10_n12 | 60 | m | demon | bald fat ponytail scar scowl smile | 늙은 마교 교도, 뚱뚱 (Gemini) |   |
 | C10_n13 | 67 | m | demon | narroweyes scar scowl smile thin | 늙은 마교 교도, 작은 노인 (Gemini) |   |
 | C10_n14 | 58 | m | demon | muscle scar scowl smile square | 늙은 마교 교도, 근육 흉터 (Gemini) |   |
 | C10_n15 | 72 | m | demon | beard scar scowl smile thin | 늙은 마교 교도, 긴 백발 (Gemini) |   |
 | C10_n16 | 56 | m | demon | eyepatch scar scowl smile stubble | 늙은 마교 교도, 외눈 안대 (Gemini) |   |
+| C10_n2 | 19 | m | demon | scar scowl smile thin | 마교 교도 수련생, 마른 몸 (Gemini) | 중년 black: C14m_o1 0.22; shady: D12 0.18; shadow: C17m_n2 0.17; sect: K_sect_g1m 0.27; mart: D03_n1 0.19; gov: E06_n1 0.18 |
 | C10_n3 | 27 | m | demon | longface scowl tall thin | 마교 추살대, 키 큰 냉혈 | 중년 civ: A27_n1 0.17; black: C13_n8 0.32; shady: D12_n2 0.20; shadow: C17m_n2 0.16; sect: K_sect_g1m 0.22; mart: C08_o1 0.19; escort: C29_n5 0.19; gov: E06_n1 0.38 |
 | C10_n4 | 33 | m | demon | bald fat roundface | 마교 교도, 뚱뚱한 장사 | 중년 black: C13_n3 0.42; shady: B29_n1 0.47; shadow: C17m_o1 0.41; sect: K_sect_g1m_3 0.32; gov: E06_s3 0.16 |
 | C10_n5 | 43 | m | demon | mustache scar scowl smile thin topknot | 마교 집사 | 노년 civ: A26_n2 0.22; black: C13_s4 0.21; shadow: C17m_n3 0.29; sect: K_sect_dgm_5 0.32; clan: C05_n2 0.28; escort: C29_n4 0.23; gov: B24_n2 0.16 |
 | C10_n6 | 47 | m | demon | muscle scar scowl smile square | 마교 사자 | 노년 black: C15_n1 0.27; shady: D12_s4 0.15; sect: K_sect_hdm 0.23; clan: C06m_n1 0.29; mart: C09 0.27; escort: C29_s4 0.16; gov: B24_s4 0.40 |
 | C10_n7 | 11 | m | demon | braid thin | 마교 소년, 교도 자식 | 청년 civ: A13 0.30; black: C13_n1 0.17; shadow: C17m 0.44; sect: K_sect_g2m_5 0.24; clan: C05_s2 0.22; mart: D05 0.25; escort: C28_3 0.22; gov: C20 0.18 |
 | C10_n8 | 14 | m | demon | bald fat roundface smile | 마교 소년 수련생, 통통 | 청년 civ: A08_2_s2 0.17; black: C13_n11 0.45; sect: K_sect_g2m 0.23; mart: D01_n1 0.24; escort: C28_n3 0.17 |
-| C10_n9 | 7 | m | demon | messy smile | 마교 어린 남자아이 | 소년·소녀 civ: A08 0.16; shady: E04_s1 0.32; shadow: C16_n3 0.17; escort: C28_n4 0.20 |
+| C10_n9 | 7 | m | demon | messy smile | 마교 어린 남자아이 | 소년·소녀 civ: A08 0.16; shady: E04_s1 0.32; shadow: C16_n3 0.17; sect: K_sect_km_n2 0.25; escort: C28_n4 0.20 |
 | C10_o1 | 38 | m | demon | beard fat muscle | 마교 호법, 거구 | 노년 civ: A27_n2 0.47; black: C15_n1 0.42; sect: K_sect_hdm 0.24; clan: C06m_n1 0.52; mart: C09 0.23; escort: C29_n3 0.17; gov: B24_s4 0.30 |
 | C10f | 22 | f | demon | bald thin | 사교·제자·여 | 중년 sect: K_sect_dgf 0.21; mart: C08f_n1 0.15 |
 | C10f_n1 | 21 | f | demon |  | 마교 여교도 | 중년  |
 | C10f_n10 | 58 | f | demon | fat muscle scar scowl smile | 늙은 마교 여교도, 건장 (Gemini) |   |
 | C10f_n11 | 69 | f | demon | scar scowl smile | 늙은 마교 노파 (Gemini) |   |
+| C10f_n2 | 20 | f | demon | scar scowl smile | 마교 여교도 (Gemini) | 중년 civ: A22 0.20; black: C14_o1 0.26; sect: K_sect_dgf_3 0.17 |
 | C10f_n3 | 31 | f | demon | braid scar tall thin | 마교 여추살대 | 중년 civ: A22 0.15; black: C14_o1 0.30; shadow: C17_o2 0.16; sect: K_sect_dgf 0.18; mart: C08f_n1 0.18 |
 | C10f_n4 | 44 | f | demon | bun fat roundface scar scowl smile thin | 마교 여집사, 통통 | 노년 civ: A30_n1 0.21; shady: D12_n4 0.46; gov: C21f 0.24 |
 | C10f_n5 | 12 | f | demon | braid longhair scowl thin | 마교 소녀 | 청년 civ: A16_2 0.37; black: C13_n6 0.28; shadow: C17 0.60; sect: K_sect_g3f 0.30; clan: C04f 0.27; mart: D06 0.29; escort: C28_n6 0.28; gov: C20f_o1 0.16 |
-| C10f_n6 | 8 | f | demon |  | 마교 어린 여자아이 | 소년·소녀 civ: A12_2 0.38; sect: K_sect_kf 0.34 |
+| C10f_n6 | 8 | f | demon |  | 마교 어린 여자아이 | 소년·소녀 civ: A12_2 0.38; sect: K_sect_kf_n1 0.51 |
 | C10f_n7 | 15 | f | demon | ponytail scowl tall | 마교 소녀 수련생, 키 큰 | 청년 civ: A18 0.34; sect: K_sect_g3f_2 0.25; clan: C06_n1 0.19; mart: C07_n6 0.19; escort: C28_n7 0.20 |
 | C10f_n8 | 28 | f | demon | fat muscle scar scowl smile | 마교 여전사, 단발 근육 | 중년 black: C14_o1 0.55; sect: K_sect_dgf_3 0.26; clan: C04f_n2 0.17 |
 | C10f_n9 | 62 | f | demon | bun scar scowl smile thin | 늙은 마교 여교도 (Gemini) |   |
 | C10f_o1 | 36 | f | demon | pale scar scowl smile | 마교 여호법 | 노년 black: C13f_s4 0.16 |
 | C11 | 34 | f | demon | pale scowl smile tall | 사교·고수 | 중년  |
 | C11_o1 | 38 | f | demon | scowl tall thin | 마교 여호법 | 노년 civ: E08 0.22; black: C13f_n1 0.39; mart: D04_n1 0.22 |
-| C11_o2 | 38 | f | demon |  | 마교 여호법 | 노년 gov: C19f_n1 0.17 |
+| C11_o2 | 38 | f | demon |  | 마교 여호법 | 노년 sect: K_sect_g1f_n2 0.17; gov: C19f_n1 0.17 |
 | C11f_n1 | 62 | f | demon | bun scowl tall thin | 마교 여장로 |   |
 | C11f_n2 | 55 | f | demon | braid fat muscle scowl square | 마교 여장로, 건장 |   |
 | C11m | 45 | m | demon | longface mustache pale scowl smile tall thin | 사교·고수·남 | 노년 black: C15_n2 0.16 |
@@ -306,7 +309,7 @@
 | C11m_o1 | 44 | m | demon | bald fat muscle scar square topknot | 마교 호법 | 노년 civ: A25_n3 0.22; black: C15_n1 0.36; sect: K_sect_hdm 0.30; clan: C06m_n1 0.33; mart: C09 0.19; escort: C29_n3 0.21; gov: B24_s4 0.42 |
 | C11m_o2 | 36 | m | demon | beard muscle narroweyes | 마교 외전 사자 | 노년 black: C14m_o5 0.23; clan: C05_n3 0.25; mart: C09 0.34 |
 | C11m_s4 | 64 | m | demon | beard pale scowl smile tall thin | 마교 늙은 마두 남 노년 |   |
-| C12 | 35 | m | demon | pale | 사교·수장 | 노년 black: C14m_o4 0.15; shadow: C17m_n4 0.17 |
+| C12 | 35 | m | demon | pale | 사교·수장 | 노년 black: C14m_o4 0.15; shadow: C17m_n4 0.17; sect: K_sect_g1m_n3 0.18 |
 | C12f | 35 | f | demon | pale | 사교·수장·여 | 노년 civ: A29_n2 0.21 |
 | C13 | 28 | m | black | buckteeth messy muscle | 흑도·제자 | 중년 black: C14m 0.26; shadow: C17m_o1 0.19; sect: K_sect_g1m_2 0.21; escort: B31 0.18; gov: C21 0.15 |
 | C13_2 | 28 | m | black | mole narroweyes topknot | 흑도·제자 변형2 | 중년 sect: K_sect_g1m 0.17 |
@@ -359,7 +362,7 @@
 | C17m_n3 | 64 | m | shadow | short thin topknot | 복면 노인 |   |
 | C17m_n4 | 58 | m | shadow | tall | 복면 노고수 |   |
 | C17m_o1 | 42 | m | shadow | bald fat muscle scowl | 살수 단주 | 노년 civ: A25_n3 0.27; black: C15_s4 0.36; sect: K_sect_hdm_n2 0.34; clan: C06m_n1 0.34; mart: C09 0.17; escort: C29_n3 0.26; gov: B24_s4 0.28 |
-| C18 | 48 | m | shadow | smile | 암중·수장 | 노년 civ: A26_n2 0.34; shadow: C17m_n4 0.22; clan: C05 0.19; mart: D05_n1 0.26; escort: C29_n7 0.17 |
+| C18 | 48 | m | shadow | smile | 암중·수장 | 노년 civ: A26_n2 0.34; shadow: C17m_n4 0.22; sect: K_sect_g1m_n2 0.28; clan: C05 0.19; mart: D05_n1 0.26; escort: C29_n7 0.17 |
 | C18f | 55 | f | shadow | bun smile | 암중·수장·여 |   |
 | C19 | 30 | m | gov | mustache square | 관부·제자 | 중년 black: C13_n8 0.21; shady: D12_n2 0.19; shadow: C18 0.22; sect: K_sect_hdm_n1 0.20; clan: C05_s3 0.18; mart: C07_n5 0.18; escort: B31_n1 0.19; gov: E06_n1 0.20 |
 | C19f | 30 | f | gov | square thickbrow | 관부·제자·여 | 중년 civ: G03 0.22; black: G10 0.16; clan: C06 0.21 |
@@ -488,9 +491,9 @@
 | E07 | 80 | m | civ | bald beard fat mustache short | 마을 노인 남 노년 |   |
 | E08 | 58 | f | civ | tall thin | 마을 노파 여 노년 |   |
 | G01 | 50 | f | geo | fat | 저잣거리 점집 주인 여 중년 | 노년 civ: A30_n1 0.40; sect: K_sect_hdf 0.25; mart: C09f 0.20; gov: C21f 0.37 |
-| G02 | 40 | f | geo |  | 떠돌이 풍수가·관상쟁이 여 중년 | 노년 clan: C05f_n1 0.22; gov: C19f_n1 0.32 |
+| G02 | 40 | f | geo |  | 떠돌이 풍수가·관상쟁이 여 중년 | 노년 sect: K_sect_g1f_n2 0.39; clan: C05f_n1 0.22; gov: C19f_n1 0.32 |
 | G03 | 50 | f | civ | fat | 부잣집 안방마님 여 중년 | 노년 civ: A30_n1 0.31; shadow: C18f 0.17; gov: C21f 0.39 |
-| G04 | 40 | f | merchant |  | 상단·전장 안주인 여 중년 | 노년 shadow: C18f 0.16; clan: C05f_n1 0.19; gov: C19f_n1 0.33 |
+| G04 | 40 | f | merchant |  | 상단·전장 안주인 여 중년 | 노년 shadow: C18f 0.16; sect: K_sect_g1f_n2 0.35; clan: C05f_n1 0.19; gov: C19f_n1 0.33 |
 | G05 | 50 | f | artist | fat smile | 기루 행수(주인) 여 중년 | 노년 civ: A30_n1 0.26; gov: C21f 0.15 |
 | G06 | 40 | f | artist | smile | 퇴기·기방 노기 여 중년 | 노년 civ: A29_n1 0.25; shadow: C18f 0.31; gov: C19f_n1 0.31 |
 | G07 | 42 | f | demon | scowl | 마교 형당 여당주·여호법 여 중년 | 노년 gov: C19f_n1 0.28 |
@@ -533,9 +536,13 @@
 | K_sect_elm_4 | 80 | m | sect | beard muscle scowl tall thin topknot | 정파 문파 장로 남 얼굴4 · 키 색 무복(문파 색으로 |   |
 | K_sect_g1f | 32 | f | sect | bun fat muscle | 정파 문파 일대제자·교두 여 · 키 색 무복(문파 색으 | 중년 civ: A23 0.39; black: G09 0.29; shadow: C17_o2 0.16; sect: K_sect_dgf 0.24; clan: C04f_n2 0.45; escort: C29f 0.33 |
 | K_sect_g1f_2 | 27 | f | sect | bun muscle roundface | 정파 문파 일대제자·교두 여 얼굴2 · 키 색 무복(문 | 중년 black: C13f_n3 0.20; shadow: C17_o2 0.25; sect: K_sect_dgf_3 0.29; clan: C04f_n2 0.17; escort: C29f 0.22 |
+| K_sect_g1f_n2 | 61 | f | sect |  | 정파 늙은 일대 여제자 (Gemini) |   |
+| K_sect_g1f_n3 | 57 | f | sect |  | 정파 늙은 여제자, 건장 (Gemini) |   |
 | K_sect_g1m | 44 | m | sect | dark muscle mustache scowl thin topknot | 정파 문파 일대제자·교두 남 · 키 색 무복(문파 색으 | 노년 civ: A26_n2 0.20; shadow: C17m_n3 0.18; sect: K_sect_dgm_4 0.38; clan: C05_n2 0.27; escort: C29_n4 0.25 |
 | K_sect_g1m_2 | 39 | m | sect | beard muscle roundface scar smile | 정파 문파 일대제자·교두 남 얼굴2 · 키 색 무복(문 | 노년 civ: A27_n2 0.26; black: C15_n1 0.40; sect: K_sect_hdm 0.29; clan: C06m_n1 0.30; mart: C09 0.34; gov: B24_s4 0.37 |
 | K_sect_g1m_3 | 47 | m | sect | bald muscle mustache roundface short | 정파 문파 일대제자·교두 남 얼굴3 · 키 색 무복(문 | 노년 civ: A25_n3 0.37; black: C15_s4 0.34; sect: K_sect_dgm_3 0.45; clan: C06m_n1 0.20; mart: C09 0.23; escort: C29_n6 0.44; gov: B24_s4 0.31 |
+| K_sect_g1m_n2 | 61 | m | sect |  | 정파 늙은 일대제자, 마른 (Gemini) |   |
+| K_sect_g1m_n3 | 67 | m | sect |  | 정파 늙은 일대제자, 통통 (Gemini) |   |
 | K_sect_g2f | 28 | f | sect | bun eyepatch longface scar square tall thin | 정파 문파 이대제자 여 · 키 색 무복(문파 색으로 칠 | 중년 sect: K_sect_dgf 0.33 |
 | K_sect_g2f_2 | 25 | f | sect |  | 정파 문파 이대제자 여 얼굴2 · 키 색 무복(문파 색 | 중년 black: G10 0.22; shadow: C17_o2 0.15; sect: K_sect_dgf 0.15 |
 | K_sect_g2f_3 | 31 | f | sect | bun eyepatch mole tall thin | 정파 문파 이대제자 여 얼굴3 · 키 색 무복(문파 색 | 중년 sect: K_sect_dgf_3 0.34 |
@@ -565,12 +572,16 @@
 | K_sect_hdm_n3 | 45 | m | sect | beard eyepatch fat muscle scar tall | 정파 장문인, 무골 | 노년 civ: A26_n2 0.17; black: C15_n1 0.26; sect: K_sect_hdm 0.40; clan: C05_n3 0.29; mart: D02_n1 0.26; escort: C29_s4 0.41; gov: B24_s4 0.23 |
 | K_sect_kf | 12 | f | sect | roundface | 문파 NPC 아이 제자 여 · 키 색 무복(세력 색으로 | 청년 civ: A17_3 0.28; black: C14_3 0.21; shady: B30_n1 0.29; sect: K_sect_g1f_2 0.21; mart: B32 0.29; gov: C19f 0.21 |
 | K_sect_kf_2 | 13 | f | sect | eyepatch mole smile | 정파 문파 어린 제자 여 얼굴2 · 키 색 무복(문파  | 청년 black: C13_n4 0.25; sect: K_sect_g2f_3 0.19; mart: D06 0.17 |
+| K_sect_kf_n1 | 11 | f | sect |  | 정파 꼬마 여제자 (Gemini) | 청년 shady: B30 0.20; sect: K_sect_g2f_2 0.17; mart: B32 0.24 |
+| K_sect_kf_n2 | 14 | f | sect |  | 정파 소녀 제자, 키 큰 (Gemini) | 청년 civ: G20 0.42; shady: B30 0.15; shadow: C17 0.18; sect: K_sect_g2f_2 0.45; mart: B32_3 0.30; escort: C28_n6 0.29; gov: C20f_o1 0.25 |
 | K_sect_km | 12 | m | sect | roundface smile thin topknot | 문파 NPC 아이 제자 남 · 키 색 무복(세력 색으로 | 청년 civ: A13_3 0.38; black: C13_n1 0.22; sect: K_sect_km_s2 1.00; clan: C05_s2 0.37; escort: C28_3 0.18; gov: C20 0.21 |
 | K_sect_km_2 | 11 | m | sect | bun fat narroweyes | 정파 문파 어린 제자 남 얼굴2 · 키 색 무복(문파  | 청년 sect: K_sect_km_2_s2 1.00 |
 | K_sect_km_2_s2 | 19 | m | sect | bun fat narroweyes | 정파 문파 어린 제자 남 얼굴2 · 키 색 무복(문파  | 중년 shady: D12_n2 0.21 |
 | K_sect_km_3 | 14 | m | sect | ponytail tall | 정파 문파 어린 제자 남 얼굴3 · 키 색 무복(문파  | 청년 sect: K_sect_km_3_s2 1.00; escort: C28_n2 0.38 |
 | K_sect_km_3_s2 | 18 | m | sect | ponytail tall | 정파 문파 어린 제자 남 얼굴3 · 키 색 무복(문파  | 중년  |
 | K_sect_km_4 | 10 | m | sect | messy roundface smile | 정파 문파 어린 제자 남 얼굴4 · 키 색 무복(문파  | 청년  |
+| K_sect_km_n1 | 12 | m | sect |  | 정파 꼬마 제자, 통통 (Gemini) | 청년 civ: A08_s2 0.32; escort: B31_n2 0.19 |
+| K_sect_km_n2 | 10 | m | sect |  | 정파 꼬마 제자, 마른 (Gemini) | 청년 civ: A08_s2 0.43 |
 | K_sect_km_s2 | 20 | m | sect | roundface smile thin topknot | 문파 NPC 아이 제자 남 · 키 색 무복(세력 색으로 | 중년 black: C13_n8 0.19; shady: D12 0.31; shadow: C18 0.19; sect: K_sect_g1m 0.37; mart: C07_n5 0.28; escort: C29_n5 0.16; gov: E06_n1 0.17 |
 | K_sect_tsf | 80 | f | sect | bun muscle scowl smile tall thin | 정파 문파 태상장로 여 · 키 색 무복(문파 색으로 칠 |   |
 | K_sect_tsf_2 | 80 | f | sect | bun muscle scowl smile tall thin | 정파 문파 태상장로 여 얼굴2 · 키 색 무복(문파 색 |   |

@@ -3105,5 +3105,61 @@
   "age": 14,
   "sex": "female",
   "prompt": "a girl disciple of an orthodox martial sect, 14: tall and lanky, long hair in a single braid, shy determined look; fitted training uniform, a wooden practice sword. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
+ },
+ {
+  "id": "C10_n17",
+  "ko": "마교 아이, 교도 자식 (Gemini)",
+  "age": 8,
+  "sex": "male",
+  "prompt": "a little boy raised inside the demonic cult, 8: thin, shaved head with one short tuft, big wary dark eyes, a small red dot painted on the forehead, bare feet in straw sandals; plain black tunic with a red cord belt, holding a wooden practice dagger. Child, not menacing, a little guarded. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
+ },
+ {
+  "id": "C10f_n12",
+  "ko": "마교 여자아이 (Gemini)",
+  "age": 7,
+  "sex": "female",
+  "prompt": "a little girl raised inside the demonic cult, 7: small, black hair in two tight braids tied with red cord, round face, solemn quiet stare; black child robe with red collar, clutching iron prayer beads too big for her. Child, innocent but solemn. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
+ },
+ {
+  "id": "C10_n18",
+  "ko": "마교 소년, 통통 (Gemini)",
+  "age": 11,
+  "sex": "male",
+  "prompt": "a chubby boy of the demonic cult, 11: round cheeks, topknot, a scraped knee, stubborn frown; black training tunic and red sash, wrapped fists. Child, slightly tough. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
+ },
+ {
+  "id": "C10f_n13",
+  "ko": "마교 소녀, 마른 (Gemini)",
+  "age": 10,
+  "sex": "female",
+  "prompt": "a skinny girl of the demonic cult, 10: short choppy bangs, sharp chin, watchful narrow eyes; black tunic, red armband, a small throwing knife at the belt. Child, a little cold. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
+ },
+ {
+  "id": "C10_n19",
+  "ko": "마교 소년 수련생 (Gemini)",
+  "age": 14,
+  "sex": "male",
+  "prompt": "a teenage boy trainee of the demonic cult, 14: lean and tall for his age, sides of hair shaved, a fresh cut on the cheek, hungry fierce eyes, faint red flame tattoo on the wrist; black sleeveless training tunic, red sash, a notched practice saber. Teen, slightly menacing. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
+ },
+ {
+  "id": "C10f_n14",
+  "ko": "마교 소녀 수련생 (Gemini)",
+  "age": 15,
+  "sex": "female",
+  "prompt": "a teenage girl trainee of the demonic cult, 15: long black ponytail, pale face, red line painted under one eye, cold confident half-smile; black fitted tunic and red sash, twin short daggers. Teen, slightly menacing. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
+ },
+ {
+  "id": "C10_n20",
+  "ko": "마교 소년, 작은 (Gemini)",
+  "age": 13,
+  "sex": "male",
+  "prompt": "a small teenage boy of the demonic cult, 13: messy hair, big ears, nervous but fanatical eyes, mouthing a chant; black robe a size too big, red cord, a wooden staff. Teen. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
+ },
+ {
+  "id": "C10f_n15",
+  "ko": "마교 소녀, 땋은 머리 (Gemini)",
+  "age": 12,
+  "sex": "female",
+  "prompt": "a girl of the demonic cult, 12: thick single braid, freckles, intense unblinking stare; black tunic with red trim, red ribbon wrapped around her forearm, a short wooden sword. Child, eerie calm. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
  }
 ]
