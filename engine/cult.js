@@ -474,16 +474,19 @@ function* drill(P, f) {
     else { P.cult.vol.front = P.year; i.hurtMe(P, 1, { kind: '외상', why: '사석대 진검 대련에서' }); i.say(P, '졌다. 다음 싸움에 나는 맨 앞줄이다.', 'ng', P.month); }
   }
 }
-// 강자존: 자리는 빼앗는 것이다. 윗자리 교도에게 도전한다(교도~상급 무사. 대주부터는 공과 윗선의 눈으로 오른다)
-// 햇수로는 오르지 않는다(life.js promote가 막는다). 마도관 성적, 이 도전, 싸움의 공(promote 'merit')만 자리를 바꾼다
-const SEAT = ['교도', '하급 무사', '중급 무사', '상급 무사', '대주'];
-const SEAT_REALM = [0, 1, 2, 2, 3]; // 그 띠를 맨 사람의 흔한 경지(life.js LADDER_RULE demon과 맞춘다)
-CU.climbOk = function (P) { const cu = P.cult, rk = (P.member && P.member.rank) || 0; return !!cu && rk <= 3 && P.age >= 16 && P.realm >= SEAT_REALM[rk + 1] - 1 && ((cu.wins || 0) >= 2 || P.merit >= 20 + rk * 15) && !(cu.duelY > P.year - 2); };
+// 강자존: 자리는 빼앗는 것이다. 교의 사다리(G.LADDERS.demon: 교도·하급·중급·상급 무사·대주·단주·당주·호법·장로·부교주·교주)에서
+// 교도~단주는 윗자리에 도전해 꺾어서 오르고, 당주~장로는 공과 윗선(사부·교주)의 천거로 오른다. 부교주·교주는 후계 다툼의 몫이다.
+// 햇수로는 어느 자리도 오르지 않는다(life.js promote가 막는다). 마도관 성적·도전·천거·싸움의 공(promote 'merit')만 자리를 바꾼다.
+// 자리에 앉은 사람의 경지는 그 세력의 자리 폭(life.js ladderBand)을 따른다. 그 폭의 아래 끝에 한 단 못 미치면 도전할 수 없다
+const SEAT = (G.LADDERS && G.LADDERS.demon || ['교도', '하급 무사', '중급 무사', '상급 무사', '대주', '단주·향주', '당주', '호법', '장로', '부교주', '교주']).map(x => x.split('·')[0]);
+const seatNeed = (P, f, k) => { const b = LIFE.seatBand && LIFE.seatBand(P, `${f.n}의 ${SEAT[k]}`, { fac: f }); return b ? b[0] : k; };
+CU.SEAT = SEAT;
+CU.climbOk = function (P) { const cu = P.cult, rk = (P.member && P.member.rank) || 0, f = cultOf(P); return !!cu && !!f && rk <= 4 && P.age >= 16 && P.realm >= seatNeed(P, f, rk + 1) - 1 && ((cu.wins || 0) >= 2 || P.merit >= 20 + rk * 15) && !(cu.duelY > P.year - 2); };
 function* duel(P, f) {
   const i = I(), J = i.J, cu = P.cult, rk = P.member.rank || 0, next = rk + 1, V = CU.stats.vol;
   cu.duelY = P.year;
-  const seat = SEAT[next], need = SEAT_REALM[next];
-  const n = i.makeNpc(P, `${f.n}의 ${seat}`, [0, 1], { fac: f, band: [Math.max(0, need - (P.R() < 0.4 ? 1 : 0)), need] }); n.org = f.n; n.fid = f.id;
+  const seat = SEAT[next];
+  const n = i.makeNpc(P, `${f.n}의 ${seat}`, [0, 1], { fac: f }); n.org = f.n; n.fid = f.id; /* 그 자리의 경지 폭(ladderBand) */
   const why = cu.vol && rk <= 1 ? '사석대에서 살아남은 공이 쌓여' : (cu.wins || 0) >= 2 ? '싸움마다 살아 돌아와' : '공이 쌓여';
   const text = `${f.n}에서 자리는 내려 주는 것이 아니라 빼앗는 것이다. ${why} ${seat} ${n.name}에게 도전할 수 있게 되었다. 지면 그 자리는 한동안 멀어지고, 이기면 그의 띠가 내 것이 된다. 교도들이 연무장 둘레에 모여들었다. 누가 이기든 상관없다는 얼굴들이었다.`;
   const c = yield { ask: '강자존', text, who: n, options: [['도전한다', '자리를 건 결투'], ['아직 때가 아니다', '']] };
@@ -507,7 +510,7 @@ function* duel(P, f) {
 function* challenged(P, f) {
   const i = I(), J = i.J, cu = P.cult, rk = P.member.rank || 0;
   cu.chY = P.year;
-  const n = i.makeNpc(P, `${f.n}의 ${SEAT[rk - 1]}`, [0, 1], { fac: f, band: [Math.max(0, P.realm - 1), P.realm] }); n.org = f.n; n.fid = f.id; n.age = Math.max(16, P.age - 3 - Math.floor(P.R() * 6));
+  const n = i.makeNpc(P, `${f.n}의 ${SEAT[rk - 1]}`, [0, 1], { fac: f }); n.org = f.n; n.fid = f.id; n.age = Math.max(16, P.age - 3 - Math.floor(P.R() * 6));
   const text = `${SEAT[rk - 1]} ${J(n.name, '이가')} 연무장 한가운데서 내 이름을 불렀다. 내 ${SEAT[rk]} 띠를 걸고 겨루자는 것이다. 교에서 도전을 받고 물러서는 자는 띠를 내놓는다.`;
   const c = yield { ask: '강자존: 도전받다', text, who: n, options: [['받는다', '지면 띠를 잃는다'], ['띠를 내놓는다', '자리를 잃고 웃음거리가 된다']] };
   i.say(P, text, 'act', P.month);
@@ -519,11 +522,26 @@ function* challenged(P, f) {
   if (res && res.win) { CU.stats.vol.chal.win++; P.merit += 5; n.bond = -40; i.say(P, pk(P, [`${J(n.name, '은는')} 팔이 부러진 채 연무장 밖으로 끌려 나갔다. 다음 달 그를 잡역 명부에서 보았다.`, `${J(n.name, '이가')} 피를 토하고 엎어졌다. 교도들은 흩어졌다. 구경거리가 끝났을 뿐이다.`]), 'ok', P.month); }
   else { CU.stats.vol.chal.lose++; drop(); i.say(P, `${J(n.name, '이가')} 내 허리의 띠를 풀어 갔다. 어제까지 내게 고개를 숙이던 자들이 그의 뒤에 줄을 섰다.`, 'ng', P.month); }
 }
+// 천거: 단주 위로는 꺾어서 앉는 자리가 아니다. 공이 쌓이고, 경지가 그 자리 폭에 닿고, 사부나 교주의 눈이 있어야 오른다
+CU.raiseOk = function (P) { const cu = P.cult, rk = (P.member && P.member.rank) || 0, f = cultOf(P); return !!cu && !!f && rk >= 5 && rk <= 7 && P.realm >= seatNeed(P, f, rk + 1) && P.merit >= 40 + rk * 10 && !(cu.raiseY > P.year - 3); };
+function* raise(P, f) {
+  const i = I(), J = i.J, cu = P.cult, rk = P.member.rank || 0, seat = SEAT[rk + 1];
+  cu.raiseY = P.year; CU.stats.raise = CU.stats.raise || { up: 0, no: 0 };
+  const ma = cu.master > 0 && P.bonds.find(b => b.id === cu.master && b.alive !== false && (b.bond || 0) >= 10);
+  const by = ma ? `사부 ${J(ma.name, '이가')} 장로원에서 내 이름을 꺼냈다` : (cu.wins || 0) >= 2 ? '싸움마다 목을 들고 돌아온 것이 교주의 귀에 들어갔다' : null;
+  if (!by && P.R() < 0.6) { CU.stats.raise.no++; return; }
+  const text = `${by || '쌓인 공이 명부에서 눈에 띄었다'}. ${seat}의 자리가 하나 비었다. 그 자리를 노리는 자가 나 말고도 둘이다. 앉는 날 밤부터 그들이 내 등을 볼 것이다.`;
+  CU.stats.raise.up++;
+  i.say(P, text, 'act', P.month);
+  i.promote(P, true);
+  const r = i.makeNpc(P, `${f.n}의 ${SEAT[rk]}`, [0, 1], { fac: f }); r.org = f.n; r.fid = f.id; i.meet(P, r, '원수'); r.bond = -40;
+  i.say(P, `${seat} 자리를 놓친 ${J(r.name, '이가')} 축하 자리에서 잔을 들지 않았다.`, 'ng', P.month);
+}
 // 강한 자가 먼저 갖는다: 밥·약·무공 구결·끌려온 사람. 약한 자는 버려진다
 function* mightTakes(P, f) {
   const i = I(), J = i.J, cu = P.cult, rk = P.member.rank || 0;
   cu.mtY = P.year; CU.stats.might = CU.stats.might || {};
-  const big = i.makeNpc(P, `${f.n}의 ${SEAT[Math.min(4, rk + 1)]}`, [0, 1], { fac: f, band: [SEAT_REALM[Math.min(4, rk + 1)], SEAT_REALM[Math.min(4, rk + 1)] + 1] }); big.org = f.n; big.fid = f.id;
+  const big = i.makeNpc(P, `${f.n}의 ${SEAT[rk + 1]}`, [0, 1], { fac: f }); big.org = f.n; big.fid = f.id;
   // 다친 몸: 교는 낫는 데 쓸 약을 약한 자에게 쓰지 않는다
   if ((P.hurt || 0) >= 2 && !(cu.castY > P.year - 4)) {
     cu.castY = P.year; bump(CU.stats.might, 'cast');
@@ -629,7 +647,7 @@ CU.year = function* (P) {
   yield* yearMain(P);
   // 한 해의 두 번째 일: 강한 자가 먼저 갖는 교의 일상(밥·약·구결·끌려온 사람). 교도~상급 무사에게 해마다 한 번 꼴
   const f = P.alive && !P.captivity && !P.jail && cultOf(P), cu = P.cult;
-  if (f && cu && P.age >= 16 && !P.closed && P.plan !== '폐관' && (P.member.rank || 0) <= 3 && cu.mtY !== P.year && P.R() < 0.7) { P.month = 9 + Math.floor(P.R() * 3); yield* mightTakes(P, f); }
+  if (f && cu && P.age >= 16 && !P.closed && P.plan !== '폐관' && (P.member.rank || 0) <= 4 && cu.mtY !== P.year && P.R() < 0.7) { P.month = 9 + Math.floor(P.R() * 3); yield* mightTakes(P, f); }
   P.month = 1;
 };
 function* yearMain(P) {
@@ -646,13 +664,14 @@ function* yearMain(P) {
   if (P.age < 16 || P.plan === '폐관' || P.closed) { P.month = 1; return; }
   // 강자존: 윗자리에 도전한다(교도~상급 무사의 자리는 이렇게만 바뀐다)
   if (CU.climbOk(P) && P.R() < 0.5) { yield* duel(P, f); P.month = 1; return; }
+  if (CU.raiseOk(P) && P.R() < 0.5) { yield* raise(P, f); P.month = 1; return; }
   // 바깥에서 온 지원자: 사석대의 일·교가 약속한 칼
   if (cu.vol && (yield* volYear(P, f, st))) { P.month = 1; return; }
   // 사부의 적, 아래에서 올라오는 도전, 강한 자가 먼저 갖는 일
   if (cu.master > 0 && cu.masterFoe && !(cu.mfY > P.year - 3) && P.R() < 0.25) { yield* masterFoe(P, f); P.month = 1; return; }
   const rk = P.member.rank || 0;
-  if (rk >= 1 && rk <= 3 && (P.hurt || 0) < 2 && !(cu.chY > P.year - 3) && P.R() < 0.3) { yield* challenged(P, f); P.month = 1; return; }
-  if (rk <= 3 && !(cu.mtY > P.year - 1) && P.R() < 0.4) { yield* mightTakes(P, f); P.month = 1; return; }
+  if (rk >= 1 && rk <= 5 && (P.hurt || 0) < 2 && !(cu.chY > P.year - 3) && P.R() < 0.3) { yield* challenged(P, f); P.month = 1; return; }
+  if (rk <= 4 && !(cu.mtY > P.year - 1) && P.R() < 0.4) { yield* mightTakes(P, f); P.month = 1; return; }
   // 전면전의 사석대
   const low = (P.member.rank || 0) <= 1 || cu.sasuk;
   if (st.k === 'war' && low && (P.hurt || 0) < 2 && P.R() < (cu.sasuk ? 0.6 : 0.35)) { yield* sasuk(P, f, st); P.month = 1; return; }

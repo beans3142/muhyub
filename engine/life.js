@@ -4324,7 +4324,10 @@ function promote(P, force) {
   const m = P.member; if (!m || (!force && P.age < 16) || m.kind === '속가' || m.kind === '객경') return;
   const f = facDef(m.fid), lad = ladderOf(f), next = m.rank + 1;
   if (next >= lad.length) return;
-  if (!force && m.rank < 4 && LIFE.CULT && LIFE.CULT.cultOf(P)) return; // 마교의 교도~상급 무사 자리는 햇수로 오르지 않는다. 마도관 성적·강자존 도전·싸움의 공으로만(engine/cult.js)
+  const cultM = !!(LIFE.CULT && LIFE.CULT.cultOf(P));
+  if (!force && cultM) return; // 마교의 자리는 햇수로 오르지 않는다. 마도관 성적·강자존 도전·천거·싸움의 공으로만(engine/cult.js)
+  // 마교에서 공으로 오를 때도 그 자리에 앉은 사람의 경지 폭(ladderBand)에 한 단 넘게 못 미치면 앉지 못한다
+  if (force === 'merit' && cultM) { const b = facBand(P, `${f.n}의 ${String(lad[next]).split('·')[0]}`, { fac: f }); if (b && P.realm < b[0] - 1) { say(P, '공은 인정받았지만, 그 자리에 앉은 자들의 무공에 아직 못 미친다. 교는 약한 자를 윗자리에 앉히지 않는다.', 'muted'); return; } }
   if (!force && LIFE.ORG && !LIFE.ORG.promoteOk(P, next, lad.length)) return; // 26단계: 안에서의 평판이 그 자리만큼 쌓여야 오른다
 
   /* 세가의 소가주·가주는 그 집 성을 이은 직계만 오른다. 방계는 원로까지, 외성 무사는 총관까지(2026-12-03) */
