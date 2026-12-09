@@ -1,0 +1,160 @@
+// 사마외도의 생태(2026-12-09 사용자: 「사마외도에 대해 좀 더 학습하고 적합한 이벤트와 생태 구축」, 「사파도 훈련·무사 지원은 있되 사람을 아끼지 않고 갈아 넣는 느낌」).
+// 장르 공통 구조(docs/무협-클리셰-사전.md 9-0·9-3·9-4·9-6·13-6, 둘 이상 작품에서 되풀이되는 것만):
+//  - 사파는 강자 밑에 잠시 모인 자유로운 무리다. 련(흑도맹·사파련·사도련)은 강한 련주가 있을 때만 서고 련주가 쓰러지면 흩어진다(engine/world.js spUnions).
+//  - 돈은 아래에서 위로 흐른다(상납 피라미드). 졸개는 행인과 마을을, 두목은 졸개를, 채주는 두목을 빤다. 못 바치면 처단당한다.
+//  - 오르는 길은 셋: 실적(털이·싸움), 뒷배(윗사람에게 줄을 섬), 배신(윗사람을 팔거나 꺾음). 배신한 자는 배신을 당한다.
+//  - 사람을 아끼지 않는다: 굶는 유민·빚진 자·투항자를 받아 앞줄에 세우고, 단련은 둘이 들어가 하나가 나오는 식이다.
+//  - 바깥 사람에게 사파는 통행세·보호비·고리대·인신매매·정보 장사의 얼굴로 온다. 매수·협박·거래가 통한다.
+// 여기서는 해마다 1) 사파 소속이면 상납 장부를 셈하고(모자라면 「상납이 모자라다」), 2) 사파 칸(src '사파')을 하나 잡고,
+// 3) 사파 바깥 사람에게는 사파와 마주치는 칸(src '흑도')을 잡고, 4) 련이 서거나 흩어진 소식을 전한다. 사건 글은 data/sapabook.js.
+// 사건 글의 {fac}(내 세력) {boss}(바로 윗자리) {top}(우두머리 자리) {union}(지금의 사파 련) {rfac}(가까운 사파 세력) {rival}(다투는 사파 세력)은 onTpl에서 채운다.
+(function () {
+const LIFE = window.LIFE; if (!LIFE || !LIFE.D) return;
+const D = LIFE.D, I = () => LIFE._in, G = window;
+const R12 = P => 1 + Math.floor(P.R() * 12);
+const SP = LIFE.SAPA = {};
+const fdef = id => I().facDef(id);
+const isUnionDef = f => !!f && f.cat === '연합' && f.t === '사';
+const st = P => (P.sp = P.sp || { spent: 0, recruits: 0, squeeze: 0, soft: 0, betray: 0, owe: 0, wev: 0, paid: 0 });
+// 사파 안의 사람: 사파 성향 산채·흑도 방회(산적·수적·하오문·흑점·련)에 든 사람. 오독문·소뢰음사 같은 사파 문파와 사마세가는 문파·세가의 일을 받는다
+function inSapa(P) { const m = P.member, f = m && fdef(m.fid); return !!f && f.t === '사' && ['bandit', 'info'].includes(f.lad) && m.kind !== '객경' && !P.captivity; }
+SP.inSapa = inSapa;
+const ladN = f => ((G.LADDERS || {})[f.lad] || []);
+function unionDef(P) {
+  const us = G.FACTIONS.filter(isUnionDef);
+  if (P.world && P.world.F) return us.find(f => P.world.F[f.id] && P.world.F[f.id].alive) || null;
+  const y = P.year; return us.find(f => (f.union && y >= f.union[0] && y <= f.union[1]) || (f.from && !f.revive && y >= f.from[0] && y <= (f.union ? f.union[1] : 9999))) || null;
+}
+SP.unionDef = unionDef;
+const memberOfUnion = (P, u) => !!u && !!P.member && (P.member.fid === u.id || ((G.ALLIANCE_MEMBERS || {})[u.id] || []).includes(P.member.fid));
+// 내 고을에서 힘을 쓰는 사파 세력(영역을 쥐었거나 근거지가 같은 지역)
+function sapaNear(P) {
+  const alive = id => I().factionAlive(P, id);
+  const fs = G.FACTIONS.filter(f => f.t === '사' && ['bandit', 'info'].includes(f.lad) && !isUnionDef(f) && alive(f.id));
+  const reg = P.region, home = f => (G.PLACES2[f.at] || {}).r;
+  const own = P.world && P.world.owner ? f => Object.keys(P.world.owner).some(pid => P.world.owner[pid] === f.id && (G.PLACES2[pid] || {}).r === reg) : () => false;
+  const near = fs.filter(f => home(f) === reg || own(f));
+  return { near, all: fs };
+}
+SP.sapaNear = sapaNear;
+// 상납 장부: 자리가 오를수록 위로 바치는 몫도, 아래에서 올라오는 몫도 커진다. 아래에서 올라오는 몫이 늘 더 크다(그래서 다들 오르려 한다)
+const DUE = r => Math.round(3 * Math.pow(1.9, r));
+const INCOME = (r, n) => r >= n - 1 ? Math.round(DUE(r - 1) * 4) : r >= 2 ? Math.round(DUE(r) * (1.2 + 0.25 * r)) : 0;
+function ledger(P) {
+  const s = st(P), m = P.member, f = fdef(m.fid), lad = ladN(f), n = lad.length, r = m.rank || 0;
+  if (P.age < 15 || r === 0) return null; // 졸개는 털어 온 것을 통째로 바친다. 따로 셈할 몫이 없다
+  const top = r >= n - 1, due = top ? 0 : DUE(r), soft = s.soft > s.squeeze ? 0.6 : 1, inc = Math.round(INCOME(r, n) * soft * (0.8 + P.R() * 0.4));
+  P.wealth += inc;
+  const need = due + (s.owe || 0);
+  const tell = s.logRank !== r + ':' + m.fid; s.logRank = r + ':' + m.fid; /* 같은 자리에서 해마다 같은 줄을 남기지 않는다. 자리가 바뀐 해와 밀린 몫을 턴 해만 적는다 */
+  if (!need) { if (inc && tell) I().say(P, `상납 날. 아래에서 ${I().money(inc)}이 올라왔다. ${f.n}에서 내 위로 바칠 곳은 없다.`, 'muted'); return null; }
+  if (P.wealth >= need) { P.wealth -= need; s.paid += need; const was = s.owe; s.owe = 0; if (tell || was) I().say(P, `상납 날. ${inc ? `아래에서 ${I().money(inc)}이 올라왔고, ` : ''}${lad[Math.min(n - 1, r + 1)]}에게 ${I().money(need)}을 올렸다.${was ? ' 밀린 몫까지 털었다.' : ''}`, 'muted'); return null; }
+  s.short = need; return need;
+}
+const J = (w, p) => I().J(w, p);
+// 사건 글 채우기: 원문은 처음 볼 때 _spRaw에 담아 두고, 뽑힐 때마다 지금 처지로 다시 채운다
+const TOK = /\{(fac|boss|top|union|rfac|rival|owe)\}/;
+function names(P) {
+  const m = P.member, f = m && fdef(m.fid), lad = f ? ladN(f) : [], r = m ? m.rank || 0 : 0, u = unionDef(P), s = st(P);
+  const near = sapaNear(P), other = near.all.filter(x => !m || x.id !== m.fid);
+  const rf = s.offerFid && fdef(s.offerFid) || near.near[0] || near.all[0];
+  const rv = s.rivalFid && fdef(s.rivalFid) && I().factionAlive(P, s.rivalFid) ? fdef(s.rivalFid) : null;
+  return { fac: f ? f.n : (rf ? rf.n : '흑도'), boss: f ? lad[Math.min(lad.length - 1, r + 1)] : '두목', top: f ? lad[lad.length - 1] : '총채주', union: u ? u.n : '사파 련', rfac: rf ? rf.n : '흑도 방회', rival: rv ? rv.n : (other[0] ? other[0].n : '이웃 산채'), owe: I().money(s.short || DUE(Math.max(1, r))) };
+}
+function sub(x, nm) { return typeof x === 'string' ? x.replace(/\{(fac|boss|top|union|rfac|rival|owe)\}(?:(이|가|은|는|을|를|과|와|으로|로|에게)(?![가-힣]))?/g, (_, k, p) => p === '에게' ? nm[k] + '에게' : p ? J(nm[k], { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로', 에게: '에게' }[p]) : nm[k]) : Array.isArray(x) ? x.map(y => sub(y, nm)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sub(v, nm)])) : x; }
+const prevOnTpl = LIFE.onTpl;
+LIFE.onTpl = function (P, t) {
+  if (prevOnTpl) prevOnTpl.call(this, P, t);
+  if (!t || t._spNo) return;
+  if (!t._spRaw) { const raw = { n: t.n, s: t.s, who: t.who, ch: t.ch }; if (!TOK.test(JSON.stringify(raw))) { t._spNo = true; return; } t._spRaw = JSON.parse(JSON.stringify(raw)); }
+  // 고른 세력은 이 사건이 끝날 때까지 같다(모병·영역 다툼의 상대)
+  const s = st(P);
+  if (/\{rival\}/.test(JSON.stringify(t._spRaw)) && !(s.rivalFid && I().factionAlive(P, s.rivalFid))) { const o = sapaNear(P).all.filter(x => !P.member || x.id !== P.member.fid); s.rivalFid = o.length ? I().pk(P, o).id : null; }
+  if (/\{rfac\}/.test(JSON.stringify(t._spRaw)) && (t.src !== '후속' || !(s.offerFid && I().factionAlive(P, s.offerFid)))) { /* 이어지는 일은 처음 일의 세력 그대로 */ const nr = sapaNear(P); const pool = nr.near.length ? nr.near : nr.all; s.offerFid = pool.length ? I().pk(P, pool).id : null; }
+  const nm = names(P), x = sub(t._spRaw, nm);
+  t.n = x.n; t.s = x.s; t.who = x.who; t.ch = x.ch;
+};
+// 조건: sp 사파 안 / spb 산채·수채 / spi 하오문·흑점 / sp:short 상납이 모자람 / sp:patron 뒷배가 살아 있음 / sp:betray>=N / sp:spent>=N / sp:squeeze>=N / sp:soft>=N
+// union 지금 사파 련이 있음 / unionM 내 세력이 련에 듦 / spnear 내 고을에 사파 세력이 있음 / sp:fled 사파에서 도망쳤음 / jsland 강시문이 살아 있고 호남·호북·사천에 있음
+const oCond = D.cond;
+D.cond = function (P, tok, npc) {
+  let m;
+  if (tok === 'sp') return inSapa(P);
+  if (tok === 'spb') return inSapa(P) && fdef(P.member.fid).lad === 'bandit';
+  if (tok === 'spi') return inSapa(P) && fdef(P.member.fid).lad === 'info';
+  if (tok === 'sp:short') return !!(P.sp && P.sp.short);
+  if (tok === 'sp:patron') return !!patronOf(P);
+  if (tok === 'sp:shop') return P.career === 'merchant' || (P.biz || 0) >= 1;
+  if (tok === 'sp:canpay') return !!(P.sp && P.sp.short) && P.wealth >= P.sp.short;
+  if (tok === 'sp:owed') return !!(P.sp && P.sp.owe);
+  if (tok === 'sp:fled') return !!(P.sp && P.sp.fled);
+  if ((m = /^sp:(betray|spent|squeeze|soft|recruits)>=(\d+)$/.exec(tok))) return ((P.sp || {})[m[1]] || 0) >= +m[2];
+  if (tok === 'union') return !!unionDef(P);
+  if (tok === 'unionM') return memberOfUnion(P, unionDef(P));
+  if (tok === 'spnear') return sapaNear(P).near.length > 0;
+  if (tok === 'jsland') return I().factionAlive(P, 'jiangshi') && ['호남', '호북', '사천', '광동'].includes(P.region);
+  return oCond.call(this, P, tok, npc);
+};
+function patronOf(P) { return (P.bonds || []).find(b => b.alive && !b.captive && (b.rels || []).includes('뒷배')); }
+SP.patronOf = patronOf;
+// 효과: sp:pay 밀린 상납을 내 돈으로 / sp:squeeze 영역을 더 짠다 / sp:soft 봐준다 / sp:owe 못 내고 미룬다 / sp:betray / sp:spent:N 사람을 갈아 넣었다 / sp:recruit:N
+// sp:demote 한 자리 내려앉는다 / sp:join 사파 세력에 든다 / sp:flee 사파를 떠나 쫓긴다 / sp:unpatron 뒷배와의 줄이 끊긴다 / sp:rival 영역 다툼 상대와의 원한
+const oFx = D.fx;
+D.fx = function (P, e, npc, t) {
+  let m; const s = st(P), i = I();
+  if (e === 'sp:pay') { const v = s.short || 0; P.wealth = Math.max(0, P.wealth - v); s.paid += v; s.owe = 0; s.short = 0; return true; }
+  if (e === 'sp:squeeze') { const need = s.short || DUE(2), v = Math.round(need * (1.1 + P.R() * 0.5)); /* 모자란 몫보다 조금 더 짜낸다. 위로 올리고 남는 것은 내 몫이다 */ P.wealth += v - (s.short || 0); s.paid += s.short || 0; s.squeeze++; s.owe = 0; s.short = 0; i.addFame(P, 20 + v, 'infamy'); P.align = Math.max(-100, P.align - 3); return true; }
+  if (e === 'sp:soft') { s.soft++; return true; }
+  if (e === 'sp:owe') { s.owe = (s.owe || 0) + (s.short || 0); s.short = 0; s.oweY = P.year; return true; }
+  if (e === 'sp:clear') { s.short = 0; s.owe = 0; return true; }
+  if (e === 'sp:betray') { s.betray++; s.betrayY = P.year; return true; }
+  if ((m = /^sp:spent:(\d+)$/.exec(e))) { s.spent += +m[1]; return true; }
+  if ((m = /^sp:recruit:(\d+)$/.exec(e))) { s.recruits += +m[1]; return true; }
+  if (e === 'sp:demote') { const mm = P.member; if (mm && mm.rank > 0) { mm.rank--; mm.rankY = P.year; const f = fdef(mm.fid); i.say(P, `${f.n}에서 <b>${ladN(f)[mm.rank]}</b> 자리로 내려앉았다.`, 'ng'); } return true; }
+  if (e === 'sp:join') { const fid = s.offerFid; if (fid && !P.member) { i.join(P, fid, '칼 한 자루 들고 '); s.joinedY = P.year; } return true; }
+  if (e === 'sp:flee') { const mm = P.member; if (mm) { const f = fdef(mm.fid); P.member = null; s.fled = { fid: f.id, y: P.year }; i.repAdd(P, f.id, -50); i.say(P, `${J(f.n, '을를')} 등지고 달아났다. 사파에서 등진 자는 그냥 두지 않는다.`, 'big'); P.events.push(`${P.age}세에 ${J(f.n, '을를')} 등지고 달아났다`); const h = i.makeNpc(P, `${f.n}의 추격대장`, [0, 1], { fac: f }); h.org = f.n; h.fid = f.id; LIFE.addHook(P, { k: '사문의 추격', n: h, due: P.year + 1 + Math.floor(P.R() * 2), why: `${J(f.n, '을를')} 등진 일`, u: { fid: f.id } }); } return true; }
+  if (e === 'sp:npcdie') { if (npc && !npc.family) { npc.alive = false; npc.died = P.year; } return true; }
+  if (e === 'sp:unpatron') { const p = patronOf(P); if (p) p.rels = p.rels.filter(r => r !== '뒷배'); return true; }
+  return oFx.call(this, P, e, npc, t);
+};
+// 해마다
+const oPlan = D.plan, oSlot = D.slot;
+D.plan = function (P, put, closed, sch) {
+  oPlan.call(this, P, put, closed, sch);
+  const s = st(P);
+  news(P);
+  if (closed || P.jail || P.captivity || (P.flags && P.flags.hidden) || P.age < 14) return;
+  if (inSapa(P)) {
+    if (ledger(P) != null && P.age >= 16) put(R12(P), 'd:spt');
+    if (s.unionBroke && s.unionBroke.y >= P.year - 1 && !s.unionBroke.done) { s.unionBroke.done = 1; put(R12(P), 'd:spu'); }
+    if (P.R() < 0.5) put(R12(P), 'd:sp');
+    return;
+  }
+  if (P.age < 15) return;
+  // 사파 바깥: 가까이 사파 세력이 있거나, 가난하거나, 악명·장사로 사파와 얽힐 까닭이 있을 때 더 자주
+  const nr = sapaNear(P);
+  const p = 0.08 + (nr.near.length ? 0.08 : 0) + (P.wealth < 10 ? 0.04 : 0) + (P.biz || P.career === 'merchant' ? 0.04 : 0) + (s.fled ? 0.1 : 0);
+  if (nr.all.length && P.R() < Math.min(0.3, p)) put(R12(P), 'd:hd');
+};
+function news(P) {
+  const w = P.world, s = st(P); if (!w || !w.ev) return;
+  const evs = w.ev.slice(s.wev || 0); s.wev = w.ev.length;
+  if (P.age < 10) return;
+  for (const e of evs) {
+    const f = e.f && fdef(e.f); if (!isUnionDef(f) || !['개파', '해체'].includes(e.k)) continue;
+    I().say(P, `세상: ${e.t}`, 'world');
+    if (e.k === '해체' && inSapa(P) && memberOfUnion(P, f) && !/흡수/.test(e.t)) s.unionBroke = { n: f.n, y: e.y };
+  }
+}
+function* runId(P, id, mo) { const i = I(), t = LIFE.TPL.find(x => x.id === id); if (!t) return false; if (P.usedYear) delete P.usedYear[id]; /* 상납 날·련의 해체는 해마다 올 수 있다 */ if (!i.tplOk(P, t)) return false; yield* i.runTpl(P, t, mo); return true; }
+D.slot = function* (P, k, mo) {
+  if (k === 'spt') { if (!P.sp || !P.sp.short) return; const ok = yield* runId(P, 'sp_tribute_short', mo); if (!ok && P.sp.short) { D.fx(P, 'sp:owe'); } return; }
+  if (k === 'spu') { yield* runId(P, 'sp_union_breaks', mo); return; }
+  if (k === 'sp' || k === 'hd') {
+    const i = I(), t = i.pickTpl(P, k === 'sp' ? '사파' : '흑도'); if (!t) return;
+    P.spN = (P.spN || 0) + 1; (st(P).seen = st(P).seen || {})[t.id] = (st(P).seen[t.id] || 0) + 1;
+    yield* i.runTpl(P, t, mo); return;
+  }
+  yield* oSlot.call(this, P, k, mo);
+};
+})();

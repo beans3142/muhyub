@@ -903,18 +903,18 @@ LIFE.foeCap = foeCap;
 // 초절정: 대문파·세가 장로, 마교 당주·호법, 사파 연합 대주 / 화경: 장문인·가주, 마교 장로·좌사, 사파 연합 부련주 / 현경: 천하제일을 다투는 셋(천마신교 교주·무림맹주·사도련주).
 // 그 세력이 지금 세상에 있고, 수장 자리면 세상의 실제 수장 이름을 쓴다. 맞지 않으면(그 시대에 그 세력이 없으면) 한 단 아래 자리로 내려간다
 const RIVAL_SEATS = {
-  7: [['demon', '교주'], ['league', '맹주'], ['sado', '련주']],
-  6: [['sect3', '장문인'], ['sect2', '장문인'], ['clan2', '가주'], ['demon', '장로'], ['demon', '좌사'], ['sado', '부련주'], ['league', '부맹주']],
-  5: [['sect2', '장로'], ['sect3', '장로'], ['clan2', '장로'], ['demon', '당주'], ['demon', '호법'], ['sado', '대주'], ['league', '대주'], ['salmun', '살주']],
+  7: [['demon', '교주'], ['league', '맹주'], ['union', '련주']],
+  6: [['sect3', '장문인'], ['sect2', '장문인'], ['clan2', '가주'], ['demon', '장로'], ['demon', '좌사'], ['union', '부련주'], ['league', '부맹주']],
+  5: [['sect2', '장로'], ['sect3', '장로'], ['clan2', '장로'], ['demon', '당주'], ['demon', '호법'], ['union', '대주'], ['league', '대주'], ['salmun', '살주']],
 };
 const RIVAL_ROLE = /맞수|라이벌|도전자|경쟁/;
 function rivalSeat(P, want) {
-  const live = id => !P.world || !P.world.F || !P.world.F[id] || P.world.F[id].state !== 'gone';
+  const live = id => !P.world || !P.world.F || !P.world.F[id] || P.world.F[id].alive; // 무너졌거나 아직 서지 않은 세력의 자리는 없다(사파 연합은 련주가 쓰러지면 흩어진다)
   for (let lv = Math.min(7, want); lv >= 5; lv--) {
     const pool = []; // 갈래(정파 문파·세가·마교·사파 연합…)를 먼저 고르고 그 안에서 세력을 고른다. 세가 수가 많다고 맞수가 세가 장로로 쏠리지 않게
     for (const [k, seat] of RIVAL_SEATS[lv]) {
       const sub = [];
-      const fs = k === 'sect3' ? G.FACTIONS.filter(f => f.lad === 'sect' && (f.prestige || 1) >= 3) : k === 'sect2' ? G.FACTIONS.filter(f => f.lad === 'sect' && (f.prestige || 1) === 2) : k === 'clan2' ? G.FACTIONS.filter(f => f.lad === 'clan' && (f.prestige || 1) >= 2) : [facDef(k)].filter(Boolean);
+      const fs = k === 'sect3' ? G.FACTIONS.filter(f => f.lad === 'sect' && (f.prestige || 1) >= 3) : k === 'sect2' ? G.FACTIONS.filter(f => f.lad === 'sect' && (f.prestige || 1) === 2) : k === 'clan2' ? G.FACTIONS.filter(f => f.lad === 'clan' && (f.prestige || 1) >= 2) : k === 'union' ? G.FACTIONS.filter(f => f.cat === '연합' && f.t === '사') /* 그 시대의 사파 연합(흑도맹·사파련·사도련) */ : [facDef(k)].filter(Boolean);
       for (const f of fs) if (live(f.id) && inEra(P, f) && !(P.member && P.member.fid === f.id)) sub.push({ f, seat, lv });
       if (sub.length) pool.push(sub);
     }
@@ -7901,7 +7901,7 @@ function allianceOffers(P) {
   const nearF = G.FACTIONS.filter(x => factionAlive(P, x.id) && (x.prestige || 0) <= Math.max(1, (f.tier || 0)) + 1 && (good ? ['정', '중'] : ['사', '중', '암']).includes(x.t) && !f.allies.some(a => a.fid === x.id));
   const other = nearF.length ? pk(P, nearF) : null;
   if (other) kinds.push({ k: '동맹', n: `${other.n}이(가) 동맹을 청한다`, hint: '서로 원군을 보낸다. 부름에 응해야 한다', fid: other.id, name: other.n });
-  if ((f.tier || 0) >= 1 && !f.allies.some(a => a.k === '연맹')) { const lg = good ? facDef('league') : facDef('sado'); const hi = P.realm >= 6 || stageOf(Math.max(P.fame, P.infamy)) >= 3; /* 2026-12-09 사용자: 무림맹이 높은 경지를 꼽준다. 화경 이상·큰 이름이면 분담금 없이 원로의 예로 청한다 */ if (lg && factionAlive(P, lg.id)) kinds.push({ k: '연맹', n: hi ? `${lg.n}에서 원로의 예로 맞겠다며 연맹을 청한다` : `${lg.n}에서 연맹에 들라 한다`, hint: hi ? '분담금 없이 맹의 원로 대우. 큰일에 이름을 빌려준다' : '큰 연맹의 비호. 해마다 분담금, 연맹의 전쟁에 사람을 보낸다', fid: lg.id, name: lg.n, honored: hi }); }
+  if ((f.tier || 0) >= 1 && !f.allies.some(a => a.k === '연맹')) { const lg = good ? facDef('league') : ((LIFE.SAPA && LIFE.SAPA.unionDef(P)) || facDef('sado')); const hi = P.realm >= 6 || stageOf(Math.max(P.fame, P.infamy)) >= 3; /* 2026-12-09 사용자: 무림맹이 높은 경지를 꼽준다. 화경 이상·큰 이름이면 분담금 없이 원로의 예로 청한다 */ if (lg && factionAlive(P, lg.id)) kinds.push({ k: '연맹', n: hi ? `${lg.n}에서 원로의 예로 맞겠다며 연맹을 청한다` : `${lg.n}에서 연맹에 들라 한다`, hint: hi ? '분담금 없이 맹의 원로 대우. 큰일에 이름을 빌려준다' : '큰 연맹의 비호. 해마다 분담금, 연맹의 전쟁에 사람을 보낸다', fid: lg.id, name: lg.n, honored: hi }); }
   if (other && !(P.spouse && P.spouse.alive !== false) && P.age <= 40) kinds.push({ k: '혼인', n: `${other.n}이(가) 혼인으로 맺자고 한다`, hint: '그 집 사람과 혼인하고 동맹이 된다', fid: other.id, name: other.n });
   if (other) kinds.push({ k: '불가침', n: `${other.n}이(가) 서로 건드리지 말자 한다`, hint: '싸우지 않기로 한다. 부름은 없다', fid: other.id, name: other.n });
   if (!kinds.length) return [];
