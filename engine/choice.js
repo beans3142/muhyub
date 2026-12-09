@@ -106,6 +106,7 @@ function* menu(P, q) {
       : Object.assign({}, q, { text: `<span class="submenu">${top.g.label}.</span>`, options: items.map(asOpt), lead: undefined, sub: true, _menu: 1, keepTalk: true });
     const a = yield v; steps++;
     const x = Number.isInteger(a) ? items[a] : null;
+    if (!x && stack.length > 1) { stack.pop(); continue; } // 하위 단에서 답이 없으면 앞으로 되돌아간다
     if (!x) return a; // 글을 적는 물음 등
     if (x.back) { stack.pop(); continue; }
     if (x.g) { stack.push({ items: subPage(x), g: x }); continue; }
@@ -206,6 +207,55 @@ function habitNote(P, q, a) {
 }
 CHX.habitTry = habitTry;
 
+// ---------- 힌트를 문장으로: (가능성의 짐작) 행동. (결과의 짐작) ----------
+// foresee.js는 가능성과 결과 사이에 SEP를 넣는다. 다른 데서 온 힌트는 첫 문장이 가능성 말이면 앞으로 뺀다.
+// 앞말은 이음꼴로 바꾼다: 어둡거나 흐린 짐작은 「~지만」, 밝은 짐작은 「~니」. 어느 쪽이든 내 눈에 비친 짐작일 뿐이다.
+const SEP = '␞';
+const ODDS = /(될|풀릴|해낼|반반|쉽지 않|버거|힘에 부|무리|어림|이길|꺾을|한 수 위|팽팽|끝나지 않|밀릴|고전|질 것|당해 내기|손도 못|상대가 아니|손속|기도가|빈틈이 보|만만치|호각|상대가 못|상대할 사람|격이 다르|가늠|기척|짐작|감이 오|안개|모르겠|알 수 없|기운이|바람이 순|운이 등|길흉|흉한|하늘이 막|어렵|쉬울|세 보|무섭|아플|맞을|방심|천기|승산)/;
+const COND = /^(이기면|꺾으면|이겨 내면|지면|밀리면|잘되면|일이 풀리면|뜻대로 되면|잘못되면|일이 꼬이면|틀어지면|게다가|덤으로)/;
+const DARK = /(어렵|어려|쉽지 않|버거|힘에 부|무리|어림|안 될|밀릴|고전|질 |질 것|당해 내기|손도 못|상대가 못|상대할 사람이|격이 다르|기도가 깊|만만치|호각|팽팽|반반|모르|모를|알 수 없|감이|짐작이|안개|가늠|읽히지|흉|거스|막아|방심|묘하|무섭|세 보|아플|맞을|않을|않는|끝나지|섞여|갈리|복잡|흐려|지도)/;
+const IRR = { 기운: '기울', 떠민: '떠밀', 연: '열', 운: '울' };
+const jong = c => { const x = c.charCodeAt(0) - 0xac00; return x >= 0 && x < 11172 ? x % 28 : -1; };
+const dropJ = (c, j) => String.fromCharCode(c.charCodeAt(0) - j);
+function conn(s, dark) {
+  s = s.trim().replace(/[.。]+$/, '');
+  if (/지도\?$/.test(s)) return s.replace(/지도\?$/, '지도 모르지만');
+  if (!s || /[?!…"」]$/.test(s)) return null;
+  if (/몰라$/.test(s)) return s.replace(/몰라$/, '모르지만');
+  if (!/다$/.test(s)) return null;
+  let st = s.slice(0, -1);
+  // 지금꼴 「~는다」「~ㄴ다」는 줄기로 되돌린다(않는다→않, 보인다→보이, 기운다→기울)
+  if (/[가-힣]는$/.test(st) && st.length > 1) st = st.slice(0, -1);
+  else if (jong(st.slice(-1)) === 4) { const w = (st.match(/([가-힣]+)$/) || ['', ''])[1]; st = st.slice(0, st.length - w.length) + (IRR[w] || w.slice(0, -1) + dropJ(w.slice(-1), 4)); }
+  if (dark) return st + '지만';
+  const j = jong(st.slice(-1));
+  if (j === 0) return st + '니';
+  if (j === 8) return st.slice(0, -1) + dropJ(st.slice(-1), 8) + '니';
+  return st + '으니';
+}
+function shapeHint(h) {
+  h = String(h == null ? '' : h).trim(); if (!h) return '';
+  let pre, post;
+  if (h.includes(SEP)) [pre, post] = h.split(SEP);
+  else {
+    const ss = h.split(/(?<=[.!?])\s+/), f = ss[0].replace(/<[^>]+>/g, '');
+    if (ODDS.test(f) && !COND.test(f) && f.length <= 40) { pre = ss[0]; post = ss.slice(1).join(' '); } else { pre = ''; post = h; }
+  }
+  pre = (pre || '').trim().replace(/[.。]\s*$/, ''); post = (post || '').trim().replace(/[.。]\s*$/, '');
+  if (pre) {
+    const ps = pre.split(/(?<=[.!?])\s+/), last = ps.pop(), c = conn(last, DARK.test(last));
+    if (c) pre = ps.concat(c).join(' ');
+    else if (!post) { post = pre; pre = ''; } // 이을 수 없는 말은 뒤에 그대로 둔다
+    else pre = ps.concat(last).join(' ');
+  }
+  return pre || post ? pre + SEP + post : '';
+}
+CHX.SEP = SEP; CHX.shapeHint = shapeHint; CHX.conn = conn;
+function shapeQ(q) {
+  if (!q.options.some(o => Array.isArray(o) && o[1])) return q;
+  return Object.assign({}, q, { options: q.options.map(o => Array.isArray(o) && o[1] ? [o[0], shapeHint(o[1])].concat(o.slice(2)) : o) });
+}
+
 const run0 = LIFE.run;
 LIFE.run = function* (P) {
   const g = run0(P); let r = g.next();
@@ -218,9 +268,9 @@ LIFE.run = function* (P) {
       const i = LIFE._in; if (i && i.say) i.say(P, `【${plain(q.ask)}】 익숙한 일이다. 늘 하던 대로 「${keyOf(lab(q.options[hi]))}」.`, 'muted', P.month);
       P._habitAuto = (P._habitAuto || 0) + 1; r = g.next(hi); continue;
     }
-    let a;
-    if (!P.auto && q.options.length > MAX) a = yield* menu(P, q);
-    else a = yield q;
+    let a; const sq = P.auto ? q : shapeQ(q);
+    if (!P.auto && q.options.length > MAX) a = yield* menu(P, sq);
+    else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q, a);
     r = g.next(a);
   }

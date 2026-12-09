@@ -104,6 +104,10 @@ function effOf(P, c, stage, npc) {
   if (ov && ov.fx) eff = ov.fx; if (ov && ov.plus) eff = eff.concat(ov.plus);
   return eff;
 }
+// 가능성 말(앞)과 결과 말(뒤) 사이에 SEP를 둔다. engine/choice.js가 앞말을 이음꼴로 바꿔 행동 앞에 세운다
+const SEP = '\u241E';
+const tidy = a => a.filter(Boolean).join('. ').replace(/([?!])\./g, '$1').replace(/\.\./g, '.');
+const split2 = (parts, n) => { const pre = tidy(parts.slice(0, n)), post = tidy(parts.slice(n)); return pre ? pre + SEP + post : post; };
 // 선택지 하나의 힌트. 돌려주는 값이 빈 문자열이면 아무것도 안 보인다
 // 사건마다 직접 쓴 문장(data/foresight*.js, G.FORESIGHT[id] = { r: [짐작, 눈치, 확신 도입부], c: [[짐작, 확신], …] })이 있으면 그것을 쓴다
 V.hint = function (P, c, npc, per, U, t) {
@@ -118,6 +122,7 @@ V.hint = function (P, c, npc, per, U, t) {
   let p = 1;
   if (fight) { if (per && I().guessOdds) parts.push(I().guessOdds(P, npc, per)); }
   else if (!free) { p = odds(P, c.c, c.dc || 50); parts.push(RD.chance(P, p, k, L)); }
+  let nPre = parts.length;
   // 무엇을 얻고 잃나: 사건마다 쓴 문장이 있으면 그것, 없으면 효과를 느낌으로
   const au = RD.authored(P, own, k, L);
   if (au) parts.push(au);
@@ -137,8 +142,8 @@ V.hint = function (P, c, npc, per, U, t) {
   // 속사정을 읽었으면 받는 선택지에 뒤끝을 단다
   if (U && U.ci === c && U.seen) parts.push(U.seen >= 2 ? UNDER_WARN[U.k][1] : UNDER_WARN[U.k][0]);
   if (!parts.length) return '';
-  const fl = RD.flavor(P, L, { npc, st: fight ? '싸움' : st, head: LIFE.isHead && LIFE.isHead(P) }); if (fl && parts.length >= 2) parts.unshift(fl.replace(/\.$/, ''));
-  return parts.filter(Boolean).join('. ').replace(/([?!])\./g, '$1').replace(/\.\./g, '.');
+  const fl = RD.flavor(P, L, { npc, st: fight ? '싸움' : st, head: LIFE.isHead && LIFE.isHead(P) }); if (fl && parts.length >= 2) { parts.unshift(fl.replace(/\.$/, '')); if (nPre) nPre++; }
+  return split2(parts, nPre);
 };
 function oldHint(P, c, npc, per, U, t) {
   if (!c || c.ab) return '';
@@ -186,13 +191,13 @@ V.eng = function (P, o) {
   if (o.foe) { const per = o.per || LIFE.perceive(P, o.foe), gp = I().guessP ? I().guessP(P, o.foe, per) : null; k = RD.clarity(P, '수읽기', L); if (gp != null) p = gp; else p = 0.5; if (!o.noOdds) parts.push(I().guessOdds(P, o.foe, per)); }
   else if (o.st) { k = RD.clarity(P, o.st, L); p = odds(P, o.st, o.dc, o.extra || 0); parts.push(RD.chance(P, p, k, L)); }
   else k = RD.clarity(P, null, L);
-  const b = RD.band(k), cond = !!(o.st || o.foe);
+  const b = RD.band(k), cond = !!(o.st || o.foe), nPre = parts.length;
   if (o.gain && b >= 2) { const pre = cond ? (o.foe ? pk(['이기면 ', '꺾으면 ']) : pk(['잘되면 ', '뜻대로 되면 '])) : ''; parts.push(pre + RD.hedge(P, o.gain, k, L, !!pre)); }
   // 잃을 것은 일이 틀어질 만할 때만 말한다: 될 것이 뻔한 일에 '잘못되면'을 달지 않는다
   if (o.lose && b >= 2 && (!cond || p < (b >= 3 ? 0.9 : 0.75))) { const pre = cond ? (o.foe ? pk(['지면 ', '밀리면 ']) : pk(['잘못되면 ', '틀어지면 ', '일이 꼬이면 '])) : ''; parts.push(pre + RD.hedge(P, o.lose, k, L, !!pre)); }
   if (o.note) parts.push(o.note);
   if (o.worst && b >= 2 && (!cond || p < 0.6)) parts.push(RD.hedge(P, o.worst, Math.min(k, 0.3), L)); // 드문 끝은 단정하지 않는다
-  return parts.filter(Boolean).slice(0, 3).join('. ').replace(/([?!])\./g, '$1').replace(/\.\./g, '.');
+  return split2(parts.filter(Boolean).slice(0, 3), nPre);
 };
 // 엔진 사건의 도입부 낌새: V.intro처럼 눈치·경지 2단(눈치)·3단(확신)에서만 한 줄. 1단은 본문을 되풀이할 뿐이라 쓰지 않는다
 V.sense = function (P, l2, l3) { const lv = LV(insight(P, null)); const l = lv >= 3 ? l3 || l2 : lv >= 2 ? l2 : ''; return l ? `<div class="sense">${l}</div>` : ''; };

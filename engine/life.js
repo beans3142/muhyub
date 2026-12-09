@@ -2939,6 +2939,33 @@ LIFE.moreScenes = function (o) {
   }
 };
 const SECT_WORD = /사형|사저|사매|사숙|(?<!서당 )동문|사부님|장문인|산문/;
+// 2026-12-09 사용자: 작은 일의 대본은 줄이거나 앞의 상황 설명으로 대신한다.
+// 작은 일(일상·흔함)의 장면 대본이 320자를 넘으면, 틀의 짧은 상황 설명(t.s) 뒤에 장면 끝의 대사 한두 마디(선택 직전의 말)와 그 뒤 단서 문장만 남긴다.
+// 다시 겪는 작은 일은 마지막 한 마디만. 큰일(드묾 이상)은 대본 그대로
+function compactScene(base, scene, again) {
+  const sc = String(scene || '');
+  if (sc.length <= 320 && !again) return sc;
+  const beats = sc.match(/"[^"]*"|[^"]+/g) || [];
+  // 서술은 문장으로 쪼갠다. 대사는 바로 앞 서술 한 문장(말 꺼내는 사람)과 한 덩이로 둔다
+  const out = [];
+  for (const b of beats) { if (b[0] === '"') { const prev = out.length && out[out.length - 1].k === 'n' ? out.pop() : null; out.push({ k: 'q', t: (prev ? prev.t + ' ' : '') + b }); } else for (const x of b.split(/(?<=[.!?…])\s+/)) if (x.trim()) out.push({ k: 'n', t: x.trim() }); }
+  const lastQ = out.map(x => x.k).lastIndexOf('q'); if (lastQ < 0) return base;
+  const tailN = out.slice(lastQ + 1).map(x => x.t).join(' '); // 마지막 대사 뒤의 단서·몸짓
+  // 앞말 없이는 뜻이 안 서는 대답(「아니다. 그러니…」「그놈 입이 또…」)은 홀로 두지 않는다
+  const reply = x => /(대답했다|답했다|되받았다|다시 말했다|덧붙였다|말을 이었다)\.?\s*"/.test(x) || /"(⁠)?(아니|네[.,!]|예[.,!]|그래|그러니|그럼|그건|그게|그놈|그년|그 |그쪽|왜요|맞|글쎄|…|하하|허허|흥|어쩌|그렇)/.test(x);
+  const prevQ = lastQ > 0 && out[lastQ - 1].k === 'q' ? out[lastQ - 1].t : null;
+  let qs = [];
+  if (!reply(out[lastQ].t)) { qs = [out[lastQ].t]; if (!again && prevQ && !reply(prevQ) && prevQ.length + qs[0].length <= 170) qs.unshift(prevQ); }
+  else if (!again && prevQ && !reply(prevQ) && prevQ.length + out[lastQ].t.length <= 200) qs = [prevQ, out[lastQ].t];
+  let tail = qs.join(' ') + (tailN ? ' ' + tailN : '');
+  if (!tail.trim()) return base;
+  if (/[{}]/.test(tail.replace(/\{[^{}]*\}/g, ''))) return sc; // 조건 글이 잘리면 대본 그대로
+  const norm = x => x.replace(/[\s"“”.,!?…]/g, '');
+  // 상황 설명에 이미 있는 대사는 되풀이하지 않는다
+  for (const q of (base.match(/"[^"]{6,}"/g) || [])) if (norm(tail).includes(norm(q))) tail = tail.replace(/[^.!?"]*"[^"]*"\s*/, m => norm(m).includes(norm(q)) ? '' : m);
+  const r = (base.trim() + ' ' + tail.trim()).trim();
+  return r.length < sc.length ? r : sc;
+}
 function withScene(P, t, sc) {
   // 장면 변형 가운데 사문 사람(사형·동문)이 나오는 것은 사문에 몸담았거나 스승이 있는 사람에게만 고른다(H1, 2026-12-08: 사문 없는 낭인의 운기 장면에 사형이 나왔다)
   const inSect = (P.member && !['객경', '고용'].includes(P.member.kind)) || P.flags.expelled || P.bonds.some(b => b.alive && (b.rels.includes('옛 동문') || (b.rels.includes('스승') && (b.org || b.fid))));
@@ -2949,7 +2976,7 @@ function withScene(P, t, sc) {
   const oneS = v => { if (!Array.isArray(v) || v.length < 2 || !minor) return one(v); const pool = v.filter(x => inSect || !SECT_WORD.test(x)), l = pool.length ? pool : v; const len = x => String(x).length, mn = Math.min(...l.map(len));
     if ((P.titleN || {})[t.n] >= 1) return l.find(x => len(x) === mn);
     const w = l.map(x => Math.pow(mn / len(x), 2)); let r = P.R() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < l.length; i++) if ((r -= w[i]) <= 0) return l[i]; return l[0]; };
-  if (sc.s && !(minor && (P.titleN || {})[t.n] >= 1 && typeof t.s === 'string' && t.s.length >= 40)) o.s = oneS(sc.s); // 다시 겪는 작은 일은 긴 장면 대본 대신 틀의 짧은 본문으로
+  if (sc.s) o.s = minor && typeof t.s === 'string' && t.s.length >= 25 ? compactScene(t.s, oneS(sc.s), (P.titleN || {})[t.n] >= 1) : oneS(sc.s);
   if (sc.ch) o.ch = t.ch.map((c, i) => {
     const x = sc.ch[i]; if (!x) return c;
     const r = Object.assign({}, c.r || {});
