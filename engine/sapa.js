@@ -34,7 +34,18 @@ function sapaNear(P) {
   const reg = P.region, home = f => (G.PLACES2[f.at] || {}).r;
   const own = P.world && P.world.owner ? f => Object.keys(P.world.owner).some(pid => P.world.owner[pid] === f.id && (G.PLACES2[pid] || {}).r === reg) : () => false;
   const near = fs.filter(f => home(f) === reg || own(f));
-  return { near, all: fs };
+  // 이웃 지역: 지역 중심끼리 100 안쪽(호남-호북-광동, 하남-산서-섬서처럼 길이 닿는 곳). 내 지역이나 이웃 지역에 근거지·영역이 있으면 adj
+  const ar = adjRegions(reg), inAdj = r => !!r && ar.has(r);
+  const ownAdj = P.world && P.world.owner ? f => Object.keys(P.world.owner).some(pid => P.world.owner[pid] === f.id && inAdj((G.PLACES2[pid] || {}).r)) : () => false;
+  const adj = fs.filter(f => inAdj(home(f)) || ownAdj(f));
+  return { near, adj, all: fs };
+}
+let CEN = null;
+function adjRegions(reg) {
+  if (!CEN) { CEN = {}; const acc = {}; for (const k in G.PLACES2) { const q = G.PLACES2[k]; if (q.x == null || !q.r) continue; const a = acc[q.r] = acc[q.r] || [0, 0, 0]; a[0] += q.x; a[1] += q.y; a[2]++; } for (const r in acc) CEN[r] = [acc[r][0] / acc[r][2], acc[r][1] / acc[r][2]]; }
+  const out = new Set([reg]), c = CEN[reg]; if (!c) return out;
+  for (const r in CEN) if (Math.hypot(CEN[r][0] - c[0], CEN[r][1] - c[1]) <= 100) out.add(r);
+  return out;
 }
 SP.sapaNear = sapaNear;
 // 상납 장부: 자리가 오를수록 위로 바치는 몫도, 아래에서 올라오는 몫도 커진다. 아래에서 올라오는 몫이 늘 더 크다(그래서 다들 오르려 한다)
@@ -70,7 +81,8 @@ LIFE.onTpl = function (P, t) {
   // 고른 세력은 이 사건이 끝날 때까지 같다(모병·영역 다툼의 상대)
   const s = st(P);
   if (/\{rival\}/.test(JSON.stringify(t._spRaw)) && !(s.rivalFid && I().factionAlive(P, s.rivalFid))) { const o = sapaNear(P).all.filter(x => !P.member || x.id !== P.member.fid); s.rivalFid = o.length ? I().pk(P, o).id : null; }
-  if (/\{rfac\}/.test(JSON.stringify(t._spRaw)) && (t.src !== '후속' || !(s.offerFid && I().factionAlive(P, s.offerFid)))) { /* 이어지는 일은 처음 일의 세력 그대로 */ const nr = sapaNear(P); const pool = nr.near.length ? nr.near : nr.all; s.offerFid = pool.length ? I().pk(P, pool).id : null; }
+  if (/\{rfac\}/.test(JSON.stringify(t._spRaw)) && (t.src !== '후속' || !(s.offerFid && I().factionAlive(P, s.offerFid)))) { /* 이어지는 일은 처음 일의 세력 그대로 */ const nr = sapaNear(P); const pool = t.spPool === 'adjinfo' ? nr.adj.filter(f => f.lad === 'info') : t.spPool === 'adj' ? nr.adj : nr.near.length ? nr.near : nr.all; /* 근처에 실제로 있는 세력만 사건을 일으킨다 */ s.offerFid = pool.length ? I().pk(P, pool).id : null; }
+  if (t.spKeep) { s.keep = s.keep || {}; if (t.src === '후속' && s.keep[t.spKeep] && I().factionAlive(P, s.keep[t.spKeep])) s.offerFid = s.keep[t.spKeep]; else if (t.src !== '후속' && s.offerFid) s.keep[t.spKeep] = s.offerFid; }
   const nm = names(P), x = sub(t._spRaw, nm);
   t.n = x.n; t.s = x.s; t.who = x.who; t.ch = x.ch;
 };
@@ -92,6 +104,8 @@ D.cond = function (P, tok, npc) {
   if (tok === 'union') return !!unionDef(P);
   if (tok === 'unionM') return memberOfUnion(P, unionDef(P));
   if (tok === 'spnear') return sapaNear(P).near.length > 0;
+  if (tok === 'spadj') return sapaNear(P).adj.length > 0;
+  if (tok === 'spadjinfo') return sapaNear(P).adj.some(f => f.lad === 'info');
   if (tok === 'jsland') return I().factionAlive(P, 'jiangshi') && ['호남', '호북', '사천', '광동'].includes(P.region);
   return oCond.call(this, P, tok, npc);
 };
