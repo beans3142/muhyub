@@ -1264,7 +1264,7 @@ const Game = {
         if (this.demo.st === 'idle' && P.age >= this.demo.age) { this.demo.hit = true; this.paused = true; hooks.onDemo && hooks.onDemo(this.demo); }
         else { r = gen.next(ans); continue; }
       }
-      if (r.value && r.value.tick === 'month') { ticks++; hooks.onTick && hooks.onTick('month', ticks); await this.wait(P.age < 6 ? 40 : 110, run); }
+      if (r.value && r.value.tick === 'month') { ticks++; this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); await this.wait(P.age < 6 ? 40 : 110, run); }
       else if (r.value && r.value.tick === 'year') { this.autoCheck(P); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
       r = gen.next(ans);
     }
