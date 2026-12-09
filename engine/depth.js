@@ -1383,7 +1383,7 @@ D.yearEnd = function (P, sch) {
     const i = LIFE._in; if (!i || !i.say) return null;
     const lines = () => (P.log.length ? P.log[P.log.length - 1].lines : []);
     const body = plainT(v.text), head = body.slice(0, 30), near = lines().slice(-12);
-    if (body && !near.some(l => plainT(l.t).includes(head))) i.say(P, `【${plainT(v.ask)}】 ${v.text}`, 'ask', P.month);
+    if (body && !near.some(l => plainT(l.t).includes(head))) i.say(P, `【${plainT(v.ask)}】 ${v.text}`, 'qtext', P.month);
     const card = P.log[P.log.length - 1];
     return { card, at: card ? card.lines.length : 0, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [] };
   };
