@@ -519,6 +519,9 @@ app('challenge', 0.7, P => P.realm >= 1 && P.age >= 15 ? P.bonds.filter(n => ali
   yield* scene(P, '비무 신청', text, n, [
     { t: '받는다', h: '비무', w: 1.5, go: function* (P, n) { yield* spar(P, n, '비무 신청'); yield* fx(P, ['bond+2'], n); } },
     { t: '다음으로 미룬다', w: 0.4, go: function* (P, n) { RP.note(P, n, 'refused', { t: '비무 신청' }); say(P, `${J(n.name, '이가')} 칼을 어깨에 걸쳤다. "다음엔 빼지 마라."`, 'muted'); yield* fx(P, ['bond-1'], n); } },
+    // 2026-12-09 선택지 세분화: 이름이 났으면 판을 키울 수 있고, 다쳤으면 목검으로 낮출 수 있다
+    { t: '구경꾼을 모아 판을 키운다', h: '이기든 지든 이름이 오르내릴 것이다', w: 0.3, need: P => I().stageOf(P.fame || 0) >= 1, go: function* (P, n) { yield* spar(P, n, '비무 신청'); I().addFame(P, 12); say(P, '장터 사람들까지 몰려와 둘러섰다. 그날 일은 며칠 동안 이 고을 술자리의 안줏거리였다.', 'muted'); yield* fx(P, ['bond+1'], n); } },
+    { t: '다친 데가 나을 때까지 목검으로만 하자고 한다', w: 0.3, need: P => (P.hurt || 0) > 0, go: function* (P, n) { say(P, `${J(n.name, '이가')} 내 붕대를 보고 웃었다. "그럼 나도 왼손만 쓰지." 목검 끝이 몇 번 오가고 둘 다 웃으며 내려놓았다.`, 'bond'); yield* fx(P, ['bond+3'], n); } },
   ], 'approach');
 });
 app('apology', 1.2, P => P.bonds.filter(n => alive(n) && (n.rels || []).length && !has(n, ['원수', '습격자']) && !(n.cut && n.cut.m === 'hostile') && cool(P, n, 'apology', 4) && ((n.bond || 0) < 0 || (n.mem || []).some(e => e.k === 'quarrel' && P.year - e.y <= 3))), function* (P, n) {
@@ -527,6 +530,8 @@ app('apology', 1.2, P => P.bonds.filter(n => alive(n) && (n.rels || []).length &
   yield* scene(P, '사과하러 온 사람', text, n, [
     { t: '받아들인다', w: 1.4, go: function* (P, n) { n.bond = Math.max(n.bond || 0, 5) + 6; RP.note(P, n, 'reconcile'); say(P, `"나도 말이 심했다." 둘이 동시에 웃었다. 묵은 체기가 내려간 것 같았다.`, 'ok'); } },
     { t: '아직은 마음이 풀리지 않는다', w: 0.4, go: function* (P, n) { say(P, `대답하지 않았다. ${J(n.name, '은는')} 한참 서 있다 돌아갔다.`, 'muted'); yield* fx(P, ['bond-4'], n); } },
+    { t: '술상을 차려 앉힌다', h: '술값이 조금 든다', w: 0.4, need: P => P.age >= 16 && (P.wealth || 0) >= 1, go: function* (P, n) { P.wealth = Math.max(0, P.wealth - 0.3); n.bond = Math.max(n.bond || 0, 5) + 10; RP.note(P, n, 'reconcile'); say(P, '술상을 내왔다. 첫 잔은 말없이, 둘째 잔부터는 그날 일을 서로 제 탓이라 우겼다. 새벽이 되어서야 헤어졌다.', 'ok'); } },
+    { t: '사과보다 그날 왜 그랬는지 묻는다', w: 0.4, need: () => !!e, go: function* (P, n) { const r = I().check(P, '수읽기', 45); if (r.ok) { n.bond = Math.max(n.bond || 0, 0) + 8; RP.note(P, n, 'reconcile'); say(P, `${J(n.name, '이가')} 한참 머뭇거리다 털어놓았다. 그날은 그 나름의 사정이 있었다. 듣고 나니 화낼 일이 아니었다.`, 'ok'); } else { say(P, `${J(n.name, '이가')} 입을 다물었다. "…그냥 내가 잘못했다고 해 두자." 그 말만 남기고 돌아갔다.`, 'muted'); yield* fx(P, ['bond+2'], n); } } },
   ], 'approach');
 });
 app('confess', 0.25, P => P.age < 15 ? [] : warm(P, 25).filter(n => has(n, ['사형', '사저', '사제', '사매', '벗', '동문']) && !n.rpConfess), function* (P, n) {

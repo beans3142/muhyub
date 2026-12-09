@@ -138,6 +138,11 @@ LIFE.asCue = function (P, n, line, ctxText) {
 // 같은 선택도 사람마다 다르게 풀린다: 명성은 말을 쉽게 하고, 악명은 정파 사람의 경계를 사고, 고운 얼굴은 이성의 눈을 끌고, 경지 차는 위압이 된다.
 // 사건 틀의 판정에만(runTpl이 그달의 상대를 P._ckNpc에 적는다). 판을 뒤집었을 때만 기록에 까닭 한 줄(life.js check)
 CHX.ckMod = function (P, stat, label) {
+  const bo = P._chxBoost; if (bo && stat) { P._chxBoost = null; P._chxFail = bo.fail || null; const r = CHX.ckMod0(P, stat, label) || { v: 0, up: '', down: '' }; return { v: r.v + bo.v, up: bo.up || r.up, down: r.down || '처지가 발목을 잡았다.' }; }
+  P._chxFail = null;
+  return CHX.ckMod0(P, stat, label);
+};
+CHX.ckMod0 = function (P, stat, label) {
   const k = P._ckNpc; if (!k || k.y !== P.year || k.m !== P.month || !stat) return null;
   const I = LIFE._in, n = k.n, fs = I.stageOf(P.fame), is = I.stageOf(P.infamy);
   const parts = [];
@@ -256,6 +261,104 @@ function shapeQ(q) {
   return Object.assign({}, q, { options: q.options.map(o => Array.isArray(o) && o[1] ? [o[0], shapeHint(o[1])].concat(o.slice(2)) : o) });
 }
 
+// ---------- 처지가 여는 다른 방법(2026-12-09 사용자: 한 사건이 늘 같은 한두 개 선택지뿐) ----------
+// 선택지가 둘·셋뿐인 갈림길에, 내 처지(돈·이름·기세·얼굴·머리·타고난 몸)가 여는 방법을 둘까지 덧붙인다.
+// 고르면 원래 길(base)로 이어 가되, 값(돈·악명·사이)을 바로 치르고, 그 일의 다음 판정에 덤(_chxBoost)을 얹는다. 덤은 다음 물음이 오면 사라진다.
+// 싸움을 여는 선택지·대사형 선택지·글을 적는 물음·큰일(major)·한 갈래 알림에는 붙이지 않는다
+const FIGHTY = /싸운다|맞선다|칼을 뽑|칼로|벤다|죽인다|겨룬다|결판|친다$|사생결단|생사결|비무답게|전력을 다/;
+const VAR_SKIP = /이름을 짓|태어|유언|임종|마지막|결단|^싸움|^비무$|난전|추살|대회$|이번 달 할 일|앞으로 몇 해|올해 찾아갈|세력의 체제|상점|장터|경매/;
+function variants(P, q) {
+  const I = LIFE._in; if (!I) return [];
+  const os = q.options.map(o => plain(Array.isArray(o) ? o[0] : o));
+  // 덧붙이기 좋은 단순한 행동만(「피곤하다며 돌려보낸다」「울지 않고 고개를 끄덕인다」처럼 이미 방식이 붙은 말에는 또 붙이지 않는다)
+  const base = re => os.findIndex(l => l.length <= 16 && !/^["“「(]/.test(l) && !FIGHTY.test(l) && !/(며 |다며|않고|하고 |지 않|품으로)/.test(l) && re.test(l));
+  const n = q.npc || q.who || null, fs = I.stageOf(P.fame || 0), is = I.stageOf(P.infamy || 0), b = x => (I.baseOf ? I.baseOf(P, x) : 100), apt = P.apt || {};
+  const out = [], add = (w, i, label, hint, fx) => { if (i >= 0) out.push({ w: w + P.R() * 0.8, base: i, label: label(os[i]), hint, fx }); };
+  const adult = P.age >= 15;
+  // 돈: 살림의 한 줌을 써서 일을 쉽게
+  const cost = Math.max(0.5, Math.min(20, Math.round((P.wealth || 0) * 0.04 * 10) / 10)); // 한 줌: 살림의 4%, 스무 냥까지
+  if (adult && (P.wealth || 0) >= 3 * cost && cost >= 0.5) { const i = base(/(들어준다|구하러|구한다|모셔|공양|화평|사과한다|도와|고친다|맺어 준다|갚는다|찾아간다|치른다)/);
+    add(2.2, i, x => `${I.money(cost)}을 써서 ${x}`, `${I.money(cost)}이 든다. 일이 한결 수월할 것 같다`, () => { P.wealth -= cost; P._chxBoost = { v: 10, up: '돈을 쓴 보람이 있었다.' }; if (n && typeof n.bond === 'number') n.bond += 3; return `${I.money(cost)}을 썼다.`; }); }
+  // 이름: 이름값을 걸면 말이 먹히지만, 일이 틀어지면 이름이 깎인다
+  if (fs >= 1) { const i = base(/(중재|들어준다|따진다|고한다|달랜다|화평|막아선다|맡는다|나선다)/);
+    add(1.6 + fs * 0.4, i, x => `내 이름을 걸고 ${x}`, '말이 잘 먹힐 것 같다. 틀어지면 이름이 깎일 것이다', () => { P._chxBoost = { v: 6 + 3 * Math.min(4, fs), up: '내 이름을 들은 상대의 태도가 달라졌다.', fail: () => { P.fame = Math.max(0, P.fame * 0.96); return '일이 틀어져 이름에 흠이 갔다.'; } }; return ''; }); }
+  // 기세: 경지나 악명으로 누른다. 상대와 사이가 벌어지고 악명이 조금 붙는다
+  const gap = P.realm - ((n && n.realm) || 0);
+  if (adult && (P.realm >= 2 && gap >= 1 || is >= 1)) { const i = base(/(따진다|막아선다|물리친다|쫓는다|쫓아낸다|돌려보낸다|내쫓는다|몰아낸다)/);
+    add(1.5 + Math.min(3, gap) * 0.4 + is * 0.4, i, x => `기세를 드러내며 ${x}`, '상대가 움츠러들 것 같다. 원망을 살 수 있다', () => { P._chxBoost = { v: 8 + Math.max(0, Math.min(4, gap)) * 3 + 2 * Math.min(3, is), up: '내 기세에 상대가 먼저 눈을 내리깔았다.' }; if (n && typeof n.bond === 'number') n.bond -= 5; I.addFame(P, 1, 'infamy'); return ''; }); }
+  // 얼굴: 이성의 어른에게 웃는 낯으로
+  if (adult && (apt.풍모 || 50) >= 70 && n && n.sex && n.sex !== P.sex && (n.age == null || n.age >= 15)) { const i = base(/(말을 건|달랜다|부탁|사과한다|말로|청한다|묻는다)/);
+    add(1.8, i, x => `웃는 낯으로 ${x}`, '상대의 마음이 누그러질 것 같다', () => { P._chxBoost = { v: Math.round(((apt.풍모 || 50) - 55) / 4), up: '상대의 눈길이 내 얼굴에 머물렀다.' }; if (typeof n.bond === 'number') n.bond += 2; return ''; }); }
+  // 머리: 먼저 살피고 움직인다
+  if (b('지략') >= 115 || b('수읽기') >= 120) { const i = base(/(쫓는다|알아본다|고한다|따진다|중재|막아선다|사람을 불러|찾아간다|나선다|캐묻는다)/);
+    add(1.4 + (Math.max(b('지략'), b('수읽기')) - 110) / 40, i, x => `먼저 사정을 살핀 뒤 ${x.replace(/^먼저 /, '')}`, '서두르지 않으면 실수가 줄 것 같다', () => { P._chxBoost = { v: 8, up: '먼저 살펴 둔 것이 맞아떨어졌다.' }; return ''; }); }
+  // 아이: 타고난 머리나 몸으로
+  if (!adult) {
+    if ((apt.오성 || 50) >= 68) { const i = base(/(골라|잡아|쫓|구한|찾|숨|피한|빼|훔|끊|감아|알아|달랜|데려|고친|돌려준|몰|끌어)/); add(1.5, i, x => `꾀를 내어 ${x}`, '머리를 쓰면 될 것 같다', () => { P._chxBoost = { v: 8, up: '꾀가 먹혔다.' }; return ''; }); }
+    if ((apt.근골 || 50) >= 68) { const i = base(/(쫓|나른|휘두|버틴|끌어|달려|밟는|매달려|들어 올|패는|짊어)/); add(1.4, i, x => `힘껏 ${x}`, '몸이 버텨 줄 것 같다', () => { P._chxBoost = { v: 8, up: '타고난 몸이 버텨 주었다.' }; return ''; }); }
+  }
+  const seen = new Set(os), pick = [];
+  for (const v of out.sort((x, y) => y.w - x.w)) { if (seen.has(v.label) || pick.some(x => x.base === v.base && x.label.split(' ')[0] === v.label.split(' ')[0])) continue; seen.add(v.label); pick.push(v); if (pick.length >= Math.min(2, MAX - os.length)) break; }
+  return pick;
+}
+CHX.variants = variants;
+function withVariants(P, q) {
+  if (P.auto || q.input || q.sub || q.major || q.stake === '!' || q.options.length < 2 || q.options.length > 3) return null;
+  const os = q.options.map(o => plain(Array.isArray(o) ? o[0] : o));
+  if (VAR_SKIP.test(plain(q.ask)) || os.some(l => FIGHTY.test(l) || /^["“]/.test(l))) return null;
+  const vs = variants(P, q); if (!vs.length) return null;
+  return { vs, q: Object.assign({}, q, { options: q.options.concat(vs.map(v => [v.label, v.hint])) }) };
+}
+
+// ---------- 본문 다듬기(2026-12-09 플레이 점검) ----------
+// 「섰다.내가」처럼 붙은 문장을 띄우고, 「노인 하나가 혀를 찼다. 노인이 말했다. "…"」의 둘째 말머리를 지운다(말하는 사람이 바로 앞 문장의 주어)
+function tidyText(t) {
+  if (typeof t !== 'string' || !t) return t;
+  return t.replace(/다\.(?=[가-힣])/g, '다. ').replace(/([^ ])  +(?=[^ ])/g, '$1 ')
+    .replace(/(([가-힣]+)(?: 하나| 한 명| 하나가)?(?:이|가) [^."<>]{2,40}?다\.) (?:\2|그|그녀)(?:이|가) (?:말했다|입을 열었다)\. (?=")/g, '$1 ');
+}
+CHX.tidyText = tidyText;
+
+// ---------- 사건마다 처지로 열리는 선택지(2026-12-09 선택지 세분화) ----------
+// 눈치(seen:)로만 셋째 길이 열리던 어린 날의 작은 일들에, 심성·오성·손재주·집안 살림으로 열리는 길을 더한다. 템플릿 id에 덧붙인다
+const X = (t, c, dc, need, ok, bad, rOk, rBad) => ({ t, c, dc, need, ok, bad: bad || [], crit: [], fum: [], r: { ok: rOk, bad: rBad } });
+CHX.EXTRA = {
+  k_sick: [
+    X('이웃 아주머니께 매달려 도움을 청한다', '성품', 40, 'st:성품>=100', ['bond+5', 'grow:성품:0.01'], [], '이웃 아주머니가 죽 한 냄비를 들고 와 밤새 어머니 곁을 지켰다. 새벽에 열이 조금 내렸다.', '이웃도 제 집 아이가 아파 올 수 없었다. 밤새 혼자 물수건을 갈았다.'),
+    X('약방에 가서 외상으로 약을 지어 온다', '지략', 45, 'wealth<3', ['rel:은인', 'grow:지략:0.01'], [], '약방 할아버지가 장부에 이름만 적고 약 세 첩을 내주었다. "갚는 건 커서 해라."', '약방은 외상을 받지 않았다. 문 앞에서 한참 서 있다 돌아왔다.'),
+  ],
+  k_monk: [
+    X('부엌에 남은 쌀을 한 바가지 퍼 드린다', '성품', 30, 'wealth>=2', ['rel:은인', 'align+3', 'wealth-0.2'], [], '스님이 쌀을 받아 들고 한참 나를 내려다보았다. "이 마을에서 처음 열린 문이구나."', '쌀을 퍼 가다 어머니에게 들켰다. 어머니는 한숨을 쉬더니 한 바가지를 더 얹어 주었다.'),
+    X('스님을 인심 좋은 집까지 안내한다', '수읽기', 40, '오성:상', ['rel:은인', 'grow:지략:0.01'], [], '골목 끝 대장간 집으로 모셨다. 그 집은 문을 열었다. 스님이 내 머리를 쓰다듬었다. "눈이 밝구나."', '안내한 집도 문을 닫았다. 스님은 괜찮다며 웃고 다음 마을로 갔다.'),
+  ],
+  k_puppy: [
+    X('다친 다리를 나뭇가지로 묶어 준다', '정교', 40, 'st:정교>=100', ['grow:정교:0.01', 'align+2'], [], '나뭇가지 두 개를 대고 헝겊으로 감았다. 사흘 뒤 녀석이 절룩이며 내 뒤를 따라왔다.', '묶는 사이 녀석이 버둥거리다 달아났다. 손등에 이빨 자국이 남았다.'),
+    X('어머니 몰래 헛간에서 키운다', '지략', 45, '심성:상', ['grow:성품', 'align+2'], ['align-1'], '보름을 몰래 키웠다. 들켰을 때 어머니는 혀를 차더니 밥 한 덩이를 더 덜어 주었다.', '이틀 만에 들켰다. 녀석은 쫓겨났고 나는 종아리를 맞았다.'),
+  ],
+  m_kid_wooden_sword: [
+    X('장에서 본 무사의 걸음을 흉내 낸다', '이해', 45, '오성:상', ['grow:순발', 'grow:이해:0.01'], [], '무사가 칼을 뽑기 전 왼발을 반 걸음 빼던 것이 떠올랐다. 그대로 해 보니 나무칼이 한결 빨리 나갔다.', '흉내를 내다 제 발에 걸려 넘어졌다. 동네 아이들이 깔깔 웃었다.'),
+    X('칼날을 돌에 갈아 반듯하게 다듬는다', '정교', 40, 'st:정교>=105', ['grow:정교:0.02'], [], '사흘을 갈았다. 아버지가 칼을 받아 보더니 "날은 내가 깎은 것보다 낫다"고 했다.', '너무 갈아 칼끝이 부러졌다. 아버지가 말없이 다시 깎아 주었다.'),
+  ],
+  hs_enter: [
+    X('뒷줄 아이가 읽는 소리를 따라 외운다', '이해', 40, '오성:상', ['rel:아는 사람', 'grow:학식:0.03', 'next:hs_rod:1'], [], '훈장이 이름을 묻는 사이 뒷줄에서 들린 구절을 그대로 따라 외웠다. 훈장의 눈썹이 올라갔다. "들은 걸 바로 붙잡는구나."', '따라 외우다 두 줄이 섞였다. 아이들이 킥킥 웃었다.'),
+  ],
+  hs_rod: [
+    X('외운 데까지 외우고 나머지는 뜻풀이로 메운다', '이해', 50, '오성:상', ['grow:이해:0.02', 'next:hs_rival:1'], [], '막힌 구절의 뜻을 내 말로 풀었다. 훈장이 회초리를 내려놓았다. "외운 놈보다 낫다. 하지만 다음엔 외워 와라."', '뜻풀이가 엉뚱했다. 종아리에 꽃이 세 송이 피었다.'),
+  ],
+  al_inn_meet: [
+    X('주막 아이와 함께 마당의 장작을 팬다', '근력', 40, '근골:상', ['rel:은인', 'grow:근력:0.01', 'next:al_inn_trouble:2'], [], '장작 한 짐을 다 패자 주모가 간장 병에 엿 한 가락을 얹어 주었다. "그 팔뚝이면 장정 몫은 하겠다."', '도끼가 자꾸 빗나갔다. 주모가 웃으며 도끼를 빼앗았다.'),
+  ],
+  hf_ox: [
+    X('콩값 대신 밭일을 거들겠다고 한다', '성품', 35, 'st:성품>=100', ['grow:성품:0.01', 'grow:체력:0.01', 'align+2'], [], '사흘 동안 그 집 콩밭 김을 맸다. 밭 주인이 사흘째 저녁에 콩 한 되를 들려 보냈다.', '밭 주인은 아이 일손은 필요 없다며 아버지를 불러오라 했다.'),
+  ],
+};
+const init0 = LIFE.init;
+LIFE.init = function (...a) {
+  const r = init0.apply(this, a);
+  for (const t of LIFE.TPL || []) { const ex = CHX.EXTRA[t.id]; if (ex && !t._chx) { t.ch = t.ch.concat(ex.map(c => Object.assign({}, c))); t._chx = 1; } }
+  return r;
+};
+
 const run0 = LIFE.run;
 LIFE.run = function* (P) {
   const g = run0(P); let r = g.next();
@@ -268,10 +371,18 @@ LIFE.run = function* (P) {
       const i = LIFE._in; if (i && i.say) i.say(P, `【${plain(q.ask)}】 익숙한 일이다. 늘 하던 대로 「${keyOf(lab(q.options[hi]))}」.`, 'muted', P.month);
       P._habitAuto = (P._habitAuto || 0) + 1; r = g.next(hi); continue;
     }
-    let a; const sq = P.auto ? q : shapeQ(q);
-    if (!P.auto && q.options.length > MAX) a = yield* menu(P, sq);
+    P._chxBoost = null; // 앞 일의 덤은 다음 물음까지
+    const W = withVariants(P, q), q0 = W ? W.q : q;
+    let a, sq = P.auto ? q0 : shapeQ(q0);
+    if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(sq.text); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
+    if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
     else a = yield sq;
-    if (!P.auto && q.options.length > 1) habitNote(P, q, a);
+    if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
+    if (W && Number.isInteger(a) && a >= q.options.length && W.vs[a - q.options.length]) { // 처지가 연 방법: 값을 치르고 원래 길로
+      const v = W.vs[a - q.options.length], i = LIFE._in, line = v.fx(P);
+      if (i && i.say) i.say(P, `▸ ${v.label}${line ? ' — ' + line : ''}`, 'muted', P.month);
+      a = v.base;
+    }
     r = g.next(a);
   }
   return r.value;

@@ -153,6 +153,17 @@ function* festival(P) {
       say(P, '텅 빈 연무장에서 혼자 수련했다. 밤에는 집에 보낼 서신을 썼다가 지웠다.', 'muted');
       for (const n of fam) bump(n, -2); if (LIFE.ORG) LIFE.ORG.st(P, 2, '말미에도 산을 지킨 일이 어른들 눈에 들었다.');
     } },
+    // 2026-12-09 선택지 세분화: 돈이 있으면 선물과 서신을, 사문에 정든 아우가 있으면 데려가는 길이 열린다
+    { t: '선물과 서신만 보내고 산에 남는다', h: '식구들의 정 +3, 사문 평판 +1, 돈이 조금 든다', need: P => (P.wealth || 0) >= 2, go: function* (P) {
+      const c = Math.min(5, Math.round(P.wealth * 0.1 * 10) / 10); P.wealth -= c;
+      say(P, `${I().money(c)}어치 비단과 약재를 사서 서신과 함께 부쳤다. 보름 뒤 답장이 왔다. 글씨가 삐뚤빼뚤했다. 몇 번을 다시 읽었다.`, 'bond');
+      for (const n of fam) bump(n, 3); if (LIFE.ORG) LIFE.ORG.st(P, 1);
+    } },
+    { t: '갈 데 없는 사제를 데리고 집에 다녀온다', h: '식구들의 정 +6, 사제와 가까워진다', need: P => P.bonds.some(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10), go: function* (P) {
+      const sj = P.bonds.find(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10);
+      say(P, `명절에도 갈 데가 없다는 ${J(sj.name, '을를')} 데리고 집에 갔다. 어머니가 밥을 두 그릇씩 퍼 주었다. 돌아오는 길에 ${J(sj.name, '이가')} 말없이 내 짐을 대신 졌다.`, 'ok');
+      for (const n of fam) bump(n, 6); bump(sj, 8); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1);
+    } },
   ]);
   return true;
 }

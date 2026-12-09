@@ -69,7 +69,10 @@ const MARRIED = [
       { t: '거절한다', go: function* (P, sp) { bump(sp, -12); say(P, `${J(sp.name, '이가')} 그날 밤 등을 돌리고 누웠다.`, 'ng'); } }] },
   { t: '오래 비운 집', need: P => P.member || P.force || P.realm >= 2, s: (P, sp) => `반년 만에 집에 돌아왔다. ${J(sp.name, '이가')} 마당을 쓸다 빗자루를 떨어뜨렸다. ${kids(P).some(k => (k.age || 0) <= 5) ? '아이가 낯선 사람을 보듯 어미 치마 뒤로 숨는다.' : '집이 조용하다.'}`,
     o: [{ t: '한 철을 집에 머문다', go: function* (P, sp) { bump(sp, 12); for (const k of kids(P)) bump(k, 6); say(P, '칼을 걸어 두고 한 철을 집에서 보냈다. 아이가 다시 내 무릎에 올라왔다.'); } },
-      { t: '며칠 쉬고 다시 떠난다', go: function* (P, sp) { bump(sp, -6); say(P, `${J(sp.name, '이가')} 짐을 싸 주며 아무 말도 하지 않았다.`, 'muted'); } }] },
+      { t: '며칠 쉬고 다시 떠난다', go: function* (P, sp) { bump(sp, -6); say(P, `${J(sp.name, '이가')} 짐을 싸 주며 아무 말도 하지 않았다.`, 'muted'); } },
+      // 2026-12-09 선택지 세분화: 아이가 있으면 데리고 나서는 길, 살림이 넉넉하면 집을 옮겨 곁에 두는 길
+      { t: '아이를 데리고 가까운 길만 함께 다닌다', need: P => kids(P).some(k => (k.age || 0) >= 6 && (k.age || 0) <= 14), go: function* (P, sp) { bump(sp, 4); for (const k of kids(P)) bump(k, 10); say(P, '아이를 데리고 이웃 고을까지만 다녀왔다. 아이가 길에서 본 것을 밤마다 어미에게 늘어놓았다.', 'bond'); } },
+      { t: '식구를 일터 가까운 곳으로 옮긴다', need: P => (P.wealth || 0) >= 50, go: function* (P, sp) { P.wealth -= Math.min(50, P.wealth * 0.15); bump(sp, 8); say(P, `일터에서 반나절 거리에 집을 얻었다. ${J(sp.name, '이가')} 낯선 동네를 둘러보며 "여기도 사람 사는 데네" 했다.`, 'ok'); } }] },
   { t: '부부 싸움', s: (P, sp) => `사소한 일이었다. ${pk(P, ['저녁 반찬', '내가 잊은 약속', '돈 씀씀이'])} 이야기로 시작해 언성이 높아졌다.`,
     o: [{ t: '먼저 사과한다', go: function* (P, sp) { bump(sp, 6); say(P, '먼저 고개를 숙였다. 이튿날 아침상에 좋아하는 반찬이 올라왔다.'); } },
       { t: '나가서 머리를 식힌다', go: function* (P, sp) { bump(sp, -2); say(P, '밤늦게 들어왔다. 상이 덮여 있었다.', 'muted'); } }] },
