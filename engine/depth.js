@@ -535,7 +535,11 @@ function lieutenants(P) {
 function* forceSlot(P, mo) {
   const { say, J, pk, check, money, addFame, atText, makeNpc, fightAsk } = I();
   const f = P.force; if (!f) return;
-  const [a, b] = lieutenants(P), big = f.men >= 100, good = P.align >= 20, bad = P.align <= -20, r = P.R();
+  const [a, b] = lieutenants(P), big = f.men >= 100, good = P.align >= 20, bad = P.align <= -20, r0 = P.R();
+  // 같은 갈래(수하 다툼·흉년·경조사·이웃의 시험)는 여덟 해 안에 되풀이하지 않는다(2026-12-09 143세 생: 흉년의 곳간이 83세·86세에 같은 글로)
+  const MID = [0.15, 0.42, 0.65, 0.88], kOf = x => x < 0.3 ? 0 : x < 0.55 ? 1 : x < 0.75 ? 2 : 3, fy = P.flags.fsY = P.flags.fsY || {};
+  let k = kOf(r0); if (fy[k] > P.year - 8) { const free = [0, 1, 2, 3].filter(x => !(fy[x] > P.year - 8)); if (!free.length) return; k = free[Math.floor(P.R() * free.length)]; }
+  fy[k] = P.year; const r = kOf(r0) === k ? r0 : MID[k];
   if (r < 0.3) { // 두 수하의 다툼(한 쟁점을 두고 맞선다)
     const q = Math.floor(P.R() * 3);
     const text = lay(a.role === b.role ? `${f.name}의 ${a.role} 둘, ${J(a.name, '과와')} ${J(b.name, '이가')} 대청에서 언성을 높였다.` : `${f.name}의 ${J(a.role, '과와')} ${J(b.role, '이가')} 대청에서 언성을 높였다.`,
@@ -1402,18 +1406,18 @@ D.yearEnd = function (P, sch) {
   const GUESSY = /(것 같|지도|듯하|성싶|것으로 보|것이다|공산|틀림없|분명|거다|모르겠|몰라|보인다|일이다|감이|가늠|무섭|세 보|상대가|상대다|기도가|호각|방심|낌새|기운|기색)/; // 짐작 말투인 귀띔만(계획 메뉴의 설명 글은 빼고)
   D.recAsk = function (P, v) {
     const card = P.log[P.log.length - 1];
-    return { card, at: card ? card.lines.length : 0, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [], optsH: Array.isArray(v.options) ? v.options.map(D.optRec) : [] };
+    return { card, at: card ? card.lines.length : 0, last: card ? card.lines[card.lines.length - 1] : null, m: P.month || null, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [], optsH: Array.isArray(v.options) ? v.options.map(D.optRec) : [] };
   };
   D.recPick = function (P, v, a, rec) {
     const card = rec.card; if (!card) return;
     const added = card.lines.slice(rec.at), add = [];
     const body = plainT(v.text), head = body.slice(0, 30);
-    if (body && !card.lines.slice(Math.max(0, rec.at - 12)).some(l => plainT(l.t).includes(head))) add.push({ t: `【${plainT(v.ask)}】 ${v.text}`, cls: 'qtext', m: P.month || null });
+    if (body && !card.lines.slice(Math.max(0, rec.at - 12)).some(l => plainT(l.t).includes(head))) add.push({ t: `【${plainT(v.ask)}】 ${v.text}`, cls: 'qtext', m: rec.m || P.month || null }); // 물은 달로 적는다(고른 뒤 엔진이 몇 달 더 흘러도)
     if (!added.some(l => l.cls === 'pick')) {
       const pick = typeof a === 'string' ? a : rec.opts[a];
       if (pick || a != null) {
-        add.push({ t: `▸ ${pick || a}`, cls: 'pick', m: P.month || null });
-        if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: P.month || null });
+        add.push({ t: `▸ ${pick || a}`, cls: 'pick', m: rec.m || P.month || null });
+        if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: rec.m || P.month || null });
         P._optsRec = null;
       }
     }
@@ -1422,7 +1426,8 @@ D.yearEnd = function (P, sch) {
       if (!(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, { t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: added[k].m || null });
     }
     // 엔진이 질문 본문을 고른 뒤에야 남겼으면(찾아온 고수 둘, 탁발 노승 등) 고른 줄이 본문보다 먼저 찍혔다. 본문 줄 바로 뒤로 옮긴다(2026-12-09 QA)
-    let at = rec.at;
+    // 물은 자리: 그 사이 줄이 지워지거나 끼어들어 번호가 밀렸으면 물을 때 마지막 줄을 찾아 그 뒤에 둔다(2026-12-09 143세 생: 3월에 숨을 끊은 상대를 묻는 【쓰러진 상대】가 6월 줄 뒤에 찍혀 죽은 사람이 다시 나온 것처럼 보였다)
+    let at = rec.at; if (rec.last && card.lines[rec.at - 1] !== rec.last) { const k = card.lines.indexOf(rec.last); if (k >= 0) at = k + 1; }
     if (head) { const j = added.findIndex(l => l.cls !== 'pick' && l.cls !== 'opts' && plainT(l.t).includes(head.slice(0, 16))); if (j >= 0) at = rec.at + j + 1; }
     if (add.length) card.lines.splice(at, 0, ...add);
   };

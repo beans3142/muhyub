@@ -297,7 +297,8 @@ function* pushback(P) {
   const me = side(P), kinds = ['pact'];
   if ((me !== '정' || p >= 12) && i.factionAlive(P, 'league')) kinds.push('league');
   if (f.men >= 200 || lands(P) >= 3) kinds.push('court');
-  const k = pk(P, kinds); cnt(FR.stats.press, k);
+  const pk0 = f.pushK = f.pushK || {}, fresh = kinds.filter(x => !(pk0[x] > P.year - 8)); if (!fresh.length) return false; // 같은 압박(맹약·무림맹·관부의 세)은 여덟 해 안에 다시 오지 않는다(2026-12-09 143세 생: 관부의 세 요구가 몇 해 걸러 같은 글로)
+  const k = pk(P, fresh); pk0[k] = P.year; cnt(FR.stats.press, k);
   if (k === 'pact') {
     const ns = i.nearFactions(P, x => x.t !== '관' && (x.prestige || 0) >= 1 && (x.prestige || 1) <= (f.tier || 0) + 1, 400).slice(0, 3).map(x => x.n);
     const who = ns.length >= 2 ? ns.join('·') : '이웃 세 무리';
@@ -425,10 +426,16 @@ FR.report = function (P) {
   const h0 = (f.hist || [])[(f.hist || []).length - 1], d = f.men - (h0 ? h0.men : y.men0), V = liveV(P), vm = V.reduce((a, v) => a + (v.men || 0), 0), allies = (f.allies || []).filter(a => i.factionAlive(P, a.fid));
   const posts = (f.posts || []).map(x => ({ x, b: P.bonds.find(b => b.id === x.id) })).filter(o => alive(o.b)).map(o => `${o.x.post} ${o.b.name}`);
   const tr = f.treasury || 0, last = (f.hist || [])[(f.hist || []).length - 1], dt = tr - (last ? last.tr : y.tr0);
-  const ex = f.lastExam && f.lastExam.y === P.year ? ` 봄 ${f.kind === '교단' ? '입교' : '입문'} 시험은 ${J(f.lastExam.by, '이가')} 맡았다: ${f.lastExam.apply}명 가운데 ${f.lastExam.pass}명.` : '';
-  const line = `<b>${f.name}의 ${P.year}년</b> — 직속 ${f.men.toLocaleString()}명(${d >= 0 ? '+' : ''}${d}${inn.length ? ` · 든 사람 ${inn.map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}${out.length ? ` · 빠진 사람 ${out.map(([k, v]) => `${k} ${v}`).join(', ')}` : ''})`
-    + `${V.length ? `, 하위 세력 ${V.length}곳 약 ${vm}명` : ''}${allies.length ? `, 맹약 ${allies.map(a => a.n).join('·')}` : ''}${lands(P) ? `, 영역 ${lands(P)}곳` : ''}. 곳간 ${money(tr)}(${dt >= 0 ? '+' : ''}${money(dt)}), 사기 ${moodWord(f.mood ?? 60)}.`
-    + `${posts.length ? ` 자리: ${posts.slice(0, 5).join(', ')}.` : ''}${ex}${y.ev.length ? ` 올해: ${y.ev.slice(0, 4).map(e => e.replace(/[.]$/, '')).join(' / ')}${y.ev.length > 4 ? ` 외 ${y.ev.length - 4}건` : ''}.` : ''}`;
+  // 기록에는 숫자를 적지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지. 143세 생의 「직속 321명(-20 · 든 사람 … 16)」「곳간 8,675냥(0문)」). 늘고 준 결만 말로
+  const KN = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], cntW = (n, u) => n <= 10 ? `${KN[n]} ${u}` : `여러 ${u}`;
+  const menW = n => n < 10 ? '열이 채 안 되는 사람' : n < 30 ? '스무남은 사람' : n < 100 ? '수십 명' : n < 1000 ? '수백 명' : n < 10000 ? '수천 명' : '만이 넘는 사람';
+  const chgW = (dv, base) => { const r = dv / Math.max(1, base); return dv === 0 ? '그대로다' : r >= 0.15 ? '크게 늘었다' : dv > 0 ? '조금 늘었다' : r <= -0.15 ? '크게 줄었다' : '조금 줄었다'; };
+  const trW = tr >= 50000 ? '곳간이 그득하다' : tr >= 5000 ? '곳간이 넉넉하다' : tr >= 500 ? '곳간은 버틸 만하다' : tr > 0 ? '곳간이 바닥을 보인다' : '곳간이 비었다';
+  const dtW = dt === 0 ? '' : Math.abs(dt) < Math.max(50, tr * 0.05) ? '' : dt > 0 ? '(올해 불었다)' : '(올해 줄었다)';
+  const ex = f.lastExam && f.lastExam.y === P.year ? ` 봄 ${f.kind === '교단' ? '입교' : '입문'} 시험은 ${J(f.lastExam.by, '이가')} 맡았다. ${f.lastExam.pass <= 0 ? '붙은 사람이 없었다.' : f.lastExam.pass * 4 <= f.lastExam.apply ? '청한 사람은 많았는데 붙은 사람은 몇 되지 않았다.' : '청한 사람 가운데 꽤 많이 붙었다.'}` : '';
+  const line = `<b>${f.name}의 한 해</b> — 직속은 ${menW(f.men)}, ${chgW(d, f.men - d)}${inn.length ? ` (든 사람: ${inn.map(([k]) => k).join(', ')}` : ''}${out.length ? `${inn.length ? ' · ' : ' ('}빠진 사람: ${out.map(([k]) => k).join(', ')}` : ''}${inn.length || out.length ? ')' : ''}`
+    + `${V.length ? `, 하위 세력 ${cntW(V.length, '곳')}` : ''}${allies.length ? `, 맹약 ${allies.map(a => a.n).join('·')}` : ''}${lands(P) ? `, 영역 ${cntW(lands(P), '곳')}` : ''}. ${trW}${dtW}, 사기 ${moodWord(f.mood ?? 60)}.`
+    + `${posts.length ? ` 자리: ${posts.slice(0, 5).join(', ')}.` : ''}${ex}${y.ev.length ? ` 올해: ${y.ev.slice(0, 4).map(e => e.replace(/[.]$/, '')).join(' / ')}${y.ev.length > 4 ? ' 말고도 몇 가지' : ''}.` : ''}`;
   i.say(P, line, 'muted');
   f.hist = (f.hist || []).concat({ y: P.year, men: f.men, vm, tr, mood: f.mood ?? 60, inn: y.inn, out: y.out, ev: y.ev.slice(0, 8) }).slice(-12);
 };

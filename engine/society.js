@@ -304,7 +304,7 @@ const DS_GAP = [0, 1, 2, 2, 1, 3];
 const TEACH = ['기초', '전수', '실전'];
 function* discYear(P) {
   const i = I(), J = i.J;
-  const L = P.bonds.filter(b => b.alive !== false && !b.captive && !b.gone && (b.rels || []).includes('제자') && !(b.rels || []).includes('원수') && !(b.rels || []).includes('자식'));
+  const L = P.bonds.filter(b => b.alive !== false && !b.captive && !b.gone && !b.sentDown && (b.rels || []).includes('제자') && !(b.rels || []).includes('원수') && !(b.rels || []).includes('자식'));
   if (!L.length || P.age < 20) return;
   for (const n of L) if (!n.ds) n.ds = { st: 1, y: P.year, y0: P.year };
   // 장면을 갖는 제자는 직전제자와 먼저 든 둘까지. 나머지는 몇 해에 한 번 묶어서 소식으로
@@ -315,6 +315,8 @@ function* discYear(P) {
   const due = named.filter(n => n.ds.st < 6 && P.year - n.ds.y >= DS_GAP[n.ds.st]);
   if (!due.length || P.R() >= 0.6) return;
   const n = due[0], st = n.ds.st; P.flags.discY = P.year;
+  // 든 지 여러 해 지난 제자에게 「든 지 한 해다」·「처음으로 칼을 섞었다」를 뒤늦게 꺼내지 않는다(2026-12-09 143세 생: 들인 지 7~12년 뒤에 「문하에 든 지 한 해다」). 그 사이 기초부터 다졌다고 보고 넘긴다
+  if (st <= 2 && P.year - (n.ds.y0 ?? n.ds.y) > st + 2) { if (st === 1) n.teach = n.teach || '기초'; n.ds.st = 3; n.ds.y = P.year - DS_GAP[3]; P.flags.discY = null; return; }
   const tal = n.tal || 0.7, good = tal >= 1 || P.R() < 0.4;
   if (st === 1) {
     const text = `${J(n.name, '이가')} 문하에 든 지 한 해다. 이제 무엇을 먼저 가르칠지 정해야 한다. ${tal >= 1 ? '눈이 빠르고 손이 먼저 따라오는 아이다.' : '느리지만 한번 붙은 것은 놓지 않는 아이다.'}`;
@@ -346,7 +348,7 @@ function* discYear(P) {
     else { const ok = P.R() < 0.6; n.bond = (n.bond || 0) + (ok ? 6 : -8); i.say(P, ok ? `${J(n.name, '이가')} 고개를 숙였다. "아직 배울 것이 많습니다." 그 말이 진심인 듯했다.` : `${J(n.name, '이가')} 대답은 했지만 눈은 산 아래를 보고 있었다.`, ok ? 'bond' : 'cold'); }
   } else if (st === 4) {
     const pool = L.filter(x => x.ds && x.ds.st >= 4 && !x.ds.heir);
-    if (!L.some(x => x.ds.heir)) {
+    if (!P.bonds.some(x => x.alive !== false && !x.gone && !(x.rels || []).includes('원수') && ((x.ds && x.ds.heir) || x.jinjeon))) { // 하산한 직전제자도 직전제자다. 둘째를 세우지 않는다
       if (pool.length >= 2) {
         const c3 = pool.slice(0, 3);
         const text = `제자가 여럿이다. 내 무공의 끝을 잇는 직전제자는 하나뿐이다. ${c3.map(x => `${x.name}(${i.REALMS[x.realm || 0]})`).join(', ')} 가운데 누구에게 맡길까.`;

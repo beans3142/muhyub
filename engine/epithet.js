@@ -259,7 +259,7 @@ const ESS0 = w => w + (J0(w, '이가').endsWith('이') ? '이었다' : '였다')
 function inherit(P, t, n, how) {
   const i = I(), J = i.J, was = t.holder;
   t.prev.push({ name: n.name, y: P.year, how: how === '생사결' ? '죽음' : '패배' }); t.holder = 'P'; t.since = P.year; t.refused = 0;
-  t.rival = (how !== '생사결' && n.alive !== false) ? n : null;
+  t.rival = (how !== '생사결' && n.alive !== false) ? n : null; t.rivalY = P.year; t.rivalGave = 1;
   if (t.rival) { t.rival.epithet = null; t.rival.exTitle = t.t; }
   const e = add(P, { n: t.t, side: 'all', from: '계승', who: n.name, fame: t.grand ? 62 : 38, why: `「${t.t}」 ${J(n.name, '을를')} ${how}로 꺾고 이어받았다`, title: t.key, ph: 'title' },
     { replace: false, line: `${n.alive === false ? `${J(n.name, '이가')} 쓰러져 다시 일어나지 못했다` : `${J(n.name, '이가')} 무릎을 꿇었다${how === '생사결' ? '. 다시 일어나지 못했다' : ''}`}. 그날로 ${RA(t.t)}는 이름이 내게로 넘어왔다. ${t.grand ? '천하에 「' + t.t + '」는 한 사람뿐이다.' : `${t.region || ''}에서 ${t.k[0] === '검' ? '칼' : '손'}을 쓰는 사람들은 이제 내 이름부터 꺼낸다.`}` });
@@ -383,7 +383,7 @@ function* defend(P) {
   i.meet(P, n);
   const deadly = n.t === '사' && P.R() < 0.35;
   const letter = back ? '' : fillT(pk(P, LETTER_IN), t, n, P) + ' ';
-  const text = back ? `${t.since}년에 내게 「${t.t}」를 내준 ${J(n.name, '이가')} 다시 찾아왔다. ${pk(P, ['그동안 칼을 갈았다고 했다.', '눈빛이 그때와 달랐다.', '한 팔에 새 흉터가 늘어 있었다.'])} "그 이름, 돌려받으러 왔소."` : `${n.role === '후기지수' ? '이름 없는 후기지수' : (n.org ? n.org + '의 고수' : '먼 데서 온 고수')} ${J(n.name, '이가')} 「${t.t}」의 이름을 걸고 겨루자며 찾아왔다. ${letter}${deadly ? '비무가 아니라 생사결을 청했다.' : ''}`.trim();
+  const text = back ? `${t.rivalY || t.since}년에 ${t.rivalGave === 0 ? `「${t.t}」를 걸고 내게 졌던` : `내게 「${t.t}」를 내준`} ${J(n.name, '이가')} 다시 찾아왔다. ${pk(P, ['그동안 칼을 갈았다고 했다.', '눈빛이 그때와 달랐다.', '한 팔에 새 흉터가 늘어 있었다.'])} "그 이름, 돌려받으러 왔소."` : `${n.role === '후기지수' ? '이름 없는 후기지수' : (n.org ? n.org + '의 고수' : '먼 데서 온 고수')} ${J(n.name, '이가')} 「${t.t}」의 이름을 걸고 겨루자며 찾아왔다. ${letter}${deadly ? '비무가 아니라 생사결을 청했다.' : ''}`.trim();
   const ch = yield* ask(P, '칭호를 건 도전', text, [['도전을 받는다', deadly ? '생사결. 지면 목숨과 칭호를 함께 잃는다' : '비무. 지면 칭호가 넘어간다'], ['거절한다', t.refused ? '두 번째 거절이면 칭호를 잃는다' : '이름값이 깎인다']], n, [4, 1]);
   cnt(P, 'challenged');
   if (ch === 1) {
@@ -399,8 +399,8 @@ function* defend(P) {
   if (r && r.win) {
     t.refused = 0; const e = list(P).find(x => x.title === t.key && live(x)); if (e) e.fame += 6;
     i.addFame(P, t.grand ? 3000 : 400); cnt(P, 'defended'); t.defN = (t.defN || 0) + 1; if (t.defN >= 3) i.addAch(P, '칭호를 지키다');
-    if (n.alive !== false) t.rival = n;
-    i.say(P, back ? `${J(n.name, '이가')} 또 졌다. 칼을 거두며 "다음에는…" 하고 말끝을 흐렸다.` : `${RA(t.t)}는 이름은 그대로 내 것이었다.`, 'ok');
+    if (n.alive !== false) { t.rival = n; t.rivalY = P.year; t.rivalGave = 0; } else if (t.rival === n) t.rival = null;
+    i.say(P, n.alive === false ? `「${t.t}」는 그대로 내 것이었다. 다시 그 이름을 걸고 올 사람은 없다.` : back ? `${J(n.name, '이가')} 또 졌다. 칼을 거두며 "다음에는…" 하고 말끝을 흐렸다.` : `${RA(t.t)}는 이름은 그대로 내 것이었다.`, 'ok');
   } else if (r && !r.retreat) { if (P.alive) i.say(P, `${J(n.name, '이가')} 칼을 거두며 말했다. ${fillT(pk(P, RIVAL_WIN), t, n, P)}`, 'muted'); lose(P, t, n, '패배'); }
   else lose(P, t, n, '거절');
   return true;

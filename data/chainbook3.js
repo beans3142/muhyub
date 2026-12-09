@@ -21,7 +21,7 @@ function mkCmdr(P, S, i) {
   const lv = S.v.foeLv, lad = S.v.foeLad, t = lad[lv], top = lv >= lad.length - 1;
   const n = i.makeNpc(P, `${S.v.foe} ${t}`, [0, 1], { band: [Math.max(1, P.realm - 1 + (lv >= 4 ? 1 : 0)), Math.min(8, P.realm + 1 + (lv >= 5 ? 1 : 0))] });
   n.org = S.v.foe; n.role = `${S.v.foe} ${t}`; if (S.v.foeFid) n.fid = S.v.foeFid;
-  const wl = top && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].leader; if (wl && wl.name) n.name = wl.name;
+  const wl = top && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].leader; if (wl && wl.name && !wl.dies && wl.name !== S.v.slain) n.name = wl.name;
   S.n.cmdr = n; S.v.cmdrT = t;
 }
 // 2026-12-09 사용자: 전쟁에서 적장을 베었는데 논공에서는 그 뒤에 나온 다른 사람(태명도장)을 벤 자로 불렸고, 그 사람이 나중에 가르침을 주었다.
@@ -35,7 +35,7 @@ function fallen(P, S, c, kill) {
   if (wl && wl.name === c.name) wl.dies = P.year; // 세계는 다음 해에 새 장문을 세운다
 }
 // 이기면 저쪽이 더 높은 사람을 내보낸다. kill: 이야기가 '베었다'고 적는 갈래(단원들과 에워싸 벤다)
-const escalate = (n, kill) => (P, S, i, ok) => { S.v.score += ok ? n : -n; if (ok) { S.v.hero = 1; fallen(P, S, S.n.cmdr, kill); if (S.v.foeLv < S.v.foeLad.length - 2) { S.v.foeLv++; mkCmdr(P, S, i); S.v.cmdrDone = 0; } } };
+const escalate = (n, kill) => (P, S, i, ok) => { S.v.score += ok ? n : -n; if (ok) { S.v.hero = 1; fallen(P, S, S.n.cmdr, kill); if (S.v.foeLv < S.v.foeLad.length - 2) { S.v.foeLv++; mkCmdr(P, S, i); S.v.cmdrDone = 0; } else if (S.n.cmdr && S.n.cmdr.alive === false) mkCmdr(P, S, i); /* 더 올라갈 자리가 없어도 벤 사람은 다시 나오지 않는다. 같은 자리에 다른 사람이 선다(2026-12-09 143세 생: 벤 부교주 마웅이 다음 판에 다시 마주 나왔다) */ } };
 // 직책(당주·대주·장로·장문 등 사람을 거느리는 자리)이 있는가. 직책 없는 제자는 명을 따르거나 맡은 일에 자원할 뿐, 전쟁의 큰 줄기를 정하지 않는다(2026-12-09 사용자)
 const hasPost = (P, i) => i.isHead(P) || (G.LIFE && G.LIFE.unitSize && G.LIFE.unitSize(P) > 0) || !!(P.member && P.member.instHead);
 // 본산을 칠 수 있는가: 내가 이끄는 자리이고, 저쪽이 세계에 있는 세력이고, 크게 이기고 있을 때
