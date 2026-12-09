@@ -594,7 +594,7 @@ function npcFaceCandidate(n, P) {
       const id = `F_${f.id}_${facTier(lad, rk, LADDERS[lad].length)}${sex}`;
       if (hasArt(id)) return id;
       // 전용 그림이 없는 정파·도가 문파는 키 색 무복 그림(K_sect_<직위><성별>)을 직위로, 직위 말이 없으면 나이로 고른다
-      if (KID_SECT(f)) for (const t of [ksectTier(role, age), ksectTier('', age)]) for (const v of ['', '_2', '_3', '_4']) { const k = `K_sect_${t}${sex}${v}`; if (hasArt(k) && compatibleArt(k, age, sex)) return k; }
+      if (KID_SECT(f)) for (const t of [ksectTier(role, age), ksectTier('', age)]) for (const v of ['', '_2', '_3', '_4', '_5', '_6']) { const k = `K_sect_${t}${sex}${v}`; if (hasArt(k) && compatibleArt(k, age, sex)) return k; }
       return famArt(f, /장문|가주|교주|방주|맹주|(?<![소부])두목|(?<!부)채주|우두머리|수령|국주|문주/.test(role) ? 2 : n.realm >= 4 || /장로|호법|표두|조장|대주|당주/.test(role) ? 1 : 0, sex, age);
     }
   }
