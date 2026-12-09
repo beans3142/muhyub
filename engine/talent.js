@@ -115,7 +115,7 @@ T.breakBonus = function (P, h) {
 const GOOD_CAT = ['지체', '맥', '재능', '몸', '운명', '기이'];
 function hiddenGood(P, cats) {
   const order = ['천품', '극품', '상품', '중품', '하품', '범품'];
-  return P.traits.filter(t => P.hidden.includes(t.id) && (!cats || cats.includes(t.c)))
+  return P.traits.filter(t => P.hidden.includes(t.id) && !(t.fx || {}).prodigy && (!cats || cats.includes(t.c))) /* 천무지체 같은 재목은 따로 드러난다(prodRevealYear) */
     .sort((a, b) => (b.good === 1) - (a.good === 1) || order.indexOf(a.tier) - order.indexOf(b.tier));
 }
 T.reveal = function (P, t, lead) {
@@ -216,6 +216,8 @@ T.year = function (P, cnt) {
 
 // ---------- 2-4 고수가 먼저 온다 / 2-5 사문의 과정 (월 사건) ----------
 T.events = function* (P, cnt) {
+  yield* prodRevealYear(P);
+  if (!P.alive) return;
   yield* scoutYear(P);
   if (!P.alive) return;
   yield* prodigyYear(P);
@@ -229,28 +231,125 @@ const YY_FAC = { 음: ['bingung'], 양: ['taiyanggong', 'nanhaisun'] };
 //  · 비무(vieDuel): 데려가지 못한 문파가 그 문파의 후기지수를 보내 내가 소문만큼인지 겨뤄 본다(쟁탈의 뒷이야기)
 //  · 공동전인(coheir): 평생 승부를 못 낸 은거 고수 둘·셋이 나를 함께 가르쳐 누가 옳았는지 보려 한다. 몇 해 뒤 한 사람이 먼저 떠나며 남은 내공을 넘긴다
 //  · 견제(chk): 맞선 편(정파 아이면 마교·사파·살문, 마·사의 아이면 무림맹·정파)이 먼저 끌어들이려 하고, 거절하면 몇 해 뒤 자라기 전에 꺾으러 온다. 스승·사문이 막아 주기도 한다
-const prodOf = P => { let b = null; for (const t of P.traits) { const w = (t.fx || {}).prodigy; if (w && !P.hidden.includes(t.id) && (!b || w > b.w)) b = { t, w }; } return b; };
-const heardOf = (P, t) => (P.flags.scoutN || 0) > 0 || (P.revealLog || []).some(r => r.n === t.n && r.how) || (P.fameMax || 0) >= 1500;
+// ---------- 재목이 드러나는 길(2026-12-09 사용자: 출생에 따라 다르다. 소작농이나 보통 집에 나면 나중에 두각을 드러내기 시작하고, 기운으로 알아보는 일은 없다.
+// 명문가에 나면 경지 높은 어른이 알아보고 비밀리에 혹은 공표하고 키운다) ----------
+//  · 명문(그 문파·세가 어른의 손주·직계): 세 살에서 여덟 살 사이, 집안의 절정 이상 어른이 몸을 짚어 보고 안다. 집안이 숨길지 알릴지 정한다
+//      알리면 곧 세상이 안다(쟁탈·견제가 일찍 온다). 숨기면 집안 어른만 알고, 몇 해 뒤 비무·이름·입방아로 들킬 수 있다(들키면 경쟁 문파가 속았다며 따진다)
+//  · 보통 집: 아무도 모른다. 무공을 배우고 성취가 남달라야(열여섯에 이류, 스물하나에 일류, 스물여덟에 절정) 그걸 본 사람(스승, 또는 비무를 본 문파 어른)이 몸을 짚어 보고 안다.
+//      그 사람의 입에서 몇 해 뒤, 또는 이름이 나면 세상으로 퍼진다
+// 세상이 알게 된 뒤(flags.prodPub)에만 쟁탈·공동전인·견제(prodigyYear)와 소문을 듣고 오는 고수(scoutYear)가 온다
+const isProd = t => !!(t && (t.fx || {}).prodigy);
+const prodTrait = P => P.traits.filter(isProd).sort((a, b) => b.fx.prodigy - a.fx.prodigy)[0] || null;
+const HOUSE_LAD = ['sect', 'clan', 'demon', 'shadow', 'beggar', 'league'];
+T.houseOf = P => { const o = P.origin || {}; if ((o.rank || 0) < 1) return null; const f = I().facDef((o.join || [])[0] || o.f); return f && HOUSE_LAD.includes(f.lad) ? f : null; };
+T.prodKnown = P => P.flags.prod || null;
+// 이름을 붙여 준다: 아직 숨은 특성이면 드러내고, 이미 아는 것(시작 설정에서 고른 것)이면 그 사람이 이름을 불러 준 것만 적는다
+function nameIt(P, t, lead) {
+  if (!T.reveal(P, t, lead)) { I().say(P, `${lead} 「${t.n}」(${t.tier}). 그 이름을 남의 입으로 처음 들었다.`, 'big'); if (t.n === '천무지체') I().addAch(P, '천무지체'); }
+}
+function houseElder(P, f) {
+  const X = I();
+  const kin = X.relPeople(P, ['아버지', '어머니', '조부모', '친척']).filter(n => n.alive !== false && n.realm >= 4).sort((a, b) => b.realm - a.realm)[0];
+  if (kin) return kin;
+  const role = f.lad === 'clan' ? '가문의 원로' : f.lad === 'demon' ? '교의 장로' : '장로';
+  const n = X.makeNpc(P, role, [0, 0], { band: [4, 6], keep: true }); n.fid = f.id; n.org = f.n; n.age = 60 + Math.floor(P.R() * 20); X.fleshOut(P, n);
+  X.meet(P, n, '친척'); n.kinWord = /손주|손녀/.test((P.origin || {}).n || '') ? '할아버지' : '집안 어른'; n.houseRole = role;
+  return n;
+}
+function* prodRevealYear(P) {
+  const X = I(), F = P.flags, t = prodTrait(P); if (!t || P.captivity || P.jail) return;
+  const hf = T.houseOf(P), nm = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
+  // 명문: 집안 어른이 짚어 본다
+  if (!F.prod && hf && P.age >= 3 && P.age <= 8 && P.R() < 0.45) {
+    const e = houseElder(P, hf), who = e.kinWord ? `${e.kinWord} ${e.name}` : nm(e);
+    const lead = `${P.age}살 되던 해, ${hf.n}의 ${e.houseRole || e.role || '어른'}인 ${X.J(who, '이가')} 마당에서 뛰노는 나를 불러 세웠다. 내 손목과 어깨, 등뼈 마디를 하나하나 짚어 내려가던 손이 허리께에서 멈췄다. 한참 말이 없더니 문을 닫고 집안 어른들을 불러 모았다. "…하늘이 무(武)를 위해 낸 몸이다. 내 눈이 틀렸기를 바랄 정도다."`;
+    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '집안의 결정', text: lead, who: e, major: true, options: [['숨긴다', '집안 어른 몇만 알고 바깥에는 평범한 아이로 키운다. 들키면 시끄럽다'], ['알린다', '집안의 이름이 오르지만, 경쟁 문파와 맞선 편이 일찍 움직인다']] };
+    X.say(P, lead, 'big');
+    nameIt(P, t, `${X.J(who, '이가')} 내 몸을 이렇게 불렀다:`);
+    F.prod = { how: 'house', y: P.year, age: P.age, by: who, secret: ch === 0 };
+    if (!X.relPeople(P, ['스승']).includes(e)) { X.meet(P, e, '스승'); X.relHook(P, e, '스승'); } e.bond = Math.max(e.bond || 0, 35);
+    X.givePill(P, (hf.prestige || 1) >= 3 ? '상품' : '중품', null, null, { fid: hf.id });
+    if (ch === 0) X.say(P, `그날부터 ${X.J(who, '은는')} 남의 눈을 피해 새벽마다 뒤뜰에서 나를 따로 가르쳤다. 집안 사람들의 입도 막았다. 바깥에서 나는 "몸이 조금 튼튼한 아이"로 통했다. "때가 오기 전까지 네 몸은 네 것이 아니라 집안의 비밀이다."`, 'muted');
+    else { F.prodPub = P.year; X.addFame(P, 200); X.repAdd(P, hf.id, 10); X.say(P, `${X.J(hf.n, '은는')} 잔치를 열었다. 무림 곳곳에서 축하 서신이 왔고, 축하 사절 틈에는 남의 집 사정을 살피러 온 눈도 섞여 있었다. "${hf.n}에 ${t.n}가 났다"는 말이 한 해 만에 천하에 퍼졌다.`, 'big'); }
+    return;
+  }
+  // 숨긴 것이 들킨다: 열 살부터. 어린 나이에 높은 경지·이름이 나면 감추기 어렵다
+  if (F.prod && F.prod.secret && F.prodPub == null) {
+    if (P.age < 10 || F.prodHideY > P.year - 4) return;
+    const young = P.realm >= 3 && P.age <= 20, famed = (P.fameMax || 0) >= 1500;
+    if (P.R() >= 0.04 + (young ? 0.25 : 0) + (famed ? 0.3 : 0)) return;
+    const why = young ? `${P.age}살에 ${X.REALMS[P.realm]}에 오른 아이를 두고 비무장 구경꾼들이 수군거렸다. 내게 진 상대의 사부가 내 손목을 덥석 잡아 보고는 낯빛이 하얘졌다.`
+      : famed ? '이름이 나자 내 지난 일을 캐는 사람이 늘었다. 어려서부터 집안 어른이 나만 따로 가르쳤다는 말이 새어 나갔다.'
+      : '집안 하인 하나가 술자리에서 입을 잘못 놀렸다. 우리 집 아이 몸이 보통이 아니라 어른들이 쉬쉬한다는 말이었다.';
+    const rivals = G.FACTIONS.filter(f => f.id !== (hf || {}).id && f.t === (hf || {}).t && (f.prestige || 1) >= 2 && (!X.factionAlive || X.factionAlive(P, f.id)));
+    const rv = rivals.length ? X.pk(P, rivals) : null, hn = (hf || {}).n || '그 집';
+    const lead = `${why}${rv ? ` 얼마 뒤 ${rv.n}에서 사람이 와 따졌다. "${X.J(hn, '이가')} 그런 몸을 감추고 무림을 속였소. 무슨 꿍꿍이요?"` : ''}`;
+    const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '숨겨 온 몸이 들키다', text: lead, major: true, options: [['인정한다', '이제 감출 수 없다'], ['발뺌한다', '잘 넘기면 몇 해 더 감춘다. 들키면 더 시끄럽다']] };
+    X.say(P, lead, 'big');
+    if (ch === 1 && X.check(P, '지략', 55, 0, '발뺌').ok) { F.prodHideY = P.year; X.say(P, '"아이가 남보다 조금 일찍 깨친 것뿐이오." 집안 어른들과 말을 맞췄다. 의심은 남았지만 소문은 거기서 멎었다.', 'muted'); return; }
+    F.prod.exposed = P.year; F.prodPub = P.year; X.addFame(P, 150); if (rv) X.repAdd(P, rv.id, ch === 1 ? -20 : -10);
+    X.say(P, ch === 1 ? `발뺌은 오래가지 못했다. 거짓말까지 했다는 말이 붙어 소문은 더 크게 번졌다. "${hn}에 숨겨 둔 ${t.n}가 있다."` : `집안은 더 감추지 않았다. "${hn}에 숨겨 둔 ${t.n}가 있다"는 말이 천하에 퍼졌다.`, 'big');
+    return;
+  }
+  // 보통 집(또는 명문인데 어려서 못 알아본 아이): 성취가 남달라야 본 사람이 안다
+  if (!F.prod && (!hf || P.age > 8) && P.age >= 8) {
+    const lv = P.realm, odd = (lv >= 2 && P.age <= 16) || (lv >= 3 && P.age <= 21) || (lv >= 4 && P.age <= 28);
+    if (!odd || P.R() >= 0.5) return;
+    const tch = X.relPeople(P, ['스승']).filter(n => n.alive !== false && n.realm >= 3).sort((a, b) => b.realm - a.realm)[0];
+    const brag = `${P.age}살에 ${X.REALMS[lv]}. ${lv <= 2 ? '같이 시작한 아이들이 아직 기초 심법을 붙들고 있을 때였다.' : lv === 3 ? '나보다 열 살 많은 사형들도 아직 오르지 못한 자리였다.' : '사람들이 내 나이를 두 번씩 물었다.'}`;
+    if (tch) {
+      const lead = `${brag} ${X.J(nm(tch), '이가')} 수련을 마친 나를 불러 앉혔다. 내 손목을 쥐고 뼈마디와 맥을 하나하나 짚더니 오래 말이 없었다. "…내 눈이 어두웠구나. 처음부터 이상하다 했다. 가르친 것보다 늘 한 걸음 앞서 있었지." 스승이 목소리를 낮췄다. "당분간 아무에게도 말하지 마라."`;
+      X.say(P, lead, 'big'); nameIt(P, t, '스승이 내 몸을 이렇게 불렀다:');
+      F.prod = { how: 'deed', y: P.year, age: P.age, by: tch.name, pubDue: P.year + 2 + Math.floor(P.R() * 3) };
+      tch.bond = Math.min(100, (tch.bond || 0) + 10);
+      return;
+    }
+    const sd = X.sideOf(P), sides = sd === '마' || sd === '암' ? ['마', '암'] : sd === '사' ? ['사'] : ['정'];
+    const fs = G.FACTIONS.filter(f => sides.includes(f.t) && ['sect', 'clan', 'demon', 'beggar', 'bandit'].includes(f.lad) && (!X.factionAlive || X.factionAlive(P, f.id)));
+    const f = fs.length ? X.pk(P, fs) : null;
+    const n = X.makeNpc(P, f ? '장로' : '떠돌이 노고수', [0, 0], { band: [4, 5], keep: true }); if (f) { n.fid = f.id; n.org = f.n; } n.age = 55 + Math.floor(P.R() * 25); X.fleshOut(P, n);
+    const lead = `${brag} 장터 공터에서 나보다 너덧 살 많은 무관 제자를 세 합 만에 눕힌 날이었다. 구경꾼 틈에서 ${X.J(nm(n), '이가')} 걸어 나와 내 손목을 잡았다. ${T.introOf(P, n)} 그는 내 어깨와 등뼈를 차례로 짚어 보더니 웃음을 거두었다. "누구한테 배웠느냐. …아니, 누구한테 배웠든 상관없겠구나. 이 몸이면."`;
+    const free = !P.member || ['속가', '고용', '객경'].includes(P.member.kind);
+    const ch = P.auto ? (free && f && P.R() < 0.7 ? 0 : 1) : yield { ask: '나를 알아본 사람', text: lead, who: n, major: true, options: free && f ? [[`${X.J(n.name, '을를')} 따라 ${f.n}에 든다`, '그의 친전제자'], ['사양한다', '그는 본 것을 오래 담아 두지 않을 것이다']] : [['고개를 숙인다', '']] };
+    X.say(P, lead, 'big'); nameIt(P, t, `${X.J(n.name, '이가')} 내 몸을 이렇게 불렀다:`);
+    F.prod = { how: 'deed', y: P.year, age: P.age, by: n.name, pubDue: P.year + 1 + Math.floor(P.R() * 3) };
+    if (ch === 0 && free && f) { X.join(P, f.id, `${n.name}의 손에 이끌려 `); if (P.member && P.member.fid === f.id) { if (!X.relPeople(P, ['스승']).includes(n)) { X.meet(P, n, '스승'); X.relHook(P, n, '스승'); } n.bond = Math.max(n.bond || 0, 30); if (f.lad === 'sect') { P.member.disc = '친전제자'; P.member.cls = '갑'; } } }
+    else X.meet(P, n, '아는 사람');
+    return;
+  }
+  // 알아본 사람의 입에서 세상으로
+  if (F.prod && F.prod.how === 'deed' && F.prodPub == null && (P.year >= F.prod.pubDue || (P.fameMax || 0) >= 800)) {
+    F.prodPub = P.year;
+    X.say(P, `${F.prod.by}의 입에서 시작된 말이 돌고 돌았다. 어느새 강호에 "${P.age}살 ${X.REALMS[P.realm]} 하나가 ${t.n}라더라"는 소문이 퍼져 있었다. 낯선 사람들이 내 얼굴을 보러 오기 시작했다.`, 'big');
+    X.addFame(P, 100);
+  }
+}
+const prodOf = P => { const t = prodTrait(P); return t ? { t, w: t.fx.prodigy } : null; };
+const heardOf = P => P.flags.prodPub != null; // 세상이 알게 된 뒤에만(집안이 알렸거나, 숨긴 것이 들켰거나, 알아본 사람의 입에서 소문이 났거나)
 const whyHeard = (P, t) => P.flags.prodTold ? '' : (P.flags.prodTold = 1, whyFirst(P, t));
-const whyFirst = (P, t) => (P.flags.scoutN || 0) > 0 ? '고수가 먼 데서 내 기운을 느끼고 찾아왔다는 이야기가 퍼진 뒤였다.' : (P.revealLog || []).some(r => r.n === t.n && r.how) ? `내 몸이 「${t.n}」라는 말이 어른들 입을 타고 번진 뒤였다.` : '이름이 알려지며 내 몸에 대한 말도 함께 퍼진 뒤였다.';
+const whyFirst = (P, t) => { const d = P.flags.prod || {}, hf = T.houseOf(P);
+  if (d.how === 'house' && !d.exposed) return `${X0().J((hf || {}).n || '집안', '이가')} 「${t.n}」가 났다고 천하에 알린 뒤였다.`;
+  if (d.how === 'house') return `${(hf || {}).n || '집안'}에서 숨겨 온 아이가 「${t.n}」라는 말이 퍼진 뒤였다.`;
+  return `${d.by || '누군가'}의 입에서 「${t.n}」라는 말이 나온 뒤로 소문이 돌았다.`; };
+const X0 = () => I();
 const SIDE_FOE = { 정: ['마', '암'], 중: ['마', '암'], 관: ['마', '암'], 사: ['정'], 마: ['정'], 암: ['정'] };
 function* prodigyYear(P) {
   const X = I(), pr = prodOf(P); if (!pr) return;
   if (P.captivity || P.jail || P.closed || !heardOf(P, pr.t)) return;
-  const F = P.flags, side = X.sideOf(P), myF = P.member && X.facDef(P.member.fid);
+  const F = P.flags, side = X.sideOf(P), houseKid = (F.prod || {}).how === 'house' && !P.member && P.age < 16, myF = (P.member && X.facDef(P.member.fid)) || (houseKid ? T.houseOf(P) : null);
   const alive = f => f && (!X.factionAlive || X.factionAlive(P, f.id));
   const name = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
   const elder = (f, band) => { const n = X.makeNpc(P, f.lad === 'clan' ? '원로' : f.lad === 'demon' ? '호법' : f.lad === 'league' ? '장로' : '장로', [0, 0], { band, keep: true }); n.fid = f.id; n.org = f.n; n.age = 55 + Math.floor(P.R() * 25); X.fleshOut(P, n); return n; };
   if (F.prodY > P.year - 2) return; // 한 해에 하나, 사이를 둔다
   // 쟁탈: 열여덟 아래, 한 번
-  if (!F.vie && P.age >= 7 && P.age <= 18 && P.R() < 0.35 * pr.w) {
+  if (!F.vie && P.age >= 7 && P.age <= ((F.prod || {}).how === 'deed' ? 26 : 18) && P.year - F.prodPub >= 1 && P.R() < 0.35 * pr.w) {
     const mine = side === '마' || side === '암' ? ['demon', 'shadow'] : side === '사' ? ['bandit', 'clan', 'sect'] : ['sect', 'clan'];
     const fs = G.FACTIONS.filter(f => alive(f) && mine.includes(f.lad) && (side === '사' ? f.t === '사' : side === '마' || side === '암' ? ['마', '암'].includes(f.t) : f.t === '정') && (f.prestige || 1) >= 2 && (!myF || f.id !== myF.id));
     if (fs.length < 2) { F.vie = { y: P.year, none: true }; return; }
     const A = X.pk(P, fs), B = X.pk(P, fs.filter(f => f.id !== A.id));
     const a = elder(A, [4, 6]), b = elder(B, [4, 6]);
     F.vie = { y: P.year, a: A.id, b: B.id }; F.prodY = P.year;
-    const bound = myF && P.member && !['속가', '고용', '객경'].includes(P.member.kind);
+    const bound = myF && (houseKid || (P.member && !['속가', '고용', '객경'].includes(P.member.kind))); // 명문에서 난 아이는 아직 입문 전이어도 그 집안의 아이다
     const lead = `${whyHeard(P, pr.t)} 같은 달에 ${A.n}의 ${a.role} ${X.J(name(a), '과와')} ${B.n}의 ${b.role} ${X.J(name(b), '이가')} 찾아왔다. ${T.introOf(P, a)} ${b.introY == null ? (b.introY = P.year, `${X.J(b.name, '은는')} ${B.n}에서 ${X.pk(P, ['제자를 가장 많이 길러 낸', '장문인 다음 자리에 앉는', '바깥일을 도맡는'])} 어른이라 했다.`) : ''} 둘은 마당에서 마주치자 낯빛이 굳었다. ${X.J(a.name, '이가')} 먼저 말했다. "이 아이는 ${A.n}에서 거두겠소. 그 몸을 제대로 길러 낼 곳은 천하에 우리뿐이오." ${X.J(b.name, '이가')} 코웃음을 쳤다. "${A.n}의 무공으로 이 몸을 기르겠다니, 보검으로 장작을 패겠다는 말이군."`
       + (bound ? ` 이 말을 들은 ${myF.n}의 어른들이 나섰다. "이 아이는 이미 ${myF.n}의 사람이오."` : '');
     const opts = bound ? [['사문에 남는다', `${X.J(myF.n, '이가')} 나를 끌어올린다`], [`${X.J(a.name, '을를')} 기명 사부로 모신다`, '사문은 그대로, 한 분을 더 모신다'], [`${X.J(b.name, '을를')} 기명 사부로 모신다`, '사문은 그대로, 한 분을 더 모신다']]
@@ -259,8 +358,8 @@ function* prodigyYear(P) {
     X.say(P, lead, 'big');
     if (bound) {
       if (ch === 0) {
-        X.say(P, `${myF.n}에서는 그날로 나를 ${myF.lad !== 'sect' ? `${myF.lad === 'clan' ? '가주' : '수장'}이 직접 가르치기로 했다` : P.member.disc === '친전제자' ? '장문인 처소 곁으로 옮겼다' : '친전제자로 올렸다'}. 두 손님은 빈손으로 돌아가며 서로를 노려보았다. "${X.J(myF.n, '이가')} 이 아이를 망치면 그때는 내가 다시 오겠소."`, 'ok');
-        if (myF.lad === 'sect' && P.member.disc !== '친전제자' && P.member.disc !== '진산제자') { P.member.disc = '친전제자'; P.member.cls = '갑'; }
+        X.say(P, `${myF.n}에서는 그날로 나를 ${myF.lad !== 'sect' ? `${myF.lad === 'clan' ? '가주' : '수장'}이 직접 가르치기로 했다` : houseKid ? '장문인이 직접 거두기로 했다' : P.member.disc === '친전제자' ? '장문인 처소 곁으로 옮겼다' : '친전제자로 올렸다'}. 두 손님은 빈손으로 돌아가며 서로를 노려보았다. "${X.J(myF.n, '이가')} 이 아이를 망치면 그때는 내가 다시 오겠소."`, 'ok');
+        if (myF.lad === 'sect' && P.member && P.member.disc !== '친전제자' && P.member.disc !== '진산제자') { P.member.disc = '친전제자'; P.member.cls = '갑'; }
         X.givePill(P, (myF.prestige || 1) >= 3 ? '상품' : '중품', null, null, { fid: myF.id });
         X.repAdd(P, myF.id, 10);
         F.vieLost = [A.id, B.id];
@@ -335,7 +434,7 @@ function* prodigyYear(P) {
   }
   // 견제: 열넷에서 마흔, 두 단계(끌어들이기, 그다음 꺾기)
   const stage = F.chk || 0;
-  if (stage < 2 && P.age >= 14 && P.age <= 40 && P.R() < (stage === 0 ? 0.07 : 0.3) * pr.w && (!F.chkY || P.year - F.chkY >= (F.chkLate ? 5 : 2))) {
+  if (stage < 2 && P.age >= ((F.prod || {}).how === 'house' && !(F.prod || {}).secret ? 10 : 14) && P.age <= 40 && P.year - F.prodPub >= 1 && P.R() < (stage === 0 ? 0.07 : 0.3) * pr.w && (!F.chkY || P.year - F.chkY >= (F.chkLate ? 5 : 2))) {
     const ts = SIDE_FOE[side] || ['마'];
     const fs = G.FACTIONS.filter(f => alive(f) && ts.includes(f.t) && ['demon', 'shadow', 'assassin', 'league', 'sect', 'bandit'].includes(f.lad) && (f.prestige || 1) >= 1 && (!myF || f.id !== myF.id));
     if (!fs.length) return;
@@ -357,7 +456,7 @@ function* prodigyYear(P) {
     const guard = X.relPeople(P, ['스승']).find(t => t.alive !== false && t.realm >= Math.min(6, P.realm + 1) && t.realm >= 4);
     const kill = X.makeNpc(P, f.t === '정' ? `${f.n}의 고수` : f.lad === 'assassin' ? `${f.n}의 살수` : `${f.n}의 고수`, [0, 0], { band: [Math.max(2, Math.min(6, P.realm)), Math.max(2, Math.min(6, P.realm + 1))], keep: true });
     kill.fid = f.id; kill.org = f.n; X.fleshOut(P, kill); kill.men = 2 + Math.floor(P.R() * 4);
-    const why = f.t === '정' ? '"그 몸이 다 자라면 무림이 피를 본다. 지금 싹을 자르는 것이 협이다."' : '"교의 앞길에 그런 몸이 서 있게 둘 수는 없다. 다 자라기 전에 거둔다."';
+    const why = f.t === '정' ? '"그 몸이 다 자라면 무림이 피를 본다. 지금 싹을 자르는 것이 협이다."' : f.lad === 'demon' ? '"교의 앞길에 그런 몸이 서 있게 둘 수는 없다. 다 자라기 전에 거둔다."' : '"그 몸이 정파 늙은이들 손에서 다 자라면 우리가 설 자리가 없다. 다 자라기 전에 거둔다."';
     const lead = `${F.chkLate ? '답을 미룬 지 몇 해가 지났다. ' : ''}해 질 녘, 길목 양쪽에서 ${f.n}의 사람들이 나왔다. 앞에 선 ${X.J(kill.name, '이가')} 말했다. ${why}`;
     X.say(P, lead, 'big');
     if (guard && P.R() < 0.5) {
@@ -375,10 +474,14 @@ function* scoutYear(P) {
   const X = I();
   if (P.age < 6 || P.age > 25 || P.captivity || (P.lot && P.lot.k !== '채주') || (P.flags.scoutN || 0) >= 3) return;
   if (X.relPeople(P, ['스승']).some(b => b.alive && b.realm >= 5)) return;
-  let p = best(P, 'scout') + (apt(P, '근골') + apt(P, '오성') >= 170 ? 0.05 : 0);
+  // 천무지체 같은 재목은 세상이 알기 전에는 아무도 멀리서 느끼고 오지 않는다(2026-12-09 사용자: 기운으로 알아보는 일은 없다). 알려진 뒤에는 소문을 듣고 온다
+  const quiet = P.traits.some(t => isProd(t) && P.flags.prodPub == null);
+  const cands = P.traits.filter(t => (t.fx || {}).scout && (!isProd(t) || P.flags.prodPub != null));
+  let p = Math.max(0, ...cands.map(t => t.fx.scout)) + (!quiet && apt(P, '근골') + apt(P, '오성') >= 170 ? 0.05 : 0);
   if (p <= 0 || P.R() >= p) return;
   P.flags.scoutN = (P.flags.scoutN || 0) + 1;
-  const tal = P.traits.filter(t => (t.fx || {}).scout).sort((a, b) => (b.fx.scout || 0) - (a.fx.scout || 0))[0];
+  const tal = cands.sort((a, b) => (b.fx.scout || 0) - (a.fx.scout || 0))[0];
+  const heard = isProd(tal);
   const yy = tal && tal.fx.scoutYY;
   const mk = () => {
     const fac = (tal && tal.fx.scoutFac) || (yy && YY_FAC[yy]);
@@ -397,7 +500,7 @@ function* scoutYear(P) {
   if (two && (two === a || two.name === a.name)) two = null; // 같은 고수가 둘로 찾아오지 않는다(2026-12-03 사용자 지적)
   const name = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
   // 찾아온 사람이 누군지, 무엇으로 이름났는지 밝힌다(2026-12-09 사용자: 누가 찾아오든 그 사람이 누군지·뭐로 알려졌는지 자기소개든 내가 알아보든 있어야)
-  const lead = (two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 먼 곳에서 내 기운을 느끼고 왔다고 한다.` : `${X.J(name(a), '이가')} 찾아왔다. 먼 곳에서 내 기운을 느끼고 왔다고 한다. ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`) + ' ' + [a, two].filter(Boolean).map(n => T.introOf(P, n)).join(' ');
+  const lead = (two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 ${heard ? `「${tal.n}」 소문을 듣고 내 얼굴을 보러 왔다고 한다` : '먼 곳에서 내 기운을 느끼고 왔다고 한다'}.` : `${X.J(name(a), '이가')} 찾아왔다. ${heard ? `「${tal.n}」 소문을 듣고 왔다고 한다.` : '먼 곳에서 내 기운을 느끼고 왔다고 한다.'} ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`) + ' ' + [a, two].filter(Boolean).map(n => T.introOf(P, n)).join(' ');
   if (tal) T.reveal(P, tal, `${X.J(a.name, '이가')} 네 손목을 쥐고 오래 놓지 않았다.`);
   const mem = P.member && X.facDef(P.member.fid);
   const asWhat = mem ? '기명제자로(사문은 그대로)' : '제자로';

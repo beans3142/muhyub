@@ -1709,7 +1709,7 @@ function rollTraits(P) {
   P.hidden = o.revealTraits ? [] : out.filter(t => !LIFE.MINOR_IDS.has(t.id)).map(t => t.id);
 }
 function revealTraits(P, cat) {
-  const l = P.traits.filter(t => P.hidden.includes(t.id) && (!cat || t.c === cat));
+  const l = P.traits.filter(t => P.hidden.includes(t.id) && !(t.fx || {}).prodigy && (!cat || t.c === cat)); // 천무지체 같은 재목은 본 사람이 알아본다(engine/talent.js prodRevealYear)
   for (const t of l) { P.hidden = P.hidden.filter(x => x !== t.id); say(P, `타고난 것이 드러났다: <b>${t.n}</b>(${t.tier}).`, 'big'); if (t.n === '천무지체') addAch(P, '천무지체'); }
 }
 LIFE.isHidden = (P, t) => P.hidden.includes(t.id);
