@@ -66,8 +66,12 @@ function clsOf(id) {
 // 먼저 맞는 것을 쓴다: 'sly smile'은 sly, 'cruel smile'은 cold
 const MOOD = [['sly', /sly|shrewd|cunning|smirk|mischievous|calculating/i], ['cold', /stern|cold|serious|grim|scowl|fierce|cruel|blank/i],
   ['proud', /arrogant|haughty|proud|confident|sneer/i], ['shy', /\bshy|nervous|timid|wary/i], ['warm', /cheerful|smil|grin|kind|gentle|friendly|laugh|bright/i], ['calm', /calm|serene|tired|bored/i]];
+// 그만 쓰는 그림(2026-12-09 사용자: 「위 캐릭터 이미지 그만쓰자 어색함, 이런 캐릭터 더 있는지 점검」). 그림체가 혼자 우스꽝스러운 아이 그림:
+// 이 빠진 채 히죽대거나 일그러진 얼굴. 파일은 art/chars/_<id>.png로 옮겨 두어 목록(gen_art_index)에서도 빠진다
+const RETIRED = new Set(['E04_n2', 'A01_2', 'A02_3', 'A07_2', 'K_sect_km', 'K_sect_km_2']);
 for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).sort()) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
+    if (RETIRED.has(row.id)) continue;
     const age = AGE_FIX[row.id] ?? row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
     if (!Number.isFinite(age) || age <= 0 || !['male','female'].includes(row.sex)) continue;
     const c = clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];

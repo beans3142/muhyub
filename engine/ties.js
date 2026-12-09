@@ -68,7 +68,7 @@ LIFE.npcInfo = function (P, n) {
   const k = n.know || 1, rows = [];
   const famK = n.family || (n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r));
   const kk = famK ? famKOf(P, n) : k;
-  rows.push(['사이', `${(n.rels || []).join('·') || '아는 사람'} · ${n.alive === false ? '고인' : LIFE.BOND_STAGE(n.bond || 0)}`]);
+  rows.push(['사이', `${(LIFE.relLabel ? LIFE.relLabel(P, n) : (n.rels || []).join('·')) || '아는 사람'} · ${n.alive === false ? '고인' : LIFE.BOND_STAGE(n.bond || 0)}`]);
   rows.push(['나를 대하는 마음', kk >= 2 || n.cut ? mindText(P, n) : UNK]);
   rows.push(['나이', n.age == null ? UNK : kk >= 2 ? `${n.age}세` : ageWord(n.age)]);
   rows.push(['출신', kk >= 2 ? (n.from || UNK) : UNK]);

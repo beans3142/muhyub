@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 609장 중 299장 있음.
+전체 609장 중 298장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -649,13 +649,13 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (11/29)
+## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 
 원본 `art/roster_npc2.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| K_sect_km | 문파 NPC 아이 제자 남 · 키 색 무복(세력 색으로 칠함) · a child disciple of an orthodox martial sect; a boy, 13 | 13 | 남 | 있음 |
+| K_sect_km | 문파 NPC 아이 제자 남 · 키 색 무복(세력 색으로 칠함) · a child disciple of an orthodox martial sect; a boy, 13 | 13 | 남 | 없음 |
 | K_sect_kf | 문파 NPC 아이 제자 여 · 키 색 무복(세력 색으로 칠함) · a child disciple of an orthodox martial sect; a girl, 13 | 13 | 여 | 있음 |
 | K_sect_0m | 문파 NPC 제자 남 · 키 색 무복(세력 색으로 칠함) · a disciple of an orthodox martial sect; a man, 20 | 20 | 남 | 없음 |
 | K_sect_0m_2 | 문파 NPC 제자 남 얼굴2 · 키 색 무복(세력 색으로 칠함) · a disciple of an orthodox martial sect; a man, 22 | 22 | 남 | 없음 |

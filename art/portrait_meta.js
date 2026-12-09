@@ -2331,13 +2331,6 @@ window.PORTRAIT_META = {
   "age": 45,
   "sex": "m"
  },
- "K_sect_km": {
-  "age": 12,
-  "sex": "m",
-  "line": "K_sect_km",
-  "cls": "sect",
-  "mood": "warm"
- },
  "K_sect_kf": {
   "age": 12,
   "sex": "f",
@@ -2787,12 +2780,6 @@ window.PORTRAIT_META = {
   "line": "K_sect_g1f_2",
   "cls": "sect",
   "mood": "warm"
- },
- "K_sect_km_2": {
-  "age": 11,
-  "sex": "m",
-  "line": "K_sect_km_2",
-  "cls": "sect"
  },
  "K_sect_kf_2": {
   "age": 13,
@@ -4688,13 +4675,6 @@ window.PORTRAIT_META = {
   "line": "D13_n1",
   "cls": "story"
  },
- "E04_n2": {
-  "age": 11,
-  "sex": "m",
-  "line": "E04_n2",
-  "cls": "shady",
-  "mood": "warm"
- },
  "E04_n3": {
   "age": 14,
   "sex": "m",
@@ -4802,14 +4782,6 @@ window.PORTRAIT_META = {
   "cls": "foreign",
   "mood": "cold"
  },
- "A01_2": {
-  "age": 7,
-  "sex": "m",
-  "line": "A01_2",
-  "pal": "civ",
-  "cls": "civ",
-  "wb": 0
- },
  "A01_3": {
   "age": 5,
   "sex": "m",
@@ -4826,15 +4798,6 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "shy"
- },
- "A02_3": {
-  "age": 8,
-  "sex": "m",
-  "line": "A02_3",
-  "pal": "civ",
-  "cls": "civ",
-  "wb": 1,
-  "mood": "sly"
  },
  "A03_2": {
   "age": 7,
@@ -4894,14 +4857,6 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "warm"
- },
- "A07_2": {
-  "age": 12,
-  "sex": "m",
-  "line": "A07_2",
-  "pal": "civ",
-  "cls": "civ",
-  "wb": 0
  },
  "A07_3": {
   "age": 18,

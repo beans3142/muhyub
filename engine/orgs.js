@@ -433,6 +433,17 @@ ORG.relWord = function (P, n) {
   if (/^(두목|부두목|우두머리|왈패|건달|졸개|도적|산적|관주|장궤|노인|아이|상인|노상인|거상|훈장|관리|포교|사또|습격자|습격대장|흉수|추격자|빚쟁이|제안자|같은 패)$/.test(r)) return '';
   return r === '아는 사람' ? '' : r;
 };
+// 찾아온 세력 사람(bindVisitor)이 어떤 사람인지: 동네 사람들이 들어 아는 만큼(별호·이름값·나이·맡은 일). 화면을 그릴 때 부르므로 난수를 쓰지 않고 이름으로 고른다
+ORG.visitRep = function (P, n, famed) { /* famed: 본문이 이미 '이름난'이라 부른 사람은 이름값이 있는 쪽으로 말한다 */
+  const h = [...String(n.name || '')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0, pick = a => a[h % a.length];
+  const org = n.org || '', kid = P.age < 15, who = kid ? '마을 어른들' : '사람들', r = famed ? Math.max(3, n.realm || 0) : n.realm || 0, age = n.age || 40, job = String(n.role || '').replace(org + '의 ', '');
+  const yrs = Math.max(5, Math.min(40, age - 20 - (h % 6)));
+  if (n.epithet) return pick([`「${n.epithet}」라는 별호로 더 알려진 사람이다. ${who}도 별호를 듣고서야 고개를 끄덕였다.`, `${org} 사람 가운데 「${n.epithet}」라고 하면 ${who}이 먼저 안다.`]);
+  if (r >= 5) return pick([`${org}에서도 손꼽히는 고수라고 한다. 그런 사람이 직접 왔다는 데 ${who}이 놀랐다.`, `이름만 대면 이 근방 무관 관주들이 길을 비킨다는 사람이다.`]);
+  if (r >= 3) return pick([`${org}에서 ${yrs}년 넘게 ${job} 일을 맡아 온 사람이라고 ${who}이 수군댔다.`, `근방 고을에는 꽤 알려진 이름이다. 산적 몇을 혼자 쫓아 보냈다는 이야기가 돈다.`, `크게 이름난 사람은 아니어도 ${org}의 옷을 입은 것만으로 ${who}의 말소리가 낮아졌다.`]);
+  if (r >= 2) return pick([`사람 이름보다 ${org}라는 이름이 먼저 들렸다. 그 사람 자신은 ${org}에서 ${job} 노릇을 한 지 ${Math.min(yrs, 12)}년쯤 된다고 했다.`, `${who} 말로는 장터에서 왈패 셋을 맨손으로 눕힌 적이 있다고 한다. 이름난 고수까지는 아니다.`, `${org}에서 해마다 이 길로 사람을 보내는데, 올해 온 사람은 처음 보는 얼굴이다.`]);
+  return pick([`${org}에서 왔다는 것 말고는 아는 것이 없다. ${age < 30 ? '아직 젊어 이름이 날 나이는 아니다.' : '이름이 날 만한 자리는 아닌 듯하다.'}`, `${org}에 몸담은 지 몇 해 안 되는 사람이라고 했다. 이름난 사람은 아니다.`, `${who}도 이름은 모른다. ${org}에서 보냈다니 믿을 뿐이다.`]);
+};
 // 처음 화면에 나오는 사람이면 소개 한 줄, 3년 넘게 안 보였으면 회상 한 줄(주인공이 아는 것만)
 const cop = w => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? `${w}이다` : `${w}다`; };
 ORG.whoNote = function (P, n) {
@@ -444,7 +455,8 @@ ORG.whoNote = function (P, n) {
     const where = n.title || (n.org && !String(n.role || '').startsWith(n.org) && !/에서 만난/.test(n.role || '') ? `${n.org}의 ${n.role || '사람'}` : n.role || ''); // 직함에 이미 소속이 들어 있으면 겹쳐 붙이지 않는다(2026-12-08: '하북팽가의 하북팽가의 동료')
     const when = n.since != null && n.since < P.year ? `${P.year - n.since}년 전에 처음 알게 된 ` : '';
     const relIn = rel && where && where.includes(rel); /* '나부파의 사매 진연소, 내게는 사매다'처럼 겹치면 뒤를 뺀다(2026-12-08 QA) */
-    return rel && !relIn ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`;
+    const rep = n.visit ? ORG.visitRep(P, n) : '';
+    return (rel && !relIn ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`) + (rep ? ' ' + rep : '');
   }
   if (P.year - seen >= 3) {
     if ((n.rels || []).includes('배우자') || ((n.rels || []).includes('자식') && (n.age == null || n.age < 20))) return ''; /* 한집 사는 짝·어린 자식에게 '13년 만에 보는 자식'은 없다(2026-12-08 UI QA) */
