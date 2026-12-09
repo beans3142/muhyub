@@ -3712,13 +3712,15 @@ window.PORTRAIT_META = {
   "sex": "m",
   "pal": "civ",
   "cls": "civ",
+  "wb": 1,
   "mood": "sly"
  },
  "E08": {
   "age": 78,
   "sex": "f",
   "pal": "civ",
-  "cls": "civ"
+  "cls": "civ",
+  "wb": 1
  },
  "G01": {
   "age": 50,
