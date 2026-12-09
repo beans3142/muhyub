@@ -15,6 +15,9 @@ const V2 = window.V2;
 const args = process.argv.slice(2);
 const N = +(args.find(a => /^\d+$/.test(a)) || 120), SHOW = args.includes('--show');
 const ONE = args.includes('--seed') ? +args[args.indexOf('--seed') + 1] : null;
+// --long: 예순 전에는 죽지 않게 해서 1520년 뒤의 장면(대전, 단천, 토벌, 대회)을 끝까지 본다.
+const LONG = args.includes('--long');
+if (LONG) { const orig = LIFE.AF.save; LIFE.AF.save = function (P, kind, cause) { if (P.age < 60) { P.v2saved = (P.v2saved || 0) + 1; return true; } return orig.apply(this, arguments); }; }
 
 const fails = {}, notes = {};
 const fail = (g, seed, msg) => { (fails[g] = fails[g] || []).push(`[${seed}] ${msg}`); };
@@ -111,7 +114,7 @@ function checkLife(P, asks) {
 
   // ---- G4 메인스트림 ----
   if (P.age >= 35) bump('G4a', P.v2.heard.length > 5);
-  if (['정', '사', '마'].includes(V2.STARTS[P.v2.start].side) && P.year >= 1527 && P.v2.memberAt1520 && P.v2.memberAt1527 === P.v2.memberAt1520) bump('G4b', P.v2.orders.some(o => !o.invite)); // 사문에 든 채 1527년까지(문서 G4b)
+  if (['정', '사', '마'].includes(V2.STARTS[P.v2.start].side) && P.year >= 1527 && P.v2.memberAt1520 && P.v2.memberAt1527 === P.v2.memberAt1520) { const ok = P.v2.orders.some(o => !o.invite); bump('G4b', ok); if (!ok) fail('G4b', seed, `${P.v2.start} ${P.v2.memberAt1520} 나이${P.age} 명 ${P.v2.orders.length}(초빙 ${P.v2.orders.filter(o => o.invite).length}) 들은 것 ${P.v2.heard.map(h => h.id + ':' + h.how).join(',')}`); } // 사문에 든 채 1527년까지(문서 G4b)
 
   // ---- G5 끼어들기 ----
   const months = Object.values(asks); for (const n of months) bump('G5a', n <= 3);

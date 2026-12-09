@@ -119,6 +119,10 @@ function deadNamesake(P, l) {
     for (const b of P.bonds || []) if (b.name === p.name && !b.v2id) b.name = nm;
   }
 }
+// ver 1의 '강호 소문' 가운데 1490년 세계의 정해진 사실(화경에 오른 사람, 자리, 세가의 후계)과 부딪치는 것은 버린다.
+// 화경과 자리는 v2/data/people.js가 정하고, 그 소식은 연대기 사건으로 따로 들린다
+const OFF_CANON = /^강호 소문: .*(화경에 올랐다는 소문|총채주가 바뀌었다|소가주가 마교 여인과|가주가 후계를 정하지 못한 채|장문인이 폐관에 들었다|은퇴를 선언했다)/;
+const offCanon = t => OFF_CANON.test(String(t).replace(/<[^>]+>/g, ''));
 function scrubLog(P) {
   // 세력 없는 출신은 ver 1이 지역의 아무 고을에서 태어나게 한 뒤 집을 옮긴다. 태어난 곳 줄을 시작점의 고을로 맞춘다
   if (P.v2 && !P.v2.bornFix && P.log && P.log.length) {
@@ -133,7 +137,7 @@ function scrubLog(P) {
       const l = ls[k]; if (!l || typeof l.t !== 'string') continue;
       l.t = scrubText(l.t);
       if (P.v2) deadNamesake(P, l);
-      if (P.v2 && !varyLine(P, l)) { ls.splice(k, 1); k--; }
+      if (P.v2 && (!varyLine(P, l) || offCanon(l.t))) { ls.splice(k, 1); k--; }
     }
     c._v2s = k;
   }
@@ -335,6 +339,8 @@ function v2Year(ctx, y) {
   for (const id of MANAGED) { const f = ctx.F[id]; if (!f || !f.alive) continue; if (f.war) f.pow *= 0.96; else f.pow += (f.target - f.pow) * 0.04; f.coh = Math.max(f.coh, 55); }
   seats(ctx, y);
   peerYear(ctx, y);
+  // ver 1의 '시대' 이름은 정마대전이 시작되고 10년만 '정마대전의 한가운데'로 본다. 1490년 세계의 대전은 휴전(1533)까지 가므로 그동안 이어 붙인다
+  if (warOn(X)) ctx.fired.zhengmo_v2on = { y, out: 'v2' }; else delete ctx.fired.zhengmo_v2on;
   const st = X.stateLog[y] = {}; for (const id of MANAGED) st[id] = X.state[id] || '정상';
   syncNamed(ctx, y);
 }
@@ -419,9 +425,14 @@ V2.create = function (o = {}) {
 
 // ---------- 주인공 쪽: 한 해 ----------
 const SIDE_OF_T = { 정: '정', 사: '사', 마: '마', 관: '관', 중: '새외' };
+// t '중'에는 새외 궁과 중립 세력(표국, 상단, 약왕곡, 철방)이 함께 들어 있다. 새외는 cat으로 가른다
+const sideOfFac = f => !f ? null : f.t === '중' ? (f.cat === '새외' || ['potala', 'bingung'].includes(f.id) ? '새외' : null) : (SIDE_OF_T[f.t] || null);
+// 전쟁 때 군량과 물자를 나르러 불려 가는 중립 세력
+const HAULERS = ['escortunion', 'merchants', 'smithunion', 'yaowang'];
 function mySide(P) {
   const i = I(), f = P.member && i.facDef(P.member.fid);
-  if (f) return SIDE_OF_T[f.t] || null;
+  if (f && sideOfFac(f)) return sideOfFac(f);
+  if (f && HAULERS.includes(f.id)) return null;
   return (W.STARTS[P.v2.start] || {}).side || null;
 }
 const REGION_OF = id => (G.PLACES2[id] || {}).r;
@@ -429,9 +440,11 @@ const REGION_OF = id => (G.PLACES2[id] || {}).r;
 function reach(P, e) {
   const side = mySide(P), to = e.to || [], reg = P.region, here = P.place === e.at;
   const inSide = side && to.includes(side);
-  if (e.order && P.member && P.age >= (SIDE_OF_T[(I().facDef(P.member.fid) || {}).t] === '마' ? 13 : 15) && !P.jail && !P.captivity) {
+  if (e.order && P.member && P.age >= (sideOfFac(I().facDef(P.member.fid)) === '마' ? 13 : 15) && !P.jail && !P.captivity) {
     const sides = [].concat(e.order.side);
     if (side && sides.includes(side) && orderedFac(P, e)) return 'order';
+    if (e.war && e.war.slice(0, 2).includes(P.member.fid)) return 'order'; // 쳐들어오는 쪽이든 막는 쪽이든 그 세력의 사람에게는 명이 내려온다
+    if (HAULERS.includes(P.member.fid) && HAULING.includes(e.id)) return 'order'; // 표국·상단은 짐을 나르라는 일감이 온다
   }
   // 사문의 명이 닿지 않는 사람도 실력이나 이름이 있으면 그 편에서 사람을 보내 부른다(초빙)
   if (e.order && !e.raid && P.age >= 16 && !P.jail && !P.captivity && ((P.realm || 0) >= 3 || (P.fame || 0) >= 300)) {
@@ -452,16 +465,20 @@ function orderedFac(P, e) {
   if (w.includes(fid)) return true;
   if (e.id === 'yeolsa_war' || e.id === 'potala_war' || e.id === 'bingung_war') return fid === 'demon';
   if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha', 'river', 'nokrim'].includes(fid) : f.t === '정'; // 련이 장강의 수로채와 태행산의 녹림에도 사람을 보낸다
+  if (e.order.side === '관') return f.t === '관'; // 칙명은 관에만 내려온다
   if (e.id === 'tianshan_raid') return f.t === '정' && fid !== 'gaibang';
   if (e.id === 'dancheon') return f.t === '정' || f.t === '마' || ['sado', 'heishui', 'tiexue', 'v2_xuelang'].includes(fid);
-  return f.t === (e.order.side === '마' ? '마' : '정') || (Array.isArray(e.order.side) && e.order.side.includes(SIDE_OF_T[f.t]));
+  return f.t === (e.order.side === '마' ? '마' : '정') || (Array.isArray(e.order.side) && e.order.side.includes(sideOfFac(f)));
 }
 const KID_HEAR = ['어른들이 밤늦게 수군거렸다.', '장터 어른들이 모여 웅성거렸다.', '아버지가 저녁상 앞에서 말이 없었다. 바깥소문 때문이었다.'];
 function newsLine(P, e, how) {
   const t = e.hear || e.t;
   if (P.age < 10) return `${KID_HEAR[(strHash(e.id) + P.seed) % KID_HEAR.length]} ${t}`;
   if (how === 'present') return `그 일은 바로 내 눈앞에서 벌어졌다. ${e.t}`;
-  const via = mySide(P) === '사' ? ['부두 술청에서', '하오문 사람에게서', '방의 형님들에게서'] : mySide(P) === '마' ? ['교의 전령에게서', '성화각 어른들에게서', '마을 어귀에서'] : ['객잔에서', '개방 거지에게서', '사형들에게서', '장터에서'];
+  const sd = mySide(P);
+  const via = sd === '사' ? ['부두 술청에서', '하오문 사람에게서', '방의 형님들에게서'] : sd === '마' ? ['교의 전령에게서', '성화각 어른들에게서', '마을 어귀에서']
+    : sd === '관' ? ['관아 저보(邸報)에서', '동료 관원에게서', '역참 파발에게서'] : sd === '새외' ? ['대상(隊商)에게서', '궁의 사자에게서', '국경 장터에서']
+    : P.member ? ['객잔에서', '개방 거지에게서', '사형들에게서', '장터에서'] : ['객잔에서', '개방 거지에게서', '장터에서', '오가는 표사에게서']; // 사형이 없는 사람은 사형에게서 듣지 않는다
   return `${via[(strHash(e.id) + P.seed) % via.length]} 들었다. ${t}`;
 }
 function v2PlayerYear(P, put, closed) {
@@ -502,7 +519,9 @@ function v2PlayerYear(P, put, closed) {
   peerIntro(P, X);
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
   if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
-  if (yongbongYear(P.year) && yongbongOk(P)) P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 });
+  // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
+  if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) i.say(P, '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.', 'world', 8); }
+  else if (yongbongYear(P.year) && yongbongOk(P)) P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 });
   // 올해 남은 일을 달에 놓는다(이미 갈림길이 있었던 달은 피해 다음 달로 미룬다)
   const due = P.v2.queue.filter(q => q.y <= P.year);
   if (due.length && !closed) { const first = Math.min(...due.map(q => q.mo)); for (let m = first; m <= 12; m++) put(m, 'd:v2'); }
@@ -519,6 +538,7 @@ function startSetup(P) {
   if (st.sect && !P.flags.sectAt && !P.member) P.flags.sectAt = { fid: st.sect, age: 10, sure: true, rank: 0 };
   i.say(P, st.d, 'world');
 }
+const warOn = X => (X.firedSet.war1 != null || X.firedSet.war1_alt != null) && X.firedSet.luoyang_truce == null && X.firedSet.truce_alt == null && (X.firedSet.war2 == null);
 const yongbongYear = y => y >= 1490 && (y - 1490) % 3 === 0 && y <= 1604;
 function yongbongOk(P) {
   if (P.age < 15 || P.age > 30 || P.jail || P.captivity || (P.hurt || 0) >= 2) return false;
@@ -543,9 +563,39 @@ function* v2Slot(P, mo) {
   else if (q.k === 'yongbong') yield* yongbong(P, mo);
   P.v2.scenes++;
 }
+const HAULING = ['war1', 'sado_war'];
+const HAUL = {
+  war1: ['무림맹이 서쪽 전선으로 갈 군량을 맡겼다. 수레 서른 대를 끌고 관중으로 올라갔다.', '맹의 군량을 싣고 위수를 따라 올라갔다. 길가에 버려진 마을이 늘어 갔다.'],
+  sado_war: ['장강 전선으로 갈 화살과 약재를 맡았다. 배 대신 뭍길로 돌아가라는 당부가 붙었다.', '무창 쪽 전선에 쌀을 대는 일이 들어왔다. 삯은 평소의 세 배였다.'],
+};
+// 표국·상단 사람은 칼 대신 짐으로 전쟁을 겪는다. 길에서 습격을 받으면 싸움이 된다
+function* haulScene(P, e, mo) {
+  const i = I(), f = i.facDef(P.member.fid), l = HAUL[e.id] || HAUL.war1;
+  i.say(P, `${f.n}에 일감이 들어왔다. ${l[(P.seed + P.year) % l.length]}`, 'big', mo);
+  P.v2.haul = (P.v2.haul || 0) + 1; i.addFame(P, 30);
+  if (P.age < 15 || P.R() >= 0.4) { i.say(P, '짐은 무사히 닿았다. 돌아오는 길에 빈 수레가 유난히 가벼웠다.', 'muted', mo); return; }
+  const foe = e.id === 'sado_war' ? '사도련' : '천마신교';
+  const n = i.makeNpc(P, `${foe}의 습격대 우두머리`, [0, 1]);
+  const ch = P.auto ? (P.realm >= 2 && (P.hurt || 0) < 2 ? 0 : 1) : yield { ask: '수레가 습격당했다', text: `산길에서 ${foe}의 무리가 수레를 덮쳤다. 표사들이 내 얼굴만 본다.`, month: mo, who: n, options: [['수레를 지킨다', '우두머리를 친다'], ['짐을 버리고 사람을 살린다', '삯은 못 받는다']] };
+  if (ch === 0) { const r = yield* i.fight(P, n, { lethal: true }); if (!P.alive) return; i.say(P, r && r.win ? '우두머리가 쓰러지자 나머지가 흩어졌다. 수레는 한 대도 잃지 않았다.' : '수레 절반을 빼앗겼다. 남은 짐만 끌고 전선에 닿았다.', r && r.win ? 'good' : 'ng', mo); if (r && r.win) i.addFame(P, 40); }
+  else i.say(P, '짐을 버리고 사람만 데리고 빠져나왔다. 표사 하나가 고개를 숙여 고맙다고 했다.', 'muted', mo);
+}
+// 사건마다 싸움터. ver 1 전쟁 사슬은 장강 언저리에서 전선을 고르므로, 1490년 세계의 전쟁터로 바꿔 놓는다
+const FRONT = {
+  yeolsa_war: ['옥문관 밖 모래 언덕', '하서회랑 서쪽 끝 오아시스'], potala_war: ['청해 고원의 고갯길', '포달랍궁 아래 계곡'], bingung_war: ['북해 빙원 가장자리', '초원 북쪽 얼어붙은 강가'],
+  war1: ['감숙 난주 성 밖', '하서회랑 무위 들판'], kunlun_fall: ['곤륜산 어귀'], tongguan_fall: ['동관 앞 들판', '위수 나루'], sword_god: ['동관 앞 들판'], counter_1526: ['동관 서쪽 고개', '위수 나루'], tongguan_lost: ['동관 앞 들판'],
+  sado_war: ['무한 남쪽 고개', '장강 무창 나루', '악양 갈대밭'], yangtze_front: ['장강 무창 나루', '악양 갈대밭'], dancheon: ['단천협'], tianshan_raid: ['천산 아래 골짜기'], court_intervenes: ['청해 서녕 성 밖', '감숙 난주 성 밖'], war2: ['낙양 성 밖', '숭산 아래 들판'],
+};
+function warFront(P, e) {
+  if (!P.chain || P.chain.id !== 'war') return;
+  P.chain.v.sworn = 1;
+  const l = FRONT[e.id]; if (!l) return;
+  P.chain.v.front = P.chain.v.where = l[(P.seed + P.year) % l.length];
+}
 function* orderScene(P, e, mo) {
   const i = I(), f = P.member && i.facDef(P.member.fid);
   if (!e || !P.alive) return;
+  if (f && HAULERS.includes(f.id)) { if (HAULING.includes(e.id)) yield* haulScene(P, e, mo); return; }
   const txt = e.order.txt;
   i.say(P, `${f ? f.n + '에서 명이 내려왔다. ' : ''}${txt}`, 'big', mo);
   if (P.chain) { i.say(P, '이미 싸움터에 나와 있었다. 명은 그대로 이어졌다.', 'muted', mo); return; }
@@ -553,8 +603,8 @@ function* orderScene(P, e, mo) {
   if (!frontOk(P, e)) { supportScene(P, e, mo); return; }
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1 && (P.hurt || 0) < 2) {
-    const foe = e.war ? (i.facDef(e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[0]) || {}).n : null;
-    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}));
+    const foe = e.foe || (e.war ? (i.facDef(e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[0]) || {}).n : null);
+    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   } else i.say(P, '아직 칼을 제대로 쥘 줄 몰라 본산을 지키는 자리에 남았다.', 'muted', mo);
 }
@@ -564,6 +614,7 @@ const WAR_START = { war1: 1520, kunlun_fall: 1520, tongguan_fall: 1520, sword_go
 function frontOk(P, e) {
   const m = P.member, f = m && I().facDef(m.fid), t = f ? f.t : ({ 마: '마', 사: '사' }[(W.STARTS[P.v2.start] || {}).side] || '정');
   if (t === '마') return true;
+  if (t === '관') return P.age >= 18; // 관은 나이가 아니라 직책으로 간다. 열여덟이면 군적에 오른다
   if (P.age < 15) return false;
   const late = (e && e.order && e.order.front) || (e && WAR_START[e.id] != null && P.year - WAR_START[e.id] >= 3);
   if (t === '사' || t === '중' || !f) return P.age >= 20 || late;
@@ -599,7 +650,7 @@ function* inviteScene(P, e, mo) {
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && (P.hurt || 0) < 2) {
     const foe = e.war ? (i.facDef(side === '마' ? (e.war[0] === 'demon' ? e.war[1] : e.war[0]) : (e.war[0] === 'demon' || e.war[0] === 'sado' ? e.war[0] : e.war[1])) || {}).n : null;
-    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}));
+    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   }
 }
@@ -781,15 +832,23 @@ const ASK_MONTHS = new Set(W.SEASON_MONTH);
 function quietAnswer(P, v) {
   const k = String(v.ask), opts = v.options || [];
   const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ? (o.t || o.n || '') : o);
-  if (/^이번 달 할 일/.test(k) && (!ASK_MONTHS.has(P.month) || opts.length <= 2)) return 99; // 할 만한 일이 하나뿐인 달(그 일 / 일과)은 묻지 않고 일과대로 둔다
+  if (/^이번 달 할 일/.test(k) && (!ASK_MONTHS.has(P.month) || opts.length <= 2)) { const r = opts.findIndex(o => /하던 대로|일과/.test(label(o))); return r >= 0 ? r : opts.length - 1; } // 고른 줄에 '99'가 찍히지 않게 '하던 대로'를 고른다. 할 만한 일이 하나뿐인 달(그 일 / 일과)은 묻지 않고 일과대로 둔다
   if (k === '소문') {
     const skip = opts.findIndex(o => /흘려듣|지나친|그만둔/.test(label(o)));
     if (skip < 0) return null;
     if (P.v2.rumorY != null && P.year - P.v2.rumorY < 2) return skip;
     P.v2.rumorY = P.year;
   }
+  // 교의 아이는 열다섯에 교를 나갈 길이 없다. 성인식은 묻지 않고 교에 남는다(배교자는 쫓긴다)
+  if (k === '성인식' && P.member && P.member.fid === 'demon') { const r = opts.findIndex(o => /에 남아 수련한다/.test(label(o))); if (r >= 0) return r; }
   return null;
 }
+// 자동 진행(게이트, 화면의 '자동')은 phase 1의 뜻대로 대개 사문에 남는다. 사람이 고를 때는 그대로 다 고를 수 있다
+const oAuto = LIFE.autoPick;
+LIFE.autoPick = function (P, opts, R) {
+  if (P && P.v2 && Array.isArray(opts)) { const r = opts.findIndex(o => /에 남아 수련한다$/.test(String(Array.isArray(o) ? o[0] : o))); if (r >= 0 && (R || Math.random)() < 0.85) return r; }
+  return oAuto.apply(this, arguments);
+};
 // 갈림길이 있었던 달을 적는다(큰 사건 장면을 다른 갈림길과 같은 달에 두지 않으려고)
 const oRun = LIFE.run;
 LIFE.run = function* (P) {
