@@ -888,7 +888,7 @@ function foeFac(role, opts) {
 }
 function facTop(f) { if (!f) return 5; if (f.lad === 'demon' && (f.prestige || 1) >= 3) return 7; /* 천마신교·광명성교는 대문파 몇을 합친 세력이다. 교주는 현경(2026-12-09) */ if (f.cat === '연합' || f.lad === 'league' || f.id === 'demon' || (f.prestige || 1) >= 3) return 6; return (f.prestige || 1) >= 2 ? 5 : 4; }
 function foeCap(P, role, opts, realm) {
-  if (opts.legendary || realm < 4) return null;
+  if (opts.legendary || realm < 4 || PEER_ROLE.test(role || '')) return null; // 맞수에는 세력의 끝이 없다
   const f = foeFac(role, opts), top = facTop(f);
   if (HUNT_ROLE.test(role || '')) return P.realm >= top ? top : top - 1;
   if (P.realm < 6 || realm < 6) return null;
@@ -907,7 +907,7 @@ function makeNpc(P, role, d, opts = {}) {
   // 현경은 당대에 0~3명(각 세력의 최강자)이라 길에서 만나는 상대가 되지 않는다. 역할 폭이 없는 상대는 초절정까지다
   // 역할 폭이 없는 상대는 절정까지다. 초절정 이상은 이름(장로·장문인·고수·마두 등)이 말해 주는 사람만 나온다(2026-12-03)
   const nat = opts.band ? null : facBand(P, role, opts) || roleBand(role);
-  const band = opts.band || nat || [0, 4];
+  const band = opts.band || nat || (PEER_ROLE.test(role || '') ? [0, 7] : [0, 4]); // 맞수·도전자는 위 끝이 없다(2026-12-09 사용자)
   // 2026-12-09 사용자: 상대의 경지는 내 경지가 아니라 그 사람의 세력과 자리가 정한다. 명문의 제자는 평범한 무가의 자제보다 세고, 대문파 장로끼리는 비슷하되
   // 소림·무당 같은 천하 대종(위상 3)이 조금 위다. 동네 무관에서 일류면 관주다. 자리 폭이 있는 사람은 그 폭 안에서 뽑고(아래가 많고 위가 적다),
   // 맞수·도전자처럼 나를 보고 나서는 사람과 자리 폭이 없는 사람만 예전처럼 내 경지 언저리에서 뽑는다
@@ -4802,7 +4802,7 @@ const GAP_TAUGHT = ['{who}가 소매만 털어 내 칼을 받아 냈다. 겨룬 
 function realmCap(P, n) {
   if (!n || n.legend) return 8;
   // 자리가 경지를 따라간다: 화경·현경에 이른 사람은 그 자리(seatLv)에 앉는다. 자리 없이 그 경지인 사람은 없다
-  const b = roleBand(n.role); let c = Math.max(b && b[1] >= 6 ? b[1] : 5, n.seatLv || 0);
+  const b = roleBand(n.role); let c = Math.max(b && b[1] >= 6 ? b[1] : 5, n.seatLv || 0, ((n.rels || []).includes('맞수') || PEER_ROLE.test(n.role || '')) ? 7 : 0); // 맞수는 자리 없이도 천하제일을 다툴 수 있다(2026-12-09 사용자)
   const lim = topSeats(P), alive = r => (P.realm >= r ? 1 : 0) + (P.bonds || []).filter(x => x !== n && x.alive && x.realm >= r).length;
   if (c >= 7 && alive(7) >= lim[7] && !(n.seatLv >= 7)) c = 6;
   return Math.min(c, 7);
@@ -6267,7 +6267,9 @@ function npcLife(P, n) {
   }
   // 경지: 젊고 재능 있을수록 오른다. 화경은 드물고 현경은 없다
   const trains = n.martial === true || (n.martial == null && n.realm > 0) || n.rels.includes('제자');
-  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(5, realmCap(P, n)) && P.R() < (0.015 + 0.05 * n.tal) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : 0.12) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1) * (n.age >= 45 ? 0.3 : n.age >= 35 ? 0.55 : 1)) { n.realm++; n.shown = Math.max(n.shown || 0, n.realm); n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
+  // 맞수는 스스로 닦아 오른다. 위 끝은 자리의 천장(realmCap)뿐이고, 내 경지를 따라 끌어올리지 않는다(2026-12-09 사용자: 맞수의 제한은 없어도 되는데 억지 끌어올리기는 안 된다)
+  const rival = n.rels.includes('맞수');
+  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(rival ? 7 : 5, realmCap(P, n)) && P.R() < (0.015 + 0.05 * (n.tal ?? 0.6)) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : n.realm < 6 ? 0.12 : 0.03) * (rival ? 1.5 : 1) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1) * (n.age >= 45 ? 0.3 : n.age >= 35 ? 0.55 : 1)) { if (rival) n.roseY = P.year; n.realm++; n.shown = Math.max(n.shown || 0, n.realm); n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
   // 자리
   const tl = trains && !(nf && ['sect', 'clan'].includes(nf.lad) && n.rels.some(r => SIB.includes(r))) && !/대사|스님|선사|도사|진인|교두|장로|장문|가주|방주|문주/.test(n.role || '') && (/두목|흑도|왈패|건달|산적|도적|녹림|수적|자객|살수|마두|장물|사파/.test(n.role || '') ? DARK_TITLES : TITLES)[Math.min(5, n.realm)]; /* 흑도 사람은 세가 무사장이 아니라 흑도의 자리로 오른다(2026-12-08 QA: 흑도 두목 장세명이 '세가의 무사장'). 문파의 교두·스님은 표국 표두로 옮겨 가지 않는다(2026-12-08 UI QA: 숭산파 교두 각각 대사가 표두가 됨) */
   // 이름은 해마다 조금씩 쌓인다(경지가 높을수록 빨리). 홀로 일어서는 자리(관주·국주·채주·장문인)는 이름이 쌓여야 오른다(W4)
@@ -6696,7 +6698,7 @@ function* hookEvent(P, h, mo) {
   if (LIFE.D && (h.k === '앙금' || h.k === '연')) { yield* LIFE.D.seedReturn(P, h, mo); return; }
   if (h.k === '설욕적') {
     if ((n.rels || []).some(r => ['수하', '벗', '의형제', '배우자', '제자', '정인'].includes(r))) return; // 그사이 충성을 맹세한 수하는 설욕하러 오지 않는다(2026-12-04 UI QA)
-    const r0 = n.realm; n.realm = Math.min(7, n.realm + 1); n.g = COMMON_GRADE[n.realm]; n.shown = n.realm; capRealm(P, n);
+    const r0 = n.realm; if (P.year - (n.spared || n.met || P.year) >= 3 && (n.age || 30) < 55 && P.R() < 0.25 + 0.4 * (n.tal ?? 0.5)) { n.realm = Math.min(7, n.realm + 1); n.g = COMMON_GRADE[n.realm]; n.shown = n.realm; capRealm(P, n); } // 설욕하러 온 자는 세월과 재능만큼만 올랐다(억지로 나를 따라오지 않는다)
     const ss = n.realm > r0 ? ['살려 보낸 그때와 기척이 다르다. 그사이 한 고비를 넘은 것 같다.', '그때보다 한 경지 위다. 이번에는 목숨을 걸고 왔다.'] : ['그때보다 눈빛이 독해졌다. 이번에는 목숨을 걸고 온 것 같다.', '이번에는 목숨을 걸고 왔다. 살려 보낸 값을 받으러 온 것이다.'];
     say(P, `${ago}년 전 살려 보낸 ${J(n.name, '이가')} 다시 나타났다. 그사이 무언가를 얻은 눈빛이다.`, 'big', mo);
     meet(P, n, '원수');
@@ -8716,7 +8718,7 @@ function paceUp(P) {
   }
 }
 LIFE.paceUp = paceUp;
-LIFE._in = { woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq, sungTxt };
+LIFE._in = { npcLife, woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq, sungTxt };
 Object.assign(LIFE._in, { foundForce, commandOf, warRun, isDemonArt, qn, byRole, wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, guessP, engOpt, engSense, planSlots, enlApt });
 // ---------- 자동 진행의 성향(2026-12-09 사용자: 완전 무작위 말고 과감하게·안전하게 등 다섯 가지 + 몇 해) ----------
 // 선택지 글(과 귀띔)의 낱말로 성향에 맞는 쪽에 무게를 싣는다. 무게만 기울일 뿐 운의 여지는 남긴다
