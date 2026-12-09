@@ -533,8 +533,8 @@ function muhak(P) {
 // 세력 무공 고르기: 등급 상한 안에서 역할 우선(심법 → 공격 → 경신 → 방어)
 function factionArt(P, fid, maxG, prefer) {
   // 신공·절세 가운데 독문·비전은 진산 절학이다. 그 세력의 장문인·후계자만 받는다(2026-12-03 사용자 지적: 자하신공을 아무 제자에게)
-  const heirOk = isHead(P) || (LIFE.T && LIFE.T.isHeir && LIFE.T.isHeir(P) && P.member && P.member.fid === fid);
-  const pool = (LIFE.ARTS_BY_F[fid] || []).filter(a => gIdx(a.g) <= maxG && !P.arts.some(b => b.def.n === a.n) && (!a.req || !a.req.realm || REALMS.indexOf(a.req.realm) <= P.realm) && (heirOk || gIdx(a.g) < 4 || !(a.tg || []).some(t => t === '독문' || t === '비전')));
+  const seat = a => (P.member && P.member.fid === fid && LIFE.T && LIFE.T.artSeat) ? LIFE.T.artSeat(P, facDef(fid), a) : P.flags.leader === fid || gIdx(a.g) < 4; /* 2026-12-09: 무공마다 받을 자리(talent.js T.artSeat) */
+  const pool = (LIFE.ARTS_BY_F[fid] || []).filter(a => gIdx(a.g) <= maxG && !P.arts.some(b => b.def.n === a.n) && (!a.req || !a.req.realm || REALMS.indexOf(a.req.realm) <= P.realm) && seat(a) /* 절세·신공은 문파의 대표 절기다. 독문 꼬리표가 없어도 자격 없는 사람에게 주지 않는다(2026-12-09) */);
   if (!pool.length) return null;
   const roles = prefer ? [prefer] : [!heartArt(P) && '심법', !mainArt(P) && '공격', !byRole(P, '경신') && '경신', !byRole(P, '방어') && '방어', '공격', '심법'].filter(Boolean);
   for (const r of roles) {
@@ -3377,7 +3377,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^count:(.+)$/))) { P.deeds[m[1]] = (P.deeds[m[1]] || 0) + 1; if (m[1] === '술' && LIFE.V) LIFE.V.latent(P, ['drink'], true); if (m[1] === '파문 위기') ruleBreak(P, '문규'); if (m[1] === '술') ruleBreak(P, '음주'); }
     else if ((m = e.match(/^rep([+-])(\d+)$/))) { const v = (m[1] === '-' ? -1 : 1) * +m[2]; const fid = (npc && (npc.fid || facIdByName(P, npc.org))) || (P.member && P.member.fid); repAdd(P, fid, v); if (P.member && fid === P.member.fid) P.merit += v / 2; }
     else if ((m = e.match(/^epithet:(.+)$/))) makeEpithet(P, m[1]);
-    else if ((m = e.match(/^found:(.+)$/)) && !P.force) { const kind = m[1] === 'auto' ? (P.align <= -20 ? (P.flags.expelled || P.realm >= 3 ? '방회' : '산채') : '문파') : m[1]; const nm = forceName(P, kind); foundForce(P, kind, P.epithet ? nm[2] : nm[1]); }
+    else if ((m = e.match(/^found:(.+)$/)) && !P.force) { const kind = m[1] === 'auto' ? (P.align <= -20 ? (P.flags.expelled || P.realm >= 3 ? '방회' : '산채') : '문파') : m[1]; const nm = forceName(P, kind); if (!P.member || (yield* leaveGate(P, `${J(kind, '을를')} 세우러 산문을 나가겠다고`))) foundForce(P, kind, P.epithet ? nm[2] : nm[1]); }
     else if ((m = e.match(/^men([+-])(\d+)$/))) { if (m[1] === '+') gainMen(P, +m[2], '사람들 가운데'); else loseMen(P, +m[2]); }
     else if (e === 'biz+1') { P.biz = (P.biz || 0) + 1; say(P, '가진 것이 하나 늘었다.', 'ok'); }
     else if (e === 'biz-1') { if (P.biz) { P.biz--; say(P, P.biz ? `가게 하나를 잃었다. 남은 것이 ${P.biz}곳이다.` : '가게를 잃었다.', 'ng'); } } // 생업의 저점: 불이 나거나 빚에 넘어가거나
@@ -5069,6 +5069,56 @@ function forceName(P, kind) {
   const suf = pk(P, FORCE_KINDS[kind]);
   return [base + suf, pk(P, sylA) + pk(P, sylB) + suf, (P.epithet ? P.epithet.slice(0, 2) : pk(P, sylA) + pk(P, sylB)) + suf];
 }
+// 사문의 무공을 지닌 채 나가는 일(2026-12-09 사용자: 독문·가전·주요 무공을 지니고 하산한다면 곱게 보내 주지 않는다. 안 된다가 기본이고, 쥐어패고 나가거나 탈주뿐)
+// 상승 이상이거나 독문·비전 꼬리표가 붙은 그 문파 무공을 지녔으면 막힌다. 속가제자·객경·고용은 처음부터 그런 무공을 받지 않았으니 그냥 나간다
+function sectArtsHeld(P) {
+  const m = P.member; if (!m || ['속가', '객경', '고용'].includes(m.kind) || m.disc === '속가제자') return [];
+  const f = facDef(m.fid); if (!f || !['sect', 'clan', 'demon'].includes(f.lad)) return [];
+  return P.arts.filter(a => a.def.f === m.fid && (gIdx(a.def.g) >= 3 || (a.def.tg || []).some(t => t === '독문' || t === '비전')));
+}
+function turnApostate(P, old, why) {
+  P.flags.apostate = { fid: old.id, y: P.year }; repAdd(P, old.id, -60); if (LIFE.TI) LIFE.TI.fallout(P, 'apostate', old.id);
+  say(P, `${J(old.n, '을를')} 등졌다. ${old.n}에서는 이제 나를 배신자라 부른다. ${why}`, 'big'); P.events.push(`${P.age}세에 ${J(old.n, '을를')} 등졌다`);
+  const hunter = makeNpc(P, `${old.n}의 추격자`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); hunter.org = old.n; hunter.fid = old.id;
+  addHook(P, { k: '사문의 추격', n: hunter, due: P.year + 1 + Math.floor(P.R() * 2), why: `${J(old.n, '을를')} 등진 일`, u: { fid: old.id } });
+  P.member = null; P.flags.ronin = true;
+}
+// true면 사문을 나왔다(세력을 세울 수 있다). false면 남았다
+function* leaveGate(P, what) {
+  const held = sectArtsHeld(P); if (!P.member) return true;
+  const f = facDef(P.member.fid);
+  if (!held.length) return true;
+  const head = (P.world && P.world.F && P.world.F[f.id] && P.world.F[f.id].leader) || null, headName = head && head.name ? head.name : `${f.n}의 장문인`;
+  const names = held.slice(0, 2).map(a => `「${a.def.n}」`).join('·');
+  const text = `${what} 하겠다고 아뢰었다. ${J(headName, '은는')} 한참 말이 없다가 고개를 저었다. "${names}${J(held[0].def.n, '을를').slice(-1)} 몸에 담고 나가겠다는 말이냐. 문파의 무공은 문파 밖으로 나가지 않는다." 집법당 문이 열려 있었다.`;
+  const strong = P.realm >= 6 || (head && head.realm != null && P.realm > head.realm);
+  const opts = [['뜻을 접고 남는다', '사문에 남는다'], ['무공을 스스로 거두고 나간다', `${names}를 버린다. 단전이 상하고 경지가 내려앉는다`],
+    ['밤에 몰래 산문을 넘는다', '탈주다. 배신자가 되고 추격자가 온다'], ['막아서는 장로들을 꺾고 나간다', strong ? '내 손이 장로들보다 무겁다. 그래도 배신자가 된다' : '집법 장로들과 싸운다. 지면 무공을 빼앗긴다']];
+  const ch = P.auto ? 0 : yield { ask: '사문을 나가려면', text, options: opts };
+  say(P, text, 'act', P.month); say(P, `▸ ${opts[ch][0]}`, 'pick');
+  if (ch === 0) { say(P, '뜻을 접었다. 장문인이 돌아서며 "잘 생각했다"고만 했다.', 'muted', P.month); return false; }
+  if (ch === 1) {
+    for (const a of held) P.arts.splice(P.arts.indexOf(a), 1);
+    P.realm = Math.max(0, P.realm - 1); P.stage = 0; P.qi = Math.floor((P.qi || 0) * 0.5); hurtMe(P, 2, { kind: '내상', why: '사문의 무공을 스스로 거두다' });
+    say(P, `집법당 앞에서 ${names}의 구결을 거꾸로 돌려 기운을 흩었다. 피를 한 사발 토했다. 장로들이 말없이 길을 비켰다. 사문의 무공 없이 산문을 나섰다.`, 'big', P.month);
+    repAdd(P, f.id, -10); P.member = null; P.flags.ronin = true; addAch(P, '자폐무공'); P.events.push(`${P.age}세에 사문의 무공을 거두고 ${J(f.n, '을를')} 나왔다`);
+    return true;
+  }
+  if (ch === 2) {
+    say(P, `달 없는 밤에 ${names}의 구결만 품고 담을 넘었다. 산문 아래 돌계단을 다 내려와서야 숨을 쉬었다.`, 'big', P.month);
+    turnApostate(P, f, '사문의 무공을 들고 달아난 자를 그냥 두지 않을 것이다.'); moveTo(P, nearPlace(P, 80));
+    return true;
+  }
+  const el = makeNpc(P, `${f.n}의 집법장로`, [0, 1], { band: [Math.max(3, Math.min(7, (head && head.realm) || P.realm) - 1), Math.min(7, Math.max(4, (head && head.realm) || P.realm))], martial: true }); el.org = f.n; el.fid = f.id;
+  const r = yield* fight(P, el, { title: '산문을 뚫고', lethal: false, noGap: true });
+  if (!P.alive) return false;
+  if (r.win) { say(P, `${J(el.name, '이가')} 무릎을 꿇었다. 뒤에 선 장로들이 칼을 내렸다. 아무도 나를 붙잡지 못했다.`, 'big', P.month); turnApostate(P, f, '장로들을 꺾고 나간 일은 강호에 금세 퍼질 것이다.'); addFame(P, 300); return true; }
+  for (const a of held) P.arts.splice(P.arts.indexOf(a), 1);
+  P.realm = Math.max(0, P.realm - 1); P.stage = 0; P.qi = Math.floor((P.qi || 0) * 0.5); hurtMe(P, 3, { kind: '내상', why: '집법장로에게 무공을 빼앗기다' });
+  say(P, `${J(el.name, '이가')} 내 단전 위를 짚었다. 기운이 흩어졌다. ${names}${J(held[0].def.n, '은는').slice(-1)} 이제 내 몸에 없다. 산문 밖으로 내던져졌다.`, 'ng', P.month);
+  expel(P, '사문의 무공을 들고 나가려다 집법당에 붙잡혀'); return false;
+}
+LIFE.leaveGate = leaveGate; LIFE.sectArtsHeld = sectArtsHeld;
 // 세력을 세운다(행동 '문파를 세운다'와 사건의 found: 효과가 같이 쓴다)
 function foundForce(P, kind, name) {
   const nameless = P.realm < 3 && stageOf(Math.max(P.fame, P.infamy)) < 1;
@@ -5105,6 +5155,7 @@ function* doAction(P, id) {
     const ni = yield { ask: '세력의 이름', input: true, text: `${atText(P)}에 ${J(kind, '을를')} 세운다. 이름을 짓는다.`, options: names.map(n => [n, '']) };
     const name = typeof ni === 'string' && ni.trim() ? ni.trim().slice(0, 12) : names[ni | 0];
     if (typeof ni === 'string' && ni.trim()) addAch(P, '이름을 짓다');
+    if (P.member && !(yield* leaveGate(P, `${J(name, '을를')} 세우러 산문을 나가겠다고`))) return;
     P.wealth -= (id === 'found' ? 1000 : 300) * (P.opts.founder ? 0.5 : 1);
     foundForce(P, kind, name);
     if (form && P.force) { P.force.form = form.form; P.force.model = form.model || null; say(P, `${name}${J(name, '은는').slice(-1)} ${form.model ? facDef(form.model).n + '의 체제를 본떠 ' : G.ORG_FORMS[form.form].n + '의 틀로 '}꾸린다.`, 'act', P.month); }
@@ -6659,7 +6710,8 @@ function recruitOffers(P) {
     const f = facDef(mem.fid);
     out.push({ n: '밤에 몰래 산문을 넘는다', hint: '탈주다. 사문이 쫓을 수 있고, 다시는 돌아가지 못할 수 있다', go: function* () {
       say(P, [`달 없는 밤에 담을 넘었다.`, relPeople(P, ['사형', '사저', '사촌']).length ? '사형제 누구에게도 말하지 않았다.' : '', '산문 아래 돌계단을 다 내려와서야 숨을 쉬었다.'].filter(Boolean).join(' '), 'big', P.month);
-      if (P.R() < 0.5) { expel(P, `날이 밝자 ${f.n}에서 사람이 내려왔다. 탈주한 제자를 둘 수 없다는 말을 전했다.`); }
+      if (sectArtsHeld(P).length) { turnApostate(P, f, '사문의 무공을 지닌 채 달아난 자를 그냥 두지 않을 것이다.'); } /* 2026-12-09: 사문의 주요 무공을 지닌 탈주는 배신이다 */
+      else if (P.R() < 0.5) { expel(P, `날이 밝자 ${f.n}에서 사람이 내려왔다. 탈주한 제자를 둘 수 없다는 말을 전했다.`); }
       else { P.member.disc = '속가제자'; P.flags.ronin = true; repAdd(P, mem.fid, -15); say(P, `석 달 뒤 ${f.n}에서 서신이 왔다. 속가제자로 이름만 남겨 두겠다고 했다. 돌아오라는 말은 없었다.`, 'ng', P.month); }
       P.plan = '강호 유람'; moveTo(P, nearPlace(P, 80));
     } });
