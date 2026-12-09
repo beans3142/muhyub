@@ -666,6 +666,14 @@ function transcendYear(P, cnt) {
   }
 }
 LIFE.realmProgress = P => { const p = realmPractice(P); return { progress: p.progress, stage: STAGES[P.stage], transcending: P.realm === 7 ? transcendState(P) : null }; };
+// 경지의 벽(2026-12-09 사용자: 「전투력이라는 개념 바탕으로 생각했을 때 세부 능력치가 화경이랑 삼류랑 차이가 없다」).
+// 무위 = 경지 기준(BASEV) × 경지 안의 몫(숙련·무학·내공·내실·몸·묘리·경지 밖의 힘). 경지 안의 몫이 곱으로 쌓여
+// 일류 주인공의 가운데값이 같은 경지 무인의 예닐곱 배, 곧 절정 무인과 맞먹었다(한 경지 위를 절반 넘게 이겼다).
+// 그 경지 보통 무인(REF, 경지의 흔한 무공 등급)의 한 배 반까지는 그대로 두고, 넘는 몫은 로그로 눌러 일곱 배에서 멈춘다(여섯 배 → 3.6배, 서른 배 → 6배).
+// 특성·무공은 경지 안에서는 여전히 크게 가르고 한 경지의 일부를 메우지만, 여러 경지를 건너뛰지는 못한다
+const WALL_REF = r => TECH[COMMON_GRADE[Math.max(0, Math.min(8, r))]] * 0.85;
+function realmWall(r, q) { const ref = WALL_REF(r), x = q / ref; return ref * (x <= 1.5 ? x : Math.min(7, 1.5 * (1 + Math.log(x / 1.5)))); }
+LIFE.realmWall = realmWall;
 function wuwei(P, state = 1) {
   const bare = Math.max(3, (branchBase(P, '힘') + branchBase(P, '속도')) / 20);
   if (P.realm === 0 && !P.arts.length) return bare;
@@ -682,8 +690,9 @@ function wuwei(P, state = 1) {
   const hurt = 1; // 부상은 아래 woundMul로 따로 곱한다(경지가 높아도 줄지 않게)
   const ext = clamp(body * (P.realm < 3 ? Math.min(1.1, weapon) : weapon) * hurt * state, 0.3, 2);
   const mh = muhak(P), wm = woundMul(P), my = LIFE.SC ? LIFE.SC.myoriMul(P) : 1, eg = LIFE.EG ? LIFE.EG.mulP(P) : 1;
-  const v = BASEV[P.realm] * st * mh * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * wm * my * eg;
-  if (state === 1) P._ww = { base: BASEV[P.realm], st, mh, ng, nae: Math.pow(nae, KQ[P.realm]), ext: Math.pow(ext, KO[P.realm]), body, wm, my, eg }; // 전투력 내역(engine/power.js) // 경지 밖의 강함: 극한의 외공·깊은 내공·신검합일·신공(engine/edge.js)
+  const q = st * mh * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * my * eg, sq = realmWall(P.realm, q) / q;
+  const v = BASEV[P.realm] * q * sq * wm;
+  if (state === 1) P._ww = { base: BASEV[P.realm], st, mh, ng, nae: Math.pow(nae, KQ[P.realm]), ext: Math.pow(ext, KO[P.realm]), body, wm, my, eg, sq }; // 전투력 내역(engine/power.js) // 경지 밖의 강함: 극한의 외공·깊은 내공·신검합일·신공(engine/edge.js)
   return P.realm === 0 ? Math.max(bare * woundMul(P), v) : v; // 범인은 맨몸 힘이 바닥이다(무공을 막 배운 범인이 0이 되지 않게)
 }
 LIFE.wuwei = wuwei;
@@ -1019,6 +1028,20 @@ function guessOdds(P, n, per) {
   const odds = p > 0.75 ? '이길 만하다' : p > 0.45 ? '팽팽하다' : p > 0.2 ? '어렵다' : '승산이 거의 없다';
   return per.level === 'odd' && (odds === '이길 만하다' || odds === '팽팽하다') ? '방심할 수 없다' : odds;
 }
+// 뒤집기의 몫: 실전 감각·결단·투지. 경지가 위인 상대에게는 한 경지마다 3분의 1로 준다(2026-12-09: 경지 차이와 무관하게 열에 하나 넘게 뒤집혀 삼류가 초절정을 이겼다)
+function reverseP(P, n, res, rsv = 0) {
+  const up = Math.max(0, (n.realm || 0) - P.realm);
+  return Math.min(0.4, (LIFE.T ? LIFE.T.reversal(P) : 0) + 0.03 + P.real / 1000 * 0.08 + (res === '사생결단' ? 0.06 : res === '동귀어진' ? 0.14 : 0) + rsv / 400 + (up ? 0.02 : 0)) * Math.pow(0.33, up);
+}
+// 측정용: 자동 싸움의 바탕 승산과 뒤집기를 합친 이길 몫(부작용 없음). tools/check_fight_realm.js
+LIFE.duelOdds = function (P, n) {
+  const a = wuwei(P) * (1 + clamp((P.real - (n.real ?? 300)) / 1000, -0.25, 0.25));
+  let p = winP(P, a, npcWuwei(n), 1, 1, Math.max(P.realm, n.realm));
+  p = clamp(p * (1 + clamp(statMod(P, '반응') / 200, -0.1, 0.1)), 0, 1);
+  return p + (1 - p) * reverseP(P, n, '평상', 0);
+};
+// 한 수의 판정에 싣는 경지 차이: 내가 위면 더하고 아래면 뺀다(한 경지에 k, 세 경지까지)
+LIFE.gapMod = (P, n, k = 12) => clamp((P.realm - ((n && n.realm) || 0)) * k, -3 * k, 3 * k);
 function winP(P, a, b, mul = 1, tilt = 1, hiRealm) {
   const S = SLOPE[hiRealm != null ? hiRealm : P.realm];
   return 1 / (1 + Math.pow(b / Math.max(0.01, a * mul), S * tilt));
@@ -1128,7 +1151,7 @@ function* fight(P, n, opts = {}) {
   // 뒤집기: 지던 싸움을 실전 감각·결단(사생결단·동귀어진)·투지로 뒤집는다
   let reversal = false;
   if ((stage === '패' || stage === '대패') && !opts.noReverse) {
-    const rv = Math.min(0.4, (LIFE.T ? LIFE.T.reversal(P) : 0) + 0.03 + P.real / 1000 * 0.08 + (res === '사생결단' ? 0.06 : res === '동귀어진' ? 0.14 : 0) + rsv / 400 + (n.realm > P.realm ? 0.02 : 0));
+    const rv = reverseP(P, n, res, rsv);
     if (P.R() < rv) { reversal = true; stage = '신승'; say(P, pk(P, ['패색이 짙던 순간, 상대가 내민 한 수의 빈틈이 보였다. 몸이 먼저 움직였다.', '쓰러지기 직전 버티고 버틴 끝에 상대의 숨이 먼저 흐트러졌다.', '목숨을 내건 한 수가 통했다. 판이 뒤집혔다.']), 'big'); }
   }
   // 장면이 앞서 내놓은 기대(쉬운 상대·앞서던 판·밀리던 판)와 결과가 어긋나면 한 줄로 잇는다(2026-12-09 QA: '칼을 다 뽑을 것도 없어 보였다' 뒤 '간신히 이겼다', '그 반 치가 빈틈이 되었다' 뒤 '크게 졌다')
@@ -1230,6 +1253,7 @@ function* fight(P, n, opts = {}) {
     say(P, `겨루는 사이 손에서 「${secA.def.n}」의 기운이 새어 나왔다. 구경하던 사람 가운데 그것을 알아본 눈이 있었다.`, 'ng');
     if (f0) { P.merit = Math.max(0, (P.merit || 0) - 15); say(P, `${f0.n}의 장로회가 열렸다. 경지도 안 되는 아이에게 구결을 내준 사람이 누구냐는 물음이 나왔다. 구결을 내준 어른은 벌로 석 달 동안 문밖에 나오지 못했다. 나를 후계로 미는 이들의 목소리가 한동안 작아졌다.`, 'ng'); }
   }
+  if (LIFE.fightSpy) LIFE.fightSpy(P, n, opts, stage, p, reversal); // 점검 도구가 경지 차이별 승패를 센다
   return { stage, win, draw: stage === '무승부', outcome: stage === '대승' ? '대성공' : win ? '성공' : stage === '대패' ? '대실패' : stage === '무승부' ? '실패' : '실패', per, res };
 }
 // ---------- 부상(12단계 보강): 외상·내상·병, 낫는 기간(달), 싸우는 힘 감소, 큰 패배의 후유증 ----------
@@ -4809,6 +4833,7 @@ function myMen(P) { return (P.men || 0) + unitSize(P) + (P.force ? P.force.men :
 LIFE.myMen = myMen; LIFE.unitSize = unitSize;
 // 무리의 힘 = 평균 무위 × 머릿수^0.6 + 우두머리 무위
 function groupPow(avgRealm, men, leaderWw) { const avg = BASEV[clamp(Math.round(avgRealm), 0, 8)] * STAGE_K[1] * 0.6; return avg * Math.pow(Math.max(1, men), 0.6) + leaderWw; }
+LIFE.groupOdds = (P, mine, theirs, foeRealm, lead) => winP(P, groupPow(P.realm, mine, wuwei(P)), groupPow(foeRealm, theirs, npcWuwei(lead)), 1, 1, Math.max(P.realm, foeRealm)); // 측정용
 const GROUP_CORE = {
   power: (P, mine, theirs, myAvg, enemy) => winP(P, groupPow(myAvg, mine, wuwei(P)), groupPow(enemy.avg, theirs, npcWuwei(enemy.leader)) * (LIFE.AF ? LIFE.AF.groupFoeMul(P, theirs) : 1), P._warMul || 1, 1, Math.max(P.realm, enemy.leader.realm)), // _warMul: 전쟁 연계의 사기·기세(engine/war.js chainMul)
   finish(P, enemy, win, theirs) {

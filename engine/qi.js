@@ -317,6 +317,7 @@ QC.resolve = function (P, n, mv, ans, bout) {
     bonus += (bout.fsta < 30 ? 6 : 0) + (bout.foeArm ? 8 : 0) - (bout.myArm ? 6 : 0);
     if (bout.burst > 0) { bout.burst--; bonus += 10; } // 단기결전: 쏟아부은 내력이 처음 두 합을 민다
   }
+  if (LIFE.gapMod) bonus += LIFE.gapMod(P, n, 6); // 경지 차이: 한 경지 위의 수는 받기 어렵고, 아래의 수는 쉽다(기의 단계 차이(dcG)와 따로)
   bonus += (P.real || 0) / 60 + 6; // 받아칠 길을 고른 것 자체가 반은 읽은 것이다(무작위로 골라도 기세가 버티기와 비슷하게)
   if (LIFE.BS) bonus += LIFE.BS.ansMod(P, mv, ans); // 그 수에 쓰이는 세부 능력치(악력·균형감·동체시력…)
   const r = i.check(P, ans.st, ans.dc, bonus);

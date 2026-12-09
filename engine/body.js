@@ -272,13 +272,19 @@ BD.year = function (P, cnt, focus) {
 };
 
 // ---------- 화면 ----------
+// 경지의 몸(2026-12-09 사용자: 「세부 능력치가 화경이랑 삼류랑 차이가 없다」): 위의 값은 같은 경지 안에서의 몸(판정에 쓰는 바탕)이다.
+// 화면에는 경지가 몸에 더하는 배율을 곱해 보인다. 스탯 칸(P.st)과 같은 경지 배율(MULT)을 쓴다: 삼류 1 · 이류 1.5 · 일류 2 · 절정 3 · 초절정 5 · 화경 8 · 현경 15.
+// 힘·속도·맷집·기술은 그대로, 기(氣)는 이미 내공을 따라 오르므로 제곱근만, 지능·마음은 경지를 따르지 않는다(깨달음이 가른다)
+const RM_G = { 힘: 1, 속도: 1, 맷집: 1, 기술: 1, 기: 0.5 };
+BD.realmMul = (P, k) => { const e = RM_G[BYK[k] ? BYK[k][1] : '']; return e ? Math.pow((LIFE.MULT || [])[P.realm] || 1, e) : 1; };
+BD.shown = (P, k) => BD.v(P, k) * BD.realmMul(P, k);
 BD.view = function (P) {
   const v = BD.all(P), part = P._bdC.part;
-  return BD.GROUPS.map(g => ({ g, rows: DEF.filter(d => d[1] === g).map(([k, , , use]) => { const p = part[k]; return { k, v: Math.round(v[k]), b: Math.round(p.b), t: Math.round(p.t * 10) / 10, l: Math.round(p.l), s: Math.round(p.s), why: p.why, use }; }) }));
+  return BD.GROUPS.map(g => ({ g, rows: DEF.filter(d => d[1] === g).map(([k, , , use]) => { const p = part[k], rm = BD.realmMul(P, k); return { k, v: Math.round(v[k] * rm), raw: Math.round(v[k]), rm, b: Math.round(p.b), t: Math.round(p.t * 10) / 10, l: Math.round(p.l), s: Math.round(p.s), why: p.why, use }; }) }));
 };
 BD.html = function (P) {
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const sg = x => (x > 0 ? '+' : '') + x;
-  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc(`${r.use}\n바탕 ${r.b} · 단련 ${sg(r.t)} · 연결 ${sg(r.l)}${r.s ? ` · 몸 상태 ${sg(r.s)}` : ''}${r.why.length ? `\n${r.why.join(', ')}` : ''}`)}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${r.v}</b><small>${r.t >= 0.5 ? `단련 ${sg(Math.round(r.t))}` : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
+  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태${P.realm >= 2 ? `, 경지 ${LIFE.MULT[P.realm]}배` : ''}</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc(`${r.use}\n${r.rm > 1 ? `경지 안의 몸 ${r.raw} × 경지 ${+r.rm.toFixed(1)}배 — ` : ''}바탕 ${r.b} · 단련 ${sg(r.t)} · 연결 ${sg(r.l)}${r.s ? ` · 몸 상태 ${sg(r.s)}` : ''}${r.why.length ? `\n${r.why.join(', ')}` : ''}`)}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${r.v}</b><small>${r.t >= 0.5 ? `단련 ${sg(Math.round(r.t))}` : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);
