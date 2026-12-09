@@ -20,6 +20,9 @@ const TOOL = {
 };
 const toolOfK = k => TOOL[Object.keys(TOOL).find(x => String(k || '').includes(x))] || ['권', '권풍', '권강', '주먹'];
 QC.tool = toolOfK;
+// 싸움 글의 병기 낱말(2026-12-09 사용자: 소림 제자인데 「칼」만 나온다). 내 것은 주무공의 갈래, 상대 것은 foeTool
+QC.myW = P => { const m = I().mainArt(P); return m ? toolOfK(m.def.k)[3] : '주먹'; };
+QC.foeW = (P, n) => (n && n.beast) ? '발톱' : toolOfK(foeTool(P, n))[3];
 // 경지가 허락하는 단계
 const realmLv = r => r >= 6 ? 6 : r >= 5 ? 5 : r >= 4 ? 3 : r >= 3 ? 1 : 0;
 // 내 발현 단계: 경지 × 주무공 등급(상승 미만이면 2에서 멈춘다)
@@ -36,6 +39,9 @@ QC.LV_N = LV_N;
 function foeTool(P, n) {
   if (n.qtool) return n.qtool;
   const r = n.role || '';
+  // 소속이 있으면 그 문파가 주로 쓰는 병기(소림은 권·봉, 화산은 검). 2026-12-09 사용자: 소림인데 다 칼이라는 것도 어색하다
+  { const f = n.fid && I().facDef ? I().facDef(n.fid) : null, k = f && f.style && f.style.kinds;
+    if (k) { const ws = Object.keys(k).filter(w => TOOL[w] && k[w] > 0); if (ws.length) { let x = ([...String(n.name || '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000) / 1000; /* 이름으로 정한다(난수를 쓰지 않는다) */ for (const w of ws.sort((a, b) => k[b] - k[a])) { x -= k[w] / ws.reduce((t, v) => t + k[v], 0); if (x < 0) return n.qtool = w; } return n.qtool = ws[0]; } } }
   return n.qtool = /권|소림|승|개방|거지/.test(r) ? '권' : /장|무당|아미/.test(r) ? '장' : /창|군|장수/.test(r) ? '창' : /도|산적|녹림|수적|흑도/.test(r) ? '도' : I().pk(P, ['검', '검', '도', '장', '권']);
 }
 
@@ -101,7 +107,7 @@ QC.bout = function (P, n, opts) {
   return b;
 };
 const BREATH = v => v > 70 ? '고르다' : v > 40 ? '거칠어졌다' : v > 15 ? '턱에 찼다' : '바닥났다';
-QC.status = b => b ? `<div class="sense">내 숨 ${BREATH(b.sta)} · 내력 ${Math.max(0, Math.round(b.qi / 10))}할 남짓${b.myArm ? ' · 오른팔이 저리다' : ''} — 상대의 숨 ${BREATH(b.fsta)}${b.foeArm ? ' · 상대는 한 팔을 늘어뜨렸다' : ''}</div>` : '';
+QC.status = b => b ? `<div class="sense">내 숨 ${BREATH(b.sta)} · 내력 ${b.qi > 80 ? '넉넉하다' : b.qi > 50 ? '절반 넘게 남았다' : b.qi > 20 ? '바닥이 보인다' : '거의 말랐다'}${b.myArm ? ' · 오른팔이 저리다' : ''} — 상대의 숨 ${BREATH(b.fsta)}${b.foeArm ? ' · 상대는 한 팔을 늘어뜨렸다' : ''}</div>` : '';
 // 합이 넘어갈 때: 숨의 차이가 기세로 넘어가고, 바닥난 쪽을 한 번 알린다
 QC.tick = function (P, n, b) {
   if (!b) return 0;
@@ -201,7 +207,7 @@ QC.answers = function (P, n, mv, bout) {
       return A;
     case '몰아침':
       add('물러서며 흘려 낸다', '버티기만 하면 크게 무너지지는 않겠다. 다만 기세는 내준다', '유연', dcG - 5, 0.2, -0.3, `반 걸음씩 물러서며 ${ro(me[3])} 하나하나 흘렸다. ${jo(F, '의', '의')} 연환이 끝나 갈 즈음 숨소리가 거칠어졌다.`, `흘리다 놓친 한 수가 어깨를 스쳤다.`, 0.2);
-      add('맞받아 칼을 맞댄다', '힘과 내력이 받쳐 주면 연환을 끊을 수 있다', '근력', dcG + 5, 0.7, -0.6, `물러서지 않고 정면에서 맞댔다. 쇳소리가 울리고 ${jo(F, '의', '의')} 연환이 끊겼다.`, `맞댄 손목이 꺾였다. 연환이 그대로 밀고 들어왔다.`, 0.35);
+      add(`맞받아 ${ul(me[3])} 맞댄다`, '힘과 내력이 받쳐 주면 연환을 끊을 수 있다', '근력', dcG + 5, 0.7, -0.6, `물러서지 않고 정면에서 맞댔다. 쇳소리가 울리고 ${jo(F, '의', '의')} 연환이 끊겼다.`, `맞댄 손목이 꺾였다. 연환이 그대로 밀고 들어왔다.`, 0.35);
       add('연환의 이음매를 노려 역습한다', '수와 수 사이의 틈이 보이면 단번에 뒤집힌다', '반응', dcG + 8, 0.9, -0.5, `셋째 수와 넷째 수 사이, 숨을 고르는 찰나에 파고들었다.`, `이음매를 노렸지만 틈은 없었다. 오히려 품을 내줬다.`, 0.3);
       if (hasStep) add('보법으로 옆으로 빠진다', '정면을 내주지 않고 측면을 잡는다', '순발', dcG - 5, 0.5, -0.2, `발이 저절로 비스듬한 자리를 밟았다. ${jo(F, '의', '의')} 연환이 빈자리를 두들겼다.`, `발이 한 박자 엉켰다.`, 0.1);
       break;

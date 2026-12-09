@@ -519,6 +519,7 @@ LIFE.run = function* (P) {
     const W = withVariants(P, q), q0 = W ? W.q : q;
     let a, sq = P.auto ? q0 : shapeQ(q0);
     if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(sq.text); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
+    if (!P.auto && LIFE.armFix) { const af = x => LIFE.armFix(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
     if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
     else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
@@ -536,7 +537,7 @@ LIFE.run = function* (P) {
 // 자주 나오는 맨 행동(「정면으로 맞선다」「거절한다」)에 그 자리에서 내가 할 한마디를 앞에 붙인다. 화면에만 붙이고 엔진의 선택지 글은 그대로 둔다.
 // 말단계는 상대와의 사이(LIFE.SP.relMe)로 고른다: pl(해·해라) · hao(하오·하게) · pol(해요·합쇼). 싸움 말은 상대가 없어도, 나머지는 상대가 있을 때만
 const VOICE = [
-  [/^(정면으로 |그래도 )?맞선다$|^맞서 싸운다$|^정면으로 부딪친다$|^맞받아 칼을 맞댄다$/, 1, { pl: ['덤벼라.', '와라. 상대해 주마.', '덤벼!'], hao: ['오시오. 상대해 드리리다.', '한 수 겨뤄 봅시다.'], pol: ['실례하겠습니다.', '가르침을 청하겠습니다.'] }],
+  [/^(정면으로 |그래도 )?맞선다$|^맞서 싸운다$|^정면으로 부딪친다$|^맞받아 \S+ 맞댄다$/, 1, { pl: ['덤벼라.', '와라. 상대해 주마.', '덤벼!'], hao: ['오시오. 상대해 드리리다.', '한 수 겨뤄 봅시다.'], pol: ['실례하겠습니다.', '가르침을 청하겠습니다.'] }],
   [/^사생결단으로 (나선다|앞장선다)$/, 1, { pl: ['오늘 끝을 보자.'], hao: ['오늘 끝을 봅시다.'], pol: ['오늘 끝을 보겠습니다.'] }],
   [/^숨통을 끊는다$/, 1, { pl: ['잘 가라.', '저승에서 후회해라.'], hao: ['편히 가시오.'], pol: ['편히 가십시오.'] }],
   [/^살려 보낸다$/, 1, { pl: ['가라. 다시는 눈에 띄지 마라.', '목숨은 붙여 주마.'], hao: ['이번만은 보내 드리겠소.', '가시오. 다시 보지 맙시다.'], pol: ['가십시오.'] }],
@@ -575,7 +576,13 @@ CHX.voice = function (P, q, label) {
   else if (/난전|습격|보복|매복|추살|쟁탈/.test(q.ask || '')) reg = 'pl';
   else if (who && LIFE.SP && LIFE.SP.relMe) { try { const r = LIFE.SP.relMe(P, who).reg; reg = r === 'hapsyo' || r === 'haeyo' ? 'pol' : r === 'hao' || r === 'hage' ? 'hao' : 'pl'; } catch (e) { /* 말단계를 못 정하면 반말 */ } }
   else if (!row[1]) reg = P.age < 15 ? 'pl' : 'hao';
-  const ls = row[2][reg] || row[2].pl;
+  let ls = row[2][reg] || row[2].pl;
+  // 숨을 끊는 말은 내 진영의 말씨로(2026-12-09 사용자: 소림 제자가 「저승에서 후회해라」는 사파 말투다)
+  if (/숨통/.test(row[0].source)) {
+    const i = LIFE._in, f = P.member && i && i.facDef ? i.facDef(P.member.fid) : null;
+    ls = f && f.rel === '불' ? ['아미타불. 업은 여기서 끊는다.', '아미타불… 다음 생에는 칼을 들지 마시오.'] : f && f.rel === '도' ? ['무량수불. 업보다.', '하늘의 도리다.']
+      : (f && f.t === '정') || (!f && (P.align || 0) >= 20) ? ['네가 지은 죄의 값이다.', '이것으로 끝이다.'] : (f && /사|마/.test(f.t)) || (P.align || 0) <= -20 ? ['잘 가라.', '저승에서 후회해라.'] : ['잘 가라.', '이것으로 끝이다.'];
+  }
   return ls[(h >>> 7) % ls.length];
 };
 })();

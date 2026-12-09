@@ -401,7 +401,7 @@ function* defend(P) {
     i.addFame(P, t.grand ? 3000 : 400); cnt(P, 'defended'); t.defN = (t.defN || 0) + 1; if (t.defN >= 3) i.addAch(P, '칭호를 지키다');
     if (n.alive !== false) { t.rival = n; t.rivalY = P.year; t.rivalGave = 0; } else if (t.rival === n) t.rival = null;
     i.say(P, n.alive === false ? `「${t.t}」는 그대로 내 것이었다. 다시 그 이름을 걸고 올 사람은 없다.` : back ? `${J(n.name, '이가')} 또 졌다. 칼을 거두며 "다음에는…" 하고 말끝을 흐렸다.` : `${RA(t.t)}는 이름은 그대로 내 것이었다.`, 'ok');
-  } else if (r && !r.retreat) { if (P.alive) i.say(P, `${J(n.name, '이가')} 칼을 거두며 말했다. ${fillT(pk(P, RIVAL_WIN), t, n, P)}`, 'muted'); lose(P, t, n, '패배'); }
+  } else if (r && !r.retreat) { if (P.alive) i.say(P, `${J(n.name, '이가')} ${J(LIFE.QC ? LIFE.QC.foeW(P, n) : '칼', '을를')} 거두며 말했다. ${fillT(pk(P, RIVAL_WIN), t, n, P)}`, 'muted'); lose(P, t, n, '패배'); }
   else lose(P, t, n, '거절');
   return true;
 }

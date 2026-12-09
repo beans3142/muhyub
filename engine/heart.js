@@ -601,7 +601,7 @@ H.prefight = function (P, n, opts) {
     if (!bits.length && !vice) bits.push(n.org ? `${n.org} 사람이라 한다` : '만만한 사람은 아니라 한다');
     say(P, `${src} ${J(n.name, '은는')} ${bits.join('. ')}.${vice}`, 'muted');
     if (eye >= 90) (P.studied = P.studied || {})[n.id || n.name] = Math.max((P.studied || {})[n.id || n.name] || 1, 1.05);
-  } else say(P, `칼을 쥔 손목과 발 디딤을 보니 ${ns ? ns + ' 무공을 쓰는 사람이다' : '만만한 상대는 아니다'}.`, 'muted');
+  } else say(P, `손목과 발 디딤을 보니 ${ns ? ns + ' 무공을 쓰는 사람이다' : '만만한 상대는 아니다'}.`, 'muted');
   return true;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

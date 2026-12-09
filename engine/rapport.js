@@ -288,7 +288,7 @@ function* spar(P, n, title) {
   if ((P.hurt || 0) >= 2) { say(P, '몸이 성치 않아 칼을 들지 않았다. 다음을 기약했다.', 'muted'); return null; }
   const r = yield* i.fightAsk(P, n, title, { spar: true, quiet: true });
   if (!P.alive || !r || r.retreat) return r;
-  const tl = tally(P, n); if (tl) say(P, `${J(n.name, '이가')} 칼을 거두며 말했다. ${tl}`, r.win ? 'ok' : 'muted');
+  const tl = tally(P, n); if (tl) say(P, `${J(n.name, '이가')} ${J(LIFE.QC ? LIFE.QC.foeW(P, n) : '칼', '을를')} 거두며 말했다. ${tl}`, r.win ? 'ok' : 'muted');
   const t = n.rpSpar || [0, 0];
   if (t[0] + t[1] >= 6 && has(n, ['맞수'])) i.addAch(P, '숙명의 맞수');
   // 맞수는 나를 따라 자란다

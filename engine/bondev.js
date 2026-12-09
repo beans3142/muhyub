@@ -400,10 +400,19 @@ const SIBS = [
       { t: '내 몫만 깊이 판다', go: function* (P, n) { say(P, `내 반쪽만 붙들고 파고들었다. 깊어졌지만 반쪽이었다. ${n.name} 역시 제 반쪽을 보여 달라 하지 않았다.`, 'muted'); yield* fx(P, ['grow:이해', 'bond-3'], n); } },
       { t: '몰래 저쪽 반을 베낀다', h: '지략. 들키면 끝이다', go: function* (P, n) { if (ok(P, '지략', 55)) { say(P, `${J(n.name, '이가')} 잠든 밤, 반쪽을 베꼈다. 한 권을 혼자 다 가졌다. 아무도 몰랐다.`, 'muted'); yield* fx(P, ['grow:이해', 'grow:정교', 'align-3'], n); } else { say(P, `베끼던 손을 ${J(n.name, '이가')} 붙잡았다. 아무 말도 하지 않았다. 그날부터 둘은 남이 되었다.`, 'ng'); yield* fx(P, ['bond-25', 'align-3'], n); } } },
     ] },
-  { k: 'guard', on: (P, n) => sameGate(P, n) && (n.age || 20) >= 16, title: '폐관 호법',
-    s: (P, n) => `${J(n.name, '이가')} 벽 하나를 넘으려 폐관에 든다. 석실 문 앞에서 나를 보았다. ${stage(n) >= 3 ? `"등 뒤는 너한테 맡긴다. 너 말고는 못 믿겠다."` : `"…호법을 서 줄 사람이 없어서 그래."`} 폐관 중에 기가 엇나가면 밖에서 잡아 줄 사람이 있어야 한다.`,
+  // 폐관 호법(2026-12-09 사용자: 너무 자주 나오고 억지스럽다). 까닭이 있을 때만 드물게 온다: 경지의 벽 앞에 선 사형제가 사문의 허락이나 영약을 얻었을 때.
+  // 결과는 여럿이다. 무사히 넘기기, 기가 엇나가는 것을 함께 다스리기, 벽은 못 넘고 나오기. 조느라 문을 부수는 일은 드물다
+  { k: 'guard', rare: 0.25, on: (P, n) => sameGate(P, n) && (n.age || 20) >= 18 && (n.realm || 0) >= 2 && (n.realm || 0) <= 5 && !(P.flags.guardY > P.year - 12) && !(P.plan === '폐관'), title: '폐관 호법',
+    pre: (P, n) => { P.flags.guardY = P.year; n.guardWhy = pk(P, ['장로전에서 폐관을 허락받았다', '사문에서 내린 영약을 받았다. 약 기운을 녹이려면 석 달은 문을 닫아야 한다', '지난 문내 비무에서 진 뒤로 벽 앞에서 한 해를 맴돌았다', '사부가 남긴 구결의 마지막 장을 풀었다']); },
+    s: (P, n) => `${J(n.name, '이가')} ${n.guardWhy || '장로전에서 폐관을 허락받았다'}. ${I().REALMS[(n.realm || 0) + 1] || '다음 경지'}로 가는 벽 하나를 넘으려 석 달 폐관에 든다. 석실 문 앞에서 나를 보았다. ${stage(n) >= 3 ? `"등 뒤는 너한테 맡긴다. 너 말고는 못 믿겠다."` : `"…호법을 서 줄 사람을 찾고 있다. 사형제 가운데 네 기가 나와 결이 맞는다더라."`} 폐관 중에 기가 엇나가면 밖에서 잡아 줄 사람이 있어야 한다.`,
     o: [
-      { t: '석 달 동안 문 앞을 지킨다', h: '지속', go: function* (P, n) { if (ok(P, '지속', 50, stage(n) * 2)) { const g = growTogether(P, n, 0.6); say(P, `석 달을 돌문 앞에서 났다. 한밤에 안에서 신음이 새어 나왔을 때 손바닥을 문에 대고 내 기를 밀어 넣었다. ${g != null ? `새벽에 돌문이 열렸다. ${J(n.name, '이가')} ${I().REALMS[n.realm]}의 눈빛으로 나왔다. 첫마디가 "고맙다"였다.` : `새벽에 돌문이 열렸다. 벽은 넘지 못했지만 ${J(n.name, '이가')} 무사히 걸어 나왔다.`}`, 'ok'); yield* fx(P, ['bond+14', 'grow:정신력'], n); } else { say(P, `열흘째 깜빡 졸았다. 안에서 피를 토하는 소리에 깨어 문을 부쉈다. ${J(n.name, '은는')} 살았지만 폐관은 거기서 끝났다. 원망하는 눈치는 아니었다. 그게 더 아팠다.`, 'ng'); yield* fx(P, ['bond+4'], n); } } },
+      { t: '석 달 동안 문 앞을 지킨다', h: '지속', go: function* (P, n) {
+        const good = ok(P, '지속', 50, stage(n) * 2), r = P.R();
+        if (good && r < 0.6) { const g = growTogether(P, n, 0.6); say(P, `석 달을 돌문 앞에서 났다. ${g != null ? `새벽에 돌문이 열렸다. ${J(n.name, '이가')} ${I().REALMS[n.realm]}의 눈빛으로 나왔다. 첫마디가 "고맙다"였다.` : `한 번도 기가 흔들리지 않았다. 벽은 넘지 못했지만 ${J(n.name, '이가')} 맑은 얼굴로 걸어 나왔다. "다음엔 넘는다."`}`, 'ok'); yield* fx(P, ['bond+14', 'grow:정신력'], n); }
+        else if (good) { const g = growTogether(P, n, 0.4); say(P, `두 달째 밤, 안에서 숨이 거꾸로 도는 소리가 났다. 돌문을 열고 들어가 ${n.name}의 등에 손바닥을 대고 기를 함께 돌렸다. 새벽까지 둘 다 땀에 젖었다. ${g != null ? `그 밤을 넘기자 벽이 열렸다. ${J(n.name, '이가')} ${I().REALMS[n.realm]}에 올랐다.` : '벽은 넘지 못했지만 기는 바로잡혔다.'} 나도 남의 기를 다루는 법을 하나 배웠다.`, 'ok'); yield* fx(P, ['bond+16', 'grow:정신력', 'grow:이해'], n); }
+        else if (r < 0.75) { say(P, `보름째 밤, 안에서 신음이 새어 나왔다. 혼자 감당할 기세가 아니었다. 사형제 둘을 깨워 셋이 함께 기를 눌렀다. ${J(n.name, '은는')} 무사했지만 폐관은 한 달 만에 접었다. "때가 아니었나 보다." 웃었지만 얼굴이 수척했다.`, 'muted'); yield* fx(P, ['bond+6'], n); }
+        else { say(P, `열흘째 깜빡 졸았다. 안에서 피를 토하는 소리에 깨어 문을 부쉈다. ${J(n.name, '은는')} 살았지만 폐관은 거기서 끝났다. 원망하는 눈치는 아니었다. 그게 더 아팠다.`, 'ng'); yield* fx(P, ['bond+4'], n); }
+      } },
       { t: '내 수련이 급하다며 사양한다', go: function* (P, n) { say(P, `${J(n.name, '은는')} 고개를 끄덕이고 다른 동문을 찾았다. 폐관을 마친 뒤 나와 눈이 마주쳤을 때 조금 멀게 웃었다.`, 'muted'); yield* fx(P, ['bond-5'], n); } },
     ] },
   { k: 'punish', on: sameGate, title: '함께 받은 벌',
@@ -547,7 +556,7 @@ BE.year = function* (P) {
     if (b.men && !ppl.length && i.myMen(P) >= 5) { const n = (P._menHead && P._menHead.alive) ? P._menHead : (P._menHead = i.makeNpc(P, '수하들의 맏이', [-2, 0], { martial: true })); if (!P.bonds.includes(n)) { i.meet(P, n, '수하'); n.bond = 30; } ppl = [n]; }
     const used = P.beUsed || (P.beUsed = {});
     // 같은 갈래의 일은 사람만 바꿔 해마다 되풀이되지 않게, 네 해에 한 번(2026-12-03 QA: 두 해 연속 '피투성이로 실려 왔다')
-    for (const e of b.ev) { if ((P.beY || {})[e.k] > P.year - 4) continue; const c = ppl.filter(n => !(n.be || []).includes(e.k) && e.on(P, n)); if (c.length) pool.push({ n: i.pk(P, c), e, w: b.w / b.ev.length }); }
+    for (const e of b.ev) { if ((P.beY || {})[e.k] > P.year - 4) continue; const c = ppl.filter(n => !(n.be || []).includes(e.k) && e.on(P, n)); if (c.length) pool.push({ n: i.pk(P, c), e, w: b.w / b.ev.length * (e.rare || 1) }); }
   }
   if (!pool.length) return;
   const x = i.wpick(P, pool, q => q.w);

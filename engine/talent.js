@@ -543,6 +543,41 @@ function currOf(P, f) {
   return m.curr;
 }
 T.curriculum = function (P) { const X = I(), m = P.member, f = m && X.facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad) || m.kind === '고용') return null; return currOf(P, f).map(n => ({ n, done: P.arts.some(a => a.def.n === n) })); };
+// 사문의 살림(2026-12-09 사용자: 사문에서 뭘 주거나 같이 공부하고 수련하는 게 너무 없다).
+// 산문 안에 사는 제자는 해마다 사형제와 함께 수련하고, 강론을 듣고, 공적이 쌓이면 사문이 무엇을 내린다. 고르는 창을 띄우지 않고 한 줄씩 남긴다
+function* sectCommons(P, f, m, cls, pr) {
+  const X = I();
+  if (!X.settledIn(P) || P.plan === '폐관' || P.age < 12 || P.age > 50 || (P.hurt || 0) >= 2 || P.R() > 0.7) return;
+  const bud = f.rel === '불', tao = f.rel === '도', pkx = a => X.pk(P, a);
+  const sibs = X.relPeople(P, ['사형', '사저', '사제', '사매']).filter(b => b.alive && !b.captive && (b.fid === f.id || b.org === f.n));
+  const art = X.mainArt(P), an = art ? `「${art.def.n}」` : '사문의 기초 초식';
+  // 공적이 쌓이면 사문이 내린다: 공적 장부가 앞선 내림보다 서른 넘게 늘었을 때
+  const gm = m.giftMerit ?? (m.giftMerit = P.merit || 0);
+  if ((P.merit || 0) - gm >= 30 && P.year - (m.giftY || 0) >= 3) {
+    m.giftMerit = P.merit; m.giftY = P.year;
+    const kind = pkx(['pill', 'pill', 'manual', 'arms']);
+    if (kind === 'pill') { X.say(P, `공적 장부에 이름이 쌓였다. ${f.n}의 ${bud ? '약왕원' : tao ? '단방' : '약당'}에서 ${m.rank >= 3 ? '내문 제자 몫의' : '공을 세운 제자 몫의'} 영약 한 알을 내렸다.`, 'ok'); X.givePill(P, pr >= 3 && m.rank >= 3 ? '중품' : '하품', null, null, { fid: f.id }); return; }
+    if (kind === 'manual') { const next = currOf(P, f).map(n => G.ARTS.find(a => a.n === n)).find(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= X.accessGrade(P) + 1 && T.artSeat(P, f, d));
+      if (next) { m.cy = P.year; X.learn(P, next, `공적이 쌓여 ${archOf0(f)} 열람이 한 철 허락되었다. 차례를 앞당겨 익혔다`); return; } }
+    X.say(P, `공적 장부에 이름이 쌓였다. ${f.rel === '불' ? '나한당에서 쇠심 박은 봉을' : '병기고에서 손에 맞게 다시 벼린 병기를'} 내주었다.`, 'ok'); P.weapon = Math.max(P.weapon || 0, 1); return;
+  }
+  const r = P.R();
+  if (r < 0.4) { // 사형제와 함께 수련
+    const sb = sibs.length ? pkx(sibs) : null, who = sb ? `${(sb.rels || []).find(x => /사형|사저|사제|사매/.test(x)) || '동문'} ${sb.name}` : '같은 항렬 동문들';
+    X.say(P, pkx([`한 철 동안 새벽마다 ${who}${sb ? '와' : '과'} 마주 서서 ${an}의 대련 형을 맞췄다. 서로 빈 곳을 짚어 주다 보니 혼자 할 때 보이지 않던 것이 보였다.`, `${who}${sb ? '와' : '과'} 밤마다 연무장 구석에서 같은 초식을 백 번씩 주고받았다. 지치면 돌계단에 앉아 어디가 막혔는지 이야기했다.`, `해 뜨기 전 ${who}${sb ? '와' : '과'} 산길을 뛰어 오르내렸다. 먼저 오른 사람이 물을 길어 두기로 했다.`]), 'bond');
+    if (sb) sb.bond = (sb.bond || 0) + 4;
+    yield* X.applyFx(P, [pkx(['grow:정교', 'grow:반응', 'grow:체력'])]); return;
+  }
+  if (r < 0.75) { // 강론
+    const elder = pkx(['장로', '당주', '교두']), topic = bud ? pkx(['「금강경」 한 구절로 힘을 빼는 법', '나한권이 왜 먼저 막고 나중에 치는지', '살생하지 않고 이기는 법']) : tao ? pkx(['「도덕경」의 부드러움이 단단함을 이기는 이치', '호흡과 보법을 하나로 잇는 법', '태극의 원을 손끝에 담는 법']) : pkx(['선대가 남긴 비무 기록 한 권', '사문 무공의 뿌리가 되는 구결 한 줄', '실전에서 초식이 무너지는 까닭']);
+    X.say(P, `초하루마다 ${bud ? '설법당' : tao ? '강경당' : '강당'}에서 ${elder}의 강론이 있다. 이번 달은 ${topic}이었다. ${pkx(['받아 적은 것을 밤에 다시 펼쳐 보았다.', '다 알아듣지는 못했지만 한 대목이 오래 남았다.', '옆자리 사형제와 끝나고도 한참 그 이야기를 했다.'])}`, 'muted');
+    yield* X.applyFx(P, ['grow:이해']); return;
+  }
+  // 연무장 집체 수련
+  X.say(P, `${f.n}의 ${pkx(['교두', '연무장 사범', '당주'])}가 ${m.rank >= 2 ? '내문' : '같은 반'} 제자들을 연무장에 세웠다. 한 달 동안 ${pkx(['마보를 서고 기본 권형을 처음부터 다시 맞췄다', '모래주머니를 차고 돌계단을 오르내렸다', '둘씩 짝을 지어 막고 치는 것만 되풀이했다'])}. 지루했지만 몸이 정직해졌다.`, 'muted');
+  yield* X.applyFx(P, [pkx(['grow:근력', 'grow:지속'])]);
+}
+const archOf0 = f => !f ? '장경각' : f.rel === '불' ? '장경각' : f.rel === '도' ? '장서각' : '비전각';
 function* sectYear(P, cnt) {
   const X = I(), m = P.member, f = m && X.facDef(m.fid);
   if (!f || !['sect', 'clan'].includes(f.lad) || m.kind === '객경' || m.kind === '고용' || P.age < 8) return; /* 외성 무사·고용인에게는 사문 과정·영약·병기가 내려오지 않는다 */
@@ -560,7 +595,9 @@ function* sectYear(P, cnt) {
   if (!m.weaponGiven && ((cls === '갑' && P.age >= 15) || (cls === '을' && m.rank >= 3))) {
     m.weaponGiven = P.year;
     yield* X.applyFx(P, [cls === '갑' && pr >= 3 ? 'weapon:보검' : 'weapon:명병']);
-    X.say(P, `${f.n}의 병기고에서 ${cls === '갑' && pr >= 3 ? '이름 있는 보검을' : '잘 벼린 병기를'} 내주었다. 사문의 이름을 걸고 쓰라는 뜻이다.`, 'muted');
+    { const wk = LIFE.ORG ? LIFE.ORG.weaponOf(f) : '검', good = cls === '갑' && pr >= 3; /* 사문이 쓰는 병기로(2026-12-09 사용자: 소림은 권·봉이다) */
+      const what = f.rel === '불' ? (good ? '대대로 내려온 철봉과 쇠 권갑을' : '손때 묻은 철봉 한 자루를') : wk === '검' ? (good ? '이름 있는 보검을' : '잘 벼린 검을') : wk === '도' ? (good ? '이름 있는 보도를' : '잘 벼린 도를') : wk === '창' ? (good ? '이름 있는 창을' : '잘 벼린 창을') : wk === '봉' ? (good ? '쇠심을 박은 봉을' : '단단한 봉을') : (good ? '쇠 권갑과 사문의 호신 패를' : '쇠 권갑 한 벌을');
+      X.say(P, `${f.n}의 ${f.rel === '불' ? '나한당' : '병기고'}에서 ${what} 내주었다. 사문의 이름을 걸고 쓰라는 뜻이다.`, 'muted'); }
   }
   // 반이 오른다: 병 → 을(기초 시험 통과·삼류), 을 → 갑(스물둘 전에 일류, 또는 대련 두 번 승리)
   if (cls === '병' && m.test1 && P.realm >= 1 && (m.gen || 3) > 1) { m.cls = '을'; if (f.lad === 'sect' && (!m.disc || m.disc === '외문제자')) m.disc = CLASS_DISC.을; X.say(P, `외문을 벗어나 당주 문하의 삼대제자가 되었다. 이제 당주들이 이름을 안다.`, 'ok'); }
@@ -570,6 +607,7 @@ function* sectYear(P, cnt) {
     X.meet(P, t, '스승'); t.bond = 25; X.relHook(P, t, '스승');
     if (f.lad === 'sect') { m.disc = CLASS_DISC.갑; m.gen = 1; }
   }
+  if (f.lad === 'sect') yield* sectCommons(P, f, m, cls, pr);
   const curr = currOf(P, f);
   const teacher = X.relPeople(P, ['스승']).find(b => b.alive && (b.fid === f.id || b.org === f.n)); /* 문파 밖 스승(어릴 적 떠돌이 무인 등)을 사문 사부로 세우지 않는다(2026-12-03 QA) */
   // 과정의 다음 무공: 두 해에 하나, 열린 등급과 경지 안에서
