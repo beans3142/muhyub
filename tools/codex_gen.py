@@ -28,7 +28,7 @@ def load_items():
     items = []
     # 순서: 다시 그릴 것 → 반대 성별 → 클리셰·직업 → 네임드 → 변형 → 세력 1·2차 → 장르
     items += [(r['id'], r['prompt']) for r in json.load(open(os.path.join(ROOT, 'art', 'roster.json'), encoding='utf-8')) if r['id'] in REDO]
-    for f in ['roster_extra', 'roster_more', 'roster_named', 'roster_variants', 'roster_fac', 'roster_fac2', 'roster_genre']:
+    for f in ['roster_extra', 'roster_more', 'roster_named', 'roster_variants', 'roster_fac', 'roster_fac2', 'roster_genre', 'roster_npc3']:
         if os.path.exists(os.path.join(ROOT, 'art', f + '.json')):
             items += [(r['id'], r['prompt']) for r in json.load(open(os.path.join(ROOT, 'art', f + '.json'), encoding='utf-8'))]
     return items

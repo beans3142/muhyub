@@ -5202,7 +5202,7 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "C13f_n4": {
-  "age": 18,
+  "age": 22,
   "sex": "f",
   "line": "C13f_n4",
   "cls": "black",
