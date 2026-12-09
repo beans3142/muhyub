@@ -77,8 +77,8 @@ CH.war = {
   mul: (P, S) => G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainMul(S) : 1,
   onEnd: (P, S) => { if (G.LIFE && G.LIFE.WAR) G.LIFE.WAR.chainEnd(P, S); },
   lateJoin: {
-    t: '{txt} 소집령이 왔지만 아직 자리에서 일어날 수 없는 몸이다. 상처가 아무는 대로 {front}로 가기로 했다.',
-    back: '상처가 아물었다. 짐을 꾸려 {front}로 향했다.',
+    t: '{txt} 소집령이 왔지만 아직 자리에서 일어날 수 없는 몸이다. 상처가 아무는 대로 {front:로} 가기로 했다.',
+    back: '상처가 아물었다. 짐을 꾸려 {front:로} 향했다.',
     over: (P, S) => P.year * 12 + (P.month || 1) - S.v.t0 >= S.v.len,
     overT: '상처가 아물기도 전에 {front}의 싸움이 멎었다는 소식이 왔다.',
     go: 'road',
