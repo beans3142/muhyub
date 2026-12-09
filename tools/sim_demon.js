@@ -9,6 +9,10 @@ LIFE.init();
 const i = LIFE._in, CU = LIFE.CULT, N = +(process.argv[2] || 40);
 const YEARS = [1450, 1460, 1470, 1480, 1490, 1500, 1510, 1520];
 const bump = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+// 교도로 산 해(16세 이상)에 나온 사건의 갈래: 잔혹·소모·강자존 사건이 얼마나 차지하는지 잰다(2026-12-09 사용자: 잔인하고 사람을 갈아넣는 이야기, 강자존이 드러나는 사건 위주)
+const DM_T = new Set(['data/orgbook.js', 'data/orgbook2.js'].flatMap(f => [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/DM\('\w+', '([^']+)'/g)].map(m => m[1])));
+const CRUEL = t => DM_T.has(t) || /^(강자존|사석대|마도관|입교 시험|마을 정벌|교가 준 칼|장로의 눈|사부의 적|교 안의 줄|허락 없는 칼|후계|소교주)/.test(t) || /의 모집$/.test(t);
+const MIX = { cruel: 0, other: 0, top: {} };
 const S = { lives: 0, err: 0, ages: [], stanceY: {}, raid: {}, dojo: { cult: 0, other: 0 }, dojoFight: 0, sym: {}, tierLives: {}, ev: {}, deaths: {} };
 // 마공의 격별 부작용을 보려고 넷 중 둘은 열여섯 살에 심법을 일류·상승 마공으로 바꿔 끼운다(교에서 상승 마공을 받는 생이 드물어서)
 const UP = { 2: ARTS.find(a => a.k === '심법' && a.g === '일류' && i.isDemonArt(a) && a.f === 'demon') || ARTS.find(a => a.k === '심법' && a.g === '일류' && i.isDemonArt(a)), 3: ARTS.find(a => a.k === '심법' && a.g === '상승' && i.isDemonArt(a) && a.f === 'demon') };
@@ -29,6 +33,7 @@ for (let s = 0; s < N; s++) {
       if (UP[s % 4] && P.age >= 16 && !P._swapped) { const h = i.heartArt(P); if (h && i.isDemonArt(h.def)) { h.def = UP[s % 4]; P.flags.maHeart = h.def.n; P._swapped = 1; } }
       const tt = tierOf(P); if (tt !== 'none') tier = tt;
       // 열다섯 살의 갈림길에서 교에 남는 생만 잰다(교도의 삶을 보려는 것이다). 나머지 선택은 무작위
+      if (r.value && r.value.ask && P.age >= 16 && CU.cultOf(P) && !/^(이번 달 할 일|앞으로 몇 해)/.test(r.value.ask)) { const t = String(r.value.ask); MIX[CRUEL(t) ? 'cruel' : 'other']++; bump(MIX.top, (CRUEL(t) ? '*' : '') + t.split(' · ')[0].slice(0, 14)); }
       const q = r.value && r.value.ask ? r.value : null, stay = q ? q.options.findIndex(o => /에 남아 수련한다$/.test(String(Array.isArray(o) ? o[0] : o))) : -1;
       r = gen.next(q ? (stay >= 0 ? stay : Math.floor(P.R() * q.options.length)) : undefined);
     }
@@ -68,4 +73,6 @@ console.log('마공 부작용(격:종류 → 생 수/횟수):', Object.fromEntri
 console.log('교단 사건(orgbook 마교):', S.ev);
 if (CU && CU.stats) console.log('cult.js 통계:', JSON.stringify(CU.stats));
 console.log('교를 떠난 채 끝난 생:', S.leave, '· 교도로 산 마지막 나이/죽은 나이:', (S.leftAt || []).join(' '));
+console.log(`교도로 산 해의 사건 ${MIX.cruel + MIX.other}건 가운데 잔혹·소모·강자존 ${MIX.cruel}건 (${(100 * MIX.cruel / Math.max(1, MIX.cruel + MIX.other)).toFixed(0)}%)`);
+console.log('사건 제목 상위(*=잔혹·강자존):', Object.entries(MIX.top).sort((a, b) => b[1] - a[1]).slice(0, 30).map(x => x.join(' ')).join(' | '));
 console.log('끝:', Object.entries(S.deaths).sort((a, b) => b[1] - a[1]).slice(0, 12));

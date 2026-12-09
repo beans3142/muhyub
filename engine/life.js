@@ -4324,6 +4324,7 @@ function promote(P, force) {
   const m = P.member; if (!m || (!force && P.age < 16) || m.kind === '속가' || m.kind === '객경') return;
   const f = facDef(m.fid), lad = ladderOf(f), next = m.rank + 1;
   if (next >= lad.length) return;
+  if (!force && m.rank < 4 && LIFE.CULT && LIFE.CULT.cultOf(P)) return; // 마교의 교도~상급 무사 자리는 햇수로 오르지 않는다. 마도관 성적·강자존 도전·싸움의 공으로만(engine/cult.js)
   if (!force && LIFE.ORG && !LIFE.ORG.promoteOk(P, next, lad.length)) return; // 26단계: 안에서의 평판이 그 자리만큼 쌓여야 오른다
 
   /* 세가의 소가주·가주는 그 집 성을 이은 직계만 오른다. 방계는 원로까지, 외성 무사는 총관까지(2026-12-03) */
@@ -7107,6 +7108,8 @@ function recruitOffers(P) {
     if (l.length) out.push({ n: '표국이 사람을 구한다', hint: (P.deeds.표행 ? '표행을 함께 한 표두가 아예 들어오라 한다. ' : `${l[0].n}에 사람을 구하는 방이 붙었다. `) + (P.realm >= 1 ? '표사 자리' : '쟁자수 자리'), go: function* () { if (l.length) join(P, l[0].id, '', P.realm >= 1 ? 1 : 0, null, '고용'); else setCareer(P, 'military', '표국 쟁자수로 '); P.plan = '의뢰'; } });
   }
   if (!mem && age >= 16 && age <= 35 && P.career !== 'military' && !(P.career && P.rung >= 1 && P.era.dz.war < 0.3) && (P.era.dz.war >= 0.3 || P.era.dz.bandit >= 0.5 || P.R() < 0.08)) out.push({ n: '관부의 모병', hint: P.era.dz.war >= 0.3 ? '전란에 관부가 장정을 모은다. 군졸이 된다' : P.era.dz.bandit >= 0.5 ? '도적 떼를 칠 군졸을 모은다' : '관아 앞에 모병 방이 붙었다. 군졸이 된다', go: function* () { setCareer(P, 'military', '모병에 응해 '); } });
+  // 갈 데 없는 자(쫓기는 자·정파에 원수가 있는 자·굶주린 자)에게 마교의 모집책이 온다(engine/cult.js)
+  if (!mem && LIFE.CULT && LIFE.CULT.recruitOffer) { const x = LIFE.CULT.recruitOffer(P); if (x) out.push(x); }
   if (!mem && P.align <= 10 && age >= 14 && age <= 40) {
     const l = nearFactions(P, f => f.t === '사' && ['bandit', 'info'].includes(f.lad) && sideOk(P, f));
     // 2026-12-08 사용자: 인연도 없는데 딸깍 한 번에 산채·뒷골목에 들었다(40생 측정에서 들어간 일의 3/4). 이제 다리를 놓을 사람(그 세력에 있는 아는 사람)이나
