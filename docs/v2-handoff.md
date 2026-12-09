@@ -293,6 +293,8 @@ git push -q origin HEAD:main
 
 앞쪽에는 나중에 뒤집힌 결정도 있다. 뒤쪽 항목과 문서가 최신이다.
 
+On 2026-12-09, after reading a 46-year life log, the user said the game feels like a string of forced one-off events and meaningless repeated choices. They want a ver 2 overhaul. Each life should be the life of one wuxia web-novel protagonist. The surrounding cast should run from start to end, so that the choices add up to one complete story. The user stressed character (캐릭터성), a real world setting (세계관), and intrigue and strategy (모략, 지략). They want stories that are beautiful and merciless. They named 활협전 (活侠传, Legend of Mortal, Obb Studio 2024, Steam 1859910) as the feel they want.
+
 The user has not yet decided the first slice or whether the v1 patch agents stop. I proposed a vertical slice: one origin, 15–40 years, 10–20 recurring characters, 2–3 arcs and 150–250 scenes, playtested before expanding.
 
 **World frame (user decided, 2026-12-09):** The whole game world is one fixed 150-year span, not the old ~1000-year range. Every life is born somewhere inside that span. Because the span is fixed, the world can have a fixed cast: numbered generations of seats such as the n-th 무림맹주 and the m-th 천마신교 교주, plus named heads of houses and sects with set reigns, heirs and fates. The world's set people and big events are the same in every life; where and when I am born decides which of them I meet and at what age. This is a fixed world to be born into, not a "carry what I learned into the next run" loop. Do not frame it as 활협전-style replays. The protagonist is not tied to one faction (unlike 조활 in 당문): lives start from many places and stations — sects, houses, 사파 gangs, the cult, villages, merchants — and each reaches the same fixed world from its own door.
