@@ -2500,6 +2500,19 @@ window.PORTRAIT_META = {
   "officer": true,
   "mood": "cold"
  },
+ "K_sect_dgm_4": {
+  "age": 63,
+  "sex": "m",
+  "cls": "sect",
+  "officer": true,
+  "mood": "calm"
+ },
+ "K_sect_dgm_5": {
+  "age": 68,
+  "sex": "m",
+  "cls": "sect",
+  "officer": true
+ },
  "B31_s2": {
   "age": 24,
   "sex": "m",
@@ -2996,6 +3009,30 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "merchant",
   "mood": "warm"
+ },
+ "C14m_o4": {
+  "age": 60,
+  "sex": "m",
+  "cls": "black",
+  "officer": true
+ },
+ "C14m_o5": {
+  "age": 57,
+  "sex": "m",
+  "cls": "black",
+  "officer": true
+ },
+ "C15_n1": {
+  "age": 62,
+  "sex": "m",
+  "cls": "black",
+  "lead": true
+ },
+ "C15_n2": {
+  "age": 66,
+  "sex": "m",
+  "cls": "black",
+  "lead": true
  },
  "C14m_o3": {
   "age": 40,

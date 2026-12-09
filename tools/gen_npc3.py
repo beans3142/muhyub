@@ -123,7 +123,10 @@ FACES = [
     ('dg', 'm', 42, 'a man, 42: tall and lean, a sharp clean-shaven face with high cheekbones, thin long brows, hair in a neat topknot with a silver pin; calm alert look, holding the sheathed sword at his side'),
     ('dg', 'm', 56, 'a man, 56: short and sturdy, a round weathered face with a thick grey moustache, a bald crown with grey hair tied at the back; good-natured but shrewd look, holding the hall ledger'),
     ('dg', 'f', 40, 'NICE: an attractive woman of 40: tall and athletic, a firm oval face with clear eyes and straight brows, black hair in a high bun with a silver pin; confident composed look, one hand on the sword hilt'),
-    ('dg', 'f', 54, 'a woman, 54: small and wiry, a narrow lined face with sharp eyes, grey hair in a tight low bun, a mole by the mouth; dry stern look, hands behind the back')
+    ('dg', 'f', 54, 'a woman, 54: small and wiry, a narrow lined face with sharp eyes, grey hair in a tight low bun, a mole by the mouth; dry stern look, hands behind the back'),
+    # old hall masters (2026-12-09): K_sect_dgm_3 alone served every 55+ male 당주
+    ('dg', 'm', 63, 'an old man, 63: tall and bony, a long face with a neat white beard to the collar, thin white brows, white hair in a topknot with a wooden pin; calm severe look, holding a rolled scroll of hall rules'),
+    ('dg', 'm', 68, 'an old man, 68: wiry and of middle height, a narrow face with a long drooping white moustache and no beard, a scar across the forehead, a full head of thick white hair in a high topknot; sharp lively eyes, gripping the sheathed sword upright in front of him')
 ]
 
 
@@ -243,6 +246,11 @@ JOBS = [
     ('C13_n6', 'f', 23, '흑도 여인', 'NICE: an attractive young woman of a black-path gang, 23: curvy and shapely, a sharp pretty face, sly narrow eyes, red lips with a smirk, long hair in a loose high tail; a fitted short jacket with rolled sleeves, a cloth sash with throwing knives, trousers tucked into boots, a dagger twirling in one hand', 'civ'),
     ('C04_n7', 'm', 23, '세가 공자', 'NICE: a handsome young master of a martial clan family, 23: tall and slim, a refined face, cool sharp eyes, straight nose, hair in a topknot with a silver crown; a fine dark-navy silk martial robe with the clan emblem on the chest, a black sash with a jade token, boots, a fine sword at the hip, proud composed look'),
     ('B11_n1', 'm', 25, '젊은 상인 미남', 'NICE: a good-looking young merchant, 25: slim, a friendly handsome face, smiling eyes, neat hair under a merchant cap; a long cloth robe with a vest over it, a cloth sash with a coin purse, a ledger and an abacus in his hands, charming smile', 'civ'),
+    # round 21 (2026-12-09): old officers and old bandit chiefs (부두목 55+ had no officer picture; 채주 55+ shared 7 pictures 408 times)
+    ('C14m_o4', 'm', 60, '늙은 부두목', 'an old bandit deputy, 60: lean and hard, a bald head with a long grey braid at the back, a drooping grey moustache, one milky blind eye; a patched dark leather coat with iron studs, a short spear and a coil of rope'),
+    ('C14m_o5', 'm', 57, '수로채 부두목', 'an old river pirate lieutenant, 57: short and thick, a weathered face with a grey stubble beard, a dark headscarf, a ring in the nose; a sleeveless oiled vest over a tattooed chest, a boat hook and a curved knife'),
+    ('C15_n1', 'm', 62, '늙은 채주', 'an old bandit king, 62: huge and heavy, a wide scarred face with a thick white beard, white hair tied high with a gold ring; a tiger-pattern brocade robe over black armor, a long-handled great saber'),
+    ('C15_n2', 'm', 66, '늙은 산채 주인', 'an old mountain fortress lord, 66: tall and gaunt, a hawk face with a pointed white goatee, long thin white hair loose to the shoulders; a black fur-trimmed long coat, a dragon-head walking staff used as a weapon, not leaning on it'),
     # round 20 (2026-12-09): officer variants drawn by the parent session (_workspace/npc_officer/off1, off2, off6); off3, off4, off5 left out because they repeat C20, C10_n1 and C10f_n1
     ('C14m_o3', 'm', 40, '녹림 부채주', 'a bandit fortress deputy chief, 40: broad, a grinning bearded face, hair in a rough topknot with a red band; a bear-fur mantle over studded leather and a red robe, a big saber on the shoulder'),
     ('C17_o2', 'f', 35, '암중 당주', 'NICE: an underworld hall mistress, 35: tall and slim, a cool handsome face, hair in a high bun with long pins; an indigo robe with a black hooded cape, a black folding fan'),
