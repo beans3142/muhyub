@@ -1085,7 +1085,7 @@ function dlg(html, ctx) {
   ctx = ctx || {};
   // 말만 전하는 꼬리표(「노인이 말했다.」「내가 물었다.」)는 따로 한 줄을 차지하지 않고 대사 위 이름표가 된다
   return String(html || '').split(/(<[^>]+>)/).map(s => {
-    if (s[0] === '<') return s;
+    if (s[0] === '<') { const by = /class="say-by" data-by="([^"]+)"/.exec(s); if (by) ctx.by = by[1]; return s; } // 덧붙는 한마디의 화자(engine/choice.js asCue)
     const toks = s.match(/"[^"<>]{2,}"|“[^”<>]{2,}”|[^"“”]+|["“”]/g) || [];
     let out = '', held = '', prevQ = false;
     toks.forEach((tk, i) => {
@@ -1112,8 +1112,8 @@ function dlg(html, ctx) {
       const consec = prevQ || ctx.afterQ;
       // 서술 없이 말이 이어지면 주고받는 말이다: 앞앞 사람이 받고, 처음 주고받는 자리면 나와 그 사람이 주고받는다
       // 2026-12-08 사용자: 이름표·색 막대 대화창이 쓰레기 같다 → 소설처럼. 앞 서술(꼬리표·주어)로 누가 말하는지 드러나면 이름을 따로 달지 않고, 짐작해 붙인 화자만 작게(cue)
-      const named = !!(ctx.tag || (!consec && ctx.subj));
-      let who = ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
+      const named = !ctx.by && !!(ctx.tag || (!consec && ctx.subj));
+      let who = ctx.by || ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
       // 글이 대사로 바로 시작하면(「"긴말 필요 없다."」) 이 일의 상대가 먼저 입을 연 것이다
       // 「곽위와 마주 섰다.」처럼 주어 없이 한 사람만 마주한 장면 뒤의 말은 그 사람 말이다
       if (!who && !consec && ctx.sm) who = ctx.sm;
@@ -1123,7 +1123,7 @@ function dlg(html, ctx) {
       (ctx.seq = ctx.seq || []).push(who);
       if (held) { out += held; held = ''; } // 「노인이 말했다.」 같은 꼬리표도 글로 남긴다(소설체)
       out = out.replace(/\s+$/, '');
-      ctx.tag = null; ctx.subj = null; ctx.sm = null; ctx.carry = null; ctx.afterQ = true;
+      ctx.tag = null; ctx.subj = null; ctx.sm = null; ctx.carry = null; ctx.afterQ = true; ctx.by = null;
       spkNote(ctx, who);
       if (who && who !== ctx.lastSpk) { ctx.other = ctx.lastSpk || null; ctx.lastSpk = who; }
       const me = who === '나';

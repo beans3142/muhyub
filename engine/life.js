@@ -344,6 +344,7 @@ function check(P, stat, dc, extra = 0, label = '') {
   else if (stat === '풍모') mod += aptMod(P.apt.풍모, 2);
   else if (stat && stat in P.st) mod += statMod(P, stat);
   if (LIFE.BS && label) mod += LIFE.BS.ckMod(P, stat, label);
+  const cx = LIFE.CHX && LIFE.CHX.ckMod ? LIFE.CHX.ckMod(P, stat, label) : null; if (cx) mod += cx.v;
   const ctx = `${stat || ''} ${label || ''}`; P._lastCk = ctx;
   for (const c of fxAll(P, 'check')) for (const [k, v] of Object.entries(c)) if (typeof v === 'number' && ckMatch(P, k, stat, label, ctx)) { mod += v; const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
   if (LIFE.TF) { const TFx = LIFE.TF; if (/정보/.test(ctx) && TFx.special(P, '정보 +5')) mod += 5; if (/비밀 유지/.test(ctx) && TFx.special(P, '비밀 누설')) mod -= 10; if (/영물/.test(ctx) && TFx.special(P, '영물과 말이 통함')) mod += 20; if (/훔쳐 배우기|한 번 본 초식/.test(ctx) && TFx.special(P, '본 무공을')) mod += 30; if (/취기/.test(ctx)) mod -= 10 * (1 - TFx.mul(P, '주독 문턱')); }
@@ -357,6 +358,7 @@ function check(P, stat, dc, extra = 0, label = '') {
   let r = roll();
   if (!r.ok && P.flags.reroll > 0) { P.flags.reroll--; r = roll(); }
   r.margin = r.n + mod - dc; // 문턱을 얼마나 넘었나(결과를 여러 결로 나눌 때 쓴다)
+  if (cx && cx.v && r.n > fumAt && r.n < critAt && !imm && (r.n + mod >= dc) !== (r.n + mod - cx.v >= dc)) say(P, r.ok ? cx.up : cx.down, 'muted', P.month); // 처지가 판을 뒤집었으면 한 줄로 까닭을 남긴다
   r.stage = r.crit ? '대성공' : r.ok ? '성공' : r.fum ? '대실패' : '실패';
   return r;
 }
@@ -2827,6 +2829,8 @@ function tplWeight(P, t) {
   else if (band && P.realm >= band[1] + 2 && !(t.who.d && t.who.d[0] <= -9) && !LOW_OK_SRC.has(t.src)) w *= 0.2;
   if (P.realm >= 5 && LOW_SRC.has(t.src)) w *= 0.15;
   w *= GRADE_W[gradeOf(t)];
+  // 2026-12-09 선택지 점검 6: 이 생에 이미 겪은 일은 겪은 만큼 덜 뜬다(같은 제목의 갈래 대본도 한 일로 센다). 처음 겪는 일이 먼저 온다
+  { const seenN = Math.max(P.used[t.id] || 0, (P.titleN || {})[t.n] || 0); if (seenN) w *= 1 / (1 + 0.7 * seenN); }
   // 쇠퇴기에는 기연·영물·영약·이름난 고수가 드물고 전성기에는 잦다(기준은 그대로, 만날 기회가 준다)
   if (t._rare == null) t._rare = t.src === '기연' || /pill:|영약|영초|내단/.test(JSON.stringify(t.ch || '')) || !!(t.who && /영물|은거|이름난 고수|숨은 고수|기인|노승|도사|절대고수/.test(t.who.r || ''));
   if (t._rare) w *= vigorOf(P);
@@ -2940,7 +2944,12 @@ function withScene(P, t, sc) {
   const inSect = (P.member && !['객경', '고용'].includes(P.member.kind)) || P.flags.expelled || P.bonds.some(b => b.alive && (b.rels.includes('옛 동문') || (b.rels.includes('스승') && (b.org || b.fid))));
   const one = v => { if (!Array.isArray(v)) return v; let l = v; if (!inSect) { const f = v.filter(x => !SECT_WORD.test(x)); if (f.length) l = f; } if (P.age < 15) { const f = l.filter(x => !/길 가던 나그네|나그네요|길손이오/.test(x)); if (f.length) l = f; } /* 열 살 아이가 '길 가던 나그네요'라 하지 않는다(2026-12-08 UI QA) */ return l[Math.floor(P.R() * l.length)]; };
   const o = Object.assign({}, t);
-  if (sc.s) o.s = one(sc.s);
+  // 2026-12-09 선택지 점검 5: 작은 일(일상·흔함)은 갈래 대본 가운데 짧은 쪽을 더 자주 고르고, 이 생에 이미 겪은 작은 일은 가장 짧은 갈래로. 큰일은 그대로
+  const minor = ['일상', '흔함'].includes(gradeOf(t)) && t.src !== '큰' && t.src !== '기연';
+  const oneS = v => { if (!Array.isArray(v) || v.length < 2 || !minor) return one(v); const pool = v.filter(x => inSect || !SECT_WORD.test(x)), l = pool.length ? pool : v; const len = x => String(x).length, mn = Math.min(...l.map(len));
+    if ((P.titleN || {})[t.n] >= 1) return l.find(x => len(x) === mn);
+    const w = l.map(x => Math.pow(mn / len(x), 2)); let r = P.R() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < l.length; i++) if ((r -= w[i]) <= 0) return l[i]; return l[0]; };
+  if (sc.s && !(minor && (P.titleN || {})[t.n] >= 1 && typeof t.s === 'string' && t.s.length >= 40)) o.s = oneS(sc.s); // 다시 겪는 작은 일은 긴 장면 대본 대신 틀의 짧은 본문으로
   if (sc.ch) o.ch = t.ch.map((c, i) => {
     const x = sc.ch[i]; if (!x) return c;
     const r = Object.assign({}, c.r || {});
@@ -3042,7 +3051,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   const ftalk0 = !btalk && !(rpL && rpL.q) && npc && !mute && !tradeEv && !/"|“/.test(body0) && !(t.who && t.who.k === 'family') ? (P.age < 15 ? (wasNew && LIFE.V2 && LIFE.V2.kid && (npc.age == null || npc.age >= 18) && !/아이|꼬마|아기|동무|소년|소녀/.test(npc.role || '') && P.R() < 0.85 ? LIFE.V2.kid(P, npc) : '') : wasNew && LIFE.V2 ? (P.R() < 0.85 ? (duelAt ? (l => l && `${J(npc.name, '이가')} 말했다. ${l}`)(LIFE.talk(P, npc, /비무|대련/.test(t.n + body0) ? 'spar' : 'foe')) : LIFE.V2.first(P, npc)) : '') : !P.bonds.includes(npc) || !(npc.rels || []).length ? (P.R() < 0.6 && LIFE.talk ? (l => l && `${J(npc.name, '이가')} 말했다. ${l}`)(LIFE.talk(P, npc, 'greet')) : '') : '') : '';
   /* 본문에 이름이 안 나온 사람이 한마디 하면 누구인지(역할)부터 붙인다(2026-12-03 QA: 헌책방 장면의 '량진은 나를 내려다보았다') */
   const ftalk = ftalk0 && npc && !body0.includes(npc.name) && whoTxt && whoTxt !== npc.name ? ftalk0.replace(new RegExp(npc.name.replace(/[^가-힣 ]/g, '.') + '([이가은는과와을를](?![가-힣]))?'), (m0, p) => p ? J(whoTxt, { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 과: '과와', 와: '과와', 을: '을를', 를: '을를' }[p]) : whoTxt) : ftalk0; // 이름을 역할로 바꾸면 조사도 다시 고른다(2026-12-03 QA: '도전자이 말했다')
-  const body = btalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + btalk : ftalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + ftalk : body0, text = recall + (t.homeLife || /봄|여름|가을|겨울|눈이|눈발|함박눈|장마|단오|대보름|정월|섣달|한가위|추석|모깃불|단풍|삼복/.test(body0) ? '' : sceneOf(P, month, t.at, body0)) + (rpL ? rpL.pre : '') /* 본문이 제 계절을 말하면 계절 머리말을 붙이지 않는다(살구꽃 지는 무렵 + 여름밤, 2026-12-04 플레이 QA) */ + body + (sensed ? (/\s$/.test(body) ? '' : ' ') + senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? (rs => rs && !/^\s/.test(rs) ? ' ' + rs : rs || '')(LIFE.D.readScene(P, t, npc, per)) : '');
+  const cue = x => LIFE.asCue ? LIFE.asCue(P, npc, x, body0) : x, body = btalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + cue(btalk) : ftalk ? body0 + (/\s$/.test(body0) ? '' : ' ') + cue(ftalk) : body0, text = recall + (t.homeLife || /봄|여름|가을|겨울|눈이|눈발|함박눈|장마|단오|대보름|정월|섣달|한가위|추석|모깃불|단풍|삼복/.test(body0) ? '' : sceneOf(P, month, t.at, body0)) + (rpL ? rpL.pre : '') /* 본문이 제 계절을 말하면 계절 머리말을 붙이지 않는다(살구꽃 지는 무렵 + 여름밤, 2026-12-04 플레이 QA) */ + body + (sensed ? (/\s$/.test(body) ? '' : ' ') + senseScene(P, npc, !!(whoTxt && body.includes(whoTxt))) : '') + (LIFE.D && LIFE.D.readScene ? (rs => rs && !/^\s/.test(rs) ? ' ' + rs : rs || '')(LIFE.D.readScene(P, t, npc, per)) : '');
   // 선택지마다 조건(need: 조건 문법)이 있으면 맞을 때만 보인다(예: 수하가 있어야 '사람을 보낸다')
   const live0 = t.ch.map((c, i) => [c, i]).filter(([c]) => !c.need || cond(P, c.need, npc));
   // 몸과 머리가 막는 길(2026-12-03): 벙어리는 말로 하는 길, 귀머거리는 듣는 길, 문맹은 글, 외팔은 두 손, 맹인은 눈, 경계선 지능은 꾀가 막힌다. 다 막히면 그대로 둔다
@@ -3056,13 +3065,17 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   // 규칙을 정한 겨루기(항렬 시합·대련·비무)에서는 달아나기·이름 대기·독은 길이 아니다(2026-12-03 QA)
   // 가르침을 청하는 대련, 집안 밥상의 아이 다툼에서도 경공으로 달아나기는 길이 아니다(2026-12-08 UI QA)
   const ruled = /청부|장터의 왈패/.test(t.n || '') || /항렬|겨루는 날|대련|비무|시합|장로들이 적어/.test(body0) || chs.some(c => /대련|비무/.test(c.t || '')) || /^(sb_)?(hr_elder_lesson|hr_rival_kin|branch_meal|s_clan_branch)$/.test(t.id || '');
-  if (npc && chs.some(c => c.c === '싸움')) for (const a of abilityChoices(P, npc, per)) if (!ruled || ['기세', '점혈'].includes(a.ab)) chs.push(a);
+  // 2026-12-09 선택지 점검: 처지가 여는 길은 출처를 달아 두고(_src), 다 모은 뒤 관련도·최근에 본 횟수로 셋까지만 남긴다(engine/choice.js CHX.pick).
+  // 남은 길은 「다른 수」 묶음으로 들어가 한 화면 4개를 넘지 않는다
+  const baseN = chs.length, tagX = (s, a) => (a._src = a._src || s, a);
+  if (npc && chs.some(c => c.c === '싸움')) for (const a of abilityChoices(P, npc, per)) if (!ruled || ['기세', '점혈'].includes(a.ab)) chs.push(tagX('ab', a));
   // 17단계 2-2: 특성이 여는 선택지
-  if (LIFE.D) for (const a of LIFE.D.traitChoices(P, t, chs, npc)) chs.push(a);
-  if (LIFE.TI && npc) for (const a of LIFE.TI.bondChoices(P, t, chs, npc)) chs.push(a); // 아는 사람이면 그 사이가 여는 길
-  if (LIFE.RP && npc) for (const a of LIFE.RP.choices(P, t, chs, npc)) chs.push(a); // 내게 빚진 사람이면 그 빚을 꺼내는 길(engine/rapport.js 7장)
-  if (LIFE.BE) for (const a of LIFE.BE.ctx(P, t, chs, npc, body0)) chs.push(a);
-  if (LIFE.LK) for (const a of LIFE.LK.choices(P, t, chs, npc)) chs.push(a); // 고운 이성에게 따로 말을 붙여 보는 길(engine/looks.js) // 내 처지(재산·의술·수하·소속·정사)가 여는 길
+  if (LIFE.D) for (const a of LIFE.D.traitChoices(P, t, chs, npc)) chs.push(tagX('trait', a));
+  if (LIFE.TI && npc) for (const a of LIFE.TI.bondChoices(P, t, chs, npc)) chs.push(tagX('tie', a)); // 아는 사람이면 그 사이가 여는 길
+  if (LIFE.RP && npc) for (const a of LIFE.RP.choices(P, t, chs, npc)) chs.push(tagX('debt', a)); // 내게 빚진 사람이면 그 빚을 꺼내는 길(engine/rapport.js 7장)
+  if (LIFE.BE) for (const a of LIFE.BE.ctx(P, t, chs, npc, body0)) chs.push(tagX('ctx', a)); // 내 처지(재산·의술·수하·소속·정사)가 여는 길
+  if (LIFE.LK) for (const a of LIFE.LK.choices(P, t, chs, npc)) chs.push(tagX('looks', a)); // 고운 이성에게 따로 말을 붙여 보는 길(engine/looks.js)
+  if (LIFE.CHX) LIFE.CHX.pick(P, t, chs, baseN, npc);
   // 23단계: 선택지마다 읽는 힘(판정 갈래·눈치·경지)만큼 결과를 미리 본다. 'fore' 표시는 힌트 거르개를 지나간다
   const opts = chs.map(c => LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']);
   const introR = LIFE.V ? LIFE.V.intro(P, t) : '', faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = senseDedupe(String(text || ''), [introR, uTxt, faceR].filter(Boolean).join(' '));
@@ -3080,6 +3093,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   }
   if (!Number.isInteger(i) || !chs[i]) i = 0;
   let c = chs[i]; P.curPick = c.t;
+  if (LIFE.CHX) { P._ckNpc = { n: npc, y: P.year, m: P.month }; c = LIFE.CHX.vary(P, t, c, npc) || c; } // 2026-12-09: 처지(명성·외모·경지 차·악명)가 판정과 결과의 크기를 바꾼다(engine/choice.js)
   say(P, `${text}`, t.src === '큰' || t.src === '기연' ? 'big' : '', month);
   if (npc && npc.local) localIntro(P, localById(P, npc.local));
   if (chs.length > 1) say(P, `▸ ${c.t}`, 'pick', month);
@@ -5699,8 +5713,9 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
       if (ok) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람').concat('정인'); n.bond += 10; know(P, n); say(P, c2, 'big', P.month); addAch(P, '정인'); }
       else { n.bond -= 15; say(P, c2, 'ng', P.month); addAch(P, '짝사랑'); if (n.bond < 5) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람'); say(P, '돌아오는 길에 오래 강을 보았다. 마음을 접기로 했다. 접힌 자리는 오래 아팠다.', 'muted', P.month); } }
     }
-  } else if (n.rels.includes('정인') && n.bond >= 60 && !P.bonds.some(b => b !== n && b.alive && (b.rels || []).includes('배우자'))) { // 산 배우자가 있으면 청혼하지 않는다(2026-12-06 check_bonds_view 두 배우자)
+  } else if (n.rels.includes('정인') && n.bond >= 60 && !(n.propWaitY > P.year - 2 * 2 ** Math.min(4, (n.propWaitN || 1) - 1)) && !P.bonds.some(b => b !== n && b.alive && (b.rels || []).includes('배우자'))) { // 2026-12-09: '아직이다'면 고백처럼 두 해·네 해·여덟 해 뒤에 다시 묻는다(한 생에 청혼을 네댓 번 묻던 일) // 산 배우자가 있으면 청혼하지 않는다(2026-12-06 check_bonds_view 두 배우자)
     const ch = yield { ask: '청혼', text: `${J(n.name, '과와')} 백년가약을 맺을까?`, month: P.month, options: [['청혼한다', ''], ['아직이다', '']], who: n };
+    if (ch !== 0) { n.propWaitY = P.year; n.propWaitN = (n.propWaitN || 0) + 1; }
     if (ch === 0) {
       const gap = Math.abs(P.align - (n.t === '사' ? -30 : n.t === '마' ? -60 : 10)) > 60 || (P.origin.status === '천민') !== /천민|노비/.test(n.from || '') || n.rels.includes('원수');
       const gift = proposeGift(P); say(P, `${J(gift, '을를')} 품에 넣고 ${J(n.name, '을를')} 찾아갔다. 내가 물었다. "평생을 함께해 주겠느냐." 내민 손이 떨렸다.`, 'love', P.month);
@@ -8303,7 +8318,7 @@ function* archAsks(P, g) {
     // 사람이 나오는 갈림길인데 글에 그 사람의 말이 없으면, 그 사이와 처지에 맞는 한마디를 붙인다(기록에도 같은 줄이 남는다)
     // 글 속 그 사람의 말(과 내 말)은 둘 사이의 말씨로 고친다(나이·직책·소속·친분). 기록에도 고친 글이 남는다
     if (q && q.ask && q.who && !q.keepTalk && typeof q.who === 'object' && typeof q.text === 'string' && LIFE.SP && /"/.test(q.text)) { const o = archFix(P, q.text), f = LIFE.SP.event(P, q.who, o); if (f !== o) { P._talkFix = { t: o, l: f }; q.text = f; } }
-    if (q && q.ask && q.who && !q.npc && typeof q.text === 'string' && LIFE.anyTalk) { const l = LIFE.anyTalk(P, q.who, q.ask, q.text); if (l) { P._talkAdd = { t: archFix(P, q.text), l }; q.text = q.text + ' ' + l; } }
+    if (q && q.ask && q.who && !q.npc && typeof q.text === 'string' && LIFE.anyTalk) { const l0 = LIFE.anyTalk(P, q.who, q.ask, q.text), l = l0 && LIFE.asCue ? LIFE.asCue(P, q.who, l0, q.text) : l0; if (l) { P._talkAdd = { t: archFix(P, q.text), l }; q.text = q.text + ' ' + l; } }
     // 광증·이지 상실: 손이 먼저 나간다(engine/madness.js). 고를 수 있는 것은 하나뿐이다
     const fz = q && q.ask && LIFE.MAD ? LIFE.MAD.force(P, q) : null;
     if (fz) { const o = q.options[fz.idx]; q.options = [Array.isArray(o) ? [o[0], fz.hint] : o]; if (typeof q.text === 'string') q.text = q.text + ' ' + fz.line; yield q; r = g.next(fz.idx); continue; }
