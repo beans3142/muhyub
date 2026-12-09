@@ -123,6 +123,23 @@ function deadNamesake(P, l) {
 // 화경과 자리는 v2/data/people.js가 정하고, 그 소식은 연대기 사건으로 따로 들린다
 const OFF_CANON = /^강호 소문: .*(화경에 올랐다는 소문|총채주가 바뀌었다|소가주가 마교 여인과|가주가 후계를 정하지 못한 채|장문인이 폐관에 들었다|은퇴를 선언했다)/;
 const offCanon = t => OFF_CANON.test(String(t).replace(/<[^>]+>/g, ''));
+// 글 줄이기(2026-12-10 사용자: 쓸데없이 긴 글). ver 1 파일은 그대로 두고 ver 2가 보여 주는 글만 다듬는다.
+// 1) 고른 뒤 기록에 붙는 【제목】 본문 줄이 바로 뒤에 같은 본문으로 또 나오면 앞의 것을 지운다
+const plainS = t => String(t || '').replace(/<[^>]+>/g, '').trim();
+function dupQ(ls, k) {
+  const l = ls[k]; if (!l || l.cls !== 'qtext') return false;
+  if (/^【(이번 달 할 일|앞으로 몇 해|올해 찾아갈 사람)/.test(plainS(l.t))) return true; // 메뉴의 물음(‘해 볼 만한 일이 세 가지 있다’)은 고른 줄과 고를 수 있던 길이 이미 말한다
+  const body = plainS(l.t).replace(/^【[^】]*】\s*/, ''), head = body.slice(0, 24); if (head.length < 12) return false;
+  for (let j = Math.max(0, k - 4); j <= Math.min(ls.length - 1, k + 4); j++) if (j !== k && ls[j] && ls[j].cls !== 'qtext' && plainS(ls[j].t).includes(head)) return true;
+  return false;
+}
+// 2) 날씨·계절 머리말("보름달이 유난히 밝은 밤.")과 시대 머리말("전란 소식이 끊이지 않는다.")은 시대 줄과 달 이름이 이미 말해 준다. 긴 글에서는 뺀다
+const SCENE_CUT = () => SCENE_CUT.l || (SCENE_CUT.l = (LIFE.SCENE_PH || []).filter(x => x.length >= 6).sort((a, b) => b.length - a.length));
+function trimScene(t) {
+  if (typeof t !== 'string' || t.length < 60) return t;
+  for (const ph of SCENE_CUT()) if (t.includes(ph + ' ')) t = t.split(ph + ' ').join('');
+  return t;
+}
 function scrubLog(P) {
   // 세력 없는 출신은 ver 1이 지역의 아무 고을에서 태어나게 한 뒤 집을 옮긴다. 태어난 곳 줄을 시작점의 고을로 맞춘다
   if (P.v2 && !P.v2.bornFix && P.log && P.log.length) {
@@ -137,7 +154,8 @@ function scrubLog(P) {
       const l = ls[k]; if (!l || typeof l.t !== 'string') continue;
       l.t = scrubText(l.t);
       if (P.v2) deadNamesake(P, l);
-      if (P.v2 && (!varyLine(P, l) || offCanon(l.t))) { ls.splice(k, 1); k--; }
+      if (P.v2 && (!varyLine(P, l) || offCanon(l.t) || dupQ(ls, k))) { ls.splice(k, 1); k--; continue; }
+      if (P.v2) l.t = trimScene(l.t);
     }
     c._v2s = k;
   }
@@ -846,6 +864,21 @@ function quietAnswer(P, v) {
   return null;
 }
 // 자동 진행(게이트, 화면의 '자동')은 phase 1의 뜻대로 대개 사문에 남는다. 사람이 고를 때는 그대로 다 고를 수 있다
+// 산채·수로채·교에서 자라는 아이는 열다섯 전후로 칼부림에 끌려 나간다. ver 1대로 두면 녹림 아이 열 중 아홉이 대전 전에 죽어
+// 메인스트림을 보지 못한다(2026-12-10 QA). 열여덟 전 싸움에서 죽게 되면 두 번까지는 형님이나 동료가 끌어내 살린다. 중상은 그대로 입는다
+const RESCUE = { 사: '숨이 넘어가려는 찰나, 형님들이 나를 둘러메고 빠져나왔다. 사흘 만에 눈을 떴다.', 마: '쓰러진 나를 같은 조의 교도가 끌어냈다. 교의 의원이 사흘 밤을 붙들고 있었다.' };
+if (LIFE.AF && LIFE.AF.save) {
+  const oSave = LIFE.AF.save;
+  LIFE.AF.save = function (P, kind, cause) {
+    if (oSave.apply(this, arguments)) return true;
+    const st = P && P.v2 && W.STARTS[P.v2.start], line = st && RESCUE[st.side];
+    if (line && kind === 'combat' && P.age < 18 && (P.v2.rescued || 0) < 2) {
+      P.v2.rescued = (P.v2.rescued || 0) + 1; I().say(P, line, 'big'); P.hurt = Math.max(P.hurt || 0, 2);
+      P.events.push(`${P.age}세에 칼끝에서 끌려 나와 살았다`); return true;
+    }
+    return false;
+  };
+}
 const LEAVE = /사문을 나와 내 길을|칼을 내려놓고 생업으로|를 나와 다른 생업|을 나와 다른 생업|를 나와 과거|을 나와 과거/;
 const oAuto = LIFE.autoPick;
 LIFE.autoPick = function (P, opts, R) {
@@ -876,7 +909,7 @@ LIFE.run = function* (P) {
       if (P.v2.sceneMo === k) m[k + 's'] = m[k + 's'] || 0;
     }
     scrubLog(P);
-    if (v && v.ask && typeof v.text === 'string') v.text = scrubText(v.text);
+    if (v && v.ask && typeof v.text === 'string') v.text = trimScene(scrubText(v.text));
     if (v && v.ask && Array.isArray(v.options)) for (const o of v.options) if (o) { if (typeof o.t === 'string') o.t = scrubText(o.t); if (typeof o.d === 'string') o.d = scrubText(o.d); }
     const a = yield v; r = g.next(a);
   }
