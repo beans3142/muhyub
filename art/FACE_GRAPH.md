@@ -274,7 +274,11 @@
 | C10_n14 | 58 | m | demon | muscle scar scowl smile square | 늙은 마교 교도, 근육 흉터 (Gemini) |   |
 | C10_n15 | 72 | m | demon | beard scar scowl smile thin | 늙은 마교 교도, 긴 백발 (Gemini) |   |
 | C10_n16 | 56 | m | demon | eyepatch scar scowl smile stubble | 늙은 마교 교도, 외눈 안대 (Gemini) |   |
+| C10_n17 | 8 | m | demon | bald scowl thin | 마교 아이, 교도 자식 (Gemini) | 소년·소녀 civ: A08_3 0.19; shadow: C16_n2 0.29; sect: K_sect_km 0.29; escort: C28 0.18 |
+| C10_n18 | 11 | m | demon | fat scowl topknot | 마교 소년, 통통 (Gemini) | 청년 civ: A08_2_s2 0.49; sect: K_sect_g3m_2 0.42; mart: D01_n1 0.41; escort: B31_n2 0.23; gov: B26 0.16 |
+| C10_n19 | 14 | m | demon | scowl tall thin | 마교 소년 수련생 (Gemini) | 청년 civ: A13 0.47; black: C13_n1 0.24; shadow: C17m 0.23; sect: K_sect_dgm_2 0.33; clan: C05_s2 0.18; mart: C07_n2 0.18; escort: C28_3 0.31; gov: C20 0.22 |
 | C10_n2 | 19 | m | demon | scar scowl smile thin | 마교 교도 수련생, 마른 몸 (Gemini) | 중년 black: C14m_o1 0.22; shady: D12 0.18; shadow: C17m_n2 0.17; sect: K_sect_g1m 0.27; mart: D03_n1 0.19; gov: E06_n1 0.18 |
+| C10_n20 | 13 | m | demon | messy | 마교 소년, 작은 (Gemini) | 청년 civ: A13_n1 0.19; sect: K_sect_g3m_2 0.20; escort: C28_3 0.17 |
 | C10_n3 | 27 | m | demon | longface scowl tall thin | 마교 추살대, 키 큰 냉혈 | 중년 civ: A27_n1 0.17; black: C13_n8 0.32; shady: D12_n2 0.20; shadow: C17m_n2 0.16; sect: K_sect_g1m 0.22; mart: C08_o1 0.19; escort: C29_n5 0.19; gov: E06_n1 0.38 |
 | C10_n4 | 33 | m | demon | bald fat roundface | 마교 교도, 뚱뚱한 장사 | 중년 black: C13_n3 0.42; shady: B29_n1 0.47; shadow: C17m_o1 0.41; sect: K_sect_g1m_3 0.32; gov: E06_s3 0.16 |
 | C10_n5 | 43 | m | demon | mustache scar scowl smile thin topknot | 마교 집사 | 노년 civ: A26_n2 0.22; black: C13_s4 0.21; shadow: C17m_n3 0.29; sect: K_sect_dgm_5 0.32; clan: C05_n2 0.28; escort: C29_n4 0.23; gov: B24_n2 0.16 |
@@ -287,6 +291,10 @@
 | C10f_n1 | 21 | f | demon |  | 마교 여교도 | 중년  |
 | C10f_n10 | 58 | f | demon | fat muscle scar scowl smile | 늙은 마교 여교도, 건장 (Gemini) |   |
 | C10f_n11 | 69 | f | demon | scar scowl smile | 늙은 마교 노파 (Gemini) |   |
+| C10f_n12 | 7 | f | demon | braid roundface | 마교 여자아이 (Gemini) | 소년·소녀 civ: A11 0.40; sect: K_sect_kf 0.41 |
+| C10f_n13 | 10 | f | demon | narroweyes scowl thin | 마교 소녀, 마른 (Gemini) | 청년 civ: A17_2 0.40; black: C13_n6 0.22; shady: B30 0.17; shadow: C16f 0.23; clan: C04f 0.30; mart: B32_3 0.32 |
+| C10f_n14 | 15 | f | demon | eyepatch pale ponytail scowl smile | 마교 소녀 수련생 (Gemini) | 청년 civ: A17_2 0.19; black: C13_n4 0.24; sect: K_sect_g3f_4 0.22; clan: C04f 0.30; mart: C07_n6 0.19 |
+| C10f_n15 | 12 | f | demon | braid | 마교 소녀, 땋은 머리 (Gemini) | 청년 civ: A16_2 0.32; black: C13f_n2 0.23; shady: B30 0.30; shadow: C17 0.19; sect: K_sect_g3f 0.42; clan: C06_n1 0.18; mart: C07f 0.41; escort: C28_n6 0.38 |
 | C10f_n2 | 20 | f | demon | scar scowl smile | 마교 여교도 (Gemini) | 중년 civ: A22 0.20; black: C14_o1 0.26; sect: K_sect_dgf_3 0.17 |
 | C10f_n3 | 31 | f | demon | braid scar tall thin | 마교 여추살대 | 중년 civ: A22 0.15; black: C14_o1 0.30; shadow: C17_o2 0.16; sect: K_sect_dgf 0.18; mart: C08f_n1 0.18 |
 | C10f_n4 | 44 | f | demon | bun fat roundface scar scowl smile thin | 마교 여집사, 통통 | 노년 civ: A30_n1 0.21; shady: D12_n4 0.46; gov: C21f 0.24 |
