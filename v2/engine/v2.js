@@ -839,14 +839,25 @@ function quietAnswer(P, v) {
     if (P.v2.rumorY != null && P.year - P.v2.rumorY < 2) return skip;
     P.v2.rumorY = P.year;
   }
+  // 열 살에 집 앞 사문에 드는 출신은 그 전에 다른 문파의 산문 시험을 보러 떠나지 않는다(화산 아이가 무당 산문 앞에 서는 일)
+  if (/^산문(이 열린다|의 제자 시험)$/.test(k) && !P.member && (W.STARTS[P.v2.start] || {}).sect && P.age < 11) { const r = opts.findIndex(o => /집에 남는다|나서지 않는다/.test(label(o))); if (r >= 0) return r; }
   // 교의 아이는 열다섯에 교를 나갈 길이 없다. 성인식은 묻지 않고 교에 남는다(배교자는 쫓긴다)
   if (k === '성인식' && P.member && P.member.fid === 'demon') { const r = opts.findIndex(o => /에 남아 수련한다/.test(label(o))); if (r >= 0) return r; }
   return null;
 }
 // 자동 진행(게이트, 화면의 '자동')은 phase 1의 뜻대로 대개 사문에 남는다. 사람이 고를 때는 그대로 다 고를 수 있다
+const LEAVE = /사문을 나와 내 길을|칼을 내려놓고 생업으로|를 나와 다른 생업|을 나와 다른 생업|를 나와 과거|을 나와 과거/;
 const oAuto = LIFE.autoPick;
 LIFE.autoPick = function (P, opts, R) {
-  if (P && P.v2 && Array.isArray(opts)) { const r = opts.findIndex(o => /에 남아 수련한다$/.test(String(Array.isArray(o) ? o[0] : o))); if (r >= 0 && (R || Math.random)() < 0.85) return r; }
+  if (P && P.v2 && Array.isArray(opts)) {
+    const lab = o => String(Array.isArray(o) ? o[0] : o);
+    const r = opts.findIndex(o => /에 남아 수련한다$/.test(lab(o))); if (r >= 0 && (R || Math.random)() < 0.85) return r;
+    // 제 발로 사문을 나오는 갈래(사문을 나와 내 길을, 칼을 내려놓고 생업으로)는 자동 진행이 열에 아홉은 피한다
+    if (P.member && opts.some(o => LEAVE.test(lab(o))) && (R || Math.random)() < 0.9) {
+      const keep = opts.map((o, k) => k).filter(k => !LEAVE.test(lab(opts[k])));
+      if (keep.length) { const a = oAuto.apply(this, arguments); return keep.includes(a) ? a : keep[0]; }
+    }
+  }
   return oAuto.apply(this, arguments);
 };
 // 갈림길이 있었던 달을 적는다(큰 사건 장면을 다른 갈림길과 같은 달에 두지 않으려고)
