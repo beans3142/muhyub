@@ -191,9 +191,18 @@ const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OU
 // 확정한 그림만 쓴다. 확정은 나이 단계별이다. 평민은 2026-12-08에 걷다 돌아보는 그림을 35~54로 옮기고 16~34를 수줍은 땋은 머리 그림으로 새로 넣었다.
 // 새 처지를 더할 때는 확정 전까지 여기서 빼 두면 일반 주인공 그림이 나온다
 const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_rich$|^P_fbE_[23]_civ$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
+// 경국지색은 어느 처지에서도 미인 그림을 벗지 않는다(2026-12-09 사용자: 화산파를 나와 장난파를 세우자 미인 얼굴이 뚱뚱하게 웃는 아저씨 같은 그림으로 바뀌었다).
+// 처지에 맞는 그림이 없으면 같은 나이 단계에서 마지막으로 쓴 미인 그림을 그대로 두고, 그것도 없으면 평민 미인 그림으로 메운다
 function beautyArt(P) {
   if (P.sex !== 'f' || !isBeauty(P)) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
+  const b = beautyArt0(P, st);
+  if (b) { P._beautyLast = { st, id: b }; return b; }
+  const l = P._beautyLast; if (l && l.st === st && hasArt(l.id)) return l.id;
+  const r = (P._wb ?? 1) >= 2 && beautyHas(`P_fbE_${st}_rich`) && `P_fbE_${st}_rich`; if (r) return r;
+  return beautyHas(`P_fbE_${st}_civ`) ? `P_fbE_${st}_civ~` + ['e_poor', 'e_civ', 'e_mid'][Math.min(2, P._wb ?? 1)] : null;
+}
+function beautyArt0(P, st) {
   const o = P.origin || {}, mf = P.member && L.facDef(P.member.fid);
   const id = (w, k) => beautyHas(`P_fb${w}_${st}_${k}`) ? `P_fb${w}_${st}_${k}` : null; // 다른 나이 단계 그림으로 메우지 않는다
   // B 정파 옷과 E 평민 옷은 키 색으로 그려 팔레트로 칠한다: 정파는 문파 색(SECT_PAL, 없으면 흰 옷에 남색), 평민은 형편(_wb 0 하층민, 1 평민, 2 넉넉한 집)
@@ -201,7 +210,15 @@ function beautyArt(P) {
     const w = BEAUTY_T[mf.t], b = w && id(w, BEAUTY_OUT[w]);
     return !b ? null : w === 'B' ? b + '~' + (SECT_PAL[mf.id] || 'jeong') : w === 'A' && A_BAND[mf.id] ? b + '~' + A_BAND[mf.id] : b;
   }
-  if (P.force) return null;
+  // 내가 세운 세력의 우두머리: 세력의 결(엔진 foundForce와 같은 셈: 교단 마, 산채 사, 상단 중, 그 밖은 내 성향)로 고른다.
+  // 정파 문파를 세웠으면 정파 옷 그림에 떠난 무인과 같은 색을 입힌다(옛 사문 색은 벗는다). 상단은 비단옷
+  if (P.force) {
+    const k = P.force.kind, t = k === '교단' ? '마' : k === '산채' || k === '살막' ? '사' : k === '상단' ? '중' : (P.align || 0) < -20 ? '사' : '정';
+    if (t === '중') return id('E', 'rich');
+    const w = BEAUTY_T[t], b = w && id(w, BEAUTY_OUT[w]);
+    if (b) return w === 'B' ? b + '~' + EX_JEONG_PAL[(P.seed || 0) % EX_JEONG_PAL.length] : b;
+    return null;
+  }
   // 정파를 떠난 무인(하산·파문·배신, 2026-12-09)은 정파 옷 그림을 그대로 두고 색만 바꾼다. 평민 그림으로 갈아입히면 다른 사람(아줌마)처럼 보였다
   const exF = !P.career && P.flags && P.flags.ronin && ((P.flags.apostate && P.flags.apostate.fid) || P.flags.expelled || P._exFac), xf = exF && L.facDef(exF);
   if (xf && BEAUTY_T[xf.t] === 'B') { const b = id('B', 'jeong'); if (b) return b + '~' + EX_JEONG_PAL[(P.seed || 0) % EX_JEONG_PAL.length]; }
@@ -225,8 +242,8 @@ function playerArt(P) {
 function playerArt0(P, base, has, anyAge) {
   if (P.member) {
     const f = L.facDef(P.member.fid), lad = f && LADDERS[f.lad], lead = f && lad && P.member.rank >= lad.length - 2 && LEADER_ART(f);
-    // 경국지색 마교 여자는 교주가 되어도 자기 얼굴(35~54 확정 그림이 있을 때)
-    if (lead && anyAge(lead) && !(f.t === '마' && beautyArt(P))) return anyAge(lead);
+    // 경국지색 여자는 교주·맹주·사도련주가 되어도 자기 얼굴(수장 그림은 일반 얼굴이라 미인이 다른 사람이 된다, 2026-12-09)
+    if (lead && anyAge(lead) && !beautyArt(P)) return anyAge(lead);
   }
   const beauty = beautyArt(P);
   if (beauty) return beauty;

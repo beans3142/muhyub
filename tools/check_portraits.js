@@ -82,6 +82,16 @@ spec({ ...BF, flags: { ronin: true, apostate: { fid: 'huashan', y: 1 } } }, 'P_f
 spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang' }, 'P_fbB_2_jeong~c_olive', '정파에서 떳떳이 하산해도 같은 그림');
 spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang', career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '떠난 뒤 생업을 얻으면 생업 그림');
 spec({ ...BF, member: { fid: 'liushan', rank: 2 } }, 'P_fbG_2_gwan', '경국지색 관부');
+// 세력을 세운 경국지색도 미인 그림(2026-12-09: 화산파를 나와 장난파를 세우자 일반 우두머리 그림으로 바뀌었다)
+spec({ ...BF, flags: { ronin: true }, _exFac: 'huashan', force: { name: '장난파', kind: '문파', men: 20 } }, 'P_fbB_2_jeong~c_olive', '정파 문파를 세운 경국지색은 떠돌 때와 같은 그림');
+spec({ ...BF, force: { name: '흑풍채', kind: '산채', men: 20 } }, 'P_fbC_2_sa', '산채를 세운 경국지색은 사파 그림');
+spec({ ...BF, force: { name: '혈교', kind: '교단', men: 20 } }, 'P_fbA_2_ma', '교단을 세운 경국지색은 마교 그림');
+spec({ ...BF, force: { name: '금화상단', kind: '상단', men: 20 } }, 'P_fbE_2_rich', '상단을 세운 경국지색은 비단옷');
+spec({ ...BF, age: 40, member: { fid: 'league', rank: 99 } }, 'P_fbB_3_jeong~jeong', '맹주가 된 경국지색도 자기 얼굴');
+{ ctx.testP = Object.assign({ age: 22, member: null, realm: 3, arts: [], wealth: 60, origin: { wealth: 1 }, seed: 7, apt: { 풍모: 50 } }, BF, { flags: { ronin: true }, _exFac: 'huashan' });
+  const before = run('portrait(testP)'); run("testP.force = {name:'장난파', kind:'문파', men:20}"); const after = run('portrait(testP)');
+  assert.match(after, /^P_fb/, '세력을 세운 뒤에도 미인 그림: ' + after); assert.equal(after.split('~')[0], before.split('~')[0], '세우기 전과 같은 미인');
+  run("testP.career = 'merchant'"); assert.match(run('portrait(testP)'), /^P_fb/, '생업을 얹어도 미인 그림'); }
 spec({ ...BF, career: 'geomancer' }, 'P_fbD_2_fangshi', '경국지색 방사');
 spec({ ...BF, origin: { id: 'taoistfam', wealth: 1 } }, 'P_fbD_2_fangshi', '화거도사 집에서 난 경국지색은 방사 옷');
 spec({ ...BF, seed: 10, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '경국지색 기녀(seed 0번 색은 원래 색)');
