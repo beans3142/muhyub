@@ -111,7 +111,15 @@ const careerArt = (career, sex) => {
   if ([21, 26].includes(b)) return sex === 'f' ? (hasArt(`B${pad(b)}f`) ? `B${pad(b)}f` : null) : `B${pad(b)}`;
   return `B${pad(b + (sex === 'f' ? 1 : 0))}`;
 };
-const civArt = (age, sex, wb) => `A${pad((age < 10 ? 0 : age < 16 ? 1 : age < 35 ? 2 : age < 55 ? 3 : 4) * 6 + (sex === 'f' ? 3 : 0) + wb + 1)}`;
+const civArt0 = (age, sex, wb) => `A${pad((age < 10 ? 0 : age < 16 ? 1 : age < 35 ? 2 : age < 55 ? 3 : 4) * 6 + (sex === 'f' ? 3 : 0) + wb + 1)}`;
+// 평민 자리 그림이 그림에 보이는 나이와 다르면(2026-12-09 눈 검사: A19 '장년 빈천 남'은 예순 노인 얼굴) 같은 성별·나이 단계의 평민 그림 중 형편이 가장 가까운 것
+const civArt = (age, sex, wb) => {
+  const id = civArt0(age, sex, wb), M = window.PORTRAIT_META, m = M && M[id];
+  if (!m || (m.sex === sex && faceStage(m.age) === faceStage(age))) return id;
+  let best = null, bd = 9;
+  for (const [k, v] of Object.entries(M)) if (/^A\d\d(_\d)?$/.test(k) && v.cls === 'civ' && v.sex === sex && faceStage(v.age) === faceStage(age)) { const d = Math.abs((v.wb ?? 1) - wb); if (d < bd) { bd = d; best = k; } }
+  return best || id;
+};
 // 세력 계열 그림을 세력 성격(종교·사다리·정사)으로 고른다. 계열만으로 고르면 소림 장문인에게 개방 방주(C03)가,
 // 전진교 도사에게 소림 무승(C23)이, 사도련에게 무림맹 복장(C07~C09)이, 세가 딸에게 쉰 살 여가주(C06)가 뜬다
 const MED_FAC = new Set(['shenyi', 'yaowang', 'yijia']);
@@ -441,7 +449,7 @@ const BOSS_ROLE = /장문|가주|교주|방주|수장|포주|기루 주인|기�
 const ELDER_PIC_ROLE = /장로|원로|태상|노승|은거|노고수|사부/;
 // 간부(우두머리 아래 중간 직위). 간부 그림(meta.officer)은 이 역할에 덤을 받고, 졸개·제자 역할에는 쓰지 않는다(2026-12-09: 당주·호법·두목·천호가 모두 '고수' 그림 한 칸으로 뭉치던 문제)
 const OFFICER_ROLE = /당주|각주|호법|단주|향주|분타주|두목|부채주|천호|백호|당두|표두|대주|조장|총관|습격대장|사자$|밀사|지휘/;
-const LOW_PIC_ROLE = /제자|졸개|조원|교도|입문|견습|말단|심부름|지망생|수하/;
+const LOW_PIC_ROLE = /제자|졸개|조원|교도|입문|견습|말단|심부름|지망생|수하|교두|사범|무사$/; // 교두·사범: 갑옷 장수(C08) 같은 간부 그림이 세가 무사 교두로 나오던 문제(2026-12-09)
 const TEMPER_MOOD = { 다정하다: 'warm', 쾌활하다: 'warm', '의리가 있다': 'warm', 무뚝뚝하다: 'cold', 차갑다: 'cold', '고집이 세다': 'proud', '허영심이 있다': 'proud', 당차다: 'proud', '욕심이 많다': 'sly', 짓궂다: 'sly', '수줍음이 많다': 'shy', '속이 깊다': 'calm' };
 // 부모 성정(G.PARENT_TEMPER)처럼 문장으로 된 성정도 읽는다
 const moodOf = t => !t ? null : TEMPER_MOOD[t] || (/웃음|정이 많|다정|쾌활|나선다/.test(t) ? 'warm' : /말수가 적|무뚝뚝|차갑|화를/.test(t) ? 'cold' : /고집|허영|당차/.test(t) ? 'proud' : /셈이 밝|욕심|짓궂/.test(t) ? 'sly' : /겁이|수줍/.test(t) ? 'shy' : /부지런|신중|깊/.test(t) ? 'calm' : null);

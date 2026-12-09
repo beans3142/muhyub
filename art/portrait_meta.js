@@ -121,7 +121,7 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "A19": {
-  "age": 42,
+  "age": 62,
   "sex": "m",
   "cls": "civ",
   "wb": 0
@@ -136,7 +136,7 @@ window.PORTRAIT_META = {
  "A21": {
   "age": 42,
   "sex": "m",
-  "cls": "civ",
+  "cls": "gov",
   "wb": 2,
   "mood": "cold"
  },
@@ -204,7 +204,7 @@ window.PORTRAIT_META = {
   "cls": "farm"
  },
  "B02": {
-  "age": 35,
+  "age": 24,
   "sex": "f",
   "cls": "farm"
  },
@@ -230,7 +230,7 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "B07": {
-  "age": 55,
+  "age": 42,
   "sex": "m",
   "cls": "herb",
   "mood": "calm"
@@ -319,7 +319,7 @@ window.PORTRAIT_META = {
   "cls": "scholar"
  },
  "B23": {
-  "age": 40,
+  "age": 28,
   "sex": "f",
   "cls": "scholar",
   "mood": "calm"
@@ -342,7 +342,7 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "B27": {
-  "age": 55,
+  "age": 44,
   "sex": "m",
   "cls": "med",
   "mood": "sly"
@@ -369,7 +369,7 @@ window.PORTRAIT_META = {
   "cls": "escort"
  },
  "B32": {
-  "age": 35,
+  "age": 23,
   "sex": "f",
   "cls": "mart",
   "mood": "cold"
@@ -420,6 +420,7 @@ window.PORTRAIT_META = {
   "age": 40,
   "sex": "m",
   "cls": "mart",
+  "officer": true,
   "mood": "cold"
  },
  "C09": {
@@ -435,7 +436,7 @@ window.PORTRAIT_META = {
   "cls": "demon"
  },
  "C11": {
-  "age": 45,
+  "age": 34,
   "sex": "f",
   "cls": "demon",
   "elder": true,
@@ -454,7 +455,7 @@ window.PORTRAIT_META = {
   "cls": "black"
  },
  "C14": {
-  "age": 38,
+  "age": 28,
   "sex": "f",
   "cls": "black"
  },
@@ -482,6 +483,7 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cls": "shadow",
   "lead": true,
+  "officer": true,
   "mood": "warm"
  },
  "C19": {
@@ -550,7 +552,7 @@ window.PORTRAIT_META = {
   "mood": "calm"
  },
  "C30": {
-  "age": 50,
+  "age": 36,
   "sex": "f",
   "cls": "merchant",
   "lead": true,
@@ -600,7 +602,7 @@ window.PORTRAIT_META = {
   "cls": "mart"
  },
  "C08f": {
-  "age": 40,
+  "age": 30,
   "sex": "f",
   "cls": "mart",
   "mood": "cold"
@@ -1795,12 +1797,12 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "D13": {
-  "age": 58,
+  "age": 45,
   "sex": "m",
   "cls": "story"
  },
  "D14": {
-  "age": 50,
+  "age": 38,
   "sex": "m",
   "cls": "steward"
  },
@@ -2246,7 +2248,7 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "K_sect_g1f": {
-  "age": 45,
+  "age": 32,
   "sex": "f",
   "cls": "sect"
  },
@@ -2327,10 +2329,9 @@ window.PORTRAIT_META = {
   "mood": "calm"
  },
  "K_sect_elf_2": {
-  "age": 50,
+  "age": 28,
   "sex": "f",
   "cls": "sect",
-  "elder": true,
   "mood": "cold"
  },
  "K_sect_g1m_2": {
@@ -2420,7 +2421,7 @@ window.PORTRAIT_META = {
   "cls": "sect"
  },
  "K_sect_g1f_2": {
-  "age": 41,
+  "age": 27,
   "sex": "f",
   "cls": "sect",
   "mood": "warm"
@@ -2473,7 +2474,7 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "K_sect_dgm_2": {
-  "age": 42,
+  "age": 28,
   "sex": "m",
   "cls": "sect",
   "officer": true,
@@ -2487,7 +2488,7 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "K_sect_dgf_2": {
-  "age": 40,
+  "age": 28,
   "sex": "f",
   "cls": "sect",
   "officer": true,
@@ -2535,7 +2536,7 @@ window.PORTRAIT_META = {
   "cls": "smith"
  },
  "E01": {
-  "age": 60,
+  "age": 46,
   "sex": "m",
   "cls": "village",
   "mood": "calm"
@@ -2565,8 +2566,7 @@ window.PORTRAIT_META = {
  "C05_s2": {
   "age": 30,
   "sex": "m",
-  "cls": "clan",
-  "elder": true
+  "cls": "clan"
  },
  "C21_s2": {
   "age": 30,
@@ -2609,7 +2609,7 @@ window.PORTRAIT_META = {
   "cls": "farm"
  },
  "B07_s3": {
-  "age": 46,
+  "age": 24,
   "sex": "m",
   "pal": "civ",
   "cls": "herb",
@@ -2910,7 +2910,7 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "D14_n1": {
-  "age": 12,
+  "age": 17,
   "sex": "f",
   "pal": "civ",
   "cls": "steward",
@@ -2937,13 +2937,13 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "C04_n5": {
-  "age": 13,
+  "age": 17,
   "sex": "m",
   "cls": "clan",
   "mood": "proud"
  },
  "C04_n6": {
-  "age": 12,
+  "age": 16,
   "sex": "f",
   "cls": "clan",
   "mood": "warm"
@@ -3055,12 +3055,12 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "B13_n6": {
-  "age": 64,
+  "age": 46,
   "sex": "m",
   "cls": "inn"
  },
  "B13_n7": {
-  "age": 60,
+  "age": 48,
   "sex": "m",
   "cls": "inn",
   "mood": "warm"
@@ -3072,7 +3072,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "B13_n9": {
-  "age": 58,
+  "age": 45,
   "sex": "m",
   "cls": "inn",
   "mood": "sly"
@@ -3113,7 +3113,7 @@ window.PORTRAIT_META = {
   "cls": "escort"
  },
  "C29f_n1": {
-  "age": 46,
+  "age": 30,
   "sex": "f",
   "cls": "escort"
  },
@@ -3287,7 +3287,7 @@ window.PORTRAIT_META = {
   "cls": "porter"
  },
  "B03_n1": {
-  "age": 44,
+  "age": 30,
   "sex": "m",
   "cls": "fish"
  },
@@ -3406,7 +3406,7 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "C06_n1": {
-  "age": 48,
+  "age": 32,
   "sex": "f",
   "cls": "clan",
   "lead": true
@@ -3430,7 +3430,7 @@ window.PORTRAIT_META = {
   "officer": true
  },
  "C04f_n1": {
-  "age": 42,
+  "age": 28,
   "sex": "f",
   "cls": "clan",
   "mood": "calm"
@@ -3442,7 +3442,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "C04f_n3": {
-  "age": 38,
+  "age": 25,
   "sex": "f",
   "cls": "clan"
  },
@@ -3452,7 +3452,7 @@ window.PORTRAIT_META = {
   "cls": "foreign"
  },
  "C25f_n2": {
-  "age": 44,
+  "age": 28,
   "sex": "f",
   "cls": "foreign"
  },
@@ -3486,7 +3486,7 @@ window.PORTRAIT_META = {
   "cls": "shadow"
  },
  "C16f_n1": {
-  "age": 42,
+  "age": 30,
   "sex": "f",
   "cls": "shadow"
  },
@@ -3508,7 +3508,7 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "E05_n3": {
-  "age": 46,
+  "age": 30,
   "sex": "f",
   "cls": "shady",
   "elder": true,
@@ -3582,7 +3582,7 @@ window.PORTRAIT_META = {
   "wb": 0
  },
  "A23_n1": {
-  "age": 44,
+  "age": 28,
   "sex": "f",
   "cls": "civ",
   "wb": 1,
@@ -3613,7 +3613,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "B09_n4": {
-  "age": 68,
+  "age": 50,
   "sex": "m",
   "cls": "smith"
  },
@@ -3631,7 +3631,7 @@ window.PORTRAIT_META = {
   "cls": "scholar"
  },
  "B22_n5": {
-  "age": 55,
+  "age": 44,
   "sex": "m",
   "cls": "scholar"
  },
@@ -3666,7 +3666,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "B02_n4": {
-  "age": 68,
+  "age": 50,
   "sex": "f",
   "pal": "civ",
   "cls": "farm"
@@ -3728,7 +3728,7 @@ window.PORTRAIT_META = {
   "cls": "steward"
  },
  "C11m_n2": {
-  "age": 68,
+  "age": 45,
   "sex": "m",
   "cls": "demon",
   "elder": true
@@ -3752,10 +3752,9 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "E05_n2": {
-  "age": 47,
+  "age": 36,
   "sex": "m",
   "cls": "shady",
-  "elder": true,
   "mood": "sly"
  },
  "B09_n3": {
@@ -3771,14 +3770,14 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "A22_n1": {
-  "age": 44,
+  "age": 26,
   "sex": "f",
   "pal": "civ",
   "cls": "civ",
   "wb": 0
  },
  "A24_n1": {
-  "age": 48,
+  "age": 30,
   "sex": "f",
   "cls": "civ",
   "wb": 2,
@@ -3791,13 +3790,13 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "B32_n1": {
-  "age": 46,
+  "age": 26,
   "sex": "f",
   "cls": "mart",
   "mood": "calm"
  },
  "C08f_n1": {
-  "age": 50,
+  "age": 36,
   "sex": "f",
   "cls": "mart"
  },
@@ -3814,7 +3813,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "E02_n2": {
-  "age": 63,
+  "age": 46,
   "sex": "m",
   "pal": "civ",
   "cls": "porter"
@@ -3838,7 +3837,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "E03_n2": {
-  "age": 47,
+  "age": 28,
   "sex": "f",
   "pal": "civ",
   "cls": "village",
@@ -3858,7 +3857,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "D03_n1": {
-  "age": 62,
+  "age": 40,
   "sex": "m",
   "cls": "mart",
   "mood": "calm"
@@ -3869,7 +3868,7 @@ window.PORTRAIT_META = {
   "cls": "mart"
  },
  "D03_n3": {
-  "age": 58,
+  "age": 45,
   "sex": "m",
   "cls": "mart",
   "mood": "cold"
@@ -3895,23 +3894,23 @@ window.PORTRAIT_META = {
   "mood": "shy"
  },
  "B29_n1": {
-  "age": 27,
+  "age": 40,
   "sex": "m",
   "cls": "shady"
  },
  "B29_n2": {
   "age": 19,
   "sex": "m",
-  "cls": "shady",
+  "cls": "scholar",
   "mood": "warm"
  },
  "C13_n8": {
-  "age": 66,
+  "age": 50,
   "sex": "m",
   "cls": "black"
  },
  "C13_n9": {
-  "age": 60,
+  "age": 50,
   "sex": "m",
   "cls": "black",
   "mood": "cold"
@@ -3932,7 +3931,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "A27_n1": {
-  "age": 64,
+  "age": 46,
   "sex": "m",
   "cls": "civ",
   "wb": 2,
@@ -4086,7 +4085,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "D12_n2": {
-  "age": 60,
+  "age": 46,
   "sex": "m",
   "cls": "shady",
   "mood": "calm"
@@ -4118,7 +4117,7 @@ window.PORTRAIT_META = {
   "mood": "calm"
  },
  "B11_n2": {
-  "age": 58,
+  "age": 42,
   "sex": "m",
   "cls": "merchant",
   "mood": "sly"
@@ -4249,7 +4248,7 @@ window.PORTRAIT_META = {
   "wb": 0
  },
  "A07_3": {
-  "age": 15,
+  "age": 18,
   "sex": "m",
   "pal": "civ",
   "cls": "civ",
@@ -4278,7 +4277,7 @@ window.PORTRAIT_META = {
   "mood": "shy"
  },
  "A09_3": {
-  "age": 15,
+  "age": 19,
   "sex": "m",
   "cls": "civ",
   "wb": 2,
@@ -4323,10 +4322,9 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "A12_3": {
-  "age": 15,
+  "age": 19,
   "sex": "f",
-  "cls": "civ",
-  "wb": 2
+  "cls": "artist"
  },
  "E07": {
   "age": 80,
@@ -4337,7 +4335,7 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "E08": {
-  "age": 78,
+  "age": 58,
   "sex": "f",
   "pal": "civ",
   "cls": "civ",
@@ -4417,14 +4415,14 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "G12": {
-  "age": 40,
+  "age": 30,
   "sex": "f",
   "pal": "civ",
   "cls": "farm",
   "mood": "warm"
  },
  "G13": {
-  "age": 50,
+  "age": 33,
   "sex": "f",
   "cls": "court",
   "mood": "cold"
@@ -4436,7 +4434,7 @@ window.PORTRAIT_META = {
   "mood": "sly"
  },
  "G14_s3": {
-  "age": 42,
+  "age": 26,
   "sex": "f",
   "cls": "artist",
   "mood": "calm"
@@ -4448,7 +4446,7 @@ window.PORTRAIT_META = {
   "mood": "calm"
  },
  "G15_s3": {
-  "age": 40,
+  "age": 26,
   "sex": "f",
   "cls": "artist"
  },
@@ -4472,7 +4470,7 @@ window.PORTRAIT_META = {
   "mood": "cold"
  },
  "G19": {
-  "age": 48,
+  "age": 28,
   "sex": "f",
   "cls": "tao",
   "lead": true,
@@ -4495,7 +4493,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "G22": {
-  "age": 45,
+  "age": 30,
   "sex": "f",
   "cls": "merchant",
   "mood": "warm"
@@ -4519,7 +4517,7 @@ window.PORTRAIT_META = {
   "mood": "calm"
  },
  "G26": {
-  "age": 44,
+  "age": 30,
   "sex": "f",
   "cls": "artist",
   "lead": true,
@@ -5004,7 +5002,7 @@ window.PORTRAIT_META = {
   "mood": "shy"
  },
  "A18_3": {
-  "age": 22,
+  "age": 38,
   "sex": "f",
   "cls": "civ",
   "wb": 2,
@@ -5096,7 +5094,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "C14_3": {
-  "age": 38,
+  "age": 25,
   "sex": "f",
   "cls": "black",
   "mood": "cold"
@@ -5108,7 +5106,7 @@ window.PORTRAIT_META = {
   "mood": "warm"
  },
  "C23_3": {
-  "age": 40,
+  "age": 25,
   "sex": "m",
   "cls": "monk",
   "mood": "warm"
