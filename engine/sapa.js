@@ -17,7 +17,8 @@ const fdef = id => I().facDef(id);
 const isUnionDef = f => !!f && f.cat === '연합' && f.t === '사';
 const st = P => (P.sp = P.sp || { spent: 0, recruits: 0, squeeze: 0, soft: 0, betray: 0, owe: 0, wev: 0, paid: 0 });
 // 사파 안의 사람: 사파 성향 산채·흑도 방회(산적·수적·하오문·흑점·련)에 든 사람. 오독문·소뢰음사 같은 사파 문파와 사마세가는 문파·세가의 일을 받는다
-function inSapa(P) { const m = P.member, f = m && fdef(m.fid); return !!f && f.t === '사' && ['bandit', 'info'].includes(f.lad) && m.kind !== '객경' && !P.captivity; }
+const SP_LADS = ['bandit', 'info', 'gang']; // 산채·수채, 하오문·흑점, 강소 방(cat '방')
+function inSapa(P) { const m = P.member, f = m && fdef(m.fid); return !!f && f.t === '사' && SP_LADS.includes(f.lad) && m.kind !== '객경' && !P.captivity; }
 SP.inSapa = inSapa;
 const ladN = f => ((G.LADDERS || {})[f.lad] || []);
 function unionDef(P) {
@@ -26,11 +27,11 @@ function unionDef(P) {
   const y = P.year; return us.find(f => (f.union && y >= f.union[0] && y <= f.union[1]) || (f.from && !f.revive && y >= f.from[0] && y <= (f.union ? f.union[1] : 9999))) || null;
 }
 SP.unionDef = unionDef;
-const memberOfUnion = (P, u) => !!u && !!P.member && (P.member.fid === u.id || ((G.ALLIANCE_MEMBERS || {})[u.id] || []).includes(P.member.fid));
+const memberOfUnion = (P, u) => !!u && !!P.member && (P.member.fid === u.id || ((G.ALLIANCE_MEMBERS || {})[u.id] || []).includes(P.member.fid) || (fdef(P.member.fid) || {}).cat === '방'); // 강소 방은 그 시대의 련에 몫을 바친다
 // 내 고을에서 힘을 쓰는 사파 세력(영역을 쥐었거나 근거지가 같은 지역)
 function sapaNear(P) {
   const alive = id => I().factionAlive(P, id);
-  const fs = G.FACTIONS.filter(f => f.t === '사' && ['bandit', 'info'].includes(f.lad) && !isUnionDef(f) && alive(f.id));
+  const fs = G.FACTIONS.filter(f => f.t === '사' && SP_LADS.includes(f.lad) && !isUnionDef(f) && alive(f.id));
   const reg = P.region, home = f => (G.PLACES2[f.at] || {}).r;
   const own = P.world && P.world.owner ? f => Object.keys(P.world.owner).some(pid => P.world.owner[pid] === f.id && (G.PLACES2[pid] || {}).r === reg) : () => false;
   const near = fs.filter(f => home(f) === reg || own(f));
@@ -63,16 +64,28 @@ function ledger(P) {
   s.short = need; return need;
 }
 const J = (w, p) => I().J(w, p);
+// 군소 방회(data/localbook.js 방회: 한 고을, 수십 명, 방주는 이류~일류)와 그 위의 강소 방. 군소 방회는 이웃 지역의 강소 방에, 없으면 련에 몫을 바친다
+function gunsoOf(P, region) { const ls = LIFE.localsOf ? LIFE.localsOf(P, region || P.region) : []; return ls.find(L => L.alive && L.kind === '방회') || null; }
+const bangHome = f => (G.PLACES2[f.at] || {}).r;
+function overOf(P, L) {
+  const ok = id => id && I().factionAlive(P, id) && (fdef(id) || {}).cat === '방';
+  if (ok(L.over)) return fdef(L.over);
+  const ar = adjRegions(L.region), c = G.PLACES2[L.at] || {};
+  const bs = G.FACTIONS.filter(f => f.cat === '방' && ar.has(bangHome(f)) && I().factionAlive(P, f.id)).map(f => [f, Math.hypot((G.PLACES2[f.at].x - c.x) || 0, (G.PLACES2[f.at].y - c.y) || 0)]).sort((a, b) => a[1] - b[1]);
+  L.over = bs.length ? bs[0][0].id : null; return bs.length ? bs[0][0] : null;
+}
+SP.gunsoOf = gunsoOf; SP.overOf = overOf;
 // 사건 글 채우기: 원문은 처음 볼 때 _spRaw에 담아 두고, 뽑힐 때마다 지금 처지로 다시 채운다
-const TOK = /\{(fac|boss|top|union|rfac|rival|owe)\}/;
+const TOK = /\{(fac|boss|top|union|rfac|rival|owe|gunso|over|by)\}/;
 function names(P) {
   const m = P.member, f = m && fdef(m.fid), lad = f ? ladN(f) : [], r = m ? m.rank || 0 : 0, u = unionDef(P), s = st(P);
   const near = sapaNear(P), other = near.all.filter(x => !m || x.id !== m.fid);
   const rf = s.offerFid && fdef(s.offerFid) || near.near[0] || near.all[0];
   const rv = s.rivalFid && fdef(s.rivalFid) && I().factionAlive(P, s.rivalFid) ? fdef(s.rivalFid) : null;
-  return { fac: f ? f.n : (rf ? rf.n : '흑도'), boss: f ? lad[Math.min(lad.length - 1, r + 1)] : '두목', top: f ? lad[lad.length - 1] : '총채주', union: u ? u.n : '사파 련', rfac: rf ? rf.n : '흑도 방회', rival: rv ? rv.n : (other[0] ? other[0].n : '이웃 산채'), owe: I().money(s.short || DUE(Math.max(1, r))) };
+  const gs = gunsoOf(P), ov = gs ? overOf(P, gs) : null, by = s.myFell && s.myFell.by && fdef(s.myFell.by);
+  return { gunso: gs ? gs.n : '이 고을 방회', over: ov ? ov.n : (u ? u.n : '고을 토호'), by: by ? by.n : '더 큰 방', fac: f ? f.n : (rf ? rf.n : '흑도'), boss: f ? lad[Math.min(lad.length - 1, r + 1)] : '두목', top: f ? lad[lad.length - 1] : '총채주', union: u ? u.n : '사파 련', rfac: rf ? rf.n : '흑도 방회', rival: rv ? rv.n : (other[0] ? other[0].n : '이웃 산채'), owe: I().money(s.short || DUE(Math.max(1, r))) };
 }
-function sub(x, nm) { return typeof x === 'string' ? x.replace(/\{(fac|boss|top|union|rfac|rival|owe)\}(?:(이|가|은|는|을|를|과|와|으로|로|에게)(?![가-힣]))?/g, (_, k, p) => p === '에게' ? nm[k] + '에게' : p ? J(nm[k], { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로', 에게: '에게' }[p]) : nm[k]) : Array.isArray(x) ? x.map(y => sub(y, nm)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sub(v, nm)])) : x; }
+function sub(x, nm) { return typeof x === 'string' ? x.replace(/\{(fac|boss|top|union|rfac|rival|owe|gunso|over|by)\}(?:(이|가|은|는|을|를|과|와|으로|로|에게)(?![가-힣]))?/g, (_, k, p) => p === '에게' ? nm[k] + '에게' : p ? J(nm[k], { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로', 에게: '에게' }[p]) : nm[k]) : Array.isArray(x) ? x.map(y => sub(y, nm)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sub(v, nm)])) : x; }
 const prevOnTpl = LIFE.onTpl;
 LIFE.onTpl = function (P, t) {
   if (prevOnTpl) prevOnTpl.call(this, P, t);
@@ -81,7 +94,7 @@ LIFE.onTpl = function (P, t) {
   // 고른 세력은 이 사건이 끝날 때까지 같다(모병·영역 다툼의 상대)
   const s = st(P);
   if (/\{rival\}/.test(JSON.stringify(t._spRaw)) && !(s.rivalFid && I().factionAlive(P, s.rivalFid))) { const o = sapaNear(P).all.filter(x => !P.member || x.id !== P.member.fid); s.rivalFid = o.length ? I().pk(P, o).id : null; }
-  if (/\{rfac\}/.test(JSON.stringify(t._spRaw)) && (t.src !== '후속' || !(s.offerFid && I().factionAlive(P, s.offerFid)))) { /* 이어지는 일은 처음 일의 세력 그대로 */ const nr = sapaNear(P); const pool = t.spPool === 'adjinfo' ? nr.adj.filter(f => f.lad === 'info') : t.spPool === 'adj' ? nr.adj : nr.near.length ? nr.near : nr.all; /* 근처에 실제로 있는 세력만 사건을 일으킨다 */ s.offerFid = pool.length ? I().pk(P, pool).id : null; }
+  if (/\{rfac\}/.test(JSON.stringify(t._spRaw)) && (t.src !== '후속' || !(s.offerFid && I().factionAlive(P, s.offerFid)))) { /* 이어지는 일은 처음 일의 세력 그대로 */ const nr = sapaNear(P); const pool = t.spPool === 'bang' ? nr.adj.filter(f => f.cat === '방') : t.spPool === 'adjinfo' ? nr.adj.filter(f => f.lad === 'info') : t.spPool === 'adj' ? nr.adj : nr.near.length ? nr.near : nr.all; /* 근처에 실제로 있는 세력만 사건을 일으킨다 */ s.offerFid = pool.length ? I().pk(P, pool).id : null; }
   if (t.spKeep) { s.keep = s.keep || {}; if (t.src === '후속' && s.keep[t.spKeep] && I().factionAlive(P, s.keep[t.spKeep])) s.offerFid = s.keep[t.spKeep]; else if (t.src !== '후속' && s.offerFid) s.keep[t.spKeep] = s.offerFid; }
   const nm = names(P), x = sub(t._spRaw, nm);
   t.n = x.n; t.s = x.s; t.who = x.who; t.ch = x.ch;
@@ -93,6 +106,12 @@ D.cond = function (P, tok, npc) {
   let m;
   if (tok === 'sp') return inSapa(P);
   if (tok === 'spb') return inSapa(P) && fdef(P.member.fid).lad === 'bandit';
+  if (tok === 'spg') return inSapa(P) && fdef(P.member.fid).lad === 'gang';
+  if (tok === 'bghome') { const f = P.member && fdef(P.member.fid); return !!f && f.cat === '방' && adjRegions(bangHome(f)).has(P.region); } // 내 방의 구역(근거지 지역과 그 이웃)에 있을 때
+  if (tok === 'gunso') return !!gunsoOf(P);
+  if (tok === 'gunsoOver') { const g = gunsoOf(P); return !!g && !!overOf(P, g); }
+  if (tok === 'bangnear') return sapaNear(P).adj.some(f => f.cat === '방');
+  if (tok === 'bg:fell') return !!(P.sp && P.sp.myFell && !P.sp.myFell.done);
   if (tok === 'spi') return inSapa(P) && fdef(P.member.fid).lad === 'info';
   if (tok === 'sp:short') return !!(P.sp && P.sp.short);
   if (tok === 'sp:patron') return !!patronOf(P);
@@ -128,6 +147,9 @@ D.fx = function (P, e, npc, t) {
   if (e === 'sp:join') { const fid = s.offerFid; if (fid && !P.member) { i.join(P, fid, '칼 한 자루 들고 '); s.joinedY = P.year; } return true; }
   if (e === 'sp:flee') { const mm = P.member; if (mm) { const f = fdef(mm.fid); P.member = null; s.fled = { fid: f.id, y: P.year }; i.repAdd(P, f.id, -50); i.say(P, `${J(f.n, '을를')} 등지고 달아났다. 사파에서 등진 자는 그냥 두지 않는다.`, 'big'); P.events.push(`${P.age}세에 ${J(f.n, '을를')} 등지고 달아났다`); const h = i.makeNpc(P, `${f.n}의 추격대장`, [0, 1], { fac: f }); h.org = f.n; h.fid = f.id; LIFE.addHook(P, { k: '사문의 추격', n: h, due: P.year + 1 + Math.floor(P.R() * 2), why: `${J(f.n, '을를')} 등진 일`, u: { fid: f.id } }); } return true; }
   if (e === 'sp:npcdie') { if (npc && !npc.family) { npc.alive = false; npc.died = P.year; } return true; }
+  if (e === 'bg:hitgunso') { const g = gunsoOf(P); if (g) { g.power -= 2; if (g.power <= 0) { g.alive = false; g.closedY = P.year; g.absorbed = true; i.say(P, `${J(g.n, '이가')} 간판을 내렸다.`, 'ok'); } } return true; }
+  if (e === 'bg:joinby') { const by = s.myFell && s.myFell.by; if (by && i.factionAlive(P, by)) { P.member = null; i.join(P, by, '꺾인 방의 사람으로 '); s.joinedY = P.year; } return true; }
+  if (e === 'bg:leave') { if (P.member && !i.factionAlive(P, P.member.fid)) { const f = fdef(P.member.fid); P.member = null; i.say(P, `${J(f.n, '은는')} 이제 없다. 몸 하나만 남았다.`, 'ng'); } return true; }
   if (e === 'sp:unpatron') { const p = patronOf(P); if (p) p.rels = p.rels.filter(r => r !== '뒷배'); return true; }
   return oFx.call(this, P, e, npc, t);
 };
@@ -137,8 +159,11 @@ D.plan = function (P, put, closed, sch) {
   oPlan.call(this, P, put, closed, sch);
   const s = st(P);
   news(P);
+  gunsoYear(P);
+  if (s.myFell && !s.myFell.done && !P.jail) { s.myFell.done = 1; put(R12(P), 'd:bgf'); }
   if (closed || P.jail || P.captivity || (P.flags && P.flags.hidden) || P.age < 14) return;
   if (inSapa(P)) {
+    if (s.succ && s.succ.y >= P.year - 1 && !s.succ.done && (P.member.rank || 0) >= 1) { s.succ.done = 1; put(R12(P), 'd:bgs'); }
     if (ledger(P) != null && P.age >= 16) put(R12(P), 'd:spt');
     if (s.unionBroke && s.unionBroke.y >= P.year - 1 && !s.unionBroke.done) { s.unionBroke.done = 1; put(R12(P), 'd:spu'); }
     if (P.R() < 0.5) put(R12(P), 'd:sp');
@@ -150,20 +175,37 @@ D.plan = function (P, put, closed, sch) {
   const p = 0.08 + (nr.near.length ? 0.08 : 0) + (P.wealth < 10 ? 0.04 : 0) + (P.biz || P.career === 'merchant' ? 0.04 : 0) + (s.fled ? 0.1 : 0);
   if (nr.all.length && P.R() < Math.min(0.3, p)) put(R12(P), 'd:hd');
 };
+// 군소 방회가 이웃의 강소 방에 삼켜진다(해마다 1.5%). 들른 적 있는 지역만 센다
+function gunsoYear(P) {
+  for (const [rg, ls] of Object.entries(P.locals || {})) for (const L of ls) {
+    if (!L.alive || L.kind !== '방회' || P.R() >= 0.015) continue;
+    const ov = overOf(P, L); if (!ov) continue;
+    L.alive = false; L.closedY = P.year; L.absorbed = true; L.into = ov.id; (st(P).gunsoEaten = (st(P).gunsoEaten || 0) + 1);
+    if (L.seen) I().say(P, `${rg === P.region ? '' : '소식: '}${J(L.n, '이가')} 간판을 내리고 ${ov.n}의 향(香) 하나가 되었다. 이제 그 ${/물/.test((G.PLACES2[L.at] || {}).t || '') ? '나루' : '거리'}의 몫은 ${ov.n}로 올라간다.`, 'muted');
+  }
+}
 function news(P) {
   const w = P.world, s = st(P); if (!w || !w.ev) return;
   const evs = w.ev.slice(s.wev || 0); s.wev = w.ev.length;
   if (P.age < 10) return;
+  const me = P.member && P.member.fid, ar = adjRegions(P.region);
   for (const e of evs) {
-    const f = e.f && fdef(e.f); if (!isUnionDef(f) || !['개파', '해체'].includes(e.k)) continue;
+    const f = e.f && fdef(e.f);
+    if (f && me && e.f === me && f.t === '사' && ['해체', '소탕', '흡수'].includes(e.k) && inSapaF(P)) s.myFell = { fid: me, k: e.k, by: e.by || null, y: e.y }; // 멸문은 life.js worldYear가 맡는다
+    if (f && f.cat === '방' && me === f.id && e.k === '후계분쟁') s.succ = { y: e.y };
+    if (f && f.cat === '방' && (me === f.id || ar.has(bangHome(f))) && ['개파', '해체', '소탕', '흡수', '후계분쟁'].includes(e.k)) { I().say(P, `${ar.has(bangHome(f)) && me !== f.id ? '' : '소식: '}${e.t}`, 'world'); continue; }
+    if (!isUnionDef(f) || !['개파', '해체'].includes(e.k)) continue;
     I().say(P, `세상: ${e.t}`, 'world');
     if (e.k === '해체' && inSapa(P) && memberOfUnion(P, f) && !/흡수/.test(e.t)) s.unionBroke = { n: f.n, y: e.y };
   }
 }
+function inSapaF(P) { const m = P.member, f = m && fdef(m.fid); return !!f && f.t === '사' && SP_LADS.concat(['league']).includes(f.lad) && m.kind !== '객경'; }
 function* runId(P, id, mo) { const i = I(), t = LIFE.TPL.find(x => x.id === id); if (!t) return false; if (P.usedYear) delete P.usedYear[id]; /* 상납 날·련의 해체는 해마다 올 수 있다 */ if (!i.tplOk(P, t)) return false; yield* i.runTpl(P, t, mo); return true; }
 D.slot = function* (P, k, mo) {
   if (k === 'spt') { if (!P.sp || !P.sp.short) return; const ok = yield* runId(P, 'sp_tribute_short', mo); if (!ok && P.sp.short) { D.fx(P, 'sp:owe'); } return; }
   if (k === 'spu') { yield* runId(P, 'sp_union_breaks', mo); return; }
+  if (k === 'bgf') { const s = st(P), x = s.myFell; if (x) { const id = x.k === '흡수' && x.by ? 'bg_swallowed' : x.k === '소탕' ? 'bg_crushed' : 'bg_scattered'; yield* runId(P, id, mo); } D.fx(P, 'bg:leave'); return; }
+  if (k === 'bgs') { yield* runId(P, 'bg_succession', mo); return; }
   if (k === 'sp' || k === 'hd') {
     const i = I(), t = i.pickTpl(P, k === 'sp' ? '사파' : '흑도'); if (!t) return;
     P.spN = (P.spN || 0) + 1; (st(P).seen = st(P).seen || {})[t.id] = (st(P).seen[t.id] || 0) + 1;

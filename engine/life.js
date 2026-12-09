@@ -1629,7 +1629,7 @@ function outlawFallout(P) {
 }
 LIFE.isHead = isHead; LIFE._expel = (P, why) => expel(P, why); LIFE.outlawFallout = outlawFallout;
 // 세력을 처음 만나면 무엇인지 한 줄로 알려 준다(14단계 2-4)
-const FAC_KIND = { sect: '문파', clan: '세가', league: '무림 연합', demon: '교단', bandit: '무리', info: '뒷골목 조직', assassin: '살수 조직', shadow: '숨은 조직', guard: '관부의 무력 기관', escort: '표국 연합', beggar: '거지들의 방파' };
+const FAC_KIND = { gang: '방회', sect: '문파', clan: '세가', league: '무림 연합', demon: '교단', bandit: '무리', info: '뒷골목 조직', assassin: '살수 조직', shadow: '숨은 조직', guard: '관부의 무력 기관', escort: '표국 연합', beggar: '거지들의 방파' };
 const FAC_SIDE = { 정: '정파', 사: '사파', 마: '마도', 암: '암중 세력', 관: '관부', 중: '중립' };
 function facIntroText(f) {
   const p = G.PLACES2[f.at], where = p ? `${p.n.startsWith(p.r) ? '' : p.r + ' '}${p.n}` : '강호';
@@ -5625,6 +5625,7 @@ function economyYear(P, cnt) {
       const lad = f.lad, base = STIPEND[Math.min(STIPEND.length - 1, m.rank)] * pres;
       if (lad === 'sect' && m.rank < 4) {} // 먹고 자는 것만
       else if (lad === 'bandit') gain(base + 5 + m.rank * 4, '산채의 몫');
+      else if (lad === 'gang') gain(base + 4 + m.rank * 4, '방의 몫');
       else if (lad === 'escort') gain(base + 8 + m.rank * 6, '표국 품삯');
       else if (lad === 'assassin') gain(base + 6, '살막의 몫');
       else gain(base, lad === 'clan' ? '가문의 용돈' : lad === 'guard' ? '관부 녹봉' : '직위 녹봉');
@@ -7265,6 +7266,26 @@ function memberOffers(P) {
       if (c.ok) { P.wealth += 30 + r * 10; P.align = clamp(P.align - 4, -100, 100); P.merit += 8; say(P, '몸값을 받고 인질을 돌려보냈다.', 'ok', P.month); }
       else { say(P, pk(P, ['관군이 냄새를 맡았다.', '몸값을 가지러 온 하인 뒤로 포졸들이 따라붙었다.', '인질 집안이 관아에 먼저 알렸다. 산채 아래에 관군 깃발이 섰다.']), 'ng', P.month); const g = foeGroup(P, '관군 장수', [P.realm, P.realm + 1], 15); yield* squadFight(P, sq, g); }
     }, r >= 2 && !big && !(P._ransomY && P.year - P._ransomY < 4));
+  } else if (lad === 'gang') {
+    // 강소 방(data/factions.js cat '방'): 거리·부두를 놓고 아래 군소 방회와 다투고, 보호비를 걷고, 도박장·기루의 뒤를 본다. 상대의 경지는 자리로 정한다(군소 방주 이류~일류)
+    const gs = localsOf(P).filter(L => L.alive && L.kind === '방회'), g0 = gs[0], gn = g0 ? g0.n : '이웃 방회', pier = /pier|salt/.test(f.kind || '');
+    add('street', pier ? `${J(gn, '과와')} 부두를 다툰다` : `${J(gn, '과와')} 거리를 다툰다`, `방도 ${sq}명. 상대는 ${gn}의 방주(이류~일류)`, function* () {
+      const g = foeGroup(P, `${gn}의 방주`, [2, 3], Math.round(sq * (0.7 + P.R() * 0.6)));
+      say(P, `${f.n}의 방도 ${sq}명을 이끌고 ${pier ? '부두 창고 앞' : '저잣거리 어귀'}로 나갔다. ${gn} 사람들이 몽둥이와 칼을 들고 기다리고 있었다.`, 'act', P.month);
+      const res = yield* squadFight(P, sq, g); if (!P.alive) return;
+      if (res.win) { P.merit += 15; P.wealth += 6 + r * 3; addFame(P, 80, 'infamy'); if (g0) { g0.power -= 2; if (g0.power <= 0) { g0.alive = false; g0.closedY = P.year; g0.absorbed = true; say(P, `${J(gn, '이가')} 간판을 내렸다. 그 ${pier ? '부두' : '거리'}는 이제 ${f.n}의 것이다.`, 'ok', P.month); } } }
+      else P.merit = Math.max(0, P.merit - 8);
+    }, r >= 1);
+    add('collect', '구역의 보호비를 걷는다', '가게와 노점에서. 말로 받거나 겁을 준다', function* () {
+      const c = check(P, '풍모', 50, stageOf(P.infamy) * 10);
+      if (c.ok) { P.wealth += 3 + r * 2; P.merit += 4; addFame(P, 10, 'infamy'); say(P, pk(P, ['가게 주인들이 말없이 엽전 꾸러미를 내밀었다.', '국숫집 노파가 손을 떨며 동전을 세었다. 모자란 두 닢은 다음 달로 적었다.', '포목점 주인이 웃는 얼굴로 은자를 내밀었다. 웃음 끝이 굳어 있었다.']), 'ok', P.month); }
+      else { const n = makeNpc(P, '보호비를 거부한 무관 사범', [0, 0], { band: [1, 2] }); say(P, '"이 골목은 우리 무관이 지킨다." 무관 사범 하나가 앞을 막았다.', 'act', P.month); const x = yield* fightAsk(P, n, '보호비', {}); if (P.alive && x.win) { P.merit += 6; P.wealth += 4 + r * 2; } }
+    }, !big);
+    add('den', f.kind === 'brothel' ? '기루의 뒤를 본다' : f.kind === 'gamble' ? '도박장의 판을 지킨다' : f.kind === 'escort' ? '표국 깃발로 흑도 짐을 나른다' : f.kind === 'poison' ? '약재 밀거래를 지킨다' : '창고의 짐을 지킨다', '한 철 동안. 돈이 되지만 정파 협객의 눈에 띌 수 있다', function* () {
+      P.wealth += 8 + r * 5; P.merit += 6; addFame(P, 20, 'infamy'); P.align = clamp(P.align - 2, -100, 100);
+      if (P.R() < 0.3) { const n = makeNpc(P, '정파의 젊은 협객', [0, 0], { band: [2, 4] }); say(P, `한 철이 다 갈 무렵, ${J(n.name, '이가')} 문을 박차고 들어왔다. "이 고을에서 ${f.n}의 장사는 오늘까지다."`, 'act', P.month); const x = yield* fightAsk(P, n, '협객', {}); if (P.alive && x.win) { P.merit += 8; addFame(P, 40, 'infamy'); } else if (P.alive) P.merit = Math.max(0, P.merit - 6); }
+      else say(P, pk(P, ['한 철 동안 판이 무사히 돌았다. 방에 올린 몫이 두둑했다.', '빚진 손님 셋의 집문서가 방의 궤짝으로 들어갔다.', '관아 아전이 두 번 들렀다. 두 번 다 술값만 받고 갔다.']), 'ok', P.month);
+    }, r >= 2);
   } else if (lad === 'assassin') {
     add('contract', '청부를 받는다', `표적은 ${['삼류', '이류', '일류', '절정'][Math.min(3, r)]} 언저리. 값은 표적에 따라`, function* () {
       const n = makeNpc(P, '표적', [0, 1]); n.realm = clamp(Math.max(P.realm - 1, Math.min(r + 1, P.realm + 1)), 0, 7);
@@ -8389,7 +8410,7 @@ function nearBigFac(P, at, pred) {
 }
 function makeLocal(P, region, kind, at) {
   const K = G.LOCAL_KINDS[kind];
-  const taken = new Set(Object.values(P.locals || {}).flat().map(x => x.n));
+  const taken = new Set(Object.values(P.locals || {}).flat().map(x => x.n).concat(G.FACTIONS.map(f => f.n))); // 강소 방·이름난 세력과 같은 이름은 달지 않는다
   let n = '';
   for (let k = 0; k < 8 && (!n || taken.has(n)); k++) n = (kind === '의방' || kind === '상회') && P.R() < 0.5 ? `${pk(P, ['왕', '이', '장', '유', '진', '양', '조', '황', '주', '오', '서', '마', '한', '곽', '임'])}씨 ${pk(P, K.suf)}` : pk(P, K.t === '사' && G.LOCAL_WORDS_SA ? G.LOCAL_WORDS_SA : G.LOCAL_WORDS.filter(w => !/흑|혈/.test(w))) + pk(P, K.suf);
   const f = nearBigFac(P, at, x => x.t === K.t || (K.t === '중' && x.t !== '마'));
@@ -8416,6 +8437,7 @@ function localsOf(P, region = P.region) {
   const kinds = Object.keys(G.LOCAL_KINDS).map(k => [k, localSeats(region, G.LOCAL_KINDS[k])]).filter(x => x[1].length);
   const out = [];
   while (out.length < 3 && kinds.length) { const i = Math.floor(P.R() * kinds.length); const [k, seats] = kinds.splice(i, 1)[0]; out.push(makeLocal(P, region, k, pk(P, seats))); }
+  { const bh = kinds.find(x => x[0] === '방회'); if (bh && P.R() < 0.6) out.push(makeLocal(P, region, '방회', pk(P, bh[1]))); } // 뒷골목 방회는 성·진·나루가 있는 고을이면 대개 있다(2026-12-09 사용자: 군소 방들)
   if (out.length >= 2) { const a = out[0], b = out[1 + Math.floor(P.R() * (out.length - 1))]; a.feud = b.id; b.feud = a.id; }
   P.locals[region] = out;
   return out;

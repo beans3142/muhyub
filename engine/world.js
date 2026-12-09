@@ -16,6 +16,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // 정본 세계의 난수 흐름을 흔들지 않으려고 이 판정은 ctx.R이 아니라 (seed, 연도)의 해시로 굴린다.
 function hfrac(seed, y, k) { let h = ((seed >>> 0) ^ Math.imul(y + 4096, 0x9e3779b1) ^ Math.imul(k, 0x85ebca6b)) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0; h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 const isSpUnion = f => f.cat === '연합' && f.t === '사';
+// 강소 방(def.bang): 고을 몇·강줄기 하나를 쥔 사파 방회(2026-12-09 사용자: 패도방 같은 군소·강소 세력). 세계의 난수(ctx.R)를 쓰지 않고 해시로만 흥망한다.
+// 그래서 alive()·visible()·외교·전쟁 고리에서 빠지고, stepBangs가 따로 돌린다(정사의 닻과 큰 세력의 흐름을 흔들지 않는다)
 // 받침에 따라 조사를 고른다: J('화산파','이가') → '화산파가'
 function J(w, p) {
   const c = w.charCodeAt(w.length - 1), has = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
@@ -48,7 +50,7 @@ function newFaction(ctx, def, year) {
     id: def.id, n: def.n, t: def.t, cat: def.cat, rel: def.rel, sur: def.sur, prestige: pr, def,
     alive: false, state: '정상', pow: 0, wealth: 1, coh: 60, fame: pr * 20, land: 0,
     leader: null, gen: 0, war: null, foundY: null, fallY: null, endY: null, sealUntil: 0, generated: !def.from,
-    home: def.at || null, places: [], mode: landMode(def),
+    home: def.at || null, places: [], mode: landMode(def), bang: !!def.bang,
   };
   if (f.mode === 'none') f.land = pr;
   f.target = Math.sqrt(size) * pr * 10;
@@ -85,8 +87,8 @@ function kill(ctx, f, year, why, kind) {
   const L = ctx.leaders[f.id]; if (L && L.length) L[L.length - 1].to = year;
   ctx.ev.push({ y: year, k: kind || '멸문', f: f.id, t: `${J(f.n, '이가')} ${why || '무너졌다'}.` });
 }
-const alive = ctx => ctx.list.filter(f => f.alive);
-const visible = ctx => ctx.list.filter(f => f.alive && f.state !== '잠적');
+const alive = ctx => ctx.list.filter(f => f.alive && !f.bang);
+const visible = ctx => ctx.list.filter(f => f.alive && !f.bang && f.state !== '잠적');
 function power(ctx, f) {
   // 연합은 소속 세력 무력의 일부를 더한다
   let p = f.pow; const mem = (G.ALLIANCE_MEMBERS || {})[f.id];
@@ -95,7 +97,7 @@ function power(ctx, f) {
 }
 
 // ---------- 영역(지명) ----------
-const NO_LAND_CAT = new Set(['관부', '암중', '생업']), NO_LAND_ID = new Set(['haomun', 'heidian', 'escortunion']);
+const NO_LAND_CAT = new Set(['관부', '암중', '생업', '방']), NO_LAND_ID = new Set(['haomun', 'heidian', 'escortunion']);
 function landMode(def) {
   if (NO_LAND_CAT.has(def.cat) || NO_LAND_ID.has(def.id)) return 'none';
   if (def.cat === '연합' || def.t === '암') return 'home';
@@ -162,8 +164,9 @@ function spawnMinor(ctx, year) {
   const id = freeSpot(ctx, ['성', '진', '산', '물']); if (!id) return;
   const p = P(id), [suf, t] = MINOR[p.t][Math.floor(ctx.R() * MINOR[p.t].length)];
   const SA = G.LOCAL_WORDS_SA || ['흑풍', '혈랑', '흑사', '귀검', '독사', '광풍', '칠살', '흑룡'];
-  const n = (t === '사' ? SA[Math.floor(ctx.R() * SA.length)] : p.n.slice(0, 2)) + suf; // 흑도 무리는 지명이 아니라 사나운 이름을 단다
-  if (ctx.list.some(f => f.alive && f.n === n)) return;
+  let n = (t === '사' ? SA[Math.floor(ctx.R() * SA.length)] : p.n.slice(0, 2)) + suf; // 흑도 무리는 지명이 아니라 사나운 이름을 단다
+  if (ctx.list.some(f => f.alive && !f.bang && f.n === n)) return;
+  if (ctx.list.some(f => f.bang && f.n === n)) n = p.n.slice(0, 2) + suf; // 강소 방과 이름이 겹치면 고을 이름을 단다(난수를 더 쓰지 않는다)
   const def = { id: 'gen' + (ctx.list.length + 1), n, t, cat: '군소', rel: suf === '사' ? '불' : suf === '도관' ? '도' : '없음', prestige: 1, size: 60, at: id };
   const f = newFaction(ctx, def, year); f.generated = true; ctx.F[f.id] = f; ctx.list.push(f); f.rels = {};
   activate(ctx, f, year);
@@ -210,7 +213,7 @@ function condOk(ctx, a, year) {
   }
   return true;
 }
-function pickTopAny(ctx, t) { let b = null; for (const f of ctx.list) if (f.t === t && f.foundY != null && (!b || f.target > b.target)) b = f; return b; }
+function pickTopAny(ctx, t) { let b = null; for (const f of ctx.list) if (f.t === t && !f.bang && f.foundY != null && (!b || f.target > b.target)) b = f; return b; }
 function chooseOut(ctx, a, year) {
   const forced = ctx.opts.forced && ctx.opts.forced[a.id];
   if (forced) return a.out.find(o => o.id === forced) || a.out[0];
@@ -329,6 +332,7 @@ function stepFactions(ctx, year) {
     if (f.alive && f.fallY != null && year >= f.fallY) kill(ctx, f, year, '멸문했다');
   }
   spUnions(ctx, year);
+  stepBangs(ctx, year);
   const tot = alive(ctx).reduce((s, f) => s + f.land, 0) || 1;
   for (const f of alive(ctx)) {
     // 성장
@@ -454,6 +458,54 @@ function spUnions(ctx, year) {
   if (again) ctx.ev[ctx.ev.length - 1].t = `옛 ${def.n}의 이름을 다시 건 련이 섰다.`;
 }
 
+// ---------- 강소 방 ----------
+// 시대 창(def.bang) 안에서, 그 지역에 살아 있는 강소 방이 없으면 해마다 6%로 선다. 선 방은
+//  · 같은 지역에 근거지를 둔 이름난 정파(위상 2 이상)가 있으면 해마다 1.2%로 소탕당한다
+//  · 이웃 지역(근거지 사이 거리 70 안쪽)의 더 센 방에 해마다 0.8%로 삼켜진다
+//  · 방주는 해마다 늙고, 죽으면 40%는 후계 다툼, 20%는 흩어짐, 나머지는 부방주가 잇는다
+//  · 시대 창이 끝나면 이름을 내린다(그 지역의 다음 시대 방이 뒤를 잇는다)
+const bangReg = f => (P(f.home || f.def.at) || {}).r;
+function bangName(ctx, f, year) {
+  const NS = G.NAME_STYLE, h = k => hfrac(ctx.opts.seed, year, 900 + k + f.id.length * 31 + f.id.charCodeAt(0) * 7), pk = (a, k) => a[Math.floor(h(k) * a.length)];
+  const sur = h(1) < 0.15 ? pk(G.SURNAME_RARE, 2) : pk(G.SURNAME_COMMON, 3), m = NS.martial.m;
+  return sur + (h(4) < 0.4 ? pk(m[0], 5) : pk(m[1], 6) + pk(m[2], 7));
+}
+function bangLeader(ctx, f, year) {
+  f.gen += 1; const name = bangName(ctx, f, year), age = 35 + Math.floor(hfrac(ctx.opts.seed, year, 950 + f.gen) * 20);
+  f.leader = { name, age, from: year, gen: f.gen, dies: null };
+  (ctx.leaders[f.id] = ctx.leaders[f.id] || []).push({ gen: f.gen, name, from: year, to: null });
+}
+function stepBangs(ctx, year) {
+  const bs = ctx.list.filter(f => f.bang), H = (f, k) => hfrac(ctx.opts.seed, year, k * 1009 + f.id.charCodeAt(0) * 13 + f.id.charCodeAt(1 % f.id.length) * 17 + f.id.length);
+  for (const f of bs) {
+    const [a, b] = f.def.bang, r = bangReg(f);
+    if (f.alive) {
+      if (year > b) { kill(ctx, f, year, '이름을 내렸다', '해체'); f.restY = year; continue; }
+      const L = f.leader; L.age++;
+      f.pow = Math.max(1, f.pow + (f.target - f.pow) * 0.05 + f.pow * (H(f, 1) - 0.5) * 0.06);
+      const jp = ctx.list.find(o => o.alive && !o.bang && o.t === '정' && (o.prestige || 1) >= 2 && o.home && (P(o.home) || {}).r === r);
+      if (jp && H(f, 2) < 0.012) { kill(ctx, f, year, `${jp.n}에게 소탕당했다`, '소탕'); ctx.ev[ctx.ev.length - 1].by = jp.id; f.restY = year; continue; }
+      const big = bs.find(o => o !== f && o.alive && o.pow > f.pow * 1.3 && o.home && f.home && dist(o.home, f.home) <= 70);
+      if (big && H(f, 3) < 0.008) { kill(ctx, f, year, `${big.n}에 삼켜졌다`, '흡수'); ctx.ev[ctx.ev.length - 1].by = big.id; big.pow = Math.min(big.target * 1.5, big.pow + f.pow * 0.5); f.restY = year; continue; }
+      const dp = L.age < 60 ? 0.025 : 0.025 * Math.pow(1.11, L.age - 60);
+      if (H(f, 4) < dp) {
+        const old = ctx.leaders[f.id]; old[old.length - 1].to = year; const dead = L.name, roll = H(f, 5);
+        if (roll < 0.2) { kill(ctx, f, year, `방주 ${J(dead, '이가')} 죽자 흩어졌다`, '해체'); f.restY = year; continue; }
+        bangLeader(ctx, f, year);
+        if (roll < 0.6) { f.pow *= 0.8; ctx.ev.push({ y: year, k: '후계분쟁', f: f.id, t: `${f.n}의 방주 ${J(dead, '이가')} 죽자 부방주와 당주들이 칼을 섞었다. ${J(f.leader.name, '이가')} 자리를 잡았다.` }); }
+      }
+      continue;
+    }
+    if (year < a || year > b) continue;
+    if (f.restY != null && year - f.restY < 12) continue;
+    if (bs.some(o => o.alive && bangReg(o) === r)) continue;
+    if (H(f, 6) >= 0.06) continue;
+    f.alive = true; f.state = '정상'; const again = f.foundY != null; f.foundY = f.foundY ?? year; f.pow = f.target * 0.5; f.coh = 60;
+    bangLeader(ctx, f, year);
+    ctx.ev.push({ y: year, k: '개파', f: f.id, t: `${P(f.home).n}에서 ${J(f.n, '이가')} ${again ? '다시 간판을 걸었다' : '일어섰다'}.` });
+  }
+}
+
 // ---------- 공개 함수 ----------
 WS.create = function (opts) {
   const ctx = CTX = { opts, R: rng(opts.seed), year: START, owner: {}, hz: [], F: {}, list: [], flags: {}, fired: {}, skipped: {}, opened: {}, closed: {}, cool: {}, grow: [], relics: [], routes: [], ev: [], leaders: {}, vanguard: {} };
@@ -465,11 +517,11 @@ WS.create = function (opts) {
   const R = ctx.R;
   for (const def of G.FACTIONS.concat(opts.extra || [])) {
     const f = newFaction(ctx, def); f.rels = {}; ctx.F[f.id] = f; ctx.list.push(f);
-    if (def.at) (ctx.homeOf[def.at] = ctx.homeOf[def.at] || []).push(f);
+    if (def.at && !def.bang) (ctx.homeOf[def.at] = ctx.homeOf[def.at] || []).push(f); // 강소 방은 근거지를 잡아 두지 않는다(군소 문파 자리를 흔들지 않게)
     const [lo, hi] = def.from || [START, START];
-    f.sched = anchorFound.has(f.id) || def.union ? null : Math.round(lo + R() * (hi - lo)); // 사파 연합(def.union)은 일정 없이 spUnions가 세운다
+    f.sched = anchorFound.has(f.id) || def.union || def.bang ? null : Math.round(lo + R() * (hi - lo)); // 사파 연합(def.union)은 일정 없이 spUnions가 세운다
     if (def.to) f.endY = Math.round(def.to[0] + R() * (def.to[1] - def.to[0]));
-    if (!opts.canon && R() * 100 < (def.fall || 0)) f.fallY = Math.round(Math.max(lo, hi) + 60 + R() * Math.max(0, END - Math.max(lo, hi) - 60));
+    if (!opts.canon && !def.bang && R() * 100 < (def.fall || 0)) f.fallY = Math.round(Math.max(lo, hi) + 60 + R() * Math.max(0, END - Math.max(lo, hi) - 60));
   }
   return ctx;
 };
