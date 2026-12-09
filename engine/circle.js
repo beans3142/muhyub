@@ -28,7 +28,7 @@ const metAge = (P, n) => (n.since ?? P.year) - (P.year - P.age);
 const sinceSeen = (P, n) => P.year - (n.seenY ?? n.since ?? P.year);
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => [o.t, o.h || '']) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => [o.t, o.h || '']) };
   say(P, text); say(P, `▸ ${l[ch].t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
   yield* l[ch].go(P, n);

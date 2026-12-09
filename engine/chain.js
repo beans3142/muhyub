@@ -139,7 +139,7 @@ function* runStep(P, S, D, st, mo) {
     // '손을 떼고 돌아선다'를 덧붙인다. 전장(진중)처럼 빠질 수 없는 이야기, 이미 접는 선택을 따로 적어 둔 이야기, 급한 장면·큰 고비에는 붙이지 않는다
     const canQuit = !P.auto && !D.camp && !D.noQuit && !hasQuit(D) && !st.major && !/^!/.test(String(typeof st.s === 'string' ? st.s : Array.isArray(st.s) ? st.s[0] : '')) && chs.some(c => c.fight || c.squad || (c.c && c.c !== '없음'));
     if (canQuit) q.options.push(['손을 떼고 돌아선다', '이 일은 여기서 접는다. 얻은 것도 잃은 것도 여기까지다', 'fore']);
-    idx = P.auto ? Math.floor(P.R() * chs.length) : yield q;
+    idx = P.auto ? LIFE.autoPick(P, chs) : yield q;
     if (canQuit && idx === chs.length) { i.say(P, text, st.cls || 'path', mo); i.say(P, '▸ 손을 떼고 돌아선다', 'pick', mo); yield* end(P, S, { t: fillS(P, S, D.quitT || `「${D.n}」에서 손을 떼고 돌아섰다. 더 쫓을 일이 아니라고 여겼다.`), quit: true }); return; }
     if (!Number.isInteger(idx) || !chs[idx]) idx = 0;
   }
@@ -148,7 +148,7 @@ function* runStep(P, S, D, st, mo) {
   if (chs.length > 1) i.say(P, `▸ ${fillS(P, S, c.t)}`, 'pick', mo);
   P.curPick = fillS(P, S, c.t);
   let ok = true, stage = '성공';
-  if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar }); if (r.retreat) { ok = false; stage = '실패'; S._retreat = 1; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } if (!c.fight.use) c.fight.npc = null; }
+  if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar, battle: !!D.battle }); /* 전장의 칼(D.battle): 보는 눈이 많아 몰래 끝낼 수 없고, 싸움터의 죽음은 살생 계율로 따지지 않는다(2026-12-09 QA: 밀교 제자가 전장에서 '아무도 모르게 끝낸다'를 골라 파문 경고) */ if (r.retreat) { ok = false; stage = '실패'; S._retreat = 1; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } S._slain = fn && fn.alive === false ? fn : null; if (!c.fight.use) c.fight.npc = null; }
   else if (c.squad) {
     const sq = c.squad, men = typeof sq.men === 'function' ? sq.men(P, S) : sq.men;
     const g = i.foeGroup(P, fillS(P, S, sq.role), sq.band ? sq.band(P, S) : [Math.max(1, P.realm - 1), P.realm + 1], men);
@@ -160,7 +160,7 @@ function* runStep(P, S, D, st, mo) {
   if (!P.alive) { P.chain = null; return; }
   let out = (ok ? c.ok : c.bad) || {};
   if (!ok && S._retreat) out = Object.assign({}, out, { t: c.retreatT || '싸움을 접고 물러났다.', fx: (out.fx || []).filter(e => !/^hurt|^death|^die/.test(e)) }); /* 몸을 뺐으면 진 싸움의 상처를 또 얹지 않는다 */ S._wasRetreat = !ok && !!S._retreat; S._retreat = 0; // 내가 물러난 것을 저쪽에 밀린 것으로 적지 않는다
-  if (out.t && !(S._wasRetreat && !c.retreatT && out.t === '싸움을 접고 물러났다.')) i.say(P, fillS(P, S, out.t), ok ? 'ok' : 'ng', mo); /* 무리 싸움에서 이미 물러난 줄을 찍었으면 같은 말을 다시 하지 않는다 */
+  if (out.t && !(S._wasRetreat && !c.retreatT && out.t === '싸움을 접고 물러났다.')) i.say(P, S._slain ? fillS(P, S, out.t).replace(/[^.]*무릎을 꿇었다\./, `${S._slain.name}의 몸이 식어 갔다.`) : fillS(P, S, out.t), ok ? 'ok' : 'ng', mo); /* 숨을 끊은 상대가 무릎을 꿇지 않는다(2026-12-09 QA) */ /* 무리 싸움에서 이미 물러난 줄을 찍었으면 같은 말을 다시 하지 않는다 */
   if (out.set) Object.assign(S.v, typeof out.set === 'function' ? out.set(P, S) : out.set);
   if (out.run) out.run(P, S, i, ok);
   if (D.beat) D.beat(P, S, i, c, ok); // 전쟁: 진의 사기·기세(engine/war.js)
@@ -179,7 +179,16 @@ function* chainFx(P, S, e) {
   const i = I(); let m;
   if ((m = e.match(/^unit([+-])(\d+)$/))) { const n = +m[2] * (m[1] === '-' ? -1 : 1); S.v.unit = Math.max(0, (S.v.unit || 0) + n); if (n > 0) i.say(P, `내 밑에 ${n}명이 붙었다. 아직은 이 일 동안만 따르는 사람들이다.`, 'ok'); return; }
   if ((m = e.match(/^rank:(.+)$/))) { const nm = fillS(P, S, m[1]); if (S.v.rank && LIFE.V) { const old = (P.titles || []).find(t => t.n === S.v.rank && t.y1 == null); if (old) old.n = nm; else LIFE.V.addTitle(P, nm, S.v.where || null, { event: true }); } else if (LIFE.V) LIFE.V.addTitle(P, nm, S.v.where || null, { event: true }); S.v.rank = nm; i.say(P, `「${nm}」 자리를 맡았다.`, 'big'); return; }
-  if (e === 'oath') { const u = S.v.unit || 0; if (!u) return; const k = Math.max(1, Math.round(u * (0.25 + P.R() * 0.35 + LIFE.aptMod(P.apt.풍모, 200)))); i.gainMen(P, Math.min(u, k), `함께 피를 흘린 이들 가운데`); S.v.unit = Math.max(0, u - Math.min(u, k)); i.addAch(P, '충성의 맹세'); return; }
+  if (e === 'oath') { const u = S.v.unit || 0; if (!u) return; let k = Math.max(1, Math.round(u * (0.25 + P.R() * 0.35 + LIFE.aptMod(P.apt.풍모, 200))));
+    // 2026-12-09 사용자: 전쟁이 끝나면 내 무리가 처지와 상관없이 열~스무 명씩 늘었다. 전쟁에서는 처음부터 함께한 단원만 따질 수 있고(보충·옆 단에서 붙은 이들은 제 단으로 돌아간다),
+    // 공(적장·전과), 이기고 진 것, 풍모가 몫을 정한다. 직책 없는 문파 제자의 단원은 사문의 제자들이라 사사로이 따르는 이는 몇 안 된다
+    if (S.id === 'war') {
+      const base = Math.min(u, S.v.unit0 || u), post = (LIFE.unitSize && LIFE.unitSize(P) > 0) || i.isHead(P);
+      let fr = 0.12 + (S.v.hero ? 0.1 : 0) + Math.min(6, Math.max(0, S.v.score || 0)) * 0.02 + LIFE.aptMod(P.apt.풍모, 200) + (/돌린다/.test(P.curPick || '') ? 0.08 : 0);
+      if (S.v.endK === 'lost') fr *= 0.6; if (S.v.sworn && !post) fr *= 0.5;
+      k = Math.max(1, Math.round(base * Math.max(0.04, fr) * (0.8 + P.R() * 0.4)));
+    }
+    i.gainMen(P, Math.min(u, k), `함께 피를 흘린 이들 가운데`); S.v.unit = Math.max(0, u - Math.min(u, k)); S.v.oathed = 1; i.addAch(P, '충성의 맹세'); return; }
   yield* i.applyFx(P, [fillS(P, S, e)], null, null);
 }
 
@@ -187,7 +196,7 @@ function* end(P, S, o) {
   const i = I(), D = G.CHAINS[S.id];
   if (o.t && !P._od) i.say(P, fillS(P, S, o.t), o.quit ? 'muted' : 'big'); P._od = 0;
   if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, fillS(P, S, S.v.rank));
-  if (S.v.unit && !o.keepUnit) i.say(P, `「${D.n}」${i.J(D.n, '이가').slice(-1)} 끝나자 함께하던 ${S.v.unit}명도 제 갈 길로 흩어졌다.`, 'muted');
+  if (S.v.unit && !o.keepUnit) i.say(P, S.v.oathed ? `나머지 ${S.v.unit}명은 저마다 제 자리로 돌아갔다.` : `「${D.n}」${i.J(D.n, '이가').slice(-1)} 끝나자 함께하던 ${S.v.unit}명도 제 갈 길로 흩어졌다.`, 'muted'); // 따르게 된 이들을 빼고 남은 수라는 것이 읽히게(2026-12-09 QA: 13명 남았는데 5명이 흩어졌다)
   if (D.onEnd) D.onEnd(P, S, i, o);
   if (!o.quit) { i.addAch(P, '이야기의 끝: ' + D.n); P.events.push(`${P.age}세에 「${D.n}」${I().J(D.n, '을를').slice(-1)} 끝까지 갔다`); }
   P.chain = null;

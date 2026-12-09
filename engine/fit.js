@@ -495,11 +495,11 @@ E.bondYear = function* (P) {
   }
   if (r === '맞수') {
     const x = P.R();
-    if (x < 0.5 && P.age >= 12) { b.realm = Math.min(7, Math.max(b.realm, P.realm)); LIFE.capRealm(P, b); say(P, `맞수 ${J(b.name, '이가')} 장터 한복판에서 이름을 부르며 결투를 청했다. 구경꾼이 둘러섰다.`, 'bond', P.month);
+    if (x < 0.5 && P.age >= 12 && b.realm < P.realm - 1) { b.bond += 4; say(P, `맞수 ${J(b.name, '이가')} 나와 마주치자 칼자루에서 손을 뗐다. "…아직은 아니다." 그 뒤로 더 독하게 수련한다는 소문이 들렸다.`, 'bond', P.month); return; } // 멀어진 맞수는 억지로 따라붙지 않는다(2026-12-09)
+    if (x < 0.5 && P.age >= 12) { say(P, `맞수 ${J(b.name, '이가')} 장터 한복판에서 이름을 부르며 결투를 청했다. 구경꾼이 둘러섰다.`, 'bond', P.month);
       const f = yield* fightAsk(P, b, '맞수의 결투', { spar: true }); if (!P.alive) return; addFame(P, f.win ? 60 : -20); b.bond += 5; if (b.alive !== false) say(P, f.win ? '구경꾼들이 내 이름을 외쳤다. 맞수는 다음을 기약했다.' : '맞수가 칼을 거두며 아직 멀었다고 했다. 그 말이 오래 귀에 남았다.', f.win ? 'ok' : 'ng', P.month); return; }
-    // 맞수도 자리의 천장(LIFE.capRealm)을 넘지 못한다. 막혔으면 오른 소식 대신 아래 줄로 간다
-    const before = b.realm;
-    if (x < 0.8 && (b.realm = Math.min(7, b.realm + 1), LIFE.capRealm(P, b), b.realm > before)) { say(P, `맞수 ${J(b.name, '이가')} 한 경지 올라섰다는 소식이 들렸다. 가만히 있을 수 없었다.`, 'bond', P.month); P.trigger = Math.max(P.trigger || 0, 1); return; }
+    // 맞수의 경지는 스스로 닦아 오른 만큼이다(해마다 수련, life.js). 여기서 올려 주지 않고, 최근에 실제로 오른 일이 있을 때만 그 소식을 듣는다(2026-12-09)
+    if (x < 0.8 && b.roseY != null && P.year - b.roseY <= 1 && b.roseHeard !== b.roseY) { b.roseHeard = b.roseY; say(P, `맞수 ${J(b.name, '이가')} ${LIFE.REALMS[b.realm]}에 올라섰다는 소식이 들렸다.${b.realm > P.realm ? ' 이제 나보다 앞서 있다.' : ''} 가만히 있을 수 없었다.`, 'bond', P.month); P.trigger = Math.max(P.trigger || 0, 1); return; }
     b.bond += 10; say(P, `맞수 ${J(b.name, '이가')} 다른 자에게 크게 졌다는 소식을 들었다. 이상하게 마음이 쓰였다.`, 'bond', P.month); return;
   }
   if (r === '정인' || r === '마음에 둔 사람') {

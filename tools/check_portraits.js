@@ -13,8 +13,10 @@ const plain = x => { if (typeof x !== 'string') return x; let y = x; for (let k 
 const run = s => plain(vm.runInContext(s, ctx));
 const runRaw = s => vm.runInContext(s, ctx);
 const young = `{ age:16, sex:'m', member:{fid:'yaowang',rank:0}, realm:1, flags:{}, arts:[], wealth:60, origin:{wealth:1}, seed:42, traits:[] }`;
-assert.match(run(`portrait(${young})`), /^A1[34](?:_\d)?$/, '16세 약왕곡 입문제자는 55세 의원 대신 청년 평민 초상');
-assert.match(run(`portrait(Object.assign(${young}, {_face:{key:'2|0',id:'B27'}}))`), /^A1[34](?:_\d)?$/, '이전 저장 캐시의 노년 초상도 교정');
+// 16세 약왕곡 입문제자: 55세 의원(B27)이 아니라 청년 의원 그림(2026-12-09부터 소속 있는 주인공은 NPC처럼 소속 부류로 맞춘다. 전에는 청년 평민)
+{ const yid = run(`portrait(${young})`), ym = runRaw('PORTRAIT_META')[yid.split('~')[0]];
+  assert(ym && ym.cls === 'med' && ym.age >= 16 && ym.age < 35, `16세 약왕곡 입문제자는 청년 의원 그림: ${yid}`);
+  assert.equal(run(`portrait(Object.assign(${young}, {_face:{key:'2|0',id:'B27'}}))`), yid, '이전 저장 캐시의 노년 초상도 교정'); }
 assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martial:false,realm:2,age:43,sex:'f'}, {origin:{wealth:1},age:16})`), 'A23', '중년 일반집안 어머니는 중년 평민 여성');
 // art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
 { const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
@@ -69,7 +71,7 @@ spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], wealth: 1500, origin:
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'demon', rank: 2 } }, 'P_fbA_3_ma', '경국지색 마흔다섯 마교는 35~54세 그림');
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'huashan', rank: 2 } }, 'P_fbB_3_jeong~huashan', '경국지색 마흔다섯 정파도 문파 색');
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'liushan', rank: 2 } }, 'P_fbG_3_gwan', '경국지색 마흔다섯 관부');
-spec({ age: 42, sex: 'f', traits: [{ n: '경국지색' }], career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_3_gisaeng~f_sky', '경국지색 마흔둘 기녀도 옷 색은 사람마다');
+spec({ age: 42, sex: 'f', traits: [{ n: '경국지색' }], career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_3_gisaeng', '경국지색 마흔둘 기녀(산호 옷 원래 색)');
 // 경국지색 여자 16~34세: 처지마다 다른 여섯 미인(A 마교, B 정파, C 사파, G 관부, D 방사, E 평민, F 기녀)
 const BF = { sex: 'f', traits: [{ n: '경국지색' }] };
 spec({ ...BF }, 'P_fbE_2_civ~e_civ', '경국지색 평민 16~34(수줍은 땋은 머리)');
@@ -80,12 +82,22 @@ spec({ ...BF, member: { fid: 'sado', rank: 2 } }, 'P_fbC_2_sa', '경국지색 �
 // 정파를 떠난 경국지색 무인은 정파 옷 그림 그대로, 색만 바꾼다(seed 7 % 4 = 3, c_olive)
 spec({ ...BF, flags: { ronin: true, apostate: { fid: 'huashan', y: 1 } } }, 'P_fbB_2_jeong~c_olive', '화산을 등진 경국지색은 같은 그림에 떠돌이 색');
 spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang' }, 'P_fbB_2_jeong~c_olive', '정파에서 떳떳이 하산해도 같은 그림');
-spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang', career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '떠난 뒤 생업을 얻으면 생업 그림');
+spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang', career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '떠난 뒤 생업을 얻으면 생업 그림');
 spec({ ...BF, member: { fid: 'liushan', rank: 2 } }, 'P_fbG_2_gwan', '경국지색 관부');
+// 세력을 세운 경국지색도 미인 그림(2026-12-09: 화산파를 나와 장난파를 세우자 일반 우두머리 그림으로 바뀌었다)
+spec({ ...BF, flags: { ronin: true }, _exFac: 'huashan', force: { name: '장난파', kind: '문파', men: 20 } }, 'P_fbB_2_jeong~c_olive', '정파 문파를 세운 경국지색은 떠돌 때와 같은 그림');
+spec({ ...BF, force: { name: '흑풍채', kind: '산채', men: 20 } }, 'P_fbC_2_sa', '산채를 세운 경국지색은 사파 그림');
+spec({ ...BF, force: { name: '혈교', kind: '교단', men: 20 } }, 'P_fbA_2_ma', '교단을 세운 경국지색은 마교 그림');
+spec({ ...BF, force: { name: '금화상단', kind: '상단', men: 20 } }, 'P_fbE_2_rich', '상단을 세운 경국지색은 비단옷');
+spec({ ...BF, age: 40, member: { fid: 'league', rank: 99 } }, 'P_fbB_3_jeong~jeong', '맹주가 된 경국지색도 자기 얼굴');
+{ ctx.testP = Object.assign({ age: 22, member: null, realm: 3, arts: [], wealth: 60, origin: { wealth: 1 }, seed: 7, apt: { 풍모: 50 } }, BF, { flags: { ronin: true }, _exFac: 'huashan' });
+  const before = run('portrait(testP)'); run("testP.force = {name:'장난파', kind:'문파', men:20}"); const after = run('portrait(testP)');
+  assert.match(after, /^P_fb/, '세력을 세운 뒤에도 미인 그림: ' + after); assert.equal(after.split('~')[0], before.split('~')[0], '세우기 전과 같은 미인');
+  run("testP.career = 'merchant'"); assert.match(run('portrait(testP)'), /^P_fb/, '생업을 얹어도 미인 그림'); }
 spec({ ...BF, career: 'geomancer' }, 'P_fbD_2_fangshi', '경국지색 방사');
 spec({ ...BF, origin: { id: 'taoistfam', wealth: 1 } }, 'P_fbD_2_fangshi', '화거도사 집에서 난 경국지색은 방사 옷');
 spec({ ...BF, seed: 10, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '경국지색 기녀(seed 0번 색은 원래 색)');
-spec({ ...BF, seed: 7, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '경국지색 기녀 옷 색은 사람마다');
+spec({ ...BF, seed: 7, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '경국지색 기녀는 그린 색 그대로(2026-12-09 새 그림)');
 spec({ ...BF, member: { fid: 'riyue', rank: 2 } }, 'P_fbA_2_ma~a_purple', '다른 마도 세력은 마교 옷 색을 바꾼다');
 spec({ ...BF, age: 12, origin: { id: 'shaman', wealth: 1 } }, 'P_fbK_1_kid~e_civ', '경국지색 평민 여자아이는 키 색 옷에 평민 색');
 spec({ ...BF, age: 12, origin: { wealth: 0 } }, 'P_fbK_1_kid~e_poor', '경국지색 가난한 집 여자아이');
@@ -203,4 +215,39 @@ console.log('background checks passed');
   assert.ok(looks > 1000, 'NPC를 충분히 봤다: ' + looks);
   assert.deepEqual(bad, [], 'NPC 그림이 생 도중에 바뀌지 않는다');
   console.log(`portrait stability passed (${looks} NPC looks in 25 lives)`);
+}
+
+// 사람 처지와 그림이 맞는지(2026-12-09 사용자: 명문 정파 직계인데 부모가 거지꼴, 정파 사람이 정파로 안 보임, 나이가 안 맞음)
+{
+  const M = runRaw('PORTRAIT_META'), once = runRaw('npcFaceOnce'), stg = runRaw('faceStage'), O = id => ctx.ORIGINS.find(o => o.id === id);
+  const base = id => String(id || '').split('~')[0], meta = id => M[base(id)] || {};
+  const kin = (o, role, sex, age, extra = {}) => once(Object.assign({ name: '갑' + role + age, role, sex, age, realm: o.martial ? 2 : 0, martial: !!o.martial, family: true, rels: [role, '가족'], career: o.career }, extra), { age: 20, origin: o, bonds: [] });
+  // 1. 형편: 가족은 출신 집안 형편을 따른다
+  for (const [oid, why] of [['namgung_155', '남궁세가 직계'], ['general', '장군가'], ['medclanmain', '의가 직계']]) for (const [role, sex] of [['아버지', 'm'], ['어머니', 'f']]) for (const age of [45, 62, 78]) {
+    const id = kin(O(oid), role, sex, age), m = meta(id);
+    assert(m.wb !== 0 && m.cls !== 'beggar' && !/e_poor|[~+]d(\+|$)/.test(id), `${why} ${role} ${age}세가 가난한 차림: ${id}`);
+    assert(!(m.cls === 'civ' && m.wb !== 2), `${why} ${role} ${age}세가 평범한 평민 옷: ${id}`);
+    assert.equal(stg(m.age), stg(age), `${why} ${role} ${age}세 그림 나이: ${id}`);
+  }
+  for (const age of [40, 62]) { const id = kin(O('farmer_강남'), '어머니', 'f', age, { realm: 0, martial: false }), m = meta(id); assert(m.wb !== 2 && !['G03', 'G04'].includes(base(id)), `빈농 어머니 ${age}세가 부잣집 마님: ${id}`); }
+  // 2. 무가 출신의 무공 하는 부모는 그 소속 옷(세가는 세가, 정파 문파는 무복, 마교는 마교). 절(소림)의 집안 사람은 속가라 승복이 아니다
+  assert.equal(meta(kin(O('namgung_155'), '아버지', 'm', 45)).cls, 'clan', '남궁세가 직계 아버지는 세가 차림');
+  assert.equal(meta(kin(ctx.ORIGINS.find(o => o.n === '화산파 장로의 손주'), '아버지', 'm', 45)).cls, 'sect', '화산파 장로의 손주 아버지는 문파 무복');
+  assert.equal(meta(kin(O('demonelder'), '아버지', 'm', 45)).cls, 'demon', '마교 장로의 손주 아버지는 마교 차림');
+  { const o = ctx.ORIGINS.find(x => x.n === '소림사 속가 문파 관주의 집'); for (const [r, s] of [['아버지', 'm'], ['어머니', 'f']]) assert.notEqual(meta(kin(o, r, s, 45)).cls, 'monk', `소림 속가 관주 집 ${r}는 승복이 아니다`); }
+  // 3. 키 색 평민 옷: 가난하지 않은 집 사람에게 누더기 색(e_poor)을 칠하지 않는다
+  for (let i = 0; i < 40; i++) { const id = once({ name: '을' + i, role: '어머니', sex: 'f', age: 66, realm: 0, martial: false, family: true, rels: ['어머니'] }, { age: 30, origin: Object.assign({}, O('farmer_강남'), { wealth: 2 }), bonds: [] }); assert(!/e_poor/.test(id || ''), `평민 집 어머니에게 누더기 색: ${id}`); }
+  // 4. 역할이 형편을 말하면 그 형편: 부호의 아들·직계 사촌은 부잣집 아이, 권세가의 하인은 세가 무사가 아니다, 혼인한 규수는 누더기 노파가 아니다
+  for (const role of ['부호의 아들', '직계 사촌']) assert.equal(meta(once({ name: '병' + role, role, sex: 'm', age: 15, realm: 0 }, { age: 30, bonds: [] })).wb, 2, `${role}은 부잣집 아이`);
+  assert.notEqual(meta(once({ name: '정', role: '권세가의 하인 무리', sex: 'm', age: 40, realm: 2 }, { age: 30, bonds: [] })).cls, 'clan', '권세가의 하인은 세가 차림이 아니다');
+  assert.notEqual(meta(once({ name: '무', role: '혼담이 오간 집 규수', sex: 'f', age: 72, realm: 0, family: true, rels: ['배우자', '가족'] }, { age: 74, _wb: 1, bonds: [] })).wb, 0, '혼인한 규수는 누더기 노파가 아니다');
+  // 5. 소속 있는 주인공: 전용 옷이 없는 나이·세력이면 NPC 규칙으로 소속 부류(평민 옷·도가 수장 그림으로 떨어지지 않는다), 나이 단계는 그대로
+  for (const [fid, rank, age, sex, want] of [['wudang', 1, 40, 'm', 'sect'], ['namgung', 1, 40, 'm', 'clan'], ['shaolin', 6, 62, 'm', 'monk'], ['huashan', 8, 62, 'f', 'sect'], ['escortunion', 1, 16, 'm', 'escort']]) {
+    ctx.testP = { age, sex, member: { fid, rank }, realm: 2, flags: {}, arts: [], wealth: 60, origin: { wealth: 1 }, seed: 5, traits: [], apt: { 풍모: 50 } };
+    const id = runRaw('portrait(testP)'), m = meta(id);
+    assert.equal(m.cls, want, `${fid} ${age}세 ${sex} 주인공 그림 부류: ${id}`);
+    assert.equal(stg(m.age), stg(age), `${fid} ${age}세 주인공 그림 나이: ${id}`);
+    if (/^K_sect/.test(id)) assert.match(id, /~[a-z]/, `문파 무복 키 색은 칠한다: ${id}`);
+  }
+  console.log('status/faction/age fit checks passed');
 }

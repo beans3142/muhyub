@@ -111,7 +111,7 @@ WL.afterScout = function* (P, X) {
     const k = X.o.short ? 'assassin' : pk(P, ['assassin', 'champ', 'champ']); WL.stats.heatEv[k] = (WL.stats.heatEv[k] || 0) + 1;
     if (k === 'champ') {
       // 저쪽이 나를 노려 고수를 불렀다: 진 앞의 겨룸에 더 센 자가 나온다
-      const c = i.makeNpc(P, `${X.o.foe}이 부른 고수`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); c.org = X.o.foe; if (X.o.fid) c.fid = X.o.fid;
+      const c = i.makeNpc(P, `${X.o.foe}이 부른 고수`, [0, 1], { fac: X.o.fid ? i.facDef(X.o.fid) : undefined }); c.org = X.o.foe; if (X.o.fid) c.fid = X.o.fid;
       X.champ = c; X.foe.champs = [X.L, c]; X.log(`저쪽 진에 낯선 깃발이 하나 더 섰다. 내 이름을 듣고 ${X.o.foe}이 따로 불러온 ${J(c.name, '이다')}. 나를 노리고 왔다.`, 'ng');
     } else {
       const r = i.check(P, '수읽기', 50 + X.heat / 4, (X.strat ? 8 : 0) + (P.real || 0) / 80, '자객');
@@ -145,7 +145,7 @@ const zhi = P => I().baseOf ? I().baseOf(P, '지략') : 50;
 const pung = P => (P.apt && P.apt.풍모) || 50;
 function boss(P, S) {
   if (S.n.boss && S.n.boss.alive !== false) return S.n.boss;
-  const i = I(), b = i.makeNpc(P, S.v.sworn ? `${S.v.hq}의 ${pk(P, ['총군사', '장로', '전군 도독'])}` : `${S.v.hq}의 ${pk(P, ['총군사', '부맹주', '전군 도독'])}`, [1, 2], { band: [Math.max(3, P.realm), Math.min(7, P.realm + 2)] });
+  const i = I(), b = i.makeNpc(P, S.v.sworn ? `${S.v.hq}의 ${pk(P, ['총군사', '장로', '전군 도독'])}` : `${S.v.hq}의 ${pk(P, ['총군사', '부맹주', '전군 도독'])}`, [1, 2], {}); /* 본진의 윗사람은 그 세력의 자리 폭(2026-12-09) */
   b.org = S.v.hq; return (S.n.boss = b);
 }
 // 다음 걸음을 고를 때 끼는 몫(chainbook3 next가 부른다)
@@ -249,8 +249,8 @@ function* punish(P, S, od, mo, sev) {
   say(P, PUN_T[sev], 'ng', mo);
   if (sev === 0) { P.merit = Math.max(0, (P.merit || 0) - 10); }
   else if (sev === 1) { P.merit = Math.max(0, (P.merit || 0) - 15); i.hurtMe(P, 1, { why: '곤장을 맞고' }); }
-  else if (sev === 2) { P.merit = Math.max(0, (P.merit || 0) - 30); v.unit = Math.round((v.unit || 0) * 0.5); v.score -= 1; }
-  else if (sev === 3) { P.merit = Math.max(0, (P.merit || 0) - 40); v.unit = Math.round((v.unit || 0) * 0.4); S.at = now(P) + 3; v.score -= 1; }
+  else if (sev === 2) { P.merit = Math.max(0, (P.merit || 0) - 30); const u0 = v.unit || 0; v.unit = Math.round(u0 * 0.5); v.score -= 1; if (u0 - v.unit) say(P, `단원 ${u0 - v.unit}명이 다른 단으로 옮겨졌다. 남은 이는 ${v.unit}명이다.`, 'muted', mo); }
+  else if (sev === 3) { P.merit = Math.max(0, (P.merit || 0) - 40); const u0 = v.unit || 0; v.unit = Math.round(u0 * 0.4); S.at = now(P) + 3; v.score -= 1; if (u0 - v.unit) say(P, `갇힌 사이 단원 ${u0 - v.unit}명이 다른 단으로 옮겨졌다. 남은 이는 ${v.unit}명이다.`, 'muted', mo); }
   else {
     // 형장: 마지막 순간 감형이 오기도 한다
     if (P.R() < 0.55) { say(P, '형장에 무릎을 꿇었다. 칼이 올라가는 순간 전령이 말을 달려왔다. "멈춰라!" 맹의 어른들이 감형을 내렸다. 군옥 석 달로 바뀌었다.', 'big', mo); P.merit = Math.max(0, (P.merit || 0) - 50); v.unit = Math.round((v.unit || 0) * 0.3); S.at = now(P) + 3; }
@@ -294,7 +294,7 @@ WL.marked = function* (P, S, mo) {
   const i = I(), v = S.v, h = WL.heat(P); v.marked = (v.marked || 0) + 1;
   const k = pk(P, ['assassin', 'champ', 'ambush']); WL.stats.heatEv['c_' + k] = (WL.stats.heatEv['c_' + k] || 0) + 1;
   if (k === 'champ') {
-    const n = i.makeNpc(P, `${v.foe}의 고수`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); n.org = v.foe;
+    const n = i.makeNpc(P, `${v.foe}의 고수`, [0, 1], { fac: v.foeFid ? i.facDef(v.foeFid) : undefined }); n.org = v.foe; /* 저쪽 고수는 저쪽 세력의 자리 폭(2026-12-09) */
     const ch = yield* ask(P, '나를 찾는 칼', `${v.foe} 쪽에서 ${J(n.name, '이가')} 홀로 진 앞에 나왔다. "${P.name}! 네 이름을 듣고 왔다. 나와라." ${heatWord(h)}.`, [['나간다', '이기면 진의 기세가 오른다'], ['응하지 않는다', '진의 사기가 꺾인다']], 0, mo);
     if (ch === 1) { v.mor = Math.max(0, (v.mor ?? 60) - 8); say(P, `진문을 닫았다. ${J(n.name, '이가')} 해 질 때까지 내 이름을 부르며 비웃었다.`, 'muted', mo); return { ok: false }; }
     const r = yield* i.fightAsk(P, n, '나를 찾는 칼', { lethal: true });

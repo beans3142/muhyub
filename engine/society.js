@@ -29,7 +29,7 @@ SOC.onOutlaw = function (P, why) {
 const PARDON_WHY = { deed: '세운 공', surrender: '스스로 받은 벌', culprit: '잡아 온 진범', hermit: '흘러간 세월' };
 function pardon(P, k) {
   const i = I(), f = P.flags; if (!f.gongjeok) return;
-  f.gjPast = f.gongjeok; f.gongjeok = null; f.pardoned = P.year; f.pardonK = k; f.redeem = null;
+  f.gjPast = f.gongjeok; f.gongjeok = null; f.bounty = 0; /* 걸린 목값도 거둔다(engine/peril.js bountyOf) */ f.pardoned = P.year; f.pardonK = k; f.redeem = null;
   P.infamy = Math.round(P.infamy * 0.6); P.align = Math.min(100, P.align + 10);
   for (const x of G.FACTIONS) if (x.t === '정') i.repAdd(P, x.id, 20, true);
   i.say(P, `무림맹이 추살령을 거두었다. ${PARDON_WHY[k] || '지난 일'}을 보고 내린 결정이라 했다. 관문마다 붙었던 내 얼굴이 하나둘 떼어졌다. 사람들이 나를 보는 눈은 아직 다 풀리지 않았다.`, 'big');
@@ -318,19 +318,23 @@ function* discYear(P) {
   const tal = n.tal || 0.7, good = tal >= 1 || P.R() < 0.4;
   if (st === 1) {
     const text = `${J(n.name, '이가')} 문하에 든 지 한 해다. 이제 무엇을 먼저 가르칠지 정해야 한다. ${tal >= 1 ? '눈이 빠르고 손이 먼저 따라오는 아이다.' : '느리지만 한번 붙은 것은 놓지 않는 아이다.'}`;
-    const opts = [['기초를 다진다', '느리지만 탈이 없다'], ['내 무공을 전수한다', '빠르다. 내 성취가 높아야 한다'], ['실전에 내보낸다', '실전이 붙는다. 다칠 수 있다']];
+    const ma = i.mainArt(P), maF = ma && ma.def.f && ma.def.f !== 'own' && i.facDef(ma.def.f) ? i.facDef(ma.def.f) : null, stolen = maF && !(P.member && P.member.fid === maF.id) && P.flags.leader !== maF.id && !(P.force && P.force.heirOf); /* 사문에 몸담은 채 들인 제자는 사문의 제자로 크니 괜찮다 */ /* 남의 문파 무공을 제자에게 넘기는 것은 무단 전수다(2026-12-09 사용자: 이십사수매화검법을 내 제자에게) */
+    const opts = [['기초를 다진다', '느리지만 탈이 없다'], ['내 무공을 전수한다', stolen ? `「${ma.def.n}」은 ${maF.n}의 무공이다. 무단 전수가 된다` : '빠르다. 내 성취가 높아야 한다'], ['실전에 내보낸다', '실전이 붙는다. 다칠 수 있다']];
     const ch = yield* ask(P, '제자의 첫 초식', text, opts, n);
     n.teach = TEACH[ch]; i.say(P, text, 'act'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
     const m = i.mainArt(P), deep = m && i.s12(m) >= 8;
     if (ch === 0) i.say(P, `해가 바뀌도록 마보와 호흡만 시켰다. ${J(n.name, '이가')} 불평 한마디 없이 버텼다. 다리가 바위처럼 굳어 갔다.`, 'bond');
-    else if (ch === 1) { if (deep && good) { n.realm = Math.max(n.realm || 0, 1); i.say(P, `${m ? '「' + m.def.n + '」의 ' : ''}첫 초식을 손에 쥐여 주었다. 사흘 만에 흉내를 냈고, 한 달 만에 바람 소리가 났다.`, 'ok'); } else i.say(P, '내 초식을 그대로 옮겨 주려 했지만 아이 손에서 자꾸 흩어졌다. 가르치는 나부터 덜 익었다는 것을 알았다.', 'muted'); }
+    else if (ch === 1) {
+      if (stolen) { { i.repAdd(P, maF.id, -25); i.say(P, `${maF.n}의 무공이 내 문하로 흘러갔다는 말이 ${J(maF.n, '으로')} 들어갈 것이다.`, 'ng'); P.flags.artLeak = { fid: maF.id, y: P.year }; } }
+      const hi = m && i.gIdx(m.def.g) >= 4;
+      if (deep && good) { n.realm = Math.max(n.realm || 0, 1); i.say(P, hi ? `「${m.def.n}」의 첫 초식 자세부터 잡아 주었다. 발 하나 손목 하나가 한 해 내내 틀렸다. 한 해가 다 가서야 겨우 초식 이름을 붙일 만한 꼴이 나왔다.` : `${m ? '「' + m.def.n + '」의 ' : ''}첫 초식을 손에 쥐여 주었다. 석 달 만에 흉내를 냈고, 한 해가 지나자 칼끝이 흔들리지 않았다.`, 'ok'); } else i.say(P, '내 초식을 그대로 옮겨 주려 했지만 아이 손에서 자꾸 흩어졌다. 가르치는 나부터 덜 익었다는 것을 알았다.', 'muted'); }
     else { n.real = (n.real || 0) + 20; i.say(P, `${J(n.name, '을를')} 표행 길에 딸려 보냈다. 돌아온 얼굴에 생채기와 함께 눈빛이 섰다.`, 'bond'); }
     n.bond = (n.bond || 0) + 5;
   } else if (st === 2) {
     const p = n.teach === '실전' ? 0.65 : n.teach === '전수' ? 0.55 : 0.45;
     const win = P.R() < p * (tal >= 1 ? 1.2 : 1);
     const foe = pk(P, ['장터 왈패', '다른 무관의 제자', '산길의 좀도둑', '시비 거는 낭인']);
-    i.say(P, `${J(n.name, '이가')} 처음으로 칼을 섞었다. 상대는 ${foe}였다.`, 'act');
+    i.say(P, `${J(n.name, '이가')} 처음으로 칼을 섞었다. 상대는 ${foe}${J(foe, '이가').endsWith('이') ? '이었다' : '였다'}.`, 'act');
     if (win) { n.realm = Math.max(n.realm || 0, 1); n.real = (n.real || 0) + 15; n.bond = (n.bond || 0) + 8; i.say(P, `${J(n.name, '이가')} 이겼다. 돌아와서는 내 앞에서 몇 번이고 그 합을 다시 펼쳐 보였다. ${n.teach === '기초' ? '다져 둔 하체가 끝까지 버텼다.' : ''}`, 'ok'); }
     else { n.bond = (n.bond || 0) + 3; i.say(P, `${J(n.name, '이가')} 졌다. 팔에 붕대를 감고 돌아와 고개를 들지 못했다. ${n.teach === '실전' ? '너무 일찍 내보냈나 싶었다.' : '그날 밤 혼자 연무장에 나가 있었다.'}`, 'ng'); }
   } else if (st === 3) {

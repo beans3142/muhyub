@@ -59,7 +59,7 @@ function young(P, A, bad) {
   const f = P.sex === 'f';
   if (bad) return pk(P, [A.S1 + pk(P, ['랑', '귀', '살']), '소' + A.S1 + '마', A.S2 + '귀랑', '혈' + A.W + '랑']);
   const l = [A.S1 + (f ? pk(P, ['봉', '봉', '학']) : pk(P, ['룡', '룡', '호', '응'])), '소' + A.W + (f ? '봉' : '룡'), A.S2 + (f ? '소저' : '소협')];
-  if (I().baseOf(P, '풍모') >= 100) l.push(f ? '옥녀소저' : '옥면소협', (f ? '옥녀' : '옥면') + A.W);
+  if ((P.apt.풍모 || 0) >= 90) l.push(/* 풍모는 능력치(P.st)가 아니라 자질(P.apt)이다. baseOf로 읽으면 늘 0이라 이 이름이 한 번도 붙지 않았다(2026-12-09) */ f ? '옥녀소저' : '옥면소협', (f ? '옥녀' : '옥면') + A.W);
   return pk(P, l);
 }
 // 진영·태도에 따른 어른의 이름. stance: fond(우러름) · fear(두려움) · hate(미움)
@@ -163,6 +163,9 @@ const EVENT_NAME = {
   신의: P => pk(P, ['신의', '활인신의', '묘수의선']), 거상: P => pk(P, ['천금거상', '만금상', '금전신']), 의: P => pk(P, ['의선', '활인의협']),
   녹림: P => '녹림' + pk(P, ['왕', '패', '호']), 고향: P => (P.region || '중원') + pk(P, ['일협', '의협']), 핏줄: P => artInfo(P).S2 + pk(P, ['혈협', '의웅']),
   '비웃음 섞인 것': P => pk(P, ['허풍' + artInfo(P).W, '종이호랑이', '개구리검객', '말뿐인 협객']),
+  // 풍채로 붙는 이름(2026-12-09, data/bearingbook.js 설서인 사건): 젊어서는 옥면·옥녀, 나이 들면 미염·선풍. 얼굴값은 비웃음이 묻은 쪽
+  풍채: P => { const W = artInfo(P).W, f = P.sex === 'f'; return phaseOf(P) === 'young' ? pk(P, f ? ['옥녀' + W, '월하선자', '설화소저'] : ['옥면' + W + '랑', '옥면공자', '풍류' + W + '객']) : pk(P, f ? ['백발선녀', '월하' + W + '후'] : ['미염공', '선풍' + W + '옹']); },
+  얼굴값: P => pk(P, ['분칠' + artInfo(P).W + '객', '꽃단장' + artInfo(P).W + '객', '거울' + artInfo(P).W + '객']),
 };
 EP.make = function (P, src) {
   const l = list(P), A = artInfo(P), ph = phaseOf(P);
@@ -170,9 +173,9 @@ EP.make = function (P, src) {
   // 같은 해에 이미 새 이름을 얻었으면 하나로 친다(명성 단계가 오른 해에 사건과 연말 결산이 둘 다 짓던 일)
   if (P.epAddY === P.year && /^(tier|realm|남이 지은 것)$/.test(src)) return null;
   if (EVENT_NAME[src]) {
-    const side = src === '비웃음 섞인 것' ? '민' : src === '녹림' ? '사' : 'all';
+    const mock = src === '비웃음 섞인 것' || src === '얼굴값', side = mock ? '민' : src === '녹림' ? '사' : 'all';
     const n = gen(P, () => EVENT_NAME[src](P));
-    return n ? add(P, { n, side, from: src === '비웃음 섞인 것' ? '소문' : '사건', fame: 18 + 6 * stage(P), why: src === '비웃음 섞인 것' ? '비웃음이 섞인 이름이다' : '' }, { replace: false }) : null;
+    return n ? add(P, { n, side, from: mock ? '소문' : '사건', fame: 18 + 6 * stage(P), why: mock ? '비웃음이 섞인 이름이다' : src === '풍채' ? '풍채를 두고 남들이 지어 붙인 이름이다' : '' }, { replace: false }) : null;
   }
   const b = evil(P), side = 'all';
   const rumor = l.find(x => live(x) && x.side === 'all' && x.from === '소문' && x.ph === ph && !x.group);
@@ -259,7 +262,7 @@ function inherit(P, t, n, how) {
   t.rival = (how !== '생사결' && n.alive !== false) ? n : null;
   if (t.rival) { t.rival.epithet = null; t.rival.exTitle = t.t; }
   const e = add(P, { n: t.t, side: 'all', from: '계승', who: n.name, fame: t.grand ? 62 : 38, why: `「${t.t}」 ${J(n.name, '을를')} ${how}로 꺾고 이어받았다`, title: t.key, ph: 'title' },
-    { replace: false, line: `${J(n.name, '이가')} 무릎을 꿇었다${how === '생사결' ? '. 다시 일어나지 못했다' : ''}. 그날로 ${RA(t.t)}는 이름이 내게로 넘어왔다. ${t.grand ? '천하에 「' + t.t + '」는 한 사람뿐이다.' : `${t.region || ''}에서 ${t.k[0] === '검' ? '칼' : '손'}을 쓰는 사람들은 이제 내 이름부터 꺼낸다.`}` });
+    { replace: false, line: `${n.alive === false ? `${J(n.name, '이가')} 쓰러져 다시 일어나지 못했다` : `${J(n.name, '이가')} 무릎을 꿇었다${how === '생사결' ? '. 다시 일어나지 못했다' : ''}`}. 그날로 ${RA(t.t)}는 이름이 내게로 넘어왔다. ${t.grand ? '천하에 「' + t.t + '」는 한 사람뿐이다.' : `${t.region || ''}에서 ${t.k[0] === '검' ? '칼' : '손'}을 쓰는 사람들은 이제 내 이름부터 꺼낸다.`}` });
   if (!e) { const old = list(P).find(x => x.n === t.t); if (old) { old.lost = null; old.gone = null; old.fame = Math.max(old.fame, t.grand ? 55 : 32); sync(P); } }
   if (LIFE.V && LIFE.V.addTitle) LIFE.V.addTitle(P, t.t, null, { event: true });
   i.addFame(P, t.grand ? 30000 : 3000); i.addAch(P, '칭호 계승'); cnt(P, 'inherit'); cnt(P, t.grand ? 'inheritG' : 'inheritR');

@@ -32,6 +32,36 @@ T.isHeir = P => {
   const home = (o.join || [])[0] || o.f;
   return !home || (P.member && P.member.fid === home) || P.age < 15;
 };
+// 진산 절학(신공·절세)을 받을 자리: 장문인, 그 문파 장문 혈통의 후계, 일대제자 가운데 대표(장로의 친전·진산으로 초절정 이상).
+// 삼대제자가 맥락 없이 자하신공 시험을 보던 일(2026-12-09 사용자: 대표 절기는 보통 일인전승급)을 막는다. T.isHeir는 본가 문파가 없는 집안 출신을 어디서나 후계로 쳐서 여기서는 쓰지 않는다
+// 무공마다 받을 자리(2026-12-09 사용자: 화산만이 아니라 모든 문파·세가·마교에). 데이터 등급은 문파마다 들쭉날쭉하니(이십사수매화검법은 「신공」, 자하신공도 「신공」) 등급이 아니라 갈래로 나눈다.
+//  · 진산 심공(core): 절세·신공 등급의 심법과 그 문파 수장만 쓰는 독문 보법(천마군림보) — 장문인·장문인의 친전제자·장문 혈통의 후계(세가는 가주·소가주, 마교는 교주·교주 혈통)
+//  · 대표 무공(sig): 그 밖의 절세·신공(이십사수매화검법·태극혜검·창궁무애검법 같은 것) — 문파는 일대제자부터, 세가는 직계 자제가 일류에 오르면, 마교·개방·혈교는 당주급 이상
+//  · 수장 전승(one): 수장 한 사람에게만 내려가는 것(개방의 타구봉법·항룡십팔장) — 수장과 정해진 후계만
+//  · 상승: 문파는 진산제자·친전·이대 이상, 세가는 직계, 그 밖은 내원(rank 2) 이상
+const ART_ONE = ['타구봉법', '항룡십팔장'], ART_CORE_MOVE = ['천마군림보'];
+T.artTier = d => { const gi = I().gIdx(d.g); if (gi < 4) return gi === 3 ? 'high' : 'low'; if (ART_ONE.includes(d.n)) return 'one'; return (d.k === '심법' || d.role === '심법' || ART_CORE_MOVE.includes(d.n)) ? 'core' : 'sig'; };
+function bloodOf(P, f) { const o = P.origin || {}, home = (o.join || [])[0] || o.f; return home === f.id; }
+T.artSeat = (P, f, d) => {
+  const m = P.member; if (!m || !f || !d) return false;
+  const tier = T.artTier(d); if (tier === 'low') return true;
+  if (P.flags.leader === f.id) return true;
+  const heirBlood = bloodOf(P, f) && T.isHeir(P);
+  const headDisciple = I().relPeople(P, ['스승']).some(t => t.alive !== false && (t.fid === f.id || t.org === f.n) && /장문|가주|교주|방주|궁주|문주|곡주|성주/.test(t.role || ''));
+  const lad = f.lad;
+  if (tier === 'one') return heirBlood && lad !== 'sect' ? true : false;
+  if (tier === 'core') return heirBlood || ((m.gen || 3) === 1 && headDisciple) || (lad !== 'sect' && headDisciple && (m.rank || 0) >= 3);
+  if (lad === 'sect') { if (tier === 'sig') return (m.gen || 3) === 1 || heirBlood; return (m.rank || 0) >= 3 || (m.gen || 3) <= 2 || ['친전제자', '직전제자', '진산제자'].includes(m.disc); }
+  if (lad === 'clan') { const born = m.kind === '직계' || m.born || bloodOf(P, f); if (tier === 'sig') return born && (P.realm >= 3 || heirBlood); return born || (m.rank || 0) >= 3; }
+  if (tier === 'sig') return (m.rank || 0) >= 3 || heirBlood || headDisciple; return (m.rank || 0) >= 2 || headDisciple;
+};
+T.sectHeir = (P, f) => {
+  const m = P.member; if (!m || !f) return false;
+  if (P.flags.leader === f.id) return true; /* 자기 세력(P.force)을 거느린 것은 이 문파의 장문이 아니다 */
+  const o = P.origin || {}, home = (o.join || [])[0] || o.f;
+  if (home === f.id && T.isHeir(P)) return true;
+  return (m.gen || 3) === 1 && ['친전제자', '직전제자', '진산제자'].includes(m.disc) && (m.rank || 0) >= 3 && P.realm >= 5;
+};
 const HEIR_PILL = { 3: ['중품', '상품'], 2: ['하품', '중품'], 1: ['하품', '하품'] };
 T.enlTrig = P => I().fxAll(P, 'enlTrig').some(Boolean);
 // 재능의 궤도(2-6): 나이별 바닥 경지. 천무지체·자질 140 이상 / 극품 체질·대종사·자질 110 이상 / 자질 85 이상·천재류
@@ -275,8 +305,7 @@ function* sectYear(P, cnt) {
   if (training && P.year - (m.cy || 0) >= gap) {
     const acc = X.accessGrade(P) + (m.cls === '갑' ? 1 : 0), lim = Math.min(5, (X.COMMON_GRADE[P.realm] || 0) + (m.cls === '갑' ? 2 : 1));
     const fit = X.fxAll(P, 'fit')[0];
-    const heirOk2 = (T.isHeir && T.isHeir(P)) || X.isHead(P);
-    const avail = curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= Math.min(acc, lim) && (heirOk2 || X.gIdx(d.g) <= 3));
+    const avail = curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= Math.min(acc, lim) && T.artSeat(P, f, d));
     // 갑반은 몸에 맞는 무공(체질의 결·주무공 갈래)을 먼저 골라 준다
     const suits = d => (fit && (d.k === fit || (/음|양/.test(fit) && d.role === '심법' && new RegExp(fit === '음양' ? '음|양' : fit).test(d.yy || '')))) || (X.mainArt(P) && d.k === X.mainArt(P).def.k);
     const next = (m.cls === '갑' && avail.find(suits)) || avail[0];
@@ -301,16 +330,16 @@ function* sectYear(P, cnt) {
     return;
   }
   // 절학 전수: 일류부터, 과정의 맨 끝(가장 높은) 무공
-  if (P.realm >= 3 && !m.jeol && curr.length) {
-    // 신공·절세(자하신공 같은 진산 절학)는 장문인과 후계자에게만 내려간다. 일반 제자의 절학 시험은 상승까지(2026-12-03 사용자 지적)
-    const heirOk = (T.isHeir && T.isHeir(P)) || X.isHead(P);
-    const top = curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && (heirOk || X.gIdx(d.g) <= 3)).sort((a, b) => X.gIdx(b.g) - X.gIdx(a.g))[0];
-    if (top && !P.arts.some(a => a.def.n === top.n) && X.gIdx(top.g) >= 3) {
-      m.jeol = P.year;
-      X.say(P, `${f.n}의 장로들이 절학 「${top.n}」의 전수를 두고 시험을 열었다.`, 'path');
-      const r = X.check(P, '이해', 55 + X.gIdx(top.g) * 5, P.enl * 5 + (m.disc === '직전제자' ? 10 : 0));
-      if (r.ok) { X.learn(P, top, '사문의 절학으로 전수받았다'); X.addFame(P, 2000); X.addAch(P, '사문의 절학'); }
-      else { X.say(P, '아직 그릇이 모자란다는 판정이었다. 몇 해 뒤 다시 보기로 했다.', 'ng'); m.jeol = null; m.jeolRetry = P.year; }
+  // 시험이 아니라 자리다(2026-12-09 사용자: 절세·신공은 시험이 아니라 자격이 되어야). 자리(T.artSeat)에 오를 때마다 한 단씩 내려온다: 상승 → 대표 무공 → 진산 심공. 한 해에 하나
+  const TIER_LV = { high: 1, sig: 2, core: 3, one: 4 };
+  if (P.realm >= 3 && curr.length && m.jeolY !== P.year) {
+    const top = curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && X.gIdx(d.g) >= 3 && !P.arts.some(a => a.def.n === d.n) && T.artSeat(P, f, d) && TIER_LV[T.artTier(d)] > (m.jeolLv || 0)).sort((a, b) => TIER_LV[T.artTier(b)] - TIER_LV[T.artTier(a)] || X.gIdx(b.g) - X.gIdx(a.g))[0];
+    if (top) {
+      m.jeol = P.year; m.jeolY = P.year; m.jeolLv = TIER_LV[T.artTier(top)];
+      const tier = T.artTier(top), HEAD = f.lad === 'clan' ? '가주' : f.lad === 'demon' ? '교주' : f.lad === 'beggar' ? '방주' : '장문';
+      const why = tier === 'high' ? `${f.lad === 'clan' ? '직계에게' : '자리에 선 제자에게'} 내리는 절학이다.` : tier === 'sig' ? `${f.n}의 대표 무공이다. ${f.lad === 'sect' ? '일대제자가 되어야 배우기 시작한다.' : f.lad === 'clan' ? '가문의 핏줄이 일류에 올라야 손에 쥔다.' : '당주의 자리에 올라야 손에 쥔다.'}` : P.flags.leader === f.id ? `${HEAD}의 자리에 오른 사람만 펼쳐 보는 책이다.` : `${HEAD}의 뒤를 이을 사람에게만 내려 온 것이다.`;
+      X.say(P, `${f.n}의 장로들이 나를 불러 절학 「${top.n}」의 구결을 내주었다. ${why} 밖으로 한 글자라도 새면 무공을 거둔다는 맹세를 받았다.`, 'path');
+      X.learn(P, top, '사문의 절학으로 전수받았다'); X.addFame(P, X.gIdx(top.g) >= 4 ? 2000 : 600); X.addAch(P, '사문의 절학');
     }
   }
 }

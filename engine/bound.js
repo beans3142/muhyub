@@ -25,7 +25,7 @@ const cnt = (o, k) => { o[k] = (o[k] || 0) + 1; };
 const money = v => I().money(v);
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return -1;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => [o.t, typeof o.h === 'function' ? o.h(P, n) : (o.h || '')]) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => [o.t, typeof o.h === 'function' ? o.h(P, n) : (o.h || '')]) };
   const o = l[ch] || l[0];
   say(P, text, 'act'); say(P, `▸ ${o.t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
@@ -58,12 +58,13 @@ BD.hint = function (P, n) {
   const b = BAG[BD.bagOf(P, n)]; if (!b) return '';
   const sharp = tsum(P, '관상') >= 10 || ok(P, '수읽기', 80);
   n.bagSeen = sharp ? 2 : 1; BD.stats.hint++; if (sharp) BD.stats.sharp++;
-  return sharp ? `눈여겨보니 ${b.sharp}` : pk(P, b.vague);
+  return (sharp ? `눈여겨보니 ${b.sharp}` : pk(P, b.vague)) + (P.force && LIFE.FR ? LIFE.FR.vetHint(P, n) : ''); // 2026-12-09: 진영·원한이 걸리면 들이기 전에 귀띔
 };
 // 들였다: 사정이 돌아올 해를 정한다
 BD.take = function (P, n, how) {
   BD.bagOf(P, n); n.bagY = P.year; n.bagDue = P.year + 1 + Math.floor(P.R() * 3); n.takeHow = how || '수하';
   cnt(BD.stats.take, how || '수하');
+  if (P.force && LIFE.FR) LIFE.FR.vet(P, n, how); // 2026-12-09 사용자: 정사마·은원 가리지 않고 받는다. 들이는 순간 반발·이탈·조건(engine/forcerun.js)
 };
 const seenLine = (P, n) => n.bagSeen ? `${P.year - (n.bagY || P.year) || 1}년 전 ${J(n.name, '을를')} 들이던 날 ${n.bagSeen === 2 ? '관상에서 본' : '마음에 걸리던'} 그것이 오늘 문 앞에 왔다.` : `${J(n.name, '을를')} 들인 지 ${P.year - (n.bagY || P.year) || 1}년. 몰랐던 사정이 문 앞에 왔다.`;
 
@@ -397,10 +398,11 @@ function* gazeMatch(P) {
   if ((P.flags.bdGaze || -9) > P.year - 5 || P.R() > 0.06 + (P.apt.풍모 - 72) / 300) return false;
   P.flags.bdGaze = P.year; cnt(BD.stats.looks, 'gaze');
   const sexW = P.sex === 'm' ? 'f' : 'm', rich = P.R() < 0.5;
-  const n = I().makeNpc(P, rich ? (sexW === 'f' ? '부잣집 외동딸' : '부잣집 막내아들') : (sexW === 'f' ? '이웃 고을 처녀' : '이웃 고을 총각'), [-3, -1], { sex: sexW, martial: false });
+  const fit = LIFE.LOVE && LIFE.LOVE.high(P) ? LIFE.LOVE.fitMate(P) : null; // 이름 높은 몸에게 이웃 고을 총각이 혼담을 넣지 않는다. 그 처지의 집안이 온다(2026-12-09 사용자 불만)
+  const n = fit || I().makeNpc(P, rich ? (sexW === 'f' ? '부잣집 외동딸' : '부잣집 막내아들') : (sexW === 'f' ? '이웃 고을 처녀' : '이웃 고을 총각'), [-3, -1], { sex: sexW, martial: false });
   n.sex = sexW; I().fleshOut(P, n); n.age = Math.max(16, P.age - 4 + Math.floor(P.R() * 6)); n.looks = 55 + Math.floor(P.R() * 35);
   const where = P.member ? pk(P, ['사문 행사에 구경 온 사람들 틈에서', '산문 아래 장날에']) : pk(P, ['등불 축제 날 다리 위에서', '장터에서 짐을 나르다', '나루터에서 배를 기다리다']);
-  const text = `${where} 나를 본 ${J(n.name, '이가')} 그날 뒤로 밥을 못 먹는다고 한다. ${rich ? '그 집 어른이 중매인과 혼수 목록부터 앞세워 보냈다.' : '그 어미가 직접 떡 한 시루를 이고 찾아왔다.'} "얼굴 한 번만 봐 주시오."`;
+  const text = fit ? `${P.member ? '사문 행사에 하객으로 온' : '연회 자리에서 나를 본'} ${n.org}의 ${J(n.name, '이가')} 그날 뒤로 내 이야기만 한다고 한다. 그 집 어른이 혼서와 예물 목록을 앞세워 사람을 보냈다. ${n.matchWhy}. ${LIFE.LOVE.mateLine(n)}. "얼굴 한 번만 마주 앉아 주시오."` : `${where} 나를 본 ${J(n.name, '이가')} 그날 뒤로 밥을 못 먹는다고 한다. ${rich ? '그 집 어른이 중매인과 혼수 목록부터 앞세워 보냈다.' : '그 어미가 직접 떡 한 시루를 이고 찾아왔다.'} "얼굴 한 번만 봐 주시오."`;
   yield* ask(P, '얼굴이 부른 혼담', text, n, [
     { t: '만나 본다', go: function* (P) { I().meet(P, n, '마음에 둔 사람'); n.bond = 25; n.heart = Math.max(n.heart || 0, 0.6); n.gaze = P.year; say(P, `${J(n.name, '과와')} 마주 앉았다. 고개를 들지 못하던 ${J(n.name, '이가')} 찻잔을 내려놓을 때쯤 처음 웃었다.`, 'love'); } },
     { t: '정중히 거절한다', go: function* (P) { n.gazeSpurn = P.year; P._bdGazeN = n; say(P, rich ? '중매인은 혼수 목록을 접어 들고 혀를 찼다. "이런 자리를 마다하다니."' : '떡 시루는 받지 않고 돌려보냈다. 그 어미가 몇 번이나 뒤를 돌아보았다.', 'muted'); } },

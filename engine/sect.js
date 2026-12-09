@@ -110,7 +110,7 @@ S.year = function* (P) {
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(x => !x.need || x.need(P));
   if (!l.length) return;
-  text = hn(P, text); const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: hn(P, title), text, month: P.month, who: n || null, options: l.map(x => [hn(P, x.t), hn(P, typeof x.h === 'string' ? x.h : x.h || '')]) };
+  text = hn(P, text); const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: hn(P, title), text, month: P.month, who: n || null, options: l.map(x => [hn(P, x.t), hn(P, typeof x.h === 'string' ? x.h : x.h || '')].concat(x.fore ? ['fore'] : [])) };
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   yield* l[ch].go(P);
 }
@@ -177,26 +177,48 @@ function* misfit(P, o, odd) {
   ]);
 }
 // ---------- 당주 임명 ----------
+// 고르는 칸마다 그 사람이 누구인지(나와의 사이·경지·성정)와 앉히면 어떻게 될 것 같은지 한 줄(2026-12-09 사용자: "장무도를 앉힌다"만 떠서
+// 누구를 골라야 할지 알 수 없었다). 앞일은 성정과 자리의 궁합(FIT)으로 어림하고, 용인술이 있으면 궁합을 딱 잘라 말한다
+const HALL_FORE = {
+  집법당: ['벌을 엄하고 고르게 세울 것 같다', '무난히 규율을 지킬 것 같다', '제자들을 다그치지 못해 벌이 들쭉날쭉할 것 같다'],
+  전공당: ['아이들이 스스럼없이 묻고 배울 것 같다', '무난히 가르칠 것 같다', '가르침은 맞아도 아이들이 주눅 들 것 같다'],
+  약당: ['약재 장부와 솥을 꼼꼼히 챙길 것 같다', '무난히 약당을 꾸릴 것 같다', '약재상과 다투느라 솥을 비워 둘 것 같다'],
+  외당: ['장사꾼들과 말이 잘 통해 바깥 돈줄이 늘 것 같다', '무난히 바깥일을 볼 것 같다', '장사꾼들 앞에서 말이 막혀 들어오는 돈이 줄 것 같다'],
+  장경각: ['책을 제자리에 두고 꼼꼼히 지킬 것 같다', '무난히 서고를 지킬 것 같다', '책보다 연무장을 좋아해 서고가 어지러워질 것 같다'],
+};
+// 궁합 0(성정이 자리와 상관없는 사람)은 맡기는 하되 겉돈다(appoint의 v < 1과 같은 결과), 그 밑은 그 자리의 탈이 난다(MISFIT)
+const KNOWN_REL = ['제자', '의형제', '사형', '사제', '사저', '사매', '벗', '옛 동문', '동료', '수하', '문도'];
+function whoIs(P, n) {
+  const rel = n.out ? (n.role || '찾아온 무인') : `내 ${KNOWN_REL.find(r => n.rels.includes(r)) || '사람'}`;
+  const bond = !n.out && LIFE.BOND_STAGE ? `, ${LIFE.BOND_STAGE(n.bond || 0)}` : '';
+  return `${rel}${bond}. ${n.age ? n.age + '세 ' : ''}${I().REALMS[n.realm || 0]}, ${TEMPER_W[toneOf(n)] || '무던한'} 사람${n.out ? '. 밖에서 모셔 온다(돈이 든다)' : ''}`;
+}
+function hallHint(P, hall, n, eye) {
+  const v = fitOf(hall, n), f = HALL_FORE[hall] || ['잘 맡을 것 같다', '무난할 것 같다', '자리에 겉돌 것 같다'];
+  const fore = v >= 2 ? f[0] : v >= 1 ? f[1] : v >= 0 ? '맡기는 하겠지만 자리에 어딘가 겉돌 것 같다' : f[2];
+  const high = (n.realm || 0) >= 3 ? ' 경지가 높아 아랫사람들이 우러를 것이다.' : '';
+  return `${whoIs(P, n)}. ${eye >= 15 ? `${FIT_WORD(v)}. ` : ''}${fore}.${high}`;
+}
 function* appoint(P, o) {
   const hall = HALLS.find(([h]) => !byId(P, o.halls[h]))[0], desc = HALLS.find(x => x[0] === hall)[1];
   const l = cands(P, o, 3), eye = tsum(P, '용인'), best = l.slice().sort((a, b) => fitOf(hall, b) - fitOf(hall, a))[0];
   const text = `${sectName(P)}의 ${hall}(${desc})이 비어 있다. 맡길 사람을 정해야 한다.${eye >= 25 ? ` 보는 순간 알았다. 이 자리는 ${best.name}의 것이다.` : ''}`;
   yield* ask(P, `${hall}주 임명`, text, null, l.map(n => ({
-    t: `${J(n.name, '을를')} 앉힌다`, h: `${i0(P).REALMS[n.realm || 0]}, ${TEMPER_W[toneOf(n)] || ''} 사람${n.out ? ', 밖에서 모셔 온다(돈이 든다)' : ''}${eye >= 15 ? ` · ${FIT_WORD(fitOf(hall, n))}` : ''}`,
+    t: `${J(n.name, '을를')} 앉힌다`, h: hallHint(P, hall, n, eye), fore: 1,
     go: function* (P) {
       if (n.out) P.wealth = Math.max(0, P.wealth - Math.max(1, (n.realm || 1) * 2));
       seat(P, o, n, hall); o.halls[hall] = n.id;
       const v = fitOf(hall, n) + (eye >= 15 ? 1 : 0);
       say(P, `${J(n.name, '을를')} ${hall}주로 앉혔다. ${v >= 2 ? pk(P, [`${J(n.name, '이가')} 두 손을 모았다. "맡겨 주십시오, ${title(P)}."`, `${J(n.name, '은는')} 첫날부터 ${hall}을 제 집처럼 돌보았다.`]) : v >= 1 ? `${J(n.name, '이가')} 고개를 숙였다. "힘써 보겠습니다."` : `${J(n.name, '은는')} 자리를 받았지만 어딘가 겉도는 눈치였다. 사람마다 맞는 자리가 있다.`}`, v >= 1 ? 'ok' : 'muted');
       n.bond += v >= 1 ? 8 : 2;
-    } })).concat([{ t: '아직 비워 둔다', go: function* (P) { say(P, '서두르지 않기로 했다. 맞는 사람은 때가 되면 온다.', 'muted'); } }]));
+    } })).concat([{ t: '아직 비워 둔다', h: `${hall}의 일이 한동안 제대로 돌지 않을 것 같다. 맞는 사람은 때가 되면 온다`, fore: 1, go: function* (P) { say(P, '서두르지 않기로 했다. 맞는 사람은 때가 되면 온다.', 'muted'); } }]));
 }
 const i0 = () => I();
 // ---------- 장로 ----------
 function* elder(P, o) {
   const l = cands(P, o, 2);
   const text = `문도가 ${P.force.men}명을 넘자 장로원을 열자는 말이 나왔다. 장로는 문파의 무게다. 누구를 장로로 모실까.`;
-  yield* ask(P, '장로 추대', text, null, l.map(n => ({ t: `${J(n.name, '을를')} 장로로 모신다`, h: `${I().REALMS[n.realm || 0]}, ${TEMPER_W[toneOf(n)] || ''} 사람, 나와의 정 ${LIFE.BOND_STAGE ? LIFE.BOND_STAGE(n.bond || 0) : ''}`,
+  yield* ask(P, '장로 추대', text, null, l.map(n => ({ t: `${J(n.name, '을를')} 장로로 모신다`, fore: 1, h: `${whoIs(P, n)}. ${(n.realm || 0) >= Math.max(3, P.realm - 1) ? '경지가 높아 문도들이 우러를 것 같다' : (n.realm || 0) < 2 ? '경지가 얕아 장로의 무게가 실리지 않을 것 같다' : '장로원의 자리를 무난히 채울 것 같다'}${toneOf(n) === 'proud' ? '. 자존심이 세 당주들과 부딪칠 것 같다' : toneOf(n) === 'warm' ? '. 아랫사람들을 잘 다독일 것 같다' : toneOf(n) === 'cold' ? '. 문규를 엄히 따질 것 같다' : ''}`,
     go: function* (P) { seat(P, o, n, '장로'); o.elders.push(n.id); n.bond += 6; say(P, `${J(n.name, '이가')} 장로의 자리에 앉았다. ${voice(P, n)}`, 'ok'); } }))
     .concat([{ t: '아직 이르다', go: function* (P) { say(P, '"장로원은 사람이 무르익으면 연다." 말이 잦아들었다.', 'muted'); } }]));
 }

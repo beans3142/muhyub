@@ -62,7 +62,7 @@ function roster(P, s) {
   for (let k = 0; k < 3; k++) {
     let n = byId(P, c.ids[k]);
     if (!n) {
-      n = i.makeNpc(P, `${s.f.n}의 ${s.T.roles[k]}`, [0, 1], { martial: true, band: [Math.max(3, P.realm - 1), Math.min(7, Math.max(4, P.realm + 1))] });
+      n = i.makeNpc(P, `${s.f.n}의 ${s.T.roles[k]}`, [0, 1], { martial: true, fac: s.f }); /* 장로회 사람은 그 세력의 장로 폭(2026-12-09: 내 경지를 따라가지 않는다) */
       i.meet(P, n, '동문');
       n.org = s.f.n; n.fid = s.fid; n.cRole = s.T.roles[k];
       n.age = Math.max(30, P.age + [16 + Math.floor(P.R() * 10), 2 + Math.floor(P.R() * 7), -3 - Math.floor(P.R() * 7)][k]);
@@ -222,7 +222,7 @@ function* ask(P, title, text, who, opts) {
   const prev = c && CURK && c.res && c.res[CURK], keyOf = x => x.k != null ? x.k : opts.indexOf(x), py = prev ? P.year - prev.y : 0;
   const memo = prev && prev.y < P.year && MEMO[CURK] && MEMO[CURK][prev.k] ? loc(fillM(P, CUR, MEMO[CURK][prev.k][prev.good ? 0 : 1], py)) + ' ' : '';
   if (last && last.y < P.year && CURK !== 'tourney') text = `${P.year - last.y}년 전에도 「${title}」 일로 ${J(CUR.T.hall, '이가')} 열렸다. 그때 나는 「${last.pick}」 쪽이었다. ` + memo + text;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(x => [loc(x.t), LIFE.READ ? LIFE.READ.soft(P, loc(x.h || ''), who) : loc(x.h || '')]) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(x => [loc(x.t), LIFE.READ ? LIFE.READ.soft(P, loc(x.h || ''), who) : loc(x.h || '')]) };
   const k = Number.isInteger(ch) && l[ch] ? ch : 0;
   if (c && CURK) { c.last = c.last || {}; c.last[CURK] = { y: P.year, pick: loc(l[k].t), n: ((c.last[CURK] || {}).n || 0) + 1 }; }
   say(P, text, 'bond'); say(P, `▸ ${loc(l[k].t)}`, 'pick');
@@ -457,7 +457,7 @@ function* provoke(P, s) {
       else { relAdd(P, s, x, -10); W.coh(s, -3); yield* fx(P, ['bond-6'], c);
         say(P, `답장은 짧았다. "아이들 싸움에 어른이 나설 일이오?" 장터 기둥의 방은 그대로였다. 아래 아이들은 장로들이 겁을 먹었다고 수군댔다.`, 'ng'); } } },
     { t: '정식 비무를 청하고 내가 나선다', h: '싸움. 이기면 체면과 경계를 찾는다', go: function* () {
-      const foeN = I().makeNpc(P, `${x.n}의 장로`, [0, 0], { martial: true, band: [Math.max(3, P.realm - 1), Math.min(7, P.realm + 1)] }); foeN.org = x.n; foeN.fid = x.id;
+      const foeN = I().makeNpc(P, `${x.n}의 장로`, [0, 0], { martial: true, fac: x }); foeN.org = x.n; foeN.fid = x.id;
       say(P, `한 달 뒤 두 문파 사이 개울가에서 ${x.n}의 장로 ${J(foeN.name, '과와')} 마주 섰다. 양쪽 제자들이 둑에 늘어섰다.`, 'bond');
       const r = yield* I().fightAsk(P, foeN, '경계를 건 비무', { spar: true });
       if (!P.alive) return;

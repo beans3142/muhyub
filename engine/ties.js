@@ -204,7 +204,7 @@ function* outlawYear(P) {
     // 귀띔(T15): 숨는 판정은 해가 갈수록 어렵고(50+3×햇수), 맞서면 오는 추살대도 해마다 커진다(아래 셈)
     const eo = i.engOpt || ((P, l, o, old) => [l, old]);
     const opts = [eo(P, '숨어 지낸다', { st: '지략', dc: 50 + yrs * 3, lose: '숨은 곳이 들켜 추살대와 칼을 섞게 될', note: '한 해 동안 일도 수련도 숨죽여야 한다' }, '지략. 한 해 동안 일도 수련도 숨죽여야 한다'), eo(P, '변방으로 떠난다', { note: '정파의 손이 덜 닿는 곳으로 간다. 대신 아는 얼굴도 없다' }, '정파의 손이 덜 닿는 곳으로'), eo(P, '정면으로 맞선다', { note: '추살대와 싸운다. 이기면 악명이 오른다', worst: '목숨을 잃을' }, '추살대와 싸운다. 악명이 오른다')];
-    const sn = yrs >= 3 && i.engSense ? i.engSense(P, '현상금이 해마다 올랐다. 쫓는 칼도 해마다 무거워지는 것 같다.', '현상금이 해마다 올랐다. 올해 오는 추살대는 지난번보다 크다. 숨기도 그만큼 어렵다.') : '';
+    const sn = yrs >= 3 && i.engSense ? i.engSense(P, `현상금이 해마다 올라 ${i.money(LIFE.PR ? LIFE.PR.bountyOf(P) : 0)}이 되었다. 쫓는 칼도 해마다 무거워지는 것 같다.`, `현상금이 해마다 올라 ${i.money(LIFE.PR ? LIFE.PR.bountyOf(P) : 0)}이 되었다. 올해 오는 추살대는 지난번보다 크다. 숨기도 그만큼 어렵다.`) : '';
     const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '추살령', text: text + sn, options: opts };
     i.say(P, text, 'ng'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
     if (ch === 0) {
@@ -221,7 +221,8 @@ function* outlawYear(P) {
     return;
   }
   if (P.R() < 0.25) {
-    const h = i.makeNpc(P, '현상금 사냥꾼', [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + (yrs >= 3 ? 1 : 0))] });
+    const amt = LIFE.PR ? LIFE.PR.bountyOf(P) : 0, h = i.makeNpc(P, '현상금 사냥꾼', [0, 1], { band: LIFE.PR ? LIFE.PR.hunterBand(amt) : [Math.max(1, P.realm - 1), Math.min(7, P.realm + (yrs >= 3 ? 1 : 0))] }); // 2026-12-09 QA: 사냥꾼은 내 경지가 아니라 내 목값을 보고 온다
+    if (h.realm <= P.realm - 3) { i.say(P, `현상금 ${i.money(amt)}에 눈이 먼 사냥꾼 몇이 따라붙었다가 내 기척을 읽고 물러갔다.`, 'muted'); return; }
     i.say(P, `${pk(P, ['객잔 구석에서 술을 마시던 사내가 내 앞에 방을 펼쳐 놓았다. 내 얼굴이었다.', '나룻배 사공이 갑자기 노를 놓고 칼을 뽑았다.', '길을 묻던 노인의 소매에서 비수가 나왔다.'])} 현상금 사냥꾼이다.`, 'ng');
     yield* i.fightAsk(P, h, '현상금 사냥꾼', { lethal: true, forced: true });
     return;
@@ -334,7 +335,7 @@ TI.why = function (P, n, opts) {
   if (!n || !n.name || (opts && (opts.spar || opts.quiet))) return null;
   const m = n.tk || (n.tk = { c: {}, top: null }); if (m.whyY === P.year) return null;
   const i = I(), J = i.J; let t = null;
-  if (opts && opts.why) t = `싸울 까닭은 ${opts.why}이다.`;
+  if (opts && opts.why) t = `싸울 까닭은 ${J(opts.why, '이다')}.`; // 받침 따라 '이다/다'(2026-12-09 QA: '마을 아이이다')
   else if (n.rels && n.rels.includes('원수') && n.feud && n.feud.t) t = `${J(n.name, '과와')}는 「${n.feud.t}」 때 얽힌 원한이 있다. 오늘 그 셈을 하러 왔다.`;
   else if (n.cut && n.cut.m === 'hostile') t = `${J(n.name, '과와')}는 ${({ expel: '내가 파문당한', apostate: '내가 사문을 버린', turncoat: '내가 등을 돌린', outlaw: '내가 공적이 된' })[n.cut.k] || '그'} 일 뒤로 처음 마주쳤다. ${P.year - n.cut.y > 1 ? `${P.year - n.cut.y}년 만에 ` : ''}마주한 눈에 옛정은 없었다. "이제 와서 무슨 낯으로."`;
   else if (n.rels && n.rels.includes('원수')) t = `${J(n.name, '은는')} ${['내 원수다. 마주친 이상 그냥 지나칠 수 없다.', '내 원수다. 피할 길이 없다면 끝을 볼 뿐이다.', '오랜 원수다. 눈이 마주친 순간 둘 다 칼자루를 쥐었다.'][Math.floor(P.R() * 3)]}`;

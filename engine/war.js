@@ -265,6 +265,16 @@ W.campaign = function* (P, o) {
   // 진중의 일(engine/warlife.js): 주목도·군사·적의 계책이 이 판을 건드린다
   const WL = W.L, X = { B, me, foe, L, s, o, h, log, ask, insight, foeChamp, champ: null, strat: null };
   if (WL) WL.begin(P, X);
+  // 압도(2026-12-09 사용자: 힘 차이가 압도적이면 그냥 쓸어버린다. 한 줄, 고를 것 없음). 무리의 값(경지 눈금 × 머릿수)과 앞장선 고수의 값을 합해 여섯 배를 넘거나,
+  // 내가 저쪽 우두머리보다 두 경지 위이고 무리도 두 배를 넘으면 원정 장면을 열지 않는다. 사기·장비·사람을 조금만 잃고 끝난다
+  { const army = (m, a) => m * Math.exp(lv(a)), mine = army(me.men, myAvg) * EQK[me.eq] + cw(myCh, myW) * 3, theirs = army(foe.men, foe.avg) * EQK[foe.eq] + cw(foe.champs, foeW) * 3;
+    const ratio = mine / Math.max(1, theirs);
+    if (ratio >= 6 || (P.realm >= L.realm + 2 && ratio >= 2)) {
+      st.sweep = (st.sweep || 0) + 1; B.sweep = true; routed = 1;
+      me.lost = Math.round(Math.min(me.men * 0.02, foe.men * 0.03 * (P.R() + 0.3))); foe.men = Math.round(foe.men * (0.2 + P.R() * 0.2)); me.mor = Math.min(95, me.mor + 5);
+      log(o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 쳤다. ${L.name}${J(L.name, '이가').slice(-1)} 이끄는 ${foe.men0.toLocaleString()}명은 맞서 보기도 전에 무너졌다. 싸움이라 부를 것도 없었다.` : `${J(o.foe, '이가')} ${foe.men0.toLocaleString()}명으로 밀려왔다가 첫 부딪침에 무너졌다. ${L.name}${J(L.name, '은는').slice(-1)} 깃발을 버리고 달아났다. 싸움이라 부를 것도 없었다.`, 'ok');
+      return end(true, false);
+    } }
   
   // 0. 앞머리
   const head = o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 치러 나선다. 저쪽은 ${o.men.toLocaleString()}명${rally === o.men ? (o.coal ? '(연합의 깃발 아래 여러 문파의 무사들이 모였다)' : '(본산이 위태롭다는 말에 속가 제자와 이웃 동맹이 몰려왔다)') : ''}, 앞장선 자는 ${J(L.name, '이다')}. 싸울 땅은 ${o.foe}의 ${T.n}, 때는 ${B.se}이다.`
@@ -452,7 +462,7 @@ W.campaign = function* (P, o) {
     }
     // 병장기는 쓰면 닳는다. 철이 있으면 손보고, 없으면 한 등급 내려간다
     if (h.eq > 1 && P.R() < 0.5) { const need = Math.ceil(men0 / 30); if (s.철 >= need) s.철 -= need; else { h.eq--; log(`벼린 병장기가 이가 빠졌다. 손볼 철이 없어 장비가 ${J(EQN[h.eq], '으로')} 내려갔다.`, 'muted'); } }
-    st.maxAsk = Math.max(st.maxAsk, B.asks);
+    st.maxAsk = Math.max(st.maxAsk, B.asks); P.flags.warEndY = P.year;
     if (WL) WL.end(P, X, win);
     if (W.trace) W.trace.push({ k: o.kind, men: men0, foe: foe.men0, r: P.realm, lr: L.realm, avg: +myAvg.toFixed(1), favg: o.avg, mor: Math.round(me.mor), fmor: Math.round(foe.mor), mom: Math.round(B.mom), win, routed, eq: me.eq, feq: foe.eq, ps: B.ps, duel: B.duelR });
     // 세계: 내가 이끈 싸움의 결과가 다음 판도에 남는다(world.js heroMul, docs/p8-world.md 4-2)
@@ -483,7 +493,7 @@ W.chainMul = S => S.v.mom == null ? 1 : (1 + S.v.mom / 250) * (0.75 + S.v.mor / 
 W.chainStatus = S => S.v.mom == null ? '' : `<div class="sense">우리 단 ${S.v.unit || 0}명 · 진의 사기가 ${mor2(S.v.mor)} · ${mom2(S.v.mom)}</div>`;
 W.chainEnd = function (P, S) {
   // 세계: 내가 싸운 전쟁의 결과가 판도에 남는다. 이긴 전쟁에서 적장을 벤 공이 크면 배율이 크다
-  const v = S.v; if (LIFE.ES) LIFE.ES.onWar(P, S); if (!P.world || !G.WORLDSIM.hero || !['won', 'lost'].includes(v.endK)) return;
+  const v = S.v; P.flags.warEndY = P.year; /* 휴전이 지켜지는 동안 전장의 설욕은 꺼내지 않는다(life.js hookOffers, 2026-12-09) */ if (LIFE.ES) LIFE.ES.onWar(P, S); if (!P.world || !G.WORLDSIM.hero || !['won', 'lost'].includes(v.endK)) return;
   const side = I().sideOf(P), my = P.member && P.member.fid, foeT = side === '마' ? '정' : '마';
   const mul = Math.min(1.5, 1.1 + (v.hero ? 0.2 : 0) + Math.max(0, v.score || 0) * 0.02 + Math.max(0, v.mom || 0) / 500);
   if (v.endK === 'won') G.WORLDSIM.hero(P.world, { fid: my, t: side, foe: v.foeFid, foeT, mul, pow: true });

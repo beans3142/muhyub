@@ -97,8 +97,8 @@ function noticeMe(P, n) {
   if (m.f != null && i.stageOf(P.fame || 0) > m.f) out.push(close ? '"요즘 네 이름이 장터에서 들린다. 내가 다 뿌듯하더라."' : '"이름이 꽤 났더군."');
   if (m.inf != null && i.stageOf(P.infamy || 0) > m.inf) out.push(close ? '"요즘 네 소문이… 좋지가 않다. 무슨 일이냐."' : '"험한 소문이 돌더군."');
   // 같은 문파에서 날마다 보는 스승·동문은 '몇 해 만인가'를 하지 않는다(2026-12-04 QA: 사부가 '7년 만인가')
-  const daily = (P.member && n.fid === P.member.fid) || (n.rels || []).some(r => /스승|사부|사형|사저|사제|사매|동문|배우자|정인/.test(r)) || n.home === P.place;
-  if (yrs >= 6 && !daily) out.push(P.age < 20 ? '"많이 컸구나. 몰라볼 뻔했다."' : P.age >= 50 ? '"우리 둘 다 늙었구나."' : `"${yrs}년 만인가. 세월 참 빠르다."`);
+  const daily = (P.member && n.fid === P.member.fid) || (n.rels || []).some(r => /스승|사부|사형|사저|사제|사매|동문|배우자|정인|제자|수하|자식/.test(r)) || n.home === P.place; /* 제자·수하도 날마다 본다(2026-12-09 QA) */
+  if (yrs >= 6 && !daily) out.push(P.age < 20 ? '"많이 컸구나. 몰라볼 뻔했다."' : P.age >= 50 && (n.age || 0) >= 45 ? '"우리 둘 다 늙었구나."' /* 젊은 사람이 '우리 늙었군요' 하지 않는다 */ : `"${yrs}년 만인가. 세월 참 빠르다."`);
   if (i.hasTrait(P, '냉혈') && close) out.push('"눈빛이 예전보다 차가워졌어."');
   if (i.hasTrait(P, '쾌활') && close) out.push('"너랑 있으면 웃을 일이 생겨서 좋다."');
   n.seenMe = { y: P.year, r: P.realm, f: i.stageOf(P.fame || 0), inf: i.stageOf(P.infamy || 0) };
@@ -119,7 +119,7 @@ function* ask(P, title, text, n, opts) {
   const i = I(), l = opts.filter(o => !o.need || o.need(P, n));
   if (!l.length) return;
   if (LIFE.RP && n && typeof n === 'object') text = LIFE.RP.leadText(P, n, text); // 32단계: 지난 일을 짚는 한 줄(engine/rapport.js)
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${l[ch].t}`, 'pick', P.month);
   if (n && typeof n === 'object') (n.log = n.log || []).push(`${P.age}세 · ${title}`); // 인연 연대기
   yield* l[ch].go(P, n);
@@ -313,8 +313,10 @@ BE.farewell = function (P) {
     for (const n of near) say(P, `${n.name}(${(n.rels || [])[0]}): ${lastWord(P, n)}`, 'bond');
     if (near.length >= 2) i.addAch(P, '남은 사람들의 말');
   }
-  const long = P.bonds.filter(b => (b.log || []).length >= 3 && b.since != null && !(b.rels || []).some(r => ['아버지', '어머니'].includes(r))).sort((a, b) => ((P.year - a.since) - (P.year - b.since)) * -1 || (b.log.length - a.log.length))[0];
-  if (long) say(P, `가장 오래 함께한 사람, ${long.name}. ${P.year - long.since}년. ${[...new Set(long.log)].slice(0, 6).join(' — ')}${long.log.length > 6 ? ' …' : ''}`, 'bond');
+  // 함께한 햇수는 만난 해부터 그 사람이 죽은 해(살아 있으면 지금)까지. 원수는 넣지 않는다(2026-12-09 QA: 여든다섯에 죽은 형이 '178년')
+  const yrsOf = b => (b.alive === false && b.died != null ? b.died : P.year) - b.since;
+  const long = P.bonds.filter(b => (b.log || []).length >= 3 && b.since != null && !(b.rels || []).some(r => ['아버지', '어머니', '원수'].includes(r))).sort((a, b) => yrsOf(b) - yrsOf(a) || (b.log.length - a.log.length))[0];
+  if (long) say(P, `가장 오래 함께한 사람, ${long.name}. ${yrsOf(long)}년${long.alive === false ? `(내가 ${long.died != null ? long.died - P.start.y : '?'}살 되던 해에 먼저 갔다)` : ''}. ${[...new Set(long.log)].slice(0, 6).join(' — ')}${long.log.length > 6 ? ' …' : ''}`, 'bond');
   const o = P.force && P.force.org;
   if (o && (o.direct || []).length) {
     const kids = id => P.bonds.filter(b => b.mst === id && (o.direct || []).includes(b.id));
@@ -379,7 +381,7 @@ function* between(P) {
   const x = I().wpick(P, l, q => q.w), E = BETWEEN[x.k];
   const text = E.s(P, x.a, x.b), i = I();
   const opts = E.o;
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: E.title, text, month: P.month, who: x.a, options: opts.map(o => [o.t.replace('연인', x.a.name), o.h || '']) };
+  const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: E.title, text, month: P.month, who: x.a, options: opts.map(o => [o.t.replace('연인', x.a.name), o.h || '']) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${opts[ch].t.replace('연인', x.a.name)}`, 'pick', P.month);
   for (const n of [x.a, x.b]) (n.log = n.log || []).push(`${P.age}세 · ${E.title}`);
   yield* opts[ch].go(P, x.a, x.b);
