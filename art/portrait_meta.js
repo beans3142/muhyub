@@ -3837,6 +3837,80 @@ window.PORTRAIT_META = {
   "cls": "artist",
   "mood": "warm"
  },
+ "G17": {
+  "age": 24,
+  "sex": "f",
+  "cls": "demon",
+  "mood": "sly"
+ },
+ "G18": {
+  "age": 50,
+  "sex": "f",
+  "cls": "demon",
+  "elder": true,
+  "mood": "cold"
+ },
+ "G19": {
+  "age": 48,
+  "sex": "f",
+  "cls": "tao",
+  "lead": true,
+  "elder": true,
+  "mood": "calm"
+ },
+ "G20": {
+  "age": 17,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "mood": "shy"
+ },
+ "G21": {
+  "age": 24,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "inn",
+  "mood": "warm"
+ },
+ "G22": {
+  "age": 45,
+  "sex": "f",
+  "cls": "merchant",
+  "mood": "warm"
+ },
+ "G23": {
+  "age": 19,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "sly"
+ },
+ "G24": {
+  "age": 22,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "calm"
+ },
+ "G25": {
+  "age": 26,
+  "sex": "f",
+  "cls": "artist",
+  "mood": "calm"
+ },
+ "G26": {
+  "age": 44,
+  "sex": "f",
+  "cls": "artist",
+  "lead": true,
+  "mood": "proud"
+ },
+ "G27": {
+  "age": 50,
+  "sex": "f",
+  "cls": "artist",
+  "elder": true,
+  "mood": "sly"
+ },
  "P_fbA_3_ma": {
   "age": 45,
   "sex": "f"

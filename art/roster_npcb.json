@@ -145,5 +145,95 @@
   "sex": "female",
   "src": "_workspace/player_trial/cand1208/gs_a.png",
   "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a courtesan who pours wine for guests, 24: a warm teasing smile, hair in a loose low bun with a gold pin; lavender layered robe with a purple sash, sitting on a stool pouring wine from a white jug into a cup."
+ },
+ {
+  "id": "G17",
+  "ko": "마교 여살수 여 청년",
+  "age": 24,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/ma_c.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a demonic cult woman assassin, 24: a cold sly look, hair in a loose bun; a black and blood-red fitted outfit, crouched with a dagger in each hand."
+ },
+ {
+  "id": "G18",
+  "ko": "마교 노장로 여 중년",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r2_fat/old_A3_ma.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump elder of the demonic cult, 50: a stern proud look; a black fur cloak over a dark red robe with dark gold patterns."
+ },
+ {
+  "id": "G19",
+  "ko": "도관 관주 여도사 여 중년",
+  "age": 48,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r2_fat/old_B3_jeong.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump Taoist abbess who heads a Taoist temple, 48: calm serene look, hair in a neat topknot; long Taoist robe, a horsetail whisk over her arm."
+ },
+ {
+  "id": "G20",
+  "ko": "빨래하는 하녀 여 청년",
+  "age": 17,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/civ16_b.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a young maid carrying laundry, 17: shy wide-eyed look, loose brown hair with a red ribbon; plain jacket and long skirt, a bundle of washing in her arms.",
+  "pal": "civ"
+ },
+ {
+  "id": "G21",
+  "ko": "술도가 아낙 여 청년",
+  "age": 24,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/cv19_a.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a young woman of a wine brewery, 24: cheerful smile, long hair tied back with a red ribbon; plain jacket and long skirt, carrying a big wine jar.",
+  "pal": "civ"
+ },
+ {
+  "id": "G22",
+  "ko": "상단 여주인 여 중년",
+  "age": 45,
+  "sex": "female",
+  "src": "_workspace/player_trial/e38_rich_v3.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): the mistress of a great merchant house, 45: a gentle calm look, hair in an elegant bun with gold pins; layered pink and cream silk robes with gold peony embroidery."
+ },
+ {
+  "id": "G23",
+  "ko": "청루 새내기 기녀 여 청년",
+  "age": 19,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/gk8_c.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a young courtesan new to a pleasure house, 19: a mischievous wink and smile, hair up with gold ornaments; layered teal-green and black sheer robes."
+ },
+ {
+  "id": "G24",
+  "ko": "비파 타는 악기 여 청년",
+  "age": 22,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/fb_b.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a courtesan musician, 22: calm graceful look, very long black hair; layered lavender robes, holding a pipa lute."
+ },
+ {
+  "id": "G25",
+  "ko": "피리 부는 기녀 여 청년",
+  "age": 26,
+  "sex": "female",
+  "src": "_workspace/player_trial/beauty_F_gisaeng_prev1209.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a courtesan who plays the flute, 26: calm elegant look, hair in a double-loop bun with ribbons; layered lavender and purple robes, a bamboo flute in her hand."
+ },
+ {
+  "id": "G26",
+  "ko": "교방 악사장 여 중년",
+  "age": 44,
+  "sex": "female",
+  "src": "_workspace/player_trial/beauty_F3_gisaeng_prev1209.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): the head musician of a courtesan academy, 44: a proud calm look, hair crowned with a tall silver headdress; layered lavender and deep purple robes with silver embroidery, a flute in her hand."
+ },
+ {
+  "id": "G27",
+  "ko": "퇴기 기방 주인 여 중년",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/rejected_beauty/r1_outfit_swap/beauty_F3_gisaeng.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a retired courtesan who keeps a pleasure house, 50: a knowing sly look, hair up with gold pins; a deep plum robe with gold embroidery, a brown shawl, a folding fan."
  }
 ]

@@ -13,7 +13,10 @@ const MORE = { E07: 'civ', E08: 'civ', D01: 'mart', D02: 'mart', D03: 'mart', D0
 const BEAUTY_NPC = { G01: ['geo'], G02: ['geo'], G03: ['civ', 2], G04: ['merchant'], G05: ['artist', null, true], G06: ['artist'], G07: ['demon', null, false, true],
   G08: ['black'], G09: ['black', null, true], G10: ['black', null, true], G11: ['merchant'], G12: ['farm'], G13: ['court'],
   // 경국지색으로 버린 기녀 그림(2026-12-08): G14·G15는 젊은 판과 _s3 중년 판이 같은 얼굴, G16은 젊은 판만
-  G14: ['artist'], G15: ['artist'], G16: ['artist'] };
+  G14: ['artist'], G15: ['artist'], G16: ['artist'],
+  // 사용자가 고른 버린 경국지색 그림 11장(2026-12-09, _workspace/beauty_inventory/NPC_제안.md)
+  G17: ['demon'], G18: ['demon', null, false, true], G19: ['tao', null, true, true], G20: ['civ', 0], G21: ['inn'], G22: ['merchant'],
+  G23: ['artist'], G24: ['artist'], G25: ['artist'], G26: ['artist', null, true], G27: ['artist', null, false, true] };
 // 따로 정한 그림: 거지 아이는 개방 무인이 아니라 가난한 평민 아이(ui/core.js에서 그냥 거지는 평민 부류)
 // E07·E08(마을 노인·노파)은 수수한 평민 옷이다. 형편 표시가 없어 부잣집 부모·부호에게도 감점 없이 나왔다(2026-12-09)
 const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 }, E07: { cls: 'civ', wb: 1 }, E08: { cls: 'civ', wb: 1 } };
