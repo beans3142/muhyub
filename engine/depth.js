@@ -1404,7 +1404,10 @@ D.yearEnd = function (P, sch) {
       const k = added.findIndex(l => l.cls === 'pick'), nx = added[k + 1];
       if (!(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, { t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: added[k].m || null });
     }
-    if (add.length) card.lines.splice(rec.at, 0, ...add);
+    // 엔진이 질문 본문을 고른 뒤에야 남겼으면(찾아온 고수 둘, 탁발 노승 등) 고른 줄이 본문보다 먼저 찍혔다. 본문 줄 바로 뒤로 옮긴다(2026-12-09 QA)
+    let at = rec.at;
+    if (head) { const j = added.findIndex(l => l.cls !== 'pick' && l.cls !== 'opts' && plainT(l.t).includes(head.slice(0, 16))); if (j >= 0) at = rec.at + j + 1; }
+    if (add.length) card.lines.splice(at, 0, ...add);
   };
   // 모든 질문은 LIFE.run을 지난다. 여기서 한 번에 거른다
   const run0 = LIFE.run;

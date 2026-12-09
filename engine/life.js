@@ -1118,6 +1118,9 @@ function* fight(P, n, opts = {}) {
   if (!kid && LIFE.SC && LIFE.SC.dono && P.alive) { const d = yield* LIFE.SC.dono(P, n, opts, res, p); if (d) p = clamp(p + (1 - p) * 0.6, 0, 0.97); }
   // 세부 몸: 반응은 첫 수를, 지속은 목숨을 건 긴 싸움을 가른다
   if (!kid) { const re = clamp(statMod(P, '반응') / 200, -0.1, 0.1), ji = opts.lethal ? clamp(statMod(P, '지속') / 300, -0.07, 0.07) : 0; p = clamp(p * (1 + re + ji + (LIFE.BS && LIFE.BS.fightEdge ? LIFE.BS.fightEdge(P) : 0)), 0, 1); P.bodyEdge = Math.abs(re) >= 0.06 ? (re > 0 ? '반응' : '굼뜸') : Math.abs(ji) >= 0.05 ? (ji > 0 ? '지속' : '지침') : null; }
+  // 몰래 받은 절학: 목숨이 걸린 자리에서는 숨길 까닭이 없다(2026-12-09 사용자)
+  const secA = !kid && P.arts.find(a => a.secret && !a.exposed);
+  if (secA && opts.lethal) { p = clamp(p + 0.06, 0, 0.97); if (!opts.quiet) say(P, `숨겨 온 「${secA.def.n}」의 구결을 끌어올렸다. 여기서 아끼다가는 죽는다.`, 'big'); }
   const u = P.R();
   let stage = u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
   if (stage === '대패' && P.real > 500 && P.R() < Math.min(0.25, (P.real - 500) / 2000)) stage = '패';
@@ -1220,6 +1223,12 @@ function* fight(P, n, opts = {}) {
   if (afx) LIFE.AF.end(P, n, win, afx, opts, res); else P._af = null;
   if (LIFE.RP && P.alive) LIFE.RP.afterFight(P, n, win, stage, opts); // 32단계: 비무 승패·칼을 맞댄 일을 그 사람의 기억에
   if (stage === '무승부' && P.alive && n.alive !== false) meet(P, n, '맞수');
+  // 남 앞에서 쓴 몰래 받은 절학은 드러난다: 가르친 사람이 벌을 받고 나는 장로회 앞에 선다
+  if (secA && !opts.lethal && !opts.quiet && P.alive && P.R() < 0.15) {
+    secA.exposed = P.year; const f0 = P.member && facDef(P.member.fid);
+    say(P, `겨루는 사이 손에서 「${secA.def.n}」의 기운이 새어 나왔다. 구경하던 사람 가운데 그것을 알아본 눈이 있었다.`, 'ng');
+    if (f0) { P.merit = Math.max(0, (P.merit || 0) - 15); say(P, `${f0.n}의 장로회가 열렸다. 경지도 안 되는 아이에게 구결을 내준 사람이 누구냐는 물음이 나왔다. 구결을 내준 어른은 벌로 석 달 동안 문밖에 나오지 못했다. 나를 후계로 미는 이들의 목소리가 한동안 작아졌다.`, 'ng'); }
+  }
   return { stage, win, draw: stage === '무승부', outcome: stage === '대승' ? '대성공' : win ? '성공' : stage === '대패' ? '대실패' : stage === '무승부' ? '실패' : '실패', per, res };
 }
 // ---------- 부상(12단계 보강): 외상·내상·병, 낫는 기간(달), 싸우는 힘 감소, 큰 패배의 후유증 ----------
@@ -4925,6 +4934,8 @@ function* realmGap(P, n, title, opts, per) {
     const grudge = (n.rels || []).some(r => r === '원수' || r === '맞수');
     const backs = P.flags.hidden ? 0.3 : grudge ? 0.4 : gap >= 3 ? 0.97 : 0.8;
     const won = { win: true, stage: '대승', outcome: '대성공', per, res: '평상', cowed: true };
+    // 목숨을 건 자리(흉적 소굴·추격)에서는 물러날 데가 없다: '칼을 거두고 물러났다' 뒤에 '바닥에 쓰러졌다'가 이어지지 않게 한 수에 제압한다(2026-12-09 QA)
+    if (opts.lethal) { say(P, line(['{who}가 칼을 뽑기도 전에 손목이 꺾였다. 한 수에 끝났다.', '{who}가 몇 걸음 달아나다 등을 잡혔다. 겨룰 거리가 못 되었다.', '{who}의 칼이 내 옷깃에도 닿지 못했다. 단 한 번 손을 썼다.']), 'ok'); addFame(P, 8); P.wins++; if (n.t === '사' || n.t === '마') loot(P, n, 0.5); return won; }
     if (P.R() < backs) { say(P, line(GAP_LOW), 'ok'); addFame(P, 3); return won; }
     say(P, line(GAP_RASH), 'ok'); addFame(P, 8); P.wins++;
     if (opts.lethal && (n.t === '사' || n.t === '마')) loot(P, n, 0.5);
@@ -5274,7 +5285,7 @@ LIFE.actions = function (P) {
   // 별호로 지은 무공이 이미 지을 수 있는 끝 등급이면 또 지어 봐야 같은 것이다(2026-12-03 QA: 화경에서 '한 걸음도 나아가지 못했다'가 아홉 번)
   const createDone = (() => { const m = mainArt(P); if (!m || !P.epithet) return false; const nm = P.epithet.slice(0, 2) + (m.def.k === '검' ? '검법' : m.def.k === '도' ? '도법' : m.def.k === '심법' ? '신공' : m.def.k + '법'); const pv = P.arts.find(x => x.def.n === nm); return !!pv && gIdx(pv.def.g) >= Math.min(5, gIdx(m.def.g) + 1, Math.max(0, P.realm - 2)); })();
   add('create', '무공을 창안한다', !!mainArt(P) && !createDone && P.age >= (aptTop(P.apt.오성 ?? 50) < 0.001 ? 12 : 16), createDone ? '지은 무공이 지금 경지로 지을 수 있는 끝이다' : mainArt(P) ? (aptTop(P.apt.오성 ?? 50) < 0.001 ? '열두 살부터' : '열여섯 살부터') : '익힌 무공이 있어야 한다', P.realm >= 3 && P.enl >= 2 ? '한 해 폐관' : '한 해 폐관. 그릇이 얕으면 대개 헛된다', P.realm >= 3 && P.enl >= 2);
-  add('manual', '비급을 구한다', P.wealth >= 5 && P.age >= 15, P.age < 15 ? '열다섯 살부터' : '재산 5냥 이상', '헌책방·책장수·흑점·사문 장경각');
+  add('manual', '비급을 구한다', P.wealth >= 5 && P.age >= 15 && !schooled(P), P.age < 15 ? '열다섯 살부터' : schooled(P) ? '사문·가문에서 아직 배우는 중' : '재산 5냥 이상', '헌책방·책장수·흑점·사문 장경각');
   // 같은 무관·같은 문파를 되풀이해 깨지 않는다: 두 해에 한 번, 꺾은 곳은 다시 고르지 않는다
   const dHosts = P.realm >= 3 ? dojoHosts(P) : null, dBeat = P.realm < 3 && (P.flags.dojoAt || {})[P.place] > P.year - 10;
   const dCool = P.flags.dojoY > P.year - 2, dNone = P.realm >= 3 && !dHosts.length;
@@ -5783,10 +5794,10 @@ function* buyManual(P) {
 
 // ---------- 수소문(9-48): 지금 알아보면 몇 달 뒤 일이 찾아온다 ----------
 const LEAD_KINDS = [
-  { k: 'master', n: '이름난 스승의 행방', cost: 20, ok: P => !relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm) && P.age <= 30 && P.realm <= 3 },
+  { k: 'master', n: '이름난 스승의 행방', cost: 20, ok: P => !schooled(P) && !relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm) && P.age <= 30 && P.realm <= 3 },
   { k: 'foe', n: '원수의 행방', cost: 30, ok: P => relPeople(P, ['원수']).length > 0 },
   { k: 'kin', n: '소식 끊긴 사람의 행방', cost: 15, ok: P => P.bonds.some(b => b.alive && b.bond >= 30 && b.home && b.home !== P.place) },
-  { k: 'manual', n: '진짜 비급을 파는 곳', cost: 40, ok: P => P.arts.length > 0 },
+  { k: 'manual', n: '진짜 비급을 파는 곳', cost: 40, ok: P => P.arts.length > 0 && !schooled(P) }, // 사문·가문에서 아직 배우는 중이면 밖에서 비급을 찾을 까닭이 없다(2026-12-09 사용자)
   { k: 'elixir', n: '영약·영물의 소문', cost: 30, ok: P => P.age >= 15 },
   { k: 'job', n: '큰 돈벌이 자리', cost: 10, ok: P => P.age >= 16 && P.realm <= 3 },
   { k: 'backer', n: '이 고을 흑도의 뒷배', cost: 15, ok: P => P.age >= 16 },
@@ -5794,6 +5805,8 @@ const LEAD_KINDS = [
   { k: 'local', n: '이 고을 군소 세력의 속사정', cost: 15, ok: P => P.age >= 16 && (P.locals && P.locals[P.region] || []).some(L => L.alive && L.secret && !L.secretKnown && !L.probed && L.seen) },
   { k: 'past', n: '가까운 사람의 지난날', cost: 15, ok: P => P.bonds.some(b => b.alive && !b.captive && b.secret && !b.secret.shown && b.bond >= 15) },
 ];
+// 소속에서 무공을 받고 있는 몸: 사문·가문·교단의 과정이 아직 남았다
+function schooled(P) { const m = P.member; if (!m) return false; const c = m.curr || []; return !c.length || (m.cy || 0) < c.length || P.age < 25; }
 function leadOffers(P) {
   P.leads = P.leads || [];
   if (P.leads.length >= 1 || P.age < 14 || P.R() < 0.55) return [];

@@ -328,7 +328,7 @@ MAD.year = function* (P) {
     const hp = P.bonds.filter(b => b.alive && !b.gone && !b.captive && (b.bond || 0) >= 70 && b.rels.some(r => ['스승', '정인', '배우자', '의형제'].includes(r)));
     if (hp.length && !f.madForever && P.R() < 0.3) { const b = pk(P, hp); if (i.check(P, '정신력', 45, 10).ok) { endRage(P, m, `${J2(b.name)} 피투성이가 된 채 나를 끌어안고 내 이름을 불렀다. 그 목소리가 붉은 안개를 뚫고 들어왔다. 정신이 돌아왔다.`); b.bond += 10; return; } }
     const k = 1 + (P.R() < 0.4 ? 1 : 0);
-    for (let t = 0; t < k && P.alive; t++) { P.month = 2 + Math.floor(P.R() * 10); yield* rampage(P, m); }
+    for (let t = 0; t < k && P.alive; t++) { P.month = Math.min(12, Math.max(P.month || 1, 1) + 1 + Math.floor(P.R() * 3)); yield* rampage(P, m); } // 달은 앞으로만 간다: 기록에서 죽은 뒤에 날뛴 일이 찍히지 않게(2026-12-09 QA)
     P.month = 1;
     if (!P.alive) return;
     m.rage -= 12;

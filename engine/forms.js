@@ -171,7 +171,7 @@ F.use = function (P, pk, foe) {
   const r = i.check(P, st, f.t === '살' ? 55 : 45, skill);
   const name = `「${f.n}」`;
   const lineOk = { 공: `${name}! ${foe}의 정면으로 파고들었다. 막는 손이 한 박자 늦었다.`, 변: `${name}. 허초에 ${foe}의 칼끝이 따라오는 순간 실초가 옆구리를 노렸다.`, 수: `${name}. 들어오는 수를 받아 흘리자 ${foe}의 자세가 무너졌다.`, 살: `절초 ${name}. 모든 기운을 실은 한 수가 ${foe}의 방어를 꿰뚫었다.` };
-  const lineNg = { 공: `${name}${i.J(f.n, '을를').slice(-1)} 펼쳤지만 ${foe}가 읽고 있었다.`, 변: `${name}의 허초가 먹히지 않았다. ${foe}는 눈 하나 깜빡이지 않았다.`, 수: `${name}로 받으려 했지만 힘에 밀려 손목이 저렸다.`, 살: `절초 ${name}${i.J(f.n, '이가').slice(-1)} 허공을 갈랐다. 크게 열린 몸으로 ${foe}의 반격이 들어왔다.` };
+  const lineNg = { 공: `${name}${i.J(f.n, '을를').slice(-1)} 펼쳤지만 ${i.J(foe, '이가')} 읽고 있었다.`, 변: `${name}의 허초가 먹히지 않았다. ${i.J(foe, '은는')} 눈 하나 깜빡이지 않았다.`, 수: `${name}로 받으려 했지만 힘에 밀려 손목이 저렸다.`, 살: `절초 ${name}${i.J(f.n, '이가').slice(-1)} 허공을 갈랐다. 크게 열린 몸으로 ${foe}의 반격이 들어왔다.` };
   const fxNote = (r.ok && f.fx && FX_LINE[f.fx] ? ` (${FX_LINE[f.fx]})` : '') + (r.ok && f.q && LIFE.QC ? (LIFE.QC.lv(P) >= 5 ? ` ${i.J(LIFE.QC.tool(art.def.k)[2], '이가')} 실린 한 수였다.` : ` 초식 끝에서 ${i.J(LIFE.QC.tool(art.def.k)[1], '이가')} 뻗어 나갔다.`) : '');
   i.say(P, (r.ok ? lineOk[f.t] : lineNg[f.t]) + fxNote, r.ok ? (f.t === '살' ? 'big' : 'ok') : 'ng');
   if (fu[f.n] === 10) i.say(P, `${name}${i.J(f.n, '이가').slice(-1)} 이제 생각보다 손이 먼저 나간다.`, 'art');
