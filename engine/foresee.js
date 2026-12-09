@@ -27,7 +27,7 @@ const LV = v => v >= 95 ? 3 : v >= 70 ? 2 : v >= 50 ? 1 : 0;
 function odds(P, st, dc, extra = 0) {
   const i = I(); let mod = extra;
   if (st && st.startsWith('자질:')) mod += (P.apt[st.slice(3)] - 50) / 2;
-  else if (st === '풍모') mod += (P.apt.풍모 - 50) / 2;
+  else if (st === '풍모') mod += LIFE.aptMod(P.apt.풍모, 2);
   else if (st && P.st && st in P.st) mod += LIFE.statMod ? LIFE.statMod(P, st) : (i.baseOf(P, st) - 100) / 4;
   for (const c of i.fxAll(P, 'check')) if (typeof c[st] === 'number') mod += c[st];
   if (P.hurt) mod -= [0, 5, 10, 20][P.hurt];
@@ -174,6 +174,28 @@ function oldHint(P, c, npc, per, U, t) {
 V.fore = (P, c) => LV(insight(P, c && c.c));
 // 도입부: 사건마다 쓴 세 단(눈치·경지로 읽는 깊이). 높은 단이 낮은 단을 대신한다
 V.intro = function (P, t) { const A = (G.FORESIGHT || {})[t.id]; if (!A || !A.r) return ''; const lv = LV(insight(P, null)); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 2; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; }; // 1단(짐작)은 본문을 한 줄로 되풀이할 뿐이라 쓰지 않는다
+// ---------- 엔진에 박힌 사건의 귀띔(T15) ----------
+// 데이터 사건은 V.hint가 선택지의 효과 목록을 읽는다. 습격·재난·추살대·포로·원수처럼 엔진에 박힌 사건은 효과 목록이 없으므로,
+// 그 자리에서 실제로 굴리는 판정(odds)과 싸움 가늠(guessOdds)에, 그 코드가 실제로 내는 손해·이득을 말로 얹는다. 숫자는 쓰지 않는다.
+// o = { st, dc, extra: 판정 그대로 / foe, per: 싸움 상대(noOdds면 승산은 본문이 이미 말했다) / gain: 잘되면 얻는 것(ㄹ꼴)
+//       lose: 잘못되면 흔히 오는 손해(ㄹ꼴) / worst: 드물게 오는 가장 나쁜 끝(ㄹ꼴) / note: 고르면 늘 치르는 값(문장) }
+V.eng = function (P, o) {
+  const RD = LIFE.READ; if (!RD) return o.note || '';
+  const L = RD.lens(P); L._used = new Set(); const pk = a => RD.pk(P, a), parts = [];
+  let k, p = 1;
+  if (o.foe) { const per = o.per || LIFE.perceive(P, o.foe), gp = I().guessP ? I().guessP(P, o.foe, per) : null; k = RD.clarity(P, '수읽기', L); if (gp != null) p = gp; else p = 0.5; if (!o.noOdds) parts.push(I().guessOdds(P, o.foe, per)); }
+  else if (o.st) { k = RD.clarity(P, o.st, L); p = odds(P, o.st, o.dc, o.extra || 0); parts.push(RD.chance(P, p, k, L)); }
+  else k = RD.clarity(P, null, L);
+  const b = RD.band(k), cond = !!(o.st || o.foe);
+  if (o.gain && b >= 2) { const pre = cond ? (o.foe ? pk(['이기면 ', '꺾으면 ']) : pk(['잘되면 ', '뜻대로 되면 '])) : ''; parts.push(pre + RD.hedge(P, o.gain, k, L, !!pre)); }
+  // 잃을 것은 일이 틀어질 만할 때만 말한다: 될 것이 뻔한 일에 '잘못되면'을 달지 않는다
+  if (o.lose && b >= 2 && (!cond || p < (b >= 3 ? 0.9 : 0.75))) { const pre = cond ? (o.foe ? pk(['지면 ', '밀리면 ']) : pk(['잘못되면 ', '틀어지면 ', '일이 꼬이면 '])) : ''; parts.push(pre + RD.hedge(P, o.lose, k, L, !!pre)); }
+  if (o.note) parts.push(o.note);
+  if (o.worst && b >= 2 && (!cond || p < 0.6)) parts.push(RD.hedge(P, o.worst, Math.min(k, 0.3), L)); // 드문 끝은 단정하지 않는다
+  return parts.filter(Boolean).slice(0, 3).join('. ').replace(/([?!])\./g, '$1').replace(/\.\./g, '.');
+};
+// 엔진 사건의 도입부 낌새: V.intro처럼 눈치·경지 2단(눈치)·3단(확신)에서만 한 줄. 1단은 본문을 되풀이할 뿐이라 쓰지 않는다
+V.sense = function (P, l2, l3) { const lv = LV(insight(P, null)); const l = lv >= 3 ? l3 || l2 : lv >= 2 ? l2 : ''; return l ? `<div class="sense">${l}</div>` : ''; };
 
 // ---------- 제안 뒤의 속사정 ----------
 // 겉으로는 같은 "~가 ~를 제안한다"이다. 속은 순수한 호의, 사람을 끌어들이려는 첫 수(영입), 장물, 어느 세력이 찾는 물건 넷 중 하나다.
@@ -184,14 +206,20 @@ const UNDER_WARN = {
   recruit: ['받으면 그쪽에서 다시 찾아올 것 같다', '받으면 그 세력이 사람을 보내 올 것이다'],
   stolen: ['받으면 나중에 탈이 날 것 같다', '장물이다. 받으면 임자가 찾아올 것이다'],
   sought: ['찾는 이들이 올 것 같다', '받으면 그 세력이 찾아 나설 것이다'],
+  used: ['부탁한 사람이 다 말하지 않은 것 같다', '거짓 사연으로 내 칼을 빌리려는 것이다. 들어주면 언젠가 그 값이 돌아온다'],
+  test: ['누가 내 솜씨를 지켜보는 것 같다', '어느 세력이 이 일로 나를 시험한다. 해내면 그쪽에서 찾아온다'],
 };
 const ITEMISH = e => /^(wealth\+|weapon:|manual:|art:|pill:|qi\+|biz\+1)/.test(e);
 const PRIZE = e => /^(weapon:|manual:|pill:|qi\+)/.test(e);
+// 부탁·의뢰(T6, 2026-12-08): 받을 물건이 없는 일에도 속사정이 있다. 순수한 부탁, 거짓 사연으로 내 칼을 빌리는 것(빌린 칼), 어느 세력이 솜씨를 보는 시험 셋 중 하나다
+const REQ_SRC = new Set(['의뢰', '의뢰반전', '협행', '강호', '벗', '유람']);
+const HELP_C = /돕|나선|맡는|들어준|해결|찾아 ?준|되찾|쫓|잡는|혼내|따라간|대신 간|대신 싸|손봐 준|가 본다/;
+const GRUDGE_S = /원수|빚|억울|빼앗|떼먹|행패|괴롭|혼내|복수|앙갚|쫓아내/;
 const CLOSE_REL = ['배우자', '아버지', '어머니', '가족', '스승', '제자', '의형제', '자식', '형제자매'];
 V.under = function (P, t, npc, chs) {
   if (!npc || t.src === '생업' || t.src === '생업관문' || npc.family || /* 내 생업의 거래(땅·볍씨·송아지)에 장물·세력 영입 속셈을 붙이지 않는다(2026-12-04: 고을 아전의 둠벙 논 호의가 북해빙궁의 첫 수) */ (npc.rels || []).some(r => CLOSE_REL.includes(r)) || P.age < 14 || !chs || chs.length < 2) return null;
   const ci = chs.find(c => c.c !== '싸움' && !c.ab && TAKE_C.test(c.t || '') && (c.ok || []).some(e => ITEMISH(e) || /^rel:(벗|스승|은혜 입은 이)/.test(e)));
-  if (!ci || !(OFFER_S.test(t.s || '') || /제안|선물|거래|흥정|의뢰|부탁/.test(t.n))) return null;
+  if (!ci || !(OFFER_S.test(t.s || '') || /제안|선물|거래|흥정|의뢰|부탁/.test(t.n))) return reqUnder(P, t, npc, chs);
   const i = I(), item = (ci.ok || []).some(ITEMISH), prize = (ci.ok || []).some(PRIZE);
   const ks = [['pure', 62], ['recruit', P.age <= 45 && !(LIFE.isHead && LIFE.isHead(P)) ? 13 : 0], ['stolen', item ? 13 : 0], ['sought', prize ? 12 : 0]];
   const k = i.wpick(P, ks, x => x[1])[0];
@@ -202,6 +230,16 @@ V.under = function (P, t, npc, chs) {
   U.what = (ci.ok || []).some(e => /^pill:|^qi\+/.test(e)) ? '영약' : (ci.ok || []).some(e => /^weapon:/.test(e)) ? '병기' : (ci.ok || []).some(e => /^(manual|art):/.test(e)) ? '비급' : '재물';
   return U;
 };
+function reqUnder(P, t, npc, chs) {
+  if (!(REQ_SRC.has(t.src) || /의뢰|부탁|청/.test(t.n || '') || /부탁|도와 ?주|청한다|청했다|맡아 ?주/.test(t.s || ''))) return null;
+  const hc = chs.find(c => !c.ab && HELP_C.test(c.t || '')); if (!hc) return null;
+  const i = I(), head = LIFE.isHead && LIFE.isHead(P);
+  const grudge = GRUDGE_S.test((t.s || '') + (t.n || '')) || chs.some(c => c.c === '싸움');
+  const ks = [['pure', 64], ['used', grudge ? 20 : 0], ['test', P.age <= 45 && !head && P.realm >= 1 ? 16 : 0]];
+  const U = { k: i.wpick(P, ks, x => x[1])[0], ci: hc, t: t.n, npc, what: '부탁' };
+  if (U.k === 'test') { const l = i.nearFactions(P, f => i.sideOk(P, f) && (f.prestige || 0) >= 1 && !(P.member && P.member.fid === f.id), 260); if (!l.length) U.k = 'pure'; else U.fid = i.pk(P, l).id; }
+  return U;
+}
 // 도입부에서 속사정을 얼마나 읽나: 장물·영입은 눈치, 찾는 물건은 학식과 경지(기운을 알아본다)
 V.readUnder = function (P, U) {
   if (!U) return '';
@@ -209,6 +247,8 @@ V.readUnder = function (P, U) {
   if (U.k === 'pure') { if (sh + P.realm * 8 >= 90) return '다른 속셈은 없어 보인다. 말 그대로의 호의다.'; return ''; }
   if (U.k === 'stolen') { const v = sh + P.realm * 8; U.seen = v >= 88 ? 2 : v >= 62 ? 1 : 0; return U.seen === 2 ? `${U.what === '재물' ? '돈' : U.what}의 출처가 수상하다. 장물이다. 받으면 언젠가 임자가 찾아올 것이다.` : U.seen ? `${U.what === '재물' ? '이 돈' : '이 물건'}의 출처가 개운치 않은 것 같다.` : ''; }
   if (U.k === 'sought') { const v = Math.max(i.baseOf(P, '학식'), P.realm * 22) + (P.career === 'doctor' || P.career === 'herb' || P.career === 'smith' ? 20 : 0); U.seen = v >= 95 ? 2 : v >= 68 ? 1 : 0; return U.seen === 2 ? `${f.n}에서 잃어버린 비전의 ${U.what}이다. 그들이 찾아 나섰을 것이다.` : U.seen ? `예사 ${I().J(U.what, '이가')} 아닌 것 같다. 어디선가 애타게 찾고 있을지도 모르겠다.`.replace('영약가', '영약이').replace('비급가', '비급이') : ''; }
+  if (U.k === 'used') { const v = sh + P.realm * 6; U.seen = v >= 88 ? 2 : v >= 62 ? 1 : 0; return U.seen === 2 ? '사연에 앞뒤가 안 맞는다. 억울한 쪽은 저 사람이 아니다. 내 손을 빌려 제 앙갚음을 하려는 것이다.' : U.seen ? '사연이 너무 매끈하다. 다 말하지 않은 것 같다.' : ''; }
+  if (U.k === 'test') { const v = sh + P.realm * 6; U.seen = v >= 88 ? 2 : v >= 62 ? 1 : 0; return U.seen === 2 ? `${f.n} 사람이 멀찍이서 지켜본다. 이 일은 내 솜씨를 보려는 시험이다.` : U.seen ? '구경꾼 가운데 눈빛이 다른 사람이 하나 있다.' : ''; }
   if (U.k === 'recruit') { const v = sh + P.realm * 6; U.seen = v >= 88 ? 2 : v >= 62 ? 1 : 0; return U.seen === 2 ? `${f.n}에서 사람을 모으는 중이다. 이 호의는 첫 수다.` : U.seen ? '호의 뒤에 사람을 끌어들이려는 셈이 있는 것 같다.' : ''; }
   return '';
 };
@@ -219,9 +259,11 @@ V.afterUnder = function (P, t, c, stage, U) {
   const why = `「${t.n}」 때 ${U.npc.name}에게서 받은 ${U.what}`;
   if (U.k === 'stolen') { const o = i.makeNpc(P, U.owner, [-1, 0]); i.addHook(P, { k: '장물', n: o, due, why, u: { what: U.what, giver: U.npc.name, t: t.n, eat: /먹|삼킨|마신/.test(c.t) } }); }
   else if (U.k === 'sought') { const f = i.facDef(U.fid), o = i.makeNpc(P, `${f.n}의 추적자`, [0, 1]); o.org = f.n; o.fid = f.id; i.addHook(P, { k: '찾는 물건', n: o, due, why, u: { what: U.what, fid: f.id, giver: U.npc.name, t: t.n, eat: U.what === '영약' } }); }
+  else if (U.k === 'used') { const o = i.makeNpc(P, '그때 내가 손봐 준 쪽의 사람', [-1, 0]); i.addHook(P, { k: '빌린 칼', n: o, due, why: `「${t.n}」 때 ${U.npc.name}의 부탁을 들어준 일`, u: { client: U.npc.name, t: t.n } }); }
+  else if (U.k === 'test') { U.npc.hiddenFid = U.fid; i.addHook(P, { k: '영입의 첫 수', n: U.npc, due, why: `「${t.n}」 때 ${U.npc.name}의 부탁을 들어준 일`, u: { fid: U.fid, t: t.n } }); }
   else if (U.k === 'recruit') { U.npc.hiddenFid = U.fid; i.addHook(P, { k: '영입의 첫 수', n: U.npc, due, why, u: { fid: U.fid, t: t.n } }); }
 };
-V.HOOKS = ['장물', '찾는 물건', '영입의 첫 수', '사문의 추격'];
+V.HOOKS = ['장물', '찾는 물건', '영입의 첫 수', '사문의 추격', '빌린 칼'];
 
 // ---------- 칭호(23단계): 지금 가진 것은 「현」, 내려놓은 것은 「전」 ----------
 // P.titles = [{ n, at, y0, y1 }] — y1이 있으면 전(前). 사건 효과 title:이름 / title-:이름, 소속·겸직·내 세력·별호의 변화는 해마다 맞춰 본다.
@@ -323,6 +365,20 @@ V.hook = function* (P, h, mo) {
     ];
     const ch = yield { ask: `${f.n}의 추적자`, text: text + (LIFE.senseScene ? LIFE.senseScene(P, n) : ''), month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
     yield* resolve(P, C[ch] || C[0], n, `${f.n}의 추적자`, mo, text);
+    return;
+  }
+  // 빌린 칼(T6): 부탁한 사람이 거짓 사연을 댔다. 그때 내가 손봐 준 쪽에서 사람이 와서 앞뒤를 말한다
+  if (h.k === '빌린 칼') {
+    const text = `${lead} ${i.J(n.name, '이가')} 찾아왔다. 그때 내가 손봐 준 집 사람이다. "${u.client}가 댄 사연은 거짓이오. 먼저 손해를 본 쪽은 우리였소. 그 일로 우리 집 가장이 아직 자리에서 일어나지 못하오."`.replace(`${u.client}가`, i.J(u.client, '이가'));
+    const per = i.perceive(P, n);
+    const C = [
+      { t: '잘못을 인정하고 약값을 댄다', c: '없음', ok: [`wealth-${10 + P.realm * 10}`, 'align+5', 'fame+40', 'rel:은혜 입은 이'] },
+      { t: `${u.client}를 찾아가 따진다`.replace(`${u.client}를`, i.J(u.client, '을를')), c: '위압', dc: 50, ok: [`wealth+${10 + P.realm * 10}`, 'align+3', 'fame+60'], bad: ['fame-20'] },
+      { t: '지난 일이라며 돌려보낸다', c: '없음', ok: ['align-5', 'infamy+40', 'rel:원수'] },
+    ];
+    const ch = yield { ask: '빌린 칼', text, month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
+    const c = C[ch] || C[0];
+    yield* resolve(P, c, n, '빌린 칼', mo, text);
     return;
   }
   if (h.k === '사문의 추격') {

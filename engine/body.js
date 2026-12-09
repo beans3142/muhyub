@@ -9,7 +9,7 @@
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
-const BD = LIFE.BD = {};
+const BD = LIFE.BS = {};
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
 const av = (...v) => v.reduce((a, x) => a + x, 0) / v.length;

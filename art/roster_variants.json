@@ -1,61 +1,5 @@
 [
  {
-  "id": "A01_2",
-  "group": "V",
-  "ko": "유년·남·빈천 변형2",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): poor boy, 6: sturdy, flat wide face, big round eyes, a scraped knee, shy and looking away expression, short messy hair. Torn hemp tunic too big for him, barefoot, in a different color from usual. Leaning slightly forward. A different person from any earlier image."
- },
- {
-  "id": "A01_3",
-  "group": "V",
-  "ko": "유년·남·빈천 변형3",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): poor boy, 6: chubby, narrow face, big round eyes, freckles, grinning expression, bowl haircut. Torn hemp tunic too big for him, barefoot, in a different color from usual. Hands clasped behind the back. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A02_2",
-  "group": "V",
-  "ko": "유년·남·평민 변형2",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): commoner boy, 6: tall for the age, square little face, sleepy eyes, a scraped knee, grinning expression, two small buns. Clean blue cotton jacket and trousers, cloth shoes, in a different color from usual. One hand raised in greeting. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A02_3",
-  "group": "V",
-  "ko": "유년·남·평민 변형3",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): commoner boy, 6: tall for the age, narrow face, narrow sharp eyes, a scraped knee, grinning expression, a single small topknot. Clean blue cotton jacket and trousers, cloth shoes, in a different color from usual. Looking over the shoulder. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A03_2",
-  "group": "V",
-  "ko": "유년·남·부귀 변형2",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): rich boy, 6: small and round, heart-shaped face, upturned eyes, a missing front tooth, shy and looking away expression, a single small topknot. Embroidered red silk jacket with gold trim, small fur collar, satin boots, in a different color from usual. Walking forward mid-step. A different person from any earlier image."
- },
- {
-  "id": "A03_3",
-  "group": "V",
-  "ko": "유년·남·부귀 변형3",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): rich boy, 6: chubby, pointed chin, sleepy eyes, a mole under the eye, serious and frowning expression, shaved head with a forelock tuft. Embroidered red silk jacket with gold trim, small fur collar, satin boots, in a different color from usual. Looking over the shoulder. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A04_2",
-  "group": "V",
-  "ko": "유년·여·빈천 변형2",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): poor girl, 6: sturdy, heart-shaped face, big round eyes, freckles, curious with mouth open expression, short bob. Patched grey smock, one sandal missing, in a different color from usual. Walking forward mid-step. A different person from any earlier image."
- },
- {
-  "id": "A04_3",
-  "group": "V",
-  "ko": "유년·여·빈천 변형3",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): poor girl, 6: skinny, flat wide face, big round eyes, a scraped knee, curious with mouth open expression, twin pigtails. Patched grey smock, one sandal missing, in a different color from usual. Arms crossed. A different person from any earlier image."
- },
- {
   "id": "A04_4",
   "group": "V",
   "ko": "유년·여·빈천 변형4",
@@ -63,46 +7,11 @@
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): poor girl, 6: thin and bony, flat wide face, droopy eyes, thick eyebrows, grinning expression, a single braid. Patched grey smock, one sandal missing, in a different color from usual. Walking forward mid-step. Plain looking, do not beautify. A different person from any earlier image."
  },
  {
-  "id": "A05_2",
-  "group": "V",
-  "ko": "유년·여·평민 변형2",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): commoner girl, 6: sturdy, square little face, sleepy eyes, big ears, grinning expression, a single braid. Flowered pink cotton jacket, green trousers, in a different color from usual. One hand raised in greeting. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A05_3",
-  "group": "V",
-  "ko": "유년·여·평민 변형3",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): commoner girl, 6: small and round, pointed chin, droopy eyes, a bandaged finger, curious with mouth open expression, short bob. Flowered pink cotton jacket, green trousers, in a different color from usual. Leaning slightly forward. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A06_2",
-  "group": "V",
-  "ko": "유년·여·부귀 변형2",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): rich girl, 6: sturdy, pointed chin, sleepy eyes, a bandaged finger, grinning expression, hair in two small buns with ribbons. Layered peach silk dress with tiny jade bells, embroidered slippers, in a different color from usual. Arms crossed. A different person from any earlier image."
- },
- {
   "id": "A06_3",
   "group": "V",
   "ko": "유년·여·부귀 변형3",
   "sex": "female",
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): rich girl, 6: sturdy, square little face, sleepy eyes, a runny nose, serious and frowning expression, two hair loops. Layered peach silk dress with tiny jade bells, embroidered slippers, in a different color from usual. Looking over the shoulder. A different person from any earlier image."
- },
- {
-  "id": "A07_2",
-  "group": "V",
-  "ko": "소년·남·빈천 변형2",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): poor boy, 14: wiry, long narrow face, sharp narrow eyes, freckles, arrogant smirk expression, short topknot. Sleeveless torn jacket, rope belt, straw sandals, in a different color from usual. Leaning slightly forward. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A07_3",
-  "group": "V",
-  "ko": "소년·남·빈천 변형3",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): poor boy, 14: wiry, flat broad face, gentle drooping eyes, a burn mark on the neck, stern frown expression, shaggy hair tied with a rag. Sleeveless torn jacket, rope belt, straw sandals, in a different color from usual. One hand raised in greeting. A different person from any earlier image."
  },
  {
   "id": "A07_4",
@@ -119,20 +28,6 @@
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): poor boy, 14: frail and bony, hollow-cheeked face, sleepy half-lidded eyes, freckles, calm and distant expression, hair in a high ponytail. Sleeveless torn jacket, rope belt, straw sandals, in a different color from usual. Leaning slightly forward. Plain looking, do not beautify. A different person from any earlier image."
  },
  {
-  "id": "A08_2",
-  "group": "V",
-  "ko": "소년·남·평민 변형2",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): commoner boy, 14: thin and lanky, flat broad face, big round eyes, a mole on the cheek, tired but kind expression, shaggy hair tied with a rag. Plain brown short jacket, wrapped shins, cloth shoes, in a different color from usual. Leaning slightly forward. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A08_3",
-  "group": "V",
-  "ko": "소년·남·평민 변형3",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): commoner boy, 14: stocky and short, flat broad face, small deep-set eyes, a mole on the cheek, nervous expression, hair in a high ponytail. Plain brown short jacket, wrapped shins, cloth shoes, in a different color from usual. Arms crossed. A different person from any earlier image."
- },
- {
   "id": "A08_4",
   "group": "V",
   "ko": "소년·남·평민 변형4",
@@ -140,67 +35,11 @@
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): commoner boy, 14: wiry, sharp angular face, heavy-browed glaring eyes, a small scar on the chin, sly smile expression, messy hair half tied. Plain brown short jacket, wrapped shins, cloth shoes, in a different color from usual. One hand raised in greeting. Plain looking, do not beautify. A different person from any earlier image."
  },
  {
-  "id": "A09_2",
-  "group": "V",
-  "ko": "소년·남·부귀 변형2",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): rich young master, 14: wiry, flat broad face, sharp narrow eyes, pockmarked skin, cheerful grin expression, short topknot. White and gold brocade robe, jade pendant, folding fan tapped against his chin, in a different color from usual. Arms crossed. A different person from any earlier image."
- },
- {
-  "id": "A09_3",
-  "group": "V",
-  "ko": "소년·남·부귀 변형3",
-  "sex": "male",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a boy): rich young master, 14: tall and broad, flat broad face, gentle drooping eyes, pockmarked skin, nervous expression, short topknot. White and gold brocade robe, jade pendant, folding fan tapped against his chin, in a different color from usual. Arms crossed. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A10_2",
-  "group": "V",
-  "ko": "소년·여·빈천 변형2",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): poor girl, 14: heavy-set, long narrow face, upturned fox-like eyes, a mole on the cheek, tired but kind expression, single braid over the shoulder. Oversized men's jacket with patches, bare feet, in a different color from usual. Looking over the shoulder. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A10_3",
-  "group": "V",
-  "ko": "소년·여·빈천 변형3",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): poor girl, 14: average build, slightly stooped, hollow-cheeked face, gentle drooping eyes, a small scar on the chin, cheerful grin expression, twin braids. Oversized men's jacket with patches, bare feet, in a different color from usual. Standing with weight on one leg. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
   "id": "A10_4",
   "group": "V",
   "ko": "소년·여·빈천 변형4",
   "sex": "female",
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): poor girl, 14: wiry, hollow-cheeked face, sleepy half-lidded eyes, a gap in the front teeth, serious and stiff expression, single braid over the shoulder. Oversized patched jacket, bare feet, in a different color from usual. Leaning slightly forward. A different person from any earlier image."
- },
- {
-  "id": "A11_2",
-  "group": "V",
-  "ko": "소년·여·평민 변형2",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): commoner girl, 14: thin and lanky, oval face, sleepy half-lidded eyes, pockmarked skin, sly smile expression, twin braids. Light green cotton jacket and skirt, apron, in a different color from usual. Looking over the shoulder. Plain looking, do not beautify. A different person from any earlier image."
- },
- {
-  "id": "A11_3",
-  "group": "V",
-  "ko": "소년·여·평민 변형3",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): commoner girl, 14: lean and athletic, square jaw, gentle drooping eyes, a mole on the cheek, cheerful grin expression, single braid over the shoulder. Light green cotton jacket and skirt, apron, in a different color from usual. Leaning slightly forward. A different person from any earlier image."
- },
- {
-  "id": "A12_2",
-  "group": "V",
-  "ko": "소년·여·부귀 변형2",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): rich young lady, 14: heavy-set, hollow-cheeked face, small deep-set eyes, a burn mark on the neck, calm and distant expression, hair in a high ponytail. Pale blue layered silk gown, long ribbons, in a different color from usual. Hands clasped behind the back. A different person from any earlier image."
- },
- {
-  "id": "A12_3",
-  "group": "V",
-  "ko": "소년·여·부귀 변형3",
-  "sex": "female",
-  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Draw the character exactly as described, including plain or unattractive features; do not beautify unless stated. Character (a girl): rich young lady, 14: heavy-set, long narrow face, sleepy half-lidded eyes, a crooked nose, serious and stiff expression, short cropped hair. Pale blue layered silk gown, long ribbons, in a different color from usual. Standing with weight on one leg. Plain looking, do not beautify. A different person from any earlier image."
  },
  {
   "id": "A13_2",

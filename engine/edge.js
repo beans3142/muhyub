@@ -309,10 +309,76 @@ EG.plan = function (P, put) {
 };
 EG.year = function* (P) {
   axisYear(P);
+  if (LIFE.SC && LIFE.SC.hold && P.alive) yield* LIFE.SC.hold(P); // 붙들 이치(T25)
   if (!P._egChain || !P.alive) return; P._egChain = false;
   if (canHeir(P)) return yield* heirGift(P);
   if (canMaster(P)) return yield* masterGift(P);
   if (canRival(P)) return yield* elderGrandson(P);
+};
+
+// ---------- 실전으로 다듬어지는 무공(T26, 2026-12-08) ----------
+// 삼류·이류 무공이나 심법도 목숨을 걸고 여러 번 써 보면 책과 달라진다. 싸울 때마다 그 무공에 싸운 횟수가 쌓이고(fight → a.fought),
+// 충분히 익힌 채 열 번 넘게 싸웠으면 고친 대로 굳힐지(한 등급 위의 내 무공이 된다) 책대로 다시 다듬을지(성취가 깊어진다) 고른다.
+// 무공 없이 주먹으로만 싸워 온 사람(어릴 적 골목 싸움 포함, P.flags.brawlN)은 그 손버릇을 권법으로 정리할 수 있다.
+const TECHG = [1, 1.5, 2.2, 4, 8, 15];
+const FORGE_N = 10, BRAWL_N = 3;
+function forgeCand(P) {
+  const i = I();
+  return P.arts.filter(a => !a.lock && !a.forged && i.gIdx(a.def.g) <= 1 && (a.fought || 0) >= FORGE_N && i.s12(a) >= 8 && ((a.def.roles || [a.def.role]).includes('공격') || a.def.k === '심법'))
+    .sort((x, y) => (y.fought || 0) - (x.fought || 0))[0] || null;
+}
+EG.forge = function* (P) {
+  const i = I(), f = P.flags;
+  if (!P.alive || P.age < 13 || P.captivity || P.jail || f.forgeY > P.year - 4 || P.R() >= 0.5) return;
+  const a = P.realm >= 1 ? forgeCand(P) : null;
+  if (a) {
+    f.forgeY = P.year; a.forged = true;
+    const old = a.def.n, heart = a.def.k === '심법', gi = i.gIdx(a.def.g) + 1, tl = toolOf(a.def.k);
+    const text = heart
+      ? `「${old}」${ps(old, '은는')} 책에 적힌 대로 돌지 않았다. 목숨이 걸린 싸움마다 기운이 책의 길을 버리고 더 빠른 길로 달렸다. 처음에는 엇나간 줄 알았다. 여러 번 살아남고 보니 그 길이 내 몸의 길이었다.`
+      : `「${old}」${ps(old, '은는')} 이제 책에 적힌 모양이 아니다. 열 번 넘는 싸움에서 초식 몇은 버렸고 몇은 짧게 줄였다. 쓸데없이 크게 돌던 ${tl.t}${ps(tl.t, '이가')} 이제 곧장 간다. 사부가 보면 틀렸다 할 모양이다.`;
+    const opts = [['싸움에서 고친 대로 굳힌다', '책과 달라진다. 내 몸에는 더 맞을 것 같다', 'fore'], ['책에 적힌 대로 다시 다듬는다', '처음 배운 바탕을 지킨다. 그 바탕이 더 깊어질 것 같다', 'fore']];
+    const c = P.auto ? 0 : yield { ask: '실전이 고친 무공', text, options: opts };
+    i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
+    if (c === 0) {
+      const nm = `실전 ${old}`;
+      a.def = Object.assign({}, a.def, { n: nm, g: i.GRADES[gi], tech: TECHG[gi], nx: null, forged: old }); if (f.maHeart === old) f.maHeart = nm;
+      a.sung = Math.min(a.sung, i.artMax(a.def) * 0.7);
+      i.say(P, heart ? `기운이 달리는 새 길을 종이에 옮겼다. 책보다 거칠지만 더 깊이 담긴다. 「${nm}」 — 이제 ${i.GRADES[gi]}의 심법과 견줄 만하다. 바뀐 길이 몸에 붙으려면 다시 돌려야 한다.` : `버린 초식과 줄인 초식을 정리해 다시 적었다. 「${nm}」 — 이제 ${i.GRADES[gi]}의 무공과 겨룰 만하다. 다만 고친 손이 굳으려면 다시 익혀야 한다.`, 'big');
+      P.events.push(`${P.age}세에 싸움에서 고친 대로 「${old}」${ps(old, '을를')} 다시 세웠다`);
+      (P.fxNotes || (P.fxNotes = [])).push({ k: '무공', v: `「${nm}」`, why: '여러 번의 실전이 고쳐 놓아', good: true });
+    } else {
+      const cap = i.sungCap(P, a) / 12 * i.artMax(a.def);
+      a.sung = Math.min(cap, a.sung + i.artMax(a.def) / 12 * 1.5); P.trigger = Math.max(P.trigger || 0, 1);
+      i.say(P, `책을 다시 펴 첫 장부터 따라 했다. 싸움에서 버렸던 초식이 왜 거기 있었는지 그제야 보였다. 버린 수는 다음 수를 위한 자리였다. 「${old}」의 바탕이 한층 단단해졌다.`, 'ok');
+      P.events.push(`${P.age}세에 실전을 겪은 눈으로 「${old}」${ps(old, '을를')} 처음부터 다시 다듬었다`);
+    }
+    return;
+  }
+  // 손버릇이 무학이 된다
+  if (f.brawlArt || (f.brawlN || 0) < BRAWL_N || P.age > 35 || P.arts.some(x => !x.lock && i.gIdx(x.def.g) >= 1 && (x.def.roles || [x.def.role]).includes('공격'))) return;
+  f.forgeY = P.year; f.brawlArt = 'asked';
+  const kid = (f.brawlKid || 0) >= 2;
+  const own = P.arts.find(x => !x.lock && (x.def.roles || [x.def.role]).includes('공격'));
+  const text = `${kid ? '어릴 적 골목에서부터 주먹을 섞어 왔다.' : own ? '싸움판에서는 배운 초식보다 몸이 먼저 나가곤 했다.' : '배운 무공 없이 몸으로만 여러 번 싸워 왔다.'} 누가 가르친 것도 아닌데 손에 버릇이 붙었다. 상대가 크게 휘두르면 안으로 파고들고, 붙잡히면 팔꿈치부터 낸다. ${own ? `「${own.def.n}」의 초식보다 그 버릇이 먼저 나갈 때가 많다.` : '이름 없는 주먹이지만 싸움에서 지는 일이 줄었다.'}`;
+  const opts = [['손버릇을 초식으로 정리한다', '내 주먹이 하나의 무공이 될 것 같다', 'fore'], [own ? '배운 무공에 녹인다' : '몸에 남겨 둔다', own ? `「${own.def.n}」이 내 손에 더 붙을 것 같다` : '이름은 없어도 싸움 감각은 남을 것 같다', 'fore']];
+  const c = P.auto ? 0 : yield { ask: '손에 붙은 버릇', text, options: opts };
+  i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
+  if (c === 0) {
+    const hi = (P.real || 0) >= 400 && (P.apt.오성 ?? 50) >= 60 ? 1 : 0;
+    const nm = i.pk(P, ['야권', '난전권', '들개권', '막손권']);
+    const def = { n: nm, k: '권', g: i.GRADES[hi], f: 'own', o: 'own', yy: null, my: [P.R() < 0.5 ? '쾌' : '중'], gr: ['근력', '반응', '강골'], cost: '낮음', tech: TECHG[hi], max: 10, role: '공격', nx: null, forged: 'brawl' };
+    f.brawlArt = nm;
+    i.say(P, `몇 달 동안 밤마다 혼자 주먹을 내지르며 버릇 하나하나에 순서를 붙였다. 파고들기, 팔꿈치, 어깨로 밀기. 남들이 보면 막싸움이었지만 내게는 초식이었다.`, 'big');
+    const na = i.learn(P, def, '싸움에서 붙은 손버릇을 정리해 스스로 세웠다');
+    if (na) na.sung = i.artMax(def) * 0.35;
+    P.created = (P.created || []).concat(nm); i.addAch(P, '무공 창안');
+    P.events.push(`${P.age}세에 싸움에서 붙은 손버릇을 「${nm}」${ps(nm, '으로')} 정리했다`);
+  } else {
+    f.brawlArt = 'kept';
+    if (own) { const cap = i.sungCap(P, own) / 12 * i.artMax(own.def); own.sung = Math.min(cap, own.sung + i.artMax(own.def) / 12); i.say(P, `버릇을 버리지 않고 「${own.def.n}」의 초식 사이에 끼워 넣었다. 배운 초식이 비로소 내 몸처럼 나갔다.`, 'ok'); }
+    else { P.real = Math.min(1000, (P.real || 0) + 40); i.say(P, '이름은 붙이지 않았다. 버릇은 그대로 몸에 남아 싸울 때마다 먼저 나갔다.', 'muted'); }
+  }
 };
 
 // 사문의 몰아주기: 재능은 모자라도 핏줄이 장로 회의를 이긴다

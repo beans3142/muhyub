@@ -181,7 +181,7 @@ function* uxYear(P) {
     fa.alive = false; fa.died = P.year;
     const rival = npc(P, pk(P, ['처가 종친의 조카', '처숙부']), 'm', { surname: ux.sur, band: [-1, 1] });
     if (ux.face >= 60) {
-      ux.done = true; h.ux = null; P.wealth += 15; lose(P, '데릴사위', '처가를 물려받았다'); gain(P, '집안을 이은 사위', `장인이 눈을 감으며 ${ux.house}를 내게 맡겼다`);
+      ux.done = true; h.ux = null; P.wealth += 15; lose(P, '데릴사위', '처가를 물려받았다'); gain(P, '집안을 이은 사위', `장인이 눈을 감으며 ${J(ux.house, '을를')} 내게 맡겼다`);
       say(P, `장인 ${J(fa.name, '이가')} 세상을 떠났다. 임종 자리에서 종친들을 불러 놓고 내 손을 잡았다. "이 사람이 이 집 주인이다." 아무도 토를 달지 않았다.`, 'big');
       return true;
     }
@@ -193,8 +193,8 @@ function* uxYear(P) {
     return true;
   }
   if (P.R() >= 0.45) return false;
-  const l = UX_EV.filter(e => !e.need || e.need(P, ux)); if (!l.length) return false;
-  const e = pk(P, l), c = e.pre ? e.pre(P) : {};
+  const sy = ux.evY = ux.evY || {}, l = UX_EV.filter(e => (!e.need || e.need(P, ux)) && !(P.year - (sy[e.t] ?? -99) < 4)); if (!l.length) return false;
+  const e = pk(P, l), c = e.pre ? e.pre(P) : {}; sy[e.t] = P.year; /* 장인의 시험이 해마다 같은 글로 오지 않게 */
   yield* ask(P, e.t, e.s(P, sp, c, ux), sp, e.o.map(o => Object.assign({}, o, { go: function* (P2) { yield* o.go(P2, sp, c, ux); ux.face = Math.max(0, Math.min(100, ux.face)); } })));
   return true;
 }

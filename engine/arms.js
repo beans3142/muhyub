@@ -101,6 +101,16 @@ W.mul = function (P, def) {
   for (const t of P.traits || []) if (t.fx && t.fx.wpnPlus) v += t.fx.wpnPlus;
   return v;
 };
+// NPC 병기술(2026-12-06): 경지에 맞는 가운데값에서 사람마다 ±12쯤 다르다(이름에서 정해 같은 사람은 늘 같다).
+// 무위 배율은 가운데값 대비 0.9+0.3v/100의 비. 평균 세기는 그대로 두고 같은 경지 안의 결만 넓힌다
+const NPC_MED = [8, 30, 42, 55, 66, 76, 84, 90, 95];
+const hashS = s => { let x = 7; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
+W.npc = function (n) {
+  if (!n) return null;
+  if (n.wpn == null) { const r = Math.max(0, Math.min(8, n.realm || 0)), h = hashS((n.name || '') + (n.role || '') + (n.id || '')); n.wpn = Math.max(0, Math.min(CAP[r], NPC_MED[r] + (h % 25) - 12)); n.wpnG = n.wpnG || (n.art && grp(n.art.k)) || GROUPS[(h >>> 7) % 5]; }
+  return { g: n.wpnG, v: n.wpn, name: n.wpn >= 30 ? tierName(lvName(n.wpn), n.wpnG) : `${G_WORD[n.wpnG]} 입문` };
+};
+W.npcMul = function (n) { if (!n || !(n.realm > 0)) return 1; const x = W.npc(n), med = NPC_MED[Math.min(8, n.realm)]; return (0.9 + 0.3 * x.v / 100) / (0.9 + 0.3 * med / 100); };
 W.trainMul = function (P, a) { const g = a && a.def && grp(a.def.k); return g ? 0.8 + 0.5 * val(P, g) / 100 : 1; };
 
 // ---------- 해마다 ----------
@@ -112,7 +122,7 @@ W.year = function (P, cnt) {
   const w = wp(P);
   let slots = (cnt.수련 || 0) + (cnt.사문 || 0) * 0.5 + (cnt.폐관 || 0) * 0.85;
   if (P.career === 'military' && !P.flags.quiet) { slots += (cnt.생업 || 0) * 0.5; if (!focusOf(P)) P.wpnFocus = '창'; }
-  if (P.career === 'hunter' && !P.flags.quiet && (cnt.생업 || 0)) raise(P, '암기', (cnt.생업 || 0) * 0.3 * 1.6, true);
+  if (P.career === 'hunter' && !P.flags.quiet && (cnt.생업 || 0)) { raise(P, '암기', (cnt.생업 || 0) * 0.3 * 1.6, true); raise(P, '창', (cnt.생업 || 0) * 0.3 * 1.6, true); } // 사냥꾼: 활·덫(암기)과 창·몽둥이(창봉)
   let g = focusOf(P);
   if (!g && slots > 0) g = P.wpnFocus = '권';
   const apt = 0.6 + ((P.apt && P.apt.근골) || 50) / 100;

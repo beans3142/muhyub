@@ -74,7 +74,7 @@ LK.afterSpar = function* (P, n, win, stage) {
     const dc = 48 + Math.max(0, look - 70) / 2 - (win ? 0 : 4) - (already ? 10 : 0) + (stage === '대승' ? 6 : 0);
     if (i.check(P, '풍모', dc, (n.bond || 0) / 6).ok) {
       say(P, pk(P, CONF_OK)(P, nm), 'ok', n);
-      if (already) { i.meet(P, n, '정인'); n.bond = Math.max(n.bond || 0, 50); } else i.meet(P, n, '마음에 둔 사람');
+      if (already) { i.meet(P, n, '정인'); n.bond = Math.max(n.bond || 0, 50); } else i.meet(P, n, '마음에 둔 사람'); n.sparLove = n.sparLove || P.year; // 비무로 맺은 사이: 그 집안이 뒤에 혼담을 넣는다(engine/bound.js)
       n.bond = (n.bond || 0) + 18; n.heart = Math.max(n.heart || 0, already ? 0.7 : 0.55);
     } else { say(P, pk(P, CONF_BAD)(P, nm), 'ng', n); n.bond = (n.bond || 0) - 4; i.meet(P, n, '아는 사람'); }
   } else if (ch === 1) { say(P, pk(P, NAME_ASK)(P, nm), 'bond', n); i.meet(P, n, '아는 사람'); n.bond = (n.bond || 0) + 7; n.heart = Math.max(n.heart || 0, 0.3); }

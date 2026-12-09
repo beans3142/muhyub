@@ -111,7 +111,7 @@ GA.OG = OG; GA.ogWord = ogWord;
 // 외공의 바탕: 골강도·근막·장기 강도(세부 능력치) × 경지의 몸(배율의 0.35제곱) + 외공 무공의 성취. 금강불괴는 특성으로만
 function ogArt(arts) { let b = 0; for (const a of arts) { const d = a.def || a; if (!(d.k === '외공' || (d.roles || [d.role]).includes('방어'))) continue; const gi = I().gIdx(d.g), s = a.def ? I().s12(a) : 9; b = Math.max(b, (gi + 1) * s * 3); } return b; }
 GA.og = function (P) {
-  const B = LIFE.BD, v = k => B ? B.v(P, k) : I().baseOf(P, '강골');
+  const B = LIFE.BS, v = k => B ? B.v(P, k) : I().baseOf(P, '강골');
   let s = (v('골강도') + v('근막') + v('장기 강도')) / 3 * Math.pow(MULT()[P.realm], 0.35) + ogArt(P.arts.filter(a => !a.lock));
   if (I().hasTrait(P, '금강불괴')) s = Math.max(s, 270);
   return s;
@@ -171,7 +171,7 @@ const OG_LOOK = [n => '얼굴빛이 누렇고 숨이 가쁘다. 몸이 성치 �
   n => '평범한 몸이다. 그런데 어디를 쳐야 할지 보이지 않는다.'];
 GA.sense = function (P, n) {
   if (n.beast || !n.realm) return '';
-  const B = LIFE.BD, feel = B ? B.v(P, '기감') : 50, hide = (n.realm >= 7 || (n.realm === 6 && (n.stage || 0) >= 1)) && P.realm < n.realm; // 반박귀진(화경 완숙)부터 기척이 갈무리된다
+  const B = LIFE.BS, feel = B ? B.v(P, '기감') : 50, hide = (n.realm >= 7 || (n.realm === 6 && (n.stage || 0) >= 1)) && P.realm < n.realm; // 반박귀진(화경 완숙)부터 기척이 갈무리된다
   const can = !hide && feel * Math.pow(MULT()[P.realm], 0.3) >= 40 + n.realm * 8;
   n._qiFelt = can;
   const y = npcQi(n), out = [];
@@ -188,7 +188,7 @@ GA.sense = function (P, n) {
 const check = (P, i) => P.R() < 0.5 + I().baseOf(P, '수읽기') / 200;
 // 내 칼이 상대 몸에 닿았을 때: 뚫는 힘(절삭력·타격력 + 검기·검강) 대 상대의 외공
 GA.pen = function (P) {
-  const B = LIFE.BD, m = I().mainArt(P), blade = m && /검|도|창|조|편|암기/.test(m.def.k);
+  const B = LIFE.BS, m = I().mainArt(P), blade = m && /검|도|창|조|편|암기/.test(m.def.k);
   const raw = B ? B.v(P, blade ? '절삭력' : '타격력') : 50;
   const lv = LIFE.QC ? LIFE.QC.lv(P) : 0;
   return raw * Math.pow(MULT()[P.realm], 0.35) + [0, 0, 20, 60, 60, 150, 220][Math.min(6, lv)] + (P.weapon || 0) * 10;

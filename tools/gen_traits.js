@@ -79,13 +79,29 @@ function parseProse(text) {
   }
   return fx;
 }
+// 무공 종류를 앞에 단 수련 배율("검 `train ×1.3`", "음 무공 `train ×1.1`")은 그 종류에만 붙는다(엔진 artTrain, engine/talent.js T.artMul)
+const KIND_TRAIN = { 검: { k: '검' }, 도: { k: '도' }, '권·장·각': { k: '권·장·각' }, 음공: { k: '음공' }, 음: { yy: '음' }, 양: { yy: '양' }, 쌍수: { nm: '이도|쌍|양손|좌우' }, 정파: { side: '정' }, 사파: { side: '사' }, 마공: { side: '마' }, '수련 중점 축': { main: true } };
+const KIND_RE = new RegExp('(' + Object.keys(KIND_TRAIN).sort((a, b) => b.length - a.length).join('|') + ')(?: 무공)? `train ×\\s*([\\d.]+)`', 'g');
 function parseEffect(text) {
   const fx = {};
+  if (/^\d+-\d+$/.test(text.trim())) return { ref: text.trim() };   // 다른 절을 가리키는 표시(예: 1-5)는 효과가 아니다
+  // 나이 구간: "15세까지 `train ×0.5`", "40세부터 `train ×0.6`" → age[{to|from, 키}] (엔진 fxAll이 나이를 보고 켠다)
+  text = text.replace(/(\d+)세(까지|부터)\s*([^`,]*?)`([^`]+)`/g, (m, n, w, pre, tick) => {
+    const kv = parseKey(tick); if (!kv) return m;
+    const o = w === '까지' ? { to: +n } : { from: +n }; o[kv[0]] = kv[1];
+    (fx.age = fx.age || []).push(o); return pre.trim();
+  });
+  text = text.replace(KIND_RE, (m, k, v) => { (fx.artTrain = fx.artTrain || []).push(Object.assign({}, KIND_TRAIN[k], { mul: +v })); return ''; });
   const ticks = [...text.matchAll(/`([^`]+)`/g)].map(m => m[1]);
   for (const t of ticks) { const kv = parseKey(t); if (kv) { const [k, v] = kv; if (fx[k] && typeof fx[k] === 'object' && typeof v === 'object' && !Array.isArray(v)) Object.assign(fx[k], v); else fx[k] = v; } }
   const prose = text.replace(/`[^`]+`/g, '').replace(/\s*\([^)]*\)/g, '').trim();   // 괄호 속 설명은 효과가 아니다
   const p = parseProse(prose);
   for (const [k, v] of Object.entries(p)) fx[k] = Array.isArray(v) ? (fx[k] || []).concat(v) : (typeof v === 'object' ? Object.assign(fx[k] || {}, v) : v);
+  // 주무공·보조 무공 배율(자폐 `train{주무공:×1.4, 보조:×0.8}`)
+  if (fx.train && (fx.train.주무공 || fx.train.보조)) {
+    for (const [k, v] of Object.entries(fx.train)) (fx.artTrain = fx.artTrain || []).push({ main: k === '주무공', mul: v.mul });
+    delete fx.train;
+  }
   if (!Object.keys(fx).length && text.trim()) fx.special = text.trim();   // 엔진이 id로 따로 처리한다
   return fx;
 }
@@ -133,6 +149,7 @@ for (const [sec, c] of [['3-7.', '성정'], ['3-8.', '재주']]) for (const r of
 
 // ---------- 큰 특성 ----------
 const BIG = [];
+const FIXED_ID = { 귀머거리: 'b_58d' };   // 나중에 끼워 넣은 특성은 뒤 특성의 id(저장된 생이 가리킨다)를 밀지 않게 따로 이름을 준다
 const GROUP = {};
 const BIG_SECS = [['3-1.', '지체'], ['3-2.', '맥'], ['3-3.', '몸'], ['3-4.', '지능'], ['3-5.', '재능'], ['3-6.', '운명'], ['3-9.', '기이']];
 for (const [sec, c] of BIG_SECS) for (const r of rows(section(sec))) {
@@ -144,7 +161,7 @@ for (const [sec, c] of BIG_SECS) for (const r of rows(section(sec))) {
   for (const nm of expand) {
     let e = r['효과'];
     if (expand.length > 1) e = e.replace('해당 오행', nm[0]);
-    const o = { id: 'b_' + BIG.length, n: strip(nm), c, tier: tierOf(p, strip(nm)), good: GOOD[r['좋음']], p, e, fx: parseEffect(e) };
+    const o = { id: FIXED_ID[strip(nm)] || 'b_' + (BIG.length - BIG.filter(x => FIXED_ID[x.n]).length), n: strip(nm), c, tier: tierOf(p, strip(nm)), good: GOOD[r['좋음']], p, e, fx: parseEffect(e) };
     const sx = sexOf(nm); if (sx) o.sex = sx;
     if (o.n === '천무지체') o.unique = true;
     const note = r['치료·비고'];
@@ -164,9 +181,19 @@ for (const [sec, c] of BIG_SECS) for (const r of rows(section(sec))) {
 
 // ---------- 조건부·후천·사건·경지 ----------
 const COND = rows(section('3-11.')).map((r, i) => ({ id: 'c_' + i, n: r['이름'], when: r['켜지는 조건'], e: r['효과'], fx: parseEffect(r['효과']) }));
-const ACQ = rows(section('3-12.')).map((r, i) => ({ id: 'a_' + i, n: r['이름'], counter: r['계수기 문턱'], check: r['판정'], e: r['효과'], fx: parseEffect(r['효과']), lose: r['사라지는 길'] }));
+// 3-12 표에 있지만 다른 엔진 파일이 따로 정의하는 특성(engine/madness.js, p29). 여기서 만들면 acqTrait가 이쪽을 먼저 집어 효과가 어긋나고 뒤 id가 밀린다
+const ACQ_ELSEWHERE = new Set(['마두의 낙인', '마기 침식', '살심·광증·이지 상실', '입마 / 탈마']);
+const ACQ = rows(section('3-12.')).filter(r => !ACQ_ELSEWHERE.has(r['이름'])).map((r, i) => ({ id: 'a_' + i, n: r['이름'], counter: r['계수기 문턱'], check: r['판정'], e: r['효과'], fx: parseEffect(r['효과']), lose: r['사라지는 길'] }));
 const EVENT = rows(section('3-13.')).map((r, i) => ({ id: 'e_' + i, n: r['이름'], by: r['생기는 사건'], e: r['효과'], fx: parseEffect(r['효과']) }));
 const REALM = rows(section('3-14.')).map((r, i) => ({ id: 'r_' + i, n: r['이름'], realm: r['경지'], e: r['효과'], fx: parseEffect(r['효과']) }));
+
+// ---------- 「○○과 같다」「○○의 반대」 풀기 ----------
+const SWAP = { 음: '양', 양: '음' };
+const swapYY = v => Array.isArray(v) ? v.map(swapYY) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [SWAP[k] || k, swapYY(x)])) : v;
+for (const t of [...MINOR, ...BIG, ...ACQ]) {
+  if (t.fx.sameAs) { const src = [...MINOR, ...BIG].find(x => x.n === t.fx.sameAs); if (src) t.fx = Object.assign(JSON.parse(JSON.stringify(src.fx)), { sameAs: t.fx.sameAs }); }
+  if (t.fx.mirrorOf) { const src = BIG.find(x => x.n === t.fx.mirrorOf); if (src) t.fx = Object.assign(swapYY(JSON.parse(JSON.stringify(src.fx))), { mirrorOf: t.fx.mirrorOf }); }
+}
 
 // ---------- 반대 짝 (4장) ----------
 const OPP = [['겁', '담력'], ['병약', '철골'], ['병약', '무골'], ['멍청함', '똑똑함'], ['게으름', '근면'], ['냉체', '열체'], ['길치', '길눈'], ['겁', '호승심'], ['피공포증', '비위가 좋음'], ['피공포증', '피에 익숙함'], ['새가슴', '큰 무대 체질'], ['새가슴', '위기에 강함'], ['유리몸', '철골'], ['유리몸', '피부가 두꺼움'], ['유리몸', '금강불괴'], ...PAIRS];

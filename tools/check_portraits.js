@@ -16,6 +16,9 @@ const young = `{ age:16, sex:'m', member:{fid:'yaowang',rank:0}, realm:1, flags:
 assert.match(run(`portrait(${young})`), /^A1[34](?:_\d)?$/, '16세 약왕곡 입문제자는 55세 의원 대신 청년 평민 초상');
 assert.match(run(`portrait(Object.assign(${young}, {_face:{key:'2|0',id:'B27'}}))`), /^A1[34](?:_\d)?$/, '이전 저장 캐시의 노년 초상도 교정');
 assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martial:false,realm:2,age:43,sex:'f'}, {origin:{wealth:1},age:16})`), 'A23', '중년 일반집안 어머니는 중년 평민 여성');
+// art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
+{ const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
+  assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/gen_art_index.js 를 다시 돌릴 것'); }
 // 실제 로스터 프롬프트와 선택된 초상을 교차 검증한다.
 const meta = new Map();
 for (const file of fs.readdirSync(path.join(root, 'art')).filter(f => /^roster.*\.json$/.test(f))) {
@@ -49,7 +52,11 @@ assert.equal(pc({ member: { fid: 'huashan', rank: 0 } }), 'P_m2_2_huashan', '화
 const artOn = id => fs.existsSync(path.join(root, 'art', 'chars', id.split('~')[0] + '.png'));
 // 경국지색 그림은 그 나이 단계 그림이 없으면 다른 단계 그림을 쓴다
 const spec = (o, want, why) => { if (/^P_fb\w_[23]_/.test(want) && !artOn(want)) want = want.replace(/^(P_fb\w)_([23])_/, (m, a, t) => `${a}_${5 - t}_`); if (fs.existsSync(path.join(root, 'art', 'chars', want.split('~')[0] + '.png'))) assert.equal(pc(o), want, why); else console.log('skip (no file):', want); };
-spec({ age: 90, flags: { rejuv: true } }, 'P_m2_x_rejuv', '반로환동');
+// 반로환동은 경국지색 얼굴로 젊어진다: 여자는 처지에 맞는 경국지색 그림(16~34), 남자는 풍모 상 얼굴. 옷 그림이 없는 처지만 반로환동 전용 그림
+spec({ age: 90, flags: { rejuv: true } }, 'P_m3_2_civ', '반로환동 남자 평민은 풍모 상');
+spec({ age: 90, sex: 'f', flags: { rejuv: true } }, 'P_fbE_2_civ~e_civ', '반로환동 여자 평민은 경국지색');
+spec({ age: 90, sex: 'f', flags: { rejuv: true }, member: { fid: 'huashan', rank: 0 } }, 'P_fbB_2_jeong~huashan', '반로환동 여자 화산 제자는 경국지색 정파 옷');
+spec({ age: 90, flags: { rejuv: true }, career: 'smith' }, 'P_m2_x_rejuv', '반로환동 생업인은 전용 그림');
 spec({ age: 50, member: { fid: 'demon', rank: 10 } }, 'P_m2_x_leader_demon', '천마신교 교주');
 spec({ age: 50, sex: 'f', member: { fid: 'demon', rank: 9 } }, 'P_f2_x_leader_demon', '부교주도 교주 그림');
 spec({ age: 45, member: { fid: 'league', rank: 8 } }, 'P_m2_x_leader_league', '무림맹주');
@@ -65,8 +72,7 @@ spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'liush
 spec({ age: 42, sex: 'f', traits: [{ n: '경국지색' }], career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_3_gisaeng~f_sky', '경국지색 마흔둘 기녀도 옷 색은 사람마다');
 // 경국지색 여자 16~34세: 처지마다 다른 여섯 미인(A 마교, B 정파, C 사파, G 관부, D 방사, E 평민, F 기녀)
 const BF = { sex: 'f', traits: [{ n: '경국지색' }] };
-spec({ ...BF }, 'P_fbE_2_civ~e_civ', '경국지색 평민은 쪽빛 옷');
-spec({ ...BF, wealth: 0, origin: { wealth: 0 } }, 'P_fbE_2_civ~e_poor', '경국지색 하층민은 바랜 갈색 옷');
+spec({ ...BF }, 'P_fbE_2_civ~e_civ', '경국지색 평민 16~34(수줍은 땋은 머리)');
 spec({ ...BF, member: { fid: 'demon', rank: 2 } }, 'P_fbA_2_ma', '경국지색 마교');
 spec({ ...BF, member: { fid: 'huashan', rank: 2 } }, 'P_fbB_2_jeong~huashan', '경국지색 정파는 문파 색');
 spec({ ...BF, member: { fid: 'namgung', rank: 2 } }, 'P_fbB_2_jeong~jeong', '경국지색 정파 색 없는 곳');

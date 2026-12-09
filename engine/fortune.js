@@ -67,7 +67,7 @@ STORY.cave = function* (P) {
   i.say(P, t1, 'act'); i.say(P, `▸ ${pb}`, 'pick');
   if (/나갈 길/.test(pb)) { P.align = Math.min(100, P.align + 3); i.say(P, '유골에 절을 세 번 하고 돌아섰다. 넝쿨을 타고 사흘 만에 벼랑을 올랐다. 그 동굴 이야기는 아무에게도 하지 않았다.', 'muted'); return { got: false }; }
   if (/석벽/.test(pb)) {
-    const r = i.check(P, '이해', 60, (P.apt.오성 - 50) / 2);
+    const r = i.check(P, '이해', 60, LIFE.aptMod(P.apt.오성, 2));
     i.say(P, r.ok ? '석벽의 그림을 따라 몸을 움직였다. 한 달이 지나자 그림 속 사람의 호흡이 내 호흡이 되었다. 다만 마지막 몇 줄은 유골의 등 뒤에 가려 읽을 수 없었다.' : '석벽의 글은 어려웠다. 한 달 내내 들여다보아 겨우 앞의 몇 초식만 몸에 익혔다. 나머지는 손이 따라가지 않았다.', r.ok ? 'ok' : 'muted');
     i.surge(P, r.ok ? part(P) : { prog: 30, qiAdd: (i.REQQI[Math.min(8, P.realm + 1)] || 20) * 0.15 });
     i.giveArt(P, '견식');
@@ -76,7 +76,7 @@ STORY.cave = function* (P) {
   // 유골을 묻는다
   i.say(P, `${fall.ok ? '살갗이 벗겨진 손으로' : '갈비뼈가 나간 몸으로'} 흙을 팠다. 이레가 걸렸다. 유골을 들어 올리자 돌 침상 밑에 쇠 상자가 있었다. 상자 안에는 두툼한 비급 한 권과 편지 한 통이 들어 있었다.`, 'act');
   i.say(P, '"내 뼈를 거둔 이라면 마음 바른 사람일 것이다. 석벽은 겉이고, 이 책이 속이다. 나는 원수를 피해 이곳에 숨었다가 끝내 나가지 못했다. 원수는 이미 죽었을 터이니 너는 이것을 짐으로 여기지 말고 그저 써라."', 'bond');
-  const r = i.check(P, '이해', 55, (P.apt.오성 - 50) / 2 + 10);
+  const r = i.check(P, '이해', 55, LIFE.aptMod(P.apt.오성, 2) + 10);
   i.say(P, r.ok ? '석벽과 비급을 함께 놓고 석 달을 보냈다. 석벽에서 막히던 대목이 비급에서 풀렸다. 어느 새벽 운기를 마치자 단전에서 기운이 강물처럼 돌았다.' : '석 달을 매달렸지만 비급의 반은 끝내 이해하지 못했다. 그래도 몸 안의 기운은 들어올 때와 전혀 달랐다.', r.ok ? 'big' : 'ok');
   i.surge(P, r.ok ? FULL(P) : part(P));
   i.giveArt(P, '다음 등급', null, '벼랑 아래 석실의 비급으로 익히기 시작했다');
@@ -118,9 +118,9 @@ STORY.master = function* (P) {
     i.say(P, `노인이 고개를 저었다. "착한 사람이군. 하지만 늦었네." 노인은 품에서 낡은 책 한 권을 꺼내 내 손에 쥐여 주었다. 해가 뜨기 전에 숨이 멎었다.`, 'bond');
     i.giveArt(P, '다음 등급', old, `${jo(old.name, '이', '가')} 숨을 거두며 남긴 비급으로 익히기 시작했다`);
     i.surge(P, { prog: 40 });
-    return { got: true, title: '숯막의 새벽', ev: `숨어 살던 고수 ${old.name}의 마지막을 지키고 그 비급을 물려받았다`, close: `${old.name}을 숯막 뒤에 묻었다. 공력은 받지 않았다. 그 대신 노인이 평생 고친 비급이 품에 남았다. 쫓던 자들이 노린 것이 이 책이었을 것이다.` };
+    return { got: true, title: '숯막의 새벽', ev: `숨어 살던 고수 ${old.name}의 마지막을 지키고 그 비급을 물려받았다`, close: `${jo(old.name, '을', '를')} 숯막 뒤에 묻었다. 공력은 받지 않았다. 그 대신 노인이 평생 고친 비급이 품에 남았다. 쫓던 자들이 노린 것이 이 책이었을 것이다.` };
   }
-  const r = i.check(P, '정신력', 58 + P.realm * 3, (P.apt.심성 - 50) / 3);
+  const r = i.check(P, '정신력', 58 + P.realm * 3, LIFE.aptMod(P.apt.심성, 3));
   i.say(P, '노인의 손바닥이 등에 닿자 뜨거운 기운이 쏟아져 들어왔다. 혈맥이 터질 듯 부풀었다. 노인의 목소리가 멀리서 들렸다. "밀어내지 말게. 강물이 바다로 가듯 흘려보내."', 'act');
   if (r.ok) { i.say(P, '세 번 정신을 잃을 뻔했다. 세 번 다 노인의 목소리를 붙잡고 버텼다. 마지막 기운이 단전에 가라앉았을 때 등 뒤의 손이 스르르 떨어졌다.', 'big'); i.surge(P, { prog: 60, qiTo: 1.15, qiAdd: q4(P) }); }
   else { i.say(P, '기운이 한꺼번에 몰려와 혈맥 하나가 끊어지는 소리가 났다. 받아 낸 것은 절반쯤이었다. 나머지는 몸 밖으로 흩어졌다.', 'ng'); i.hurtMe(P, 2, { kind: '내상', why: '남의 공력을 받다 기혈이 역류해' }); i.surge(P, part(P)); }
@@ -151,7 +151,7 @@ STORY.beast = function* (P) {
   i.addFame(P, 300); P.align = Math.min(100, P.align + 3);
   if (/팔아서/.test(pb)) { P.wealth += 200; i.addFame(P, 500); i.say(P, '내단을 촌장에게 맡겼다. 이듬해 그 마을에 내 이름을 새긴 비석이 섰다는 소식을 들었다.', 'ok'); return { got: false, title: '골짜기의 짐승', close: '내단은 마을 살림이 되었다. 아이를 안고 내려오던 길이 오래 기억에 남았다.' }; }
   if (/삼키고/.test(pb)) {
-    const ok = i.check(P, '정신력', 62, (P.apt.근골 - 50) / 3).ok;
+    const ok = i.check(P, '정신력', 62, LIFE.aptMod(P.apt.근골, 3)).ok;
     if (ok) { i.say(P, '내단이 목을 넘어가자 불덩이가 뱃속에서 터졌다. 사흘 밤낮을 동굴에 앉아 기운을 돌렸다. 나흘째 아침, 몸이 깃털처럼 가벼웠다.', 'big'); i.surge(P, { prog: 50, qiTo: 1.2, qiAdd: q4(P) }); }
     else { i.say(P, '삼키자마자 사나운 기운이 혈맥을 거꾸로 치달았다. 피를 토하며 쓰러졌다. 깨어 보니 기운의 반은 몸에 남고 반은 흩어져 있었다.', 'ng'); i.hurtMe(P, 2, { kind: '내상', why: '내단의 기운을 다스리지 못해' }); i.surge(P, part(P)); }
     return { got: true, title: '골짜기의 짐승', ev: `골짜기의 ${jo(kind[0], '을', '를')} 베고 그 내단을 삼켰다`, close: `아이를 마을에 돌려주고 내단의 기운을 몸에 들였다. ${ok ? realmWord(P) + '.' : '절반을 흘렸지만 단전이 전보다 깊어졌다.'}` };
@@ -187,11 +187,11 @@ STORY.milk = function* (P) {
   if (/호리병/.test(pb)) { P.flags.kongqing = (P.flags.kongqing || 0) + 1; i.surge(P, { prog: 20 }); i.say(P, '조심스레 호리병에 담아 품 깊이 넣었다. 굴을 나서는데 손끝에 묻은 한 방울을 핥았다. 그 한 방울에도 온몸의 혈맥이 시원해졌다.', 'ok'); return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 공청석유를 얻어 간직했다', close: '공청석유를 담은 호리병을 품에 넣고 내려왔다. 언젠가 목숨이 걸린 날, 이 한 병이 나를 붙들 것이다.' }; }
   if (/반은/.test(pb)) {
     i.say(P, '반을 마셨다. 차가운 것이 목을 넘어가더니 단전에서 따뜻하게 퍼졌다. 남은 반을 호리병에 담아 내려가 약초꾼의 다리에 바르고 먹였다. 이레 만에 그가 지팡이 없이 섰다.', 'ok');
-    i.surge(P, { prog: 60, qiTo: 0.9, qiAdd: q4(P) }); P.align = Math.min(100, P.align + 4); i.addFame(P, 100);
+    i.surge(P, { prog: 60, qiTo: 0.9, qiAdd: q4(P) }); P.align = Math.min(100, P.align + 4); i.addFame(P, 100); if (LIFE.AF) LIFE.AF.pillSide(P, '공청석유');
     return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 공청석유를 얻어 약초꾼과 나누었다', close: `${jo(man.name, '이', '가')} 성한 다리로 마을까지 배웅을 나왔다. "내 평생 그런 걸 본 사람은 당신뿐이오." 반만 마셨어도 몸 안의 기운이 전과 달랐다.` };
   }
-  const ok = i.check(P, '정신력', 60, (P.apt.근골 - 50) / 3 + 5).ok;
-  if (ok) { i.say(P, '돌확을 두 손으로 들어 남김없이 마셨다. 얼음 같은 기운이 정수리에서 발끝까지 내리꽂혔다. 그 자리에 가부좌를 틀었다. 밤새 몸 안에서 막혀 있던 곳들이 하나씩 뚫렸다. 새벽에 눈을 뜨자 굴 밖 산새 날갯짓까지 들렸다.', 'big'); i.surge(P, { prog: 100, enl: 1, qiTo: 1.2, qiAdd: q4(P) }); }
+  const ok = i.check(P, '정신력', 60, LIFE.aptMod(P.apt.근골, 3) + 5).ok;
+  if (ok) { i.say(P, '돌확을 두 손으로 들어 남김없이 마셨다. 얼음 같은 기운이 정수리에서 발끝까지 내리꽂혔다. 그 자리에 가부좌를 틀었다. 밤새 몸 안에서 막혀 있던 곳들이 하나씩 뚫렸다. 새벽에 눈을 뜨자 굴 밖 산새 날갯짓까지 들렸다.', 'big'); i.surge(P, { prog: 100, enl: 1, qiTo: 1.2, qiAdd: q4(P) }); if (LIFE.AF) LIFE.AF.pillSide(P, '공청석유'); }
   else { i.say(P, '남김없이 마셨다. 얼음 같은 기운이 혈맥을 휩쓸었다. 몸이 그 기운을 다 받지 못했다. 사흘을 굴 바닥에서 떨었다. 그래도 정신을 차렸을 때 단전이 전보다 훨씬 깊었다.', 'ng'); i.hurtMe(P, 2, { kind: '내상', why: '공청석유의 기운을 다 받지 못해' }); i.surge(P, { prog: 60, qiTo: 0.9, qiAdd: q4(P) }); }
   return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 수천 년 맺힌 공청석유를 마셨다', close: `굴을 내려와 약초꾼에게 고맙다는 말을 전했다. 그는 내 얼굴을 한참 보더니 "사람이 바뀐다더니 정말이구려" 했다. ${ok ? realmWord(P) + '.' : ''}` };
 };

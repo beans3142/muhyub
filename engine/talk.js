@@ -96,7 +96,7 @@ function modClause(P, n, kind, plain) {
   } else if (kind === 'spar') {
     if (gap >= 2) out.push(['몇 수 받아 주겠소. 마음껏 오시오.', '몇 수 받아 주마. 마음껏 와라.']);
     else if (gap <= -2) out.push(['한 수 지도를 청하오.', '한 수 배운다.']);
-    else if (gap === 0) out.push(['솜씨가 엇비슷하겠군. 볼만하겠소.', '솜씨가 엇비슷하겠네. 재밌겠다.']);
+    else if (gap === 0) out.push(['솜씨가 엇비슷하겠군. 쉽게 끝나진 않겠소.', '솜씨가 엇비슷하겠네. 쉽게는 안 끝나겠다.']);
   }
   if (kind === 'foe' || kind === 'grudge' || kind === 'spar') { /* 칼을 겨눈 자리(비무 포함)에서 얼굴 품평은 하지 않는다(2026-12-04 QA: '삼 할만 쓰겠소. 풍채가 훤하구려') */ }
   else if (look >= 80) out.push(tone === 'proud' || tone === 'tease' ? ['얼굴만 반반한 줄 알았더니.', '얼굴값은 하는지 보자.'] : ['풍채가 훤하구려.', '인물이 훤하네.']);

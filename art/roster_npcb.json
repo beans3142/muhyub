@@ -61,7 +61,8 @@
   "age": 36,
   "sex": "female",
   "src": "_workspace/rejected_beauty/r4_jeong/2_v4_seductive.png",
-  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a seductive woman of a black-path gang, 36: sly smirk; loose blue robe slipping off one shoulder, green sash, horsetail whisk over her shoulder."
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a seductive woman of a black-path gang, 36: sly smirk; loose blue robe slipping off one shoulder, green sash, horsetail whisk over her shoulder.",
+  "pal": "civ"
  },
  {
   "id": "G09",
@@ -104,5 +105,45 @@
   "sex": "female",
   "src": "_workspace/rejected_beauty/r2_fat/old_G3_gwan.png",
   "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a plump palace court lady or government female official, 50: serious stern look; purple official robe with gold patterns, black winged hat, a scroll."
+ },
+ {
+  "id": "G14",
+  "ko": "기루 기녀 여 청년",
+  "age": 26,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/gs_b.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a courtesan of an entertainment house, 26: slim and tall, a sly half-smile, hair in a high double-loop bun with gold pins and lavender ribbons; layered lavender silk robe with a deep purple sash, lifting the skirt of her robe."
+ },
+ {
+  "id": "G14_s3",
+  "ko": "기루 행수 여 중년",
+  "age": 42,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/gs3_b.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): the same courtesan older, 42, now a senior courtesan who runs rooms in the house: a knowing calm look, hair in a tall bun with a gold crown pin; layered lavender and deep purple robe, sitting on a wooden bench."
+ },
+ {
+  "id": "G15",
+  "ko": "기루 기녀 여 청년",
+  "age": 22,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/gs_c.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a courtesan dancer of an entertainment house, 22: slender, a calm aloof face, very long straight black hair with blunt bangs and lavender flower ornaments; lavender layered robe with a purple sash, holding long sheer dance sleeves."
+ },
+ {
+  "id": "G15_s3",
+  "ko": "기루 기녀 여 중년",
+  "age": 40,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/gs3_c.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): the same courtesan older, 40: a cool elegant look, very long black hair with gold and lavender hair ornaments, one hand at her hair; lavender robe with a deep purple gold-edged outer robe, a round fan at her waist."
+ },
+ {
+  "id": "G16",
+  "ko": "기루 기녀 여 청년",
+  "age": 24,
+  "sex": "female",
+  "src": "_workspace/player_trial/cand1208/gs_a.png",
+  "prompt": "NPC portrait made from a rejected 경국지색 (beauty) draft; kept as drawn. Character (a woman): a courtesan who pours wine for guests, 24: a warm teasing smile, hair in a loose low bun with a gold pin; lavender layered robe with a purple sash, sitting on a stool pouring wine from a white jug into a cup."
  }
 ]

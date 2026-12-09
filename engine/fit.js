@@ -70,6 +70,7 @@ E.woundOffers = function (P) {
     else if (k === 'none') tell(`${J(doc.name, '이가')} ${fresh(P, 'docN', ['지어 준 약을 다 먹었지만 차도가 없었다.', '침을 맞았지만 아픈 자리는 그대로였다. 의원도 고개를 갸웃했다.', '"약이 들지 않는 몸이구려." 의원이 약값만 받고 돌려보냈다.'])}`, 'ng');
     else if (k === 'worse') { const add = 1 + Math.floor(P.R() * 3); w.left += add; w.total += add; tell(`${fresh(P, 'docW', ['고약을 붙인 자리가 곪았다. 다른 의원에게 가서야 고약이 상했다는 것을 알았다.', '센 약이 몸에 맞지 않았다. 사흘을 토하고 설사했다.', '꿰맨 자리가 덧나 다시 째야 했다.'])} 낫는 날이 ${add}달 밀렸다.`, 'ng'); }
     else { treatWound(P, 0.7, `${J(doc.name, '이가')} 상처를 보다가 손목을 다시 잡았다. "상처보다 이게 문제요. 오래 묵은 체기가 있소." 상처 약과 함께 묵은 병까지 다스리는 약을 지어 주었다.`); I().grow(P, '회복', 0.03); }
+    if (LIFE.SOC) LIFE.SOC.pulse(P, doc.name, false); // 맥진: 숨은 체질이 드러난다(p19 2-4)
   }
   // 큰 의원(명의): 비싸고 멀다. 잘 고침 / 고침 / 자리에 없음(헛걸음) / 고칠 수 없는 것은 못 고친다 / 조건을 건다 / 묵은 몸까지 고친다
   function* bigDoc(pay) {
@@ -78,6 +79,7 @@ E.woundOffers = function (P) {
     const k = roll([['great', 0.22], ['good', 0.33], ['away', 0.13], ['limit', w.lv >= 3 ? 0.14 : 0.06], ['task', 0.1], ['body', 0.06]]);
     if (k === 'away') { pay(0.3); tell(`찾아가 보니 ${J(name, '은는')} 한 달 전에 길을 떠났다고 했다. 언제 돌아올지는 아무도 몰랐다. 길에서 덧난 상처를 안고 돌아왔다.`, 'ng'); w.left += far; w.total += far; return; }
     pay(1);
+    if (LIFE.SOC) LIFE.SOC.pulse(P, name, true);
     if (k === 'great') { treatWound(P, 0.3, `${J(name, '이가')} 상처를 보고 코웃음을 쳤다. "이걸 여태 이리 두었나." 칼로 썩은 살을 도려내고 금침으로 막힌 맥을 이었다. 열흘 만에 몸이 제 것 같아졌다.`); return; }
     if (k === 'good') { treatWound(P, 0.5, `${J(name, '이가')} 사흘을 곁에 두고 침과 약을 번갈아 썼다. "나머지는 시간이 할 일이오."`); return; }
     if (k === 'limit') { treatWound(P, 0.6, `${J(name, '이가')} 오래 맥을 짚었다. "살은 붙일 수 있소. 그러나 한번 상한 것은 예전 같지 않을 게요." 숨기지 않는 말이 오히려 무거웠다.`); if (P.R() < 0.4) I().gainTrait(P, w.k === '내상' ? '묵은 내상' : '굳은 몸', `${name}도 다 고치지는 못했다.`); return; }
@@ -193,9 +195,9 @@ function* libraryDuty(P, f, foe) {
   const clan = f.lad === 'clan', room = clan ? '가문 서고' : LIFE.archOf(f);
   P.merit += 3;
   const sharp = P.traits.reduce((x, t) => x + ({ 꼼꼼함: 15, 박학: 15, 일목십행: 12, '눈치 빠름': 10, '책을 가까이함': 10, 똑똑함: 8, 난독증: -15, 문맹: -30 }[t.n] || 0), 0);
-  const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + (P.apt.오성 - 50) / 3;
+  const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + LIFE.aptMod(P.apt.오성, 3);
   const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : f.rel === '불' ? [`${I().J(room, '을를')} 지키는 노승`, '귀가 어두운 서고지기 노승'] : f.rel === '도' ? [`${I().J(room, '을를')} 지키는 늙은 도인`, '귀가 어두운 서고지기 노인'] : [`${I().J(room, '을를')} 지키는 노인`, '귀가 어두운 서고지기 노인']);
-  say(P, pk(P, [`${room}에 앉아 한 달 동안 먼지를 털고 책을 말렸다. ${J(keeper, '이가')} "책은 바람을 쐬어야 오래간다" 하며 창을 열어 두라 했다.`, `${room} 당번이 돌아왔다. 등잔 하나를 켜 두고 좀먹은 책들을 한 권씩 손보았다. ${J(keeper, '은는')} 구석에서 졸고 있었다.`]), 'act', P.month);
+  say(P, pk(P, [`${room}에 앉아 한 달 동안 먼지를 털고 책을 말렸다. ${J(keeper, '이가')} 책은 바람을 쐬어야 오래간다며 창을 열어 두라 했다.`, `${room} 당번이 돌아왔다. 등잔 하나를 켜 두고 좀먹은 책들을 한 권씩 손보았다. ${J(keeper, '은는')} 구석에서 졸고 있었다.`]), 'act', P.month);
   const a = mainArt(P), r = P.R();
   if (P.traits.some(t => t.n === '맹인')) { say(P, '책장을 손끝으로 쓸어 보았지만 먹 자국은 손에 잡히지 않았다. 한 달 동안 책 냄새만 맡았다.', 'muted', P.month); return; }
   if ((eye < 35 && P.R() < 0.6) || P.traits.some(t => t.n === '문맹')) { say(P, pk(P, ['글자를 따라가다 보면 눈이 감겼다. 무엇이 적혀 있었는지는 한 달이 지나도 떠오르지 않았다.', '책장마다 무언가 빼곡했지만 내 눈에는 먹물 자국일 뿐이었다.']), 'muted', P.month); return; }
@@ -438,6 +440,8 @@ E.factionYear = function* (P) {
     // 목숨이 걸린 싸움이다(2026-12-04 사용자: 사문에서 잘 살다가 마교가 쳐들어와 죽을 수 있어야 한다)
     const foe = foeOf(P, f); if (!foe || foe.t === f.t) return;
     const purge = foe.t === '정';
+    // 연계 이야기를 따라 사문을 떠나 있는 몸은 그 밤 산문에 없다. 기별로만 듣는다(2026-12-08: 용병 전장에 있는데 사문 외원에서 칼을 뽑았다)
+    if (P.chain && !P.chain.paused) { s.feud = { id: foe.id, until: P.year + 3 }; say(P, `멀리서 기별이 닿았다. ${J(foe.n, '이가')} ${purge ? '토벌을 내걸고' : '밤을 틈타'} ${f.n}의 근거지를 덮쳤다고 한다. 그 밤 나는 산문에 없었다.`, 'ng', P.month); return; }
     const n = makeNpc(P, purge ? `${foe.n}의 토벌대` : `${foe.n}의 습격대`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
     say(P, purge ? `${J(foe.n, '이가')} 토벌을 내걸고 ${f.n}의 근거지를 에워쌌다. 새벽 안개 속에서 화살이 먼저 날아들었다.` : `${J(foe.n, '이가')} 밤을 틈타 ${f.n}의 외원을 덮쳤다. 잠자던 제자들이 칼을 찾아 뛰쳐나왔다.`, 'big', P.month);
     const x = yield* fightAsk(P, n, purge ? '토벌' : '사문 습격', { forced: true, lethal: true });
@@ -492,7 +496,7 @@ E.bondYear = function* (P) {
   if (r === '맞수') {
     const x = P.R();
     if (x < 0.5 && P.age >= 12) { b.realm = Math.min(7, Math.max(b.realm, P.realm)); LIFE.capRealm(P, b); say(P, `맞수 ${J(b.name, '이가')} 장터 한복판에서 이름을 부르며 결투를 청했다. 구경꾼이 둘러섰다.`, 'bond', P.month);
-      const f = yield* fightAsk(P, b, '맞수의 결투', { spar: true }); if (!P.alive) return; addFame(P, f.win ? 60 : -20); b.bond += 5; if (b.alive !== false) say(P, f.win ? '구경꾼들이 내 이름을 외쳤다. 맞수는 다음을 기약했다.' : '맞수가 칼을 거두며 "아직 멀었다" 했다. 그 말이 오래 귀에 남았다.', f.win ? 'ok' : 'ng', P.month); return; }
+      const f = yield* fightAsk(P, b, '맞수의 결투', { spar: true }); if (!P.alive) return; addFame(P, f.win ? 60 : -20); b.bond += 5; if (b.alive !== false) say(P, f.win ? '구경꾼들이 내 이름을 외쳤다. 맞수는 다음을 기약했다.' : '맞수가 칼을 거두며 아직 멀었다고 했다. 그 말이 오래 귀에 남았다.', f.win ? 'ok' : 'ng', P.month); return; }
     // 맞수도 자리의 천장(LIFE.capRealm)을 넘지 못한다. 막혔으면 오른 소식 대신 아래 줄로 간다
     const before = b.realm;
     if (x < 0.8 && (b.realm = Math.min(7, b.realm + 1), LIFE.capRealm(P, b), b.realm > before)) { say(P, `맞수 ${J(b.name, '이가')} 한 경지 올라섰다는 소식이 들렸다. 가만히 있을 수 없었다.`, 'bond', P.month); P.trigger = Math.max(P.trigger || 0, 1); return; }

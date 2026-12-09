@@ -145,7 +145,9 @@ function famArt(f, tier, sex, age) {
 // sect는 키 색(상의 파랑, 하의 초록)으로 그려 두고 세력 색을 칠해 쓴다(id 뒤 ~팔레트, PAL). 전용 그림이 없는 처지
 // (어린 시절, 생업·떠돌이 무인·세력 우두머리, 승려·새외·의가 같은 다른 세력)는 아래 NPC 규칙으로 고른다
 // 경국지색은 타고난 얼굴이라 평생 풍모 상의 얼굴로 그린다(옷차림 그림을 따로 두지 않는다: 수수한 얼굴에 화려한 옷만 입히면 억지스럽다)
-const lookTier = P => { if ((P.traits || []).some(t => t.n === '경국지색')) return 3; const v = P.apt && P.apt.풍모 != null ? P.apt.풍모 : 50; return v >= 72 ? 3 : v <= 37 ? 1 : 2; };
+// 반로환동한 사람도 경국지색 얼굴로 그린다(젊어지며 몸과 낯이 새로 피어난다). 여자는 경국지색 그림, 남자는 풍모 상 얼굴
+const isBeauty = P => (P.traits || []).some(t => t.n === '경국지색') || !!(P.flags && P.flags.rejuv);
+const lookTier = P => { if (isBeauty(P)) return 3; const v = P.apt && P.apt.풍모 != null ? P.apt.풍모 : 50; return v >= 72 ? 3 : v <= 37 ? 1 : 2; };
 const SECT_PAL = {
   huashan: 'huashan', wudang: 'wudang', kunlun: 'kunlun', diancang: 'diancang', hainan: 'teal', qingcheng: 'teal',
   jiange: 'tan', taibai: 'tan', xueshan: 'snow', changbaip: 'purple', qilian: 'purple',
@@ -172,7 +174,7 @@ function kidArt(P) {
 // 경국지색 여자아이(10~15세): 키 색 옷 한 장(P_fbK_1_kid)을 처지 색으로 칠한다. 문파 제자는 문파 색, 마교·사파·관부 소속은 그 색,
 // 기루·화거도사 집 출신은 기녀·방사 색, 그 밖은 형편(가난 e_poor, 평민 e_civ). 세가·부잣집 아이와 다른 소속은 일반 아이 그림
 function beautyKid(P) {
-  if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색') || !hasArt('P_fbK_1_kid')) return null;
+  if (P.sex !== 'f' || !isBeauty(P) || !hasArt('P_fbK_1_kid')) return null;
   const o = P.origin || {}, fid = P.member ? P.member.fid : o.f && o.rank != null ? o.f : null, f = fid && L.facDef(fid), k = 'P_fbK_1_kid~';
   if (f) {
     if (KID_SECT(f)) return k + (SECT_PAL[f.id] || 'jeong');
@@ -185,11 +187,11 @@ function beautyKid(P) {
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
-// 확정한 그림만 쓴다. 확정은 나이 단계별이고, 지금은 모든 처지가 두 단계 다 확정됐다(마교는 고위직도 같은 그림).
+// 확정한 그림만 쓴다. 확정은 나이 단계별이다. 평민은 2026-12-08에 걷다 돌아보는 그림을 35~54로 옮기고 16~34를 수줍은 땋은 머리 그림으로 새로 넣었다.
 // 새 처지를 더할 때는 확정 전까지 여기서 빼 두면 일반 주인공 그림이 나온다
-const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_(rich|civ)$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
+const BEAUTY_DONE = /^P_fb[ABCDFG]_[23]_|^P_fbE_[23]_rich$|^P_fbE_[23]_civ$/, beautyHas = k => BEAUTY_DONE.test(k) && hasArt(k);
 function beautyArt(P) {
-  if (P.sex !== 'f' || !(P.traits || []).some(t => t.n === '경국지색')) return null;
+  if (P.sex !== 'f' || !isBeauty(P)) return null;
   const st = faceStage(P.age); if (st !== 2 && st !== 3) return null;
   const o = P.origin || {}, mf = P.member && L.facDef(P.member.fid);
   const id = (w, k) => beautyHas(`P_fb${w}_${st}_${k}`) ? `P_fb${w}_${st}_${k}` : null; // 다른 나이 단계 그림으로 메우지 않는다
@@ -212,13 +214,17 @@ function playerArt(P) {
   if (P.age >= 10 && P.age < 16) return kidArt(P);
   if (P.age < 16) return null;
   const tier = lookTier(P), base = `P_${P.sex}${tier}_${faceStage(P.age)}_`, has = o => hasArt(base + o), anyAge = o => [tier, 2].map(t => `P_${P.sex}${t}_x_${o}`).find(hasArt) || null; // 그 풍모의 특별 그림이 없으면 풍모 중 그림
-  if (P.flags && P.flags.rejuv && anyAge('rejuv')) return anyAge('rejuv');
+  const rejuv = P.flags && P.flags.rejuv, out = playerArt0(P, base, has, anyAge);
+  // 반로환동 전용 그림은 경국지색·풍모 상 옷 그림이 없는 처지(생업·세력 우두머리 등)에서만 쓴다
+  return out || (rejuv && anyAge('rejuv')) || null;
+}
+function playerArt0(P, base, has, anyAge) {
   if (P.member) {
     const f = L.facDef(P.member.fid), lad = f && LADDERS[f.lad], lead = f && lad && P.member.rank >= lad.length - 2 && LEADER_ART(f);
     // 경국지색 마교 여자는 교주가 되어도 자기 얼굴(35~54 확정 그림이 있을 때)
     if (lead && anyAge(lead) && !(f.t === '마' && beautyArt(P))) return anyAge(lead);
   }
-  const beauty = !(P.flags && P.flags.rejuv) && beautyArt(P);
+  const beauty = beautyArt(P);
   if (beauty) return beauty;
   if (P.member) {
     const f = L.facDef(P.member.fid);
@@ -331,7 +337,8 @@ const ksectTier = (role, age) => /장문|가주|교주|방주|맹주|궁주|곡�
 const PEER_ROLE = /같은 소속|같은 항렬|동문|수련을 맡은 윗사람|^동료$|사형|사저|사제|사매|사숙|사백|강론하는 장로|폐관 중인 장로|계율당 장로|사문의 장로|^문파 장로$|반 교두|제자 반의 아이|같은 반/;
 // 역할 이름 끝이 성별을 말하면 그쪽을 따른다(주막 아주머니가 젊은 사내 그림으로 나오던 문제)
 const ROLE_F = /(아주머니|아낙|할머니|노파|할미|처녀|아가씨|누이|누나|언니|어머니|과부|기녀|기생|비구니|여인|부인|며느리|규수|낭자|여협|아내|모친|이모|고모|숙모)$/, ROLE_M = /(아버지|아비|할아버지|영감|총각|아들|사내|오라비)$/;
-const roleSex = n => { const r = (n && n.role) || ''; return ROLE_F.test(r) && n.sex !== 'f' ? Object.assign({}, n, { sex: 'f' }) : ROLE_M.test(r) && n.sex === 'f' ? Object.assign({}, n, { sex: 'm' }) : n; };
+// 「장물아비」는 장물 거간을 이르는 말이지 아비가 아니다(여자 장물아비가 사내 그림으로 나오던 문제)
+const roleSex = n => { const r = ((n && n.role) || '').replace(/장물아비$/, '장물꾼'); return ROLE_F.test(r) && n.sex !== 'f' ? Object.assign({}, n, { sex: 'f' }) : ROLE_M.test(r) && n.sex === 'f' ? Object.assign({}, n, { sex: 'm' }) : n; };
 const withFid = (n, P) => n && !n.fid && P && P.member && P.member.fid && PEER_ROLE.test(n.role || '') ? Object.assign({}, n, { fid: P.member.fid }) : n;
 // 문파 NPC 키 색 무복(K_sect_…)은 얼굴·머리·피부를 고른 뒤 맨 앞에 그 문파 색 팔레트를 붙인다(SECT_PAL, 없으면 흰 옷에 남색)
 // 키 색으로 그린 직업 그림(PORTRAIT_META.pal: civ 평민 옷, monk 승복)은 사람마다 옷 색을 골라 칠한다. 같은 그림이 여러 색으로 나온다
@@ -403,7 +410,7 @@ const KIN_END = /(아비|어미|아버지|어머니|아들|딸|손자|손녀|아
 const roleCore = r => { r = String(r || '').replace(/형제자매/g, '형제').replace(/제자 ?지망생|입문 지망생/g, '지망생'); return r.includes('의 ') && KIN_END.test(r) ? r.split('의 ').pop() : r; };
 // 역할이 콕 집는 그림: 맞으면 덤을 준다
 const PREF_PIC = [[/관주/, ['D07']], [/탐관|지현|현령/, ['C21', 'C21_s2', 'C21f']], [/포두|포교/, ['E06', 'E06_s3']], [/백호|천호|군 장수|^장수$|장군|군관/, ['B24', 'B24_s2', 'B25']],
-  [/은거/, ['D03', 'D04']], [/이장|촌장/, ['E01', 'E01_s3']], [/집사|청지기|사자$/, ['D14', 'C05_s2']], [/중매/, ['E03']], [/하오문/, ['E05']], [/흑점|장물|도박장|고리대금|거간/, ['D12']], [/장터|채소|나물/, ['G11']], [/금의위/, ['C20', 'C20f']], [/마님|안주인/, ['G03', 'G04']]];
+  [/은거/, ['D03', 'D04']], [/이장|촌장/, ['E01', 'E01_s3', 'E03_n1']], [/집사|청지기|사자$/, ['D14', 'C05_s2']], [/중매/, ['E03']], [/하오문/, ['E05']], [/흑점|장물|도박장|고리대금|거간/, ['D12']], [/장터|채소|나물/, ['G11']], [/금의위/, ['C20', 'C20f']], [/마님|안주인/, ['G03', 'G04']]];
 function npcClasses(n, P, age) {
   const w = {}, put = (c, v) => { w[c] = Math.max(w[c] || 0, v); };
   if (n.disguise) return { civ: 20 };
@@ -429,10 +436,11 @@ function npcClasses(n, P, age) {
 }
 const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && hasArt(k)));
 const fitCache = new Map();
+let FIT_AVOID = null;
 function fitFace(n, P, cand) {
   const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
   const key = [n.name, role, age, sex, n.fid, n.realm, n.career, n.temper, n.family ? 1 : 0, n.disguise ? 1 : 0, cand].join('|');
-  if (fitCache.has(key)) return fitCache.get(key);
+  if (!FIT_AVOID && fitCache.has(key)) return fitCache.get(key);
   const w = npcClasses(n, P, age), wb = n.family ? null : roleWb(role), boss = BOSS_ROLE.test(role), elder = ELDER_PIC_ROLE.test(role) || age >= 70;
   const mood = moodOf(n.temper), c0 = cand && artFile(cand), m0 = c0 && PORTRAIT_META[c0], maxW = Math.max(...Object.values(w)), core = roleCore(role);
   const pref = new Set(PREF_PIC.filter(([re]) => re.test(core)).flatMap(([, l]) => l));
@@ -451,7 +459,8 @@ function fitFace(n, P, cand) {
     // 역할 규칙이 고른 그림은 그 부류가 이 사람에게 으뜸 부류일 때만 덤을 받는다(평민 덤으로 흑도·표사를 이기던 문제)
     // 같은 부류·같은 나이·같은 우두머리 여부의 그림(동무 그림)도 같은 덤을 받아 사람마다 고루 나온다(새로 들인 그림이 묻히지 않게)
     if (w[m.cls] >= maxW - 10 && m0 && m.cls === m0.cls && !m.lead === !m0.lead && faceStage(m.age) === faceStage(m0.age) && (m.wb == null || m0.wb == null || m.wb === m0.wb)) s += 25;
-    if (pref.has(k.replace(/_\d$/, ''))) s += 20;
+    // 새 얼굴 그림(_n1, _n2)도 바탕 그림과 같은 덤(도박장 주인·촌장에 새 그림이 안 나오던 문제)
+    if (pref.has(k.replace(/_\d$/, '')) || pref.has(k.replace(/_n\d+$/, ''))) s += 20;
     if (own) s += 30;
     // 우두머리 그림은 우두머리에게만(늙은 채주 그림이 강론하는 장로로 나오던 문제)
     if (m.lead && !boss) continue;
@@ -464,14 +473,16 @@ function fitFace(n, P, cand) {
     if (s > best) best = s;
     list.push([k, s]);
   }
-  list = list.filter(x => x[1] >= best - 2).map(x => x[0]).sort();
+  // 이 생에서 다른 사람이 이미 쓰는 그림(FIT_AVOID)은 맞는 그림이 남아 있으면 뺀다. 그때는 점수 폭을 10까지 넓혀 같은 부류의 다른 그림을 찾는다
+  const near = list.filter(x => x[1] >= best - 2).map(x => x[0]), free = FIT_AVOID && list.filter(x => x[1] >= best - 10 && !FIT_AVOID.has(x[0])).map(x => x[0]);
+  list = (free && free.length && near.some(k => FIT_AVOID.has(k)) ? free : near).sort();
   // 역할 규칙이 고른 그림이 맞으면 그것(같은 그림의 얼굴 판 고르기는 variant가 한다)
   // FNV 해시의 낮은 비트는 이름 글자에 묶여 있어(아이 형편 %2와 같이 움직임) 섞은 뒤 고른다. 안 섞으면 동무 그림 일부가 전혀 안 나왔다
   const hv = hashStr((n.name || role) + '|fit'), hm = Math.imul(hv ^ (hv >>> 16), 0x45d9f3b) >>> 0;
   const pick = list.length ? list[((hm ^ (hm >>> 13)) >>> 0) % list.length] : null;
   // 뽑힌 그림이 역할 규칙의 그림이면 그 규칙이 붙인 꼬리(옷 색 등)를 그대로 둔다
   const out = !pick ? null : c0 && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') ? cand : pick;
-  fitCache.set(key, out);
+  if (!FIT_AVOID) fitCache.set(key, out);
   return out;
 }
 // 때 묻은 옷: 하층민·산적·거지·갇힌 사람
@@ -500,7 +511,16 @@ function npcFace(n, P) {
     // 고른 그림이 지금의 나이·성별에도 맞으면 그대로 쓴다(조각으로 먼저 본 사람도 여기서 굳는다). 나이 단계가 바뀌었거나 처음 짐작한 나이가 틀렸으면 다시 고른다
     if (m.id && (/^[NM]\d/.test(m.id) || compatibleArt(artFile(m.id), age, sex))) { if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
   }
-  const id = npcFaceOnce(n, P);
+  // 나이 단계가 바뀐 사람은 전에 쓰던 그림의 다른 나이 판(B01_s2 → B01, C29 → C29_s4)이 있으면 그것으로 늙힌다. 다른 사람 얼굴로 바뀌지 않게(2026-12-08)
+  const old = m && m.dis === dis && m.id && !/^[NM]\d/.test(m.id) && artFile(m.id).replace(/_s\d$/, '');
+  const aged = old && [old, ...[0, 1, 2, 3, 4].map(k => `${old}_s${k}`)].find(k => k !== artFile(m.id) && compatibleArt(k, age, sex));
+  let id = aged ? aged + (String(m.id).includes('~') ? '~' + String(m.id).split('~')[1] : '') : npcFaceOnce(n, P);
+  // 한 생에서 이미 다른 사람이 쓰는 그림이면 다른 그림을 찾는다. 형제 둘, 손님 둘이 같은 얼굴로 나오던 문제(2026-12-08). 맞는 그림이 그것뿐이면 그대로
+  const taken = new Set([...memo].filter(([k, v]) => k !== n.name && v.id).map(([, v]) => artFile(v.id)));
+  if (!aged && id && !/^[NM]\d|^P_/.test(id) && taken.has(artFile(id))) {
+    FIT_AVOID = taken;
+    try { for (let k = 0; k <= 8 && taken.has(artFile(id)); k++) { const alt = npcFaceOnce(k ? Object.assign({}, n, { name: n.name + '#' + k }) : n, P); if (alt && !taken.has(artFile(alt))) id = alt; } } finally { FIT_AVOID = null; }
+  }
   memo.set(n.name, { id, sex, st, dis, weak: !whole });
   return id;
 }
@@ -597,19 +617,28 @@ function rawPortrait(P) {
 }
 // 나이가 없는 상대는 역할 이름으로 어림한다. 전에는 모두 28세로 쳐서 훈장·집안 어른·표두가 스물두 살 그림으로 나왔다
 const OLD_ROLE = /노인|노파|노승|늙은|할아범|할미|할머니|할아버지|원로|태상|영감/;
-const ELDER_ROLE = /훈장|어른|이야기꾼|의원|장로|관주|사부|스승|족장|촌장|이장|사범|지주|부호|고리대금|전주|주인|표두|국주|두목|채주|우두머리|수령|방주|문주|장문|가주|맹주|교주|현령|대인|나리|과부|어머니|아버지|어미|아비|부모/;
 const YOUNG_ROLE = /규수|아가씨|낭자|소저|공자|도련님|사매|사제|견습|새내기|막내/;
+// 엔진은 이름·역할만 든 조각을 먼저 넘기고 나이는 나중에 붙인다(engine/life.js fleshOut: 주인공 나이 ±6, 15~90세, 아이 역할 5~15세,
+// 노인 역할 60~79세, 젊은 역할 17~26세, 자리 이름은 42세·28세 아래로 안 내려감). 짐작도 같은 규칙의 가운데 값을 쓴다. 전에는 28세로 쳐서
+// 열다섯 살 주인공의 동료·길에서 만난 무인이 처음엔 스물여덟 살 그림, 나이가 붙은 뒤엔 열다섯 살 그림으로 바뀌었다(2026-12-08)
+const FLESH_TITLE = /촌장|이장|지현|현령|지부|태수|상서|대감|원로|장로|신어미|큰무당|터줏대감|훈장|주지|도독|장군|태감|교두|총숙수|향교|장인태감|병필|도목수/;
+const FLESH_RANK = /주인|행수|거상|지주|두목|채주|고참|백호|천호|국주|표두|스승|사부|마름|집사|청지기|아전|포두|상관|단골|홀아비|과부|어미|아비|아낙|객주|선주|꼭두쇠/;
+const LEADER_ROLE = /장문|가주|교주|맹주|방주|문주|족장|어른|대인|나리/;
 function npcAge(n, P) {
   const role = n.role || '';
   if (n.age != null) return n.age;
-  if (/아이|또래|소년|소녀|어린|꼬마/.test(role)) return 12;
-  if (OLD_ROLE.test(role)) return 66;
+  const pa = P && P.age != null ? P.age : 28, base = Math.max(15, Math.min(90, pa));
+  if (/아이|또래|소년|소녀|어린|꼬마|동무/.test(role)) return Math.max(5, Math.min(15, pa));
+  if (OLD_ROLE.test(role)) return 68;
   if (/장문인/.test(role)) return 58;
   if (/정인|마음에 둔|배우자|혼약/.test((n.rels || []).join())) return P ? P.age : 25;
   if (/부모|어머니|아버지|어미|아비/.test(role) && P) return Math.min(70, P.age + 26);
-  if (ELDER_ROLE.test(role)) return 48;
-  if (YOUNG_ROLE.test(role)) return 19;
-  return n.realm >= 4 ? 45 : 28;
+  if (/젊은|청년|총각|처녀|신병|신참|새내기|애송이|막내|도제|견습/.test(role)) return 21;
+  if (FLESH_TITLE.test(role)) return Math.max(base, 50);
+  if (FLESH_RANK.test(role)) return Math.max(base, 35);
+  if (LEADER_ROLE.test(role)) return Math.max(base, 48);
+  if (YOUNG_ROLE.test(role)) return P ? Math.min(base, 25) : 19;
+  return base;
 }
 // 상대의 형편(옷차림): 역할 이름이 말하면 그대로, 아니면 평민
 const POOR_ROLE = /거지|가난|빈|고아|떠돌이|소매치기|머슴|하인|노비|업둥|동냥|짐꾼|품팔이|유랑민|난민|도망/;
@@ -767,7 +796,9 @@ function skinPass(a, w, h, t) {
   }
 }
 // 아무 그림에나 쓰는 바리에이션. v는 옷 색상을 돌린다(rot), t는 채도·명도만 바꾼다. d(때)는 따로 얹는다
-const VAR = { v1: { rot: 0.33 }, v2: { rot: 0.55 }, v3: { rot: 0.8 }, t1: { sk: 1.1, vk: 0.72 }, t2: { sk: 0.55, vk: 1.15 } };
+// v1~v3은 옷을 정해 둔 물감 색(쪽빛·쑥색·잿빛 남색)으로 다시 물들인다. 전에는 색상을 통째로 돌려(rot) 저고리만 청록, 치마는 자주로
+// 남는 등 옷 부분마다 따로 놀았다(2026-12-08)
+const VAR = { v1: { dye: 0.61, sk: 0.75 }, v2: { dye: 0.27, sk: 0.5 }, v3: { dye: 0.58, sk: 0.25 }, t1: { sk: 1.1, vk: 0.72 }, t2: { sk: 0.55, vk: 1.15 } };
 const A_BAND = { riyue: 'a_purple', bailian: 'a_navy', mijiao: 'a_navy', baijiao: 'a_teal', mingjiao: 'a_gold', persia: 'a_gold' };
 // 기녀·부잣집 색은 사람마다(seed) 정해진다. 0번은 원래 색
 const seedBand = (P, list) => { const i = (P.seed || 0) % (list.length + 1); return i ? '~' + list[i - 1] : ''; };
@@ -878,6 +909,7 @@ function palSwap(img) {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height), a = d.data, cloth = dirt ? new Uint8Array(a.length / 4) : null;
+    let amb = null, lab = null;
     const top = Math.floor(c.height * 0.17) * c.width * 4;
     for (let i = 0; i < a.length; i += 4) {
       if (a[i + 3] < 128) continue;
@@ -891,11 +923,12 @@ function palSwap(img) {
         if (i < top) continue;
         // 때는 손발에도 묻는다(베이지 옷은 살색과 가려지지 않는다). 머리 쪽(위 17%)만 빼고
         if (cloth) cloth[i / 4] = 1;
-        if (!vr || skin) continue;
-        if (vr.rot) {
-          // 갈색·가죽·금붙이(색상 0~0.15)는 그대로, 진홍(채도 높은 붉은색)과 나머지 색 천만 돌린다
-          if (s <= 0.15 || mx <= 0.08 || !((h >= 0.15 && h <= 0.94) || ((h > 0.94 || h < 0.03) && s >= 0.55))) continue;
-          p = [(h + vr.rot) % 1, 1, 1];
+        // 물들일 때 자주·분홍 천(색상 0.9 위)은 살색으로 보지 않는다. 자주 치마가 살색 보호에 걸려 안 칠해지던 문제
+        if (!vr || (skin && !(vr.dye != null && h > 0.9))) continue;
+        if (vr.dye != null) {
+          // 갈색·가죽·금붙이(색상 0.03~0.15)와 무채색은 그대로, 나머지 색 천(자주·붉은 띠 포함)은 모두 같은 물감으로
+          if (s <= 0.12 || mx <= 0.08 || (h >= 0.03 && h < 0.15)) continue;
+          p = [vr.dye, vr.sk, 1];
         }
         else { if (mx <= 0.05) continue; p = [h, vr.sk, vr.vk]; }
       } else if (band) {
@@ -903,15 +936,32 @@ function palSwap(img) {
         if (i < top || s <= smin || !(lo < hi ? h >= lo && h <= hi : h >= lo || h <= hi) || (skin && mx > 0.55 && s < 0.5)) continue;
         p = [nh, sk, vk];
       } else {
-        if (s <= 0.18 || mx <= 0.10) continue;
-        p = h >= 0.53 && h <= 0.70 ? pal[0] : h >= 0.26 && h <= 0.42 ? pal[1] : null;
-        if (!p) continue;
+        const keyH = h >= 0.53 && h <= 0.70 ? 1 : h >= 0.26 && h <= 0.42 ? 2 : 0;
+        // 키 색 그늘(소매 밑·목둘레·바지 주름)은 청록(0.42~0.53)으로 비끼거나 아주 어둡다. 바로 칠하지 않고 아래에서 둘레의 키 색을 따라 칠한다
+        if (i >= top && ((h >= 0.42 && h < 0.53 && s > 0.12 && mx > 0.03) || (keyH && mx > 0.02 && (mx <= 0.10 || (s > 0.10 && s <= 0.18))))) { (amb || (amb = [])).push(i); continue; }
+        if (s <= 0.18 || mx <= 0.10 || !keyH) continue;
+        p = pal[keyH - 1]; (lab || (lab = new Uint8Array(a.length / 4)))[i / 4] = keyH;
       }
       const ns = Math.min(1, s * p[1]), nv = Math.min(1, mx * p[2]), k = Math.floor(p[0] * 6) % 6, f = p[0] * 6 - Math.floor(p[0] * 6);
       const P_ = nv * (1 - ns), Q = nv * (1 - f * ns), T = nv * (1 - (1 - f) * ns);
       const [R, G, B] = [[nv, T, P_], [Q, nv, P_], [P_, nv, T], [P_, Q, nv], [T, P_, nv], [nv, P_, Q]][k];
       a[i] = R * 255; a[i + 1] = G * 255; a[i + 2] = B * 255;
       if (cloth) cloth[i / 4] = 1;
+    }
+    // 둘레(위·아래·좌·우 14px 안)에 칠한 키 색이 있는 그늘만 그 키의 팔레트로 칠한다. 머리칼·장식의 푸른 기는 둘레에 키 색이 없어 그대로
+    if (amb && lab) {
+      const W = c.width;
+      for (const i of amb) {
+        const q = i / 4; let hit = 0;
+        for (let d = 1; d <= 14 && !hit; d++) hit = lab[q - d * W] || lab[q + d * W] || ((q % W) >= d && lab[q - d]) || ((q % W) + d < W && lab[q + d]) || 0;
+        if (!hit) continue;
+        const r = a[i] / 255, gg = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, gg, b), s = (mx - Math.min(r, gg, b)) / (mx + 1e-6), p = pal[hit - 1];
+        const ns = Math.min(1, Math.max(s, 0.2) * p[1]), nv = Math.min(1, mx * p[2]), k = Math.floor(p[0] * 6) % 6, f = p[0] * 6 - Math.floor(p[0] * 6);
+        const P_ = nv * (1 - ns), Q = nv * (1 - f * ns), T = nv * (1 - (1 - f) * ns);
+        const [R, G, B] = [[nv, T, P_], [Q, nv, P_], [P_, nv, T], [P_, Q, nv], [T, P_, nv], [nv, P_, Q]][k];
+        a[i] = R * 255; a[i + 1] = G * 255; a[i + 2] = B * 255;
+        if (cloth) cloth[q] = 1;
+      }
     }
     if (cloth) grime(a, cloth, c.width, c.height);
     if (hair) hairPass(a, c.width, c.height, hair);
@@ -943,6 +993,10 @@ function recordEnding(P, e) {
 // P.log의 해마다 카드에서 줄을 꺼낸다. 각 줄은 { age, year, place, m, t, cls }
 function allLines(P) { const out = []; for (const c of P.log) for (const l of c.lines) out.push({ age: c.age, year: c.year, place: c.place, m: l.m, t: l.t, cls: l.cls || '' }); return out; }
 const plain = t => String(t || '').replace(/<[^>]+>/g, '');
+// 갈림길 본문을 고른 뒤 기록에 다시 찍는 일(말투 바꿈 때문에 글자가 조금 다르다)을 잡는다: 따옴표·공백을 뺀 앞 30자
+const sameHead = t => { const s = plain(String(t || '').split('<div class="sense">')[0]).replace(/[\s"“”'⁠⁣.,…!?]/g, ''); return s.length >= 30 ? s.slice(0, 30) : ''; };
+// 다음 갈림길이 같은 일의 이어짐인가: 같은 제목, 또는 같은 상대
+const sameThread = (a, b) => { if (!a || !b || b.notice || b.input) return false; if (a.ask === b.ask) return true; const p = a.who || a.npc; return !!p && (b.who === p || b.npc === p); };
 // ---------- 장면 글 강조: 사람·세력·곳 이름을 굵게, 갈래마다 다른 색으로(index.html .hi-n/.hi-f/.hi-p) ----------
 // 곳 이름은 세 글자 이상과 지역 이름, 그리고 낱말과 헷갈리지 않는 이름난 두 글자만 쓴다(이해·장사·진정·대리 같은 지명은 뺀다)
 const HI_PLACE_OK = new Set(['태산', '화산', '형산', '항산', '숭산', '천산', '황산', '황하', '장강', '태호', '서호', '낙양', '항주', '성도', '금릉', '무창', '양양', '계림', '곤명', '돈황', '난주', '북경', '묘강', '귀곡', '독곡', '검총', '풍도']);
@@ -970,17 +1024,19 @@ function hiMoodSet(list) { hiMood = new Map(list || []); for (const [n] of hiMoo
 const SPK_ROLES = ['어른', '훈장', '행수', '사자', '분타주', '타주', '당주', '향주', '채주', '장궤', '점주', '포쾌', '고참', '동료', '교두', '교관', '표두', '쟁자수', '마부', '사공', '뱃사공', '하녀', '머슴', '노비', '과부', '처녀', '총각', '중매쟁이', '매파', '법사', '무당', '점쟁이', '악사', '기녀', '광대', '상단주', '주인장', '영감님', '사범', '아재비', '여승', '행자', '시동', '서동', '산적', '두령', '채주', '형', '동생', '오빠', '누나', '삼촌', '숙부', '이모', '고모', '외숙', '사촌', '아재', '할아범', '꼬마', '아우', '부하', '수하', '제자', '손님', '장군', '대협', '선배', '후배', '노사', '대사', '진인', '할아버지', '할머니', '아버지', '어머니', '아비', '어미', '아이', '사내', '노인', '노파', '주인', '스승', '사부', '사형', '사제', '사매', '사저', '사숙', '사백', '형님', '누이', '언니', '오라비', '소년', '소녀', '여인', '아낙', '장정', '상인', '의원', '포졸', '포두', '관리', '도사', '스님', '노승', '승려', '청년', '낭인', '무사', '장문인', '문주', '방주', '교주', '대인', '공자', '소저', '부인', '아가씨', '점소이', '주모', '두목', '도적', '산적', '거지', '노인장', '장로', '호법', '사신', '표사', '객', '나그네', '사냥꾼', '어부', '농부', '대장장이', '약초꾼', '선비', '서생', '아낙네', '동무', '벗', '친구', '사람', '놈', '녀석', '여자', '남자', '노장', '장수', '병사', '군관', '현령', '자객', '살수', '도인', '비구니', '할멈', '영감', '아저씨', '아주머니', '총관', '집사', '하인', '시녀', '계집', '사또', '우두머리', '촌장', '이장', '약방 주인', '책방 주인', '주정뱅이', '술꾼', '불량배', '왈패', '패거리', '심부름꾼', '전도사', '경전지기', '아전', '여관 주인', '객잔 주인', '상대', '이웃', '막내', '형제', '졸개', '조카', '며느리', '아들', '딸', '할미', '무인', '원수', '사위', '손자', '손녀', '아내', '남편', '장인', '장모', '문지기', '수문장', '보초', '관원', '나졸', '군졸', '선원', '뱃사람', '애', '꼬맹이', '유모', '마님', '나리', '도령', '도련님', '아씨', '사장', '형수', '제수', '동서', '식객', '가솔', '하객', '구경꾼', '노름꾼', '술손님', '거간', '중개인', '전주', '대장', '부대장', '부두목', '향도', '길잡이', '안내인', '문도', '제자들', '동문', '사질', '사손', '사조', '태사부', '방장', '주지', '대주', '조장', '대원', '수비', '역졸', '노복', '종', '마름', '지주', '소작인', '장꾼', '행상', '약장수', '떠돌이', '거렁뱅이', '광부', '목수', '석수', '도공', '숙수', '요리사', '서기', '역관', '통역', '사신', '관주', '무관 관주', '국주', '표국주', '장주', '방장', '총표두', '추격자', '지현', '현감', '사또'];
 // 그녀만 가리키는 호칭: 「그가」를 풀 때 건너뛴다
 const SPK_FEM = /^(며느리|딸|할미|아내|손녀|장모|유모|아씨|형수|제수|어머니|어미|할머니|할멈|노파|누나|누이|언니|이모|고모|아주머니|아낙|아낙네|여인|소녀|아가씨|처녀|과부|부인|소저|사저|사매|여승|비구니|하녀|시녀|기녀|주모|계집|여자|매파|무당|마님|엄마)$/;
-function spkHe(ctx, fem) {
+function spkHe(ctx, fem, plural) {
   const h = (ctx.hist || []).slice().reverse(), c = h.concat(ctx.mention ? [ctx.mention] : [], ctx.last ? [ctx.last] : []);
   // 그녀: 여자 호칭을 먼저, 그다음 성별을 모르는 이름. 그: 여자 호칭이 아닌 사람
-  if (fem) return c.find(x => SPK_FEM.test(x)) || c.find(x => !SPK_ROLES.includes(x)) || null;
-  return c.find(x => !SPK_FEM.test(x)) || c[0] || null;
+  if (fem) return c.find(x => SPK_FEM.test(x)) || c.find(x => !SPK_ROLES.includes(x) && !/(꾼|졸|병|병졸|놈|사내|장정|두목|총각|도령)$/.test(x)) || null; // 사내 일꾼(가마꾼)은 그녀로 잇지 않는다
+  const pl = x => x.length >= 3 && /들$/.test(x) && !/아들$/.test(x); // 「그」는 여럿(하인들)이 아니고, 「그들」은 여럿이다(아들은 여럿이 아니다)
+  if (plural) return c.find(pl) || c[0] || null;
+  return c.find(x => !SPK_FEM.test(x) && !pl(x)) || c.find(x => !pl(x)) || null;
 }
 function spkNote(ctx, w) { if (!w || w === '나' || w === '누군가') return; ctx.last = w; const h = ctx.hist || (ctx.hist = []); const i = h.indexOf(w); if (i >= 0) h.splice(i, 1); h.push(w); if (h.length > 6) h.shift(); }
 function spkIsRole(st, ctx) { const b = String(st).replace(/(님들|님|들)$/, ''); return b && b !== st && spkIsRole(b, ctx) || (ctx.names || []).includes(st) || SPK_ROLES.some(r => st === r || (r.length >= 2 && st.endsWith(r) && st.length <= r.length + 2)); }
 const SPK_VERB = '물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다|말을 이었다|웃으며 말했다|소리를 질렀다|말을 건넸다|말을 꺼냈다';
 const SPK_TAG = new RegExp(`^([가-힣]{1,8}(?: [가-힣]{1,6})?)(?:이|가|은|는|께서) (?:다시 |낮게 |조용히 |작게 |크게 |먼저 |천천히 |나직이 |불쑥 |웃으며 |혀를 차며 )?(?:${SPK_VERB})\\.$`);
-function spkResolve(w, ctx) { w = String(w).replace(/ (하나|둘|셋|한 명|한 분)$/, '').replace(/^(한|어떤|웬|저|이|그) (?=[가-힣])/, '').replace(/^[가-힣]+(에서|에게|에|으로|로|와|과|며|고|서|의) /, ''); if (w === '누군' || w === '누' || w === '누구') return '누군가'; if (/^(하나|그중|그중 하나|다른|다른 하나|다른 이|하나는)$/.test(w)) return ctx.mention || '누군가'; if (w === '자') return '그자'; if (/^(그쪽|그이|그분|그 사람)$/.test(w)) return spkHe(ctx, false); if (/^(사람|한 사람)$/.test(w)) return '누군가'; if (/^(내|나|저|제)$/.test(w)) return '나'; if (/^(그|그들)$/.test(w)) return spkHe(ctx, false); if (w === '그녀') return spkHe(ctx, true); return w; }
+function spkResolve(w, ctx) { w = String(w).replace(/ (하나|둘|셋|한 명|한 분)$/, '').replace(/^(한|어떤|웬|저|이|그) (?=[가-힣])/, '').replace(/^[가-힣]+(에서|에게|에|으로|로|와|과|며|고|서|의) /, ''); if (w === '누군' || w === '누' || w === '누구') return '누군가'; if (/^(하나|그중|그중 하나|다른|다른 하나|다른 이|하나는)$/.test(w)) return ctx.mention || '누군가'; if (w === '자') return '그자'; if (/^(그쪽|그이|그분|그 사람)$/.test(w)) return spkHe(ctx, false); if (/^(사람|한 사람)$/.test(w)) return '누군가'; if (/^(내|나|저|제)$/.test(w)) return '나'; if (w === '그') return spkHe(ctx, false); if (w === '그들') return spkHe(ctx, false, true); if (w === '그녀') return spkHe(ctx, true); return w; }
 // 문장의 주어: 첫 주어를 잡되, 「~하자·~는데·~고」로 절이 넘어가면 뒤 절의 주어로 바꾼다(「내가 고개를 들자 노인이 웃었다」→ 노인)
 function spkWho(w, ctx) {
   const m = w.replace(/[,.!?…]+$/, '').match(/^([가-힣]+?)(이|가|은|는|께서|도)$/) || (/^(내가|나는|나도|제가|저는)$/.test(w) ? [w, w.slice(0, 1)] : null);
@@ -998,7 +1054,9 @@ function spkWho(w, ctx) {
 const SPK_SAYV = /(말했다|물었다|웃었다|외쳤다|속삭였다|소리쳤다|중얼거렸다|혀를 찼다|불렀다|투덜댔다|투덜거렸다|울먹였다|수군거렸다|수군댔다|비웃었다|대답했다|답했다|되물었다|졸랐다|한숨을 쉬었다|고개를 저었다|입을 열었다|말을 이었다|덧붙였다|일렀다|타일렀다|소리를 질렀다|웃음을 터뜨렸다|울음을 터뜨렸다|코웃음을 쳤다|빈정거렸다|으르렁거렸다|호통쳤다|다그쳤다|재촉했다|우겼다|빌었다|애원했다)\.$/;
 // 몸짓(「침을 뱉었다」「어깨를 으쓱했다」)의 주어는 사람이다
 const SPK_BODY = /(?:^|\s)(?:(?:고개|어깨|손|눈|눈살|입|입술|침|코|혀|무릎|손뼉|눈썹|턱|이마|가슴|주먹|이|목청|머리)(?:을|를)|한숨을|콧방귀를) [가-힣 ]{0,12}(었다|았다|였다|했다|쳤다|뀌었다)\.$/;
+const SPK_GSTOP = /^(소리|목소리|말|그것|이것|저것|무엇|누구|아무|모두|다들|하나|둘|셋|몇|눈|손|입|얼굴|발|몸|마음|목|귀|코|피|칼|검|문|해|달|바람|비|불|물|땅|하늘|길|배|말|술|등|종이|편지|글|기운|숨|가슴|머리|고개|어깨|팔|다리|이|눈물|웃음|침묵|분위기|소문|기척|그림자|안개|연기|빛|냄새|같|함께|그중|하나|다른|모두들|사람들|누구|아무도|그쪽|여기|거기|저기|오늘|어제|내일|이제|그때|처음|마침)$/;
 function spkSubject(sent, ctx) {
+  sent = String(sent).replace(/([가-힣])\([^()]{1,12}\)(?=[가-힣])/g, '$1'); // 2026-12-08 「곽평(옆집 아이)이 손짓했다」: 이름 뒤 괄호 풀이 때문에 주어를 놓쳐 앞 문장의 「어른들」이 화자가 되었다
   let who, open = true, prev = '';
   for (const w of sent.split(/\s+/).slice(0, 16)) {
     let r = spkWho(w, ctx);
@@ -1013,7 +1071,8 @@ function spkSubject(sent, ctx) {
     if (r !== undefined && open) { who = r; open = false; }
     if ((/(자|고|는데|은데|니|며|면서|어서|아서|때|지만|더니|다가)[,]?$/.test(w) || /^(순간|찰나|참에|무렵|즈음|사이|뒤|후|때에|순간에|틈에)[,]?$/.test(w)) && r === undefined) open = true;
   }
-  if (!who && (SPK_SAYV.test(sent) || SPK_BODY.test(sent))) { let g = sent.split(/\s+/).slice(0, 3).map(w => w.match(/^([가-힣]{2,5})(이|가|께서)$/)).find(Boolean); if (!g) { const c = sent.match(/([가-힣]{2,4}) (?:하나|한 명|한 분|한 사람)(?:이|가) /); if (c) g = [c[0], c[1]]; } if (g && !/^(소리|목소리|말|그것|이것|저것|무엇|누구|아무|모두|다들|하나|둘|셋|몇|눈|손|입|얼굴|발|몸|마음|목|귀|코|피|칼|검|문|해|달|바람|비|불|물|땅|하늘|길|배|말|술|등|종이|편지|글|기운|숨|가슴|머리|고개|어깨|팔|다리|이|눈물|웃음|침묵|분위기|소문|기척|그림자|안개|연기|빛|냄새|같|함께|그중|하나|다른|모두들|사람들|누구|아무도|그쪽|여기|거기|저기|오늘|어제|내일|이제|그때|처음|마침)$/.test(g[1])) who = g[1]; }
+  if (!who && (SPK_SAYV.test(sent) || SPK_BODY.test(sent))) { const ws = sent.split(/\s+/), ok = x => x && !SPK_GSTOP.test(x[1]) && !/(다|었|았|였|했|찾아|아가|어가)$/.test(x[1]) && !/^(칼끝|칼날|칼등|창끝|검끝|화살|벽돌|돌멩이|발끝|손끝|주먹|피|불길|파도)$/.test(x[1]); let g = ws.slice(0, 3).map(w => w.match(/^([가-힣]{2,5})(이|가|께서)$/)).find(ok); if (!g) { const c = sent.match(/([가-힣]{2,4}) (?:하나|한 명|한 분|한 사람)(?:이|가) /); const n = c && c[1].replace(/의$/, ''); if (n && n.length >= 2 && (spkIsRole(n, ctx) || (SPK_SAYV.test(sent) && !/(나자|하자|되자|오자|가자|서자|들자|지자|리자|치자|르자|고|며|면|니|서)$/.test(n)))) g = [c[0], n]; } // 「삼류로 보이는 정파 첩자가 지나가며 말했다.」: 말하는 꼬리 바로 앞 절의 주어(꾸밈말이 길어 앞 세 낱말 밖에 있다)
+    if (!g && SPK_SAYV.test(sent)) { const k = ws.findIndex(w => /(며|면서|고|서)$/.test(w)); const lim = k > 0 ? k : ws.length - 1; for (let q = Math.min(lim, 10) - 1; q >= 3 && !g; q--) { const mm = ws[q].match(/^([가-힣]{2,5})(이|가|께서)$/); if (ok(mm)) g = mm; } } if (ok(g)) who = g[1]; }
   return who || null;
 }
 function dlg(html, ctx) {
@@ -1035,14 +1094,19 @@ function dlg(html, ctx) {
           if (tm && !/^[가-힣]+(이|가|은|는) /.test(tm[1])) { const w = spkResolve(tm[1], ctx); if (w) { held = x; ctx.tag = w; ctx.subj = null; ctx.sm = null; continue; } }
           ctx.tag = null; ctx.afterQ = false; ctx.mNow = undefined; { const pm = x.trim().match(/^(?:[가-힣]+ )?([가-힣]{2,6}?)(?:였다|이었다|이다)\.$/); if (pm && spkIsRole(pm[1], ctx)) { spkNote(ctx, pm[1]); ctx.mention = pm[1]; } } // 「집법사였다.」: 나타난 사람을 기억해 다음 「그가」로 잇는다
           let sb = spkSubject(x.trim(), ctx); if (!sb && SPK_SAYV.test(x.trim()) && !/^[^\s]+(이|가|은|는|께서) /.test(x.trim())) sb = ctx.prevSubj || null; ctx.carry = sb ? null : ctx.subj && ctx.mNow === undefined && !SPK_SAYV.test(x.trim()) ? ctx.subj : null; ctx.subj = sb; ctx.prevSubj = sb; spkNote(ctx, sb); ctx.sm = sb || SPK_SAYV.test(x.trim()) ? null : ctx.mNow !== undefined ? (ctx.mNow && ctx.mNow !== '나' ? ctx.mNow : null) : ctx.sm || null;
+          if (!sb && /^(나를|내게|나에게|내 쪽)/.test(x.trim()) && ctx.lastSpk && !/^(나|누군가|목소리)$/.test(ctx.lastSpk)) ctx.carry = ctx.lastSpk; // 「나를 보더니 허리에 손을 얹었다.」: 주어 없이 나를 향한 몸짓은 방금 말한 그 사람의 것
           out += x;
         }
         if (tk.trim()) prevQ = false;
         return;
       }
       // 바로 앞이 대사였으면(서술 없이 말이 이어지면) 주고받는 말로 본다: 앞앞 사람이 받는다
+      // 긴 대사를 나눈 뒤 장(첫머리 U+2063)은 앞 장과 같은 사람이 이어 말한다
+      if (tk.charAt(1) === '\u2063') { const w = ctx.lastSpk || null; (ctx.seq = ctx.seq || []).push(w); if (held) { if (!w) out += held; held = ''; } out = out.replace(/\s+$/, ''); ctx.tag = null; ctx.subj = null; ctx.sm = null; ctx.carry = null; ctx.afterQ = true; prevQ = true; out += `<span class="dq${w === '나' ? ' me' : ''}"${w ? ` data-spk="${w}"` : ''}>${w ? `<i class="spk">${w}</i>` : ''}<span class="dqt">${tk.replace('\u2063', '')}</span></span>`; return; }
       const consec = prevQ || ctx.afterQ;
       // 서술 없이 말이 이어지면 주고받는 말이다: 앞앞 사람이 받고, 처음 주고받는 자리면 나와 그 사람이 주고받는다
+      // 2026-12-08 사용자: 이름표·색 막대 대화창이 쓰레기 같다 → 소설처럼. 앞 서술(꼬리표·주어)로 누가 말하는지 드러나면 이름을 따로 달지 않고, 짐작해 붙인 화자만 작게(cue)
+      const named = !!(ctx.tag || (!consec && ctx.subj));
       let who = ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
       // 글이 대사로 바로 시작하면(「"긴말 필요 없다."」) 이 일의 상대가 먼저 입을 연 것이다
       // 「곽위와 마주 섰다.」처럼 주어 없이 한 사람만 마주한 장면 뒤의 말은 그 사람 말이다
@@ -1051,13 +1115,13 @@ function dlg(html, ctx) {
       if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
       if (who && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
       (ctx.seq = ctx.seq || []).push(who);
-      if (held) { if (!who) out += held; held = ''; }
+      if (held) { out += held; held = ''; } // 「노인이 말했다.」 같은 꼬리표도 글로 남긴다(소설체)
       out = out.replace(/\s+$/, '');
       ctx.tag = null; ctx.subj = null; ctx.sm = null; ctx.carry = null; ctx.afterQ = true;
       spkNote(ctx, who);
       if (who && who !== ctx.lastSpk) { ctx.other = ctx.lastSpk || null; ctx.lastSpk = who; }
       const me = who === '나';
-      out += `<span class="dq${me ? ' me' : ''}${!who && consec ? ' cont' : ''}"${who ? ` data-spk="${who}"` : ''}>${who ? `<i class="spk">${who}</i>` : ''}<span class="dqt">${tk}</span></span>`;
+      out += `<span class="dq${me ? ' me' : ''}${!who && consec ? ' cont' : ''}${who && !named ? ' cue' : ''}"${who ? ` data-spk="${who}"` : ''}>${who ? `<i class="spk">${who}</i>` : ''}<span class="dqt">${tk}</span></span>`;
       prevQ = true;
     });
     if (ctx.cnt && toks.some(t => t.trim())) ctx.cnt.n++;
@@ -1088,14 +1152,17 @@ const Game = {
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
     const P = this.P = L.create(settings); P.auto = this.auto; P.quietSkip = !!rec.quietSkip;
     const gen = L.run(P), run = this.run = (this.run || 0) + 1;
-    let r = gen.next(), ticks = 0;
+    let r = gen.next(), ticks = 0, carry = null;
     hooks.onTick && hooks.onTick('start');
     while (!r.done) {
       if (this.run !== run) return; // 새 생이 시작되면 이전 진행은 멈춘다
       let ans;
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
-        const q = r.value, snap = L.snapshot(P), from = allLines(P).length;
+        const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = allLines(P).length;
+        // 2026-12-08 같은 일(같은 사건·같은 상대)의 다음 갈림길이 곧바로 이어지면, 그 사이에 생긴 일을 따로 창으로 띄우지 않고 다음 갈림길 첫 장 머리(q.lead)에 붙인다.
+        // 바뀐 것(deltas)은 첫 갈림길의 스냅샷부터 세어 마지막 결과에 한꺼번에 적는다
+        if (carry) { if (carry.lines.length) q.lead = { pick: carry.pick, lines: carry.lines }; carry = null; }
         const face = npcFace(q.who || q.npc, P);
         // 점검용 빨리 감기: 목표 나이(필요하면 얼굴 있는 갈림길)까지는 아무거나 고른다
         const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face));
@@ -1110,10 +1177,13 @@ const Game = {
         // 아무것도 바뀌지 않았어도 사건이 끝났으면 끝맺는 한 줄을 띄운다. 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
-          const lines = allLines(P).slice(from).filter(l => l.cls !== 'pick' && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim());
+          const qHead = sameHead(q.text);
+          const lines = allLines(P).slice(from).filter(l => l.cls !== 'pick' && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (q.notice || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다
+          { const keep = lines.filter(l => !['world', 'opts', 'intro', 'pick'].includes(l.cls) && !/^(고를 수 있던 길|상대: )/.test(plain(l.t)));
+            if (!this.auto && nextAsk && sameThread(q, r.value) && !/["“]/.test(plain(keep.map(l => l.t).join(' '))) && plain(keep.map(l => l.t).join(' ')).length <= 160) { carry = { snap, pick, lines: keep }; continue; } } // 대사가 섞인 결과는 대사창 그대로 보인다
           if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines, deltas, notes, face, month: q.month, cont: nextAsk });
           else if (hooks.onAutoResult) hooks.onAutoResult({ title: q.ask, pick, lines, deltas, face });
           if (this.run !== run) return;

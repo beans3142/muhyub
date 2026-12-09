@@ -1,156 +1,159 @@
 # 28단계 — 주변 인물의 흐름: 처지에 따라 멀어지고, 함께 나서고, 이름으로 묶인다
 
-Agent-facing. This doc covers the design (sources first), then the build notes and measurements (§6–§7).
+agent용 문서. 앞쪽은 설계(자료 먼저), 뒤쪽(6~8장)은 만든 기록과 측정이다. 2026-12-06에 영어로 적혀 있던 것을 한국어로 옮기고 코드와 대조해 고쳤다. 짝 코드: `engine/circle.js`(`LIFE.CIRCLE`), 검사 `node tools/check_circle.js`.
 
-## 0. User request (2026-12-04)
+## 0. 사용자 요구 (2026-12-04)
 
-The cast around the player should change with the player's position.
-- Joining a sect can cut off news from the parents. 입산(본산)제자 and 속가제자 differ, and each sect differs.
-- People should naturally travel together.
-- Sect peers can be called by a group name such as "○○오검".
-- Titles such as 대제자 should appear.
-- Learn the genre's clichés first.
+주변 사람들이 내 처지에 따라 바뀌어야 한다.
+- 문파에 들면 부모 소식이 끊길 수 있다. 입산(본산)제자와 속가제자가 다르고, 문파마다 다르다.
+- 사람들이 자연스럽게 함께 길을 나선다.
+- 같은 문파 동기를 「○○오검」 같은 무리 이름으로 부를 수 있다.
+- 대제자 같은 칭호가 나온다.
+- 장르의 클리셰부터 익힌다.
 
-## 1. What the sources say (2+ works / genre-wide entries only)
+## 1. 자료가 말하는 것 (두 작품 이상, 또는 장르 공통 항목만)
 
-Sources: `sources/namu/` (local, gitignored).
+자료: `sources/namu/`(로컬, git에서 뺌).
 
-- **본산제자 vs 속가제자** (나무위키 '문파', '사형제 명칭', '구파일방'):
-  - 본산제자 train and live at the mountain all their lives; they are the sect's core.
-  - 속가제자 live outside the mountain, pay donations, may only lend their name, and are freer from rules such as marriage bans.
-  - Strongly religious sects (소림, 아미) require 출가 for full training. That is why 속가 exists there.
-  - Described as a genre cliché across many works, not one title.
-- **대제자 / 장문제자** ('사형제 명칭'): the disciple chosen to lead the sect later, picked on both skill and 인망. 직전제자 is separate (a teacher's personal heir). Existing code already keeps generation separate from status (`DISC_LV`, memory `muhyub-generation-titles`).
-- **Group names** for one generation's standouts:
-  - 종남칠걸 (군림천하).
-  - The 화산 group of five swords (화산귀환).
-  - The genre-wide `O룡O봉` naming for 후기지수 ('용봉지회', with 신룡 / 검룡 / 독봉-style personal names).
-  - The pattern is "sect short name + number + 검 / 걸 / 협 / 룡 / 봉". No single work's actual name is copied; names are generated from the faction's own short name.
-- **후기지수:** the generic term for rising young martial artists ('무협물_용어', '용봉지회').
-- **하산 / 강호행 with sect brothers** (화산귀환 episodes, 군림천하 일대제자 arcs, genre-wide): the sect sends a few disciples down together. Companions form from shared orders, not random strangers.
-- **의형제** ('의형제'): formed by shared belief and deep closeness, sometimes with a ritual. Already in the game (`bondev`, `ties`).
-- **Leaving home cuts ties gradually.** The child who enters a mountain sect hears from home only by letter or at festivals. Coming home years later shows how much changed. This homecoming structure appears in 화산귀환 and many 재건물 / 입문물.
+- **본산제자와 속가제자**(나무위키 「문파」, 「사형제 명칭」, 「구파일방」):
+  - 본산제자는 평생 산문에서 수련하고 산다. 문파의 중심이다.
+  - 속가제자는 산 밖에서 살며 시주를 내고, 이름만 걸기도 하며, 혼인 금지 같은 계율에서 자유롭다.
+  - 종교색이 짙은 문파(소림, 아미)는 온전한 수련에 출가를 요구한다. 그래서 속가가 생겼다.
+  - 한 작품이 아니라 여러 작품에 걸친 장르 클리셰로 설명된다.
+- **대제자·장문제자**(「사형제 명칭」): 나중에 문파를 이끌 제자로, 실력과 인망을 함께 보고 뽑는다. 직전제자(스승 개인의 후계)와는 따로다. 기존 코드도 항렬과 신분을 따로 둔다(`DISC_LV`).
+- **한 세대 뛰어난 이들의 무리 이름**:
+  - 종남칠걸(군림천하).
+  - 화산의 다섯 검(화산귀환).
+  - 장르 공통의 후기지수 이름 `O룡O봉`(「용봉지회」, 신룡·검룡·독봉 같은 개인 이름).
+  - 꼴은 「문파 줄임말 + 수 + 검·걸·협·룡·봉」이다. 한 작품의 실제 이름은 베끼지 않고, 세력의 줄임말로 짓는다.
+- **후기지수**: 떠오르는 젊은 무인을 두루 이르는 말(「무협물 용어」, 「용봉지회」).
+- **사형제와 함께 하산·강호행**(화산귀환, 군림천하 일대제자 이야기, 장르 공통): 사문이 제자 몇을 함께 내려보낸다. 동행은 아무나가 아니라 같은 명령에서 생긴다.
+- **의형제**(「의형제」): 같은 뜻과 깊은 정으로 맺고, 의식을 치르기도 한다. 게임에 이미 있다(`bondev`, `ties`).
+- **집을 떠나면 연이 서서히 끊긴다.** 산문에 든 아이는 집 소식을 서신이나 명절에만 듣는다. 몇 해 뒤 돌아오면 얼마나 바뀌었는지 보인다. 화산귀환과 여러 재건물·입문물에 나오는 귀향 구조다.
 
-Rejected as single-work only: specific sect revival plots, specific named groups.
+한 작품에만 있는 것(특정 문파 재건 줄거리, 특정 무리 이름)은 쓰지 않았다.
 
-## 2. Contact model (`n.contact`)
+## 2. 연락 상태 (`n.contact`)
 
-Each living bond gets one contact state per year:
+살아 있는 인연마다 해마다 연락 상태 하나를 정한다.
 
-| State | Meaning | Effect |
+| 상태 | 뜻 | 효과 |
 |---|---|---|
-| `near` | lives where I live, or travels with me | normal |
-| `visit` | different place, but we meet now and then | normal |
-| `letter` | letters only | bond −0.5/yr above 40; their life changes arrive by letter about half the time |
-| `lost` | no news | bond −2/yr (family floor 25, others 0); their changes pile up unseen |
+| `near` | 같은 곳에 살거나 함께 다닌다 | 보통 |
+| `visit` | 사는 곳은 다르지만 가끔 만난다 | 보통 |
+| `letter` | 서신만 오간다 | 호감 40 위에서는 해마다 −0.5. 그 사람의 삶의 변화는 절반쯤 서신으로 전해진다 |
+| `lost` | 소식이 끊겼다 | 호감 해마다 −2(가족은 25까지, 다른 사람은 0까지). 변화는 보이지 않게 쌓인다 |
 
-What decides it:
+정하는 규칙(`stateOf`·`famState`, `engine/circle.js:44-60`):
 
-- **Same place, or travelling with me:** `near`.
-- **Settled at a mountain sect** (`settledIn`), by the sect's form and rules:
-  - 불 (출가): family `lost`. Leaving the secular world is the point.
-  - great: family `letter`. A festival leave is allowed about once in 3 years.
-  - mid: family `letter`. Festival leave most years.
-  - evil / demon: family `lost`. Joining a cult cuts the old life.
-  - bandit: `letter`, rarely sent ("산채에 들었다는 말을 집에 못 했다").
-  - beggar / escort / info / guard / shadow / league: `letter`.
-  - Clan members: their family is the clan, so `near`.
-- **속가제자 / 객경 / 고용:** live outside, so family keeps its old state.
-- **Roaming** (`roamUntil`): family `letter` if bond ≥ 40, otherwise `lost`.
-- **In closed-door training** (`P.closed`): everyone `lost` for that time.
-- **Friends and others away from me:** `letter` if bond ≥ 40, otherwise `lost`.
+- **같은 곳이거나 나와 함께 다님(`P.comp`)**: `near`. 산문에 매인 동안 같은 문파의 사형제·스승·제자도 `near`.
+- **산문에 매임**(`settledIn`), 사문의 꼴에 따라 가족은:
+  - 불가(출가), 마교(`demon`), 사파(`evil`), 살수 조직(`shadow`): `lost`. 바뀜: 설계는 살수를 `letter`로 두었으나 코드는 끊긴다(HANDOFF 28단계 기록과 같다).
+  - 그 밖의 꼴(대문파·중소 문파·산채·개방·표국·정보·호위·맹): `letter`.
+  - 바뀜: 설계의 「세가 사람의 가족은 세가이니 `near`」는 따로 갈래가 없다. 같은 고을에 살 때만 `near`다.
+- **속가제자·객경·고용**: 산 밖에 살아 매인 몸이 아니므로 아래 「그 밖」 규칙을 따른다.
+- **떠돎**(`roamUntil`): 가족은 호감 40 이상이면 `letter`, 아니면 `lost`.
+- **그 밖(매이지 않음)**: 가족은 호감 30 이상이면 `visit`, 아니면 `letter`.
+- **폐관 중**(`P.closed`): 1월 훅이 돌지 않아 그해는 바뀌지 않는다(7장).
+- **나와 떨어진 벗과 그 밖의 사람**: 호감 40 이상이면 `letter`, 아니면 `lost`.
 
-When the family's state changes, one grouped line is printed for that year, for example "산문에 든 뒤로 집과는 서신만 오간다" or "출가한 몸이라 집 소식이 끊겼다".
+가족의 상태가 바뀌면 그해 한 줄로 묶어 적는다. 예: 「산문에 든 뒤로 집과는 서신만 오간다」, 「출가한 몸이라 집 소식이 끊겼다」.
 
-## 3. Life goes on offscreen (`n.away`)
+## 3. 보이지 않는 곳에서도 삶은 흐른다 (`n.away`)
 
-Bonds that are not `near` keep living. Each year:
+`near`가 아닌 인연도 산다. 해마다:
 
-| Who | Chance | Change |
+| 누구 | 확률 | 변화 |
 |---|---|---|
-| Sibling, 18–28, unmarried | 15% | marries |
-| Sibling, 20+ | 5% | moves to another town (home changes) |
-| Parent, 60+ | once | grows old (back bent, hair white) |
-| Friend | 8% | moves away |
-| Friend | 10% | marries |
+| 형제, 18~28세, 미혼 | 15% | 혼인한다 |
+| 형제, 20세 이상 | 5% | 다른 고을로 옮긴다(사는 곳이 바뀜) |
+| 부모, 60세 이상 | 한 번(해마다 30%) | 늙는다(허리가 굽고 머리가 셈) |
+| 벗 | 8% | 멀리 옮긴다 |
+| 벗, 18~35세 | 10% | 혼인한다 |
 
-- `letter`: half of these arrive at once as a short news line.
-- `lost`: they pile up in `n.away` and are told all together at the next reunion.
+- `letter`: 이 가운데 절반은 바로 짧은 소식 줄로 온다.
+- `lost`: `n.away`에 쌓였다가 다음에 다시 만날 때 한꺼번에 듣는다.
 
-## 4. Reunions
+## 4. 다시 만남
 
-- **귀향** (homecoming): the player is in the family's town, has been away 3+ years, and changes are pending.
-  - One ask lists what changed.
-  - Options: stay a few days (family bond +8), one night (+3), or turn back at the gate (−5; only when estranged).
-- **명절 말미** (festival leave), for 본산제자 whose sect allows it:
-  - Go home: news is told, family bond +6, standing −1.
-  - Stay and train: standing +2, family bond −2.
-- **옛 동무를 다시 만나다:** a lost friend from childhood, 6+ years apart. Either they live where the player now is, or a small yearly chance. Their offscreen changes are told, the bond reconnects, bond +5.
+- **귀향**: 내가 가족이 사는 고을에 있고, 세 해 넘게 떨어져 있었고, 쌓인 변화가 있을 때.
+  - 물음 하나에 바뀐 것을 늘어놓는다.
+  - 선택: 며칠 묵는다(가족 호감 +8), 하룻밤만(+3), 문 앞에서 돌아선다(−5, 사이가 틀어졌을 때만).
+- **명절 말미**: 사문이 허락하는 본산제자에게.
+  - 집에 간다: 소식을 듣고 가족 호감 +6, 사문 공 −1.
+  - 남아서 수련한다: 사문 공 +2, 가족 호감 −2.
+- **옛 동무를 다시 만나다**: 소식이 끊긴 어릴 적 벗과 여섯 해 넘게 떨어진 뒤. 그 벗이 내가 사는 곳에 있거나, 해마다 작은 확률로. 쌓인 변화를 듣고 연이 다시 이어지며 호감 +5.
 
-## 5. Companions, 대제자, group names
+## 5. 동행, 대제자, 무리 이름
 
-### 5.1 Natural companions
+### 5-1. 자연스러운 동행
 
-- When a sect sends the player out ("사문의 심부름" or "사문의 명으로 강호에"), a same-generation peer, or a member of the player's group, goes along.
-- They become the existing companion (`P.comp`, `depth.js` / `bondev.js` systems) without an ask. A line says who came.
-- When the roam ends, the companion returns to the mountain.
+- 사문이 나를 내보낼 때(「사문의 심부름」, 「사문의 명으로 강호에」) 같은 항렬의 동문이나 내 무리 사람이 함께 간다(`CIRCLE.sendOff`, `engine/life.js` 사문 심부름 선택지).
+- 묻지 않고 기존 동행(`P.comp`, `depth.js`·`bondev.js`)이 된다. 누가 왔는지 한 줄 적는다.
+- 떠돎이 끝나면 동행은 산문으로 돌아간다.
 
-### 5.2 대제자
+### 5-2. 대제자
 
-- Conditions: settled 본산제자 of a `sect`-ladder faction, age 18–35, rank ≥ 2, not yet decided this life. 10% per year.
-- Rival: the strongest same-faction peer within 8 years of age and at most one realm above the player; otherwise a new senior is introduced.
-- Options:
-  - Ask to settle it by a sparring match (`fightAsk` spar). A win makes the player 대제자.
-  - Leave it to the elders. Score: standing + realm·10 + fame stage·5, against the rival's 25–60 + realm·10.
-  - Yield to the rival: the rival's bond +20, the player's standing +5 (인망).
-- The player as 대제자: `m.disc = '대제자'`, standing +10, a line. Later, yearly 대사형 events:
-  - A junior's offence: cover it or report it.
-  - Teaching the juniors.
-- The rival as 대제자: `n.title` gets the 대제자 title. Later the rival may ask the player for help.
+- 조건: `sect` 사다리 세력에 매인 본산제자, 18~35세, 직위 2 이상, 이 생에서 아직 정해지지 않음. 해마다 10%.
+- 맞수: 나이 차 8년 안, 경지가 나보다 한 단계 위까지인 같은 문파 동문 가운데 가장 강한 사람. 없으면 새 사형을 소개한다.
+- 선택:
+  - 비무로 가리자고 청한다(`fightAsk` 비무). 이기면 내가 대제자.
+  - 장로들에게 맡긴다. 점수: 사문 공 + 경지×10 + 명성 단계×5, 맞수는 25~60 + 경지×10.
+  - 맞수에게 양보한다: 맞수 호감 +20, 내 사문 공 +5(인망).
+- 내가 대제자: `m.disc = '대제자'`, 사문 공 +10, 한 줄. 그 뒤 해마다 대사형 사건:
+  - 사제의 잘못: 덮어 준다 / 알린다.
+  - 사제들을 가르친다.
+- 맞수가 대제자: `n.title`에 대제자가 붙는다. 뒤에 맞수가 나에게 도움을 청할 수 있다.
 
-### 5.3 Group name ("○○N검")
+### 5-3. 무리 이름 (「○○N검」)
 
-- Conditions: member of a sect or clan, age 16–30, realm ≥ 2, at least one same-faction peer. Trigger: a tournament win, fame stage ≥ 1, or 6% per year at realm ≥ 3. Once per life.
-- Members: the player plus the top peers. If short, peers are added and introduced as 동문, up to a group of 3. Size N is 3, 4, 5 or 7, at most the available count.
-- Name: faction short name (drop 파 / 문 / 세가 / 궁 / 곡 / 방) + number word (삼 / 사 / 오 / 칠) + word:
-  - 정파 sword sect: 검.
-  - Other 정파: 걸 or 협.
-  - An all-female group: 봉.
+- 조건: 문파·세가 소속(고용 제외), 16~30세, 경지 2 이상, 같은 세력 동문 한 명 이상. 계기: 용봉지회 입상·우승이나 명성 1단계 이상이면 25%, 또는 경지 3 이상이면 해마다 6%. 한 생에 한 번(`groupYear`, `engine/circle.js:300` 근처). 바뀜: 설계는 계기만 맞으면 바로였으나 코드는 25% 관문이 있다.
+- 사람: 나와 앞선 동문들. 모자라면 동문을 더해 「동문」으로 소개하고 셋까지 채운다. 수 N은 3·4·5·7 가운데 있는 사람 수까지.
+- 이름: 세력 줄임말(파·문·세가·궁·곡·방을 뗌) + 수(삼·사·오·칠) + 낱말:
+  - 정파 검 문파: 검.
+  - 그 밖의 정파: 걸 또는 협.
+  - 모두 여자면: 봉.
   - 사파: 귀.
   - 마교: 마.
-- Stored in `P.flags.group = { n, ids, y }`. Each member's `title` is prefixed. Fame +8; bonds among members +10.
-- Follow-ups:
-  - A member dies: "N검이 N−1검이 되었다".
-  - One meeting with another sect's group: a spar by group leaders, for fame.
-  - Group members are first in line as companions.
+- `P.flags.group = { n, ids, y }`에 남는다. 무리 사람마다 `title` 앞에 붙는다. 명성 +8, 무리끼리 호감 +10.
+- 뒤에 오는 일:
+  - 한 사람이 죽으면: 「N검이 N−1검이 되었다」.
+  - 다른 문파의 무리와 한 번 마주침: 무리의 우두머리끼리 비무, 명성이 걸린다.
+  - 무리 사람이 동행 후보 맨 앞에 선다.
 
-## 6. Build notes
+## 6. 만든 것
 
-- Code: `engine/circle.js` (`LIFE.CIRCLE`), loaded after `engine/marry.js`.
-  - January hook `CIRCLE.year` runs after `HOUSE.year`.
-  - The sect send-off options in life.js call `CIRCLE.sendOff(P, kind)`.
-- UI:
-  - 인연 card shows the contact state and years since last seen.
-  - 세력 tab shows the group name, members and 대제자.
-- Test: `node tools/check_circle.js`.
+- 코드: `engine/circle.js`(`LIFE.CIRCLE`), `index.html`에서 `engine/marry.js` 다음에 로드.
+  - 1월 훅 `CIRCLE.year`는 `HOUSE.year` 다음에 돈다.
+  - `engine/life.js`의 사문 내보내기 선택지가 `CIRCLE.sendOff(P, kind)`를 부른다.
+- 화면:
+  - 인연 카드에 연락 상태와 못 본 햇수를 보인다.
+  - 세력 탭에 무리 이름, 무리 사람, 대제자를 보인다(「동문 사이의 이름」).
+- 검사: `node tools/check_circle.js`.
 
-## 7. Build changes from the design
+## 7. 설계와 달라진 것
 
-- 명절 말미 needs a living parent outside the mountain. Gap: great 3 years, mid 2 years; 30% chance once the gap has passed. The first version (yearly 50%) fired 662 times in 240 lives.
-- 옛 동무 happens once per friend (`n.reunited`). The random chance is 2% per year, plus whenever the friend lives where the player is.
-- In closed-door training (`P.closed`) the January hook does not run, so nothing changes that year. The next year recomputes contact, and years-since-seen keep counting.
-- A sick parent's news (`marry.js` 앓는 부모) does not arrive while the parent's contact is `lost`.
-- Long faction names are cut to their first two characters for the group name (검객문하 → 검객).
-- A group shrinks by one number word when a member dies (삼검 → 쌍검). Below two, the name is dropped and `P.flags.group.gone` keeps the old name.
-- `engine/marry.js` `npc()` now clamps realm to ≥ 0. A band below the player produced realm −1, which showed "undefined" on the 인연 card.
-- Not built: the companion "met three times on the road" rule.
+- 명절 말미는 산 밖에 살아 있는 부모가 있어야 한다. 간격: 대문파 3년, 중소 문파 2년. 간격이 지나면 30%. 처음 판(해마다 50%)은 240생에서 662번 떴다.
+- 옛 동무는 벗마다 한 번(`n.reunited`). 해마다 2%, 그리고 그 벗이 내가 있는 곳에 살 때.
+- 폐관 중(`P.closed`)에는 1월 훅이 돌지 않아 그해 아무것도 바뀌지 않는다. 이듬해 연락을 다시 계산하고, 못 본 햇수는 계속 센다.
+- 앓는 부모 소식(`engine/marry.js` 앓는 부모)은 그 부모가 `lost`인 동안 오지 않는다.
+- 긴 세력 이름은 무리 이름에서 앞 두 글자만 쓴다(검객문하 → 검객).
+- 무리 사람이 죽으면 수 낱말이 하나 줄어든다(삼검 → 쌍검). 둘 아래면 이름을 떼고 `P.flags.group.gone`에 옛 이름을 남긴다.
+- `engine/marry.js`의 `npc()`가 경지를 0 이상으로 자른다. 내 아래 띠에서 경지 −1이 나와 인연 카드에 「undefined」가 보이던 것을 막았다.
+- 살수 조직(`shadow`)은 가족 연락이 끊긴다(2장).
 
-## 8. Measurements (`node tools/check_circle.js`, 240 auto lives, seeds 1000–1239)
+## 8. 측정 (`node tools/check_circle.js`, 자동 240생, seed 1000~1239)
 
-- Branch runs: 27, failures 0. Errors 0, bad text 0.
-- Family contact at death: letter 495, near 203, lost 117, visit 108.
-- Events: 명절 말미 243, 귀향 5, 옛 동무 49, 동문 동행 58.
-- 대제자 decided in 45 lives (player 10, rival 35).
-- Group names in 45 lives, for example 신의삼검, 무이삼검, 오독사귀, 숭산사검, 모산사검, 검각쌍검.
-- Regressions: check_house, check_startup, check_family_economy, check_fit_events, check_coherence, check_story and check_flow pass. check_coherence "dead person shown alive" lines: 18 with circle.js, 26 without, so no regression.
-- `check_house.js` now strips NPC names before the raw-josa test. Names ending in 이 (초아이가, 조서이가) were false positives.
+- 갈래 실행 27번, 실패 0. 오류 0, 깨진 글 0.
+- 죽을 때 가족 연락: letter 495, near 203, lost 117, visit 108.
+- 사건: 명절 말미 243, 귀향 5, 옛 동무 49, 동문 동행 58.
+- 대제자가 정해진 생 45(나 10, 맞수 35).
+- 무리 이름이 생긴 생 45. 예: 신의삼검, 무이삼검, 오독사귀, 숭산사검, 모산사검, 검각쌍검.
+- 회귀: check_house, check_startup, check_family_economy, check_fit_events, check_coherence, check_story, check_flow 통과. check_coherence의 「죽은 사람이 살아 있게 보임」 줄은 circle.js가 있을 때 18, 없을 때 26이라 나빠지지 않았다.
+- `check_house.js`가 날조사 검사 전에 NPC 이름을 걷어 낸다. 이로 끝나는 이름(초아이가, 조서이가)이 잘못 걸리던 것이다.
+
+## 아직 안 된 것
+
+- 길에서 세 번 만난 사람이 동행이 되는 규칙.
+- 귀향이 240생에 5번으로 드물다. 조건(세 해 넘게 떨어짐 + 가족 고을에 있음 + 쌓인 변화)이 함께 맞기 어렵다.
+- 세가 소속의 가족을 세가 안 사람으로 보는 갈래(2장 「바뀜」).

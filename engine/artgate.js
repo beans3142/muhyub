@@ -96,7 +96,7 @@ AG.year = function (P, cnt, focus) {
     if ((a.wk || 0) < st.n.wk && (main || foc)) {
       const o = (P.apt.오성 ?? 50), gi = gates(a.def).gi;
       const trig = cnt.폐관 ? '폐관' : P.trigger > 0 ? '생사' : teacher && P.R() < 0.4 ? '스승' : (a.prof || 0) >= st.n.prof * 1.5 ? '반복' : null;
-      const p = (trig === '폐관' ? 0.2 : trig === '생사' ? 0.16 : trig === '스승' ? 0.12 : trig === '반복' ? 0.06 : 0.015) * (0.5 + o / 100) * i.mulOf(P, 'enlight') * (LIFE.BD ? Math.max(0.6, 1 + (LIFE.BD.v(P, '집중력') - 50) / 150) : 1) * Math.pow(0.8, Math.max(0, gi - 2));
+      const p = (trig === '폐관' ? 0.2 : trig === '생사' ? 0.16 : trig === '스승' ? 0.12 : trig === '반복' ? 0.06 : 0.015) * (0.5 + o / 100) * i.mulOf(P, 'enlight') * (LIFE.BS ? Math.max(0.6, 1 + (LIFE.BS.v(P, '집중력') - 50) / 150) : 1) * Math.pow(0.8, Math.max(0, gi - 2));
       if (P.R() < p) AG.giveWk(P, a, trig || '반복', teacher && teacher.name);
     }
     const st2 = state(P, a, b);
@@ -115,7 +115,7 @@ AG.year = function (P, cnt, focus) {
 // 경지의 깨달음이 오면: 벽 앞의 주무공·심법에 무공의 깨달음도 하나
 AG.onEnl = function (P) { const i = I(); for (const a of [i.mainArt(P), i.heartArt(P)]) if (a && blocked(a) && atWall(a, blocked(a))) AG.giveWk(P, a, '깨달음'); };
 // 싸움에서 초식을 펼치면 숙련이 붙는다
-AG.onUse = function (P, a, lethal) { if (!a) return; a.prof = (a.prof || 0) + 0.3 * (LIFE.BD ? Math.max(0.6, 1 + (LIFE.BD.v(P, '모방') - 50) / 150) : 1); if (lethal) a.lethalY = P.year; };
+AG.onUse = function (P, a, lethal) { if (!a) return; a.prof = (a.prof || 0) + 0.3 * (LIFE.BS ? Math.max(0.6, 1 + (LIFE.BS.v(P, '모방') - 50) / 150) : 1); if (lethal) a.lethalY = P.year; };
 
 // 무공 화면
 AG.html = function (P, a) {
