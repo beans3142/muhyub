@@ -1062,6 +1062,27 @@
   "pal": "civ"
  },
  {
+  "id": "C14m_o3",
+  "ko": "녹림 부채주",
+  "age": 40,
+  "sex": "male",
+  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is an ordinary background character, NOT a protagonist and NOT a beauty: an everyday, plain, unglamorous face with the specific irregular features described, normal proportions, no idealized pretty or handsome face, no makeup, no sparkling eyes. Character (a man): a bandit fortress deputy chief, 40: broad, a grinning bearded face, hair in a rough topknot with a red band; a bear-fur mantle over studded leather and a red robe, a big saber on the shoulder."
+ },
+ {
+  "id": "C17_o2",
+  "ko": "암중 당주",
+  "age": 35,
+  "sex": "female",
+  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is a background NPC, not a protagonist, but good-looking: an attractive, pleasant face with balanced features, clear skin and lively eyes, natural and not glamorous, no heavy makeup; a distinct individual with the specific features and body type described, not a generic pretty face. Character (a woman): an underworld hall mistress, 35: tall and slim, a cool handsome face, hair in a high bun with long pins; an indigo robe with a black hooded cape, a black folding fan."
+ },
+ {
+  "id": "C11_o2",
+  "ko": "마교 여호법",
+  "age": 38,
+  "sex": "female",
+  "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is a background NPC, not a protagonist, but good-looking: an attractive, pleasant face with balanced features, clear skin and lively eyes, natural and not glamorous, no heavy makeup; a distinct individual with the specific features and body type described, not a generic pretty face. Character (a woman): a woman protector of the demonic cult, 38: slim, a sly handsome face, long black hair half tied with ornaments; a wine-red and black layered robe, a whip-sword."
+ },
+ {
   "id": "B13_n6",
   "ko": "객잔 주인",
   "age": 64,

@@ -2997,6 +2997,26 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "C14m_o3": {
+  "age": 40,
+  "sex": "m",
+  "cls": "black",
+  "officer": true,
+  "mood": "warm"
+ },
+ "C17_o2": {
+  "age": 35,
+  "sex": "f",
+  "cls": "shadow",
+  "officer": true
+ },
+ "C11_o2": {
+  "age": 38,
+  "sex": "f",
+  "cls": "demon",
+  "officer": true,
+  "mood": "sly"
+ },
  "B13_n6": {
   "age": 64,
   "sex": "m",
