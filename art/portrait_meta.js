@@ -5364,6 +5364,108 @@ window.PORTRAIT_META = {
   "officer": true,
   "mood": "cold"
  },
+ "C10_n11": {
+  "age": 63,
+  "sex": "m",
+  "line": "C10_n11",
+  "cls": "demon"
+ },
+ "C10_n12": {
+  "age": 60,
+  "sex": "m",
+  "line": "C10_n12",
+  "cls": "demon"
+ },
+ "C10_n13": {
+  "age": 67,
+  "sex": "m",
+  "line": "C10_n13",
+  "cls": "demon"
+ },
+ "C10_n14": {
+  "age": 58,
+  "sex": "m",
+  "line": "C10_n14",
+  "cls": "demon"
+ },
+ "C10_n15": {
+  "age": 72,
+  "sex": "m",
+  "line": "C10_n15",
+  "cls": "demon"
+ },
+ "C10_n16": {
+  "age": 56,
+  "sex": "m",
+  "line": "C10_n16",
+  "cls": "demon"
+ },
+ "C10f_n9": {
+  "age": 62,
+  "sex": "f",
+  "line": "C10f_n9",
+  "cls": "demon"
+ },
+ "C10f_n10": {
+  "age": 58,
+  "sex": "f",
+  "line": "C10f_n10",
+  "cls": "demon"
+ },
+ "C10f_n11": {
+  "age": 69,
+  "sex": "f",
+  "line": "C10f_n11",
+  "cls": "demon"
+ },
+ "K_sect_g1m_n2": {
+  "age": 61,
+  "sex": "m",
+  "line": "K_sect_g1m_n2",
+  "cls": "sect"
+ },
+ "K_sect_g1m_n3": {
+  "age": 67,
+  "sex": "m",
+  "line": "K_sect_g1m_n3",
+  "cls": "sect"
+ },
+ "K_sect_g1f_n2": {
+  "age": 61,
+  "sex": "f",
+  "line": "K_sect_g1f_n2",
+  "cls": "sect"
+ },
+ "K_sect_g1f_n3": {
+  "age": 57,
+  "sex": "f",
+  "line": "K_sect_g1f_n3",
+  "cls": "sect"
+ },
+ "K_sect_km_n1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_km_n1",
+  "cls": "sect"
+ },
+ "K_sect_km_n2": {
+  "age": 10,
+  "sex": "m",
+  "line": "K_sect_km_n2",
+  "cls": "sect"
+ },
+ "K_sect_kf_n1": {
+  "age": 11,
+  "sex": "f",
+  "line": "K_sect_kf_n1",
+  "cls": "sect"
+ },
+ "K_sect_kf_n2": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_kf_n2",
+  "cls": "sect"
+ },
  "G01": {
   "age": 50,
   "sex": "f",

@@ -449,7 +449,7 @@ const BOSS_ROLE = /장문|가주|교주|방주|수장|포주|기루 주인|기�
 const ELDER_PIC_ROLE = /장로|원로|태상|노승|은거|노고수|사부/;
 // 간부(우두머리 아래 중간 직위). 간부 그림(meta.officer)은 이 역할에 덤을 받고, 졸개·제자 역할에는 쓰지 않는다(2026-12-09: 당주·호법·두목·천호가 모두 '고수' 그림 한 칸으로 뭉치던 문제)
 const OFFICER_ROLE = /당주|각주|호법|단주|향주|분타주|두목|부채주|천호|백호|당두|표두|대주|조장|총관|습격대장|사자$|밀사|지휘/;
-const LOW_PIC_ROLE = /제자|졸개|조원|교도|입문|견습|말단|심부름|지망생|수하|교두|사범|무사$/; // 교두·사범: 갑옷 장수(C08) 같은 간부 그림이 세가 무사 교두로 나오던 문제(2026-12-09)
+const LOW_PIC_ROLE = /제자|졸개|조원|교도|입문|견습|말단|심부름|지망생|수하|교두|사범|무사$|^(사문의 |같은 항렬 )?(사형|사저|사제|사매|동문|동료)$/; // 사형·사저 같은 동문은 당주 옷(간부 그림)을 입지 않는다(2026-12-09 플레이 QA: 서른 살 사형이 당주 그림) // 교두·사범: 갑옷 장수(C08) 같은 간부 그림이 세가 무사 교두로 나오던 문제(2026-12-09)
 const TEMPER_MOOD = { 다정하다: 'warm', 쾌활하다: 'warm', '의리가 있다': 'warm', 무뚝뚝하다: 'cold', 차갑다: 'cold', '고집이 세다': 'proud', '허영심이 있다': 'proud', 당차다: 'proud', '욕심이 많다': 'sly', 짓궂다: 'sly', '수줍음이 많다': 'shy', '속이 깊다': 'calm' };
 // 부모 성정(G.PARENT_TEMPER)처럼 문장으로 된 성정도 읽는다
 const moodOf = t => !t ? null : TEMPER_MOOD[t] || (/웃음|정이 많|다정|쾌활|나선다/.test(t) ? 'warm' : /말수가 적|무뚝뚝|차갑|화를/.test(t) ? 'cold' : /고집|허영|당차/.test(t) ? 'proud' : /셈이 밝|욕심|짓궂/.test(t) ? 'sly' : /겁이|수줍/.test(t) ? 'shy' : /부지런|신중|깊/.test(t) ? 'calm' : null);
@@ -594,7 +594,9 @@ function npcFace(n, P) {
   const taken = new Set([...memo].filter(([k, v]) => k !== n.name && v.id).map(([, v]) => artFile(v.id)));
   if (!aged && id && !/^[NM]\d|^P_/.test(id) && taken.has(artFile(id))) {
     FIT_AVOID = taken;
-    try { for (let k = 0; k <= 8 && taken.has(artFile(id)); k++) { const alt = npcFaceOnce(k ? Object.assign({}, n, { name: n.name + '#' + k }) : n, P); if (alt && !taken.has(artFile(alt))) id = alt; } } finally { FIT_AVOID = null; }
+    try {
+      for (let k = 0; k <= 8 && taken.has(artFile(id)); k++) { const alt = npcFaceOnce(k ? Object.assign({}, n, { name: n.name + '#' + k }) : n, P); if (alt && !taken.has(artFile(alt))) id = alt; }
+    } finally { FIT_AVOID = null; }
   }
   memo.set(n.name, { id, sex, st, dis, weak: !whole });
   return id;

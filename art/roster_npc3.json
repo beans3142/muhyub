@@ -2672,7 +2672,7 @@
  },
  {
   "id": "C10_n2",
-  "ko": "마교 교도 수련생, 마른 몸",
+  "ko": "마교 교도 수련생, 마른 몸 (Gemini)",
   "age": 19,
   "sex": "male",
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is a background character, NOT a protagonist: a natural, good-looking-to-ordinary face (not ugly, not a caricature, not idealized glamour) with the specific features described, so different characters are easy to tell apart; normal proportions, no makeup. Character (a man): a young cult disciple, 19: skinny and wiry, hollow cheeks, sides of the head shaved with a short tail on top, feverish bloodshot eyes, offering burn scars on both forearms, licking blood from a cut on his thumb. Demonic cult look, clearly menacing and unsettling: fanatical or cruel eyes with dark shadows under them, ritual blood-red tattoos or painted marks on the face or arms, ritual scars, a predatory or zealous expression, NO friendly smile; people fear this person. Black and deep blood-red clothing, dark iron, chains or bone ornaments, a red flame emblem. Black short tunic, red cloth armband, a notched saber."
@@ -2707,7 +2707,7 @@
  },
  {
   "id": "C10f_n2",
-  "ko": "마교 여교도",
+  "ko": "마교 여교도 (Gemini)",
   "age": 20,
   "sex": "female",
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is a background character, NOT a protagonist: a natural, good-looking-to-ordinary face (not ugly, not a caricature, not idealized glamour) with the specific features described, so different characters are easy to tell apart; normal proportions, no makeup. Character (a woman): a young female cult disciple, 20: short choppy hair, sharp jaw, red ritual stripes painted under the eyes, an unhinged fanatical stare. Demonic cult look, clearly menacing and unsettling: fanatical or cruel eyes with dark shadows under them, ritual blood-red tattoos or painted marks on the face or arms, ritual scars, a predatory or zealous expression, NO friendly smile; people fear this person. Black and deep blood-red clothing, dark iron, chains or bone ornaments, a red flame emblem. Black tunic, red sash, a hooked dagger held low."
@@ -2961,7 +2961,7 @@
  },
  {
   "id": "C10_n10",
-  "ko": "마교 교도, 광신도",
+  "ko": "마교 교도, 광신도 (Gemini)",
   "age": 25,
   "sex": "male",
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is a background character, NOT a protagonist: a natural, good-looking-to-ordinary face (not ugly, not a caricature, not idealized glamour) with the specific features described, so different characters are easy to tell apart; normal proportions, no makeup. Character (a man): a young cult zealot, 25: lean sharp face, long wild hair half tied, wide burning devout eyes, a red flame tattoo across one eye, lips moving in a chant. Demonic cult look, clearly menacing and unsettling: fanatical or cruel eyes with dark shadows under them, ritual blood-red tattoos or painted marks on the face or arms, ritual scars, a predatory or zealous expression, NO friendly smile; people fear this person. Black and deep blood-red clothing, dark iron, chains or bone ornaments, a red flame emblem. Black robe with red under-layer, iron prayer beads, a straight sword wet with blood."
@@ -2986,5 +2986,124 @@
   "age": 46,
   "sex": "female",
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is a background character, NOT a protagonist: a natural, good-looking-to-ordinary face (not ugly, not a caricature, not idealized glamour) with the specific features described, so different characters are easy to tell apart; normal proportions, no makeup. Character (a woman): a female cult officer, 46: tall, hair pulled back severely with grey streaks, thin lips, piercing pitiless eyes, a red ritual line painted down the chin. Demonic cult look, clearly menacing and unsettling: fanatical or cruel eyes with dark shadows under them, ritual blood-red tattoos or painted marks on the face or arms, ritual scars, a predatory or zealous expression, NO friendly smile; people fear this person. Black and deep blood-red clothing, dark iron, chains or bone ornaments, a red flame emblem. Layered black officer robe with red collar, an iron command token."
+ },
+ {
+  "id": "C10_n11",
+  "ko": "늙은 마교 교도, 마른 대머리 (Gemini)",
+  "age": 63,
+  "sex": "male",
+  "prompt": "an old rank-and-file member of the demonic cult, 63, a man: gaunt and tall, long thin grey beard, shaved head with faded red ritual tattoos, sunken fanatical eyes, cruel thin mouth; black and deep blood-red robe, iron prayer beads, a worn saber. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "C10_n12",
+  "ko": "늙은 마교 교도, 뚱뚱 (Gemini)",
+  "age": 60,
+  "sex": "male",
+  "prompt": "an old demonic cult veteran, 60, a man: big and fat with heavy shoulders, bald crown with a grey ponytail, jowly face, one milky blind eye, a sneer; black sleeveless robe over red, an iron mace. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "C10_n13",
+  "ko": "늙은 마교 교도, 작은 노인 (Gemini)",
+  "age": 67,
+  "sex": "male",
+  "prompt": "an old demonic cult member, 67, a man: small and hunched but wiry, white wispy hair tied up, deep wrinkles, burning narrow eyes, red flame tattoo on the forehead; black robe with red lining, a hooked iron staff. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "C10_n14",
+  "ko": "늙은 마교 교도, 근육 흉터 (Gemini)",
+  "age": 58,
+  "sex": "male",
+  "prompt": "an aging cult warrior, 58, a man: still muscular, grey crew-cut hair, many old sword scars on bare arms, square jaw, grim stare; black vest and red sash, a broad saber on the back. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "C10_n15",
+  "ko": "늙은 마교 교도, 긴 백발 (Gemini)",
+  "age": 72,
+  "sex": "male",
+  "prompt": "an old demonic cult zealot, 72, a man: thin, very long white hair and beard loose, hollow cheeks, wide fanatical eyes, chanting; ragged black-and-red robe hung with bone charms. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "C10_n16",
+  "ko": "늙은 마교 교도, 외눈 안대 (Gemini)",
+  "age": 56,
+  "sex": "male",
+  "prompt": "an older cult enforcer, 56, a man: medium stocky build, black eye patch, grey stubble, thick neck, cold smile without warmth; black long coat with red trim, iron knuckle chains. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "C10f_n9",
+  "ko": "늙은 마교 여교도 (Gemini)",
+  "age": 62,
+  "sex": "female",
+  "prompt": "an old female demonic cult member, 62: thin and upright, grey hair in a tight bun with an iron pin, red ritual line painted down the chin, merciless eyes; black robe with red collar, a long iron needle-sword. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "C10f_n10",
+  "ko": "늙은 마교 여교도, 건장 (Gemini)",
+  "age": 58,
+  "sex": "female",
+  "prompt": "an aging female cult warrior, 58: broad and strong, short grey hair, scarred cheek, hard frown; black sleeveless tunic, red sash, a heavy saber. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "C10f_n11",
+  "ko": "늙은 마교 노파 (Gemini)",
+  "age": 69,
+  "sex": "female",
+  "prompt": "an old cult crone, 69: small, bent, long white hair loose, wrinkled face with red tattoo dots, unsettling grin showing few teeth; black-and-red shawl over robe, a bone-handled knife. Demonic cult look, clearly menacing: fanatical or cruel eyes, ritual blood-red tattoos or scars, no friendly smile; black and deep blood-red clothing, dark iron, a red flame emblem."
+ },
+ {
+  "id": "K_sect_g1m_n2",
+  "ko": "정파 늙은 일대제자, 마른 (Gemini)",
+  "age": 61,
+  "sex": "male",
+  "prompt": "an old first-generation disciple of an orthodox martial sect, 61, a man: lean and upright, grey hair in a topknot, neat grey goatee, calm stern eyes; fitted sect uniform with a calf-length outer robe, wrist guards, a sword. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
+ },
+ {
+  "id": "K_sect_g1m_n3",
+  "ko": "정파 늙은 일대제자, 통통 (Gemini)",
+  "age": 67,
+  "sex": "male",
+  "prompt": "an old first-generation disciple of an orthodox martial sect, 67, a man: stout and round, bald crown with white side hair tied back, bushy white brows, kindly but firm face; fitted sect uniform with an outer robe, a sword. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
+ },
+ {
+  "id": "K_sect_g1f_n2",
+  "ko": "정파 늙은 일대 여제자 (Gemini)",
+  "age": 61,
+  "sex": "female",
+  "prompt": "an old first-generation female disciple of an orthodox martial sect, 61: thin and straight-backed, grey hair in a tight bun, sharp eyes, thin lips; fitted sect uniform with a calf-length outer robe, a slender sword. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
+ },
+ {
+  "id": "K_sect_g1f_n3",
+  "ko": "정파 늙은 여제자, 건장 (Gemini)",
+  "age": 57,
+  "sex": "female",
+  "prompt": "an aging female disciple of an orthodox martial sect, 57: broad and strong, short grey hair, weathered face, warm steady eyes; fitted sect uniform, wrist wraps, a heavy sword. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
+ },
+ {
+  "id": "K_sect_km_n1",
+  "ko": "정파 꼬마 제자, 통통 (Gemini)",
+  "age": 12,
+  "sex": "male",
+  "prompt": "a young boy disciple of an orthodox martial sect, 12: chubby, round cheeks, small topknot, eager eyes; fitted training uniform, a wooden practice sword. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
+ },
+ {
+  "id": "K_sect_km_n2",
+  "ko": "정파 꼬마 제자, 마른 (Gemini)",
+  "age": 10,
+  "sex": "male",
+  "prompt": "a little boy disciple of an orthodox martial sect, 10: skinny, big ears, short messy hair, serious little frown; fitted training uniform, a wooden practice sword held proudly. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
+ },
+ {
+  "id": "K_sect_kf_n1",
+  "ko": "정파 꼬마 여제자 (Gemini)",
+  "age": 11,
+  "sex": "female",
+  "prompt": "a young girl disciple of an orthodox martial sect, 11: small, two hair buns, freckles, bright smile; fitted training uniform, a wooden practice sword. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
+ },
+ {
+  "id": "K_sect_kf_n2",
+  "ko": "정파 소녀 제자, 키 큰 (Gemini)",
+  "age": 14,
+  "sex": "female",
+  "prompt": "a girl disciple of an orthodox martial sect, 14: tall and lanky, long hair in a single braid, shy determined look; fitted training uniform, a wooden practice sword. Every rank of the sect wears the same uniform colors; rank shows only in the cut of the clothes. IMPORTANT two-color rule for recoloring later: every robe, tunic, vest and outer robe (and its sleeves and skirt panels) must be one single flat medium steel-blue color (like #4A78A8) with only darker and lighter shades of that same blue; the sash, belt cloth, wrist wraps and trousers must be one single flat medium green color (like #4AA85A) with only darker and lighter shades of that same green. No other colors on the clothing, no patterns, no white or black garments, no gold trim unless stated. Boots and shoes dark grey. "
  }
 ]
