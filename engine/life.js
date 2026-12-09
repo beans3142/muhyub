@@ -1703,8 +1703,7 @@ function rollTraits(P) {
   const clash = traitClash;
   const out = [];
   for (const t of G.TRAITS || []) if (P.R() * 1e7 < t.p * (o.traitMul || (o.traitX2 ? 2 : 1)) && !clash(out, t)) { if (t.sex === 'f' && P.sex !== 'f') continue; out.push(t); }
-  // 소소한 특성은 둘에서 넷(2026-12-09 사용자: 특성이 너무 많다. 전에는 둘에서 여섯)
-  const pool = (G.TRAITS_MINOR || []).slice(); let n = d6(P) % 3 + 2, guard = 0;
+  const pool = (G.TRAITS_MINOR || []).slice(); let n = d6(P) % 3 + 1 + d6(P) % 3 + 1, guard = 0;
   while (n > 0 && pool.length && guard++ < 200) { const t = wpick(P, pool, x => x.w || 10); pool.splice(pool.indexOf(t), 1); if (!clash(out, t)) { out.push(t); n--; } }
   P.traits = out;
   P.hidden = o.revealTraits ? [] : out.filter(t => !LIFE.MINOR_IDS.has(t.id)).map(t => t.id);
@@ -2074,7 +2073,7 @@ LIFE.traitProse = function (t, P) {
   if (fx.bd) { const l = Object.entries(fx.bd).filter(([, v]) => typeof v === 'number' && v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); if (l.length) out.push('세부 ' + l.slice(0, 4).map(([k, v]) => `${k} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join('·')); }
   if (fx.bdg) { const l = Object.entries(fx.bdg).filter(([, v]) => typeof v === 'number' && v !== 1); if (l.length) { const up = l.filter(x => x[1] > 1), dn = l.filter(x => x[1] < 1); if (up.length) out.push(`${up.map(x => x[0] === '모두' ? '몸 전체' : x[0]).join('·')} 단련이 ${MUL_WORD(Math.max(...up.map(x => x[1])))} 빨리 붙는다`); if (dn.length) out.push('단련이 더디게 붙는다'); } }
   if (fx.bdcap) out.push('단련으로 오를 수 있는 끝이 남보다 높다');
-  if (fx.covet) out.push('이 몸을 탐하는 자들이 찾아온다');
+  if (fx.prodigy) out.push(fx.prodigy >= 1 ? '드러나면 고수와 문파가 제자로 삼으려 다투고, 맞선 편이 견제한다' : '드러나면 고수와 문파가 눈독을 들인다');
   // 원문에서 숫자·기호가 든 대목은 위에서 말로 옮겼으니 버리고, 말로만 된 대목을 남긴다
   const rest = String(t.e || '').split(/[,]\s*/).map(x => x.trim()).filter(x => x.length >= 3 && !/[0-9`×±+−%]|판정|배율|상한|DC/.test(x));
   const all = out.concat(rest);
@@ -2711,7 +2710,7 @@ LIFE.localCrisis = localCrisis;
 
 
 // ---------- 상태에 따라 갈리는 결과(12단계 보강): 같은 사건·같은 선택도 자질·특성·몸·처지에 따라 다른 이야기가 된다 ----------
-// 조건 문법(data/outcomes.js의 w, 사건 need.cond): '근골:하&오성:상', 'trait:호승심', '!trait:겁', '내상', 'hurt>=2', 'realm>=2', 'age<10',
+// 조건 문법(data/outcomes.js의 w, 사건 need.cond): '근골:하&오성:상', 'trait:승부욕', '!trait:겁', '내상', 'hurt>=2', 'realm>=2', 'age<10',
 // 'arts'·'noArts', 'rich'·'poor', 'member', 'force', 'female'·'male', 'yy:음'·'yy:양', 'ma>=40', 'align>=20', 'real>=300', 'men>=10', 'npc:realm>me'
 const APT_OF = {}; for (const l of Object.values(BRANCH)) for (const [s, a] of l) APT_OF[s] = a;
 function aptLv(P, k) { const v = k === '근오' ? ((P.apt.근골 ?? 50) + (P.apt.오성 ?? 50)) / 2 : P.apt[k] ?? 50; return v >= 72 ? 2 : v < 38 ? 0 : 1; }
@@ -4026,7 +4025,7 @@ const WT_TXT = {
 const WT_GROW = { 다리: ['근력', '유연'], 팔: ['순발', '반응'], 몸통: ['정교', '반응'], 내상: ['이해', '정교'] };
 function woundedTrainRoll(P, w, art) {
   const pt = WT_PART(w), lv = w.lv, an = art ? `「${art.def.n}」` : '초식';
-  const rash = ['성급함', '성급함', '겁 없는 객기'].filter(t => hasTrait(P, t)).length, calm = ['끈기', '인내심', '느긋함', '느린 머리의 끈기', '뒤의 신중'].some(t => hasTrait(P, t));
+  const rash = ['성급함', '성급한 버릇', '겁 없는 객기'].filter(t => hasTrait(P, t)).length, calm = ['끈기', '인내심', '느긋함', '느린 머리의 끈기', '뒤의 신중'].some(t => hasTrait(P, t));
   const tough = check(P, '의지', 45 + lv * 10).ok || (w.k === '외상' && check(P, '강골', 55 + lv * 10).ok);
   const wit = Math.max(0, (P.apt.오성 || 50) - 50) / 600;
   const W = [
