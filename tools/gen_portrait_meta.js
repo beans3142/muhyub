@@ -28,7 +28,9 @@ function clsOf(id) {
   const base = id.replace(/(_s\d)?(_\d)?$/, '').replace(/_s\d$/, '');
   let m;
   if (/^[NM]\d/.test(id) || /^P_/.test(id)) return null;
-  if (/^K_sect/.test(id)) return { cls: 'sect', lead: /_hd/.test(id), elder: /_(el|ts)/.test(id) };
+  if (/^K_sect/.test(id)) return { cls: 'sect', lead: /_hd/.test(id), elder: /_(el|ts)/.test(id), officer: /_dg/.test(id) };
+  // 간부 그림(_o<k>, 2026-12-09): 당주·호법·부채주·천호·표두·대주처럼 우두머리 아래 중간 직위. 바탕 그림의 부류를 따르고 우두머리·원로가 아니다
+  if (/_o\d+$/.test(id)) { const c = clsOf(id.replace(/_o\d+$/, '')); return c && { cls: c.cls, officer: true }; }
   if ((m = id.match(/^F_([a-z]+)_(\d)/))) return { cls: m[1] === 'shaolin' ? 'monk' : m[1] === 'gaibang' ? 'beggar' : 'sect', lead: m[2] === '3', elder: m[2] === '2' };
   if ((m = base.match(/^A(\d\d)/))) return { cls: 'civ', wb: (+m[1] - 1) % 3 };
   if ((m = base.match(/^B(\d\d)/))) return { cls: JOB_B[+m[1] - 1] };

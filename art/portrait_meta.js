@@ -2290,12 +2290,14 @@ window.PORTRAIT_META = {
   "age": 50,
   "sex": "m",
   "cls": "sect",
+  "officer": true,
   "mood": "sly"
  },
  "K_sect_dgf": {
   "age": 49,
   "sex": "f",
-  "cls": "sect"
+  "cls": "sect",
+  "officer": true
  },
  "K_sect_tsm": {
   "age": 84,
@@ -2469,6 +2471,34 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cls": "sect",
   "mood": "sly"
+ },
+ "K_sect_dgm_2": {
+  "age": 42,
+  "sex": "m",
+  "cls": "sect",
+  "officer": true,
+  "mood": "calm"
+ },
+ "K_sect_dgm_3": {
+  "age": 56,
+  "sex": "m",
+  "cls": "sect",
+  "officer": true,
+  "mood": "sly"
+ },
+ "K_sect_dgf_2": {
+  "age": 40,
+  "sex": "f",
+  "cls": "sect",
+  "officer": true,
+  "mood": "proud"
+ },
+ "K_sect_dgf_3": {
+  "age": 54,
+  "sex": "f",
+  "cls": "sect",
+  "officer": true,
+  "mood": "cold"
  },
  "B31_s2": {
   "age": 24,
@@ -2966,6 +2996,126 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "merchant",
   "mood": "warm"
+ },
+ "C14m_o1": {
+  "age": 40,
+  "sex": "m",
+  "cls": "black",
+  "officer": true
+ },
+ "C14m_o2": {
+  "age": 52,
+  "sex": "m",
+  "cls": "black",
+  "officer": true
+ },
+ "C14_o1": {
+  "age": 36,
+  "sex": "f",
+  "cls": "black",
+  "officer": true
+ },
+ "C11m_o1": {
+  "age": 44,
+  "sex": "m",
+  "cls": "demon",
+  "officer": true
+ },
+ "C11_o1": {
+  "age": 38,
+  "sex": "f",
+  "cls": "demon",
+  "officer": true,
+  "mood": "cold"
+ },
+ "C11m_o2": {
+  "age": 36,
+  "sex": "m",
+  "cls": "demon",
+  "officer": true
+ },
+ "C10_n1": {
+  "age": 22,
+  "sex": "m",
+  "cls": "demon"
+ },
+ "C10f_n1": {
+  "age": 21,
+  "sex": "f",
+  "cls": "demon",
+  "mood": "cold"
+ },
+ "C17m_o1": {
+  "age": 42,
+  "sex": "m",
+  "cls": "shadow",
+  "officer": true,
+  "mood": "cold"
+ },
+ "C17_o1": {
+  "age": 34,
+  "sex": "f",
+  "cls": "shadow",
+  "officer": true
+ },
+ "C16_o1": {
+  "age": 28,
+  "sex": "m",
+  "cls": "shadow",
+  "officer": true,
+  "mood": "sly"
+ },
+ "E05_o1": {
+  "age": 50,
+  "sex": "m",
+  "cls": "shady",
+  "officer": true,
+  "mood": "sly"
+ },
+ "C20_o1": {
+  "age": 44,
+  "sex": "m",
+  "cls": "gov",
+  "officer": true,
+  "mood": "cold"
+ },
+ "C20f_o1": {
+  "age": 34,
+  "sex": "f",
+  "cls": "gov",
+  "officer": true,
+  "mood": "cold"
+ },
+ "C06m_n1": {
+  "age": 56,
+  "sex": "m",
+  "cls": "clan",
+  "lead": true,
+  "mood": "cold"
+ },
+ "C06_n1": {
+  "age": 48,
+  "sex": "f",
+  "cls": "clan",
+  "lead": true
+ },
+ "C05_o1": {
+  "age": 42,
+  "sex": "m",
+  "cls": "clan",
+  "officer": true
+ },
+ "C29_o1": {
+  "age": 46,
+  "sex": "m",
+  "cls": "escort",
+  "officer": true
+ },
+ "C08_o1": {
+  "age": 42,
+  "sex": "m",
+  "cls": "mart",
+  "officer": true
  },
  "C04f_n1": {
   "age": 42,

@@ -430,8 +430,12 @@ const ROLE_CLS = [
 ];
 const MARTIAL_CLS = new Set(['sect', 'monk', 'tao', 'beggar', 'demon', 'shadow', 'black', 'gov', 'escort', 'clan', 'mart', 'foreign', 'court']);
 const CAREER_CLS = { farm: 'farm', fisher: 'fish', hunter: 'hunt', herb: 'herb', smith: 'smith', merchant: 'merchant', cook: 'inn', craft: 'craft', artist: 'artist', troupe: 'troupe', geomancer: 'geo', scholar: 'scholar', military: 'gov', eunuch: 'gov', doctor: 'med', thief: 'shady' };
-const BOSS_ROLE = /장문|가주|교주|방주|수장|포주|기루 주인|기방 주인|행수|맹주|두목|채주|우두머리|수령|국주|문주|관주|촌장|궁주|곡주|분타주|당주|대두목|주지|방장/;
+// 소두목·부두목·부채주와 당주·분타주는 우두머리가 아니라 간부다(2026-12-09). 우두머리 그림이 아니라 간부 그림(OFFICER_ROLE)을 받는다
+const BOSS_ROLE = /장문|가주|교주|방주|수장|포주|기루 주인|기방 주인|행수|맹주|(?<![소부])두목|(?<!부)채주|우두머리|수령|국주|문주|관주|촌장|궁주|곡주|대두목|주지|방장/;
 const ELDER_PIC_ROLE = /장로|원로|태상|노승|은거|노고수|사부/;
+// 간부(우두머리 아래 중간 직위). 간부 그림(meta.officer)은 이 역할에 덤을 받고, 졸개·제자 역할에는 쓰지 않는다(2026-12-09: 당주·호법·두목·천호가 모두 '고수' 그림 한 칸으로 뭉치던 문제)
+const OFFICER_ROLE = /당주|각주|호법|단주|향주|분타주|두목|부채주|천호|백호|당두|표두|대주|조장|총관|습격대장|사자$|밀사|지휘/;
+const LOW_PIC_ROLE = /제자|졸개|조원|교도|입문|견습|말단|심부름|지망생|수하/;
 const TEMPER_MOOD = { 다정하다: 'warm', 쾌활하다: 'warm', '의리가 있다': 'warm', 무뚝뚝하다: 'cold', 차갑다: 'cold', '고집이 세다': 'proud', '허영심이 있다': 'proud', 당차다: 'proud', '욕심이 많다': 'sly', 짓궂다: 'sly', '수줍음이 많다': 'shy', '속이 깊다': 'calm' };
 // 부모 성정(G.PARENT_TEMPER)처럼 문장으로 된 성정도 읽는다
 const moodOf = t => !t ? null : TEMPER_MOOD[t] || (/웃음|정이 많|다정|쾌활|나선다/.test(t) ? 'warm' : /말수가 적|무뚝뚝|차갑|화를/.test(t) ? 'cold' : /고집|허영|당차/.test(t) ? 'proud' : /셈이 밝|욕심|짓궂/.test(t) ? 'sly' : /겁이|수줍/.test(t) ? 'shy' : /부지런|신중|깊/.test(t) ? 'calm' : null);
@@ -496,6 +500,9 @@ function fitFace(n, P, cand) {
     if (m.lead && !boss) continue;
     if (m.lead) s += 15;
     if (m.elder && elder) s += 10;
+    if (m.officer && LOW_PIC_ROLE.test(core) && !OFFICER_ROLE.test(core)) continue;
+    // 정파 키 색 무복은 직위가 옷의 마름새로 드러나므로 당주 그림을 먼저. 다른 세력의 간부 그림은 같은 부류 그림과 동점 폭 안에서 섞인다(한 장이 표두 전부를 차지하지 않게)
+    if (m.officer && OFFICER_ROLE.test(core)) s += /^K_sect/.test(k) ? 15 : 2;
     // 형편 한 단계 차이(8)는 성격 덤(+1·-3)과 동점 폭(2)을 합친 것보다 커야 한다. 6일 때는 부잣집 아버지가 성격만 맞으면 평민 옷으로 나왔다
     if (m.wb != null && wb != null) s -= 8 * Math.abs(m.wb - wb);
     // 성격이 맞는 그림의 덤은 동점 폭(2) 안: 맞는 그림 하나가 독식하거나, 표시 없는 그림만 남던 문제
@@ -588,10 +595,10 @@ function npcFaceCandidate(n, P) {
       if (hasArt(id)) return id;
       // 전용 그림이 없는 정파·도가 문파는 키 색 무복 그림(K_sect_<직위><성별>)을 직위로, 직위 말이 없으면 나이로 고른다
       if (KID_SECT(f)) for (const t of [ksectTier(role, age), ksectTier('', age)]) for (const v of ['', '_2', '_3', '_4']) { const k = `K_sect_${t}${sex}${v}`; if (hasArt(k) && compatibleArt(k, age, sex)) return k; }
-      return famArt(f, /장문|가주|교주|방주|맹주|두목|채주|우두머리|수령|국주|문주/.test(role) ? 2 : n.realm >= 4 || /장로|호법|표두|조장|대주|당주/.test(role) ? 1 : 0, sex, age);
+      return famArt(f, /장문|가주|교주|방주|맹주|(?<![소부])두목|(?<!부)채주|우두머리|수령|국주|문주/.test(role) ? 2 : n.realm >= 4 || /장로|호법|표두|조장|대주|당주/.test(role) ? 1 : 0, sex, age);
     }
   }
-  const boss = /두목|채주|우두머리|수령|대장/.test(role) ? 2 : n.realm >= 3 ? 1 : 0;
+  const boss = /(?<![소부])두목|(?<!부)채주|우두머리|수령|대장/.test(role) ? 2 : n.realm >= 3 ? 1 : 0;
   if (/산적|녹림|산채|수적|수로채|수채|해적|도적|왈패|패거리|흑도|채주|강도/.test(role)) return catArt(4, boss, sex);
   if (/마교|마두|사교|혈교/.test(role)) return catArt(3, boss, sex);
   if (/살수|자객|추살|밀정/.test(role)) return catArt(5, boss, sex);
@@ -725,7 +732,7 @@ function npcFace0(n, P) {
   if (!civilFamily && (n.realm >= 1 || n.fid || /^C\d/.test(id || '') || /복면|자객|살수|무사|검객|고수|마두|채주|두목|장수|협객|낭인/.test(role))) {
     // 수장 그림(각 계열 3번째: C03 개방 방주, C09 무림맹 맹주 …)은 수장이 아닌 무인의 대체 후보에서 뺀다
     const leader = k => /^C\d\d/.test(k) && (+k.slice(1, 3)) % 3 === 0;
-    const isBoss = /장문|가주|교주|방주|맹주|두목|채주|우두머리|수령|국주|문주/.test(role);
+    const isBoss = /장문|가주|교주|방주|맹주|(?<![소부])두목|(?<!부)채주|우두머리|수령|국주|문주/.test(role);
     const ok = Object.keys(window.PORTRAIT_META || {}).filter(k => compatibleArt(k, age, sex) && (isBoss || !leader(k)));
     const cat = k => /^C\d\d/.test(k) ? Math.floor((+k.slice(1, 3) - 1) / 3) : -1;
     const tiers = [
