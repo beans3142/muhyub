@@ -6774,7 +6774,8 @@ function afterFightHooks(P, n, win, opts) {
   // 2026-12-09 사용자: 전쟁에서 맞선 적장에게 전쟁이 끝나자 '가르침을 청한다', 나를 꺾은 저쪽 유격대에게 '다시 도전한다'가 떴다.
   // 전장에서 진 상대는 스승감이 아니라 적이다. 설욕은 전쟁의 일로 표시해 두고, 휴전이 지켜지는 동안은 꺼내지 않는다(hookOffers)
   const atWar = !opts.spar && (opts.battle || (P.chain && P.chain.id === 'war'));
-  if (!win && !atWar && n.realm > P.realm && P.age <= 40 && !n.rels.includes('원수') && !n.rels.includes('스승') && (!n.t || n.t === '중' || (SIDE_OK[sideOf(P)] || []).includes(n.t))) {
+  // 짐승(영물)에게 진 싸움은 가르침을 청할 일이 아니다(검은 구렁이에게 '제자로 받아 달라'가 떴다), 같은 사문의 사형제도 스승으로 청하지 않는다(2026-12-09 사용자)
+  if (!win && !atWar && !n.beast && !n.rels.some(r => /사형|사저|사제|사매|동문/.test(r)) && n.realm > P.realm && P.age <= 40 && !n.rels.includes('원수') && !n.rels.includes('스승') && (!n.t || n.t === '중' || (SIDE_OK[sideOf(P)] || []).includes(n.t))) {
     fleshOut(P, n);
     addHook(P, { k: '배움', n, until: P.year + 2, why: `${n.name}에게 진 싸움` });
   }
@@ -6840,7 +6841,7 @@ function* spareAsk(P, n, fo = {}) {
 function hookOffers(P) {
   const out = [];
   for (const h of (P.hooks || []).slice()) {
-    const n = h.n; if (!n || n.alive === false) { P.hooks = P.hooks.filter(x => x !== h); continue; }
+    const n = h.n; if (!n || n.alive === false || (h.k === '배움' && n.beast)) { P.hooks = P.hooks.filter(x => x !== h); continue; }
     if (h.k === '배움') {
       if (P.year > h.until || relPeople(P, ['스승']).some(b => b.alive && b.realm >= n.realm) || n.realm <= P.realm) { P.hooks = P.hooks.filter(x => x !== h); continue; }
       out.push({ n: `${J(n.name, '을를')} 다시 찾아가 가르침을 청한다`, hint: `${P.year > h.y ? `${P.year - h.y}년 전` : '얼마 전'} 나를 꺾은 ${n.role}${n.temper ? ` · ${n.temper}` : ''}`, go: function* () { P.hooks = P.hooks.filter(x => x !== h); yield* askLessonFrom(P, n, h); } });
