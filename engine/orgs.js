@@ -48,6 +48,7 @@ function headBand(f, x) {
 function castOf(P, f) { const c = P.orgCast || (P.orgCast = {}); return c[f.id] || (c[f.id] = { heads: {}, news: {} }); }
 function head(P, f, x) {
   const c = castOf(P, f); let n = c.heads[x.id];
+  if (n && n.me && !(P.member && P.member.fid === f.id && P.member.instHead === x.id)) n = null; // 내가 앉았던 자리 표시({me})는 내가 그 자리를 떠나면 비운다(2026-12-09 검사: 자리 표시가 사람으로 인연에 올라 rels 없는 인연이 생겨 멈췄다)
   if (n && n.alive !== false) return n;
   const i = I(), b = headBand(f, x);
   // 비어 있으면 같은 소속의 아는 사람 가운데 그릇이 되는 이가 먼저 앉는다
@@ -57,7 +58,7 @@ function head(P, f, x) {
     n = i.makeNpc(P, x.head, [b[0] - P.realm, b[1] - P.realm], { band: b, keep: true, martial: true });
     n.age = 42 + Math.floor(P.R() * 24); n.org = f.n; n.fid = f.id;
   }
-  const was = c.heads[x.id];
+  const was = c.heads[x.id] && !c.heads[x.id].me ? c.heads[x.id] : null;
   n.instHead = x.id; n.title = `${f.n} ${x.n} ${x.head}`; if (!mine) n.role = `${x.n} ${x.head}`;
   c.heads[x.id] = n;
   if (was && was !== n && P.member && P.member.fid === f.id) say(P, `${f.n} ${x.n}의 자리가 바뀌었다. ${was.alive === false ? `${was.name}의 뒤를 이어 ` : ''}${J(n.name, '이가')} ${J(x.head, '이가')} 되었다.${mine ? ` ${(mine.rels || []).length ? `내가 아는 ${(mine.rels || [])[0]}이다.` : ''}` : ''}`, 'bond');
