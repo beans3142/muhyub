@@ -818,8 +818,8 @@ function roleBand(role) { for (const [re, b] of ROLE_BANDS) if (re.test(role || 
 // 일대제자(35~50)는 절정~초절정, 이대제자(20~35)는 일류~절정, 삼대제자(5~20)는 이류~일류. 명망 1인 작은 곳은 한 단계 낮다
 const SECT_RANK = [
   ['top', /최고수|태상장로|태상가주|검존|무존/, [6, 7]], ['head', /장문인|가주|방주|궁주|문주|주지|교주/, [6, 6]],
-  ['elder', /장로|원로|당주|각주|단주|호법|총관|원주/, [5, 6]], ['gen1', /일대제자|대사형|대사저/, [4, 5]],
-  ['gen2', /이대제자/, [3, 4]], ['gen3', /삼대제자/, [2, 3]], ['kid', /어린 제자|사손/, [1, 2]],
+  ['elder', /장로|원로|당주|각주|단주|호법|총관|원주/, [5, 6]], ['gen1', /일대제자|대사형|대사저|고수|무사대주|대주/, [4, 5]],
+  ['gen2', /이대제자|조장/, [3, 4]], ['gen3', /삼대제자/, [2, 3]], ['kid', /어린 제자|사손/, [1, 2]],
 ];
 const GEN_OF_AGE = a => a < 12 ? 'kid' : a < 20 ? 'gen3' : a < 35 ? 'gen2' : a < 50 ? 'gen1' : 'elder';
 function sectBand(f, key) {
@@ -828,14 +828,31 @@ function sectBand(f, key) {
   if ((f.prestige || 1) >= 2) return b;
   return [Math.max(0, b[0] - 1), b[1] - 1 - (key === 'top' ? 1 : 0)];
 }
+// 문파·세가가 아닌 세력(마교·사파·연합·표국·관부·정보 조직)의 자리별 경지(2026-12-09 사용자: 적은 내 경지가 아니라 세력과 직책으로).
+// 끝(top)은 facTop: 천하 대세력·연합·마교 6(화경), 위상 2 5(초절정), 군소 4(절정). 수장은 그 끝, 장로·호법은 한 단 아래까지, 당주·대주는 두 단 아래, 조장은 세 단 아래, 졸개는 그 밑
+const ORG_RANK = [
+  ['head', /교주|련주|맹주|총채주|방주|문주|회주|궁주|성주|국주|제독|지휘사|천호장/, 0, 0],
+  ['elder', /장로|호법|원로|총관|군사|대두령|부교주|부맹주|천호|도독/, -1, 0],
+  ['officer', /당주|각주|단주|전주|분타주|채주|향주|대주|타주|표두|백호|두령|추살대장|추격대장|고수/, -2, -1],
+  ['captain', /조장|부대주|부당주|십인장|오장|두목|우두머리|소두령/, -3, -2],
+  ['member', /교도|제자|무사|수하|낭인|살수|자객|도적|산적|수적|마적|표사|포졸|군졸|병사|위사|번자|정예/, -4, -3],
+  ['bottom', /졸개|잡졸|말단|쟁자수|심부름|하수인/, -5, -4],
+];
+function orgBand(f, role) {
+  const top = facTop(f), row = ORG_RANK.find(r => r[1].test(role || ''));
+  if (!row) return null;
+  const floor = row[0] === 'bottom' ? 0 : 1; // 칼을 든 무리의 사람은 적어도 삼류다
+  return [clamp(top + row[2], floor, 7), clamp(top + row[3] + (row[0] === 'head' && (f.prestige || 1) >= 3 ? 1 : 0), floor, 7)];
+}
 function facBand(P, role, opts) {
-  const f = opts.fac || (G.FACTIONS || []).find(x => ['sect', 'clan'].includes(x.lad) && String(role || '').startsWith(x.n));
-  if (!f || !['sect', 'clan'].includes(f.lad)) return null;
+  const f = opts.fac || foeFac(role, opts);
+  if (!f) return null;
+  if (!['sect', 'clan'].includes(f.lad)) { const own = String(role || '').startsWith(f.n) ? String(role).slice(f.n.length) : role; return orgBand(f, own); }
   // 그냥 「○○의 제자」·「○○의 자제」는 이대제자 폭으로 본다. 이름 없는 제자가 초절정일 수는 없다
   const key = opts.gen || (SECT_RANK.find(r => r[1].test(role)) || [])[0] || (/제자|자제|무사|방계|형님|사형|사제|사매|사저|길에서 만난/.test(role) ? 'gen2' : null);
   return key ? sectBand(f, key) : null;
 }
-LIFE.sectBand = sectBand;
+LIFE.sectBand = sectBand; LIFE.seatBand = (P, role, opts = {}) => facBand(P, role, opts) || roleBand(role); // 측정용(tools/audit_npc_realm.js)
 // 생업 사건에서 처음 만나는 장사치·이웃·관리는 무공 없는 사람이다(2026-12-03). 전에는 상대 경지가 내 경지를 따라가서
 // 내가 절정이면 목재상·행수·병부 상서도 절정 무인이 되었고, 초상도 표두·무인 그림이 붙었다. 싸움 선택지가 있거나 무인 이름표면 그대로 둔다
 const CIVIL_ROLE = /상인|상단|행수|거상|객주|주인|숙수|목수|장인|대장장이|농부|어부|사냥꾼|약초|의원|약방|약재|무당|박수|신어미|서생|선비|수재|훈장|지현|현령|아전|상서|대감|태감|내시|집사|청지기|마름|지주|소작|이웃|아낙|할머니|할아버지|노인|노파|손님|단골|미식가|과부|홀아비|촌장|이장|목재상|포목|기녀|악사|광대|꼭두쇠|화공|점쟁이|풍수|도공|직공|사공|뗏목꾼|머슴|하인|어미|아비|아내|남편|누이|사촌|친구|유사|중매|선주|도제|점원|어른/;
@@ -862,6 +879,7 @@ function foeCap(P, role, opts, realm) {
   return Math.max(5, nat ? nat[1] : 0, f ? top : 0);
 }
 LIFE.foeCap = foeCap;
+const PEER_ROLE = /맞수|경쟁|연적|도전자|후보|동기|또래|라이벌|비무 상대|사형|사저|사제|사매|동문/; // 나를 보고 나서는 사람·같은 대의 동문은 내 언저리에서 뽑는다
 function makeNpc(P, role, d, opts = {}) {
   const lo = d ? d[0] : 0, hi = d ? d[1] : 0;
   // 무공 없는 사람이 만나는 상대는 대개 범인·삼류다. 이류 이상은 드물다
@@ -870,15 +888,22 @@ function makeNpc(P, role, d, opts = {}) {
   // 역할마다 경지 폭이 있다(9-21). 상대는 내 경지를 따라가되 그 폭을 벗어나지 않는다
   // 현경은 당대에 0~3명(각 세력의 최강자)이라 길에서 만나는 상대가 되지 않는다. 역할 폭이 없는 상대는 초절정까지다
   // 역할 폭이 없는 상대는 절정까지다. 초절정 이상은 이름(장로·장문인·고수·마두 등)이 말해 주는 사람만 나온다(2026-12-03)
-  const band = opts.band || facBand(P, role, opts) || roleBand(role) || [0, 4];
-  let realm = clamp(base + lo + Math.floor(P.R() * (hi - lo + 1)), band[0], Math.min(band[1], opts.legendary ? 8 : 7));
+  const nat = opts.band ? null : facBand(P, role, opts) || roleBand(role);
+  const band = opts.band || nat || [0, 4];
+  // 2026-12-09 사용자: 상대의 경지는 내 경지가 아니라 그 사람의 세력과 자리가 정한다. 명문의 제자는 평범한 무가의 자제보다 세고, 대문파 장로끼리는 비슷하되
+  // 소림·무당 같은 천하 대종(위상 3)이 조금 위다. 동네 무관에서 일류면 관주다. 자리 폭이 있는 사람은 그 폭 안에서 뽑고(아래가 많고 위가 적다),
+  // 맞수·도전자처럼 나를 보고 나서는 사람과 자리 폭이 없는 사람만 예전처럼 내 경지 언저리에서 뽑는다
+  const fixed = !!nat && !opts.rel && !PEER_ROLE.test(role || '');
+  let realm;
+  if (fixed) { const pf = foeFac(role, opts), pr = (pf && pf.prestige) || 1, k = pr >= 3 ? 0.6 : pr >= 2 ? 0.9 : 1.3; realm = clamp(band[0] + Math.floor(Math.pow(P.R(), k) * (band[1] - band[0] + 1)), band[0], Math.min(band[1], opts.legendary ? 8 : 7)); }
+  else realm = clamp(base + lo + Math.floor(P.R() * (hi - lo + 1)), band[0], Math.min(band[1], opts.legendary ? 8 : 7));
   // 2026-12-09 사용자(현경·생사경으로 세력을 쥐었다): 추살대주도 나를 따라 현경으로 온다. 쫓는 칼과 남의 무리의 고수는 내 경지가 아니라 그 세력의 실제 힘(위상)과 자리에서 끝이 난다
   { const cap = foeCap(P, role, opts, realm); if (cap != null && realm > cap) realm = Math.max(0, cap); }
   // 당대 현경 자리는 셋까지다. 내가 아는 산 현경(나 포함)이 이미 셋이면 화경에 머문다
   if (realm === 7 && !opts.legendary && (P.realm >= 7 ? 1 : 0) + (P.bonds || []).filter(b => b.alive && b.realm >= 7).length >= 3) realm = 6;
   if (P.realm === 0 && realm >= 2 && !opts.keep && !opts.band && P.R() < 0.8) realm = Math.max(band[0], 1);
   // 우두머리·고수 역할이 아니면 위로 한 단계 치우친 상대는 절반만 남긴다
-  if (realm > P.realm && !opts.band && !/두목|채주|고수|관주|우두머리|후보|마두/.test(role) && P.R() < 0.5) realm = Math.max(band[0], realm - 1);
+  if (!fixed && realm > P.realm && !opts.band && !/두목|채주|고수|관주|우두머리|후보|마두/.test(role) && P.R() < 0.5) realm = Math.max(band[0], realm - 1);
   // 역할 이름이 성별을 말하면 그대로 따른다(아가씨·사매는 여, 총각·사형은 남). 말하지 않을 때만 굴린다
   const sex = opts.sex || (/기루 (?:주인|행수)|상궁|처녀|여|노파|기녀|부인|어미|딸|아가씨|사매|사저|낭자|소저|규수|비구니|사태|과부|할미|누이|아낙|할머니|아내|며느리|무녀|어멈|마님/.test(role) ? 'f' : /총각|공자|사형|청년|사내|노인|노승|스님|도사|할아범|젊은이|할아버지|영감|홀아비|남편|박수/.test(role) ? 'm' : P.R() < 0.15 ? 'f' : 'm');
   const n = { name: opts.name || npcName(P, sex, opts.surname), role, sex, realm, martial: opts.martial ?? realm > 0, stage: Math.floor(P.R() * 3), g: COMMON_GRADE[realm] - (P.R() < 0.3 ? 1 : 0) + (P.R() < 0.1 ? 1 : 0), sung: 6 + Math.floor(P.R() * 6), qiK: 0.8 + P.R() * 0.7, real: 100 + Math.floor(P.R() * 600), t: ROLE_T(role), bond: 0, rels: [], met: P.year, alive: true };
@@ -7132,7 +7157,7 @@ function* postsYear(P) {
       const foeF = pk(P, foes);
       const ch = P.auto ? (P.R() < 0.8 ? 0 : 1) : yield { ask: `${postTitle(p)}의 부름`, text: `${f.n}에서 사람이 왔다. ${foeF.n}와의 일에 손을 보태 달라 한다.`, month: P.month, options: [['간다', `${f.n} 평판·명성`], ['이번에는 사양한다', p.calls ? '두 번째다. 자리를 잃는다' : '']] };
       if (ch === 1) { p.calls = (p.calls || 0) + 1; if (p.calls >= 2) { repAdd(P, p.fid, -20); dropPost(P, p, `부름에 두 번 응하지 않자 ${f.n}에서 ${p.k} 자리를 거두어 갔다.`); } else say(P, `${f.n}의 부름을 사양했다.`, 'muted'); continue; }
-      const n = makeNpc(P, `${foeF.n}의 ${foeF.lad === 'clan' ? '무사대주' : '고수'}`, [-1, 1], { band: [Math.max(1, P.realm - 2), Math.max(2, P.realm)] }); n.org = foeF.n; n.fid = foeF.id;
+      const n = makeNpc(P, `${foeF.n}의 ${foeF.lad === 'clan' ? '무사대주' : '고수'}`, [-1, 1], { fac: foeF }); /* 그 세력의 자리 폭(2026-12-09) */ n.org = foeF.n; n.fid = foeF.id;
       say(P, `${f.n}의 ${p.k}로서 ${foeF.n}와의 일에 나섰다.`, 'act', P.month);
       const r = yield* fightAsk(P, n, `${f.n}의 부름`, {}); if (!P.alive) return;
       if (r.win) { repAdd(P, p.fid, 10); addFame(P, 100 * (f.prestige || 1)); } else if (!r.retreat) repAdd(P, p.fid, 3);

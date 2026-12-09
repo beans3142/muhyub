@@ -261,7 +261,7 @@ function* seatEvent(P, c) {
   const i = I(), m = P.member, f = c.f, lad = i.ladderOf(f), next = (m.rank || 0) + 1;
   if (next >= lad.length - 1) return;
   if (c.F.promo === '도전') {
-    const holder = i.makeNpc(P, lad[next], [0, 1], { band: [P.realm, P.realm + 1], martial: true }); holder.org = f.n; holder.fid = f.id;
+    const holder = i.makeNpc(P, lad[next], [0, 1], { fac: f, martial: true }); /* 그 자리에 앉은 사람은 그 세력의 그 자리 폭(2026-12-09) */ holder.org = f.n; holder.fid = f.id;
     const ch = yield { ask: '자리 다툼', text: `${f.n}에서 ${J(lad[next], '은는')} 꺾어서 차지하는 자리다. 지금 그 자리의 ${J(holder.name, '이가')} 나를 보는 눈이 곱지 않다. ${i.perceive ? i.perceive(P, holder).txt : ''}`, month: P.month, who: holder, options: [['도전한다', '이기면 자리를 얻는다. 지면 얕보인다'], ['때를 기다린다', '']] };
     if (ch === 0) {
       const r = yield* i.fight(P, holder, { spar: true });

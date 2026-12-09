@@ -346,7 +346,7 @@ function* leagueVisit(P) {
   f.leagueY = P.year;
   const me = side(P), dark = me === '사' || me === '마' || f.maKnown || P.flags.gongjeok;
   const rank = P.realm >= 7 ? '천하에 손꼽히는 경지' : P.realm >= 6 ? '화경의 고수' : '이름난 고수';
-  const elder = i.makeNpc(P, '무림맹의 장로', [0, 0], { band: [Math.min(5, P.realm), Math.min(6, P.realm)] }); elder.org = '무림맹'; elder.fid = 'league'; elder.t = '정';
+  const elder = i.makeNpc(P, '무림맹의 장로', [0, 0], {}); elder.org = '무림맹'; elder.fid = 'league'; elder.t = '정';
   const honored = (f.allies || []).some(a => a.fid === 'league');
   if (!dark) {
     if (honored) return false;
