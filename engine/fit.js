@@ -195,7 +195,11 @@ function* libraryDuty(P, f, foe, earned) {
   const X = I(), { J, say, check, pk, baseOf, giveArt, mainArt, applyFx, makeNpc, meet } = X;
   const clan = f.lad === 'clan', room = clan ? '가문 서고' : LIFE.archOf(f);
   P.flags.libY = P.year;
-  if (earned) { P.merit = Math.max(0, P.merit - LIB_MERIT); say(P, pk(P, [`그간 쌓은 공이 윗전에 올라갔다. ${clan ? '가문 어른' : '사문 어른'}이 ${room}의 열쇠를 한 달 동안 내주었다. "읽은 것은 머리에만 담아라. 한 글자도 밖으로 나가서는 안 된다."`, `${clan ? '가문' : '사문'}의 일을 거듭 해낸 상으로 ${room} 출입이 한 달 허락되었다. 아무나 들이는 곳이 아니다.`]), 'act', P.month); }
+  // 서고에는 그것을 맡은 장로가 있다(각주·전주). 사문마다 서고 이름이 다르니 직책 이름도 그 이름을 따른다(2026-12-09 사용자: 각이면 각주 같은 직책이 있을 것)
+  const m0 = P.member; let head = m0 && m0.libHead && m0.libHead.alive !== false ? m0.libHead : null;
+  if (m0 && !head) { head = m0.libHead = makeNpc(P, `${f.n}의 장로`, [0, 0], { fac: f, seated: true, keep: true }); head.org = f.n; head.fid = f.id; head.role = clan ? '서고를 맡은 집안 어른' : `${room}주`; if (head.age == null || head.age < 55) head.age = 58 + Math.floor(P.R() * 20); }
+  const headN = head ? (clan ? `서고를 맡은 어른 ${head.name}` : `${room}주 ${head.name}`) : null;
+  if (earned) { P.merit = Math.max(0, P.merit - LIB_MERIT); say(P, pk(P, [`그간 쌓은 공이 윗전에 올라갔다. ${headN ? J(headN, '이가') : (clan ? '가문 어른이' : '사문 어른이')} ${room}의 열쇠를 한 달 동안 내주었다. "읽은 것은 머리에만 담아라. 한 글자도 밖으로 나가서는 안 된다."`, `${clan ? '가문' : '사문'}의 일을 거듭 해낸 상으로 ${room} 출입이 한 달 허락되었다. 아무나 들이는 곳이 아니다.`]), 'act', P.month); }
   const sharp = P.traits.reduce((x, t) => x + ({ 꼼꼼함: 15, 박학: 15, 일목십행: 12, '눈치 빠름': 10, '책을 가까이함': 10, 똑똑함: 8, 난독증: -15, 문맹: -30 }[t.n] || 0), 0);
   const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + LIFE.aptMod(P.apt.오성, 3);
   const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : f.rel === '불' ? [`${I().J(room, '을를')} 지키는 노승`, '귀가 어두운 서고지기 노승'] : f.rel === '도' ? [`${I().J(room, '을를')} 지키는 늙은 도인`, '귀가 어두운 서고지기 노인'] : [`${I().J(room, '을를')} 지키는 노인`, '귀가 어두운 서고지기 노인']);
@@ -230,7 +234,7 @@ function* libraryDuty(P, f, foe, earned) {
   // 3) 집안·사문의 옛일
   const enemy = foe ? foe.n : '이웃 문파';
   say(P, `${clan ? '선대 가주' : '전대 장문인'}의 일기 한 권이 서가 뒤로 떨어져 있었다. "${J(enemy, '과와')}의 일은 내 대에서 끝내지 못했다. 뒤를 잇는 아이들에게 짐을 남긴다." 마지막 장은 찢겨 나가고 없었다.`, 'act', P.month);
-  if (eye >= 55) say(P, `찢긴 자국이 고르다. 누군가 칼로 도려낸 것이다. ${room}의 열쇠를 가진 사람은 몇 되지 않는다.`, 'ng', P.month);
+  if (eye >= 55) say(P, `찢긴 자국이 고르다. 누군가 칼로 도려낸 것이다. ${room}의 열쇠를 가진 사람은 몇 되지 않는다.${headN ? ` ${headN}도 그 가운데 하나다.` : ''}`, 'ng', P.month);
   else say(P, `${J(keeper, '이가')} 다가와 책을 받아 들었다. "아이가 볼 책은 아니다." 노인은 그 책을 품에 넣고 나갔다.`, 'muted', P.month);
 }
 // 서고에서 적어 둔 줄이 경지가 오르며 다시 떠오른다
