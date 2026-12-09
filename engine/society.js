@@ -29,7 +29,7 @@ SOC.onOutlaw = function (P, why) {
 const PARDON_WHY = { deed: '세운 공', surrender: '스스로 받은 벌', culprit: '잡아 온 진범', hermit: '흘러간 세월' };
 function pardon(P, k) {
   const i = I(), f = P.flags; if (!f.gongjeok) return;
-  f.gjPast = f.gongjeok; f.gongjeok = null; f.pardoned = P.year; f.pardonK = k; f.redeem = null;
+  f.gjPast = f.gongjeok; f.gongjeok = null; f.bounty = 0; /* 걸린 목값도 거둔다(engine/peril.js bountyOf) */ f.pardoned = P.year; f.pardonK = k; f.redeem = null;
   P.infamy = Math.round(P.infamy * 0.6); P.align = Math.min(100, P.align + 10);
   for (const x of G.FACTIONS) if (x.t === '정') i.repAdd(P, x.id, 20, true);
   i.say(P, `무림맹이 추살령을 거두었다. ${PARDON_WHY[k] || '지난 일'}을 보고 내린 결정이라 했다. 관문마다 붙었던 내 얼굴이 하나둘 떼어졌다. 사람들이 나를 보는 눈은 아직 다 풀리지 않았다.`, 'big');

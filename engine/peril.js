@@ -16,7 +16,8 @@ const POISON_DIE = [0.6, 0.45, 0.32, 0.22, 0.12, 0.06, 0.02, 0.01, 0];
 function heatOf(P) {
   const i = I();
   const inf = i.stageOf(P.infamy || 0);
-  const foes = i.relPeople(P, ['원수']).filter(b => b.alive !== false && !b.captive && (b.realm || 0) >= Math.max(0, P.realm - 2) && !/노파|노인|할머니|할아버지|아낙|과부|어미|아비|농부|소작농|점원|하녀|약재상|부탁한|딸을 찾는|아들을 찾는|서생|선비|훈장/.test(b.role || '')); // 칼을 들지 않는 원수(부탁을 외면당한 노파 등)는 찾아와 칼을 겨누지 않는다(2026-12-04 QA)
+  // 2026-12-09 QA: 아흔 살 일류 산적이 현경의 고을을 치러 오고, 이제 내 수하가 된 사람이 원수로 찾아왔다. 일흔다섯 넘은 늙은이와 내 사람(수하·제자·의형제)은 칼을 들고 찾아오지 않는다
+  const foes = i.relPeople(P, ['원수']).filter(b => b.alive !== false && !b.captive && (b.age == null || b.age <= 75) && !(b.rels || []).some(r => ['수하', '제자', '의형제', '배우자', '정인'].includes(r)) && (b.realm || 0) >= Math.max(0, P.realm - 2) && !/노파|노인|할머니|할아버지|아낙|과부|어미|아비|농부|소작농|점원|하녀|약재상|부탁한|딸을 찾는|아들을 찾는|서생|선비|훈장/.test(b.role || '')); // 칼을 들지 않는 원수(부탁을 외면당한 노파 등)는 찾아와 칼을 겨누지 않는다(2026-12-04 QA)
   const facs = (window.FACTIONS || []).filter(f => ((P.rep || {})[f.id] || 0) <= -100 && i.factionAlive(P, f.id) && !['beggar', 'info'].includes(f.lad));
   const blood = (P.kills || 0) >= 10 ? 1 : 0;
   const WL = LIFE.WAR && LIFE.WAR.L; // 전쟁의 주목도가 아주 높으면 노림에 1을 얹고, 이름을 바꾸고 숨은 탈영자는 덜 받는다(engine/warlife.js)
@@ -24,6 +25,17 @@ function heatOf(P) {
   return { h: P.flags.quiet ? h * 0.6 : h, foes, facs, inf };
 }
 PR.heatOf = heatOf;
+// 내 목에 걸린 값(2026-12-09 QA: 악명 단계 끝(둘)에 묶여 126년 동안 190냥이었다. 추살령 글은 해마다 올랐다고 한다).
+// 악명의 크기, 벤 사람 수, 공적으로 선포된 햇수만큼 오르고 내려가지 않는다. 사면되면 society.js가 flags.bounty를 지운다
+function bountyOf(P) {
+  const i = I(), inf = i.stageOf(P.infamy || 0), yrs = P.flags.gongjeok ? Math.max(0, P.year - P.flags.gongjeok) : 0;
+  const v = Math.round(30 + Math.pow(4, Math.min(5, inf)) * 10 + Math.min(200, P.kills || 0) * 6 + (yrs ? 80 * Math.pow(yrs, 1.3) : 0) + (P.flags.wanted ? 200 : 0));
+  P.flags.bounty = Math.max(P.flags.bounty || 0, v);
+  return P.flags.bounty;
+}
+// 그 값을 보고 오는 사냥꾼의 경지: 몇십 냥이면 이류·일류, 수천 냥이면 절정, 몇만 냥이라야 초절정이 움직인다. 내 경지를 따라오지 않는다
+function hunterBand(amt) { return amt < 150 ? [1, 3] : amt < 1500 ? [2, 4] : amt < 15000 ? [3, 5] : amt < 150000 ? [4, 5] : [5, 6]; }
+PR.bountyOf = bountyOf; PR.hunterBand = hunterBand;
 
 // 독을 받는 자리. who: 독을 넣은 쪽의 이름, why: 까닭(기록용)
 function* poison(P, who, why) {
@@ -85,7 +97,9 @@ function* hunt(P, H, wave) {
   if (kind === 'foe') { n = pk(P, H.foes); who = n.name; lead = `${J(n.name, '이가')} 직접 찾아왔다. 이번에는 끝을 보겠다는 눈이었다.`; }
   else if (kind === 'foeHire') { const f0 = pk(P, H.foes); n = i.makeNpc(P, '살수', [0, 1]); who = `${f0.name}의 손`; lead = `${f0.name}${J(f0.name, '이가').slice(-1)} 돈으로 칼을 샀다는 말이 돌던 참이었다.`; }
   else if (kind === 'fac') { const f = pk(P, H.facs); n = i.makeNpc(P, `${f.n}의 추살대`, [0, 1]); n.org = f.n; n.fid = f.id; who = f.n; lead = `${J(f.n, '이가')} 끝내 사람을 풀었다.`; }
-  else { n = i.makeNpc(P, '현상금 사냥꾼', [-1, 1]); who = '현상금 사냥꾼'; lead = `내 목에 걸린 현상금이 ${i.money(Math.round(30 + Math.pow(4, H.inf) * 10))}이라는 방이 붙었다.`; }
+  else { const amt = bountyOf(P); n = i.makeNpc(P, '현상금 사냥꾼', [-1, 1], { band: hunterBand(amt) }); who = '현상금 사냥꾼'; lead = `내 목에 걸린 현상금이 ${i.money(amt)}이라는 방이 붙었다.`; }
+  // 내 경지에 한참 못 미치는 칼은 싸움이 되지 않는다: 한 줄로 끝난다(2026-12-09 사용자: 힘 차이가 압도적이면 그냥 쓸어버린다)
+  if (!(kind === 'foe') && n.realm <= P.realm - 3) { i.say(P, `${lead} ${kind === 'bounty' ? '현상금 사냥꾼 몇이' : `${who}에서 보낸 자들이`} 고을 어귀까지 왔다가 내 기척을 읽고는 칼을 뽑지도 못하고 물러갔다.`, 'muted', P.month); return; }
   // 독은 사람을 사서 넣는다: 원수가 산 손·세력은 칼 대신 독을 쓰기도 한다
   const usePoison = kind !== 'foe' && kind !== 'bounty' && P.R() < 0.35;
   if (wave > 0) i.say(P, '한 무리를 물리친 지 달포도 되지 않아 또 사람이 왔다.', 'ng', P.month);

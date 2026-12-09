@@ -265,6 +265,16 @@ W.campaign = function* (P, o) {
   // 진중의 일(engine/warlife.js): 주목도·군사·적의 계책이 이 판을 건드린다
   const WL = W.L, X = { B, me, foe, L, s, o, h, log, ask, insight, foeChamp, champ: null, strat: null };
   if (WL) WL.begin(P, X);
+  // 압도(2026-12-09 사용자: 힘 차이가 압도적이면 그냥 쓸어버린다. 한 줄, 고를 것 없음). 무리의 값(경지 눈금 × 머릿수)과 앞장선 고수의 값을 합해 여섯 배를 넘거나,
+  // 내가 저쪽 우두머리보다 두 경지 위이고 무리도 두 배를 넘으면 원정 장면을 열지 않는다. 사기·장비·사람을 조금만 잃고 끝난다
+  { const army = (m, a) => m * Math.exp(lv(a)), mine = army(me.men, myAvg) * EQK[me.eq] + cw(myCh, myW) * 3, theirs = army(foe.men, foe.avg) * EQK[foe.eq] + cw(foe.champs, foeW) * 3;
+    const ratio = mine / Math.max(1, theirs);
+    if (ratio >= 6 || (P.realm >= L.realm + 2 && ratio >= 2)) {
+      st.sweep = (st.sweep || 0) + 1; B.sweep = true; routed = 1;
+      me.lost = Math.round(Math.min(me.men * 0.02, foe.men * 0.03 * (P.R() + 0.3))); foe.men = Math.round(foe.men * (0.2 + P.R() * 0.2)); me.mor = Math.min(95, me.mor + 5);
+      log(o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 쳤다. ${L.name}${J(L.name, '이가').slice(-1)} 이끄는 ${foe.men0.toLocaleString()}명은 맞서 보기도 전에 무너졌다. 싸움이라 부를 것도 없었다.` : `${J(o.foe, '이가')} ${foe.men0.toLocaleString()}명으로 밀려왔다가 첫 부딪침에 무너졌다. ${L.name}${J(L.name, '은는').slice(-1)} 깃발을 버리고 달아났다. 싸움이라 부를 것도 없었다.`, 'ok');
+      return end(true, false);
+    } }
   
   // 0. 앞머리
   const head = o.attack ? `${J(C.name, '이가')} ${me.men.toLocaleString()}명으로 ${J(o.foe, '을를')} 치러 나선다. 저쪽은 ${o.men.toLocaleString()}명${rally === o.men ? (o.coal ? '(연합의 깃발 아래 여러 문파의 무사들이 모였다)' : '(본산이 위태롭다는 말에 속가 제자와 이웃 동맹이 몰려왔다)') : ''}, 앞장선 자는 ${J(L.name, '이다')}. 싸울 땅은 ${o.foe}의 ${T.n}, 때는 ${B.se}이다.`
