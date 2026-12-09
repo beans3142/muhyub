@@ -114,7 +114,8 @@ V.hint = function (P, c, npc, per, U, t) {
   if (!c || c.ab) return '';
   const RD = LIFE.READ; if (!RD) return oldHint(P, c, npc, per, U, t);
   const L = RD.lens(P), fight = c.c === '싸움', st = fight ? null : c.c, free = !c.c || c.c === '없음';
-  const k = RD.clarity(P, st, L), b = RD.band(k), pk = a => RD.pk(P, a); L._used = new Set();
+  if (RD.famTick) RD.famTick(P, free || fight ? '일' : st, `${t ? t.id : ''}/${P.year}/${P.month}/`); // 같은 갈래의 일을 겪은 횟수(R.depth)
+  const k = RD.clarity(P, free || fight ? null : st, L), b = RD.band(k), pk = a => RD.pk(P, a); L._used = new Set();
   const A = t && (G.FORESIGHT || {})[t.id], ai = A && A.c ? t.ch.indexOf(c) : -1, own = ai >= 0 && A.c[ai];
   const okE = effOf(P, c, 'ok', npc), badE = effOf(P, c, 'bad', npc), eat = EAT.test(c.t || '');
   const parts = [];
@@ -128,7 +129,7 @@ V.hint = function (P, c, npc, per, U, t) {
   if (au) parts.push(au);
   else if (b >= 1) {
     const kg = Math.max(0, k - 0.1), gs = RD.gains(P, okE, L);
-    if (gs.length && RD.band(kg) >= 1 && (b >= 2 || free || P.R() < 0.45)) {
+    if (gs.length && RD.band(kg) >= 1 && b >= 2) { // 무엇을 얻을지는 짐작이 설 만큼 겪은 뒤에야 보인다(2026-12-09)
       const pre = free || eat || gs[0].luck ? '' : fight ? pk(['이기면 ', '꺾으면 ', '이겨 내면 ']) : pk(['잘되면 ', '일이 풀리면 ', '뜻대로 되면 ']);
       parts.push(pre + RD.hedge(P, RD.gainClaim(P, gs, eat, L), kg, L, !!pre));
       if (gs[1] && gs[1].pri >= 2 && b >= 3 && P.R() < 0.45) { const p2 = pk(['게다가 ', '덤으로 ', '']); parts.push(p2 + RD.hedge(P, gs[1].a, kg, L, !!p2)); }
@@ -176,9 +177,11 @@ function oldHint(P, c, npc, per, U, t) {
   if (U && U.ci === c && U.seen) parts.push(U.seen >= 2 ? UNDER_WARN[U.k][1] : UNDER_WARN[U.k][0]);
   return parts.filter(Boolean).join('. ');
 }
-V.fore = (P, c) => LV(insight(P, c && c.c));
+// 겪은 만큼만(R.depth): 눈치가 밝아도 겪어 보지 못한 사람은 도입부의 낌새를 읽지 못한다(2026-12-09)
+const capLV = (P, lv, st) => { const RD = LIFE.READ; if (!RD || !RD.depth) return lv; const d = RD.depth(P, st); return Math.min(lv, d >= 0.8 ? 3 : d >= 0.5 ? 2 : d >= 0.3 ? 1 : 0); };
+V.fore = (P, c) => capLV(P, LV(insight(P, c && c.c)), c && c.c);
 // 도입부: 사건마다 쓴 세 단(눈치·경지로 읽는 깊이). 높은 단이 낮은 단을 대신한다
-V.intro = function (P, t) { const A = (G.FORESIGHT || {})[t.id]; if (!A || !A.r) return ''; const lv = LV(insight(P, null)); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 2; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; }; // 1단(짐작)은 본문을 한 줄로 되풀이할 뿐이라 쓰지 않는다
+V.intro = function (P, t) { const A = (G.FORESIGHT || {})[t.id]; if (!A || !A.r) return ''; const lv = capLV(P, LV(insight(P, null))); if (P._twPre && A.tw && lv >= 2) { const l = A.tw[lv >= 3 ? 1 : 0] || A.tw[0]; if (l) return l; } for (let k = Math.min(lv, A.r.length); k >= 2; k--) if (A.r[k - 1]) return A.r[k - 1]; return ''; }; // 1단(짐작)은 본문을 한 줄로 되풀이할 뿐이라 쓰지 않는다
 // ---------- 엔진에 박힌 사건의 귀띔(T15) ----------
 // 데이터 사건은 V.hint가 선택지의 효과 목록을 읽는다. 습격·재난·추살대·포로·원수처럼 엔진에 박힌 사건은 효과 목록이 없으므로,
 // 그 자리에서 실제로 굴리는 판정(odds)과 싸움 가늠(guessOdds)에, 그 코드가 실제로 내는 손해·이득을 말로 얹는다. 숫자는 쓰지 않는다.
@@ -200,7 +203,7 @@ V.eng = function (P, o) {
   return split2(parts.filter(Boolean).slice(0, 3), nPre);
 };
 // 엔진 사건의 도입부 낌새: V.intro처럼 눈치·경지 2단(눈치)·3단(확신)에서만 한 줄. 1단은 본문을 되풀이할 뿐이라 쓰지 않는다
-V.sense = function (P, l2, l3) { const lv = LV(insight(P, null)); const l = lv >= 3 ? l3 || l2 : lv >= 2 ? l2 : ''; return l ? `<div class="sense">${l}</div>` : ''; };
+V.sense = function (P, l2, l3) { const lv = capLV(P, LV(insight(P, null))); const l = lv >= 3 ? l3 || l2 : lv >= 2 ? l2 : ''; return l ? `<div class="sense">${l}</div>` : ''; };
 
 // ---------- 제안 뒤의 속사정 ----------
 // 겉으로는 같은 "~가 ~를 제안한다"이다. 속은 순수한 호의, 사람을 끌어들이려는 첫 수(영입), 장물, 어느 세력이 찾는 물건 넷 중 하나다.

@@ -1365,7 +1365,7 @@ D.yearEnd = function (P, sch) {
   }
   D.hints = function (P, q) {
     if (!q || !Array.isArray(q.options)) return q;
-    const p = Math.max(0.05, Math.min(0.95, (D.sharp(P) - 70) / 80));
+    const p = Math.max(0.05, Math.min(0.95, (D.sharp(P) - 70) / 80)) * (LIFE.READ && LIFE.READ.depth ? Math.min(1, LIFE.READ.depth(P) / 0.45) : 1); // 눈치가 밝아도 겪은 만큼만(2026-12-09)
     const read = P.R() < p;
     const options = q.options.map(o => {
       if (!Array.isArray(o) || !o[1] || o[2] === 'fore') return o;
@@ -1380,9 +1380,12 @@ D.yearEnd = function (P, sch) {
   };
   const plainT = t => String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   // 질문 본문은 고른 뒤에 본다: 엔진이 앞뒤 어디에도 같은 글을 남기지 않았을 때만 고른 줄 앞에 끼운다
+  // 선택지 밑에 옅은 글씨(짐작)가 보였으면 기록에도 같이 남긴다: 「옵션 (짐작: …)」(2026-12-09)
+  D.optRec = o => { if (!Array.isArray(o)) return plainT(o); const l = plainT(o[0]), h = o[1] ? plainT(LIFE.aptLabel ? LIFE.aptLabel(o[1]) : o[1]).split('␞').map(x => x.trim().replace(/[.。]\s*$/, '')).filter(Boolean).join('. ') : ''; return h && GUESSY.test(h) ? `${l} (짐작: ${h})` : l; };
+  const GUESSY = /(것 같|지도|듯하|성싶|것으로 보|것이다|공산|틀림없|분명|거다|모르겠|몰라|보인다|일이다|감이|가늠|무섭|세 보|상대가|상대다|기도가|호각|방심|낌새|기운|기색)/; // 짐작 말투인 귀띔만(계획 메뉴의 설명 글은 빼고)
   D.recAsk = function (P, v) {
     const card = P.log[P.log.length - 1];
-    return { card, at: card ? card.lines.length : 0, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [] };
+    return { card, at: card ? card.lines.length : 0, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [], optsH: Array.isArray(v.options) ? v.options.map(D.optRec) : [] };
   };
   D.recPick = function (P, v, a, rec) {
     const card = rec.card; if (!card) return;
@@ -1393,13 +1396,13 @@ D.yearEnd = function (P, sch) {
       const pick = typeof a === 'string' ? a : rec.opts[a];
       if (pick || a != null) {
         add.push({ t: `▸ ${pick || a}`, cls: 'pick', m: P.month || null });
-        if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${rec.opts.join(' · ')}`, cls: 'opts', m: P.month || null });
+        if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: P.month || null });
         P._optsRec = null;
       }
     }
     else if (rec.opts.length > 1) { // 엔진이 고른 줄만 남기고 선택지를 안 남겼으면 그 줄 바로 뒤에
       const k = added.findIndex(l => l.cls === 'pick'), nx = added[k + 1];
-      if (!(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, { t: `고를 수 있던 길: ${rec.opts.join(' · ')}`, cls: 'opts', m: added[k].m || null });
+      if (!(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, { t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: added[k].m || null });
     }
     if (add.length) card.lines.splice(rec.at, 0, ...add);
   };
@@ -1417,7 +1420,7 @@ D.yearEnd = function (P, sch) {
       // 기록에 고를 수 있던 길을 남긴다(2026-12-03 사용자 요청: 기록만 보고도 그때 무엇을 고를 수 있었는지 알게). 고른 줄(▸) 바로 뒤에 붙는다
       if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
       if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) { if (!P._askN || P._askN.y !== P.year) P._askN = { y: P.year, n: 0 }; P._askN.n++; } // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
-      P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(o => String(o[0]).replace(/<[^>]+>/g, '')) : null;
+      P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(D.optRec) : null;
       // QA(2026-12-09 사용자: 이벤트의 선택·대화가 기록에 전부 나와야 한다): 질문 본문과 고른 것을 엔진이 안 남겼으면 여기서 남긴다
       const rec = v && v.ask && !v.notice ? D.recAsk(P, v) : null;
       const a = yield v; r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);

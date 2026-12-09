@@ -31,14 +31,40 @@ R.lens = function (P) {
     w,
   };
 };
-// 또렷함: 0이면 아무것도 모른다, 1이면 훤히 본다
+// ---------- 겪은 만큼 보인다(2026-12-09) ----------
+// 사용자: "경지도 낮고 뭐 아는 것도 없는데 벌써부터 다 뜸". 눈치(insight)만으로는 보통 사람도 결과까지 훤히 읽었다.
+// 앞일을 읽는 깊이의 상한을 경지·실전·살아온 경험·그 일의 솜씨·같은 일을 몇 번 겪었나로 정한다.
+// 상한 0.14 아래는 아무 짐작도 없다, 0.36 아래는 될까 말까의 막연한 느낌만, 0.6 아래는 얻고 잃을 것까지 '것 같다', 그 위로 단정.
+// 열네 살 아래 아이는 대개 아무것도 모른다. 삼류 젊은이는 막연한 느낌, 이류는 짐작, 일류 이상이나 한 우물을 판 사람은 단정한다.
+const DEP_REALM = [0, 0.06, 0.14, 0.24, 0.34, 0.42, 0.5, 0.56, 0.6];
+const FT_REALM = [0, 0.12, 0.24, 0.36, 0.46, 0.54, 0.6, 0.64, 0.68];
+const expertOf = (P, st) => { if (!st || !P.st || !(st in P.st) || P.age < 14) return 0; return clamp((I().baseOf(P, st) - 110) / 90, 0, 1); };
+// 같은 갈래의 일을 몇 번 앞에 두어 보았나(한 질문에 한 번만 센다)
+R.famTick = function (P, key, at) { const f = P.fam || (P.fam = {}); if (P._famAt === at + key) return; P._famAt = at + key; f[key] = Math.min(99, (f[key] || 0) + 1); };
+R.depth = function (P, st, L) {
+  L = L || R.lens(P);
+  const w = LIFE.H ? LIFE.H.worldly(P) : clamp(P.age - 12, 0, 40);
+  let d = 0.04 + DEP_REALM[P.realm || 0] + Math.min(P.real || 0, 1000) / 1000 * 0.18 + clamp(w / 60, 0, 1) * 0.22
+    + expertOf(P, st) * 0.18 + Math.min(10, (P.fam || {})[st || '일'] || 0) / 10 * 0.15;
+  if (L.vet) d += 0.1; if (L.fate || L.seer) d += 0.06; if (L.head) d += 0.05; if (L.scholar && /학식|지략|의술|이해/.test(st || '')) d += 0.05;
+  if (L.kid) d = Math.min(d, P.age < 10 ? 0.1 : 0.2); if (L.dim) d = Math.min(d, 0.3);
+  return clamp(d, 0, 1);
+};
+// 싸움 상대를 읽는 깊이: 경지와 칼을 섞어 본 횟수가 거의 전부다
+R.fightDepth = function (P, L) {
+  L = L || R.lens(P);
+  let d = 0.1 + FT_REALM[P.realm || 0] + Math.min(P.real || 0, 1000) / 1000 * 0.35 + expertOf(P, '수읽기') * 0.1 + (L.vet ? 0.08 : 0);
+  if (L.kid) d = Math.min(d, 0.2); if (L.dim) d = Math.min(d, 0.3);
+  return clamp(d, 0, 1);
+};
+// 또렷함: 0이면 아무것도 모른다, 1이면 훤히 본다. 눈치가 밝아도 겪은 만큼(R.depth)만 본다
 R.clarity = function (P, st, L) {
   L = L || R.lens(P);
   const v = LIFE.V && LIFE.V.insight ? LIFE.V.insight(P, st) : 60;
   let k = (v - 35) / 75;
   if (L.vet) k += 0.08; if (L.fate) k += 0.06;
   if (L.dim) k = Math.min(k, 0.32); if (L.kid) k = Math.min(k, 0.42);
-  return clamp(k + (P.R() - 0.5) * 0.12, 0, 1);
+  return clamp(Math.min(k + (P.R() - 0.5) * 0.12, R.depth(P, st, L) + (P.R() - 0.5) * 0.06), 0, 1);
 };
 // 흐린 눈은 빗나간다: 실제 확률에 흔들림을 섞는다. 우둔한 눈은 좋게 보는 쪽으로 기운다
 R.seen = function (P, p, k, L) {
@@ -97,9 +123,8 @@ const OMEN = [[0.72, [['길한 기운이 이쪽으로 기운다', '길한 기운
 const bandOf = (T, p) => T.find(x => p >= x[0])[1];
 R.chance = function (P, p, k, L) {
   L = L || R.lens(P);
-  // 아이와 우둔한 사람은 모른다고 하기보다 단순하게(때로는 틀리게) 짐작한다
-  if ((L.dim || L.kid) && band(k) === 0 && P.R() < 0.7) k = 0.4;
-  if (band(k) === 0) return R.blank(P, L);
+  // 겪어 보지 못한 일은 짐작도 없다. 아이와 우둔한 사람만 가끔 막연한 느낌(때로는 틀리게)을 말한다
+  if (band(k) === 0) { if ((L.dim || L.kid) && P.R() < 0.18) k = 0.2; else return ''; }
   const q = R.seen(P, p, k, L);
   if (L.fate && !L.kid && !L.dim && P.R() < 0.6) { const o = pk(P, bandOf(OMEN, q)); return band(k) >= 3 ? o[0] : o[1]; }
   if (band(k) >= 3 && !L.dim && !L.kid && (band(k) === 4 || P.R() < 0.55)) return pk(P, bandOf(SURE, q));
@@ -121,7 +146,9 @@ R.fight = function (P, p, per) {
   let k = { exact: 0.92, realm: 0.7, shown: 0.48, odd: 0.3 }[per.level] || 0.4;
   k += (I().baseOf(P, '수읽기') - 100) / 300 + (L.vet ? 0.08 : 0) + (L.warrior ? 0.05 : 0);
   if (L.dim) k = Math.min(k, 0.35); if (L.kid) k = Math.min(k, 0.4);
-  k = clamp(k + (P.R() - 0.5) * 0.1, 0.15, 1);
+  // 경지 차이로 상대가 훤히 보여도(exact) 칼을 섞어 본 적이 드물면 승산까지는 못 읽는다
+  k = clamp(Math.min(k + (P.R() - 0.5) * 0.1, R.fightDepth(P, L) + (per.level === 'exact' ? 0.15 : 0)), 0.05, 1);
+  if (band(k) === 0) return pk(P, L.dim || L.kid ? ['무섭다', '잘 모르겠다', '세 보인다'] : ['얼마나 센지 감이 오지 않는다', '칼을 섞어 본 적이 드물어 가늠이 서지 않는다', '센지 약한지 알 수 없다']);
   const q = R.seen(P, p, k, L);
   if (per.level === 'odd' && q > 0.4) return pk(P, ['방심할 수 없다', '기척이 묘하다. 방심할 수 없을 것 같다', '보이는 게 다가 아닌 것 같다']);
   if (L.dim || L.kid) return R.hedge(P, pk(P, bandOf(FT_DIM, q)), k, L);
@@ -249,8 +276,7 @@ R.authored = function (P, own, k, L) {
   if (b >= 4) return natural ? f : g ? sure(g) : '';
   if (b === 3) return natural && (P.R() < 0.5 || !g) ? f : g ? sure(g) : '';
   if (b === 2) return g;
-  if (b === 1 && g) return maybe(g);
-  return '';
+  return ''; // 막연한 느낌(1단)뿐인 눈에는 무엇이 어떻게 될지까지 보이지 않는다(2026-12-09)
 };
 
 // ---------- 대화 선택지의 짧은 귀띔을 눈에 맞게 ----------
@@ -276,12 +302,12 @@ R.soft = function (P, h, npc) {
   const parts = h.split(/\.\s+|\s·\s/).filter(Boolean), out = [];
   for (let idx = 0; idx < parts.length; idx++) {
     const x = parts[idx].trim();
-    if (idx === 0 && STATW[x]) { const st = STATW[x] === 1 ? x : STATW[x]; const k = R.clarity(P, st, L); const p = LIFE.V && LIFE.V.odds ? LIFE.V.odds(P, st, 50) : 0.5; out.push(R.chance(P, p, k, L)); continue; }
+    if (idx === 0 && STATW[x]) { const st = STATW[x] === 1 ? x : STATW[x]; const k = R.clarity(P, st, L); const p = LIFE.V && LIFE.V.odds ? LIFE.V.odds(P, st, 50) : 0.5; const ch = R.chance(P, p, k, L); if (ch) out.push(ch); continue; }
     if (idx === 0 && x === '싸움' && npc && typeof npc === 'object' && LIFE.perceive) { const per = LIFE.perceive(P, npc); out.push(I().guessOdds(P, npc, per)); continue; }
     if (RULE.test(x)) { out.push(x); continue; }
     const k = R.clarity(P, null, L), a = toAdn(x);
     if (!a) { out.push(x); continue; }
-    if (band(k) === 0) { if (!out.length && idx === parts.length - 1) out.push(R.blank(P, L)); continue; }
+    if (band(k) === 0) continue; // 겪어 보지 못한 일이면 아무 말도 덧붙이지 않는다
     out.push(band(k) >= 4 && P.R() < 0.6 ? x : R.hedge(P, a, k, L));
   }
   return out.join('. ').replace(/([?!])\./g, '$1');
@@ -312,6 +338,9 @@ R.tip = function (P, key) {
   const sh = LIFE.D && LIFE.D.sharp ? LIFE.D.sharp(P) : 100;
   let k = clamp((Math.max(sh, I().baseOf(P, '수읽기')) - 50) / 90 + (L.vet ? 0.1 : 0) + (L.warrior ? 0.08 : 0) + (P.R() - 0.5) * 0.15, 0.2, 0.92);
   if (simple) k = Math.min(k, 0.4);
+  // 싸움을 겪은 만큼만 수가 보인다. 싸움이 낯선 사람은 이 수가 어떻게 될지 모른다
+  k = Math.min(k, R.fightDepth(P, L) + (P.R() - 0.5) * 0.06);
+  if (band(k) === 0 || (band(k) === 1 && P.R() < 0.5)) return '';
   let t = R.hedge(P, pk(P, T[simple ? 1 : 0]), k, L, true);
   if (TIP_TAIL[key] && !simple) t += (/[.?!]$/.test(t) ? ' ' : '. ') + pk(P, TIP_TAIL[key]); // '끝낼지도?.' 겹침 막기(2026-12-04 UI QA)
   return t;
