@@ -2997,6 +2997,165 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "C17m_n3": {
+  "age": 64,
+  "sex": "m",
+  "cls": "shadow"
+ },
+ "C17m_n4": {
+  "age": 58,
+  "sex": "m",
+  "cls": "shadow"
+ },
+ "B13_n4": {
+  "age": 62,
+  "sex": "m",
+  "cls": "inn",
+  "mood": "warm"
+ },
+ "B13_n5": {
+  "age": 68,
+  "sex": "m",
+  "cls": "inn"
+ },
+ "A26_n2": {
+  "age": 66,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "calm"
+ },
+ "A27_n2": {
+  "age": 70,
+  "sex": "m",
+  "cls": "civ",
+  "wb": 2
+ },
+ "A25_n3": {
+  "age": 64,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "D02_n1": {
+  "age": 64,
+  "sex": "m",
+  "cls": "mart"
+ },
+ "D05_n1": {
+  "age": 70,
+  "sex": "m",
+  "cls": "mart",
+  "mood": "warm"
+ },
+ "D07_n1": {
+  "age": 60,
+  "sex": "m",
+  "cls": "mart",
+  "lead": true
+ },
+ "A08_n1": {
+  "age": 14,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
+ "A07_n1": {
+  "age": 13,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "mood": "warm"
+ },
+ "C07_n8": {
+  "age": 24,
+  "sex": "m",
+  "cls": "mart"
+ },
+ "D01_n1": {
+  "age": 22,
+  "sex": "m",
+  "cls": "mart"
+ },
+ "C29_n4": {
+  "age": 62,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "C29_n5": {
+  "age": 46,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "A14_n1": {
+  "age": 24,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
+ "A29_n2": {
+  "age": 66,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
+ "A28_n2": {
+  "age": 70,
+  "sex": "f",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "B11_n4": {
+  "age": 62,
+  "sex": "m",
+  "cls": "merchant",
+  "mood": "warm"
+ },
+ "B07_n5": {
+  "age": 66,
+  "sex": "m",
+  "cls": "herb",
+  "mood": "warm"
+ },
+ "E02_n3": {
+  "age": 66,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "porter"
+ },
+ "B03_n1": {
+  "age": 44,
+  "sex": "m",
+  "cls": "fish"
+ },
+ "C16_n3": {
+  "age": 14,
+  "sex": "m",
+  "cls": "shadow"
+ },
+ "E04_n4": {
+  "age": 13,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "shady",
+  "mood": "sly"
+ },
+ "E01_n3": {
+  "age": 46,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "village"
+ },
  "C14m_o1": {
   "age": 40,
   "sex": "m",
