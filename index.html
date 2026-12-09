@@ -609,7 +609,7 @@ body{background:var(--bg);color:var(--ink)}
 .scene-art{container-type:size}
 .scene-art figure img{width:auto!important;max-width:none!important;height:calc(100cqh * var(--hs,1))!important;max-height:none!important}
 .stage:has(#decision.scene-decision) .scene-art{top:0!important;bottom:0!important}
-.stage:has(#decision.scene-decision) .scene-art figure img{height:calc(128cqh * var(--hs,1))!important;transform:translateY(30cqh)} /* 땅을 장면 밑 30%에 두고 키만큼 세운다: 어른은 머리가 위끝, 여섯 살은 장면 가운데쯤 */
+.stage:has(#decision.scene-decision) .scene-art figure img{height:calc(var(--z,128) * 1cqh * var(--hs,1))!important;transform:translateY(calc(var(--drop,28) * 1cqh))} /* --z·--drop은 drawCast가 장면마다 정한다 */
 </style></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -1050,7 +1050,10 @@ function story() {
   const sItem = !scene.people.length && cur && cur.type === 'ask' && !cur.face ? itemArt(cur.q.ask + ' ' + plain(cur.q.text || '')) : null;
   hiSet([nameText(P), ...cast.map(n => n.name), cur && cur.q && (cur.q.who || cur.q.npc || {}).name, cur && cur.r && (cur.r.who || cur.r.npc || {}).name]);
   spkSeq = [];
-  const drawCast = cast => { const html = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map(n => `<figure class="${n.aura || ''}" style="--hs:${(n.id === portrait(P) ? heightScale(n.id, P.traits, P.age, P.sex) : heightScale(n.id, n.tr, n.age, n.sex)).toFixed(3)}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
+  // 사건 중 확대(--z)와 땅 높이(--drop)는 장면마다: 제일 큰 사람 머리가 위끝, 제일 작은 사람 얼굴이 대화창 위에 남도록. 한 장면 안의 키 비율은 그대로
+  const drawCast = cast => { const hsv = cast.map(n => n.id === portrait(P) ? heightScale(n.id, P.traits, P.age, P.sex) : heightScale(n.id, n.tr, n.age, n.sex));
+    if (hsv.length) { const mx = Math.max(...hsv), mn = Math.min(...hsv), z = Math.min(128, mx - mn > 0.01 ? 34 / (mx - mn) : 128); $('sceneArt').style.setProperty('--z', z.toFixed(1)); $('sceneArt').style.setProperty('--drop', Math.max(0, z * mx - 100).toFixed(1)); }
+    const html = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map((n, i) => `<figure class="${n.aura || ''}" style="--hs:${hsv[i].toFixed(3)}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
     if (html !== $('sceneArt').dataset.h) { $('sceneArt').innerHTML = html; $('sceneArt').dataset.h = html; } $('sceneArt').classList.toggle('ensemble', !sItem && cast.length > 1); };
   // 장면 배경: 있는 곳·밤·전쟁에 맞춰(ui/core.js bgOf). 기록을 펼치면 감춘다
   const bg = bgOf(P, cur); $('stage').style.backgroundImage = bg ? `url(art/bg/${bg}.webp)` : ''; $('stage').classList.toggle('has-bg', !!bg);
