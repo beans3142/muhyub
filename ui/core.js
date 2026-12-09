@@ -1198,18 +1198,19 @@ function hiText(html) {
 //  onResult(r) → Promise          갈림길 직후의 결과 { title, pick, lines, deltas, face }
 //  onTick(kind)                   'month' | 'year' | 'start'
 //  onEnd(e, rec)                  생의 끝
-const autoMonths = P => (P.year || 0) * 12 + (P.month || 1); // 자동 기한은 달로 센다(해가 바뀌는 결산 때 나이가 먼저 오르지 않을 수도 있어서)
+// 자동 기한은 실제로 흐른 달 수로 센다(P.month는 사건 순서에 따라 앞뒤로 흔들린다). 달 틱이 없는 어린 해는 해 틱에서 열두 달을 뺀다
+const autoTick = (P, k) => { if (P.autoLeft == null) return; if (k === 'month') { P.autoLeft--; P._autoMT = true; } else { if (!P._autoMT) P.autoLeft -= 12; P._autoMT = false; } };
 const Game = {
   P: null, speed: 1, paused: false, auto: false, hooks: null,
   // 자동 진행: 성향(L.AUTO_STYLES)과 기한(나이). 기한이 차면 자동을 끄고 다음 갈림길에서 멈춘다
   setAuto(P, on, style, years) {
     this.auto = !!on; if (!P) return; P.auto = this.auto;
-    if (on) { P.autoStyle = style == null ? null : style; P.autoUntil = years ? P.age + years : null; P.autoEndM = years ? autoMonths(P) + years * 12 : null;
+    if (on) { P.autoStyle = style == null ? null : style; P.autoUntil = years ? P.age + years : null; P.autoLeft = years ? years * 12 : null; P._autoMT = false;
       if (L._in && L._in.say) L._in.say(P, `▸ 자동 진행: ${style == null ? '운에 맡긴다' : L.AUTO_STYLES[style].k}${years ? `, ${years}년` : ', 끝까지'}`, 'pick', P.month); }
-    else { P.autoUntil = null; P.autoEndM = null; }
+    else { P.autoUntil = null; P.autoLeft = null; }
   },
   autoCheck(P) {
-    if (!this.auto || !P || P.autoEndM == null || autoMonths(P) < P.autoEndM) return;
+    if (!this.auto || !P || P.autoLeft == null || P.autoLeft > 0) return;
     this.setAuto(P, false);
     if (L._in && L._in.say) L._in.say(P, '자동 진행의 기한이 찼다. 다시 직접 고른다.', 'muted', P.month);
     this.hooks && this.hooks.onAutoEnd && this.hooks.onAutoEnd();
@@ -1264,8 +1265,8 @@ const Game = {
         if (this.demo.st === 'idle' && P.age >= this.demo.age) { this.demo.hit = true; this.paused = true; hooks.onDemo && hooks.onDemo(this.demo); }
         else { r = gen.next(ans); continue; }
       }
-      if (r.value && r.value.tick === 'month') { ticks++; this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); await this.wait(P.age < 6 ? 40 : 110, run); }
-      else if (r.value && r.value.tick === 'year') { this.autoCheck(P); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
+      if (r.value && r.value.tick === 'month') { ticks++; if (this.auto) autoTick(P, 'month'); this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); await this.wait(P.age < 6 ? 40 : 110, run); }
+      else if (r.value && r.value.tick === 'year') { if (this.auto) autoTick(P, 'year'); this.autoCheck(P); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
       r = gen.next(ans);
     }
     if (this.demo && !this.demo.hit && this.demo.tries++ < 40) { this.demo.seed++; seedRandom(this.demo.seed); return this.start(hooks, opts); } // 목표 나이 전에 죽으면 다시
