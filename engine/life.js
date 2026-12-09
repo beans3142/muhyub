@@ -890,7 +890,7 @@ function foeFac(role, opts) {
 }
 function facTop(f) { if (!f) return 5; if (f.lad === 'demon' && (f.prestige || 1) >= 3) return 7; /* 천마신교·광명성교는 대문파 몇을 합친 세력이다. 교주는 현경(2026-12-09) */ if (f.cat === '연합' || f.lad === 'league' || f.id === 'demon' || (f.prestige || 1) >= 3) return 6; return (f.prestige || 1) >= 2 ? 5 : 4; }
 function foeCap(P, role, opts, realm) {
-  if (opts.legendary || realm < 4 || PEER_ROLE.test(role || '')) return null; // 맞수에는 세력의 끝이 없다
+  if (opts.legendary || opts.contender || realm < 4) return null;
   const f = foeFac(role, opts), top = facTop(f);
   if (HUNT_ROLE.test(role || '')) return P.realm >= top ? top : top - 1;
   if (P.realm < 6 || realm < 6) return null;
@@ -899,8 +899,43 @@ function foeCap(P, role, opts, realm) {
   return Math.max(5, nat ? nat[1] : 0, f ? top : 0);
 }
 LIFE.foeCap = foeCap;
+// 경지가 높아질수록 맞수는 이름 없는 사람이 아니라 그 경지의 자리에 앉은 사람이다(2026-12-09 사용자: 처음 만날 때 현경이라면 맞수는 천마나 맹주, 사도제일인이어야 한다).
+// 초절정: 대문파·세가 장로, 마교 당주·호법, 사파 연합 대주 / 화경: 장문인·가주, 마교 장로·좌사, 사파 연합 부련주 / 현경: 천하제일을 다투는 셋(천마신교 교주·무림맹주·사도련주).
+// 그 세력이 지금 세상에 있고, 수장 자리면 세상의 실제 수장 이름을 쓴다. 맞지 않으면(그 시대에 그 세력이 없으면) 한 단 아래 자리로 내려간다
+const RIVAL_SEATS = {
+  7: [['demon', '교주'], ['league', '맹주'], ['sado', '련주']],
+  6: [['sect3', '장문인'], ['sect2', '장문인'], ['clan2', '가주'], ['demon', '장로'], ['demon', '좌사'], ['sado', '부련주'], ['league', '부맹주']],
+  5: [['sect2', '장로'], ['sect3', '장로'], ['clan2', '장로'], ['demon', '당주'], ['demon', '호법'], ['sado', '대주'], ['league', '대주'], ['salmun', '살주']],
+};
+const RIVAL_ROLE = /맞수|라이벌|도전자|경쟁/;
+function rivalSeat(P, want) {
+  const live = id => !P.world || !P.world.F || !P.world.F[id] || P.world.F[id].state !== 'gone';
+  for (let lv = Math.min(7, want); lv >= 5; lv--) {
+    const pool = []; // 갈래(정파 문파·세가·마교·사파 연합…)를 먼저 고르고 그 안에서 세력을 고른다. 세가 수가 많다고 맞수가 세가 장로로 쏠리지 않게
+    for (const [k, seat] of RIVAL_SEATS[lv]) {
+      const sub = [];
+      const fs = k === 'sect3' ? G.FACTIONS.filter(f => f.lad === 'sect' && (f.prestige || 1) >= 3) : k === 'sect2' ? G.FACTIONS.filter(f => f.lad === 'sect' && (f.prestige || 1) === 2) : k === 'clan2' ? G.FACTIONS.filter(f => f.lad === 'clan' && (f.prestige || 1) >= 2) : [facDef(k)].filter(Boolean);
+      for (const f of fs) if (live(f.id) && inEra(P, f) && !(P.member && P.member.fid === f.id)) sub.push({ f, seat, lv });
+      if (sub.length) pool.push(sub);
+    }
+    if (pool.length) return pk(P, pk(P, pool));
+  }
+  return null;
+}
+function inEra(P, f) { const y = P.start ? P.start.y + P.age : 0; return !f.from || !y || y >= f.from[0]; }
+LIFE.rivalSeat = rivalSeat;
 const PEER_ROLE = /맞수|경쟁|연적|도전자|후보|동기|또래|라이벌|비무 상대|사형|사저|사제|사매|동문/; // 나를 보고 나서는 사람·같은 대의 동문은 내 언저리에서 뽑는다
 function makeNpc(P, role, d, opts = {}) {
+  // 초절정 이상인 내 맞수는 그 경지의 자리에 앉은 사람으로 만든다(rivalSeat). 경지는 그 자리 폭이 정하고, 현경은 천하제일을 다투는 셋만
+  if (!opts.band && !opts.seated && RIVAL_ROLE.test(role || '') && P.realm >= 5) {
+    const s = rivalSeat(P, P.realm + Math.max(0, d ? d[1] : 0) > 7 ? 7 : P.realm);
+    if (s) {
+      const head = /교주|맹주|련주|장문인|가주/.test(s.seat), wl = head && P.world && P.world.F && P.world.F[s.f.id] && P.world.F[s.f.id].leader;
+      const n = makeNpc(P, `${s.f.n}의 ${s.seat}`, d, Object.assign({}, opts, { seated: true, fac: s.f, contender: s.lv >= 7, band: s.lv >= 7 ? [6, 7] : undefined, name: opts.name || (wl && wl.name) || undefined }));
+      n.org = s.f.n; n.fid = s.f.id; n.seatLv = s.lv; if (wl && wl.age) n.age = wl.age; n.rivalOf = role;
+      return n;
+    }
+  }
   const lo = d ? d[0] : 0, hi = d ? d[1] : 0;
   // 무공 없는 사람이 만나는 상대는 대개 범인·삼류다. 이류 이상은 드물다
   const base = P.realm;
@@ -909,7 +944,7 @@ function makeNpc(P, role, d, opts = {}) {
   // 현경은 당대에 0~3명(각 세력의 최강자)이라 길에서 만나는 상대가 되지 않는다. 역할 폭이 없는 상대는 초절정까지다
   // 역할 폭이 없는 상대는 절정까지다. 초절정 이상은 이름(장로·장문인·고수·마두 등)이 말해 주는 사람만 나온다(2026-12-03)
   const nat = opts.band ? null : facBand(P, role, opts) || roleBand(role);
-  const band = opts.band || nat || (PEER_ROLE.test(role || '') ? [0, 7] : [0, 4]); // 맞수·도전자는 위 끝이 없다(2026-12-09 사용자)
+  const band = opts.band || nat || [0, 4];
   // 2026-12-09 사용자: 상대의 경지는 내 경지가 아니라 그 사람의 세력과 자리가 정한다. 명문의 제자는 평범한 무가의 자제보다 세고, 대문파 장로끼리는 비슷하되
   // 소림·무당 같은 천하 대종(위상 3)이 조금 위다. 동네 무관에서 일류면 관주다. 자리 폭이 있는 사람은 그 폭 안에서 뽑고(아래가 많고 위가 적다),
   // 맞수·도전자처럼 나를 보고 나서는 사람과 자리 폭이 없는 사람만 예전처럼 내 경지 언저리에서 뽑는다
@@ -921,7 +956,7 @@ function makeNpc(P, role, d, opts = {}) {
   { const cap = foeCap(P, role, opts, realm); if (cap != null && realm > cap) realm = Math.max(0, cap); }
   // 현경은 천하제일인과 그 자리를 다투는 절대고수뿐이다(2026-12-09 사용자: 몇 번 말하냐). 자리·세력으로 만든 사람은 화경에서 멈추고,
   // 이름이 그렇게 말하거나(천하제일·절대고수) 줄거리가 그렇게 정한 사람(legendary), 현경인 나를 맞수로 찾아온 사람만 현경일 수 있다
-  if (realm >= 7 && !opts.legendary && !/천하제일|절대고수/.test(role || '') && !(PEER_ROLE.test(role || '') && P.realm >= 7)) realm = 6;
+  if (realm >= 7 && !opts.legendary && !/천하제일|절대고수/.test(role || '') && !opts.contender) realm = 6;
   // 당대 현경 자리는 셋까지다. 내가 아는 산 현경(나 포함)이 이미 셋이면 화경에 머문다
   if (realm === 7 && !opts.legendary && (P.realm >= 7 ? 1 : 0) + (P.bonds || []).filter(b => b.alive && b.realm >= 7).length >= 3) realm = 6;
   if (P.realm === 0 && realm >= 2 && !opts.keep && !opts.band && P.R() < 0.8) realm = Math.max(band[0], 1);
@@ -1103,8 +1138,13 @@ function* fight(P, n, opts = {}) {
       : ex === 'lose' ? (w0 ? ['밀리던 판이었지만 끝까지 칼을 놓지 않았다.', `빗나간 한 수 뒤에도 무너지지 않고 버텼다. ${J(nm, '이가')} 먼저 지쳤다.`, `등 뒤에 벽이 닿았을 때 ${nm}의 숨이 먼저 흐트러졌다.`] : null) : null;
     if (br && !opts.quiet) say(P, pk(P, br), w0 ? 'ok' : 'ng');
   }
+  // 비등한 겨룸은 승부가 나지 않고 끝나기도 한다. 처음 붙어서 승패가 나지 않은 사람이 맞수다(2026-12-09 사용자). 승부가 안 나는 끝을 받아 주는 자리(opts.draw)에서만
+  if (opts.draw && opts.spar && !reversal && p >= 0.2 && p <= 0.8 && (stage === '신승' || stage === '패' || (stage === '승' && n.realm === P.realm)) && P.R() < 0.75) { // 이길 확률이 한쪽으로 크게 기울지 않은 판에서 박빙으로 끝났을 때
+    stage = '무승부'; n.drawnY = P.year;
+    if (!opts.quiet) say(P, pk(P, [`백 합을 넘게 주고받았다. 해가 기울도록 어느 쪽도 한 발을 물리지 못했다. 누가 먼저랄 것 없이 칼을 거뒀다.`, `${J(n.name, '과와')} 동시에 뒤로 물러섰다. 숨이 턱까지 찼다. 서로 한참 노려보다 고개를 끄덕였다.`, `마지막 일격이 서로의 옷자락만 베고 지나갔다. ${J(n.name, '이가')} 먼저 웃었다. "오늘은 여기까지 합시다."`]), 'big');
+  }
   // 승패를 한 줄로 남긴다(9-57): 결과 카드가 이 줄을 보여 준다
-  if (!opts.quiet) say(P, `${J(n.name, '과와')} ${opts.spar ? '겨뤄' : '싸워'} ${{ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
+  if (!opts.quiet) say(P, `${J(n.name, '과와')} ${opts.spar ? '겨뤄' : '싸워'} ${{ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '끝내 승부를 가르지 못했다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
   if (afx) LIFE.AF.post(P, n, stage, afx, opts);
   if (LIFE.EG) LIFE.EG.after(P, n, /승/.test(stage), opts, stage); // 무엇이 승부를 갈랐나(신공의 기세·칼이 박히지 않는 외공 등)
   if (!opts.quiet && P.bodyEdge && P.R() < 0.4) { const w0 = stage === '대승' || stage === '승' || stage === '신승'; const tl = { 반응: w0 ? ['상대의 손이 움직이기 전에 내 몸이 먼저 나갔다.', '상대의 어깨가 들썩이는 것을 보고 피했는데, 칼은 그 뒤에야 왔다.', '눈으로 쫓기 전에 발이 먼저 옆으로 비켜 있었다.'] : [], 굼뜸: w0 ? [] : ['한 박자 늦었다. 보고 나서 움직이면 이미 늦다.', '피했다고 생각한 순간 옷자락이 찢겼다. 몸이 눈을 따라가지 못한다.', '막을 자리는 보였는데 손이 반 뼘 모자랐다.'], 지속: w0 ? ['오래 끈 싸움이었다. 먼저 숨이 무너진 쪽은 상대였다.', '상대의 칼이 점점 느려졌다. 내 숨은 아직 고르다.', '백 합이 넘어가자 상대가 먼저 칼끝을 내렸다.'] : [], 지침: w0 ? [] : ['싸움이 길어지자 팔이 무거워졌다.', '숨이 턱까지 차올라 칼끝이 자꾸 아래로 처졌다.', '오십 합을 넘기자 다리가 내 것 같지 않았다.'] }[P.bodyEdge] || []; const t = tl.length ? tl[(P.flags.edgeN = (P.flags.edgeN || 0) + 1) % tl.length] : ''; const es = P.flags.edgeSay || (P.flags.edgeSay = {}), ek = P.bodyEdge + (w0 ? 1 : 0); if (t && !(es[ek] > P.year - 3)) { es[ek] = P.year; say(P, t, 'muted'); } }
@@ -1179,7 +1219,8 @@ function* fight(P, n, opts = {}) {
   if (P.alive && LIFE.V) LIFE.V.latent(P, P.hurt >= 2 ? ['fight', 'crisis'] : opts.spar && /대회|비무대/.test(opts.title || '') ? ['fight', 'crowd'] : ['fight']);
   if (afx) LIFE.AF.end(P, n, win, afx, opts, res); else P._af = null;
   if (LIFE.RP && P.alive) LIFE.RP.afterFight(P, n, win, stage, opts); // 32단계: 비무 승패·칼을 맞댄 일을 그 사람의 기억에
-  return { stage, win, outcome: stage === '대승' ? '대성공' : win ? '성공' : stage === '대패' ? '대실패' : '실패', per, res };
+  if (stage === '무승부' && P.alive && n.alive !== false) meet(P, n, '맞수');
+  return { stage, win, draw: stage === '무승부', outcome: stage === '대승' ? '대성공' : win ? '성공' : stage === '대패' ? '대실패' : stage === '무승부' ? '실패' : '실패', per, res };
 }
 // ---------- 부상(12단계 보강): 외상·내상·병, 낫는 기간(달), 싸우는 힘 감소, 큰 패배의 후유증 ----------
 const WOUND_LV = ['', '경상', '중상', '위중'];
@@ -1367,6 +1408,8 @@ function makeEpithet(P, src) {
 // 특성의 bond: rate는 호감이 쌓이는 속도, start는 처음 만날 때 호감(9-26)
 function bondRate(P) { return fxAll(P, 'bond').reduce((x, b) => x * (b.rate || 1), 1); }
 function meet(P, n, rel) {
+  // 맞수는 처음 붙어서 승부가 나지 않은 사람이다(2026-12-09 사용자: 지금은 대충 맞수인가). 크게 이기거나 진 상대, 겨뤄 보지도 않은 사람은 아는 사람으로 남는다
+  if (rel === '맞수' && !n.drawnY && !(n.rels || []).includes('맞수')) rel = '아는 사람';
   if (n.since == null) n.since = P.year;
   if (n.id == null) { n.id = (P.nidSeq = (P.nidSeq || 0) + 1); n.bond = (n.bond || 0) + fxAll(P, 'bond').reduce((x, b) => x + (b.start || 0), 0); }
   if (n.age == null) fleshOut(P, n);
@@ -1379,6 +1422,8 @@ function meet(P, n, rel) {
   // 서로 어긋나는 사이는 함께 두지 않는다(2026-12-09 QA: 원수이면서 수하인 자가 죽이러 오고, 원수가 된 사부가 비전을 짚어 주고, 은인이면서 원수). 원수가 되면 가까운 사이는 옛 사이가 되고, 무릎 꿇거나 은혜로 묶이면 원한은 풀린 것으로 친다
   if (rel === '원수') n.rels = n.rels.map(r => r === '스승' ? '옛 스승' : r === '정인' ? '헤어진 사람' : r).filter(r => !['수하', '은인', '벗', '의형제', '은혜 입은 이'].includes(r));
   else if (['수하', '스승', '은인', '벗', '의형제', '정인', '제자'].includes(rel) && n.rels.includes('원수')) { n.rels = n.rels.filter(r => r !== '원수'); n.feudEnded = P.year; }
+  // 자리 없는 사람이 초절정 이상인 나의 맞수가 되면, 그 경지에 맞는 자리의 사람으로 이어진다(2026-12-09 사용자: 경지에 따른 맞수가 직책까지 자연스럽게)
+  if (rel === '맞수' && P.realm >= 5 && (n.realm || 0) >= 5 && !n.seatLv && !n.org && !n.saga && !n.legend) { const s = rivalSeat(P, n.realm); if (s && s.lv <= n.realm) { n.role = `${s.f.n}의 ${s.seat}`; n.org = s.f.n; n.fid = s.f.id; n.seatLv = s.lv; } }
   if (rel && !n.rels.includes(rel)) n.rels.push(rel);
   if (n.fid == null && n.org) n.fid = facIdByName(P, n.org);
   return n;
@@ -2505,8 +2550,8 @@ function* proposalYear(P, forced = false) {
     }
   } else if (motive === 'probe') {
     say(P, '일 이야기는 사라지고 상대의 손이 갑자기 내 손목을 노렸다. 사승과 실력을 떠보려는 수작이었다.', 'big');
-    const r = yield* fight(P, n, { spar: true });
-    meet(P, n, r.win ? '맞수' : '아는 사람'); n.intel = true;
+    const r = yield* fight(P, n, { spar: true, draw: true });
+    meet(P, n, r.draw ? '맞수' : '아는 사람'); n.intel = true;
     if (r.win) { n.bond += 10; addFame(P, 80); say(P, '상대는 손을 거두고 자신의 이름을 제대로 밝혔다.', 'ok'); }
   } else if (motive === 'manual') {
     say(P, '상대가 부탁한 것은 오래된 구결을 함께 푸는 일이었다.', 'art');
@@ -3495,6 +3540,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^rel:(-?)(.+)$/))) { if (npc && !m[1] && m[2] === '스승' && (npc.realm <= P.realm || P.age > 45)) m = ['rel:벗', '', '벗']; // 24단계: 나보다 높지 않은 이나 마흔 중반 넘어 만난 이는 스승이 아니라 벗이 된다
       if (npc && !m[1] && /중매/.test(npc.role || '') && ['배우자', '혼약', '정인', '마음에 둔 사람'].includes(m[2])) { const mate = (LIFE.LOVE && LIFE.LOVE.high(P) && LIFE.LOVE.fitMate(P)) || makeNpc(P, t && t.id === 'lk_f_suitors' ? '비단 가게 맏아들' : P.sex === 'm' ? '혼담이 오간 집 규수' : '혼담이 오간 집 공자', [-2, 0], { sex: P.sex === 'm' ? 'f' : 'm' }); /* 2026-12-09: '마음에 둔 사람'도 중매쟁이 할미가 아니라 그 집 사람에게. 처지가 높으면 그 처지의 집안 자제 */ say(P, `${J(npc.name, '이가')} 말한 집에서 사주단자가 왔다. 상대는 ${mate.name}이라 했다.`, 'bond'); npc = mate; } // 22단계: 중매쟁이 본인과 맺어지지 않게
       if (npc && !m[1] && ['배우자', '혼약', '정인', '마음에 둔 사람'].includes(m[2]) && ((npc.rels || []).some(r => ['제자', '스승', '자식', '손주', '형제자매', '아버지', '어머니', '가족'].includes(r)) || Math.abs((npc.age ?? P.age) - P.age) > 20 || P.age >= 70)) { meet(P, npc); continue; } // 2026-12-09: 백 살 넘은 천하제일인이 열 몇 살 제자 지망생과 「혼사」로 혼례를 올렸다. 제자·식구, 스무 살 넘게 차이 나는 사람, 일흔 넘은 몸에게 짝의 연을 붙이지 않는다
+      if (npc && !m[1] && m[2] === '맞수' && !npc.drawnY && !(npc.rels || []).includes('맞수')) { meet(P, npc); npc.rivalry = (npc.rivalry || 0) + 1; continue; } // 맞수는 겨뤄서 승부가 나지 않은 사람만(2026-12-09 사용자). 그 전까지는 경쟁심만 남는다
       if (npc && !m[1] && m[2] === '원수' && LIFE.ORG && !LIFE.ORG.grudgeGate(P, npc, list, t)) { meet(P, npc); continue; } // 26단계: 사소한 일 한 번으로 원수가 되지 않는다. 앙금이 쌓여야 한다
       if (npc) { meet(P, npc); if (m[1]) npc.rels = npc.rels.filter(r => r !== m[2]); else if (!npc.rels.includes(m[2])) { npc.rels.push(m[2]); if (t && (TRADE_SRC.has(t.src) || /^en_/.test(t.id || '')) && TRADE_REL.has(m[2])) npc.trade = P.career || 1; /* 생업 사건에서 맺은 사부·맞수·도제는 무공 쪽과 가른다 */ if (['원수', '맞수'].includes(m[2])) npc.feud = { y: P.year, t: t ? t.n : (P.fxWhy || ''), pick: P.curPick || '' }; relHook(P, npc, m[2]); if (m[2] === '은혜 입은 이') addHook(P, { k: '보은', n: npc, due: P.year + 2 + Math.floor(P.R() * 6), why: t ? `「${t.n}」 때 도와준 일` : '도와준 일' }); } } }
     else if ((m = e.match(/^hurt:([^:]+)(?::(.+))?$/))) { /* hurt:중상:얼굴 — 글이 정한 자리를 다친다 */ const lv = { 경상: 1, 중상: 2, 위중: 3 }[m[1]] || 1, st = ((P.fxWhy || '').match(/^(\S+) 판정|^(\S+?)[이가] (?:빛을|받쳐|모자라서|크게)/) || []).slice(1).find(Boolean); /* fxWhy는 「의지가 모자라서」 꼴이다. 옛 정규식이 못 읽어 마음의 실패가 얼굴 상처가 되던 일(2026-12-04) */
@@ -4843,7 +4889,7 @@ const GAP_TAUGHT = ['{who}가 소매만 털어 내 칼을 받아 냈다. 겨룬 
 function realmCap(P, n) {
   if (!n || n.legend) return 8;
   // 자리가 경지를 따라간다: 화경·현경에 이른 사람은 그 자리(seatLv)에 앉는다. 자리 없이 그 경지인 사람은 없다
-  const b = roleBand(n.role); let c = Math.max(b && b[1] >= 6 ? b[1] : 5, n.seatLv || 0, ((n.rels || []).includes('맞수') || PEER_ROLE.test(n.role || '')) ? 7 : 0); // 맞수는 자리 없이도 천하제일을 다툴 수 있다(2026-12-09 사용자)
+  const b = roleBand(n.role); let c = Math.max(b && b[1] >= 6 ? b[1] : 5, n.seatLv || 0); // (2026-12-09 사용자: 맞수 상한을 억지로 풀지 않는다. 높은 경지의 맞수는 그 경지의 자리에 앉은 사람이다, rivalSeat) 맞수는 자리 없이도 천하제일을 다툴 수 있다(2026-12-09 사용자)
   const lim = topSeats(P), alive = r => (P.realm >= r ? 1 : 0) + (P.bonds || []).filter(x => x !== n && x.alive && x.realm >= r).length;
   if (c >= 7 && alive(7) >= lim[7] && !(n.seatLv >= 7)) c = 6;
   return Math.min(c, 7);
@@ -6286,10 +6332,17 @@ function kidPath(P, n) {
     if (n.bond >= 15 || kin) newsOf(P, n, home ? '집안 무공을 배우기 시작했다. 새벽마다 마당에서 기합 소리가 난다고 한다.' : '무관에 들어갔다. 첫날부터 사범에게 혼이 났다고 한다.');
   } else n.martial = false;
 }
+// 무공을 닦는 사람은 해마다 재능·나이·경지만큼 오른다. 가까운 사람은 소식으로 듣고, 멀어진 사람(아는 사람·옛 동문 등)은 조용히 오른다
+// (2026-12-09: 가깝지 않은 사람은 수련 성장 자체를 건너뛰어 평생 처음 만난 경지 그대로였다)
+function trainRise(P, n, sameHouse, quiet) {
+  const trains = n.martial === true || (n.martial == null && n.realm > 0) || n.rels.includes('제자');
+  const rival = n.rels.includes('맞수');
+  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(Math.max(5, n.seatLv || 0), realmCap(P, n)) && P.R() < (0.015 + 0.05 * (n.tal ?? 0.6)) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : n.realm < 6 ? 0.12 : 0.03) * (rival ? 1.5 : 1) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1) * (n.age >= 45 ? 0.3 : n.age >= 35 ? 0.55 : 1)) { if (rival) n.roseY = P.year; n.realm++; n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (quiet) return; n.shown = Math.max(n.shown || 0, n.realm); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
+}
 function npcLife(P, n) {
   if (n.saga || n.captive) return;
   capRealm(P, n);
-  if (!n.rels.some(r => CLOSE.includes(r) || SIB.includes(r))) return;
+  if (!n.rels.some(r => CLOSE.includes(r) || SIB.includes(r))) { if (n.realm > 0 || n.martial) { if (n.tal == null) n.tal = 0.3 + P.R() * 0.9; trainRise(P, n, false, true); } return; }
   if (n.tal == null) n.tal = (0.3 + P.R() * 0.9) * (0.85 + 0.15 * vigorOf(P)); // 쇠퇴기에는 사람들의 재주도 평균이 낮다
   kidPath(P, n); npcJob(P, n);
   const nf = n.fid && facDef(n.fid);
@@ -6310,8 +6363,7 @@ function npcLife(P, n) {
   // 경지: 젊고 재능 있을수록 오른다. 화경은 드물고 현경은 없다
   const trains = n.martial === true || (n.martial == null && n.realm > 0) || n.rels.includes('제자');
   // 맞수는 스스로 닦아 오른다. 위 끝은 자리의 천장(realmCap)뿐이고, 내 경지를 따라 끌어올리지 않는다(2026-12-09 사용자: 맞수의 제한은 없어도 되는데 억지 끌어올리기는 안 된다)
-  const rival = n.rels.includes('맞수');
-  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(rival ? 7 : 5, realmCap(P, n)) && P.R() < (0.015 + 0.05 * (n.tal ?? 0.6)) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : n.realm < 6 ? 0.12 : 0.03) * (rival ? 1.5 : 1) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1) * (n.age >= 45 ? 0.3 : n.age >= 35 ? 0.55 : 1)) { if (rival) n.roseY = P.year; n.realm++; n.shown = Math.max(n.shown || 0, n.realm); n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
+  trainRise(P, n, sameHouse, false);
   // 자리
   const tl = trains && !(nf && ['sect', 'clan'].includes(nf.lad) && n.rels.some(r => SIB.includes(r))) && !/대사|스님|선사|도사|진인|교두|장로|장문|가주|방주|문주/.test(n.role || '') && (/두목|흑도|왈패|건달|산적|도적|녹림|수적|자객|살수|마두|장물|사파/.test(n.role || '') ? DARK_TITLES : TITLES)[Math.min(5, n.realm)]; /* 흑도 사람은 세가 무사장이 아니라 흑도의 자리로 오른다(2026-12-08 QA: 흑도 두목 장세명이 '세가의 무사장'). 문파의 교두·스님은 표국 표두로 옮겨 가지 않는다(2026-12-08 UI QA: 숭산파 교두 각각 대사가 표두가 됨) */
   // 이름은 해마다 조금씩 쌓인다(경지가 높을수록 빨리). 홀로 일어서는 자리(관주·국주·채주·장문인)는 이름이 쌓여야 오른다(W4)

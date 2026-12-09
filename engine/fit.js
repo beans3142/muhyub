@@ -259,9 +259,10 @@ E.memberOffers = function (P) {
   if (foe && P.realm >= 1 && P.age >= 13 && !seniorOf(P)) add('quarrel', `${foe.n} 제자들과 시비가 붙었다`, `${f.n}의 체면이 걸렸다. 비무로 끝낼지는 상대 하기`, function* () {
     const n = makeNpc(P, `${foe.n}의 제자`, [-1, 1]); n.org = foe.n; n.fid = foe.id; n.home = foe.at;
     say(P, fresh(P, 'quarrel', [`장터에서 ${foe.n} 제자들이 ${f.n}의 이름을 비웃었다.`, `${foe.n}의 ${J(n.name, '이가')} 사문의 약초밭에 함부로 들어왔다.`, `객잔 자리를 두고 ${foe.n} 제자들과 언성이 높아졌다.`]), 'act', P.month);
-    const x = yield* fightAsk(P, n, `${foe.n}의 제자`, { spar: foe.t === f.t });
+    const x = yield* fightAsk(P, n, `${foe.n}의 제자`, { spar: foe.t === f.t, draw: true });
     if (!P.alive) return;
     if (x.win) { P.merit += 8; addFame(P, 40); repAdd(P, foe.id, -4); say(P, `${J(n.name, '이가')} 무릎을 털고 물러났다. 돌아가니 사형들이 등을 두드렸다.`, 'ok', P.month); if (P.R() < 0.4) { meet(P, n, '맞수'); n.bond = 10; say(P, `${J(n.name, '이가')} 돌아서며 이름을 물었다. 다시 보게 될 얼굴이다.`, 'bond', P.month); } }
+    else if (x.draw) { P.merit += 3; say(P, `${J(n.name, '이가')} 돌아서며 이름을 물었다. 다음에는 끝을 보자고 했다.`, 'bond', P.month); }
     else if (!x.retreat) { P.merit = Math.max(0, P.merit - 3); say(P, `사문 어른이 "${f.n}의 제자가 밖에서 맞고 다니느냐" 하며 벌로 한 달 물을 긷게 했다.`, 'ng', P.month); }
   });
   if (ally && (m.rank || 0) >= 1) add('envoy', `${ally.n} 사절을 맞는다`, '풍채. 사문의 얼굴이 된다', function* () {
@@ -402,7 +403,7 @@ E.elixirDay = function* (P) {
   if (me) {
     const helpers = I().relPeople(P, ['스승', '사형', '사저', '사제', '사매', '벗', '의형제', '동료']).filter(b => !b.captive && b.bond >= 40 && b !== rival);
     say(P, `${day} ${sect ? '내 이름이 불렸다.' : clan ? '가주의 손이 나를 가리켰다.' : '단주가 내 이름을 불렀다.'} ${LIFE.pillGN(g)} 영약 한 알이 손바닥에 놓였다. 돌아서는데 ${J(rival.name, '이가')} 박수를 치지 않는 것이 보였다.`, 'big', mo);
-    rival.bond -= 8; (rival.rels.includes('맞수') || rival.rels.push('맞수'));
+    rival.bond -= 8; rival.rivalry = (rival.rivalry || 0) + 1; I().meet(P, rival, '맞수'); /* 겨뤄 승부가 안 났던 사람만 맞수가 된다 */
     const opts = helpers.slice(0, 2).map(b => [`${b.name}에게 호법을 부탁한다`, `정 ${b.bond >= 70 ? '깊음' : '보통'}`, 'fore']).concat([['혼자 문을 걸어 잠그고 먹는다', '날뛰는 기운을 잡아 줄 사람이 없다', 'fore'], ['먹지 않고 간직한다', '나중에 필요한 사람에게', 'fore']]);
     const ch = yield { ask: '영약의 차례', text: '영약은 혼자 먹지 않는다고 했다. 기운이 날뛸 때 등 뒤에서 잡아 줄 사람이 있어야 한다.', month: mo, options: opts };
     const pick = (opts[ch] || opts[opts.length - 2])[0]; say(P, `▸ ${pick}`, 'pick', mo);
@@ -455,9 +456,10 @@ E.allyOffers = function (P) {
   return [{ n: `${I().J(ally.n, '과와')}의 교류 비무에 나간다`, hint: '사문을 대표한다', rough: true, go: function* () {
     const { J, say, makeNpc, meet, fightAsk, addFame } = I(); st(P).used.m_xspar = P.year;
     const n = makeNpc(P, `${ally.n}의 제자`, [-1, 1]); n.org = ally.n; n.fid = ally.id; n.home = ally.at; n.age = Math.max(15, P.age + Math.floor(P.R() * 7) - 3);
-    const x = yield* fightAsk(P, n, '교류 비무', { spar: true }); if (!P.alive) return;
-    P.merit += x.win ? 8 : 2; if (x.win) addFame(P, 60);
-    if (P.R() < 0.5) { meet(P, n, x.win ? '맞수' : '벗'); n.bond = x.win ? 12 : 25; say(P, x.win ? `진 ${J(n.name, '이가')} 다음 교류 때 다시 보자며 이를 갈았다.` : `이긴 ${J(n.name, '이가')} 술을 샀다. 밤새 서로의 사문 이야기를 했다.`, 'bond', P.month); }
+    const x = yield* fightAsk(P, n, '교류 비무', { spar: true, draw: true }); if (!P.alive) return;
+    P.merit += x.win ? 8 : x.draw ? 5 : 2; if (x.win) addFame(P, 60);
+    if (x.draw) { n.bond = 15; say(P, `비무가 끝나고 ${J(n.name, '이가')} 먼저 잔을 들었다. "다음 교류 때 끝을 봅시다."`, 'bond', P.month); }
+    else if (P.R() < 0.5) { meet(P, n, x.win ? '맞수' : '벗'); n.bond = x.win ? 12 : 25; say(P, x.win ? `진 ${J(n.name, '이가')} 다음 교류 때 다시 보자며 이를 갈았다.` : `이긴 ${J(n.name, '이가')} 술을 샀다. 밤새 서로의 사문 이야기를 했다.`, 'bond', P.month); }
   } }];
 };
 
@@ -470,6 +472,18 @@ E.bondYear = function* (P) {
     if (!b.alive) continue;
     b.relY = b.relY || {};
     for (const r of b.rels) if (FOLLOW.includes(r) && b.relY[r] == null) b.relY[r] = P.year;
+  }
+  // 경쟁심이 남은 사람(같이 시험을 보고, 한 스승 밑에서 다투고, 한 번 붙었던 사람)이 겨루자고 찾아온다. 승부가 나지 않으면 그때 맞수가 된다(2026-12-09 사용자: 맞수는 처음 붙어서 승패가 나지 않는 사람)
+  { const rv = P.age >= 12 && P.bonds.find(b => b.alive && !b.captive && b.rivalry && !b.rels.includes('맞수') && !b.rels.some(r => ['원수', '정인', '배우자', '스승', '제자', '수하'].includes(r)) && (b.realm || 0) > 0 && Math.abs((b.realm || 0) - P.realm) <= 1 && (b.rivalY || 0) < P.year - 1);
+    if (rv && P.R() < 0.35) {
+      rv.rivalY = P.year;
+      say(P, pk2(P, [`${J(rv.name, '이가')} 찾아왔다. "그때 일, 아직 끝나지 않았다." 칼을 뽑아 들었다.`, `${J(rv.name, '이가')} 마을 어귀 공터에서 기다리고 있었다. 한 번 제대로 겨뤄 보자고 했다.`, `${J(rv.name, '과와')} 장터에서 마주쳤다. 서로 눈을 떼지 못하다가 누가 먼저랄 것 없이 공터로 걸어갔다.`]), 'bond', P.month);
+      const f = yield* fightAsk(P, rv, '겨룸', { spar: true, draw: true }); if (!P.alive) return;
+      if (f.draw) say(P, `${J(rv.name, '이가')} 숨을 고르며 웃었다. "다음에는 끝을 보자." 그날부터 그는 내 맞수다.`, 'bond', P.month);
+      else if (f.win) { rv.rivalry = 0; say(P, `${J(rv.name, '이가')} 한동안 말이 없다가 고개를 숙였다. 그 뒤로 나를 넘보지 않았다.`, 'muted', P.month); }
+      else if (!f.retreat) { rv.rivalry = 0; say(P, `${J(rv.name, '이가')} 칼을 거두며 돌아섰다. 나를 더는 상대로 여기지 않는 눈이었다.`, 'ng', P.month); }
+      return;
+    }
   }
   // 맺은 지 1~4년, 아직 후속이 없던 인연 하나
   // 동네 사람(옆집 아이·대장간·주막·약방·골목대장)은 어린 날 동안 골목 사건이 맡는다. 일곱 살 동무가 문파에 들었다는 편지가 오지 않게
@@ -497,7 +511,7 @@ E.bondYear = function* (P) {
     const x = P.R();
     if (x < 0.5 && P.age >= 12 && b.realm < P.realm - 1) { b.bond += 4; say(P, `맞수 ${J(b.name, '이가')} 나와 마주치자 칼자루에서 손을 뗐다. "…아직은 아니다." 그 뒤로 더 독하게 수련한다는 소문이 들렸다.`, 'bond', P.month); return; } // 멀어진 맞수는 억지로 따라붙지 않는다(2026-12-09)
     if (x < 0.5 && P.age >= 12) { say(P, `맞수 ${J(b.name, '이가')} 장터 한복판에서 이름을 부르며 결투를 청했다. 구경꾼이 둘러섰다.`, 'bond', P.month);
-      const f = yield* fightAsk(P, b, '맞수의 결투', { spar: true }); if (!P.alive) return; addFame(P, f.win ? 60 : -20); b.bond += 5; if (b.alive !== false) say(P, f.win ? '구경꾼들이 내 이름을 외쳤다. 맞수는 다음을 기약했다.' : '맞수가 칼을 거두며 아직 멀었다고 했다. 그 말이 오래 귀에 남았다.', f.win ? 'ok' : 'ng', P.month); return; }
+      const f = yield* fightAsk(P, b, '맞수의 결투', { spar: true, draw: true }); if (!P.alive) return; addFame(P, f.win ? 60 : f.draw ? 20 : -20); b.bond += 5; if (b.alive !== false && f.draw) say(P, '이번에도 승부가 나지 않았다. 구경꾼들은 다음 결투 날을 두고 내기를 걸었다.', 'bond', P.month); else if (b.alive !== false) say(P, f.win ? '구경꾼들이 내 이름을 외쳤다. 맞수는 다음을 기약했다.' : '맞수가 칼을 거두며 아직 멀었다고 했다. 그 말이 오래 귀에 남았다.', f.win ? 'ok' : 'ng', P.month); return; }
     // 맞수의 경지는 스스로 닦아 오른 만큼이다(해마다 수련, life.js). 여기서 올려 주지 않고, 최근에 실제로 오른 일이 있을 때만 그 소식을 듣는다(2026-12-09)
     if (x < 0.8 && b.roseY != null && P.year - b.roseY <= 1 && b.roseHeard !== b.roseY) { b.roseHeard = b.roseY; say(P, `맞수 ${J(b.name, '이가')} ${LIFE.REALMS[b.realm]}에 올라섰다는 소식이 들렸다.${b.realm > P.realm ? ' 이제 나보다 앞서 있다.' : ''} 가만히 있을 수 없었다.`, 'bond', P.month); P.trigger = Math.max(P.trigger || 0, 1); return; }
     b.bond += 10; say(P, `맞수 ${J(b.name, '이가')} 다른 자에게 크게 졌다는 소식을 들었다. 이상하게 마음이 쓰였다.`, 'bond', P.month); return;

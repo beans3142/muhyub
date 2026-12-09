@@ -324,9 +324,9 @@ function* sectYear(P, cnt) {
     m.sparY = P.year;
     const n = X.makeNpc(P, P.R() < 0.5 ? '사형' : '사제', [0, 0], { band: [Math.max(0, P.realm - 1), P.realm + 1] }); n.org = f.n; n.fid = f.id;
     X.say(P, `${f.n}의 사형제 대련 날이다. 상대는 ${n.name}.`, 'path');
-    const r = yield* X.fight(P, n, { spar: true });
-    if (r.win) { P.merit += 10; X.addFame(P, 60); m.sparWin = (m.sparWin || 0) + 1; } else P.merit += 3;
-    X.meet(P, n, r.win ? '아는 사람' : '맞수');
+    const r = yield* X.fight(P, n, { spar: true, draw: true });
+    if (r.win) { P.merit += 10; X.addFame(P, 60); m.sparWin = (m.sparWin || 0) + 1; } else P.merit += r.draw ? 6 : 3;
+    X.meet(P, n, r.draw ? '맞수' : '아는 사람');
     return;
   }
   // 절학 전수: 일류부터, 과정의 맨 끝(가장 높은) 무공

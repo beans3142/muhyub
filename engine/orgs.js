@@ -239,9 +239,10 @@ function* exchangeEvent(P, c) {
   say(P, T[0], 'bond'); say(P, `▸ ${T[1][ch][0]}`, 'pick');
   i.meet(P, guest, '아는 사람'); guest.bond = 10;
   if (k === 'spar') {
-    const r = yield* i.fight(P, guest, { spar: true });
-    if (ch === 1) { if (r && r.win) { st(P, 10); i.addFame(P, 150); say(P, `${o.n} 장로의 얼굴이 굳었다. 우리 장로는 돌아오는 내내 웃었다.`, 'ok'); } else { st(P, -6); say(P, '돌아오는 길에 아무도 말을 걸지 않았다.', 'ng'); } }
-    else { st(P, r && r.win ? 5 : 2); guest.bond += 15; say(P, `겨루고 나서 ${J(guest.name, '이가')} 먼저 손을 내밀었다. "다음엔 내가 이기겠다."`, 'bond'); if (P.R() < 0.4) i.meet(P, guest, '맞수'); }
+    const r = yield* i.fight(P, guest, { spar: true, draw: true });
+    if (ch === 1 && r && r.draw) { st(P, 4); say(P, `${o.n} 장로와 우리 장로가 동시에 헛기침을 했다. 승부는 다음으로 미뤄졌다.`, 'muted'); }
+    else if (ch === 1) { if (r && r.win) { st(P, 10); i.addFame(P, 150); say(P, `${o.n} 장로의 얼굴이 굳었다. 우리 장로는 돌아오는 내내 웃었다.`, 'ok'); } else { st(P, -6); say(P, '돌아오는 길에 아무도 말을 걸지 않았다.', 'ng'); } }
+    else { st(P, r && r.win ? 5 : 2); guest.bond += 15; say(P, `겨루고 나서 ${J(guest.name, '이가')} 먼저 손을 내밀었다. ${r && r.draw ? '"다음엔 끝을 봅시다."' : '"다음엔 내가 이기겠다."'}`, 'bond'); }
   } else if (k === 'pillTrade') {
     if (ch === 0) { st(P, 5); guest.bond += 10; say(P, `장로가 조용히 그쪽 장로와 이야기를 나눴다. 이튿날 모자란 한 알이 왔다. ${J(guest.name, '이가')} 나를 보고 고개를 숙였다.`, 'ok'); }
     else { st(P, 2); guest.bond -= 10; say(P, '모자란 한 알은 받았지만 그쪽 장로의 얼굴이 붉어졌다. 다음 교류는 한 해 미뤄졌다.', 'muted'); }
