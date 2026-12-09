@@ -171,7 +171,7 @@ SC.duel = function* (P, n, opts, per) {
   let m = 0, res = '평상', hard = n.realm > P.realm ? n.realm - P.realm : 0;
   const p0 = trueP(P, n, opts);
   // 내 쪽이 크게 앞서면 장면으로 묻지 않고 넘긴다(2026-12-03 사용자: 경지 차이가 극심하면 자동으로 넘어가도 된다)
-  if (!opts.mustAsk && !opts.saga && !n.saga && p0 >= (opts.spar ? 0.93 : 0.9)) { { const fl = i.pk(P, ['겨룰 만한 상대로 보이지 않았다.', '몇 합이면 끝날 싸움 같았다.', '칼을 다 뽑을 것도 없어 보였다.', '어깨에 힘이 들어가지 않았다. 쉬운 상대 같았다.']); i.say(P, foeShown(P, per) ? fl : `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}. ${fl}`, 'act'); } return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, quiet: opts.quiet })); }
+  if (!opts.mustAsk && !opts.saga && !n.saga && p0 >= (opts.spar ? 0.93 : 0.9)) { { const fl = i.pk(P, ['겨룰 만한 상대로 보이지 않았다.', '몇 합이면 끝날 싸움 같았다.', '칼을 다 뽑을 것도 없어 보였다.', '어깨에 힘이 들어가지 않았다. 쉬운 상대 같았다.']); i.say(P, foeShown(P, per) ? fl : `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}. ${fl}`, 'act'); } return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, quiet: opts.quiet, expect: 'easy' })); }
   const unaware = !opts.spar && P.R() < (LIFE.senseScore ? Math.min(0.5, LIFE.senseScore(P) / 400) : 0.2) && P.realm >= n.realm - 1;
   // 싸움의 무게(2026-12-03 사용자: 늘 대치·교전·결정 세 박자라 밋밋하다): 쉬운 싸움은 짧게, 목숨이 걸린 팽팽한 싸움은 마지막 한 수를 따로 묻는다
   const lethal = !!(opts.lethal || opts.saga || n.saga), decisive = !opts.spar && (lethal || n.realm > P.realm) && p0 < 0.7, routine = !decisive && p0 >= 0.7;
@@ -248,6 +248,7 @@ SC.duel = function* (P, n, opts, per) {
     else if (pb === '물러난다') { const r = i.check(P, '순발', 55, P.real / 60 + m * 10 - fg * 15); if (r.ok) { i.say(P, '틈을 보아 몸을 뺐다.', 'muted'); i.fleeCut(P, n, fg); return { win: false, retreat: true, outcome: '실패' }; } i.say(P, '등을 보인 순간 칼이 날아왔다.', 'ng'); m -= 0.6; }
   }
   // 2-2. 마지막 한 수 — 목숨이 걸린 싸움이 아직 어느 쪽으로도 기울지 않았을 때만
+  let lastOk = null; // 마지막 한 수가 통했는지: 결과 줄이 이 장면과 어긋나지 않게 fight에 넘긴다(2026-12-09)
   if (decisive && P.alive && Math.abs(m) < 1.5) {
     const C = [['필살의 한 수에 모든 것을 건다', m >= 0 ? TIP('killUp', '들어가면 끝낼 것 같다. 빗나가면 크게 열린다') : TIP('killDn', '뒤집을 길은 이것뿐인 것 같다. 빗나가면 끝이다'), 'fore'], ['상대의 한 수를 받아 흘린다', TIP('parry', '수를 읽어 내면 빈틈이 생길 것 같다'), 'fore']];
     if (i.effQi(P) >= (i.REQQI[P.realm] || 1) * 1.3) C.push(['내공을 끌어올려 맞받는다', TIP('qi', '내공으로는 밀리지 않을 것 같다'), 'fore']);
@@ -259,12 +260,12 @@ SC.duel = function* (P, n, opts, per) {
     const c = yield { ask: '마지막 한 수', text: txt, who: n, npc: n, options: C.map(x => x.slice(0, 3)) }; // npc를 두면 곁말(anyTalk)이 붙지 않는다
     const pc = (C[c] || C[0])[0]; i.say(P, txt, 'act'); i.say(P, `▸ ${pc}`, 'pick');
     const qc = (C[c] || C[0])[3];
-    if (qc) m += LIFE.QC.finalDo(P, n, qc);
-    else if (kp && pc.startsWith('절초')) { const u = LIFE.FM.use(P, kp, n.name); m += u.ok ? 1.3 + u.d * 0.3 : -1.1; if (!u.ok && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 절초가 빗나가` }); }
-    else if (/필살/.test(pc)) { const hit = P.R() < Math.min(0.85, Math.max(0.15, p0 + 0.1 + m * 0.1)); m += hit ? 1.3 : -1.1; i.say(P, hit ? '모든 것을 실은 한 수가 상대의 방어를 꿰뚫었다.' : '한 수가 허공을 갈랐다. 열린 옆구리로 상대의 칼이 들어왔다.', hit ? 'big' : 'ng'); if (!hit && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 필살의 한 수를 걸었다가 빗나가` }); if (!hit && !/사생결단|동귀어진/.test(res)) res = '사생결단'; }
+    if (qc) { const dq = LIFE.QC.finalDo(P, n, qc); m += dq; lastOk = dq >= 0.5 ? true : dq <= -0.5 ? false : null; }
+    else if (kp && pc.startsWith('절초')) { const u = LIFE.FM.use(P, kp, n.name); m += u.ok ? 1.3 + u.d * 0.3 : -1.1; lastOk = !!u.ok; if (!u.ok && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 절초가 빗나가` }); }
+    else if (/필살/.test(pc)) { const hit = P.R() < Math.min(0.85, Math.max(0.15, p0 + 0.1 + m * 0.1)); m += hit ? 1.3 : -1.1; lastOk = hit; i.say(P, hit ? '모든 것을 실은 한 수가 상대의 방어를 꿰뚫었다.' : '한 수가 허공을 갈랐다. 열린 옆구리로 상대의 칼이 들어왔다.', hit ? 'big' : 'ng'); if (!hit && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 필살의 한 수를 걸었다가 빗나가` }); if (!hit && !/사생결단|동귀어진/.test(res)) res = '사생결단'; }
     else if (pc === '회광반조') { res = '회광반조'; m += 0.8; i.say(P, '꺼져 가던 몸에 남은 생을 한꺼번에 불살랐다. 눈앞이 하얗게 타올랐다.', 'big'); }
-    else if (/받아 흘린다/.test(pc)) { const r = i.check(P, '수읽기', 55, P.real / 50); m += r.ok ? 0.8 : -0.4; i.say(P, r.ok ? '상대의 칼을 반 치 차이로 흘려보냈다. 그 반 치가 빈틈이 되었다.' : '읽은 수가 한 박자 늦었다. 칼끝이 어깨를 스쳤다.', r.ok ? 'ok' : 'ng'); }
-    else { const r = i.check(P, '의지', 50, (i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1) - 1) * 20); m += r.ok ? 0.7 : 0.1; i.say(P, r.ok ? '단전의 기운을 한꺼번에 끌어올렸다. 맞부딪친 기운에 상대의 손목이 떨렸다.' : '기운을 끌어올렸지만 상대도 물러서지 않았다. 팔이 저릿했다.', r.ok ? 'ok' : 'muted'); }
+    else if (/받아 흘린다/.test(pc)) { const r = i.check(P, '수읽기', 55, P.real / 50); m += r.ok ? 0.8 : -0.4; lastOk = r.ok; i.say(P, r.ok ? '상대의 칼을 반 치 차이로 흘려보냈다. 그 반 치가 빈틈이 되었다.' : '읽은 수가 한 박자 늦었다. 칼끝이 어깨를 스쳤다.', r.ok ? 'ok' : 'ng'); }
+    else { const r = i.check(P, '의지', 50, (i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1) - 1) * 20); m += r.ok ? 0.7 : 0.1; if (r.ok) lastOk = true; i.say(P, r.ok ? '단전의 기운을 한꺼번에 끌어올렸다. 맞부딪친 기운에 상대의 손목이 떨렸다.' : '기운을 끌어올렸지만 상대도 물러서지 않았다. 팔이 저릿했다.', r.ok ? 'ok' : 'muted'); }
   }
   // 3. 끝 — 바탕 판정에 기세를 싣는다. 팔을 끊긴 상대는 끝까지 버티지 못한다
   if (bout && bout.foeArm) m += 0.4;
@@ -272,7 +273,8 @@ SC.duel = function* (P, n, opts, per) {
   if (bout && bout.turn >= 2) m += Math.max(-0.8, Math.min(0.8, (bout.sta - bout.fsta) / (bout.plan === '장기' ? 60 : bout.plan === '단기' ? 240 : 120)));
   if (bout && bout.myArm) m -= 0.2;
   delete P._duelM;
-  const r = yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, res, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) }));
+  const expect = lastOk === true || (lastOk == null && (m >= 1 || (routine && !ambush && m >= 0.5))) ? 'win' : lastOk === false || (lastOk == null && m <= -1) ? 'lose' : null;
+  const r = yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, res, expect, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) }));
   return r;
 };
 
@@ -302,8 +304,8 @@ SC.melee = function* (P, enemy, core) {
   if (/진을/.test(pa)) { if (i.check(P, '지략', 55).ok) { m += 0.6; i.say(P, i.pk(P, ['진을 짜고 받아 냈다. 저쪽의 첫 돌격이 꺾였다.', '방패와 창을 앞에 세우고 버텼다. 들이친 저쪽이 진 앞에서 멈칫했다.', '좌우를 좁혀 길목을 막았다. 저쪽이 한꺼번에 들어오지 못했다.']), 'ok'); } else { m -= 0.3; i.say(P, '진이 채 짜이기 전에 저쪽이 들이쳤다.', 'ng'); } }
   if (open) { m += open.m || 1; if (open.say) i.say(P, open.say, 'ok'); }
   if (/옆구리|등 뒤/.test(pa)) { m += 1; i.say(P, mine > 1 ? (fl => fl[(P.flags.flankN = (P.flags.flankN || 0) + 1) % fl.length])(['능선을 돌아 저쪽 옆구리를 쳤다. 저쪽 대열이 흔들렸다.', '덤불 사이로 돌아 들어가 저쪽 허리를 끊었다. 뒤쪽이 앞쪽을 놓쳤다.', '해를 등지고 비탈을 내려가 옆을 쳤다. 저쪽이 눈을 찡그리며 돌아섰다.', '절반을 앞에 세워 눈을 끌고, 나머지를 이끌고 개울을 건너 옆을 찔렀다.', '저쪽이 앞만 보는 사이 뒤편 수레 쪽으로 돌아 들어갔다. 저쪽 뒷줄이 먼저 무너졌다.']) : '몸을 숨겨 돌아가 저쪽 등 뒤를 쳤다. 대열이 흔들렸다.', 'ok'); }
-  let leaderDown = false;
-  if (/적장/.test(pa)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, quiet: false, battle: true }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else m -= 1; }
+  let leaderDown = false, leaderLost = false; // 적장에게 한 번 진 몸으로 다시 칼을 겨누게 하지 않는다(2026-12-09 QA: 한 난전에 패배·부상이 두 번씩)
+  if (/적장/.test(pa)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, quiet: false, battle: true }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else { m -= 1; leaderLost = true; } }
   // 난전 두 마당
   const a0 = core.power(P, mine, theirs, myAvg, enemy);
   for (let round = 0; round < 2 && !leaderDown; round++) {
@@ -314,13 +316,13 @@ SC.melee = function* (P, enemy, core) {
     if (P.alive && (yield* insightBeat(P, L, Math.max(0, L.realm - P.realm) + (m < 0 ? 1 : 0)))) m += 0.5;
     if (round === 1) break;
     if (m >= 1.5 && mine >= theirs * 2) { i.say(P, i.pk(P, ['기세가 이미 기울었다. 물을 것도 없이 그대로 밀어붙였다.', '저쪽 대열이 먼저 흔들렸다. 그대로 몰아쳤다.', '머릿수도 기세도 이쪽이다. 멈추지 않고 밀고 들어갔다.']), 'muted'); continue; } /* 이미 기운 싸움에서 물러설지 묻는 것은 의미 없는 갈림길이다(2026-12-03 QA) */
-    const B = [['계속 싸운다', '', 'fore'], mine > 1 ? ['피해를 감수하고 물러난다', '사람은 잃겠지만 살아 나갈 것 같다', 'fore'] : ['몸을 빼 달아난다', '상처는 입겠지만 빠져나갈 것 같다', 'fore'], ['사생결단으로 앞장선다', mine > 1 ? '내가 앞서면 기세가 오를 것 같다. 다칠 수도 있을 것 같다' : '목숨을 걸면 뚫을 수도 있을 것 같다. 다칠 것 같다', 'fore'], [`적장 ${L.name}에게 칼을 겨눈다`, '', 'fore']];
+    const B = [['계속 싸운다', '', 'fore'], mine > 1 ? ['피해를 감수하고 물러난다', '사람은 잃겠지만 살아 나갈 것 같다', 'fore'] : ['몸을 빼 달아난다', '상처는 입겠지만 빠져나갈 것 같다', 'fore'], ['사생결단으로 앞장선다', mine > 1 ? '내가 앞서면 기세가 오를 것 같다. 다칠 수도 있을 것 같다' : '목숨을 걸면 뚫을 수도 있을 것 같다. 다칠 것 같다', 'fore'], ...(leaderLost ? [] : [[`적장 ${L.name}에게 칼을 겨눈다`, '', 'fore']])];
     const b = yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 남았다. ${aheadUs(m, mine > 1, mine < theirs)}.`, who: L, npc: L, options: B }; /* 칼을 섞는 중에는 적장의 첫인사·잡담을 붙이지 않는다(2026-12-08 QA: 난전 중 '저 집 국수를 드셔 보시오') */
     const pb = (B[b] || B[0])[0]; i.say(P, `▸ ${pb}`, 'pick');
     if (/달아난다/.test(pb)) { i.hurtMe(P, 1, { kind: '외상', why: '포위를 뚫고 달아나다' }); i.say(P, '포위를 뚫고 몸을 뺐다. 등에 칼자국 하나를 얻었다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
     if (/물러난다/.test(pb)) { const lost = Math.round(mine * 0.15); i.loseMen(P, lost); i.say(P, lost ? `피해를 감수하고 물러났다. ${lost}명을 더 잃었다.` : '피해를 감수하고 물러났다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
     if (/사생결단/.test(pb)) { m += 0.7; if (P.R() < 0.35) i.hurtMe(P, 1, { why: '앞장서 싸우다' }); i.say(P, i.pk(P, ['맨 앞에서 칼을 휘둘렀다. 뒤따르는 함성이 커졌다.', '가장 먼저 뛰어들었다. 뒤에서 머뭇거리던 발소리가 따라붙었다.', '칼을 높이 들고 앞장섰다. 내 등을 보고 우리 쪽이 한 덩어리로 밀고 나갔다.']), 'big'); }
-    if (/적장/.test(pb)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, battle: true }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else m -= 1; }
+    if (/적장/.test(pb)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, battle: true }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else { m -= 1; leaderLost = true; } }
   }
   // 수장을 잃은 저쪽의 반응
   if (leaderDown) {

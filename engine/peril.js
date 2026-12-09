@@ -106,7 +106,7 @@ function* hunt(P, H, wave) {
   i.say(P, lead, 'ng', P.month);
   if (usePoison) { yield* poison(P, who, '노림'); return; }
   // 칼: 피할 수 없다. 달아나려면 싸움 안에서 틈을 봐야 한다
-  const r = yield* i.fightAsk(P, n, kind === 'bounty' ? '현상금 사냥꾼' : kind === 'fac' ? '추살대' : '찾아온 칼', { forced: true, lethal: true, why: '노림' });
+  const r = yield* i.fightAsk(P, n, kind === 'bounty' ? '현상금 사냥꾼' : kind === 'fac' ? '추살대' : '찾아온 칼', { forced: true, lethal: true }); /* 까닭은 위의 lead 줄이 이미 말했다. '싸울 까닭은 노림이다'를 붙이지 않는다(2026-12-09 QA: 한 생에 10~16번) */
   if (!P.alive) return;
   if (r && r.win) { i.addFame(P, 60 * (H.inf + 1), H.inf >= 2 ? 'infamy' : 'fame'); i.say(P, pk(P, ['쓰러진 자의 품에서 내 얼굴을 그린 종이가 나왔다.', '살아남았다. 그러나 이것으로 끝이 아니라는 것을 안다.', '다음은 누가 올지 모른다. 잠을 깊이 자지 못하게 되었다.']), 'muted', P.month); }
 }
