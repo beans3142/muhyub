@@ -1379,24 +1379,25 @@ D.yearEnd = function (P, sch) {
     return Object.assign({}, q, { options });
   };
   const plainT = t => String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  // 질문 본문은 고른 뒤에 본다: 엔진이 앞뒤 어디에도 같은 글을 남기지 않았을 때만 고른 줄 앞에 끼운다
   D.recAsk = function (P, v) {
-    const i = LIFE._in; if (!i || !i.say) return null;
-    const lines = () => (P.log.length ? P.log[P.log.length - 1].lines : []);
-    const body = plainT(v.text), head = body.slice(0, 30), near = lines().slice(-12);
-    if (body && !near.some(l => plainT(l.t).includes(head))) i.say(P, `【${plainT(v.ask)}】 ${v.text}`, 'qtext', P.month);
     const card = P.log[P.log.length - 1];
     return { card, at: card ? card.lines.length : 0, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [] };
   };
   D.recPick = function (P, v, a, rec) {
     const card = rec.card; if (!card) return;
-    const added = card.lines.slice(rec.at);
-    if (added.some(l => l.cls === 'pick')) return;
-    const pick = typeof a === 'string' ? a : rec.opts[a];
-    if (!pick && a == null) return;
-    const add = [{ t: `▸ ${pick || a}`, cls: 'pick', m: P.month || null }];
-    if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${rec.opts.join(' · ')}`, cls: 'opts', m: P.month || null });
-    card.lines.splice(rec.at, 0, ...add);
-    P._optsRec = null;
+    const added = card.lines.slice(rec.at), add = [];
+    const body = plainT(v.text), head = body.slice(0, 30);
+    if (body && !card.lines.slice(Math.max(0, rec.at - 12)).some(l => plainT(l.t).includes(head))) add.push({ t: `【${plainT(v.ask)}】 ${v.text}`, cls: 'qtext', m: P.month || null });
+    if (!added.some(l => l.cls === 'pick')) {
+      const pick = typeof a === 'string' ? a : rec.opts[a];
+      if (pick || a != null) {
+        add.push({ t: `▸ ${pick || a}`, cls: 'pick', m: P.month || null });
+        if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${rec.opts.join(' · ')}`, cls: 'opts', m: P.month || null });
+        P._optsRec = null;
+      }
+    }
+    if (add.length) card.lines.splice(rec.at, 0, ...add);
   };
   // 모든 질문은 LIFE.run을 지난다. 여기서 한 번에 거른다
   const run0 = LIFE.run;
