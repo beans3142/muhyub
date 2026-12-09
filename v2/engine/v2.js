@@ -118,6 +118,11 @@ function deadNamesake(P, l) {
   }
 }
 function scrubLog(P) {
+  // 세력 없는 출신은 ver 1이 지역의 아무 고을에서 태어나게 한 뒤 집을 옮긴다. 태어난 곳 줄을 시작점의 고을로 맞춘다
+  if (P.v2 && !P.v2.bornFix && P.log && P.log.length) {
+    P.v2.bornFix = true; const st = W.STARTS[P.v2.start] || {}, pl = !st.fid && G.PLACES2[st.home];
+    if (pl) for (const l of P.log[0].lines || []) if (typeof l.t === 'string') l.t = l.t.replace(/^(\d+년, )\S+ [^.,]+\./, `$1${pl.r} ${pl.n}.`);
+  }
   if (P.v2) fixNames(P);
   const L = P.log; if (!L || !L.length) return;
   for (let i = Math.max(0, L.length - 2); i < L.length; i++) {
@@ -399,7 +404,7 @@ V2.create = function (o = {}) {
   for (const id of MANAGED) if (FDEF[id] && ORIG_N[id]) FDEF[id].n = ORIG_N[id];
   for (const n of G.NAMED) { const p = BY_ID[n.v2id]; if (p) { n.died = p.died || 1700; n.realm = p.realm || 5; } }
   const custom = Object.assign({}, o.custom || {}, { year: 1490, origin: st.origin });
-  if (o.start === 'il') custom.home = 'luoyang';
+  if (!st.fid) custom.home = st.home;
   delete custom.age; delete custom.realm;
   const opts = Object.assign({}, o, { seed, custom, legends: [] });
   delete opts.start;
@@ -415,7 +420,7 @@ const SIDE_OF_T = { 정: '정', 사: '사', 마: '마', 관: '관', 중: '새외
 function mySide(P) {
   const i = I(), f = P.member && i.facDef(P.member.fid);
   if (f) return SIDE_OF_T[f.t] || null;
-  return { jeong: '정', sa: '사', ma: '마', il: null }[P.v2.start] || null;
+  return (W.STARTS[P.v2.start] || {}).side || null;
 }
 const REGION_OF = id => (G.PLACES2[id] || {}).r;
 // 이 사건이 주인공에게 어떻게 닿는가: order(사문의 명) · present(그 자리) · rumor(소문) · null
@@ -444,7 +449,7 @@ function orderedFac(P, e) {
   const w = e.war || [];
   if (w.includes(fid)) return true;
   if (e.id === 'yeolsa_war' || e.id === 'potala_war' || e.id === 'bingung_war') return fid === 'demon';
-  if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha'].includes(fid) : f.t === '정';
+  if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha', 'river', 'nokrim'].includes(fid) : f.t === '정'; // 련이 장강의 수로채와 태행산의 녹림에도 사람을 보낸다
   if (e.id === 'tianshan_raid') return f.t === '정' && fid !== 'gaibang';
   if (e.id === 'dancheon') return f.t === '정' || f.t === '마' || ['sado', 'heishui', 'tiexue', 'v2_xuelang'].includes(fid);
   return f.t === (e.order.side === '마' ? '마' : '정') || (Array.isArray(e.order.side) && e.order.side.includes(SIDE_OF_T[f.t]));
@@ -494,7 +499,7 @@ function v2PlayerYear(P, put, closed) {
   P.month = mo0;
   peerIntro(P, X);
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
-  if (P.v2.start === 'il' && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
+  if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
   if (yongbongYear(P.year) && yongbongOk(P)) P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 });
   // 올해 남은 일을 달에 놓는다(이미 갈림길이 있었던 달은 피해 다음 달로 미룬다)
   const due = P.v2.queue.filter(q => q.y <= P.year);
@@ -504,12 +509,12 @@ function startSetup(P) {
   P.v2.setup = true;
   const st = W.STARTS[P.v2.start], i = I();
   // 태생이 처음 스탯을 묶는다: 부두와 교도 마을의 아이는 몸이 단단하고, 장터 아이는 눈치가 밝다
-  const lim = { jeong: { 근골: [10, 95] }, sa: { 근골: [20, 100], 오성: [5, 90] }, ma: { 근골: [20, 100], 심성: [5, 85] }, il: { 오성: [20, 100], 근골: [5, 90] } }[P.v2.start] || {};
+  const lim = st.lim || {};
   for (const [k, [lo, hi]] of Object.entries(lim)) if (k in P.apt) P.apt[k] = Math.max(lo, Math.min(hi, P.apt[k] + (lo >= 20 ? 5 : 0)));
   if (P.aptBorn) Object.assign(P.aptBorn, P.apt);
-  // 정 시작은 열 살에 반드시 화산의 문을 넘는다
-  if (P.v2.start === 'jeong' && P.flags.sectAt) P.flags.sectAt.sure = true;
-  if (P.v2.start === 'jeong' && !P.flags.sectAt && !P.member) P.flags.sectAt = { fid: 'huashan', age: 10, sure: true, rank: 0 };
+  // 산문 아래 마을의 아이는 열 살에 반드시 그 문을 넘는다
+  if (st.sect && P.flags.sectAt) P.flags.sectAt.sure = true;
+  if (st.sect && !P.flags.sectAt && !P.member) P.flags.sectAt = { fid: st.sect, age: 10, sure: true, rank: 0 };
   i.say(P, st.d, 'world');
 }
 const yongbongYear = y => y >= 1490 && (y - 1490) % 3 === 0 && y <= 1604;
@@ -555,7 +560,7 @@ function* orderScene(P, e, mo) {
 // 세가는 집안 사람이 일찍 나서고(스물다섯), 사파는 스물이면 칼을 든다. 마도는 나이를 따지지 않는다.
 const WAR_START = { war1: 1520, kunlun_fall: 1520, tongguan_fall: 1520, sword_god: 1520, counter_1526: 1520, tongguan_lost: 1520, yangtze_front: 1527, sado_war: 1527, saeoe_called: 1520, war2: 1604 };
 function frontOk(P, e) {
-  const m = P.member, f = m && I().facDef(m.fid), t = f ? f.t : ({ ma: '마', sa: '사' }[P.v2.start] || '정');
+  const m = P.member, f = m && I().facDef(m.fid), t = f ? f.t : ({ 마: '마', 사: '사' }[(W.STARTS[P.v2.start] || {}).side] || '정');
   if (t === '마') return true;
   if (P.age < 15) return false;
   const late = (e && e.order && e.order.front) || (e && WAR_START[e.id] != null && P.year - WAR_START[e.id] >= 3);
@@ -636,14 +641,17 @@ function* presentScene(P, e, mo) {
 // 일반 출신: 낙양 장터에서 자란 아이가 무림에 들어서는 문(고팔 · 철검문 · 하오문)
 function* ilEntry(P, mo) {
   const i = I(); if (P.member) { P.v2.entered = true; return; }
-  const X = P.world.v2, gp = BY_NAME['고팔'];
-  const who = gp && X.people[gp.id].diedY == null ? '개방 장로 고팔' : '개방의 늙은 거지';
-  i.say(P, `장터 뒷골목에서 소매치기 패거리와 엉켜 싸운 날, 구경하던 거지 하나가 내 손목을 잡았다. ${who}이었다. "칼 잡을 손이다. 장사만 시키기엔 아깝다."`, 'big', mo);
-  const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '장터의 아이', text: `${who}이 세 갈래 길을 일러 주었다. 개방에서 거지들과 구르든지, 낙양 철검문에 소개장을 써 주든지, 하오문 사람들 밑에서 일을 배우든지.`, month: mo, options: [['개방을 따라간다', '소문과 사람을 배운다'], ['철검문에 들어간다', '정파의 검을 배운다'], ['하오문 일을 배운다', '낙양의 뒷길을 쥔다']] };
-  const fid = ['gaibang', 'v2_tiejian', 'haomun'][ch] || 'v2_tiejian';
+  const st = W.STARTS[P.v2.start] || W.STARTS.il, X = P.world.v2, south = P.v2.start === 'il_s';
+  const gp = BY_NAME['고팔'], gpAlive = gp && X.people[gp.id].diedY == null && !south;
+  const who = gpAlive ? '개방 장로 고팔' : south ? '비단 거리를 드나들던 늙은 문객' : '개방의 늙은 거지';
+  const where = south ? '비단 거리 뒷골목에서 왈패들과 엉켜 싸운 날' : '장터 뒷골목에서 소매치기 패거리와 엉켜 싸운 날';
+  i.say(P, `${where}, 구경하던 ${who}${south ? '이' : '가'} 내 손목을 잡았다. "칼 잡을 손이다. 장사만 시키기엔 아깝다."`, 'big', mo);
+  const opts = st.entry.map(x => [x[1], x[2]]);
+  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', text: `${who}${south ? '이' : '가'} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
+  const fid = (st.entry[ch] || st.entry[0])[0];
   i.join(P, fid, `${who}의 소개로 `);
   P.v2.entered = true;
-  if (gp) meetV2(P, gp, '은인');
+  if (gpAlive) meetV2(P, gp, '은인');
 }
 // 자리 글을 인연의 역할로 쓴다. 괄호와 마침표 뒤는 뺀다(ver 1이 역할의 끝 낱말로 정규식을 짓는다)
 const roleOf = (seat, dflt) => (String(seat || '').split(/[.(]/)[0].replace(/[^가-힣a-zA-Z0-9 ·,]/g, '').trim()) || dflt;
@@ -711,21 +719,25 @@ function finishYongbong(P, field, out) {
 // 또래의 경지: 열셋 전에는 범인, 그 뒤 재능과 나이로 오른다(초절정까지. 화경은 세계가 따로 정한다)
 function peerRealm(q, y) { const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(5, Math.round(((q.talent || 60) - 40) / 20 + (age - 14) / 6))); }
 // 또래를 생에 들인다: 어릴 적 동네(시작점)와, 사문에 든 뒤 같은 문하
-const CHILD_PEERS = { sa: q => q.side === '사' && ['heishui', 'haomun', 'river', 'tiexue', 'sado'].includes(q.fid), ma: q => q.side === '마', il: q => q.side === '일반', jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494 };
+const CHILD_PEERS = {
+  jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494, shaolin: q => q.fid === 'shaolin', namgung: q => q.fid === 'namgung', tang: q => q.fid === 'tang',
+  sa: q => q.side === '사' && ['heishui', 'haomun', 'river', 'tiexue', 'sado'].includes(q.fid), nokrim: q => q.fid === 'nokrim', river: q => q.fid === 'river',
+  ma: q => q.side === '마', bingung: q => q.fid === 'bingung', guan: q => q.fid === 'jinyiwei', il: q => q.side === '일반' && q.home !== 'suzhou', il_s: q => q.home === 'suzhou',
+};
 function peerIntro(P, X) {
   const i = I(), alive = q => X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year;
   if (!P.v2.kidPeers && P.age >= 7) {
     P.v2.kidPeers = true;
     const pool = PEERS.filter(q => CHILD_PEERS[P.v2.start] && CHILD_PEERS[P.v2.start](q) && alive(q) && Math.abs(q.born - (P.year - P.age)) <= 4);
-    const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).slice(0, P.v2.start === 'il' ? 4 : 3);
+    const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).slice(0, (W.STARTS[P.v2.start] || {}).side ? 3 : 4);
     if (pick.length) {
       for (const q of pick) meetPeer(P, q, '아는 사람');
-      const where = { il: '장터 골목', sa: '부두', ma: '교도 마을', jeong: '산문 아래 마을' }[P.v2.start];
+      const where = (W.STARTS[P.v2.start] || {}).kid || '동네';
       i.say(P, `${where}에서 함께 자란 또래들이 있었다. ${pick.map(q => q.name).join(', ')}.`, '', P.month || 3);
     }
   }
   const fid = P.member && P.member.fid;
-  if (fid && P.v2.peerFid !== fid) {
+  if (fid && P.v2.peerFid !== fid && P.age >= 8) {
     P.v2.peerFid = fid;
     const pool = PEERS.filter(q => q.fid === fid && alive(q) && Math.abs(q.born - (P.year - P.age)) <= 6 && !(P.bonds || []).some(b => b.v2id === q.id));
     const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).slice(0, 3);
@@ -812,7 +824,7 @@ G.WORLDSIM = V2WS;
 V2.GONE_NAMES = W.GONE_NAMES;
 V2.PEERS = PEERS;
 V2.PEOPLE = PEOPLE.map(p => ({ id: p.id, name: p.name, born: p.born, died: p.died }));
-V2.START_HOME = { jeong: ['huashan'], sa: ['wuchang'], ma: ['tianshan'], il: ['luoyang'] };
+V2.START_HOME = Object.fromEntries(Object.entries(W.STARTS).map(([k, v]) => [k, [v.home]]));
 V2.SEAT_CHECK = (() => {
   const out = {};
   for (const y of [1490, 1509, 1515, 1530, 1533, 1536, 1545]) {

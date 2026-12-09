@@ -1,5 +1,5 @@
 // ver 2 검토 게이트. 규칙: docs/v2-gates.md
-// 실행: node tools/v2_gate.js [생 수] [--show] [--seed N [--start jeong|sa|ma|il]]  (시드만 주면 게이트 실행 때와 같은 시작점을 쓴다)
+// 실행: node tools/v2_gate.js [생 수] [--show] [--seed N [--start 시작점 id]]  (시드만 주면 게이트 실행 때와 같은 시작점을 쓴다)
 // v2/index.html이 부르는 스크립트를 그대로 불러, 시작점 넷을 고르게 돌려 가며 생을 자동으로 굴린다.
 global.window = global;
 const fs = require('node:fs'), path = require('node:path');
@@ -111,7 +111,7 @@ function checkLife(P, asks) {
 
   // ---- G4 메인스트림 ----
   if (P.age >= 35) bump('G4a', P.v2.heard.length > 5);
-  if (P.v2.start !== 'il' && P.year >= 1527 && P.v2.memberAt1520 && P.v2.memberAt1527 === P.v2.memberAt1520) bump('G4b', P.v2.orders.some(o => !o.invite)); // 사문에 든 채 1527년까지(문서 G4b)
+  if (['정', '사', '마'].includes(V2.STARTS[P.v2.start].side) && P.year >= 1527 && P.v2.memberAt1520 && P.v2.memberAt1527 === P.v2.memberAt1520) bump('G4b', P.v2.orders.some(o => !o.invite)); // 사문에 든 채 1527년까지(문서 G4b)
 
   // ---- G5 끼어들기 ----
   const months = Object.values(asks); for (const n of months) bump('G5a', n <= 3);
