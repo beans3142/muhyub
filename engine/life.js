@@ -299,6 +299,8 @@ function senseFix(P, t) {
   if (P.sex === 'f') t = t.replace(/형님(이|께서)? (오시|얼굴|들르)/g, '누님$1 $2').replace('"형님이 나서면 다들', '"누님이 나서면 다들').replace('"형님 술판에', '"두목 술판에').replace('동무들은 장가를 들거나', '동무들은 시집을 가거나').replace('"도련님 인정에', '"아가씨 인정에').replace(/형아/g, '누나'); /* 골목 꼬마가 여자아이를 형아라 부르던 것(2026-12-04 플레이 QA) */
   // 늘그막의 여자 주인공을 할아버지·아버님으로 부르지 않는다(2026-12-09 143세 생 QA: 정운을 며느리가 「아버님」, 손주가 「할아버지」라 불렀다)
   if (P.sex === 'f' && P.age >= 40) t = t.replace(/할아버지(처럼|라 불렀다|! )/g, '할머니$1').replace(/"아버님(,| )/g, '"어머님$1').replace('내가 수염을 쓸었다', '내가 턱을 괴었다').replace(/내 수염/g, '내 흰머리');
+  // 교도의 집에서 난 아이(2026-12-10 로그 감사: 마교 아이가 동네 골목대장·훈장·사랑방 떠돌이 무인의 대본을 탔다). 교의 마을에는 서당 훈장도 떠돌이 손님도 없다
+  if (P.age < 15 && P.member && P.member.born && LIFE.CULT && LIFE.CULT.cultOf && LIFE.CULT.cultOf(P)) t = t.replace(/동네 골목대장/g, '교도 아이들의 골목대장').replace(/동네 (아이|꼬마|형|누나|골목|어른)/g, '교도 마을 $1').replace(/서당 훈장|훈장/g, '교의 글선생').replace(/서당/g, '교의 글방').replace(/떠돌이 무인/g, '교의 늙은 무인').replace(/사랑방에 묵는/g, '교도 마을에 내려온');
   if (P.traits.some(x => x.n === '벙어리')) t = t.replace(/^▸ "/, '▸ 손짓으로 "');
   if (P.traits.some(x => x.n === '문맹' || x.n === '맹인')) t = t.replace(/책을 읽었다/g, '책을 남에게 읽어 달라 했다').replace(/편지를 읽(었|는)다/g, '편지를 남에게 읽어 달라 했다');
   if (P.traits.some(x => x.n === '맹인')) t = t.replace(/눈이 마주친 (사내|여인|사람|소년|소녀)/g, '스치듯 마주친 $1').replace(/자꾸 눈길이 간다/g, '자꾸 마음이 간다').replace(/눈이 마주친 나에게/g, '곁에 앉은 나에게').replace(/눈이 마주친다/g, '기척이 마주 닿는다').replace(/눈이 마주치자/g, '기척이 마주 닿자').replace(/눈이 마주쳤다/g, '기척이 마주 닿았다').replace(/눈이 마주친 순간/g, '기척이 마주 닿은 순간').replace(/눈이 마주칠 뻔한 순간/g, '기척이 마주 닿을 뻔한 순간');
@@ -2880,6 +2882,8 @@ function tplOk(P, t) {
   if (t.need && t.need.mon && P.month && !monIn(P.month, t.need.mon)) return false;
   if (!(t.need && t.need.mon) && P.month) { const sc = LIFE.SCENES && LIFE.SCENES[t.id]; if (t._snCh == null) t._snCh = JSON.stringify([t.ch, sc && sc.ch]); if (!seasonOk(P, t._snCh) || (!seasonOk(P, t.s) && !(sc && [].concat(sc.s || []).some(x => seasonOk(P, x))))) return false; } // 글(본문·결과)이 철을 못 박았으면 그 철에만 // 철이 있는 일(참외 서리는 여름, 추수는 가을). [11, 2]처럼 해를 넘기는 철도 된다
   if (P.age < 15 && P.member && !['객경', '고용'].includes(P.member.kind) && OUTSIDE_KID.test(t.n || '')) return false;
+  // 마도관 관생에게는 교단 안의 일(띠 다툼·발길질·집법)이 오지 않는다. 다섯 해 동안 관생이 다치고 죽는 자리는 시험이다(2026-12-10)
+  if (LIFE.CULT && LIFE.CULT.inGwan && LIFE.CULT.inGwan(P) && ((t.need && t.need.lad === 'demon') || /찻집|객잔|장터|저잣거리|관도|기루|노름|주막/.test(t.at || ''))) return false; // 관생은 담 밖 찻집·객잔에 앉지 않는다
   // 15단계 2-1: 부모가 나오는 사건은 그 부모가 살아 곁에 있을 때만, 처지(산채·노비·밀사) 중에는 집·가족·문파 입문 사건이 없다
   if (t._kin && !parentHere(P, t._kin)) return false;
   if (P.lot && P.lot.k !== '채주' && (t.src === '가족' || ['집', '고향', '서원', '서당'].includes(t.at) || (t.need && (t.need.nomember || t.need.member)))) return false;
@@ -4506,6 +4510,8 @@ function* warCall(P, a, txt) {
   if (P.flags.warYear === P.year) return; P.flags.warYear = P.year;
   // 25단계: 소집령은 연계 이야기(data/chainbook3.js)로 — 지령, 전장으로 가는 길의 조우, 전선, 적장, 논공
   if (P.chain && P.chain.id === 'war') return; // 이미 전장에 있다
+  // 무림공적은 맹의 방을 보고 모이는 자리에 설 수 없다. 맹이 쫓는 몸이다(2026-12-10 로그 감사: 공적이 무림맹 편에서 정마대전을 치렀다)
+  if (P.flags.gongjeok && sideOf(P) !== '마') { if (P.flags.warSkipY !== P.year) { P.flags.warSkipY = P.year; say(P, `${(txt || a.t).split(/(?<=다\.)/)[0]} 고을마다 맹의 방이 붙었다. 방 옆에는 내 얼굴이 그려진 공적의 방도 붙어 있었다. 맹의 진에 들어가는 날이 내 목이 떨어지는 날이다.`, 'muted'); } return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1) {
     if (P.chain) { const od = (G.CHAINS[P.chain.id] || {}).n; say(P, `소집령이 왔다. 「${od || '하던 일'}」${J(od || '하던 일', '은는').slice(String(od || '하던 일').length)} 여기서 접는다.`, 'muted'); P.chain = null; }
     const head = (txt || a.t).split(/(?<=다\.)/)[0];
@@ -7374,6 +7380,7 @@ const OPP_SKIP = new Set(['travel', 'seclude']);
 const OPP_TRAVEL = ['떠날 까닭도 생겼다.', '다른 고을 소식도 들린다.', '길이 부른다.'];
 function* opportunity(P, withTravel) {
   if (P.age < 10 || P.plan === '폐관') return; // 문을 걸어 잠근 해에는 바깥일을 고르지 않는다
+  if (LIFE.CULT && LIFE.CULT.inGwan && LIFE.CULT.inGwan(P)) return; // 마도관 관생은 담 밖의 일을 고르지 않는다. 다섯 해 동안 죽을 자리는 시험이다(2026-12-10)
   P.actUsed = P.actUsed || {};
   const acts = LIFE.actions(P).filter(a => a.ok && a.ready !== false && !OPP_SKIP.has(a.id) && !(P.member && (a.id === 'found' || a.id === 'found2')) && a.id !== 'master' && a.id !== 'askmaster' && !(a.id === 'shop' && (P.wealth < 100 || P.R() < 0.6)) && !(a.id === 'manual' && P.R() < 0.6) && !(P.actUsed[a.id] >= P.year - 2) && !petty(P, a.id)).map(a => ({ n: a.n, hint: a.desc, go: function* () { P.actUsed[a.id] = P.year; yield* doAction(P, a.id); } }));
   // 옮긴 지 두 해가 안 됐으면 떠날 곳은 덜 나온다
@@ -7628,7 +7635,8 @@ function conquestOffers(P) {
   const U = P.unify || (P.unify = { won: [], allied: [] }), good = P.align >= 0;
   const done = new Set(U.won.concat(U.allied, [C.wid, P.member && P.member.fid]));
   const inMyLeague = id => P.flags.leagueHead && ((G.ALLIANCE_MEMBERS || {})[P.flags.leagueHead] || []).includes(id);
-  const pool = G.FACTIONS.filter(f => (f.prestige || 0) >= 2 && f.prestige <= cap && f.t !== '관' && factionAlive(P, f.id) && !done.has(f.id) && !inMyLeague(f.id));
+  const homeOk = f => f.id !== P.flags.cultHome || shutOut(P, f.id); // 나고 자란 교는 원한(파문·탈교)이 없으면 칠 대상이 아니다(2026-12-10 로그 감사)
+  const pool = G.FACTIONS.filter(f => (f.prestige || 0) >= 2 && f.prestige <= cap && f.t !== '관' && factionAlive(P, f.id) && !done.has(f.id) && !inMyLeague(f.id) && homeOk(f));
   if (!pool.length) return [];
   const great = pool.filter(x => (x.prestige || 0) >= 3), wc = (U.wronged || []).length ? pool.filter(x => U.wronged.includes(x.id)) : [];
   const f = wc.length && P.R() < 0.5 ? pk(P, wc) : great.length && U.won.length + U.allied.length >= 6 && P.R() < 0.5 ? pk(P, great) : pk(P, pool), ally = good && ['정', '중'].includes(f.t) && !(U.wronged || []).includes(f.id); // 이웃을 다 거둔 뒤에는 천하 대문파가 눈앞에 선다
@@ -7646,6 +7654,7 @@ function conquestOffers(P) {
     } else {
       const role = f.prestige >= 3 ? (f.t === '마' ? `${f.n}의 교주` : f.lad === 'clan' ? `${f.n}의 가주` : `${f.n}의 장문인`) : `${f.n}의 장로`;
       const leader = makeNpc(P, role, [-1, 1], { band: warBand(P, f.prestige >= 3 || coal ? (f.t === '마' ? [5, 6] : [5, 6]) : [4, 5], f.prestige >= 3 || coal) }); leader.org = coal ? `반${C.name} 연합` : f.n; leader.fid = f.id; leader.men = men;
+      if (f.id === P.flags.cultHome) say(P, `${J(f.n, '은는')} 내가 나고 자란 교다. 성화 앞에서 무릎 꿇던 마당, 마도관의 모래판이 거기 있다. 나를 내친 교의 장로들이 아직 그 자리에 앉아 있다. 데려온 사람들 가운데 몇은 그 교에서 도망쳐 온 자들이었다. 그들의 눈이 나를 보았다.`, 'act', P.month);
       say(P, `${J(C.name, '을를')} 이끌고 ${J(f.n, '을를')} 쳤다.`, 'act', P.month);
       P.flags.leadMen = C.men;
       let r; try { r = yield* warRun(P, { men, avg: Math.max(1, leader.realm - 2), leader }, { foe: coal ? `반${C.name} 연합` : f.n, fid: f.id, t: f.t, home: f.home, attack: true, cause, kind: 'conquest', prestige: f.prestige, coal: !!coal }); } finally { P.flags.leadMen = 0; } // 원정 장면(engine/war.js)

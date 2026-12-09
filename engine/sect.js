@@ -342,7 +342,7 @@ function* anniversary(P, o) {
   const lines = l.slice(0, 3).map(n => `${J(n.name, '이가')} 잔을 들었다. ${voice(P, n)}`).join(' ');
   yield* ask(P, '개파 기념일', `${sectName(P)}을 세운 지 ${yrs}년이 되었다. 문도 ${P.force.men}명이 마당에 모였다. ${lines}`, null, [
     { t: '문도들에게 술과 고기를 내린다', h: '돈이 든다', go: function* (P) { P.wealth = Math.max(0, P.wealth - Math.max(1, P.force.men * 0.02)); for (const n of l) n.bond += 4; say(P, '그날 밤 산이 떠나가도록 웃음소리가 났다.', 'ok'); } },
-    { t: '개파조사의 뜻을 짧게 말한다', go: function* (P) { say(P, `"칼은 사람을 지키라고 있는 것이다. ${yrs}년 전에도, 앞으로도." 문도들이 일제히 고개를 숙였다.`, 'ok'); for (const n of l) n.bond += 2; } },
+    { t: '개파조사의 뜻을 짧게 말한다', go: function* (P) { say(P, P.align <= -30 ? `"강한 자는 남고 약한 자는 밟힌다. ${yrs}년 전에도, 앞으로도. 오늘 이 마당에 선 너희는 남은 자들이다." 문도들이 일제히 잔을 비웠다.` : P.align < 15 ? `"이 문은 갈 데 없는 자들이 굶지 않으려고 세웠다. ${yrs}년 전에도, 앞으로도. 내 사람을 건드리는 자는 끝까지 간다." 문도들이 일제히 고개를 숙였다.` : `"칼은 사람을 지키라고 있는 것이다. ${yrs}년 전에도, 앞으로도." 문도들이 일제히 고개를 숙였다.`, 'ok'); for (const n of l) n.bond += 2; } },
   ]);
 }
 })();

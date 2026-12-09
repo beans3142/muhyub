@@ -35,6 +35,7 @@ for (let s = 0; s < N; s++) {
       const tt = tierOf(P); if (tt !== 'none') tier = tt;
       // 열다섯 살의 갈림길에서 교에 남는 생만 잰다(교도의 삶을 보려는 것이다). 나머지 선택은 무작위
       if (r.value && r.value.ask && P.age >= 16 && CU.cultOf(P) && !/^(이번 달 할 일|앞으로 몇 해)/.test(r.value.ask)) { const t = String(r.value.ask); MIX[CRUEL(t) ? 'cruel' : 'other']++; bump(MIX.top, (CRUEL(t) ? '*' : '') + t.split(' · ')[0].slice(0, 14)); }
+      if (r.value && r.value.ask) { (P._asks = P._asks || []).push(String(r.value.ask).slice(0, 16)); if (P._asks.length > 3) P._asks.shift(); }
       const q = r.value && r.value.ask ? r.value : null, stay = q ? q.options.findIndex(o => /에 남아 수련한다$/.test(String(Array.isArray(o) ? o[0] : o))) : -1;
       // 마도관 시험의 기권은 열에 하나만 고른다(무작위로 셋에 하나씩 그만두면 과정이 재지지 않는다)
       const gw = q && /^마도관 \d단 시험/.test(q.ask) ? (P.R() < 0.1 ? q.options.length - 1 : Math.floor(P.R() * (q.options.length - 1))) : -1;
@@ -42,7 +43,7 @@ for (let s = 0; s < N; s++) {
     }
   } catch (e) { S.err++; console.log('ERR', s, e.stack.split('\n').slice(0, 4).join(' | ')); continue; }
   { const ys = Object.values(yr).filter(v => v.cult).map(v => v.age); (S.leftAt = S.leftAt || []).push((ys.length ? Math.max(...ys) : -1) + '/' + P.age); }
-  S.lives++; S.ages.push(P.age); bump(S.deaths, (P.causeKind || '') + ':' + String(P.cause || '').slice(0, 6)); S.leave = (S.leave || 0) + (P.member && LIFE.CULT.isCult(i.facDef(P.member.fid)) ? 0 : 1);
+  S.lives++; S.ages.push(P.age); if (P.age >= 12 && P.age < 30) { const g = P.cult && P.cult.gwan; (S.young = S.young || []).push(`${P.age} ${g && g.in && !g.out ? '관생' : g && g.out ? '관후' : '-'} ${(i.REALMS || [])[P.realm] || P.realm} ${String(P.cause || '').slice(0, 10)} [${(P._asks || []).join('/')}]`); } if (/상처/.test(P.cause || '')) { const g = P.cult && P.cult.gwan; (S.wd = S.wd || []).push(`${P.age}세 ${g && g.in && !g.out ? '관생' : g && g.out ? '관후' : '-'} ${((P.wounds || []).slice().sort((x, y) => y.lv - x.lv)[0] || {}).why || '?'}`.slice(0, 40)); } bump(S.deaths, (P.causeKind || '') + ':' + String(P.cause || '').slice(0, 6)); S.leave = (S.leave || 0) + (P.member && LIFE.CULT.isCult(i.facDef(P.member.fid)) ? 0 : 1);
   for (const [Y, v] of Object.entries(yr)) if (v.cult && v.age >= 16) bump(S.stanceY, v.st);
   for (const c of P.log) {
     const v = yr[c.year] || { st: '-', cult: false };
@@ -78,8 +79,10 @@ console.log('교단 사건(orgbook 마교):', S.ev);
 if (CU && CU.stats) console.log('cult.js 통계:', JSON.stringify(CU.stats));
 console.log('교를 떠난 채 끝난 생:', S.leave, '· 교도로 산 마지막 나이/죽은 나이:', (S.leftAt || []).join(' '));
 console.log(`교도로 산 해의 사건 ${MIX.cruel + MIX.other}건 가운데 잔혹·소모·강자존 ${MIX.cruel}건 (${(100 * MIX.cruel / Math.max(1, MIX.cruel + MIX.other)).toFixed(0)}%)`);
+console.log('대주 시험을 치른 횟수:', Object.entries(MIX.top).filter(x => /대주 시험/.test(x[0])).map(x => x.join(' ')).join(', ') || 0);
 console.log('사건 제목 상위(*=잔혹·강자존):', Object.entries(MIX.top).sort((a, b) => b[1] - a[1]).slice(0, 30).map(x => x.join(' ')).join(' | '));
 // 마도관(열다섯 입관·다섯 단) 측정과 마음의 상태: 끝난 경지·마공 격별 광기 단계, 극마·화경인데 광마로 남은 생
 if (CU.stats.gwanT) { const T = CU.stats.gwanT; console.log('마도관 입관 나이:', T.entry, '· 단별 결과:', JSON.stringify(T.st), '· 넘은 단(생 수):', T.reach, '· 나선 모양:', T.grad); console.log('마도관 시험 때 경지별 결과:', JSON.stringify(T.byLv)); }
 console.log('끝난 경지·마공 격별 마음(최고 광기 단계 0~3, 광마):', JSON.stringify(MADS)); console.log('화경 이상·극마·탈마인데 광마로 남은 생:', MADBAD);
 console.log('끝:', Object.entries(S.deaths).sort((a, b) => b[1] - a[1]).slice(0, 12));
+console.log("서른 전 죽음:", (S.young || []).join(" | ")); console.log("상처로 죽음:", (S.wd || []).join(" | ")); console.log("죽은 나이(5년 단위):", JSON.stringify(S.ages.reduce((o, a) => (o[Math.floor(a / 5) * 5] = (o[Math.floor(a / 5) * 5] || 0) + 1, o), {})));

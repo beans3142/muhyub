@@ -414,7 +414,7 @@ MAD.year = function* (P) {
   if (m.lv >= 2 && !(m.askY > P.year - 2) && P.R() < 0.5) { m.askY = P.year; yield* healAsk(P, m); if (!P.alive) return; }
   ipmaTalma(P, m, q);
   // 정파 무인이 마기를 알아본다
-  if ((f.maSt || 0) >= 2 && !f.talma && P.age >= 15 && !P.captivity && !P.jail && !P.closed && !(m.seenY > P.year - 4) && P.R() < 0.03 + q.ma / 600) { m.seenY = P.year; P.month = 2 + Math.floor(P.R() * 10); yield* seen(P, m, q); P.month = 1; if (!P.alive) return; }
+  if ((f.maSt || 0) >= 2 && !f.talma && P.age >= 15 && !P.captivity && !P.jail && !P.closed && !(LIFE.CULT && LIFE.CULT.inGwan && LIFE.CULT.inGwan(P)) && !(m.seenY > P.year - 4) && P.R() < 0.03 + q.ma / 600) { m.seenY = P.year; P.month = 2 + Math.floor(P.R() * 10); yield* seen(P, m, q); P.month = 1; if (!P.alive) return; }
   // 독문·비전이 드러난 뒤
   if (m.dokQ && m.dokQ.y < P.year && !P.captivity && !P.jail) { P.month = 2 + Math.floor(P.R() * 10); yield* dokVisit(P, m); P.month = 1; }
 };
