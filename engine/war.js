@@ -462,7 +462,7 @@ W.campaign = function* (P, o) {
     }
     // 병장기는 쓰면 닳는다. 철이 있으면 손보고, 없으면 한 등급 내려간다
     if (h.eq > 1 && P.R() < 0.5) { const need = Math.ceil(men0 / 30); if (s.철 >= need) s.철 -= need; else { h.eq--; log(`벼린 병장기가 이가 빠졌다. 손볼 철이 없어 장비가 ${J(EQN[h.eq], '으로')} 내려갔다.`, 'muted'); } }
-    st.maxAsk = Math.max(st.maxAsk, B.asks);
+    st.maxAsk = Math.max(st.maxAsk, B.asks); P.flags.warEndY = P.year;
     if (WL) WL.end(P, X, win);
     if (W.trace) W.trace.push({ k: o.kind, men: men0, foe: foe.men0, r: P.realm, lr: L.realm, avg: +myAvg.toFixed(1), favg: o.avg, mor: Math.round(me.mor), fmor: Math.round(foe.mor), mom: Math.round(B.mom), win, routed, eq: me.eq, feq: foe.eq, ps: B.ps, duel: B.duelR });
     // 세계: 내가 이끈 싸움의 결과가 다음 판도에 남는다(world.js heroMul, docs/p8-world.md 4-2)
@@ -493,7 +493,7 @@ W.chainMul = S => S.v.mom == null ? 1 : (1 + S.v.mom / 250) * (0.75 + S.v.mor / 
 W.chainStatus = S => S.v.mom == null ? '' : `<div class="sense">우리 단 ${S.v.unit || 0}명 · 진의 사기가 ${mor2(S.v.mor)} · ${mom2(S.v.mom)}</div>`;
 W.chainEnd = function (P, S) {
   // 세계: 내가 싸운 전쟁의 결과가 판도에 남는다. 이긴 전쟁에서 적장을 벤 공이 크면 배율이 크다
-  const v = S.v; if (LIFE.ES) LIFE.ES.onWar(P, S); if (!P.world || !G.WORLDSIM.hero || !['won', 'lost'].includes(v.endK)) return;
+  const v = S.v; P.flags.warEndY = P.year; /* 휴전이 지켜지는 동안 전장의 설욕은 꺼내지 않는다(life.js hookOffers, 2026-12-09) */ if (LIFE.ES) LIFE.ES.onWar(P, S); if (!P.world || !G.WORLDSIM.hero || !['won', 'lost'].includes(v.endK)) return;
   const side = I().sideOf(P), my = P.member && P.member.fid, foeT = side === '마' ? '정' : '마';
   const mul = Math.min(1.5, 1.1 + (v.hero ? 0.2 : 0) + Math.max(0, v.score || 0) * 0.02 + Math.max(0, v.mom || 0) / 500);
   if (v.endK === 'won') G.WORLDSIM.hero(P.world, { fid: my, t: side, foe: v.foeFid, foeT, mul, pow: true });

@@ -31,7 +31,7 @@ function riceOf(n) { return n < 1 ? '쌀 몇 되 값' : n < 2 ? '쌀 한 섬 값
 LIFE.money = money; LIFE.riceOf = riceOf;
 // 머릿수를 느낌으로(2026-12-03): "우리 몇이 서너 배 되는 적과", "혼자서 떼거리와"
 LIFE.headcount = function (P, mine, theirs) {
-  const few = n => n <= 1 ? '혼자' : n <= 3 ? '몇 안 되는 우리' : n <= 9 ? '우리 여남은' : n <= 30 ? '우리 수십' : '우리 대군';
+  const few = n => n <= 1 ? '혼자' : n <= 3 ? '몇 안 되는 우리' : n <= 6 ? '우리 대여섯' : n <= 9 ? '열이 채 안 되는 우리' : n <= 14 ? '우리 여남은' : n <= 19 ? '우리 열댓' : n <= 30 ? '우리 스물 남짓' : n <= 99 ? '우리 수십' : n <= 299 ? '우리 백여 명' : '우리 대군'; // 열두 명을 '우리 수십', 예닐곱을 '여남은', 서른 남짓을 '대군'이라 했다(2026-12-09 QA)
   const r = theirs / Math.max(1, mine);
   const them = theirs <= 3 ? '몇 안 되는 적' : r >= 4 ? '몇 배나 되는 적' : r >= 1.8 ? '곱절은 되는 적' : r >= 1.2 ? '조금 더 많은 적' : r >= 0.8 ? '비슷한 수의 적' : '그보다 적은 적';
   return mine <= 1 ? (theirs <= 1 ? '혼자서 한 사람과 ' : theirs <= 3 ? '혼자서 몇 사람과 ' : '혼자서 떼거리와 ') : `${J(few(mine), '이가')} ${them}과 `;
@@ -1080,6 +1080,14 @@ function* fight(P, n, opts = {}) {
     if (stage === '대패') { hurtMe(P, opts.lethal ? 3 : P.age < 15 ? 1 : 2, { why: `${n.name}에게 크게 져서`, maim: opts.lethal || P.age >= 15, merciless, lifeTrial: !!opts.lethal }); if (P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3) * (afx ? afx.deathMul : 1)) && !lastLight()) die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
     if (reversal) { P.trigger = 2; addAch(P, '하극상'); }
+    // 2026-12-09 사용자: 전쟁에서 나를 꺾은 적이 까닭 없이 그냥 보내 주었다. 전장의 생사결에서 지고도 살았으면 산 까닭을 쓴다(몸을 뺐거나 벗이 막아선 때는 이미 썼다)
+    if (!win && P.alive && !fled && !ally && !opts.quiet && opts.lethal && (opts.battle || (P.chain && P.chain.id === 'war'))) {
+      const mates = (P.chain && P.chain.id === 'war' && (P.chain.v.unit || 0) > 1) || (P._squadN || 0) > 1;
+      const why = [`${J(n.name, '이가')} 마지막 칼을 내리치려는 찰나, 저쪽 진에서 징이 울렸다. 물러나라는 신호였다. ${J(n.name, '은는')} 쓰러진 나를 한 번 내려다보고 무리를 따라 물러갔다.`,
+        `피를 쏟고 쓰러진 나를 ${J(n.name, '은는')} 죽은 줄 알고 넘어갔다. 해가 진 뒤 시신을 거두러 나온 우리 쪽 사람들 손에 숨이 붙은 채 들려 돌아왔다.`];
+      if (mates) why.push(`쓰러진 나를 단원 둘이 발목을 잡아 뒤로 끌어냈다. 앞을 막은 단원 하나가 ${n.name}의 칼을 대신 받았다.`, `${J(n.name, '이가')} 칼을 치켜드는 사이 우리 단원들이 고함을 지르며 한꺼번에 덮쳤다. 그 틈에 누군가 내 옷깃을 잡아 대열 뒤로 끌어냈다.`);
+      say(P, pk(P, why), 'ng'); P._warSaved = n; // 이 싸움 뒤에는 상대가 말을 남기고 떠나는 줄(talkAfter)을 붙이지 않는다
+    }
     // 후천 특성의 계수기(9-22)
     const c = P.cnt || (P.cnt = {});
     if (opts.lethal && P.alive) c.생사결 = (c.생사결 || 0) + 1;
@@ -4832,7 +4840,8 @@ function* fightAsk(P, n, title, opts = {}) {
   if (LIFE.talk && n.name && !opts.quiet && !opts.sideChecked && P.age >= 12 && (P.auto || !LIFE.SC) && P.R() < 0.85) { const l = LIFE.talk(P, n, opts.spar ? 'spar' : 'foe'); if (l) say(P, `${J(n.name, '이가')} ${pk(P, ['말했다.', '입을 열었다.', '칼끝을 들며 말했다.'])} ${l}`, 'act', P.month); }
   const r = yield* fight(P, n, Object.assign({ title }, opts));
   if (r && r.win && n.cut && n.cut.m === 'hostile') gainTrait(P, '옛정을 끊은 자', `옛정이 있던 ${J(n.name, '과와')} 칼을 맞댔다.`);
-  if (LIFE.talkAfter && P.alive && n.name && !opts.quiet && !r.retreat && n.alive !== false && P.age >= 12 && P.R() < 0.65) { const l = LIFE.talkAfter(P, n, !!r.win, opts); if (l) say(P, `${J(n.name, '이가')} ${r.win ? pk(P, ['숨을 몰아쉬며', '무릎을 짚고 일어나며', '피를 닦으며']) : pk(P, ['칼을 거두며', '돌아서며', '내려다보며'])} 말했다. ${l}`, r.win ? 'ok' : 'ng', P.month); }
+  const saved = P._warSaved === n; P._warSaved = null;
+  if (LIFE.talkAfter && P.alive && n.name && !opts.quiet && !r.retreat && !saved && n.alive !== false && P.age >= 12 && P.R() < 0.65) { const l = LIFE.talkAfter(P, n, !!r.win, opts); if (l) say(P, `${J(n.name, '이가')} ${r.win ? pk(P, ['숨을 몰아쉬며', '무릎을 짚고 일어나며', '피를 닦으며']) : pk(P, ['칼을 거두며', '돌아서며', '내려다보며'])} 말했다. ${l}`, r.win ? 'ok' : 'ng', P.month); }
   if (r.win && n.men && !P.auto) {
     const c3 = yield { ask: '수하로 삼는다', text: `${J(n.name, '이가')} 무릎을 꿇었다. 따르던 ${n.men}명이 눈치를 본다.`, options: [['수하로 삼는다', '악명이 조금 붙을 수 있다'], ['풀어 준다', '협명']], who: n };
     if (c3 === 0) { meet(P, n, '수하'); gainMen(P, Math.ceil(n.men * 0.4), `${J(n.name, '과와')} 그 무리 가운데`); }
@@ -6402,11 +6411,14 @@ function afterFightHooks(P, n, win, opts) {
   if (n.alive === false) return;
   // 남들 앞에서 이긴 싸움은 눈에 띈다: 비무, 성·진(사람 많은 곳)에서 이긴 싸움
   if (win && (opts.spar || ['성', '진'].includes((G.PLACES2[P.place] || {}).t))) { P.flags.shownY = P.year; P.flags.shownWhat = opts.spar ? '지난번 비무' : `${atText(P)}에서 ${J(n.role, '과와')} 싸운 일`; }
-  if (!win && n.realm > P.realm && P.age <= 40 && !n.rels.includes('원수') && !n.rels.includes('스승') && (!n.t || n.t === '중' || (SIDE_OK[sideOf(P)] || []).includes(n.t))) {
+  // 2026-12-09 사용자: 전쟁에서 맞선 적장에게 전쟁이 끝나자 '가르침을 청한다', 나를 꺾은 저쪽 유격대에게 '다시 도전한다'가 떴다.
+  // 전장에서 진 상대는 스승감이 아니라 적이다. 설욕은 전쟁의 일로 표시해 두고, 휴전이 지켜지는 동안은 꺼내지 않는다(hookOffers)
+  const atWar = !opts.spar && (opts.battle || (P.chain && P.chain.id === 'war'));
+  if (!win && !atWar && n.realm > P.realm && P.age <= 40 && !n.rels.includes('원수') && !n.rels.includes('스승') && (!n.t || n.t === '중' || (SIDE_OK[sideOf(P)] || []).includes(n.t))) {
     fleshOut(P, n);
     addHook(P, { k: '배움', n, until: P.year + 2, why: `${n.name}에게 진 싸움` });
   }
-  if (!win && opts.lethal && !opts.spar && P.alive) { fleshOut(P, n); addHook(P, { k: '설욕', n, why: `${n.name}에게 크게 진 생사결` }); }
+  if (!win && opts.lethal && !opts.spar && P.alive) { fleshOut(P, n); addHook(P, atWar ? { k: '설욕', n, war: (P.chain && P.chain.v && P.chain.v.foe) || n.org || '저쪽', why: `전장에서 ${n.name}에게 크게 진 일` } : { k: '설욕', n, why: `${n.name}에게 크게 진 생사결` }); }
 }
 // 상속(2026-12-02): 부모가 떠나면 가산이 나뉜다. 형제가 많으면 몫이 준다. 맏이·직계는 더 받는다. 파문당했거나 집을 등졌으면 몫이 깎인다
 function inheritHouse(P, n) {
@@ -6472,8 +6484,10 @@ function hookOffers(P) {
     if (h.k === '배움') {
       if (P.year > h.until || relPeople(P, ['스승']).some(b => b.alive && b.realm >= n.realm) || n.realm <= P.realm) { P.hooks = P.hooks.filter(x => x !== h); continue; }
       out.push({ n: `${J(n.name, '을를')} 다시 찾아가 가르침을 청한다`, hint: `${P.year > h.y ? `${P.year - h.y}년 전` : '얼마 전'} 나를 꺾은 ${n.role}${n.temper ? ` · ${n.temper}` : ''}`, go: function* () { P.hooks = P.hooks.filter(x => x !== h); yield* askLessonFrom(P, n, h); } });
+    } else if (h.k === '설욕' && h.war && ((P.chain && P.chain.id === 'war') || P.year - (P.flags.warEndY ?? -99) < 3)) {
+      continue; // 전장의 빚은 전쟁 중이거나 휴전이 지켜지는 세 해 동안 꺼내지 않는다(2026-12-09 사용자: 전쟁이 끝나자마자 저쪽 유격대에게 '다시 도전한다')
     } else if (h.k === '설욕' && P.realm >= n.realm && P.year - h.y >= 1 && (P.hurt || 0) < 2) {
-      out.push({ n: `${n.name}에게 다시 도전한다`, hint: `${h.why}. 이제는 해 볼 만하다`, go: function* () {
+      out.push({ n: h.war ? `전장에서 나를 꺾은 ${J(n.name, '을를')} 찾아가 결판을 청한다` : `${n.name}에게 다시 도전한다`, hint: h.war ? `${J(h.war, '과와')}의 싸움이 멎은 지 ${P.year - (P.flags.warEndY ?? h.y)}년. ${h.why}을 아직 갚지 못했다` : `${h.why}. 이제는 해 볼 만하다`, go: function* () {
         P.hooks = P.hooks.filter(x => x !== h); (P.hookPaid = P.hookPaid || []).push(h.k);
         say(P, `${J(h.why, '을를')} 잊은 적이 없다. ${J(n.name, '을를')} 찾아갔다.`, 'act', P.month);
         const r = yield* fightAsk(P, n, '설욕', { lethal: n.t === '사' || n.t === '마' });

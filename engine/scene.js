@@ -291,8 +291,13 @@ SC.melee = function* (P, enemy, core) {
   if (mine <= 1) { const k = A.findIndex(o => /진을/.test(o[0])); if (k >= 0) A.splice(k, 1); const o = A.find(o => /옆구리/.test(o[0])); if (o) o[0] = '돌아가 등 뒤를 친다'; }
   const open = P._squadOpen; P._squadOpen = null; // 이야기 쪽에서 이미 첫 수(매복 등)를 정했으면 대치 없이 그 수로 시작한다
   if (open) { A.length = 0; A.push([open.t, '', 'fore']); }
-  const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 마주 섰다. ${read >= 50 ? stronger + '.' : ''}${LIFE.senseScene ? '<div class="sense">앞장선 자는 ' + jo(L.name, '이다', '다') + '.</div>' + LIFE.senseScene(P, Object.assign({}, L, { men: 0 })) : ''}`, who: L, npc: L, options: A };
-  const pa = (A[a] || A[0])[0]; i.say(P, `${LIFE.headcount(P, mine, theirs)}맞붙었다.`, 'act'); i.say(P, `▸ ${pa}`, 'pick');
+  // 2026-12-09 사용자: 난전 첫머리에 양쪽 누가 이끄는지, 몇 명인지, 대강 얼마나 센지가 없었다. 적장은 가늠(perceive)이 허락하는 만큼, 저쪽 무리의 손속은 수읽기가 받쳐 줄 때만 말한다
+  const RL = x => i.REALMS[Math.max(0, Math.min(8, Math.round(x)))], perL = i.perceive(P, L);
+  const ours = mine > 1 ? `우리 쪽은 내가 이끄는 ${mine}명, 대부분 ${RL(myAvg)} 언저리다.` : '우리 쪽은 나 혼자다.';
+  const foes = `저쪽 ${theirs}명을 이끄는 자는 ${String(perL.txt).includes(L.name) ? jo(perL.txt, '이다', '다') : `${perL.txt} ${jo(L.name, '이다', '다')}`}.${read >= 50 ? ` 저쪽 무리는 대부분 ${RL(enemy.avg)} 언저리다.` : ''}`;
+  const forceTxt = `${ours} ${foes}`;
+  const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 마주 섰다. ${forceTxt}${read >= 50 ? ' ' + stronger + '.' : ''}${LIFE.senseScene ? LIFE.senseScene(P, Object.assign({}, L, { men: 0 }), true) : ''}`, who: L, npc: L, options: A };
+  const pa = (A[a] || A[0])[0]; i.say(P, forceTxt, 'act'); i.say(P, `${LIFE.headcount(P, mine, theirs)}맞붙었다.`, 'act'); i.say(P, `▸ ${pa}`, 'pick');
   if (pa === '물러난다') { const lost = Math.min(theirs, Math.round(mine * 0.1 * Math.min(1, 2 * theirs / Math.max(1, mine)))); i.loseMen(P, lost); i.say(P, `싸움을 피해 물러났다.${lost ? ` 뒤를 막던 ${lost}명을 잃었다.` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   if (/진을/.test(pa)) { if (i.check(P, '지략', 55).ok) { m += 0.6; i.say(P, i.pk(P, ['진을 짜고 받아 냈다. 저쪽의 첫 돌격이 꺾였다.', '방패와 창을 앞에 세우고 버텼다. 들이친 저쪽이 진 앞에서 멈칫했다.', '좌우를 좁혀 길목을 막았다. 저쪽이 한꺼번에 들어오지 못했다.']), 'ok'); } else { m -= 0.3; i.say(P, '진이 채 짜이기 전에 저쪽이 들이쳤다.', 'ng'); } }
   if (open) { m += open.m || 1; if (open.say) i.say(P, open.say, 'ok'); }
@@ -321,15 +326,24 @@ SC.melee = function* (P, enemy, core) {
   if (leaderDown) {
     const t = L.t === '마' || /마교|혈교|교도/.test(L.org || '') ? (P.R() < 0.6 ? '광폭' : '투항') : P.R() < 0.4 ? '투항' : P.R() < 0.7 ? '오합' : '광폭';
     const txtL = { 광폭: ['수장을 잃은 저쪽이 물러서기는커녕 미친 듯이 날뛰기 시작했다.', '수장이 쓰러지자 저쪽에서 짐승 같은 소리가 터졌다. 원수를 갚겠다며 눈이 뒤집혔다.', '저쪽 무리가 쓰러진 수장을 넘어 한꺼번에 몰려왔다. 물러설 생각이 없다.'], 투항: ['수장을 잃은 저쪽이 하나둘 칼을 버리고 무릎을 꿇었다.', '수장이 쓰러지자 저쪽 맨 앞의 사내가 먼저 칼을 내려놓았다. 뒤가 줄줄이 따랐다.', '저쪽에서 누군가 "그만!" 하고 외쳤다. 칼 떨어지는 소리가 이어졌다.'], 오합: ['수장을 잃은 저쪽이 오합지졸이 되어 흩어지기 시작했다.', '수장이 쓰러지자 저쪽은 누가 명을 내릴지 몰라 우왕좌왕했다.', '저쪽 무리가 서로 먼저 도망치려고 어깨를 밀쳤다.'] }[t]; const txt = txtL[(P.flags.ldN = (P.flags.ldN || 0) + 1) % txtL.length];
+    // 2026-12-09 사용자: 열 명 남짓한 단으로 추격하자 적의 소굴 앞까지 갔다. 소굴까지 쫓는 것은 머릿수가 확실히 앞서거나 뒤에 군세가 있을 때뿐이다.
+    // 전쟁 한가운데서는 소굴이 곧 저쪽 본진이라, 추격은 들판 끝에서 멎는다(본산은 전쟁 이야기의 '패주'가 다룬다)
+    const warNow = P._warMul != null || (P.chain && P.chain.id === 'war'), army = !!(i.commandOf && i.commandOf(P)) && i.myMen(P) >= 30;
+    const lairOK = !warNow && (army || (mine >= 5 && mine >= theirs * 2));
     const C = t === '광폭' ? [['끝까지 친다', '피해가 나겠지만 끝낼 수 있을 것 같다', 'fore'], ['물러서며 지치게 한다', '저들이 지칠 때까지 버티면 될 것 같다', 'fore']]
       : t === '투항' ? [['투항을 받아들인다', '사로잡은 이들 가운데 따르는 이가 나올 것 같다', 'fore'], ['모두 벤다', '뒤탈은 없겠지만 이름이 검어질 것 같다', 'fore']]
-      : [['추격한다', '전리품을 더 챙길 것 같다', 'fore'], ['다친 이부터 돌본다', '우리 쪽을 잃지 않을 것 같다', 'fore']];
+      : [['추격한다', lairOK ? '전리품을 더 챙길 것 같다' : '흩어지는 자들을 들판 끝까지만 쫓을 수 있을 것 같다', 'fore'], ['다친 이부터 돌본다', '우리 쪽을 잃지 않을 것 같다', 'fore']];
     const c = yield { ask: '난전', text: txt, who: L, npc: L, options: C };
     const pc = (C[c] || C[0])[0]; i.say(P, txt, 'big'); i.say(P, `▸ ${pc}`, 'pick');
     if (/끝까지/.test(pc)) { const lm = Math.round(mine * 0.12); i.loseMen(P, lm); i.say(P, lm ? `끝까지 쳐서 꺾었다. 우리도 ${lm}명을 더 잃었다.` : '끝까지 쳐서 꺾었다.', 'ok'); }
     else if (/지치게/.test(pc)) i.say(P, '날뛰던 자들이 제풀에 지쳐 쓰러졌다.', 'ok');
     else if (/투항을/.test(pc)) { const k = Math.max(1, Math.round(theirs * (0.15 + P.R() * 0.2))); i.gainMen(P, k, '투항한 이들 가운데'); i.addFame(P, 50); }
     else if (/모두 벤다/.test(pc)) { i.addFame(P, 200, 'infamy'); P.align = Math.max(-100, P.align - 6); i.say(P, '무릎 꿇은 이들까지 베었다. 주위가 조용해졌다.', 'ng'); }
+    else if (/추격/.test(pc) && !lairOK) {
+      const caught = Math.min(theirs, Math.max(1, Math.round(theirs * (0.1 + P.R() * 0.2))));
+      if (theirs > 0 && i.check(P, '순발', 50).ok) { const c = Math.max(1, Math.round(caught * (2 + (enemy.avg || 1) * 3) * (0.6 + P.R() * 0.6))); P.wealth += c; i.say(P, `흩어지는 자들을 들판 끝까지 쫓았다. 처진 ${caught}명을 붙잡고, 버리고 간 짐에서 은자 ${c}냥을 거두었다. 숲 어귀에서 발을 멈췄다. ${warNow ? '더 들어가면 저쪽 진 한가운데다.' : '이 머릿수로 저들 소굴까지 따라 들어갈 수는 없었다.'}`, 'ok'); }
+      else i.say(P, `흩어지는 자들을 쫓았지만 숲으로 사라졌다. ${warNow ? '저쪽 진 쪽으로 더 들어가지 않고 돌아섰다.' : '더 쫓지 않고 돌아섰다.'}`, 'muted');
+    }
     else if (/추격/.test(pc)) {
       // 추격은 본거지까지 이어진다(2026-12-02). 달아나는 자의 뒤를 밟아 소굴을 찾고, 칠지 곳간만 노릴지 고른다
       const home = L.org || `${L.name}의 무리`, bad = L.t === '사' || L.t === '마' || /산적|녹림|흑도|수적|마적|채주|두목/.test(L.role || '');

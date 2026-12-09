@@ -249,8 +249,8 @@ function* punish(P, S, od, mo, sev) {
   say(P, PUN_T[sev], 'ng', mo);
   if (sev === 0) { P.merit = Math.max(0, (P.merit || 0) - 10); }
   else if (sev === 1) { P.merit = Math.max(0, (P.merit || 0) - 15); i.hurtMe(P, 1, { why: '곤장을 맞고' }); }
-  else if (sev === 2) { P.merit = Math.max(0, (P.merit || 0) - 30); v.unit = Math.round((v.unit || 0) * 0.5); v.score -= 1; }
-  else if (sev === 3) { P.merit = Math.max(0, (P.merit || 0) - 40); v.unit = Math.round((v.unit || 0) * 0.4); S.at = now(P) + 3; v.score -= 1; }
+  else if (sev === 2) { P.merit = Math.max(0, (P.merit || 0) - 30); const u0 = v.unit || 0; v.unit = Math.round(u0 * 0.5); v.score -= 1; if (u0 - v.unit) say(P, `단원 ${u0 - v.unit}명이 다른 단으로 옮겨졌다. 남은 이는 ${v.unit}명이다.`, 'muted', mo); }
+  else if (sev === 3) { P.merit = Math.max(0, (P.merit || 0) - 40); const u0 = v.unit || 0; v.unit = Math.round(u0 * 0.4); S.at = now(P) + 3; v.score -= 1; if (u0 - v.unit) say(P, `갇힌 사이 단원 ${u0 - v.unit}명이 다른 단으로 옮겨졌다. 남은 이는 ${v.unit}명이다.`, 'muted', mo); }
   else {
     // 형장: 마지막 순간 감형이 오기도 한다
     if (P.R() < 0.55) { say(P, '형장에 무릎을 꿇었다. 칼이 올라가는 순간 전령이 말을 달려왔다. "멈춰라!" 맹의 어른들이 감형을 내렸다. 군옥 석 달로 바뀌었다.', 'big', mo); P.merit = Math.max(0, (P.merit || 0) - 50); v.unit = Math.round((v.unit || 0) * 0.3); S.at = now(P) + 3; }

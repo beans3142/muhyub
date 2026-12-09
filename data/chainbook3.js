@@ -24,16 +24,31 @@ function mkCmdr(P, S, i) {
   const wl = top && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].leader; if (wl && wl.name) n.name = wl.name;
   S.n.cmdr = n; S.v.cmdrT = t;
 }
-// 이기면 저쪽이 더 높은 사람을 내보낸다
-const escalate = n => (P, S, i, ok) => { S.v.score += ok ? n : -n; if (ok) { S.v.hero = 1; if (S.v.foeLv < S.v.foeLad.length - 2) { S.v.foeLv++; mkCmdr(P, S, i); S.v.cmdrDone = 0; } } };
+// 2026-12-09 사용자: 전쟁에서 적장을 베었는데 논공에서는 그 뒤에 나온 다른 사람(태명도장)을 벤 자로 불렸고, 그 사람이 나중에 가르침을 주었다.
+// 내가 꺾은 적장은 그 자리에서 기록해 두고(S.v.slain), 죽였으면 같은 이름의 인연과 세계의 장문 자리에도 죽음을 남긴다
+function fallen(P, S, c, kill) {
+  if (!c) return; if (kill && c.alive !== false) { c.alive = false; c.died = P.year; }
+  S.v.slain = c.name; S.v.slainT = S.v.cmdrT; S.v.slainDead = c.alive === false ? 1 : 0;
+  if (c.alive !== false) return;
+  for (const b of P.bonds || []) if (b !== c && b.name === c.name && b.alive !== false && (!b.org || !c.org || b.org === c.org)) { b.alive = false; b.died = P.year; }
+  const wf = S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid], wl = wf && wf.leader;
+  if (wl && wl.name === c.name) wl.dies = P.year; // 세계는 다음 해에 새 장문을 세운다
+}
+// 이기면 저쪽이 더 높은 사람을 내보낸다. kill: 이야기가 '베었다'고 적는 갈래(단원들과 에워싸 벤다)
+const escalate = (n, kill) => (P, S, i, ok) => { S.v.score += ok ? n : -n; if (ok) { S.v.hero = 1; fallen(P, S, S.n.cmdr, kill); if (S.v.foeLv < S.v.foeLad.length - 2) { S.v.foeLv++; mkCmdr(P, S, i); S.v.cmdrDone = 0; } } };
+// 직책(당주·대주·장로·장문 등 사람을 거느리는 자리)이 있는가. 직책 없는 제자는 명을 따르거나 맡은 일에 자원할 뿐, 전쟁의 큰 줄기를 정하지 않는다(2026-12-09 사용자)
+const hasPost = (P, i) => i.isHead(P) || (G.LIFE && G.LIFE.unitSize && G.LIFE.unitSize(P) > 0) || !!(P.member && P.member.instHead);
 // 본산을 칠 수 있는가: 내가 이끄는 자리이고, 저쪽이 세계에 있는 세력이고, 크게 이기고 있을 때
-const canPursue = (P, S) => !S.v.pursued && S.v.tier >= 1 && S.v.score >= 6 && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].alive;
+const foeAlive = (P, S) => S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].alive;
+const canPursue = (P, S) => !S.v.pursued && S.v.tier >= 1 && S.v.score >= 6 && foeAlive(P, S) && hasPost(P, G.LIFE._in);
+// 직책 없이 크게 이긴 전쟁: 본산을 칠지는 윗선이 정하고, 나는 명을 받거나 패잔병을 쫓는 일에 자원한다
+const canFollow = (P, S) => !S.v.pursued && S.v.score >= 6 && foeAlive(P, S) && !hasPost(P, G.LIFE._in);
 
 // 다음에 무슨 일이 올지: 전쟁의 시계가 다 됐으면 끝, 아니면 진중의 일 하나
 function next(P, S) {
   const el = now(P) - S.v.t0;
   const sc = S.v.score + (G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainEdge(S) : 0); // 진의 기세·사기가 전쟁의 끝에 얹힌다(engine/war.js)
-  if (el >= S.v.len) return canPursue(P, S) ? 'pursue' : sc >= 2 ? 'won' : sc <= -2 ? 'lost' : 'truce';
+  if (el >= S.v.len) return canPursue(P, S) ? 'pursue' : canFollow(P, S) ? 'pursueOrd' : sc >= 2 ? 'won' : sc <= -2 ? 'lost' : 'truce';
   if (S.v.mor != null && S.v.mor < 25 && !S.v.fellBack) { S.v.fellBack = 1; return 'fallback'; } // 사기가 꺾인 진은 물러선다
   if (el >= 6 && P.R() < (S.v.parley ? 0.2 : 0.04)) return 'truce';
   if (S.v.unit < S.v.unit0 * 0.5 && P.R() < 0.5) return 'reinforce';
@@ -44,7 +59,8 @@ function next(P, S) {
   if (!S.v.cmdrDone && el >= 4) pool.push(['cmdr', 1.5]);
   if (S.v.tier >= 2 && el >= 2) pool.push(['vanguard', 2]);
   if (G.LIFE && G.LIFE.WAR && G.LIFE.WAR.L) G.LIFE.WAR.L.chainPool(P, S, pool, el); // 상부의 지시·나를 노리는 칼·진중의 일(engine/warlife.js)
-  const opts = pool.filter(p => p[0] !== S.v.last);
+  // 휴전 이야기가 오가는 동안에는 저쪽도 우리도 큰 공세를 걸지 않는다(2026-12-09 QA: 12월에 사절이 왔는데 이듬해 공세가 이어졌다)
+  const opts = pool.filter(p => p[0] !== S.v.last && !(S.v.parley && ['assault', 'nightraid', 'challenge', 'cmdr', 'vanguard'].includes(p[0])));
   let r = P.R() * opts.reduce((a, p) => a + p[1], 0);
   for (const [k, w] of opts) { r -= w; if (r <= 0) { S.v.last = k; return k; } }
   return 'lull';
@@ -54,6 +70,7 @@ CH.war = {
   n: '전쟁',
   first: 'order',
   noHome: true,
+  battle: true, // 진중의 칼은 싸움터의 칼이다(engine/chain.js)
   // 2026-12-06 세력전: 내 활약이 진의 기세·사기를 움직이고, 그것이 무리 싸움 위력과 전쟁의 끝에 얹힌다(engine/war.js)
   beat: (P, S, i, c, ok) => { if (G.LIFE && G.LIFE.WAR) G.LIFE.WAR.chainBeat(P, S, c, ok); },
   status: (P, S) => G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainStatus(S) : '',
@@ -92,11 +109,14 @@ CH.war = {
     S.v.score = 0;
     const foeT = side === '마' ? '정파' : '마교';
     const ff = (G.FACTIONS || []).find(f => f.n === S.v.foe);
+    if (ff && ff.t === '정' && /혈랑|흑귀/.test(S.v.foeUnit)) S.v.foeUnit = pick(P, ['검대', '순찰대', '선봉대']); // 정파끼리 붙은 전쟁에서 저쪽 정파 무리가 혈랑대로 나왔다(2026-12-09)
     S.v.foeFid = ff ? ff.id : null; S.v.foeBig = !ff || ['league', 'demon'].includes(ff.lad) || (ff.prestige || 1) >= 3;
     S.v.foeLad = FOE_LADS[ff ? ff.lad : (side === '마' ? 'league' : 'demon')] || FOE_LADS.sect;
     S.v.tier = myTier(P, i); S.v.foeLv = [0, 1, 3, 4][S.v.tier];
     if (S.v.tier >= 2) S.v.foeUnit = pick(P, ['정예대', '친위대', '장로원 무사들']);
     mkCmdr(P, S, i); void foeT;
+    // 우리 쪽 진을 누가 맡는가(2026-12-09 사용자: 양쪽 누가 이끄는지가 보이지 않는다). 수장이면 내가 맡는다
+    if (i.isHead(P) || S.v.tier >= 3) { S.v.lead = P.name; S.v.leadT = ''; } else { const ld = i.makeNpc(P, `${S.v.hq} 장로`, [1, 2], { band: [Math.max(3, P.realm), Math.min(7, P.realm + 2)] }); if (f && f.lad === 'sect' && ['불', '도'].includes(f.rel) && G.LIFE.religiousName) ld.name = G.LIFE.religiousName(P, f, true, 1); S.v.lead = ld.name; S.v.leadT = side === '마' && !mem ? '호법' : '장로'; }
     S.v.ally = i.makeNpc(P, '옆 단 단주', [-1, 0]).name;
     S.v.where = S.v.front;
   },
@@ -108,8 +128,8 @@ CH.war = {
     order: {
       title: '소집',
       s: (P, S) => S.v.sworn
-        ? pick(P, ['{hq}의 전령이 말을 달려왔다. {txt} {front}에 전선이 섰다. {rankTxt} 나에게 {unit}명을 이끌고 {front:로} 가라는 지령이다.', '밤중에 문을 두드리는 소리가 났다. {hq}의 전령이다. {txt} {unit}명을 데리고 {front:로} 가서 길목을 막으라 한다.'])
-        : '{txt} 고을 관아 앞에 {hq}의 방이 붙었다. 뜻있는 무인은 {front:로} 모이라 한다. 무공이 있는 자에게는 사람을 맡긴다고 적혀 있다.',
+        ? pick(P, ['{hq}의 전령이 말을 달려왔다. {txt} {front}에 전선이 섰다. {rankTxt} 나에게 {unit}명을 이끌고 {front:로} 가라는 지령이다.', '밤중에 문을 두드리는 소리가 났다. {hq}의 전령이다. {txt} {unit}명을 데리고 {front:로} 가서 길목을 막으라 한다.']) + (S.v.leadT ? ' {front}의 우리 진은 {hq}의 {leadT} {lead:이} 맡는다.' : ' {front}의 우리 진은 내가 맡는다.')
+        : '{txt} 고을 관아 앞에 {hq}의 방이 붙었다. 뜻있는 무인은 {front:로} 모이라 한다. 무공이 있는 자에게는 사람을 맡긴다고 적혀 있다.' + (S.v.leadT ? ' 진을 맡은 이는 {hq}의 {leadT} {lead:이다}.' : ''),
       read: [
         '쉽게 끝날 싸움이 아닌 것 같다.',
         '{front} 쪽은 {foe}의 {foeUnit:가} 맡은 것 같다. 앞줄에 설 자리다.',
@@ -248,8 +268,8 @@ CH.war = {
       enter(P, S) { S.v.fallen = 1; S.v.left = Math.max(4, Math.round(S.v.unit * (0.4 + P.R() * 0.4))); },
       s: '{ally:가} 전사했다. 그 단의 남은 {left}명이 갈 곳을 잃었다. {hq}에서 그들을 내 밑에 붙이라 한다.',
       ch: [
-        { t: '맡는다', h: ['사람이 늘겠지만 낯선 이들이다', '처음엔 겉돌지만 함께 싸우면 내 사람이 된다'], ok: { t: '{ally}의 장례를 치르고, 남은 이들을 단에 받아들였다.', run(P, S) { S.v.unit += S.v.left; }, go: next } },
-        { t: '그 단에서 새 단주를 세우자고 청한다', c: '지략', dc: 45, h: ['그 단 사람들이 고마워할 것 같다', '새 단주가 서면 그 단은 나와 벗처럼 움직인다'], ok: { t: '그 단의 부단주가 단주가 되었다. 이 일을 잊지 않겠다고 했다.', fx: ['fame+200'], go: next }, bad: { t: '{hq:는} 청을 받아 주지 않았다. 남은 이들을 단에 받아들였다.', run(P, S) { S.v.unit += S.v.left; }, go: next } },
+        { t: '맡는다', h: ['사람이 늘겠지만 낯선 이들이다', '처음엔 겉돌지만 함께 싸우면 내 사람이 된다'], ok: { t: '{ally}의 장례를 치르고, 남은 {left}명을 단에 받아들였다.', run(P, S, i) { S.v.unit += S.v.left; i.say(P, `이제 우리 단은 ${S.v.unit}명이다.`, 'muted'); }, go: next } },
+        { t: '그 단에서 새 단주를 세우자고 청한다', c: '지략', dc: 45, h: ['그 단 사람들이 고마워할 것 같다', '새 단주가 서면 그 단은 나와 벗처럼 움직인다'], ok: { t: '그 단의 부단주가 단주가 되었다. 이 일을 잊지 않겠다고 했다.', fx: ['fame+200'], go: next }, bad: { t: '{hq:는} 청을 받아 주지 않았다. 남은 {left}명을 단에 받아들였다.', run(P, S, i) { S.v.unit += S.v.left; i.say(P, `이제 우리 단은 ${S.v.unit}명이다.`, 'muted'); }, go: next } },
       ],
     },
     parley: {
@@ -259,7 +279,7 @@ CH.war = {
       read: ['사절은 진심인 것 같다. 저쪽도 지쳤다.', '사절을 베면 전쟁이 길어진다. 진 안에서 칼을 든 자들이 있다.'],
       ch: [
         { t: '약속대로 호위한다', c: '의지', dc: 45, h: ['전쟁이 끝날 길이 열릴 것 같다', '사절이 무사하면 휴전 이야기가 오간다'],
-          ok: { t: '칼을 든 자들 앞을 막아서며 사절을 본진까지 데려갔다. 휴전 이야기가 오가기 시작했다.', set: { parley: 1 }, fx: ['align+2'], go: next },
+          ok: { t: '칼을 든 자들 앞을 막아서며 사절을 본진까지 데려갔다. 휴전 이야기가 오가기 시작했다.', set: { parley: 1 }, run(P, S) { S.v.len = Math.min(S.v.len, now(P) - S.v.t0 + 1 + Math.floor(P.R() * 3)); }, fx: ['align+2'], go: next },
           bad: { t: '사절은 본진에 닿았지만 오는 길에 칼을 맞았다. 이야기는 멎었다.', go: next } },
         { t: '사절을 베자는 쪽에 선다', h: ['전쟁이 길어질 것 같다', '전쟁이 길어지고, 이름이 검어진다'], ok: { t: '사절의 목이 저쪽 진 앞에 걸렸다. 저쪽 진에서 북소리가 밤새 울렸다.', run(P, S) { S.v.len += 6; S.v.parley = 0; }, fx: ['infamy+300'], go: next } },
       ],
@@ -271,7 +291,7 @@ CH.war = {
       ch: [
         { t: '맞선다', fight: { use: 'cmdr', lethal: true }, ok: { t: '{cmdr:이} 쓰러졌다. 저쪽 깃발이 기울었다.', set: { hero: 1 }, run: escalate(3), fx: ['fame+2000', 'real+60'], go: next }, bad: { t: '{cmdr}의 칼끝에 밀려 단원들 틈으로 물러났다.', run: win(1), go: next } },
         { t: '단원들과 함께 에워싼다', need: (P, S) => S.v.unit >= 5, squad: { band: BAND, role: '{foe} {foeUnit} 친위', men: (P, S) => Math.max(4, Math.round(S.v.unit * 0.5)) }, h: ['함께 치면 덜 위험하겠지만 공은 나뉠 것 같다', '단원을 몇 잃겠지만 {cmdr:을} 확실히 잡는다'],
-          ok: { t: '단원들이 친위를 막는 사이 {cmdr:을} 베었다.', set: { hero: 1 }, run: escalate(2), fx: ['fame+1200'], go: next }, bad: { t: '친위가 단단했다. {cmdr:은} 빠져나갔다.', run: win(1), go: next } },
+          ok: { t: '단원들이 친위를 막는 사이 {cmdr:을} 베었다.', set: { hero: 1 }, run: escalate(2, true), fx: ['fame+1200'], go: next }, bad: { t: '친위가 단단했다. {cmdr:은} 빠져나갔다.', run: win(1), go: next } },
       ],
     },
     // 높은 자리에서는 전면전의 선봉에 선다. 저쪽의 우두머리급을 꺾고 진을 가른다
@@ -297,13 +317,42 @@ CH.war = {
         { t: '화의를 받아들인다', h: ['전쟁을 여기서 끝낸다', '이긴 채로 끝내고, 저쪽은 살아남는다'], ok: { t: '화의를 받아들였다.', go: 'won', wait: 0 } },
       ],
     },
+    // 직책 없이 크게 이긴 전쟁(2026-12-09 사용자: 자리 없는 제자가 끝장을 보자고 나서서 저쪽 장문인에게 몸소 덤볐다).
+    // 본산을 칠지는 장막 안의 윗선이 정한다. 나는 명을 받들거나, 달아나는 패잔병을 쫓는 일에 자원한다
+    pursueOrd: {
+      title: '패주',
+      enter(P, S) { S.v.pursued = 1; S.v.hqPush = (S.v.foeBig ? P.R() < 0.3 : P.R() < 0.65) ? 1 : 0; },
+      s: (P, S) => '{foe:가} 무너지고 있다. 저쪽 깃발이 본산 쪽으로 달아난다. 장막 안에서 {leadT} {lead:과} {hq}의 어른들이 화의를 받을지 끝까지 몰아칠지 밤새 논의했다. 나는 그 자리에 들지 못했다. ' + (S.v.hqPush ? '새벽에 명이 내려왔다. 본대가 본산을 치고, 우리 단은 뒤를 받친다.' : '새벽에 명이 내려왔다. 화의를 받는다. 각 단은 진을 거둘 채비를 하라.'),
+      read: ['장막에서 나오는 어른들 낯빛이 무겁다.', (P, S) => S.v.foeBig ? '저쪽은 뿌리가 깊다. 본산을 쳐도 문을 닫게 할 뿐 뿌리째 뽑기는 어렵다는 말이 돈다.' : '저쪽 본산은 비어 간다는 말이 돈다.'],
+      ch: [
+        { t: '명대로 뒤를 받친다', need: (P, S) => S.v.hqPush, h: ['공은 크지 않겠지만 단원들을 잃지 않을 것 같다', '본산은 본대가 친다. 우리 단은 산 아래 길목을 지킨다'],
+          ok: { t: '본대가 산문으로 오르는 동안 산 아래 길목을 지켰다. 밤새 산 위에서 함성이 들렸다.', go: (P, S) => P.R() < 0.55 ? (crush(P, S, true), 'razedBy') : 'heldOff', wait: 0 } },
+        { t: '달아나는 패잔병을 쫓겠다고 자원한다', need: (P, S) => S.v.hqPush, squad: { band: BAND, role: '{foe}의 패잔병', men: (P, S) => Math.max(3, Math.round(S.v.unit * 0.5)) }, h: ['공이 따로 서겠지만 쫓기는 자들도 칼을 든다', '본대 옆길로 빠지는 저쪽 무리를 막는다. 장부나 사람을 건질 수 있다'],
+          ok: { t: '본산 뒷길로 빠지던 {foe}의 무리를 골짜기에서 막았다. 짐 속에서 {foe}의 장부와 인장이 나왔다. 장막에 올리자 {lead:이} 내 이름을 물었다.', run: win(1), fx: ['fame+600'], go: (P, S) => P.R() < 0.6 ? (crush(P, S, true), 'razedBy') : 'heldOff', wait: 0 },
+          bad: { t: '골짜기에서 저쪽 무리에 막혀 물러났다. 뒷길로 몇이 빠져나갔다.', go: (P, S) => P.R() < 0.5 ? (crush(P, S, true), 'razedBy') : 'heldOff', wait: 0 } },
+        { t: '명을 받들어 진을 거둔다', need: (P, S) => !S.v.hqPush, h: ['이긴 채로 끝난다', '저쪽은 살아남는다'], ok: { t: '진을 거둘 채비를 했다.', go: 'won', wait: 0 } },
+        { t: '본산을 치자는 글을 올린다', need: (P, S) => !S.v.hqPush, c: '지략', dc: 60, h: ['정해진 일은 바뀌지 않겠지만 어른들 눈에 들 수도 있을 것 같다', '화의는 그대로다. 글이 닿으면 이름이 남는다'],
+          ok: { t: '글이 {lead}에게 닿았다. 화의는 그대로 맺어졌지만, {lead:이} 글 끝에 내 이름을 적어 두었다고 했다.', run(P) { P.merit = (P.merit || 0) + 3; }, go: 'won', wait: 0 },
+          bad: { t: '글은 장막 앞에서 막혔다. 직책 없는 제자의 말이 오를 자리가 아니었다.', go: 'won', wait: 0 } },
+      ],
+    },
+    razedBy: {
+      title: '전쟁의 끝',
+      s: (P, S) => S.v.razed === 'wipe' ? '날이 밝자 {foe}의 산문에 {hq}의 깃발이 올랐다. {foe:는} 이날로 강호에서 이름이 지워졌다. 산 아래에서 그 깃발을 올려다보았다.' : '날이 밝자 {foe:가} 남은 제자들을 거두어 문을 닫았다는 전갈이 내려왔다. 봉문이다.',
+      ch: [{ t: '진을 거둔다', ok: { set: { endK: 'won' }, go: 'reward', wait: 0 } }],
+    },
+    heldOff: {
+      title: '전쟁의 끝',
+      s: '본대는 끝내 산문을 넘지 못했다. {hq}에서 화의를 받기로 했다. 저쪽 깃발은 본산 위에 그대로 남았다.',
+      ch: [{ t: '진을 거둔다', ok: { set: { endK: 'won' }, go: 'reward', wait: 0 } }],
+    },
     siege: {
       title: '본산',
       enter(P, S, i) { S.v.foeLv = S.v.foeLad.length - 1; mkCmdr(P, S, i); },
       s: ['{foe}의 본산 앞이다. 부서진 산문 위에 {foe}의 {cmdrT} {cmdr:이} 홀로 섰다. "여기까지 왔으면 나를 넘어가라."', '{foe}의 본산 마당. 남은 제자들이 물러서고 {cmdrT} {cmdr:이} 칼을 들고 내려왔다.'],
       ch: [
         { t: '맞선다', fight: { use: 'cmdr', lethal: true }, h: ['저쪽의 마지막 칼이다', '이기면 저쪽은 끝난다'],
-          ok: { t: '{cmdr:이} 쓰러졌다. 남은 제자들이 칼을 내려놓았다.', run(P, S, i, ok) { crush(P, S, ok); }, fx: ['fame+3000', 'real+80'], go: 'razed' },
+          ok: { t: '{cmdr:이} 쓰러졌다. 남은 제자들이 칼을 내려놓았다.', run(P, S, i, ok) { if (ok) { S.v.hero = 1; fallen(P, S, S.n.cmdr); } crush(P, S, ok); }, fx: ['fame+3000', 'real+80'], go: 'razed' },
           bad: { t: '끝내 산문을 넘지 못했다. 군을 물렸다.', go: 'won', wait: 0 } },
         { t: '단원들과 함께 산문을 깨뜨린다', need: (P, S) => S.v.unit >= 5, squad: { band: BAND, role: '{foe}의 남은 제자', men: (P, S) => Math.max(5, Math.round(S.v.unit * 0.8)) }, h: ['함께 치면 덜 위험하겠지만 우두머리는 빠져나갈 수 있다', '산문은 깨지지만 우두머리는 달아날 수 있다'],
           ok: { t: '산문이 깨졌다. {cmdr:은} 남은 제자 몇을 데리고 뒷산으로 사라졌다.', run(P, S, i, ok) { S.v.foeBig = true; crush(P, S, ok); }, fx: ['fame+1500'], go: 'razed' },
@@ -345,7 +394,7 @@ CH.war = {
       title: '논공',
       s: (P, S) => {
         const head = S.v.endK === 'won' ? '{hq}에서 공을 센다.' : S.v.endK === 'lost' ? '진 것은 진 것이지만 {hq}에서 공은 센다.' : '휴전이 맺어지고 {hq}에서 공을 센다.';
-        return `${head} ${S.v.hero ? '{cmdr:을} 벤 자로 내 이름이 맨 먼저 불렸다.' : S.v.score >= 4 ? '우리 단의 이름이 앞쪽에서 불렸다.' : '우리 단의 공은 크지 않았다.'}`;
+        return `${head} ${S.v.hero && S.v.slain ? (S.v.slainDead ? '{slainT} {slain:을} 벤 자로 내 이름이 맨 먼저 불렸다.' : '{slainT} {slain:을} 꺾은 자로 내 이름이 맨 먼저 불렸다.') : S.v.score >= 4 ? '우리 단의 이름이 앞쪽에서 불렸다.' : '우리 단의 공은 크지 않았다.'}`;
       },
       read: ['함께 피를 흘린 이들이 내 눈치를 본다.', '남은 {unit}명 가운데 따르겠다는 이가 있다.', '붙잡으면 셋에 하나는 내 사람이 된다.'],
       ch: [
