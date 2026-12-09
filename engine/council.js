@@ -77,16 +77,16 @@ function roster(P, s) {
 function call(P, s, n) {
   if (s.kind === 'demon') return n.cRole;
   if (s.kind === 'clan') return (n.age - P.age >= 15) ? (n.sex === 'f' ? '고모님' : '숙부님') : n.age > P.age ? (n.sex === 'f' ? '누님' : '형님') : `${n.name} ${n.cRole}`;
-  if ((n.cGen || 2) < (P.member.gen || 2)) return `${sur(n)} ${n.age >= 70 ? '사백' : '사숙'}`;
-  return `${sur(n)} ${n.age >= P.age ? (n.sex === 'f' ? '사저' : '사형') : (n.sex === 'f' ? '사매' : '사제')}`;
+  // 사백·사숙·사고·사조는 나이가 아니라 배분과 사부와의 선후로 정한다(2026-12-09 사용자: 사고·태사조 같은 말도 있다)
+  return `${sur(n)} ${LIFE.sectCall(P, n, (P.member.gen || 2) - (n.cGen || 2), n.age >= P.age)}`;
 }
 // 그가 나를 부르는 말
 function me(P, s, n) {
   if (s.head) return s.T.headT;
   if (s.kind === 'demon') return `${s.myT}`;
   if (s.kind === 'clan') return n.age - P.age >= 15 ? '자네' : P.age > n.age ? (P.sex === 'f' ? '누님' : '형님') : '자네';
-  if ((n.cGen || 2) < (P.member.gen || 2)) return '자네';
-  return P.age > n.age ? (P.sex === 'f' ? '사저' : '사형') : (P.sex === 'f' ? '사매' : '사제');
+  const up = (P.member.gen || 2) - (n.cGen || 2);
+  return LIFE.sectCallMe(P, up, n.age >= P.age) || '자네';
 }
 const headName = (P, s) => s.head ? null : (s.wf && s.wf.leader ? s.wf.leader.name : null);
 const presider = (P, s) => s.head ? '나' : `${s.T.headT}${headName(P, s) ? ' ' + headName(P, s) : ''}`;

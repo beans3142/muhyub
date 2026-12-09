@@ -186,6 +186,7 @@ function beautyKid(P) {
   const w = o.wealth || 0;
   return w >= 3 ? null : k + (w === 0 ? 'e_poor' : 'e_civ');
 }
+const EX_JEONG_PAL = ['c_brown', 'c_slate', 'c_indigo', 'c_olive'];
 const BEAUTY_T = { 마: 'A', 정: 'B', 사: 'C', 암: 'C', 관: 'G' }, BEAUTY_OUT = { A: 'ma', B: 'jeong', C: 'sa', G: 'gwan' };
 // 확정한 그림만 쓴다. 확정은 나이 단계별이다. 평민은 2026-12-08에 걷다 돌아보는 그림을 35~54로 옮기고 16~34를 수줍은 땋은 머리 그림으로 새로 넣었다.
 // 새 처지를 더할 때는 확정 전까지 여기서 빼 두면 일반 주인공 그림이 나온다
@@ -201,6 +202,9 @@ function beautyArt(P) {
     return !b ? null : w === 'B' ? b + '~' + (SECT_PAL[mf.id] || 'jeong') : w === 'A' && A_BAND[mf.id] ? b + '~' + A_BAND[mf.id] : b;
   }
   if (P.force) return null;
+  // 정파를 떠난 무인(하산·파문·배신, 2026-12-09)은 정파 옷 그림을 그대로 두고 색만 바꾼다. 평민 그림으로 갈아입히면 다른 사람(아줌마)처럼 보였다
+  const exF = !P.career && P.flags && P.flags.ronin && ((P.flags.apostate && P.flags.apostate.fid) || P.flags.expelled || P._exFac), xf = exF && L.facDef(exF);
+  if (xf && BEAUTY_T[xf.t] === 'B') { const b = id('B', 'jeong'); if (b) return b + '~' + EX_JEONG_PAL[(P.seed || 0) % EX_JEONG_PAL.length]; }
   if (P.career === 'artist' || (!P.career && o.id === 'gisaeng')) { const g = id('F', 'gisaeng'); return g ? g + seedBand(P, ['f_pink', 'f_sky', 'f_lime', 'f_apricot']) : g; }
   if (P.career === 'geomancer' || (!P.career && o.id === 'taoistfam')) return id('D', 'fangshi');
   // 넉넉한 집(_wb 2)은 같은 사람의 비단옷 그림. 팔레트만 바꾼 평민 옷은 부잣집으로 안 보였다
@@ -313,6 +317,8 @@ function portrait(P) {
   // (평민 집 출신이 잠깐 빈털터리가 됐다고 거지 옷을 입지 않게 한다)
   const wb = age < 16 ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : (P.wealth >= 1000 ? 2 : P.wealth >= 30 || ow >= 1 ? 1 : 0);
   P._wb = wb;
+  // 마지막으로 몸담은 세력(떠난 뒤 옷 그림을 이어 쓰려고). 엔진은 떳떳이 떠난 경우 옛 소속을 남기지 않는다
+  if (P.member) P._exFac = P.member.fid;
   // 주인공 전용 그림은 같은 얼굴에 옷만 바뀌므로, 소속이 바뀌면 나이 단계 안에서도 옷을 갈아입는다
   const outfit = playerArt(age === P.age ? P : Object.assign(Object.create(P), { age }));
   // 피부 톤은 지금 사는 처지를 따라 바뀐다(밭일을 그만두고 글을 읽으면 차츰 희어진다)

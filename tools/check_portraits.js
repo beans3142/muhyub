@@ -77,6 +77,10 @@ spec({ ...BF, member: { fid: 'demon', rank: 2 } }, 'P_fbA_2_ma', '경국지색 �
 spec({ ...BF, member: { fid: 'huashan', rank: 2 } }, 'P_fbB_2_jeong~huashan', '경국지색 정파는 문파 색');
 spec({ ...BF, member: { fid: 'namgung', rank: 2 } }, 'P_fbB_2_jeong~jeong', '경국지색 정파 색 없는 곳');
 spec({ ...BF, member: { fid: 'sado', rank: 2 } }, 'P_fbC_2_sa', '경국지색 사파');
+// 정파를 떠난 경국지색 무인은 정파 옷 그림 그대로, 색만 바꾼다(seed 7 % 4 = 3, c_olive)
+spec({ ...BF, flags: { ronin: true, apostate: { fid: 'huashan', y: 1 } } }, 'P_fbB_2_jeong~c_olive', '화산을 등진 경국지색은 같은 그림에 떠돌이 색');
+spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang' }, 'P_fbB_2_jeong~c_olive', '정파에서 떳떳이 하산해도 같은 그림');
+spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang', career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '떠난 뒤 생업을 얻으면 생업 그림');
 spec({ ...BF, member: { fid: 'liushan', rank: 2 } }, 'P_fbG_2_gwan', '경국지색 관부');
 spec({ ...BF, career: 'geomancer' }, 'P_fbD_2_fangshi', '경국지색 방사');
 spec({ ...BF, origin: { id: 'taoistfam', wealth: 1 } }, 'P_fbD_2_fangshi', '화거도사 집에서 난 경국지색은 방사 옷');

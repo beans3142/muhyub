@@ -444,7 +444,7 @@ E.factionYear = function* (P) {
     if (P.chain && !P.chain.paused) { s.feud = { id: foe.id, until: P.year + 3 }; say(P, `멀리서 기별이 닿았다. ${J(foe.n, '이가')} ${purge ? '토벌을 내걸고' : '밤을 틈타'} ${f.n}의 근거지를 덮쳤다고 한다. 그 밤 나는 산문에 없었다.`, 'ng', P.month); return; }
     const n = makeNpc(P, purge ? `${foe.n}의 토벌대` : `${foe.n}의 습격대`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
     say(P, purge ? `${J(foe.n, '이가')} 토벌을 내걸고 ${f.n}의 근거지를 에워쌌다. 새벽 안개 속에서 화살이 먼저 날아들었다.` : `${J(foe.n, '이가')} 밤을 틈타 ${f.n}의 외원을 덮쳤다. 잠자던 제자들이 칼을 찾아 뛰쳐나왔다.`, 'big', P.month);
-    const x = yield* fightAsk(P, n, purge ? '토벌' : '사문 습격', { forced: true, lethal: true });
+    const x = yield* fightAsk(P, n, purge ? '토벌' : '사문 습격', { forced: true, lethal: true, battle: true }); /* 산문을 지키며 벤 것은 사사로운 살생이 아니다(2026-12-09) */
     if (P.alive && x.win) { P.merit += 15; addFame(P, 120); say(P, '외원 담장 아래에서 습격자를 막아 냈다.', 'ok', P.month); }
   }
 };
