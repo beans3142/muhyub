@@ -241,7 +241,7 @@ function* seen(P, m, q) {
   if (c === 0) { const r = i.check(P, '정신력', 40 + q.ma / 2); if (r.ok) { i.say(P, `숨을 고르고 눈을 내리깔았다. ${J(n.name, '은는')} 한참을 노려보다 지나쳤다.`, 'ok'); return; } i.say(P, '갈무리하려던 기운이 오히려 눈가로 치솟았다.', 'ng'); }
   else if (c === 2) { const r = i.check(P, '순발', 50); if (r.ok) { i.say(P, '뒷문으로 빠져나왔다. 등 뒤에서 「마두다!」 하는 외침이 들렸다.', 'muted'); i.repAdd(P, f.id, -5); return; } }
   brand();
-  yield* i.fightAsk(P, n, '마두를 베러 온 칼', { forced: true, lethal: true, why: '마기' });
+  yield* i.fightAsk(P, n, '마두를 베러 온 칼', { forced: true, lethal: true }); /* 까닭은 위의 대사가 말했다(2026-12-09) */
 }
 
 // 독문·비전이 드러난 이듬해: 그 세력이 사람을 보낸다

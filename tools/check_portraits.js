@@ -71,7 +71,7 @@ spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], wealth: 1500, origin:
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'demon', rank: 2 } }, 'P_fbA_3_ma', '경국지색 마흔다섯 마교는 35~54세 그림');
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'huashan', rank: 2 } }, 'P_fbB_3_jeong~huashan', '경국지색 마흔다섯 정파도 문파 색');
 spec({ age: 45, sex: 'f', traits: [{ n: '경국지색' }], member: { fid: 'liushan', rank: 2 } }, 'P_fbG_3_gwan', '경국지색 마흔다섯 관부');
-spec({ age: 42, sex: 'f', traits: [{ n: '경국지색' }], career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_3_gisaeng~f_sky', '경국지색 마흔둘 기녀도 옷 색은 사람마다');
+spec({ age: 42, sex: 'f', traits: [{ n: '경국지색' }], career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_3_gisaeng', '경국지색 마흔둘 기녀(산호 옷 원래 색)');
 // 경국지색 여자 16~34세: 처지마다 다른 여섯 미인(A 마교, B 정파, C 사파, G 관부, D 방사, E 평민, F 기녀)
 const BF = { sex: 'f', traits: [{ n: '경국지색' }] };
 spec({ ...BF }, 'P_fbE_2_civ~e_civ', '경국지색 평민 16~34(수줍은 땋은 머리)');
@@ -82,7 +82,7 @@ spec({ ...BF, member: { fid: 'sado', rank: 2 } }, 'P_fbC_2_sa', '경국지색 �
 // 정파를 떠난 경국지색 무인은 정파 옷 그림 그대로, 색만 바꾼다(seed 7 % 4 = 3, c_olive)
 spec({ ...BF, flags: { ronin: true, apostate: { fid: 'huashan', y: 1 } } }, 'P_fbB_2_jeong~c_olive', '화산을 등진 경국지색은 같은 그림에 떠돌이 색');
 spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang' }, 'P_fbB_2_jeong~c_olive', '정파에서 떳떳이 하산해도 같은 그림');
-spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang', career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '떠난 뒤 생업을 얻으면 생업 그림');
+spec({ ...BF, flags: { ronin: true }, _exFac: 'wudang', career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '떠난 뒤 생업을 얻으면 생업 그림');
 spec({ ...BF, member: { fid: 'liushan', rank: 2 } }, 'P_fbG_2_gwan', '경국지색 관부');
 // 세력을 세운 경국지색도 미인 그림(2026-12-09: 화산파를 나와 장난파를 세우자 일반 우두머리 그림으로 바뀌었다)
 spec({ ...BF, flags: { ronin: true }, _exFac: 'huashan', force: { name: '장난파', kind: '문파', men: 20 } }, 'P_fbB_2_jeong~c_olive', '정파 문파를 세운 경국지색은 떠돌 때와 같은 그림');
@@ -97,7 +97,7 @@ spec({ ...BF, age: 40, member: { fid: 'league', rank: 99 } }, 'P_fbB_3_jeong~jeo
 spec({ ...BF, career: 'geomancer' }, 'P_fbD_2_fangshi', '경국지색 방사');
 spec({ ...BF, origin: { id: 'taoistfam', wealth: 1 } }, 'P_fbD_2_fangshi', '화거도사 집에서 난 경국지색은 방사 옷');
 spec({ ...BF, seed: 10, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '경국지색 기녀(seed 0번 색은 원래 색)');
-spec({ ...BF, seed: 7, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng~f_sky', '경국지색 기녀 옷 색은 사람마다');
+spec({ ...BF, seed: 7, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '경국지색 기녀는 그린 색 그대로(2026-12-09 새 그림)');
 spec({ ...BF, member: { fid: 'riyue', rank: 2 } }, 'P_fbA_2_ma~a_purple', '다른 마도 세력은 마교 옷 색을 바꾼다');
 spec({ ...BF, age: 12, origin: { id: 'shaman', wealth: 1 } }, 'P_fbK_1_kid~e_civ', '경국지색 평민 여자아이는 키 색 옷에 평민 색');
 spec({ ...BF, age: 12, origin: { wealth: 0 } }, 'P_fbK_1_kid~e_poor', '경국지색 가난한 집 여자아이');

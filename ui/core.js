@@ -223,7 +223,7 @@ function beautyArt0(P, st) {
   // 정파를 떠난 무인(하산·파문·배신, 2026-12-09)은 정파 옷 그림을 그대로 두고 색만 바꾼다. 평민 그림으로 갈아입히면 다른 사람(아줌마)처럼 보였다
   const exF = !P.career && P.flags && P.flags.ronin && ((P.flags.apostate && P.flags.apostate.fid) || P.flags.expelled || P._exFac), xf = exF && L.facDef(exF);
   if (xf && BEAUTY_T[xf.t] === 'B') { const b = id('B', 'jeong'); if (b) return b + '~' + EX_JEONG_PAL[(P.seed || 0) % EX_JEONG_PAL.length]; }
-  if (P.career === 'artist' || (!P.career && o.id === 'gisaeng')) { const g = id('F', 'gisaeng'); return g ? g + seedBand(P, ['f_pink', 'f_sky', 'f_lime', 'f_apricot']) : g; }
+  if (P.career === 'artist' || (!P.career && o.id === 'gisaeng')) return id('F', 'gisaeng'); // 2026-12-09 새 기녀(연분홍·산호 옷)는 보라 띠가 없어 색 바꾸기(f_*)를 쓰지 않는다. 연분홍이 보라 띠에 걸쳐 얼룩진다
   if (P.career === 'geomancer' || (!P.career && o.id === 'taoistfam')) return id('D', 'fangshi');
   // 넉넉한 집(_wb 2)은 같은 사람의 비단옷 그림. 팔레트만 바꾼 평민 옷은 부잣집으로 안 보였다
   const rich = !P.career && (P._wb ?? 1) >= 2 && id('E', 'rich');
