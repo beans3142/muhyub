@@ -1198,17 +1198,18 @@ function hiText(html) {
 //  onResult(r) → Promise          갈림길 직후의 결과 { title, pick, lines, deltas, face }
 //  onTick(kind)                   'month' | 'year' | 'start'
 //  onEnd(e, rec)                  생의 끝
+const autoMonths = P => (P.year || 0) * 12 + (P.month || 1); // 자동 기한은 달로 센다(해가 바뀌는 결산 때 나이가 먼저 오르지 않을 수도 있어서)
 const Game = {
   P: null, speed: 1, paused: false, auto: false, hooks: null,
   // 자동 진행: 성향(L.AUTO_STYLES)과 기한(나이). 기한이 차면 자동을 끄고 다음 갈림길에서 멈춘다
   setAuto(P, on, style, years) {
     this.auto = !!on; if (!P) return; P.auto = this.auto;
-    if (on) { P.autoStyle = style == null ? null : style; P.autoUntil = years ? P.age + years : null;
+    if (on) { P.autoStyle = style == null ? null : style; P.autoUntil = years ? P.age + years : null; P.autoEndM = years ? autoMonths(P) + years * 12 : null;
       if (L._in && L._in.say) L._in.say(P, `▸ 자동 진행: ${style == null ? '운에 맡긴다' : L.AUTO_STYLES[style].k}${years ? `, ${years}년` : ', 끝까지'}`, 'pick', P.month); }
-    else { P.autoUntil = null; }
+    else { P.autoUntil = null; P.autoEndM = null; }
   },
   autoCheck(P) {
-    if (!this.auto || !P || P.autoUntil == null || P.age < P.autoUntil) return;
+    if (!this.auto || !P || P.autoEndM == null || autoMonths(P) < P.autoEndM) return;
     this.setAuto(P, false);
     if (L._in && L._in.say) L._in.say(P, '자동 진행의 기한이 찼다. 다시 직접 고른다.', 'muted', P.month);
     this.hooks && this.hooks.onAutoEnd && this.hooks.onAutoEnd();
