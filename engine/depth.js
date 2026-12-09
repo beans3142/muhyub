@@ -439,9 +439,11 @@ function compCand(P) { return P.bonds.filter(b => b.alive && !b.captive && (b.ag
 const relOf = c => COMP_REL.find(r => c.rels.includes(r)) || '벗';
 const isLove = rel => rel === '정인' || rel === '배우자';
 function compAfterFight(P, c, foe, win, opts) {
-  const { say, J } = I(); const rel = relOf(c);
+  const { say, J, pk } = I(); const rel = relOf(c);
   if (win) {
-    if (P.R() < 0.35) say(P, lay(`${J(c.name, '이가')} 내 등 뒤를 막아섰다.`,
+    /* 2026-12-09 QA: 싸울 때마다 같은 세 줄이 나왔다. 이 싸움에서 이미 끼어든 장면이 있거나 두 해 안에 했으면 말하지 않는다 */
+    if (P._allyBeat === P.year * 12 + (P.month || 0) || (c._afterY != null && P.year - c._afterY < 2)) { c.bond += 2; return; }
+    if (P.R() < 0.35 && (c._afterY = P.year)) say(P, lay(`${J(c.name, '이가')} ${pk(P, ['내 등 뒤를 막아섰다.', '내 왼편을 맡았다.', '상대의 퇴로를 끊고 섰다.', '한 발 뒤에서 내 빈 곳을 살폈다.'])}`,
       (c.realm || 0) > P.realm ? '나보다 한 수 위의 칼이 내 빈틈을 메웠다.' : (c.realm || 0) < P.realm ? '실력은 나보다 아래였지만 한 걸음도 물러서지 않았다.' : '서로 빈틈을 메우는 데 말이 필요 없었다.',
       isLove(rel) ? '싸움이 끝나자 내 옷에 묻은 피가 누구 것인지부터 살폈다.' : rel === '제자' ? '"사부, 방금 그 초식 다시 보여 주십시오." 숨도 고르지 않고 물었다.' : rel === '수하' ? '"역시 우리 두령이오!" 목소리가 쩌렁쩌렁 울렸다.' : '싸움이 끝나고 둘이 마주 보며 웃었다.'), 'bond');
     c.bond += 2; return;
@@ -552,9 +554,13 @@ function* forceSlot(P, mo) {
     const need = Math.max(30, Math.round(f.men * 1.5)), full = P.wealth >= need;
     const text = lay(`${atText({ place: f.home || P.place })}에 흉년이 들었다.`, `${f.name}의 문 앞에 굶주린 사람들이 모여들었다.`, full ? `곳간을 열면 ${money(need)}이 든다.` : '곳간도 넉넉하지 않다.',
       bad && `${J(b.name, '이가')} 귓속말을 했다. "이참에 땅을 헐값에 사 두면…"`, good && `${J(a.name, '이가')} 나를 보았다. 무엇을 할지 이미 아는 얼굴이었다.`);
-    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '고을의 흉년', month: mo, text, options: [['곳간을 연다', full ? money(need) : '모자라 다 먹이지는 못한다', 'fore'], ['우리 사람만 챙긴다', '', 'fore']].concat(bad ? [['땅을 헐값에 사들인다', '돈이 되지만 원성이 쌓인다', 'fore']] : []) };
+    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '고을의 흉년', month: mo, text, options: [['곳간을 연다', full ? money(need) : '모자라 다 먹이지는 못한다', 'fore'], ['우리 사람만 챙긴다', '', 'fore']].concat(bad ? [['땅을 헐값에 사들인다', '돈이 되지만 원성이 쌓인다', 'fore']] : []).concat([['고을 부호들을 찾아가 함께 곳간을 열자고 한다', '설득이 먹히면 반값으로 고을을 먹인다', 'fore'], ['굶는 이들에게 둑 쌓는 일을 주고 품삯으로 먹인다', `${money(Math.round(need * 0.6))}. 고을 일도 된다`, 'fore']]).slice(0, 4) };
     say(P, text, 'act', mo);
     if (ch === 0) { const pay = Math.min(P.wealth, need); P.wealth -= pay; addFame(P, Math.round(pay * 4)); P.align = Math.min(100, P.align + 6); f.men += Math.round(f.men * 0.05) + 2; say(P, lay('곳간을 열었다. 죽 끓이는 줄은 사흘 밤낮 이어졌다.', pay < need && '모두를 먹이지는 못했다. 끝줄에 선 노인에게 내 몫의 죽을 건넸다.', '한 아낙이 아이를 안고 와 이마를 땅에 댔다. "이 은혜는 이 아이가 갚을 겁니다."', '이듬해 봄, 그 고을 젊은이들이 제 발로 찾아와 이름을 올렸다.'), 'ok', mo); }
+    else if (ch >= 2 && !(bad && ch === 2)) { /* 2026-12-09 선택지 세분화 */
+      if (ch === (bad ? 3 : 2)) { const r = I().check(P, '성품', 50, I().stageOf(P.fame) * 4); if (r.ok) { const pay = Math.min(P.wealth, Math.round(need / 2)); P.wealth -= pay; addFame(P, Math.round(need * 4)); P.align = Math.min(100, P.align + 5); say(P, '부호 셋을 차례로 찾아갔다. 마지막 집 주인이 한숨을 쉬더니 곳간 열쇠를 내놓았다. "그쪽이 먼저 연다면야." 고을의 솥 다섯이 한꺼번에 걸렸다.', 'ok', mo); } else { say(P, '부호들은 차만 내오고 곳간 이야기는 못 들은 척했다. 결국 혼자 곳간을 열었다.', 'muted', mo); const pay = Math.min(P.wealth, need); P.wealth -= pay; addFame(P, Math.round(pay * 3)); P.align = Math.min(100, P.align + 4); } }
+      else { const pay = Math.min(P.wealth, Math.round(need * 0.6)); P.wealth -= pay; addFame(P, Math.round(pay * 3)); P.align = Math.min(100, P.align + 3); f.men += 2; say(P, '굶는 이들에게 삽을 쥐여 주고 무너진 둑을 다시 쌓게 했다. 품삯은 죽과 보리였다. 가을 장마에 그 둑이 고을을 지켰다.', 'ok', mo); }
+    }
     else if (ch === 2) { P.wealth += need * 2; P.align = Math.max(-100, P.align - 8); addFame(P, 200, 'infamy'); say(P, '땅문서가 쌓였다. 장부의 숫자는 늘었는데 장터를 지날 때 사람들의 눈이 달라졌다.', 'ng', mo); }
     else { a.bond -= 5; say(P, `문을 닫았다. 담 너머로 아이 우는 소리가 며칠 들리다 그쳤다. ${J(a.name, '은는')} 그 뒤로 한동안 말이 없었다.`, 'muted', mo); }
     return;
@@ -1370,15 +1376,22 @@ D.yearEnd = function (P, sch) {
     if (!q || !Array.isArray(q.options)) return q;
     const p = Math.max(0.05, Math.min(0.95, (D.sharp(P) - 70) / 80));
     const read = P.R() < p;
-    const options = q.options.map(o => {
-      if (!Array.isArray(o) || !o[1] || o[2] === 'fore') return o;
-      const h = String(o[1]);
-      if (KEEP.test(h)) return o;
-      if (MECH.test(h)) return [o[0], ''];
-      if (!read) return [o[0], ''];
-      const g = guessOf(h);
-      return [o[0], g || ''];
+    // 2026-12-09 사용자: 짐작 글씨가 너무 자주 나오고 AI 같다 → 값(냥)만 늘 밝히고, 짐작은 한 물음에 많아야 하나, 그것도 가끔만 문장에 녹인다
+    // 「앞으로 몇 해」의 길 설명은 짐작이 아니라 길의 내용이다. 그대로 둔다
+    if (q.ask === '앞으로 몇 해') return q;
+    const cand = [];
+    const options = q.options.map((o, i) => {
+      if (!Array.isArray(o) || !o[1]) return o;
+      const h = String(o[1]), fore = o[2] === 'fore'; // fore: foresee.js 등이 이미 눈의 밝기로 지은 짐작
+      if (/냥|돈이 모자라다/.test(h)) return [o[0], (h.replace(/\u241E/g, ' ').match(/[^.·]*(냥|돈이 모자라다)[^.·]*/) || [h])[0].trim()];
+      if (!fore && (MECH.test(h) || !read)) return [o[0], ''];
+      const g = fore ? (/\u241E/.test(h) ? (h.split('\u241E')[0].trim() ? h : '') : h) : KEEP.test(h) ? h : guessOf(h);
+      if (g) cand.push([i, g]);
+      return [o[0], ''];
     });
+    let hh = 7; for (const ch of `${q.ask}|${P.year}|${P.month}|${q.options.length}`) hh = (hh * 31 + ch.charCodeAt(0)) >>> 0; // 난수 흐름은 건드리지 않는다
+    const show = cand.length && hh % 100 < (q.major ? 45 : 22) ? cand[(hh >>> 8) % cand.length] : null;
+    if (show) options[show[0]] = [options[show[0]][0], show[1]].concat(options[show[0]].slice(2));
     return Object.assign({}, q, { options });
   };
   const plainT = t => String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();

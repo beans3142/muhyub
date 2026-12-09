@@ -233,19 +233,48 @@ function* incomeEvent(P, c) {
 // 교류: 같은 편이거나 맹약한 세력과 오가는 일. 상대 세력 사람과 얼굴을 익힌다(싸우러 가는 길이 아니다)
 function* exchangeEvent(P, c) {
   const i = I(), o = c.o, k = c.ex, en = (G.ORG_EXCH || {})[k] || '교류';
-  const guest = i.makeNpc(P, pk(P, ['제자', '사절', '젊은 무인']), [0, 1], { band: [Math.max(0, P.realm - 1), P.realm + 1], martial: true }); guest.org = o.n; guest.fid = o.id; guest.age = Math.max(15, P.age + Math.floor(P.R() * 9) - 4);
+  // 2026-12-09 QA: 내 자리(직급)와 나이에 따라 맞는 손님과 내 몫이 다르다. 장로가 시중을 들고, 열 살 아이에게 나이 비슷한 손님이 오던 것을 고친다
+  const lad = i.ladderOf(c.f), rk = (P.member && P.member.rank) || 0, top = rk >= Math.max(2, lad.length - 3), mid = !top && (rk >= 2 || P.age >= 30);
+  const guest = i.makeNpc(P, top ? pk(P, ['장로', '사절']) : pk(P, ['제자', '사절', '젊은 무인']), [0, 1], { band: top ? [Math.max(0, P.realm - 1), P.realm + 1] : [Math.max(0, P.realm - 1), P.realm + 1], martial: true }); guest.org = o.n; guest.fid = o.id; guest.age = top ? Math.max(30, P.age + Math.floor(P.R() * 15) - 7) : Math.max(P.age < 15 ? 10 : 15, P.age + Math.floor(P.R() * 9) - 4);
+  const gap = guest.age - P.age, ageL = Math.abs(gap) <= 3 ? `${J(guest.name, '이가')} 나와 나이가 비슷하다` : gap > 0 ? `${J(guest.name, '은는')} 나보다 ${gap}살 위다` : `${J(guest.name, '은는')} 나보다 ${-gap}살 아래다`;
   const T = {
     spar: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${o.n}의 ${en}가 열렸다. 명단에 내 이름이 있다. 상대는 ${o.n}의 ${guest.name}.`, [['예를 갖춰 겨룬다', '이기든 지든 얼굴을 익힌다'], ['사문의 체면을 위해 반드시 이긴다', '이기면 평판이 크게 오른다']]],
     envoy: [`${o.n}에 사절이 간다. 장로 한 분을 모시고 짐을 지는 자리에 내가 뽑혔다. 그쪽에서 맞는 사람은 ${J(guest.name, '이다')}.`, [['예법을 지키며 조용히 따른다', ''], ['그쪽 제자들과 어울린다', '언변']]],
     pillTrade: [`${o.n}${J(o.n, '과와').slice(-1)} 영약을 맞바꾸는 자리에 섰다. 상자를 열어 보니 그쪽이 가져온 것이 한 알 모자란다. ${J(guest.name, '이가')} 얼굴을 붉힌다.`, [['장로에게만 조용히 아뢴다', ''], ['그 자리에서 짚는다', '체면이 걸린다']]],
-    guest: [`${o.n}에서 손님이 왔다. 며칠 묵어 가는 동안 시중을 내가 든다. 손님 가운데 ${J(guest.name, '이가')} 나와 나이가 비슷하다.`, [['말을 붙여 본다', '벗이 될 수도 있다'], ['맡은 시중만 든다', '']]],
+    guest: top ? [`${o.n}에서 ${guest.role} ${J(guest.name, '이가')} 일행을 이끌고 찾아왔다. 이번에는 내가 주인 자리에 앉아 손님을 맞는다. ${guest.age}살, 나보다 ${gap >= 0 ? gap + '살 위' : -gap + '살 아래'}다.`, [['예를 다해 맞는다', '그쪽과 가까워진다'], ['짧게 맞고 돌려보낸다', '']]]
+      : mid ? [`${o.n}에서 손님이 왔다. 손님을 맞고 산문 안을 안내하는 일이 내게 떨어졌다. 사절로 온 사람 가운데 ${ageL}.`, [['예를 갖춰 안내한다', '그쪽과 얼굴을 익힌다'], ['맡은 일만 하고 물러난다', '']]]
+      : [`${o.n}에서 손님이 왔다. 며칠 묵어 가는 동안 시중을 내가 든다. 손님 가운데 ${ageL}.`, [['말을 붙여 본다', '벗이 될 수도 있다'], ['맡은 시중만 든다', '']]],
     alliance: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${J(o.n, '이가')} 손을 잡는 자리다. 맹약의 술잔이 돌았다. 옆자리의 ${J(guest.name, '이가')} 잔을 건넨다.`, [['잔을 받고 이름을 나눈다', ''], ['정중히 사양한다', '']]],
     marriage: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${o.n} 사이에 혼담이 오간다. 혼처를 보러 가는 행렬에 내가 끼었다. 그쪽 집안의 ${J(guest.name, '이가')} 우리를 맞는다.`, [['예를 다해 대한다', ''], ['그쪽 집안 사정을 살핀다', '눈치']]],
     turf: [`${o.n}${J(o.n, '과와').slice(-1)} 구역 경계를 두고 말이 오간다. 칼을 뽑기 전에 말로 정하자는 자리다. 저쪽에서 나온 자는 ${guest.name}.`, [['우리 몫을 끝까지 우긴다', '언변'], ['한 발 물러나 다음을 노린다', '']]],
     tribute: [`${o.n}에 바칠 몫을 지고 간다. 받는 쪽의 ${J(guest.name, '이가')} 상자를 열어 보며 코웃음을 친다.`, [['고개를 숙이고 넘긴다', ''], ['우리 몫을 깎지 말라 버틴다', '체면']]],
   }[k] || [`${o.n}${J(o.n, '과와').slice(-1)} 오가는 일이 있었다.`, [['따른다', '']]];
-  const ch = yield { ask: en, text: T[0], month: P.month, who: guest, options: T[1] };
-  say(P, T[0], 'bond'); say(P, `▸ ${T[1][ch][0]}`, 'pick');
+  // 처지로 열리는 셋째·넷째 길(2026-12-09 선택지 세분화: 교류 사건이 늘 두 갈래였다)
+  const B = baseOf => i.baseOf(P, baseOf), W = P.wealth || 0;
+  const EX = {
+    guest: top ? [
+      { t: '무공 교류를 조건으로 내건다', h: '지략', need: () => B('지략') >= 60, go: function* () { if (ok(P, '지략', 55)) { st(P, 6); merit(P, 8); guest.bond += 8; i.grow && i.grow(P, '수읽기', 0.01); say(P, `${J(guest.name, '이가')} 한참 수염을 쓸다가 고개를 끄덕였다. 해마다 두 사문의 제자 셋씩 서로의 연무장에 머물기로 했다.`, 'ok'); } else { guest.bond -= 6; say(P, `"손님을 불러 놓고 값부터 매기시오?" ${J(guest.name, '이가')} 웃었지만 눈은 웃지 않았다.`, 'ng'); } } },
+      { t: '술상을 크게 차려 밤새 잔을 나눈다', h: '돈이 든다. 그쪽과 크게 가까워진다', need: () => W >= 5, go: function* () { const cost = Math.min(30, Math.max(2, Math.round(W * 0.05))); P.wealth -= cost; guest.bond += 20; st(P, 3); say(P, `${i.money ? i.money(cost) : cost + '냥'}을 들여 상을 차렸다. 새벽녘 ${J(guest.name, '이가')} 잔을 내려놓으며 말했다. "그쪽 사문 일이라면 이제 남의 일 같지 않소."`, 'bond'); } },
+    ] : mid ? [
+      { t: '연무장으로 데려가 제자들의 수련을 보인다', h: '사문의 얼굴이 선다. 흠이 보이면 깎인다', need: () => true, go: function* () { if (ok(P, '성품', 45, rk * 3)) { st(P, 5); i.addFame(P, 20); say(P, `${J(guest.name, '이가')} 연무장 끝에서 끝까지 걸으며 고개를 끄덕였다. "이 사문의 칼은 아직 젊구려."`, 'ok'); } else { st(P, -3); say(P, `하필 그날 어린 제자 하나가 목검을 놓쳤다. ${J(guest.name, '이가')} 못 본 척했지만 다 보았다.`, 'ng'); } } },
+      { t: '그쪽 사문의 사정을 넌지시 묻는다', h: '지략', need: () => B('지략') >= 55 || B('수읽기') >= 60, go: function* () { if (ok(P, '지략', 50)) { merit(P, 6); say(P, `술이 두 순배 돌자 ${J(guest.name, '이가')} 그쪽 장로들 사이가 요즘 편치 않다는 말을 흘렸다. 들은 것을 윗분께 전했다.`, 'ok'); } else { guest.bond -= 8; say(P, `${J(guest.name, '이가')} 잔을 내려놓았다. "손님 대접이 이런 식이오?"`, 'ng'); } } },
+    ] : [
+      { t: '한 수 청해 본다', h: '겨뤄 보면 얼굴을 익힌다', need: () => P.age >= 12 && P.arts.length > 0, go: function* () { const r = yield* i.fight(P, guest, { spar: true, draw: true }); guest.bond += r && r.win ? 6 : 12; say(P, r && r.win ? `${J(guest.name, '이가')} 손을 털며 웃었다. "시중드는 사람한테 질 줄은 몰랐다."` : `${J(guest.name, '이가')} 내 어깨를 두드렸다. "손은 맵다. 다음에 또 하자."`, 'bond'); } },
+      { t: '그쪽 사문 이야기를 졸라 듣는다', h: '견문이 넓어진다', need: () => P.age < 20, go: function* () { guest.bond += 10; i.grow && i.grow(P, '학식', 0.01); say(P, `밤마다 ${J(guest.name, '이가')} 제 사문 이야기를 해 주었다. 산이 얼마나 높은지, 사부가 얼마나 무서운지. 강호가 조금 넓어졌다.`, 'bond'); } },
+    ],
+    spar: [{ t: '일부러 비기게 끌고 간다', h: '수읽기. 두 사문의 체면이 다 선다', need: () => B('수읽기') >= 60, go: function* () { if (ok(P, '수읽기', 55, (P.realm - guest.realm) * 10)) { st(P, 6); guest.bond += 15; say(P, `서른 합 넘게 주고받다 둘이 동시에 칼을 거뒀다. 두 장로가 동시에 고개를 끄덕였다. ${J(guest.name, '이가')} 눈을 찡긋했다. 알고 있었다.`, 'ok'); } else { const r = yield* i.fight(P, guest, { spar: true, draw: true }); st(P, r && r.win ? 3 : 0); say(P, '비기게 끌려다가 수가 엉켰다. 결국 승부가 났다.', 'muted'); } } }],
+    envoy: [{ t: '오가는 길의 지형과 사람을 적어 둔다', h: '지략. 들키면 곤란하다', need: () => B('지략') >= 55, go: function* () { if (ok(P, '지략', 50)) { merit(P, 8); say(P, '돌아와 적어 둔 것을 윗분께 드렸다. 고개 셋, 나루 둘, 그쪽 순찰이 바뀌는 때까지.', 'ok'); } else { st(P, -5); guest.bond -= 10; say(P, `${J(guest.name, '이가')} 내 소매에서 떨어진 쪽지를 주워 들었다. 아무 말 없이 돌려주었다. 그게 더 무서웠다.`, 'ng'); } } }],
+    alliance: [{ t: '맹약 문서를 다시 읽어 본다', h: '학식. 빠진 조항이 있을지 모른다', need: () => B('학식') >= 60, go: function* () { if (ok(P, '학식', 55)) { merit(P, 10); say(P, '「원군은 청하는 쪽이 먼저 보낸다」는 한 줄이 빠져 있었다. 장로가 붓을 들어 고쳐 썼다.', 'ok'); } else say(P, '두 번을 읽었지만 이상한 데는 보이지 않았다.', 'muted'); } }],
+    marriage: [{ t: '혼처 당사자를 따로 만나 본다', h: '풍모. 어른들 몰래다', need: () => P.age >= 15, go: function* () { if (ok(P, '풍모', 50)) { guest.bond += 12; say(P, `정원 뒤 연못가에서 잠깐 마주쳤다. 몇 마디 나누지 않았지만 그쪽 집안이 어떤 집인지는 알 것 같았다.`, 'ok'); } else { st(P, -4); say(P, '연못가에서 그쪽 집안 어른에게 들켰다. 돌아오는 길 내내 꾸중을 들었다.', 'ng'); } } }],
+    turf: [{ t: '은자로 경계를 산다', h: '돈이 든다. 칼 없이 끝난다', need: () => W >= 10, go: function* () { const cost = Math.min(40, Math.round(W * 0.1)); P.wealth -= cost; st(P, 4); guest.bond += 6; say(P, `${i.money ? i.money(cost) : cost + '냥'}을 내밀었다. ${J(guest.name, '이가')} 은자를 세어 보고 경계 말뚝을 반 골목 뒤로 물렸다.`, 'ok'); } }],
+    tribute: [{ t: '상자 밑에 은자를 따로 넣어 둔다', h: '돈이 든다. 받는 쪽의 낯이 풀린다', need: () => W >= 3, go: function* () { const cost = Math.max(1, Math.round(W * 0.04)); P.wealth -= cost; guest.bond += 12; st(P, 3); say(P, `상자 밑을 확인한 ${J(guest.name, '이가')} 코웃음을 거두었다. "다음에도 그쪽이 지고 오시오."`, 'ok'); } }],
+    pillTrade: [{ t: '못 본 척 넘긴다', h: '그쪽이 빚을 진다', need: () => true, go: function* () { guest.bond += 15; st(P, -1); say(P, `한 알 모자란 상자를 그대로 받았다. 돌아서는 길에 ${J(guest.name, '이가')} 낮게 말했다. "이 일은 잊지 않겠소."`, 'bond'); } }],
+  }[k] || [];
+  const ex = EX.filter(x => x.need()).slice(0, 4 - T[1].length);
+  const opts = T[1].concat(ex.map(x => [x.t, x.h]));
+  const ch = yield Object.assign({ ask: en, text: T[0], month: P.month, who: guest, options: opts }, ['guest', 'alliance'].includes(k) ? {} : { npc: guest }); // 영약 교환·상납 자리에 「(대뜸) "내 앞을 막지 마."」 같은 곁말이 붙지 않게(2026-12-09 QA)
+  say(P, T[0], 'bond'); say(P, `▸ ${opts[ch][0]}`, 'pick');
+  if (ch >= T[1].length) { i.meet(P, guest, '아는 사람'); guest.bond = Math.max(guest.bond || 0, 10); yield* ex[ch - T[1].length].go(); return; }
   i.meet(P, guest, '아는 사람'); guest.bond = 10;
   if (k === 'spar') {
     const r = yield* i.fight(P, guest, { spar: true, draw: true });

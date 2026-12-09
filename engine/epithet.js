@@ -440,8 +440,15 @@ function* masterName(P) {
   const teacher = (n.rels || []).some(r => /스승|사부/.test(r));
   const sense = A.sp === '뇌' ? '네 칼끝에서 우레 소리가 난다' : A.sp === '독' ? '네 손은 닿는 곳마다 시든다' : A.sp === '혈' ? '네 초식에서 피 냄새가 난다' : /빙|한|설/.test(A.S2) ? '네 검기가 지나간 자리에 서리가 앉는다' : /열|염/.test(A.S2) ? '네 장력이 지나간 자리가 뜨겁다' : `네 ${({ 검: '검', 도: '칼', 창: '창', 봉: '봉', 편: '채찍' })[A.W] || '손'}에 「${A.S2}」의 기운이 있다`;
   const text = `${teacher ? '스승' : (n.role || '이름난 고수')} ${J(n.name, '이가')} ${teacher ? '가르침을 마치고' : '몇 수를 받아 준 뒤'} 칼을 거두었다. "${sense}. 이름 없이 다니기는 아깝다. 앞으로 ${J('「' + nm + '」', '이라')} 하거라."`;
-  const ch = yield* ask(P, '윗줄이 지어 준 이름', text, [['고맙게 받는다', `${J('「' + nm + '」', '이가')} 붙는다`], ['아직 이름을 얻을 때가 아니라며 사양한다', `${n.name}의 정 +5`]], n, [5, 1]);
+  // 2026-12-09 선택지 세분화: 받는다/사양한다 둘뿐이던 것에, 학식이 있으면 이름을 다듬어 청하고, 사문이 있으면 사문의 이름으로 돌린다
+  const alt = i.baseOf(P, '학식') >= 60 ? gen(P, () => mature(P, A, 'all', 'fond')) : null;
+  const O = [['고맙게 받는다', `${J('「' + nm + '」', '이가')} 붙는다`], ['아직 이름을 얻을 때가 아니라며 사양한다', `${n.name}의 정 +5`]];
+  if (alt && alt !== nm) O.push([`한 글자를 고쳐 「${alt}」은 어떠냐고 여쭌다`, '학식. 마음에 들어 하면 내가 고른 이름이 붙는다']);
+  if (P.member && !teacher) O.push(['사문의 이름에 누가 될까 사문 어른께 먼저 여쭙겠다고 한다', '사문에서 얼굴이 선다. 이름은 늦게 붙는다']);
+  const ch = yield* ask(P, '윗줄이 지어 준 이름', text, O, n, [5, 1, 1, 1].slice(0, O.length));
   cnt(P, 'masterAsk');
+  if (O[ch] && /한 글자를 고쳐/.test(O[ch][0])) { if (i.check(P, '학식', 50).ok) { n.bond = (n.bond || 0) + 6; add(P, { n: alt, side: 'all', from: '윗줄', who: n.name, fame: 22 + 4 * stage(P), why: `${J(n.name, '과와')} 함께 다듬은 이름이다`, ph, tier: ph === 'old' ? tierOf(P) : null }, { replace: false, line: `${J(n.name, '이가')} 「${alt}」을 입속으로 몇 번 굴려 보더니 무릎을 쳤다. "네 말이 낫다." 그날로 그 이름이 내 것이 되었다.` }); cnt(P, 'master'); return true; } i.say(P, `${J(n.name, '이가')} 눈썹을 찌푸렸다. "이름 받는 자리에서 글자를 따지느냐." 결국 처음 이름이 붙었다.`, 'muted'); }
+  else if (O[ch] && /사문 어른께/.test(O[ch][0])) { i.repAdd && i.repAdd(P, P.member.fid, 3); n.bond = (n.bond || 0) + 2; i.say(P, `${J(n.name, '이가')} 고개를 끄덕였다. "법도를 아는구나." 사문 어른들은 그 이야기를 듣고 흡족해했다. 이름은 한 해 뒤에야 강호에 돌았다.`, 'ok'); return true; }
   if (ch === 1) { n.bond = (n.bond || 0) + 5; i.say(P, `${J(n.name, '이가')} 껄껄 웃었다. "그 말이 더 마음에 드는구나."`, 'ok'); return true; }
   add(P, { n: nm, side: 'all', from: '윗줄', who: n.name, fame: 22 + 4 * stage(P), why: `${J(n.name, '이가')} 지어 준 이름이다`, ph, tier: ph === 'old' ? tierOf(P) : null }, { replace: false, line: `${J(n.name, '이가')} 지어 준 ${J('「' + nm + '」', '이가')} 그날로 내 이름이 되었다. ${pk(P, ['같이 있던 사람들이 그 이름을 객잔에 옮겼다.', '그 이름이 퍼지는 데는 한 철이면 넉넉했다.'])}` });
   n.bond = (n.bond || 0) + 3; cnt(P, 'master');

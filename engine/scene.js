@@ -165,9 +165,63 @@ const ahead = m => m >= 1.5 ? '내가 확실히 앞선다' : m >= 0.5 ? '내가 
 function trueP(P, n, opts) { const i = I(); return i.winP(P, LIFE.wuwei(P) * SC.myoriMul(P) * (LIFE.MAD ? LIFE.MAD.fightMul(P, opts || {}) : 1) * (LIFE.AF ? LIFE.AF.sceneMul(P, n) : 1), i.npcWuwei(n), 1, 1, Math.max(P.realm, n.realm)); } // 광기·입마 배율(engine/madness.js)도 장면의 흐름에 싣는다. 마지막 판정은 fight가 다시 곱한다
 const roll = (P, p, bonus) => (P.R() < Math.min(0.95, Math.max(0.05, p + bonus)) ? 1 : -1);
 
+
+// 2026-12-09 QA: 대치 중의 변수(한 싸움에 한 번). 곁에 있는 사람·수하·근처의 인연이 끼어들거나, 상대 쪽 원군이 온다.
+//  누가 오는지는 상대의 결(정·사·마, 무리·뒷배)과 내 처지(동행·수하·이 고을에 사는 벗·은인, 이름)가 정한다. 정파 상대는 원군을 부르지 않는다.
+function allyNear(P, n) {
+  const i = I(), c = LIFE.D && LIFE.D.compOf ? LIFE.D.compOf(P) : null;
+  if (c && c.id !== n.id) return { who: c, k: 'comp' };
+  const b = (P.bonds || []).filter(b => b.alive && !b.captive && !b.missing && b.id !== n.id && b.home === P.place && (b.bond || 0) >= 35 && (b.realm || 0) >= Math.max(1, (n.realm || 0) - 1) && (b.rels || []).some(r => /벗|의형제|은인|사형|사저|사제|사매|스승|정인|배우자|수하|제자/.test(r)) && !(b.rels || []).some(r => /원수|악연/.test(r)));
+  if (b.length) return { who: i.pk(P, b), k: 'bond' };
+  if ((i.myMen(P) || 0) > 0) return { who: null, k: 'men' };
+  return null;
+}
+function foeBacked(P, n) {
+  if (n.t === '정' || n.beast || n.saga) return false;
+  return !!(n.men || n.backer || n.t === '사' || n.t === '마' || /두목|산적|흑도|살수|자객|마두|사자|추살|채주|수적|왈패|흉적/.test(n.role || ''));
+}
+function* turnBeat(P, n, opts, m, title) {
+  const i = I(); if (opts.spar || opts.quiet || P.age < 14) return { dm: 0 };
+  const ally = allyNear(P, n), backed = foeBacked(P, n), side = i.sideOf ? i.sideOf(P) : '중';
+  const nm = x => x && x.name ? x.name : '';
+  // 1) 내가 밀릴 때 내 편이 끼어든다
+  if (m < -0.4 && ally && P.R() < (ally.k === 'comp' ? 0.6 : ally.k === 'bond' ? 0.3 : 0.4)) {
+    const w = ally.who;
+    if (ally.k === 'men') { i.say(P, i.pk(P, ['밀리는 것을 본 수하들이 함성을 지르며 뛰어들었다. 상대가 칼끝을 돌려야 했다.', '수하 하나가 몸을 던져 상대의 칼을 대신 받았다. 그 틈에 숨을 골랐다.']), 'act'); if (P.R() < 0.3) i.loseMen(P, 1); return { dm: 0.7 }; }
+    w.bond = (w.bond || 0) + 3; P._allyBeat = P.year * 12 + (P.month || 0);
+    const hurt = P.R() < 0.25 && (w.realm || 0) <= (n.realm || 0);
+    i.say(P, `${ally.k === 'comp' ? '곁에 있던' : '소식을 듣고 달려온'} ${i.J(w.name, '이가')} ${i.pk(P, ['내 옆으로 뛰어들어 상대의 칼을 막았다.', '등 뒤를 막아섰다. "혼자 다 하려 들지 마라."', '상대의 옆구리를 찔러 들어갔다. 상대가 물러섰다.'])}${hurt ? ` 그 대신 ${i.J(w.name, '이가')} 팔에 칼을 받았다.` : ''}`, 'ok');
+    if (hurt) w.hurtY = P.year;
+    return { dm: ally.k === 'comp' ? 0.9 : 0.8 };
+  }
+  // 2) 사·마 상대가 맞서던 중 정파 협객이 지나다 끼어든다(내가 정파이고 이름이 있을 때)
+  if (m < -0.6 && (n.t === '마' || n.t === '사') && side === '정' && i.stageOf(P.fame) >= 1 && P.R() < 0.15) {
+    const h = i.makeNpc(P, '지나가던 협객', [0, 1]); i.meet(P, h, '은인');
+    i.say(P, `"${i.pk(P, ['마도의 무리가 대낮에 칼을 뽑다니.', '혼자 상대하기엔 버거워 보이는구려.', '그 이름 들은 적 있소. 거들겠소.'])}" 지나가던 ${i.J(h.name, '이가')} 칼을 뽑아 들고 끼어들었다.`, 'ok');
+    return { dm: 0.8 };
+  }
+  // 3) 상대 쪽 원군: 밀리는 사·마·흑도는 패거리를 부른다
+  const grudge = (P.bonds || []).find(b => b.alive && !b.captive && b.id !== n.id && b.home === P.place && (b.rels || []).some(r => /원수|악연/.test(r)) && (b.realm || 0) >= P.realm - 1);
+  if (m > 0.3 && ((backed && P.R() < 0.3) || (grudge && P.R() < 0.12))) {
+    const k = 2 + Math.floor(P.R() * 4), useG = grudge && (!backed || P.R() < 0.4);
+    const head = useG ? `구경꾼 틈에서 낯익은 얼굴이 걸어 나왔다. ${(grudge.rels || []).includes('원수') ? '원수' : '악연'} ${i.J(grudge.name, '이가')} ${n.name} 옆에 섰다. "${i.pk(P, ['네가 지치기를 오래 기다렸다.', '혼자 상대하기엔 아깝지.', '빚은 오늘 함께 받아 가마.'])}"` : `${i.pk(P, ['날카로운 휘파람 소리가 났다.', `${i.J(n.name, '이가')} 품에서 호각을 꺼내 불었다.`, '골목 양쪽에서 발소리가 몰려왔다.'])} ${n.name}의 패거리 ${k}명이 뛰어들어 나를 에워쌌다.`;
+    const O = [['포위가 닫히기 전에 몸을 뺀다', '틈을 보면 빠져나갈 수 있을 것 같다. 놓치면 등에 칼을 받는다', 'fore'], [`${i.J(n.name, '을를')}부터 쓰러뜨린다`, '우두머리가 쓰러지면 패거리도 흩어질 것 같다', 'fore']];
+    if (ally && ally.k !== 'men' && ally.who) O.push([`${ally.who.name}에게 등을 맡긴다`, '둘이면 버틸 만할 것 같다', 'fore']);
+    if ((i.myMen(P) || 0) > 0) O.push(['수하들에게 졸개를 맡긴다', '머릿수로 맞설 수 있을 것 같다', 'fore']);
+    const c = P.auto ? 1 : yield { ask: title, text: head, who: n, npc: n, options: O };
+    const pc = (O[c] || O[1])[0]; i.say(P, head, 'act'); i.say(P, `▸ ${pc}`, 'pick');
+    if (/몸을 뺀다/.test(pc)) { const r = i.check(P, '순발', 50, P.real / 60); if (r.ok) { i.say(P, '좁혀 오는 칼끝 사이로 빠져나왔다. 뒤에서 욕설이 쏟아졌다.', 'muted'); return { flee: true }; } i.say(P, '빠져나가려다 옆구리에 칼을 받았다.', 'ng'); i.hurtMe(P, 1, { kind: '외상', why: `${n.name}의 패거리에게 에워싸여` }); return { dm: -0.8 }; }
+    if (/등을 맡긴다/.test(pc)) { ally.who.bond = (ally.who.bond || 0) + 4; i.say(P, `${i.J(ally.who.name, '과와')} 등을 맞댔다. 졸개들이 쉽게 들어오지 못했다.`, 'ok'); return { dm: -0.1 }; }
+    if (/수하들에게/.test(pc)) { i.say(P, '수하들이 졸개들을 막아섰다. 다시 둘만 남았다.', 'ok'); if (P.R() < 0.5) i.loseMen(P, 1); return { dm: -0.1 }; }
+    const r = i.check(P, '근력', 55, P.real / 60); i.say(P, r.ok ? `졸개들이 다가오기 전에 ${n.name}에게 파고들었다.` : '졸개들의 칼이 사방에서 들어왔다. 막는 데만 힘을 다 썼다.', r.ok ? 'ok' : 'ng');
+    return { dm: r.ok ? -0.2 : -0.9 };
+  }
+  // 4) 정파 상대가 크게 밀리면 손을 거두자고 한다(목숨이 걸린 싸움이 아닐 때)
+  return { dm: 0 };
+}
 // ---------- 일대일 ----------
 SC.duel = function* (P, n, opts, per) {
-  const i = I(), title = opts.title || '싸움';
+  const i = I(), title = opts.title || '싸움'; P._turnDone = 0;
   let m = 0, res = '평상', hard = n.realm > P.realm ? n.realm - P.realm : 0;
   const p0 = trueP(P, n, opts);
   // 내 쪽이 크게 앞서면 장면으로 묻지 않고 넘긴다(2026-12-03 사용자: 경지 차이가 극심하면 자동으로 넘어가도 된다)
@@ -181,7 +235,10 @@ SC.duel = function* (P, n, opts, per) {
     const r = i.check(P, '반응', 55, P.real / 60 + (P.realm >= 5 ? 15 : 0)); // 초절정부터 암습을 미리 느낀다(docs/p2-traits-realms.md 1-5)
     i.say(P, `상대: ${String(per.txt).replace(/<[^>]+>/g, '')}.`, 'act');
     i.say(P, r.ok ? `말을 건넬 틈도 없었다. ${jo(n.name, '이', '가')} 그림자처럼 덮쳐 왔다. 몸을 비틀어 첫 칼을 흘렸다.` : `말을 건넬 틈도 없었다. ${jo(n.name, '이', '가')} 그림자처럼 덮쳐 왔다. 첫 칼이 옷깃을 가르고 살을 스쳤다.`, r.ok ? 'act' : 'ng');
-    m += r.ok ? -0.1 : -0.6;
+    let rr = r.ok ? -0.1 : -0.6;
+    // 호위·동행이 곁에 있으면 첫 칼을 대신 막는다(2026-12-09 QA: 내 호위가 지켜 주는 일이 없었다)
+    if (!r.ok) { const al = allyNear(P, n); if (al && (al.k !== 'bond') && P.R() < 0.6) { rr = -0.15; i.say(P, al.k === 'men' ? '곁을 지키던 수하가 몸을 날려 그 칼을 대신 받았다.' : `${i.J(al.who.name, '이가')} 내 앞을 막아서며 칼을 쳐냈다.`, 'ok'); if (al.k === 'men' && P.R() < 0.4) i.loseMen(P, 1); else if (al.who) al.who.bond = (al.who.bond || 0) + 3; } }
+    m += rr;
   }
   // 1. 대치
   const TIP = (k, d) => (LIFE.READ ? LIFE.READ.tip(P, k) : d);
@@ -220,6 +277,7 @@ SC.duel = function* (P, n, opts, per) {
     // 싸우는 도중의 깨달음은 한 싸움에 한 번(합이 길어져도 묘리가 쏟아지지 않게)
     if (P.alive && !(bout && bout.insight) && (yield* insightBeat(P, n, hard + (m < 0 ? 1 : 0)))) { m += 0.6; if (bout) bout.insight = 1; }
     if (round === asks) break;
+    if (round === 0 && !P._turnDone) { P._turnDone = 1; const tb = yield* turnBeat(P, n, opts, m, title); if (tb.flee) { delete P._turnDone; i.fleeCut(P, n, fg); return { win: false, retreat: true, outcome: '실패' }; } m += tb.dm || 0; }
     if (LIFE.QC) m += LIFE.QC.tick(P, n, bout);
     P._duelM = m;
     const mv = LIFE.QC ? LIFE.QC.foeMove(P, n, m, bout) : null;

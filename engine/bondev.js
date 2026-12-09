@@ -316,7 +316,7 @@ BE.farewell = function (P) {
   // 함께한 햇수는 만난 해부터 그 사람이 죽은 해(살아 있으면 지금)까지. 원수는 넣지 않는다(2026-12-09 QA: 여든다섯에 죽은 형이 '178년')
   const yrsOf = b => (b.alive === false && b.died != null ? b.died : P.year) - b.since;
   const long = P.bonds.filter(b => (b.log || []).length >= 3 && b.since != null && !(b.rels || []).some(r => ['아버지', '어머니', '원수'].includes(r))).sort((a, b) => yrsOf(b) - yrsOf(a) || (b.log.length - a.log.length))[0];
-  if (long) say(P, `가장 오래 함께한 사람, ${long.name}. ${yrsOf(long)}년${long.alive === false ? `(내가 ${long.died != null ? long.died - P.start.y : '?'}살 되던 해에 먼저 갔다)` : ''}. ${[...new Set(long.log)].slice(0, 6).join(' — ')}${long.log.length > 6 ? ' …' : ''}`, 'bond');
+  if (long) say(P, `가장 오래 함께한 사람, ${long.name}. ${yrsOf(long)}년${long.alive === false ? ((long.died ?? long.diedY) != null ? `(내가 ${(long.died ?? long.diedY) - P.start.y}살 되던 해에 먼저 갔다)` : '(나보다 먼저 갔다)') : ''}. ${[...new Set(long.log)].slice(0, 6).join(' — ')}${long.log.length > 6 ? ' …' : ''}`, 'bond');
   const o = P.force && P.force.org;
   if (o && (o.direct || []).length) {
     const kids = id => P.bonds.filter(b => b.mst === id && (o.direct || []).includes(b.id));
@@ -622,6 +622,8 @@ const TRAVEL = [
     s: (P, c) => [`${J(c.name, '이가')} 말했다. "둘이 같이 싸우는데 매번 서로 발을 밟잖아. 맞춰 보자."`, `합격 수련을 한 지 몇 달. 이제 눈짓 하나로 누가 앞서고 누가 받칠지 안다. ${J(c.name, '이가')} 다음 단계를 말했다. "등을 맞대고 원을 그리자. 빈틈이 없게."`, `둘의 합격이 하나의 초식처럼 흐른다. ${J(c.name, '이가')} 말했다. "이제 이름을 붙여야겠는데."`][Math.min(2, c.duo || 0)],
     o: [
       { t: '새벽마다 함께 수련한다', h: '정교', go: function* (P, c) { const d = c.duo || 0; if (ok(P, '정교', 40 + d * 8, stage(c) * 3 + tsum(P, '합격') / 2)) { c.duo = d + 1; const nm = d >= 2 ? (c.duoN = c.duoN || pk(P, ['쌍룡출해', '음양쌍검', '연환비조', '쌍비연', '동심합벽'])) : null; say(P, [`보름 동안 새벽마다 발을 맞췄다. 처음으로 서로 발을 밟지 않고 백 합을 넘겼다. ${J(c.name, '이가')} 땀을 닦으며 웃었다.`, `등을 맞대고 원을 그렸다. 어느 순간 상대의 칼이 어디로 올지 등으로 느껴졌다. 둘 다 말없이 칼을 내렸다.`, `둘의 합격에 「${nm}」라는 이름을 붙였다. ${J(c.name, '이가')} 그 이름을 바위에 새겼다. "우리 둘만 아는 초식이다."`, `「${c.duoN || '합격'}」을 한 번 더 다듬었다. 손발이 맞을 때마다 초식이 짧아지고 빨라졌다.`][Math.min(3, d)], 'ok'); growTogether(P, c, 0.2); yield* fx(P, ['bond+8', 'grow:반응'], c); } else { say(P, '호흡이 어긋났다. 동료의 칼끝이 내 소매를 갈랐다. 둘이 한참 웃다 다시 섰다.', 'muted'); yield* fx(P, ['bond+4'], c); } } },
+      { t: '대련으로 서로의 빈틈부터 짚는다', h: '수읽기', need: P => I().baseOf(P, '수읽기') >= 60, go: function* (P, c) { const d = c.duo || 0; if (ok(P, '수읽기', 45 + d * 8, stage(c) * 3)) { c.duo = d + 1; say(P, `열흘을 서로 칼끝으로 빈 데만 찔렀다. ${J(c.name, '이가')} 내 왼쪽이 늦다는 걸, 나는 그의 셋째 수가 늘 크다는 걸 알았다. 그 빈 데를 서로 메우기로 했다.`, 'ok'); yield* fx(P, ['bond+3'], c); } else { say(P, `빈틈을 짚다 말다툼이 났다. "네 왼쪽이나 신경 써!" 사흘 동안 말을 안 했다.`, 'muted'); yield* fx(P, ['bond-2'], c); } } },
+      { t: '실전에서 맞춰 보자며 표행 하나를 함께 맡는다', h: '위험하다. 맞으면 한 번에 는다', need: (P, c) => P.age >= 16 && ((c && c.duo) || 0) < 3, go: function* (P, c) { if (P.R() < 0.55) { c.duo = (c.duo || 0) + 1; I().addFame(P, 15); say(P, `산길에서 도적 일곱이 내려왔다. 말 한마디 없이 둘이 등을 맞댔다. 끝나고 보니 서로 발 한 번 밟지 않았다.`, 'ok'); yield* fx(P, ['bond+4'], c); } else { I().hurtMe(P, 1, { kind: '외상', why: `${c.name}과 합을 맞추다 어긋나` }); say(P, `합이 어긋나 내가 칼을 받았다. ${J(c.name, '이가')} 밤새 상처를 싸매며 미안하다는 말만 했다.`, 'ng'); yield* fx(P, ['bond+2'], c); } } },
       { t: '각자 칼이 따로 있다며 미룬다', go: function* (P, c) { say(P, `${J(c.name, '이가')} 어깨를 으쓱했다. "그래, 다음에." 그 말이 조금 서운하게 들렸다.`, 'muted'); yield* fx(P, ['bond-2'], c); } },
     ] },
   { k: 'swap', rep: true, title: '서로의 무공',
@@ -689,6 +691,10 @@ function* stayAsk(P, c) {
   const text = `${J(c.name, '과와')} 함께 넘긴 일이 벌써 ${c.trips}번이다. ${t >= 40 ? '이제 등을 맡기는 데 생각이 필요 없다.' : t >= 20 ? '조금씩 서로를 알 것 같다.' : '아직 서로 모르는 것이 많다.'} 갈림길에서 ${J(c.name, '이가')} 물었다. ${voice(P, c)} ${(m => m === '사부님' || m === '대장' || m === '아가씨' || /주$|장문인|문주/.test(m) ? `"…앞으로도 모시고 다녀도 되겠습니까?"` : (c.age || P.age) - P.age >= 12 ? `"…그래서, 계속 같이 가겠느냐?"` : `"…그래서, 계속 같이 갈 거야?"`)(callMe(P, c))}`;
   yield* ask(P, '동행', text, c, [
     { t: '계속 함께 간다', h: '신뢰와 정이 쌓이고, 함께 겪는 일이 이어진다', go: function* (P, c) { say(P, `"당연하지." ${J(c.name, '이가')} 피식 웃고 앞서 걸었다.`); yield* fx(P, ['bond+5'], c); c.trust += 5; } },
+    // 2026-12-09 선택지 세분화: 같이 간다/헤어진다 둘뿐이던 갈림길에 믿음·살림·내 처지로 열리는 길
+    { t: '같이 가되 돈주머니는 따로 차자고 한다', h: '셈이 깔끔해진다. 서운해할 수도 있다', need: () => t < 20, go: function* (P, c) { c.trust += 3; say(P, `"좋지. 셈은 분명한 게 오래 간다." ${J(c.name, '이가')} 웃었지만 그날 저녁 술값은 제 몫만 냈다.`, 'muted'); yield* fx(P, ['bond-1'], c); } },
+    { t: '내가 앞으로 하려는 일을 털어놓고 따라올지 묻는다', h: '믿음이 크게 쌓인다', need: () => !!(P.member || P.force || I().stageOf(P.fame) >= 1) && t >= 15, go: function* (P, c) { c.trust += 10; say(P, `밤새 이야기했다. 다 듣고 난 ${J(c.name, '이가')} 칼을 무릎에 올려놓았다. "그런 길이라면 더더욱 혼자 보낼 수 없지."`, 'bond'); yield* fx(P, ['bond+6'], c); } },
+    { t: '고향에 한번 다녀오라며 노자를 쥐여 준다', h: '돈이 든다. 돌아오면 더 가까워진다', need: () => (P.wealth || 0) >= 5, go: function* (P, c) { const cost = Math.max(1, Math.min(20, Math.round(P.wealth * 0.05))); P.wealth -= cost; P.comp = null; c.promise = P.year; say(P, `${J(c.name, '이가')} 은자를 받아 들고 한참 말이 없었다. "…돌아오마. 꼭."`, 'bond'); yield* fx(P, ['bond+10'], c); } },
     { t: '여기서 헤어지고 다음을 기약한다', go: function* (P, c) { P.comp = null; c.promise = P.year; say(P, `"몸 성히 있어라. 다시 만나면 한잔하자." ${t >= 30 ? `${J(c.name, '이가')} 손을 오래 잡았다.` : `${J(c.name, '이가')} 손을 흔들고 돌아섰다.`}`, 'muted'); yield* fx(P, ['bond+2'], c); } },
   ]);
 }

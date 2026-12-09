@@ -328,7 +328,7 @@ function forgeCand(P) {
     .sort((x, y) => (y.fought || 0) - (x.fought || 0))[0] || null;
 }
 EG.forge = function* (P) {
-  const i = I(), f = P.flags;
+  const i = I(), f = P.flags, J0 = i.J;
   if (!P.alive || P.age < 13 || P.captivity || P.jail || f.forgeY > P.year - 4 || P.R() >= 0.5) return;
   const a = P.realm >= 1 ? forgeCand(P) : null;
   if (a) {
@@ -338,8 +338,16 @@ EG.forge = function* (P) {
       ? `「${old}」${ps(old, '은는')} 책에 적힌 대로 돌지 않았다. 목숨이 걸린 싸움마다 기운이 책의 길을 버리고 더 빠른 길로 달렸다. 처음에는 엇나간 줄 알았다. 여러 번 살아남고 보니 그 길이 내 몸의 길이었다.`
       : `「${old}」${ps(old, '은는')} 이제 책에 적힌 모양이 아니다. 열 번 넘는 싸움에서 초식 몇은 버렸고 몇은 짧게 줄였다. 쓸데없이 크게 돌던 ${tl.t}${ps(tl.t, '이가')} 이제 곧장 간다. 사부가 보면 틀렸다 할 모양이다.`;
     const opts = [['싸움에서 고친 대로 굳힌다', '책과 달라진다. 내 몸에는 더 맞을 것 같다', 'fore'], ['책에 적힌 대로 다시 다듬는다', '처음 배운 바탕을 지킨다. 그 바탕이 더 깊어질 것 같다', 'fore']];
-    const c = P.auto ? 0 : yield { ask: '실전이 고친 무공', text, options: opts };
+    // 2026-12-09 선택지 세분화: 스승이 살아 있으면 고친 수를 보이고 여쭙는 길, 글을 알면 책 여백에 적어 두는 길
+    const T = (P.bonds || []).find(b => b.alive && !b.captive && (b.rels || []).includes('스승') && (b.bond || 0) >= 20);
+    if (T) opts.push([`고친 수를 스승 ${T.name}께 보이고 여쭌다`, '이해. 스승이 받아 주면 둘을 다 살린다. 꾸중을 들을 수도 있다', 'fore']);
+    if (i.baseOf(P, '학식') >= 60) opts.push(['책 여백에 고친 수를 적어 두고 둘 다 익힌다', '느리지만 잃는 것이 없다', 'fore']);
+    let c = P.auto ? 0 : yield { ask: '실전이 고친 무공', text, options: opts };
     i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
+    if (opts[c] && /스승 .*께 보이고/.test(opts[c][0])) {
+      if (i.check(P, '이해', 55, (T.realm || 0) * 3).ok) { T.bond += 6; a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12); i.say(P, `${J0(T.name, '이가')} 내 손을 한참 보더니 말했다. "버린 수는 버린 대로 두고, 줄인 수는 줄인 대로 써라. 다만 셋째 초식은 다시 넣어라. 그건 살려고 있는 수다." 스승이 짚어 준 대로 고쳤다. 「${old}」${ps(old, '이가')} 내 몸에 더 붙었다.`, 'ok'); P.events.push(`${P.age}세에 스승 ${T.name}과 함께 「${old}」${ps(old, '을를')} 다시 세웠다`); return; }
+      T.bond -= 3; i.say(P, `"누가 책을 네 멋대로 고치라 했느냐." ${J0(T.name, '이가')} 목검으로 내 손등을 쳤다. 결국 책대로 다시 다듬었다.`, 'muted'); c = 1;
+    } else if (opts[c] && /책 여백에/.test(opts[c][0])) { a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12 * 0.8); i.say(P, `책 여백이 내 글씨로 까맣게 찼다. 책의 수와 싸움의 수를 번갈아 펼쳤다. 어느 쪽이 맞는지는 다음 싸움이 알려 줄 것이다.`, 'ok'); return; }
     if (c === 0) {
       const nm = `실전 ${old}`;
       a.def = Object.assign({}, a.def, { n: nm, g: i.GRADES[gi], tech: TECHG[gi], nx: null, forged: old }); if (f.maHeart === old) f.maHeart = nm;

@@ -293,6 +293,9 @@ LOVE.nearScene = function* (P, n) {
   const text = `${J(n.name, '과와')} 알고 지낸 지 ${yrs}년이다. ${line} ${mo}`;
   yield* ask(P, '기우는 마음', text, n, [
     { t: '그 마음을 인정한다', h: '마음에 둔 사람이 된다. 지금의 사이는 그대로 남는다', go: function* (P2) { I().meet(P2, n, '마음에 둔 사람'); n.wasClose = true; n.bond = (n.bond || 0) + 5; n.heart = Math.max(n.heart || 0, 0.45 + Math.min(0.25, (n.bond || 0) / 300)); LOVE.mark(P2, n, past); LOVE.mark(P2, n, mem); say(P2, `그날 밤 잠이 오지 않았다. ${J(n.name, '을를')} 다시 보면 무슨 얼굴을 해야 할지 몰랐다.`); } },
+    // 2026-12-09 선택지 세분화: 인정/접는다 사이에 떠보는 길과 거리를 두는 길
+    { t: '넌지시 떠본다', h: '상대 마음을 짐작할 수 있다. 어색해질 수도 있다', need: () => (n.bond || 0) >= 30, go: function* (P2) { const warm = (n.heart || 0) >= 0.3 || I().check(P2, '수읽기', 50).ok; if (warm) { n.bond = (n.bond || 0) + 3; n.heart = Math.max(n.heart || 0, 0.35); say(P2, `"요즘 누구 마음에 둔 사람 있소?" ${J(n.name, '이가')} 대답 대신 귀가 붉어졌다. 그걸로 충분했다.`, 'love'); } else { n.loveNo = P2.year; say(P2, `"요즘 누구 마음에 둔 사람 있소?" ${J(n.name, '이가')} 껄껄 웃었다. "그런 거 없소. 칼이 내 짝이오." 묻지 말 걸 그랬다.`, 'muted'); } } },
+    { t: '한동안 먼 길을 떠나 마음을 식힌다', h: '사이는 그대로다. 몇 해는 흔들리지 않는다', need: () => P.age >= 16 && !P.captivity, go: function* (P2) { n.loveNo = P2.year; say(P2, `짐을 꾸려 석 달 먼 길을 돌았다. 돌아와 보니 ${J(n.name, '이가')} "어디 갔었소?" 하고 아무렇지 않게 물었다. 나도 아무렇지 않게 웃었다.`, 'muted'); } },
     { t: '지금의 사이를 지킨다', h: '마음을 접는다. 몇 해는 다시 흔들리지 않는다', go: function* (P2) { n.loveNo = P2.year; bump(n, 2); say(P2, `${r === '맞수' ? '맞수' : r === '벗' || r === '의형제' ? '벗' : '지금'}으로 남는 편이 오래 곁에 둘 수 있는 길이라고 스스로를 달랬다.`, 'muted'); } },
   ]);
 };
@@ -395,6 +398,8 @@ LOVE.pregMonth = function* (P, mo) {
       if (free) yield* ask(P, '아이가 생겼다', `의원은 해산이 ${dueY > P.year ? '내년' : '올해'} ${((due - 1) % 12) + 1}월께라고 했다. ${P.member || P.force ? '맡은 일은 해마다 나를 먼 길로 부른다.' : '그때까지 어디에 있을지 정해야 한다.'}`, mate, [
         { t: '먼 길을 줄이고 곁에 머문다', h: '해산하는 달에 곁에 있다', go: function* (P2) { g.care = 2; bump(mate, 8); say(P2, `먼 길 일을 줄였다. ${J(mate.name, '이가')} 배에 내 손을 얹어 주었다. 아직 아무것도 느껴지지 않았는데 그래도 웃음이 났다.`, 'love'); } },
         { t: '하던 일을 이어 간다', go: function* (P2) { bump(mate, 1); say(P2, `${J(mate.name, '은는')} "알아요, 당신 일이 있는 거"라고만 했다.`, 'muted'); } },
+        { t: '돈을 들여 산파와 의원을 미리 붙여 둔다', h: '돈이 든다. 해산이 한결 순할 것 같다', need: () => (P.wealth || 0) >= 10, go: function* (P2) { const cost = Math.min(30, Math.round(P2.wealth * 0.05)); P2.wealth -= cost; g.midwife = 1; bump(mate, 5); say(P2, `고을에서 제일 이름난 산파에게 미리 사람을 보냈다. ${J(mate.name, '이가')} 웃었다. "벌써요? 아직 배도 안 불렀는데."`, 'love'); } },
+        { t: '처가 식구에게 곁을 부탁하고 일을 다녀온다', h: '해산 때 곁에 없을 수 있다. 마음은 놓인다', need: () => (mate.rels || []).length > 0 && P.age < 60, go: function* (P2) { g.care = 1; bump(mate, 3); say(P2, `처가에 서신을 보냈다. 장모가 보따리를 싸 들고 왔다. "일 다녀오게. 내 딸은 내가 본다."`, 'muted'); } },
       ]);
     }
     return;
@@ -425,7 +430,7 @@ LOVE.birth = function* (P, g, mo) {
   const sur = (LIFE.HOUSE ? LIFE.HOUSE.kidSurname : (P2, d) => d)(P, P.sex === 'm' ? P.surname : ((mate && (mate.surname || String(mate.name || '').slice(0, 1))) || P.surname));
   const child = i.makeNpc(P, '자식', [0, 0], { band: [0, 0], sex: P.R() < 0.5 ? 'f' : 'm', martial: false, surname: sur });
   child.age = 0; child.family = true; child.home = (mate && mate.home) || P.place; child.bond = 55; i.meet(P, child, '자식'); child.rels.push('가족');
-  const sx = child.sex === 'f' ? '딸' : '아들', hard = me ? !i.check(P, '의지', 40).ok : P.R() < 0.25;
+  const sx = child.sex === 'f' ? '딸' : '아들', hard = me ? !i.check(P, '의지', 40, g.midwife ? 15 : 0).ok : P.R() < (g.midwife ? 0.1 : 0.25);
   if (me) {
     i.loseTrait(P, '홀몸이 아닌 몸', false);
     say(P, `${mo}월, 진통이 왔다. ${hard ? '하루 밤낮을 꼬박 앓았다. 산파가 몇 번이나 고개를 저었고, 나는 이를 악물고 버텼다.' : '반나절을 앓았다.'} 새벽녘 문틈으로 첫 울음소리가 새어 나갔다. ${sx}이다. ${mate ? `문밖을 서성이던 ${J(mate.name, '이가')} 들어와 아이를 받아 안고는 어쩔 줄을 몰랐다.` : ''} 아이 이름은 ${child.name}. ${hard ? '해산 뒤 한 달을 자리에서 일어나지 못했다.' : ''}`.replace(/\s+/g, ' ').trim(), 'big');
