@@ -801,7 +801,8 @@ const ROLE_BANDS = [
   [/떠돌이 검객/, [1, 3]],
   // p1 6장 위상: 일류 = 대문파 당주·장로, 절정 = 장문인·원로, 화경 = 구파 장문인·가주·호법, 현경 = 한 세대 몇 명
   // 현경은 당대 0~3명: 천마·교주·맹주·사도련주 같은 각 세력의 최강자만
-  [/맹주|교주|천마|련주|천하제일/, [6, 7]],
+  [/천하제일|절대고수/, [6, 7]],
+  [/맹주|교주|천마|련주/, [6, 6]], // 현경은 천하제일을 다투는 절대고수뿐이다. 자리가 현경을 만들지 않는다(2026-12-09 사용자)
   [/장문인|장문|가주|태상|호법/, [4, 6]],
   [/장로|원로|당주|맹의/, [3, 5]],
   [/마두/, [3, 6]],
@@ -817,7 +818,7 @@ function roleBand(role) { for (const [re, b] of ROLE_BANDS) if (re.test(role || 
 // 장문인·가주와 최고수(태상장로 등)는 다른 사람일 수 있고 둘 다 화경이다. 장로·당주·각주·단주는 초절정~화경
 // 일대제자(35~50)는 절정~초절정, 이대제자(20~35)는 일류~절정, 삼대제자(5~20)는 이류~일류. 명망 1인 작은 곳은 한 단계 낮다
 const SECT_RANK = [
-  ['top', /최고수|태상장로|태상가주|검존|무존/, [6, 7]], ['head', /장문인|가주|방주|궁주|문주|주지|교주/, [6, 6]],
+  ['top', /최고수|태상장로|태상가주|검존|무존/, [6, 6]], ['head', /장문인|가주|방주|궁주|문주|주지|교주/, [6, 6]],
   ['elder', /장로|원로|당주|각주|단주|호법|총관|원주/, [5, 6]], ['gen1', /일대제자|대사형|대사저|고수|무사대주|대주/, [4, 5]],
   ['gen2', /이대제자|조장/, [3, 4]], ['gen3', /삼대제자/, [2, 3]], ['kid', /어린 제자|사손/, [1, 2]],
 ];
@@ -916,6 +917,9 @@ function makeNpc(P, role, d, opts = {}) {
   else realm = clamp(base + lo + Math.floor(P.R() * (hi - lo + 1)), band[0], Math.min(band[1], opts.legendary ? 8 : 7));
   // 2026-12-09 사용자(현경·생사경으로 세력을 쥐었다): 추살대주도 나를 따라 현경으로 온다. 쫓는 칼과 남의 무리의 고수는 내 경지가 아니라 그 세력의 실제 힘(위상)과 자리에서 끝이 난다
   { const cap = foeCap(P, role, opts, realm); if (cap != null && realm > cap) realm = Math.max(0, cap); }
+  // 현경은 천하제일인과 그 자리를 다투는 절대고수뿐이다(2026-12-09 사용자: 몇 번 말하냐). 자리·세력으로 만든 사람은 화경에서 멈추고,
+  // 이름이 그렇게 말하거나(천하제일·절대고수) 줄거리가 그렇게 정한 사람(legendary), 현경인 나를 맞수로 찾아온 사람만 현경일 수 있다
+  if (realm >= 7 && !opts.legendary && !/천하제일|절대고수/.test(role || '') && !(PEER_ROLE.test(role || '') && P.realm >= 7)) realm = 6;
   // 당대 현경 자리는 셋까지다. 내가 아는 산 현경(나 포함)이 이미 셋이면 화경에 머문다
   if (realm === 7 && !opts.legendary && (P.realm >= 7 ? 1 : 0) + (P.bonds || []).filter(b => b.alive && b.realm >= 7).length >= 3) realm = 6;
   if (P.realm === 0 && realm >= 2 && !opts.keep && !opts.band && P.R() < 0.8) realm = Math.max(band[0], 1);
@@ -4677,7 +4681,7 @@ function* groupFight(P, enemy) {
 }
 // 지휘하는 세력전은 원정 장면으로(engine/war.js). 모듈이 없으면 예전 무리 싸움 한 번
 // 원정의 적장은 내 경지를 따라온다(2026-12-07). 큰 세력·연합은 나보다 한 단계 위까지, 작은 곳은 나와 같은 데까지
-function warBand(P, b, big) { const lo = Math.min(7, Math.max(b[0], P.realm - 1)); return [lo, Math.min(7, Math.max(b[1], lo, P.realm + (big ? 1 : 0)))]; }
+function warBand(P, b, big) { return [Math.min(6, b[0]), Math.min(6, b[1])]; } // 저쪽 우두머리는 그 세력의 자리로 정한다. 내 경지를 따라오지 않고, 현경은 자리로 나오지 않는다(2026-12-09)
 function* warRun(P, enemy, o) { return LIFE.WAR ? yield* LIFE.WAR.campaign(P, Object.assign({ men: enemy.men, avg: enemy.avg, leader: enemy.leader }, o)) : yield* groupFight(P, enemy); }
 function loseMen(P, n) {
   let left = n;
@@ -7214,7 +7218,7 @@ function conquestOffers(P) {
       else { repAdd(P, f.id, -5); say(P, `${J(f.n, '은는')} 아직 ${C.name} 아래 설 뜻이 없다고 답했다.`, 'muted', P.month); }
     } else {
       const role = f.prestige >= 3 ? (f.t === '마' ? `${f.n}의 교주` : f.lad === 'clan' ? `${f.n}의 가주` : `${f.n}의 장문인`) : `${f.n}의 장로`;
-      const leader = makeNpc(P, role, [-1, 1], { band: warBand(P, f.prestige >= 3 || coal ? (f.t === '마' ? [6, 7] : [5, 6]) : [4, 5], f.prestige >= 3 || coal) }); leader.org = coal ? `반${C.name} 연합` : f.n; leader.fid = f.id; leader.men = men;
+      const leader = makeNpc(P, role, [-1, 1], { band: warBand(P, f.prestige >= 3 || coal ? (f.t === '마' ? [5, 6] : [5, 6]) : [4, 5], f.prestige >= 3 || coal) }); leader.org = coal ? `반${C.name} 연합` : f.n; leader.fid = f.id; leader.men = men;
       say(P, `${J(C.name, '을를')} 이끌고 ${J(f.n, '을를')} 쳤다.`, 'act', P.month);
       P.flags.leadMen = C.men;
       let r; try { r = yield* warRun(P, { men, avg: Math.max(1, leader.realm - 2), leader }, { foe: coal ? `반${C.name} 연합` : f.n, fid: f.id, t: f.t, home: f.home, attack: true, cause, kind: 'conquest', prestige: f.prestige, coal: !!coal }); } finally { P.flags.leadMen = 0; } // 원정 장면(engine/war.js)
