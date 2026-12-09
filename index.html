@@ -985,9 +985,11 @@ function resultWhy(r, step) {
 function resNext() { if (!cur || cur.type !== 'res') return; const n = resultCuts(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
 function story() {
   const P = P_(), fm = faceMap(P);
-  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur && isMobile() && !historyOpen ? `<button type="button" id="peekBtn" aria-pressed="false" title="대화창을 잠시 내리고 그림만 본다">그림</button>` : ''}${cur ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}`;
+  $('shead').innerHTML = `<span class="age">${P.age}세<small>${P.month || 1}월</small></span><span class="at">${yr(P.year)} · ${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''} · ${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur && isMobile() && !historyOpen ? `<button type="button" id="peekBtn" aria-pressed="false" title="대화창을 잠시 내리고 그림만 본다">그림</button>` : ''}${cur ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}${cur && historyOpen ? `<button type="button" id="dlLogMid" title="지금까지의 기록 전체(본문·대사·고른 것·고를 수 있던 길)를 글 파일로">기록 내려받기</button>` : ''}`;
   if (cur !== lastCur) { lastCur = cur; historyOpen = false; if (cur && isMobile() && tab !== STORY_TAB) { setTab(STORY_TAB); return; } } // 새 사건이 오면 장면으로 돌아온다(모바일은 이야기 탭으로)
   const ht = $('historyToggle'); if (ht) ht.onclick = () => { historyOpen = !historyOpen; $('life').classList.remove('peek'); story(); };
+  // 생 도중에도 기록 전체를 내려받는다(2026-12-09 사용자: 기록 전체 추출이 필요하다). 엔딩 화면의 내려받기와 같은 글
+  const dm = $('dlLogMid'); if (dm) dm.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fullLogText(P)], { type: 'text/plain' })); a.download = `${nameText(P) || '기록'}_${P.age}세.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   const pk = $('peekBtn'); if (pk) pk.onclick = e => { e.stopPropagation(); $('life').classList.add('peek'); };
   const sceneOn = !!cur && !historyOpen;
   $('feed').classList.toggle('hide', sceneOn);
