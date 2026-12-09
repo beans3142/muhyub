@@ -4801,6 +4801,8 @@ function* incident(P) {
     const org = P.era.banditF || (G.PLACES2[P.place] ? G.PLACES2[P.place].n.slice(0, 2) + '채' : '산적');
     const boss = P.R() < 0.3, n = makeNpc(P, boss ? '산적 두목' : '산적', boss ? [0, 1] : [-1, 0]); n.org = org; n.men = boss ? 10 + Math.floor(P.R() * 25) : 3 + Math.floor(P.R() * 8);
     // 산문 안에 사는 제자에게 산적은 혼자 맞는 일이 아니다. 사문이 사형제 몇을 묶어 내려보내고, 왜 내가 뽑혔는지가 있다(2026-12-09 사용자: 사문에 나밖에 없는 게 아닌데 왜 내가 나가나)
+    // 초절정 이상을 산적 토벌에 내려보내지는 않는다. 아래 배분이 나가고, 나는 소식만 듣는다(2026-12-09 143년 로그 QA: 사문 일은 경지에 맞게)
+    if (!young && P.age >= 15 && inGate(P) && P.realm >= 5) { say(P, `${atText(P)} 장터에 ${org}의 무리가 들이닥쳤다는 전갈이 산문에 닿았다. 사문은 아래 배분 제자들을 내려보냈다. 내가 나설 일은 아니었다.`, 'muted', P.month); return; }
     if (!young && P.age >= 15 && inGate(P)) { yield* sectSortie(P, org, n); return; }
     const per = perceive(P, n);
     const text = `${atText(P)}에 ${org}의 무리가 들이닥쳤다. 앞장선 것은 ${J(per.txt, '이다')}.`;
@@ -7054,13 +7056,16 @@ function* askLessonFrom(P, n, h) {
 // 그 밖에는 도전장을 맡기고 산 아래에서 기다린다. 내려가 받든지, 사문에 알리든지(사문이 사람을 내려보낸다), 못 본 척하든지. 미룬 칼은 내가 산문을 나선 길에서 다시 온다
 const inGate = P => settledIn(P) && !['강호 유람', '협행·의뢰'].includes(P.plan) && (facDef(P.member.fid).prestige || 0) >= 1;
 function* gateGuard(P, h, n, mo) {
-  if (!inGate(P)) return false;
-  const f = facDef(P.member.fid), ago = Math.max(1, P.year - (h.y || P.year));
+  const ago = Math.max(1, P.year - (h.y || P.year));
   const back = y => { h.due = y; h.waited = (h.waited || 0) + 1; P.hooks = (P.hooks || []).filter(x => x !== h); P.hooks.push(h); }; // 처음 생긴 해(h.y)는 그대로 둔다
-  if (P.plan === '폐관' && (P.flags.planUntil || 0) >= P.year) {
+  // 문을 건 해에는 산문 안이든 홀로 든 석실이든 칼이 문 안으로 들어오지 않는다. 한 해 중간에 문을 걸어 planUntil이 올해여도 마찬가지다
+  if (P.plan === '폐관' && !P.captivity && !P.jail) {
+    if (!inGate(P)) { if (!h.toldClosed) { h.toldClosed = 1; say(P, `${h.k === '복수' ? '나를 찾는 낯선 젊은이가' : J(n.name, '이가')} 거처 앞까지 왔다가 닫힌 석실 문 앞에서 발길을 돌렸다고 한다. 폐관을 마치고서야 들었다.`, 'muted', mo); } back(Math.max(P.flags.planUntil || 0, P.year) + 1); return true; }
     if (!h.toldClosed) { h.toldClosed = 1; say(P, `산문 아래에 ${h.k === '복수' ? '나를 찾는 낯선 젊은이' : J(n.name, '이가')} 왔었다고 한다. 폐관 중이라는 말에 지객당이 돌려보냈다. 폐관을 마치고서야 들었다.`, 'muted', mo); }
-    back((P.flags.planUntil || P.year) + 1); return true;
+    back(Math.max(P.flags.planUntil || 0, P.year) + 1); return true;
   }
+  if (!inGate(P)) return false;
+  const f = facDef(P.member.fid);
   if ((h.waited || 0) >= 3) return false; // 세 번 넘게 미룬 칼은 산 아래 길에서 기어이 마주친다
   const who = h.k === '복수' ? '나를 찾는 낯선 젊은이' : `${ago}년 전 살려 보낸 ${n.name}`;
   const text = `${J(who, '이가')} ${f.n}의 산문 아래까지 왔다. 산문을 넘지는 못하고 지객당에 서찰 한 장을 맡겼다. "${P.name}. 산 아래 갈림길에서 기다린다. 사흘이다."${h.k === '복수' ? ' 서찰 끝에 누군가의 이름이 적혀 있다. 내 손에 죽은 이름이다.' : ''}`;
@@ -7416,7 +7421,9 @@ function memberOffers(P) {
   P.actUsed = P.actUsed || {};
   // 열다섯이 안 된 아이에게는 칼을 쓰는 일을 맡기지 않는다(2026-12-02). 소문 모으기·정보 팔기 같은 심부름만 남는다
   const KID_OK = new Set(['ears']); // 정보 흥정은 어른 일이다(열 살이 은자를 두둑이 받던 것, 2026-12-04 플레이 QA)
-  const add = (id, n, hint, go, cond = true) => { if (cond && (P.age >= 15 || KID_OK.has(id)) && !(P.actUsed['m_' + id] >= P.year - 1)) out.push({ n, hint, go: function* () { P.actUsed['m_' + id] = P.year; yield* go(); } }); };
+  // 화경 이상은 표행·순찰·수색·구역 다툼 같은 조 단위 일에 보내지 않는다. 그 자리는 아랫사람 몫이다(2026-12-09 143년 로그 QA: 화경에게 「표행을 이끈다」)
+  const MASTER_SKIP = new Set(['lead', 'patrol', 'arrest', 'search', 'guard', 'alley', 'toll', 'collect', 'raid', 'turf', 'street', 'sell', 'tribute']);
+  const add = (id, n, hint, go, cond = true) => { if (cond && !(P.realm >= 6 && MASTER_SKIP.has(id)) && (P.age >= 15 || KID_OK.has(id)) && !(P.actUsed['m_' + id] >= P.year - 1)) out.push({ n, hint, go: function* () { P.actUsed['m_' + id] = P.year; yield* go(); } }); };
   const water = WATER.includes(m.fid);
   // 절정 이상이 길목에서 통행세를 걷거나 공물을 거두러 다니지 않는다. 잔일은 아랫사람 몫이다
   const big = P.realm >= 4;

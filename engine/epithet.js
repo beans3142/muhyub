@@ -133,7 +133,7 @@ function add(P, e, o = {}) {
   e = Object.assign({ side: 'all', from: '소문', y: P.year, age: P.age, fame: 15, ph: phaseOf(P) }, e);
   // 같은 진영·같은 출처·같은 때의 소문 별호는 갈아 끼운다(옛 이름은 「옛 이름」으로 남는다)
   let old = null;
-  if (o.replace !== false && ['소문', '세력', '적'].includes(e.from)) old = l.find(x => live(x) && x.side === e.side && ['소문', '세력', '적'].includes(x.from) && x.ph === e.ph && !x.group && !x.title);
+  if (o.replace !== false && ['소문', '세력', '적'].includes(e.from)) old = l.find(x => live(x) && x.side === e.side && ['소문', '세력', '적'].includes(x.from) && (x.ph === e.ph || e.side !== 'all') && !x.group && !x.title);
   if (old) { old.gone = P.year; e.fame = Math.max(e.fame, Math.round(old.fame * 0.8)); }
   l.push(e);
   const prev = P.epithet; sync(P);
@@ -306,12 +306,15 @@ EP.tick = function (P) {
   }
   // 진영마다 부르는 이름(한 해에 하나까지)
   if (st >= 2 && (P.age >= 22 || P.realm >= 4) && P.epAddY !== P.year) {
-    const ss = ['정', '사', '마', '민'].filter(s => { const k = stanceOf(P, s); const sd = (P.epSide || {})[s]; return k && sd !== ph + k; });
+    // 진영 이름은 그 진영의 태도가 바뀔 때(우러름→미움 같은)만 새로 붙는다. 나이(젊음→어른)로는 갈지 않는다. 이미 부르는 이름이 셋이면 처음 부르는 진영은 있는 이름을 쓴다
+    // (2026-12-09 143년 로그: 운살→청운살마→운마군→청운귀신→소운마→유운마존→운마존→유운귀신→유운마왕→유운패후→운마왕, 열한 개가 돌고 돌았다)
+    const nLive = l.filter(x => live(x) && !x.title).length;
+    const ss = ['정', '사', '마', '민'].filter(s => { const k = stanceOf(P, s); const sd = String((P.epSide || {})[s] || '').replace(/^(young|old)/, ''); return k && sd !== k && (sd || nLive < 3); });
     if (ss.length && P.R() < 0.4) {
       const s = pk(P, ss), k = stanceOf(P, s);
       const n = gen(P, () => mature(P, artInfo(P), s, k));
       if (n) {
-        (P.epSide = P.epSide || {})[s] = ph + k;
+        (P.epSide = P.epSide || {})[s] = k;
         const K = P.epK || {};
         const why = s === '정' ? (k === 'hate' ? ((K.정 || 0) >= 3 ? `정파 사람을 ${K.정}명이나 베었다` : '정파는 내 이름에서 피 냄새를 맡는다') : '정파가 내 협행을 기억한다')
           : s === '사' ? (k === 'fond' ? '흑도의 사내들이 나를 형님으로 모신다' : (K.사 || 0) >= 1 ? `흑도 사람 ${K.사}명을 벤 뒤로 사파는 내 이름을 입에 올리기를 꺼린다` : '사파는 내 칼을 두려워한다')
@@ -377,8 +380,10 @@ function* defend(P) {
   if (!mine.length) return false;
   const t = pk(P, mine);
   if (P.R() > (t.grand ? 0.3 : 0.22) || P.hurt >= 3) return false;
-  let n = t.rival && t.rival.alive !== false && P.R() < 0.5 ? t.rival : null, back = !!n;
-  if (n) { if (P.R() < 0.35 && n.realm < 7) n.realm++; n.shown = n.realm; }
+  // 진 도전자가 다시 오는 것은 두 번까지, 진 지 열다섯 해 안에만(2026-12-09 143년 로그: 같은 사람이 일흔 해 뒤까지, 바뀐 사람이 번갈아 왔다)
+  const rv = t.rival, rvOk = rv && rv.alive !== false && !rv.captive && (rv.epBack || 0) < 2 && P.year - (t.rivalY || t.since) <= 15 && (rv.age || 30) <= 70;
+  let n = rvOk && P.R() < 0.5 ? rv : null, back = !!n;
+  if (n) { n.epBack = (n.epBack || 0) + 1; if (P.R() < 0.35 && n.realm < 7) n.realm++; n.shown = n.realm; }
   else { const r = Math.max(t.grand ? 4 : 2, P.realm - (P.R() < 0.5 ? 1 : 0)); n = holderNpc(P, r, P.R() < 0.5 ? '후기지수' : '도전자', pk(P, ['정', '중', '사'])); if (n.role === '후기지수') n.age = 20 + Math.floor(P.R() * 10); }
   i.meet(P, n);
   const deadly = n.t === '사' && P.R() < 0.35;
@@ -399,7 +404,7 @@ function* defend(P) {
   if (r && r.win) {
     t.refused = 0; const e = list(P).find(x => x.title === t.key && live(x)); if (e) e.fame += 6;
     i.addFame(P, t.grand ? 3000 : 400); cnt(P, 'defended'); t.defN = (t.defN || 0) + 1; if (t.defN >= 3) i.addAch(P, '칭호를 지키다');
-    if (n.alive !== false) { t.rival = n; t.rivalY = P.year; t.rivalGave = 0; } else if (t.rival === n) t.rival = null;
+    if (n.alive !== false) { if (!back) n.epBack = 0; t.rival = n; t.rivalY = P.year; t.rivalGave = 0; } else if (t.rival === n) t.rival = null;
     i.say(P, n.alive === false ? `「${t.t}」는 그대로 내 것이었다. 다시 그 이름을 걸고 올 사람은 없다.` : back ? `${J(n.name, '이가')} 또 졌다. 칼을 거두며 "다음에는…" 하고 말끝을 흐렸다.` : `${RA(t.t)}는 이름은 그대로 내 것이었다.`, 'ok');
   } else if (r && !r.retreat) { if (P.alive) i.say(P, `${J(n.name, '이가')} ${J(LIFE.QC ? LIFE.QC.foeW(P, n) : '칼', '을를')} 거두며 말했다. ${fillT(pk(P, RIVAL_WIN), t, n, P)}`, 'muted'); lose(P, t, n, '패배'); }
   else lose(P, t, n, '거절');
