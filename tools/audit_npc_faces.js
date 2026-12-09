@@ -17,47 +17,74 @@ for (const f of fs.readdirSync(path.join(root, 'art')).filter(f => /^roster.*\.j
 const stage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
 const STG = ['아이', '소년', '청년', '중년', '노년'];
 // 직책 묶음: 역할 이름이 말하는 사람의 종류와 나이 범위
+// (2026-12-09) 「동무·또래」는 나이를 말하지 않는다(어릴 적 동무는 지금 스물셋일 수 있다). 「사제·사매」는 師弟라 나이와 무관하다.
+//   「총관」은 우두머리가 아니라 간부다. 「두목·우두머리·채주」는 산적이어도 수장 그림이 맞다
 const KIND = [
-  ['수장', /장문|가주|교주|방주|맹주|채주|궁주|곡주|성주|문주|국주|총관|대두목/, [35, 90]],
-  ['장로', /장로|호법|태상|원로/, [45, 95]],
+  // 작은 무리의 우두머리(왈패·감방·밀수꾼·패거리)는 수장 그림을 받지 않아도 된다. 세력의 우두머리만 수장으로 본다
+  ['수장', /장문|가주|교주|방주|맹주|(?<!부)채주|궁주|곡주|성주|문주|국주|(?<![소부])두목|세력 우두머리|관주|촌장/, [30, 95]],
+  ['장로', /장로|태상|원로/, [40, 100]],
   ['관리', /지현|현령|현감|지부|태수|포쾌|포졸|관병|관리|금의위|관원|군관|아전|포두/, [18, 70]],
   ['승려', /스님|승려|노승|비구니|사태|무승|탁발|행각승|파계승|선사|라마|방장/, [12, 95]],
-  ['도사', /도사|도인|진인|도장|도고/, [12, 95]],
-  ['산적', /산적|녹림|수적|수채|해적|도적|왈패|강도|흑도/, [16, 60]],
+  ['도사', /(?<!전)도사|도인|진인|도장|도고/, [12, 95]], // 사교 「전도사」는 도사가 아니다
+  ['산적', /산적|녹림|수적|수채|해적|도적|왈패|강도|흑도/, [15, 65]],
   ['노인', /노인|노파|노승|늙은|할아범|할미|할머니|할아버지/, [55, 100]],
-  ['아이', /아이|또래|소년|소녀|어린|꼬마|동무/, [3, 15]],
-  ['부모', /어머니|아버지|어미|아비|부모/, [30, 90]],
-  ['젊은이', /규수|아가씨|낭자|소저|공자|도련님|사매|사제|견습|새내기|막내/, [12, 30]],
-  ['스승', /사부|스승|훈장|관주|사범/, [30, 95]],
+  ['아이', /아이|소년|소녀|어린|꼬마/, [3, 17]],
+  ['부모', /^(어머니|아버지|어미|아비|부모)$/, [28, 95]],
+  ['젊은이', /규수|아가씨|낭자|소저|공자|도련님|견습|새내기/, [12, 32]],
+  ['스승', /사부|스승|훈장|사범/, [25, 95]],
 ];
 const kindOf = role => (KIND.find(([, re]) => re.test(role || '')) || [null])[0];
-// 그림 묶음: 그림 설명으로 그 그림이 어떤 사람인지 어림한다
-const ART_KIND = [
-  ['수장', /장문|가주|교주|방주|맹주|채주|수장|궁주|곡주|성주|문주|두목/], ['장로', /장로|호법/],
-  ['관리', /관리|포쾌|포졸|관병|금의위|지현|현령|군관|관원|아전|관부/], ['승려', /승려|스님|비구니|소림|아미/], ['도사', /도사|도인|무당|화산|곤륜|청성|종남/],
-  ['산적', /산적|녹림|수적|해적|도적|왈패|흑도/], ['노인', /노인|노파|노년|늙은|할머니|할아버지/], ['아이', /아이|소년|소녀|어린/],
-];
-const artKind = id => { const d = desc[id] || ''; const k = ART_KIND.find(([, re]) => re.test(d)); return k ? k[0] : null; };
+// 그림 묶음: 그림 표(PORTRAIT_META)의 부류·우두머리·원로·나이로 정한다(설명 글자로 어림하면 키 색 문파 그림이 모두 '평민'으로 잡혔다)
+const ART_OK = {
+  수장: m => m.lead || m.elder || m.officer || m.cls === 'village', // 우두머리 그림이 없는 부류는 간부·원로 그림으로 메운다. 촌장 그림(E01)은 village 부류
+  // 정파 문파 장로는 원로 그림이 있으니 일대제자 무복(sect, 원로 표시 없음)은 어긋남이다
+  장로: m => m.elder || m.lead || m.officer || (m.age >= 40 && !['sect', 'civ', 'farm', 'fish', 'inn', 'porter'].includes(m.cls)),
+  관리: m => ['gov', 'court'].includes(m.cls),
+  승려: m => m.cls === 'monk',
+  도사: m => m.cls === 'tao' || m.cls === 'sect',
+  산적: m => ['black', 'shady', 'shadow'].includes(m.cls),
+  노인: m => m.age >= 50,
+  아이: m => m.age < 20,
+};
+const artKindName = m => !m ? null : m.lead ? '수장' : m.elder ? '장로' : ['gov', 'court'].includes(m.cls) ? '관리' : m.cls === 'monk' ? '승려' : m.cls === 'tao' ? '도사'
+  : ['black', 'shady', 'shadow'].includes(m.cls) ? '산적' : m.age >= 55 ? '노인' : m.age < 16 ? '아이' : m.cls;
 const plain = id => String(id || '').split('~')[0];
+const R = name => vm.runInContext(name, ctx);
 const seen = new Map();
 function look(n, P, where) {
   if (!n || typeof n !== 'object' || !(n.role || n.name)) return;
-  const key = (n.name || '') + '|' + (n.role || '') + '|' + (n.age ?? '') + '|' + (n.sex || '');
+  // 이미 본 사람의 조각(이름만, 성별·나이 없음)은 그 사람 그림을 그대로 쓰므로 따로 따지지 않는다(나이를 몰라 어림 나이로 잘못 셌다)
+  const memo = R('FACE_MEMO').get(P);
+  if (n.sex == null && n.age == null && n.name && memo && memo.has(n.name)) return;
+  let id; try { id = R('npcFace')(n, P); } catch (e) { id = 'ERR ' + e.message; }
+  // 그림을 고르는 쪽(npcFace)과 같은 사람을 본다: 이름만 든 조각은 인연록의 온전한 사람으로 채우고, 역할 끝 글자가 말하는 성별·같은 소속을 붙인다
+  const e = R('roleSex')(R('withFid')(R('npcResolve')(n, P), P));
+  const age = R('npcAge')(e, P), sex = e.sex === 'f' ? 'f' : e.sex === 'm' ? 'm' : null;
+  // 이름만 든 조각(성별 없음)과 온전한 사람이 같은 그림이면 한 사람으로 센다
+  const key = (e.name || '') + '|' + (e.role || '') + '|' + age + '|' + plain(id);
   if (seen.has(key)) { seen.get(key).cnt++; return; }
-  let id; try { id = vm.runInContext('npcFace', ctx)(n, P); } catch (e) { id = 'ERR ' + e.message; }
-  const age = vm.runInContext('npcAge', ctx)(n, P), sex = n.sex === 'f' ? 'f' : 'm';
-  const art = plain(id), m = ctx.PORTRAIT_META[art] || ctx.PORTRAIT_META[vm.runInContext('artFile', ctx)(art)] || null;
-  const role = n.role || '', kind = kindOf(role), ak = artKind(art);
+  const art = plain(id), m = ctx.PORTRAIT_META[art] || ctx.PORTRAIT_META[R('artFile')(art)] || null;
+  // 「흑도 방주의 대리인」「장로의 아들」처럼 다른 사람에 딸린 역할은 끝말(대리인·아들)로 본다
+  const role = e.role || '', core = role.includes('의 ') ? role.split('의 ').pop() : role, kind = kindOf(core);
   const issues = [];
   if (!m) issues.push('메타 없음');
   else {
-    if (stage(m.age) !== stage(age) && !/^[NM]\d|^P_/.test(art)) issues.push(`그림나이 ${STG[stage(m.age)]}(${m.age}) ≠ ${STG[stage(age)]}(${age})`);
-    if (m.sex !== sex) issues.push('성별');
+    if (stage(m.age) !== stage(age) && !/^[NM]d|^P_/.test(art)) issues.push(`그림나이 ${STG[stage(m.age)]}(${m.age}) ≠ ${STG[stage(age)]}(${age})`);
+    // 성별을 엔진이 정하지 않은 사람은 그림이 정한다(어긋남 아님)
+    if (sex && m.sex !== sex) issues.push('성별');
   }
+  // 엔진 쪽: 역할 끝 글자와 반대 성별을 엔진이 붙였다(그림은 roleSex가 바로잡는다)
+  if (n.sex && e.sex !== n.sex) issues.push('엔진:성별 ' + n.sex);
   const K = KIND.find(([k]) => k === kind);
-  if (K && n.age != null && (n.age < K[2][0] || n.age > K[2][1])) issues.push(`직책-나이 ${kind} ${n.age}세`);
-  if (kind && ['수장', '장로', '관리', '승려', '도사', '산적', '노인', '아이'].includes(kind) && ak !== kind && !/^[NM]\d|^F_/.test(art)) issues.push(`직책 ${kind} → 그림 ${ak || '평민·기타'}`);
-  seen.set(key, { cnt: 1, name: n.name || '', role, age, given: n.age, sex, fid: n.fid || '', realm: n.realm ?? '', family: !!n.family, id, art, artAge: m && m.age, artDesc: desc[art] || '', issues, where });
+  if (K && e.age != null && (e.age < K[2][0] || e.age > K[2][1])) issues.push(`엔진:직책-나이 ${kind} ${e.age}세`);
+  // 엔진이 준 나이가 직책 이름과 어긋나면(어릴 적 이름이 그대로 남은 인연 등) 그림은 실제 나이를 따르므로 직책 묶음은 따지지 않는다
+  // 그 부류·성별·나이에 맞는 자리 그림이 아예 없으면 '그림 없음'으로 따로 센다(고르는 쪽이 아니라 그림이 모자란 것)
+  // 「어린 제자」라도 열여섯이 넘으면 청년 그림이 맞다
+  if (m && ART_OK[kind] && !(kind === '아이' && age >= 16) && !ART_OK[kind](m) && !/^[NM]d|^F_/.test(art) && !issues.some(x => x.startsWith('엔진:직책-나이'))) {
+    const has = Object.entries(ctx.PORTRAIT_META).some(([k, x]) => x.cls === m.cls && x.sex === m.sex && stage(x.age) === stage(m.age) && ART_OK[kind](x) && !/^F_|^K_sect_ts/.test(k));
+    issues.push(has ? `직책 ${kind} → 그림 ${artKindName(m)}` : `그림 없음: ${kind} ${m.cls} ${m.sex} ${STG[stage(m.age)]}`);
+  }
+  seen.set(key, { cnt: 1, name: e.name || '', role, age, given: e.age, sex, fid: e.fid || '', realm: e.realm ?? '', family: !!e.family, id, art, artAge: m && m.age, artDesc: desc[art] || '', issues, where });
 }
 const LIFE = ctx.LIFE; LIFE.init && LIFE.init();
 for (let i = 0; i < N; i++) {
@@ -85,4 +112,5 @@ for (const [k, xs] of Object.entries(byRole).sort((a, b) => b[1].length - a[1].l
   console.log(`${String(xs.length).padStart(4)}  ${k} | 예: ${ex.sex} ${ex.age}세${ex.fid ? ' ' + ex.fid : ''} → ${ex.art}(${ex.artDesc}, ${ex.artAge}세) | ${ex.issues.join('; ')}`);
 }
 if (ROWS) { console.log('\n[전부]'); for (const x of bad) console.log(JSON.stringify(x)); }
+fs.mkdirSync(path.join(root, '_workspace'), { recursive: true });
 fs.writeFileSync(path.join(root, '_workspace', 'npc_face_audit.json'), JSON.stringify(bad, null, 1));

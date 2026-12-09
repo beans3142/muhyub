@@ -254,3 +254,25 @@ console.log('background checks passed');
   }
   console.log('status/faction/age fit checks passed');
 }
+
+// 직책과 그림이 맞는지(2026-12-09 사용자: 직책 따라 부자연스러운 것 전부 검증, 정파 주변 사람들). tools/audit_npc_faces.js로 찾은 것
+{
+  const M = runRaw('PORTRAIT_META'), once = runRaw('npcFaceOnce'), stg = runRaw('faceStage'), fit = runRaw('fitFace'), cand = runRaw('npcFaceCandidate');
+  const meta = id => M[String(id || '').split('~')[0]] || {}, P = { age: 25, seed: 3, member: { fid: 'kongtong' }, bonds: [], origin: { wealth: 2 } };
+  const see = (role, age, extra = {}, p = P) => once(Object.assign({ name: '직' + role + age, role, sex: 'm', age, realm: 2 }, extra), p);
+  // 우두머리: 늙은 문주·이웃 세력 우두머리는 무인 우두머리 그림, 국주는 국주(노년)·간부(중년) 그림
+  for (const [role, age] of [['늙은 문주', 68], ['운림검관의 문주', 52], ['이웃 세력 우두머리', 60]]) { const m = meta(see(role, age)); assert(m.lead && m.cls === 'mart', `${role} ${age}세는 무인 우두머리 그림: ${see(role, age)}`); }
+  assert(meta(see('국주', 62)).lead, '늙은 국주는 국주 그림(C29_n7)');
+  assert(meta(see('국주', 45)).officer, '중년 국주는 표사가 아니라 간부 그림');
+  // 열다섯 살 주인공이 본 무관 관주(나이 없는 조각)는 어른이다
+  assert(stg(meta(see('무관 관주', undefined, { sex: undefined }, Object.assign({}, P, { age: 15, member: null }))).age) >= 3, '무관 관주는 소년 그림이 아니다');
+  // 포졸은 관부 차림
+  for (const role of ['포졸', '관문을 지키는 포졸']) assert.equal(meta(see(role, 40, { realm: 0 })).cls, 'gov', `${role}는 관부 차림`);
+  // 서당 동문은 마을 글방 동무다. 내 문파 무복이 아니다
+  assert.notEqual(meta(see('서당 동문', 21, { realm: 0 })).cls, 'sect', '서당 동문은 문파 무복이 아니다');
+  // 장로가 둘이면 둘째 장로도 원로·간부 그림(일대제자 무복으로 내리지 않는다)
+  { const n = { name: '을장로', role: '폐관 중인 장로', sex: 'm', age: 50, realm: 3, fid: 'kongtong' }, c = cand(n, P), first = fit(n, P, c);
+    ctx.__avoid = new Set([String(first).split('~')[0]]); vm.runInContext('FIT_AVOID = __avoid', ctx);
+    try { const m = meta(fit(Object.assign({}, n, { name: '병장로' }), P, c)); assert(m.elder || m.officer || m.lead, '둘째 장로가 졸개 무복: ' + JSON.stringify(m)); } finally { vm.runInContext('FIT_AVOID = null', ctx); } }
+  console.log('role/seat fit checks passed');
+}

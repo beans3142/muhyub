@@ -19,7 +19,9 @@ const BEAUTY_NPC = { G01: ['geo'], G02: ['geo'], G03: ['civ', 2], G04: ['merchan
   G23: ['artist'], G24: ['artist'], G25: ['artist'], G26: ['artist', null, true], G27: ['artist', null, false, true] };
 // 따로 정한 그림: 거지 아이는 개방 무인이 아니라 가난한 평민 아이(ui/core.js에서 그냥 거지는 평민 부류)
 // E07·E08(마을 노인·노파)은 수수한 평민 옷이다. 형편 표시가 없어 부잣집 부모·부호에게도 감점 없이 나왔다(2026-12-09)
-const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 }, E07: { cls: 'civ', wb: 1 }, E08: { cls: 'civ', wb: 1 } };
+const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 }, E07: { cls: 'civ', wb: 1 }, E08: { cls: 'civ', wb: 1 },
+  // 「늙은 국주」 그림인데 우두머리 표시가 없어 국주가 표사 그림(B31)으로 나왔다(2026-12-09)
+  C29_n7: { cls: 'escort', lead: true } };
 // 그림에 보이는 나이가 프롬프트 나이와 크게 다른 그림(2026-12-08 얼굴판 전수 검사). 프롬프트 나이를 쓰면 마흔 무인에게 열여섯 얼굴이,
 // 스물 관리에게 쉰 살 자리가 돌아간다. 그림에 보이는 나이로 고친다
 const AGE_FIX = { B32_2: 18, B32_3: 22, C02f: 38, C20: 28, B26: 28, C28: 14, C18: 48, C21: 48 };

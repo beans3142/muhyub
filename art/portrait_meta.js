@@ -3098,6 +3098,7 @@ window.PORTRAIT_META = {
   "age": 60,
   "sex": "m",
   "cls": "escort",
+  "lead": true,
   "mood": "calm"
  },
  "B31_n3": {
