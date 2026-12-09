@@ -2967,6 +2967,165 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "C04f_n1": {
+  "age": 42,
+  "sex": "f",
+  "cls": "clan",
+  "mood": "calm"
+ },
+ "C04f_n2": {
+  "age": 46,
+  "sex": "f",
+  "cls": "clan",
+  "mood": "warm"
+ },
+ "C04f_n3": {
+  "age": 38,
+  "sex": "f",
+  "cls": "clan"
+ },
+ "C25f_n1": {
+  "age": 62,
+  "sex": "f",
+  "cls": "foreign"
+ },
+ "C25f_n2": {
+  "age": 44,
+  "sex": "f",
+  "cls": "foreign"
+ },
+ "C26m_n4": {
+  "age": 46,
+  "sex": "m",
+  "cls": "foreign"
+ },
+ "C22_n2": {
+  "age": 66,
+  "sex": "f",
+  "pal": "monk",
+  "cls": "monk",
+  "mood": "warm"
+ },
+ "C11f_n1": {
+  "age": 62,
+  "sex": "f",
+  "cls": "demon",
+  "elder": true,
+  "mood": "cold"
+ },
+ "C17m_n1": {
+  "age": 62,
+  "sex": "m",
+  "cls": "shadow"
+ },
+ "C17m_n2": {
+  "age": 45,
+  "sex": "m",
+  "cls": "shadow"
+ },
+ "C16f_n1": {
+  "age": 42,
+  "sex": "f",
+  "cls": "shadow"
+ },
+ "B27_n4": {
+  "age": 62,
+  "sex": "f",
+  "cls": "med",
+  "mood": "warm"
+ },
+ "B27_n5": {
+  "age": 66,
+  "sex": "m",
+  "cls": "med"
+ },
+ "C19f_n1": {
+  "age": 60,
+  "sex": "f",
+  "cls": "gov",
+  "mood": "cold"
+ },
+ "E05_n3": {
+  "age": 46,
+  "sex": "f",
+  "cls": "shady",
+  "elder": true,
+  "mood": "sly"
+ },
+ "D12_n4": {
+  "age": 64,
+  "sex": "f",
+  "cls": "shady",
+  "mood": "warm"
+ },
+ "C28_n5": {
+  "age": 24,
+  "sex": "f",
+  "cls": "escort",
+  "mood": "proud"
+ },
+ "B24_n3": {
+  "age": 62,
+  "sex": "m",
+  "cls": "gov"
+ },
+ "E06_n2": {
+  "age": 48,
+  "sex": "m",
+  "cls": "gov"
+ },
+ "B11_n3": {
+  "age": 66,
+  "sex": "m",
+  "cls": "merchant",
+  "mood": "sly"
+ },
+ "B31_n2": {
+  "age": 24,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "C23_n1": {
+  "age": 64,
+  "sex": "m",
+  "pal": "monk",
+  "cls": "monk",
+  "mood": "cold"
+ },
+ "C14m_n1": {
+  "age": 45,
+  "sex": "m",
+  "cls": "black"
+ },
+ "A13_n1": {
+  "age": 23,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "mood": "warm"
+ },
+ "A15_n1": {
+  "age": 24,
+  "sex": "m",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "warm"
+ },
+ "A25_n2": {
+  "age": 70,
+  "sex": "m",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0
+ },
+ "A23_n1": {
+  "age": 44,
+  "sex": "f",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm"
+ },
  "C28_n2": {
   "age": 22,
   "sex": "m",
