@@ -103,7 +103,7 @@ function clash(P, n) {
   else if (me === '마' && s === '정') { lv = 2; why.push('정파의 사람이다'); }
   else if ((me === '정' && s === '사') || (me === '사' && s === '정')) { lv = Math.max(lv, 1); why.push(s === '사' ? '사파에 몸담았던 사람이다' : '정파 물이 든 사람이다'); }
   if ((n.rels || []).some(r => r === '원수' || r === '원한')) { lv = 2; why.push('나와 원한이 있는 사람이다'); }
-  if (n.fid != null && (P.rep[n.fid] || 0) <= -30) { lv = Math.max(lv, 1); why.push(`${I().facDef(n.fid).n}과의 묵은 원한이 걸린다`); }
+  if (n.fid != null && (P.rep[n.fid] || 0) <= -30) { lv = Math.max(lv, 1); why.push(`${I().J(I().facDef(n.fid).n, '과와')}의 묵은 원한이 걸린다`); }
   const foeOf = (P.force.posts || []).map(x => P.bonds.find(b => b.id === x.id)).find(b => alive(b) && b.fid != null && n.fid != null && b.fid !== n.fid && I().facDef(b.fid) && I().facDef(n.fid) && ((I().facDef(b.fid).t === '정' && I().facDef(n.fid).t === '마') || (I().facDef(b.fid).t === '마' && I().facDef(n.fid).t === '정')));
   if (foeOf) { lv = 2; why.push(`${foeOf.name}의 옛 사문과 칼을 섞던 쪽이다`); }
   if (me === '정' && n.bag === 'hunted') { lv = Math.max(lv, 1); why.push('쫓기는 몸이다'); }

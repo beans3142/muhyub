@@ -207,6 +207,8 @@ function endRage(P, m, how) {
 const KIN = ['배우자', '정인', '자식', '아들', '딸', '형제자매', '제자', '수하', '벗', '사형', '사제', '사저', '사매', '동료', '의형제'];
 function* rampage(P, m) {
   const i = I(), J = i.J;
+  // 문을 걸어 잠근 석실 안에서는 객잔도 행상도 없다(2026-12-09 사용자: 폐관 중에 객잔을 피바다로 만들었다)
+  if (P.closed && !P.captivity && !P.jail) { if (!(m.sealRageY === P.year)) { m.sealRageY = P.year; i.say(P, pk(P, ['석실 벽에 손톱자국이 늘었다. 문을 걸어 둔 것이 다행이었다.', '붉은 안개가 덮친 밤, 석실 문빗장이 휘었다. 문은 끝내 열리지 않았다.']), 'muted', P.month); } return; }
   const near = P.bonds.filter(b => b.alive && !b.captive && !b.gone && b.rels.some(r => KIN.includes(r)));
   if (near.length && P.R() < 0.35) {
     const b = pk(P, near); b.bond = (b.bond || 0) - 40;
@@ -342,8 +344,8 @@ MAD.force = function (P, q) {
   if (!(m.rage > 0) && !(m.lv >= 2 && P.R() < 0.15)) return null;
   const lab = o => String(Array.isArray(o) ? o[0] : (o && o.t) || o || '');
   const vi = q.options.map((o, k) => VIOLENT.test(lab(o)) ? k : -1).filter(k => k >= 0);
-  if (!vi.length && !(m.rage > 0)) return null;
-  const idx = vi.length ? pk(P, vi) : Math.floor(P.R() * q.options.length);
+  if (!vi.length) return null; // 2026-12-09: 장터·가게·할 일 고르기까지 「이지를 잃은 몸이 먼저 움직였다」가 붙었다. 칼을 뽑는 길이 있을 때만 손이 먼저 나간다
+  const idx = pk(P, vi);
   m.forced = (m.forced || 0) + 1;
   return { idx, line: m.rage > 0 ? '이지를 잃은 몸이 먼저 움직였다.' : '생각하기도 전에 손이 먼저 나갔다.', hint: m.rage > 0 ? '광마: 고를 수 없다' : '광증: 손이 먼저 나간다' };
 };
@@ -387,21 +389,25 @@ MAD.year = function* (P) {
     P.month = 1;
     if (!P.alive) return;
     m.rage -= 12;
-    if (m.rage <= 0 && !f.madForever) {
+    if (m.rage <= 0 && f.madForever) endRage(P, m, pk(P, ['붉은 안개가 걷혔다. 이번에도 지나온 길에 사람이 쓰러져 있었다.', '정신이 돌아왔다. 다음에 언제 덮칠지는 나도 모른다.']));
+    else if (m.rage <= 0) {
       const r = i.check(P, '정신력', 50 + m.rages * 5);
       if (r.ok) endRage(P, m);
       else if (m.rages >= 3 || (m.ext || 0) >= 2) {
         const u = P.R();
         if (u < 0.3) { i.die(P, '광기에 스스로를 태워 기혈이 터져 숨이 끊어졌다', 'qi'); P.flags.gwangma = 1; return; }
         if (u < 0.6 && i.crippleByQi(P, '광기')) { endRage(P, m, '단전이 깨지자 날뛰던 기운도 함께 흩어졌다. 텅 빈 몸으로 정신이 돌아왔다.'); return; }
-        f.madForever = P.year; f.gwangma = 1; m.rage = 999; i.say(P, '이번에는 돌아오지 못했다. 나는 이제 사람이 아니라 강호를 떠도는 재앙이다.', 'big'); P.events.push(`${P.age}세에 광마가 되어 돌아오지 못했다`);
+        // 2026-12-09(143세 생 QA): 열아홉에 「돌아오지 못한」 뒤 백이십 년 동안 모든 물음이 「이지를 잃은 몸」이었다. 광마의 이름은 남고, 붉은 안개는 몇 해 걸러 다시 덮친다
+        f.madForever = P.year; f.gwangma = 1; m.rage = 12 + Math.floor(P.R() * 13); i.say(P, '이번에는 끝내 온전히 돌아오지 못했다. 안개가 걷혀도 언제 다시 덮칠지 모른다. 강호는 나를 광마라 부른다.', 'big'); P.events.push(`${P.age}세에 광마가 되어 온전히 돌아오지 못했다`);
       } else { m.ext = (m.ext || 0) + 1; m.rage = 6 + Math.floor(P.R() * 7); }
     }
-    if (f.madForever && P.R() < 0.6) { const fs = i.nearFactions(P, f => f.t === '정', 500), fc = fs.length ? pk(P, fs) : null; const n = i.makeNpc(P, fc ? `${fc.n}의 토벌대` : '광마를 쫓는 고수', [0, 2]); if (fc) { n.org = fc.n; n.fid = fc.id; n.t = '정'; } yield* i.fightAsk(P, n, '광마 토벌', { forced: true, lethal: true, why: '광마' }); if (!P.alive) return; }
+    if (f.madForever && m.rage > 0 && !P.closed && P.R() < 0.4) { const fs = i.nearFactions(P, f => f.t === '정', 500), fc = fs.length ? pk(P, fs) : null; const n = i.makeNpc(P, fc ? `${fc.n}의 토벌대` : '광마를 쫓는 고수', [0, 2]); if (fc) { n.org = fc.n; n.fid = fc.id; n.t = '정'; } yield* i.fightAsk(P, n, '광마 토벌', { forced: true, lethal: true, why: '광마' }); if (!P.alive) return; }
     return;
   }
+  // 광마의 재발: 몇 해 걸러 붉은 안개가 다시 덮친다. 문을 건 해·늘그막에는 드물다
+  if (f.madForever && !(m.rage > 0) && !f.talma && P.R() < (P.closed ? 0.04 : P.age >= 80 ? 0.08 : 0.18)) { m.rage = 6 + Math.floor(P.R() * 13); m.lv = 3; setTrait(P, '광증', false, false); setTrait(P, '이지 상실', true, '오래 잠잠하던 붉은 안개가 다시 눈앞을 덮었다.'); return; }
   // 광증의 발작
-  if (m.lv >= 2 && P.R() < 0.35 + (f.ipma ? 0.15 : 0)) { P.month = 2 + Math.floor(P.R() * 10); yield* fit(P, m); P.month = 1; if (!P.alive) return; }
+  if (m.lv >= 2 && !P.closed && P.R() < 0.35 + (f.ipma ? 0.15 : 0)) { P.month = 2 + Math.floor(P.R() * 10); yield* fit(P, m); P.month = 1; if (!P.alive) return; }
   // 곁에 있는 사람이 붙잡아 준다(묻지 않고)
   if (m.lv >= 1) { const hp = P.bonds.find(b => b.alive && !b.gone && (b.bond || 0) >= 60 && b.rels.some(r => ['스승', '정인', '배우자'].includes(r))); if (hp && P.R() < 0.2) { m.pts = Math.max(0, m.pts - 8); if (!(f.madHelpY > P.year - 4)) { f.madHelpY = P.year; i.say(P, `${J2(hp.name)} 요즘 내 눈빛이 이상하다며 곁을 떠나지 않았다. 그 사람 앞에서는 손이 덜 떨린다.`, 'bond'); } } }
   // 되돌아오는 길을 묻는다

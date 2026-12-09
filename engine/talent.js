@@ -164,7 +164,7 @@ T.year = function (P, cnt) {
       const gi = Math.min(5, gIdx(m.def.g) + 1, Math.max(0, P.realm - 2));
       if (gi > gIdx(m.def.g) || P.R() < 0.4) {
         P.flags.ideaArtY = P.year;
-        const nm = pk(P, SYL) + pk(P, SYL) + (m.def.k === '검' ? '검법' : m.def.k === '도' ? '도법' : m.def.k === '심법' ? '신공' : m.def.k + '법');
+        const nm = pk(P, SYL) + pk(P, SYL) + (m.def.k === '검' ? '검법' : m.def.k === '도' ? '도법' : m.def.k === '심법' ? '신공' : (/법$/.test(m.def.k) ? m.def.k : m.def.k + '법'));
         const def = Object.assign({}, m.def, { n: nm, g: GRADES[gi], f: 'own', o: 'own', nx: null, uq: null, tech: [1, 1.5, 2.2, 4, 8, 15][gi] });
         learn(P, def, '머릿속에 떠오른 대로 지어 익히기 시작했다');
         P.created = (P.created || []).concat(nm); addAch(P, '무공 창안'); addFame(P, 1000 * (gi + 1));

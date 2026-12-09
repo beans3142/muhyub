@@ -1099,6 +1099,7 @@ D.traitStages = function (P, sch) {
   const snap = P.ckSnap || {}, deep = [];
   for (const t of P.traits.slice()) {
     if (!t.fx || !Object.keys(t.fx).some(k => FX_KEYS_ST.has(k))) continue;
+    if (['살심', '광증', '이지 상실'].includes(t.n)) continue; // 광기의 단계는 engine/madness.js가 정한다(2026-12-09: 이 표가 「이지 상실」을 지워도 날뛰는 달은 이어졌다)
     const r = P.tst[t.n] || (P.tst[t.n] = { lv: 1, xp: 0 });
     if (t.good === 0) {
       const xp = traitXp(P, t, sch, snap) + (P.age >= 16 ? 0.5 : 0);

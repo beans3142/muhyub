@@ -587,7 +587,7 @@ H.prefight = function (P, n, opts) {
   if (P.age < 12) return false;
   const { say, J } = I(), w = H.worldly(P), eye = H.eye(P);
   const named = n.epithet || n.legend || (n.fame || 0) >= 1000 || n.title;
-  const pHeard = Math.max(0, Math.min(0.85, (w - 10) / 50 + (named ? 0.25 : 0) + (n.org ? 0.1 : 0)));
+  const pHeard = !named && !n.org ? 0 : Math.max(0, Math.min(0.85, (w - 10) / 50 + (named ? 0.25 : 0) + (n.org ? 0.1 : 0))); // 이름 없는 칼잡이의 무공을 소문으로 미리 알 수는 없다(2026-12-09 143세 생 QA: 싸움마다 「객잔에서 들은 소문」)
   const pSeen = Math.max(0, Math.min(0.7, (eye - 80) / 60));
   const heard = P.R() < pHeard, seen = !heard && P.R() < pSeen;
   if (!heard && !seen) return false;
@@ -595,7 +595,7 @@ H.prefight = function (P, n, opts) {
   if (opts && opts.quiet) return true;
   const STY = LIFE.STYLE_N || {}, ns = n.sty ? STY[n.sty] : null;
   if (heard) {
-    const src = pick(P, ['떠돌며 주워들은 이야기가 있었다.', '전에 객잔에서 들은 소문이 떠올랐다.', '아는 표사에게서 들은 적이 있다.', '강호를 다니다 보면 이름이 귀에 들어온다.']);
+    const src = pick(P, P.age < 20 ? ['어른들 사이에 도는 말을 들은 적이 있다.', '함께 지내는 이들에게서 들은 말이 있었다.'] : (P.force || P.realm >= 5) ? ['아랫사람들이 미리 알아 온 것이 있었다.', '전에 들어 둔 이름이었다.'] : ['떠돌며 주워들은 이야기가 있었다.', '전에 객잔에서 들은 소문이 떠올랐다.', '아는 표사에게서 들은 적이 있다.', '강호를 다니다 보면 이름이 귀에 들어온다.']);
     const vice = n.sok && n.sok.k === '색탐' ? ' 색을 밝힌다는 말도 있다.' : n.sok && n.sok.k === '노름' ? ' 노름빚이 많다고 한다.' : '';
     const bits = [ns ? `${ns} 무공을 쓴다` : '', n.temper ? `성미는 ${n.temper.replace(/다$/, '다고 한다')}` : ''].filter(Boolean);
     if (!bits.length && !vice) bits.push(n.org ? `${n.org} 사람이라 한다` : '만만한 사람은 아니라 한다');

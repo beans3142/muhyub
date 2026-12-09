@@ -76,6 +76,13 @@ PR.year = function* (P) {
   if (H.h < 2) { f.huntChain = Math.max(0, (f.huntChain || 0) - 1); return; }
   const p = Math.min(0.6, 0.05 * H.h + 0.03 * H.inf * H.inf + 0.1 * (f.huntChain || 0)); // 악명은 가파르게: 천하에 퍼지면 거의 해마다
   if (P.R() >= p) { f.huntChain = Math.max(0, (f.huntChain || 0) - 1); return; }
+  // 2026-12-09 사용자: 폐관 중인데 자꾸 뭐가 뜬다. 문을 건 몸에게 칼은 닿지 않는다. 문하·수하가 산문 앞에서 돌려보내거나,
+  // 홀몸이면 숨은 석실을 찾지 못하고 돌아간다. 노림은 줄지 않고 문을 연 뒤로 미뤄진다(한 해에 한 줄, 나중에 들은 말로)
+  if (P.closed && !P.captivity && !P.jail) {
+    const guard = !!P.force || !!P.member || i.relPeople(P, ['제자', '수하']).some(b => b.alive && !b.gone);
+    if (f.sealHuntSeal !== (P.flags.planUntil || P.year)) { f.sealHuntSeal = P.flags.planUntil || P.year; /* 한 번 문을 건 동안 한 줄 */ i.say(P, guard ? pk(P, ['문을 걸어 둔 사이 산문 앞까지 칼을 든 자들이 왔다가 돌아갔다고, 나중에 문하가 전했다.', '석실 밖의 일은 문 아래로 들어온 쪽지 한 장으로 알았다. 내 목을 노린 자들이 산문 앞에서 막혀 돌아갔다고 한다.']) : pk(P, ['석실 어귀 눈밭에 낯선 발자국이 찍혀 있었다. 누군가 이 근처까지 나를 찾아왔다가 길을 못 찾고 돌아간 모양이다.', '폐관하던 곳 아래 마을에 내 얼굴을 그린 방이 붙어 있었다고 나중에 들었다.']), 'muted', P.month); }
+    return;
+  }
   f.huntChain = Math.min(3, (f.huntChain || 0) + 1);
   for (let wave = 0; wave < 2 && P.alive; wave++) {
     yield* hunt(P, H, wave);
@@ -94,7 +101,7 @@ function* hunt(P, H, wave) {
   let t = P.R() * kinds.reduce((a, k) => a + k[1], 0), kind = kinds[0][0];
   for (const k of kinds) if ((t -= k[1]) <= 0) { kind = k[0]; break; }
   let n, who, lead;
-  if (kind === 'foe') { n = pk(P, H.foes); who = n.name; lead = `${J(n.name, '이가')} 직접 찾아왔다. 이번에는 끝을 보겠다는 눈이었다.`; }
+  if (kind === 'foe') { n = pk(P, H.foes); who = n.name; lead = n.cameY ? `${J(n.name, '이가')} 또 찾아왔다. 이번에는 끝을 보겠다는 눈이었다.` : `${J(n.name, '이가')} 칼을 들고 찾아왔다. 묵은 일을 따지러 왔다고 했다.`; n.cameY = P.year; }
   else if (kind === 'foeHire') { const f0 = pk(P, H.foes); n = i.makeNpc(P, '살수', [0, 1]); who = `${f0.name}의 손`; lead = `${f0.name}${J(f0.name, '이가').slice(-1)} 돈으로 칼을 샀다는 말이 돌던 참이었다.`; }
   else if (kind === 'fac') { const f = pk(P, H.facs); n = i.makeNpc(P, `${f.n}의 추살대`, [0, 1]); n.org = f.n; n.fid = f.id; who = f.n; lead = `${J(f.n, '이가')} 끝내 사람을 풀었다.`; }
   else { const amt = bountyOf(P); n = i.makeNpc(P, '현상금 사냥꾼', [-1, 1], { band: hunterBand(amt) }); who = '현상금 사냥꾼'; lead = `내 목에 걸린 현상금이 ${i.money(amt)}이라는 방이 붙었다.`; }
@@ -103,11 +110,14 @@ function* hunt(P, H, wave) {
   // 독은 사람을 사서 넣는다: 원수가 산 손·세력은 칼 대신 독을 쓰기도 한다
   const usePoison = kind !== 'foe' && kind !== 'bounty' && P.R() < 0.35;
   if (wave > 0) i.say(P, '한 무리를 물리친 지 달포도 되지 않아 또 사람이 왔다.', 'ng', P.month);
+  // 같은 방(현상금 액수)을 한 해에 두 번, 해마다 같은 글로 알리지 않는다(2026-12-09 143세 생: 「2,070냥이라는 방」 일곱 번)
+  if (kind === 'bounty' && P.flags.bountySaid === P.flags.bounty && P.flags.bountySaidY > P.year - 5) lead = pk(P, ['현상금을 노린 칼잡이가 또 찾아왔다.', '방에 걸린 현상금을 보고 온 자가 또 있었다.', '객잔 문을 열자 칼 찬 사내가 먼저 일어섰다. 현상금 방에 그려진 얼굴을 확인하는 눈이었다.']);
+  else if (kind === 'bounty') { P.flags.bountySaid = P.flags.bounty; P.flags.bountySaidY = P.year; }
   i.say(P, lead, 'ng', P.month);
   if (usePoison) { yield* poison(P, who, '노림'); return; }
   // 칼: 피할 수 없다. 달아나려면 싸움 안에서 틈을 봐야 한다
   const r = yield* i.fightAsk(P, n, kind === 'bounty' ? '현상금 사냥꾼' : kind === 'fac' ? '추살대' : '찾아온 칼', { forced: true, lethal: true }); /* 까닭은 위의 lead 줄이 이미 말했다. '싸울 까닭은 노림이다'를 붙이지 않는다(2026-12-09 QA: 한 생에 10~16번) */
   if (!P.alive) return;
-  if (r && r.win) { i.addFame(P, 60 * (H.inf + 1), H.inf >= 2 ? 'infamy' : 'fame'); i.say(P, pk(P, ['쓰러진 자의 품에서 내 얼굴을 그린 종이가 나왔다.', '살아남았다. 그러나 이것으로 끝이 아니라는 것을 안다.', '다음은 누가 올지 모른다. 잠을 깊이 자지 못하게 되었다.']), 'muted', P.month); }
+  if (r && r.win) { i.addFame(P, 60 * (H.inf + 1), H.inf >= 2 ? 'infamy' : 'fame'); if (!(P.flags.huntAfterY > P.year - 4)) { P.flags.huntAfterY = P.year; i.say(P, pk(P, ['쓰러진 자의 품에서 내 얼굴을 그린 종이가 나왔다.', '살아남았다. 그러나 이것으로 끝이 아니라는 것을 안다.', '다음은 누가 올지 모른다. 잠을 깊이 자지 못하게 되었다.']), 'muted', P.month); } }
 }
 })();

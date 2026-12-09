@@ -75,7 +75,7 @@ AG.giveWk = function (P, a, why, who) {
   const b = blocked(a); if (!b) return false;
   const n = need(P, a, b); if ((a.wk || 0) >= n.wk) return false;
   a.wk = (a.wk || 0) + 1;
-  I().say(P, `${(WK_LINE[why] || WK_LINE.반복)(a.def.n, who || '스승')} (무공의 깨달음 ${a.wk}/${n.wk})`, 'big');
+  I().say(P, `${(WK_LINE[why] || WK_LINE.반복)(a.def.n, who || '스승')}${a.wk >= n.wk ? '' : ' 벽을 넘으려면 이런 깨달음이 한 번 더 와야 한다.'}`, 'big'); // 기록에는 숫자를 적지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지). 숫자는 무공 창의 벽 칸에만
   return true;
 };
 
@@ -107,7 +107,7 @@ AG.year = function (P, cnt, focus) {
       a.gNote = null;
     } else if (a.gNote !== key && (main || foc)) {
       a.gNote = key;
-      const lack = st2.rows.filter(r => !r[2]).map(r => `${r[0]} ${r[1]}`).join(', ');
+      const lack = st2.rows.filter(r => !r[2]).map(r => r[0] === '숙련' ? '손이 덜 익었다' : r[0] === '내공' ? '내공이 모자란다' : r[0] === '신체' ? '몸이 받쳐 주지 못한다' : '깨달음이 오지 않았다').join(', ');
       i.say(P, `「${a.def.n}」${jo(a.def.n, '이', '가').slice(-1)} ${i.sungTxt(a)}에서 멈췄다. 손에는 다 익었는데 그 너머가 보이지 않는다 — ${WALL_N(b)}. (${lack})`, 'muted');
     }
   }

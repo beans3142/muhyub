@@ -266,7 +266,7 @@ BD.year = function (P, cnt, focus) {
   if (big && P.age >= 12) {
     P.bdLastTop = top[0][0]; P.bdLastY = P.year;
     const why = Object.entries(top[0][1].why).sort((a, b) => b[1] - a[1])[0];
-    i.say(P, `한 해 동안 몸에 붙은 것 — ${top.map(([k, e]) => `${k} +${e.d < 3 ? e.d.toFixed(1) : Math.round(e.d)}`).join(', ')}${why ? ` (${why[0]})` : ''}`, 'muted');
+    const ks = top.slice(0, 3).map(([k]) => k); i.say(P, `${why ? `${/수련$/.test(why[0]) ? why[0] + '에 매달린' : i.J(why[0], '으로') + ' 보낸'} 한 해, ` : '한 해 동안 '}${ks.slice(0, -1).map(k => k + ', ').join('')}${i.J(ks[ks.length - 1], '이가')} ${top[0][1].d >= 2.5 ? '눈에 띄게' : '조금'} 붙었다.`, 'muted'); // 숫자(+1.6)는 보이지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지)
   }
   P._bdC = null;
 };

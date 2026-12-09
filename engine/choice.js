@@ -345,8 +345,24 @@ function tidyText(t) {
   // 「한 해 전 「X」, 그 뒤의 일이다. 6세 때 「X」 일로 얽혔던 Y이다.」: 같은 지난 일을 두 번 꺼내지 않는다
   t = t.replace(/(「([^」]{1,20})」[^."]{0,30}\.) \d+세 때 「\2」 일로 얽혔던 [^."]{1,30}\. /g, '$1 ');
   if (t.indexOf('"') >= 0 && t.length < 4000) t = dedupQuotes(t);
+  t = fixJosa(t);
   return t;
 }
+// 이름 뒤 괄호·낫표가 조사를 가리던 일(2026-12-09 143세 생 QA: 「천마합격」로, 비고(비급 관리)이, 갈화이(초절정)이, 하위 세력가, 합병를)
+const hasBat = ch => { const c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
+const isRieul = ch => { const c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 === 8; };
+const PAIR = { 이: ['이', '가'], 가: ['이', '가'], 을: ['을', '를'], 를: ['을', '를'], 은: ['은', '는'], 는: ['은', '는'], 과: ['과', '와'], 와: ['과', '와'] };
+function fixJosa(t) {
+  if (typeof t !== 'string') return t;
+  return t
+    // 이름(꼬리표) + 조사: 조사는 괄호 앞 글자를 따른다
+    .replace(/([가-힣])(\([^()]{1,12}\))(이|가|을|를|은|는|과|와)(?=[ ,.])/g, (m, ch, par, j) => ch + par + PAIR[j][hasBat(ch) ? 0 : 1])
+    // 「이름」 + 조사
+    .replace(/([가-힣])」(이|가|을|를|은|는|과|와)(?=[ ,.])/g, (m, ch, j) => ch + '」' + PAIR[j][hasBat(ch) ? 0 : 1])
+    .replace(/([가-힣])」(으로|로)(?=[ ,.])/g, (m, ch) => ch + '」' + (hasBat(ch) && !isRieul(ch) ? '으로' : '로'))
+    .replace(/세력가 되었다/g, '세력이 되었다').replace(/합병를/g, '합병을');
+}
+CHX.fixJosa = fixJosa;
 CHX.tidyText = tidyText;
 
 
@@ -496,7 +512,7 @@ LIFE.run = function* (P) {
     // 익숙한 일: 묻지 않고 하던 대로(자동 진행은 원래도 묻지 않으니 손대지 않는다)
     const hi = !P.auto && q.options.length > 1 ? habitTry(P, q) : null;
     if (hi != null) {
-      const i = LIFE._in; if (i && i.say) i.say(P, `【${plain(q.ask)}】 익숙한 일이다. 늘 하던 대로 「${keyOf(lab(q.options[hi]))}」.`, 'muted', P.month);
+      const i = LIFE._in; if (i && i.say) i.say(P, `익숙한 일이라 따로 따져 보지 않았다. 늘 하던 대로 「${keyOf(lab(q.options[hi]))}」.`, 'muted', P.month); // 【물음 제목】 꼬리표는 기록에 남기지 않는다(2026-12-09 143세 생 QA)
       P._habitAuto = (P._habitAuto || 0) + 1; r = g.next(hi); continue;
     }
     P._chxBoost = null; // 앞 일의 덤은 다음 물음까지
