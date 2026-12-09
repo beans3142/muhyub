@@ -42,6 +42,10 @@ function* ask(P, title, text, n, opts) {
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
   yield* l[ch].go(P, n);
 }
+// 처지(2026-12-09 사용자 불만: 천하제일인·명문 직계에게 집안이 한참 아래 사람을 짝으로 들이민다). engine/romance.js LOVE.stand·fitMate·pow
+const LV = () => LIFE.LOVE;
+const hiHouse = P => { const L = LV(); return L && L.high(P) ? L.house(P) : null; };
+const powOf = P => (LV() ? LV().pow(P) : { top: false, high: false });
 function npc(P, role, sex, o = {}) { const n = I().makeNpc(P, role, o.band || [-2, 0], Object.assign({ sex, martial: false }, o)); n.sex = sex; if (o.age != null) n.age = o.age; n.role = role; if (!(n.realm >= 0)) n.realm = 0; return n; } // 경지 띠가 내 아래로 잡히면 -1이 나와 카드에 undefined가 뜬다
 function* marry(P, n, how) {
   const i = I();
@@ -126,8 +130,12 @@ function* uxAsk(P) {
 function* inMateAsk(P) {
   const h = st(P), i = I(), fa = father(P), lv = lovers(P).find(b => b.sex === 'm');
   h.uxAsked = P.year;
-  const cand = npc(P, pk(P, ['가난한 서생', '떠돌이 무인', '이웃 고을 소작인의 셋째 아들']), 'm', { age: P.age + 1 + Math.floor(P.R() * 5), band: [-1, 0] });
-  const text = `집에 아들이 없다. ${J(kin(P, fa), '이가')} 대를 이을 데릴사위를 들이겠다며 ${cand.role} ${J(cand.name, '을를')} 집에 들였다. 성실하다는 말은 들었다.${lv ? ` 그런데 내 마음에는 ${J(lv.name, '이가')} 있다.` : ''}`;
+  const hf = hiHouse(P), pw = powOf(P), fit = hf && LV().fitMate(P);
+  if (fit && /공자|소가주/.test(fit.role)) fit.role = `${fit.org}의 셋째 공자`;
+  const cand = fit || npc(P, pk(P, ['가난한 서생', '떠돌이 무인', '이웃 고을 소작인의 셋째 아들']), 'm', { age: P.age + 1 + Math.floor(P.R() * 5), band: [-1, 0] });
+  const text = fit
+    ? `${hf.n}에 대를 이을 아들이 없다. ${J(kin(P, fa), '이가')} 사위를 들여 대를 잇겠다며 ${fit.org}에 사람을 보냈고, 그쪽에서 ${J(fit.name, '을를')} 내주겠다는 답이 왔다. ${LV().mateLine(fit)}. ${fit.matchWhy}. 아들을 남의 집에 들이는 일이니 두 집안의 약조나 다름없다.${lv ? ` 그런데 내 마음에는 ${J(lv.name, '이가')} 있다.` : ''}`
+    : `집에 아들이 없다. ${J(kin(P, fa), '이가')} 대를 이을 데릴사위를 들이겠다며 ${cand.role} ${J(cand.name, '을를')} 집에 들였다. 성실하다는 말은 들었다.${lv ? ` 그런데 내 마음에는 ${J(lv.name, '이가')} 있다.` : ''}`;
   yield* ask(P, '집에 들일 사위', text, cand, [
     { t: '아버지 뜻을 따른다', go: function* (P) {
       if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -30); }
@@ -139,6 +147,10 @@ function* inMateAsk(P) {
     { t: `${lv ? J(lv.name, '을를') : '마음에 둔 사람을'} 사위로 들여 달라고 한다`, need: () => !!lv, h: '의지. 아버지가 받아들이면 그 사람이 집에 들어온다', go: function* (P) {
       if (ok(P, '의지', 55, (fa.bond || 0) / 8)) { if (!(yield* marry(P, lv, '집에 들인 사위'))) return; h.inMate = true; bump(fa, 2); say(P, `${J(kin(P, fa), '이가')} 사흘을 버티다 마침내 ${J(lv.name, '을를')} 불러 앉혔다. "우리 집 대를 이을 수 있겠나." ${J(lv.name, '이가')} 큰절로 대답했다.`, 'ok'); }
       else { bump(fa, -10); say(P, `${J(kin(P, fa), '이가')} 끝내 고개를 저었다. "근본 모를 놈에게 대를 맡길 수는 없다." 한 해만 더 기다려 보기로 했다.`, 'ng'); h.inMateRetry = P.year + 1; }
+    } },
+    { t: `${hf ? hf.n : '집안'}은 내가 잇겠다고 한다`, need: () => !!hf && pw.high, h: pw.top ? '사위 없이 내가 가문을 잇는다. 천하제일인의 말을 누를 어른은 없다' : '의지. 사위 없이 내가 가문을 잇는다. 내 경지와 이름이 무게를 더한다', go: function* (P) {
+      if (pw.top || ok(P, '의지', 55, 15)) { h.inMate = true; P.flags.heirSelf = P.year; bump(fa, 4); if (cand.fid) I().repAdd(P, cand.fid, -4); say(P, `가문 회의에서 일어섰다. "사위로 대를 잇지 않아도 됩니다. ${hf.n}의 이름은 제가 잇겠습니다. 제 아이가 ${hf.n}의 성을 이을 것입니다." ${J(kin(P, fa), '은는')} 한참 나를 보다가 웃었다. "네가 아들보다 낫다는 말을 이제야 하는구나." ${cand.org} 쪽에는 정중한 사과의 글이 갔다.`, 'big'); }
+      else { bump(fa, -8); h.inMateRetry = P.year + 1; say(P, `어른들은 고개를 저었다. "가주의 자리는 칼만으로 앉는 자리가 아니다." 한 해 뒤에 다시 이야기하기로 했다.`, 'ng'); }
     } },
     { t: '아직 혼인할 마음이 없다고 버틴다', go: function* (P) { bump(fa, -6); cand.alive = false; P.bonds = P.bonds.filter(b => b !== cand); say(P, `${J(cand.name, '은는')} 보름 만에 짐을 쌌다. ${J(kin(P, fa), '이가')} 그날 밤 혼자 술을 마셨다.`, 'muted'); } },
   ]);
@@ -205,6 +217,11 @@ function* betrothAsk(P, again) {
   const h = st(P), i = I(), fa = father(P) || mother(P), lv = lovers(P)[0];
   if (!fa) { if (again) h.betroth = null; return; } // 혼처를 정해 줄 부모가 없다(고아·제물로 바쳐진 아이 등)
   let b = again ? byId(P, h.betroth.id) : null;
+  const hf = hiHouse(P), pw = powOf(P);
+  if (!b && hf) { // 명문 직계의 정혼은 집안의 정치다(2026-12-09)
+    const fit = LV().fitMate(P);
+    if (fit) { b = fit; i.meet(P, b, '정혼자'); b.rels = b.rels.filter(r => r !== '아는 사람'); b.bond = 8; b.why = '맹약'; h.betroth = { id: b.id, y: P.year, why: `${b.matchWhy}. 두 집안이 손을 잡는 혼사라고 한다`, k: '맹약', fid: b.fid }; }
+  }
   if (!b) {
     const why = pk(P, [['목숨', '젊어서 목숨을 빚진 벗과 아이들을 맺어 주자고 약조했다고 한다'], ['오랜 약조', '두 집안이 할아버지 대부터 정해 둔 혼처라고 한다'], ['빚', '그 집에 진 빚이 있는데, 혼인하면 빚을 덮어 주겠다고 했다고 한다']]);
     b = npc(P, '정혼자', P.sex === 'm' ? 'f' : 'm', { age: P.age + (P.sex === 'm' ? -2 : 3) + Math.floor(P.R() * 3), band: [-1, 0] });
@@ -214,6 +231,7 @@ function* betrothAsk(P, again) {
   const B = h.betroth;
   const text = again
     ? `한 해를 미뤘다. ${J(kin(P, fa), '이가')} 다시 나를 앉혔다. "${b.name}네 집에서 날을 받자고 한다. 이번에는 대답을 들어야겠다."${lv ? ` ${J(lv.name, '은는')} 아무것도 묻지 않고 기다리고 있다.` : ''}`
+    : B.k === '맹약' ? `${J(kin(P, fa), '이가')} 나를 불러 앉혔다. 혼처를 정해 두었다 한다. 상대는 ${LV().mateLine(b)}. ${B.why}.${lv ? ` 내 마음에는 이미 ${J(lv.name, '이가')} 있다.` : ' 이름은 들었지만 마주 앉아 본 적은 없는 사람이다.'}`
     : `${J(kin(P, fa), '이가')} 나를 불러 앉혔다. 혼처를 정해 두었다 한다. 상대는 ${b.name}, ${b.age}살. ${B.why}.${lv ? ` 내 마음에는 이미 ${J(lv.name, '이가')} 있다.` : ' 얼굴 한 번 본 적 없는 사람이다.'}`;
   const opts = [
     { t: '부모 뜻을 따른다', go: function* (P) {
@@ -228,6 +246,11 @@ function* betrothAsk(P, again) {
       if (ok(P, '의지', 55 + (B.k === '목숨' ? 10 : 0), ((fa.bond || 0) - 50) / 6)) { h.betroth = null; b.rels = ['아는 사람']; bump(fa, -6); bump(lv, 10); say(P, `${J(kin(P, fa), '은는')} 오래 말이 없다가 일어섰다. "그 집에는 내가 가서 엎드리마." 이튿날 ${kin(P, fa)}의 이마에 멍이 들어 있었다.`, 'ok'); }
       else { bump(fa, -12); if (again) { yield* elope(P, lv, fa, b); return; } B.until = P.year + 1; say(P, `${J(kin(P, fa), '이가')} 상을 엎었다. "그런 소리는 두 번 다시 꺼내지 마라." 혼례는 한 해 뒤로 밀렸다.`, 'ng'); }
     } },
+    { t: '혼인 대신 내가 두 집안의 맹약을 서겠다고 한다', need: () => B.k === '맹약' && pw.high, h: '두 집안이 바라는 것은 손을 잡는 일이다. 언변에 내 이름이 무게를 더한다. 붙으면 정혼이 깨지고 맹약이 선다', go: function* (P) {
+      if (ok(P, '언변', 50, pw.top ? 25 : 10)) { h.betroth = null; b.rels = ['아는 사람']; if (B.fid) i.repAdd(P, B.fid, 10); bump(fa, 2); say(P, `${b.org || '그 집안'}의 어른을 찾아가 마주 앉았다. "두 집안이 손을 잡는 데 혼서가 꼭 있어야 합니까. 귀 가문에 일이 생기면 제가 칼을 들고 가겠습니다." 어른이 웃었다. "그 약조가 혼서보다 무겁소." 정혼은 맹약의 술잔으로 바뀌었다. ${J(b.name, '은는')} 돌아가는 길에 한 번 나를 돌아보았다.`, 'ok'); }
+      else { B.until = P.year + 1; bump(fa, -5); say(P, `${b.org || '그 집안'} 쪽은 혼인 없는 약조를 믿지 않았다. "말은 바람이고 혼서는 돌이오." 혼례는 한 해 뒤로 밀렸다.`, 'ng'); }
+    } },
+    { t: '내 혼인은 내가 정한다고 못 박는다', need: () => pw.top, h: '누구도 천하제일인의 혼사를 대신 정하지 못한다. 부모와 그 집안이 서운해한다', go: function* (P) { h.betroth = null; b.rels = ['아는 사람']; bump(fa, -10); if (B.fid || b.fid) i.repAdd(P, B.fid || b.fid, -8); say(P, `"제 짝은 제가 고릅니다. 이 일로 집안에 화가 미치면 그것도 제가 막겠습니다." ${J(kin(P, fa), '은는')} 더 말하지 않았다. 이튿날 정혼을 물리는 글이 ${b.org || '그 집'}으로 갔다.`, 'muted'); } },
     { t: lv ? `${J(lv.name, '과와')} 함께 집을 나간다` : '집을 나간다', h: '부모와 크게 틀어진다', go: function* (P) { yield* elope(P, lv, fa, b); } },
   ];
   yield* ask(P, again ? '정혼의 결판' : '정혼', text, b, opts);
@@ -304,14 +327,16 @@ function* sectMatch(P) {
   const i = I(), m = P.member, f = m && i.facDef(m.fid); if (!f) return false;
   const near = i.nearFactions ? i.nearFactions(P, x => x.id !== f.id && (x.cat === '세가' || x.t === '정' || x.lad === 'clan')) : [];
   const o = near && near.length ? pk(P, near) : null; if (!o) return false;
-  const mate = npc(P, `${o.n}의 ${P.sex === 'm' ? '규수' : '공자'}`, P.sex === 'm' ? 'f' : 'm', { age: Math.max(17, P.age + Math.floor(P.R() * 6) - 3) }); mate.org = o.n; mate.fid = o.id;
+  const pw = powOf(P), fit = LV() && LV().high(P) ? LV().fitMate(P, { fid: o.id }) : null; // 처지가 높으면 그쪽에서도 이름 있는 자제를 내놓는다(2026-12-09)
+  const mate = fit || npc(P, `${o.n}의 ${P.sex === 'm' ? '규수' : '공자'}`, P.sex === 'm' ? 'f' : 'm', { age: Math.max(17, P.age + Math.floor(P.R() * 6) - 3) }); mate.org = o.n; mate.fid = o.id;
   const lv = lovers(P)[0];
   st(P).smAsked = P.year;
-  const text = `${f.n}의 어른들이 ${o.n}${J(o.n, '과와').slice(o.n.length)} 손을 잡기로 했다. 그 징표로 혼인을 맺자는 말이 오갔고, 그 자리에 내 이름이 올랐다. 상대는 ${mate.name}.${lv ? ` 어른들은 ${J(lv.name, '을를')} 모른다.` : ''}`;
+  const text = `${f.n}의 어른들이 ${o.n}${J(o.n, '과와').slice(o.n.length)} 손을 잡기로 했다. 그 징표로 혼인을 맺자는 말이 오갔고, 그 자리에 내 이름이 올랐다. 상대는 ${fit ? LV().mateLine(mate) : mate.name}.${lv ? ` 어른들은 ${J(lv.name, '을를')} 모른다.` : ''}`;
   yield* ask(P, '사문이 정한 혼인', text, mate, [
     { t: '사문의 뜻을 따른다', h: '사문 평판이 오른다', go: function* (P) { if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); } if (!(yield* marry(P, mate, '정략'))) return; i.repAdd(P, o.id, 15); if (LIFE.ORG) LIFE.ORG.st(P, 10, '사문이 정한 혼인을 받아들였다'); if (lv || P.R() < 0.5) { mate.forced = true; mate.bond = Math.min(mate.bond || 0, 12); gain(P, '정 없는 혼인', '사문이 정한 혼인을 했다'); } } },
     { t: '정인이 있다고 아뢴다', need: () => !!lv, h: '사문 평판이 높으면 어른들이 물러선다', go: function* (P) { const s = (m.st ?? 30); if (s >= 60 || ok(P, '언변', 65, (s - 50) / 4)) { bump(lv, 12); say(P, `어른들이 한참 의논한 끝에 다른 사람을 세웠다. "대신 ${lv.name}${J(lv.name, '과와').slice(lv.name.length)}의 혼례에는 사문이 상을 차리겠다."`, 'ok'); } else { if (LIFE.ORG) LIFE.ORG.st(P, -8, '사문이 정한 혼인을 마다했다'); say(P, '어른들의 낯빛이 굳었다. "사사로운 정으로 사문 일을 그르치려는가." 혼담은 다른 사람에게 갔지만, 내 이름에는 금이 갔다.', 'ng'); } } },
-    { t: '정중히 거절한다', h: '사문 평판이 깎인다', go: function* (P) { if (LIFE.ORG) LIFE.ORG.st(P, -12, '사문이 정한 혼인을 마다했다'); i.repAdd(P, o.id, -5); say(P, '어른들이 말없이 나를 내려다보았다. 그해 내 몫의 일은 줄었다.', 'ng'); } },
+    { t: '혼인 대신 내가 맹약의 보증이 되겠다고 한다', need: () => pw.high, h: '두 문이 바라는 것은 손을 잡는 일이다. 언변에 내 이름이 무게를 더한다', go: function* (P) { if (ok(P, '언변', 50, pw.top ? 25 : 10)) { i.repAdd(P, o.id, 10); if (LIFE.ORG) LIFE.ORG.st(P, 4, '혼인 대신 맹약을 세웠다'); say(P, `${o.n}에 직접 가서 말했다. "귀 문에 일이 생기면 제가 가겠습니다. 혼서보다 그 편이 든든하지 않겠습니까." 장로들이 서로 눈을 맞추더니 고개를 끄덕였다. 혼담은 맹약의 술잔으로 끝났다.`, 'ok'); } else { if (LIFE.ORG) LIFE.ORG.st(P, -6, '사문이 정한 혼인을 마다했다'); say(P, `${o.n} 쪽은 혼인 없는 약조를 가볍게 여겼다. 혼담은 다른 사람에게 갔고, 어른들은 내게 서운한 기색을 감추지 않았다.`, 'ng'); } } },
+    { t: '정중히 거절한다', h: '사문 평판이 깎인다', go: function* (P) { if (LIFE.ORG) LIFE.ORG.st(P, pw.top ? -4 : -12, '사문이 정한 혼인을 마다했다'); i.repAdd(P, o.id, -5); say(P, pw.top ? '어른들이 서로 얼굴만 보았다. 천하제일인의 혼사를 억지로 정할 수는 없었다. 혼담은 조용히 거두어졌다.' : '어른들이 말없이 나를 내려다보았다. 그해 내 몫의 일은 줄었다.', 'ng'); } },
   ]);
   return true;
 }
@@ -444,6 +469,7 @@ H.status = function (P) {
   if (sp && sp.forced) out.push(`${J(sp.name, '과와')} 정 없이 시작한 혼인 (호감 ${Math.round(sp.bond || 0)}, 50이면 정이 든다)`);
   if (h.betroth) { const b = byId(P, h.betroth.id); if (b) out.push(`정혼자 ${b.name}${h.betroth.until ? ` · ${h.betroth.until}년에 결판` : ''}`); }
   if (h.debt) out.push(`집안 빚 문서${h.debt.due ? ` · ${h.debt.due}년까지 ${I().money(8)}` : ''}`);
+  { const pg = LV() && LV().pregStatus(P); if (pg) out.push(pg); } // 잉태가 보인다(2026-12-09)
   return out;
 };
 })();

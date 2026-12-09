@@ -1298,7 +1298,7 @@ const TIP = {
 // 시작 화면의 「타고날 것」: 아직 하나도 안 열렸으면 목록 대신 한 줄로
 function unlockIntro(render) { const open = UNLOCKS.filter(u => u.open()).length; return open ? render() : `<p style="opacity:.75;font-size:14px;grid-column:1/-1;margin:0">지난 생의 업적으로 「타고날 것」이 열린다. 지금은 열린 것이 없다(0/${UNLOCKS.length}).</p>`; }
 const guideHTML = cls => `<ol class="${cls || 'guide'}">${GUIDE.map(g => `<li>${g}</li>`).join('')}</ol>`;
-const bodyText = P => P.hurt ? ['', '경상', '중상', '위중'][P.hurt] : P.poison ? '중독' : '성함';
+const bodyText = P => { const b = P.hurt ? ['', '경상', '중상', '위중'][P.hurt] : P.poison ? '중독' : '성함', g = P.preg; return g && g.mom === 'me' && g.st >= 1 ? `${b} · 홀몸 아님 ${P.year * 12 + (P.month || 1) - g.start}달` : b; }; // 잉태가 몸 칸에 보인다(2026-12-09)
 const wwText = P => { if (L.CP) return L.CP.fmt(L.CP.of(P)); const w = L.wuwei(P); return w >= 1e8 ? (w / 1e8).toFixed(w >= 1e9 ? 0 : 1) + '억' : w >= 1e4 ? Math.round(w / 1e4).toLocaleString() + '만' : w >= 100 ? Math.round(w).toLocaleString() : w.toFixed(1); };
 const realmText = P => R[P.realm] + (P.realm ? ' ' + L.STAGES[P.stage] : '');
 const nameText = P => P.dharma || P.name || '';

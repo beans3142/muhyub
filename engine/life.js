@@ -2769,7 +2769,8 @@ function tplOk(P, t) {
   // 중상 이상이면 스스로 나서는 일(의뢰·협행·유람·비무 무대)은 오지 않는다. 습격·보복·후속은 처지와 상관없이 온다(2026-12-02 QA: 위중한 몸으로 두 해 동안 구출·호위를 네 번 맡아 상처가 네 번 덧났다)
   // 산문에 사는 아이에게 동네 아이들과 노는 일(헤엄 내기·참외 서리·골목 싸움)은 오지 않는다(2026-12-03 QA: 모산파 입문제자가 이듬해 동네 아이들과 헤엄 내기를 했다)
   if (settledIn(P) && P.age < 15 && (t.src === '놀이' || /^lf_child_fall$|^lf_first_fight$/.test(t.id)) && !(n.member || n.fid || n.lad || n.fcat)) return false;
-  if ((P.hurt || 0) >= 2 && HURT_SKIP.has(t.src)) return false;
+  if (((P.hurt || 0) >= 2 || (LIFE.LOVE && LIFE.LOVE.heavy(P))) && HURT_SKIP.has(t.src)) return false;
+  if (t.id === 'lk_f_suitors' && LIFE.LOVE && LIFE.LOVE.high(P)) return false; // 명문 직계·이름 높은 몸에게 동네 중매 할미가 비단 가게 맏아들을 들고 오지 않는다(2026-12-09) // 배가 부른 몸도 스스로 나서는 바깥일은 오지 않는다(2026-12-09)
   // 산문·세가에 매인 제자의 '사문의 일' 칸에 바깥 사람의 청부(표행 호위·현상금 사냥·청부 살인)가 오지 않는다. 사문이 내보내는 일은 사문 사건 쪽이 맡는다(2026-12-08 영역 점검)
   if (orgBound(P) && /^rq_(escort|bounty|hit)$/.test(t.id) && ['sect', 'clan'].includes((facDef(P.member.fid) || {}).lad)) return false;
   // 사문이 정해 세우는 대련·비무는 다친 제자를 내보내지 않는다. 마교의 힘겨루기와 괴롭힘은 처지를 가리지 않는다(2026-12-03 사용자 지적)
@@ -3060,6 +3061,8 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
     npc = known || sibOf || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, Object.assign(civilTpl(t) ? { band: [0, 0] } : {}, t.who.r === '형제' ? { surname: P.surname } : {})));
     // 어린 날 옆집 아이는 커서 만나면 어릴 적 동무다
     if (npc && npc.role === '옆집 아이' && P.age >= 15) npc.role = '어릴 적 동무';
+    // 혼담 사건의 상대: 내 처지가 높으면 그 처지의 집안 자제로 세운다(2026-12-09 사용자 불만: 명문 직계 천하제일인에게 경지 없는 '혼담 상대 집안의 자제')
+    if (npc && !known && LIFE.LOVE && /^(혼담 상대 집안의 자제|정혼 상대)$|^세가의 규수$/.test(t.who.r) && (t.who.r !== '세가의 규수' || P.sex === 'm') && LIFE.LOVE.high(P)) LIFE.LOVE.lift(P, npc);
     /* 영물은 짐승이다. 사람 이름과 말씨를 붙이지 않는다(2026-12-04 QA: 수호 영물 「태숙결」이 커서 뭐가 되고 싶으냐고 물었다) */
     if (npc && !known && /영물/.test(t.who.r)) Object.assign(npc, { name: pk(P, ['흰 여우', '외뿔 산양', '검은 구렁이', '늙은 원숭이']), beast: true, org: null, fid: null, role: '영물' });
     // 소문으로 먼저 이름이 난 사람이면 그 이름을 그대로 쓴다(소문 속 이름과 칼을 맞댄 사람이 달라지지 않게)
@@ -3403,7 +3406,8 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^bond([+-])(\d+)$/))) { if (npc) { meet(P, npc); npc.bond += m[1] === '-' ? -m[2] : Math.round(+m[2] * bondRate(P)); if (m[1] === '+') localHelp(P, npc, 1); } }
     else if ((m = e.match(/^shade\+(\d+)$/))) addShade(P, +m[1], t, npc);
     else if ((m = e.match(/^rel:(-?)(.+)$/))) { if (npc && !m[1] && m[2] === '스승' && (npc.realm <= P.realm || P.age > 45)) m = ['rel:벗', '', '벗']; // 24단계: 나보다 높지 않은 이나 마흔 중반 넘어 만난 이는 스승이 아니라 벗이 된다
-      if (npc && !m[1] && /중매/.test(npc.role || '') && ['배우자', '혼약', '정인'].includes(m[2])) { const mate = makeNpc(P, P.sex === 'm' ? '혼담이 오간 집 규수' : '혼담이 오간 집 공자', [-2, 0]); say(P, `${J(npc.name, '이가')} 말한 집에서 사주단자가 왔다. 상대는 ${mate.name}이라 했다.`, 'bond'); npc = mate; } // 22단계: 중매쟁이 본인과 맺어지지 않게
+      if (npc && !m[1] && /중매/.test(npc.role || '') && ['배우자', '혼약', '정인', '마음에 둔 사람'].includes(m[2])) { const mate = (LIFE.LOVE && LIFE.LOVE.high(P) && LIFE.LOVE.fitMate(P)) || makeNpc(P, t && t.id === 'lk_f_suitors' ? '비단 가게 맏아들' : P.sex === 'm' ? '혼담이 오간 집 규수' : '혼담이 오간 집 공자', [-2, 0], { sex: P.sex === 'm' ? 'f' : 'm' }); /* 2026-12-09: '마음에 둔 사람'도 중매쟁이 할미가 아니라 그 집 사람에게. 처지가 높으면 그 처지의 집안 자제 */ say(P, `${J(npc.name, '이가')} 말한 집에서 사주단자가 왔다. 상대는 ${mate.name}이라 했다.`, 'bond'); npc = mate; } // 22단계: 중매쟁이 본인과 맺어지지 않게
+      if (npc && !m[1] && ['배우자', '혼약', '정인', '마음에 둔 사람'].includes(m[2]) && ((npc.rels || []).some(r => ['제자', '스승', '자식', '손주', '형제자매', '아버지', '어머니', '가족'].includes(r)) || Math.abs((npc.age ?? P.age) - P.age) > 20 || P.age >= 70)) { meet(P, npc); continue; } // 2026-12-09: 백 살 넘은 천하제일인이 열 몇 살 제자 지망생과 「혼사」로 혼례를 올렸다. 제자·식구, 스무 살 넘게 차이 나는 사람, 일흔 넘은 몸에게 짝의 연을 붙이지 않는다
       if (npc && !m[1] && m[2] === '원수' && LIFE.ORG && !LIFE.ORG.grudgeGate(P, npc, list, t)) { meet(P, npc); continue; } // 26단계: 사소한 일 한 번으로 원수가 되지 않는다. 앙금이 쌓여야 한다
       if (npc) { meet(P, npc); if (m[1]) npc.rels = npc.rels.filter(r => r !== m[2]); else if (!npc.rels.includes(m[2])) { npc.rels.push(m[2]); if (t && (TRADE_SRC.has(t.src) || /^en_/.test(t.id || '')) && TRADE_REL.has(m[2])) npc.trade = P.career || 1; /* 생업 사건에서 맺은 사부·맞수·도제는 무공 쪽과 가른다 */ if (['원수', '맞수'].includes(m[2])) npc.feud = { y: P.year, t: t ? t.n : (P.fxWhy || ''), pick: P.curPick || '' }; relHook(P, npc, m[2]); if (m[2] === '은혜 입은 이') addHook(P, { k: '보은', n: npc, due: P.year + 2 + Math.floor(P.R() * 6), why: t ? `「${t.n}」 때 도와준 일` : '도와준 일' }); } } }
     else if ((m = e.match(/^hurt:([^:]+)(?::(.+))?$/))) { /* hurt:중상:얼굴 — 글이 정한 자리를 다친다 */ const lv = { 경상: 1, 중상: 2, 위중: 3 }[m[1]] || 1, st = ((P.fxWhy || '').match(/^(\S+) 판정|^(\S+?)[이가] (?:빛을|받쳐|모자라서|크게)/) || []).slice(1).find(Boolean); /* fxWhy는 「의지가 모자라서」 꼴이다. 옛 정규식이 못 읽어 마음의 실패가 얼굴 상처가 되던 일(2026-12-04) */
@@ -5761,8 +5765,8 @@ LIFE.npcInfo = function (P, n) {
 const MEET = [
   ['장터에서 부딪쳐 짐을 쏟은', '장터'], ['등불 축제에서 눈이 마주친', '거리'], ['약방에서 약을 짓던', '약방'], ['객잔 주인의 자식인', '객잔'], ['비를 피하다 처마 밑에서 만난', '거리'], ['나룻배에 함께 탄', '나루'], ['절에 불공을 드리러 온', '사당'],
 ];
-const DATE = [
-  ['함께 장을 보며 흥정을 했다', '지략'], ['등불 축제에 함께 갔다', '풍모'], ['비 오는 날 우산을 함께 썼다', '성품'], ['밤늦도록 속 이야기를 나눴다', '정신력'], ['아픈 날 곁을 지켰다', '성품'], ['서툰 솜씨로 선물을 만들어 건넸다', '정교'],
+const DATE = [ // 셋째 칸: 함께 지난 일로 남는 말(고백·청혼 장면이 꺼낸다, 2026-12-09)
+  ['함께 장을 보며 흥정을 했다', '지략', '장터에서 둘이 흥정하던 날'], ['등불 축제에 함께 갔다', '풍모', '등불 축제에 함께 가던 밤'], ['비 오는 날 우산을 함께 썼다', '성품', '우산 하나를 같이 쓰던 날'], ['밤늦도록 속 이야기를 나눴다', '정신력', '밤새 속 이야기를 하던 밤'], ['아픈 날 곁을 지켰다', '성품', '아픈 날 곁을 지키던 밤'], ['서툰 솜씨로 선물을 만들어 건넸다', '정교', '서툰 선물을 건네던 날'],
 ];
 // 연애의 장면(2026-12-02): 한 줄 뽑기가 아니라 겹치는 조건으로 짓는다. 해당하는 조건마다 문장이 붙고, 더 강하면 더 붙는다
 const lay = (...xs) => xs.filter(Boolean).join(' ');
@@ -5786,7 +5790,8 @@ function loveMeetScene(P, n, r) {
 }
 function confessScene(P, n, ok) {
   const nm = n.name, sd = loveSide(P, n), war = P.era && P.era.dz && P.era.dz.war >= 0.5, deep = n.bond >= 50;
-  const say1 = lay(`${LOVE_AT[SEASON(P.month)] || '해 질 녘에'}, ${nm}에게 오래 품은 말을 꺼냈다.`,
+  const mem = LIFE.LOVE && LIFE.LOVE.memory(P, n); // 함께 지난 일 하나를 꺼낸다(2026-12-09 사용자 불만: 감정선 없이 고백)
+  const say1 = lay(`${LOVE_AT[SEASON(P.month)] || '해 질 녘에'}, ${nm}에게 오래 품은 말을 꺼냈다.`, mem && `${mem}부터였는지도 모른다.`,
     `"${war ? '내일 칼을 들고 나설지 모른다. 그 전에 꼭 말해 두고 싶었다. ' : ''}${deep ? '네가 웃으면 하루가 다 괜찮아진다. ' : ''}좋아한다."`,
     sd.sect && '사문의 규율이 머리를 스쳤지만 말은 이미 나와 버렸다.');
   const say2 = ok ? lay(
@@ -5809,9 +5814,12 @@ function loveOf(P) { return P.bonds.find(b => b.alive && b.rels.some(r => ['마�
 LIFE.loveOf = loveOf;
 function* meetSomeone(P) {
   if (P.spouse || loveOf(P) || P.age < 16 || P.age > 45) return;
+  // 2026-12-09 사용자 불만: 연인이 낯선 사람으로 감정선 없이 나타난다. 이미 가까운 사람(벗·사형제·동료·맞수·은인)에게 마음이 기우는 일을 먼저 본다
+  const L = LIFE.LOVE, near = L ? L.nearOnes(P) : [], hiS = !!(L && L.high(P));
+  if (near.length && P.R() < 0.25 + near.length * 0.05) { yield* L.nearScene(P, near.sort((a, b) => (b.bond || 0) - (a.bond || 0))[0]); return; }
   // 첫 만남에서 내게 끌렸던 사람(n.drawn)이 있으면 그 사람과 다시 마주칠 수 있다
   const drawn = P.bonds.concat(P.drawnL || []).find(b => b.drawn && b.alive && !b.captive && b.sex && b.sex !== P.sex && Math.abs((b.age || P.age) - P.age) <= 10 && !(b.rels || []).some(r => ['원수', '배우자', '스승', '제자', '수하'].includes(r)) && !(b.spouseOf));
-  const p = 0.1 * (0.5 + P.apt.풍모 / 100) * (1 + stageOf(P.fame) * 0.2) * (drawn ? 2.5 : 1);
+  const p = 0.1 * (0.5 + P.apt.풍모 / 100) * (1 + stageOf(P.fame) * 0.2) * (drawn ? 2.5 : 1) * (hiS && !drawn ? 0.5 : 1) * (near.length && !drawn ? 0.5 : 1); // 이름 높은 몸, 곁에 가까운 사람이 있는 몸은 길에서 낯선 사람에게 반하는 일이 드물다(2026-12-09)
   if (P.R() >= p) return;
   if (drawn && P.R() < 0.7) {
     drawn.drawn = false;
@@ -5819,12 +5827,24 @@ function* meetSomeone(P) {
     const ch = yield { ask: '다시 만난 사람', text, options: [['마음을 받아 준다', '마음에 둔 사람이 된다'], ['반갑게 인사만 한다', '']], who: drawn };
     say(P, text, 'love'); say(P, `▸ ${ch ? '반갑게 인사만 한다' : '마음을 받아 준다'}`, 'pick');
     if (ch === 1) { drawn.bond = (drawn.bond || 0) + 3; say(P, `${J(drawn.name, '은는')} 조금 서운한 얼굴로 웃었다. "그래도 다시 봐서 좋네요."`, 'muted'); return; }
-    meet(P, drawn, '마음에 둔 사람'); drawn.bond = (drawn.bond || 0) + 15; drawn.heart = Math.max(drawn.heart || 0, 0.5); know(P, drawn, 1);
+    meet(P, drawn, '마음에 둔 사람'); drawn.bond = (drawn.bond || 0) + 15; drawn.heart = Math.max(drawn.heart || 0, 0.5); know(P, drawn, 1); if (L) { L.mark(P, drawn, '처음 마주치던 날'); L.mark(P, drawn, '해 질 때까지 함께 걷던 날'); }
     say(P, `그날 둘은 해가 질 때까지 걸었다. 처음 만난 날 이야기를 몇 번이고 했다.`, 'ok'); addAch(P, '첫 만남');
     return;
   }
   const sexW = P.sex === 'm' ? 'f' : 'm';
   let n, scene;
+  if (hiS && P.R() < 0.6) { // 처지가 높으면 낯선 만남도 그 처지의 자리(연회)에서 그 처지의 사람과(2026-12-09)
+    const f = L.fitMate(P);
+    if (f) {
+      const text = `${J(f.org, '이가')} 연 연회에 초대받았다. 술잔이 몇 순배 돈 뒤 ${J(f.name, '이가')} 내 자리로 와 잔을 채웠다. ${L.mateLine(f)}. "${P.flags.tianxiaWin ? '천하제일인 앞에서 잔을 드는 날이 올 줄은 몰랐습니다' : '이름은 오래 들었습니다'}." 눈을 피하지 않는 사람이었다.`;
+      const ch = yield { ask: '눈에 들어온 사람', text, options: [['이야기를 나눈다', '풍모'], ['예만 갖추고 물러난다', '']], who: f };
+      say(P, text, 'love'); say(P, `▸ ${ch ? '예만 갖추고 물러난다' : '이야기를 나눈다'}`, 'pick');
+      if (ch === 1) return;
+      const r = check(P, '풍모', 40); meet(P, f, '마음에 둔 사람'); f.bond = r.ok ? 15 : 6; know(P, f, 1); L.mark(P, f, '연회에서 잔을 나누던 밤');
+      say(P, r.ok ? `밤이 깊도록 검 이야기를 했다. 헤어질 때 ${J(f.name, '이가')} 다음 비무 대회 날짜를 물었다.` : '말이 자꾸 끊겼다. 그래도 헤어질 때 그 사람이 한 번 돌아보았다.', r.ok ? 'ok' : ''); addAch(P, '첫 만남');
+      return;
+    }
+  }
   if (P.member && P.R() < 0.35) { const mf = facDef(P.member.fid), gate = ['sect', 'clan'].includes(mf.lad); n = makeNpc(P, gate ? (sexW === 'f' ? '사매' : '사형') : (sexW === 'f' ? '같은 패의 여인' : '같은 패의 사내'), [-1, 0]); n.org = mf.n; scene = mf.lad === 'sect' ? ['같은 사문의', '연무장'] : mf.lad === 'clan' ? ['같은 세가의', '연무장'] : mf.lad === 'bandit' ? ['같은 산채의', '산채 마당'] : [`같은 ${mf.n}의`, '거리']; }
   else { scene = pk(P, MEET); n = makeNpc(P, sexW === 'f' ? '아가씨' : '젊은이', [-4, -1]); }
   n.sex = sexW; fleshOut(P, n);
@@ -5833,7 +5853,7 @@ function* meetSomeone(P) {
   say(P, text, 'love'); say(P, `▸ ${ch ? '그냥 지나친다' : '말을 건다'}`, 'pick');
   if (ch === 1) return;
   const r = check(P, '풍모', 40);
-  meet(P, n, '마음에 둔 사람'); n.bond = r.ok ? 12 : 4; know(P, n, r.ok ? 1 : 0);
+  meet(P, n, '마음에 둔 사람'); n.bond = r.ok ? 12 : 4; know(P, n, r.ok ? 1 : 0); if (L) L.mark(P, n, '처음 말을 건네던 날');
   say(P, loveMeetScene(P, n, r), r.ok ? 'ok' : '');
   addAch(P, '첫 만남');
 }
@@ -5842,38 +5862,40 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   const want = (sch.cnt.연애 || 0) > 0 ? 0.35 : 0.08;
   if (P.R() >= want || n.dateY === P.year) return; // 한 해에 한 번만
   n.met = P.year; n.dateY = P.year;
-  const [txt, st] = pk(P, DATE);
+  const [txt, st, mem] = pk(P, DATE);
   const r = check(P, st, 45);
   n.bond += r.crit ? 15 : r.ok ? 9 : r.fum ? -5 : 2;
-  if (r.ok) know(P, n);
+  if (r.ok) { know(P, n); if (LIFE.LOVE) LIFE.LOVE.mark(P, n, mem); }
   say(P, `${J(n.name, '과와')} ${txt}. ${r.ok ? pk(P, ['한 걸음 가까워졌다.', '헤어질 때 손끝이 스쳤다.', '처음으로 둘이 크게 웃었다.', '돌아오는 길이 짧게 느껴졌다.']) : pk(P, ['말이 자꾸 엇갈렸다.', '사소한 일로 언성이 높아졌다.', '돌아오는 길 내내 말이 없었다.', `${J(n.name, '이가')} 딴생각을 하는 것 같았다.`])}`, 'love', P.month);
-  if (n.rels.includes('마음에 둔 사람') && n.bond >= 30 && !(n.confY > P.year - 2) && !(n.waitY > P.year - 2 * 2 ** Math.min(4, (n.waitN || 1) - 1)) && !(n.elseY > P.year - 3)) { // '아직이다'면 두 해, 딴 사람을 마음에 두었다는 말을 들었으면 세 해는 다시 묻지 않는다(2026-12-04 QA: 고백 다섯 번) // 거절당한 고백을 같은 해에 되풀이하지 않는다
+  if (n.rels.includes('마음에 둔 사람') && n.bond >= 30 && ((n.court && n.court.n >= 2) || n.wasClose) /* 함께 지난 일이 둘은 쌓여야 고백한다(2026-12-09) */ && !(n.confY > P.year - 2) && !(n.waitY > P.year - 2 * 2 ** Math.min(4, (n.waitN || 1) - 1)) && !(n.elseY > P.year - 3)) { // '아직이다'면 두 해, 딴 사람을 마음에 두었다는 말을 들었으면 세 해는 다시 묻지 않는다(2026-12-04 QA: 고백 다섯 번) // 거절당한 고백을 같은 해에 되풀이하지 않는다
     const ch = yield { ask: '고백', text: `${n.name}에게 마음을 털어놓을까? 지금은 ${BOND_STAGE(n.bond)}다.`, month: P.month, options: [['마음을 털어놓는다', '받아 줄지는 모른다'], ['아직이다', '']], who: n };
     if (ch !== 0) { n.waitY = P.year; n.waitN = (n.waitN || 0) + 1; } // 미룰수록 다시 묻는 틈이 두 해·네 해·여덟 해로 벌어진다
     if (ch === 0) {
       const ok = n.heart + aptMod(P.apt.풍모, 200) + (n.bond - 30) / 100 > 0.45;
       n.confY = P.year; const [c1, c2] = confessScene(P, n, ok); say(P, c1, 'love', P.month);
-      if (ok) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람').concat('정인'); n.bond += 10; know(P, n); say(P, c2, 'big', P.month); addAch(P, '정인'); }
+      if (ok) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람').concat('정인'); n.bond += 10; n.loverY = P.year; know(P, n); say(P, c2, 'big', P.month); addAch(P, '정인'); }
       else { n.bond -= 15; say(P, c2, 'ng', P.month); addAch(P, '짝사랑'); if (n.bond < 5) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람'); say(P, '돌아오는 길에 오래 강을 보았다. 마음을 접기로 했다. 접힌 자리는 오래 아팠다.', 'muted', P.month); } }
     }
-  } else if (n.rels.includes('정인') && n.bond >= 60 && !P.bonds.some(b => b !== n && b.alive && (b.rels || []).includes('배우자'))) { // 산 배우자가 있으면 청혼하지 않는다(2026-12-06 check_bonds_view 두 배우자)
+  } else if (n.rels.includes('정인') && n.bond >= 60 && P.year - (n.loverY ?? n.since ?? 0) >= 1 && (!n.court || n.court.n >= 3 || n.wasClose) /* 정인으로 한 해는 지나고 함께 지난 일이 셋은 쌓여야 청혼한다(2026-12-09) */ && !P.bonds.some(b => b !== n && b.alive && (b.rels || []).includes('배우자'))) { // 산 배우자가 있으면 청혼하지 않는다(2026-12-06 check_bonds_view 두 배우자)
     const ch = yield { ask: '청혼', text: `${J(n.name, '과와')} 백년가약을 맺을까?`, month: P.month, options: [['청혼한다', ''], ['아직이다', '']], who: n };
     if (ch === 0) {
-      const gap = Math.abs(P.align - (n.t === '사' ? -30 : n.t === '마' ? -60 : 10)) > 60 || (P.origin.status === '천민') !== /천민|노비/.test(n.from || '') || n.rels.includes('원수');
-      const gift = proposeGift(P); say(P, `${J(gift, '을를')} 품에 넣고 ${J(n.name, '을를')} 찾아갔다. 내가 물었다. "평생을 함께해 주겠느냐." 내민 손이 떨렸다.`, 'love', P.month);
-      if (gap) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 웃다가 이내 얼굴이 흐려졌다. "그런데 우리 집에서는…" 혼약은 맺었지만 집안의 반대가 거세다.`, 'big', P.month); }
+      const mine = LIFE.LOVE && LIFE.LOVE.mine(P, n) && !n.blessed; // 내 처지가 한참 위면 반대하는 쪽은 내 집안이다(2026-12-09)
+      const gap = !n.blessed && (Math.abs(P.align - (n.t === '사' ? -30 : n.t === '마' ? -60 : 10)) > 60 || (P.origin.status === '천민') !== /천민|노비/.test(n.from || '') || n.rels.includes('원수')) || mine;
+      const mem = LIFE.LOVE && LIFE.LOVE.memory(P, n);
+      const gift = proposeGift(P); say(P, `${J(gift, '을를')} 품에 넣고 ${J(n.name, '을를')} 찾아갔다.${mem ? ` ${J(mem, '을를')} 이야기하다 말이 끊겼다.` : ''} 내가 물었다. "평생을 함께해 주겠느냐." 내민 손이 떨렸다.`, 'love', P.month);
+      if (mine) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 작게 덧붙였다. "${LIFE.LOVE.house(P).n}의 어른들이 나를 받아 주실까요." 혼약은 맺었지만 가문 어른들의 눈이 곱지 않다.`, 'big', P.month); }
+      else if (gap) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 웃다가 이내 얼굴이 흐려졌다. "그런데 우리 집에서는…" 혼약은 맺었지만 집안의 반대가 거세다.`, 'big', P.month); }
       else { say(P, `${J(n.name, '은는')} 대답 대신 ${J(gift, '을를')} 받아 들고 오래 들여다보았다. "이거, 평생 하고 다닐 거예요."`, 'big', P.month); yield* wed(P, n); }
     }
-  } else if (n.rels.includes('혼약')) {
-    const r2 = check(P, '의지', 60);
-    say(P, r2.ok ? pk(P, [`${n.name}의 집 대문 앞에 사흘을 서 있었다. 나흘째 아침, 문이 열리고 그 아버지가 나왔다. "들어오게. 밥은 먹고 서 있어야지." 마침내 허락이 떨어졌다.`, `혼사를 반대하던 어른 앞에 무릎을 꿇었다. "제가 가진 것은 이 몸 하나뿐입니다. 그 몸으로 지키겠습니다." 어른은 오래 담뱃대만 두드리다가 고개를 끄덕였다.`]) : pk(P, [`${n.name}의 집에서 또 문전박대를 당했다. 담 너머로 ${J(n.name, '이가')} 우는 소리가 들렸다.`, `"근본도 모르는 자에게 딸을 줄 수는 없네." 어른의 말은 이번에도 같았다. 아직 벽이 높다.`]), r2.ok ? 'ok' : 'ng', P.month);
-    if (r2.ok) yield* wed(P, n);
+  } else if (n.rels.includes('혼약')) { // 혼약 뒤의 벽은 의지 판정 한 번이 아니라 내가 고르는 길로 넘는다. 누가 반대하는지도 처지를 따른다(engine/romance.js LOVE.barAsk, 2026-12-09)
+    if (LIFE.LOVE) yield* LIFE.LOVE.barAsk(P, n, wed);
   }
 }
 function* wed(P, n) {
   if (P.spouse && P.spouse !== n && P.spouse.alive !== false && (P.spouse.rels || []).includes('배우자')) { say(P, `이미 ${kinWord(P, P.spouse)} ${J(P.spouse.name, '이가')} 있다. 혼례는 올리지 않았다.`, 'muted', P.month); return; } // 26단계: 산 배우자가 있으면 다시 혼인하지 않는다
   if (['자식', '아버지', '어머니', '형제자매', '손주'].some(r => (n.rels || []).includes(r))) return;
   { const mo = LIFE.SOC && LIFE.SOC.mourning(P); if (mo) { say(P, `${J(mo.name, '을를')} 보낸 지 세 해가 지나지 않았다. 혼례는 미루었다.`, 'muted', P.month); return; } } // 사별 뒤 재혼은 3년 뒤부터(p26-bonds 7장)
+  if (!P.bonds.includes(n)) meet(P, n); // 혼담으로 온 사람이 인연 목록에 없이 배우자가 되던 것(2026-12-09)
   n.rels = n.rels.filter(x => !['정인', '혼약', '마음에 둔 사람'].includes(x)).concat('배우자', '가족');
   n.family = true; n.home = P.place;
   P.spouse = n; P.married = P.year; know(P, n, 5); ruleBreak(P, '혼인');
@@ -5894,9 +5916,24 @@ function* wed(P, n) {
 // 중매·세가 혼담은 선을 보는 만남으로 시작한다
 function* matchmaking(P) {
   if (P.spouse || loveOf(P) || P.age < 18 || P.age > 38) return;
+  if (P.flags.matchSelf > P.year - 5) return; // "제 짝은 제가 고릅니다" 뒤 다섯 해는 주선이 오지 않는다
   if (P.R() >= 0.06 * (1 + stageOf(P.fame) * 0.3) * (P.flags.matchPush >= P.year - 1 ? 5 : 1)) return;
+  const sexW = P.sex === 'm' ? 'f' : 'm', L = LIFE.LOVE;
+  // 2026-12-09 사용자 불만: 천하제일인·명문 직계에게 주선이 한참 아래 사람을 잇는다. 처지가 높으면 집안이 동맹·숙적을 따져 이름 있는 집안의 자제를 고른다
+  const fit = L && L.high(P) ? L.fitMate(P) : null;
+  if (fit) {
+    const hf = L.house(P), pw = L.pow(P), n = fit;
+    const broker = makeNpc(P, hf ? `${hf.n}의 총관` : '혼담을 전하러 온 총관', [0, 0], { sex: 'm', band: [0, 1], martial: false }); broker.age = 50 + Math.floor(P.R() * 10);
+    const text = `${hf ? `${hf.n}의 어른들이` : '어른들이'} 혼처를 골랐다. ${n.matchWhy}. 상대는 ${L.mateLine(n)}. 총관이 그쪽 집안의 서찰을 내밀었다. "선 자리만이라도 보시지요."`;
+    const ch = yield { ask: '혼담', text, options: [['선을 본다', '만나서 정한다'], ['내 짝은 내가 고르겠다고 한다', pw.top ? '누구도 내 혼사를 대신 정하지 못한다. 몇 해는 혼담이 오지 않는다' : '어른들이 서운해한다. 몇 해는 혼담이 오지 않는다'], ['거절한다', '그쪽 집안이 서운해한다']], who: n, people: [broker, n] };
+    say(P, text, 'love'); say(P, `▸ ${['선을 본다', '내 짝은 내가 고르겠다고 한다', '거절한다'][ch] || '선을 본다'}`, 'pick');
+    if (ch === 1) { P.flags.matchSelf = P.year; if (!pw.top) for (const b of familyOf(P).filter(b => b.alive && (b.rels.includes('아버지') || b.rels.includes('어머니')))) b.bond -= 3; say(P, `"제 짝은 제가 고릅니다." 총관이 서찰을 도로 품에 넣었다. ${pw.top ? '그 뒤로 가문에서 혼담 이야기를 꺼내는 사람이 없었다.' : '어른들은 혀를 찼지만 몇 해는 두고 보기로 했다.'}`, 'muted'); return; }
+    if (ch === 2) { if (n.fid) repAdd(P, n.fid, -5); say(P, `${n.org} 쪽에 정중한 거절의 글을 보냈다. 답장은 짧았다.`, 'muted'); return; }
+    meet(P, n, '마음에 둔 사람'); n.bond = 25; know(P, n, 2); L.mark(P, n, '선을 보던 날');
+    say(P, `${n.org}의 후원 정자에서 ${J(n.name, '과와')} 마주 앉았다. ${n.temper ? `${J(n.temper, '은는')} 사람이었다. ` : ''}처음에는 둘 다 찻잔만 보다가, 무공 이야기가 나오자 말이 풀렸다. 혼인은 서두르지 않기로 했다.`, 'love');
+    return;
+  }
   const rich = stageOf(P.fame) >= 2 && P.R() < 0.5;
-  const sexW = P.sex === 'm' ? 'f' : 'm';
   const n = makeNpc(P, rich ? (sexW === 'f' ? '세가의 아가씨' : '세가의 공자') : (sexW === 'f' ? '이웃 처녀' : '이웃 총각'), [-3, -1], { sex: sexW });
   n.sex = sexW; fleshOut(P, n); if (rich) { const f = pk(P, G.FACTIONS.filter(x => x.cat === '세가')); n.org = f.n; n.name = (f.sur || '') + n.name.slice(1); }
   const text = rich ? `${n.org}에서 혼담을 넣었다. 선을 보자 한다. 상대는 ${n.name}.` : `중매쟁이가 ${J(n.name, '과와')}의 선 자리를 가져왔다.`;
@@ -5905,7 +5942,7 @@ function* matchmaking(P) {
   const ch = yield { ask: '혼담', text, options: [['선을 본다', '만나서 정한다'], ['거절한다', '']], who: n, people: [broker, n] };
   say(P, text, 'love'); say(P, `▸ ${ch ? '거절한다' : '선을 본다'}`, 'pick');
   if (ch === 1) return;
-  meet(P, n, '마음에 둔 사람'); n.bond = 15 + (rich ? 10 : 0); know(P, n, 2);
+  meet(P, n, '마음에 둔 사람'); n.bond = 15 + (rich ? 10 : 0); know(P, n, 2); if (L) L.mark(P, n, '선을 보던 날');
   say(P, `${J(n.name, '과와')} 마주 앉았다. ${n.temper ? `${J(n.temper, '은는')} 인상이었다.` : ''}`, 'love');
 }
 
@@ -6349,7 +6386,7 @@ function* visitGo(P, n, why) {
     const r = P.R();
     if (r < 0.4 && P.wealth >= 20) { const g = Math.round(Math.min(P.wealth * 0.15, 30 + P.age * 2)); P.wealth -= g; n.bond += 10; say(P, `살림이 쪼들린다는 말에 ${money(g)}을 놓고 왔다.`, 'bond', P.month); }
     else if (r < 0.7 && (n.age || 0) >= 55) { P.flags.timeUsed = (P.flags.timeUsed || 0) + 1; n.bond += 15; say(P, `앓아누운 ${J(n.name, '을를')} 한 달 동안 곁에서 돌봤다.`, 'bond', P.month); if (P.R() < 0.5) { n.age += 0; say(P, '자리에서 일어나 마당을 걸었다.', 'ok', P.month); } }
-    else if (!P.spouse && P.age >= 18 && P.age <= 40) { P.flags.matchPush = P.year; say(P, '밥상머리에서 혼담 이야기가 나왔다. 혼처를 알아보겠다 한다.', 'bond', P.month); }
+    else if (!P.spouse && P.age >= 18 && P.age <= 40) { P.flags.matchPush = P.year; const hf = LIFE.LOVE && LIFE.LOVE.high(P) && LIFE.LOVE.house(P); say(P, hf ? `${hf.n}의 어른들이 내 혼처를 두고 의논을 시작했다는 말을 들었다. 어느 집안과 손을 잡을지가 곧 내 짝이 누구일지다.` : '밥상머리에서 혼담 이야기가 나왔다. 혼처를 알아보겠다 한다.', 'bond', P.month); } // 명문 직계의 혼처는 집안의 정치다(2026-12-09)
     else say(P, LIFE.D ? LIFE.D.vary(P, '집안', '집안 이야기로 밤을 새웠다. 동네 누가 죽고 누가 혼인했는지 다 들었다.') : '집안 이야기로 밤을 새웠다. 동네 누가 죽고 누가 혼인했는지 다 들었다.', 'muted', P.month);
     return;
   }
@@ -7969,7 +8006,7 @@ function* year(P) {
       if (!P.alive) return;
     }
     const away = away0(); // 연계 이야기를 따라가거나 갇힌 동안에는 길 떠남·수소문·소문 쫓기가 기다린다
-    if (P.pendingTravel && !away) { yield* travelStep(P); if (!P.alive) return; }
+    if (P.pendingTravel && !away && !(LIFE.LOVE && LIFE.LOVE.heavy(P))) { yield* travelStep(P); if (!P.alive) return; } // 배가 부르면 먼 길은 해산 뒤로 미룬다(2026-12-09)
     if (!closed && !away) { yield* leadStep(P); if (!P.alive) return; }
     // 소문. 붐비는 해의 소문은 미뤄 둔다(아직 살아 있으면 이듬해 같은 달에 닿는다)
     if (P.rumorQueue.length) P.rumorQueue = P.rumorQueue.filter(x => !(x.until < P.year * 12 + mo)); // 철 지난 소문은 버린다
@@ -7980,6 +8017,7 @@ function* year(P) {
     }
     if (!closed && !away && (mo === 6 || mo === 12)) { yield* threadYear(P); if (!P.alive) return; }
     recover(P, 1);
+    if (P.preg && LIFE.LOVE) { yield* LIFE.LOVE.pregMonth(P, mo); if (!P.alive) return; } // 잉태·해산은 폐관·연계·옥중에도 달마다 흐른다(2026-12-09)
     const busy = closed || !!(P.chain && !P.chain.paused) || !!P.captivity || !!P.jail; // 23단계: 연계 이야기 동안에는 달의 잔일도 쉰다. 한 해 중간에 갇혀도 마찬가지
     if (P.age >= 16 && !busy) { yield* loveStep(P, sch); if (!P.alive) return; }
     if (P.age >= 8 && !busy) { yield* bondStep(P, sch); if (!P.alive) return; }
@@ -7989,7 +8027,7 @@ function* year(P) {
       const act = months[Math.floor((mo - 1) * n12) % months.length];
       // 아이 일정의 가족 칸(9~12월)은 거의 비어 가을·겨울 놀이(추수 장, 겨울 땔감)가 한 번도 안 떴다. 아이에게 가족 칸은 동네·집안 일 칸이다
       let [p, src] = P.age < 15 && act === '가족' ? [0.3, '놀이'] : ACT_EV[act] || [0, null];
-      if ((P.hurt || 0) >= 2 && ['유람', '협행', '의뢰'].includes(src)) src = null; // 크게 다친 몸은 바깥일을 나서지 않는다(자동 진행은 autoRest가 요양으로 돌리지만 손으로 고른 길은 그대로였다)
+      if (((P.hurt || 0) >= 2 || (LIFE.LOVE && LIFE.LOVE.heavy(P))) && ['유람', '협행', '의뢰'].includes(src)) src = null; // 배가 부른 몸(다섯 달째부터)도 바깥일을 나서지 않는다(2026-12-09) // 크게 다친 몸은 바깥일을 나서지 않는다(자동 진행은 autoRest가 요양으로 돌리지만 손으로 고른 길은 그대로였다)
       if (src === '생업' && !P.career) src = null; // 생업이 없는 몸에 가게 손님·보호비 사건이 오지 않는다
       if (src && P.R() < p / 3 * mulF) {
         let s = src;
@@ -8045,7 +8083,8 @@ function* year(P) {
   if (!P.flags.hidden) { P.fame = Math.max(P.fameMax * 0.3, P.fame * 0.98); P.infamy = Math.max(P.infamyMax * 0.3, P.infamy * 0.99); }
   if (P.spouse && P.married && P.year - P.married >= 40) addAch(P, '백년해로');
   { const lv = loveOf(P); if (lv && lv.met < P.year) lv.bond -= 5; }
-  if (P.spouse && P.spouse.alive && !P.spouse.captive && !P.captivity && P.age >= 19 && P.age <= 45 && P.R() < 0.18) { P.kids++; const child = makeNpc(P, '자식', [0, 0], { band: [0, 0], sex: P.R() < 0.5 ? 'f' : 'm', martial: false, surname: (LIFE.HOUSE ? LIFE.HOUSE.kidSurname : (P2, d) => d)(P, P.sex === 'm' ? P.surname : (P.spouse.surname || surnameOf(P.spouse.name))) }); child.age = 0; child.family = true; child.home = (P.spouse && P.spouse.home) || P.place; child.bond = 55; meet(P, child, '자식'); child.rels.push('가족'); say(P, `자식 ${J(child.name, '이가')} 태어났다. (${P.kids}째)`, 'bond'); if (P.kids >= 5) addAch(P, '다복'); }
+  // 아이는 잉태(P.preg)에서 시작해 열 달 뒤 달의 고리에서 태어난다(engine/romance.js LOVE.pregMonth). 2026-12-09 사용자 불만: 홀몸이 아닌 때 없이 갑자기 아이를 낳았다
+  if (LIFE.LOVE && LIFE.LOVE.conceive) LIFE.LOVE.conceive(P);
   if (stageOf(P.fame) >= 2 && P.R() < 0.15) gainMen(P, 1 + Math.floor(P.R() * 4), '이름을 듣고 찾아온 사람');
   if (P.real >= 900) addAch(P, '백전노장');
   if (P.flags.bloodYear && P.year > P.flags.bloodYear) { addAch(P, '혈겁의 생존자'); P.flags.bloodYear = null; }
