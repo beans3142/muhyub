@@ -36,6 +36,13 @@ const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 }, 
 const AGE_FIX = { B32_2: 18, B32_3: 22, C02f: 38, C20: 28, B26: 28, C28: 14, C18: 48, C21: 48,
   // 2026-12-09 전수 눈 검사(_workspace/npc_visual_audit/notes.tsv): 그림에 보이는 나이로 고친다. 마흔 넘게 적힌 젊은 얼굴, 예순으로 적힌 중년 얼굴이 많았다
   A12_3: 19, A09_3: 19, A07_3: 18, A19: 62, A22_n1: 26, A23_n1: 28, A24_n1: 30, A18_3: 38, A27_n1: 46, B02: 24, B02_n4: 50, B03_n1: 30, B07: 42, B07_s3: 24, B09_n4: 50, B11_n2: 42, B13_n6: 46, B13_n7: 48, B13_n9: 45, B22_n5: 44, B23: 28, B27: 44, B29_n1: 40, B32: 23, B32_n1: 26, C04_n5: 17, C04_n6: 16, C04f_n1: 28, C04f_n3: 25, C06_n1: 32, C08f: 30, C08f_n1: 36, C11: 34, C11m_n2: 45, C13_n8: 50, C13_n9: 50, C14: 28, C14_3: 25, C16f_n1: 30, C23_3: 25, C25f_n2: 28, C29f_n1: 30, C30: 36, D03_n1: 40, D03_n3: 45, D12_n2: 46, D13: 45, D14: 38, D14_n1: 17, E01: 46, E02_n2: 46, E03_n2: 28, E05_n2: 36, E05_n3: 30, E08: 58, G14_s3: 26, G15_s3: 26, G19: 28, G22: 30, G26: 30, K_sect_dgf_2: 28, K_sect_dgm_2: 28, G12: 30, G13: 33, K_sect_elf_2: 28, K_sect_g1f: 32, K_sect_g1f_2: 27 };
+// 성장 그래프(line): 한 사람의 그림 묶음. 같은 line의 그림은 같은 사람을 나이·길(직책·부류)만 달리 그린 것이다.
+// 이름 규칙: <뿌리>_s<나이 단계>[_<길>] — A08(14세 평민 소년) → A08_s2(21세 평민) / A08_s2_sect(21세 문파 제자) / A08_s2_black(21세 왈패) → A08_s3_… 처럼
+// 한 소년이 어떤 삶을 사느냐에 따라 여러 갈래로 자란다. 각 그림의 age·cls가 그 마디의 나이와 길이다.
+// 이름 규칙을 따르지 않지만 같은 사람으로 그린 그림은 GROW_LINK에 뿌리를 적는다.
+// ui/core.js는 아는 사람이 나이 단계를 넘거나 길이 바뀌면 같은 line에서 지금 나이·직책에 맞는 마디를 고른다(2026-12-09 사용자 요청: 인물별 성장 그래프, 역변 방지)
+const GROW_LINK = { B07_s3: 'B07' };
+const lineOf = id => GROW_LINK[id] || id.replace(/_s\d(_[a-z]+)?$/, '');
 function clsOf(id) {
   if (CLS_FIX[id]) return CLS_FIX[id];
   const base = id.replace(/(_s\d)?(_\d)?$/, '').replace(/_s\d$/, '');
@@ -64,8 +71,11 @@ for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).s
     const age = AGE_FIX[row.id] ?? row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
     if (!Number.isFinite(age) || age <= 0 || !['male','female'].includes(row.sex)) continue;
     const c = clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
-    meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}) };
+    meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(/^[NM]\d|^P_/.test(row.id) ? {} : { line: lineOf(row.id) }), ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}) };
   }
 }
 fs.writeFileSync(path.join(dir, 'portrait_meta.js'), '// tools/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.\nwindow.PORTRAIT_META = ' + JSON.stringify(meta, null, 1) + ';\n');
+// 성장 줄기 요약: 두 단계 이상 그림이 있는 줄기 수
+{ const L = {}; for (const [k, v] of Object.entries(meta)) if (v.line) (L[v.line] = L[v.line] || new Set()).add(v.age < 10 ? 0 : v.age < 16 ? 1 : v.age < 35 ? 2 : v.age < 55 ? 3 : 4);
+  console.log(`${Object.keys(L).length} growth lines, ${Object.values(L).filter(x => x.size > 1).length} with more than one age stage`); }
 console.log(`${Object.keys(meta).length} portrait metadata entries`);

@@ -485,9 +485,12 @@ function npcClasses(n, P, age) {
 const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && hasArt(k)));
 const fitCache = new Map();
 let FIT_AVOID = null;
+// 이 사람이 전에 쓰던 그림(나이 단계가 바뀌어 다시 고를 때만). 맞는 그림 여럿 중 성장 그래프(art/face_graph.js)에서 그 얼굴과 가장 닮은 것을 고른다
+let FIT_PREV = null;
+const graphScore = (prev, k, age) => { const g = window.FACE_GRAPH && FACE_GRAPH[prev], m = PORTRAIT_META[k], l = g && m && g[faceStage(age)] && g[faceStage(age)][m.cls]; if (!l) return 0; for (let i = 0; i < l.length; i += 2) if (l[i] === k) return l[i + 1]; return 0; };
 function fitFace(n, P, cand) {
   const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
-  const wb = personWb(n, P), key = [n.name, role, age, sex, n.fid, n.realm, n.career, n.temper, n.family ? 1 : 0, n.disguise ? 1 : 0, wb, cand].join('|');
+  const wb = personWb(n, P), key = [n.name, role, age, sex, n.fid, n.realm, n.career, n.temper, n.family ? 1 : 0, n.disguise ? 1 : 0, wb, cand, FIT_PREV].join('|');
   if (!FIT_AVOID && fitCache.has(key)) return fitCache.get(key);
   const w = npcClasses(n, P, age), boss = BOSS_ROLE.test(role), elder = ELDER_PIC_ROLE.test(role) || age >= 70;
   const mood = moodOf(n.temper), c0 = cand && artFile(cand), m0 = c0 && PORTRAIT_META[c0], maxW = Math.max(...Object.values(w)), core = roleCore(role);
@@ -537,7 +540,9 @@ function fitFace(n, P, cand) {
   // 역할 규칙이 고른 그림이 맞으면 그것(같은 그림의 얼굴 판 고르기는 variant가 한다)
   // FNV 해시의 낮은 비트는 이름 글자에 묶여 있어(아이 형편 %2와 같이 움직임) 섞은 뒤 고른다. 안 섞으면 동무 그림 일부가 전혀 안 나왔다
   const hv = hashStr((n.name || role) + '|fit'), hm = Math.imul(hv ^ (hv >>> 16), 0x45d9f3b) >>> 0;
-  const pick = list.length ? list[((hm ^ (hm >>> 13)) >>> 0) % list.length] : null;
+  let pick = list.length ? list[((hm ^ (hm >>> 13)) >>> 0) % list.length] : null;
+  // 나이 단계를 넘은 아는 사람: 맞는 그림 중 전 얼굴과 가장 닮은 것(그래프 점수 0.25 미만이면 닮은 것이 없다고 보고 평소대로)
+  if (FIT_PREV && list.length > 1) { let bs = 0.25; for (const k of list) { const sc = graphScore(FIT_PREV, k, age); if (sc > bs) { bs = sc; pick = k; } } }
   // 뽑힌 그림이 역할 규칙의 그림이면 그 규칙이 붙인 꼬리(옷 색 등)를 그대로 둔다
   // (꼬리를 살리는 것은 역할 규칙의 그림이 이 사람 나이에 맞을 때만. C28(14세)의 얼굴 판 C28_2(17세)가 뽑혔는데 C28을 돌려주어 열여섯 표사가 열네 살 그림으로 나왔다, 2026-12-09)
   const out = !pick ? null : c0 && m0 && faceStage(m0.age) === faceStage(age) && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') ? cand : pick;
@@ -568,12 +573,21 @@ function npcFace(n, P) {
   if (m && m.dis === dis) {
     if (!whole || (!m.id && m.sex === sex && m.st === st)) return m.id;
     // 고른 그림이 지금의 나이·성별에도 맞으면 그대로 쓴다(조각으로 먼저 본 사람도 여기서 굳는다). 나이 단계가 바뀌었거나 처음 짐작한 나이가 틀렸으면 다시 고른다
-    if (m.id && (/^[NM]\d/.test(m.id) || compatibleArt(artFile(m.id), age, sex))) { if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
+    // 나이가 단계 경계를 막 넘었어도 그림에 보이는 나이와 열 해 안쪽이면 같은 얼굴을 그대로 쓴다(held). 한 번 붙든 그림은 그 단계가 끝날 때까지 놓지 않는다(단계 중간에 바뀌지 않게). 경계(16·35·55세)마다 다른 사람 얼굴로 바뀌던 역변을 줄인다(2026-12-09)
+    const near = id => { const mm = window.PORTRAIT_META && PORTRAIT_META[artFile(id)]; return mm && mm.sex === sex && Math.abs(mm.age - age) <= 10 && (mm.age < 16) === (age < 16); };
+    if (m.id && (/^[NM]\d/.test(m.id) || compatibleArt(artFile(m.id), age, sex) || near(m.id) || (m.held && m.st === st && m.sex === sex))) { if (!compatibleArt(artFile(m.id), age, sex) && !/^[NM]\d/.test(m.id)) { memo.set(n.name, { ...m, weak: false, sex, st, held: true }); return m.id; } if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
   }
   // 나이 단계가 바뀐 사람은 전에 쓰던 그림의 다른 나이 판(B01_s2 → B01, C29 → C29_s4)이 있으면 그것으로 늙힌다. 다른 사람 얼굴로 바뀌지 않게(2026-12-08)
   const old = m && m.dis === dis && m.id && !/^[NM]\d/.test(m.id) && artFile(m.id).replace(/_s\d$/, '');
-  const aged = old && [old, ...[0, 1, 2, 3, 4].map(k => `${old}_s${k}`)].find(k => k !== artFile(m.id) && compatibleArt(k, age, sex));
-  let id = aged ? aged + (String(m.id).includes('~') ? '~' + String(m.id).split('~')[1] : '') : npcFaceOnce(n, P);
+  // 성장 줄기(meta.line, tools/gen_portrait_meta.js): 이름이 달라도 같은 사람으로 그린 그림을 함께 본다
+  const line = old && window.PORTRAIT_META && (PORTRAIT_META[artFile(m.id)] || {}).line, lineIds = line ? Object.keys(PORTRAIT_META).filter(k => PORTRAIT_META[k].line === line) : [];
+  // 같은 사람의 여러 갈래(평민·문파 제자·왈패 …) 중 지금 직책·처지에 맞는 부류(npcClasses 무게가 큰 것)를 고른다. 맞는 갈래가 없으면 나이만 맞는 마디
+  // 지금 처지에 안 맞는 부류의 성장판은 쓰지 않는다(평민 소년이 마교에 들었는데 평민 청년 그림으로 자라던 문제). 그때는 성장 그래프로 닮은 그림을 고른다
+  const cw = old ? npcClasses(n, P, age) : {};
+  const agedC = old ? [...new Set([old, ...[0, 1, 2, 3, 4].map(k => `${old}_s${k}`), ...lineIds])].filter(k => k !== artFile(m.id) && compatibleArt(k, age, sex) && cw[PORTRAIT_META[artFile(k)].cls] > 0) : [];
+  const aged = agedC.sort((a, b) => (cw[PORTRAIT_META[artFile(b)].cls] || 0) - (cw[PORTRAIT_META[artFile(a)].cls] || 0))[0];
+  let id = aged ? aged + (String(m.id).includes('~') ? '~' + String(m.id).split('~')[1] : '') : null;
+  if (!aged) { FIT_PREV = old ? artFile(m.id) : null; try { id = npcFaceOnce(n, P); } finally { FIT_PREV = null; } }
   // 한 생에서 이미 다른 사람이 쓰는 그림이면 다른 그림을 찾는다. 형제 둘, 손님 둘이 같은 얼굴로 나오던 문제(2026-12-08). 맞는 그림이 그것뿐이면 그대로
   const taken = new Set([...memo].filter(([k, v]) => k !== n.name && v.id).map(([, v]) => artFile(v.id)));
   if (!aged && id && !/^[NM]\d|^P_/.test(id) && taken.has(artFile(id))) {
