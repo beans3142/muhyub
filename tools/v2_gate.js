@@ -1,5 +1,5 @@
 // ver 2 검토 게이트. 규칙: docs/v2-gates.md
-// 실행: node tools/v2_gate.js [생 수] [--show] [--seed N]
+// 실행: node tools/v2_gate.js [생 수] [--show] [--seed N [--start jeong|sa|ma|il]]  (시드만 주면 게이트 실행 때와 같은 시작점을 쓴다)
 // v2/index.html이 부르는 스크립트를 그대로 불러, 시작점 넷을 고르게 돌려 가며 생을 자동으로 굴린다.
 global.window = global;
 const fs = require('node:fs'), path = require('node:path');
@@ -7,8 +7,8 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) {
   const src = m[1];
-  if (/ui\/core\.js$|v2\/ui\.js$/.test(src)) continue;
-  require(path.join(root, 'v2', src));
+  if (/ui\/core\.js$|(^|\/)ui(-pre)?\.js$/.test(src)) continue; // 화면 스크립트는 브라우저에서만 돈다
+  require(path.join(root, src)); // v2/index.html은 <base href="../">라 주소가 저장소 맨 위 기준이다
 }
 LIFE.init();
 const V2 = window.V2;
@@ -24,8 +24,16 @@ const bump = (k, ok) => { const r = RES[k] = RES[k] || { n: 0, ok: 0 }; r.n++; i
 
 const GONE = V2.GONE_NAMES; // ver 2 세계에 없는 세력 이름
 const PEOPLE = V2.PEOPLE;   // ver 2 인물(이름, born, died)
-const DEAD_OK = /생전|옛|죽은|돌아가신|무덤|유품|전설|남긴|추모|기리|제사|떠난|잃은|죽었|숨졌|세상을 떠|최후|마지막|입적|위패|영전|일기/;
-const START_HOME = V2.START_HOME; // 시작점마다 태어날 수 있는 곳 id 목록
+const ALLP = PEOPLE.concat(V2.PEERS || []); // 또래도 죽은 뒤 산 사람처럼 나오면 안 된다
+const DEAD_OK = /생전|옛|죽은|돌아가신|무덤|유품|전설|남긴|추모|기리|제사|떠난|잃은|죽었|숨졌|세상을 떠|최후|마지막|입적|위패|영전|일기|먼저 갔다|뒤를 이어/;
+const START_HOME = V2.START_HOME;
+// 이름이 글에 나왔는가. 두 글자 이하 이름은 앞뒤가 다른 낱말에 붙어 있지 않을 때만 센다(하연 ≠ 하연화).
+const NAMED_RE = {};
+const named = (t, n) => {
+  if (n.length > 2) return t.includes(n);
+  const re = NAMED_RE[n] = NAMED_RE[n] || new RegExp(`(?<![가-힣])${n}(?:이|가|은|는|을|를|과|와|의|에게|도|만|께|에서|이다|이었다|이라)?(?![가-힣])`);
+  return re.test(t);
+}; // 시작점마다 태어날 수 있는 곳 id 목록
 
 function runLife(seed, start) {
   const P = V2.create({ seed, start });
@@ -51,15 +59,15 @@ function checkLife(P, asks) {
   for (const c of P.log) for (const l of c.lines || []) {
     const t = strip(l.t); if (!t) continue;
     if (/기원전/.test(t)) fail('G1a', seed, `${c.year} ${t.slice(0, 80)}`);
-    for (const m of t.matchAll(/(\d{3,4})년/g)) { const y = +m[1]; if (y >= 100 && (y < 1400 || y > 1700)) fail('G1a', seed, `${c.year} ${t.slice(0, 80)}`); }
+    for (const m of t.matchAll(/(\d{3,4})년(?!\s*(?:전|간|동안|\())/g)) { const y = +m[1]; if (y >= 1000 && (y < 1400 || y > 1700)) fail('G1a', seed, `${c.year} ${t.slice(0, 80)}`); } // 세 자리 수는 햇수다(106년 함께 등)
     for (const n of GONE) if (t.includes(n)) fail('G1b', seed, `${c.year} 「${n}」 ${t.slice(0, 70)}`);
-    if (l.cls !== 'world') for (const p of PEOPLE) {
+    if (l.cls !== 'world') for (const p of ALLP) {
       const d = (X.people[p.id] || {}).diedY ?? p.died;
-      if (d != null && c.year > d + 1 && t.includes(p.name) && !DEAD_OK.test(t)) fail('G1c', seed, `${c.year} ${p.name}(${d}년 죽음) ${t.slice(0, 70)}`);
+      if (d != null && c.year > d + 1 && named(t, p.name) && !DEAD_OK.test(t)) fail('G1c', seed, `${c.year} ${p.name}(${d}년 죽음) ${t.slice(0, 70)}`);
     }
     if (t.length > 10 && l.cls !== 'opts' && l.cls !== 'pick') seen[t] = (seen[t] || 0) + 1;
   }
-  bump('G1d', !Object.values(seen).some(n => n > 5));
+  { const rep = Object.entries(seen).filter(([, n]) => n > 5); bump('G1d', !rep.length); for (const [t, n] of rep.slice(0, 2)) fail('G1d', seed, `${n}번: ${t.slice(0, 70)}`); }
   const homes = START_HOME[P.v2.start] || [];
   if (!homes.includes(P.home)) fail('G1e', seed, `${P.v2.start} 시작인데 ${P.home}에서 태어났다`);
 
@@ -103,7 +111,7 @@ function checkLife(P, asks) {
 
   // ---- G4 메인스트림 ----
   if (P.age >= 35) bump('G4a', P.v2.heard.length > 5);
-  if (P.v2.start !== 'il' && P.year >= 1527 && P.v2.memberAt1520) bump('G4b', P.v2.orders.length > 0);
+  if (P.v2.start !== 'il' && P.year >= 1527 && P.v2.memberAt1520 && P.v2.memberAt1527 === P.v2.memberAt1520) bump('G4b', P.v2.orders.some(o => !o.invite)); // 사문에 든 채 1527년까지(문서 G4b)
 
   // ---- G5 끼어들기 ----
   const months = Object.values(asks); for (const n of months) bump('G5a', n <= 3);
@@ -113,7 +121,7 @@ function checkLife(P, asks) {
 const starts = V2.START_IDS;
 const t0 = Date.now();
 for (let i = 0; i < (ONE != null ? 1 : N); i++) {
-  const seed = ONE != null ? ONE : 9100 + i * 7919, start = starts[i % starts.length];
+  const seed = ONE != null ? ONE : 9100 + i * 7919, start = ONE != null ? (args.includes('--start') ? args[args.indexOf('--start') + 1] : starts[((ONE - 9100) / 7919 | 0) % starts.length] || starts[0]) : starts[i % starts.length];
   let res;
   try { res = runLife(seed, start); } catch (e) { fail('G0', seed, `${start} 생이 멈췄다: ${e.stack.split('\n').slice(0, 3).join(' | ')}`); continue; }
   checkLife(res.P, res.asks);
@@ -126,6 +134,6 @@ const ZERO = ['G0', 'G1a', 'G1b', 'G1c', 'G1e', 'G2a', 'G2b', 'G2c', 'G2d', 'G3a
 let bad = 0;
 console.log(`ver 2 게이트: ${ONE != null ? '시드 ' + ONE : N + '생'} (${((Date.now() - t0) / 1000).toFixed(1)}초)`);
 for (const g of ZERO) { const l = fails[g] || []; if (l.length) bad++; console.log(`${l.length ? '실패' : '통과'} ${g} ${l.length}건`); if (SHOW || l.length) for (const x of l.slice(0, SHOW ? 30 : 3)) console.log('   ', x); }
-for (const [g, [th]] of Object.entries(RATIO)) { const r = RES[g]; if (!r || !r.n) { console.log(`없음 ${g} (대상 없음)`); continue; } const v = r.ok / r.n; const ok = v >= th; if (!ok) bad++; console.log(`${ok ? '통과' : '실패'} ${g} ${(100 * v).toFixed(1)}% (기준 ${th * 100}% 이상, ${r.n}건)`); }
+for (const [g, [th]] of Object.entries(RATIO)) { if (SHOW && fails[g]) for (const x of fails[g].slice(0, 30)) console.log('   ', g, x); const r = RES[g]; if (!r || !r.n) { console.log(`없음 ${g} (대상 없음)`); continue; } const v = r.ok / r.n; const ok = v >= th; if (!ok) bad++; console.log(`${ok ? '통과' : '실패'} ${g} ${(100 * v).toFixed(1)}% (기준 ${th * 100}% 이상, ${r.n}건)`); }
 const ages = notes.age || []; if (ages.length) console.log(`참고: 죽은 나이 중앙 ${ages.slice().sort((a, b) => a - b)[ages.length >> 1]}, 까닭 ${Object.entries(notes.cause).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + ' ' + v).join(', ')}`);
 process.exit(bad ? 1 : 0);
