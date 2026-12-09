@@ -102,7 +102,8 @@ BD.all = function (P) {
   const tr = P.bdx || {}, b0 = base(P), v = {}, part = {};
   for (const k of KEYS) { v[k] = b0[k] + (tr[k] || 0); part[k] = { b: b0[k], t: tr[k] || 0, l: 0, s: 0, why: [] }; }
   // 몸 상태: 후유증·특성
-  for (const t of P.traits) { const m = TRAIT[t.n]; if (m) for (const [k, d] of Object.entries(m)) { v[k] += d; part[k].s += d; part[k].why.push(`${t.n} ${d > 0 ? '+' : ''}${d}`); } }
+  // 타고난 특성의 세부(fx.bd, data/traits_body.js)와 후유증 표(TRAIT). 갈래 이름(힘·속도…)이나 '모두'로 적으면 그 갈래 전부에
+  for (const t of P.traits) for (const m of [TRAIT[t.n], (t.fx || {}).bd]) if (m) for (const [k0, d] of Object.entries(m)) for (const k of (BYK[k0] ? [k0] : k0 === '모두' ? KEYS : KEYS.filter(x => BYK[x][1] === k0))) { v[k] += d; part[k].s += d; part[k].why.push(`${t.n} ${d > 0 ? '+' : ''}${d}`); }
   // 상처
   for (const w of P.wounds || []) {
     if (!(w.left > 0)) continue;
@@ -132,11 +133,15 @@ const mod = (P, k) => clamp((BD.v(P, k) - 50) / 12, -8, 8);
 BD.mod = mod;
 
 // ---------- 단련(겪을수록 자란다) ----------
-function tcap(P, k) { const a = P.apt || {}, g = BYK[k][1], apt = g === '마음' ? (a.심성 ?? 50) : ['지능', '기술'].includes(g) ? (a.오성 ?? 50) : (a.근골 ?? 50); return 20 + P.realm * 7 + (apt - 50) / 3; }
+function tcap(P, k) { const a = P.apt || {}, g = BYK[k][1], apt = g === '마음' ? (a.심성 ?? 50) : ['지능', '기술'].includes(g) ? (a.오성 ?? 50) : (a.근골 ?? 50); return 20 + P.realm * 7 + (apt - 50) / 3 + tfx(P, k, 'bdcap', 0, (x, y) => x + y); }
+// 특성이 세부의 단련을 바꾼다: fx.bdg{키|갈래|모두: 배율}(빨리 붙는다), fx.bdcap{키|갈래|모두: 더할 값}(더 높이 오른다)
+function tfx(P, k, key, init, op) { let r = init; for (const t of P.traits || []) { const m = (t.fx || {})[key]; if (!m) continue; const v = m[k] ?? m[BYK[k][1]] ?? m.모두; if (typeof v === 'number') r = op(r, v); } return r; }
+BD.tfx = tfx;
 BD.gain = function (P, k, amt, why) {
   if (!BYK[k] || !(amt > 0)) return 0;
   const x = P.bdx || (P.bdx = {}), cur = x[k] || 0, cap = tcap(P, k);
   const young = P.age < 25 ? 1.3 : P.age > 50 ? 0.6 : 1;
+  amt *= tfx(P, k, 'bdg', 1, (x, y) => x * y);
   const d = cur >= cap ? amt * 0.05 : amt * young * (1 - cur / Math.max(1, cap)) * (cur < 0 ? 1.5 : 1);
   x[k] = cur + d;
   const u = P.bdUse || (P.bdUse = {}); u[k] = P.year;
@@ -193,6 +198,11 @@ BD.qiMul = P => clamp(1 + (BD.v(P, '내력 순환') - 50) / 220, 0.6, 1.8);
 BD.grit = P => clamp((BD.v(P, '투지') + BD.v(P, '통증 내성') - 100) / 160, 0, 0.6);
 // 눈(engine/qi.js eye)에 더한다
 BD.eyeAdd = P => clamp((BD.v(P, '간파') + BD.v(P, '동체시력') - 100) / 200, -0.4, 0.8);
+// 손으로 하지 않는 싸움(자동·사건 싸움, life.js fight)에도 몸이 닿는다. 바탕(큰 스탯에서 나온 몫)은 이미 무위에 들어 있으니,
+// 그 위에 얹힌 것 — 타고난 특성·상처(몸 상태)와 단련의 절반 — 만 센다(연결은 바탕에서 나오니 뺀다). 싸움에 늘 쓰이는 세부 여덟 가지의 그 몫을 더해 승산에 곱한다:
+// 한 가지가 +12면 약 +2%, 여덟 가지가 고루 +20이면 +27%에서 막힌다(−15%~+15%). 수로 고르는 싸움(engine/qi.js)은 합마다 그 수에 쓰이는 세부로 따로 가른다
+const EDGE = ['반사신경', '동체시력', '균형감', '지구력', '체중 이동', '타격력', '내력 순환', '통증 내성'];
+BD.fightEdge = P => { const v = BD.all(P), pt = P._bdC.part; return clamp(EDGE.reduce((a, k) => a + clamp(pt[k].s + pt[k].t * 0.5, -40, 60), 0) / 600, -0.15, 0.15); };
 // 살기: 대치에서 상대의 숨을 먼저 깎는다
 BD.dread = P => Math.max(0, (BD.v(P, '살기') - 60) / 4);
 

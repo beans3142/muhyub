@@ -175,7 +175,7 @@ ARC.노름 = function* (P, n, s, mo) {
       say(P, `${I().J(k, '은는')} "애가 뭘 안다고" 하며 상을 엎었다. 그 뒤로 내게 말을 걸지 않았다.`, 'ng', mo); bump(n, -8);
     } else if (c === 2) {
       const g = grade(check(P, '순발', 45, 0, '뒤밟기'));
-      if (g >= 2) { s.seen = 2; say(P, `골목 끝 노름방 문틈으로 ${I().J(k, '을를')} 보았다. 골패를 쥔 손이 떨리고 있었다. 앞에 쌓인 것은 우리 집 쌀값이었다.`, 'muted', mo); if (g === 3) gainTrait(P, '눈치 빠른 아이', '어른들의 거짓말을 일찍 알았다.'); }
+      if (g >= 2) { s.seen = 2; say(P, `골목 끝 노름방 문틈으로 ${I().J(k, '을를')} 보았다. 골패를 쥔 손이 떨리고 있었다. 앞에 쌓인 것은 우리 집 쌀값이었다.`, 'muted', mo); if (g === 3) gainTrait(P, '눈치 빠름', '어른들의 거짓말을 일찍 알았다.'); }
       else { say(P, `들켰다. ${k}에게 끌려와 밤새 매를 맞았다.`, 'ng', mo); hurtMe(P, 1); bump(n, -10); }
     } else say(P, '모르는 척 이불을 뒤집어썼다. 문 여닫는 소리는 새벽까지 이어졌다.', 'muted', mo);
     next(P, s); return;
@@ -274,7 +274,7 @@ H.soldYear = function* (P) {
   if (c === opts.findIndex(o => o[0] === learn)) {
     const g = grade(check(P, '이해', 45, 0, '엿보기'));
     if (g >= 2) {
-      if (cap.where === '기루') { P.st.이해 = (P.st.이해 || 0) + 6; P.st.지략 = (P.st.지략 || 0) + 6; if (g === 3) gainTrait(P, '눈치 빠른 아이', '손님 얼굴만 보고 술값을 셈하게 되었다.'); say(P, '손님들 장부를 어깨너머로 보며 글자를 깨쳤다. 웃는 얼굴과 속이 다른 사람을 가려내게 되었다.', 'ok', mo); }
+      if (cap.where === '기루') { P.st.이해 = (P.st.이해 || 0) + 6; P.st.지략 = (P.st.지략 || 0) + 6; if (g === 3) gainTrait(P, '눈치 빠름', '손님 얼굴만 보고 술값을 셈하게 되었다.'); say(P, '손님들 장부를 어깨너머로 보며 글자를 깨쳤다. 웃는 얼굴과 속이 다른 사람을 가려내게 되었다.', 'ok', mo); }
       else if (cap.where === '대갓집') { P.st.학식 = (P.st.학식 || 0) + 8; say(P, '서당 창밖에서 천자문을 다 외웠다. 도련님보다 먼저 외웠다.', 'ok', mo); }
       else if (cap.where === '객잔') { if (giveArt && !P.arts.length && g === 3) giveArt(P, '삼류', null, '객잔 뒤뜰에서 낭인의 수련을 엿보며 익혔다'); else { P.st.반응 = (P.st.반응 || 0) + 6; say(P, '밤마다 장작더미 뒤에서 낭인의 발놀림을 흉내 냈다.', 'ok', mo); } }
       else { P.st.체력 = (P.st.체력 || 0) + 8; P.st.근력 = (P.st.근력 || 0) + 6; say(P, '돌짐을 지고 비탈을 뛰어오르게 되었다. 감독이 혀를 찼다.', 'ok', mo); }

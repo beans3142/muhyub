@@ -116,7 +116,7 @@ E.woundOffers = function (P) {
   }
   if (w.k === '내상' && ok1('qi')) out.push({ n: '운기로 내상을 다스린다', hint: '잘 되면 낫는 날이 당겨진다. 서두르면 도지고, 무거운 내상이면 위험하다', go: function* () {
     // 2026-12-04: 크게 풀림 / 조금 / 효과 없음 / 도짐 / 막힌 혈이 트임 / (위중이면) 기운이 되돌아쳐 폐인이 될 수도
-    mark('qi'); const r = check(P, '정신력', 45 + w.lv * 5), neg = ['조급함', '성급함', '성급한 버릇', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
+    mark('qi'); const r = check(P, '정신력', 45 + w.lv * 5), neg = ['조급함', '성급함', '성급함', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
     const k = roll([['great', r.ok ? 0.24 : 0.08], ['some', 0.34], ['none', 0.18], ['relapse', (0.06 + 0.05 * w.lv) * (1 + neg)], ['open', r.ok ? 0.06 : 0.02], ['wreck', w.lv >= 3 ? 0.05 * (1 + neg) : 0]]);
     if (k === 'great') treatWound(P, 0.5, fresh(P, 'qiok', ['기를 실낱처럼 돌려 막힌 혈을 하나씩 풀었다. 가슴의 응어리가 옅어졌다.', '뭉친 어혈을 기로 밀어내자 검은 피를 한 사발 토했다. 그 뒤로 몸이 가벼웠다.']));
     else if (k === 'some') treatWound(P, 0.8, fresh(P, 'qisome', ['하루 두 번 기를 돌려 상처 언저리를 데웠다. 더디지만 조금씩 나아졌다.', '새벽마다 한 주천씩, 서두르지 않고 기를 돌렸다. 숨이 조금 깊어졌다.']));

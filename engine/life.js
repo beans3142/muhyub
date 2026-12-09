@@ -272,7 +272,7 @@ function fxOne(P, t, key, v, tag) { const k = tMult(P, t); if (k === 1 || !FX_SC
 const fxAll = (P, key) => { const out = []; for (const t of P.traits) { const fx = t.fx || {}; if (fx[key] != null) out.push(fxOne(P, t, key, fx[key], '')); if (fx.age) for (let i = 0; i < fx.age.length; i++) { const w = fx.age[i]; if (w[key] != null && (w.from == null || P.age >= w.from) && (w.to == null || P.age <= w.to)) out.push(fxOne(P, t, key, w[key], '@' + i)); } } return out; };
 LIFE.tLv = tLv;
 const mulOf = (P, key) => fxAll(P, key).reduce((m, v) => m * (typeof v === 'object' && v && v.mul ? v.mul : 1), 1);
-const hasTrait = (P, n) => P.traits.some(t => t.n === n);
+const hasTrait = (P, n) => { const a = (G.TRAIT_ALIAS || {})[n]; return P.traits.some(t => t.n === n || t.n === a); }; // 합쳐진 옛 이름도 읽는다(data/traits_tune.js)
 const placeName = id => (G.PLACES2[id] || {}).n || id;
 const regionOf = id => (G.PLACES2[id] || {}).r;
 
@@ -1117,7 +1117,7 @@ function* fight(P, n, opts = {}) {
   // 전투 중 돈오(2026-12-03 사용자: 전투 중에 깨달음을 얻어 내공이 극적으로 오르는 맛): 목숨을 건 팽팽한 싸움, 특히 밀리는 중에 사생결단으로 나설 때 드물게 벽이 깨진다(engine/scene.js SC.dono)
   if (!kid && LIFE.SC && LIFE.SC.dono && P.alive) { const d = yield* LIFE.SC.dono(P, n, opts, res, p); if (d) p = clamp(p + (1 - p) * 0.6, 0, 0.97); }
   // 세부 몸: 반응은 첫 수를, 지속은 목숨을 건 긴 싸움을 가른다
-  if (!kid) { const re = clamp(statMod(P, '반응') / 200, -0.1, 0.1), ji = opts.lethal ? clamp(statMod(P, '지속') / 300, -0.07, 0.07) : 0; p = clamp(p * (1 + re + ji), 0, 1); P.bodyEdge = Math.abs(re) >= 0.06 ? (re > 0 ? '반응' : '굼뜸') : Math.abs(ji) >= 0.05 ? (ji > 0 ? '지속' : '지침') : null; }
+  if (!kid) { const re = clamp(statMod(P, '반응') / 200, -0.1, 0.1), ji = opts.lethal ? clamp(statMod(P, '지속') / 300, -0.07, 0.07) : 0; p = clamp(p * (1 + re + ji + (LIFE.BS && LIFE.BS.fightEdge ? LIFE.BS.fightEdge(P) : 0)), 0, 1); P.bodyEdge = Math.abs(re) >= 0.06 ? (re > 0 ? '반응' : '굼뜸') : Math.abs(ji) >= 0.05 ? (ji > 0 ? '지속' : '지침') : null; }
   const u = P.R();
   let stage = u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
   if (stage === '대패' && P.real > 500 && P.R() < Math.min(0.25, (P.real - 500) / 2000)) stage = '패';
@@ -1693,7 +1693,8 @@ function rollTraits(P) {
   const clash = traitClash;
   const out = [];
   for (const t of G.TRAITS || []) if (P.R() * 1e7 < t.p * (o.traitMul || (o.traitX2 ? 2 : 1)) && !clash(out, t)) { if (t.sex === 'f' && P.sex !== 'f') continue; out.push(t); }
-  const pool = (G.TRAITS_MINOR || []).slice(); let n = d6(P) % 3 + 1 + d6(P) % 3 + 1, guard = 0;
+  // 소소한 특성은 둘에서 넷(2026-12-09 사용자: 특성이 너무 많다. 전에는 둘에서 여섯)
+  const pool = (G.TRAITS_MINOR || []).slice(); let n = d6(P) % 3 + 2, guard = 0;
   while (n > 0 && pool.length && guard++ < 200) { const t = wpick(P, pool, x => x.w || 10); pool.splice(pool.indexOf(t), 1); if (!clash(out, t)) { out.push(t); n--; } }
   P.traits = out;
   P.hidden = o.revealTraits ? [] : out.filter(t => !LIFE.MINOR_IDS.has(t.id)).map(t => t.id);
@@ -1952,13 +1953,13 @@ function birthFx(P, fx = {}) {
   for (const [k, v] of Object.entries(fx.saga || {})) P.sagaWeights[k] = (P.sagaWeights[k] || 1) * v;
   if (fx.fatherDies) { const n = storyPerson(P, '아버지'); if (n) n.alive = false; }
   if (fx.motherDies) { const n = storyPerson(P, '어머니'); if (n) n.alive = false; }
-  for (const name of fx.traits || []) {
-    const tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_EVENT || [])].find(t => t.n === name);
+  for (const name0 of fx.traits || []) {
+    const name = TA(name0), tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_EVENT || [])].find(t => t.n === name);
     if (tr && !hasTrait(P, name)) { P.traits = P.traits.filter(x => !traitClash([tr], x)); P.traits.push(tr); say(P, `자란 집에서 「${name}」의 버릇을 익혔다.`, 'birth'); }
   }
 }
 // 유전(12단계 보강): 부모는 집안의 결(생업·무가)에 맞는 재주와 몸의 체질을 지니고, 자식은 그것을 확률로 물려받는다
-const traitByName = n => [...(G.TRAITS || []), ...(G.TRAITS_MINOR || [])].find(t => t.n === n);
+const traitByName = n => [...(G.TRAITS || []), ...(G.TRAITS_MINOR || [])].find(t => t.n === TA(n));
 function parentTraits(P, og) {
   const H = G.HEREDITY; if (!H) return [];
   const out = [], pool = (og.martial || og.join ? H.martial : []).concat(H[og.career] || []);
@@ -2059,6 +2060,11 @@ LIFE.traitProse = function (t, P) {
   if (fx.eventRate) out.push((mulIn({ v: fx.eventRate }) || 1) >= 1 ? '이런저런 일이 자주 생긴다' : '일이 잘 생기지 않는다');
   if (fx.deviate) out.push((mulIn({ v: fx.deviate }) || 1) >= 1 ? '수련하다 기혈이 뒤틀리기 쉽다' : '기혈이 잘 뒤틀리지 않는다');
   if (fx.immune) out.push(`${[].concat(fx.immune).join('·').replace(/ 판정/g, '')}에 흔들리지 않는다`);
+  // 세부 능력치(data/traits_tune.js): 크게 움직이는 것부터 셋, 단련 배율, 단련 한계
+  if (fx.bd) { const l = Object.entries(fx.bd).filter(([, v]) => typeof v === 'number' && v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); if (l.length) out.push('세부 ' + l.slice(0, 4).map(([k, v]) => `${k} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join('·')); }
+  if (fx.bdg) { const l = Object.entries(fx.bdg).filter(([, v]) => typeof v === 'number' && v !== 1); if (l.length) { const up = l.filter(x => x[1] > 1), dn = l.filter(x => x[1] < 1); if (up.length) out.push(`${up.map(x => x[0] === '모두' ? '몸 전체' : x[0]).join('·')} 단련이 ${MUL_WORD(Math.max(...up.map(x => x[1])))} 빨리 붙는다`); if (dn.length) out.push('단련이 더디게 붙는다'); } }
+  if (fx.bdcap) out.push('단련으로 오를 수 있는 끝이 남보다 높다');
+  if (fx.covet) out.push('이 몸을 탐하는 자들이 찾아온다');
   // 원문에서 숫자·기호가 든 대목은 위에서 말로 옮겼으니 버리고, 말로만 된 대목을 남긴다
   const rest = String(t.e || '').split(/[,]\s*/).map(x => x.trim()).filter(x => x.length >= 3 && !/[0-9`×±+−%]|판정|배율|상한|DC/.test(x));
   const all = out.concat(rest);
@@ -2687,7 +2693,7 @@ LIFE.localCrisis = localCrisis;
 
 
 // ---------- 상태에 따라 갈리는 결과(12단계 보강): 같은 사건·같은 선택도 자질·특성·몸·처지에 따라 다른 이야기가 된다 ----------
-// 조건 문법(data/outcomes.js의 w, 사건 need.cond): '근골:하&오성:상', 'trait:승부욕', '!trait:겁', '내상', 'hurt>=2', 'realm>=2', 'age<10',
+// 조건 문법(data/outcomes.js의 w, 사건 need.cond): '근골:하&오성:상', 'trait:호승심', '!trait:겁', '내상', 'hurt>=2', 'realm>=2', 'age<10',
 // 'arts'·'noArts', 'rich'·'poor', 'member', 'force', 'female'·'male', 'yy:음'·'yy:양', 'ma>=40', 'align>=20', 'real>=300', 'men>=10', 'npc:realm>me'
 const APT_OF = {}; for (const l of Object.values(BRANCH)) for (const [s, a] of l) APT_OF[s] = a;
 function aptLv(P, k) { const v = k === '근오' ? ((P.apt.근골 ?? 50) + (P.apt.오성 ?? 50)) / 2 : P.apt[k] ?? 50; return v >= 72 ? 2 : v < 38 ? 0 : 1; }
@@ -3567,7 +3573,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^pill:(.+)$/))) yield* eatPill(P, m[1]);
     else if ((m = e.match(/^qi\+(\d+)$/))) { P.pqi += +m[1]; say(P, +m[1] >= 20 ? '몸 안에 기운이 차올랐다. 다스려 녹이면 내공이 될 것이다.' : '몸 안에 기운이 조금 고였다.'); }
     else if ((m = e.match(/^weapon:(.+)$/))) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[m[1]] || 1; if (lv > P.weapon) { P.weapon = lv; say(P, `${J(m[1], '을를')} 손에 넣었다.`, 'big'); } }
-    else if ((m = e.match(/^trait:(-?)(.+)$/))) { const tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_ACQ || []), ...(G.TRAITS_EVENT || []), ...(G.TRAITS_LIFE || []), ...(G.TRAITS_AGE || [])].find(x => x.n === m[2]); if (m[1]) { if (LIFE.D) LIFE.D.traitOff(P, m[2]); P.traits = P.traits.filter(x => x.n !== m[2]); } else if (tr && !hasTrait(P, tr.n)) { for (const x of P.traits.filter(x => traitClash([tr], x))) loseTrait(P, x.n, `「${tr.n}」${J(tr.n, '이가').slice(-1)} 생기며`); /* 반대 특성은 함께 지니지 않는다(2026-12-04 QA: 물과 친함·물이 무서움) */ P.traits.push(tr); if (LIFE.D) LIFE.D.traitOn(P, tr); say(P, `특성 「${tr.n}」${J(tr.n, '이가').slice(-1)} 붙었다.`, 'big'); } }
+    else if ((m = e.match(/^trait:(-?)(.+)$/))) { m[2] = TA(m[2]); const tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_ACQ || []), ...(G.TRAITS_EVENT || []), ...(G.TRAITS_LIFE || []), ...(G.TRAITS_AGE || [])].find(x => x.n === m[2]); if (m[1]) { if (LIFE.D) LIFE.D.traitOff(P, m[2]); P.traits = P.traits.filter(x => x.n !== m[2]); } else if (tr && !hasTrait(P, tr.n)) { for (const x of P.traits.filter(x => traitClash([tr], x))) loseTrait(P, x.n, `「${tr.n}」${J(tr.n, '이가').slice(-1)} 생기며`); /* 반대 특성은 함께 지니지 않는다(2026-12-04 QA: 물과 친함·물이 무서움) */ P.traits.push(tr); if (LIFE.D) LIFE.D.traitOn(P, tr); say(P, `특성 「${tr.n}」${J(tr.n, '이가').slice(-1)} 붙었다.`, 'big'); } }
     else if ((m = e.match(/^skill\+(\d+)$/))) { const c = P.career || (P.age < 16 && P.flags.homeCareer); if (c) P.skill[c] = Math.min(1000, (P.skill[c] || 0) + +m[1]); } // 아이는 거드는 가업의 손이 는다
     else if (e === 'rung+1') { if (P.career) yield* careerPromote(P, true); }
     else if (e === 'rank+1') { if (P.member) promote(P, 'merit'); }
@@ -3972,7 +3978,7 @@ const WT_TXT = {
 const WT_GROW = { 다리: ['근력', '유연'], 팔: ['순발', '반응'], 몸통: ['정교', '반응'], 내상: ['이해', '정교'] };
 function woundedTrainRoll(P, w, art) {
   const pt = WT_PART(w), lv = w.lv, an = art ? `「${art.def.n}」` : '초식';
-  const rash = ['성급함', '성급한 버릇', '겁 없는 객기'].filter(t => hasTrait(P, t)).length, calm = ['끈기', '인내심', '느긋함', '느린 머리의 끈기', '뒤의 신중'].some(t => hasTrait(P, t));
+  const rash = ['성급함', '성급함', '겁 없는 객기'].filter(t => hasTrait(P, t)).length, calm = ['끈기', '인내심', '느긋함', '느린 머리의 끈기', '뒤의 신중'].some(t => hasTrait(P, t));
   const tough = check(P, '의지', 45 + lv * 10).ok || (w.k === '외상' && check(P, '강골', 55 + lv * 10).ok);
   const wit = Math.max(0, (P.apt.오성 || 50) - 50) / 600;
   const W = [
@@ -7502,8 +7508,11 @@ function bizOffers(P) {
 }
 
 // ---------- 후천 특성(9-22): 살아온 길이 몸과 마음에 남고, 어떤 것은 다시 지워진다 ----------
-function acqTrait(n) { return (G.TRAITS_ACQ || []).concat(G.TRAITS_LIFE || [], G.TRAITS_AGE || []).find(t => t.n === n); }
+// 합쳐진 특성(data/traits_tune.js TRAIT_ALIAS)의 옛 이름은 남는 이름으로 읽는다
+const TA = n => (G.TRAIT_ALIAS || {})[n] || n;
+function acqTrait(n) { n = TA(n); return (G.TRAITS_ACQ || []).concat(G.TRAITS_LIFE || [], G.TRAITS_AGE || []).find(t => t.n === n); }
 function gainTrait(P, n, why) {
+  n = TA(n);
   if (P.traits.some(t => t.n === n)) return false;
   if (P.flags.lostT && P.year - (P.flags.lostT[n] ?? -99) < 10) return false; // 사라진 지 열 해가 안 된 특성은 다시 붙지 않는다(붙었다 떨어졌다를 되풀이하지 않게)
   const t = acqTrait(n); if (!t) return false;
