@@ -519,7 +519,7 @@ Generate an image. Single full-body standing character illustration for a wuxia 
 Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is a major named character of the story, drawn as a new original person (not a variant of a stock face), with the specific face, body and age described. Draw plain or harsh features as they are; do not beautify unless stated. No petals, no sparkles, no blush, no cute smile. Character (a man), age 43: a heavy jaw, a shaved head, iron-grey stubble. Massive, iron armor plates over black leather, iron gauntlets, fists clenched, grim. Black-path underworld look: rough dark browns, faded black and dull red, leather, iron, patched cloth.
 ```
 
-### 악문 (남 1498~1575, 금군 총교두·궁왕)
+### 악문겸 (남 1498~1575, 금군 총교두·궁왕)
 - 정체성: a lean weathered face, a short beard, keen eyes
 - 중년 40세 (1538, 궁왕) `V2_akmun_m`
 
@@ -615,7 +615,7 @@ Generate an image. Single full-body standing character illustration for a wuxia 
 Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Glossy eye highlights, messy hair strands. Muted desaturated clothing colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. This is a major named character of the story, drawn as a new original person (not a variant of a stock face), with the specific face, body and age described. Draw plain or harsh features as they are; do not beautify unless stated. No petals, no sparkles, no blush, no cute smile. Character (a man), age 48: the Namgung square jaw, a neat beard, calm eyes. Tall, slate-blue robe with silver thunder embroidery, sword drawn, poised. Namgung clan look: slate-blue and silver brocade, a lightning-pattern emblem, a straight sword.
 ```
 
-### 당연 (여 1580~1652, 당가 태상장로·화왕)
+### 당연화 (여 1580~1652, 당가 태상장로·화왕)
 - 정체성: a narrow elegant face, a beauty mark, sharp eyes; mature beauty with no glamour effects
 - 중년 43세 (1623, 화왕) `V2_dangyeon_m`
 
