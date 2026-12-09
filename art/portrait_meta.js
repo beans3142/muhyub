@@ -2997,6 +2997,101 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "mood": "warm"
  },
+ "B13_n6": {
+  "age": 64,
+  "sex": "m",
+  "cls": "inn"
+ },
+ "B13_n7": {
+  "age": 60,
+  "sex": "m",
+  "cls": "inn",
+  "mood": "warm"
+ },
+ "B13_n8": {
+  "age": 70,
+  "sex": "m",
+  "cls": "inn",
+  "mood": "warm"
+ },
+ "B13_n9": {
+  "age": 58,
+  "sex": "m",
+  "cls": "inn",
+  "mood": "sly"
+ },
+ "C28_n6": {
+  "age": 22,
+  "sex": "f",
+  "cls": "escort",
+  "mood": "warm"
+ },
+ "C28_n7": {
+  "age": 27,
+  "sex": "f",
+  "cls": "escort",
+  "mood": "calm"
+ },
+ "C29_n6": {
+  "age": 66,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "C29_n7": {
+  "age": 60,
+  "sex": "m",
+  "cls": "escort",
+  "mood": "calm"
+ },
+ "B31_n3": {
+  "age": 22,
+  "sex": "m",
+  "cls": "escort",
+  "mood": "warm"
+ },
+ "C28_n8": {
+  "age": 26,
+  "sex": "m",
+  "cls": "escort"
+ },
+ "C29f_n1": {
+  "age": 46,
+  "sex": "f",
+  "cls": "escort"
+ },
+ "B27_n6": {
+  "age": 22,
+  "sex": "m",
+  "cls": "med",
+  "mood": "warm"
+ },
+ "B27_n7": {
+  "age": 25,
+  "sex": "m",
+  "cls": "med"
+ },
+ "B07_n6": {
+  "age": 46,
+  "sex": "m",
+  "cls": "herb"
+ },
+ "C22m_n1": {
+  "age": 22,
+  "sex": "m",
+  "pal": "monk",
+  "cls": "monk",
+  "mood": "warm"
+ },
+ "C13_n10": {
+  "age": 23,
+  "sex": "m",
+  "cls": "black"
+ },
+ "C13_n11": {
+  "age": 26,
+  "sex": "m",
+  "cls": "black"
+ },
  "C17m_n3": {
   "age": 64,
   "sex": "m",
