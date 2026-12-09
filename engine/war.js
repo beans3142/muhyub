@@ -369,7 +369,7 @@ W.campaign = function* (P, o) {
       if (!P.alive) return end(false, true);
       if (r.win) { won(); log(`${J(champ.name, '이가')} 무릎을 꿇었다. 우리 진에서 함성이 터졌다.`, 'big'); } else { lost(); log(`${J(champ.name, '이가')} 칼을 거두며 웃었다. 저쪽 진에서 북이 울렸다.`, 'ng'); }
     } else if (k === 'lead') {
-      const r = yield* i.fight(P, L, { title: '일기토', lethal: true, noGap: true });
+      const r = yield* i.fight(P, L, { title: '일기토', lethal: true, noGap: true, battle: true });
       if (!P.alive) return end(false, true);
       if (r.win) { st.duelWin++; B.mom += 40; me.mor += 10; foe.mor -= 20; B.leaderDown = true; foe.cunning = false; log(`${J(L.name, '이가')} 쓰러졌다. 저쪽 진의 깃발이 하나둘 기울었다.`, 'big'); }
       else { B.mom -= 40; me.mor -= 20; log(`${J(L.name, '을를')} 넘지 못했다. 피를 토하며 진으로 돌아왔다.`, 'ng'); }

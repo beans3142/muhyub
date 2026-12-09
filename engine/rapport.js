@@ -242,10 +242,12 @@ function ensureCast(P) {
   }
   const T = master(P);
   if (T && !elders(P).length && P.R() < 0.5 && P.age >= 11) {
-    const n = i.makeNpc(P, '사숙', [0, 2], { band: [Math.max(1, (T.realm || 2) - 1), Math.min(6, (T.realm || 2))], martial: true, keep: true });
-    n.org = f.n; n.fid = f.id; n.age = Math.max(36, (T.age || 50) - 2 - Math.floor(P.R() * 8)); n.role = '사숙';
+    const fem = P.R() < 0.3, n = i.makeNpc(P, fem ? '사고' : '사숙', [0, 2], { band: [Math.max(1, (T.realm || 2) - 1), Math.min(6, (T.realm || 2))], martial: true, keep: true, sex: fem ? 'f' : 'm' });
+    n.org = f.n; n.fid = f.id; n.sex = fem ? 'f' : 'm'; n.age = Math.max(36, (T.age || 50) - 2 - Math.floor(P.R() * 8));
+    if (f.lad === 'sect' && f.rel === '도' && /[진인도장자]$/.test(T.name || '')) n.name = LIFE.religiousName(P, f, true, Math.max(0, (P.member.gen || 3) - 1)); /* 사부가 도호로 불리는 문파면 사숙도 도호로(2026-12-09) */
+    const call = LIFE.sectCall(P, n, 1); n.role = call; /* 사부의 사제는 사숙, 사매는 사고(2026-12-09 사용자: 사고·사저 같은 말도 있다) */
     i.meet(P, n, '사문 어른'); n.bond = Math.max(n.bond || 0, 8); n.rpCast = P.year;
-    say(P, `사부 ${T.name}의 사제, 사숙 ${J(n.name, '이가')} 산문에 돌아왔다. 연무장을 한 바퀴 돌며 아이들 칼을 하나하나 보았다. 내 앞에서는 한참 서 있다 갔다.`, 'bond');
+    say(P, `사부 ${T.name}의 ${fem ? '사매' : '사제'}, ${call} ${J(n.name, '이가')} 산문에 돌아왔다. 연무장을 한 바퀴 돌며 아이들 칼을 하나하나 보았다. 내 앞에서는 한참 서 있다 갔다.`, 'bond');
   }
 }
 
@@ -411,11 +413,11 @@ const link = (a, b, k) => { (a.links = a.links || {})[b.id] = k; (b.links = b.li
 reg('elders', 0.35, P => { const T = master(P); if (!T || !sectLife(P) || P.age < 13 || !sameSect(P, T)) return []; const E = elders(P).find(e => !['friend', 'learn'].includes((e.links || {})[T.id]) && cool(P, e, 'elders', 5)); return E ? [E] : []; }, function* (P, E) {
   const T = master(P), why = pk(P, ['젊은 날 같은 여인을 마음에 두었다', '장문인 자리를 두고 갈라섰다', '한 사람이 비무에서 다른 사람의 팔을 다치게 했다', '돌아가신 사조의 비급 한 권이 사라졌다']);
   if (!(E.links || {})[T.id]) link(T, E, 'feud');
-  const text = `사부 ${J(T.name, '과와')} ${E.role || '사숙'} ${J(E.name, '은는')} 같은 스승 밑에서 자랐다. 그런데 수십 년째 한 상에 앉지 않는다. 동문들 말로는 ${why}고 한다. 오늘 연무장에서 ${J(E.name, '이가')} 내 초식을 보다 혀를 찼다. "${T.name} 사형 버릇이 그대로구나."`;
+  const text = `사부 ${J(T.name, '과와')} ${E.role || '사숙'} ${J(E.name, '은는')} 같은 스승 밑에서 자랐다. 그런데 수십 년째 한 상에 앉지 않는다. 동문들 말로는 ${why}고 한다. 오늘 연무장에서 ${J(E.name, '이가')} 내 초식을 보다 혀를 찼다. "${T.name} ${(E.age || 0) > (T.age || 0) ? (T.sex === 'f' ? '사매' : '사제') : (T.sex === 'f' ? '사저' : '사형')} 버릇이 그대로구나."`;
   yield* scene(P, '어른들의 앙금', text, E, [
     { t: '사부의 칼을 두고 하는 말이냐고 맞선다', w: 0.8, go: function* (P, E) { link(T, E, 'feud'); say(P, `${J(E.name, '이가')} 눈썹을 치켜올렸다. 그날 저녁 사부가 나를 불렀다. 꾸중인 줄 알았는데 찻잔 하나를 더 놓았다.`, 'muted'); yield* fx(P, ['bond-6'], E); bump(T, 6); } },
-    { t: '두 분 사이를 잇는 다리가 되어 본다', h: '언변. 여러 해가 걸린다', w: 0.9, go: function* (P, E) { const n0 = (T.rpBridge = (T.rpBridge || 0) + 1); if (ok(P, '언변', 62 - n0 * 6)) { link(T, E, n0 >= 2 ? 'learn' : 'cold'); say(P, n0 >= 2 ? `사부의 생일날, ${J(E.name, '이가')} 처음으로 산문 위 처소에 올라왔다. 두 분은 말없이 바둑만 두었다. 판이 끝나자 사부가 말했다. "…네 수는 여전히 느리구나." ${J(E.name, '이가')} 웃었다.` : `사숙의 말을 사부께, 사부의 말을 사숙께 조금씩 덜어 전했다. 아직 한자리에 앉지는 않지만, 서로의 안부는 묻기 시작했다.`, 'ok'); if (n0 >= 2) I().addAch(P, '앙금을 잇다'); yield* fx(P, ['bond+5'], E); bump(T, 3); } else { say(P, `"어린 것이 끼어들 일이 아니다." 두 분 다 같은 말을 했다. 그것만은 닮았다.`, 'ng'); yield* fx(P, ['bond-2'], E); } } },
-    { t: '못 들은 척 칼을 고쳐 잡는다', w: 0.6, go: function* (P, E) { say(P, '못 들은 척 같은 초식을 다시 했다. 사숙이 한 번 더 보고 갔다.', 'muted'); } },
+    { t: '두 분 사이를 잇는 다리가 되어 본다', h: '언변. 여러 해가 걸린다', w: 0.9, go: function* (P, E) { const n0 = (T.rpBridge = (T.rpBridge || 0) + 1); if (ok(P, '언변', 62 - n0 * 6)) { link(T, E, n0 >= 2 ? 'learn' : 'cold'); say(P, n0 >= 2 ? `사부의 생일날, ${J(E.name, '이가')} 처음으로 산문 위 처소에 올라왔다. 두 분은 말없이 바둑만 두었다. 판이 끝나자 사부가 말했다. "…네 수는 여전히 느리구나." ${J(E.name, '이가')} 웃었다.` : `${E.role || '사숙'}의 말을 사부께, 사부의 말을 ${E.role || '사숙'}께 조금씩 덜어 전했다. 아직 한자리에 앉지는 않지만, 서로의 안부는 묻기 시작했다.`, 'ok'); if (n0 >= 2) I().addAch(P, '앙금을 잇다'); yield* fx(P, ['bond+5'], E); bump(T, 3); } else { say(P, `"어린 것이 끼어들 일이 아니다." 두 분 다 같은 말을 했다. 그것만은 닮았다.`, 'ng'); yield* fx(P, ['bond-2'], E); } } },
+    { t: '못 들은 척 칼을 고쳐 잡는다', w: 0.6, go: function* (P, E) { say(P, `못 들은 척 같은 초식을 다시 했다. ${J(E.role && E.role.length <= 3 ? E.role : '어른', '이가')} 한 번 더 보고 갔다.`, 'muted'); } },
   ]);
 });
 // 인연끼리: 사형제 파벌
