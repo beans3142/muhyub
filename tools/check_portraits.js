@@ -59,6 +59,9 @@ spec({ age: 90, flags: { rejuv: true } }, 'P_m3_2_civ', '반로환동 남자 평
 spec({ age: 90, sex: 'f', flags: { rejuv: true } }, 'P_fbE_2_civ~e_civ', '반로환동 여자 평민은 경국지색');
 spec({ age: 90, sex: 'f', flags: { rejuv: true }, member: { fid: 'huashan', rank: 0 } }, 'P_fbB_2_jeong~huashan', '반로환동 여자 화산 제자는 경국지색 정파 옷');
 spec({ age: 90, flags: { rejuv: true }, career: 'smith' }, 'P_m2_x_rejuv', '반로환동 생업인은 전용 그림');
+spec({ age: 90, sex: 'f', traits: [{ n: '경국지색' }], flags: { rejuv: true }, member: { fid: 'demon', rank: 2 } }, 'P_fbA_2_ma', '반로환동한 경국지색 마교는 16~34 그림으로 돌아간다');
+spec({ age: 90, sex: 'f', traits: [{ n: '경국지색' }], flags: { rejuv: true }, career: 'artist', origin: { id: 'gisaeng', wealth: 1 } }, 'P_fbF_2_gisaeng', '반로환동한 경국지색 기녀는 16~34 그림으로 돌아간다');
+spec({ age: 90, sex: 'f', traits: [{ n: '경국지색' }], flags: { rejuv: true }, member: { fid: 'liushan', rank: 2 } }, 'P_fbG_2_gwan', '반로환동한 경국지색 관부는 16~34 그림으로 돌아간다');
 spec({ age: 50, member: { fid: 'demon', rank: 10 } }, 'P_m2_x_leader_demon', '천마신교 교주');
 spec({ age: 50, sex: 'f', member: { fid: 'demon', rank: 9 } }, 'P_f2_x_leader_demon', '부교주도 교주 그림');
 spec({ age: 45, member: { fid: 'league', rank: 8 } }, 'P_m2_x_leader_league', '무림맹주');
