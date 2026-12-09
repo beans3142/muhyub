@@ -9,7 +9,7 @@ for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (m[1] !== 'ui/core.j
 LIFE.init();
 const G = global, i = LIFE._in, N = +(process.argv.find(a => /^\d+$/.test(a)) || 8), DUMP = process.argv.includes('--dump');
 const TEMPER = new Set([].concat(G.TRAITS || [], G.TRAITS_MINOR || []).filter(t => t.c === '성정').map(t => t.n).concat(LIFE.ST ? Object.values(LIFE.ST.TEMPER || {}).flat() : []));
-const ORIGINS = ['demon_188', 'bandit', 'gang', 'huashan_124', 'shaolin_x', 'farmer_강남'].filter(o => o === 'shaolin_x' ? false : true);
+const ORIGINS = (process.env.ORIG ? process.env.ORIG.split(',') : ['demon_188', 'bandit', 'gang', 'huashan_124', 'farmer_강남']);
 const isFac = c => c._fac || (c._src === 'ctx' && /의 이름을 대고|관패|본보기로/.test(c.t));
 const isTmp = c => c._tmp || (c._src === 'trait' && TEMPER.has((/「([^」]+)」$/.exec(c.t) || [])[1]));
 const out = {};
@@ -22,6 +22,8 @@ LIFE.CHX.pick = function (P, t, chs, baseN, npc) {
   const nd = t.need || {}, own = !!(nd.member || nd.lad || nd.fid || nd.side || /^(sb_|ob_|sp_|fb_|bg_|dm_|x_dm)/.test(t.id || '')) && !/^sb_og_/.test(t.id || '');
   cur = { own, ask: String(t.n || ''), side: i.sideOf(P), mem: f ? f.t + (m.kind ? '/' + m.kind : '') : '-', fac: chs.filter(isFac).map(c => c.t), tmp: chs.filter(isTmp).map(c => c.t), age: P.age, id: t.id, s: String(t.s || '').slice(0, 400).replace(/s+/g, ' '), role: npc ? (npc.role || '') + (npc.org ? '@' + npc.org : '') : '', opts: chs.map(c => (c._src ? '+' : '') + c.t + (c.c === '싸움' ? '⚔' : '')).join(' / ') };
   if (process.env.KDBG && (cur.fac.length || cur.tmp.length)) console.log('KD	' + t.id + '	' + (LIFE.ST ? LIFE.ST.kindsOf(P, t, chs, npc, '').join(',') : '') + '	' + cur.fac.concat(cur.tmp).join(' | ') + '	' + String(t.s || '').replace(/\s+/g, ' ').slice(0, 260));
+  // 짝 덤프: 붙은 길과 그 장면 글 전체(전수 검사용, tools/audit_opts.js)
+  if (process.env.PAIRS) for (const c of chs.filter(c => isFac(c) || isTmp(c))) console.log('PR	' + o0 + '	' + t.id + '	' + (c._fac ? 'fac' : c._tmp ? 'tmp' : c._src) + '	' + c.t + '	' + String((t.n || '') + ' ' + (t.s || '')).replace(/\s+/g, ' ') + '	' + chs.filter(b => !b._src).map(b => b.t + (b.c === '싸움' ? '⚔' : '')).join(' / ') + '	' + (npc ? (npc.role || '') : ''));
   if (process.env.EVDUMP) console.log('EV	' + o0 + '	' + cur.mem + (P.age >= 15 ? '' : '/kid') + '	' + t.id + '|' + (t.src||'') + '	' + cur.ask + '	' + cur.role + '	' + cur.s + '	' + cur.opts);
 };
 let o0 = '';
