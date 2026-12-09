@@ -38,7 +38,9 @@ const ORIG_N = {}; // 사건이 바꾸는 이름을 되돌릴 때 쓴다
 })();
 // v1 글 안에 박힌 옛 세력 이름을 ver 2 세계의 이름으로 바꾼다
 const SUB = Object.entries(W.GONE_SUB).sort((a, b) => b[0].length - a[0].length);
-function scrubText(t) { if (typeof t !== 'string') return t; for (const [a, b] of SUB) if (t.includes(a)) t = t.split(a).join(b); return t; }
+// 날씨 머리말 뒤에 붙는 고을 소리 한 마디(솔바람이 분다 등)는 뺀다. 이벤트마다 머리말이 두 문장씩 늘어지지 않게(2026-12-10 사용자 QA: 글이 쓸데없이 길다)
+const AMBIENT = ['솔바람이 분다.', '산새도 울지 않는다.', '골짜기에 물소리가 울린다.', '물비린내가 난다.', '사공들의 노랫소리가 들린다.', '저잣거리가 시끌벅적하다.', '관아의 북소리가 들린다.', '주루마다 등불이 걸렸다.', '장꾼들이 오간다.', '개 짖는 소리만 들린다.', '모래바람이 분다.', '말 울음소리가 멀리서 들린다.'];
+function scrubText(t) { if (typeof t !== 'string') return t; for (const [a, b] of SUB) if (t.includes(a)) t = t.split(a).join(b); for (const a of AMBIENT) if (t.includes(a + ' ')) t = t.split(a + ' ').join(''); return t; }
 // v1 이름 생성기가 우연히 ver 2 인물과 같은 이름을 지으면, 받침이 같은 다른 이름으로 바꾼다(조사가 어긋나지 않게)
 const hasJong = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
 function freshName(P, old) {
@@ -773,13 +775,13 @@ D.slot = function* (P, k, mo) {
   if (k !== 'v2') { yield* oSlot.call(this, P, k, mo); return; }
   if (P.v2) yield* v2Slot(P, mo);
 };
-// 묻지 않고 넘기는 갈림길(2026-12-10 사용자 QA): 할 일 고르기는 계절마다 한 번(3·6·9·11월)만 묻고 나머지 달은 하던 일과대로 둔다.
+// 묻지 않고 넘기는 갈림길(2026-12-10 사용자 QA): 할 일 고르기는 계절마다 한 번(3·6·9·11월)만, 고를 일이 둘 이상일 때만 묻고 나머지는 하던 일과대로 둔다.
 // 영초·비급 소문은 두 해에 한 번만 붙잡는다. 나머지는 흘려듣는다
 const ASK_MONTHS = new Set(W.SEASON_MONTH);
 function quietAnswer(P, v) {
   const k = String(v.ask), opts = v.options || [];
   const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ? (o.t || o.n || '') : o);
-  if (/^이번 달 할 일/.test(k) && !ASK_MONTHS.has(P.month)) return 99;
+  if (/^이번 달 할 일/.test(k) && (!ASK_MONTHS.has(P.month) || opts.length <= 2)) return 99; // 할 만한 일이 하나뿐인 달(그 일 / 일과)은 묻지 않고 일과대로 둔다
   if (k === '소문') {
     const skip = opts.findIndex(o => /흘려듣|지나친|그만둔/.test(label(o)));
     if (skip < 0) return null;
@@ -804,6 +806,7 @@ LIFE.run = function* (P) {
       if (P.v2.sceneMo === k) m[k + 's'] = m[k + 's'] || 0;
     }
     scrubLog(P);
+    if (v && v.ask && typeof v.text === 'string') v.text = scrubText(v.text);
     if (v && v.ask && Array.isArray(v.options)) for (const o of v.options) if (o) { if (typeof o.t === 'string') o.t = scrubText(o.t); if (typeof o.d === 'string') o.d = scrubText(o.d); }
     const a = yield v; r = g.next(a);
   }
