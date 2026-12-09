@@ -46,6 +46,8 @@ T.artSeat = (P, f, d) => {
   const m = P.member; if (!m || !f || !d) return false;
   const tier = T.artTier(d); if (tier === 'low') return true;
   if (P.flags.leader === f.id) return true;
+  // 핏줄·자리가 있어도 몸이 받쳐 주지 않으면 절학을 주지 않는다: 대표 무공은 일류부터, 진산 심공·수장 전승은 절정부터(2026-12-09 사용자: 삼류인데 가문이 절세 심법을 밀어붙여 가르치는 게 말이 되냐)
+  if (P.realm < (tier === 'sig' ? 3 : 4)) return false;
   const heirBlood = bloodOf(P, f) && T.isHeir(P);
   const headDisciple = I().relPeople(P, ['스승']).some(t => t.alive !== false && (t.fid === f.id || t.org === f.n) && /장문|가주|교주|방주|궁주|문주|곡주|성주/.test(t.role || ''));
   const lad = f.lad;
