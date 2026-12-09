@@ -1690,7 +1690,9 @@ function facIntro(P, t) {
   for (const f of LIFE.FAC_BY_LEN) {
     if (P.facSeen[f.id] || !t.includes(f.n)) continue;
     P.facSeen[f.id] = P.year;
-    if (!f.d || (P.member && P.member.fid === f.id && P.member.since < P.year)) continue;
+    /* 제가 태어난 곳·몸담은 곳은 '들어 본 이름'이 아니다(2026-12-09 감사: 천마신교 신단에서 자란 아이에게 「천마신교라면 들어 본 이름이다」) */
+    const og = P.origin || {}, home = og.f === f.id || (og.join || []).includes(f.id) || (P.member && P.member.fid === f.id) || (P.flags && P.flags.expelled === f.id) || (P.flags.sectAt && P.flags.sectAt.fid === f.id);
+    if (!f.d || home) continue;
     c.intro = (c.intro || 0) + 1; c.lines.push({ t: facIntroText(f), cls: 'intro', m: null });
     if (c.intro >= 2) return;
   }
@@ -1964,6 +1966,9 @@ function lotAfter(P, sagaId, chId, c) {
 }
 // 부모가 살아 곁에 있는가(잡혀 있지 않음). which: 'f' 아버지, 'm' 어머니, 'any'
 // 문장 속 '아버지·어머니'가 내 부모인가: '맞수의 아버지', '딸이 아버지 품으로'처럼 남의 부모는 빼고 본다
+const HOME_TXT = /집안 제사|제사가 끝나|제삿날|족보|집안 어른|큰어른|문중|할머니가|할머니는|할머니께|할아버지가|할아버지는|외할머니|외할아버지|집안 빚|부모님[은는이께]|우리 집 형편/;
+// 고아로 자라 집안이 없는 사람: 고아 출신이고 곁에 있는 부모가 없다
+const noHome = P => (P.origin && (P.origin.tag || []).includes('고아')) && !parentHere(P);
 function myKinIn(txt) {
   const hit = w => { const re = new RegExp(`(^|.{0,3})(${w})`, 'g'); let m; while ((m = re.exec(txt))) { const pre = m[1]; if (!/의 ?$|[이가] $|[이가]$/.test(pre)) return true; } return false; };
   const f = hit('아버지|아빠'), m = hit('어머니|엄마');
@@ -2905,6 +2910,7 @@ function tplOk(P, t) {
   if (LIFE.CULT && LIFE.CULT.inGwan && LIFE.CULT.inGwan(P) && ((t.need && t.need.lad === 'demon') || /찻집|객잔|장터|저잣거리|관도|기루|노름|주막/.test(t.at || ''))) return false; // 관생은 담 밖 찻집·객잔에 앉지 않는다
   // 15단계 2-1: 부모가 나오는 사건은 그 부모가 살아 곁에 있을 때만, 처지(산채·노비·밀사) 중에는 집·가족·문파 입문 사건이 없다
   if (t._kin && !parentHere(P, t._kin)) return false;
+  if (t._home && noHome(P)) return false;
   if (P.lot && P.lot.k !== '채주' && (t.src === '가족' || ['집', '고향', '서원', '서당'].includes(t.at) || (t.need && (t.need.nomember || t.need.member)))) return false;
   if (t.need && t.need.cond && !cond(P, t.need.cond)) return false;
   if (t.id === 'lf_coming_of_age' && P.flags.path) return false;
@@ -3341,7 +3347,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null;
   }
   // 23단계: 별호가 있는 상대·스승은 별호를 붙여 부른다(아는 사이이거나 이름이 난 사람)
   const epi = npc && npc.epithet && ((npc.rels || []).length || npc.intel || npc.fame >= 500000 || npc.legend) ? `「${npc.epithet}」 ` : '';
-  const whoTxt = npc ? (t.who && (t.who.k === 'family' || (npc.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) ? `${kinWord(P, npc)} ${npc.name}` : t.ch.some(c => c.c === '싸움') ? per.txt : (npc.known ? `${epi}${npc.name}(${npc.local ? npc.org + ' ' : ''}${npc.role})` : `${npc.local ? npc.org + ' ' : ''}${npc.role} ${epi}${npc.name}`)) : '';
+  const whoTxt = npc ? (t.who && (t.who.k === 'family' || (npc.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) ? `${kinWord(P, npc)} ${npc.name}` : t.ch.some(c => c.c === '싸움') ? per.txt : (npc.known ? /* 아는 사람은 이름으로 부른다. 처음 얽힌 일의 배역을 괄호로 붙이지 않는다(2026-12-09 감사: 「오장천(교단 고아)」「심철(제자 지망생)」이 글에 샜다) */ (LIFE.ORG && LIFE.ORG.relWord(P, npc) ? `${epi}${npc.name}` : `${npc.local ? npc.org + ' ' : ''}${npc.role ? npc.role + ' ' : ''}${epi}${npc.name}`) : `${npc.local ? npc.org + ' ' : ''}${npc.role} ${epi}${npc.name}`)) : '';
   const wasNew = !!(npc && !npc.known && !npc.family && t.who && t.who.k !== 'family');
   if (npc) npc.known = true;
   // 아이 사건의 자연 지형은 고을 이름을 붙이지 않고 동네 말로(「호북 무당산의 들판」이 아니라 「동네 들판」)
@@ -9267,7 +9273,10 @@ LIFE.init = function () {
     (o.ch || []).forEach((r, i) => { const c = tp.ch[i < nO ? i : at + (i - nO)]; if (!c || !r) return; if (r.base) { for (const k of ['ok', 'bad', 'crit', 'fum']) if (r.base[k]) c[k] = r.base[k]; } c.r = r; });
   }
   // 부모 문장 표시(15단계 2-1): 사건 문장·선택지에 부모가 나오면 그 부모가 있어야 뽑힌다. family 지정 사건은 따로 본다
-  for (const t of LIFE.TPL) { if (t.who && t.who.k === 'family') continue; t._kin = myKinIn([t.s, ...(t.ch || []).map(c => c.t)].join(' ')); }
+  for (const t of LIFE.TPL) { if (t.who && t.who.k === 'family') continue; t._kin = myKinIn([t.s, ...(t.ch || []).map(c => c.t)].join(' '));
+    /* 집안이 있어야 하는 일(제사·족보·집안 어른·할머니 이야기): 대본 갈래까지 본다. 고아로 자란 사람에게는 오지 않는다(2026-12-09 감사: 신단에 바쳐진 고아에게 집안 제사·할머니) */
+    const sc = LIFE.SCENES && LIFE.SCENES[t.id], all = [t.s, ...(t.ch || []).map(c => c.t), ...((sc && [].concat(sc.s || [])) || [])].join(' ');
+    t._home = HOME_TXT.test(all); }
   LIFE.CLAN_SUR = new Set(G.FACTIONS.filter(f => f.sur).map(f => f.sur));
   LIFE.BIG = new Set(G.BIG_CITIES || []);
   LIFE.ARTS_BY_F = {}; LIFE.ARTS_BY_G = [[], [], [], [], [], []];

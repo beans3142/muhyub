@@ -285,6 +285,8 @@ function* debtAsk(P) {
   const sis = P.bonds.find(b => alive(b) && has(b, '형제자매') && b.sex === 'f' && (b.age || 0) >= 15 && (b.age || 0) <= 22 && !b.married);
   const me = P.sex === 'f' && P.age >= 15 && P.age <= 22 && !spouseOf(P);
   if (!me && !sis) return false;
+  /* 집안 빚은 부모가 곁에 있는 집의 일이다(2026-12-09 감사: 신단에 바쳐진 고아에게 「부모님은 고개를 들지 못했다」). 산문·교단에 사는 몸에게도 오지 않는다 */
+  if (!P.bonds.some(b => alive(b) && !b.apart && !b.missing && (has(b, '아버지') || has(b, '어머니'))) || (P.member && !['고용', '객경'].includes(P.member.kind))) return false;
   const who = me ? null : sis, lord = npc(P, '고을 토호', 'm', { age: 40 + Math.floor(P.R() * 15), band: [0, 1] });
   lord.men = 4 + Math.floor(P.R() * 5); i.meet(P, lord, '아는 사람'); h.debt = { lord: lord.id, y: P.year, who: who ? who.id : 'me' };
   const tgt = who ? `${kin(P, who)} ${who.name}` : '나';
