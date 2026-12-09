@@ -4419,6 +4419,16 @@ function rebornBody(P, n, look) {
   P.wounds = []; P.hurt = 0;
   // 최선의 모습: 풍모가 오른다. 반로환동은 젊은 날 가장 좋던 얼굴로 돌아간다
   P.apt.풍모 = Math.max(P.apt.풍모 + 10, look);
+  // 반로환동하면 젊은 날 가장 좋던 얼굴을 넘어 「경국지색」이 된다(2026-12-09 사용자 요청). 함께 지닐 수 없는 얼굴 특성(옥면·추한 얼굴·흉터)은 걷힌다
+  if (n === '반로환동' && !P.traits.some(t => t.n === '경국지색')) {
+    const d = (G.TRAITS || []).find(t => t.n === '경국지색');
+    if (d) {
+      const t = Object.assign({}, d), gone = P.traits.filter(x => traitClash([t], x));
+      for (const x of gone) loseTrait(P, x.n, false);
+      P.traits.push(t); if (LIFE.D && LIFE.D.traitOn) LIFE.D.traitOn(P, t);
+      say(P, `얼굴이 눈부시게 피어났다. 지나는 사람마다 걸음을 멈추고 돌아본다 — <b>「경국지색」</b>.`, 'big');
+    }
+  }
 }
 // 자질은 타고난 것만이 아니다(2026-12-02). 풍모를 뺀 넷이 산 만큼 자란다. 타고난 몫(3d6×5, 90까지)을 넘는 일은 드물다
 //  근골: 어린 날 사문·스승 밑에서 몸을 다지면, 그리고 경지가 오를 때마다 몸이 바뀐다
@@ -4443,6 +4453,7 @@ function realmApt(P) {
 }
 function enlArt(P) { if (LIFE.AG) LIFE.AG.onEnl(P); const m = mainArt(P); if (!m) return; const mx = artMax(m.def), b = m.sung; m.sung = Math.min(mx, m.sung + mx / 8); if (m.sung > b) say(P, `「${m.def.n}」에서 늘 막히던 대목이 이어졌다. 초식과 초식 사이가 한 호흡으로 붙는다.`, 'ok'); }
 function enlApt(P) { aptUp(P, '오성', 4); aptUp(P, '심성', 2); }
+LIFE.realmTraits = P => realmTraits(P);
 function realmTraits(P) {
   realmApt(P);
   const list = (REALM_TRAITS[P.realm] || []).slice();
