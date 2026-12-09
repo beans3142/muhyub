@@ -12,7 +12,7 @@ const lab = o => plain(Array.isArray(o) ? o[0] : (o && (o.t || o.n)) || o);
 const hint = o => Array.isArray(o) ? plain(o[1] || '') : '';
 
 // ---------- 2. 처지가 여는 길 고르기 ----------
-const SRC_W = { debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 };
+const SRC_W = { fac: 4, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 }; // fac·tmp: 내 소속의 결·성정이 여는 길(engine/stance.js)이 먼저 보인다
 const keyOf = t => plain(t).replace(/「[^」]*」/g, '「」').replace(/\([^)]*\)/g, '').replace(/[0-9,]+/g, '#').replace(/\s+/g, ' ').trim();
 CHX.pick = function (P, t, chs, baseN, npc) {
   const ex = chs.slice(baseN);
@@ -31,7 +31,9 @@ CHX.pick = function (P, t, chs, baseN, npc) {
   const keep = ranked.filter(([c, s], i) => i === 0 || s > -1.5).slice(0, 3).map(x => x[0]);
   chs.splice(baseN, chs.length - baseN, ...keep);
   for (const c of keep) { const k = keyOf(c.t); (seen[k] = (seen[k] || []).filter(x => now - x <= 12)).push(now); }
-  P._exLabels = { tick: now, set: new Set(keep.map(c => plain(c.t))) };
+  // 내 소속의 결·성정이 연 길(engine/stance.js)이 맨 앞이면 첫 장에 그대로 꺼내 둔다(2026-12-09 사용자: 소속·성정 선택지가 안 보인다)
+  const lead = keep.find(c => c._src === 'fac') || keep.find(c => c._src === 'tmp');
+  P._exLabels = { tick: now, set: new Set(keep.map(c => plain(c.t))), lead: lead ? plain(lead.t) : null };
 };
 
 // ---------- 1. 넷까지: 묶고 한 단 더 들어간다 ----------
@@ -63,7 +65,11 @@ function tree(P, q) {
     // 싸움: 어떻게 끌지(단기·장기·수하)는 한 묶음
     take(x => FIGHT_STYLE.test(x.label) && !/^먼저 피하며/.test(x.label), '싸움을 어떻게 끌지 정한다');
     // 처지가 여는 길
-    if (exSet) take(x => exSet.has(x.label), '다른 수를 쓴다');
+    const lead = P._exLabels && P._exLabels.lead;
+    if (exSet) take(x => exSet.has(x.label) && x.label !== lead, '다른 수를 쓴다');
+    // 소속·성정의 길은 원래 길 둘 다음 자리에 둔다. 넘치는 원래 길은 「다른 길을 생각해 본다」로 들어간다
+    const li = lead ? rest.findIndex(x => x.label === lead) : -1;
+    if (li > 2) { const [x] = rest.splice(li, 1); rest.splice(2, 0, x); }
   }
   let top = rest.concat(groups);
   // 자리가 남으면 묶음의 첫 길을 밖으로 꺼낸다(가장 관련 있는 처지의 길이 한눈에 보이게)
@@ -301,7 +307,7 @@ function variants(P, q) {
   for (const v of out.sort((x, y) => y.w - x.w)) { if (seen.has(v.label) || pick.some(x => x.base === v.base && x.label.split(' ')[0] === v.label.split(' ')[0])) continue; seen.add(v.label); pick.push(v); if (pick.length >= Math.min(2, MAX - os.length)) break; }
   return pick;
 }
-CHX.variants = variants;
+CHX.variants = variants; CHX.tree = tree; // 측정용(tools/sim_opts.js): 첫 장에 무엇이 보이는지
 function withVariants(P, q) {
   if (P.auto || q.input || q.sub || q.major || q.stake === '!' || q.options.length < 2 || q.options.length > 3) return null;
   const os = q.options.map(o => plain(Array.isArray(o) ? o[0] : o));
@@ -541,6 +547,8 @@ CHX.voice = function (P, q, label) {
   const l = plain(label).trim(); if (!l || /^["“「]/.test(l)) return '';
   const row = VOICE.find(v => v[0].test(l)); if (!row) return '';
   const who = q.who && q.who.name ? q.who : null;
+  { const kinV = who && /(아버지|어머니|형|누나|오라버니|언니|동생|사부|스승|부인|남편|아내|할아버지|할머니)/.test(`${who.role || ''} ${(who.rels || []).join(' ')}`); /* 내 소속의 결·성정이 정하는 한마디(engine/stance.js). 식구·스승에게는 쓰지 않는다 */
+    const sv = !kinV && LIFE.ST && LIFE.ST.voice ? LIFE.ST.voice(P, q, l) : null; if (sv != null && vh(`${q.ask}|${l}|${P.year}`) % 100 < 65) return sv; }
   if (!row[1] && !who) return '';
   const h = vh(`${q.ask}|${l}|${P.year}`);
   if (h % 100 >= 65) return ''; // 늘 붙이면 그것도 버릇처럼 보인다
