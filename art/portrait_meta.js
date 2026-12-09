@@ -5051,7 +5051,8 @@ window.PORTRAIT_META = {
   "age": 19,
   "sex": "m",
   "line": "C10_n2",
-  "cls": "demon"
+  "cls": "demon",
+  "mood": "cold"
  },
  "C10_n3": {
   "age": 27,
@@ -5085,7 +5086,7 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C10f_n2",
   "cls": "demon",
-  "mood": "warm"
+  "mood": "cold"
  },
  "C10f_n3": {
   "age": 31,
@@ -5098,7 +5099,7 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C10f_n4",
   "cls": "demon",
-  "mood": "cold"
+  "mood": "sly"
  },
  "C10_o1": {
   "age": 38,
@@ -5230,6 +5231,138 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "K_sect_km_3",
   "cls": "sect"
+ },
+ "C13f_n2": {
+  "age": 26,
+  "sex": "f",
+  "line": "C13f_n2",
+  "cls": "black",
+  "mood": "proud"
+ },
+ "C13f_n3": {
+  "age": 41,
+  "sex": "f",
+  "line": "C13f_n3",
+  "cls": "black",
+  "mood": "sly"
+ },
+ "C13f_n4": {
+  "age": 18,
+  "sex": "f",
+  "line": "C13f_n4",
+  "cls": "black",
+  "mood": "sly"
+ },
+ "C13_n12": {
+  "age": 34,
+  "sex": "m",
+  "line": "C13_n12",
+  "cls": "black",
+  "mood": "warm"
+ },
+ "C13_n13": {
+  "age": 58,
+  "sex": "m",
+  "line": "C13_n13",
+  "cls": "black",
+  "mood": "shy"
+ },
+ "C14m_n2": {
+  "age": 45,
+  "sex": "m",
+  "line": "C14m_n2",
+  "cls": "black",
+  "mood": "cold"
+ },
+ "C16_n4": {
+  "age": 17,
+  "sex": "m",
+  "line": "C16_n4",
+  "cls": "shadow",
+  "mood": "cold"
+ },
+ "C16f_n2": {
+  "age": 24,
+  "sex": "f",
+  "line": "C16f_n2",
+  "cls": "shadow"
+ },
+ "C16f_n3": {
+  "age": 38,
+  "sex": "f",
+  "line": "C16f_n3",
+  "cls": "shadow",
+  "mood": "warm"
+ },
+ "C10_n7": {
+  "age": 11,
+  "sex": "m",
+  "line": "C10_n7",
+  "cls": "demon",
+  "mood": "cold"
+ },
+ "C10_n8": {
+  "age": 14,
+  "sex": "m",
+  "line": "C10_n8",
+  "cls": "demon",
+  "mood": "proud"
+ },
+ "C10f_n5": {
+  "age": 12,
+  "sex": "f",
+  "line": "C10f_n5",
+  "cls": "demon",
+  "mood": "cold"
+ },
+ "C10f_n6": {
+  "age": 8,
+  "sex": "f",
+  "line": "C10f_n6",
+  "cls": "demon"
+ },
+ "C10_n9": {
+  "age": 7,
+  "sex": "m",
+  "line": "C10_n9",
+  "cls": "demon",
+  "mood": "warm"
+ },
+ "C10f_n7": {
+  "age": 15,
+  "sex": "f",
+  "line": "C10f_n7",
+  "cls": "demon"
+ },
+ "C10_n10": {
+  "age": 25,
+  "sex": "m",
+  "line": "C10_n10",
+  "cls": "demon",
+  "mood": "cold"
+ },
+ "C10f_n8": {
+  "age": 28,
+  "sex": "f",
+  "line": "C10f_n8",
+  "cls": "demon",
+  "mood": "cold"
+ },
+ "C10_o2": {
+  "age": 51,
+  "sex": "m",
+  "line": "C10_o2",
+  "cls": "demon",
+  "officer": true,
+  "mood": "cold"
+ },
+ "C10f_o2": {
+  "age": 46,
+  "sex": "f",
+  "line": "C10f_o2",
+  "cls": "demon",
+  "officer": true,
+  "mood": "cold"
  },
  "G01": {
   "age": 50,
