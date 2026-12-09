@@ -55,6 +55,21 @@ function tier(P) {
 }
 MAD.tier = tier;
 const TIER_CAP = [3, 3, 2, 1];
+// 다스리는 법(2026-12-10 사용자: 마교라고 다 미치지 않는다. 낮은 무공·낮은 경지일수록 이지를 잃기 쉽고, 윗사람·교의 집안은 다스리는 법을 안다).
+// 마공의 격이 정한 끝에서 경지가 높을수록 한 단씩 내려간다(절정 광증까지, 초절정부터 살심까지).
+// 교의 집안에서 났거나 교의 상급 무사 이상·장로의 제자는 다스리는 구결을 배워 한 단 더 내려간다(살심 아래로는 내리지 않는다)
+function control(P) {
+  const m = P.member, cultM = m && LIFE.CULT && LIFE.CULT.cultOf && LIFE.CULT.cultOf(P);
+  return !!(cultM && (m.born || (m.rank || 0) >= 3 || (P.cult && P.cult.master > 0)));
+}
+function capOf(P) {
+  const t = tier(P); let c = TIER_CAP[t];
+  if (!t) return c; // 마공이 아닌 광기(살겁·천살성)는 경지로 막지 않는다
+  if (P.realm >= 5) c = Math.min(c, 1); else if (P.realm >= 4) c = Math.min(c, 2);
+  if (control(P)) c = Math.max(1, c - 1);
+  return c;
+}
+MAD.capOf = capOf; MAD.control = control;
 const blood = (P, fid) => !!((P.origin && P.origin.f === fid) || (P.member && P.member.fid === fid && ['직계', '방계'].includes(P.member.kind)));
 
 // ---------- 무공 꼬리표 ----------
@@ -163,6 +178,25 @@ function down(P, m, lv) {
   if (lv === 1) setTrait(P, '살심', true, false);
   if (lv === 0) { setTrait(P, '살심', false, '칼을 쥐어도 피 냄새가 먼저 떠오르지 않는다.'); if (m.max >= 2) { m.heal++; i.addAch(P, '광기를 이겨내다'); P.events.push(`${P.age}세에 광기를 이겨 냈다`); } }
 }
+// 극마(2026-12-10 사용자): 마공으로 화경에 닿은 사람은 마의 끝에서 마성을 꺾은 것이다. 이지를 되찾고 마기를 부린다.
+// 광마로 남았던 사람도 이때 돌아온다. 화경에 닿았는데 광마로 남는 일은 없다(탈마와 같은 자리에 선다)
+function geukma(P, m, q) {
+  const f = P.flags;
+  if (P.realm < 6 || !(demon(P) || f.ipma || f.madForever)) { if (f.talma && (f.madForever || m.rage > 0)) clearMad(P, m, '마기의 고삐를 쥔 손이 붉은 안개를 걷었다. 정신이 돌아왔다.'); return; }
+  if (!f.talma) {
+    f.talma = P.year; f.geukma = P.year; setTrait(P, '입마', false, false); setTrait(P, '마기 침식', false, false); setTrait(P, '탈마', true, false);
+    I().say(P, f.madForever || m.rage > 0 ? '마의 끝에 닿았다. 몇 해를 짐승처럼 날뛰게 한 기운이 어느 날 내 손 안에서 고개를 숙였다. 이름이 돌아왔다. 극마다.' : '마의 끝에 닿았다. 마기는 이제 나를 끌고 가지 않는다. 내가 끌고 간다. 극마다.', 'big');
+    P.events.push(`${P.age}세에 극마에 이르러 마성을 꺾었다`);
+  }
+  clearMad(P, m);
+}
+function clearMad(P, m, how) {
+  const f = P.flags, was = f.madForever || m.rage > 0;
+  f.madForever = 0; f.gwangma = 0; m.rage = 0; m.lv = 0; m.pts = Math.min(m.pts, TH[1] - 1);
+  for (const t of ['이지 상실', '광증', '살심']) setTrait(P, t, false, false);
+  if (was && how) I().say(P, how, 'big');
+}
+MAD.geukma = geukma;
 function endRage(P, m, how) {
   m.rage = 0; m.lv = 2; m.pts = Math.min(m.pts, TH[3] - 5);
   setTrait(P, '이지 상실', false, false); setTrait(P, '광증', true, false);
@@ -318,6 +352,7 @@ MAD.force = function (P, q) {
 MAD.year = function* (P) {
   const i = I(); if (!P.alive || P.age < 12) return;
   const m = st(P), q = i.qn(P), f = P.flags;
+  geukma(P, m, q);
   // 사공·입마의 성향, 정파 평판 상한
   if (sagong(P)) P.align -= 1;
   if (f.ipma && !f.talma) P.align -= 2;
@@ -336,7 +371,7 @@ MAD.year = function* (P) {
   const sub = 3 + (q.jeong || 0) / 25 + (hasT(P, '고요한 마음') ? 2 : 0) + (P.plan === '폐관' || P.closed ? 3 : 0) + Math.max(-2, Math.min(3, i.statMod(P, '정신력') / 10));
   if (m.rage > 0) m.pts = Math.min(120, m.pts + add); else m.pts = Math.max(0, Math.min(120, m.pts + add - sub));
   // 마공의 격이 끝을 정한다: 상승 마공은 살심, 일류 마공은 광증에서 멈춘다(입마하면 격이 없다)
-  const cap = f.ipma && !f.talma ? 3 : TIER_CAP[tier(P)];
+  const cap = f.ipma && !f.talma ? 3 : capOf(P);
   if (cap < 3 && !(m.rage > 0)) m.pts = Math.min(m.pts, TH[cap + 1] - 1);
   // 단계: 오를 때는 정신력으로 버틴다
   const target = Math.min(cap, m.pts >= TH[3] ? 3 : m.pts >= TH[2] ? 2 : m.pts >= TH[1] ? 1 : 0);

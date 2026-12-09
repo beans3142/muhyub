@@ -4387,6 +4387,41 @@ function promote(P, force) {
   const a = factionArt(P, m.fid, accessGrade(P)); if (a && gIdx(a.g) >= (mainArt(P) ? gIdx(mainArt(P).def.g) : 0)) learn(P, a, '사문에서 전수받았다');
 }
 
+// 이름과 무공이 자리보다 한참 높으면 안에서 먼저 자리를 내민다(2026-12-10 사용자: "현 사천제일고수 / 하급 무사 — 너무 이상하지 않음?
+// 명성이나 이런 거 고려하면 내부에서도 당연히 승진이나 직위를 제안해야지"). 모든 세력에 같다.
+// 다음 자리에 흔한 경지(마교·사파 등은 그 자리 사람의 경지 폭, 문파·세가는 자리 규칙)보다 두 단 넘게 높거나, 이름이 천하에 나고 경지가 그 자리에 닿으면
+// 그 세력의 윗선이 사람을 보낸다. 받으면 경지에 맞는 자리까지 한 번에 오르되 수장·부수장 자리와 핏줄이 정하는 자리는 건너뛰지 않는다
+function seatNeed(P, f, k) {
+  const lad = ladderOf(f); if (!lad[k]) return 9;
+  const b = !['sect', 'clan'].includes(f.lad) ? facBand(P, `${f.n}의 ${String(lad[k]).split('·')[0]}`, { fac: f }) : null;
+  if (b) return b[0];
+  const rule = (LADDER_RULE[f.lad] || [])[k]; return rule ? rule[1] : Math.min(6, Math.floor(1 + 4 * k / (lad.length - 1)));
+}
+function overSeat(P) {
+  const m = P.member; if (!m || ['속가', '객경'].includes(m.kind) || isHead(P) || P.age < 18) return 0;
+  const f = facDef(m.fid); if (!f) return 0;
+  const lad = ladderOf(f), next = (m.rank || 0) + 1; if (next >= lad.length - 2) return 0;
+  const need = seatNeed(P, f, next), fame = stageOf(P.fame || 0);
+  return P.realm >= need + 2 || (fame >= 3 && P.realm >= need) ? 1 : 0;
+}
+LIFE.overSeat = overSeat;
+function* seatOffer(P) {
+  if (LIFE.noSeatOffer || !P.member || P.jail || P.captivity || !overSeat(P) || (P.flags.seatOffY > P.year - 4)) return;
+  const m = P.member, f = facDef(m.fid), lad = ladderOf(f);
+  P.flags.seatOffY = P.year;
+  // 경지에 맞는 자리까지(수장·부수장 줄 앞까지)
+  let to = m.rank || 0; while (to + 1 < lad.length - 2 && seatNeed(P, f, to + 1) <= P.realm && to - (m.rank || 0) < 3) to++;
+  if (to <= (m.rank || 0)) return;
+  const seat = String(lad[to]).split('·')[0], cult = f.lad === 'demon', fame = stageOf(P.fame || 0) >= 3;
+  const who = cult ? '교주의 사자' : f.lad === 'sect' ? '장문인의 전갈을 든 사형' : f.lad === 'clan' ? '가주의 집사' : `${f.n}의 윗선이 보낸 사람`;
+  const why = fame ? '바깥에서 내 이름이 이만큼 났는데 안에서는 말석에 두니 남들이 웃는다고 했다' : '내 무공이 지금 자리의 사람들과 너무 동떨어졌다고 했다';
+  const text = `${J(who, '이가')} 찾아왔다. ${why}. ${cult ? `"교는 강한 자를 아래에 두지 않는다. ${seat}의 자리를 받아라. 그 자리에 앉은 자는 내일 비킨다."` : `"${seat}의 자리를 맡아 주시오."`}`;
+  const c = yield { ask: `${f.n}에서 온 자리`, text, options: [[`${seat} 자리를 받는다`, '책임과 견제가 따른다'], ['사양한다', '몇 해 뒤 다시 올지 모른다']] };
+  say(P, text, 'act', P.month);
+  if (c !== 0) { say(P, '자리를 사양했다. 윗선은 더 말하지 않았다. 사양한 까닭을 두고 말이 돌았다.', 'muted', P.month); return; }
+  while ((m.rank || 0) < to) { const r0 = m.rank; promote(P, true); if (m.rank === r0) break; }
+  if (cult && LIFE.CULT && P.cult) { P.cult.sasuk = 0; }
+}
 // 공적으로 비급각을 열람한다(4단계 3-4): 열린 등급 안에서 지금 주무공보다 높거나, 빠진 역할의 무공
 function artFromMerit(P) {
   if (P.merit < 15 || P.age < 10) return;
@@ -8280,7 +8315,7 @@ function* year(P) {
     if (mo === 12 && !closed && LIFE.E && LIFE.E.elixirDay) { yield* LIFE.E.elixirDay(P); if (!P.alive) return; }
     if (mo === 5 && !closed && !away0() && P.force) { yield* allyYear(P); if (!P.alive) return; }
     if (mo === 6 && !closed && !away0() && P.force && LIFE.FR) { yield* LIFE.FR.year(P); if (!P.alive) return; } // 세력의 한 해: 자리의 사람이 맡는 일, 거둠·영입·천재·견제·무림맹·마공(engine/forcerun.js) // 연계 이야기 도중·갇힌 몸에는 동맹의 원군 청이 닿지 않는다
-    if (mo === 1) { mortality(P); if (!P.alive) return; if (LIFE.PR) { P.month = 2 + Math.floor(P.R() * 9); yield* LIFE.PR.year(P); P.month = 1; if (!P.alive) return; } if (LIFE.MAD) { yield* LIFE.MAD.year(P); P.month = 1; if (!P.alive) return; } /* 광증·입마·탈마·정파의 눈·독문(engine/madness.js) */ if (LIFE.CULT) { yield* LIFE.CULT.year(P); P.month = 1; if (!P.alive) return; } /* 정마의 형세·마도관·교 안의 파벌·사석대(engine/cult.js) */ /* 피할 수 없는 화(engine/peril.js): 폐관·요양 중에도 온다 */ if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
+    if (mo === 1) { mortality(P); if (!P.alive) return; if (LIFE.PR) { P.month = 2 + Math.floor(P.R() * 9); yield* LIFE.PR.year(P); P.month = 1; if (!P.alive) return; } if (LIFE.MAD) { yield* LIFE.MAD.year(P); P.month = 1; if (!P.alive) return; } /* 광증·입마·탈마·정파의 눈·독문(engine/madness.js) */ if (LIFE.CULT) { yield* LIFE.CULT.year(P); P.month = 1; if (!P.alive) return; } { P.month = 4 + Math.floor(P.R() * 6); yield* seatOffer(P); P.month = 1; if (!P.alive) return; } /* 정마의 형세·마도관·교 안의 파벌·사석대(engine/cult.js) */ /* 피할 수 없는 화(engine/peril.js): 폐관·요양 중에도 온다 */ if (!closed) { yield* npcYear(P); if (P.age >= 8) worldNews(P); } if (!P.alive) return;
       // 16단계: 군소 세력의 흥망, 인물의 사연, 두 얼굴, 경지의 체감
       localYear(P); if (!closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused)) { yield* storyYear(P); if (!P.alive) return; yield* shadeYear(P); if (!P.alive) return; if (LIFE.TI) { yield* LIFE.TI.year(P); if (!P.alive) return; } if (LIFE.SOC) { yield* LIFE.SOC.year(P); if (!P.alive) return; } /* 속죄·신분·제자(engine/society.js) */ if (LIFE.BE) { yield* LIFE.BE.year(P); if (!P.alive) return; } if (LIFE.SECT) { yield* LIFE.SECT.year(P); if (!P.alive) return; } if (LIFE.ORG) { yield* LIFE.ORG.year(P); if (!P.alive) return; } if (LIFE.LOVE) { yield* LIFE.LOVE.year(P); if (!P.alive) return; } if (LIFE.HOUSE) { yield* LIFE.HOUSE.year(P); if (!P.alive) return; } if (LIFE.CIRCLE) { yield* LIFE.CIRCLE.year(P); if (!P.alive) return; } if (LIFE.RP) { yield* LIFE.RP.year(P); if (!P.alive) return; } /* 되풀이되는 사이·먼저 찾아오는 사람·찾아가기(engine/rapport.js) */ if (LIFE.EP) { yield* LIFE.EP.year(P); if (!P.alive) return; } /* 칭호 도전·윗줄이 지어 준 이름(engine/epithet.js) */ if (LIFE.COUNCIL) { yield* LIFE.COUNCIL.year(P); if (!P.alive) return; } /* 남의 문파 장로회(engine/council.js) */ if (LIFE.OFFER) { yield* LIFE.OFFER.year(P); if (!P.alive) return; } /* 뒤에서 오는 제안: 담합·영입·마교의 섭외(engine/offers.js) */ if (LIFE.GR) { yield* LIFE.GR.year(P); if (!P.alive) return; } if (LIFE.ES) { yield* LIFE.ES.year(P); if (!P.alive) return; } /* 하사와 재산(engine/estate.js) */ if (LIFE.BD) { yield* LIFE.BD.year(P); if (!P.alive) return; } /* 거둔 사람·하위 세력·영역·용모의 인연(engine/bound.js) */
         if (LIFE.F) { yield* LIFE.F.year(P); if (!P.alive) return; }
@@ -8912,7 +8947,7 @@ LIFE.legendOf = function (P) {
 };
 
 // ---------- 내보내기 ----------
-LIFE.REALMS = REALMS; LIFE.GRADES = GRADES; LIFE.ENL = ENL; LIFE.STAGES = STAGES; LIFE.BRANCH = BRANCH;
+LIFE.REALMS = REALMS; LIFE.GRADES = GRADES; LIFE.enterRealm = enterRealm; LIFE.ENL = ENL; LIFE.STAGES = STAGES; LIFE.BRANCH = BRANCH;
 LIFE.BASEV = BASEV; LIFE.MULT = MULT; LIFE.s12 = s12; LIFE.sungCap = sungCap; LIFE.mainArt = mainArt; LIFE.heartArt = heartArt; LIFE.baseOf = baseOf; LIFE.branchBase = branchBase; LIFE.statCap = statCap;
 LIFE.effQi = effQi; LIFE.careerDef = careerDef; LIFE.facDef = facDef; LIFE.atText = atText; LIFE.stageOf = stageOf; LIFE.perceive = perceive;
 LIFE.init = function () {

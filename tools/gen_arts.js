@@ -457,6 +457,9 @@ for (const [a, b] of SYN.pairs) for (const [x, y] of [[a, b], [b, a]]) { const r
 
 // ---------- 대표 무공 (세력당 15개 이상) ----------
 const QUOTA = [3, 4, 4, 3, 1, 0];
+// 진산 절학의 이름 머리(천마·일월·태극…)는 절세·신공과 장르 공통 이름만 쓴다(tools/reserve_art_names.js)
+require('./reserve_art_names.js').apply(out);
+
 const SIG = {};
 for (const fac of Object.keys(FAC)) {
   if (fac === 'free') continue;
