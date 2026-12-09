@@ -32,7 +32,7 @@ function sideOf(P) {
   return null;
 }
 HA.sideOf = sideOf;
-const RATE = 0.04; // 까닭이 있는 사람에게 한 해 4%. 잰 값(tools/audit_pungmo.js 600생): 자동 진행 시 고수를 만난 생 4%, 전인이 된 생 2%. 갈림길을 무작위로 고르면 만난 생 4%, 전인 0%
+const RATE = 0.04; // 까닭이 있는 사람에게 한 해 4%. 잰 값(tools/audit_pungmo.js 600생): 자동 진행 시 고수를 만난 생 3%, 전인이 된 생 1%. 갈림길을 무작위로 고르면 만난 생 4%, 전인 0%
 const disciples = P => I().relPeople(P, ['제자']).filter(alive);
 const ownArt = P => P.ij && (P.arts || []).find(a => a.def.n === P.ij.art);
 
