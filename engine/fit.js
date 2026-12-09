@@ -116,7 +116,7 @@ E.woundOffers = function (P) {
   }
   if (w.k === '내상' && ok1('qi')) out.push({ n: '운기로 내상을 다스린다', hint: '잘 되면 낫는 날이 당겨진다. 서두르면 도지고, 무거운 내상이면 위험하다', go: function* () {
     // 2026-12-04: 크게 풀림 / 조금 / 효과 없음 / 도짐 / 막힌 혈이 트임 / (위중이면) 기운이 되돌아쳐 폐인이 될 수도
-    mark('qi'); const r = check(P, '정신력', 45 + w.lv * 5), neg = ['조급함', '성급함', '성급한 버릇', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
+    mark('qi'); const r = check(P, '정신력', 45 + w.lv * 5), neg = ['조급함', '성급함', '성급함', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
     const k = roll([['great', r.ok ? 0.24 : 0.08], ['some', 0.34], ['none', 0.18], ['relapse', (0.06 + 0.05 * w.lv) * (1 + neg)], ['open', r.ok ? 0.06 : 0.02], ['wreck', w.lv >= 3 ? 0.05 * (1 + neg) : 0]]);
     if (k === 'great') treatWound(P, 0.5, fresh(P, 'qiok', ['기를 실낱처럼 돌려 막힌 혈을 하나씩 풀었다. 가슴의 응어리가 옅어졌다.', '뭉친 어혈을 기로 밀어내자 검은 피를 한 사발 토했다. 그 뒤로 몸이 가벼웠다.']));
     else if (k === 'some') treatWound(P, 0.8, fresh(P, 'qisome', ['하루 두 번 기를 돌려 상처 언저리를 데웠다. 더디지만 조금씩 나아졌다.', '새벽마다 한 주천씩, 서두르지 않고 기를 돌렸다. 숨이 조금 깊어졌다.']));
@@ -189,11 +189,17 @@ const LIB_NOTE = {
   심법: ['기를 끌어올리지 말고 가라앉혀라. 가라앉힌 만큼 다시 오른다.', '셋째 주천에서 숨을 멈추지 마라. 이 대목에서 사조 둘이 상했다.'],
   보법: ['발이 아니라 무릎으로 걷는다. 무릎이 먼저 가면 몸은 따라온다.'],
 };
+const LIB_MERIT = 40;
 const LIB_DEF = ['초식을 외우지 말고 까닭을 외워라. 까닭을 아는 자는 초식을 새로 짓는다.'];
-function* libraryDuty(P, f, foe) {
+function* libraryDuty(P, f, foe, earned) {
   const X = I(), { J, say, check, pk, baseOf, giveArt, mainArt, applyFx, makeNpc, meet } = X;
   const clan = f.lad === 'clan', room = clan ? '가문 서고' : LIFE.archOf(f);
-  P.merit += 3;
+  P.flags.libY = P.year;
+  // 서고에는 그것을 맡은 장로가 있다(각주·전주). 사문마다 서고 이름이 다르니 직책 이름도 그 이름을 따른다(2026-12-09 사용자: 각이면 각주 같은 직책이 있을 것)
+  const m0 = P.member; let head = m0 && m0.libHead && m0.libHead.alive !== false ? m0.libHead : null;
+  if (m0 && !head) { head = m0.libHead = makeNpc(P, `${f.n}의 장로`, [0, 0], { fac: f, seated: true, keep: true }); head.org = f.n; head.fid = f.id; head.role = clan ? '서고를 맡은 집안 어른' : `${room}주`; if (head.age == null || head.age < 55) head.age = 58 + Math.floor(P.R() * 20); }
+  const headN = head ? (clan ? `서고를 맡은 어른 ${head.name}` : `${room}주 ${head.name}`) : null;
+  if (earned) { P.merit = Math.max(0, P.merit - LIB_MERIT); say(P, pk(P, [`그간 쌓은 공이 윗전에 올라갔다. ${headN ? J(headN, '이가') : (clan ? '가문 어른이' : '사문 어른이')} ${room}의 열쇠를 한 달 동안 내주었다. "읽은 것은 머리에만 담아라. 한 글자도 밖으로 나가서는 안 된다."`, `${clan ? '가문' : '사문'}의 일을 거듭 해낸 상으로 ${room} 출입이 한 달 허락되었다. 아무나 들이는 곳이 아니다.`]), 'act', P.month); }
   const sharp = P.traits.reduce((x, t) => x + ({ 꼼꼼함: 15, 박학: 15, 일목십행: 12, '눈치 빠름': 10, '책을 가까이함': 10, 똑똑함: 8, 난독증: -15, 문맹: -30 }[t.n] || 0), 0);
   const eye = Math.max(baseOf(P, '학식'), baseOf(P, '이해')) + sharp + LIFE.aptMod(P.apt.오성, 3);
   const keeper = pk(P, clan ? ['서고를 지키는 늙은 집사', '눈이 침침한 종조부'] : f.rel === '불' ? [`${I().J(room, '을를')} 지키는 노승`, '귀가 어두운 서고지기 노승'] : f.rel === '도' ? [`${I().J(room, '을를')} 지키는 늙은 도인`, '귀가 어두운 서고지기 노인'] : [`${I().J(room, '을를')} 지키는 노인`, '귀가 어두운 서고지기 노인']);
@@ -228,7 +234,7 @@ function* libraryDuty(P, f, foe) {
   // 3) 집안·사문의 옛일
   const enemy = foe ? foe.n : '이웃 문파';
   say(P, `${clan ? '선대 가주' : '전대 장문인'}의 일기 한 권이 서가 뒤로 떨어져 있었다. "${J(enemy, '과와')}의 일은 내 대에서 끝내지 못했다. 뒤를 잇는 아이들에게 짐을 남긴다." 마지막 장은 찢겨 나가고 없었다.`, 'act', P.month);
-  if (eye >= 55) say(P, `찢긴 자국이 고르다. 누군가 칼로 도려낸 것이다. ${room}의 열쇠를 가진 사람은 몇 되지 않는다.`, 'ng', P.month);
+  if (eye >= 55) say(P, `찢긴 자국이 고르다. 누군가 칼로 도려낸 것이다. ${room}의 열쇠를 가진 사람은 몇 되지 않는다.${headN ? ` ${headN}도 그 가운데 하나다.` : ''}`, 'ng', P.month);
   else say(P, `${J(keeper, '이가')} 다가와 책을 받아 들었다. "아이가 볼 책은 아니다." 노인은 그 책을 품에 넣고 나갔다.`, 'muted', P.month);
 }
 // 서고에서 적어 둔 줄이 경지가 오르며 다시 떠오른다
@@ -270,9 +276,15 @@ E.memberOffers = function (P) {
     if (c.ok) { P.merit += 6; repAdd(P, ally.id, 6); const n = makeNpc(P, `${ally.n}의 사절`, [0, 1]); n.org = ally.n; n.fid = ally.id; n.home = ally.at; meet(P, n, '아는 사람'); n.bond = 15; say(P, `${ally.n} 사절단을 객당에 모셨다. ${J(n.name, '이가')} 떠나며 내 이름을 기억해 두겠다 했다.`, 'ok', P.month); }
     else say(P, fresh(P, 'envoyNg', ['차를 따르다 손이 떨려 찻물을 쏟았다. 사절은 웃어넘겼지만 사부의 얼굴이 굳었다.', `${ally.n} 사절의 이름을 한 번 잘못 불렀다. 사절은 못 들은 척했지만 돌아가는 길에 사부가 한숨을 쉬었다.`, '사절이 사문의 내력을 묻는데 말문이 막혔다. 옆에 선 사형이 대신 답했다.']), 'ng', P.month);
   });
-  add('library', seniorOf(P) ? `${f.lad === 'clan' ? '가문 서고' : LIFE.archOf(f)}의 옛 주석을 살핀다` : f.lad === 'clan' ? '가문 서고 당번을 선다' : `${LIFE.archOf(f)} 당번을 선다`, '학식. 사문 무공의 옛 주석을 읽는다', function* () {
-    yield* libraryDuty(P, f, foe);
-  });
+  // 서고(장경각)는 아무나 드나드는 곳이 아니다(2026-12-09 사용자: 정파에도 맨날 장경각이 뜬다).
+  // 윗자리는 몇 해에 한 번 서고를 돌볼 까닭이 생기고, 아랫사람은 공을 쌓아(공적 LIB_MERIT 이상) 출입을 허락받아야 한다. 경고를 받은 몸이면 들이지 않는다
+  { const room = f.lad === 'clan' ? '가문 서고' : LIFE.archOf(f), senior = seniorOf(P), libGap = P.year - (P.flags.libY ?? -99);
+    const earned = !senior && (m.rank || 0) >= 1 && P.age >= 15 && P.merit >= LIB_MERIT && !(m.warn > 0);
+    const n0 = out.length;
+    if ((senior || earned) && libGap >= 5 && P.R() < 0.5) add('library', senior ? `${room}의 옛 주석을 살핀다` : `공을 인정받아 ${room} 출입을 청한다`, senior ? '학식. 몇 해 만에 서고를 돌아본다' : '학식. 쌓은 공로를 쓴다. 사문 무공의 옛 주석을 읽는다', function* () {
+      yield* libraryDuty(P, f, foe, earned);
+    });
+    if (out.length > n0) P.flags.libY = P.year; } // 고르지 않아도 한 번 권한 뒤로는 몇 해 동안 다시 권하지 않는다
   if (foe && P.realm >= 2 && (m.rank || 0) >= 1) add('trail', `${seniorOf(P) ? '아랫사람들을 이끌고' : '사형을 따라'} ${I().J(foe.t === '정' ? '사문의 적' : foe.n + '의 흔적', '을를')} 쫓는다`, '사문의 명. 진검', function* () {
     const n = makeNpc(P, `${foe.n}의 무인`, [-1, 1]); n.org = foe.n; n.fid = foe.id;
     say(P, `${seniorOf(P) ? '아랫사람 몇을 이끌고' : '사형 몇과 함께'} ${J(foe.n, '이가')} 남긴 흔적을 쫓았다.`, 'act', P.month);

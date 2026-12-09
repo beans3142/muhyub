@@ -218,9 +218,48 @@ T.year = function (P, cnt) {
 T.events = function* (P, cnt) {
   yield* scoutYear(P);
   if (!P.alive) return;
+  yield* covetYear(P);
+  if (!P.alive) return;
   yield* sectYear(P, cnt);
 };
 const YY_FAC = { 음: ['bingung'], 양: ['taiyanggong', 'nanhaisun'] };
+// 천무지체의 대가(2026-12-09): 몸이 드러나면(숨은 특성이 아니게 되면) 그 몸을 탐하는 마도·사도의 고수가 온다.
+// 경맥째 뽑아 쓰거나(흡성) 교의 그릇으로 삼으려는 자들이다. 소문이 난 까닭(고수가 찾아옴·체질 검사·이름)을 먼저 말하고, 한 생에 두 번까지
+function* covetYear(P) {
+  const X = I();
+  const t = P.traits.find(x => (x.fx || {}).covet); if (!t || P.hidden.includes(t.id)) return;
+  if (P.age < 12 || P.age > 45 || P.captivity || P.jail || P.closed || (P.flags.covetN || 0) >= 2 || P.flags.covetY > P.year - 6) return;
+  const loud = (P.fameMax || 0) >= 3000 || (P.flags.scoutN || 0) > 0 || (P.revealLog || []).some(r => r.n === t.n && r.how);
+  if (P.R() >= (loud ? 0.07 : 0.03)) return;
+  const fs = G.FACTIONS.filter(f => (f.t === '마' || f.t === '사') && ['demon', 'shadow', 'assassin', 'league'].includes(f.lad) && (!X.factionAlive || X.factionAlive(P, f.id)));
+  const f = fs.length ? X.pk(P, fs) : null;
+  const lo = Math.max(2, Math.min(6, P.realm)), hi = Math.max(2, Math.min(6, P.realm + 1)); // 그 몸을 꺾을 수 있다고 믿고 온 자다(내 경지를 보고 온다)
+  const n = X.makeNpc(P, f ? (f.t === '마' ? `${f.n}의 노마두` : `${f.n}의 사도 고수`) : '이름 모를 마두', [0, 0], { band: [lo, hi], keep: true });
+  if (f) { n.fid = f.id; n.org = f.n; } n.age = 50 + Math.floor(P.R() * 25); X.fleshOut(P, n);
+  P.flags.covetN = (P.flags.covetN || 0) + 1; P.flags.covetY = P.year;
+  const why = (P.flags.scoutN || 0) > 0 ? '고수가 먼 데서 내 기운을 느끼고 찾아온 일이 소문이 되어 돈 모양이다.' : (P.fameMax || 0) >= 3000 ? '내 이름이 퍼지며 몸에 대한 말도 함께 퍼진 모양이다.' : '내 몸을 두고 떠돈 말이 끝내 이런 자를 불렀다.';
+  const want = f && f.t === '마' ? '"교의 그릇으로 쓰기에 이만한 몸이 없다. 순순히 따라오면 몸은 성하게 데려가마."' : '"경맥째 뽑아 쓰면 십 년 공부를 하루에 넘는다. 아까운 몸이 남의 손에 썩기 전에 내가 쓰마."';
+  const lead = `해 질 녘, 길목에서 ${X.J(n.name, '이가')} 나를 막아섰다. 사흘째 같은 객잔 구석에서 나를 보던 늙은이였다. ${why} 그가 내 손목께를 훑어보았다. "뼈마디가 곧고 숨이 깊구나. 소문으로만 듣던 몸이 이것이었나." 내가 물었다. "무슨 소리요?" 그가 웃었다. ${want}`;
+  X.say(P, lead, 'big');
+  const ch = P.auto ? (P.R() < 0.8 ? 0 : 1) : yield { ask: '몸을 노린 자', text: lead, who: n, major: true, options: [['맞선다', '목숨을 건 싸움이다'], ['틈을 봐 달아난다', '다리가 받쳐 줘야 한다']] };
+  if (ch === 1) {
+    if (X.check(P, '순발', 55, 0, '도주').ok) { X.say(P, `등 뒤에서 ${X.J(n.name, '이가')} 껄껄 웃었다. "달아나 봐야 그 몸은 숨겨지지 않는다." 그날부터 잠자리를 자주 옮겼다.`, 'muted'); X.meet(P, n, '원수'); return; }
+    X.say(P, '세 걸음도 못 가 앞이 막혔다. 칼을 뽑는 수밖에 없었다.', 'ng');
+  }
+  const r = yield* X.fightAsk(P, n, '몸을 노린 자', { lethal: true, forced: true });
+  if (!P.alive) return;
+  if (r && r.win) {
+    X.addFame(P, 80);
+    if (P.R() < 0.5) { n.alive = false; X.say(P, `${X.J(n.name, '이가')} 무릎을 꿇었다. 숨이 넘어가기 전에 그가 중얼거렸다. "그 몸… 탐내는 게 나 하나인 줄 아느냐."`, 'ok'); }
+    else { X.say(P, `${X.J(n.name, '이가')} 피를 토하며 물러났다. 어둠 속에서 목소리만 남았다. "오늘은 내가 졌다. 그 몸은 언젠가 내 것이 된다."`, 'ok'); X.meet(P, n, '원수'); }
+    return;
+  }
+  // 지면 기운을 빨린다: 단전의 기운이 손바닥 쪽으로 빠져나간다
+  P.qi *= 0.6;
+  X.hurtMe(P, 3, { kind: '내상', why: '기운을 빨린 자리' });
+  X.say(P, `${X.J(n.name, '이가')} 내 등에 손바닥을 붙였다. 아랫배의 기운이 그 손바닥 쪽으로 빨려 나갔다. 한참 뒤 그가 혀를 차며 손을 거두었다. "아직 덜 익었구나. 몇 해 더 키워 두어라. 그때 다시 와서 통째로 거두마." 깨어 보니 단전이 반쯤 비어 있었다.`, 'ng');
+  X.meet(P, n, '원수');
+}
 function* scoutYear(P) {
   const X = I();
   if (P.age < 6 || P.age > 25 || P.captivity || (P.lot && P.lot.k !== '채주') || (P.flags.scoutN || 0) >= 3) return;
@@ -245,7 +284,8 @@ function* scoutYear(P) {
   const a = mk(); let two = tal && tal.n === '천무지체' && P.R() < 0.3 ? mk() : null;
   if (two && (two === a || two.name === a.name)) two = null; // 같은 고수가 둘로 찾아오지 않는다(2026-12-03 사용자 지적)
   const name = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
-  const lead = two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 먼 곳에서 내 기운을 느끼고 왔다고 한다.` : `${X.J(name(a), '이가')} 찾아왔다. 먼 곳에서 내 기운을 느끼고 왔다고 한다. ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`;
+  // 찾아온 사람이 누군지, 무엇으로 이름났는지 밝힌다(2026-12-09 사용자: 누가 찾아오든 그 사람이 누군지·뭐로 알려졌는지 자기소개든 내가 알아보든 있어야)
+  const lead = (two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 먼 곳에서 내 기운을 느끼고 왔다고 한다.` : `${X.J(name(a), '이가')} 찾아왔다. 먼 곳에서 내 기운을 느끼고 왔다고 한다. ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`) + ' ' + [a, two].filter(Boolean).map(n => T.introOf(P, n)).join(' ');
   if (tal) T.reveal(P, tal, `${X.J(a.name, '이가')} 네 손목을 쥐고 오래 놓지 않았다.`);
   const mem = P.member && X.facDef(P.member.fid);
   const asWhat = mem ? '기명제자로(사문은 그대로)' : '제자로';
@@ -262,6 +302,20 @@ function* scoutYear(P) {
   if (art) X.learn(P, art, `${m.name}에게서 전수받았다`); else X.giveArt(P, X.GRADES[Math.min(g, 3)], m, `${m.name}에게서 배웠다`);
   if (!X.heartArt(P) || X.gIdx(X.heartArt(P).def.g) < 2) { const h = m.fid ? X.factionArt(P, m.fid, g, '심법') : null; if (h) X.learn(P, h, `${m.name}에게서 전수받았다`); }
 }
+// 처음 보는 고수의 자기소개와 내가 들은 이야기. 별호의 끝 글자로 무엇을 쓰는 사람인지 잡고, 소속이 있으면 소속으로, 없으면 이름을 얻은 일로 소개한다
+const EP_ART = [[/검|섬/, '검'], [/도$|도[왕성]/, '도'], [/권|왕|패/, '주먹'], [/장$|장[왕성]/, '장법'], [/지$/, '손가락'], [/퇴|각/, '발'], [/창/, '창'], [/봉/, '봉'], [/수$/, '맨손']];
+const ira = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? '이라' : '라'); };
+const EP_PLACE = ['하북', '산동', '강남', '사천', '섬서', '호광', '운남', '하남', '감숙', '요동'];
+T.introOf = (P, n) => {
+  const X = I(); if (!n || n.introY != null) return ''; n.introY = P.year;
+  const ep = n.epithet, art = ((EP_ART.find(([re]) => re.test(ep || '')) || [])[1]) || '맨손', at = X.pk(P, EP_PLACE), yrs = 10 + Math.floor(P.R() * 4) * 10;
+  const self = n.org ? `"${n.org}의 ${n.name}이오. ${art} 하나는 우리 ${n.org}에서도 손꼽힌다고들 하지."`
+    : X.pk(P, [`"${ira(n.name)} 하오.${ep ? ` 강호 사람들은 「${ep}」${(ep.charCodeAt(ep.length - 1) - 0xAC00) % 28 ? '이라' : '라'} 부르더군.` : ''}"`, `"성은 ${n.name.slice(0, 1)}가요. 이름은 묻지 마시오. 다들 ${ep ? '「' + ep + '」' + ((ep.charCodeAt(ep.length - 1) - 0xAC00) % 28 ? '이라고' : '라고') : '늙은이라고'} 부르니."`]);
+  const deed = n.legend ? '' : n.org ? '' : X.pk(P, [`${yrs}년 전 ${at}에서 ${art} 하나로 녹림 산채 셋을 무너뜨려 얻은 이름이라 한다.`, `${at}의 비무대회에서 열 해 동안 한 번도 지지 않았다는 이야기가 따라붙는 이름이다.`, `${at}에서 사람을 해친 마두를 천 리 밖까지 쫓아가 베었다는 이야기로 알려진 이름이다.`, `${yrs}년 전 ${at}에서 이름을 날리다 어느 날 강호에서 사라졌다고 한다.`]);
+  const fam = X.relPeople(P, ['아버지', '어머니']).find(b => b.alive !== false);
+  const heard = (n.legend || (ep && P.R() < 0.4 + (P.age >= 15 ? 0.3 : 0))) ? '어디선가 들어 본 이름이다.' : fam && P.age < 15 ? `나는 처음 듣는 이름인데 ${X.J(fam.name, '이가')} 그 이름에 낯빛이 바뀌었다.` : '처음 듣는 이름이다.';
+  return `${self} ${deed} ${heard}`.replace(/\s+/g, ' ').trim();
+};
 // 사문의 과정
 const ROLE_ORDER = { 심법: 0, 경신: 1, 공격: 2, 방어: 3 };
 function currOf(P, f) {
@@ -342,6 +396,28 @@ function* sectYear(P, cnt) {
       const why = tier === 'high' ? `${f.lad === 'clan' ? '직계에게' : '자리에 선 제자에게'} 내리는 절학이다.` : tier === 'sig' ? `${f.n}의 대표 무공이다. ${f.lad === 'sect' ? '일대제자가 되어야 배우기 시작한다.' : f.lad === 'clan' ? '가문의 핏줄이 일류에 올라야 손에 쥔다.' : '당주의 자리에 올라야 손에 쥔다.'}` : P.flags.leader === f.id ? `${HEAD}의 자리에 오른 사람만 펼쳐 보는 책이다.` : `${HEAD}의 뒤를 이을 사람에게만 내려 온 것이다.`;
       X.say(P, `${f.n}의 장로들이 나를 불러 절학 「${top.n}」의 구결을 내주었다. ${why} 밖으로 한 글자라도 새면 무공을 거둔다는 맹세를 받았다.`, 'path');
       X.learn(P, top, '사문의 절학으로 전수받았다'); X.addFame(P, X.gIdx(top.g) >= 4 ? 2000 : 600); X.addAch(P, '사문의 절학');
+    }
+  }
+  // 몰래 내리는 절학(2026-12-09 사용자: 삼류에게 가문이 절세 심법을 밀어붙여 가르치는 건 말이 안 된다. 밀어붙인다면 몰래 가르치는 것이고, 남 앞에서 쓰면 탈이 나며, 생사결이나 경지를 노릴 때 쓰는 것)
+  // 자리는 받을 핏줄·사승인데 경지가 아직 못 미칠 때만. 가르치는 사람이 서두를 까닭이 있어야 한다: 늙었거나, 집안이 기울었거나, 후계를 두고 다툼이 있거나
+  if (!m.secretY && P.age >= 12 && P.age <= 30 && P.realm >= 1 && curr.length) {
+    const heir = f.lad === 'clan' ? bloodOf(P, f) && T.isHeir(P) : X.relPeople(P, ['스승']).some(t => t.alive !== false && (t.fid === f.id || t.org === f.n) && /장문|문주|가주/.test(t.role || ''));
+    const cand = heir && curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && X.gIdx(d.g) >= 4 && !P.arts.some(a => a.def.n === d.n) && ['sig', 'core', 'one'].includes(T.artTier(d)) && !T.artSeat(P, f, d))[0];
+    let who = cand && X.relPeople(P, f.lad === 'clan' ? ['아버지', '조부모', '어머니'] : ['스승']).find(t => t.alive !== false && (t.realm || 0) >= 3);
+    // 집안 어른이 그 구결을 쥘 경지가 아니면 나를 미는 집안 장로가 가르친다
+    if (cand && !who && f.lad === 'clan') { who = m.backer || (m.backer = X.makeNpc(P, `${f.n}의 장로`, [0, 0], { fac: f, seated: true, keep: true })); who.org = f.n; who.fid = f.id; { const sur = f.n.replace(/세가$|가$/, ''); if (sur && sur.length <= 2 && !who.name.startsWith(sur)) who.name = sur + who.name.slice(1); } if (who.age == null || who.age < 55) who.age = 58 + Math.floor(P.R() * 20); }
+    const urge = who && ((who.age || 50) >= 60 || (who.hurt || 0) > 0 || (f.prestige || 3) <= 2);
+    if (who && P.R() < (urge ? 0.3 : 0.06)) {
+      m.secretY = P.year;
+      const why = (who.age || 50) >= 60 ? '"내게 남은 해가 많지 않다. 장로회가 너를 일류로 인정할 때까지 기다릴 수 없다."' : (f.prestige || 3) <= 2 ? `"${f.n}이 기울고 있다. 네가 이것을 쥐고 있어야 집안이 산다."` : '"장로회는 아직 이르다 하겠지. 그래도 너는 지금 배워야 한다."';
+      const intro = who === m.backer ? `집안 장로 ${X.J(who.name, '은는')} 나를 후계로 미는 쪽이다. ` : '';
+      const ch = P.auto ? 0 : yield { ask: '몰래 내리는 구결', text: `${intro}밤늦게 ${X.J(who.name, '이가')} 나를 ${f.lad === 'clan' ? '사당 뒤 창고' : '뒷산 석실'}로 불렀다. 등잔 하나를 사이에 두고 앉았다. ${why} 「${cand.n}」의 구결을 입으로만 불러 주겠다 한다. "익히되 남 앞에서는 쓰지 마라. 목숨이 걸린 자리가 아니면."`, who, major: true,
+        options: [['받는다', '아직 몸이 받쳐 주지 않는 구결이다. 남 앞에서 드러나면 장로회가 가만있지 않는다'], ['때를 기다리겠다고 한다', '정식으로 받을 때까지 기다린다']] };
+      if (ch === 0) {
+        const a = X.learn(P, cand, `${who.name}에게서 몰래 전수받았다`);
+        if (a) a.secret = P.year;
+        X.say(P, `석 달 동안 밤마다 ${who.name}의 입에서 구결이 한 줄씩 나왔다. 종이에는 한 글자도 남기지 않았다. 낮에는 아무것도 모르는 얼굴로 다른 제자들과 같은 수련을 했다.`, 'path');
+      } else { who.bond = (who.bond || 0) + 4; X.say(P, `${X.J(who.name, '이가')} 한참 나를 보다가 등잔을 껐다. "…그래. 네 말이 맞을지도 모르지."`, 'muted'); }
     }
   }
 }

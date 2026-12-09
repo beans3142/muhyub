@@ -1,0 +1,71 @@
+// 마교에서 태어난 생 측정(2026-12-09, engine/cult.js). 실행: node tools/sim_demon.js [판 수]
+// 정마 형세별 습격·출정, 교도의 비무 청하기, 마공의 격별 부작용, 교단 수련 사건을 센다.
+const fs = require('node:fs'), path = require('node:path');
+global.window = global;
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (m[1] !== 'ui/core.js') require(path.join(root, m[1]));
+LIFE.init();
+const i = LIFE._in, CU = LIFE.CULT, N = +(process.argv[2] || 40);
+const YEARS = [1450, 1460, 1470, 1480, 1490, 1500, 1510, 1520];
+const bump = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+const S = { lives: 0, err: 0, ages: [], stanceY: {}, raid: {}, dojo: { cult: 0, other: 0 }, dojoFight: 0, sym: {}, tierLives: {}, ev: {}, deaths: {} };
+// 마공의 격별 부작용을 보려고 넷 중 둘은 열여섯 살에 심법을 일류·상승 마공으로 바꿔 끼운다(교에서 상승 마공을 받는 생이 드물어서)
+const UP = { 2: ARTS.find(a => a.k === '심법' && a.g === '일류' && i.isDemonArt(a) && a.f === 'demon') || ARTS.find(a => a.k === '심법' && a.g === '일류' && i.isDemonArt(a)), 3: ARTS.find(a => a.k === '심법' && a.g === '상승' && i.isDemonArt(a) && a.f === 'demon') };
+const TRAITS = ['조급증', '울화', '살심', '광증', '이지 상실', '입마', '탈마', '마기 침식'];
+const tierOf = P => { const h = i.heartArt(P), m = i.mainArt(P); const a = [h, m].find(x => x && !x.lock && i.isDemonArt(x.def)); if (!a) return 'none'; const g = i.gIdx(a.def.g); return g >= 3 ? '상승' : g >= 2 ? '일류' : '하승'; };
+for (let s = 0; s < N; s++) {
+  const y = YEARS[s % YEARS.length];
+  const P = LIFE.create({ seed: 9100 + s * 7, custom: { year: y, origin: s % 3 === 2 ? 'demon_189' : 'demon_188' } });
+  P.auto = true;
+  const gen = LIFE.run(P); let r;
+  const yr = {}, held = new Map(), tierY = {}; let tier = 'none';
+  try {
+    r = gen.next(); let guard = 0;
+    while (!r.done && guard++ < 20000) {
+      if (P.year && !yr[P.year] && P.member) { const st = CU ? CU.stance(P).k : '?'; yr[P.year] = { st, cult: !!(CU && CU.cultOf(P)), age: P.age }; }
+      const tt0 = tierOf(P); tierY[P.year] = tt0;
+      for (const t of P.traits || []) if (TRAITS.includes(t.n) && !held.has(t.n)) held.set(t.n, tt0);
+      if (UP[s % 4] && P.age >= 16 && !P._swapped) { const h = i.heartArt(P); if (h && i.isDemonArt(h.def)) { h.def = UP[s % 4]; P.flags.maHeart = h.def.n; P._swapped = 1; } }
+      const tt = tierOf(P); if (tt !== 'none') tier = tt;
+      // 열다섯 살의 갈림길에서 교에 남는 생만 잰다(교도의 삶을 보려는 것이다). 나머지 선택은 무작위
+      const q = r.value && r.value.ask ? r.value : null, stay = q ? q.options.findIndex(o => /에 남아 수련한다$/.test(String(Array.isArray(o) ? o[0] : o))) : -1;
+      r = gen.next(q ? (stay >= 0 ? stay : Math.floor(P.R() * q.options.length)) : undefined);
+    }
+  } catch (e) { S.err++; console.log('ERR', s, e.stack.split('\n').slice(0, 4).join(' | ')); continue; }
+  { const ys = Object.values(yr).filter(v => v.cult).map(v => v.age); (S.leftAt = S.leftAt || []).push((ys.length ? Math.max(...ys) : -1) + '/' + P.age); }
+  S.lives++; S.ages.push(P.age); bump(S.deaths, (P.causeKind || '') + ':' + String(P.cause || '').slice(0, 6)); S.leave = (S.leave || 0) + (P.member && LIFE.CULT.isCult(i.facDef(P.member.fid)) ? 0 : 1);
+  for (const [Y, v] of Object.entries(yr)) if (v.cult && v.age >= 16) bump(S.stanceY, v.st);
+  for (const c of P.log) {
+    const v = yr[c.year] || { st: '-', cult: false };
+    for (const l of c.lines || []) {
+      const t = String(l.t);
+      if (l.cls === 'pick') {
+        if (/분타를 친다/.test(t)) bump(S.raid, 'strike:' + v.st);
+        if (/접경에서 정파 순찰대/.test(t)) bump(S.raid, 'border:' + v.st);
+        if (/마을을 친다/.test(t)) bump(S.raid, 'purge:' + v.st);
+        if (/이름난 문파에 비무를 청한다|도장 깨기/.test(t)) S.dojo[v.cult ? 'cult' : 'other']++;
+      }
+      if (/정파의 검은 마두와 비무하지 않소/.test(t)) S.dojoFight++;
+      if (/석실 벽이 온통 손자국|말리러 왔다가 내 손에 맞았다/.test(t)) bump(S.sym, (tierY[c.year] || tier) + ':폭주');
+      if (/찻잔을|잔이 금 갔다|버럭/.test(t) && /마기|성미|울화|화가/.test(t)) bump(S.sym, (tierY[c.year] || tier) + ':성미 장면');
+    }
+  }
+  bump(S.tierLives, tier);
+  // 일류 마공은 광증까지, 상승 마공은 살심까지. 입마하면 격이 없다
+  for (const [n, t] of held) if ((t === '상승' && ['광증', '이지 상실'].includes(n)) || (t === '일류' && n === '이지 상실')) { const ip = held.get('입마'); S.over = (S.over || 0) + (ip ? 0 : 1); if (!ip) console.log('격을 넘은 부작용', s, t, n); }
+  for (const [n, t] of held) bump(S.sym, t + ':' + n);
+  if (P.mad && P.mad.rages) bump(S.sym, tier + ':날뜀(회)', P.mad.rages);
+  for (const k of Object.keys(P.used || {})) if (/^ob_demon_|^ob2?_demon/.test(k)) bump(S.ev, k.replace(/^ob_demon_/, ''), P.used[k]);
+}
+const avg = a => (a.reduce((x, y) => x + y, 0) / Math.max(1, a.length)).toFixed(1);
+console.log(`생 ${S.lives}/${N} · 오류 ${S.err} · 평균 수명 ${avg(S.ages)}`);
+console.log('교도로 산 해(16세 이상)의 정마 형세:', S.stanceY);
+console.log('습격·출정(고른 것, 그해 형세별):', S.raid);
+console.log('비무 청하기·도장 깨기(고른 것):', S.dojo, '· "마두와 비무하지 않소" 생사결:', S.dojoFight);
+console.log('마공의 격별 생 수:', S.tierLives, '· 입마 없이 격을 넘은 부작용:', S.over || 0);
+console.log('마공 부작용(격:종류 → 생 수/횟수):', Object.fromEntries(Object.entries(S.sym).sort()));
+console.log('교단 사건(orgbook 마교):', S.ev);
+if (CU && CU.stats) console.log('cult.js 통계:', JSON.stringify(CU.stats));
+console.log('교를 떠난 채 끝난 생:', S.leave, '· 교도로 산 마지막 나이/죽은 나이:', (S.leftAt || []).join(' '));
+console.log('끝:', Object.entries(S.deaths).sort((a, b) => b[1] - a[1]).slice(0, 12));

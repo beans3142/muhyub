@@ -11,6 +11,11 @@ function rng(seed) {
   return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// 사파 연합(2026-12-09 사마외도): 정해진 세월 없이 강한 련주가 있을 때만 서고, 련주가 쓰러지면 대개 흩어진다(docs/무협-클리셰-사전.md 9-0).
+// 련이 없는 동안 사파 세력이 둘 넘게 살아 있으면 해마다 몇 %로 그 시대의 이름(def.union 연도 폭)을 단 련이 다시 선다.
+// 정본 세계의 난수 흐름을 흔들지 않으려고 이 판정은 ctx.R이 아니라 (seed, 연도)의 해시로 굴린다.
+function hfrac(seed, y, k) { let h = ((seed >>> 0) ^ Math.imul(y + 4096, 0x9e3779b1) ^ Math.imul(k, 0x85ebca6b)) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0; h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+const isSpUnion = f => f.cat === '연합' && f.t === '사';
 // 받침에 따라 조사를 고른다: J('화산파','이가') → '화산파가'
 function J(w, p) {
   const c = w.charCodeAt(w.length - 1), has = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
@@ -323,6 +328,7 @@ function stepFactions(ctx, year) {
     if (f.alive && f.endY != null && year >= f.endY) kill(ctx, f, year, '역사 속으로 사라졌다');
     if (f.alive && f.fallY != null && year >= f.fallY) kill(ctx, f, year, '멸문했다');
   }
+  spUnions(ctx, year);
   const tot = alive(ctx).reduce((s, f) => s + f.land, 0) || 1;
   for (const f of alive(ctx)) {
     // 성장
@@ -344,6 +350,7 @@ function stepFactions(ctx, year) {
     const dp = L.age < 60 ? 0.012 : 0.012 * Math.pow(1.11, L.age - 60);
     if (R() < dp || (L.dies != null && year >= L.dies)) {
       const old = ctx.leaders[f.id]; old[old.length - 1].to = year;
+      if (isSpUnion(f) && hfrac(ctx.opts.seed, year, 7) < 0.6) { kill(ctx, f, year, `련주 ${J(f.leader.name, '이가')} 쓰러지자 흩어졌다`, '해체'); ctx.spGap = year; continue; } // 사파는 강자가 없으면 뭉치지 못한다
       const roll = R() * 100;
       if (roll < f.coh + 25) newLeader(ctx, f, year);
       else if (f.coh < 35 && R() < 0.4 && f.cat !== '연합') {
@@ -431,6 +438,22 @@ function stepRegions(ctx, year) {
   }
 }
 
+function spUnions(ctx, year) {
+  const us = ctx.list.filter(f => f.def && isSpUnion(f)), live = us.filter(f => f.alive);
+  // 같은 때 련이 둘이면 뒤에 선 쪽이 앞의 것을 삼킨다(사도련 닻이 서면 그 전의 련은 흡수된다)
+  if (live.length > 1) { const keep = live.slice().sort((a, b) => (b.foundY || 0) - (a.foundY || 0))[0]; for (const f of live) if (f !== keep) { kill(ctx, f, year, `${keep.n}에 흡수되었다`, '해체'); keep.pow += f.pow * 0.5; } return; }
+  if (live.length) return;
+  if (year - (ctx.spGap ?? -9999) < 15) return;
+  const def = us.find(f => f.def.union && year >= f.def.union[0] && year <= f.def.union[1] && (!f.def.revive || f.foundY != null));
+  if (!def) return;
+  const base = ctx.list.filter(f => f.alive && f.t === '사' && !isSpUnion(f) && ['bandit', 'info'].includes(f.def.lad)).length;
+  if (base < 2) return;
+  const lg = ctx.F.league && ctx.F.league.alive, p = 0.04 + (lg ? 0.04 : 0); // 정파가 맹을 세워 누르면 사파도 뭉친다
+  if (hfrac(ctx.opts.seed, year, 11) >= p) return;
+  const again = def.foundY != null; activate(ctx, def, year, again ? 'revive' : undefined);
+  if (again) ctx.ev[ctx.ev.length - 1].t = `옛 ${def.n}의 이름을 다시 건 련이 섰다.`;
+}
+
 // ---------- 공개 함수 ----------
 WS.create = function (opts) {
   const ctx = CTX = { opts, R: rng(opts.seed), year: START, owner: {}, hz: [], F: {}, list: [], flags: {}, fired: {}, skipped: {}, opened: {}, closed: {}, cool: {}, grow: [], relics: [], routes: [], ev: [], leaders: {}, vanguard: {} };
@@ -444,7 +467,7 @@ WS.create = function (opts) {
     const f = newFaction(ctx, def); f.rels = {}; ctx.F[f.id] = f; ctx.list.push(f);
     if (def.at) (ctx.homeOf[def.at] = ctx.homeOf[def.at] || []).push(f);
     const [lo, hi] = def.from || [START, START];
-    f.sched = anchorFound.has(f.id) ? null : Math.round(lo + R() * (hi - lo));
+    f.sched = anchorFound.has(f.id) || def.union ? null : Math.round(lo + R() * (hi - lo)); // 사파 연합(def.union)은 일정 없이 spUnions가 세운다
     if (def.to) f.endY = Math.round(def.to[0] + R() * (def.to[1] - def.to[0]));
     if (!opts.canon && R() * 100 < (def.fall || 0)) f.fallY = Math.round(Math.max(lo, hi) + 60 + R() * Math.max(0, END - Math.max(lo, hi) - 60));
   }

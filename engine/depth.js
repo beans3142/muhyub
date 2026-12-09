@@ -1049,15 +1049,15 @@ const AGE_RULES = [
   ['쑤시는 옛 상처', (P, oa) => oa >= 50 && ((P.cnt || {}).중상 || 0) >= 2, 0.15],
   ['짧아진 숨', (P, oa) => oa >= 55, 0.12],
   ['빠진 이', (P, oa) => oa >= 60 && !I().hasTrait(P, '튼튼한 이'), 0.15],
-  ['어두워진 귀', (P, oa) => oa >= 60 && !I().hasTrait(P, '가는귀') && !I().hasTrait(P, '밝은 귀') && !I().hasTrait(P, '귀가 밝음'), 0.1],
-  ['중풍의 기미', (P, oa) => oa >= 65, P => 0.06 * (P.traits.some(t => ['술꾼', '성급함', '노름꾼', '불같음', '성급한 버릇'].includes(t.n)) ? 3 : 1)],
+  ['어두워진 귀', (P, oa) => oa >= 60 && !I().hasTrait(P, '가는귀') && !I().hasTrait(P, '밝은 귀') && !I().hasTrait(P, '귀가 조금 밝음'), 0.1],
+  ['중풍의 기미', (P, oa) => oa >= 65, P => 0.06 * (P.traits.some(t => ['술꾼', '성급함', '노름꾼', '불같음', '성급함'].includes(t.n)) ? 3 : 1)],
   ['노망기', (P, oa) => oa >= 72, 0.1],
   ['무르익은 내공', P => P.age >= 50 && P.realm >= 3 && ((P.cnt || {}).운기년 || 0) >= 20, 0.5],
   ['노익장', P => P.age >= 60 && ((P.cnt || {}).노수련 || 0) >= 10, 1],
   ['둥글어진 칼', P => P.age >= 55 && P.realm >= 2 && I().baseOf(P, '성품') >= 100 && (P.kills || 0) < 5, 0.3],
   ['날 선 칼', P => P.age >= 55 && (P.kills || 0) >= 10, 0.3],
   ['노련한 손', P => !!P.career && ((P.cnt || {})['업:' + P.career] || 0) >= 25, 1],
-  ['고집', P => P.age >= 60 && P.traits.some(t => ['고집이 셈', '오만함', '오만', '교만', '꺾이지 않는 고집'].includes(t.n)), 0.2],
+  ['고집', P => P.age >= 60 && P.traits.some(t => ['고집이 셈', '오만', '오만', '교만', '고집이 셈'].includes(t.n)), 0.2],
   ['외로운 늘그막', P => P.age >= 60 && !P.bonds.some(b => b.alive && b.rels.some(r => ['가족', '배우자', '벗', '의형제', '제자', '자식', '정인'].includes(r))), 0.5],
   ['손주 바보', P => (P.grandkids || 0) >= 1, 0.6],
   ['회한', P => P.age >= 60 && (I().relPeople(P, ['원수']).some(b => b.alive) || (P.flags.expelled && !P.flags.expelHealed)), 0.25],
@@ -1170,8 +1170,8 @@ const any = (P, l) => l.some(n => P.traits.some(t => t.n === n));
 const FUSE = [
   { n: '신검합일', need: [['검재', '검심'], ['싸움 감각', '전장의 감'], ['집념', '꾸준함', '끈기', '한 우물']], rule: P => P.realm >= 4 && ((I().mainArt(P) || {}).def || {}).k === '검', line: '어느 새벽, 검을 휘두르는 내가 없고 검만 있었다.' },
   { n: '인도합일', need: [['도재', '도심'], ['싸움 감각', '전장의 감'], ['대담함', '강심장', '궁지의 범']], rule: P => P.realm >= 4 && ((I().mainArt(P) || {}).def || {}).k === '도', line: '칼을 든 손이 가벼웠다. 칼이 나를 이끌었다.' },
-  { n: '이목총명', need: [['매의 눈'], ['밝은 귀'], ['눈치 빠름', '꿰뚫어 보는 눈', '눈치 빠른 아이']], rule: P => P.age >= 20, line: '눈과 귀가 한꺼번에 열렸다.' },
-  { n: '만독불침', need: [['독에 익은 손'], ['튼튼한 위장', '비위가 좋음', '아무거나 잘 먹음'], ['개코', '냄새에 민감함']], rule: P => P.age >= 25, line: '독이 더는 몸에 들지 않는다.' },
+  { n: '이목총명', need: [['매의 눈'], ['밝은 귀'], ['눈치 빠름', '꿰뚫어 보는 눈', '눈치 빠름']], rule: P => P.age >= 20, line: '눈과 귀가 한꺼번에 열렸다.' },
+  { n: '만독불침', need: [['독에 익은 손'], ['튼튼한 위장', '비위가 좋음', '튼튼한 위장'], ['개코', '냄새에 민감함']], rule: P => P.age >= 25, line: '독이 더는 몸에 들지 않는다.' },
   { n: '불굴의 몸', need: [['털고 일어남', '궁지의 쥐'], ['집념', '끈기'], ['흉터투성이', '맞으며 자란 몸', '사선을 넘은 눈']], rule: P => P.age >= 25, line: '쓰러질 때마다 조금씩 더 단단해졌다.' },
   { n: '노강호', need: [['길 위의 사람'], ['잡학', '술벗이 많음'], ['사람을 잃어 본 마음', '패배를 아는 칼']], rule: P => P.age >= 40, line: '강호에서 볼 것은 다 보았다.' },
   { n: '일대종사', need: [['가르치는 눈'], ['한 우물', '꾸준함'], ['검심', '도심', '권심', '창심', '신검합일', '인도합일', '천재']], rule: P => P.realm >= 5 && P.age >= 45, line: '내 무공이 한 갈래의 길이 되었다.' },
@@ -1374,7 +1374,7 @@ D.yearEnd = function (P, sch) {
   }
   D.hints = function (P, q) {
     if (!q || !Array.isArray(q.options)) return q;
-    const p = Math.max(0.05, Math.min(0.95, (D.sharp(P) - 70) / 80));
+    const p = Math.max(0.05, Math.min(0.95, (D.sharp(P) - 70) / 80)) * (LIFE.READ && LIFE.READ.depth ? Math.min(1, LIFE.READ.depth(P) / 0.45) : 1); // 눈치가 밝아도 겪은 만큼만(2026-12-09)
     const read = P.R() < p;
     // 2026-12-09 사용자: 짐작 글씨가 너무 자주 나오고 AI 같다 → 값(냥)만 늘 밝히고, 짐작은 한 물음에 많아야 하나, 그것도 가끔만 문장에 녹인다
     // 「앞으로 몇 해」의 길 설명은 짐작이 아니라 길의 내용이다. 그대로 둔다
@@ -1396,9 +1396,12 @@ D.yearEnd = function (P, sch) {
   };
   const plainT = t => String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   // 질문 본문은 고른 뒤에 본다: 엔진이 앞뒤 어디에도 같은 글을 남기지 않았을 때만 고른 줄 앞에 끼운다
+  // 선택지 밑에 옅은 글씨(짐작)가 보였으면 기록에도 같이 남긴다: 「옵션 (짐작: …)」(2026-12-09)
+  D.optRec = o => { if (!Array.isArray(o)) return plainT(o); const l = plainT(o[0]), h = o[1] ? plainT(LIFE.aptLabel ? LIFE.aptLabel(o[1]) : o[1]).split('␞').map(x => x.trim().replace(/[.。]\s*$/, '')).filter(Boolean).join('. ') : ''; return h && GUESSY.test(h) ? `${l} (짐작: ${h})` : l; };
+  const GUESSY = /(것 같|지도|듯하|성싶|것으로 보|것이다|공산|틀림없|분명|거다|모르겠|몰라|보인다|일이다|감이|가늠|무섭|세 보|상대가|상대다|기도가|호각|방심|낌새|기운|기색)/; // 짐작 말투인 귀띔만(계획 메뉴의 설명 글은 빼고)
   D.recAsk = function (P, v) {
     const card = P.log[P.log.length - 1];
-    return { card, at: card ? card.lines.length : 0, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [] };
+    return { card, at: card ? card.lines.length : 0, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [], optsH: Array.isArray(v.options) ? v.options.map(D.optRec) : [] };
   };
   D.recPick = function (P, v, a, rec) {
     const card = rec.card; if (!card) return;
@@ -1409,15 +1412,18 @@ D.yearEnd = function (P, sch) {
       const pick = typeof a === 'string' ? a : rec.opts[a];
       if (pick || a != null) {
         add.push({ t: `▸ ${pick || a}`, cls: 'pick', m: P.month || null });
-        if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${rec.opts.join(' · ')}`, cls: 'opts', m: P.month || null });
+        if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: P.month || null });
         P._optsRec = null;
       }
     }
     else if (rec.opts.length > 1) { // 엔진이 고른 줄만 남기고 선택지를 안 남겼으면 그 줄 바로 뒤에
       const k = added.findIndex(l => l.cls === 'pick'), nx = added[k + 1];
-      if (!(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, { t: `고를 수 있던 길: ${rec.opts.join(' · ')}`, cls: 'opts', m: added[k].m || null });
+      if (!(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, { t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: added[k].m || null });
     }
-    if (add.length) card.lines.splice(rec.at, 0, ...add);
+    // 엔진이 질문 본문을 고른 뒤에야 남겼으면(찾아온 고수 둘, 탁발 노승 등) 고른 줄이 본문보다 먼저 찍혔다. 본문 줄 바로 뒤로 옮긴다(2026-12-09 QA)
+    let at = rec.at;
+    if (head) { const j = added.findIndex(l => l.cls !== 'pick' && l.cls !== 'opts' && plainT(l.t).includes(head.slice(0, 16))); if (j >= 0) at = rec.at + j + 1; }
+    if (add.length) card.lines.splice(at, 0, ...add);
   };
   // 모든 질문은 LIFE.run을 지난다. 여기서 한 번에 거른다
   const run0 = LIFE.run;
@@ -1433,7 +1439,7 @@ D.yearEnd = function (P, sch) {
       // 기록에 고를 수 있던 길을 남긴다(2026-12-03 사용자 요청: 기록만 보고도 그때 무엇을 고를 수 있었는지 알게). 고른 줄(▸) 바로 뒤에 붙는다
       if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
       if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) { if (!P._askN || P._askN.y !== P.year) P._askN = { y: P.year, n: 0 }; P._askN.n++; } // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
-      P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(o => String(o[0]).replace(/<[^>]+>/g, '')) : null;
+      P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(D.optRec) : null;
       // QA(2026-12-09 사용자: 이벤트의 선택·대화가 기록에 전부 나와야 한다): 질문 본문과 고른 것을 엔진이 안 남겼으면 여기서 남긴다
       const rec = v && v.ask && !v.notice ? D.recAsk(P, v) : null;
       const a = yield v; r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
