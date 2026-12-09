@@ -335,9 +335,19 @@ const varyTag = (id, salt, age, tone) => {
 const variant = (id, salt, age, tone) => varyTag(variant0(id, salt), salt, age, tone);
 const variant0 = (id, salt) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
 const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
+// 경지가 높으면 늙는 속도가 느려진다(2026-12-09 사용자): 그림의 나이 단계를 넘기는 데 드는 햇수가 초절정 1.2배, 화경 2배, 현경부터는 늙지 않는다.
+// 그해의 경지로 한 해씩 쌓아 가므로, 화경에 오른 뒤의 세월만 느리게 간다. 반로환동하면 서른 살 얼굴로 돌아간다
+const AGE_RATE = r => r >= 7 ? 0 : r === 6 ? 0.5 : r === 5 ? 1 / 1.2 : 1;
+function lookAge(P) {
+  const lk = P._lk && P.age >= P._lk.a ? P._lk : (P._lk = { a: P.age, l: P.age });
+  if (P.age > lk.a) { lk.l += (P.age - lk.a) * AGE_RATE(P.realm || 0); lk.a = P.age; }
+  return P.flags && P.flags.rejuv ? Math.min(lk.l, 30) : lk.l;
+}
+// 상대는 언제 경지에 올랐는지 모르므로 마흔에 올랐다고 보고 그 뒤 세월만 느리게 센다
+const npcLook = (age, realm) => age == null || !(realm >= 5) || age <= 40 ? age : 40 + (age - 40) * AGE_RATE(realm);
 function portrait(P) {
   const reborn = (P.traits || []).filter(t => /환골탈태|반로환동/.test(t.n)).length;
-  const age = P.flags && P.flags.rejuv ? Math.min(P.age, 30) : P.age;
+  const age = lookAge(P);
   const ow = P.origin ? P.origin.wealth || 0 : 1;
   // 어른의 옷차림: 천 냥이 넘으면 비단옷, 그 아래는 평민 옷. 누더기는 가난한 집 출신이 돈도 없을 때만 입는다
   // (평민 집 출신이 잠깐 빈털터리가 됐다고 거지 옷을 입지 않게 한다)
@@ -717,7 +727,7 @@ const FLESH_RANK = /관주|사범|우두머리|주인|행수|거상|지주|두�
 const LEADER_ROLE = /장문|가주|교주|맹주|방주|문주|족장|어른|대인|나리/;
 function npcAge(n, P) {
   const role = n.role || '';
-  if (n.age != null) return n.age;
+  if (n.age != null) return npcLook(n.age, n.realm);
   const pa = P && P.age != null ? P.age : 28, base = Math.max(15, Math.min(90, pa));
   if (/아이|또래|소년|소녀|어린|꼬마|동무/.test(role)) return Math.max(5, Math.min(15, pa));
   if (OLD_ROLE.test(role)) return 68;
