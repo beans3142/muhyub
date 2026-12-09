@@ -8519,5 +8519,27 @@ function paceUp(P) {
 LIFE.paceUp = paceUp;
 LIFE._in = { woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq, sungTxt };
 Object.assign(LIFE._in, { commandOf, warRun, isDemonArt, qn, byRole, wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, guessP, engOpt, engSense, planSlots, enlApt });
+// ---------- 자동 진행의 성향(2026-12-09 사용자: 완전 무작위 말고 과감하게·안전하게 등 다섯 가지 + 몇 해) ----------
+// 선택지 글(과 귀띔)의 낱말로 성향에 맞는 쪽에 무게를 싣는다. 무게만 기울일 뿐 운의 여지는 남긴다
+const RISKY = /어렵|안 될|무서|위험|크게 열린|끝이다|죽|다칠|잃을/;
+LIFE.AUTO_STYLES = [
+  { k: '과감하게', d: '맞서고 쫓고 뛰어든다', pos: /싸운|싸우|맞서|맞선|맞받|덤빈|달려|들이친|전력|사생결단|정면|쫓|뒤를 밟|뛰어든|나선다|도전|받는다|몰아붙|단기결전|건다|깊은 산|들어간다|들어가서|올라|결판|절초|필살/, neg: /물러|지나친|돌아선|돌아간|하던 대로|피한|모른 척|숨어|숨는|거절|사양|그대로|남는다|안 간다|나서지 않/, risk: 0.5 },
+  { k: '안전하게', d: '물러설 줄 알고 몸을 아낀다', pos: /물러|지나친|돌아선|돌아간|하던 대로|피한|모른 척|숨어|거절|사양|그대로|남는다|기다린|어른|사람을 불러|알린다|의원|요양|안 간다|나서지 않|장기전|버틴다/, neg: /사생결단|전력|덤빈|들이친|뛰어든|절초|필살|단기결전|건다|훔/, risk: -0.7 },
+  { k: '의롭게', d: '약한 이를 돕고 약속을 지킨다', pos: /돕|도와|구한|구하러|살린|나눠|지킨|베푼|간병|일으켜|데려와|돌본|공양|용서|풀어 준|함께|갚|맺어|들어준|사정을 말|사과|바친다/, neg: /지나친|모른 척|빼앗|훔|베고 목|버린|혼자 집|내 몫만|도망친|팔아넘/, risk: 0 },
+  { k: '실리를 좇아', d: '돈과 이득이 되는 쪽을 고른다', pos: /돈|값|흥정|사 온|장사|생업|보수|챙긴|거래|깎|살림|품삯|가져간|이문|일을 맡|호송|표행|가업|받아 둔|산다$/, neg: /나눠|공짜|베푼|사양|거절|공양|버린/, risk: 0 },
+  { k: '무공에 매진', d: '수련과 깨달음을 먼저 둔다', pos: /수련|무공|초식|폐관|비무|연무|배운|익힌|막힌 대목|구결|산에 남아|전수|비급|깨달|다시 펼친|무림인|맞수|도전을 받/, neg: /집에 다녀|술|놀|노름|생업|장사|혼인|가업|과거를|출가/, risk: 0.2 },
+];
+LIFE.autoPick = function (P, opts, rnd) {
+  const n = (opts || []).length, R = rnd || (P && P.R) || Math.random;
+  if (!n) return 0;
+  const st = P && P.autoStyle != null ? LIFE.AUTO_STYLES[P.autoStyle] : null;
+  if (!st || n < 2) return Math.floor(R() * n);
+  const txt = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ? (o.t || o.n || '') : o).replace(/<[^>]+>/g, '');
+  const hint = o => String(Array.isArray(o) ? o[1] || '' : o && typeof o === 'object' ? (typeof o.h === 'string' ? o.h : '') : '').replace(/<[^>]+>/g, '');
+  const w = opts.map(o => { const t = txt(o), h = hint(o); let sc = (st.pos.test(t) ? 1 : 0) - (st.neg.test(t) ? 1 : 0); if (st.risk && RISKY.test(h)) sc += st.risk; return Math.exp(1.6 * sc); });
+  let r = R() * w.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < n; k++) if ((r -= w[k]) <= 0) return k;
+  return n - 1;
+};
 G.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);

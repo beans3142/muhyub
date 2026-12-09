@@ -39,7 +39,7 @@ function envoy(P, role, x, up) {
 function* ask(P, title, text, who, opts) {
   const l = opts.filter(o => !o.need || o.need());
   if (!l.length) return;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(o => [o.t, LIFE.READ ? LIFE.READ.soft(P, o.h || '', who) : (o.h || '')]) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(o => [o.t, LIFE.READ ? LIFE.READ.soft(P, o.h || '', who) : (o.h || '')]) };
   const k = Number.isInteger(ch) && l[ch] ? ch : 0;
   say(P, text, 'bond'); say(P, `▸ ${l[k].t}`, 'pick');
   yield* l[k].go();

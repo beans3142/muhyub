@@ -1200,6 +1200,19 @@ function hiText(html) {
 //  onEnd(e, rec)                  생의 끝
 const Game = {
   P: null, speed: 1, paused: false, auto: false, hooks: null,
+  // 자동 진행: 성향(L.AUTO_STYLES)과 기한(나이). 기한이 차면 자동을 끄고 다음 갈림길에서 멈춘다
+  setAuto(P, on, style, years) {
+    this.auto = !!on; if (!P) return; P.auto = this.auto;
+    if (on) { P.autoStyle = style == null ? null : style; P.autoUntil = years ? P.age + years : null;
+      if (L._in && L._in.say) L._in.say(P, `▸ 자동 진행: ${style == null ? '운에 맡긴다' : L.AUTO_STYLES[style].k}${years ? `, ${years}년` : ', 끝까지'}`, 'pick', P.month); }
+    else { P.autoUntil = null; }
+  },
+  autoCheck(P) {
+    if (!this.auto || !P || P.autoUntil == null || P.age < P.autoUntil) return;
+    this.setAuto(P, false);
+    if (L._in && L._in.say) L._in.say(P, '자동 진행의 기한이 찼다. 다시 직접 고른다.', 'muted', P.month);
+    this.hooks && this.hooks.onAutoEnd && this.hooks.onAutoEnd();
+  },
   // 한 번 쉴 때 40ms보다 짧게 쉴 수 없으므로, 50배에서는 남은 시간을 다음 달로 넘겨 여러 달을 한 번에 흘린다
   async wait(ms, run = this.run) { let t = this.speed >= 50 ? this.carry || 0 : 0; while (t < ms || this.paused) { if (this.run !== run) return; await sleep(40); if (!this.paused) t += 40 * this.speed; } this.carry = t - ms; },
   async start(hooks, opts) {
@@ -1223,7 +1236,8 @@ const Game = {
         const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face));
         if (D && !D.hit && !skip) { D.hit = true; hooks.onDemo && hooks.onDemo(D); }
         if (skip) { r = gen.next(q.input ? null : Math.floor(Math.random() * q.options.length)); continue; }
-        ans = this.auto ? (q.input ? null : Math.floor(Math.random() * q.options.length)) : D && D.st === 'res' && !D.done ? (D.done = true, 0) : await hooks.onAsk(q, face);
+        this.autoCheck(P);
+        ans = this.auto ? (q.input ? null : L.autoPick(P, q.options, Math.random)) : D && D.st === 'res' && !D.done ? (D.done = true, 0) : await hooks.onAsk(q, face);
         if (this.run !== run) return;
         if (this.auto && hooks.onAuto) hooks.onAuto(q, ans);
         P.fxNotes = []; r = gen.next(ans); const notes = P.fxNotes.slice();
@@ -1250,7 +1264,7 @@ const Game = {
         else { r = gen.next(ans); continue; }
       }
       if (r.value && r.value.tick === 'month') { ticks++; hooks.onTick && hooks.onTick('month', ticks); await this.wait(P.age < 6 ? 40 : 110, run); }
-      else if (r.value && r.value.tick === 'year') { hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
+      else if (r.value && r.value.tick === 'year') { this.autoCheck(P); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
       r = gen.next(ans);
     }
     if (this.demo && !this.demo.hit && this.demo.tries++ < 40) { this.demo.seed++; seedRandom(this.demo.seed); return this.start(hooks, opts); } // 목표 나이 전에 죽으면 다시

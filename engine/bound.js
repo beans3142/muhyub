@@ -25,7 +25,7 @@ const cnt = (o, k) => { o[k] = (o[k] || 0) + 1; };
 const money = v => I().money(v);
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return -1;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => [o.t, typeof o.h === 'function' ? o.h(P, n) : (o.h || '')]) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => [o.t, typeof o.h === 'function' ? o.h(P, n) : (o.h || '')]) };
   const o = l[ch] || l[0];
   say(P, text, 'act'); say(P, `▸ ${o.t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);

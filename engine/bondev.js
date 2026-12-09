@@ -119,7 +119,7 @@ function* ask(P, title, text, n, opts) {
   const i = I(), l = opts.filter(o => !o.need || o.need(P, n));
   if (!l.length) return;
   if (LIFE.RP && n && typeof n === 'object') text = LIFE.RP.leadText(P, n, text); // 32단계: 지난 일을 짚는 한 줄(engine/rapport.js)
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${l[ch].t}`, 'pick', P.month);
   if (n && typeof n === 'object') (n.log = n.log || []).push(`${P.age}세 · ${title}`); // 인연 연대기
   yield* l[ch].go(P, n);
@@ -379,7 +379,7 @@ function* between(P) {
   const x = I().wpick(P, l, q => q.w), E = BETWEEN[x.k];
   const text = E.s(P, x.a, x.b), i = I();
   const opts = E.o;
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: E.title, text, month: P.month, who: x.a, options: opts.map(o => [o.t.replace('연인', x.a.name), o.h || '']) };
+  const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: E.title, text, month: P.month, who: x.a, options: opts.map(o => [o.t.replace('연인', x.a.name), o.h || '']) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${opts[ch].t.replace('연인', x.a.name)}`, 'pick', P.month);
   for (const n of [x.a, x.b]) (n.log = n.log || []).push(`${P.age}세 · ${E.title}`);
   yield* opts[ch].go(P, x.a, x.b);

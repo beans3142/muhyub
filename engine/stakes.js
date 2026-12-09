@@ -295,7 +295,7 @@ K.hook = function* (P, h, mo) {
   i.say(P, `${how} ${i.J(n.name, '이가')} 묵는 곳 앞에 나타났다.`, 'big', mo);
   const opts = [['맞선다', '이기면 누가 보냈는지 캘 수 있다', 'fore'], ['값을 치르고 끝낸다', `${i.money(Math.round(P.wealth * 0.3))}쯤 든다`, 'fore'], ['이 땅을 떠난다', '쫓는 자를 따돌린다. 사는 곳이 바뀐다', 'fore']];
   if (h.ledger) opts.splice(1, 0, [`${h.prize || '장부'}${i.J(h.prize || '장부', '을를').slice(-1)} 들이민다`, '쥔 것이 드러나면 저쪽도 무사하지 못하다', 'fore']);
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '뒤탈', text: `${i.J(n.name, '이가')} 칼자루에 손을 얹었다. "찾느라 애먹었다."`, month: mo, options: opts };
+  const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: '뒤탈', text: `${i.J(n.name, '이가')} 칼자루에 손을 얹었다. "찾느라 애먹었다."`, month: mo, options: opts };
   const pickN = opts[ch] ? opts[ch][0] : '맞선다';
   i.say(P, `▸ ${pickN}`, 'pick', mo);
   if (pickN === '맞선다') {

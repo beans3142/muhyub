@@ -66,7 +66,7 @@ LK.afterSpar = function* (P, n, win, stage) {
   const text = `${J(nm, '이가')} 칼을 거두고 숨을 골랐다. ${w ? `${w} 얼굴에 땀이 맺혀 있었다. ` : ''}${win ? '진 쪽인데도 눈빛이 꺾이지 않았다.' : '이긴 쪽인데 오히려 나를 오래 보았다.'} 비무는 끝났는데 발이 떨어지지 않는다.`;
   const already = has(n, '마음에 둔 사람');
   const opts = [['마음을 고백한다', '풍모. 상대가 고울수록 어렵다'], ['이름과 사는 곳을 묻는다', ''], ['다시 겨루자고 청한다', ''], ['예를 갖추고 돌아선다', '']];
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '비무가 끝나고', text, month: P.month, who: n, options: opts };
+  const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: '비무가 끝나고', text, month: P.month, who: n, options: opts };
   say(P, text, 'bond'); say(P, `▸ ${opts[ch][0]}`, 'pick');
   (n.log = n.log || []).push(`${P.age}세 · 비무 뒤`);
   const i = I();

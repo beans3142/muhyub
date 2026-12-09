@@ -311,7 +311,7 @@ ORG.year = function* (P) {
   if (roll < 0.6 && P.age >= 14 && (F.income || []).length) { c.inc = pk(P, F.income); yield* incomeEvent(P, c); return; }
   const l0 = KIND[x.kind] || KIND.train, evY = c.m ? (c.m.evY = c.m.evY || {}) : (P._orgEvY = P._orgEvY || {}), l1 = l0.filter(z => !(evY[z.t] && P.year - evY[z.t] < 3)), l = l1.length ? l1 : l0, e = pk(P, l); evY[e.t] = P.year; /* 같은 일이 해마다 같은 글로 오지 않게 세 해는 쉰다(2026-12-08 UI QA: '소식 모으기' 네 해에 세 번) */
   const text = e.s(P, c), opts = e.o.filter(o => !o.need || o.need(P, c));
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: e.t, text, month: P.month, who: e.noh ? null : h, options: opts.map(o => [o.t.replace('수장', x.head), o.h || '']) }; /* 상대가 수장이 아닌 장면(사형제 대련)은 수장을 머리에 세우지 않는다(2026-12-08 QA: 사형제 대련에 교두가 나옴) */
+  const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: e.t, text, month: P.month, who: e.noh ? null : h, options: opts.map(o => [o.t.replace('수장', x.head), o.h || '']) }; /* 상대가 수장이 아닌 장면(사형제 대련)은 수장을 머리에 세우지 않는다(2026-12-08 QA: 사형제 대련에 교두가 나옴) */
   say(P, text, 'bond'); say(P, `▸ ${opts[ch].t.replace('수장', x.head)}`, 'pick');
   (h.log = h.log || []).push(`${P.age}세 · ${e.t}`);
   yield* opts[ch].go(P, c);
@@ -363,7 +363,7 @@ ORG.pickForm = function* (P, kind) {
   const models = ORG.known(P).map(id => i.facDef(id)).filter(f => f && FF[formKey(f)] && ((G.ORG_FOUND || {})[kind] || []).concat(kind === '문파' ? ['great', 'mid', 'evil'] : []).includes(formKey(f)));
   const opts = base.map(k => [FF[k].n, FF[k].d, { form: k }]).concat(models.slice(0, 3).map(f => [`${f.n}의 체제를 본뜬다`, `${insts(f).map(x => x.n).join('·')} · ${(FF[formKey(f)].income || []).map(k => G.ORG_INCOME[k].n).join('·')}`, { form: formKey(f), model: f.id }]));
   if (opts.length <= 1) return opts[0] ? opts[0][2] : null;
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '세력의 체제', text: `${J(kind, '을를')} 어떤 틀로 꾸릴까. 틀에 따라 두는 기관과 돈 버는 길, 사람을 올리는 방식이 다르다.`, options: opts.map(o => [o[0], o[1]]) };
+  const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: '세력의 체제', text: `${J(kind, '을를')} 어떤 틀로 꾸릴까. 틀에 따라 두는 기관과 돈 버는 길, 사람을 올리는 방식이 다르다.`, options: opts.map(o => [o[0], o[1]]) };
   return opts[ch][2];
 };
 // 내 문파(engine/sect.js)의 다섯 당을 고른 체제의 기관 이름으로 부른다

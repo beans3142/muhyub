@@ -222,7 +222,7 @@ function* ask(P, title, text, who, opts) {
   const prev = c && CURK && c.res && c.res[CURK], keyOf = x => x.k != null ? x.k : opts.indexOf(x), py = prev ? P.year - prev.y : 0;
   const memo = prev && prev.y < P.year && MEMO[CURK] && MEMO[CURK][prev.k] ? loc(fillM(P, CUR, MEMO[CURK][prev.k][prev.good ? 0 : 1], py)) + ' ' : '';
   if (last && last.y < P.year && CURK !== 'tourney') text = `${P.year - last.y}년 전에도 「${title}」 일로 ${J(CUR.T.hall, '이가')} 열렸다. 그때 나는 「${last.pick}」 쪽이었다. ` + memo + text;
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(x => [loc(x.t), LIFE.READ ? LIFE.READ.soft(P, loc(x.h || ''), who) : loc(x.h || '')]) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: who || null, options: l.map(x => [loc(x.t), LIFE.READ ? LIFE.READ.soft(P, loc(x.h || ''), who) : loc(x.h || '')]) };
   const k = Number.isInteger(ch) && l[ch] ? ch : 0;
   if (c && CURK) { c.last = c.last || {}; c.last[CURK] = { y: P.year, pick: loc(l[k].t), n: ((c.last[CURK] || {}).n || 0) + 1 }; }
   say(P, text, 'bond'); say(P, `▸ ${loc(l[k].t)}`, 'pick');

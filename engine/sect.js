@@ -110,7 +110,7 @@ S.year = function* (P) {
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(x => !x.need || x.need(P));
   if (!l.length) return;
-  text = hn(P, text); const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: hn(P, title), text, month: P.month, who: n || null, options: l.map(x => [hn(P, x.t), hn(P, typeof x.h === 'string' ? x.h : x.h || '')].concat(x.fore ? ['fore'] : [])) };
+  text = hn(P, text); const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: hn(P, title), text, month: P.month, who: n || null, options: l.map(x => [hn(P, x.t), hn(P, typeof x.h === 'string' ? x.h : x.h || '')].concat(x.fore ? ['fore'] : [])) };
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   yield* l[ch].go(P);
 }
