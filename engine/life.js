@@ -838,7 +838,24 @@ const ORG_RANK = [
   ['member', /교도|제자|무사|수하|낭인|살수|자객|도적|산적|수적|마적|표사|포졸|군졸|병사|위사|번자|정예/, -4, -3],
   ['bottom', /졸개|잡졸|말단|쟁자수|심부름|하수인/, -5, -4],
 ];
+// 세력의 자리 사다리(G.LADDERS) 위의 위치로 경지를 매긴다(2026-12-09 사용자: 마교는 대문파 몇을 합친 만큼이라 무력대·대주가 약하면 안 된다).
+// 맨 아래(교도·맹원·졸개)는 bottom, 수장은 top. 그 사이는 고르게 올라간다. 사다리에 없는 이름도 그 자리에 맞춘다:
+// 좌사·우사·대호법은 부교주 줄, 소교주·소가주·성녀는 호법 줄, 무력대(○○대 대원·친위대·마검대 등)는 상급 무사 줄
+const LAD_ALIAS = [[/좌사|우사|대호법|총호법/, -2], [/소교주|소문주|소방주|소맹주|성녀|성자|소가주/, -4], [/(?:친위|마검|혈마|천마|흑풍|무력|암혈|혈랑|흑귀|철혈)대(?:원)?$|대원$|정예/, 'elite']];
+function ladderBand(f, role) {
+  const lad = (G.LADDERS || {})[f.lad]; if (!lad || ['sect', 'clan'].includes(f.lad)) return null;
+  const r = String(role || ''), n = lad.length;
+  let i = -1, best = 0;
+  lad.forEach((t, k) => t.split('·').forEach(p => { if (p && r.includes(p.replace(/\(.*\)/, '')) && p.length > best) { best = p.length; i = k; } }));
+  for (const [re, at] of LAD_ALIAS) if (re.test(r)) { i = at === 'elite' ? Math.max(0, lad.findIndex(t => /상급|선임|일급|행동대원|행동대/.test(t))) + 0.7 : n + at; break; } // 무력대 대원은 상급 무사보다 조금 위
+  if (i < 0) return null;
+  const top = facTop(f) + (i === n - 1 && (f.cat === '연합' || (f.prestige || 1) >= 3) ? 0.5 : 0), bottom = f.cat === '연합' || f.lad === 'league' ? facTop(f) - 3 : Math.max(1, facTop(f) - 5); // 연합의 맹원은 각 문파에서 보낸 제자들이다
+  const v = bottom + (top - bottom) * Math.pow(i / (n - 1), 0.85); // 아래에서 빨리 오르고 위에서 촘촘하다
+  const cap = i < n - 2 ? facTop(f) - 1 : 7; // 수장·부수장(좌사·우사) 줄이 아니면 수장보다 한 단 아래까지
+  return [clamp(Math.min(cap, Math.round(v - 0.35)), 1, 7), clamp(Math.min(cap, Math.round(v + 0.35)), 1, 7)];
+}
 function orgBand(f, role) {
+  { const lb = ladderBand(f, role); if (lb) return lb; }
   const top = facTop(f), row = ORG_RANK.find(r => r[1].test(role || ''));
   if (!row) return null;
   const floor = row[0] === 'bottom' ? 0 : 1; // 칼을 든 무리의 사람은 적어도 삼류다
@@ -868,7 +885,7 @@ function foeFac(role, opts) {
   const r = String(role || ''); if (/무림맹/.test(r)) return facDef('league'); if (/^마교|신교/.test(r)) return facDef('demon');
   return (G.FACTIONS || []).filter(x => x.n && r.startsWith(x.n)).sort((a, b) => b.n.length - a.n.length)[0] || null;
 }
-function facTop(f) { if (!f) return 5; if (f.cat === '연합' || f.lad === 'league' || f.id === 'demon' || (f.prestige || 1) >= 3) return 6; return (f.prestige || 1) >= 2 ? 5 : 4; }
+function facTop(f) { if (!f) return 5; if (f.lad === 'demon' && (f.prestige || 1) >= 3) return 7; /* 천마신교·광명성교는 대문파 몇을 합친 세력이다. 교주는 현경(2026-12-09) */ if (f.cat === '연합' || f.lad === 'league' || f.id === 'demon' || (f.prestige || 1) >= 3) return 6; return (f.prestige || 1) >= 2 ? 5 : 4; }
 function foeCap(P, role, opts, realm) {
   if (opts.legendary || realm < 4) return null;
   const f = foeFac(role, opts), top = facTop(f);
