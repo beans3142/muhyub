@@ -6111,6 +6111,21 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "V2_galmunyeong"
  },
+ "V2_jinmuryang": {
+  "age": 70,
+  "sex": "m",
+  "line": "V2_jinmuryang"
+ },
+ "V2_dokgomu": {
+  "age": 66,
+  "sex": "m",
+  "line": "V2_dokgomu"
+ },
+ "V2_hyeokmujin": {
+  "age": 62,
+  "sex": "m",
+  "line": "V2_hyeokmujin"
+ },
  "A04_4": {
   "age": 6,
   "sex": "f",
