@@ -869,13 +869,13 @@ V2.meetV2 = meetV2;
 function yongbongField(P, y) {
   const X = P.world.v2, out = [];
   for (const q of PEERS) { if (q.side !== '정' && !q.ronin) continue; const age = y - q.born; if (age < 15 || age > 30 || X.people[q.id].diedY != null) continue; out.push({ name: q.name, peer: q, pow: peerPow(q, y, X.seed) }); }
-  for (const p of PEOPLE) { const age = y - p.born; if (age < 15 || age > 30 || (FDEF[p.fid] || {}).t !== '정' || X.people[p.id].diedY != null) continue; if (out.some(o => o.name === p.name)) continue; out.push({ name: p.name, v2: p, pow: realmAt(p, y) * 10 + (p.hwa ? 15 : 0) + hfrac(X.seed, y, strHash(p.id)) * 12 }); }
+  for (const p of PEOPLE) { const age = y - p.born; if (age < 15 || age > 30 || (FDEF[p.fid] || {}).t !== '정' || X.people[p.id].diedY != null) continue; if (out.some(o => o.name === p.name)) continue; out.push({ name: p.name, v2: p, pow: realmAt(p, y) * 14 + (p.hwa ? 8 : 2) + hfrac(X.seed, y, strHash(p.id)) * 8 }); }
   // 무명: 시드로 짓는다(예선을 뚫고 오른 사람들)
   const NS = G.NAME_STYLE, n0 = 40 - Math.min(30, out.length);
   for (let k = 0; k < n0; k++) { const R = () => hfrac(X.seed, y * 131 + k, 991); const pk = a => a[Math.floor(R() * a.length)]; out.push({ name: pk(G.SURNAME_COMMON) + pk(NS.martial.m[1]) + pk(NS.martial.m[2]), pow: 18 + R() * 30, nameless: true }); }
   return out;
 }
-function peerPow(q, y, seed) { const age = y - q.born; return (q.talent || 60) * 0.4 + Math.min(age, 28) * 0.9 + hfrac(seed, y, strHash(q.id)) * 14; } // 재능 86의 스물여섯이 일류 극~절정 초입쯤이다(2026-12-10 QA)
+function peerPow(q, y, seed) { const age = y - q.born; return (q.talent || 60) * 0.6 + Math.min(age, 28) * 1.1 + hfrac(seed, y, strHash(q.id)) * 8; } // myPow와 같은 눈금: 재능 77의 스물넷이 절정(≈76), 재능 90의 스물여덟이 초절정 초입(≈89). 후기지수 최강은 초절정 초입이다(2026-12-10 사용자)
 // 경지가 힘의 대부분이다. 사문이 눈여겨본 제자(갑반, 직전제자, 진전)는 가산을 받는다(2026-12-10 QA: 절정에 올라도 8강에 든 생이 없었다)
 function myPow(P) { const m = P.member, hope = m && (m.noticed || m.cls === '갑' || (m.rank || 0) >= 2) ? 7 : 0; return P.realm * 14 + (P.real || 0) / 120 + (I().mainArt && I().mainArt(P) ? 4 : 0) + (P.apt.근골 + P.apt.오성) / 12 + hope; }
 function* yongbong(P, mo) {
@@ -1046,10 +1046,16 @@ LIFE.autoPick = function (P, opts, R) {
 };
 // 갈림길이 있었던 달을 적는다(큰 사건 장면을 다른 갈림길과 같은 달에 두지 않으려고)
 const oRun = LIFE.run;
+const V2_LAST = 1639;
 LIFE.run = function* (P) {
   const g = oRun(P); let r = g.next();
   while (!r.done) {
     const v = r.value;
+    // 생의 끝: 죽거나 1639년이 저물면 끝난다(docs/v2-phase1.md). 그 뒤의 세계는 v2가 굴리지 않는다
+    if (P.v2 && v && v.tick === 'year' && P.alive && P.year >= V2_LAST + 1) {
+      P.alive = false; P.causeKind = 'era'; P.cause = `${V2_LAST}년이 저물었다. 이 시대의 이야기는 여기서 닫힌다`;
+      I().say(P, `${V2_LAST}년이 저물었다. 삼신과 오존십왕의 시대를 지나 여기까지 살았다.`, 'big');
+    }
     const auto = P.v2 && v && v.ask ? quietAnswer(P, v) : null;
     if (auto != null) { scrubLog(P); r = g.next(auto); if (P.v2 && P.v2.rumorQuiet) rumorQuietFix(P); continue; }
     if (v && v.ask && P.v2) {

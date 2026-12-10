@@ -1,7 +1,8 @@
 // ver 2 「주연 곁의 삶」 검사(2026-12-10 사용자): 메인스토리 주연들 곁에서 산 삶이 실제로 나오는가.
 // 한 생마다 전쟁에 몇 번 나갔는지(명·초빙·보조), 용봉지회에서 어디까지 갔는지, 삼신단천을 보았는지·거기서 죽었는지·막았는지,
 // 주연(인물 문서 lives·cast에 오른 사람)을 몇 명 만났는지, 이름이 기록에 몇 번 오르는지를 센다. 가장 메인스트림에 가까운 생 몇을 요약해 보인다.
-// 실행: node tools/v2_adjacent.js [생 수] [--long] [--show N]
+// 실행: node tools/v2_adjacent.js [생 수] [--long] [--show N] [--gifted]
+// --gifted: 큰 문파(화산·소림·남궁·당가) 출신에 근골·오성 85, 특성 천무지체로 태어난 주인공만 굴린다(2026-12-10 사용자: 「특성이나 수치로 자라난 세계로 테스트」)
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
@@ -9,11 +10,12 @@ for (const m of html.matchAll(/<script src="([^"?]+)/g)) { if (/ui\/core\.js$|(^
 LIFE.init();
 const N = +(process.argv[2] || 48), SHOW = process.argv.includes('--show') ? +process.argv[process.argv.indexOf('--show') + 1] : 3;
 if (process.argv.includes('--long')) { const o = LIFE.AF.save; LIFE.AF.save = function (P) { return P.age < 60 ? true : o.apply(this, arguments); }; }
+const GIFTED = process.argv.includes('--gifted'), GIFT_STARTS = ['jeong', 'shaolin', 'namgung', 'tang'];
 const LEADS = (global.V2_PEOPLE || []).filter(p => /lives|cast/.test(p.src || ''));
 const LEAD_NAMES = new Set(LEADS.map(p => p.name)), LEAD_ID = new Set(LEADS.map(p => p.id));
 const rows = [];
 for (let i = 0; i < N; i++) {
-  const start = V2.START_IDS[i % 12], P = V2.create({ seed: 8800 + i * 7919, start }); P.auto = true;
+  const start = GIFTED ? GIFT_STARTS[i % 4] : V2.START_IDS[i % 12], P = V2.create(Object.assign({ seed: 8800 + i * 7919, start }, GIFTED ? { custom: { apt: { 근골: 85, 오성: 85, 기연: 70 }, traits: ['b_0'] } } : {})); P.auto = true;
   const g = LIFE.run(P); let r = g.next(), k = 0;
   while (!r.done && k++ < 90000) { const v = r.value; r = g.next(v && v.ask ? (v.input ? null : LIFE.autoPick(P, v.options || [], P.R)) : undefined); }
   const lines = []; for (const L of P.log) for (const l of L.lines || []) if (typeof l.t === 'string') lines.push({ y: L.year || (L.age != null ? P.start.y + L.age : 0), t: l.t });
@@ -29,7 +31,7 @@ for (let i = 0; i < N; i++) {
 }
 console.log("용봉 결과 분포", JSON.stringify(rows.reduce((a, r) => (a[r.yb] = (a[r.yb] || 0) + 1, a), {})));
 const pct = f => Math.round(100 * rows.filter(f).length / rows.length) + '%';
-console.log(`${rows.length}생 (${process.argv.includes('--long') ? '예순 전 죽지 않음' : '보통'})`);
+console.log(`${rows.length}생 (${process.argv.includes('--long') ? '예순 전 죽지 않음' : '보통'}${GIFTED ? ', 천무지체·큰 문파' : ''})`);
 console.log(`전쟁에 명·초빙으로 한 번 이상 나간 생 ${pct(r => r.war > 0)}, 두 번 이상 ${pct(r => r.war >= 2)}, 뒷일(보조)만 ${pct(r => r.war === 0 && r.sup > 0)}`);
 console.log(`용봉지회 32강 이상 ${pct(r => r.yb <= 32)}, 8강 이상 ${pct(r => r.yb <= 8)}, 우승 ${pct(r => r.yb === 1)}`);
 console.log(`삼신단천: 목격 ${pct(r => r.dan === '목격')}, 거기서 죽음 ${pct(r => r.dan === '죽음')}, 막음 ${pct(r => r.dan === '막음')}, 소식으로만 ${pct(r => r.dan === '소식')}`);
