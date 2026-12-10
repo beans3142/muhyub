@@ -182,7 +182,7 @@ const FAM_DO = { 검: '칼끝이 노린 데로 곧게 간다', 도: '칼등에 �
 const KIND_HOW = { 공: '정면으로 파고드는 공세다', 수: '받아 흘리며 틈을 만드는 수비 초식이다', 변: '허초로 눈을 끌고 실초로 찌르는 변초다', 살: '모든 것을 싣는 절초다. 빗나가면 몸이 크게 열린다' };
 F.describe = function (def, f) {
   const w = String(f.n).slice(-2), act = WORD_DO[w] || FAM_DO[def.k] || '몸 전체로 친다';
-  return `「${def.n}」 ${f.title.replace(/ .*/, '')}. ${act}. ${KIND_HOW[f.t]}${f.fx && FX_LINE[f.fx] ? ` ${FX_LINE[f.fx]}.` : ''}`;
+  return `「${def.n}」 ${f.title.replace(/ .*/, '')}. ${act}. ${KIND_HOW[f.t]}.${f.fx && FX_LINE[f.fx] ? ` ${FX_LINE[f.fx]}.` : ''}`;
 };
 
 // 초식을 펼친다(2026-12-09 사용자: 「초식 단 한 번도 성공 못함」). 예전에는 주 스탯을 고정 문턱 45·55로 재서, 스탯이 경지로 나눈 바탕값이라

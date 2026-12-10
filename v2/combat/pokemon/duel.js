@@ -1,959 +1,416 @@
-"use strict";
-// Engine 1. Independent rank/effect turn combat; no imports from another combat engine.
-class Disciple {
-  constructor(key, name, realm, stage, side, aura = "외공") {
-    Object.assign(this, {
-      key,
-      name,
-      realm,
-      stage,
-      side,
-      aura,
-      years: [1, 10, 20, 40, 60, 110, 160, 260][realm],
-      life: 100,
-      inner: 100,
-      vigor: 100,
-      arm: 0,
-      leg: false,
-      ranks: { 공격: 0, 방어: 0, 속도: 0, 명중: 0, 회피: 0 },
-      effects: {},
-      double: 0,
-      exp: 0,
-      insight: 0,
+// 무공 대결 — 포켓몬식 동시 선택 턴, 묘리 상성과 효과. 설계 docs/combat-v3-design.md 5-1. 판정은 ../core/hab.js(선후수와 공유).
+(function () {
+const K = window.KH, H = window.HAB, J = H.J;
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ROOT = '../../../';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// ---------- 설정(허브가 주소로 넘긴다) ----------
+const Q = new URLSearchParams(location.search);
+const rs = (v, d) => { if (!v) return d; const [r, s] = v.split('.').map(Number); return { realm: Math.max(1, Math.min(8, r | 0)), stage: Math.max(0, Math.min(2, s | 0)) }; };
+const cfg = { s: K.SCENES[Q.get('s')] ? Q.get('s') : 'death', role: Q.get('role') || '무인', sex: Q.get('sex') === 'f' ? 'f' : 'm', me: rs(Q.get('me'), { realm: 3, stage: 1 }), foe: rs(Q.get('foe'), null), prep: (Q.get('prep') || '').split(',').filter(p => K.PREPS[p] && p !== '없음'), seed: +Q.get('seed') || 0, fast: Q.get('fast') === '1' };
+if (!K.ROLES[cfg.role] || !K.ROLES[cfg.role].scenes.includes(cfg.s)) cfg.role = '무인';
+if (cfg.seed) H.seed(cfg.seed);
+const SC = K.SCENES[cfg.s];
+const NUMW = ['', '첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째', '열한째', '열두째'];
+const roundWord = n => (NUMW[n] || `${n}번째`) + ' 합';
+const pun = x => { const h = Math.floor(x + 1e-9), p = Math.round((x - h) * 10); return h && p ? `${h}할 ${p}푼` : h ? `${h}할` : `${p}푼`; };
+
+// ---------- 판 짜기 ----------
+const S = { round: 0, allies: [], foes: [], waitA: [], waitF: [], war: null, dist: SC.distance || 0, goal: SC.goal || 0, items: {}, busy: false, over: false, kills: 0, hero: null, ploy: null, cooldown: {}, log: [] };
+for (const [k, v] of Object.entries(K.ITEMS)) S.items[k] = v.n;
+const foeRealm = () => cfg.foe || { realm: Math.max(1, Math.min(8, cfg.me.realm + (SC.foeRel || 0))), stage: null };
+function person(id, side) {
+  if (id === 'sis') id = cfg.sex === 'f' ? 'sisM' : 'sisF';
+  if (id.startsWith('mob:')) { const [, kind, n] = id.split(':'); const m = K.MOBS[kind]; const top = side === 'foe' ? foeRealm().realm : cfg.me.realm; return H.mob(kind, +n, { side, realm: Math.min(m.realm, top) }); }
+  const c = K.CAST[id];
+  if (side === 'foe') { const fr = foeRealm(); return H.make(id, { side, realm: c.named ? c.realm : fr.realm, stage: c.named ? c.stage : (fr.stage != null ? fr.stage : c.stage) }); }
+  return H.make(id, { side, realm: c.named ? c.realm : Math.max(1, cfg.me.realm - (id === 'tang' ? -1 : 0)), stage: c.named ? c.stage : Math.max(0, cfg.me.stage - 1) });
+}
+function unitOf(id, side) { // 지휘관·군사 판: 사람을 부대로
+  const mk = (n, men, realm, img) => H.unit(n, men, realm, side, img);
+  if (id === 'sis') return mk('화산 이대제자 조', 12, cfg.me.realm, cfg.sex === 'f' ? 'P_m2_2_sect' : 'P_f2_2_sect');
+  if (id.startsWith('mob:')) { const [, kind, n] = id.split(':'); const m = K.MOBS[kind]; return mk(m.name + ' 무리', +n * 8, m.realm, m.img[0]); }
+  const c = K.CAST[id]; return mk(`${c.ep || c.name}의 부대`, 40, c.realm, c.img);
+}
+function build() {
+  const hero = H.make(cfg.sex === 'f' ? 'heroF' : 'heroM', cfg.me); S.hero = hero;
+  const sideMake = cfg.role === '지휘관' || cfg.role === '군사' ? unitOf : person;
+  if (cfg.role === '지휘관') { const u = H.unit('화산·연합 검진대', 60, cfg.me.realm, 'ally', 'C08'); u.cmd = 1; S.allies.push(u); S.ctrl = u; }
+  else if (cfg.role === '군사') { const u = H.unit('정파 연합 본대', 70, Math.max(2, cfg.me.realm - 1), 'ally', 'C07'); S.allies.push(u); S.ctrl = u; S.ploy = 1; }
+  else {
+    if (cfg.role === '병사') { hero.realm = Math.min(hero.realm, 2); hero.stage = Math.min(hero.stage, 1); H.calc(hero); hero.hp = hero.hpMax; hero.soldier = 1; }
+    S.allies.push(hero); S.ctrl = hero;
+    if (cfg.role === '병사') { const sq = H.mob('leaguer', 4, { side: 'ally', realm: 2 }); sq.name = '같은 오(伍)의 동료'; S.squad = sq; S.allies.push(sq); }
+  }
+  for (const id of SC.ally) place(sideMake(id, 'ally'), 'ally');
+  for (const id of SC.foe) place(sideMake(id, 'foe'), 'foe');
+  if (SC.armies) S.war = H.war(SC);
+}
+const MAXA = 3, MAXF = 3;
+function place(f, side) {
+  const act = side === 'ally' ? S.allies : S.foes, wait = side === 'ally' ? S.waitA : S.waitF;
+  if (act.filter(H.alive).length < (side === 'ally' ? MAXA : MAXF)) { const i = act.findIndex(x => !H.alive(x)); if (i >= 0) act[i] = f; else act.push(f); return true; }
+  wait.push(f); return false;
+}
+
+// ---------- 그리기 ----------
+const plateHTML = f => {
+  const st = Object.entries(f.st).filter(([, v]) => v).map(([k, v]) => `<i class="chip ${v > 0 ? 'up' : 'dn'}">${H.ST_NAME[k]} ${(v > 0 ? '▲' : '▼').repeat(Math.min(3, Math.abs(v)))}</i>`).join('');
+  const ss = [['bleed', '출혈'], ['poison', '중독'], ['stun', '마비'], ['slow', '둔화'], ['awe', '위압'], ['internal', '내상'], ['tired', '탈진'], ['confuse', '혼란'], ['burst', '회광반조']].filter(([k]) => f.status[k] || (k === 'burst' && f.burst)).map(([, n]) => `<i class="chip bad">${n}</i>`).join('');
+  const wd = Object.entries(f.wounds).filter(([, v]) => v).map(([p, v]) => `<i class="chip wound">${p} ${H.SEV[v]}</i>`).join('');
+  const fr = H.frac(f), cls = fr > 0.5 ? 'g' : fr > 0.2 ? 'y' : 'r';
+  const sub = f.mob || f.unit ? `${K.REALMS[f.realm]} · ${H.count(f.n)}` : `${H.realmName(f)}${H.qiName(f) ? ` · ${H.qiName(f)}` : ''}`;
+  return `<div class="nm"><b>${esc(f.name)}</b>${f.ep ? `<em>${esc(f.ep)}</em>` : ''}<span>${sub}</span></div>
+  <div class="hp"><i class="${cls}" style="width:${(fr * 100).toFixed(1)}%"></i></div>
+  <div class="meta">${f.mob || f.unit ? '' : `<span class="qi">내공 ${pun(f.qi)}</span>`}<span class="word">${H.hpWord(f)}</span></div>
+  <div class="chips">${st}${ss}${wd}</div>`;
+};
+function spriteHTML(f) {
+  if (f.mob || f.unit) { const im = (f.imgs || [f.img, f.img, f.img]).slice(0, 3); while (im.length < 3) im.push(im[0]); return `<div class="crowd">${im.map((s, i) => `<img src="${ROOT + s}" alt="" class="c${i}">`).join('')}</div><em class="count">${H.count(f.n)}</em>`; }
+  return `<img src="${ROOT + f.img}" alt="${esc(f.name)}">`;
+}
+function render() {
+  $('#round').textContent = S.round ? roundWord(S.round) : '';
+  for (const [row, list, side] of [['#foeRow', S.foes, 'foe'], ['#allyRow', S.allies, 'ally']]) {
+    const box = $(row); box.innerHTML = '';
+    list.forEach((f, i) => {
+      const w = el('div', `unit ${side} n${list.length} s${i}${H.alive(f) ? '' : ' down'}${f === S.ctrl ? ' me' : ''}`); w.dataset.uid = f.uid;
+      w.innerHTML = `<div class="sprite">${spriteHTML(f)}</div><div class="plate">${plateHTML(f)}</div>`;
+      box.appendChild(w);
     });
   }
-  change(stat, n) {
-    this.ranks[stat] = Math.max(-6, Math.min(6, this.ranks[stat] + n));
+  if (S.war) {
+    const w = S.war, a = w.ally.n * (0.6 + w.ally.morale / 100), b = w.foe.n * (0.6 + w.foe.morale / 100) * 1.25, x = a / (a + b);
+    const d = w.duel, mA = K.CAST.mengsang, mF = K.CAST.ucheonak;
+    $('#war').hidden = false;
+    $('#war').innerHTML = `<div class="side a">${w.ally.name}<small>사기 ${moraleWord(w.ally.morale)}</small></div>
+      <div class="tug"><b>${H.warWord(w)}</b><span class="bar2"><i style="width:${(x * 100).toFixed(1)}%"></i></span><small>${H.count(w.ally.n)} 대 ${H.count(w.foe.n)}</small></div>
+      <div class="side f">${w.foe.name}<small>사기 ${moraleWord(w.foe.morale)}</small></div>
+      <div class="duel" title="명숙의 결투"><img src="${ROOT + K.IMG + mA.img}.webp" alt=""><span class="needle"><i style="left:${(d.a * 100).toFixed(0)}%"></i></span><img src="${ROOT + K.IMG + mF.img}.webp" alt=""><small>${d.done ? (d.done === 'ally' ? '맹상이 이겼다' : '우천악이 이겼다') : d.a > 0.6 ? '맹상이 민다' : d.a < 0.4 ? '우천악이 민다' : '명숙의 결투'}</small></div>`;
   }
-  rankScale(stat) {
-    const n = this.ranks[stat],
-      base = ["명중", "회피"].includes(stat) ? 3 : 2;
-    return n >= 0 ? (base + n) / base : base / (base - n);
-  }
-  get alive() {
-    return this.life > 0;
-  }
-  get state() {
-    return this.life < 24
-      ? "서 있기조차 위태롭다"
-      : this.life < 48
-        ? "상처가 깊고 호흡이 거칠다"
-        : this.life < 100
-          ? "옷자락에 피가 번졌다"
-          : "자세가 흐트러지지 않았다";
+  if (S.goal) $('#round').textContent = `${S.round ? roundWord(S.round) + ' · ' : ''}${distWord()}`;
+}
+const moraleWord = m => m >= 75 ? '드높음' : m >= 50 ? '굳건' : m >= 30 ? '흔들림' : '무너짐';
+const distWord = () => { const g = S.goal, d = S.dist; return d >= g ? '나루에 닿았다' : d <= 0 ? '등 뒤에 붙었다' : d === 1 ? '한 걸음 뒤' : d >= g - 1 ? '나루가 보인다' : '거리를 벌리는 중'; };
+const unitEl = f => document.querySelector(`.unit[data-uid="${f.uid}"]`);
+const byUid = uid => S.allies.concat(S.foes).find(f => f.uid === uid);
+
+// ---------- 대사창 ----------
+let skip = null;
+async function say(t, ms = 900) {
+  const p = $('#sayText'); p.innerHTML = t; $('#more').hidden = false;
+  if (cfg.fast) return;
+  await Promise.race([sleep(ms), new Promise(r => { skip = r; })]); skip = null;
+}
+document.addEventListener('click', e => { if (skip && !e.target.closest('.cmds,.deck,.result,.bar')) skip(); });
+document.addEventListener('keydown', e => { if (skip && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); skip(); } });
+
+// ---------- 연출 ----------
+function stamp(f, txt, cls) { const u = unitEl(f); if (!u) return; const s = el('div', `stamp ${cls || ''}`, txt); u.querySelector('.sprite').appendChild(s); setTimeout(() => s.remove(), 1300); }
+function lunge(f) { const u = unitEl(f); if (!u) return; u.classList.remove('lunge'); void u.offsetWidth; u.classList.add('lunge'); }
+function shake(f, big) { const u = unitEl(f); if (!u) return; u.classList.remove('hit', 'hitbig'); void u.offsetWidth; u.classList.add(big ? 'hitbig' : 'hit'); }
+function slash(f, my) { const u = unitEl(f); if (!u) return; const s = el('div', `slash my-${my || '강'}`); u.querySelector('.sprite').appendChild(s); setTimeout(() => s.remove(), 700); }
+function flash(cls) { const fx = $('#fx'); fx.className = 'fx ' + cls; void fx.offsetWidth; fx.classList.add('on'); setTimeout(() => fx.classList.remove('on'), 500); }
+const MYK = { 쾌: 'q', 강: 'g', 환: 'h', 유: 'y' };
+async function play(evs, actor, pick) {
+  for (const e of evs) {
+    const who = e.who ? byUid(e.who) : null, tgt = e.tgt ? byUid(e.tgt) : null;
+    if (e.k === 'my') { if (e.good) { flash('good'); if (tgt || who) stamp(tgt || who, K.MY_GLYPH[pick.f.my], 'myst m' + MYK[pick.f.my]); } await say(e.t, 850); continue; }
+    if (e.k === 'hit') { if (tgt) { shake(tgt, e.frac > 0.25 || e.killed > 1); slash(tgt, pick && pick.f.my); } render(); await say(e.t, 1000); continue; }
+    if (e.k === 'miss') { if (tgt) stamp(tgt, '빗나감', 'miss'); await say(e.t, 800); continue; }
+    if (e.k === 'stat') { if (who) stamp(who, `${H.ST_NAME[e.stat]} ${(e.d > 0 ? '▲' : '▼').repeat(Math.min(3, Math.abs(e.d)))}`, e.d > 0 ? 'up' : 'dn'); render(); await say(e.t, 750); continue; }
+    if (e.k === 'wound') { if (who) { shake(who, 1); if (e.sev >= 3) flash('cut'); } render(); await say(`<b class="wd">${e.t}</b>`, e.sev >= 3 ? 1500 : 1000); continue; }
+    if (e.k === 'grow') { if (who) stamp(who, e.big ? '깨달음' : '간파', 'grow'); flash('wake'); render(); await say(`<b class="gw">${e.t}</b>`, e.big ? 1600 : 1100); continue; }
+    if (e.k === 'burst') { flash('burst'); render(); await say(`<b class="bs">${e.t}</b>`, 1500); continue; }
+    if (e.k === 'gang') { flash('gang'); await say(`<b class="gg">${e.t}</b>`, 900); continue; }
+    if (e.k === 'war') { render(); await say(`<span class="wr">${e.t}</span>`, e.big ? 1600 : 1000); continue; }
+    if (e.k === 'down') { render(); await say(e.t, 900); continue; }
+    render(); await say(e.t, e.k === 'dot' ? 650 : 850);
   }
 }
-class MartialDuel {
-  constructor(root) {
-    this.root = root;
-    this.realms = [
-      "삼류",
-      "이류",
-      "일류",
-      "절정",
-      "초절정",
-      "화경",
-      "현경",
-      "생사경",
-    ];
-    this.menu = "main";
-    this.target = 0;
-    this.lock = false;
-    this.techniques = [
-      {
-        id: "swift",
-        name: "청풍검결",
-        nature: "쾌",
-        type: "외공",
-        power: 18,
-        qi: 0,
-        st: 7,
-        speed: 1,
-        text: "내력을 아끼는 짧은 검. 힘은 약하지만 먼저 닿는다",
-      },
-      {
-        id: "heavy",
-        name: "태산압정",
-        nature: "중",
-        type: "강양",
-        power: 41,
-        qi: 15,
-        st: 14,
-        speed: -1,
-        text: "방어를 눌러 뚫는다. 빈틈이 크다",
-      },
-      {
-        id: "heaven",
-        name: "천마군림보",
-        nature: "변",
-        type: "마기",
-        power: 0,
-        qi: 16,
-        st: 9,
-        speed: 0,
-        text: "회피·속도 각각 2랭크 상승",
-      },
-      {
-        id: "exorcism",
-        name: "항마진언",
-        nature: "묘",
-        type: "정기",
-        power: 25,
-        qi: 12,
-        st: 8,
-        speed: 0,
-        text: "마기에 강함. 명중하면 마공 봉쇄",
-      },
-      {
-        id: "guard",
-        name: "금강호신",
-        nature: "수",
-        type: "강양",
-        power: 0,
-        qi: 14,
-        st: 4,
-        speed: 0,
-        text: "방어 2랭크 상승 · 출혈 완화",
-      },
-      {
-        id: "double",
-        name: "허상분신",
-        nature: "변",
-        type: "외공",
-        power: 0,
-        qi: 18,
-        st: 5,
-        speed: 0,
-        text: "몸의 기운을 내주어 공격을 받는 허상 생성",
-      },
-      {
-        id: "frost",
-        name: "현음장",
-        nature: "중",
-        type: "음한",
-        power: 29,
-        qi: 12,
-        st: 10,
-        speed: 0,
-        text: "속도 1랭크 하락 · 한기 3합",
-      },
-      {
-        id: "venom",
-        name: "독사출동",
-        nature: "묘",
-        type: "독성",
-        power: 16,
-        qi: 10,
-        st: 7,
-        speed: 0,
-        text: "칼끝의 상처에 독을 남긴다",
-      },
-      {
-        id: "turn",
-        name: "유운천회",
-        nature: "변",
-        type: "정기",
-        power: 22,
-        qi: 8,
-        st: 8,
-        speed: 0,
-        text: "상대의 방어와 직전 검로를 비껴간다",
-      },
-      {
-        id: "read",
-        name: "심안관조",
-        nature: "묘",
-        type: "정기",
-        power: 0,
-        qi: 9,
-        st: 3,
-        speed: 1,
-        text: "명중 2랭크 상승 · 상대 회피 1랭크 하락",
-      },
-    ];
-    this.root.innerHTML = `<header><a href="../">← 여섯 전투</a><h1>무공 대결</h1><button id="p-settings">대결 설정</button></header><main class="scene"><section class="arena"><div class="scene-top"><span id="p-place"></span><span id="p-turn"></span></div><aside id="p-self"></aside><section id="p-foe"></section><div id="p-targets" class="targets"></div><div id="p-allies" class="companions"></div><div id="p-war" class="war" hidden></div></section><section class="command-deck"><div class="narrative" id="p-story" aria-live="polite"></div><div class="move-deck"><div class="command-head"><span id="p-question"></span><button id="p-back" hidden>← 돌아가기</button></div><div id="p-actions" class="commands"></div></div><div id="p-feedback" class="feedback"></div></section><section class="result" id="p-result" hidden></section><details class="history"><summary>지난 공방</summary><ol id="p-record"></ol></details><div class="bottom"><span>1–4 선택 · Esc 돌아가기</span><button id="p-help">무공과 상성</button></div></main><dialog id="p-config"><h2>싸움을 시작할 처지</h2><div class="settings"><label>전투<select id="p-mode">${[
-      ["spar", "비무"],
-      ["death", "생사결"],
-      ["group", "협공"],
-      ["melee", "난전"],
-      ["war", "무림대전 · 1200 대 1200"],
-      ["chase", "추격"],
-      ["escape", "도주"],
-    ]
-      .map(([v, t]) => `<option value="${v}">${t}</option>`)
-      .join(
-        "",
-      )}</select></label><label>역할<select id="p-role"><option value="hero">무인</option><option value="soldier">병사</option><option value="leader">지휘관</option><option value="strategist">군사</option></select></label><label>내 경지<select id="p-realm">${this.realmOptions()}</select></label><label>단계<select id="p-stage"><option value="0">초입</option><option value="1" selected>완숙</option><option value="2">극</option></select></label><label>적 경지<select id="p-enemy">${this.realmOptions()}</select></label><label>상대 호신<select id="p-aura"><option>마기</option><option>정기</option><option>강양</option><option>음한</option><option>외공</option></select></label><label>결단<select id="p-vow"><option value="normal">평상</option><option value="careful">신중</option><option value="risk">사생결단</option><option value="mutual">동귀어진</option><option value="flare">회광반조</option></select></label><label>준비<select id="p-prep"><option value="none">정면 대치</option><option value="ambush">암습 준비</option><option value="poison">독을 바른 칼</option><option value="pass">좁은 길목</option></select></label><label>몸 상태<select id="p-body"><option value="well">온전함</option><option value="spent">내공·기력 소진</option><option value="wound">오른팔 부상</option><option value="lost">오른팔 상실</option><option value="leg">다리 부상</option></select></label><label>대결 순서<input id="p-seed" type="number" value="1490" min="1" max="999999"></label></div><h3>익혀 둔 무공 네 가지</h3><div class="loadout">${[0, 1, 2, 3].map((v, i) => `<label>${i + 1}번째 무공<select id="p-slot${i}">${this.techniques.map((t, j) => `<option value="${t.id}" ${j === v ? "selected" : ""}>${t.name} · ${t.type} · ${t.text}</option>`).join("")}</select></label>`).join("")}</div><div class="dialog-buttons"><button id="p-start" class="primary">이 처지로 시작</button><button id="p-cancel">돌아가기</button></div></dialog><dialog id="p-guide"><h2>효과가 남는 무공</h2><p>공격에서 익힌 무공 하나를 고르면 한 합이 진행됩니다. 천마군림보는 회피·속도 두 랭크, 금강호신은 방어 두 랭크를 올립니다. 랭크는 -6부터 +6까지이며 다음 선택에도 실제로 반영됩니다.</p><p>항마진언은 마기에 강하고 마공을 두 합 봉쇄합니다. 강양과 음한은 서로의 약점을 찌릅니다. 정기 호신은 마기와 독에 저항합니다. 상성만으로 경지의 벽을 없애지는 못합니다.</p><p>허상분신은 몸의 기운을 내주어 대신 공격받는 허상을 만듭니다. 교전 중 방어는 기력만 추스릅니다. 내공은 저절로 채워지지 않습니다. 여러 적과 아군은 같은 합에 움직입니다. 추격은 회피/보법으로 거리를 좁혀야 합니다.</p><p>대결 설정에서 익힌 무공 네 개를 바꿀 수 있습니다. 체력과 피해 숫자는 숨기지만 위험은 상태와 문장으로 알립니다.</p><button id="p-guide-close">알겠다</button></dialog>`;
-    this.q("p-realm").value = "2";
-    this.q("p-enemy").value = "2";
-    this.bind();
-    this.start();
+
+// ---------- 명령 ----------
+const ROLE_CMD = {
+  무인: [['초식', 'atk', '배운 초식을 펼친다'], ['신법·심법', 'mov', '몸을 바꾸고 기를 다룬다'], ['소지품', 'bag', '약과 암기'], ['물러서기', 'run', '']],
+  병사: [['싸운다', 'atk', '대열 속에서 찌른다'], ['숨 고르기', 'mov', '기력을 추스른다'], ['소지품', 'bag', '금창약'], ['대열 이탈', 'run', '살길을 찾는다']],
+  지휘관: [['명령', 'atk', '부대를 움직인다'], ['깃발', 'mov', '북을 울려 사기를 올린다'], ['전령', 'bag', '후방에 지원을 청한다'], ['퇴각', 'run', '전군을 물린다']],
+  군사: [['계책', 'atk', '판을 바꾸는 수'], ['관망', 'mov', '적의 다음 수를 읽는다'], ['전령', 'bag', '후방에 지원을 청한다'], ['퇴각', 'run', '전군을 물린다']],
+};
+function showCmds() {
+  const box = $('#cmds'); box.innerHTML = ''; box.classList.remove('off');
+  const runLine = cfg.s === 'spar' ? '패배를 인정한다' : S.goal ? '숲 끝으로 달아난다' : '싸움에서 빠져나간다';
+  for (const [n, k, line] of ROLE_CMD[cfg.role]) {
+    const b = el('button', `cmd c-${k}`, `<b>${n}</b><small>${k === 'run' && cfg.role === '무인' ? runLine : line}</small>`); b.dataset.k = k;
+    if (k === 'bag' && cfg.role !== '지휘관' && cfg.role !== '군사' && !Object.values(S.items).some(v => v > 0)) b.disabled = true;
+    if (k === 'bag' && (cfg.role === '지휘관' || cfg.role === '군사') && S.called) b.disabled = true;
+    b.onclick = () => onCmd(k, b);
+    box.appendChild(b);
   }
-  realmOptions() {
-    return this.realms
-      .map((r, i) => `<option value="${i}">${r}</option>`)
-      .join("");
-  }
-  q(id) {
-    return document.getElementById(id);
-  }
-  random() {
-    this.seed = (Math.imul(this.seed, 1103515245) + 12345) >>> 0;
-    return this.seed / 4294967296;
-  }
-  bind() {
-    this.q("p-settings").onclick = () => this.q("p-config").showModal();
-    this.q("p-cancel").onclick = () => this.q("p-config").close();
-    this.q("p-start").onclick = () => {
-      this.start();
-      this.q("p-config").close();
-    };
-    this.q("p-help").onclick = () => this.q("p-guide").showModal();
-    this.q("p-guide-close").onclick = () => this.q("p-guide").close();
-    this.q("p-back").onclick = () => {
-      this.menu = "main";
-      this.paint();
-    };
-    this.q("p-actions").onclick = (e) => {
-      const b = e.target.closest("[data-command]");
-      if (b && !b.disabled) this.command(b.dataset.command);
-    };
-    this.q("p-targets").onclick = (e) => {
-      const b = e.target.closest("[data-target]");
-      if (b && !b.disabled) {
-        this.target = +b.dataset.target;
-        this.paint();
-      }
-    };
-    document.addEventListener("keydown", (e) => {
-      if (
-        this.q("p-config").open ||
-        this.q("p-guide").open ||
-        /INPUT|SELECT/.test(e.target.tagName)
-      )
-        return;
-      if (e.key === "Escape") {
-        this.menu = "main";
-        this.paint();
-      }
-      if (/^[1-4]$/.test(e.key) && !e.repeat)
-        this.q("p-actions").querySelectorAll("button")[+e.key - 1]?.click();
-    });
-  }
-  start() {
-    this.mode = this.q("p-mode").value;
-    this.role = this.q("p-role").value;
-    this.prep = this.q("p-prep").value;
-    this.vow = this.q("p-vow").value;
-    this.seed = +this.q("p-seed").value || 1490;
-    this.round = 1;
-    this.done = false;
-    this.lock = false;
-    this.menu = "main";
-    this.target = 0;
-    this.joined = false;
-    this.distance = this.mode === "chase" ? 4 : this.mode === "escape" ? 1 : 0;
-    this.armies = [1200, 1200];
-    this.morale = [80, 80];
-    this.ambushUsed = false;
-    this.observed = new Set();
-    this.growth = false;
-    this.lines = [];
-    this.me = new Disciple(
-      "you",
-      "당신",
-      +this.q("p-realm").value,
-      +this.q("p-stage").value,
-      1,
-      "정기",
-    );
-    const er = +this.q("p-enemy").value,
-      aura = this.q("p-aura").value;
-    this.enemies = [new Disciple("chief", "흑풍도객", er, 1, 0, aura)];
-    if (["group", "melee", "war"].includes(this.mode))
-      this.enemies.push(
-        new Disciple("spear", "갈고리 창수", Math.max(0, er - 1), 1, 0, "외공"),
-        new Disciple("blade", "흑의검수", Math.max(0, er - 1), 0, 0, "음한"),
-      );
-    this.allies = ["melee", "war"].includes(this.mode)
-      ? [new Disciple("friend", "서하림", this.me.realm, 0, 1, "강양")]
-      : [];
-    const prior = this.q("p-body").value;
-    if (prior === "spent") {
-      this.me.inner = 4;
-      this.me.vigor = 8;
-    }
-    if (prior === "wound") {
-      this.me.arm = 1;
-      this.me.life = 76;
-    }
-    if (prior === "lost") {
-      this.me.arm = 2;
-      this.me.life = 70;
-    }
-    if (prior === "leg") this.me.leg = true;
-    this.slots = [0, 1, 2, 3].map((i) =>
-      this.techniques.find((t) => t.id === this.q("p-slot" + i).value),
-    );
-    this.q("p-record").replaceChildren();
-    this.q("p-result").hidden = true;
-    this.say(
-      this.mode === "spar"
-        ? "산문 앞. 상대가 검을 세우고 한 걸음 물러났다. “배운 것을 보여 주시오.”"
-        : this.mode === "war"
-          ? "멀리서 진군 북이 울린다. 적 선봉장이 당신의 앞을 막아섰다."
-          : this.mode === "chase"
-            ? "도망자의 옷자락이 대숲 너머로 스친다. 먼저 거리를 좁혀야 한다."
-            : this.mode === "escape"
-              ? "등 뒤에서 칼이 뽑힌다. 퇴로를 확보하며 거리를 벌려야 한다."
-              : "상대가 칼끝을 낮췄다. 서로의 숨소리까지 들리는 거리다.",
-    );
-    this.paint();
-  }
-  say(text) {
-    this.lines.push(text);
-    const li = document.createElement("li");
-    li.innerHTML = `<small>제${this.round}합</small>`;
-    li.append(document.createTextNode(text));
-    this.q("p-record").prepend(li);
-  }
-  typeRatio(move, def) {
-    if (move.type === "정기" && def.aura === "마기") return 1.8;
-    if (move.type === "마기" && def.aura === "정기") return 0.55;
-    if (move.type === "독성" && def.aura === "정기") return 0.6;
-    if (
-      (move.type === "강양" && def.aura === "음한") ||
-      (move.type === "음한" && def.aura === "강양")
-    )
-      return 1.5;
-    return 1;
-  }
-  realmRatio(a, b) {
-    const delta = a.realm - b.realm;
-    return (
-      ((Math.pow(3.8 + Math.max(a.realm, b.realm) * 0.42, delta) *
-        (1 + a.stage * 0.12)) /
-        (1 + b.stage * 0.12)) *
-      Math.pow(a.years / b.years, 0.12)
-    );
-  }
-  speed(a, move) {
-    return (
-      (12 + a.realm * 2 + (move?.speed || 0) * 7) *
-      a.rankScale("속도") *
-      (a.leg ? 0.6 : 1) *
-      (a.effects.한기 ? 0.75 : 1)
-    );
-  }
-  command(cmd) {
-    if (this.done || this.lock) return;
-    if (cmd === "attack") {
-      this.menu = "arts";
-      this.paint();
-      return;
-    }
-    const technique = cmd.startsWith("cast:")
-      ? this.techniques.find((t) => t.id === cmd.slice(5))
-      : null;
-    if (
-      technique &&
-      (this.me.inner < technique.qi || this.me.vigor < technique.st)
-    ) {
-      this.q("p-feedback").textContent =
-        "이 초식을 펼칠 힘이 부족하다. 방어하며 호흡을 고를 수 있다.";
-      return;
-    }
-    if (cmd === "run" && this.mode === "spar") {
-      this.finish("비무를 그만두었다", "검을 거두고 예를 갖추었다.");
-      this.paint();
-      return;
-    }
-    this.resolveTurn(
-      technique ? { kind: "art", move: technique } : { kind: cmd },
-    );
-  }
-  chooseEnemy(e, index) {
-    if (e.vigor < 10) return { kind: "guard" };
-    if (e.inner < 12) return { kind: "art", move: this.techniques[0] };
-    if (this.mode === "chase" && e.key === "chief" && this.distance > 1)
-      return { kind: "withdraw" };
-    if (e.effects.봉마 && e.aura === "마기")
-      return { kind: "art", move: this.techniques[0] };
-    const choices = this.me.ranks.회피 >= 2 ? [7, 3, 1, 0] : [0, 1, 8, 0];
-    return {
-      kind: "art",
-      move: this.techniques[choices[(this.round + index - 1) % choices.length]],
-    };
-  }
-  resolveTurn(action) {
-    this.lock = true;
-    this.menu = "main";
-    this.lines = [];
-    this.me.guard = action.kind === "guard";
-    this.me.evade = action.kind === "evade" || action.kind === "run";
-    this.me.open = action.kind === "art" && action.move.nature === "중";
-    if (action.kind === "guard") {
-      this.me.vigor = Math.min(100, this.me.vigor + 17);
-      this.say("검을 세워 받아낼 자리를 좁히고, 끊어진 호흡을 잇는다.");
-    }
-    if (this.me.evade) {
-      const able = this.me.vigor >= 10;
-      this.me.vigor = Math.max(0, this.me.vigor - 10);
-      this.me.evade = able;
-      this.say(
-        able
-          ? this.me.leg
-            ? "다친 다리를 끌며 공격선에서 벗어나려 한다."
-            : "상대의 칼이 닿을 자리를 비워 낸다."
-          : "다리에 힘이 풀렸다. 생각만큼 몸이 따라오지 않는다.",
-      );
-      if (able) {
-        if (this.mode === "chase")
-          this.distance = Math.max(0, this.distance - (this.me.leg ? 1 : 2));
-        if (this.mode === "escape" || action.kind === "run")
-          this.distance += this.me.leg ? 1 : 2;
-      }
-    }
-    if (
-      action.kind === "run" &&
-      this.mode !== "escape" &&
-      this.mode !== "chase"
-    ) {
-      if (
-        this.distance >= 4 ||
-        (this.prep === "pass" && this.distance >= 2) ||
-        this.me.realm >= this.enemies[0].realm + 1
-      ) {
-        this.finish("도주 성공", "칼이 닿는 거리 밖으로 벗어나 추적을 끊었다.");
-        this.lock = false;
-        this.paint();
-        return;
-      }
-    }
-    const available = this.enemies.filter((a) => a.alive);
-    const foes =
-      this.prep === "pass" ? available.slice(0, 1) : available.slice(0, 3);
-    let events = foes.map((a, i) => ({
-      actor: a,
-      action: this.chooseEnemy(a, i),
-    }));
-    events.push({ actor: this.me, action });
-    this.allies
-      .filter((a) => a.alive)
-      .forEach((a) =>
-        events.push({
-          actor: a,
-          action:
-            a.inner >= 8
-              ? { kind: "art", move: this.techniques[0] }
-              : { kind: "guard" },
-        }),
-      );
-    events.sort(
-      (x, y) =>
-        this.speed(y.actor, y.action.move) +
-        (this.prep === "ambush" && y.actor === this.me && !this.ambushUsed
-          ? 500
-          : 0) -
-        this.speed(x.actor, x.action.move) -
-        (this.prep === "ambush" && x.actor === this.me && !this.ambushUsed
-          ? 500
-          : 0),
-    );
-    for (const event of events) {
-      const a = event.actor;
-      if (!a.alive || this.done) continue;
-      if (a.stagger) {
-        a.stagger = false;
-        this.say(`${a.name}의 다음 수가 끊겼다.`);
-        continue;
-      }
-      if (event.action.kind === "withdraw") {
-        this.distance++;
-        this.say("도망자가 낮은 담을 넘으며 거리를 벌린다.");
-        continue;
-      }
-      if (event.action.kind === "guard") {
-        if (a !== this.me) {
-          a.guard = true;
-          a.vigor = Math.min(100, a.vigor + 14);
-          this.say(`${a.name}도 검을 세우고 호흡을 추스른다.`);
-        }
-        continue;
-      }
-      if (event.action.kind !== "art") continue;
-      if (
-        a.side === 0 &&
-        this.mode === "escape" &&
-        this.distance >= (a.realm >= 3 ? 5 : 3)
-      ) {
-        this.say(`${a.name}의 공격이 벌어진 거리 밖으로 지나갔다.`);
-        continue;
-      }
-      const mv = event.action.move;
-      a.inner = Math.max(0, a.inner - mv.qi);
-      a.vigor = Math.max(0, a.vigor - mv.st);
-      a.open = mv.nature === "중";
-      if (
-        a === this.me &&
-        this.mode === "chase" &&
-        this.distance > 1 &&
-        mv.power
-      ) {
-        this.say("초식이 닿기에는 아직 멀다. 보법으로 접근해야 한다.");
-        continue;
-      }
-      const target = a.side
-        ? this.enemies[this.target]?.alive
-          ? this.enemies[this.target]
-          : this.enemies.find((e) => e.alive)
-        : this.role === "soldier" &&
-            this.allies.some((e) => e.alive) &&
-            this.round % 2 === 0
-          ? this.allies.find((e) => e.alive)
-          : this.me;
-      if (!target) continue;
-      this.use(a, target, mv);
-      if (a === this.me && this.me.realm >= 4 && mv.id === "heavy") {
-        this.enemies
-          .filter(
-            (e) => e !== target && e.alive && e.realm <= this.me.realm - 2,
-          )
-          .forEach((e) => this.hit(a, e, mv, true));
-      }
-    }
-    [this.me, ...this.enemies, ...this.allies].forEach((a) => {
-      if (!a.alive) return;
-      if (a.effects.중독) {
-        a.life = Math.max(0, a.life - 6);
-        a.inner = Math.max(0, a.inner - 7);
-        this.say(`${a.name}의 상처에 독이 번져 호흡이 흔들린다.`);
-      }
-      for (const k of Object.keys(a.effects)) {
-        a.effects[k]--;
-        if (a.effects[k] <= 0) delete a.effects[k];
-      }
-      a.guard = false;
-      a.evade = false;
-    });
-    if (this.vow === "flare" && this.round > 4) {
-      this.me.life = Math.max(0, this.me.life - 12);
-      this.say("회광반조의 불꽃이 기맥을 태운다. 몸이 급격히 무너진다.");
-    }
-    if (this.mode === "escape") this.distance = Math.max(0, this.distance - 1);
-    if (this.mode === "war") {
-      this.armies = this.armies.map((n) => Math.max(0, n - 18));
-      if (this.role === "leader" && action.kind === "guard") {
-        this.morale[0] = Math.min(100, this.morale[0] + 4);
-        this.say("엄호 명령이 전해졌다. 아군 선봉이 대열을 추슬렀다.");
-      }
-      if (this.role === "strategist" && action.kind === "evade") {
-        this.morale[1] = Math.max(0, this.morale[1] - 6);
-        this.say(
-          "거짓 퇴각에 적 선봉이 길게 늘어졌다. 아군 복병이 측면을 찔렀다.",
-        );
-      }
-    }
-    this.learn(action);
-    this.checkEnd();
-    if (!this.done) {
-      this.round++;
-      if (
-        this.round === 3 &&
-        !this.joined &&
-        ["group", "melee", "war", "chase", "escape"].includes(this.mode)
-      ) {
-        this.joined = true;
-        this.enemies.push(
-          new Disciple(
-            "arrival",
-            "혈도객",
-            this.enemies[0].realm,
-            0,
-            0,
-            "마기",
-          ),
-        );
-        this.allies.push(
-          new Disciple("rescuer", "백의검수", this.me.realm, 0, 1, "정기"),
-        );
-        this.say(
-          "혈도객이 퇴로를 막으며 난입했다. 백의검수가 담을 넘어 당신 곁에 합류한다.",
-        );
-      }
-      if (this.round > 22)
-        this.finish("교전 종료", "서로 지친 몸을 거두어 물러났다.");
-    }
-    this.lock = false;
-    this.paint();
-  }
-  use(a, b, mv) {
-    if (mv.id === "heaven") {
-      a.change("회피", 2);
-      a.change("속도", 2);
-      a.aura = "마기";
-      this.say(
-        `${a.name}의 천마군림보. 회피와 속도가 각각 두 랭크 올랐다. 발 디딜 자취가 흐려진다.`,
-      );
-      return;
-    }
-    if (mv.id === "guard") {
-      a.change("방어", 2);
-      delete a.effects.출혈;
-      this.say(
-        `${a.name}의 금강호신. 방어가 두 랭크 올랐다. 상처는 남아 있다.`,
-      );
-      return;
-    }
-    if (mv.id === "double") {
-      if (a.double) {
-        this.say("이미 앞에 허상이 남아 있다.");
-        return;
-      }
-      if (a.life <= 30) {
-        this.say("몸의 기운이 모자라 허상을 만들지 못했다.");
-        return;
-      }
-      a.life -= 25;
-      a.double = 30;
-      this.say(
-        `${a.name}이 몸의 기운을 떼어 허상을 만들었다. 다음 공격은 허상이 먼저 받는다.`,
-      );
-      return;
-    }
-    if (mv.id === "read") {
-      a.change("명중", 2);
-      b.change("회피", -1);
-      this.say(
-        `${a.name}의 심안관조. 명중 두 랭크 상승, 상대의 회피 한 랭크 하락.`,
-      );
-      return;
-    }
-    this.hit(a, b, mv, false);
-  }
-  hit(a, b, mv, sweep) {
-    const accuracy = Math.max(
-      0.22,
-      Math.min(
-        0.98,
-        ((0.9 * a.rankScale("명중")) / b.rankScale("회피")) *
-          (b.evade ? (b.leg ? 0.8 : 0.5) : 1),
-      ),
-    );
-    if (this.random() > accuracy) {
-      this.say(
-        `${b.name}이 ${mv.name}의 끝을 비껴냈다.${b.evade ? " 공격선에서 벗어난 보법이 통했다." : ""}`,
-      );
-      return;
-    }
-    let power =
-      ((mv.power * this.realmRatio(a, b) * a.rankScale("공격")) /
-        b.rankScale("방어")) *
-      this.typeRatio(mv, b) *
-      (a.arm === 2 ? 0.4 : a.arm ? 0.75 : 1) *
-      (a.vigor < 5 ? 0.45 : 1);
-    if (b.guard)
-      power *= mv.nature === "중" ? 0.72 : mv.nature === "변" ? 0.62 : 0.28;
-    if (a === this.me) {
-      if (this.growth) power *= 1.35;
-      if (this.vow === "risk") power *= 1.4;
-      if (this.vow === "mutual") power *= 2;
-      if (this.vow === "flare") power *= this.round <= 4 ? 2.5 : 0.5;
-      if (this.prep === "ambush" && !this.ambushUsed) {
-        power *= 4;
-        this.ambushUsed = true;
-        b.stagger = true;
-        this.say("기척을 숨긴 첫 수. 상대의 호신이 여물기 전에 파고들었다.");
-      }
-    }
-    power = Math.max(0, Math.min(110, power - 4));
-    if (power < 1) {
-      this.say(
-        `${mv.name}의 칼끝이 ${b.name}의 호신을 뚫지 못했다. 경지의 벽이 선명하다.`,
-      );
-      return;
-    }
-    if (b.double) {
-      b.double = Math.max(0, b.double - power);
-      this.say(
-        b.double
-          ? "허상이 검격을 받아냈다. 몸에는 닿지 않았다."
-          : "검격을 받아낸 허상이 흩어졌다.",
-      );
-      return;
-    }
-    b.life = Math.max(0, b.life - power);
-    a.exp += 4;
-    this.observed.add(mv.nature);
-    const why =
-      this.typeRatio(mv, b) > 1
-        ? " 상성이 맞아 호신의 약점을 파고들었다."
-        : this.typeRatio(mv, b) < 1
-          ? " 상대의 호신이 기운을 억눌렀다."
-          : "";
-    this.say(
-      `${sweep ? "넓게 번진 검기가 " : ""}${mv.name}${b.guard ? "이 받아내는 병기를 밀어냈다." : `의 끝이 ${b.name}의 몸에 닿았다.`}${why}`,
-    );
-    if (mv.id === "exorcism" && b.aura === "마기") {
-      b.effects.봉마 = 3;
-      b.change("공격", -1);
-      this.say(
-        `${b.name}의 마공이 두 합 동안 봉쇄되고 공격이 한 랭크 낮아졌다.`,
-      );
-    }
-    if (mv.id === "frost") {
-      b.change("속도", -1);
-      b.effects.한기 = 4;
-      this.say("한기가 기맥을 파고들었다. 속도가 한 랭크 낮아졌다.");
-    }
-    if (mv.id === "venom" || (a === this.me && this.prep === "poison")) {
-      b.effects.중독 = 4;
-      this.say("칼끝의 독이 상처에 스며들었다.");
-    }
-    if (this.mode !== "spar" && b.open && power > 20 && this.random() < 0.7) {
-      if (!b.arm) {
-        b.arm = 1;
-        this.say(
-          `${b.name}의 오른팔에 깊은 상처. 큰 초식으로 다시 노출하면 팔을 잃을 위험이 있다.`,
-        );
-      } else if (b.arm === 1) {
-        b.arm = 2;
-        this.say(`${b.name}의 오른팔이 끊겼다. 남은 왼손으로 검을 고쳐 쥔다.`);
-      }
-    }
-    if (this.mode !== "spar" && power > 28 && mv.id === "frost") {
-      b.leg = true;
-      this.say("다리가 굳어 보법이 둔해졌다.");
-    }
-    if (a === this.me && this.vow === "mutual") {
-      a.life = Math.max(0, a.life - 8);
-      this.say("동귀어진의 대가로 자신의 몸에도 내상이 쌓인다.");
-    }
-    if (!b.alive) {
-      this.say(
-        this.mode === "spar"
-          ? `${b.name}이 검을 내리고 패배를 인정했다.`
-          : `${b.name}이 더는 일어서지 못한다.`,
-      );
-      if (this.mode === "war" && !b.casualtyRecorded) {
-        b.casualtyRecorded = true;
-        const side = b.side ? 0 : 1;
-        this.morale[side] = Math.max(0, this.morale[side] - 32);
-        this.armies[side] = Math.max(0, this.armies[side] - 100);
-        this.say(
-          `고수의 패배가 전선에 전해졌다. ${b.side ? "아군" : "적군"} 선봉의 사기가 크게 꺾였다.`,
-        );
-      }
-    }
-  }
-  learn(action) {
-    if (action.kind === "guard" || action.kind === "evade") this.me.insight++;
-    if (
-      !this.growth &&
-      this.round >= 4 &&
-      this.observed.size >= 2 &&
-      this.me.insight >= 2 &&
-      (this.me.life < 75 || this.enemies[0].realm >= this.me.realm)
-    ) {
-      this.growth = true;
-      this.me.exp += 20;
-      this.say(
-        "받아낸 칼과 비껴낸 검로가 하나로 이어졌다. 간파의 깨달음이 왔다. 초식은 깊어졌지만 상처와 소모는 그대로다.",
-      );
-    }
-  }
-  checkEnd() {
-    if (this.mode === "war")
-      for (const a of [this.me, ...this.enemies, ...this.allies])
-        if (!a.alive && !a.casualtyRecorded) {
-          a.casualtyRecorded = true;
-          const side = a.side ? 0 : 1;
-          this.morale[side] = Math.max(0, this.morale[side] - 32);
-          this.armies[side] = Math.max(0, this.armies[side] - 100);
-          this.say(`${a.name}의 쓰러짐이 전해져 그쪽 선봉의 사기가 꺾였다.`);
-        }
-    if (!this.me.alive) {
-      this.finish(
-        this.mode === "spar" ? "패 · 제압당했다" : "대패 · 쓰러졌다",
-        this.mode === "spar"
-          ? "상대가 마지막 칼을 거두었다."
-          : "더는 적의 공세를 버틸 수 없었다.",
-      );
-      return;
-    }
-    if (this.mode === "escape" && this.distance >= 6) {
-      this.finish("도주 성공", "대숲 너머로 몸을 감추고 추적을 끊었다.");
-      return;
-    }
-    if (this.mode === "chase" && !this.enemies[0].alive) {
-      this.finish("추격 성공", "도망자가 길을 빠져나가기 전에 제압했다.");
-      return;
-    }
-    if (this.mode === "chase" && this.distance >= 8) {
-      this.finish("추격 실패", "도망자의 기척이 사라졌다.");
-      return;
-    }
-    if (this.mode === "escape" && this.enemies.every((a) => !a.alive)) {
-      this.finish("도주 성공", "추격자들이 쓰러져 퇴로가 완전히 열렸다.");
-      return;
-    }
-    if (this.enemies.every((a) => !a.alive)) {
-      this.finish(
-        this.me.life > 65 ? "대승" : this.me.life > 30 ? "승" : "신승",
-        "주변의 적이 모두 싸울 힘을 잃었다.",
-      );
-      return;
-    }
-    if (this.mode === "war") {
-      if (this.morale[1] <= 0)
-        this.finish(
-          "전장 승리",
-          "고수들의 패배가 적 전체의 사기 붕괴로 번졌다.",
-        );
-      else if (this.morale[0] <= 0)
-        this.finish("전장 패배", "당신 주변 밖에서 아군 전선이 먼저 무너졌다.");
-    }
-  }
-  finish(title, reason) {
-    if (this.done) return;
-    this.done = true;
-    const m = this.me;
-    if (this.vow === "flare" && m.alive) {
-      m.inner = Math.floor(m.inner / 2);
-      m.vigor = Math.max(0, m.vigor - 30);
-      m.life = Math.max(1, m.life - 20);
-    }
-    this.q("p-result").hidden = false;
-    this.q("p-result").innerHTML =
-      `<h2>${title}</h2><p>${reason}</p>${this.vow === "flare" ? "<p>회광반조의 대가: 기맥 손상과 내공 손실. 두 계절 동안 요양이 필요하다.</p>" : ""}<p>경험 ${m.exp} · ${this.growth ? "간파의 깨달음" : "마주한 검로를 수련에 반영"} · ${m.arm >= 2 ? "오른팔 상실 지속" : m.arm ? "오른팔 부상 지속" : "양팔 온전"}</p><p>다음 계절: ${!m.alive ? (this.mode === "spar" ? "휴식 후 다시 수련" : "전사 / 생애 종료") : m.arm >= 2 ? "두 계절 요양과 왼손 무공 수련" : m.arm || m.leg ? "한 계절 요양" : "소모를 회복하고 다음 일정 진행"}.</p><button id="p-again">같은 처지로 다시</button>`;
-    this.q("p-again").onclick = () => this.start();
-  }
-  paint() {
-    document.body.dataset.battle = this.mode;
-    const m = this.me,
-      e = this.enemies[this.target]?.alive
-        ? this.enemies[this.target]
-        : this.enemies.find((a) => a.alive) || this.enemies[0];
-    this.q("p-self").innerHTML =
-      `<div class="person"><img src="../../../art/chars/P_m2_2_sect.png" alt="무인 초상"><div><h2>당신</h2><p>${{ hero: "무인", soldier: "병사", leader: "지휘관", strategist: "군사" }[this.role]}</p><b>${this.realms[m.realm]} ${["초입", "완숙", "극"][m.stage]}</b><span class="tag">${m.aura} 호신</span></div></div><div class="state"><p class="${m.life < 30 ? "danger" : ""}">${m.state}</p><p>단전 ${m.years}년 · 내공 ${Math.round(m.inner)}%<br>기력 ${Math.round(m.vigor)}%</p><p>${m.arm >= 2 ? "오른팔 상실 · 왼손 검법" : m.arm ? "오른팔 깊은 상처" : "양팔 온전"} · ${m.leg ? "다리 부상" : "보법 안정"}</p></div><div class="ranks">${Object.entries(
-        m.ranks,
-      )
-        .map(
-          ([k, v]) =>
-            `<div><span>${k}</span><b>${v > 0 ? "+" : ""}${v} 랭크</b></div>`,
-        )
-        .join("")}</div><div class="statuslist">${Object.entries(m.effects)
-        .map(([k, v]) => `${k} ${v}합`)
-        .join(
-          " · ",
-        )}${m.double ? " · 허상 유지" : ""}${this.growth ? " · 간파의 깨달음" : ""}</div><p class="hint">무공의 효과와 랭크는 다음 합에도 남습니다. 상성과 부상을 읽으세요.</p>`;
-    this.q("p-place").textContent =
-      this.mode === "war"
-        ? "동관 전선 · 주변 교전"
-        : this.mode === "spar"
-          ? "화산 산문 · 늦은 봄"
-          : "섬서 산길 · 해 질 무렵";
-    this.q("p-turn").textContent = this.done
-      ? "대결 종료"
-      : `제${this.round}합 · ${{ spar: "비무", death: "생사결", group: "협공", melee: "난전", war: "무림대전", chase: "추격", escape: "도주" }[this.mode]}`;
-    this.q("p-foe").innerHTML =
-      `<div class="foe"><img src="../../../art/chars/${this.enemies.indexOf(e) === 0 ? "C14" : this.enemies.indexOf(e) === 1 ? "N08" : "C04"}.png" alt="상대 초상"><div><h2>${e.name}</h2><p>${this.realms[e.realm]} ${["초입", "완숙", "극"][e.stage]} · ${e.aura} 호신</p><p class="vitals">${e.alive ? e.state : "전투 불능"}${e.arm >= 2 ? " · 오른팔 상실" : e.arm ? " · 오른팔 부상" : ""}</p><p>${Object.entries(
-        e.ranks,
-      )
-        .filter(([, v]) => v)
-        .map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`)
-        .join(" · ")} ${Object.keys(e.effects).join(" · ")}</p></div></div>`;
-    this.q("p-targets").innerHTML =
-      this.enemies.length > 1
-        ? this.enemies
-            .map(
-              (a, i) =>
-                `<button data-target="${i}" class="${i === this.target ? "selected" : ""} ${a.alive ? "" : "down"}" ${!a.alive || this.done ? "disabled" : ""}>${a.name}${a.alive ? "" : " · 전투 불능"}</button>`,
-            )
-            .join("")
-        : "";
-    this.q("p-allies").textContent = this.allies.length
-      ? "곁의 동료: " +
-        this.allies
-          .map((a) => a.name + " · " + (a.alive ? a.state : "쓰러짐"))
-          .join(" / ")
-      : "";
-    this.q("p-war").hidden =
-      this.mode !== "war" && !["chase", "escape"].includes(this.mode);
-    this.q("p-war").textContent =
-      this.mode === "war"
-        ? `원거리 전령 | 아군 ${this.armies[0]} · 사기 ${this.morale[0]} / 적군 ${this.armies[1]} · 사기 ${this.morale[1]}`
-        : `${this.mode === "chase" ? "도망자와" : "추격자와"}의 거리: ${this.distance <= 1 ? "칼이 닿는 거리" : this.distance < 4 ? "몇 걸음 밖" : "기척이 멀어지는 거리"}`;
-    const recent = this.lines.slice(-4);
-    this.q("p-story").replaceChildren();
-    recent.slice(0, 3).forEach((t) => {
-      const p = document.createElement("p");
-      p.textContent = t;
-      this.q("p-story").append(p);
-    });
-    const notice = document.createElement("p");
-    notice.className = "notice";
-    notice.textContent = this.done
-      ? ""
-      : m.life < 25
-        ? "다음 일격을 받으면 살아남기 어렵다."
-        : e.realm >= m.realm + 2
-          ? "두 경지의 벽. 정면 공방으로는 버티기 어렵다."
-          : this.round === 2 &&
-              ["group", "melee", "war", "chase", "escape"].includes(this.mode)
-            ? "산길 양쪽에서 발소리. 다음 합에 누군가 닿는다."
-            : e.inner < 12
-              ? "상대가 운기할 자리를 찾는다."
-              : this.round % 4 === 2
-                ? "상대가 검을 높이 든다. 무거운 일격이 올 듯하다."
-                : "상대의 발과 호흡을 살핀다.";
-    this.q("p-story").append(notice);
-    this.q("p-question").textContent =
-      this.menu === "arts" ? "어떤 초식을 펼칠까?" : "어떻게 나설까?";
-    this.q("p-back").hidden = this.menu !== "arts" || this.done;
-    const buttons =
-      this.menu === "arts"
-        ? this.slots.map((t) => ({
-            id: "cast:" + t.id,
-            name: t.name,
-            tag: t.nature + " · " + t.type,
-            text: t.text + ` · 내공 ${t.qi}%`,
-            disabled:
-              m.inner < t.qi ||
-              m.vigor < t.st ||
-              (t.id === "double" && (m.life <= 30 || m.double > 0)),
-          }))
-        : [
-            { id: "attack", name: "공격", text: "배운 무공을 펼친다" },
-            { id: "guard", name: "방어", text: "받아 버티며 호흡을 고른다" },
-            {
-              id: "evade",
-              name: "회피",
-              text:
-                this.mode === "chase"
-                  ? "보법으로 거리를 좁힌다"
-                  : "공격선과 협공에서 벗어난다",
-            },
-            {
-              id: "run",
-              name: "도망",
-              text:
-                this.mode === "spar"
-                  ? "검을 거두고 비무를 그만둔다"
-                  : "퇴로를 찾고 추적을 끊는다",
-            },
-          ];
-    this.q("p-actions").innerHTML = buttons
-      .map(
-        (b, i) =>
-          `<button data-command="${b.id}" ${this.done || this.lock || b.disabled ? "disabled" : ""}><kbd>${i + 1}</kbd><strong>${b.name}${b.tag ? `<em>${b.tag}</em>` : ""}</strong><small>${b.text}</small></button>`,
-      )
-      .join("");
-    this.q("p-feedback").textContent = this.done
-      ? "이 싸움의 결과가 아래에 남았습니다."
-      : this.menu === "arts"
-        ? "랭크는 -6~+6. 무공의 효과와 내공 소모를 함께 살피세요."
-        : "방어와 회피는 다릅니다. 체력은 보이지 않아도 상처와 위험은 드러납니다.";
-  }
+  const hint = stanceHint();
+  say(`${cfg.role === '무인' || cfg.role === '병사' ? `${J(S.hero.name, '은')}` : '당신은'} 어떻게 할까?${hint}`, 0);
 }
-new MartialDuel(document.getElementById("app"));
+function stanceHint() {
+  const f = liveFoes().find(x => !x.mob && !x.unit) || liveFoes()[0]; if (!f) return '';
+  if (f.read) return ` <span class="hint">첩보 — ${f.name}${f.plan ? `이 「${f.plan}」을 노린다` : '의 다음 수가 보인다'}.</span>`;
+  const st = H.stance(f); return ` <span class="hint">${f.name}의 자세는 <b class="m${MYK[st]}">${K.MY_GLYPH[st]}</b>.</span>`;
+}
+const liveFoes = () => S.foes.filter(H.alive);
+const liveAllies = () => S.allies.filter(H.alive);
+async function onCmd(k, btn) {
+  if (S.busy || S.over) return;
+  if (k === 'atk') return openDeck(btn, deckForms());
+  if (k === 'mov') {
+    if (cfg.role === '무인') return openDeck(btn, movForms(), '신법·심법');
+    if (cfg.role === '병사') return commit({ pick: { f: H.BREATH, art: null, tier: 0 } });
+    if (cfg.role === '지휘관') return commit({ special: 'banner' });
+    if (cfg.role === '군사') return commit({ special: 'scout' });
+  }
+  if (k === 'bag') { if (cfg.role === '지휘관' || cfg.role === '군사') return commit({ special: 'call' }); return openDeck(btn, bagCards(), '소지품'); }
+  if (k === 'run') return commit({ special: 'run' });
+}
+function deckForms() {
+  const c = S.ctrl;
+  if (cfg.role === '지휘관') return H.forms(c).map(x => ({ x, title: x.f.n, sub: x.f.desc, my: x.f.my }));
+  if (cfg.role === '군사') return H.ploys().map(f => ({ x: { f, art: null, tier: 0, ok: true }, title: f.n, sub: f.desc + (f.ploy.prep ? ` <i>준비 ${H.count(f.ploy.prep)} 합</i>` : ''), my: f.my, ready: S.ctrl.plan && S.ctrl.plan[f.n] }));
+  if (cfg.role === '병사') { const low = H.forms(c).filter(x => x.art.n === '매화검법').slice(0, 2); return H.soldier().map(f => ({ x: { f, art: null, tier: 0, ok: true }, title: f.n, sub: f.desc, my: f.my })).concat(low.map(x => ({ x, title: x.f.n, sub: x.f.word || x.f.desc.split('. ').slice(1, 2).join(''), my: x.f.my }))); }
+  const lo = H.loadout(c, 6);
+  const out = lo.map(x => ({ x, title: x.f.n, sub: formSub(x), how: howOf(x), my: x.f.my, art: x.art.n }));
+  if (!lo.some(x => x.ok)) out.push({ x: { f: H.BASIC, art: null, tier: 0, ok: true }, title: H.BASIC.n, sub: H.BASIC.desc, my: H.BASIC.my });
+  return out;
+}
+const howOf = x => (x.f.desc || '').split('. ')[1] || '';
+const KINDW = { 공: '공세', 변: '변초', 수: '수비', 살: '절초' };
+function formSub(x) {
+  const f = x.f, h = f.hits[x.tier] || 0, bits = [];
+  bits.push(KINDW[f.t] + (h > 1 ? ` · ${H.count(h)} 갈래` : ''));
+  if (f.area) bits.push('여럿을 휩쓴다');
+  if (f.q && S.ctrl.realm >= 4) bits.push(S.ctrl.realm >= 5 ? '강기' : '검기');
+  if (f.word) bits.push(f.word);
+  if (f.self) bits.push(Object.entries(f.self).filter(([, v]) => v).map(([k, v]) => `${H.ST_NAME[k]} ${'▲'.repeat(v)}`).join(' '));
+  return bits.join(' · ');
+}
+function movForms() {
+  const c = S.ctrl, out = [];
+  const mv = H.forms(c).filter(x => x.art.role === '경신').sort((a, b) => b.f.i - a.f.i).slice(0, 3);
+  for (const x of mv) out.push({ x, title: x.f.n, art: x.art.n, how: howOf(x), sub: formSub(x) + (S.goal ? ' · 거리를 벌린다' : ''), my: x.f.my });
+  if (c.heart) out.push({ special: 'heart', title: `${c.heart.a.n} 운용`, sub: '내력을 끌어올린다. 힘 ▲ 방비 ▲. 내공 5푼', my: '유', cost: 0.5, ok: c.qi >= 0.5 && !(S.cooldown.heart > S.round) });
+  out.push({ x: { f: H.BREATH, art: null, tier: 0, ok: true }, title: '숨 고르기', sub: H.BREATH.desc, my: '유' });
+  if (SC.lethal && !c.spent && !c.burst) out.push({ special: 'burst', title: '목숨을 건다', sub: '회광반조. 세 합 동안 경지를 넘어선 힘. 끝나면 무너지고, 두 계절을 앓는다.', my: '강', ok: c.hp < c.hpMax * 0.4, lock: '아직 그럴 때가 아니다' });
+  return out;
+}
+function bagCards() {
+  return Object.entries(S.items).filter(([k, n]) => n > 0 && (cfg.role !== '병사' || k === '금창약')).map(([k, n]) => ({ special: 'item', item: k, title: `${k} <i>${H.count(n)}</i>`, sub: K.ITEMS[k].line, img: K.ITEMS[k].img, my: null }));
+}
+// 초식 버튼이 여섯 조각으로 갈라져 패가 된다
+function openDeck(btn, cards, label) {
+  const deck = $('#deck'); deck.innerHTML = ''; deck.hidden = false; deck.className = 'deck';
+  const r = btn.getBoundingClientRect(), dr = $('.dock').getBoundingClientRect();
+  const long = cards.some(c => c.how); const lift = long ? Math.min(110, dr.top * 0.3) : 0; // 패는 아래 띠보다 조금 위로 올라와 넉넉하게 편다
+  deck.style.left = dr.left + 'px'; deck.style.top = (dr.top - lift) + 'px'; deck.style.width = dr.width + 'px'; deck.style.height = (dr.height + lift) + 'px';
+  const head = el('div', 'dhead', `<b>${label || (cfg.role === '지휘관' ? '명령' : cfg.role === '군사' ? '계책' : '초식')}</b><span>${label ? '' : stanceHint()}</span><button class="x" aria-label="닫기">돌아가기 · Esc</button>`);
+  deck.appendChild(head); head.querySelector('.x').onclick = closeDeck;
+  const grid = el('div', `grid g${Math.min(cards.length, 6)}`); deck.appendChild(grid);
+  cards.slice(0, 6).forEach((c, i) => {
+    const ok = c.special ? c.ok !== false : c.x.ok !== false;
+    const cost = c.x && c.x.f ? H.costOf(S.ctrl, c.x.f) : c.cost || 0;
+    const card = el('button', `card ${c.my ? 'm' + MYK[c.my] : 'item'}${ok ? '' : ' no'}`);
+    card.innerHTML = `${c.img ? `<img class="itm" src="${ROOT + c.img}" alt="">` : c.my ? `<span class="seal">${K.MY_GLYPH[c.my]}</span>` : ''}<span class="tt">${c.title}${c.art ? `<i>${c.art}</i>` : ''}</span>${c.how ? `<span class="how">${c.how}.</span>` : ''}<span class="sb">${c.sub || ''}</span><span class="ft">${!ok ? `<em>${c.x && c.x.note || c.lock || '쓸 수 없다'}</em>` : cost ? `내공 ${pun(cost)}` : c.ready ? '<em class="rd">준비 중</em>' : ''}</span>`;
+    // 조각이 버튼 자리에서 날아온다
+    const tr = card.style; tr.setProperty('--fx', `${r.left - dr.left + r.width / 2}px`); tr.setProperty('--fy', `${r.top - dr.top + lift + r.height / 2 - 40}px`); tr.setProperty('--d', `${i * 45}ms`);
+    card.disabled = !ok;
+    card.onclick = () => { if (!ok) return; pickCard(c); };
+    card.dataset.key = i + 1;
+    grid.appendChild(card);
+  });
+  requestAnimationFrame(() => deck.classList.add('open'));
+  btn.classList.add('shatter');
+}
+function closeDeck() { const d = $('#deck'); d.classList.remove('open'); d.hidden = true; document.querySelectorAll('.cmd.shatter').forEach(b => b.classList.remove('shatter')); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (S.picking) cancelPick(); else closeDeck(); }
+  if (!$('#deck').hidden && /^[1-6]$/.test(e.key)) { const c = $(`#deck .card[data-key="${e.key}"]`); if (c && !c.disabled) c.click(); }
+  else if ($('#deck').hidden && !S.busy && !S.over && /^[1-4]$/.test(e.key)) { const b = $('#cmds').children[+e.key - 1]; if (b && !b.disabled) b.click(); }
+});
+function pickCard(c) {
+  closeDeck();
+  if (c.special === 'item') { const it = c.item; if (K.ITEMS[it].fx === 'bomb') return commit({ item: it }); return commit({ item: it }); }
+  if (c.special) return commit({ special: c.special });
+  const pick = c.x;
+  const fs = liveFoes();
+  const needT = (pick.f.pow[pick.tier] > 0 || pick.f.order || (pick.f.ploy && (pick.f.ploy.pow || pick.f.ploy.stun || pick.f.ploy.slow || pick.f.ploy.read))) && fs.length > 1 && !(pick.f.self && !pick.f.hits[pick.tier]);
+  if (!needT) return commit({ pick, tgt: fs[0] });
+  // 대상 고르기
+  S.picking = pick;
+  say(`「${pick.f.n}」 — 누구를 노릴까? <span class="hint">상대를 누른다 · Esc 취소</span>`, 0);
+  $('#cmds').classList.add('off');
+  document.querySelectorAll('.unit.foe').forEach(u => { const f = byUid(+u.dataset.uid); if (!H.alive(f)) return; u.classList.add('pickable'); u.onclick = () => { cancelPick(true); commit({ pick, tgt: f }); }; });
+  const ally = S.allies.find(a => a !== S.ctrl && H.alive(a) && a.intent); if (ally) { const t = unitEl(ally.intent); t && t.classList.add('ally-mark'); }
+}
+function cancelPick(keep) { S.picking = null; document.querySelectorAll('.unit').forEach(u => { u.classList.remove('pickable', 'ally-mark'); u.onclick = null; }); if (!keep) showCmds(); }
+
+// ---------- 한 합 ----------
+async function commit(me) {
+  if (S.busy || S.over) return; S.busy = true; $('#cmds').classList.add('off');
+  S.round++; render();
+  const acts = [];
+  const C = S.ctrl, fs = liveFoes();
+  // 내 수
+  acts.push({ who: C, me: 1, ...me, tgt: me.tgt || fs.find(f => !f.mob && !f.unit) || fs[0] });
+  // 동료: 내가 노린 적을 같이 노리면 합격
+  for (const a of liveAllies()) {
+    if (a === C) continue;
+    if (cfg.role === '군사' && a === S.ctrl) continue;
+    const th = H.think(a, fs, S.allies, { lethal: SC.lethal }); if (!th) continue;
+    if (me.tgt && H.alive(me.tgt) && Math.random() < 0.6 && !(th.pick && th.pick.f.area && fs.some(f => f.mob))) th.tgt = me.tgt;
+    acts.push({ who: a, ...th });
+  }
+  if (cfg.role === '군사') { const th = H.think(S.ctrl, fs, S.allies, {}); if (th) acts.push({ who: S.ctrl, ...th, auto: 1 }); }
+  // 상대
+  for (const f of fs) { const th = H.think(f, liveAllies(), S.foes, { lethal: SC.lethal }); if (th) acts.push({ who: f, ...th }); }
+  // 자세(상성)는 이번 합에 고른 수로 정한다(동시 선택)
+  for (const a of acts) if (a.pick) a.who.cur = a.pick;
+  // 순서: 소지품·특수 먼저, 그다음 선수, 그다음 빠르기
+  const pri = a => (a.item || a.special ? 10 : 0) + (a.pick && a.pick.f.prio ? 1 : 0);
+  acts.forEach(a => { a.sp = H.speed(a.who) * (0.9 + Math.random() * 0.2); });
+  acts.sort((x, y) => pri(y) - pri(x) || y.sp - x.sp);
+  // 합격 수: 같은 대상을 노린 같은 편
+  const gangOf = a => a.tgt ? acts.filter(b => b.tgt === a.tgt && b.who.side === a.who.side && b.pick && b.pick.f.pow && b.pick.f.pow[b.pick.tier] > 0).length : 1;
+  let gangSaid = new Set();
+  const ambushOn = cfg.prep.includes('암습') && S.round === 1;
+  if (S.round === 1 && cfg.prep.includes('지형') && cfg.role === '무인') { const o = []; for (const f of fs) { H.shift(f, 'acc', -1, o); H.shift(f, 'spd', -1, o); } H.shift(C, 'eva', 1, o); await play([{ k: 'line', t: '미리 살펴 둔 땅이다. 상대가 발 디딜 곳을 고르는 사이 나는 이미 자리를 잡았다.' }, ...o]); }
+  for (const a of acts) {
+    if (S.over) break;
+    const w = a.who; if (!H.alive(w)) continue;
+    let t = a.tgt; const foesOf = w.side === 'ally' ? liveFoes() : liveAllies();
+    if (!t || !H.alive(t)) t = foesOf.find(f => !f.mob && !f.unit) || foesOf[0];
+    if (a.me && a.special) { await special(a.special, w, t); continue; }
+    if (a.me && a.item) { await useItem(a.item, w); continue; }
+    if (a.burst) { const o = []; H.burst(w, o); await play(o); continue; }
+    if (!a.pick) continue;
+    // 추격: 거리가 멀면 닿지 않는다
+    if (S.goal && t && w.side === 'foe' && S.dist >= 2 && a.pick.f.pow[a.pick.tier] > 0) { S.dist = Math.max(0, S.dist - 1); render(); await say(`${J(w.name, '이')} 거리를 좁혀 온다.`, 750); continue; }
+    if (S.goal && w === C && S.dist >= 2 && a.pick.f.pow[a.pick.tier] > 0 && !(a.pick.art && /지|암기/.test(a.pick.art.k) && w.realm >= 4)) { await say(`${J(w.name, '은')} 너무 멀어 닿지 않는다. 지풍이나 암기라면 모를까.`, 900); continue; }
+    if (!t) continue;
+    const g = gangOf({ who: w, tgt: t });
+    lunge(w);
+    if (a.pick.f.n && !a.pick.f.order && !a.pick.f.ploy && !a.pick.f.sol && !a.pick.f.breath) await say(`${w.ep ? `「${w.ep}」 ` : ''}${J(w.name, '이')} 「${a.pick.f.n}」${a.pick.art ? `<span class="art">${a.pick.art.n}</span>` : ''}`, 650);
+    if (g > 1 && !gangSaid.has(t.uid + w.side)) { gangSaid.add(t.uid + w.side); flash('gang'); await say(`<b class="gg">합격!</b> ${H.count(g)}이 한꺼번에 ${J(t.name, '을')} 노린다.`, 800); }
+    const out = H.strike(w, t, a.pick, { lethal: SC.lethal, gang: g, poison: cfg.prep.includes('독') && w === S.hero, ambush: ambushOn && w === C && cfg.role === '무인', war: S.war, squad: S.squad });
+    if (S.goal && a.pick.f.move && w === C) { S.dist++; out.push({ k: 'line', t: `${J(w.name, '이')} 몸을 날려 거리를 벌렸다.` }); }
+    if (S.goal && a.pick.f.move && w.side === 'foe') { S.dist = Math.max(0, S.dist - 1); out.push({ k: 'line', t: `${J(w.name, '이')} 신법으로 거리를 지웠다.` }); }
+    await play(out, w, a.pick);
+    if (w === C && out.some(e => e.k === 'my' && e.good) && a.pick.f.t === '살') { const o = []; if (H.insight(C, o, 'feat')) await play(o); }
+    if (await checkEnd()) return;
+  }
+  await endRound();
+}
+async function special(k, w, t) {
+  const o = [];
+  if (k === 'heart') { w.qi = Math.max(0, w.qi - 0.5); S.cooldown.heart = S.round + 3; o.push({ k: 'line', t: `${J(w.name, '이')} ${w.heart.a.n}을 끌어올렸다. ${w.heart.a.line}` }); H.shift(w, 'atk', 1, o); H.shift(w, 'def', 1, o); }
+  if (k === 'burst') H.burst(w, o);
+  if (k === 'run') {
+    if (cfg.s === 'spar') { S.yield = 1; o.push({ k: 'line', t: `${J(w.name, '이')} 검을 거두고 포권했다. 「졌소.」` }); await play(o); return finish(false); }
+    if (S.goal) { S.dist++; o.push({ k: 'line', t: `${J(w.name, '이')} 등을 돌려 숲 사이로 내달렸다.` }); }
+    else if (cfg.role === '지휘관' || cfg.role === '군사') { o.push({ k: 'line', t: '퇴각의 징이 울렸다. 대열을 지키며 고개를 내려간다.' }); await play(o); return finish(false, '퇴각'); }
+    else { const fast = Math.max(...liveFoes().map(f => H.speed(f))); if (H.speed(w) * (0.7 + Math.random() * 0.6) > fast) { o.push({ k: 'line', t: `${J(w.name, '은')} 틈을 보아 싸움판을 빠져나갔다.` }); await play(o); return finish(false, '도주'); } o.push({ k: 'line', t: '빠져나갈 틈이 없다. 길이 막혔다.' }); }
+  }
+  if (k === 'banner') { if (S.cooldown.banner > S.round) { o.push({ k: 'line', t: '북을 너무 자주 치면 힘이 빠진다. 병사들이 지쳐 있다.' }); } else { S.cooldown.banner = S.round + 3; H.shift(w, 'atk', 1, o); H.shift(w, 'def', 1, o); if (S.war) S.war.ally.morale = Math.min(100, S.war.ally.morale + 8); o.push({ k: 'line', t: '북이 울리고 화산의 매화기가 올랐다. 병사들의 함성이 고개를 덮는다.' }); } }
+  if (k === 'scout') { const f = liveFoes()[0]; if (f) { f.read = 2; H.shift(w, 'acc', 1, o); o.push({ k: 'line', t: `적진을 살폈다. ${f.name}의 움직임이 읽힌다. 다음 합에는 적의 자세를 미리 안다.` }); } }
+  if (k === 'call') { S.called = S.round + 2; o.push({ k: 'line', t: '전령이 후방으로 달렸다. 두 합 뒤 지원이 온다.' }); }
+  await play(o);
+}
+async function useItem(it, w) {
+  S.items[it]--; const o = [];
+  H.useItem(w, it, liveFoes(), o);
+  if (K.ITEMS[it].fx === 'smoke' && S.goal) { S.dist += 2; o.push({ k: 'line', t: '연기 속으로 몸을 숨겨 두 걸음을 벌었다.' }); }
+  await play(o);
+}
+async function endRound() {
+  const o = [];
+  for (const f of S.allies.concat(S.foes)) { const was = H.alive(f); H.tick(f, o); if (was && !H.alive(f) && !o.some(e => e.k === 'down' && e.who === f.uid)) o.push({ k: 'down', who: f.uid, t: `${J(f.name, '이')} 쓰러졌다.` }); }
+  // 위기를 넘기면 깨달음
+  const h = S.hero; if (H.alive(h) && h.hp < h.hpMax * 0.35 && !h.crisisSeen) { h.crisisSeen = 1; H.insight(h, o, 'crisis'); }
+  await play(o);
+  if (await checkEnd()) return;
+  // 합류·난입
+  for (const j of SC.join) if (j.round === S.round) {
+    const who = cfg.role === '지휘관' || cfg.role === '군사' ? unitOf(j.who, j.side) : person(j.who, j.side);
+    const on = place(who, j.side); render();
+    if (on) { const u = unitEl(who); u && u.classList.add('enter'); }
+    await say(`<b class="jn">${j.side === 'ally' ? '지원' : '난입'}</b> ${j.line}${on ? '' : ' 자리가 차 뒤에서 기다린다.'}`, 1400);
+    if (who.line && j.side === 'foe') await say(`${who.name} — ${who.line}`, 1100);
+  }
+  if (S.called && S.called === S.round) { const u = cfg.role === '지휘관' || cfg.role === '군사' ? H.unit('후방 지원대', 30, 2, 'ally', 'C07') : null; if (u) { place(u, 'ally'); render(); await say('<b class="jn">지원</b> 후방의 지원대 서른이 달려왔다.', 1200); } }
+  // 빈자리 채우기
+  for (const [act, wait] of [[S.allies, S.waitA], [S.foes, S.waitF]]) while (wait.length && act.filter(H.alive).length < 3) { const f = wait.shift(); const i = act.findIndex(x => !H.alive(x)); if (i >= 0) act[i] = f; else act.push(f); render(); await say(`${J(f.name, '이')} 앞으로 나섰다.`, 900); }
+  // 전황
+  if (S.war) {
+    const kills = S.foes.reduce((s, f) => s + (f.mob || f.unit ? (f.n0 - f.n) : H.alive(f) ? 0 : 6), 0);
+    const mods = { allyMorale: kills > S.kills ? 1 : 0, duel: S.war.duelBoost || 0 };
+    S.war.duelBoost = 0; S.kills = kills;
+    const capt = S.foes.find(f => f.id === 'captain'); if (capt && !H.alive(capt) && !S.captDown) { S.captDown = 1; S.war.foe.morale = Math.max(0, S.war.foe.morale - 22); mods.duel = (mods.duel || 0) + 0.12; await say('<span class="wr">흑혈대주가 쓰러졌다는 외침이 고개를 타고 번졌다. 마교 선봉이 흔들린다. 흑풍노마의 눈길이 흐트러졌다.</span>', 1500); }
+    const ev = H.warTick(S.war, mods); render(); await play(ev);
+    // 전황이 내 앞에 영향을 준다: 사기가 무너진 쪽 무리는 흩어진다
+    if (S.war.foe.morale < 25) for (const f of liveFoes()) if (f.mob || f.unit) { const k = Math.ceil(f.n * 0.3); f.n -= k; await say(`사기가 꺾인 ${f.name} ${H.count(k)}이 등을 보이고 달아났다.`, 900); }
+    // 전장 증원: 적이 지면 다음 무리가 오지 않는다
+    if (S.round % 4 === 0 && S.war.foe.morale > 40 && liveFoes().length < 2) { const m = cfg.role === '지휘관' || cfg.role === '군사' ? unitOf('mob:cultist:5', 'foe') : person('mob:cultist:5', 'foe'); place(m, 'foe'); render(); await say('<b class="jn">난입</b> 고개 아래에서 마교 교도 다섯이 또 올라왔다.', 1100); }
+    if (await checkEnd()) return;
+  }
+  // 추격: 상대가 빠르면 거리가 줄어든다
+  if (S.goal) {
+    const h2 = S.ctrl, ch = liveFoes().filter(f => !f.mob).sort((a, b) => H.speed(b) - H.speed(a))[0];
+    if (ch && H.speed(ch) > H.speed(h2) * (0.9 + Math.random() * 0.3) && S.dist > 0) { S.dist--; render(); await say(`${J(ch.name, '이')} 바짝 따라붙는다.`, 800); }
+    if (await checkEnd()) return;
+  }
+  for (const f of S.foes) if (f.read) f.read--;
+  S.busy = false; render(); showCmds();
+}
+async function checkEnd() {
+  const C = S.ctrl;
+  if (cfg.s === 'spar') { for (const f of S.foes) if (f.hp < f.hpMax * 0.3) { f.out = 1; render(); await say(`${J(f.name, '이')} 비틀거리며 검을 내렸다. 「내가 졌소.」`, 1300); return finish(true); } if (C.hp < C.hpMax * 0.3) { render(); await say(`${J(C.name, '이')} 무릎을 꿇었다. 승부가 났다.`, 1200); return finish(false); } }
+  if (S.goal && S.dist >= S.goal) { await say('숲이 끝나고 나루의 등불이 보였다. 추격의 발소리가 멀어진다.', 1400); return finish(true, '도주 성공'); }
+  if (!H.alive(C) || (C.unit && C.n <= C.n0 * 0.12)) { render(); return finish(false); }
+  if (cfg.s === 'melee') { const ch = S.foes.find(f => f.id === 'chief' || /흑웅채주/.test(f.name)); if (ch && !H.alive(ch) && liveFoes().length && !S.broke) { S.broke = 1; await say('채주가 쓰러지자 졸개들이 도끼를 버리고 흩어졌다.', 1300); for (const f of liveFoes()) f.n = 0; S.waitF.length = 0; render(); } }
+  if (S.war) { const e = H.warEnd(S.war); if (e) { await say(e === 'ally' ? '마교의 깃발이 고개 아래로 물러난다. 정파 연합의 함성.' : '연합의 진이 무너졌다. 퇴각의 징이 울린다.', 1500); return finish(e === 'ally'); } }
+  if (!liveFoes().length && !S.waitF.length) { if (S.war) { await say('눈앞의 적은 흩어졌지만 고개 아래 싸움은 이어진다. 다음 무리가 올라온다.', 1100); place(cfg.role === '지휘관' || cfg.role === '군사' ? unitOf('mob:cultist:6', 'foe') : person('mob:cultist:6', 'foe'), 'foe'); render(); return false; } return finish(true); }
+  return false;
+}
+function finish(won, how) {
+  if (S.over) return true; S.over = true; S.busy = false;
+  const h = S.hero;
+  const r = H.result(h, won, { how: how || (won ? '승리' : '패배'), scene: SC.n, role: cfg.role, rounds: S.round, war: S.war ? { ally: S.war.ally.n, foe: S.war.foe.n, duel: S.war.duel.done } : null });
+  const box = $('#result'); box.hidden = false;
+  const title = cfg.s === 'spar' ? (won ? '비무에서 이겼다' : '비무에서 졌다') : how === '도주 성공' ? '서찰을 지켜 냈다' : how === '퇴각' ? '전군을 물렸다' : how === '도주' ? '살아서 빠져나왔다' : won ? '이겼다' : (cfg.role === '지휘관' || cfg.role === '군사') ? '부대가 무너졌다' : '쓰러졌다';
+  const lines = [];
+  lines.push(`<li><b>싸운 합</b>${H.count(S.round)}</li>`);
+  if (cfg.role === '무인' || cfg.role === '병사') {
+    lines.push(`<li><b>몸</b>${r.wounds.length ? r.wounds.join(', ') : '큰 상처 없음'}</li>`);
+    lines.push(`<li><b>내공</b>${pun(h.qi)} 남음${r.qiLoss ? ` · ${r.qiLoss}` : ''}</li>`);
+    if (r.growth.length) lines.push(`<li><b>얻은 것</b>${r.growth.join(', ')}</li>`);
+  }
+  if (S.war) lines.push(`<li><b>전장</b>${S.war.ally.name} ${H.warWord(S.war)} · 명숙의 결투 ${S.war.duel.done ? (S.war.duel.done === 'ally' ? '맹상이 이겼다' : '우천악이 이겼다') : '끝나지 않았다'}</li>`);
+  lines.push(`<li><b>다음 계절</b>${r.seasons ? `${H.count(r.seasons)} 계절을 앓아누워야 한다${r.cut ? '. 잃은 팔은 돌아오지 않는다' : ''}` : '곧 다시 움직일 수 있다'}</li>`);
+  box.innerHTML = `<div class="card-r ${won ? 'win' : 'lose'}"><img src="${ROOT + h.img}" alt=""><div><h2>${title}</h2><p>${SC.n} · ${SC.sub}</p><ul>${lines.join('')}</ul><div class="btns"><a class="b" href="${location.search ? location.pathname + location.search : location.pathname}">다시</a><a class="b ghost" href="../">여섯 전투로</a></div></div></div>`;
+  return true;
+}
+
+// ---------- 시작 ----------
+async function start() {
+  build();
+  $('#bg').style.backgroundImage = `url(${ROOT + SC.bg})`;
+  $('#sceneName').textContent = `${SC.n} · ${SC.sub}${cfg.role !== '무인' ? ` · ${cfg.role}` : ''}`;
+  document.title = `무공 대결 · ${SC.n}`;
+  render();
+  S.busy = true;
+  await say(SC.open, 1600);
+  const lead = S.foes.find(f => f.line); if (lead) await say(`${lead.ep ? `「${lead.ep}」 ` : ''}${lead.name} — ${lead.line}`, 1500);
+  if (cfg.prep.length && cfg.role === '무인') await say(`준비 — ${cfg.prep.map(p => K.PREPS[p]).join(' ')}`, 1300);
+  await say(`<span class="hint">${SC.end}</span>`, 1100);
+  S.busy = false; showCmds();
+}
+window.__duel = { S, cfg, commit, H };
+start();
+})();
