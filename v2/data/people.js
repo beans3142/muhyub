@@ -1,5 +1,5 @@
 // 자동 생성: python3 tools/v2_build_people.py. 손으로 고치지 않는다. 문서(docs/v2-*.md)를 고치고 다시 만든다.
-// id 이름(같은 이름이 둘이면 이름_생년) · born · died · sex · ep 별호 · fid 세력 · seat 자리 · realm 1490 무렵 경지 번호 · end 기본 흐름의 끝
+// id 이름(같은 이름이 둘이면 이름_생년) · born · died · sex · ep 별호 · fid 세력 · seat 자리 · realm 생애에 이르는 가장 높은 경지 번호 · end 기본 흐름의 끝
 (function (G) {
 G.V2_PEOPLE = [
   {"id": "현진", "name": "현진", "born": 1418, "died": 1512, "sex": "m", "ep": "금강불괴", "fid": "shaolin", "seat": "원로원 수좌", "realm": 6, "end": "자연사", "src": "jeongpa"},
