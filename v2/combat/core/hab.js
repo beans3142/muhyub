@@ -312,7 +312,7 @@ function hitLine(a, d, fm, landed, hits, frac, killed) {
 // 내공은 숫자가 아니라 말: 남은 양과 드는 양
 H.qiWord = q => q >= 8.5 ? '가득' : q >= 6 ? '넉넉' : q >= 3.5 ? '절반' : q >= 1 ? '부족' : '고갈';
 H.costWord = c => c <= 0 ? '' : c < 0.5 ? '적음' : c < 0.9 ? '보통' : c < 2 ? '큼' : '매우 큼';
-H.hpWord = f => { if (f.mob || f.unit) return `${H.count(f.n)} 남음`; const x = f.hp / f.hpMax; return x > 0.85 ? '멀쩡하다' : x > 0.6 ? '숨이 조금 거칠다' : x > 0.35 ? '피를 흘린다' : x > 0.15 ? '비틀거린다' : x > 0 ? '쓰러지기 직전' : '쓰러졌다'; };
+H.hpWord = f => { if (f.mob || f.unit) { const r = f.n / Math.max(1, f.n0 || f.n); return f.n <= 0 ? '흩어졌다' : r > 0.75 ? '무리가 두텁다' : r > 0.45 ? '절반쯤 남았다' : r > 0.2 ? '듬성듬성하다' : '몇 남지 않았다'; } const x = f.hp / f.hpMax; return x > 0.85 ? '멀쩡하다' : x > 0.6 ? '숨이 조금 거칠다' : x > 0.35 ? '피를 흘린다' : x > 0.15 ? '비틀거린다' : x > 0 ? '쓰러지기 직전' : '쓰러졌다'; };
 H.frac = f => f.mob || f.unit ? f.n / Math.max(1, f.n0) : clamp(f.hp / f.hpMax, 0, 1);
 // 합이 끝날 때: 출혈·독·화상, 기력, 상태 줄이기
 H.tick = function (f, out) {
