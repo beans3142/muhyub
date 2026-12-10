@@ -138,5 +138,26 @@
   "age": 68,
   "sex": "female",
   "src": "_workspace/cast_growth/galmunyeong/5_old.png"
+ },
+ {
+  "id": "V2_jinmuryang",
+  "ko": "ver 2 삼신 진무량(검신) · 노년(현경이라 더 늙지 않는다)",
+  "age": 70,
+  "sex": "male",
+  "src": "_workspace/cast_growth/samsin/V2_jinmuryang.png"
+ },
+ {
+  "id": "V2_dokgomu",
+  "ko": "ver 2 삼신 독고무(도신) · 노년(현경이라 더 늙지 않는다)",
+  "age": 66,
+  "sex": "male",
+  "src": "_workspace/cast_growth/samsin/V2_dokgomu.png"
+ },
+ {
+  "id": "V2_hyeokmujin",
+  "ko": "ver 2 삼신 혁무진(마신) · 노년(현경이라 더 늙지 않는다)",
+  "age": 62,
+  "sex": "male",
+  "src": "_workspace/cast_growth/samsin/V2_hyeokmujin.png"
  }
 ]
