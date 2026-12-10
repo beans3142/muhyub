@@ -503,6 +503,10 @@ function v2PlayerYear(P, put, closed) {
   const w = P.world, X = w && w.v2; if (!X) return;
   const i = I();
   if (!P.v2.setup) startSetup(P);
+  // ver 1은 한 해의 계획을 다시 세울 때(길을 떠나거나 계획을 바꿀 때) 이 함수를 또 부른다. 한 해의 일은 한 번만 하고, 달에 놓는 일만 다시 한다
+  if (P.v2.planY === P.year) { placeDue(P, put, closed); return; }
+  P.v2.planY = P.year;
+  P.v2.queue = P.v2.queue.filter(q => !(q.k === 'yongbong' && q.y < P.year)); // 그해에 못 나간 대회는 다음 해로 넘어가지 않는다(지난 대회와 올해 대회가 같은 해에 두 번 열렸다)
   // 내 인연 가운데 ver 2 사람의 생사를 세계와 맞춘다. 세계는 살아 있다는데 내 쪽에서 죽었으면 내가 죽인 것이다
   for (const b of P.bonds || []) {
     if (!b.v2id) continue; const q = X.people[b.v2id]; if (!q) continue;
@@ -539,8 +543,11 @@ function v2PlayerYear(P, put, closed) {
   if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
   if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) i.say(P, '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.', 'world', 8); }
-  else if (yongbongYear(P.year) && yongbongOk(P)) P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 });
+  else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
   // 올해 남은 일을 달에 놓는다(이미 갈림길이 있었던 달은 피해 다음 달로 미룬다)
+  placeDue(P, put, closed);
+}
+function placeDue(P, put, closed) {
   const due = P.v2.queue.filter(q => q.y <= P.year);
   if (due.length && !closed) { const first = Math.min(...due.map(q => q.mo)); for (let m = first; m <= 12; m++) put(m, 'd:v2'); }
 }
@@ -886,6 +893,8 @@ if (LIFE.AF && LIFE.AF.save) {
   };
 }
 const LEAVE = /사문을 나와 내 길을|칼을 내려놓고 생업으로|를 나와 다른 생업|을 나와 다른 생업|를 나와 과거|을 나와 과거/;
+// ver 1의 용봉지회(네 해마다)와 천하제일 비무(열 해마다)는 ver 2의 용봉지회(세 해마다)·1538년 대회와 겹친다. ver 2에서는 열지 않는다
+if (LIFE.F && LIFE.F.ok) { const oOk = LIFE.F.ok; LIFE.F.ok = function (P, key) { if (P && P.v2 && (key === '용봉' || key === '천하')) return false; return oOk.apply(this, arguments); }; }
 const oAuto = LIFE.autoPick;
 LIFE.autoPick = function (P, opts, R) {
   if (P && P.v2 && Array.isArray(opts)) {
@@ -917,11 +926,21 @@ LIFE.run = function* (P) {
     scrubLog(P);
     if (v && v.ask && typeof v.text === 'string') v.text = trimScene(scrubText(v.text));
     if (v && v.ask && Array.isArray(v.options)) for (const o of v.options) if (o) { if (typeof o.t === 'string') o.t = scrubText(o.t); if (typeof o.d === 'string') o.d = scrubText(o.d); }
-    const a = yield v; r = g.next(a);
+    const ru = P.v2 && v && v.ask === '소문' && Array.isArray(v.options) && v.options.length === 2;
+    if (ru) v.options.push(['출처를 캐 본다', '길을 나서지는 않는다. 객잔과 장터에서 물어 세상 물정을 익힌다']);
+    const a = yield v;
+    if (ru && a === 2) { r = g.next(1); rumorAsk(P); } else r = g.next(a);
   }
   scrubLog(P);
   return r.value;
 };
+// 소문의 셋째 길(2026-12-10 QA: 가장 자주 나오는 사건인데 쫓는다/흘려듣는다 둘뿐이었다). 쫓지 않고 출처만 캔다
+const RUMOR_ASK = [['객잔 주인에게 술 한 병을 사 주고 물었다. 처음 퍼뜨린 이는 장사치였고, 반은 값을 올리려는 말이었다.', '지략'], ['장터의 늙은 표사에게 물었다. 그런 소문은 십 년마다 돈다며, 그 길에서 죽은 이들의 이름을 몇 댔다.', '학식'], ['하오문 끄나풀에게 동전 몇 닢을 쥐여 주었다. 소문 뒤에 누가 있는지까지는 듣지 못했지만, 같은 소문을 쫓는 무리가 셋이라는 것은 알았다.', '수읽기']];
+function rumorAsk(P) {
+  const i = I(), [t, st] = RUMOR_ASK[Math.floor(P.R() * RUMOR_ASK.length)];
+  const L = P.log && P.log[P.log.length - 1], ln = L && (L.lines || []).slice().reverse().find(l => l.t === '▸ 흘려듣는다'); if (ln) ln.t = '▸ 출처를 캐 본다';
+  i.say(P, t); i.grow(P, st, 0.02);
+}
 // 싸운 상대가 ver 2 사람이면 기억해 두었다가 그해 생사를 맞춘다
 const oFight = LIFE.onFight;
 LIFE.onFight = function (P, n, opts) {
