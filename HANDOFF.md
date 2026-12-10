@@ -20,7 +20,7 @@
 - 사용자는 PM이자 검토자다. 되묻지 말고 진행한다. 다만 같은 지적이 다시 나오지 않게 한다.
 
 ### 레퍼런스(실제 전투 화면을 직접 확인함)
-`/tmp/.../scratchpad/ref2/`(세션 임시, 다음 세션엔 없을 수 있음):
+`/tmp/claude-0/s/786999497731/scratchpad/ref2/`(세션 임시, 다음 세션엔 없을 수 있음. 시트: `sheet_lom_ss.jpg`, `sheet_lomv_*.jpg`, `sheet_la.jpg`, `sheet_mz_1.jpg`, `sheet_pk.jpg`):
 - 활협전(Steam 1859910): 스크린샷 6장 + 트레일러 3편 3초 간격 프레임 97장. 일대일(어깨 너머 전경 인물, 세로 붓글씨 명령 종이), 군중전, 붓 자막 띠, 붉은 붓 획 배너를 확인했다.
 - 포켓몬 레전드 아르세우스: serebii의 battle1·battlestyles 이미지. 오른쪽 위 행동 순서 목록, 기술 목록, STRONG STYLE 붓글씨.
 - 포켓몬 SV·검방: pokemondb 이미지. 오른쪽 아래 기술 넷, 모서리 HP판.
@@ -50,7 +50,7 @@
 5. 시뮬레이션(scratchpad의 simt/simb/simc), E2E(`tools/e2e_combat_v3.cjs`), 허브(`v2/combat/index.html`) 재작성, 옛 파일 정리를 거쳐 main에 배포한다(origin/main에 브랜치에 없는 커밋이 있으니 먼저 병합).
 
 ### 알아 둘 함정
-- **스크린샷 글꼴:** 예전 `shot.cjs`가 Google Fonts를 막아서, 그동안의 스크린샷은 전부 중국어 대체 글꼴(WenQuanYi)로 그려졌다. 지금은 막지 않고 networkidle을 기다린다. 스크립트는 scratchpad의 `shot.cjs`다. 사용법: `node shot.cjs <경로?쿼리> <out.png> [wait:ms | 선택자 클릭 | shot:파일 | eval:js]`, 환경변수 `VW`/`VH`(휴대폰 390×844), 배포본 비교는 `ROOT=<git archive 폴더>`.
+- **스크린샷 글꼴:** 예전 `shot.cjs`가 Google Fonts를 막아서, 그동안의 스크린샷은 전부 중국어 대체 글꼴(WenQuanYi)로 그려졌다. 지금은 막지 않고 networkidle을 기다린다. 스크립트는 `/tmp/claude-0/s/786999497731/scratchpad/shot.cjs`다(세션 임시. 없으면 같은 기능으로 다시 쓴다: playwright로 file:// 열고 동작 후 스크린샷). 사용법: `node shot.cjs <경로?쿼리> <out.png> [wait:ms | 선택자 클릭 | shot:파일 | eval:js]`, 환경변수 `VW`/`VH`(휴대폰 390×844), 배포본 비교는 `ROOT=<git archive 폴더>`.
 - **엔진 1 페이지는 지금 깨져 있다:** `v2/combat/pokemon/index.html`을 새 골격으로 반쯤 바꾼 채 커밋됐고, `duel.js`는 옛 요소(#sceneName, #round, .dock)를 찾는다. 시안 채택 뒤 다시 만들 때 함께 정리한다.
 - **공유 코어 변경:** `core/hab.js`의 `H.hpWord`가 무리·부대를 숫자 대신 말로 낸다(「무리가 두텁다」 등).
 - **엔진 5 판정:** `cooldown/breath.js`의 균형이 깨져 있다(마지막 측정: death·gang·chase 승률 0). 시안 5는 다른 조작(짚기)이라 판정기를 새로 짜야 할 가능성이 크다.
