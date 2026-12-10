@@ -23,6 +23,8 @@
 
 | 문서 | 다루는 것 | 짝 코드 |
 |---|---|---|
+| `docs/combat-pc-review.md` | 사용자 반려 뒤 PC 임시 수정본·남은 조작 개편·검증 범위 | `v2/combat/`, `tools/e2e_combat_pc.cjs` |
+| `docs/combat-six-code-audit.md` | 사용자 반려 뒤 기존 코드와 여섯 비교판의 대조·재작업 기준 | `engine/life.js`, `engine/scene.js`, `engine/artfx.js`, `engine/war.js` |
 | `docs/combat-six-design.md` | 독립 전투 여섯 방식의 규칙·참고 원본·생애 연결 범위 | `v2/combat/` |
 | `docs/combat-six-qa.md` | 브라우저 조작 검증·검토에서 고친 문제·남은 한계 | `tools/e2e_combat_six.cjs`, `tools/audit_combat_six.cjs` |
 | `docs/p1-combat.md` | 전투력(무위 곱셈식, 판정, 싸움) | `engine/life.js` |

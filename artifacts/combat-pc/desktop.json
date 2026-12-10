@@ -1,0 +1,479 @@
+{
+  "base": "http://localhost:3000/v2/combat/",
+  "start": "2026-12-10T03:09:22.058Z",
+  "cases": [
+    {
+      "app": "pokemon",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "app": "chronicle",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "app": "rpg",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "app": "tempo",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "app": "cooldown",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "app": "hybrid",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "app": "pokemon",
+      "width": 1920,
+      "passed": true
+    },
+    {
+      "app": "chronicle",
+      "width": 1920,
+      "passed": true
+    },
+    {
+      "app": "rpg",
+      "width": 1920,
+      "passed": true
+    },
+    {
+      "app": "tempo",
+      "width": 1920,
+      "passed": true
+    },
+    {
+      "app": "cooldown",
+      "width": 1920,
+      "passed": true
+    },
+    {
+      "app": "hybrid",
+      "width": 1920,
+      "passed": true
+    }
+  ],
+  "layouts": [
+    {
+      "app": "pokemon",
+      "width": 1440,
+      "geometry": [
+        {
+          "x": 720,
+          "y": 627,
+          "w": 292,
+          "h": 74,
+          "inView": true
+        },
+        {
+          "x": 1020,
+          "y": 627,
+          "w": 292,
+          "h": 74,
+          "inView": true
+        },
+        {
+          "x": 720,
+          "y": 709,
+          "w": 292,
+          "h": 74,
+          "inView": true
+        },
+        {
+          "x": 1020,
+          "y": 709,
+          "w": 292,
+          "h": 74,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "chronicle",
+      "width": 1440,
+      "geometry": [
+        {
+          "x": 300,
+          "y": 666,
+          "w": 830,
+          "h": 47,
+          "inView": true
+        },
+        {
+          "x": 300,
+          "y": 713,
+          "w": 830,
+          "h": 47,
+          "inView": true
+        },
+        {
+          "x": 300,
+          "y": 760,
+          "w": 830,
+          "h": 47,
+          "inView": true
+        },
+        {
+          "x": 300,
+          "y": 807,
+          "w": 830,
+          "h": 47,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "rpg",
+      "width": 1440,
+      "geometry": [
+        {
+          "x": 52,
+          "y": 573,
+          "w": 213,
+          "h": 58,
+          "inView": true
+        },
+        {
+          "x": 52,
+          "y": 633,
+          "w": 213,
+          "h": 58,
+          "inView": true
+        },
+        {
+          "x": 52,
+          "y": 693,
+          "w": 213,
+          "h": 58,
+          "inView": true
+        },
+        {
+          "x": 52,
+          "y": 753,
+          "w": 213,
+          "h": 58,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "tempo",
+      "width": 1440,
+      "geometry": [
+        {
+          "x": 1151,
+          "y": 547,
+          "w": 265,
+          "h": 62,
+          "inView": true
+        },
+        {
+          "x": 1151,
+          "y": 615,
+          "w": 265,
+          "h": 62,
+          "inView": true
+        },
+        {
+          "x": 1151,
+          "y": 684,
+          "w": 265,
+          "h": 62,
+          "inView": true
+        },
+        {
+          "x": 1151,
+          "y": 752,
+          "w": 265,
+          "h": 62,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "cooldown",
+      "width": 1440,
+      "geometry": [
+        {
+          "x": 739,
+          "y": 503,
+          "w": 640,
+          "h": 64,
+          "inView": true
+        },
+        {
+          "x": 739,
+          "y": 567,
+          "w": 640,
+          "h": 64,
+          "inView": true
+        },
+        {
+          "x": 739,
+          "y": 631,
+          "w": 640,
+          "h": 64,
+          "inView": true
+        },
+        {
+          "x": 739,
+          "y": 695,
+          "w": 640,
+          "h": 64,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "hybrid",
+      "width": 1440,
+      "geometry": [
+        {
+          "x": 36,
+          "y": 664,
+          "w": 332,
+          "h": 140,
+          "inView": true
+        },
+        {
+          "x": 381,
+          "y": 664,
+          "w": 332,
+          "h": 140,
+          "inView": true
+        },
+        {
+          "x": 727,
+          "y": 664,
+          "w": 332,
+          "h": 140,
+          "inView": true
+        },
+        {
+          "x": 1072,
+          "y": 664,
+          "w": 332,
+          "h": 140,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "pokemon",
+      "width": 1920,
+      "geometry": [
+        {
+          "x": 960,
+          "y": 627,
+          "w": 292,
+          "h": 74,
+          "inView": true
+        },
+        {
+          "x": 1260,
+          "y": 627,
+          "w": 292,
+          "h": 74,
+          "inView": true
+        },
+        {
+          "x": 960,
+          "y": 709,
+          "w": 292,
+          "h": 74,
+          "inView": true
+        },
+        {
+          "x": 1260,
+          "y": 709,
+          "w": 292,
+          "h": 74,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "chronicle",
+      "width": 1920,
+      "geometry": [
+        {
+          "x": 460,
+          "y": 666,
+          "w": 830,
+          "h": 47,
+          "inView": true
+        },
+        {
+          "x": 460,
+          "y": 713,
+          "w": 830,
+          "h": 47,
+          "inView": true
+        },
+        {
+          "x": 460,
+          "y": 760,
+          "w": 830,
+          "h": 47,
+          "inView": true
+        },
+        {
+          "x": 460,
+          "y": 807,
+          "w": 830,
+          "h": 47,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "rpg",
+      "width": 1920,
+      "geometry": [
+        {
+          "x": 244,
+          "y": 573,
+          "w": 213,
+          "h": 58,
+          "inView": true
+        },
+        {
+          "x": 244,
+          "y": 633,
+          "w": 213,
+          "h": 58,
+          "inView": true
+        },
+        {
+          "x": 244,
+          "y": 693,
+          "w": 213,
+          "h": 58,
+          "inView": true
+        },
+        {
+          "x": 244,
+          "y": 753,
+          "w": 213,
+          "h": 58,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "tempo",
+      "width": 1920,
+      "geometry": [
+        {
+          "x": 1511,
+          "y": 727,
+          "w": 265,
+          "h": 62,
+          "inView": true
+        },
+        {
+          "x": 1511,
+          "y": 795,
+          "w": 265,
+          "h": 62,
+          "inView": true
+        },
+        {
+          "x": 1511,
+          "y": 864,
+          "w": 265,
+          "h": 62,
+          "inView": true
+        },
+        {
+          "x": 1511,
+          "y": 932,
+          "w": 265,
+          "h": 62,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "cooldown",
+      "width": 1920,
+      "geometry": [
+        {
+          "x": 982,
+          "y": 503,
+          "w": 747,
+          "h": 64,
+          "inView": true
+        },
+        {
+          "x": 982,
+          "y": 567,
+          "w": 747,
+          "h": 64,
+          "inView": true
+        },
+        {
+          "x": 982,
+          "y": 631,
+          "w": 747,
+          "h": 64,
+          "inView": true
+        },
+        {
+          "x": 982,
+          "y": 695,
+          "w": 747,
+          "h": 64,
+          "inView": true
+        }
+      ]
+    },
+    {
+      "app": "hybrid",
+      "width": 1920,
+      "geometry": [
+        {
+          "x": 256,
+          "y": 664,
+          "w": 342,
+          "h": 140,
+          "inView": true
+        },
+        {
+          "x": 611,
+          "y": 664,
+          "w": 342,
+          "h": 140,
+          "inView": true
+        },
+        {
+          "x": 967,
+          "y": 664,
+          "w": 342,
+          "h": 140,
+          "inView": true
+        },
+        {
+          "x": 1322,
+          "y": 664,
+          "w": 342,
+          "h": 140,
+          "inView": true
+        }
+      ]
+    }
+  ],
+  "end": "2026-12-10T03:09:53.532Z",
+  "failed": 0,
+  "passed": 12
+}

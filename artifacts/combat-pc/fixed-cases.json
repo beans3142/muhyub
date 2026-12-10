@@ -1,0 +1,17 @@
+{
+  "url": "http://localhost:3000/v2/combat/",
+  "start": "2026-12-10T03:06:39.572Z",
+  "cases": [
+    {
+      "name": "rpg master solo sweep and army morale",
+      "passed": true
+    },
+    {
+      "name": "cooldown guard never replenishes spent inner energy",
+      "passed": true
+    }
+  ],
+  "end": "2026-12-10T03:06:44.066Z",
+  "passed": 2,
+  "failed": 0
+}

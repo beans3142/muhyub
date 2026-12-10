@@ -1,1 +1,532 @@
-:root{--bg:#faf7ee;--panel:#f2eddf;--border:#cabb9e;--ink:#302b24;--muted:#8c795a;--jade:#3f6b57}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.65 system-ui;color:var(--ink)}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #bcad8c;background:#fffcf4;padding:8px 12px;border-radius:4px;touch-action:manipulation}button:hover:not(:disabled){background:#e6e7d6;border-color:#8e9f7a}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #7b9a7a;outline-offset:2px}.shell{max-width:1150px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d6c8ae;padding:15px 23px;gap:10px}header a{color:var(--jade);font-size:12px;text-decoration:none}header h1{font:23px serif;margin:0}header button{font-size:12px}main{padding:22px 24px 40px}.battlefield{background:#f3efe4;border:1px solid #d6c9ae;border-radius:7px;padding:17px 22px}.location{display:flex;justify-content:space-between;font-size:12px;color:#9c8054}.enemy-row{display:flex;justify-content:space-around;gap:14px;padding:20px 0 12px;flex-wrap:wrap}.enemy-row button{display:flex;align-items:center;gap:12px;border-color:transparent;background:none;text-align:left;padding:7px}.enemy-row button.target{border-color:#b39a69;background:#e9e1cc}.enemy-row img{width:64px;height:83px;object-fit:cover;object-position:top;border-radius:4px;background:#e2d7bf}.enemy-row strong{font:20px serif;display:block}.enemy-row small{display:block;color:#9a7852;font-size:11px}.front{font-size:12px;color:#716f54;background:#e5dfcb;padding:8px 12px;border-left:3px solid #a18c5f}.sentence{min-height:125px;font:17px/1.9 serif;padding-top:15px;border-top:1px solid #d8cbb0}.sentence p{margin:0 0 7px}#r-warn{font-size:12px;color:#a35638;min-height:20px;margin:5px 0}.party{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}.party button{flex:1;min-width:180px;text-align:left;display:grid;grid-template-columns:48px 1fr;gap:10px;background:#f4efe1;border:1px solid #d1c4a8;padding:12px}.party button.active{border:2px solid #72906c;background:#edf0df;padding:11px}.party img{width:48px;height:63px;object-fit:cover;object-position:top;border-radius:4px}.party b{font:19px serif;display:block}.party small{font-size:10px;color:#8e7b58;display:block}.party .order{grid-column:1/-1;font-size:11px;color:#5d7e5b}.input-window{border:1px solid #bcb69a;border-radius:6px;background:#f9f7ec;padding:17px 20px}.menu-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.menu-top strong{font-size:13px;color:#797653}.menu-top button{font-size:11px;padding:3px 9px}.command-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.command-grid button{text-align:left;background:#f1f1e3;min-height:73px;padding:12px 16px}.command-grid b{display:block;font-size:15px;color:#4e6347}.command-grid small{display:block;font-size:11px;color:#8d9074;margin-top:4px}#r-catalog{display:flex;gap:12px;align-items:end;margin-bottom:12px}#r-catalog label{font-size:11px;color:#8b8869;display:flex;flex-direction:column;gap:3px}#r-catalog select,#r-catalog input{border:1px solid #c8c5ac;padding:6px 8px;background:#fffdf4;min-width:0}#r-search{flex:1;width:100%}#r-pagination{display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-top:11px;color:#96916c}#r-pagination button{font-size:11px;padding:4px 10px}#r-feedback{font-size:11px;color:#8d8768;margin:10px 0 0;min-height:20px}details{margin-top:20px;border-top:1px solid #d6c8ae;padding-top:12px;font-size:12px;color:#9a8866}summary{cursor:pointer}#r-log{max-height:300px;overflow:auto}#r-log p{margin:0;padding:9px 0;border-bottom:1px solid #e3d7c0;color:#7c6f55;font-size:13px}#r-ending{padding:23px;border:1px solid #b5b78f;background:#eff0de;margin-top:20px;border-radius:5px}#r-ending h2{font:27px serif;color:#5f7050;margin:0 0 10px}#r-ending p{font-size:13px}dialog{width:min(700px,94vw);max-height:90dvh;overflow:auto;background:#faf6e9;border:1px solid #c2ad85;border-radius:7px;padding:24px}dialog::backdrop{background:#2e2b2180}dialog h2{font:26px serif;margin:0 0 15px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}.fields label{display:flex;flex-direction:column;font-size:11px;color:#9e8459;gap:4px}.fields input,.fields select{width:100%;min-width:0;padding:7px;border:1px solid #c9ba9e;background:#fffcf4}dialog p{font-size:12px;color:#9b8762}.confirm{background:#4d6a4e;color:#fff;border-color:#4d6a4e}[hidden]{display:none!important}@media(max-width:700px){header{padding:13px 15px}header h1{font-size:20px}main{padding:15px 13px 30px}.battlefield{padding:13px 15px}.enemy-row{gap:8px;padding-top:12px;justify-content:flex-start}.enemy-row button{gap:7px}.enemy-row img{width:40px;height:55px}.enemy-row strong{font-size:16px}.enemy-row small{font-size:10px}.sentence{font-size:15px;min-height:130px}.party{gap:7px}.party button{min-width:110px;padding:8px;display:block}.party button.active{padding:7px}.party img{display:none}.party b{font-size:17px}.party small{font-size:9px}.party .order{font-size:10px;display:block;margin-top:5px}.input-window{padding:13px 14px}.command-grid button{padding:10px 11px;min-height:80px}.command-grid b{font-size:13px}.command-grid small{font-size:10px}#r-catalog{gap:8px}.fields{grid-template-columns:1fr 1fr}dialog{padding:18px}.menu-top strong{font-size:12px}}
+:root {
+  --bg: #111a2a;
+  --panel: #1c2d48;
+  --ink: #eee9dc;
+  --muted: #a5b7ce;
+  --jade: #dcbd79;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #111a2a;
+  color: #eee9dc;
+  font: 14px/1.6 system-ui;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 1px solid #7687a2;
+  background: #233550;
+  padding: 8px 12px;
+  border-radius: 2px;
+}
+button:hover:enabled {
+  background: #38516e;
+}
+button:disabled {
+  opacity: 0.37;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #e8c578;
+  outline-offset: 2px;
+}
+.shell {
+  max-width: 1536px;
+  margin: auto;
+  padding: 0 36px;
+}
+header {
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #46516b;
+}
+header a {
+  font-size: 12px;
+  color: #b0bed1;
+  text-decoration: none;
+}
+header h1 {
+  font: 23px serif;
+  letter-spacing: 6px;
+  margin: 0;
+}
+header button {
+  font-size: 11px;
+  background: none;
+}
+main {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 12px;
+  padding: 20px 0 30px;
+}
+.battlefield {
+  grid-column: 1/-1;
+  position: relative;
+  height: 440px;
+  background:
+    linear-gradient(0deg, #142136c7, transparent 60%),
+    url("../../../art/bg/sect.webp") center 60% / cover;
+  border: 3px double #aeb5c0;
+  box-shadow: inset 0 0 0 4px #151e2e;
+}
+.location {
+  position: absolute;
+  left: 17px;
+  right: 17px;
+  top: 14px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  text-shadow: 0 2px 4px black;
+  z-index: 2;
+}
+.enemy-row {
+  height: 330px;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 50px;
+  padding-top: 35px;
+}
+.enemy-row button {
+  border: 0;
+  background: none;
+  position: relative;
+  min-width: 155px;
+  padding: 0 4px 23px;
+  color: white;
+  text-shadow: 0 2px 4px #000;
+  filter: drop-shadow(0 10px 10px #12202f80);
+}
+.enemy-row img {
+  height: 270px;
+  max-width: 180px;
+  object-fit: contain;
+  transition: filter 0.15s;
+}
+.enemy-row .target img {
+  filter: drop-shadow(0 0 5px #f1d492);
+}
+.enemy-row button.target::after {
+  content: "▼";
+  position: absolute;
+  top: -15px;
+  left: 45%;
+  color: #f4cf7e;
+}
+.enemy-row span {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 210px;
+  text-align: center;
+  white-space: normal;
+}
+.enemy-row strong {
+  display: block;
+  font: 20px serif;
+}
+.enemy-row small {
+  display: block;
+  font-size: 10px;
+  color: #d6d9d9;
+}
+.sentence {
+  position: absolute;
+  bottom: 22px;
+  left: 24px;
+  right: 24px;
+  font: 16px/1.8 serif;
+  background: #152239e6;
+  border: 1px solid #8a98ae;
+  padding: 10px 15px;
+  max-height: 105px;
+  overflow: auto;
+}
+.sentence p {
+  margin: 0 0 5px;
+}
+.front {
+  position: absolute;
+  top: 44px;
+  left: 17px;
+  right: 17px;
+  background: #0e1c33dd;
+  padding: 7px 12px;
+  font-size: 11px;
+  color: #ddc695;
+}
+#r-warn {
+  position: absolute;
+  bottom: 0;
+  left: 24px;
+  font-size: 11px;
+  color: #ffcd99;
+  margin: 0;
+}
+.party {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-self: stretch;
+  gap: 2px;
+  background: #142238;
+  border: 3px double #aeb5c0;
+  min-height: 210px;
+}
+.party button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-right: 1px solid #51607a;
+  background: transparent;
+  text-align: left;
+  padding: 12px 16px;
+  position: relative;
+  overflow: hidden;
+}
+.party button.active {
+  background: #304760;
+  box-shadow: inset 0 3px #e0bc72;
+}
+.party img {
+  height: 230px;
+  width: 140px;
+  object-fit: contain;
+  align-self: flex-end;
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  opacity: 1;
+}
+.party span {
+  position: relative;
+  z-index: 1;
+}
+.party b {
+  font: 23px serif;
+  display: block;
+  margin-bottom: 10px;
+}
+.party small {
+  display: block;
+  font-size: 10px;
+  color: #c3cbd4;
+  max-width: 220px;
+}
+.party .order {
+  margin-top: auto;
+  padding-top: 13px;
+  color: #e4c98e;
+  font-size: 11px;
+}
+.input-window {
+  grid-column: 1;
+  grid-row: 2;
+  border: 3px double #aeb5c0;
+  background: #182940;
+  padding: 10px 13px;
+  min-width: 0;
+}
+.menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.menu-top strong {
+  font-size: 10px;
+  color: #becadb;
+}
+.menu-top button {
+  padding: 2px 4px;
+  font-size: 9px;
+}
+.command-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.command-grid button {
+  border: 0;
+  min-height: 41px;
+  text-align: left;
+  background: none;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  padding: 5px 3px;
+}
+.command-grid button::before {
+  content: "›";
+  font-size: 21px;
+  color: #e0bc72;
+}
+.command-grid b {
+  font: 17px serif;
+}
+.command-grid small {
+  display: block;
+  grid-column: 2;
+  font-size: 9px;
+  color: #a8bad1;
+}
+.command-grid button:hover:enabled {
+  background: #344d6d;
+}
+#r-feedback {
+  font-size: 9px;
+  color: #9aadc5;
+  margin: 8px 0 0;
+}
+#r-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 10px;
+  margin-bottom: 10px;
+}
+#r-catalog label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+#r-catalog select,
+#r-search {
+  min-width: 0;
+  width: 100%;
+  background: #0f2036;
+  border: 1px solid #697d98;
+  padding: 5px;
+  font-size: 10px;
+}
+#r-pagination {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 9px;
+}
+#r-pagination button {
+  font-size: 9px;
+  padding: 3px;
+}
+#r-ending,
+main > details {
+  grid-column: 1/-1;
+}
+#r-ending {
+  background: #213a4c;
+  padding: 24px;
+  border: 3px double #c9b887;
+}
+#r-ending h2 {
+  font: 29px serif;
+  margin: 0 0 8px;
+}
+details {
+  font-size: 11px;
+  color: #9aadc5;
+  border-top: 1px solid #455570;
+  padding-top: 13px;
+}
+summary {
+  cursor: pointer;
+}
+#r-log {
+  max-height: 260px;
+  overflow: auto;
+  font-size: 12px;
+  color: #d2d7dc;
+}
+#r-log p {
+  border-bottom: 1px solid #455570;
+  padding: 7px 0;
+  margin: 0;
+}
+body[data-mission="war"] .battlefield {
+  background-image:
+    linear-gradient(0deg, #142136d9, transparent),
+    url("../../../art/bg/battlefield2.webp");
+}
+body:is([data-mission="melee"], [data-mission="group"], [data-mission="death"])
+  .battlefield {
+  background-image:
+    linear-gradient(0deg, #142136dd, transparent),
+    url("../../../art/bg/pass.webp");
+}
+body:is([data-mission="chase"], [data-mission="escape"]) .battlefield {
+  background-image:
+    linear-gradient(0deg, #142136dd, transparent),
+    url("../../../art/bg/forest.webp");
+}
+@media (max-width: 760px) {
+  .shell {
+    padding: 0 10px;
+  }
+  header {
+    height: 56px;
+  }
+  header h1 {
+    font-size: 18px;
+  }
+  main {
+    grid-template-columns: 125px minmax(0, 1fr);
+    gap: 7px;
+    padding-top: 10px;
+  }
+  .battlefield {
+    height: 335px;
+  }
+  .enemy-row {
+    height: 225px;
+    gap: 6px;
+  }
+  .enemy-row img {
+    height: 190px;
+    max-width: 90px;
+  }
+  .enemy-row button {
+    min-width: 85px;
+  }
+  .enemy-row span {
+    width: 120px;
+  }
+  .enemy-row strong {
+    font-size: 16px;
+  }
+  .enemy-row small {
+    font-size: 9px;
+  }
+  .sentence {
+    left: 10px;
+    right: 10px;
+    bottom: 20px;
+    padding: 8px 9px;
+    font-size: 13px;
+    max-height: 90px;
+  }
+  .location {
+    font-size: 9px;
+  }
+  .front {
+    font-size: 9px;
+  }
+  .input-window {
+    padding: 8px;
+  }
+  .party {
+    flex-wrap: wrap;
+    min-height: 260px;
+  }
+  .party button {
+    min-width: 105px;
+    padding: 9px;
+  }
+  .party img {
+    height: 70px;
+    width: 55px;
+  }
+  .party b {
+    font-size: 18px;
+  }
+  .party small {
+    font-size: 9px;
+  }
+  .menu-top strong {
+    font-size: 9px;
+  }
+  .command-grid b {
+    font-size: 14px;
+  }
+  .command-grid small {
+    font-size: 8px;
+  }
+  .command-grid button {
+    grid-template-columns: 10px 1fr;
+  }
+  .party .order {
+    font-size: 9px;
+  }
+}
+
+dialog {
+  width: min(700px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  background: #faf6e9;
+  border: 1px solid #c2ad85;
+  border-radius: 7px;
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #2e2b2180;
+}
+dialog h2 {
+  font: 26px serif;
+  margin: 0 0 15px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.fields label {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  color: #9e8459;
+  gap: 4px;
+}
+.fields input,
+.fields select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #c9ba9e;
+  background: #fffcf4;
+}
+dialog p {
+  font-size: 12px;
+  color: #9b8762;
+}
+.confirm {
+  background: #4d6a4e;
+  color: #fff;
+  border-color: #4d6a4e;
+}
+[hidden] {
+  display: none !important;
+}
+
+dialog {
+  color: #243446;
+}
+dialog button {
+  background: #e4e9ef;
+  color: #243446;
+}
+dialog button.confirm {
+  background: #334f65;
+  color: #fff;
+}
+dialog input,
+dialog select {
+  color: #243446;
+}

@@ -1,1 +1,655 @@
-:root{--paper:#fbf8f0;--edge:#d8cbb3;--dark:#302c24;--jade:#45664f;--accent:#a27c45}*{box-sizing:border-box}body{margin:0;font:14px/1.65 system-ui;background:var(--paper);color:var(--dark)}button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #c4b494;background:#fffcf4;padding:9px 13px;border-radius:5px;touch-action:manipulation}button:hover:not(:disabled){background:#ecebdc;border-color:#8e9c7e}button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #819976;outline-offset:2px}.h-header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--edge);gap:12px}.h-header a{font-size:12px;color:#7e775d;text-decoration:none}.h-header h1{font:23px serif;margin:0}.h-header button{font-size:12px;padding:5px 11px}.h-layout{max-width:1280px;min-height:calc(100dvh - 58px);display:grid;grid-template-columns:315px minmax(0,1fr);margin:auto}.h-sheet{background:#f3eddf;border-right:1px solid var(--edge);padding:24px 22px}.h-hero{display:flex;gap:13px;align-items:center}.h-hero img{width:96px;height:130px;object-fit:cover;object-position:top;border:1px solid #dfcdae;border-radius:6px}.h-hero h2{font:27px serif;margin:0}.h-hero p{font-size:12px;color:#a08456;margin:5px 0}.h-body{background:#e9e2ce;padding:12px 14px;border-radius:5px;font-size:12px;margin:20px 0 12px}.h-body p{margin:4px 0}.h-body .danger{color:#a74732}.h-ranks{font-size:11px;display:flex;flex-wrap:wrap;gap:5px 10px;color:#71805e}.h-sheet h3{font-size:12px;color:#9d8352;margin:22px 0 8px}.h-sheet select{width:100%;min-width:0;border:1px solid #c9b99b;background:#fffaf0;padding:8px;font-size:12px}.h-auto{display:flex;gap:7px;margin:9px 0}.h-auto button{font-size:11px;padding:7px 11px}.h-auto button:first-child{background:#4f694d;color:#fff;border-color:#4f694d}.h-status{font-size:11px;color:#a07c4a;min-height:36px}.h-allies{border-top:1px solid #dacbab;padding-top:12px;font-size:12px;color:#6e7b5c}.h-allies p{margin:5px 0}.h-remote{font-size:12px;color:#8e7952;background:#e6ddc6;padding:12px;margin-top:15px}.h-note{font-size:11px;color:#a18c67;margin-top:22px}.h-scene{padding:23px 28px;min-width:0}.h-place{display:flex;justify-content:space-between;font-size:12px;color:#a18a5d;margin-bottom:17px}.h-enemy{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--edge);padding-bottom:15px}.h-enemy img{width:76px;height:100px;object-fit:cover;object-position:top;border-radius:4px;background:#eee2c9}.h-enemy h2{font:25px serif;margin:0 0 5px}.h-enemy p{font-size:12px;color:#96794f;margin:3px 0}.h-targets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.h-targets button{font-size:11px;padding:4px 8px}.h-targets button.on{background:#eae3ce;border-color:#aa9467}.h-order{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 0 0;font-size:11px;color:#95a083}.h-order span{background:#e6ebda;color:#60784f;border:1px solid #c0cbaf;padding:3px 8px;border-radius:4px}.h-order span.enemy{background:#f1e3d6;color:#a06c48;border-color:#ddc0a0}.h-text{min-height:155px;padding-top:21px;font:17px/1.95 serif}.h-text p{margin:0 0 9px}.h-notice{font-size:12px;color:#a04c33;background:#f1e4ce;padding:9px 12px;border-left:3px solid #b07b45;margin:8px 0 15px}.h-command-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9b8358;margin:7px 0 11px}.h-command-head button{font-size:11px;padding:3px 9px}.h-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.h-actions button{text-align:left;min-height:86px;padding:12px 16px;background:#f4f1e2}.h-actions strong{font-size:15px;display:block;color:#5d6c4c}.h-actions small{font-size:11px;color:#949073;display:block;margin-top:4px}.h-actions .preview{font-size:10px;color:#a18d60;display:block;margin-top:4px}.h-feedback{font-size:11px;color:#a18c66;min-height:31px;margin:10px 0}.h-ending{background:#eef0df;border:1px solid #a9b58e;border-radius:6px;padding:22px;margin-top:20px}.h-ending h2{font:27px serif;color:#60764e;margin:0 0 10px}.h-ending p{font-size:13px}.h-record{border-top:1px solid var(--edge);padding-top:12px;margin-top:20px;color:#9d8861;font-size:12px}summary{cursor:pointer}.h-record ol{padding:0;list-style:none;max-height:300px;overflow:auto}.h-record li{border-top:1px solid #e4d6b9;font-size:13px;color:#827155;padding:9px 0}.h-record small{display:block;color:#ac956d;font-size:10px}dialog{width:min(760px,94vw);max-height:90dvh;overflow:auto;border:1px solid #bba579;border-radius:7px;background:#fcf8eb;padding:24px}dialog::backdrop{background:#2c2d2288}dialog h2{font:25px serif;margin:0 0 15px}.h-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.h-settings label,.h-loadout label{display:flex;flex-direction:column;gap:4px;color:#a18b61;font-size:11px}.h-settings input,.h-settings select,.h-loadout select{width:100%;min-width:0;padding:7px;border:1px solid #cabb9b;background:#fffdf4}.h-loadout{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.h-buttons{display:flex;gap:8px;margin-top:17px}.h-buttons button:first-child{background:#4d6a4c;color:#fff}dialog p{font-size:12px;color:#9b865f}[hidden]{display:none!important}@media(max-width:750px){.h-header{padding:0 14px}.h-header h1{font-size:20px}.h-layout{display:block}.h-sheet{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:15px 16px;border:0;border-bottom:1px solid var(--edge)}.h-hero{gap:8px}.h-hero img{width:53px;height:76px}.h-hero h2{font-size:22px}.h-hero p{font-size:10px}.h-body{margin:0;padding:8px;font-size:10px}.h-ranks,.h-sheet h3,.h-sheet>select,.h-auto,.h-status,.h-allies,.h-remote{grid-column:1/-1}.h-sheet h3{margin:5px 0 0}.h-auto{margin:0}.h-auto button{flex:1}.h-status{min-height:0;margin:0}.h-allies,.h-remote{margin:0;padding:7px 0 0;font-size:11px}.h-note{display:none}.h-scene{padding:17px 16px}.h-place{font-size:10px}.h-enemy img{width:56px;height:75px}.h-enemy h2{font-size:21px}.h-enemy p{font-size:11px}.h-order{gap:5px}.h-order span{font-size:9px;padding:3px 6px}.h-text{font-size:15px;min-height:143px}.h-actions button{padding:10px 12px;min-height:88px}.h-actions strong{font-size:13px}.h-actions small{font-size:10px}.h-settings{grid-template-columns:1fr 1fr}.h-loadout{grid-template-columns:1fr}dialog{padding:18px}}
+:root {
+  --paper: #111a23;
+  --edge: #4c5b63;
+  --dark: #ece3d0;
+  --jade: #b1c1b1;
+  --accent: #d0b17b;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #111a23;
+  color: #ece3d0;
+  font: 14px/1.6 system-ui;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  background: #243139;
+  border: 1px solid #62716f;
+  padding: 8px 13px;
+  border-radius: 4px;
+}
+button:hover:enabled {
+  background: #354649;
+  border-color: #d0b17b;
+}
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #cfb278;
+  outline-offset: 3px;
+}
+.h-header {
+  height: 64px;
+  padding: 0 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #42525a;
+}
+.h-header a {
+  font-size: 11px;
+  color: #a8b7b7;
+  text-decoration: none;
+}
+.h-header h1 {
+  font: 25px serif;
+  margin: 0;
+  letter-spacing: 8px;
+}
+.h-header button {
+  font-size: 11px;
+}
+.h-layout {
+  position: relative;
+  max-width: 1480px;
+  margin: auto;
+  min-height: 890px;
+  isolation: isolate;
+  padding: 0 36px 28px;
+}
+.h-scene-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  height: 450px;
+  background:
+    linear-gradient(0deg, #111a23, #111a2300 65%),
+    url("../../../art/bg/manor3_night.webp") center/cover;
+}
+.h-scene {
+  padding-top: 21px;
+  min-width: 0;
+}
+.h-place {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #cdc6ac;
+  text-shadow: 0 2px 4px black;
+}
+.h-sheet {
+  display: contents;
+}
+.h-hero img {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  height: 800px;
+  width: 400px;
+  mask-image: linear-gradient(#000 35%, transparent 49%);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 10px #0c1827b0);
+  z-index: -1;
+}
+.h-hero > div {
+  position: absolute;
+  top: 302px;
+  left: 5%;
+  padding: 10px 16px;
+  background: #101e29e8;
+  border-left: 2px solid #acc1b7;
+  width: 220px;
+}
+.h-hero h2 {
+  font: 25px serif;
+  margin: 0;
+}
+.h-hero p {
+  margin: 1px 0;
+  font-size: 10px;
+  color: #c0c8bd;
+}
+.h-body {
+  position: absolute;
+  left: 24%;
+  top: 80px;
+  width: 210px;
+  padding: 12px 16px;
+  background: #15232cc9;
+  border-top: 1px solid #9aa58d;
+  font-size: 11px;
+}
+.h-body p {
+  margin: 4px 0;
+}
+.h-body .danger {
+  color: #f4b194;
+}
+.h-ranks {
+  position: absolute;
+  top: 217px;
+  left: 24%;
+  width: 200px;
+  font-size: 10px;
+  color: #c7c5ac;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.h-sheet > h3 {
+  position: absolute;
+  top: 394px;
+  left: 36px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 0;
+  color: #b8b69c;
+}
+#h-policy {
+  position: absolute;
+  top: 415px;
+  left: 36px;
+  width: 240px;
+  background: #182b34;
+  color: #d0d6c7;
+  border: 1px solid #5a726e;
+  padding: 8px;
+  font-size: 11px;
+  z-index: 3;
+}
+.h-auto {
+  position: absolute;
+  top: 415px;
+  left: 286px;
+  z-index: 3;
+}
+.h-auto button {
+  font-size: 11px;
+  height: 36px;
+}
+.h-status {
+  position: absolute;
+  top: 393px;
+  left: 440px;
+  width: 45%;
+  font-size: 10px;
+  color: #c0b895;
+}
+.h-allies {
+  position: absolute;
+  top: 260px;
+  left: 24%;
+  width: 220px;
+  font-size: 11px;
+  color: #c0d0bf;
+}
+.h-remote {
+  position: absolute;
+  top: 65px;
+  left: 44%;
+  font-size: 11px;
+  background: #15232cdd;
+  padding: 10px 15px;
+  border-top: 1px solid #c3a16a;
+}
+.h-note {
+  display: none;
+}
+.h-enemy img {
+  position: absolute;
+  right: 0;
+  top: 60px;
+  height: 800px;
+  width: 400px;
+  mask-image: linear-gradient(#000 35%, transparent 49%);
+  object-fit: contain;
+  z-index: -1;
+  filter: drop-shadow(0 10px 10px #071722b0);
+}
+.h-enemy > div {
+  position: absolute;
+  right: 6%;
+  top: 302px;
+  width: 235px;
+  background: #171e28e8;
+  padding: 10px 16px;
+  border-right: 2px solid #b79b7a;
+}
+.h-enemy h2 {
+  font: 25px serif;
+  margin: 0;
+}
+.h-enemy p {
+  font-size: 10px;
+  color: #d0c0a4;
+  margin: 2px 0;
+}
+.h-targets {
+  position: absolute;
+  right: 6%;
+  top: 420px;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  max-width: 35%;
+}
+.h-targets button {
+  font-size: 9px;
+  padding: 3px 7px;
+}
+.h-targets .on {
+  border-color: #d0b17b;
+  background: #6c5335;
+}
+.h-order {
+  position: absolute;
+  top: 245px;
+  left: 45%;
+  width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.h-order span {
+  font-size: 9px;
+  display: block;
+  padding: 4px 9px;
+  background: #314b43cb;
+  color: #ced8ba;
+}
+.h-order .enemy {
+  background: #4a3634ca;
+  color: #e7c8a6;
+}
+.h-text {
+  font: 17px/1.9 serif;
+  min-height: 90px;
+  max-height: 160px;
+  overflow: auto;
+  margin: 430px 0 0;
+  border-top: 1px solid #45535b;
+  padding: 17px 20px 0;
+}
+.h-text p {
+  margin: 0 0 7px;
+}
+.h-notice {
+  font-size: 11px;
+  color: #edb98c;
+  margin: 10px 20px;
+  padding-left: 12px;
+  border-left: 2px solid #ba7b53;
+}
+.h-command-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #9eaeaa;
+  margin: 14px 0 10px;
+}
+.h-command-head button {
+  font-size: 10px;
+  padding: 3px 8px;
+}
+.h-actions {
+  counter-reset: hand;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  align-items: stretch;
+}
+.h-actions button {
+  counter-increment: hand;
+  position: relative;
+  min-height: 140px;
+  text-align: left;
+  padding: 26px 20px 18px;
+  border: 1px solid #667268;
+  border-top: 3px solid #b99a64;
+  background: linear-gradient(145deg, #253b43, #172630);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 8px 18px #08131b80;
+  transition: transform 0.15s;
+}
+.h-actions button:hover:enabled {
+  transform: translateY(-7px);
+  background: linear-gradient(145deg, #3c5351, #233732);
+}
+.h-actions button::before {
+  content: "0" counter(hand);
+  font: 9px monospace;
+  text-transform: uppercase;
+  color: #8f9d8d;
+  position: absolute;
+  top: 8px;
+  left: 20px;
+  letter-spacing: 2px;
+}
+.h-actions b,
+.h-actions strong {
+  font: 23px serif;
+  display: block;
+  margin: 10px 0 16px;
+}
+.h-actions small {
+  display: block;
+  font-size: 11px;
+  color: #a3b3a5;
+  line-height: 1.8;
+}
+.h-actions .preview {
+  display: block;
+  font-size: 10px;
+  color: #d8bd8d;
+  margin-top: 9px;
+}
+.h-feedback {
+  font-size: 10px;
+  color: #879e9c;
+  margin: 17px 0;
+}
+.h-ending {
+  background: #c8d1bd;
+  color: #1c362c;
+  padding: 26px;
+  border: 2px solid #a7a785;
+  margin-top: 22px;
+}
+.h-ending h2 {
+  font: 32px serif;
+  margin: 0;
+}
+.h-record {
+  margin-top: 25px;
+  font-size: 11px;
+  color: #a5b7b2;
+  border-top: 1px solid #45535b;
+  padding-top: 13px;
+}
+.h-record ol {
+  list-style: none;
+  padding: 0;
+  max-height: 260px;
+  overflow: auto;
+}
+.h-record li {
+  padding: 8px 0;
+  border-bottom: 1px solid #45535b;
+  font-size: 12px;
+}
+.h-record small {
+  display: block;
+  color: #82988e;
+  font-size: 10px;
+}
+summary {
+  cursor: pointer;
+}
+body[data-hybrid-scene="spar"] .h-scene-art {
+  background-image:
+    linear-gradient(0deg, #111a23, #111a2320),
+    url("../../../art/bg/sect_night.webp");
+}
+body[data-hybrid-scene="war"] .h-scene-art {
+  background-image:
+    linear-gradient(0deg, #111a23, #111a2300),
+    url("../../../art/bg/battlefield_night.webp");
+}
+body:is([data-hybrid-scene="chase"], [data-hybrid-scene="escape"])
+  .h-scene-art {
+  background-image:
+    linear-gradient(0deg, #111a23, #111a2300),
+    url("../../../art/bg/forest3_night.webp");
+}
+@media (max-width: 760px) {
+  .h-header {
+    padding: 0 12px;
+    height: 56px;
+  }
+  .h-header h1 {
+    font-size: 20px;
+    letter-spacing: 4px;
+  }
+  .h-layout {
+    padding: 0 12px 25px;
+    min-height: 1020px;
+  }
+  .h-scene-art {
+    height: 460px;
+  }
+  .h-hero img {
+    height: 260px;
+    width: 150px;
+    left: 0;
+    top: 120px;
+  }
+  .h-hero > div {
+    left: 6px;
+    top: 340px;
+    width: 145px;
+    padding: 7px;
+  }
+  .h-hero h2,
+  .h-enemy h2 {
+    font-size: 19px;
+  }
+  .h-body {
+    top: 60px;
+    left: 6px;
+    width: 185px;
+    padding: 7px;
+    font-size: 9px;
+  }
+  .h-ranks {
+    left: 6px;
+    top: 174px;
+    font-size: 8px;
+    width: 150px;
+    gap: 4px;
+  }
+  .h-enemy img {
+    height: 280px;
+    width: 160px;
+    right: 0;
+    top: 100px;
+  }
+  .h-enemy > div {
+    right: 6px;
+    top: 340px;
+    width: 155px;
+    padding: 7px;
+  }
+  .h-enemy p {
+    font-size: 9px;
+  }
+  .h-order {
+    left: auto;
+    right: 6px;
+    top: 65px;
+    width: 145px;
+    gap: 3px;
+  }
+  .h-order span {
+    font-size: 8px;
+    padding: 3px 7px;
+  }
+  .h-allies {
+    left: 6px;
+    top: 215px;
+    width: 140px;
+    font-size: 9px;
+  }
+  .h-remote {
+    top: 192px;
+    left: auto;
+    right: 8px;
+    font-size: 9px;
+    padding: 5px;
+    width: 145px;
+  }
+  .h-targets {
+    top: 419px;
+    right: 6px;
+    max-width: 92%;
+    gap: 3px;
+  }
+  .h-sheet > h3 {
+    top: 458px;
+    left: 12px;
+    font-size: 9px;
+  }
+  #h-policy {
+    top: 478px;
+    left: 12px;
+    width: 55%;
+    font-size: 10px;
+  }
+  .h-auto {
+    top: 478px;
+    left: auto;
+    right: 12px;
+    max-width: 39%;
+  }
+  .h-auto button {
+    font-size: 9px;
+    padding: 6px;
+  }
+  .h-status {
+    top: 513px;
+    left: 12px;
+    width: 90%;
+    font-size: 9px;
+  }
+  .h-text {
+    margin-top: 540px;
+    min-height: 110px;
+    padding: 12px 0 0;
+    font-size: 14px;
+  }
+  .h-place {
+    font-size: 9px;
+  }
+  .h-actions {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .h-actions button {
+    min-height: 135px;
+    padding: 19px 12px 12px;
+  }
+  .h-actions b,
+  .h-actions strong {
+    font-size: 18px;
+    margin: 9px 0;
+  }
+  .h-actions small {
+    font-size: 9px;
+  }
+  .h-actions button::before {
+    left: 12px;
+    font-size: 8px;
+  }
+  .h-feedback {
+    font-size: 9px;
+  }
+  .h-command-head {
+    font-size: 10px;
+  }
+  .h-notice {
+    margin-left: 0;
+    font-size: 10px;
+  }
+}
+
+dialog {
+  width: min(760px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid #bba579;
+  border-radius: 7px;
+  background: #fcf8eb;
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #2c2d2288;
+}
+dialog h2 {
+  font: 25px serif;
+  margin: 0 0 15px;
+}
+.h-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+.h-settings label,
+.h-loadout label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #a18b61;
+  font-size: 11px;
+}
+.h-settings input,
+.h-settings select,
+.h-loadout select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #cabb9b;
+  background: #fffdf4;
+}
+.h-loadout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+.h-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 17px;
+}
+.h-buttons button:first-child {
+  background: #4d6a4c;
+  color: #fff;
+}
+dialog p {
+  font-size: 12px;
+  color: #9b865f;
+}
+[hidden] {
+  display: none !important;
+}
+
+dialog {
+  color: #293e43;
+}
+dialog input,
+dialog select {
+  color: #293e43;
+}
+dialog button {
+  background: #243b44;
+  color: #f2ecdc;
+}
+
+@media (max-width: 760px) {
+  .h-hero img,
+  .h-enemy img {
+    mask-image: none;
+  }
+}

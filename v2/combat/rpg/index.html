@@ -1,2 +1,125 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>협객 일행 · 무공과 소지품</title><link rel="stylesheet" href="party.css?v=232cdbd692"></head><body><div class="shell"><header><a href="../">← 여섯 전투</a><h1>협객 일행</h1><button id="r-setup">전투 준비</button></header><main><section class="battlefield"><div class="location"><span id="r-location"></span><span id="r-round"></span></div><div id="r-enemies" class="enemy-row"></div><div id="r-front" class="front" hidden></div><article id="r-sentence" class="sentence" aria-live="polite"></article><p id="r-warn"></p></section><section id="r-party" class="party" aria-label="명령할 일행"></section><div class="input-window"><div class="menu-top"><strong id="r-prompt"></strong><button id="r-back" hidden>← 명령으로</button></div><div id="r-catalog" hidden><label>갈래<select id="r-category"></select></label><input id="r-search" placeholder="초식 이름 찾기" aria-label="초식·물건 검색"></div><div id="r-command" class="command-grid"></div><div id="r-pagination" hidden><button id="r-prev">이전</button><span id="r-page"></span><button id="r-next">다음</button></div><p id="r-feedback"></p></div><section id="r-ending" hidden></section><details><summary>일행의 공방 기록</summary><div id="r-log"></div></details></main></div>
-<dialog id="r-config"><h2>출전 준비</h2><form id="r-config-form"><div class="fields"><label>전투<select name="mission"><option value="spar">비무</option><option value="death">생사결</option><option value="group">협공</option><option value="melee">난전</option><option value="war">세력전 · 양군 1200</option><option value="chase">추격</option><option value="escape">도주</option></select></label><label>역할<select name="role"><option value="hero">무인</option><option value="soldier">병사</option><option value="chief">지휘관</option><option value="planner">군사</option></select></label><label>내 경지<select name="rank" id="r-rank"></select></label><label>단계<select name="step"><option value="0">초입</option><option value="1" selected>완숙</option><option value="2">극</option></select></label><label>상대 경지<select name="rival" id="r-rival"></select></label><label>결단<select name="will"><option value="ordinary">평상</option><option value="safe">신중</option><option value="risk">사생결단</option><option value="mutual">동귀어진</option><option value="flare">회광반조</option></select></label><label>준비<select name="opening"><option value="fair">정면</option><option value="secret">암습</option><option value="poison">독을 바른 병기</option><option value="pass">좁은 지형</option></select></label><label>몸 상태<select name="body"><option value="whole">온전함</option><option value="empty">내공·기력 소진</option><option value="arm">오른팔 부상</option><option value="lost">오른팔 상실</option><option value="leg">다리 부상</option></select></label><label>대결 순서<input name="seed" type="number" min="1" value="1490"></label></div><button type="submit" class="confirm">출전</button><button type="button" id="r-close">돌아가기</button></form><p>비무·생사결은 한 명, 난전·세력전은 일행으로 시작합니다. 각자의 명령을 고르면 한 합을 함께 진행합니다.</p></dialog><script src="party.js?v=912f0d42c9"></script></body></html>
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>협객 일행 · 무공과 소지품</title>
+    <link rel="stylesheet" href="party.css?v=ad8a0da736" />
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a href="../">← 여섯 전투</a>
+        <h1>협객 일행</h1>
+        <button id="r-setup">전투 준비</button>
+      </header>
+      <main>
+        <section class="battlefield">
+          <div class="location">
+            <span id="r-location"></span><span id="r-round"></span>
+          </div>
+          <div id="r-enemies" class="enemy-row"></div>
+          <div id="r-front" class="front" hidden></div>
+          <article
+            id="r-sentence"
+            class="sentence"
+            aria-live="polite"
+          ></article>
+          <p id="r-warn"></p>
+        </section>
+        <section id="r-party" class="party" aria-label="명령할 일행"></section>
+        <div class="input-window">
+          <div class="menu-top">
+            <strong id="r-prompt"></strong
+            ><button id="r-back" hidden>← 명령으로</button>
+          </div>
+          <div id="r-catalog" hidden>
+            <label>갈래<select id="r-category"></select></label
+            ><input
+              id="r-search"
+              placeholder="초식 이름 찾기"
+              aria-label="초식·물건 검색"
+            />
+          </div>
+          <div id="r-command" class="command-grid"></div>
+          <div id="r-pagination" hidden>
+            <button id="r-prev">이전</button><span id="r-page"></span
+            ><button id="r-next">다음</button>
+          </div>
+          <p id="r-feedback"></p>
+        </div>
+        <section id="r-ending" hidden></section>
+        <details>
+          <summary>일행의 공방 기록</summary>
+          <div id="r-log"></div>
+        </details>
+      </main>
+    </div>
+    <dialog id="r-config">
+      <h2>출전 준비</h2>
+      <form id="r-config-form">
+        <div class="fields">
+          <label
+            >전투<select name="mission">
+              <option value="spar">비무</option>
+              <option value="death">생사결</option>
+              <option value="group">협공</option>
+              <option value="melee">난전</option>
+              <option value="war">세력전 · 양군 1200</option>
+              <option value="chase">추격</option>
+              <option value="escape">도주</option>
+            </select></label
+          ><label
+            >역할<select name="role">
+              <option value="hero">무인</option>
+              <option value="soldier">병사</option>
+              <option value="chief">지휘관</option>
+              <option value="planner">군사</option>
+            </select></label
+          ><label>내 경지<select name="rank" id="r-rank"></select></label
+          ><label
+            >단계<select name="step">
+              <option value="0">초입</option>
+              <option value="1" selected>완숙</option>
+              <option value="2">극</option>
+            </select></label
+          ><label>상대 경지<select name="rival" id="r-rival"></select></label
+          ><label
+            >결단<select name="will">
+              <option value="ordinary">평상</option>
+              <option value="safe">신중</option>
+              <option value="risk">사생결단</option>
+              <option value="mutual">동귀어진</option>
+              <option value="flare">회광반조</option>
+            </select></label
+          ><label
+            >준비<select name="opening">
+              <option value="fair">정면</option>
+              <option value="secret">암습</option>
+              <option value="poison">독을 바른 병기</option>
+              <option value="pass">좁은 지형</option>
+            </select></label
+          ><label
+            >몸 상태<select name="body">
+              <option value="whole">온전함</option>
+              <option value="empty">내공·기력 소진</option>
+              <option value="arm">오른팔 부상</option>
+              <option value="lost">오른팔 상실</option>
+              <option value="leg">다리 부상</option>
+            </select></label
+          ><label
+            >대결 순서<input name="seed" type="number" min="1" value="1490"
+          /></label>
+        </div>
+        <button type="submit" class="confirm">출전</button
+        ><button type="button" id="r-close">돌아가기</button>
+      </form>
+      <p>
+        비무·생사결은 한 명, 난전·세력전은 일행으로 시작합니다. 각자의 명령을
+        고르면 한 합을 함께 진행합니다.
+      </p>
+    </dialog>
+    <script src="party.js?v=32853e9133"></script>
+  </body>
+</html>
