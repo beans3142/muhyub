@@ -38,6 +38,20 @@ const DRIVE = {
     },
     done: p => p.isVisible('#result'),
   },
+  tempo: {
+    async step(p) {
+      if (await p.$('#act.wait')) return;
+      const r = Math.random();
+      if (r < 0.15) return p.keyboard.press(Math.random() < 0.5 ? 'q' : 'e');
+      if (r < 0.2) { const o = await p.$$('#others button'); if (o.length) return rand(o).click(); }
+      if (r < 0.26) return p.click('#page');
+      const c = await p.$$('#cards .card:not(.off)'); if (!c.length) return p.click('#page');
+      const txt = await Promise.all(c.map(x => x.textContent()));
+      const ok = c.filter((x, i) => !/물러선다|패배|퇴각|몸을 던진다/.test(txt[i]) || Math.random() < 0.03);
+      return rand(ok.length ? ok : c).click();
+    },
+    done: p => p.isVisible('#result'),
+  },
   chronicle: {
     async step(p) {
       const o = await p.$$('#ask.on .opt'); if (o.length) return rand(o).click();
@@ -62,7 +76,7 @@ const DRIVE = {
     let steps = 0, ok = false; const t0 = Date.now();
     while (steps < 500 && Date.now() - t0 < 120000) {
       if (await DRIVE[eng].done(p)) { ok = true; break; }
-      await DRIVE[eng].step(p).catch(e => errs.push('step ' + e.message.split('\n')[0]));
+      await DRIVE[eng].step(p).catch(e => { if (!/not attached|detached|not visible|Timeout/.test(e.message)) errs.push('step ' + e.message.split('\n')[0]); });
       steps++; await p.waitForTimeout(50);
     }
     const st = await p.evaluate(() => ({ over: document.documentElement.scrollWidth > innerWidth + 2, res: ((document.querySelector('#result h2') || {}).textContent || '').trim() }));

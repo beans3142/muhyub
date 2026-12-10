@@ -135,13 +135,14 @@ const hurtWord = (v, d, crit) => crit ? '치명' : v >= d.hpMax * 0.26 ? '깊이
 // 기혈은 게이지가 아니라 말과 가는 선 하나. 위태로울 때만 붉어진다
 const STATE = f => { const x = f.hp / f.hpMax; return f.hp <= 0 ? '쓰러졌다' : x > 0.85 ? '멀쩡하다' : x > 0.6 ? '다쳤다' : x > 0.3 ? '비틀거린다' : '위태롭다'; };
 function line(f) { const x = clamp(f.hp / f.hpMax, 0, 1); return `<i class="ln${x <= 0.3 ? ' low' : ''}"><b style="width:${(x * 100).toFixed(1)}%"></b></i>`; }
-const dots = f => `<span class="dots">${Array.from({ length: 10 }, (_, i) => `<b class="${i < Math.floor(f.qi + 1e-9) ? 'on' : ''}"></b>`).join('')}</span>`;
+const QIW = q => q >= 8.5 ? '가득' : q >= 6 ? '넉넉' : q >= 3.5 ? '절반' : q >= 1 ? '부족' : '고갈';
+const COSTW = c => c <= 0 ? '' : c < 0.5 ? '적음' : c < 0.9 ? '보통' : c < 2 ? '큼' : '매우 큼';
 const ICON = { bleed: ['血', '출혈'], poison: ['毒', '중독'], stun: ['點', '혈도가 막힘'], eva: ['影', '몸이 가벼움'], guard: ['守', '막는 중'], atk: ['氣', '기를 끌어올림'], awe: ['威', '기세에 눌림'], burst: ['命', '회광반조'], read: ['眼', '간파'], tired: ['疲', '탈진'], prep: ['策', '계책 준비'] };
 const icons = f => Object.keys(f.st).filter(k => f.st[k] && ICON[k]).concat(f.sta < 20 ? ['tired'] : []).concat(Object.keys(f.read || {}).length ? ['read'] : []).map(k => `<em title="${ICON[k][1]}">${ICON[k][0]}</em>`).join('');
 const woundLine = f => Object.entries(f.wound || {}).filter(([, v]) => v).map(([p, v]) => `<span class="w${v}">${p}${v >= 3 ? ' 잃음' : v >= 2 ? ' 중상' : ''}</span>`).join('');
 function drawParty() {
   $('#party').innerHTML = G.party.map((f, i) => `<div class="pm${alive(f) ? '' : ' ko'}${G.mode !== 'busy' && i === G.cmdIdx && G.mode !== 'party' ? ' cur' : ''}" data-u="${f.uid}">
-    <img src="${f.img}" alt=""><div class="pi"><div class="nm"><b>${f.name}</b><small>${f.unit ? `${word(f.hp)} 명` : `${K.REALMS[f.r]} ${K.STAGES[f.s]}`}</small></div><div class="hpw"><span class="${f.hp <= f.hpMax * 0.3 ? 'low' : ''}">${STATE(f)}</span>${line(f)}</div>${f.unit ? '<div></div>' : `<div class="qi">${dots(f)}<span>내공 ${Math.floor(f.qi + 1e-9)}할</span></div>`}<div class="ic">${icons(f)}${woundLine(f)}</div></div></div>`).join('');
+    <img src="${f.img}" alt=""><div class="pi"><div class="nm"><b>${f.name}</b><small>${f.unit ? `${word(f.hp)} 명` : `${K.REALMS[f.r]} ${K.STAGES[f.s]}`}</small></div><div class="hpw"><span class="${f.hp <= f.hpMax * 0.3 ? 'low' : ''}">${STATE(f)}</span>${line(f)}</div>${f.unit ? '<div></div>' : `<div class="qi"><span>내공</span><b class="q${QIW(f.qi) === '부족' || QIW(f.qi) === '고갈' ? ' low' : ''}">${QIW(f.qi)}</b></div>`}<div class="ic">${icons(f)}${woundLine(f)}</div></div></div>`).join('');
 }
 function drawFoes() {
   const box = $('#foes'); const vis = G.foes.filter(alive).slice(0, 6);
@@ -225,13 +226,14 @@ function openSkills(f) {
   let tab = G.lastTab && tabs.includes(G.lastTab) ? G.lastTab : tabs[0], i = 0;
   const W = $('#skill'); W.hidden = false;
   const list = () => f.arts.filter(a => a.tab === tab).flatMap(a => a.forms);
+  const descOf = x => { if (!x) return ''; if (!x.open) return '아직 닿지 못한 초식이다. 경지가 오르거나 싸움 속에서 깨달아야 열린다.'; return `${x.desc || ''}${x.area ? ' 여럿을 함께 친다.' : ''}${x.q && f.r >= 5 ? ' 강기가 실린다.' : x.q && f.r === 4 ? ' 검기가 실린다.' : ''}${x.tab === '병기' && f.wound.오른팔 >= 3 ? ' — 오른팔을 잃어 쓸 수 없다.' : ''}`; };
   const render = () => {
     const L = list();
-    W.innerHTML = `<div class="tabs">${tabs.map(t => `<button class="${t === tab ? 'on' : ''}" data-t="${t}">${t}</button>`).join('')}<span class="who">${f.name} · 내공 ${Math.floor(f.qi + 1e-9)}할</span></div>
-    <div class="list">${L.map((x, j) => `${j === 0 || L[j - 1].art !== x.art ? `<div class="ah">${x.art}</div>` : ''}<button class="sk${j === i ? ' on' : ''}${usable(f, x) ? '' : ' off'}${f.learned.includes(x.n) ? ' new' : ''}" data-j="${j}"><span class="g g${x.t}">${{ 공: '攻', 변: '變', 수: '守', 살: '殺' }[x.t] || '氣'}</span><b>${x.open ? x.n : '· · ·'}</b><small>${x.open ? (x.cost ? (x.cost >= 1 ? `${Math.round(x.cost)}할` : `${Math.round(x.cost * 10)}푼`) : '') : '아직'}</small></button>`).join('')}</div>
-    <div class="desc">${(() => { const x = L[i]; if (!x) return ''; if (!x.open) return '아직 닿지 못한 초식이다. 경지가 오르거나 싸움 속에서 깨달아야 열린다.'; return `${x.desc || ''}${x.area ? ' 여럿을 함께 친다.' : ''}${x.q && f.r >= 5 ? ' 강기가 실린다.' : x.q && f.r === 4 ? ' 검기가 실린다.' : ''}${x.tab === '병기' && f.wound.오른팔 >= 3 ? ' — 오른팔을 잃어 쓸 수 없다.' : ''}`; })()}</div>`;
+    W.innerHTML = `<div class="tabs">${tabs.map(t => `<button class="${t === tab ? 'on' : ''}" data-t="${t}">${t}</button>`).join('')}<span class="who">${f.name} · 내공 ${QIW(f.qi)}</span></div>
+    <div class="list">${L.map((x, j) => `${j === 0 || L[j - 1].art !== x.art ? `<div class="ah">${x.art}</div>` : ''}<button class="sk${j === i ? ' on' : ''}${usable(f, x) ? '' : ' off'}${(f.learned || []).includes(x.n) ? ' new' : ''}" data-j="${j}"><span class="g g${x.t}">${{ 공: '攻', 변: '變', 수: '守', 살: '殺' }[x.t] || '氣'}</span><b>${x.open ? x.n : '· · ·'}</b><small>${x.open ? COSTW(x.cost || 0) : '아직'}</small></button>`).join('')}</div>
+    <div class="desc">${descOf(L[i])}</div>`;
     W.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; i = 0; render(); });
-    W.querySelectorAll('.sk').forEach(b => { b.onclick = () => { i = +b.dataset.j; choose(); }; b.onmouseenter = () => { i = +b.dataset.j; render(); }; });
+    W.querySelectorAll('.sk').forEach(b => { b.onclick = () => { i = +b.dataset.j; choose(); }; b.onmouseenter = () => { i = +b.dataset.j; W.querySelectorAll('.sk').forEach(e => e.classList.toggle('on', e === b)); W.querySelector('.desc').innerHTML = descOf(list()[i]); }; });
   };
   const choose = () => { const x = list()[i]; if (!x || !usable(f, x)) return; G.lastTab = tab; close(); if (x.self || x.mv || x.heal || x.buff) { G.acts.push({ f, kind: 'form', x, t: f }); return nextActor(); } pickFoe(t => { G.acts.push({ f, kind: 'form', x, t }); nextActor(); }, x.area ? (x.area >= 3 ? 'all' : 'row') : null); };
   const close = () => { W.hidden = true; G.skillKeys = null; };
@@ -305,7 +307,7 @@ async function act(a) {
   if (a.kind === 'order') return order(a);
   // 초식
   const x = a.x;
-  if (x.heal === 'qi') { f.qi = Math.min(10, f.qi + 1); f.sta = Math.min(100, f.sta + 15); msg(`${eun(f.name)} ${q(f.heart)}으로 기를 한 바퀴 돌렸다. 단전이 조금 차오른다.`); pop(f, '내공 한 할', 'heal'); return wait(500); }
+  if (x.heal === 'qi') { f.qi = Math.min(10, f.qi + 1); f.sta = Math.min(100, f.sta + 15); msg(`${eun(f.name)} ${q(f.heart)}으로 기를 한 바퀴 돌렸다. 단전이 조금 차오른다.`); pop(f, '단전이 차오름', 'heal'); return wait(500); }
   if (x.buff) { f.qi -= x.cost; f.st.atk = 3; msg(`${eun(f.name)} ${q(f.heart)}의 기운을 끌어올렸다. 병기 끝이 묵직해진다.`); pop(f, '기세', 'grow'); return wait(500); }
   if (x.mv || x.self) { f.qi = Math.max(0, f.qi - (x.cost || 0)); f.st.eva = 3; f.spd *= 1.08; msg(`${f.name}의 ${q(x.n)} — ${(x.desc || '').split('. ')[1] || '몸이 가벼워졌다'}.`); pop(f, '몸이 가벼움', 'grow'); return wait(500); }
   let t = a.t;
@@ -344,7 +346,7 @@ async function act(a) {
 async function useItem(a) {
   const f = a.f, n = a.n, it = K.ITEMS[n]; if (!G.items[n]) return; G.items[n]--;
   if (it.fx === 'stanch') { f.st.bleed = 0; f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * 0.25)); msg(`${eun(f.name)} ${eul(n)} 발랐다. 피가 멎는다.`); pop(f, '피가 멎음', 'heal'); }
-  if (it.fx === 'qi') { f.qi = Math.min(10, f.qi + 2); msg(`${eun(f.name)} ${eul(n)} 삼켰다. 단전에 온기가 돈다.`); pop(f, '내공 두 할', 'heal'); }
+  if (it.fx === 'qi') { f.qi = Math.min(10, f.qi + 2); msg(`${eun(f.name)} ${eul(n)} 삼켰다. 단전에 온기가 돈다.`); pop(f, '내공 회복', 'heal'); }
   if (it.fx === 'cure') { f.st.poison = 0; msg(`${eun(f.name)} ${eul(n)} 삼켰다. 독기가 빠진다.`); pop(f, '해독', 'heal'); }
   if (it.fx === 'bomb') { const vis = G.foes.filter(alive).slice(0, 6); msg(`${ga(f.name)} ${eul(n)} 던졌다! 굉음과 함께 불꽃이 터졌다.`); for (const d of vis) { const v = d.mob || d.unit ? Math.round(d.hpMax * (d.unit ? 0.12 : 0.8)) : Math.round(d.hpMax * 0.15 / Math.sqrt(d.pw / 2)); d.hp = Math.max(0, d.hp - v); pop(d, d.hp <= 0 ? '쓰러짐' : '불길', 'crit'); } }
   if (it.fx === 'smoke') { G.smoke = 2; if (G.goal) G.dist = Math.min(G.goal, G.dist + 2); for (const p of G.party) p.st.eva = 2; msg(`연기가 터졌다. 뿌연 연기 속으로 일행의 모습이 사라진다.`); }
@@ -477,7 +479,7 @@ function end(won, how) {
   window.KH_RESULT = { won, how: how || (won ? '승리' : '패배'), wounds: parts, qiLeft: h.qi, growth: grow, seasons, role: C.role, scene: SC.n, rounds: G.round, items: { ...G.items } };
   const used = Object.entries(K.ITEMS).filter(([n, it]) => G.items[n] < it.n).map(([n, it]) => `${n} ${word(it.n - G.items[n])}`);
   const title = how === '도주 성공' ? '서찰을 지켜 냈다' : how === '도주' ? '빠져나왔다' : how === '패배 인정' ? '비무에서 졌다' : won ? (C.s === 'spar' ? '비무에서 이겼다' : '싸움에서 이겼다') : '일행이 쓰러졌다';
-  const rows = [['싸운 합', word(G.round)], ['몸', parts.length ? parts.join(', ') : '큰 상처 없음'], ['내공', `${Math.floor(h.qi)}할 남음`], ['얻은 것', grow.length ? grow.join(', ') : '—'], ['쓴 소지품', used.length ? used.join(', ') : '—'], ['다음 계절', seasons ? `${word(seasons)} 계절을 앓는다${h.wound && h.wound.오른팔 >= 3 ? '. 잃은 팔은 돌아오지 않는다' : ''}` : '곧 다시 움직인다']];
+  const rows = [['싸운 합', word(G.round)], ['몸', parts.length ? parts.join(', ') : '큰 상처 없음'], ['내공', QIW(h.qi)], ['얻은 것', grow.length ? grow.join(', ') : '—'], ['쓴 소지품', used.length ? used.join(', ') : '—'], ['다음 계절', seasons ? `${word(seasons)} 계절을 앓는다${h.wound && h.wound.오른팔 >= 3 ? '. 잃은 팔은 돌아오지 않는다' : ''}` : '곧 다시 움직인다']];
   if (h.unit) rows.splice(1, 3);
   const R = $('#result'); R.hidden = false;
   R.innerHTML = `<div class="win rwin"><h2 class="${won ? '' : 'red'}">${title}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><div class="rb"><a href="${location.pathname}${location.search}">다시 싸운다</a><a href="../">여섯 전투로</a></div></div>`;

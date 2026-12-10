@@ -16,7 +16,6 @@ if (cfg.seed) H.seed(cfg.seed);
 const SC = K.SCENES[cfg.s];
 const NUMW = ['', '첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째', '열한째', '열두째'];
 const roundWord = n => (NUMW[n] || `${n}번째`) + ' 합';
-const pun = x => { const h = Math.floor(x + 1e-9), p = Math.round((x - h) * 10); return h && p ? `${h}할 ${p}푼` : h ? `${h}할` : `${p}푼`; };
 
 // ---------- 판 짜기 ----------
 const S = { round: 0, allies: [], foes: [], waitA: [], waitF: [], war: null, dist: SC.distance || 0, goal: SC.goal || 0, items: {}, busy: false, over: false, kills: 0, hero: null, ploy: null, cooldown: {}, log: [] };
@@ -57,16 +56,19 @@ function place(f, side) {
 }
 
 // ---------- 그리기 ----------
+// 이름은 글자로만 얹는다. 상태는 칩이 아니라 말 한 줄
+const stWord = (k, v) => `${H.ST_NAME[k]}${v > 0 ? (v > 1 ? '이 크게 올랐다' : '이 올랐다') : (v < -1 ? '이 크게 꺾였다' : '이 꺾였다')}`.replace(/([가-힣])이 /, (m, c) => (c.charCodeAt(0) - 0xac00) % 28 ? m : c + '가 ');
 const plateHTML = f => {
-  const st = Object.entries(f.st).filter(([, v]) => v).map(([k, v]) => `<i class="chip ${v > 0 ? 'up' : 'dn'}">${H.ST_NAME[k]} ${(v > 0 ? '▲' : '▼').repeat(Math.min(3, Math.abs(v)))}</i>`).join('');
-  const ss = [['bleed', '출혈'], ['poison', '중독'], ['stun', '마비'], ['slow', '둔화'], ['awe', '위압'], ['internal', '내상'], ['tired', '탈진'], ['confuse', '혼란'], ['burst', '회광반조']].filter(([k]) => f.status[k] || (k === 'burst' && f.burst)).map(([, n]) => `<i class="chip bad">${n}</i>`).join('');
-  const wd = Object.entries(f.wounds).filter(([, v]) => v).map(([p, v]) => `<i class="chip wound">${p} ${H.SEV[v]}</i>`).join('');
-  const fr = H.frac(f), cls = fr > 0.5 ? 'g' : fr > 0.2 ? 'y' : 'r';
-  const sub = f.mob || f.unit ? `${K.REALMS[f.realm]} · ${H.count(f.n)}` : `${H.realmName(f)}${H.qiName(f) ? ` · ${H.qiName(f)}` : ''}`;
-  return `<div class="nm"><b>${esc(f.name)}</b>${f.ep ? `<em>${esc(f.ep)}</em>` : ''}<span>${sub}</span></div>
-  <div class="hp"><i class="${cls}" style="width:${(fr * 100).toFixed(1)}%"></i></div>
-  <div class="meta">${f.mob || f.unit ? '' : `<span class="qi">내공 ${pun(f.qi)}</span>`}<span class="word">${H.hpWord(f)}</span></div>
-  <div class="chips">${st}${ss}${wd}</div>`;
+  const up = Object.entries(f.st).filter(([, v]) => v).map(([k, v]) => `<span class="${v > 0 ? 'up' : 'dn'}">${stWord(k, v)}</span>`);
+  const bad = [['bleed', '출혈'], ['poison', '중독'], ['stun', '마비'], ['slow', '둔화'], ['awe', '위압'], ['internal', '내상'], ['tired', '탈진'], ['confuse', '혼란'], ['burst', '회광반조']].filter(([k]) => f.status[k] || (k === 'burst' && f.burst)).map(([, n]) => `<span class="dn">${n}</span>`);
+  const wd = Object.entries(f.wounds).filter(([, v]) => v).map(([p, v]) => `<span class="dn">${p} ${H.SEV[v]}</span>`);
+  const tags = [...wd, ...bad, ...up];
+  const fr = H.frac(f);
+  const sub = f.mob || f.unit ? `${K.REALMS[f.realm]}` : `${H.realmName(f)}${H.qiName(f) ? ` · ${H.qiName(f)}` : ''}`;
+  return `${f.ep ? `<em class="ep">${esc(f.ep)}</em>` : ''}<b class="nm">${esc(f.name)}</b><span class="sub">${sub}</span>
+  <i class="ln${fr <= 0.3 ? ' low' : ''}"><i style="width:${(fr * 100).toFixed(1)}%"></i></i>
+  <span class="word${fr <= 0.3 ? ' low' : ''}">${H.hpWord(f)}${f.mob || f.unit ? '' : `<small>내공 ${H.qiWord(f.qi)}</small>`}</span>
+  ${tags.length ? `<span class="tags">${tags.slice(0, 3).join('')}${tags.length > 3 ? `<span>외 ${H.count(tags.length - 3)}</span>` : ''}</span>` : ''}`;
 };
 function spriteHTML(f) {
   if (f.mob || f.unit) { const im = (f.imgs || [f.img, f.img, f.img]).slice(0, 3); while (im.length < 3) im.push(im[0]); return `<div class="crowd">${im.map((s, i) => `<img src="${ROOT + s}" alt="" class="c${i}">`).join('')}</div><em class="count">${H.count(f.n)}</em>`; }
@@ -121,7 +123,7 @@ async function play(evs, actor, pick) {
     if (e.k === 'my') { if (e.good) { flash('good'); if (tgt || who) stamp(tgt || who, K.MY_GLYPH[pick.f.my], 'myst m' + MYK[pick.f.my]); } await say(e.t, 850); continue; }
     if (e.k === 'hit') { if (tgt) { shake(tgt, e.frac > 0.25 || e.killed > 1); slash(tgt, pick && pick.f.my); } render(); await say(e.t, 1000); continue; }
     if (e.k === 'miss') { if (tgt) stamp(tgt, '빗나감', 'miss'); await say(e.t, 800); continue; }
-    if (e.k === 'stat') { if (who) stamp(who, `${H.ST_NAME[e.stat]} ${(e.d > 0 ? '▲' : '▼').repeat(Math.min(3, Math.abs(e.d)))}`, e.d > 0 ? 'up' : 'dn'); render(); await say(e.t, 750); continue; }
+    if (e.k === 'stat') { if (who) stamp(who, stWord(e.stat, e.d), e.d > 0 ? 'up' : 'dn'); render(); await say(e.t, 750); continue; }
     if (e.k === 'wound') { if (who) { shake(who, 1); if (e.sev >= 3) flash('cut'); } render(); await say(`<b class="wd">${e.t}</b>`, e.sev >= 3 ? 1500 : 1000); continue; }
     if (e.k === 'grow') { if (who) stamp(who, e.big ? '깨달음' : '간파', 'grow'); flash('wake'); render(); await say(`<b class="gw">${e.t}</b>`, e.big ? 1600 : 1100); continue; }
     if (e.k === 'burst') { flash('burst'); render(); await say(`<b class="bs">${e.t}</b>`, 1500); continue; }
@@ -189,14 +191,14 @@ function formSub(x) {
   if (f.area) bits.push('여럿을 휩쓴다');
   if (f.q && S.ctrl.realm >= 4) bits.push(S.ctrl.realm >= 5 ? '강기' : '검기');
   if (f.word) bits.push(f.word);
-  if (f.self) bits.push(Object.entries(f.self).filter(([, v]) => v).map(([k, v]) => `${H.ST_NAME[k]} ${'▲'.repeat(v)}`).join(' '));
+  if (f.self) bits.push(Object.entries(f.self).filter(([, v]) => v).map(([k, v]) => stWord(k, v)).join(', '));
   return bits.join(' · ');
 }
 function movForms() {
   const c = S.ctrl, out = [];
   const mv = H.forms(c).filter(x => x.art.role === '경신').sort((a, b) => b.f.i - a.f.i).slice(0, 3);
   for (const x of mv) out.push({ x, title: x.f.n, art: x.art.n, how: howOf(x), sub: formSub(x) + (S.goal ? ' · 거리를 벌린다' : ''), my: x.f.my });
-  if (c.heart) out.push({ special: 'heart', title: `${c.heart.a.n} 운용`, sub: '내력을 끌어올린다. 힘 ▲ 방비 ▲. 내공 5푼', my: '유', cost: 0.5, ok: c.qi >= 0.5 && !(S.cooldown.heart > S.round) });
+  if (c.heart) out.push({ special: 'heart', title: `${c.heart.a.n} 운용`, sub: '내력을 끌어올린다. 힘과 방비가 오른다. 내공 소모 보통', my: '유', cost: 0.5, ok: c.qi >= 0.5 && !(S.cooldown.heart > S.round) });
   out.push({ x: { f: H.BREATH, art: null, tier: 0, ok: true }, title: '숨 고르기', sub: H.BREATH.desc, my: '유' });
   if (SC.lethal && !c.spent && !c.burst) out.push({ special: 'burst', title: '목숨을 건다', sub: '회광반조. 세 합 동안 경지를 넘어선 힘. 끝나면 무너지고, 두 계절을 앓는다.', my: '강', ok: c.hp < c.hpMax * 0.4, lock: '아직 그럴 때가 아니다' });
   return out;
@@ -217,7 +219,7 @@ function openDeck(btn, cards, label) {
     const ok = c.special ? c.ok !== false : c.x.ok !== false;
     const cost = c.x && c.x.f ? H.costOf(S.ctrl, c.x.f) : c.cost || 0;
     const card = el('button', `card ${c.my ? 'm' + MYK[c.my] : 'item'}${ok ? '' : ' no'}`);
-    card.innerHTML = `${c.img ? `<img class="itm" src="${ROOT + c.img}" alt="">` : c.my ? `<span class="seal">${K.MY_GLYPH[c.my]}</span>` : ''}<span class="tt">${c.title}${c.art ? `<i>${c.art}</i>` : ''}</span>${c.how ? `<span class="how">${c.how}.</span>` : ''}<span class="sb">${c.sub || ''}</span><span class="ft">${!ok ? `<em>${c.x && c.x.note || c.lock || '쓸 수 없다'}</em>` : cost ? `내공 ${pun(cost)}` : c.ready ? '<em class="rd">준비 중</em>' : ''}</span>`;
+    card.innerHTML = `${c.img ? `<img class="itm" src="${ROOT + c.img}" alt="">` : c.my ? `<span class="seal">${K.MY_GLYPH[c.my]}</span>` : ''}<span class="tt">${c.title}${c.art ? `<i>${c.art}</i>` : ''}</span>${c.how ? `<span class="how">${c.how}.</span>` : ''}<span class="sb">${c.sub || ''}</span><span class="ft">${!ok ? `<em>${c.x && c.x.note || c.lock || '쓸 수 없다'}</em>` : cost ? `내공 소모 ${H.costWord(cost)}` : c.ready ? '<em class="rd">준비 중</em>' : ''}</span>`;
     // 조각이 버튼 자리에서 날아온다
     const tr = card.style; tr.setProperty('--fx', `${r.left - dr.left + r.width / 2}px`); tr.setProperty('--fy', `${r.top - dr.top + lift + r.height / 2 - 40}px`); tr.setProperty('--d', `${i * 45}ms`);
     card.disabled = !ok;
@@ -388,7 +390,7 @@ function finish(won, how) {
   lines.push(`<li><b>싸운 합</b>${H.count(S.round)}</li>`);
   if (cfg.role === '무인' || cfg.role === '병사') {
     lines.push(`<li><b>몸</b>${r.wounds.length ? r.wounds.join(', ') : '큰 상처 없음'}</li>`);
-    lines.push(`<li><b>내공</b>${pun(h.qi)} 남음${r.qiLoss ? ` · ${r.qiLoss}` : ''}</li>`);
+    lines.push(`<li><b>내공</b>${H.qiWord(h.qi)}${r.qiLoss ? ` · ${r.qiLoss}` : ''}</li>`);
     if (r.growth.length) lines.push(`<li><b>얻은 것</b>${r.growth.join(', ')}</li>`);
   }
   if (S.war) lines.push(`<li><b>전장</b>${S.war.ally.name} ${H.warWord(S.war)} · 명숙의 결투 ${S.war.duel.done ? (S.war.duel.done === 'ally' ? '맹상이 이겼다' : '우천악이 이겼다') : '끝나지 않았다'}</li>`);

@@ -183,7 +183,7 @@ const SOLDIER = [
 ];
 const ITEMS = {
   금창약: { img: 'art/items/pill_1.webp', line: '상처에 바르면 피가 멎는다.', n: 3, fx: 'stanch' },
-  소환단: { img: 'art/items/pill_2.webp', line: '내공을 두어 할 되찾는다.', n: 2, fx: 'qi' },
+  소환단: { img: 'art/items/pill_2.webp', line: '단전에 기운이 얼마간 돌아온다.', n: 2, fx: 'qi' },
   해독단: { img: 'art/items/bidu.webp', line: '몸에 스민 독을 푼다.', n: 1, fx: 'cure' },
   진천뢰: { img: 'art/items/zhentianlei.webp', line: '터지면 둘레의 무리가 쓰러진다.', n: 1, fx: 'bomb' },
   연막탄: { img: 'art/items/kongqing.webp', line: '연기로 눈을 가려 물러설 틈을 만든다.', n: 1, fx: 'smoke' },

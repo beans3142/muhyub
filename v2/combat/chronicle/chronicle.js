@@ -275,12 +275,14 @@ function bodySVG(f) {
   const w = f.wounds;
   return `<svg viewBox="0 0 60 120" class="body" aria-label="몸 상태"><circle cx="30" cy="13" r="10" fill="${c(w.머리)}"/><rect x="18" y="26" width="24" height="40" rx="7" fill="${c(w.몸통)}"/><rect x="5" y="28" width="10" height="38" rx="5" fill="${c(w.오른팔)}" ${w.오른팔 >= 3 ? 'opacity=".25" stroke="#5a1d14" stroke-dasharray="3 2"' : ''}/><rect x="45" y="28" width="10" height="38" rx="5" fill="${c(w.왼팔)}" ${w.왼팔 >= 3 ? 'opacity=".25" stroke="#5a1d14" stroke-dasharray="3 2"' : ''}/><rect x="19" y="68" width="10" height="46" rx="5" fill="${c(w.다리)}"/><rect x="31" y="68" width="10" height="46" rx="5" fill="${c(w.다리)}"/></svg>`;
 }
+const qiWord = q => q >= 8.5 ? '단전이 가득하다' : q >= 6 ? '넉넉하다' : q >= 3.5 ? '절반쯤 남았다' : q >= 1 ? '바닥이 보인다' : '말랐다';
+const costWord = c => c < 0.5 ? '가볍다' : c < 0.9 ? '보통이다' : c < 2 ? '크게 든다' : '모두 쏟는다';
 const breathWord = b => b > 75 ? '숨이 고르다' : b > 50 ? '숨이 조금 가쁘다' : b > 25 ? '숨이 턱에 찬다' : '탈진 직전';
 function drawMe() {
   const h = G.hero;
   const wl = Object.entries(h.wounds).filter(([, v]) => v).map(([p, v]) => `<li class="s${v}">${p} ${SEVN[v]}</li>`).join('') || '<li class="s0">다친 데 없음</li>';
   $('#me').innerHTML = `<div class="face"><img src="${h.img}" alt=""></div><div class="who"><b>${h.name}</b><span>${h.title}${C.role !== '무인' ? ` · ${C.role}` : ''}</span><em>${K.REALMS[h.r]} ${K.STAGES[h.s]}</em></div>
-  <div class="vit">${bodySVG(h)}<div><ul class="wl">${wl}</ul><div class="qi"><span>내공</span><i>${Array.from({ length: 10 }, (_, i) => `<b class="${i < Math.floor(h.qi + 1e-9) ? 'on' : i < h.qi ? 'half' : ''}"></b>`).join('')}</i><small>${Math.floor(h.qi + 1e-9)}할</small></div><div class="br">${breathWord(h.breath)}${h.burst ? ' · <b>회광반조</b>' : ''}</div>${h.grow.length ? `<div class="gr">${h.grow.slice(-3).join(' · ')}</div>` : ''}</div></div>`;
+  <div class="vit">${bodySVG(h)}<div><ul class="wl">${wl}</ul><div class="qi"><span>내공</span><b>${qiWord(h.qi)}</b></div><div class="br">${breathWord(h.breath)}${h.burst ? ' · <b>회광반조</b>' : ''}</div>${h.grow.length ? `<div class="gr">${h.grow.slice(-3).join(' · ')}</div>` : ''}</div></div>`;
 }
 function drawPolicy() {
   const box = $('#policy'); box.innerHTML = '';
@@ -338,7 +340,7 @@ function offerManual() {
   const can = h.forms.filter(f => !f.mv && f.cost <= h.qi + 1e-9);
   const by = t => can.filter(f => f.t === t).sort((a, b) => b.i - a.i)[0];
   const opts = [];
-  for (const t of ['공', '변', '수', '살']) { const f = by(t); if (f) { const hint = fit(f, h, foe, h.lastSeenT || '공', G.s); opts.push({ t: `${qro(f.n)} ${({ 공: '파고든다', 변: '속인다', 수: '받아 흘린다', 살: '끝을 본다' })[t]}`, sub: `${KIND[t]} · ${f.word || (f.desc || '').split('. ')[1] || ''}${f.cost >= 1 ? ` · 내공 ${Math.round(f.cost)}할` : ''}${hint.why.includes('seen') ? ' · 이미 보여 준 수' : ''}`, hot: t === '살' && (foe.breath < 35 || G.s >= 40), go: () => step({ form: f }) }); } }
+  for (const t of ['공', '변', '수', '살']) { const f = by(t); if (f) { const hint = fit(f, h, foe, h.lastSeenT || '공', G.s); opts.push({ t: `${qro(f.n)} ${({ 공: '파고든다', 변: '속인다', 수: '받아 흘린다', 살: '끝을 본다' })[t]}`, sub: `${KIND[t]} · ${f.word || (f.desc || '').split('. ')[1] || ''}${f.cost >= 0.9 ? ` · 내공이 ${costWord(f.cost)}` : ''}${hint.why.includes('seen') ? ' · 이미 보여 준 수' : ''}`, hot: t === '살' && (foe.breath < 35 || G.s >= 40), go: () => step({ form: f }) }); } }
   if (opts.length < 4 && SC.lethal && h.wounds && sevSum(h) >= 3 && !h.spent) opts.push({ t: '목숨을 건다', sub: '회광반조. 세 합 동안 경지를 넘어선다. 끝나면 무너진다', go: () => { burst(h); step({}); } });
   if (opts.length < 4) opts.push({ t: C.s === 'spar' ? '검을 거두고 패배를 인정한다' : '틈을 보아 물러난다', sub: '', go: () => flee() });
   ask(`${foe.name}의 ${foe.lastF ? `${q(foe.lastF)} 뒤` : '첫 수'}. ${foeTell(foe)}`, opts);
@@ -618,7 +620,7 @@ function end(won, how) {
   window.KH_RESULT = r;
   const title = how === '도주 성공' ? '서찰을 지켜 냈다' : how === '도주' ? '살아서 빠져나왔다' : how === '패배 인정' ? '비무에서 졌다' : C.s === 'spar' ? (won ? '비무에서 이겼다' : '비무에서 졌다') : won ? '이겼다' : C.role === '지휘관' || C.role === '군사' ? '전열이 무너졌다' : '쓰러졌다';
   const lines = [`싸운 합 ${say_n(G.round)}`];
-  if (C.role === '무인' || C.role === '병사') { lines.push(`몸 — ${parts.length ? parts.join(', ') : '큰 상처 없음'}`); lines.push(`내공 — ${Math.floor(h.qi)}할 남음${h.spent ? '. 회광반조로 단전이 상해 내공 두 해치를 잃는다' : ''}`); if (h.grow.length) lines.push(`얻은 것 — ${h.grow.join(', ')}`); }
+  if (C.role === '무인' || C.role === '병사') { lines.push(`몸 — ${parts.length ? parts.join(', ') : '큰 상처 없음'}`); lines.push(`내공 — ${qiWord(h.qi)}${h.spent ? '. 회광반조로 단전이 상해 쌓은 내공 일부를 잃는다' : ''}`); if (h.grow.length) lines.push(`얻은 것 — ${h.grow.join(', ')}`); }
   if (G.war) lines.push(`전장 — ${warWord()}. 고수의 싸움은 ${G.war.duelDone ? ga(G.war.duelDone === 'a' ? G.war.A.name : G.war.F.name) + ' 이겼다' : '끝나지 않았다'}`);
   if (G.saved) lines.push('마을 사람들을 뒤로 빼냈다. 장가촌이 이 일을 기억할 것이다');
   lines.push(`다음 계절 — ${seasons ? `${say_n(seasons)} 계절을 앓아누워야 한다${h.wounds.오른팔 >= 3 ? '. 잃은 팔은 돌아오지 않는다' : ''}` : '곧 다시 움직일 수 있다'}`);

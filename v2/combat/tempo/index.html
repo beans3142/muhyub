@@ -1,112 +1,52 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="icon" href="data:," />
-    <title>先後手 · 속공과 강공</title>
-    <link rel="stylesheet" href="tempo.css?v=fc6172d443" />
-  </head>
-  <body>
-    <header>
-      <a href="../">← 여섯 전투</a>
-      <h1>선후수 <small>先後手</small></h1>
-      <button id="t-open">대결 설정</button>
-    </header>
-    <main class="duel-layout">
-      <div class="headline">
-        <span id="t-location"></span><span id="t-round"></span>
-      </div>
-      <div class="tempo-grid">
-        <section class="sequence-stage">
-          <aside id="t-self"></aside>
-          <section id="t-foe" class="rival"></section>
-          <div id="t-targets" class="targets"></div>
-          <div id="t-narrative" class="narrative" aria-live="polite"></div>
-          <p id="t-warning"></p>
-        </section>
-        <section class="order">
-          <h2>다가올 행동 순서</h2>
-          <div id="t-order"></div>
-          <p>속공은 다음 수를 앞당기고<br />강공은 늦춥니다.</p>
-        </section>
-      </div>
-      <div class="command-head">
-        <span id="t-prompt"></span
-        ><button id="t-back" hidden>← 돌아가기</button>
-      </div>
-      <div id="t-actions" class="actions"></div>
-      <p id="t-advice"></p>
-      <section id="t-ending" hidden></section>
-      <details>
-        <summary>선후수 기록</summary>
-        <ol id="t-log"></ol>
-      </details>
-    </main>
-    <dialog id="t-settings">
-      <h2>싸움을 시작할 처지</h2>
-      <form id="t-form">
-        <div class="setup-grid">
-          <label
-            >전투<select name="mode">
-              <option value="spar">비무</option>
-              <option value="death">생사결</option>
-              <option value="group">협공</option>
-              <option value="melee">난전</option>
-              <option value="war">세력전 · 양군 1200</option>
-              <option value="chase">추격</option>
-              <option value="escape">도주</option>
-            </select></label
-          ><label
-            >역할<select name="role">
-              <option value="hero">무인</option>
-              <option value="soldier">병사</option>
-              <option value="leader">지휘관</option>
-              <option value="sage">군사</option>
-            </select></label
-          ><label>내 경지<select name="realm" id="t-realm"></select></label
-          ><label
-            >단계<select name="stage">
-              <option value="0">초입</option>
-              <option value="1" selected>완숙</option>
-              <option value="2">극</option>
-            </select></label
-          ><label>적 경지<select name="enemy" id="t-enemy"></select></label
-          ><label
-            >결단<select name="vow">
-              <option value="plain">평상</option>
-              <option value="careful">신중</option>
-              <option value="risk">사생결단</option>
-              <option value="mutual">동귀어진</option>
-              <option value="flare">회광반조</option>
-            </select></label
-          ><label
-            >준비<select name="setup">
-              <option value="none">정면</option>
-              <option value="ambush">암습</option>
-              <option value="toxin">독</option>
-              <option value="pass">좁은 지형</option>
-            </select></label
-          ><label
-            >몸 상태<select name="body">
-              <option value="healthy">온전함</option>
-              <option value="spent">내공·기력 소진</option>
-              <option value="arm">오른팔 부상</option>
-              <option value="lost">오른팔 상실</option>
-              <option value="leg">다리 부상</option>
-            </select></label
-          ><label
-            >대결 순서<input type="number" name="seed" value="1490" min="1"
-          /></label>
-        </div>
-        <button type="submit">이 처지로 시작</button
-        ><button type="button" id="t-cancel">돌아가기</button>
-      </form>
-      <p>
-        청풍검·태산압정·천마군림보·귀원운기를 속공·평상·강공으로 운용합니다.
-        같은 초식을 연속 사용하면 호흡 부담이 늘어납니다.
-      </p>
-    </dialog>
-    <script src="tempo.js?v=f190cfd79c"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>선후수 · 강호 천만 분의 일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tempo.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <a class="back" href="../">여섯 전투</a>
+    <h1>선후수</h1>
+    <p id="scene"></p>
+    <p class="right"><span id="role"></span><span id="round"></span></p>
+  </header>
+  <div id="war" class="war" hidden></div>
+  <section id="line" class="line" aria-label="다음 차례">
+    <span class="now">지금</span>
+    <div class="lane"></div>
+    <span class="later">나중</span>
+  </section>
+  <main class="stage">
+    <figure id="me" class="fig me"></figure>
+    <div class="mid">
+      <p id="kick" class="kick"></p>
+      <div id="story" class="story" aria-live="polite"></div>
+      <ul id="mates" class="list"></ul>
+      <ul id="others" class="list"></ul>
+    </div>
+    <figure id="tgt" class="fig tgt"></figure>
+  </main>
+  <section id="act" class="act wait">
+    <div id="mode" class="mode">
+      <span class="lab">박자</span>
+      <button data-s="fast">속</button><button data-s="norm" class="on">평</button><button data-s="strong">강</button>
+      <span id="why" class="why"></span>
+      <button id="page" class="page"></button>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
+  <div id="fx" class="fx"></div>
+  <div id="result" class="result" hidden></div>
+</div>
+<script src="../world/world.js"></script>
+<script src="../core/hab.js"></script>
+<script src="tempo.js"></script>
+</body>
 </html>
