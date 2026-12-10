@@ -156,6 +156,7 @@ function scrubLog(P) {
       if (P.v2) deadNamesake(P, l);
       if (P.v2 && (!varyLine(P, l) || offCanon(l.t) || dupQ(ls, k))) { ls.splice(k, 1); k--; continue; }
       if (P.v2) l.t = trimScene(l.t);
+      if (P.v2 && /^고를 수 있던 길:/.test(l.t) && /수소문한다/.test(l.t) && P.member && !HAULERS.includes(P.member.fid)) { const rest = l.t.replace(/^고를 수 있던 길:\s*/, '').split(' · ').filter(w => !/수소문한다/.test(w)); if (!rest.length) { ls.splice(k, 1); k--; continue; } l.t = '고를 수 있던 길: ' + rest.join(' · '); }
     }
     c._v2s = k;
   }
@@ -946,11 +947,23 @@ function quietAnswer(P, v) {
   const k = String(v.ask), opts = v.options || [];
   const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ? (o.t || o.n || '') : o);
   if (/^이번 달 할 일/.test(k) && (!ASK_MONTHS.has(P.month) || opts.length <= 2)) { const r = opts.findIndex(o => /하던 대로|일과/.test(label(o))); return r >= 0 ? r : opts.length - 1; } // 고른 줄에 '99'가 찍히지 않게 '하던 대로'를 고른다. 할 만한 일이 하나뿐인 달(그 일 / 일과)은 묻지 않고 일과대로 둔다
+  // 영약을 못 받은 해에 맞수가 호법을 청하는 갈림길은 처음 한 번만 묻는다. 그 뒤로는 앞서 고른 대로 한다(같은 물음의 되풀이)
+  // 같은 물음이 같은 선택지로 세 번째 오면 묻지 않고 앞서 고른 대로 한다(2026-12-10 사용자: 무의미한 선택지의 반복이 없어야 한다)
+  if (!/^(이번 달 할 일|앞으로 몇 해|올해 찾아갈 사람|싸움|결단)/.test(k) && !v.notice && !v.input && opts.length >= 2) {
+    const key = k + '|' + opts.map(label).join('|'), m = P.v2.sameAsk = P.v2.sameAsk || {};
+    const e = m[key] = m[key] || { n: 0, pick: null }; e.n++;
+    if (e.n > 2 && e.pick != null && e.pick < opts.length) { P.v2.lastAskKey = null; return e.pick; }
+    P.v2.lastAskKey = key;
+  } else P.v2.lastAskKey = null;
+  if (k === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) { P.v2.exMe = (P.v2.exMe || 0) + 1; if (P.v2.exMe > 1) { const r = opts.findIndex(o => /호법을 부탁한다/.test(label(o))); if (r >= 0) return r; const q = opts.findIndex(o => label(o) === P.v2.exMeT); if (q >= 0) return q; return opts.length - 1; } } // 받은 해도 두 번째부터는 가장 가까운 이에게 맡긴다
+  if (k === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) { P.v2.exAsk = (P.v2.exAsk || 0) + 1; if (P.v2.exAsk > 1 && P.v2.exPick != null) return P.v2.exPick; }
   if (k === '소문') {
     const skip = opts.findIndex(o => /흘려듣|지나친|그만둔/.test(label(o)));
     if (skip < 0) return null;
-    if (P.v2.rumorY != null && P.year - P.v2.rumorY < 2) return skip;
-    P.v2.rumorY = P.year;
+    const why = rumorWhy(P, v.text);
+    if (!why) { P.v2.rumorQuiet = v.text; return skip; } // 쫓을 까닭이 없거나 몸이 매였으면 소식으로만 듣는다
+    if (P.v2.rumorY != null && P.year - P.v2.rumorY < 2) { P.v2.rumorQuiet = v.text; return skip; }
+    P.v2.rumorY = P.year; v.text = v.text + ' ' + why;
   }
   // 열 살에 집 앞 사문에 드는 출신은 그 전에 다른 문파의 산문 시험을 보러 떠나지 않는다(화산 아이가 무당 산문 앞에 서는 일)
   if (/^산문(이 열린다|의 제자 시험)$/.test(k) && !P.member && (W.STARTS[P.v2.start] || {}).sect && P.age < 11) { const r = opts.findIndex(o => /집에 남는다|나서지 않는다/.test(label(o))); if (r >= 0) return r; }
@@ -982,7 +995,11 @@ if (LIFE.AF && LIFE.AF.save) {
 }
 const LEAVE = /사문을 나와 내 길을|칼을 내려놓고 생업으로|를 나와 다른 생업|을 나와 다른 생업|를 나와 과거|을 나와 과거/;
 // ver 1의 용봉지회(네 해마다)와 천하제일 비무(열 해마다)는 ver 2의 용봉지회(세 해마다)·1538년 대회와 겹친다. ver 2에서는 열지 않는다
-if (LIFE.F && LIFE.F.ok) { const oOk = LIFE.F.ok; LIFE.F.ok = function (P, key) { if (P && P.v2 && (key === '용봉' || key === '천하')) return false; return oOk.apply(this, arguments); }; }
+if (LIFE.F && LIFE.F.ok) { const oOk = LIFE.F.ok; LIFE.F.ok = function (P, key) {
+  if (P && P.v2 && (key === '용봉' || key === '천하')) return false;
+  // 고을 무림대회는 한 생에 두 번까지, 전란 중이나 용봉지회가 열리는 해에는 열리지 않는다(2026-12-10 QA: 한 생에 다섯 번 넘게 나왔다)
+  if (P && P.v2 && key === '지역대회') { const X = P.world && P.world.v2; if ((P.v2.regionAsk || 0) >= 2 || (X && warOn(X)) || yongbongYear(P.year)) return false; P.v2.regionAsk = (P.v2.regionAsk || 0) + 1; }
+  return oOk.apply(this, arguments); }; }
 const oAuto = LIFE.autoPick;
 LIFE.autoPick = function (P, opts, R) {
   if (P && P.v2 && Array.isArray(opts)) {
@@ -1003,7 +1020,7 @@ LIFE.run = function* (P) {
   while (!r.done) {
     const v = r.value;
     const auto = P.v2 && v && v.ask ? quietAnswer(P, v) : null;
-    if (auto != null) { scrubLog(P); r = g.next(auto); continue; }
+    if (auto != null) { scrubLog(P); r = g.next(auto); if (P.v2 && P.v2.rumorQuiet) rumorQuietFix(P); continue; }
     if (v && v.ask && P.v2) {
       const k = P.year + '-' + (P.month || 0); const m = P.v2.askMo = P.v2.askMo || {};
       if (P.v2.sceneMo && P.v2.sceneMo !== k) P.v2.sceneMo = null;
@@ -1014,20 +1031,44 @@ LIFE.run = function* (P) {
     scrubLog(P);
     if (v && v.ask && typeof v.text === 'string') v.text = trimScene(scrubText(v.text));
     if (v && v.ask && Array.isArray(v.options)) for (const o of v.options) if (o) { if (typeof o.t === 'string') o.t = scrubText(o.t); if (typeof o.d === 'string') o.d = scrubText(o.d); }
-    const ru = P.v2 && v && v.ask === '소문' && Array.isArray(v.options) && v.options.length === 2;
-    if (ru) v.options.push(['출처를 캐 본다', '길을 나서지는 않는다. 객잔과 장터에서 물어 세상 물정을 익힌다']);
-    const a = yield v;
-    if (ru && a === 2) { r = g.next(1); rumorAsk(P); } else r = g.next(a);
+    // 사문·세가·교·관에 매인 몸에게 「수소문한다」(소문을 찾아 길을 나섬)는 맞지 않는다. 그 갈래를 빼고 묻는다(2026-12-10 사용자)
+    const f2 = P.v2 && P.member && I().facDef(P.member.fid), bound = f2 && !HAULERS.includes(f2.id);
+    const keep = bound && v && v.ask && Array.isArray(v.options) && v.options.length >= 2 ? v.options.map((o, j) => /수소문한다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')) ? -1 : j).filter(j => j >= 0) : null;
+    if (keep && keep.length === 1 && keep.length < v.options.length) { r = g.next(keep[0]); continue; } // 남는 길이 하나뿐이면 묻지 않는다
+    if (keep && keep.length < v.options.length && keep.length >= 2) { const vv = Object.assign({}, v, { options: keep.map(j => v.options[j]) }); const a = yield vv; r = g.next(a == null || typeof a !== 'number' ? a : keep[a] != null ? keep[a] : a); const L = P.log && P.log[P.log.length - 1]; if (L && L.lines) for (const x of L.lines.slice(-6)) if (x && typeof x.t === 'string' && /^고를 수 있던 길: /.test(x.t)) x.t = x.t.split(' · ').filter(w => !/수소문한다/.test(w)).join(' · ').replace(/^고를 수 있던 길: 수소문한다[^·]*(· )?/, '고를 수 있던 길: '); continue; }
+    const a = yield v; if (P.v2 && P.v2.lastAskKey && typeof a === 'number' && P.v2.sameAsk[P.v2.lastAskKey]) P.v2.sameAsk[P.v2.lastAskKey].pick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) P.v2.exPick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || ''))) && v.options && v.options[a]) P.v2.exMeT = String(Array.isArray(v.options[a]) ? v.options[a][0] : v.options[a].t || ''); r = g.next(a);
   }
   scrubLog(P);
   return r.value;
 };
-// 소문의 셋째 길(2026-12-10 QA: 가장 자주 나오는 사건인데 쫓는다/흘려듣는다 둘뿐이었다). 쫓지 않고 출처만 캔다
-const RUMOR_ASK = [['객잔 주인에게 술 한 병을 사 주고 물었다. 처음 퍼뜨린 이는 장사치였고, 반은 값을 올리려는 말이었다.', '지략'], ['장터의 늙은 표사에게 물었다. 그런 소문은 십 년마다 돈다며, 그 길에서 죽은 이들의 이름을 몇 댔다.', '학식'], ['하오문 끄나풀에게 동전 몇 닢을 쥐여 주었다. 소문 뒤에 누가 있는지까지는 듣지 못했지만, 같은 소문을 쫓는 무리가 셋이라는 것은 알았다.', '수읽기']];
-function rumorAsk(P) {
-  const i = I(), [t, st] = RUMOR_ASK[Math.floor(P.R() * RUMOR_ASK.length)];
-  const L = P.log && P.log[P.log.length - 1], ln = L && (L.lines || []).slice().reverse().find(l => l.t === '▸ 흘려듣는다'); if (ln) ln.t = '▸ 출처를 캐 본다';
-  i.say(P, t); i.grow(P, st, 0.02);
+// 소문(2026-12-10 사용자): 소문은 할 일이 없어 쫓는 일거리가 아니다. 큰 소문(신투의 비고, 전설 고수의 무덤, 멸문 문파의 비급, 신병, 천년 영초)은
+// 강호 전체에 도는 소식이고, 작은 소문(영물, 현상금)은 내 급에 맞는 일거리다. 쫓는 갈림길은 몸이 자유롭고(사문·세가·교·관에 매이지 않음)
+// 쫓을 까닭(내상, 막힌 경지, 빈 주머니, 이름)이 있을 때만 나온다. 아니면 소식 한 줄로만 남는다
+const RUMOR_KIND = [['신투', '신투의 무덤', 2], ['전설 고수', '전설 고수의 무덤', 2], ['비급이 나타났다', '비급 출세', 2], ['신병이기', '신병이기', 2], ['천년 묵은 영초', '천년 영초', 2], ['영물', '영물', 1], ['현상금', '흉적 현상금', 1]];
+function rumorWhy(P, text) {
+  const t = String(text || ''), k = RUMOR_KIND.find(([w]) => t.includes(w)); if (!k) return null;
+  const [, kind, big] = k, f = P.member && I().facDef(P.member.fid);
+  const bound = f && !HAULERS.includes(f.id); // 문파·세가·교·관부의 사람은 제 마음대로 길을 나서지 못한다
+  if (bound || P.age < 16 || (P.hurt || 0) >= 2 && kind !== '천년 영초') return null;
+  const poor = (P.wealth || 0) < 5, hurt = (P.hurt || 0) >= 1;
+  if (kind === '천년 영초') return hurt ? '몸 안의 묵은 상처를 생각하면 흘려들을 소문이 아니었다.' : P.realm >= 3 ? '그만한 영약이면 경지 하나를 넘을 수 있다.' : null;
+  if (kind === '비급 출세') return P.realm >= 2 && P.realm <= 4 ? '몇 해째 같은 자리를 맴도는 무공을 생각했다.' : null;
+  if (kind === '신병이기') return P.realm >= 3 ? '손에 맞는 칼 한 자루가 아쉬운 참이었다.' : null;
+  if (kind === '신투의 무덤' || kind === '전설 고수의 무덤') return P.realm >= 3 || poor && P.realm >= 2 ? '강호를 떠도는 몸이다. 이만한 소문을 듣고 가만있을 까닭이 없었다.' : null;
+  if (kind === '영물') return P.realm >= 2 ? '영물의 내단이면 내공 몇 해를 건너뛴다.' : null;
+  if (kind === '흉적 현상금') return P.realm >= 1 && P.realm <= 4 && (poor || P.age < 30) ? (poor ? '주머니가 비어 있었다. 현상금이면 한 해를 버틴다.' : '이름을 알릴 기회였다.') : null;
+  return null;
+}
+// 소식으로만 들은 소문: ver 1이 남긴 「▸ 흘려듣는다」와 「고를 수 있던 길」 줄을 지우고, 듣기만 한 소식 한 줄로 바꾼다
+function rumorQuietFix(P) {
+  const t = P.v2.rumorQuiet; P.v2.rumorQuiet = null;
+  const L = P.log && P.log[P.log.length - 1]; if (!L || !L.lines) return;
+  const ls = L.lines; let hit = false;
+  for (let j = ls.length - 1; j >= Math.max(0, ls.length - 6); j--) {
+    const x = ls[j]; if (!x || typeof x.t !== 'string') continue;
+    if (x.t === '▸ 흘려듣는다' || /^고를 수 있던 길: 쫓는다/.test(x.t)) { ls.splice(j, 1); continue; }
+    if (!hit && x.t === t) { hit = true; const k = RUMOR_KIND.find(([w]) => t.includes(w)); if (!k || k[2] < 2) { ls.splice(j, 1); continue; } x.t = '강호 소식: ' + t.replace(/소문이 돈다\.$/, '소문이 돌았다.'); x.c = 'rumor'; } // 작은 소문(영물, 현상금)은 쫓지 않을 사람에게는 남길 까닭이 없다
+  }
 }
 // 싸운 상대가 ver 2 사람이면 기억해 두었다가 그해 생사를 맞춘다
 const oFight = LIFE.onFight;
