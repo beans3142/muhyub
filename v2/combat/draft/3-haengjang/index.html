@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>시안 3 · 행장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="haengjang.css">
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="light"></div>
+  <!-- 적: 왼쪽 -->
+  <figure class="fig foe" data-id="t1" style="--x:10%;--y:66%;--h:44vh"><img src="../img/C13_2.webp" alt="졸개"><span class="pop"></span></figure>
+  <figure class="fig foe" data-id="t2" style="--x:39%;--y:68%;--h:46vh"><img src="../img/C13_3.webp" alt="졸개"><span class="pop"></span></figure>
+  <figure class="fig foe boss" data-id="boss" style="--x:25%;--y:74%;--h:62vh"><img src="../img/C15.webp" alt="곽패"><span class="pop"></span></figure>
+  <!-- 일행: 오른쪽, 왼쪽을 본다 -->
+  <figure class="fig pc" data-id="hj" style="--x:88%;--y:66%;--h:40vh"><img src="../img/C07.webp" alt="하진"></figure>
+  <figure class="fig pc" data-id="hg" style="--x:80%;--y:70%;--h:38vh"><img src="../img/C23.webp" alt="혜공"></figure>
+  <figure class="fig pc" data-id="sh" style="--x:71%;--y:67%;--h:40vh"><img src="../img/P_f2_2_sect.webp" alt="설향"></figure>
+  <figure class="fig pc" data-id="me" style="--x:62%;--y:71%;--h:43vh"><img src="../img/P_m2_2_huashan.webp" alt="연호"></figure>
+  <div class="fx" id="fx"></div>
+</div>
+
+<a class="back" href="../../">여섯 전투</a>
+<div class="banner" id="banner"><span id="bannerText"></span></div>
+
+<!-- 일행 카드 -->
+<section class="party" id="party">
+  <article class="card" data-id="me"><div class="bust" style="--img:url(../img/P_m2_2_huashan.webp);--bx:50%;--bs:300%"></div><h3>연호</h3><p class="st">멀쩡하다</p><p class="qi">내공 넉넉</p></article>
+  <article class="card" data-id="sh"><div class="bust" style="--img:url(../img/P_f2_2_sect.webp);--bx:50%;--bs:300%"></div><h3>설향</h3><p class="st">숨이 조금 거칠다</p><p class="qi">내공 절반</p></article>
+  <article class="card" data-id="hg"><div class="bust" style="--img:url(../img/C23.webp);--bx:54%;--bs:250%"></div><h3>혜공</h3><p class="st">멀쩡하다</p><p class="qi">내공 넉넉</p></article>
+  <article class="card" data-id="hj"><div class="bust" style="--img:url(../img/C07.webp);--bx:50%;--bs:280%"></div><h3>하진</h3><p class="st bad">왼팔을 다쳤다</p><p class="qi">내공 바닥</p></article>
+</section>
+
+<!-- 서책: 차례인 사람 카드 위로 펼친다 -->
+<section class="book" id="book" hidden>
+  <nav class="spine" id="spine"></nav>
+  <div class="leaf">
+    <header class="leaf-h"><b id="leafTitle"></b><span class="turn"><button id="prev" aria-label="앞 장">‹</button><button id="next" aria-label="다음 장">›</button></span></header>
+    <ul class="rows" id="rows"></ul>
+    <p class="desc" id="desc"></p>
+  </div>
+</section>
+
+<script src="haengjang.js"></script>
+</body>
+</html>
