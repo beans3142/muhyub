@@ -26,6 +26,18 @@ const DRIVE = {
     },
     done: p => p.isVisible('#result'),
   },
+  rpg: {
+    async step(p) {
+      if (await p.isVisible('#skill')) { const k = await p.$$('#skill .sk:not(.off)'); if (k.length && Math.random() < 0.85) return rand(k).click(); const t = await p.$$('#skill .tabs button'); return t.length && Math.random() < 0.5 ? rand(t).click() : p.keyboard.press('Escape'); }
+      const fo = await p.$$('#foes .foe'); if (fo.length && await p.$('#foes .foe.sel')) return rand(fo).click();
+      const m = await p.$$('#cmd .mi:not(.off)'); if (!m.length) return;
+      const txt = await Promise.all(m.map(x => x.textContent()));
+      const ok = m.filter((x, i) => !/달아난다|패배|맡긴다/.test(txt[i]) || Math.random() < 0.02);
+      const sk = ok.filter((x, i) => /무공/.test(txt[m.indexOf(x)]));
+      return (sk.length && Math.random() < 0.5 ? sk[0] : rand(ok.length ? ok : m)).click();
+    },
+    done: p => p.isVisible('#result'),
+  },
   chronicle: {
     async step(p) {
       const o = await p.$$('#ask.on .opt'); if (o.length) return rand(o).click();
