@@ -122,7 +122,9 @@ function deadNamesake(P, l) {
 // ver 1의 '강호 소문' 가운데 1490년 세계의 정해진 사실(화경에 오른 사람, 자리, 세가의 후계)과 부딪치는 것은 버린다.
 // 화경과 자리는 v2/data/people.js가 정하고, 그 소식은 연대기 사건으로 따로 들린다
 const OFF_CANON = /^강호 소문: .*(화경에 올랐다는 소문|총채주가 바뀌었다|소가주가 마교 여인과|가주가 후계를 정하지 못한 채|장문인이 폐관에 들었다|은퇴를 선언했다)/;
-const offCanon = t => OFF_CANON.test(String(t).replace(/<[^>]+>/g, ''));
+// 사문의 스승·사형제가 하루아침에 표두·장궤·객잔 주인이 되었다는 소식(ver 1 인물 삶)은 사문 안의 사람에게 맞지 않는다(2026-12-10 QA: 소림 승려 스승이 표두가 되었다)
+const OFF_TIE = /^소식: (스승|사부|사숙|사백|사형|사저|사제|사매) \S+ ?(대사)? ?[이가]? ?.*(표두|장궤|객잔|상단|전장|뱃사공|포쾌|관원|산적)[^.]*되었다/;
+const offCanon = t => { const x = String(t).replace(/<[^>]+>/g, ''); return OFF_CANON.test(x) || OFF_TIE.test(x); };
 // 글 줄이기(2026-12-10 사용자: 쓸데없이 긴 글). ver 1 파일은 그대로 두고 ver 2가 보여 주는 글만 다듬는다.
 // 1) 고른 뒤 기록에 붙는 【제목】 본문 줄이 바로 뒤에 같은 본문으로 또 나오면 앞의 것을 지운다
 const plainS = t => String(t || '').replace(/<[^>]+>/g, '').trim();
@@ -155,6 +157,8 @@ function scrubLog(P) {
       l.t = scrubText(l.t);
       if (P.v2) deadNamesake(P, l);
       if (P.v2 && (!varyLine(P, l) || offCanon(l.t) || dupQ(ls, k))) { ls.splice(k, 1); k--; continue; }
+      // 한 생에 같은 문장이 두 번 찍히지 않는다(2026-12-10 사용자: 무의미한 반복이 없어야 한다). 선택 표시와 짧은 줄은 그대로 둔다
+      if (P.v2 && l.t.length >= 25 && !/^(▸|고를 수 있던 길|\d+년|【)/.test(l.t)) { const sl = P.v2.seenLine = P.v2.seenLine || {}; const key = l.t.replace(/<[^>]+>/g, '').slice(0, 90); if (sl[key]) { ls.splice(k, 1); k--; continue; } sl[key] = 1; }
       if (P.v2) l.t = trimScene(l.t);
       if (P.v2 && /^고를 수 있던 길:/.test(l.t) && /수소문한다/.test(l.t) && P.member && !HAULERS.includes(P.member.fid)) { const rest = l.t.replace(/^고를 수 있던 길:\s*/, '').split(' · ').filter(w => !/수소문한다/.test(w)); if (!rest.length) { ls.splice(k, 1); k--; continue; } l.t = '고를 수 있던 길: ' + rest.join(' · '); }
     }
@@ -507,6 +511,7 @@ function v2PlayerYear(P, put, closed) {
   // ver 1은 한 해의 계획을 다시 세울 때(길을 떠나거나 계획을 바꿀 때) 이 함수를 또 부른다. 한 해의 일은 한 번만 하고, 달에 놓는 일만 다시 한다
   if (P.v2.planY === P.year) { placeDue(P, put, closed); return; }
   P.v2.planY = P.year;
+  leadsOfHouse(P);
   P.v2.queue = P.v2.queue.filter(q => !(q.k === 'yongbong' && q.y < P.year)); // 그해에 못 나간 대회는 다음 해로 넘어가지 않는다(지난 대회와 올해 대회가 같은 해에 두 번 열렸다)
   // 내 인연 가운데 ver 2 사람의 생사를 세계와 맞춘다. 세계는 살아 있다는데 내 쪽에서 죽었으면 내가 죽인 것이다
   for (const b of P.bonds || []) {
@@ -553,6 +558,31 @@ function v2PlayerYear(P, put, closed) {
 function placeDue(P, put, closed) {
   const due = P.v2.queue.filter(q => q.y <= P.year);
   if (due.length && !closed) { const first = Math.min(...due.map(q => q.mo)); for (let m = first; m <= 12; m++) put(m, 'd:v2'); }
+}
+// 주연 곁의 삶(2026-12-10 사용자): 같은 문에서 자라는 주연(인물 문서 lives·cast에 오른 사람)은 사형제·동료로 엮인다.
+// 엮인 뒤의 일(시기, 우정, 겨룸)은 ver 1의 인연 사건이 굴린다. 전선에 나가면 그 전선을 이끄는 주연을 본다
+const LEADS = PEOPLE.filter(p => /lives|cast/.test(p.src || ''));
+const leadAlive = (P, p) => { const q = P.world && P.world.v2 && P.world.v2.people[p.id]; return p.born <= P.year && !(q && q.diedY != null && q.diedY <= P.year); };
+function leadsOfHouse(P) {
+  const m = P.member; if (!m || !P.v2) return;
+  const done = P.v2.leadMet = P.v2.leadMet || {}; if (done[m.fid]) return; done[m.fid] = P.year;
+  const i = I(), f = i.facDef(m.fid), my = P.start.y;
+  for (const p of LEADS.filter(p => p.fid === m.fid && Math.abs(p.born - my) <= 12 && leadAlive(P, p)).slice(0, 3)) {
+    const older = p.born < my, w = p.sex === 'f';
+    const rel = f && f.lad === 'sect' ? (older ? (w ? '사저' : '사형') : (w ? '사매' : '사제')) : '동료';
+    const n = meetV2(P, p, rel); if (!n) continue; n.bond = Math.max(n.bond || 0, 30); n.v2lead = true;
+    P.flags.guDone = true; // 고독(모자고) 사슬은 가까운 이를 배신자로 만든다. 일생이 정해진 주연이 그 대상이 되지 않게 이 생에서는 열지 않는다
+    i.say(P, `${f ? f.n : '같은 곳'}에는 ${older ? '먼저 들어온' : '뒤따라 들어온'} ${p.name}이 있었다. 같은 밥을 먹고 같은 연무장에 서는 ${rel}이다.`, 'bond');
+  }
+}
+function frontLead(P, e) {
+  if (!P.v2 || !P.alive || P.R() >= 0.6) return;
+  const side = mySide(P), seen = P.v2.frontSeen = P.v2.frontSeen || {};
+  const cand = LEADS.filter(p => !seen[p.id] && leadAlive(P, p) && P.year - p.born >= 30 && sideOfFac(I().facDef(p.fid) || null) === side);
+  if (!cand.length) return;
+  const p = cand[Math.floor(P.R() * cand.length)]; seen[p.id] = P.year;
+  meetV2(P, p, '아는 사람');
+  I().say(P, `그 싸움터에서 ${p.ep ? '「' + p.ep + '」 ' : ''}${p.name}을 가까이서 보았다. 그 사람이 앞에 서자 흩어지던 전열이 다시 섰다.`, 'big');
 }
 function startSetup(P) {
   P.v2.setup = true;
@@ -718,7 +748,7 @@ function* orderScene(P, e, mo) {
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1 && (P.hurt || 0) < 2) {
     const foe = e.foe || (e.war ? (i.facDef(e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[0]) || {}).n : null);
-    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
+    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   } else i.say(P, '아직 칼을 제대로 쥘 줄 몰라 본산을 지키는 자리에 남았다.', 'muted', mo);
 }
@@ -764,7 +794,7 @@ function* inviteScene(P, e, mo) {
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && (P.hurt || 0) < 2) {
     const foe = e.war ? (i.facDef(side === '마' ? (e.war[0] === 'demon' ? e.war[1] : e.war[0]) : (e.war[0] === 'demon' || e.war[0] === 'sado' ? e.war[0] : e.war[1])) || {}).n : null;
-    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
+    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   }
 }
@@ -845,8 +875,9 @@ function yongbongField(P, y) {
   for (let k = 0; k < n0; k++) { const R = () => hfrac(X.seed, y * 131 + k, 991); const pk = a => a[Math.floor(R() * a.length)]; out.push({ name: pk(G.SURNAME_COMMON) + pk(NS.martial.m[1]) + pk(NS.martial.m[2]), pow: 18 + R() * 30, nameless: true }); }
   return out;
 }
-function peerPow(q, y, seed) { const age = y - q.born; return (q.talent || 60) * 0.5 + Math.min(age, 28) * 1.1 + hfrac(seed, y, strHash(q.id)) * 14; }
-function myPow(P) { return P.realm * 10 + (P.real || 0) / 120 + (I().mainArt && I().mainArt(P) ? 4 : 0) + (P.apt.근골 + P.apt.오성) / 12; }
+function peerPow(q, y, seed) { const age = y - q.born; return (q.talent || 60) * 0.4 + Math.min(age, 28) * 0.9 + hfrac(seed, y, strHash(q.id)) * 14; } // 재능 86의 스물여섯이 일류 극~절정 초입쯤이다(2026-12-10 QA)
+// 경지가 힘의 대부분이다. 사문이 눈여겨본 제자(갑반, 직전제자, 진전)는 가산을 받는다(2026-12-10 QA: 절정에 올라도 8강에 든 생이 없었다)
+function myPow(P) { const m = P.member, hope = m && (m.noticed || m.cls === '갑' || (m.rank || 0) >= 2) ? 7 : 0; return P.realm * 14 + (P.real || 0) / 120 + (I().mainArt && I().mainArt(P) ? 4 : 0) + (P.apt.근골 + P.apt.오성) / 12 + hope; }
 function* yongbong(P, mo) {
   const i = I(), X = P.world.v2, y = P.year;
   if (!yongbongOk(P)) return;
