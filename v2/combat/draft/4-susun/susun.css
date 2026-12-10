@@ -1,0 +1,131 @@
+/* 시안 4 · 수순 — 수묵 와이드 + 레터박스 + 두루마리 순서 띠. 나 남색, 상대 주홍. 글자 크기: 30 / 20 / 16 / 13 */
+:root { --ink: #0b0b0c; --bone: #ece6d8; --mute: rgba(236, 230, 216, .62); --navy: #3d63b0; --navy2: #8fb0ef; --ver: #e0562c; --ver2: #ff9a72; --paper: #e9dfc8; --paper2: #d3c4a2;
+  --topH: 72px; --botH: 150px; --ease: cubic-bezier(.2, .8, .2, 1); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--bone); font: 400 16px/1.5 'Gowun Batang', serif; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+ul { list-style: none; }
+
+/* ---------- 레터박스 ---------- */
+.bar { position: fixed; left: 0; right: 0; z-index: 20; background: var(--ink); transition: height .5s var(--ease); }
+.top { top: 0; height: var(--topH); display: grid; grid-template-columns: 220px 1fr 220px; align-items: center; padding: 0 28px; }
+.bottom { bottom: 0; height: var(--botH); padding: 22px 64px 26px; }
+body.holding { --topH: 104px; --botH: 170px; }
+.back { font-size: 13px; color: var(--mute); text-decoration: none; justify-self: start; }
+.back::before { content: '← '; }
+.back:hover { color: var(--bone); }
+.place { display: none; }
+.line { grid-column: 2; text-align: center; font-size: 20px; letter-spacing: .04em; transition: opacity .25s; }
+.line.swap { opacity: 0; }
+.line em { font-style: normal; color: var(--ver2); }
+.line strong { font-weight: 400; color: var(--navy2); }
+
+/* ---------- 장면 ---------- */
+.scene { position: fixed; left: 0; right: 0; top: var(--topH); bottom: var(--botH); overflow: hidden; transition: top .5s var(--ease), bottom .5s var(--ease); }
+.bg { position: absolute; inset: -3%; background: url(../../../../art/bg/pass2.webp) center 55% / cover; filter: grayscale(1) contrast(1.05) brightness(.82); animation: drift 50s ease-in-out infinite alternate; transition: filter .6s; }
+@keyframes drift { to { transform: translateX(-2%) scale(1.03); } }
+.mist { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,12,.15), transparent 30%, transparent 62%, rgba(11,11,12,.75)); }
+body.holding .bg { filter: grayscale(1) contrast(1.1) brightness(.48); }
+
+.fig { position: absolute; bottom: 4%; height: 86%; transform-origin: 50% 100%; transition: transform .45s var(--ease), filter .4s, opacity .4s; }
+.fig img { height: 100%; display: block; animation: breath 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes breath { 50% { transform: scaleY(1.008) translateY(-.4%); } }
+body.holding .fig img { animation-duration: 14s; }
+.me { left: 16%; filter: grayscale(.9) drop-shadow(-8px 0 0 rgba(61, 99, 176, .0)) drop-shadow(0 0 1px var(--navy2)) drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
+.me img { filter: sepia(.2) hue-rotate(185deg) saturate(1.6); }
+.boss { right: 15%; height: 90%; filter: grayscale(.85) drop-shadow(0 0 1px var(--ver2)) drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
+.boss img { filter: sepia(.35) hue-rotate(-20deg) saturate(1.9); }
+.mook { right: 33%; bottom: 10%; height: 64%; filter: grayscale(1) brightness(.55) blur(.6px); }
+/* 차례인 사람은 밝게 한 걸음 */
+.fig.next { z-index: 3; }
+.fig.dim { filter: grayscale(1) brightness(.4) blur(1px) !important; }
+.fig.dash { transform: translateX(var(--dx)); transition: transform .28s cubic-bezier(.6, 0, .8, .4); }
+.fig.hit img { animation: hit .45s ease-out; }
+@keyframes hit { 15% { transform: translateX(-3%); filter: brightness(2.6); } 45% { transform: translateX(2%); } }
+/* 다친 자세 */
+.fig.sway { transform: rotate(3deg); }
+.fig.kneel { transform: translateY(16%) rotate(6deg) scaleY(.86); }
+.fig.down { transform: translateY(30%) rotate(78deg); opacity: .35; }
+.me.sway { transform: rotate(-3deg); }
+
+/* ---------- 초식: 내 인물 곁 세로 ---------- */
+.arts { position: fixed; left: calc(16% + 250px); top: calc(var(--topH) + 15vh); display: grid; gap: 14px; z-index: 21; transition: opacity .3s, transform .3s var(--ease); }
+.arts.off { opacity: 0; transform: translateX(-16px); pointer-events: none; }
+.arts button { position: relative; display: flex; align-items: center; gap: 14px; padding: 8px 22px 8px 8px; font-size: 30px; letter-spacing: .08em; color: var(--bone);
+  text-shadow: 0 2px 12px rgba(0,0,0,.9); touch-action: none; transition: transform .25s var(--ease), color .2s; }
+.arts button::before { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; background: linear-gradient(90deg, var(--navy2), transparent); transform: scaleX(.2); transform-origin: 0 50%; transition: transform .35s var(--ease); }
+.arts button:hover, .arts button:focus-visible { transform: translateX(8px); outline: none; }
+.arts button:hover::before, .arts button:focus-visible::before { transform: scaleX(1); }
+.arts i { width: 44px; height: 44px; display: grid; place-items: center; font: 700 22px/1 'Gowun Batang'; font-style: normal; color: var(--bone); border: 1.5px solid var(--navy2); border-radius: 50%; background: rgba(61, 99, 176, .35); }
+.arts button.press { color: #fff; transform: translateX(8px) scale(1.04); }
+.arts button.press::before { transform: scaleX(1); background: linear-gradient(90deg, #fff, var(--navy2), transparent); }
+.arts button.press i { background: var(--navy); box-shadow: 0 0 0 calc(var(--q, 0) * 14px) rgba(143, 176, 239, .18), 0 0 calc(var(--q, 0) * 40px) rgba(143, 176, 239, .7); }
+
+/* ---------- 붓 획 ---------- */
+.stroke { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }
+.stroke path { fill: none; stroke: #0a0a0b; stroke-width: 26; stroke-linecap: round; filter: url(#rough); stroke-dasharray: 1300; stroke-dashoffset: 1300; opacity: 0; }
+.stroke.go path { animation: brush .34s cubic-bezier(.7, 0, .3, 1) forwards, fadeout .7s .9s forwards; opacity: .92; }
+.stroke.heavy path { stroke-width: 44; }
+.stroke.light path { stroke-width: 12; }
+@keyframes brush { to { stroke-dashoffset: 0; } }
+@keyframes fadeout { to { opacity: 0; } }
+.spatter { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+.spatter i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: var(--ver); animation: spat .7s var(--ease) forwards; }
+@keyframes spat { from { transform: translate(0, 0) scale(.3); } to { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; } }
+
+/* ---------- 두루마리 순서 띠 ---------- */
+.scroll { position: relative; height: 100%; border-radius: 3px; background:
+  repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(60, 40, 20, .06) calc(10% - 1px) 10%),
+  linear-gradient(180deg, var(--paper), var(--paper2)); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .25), inset 0 -4px 0 rgba(60, 40, 20, .18); }
+.scroll::before, .scroll::after { content: ''; position: absolute; top: -10px; bottom: -10px; width: 26px; border-radius: 12px; background: linear-gradient(90deg, #3a2414, #7a5634 40%, #3a2414); box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+.scroll::before { left: -26px; } .scroll::after { right: -26px; }
+.now, .later { position: absolute; bottom: 8px; font-size: 13px; color: #6d5a3e; }
+.now { left: 12px; } .later { right: 12px; }
+.now::after { content: ''; position: absolute; left: -12px; top: -200px; bottom: -8px; width: 3px; }
+/* 깃발: 장대 + 제비꼬리 천 */
+.flag { position: absolute; left: calc(var(--p, 0) * 86% + 3%); bottom: 10px; width: 46px; height: calc(100% - 4px); transition: left .6s var(--ease), filter .4s, opacity .3s; }
+.flag::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #2b1c10; border-radius: 2px; }
+.flag b { position: absolute; left: 3px; top: 2px; width: 40px; padding: 6px 0 14px; writing-mode: vertical-rl; text-orientation: upright; display: flex; align-items: center; font: 700 16px/1 'Gowun Batang'; letter-spacing: .1em; color: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); }
+.flag.me b { background: linear-gradient(90deg, #2c4c8f, var(--navy)); }
+.flag.foe b { background: linear-gradient(90deg, #b23f1d, var(--ver)); }
+.flag.dim { opacity: .7; }
+.flag.dim b { background: linear-gradient(90deg, #8a4a36, #a95a3f); }
+.flag.act b { box-shadow: 0 0 0 2px #fff inset; }
+.flag.act { filter: drop-shadow(0 0 10px rgba(255, 255, 255, .7)); }
+.flag.inked b { background-image: radial-gradient(circle at 30% 70%, rgba(0,0,0,.55), transparent 60%), linear-gradient(90deg, #b23f1d, var(--ver)); }
+.flag.me.inked b { background-image: radial-gradient(circle at 30% 70%, rgba(0,0,0,.55), transparent 60%), linear-gradient(90deg, #2c4c8f, var(--navy)); }
+.ghost { opacity: 0; transition: opacity .2s; }
+.ghost b { background: transparent !important; color: #2c4c8f; box-shadow: inset 0 0 0 2px #2c4c8f; clip-path: none; border-radius: 0 0 50% 50% / 0 0 14% 14%; }
+.ghost::before { background: rgba(43, 28, 16, .45); }
+body.peek .ghost { opacity: .55; }
+body.holding .ghost { opacity: 1; transition: opacity .2s, left 0s; }
+.tier { position: absolute; left: 50px; bottom: 6px; z-index: 3; white-space: nowrap; padding: 4px 10px 5px; border-radius: 3px; background: var(--paper); box-shadow: 0 2px 8px rgba(60, 40, 20, .25); font: 700 16px/1.35 'Gowun Batang'; color: #2c4c8f; }
+.ghost { z-index: 4; }
+.ghost.flip .tier { left: auto; right: 50px; }
+.tier small { display: block; font-size: 13px; font-weight: 400; color: #6d5a3e; }
+.tier.ahead small { color: #2c4c8f; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+@media (max-width: 760px) {
+  :root { --topH: 96px; --botH: 230px; }
+  body.holding { --topH: 112px; --botH: 240px; }
+  .top { grid-template-columns: 1fr; grid-template-rows: 30px 1fr; padding: 8px 16px 10px; }
+  .back { grid-row: 1; }
+  .line { grid-column: 1; grid-row: 2; font-size: 16px; }
+  .bottom { padding: 92px 34px 18px; }
+  .fig { height: 78%; bottom: 3%; }
+  .me { left: -4%; }
+  .boss { right: -10%; height: 84%; }
+  .mook { right: 26%; height: 56%; }
+  .arts { position: fixed; left: 12px; right: 12px; top: auto; bottom: 166px; display: flex; justify-content: space-between; gap: 6px; }
+  .arts button { flex-direction: column; gap: 4px; padding: 6px 4px; font-size: 16px; letter-spacing: .02em; }
+  .arts button:hover, .arts button:focus-visible { transform: none; }
+  .arts button.press { transform: scale(1.05); }
+  .arts i { width: 38px; height: 38px; font-size: 18px; }
+  .arts button::before { display: none; }
+  .ghost.flip .tier { right: 38px; }
+  .flag { width: 36px; } .flag b { width: 32px; font-size: 13px; }
+  .tier { font-size: 13px; left: 38px; bottom: 8px; }
+}
+.fig.flee { transform: translateX(40vw); opacity: 0; transition: transform 1.4s ease-in, opacity 1.2s .2s; }

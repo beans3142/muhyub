@@ -19,6 +19,7 @@ const BOOKS = {
   ],
 };
 const ORDER = ['me', 'sh', 'hg', 'hj'];
+const NAMES = { me: '연호', sh: '설향', hg: '혜공', hj: '하진' };
 let turn = 0, bookOf = null, tab = 0, page = 0, busy = false;
 
 function setTurn(i) {
@@ -30,7 +31,7 @@ function openBook(id) {
   const B = BOOKS[id] || BOOKS.sh; bookOf = B; tab = 0; page = 0;
   const card = $(`.card[data-id="${id}"]`).getBoundingClientRect(), book = $('#book');
   book.hidden = false; book.style.animation = 'none'; void book.offsetWidth; book.style.animation = '';
-  if (innerWidth > 760) book.style.left = Math.min(innerWidth - 620, Math.max(20, card.left + card.width / 2 - 300)) + 'px';
+  if (innerWidth > 760) book.style.left = Math.min(innerWidth - 740, Math.max(20, card.left)) + 'px';
   $('#spine').innerHTML = B.map((b, i) => `<button data-i="${i}">${b.t}</button>`).join('');
   $$('#spine button').forEach(b => b.onclick = () => { tab = +b.dataset.i; page = 0; drawLeaf(); });
   drawLeaf();
@@ -38,9 +39,9 @@ function openBook(id) {
 function drawLeaf() {
   const b = bookOf[tab], leaf = $('.leaf');
   $$('#spine button').forEach((x, i) => x.classList.toggle('on', i === tab));
-  $('#leafTitle').textContent = b.t;
+  $('#leafTitle').textContent = NAMES[ORDER[turn]] + '의 서책';
   const rows = $('#rows'); rows.className = 'rows' + (b.items ? ' items' : '');
-  const list = b.items || b.rows, per = b.items ? 6 : 4, pages = Math.ceil(list.length / per);
+  const list = b.items || b.rows, per = b.items ? 5 : 4, pages = Math.ceil(list.length / per);
   page = Math.min(page, pages - 1);
   rows.innerHTML = list.slice(page * per, page * per + per).map((r, i) => b.items
     ? `<li><button data-i="${i}"><img src="${IT(r[1])}" alt=""><b>${r[0]}</b><span>${r[2]}</span></button></li>`
@@ -76,7 +77,6 @@ function decided(who, name, tgt) {
   plan.push({ who: 'hg', name: '나한권', tgt: 'boss' }, { who: 'hj', name: '숨 고르기', tgt: null });
   execute();
 }
-const NAMES = { me: '연호', sh: '설향', hg: '혜공', hj: '하진' };
 async function execute() {
   busy = true; $$('.card').forEach(c => c.classList.remove('turn')); $$('.fig.pc').forEach(f => f.classList.remove('turn'));
   for (const p of plan) {
@@ -86,7 +86,10 @@ async function execute() {
       const t = $(`.fig.foe[data-id="${p.tgt}"]`), fr = f.getBoundingClientRect(), tr = t.getBoundingClientRect();
       f.style.setProperty('--dx', `calc(-50% - ${fr.left - tr.right + 40}px)`); f.classList.add('dash');
       await sleep(330); strikeFx(tr); t.classList.remove('hurt'); void t.offsetWidth; t.classList.add('hurt');
-      const pop = t.querySelector('.pop'); pop.textContent = p.name === '매화분광' ? '여러 군데가 베였다' : p.tgt === 'boss' ? '휘청한다' : '나가떨어졌다'; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+      const word = p.name === '매화분광' ? '여러 군데가 베였다' : p.tgt === 'boss' ? '휘청한다' : '나가떨어졌다';
+      { const sr = $('#stage').getBoundingClientRect(), pop = document.createElement('span'); pop.className = 'pop on'; pop.textContent = word; $('#fx').appendChild(pop);
+        const w = pop.getBoundingClientRect().width, cx = Math.max(w / 2 + 16, Math.min(sr.width - w / 2 - 16, tr.left + tr.width / 2 - sr.left));
+        pop.style.left = cx + 'px'; pop.style.top = (tr.top - sr.top + tr.height * .1) + 'px'; setTimeout(() => pop.remove(), 1400); }
       await sleep(380); f.classList.remove('dash'); await sleep(700);
     } else { await sleep(900); }
   }

@@ -17,15 +17,15 @@
   <div class="motes" aria-hidden="true"></div>
 
   <!-- 상대: 오른쪽 중경 -->
-  <figure class="fig foe f1" data-id="hs" style="--h:54vh;--x:60%;--y:78%;--d:4.2s">
+  <figure class="fig foe f1" data-id="hs" style="--h:52vh;--x:60%;--y:79%;--d:4.2s">
     <img src="../img/C10.webp" alt="흑살">
   </figure>
-  <figure class="fig foe f2" data-id="bs" style="--h:58vh;--x:79%;--y:83%;--d:4.8s">
+  <figure class="fig foe f2" data-id="bs" style="--h:55vh;--x:79.5%;--y:81%;--d:4.8s">
     <img src="../img/C10f.webp" alt="백살">
   </figure>
 
   <!-- 우리: 왼쪽 앞, 내가 가장 앞 -->
-  <figure class="fig ally a2" data-id="sh" style="--h:70vh;--x:27%;--y:86%;--d:4.5s">
+  <figure class="fig ally a2" data-id="sh" style="--h:66vh;--x:31%;--y:79%;--d:4.5s">
     <img src="../img/P_f2_2_sect.webp" alt="설향">
   </figure>
   <figure class="fig ally me" data-id="me" style="--h:112vh;--x:12%;--y:118%;--d:5s">
@@ -41,24 +41,24 @@
   <p class="call" id="call">혈영쌍살이 길을 막았다</p>
 </header>
 
-<!-- 상대 이름판: 오른쪽 위 -->
+<!-- 상대 이름판: 각자 머리 위 -->
 <section class="plates plates-foe" id="platesFoe">
-  <div class="plate" data-id="hs"><div class="nm"><b>흑살</b><i class="seal s-q" title="지금 자세">快</i></div><span class="rk">일류 완숙</span><span class="ln"><i style="--v:1"></i></span><span class="st">멀쩡하다</span></div>
-  <div class="plate" data-id="bs"><div class="nm"><b>백살</b><i class="seal s-y" title="지금 자세">柔</i></div><span class="rk">일류 완숙</span><span class="ln"><i style="--v:1"></i></span><span class="st">멀쩡하다</span></div>
+  <div class="plate" data-id="hs" style="--px:60%"><div class="nm"><b>흑살</b><i class="seal s-q" title="지금 자세">快</i></div><span class="rk">일류 완숙 · <span class="st">멀쩡하다</span></span><span class="ln"><i style="--v:1"></i></span></div>
+  <div class="plate" data-id="bs" style="--px:79.5%"><div class="nm"><b>백살</b><i class="seal s-y" title="지금 자세">柔</i></div><span class="rk">일류 완숙 · <span class="st">멀쩡하다</span></span><span class="ln"><i style="--v:1"></i></span></div>
 </section>
 
-<!-- 내 이름판: 왼쪽 아래 -->
+<!-- 우리 이름판: 내 곁에 세로로 -->
 <section class="plates plates-ally" id="platesAlly">
-  <div class="plate me" data-id="me"><div class="nm"><b>연호</b><i class="seal s-g">剛</i></div><span class="rk">일류 극 · 내공 넉넉</span><span class="ln"><i style="--v:1"></i></span><span class="st">멀쩡하다</span></div>
-  <div class="plate" data-id="sh"><div class="nm"><b>설향</b><i class="seal s-h">幻</i></div><span class="rk">일류 초입</span><span class="ln"><i style="--v:1"></i></span><span class="st">멀쩡하다</span></div>
+  <div class="plate" data-id="sh"><div class="nm"><b>설향</b><i class="seal s-h">幻</i></div><span class="rk">일류 초입 · <span class="st">멀쩡하다</span></span><span class="ln"><i style="--v:1"></i></span></div>
+  <div class="plate me" data-id="me"><div class="nm"><b>연호</b><i class="seal s-g">剛</i></div><span class="rk">일류 극 · <span class="st">멀쩡하다</span></span><span class="qi">내공 넉넉</span><span class="ln"><i style="--v:1"></i></span></div>
 </section>
 
 <!-- 명령 패 -->
 <nav class="tablets" id="tablets" aria-label="행동">
-  <button class="tab" data-k="atk"><b>초식</b></button>
-  <button class="tab" data-k="mov"><b>신법</b></button>
-  <button class="tab" data-k="bag"><b>품속</b></button>
-  <button class="tab" data-k="run"><b>물러섬</b></button>
+  <button class="tab" data-k="atk"><i class="em">招</i><b>초식</b></button>
+  <button class="tab" data-k="mov"><i class="em">身</i><b>신법</b></button>
+  <button class="tab" data-k="bag"><i class="em">囊</i><b>품속</b></button>
+  <button class="tab" data-k="run"><i class="em">退</i><b>물러섬</b></button>
 </nav>
 <div class="shards" id="shards" aria-hidden="true"></div>
 <nav class="fan" id="fan" aria-label="초식" hidden></nav>

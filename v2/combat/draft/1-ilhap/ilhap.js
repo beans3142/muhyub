@@ -5,6 +5,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const Q = new URLSearchParams(location.search);
 const scene = $('#scene'), call = $('#call');
 const BEATS = { 快: '剛', 剛: '幻', 幻: '柔', 柔: '快' };   // 앞이 뒤를 이긴다
+const KO = { 快: '쾌', 剛: '강', 幻: '환', 柔: '유' };
 const CLS = { 快: 's-q', 剛: 's-g', 幻: 's-h', 柔: 's-y' };
 const FORMS = {
   atk: [
@@ -28,7 +29,7 @@ const FORMS = {
 };
 const ST = { me: 1, sh: 1, hs: 1, bs: 1 };
 const WORD = v => v > .85 ? '멀쩡하다' : v > .6 ? '숨이 조금 거칠다' : v > .35 ? '피를 흘린다' : v > .15 ? '비틀거린다' : '쓰러지기 직전';
-let busy = false, picked = null;
+let busy = false, picked = null, fanAsk = '';
 
 function say(html) { call.classList.add('swap'); setTimeout(() => { call.innerHTML = html; call.classList.remove('swap'); }, 180); }
 const fig = id => $(`.fig[data-id="${id}"]`), plate = id => $(`.plate[data-id="${id}"]`);
@@ -53,36 +54,40 @@ function burst(btn) {
   for (let i = 0; i < 6; i++) {
     const s = document.createElement('i'); s.className = 'shard';
     s.style.left = (r.left + i * (r.width / 6)) + 'px'; s.style.top = r.top + 'px';
-    s.style.setProperty('--tx', `${(i - 3) * 30 - 60}px`); s.style.setProperty('--ty', `${-60 - i * 40}px`); s.style.setProperty('--r', `${(i - 2.5) * 14}deg`);
+    s.style.setProperty('--tx', `${-120 - (5 - i) * 34}px`); s.style.setProperty('--ty', `${-90 - Math.abs(i - 2.5) * 18}px`); s.style.setProperty('--r', `${(i - 2.5) * 16}deg`);
     box.appendChild(s);
   }
-  setTimeout(() => box.innerHTML = '', 500);
+  setTimeout(() => box.innerHTML = '', 450);
 }
 function openFan(k, btn) {
   if (busy) return;
   if (k === 'run') { say('물러설 틈이 없다. 쌍살이 앞뒤를 막고 있다'); replay(btn, 'shake'); return; }
   burst(btn); $('#tablets').classList.add('gone');
   const fan = $('#fan'); fan.innerHTML = ''; fan.hidden = false; fan.classList.remove('open', 'pick');
-  const list = FORMS[k], mobile = innerWidth <= 760;
+  const list = FORMS[k], mobile = innerWidth <= 760, n = list.length;
+  // 아래 축을 중심으로 부채처럼 편다. 패 수가 적으면 간격을 좁힌다.
+  const step = mobile ? 9 : 10, R = mobile ? 430 : 700;
+  fan.style.setProperty('--cx', mobile ? '50%' : '65.5%');
   list.forEach((f, i) => {
     const b = document.createElement('button'); b.className = 'form' + (f.no ? ' no' : '');
-    b.innerHTML = `<span class="sl ${CLS[f.my]}">${f.my}</span><b>${f.n}</b><span class="dt">${f.dt}</span>`;
-    // 오른쪽 아래 모서리에서 계단처럼 위로 펼친다
-    const fx = mobile ? -(6 + (i % 2) * (innerWidth * .49)) : -(36 + i * 46), fy = mobile ? -(72 + Math.floor(i / 2) * 64) : -(58 + i * 72);
-    b.style.setProperty('--fx', fx + 'px'); b.style.setProperty('--fy', fy + 'px'); b.style.setProperty('--fr', mobile ? '0deg' : `${-1.5 + i * .8}deg`);
-    b.style.setProperty('--fx0', '-40px'); b.style.setProperty('--fy0', '-60px'); b.style.setProperty('--dl', `${i * 45}ms`);
+    b.innerHTML = `<span class="sl ${CLS[f.my]}">${f.my}</span><b>${f.n}</b>`;
+    b.setAttribute('aria-label', `${f.n} · ${f.dt}`);
+    const a = (i - (n - 1) / 2) * step;
+    b.style.setProperty('--a', a + 'deg'); b.style.setProperty('--a0', (a * .2) + 'deg'); b.style.setProperty('--R', R + 'px');
+    b.style.setProperty('--dl', `${60 + Math.abs(i - (n - 1) / 2) * 50}ms`);
     b.addEventListener('mouseenter', () => hint(f)); b.addEventListener('focus', () => hint(f));
     b.addEventListener('mouseleave', () => hint(null));
-    b.addEventListener('click', () => { if (f.no) { say('내공이 모자라 절초를 펼칠 수 없다'); return; } choose(f, b, k); });
+    b.addEventListener('click', () => { if (f.no) { say('내공이 모자라 절초를 펼칠 수 없다'); replay(b, 'nope'); return; } choose(f, b, k); });
     fan.appendChild(b);
   });
   scene.classList.add('fanning');
   requestAnimationFrame(() => requestAnimationFrame(() => fan.classList.add('open')));
   $('#cancel').hidden = false;
-  say(k === 'atk' ? '어느 초식으로 받을까' : k === 'mov' ? '몸을 어떻게 놀릴까' : '품속에서 무엇을 꺼낼까');
+  fanAsk = k === 'atk' ? '어느 초식으로 받을까' : k === 'mov' ? '몸을 어떻게 놀릴까' : '품속에서 무엇을 꺼낼까'; say(fanAsk);
 }
 // 초식을 가리키면 상성이 맞는 상대가 붉게 깜박인다
 function hint(f) {
+  if (fanAsk) say(f ? `<em>${f.n}</em> — ${f.dt}` : fanAsk);
   for (const id of ['hs', 'bs']) {
     const my = plate(id).querySelector('.seal').textContent;
     fig(id).classList.toggle('weak', !!f && BEATS[f.my] === my);
@@ -90,14 +95,14 @@ function hint(f) {
   }
 }
 function closeAll() {
-  if (busy) return;
+  if (busy) return; fanAsk = '';
   const fan = $('#fan'); fan.classList.remove('open'); setTimeout(() => { fan.hidden = true; fan.innerHTML = ''; }, 300);
   $('#tablets').classList.remove('gone'); $('#cancel').hidden = true; scene.classList.remove('aiming', 'fanning'); hint(null);
   $$('.fig.foe').forEach(f => f.onclick = null);
   say('혈영쌍살이 길을 막았다');
 }
 function choose(f, btn, k) {
-  picked = f; hint(null); scene.classList.remove('fanning');
+  fanAsk = ''; picked = f; hint(null); scene.classList.remove('fanning');
   const fan = $('#fan'); btn.classList.add('chosen'); fan.classList.add('pick');
   setTimeout(() => { fan.hidden = true; fan.innerHTML = ''; }, 460);
   if (k !== 'atk') return run(f, null);
@@ -122,7 +127,7 @@ async function run(f, tgt) {
     replay(fig(tgt), 'hit'); stamp(tgt, f.my);
     setHp(tgt, ST[tgt] - (good ? .34 : .16));
     await sleep(700);
-    say(good ? `${f.my}가 ${my}를 꺾었다 — ${tgt === 'hs' ? '흑살' : '백살'}의 자세가 흩어진다` : `${tgt === 'hs' ? '흑살' : '백살'}이 받아 냈지만 옷자락이 갈라졌다`);
+    say(good ? `${KO[f.my]}의 묘리가 ${KO[my]}를 꺾었다 — ${tgt === 'hs' ? '흑살' : '백살'}의 자세가 흩어진다` : `${tgt === 'hs' ? '흑살' : '백살'}이 받아 냈지만 옷자락이 갈라졌다`);
     await sleep(1200);
   }
   // 상대의 반격

@@ -33,7 +33,7 @@ const PAGES = {
       { a: 'm', bg: 'village_war', dash: 1, html: art('P_m2_2_huashan', 24, 4, 140, { rot: -10, ghost: 14 }) + art('C13_2', 60, 22, 118, { rot: 24 }) + art('C13_3', 78, 30, 110, { rot: 38 }) + '<i class="qi" style="--qa:150deg;-webkit-mask:linear-gradient(90deg,transparent 42%,#000 52%);mask:linear-gradient(90deg,transparent 42%,#000 52%)"></i>' + blood(60, 26, 320, -18) + blood(80, 46, 200, 20) + sfx('쉭!', 36, 10, -12, 0, [70, 8]) + '<p class="move">매화횡소<small>쾌의 묘리 · 둘을 함께</small></p>' },
       { a: 'f', bg: 'village_war', clip: 'polygon(0 0, 100% 0, 94% 100%, 0 100%)', speed: [70, 30], html: art('C15', -6, -4, 170, { m: [30, -10, 230] }) + sfx('쿵!', 58, 54, 10, 1, [8, 56]) + nar('곽패의 도끼가 설향을 노린다.') },
       { a: 'd', clip: 'polygon(0 0, 100% 0, 100% 100%, 4% 100%)', halt: 1, html: art('P_f2_2_sect', 50, -2, 200, { m: [62, -4, 230] }) + nar('어떻게 할까.') + '<b class="halt">고비</b>' +
-        `<div class="choices"><button class="choice" style="--i:0" data-c="block">막아선다<small>내공 소모 큼</small></button><button class="choice" style="--i:1" data-c="strike">곽패를 친다<small>설향이 다칠 수 있다</small></button><button class="choice" style="--i:2" data-c="trust">설향을 믿는다</button></div>` },
+        `<div class="choices"><button class="choice" style="--i:0" data-c="block">막아선다<small>내공 소모 큼</small></button><button class="choice" style="--i:1" data-c="strike">곽패를 친다<small>설향이 다칠 수 있다</small></button><button class="choice" style="--i:2" data-c="trust">설향을 믿는다<small>내 손이 빈다</small></button></div>` },
     ],
   },
   block: {
@@ -97,11 +97,12 @@ async function show(key) {
 // 방침 인장: 몰아친다 → 버틴다 → 흘린다
 const POL = [['攻', '몰아친다'], ['守', '버틴다'], ['流', '흘린다']];
 let pi = 0;
-$('#seal').addEventListener('click', () => {
+const turnPolicy = () => {
   const s = $('#seal'); s.classList.add('turn');
-  setTimeout(() => { pi = (pi + 1) % POL.length; $('#glyph').textContent = POL[pi][0]; $('#polWord').textContent = POL[pi][1]; s.classList.remove('turn'); }, 220);
-});
-$('#speed').addEventListener('click', e => { pace = pace === 1 ? 1.8 : 1; e.target.textContent = pace === 1 ? '천천히 넘김' : '보통으로 넘김'; });
+  setTimeout(() => { pi = (pi + 1) % POL.length; $('#glyph').textContent = POL[pi][0]; $('#polWord').textContent = POL[pi][1]; const w = $('#polWord'); w.classList.remove('flip'); void w.offsetWidth; w.classList.add('flip'); s.classList.remove('turn'); }, 220);
+};
+$('#seal').addEventListener('click', turnPolicy); $('#polWord').addEventListener('click', turnPolicy);
+$('#speed').addEventListener('click', e => { pace = pace === 1 ? 1.8 : 1; e.target.textContent = pace === 1 ? '넘김 천천히' : '넘김 보통'; });
 
 show(Q.get('page') || 'open');
 })();

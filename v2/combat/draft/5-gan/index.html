@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>시안 5 · 간</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gan.css">
+</head>
+<body>
+<div class="moon"></div>
+<div class="bleed" id="bleed"><i class="l"></i><i class="r"></i><i class="b"></i></div>
+
+<main class="stage" id="stage">
+  <figure class="foe" id="foe">
+    <img src="../img/C04.webp" alt="흑의 검객">
+    <i class="wound" id="wound"></i>
+    <button class="part" data-p="head"  style="--x:55%;--y:9%;--w:24%;--h:13%"  aria-label="머리"></button>
+    <button class="part" data-p="torso" style="--x:55%;--y:31%;--w:34%;--h:24%" aria-label="몸통"></button>
+    <button class="part" data-p="rarm"  style="--x:30%;--y:40%;--w:26%;--h:34%" aria-label="오른팔"></button>
+    <button class="part" data-p="larm"  style="--x:86%;--y:36%;--w:24%;--h:26%" aria-label="왼팔"></button>
+    <button class="part" data-p="legs"  style="--x:54%;--y:80%;--w:56%;--h:38%" aria-label="다리"></button>
+    <span class="ring" id="ring"></span>
+  </figure>
+  <p class="tell" id="tell"></p>
+</main>
+
+<a class="back" href="../../">여섯 전투</a>
+<button class="pause" id="pause">멈춤</button>
+<p class="breath" id="breath">숨이 고르다.</p>
+<ul class="arts" id="arts"><li data-a="매화직도">매화직도</li><li data-a="매화단천">매화단천</li><li data-a="매화천망">매화천망</li></ul>
+<div class="flash" id="flash"></div>
+
+<script src="gan.js"></script>
+</body>
+</html>
