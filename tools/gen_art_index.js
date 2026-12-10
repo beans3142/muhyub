@@ -12,6 +12,7 @@ const GROUPS = [
   ['roster_fac2.json', '세력 초상 2차(오대세가·마교 계열·혈교·동창)'],
   ['roster_genre.json', '장르 묶음(출신 아이·특성 어른·사건 배경)'],
   ['roster_player.json', '주인공 전용(P_성별풍모_나이단계_옷, tools/build_player_art.py)'],
+  ['roster_v2cast.json', 'ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년)'],
   ['roster_npc2.json', '2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s)'],
 ];
 const has = id => fs.existsSync(path.join(root, 'art', 'chars', id + '.png'));
