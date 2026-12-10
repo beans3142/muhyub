@@ -116,3 +116,29 @@ ul { list-style: none; }
   .spine button { border-radius: 8px 8px 0 0; font-size: 14px; white-space: nowrap; }
   .banner { min-width: 0; width: 86vw; font-size: 19px; top: 46px; }
 }
+
+/* ---------- 상황 장면 ---------- */
+body.sc .fig { transition: left .9s var(--ease), top .9s var(--ease), height .9s var(--ease), transform .45s var(--ease), filter .3s, opacity 1s; }
+.fig.mob { width: calc(var(--h) * 1.05); }
+.fig.mob img { position: absolute; bottom: 0; height: 100%; animation-delay: calc(var(--i) * -.6s); }
+.fig.mob img:nth-child(1) { left: 0; height: 95%; z-index: 3; }
+.fig.mob img:nth-child(2) { left: 30%; z-index: 4; }
+.fig.mob img:nth-child(3) { left: 58%; height: 93%; z-index: 3; }
+.fig.mob img:nth-child(4) { left: 14%; height: 82%; bottom: 10%; z-index: 1; filter: brightness(.6); }
+.fig.mob img:nth-child(5) { left: 44%; height: 80%; bottom: 11%; z-index: 1; filter: brightness(.56); }
+.fig.enter.from-r img { animation: enterR .8s var(--ease) both, idle 3.6s ease-in-out .8s infinite; }
+.fig.enter.from-l img { animation: enterL .8s var(--ease) both, idle 3.6s ease-in-out .8s infinite; }
+@keyframes enterR { from { translate: 50vw 0; opacity: 0; } }
+@keyframes enterL { from { translate: -40vw -6vh; opacity: 0; } }
+.fig.leave { opacity: 0; transform: translate(-150%, -100%); transition: transform 1.2s var(--ease), opacity 1.2s; }
+.fig.leave-r { transform: translate(10%, -100%); }
+.fig.pair img { filter: drop-shadow(0 0 16px rgba(243, 217, 154, .95)); }
+.fig.down { transform: translate(-50%, -100%) translateY(12%) rotate(-5deg); }
+.fig.down img { filter: brightness(.5) saturate(.6); }
+.card.enter { animation: cardIn .7s var(--ease) both; }
+@keyframes cardIn { from { transform: translateY(60px); opacity: 0; } }
+.card.grow h3 { color: var(--gold2); text-shadow: 0 0 16px rgba(243, 217, 154, .8); }
+.card .pol { justify-self: start; margin-top: 4px; padding: 4px 10px; border-radius: 99px; font: 500 14px/1.2 'Noto Sans KR'; color: var(--gold2); background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px rgba(243, 217, 154, .45); cursor: pointer; transition: transform .2s; }
+.card .pol::before { content: '방침 · '; color: var(--mute); }
+.card .pol.flip { transform: rotateX(90deg); }
+.card.troop .bust { -webkit-mask: linear-gradient(90deg, #000 70%, transparent 98%); mask: linear-gradient(90deg, #000 70%, transparent 98%); filter: sepia(.25); }

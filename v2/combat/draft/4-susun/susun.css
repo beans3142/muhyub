@@ -129,3 +129,27 @@ body.holding .ghost { opacity: 1; transition: opacity .2s, left 0s; }
   .tier { font-size: 13px; left: 38px; bottom: 8px; }
 }
 .fig.flee { transform: translateX(40vw); opacity: 0; transition: transform 1.4s ease-in, opacity 1.2s .2s; }
+
+/* ---------- 상황 장면 ---------- */
+body.sc .fig { transition: transform .45s var(--ease), filter .4s, opacity .6s, left .9s var(--ease), right .9s var(--ease), height .9s var(--ease); }
+.fig.sfoe { filter: grayscale(.85) drop-shadow(0 0 1px var(--ver2)) drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
+.fig.sfoe img { filter: sepia(.35) hue-rotate(-20deg) saturate(1.9); }
+.fig.ally { filter: grayscale(.9) drop-shadow(0 0 1px var(--navy2)) drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
+.fig.ally img { filter: sepia(.2) hue-rotate(185deg) saturate(1.2) brightness(.85); }
+.fig.back { filter: grayscale(1) brightness(.72) blur(.4px); z-index: 0; }
+.fig.back img { filter: none; }
+.fig.hot { filter: grayscale(.6) drop-shadow(0 0 2px #fff) drop-shadow(0 18px 18px rgba(0,0,0,.6)) !important; z-index: 3; }
+.fig.mob { aspect-ratio: 1.05; }
+.fig.mob img { position: absolute; bottom: 0; height: 100%; animation-delay: calc(var(--i) * -.7s); }
+.fig.mob img:nth-child(1) { left: 0; height: 95%; z-index: 3; }
+.fig.mob img:nth-child(2) { left: 30%; z-index: 4; }
+.fig.mob img:nth-child(3) { left: 58%; height: 93%; z-index: 3; }
+.fig.mob img:nth-child(4) { left: 14%; height: 82%; bottom: 10%; z-index: 1; opacity: .7; }
+.fig.mob img:nth-child(5) { left: 44%; height: 80%; bottom: 11%; z-index: 1; opacity: .65; }
+.fig.enter.from-r img { animation: inR .8s var(--ease) both, breath 4.2s ease-in-out .8s infinite; }
+.fig.enter.from-l img { animation: inL .8s var(--ease) both, breath 4.2s ease-in-out .8s infinite; }
+@keyframes inR { from { translate: 45vw 0; opacity: 0; } }
+@keyframes inL { from { translate: -45vw 0; opacity: 0; } }
+.flag.ally b { background: linear-gradient(90deg, #4a6aa8, #5d7fc0); }
+.flag.gone { opacity: 0; }
+.flag.grow b { box-shadow: 0 0 0 2px #f3d99a inset, 0 0 18px rgba(243, 217, 154, .8); }

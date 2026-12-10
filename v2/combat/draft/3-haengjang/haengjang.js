@@ -31,7 +31,7 @@ function openBook(id) {
   const B = BOOKS[id] || BOOKS.sh; bookOf = B; tab = 0; page = 0;
   const card = $(`.card[data-id="${id}"]`).getBoundingClientRect(), book = $('#book');
   book.hidden = false; book.style.animation = 'none'; void book.offsetWidth; book.style.animation = '';
-  if (innerWidth > 760) book.style.left = Math.min(innerWidth - 740, Math.max(20, card.left)) + 'px';
+  if (innerWidth > 760) book.style.left = Math.min(innerWidth - 740, Math.max(20, document.body.classList.contains('sc') ? card.right + 16 : card.left)) + 'px';
   $('#spine').innerHTML = B.map((b, i) => `<button data-i="${i}">${b.t}</button>`).join('');
   $$('#spine button').forEach(b => b.onclick = () => { tab = +b.dataset.i; page = 0; drawLeaf(); });
   drawLeaf();
@@ -104,7 +104,111 @@ function strikeFx(tr) {
   for (let i = 0; i < 14; i++) { const p = document.createElement('i'); p.className = 'petal'; p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.setProperty('--px', `${(Math.random() - .5) * 320}px`); p.style.setProperty('--py', `${(Math.random() - .3) * 260}px`); fx.appendChild(p); setTimeout(() => p.remove(), 1200); }
 }
 
-setTurn(0);
+// ---------- 상황 장면(?sc=): 나만 서책에서 고른다. 동료는 카드에 적힌 방침대로 알아서 움직인다 ----------
+const C = window.CAST && CAST.cur;
+if (C) {
+  document.body.classList.add('sc');
+  const M = {}, POL = ['나를 지킨다', '몰아친다', '물러선다'];
+  const side = id => C.foe.some(m => m.id === id) || C.beats.some(b => b.foe && b.foe.id === id) ? 'foe' : 'ally';
+  BOOKS.me[2].rows.unshift(['물러선다', '유 · 내공 소모 적음', '등을 보이지 않고 거리를 벌린다']);
+  function slots(sd, list) {
+    const named = list.filter(m => !m.mob && m.id !== 'me'), mob = list.find(m => m.mob), out = {};
+    if (sd === 'ally') {
+      out.me = { x: 61, y: 84, h: 46 };
+      [{ x: 71.5, y: 80, h: 42 }, { x: 81.5, y: 82, h: 42 }].forEach((s, i) => named[i] && (out[named[i].id] = s));
+      if (mob) out[mob.id] = { x: named.length > 1 ? 91 : 84, y: 75, h: 34 };
+    } else {
+      const F = named.length === 1 ? (mob ? [{ x: 18, y: 86, h: 52 }] : [{ x: 24, y: 90, h: 58 }]) : named.length === 2 ? [{ x: 11, y: 83, h: 46 }, { x: 33, y: 86, h: 48 }] : [{ x: 9, y: 80, h: 40 }, { x: 38, y: 82, h: 42 }, { x: 23.5, y: 90, h: 54 }];
+      named.forEach((m, i) => out[m.id] = F[i]);
+      if (mob) out[mob.id] = named.length === 1 ? { x: 38, y: 78, h: 38 } : { x: 23, y: 72, h: 32 };
+    }
+    return out;
+  }
+  const figHTML = (m, sd, s) => `<figure class="fig ${sd === 'foe' ? 'foe' : 'pc'}${m.mob ? ' mob' : ''}" data-id="${m.id}" style="--x:${s.x}%;--y:${s.y}%;--h:${s.h}vh">${m.mob ? m.mob.map((n, i) => `<img src="${CAST.img(n)}" alt="" style="--i:${i}">`).join('') : `<img src="${CAST.img(m.img)}" alt="${m.n}">`}<span class="pop"></span></figure>`;
+  const cardHTML = m => `<article class="card${m.mob ? ' troop' : ''}" data-id="${m.id}"><div class="bust" style="--img:url(${CAST.img(m.mob ? m.mob[1] : m.img)});--bx:50%;--bs:${m.mob ? 260 : 300}%"></div><h3>${m.n}</h3><p class="st">${m.mob ? '두텁다' : '멀쩡하다'}</p>${m.id === 'me' ? '<p class="qi">내공 넉넉</p>' : `<button class="pol" title="방침 바꾸기">${m.mob ? '방진을 지킨다' : POL[0]}</button>`}</article>`;
+  function place(sd, list) {
+    const s = slots(sd, list), fx = $('#fx');
+    list.forEach(m => {
+      M[m.id] = m; let f = $(`.fig[data-id="${m.id}"]`);
+      if (!f) { fx.insertAdjacentHTML('beforebegin', figHTML(m, sd, s[m.id])); f = $(`.fig[data-id="${m.id}"]`); f.style.zIndex = Math.round(s[m.id].y); }
+      else { f.style.setProperty('--x', s[m.id].x + '%'); f.style.setProperty('--y', s[m.id].y + '%'); f.style.setProperty('--h', s[m.id].h + 'vh'); }
+      if (sd === 'ally' && !$(`.card[data-id="${m.id}"]`)) {
+        $('#party').insertAdjacentHTML(m.id === 'me' ? 'afterbegin' : 'beforeend', cardHTML(m));
+        const pb = $(`.card[data-id="${m.id}"] .pol`); if (pb) pb.onclick = () => { if (m.mob) return; pb.textContent = POL[(POL.indexOf(pb.textContent) + 1) % 3]; pb.classList.add('flip'); setTimeout(() => pb.classList.toggle('flip', false), 300); };
+      }
+    });
+  }
+  $$('.fig').forEach(f => f.parentNode.removeChild(f)); $('#party').innerHTML = '';
+  $('.bg').style.backgroundImage = `url(${CAST.bg(C.bg)})`;
+  place('ally', C.ally); place('foe', C.foe);
+  ORDER.length = 0; ORDER.push('me'); NAMES.me = '연호';
+  let bi = 0;
+  const mine = b => b.who === 'me' && ['hit', 'fall', 'flee'].includes(b.k);
+  const card = id => $(`.card[data-id="${id}"]`), fg = id => $(`.fig[data-id="${id}"]`);
+  const nmOf = id => M[id] ? M[id].n : '';
+  function popAt(el, word) {
+    const sr = $('#stage').getBoundingClientRect(), tr = el.getBoundingClientRect(), pop = document.createElement('span'); pop.className = 'pop on'; pop.textContent = word; $('#fx').appendChild(pop);
+    const w = pop.getBoundingClientRect().width, cx = Math.max(w / 2 + 16, Math.min(sr.width - w / 2 - 16, tr.left + tr.width / 2 - sr.left));
+    pop.style.left = cx + 'px'; pop.style.top = (tr.top - sr.top + tr.height * .1) + 'px'; setTimeout(() => pop.parentNode && pop.parentNode.removeChild(pop), 1500);
+  }
+  async function dash(a, t, word) {
+    const f = fg(a), tg = fg(t), fr = f.getBoundingClientRect(), tr = tg.getBoundingClientRect();
+    const dx = side(a) === 'foe' ? `calc(-50% + ${tr.left - fr.right + 40}px)` : `calc(-50% - ${fr.left - tr.right + 40}px)`;
+    f.style.setProperty('--dx', dx); f.classList.add('dash'); await sleep(330);
+    strikeFx(tr); tg.classList.toggle('hurt', false); void tg.offsetWidth; tg.classList.add('hurt'); if (word) popAt(tg, word);
+    await sleep(380); f.classList.toggle('dash', false); await sleep(500);
+  }
+  function hurtCard(id, txt) { const c = card(id); if (!c) return; c.classList.toggle('hit', false); void c.offsetWidth; c.classList.add('hit'); const st = c.querySelector('.st'); st.textContent = txt; st.classList.add('bad'); }
+  async function ev(b) {
+    if (b.k === 'join' || b.k === 'cut') {
+      const m = b.ally || b.foe, sd = b.k === 'join' ? 'ally' : 'foe', list = sd === 'ally' ? C.ally : C.foe; if (!list.includes(m)) list.push(m);
+      place(sd, list); fg(m.id).classList.add('enter', sd === 'ally' ? 'from-r' : 'from-l'); if (card(m.id)) card(m.id).classList.add('enter');
+      banner(b.s); await sleep(2200); return;
+    }
+    if (b.k === 'swap') { fg(b.who).classList.add('pair'); fg(b.to).classList.add('pair'); banner(b.s); await sleep(2300); $$('.fig.pair').forEach(f => f.classList.toggle('pair', false)); return; }
+    if (b.k === 'grow') { card('me').classList.add('grow'); banner(`<em>간파</em> — ${b.s}`); await sleep(2600); return; }
+    if (b.k === 'flee') { fg(b.who).classList.add('leave'); banner(b.s); await sleep(1900); return; }
+    if (b.k === 'war') {
+      if (b.to) { fg(b.who).classList.add('pair'); fg(b.to).classList.add('pair'); }
+      else if (b.who) { $$('.fig.pair').forEach(f => f.classList.toggle('pair', false)); fg('f2').classList.add('leave'); }
+      banner(b.s); await sleep(2500); return;
+    }
+    // 동료·상대의 수: 동료는 카드에 적힌 방침대로 움직인 것으로 보여 준다
+    const pol = side(b.who) === 'ally' && card(b.who) && card(b.who).querySelector('.pol');
+    banner(`${nmOf(b.who)}${pol ? ` · 방침대로` : ''}${b.art ? ` — <em>${b.art}</em>` : ''}`);
+    await dash(b.who, b.to, b.k === 'hit' ? '휘청한다' : b.k === 'maim' ? '팔이 꺾였다' : '맞았다');
+    if (side(b.to) === 'ally') hurtCard(b.to, b.k === 'maim' ? '왼팔을 못 쓴다' : '피를 흘린다');
+    banner(b.s); await sleep(1900);
+  }
+  async function flow() {
+    busy = true; $('#book').hidden = true;
+    while (bi < C.beats.length && !mine(C.beats[bi])) { await ev(C.beats[bi]); bi++; }
+    if (bi >= C.beats.length) { banner('판이 끝났다. 처음부터 다시 본다'); await sleep(2200); location.reload(); return; }
+    busy = false; unbanner(); const b = C.beats[bi]; setTurn(0); card('me').classList.add('turn');
+    const tab = b.k === 'flee' ? 2 : b.art === '진천뢰' ? 3 : 0, row = b.k === 'flee' ? 0 : b.art === '진천뢰' ? 3 : b.k === 'fall' ? 2 : 1;
+    const nx = ['wait:700']; if (tab) nx.push(`click:#spine button >> nth=${tab}`, 'wait:700');
+    nx.push(`hover:#rows li:nth-child(${row ? 1 : 2}) button`, 'wait:600', `hover:#rows li:nth-child(${row + 1}) button`, 'wait:800', `click:#rows li:nth-child(${row + 1}) button`);
+    if (b.k !== 'flee') nx.push('wait:900', `click:.fig[data-id=${b.to}]`);
+    window.NEXT = nx;
+  }
+  // 내 수: 고른 뒤(공격이면 상대까지) 바로 펼친다
+  const _pick = pick;
+  pick = (name, item) => {
+    if (busy) return; const b = C.beats[bi];
+    if (b.k === 'flee') { $('#book').hidden = true; return mineGo(name, null); }
+    $('#book').hidden = true; $('#stage').classList.add('aim'); banner(`<em>${name}</em> — 누구를 노릴까`);
+    $$('.fig.foe').forEach(f => f.onclick = () => { $('#stage').classList.toggle('aim', false); $$('.fig.foe').forEach(x => x.onclick = null); mineGo(name, f.dataset.id); });
+  };
+  async function mineGo(name, tgt) {
+    busy = true; const b = C.beats[bi]; card('me').classList.toggle('turn', false); $$('.fig.pc').forEach(f => f.classList.toggle('turn', false));
+    banner(`연호 — <em>${name}</em>`);
+    if (tgt) { await dash('me', tgt, M[tgt] && M[tgt].mob ? '무리가 얇아졌다' : b.k === 'fall' ? '쓰러졌다' : '휘청한다'); if (b.k === 'fall') fg(tgt).classList.add('down'); }
+    else { fg('me').classList.add('leave-r'); await sleep(900); fg('me').classList.toggle('leave-r', false); }
+    banner(b.art ? b.s.split(b.art).join(name) : b.s); await sleep(2000);
+    bi++; flow();
+  }
+  banner(C.line); busy = true; setTimeout(flow, 1800);
+} else setTurn(0);
 if (Q.get('state') === 'items') setTimeout(() => $$('#spine button')[3].click(), 300);
 if (Q.get('state') === 'hover') setTimeout(() => $$('#rows button')[0].dispatchEvent(new Event('mouseenter')), 300);
 })();
