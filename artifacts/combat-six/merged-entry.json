@@ -1,0 +1,25 @@
+{
+  "url": "http://localhost:3000/v2/combat/",
+  "start": "2026-12-10T00:01:44.939Z",
+  "cases": [
+    {
+      "name": "V1 and V2 entry links open the six scenes",
+      "passed": true
+    }
+  ],
+  "environmentNotes": [
+    {
+      "name": "V1 and V2 entry links open the six scenes",
+      "url": "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap",
+      "reason": "기존 V1/V2 외부 글꼴이 Cloud 네트워크 정책으로 차단됨. 시스템 글꼴로 정상 진행."
+    },
+    {
+      "name": "V1 and V2 entry links open the six scenes",
+      "url": "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap",
+      "reason": "기존 V1/V2 외부 글꼴이 Cloud 네트워크 정책으로 차단됨. 시스템 글꼴로 정상 진행."
+    }
+  ],
+  "end": "2026-12-10T00:01:51.480Z",
+  "passed": 1,
+  "failed": 0
+}

@@ -1,0 +1,1057 @@
+{
+  "url": "http://localhost:3000/v2/combat/",
+  "start": "2026-12-09T23:58:34.563Z",
+  "cases": [
+    {
+      "name": "six entries and 390px usable layouts",
+      "passed": true
+    },
+    {
+      "name": "pokemon matched spar victory, hidden health, restart and end lock",
+      "passed": true
+    },
+    {
+      "name": "pokemon two-realm frontal gap",
+      "passed": true
+    },
+    {
+      "name": "pokemon master solo sweep and army morale",
+      "passed": true
+    },
+    {
+      "name": "pokemon pursuit and escape complete through movement",
+      "passed": true
+    },
+    {
+      "name": "pokemon lost arm remains through recovery",
+      "passed": true
+    },
+    {
+      "name": "chronicle matched spar victory, hidden health, restart and end lock",
+      "passed": true
+    },
+    {
+      "name": "chronicle two-realm frontal gap",
+      "passed": true
+    },
+    {
+      "name": "chronicle master solo sweep and army morale",
+      "passed": true
+    },
+    {
+      "name": "chronicle pursuit and escape complete through movement",
+      "passed": true
+    },
+    {
+      "name": "chronicle lost arm remains through recovery",
+      "passed": true
+    },
+    {
+      "name": "rpg matched spar victory, hidden health, restart and end lock",
+      "passed": true
+    },
+    {
+      "name": "rpg two-realm frontal gap",
+      "passed": true
+    },
+    {
+      "name": "rpg master solo sweep and army morale",
+      "passed": true
+    },
+    {
+      "name": "rpg pursuit and escape complete through movement",
+      "passed": true
+    },
+    {
+      "name": "rpg lost arm remains through recovery",
+      "passed": true
+    },
+    {
+      "name": "tempo matched spar victory, hidden health, restart and end lock",
+      "passed": true
+    },
+    {
+      "name": "tempo two-realm frontal gap",
+      "passed": true
+    },
+    {
+      "name": "tempo master solo sweep and army morale",
+      "passed": true
+    },
+    {
+      "name": "tempo pursuit and escape complete through movement",
+      "passed": true
+    },
+    {
+      "name": "tempo lost arm remains through recovery",
+      "passed": true
+    },
+    {
+      "name": "cooldown matched spar victory, hidden health, restart and end lock",
+      "passed": true
+    },
+    {
+      "name": "cooldown two-realm frontal gap",
+      "passed": true
+    },
+    {
+      "name": "cooldown master solo sweep and army morale",
+      "passed": true
+    },
+    {
+      "name": "cooldown pursuit and escape complete through movement",
+      "passed": true
+    },
+    {
+      "name": "cooldown lost arm remains through recovery",
+      "passed": true
+    },
+    {
+      "name": "hybrid matched spar victory, hidden health, restart and end lock",
+      "passed": true
+    },
+    {
+      "name": "hybrid two-realm frontal gap",
+      "passed": true
+    },
+    {
+      "name": "hybrid master solo sweep and army morale",
+      "passed": true
+    },
+    {
+      "name": "hybrid pursuit and escape complete through movement",
+      "passed": true
+    },
+    {
+      "name": "hybrid lost arm remains through recovery",
+      "passed": true
+    },
+    {
+      "name": "pokemon real rank cap, stage persistence and martial seal",
+      "passed": true
+    },
+    {
+      "name": "pokemon substitute absorbs, wounded body never heals itself",
+      "passed": true
+    },
+    {
+      "name": "chronicle automation stops at reinforcements and resumes explicitly",
+      "passed": true
+    },
+    {
+      "name": "RPG catalog, search, finite item quantity and one-arm restriction",
+      "passed": true
+    },
+    {
+      "name": "tempo style preview differs and agile permits consecutive player actions",
+      "passed": true
+    },
+    {
+      "name": "cooldown real recovery gates, time pause and scheduled arrivals",
+      "passed": true
+    },
+    {
+      "name": "hybrid ranks, cooldown, items and explicit automation",
+      "passed": true
+    },
+    {
+      "name": "pokemon exhausted choices recover without healing injuries",
+      "passed": true
+    },
+    {
+      "name": "chronicle exhausted choices recover without healing injuries",
+      "passed": true
+    },
+    {
+      "name": "rpg exhausted choices recover without healing injuries",
+      "passed": true
+    },
+    {
+      "name": "tempo exhausted choices recover without healing injuries",
+      "passed": true
+    },
+    {
+      "name": "cooldown exhausted choices recover without healing injuries",
+      "passed": true
+    },
+    {
+      "name": "hybrid exhausted choices recover without healing injuries",
+      "passed": true
+    },
+    {
+      "name": "pokemon experience and awakening from threatened play",
+      "passed": true
+    },
+    {
+      "name": "chronicle experience and awakening from threatened play",
+      "passed": true
+    },
+    {
+      "name": "rpg experience and awakening from threatened play",
+      "passed": true
+    },
+    {
+      "name": "tempo experience and awakening from threatened play",
+      "passed": true
+    },
+    {
+      "name": "cooldown experience and awakening from threatened play",
+      "passed": true
+    },
+    {
+      "name": "hybrid experience and awakening from threatened play",
+      "passed": true
+    },
+    {
+      "name": "pokemon actual amputation and recovery preserve left-handed combat",
+      "passed": true
+    },
+    {
+      "name": "chronicle actual amputation does not disappear on breathing",
+      "passed": true
+    },
+    {
+      "name": "RPG actual amputation disables two-handed art",
+      "passed": true
+    },
+    {
+      "name": "tempo amputation during strong recovery leaves a live defensive turn",
+      "passed": true
+    },
+    {
+      "name": "cooldown exposed meditation can cost an arm and still permit defense",
+      "passed": true
+    },
+    {
+      "name": "hybrid exposed strong art can lose an arm without automatic healing",
+      "passed": true
+    },
+    {
+      "name": "pokemon poison is an ongoing effect and flare always has a price",
+      "passed": true
+    },
+    {
+      "name": "chronicle poison is an ongoing effect and flare always has a price",
+      "passed": true
+    },
+    {
+      "name": "rpg poison is an ongoing effect and flare always has a price",
+      "passed": true
+    },
+    {
+      "name": "tempo poison is an ongoing effect and flare always has a price",
+      "passed": true
+    },
+    {
+      "name": "cooldown poison is an ongoing effect and flare always has a price",
+      "passed": true
+    },
+    {
+      "name": "hybrid poison is an ongoing effect and flare always has a price",
+      "passed": true
+    },
+    {
+      "name": "pokemon reinforcements actually enter the ongoing fight",
+      "passed": true
+    },
+    {
+      "name": "chronicle reinforcements actually enter the ongoing fight",
+      "passed": true
+    },
+    {
+      "name": "rpg reinforcements actually enter the ongoing fight",
+      "passed": true
+    },
+    {
+      "name": "tempo reinforcements actually enter the ongoing fight",
+      "passed": true
+    },
+    {
+      "name": "cooldown reinforcements actually enter the ongoing fight",
+      "passed": true
+    },
+    {
+      "name": "hybrid reinforcements actually enter the ongoing fight",
+      "passed": true
+    },
+    {
+      "name": "pokemon cultivation depth differs from reserve percentage",
+      "passed": true
+    },
+    {
+      "name": "chronicle cultivation depth differs from reserve percentage",
+      "passed": true
+    },
+    {
+      "name": "rpg cultivation depth differs from reserve percentage",
+      "passed": true
+    },
+    {
+      "name": "tempo cultivation depth differs from reserve percentage",
+      "passed": true
+    },
+    {
+      "name": "cooldown cultivation depth differs from reserve percentage",
+      "passed": true
+    },
+    {
+      "name": "hybrid cultivation depth differs from reserve percentage",
+      "passed": true
+    },
+    {
+      "name": "prepared Pokemon underdog can reverse one realm at a lasting price",
+      "passed": true
+    },
+    {
+      "name": "cooldown live controls survive a held pointer while text updates",
+      "passed": true
+    },
+    {
+      "name": "V1 and V2 entry links open the six scenes",
+      "passed": true
+    },
+    {
+      "name": "pokemon numbered keyboard commands are functional",
+      "passed": true
+    },
+    {
+      "name": "chronicle numbered keyboard commands are functional",
+      "passed": true
+    },
+    {
+      "name": "rpg numbered keyboard commands are functional",
+      "passed": true
+    },
+    {
+      "name": "tempo numbered keyboard commands are functional",
+      "passed": true
+    },
+    {
+      "name": "cooldown numbered keyboard commands are functional",
+      "passed": true
+    },
+    {
+      "name": "hybrid numbered keyboard commands are functional",
+      "passed": true
+    },
+    {
+      "name": "hybrid failed contact cannot apply poison through superior guard",
+      "passed": true
+    },
+    {
+      "name": "chronicle direct pointer intervention reliably stops automatic play",
+      "passed": true
+    },
+    {
+      "name": "hybrid direct pointer intervention reliably stops automatic play",
+      "passed": true
+    },
+    {
+      "name": "chronicle reads opponent form and switches an actual learned martial art",
+      "passed": true
+    },
+    {
+      "name": "chronicle ally interception beats losing a trail at the same boundary",
+      "passed": true
+    },
+    {
+      "name": "tempo incoming enemy intercepts instead of moving the fleeing target",
+      "passed": true
+    },
+    {
+      "name": "cooldown incoming enemy intercepts instead of moving the fleeing target",
+      "passed": true
+    },
+    {
+      "name": "hybrid incoming enemy intercepts instead of moving the fleeing target",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario spar/hero",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario spar/soldier",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario spar/leader",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario spar/strategist",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario death/hero",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario death/soldier",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario death/leader",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario death/strategist",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario group/hero",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario group/soldier",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario group/leader",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario group/strategist",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario melee/hero",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario melee/soldier",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario melee/leader",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario melee/strategist",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario war/hero",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario war/soldier",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario war/leader",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario war/strategist",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario chase/hero",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario chase/soldier",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario chase/leader",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario chase/strategist",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario escape/hero",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario escape/soldier",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario escape/leader",
+      "passed": true
+    },
+    {
+      "name": "pokemon scenario escape/strategist",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario spar/hero",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario spar/soldier",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario spar/leader",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario spar/strategist",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario death/hero",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario death/soldier",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario death/leader",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario death/strategist",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario group/hero",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario group/soldier",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario group/leader",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario group/strategist",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario melee/hero",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario melee/soldier",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario melee/leader",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario melee/strategist",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario war/hero",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario war/soldier",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario war/leader",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario war/strategist",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario chase/hero",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario chase/soldier",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario chase/leader",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario chase/strategist",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario escape/hero",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario escape/soldier",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario escape/leader",
+      "passed": true
+    },
+    {
+      "name": "chronicle scenario escape/strategist",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario spar/hero",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario spar/soldier",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario spar/leader",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario spar/strategist",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario death/hero",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario death/soldier",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario death/leader",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario death/strategist",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario group/hero",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario group/soldier",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario group/leader",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario group/strategist",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario melee/hero",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario melee/soldier",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario melee/leader",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario melee/strategist",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario war/hero",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario war/soldier",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario war/leader",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario war/strategist",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario chase/hero",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario chase/soldier",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario chase/leader",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario chase/strategist",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario escape/hero",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario escape/soldier",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario escape/leader",
+      "passed": true
+    },
+    {
+      "name": "rpg scenario escape/strategist",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario spar/hero",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario spar/soldier",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario spar/leader",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario spar/strategist",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario death/hero",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario death/soldier",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario death/leader",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario death/strategist",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario group/hero",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario group/soldier",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario group/leader",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario group/strategist",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario melee/hero",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario melee/soldier",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario melee/leader",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario melee/strategist",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario war/hero",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario war/soldier",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario war/leader",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario war/strategist",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario chase/hero",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario chase/soldier",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario chase/leader",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario chase/strategist",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario escape/hero",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario escape/soldier",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario escape/leader",
+      "passed": true
+    },
+    {
+      "name": "tempo scenario escape/strategist",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario spar/hero",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario spar/soldier",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario spar/leader",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario spar/strategist",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario death/hero",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario death/soldier",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario death/leader",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario death/strategist",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario group/hero",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario group/soldier",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario group/leader",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario group/strategist",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario melee/hero",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario melee/soldier",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario melee/leader",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario melee/strategist",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario war/hero",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario war/soldier",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario war/leader",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario war/strategist",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario chase/hero",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario chase/soldier",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario chase/leader",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario chase/strategist",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario escape/hero",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario escape/soldier",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario escape/leader",
+      "passed": true
+    },
+    {
+      "name": "cooldown scenario escape/strategist",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario spar/hero",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario spar/soldier",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario spar/leader",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario spar/strategist",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario death/hero",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario death/soldier",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario death/leader",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario death/strategist",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario group/hero",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario group/soldier",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario group/leader",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario group/strategist",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario melee/hero",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario melee/soldier",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario melee/leader",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario melee/strategist",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario war/hero",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario war/soldier",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario war/leader",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario war/strategist",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario chase/hero",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario chase/soldier",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario chase/leader",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario chase/strategist",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario escape/hero",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario escape/soldier",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario escape/leader",
+      "passed": true
+    },
+    {
+      "name": "hybrid scenario escape/strategist",
+      "passed": true
+    }
+  ],
+  "environmentNotes": [
+    {
+      "name": "V1 and V2 entry links open the six scenes",
+      "url": "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap",
+      "reason": "기존 V1/V2 외부 글꼴이 Cloud 네트워크 정책으로 차단됨. 시스템 글꼴로 정상 진행."
+    },
+    {
+      "name": "V1 and V2 entry links open the six scenes",
+      "url": "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap",
+      "reason": "기존 V1/V2 외부 글꼴이 Cloud 네트워크 정책으로 차단됨. 시스템 글꼴로 정상 진행."
+    }
+  ],
+  "end": "2026-12-10T00:02:57.496Z",
+  "passed": 259,
+  "failed": 0
+}

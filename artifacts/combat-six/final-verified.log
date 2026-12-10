@@ -1,0 +1,260 @@
+PASS six entries and 390px usable layouts
+PASS pokemon matched spar victory, hidden health, restart and end lock
+PASS pokemon two-realm frontal gap
+PASS pokemon master solo sweep and army morale
+PASS pokemon pursuit and escape complete through movement
+PASS pokemon lost arm remains through recovery
+PASS chronicle matched spar victory, hidden health, restart and end lock
+PASS chronicle two-realm frontal gap
+PASS chronicle master solo sweep and army morale
+PASS chronicle pursuit and escape complete through movement
+PASS chronicle lost arm remains through recovery
+PASS rpg matched spar victory, hidden health, restart and end lock
+PASS rpg two-realm frontal gap
+PASS rpg master solo sweep and army morale
+PASS rpg pursuit and escape complete through movement
+PASS rpg lost arm remains through recovery
+PASS tempo matched spar victory, hidden health, restart and end lock
+PASS tempo two-realm frontal gap
+PASS tempo master solo sweep and army morale
+PASS tempo pursuit and escape complete through movement
+PASS tempo lost arm remains through recovery
+PASS cooldown matched spar victory, hidden health, restart and end lock
+PASS cooldown two-realm frontal gap
+PASS cooldown master solo sweep and army morale
+PASS cooldown pursuit and escape complete through movement
+PASS cooldown lost arm remains through recovery
+PASS hybrid matched spar victory, hidden health, restart and end lock
+PASS hybrid two-realm frontal gap
+PASS hybrid master solo sweep and army morale
+PASS hybrid pursuit and escape complete through movement
+PASS hybrid lost arm remains through recovery
+PASS pokemon real rank cap, stage persistence and martial seal
+PASS pokemon substitute absorbs, wounded body never heals itself
+PASS chronicle automation stops at reinforcements and resumes explicitly
+PASS RPG catalog, search, finite item quantity and one-arm restriction
+PASS tempo style preview differs and agile permits consecutive player actions
+PASS cooldown real recovery gates, time pause and scheduled arrivals
+PASS hybrid ranks, cooldown, items and explicit automation
+PASS pokemon exhausted choices recover without healing injuries
+PASS chronicle exhausted choices recover without healing injuries
+PASS rpg exhausted choices recover without healing injuries
+PASS tempo exhausted choices recover without healing injuries
+PASS cooldown exhausted choices recover without healing injuries
+PASS hybrid exhausted choices recover without healing injuries
+PASS pokemon experience and awakening from threatened play
+PASS chronicle experience and awakening from threatened play
+PASS rpg experience and awakening from threatened play
+PASS tempo experience and awakening from threatened play
+PASS cooldown experience and awakening from threatened play
+PASS hybrid experience and awakening from threatened play
+PASS pokemon actual amputation and recovery preserve left-handed combat
+PASS chronicle actual amputation does not disappear on breathing
+PASS RPG actual amputation disables two-handed art
+PASS tempo amputation during strong recovery leaves a live defensive turn
+PASS cooldown exposed meditation can cost an arm and still permit defense
+PASS hybrid exposed strong art can lose an arm without automatic healing
+PASS pokemon poison is an ongoing effect and flare always has a price
+PASS chronicle poison is an ongoing effect and flare always has a price
+PASS rpg poison is an ongoing effect and flare always has a price
+PASS tempo poison is an ongoing effect and flare always has a price
+PASS cooldown poison is an ongoing effect and flare always has a price
+PASS hybrid poison is an ongoing effect and flare always has a price
+PASS pokemon reinforcements actually enter the ongoing fight
+PASS chronicle reinforcements actually enter the ongoing fight
+PASS rpg reinforcements actually enter the ongoing fight
+PASS tempo reinforcements actually enter the ongoing fight
+PASS cooldown reinforcements actually enter the ongoing fight
+PASS hybrid reinforcements actually enter the ongoing fight
+PASS pokemon cultivation depth differs from reserve percentage
+PASS chronicle cultivation depth differs from reserve percentage
+PASS rpg cultivation depth differs from reserve percentage
+PASS tempo cultivation depth differs from reserve percentage
+PASS cooldown cultivation depth differs from reserve percentage
+PASS hybrid cultivation depth differs from reserve percentage
+PASS prepared Pokemon underdog can reverse one realm at a lasting price
+PASS cooldown live controls survive a held pointer while text updates
+PASS V1 and V2 entry links open the six scenes
+PASS pokemon numbered keyboard commands are functional
+PASS chronicle numbered keyboard commands are functional
+PASS rpg numbered keyboard commands are functional
+PASS tempo numbered keyboard commands are functional
+PASS cooldown numbered keyboard commands are functional
+PASS hybrid numbered keyboard commands are functional
+PASS hybrid failed contact cannot apply poison through superior guard
+PASS chronicle direct pointer intervention reliably stops automatic play
+PASS hybrid direct pointer intervention reliably stops automatic play
+PASS chronicle reads opponent form and switches an actual learned martial art
+PASS chronicle ally interception beats losing a trail at the same boundary
+PASS tempo incoming enemy intercepts instead of moving the fleeing target
+PASS cooldown incoming enemy intercepts instead of moving the fleeing target
+PASS hybrid incoming enemy intercepts instead of moving the fleeing target
+PASS pokemon scenario spar/hero
+PASS pokemon scenario spar/soldier
+PASS pokemon scenario spar/leader
+PASS pokemon scenario spar/strategist
+PASS pokemon scenario death/hero
+PASS pokemon scenario death/soldier
+PASS pokemon scenario death/leader
+PASS pokemon scenario death/strategist
+PASS pokemon scenario group/hero
+PASS pokemon scenario group/soldier
+PASS pokemon scenario group/leader
+PASS pokemon scenario group/strategist
+PASS pokemon scenario melee/hero
+PASS pokemon scenario melee/soldier
+PASS pokemon scenario melee/leader
+PASS pokemon scenario melee/strategist
+PASS pokemon scenario war/hero
+PASS pokemon scenario war/soldier
+PASS pokemon scenario war/leader
+PASS pokemon scenario war/strategist
+PASS pokemon scenario chase/hero
+PASS pokemon scenario chase/soldier
+PASS pokemon scenario chase/leader
+PASS pokemon scenario chase/strategist
+PASS pokemon scenario escape/hero
+PASS pokemon scenario escape/soldier
+PASS pokemon scenario escape/leader
+PASS pokemon scenario escape/strategist
+PASS chronicle scenario spar/hero
+PASS chronicle scenario spar/soldier
+PASS chronicle scenario spar/leader
+PASS chronicle scenario spar/strategist
+PASS chronicle scenario death/hero
+PASS chronicle scenario death/soldier
+PASS chronicle scenario death/leader
+PASS chronicle scenario death/strategist
+PASS chronicle scenario group/hero
+PASS chronicle scenario group/soldier
+PASS chronicle scenario group/leader
+PASS chronicle scenario group/strategist
+PASS chronicle scenario melee/hero
+PASS chronicle scenario melee/soldier
+PASS chronicle scenario melee/leader
+PASS chronicle scenario melee/strategist
+PASS chronicle scenario war/hero
+PASS chronicle scenario war/soldier
+PASS chronicle scenario war/leader
+PASS chronicle scenario war/strategist
+PASS chronicle scenario chase/hero
+PASS chronicle scenario chase/soldier
+PASS chronicle scenario chase/leader
+PASS chronicle scenario chase/strategist
+PASS chronicle scenario escape/hero
+PASS chronicle scenario escape/soldier
+PASS chronicle scenario escape/leader
+PASS chronicle scenario escape/strategist
+PASS rpg scenario spar/hero
+PASS rpg scenario spar/soldier
+PASS rpg scenario spar/leader
+PASS rpg scenario spar/strategist
+PASS rpg scenario death/hero
+PASS rpg scenario death/soldier
+PASS rpg scenario death/leader
+PASS rpg scenario death/strategist
+PASS rpg scenario group/hero
+PASS rpg scenario group/soldier
+PASS rpg scenario group/leader
+PASS rpg scenario group/strategist
+PASS rpg scenario melee/hero
+PASS rpg scenario melee/soldier
+PASS rpg scenario melee/leader
+PASS rpg scenario melee/strategist
+PASS rpg scenario war/hero
+PASS rpg scenario war/soldier
+PASS rpg scenario war/leader
+PASS rpg scenario war/strategist
+PASS rpg scenario chase/hero
+PASS rpg scenario chase/soldier
+PASS rpg scenario chase/leader
+PASS rpg scenario chase/strategist
+PASS rpg scenario escape/hero
+PASS rpg scenario escape/soldier
+PASS rpg scenario escape/leader
+PASS rpg scenario escape/strategist
+PASS tempo scenario spar/hero
+PASS tempo scenario spar/soldier
+PASS tempo scenario spar/leader
+PASS tempo scenario spar/strategist
+PASS tempo scenario death/hero
+PASS tempo scenario death/soldier
+PASS tempo scenario death/leader
+PASS tempo scenario death/strategist
+PASS tempo scenario group/hero
+PASS tempo scenario group/soldier
+PASS tempo scenario group/leader
+PASS tempo scenario group/strategist
+PASS tempo scenario melee/hero
+PASS tempo scenario melee/soldier
+PASS tempo scenario melee/leader
+PASS tempo scenario melee/strategist
+PASS tempo scenario war/hero
+PASS tempo scenario war/soldier
+PASS tempo scenario war/leader
+PASS tempo scenario war/strategist
+PASS tempo scenario chase/hero
+PASS tempo scenario chase/soldier
+PASS tempo scenario chase/leader
+PASS tempo scenario chase/strategist
+PASS tempo scenario escape/hero
+PASS tempo scenario escape/soldier
+PASS tempo scenario escape/leader
+PASS tempo scenario escape/strategist
+PASS cooldown scenario spar/hero
+PASS cooldown scenario spar/soldier
+PASS cooldown scenario spar/leader
+PASS cooldown scenario spar/strategist
+PASS cooldown scenario death/hero
+PASS cooldown scenario death/soldier
+PASS cooldown scenario death/leader
+PASS cooldown scenario death/strategist
+PASS cooldown scenario group/hero
+PASS cooldown scenario group/soldier
+PASS cooldown scenario group/leader
+PASS cooldown scenario group/strategist
+PASS cooldown scenario melee/hero
+PASS cooldown scenario melee/soldier
+PASS cooldown scenario melee/leader
+PASS cooldown scenario melee/strategist
+PASS cooldown scenario war/hero
+PASS cooldown scenario war/soldier
+PASS cooldown scenario war/leader
+PASS cooldown scenario war/strategist
+PASS cooldown scenario chase/hero
+PASS cooldown scenario chase/soldier
+PASS cooldown scenario chase/leader
+PASS cooldown scenario chase/strategist
+PASS cooldown scenario escape/hero
+PASS cooldown scenario escape/soldier
+PASS cooldown scenario escape/leader
+PASS cooldown scenario escape/strategist
+PASS hybrid scenario spar/hero
+PASS hybrid scenario spar/soldier
+PASS hybrid scenario spar/leader
+PASS hybrid scenario spar/strategist
+PASS hybrid scenario death/hero
+PASS hybrid scenario death/soldier
+PASS hybrid scenario death/leader
+PASS hybrid scenario death/strategist
+PASS hybrid scenario group/hero
+PASS hybrid scenario group/soldier
+PASS hybrid scenario group/leader
+PASS hybrid scenario group/strategist
+PASS hybrid scenario melee/hero
+PASS hybrid scenario melee/soldier
+PASS hybrid scenario melee/leader
+PASS hybrid scenario melee/strategist
+PASS hybrid scenario war/hero
+PASS hybrid scenario war/soldier
+PASS hybrid scenario war/leader
+PASS hybrid scenario war/strategist
+PASS hybrid scenario chase/hero
+PASS hybrid scenario chase/soldier
+PASS hybrid scenario chase/leader
+PASS hybrid scenario chase/strategist
+PASS hybrid scenario escape/hero
+PASS hybrid scenario escape/soldier
+PASS hybrid scenario escape/leader
+PASS hybrid scenario escape/strategist
+TOTAL 259 passed 0 failed

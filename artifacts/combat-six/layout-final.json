@@ -1,0 +1,13 @@
+{
+  "url": "http://localhost:3000/v2/combat/",
+  "start": "2026-12-10T00:00:50.375Z",
+  "cases": [
+    {
+      "name": "six entries and 390px usable layouts",
+      "passed": true
+    }
+  ],
+  "end": "2026-12-10T00:00:55.760Z",
+  "passed": 1,
+  "failed": 0
+}

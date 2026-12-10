@@ -1,0 +1,39 @@
+PASS six independent local entry scripts; no shared engine imports; syntax and asset hashes verified.
+[
+  {
+    "folder": "pokemon",
+    "structure": "rank/effect turn resolver",
+    "bytes": 28992,
+    "sha256": "8a868ea2ac712dfc1cc48ad95432c01bcbbc77f6e733da04e6f74c16774f2a68"
+  },
+  {
+    "folder": "chronicle",
+    "structure": "generator and interruptible policy",
+    "bytes": 23893,
+    "sha256": "3a591adcecb6740bd315f77f063047e98e15aa555c21cfd5696fb0e8232199f6"
+  },
+  {
+    "folder": "rpg",
+    "structure": "party command queue and inventory",
+    "bytes": 28157,
+    "sha256": "912f0d42c9a352c9bb5bc4cb01f8caf5a1fc32d765a89a14b535db559afdd3e5"
+  },
+  {
+    "folder": "tempo",
+    "structure": "priority calendar and recovery",
+    "bytes": 21103,
+    "sha256": "1ea36e60e840017d520561446985a8b55693dfce6f47739d9c5264482e9a7e09"
+  },
+  {
+    "folder": "cooldown",
+    "structure": "timestamp cooldown reactor",
+    "bytes": 20245,
+    "sha256": "0f9b4abda35e8514b8bf3d9898577c35632b24f348b1b13023a710ba7e48f252"
+  },
+  {
+    "folder": "hybrid",
+    "structure": "independent event dispatcher",
+    "bytes": 31757,
+    "sha256": "ef8f8c6b1697e71bb6d796aa5f841fd790034865805e883b47c277347ddff41d"
+  }
+]
