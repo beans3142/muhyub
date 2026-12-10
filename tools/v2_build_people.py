@@ -159,7 +159,11 @@ for line in ap.split('\n'):
     m = re.match(r'### ([가-힣 ]+) \(([남여]) (1\d\d\d)~', line)
     if m:
         nm = lastname(m.group(1).strip().split()); b0 = int(m.group(3))
-        cur = next((p for p in people.values() if p['name'] == nm and p['born'] == b0), None); continue
+        cur = next((p for p in people.values() if p['name'] == nm and p['born'] == b0), None)
+        if cur is None:  # 생년을 고친 뒤에도 이름이 하나뿐이면 그 사람으로 본다
+            same = [p for p in people.values() if p['name'] == nm]
+            cur = same[0] if len(same) == 1 else None
+        continue
     if cur is not None and line.startswith('- 정체성:'): cur['look'] = line.split(':', 1)[1].strip()
     m2 = re.search(r'`(V2_[a-z_]+?)(_[a-z])?`', line)
     if cur is not None and m2 and 'art' not in cur: cur['art'] = m2.group(1)
