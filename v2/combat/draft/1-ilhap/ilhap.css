@@ -209,3 +209,37 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .stamp { width: 84px; height: 84px; font-size: 54px; }
   .cancel { right: 16px; bottom: 16px; font-size: 16px; }
 }
+
+/* ---------- 상황 장면: 무리·합류·난입·이탈 ---------- */
+.fig.mob { width: calc(var(--h) * 1.05); }
+.fig.mob img { position: absolute; bottom: 0; height: 100%; animation-delay: calc(var(--i) * -.7s); }
+.fig.mob img:nth-child(1) { left: 0; height: 96%; z-index: 3; }
+.fig.mob img:nth-child(2) { left: 30%; height: 100%; z-index: 4; }
+.fig.mob img:nth-child(3) { left: 58%; height: 94%; z-index: 3; }
+.fig.mob img:nth-child(4) { left: 14%; height: 84%; z-index: 1; bottom: 9%; filter: brightness(.62) saturate(.8); }
+.fig.mob img:nth-child(5) { left: 44%; height: 82%; z-index: 1; bottom: 10%; filter: brightness(.58) saturate(.8); }
+.fig.ally.mob img:nth-child(odd) { transform: scaleX(-1); }
+.fig.enter.from-l img { animation: enterL .8s var(--ease) both, breathe var(--d) ease-in-out .8s infinite; }
+.fig.enter.from-r img { animation: enterR .8s var(--ease) both, breathe var(--d) ease-in-out .8s infinite; }
+@keyframes enterL { from { transform: translateX(-60vw); opacity: 0; } }
+@keyframes enterR { from { transform: translate(40vw, -6vh); opacity: 0; } }
+.plate.enter { animation: fadeIn .8s both; }
+.fig.leave { transform: translate(10%, -100%); opacity: 0; transition: transform 1.2s var(--ease), opacity 1.2s; }
+.plate.gone { opacity: .25; }
+.fig.down { transform: translate(-50%, -100%) translateY(14%) rotate(5deg); }
+.fig.down img { filter: brightness(.5) saturate(.6); }
+.fig.pair img { filter: drop-shadow(0 0 18px rgba(255, 196, 120, .85)) brightness(1.08); }
+.plate.grow b { color: #ffe08a; text-shadow: 0 0 18px rgba(255, 210, 110, .8); }
+.front { position: fixed; z-index: 16; top: 66px; left: 50%; width: 520px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; font: 400 15px/1 'Song Myung', serif; color: var(--mute); }
+.front i { position: relative; flex: 1; height: 2px; background: linear-gradient(90deg, #9fb7e0 50%, #b8463a 50%); }
+.front i::after { content: ''; position: absolute; left: 50%; top: -5px; width: 2px; height: 12px; background: #fff; box-shadow: 0 0 8px #fff; transition: left 1.6s var(--ease); }
+.front { --fm: 50%; }
+.front i { background: linear-gradient(90deg, #9fb7e0 var(--fm), #b8463a var(--fm)); transition: background 1.6s; }
+.front i::after { left: var(--fm); }
+/* 상황 장면: 사람 수가 바뀌어도 자리가 미끄러지듯 옮겨 간다. 일행 이름판은 둘을 넘으면 두 줄 두 칸 */
+body.sc .fig { transition: left .9s var(--ease), top .9s var(--ease), height .9s var(--ease), filter .35s, transform .35s var(--ease); }
+body.sc .plates-foe .plate { transition: left .9s var(--ease), opacity .3s; }
+.plates-ally.many { grid-template-columns: repeat(2, 214px); column-gap: 30px; row-gap: 14px; }
+.plates-ally.many .plate { width: auto; }
+.plates-ally.many .plate b { font-size: 23px; }
+.plates-ally.many .plate.me b { font-size: 26px; }

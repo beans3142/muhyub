@@ -61,7 +61,7 @@ function burst(btn) {
 }
 function openFan(k, btn) {
   if (busy) return;
-  if (k === 'run') { say('물러설 틈이 없다. 쌍살이 앞뒤를 막고 있다'); replay(btn, 'shake'); return; }
+  if (k === 'run') { if (window.CAST && CAST.cur) { burst(btn); $('#tablets').classList.add('gone'); return run({ n: '물러섬', my: '柔' }, null); } say('물러설 틈이 없다. 쌍살이 앞뒤를 막고 있다'); replay(btn, 'shake'); return; }
   burst(btn); $('#tablets').classList.add('gone');
   const fan = $('#fan'); fan.innerHTML = ''; fan.hidden = false; fan.classList.remove('open', 'pick');
   const list = FORMS[k], mobile = innerWidth <= 760, n = list.length;
@@ -88,8 +88,8 @@ function openFan(k, btn) {
 // 초식을 가리키면 상성이 맞는 상대가 붉게 깜박인다
 function hint(f) {
   if (fanAsk) say(f ? `<em>${f.n}</em> — ${f.dt}` : fanAsk);
-  for (const id of ['hs', 'bs']) {
-    const my = plate(id).querySelector('.seal').textContent;
+  for (const el of $$('.plates-foe .plate')) {
+    const id = el.dataset.id, sl = el.querySelector('.seal'); if (!sl) continue; const my = sl.textContent;
     fig(id).classList.toggle('weak', !!f && BEATS[f.my] === my);
     plate(id).classList.toggle('on', !!f && BEATS[f.my] === my);
   }
@@ -99,7 +99,7 @@ function closeAll() {
   const fan = $('#fan'); fan.classList.remove('open'); setTimeout(() => { fan.hidden = true; fan.innerHTML = ''; }, 300);
   $('#tablets').classList.remove('gone'); $('#cancel').hidden = true; scene.classList.remove('aiming', 'fanning'); hint(null);
   $$('.fig.foe').forEach(f => f.onclick = null);
-  say('혈영쌍살이 길을 막았다');
+  say(window.CAST && CAST.cur ? CAST.cur.line : '혈영쌍살이 길을 막았다');
 }
 function choose(f, btn, k) {
   fanAsk = ''; picked = f; hint(null); scene.classList.remove('fanning');
@@ -113,6 +113,7 @@ function choose(f, btn, k) {
 
 // ---------- 한 합 연출 ----------
 async function run(f, tgt) {
+  if (window.CAST && CAST.cur) return scRun(f, tgt);
   busy = true; $('#cancel').hidden = true;
   const me = fig('me');
   if (!tgt) { // 신법·품속
@@ -142,6 +143,123 @@ async function run(f, tgt) {
   setSeal('bs', '柔'); setSeal('hs', ST.hs > .5 ? '快' : '剛');
   busy = false; $('#tablets').classList.remove('gone'); say('다음 수를 고른다');
 }
+
+// ---------- 상황 장면(?sc=): 한쪽은 대표 셋까지 + 무리 하나 ----------
+const C = window.CAST && CAST.cur;
+let beatI = 0;
+const MEM = {};
+const MOBW = v => v > .7 ? '두텁다' : v > .45 ? '얇아졌다' : v > .2 ? '흩어진다' : '무너졌다';
+const isPlayer = b => b.who === 'me' && ['hit', 'fall', 'flee'].includes(b.k);
+function figHTML(m, side, s) {
+  const imgs = m.mob ? m.mob.map((n, i) => `<img src="${CAST.img(n)}" alt="" style="--i:${i}">`).join('') : `<img src="${CAST.img(m.img)}" alt="${m.n}">`;
+  return `<figure class="fig ${side}${m.mob ? ' mob' : ''}${m.id === 'me' ? ' me' : ''}" data-id="${m.id}" style="--h:${s.h}vh;--x:${s.x}%;--y:${s.y}%;--d:${4 + Math.random()}s;z-index:${Math.round(s.y)}">${imgs}</figure>`;
+}
+function plateHTML(m, side, s, seal) {
+  const me = m.id === 'me';
+  return `<div class="plate${me ? ' me' : ''}" data-id="${m.id}"${side === 'foe' ? ` style="--px:${s.x}%"` : ''}><div class="nm"><b>${m.n}</b><i class="seal ${CLS[seal]}">${seal}</i></div><span class="rk">${m.rk} · <span class="st">${m.mob ? '두텁다' : '멀쩡하다'}</span></span>${me ? '<span class="qi">내공 넉넉</span>' : ''}<span class="ln"><i style="--v:1"></i></span></div>`;
+}
+function slots(side, list) {
+  // 앞줄은 이름 있는 대표, 무리는 뒤쪽 가운데로 물려 두 무리가 멀리서 맞닿게 한다.
+  const named = list.filter(m => !m.mob && m.id !== 'me'), mob = list.find(m => m.mob), out = {};
+  if (side === 'ally') {
+    out.me = { h: 112, x: 12, y: 118 };
+    const A = named.length === 1 ? [{ h: 64, x: 31, y: 79 }] : [{ h: 60, x: 29, y: 80 }, { h: 52, x: 41, y: 74 }];
+    named.forEach((m, i) => out[m.id] = A[i]);
+    if (mob) out[mob.id] = { h: 34, x: named.length ? 43 : 32, y: 66 };
+  } else {
+    const F = named.length === 1 ? (mob ? [{ h: 60, x: 61, y: 84 }] : [{ h: 70, x: 70, y: 86 }])
+      : named.length === 2 ? [{ h: 54, x: 60, y: 81 }, { h: 57, x: 80, y: 84 }]
+      : [{ h: 52, x: 58, y: 80 }, { h: 55, x: 79, y: 83 }, { h: 46, x: 69, y: 73 }];
+    named.forEach((m, i) => out[m.id] = F[i]);
+    if (mob) out[mob.id] = named.length === 1 ? { h: 44, x: 82, y: 75 } : { h: 34, x: 70, y: 66 };
+  }
+  return out;
+}
+// 상대 이름판은 머리 위에 두되, 겹치면 좌우로 벌린다.
+function spreadFoePlates() {
+  const ps = $$('.plates-foe .plate').map(p => ({ p, x: parseFloat(fig(p.dataset.id).style.getPropertyValue('--x')) })).sort((a, b) => a.x - b.x);
+  const gap = 15.5;
+  for (let i = 1; i < ps.length; i++) if (ps[i].x - ps[i - 1].x < gap) ps[i].x = ps[i - 1].x + gap;
+  const over = ps.length ? ps[ps.length - 1].x - 91 : 0;
+  if (over > 0) ps.forEach(o => o.x -= over);
+  ps.forEach(o => o.p.style.setProperty('--px', o.x + '%'));
+}
+const SEALS = ['快', '柔', '剛', '幻'];
+function build() {
+  $$('.fig').forEach(f => f.parentNode.removeChild(f)); $('#platesFoe').innerHTML = ''; $('#platesAlly').innerHTML = '';
+  for (const id in ST) delete ST[id];
+  const sc = $('.scene'), bg = $('.bg'); bg.style.backgroundImage = `url(${CAST.bg(C.bg)})`;
+  layout('ally', C.ally); layout('foe', C.foe);
+  if (C === CAST.S.war) { const fr = document.createElement('div'); fr.className = 'front'; fr.innerHTML = '<span>무림맹</span><i id="frontMark"></i><span>혈교</span>'; document.body.appendChild(fr); }
+}
+function layout(side, list) {
+  const sl = slots(side, list), wrapFig = $('.scene'), flash = $('#flash');
+  list.forEach((m, i) => {
+    MEM[m.id] = { m, side };
+    if (!$(`.fig[data-id="${m.id}"]`)) flash.insertAdjacentHTML('beforebegin', figHTML(m, side, sl[m.id]));
+    else { const f = fig(m.id); f.style.setProperty('--h', sl[m.id].h + 'vh'); f.style.setProperty('--x', sl[m.id].x + '%'); f.style.setProperty('--y', sl[m.id].y + '%'); }
+    if (!plate(m.id)) {
+      const html = plateHTML(m, side, sl[m.id], m.id === 'me' ? '剛' : SEALS[i % 4]);
+      if (side === 'foe') $('#platesFoe').insertAdjacentHTML('beforeend', html);
+      else $('#platesAlly').insertAdjacentHTML(m.id === 'me' ? 'afterbegin' : 'beforeend', html);
+    } else if (side === 'foe') plate(m.id).style.setProperty('--px', sl[m.id].x + '%');
+    if (ST[m.id] == null) ST[m.id] = 1;
+  });
+  if (side === 'foe') spreadFoePlates();
+  $('#platesAlly').classList.toggle('many', $$('.plates-ally .plate').length > 2);
+}
+function hp(id, d) { setHp(id, ST[id] - d); if (MEM[id] && MEM[id].m.mob) plate(id).querySelector('.st').textContent = MOBW(ST[id]); }
+const nm = id => MEM[id] ? MEM[id].m.n : '';
+async function ev(b) {
+  if (b.k === 'join' || b.k === 'cut') {
+    const side = b.k === 'join' ? 'ally' : 'foe', m = b.ally || b.foe, list = side === 'ally' ? C.ally : C.foe;
+    if (!list.includes(m)) list.push(m);
+    layout(side, list); const f = fig(m.id); f.classList.add('enter', side === 'ally' ? 'from-l' : 'from-r'); plate(m.id).classList.add('enter');
+    say(b.s); await sleep(2000); return;
+  }
+  if (b.k === 'swap') { fig(b.who).classList.add('pair'); fig(b.to).classList.add('pair'); say(b.s); await sleep(2200); $$('.fig.pair').forEach(f => f.classList.toggle('pair', false)); return; }
+  if (b.k === 'grow') { plate('me').classList.add('grow'); say(`<em>간파</em> — ${b.s}`); await sleep(2600); return; }
+  if (b.k === 'flee') { fig(b.who).classList.add('leave'); plate(b.who).classList.add('gone'); say(b.s); await sleep(1800); return; }
+  if (b.k === 'war') {
+    if (b.to) { fig(b.who).classList.add('pair'); fig(b.to).classList.add('pair'); }
+    else if (b.who) { $$('.fig.pair').forEach(f => f.classList.toggle('pair', false)); fig('f2').classList.add('leave'); plate('f2').classList.add('gone'); }
+    const mk = $('#frontMark'); if (mk && b.who && !b.to) mk.parentNode.style.setProperty('--fm', '68%');
+    say(b.s); await sleep(2400); return;
+  }
+  const a = fig(b.who), t = fig(b.to);
+  say(`${nm(b.who)}${b.art ? ` — <em>「${b.art}」</em>` : ''}`); replay(a, 'lunge'); await sleep(320);
+  flash(b.k === 'hit' ? 'white' : 'red'); replay(t, 'hit'); if (b.k === 'hit') stamp(b.to, '幻');
+  hp(b.to, b.k === 'maim' ? .34 : .2);
+  if (b.k === 'maim') { const st = plate(b.to).querySelector('.st'); st.textContent = '왼팔을 못 쓴다'; st.classList.add('bad'); }
+  await sleep(800); say(b.s); await sleep(1700);
+}
+async function scRun(f, tgt) {
+  busy = true; $('#cancel').hidden = true;
+  const b = C.beats[beatI], me = fig('me');
+  say(`연호 — <em>「${f.n}」</em>`); setSeal('me', f.my);
+  if (b.k === 'flee') { replay(me, 'lunge'); await splash(f.n); say(b.s); await sleep(1800); }
+  else {
+    const to = tgt || b.to; replay(me, 'lunge'); await sleep(260); flash('white'); await splash(f.n);
+    replay(fig(to), 'hit'); stamp(to, f.my); hp(to, b.k === 'fall' ? .7 : .34);
+    if (b.k === 'fall') fig(to).classList.add('down');
+    await sleep(700); say(b.art ? b.s.split(b.art).join(f.n) : b.s); await sleep(1800);
+  }
+  beatI++; flow();
+}
+async function flow() {
+  busy = true;
+  while (beatI < C.beats.length && !isPlayer(C.beats[beatI])) { await ev(C.beats[beatI]); beatI++; }
+  if (beatI >= C.beats.length) { say('판이 끝났다. 처음부터 다시 본다'); window.NEXT = null; await sleep(2200); location.reload(); return; }
+  const nb = C.beats[beatI];
+  busy = false; $('#tablets').classList.remove('gone');
+  say(nb.k === 'flee' ? '물러설 길을 찾는다' : '다음 수를 고른다');
+  const n = nb.k === 'flee' ? { tab: 'run' } : nb.art === '진천뢰' ? { tab: 'bag', form: 2 } : { tab: 'atk', form: nb.k === 'fall' ? 4 : 1, target: nb.to };
+  // 녹화 도구가 따라 누를 순서
+  window.NEXT = [`hover:.tab[data-k=${n.tab}]`, 'wait:400', `click:.tab[data-k=${n.tab}]`];
+  if (n.tab !== 'run') window.NEXT.push('wait:1000', `hover:.form >> nth=0`, 'wait:500', `hover:.form >> nth=${n.form}`, 'wait:900', `click:.form >> nth=${n.form}`);
+  if (n.target) window.NEXT.push('wait:900', `click:.fig[data-id=${n.target}]`);
+}
+if (C) { document.body.classList.add('sc'); build(); say(C.line); busy = true; setTimeout(flow, 1600); }
 
 // 스크린샷용: ?state=fan | aim | hint
 if (Q.get('state')) setTimeout(() => {
