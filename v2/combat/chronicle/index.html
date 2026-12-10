@@ -1,140 +1,43 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="icon" href="data:," />
-    <title>강호 공방 · 자동 운용</title>
-    <link rel="stylesheet" href="chronicle.css?v=014d2e4b59" />
-  </head>
-  <body>
-    <header>
-      <a href="../">← 여섯 전투</a>
-      <h1>강호 공방</h1>
-      <button id="c-config-open">대결 설정</button>
-    </header>
-    <div class="life">
-      <aside>
-        <div class="hero">
-          <img src="../../../art/chars/P_m2_2_sect.png" alt="무인" />
-          <div>
-            <h2>당신</h2>
-            <p id="c-realm"></p>
-            <small id="c-role"></small>
-          </div>
-        </div>
-        <div id="c-body" class="body"></div>
-        <h3>전투 방침</h3>
-        <select id="c-policy">
-          <option value="balanced">형세에 맞게 싸운다</option>
-          <option value="press">기회를 잡아 몰아친다</option>
-          <option value="survive">몸을 지키며 물러날 길을 본다</option>
-          <option value="cover">동료를 먼저 지킨다</option>
-        </select>
-        <div class="auto">
-          <button id="c-auto">방침대로 맡기기</button
-          ><button id="c-pace">빠르기 · 차분히</button>
-        </div>
-        <p id="c-auto-status" aria-live="polite">직접 공방을 고릅니다.</p>
-        <div id="c-company"></div>
-        <div id="c-remote" hidden></div>
-        <p class="explain">
-          익숙한 싸움은 맡기고, 달라진 상황은 직접 결정합니다. 위험이 생기면
-          자동 진행을 멈춥니다.
-        </p>
-      </aside>
-      <main>
-        <div class="chapter">
-          <span id="c-phase"></span><span id="c-count"></span>
-        </div>
-        <section class="opponent" id="c-foe"></section>
-        <div id="c-text" class="text" aria-live="polite"></div>
-        <div id="c-choice-title"></div>
-        <div id="c-choices" class="choices"></div>
-        <section id="c-result" hidden></section>
-        <details class="record">
-          <summary>공방 기록</summary>
-          <ol id="c-record"></ol>
-        </details>
-        <p class="keys">1–4 선택 · 자동 진행 중 행동을 누르면 직접 개입</p>
-      </main>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>강호 공방 · 강호 천만 분의 일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chronicle.css">
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <div class="topctl">
+      <a class="back" href="../">← 여섯 전투</a>
+      <div class="speed" id="speed" role="group" aria-label="진행 속도"></div>
     </div>
-    <dialog id="c-config">
-      <h2>전투의 처지</h2>
-      <form id="c-form">
-        <div class="form-grid">
-          <label
-            >싸움<select name="scene">
-              <option value="spar">비무</option>
-              <option value="death">생사결</option>
-              <option value="group">협공</option>
-              <option value="melee">난전</option>
-              <option value="war">무림대전 · 양군 1200</option>
-              <option value="chase">추격</option>
-              <option value="escape">도주</option>
-            </select></label
-          ><label
-            >역할<select name="office">
-              <option value="martial">무인</option>
-              <option value="soldier">병사</option>
-              <option value="commander">지휘관</option>
-              <option value="advisor">군사</option>
-            </select></label
-          ><label
-            >내 경지<select name="realm" id="c-rank-options"></select></label
-          ><label
-            >단계<select name="stage">
-              <option value="0">초입</option>
-              <option value="1" selected>완숙</option>
-              <option value="2">극</option>
-            </select></label
-          ><label
-            >상대 경지<select name="enemy" id="c-enemy-options"></select></label
-          ><label
-            >결단<select name="resolve">
-              <option value="normal">평상</option>
-              <option value="prudent">신중</option>
-              <option value="desperate">사생결단</option>
-              <option value="mutual">동귀어진</option>
-              <option value="flare">회광반조</option>
-            </select></label
-          ><label
-            >준비<select name="ready">
-              <option value="fair">정면</option>
-              <option value="unseen">암습</option>
-              <option value="venom">독</option>
-              <option value="gate">좁은 지형</option>
-            </select></label
-          ><label
-            >몸 상태<select name="body">
-              <option value="healthy">온전함</option>
-              <option value="drained">내공·기력 소진</option>
-              <option value="arm">오른팔 부상</option>
-              <option value="amputated">오른팔 상실</option>
-              <option value="leg">다리 부상</option>
-            </select></label
-          ><label
-            >내공의 내실<select name="purity">
-              <option value="1">보통의 정순도</option>
-              <option value="1.15">정순한 내공</option>
-              <option value="1.3">극히 정순한 내공</option>
-            </select></label
-          ><label
-            >병기<select name="weapon">
-              <option value="1">평범한 병기</option>
-              <option value="1.15">명검·명도</option>
-              <option value="1.3">신병이기</option>
-            </select></label
-          ><label
-            >대결 순서<input name="seed" type="number" value="1490" min="1"
-          /></label>
-        </div>
-        <div class="form-buttons">
-          <button type="submit">새 공방 시작</button
-          ><button type="button" id="c-cancel">돌아가기</button>
-        </div>
-      </form>
-    </dialog>
-    <script src="chronicle.js?v=d820b688c1"></script>
-  </body>
+    <div class="me" id="me"></div>
+    <section class="pol">
+      <h3>방침 <small>자동으로 흐를 때 이렇게 싸운다</small></h3>
+      <div id="policy" class="policy"></div>
+    </section>
+    <section class="warbox" id="warbox" hidden></section>
+  </aside>
+  <main class="main">
+    <header class="head">
+      <div><b id="title"></b><span id="sub"></span></div>
+      <div class="phase"><span id="phase"></span><span id="round"></span></div>
+    </header>
+    <div class="scene" id="scene"><div class="bgimg" id="bgimg"></div><div class="cast" id="cast"></div><div class="banner" id="banner"></div></div>
+    <div class="rope" id="rope"></div>
+    <div class="story">
+      <div class="log" id="log"></div>
+      <div class="ask" id="ask"></div>
+    </div>
+  </main>
+  <div class="result" id="result" hidden></div>
+</div>
+<script src="../world/world.js"></script>
+<script src="chronicle.js"></script>
+</body>
 </html>
