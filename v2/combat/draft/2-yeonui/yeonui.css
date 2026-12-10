@@ -1,0 +1,100 @@
+/* 시안 2 · 연의 — 흑백 망점 만화 한 쪽 + 붉은 먹. 글자 크기: 96(효과음) / 30 / 18 / 13 */
+:root { --paper: #fbfbf9; --ink: #0c0c0c; --red: #c4161c; --gut: 14px; --ease: cubic-bezier(.2, .8, .2, 1); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 700 18px/1.45 'Noto Sans KR', sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+.book { position: fixed; inset: 0; padding: 52px 22px 22px; }
+.page { position: relative; width: 100%; height: 100%; display: grid; gap: var(--gut); }
+/* 종이 결 */
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .35; mix-blend-mode: multiply;
+  background-image: radial-gradient(rgba(0,0,0,.05) 1px, transparent 1.4px); background-size: 5px 5px; }
+
+/* ---------- 칸 ---------- */
+.panel { position: relative; overflow: hidden; background: #fff; border: 4px solid var(--ink); clip-path: var(--clip, none); opacity: 0; transform: scale(1.04); transition: opacity .35s ease, transform .6s var(--ease); }
+.panel.in { opacity: 1; transform: none; }
+.panel.out { transition: transform .55s cubic-bezier(.6, 0, .8, .4), opacity .45s; opacity: 0; transform: translate(var(--ox, -40px), var(--oy, 30px)) rotate(var(--or, -3deg)); }
+.panel .bgart { position: absolute; inset: -6%; background: var(--bg) center / cover no-repeat; filter: grayscale(1) contrast(1.25) brightness(1.08); animation: kb 14s ease-out forwards; }
+.panel .art.ghost { opacity: .22; filter: grayscale(1) blur(1px); animation: none; }
+.panel .art { position: absolute; filter: grayscale(1) contrast(1.45) brightness(1.06); transform-origin: 50% 30%; animation: push 7s ease-out forwards; }
+@keyframes kb { to { transform: scale(1.06) translate(-1%, -1%); } }
+@keyframes push { from { transform: scale(var(--s0, 1)); } to { transform: scale(calc(var(--s0, 1) * 1.07)); } }
+/* 망점 */
+.panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .55;
+  background-image: radial-gradient(circle at center, rgba(0,0,0,.55) 0 1.1px, transparent 1.6px); background-size: 6px 6px;
+  -webkit-mask: linear-gradient(var(--tone-dir, 180deg), transparent 25%, #000 100%); mask: linear-gradient(var(--tone-dir, 180deg), transparent 25%, #000 100%); }
+/* 속도선 */
+.panel.speed::before { content: ''; position: absolute; inset: -20%; z-index: 1; pointer-events: none; opacity: .85;
+  background: repeating-conic-gradient(from 0deg at var(--sx, 50%) var(--sy, 50%), transparent 0 2.2deg, rgba(0,0,0,.85) 2.4deg 2.7deg, transparent 2.9deg 5.5deg);
+  -webkit-mask: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), transparent 26%, #000 62%); mask: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), transparent 26%, #000 62%); animation: spin 18s linear infinite; }
+@keyframes spin { to { transform: rotate(4deg); } }
+.panel.dash::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(var(--da, 180deg), transparent 0 18px, rgba(0,0,0,.75) 18px 20px, transparent 20px 46px); -webkit-mask: linear-gradient(90deg, #000, transparent 55%); mask: linear-gradient(90deg, #000, transparent 55%); animation: dash .6s linear infinite; }
+@keyframes dash { to { background-position: 0 46px; } }
+/* 붉은 먹: 피와 기만 붉다 */
+.panel .blood { position: absolute; z-index: 2; pointer-events: none; width: var(--bw, 260px); height: calc(var(--bw, 260px) * .7); left: var(--bx); top: var(--by); mix-blend-mode: multiply; opacity: 0; animation: ink .45s .45s ease-out forwards; background: var(--red);
+  clip-path: polygon(0% 52%, 14% 44%, 9% 30%, 26% 38%, 30% 18%, 40% 34%, 52% 6%, 56% 32%, 72% 16%, 68% 38%, 92% 30%, 78% 48%, 100% 58%, 76% 60%, 88% 78%, 64% 66%, 60% 92%, 50% 70%, 36% 88%, 36% 64%, 16% 74%, 24% 58%); transform-origin: 30% 50%; }
+.panel .blood::after { content: ''; position: absolute; }
+@keyframes ink { from { opacity: 0; transform: scale(.3) rotate(-20deg); } to { opacity: .9; transform: scale(1) rotate(var(--br, -12deg)); } }
+.panel .qi { position: absolute; z-index: 2; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0; animation: qi .7s .2s ease-out forwards;
+  background: linear-gradient(var(--qa, 160deg), transparent 40%, rgba(196, 22, 28, .9) 46%, rgba(196, 22, 28, .9) 50%, transparent 56%); }
+@keyframes qi { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+/* 나레이션: 늘 칸의 왼쪽 위 */
+.nar { position: absolute; z-index: 3; left: -4px; top: -4px; max-width: 62%; padding: 10px 16px; background: #fff; border: 3px solid var(--ink); font-size: 18px; font-weight: 700; opacity: 0; transform: translateY(-8px); transition: .35s var(--ease) .25s; }
+.panel.in .nar { opacity: 1; transform: none; }
+/* 말풍선: 말하는 사람 머리 곁 */
+.bub { position: absolute; z-index: 3; left: var(--x); top: var(--y); max-width: 280px; padding: 14px 22px; background: #fff; border: 3px solid var(--ink); border-radius: 50%; font-size: 18px; font-weight: 900; text-align: center; opacity: 0; transform: scale(.6); transition: .3s var(--ease) .5s; }
+.bub::after { content: ''; position: absolute; left: var(--tx, 30%); bottom: -18px; width: 22px; height: 22px; background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: skew(-30deg) rotate(30deg); }
+.bub.shout { border-radius: 4px; clip-path: polygon(0 12%, 8% 0, 22% 10%, 38% 0, 52% 12%, 70% 0, 86% 10%, 100% 4%, 94% 30%, 100% 52%, 92% 70%, 100% 92%, 82% 88%, 64% 100%, 48% 88%, 30% 100%, 16% 88%, 0 96%, 6% 70%, 0 48%, 6% 28%); padding: 22px 30px; }
+.bub.shout::after { display: none; }
+.panel.in .bub { opacity: 1; transform: none; }
+/* 효과음 */
+.sfx { position: absolute; z-index: 4; left: var(--x); top: var(--y); font: 400 96px/1 'Black Han Sans', sans-serif; color: var(--ink); -webkit-text-stroke: 8px #fff; paint-order: stroke fill; transform: rotate(var(--r, -8deg)) scale(.3); opacity: 0; transition: .32s cubic-bezier(.3, 1.6, .5, 1) .55s; letter-spacing: -.02em; white-space: nowrap; }
+.sfx.red { color: var(--red); }
+.panel.in .sfx { opacity: 1; transform: rotate(var(--r, -8deg)) scale(1); }
+/* 초식 이름: 칸 안의 붓글씨 */
+.move { position: absolute; z-index: 4; right: 22px; bottom: 18px; font: 400 54px/1 'Black Han Sans', sans-serif; color: #fff; background: var(--ink); padding: 10px 20px 12px; transform: skewX(-10deg) translateX(30px); opacity: 0; transition: .35s var(--ease) .4s; }
+.move small { font: 700 18px/1 'Noto Sans KR'; margin-left: 10px; color: #ddd; }
+.panel.in .move { opacity: 1; transform: skewX(-10deg); }
+
+/* 결단: 칸 안에서 고른다 */
+.choices { position: absolute; z-index: 5; left: 26px; right: 26px; bottom: 24px; display: grid; gap: 12px; }
+.choice { justify-self: start; padding: 12px 26px 14px; background: var(--ink); color: #fff; font: 400 30px/1 'Black Han Sans', sans-serif; transform: skewX(-10deg) translateX(-40px); opacity: 0; transition: transform .35s var(--ease), opacity .3s, background .2s; transition-delay: calc(.6s + var(--i) * .1s); }
+.panel.in .choice { transform: skewX(-10deg); opacity: 1; }
+.choice:hover, .choice:focus-visible { background: var(--red); transform: skewX(-10deg) translateX(10px); outline: none; transition-delay: 0s; }
+.choice small { font: 700 14px/1 'Noto Sans KR'; margin-left: 12px; opacity: .8; }
+.halt { position: absolute; z-index: 5; right: 24px; top: 20px; font: 400 30px/1 'Black Han Sans'; color: var(--red); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; animation: beat 1.2s ease-in-out infinite; }
+@keyframes beat { 50% { transform: scale(1.08); } }
+
+/* ---------- 방침 인장 ---------- */
+.policy { position: fixed; right: 30px; bottom: 30px; z-index: 60; display: grid; justify-items: center; gap: 6px; }
+.seal { position: relative; width: 112px; height: 112px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 0 0 6px var(--paper), 0 0 0 9px var(--ink), 0 10px 30px rgba(0,0,0,.25); transition: transform .35s var(--ease); }
+.seal:hover { transform: rotate(-8deg) scale(1.05); }
+.seal b { font: 400 58px/112px 'Black Han Sans', sans-serif; display: block; transition: transform .4s var(--ease), opacity .2s; }
+.seal.turn b { transform: rotate(120deg) scale(.4); opacity: 0; }
+.ring { position: absolute; inset: 8px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.6); animation: ringspin 30s linear infinite; }
+@keyframes ringspin { to { transform: rotate(360deg); } }
+.pol-word { font: 900 18px/1 'Noto Sans KR'; background: var(--paper); padding: 4px 10px; border: 3px solid var(--ink); }
+.speed { font: 700 13px/1 'Noto Sans KR'; color: #444; text-decoration: underline; text-underline-offset: 3px; background: var(--paper); padding: 4px 6px; }
+.back { position: fixed; left: 22px; top: 12px; z-index: 60; font: 700 13px/1 'Noto Sans KR'; color: var(--ink); background: var(--paper); padding: 6px 10px; border: 3px solid var(--ink); text-decoration: none; }
+.back::before { content: '← '; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media (max-width: 760px) {
+  .book { padding: 12px 12px 120px; }
+  :root { --gut: 10px; }
+  .page { grid-template-columns: 1fr !important; grid-template-rows: none !important; grid-auto-rows: 1fr; grid-template-areas: none !important; }
+  .panel { grid-area: auto !important; --clip: none !important; }
+  .sfx { font-size: 54px; -webkit-text-stroke: 5px #fff; }
+  .move { font-size: 30px; }
+  .nar, .bub { font-size: 14px; }
+  .bub { max-width: 170px; padding: 10px 14px; }
+  .choice { font-size: 20px; padding: 9px 18px 11px; }
+  .choices { gap: 8px; bottom: 14px; left: 14px; }
+  .panel.halting { grid-row: span 2; }
+  .halt { display: none; }
+  .policy { right: 14px; bottom: 14px; grid-auto-flow: column; align-items: center; }
+  .seal { width: 76px; height: 76px; } .seal b { font-size: 40px; line-height: 76px; }
+  .back { left: 12px; top: 10px; }
+  .book { padding-top: 46px !important; }
+}
