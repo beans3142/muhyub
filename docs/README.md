@@ -23,6 +23,8 @@
 
 | 문서 | 다루는 것 | 짝 코드 |
 |---|---|---|
+| `docs/combat-six-design.md` | 독립 전투 여섯 방식의 규칙·참고 원본·생애 연결 범위 | `v2/combat/` |
+| `docs/combat-six-qa.md` | 브라우저 조작 검증·검토에서 고친 문제·남은 한계 | `tools/e2e_combat_six.cjs`, `tools/audit_combat_six.cjs` |
 | `docs/p1-combat.md` | 전투력(무위 곱셈식, 판정, 싸움) | `engine/life.js` |
 | `docs/p2-traits-realms.md` | 특성과 경지, 돌파 | `data/traits.js`, `engine/life.js`, `tools/gen_traits.js` |
 | `docs/p3-arts.md` | 무공과 영약 | `data/arts.js`, `data/items.js`, `data/signature.js`, `engine/artfx.js` |
