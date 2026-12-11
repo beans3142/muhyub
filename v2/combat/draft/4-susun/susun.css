@@ -155,3 +155,6 @@ body.sc .fig { transition: transform .45s var(--ease), filter .4s, opacity .6s, 
 .flag.grow b { box-shadow: 0 0 0 2px #f3d99a inset, 0 0 18px rgba(243, 217, 154, .8); }
 /* 인물용 .me 필터가 깃발까지 회색으로 만들던 것 */
 .flag.me:not(.act) { filter: none; }
+/* 내 인물: 남색으로 물들이면 얼굴까지 파래진다. 색은 살리고 남색은 윤곽선으로만 */
+.fig.me { filter: grayscale(.45) drop-shadow(0 0 1.5px var(--navy2)) drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
+.fig.me img { filter: none; }

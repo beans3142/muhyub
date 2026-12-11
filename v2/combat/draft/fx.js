@@ -43,7 +43,7 @@ function snap(imgs) {
   const c = document.createElement('canvas'), k = Math.min(2, devicePixelRatio || 1); c.width = (x1 - x0) * k; c.height = (y1 - y0) * k;
   const g = c.getContext('2d'); g.scale(k, k);
   imgs.forEach((im, i) => {
-    const r = rs[i]; let f = []; for (let n = im, d = 0; n && d < 3; n = n.parentElement, d++) { const v = getComputedStyle(n).filter; if (v && v !== 'none') f.push(v.replace(/drop-shadow\([^)]*\)\)?/g, '')); }
+    const r = rs[i]; let f = []; for (let n = im, d = 0; n && d < 3; n = n.parentElement, d++) { const v = getComputedStyle(n).filter; if (v && v !== 'none') f.push(v.replace(/drop-shadow\((?:[^()]|\([^()]*\))*\)/g, '')); }
     g.filter = f.join(' ').trim() || 'none'; g.globalAlpha = +getComputedStyle(im).opacity || 1;
     const fit = getComputedStyle(im).objectFit, nw = im.naturalWidth, nh = im.naturalHeight;
     if ((fit === 'cover' || fit === 'contain') && nw) {
