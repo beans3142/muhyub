@@ -55,13 +55,15 @@
 
 <!-- 명령 패 -->
 <nav class="tablets" id="tablets" aria-label="행동">
-  <button class="tab" data-k="atk"><i class="em">招</i><b>초식</b></button>
-  <button class="tab" data-k="mov"><i class="em">身</i><b>신법</b></button>
+  <button class="tab" data-k="atk"><i class="em">攻</i><b>공격</b></button>
+  <button class="tab" data-k="def"><i class="em">守</i><b>방어</b></button>
+  <button class="tab" data-k="eva"><i class="em">避</i><b>회피</b></button>
   <button class="tab" data-k="bag"><i class="em">囊</i><b>품속</b></button>
-  <button class="tab" data-k="run"><i class="em">退</i><b>물러섬</b></button>
 </nav>
 <div class="shards" id="shards" aria-hidden="true"></div>
 <nav class="fan" id="fan" aria-label="초식" hidden></nav>
+<nav class="weights" id="weights" aria-label="무게" hidden></nav>
+<div class="order" id="order" hidden><span class="now">지금</span><i class="track"></i><span class="later">나중</span></div>
 <button class="cancel" id="cancel" hidden>거둔다</button>
 
 <script src="../cast.js"></script>

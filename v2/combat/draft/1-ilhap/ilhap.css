@@ -243,3 +243,55 @@ body.sc .plates-foe .plate { transition: left .9s var(--ease), opacity .3s; }
 .plates-ally.many .plate { width: auto; }
 .plates-ally.many .plate b { font-size: 23px; }
 .plates-ally.many .plate.me b { font-size: 26px; }
+
+/* ---------- 노림·방침·이름판 정리 ---------- */
+/* 상대는 언제든 눌러 노릴 수 있다 */
+body .fig.foe { pointer-events: auto; cursor: pointer; }
+.fig.foe.marked img { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px rgba(255, 120, 70, .9)) brightness(1.06); }
+.fig.foe.marked::after { content: ''; position: absolute; left: 50%; bottom: -1.5%; width: 70%; height: 5%; transform: translateX(-50%); border: 2px solid rgba(255, 150, 100, .9); border-radius: 50%; box-shadow: 0 0 12px rgba(255, 110, 60, .8); }
+.plates-foe .plate { pointer-events: auto; cursor: pointer; }
+.plates-foe .plate.marked b { color: #ffb48f; }
+.plates-foe .plate.marked .nm::before { content: '노림'; font: 500 12px/1 'Noto Sans KR'; color: #1b120c; background: #ffb48f; padding: 3px 6px; border-radius: 3px; }
+/* 동료 이름판: 한 줄로 낮게, 발치를 가리지 않는다 */
+body.sc .plates-ally, body.sc .plates-ally.many { left: 360px; bottom: 22px; display: flex; gap: 18px; align-items: flex-end; grid-template-columns: none; }
+body.sc .plates-ally .plate { width: auto; min-width: 128px; }
+body.sc .plates-ally .plate b { font-size: 21px; }
+body.sc .plates-ally .plate.me b { font-size: 25px; }
+body.sc .plates-ally .plate .rk, body.sc .plates-ally .plate .qi { font-size: 13px; }
+body.sc .plates-ally::before { inset: -26px -40px -22px -40px; background: linear-gradient(0deg, rgba(10, 7, 5, .78), rgba(10, 7, 5, .5) 60%, transparent); border-radius: 0; }
+body.sc .plates-ally .plate:not(.me) { opacity: 1; }
+.plates-ally .pol { pointer-events: auto; justify-self: start; margin-top: 5px; padding: 3px 9px; border-radius: 99px; font: 500 12.5px/1.2 'Noto Sans KR'; color: #f3d99a; background: rgba(0, 0, 0, .4); box-shadow: inset 0 0 0 1px rgba(243, 217, 154, .5); cursor: pointer; }
+.plates-ally .pol::before { content: '방침 · '; color: #b9a98c; }
+.plates-ally .pol.flip { animation: polFlip .3s; }
+@keyframes polFlip { 50% { transform: rotateX(90deg); } }
+/* 무게 고르기: 패가 있던 자리에서 셋이 솟는다 */
+.weights { position: fixed; right: 40px; bottom: 34px; z-index: 19; display: grid; gap: 10px; width: 440px; }
+.weights[hidden] { display: none; }
+.wt { position: relative; text-align: left; padding: 12px 18px 12px 20px; border-radius: 4px; color: var(--ivory); background: linear-gradient(180deg, rgba(40, 28, 20, .94), rgba(18, 12, 9, .96)); box-shadow: inset 0 0 0 1px rgba(210, 174, 99, .5), 0 8px 22px rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateY(26px) scale(.96); transition: opacity .25s calc(var(--i) * 70ms), transform .35s var(--ease) calc(var(--i) * 70ms), box-shadow .2s; cursor: pointer; }
+.weights.open .wt { opacity: 1; transform: none; }
+.weights.done .wt { opacity: 0; transform: translateY(-10px); transition-delay: 0s; }
+.wt b { display: block; font: 400 26px/1.1 'Song Myung', serif; letter-spacing: .14em; }
+.wt small { display: block; margin-top: 3px; font-size: 14px; color: #c9b896; }
+.wt:hover { box-shadow: inset 0 0 0 1px #f3d99a, 0 0 18px rgba(243, 217, 154, .35); transform: translateX(-6px); }
+.wt.light b { color: #bcd3ff; } .wt.heavy b { color: #ffb49a; }
+/* 순서 띠 */
+.order { position: fixed; z-index: 16; top: 64px; left: 50%; width: 560px; height: 30px; transform: translateX(-50%); }
+.order[hidden] { display: none; }
+.order .track { position: absolute; left: 44px; right: 44px; top: 50%; height: 2px; background: linear-gradient(90deg, rgba(246,236,216,.75), rgba(246,236,216,.15)); }
+.order .now, .order .later { position: absolute; top: 50%; transform: translateY(-50%); font: 400 13px/1 'Song Myung', serif; color: var(--ivory); text-shadow: 0 1px 6px #000; }
+.order .now { left: 0; } .order .later { right: 0; color: var(--mute); }
+.order .of { position: absolute; top: 50%; margin-left: 44px; width: 34px; height: 24px; transform: translate(-50%, -50%); display: grid; place-items: center; font: 500 12px/1 'Noto Sans KR'; font-style: normal; color: #fff; border-radius: 3px; transition: left .6s var(--ease), opacity .3s, box-shadow .3s; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.order .of { left: 0; }
+.order .of.me { background: #3d63b0; } .order .of.ally { background: #5d7fc0; } .order .of.foe { background: #b8463a; }
+.order .of.act { box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(255,255,255,.7); z-index: 2; }
+.order .of.gone { opacity: 0; }
+.order .of.ghost { background: transparent; color: #bcd3ff; box-shadow: inset 0 0 0 1.5px #bcd3ff; opacity: 0; }
+.order .of.ghost.on { opacity: 1; }
+/* 띠 아래로 상대 이름판과 전선 띠를 내린다 */
+body.sc .plates-foe .plate { top: 128px; }
+body.sc .plates-foe::before { top: 96px; }
+body.sc .front { top: 100px; }
+body.sc .front ~ .plates-foe .plate { top: 136px; }
+.order .of.ghost { top: calc(50% + 22px); height: 18px; width: auto; padding: 0 6px; font-size: 11px; background: rgba(20, 14, 10, .85); box-shadow: inset 0 0 0 1px #bcd3ff; }
+.order .of.ghost::before { content: ''; position: absolute; left: 50%; top: -8px; height: 8px; border-left: 1px dashed #bcd3ff; }

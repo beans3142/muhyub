@@ -123,6 +123,8 @@ addEventListener('keydown', e => {
 });
 
 // ---------- 상황 장면(?sc=): 맞상대 하나만 빛 안에, 나머지 대표는 어둠 속에, 무리는 뒤쪽 그림자로. 동료는 화면 가장자리 앞쪽 ----------
+// 시안 5는 일대일 전용: 다른 상황으로 들어오면 일대일 비무로 돌린다
+if (window.CAST && CAST.cur && CAST.key !== 'duel') { location.replace(location.pathname + '?sc=duel'); return; }
 const C = window.CAST && CAST.cur;
 if (C) {
   document.body.classList.add('sc');
@@ -155,6 +157,11 @@ if (C) {
   const glow = (id, on) => { const s = shade(id); if (s) s.classList.toggle('lit', on); };
   // 내 차례마다 찰나 하나: 빛 셋
   function stepOf(b) {
+    if (b.k === 'hurt' && b.to === 'me') { const n = M[b.who] ? M[b.who].n : '상대', art = b.art || '칼';
+      return { def: 1, lead: `${n}의 ${art}이 들어온다.`, lights: [
+        { at: 'blade', name: '칼끝을 받는다', sub: '막는다. 팔이 저릴 수 있다.', kind: 'hurt', side: 'l', out: b.s },
+        { at: 'wrist', name: '손목을 흘린다', sub: '흘린다. 빗나가면 깊게 베인다.', kind: 'guard', out: `${art}을 흘려 냈다. 칼끝이 옷깃만 스쳤다.` },
+        { at: 'legs', name: '왼쪽으로 비킨다', sub: '피한다. 숨이 가빠진다.', kind: 'guard', breath: 1, out: '왼쪽으로 몸을 비켰다. 숨이 가빠진다.' } ] }; }
     const t = M[b.to];
     if (b.k === 'flee') return { lead: '뒤가 비었다. 빠질 틈이 보인다.', lights: [
       { at: 'legs', name: '숲으로 꺾는다', sub: '길을 잃을 수 있다.', kind: 'guard', out: b.s },
@@ -171,7 +178,9 @@ if (C) {
       { at: 'legs', name: '반 걸음 물러선다', sub: '숨을 고른다.', kind: 'guard', out: '반 걸음 물러섰다. 숨이 돌아온다.', breath: 0 } ] };
   }
   const plan = []; let pend = [];
-  C.beats.forEach(b => { if (b.who === 'me' && ['hit', 'fall', 'flee'].includes(b.k)) { plan.push({ pre: pend, b }); pend = []; } else pend.push(b); });
+  // 내 수(공격)와 나를 노리는 수(방어) 모두 찰나가 된다
+  const isMine = b => (b.who === 'me' && ['hit', 'fall', 'flee'].includes(b.k)) || (b.k === 'hurt' && b.to === 'me');
+  C.beats.forEach(b => { if (isMine(b)) { plan.push({ pre: pend, b }); pend = []; } else pend.push(b); });
   const tail = pend;
   STEPS.length = 0; plan.forEach(p => STEPS.push(stepOf(p.b)));
   // 찰나와 찰나 사이: 다른 사람들의 수
@@ -201,11 +210,14 @@ if (C) {
   moment = (orig => async function () {
     busy = true; $('#glints').innerHTML = ''; $('#labels').innerHTML = '';
     if (si >= plan.length) { for (const b of tail) await ev(b); lead('판이 끝났다. 처음부터 다시 본다.'); await wait(2400); location.reload(); return; }
+    document.body.classList.toggle('defend', false);
     for (const b of plan[si].pre) await ev(b);
-    const b = plan[si].b; if (b.to) await face(b.to);
+    const b = plan[si].b, opp = b.k === 'hurt' && b.to === 'me' ? b.who : b.to; if (opp) await face(opp);
     step = si; si++;
+    document.body.classList.toggle('defend', !!STEPS[step].def);
     await orig();
-    window.NEXT = ['wait:500', 'hover:.glint >> nth=1', 'wait:700', 'hover:.glint >> nth=0', 'wait:900', 'click:.glint >> nth=0'];
+    const k = STEPS[step].def ? 1 : 0;
+    window.NEXT = ['wait:500', `hover:.glint >> nth=${2 - k}`, 'wait:700', `hover:.glint >> nth=${k}`, 'wait:900', `click:.glint >> nth=${k}`];
   })(moment);
   // 처음: 첫 상대를 빛 안에
   const first = C.foe.find(m => !m.mob) || C.foe[0];
