@@ -1,114 +1,378 @@
-// 전투 판정기(BOUT): 게임이 이미 계산한 승산을 바탕으로, 한 수씩 주고받는 싸움을 돌린다.
-// 화면이 없다. 세 화면(일합·연의·간)과 노드 시뮬레이션이 같은 판정기를 쓴다.
+// 전투 판정기(BOUT): 한 수씩 주고받는 싸움. 화면이 없다. 세 화면(일합·연의·간)과 노드 시뮬레이션이 같은 판정기를 쓴다.
 //
-// 바탕: engine/life.js fight()가 경지·단계·특성·상성·결단·실전 경험까지 넣어 얻은 승산 p.
-// 그 위에서 손이 하는 일이 승패를 움직인다.
-//   순서   — 레전즈 아르세우스식 행동 시각. 한 수를 쓰면 (100 ÷ 빠르기) × 무게만큼 뒤로 간다.
-//   무게   — 속공(얕고 빨리 돌아옴) · 보통 · 강공(깊고 막기를 깸, 늦게 돌아옴). 초식의 묘리가 무게를 바꾼다.
-//   상성   — 게임과 같은 순환: 유가 강을, 강이 변을, 변이 쾌를, 쾌가 유를 이긴다(engine/life.js STYLE_BEAT).
-//   방어   — 막기(크게 줄임, 강공에 깨짐) · 흘리기(유: 운이 맞으면 되받음) · 비키기(빠르기 싸움, 실패하면 다 맞음).
-//   부위   — 크게 맞으면 부위가 상한다(왼팔·오른팔·다리·몸통). 상한 곳은 다음 수에 짐이 된다.
-// 결과는 게임이 쓰는 승패 단계(대승·승·신승·패·대패, 비무는 무승부)로 돌려준다.
+// 2026-12-11 사용자: 기술(묘리)만으로 가르지 말고 내 속도·힘이 반영되게. 무작위성, 상대 특성의 추측·확정(외팔·약한 팔처럼
+// 눈에 보이는 것과 싸우며 알게 되는 것), 경지·경험에 따른 상대의 최선의 선택, NPC도 특성·전투력·깨달음·내공을 가진다.
+//
+// 몸의 네 축(실제 스탯, 경지 배율이 들어간 값)
+//   힘   근력·발경         위력·막기
+//   속도 순발·반응·보법    차례·피하기
+//   맷집 체력·강골         피해를 줄인다·숨
+//   기술 정교·유연·수읽기  흘리기·허초·급소
+// 차례   레전즈 아르세우스식 대기 시각. 기본 대기는 속도 비로 5~14(차이는 최대 2.8배), 묘리가 더하고 뺀다. 매번 ±0.8 흔들린다.
+// 묘리   평·쾌·강·중·유·변·환. 같은 몸을 어느 축으로 쓰나를 고른다. 상성은 게임의 결 순환(유>강>변>쾌>유, engine/life.js STYLE_BEAT).
+// 받기   막기(힘)·흘리기(기술 대 상대 힘)·피하기(속도)·되받아치기(수읽기·버릇). 판정은 축의 비로 확률을 내고 5~95%로 묶는다.
+// 정보   상대의 몸은 처음엔 겉으로 보이는 것만, 결·빠르기·버릇·약한 곳은 받아 내며 읽혀야 확정된다. 상대도 나를 읽는다.
+// 판단   상대는 수마다 기대값을 셈하고, 경험이 적을수록 난수를 크게 섞는다.
+// 승산   게임이 이미 셈한 승산 p와 평균이 어긋나지 않게, 몸의 비(r)와 차례의 비를 p의 힘 비에 맞추는 보정(A)을 둔다(tools/bout_sim.cjs로 맞춤).
 (function (root) {
 'use strict';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-// ---------- 상성·무게 ----------
+const lg = x => Math.log2(Math.max(1e-6, x));
+// ---------- 결·묘리 ----------
 const BEAT = { 유: '강', 강: '변', 변: '쾌', 쾌: '유' };          // 왼쪽이 오른쪽을 이긴다
-const MY = { 快: '쾌', 剛: '강', 柔: '유', 幻: '변' };              // 화면의 한자 인장
-const GLYPH = { 쾌: '快', 강: '剛', 유: '柔', 변: '幻' };
-const styleMul = (a, b) => BEAT[a] === b ? 1.3 : BEAT[b] === a ? 0.78 : 1;
-// 무게: [시각 배율, 위력 배율]. 묘리마다 다르다
-const WEIGHT = {
-  쾌: { 속공: [0.45, 0.62], 보통: [1, 1], 강공: [1.75, 1.35] },
-  강: { 속공: [0.7, 0.6], 보통: [1, 1.05], 강공: [1.5, 1.75] },
-  유: { 속공: [0.6, 0.6], 보통: [1, 0.95], 강공: [1.35, 1.4] },
-  변: { 속공: [0.55, 0.62], 보통: [1, 1], 강공: [1.6, 1.5] },
+const GLYPH = { 쾌: '快', 강: '剛', 유: '柔', 변: '幻' };            // 결의 인장(화면)
+const MY = { 快: '쾌', 剛: '강', 柔: '유', 幻: '변' };
+const styleMul = (a, b) => BEAT[a] === b ? 1.2 : BEAT[b] === a ? 0.85 : 1;
+// 묘리: fam 결(상성), pow 위력 배율, ax 쓰는 축, wait 내 대기, sta 숨 배율, qi 내력
+const MYO = {
+  평: { g: '平', fam: null, pow: 1.0, ax: 'mix', wait: 0, sta: 1, qi: 0.03, name: '평(平)', tip: '힘과 빠르기를 고르게 쓴다' },
+  쾌: { g: '快', fam: '쾌', pow: 0.75, ax: 'spd', wait: -2, sta: 1.3, qi: 0.03, name: '쾌(快)', tip: '빠르기로 친다 · 차례가 당겨지고 흘려 내기 어렵다 · 얕다' },
+  강: { g: '剛', fam: '강', pow: 1.3, ax: 'str', wait: 4, sta: 1.2, qi: 0.07, name: '강(剛)', tip: '힘으로 친다 · 막는 쪽 숨을 깎는다 · 늦게 돌아온다' },
+  중: { g: '重', fam: '강', pow: 1.2, ax: 'heavy', wait: 3, sta: 1.25, qi: 0.07, name: '중(重)', tip: '몸무게를 싣는다 · 맞으면 상대가 굳는다' },
+  유: { g: '柔', fam: '유', pow: 0.9, ax: 'tec', wait: 0, sta: 0.9, qi: 0.04, name: '유(柔)', tip: '치고 나서 흘릴 자리를 잡는다 · 흘려 내면 상대가 늦어진다' },
+  변: { g: '變', fam: '변', pow: 0.9, ax: 'tec', wait: 0, sta: 1, qi: 0.04, name: '변(變)', tip: '허초를 섞는다 · 막기·흘리기가 흔들린다' },
+  환: { g: '幻', fam: '변', pow: 0.7, ax: 'tecspd', wait: -1, sta: 1.1, qi: 0.06, name: '환(幻)', tip: '잔상을 남긴다 · 맞으면 상대의 다음 수가 빗나갈 수 있다' },
 };
-const REALM_SPD = [6, 7, 8, 10, 12, 13, 14, 15, 16];             // 범인 … 생사경
-let BASE_DMG = 0.13, K_EXP = 0.3;
-const PART = ['왼팔', '오른팔', '다리', '몸통'];
+const MYO_KEYS = Object.keys(MYO);
+const GUARDS = ['막기', '흘리기', '피하기', '되받아치기'];
+// 예전 화면의 무게 이름을 묘리로 읽는다
+const W2M = { 속공: '쾌', 보통: '평', 강공: '강' };
+const MULT = [1, 1, 1.5, 2, 3, 5, 8, 15, 30], STAGE = [1, 1.18, 1.36];
+let BASE_DMG = 0.2, KA = 0.45, K_EXP = 0.6, EDGE0 = 1.0, EDGE_E = 0.52;
+// 상처: 부위마다 Ⅰ 얕은 상처 · Ⅱ 깊은 상처 · Ⅲ 크게 상함(뼈·힘줄). 같은 곳을 또 맞으면 깊어진다(2026-12-11 사용자: 좀보이드처럼).
+// 칼 쥔 팔은 힘·기술을, 다른 팔은 막기를, 두 다리는 빠르기·피하기를, 몸통은 맷집을 깎는다. Ⅲ은 피가 멎지 않는다
+const PART = ['왼팔', '오른팔', '왼다리', '오른다리', '몸통'];
+const ROMAN = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'], WNAME = ['', '얕은 상처', '깊은 상처', '크게 상함'];
+const lvOf = (f, p) => (f.hurt && f.hurt[p]) | 0;
+const swordArm = f => (f.traits || []).includes('왼손잡이') ? '왼팔' : '오른팔';
+const offArm = f => swordArm(f) === '왼팔' ? '오른팔' : '왼팔';
+const armF = f => 1 - 0.08 * lvOf(f, swordArm(f));
+const legF = f => 1 - 0.05 * (lvOf(f, '왼다리') + lvOf(f, '오른다리'));
+const hurtTxt = (p, lv) => `${p} ${ROMAN[lv]}`;
+// 결별 몸의 기울기(NPC·장면 인물): 힘·속도·맷집·기술
+const PROFILE = { 강: [1.2, 0.9, 1.15, 0.9], 쾌: [0.9, 1.25, 0.9, 1.0], 유: [0.92, 1.0, 1.0, 1.2], 변: [0.95, 1.1, 0.9, 1.15] };
+// ---------- 특성: 싸움에 닿는 것은 하나씩 따로(data/traits.js) ----------
+// vis: 처음부터 눈에 보인다. guess: 그럴 것 같다고만 보이고 싸우며 확정된다. ax: 축 배율(NPC만, 주인공은 이미 스탯 한도에 들어 있다)
+const TR = {
+  외팔: { vis: 1, ax: [0.85, 1, 1, 0.9], block: -0.15, say: '한쪽 소매가 비어 있다' },
+  절름발이: { vis: 1, ax: [1, 0.8, 1, 1], evade: -0.2, say: '한쪽 다리를 전다' },
+  맹인: { vis: 1, blindImmune: 1, say: '눈이 멀었다. 대신 귀로 본다' },
+  귀머거리: { mobHit: 0.06, say: '뒤에서 오는 소리를 못 듣는다' },
+  왼손잡이: { guess: 1, early: 0.08, say: '왼손잡이다' },
+  양손잡이: { block: 0.05, say: '양손을 고르게 쓴다' },
+  철골: { ax: [1, 1, 1.2, 1], say: '뼈가 쇠처럼 단단하다' },
+  유리몸: { ax: [1, 1, 0.8, 1], maim: 1.5, say: '몸이 약하다. 쉽게 다친다' },
+  연골: { ax: [1, 1, 1, 1.1], parry: 0.05, say: '관절이 유난히 부드럽다' },
+  무골: { ax: [1.05, 1.05, 1.05, 1.05], say: '타고난 무골이다' },
+  공령지체: { insight: 1.5, eye: 0.3, say: '기운을 읽는 몸이다' },
+  '외가의 재능': { ax: [1.08, 1, 1.08, 1], say: '몸이 단단히 단련되어 있다' },
+  '장대한 체구': { vis: 1, ax: [1.12, 0.94, 1.05, 1], bigTarget: 0.05, say: '몸집이 크다' },
+  '왜소한 체구': { vis: 1, ax: [0.9, 1.08, 0.95, 1], evade: 0.05, say: '몸집이 작고 날렵하다' },
+  '매의 눈': { eye: 0.5, say: '눈이 매섭다' },
+  실전형: { exp: 0.2, say: '싸움판에서 큰 사람이다' },
+  천살성: { dread: 0.12, say: '살기가 짙다' },
+  자폐: { read: 1.3, say: '한 가지에 깊이 몰두한다' },
+};
+const trOf = f => (f.traits || []).map(n => TR[n]).filter(Boolean);
+const trSum = (f, k) => trOf(f).reduce((a, t) => a + (t[k] || 0), 0);
+const hasTr = (f, n) => (f.traits || []).includes(n);
+// 버릇: 그 묘리를 낼 때의 버릇. 읽히면 그 묘리의 기척에 속지 않고, 되받아치기가 쉬워진다
+const HABIT = {
+  강: '크게 칠 때 왼 어깨가 먼저 내려간다', 중: '무게를 실을 때 뒷발 뒤꿈치가 들린다', 쾌: '빠르게 찌르기 전에 숨을 한 번 들이켠다',
+  유: '흘리려 할 때 팔꿈치가 몸에 붙는다', 변: '허초를 낼 때 눈이 먼저 그쪽으로 간다', 환: '잔상을 낼 때 발끝이 먼저 돈다', 평: '물러설 때 늘 오른발이 먼저 빠진다',
+};
+// 기척: 그 묘리를 내기 직전에 보이는 것
+const TELL = {
+  평: '자세를 고른다', 쾌: '칼끝이 가볍게 떨린다', 강: '어깨에 힘이 들어간다', 중: '무게중심이 앞발로 쏠린다',
+  유: '힘을 빼고 기다린다', 변: '끝이 흐릿하게 갈라진다', 환: '형체가 겹쳐 보인다',
+};
 
 // ---------- 싸움꾼 ----------
-// f = { id, n, img, rk, realm, stage(0·1·2), side:'me'|'ally'|'foe', mob(머릿수), sty, forms:[{n,my,t,pow,fx}], agi(-1~1), guardK, evadeK }
+// f = { id, n, img, rk, realm, stage, side, mob, sty, forms, ax:{str,spd,tough,tec}|base, qiLv, myos:{k:lv}, traits, exp, eye, wit, habits, hurt, oldHurt, hp, endur, readLv }
 function mkFighter(f) {
-  const x = Object.assign({ hp: 1, qi: 1, hurt: {}, guard: null, alive: true, t: 0, sty: '강', agi: 0 }, f);
-  x.spd = x.spd || (REALM_SPD[clamp(x.realm | 0, 0, 8)] + (x.stage === 2 ? 0.5 : x.stage === 0 ? -0.5 : 0)) * (1 + 0.12 * clamp(x.agi, -1, 1));
+  const x = Object.assign({ hp: 1, qi: 1, sta: 1, stance: null, alive: true, t: 0, last: -1, chain: 0, blur: 0, open: 0, sty: '강' }, f);
+  x.hurt = Object.assign({}, f.hurt || {}); x.oldHurt = (f.oldHurt || []).slice(); x.recent = [];
+  x.traits = (f.traits || []).slice();
+  x.ax = Object.assign({}, f.ax || axesOf(x.realm | 0, x.stage | 0, x.sty, x.base, x.traits));
+  x.qiLv = f.qiLv != null ? f.qiLv : realmQi(x.realm | 0);
+  x.exp = clamp((f.exp != null ? f.exp : 0.15 + 0.08 * (x.realm | 0)) + trSum(x, 'exp'), 0, 1);
+  x.eye = Math.max(0.3, (f.eye != null ? f.eye : 1) + trSum(x, 'eye'));
+  x.endur = f.endur || 1;
+  x.myos = Object.assign({}, f.myos || defaultMyos(x));
+  if (x.myos.평 == null) x.myos.평 = 0;
   if (x.mob) { x.count = x.count || 5; x.hp = 1; }
-  if (!x.forms || !x.forms.length) x.forms = defaultForms(x);
-  x.forms.forEach(m => { m.sty = m.sty || MY[m.my] || x.sty; m.pow = m.pow || 0.5; });
+  x.forms = (f.forms && f.forms.length ? f.forms : defaultForms(x)).map(m => Object.assign({}, m, { sty: m.sty || MY[m.my] || x.sty, pow: m.pow || 0.5 }));
+  x.habits = (f.habits || pickHabits(x)).slice();
   return x;
 }
-function defaultForms(x) {
-  const s = x.sty || '강', g = GLYPH[s];
-  const W = { 쾌: ['일섬', '연환', '추혼'], 강: ['내려찍기', '쓸어 베기', '개산'], 유: ['흘려 찌르기', '감아 돌리기', '면장'], 변: ['허초', '분광', '환영'] }[s];
-  return W.map((n, i) => ({ n, my: g, sty: s, pow: 0.42 + i * 0.1, t: i === 2 ? '살' : '공' }));
+const realmQi = r => r >= 6 ? 6 : r >= 5 ? 5 : r >= 4 ? 3 : r >= 3 ? 1 : 0;
+function axesOf(realm, stage, sty, base, traits) {
+  const p = base || PROFILE[sty] || PROFILE.강, k = 100 * MULT[clamp(realm, 0, 8)] * STAGE[clamp(stage, 0, 2)];
+  const ax = { str: k * p[0], spd: k * p[1], tough: k * p[2], tec: k * p[3] };
+  for (const n of traits || []) { const t = TR[n]; if (t && t.ax) { ax.str *= t.ax[0]; ax.spd *= t.ax[1]; ax.tough *= t.ax[2]; ax.tec *= t.ax[3]; } }
+  return ax;
 }
+// 결에서 묘리: 경지가 오를수록 쓰는 묘리가 늘고 깊어진다
+function defaultMyos(x) {
+  const fam = { 강: ['강', '중'], 쾌: ['쾌', '환'], 유: ['유', '쾌'], 변: ['변', '환'] }[x.sty] || ['강', '중'];
+  const r = x.realm | 0, out = { 평: 0 }, lv = clamp(Math.floor(r / 2), 0, 4);
+  out[fam[0]] = lv;
+  if (r >= 2) out[fam[1]] = Math.max(0, lv - 1);
+  const more = ['쾌', '강', '유', '변', '중', '환'].filter(k => !(k in out));
+  for (let i = 0; i < (r >= 6 ? 4 : r >= 4 ? 2 : r >= 3 ? 1 : 0); i++) out[more[(i * 2 + r) % more.length]] = Math.max(0, lv - 2);
+  return out;
+}
+function pickHabits(x) { const ks = Object.keys(x.myos || {}).filter(k => HABIT[k] && k !== '평'); return ks.length ? [ks[(x.realm | 0) % ks.length]] : ['평']; }
+function defaultForms(x) {
+  const s = x.sty || '강';
+  const W = { 쾌: ['일섬', '연환', '추혼'], 강: ['내려찍기', '쓸어 베기', '개산'], 유: ['흘려 찌르기', '감아 돌리기', '면장'], 변: ['허초', '분광', '환영'] }[s] || ['내려찍기', '쓸어 베기', '개산'];
+  return W.map((n, i) => ({ n, my: GLYPH[s], sty: s, pow: 0.42 + i * 0.1, t: i === 2 ? '살' : '공' }));
+}
+// 묘리가 쓰는 축의 값(다친 곳이 깎는다)
+function axv(f, mk) {
+  const a = f.ax, h = f.hurt || {};
+  const arm = armF(f), leg = legF(f); void h;
+  switch ((MYO[mk] || MYO.평).ax) {
+    case 'spd': return a.spd * leg;
+    case 'str': return a.str * arm;
+    case 'heavy': return (a.str * arm + a.tough) / 2;
+    case 'tec': return a.tec * arm;
+    case 'tecspd': return (a.tec + a.spd * leg) / 2;
+    default: return (a.str * arm + a.spd * leg) / 2;
+  }
+}
+const power4 = f => Math.pow(f.ax.str * f.ax.spd * f.ax.tough * f.ax.tec, 0.25);
 
 // ---------- 판 ----------
-// spec = { p, me, allies:[], foes:[], lethal, spar, seed, maxTurns }
+// spec = { p, me, allies:[], foes:[], lethal, spar, guide, seed, maxTurns, ambush }
 function create(spec) {
   const R = rng(spec.seed == null ? (Math.random() * 1e9) | 0 : spec.seed);
-  const B = { spec, R, clock: 0, turn: 0, log: [], over: null, bonus: 0, fighters: {} };
+  const B = { spec, R, clock: 0, turn: 0, log: [], over: null, fighters: {}, insights: [], foeGain: [], dono: false, nIns: 0, guide: !!spec.guide };
   const all = [mkFighter(Object.assign({ id: 'me', side: 'me' }, spec.me)), ...(spec.allies || []).map(a => mkFighter(Object.assign({ side: 'ally' }, a))), ...(spec.foes || []).map(a => mkFighter(Object.assign({ side: 'foe' }, a)))];
-  all.forEach((f, i) => { B.fighters[f.id] = f; f.t = f.id === 'me' ? 0 : (100 / f.spd) * (0.5 + 0.18 * i) * (0.9 + R() * 0.2); });
-  // 힘의 비: 게임의 승산 p를 '아무 생각 없이 보통으로 치는' 싸움에서 그대로 나오게 맞춘 값(tools/bout_sim.cjs로 맞춤)
-  const p = clamp(Number.isFinite(spec.p) ? spec.p : 0.5, 0.01, 0.99);
-  B.edge = 1.32 * Math.pow(p / (1 - p), 0.52);                           // 나 ÷ 맞상대
-  B.main = (spec.foes || []).find(f => !f.mob) ? (spec.foes.find(f => !f.mob).id) : (spec.foes[0] || {}).id;
+  all.forEach(f => B.fighters[f.id] = f);
+  const named = all.filter(f => !f.mob);
+  B.sref = Math.exp(named.reduce((a, f) => a + Math.log(f.ax.spd), 0) / Math.max(1, named.length));
+  const mainSpec = (spec.foes || []).find(f => !f.mob) || (spec.foes || [])[0];
+  B.main = mainSpec ? mainSpec.id : null;
+  // 승산 맞춤: 몸의 비(r)와 차례의 비(wr)는 이미 승산 p에 들어 있으므로, 평균이 p의 힘 비(e)에서 벗어나지 않게 보정한다.
+  // 몸의 결(빠른가 센가, 어느 묘리가 먹히나)은 그대로 남고, 평균만 p 근처에 선다
+  const p = clamp(Number.isFinite(spec.p) ? spec.p : 0.5, 0.01, 0.99), me = B.fighters.me, mf = B.fighters[B.main];
+  const e = EDGE0 * Math.pow(p / (1 - p), EDGE_E);
+  const r = mf ? power4(me) / power4(mf) : 1, wr = mf ? baseWait(B, mf) / baseWait(B, me) : 1;
+  B.A = Math.pow(e, K_EXP) / (Math.pow(r, KA) * Math.sqrt(wr));
+  // 처음 차례: 모두 기본 대기의 절반 안팎. 살기가 짙은 쪽은 상대의 숨을 먼저 깎는다
+  all.forEach(f => { f.t = baseWait(B, f) * (0.45 + 0.25 * R()); });
+  if (spec.ambush === 'me') me.t = 0; else if (spec.ambush === 'foe' && mf) mf.t = 0;
+  for (const f of all) { const d = trSum(f, 'dread'); if (d) foesOf(B, f).forEach(o => { o.sta = clamp(o.sta - d, 0.3, 1); }); }
+  // 정보: 내가 상대에 대해 아는 것(info), 상대가 나에 대해 아는 것(readMe)
+  for (const f of all) if (f.id !== 'me' && f.side === 'foe') { f.info = mkInfo(B, me, f); f.readMe = mkInfo(B, f, me); }
   return B;
 }
 function rng(s) { let a = s >>> 0 || 1; return () => { a ^= a << 13; a ^= a >>> 17; a ^= a << 5; return ((a >>> 0) % 1e6) / 1e6; }; }
 const alive = (B, id) => B.fighters[id] && B.fighters[id].alive && !B.fighters[id].gone;
 const foesOf = (B, f) => Object.values(B.fighters).filter(x => x.alive && !x.gone && (f.side === 'foe' ? x.side !== 'foe' : x.side === 'foe'));
 
-// 다음에 움직이는 사람과 앞으로의 차례
-function queue(B, n = 7, over = {}) {
-  const t = {}; Object.values(B.fighters).forEach(f => { if (f.alive && !f.gone && (f.side !== 'ally' || over.withAllies)) t[f.id] = over[f.id] != null ? over[f.id] : f.t; });
-  const out = [];
-  while (out.length < n && Object.keys(t).length) { const id = Object.keys(t).sort((a, b) => t[a] - t[b])[0]; out.push(id); t[id] += 100 / B.fighters[id].spd; }
+// ---------- 정보: 보임·추측·확정 ----------
+// who가 tgt를 얼마나 아는가. est는 추측한 몸(눈이 나쁠수록 크게 틀린다), pts는 읽은 정도
+function mkInfo(B, who, tgt) {
+  const err = 0.35 / Math.max(0.5, who.eye), R = B.R;
+  const wob = () => Math.exp((R() * 2 - 1) * err);
+  const est = { str: tgt.ax.str * wob(), spd: tgt.ax.spd * wob(), tough: tgt.ax.tough * wob(), tec: tgt.ax.tec * wob() };
+  const wrongSty = R() < clamp(0.45 - 0.2 * who.eye, 0.05, 0.4);
+  const others = Object.keys(BEAT).filter(s => s !== tgt.sty);
+  const seen = new Set((tgt.traits || []).filter(n => TR[n] && TR[n].vis));
+  // 옛 상처는 눈이 밝으면 처음부터 보인다(감싼 붕대, 아끼는 팔)
+  if (who.eye >= 1.5) for (const p of tgt.oldHurt || []) seen.add('hurt:' + p);
+  return { pts: 0, est, estSty: wrongSty ? others[(R() * others.length) | 0] : tgt.sty, styK: false, spdK: false, habitK: false, weakK: false, myoSeen: {}, seen, guessed: new Set((tgt.traits || []).filter(n => TR[n] && TR[n].guess)) };
+}
+// 몸을 얼마나 정확히 아는가(0 추측 ~ 1 확정)
+const know = inf => inf ? clamp(inf.pts / 3, 0, 1) : 1;
+function estAx(inf, tgt) { const k = know(inf); const o = {}; for (const a of ['str', 'spd', 'tough', 'tec']) o[a] = inf.est[a] * (1 - k) + tgt.ax[a] * k; return o; }
+const STY_N = { 쾌: '빠른', 강: '무거운', 유: '부드러운', 변: '변화가 많은' };
+const weakPart = f => Object.keys(f.hurt || {}).filter(p => f.hurt[p]).sort((x, y) => f.hurt[y] - f.hurt[x] || ((f.oldHurt || []).includes(y) - (f.oldHurt || []).includes(x)))[0] || null;
+// 눈앞에서 생긴 상처는 서로 안다
+function markSeen(B, d, pt) { const me = B.fighters.me; if (d.id === 'me') { for (const f of Object.values(B.fighters)) if (f.readMe) f.readMe.seen.add('hurt:' + pt); } else if (d.info) d.info.seen.add('hurt:' + pt); void me; }
+// 크게 상한 곳은 피가 멎지 않는다: 제 차례마다 조금씩
+function bleed(B, f, ev) {
+  const n = Object.values(f.hurt || {}).filter(v => v >= 3).length; if (!n || !f.alive || f.mob) return;
+  f.hp = clamp(f.hp - 0.012 * n, 0, 1);
+  if (!f.bled) { f.bled = 1; ev.push({ k: 'bleed', who: f.id }); }
+  if (f.hp <= 0) { f.alive = false; ev.push({ k: 'fall', who: f.id, by: null, art: '피' }); }
+}
+// 읽기를 쌓는다: 받아 내면 크게, 보기만 해도 조금. 쌓이면 결 → 숨은 특성 → 빠르기 → 버릇 → 약한 곳 순으로 확정된다
+function gainRead(B, who, tgt, amt, ev) {
+  const inf = who.id === 'me' ? tgt.info : who.readMe; if (!inf || tgt.mob) return;
+  const early = B.turn < 4 && hasTr(tgt, '왼손잡이') ? 0.6 : 1;
+  inf.pts += amt * who.eye * (hasTr(who, '자폐') ? 1.3 : 1) * early;
+  const tell = (what, text) => { if (who.id === 'me') ev.push({ k: 'learn', who: tgt.id, what, text }); else if (what === 'habit') ev.push({ k: 'readMe', who: who.id }); };
+  if (!inf.styK && inf.pts >= 1) { inf.styK = true; const was = inf.estSty; inf.estSty = tgt.sty; tell('sty', was !== tgt.sty ? `${J(tgt.n, '은는')} ${STY_N[was]} 결이 아니었다. ${STY_N[tgt.sty]} 결이다.` : `${J(tgt.n, '은는')} 역시 ${STY_N[tgt.sty]} 결이다.`); }
+  if (inf.guessed.size && inf.pts >= 1.2) { for (const g of inf.guessed) { inf.seen.add(g); tell('trait', `${J(tgt.n, '은는')} ${TR[g].say}.`); } inf.guessed.clear(); }
+  if (!inf.spdK && inf.pts >= 1.5) { inf.spdK = true; tell('spd', `${tgt.n}의 빠르기가 손에 잡힌다. 언제 들어올지 보인다.`); }
+  if (!inf.habitK && inf.pts >= 2.2 && tgt.habits && tgt.habits.length) { inf.habitK = true; tell('habit', `${tgt.n}의 버릇 하나가 눈에 들어왔다 — ${HABIT[tgt.habits[0]]}.`); }
+  if (!inf.weakK && inf.pts >= 3) { const w = weakPart(tgt); inf.weakK = true; if (w && !inf.seen.has('hurt:' + w)) { inf.seen.add('hurt:' + w); tell('weak', `${J(tgt.n, '은는')} ${J(w, '을를')} 아낀다. ${WNAME[lvOf(tgt, w)]}가 있다.`); } }
+}
+// 이름판에 적을 것: 확정(sure)과 추측(guess)
+function seenOf(B, id) {
+  const f = B.fighters[id]; if (!f || !f.info) return { sure: [], guess: [], sty: f ? f.sty : null, styK: true, spdK: true };
+  const inf = f.info, sure = [], guess = [];
+  for (const s of inf.seen) { if (s.startsWith('hurt:')) { const pt = s.slice(5), lv = lvOf(f, pt); if (lv) sure.push(hurtTxt(pt, lv)); } else sure.push(TR[s] ? TR[s].say : s); }
+  for (const g of inf.guessed) guess.push(`${TR[g].say}?`);
+  if (inf.habitK) sure.push(`버릇: ${HABIT[f.habits[0]]}`);
+  return { sure, guess, styK: inf.styK, sty: inf.styK ? f.sty : inf.estSty, spdK: inf.spdK, know: know(inf) };
+}
+
+// ---------- 차례 ----------
+function baseWait(B, f) {
+  const w = 10 * Math.pow(B.sref / Math.max(1, f.ax.spd * legF(f)), 0.75);
+  return clamp(w, 5, 14) * (f.sta < 0.25 ? 1.1 : 1);
+}
+// 묘리를 쓴 뒤 내 대기에 더해지는 몫(쾌는 이어 쓸수록 덜 당겨진다. 쾌가 깊으면 덜 준다)
+function myoWait(f, mk) {
+  const m = MYO[mk] || MYO.평;
+  if (mk === '쾌') return [-2, -1, 0][clamp(f.chain, 0, 2)] - (f.chain >= 1 && (f.myos.쾌 || 0) >= 3 ? 0.5 : 0);
+  if (mk === '중' || mk === '강') return m.wait - 0.25 * (f.myos[mk] || 0);
+  return m.wait;
+}
+// 맞은 사람의 대기에 더해지는 몫(경직): 중은 내 무게 ÷ 상대 맷집
+function stagger(a, d, mk) {
+  if (mk === '중') return clamp(2 + 2 * lg(axv(a, '중') / d.ax.tough) + 0.5 * (a.myos.중 || 0), 1, 6);
+  return 0;
+}
+const order = (B, t) => (a, b) => t[a] - t[b] || (B.fighters[a].last - B.fighters[b].last) || (B.fighters[b].ax.spd - B.fighters[a].ax.spd) || (a === 'me' ? -1 : 1);
+// 앞으로의 차례. over: { id: 그 사람의 다음 시각, maybe:{id:1} 맞으면 늦어지는 사람 }. sure: 그 칸이 확실한가(빠르기를 모르는 상대는 추정)
+function queueX(B, n = 6, over = {}) {
+  const t = {}, sure = {};
+  Object.values(B.fighters).forEach(f => { if (f.alive && !f.gone && (f.side !== 'ally' || over.withAllies)) { t[f.id] = over[f.id] != null ? over[f.id] : f.t; sure[f.id] = f.id === 'me' || f.side === 'ally' || f.mob || (f.info && f.info.spdK); } });
+  const out = [], seenOnce = {};
+  while (out.length < n && Object.keys(t).length) {
+    const id = Object.keys(t).sort(order(B, t))[0];
+    out.push({ id, sure: !!sure[id], maybe: !!(over.maybe && over.maybe[id] && !seenOnce[id]) });
+    seenOnce[id] = 1; t[id] += baseWait(B, B.fighters[id]);
+  }
   return out;
 }
-const next = B => { const v = Object.values(B.fighters).filter(f => f.alive && !f.gone); return v.sort((a, b) => a.t - b.t)[0]; };
-// 이 무게로 치면 앞으로 일곱 차례가 어떻게 되나(화면의 미리 보기)
-function peek(B, form, weight) {
-  const me = B.fighters.me, w = weightOf(me, form, weight);
-  return queue(B, 7, { me: Math.max(B.clock, me.t) + (100 / me.spd) * w[0] * hurtSlow(me) });
+const queue = (B, n = 7, over = {}) => queueX(B, n, over).map(x => x.id);
+const next = B => { const v = Object.values(B.fighters).filter(f => f.alive && !f.gone); if (!v.length) return null; const t = {}; v.forEach(f => t[f.id] = f.t); return B.fighters[Object.keys(t).sort(order(B, t))[0]]; };
+const owned = (f, k) => !!f.myos && f.myos[k] != null;
+// 이 묘리로 치면 앞으로 여섯 차례가 어떻게 되나(화면의 미리 보기). 맞으면 상대가 굳는 몫은 maybe로 표시한다
+function peekX(B, myo, target) {
+  const me = B.fighters.me, mk = MYO[myo] && owned(me, myo) ? myo : W2M[myo] && owned(me, W2M[myo]) ? W2M[myo] : '평';
+  const over = { me: Math.max(B.clock, me.t) + baseWait(B, me) + (myo === 'stance' ? -2 : myoWait(me, mk)) };
+  const tg = B.fighters[target] || B.fighters[B.main];
+  if (myo !== 'stance' && tg && alive(B, tg.id)) { const s = stagger(me, tg, mk); if (s) { over[tg.id] = tg.t + s; over.maybe = { [tg.id]: 1 }; } }
+  return queueX(B, 6, over);
 }
-function weightOf(f, form, weight) { const s = (form && form.sty) || f.sty; return (WEIGHT[s] || WEIGHT.강)[weight || '보통']; }
-const hurtSlow = f => (f.hurt.다리 ? 1.18 : 1) * (f.qi < 0.15 ? 1.12 : 1);
+const peek = (B, form, myo, target) => peekX(B, myo, target).map(x => x.id);
 
-// ---------- 한 수의 피해 ----------
-function power(B, a, d) {
-  // 맞상대끼리는 힘의 비, 무리·동료는 그보다 약하게
-  const k = a.id === 'me' ? B.edge : d.id === 'me' ? 1 / B.edge : 1;
-  // 맞상대(승산 p의 상대)가 아닌 상대 대표는 그보다 약하다: 여럿이 한꺼번에 오면 판이 승산과 따로 놀지 않게
-  const crowd = a.mob ? 0.4 : a.side === 'ally' ? 0.7 : a.side === 'foe' && a.id !== B.main ? 0.5 : 1;
-  const vsMob = d.mob ? 1.25 : 1;
-  return BASE_DMG * Math.pow(k, K_EXP) * crowd * vsMob;
+// ---------- 받기 ----------
+// 막는 쪽 d가 공격(a, mk)을 받는 법마다 성공 확률. view가 있으면 그 사람의 눈으로 본 추측 값으로 셈한다(화면의 말·상대의 판단)
+function guardChance(B, a, d, mk, guard, view) {
+  const A = view ? estAx(view, a) : a.ax, fa = Object.assign({}, a, { ax: A });
+  const atk = axv(fa, mk), lvA = a.myos[mk] || 0;
+  const qiGap = a.qiLv - d.qiLv;
+  const jam = mk === '변' ? (0.12 + 0.04 * lvA) * clamp(0.5 + 0.5 * lg(A.tec / d.ax.tec), 0.2, 1.5) : 0;
+  const early = B.turn < 4 ? trSum(a, 'early') : 0, set = d.stance === 'set' ? 0.08 : 0;
+  let p;
+  switch (guard) {
+    case '막기':
+      if (qiGap >= 2) return 0.05; // 두 단계 넘게 높은 기는 병기를 무시한다
+      p = 0.55 + 0.3 * lg(axv(d, '강') / atk) + ({ 쾌: 0.15, 변: 0.1, 환: 0.15, 강: -0.15, 중: -0.15 }[mk] || 0) + trSum(d, 'block') - 0.07 * lvOf(d, offArm(d)) - 0.03 * lvOf(d, swordArm(d)) - jam;
+      break;
+    case '흘리기':
+      p = 0.45 + 0.25 * lg(d.ax.tec / atk) + ({ 강: 0.08, 중: 0.08, 쾌: -0.15, 환: -0.05, 변: -0.1 }[mk] || 0) + (d.stance === '유' ? 0.1 + 0.03 * (d.myos.유 || 0) : 0) + trSum(d, 'parry') - jam;
+      break;
+    case '피하기':
+      p = 0.5 + 0.25 * lg(d.ax.spd * legF(d) / (A.spd * legF(a))) + ({ 강: 0.05, 중: 0.05, 변: -0.15, 환: -0.15 }[mk] || 0) - (mk === '쾌' && a.chain >= 1 ? 0.1 : 0) + trSum(d, 'evade') - trSum(d, 'bigTarget');
+      break;
+    case '되받아치기': {
+      const inf = d.id === 'me' ? a.info : a.readMe, hk = inf && inf.habitK && a.habits && a.habits.includes(mk);
+      p = 0.3 + 0.3 * lg(d.ax.tec / A.tec) + 0.08 * (d.readLv || 0) + (hk ? 0.2 : 0) + ({ 강: 0.1, 중: 0.1, 쾌: -0.1 }[mk] || 0);
+      break;
+    }
+    default: return 0.08;
+  }
+  return clamp(p + set - early, 0.05, 0.95);
 }
-// 공격: who가 to에게 form을 weight로. 반응(react)은 막는 쪽이 고른 방어(없으면 서 있는 자세)
-function strike(B, who, to, form, weight, react) {
+const canCounter = (B, d, a) => (d.readLv || 0) >= 1 || !!((d.id === 'me' ? a.info : a.readMe) || {}).habitK;
+const chanceWord = p => p >= 0.8 ? '거의 확실하다' : p >= 0.62 ? '해볼 만하다' : p >= 0.42 ? '반반이다' : p >= 0.25 ? '어렵다' : '거의 안 된다';
+// 화면: 이 공격(plan)을 이 법으로 받으면 될 것 같은가(내 눈으로 본 값, 거짓 기척이면 그것에 속은 값, 확정 전에는 틀릴 수 있다)
+function chance(B, plan, guard) {
+  const a = B.fighters[plan.who], d = B.fighters[plan.to] || B.fighters.me; if (!a) return { p: 0.5, word: '반반이다', sure: false };
+  if (guard === '되받아치기' && !canCounter(B, d, a)) return { p: 0, word: '아직 읽지 못했다', sure: true, no: true };
+  const p = guardChance(B, a, d, plan.shown || plan.myo, guard, d.id === 'me' ? a.info : null);
+  return { p, word: chanceWord(p), sure: d.id !== 'me' || know(a.info) >= 0.99 };
+}
+
+// ---------- 한 수 ----------
+function dmgOf(B, a, d, form, mk) {
+  const M = MYO[mk] || MYO.평, lv = a.myos[mk] || 0;
+  const crowd = a.mob ? 0.4 : a.side === 'ally' ? 0.7 : a.side === 'foe' && a.id !== B.main ? 0.5 : 1;
+  const edge = a.id === 'me' ? B.A : d.id === 'me' ? 1 / B.A : 1;
+  let dmg = BASE_DMG * ((form.pow || 0.5) / 0.5) * M.pow * (1 + 0.05 * lv) * Math.pow(axv(a, mk) / Math.max(1, d.ax.tough * (1 - 0.06 * lvOf(d, '몸통'))), KA) * edge * crowd * (d.mob ? 1.25 : 1);
+  if (M.fam) dmg *= styleMul(M.fam, d.sty);
+  if (a.sta < 0.2) dmg *= 0.85;
+  if ((mk === '강' || mk === '중') && a.qi < 0.1) dmg *= 0.85;
+  const qg = a.qiLv - d.qiLv; if (qg >= 2) dmg *= 1.3; else if (qg <= -2) dmg *= 0.6;
+  if (a.open) dmg *= 1.25;
+  if (B.guide && d.id === 'me') dmg *= 0.35;
+  return dmg * (0.8 + 0.4 * B.R());
+}
+// 공격: a가 d에게 form을 묘리 mk로. guard는 막는 쪽이 고른 받는 법(없으면 그냥 받는다). aim: 노리는 곳
+function strike(B, who, to, form, mk, guard, aim) {
   const a = B.fighters[who], d = B.fighters[to]; if (!a || !d) return [];
-  const ev = [], w = weightOf(a, form, weight), sm = styleMul(form.sty, d.sty);
-  // 몸: 근력은 무겁게 친 수를, 강골은 맞는 몸을, 수읽기는 흘리기를 받친다(게임 세부 능력치, -1~1)
-  let dmg = power(B, a, d) * (form.pow / 0.5) * w[1] * sm * (a.hurt.오른팔 ? 0.82 : 1) * (a.qi < 0.15 ? 0.8 : 1) * (weight === '강공' ? 1 + 0.15 * (a.str || 0) : 1) * (1 - 0.12 * (d.tough || 0)) * (0.55 + B.R() * 0.9);
-  const heavy = weight === '강공', light = weight === '속공';
-  let out = 'hit', note = '';
-  const guard = react || d.guard;
-  if (guard === '막기') { const brk = heavy && (form.sty === '강' || B.R() < 0.45); dmg *= brk ? 0.75 : (d.sty === '강' ? 0.3 : 0.4); out = brk ? 'break' : 'block'; }
-  else if (guard === '흘리기') { const ok = B.R() < clamp(0.42 + 0.15 * d.agi + 0.1 * (d.read || 0) + (d.sty === '유' ? 0.15 : 0) + (light ? -0.1 : heavy ? 0.12 : 0) - (form.sty === '변' ? 0.18 : 0), 0.1, 0.8); if (ok) { out = 'parry'; dmg = 0; } else { out = 'slip'; dmg *= 1.2; } }
-  else if (guard === '비키기') { const ok = B.R() < clamp(0.48 + 0.12 * (d.spd - a.spd) / 3 + 0.12 * d.agi - (light ? 0.14 : 0) + (heavy ? 0.12 : 0) - (d.hurt.다리 ? 0.2 : 0), 0.08, 0.85); if (ok) { out = 'evade'; dmg = 0; } else out = 'hit'; }
-  if (light && form.sty === '변' && out === 'block') { out = 'hit'; dmg *= 1.6; note = '허초'; }     // 환의 속공은 막기를 비켜 든다
+  mk = MYO[mk] ? mk : W2M[mk] || '평';
+  if (guard === '비키기') guard = '피하기';
+  const ev = [], M = MYO[mk];
+  const base = { who, to, art: form.n, myo: mk, my: M.g, fam: M.fam, sm: M.fam ? styleMul(M.fam, d.sty) : 1, weight: mk, guard: guard || null };
+  // 잔상에 홀린 눈: 내 수가 빗나간다(맹인은 홀리지 않는다)
+  if (a.blur > 0) { const miss = B.R() < a.blur && !hasTr(a, '맹인'); a.blur = 0; if (miss) { ev.push(Object.assign({ k: 'miss' }, base)); return ev; } }
+  const opened = a.open > 0; a.open = 0;
   if (d.mob) {                                                                                         // 무리는 머릿수가 준다
-    const wide = /횡|쓸|천망|천라|만천|폭우|회선|분광|뇌|진천/.test(form.n);
-    const kill = dmg > 0 ? Math.max(0, Math.round(dmg * (wide ? 9 : 4) + (B.R() < 0.4 ? 1 : 0))) : 0;
-    d.count = Math.max(0, d.count - kill); d.hp = d.count / 5; ev.push({ k: out === 'hit' || out === 'break' ? 'hit' : out, who, to, art: form.n, my: GLYPH[form.sty], weight, sm, kill, fx: wide ? 'split' : null });
+    const dmg = dmgOf(B, a, d, form, mk), wide = /횡|쓸|천망|천라|만천|폭우|회선|분광|뇌|진천/.test(form.n);
+    const kill = Math.max(0, Math.round(dmg * (wide ? 9 : 4) + (B.R() < 0.4 ? 1 : 0)));
+    d.count = Math.max(0, d.count - kill); d.hp = d.count / 5; ev.push(Object.assign({ k: 'hit', kill, fx: wide ? 'split' : null }, base));
     if (!d.count) { d.alive = false; ev.push({ k: 'rout', who: to }); }
     return ev;
   }
+  if (opened) a.open = 1; let dmg = dmgOf(B, a, d, form, mk), out = 'hit', note = ''; a.open = 0;
+  if (aim && lvOf(d, aim)) dmg *= 1 + 0.08 * lvOf(d, aim);
+  const p = guard ? guardChance(B, a, d, mk, guard) : (a.mob ? Math.max(0.02, 0.08 - trSum(d, 'mobHit')) : 0.08);
+  const ok = B.R() < p;
+  if (guard === '막기') { if (ok) { out = 'block'; dmg *= mk === '강' ? 0.45 : 0.3; d.sta = clamp(d.sta - (mk === '강' ? 0.12 : 0.04), 0, 1); } else { out = 'break'; dmg *= 0.85; } }
+  else if (guard === '흘리기') { if (ok) { out = 'parry'; dmg *= 0.12; a.t += 2 + 0.5 * (d.myos.유 || 0); d.open = 1; } else { out = 'slip'; dmg *= 1.15; } }
+  else if (guard === '피하기') { if (ok) { out = 'evade'; dmg = 0; } }
+  else if (guard === '되받아치기') {
+    if (ok) {
+      const cd = dmgOf(B, d, a, { n: '되받아치기', pow: 0.5 }, '평') * 0.9;
+      a.hp = clamp(a.hp - cd, 0, 1); ev.push(Object.assign({ k: 'counter', dmg: cd }, base));
+      if (a.hp <= 0) { a.alive = false; ev.push({ k: 'fall', who: a.id, by: d.id, art: '되받아치기' }); }
+      return ev;
+    }
+    out = 'slip'; dmg *= 1.3;
+  } else if (ok) { out = 'evade'; dmg = 0; note = '저절로'; }
+  // 급소: 기술의 비. 약한 곳을 노리면 더
+  let crit = false;
+  if (dmg > 0) {
+    const cp = clamp(0.05 + 0.08 * lg(a.ax.tec / d.ax.tec) + (aim ? 0.08 : 0), 0.01, 0.3);
+    if (B.R() < cp) { crit = true; dmg *= 1.5; }
+  }
   d.hp = clamp(d.hp - dmg, 0, 1);
-  const e = { k: out, who, to, art: form.n, my: GLYPH[form.sty], weight, sm, dmg, note, fx: form.fx || null };
-  if (dmg >= 0.22 && d.hp > 0 && B.R() < 0.55) { const pt = PART[(B.R() * 4) | 0]; if (!d.hurt[pt]) { d.hurt[pt] = 1; e.maim = pt; } }
+  const e = Object.assign({ k: out, dmg, note, crit, fx: form.fx || null, aim: aim || null }, base);
+  // 크게 맞으면 부위가 상한다(유리몸은 잘 상한다). 노린 곳이 있으면 거기. 지도비무의 제자는 다치지 않는다
+  // 상처: 세게 맞을수록 잘 남고 깊다. 노린 곳이 있으면 거기, 이미 다친 곳을 또 맞으면 한 단계 깊어진다
+  if (dmg >= 0.08 && d.hp > 0 && !(B.guide && d.id === 'me')) {
+    const pr = clamp((dmg - 0.06) * 2.5, 0, 0.8) * (trSum(d, 'maim') || 1) * (e.crit ? 1.4 : 1);
+    if (B.R() < pr) {
+      const pt = aim || PART[(B.R() * PART.length) | 0], was = lvOf(d, pt);
+      const add = dmg >= 0.3 || (e.crit && dmg >= 0.2) ? 2 : 1, lv = Math.min(3, was + add);
+      if (lv > was) { d.hurt[pt] = lv; e.maim = pt; e.wlv = lv; e.wwas = was; markSeen(B, d, pt); }
+    }
+  }
+  // 묘리의 남는 효과: 중은 상대를 굳힌다, 환은 상대의 눈을 홀린다
+  if (dmg > 0) {
+    const s = stagger(a, d, mk); if (s) { d.t += s; e.stag = s; }
+    if (mk === '환' && !hasTr(d, '맹인')) d.blur = clamp(0.25 + 0.05 * (a.myos.환 || 0) - 0.1 * lg(d.eye), 0.05, 0.5);
+  }
   ev.push(e);
   if (d.hp <= 0) { d.alive = false; ev.push({ k: 'fall', who: to, by: who, art: form.n }); }
   return ev;
@@ -116,160 +380,418 @@ function strike(B, who, to, form, weight, react) {
 
 // ---------- 차례 진행 ----------
 // 화면이 부르는 순서: B.waiting()이 'me'이면 B.options()를 보여 주고 B.act(choice)를 부른다.
-// 아니면 B.step()이 남의 수 하나를 진행하고 사건 목록을 돌려준다.
+// 아니면 B.intent()로 상대가 하려는 것(기척)을 보여 주고, B.step(askReact)이 그 수를 진행한다.
 function waiting(B) { if (B.over) return null; const f = next(B); return f ? f.id : null; }
+function myoList(f) { return MYO_KEYS.filter(k => owned(f, k)).map(k => ({ k, g: MYO[k].g, lv: f.myos[k] || 0, name: MYO[k].name, tip: MYO[k].tip, fam: MYO[k].fam })); }
 function options(B) {
-  const me = B.fighters.me;
-  return { forms: me.forms.filter(f => !f.no), targets: foesOf(B, me).map(f => f.id), weights: ['속공', '보통', '강공'], guards: ['막기', '흘리기', '비키기'], canFlee: !!B.spec.canFlee };
+  const me = B.fighters.me, foes = foesOf(B, me);
+  const counter = foes.some(f => !f.mob && canCounter(B, me, f));
+  return { forms: me.forms.filter(f => !f.no), myos: myoList(me), targets: foes.map(f => f.id), weights: ['속공', '보통', '강공'], guards: counter ? GUARDS.slice() : GUARDS.slice(0, 3), canFlee: !!B.spec.canFlee, sta: me.sta, qi: me.qi };
 }
-// choice = { kind:'atk', form, weight, target } | { kind:'guard', guard } | { kind:'evade' } | { kind:'item', item } | { kind:'flee' }
+function spend(f, mk, form) {
+  const M = MYO[mk] || MYO.평;
+  f.sta = clamp(f.sta - 0.07 * M.sta / (f.endur || 1) * (form.t === '살' ? 1.4 : 1), 0, 1);
+  f.qi = clamp(f.qi - M.qi * (form.t === '살' ? 1.6 : 1), 0, 1);
+}
+function remember(f, mk) { f.recent.push(mk); if (f.recent.length > 4) f.recent.shift(); }
+// choice = { kind:'atk', form, myo, target, aim } | { kind:'stance' } | { kind:'guard'|'evade' }(예전 화면: 자세로 읽는다) | { kind:'item', item } | { kind:'flee' }
 function act(B, choice) {
   const me = B.fighters.me; if (B.over) return [];
-  B.clock = Math.max(B.clock, me.t); B.turn++; me.guard = null;
-  let ev = [], mult = 1;
+  B.clock = Math.max(B.clock, me.t); B.turn++; me.stance = null; me.last = B.clock;
+  let ev = [], wait = baseWait(B, me);
   if (choice.kind === 'atk') {
-    const form = typeof choice.form === 'object' ? choice.form : me.forms.find(f => f.n === choice.form) || me.forms[0];
-    const to = alive(B, choice.target) ? choice.target : (foesOf(B, me)[0] || {}).id;
-    mult = weightOf(me, form, choice.weight)[0];
-    me.qi = clamp(me.qi - (choice.weight === '강공' ? 0.12 : choice.weight === '속공' ? 0.03 : 0.06) * (form.t === '살' ? 1.6 : 1), 0, 1);
-    ev = strike(B, 'me', to, form, choice.weight || '보통', react(B, to, form, choice.weight));
-  } else if (choice.kind === 'guard') { me.guard = choice.guard || '막기'; mult = me.guard === '막기' ? 0.8 : 0.7; ev = [{ k: 'stance', who: 'me', guard: me.guard }]; }
-  else if (choice.kind === 'evade') { me.guard = '비키기'; mult = 0.55; ev = [{ k: 'stance', who: 'me', guard: '비키기' }]; }
-  else if (choice.kind === 'item') { if (choice.item === '금창약') me.hp = clamp(me.hp + 0.22, 0, 1); if (choice.item === '진천뢰') foesOf(B, me).filter(f => f.mob).forEach(f => { f.count = Math.max(0, f.count - 3); f.hp = f.count / 5; if (!f.count) f.alive = false; }); ev = [{ k: 'item', who: 'me', item: choice.item }]; mult = 1; }
-  else if (choice.kind === 'flee') { const ok = B.R() < clamp(0.35 + 0.15 * me.agi + (me.spd - Math.max(...foesOf(B, me).map(f => f.spd))) / 10, 0.1, 0.85); ev = [{ k: ok ? 'flee' : 'stuck', who: 'me' }]; if (ok) { B.over = { stage: '패', fled: true }; return finish(B, ev); } mult = 0.8; }
-  me.t = B.clock + (100 / me.spd) * mult * hurtSlow(me);
+    const form = typeof choice.form === 'object' && choice.form ? choice.form : me.forms.find(f => f.n === choice.form) || me.forms[0];
+    const to = alive(B, choice.target) ? choice.target : (foesOf(B, me).find(f => f.id === B.main) || foesOf(B, me)[0] || {}).id;
+    let mk = choice.myo || W2M[choice.weight] || '평'; if (!owned(me, mk)) mk = '평';
+    spend(me, mk, form);
+    const d = B.fighters[to];
+    const guard = d ? decideGuard(B, d, me, mk) : null;
+    ev = strike(B, 'me', to, form, mk, guard, choice.aim);
+    wait += myoWait(me, mk);
+    me.chain = mk === '쾌' ? me.chain + 1 : 0;
+    if (mk === '유') me.stance = '유';
+    remember(me, mk);
+    if (d) seeAndLearn(B, me, d, ev, mk);
+  } else if (choice.kind === 'stance' || choice.kind === 'guard' || choice.kind === 'evade') {
+    // 숨을 고르며 받을 자리를 잡는다: 숨이 돌아오고, 다음 받기가 조금 쉬워지고, 차례가 조금 빨리 돈다. 그사이 상대를 본다
+    me.stance = choice.guard === '흘리기' && owned(me, '유') ? '유' : 'set'; me.sta = clamp(me.sta + 0.22 * me.endur, 0, 1); me.chain = 0;
+    wait -= 2; ev = [{ k: 'stance', who: 'me', guard: choice.guard || '자세' }];
+    foesOf(B, me).forEach(f => gainRead(B, me, f, 0.3, ev));
+  } else if (choice.kind === 'item') {
+    if (choice.item === '금창약') me.hp = clamp(me.hp + 0.22, 0, 1);
+    if (choice.item === '진천뢰') foesOf(B, me).filter(f => f.mob).forEach(f => { f.count = Math.max(0, f.count - 3); f.hp = f.count / 5; if (!f.count) f.alive = false; });
+    ev = [{ k: 'item', who: 'me', item: choice.item }];
+  } else if (choice.kind === 'flee') {
+    const fast = Math.max(...foesOf(B, me).map(f => f.ax.spd));
+    const ok = B.R() < clamp(0.4 + 0.35 * lg(me.ax.spd * legF(me) / fast), 0.08, 0.85);
+    ev = [{ k: ok ? 'flee' : 'stuck', who: 'me' }]; if (ok) { B.over = { stage: '패', fled: true }; return finish(B, ev); }
+  }
+  bleed(B, me, ev);
+  me.t = B.clock + Math.max(2, wait + (B.R() - 0.5) * 1.6);
+  insightAfter(B, ev);
   return finish(B, ev);
 }
-// 상대의 반응: 맞상대는 자기 결에 맞춰 막거나 흘리거나 비킨다
-function react(B, to, form, weight) {
-  const d = B.fighters[to]; if (!d || d.mob) return null;
-  if (d.guard) return d.guard;
-  const r = B.R();
-  if (d.side === 'foe' && r < 0.35) return d.sty === '유' ? '흘리기' : d.sty === '쾌' ? '비키기' : '막기';
-  return null;
+// 공격을 주고받으며 보고 읽는다: 받아 낸 쪽은 크게, 친 쪽은 조금
+function seeAndLearn(B, a, d, ev, mk) {
+  if (a.id !== 'me' && d.id !== 'me') return;
+  const me = d.id === 'me' ? d : a, other = d.id === 'me' ? a : d; if (other.mob) return;
+  const e = ev.find(x => x.who === a.id && x.to === d.id) || {}, def = ['block', 'parry', 'evade', 'counter'].includes(e.k);
+  if (other.info && a === other) other.info.myoSeen[mk] = 1;
+  gainRead(B, me, other, d.id === 'me' ? (def ? 0.8 : 0.4) : 0.25, ev);
+  gainRead(B, other, me, d.id === 'me' ? 0.25 : (def ? 0.8 : 0.4), ev);
 }
-// 남의 차례 하나. 화면이 반응을 물어볼 수 있으면 askReact(attack)이 '막기'·'흘리기'·'비키기'·null을 돌려준다
-// 남이 무엇을 하려는지 먼저 정해 둔다(화면이 '들어온다'를 보여 주고 내 반응을 물을 수 있게)
-function intent(B) {
-  if (B.over) return null;
-  const f = next(B); if (!f || f.id === 'me') return null;
-  if (B.pending && B.pending.who === f.id) return B.pending;
-  const tg = pickTarget(B, f); if (!tg) return null;
-  const form = pickForm(B, f, tg), weight = pickWeight(B, f, tg);
-  return (B.pending = { who: f.id, to: tg.id, form, art: form.n, my: GLYPH[form.sty], weight });
+
+// ---------- 상대의 판단 ----------
+const temp = f => 0.06 + 0.5 * (1 - clamp(f.exp, 0, 1));
+function soft(B, sc, T) {
+  const mx = Math.max(...sc.map(x => x[1])), w = sc.map(([k, v]) => [k, Math.exp((v - mx) / Math.max(0.02, T))]);
+  let r = B.R() * w.reduce((s, x) => s + x[1], 0); for (const [k, v] of w) { r -= v; if (r <= 0) return k; } return w[w.length - 1][0];
 }
-function step(B, askReact) {
-  if (B.over) return [];
-  const f = next(B); if (!f || f.id === 'me') return [];
-  const plan = intent(B); B.pending = null;
-  B.clock = Math.max(B.clock, f.t); f.guard = null;
-  if (!plan) { f.t = B.clock + 100 / f.spd; return []; }
-  const tg = B.fighters[plan.to], form = plan.form, weight = plan.weight;
-  if (!tg || !tg.alive) { f.t = B.clock + 50 / f.spd; return []; }
-  const atk = plan;
-  const rx = tg.id === 'me' && askReact ? askReact(atk) : react(B, tg.id, form, weight);
-  const ev = strike(B, f.id, tg.id, form, weight, rx);
-  f.t = B.clock + (100 / f.spd) * weightOf(f, form, weight)[0] * hurtSlow(f);
-  return finish(B, ev);
+// 받는 법: 자기 눈으로 본 공격(거짓 기척이면 속는다)에 대해 각 법의 성공 확률을 셈하고, 경험이 적을수록 아무렇게나 고른다.
+// 고수는 내가 같은 묘리를 되풀이하면 그것을 읽고 정확히 받는다
+function decideGuard(B, d, a, mk, shownMk) {
+  if (d.mob) return null;
+  const view = d.id === 'me' ? null : (d.readMe || null), see = shownMk || mk;
+  const gs = GUARDS.filter(g => g !== '되받아치기' || canCounter(B, d, a));
+  const habitual = a.id === 'me' && a.recent.length >= 3 && a.recent.slice(-3).every(x => x === mk) && d.exp > 0.45;
+  const sc = gs.map(g => [g, guardChance(B, a, d, habitual ? mk : see, g, view) * (g === '되받아치기' ? 1.4 : g === '흘리기' ? 1.1 : 1) + (habitual && g !== '막기' ? 0.08 : 0)]);
+  return soft(B, sc, temp(d));
+}
+// 공격: 묘리마다 기대값(맞힐 것 같은 몫 × 피해) + 판세(빠른 상대의 연속 차례를 끊는다, 자주 막는 상대엔 허초…)
+function decideAttack(B, f, tg) {
+  if (f.mob) return { myo: '평', form: { n: '난도', sty: f.sty, pow: 0.42 } };
+  const view = f.readMe, est = view ? estAx(view, tg) : tg.ax, ks = Object.keys(f.myos).filter(k => MYO[k]);
+  const tgFast = tg.ax.spd > f.ax.spd * 1.25 || (tg.id === 'me' && tg.chain >= 1);
+  const tgSty = view && view.styK ? tg.sty : (view ? view.estSty : tg.sty);
+  const blocks = (tg.guards || []).filter(g => g === '막기' || g === '흘리기').length;
+  const fake = Object.assign({}, tg, { ax: est, sty: tgSty });
+  const sc = ks.map(k => {
+    const M = MYO[k];
+    const pHit = 1 - Math.max(...['막기', '흘리기', '피하기'].map(g => guardChance(B, f, fake, k, g))) * 0.7;
+    let v = pHit * M.pow * (1 + 0.05 * (f.myos[k] || 0)) * Math.pow(axv(f, k) / est.tough, KA) * (M.fam ? styleMul(M.fam, tgSty) : 1);
+    if (k === '중' && tgFast) v *= 1.35;
+    if (k === '쾌' && f.ax.spd > tg.ax.spd && f.chain < 2) v *= 1.15;
+    if (k === '변' && blocks >= 2) v *= 1.3;
+    if (k === '환' && tg.eye < 1 && !hasTr(tg, '맹인')) v *= 1.2;
+    if (k === '유' && tg.recent && tg.recent.slice(-2).some(x => x === '강' || x === '중')) v *= 1.3;
+    if ((k === '강' || k === '중') && f.qi < 0.1) v *= 0.6;
+    if (f.sta < 0.25) v /= (M.sta || 1);
+    if (B.guide && f.side === 'foe' && !owned(tg, k)) v *= 1.6; // 지도비무: 제자에게 없는 묘리를 보여 준다
+    return [k, v];
+  });
+  const mx = Math.max(...sc.map(x => x[1])) || 1;
+  if (f.sta < 0.2 && f.exp > 0.3) sc.push(['_stance', mx * 0.9]);
+  const k = soft(B, sc.map(([a, v]) => [a, v / mx]), temp(f));
+  if (k === '_stance') return { stance: true };
+  const want = { 강: ['살', '공'], 중: ['살', '공'], 변: ['변'], 환: ['변'], 유: ['공', '수'], 쾌: ['공'], 평: ['공'] }[k] || ['공'];
+  const l = f.forms.filter(m => want.includes(m.t)), list = l.length ? l : f.forms;
+  const form = list[(B.R() * list.length) | 0];
+  // 약한 곳을 아는 숙련자는 거기를 노린다
+  const weak = view && (view.weakK || [...view.seen].some(s => s.startsWith('hurt:'))) ? weakPart(tg) : null;
+  return { myo: k, form, aim: weak && f.exp > 0.4 && B.R() < 0.6 ? weak : null };
 }
 function pickTarget(B, f) {
   const opp = foesOf(B, f); if (!opp.length) return null;
   if (f.side === 'foe') { const me = opp.find(x => x.id === 'me'); if (me && (!f.mob || B.R() < 0.6)) return me; return opp[(B.R() * opp.length) | 0]; }
   const named = opp.filter(x => !x.mob); return (f.side === 'ally' && opp.find(x => x.mob)) || named[0] || opp[0];
 }
-function pickForm(B, f, tg) {
-  if (f.mob) return { n: '난도', sty: f.sty, pow: 0.42 };
-  // 상성이 맞는 결을 고르는 눈은 경지와 같이 간다
-  const good = f.forms.filter(m => styleMul(m.sty, tg.sty) > 1);
-  if (good.length && B.R() < 0.25 + 0.06 * (f.realm || 0)) return good[(B.R() * good.length) | 0];
-  return f.forms[(B.R() * f.forms.length) | 0];
+// 남이 하려는 것: 화면이 '들어온다'와 기척을 먼저 보여 주고 내 받는 법을 물을 수 있게
+function intent(B) {
+  if (B.over) return null;
+  const f = next(B); if (!f || f.id === 'me') return null;
+  if (B.pending && B.pending.who === f.id) return B.pending;
+  const tg = pickTarget(B, f); if (!tg) return null;
+  const d = decideAttack(B, f, tg);
+  if (d.stance) return (B.pending = { who: f.id, to: tg.id, stance: true, tell: '한 걸음 물러나 숨을 고른다' });
+  // 기척: 변·환을 쓰는 사람은 거짓 기척을 낸다. 버릇을 읽었으면 속지 않는다. 맹인은 보지 않고 듣는다. 지도비무의 윗사람은 말로 알려 준다
+  const inf = f.info, mk = d.myo;
+  let shown = mk, fake = false;
+  if (!f.mob && tg.id === 'me' && !B.guide) {
+    const liar = (f.myos.변 != null || f.myos.환 != null) ? 0.25 + 0.06 * Math.max(f.myos.변 || 0, f.myos.환 || 0) : 0.05;
+    const seeThrough = inf && inf.habitK && f.habits.includes(mk) ? 1 : clamp(0.3 * lg(tg.eye) + 0.25 * know(inf), 0, 0.9);
+    if (B.R() < liar && !hasTr(tg, '맹인') && B.R() > seeThrough) { const o = Object.keys(f.myos).filter(k => k !== mk && MYO[k]); if (o.length) { shown = o[(B.R() * o.length) | 0]; fake = true; } }
+  }
+  const habitSeen = inf && inf.habitK && f.habits.includes(mk);
+  const tell = f.mob ? '한꺼번에 몰려든다' : B.guide && f.side === 'foe' ? `"보아라." ${MYO[mk].name}의 묘리다` : TELL[shown] + (habitSeen ? ` — 버릇이 보인다, ${MYO[mk].name}다` : '');
+  return (B.pending = { who: f.id, to: tg.id, form: d.form, art: d.form.n, myo: mk, shown, fake, tell, aim: d.aim, my: MYO[shown].g, weight: mk });
 }
-function pickWeight(B, f, tg) { const r = B.R(); if (tg.guard === '막기' && r < 0.6) return '강공'; if (tg.guard === '비키기' && r < 0.6) return '속공'; return r < 0.28 ? '속공' : r < 0.78 ? '보통' : '강공'; }
+function step(B, askReact) {
+  if (B.over) return [];
+  const f = next(B); if (!f || f.id === 'me') return [];
+  const plan = intent(B); B.pending = null;
+  B.clock = Math.max(B.clock, f.t); f.last = B.clock; f.stance = null;
+  if (!plan) { f.t = B.clock + baseWait(B, f); return []; }
+  if (plan.stance) { f.sta = clamp(f.sta + 0.22, 0, 1); f.stance = 'set'; f.chain = 0; f.t = B.clock + Math.max(2, baseWait(B, f) - 2 + (B.R() - 0.5) * 1.6); return finish(B, [{ k: 'stance', who: f.id, guard: '자세' }]); }
+  const tg = B.fighters[plan.to], form = plan.form, mk = plan.myo;
+  if (!tg || !tg.alive) { f.t = B.clock + baseWait(B, f) / 2; return []; }
+  spend(f, mk, form);
+  let rx;
+  if (tg.id === 'me' && askReact) { rx = askReact(plan); if (rx && typeof rx === 'object') rx = rx.guard; if (rx === '비키기') rx = '피하기'; if (rx === '되받아치기' && !canCounter(B, tg, f)) rx = null; }
+  else rx = decideGuard(B, tg, f, mk, plan.shown);
+  if (tg.id === 'me' && rx) { (tg.guards = tg.guards || []).push(rx); if (tg.guards.length > 4) tg.guards.shift(); }
+  const ev = strike(B, f.id, tg.id, form, mk, rx, plan.aim);
+  if (plan.fake) ev.forEach(e => { if (e.who === f.id && e.to === tg.id && (e.k === 'slip' || e.k === 'hit' || e.k === 'break')) e.fake = plan.shown; });
+  bleed(B, f, ev);
+  f.t = B.clock + Math.max(2, baseWait(B, f) + myoWait(f, mk) + (B.R() - 0.5) * 1.6);
+  f.chain = mk === '쾌' ? f.chain + 1 : 0; if (mk === '유') f.stance = '유';
+  remember(f, mk);
+  seeAndLearn(B, f, tg, ev, mk);
+  if (tg.id === 'me') insightAfter(B, ev, plan);
+  return finish(B, ev);
+}
+
+// ---------- 깨달음 ----------
+// 작은 깨달음: 내게 없는(또는 얕은) 묘리에 크게 당했을 때, 강한 상대의 수를 받아 냈을 때, 되받아쳤을 때.
+// 확률은 게임의 깨달음 공식(engine/scene.js insightBeat)을 따른다: 어려울수록·오성이 높을수록, 한 싸움에서 거듭될수록 줄어든다. 지도비무는 세 배.
+// 돈오: 한 싸움에 한 번, 드물게. 내력이 차오르고 묘리가 한꺼번에 깊어진다
+function insightAfter(B, ev, plan) {
+  const me = B.fighters.me; if (!me.alive) return;
+  for (const e of ev.slice()) {
+    let hard = 0, k = null;
+    const atk = B.fighters[e.who];
+    if (e.to === 'me' && (e.k === 'hit' || e.k === 'break' || e.k === 'slip') && e.dmg >= 0.1 && atk && (me.myos[e.myo] == null || (me.myos[e.myo] || 0) < (atk.myos[e.myo] || 0))) { hard = 1; k = e.myo; }
+    else if (e.to === 'me' && ['block', 'parry', 'evade'].includes(e.k) && e.note !== '저절로' && atk && !atk.mob && power4(atk) > power4(me) * 1.1) { hard = 0.5; k = e.k === 'parry' ? '유' : e.k === 'block' ? '강' : '쾌'; }
+    else if (e.k === 'counter' && e.to === 'me') { hard = 0.3; k = 'read'; }
+    if (!k || k === '평') continue;
+    const p = (0.018 + 0.018 * hard) * (0.6 + (me.wit != null ? me.wit : 0.5)) * (B.guide ? 3 : 1) * Math.pow(0.55, B.nIns) * (trSum(me, 'insight') || 1);
+    if (B.R() < p) {
+      B.nIns++;
+      if (k === 'read') { me.readLv = (me.readLv || 0) + 1; B.insights.push({ myo: 'read' }); ev.push({ k: 'insight', who: 'me', myo: 'read' }); }
+      else { const unlock = me.myos[k] == null; me.myos[k] = unlock ? 0 : Math.min(5, me.myos[k] + 1); B.insights.push({ myo: k, unlock }); ev.push({ k: 'insight', who: 'me', myo: k, unlock }); }
+    }
+    if (!B.dono && B.R() < 0.004 * (B.guide ? 4 : 1) * (1 + (me.wit != null ? me.wit : 0.5))) {
+      B.dono = true; me.qi = 1; me.hp = clamp(me.hp + 0.15, 0, 1); for (const m in me.myos) if (MYO[m] && m !== '평') me.myos[m] = Math.min(5, me.myos[m] + 1);
+      ev.push({ k: 'dono', who: 'me' });
+    }
+  }
+  // 상대도 싸우다 깨닫는다(드물게)
+  if (plan && plan.myo && plan.myo !== '평' && B.R() < 0.006) { const f = B.fighters[plan.who]; if (f && !f.mob) { f.myos[plan.myo] = Math.min(5, (f.myos[plan.myo] || 0) + 1); B.foeGain.push({ id: f.id, myo: plan.myo }); ev.push({ k: 'foeInsight', who: f.id, myo: plan.myo }); } }
+}
 
 // ---------- 끝 ----------
 function finish(B, ev) {
   B.log.push(...ev);
   const me = B.fighters.me, foes = Object.values(B.fighters).filter(f => f.side === 'foe' && !f.gone);
   if (!B.over) {
-    if (!me.alive) B.over = { stage: B.spec.spar ? '패' : (foes.some(f => !f.mob && f.hp < 0.3) ? '패' : '대패') };
-    else if (!foes.some(f => f.alive)) B.over = { stage: me.hp > 0.7 ? '대승' : me.hp > 0.35 ? '승' : '신승' };
-    else if (B.turn >= (B.spec.maxTurns || 14)) {           // 길어진 싸움: 형세로 가른다(비무는 무승부가 날 수 있다)
-      const mf = foes.find(f => !f.mob) || foes[0], gap = me.hp - (mf ? mf.hp : 0);
-      B.over = { stage: Math.abs(gap) < 0.12 && B.spec.spar && B.spec.draw ? '무승부' : gap > 0.25 ? '승' : gap > 0 ? '신승' : gap > -0.25 ? '패' : '대패', long: true };
+    const mf = foes.find(f => !f.mob) || foes[0];
+    if (B.guide && mf) {
+      if (me.hp <= 0.14 || !me.alive) { me.alive = true; me.hp = Math.max(me.hp, 0.1); B.over = { stage: '패', taught: true }; ev.push({ k: 'teach', who: mf.id, end: 'enough' }); }
+      else if (mf.hp <= 0.5) { mf.alive = true; B.over = { stage: '승', taught: true }; ev.push({ k: 'teach', who: mf.id, end: 'good' }); }
+      else if (B.turn >= (B.spec.maxTurns || 9)) { B.over = { stage: '무승부', taught: true }; ev.push({ k: 'teach', who: mf.id, end: 'time' }); }
+    }
+    if (!B.over) {
+      if (!me.alive) B.over = { stage: B.spec.spar ? '패' : (foes.some(f => !f.mob && f.hp < 0.3) ? '패' : '대패') };
+      else if (!foes.some(f => f.alive)) B.over = { stage: me.hp > 0.7 ? '대승' : me.hp > 0.35 ? '승' : '신승' };
+      else if (B.turn >= (B.spec.maxTurns || 14)) {           // 길어진 싸움: 형세로 가른다(비무는 무승부가 날 수 있다)
+        const gap = me.hp - (mf ? mf.hp : 0);
+        B.over = { stage: Math.abs(gap) < 0.12 && B.spec.spar && B.spec.draw ? '무승부' : gap > 0.25 ? '승' : gap > 0 ? '신승' : gap > -0.25 ? '패' : '대패', long: true };
+      }
     }
   }
   if (B.over && !B.over.done) { B.over.done = true; ev.push({ k: 'end', stage: B.over.stage }); }
   return ev;
 }
 function result(B) {
-  const me = B.fighters.me;
-  return { stage: B.over ? B.over.stage : null, hp: me.hp, qi: me.qi, hurt: Object.keys(me.hurt), turns: B.turn, fled: !!(B.over && B.over.fled) };
+  const me = B.fighters.me, mf = B.fighters[B.main];
+  const fresh = f => Object.keys(f.hurt).filter(p => f.hurt[p] && !(f.oldHurt || []).includes(p));
+  const worst = f => Object.keys(f.hurt).reduce((m, p) => f.hurt[p] > m.lv ? { part: p, lv: f.hurt[p] } : m, { part: null, lv: 0 });
+  return {
+    stage: B.over ? B.over.stage : null, hp: me.hp, qi: me.qi, hurt: fresh(me), turns: B.turn, fled: !!(B.over && B.over.fled),
+    insights: B.insights.slice(), dono: B.dono, taught: !!(B.over && B.over.taught), foeGain: B.foeGain.slice(), spar: !!B.spec.spar,
+    foeHurt: mf ? fresh(mf) : [], foeHp: mf ? mf.hp : null, wound: worst(me), wounds: Object.assign({}, me.hurt), foeWound: mf ? worst(mf) : null,
+    learned: mf && mf.info ? { sty: mf.info.styK, habit: mf.info.habitK, weak: mf.info.weakK } : null,
+  };
 }
 // 합류·난입: 판 중간에 사람이 들어온다
-function join(B, f, side) { const x = mkFighter(Object.assign({ side }, f)); x.t = B.clock + (100 / x.spd) * 0.4; B.fighters[x.id] = x; return [{ k: side === 'foe' ? 'cut' : 'join', who: x.id }]; }
+function join(B, f, side) {
+  const x = mkFighter(Object.assign({ side }, f)); B.fighters[x.id] = x; x.t = B.clock + baseWait(B, x) * 0.4;
+  const me = B.fighters.me; if (side === 'foe') { x.info = mkInfo(B, me, x); x.readMe = mkInfo(B, x, me); }
+  return [{ k: side === 'foe' ? 'cut' : 'join', who: x.id }];
+}
 
 // ---------- 말 ----------
-// 사건 하나를 한 문장으로. 화면마다 이 문장을 그대로 쓰거나 자기 말로 바꾼다
-const J = (w, p) => { if (w === '나' && p === '이가') return '내가'; const s = String(w).replace(/[^가-힣0-9]+$/, ''), c = s.charCodeAt(s.length - 1) - 0xac00; const has = c >= 0 && c < 11172 && c % 28 !== 0; const t = { 이가: ['이', '가'], 을를: ['을', '를'], 은는: ['은', '는'], 과와: ['과', '와'] }[p]; return w + (t ? t[has ? 0 : 1] : ''); };
+const J = (w, p) => { if (w === '나' && p === '이가') return '내가'; if (w === '나' && p === '은는') return '나는'; const s = String(w).replace(/[^가-힣0-9]+$/, ''), c = s.charCodeAt(s.length - 1) - 0xac00; const has = c >= 0 && c < 11172 && c % 28 !== 0; const t = { 이가: ['이', '가'], 을를: ['을', '를'], 은는: ['은', '는'], 과와: ['과', '와'] }[p]; return w + (t ? t[has ? 0 : 1] : ''); };
+const MYO_SAY = { 평: '', 쾌: '빠르게', 강: '힘을 실어', 중: '온몸의 무게를 실어', 유: '부드럽게', 변: '허초를 섞어', 환: '잔상을 남기며' };
 function say(B, e) {
   const nm = id => id === 'me' ? '나' : (B.fighters[id] || {}).n || '상대';
-  const W = { 속공: '빠르게', 강공: '무게를 실어', 보통: '' };
+  const wsay = x => { if (!x.maim) return ''; const who = x.to === 'me' ? '내' : nm(x.to) + '의'; return x.wwas ? ` ${who} ${J(x.maim, '이가')} 또 맞았다 — ${WNAME[x.wlv]}(${ROMAN[x.wlv]}).` : ` ${who} ${x.maim}에 ${WNAME[x.wlv]}(${ROMAN[x.wlv]}).`; };
   const sm = e.sm > 1 ? ' 결이 맞았다.' : e.sm < 1 ? ' 결이 맞지 않아 힘이 흩어졌다.' : '';
+  const how = MYO_SAY[e.myo] || '', art = '「' + e.art + '」';
   switch (e.k) {
-    case 'hit': if (B.fighters[e.who] && B.fighters[e.who].mob) return `${J(nm(e.who), '이가')} ${['한꺼번에 덤벼든다', '사방에서 칼을 들이민다', '틈을 노려 몰려든다'][B.turn % 3]}. ${e.dmg >= 0.12 ? '몇 군데 베였다' : '옷자락만 스쳤다'}.`;
-      return e.kill != null ? `「${e.art}」. ${nm(e.to)} 가운데 ${e.kill ? ['', '하나가', '둘이', '셋이', '넷이', '다섯이'][Math.min(5, e.kill)] + ' 나뒹군다' : '아무도 쓰러지지 않았다'}.` : `${e.who === 'me' ? '' : J(nm(e.who), '이가') + ' '}${W[e.weight] ? W[e.weight] + ' ' : ''}${J('「' + e.art + '」', '을를')} ${e.who === 'me' ? '펼쳤다' : '펼친다'}. ${e.note === '허초' ? '허초가 막는 손을 비켜 들었다. ' : ''}${e.dmg >= 0.22 ? '깊이 들어갔다' : e.dmg >= 0.1 ? '들어갔다' : '스쳤다'}.${e.maim ? ` ${e.to === 'me' ? '내' : nm(e.to) + '의'} ${J(e.maim, '이가')} 상했다.` : ''}${sm}`;
-    case 'block': return `${e.to === 'me' ? '칼을 세워' : J(nm(e.to), '이가') + ' 칼을 세워'} ${J('「' + e.art + '」', '을를')} 받았다.`;
-    case 'break': return `무게를 실은 ${J('「' + e.art + '」', '이가')} 막는 칼을 부쉈다.`;
-    case 'parry': return `${e.to === 'me' ? J('「' + e.art + '」', '을를') + ' 흘려 냈다' : J(nm(e.to), '이가') + ' 「' + e.art + '」를 흘려 냈다'}.`;
-    case 'slip': return `흘리려다 놓쳤다. ${J('「' + e.art + '」', '이가')} 그대로 박혔다.`;
-    case 'evade': return `${e.to === 'me' ? '몸을 비켜' : J(nm(e.to), '이가') + ' 몸을 비켜'} ${J('「' + e.art + '」', '을를')} 흘려보냈다.`;
+    case 'hit':
+      if (B.fighters[e.who] && B.fighters[e.who].mob) return `${J(nm(e.who), '이가')} ${['한꺼번에 덤벼든다', '사방에서 칼을 들이민다', '틈을 노려 몰려든다'][B.turn % 3]}. ${e.to === 'me' ? (e.dmg >= 0.12 ? '몇 군데 베였다' : '옷자락만 스쳤다') : `${J(nm(e.to), '이가')} ${e.dmg >= 0.12 ? '몇 군데 베였다' : '가볍게 받아 넘겼다'}`}.`;
+      if (e.kill != null) return `${art}. ${nm(e.to)} 가운데 ${e.kill ? ['', '하나가', '둘이', '셋이', '넷이', '다섯이'][Math.min(5, e.kill)] + ' 나뒹군다' : '아무도 쓰러지지 않았다'}.`;
+      return `${e.who === 'me' ? '' : J(nm(e.who), '이가') + ' '}${how ? how + ' ' : ''}${J(art, '을를')} ${e.who === 'me' ? '펼쳤다' : '펼친다'}. ${e.fake ? `${MYO[e.fake].name}인 줄 알았는데 아니었다. ` : ''}${e.crit ? '급소에 꽂혔다. ' : ''}${e.dmg >= 0.22 ? '깊이 들어갔다' : e.dmg >= 0.1 ? '들어갔다' : '스쳤다'}.${e.stag ? ` ${J(nm(e.to), '이가')} 무게에 눌려 굳었다.` : ''}${wsay(e)}${sm}`;
+    case 'block': return `${e.to === 'me' ? '칼을 세워' : J(nm(e.to), '이가') + ' 칼을 세워'} ${J(art, '을를')} 받았다.${e.myo === '강' ? ' 팔이 울린다.' : ''}${wsay(e)}`;
+    case 'break': return `${J(art, '이가')} 막는 칼을 밀어붙이고 들어왔다.${e.crit ? ' 급소다.' : ''}${e.stag ? ` ${J(nm(e.to), '이가')} 굳었다.` : ''}${wsay(e)}`;
+    case 'parry': return `${e.to === 'me' ? J(art, '을를') + ' 흘려 냈다' : J(nm(e.to), '이가') + ' ' + J(art, '을를') + ' 흘려 냈다'}. ${J(nm(e.who), '이가')} 앞으로 쏠렸다.`;
+    case 'slip': return `${e.fake ? `${MYO[e.fake].name}인 줄 알았다. ` : ''}${e.to === 'me' ? '' : J(nm(e.to), '이가') + ' '}${e.guard === '되받아치기' ? '받아치려다 늦었다' : '받으려다 놓쳤다'}. ${J(art, '이가')} 그대로 박혔다.${wsay(e)}`;
+    case 'evade': return e.note === '저절로' ? `${J(art, '이가')} 빗나갔다.` : `${e.to === 'me' ? '몸을 비켜' : J(nm(e.to), '이가') + ' 몸을 비켜'} ${J(art, '을를')} 흘려보냈다.`;
+    case 'miss': return `${J(nm(e.who), '이가')} 잔상을 쳤다. ${J(art, '이가')} 허공을 갈랐다.`;
+    case 'counter': return `${e.to === 'me' ? '오는 수를 읽고 먼저 들어갔다' : J(nm(e.to), '이가') + ' 내 수를 읽고 먼저 들어왔다'}. ${J(art, '이가')} 닿기 전에 끝났다.`;
     case 'fall': return B.spec.spar ? `${J(nm(e.who), '이가')} ${e.who === 'me' ? '칼을 거두었다. 더 버틸 수 없다' : '칼을 거두며 물러섰다'}.` : `${J(nm(e.who), '이가')} 쓰러졌다.`;
+    case 'bleed': return e.who === 'me' ? '상처에서 피가 멎지 않는다. 오래 끌면 버티지 못한다.' : `${nm(e.who)}의 상처에서 피가 멎지 않는다.`;
     case 'rout': return `${J(nm(e.who), '이가')} 흩어졌다.`;
-    case 'stance': return { 막기: '칼을 세우고 상대의 수를 기다린다.', 흘리기: '힘을 빼고 흘릴 자리를 본다.', 비키기: '발끝에 무게를 싣고 비킬 틈을 본다.' }[e.guard];
+    case 'stance': return e.who === 'me' ? '숨을 고르고 받을 자리를 잡는다.' : `${J(nm(e.who), '이가')} 한 걸음 물러나 숨을 고른다.`;
     case 'item': return { 금창약: '금창약으로 상처를 싸맸다.', 진천뢰: '진천뢰를 던졌다. 무리가 흩어진다.' }[e.item] || '';
     case 'flee': return '틈을 보아 몸을 뺐다.';
     case 'stuck': return '빠질 틈이 없다.';
     case 'join': return `${J(nm(e.who), '이가')} 곁에 섰다.`;
     case 'cut': return `${J(nm(e.who), '이가')} 끼어들었다.`;
+    case 'learn': return e.text;
+    case 'readMe': return `${J(nm(e.who), '이가')} 내 버릇을 읽기 시작했다. 같은 수를 되풀이하면 읽힌다.`;
+    case 'insight': return e.myo === 'read' ? '받아치는 사이 수와 수 사이의 틈이 보이기 시작했다. 수읽기의 깨달음이다.' : e.unlock ? `처음 보는 이치가 몸에 들어왔다. ${MYO[e.myo].name}의 묘리를 깨쳤다.` : `${MYO[e.myo].name}의 묘리가 한 뼘 깊어졌다.`;
+    case 'dono': return '머릿속이 하얘졌다가 맑아졌다. 단전이 차오르고, 지금까지 익힌 이치가 한꺼번에 이어졌다. 돈오다.';
+    case 'foeInsight': return `${J(nm(e.who), '이가')} 무언가를 깨달은 얼굴이다. 수가 달라졌다.`;
+    case 'teach': return { enough: `${J(nm(e.who), '이가')} 칼을 거두었다. "여기까지. 오늘 본 것을 잊지 마라."`, good: `${J(nm(e.who), '이가')} 물러서며 웃었다. "제법이다. 이제 됐다."`, time: `${J(nm(e.who), '이가')} 손을 내렸다. "오늘은 여기까지다."` }[e.end];
     case 'end': return { 대승: '싸움이 끝났다. 크게 이겼다.', 승: '싸움이 끝났다. 이겼다.', 신승: '간신히 이겼다.', 패: '졌다.', 대패: '크게 졌다.', 무승부: '끝내 승부를 가르지 못했다.' }[e.stage];
   }
   return '';
 }
 
-// ---------- 게임 쪽 다리: 게임 인물(P)·상대(n)로 판의 명세를 만든다 ----------
-// life.js가 부른다. 그림 주소는 화면 쪽(ui)이 채운다
+// ---------- 게임 쪽 다리 ----------
+// 무공 데이터의 묘리 태그(data/arts*.js my)를 묘리로: 중·둔은 중, 패는 강, 절은 쾌, 원은 유(engine/life.js styleOf와 같은 묶음)
+const TAG_MYO = { 쾌: '쾌', 절: '쾌', 첨: '쾌', 섬: '쾌', 강: '강', 패: '강', 중: '중', 둔: '중', 유: '유', 원: '유', 변: '변', 환: '환' };
+// 깨달은 묘리(P.myori: 쾌·중·변·수·독)와 묘리: 강은 중의 단을, 환은 변의 단을 같이 쓴다. 독(수읽기)은 되받아치기의 바탕
+const MYORI_OF = { 쾌: '쾌', 강: '중', 중: '중', 유: '수', 변: '변', 환: '변' };
+// 무공 효과가 여는 묘리
+const FX_MYO = { 파갑: '강', 위압: '강', 반탄: '유', 흡기: '유', 연환: '쾌', 선수: '쾌', 일격: '쾌', 환영: '환', 회피: '환', 둔화: '중', 마비: '중', 탈혼: '변', 출혈: '쾌' };
+const FIGHT_TR = Object.keys(TR);
+const avg = (...v) => v.reduce((a, x) => a + (x || 0), 0) / v.length;
+// 쓸 수 있는 묘리: 공격 무공의 묘리 태그(성취가 깊으면 둘째 태그까지), 무공 효과(4성 이상), 깨달은 묘리의 단.
+// 단 = 무공 성취(6성마다 1) + 깨달은 단. 무공 없이 깨달음만 깊으면(2단 이상) 그 묘리가 열린다
+function myosOf(L, P) {
+  const I = L._in || {}, out = { 평: 0 }, my = P.myori || {};
+  const s12 = a => (I.s12 ? I.s12(a) : 6);
+  for (const a of P.arts || []) {
+    if (a.lock || !a.def) continue;
+    const roles = a.def.roles || [a.def.role]; if (!roles.includes('공격')) continue;
+    const tags = (a.def.my || []).map(t => TAG_MYO[t]).filter(Boolean);
+    if (!tags.length && L.styleOf) tags.push({ 쾌: '쾌', 강: '강', 유: '유', 변: '변' }[L.styleOf(a.def)]);
+    const sk = s12(a);
+    tags.forEach((k, i) => { if (k && (i === 0 || sk >= 6)) out[k] = Math.max(out[k] != null ? out[k] : 0, Math.floor(sk / 6)); });
+    for (const fx of String(a.def.fx || '').split(',')) { const k = FX_MYO[fx.trim()]; if (k && sk >= 4 && out[k] == null) out[k] = 0; }
+  }
+  for (const k of MYO_KEYS) {
+    if (k === '평') continue;
+    const d = my[MYORI_OF[k]] || 0; if (!d) continue;
+    if (out[k] != null) out[k] = Math.min(5, out[k] + d); else if (d >= 2) out[k] = d - 2;
+  }
+  return out;
+}
+// NPC의 몸: 처음 싸울 때 만들어 그 사람에게 남긴다(다시 만나면 같은 몸). 축은 판을 짤 때 경지·단계를 곱해 낸다
+function npcBody(L, P, n) {
+  if (n.body && n.body.v === 1) return n.body;
+  const R = P && P.R ? () => P.R() : Math.random, sty = L.npcStyle && P ? L.npcStyle(P, n) : (n.sty || '강'), role = n.role || '';
+  const p = (PROFILE[sty] || PROFILE.강).slice();
+  if (/산적|도적|흑도|왈패|장수|군|역사|백정|짐꾼/.test(role)) { p[0] *= 1.1; p[2] *= 1.08; }
+  if (/자객|살수|암살|도둑|표사|낭인/.test(role)) { p[1] *= 1.1; }
+  if (/장로|태상|원로|스승|사부|장문/.test(role) || (n.age || 30) >= 55) { p[3] *= 1.1; p[1] *= 0.95; }
+  const base = p.map(v => +(v * (0.88 + 0.24 * R())).toFixed(3));
+  const traits = (n.traits || []).filter(t => FIGHT_TR.includes(t));
+  const roll = (name, pr) => { if (!traits.includes(name) && R() < pr) traits.push(name); };
+  roll('장대한 체구', 0.07); if (!traits.includes('장대한 체구')) roll('왜소한 체구', 0.05);
+  roll('왼손잡이', 0.08); roll('철골', 0.03); roll('유리몸', 0.02); roll('매의 눈', 0.03); roll('연골', 0.02);
+  roll('실전형', /무사|표사|낭인|살수|두목|채주|용병|군/.test(role) ? 0.2 : 0.04);
+  roll('외팔', 0.012); roll('절름발이', 0.012);
+  if (/사|마/.test(n.t || '') || /마두|살수|흉적/.test(role)) roll('천살성', 0.05);
+  const r = n.realm || 0;
+  let myos = null;
+  try {
+    const AR = root.ARTS || (L.G && L.G.ARTS); const def = n.arts && n.arts[0] && AR ? AR.find(a => a.n === n.arts[0]) : null;
+    if (def && def.my && def.my.length) { myos = { 평: 0 }; def.my.map(t => TAG_MYO[t]).filter(Boolean).forEach((k, i) => { myos[k] = Math.max(0, Math.floor(r / 2) - i); }); }
+  } catch (e) { myos = null; }
+  const dm = defaultMyos({ sty, realm: r });
+  myos = myos ? Object.assign(dm, myos) : dm;
+  const exp = clamp(0.12 + r * 0.08 + clamp(((n.age || 30) - 18) / 80, 0, 0.3) + (/무사|표사|낭인|살수|두목|채주|장로|고수|용병/.test(role) ? 0.1 : 0), 0, 1);
+  const old = (n.age || 30) >= 32 && R() < 0.22 ? ['왼팔', '오른팔', '왼다리', '오른다리', '몸통'][(R() * 5) | 0] : null, oldLv = old ? (R() < 0.75 ? 1 : 2) : 0;
+  const hk = Object.keys(myos).filter(k => HABIT[k] && k !== '평');
+  const habits = [hk.length ? hk[(R() * hk.length) | 0] : '평'];
+  return (n.body = { v: 1, sty, base, traits, myos, exp: +exp.toFixed(2), old, oldLv, habits, eye: +(0.8 + r * 0.08 + R() * 0.3).toFixed(2), readLv: Math.max(0, Math.floor(r / 3) - 1) });
+}
+// 게임 인물(P)·상대(n)로 판의 명세를 만든다. life.js가 부르고, 그림 주소는 화면 쪽이 채운다
 function specFromGame(L, P, n, opts, p) {
+  opts = opts || {};
+  const I = L._in || {};
   const st = def => (L.styleOf ? L.styleOf(def) : '강');
-  const glyph = { 쾌: '快', 강: '剛', 유: '柔', 변: '幻' };
-  const main = L.mainArt ? L.mainArt(P) : null;
+  const mainF = L.mainArt || I.mainArt, main = mainF ? mainF(P) : null;
   const forms = [];
   if (main && L.FM && L.FM.forms) {
     const s = st(main.def), un = (L.FM.unlocked ? L.FM.unlocked(main) : L.FM.forms(main.def)).filter(f => f.t !== '수');
-    // 초식의 힘은 서로 견준 값만 쓴다(무공 전체의 세기는 이미 승산 p에 들어 있다): 0.42~0.62
     const ps = un.map(f => f.pow || 0.5), lo = Math.min(...ps), hi = Math.max(...ps);
-    un.slice(-5).forEach(f => forms.push({ n: f.n, my: glyph[f.t === '변' ? '변' : s] || glyph[s], sty: f.t === '변' ? '변' : s, pow: +(0.42 + 0.2 * (hi > lo ? ((f.pow || 0.5) - lo) / (hi - lo) : 0.5)).toFixed(2), t: f.t, fx: f.fx }));
+    un.slice(-5).forEach(f => forms.push({ n: f.n, my: GLYPH[f.t === '변' ? '변' : s] || GLYPH[s], sty: f.t === '변' ? '변' : s, pow: +(0.42 + 0.2 * (hi > lo ? ((f.pow || 0.5) - lo) / (hi - lo) : 0.5)).toFixed(2), t: f.t, fx: f.fx }));
   }
-  if (!forms.length) [['정권 지르기', 0.44], ['후려치기', 0.48], ['어깨로 들이받기', 0.52]].forEach(([n, pw]) => forms.push({ n, my: '剛', sty: '강', pow: pw, t: '공' }));
-  // 두 번째 공격 무공이 있으면 그 결의 초식 하나를 더한다(상성을 바꿔 잡는 손)
+  if (!forms.length) [['정권 지르기', 0.44], ['후려치기', 0.48], ['어깨로 들이받기', 0.52]].forEach(([nn, pw]) => forms.push({ n: nn, my: '剛', sty: '강', pow: pw, t: '공' }));
   const second = (P.arts || []).filter(a => a !== main && !a.lock && (a.def.roles || [a.def.role]).includes('공격'))[0];
-  if (second && L.FM) { const f2 = (L.FM.unlocked ? L.FM.unlocked(second) : L.FM.forms(second.def)).slice(-1)[0]; if (f2 && !forms.some(f => f.n === f2.n)) forms.push({ n: f2.n, my: glyph[st(second.def)], sty: st(second.def), pow: 0.5, t: f2.t, fx: f2.fx }); }
-  const sm = s => clamp((L.statMod ? L.statMod(P, s) : 0) / 25, -1, 1);
+  if (second && L.FM) { const f2 = (L.FM.unlocked ? L.FM.unlocked(second) : L.FM.forms(second.def)).slice(-1)[0]; if (f2 && !forms.some(f => f.n === f2.n)) forms.push({ n: f2.n, my: GLYPH[st(second.def)], sty: st(second.def), pow: 0.5, t: f2.t, fx: f2.fx }); }
+  // 내 몸: 실제 스탯(경지 배율이 들어간 값). 세부 능력치는 조금 얹는다(바탕은 이미 큰 스탯에 있으니 작게)
+  // 스탯이 비어 있으면(시험용 인물 등) 경지의 바탕값으로 채운다
+  const S0 = P.st || {}, fb = 100 * MULT[clamp(P.realm | 0, 0, 8)], S = new Proxy(S0, { get: (o, k) => Number.isFinite(o[k]) && o[k] > 0 ? o[k] : fb }), bv = k => (L.BS && L.BS.v ? L.BS.v(P, k) : 50), sub = (...ks) => clamp(1 + (avg(...ks.map(bv)) - 50) / 600, 0.9, 1.15);
+  const step = (P.arts || []).filter(a => !a.lock && a.def && (a.def.roles || [a.def.role]).some(r => r === '경신' || r === '보법')).reduce((m, a) => Math.max(m, I.s12 ? I.s12(a) : 0), 0);
+  const ax = {
+    str: Math.max(10, avg(S.근력, S.발경)) * sub('완력', '타격력'),
+    spd: Math.max(10, avg(S.순발, S.반응)) * sub('초동', '체중 이동') * (1 + 0.1 * step / 12),
+    tough: Math.max(10, avg(S.체력, S.강골)) * sub('골강도', '근막'),
+    tec: Math.max(10, avg(S.정교, S.유연, S.수읽기)) * sub('관절 가동', '동체시력'),
+  };
+  const traits = (P.traits || []).map(t => t.n).filter(t => FIGHT_TR.includes(t));
+  const hurt = {}, oldHurt = [];
+  // 게임의 상처(경상·중상·위중 = 1~3)를 그대로 단계로. 어깨는 칼 쥔 팔, 옆구리·갈비뼈·등은 몸통
+  for (const w of P.wounds || []) if (w.left > 0 && w.part) {
+    const pt = /왼팔/.test(w.part) ? '왼팔' : /오른팔|어깨/.test(w.part) ? '오른팔' : /왼다리/.test(w.part) ? '왼다리' : /오른다리|다리/.test(w.part) ? '오른다리' : /옆구리|갈비|등/.test(w.part) ? '몸통' : null;
+    if (pt) { hurt[pt] = Math.max(hurt[pt] || 0, clamp(w.lv | 0, 1, 3)); if (!oldHurt.includes(pt)) oldHurt.push(pt); }
+  }
   const rk = (L.REALMS || [])[P.realm] || '';
-  const me = { n: P.name || '나', realm: P.realm, stage: P.stage, rk: `${rk}${['초입', '완숙', '극'][P.stage] ? ' ' + ['초입', '완숙', '극'][P.stage] : ''}`, sty: main ? st(main.def) : '강', forms, agi: (sm('순발') + sm('반응')) / 2, str: sm('근력'), tough: sm('강골'), read: sm('수읽기'), hp: clamp(1 - (P.hurt || 0) * 0.15, 0.4, 1) };
-  const ns = L.npcStyle ? L.npcStyle(P, n) : '강';
-  const foe = { id: 'f1', n: n.name || '상대', realm: n.realm || 0, stage: n.stage || 0, rk: `${(L.REALMS || [])[n.shown != null ? n.shown : n.realm] || ''}`, sty: ns, agi: 0, sex: n.sex, role: n.role, face: n.face };
-  const important = !!(opts.spar || (n.rels || []).some(r => ['원수', '맞수', '사형제', '스승'].includes(r)) || n.named || opts.duel);
-  const spec = { p, me, foes: [foe], allies: [], lethal: !!opts.lethal, spar: !!opts.spar, draw: !!opts.draw, canFlee: !opts.spar, important, place: opts.place || '', seed: (P.seed || 1) * 31 + (P.fights || 0), line: opts.spar ? `${J(foe.n, '과와')} 마주 섰다.` : `${J(foe.n, '이가')} 앞을 막았다.` };
-  Object.defineProperty(spec, 'npc', { value: n, enumerable: false }); // 화면이 그림을 고를 때 쓴다(창 사이로는 넘어가지 않는다)
+  const my = P.myori || {};
+  const me = {
+    n: P.name || '나', realm: P.realm, stage: P.stage, rk: `${rk}${['초입', '완숙', '극'][P.stage] ? ' ' + ['초입', '완숙', '극'][P.stage] : ''}`, sty: main ? st(main.def) : '강', forms, ax, traits, hurt, oldHurt,
+    qiLv: L.QC && L.QC.lv ? L.QC.lv(P) : realmQi(P.realm), myos: myosOf(L, P), eye: L.QC && L.QC.eye ? L.QC.eye(P) : 1, wit: clamp(((P.apt || {}).오성 || 50) / 100, 0.2, 1.2), readLv: my.독 || 0,
+    endur: L.BS && L.BS.endMul ? L.BS.endMul(P) : 1, hp: clamp(1 - (P.hurt || 0) * 0.15, 0.4, 1), exp: clamp((P.real || 0) / 600, 0, 1),
+  };
+  // 상대의 몸
+  const b = npcBody(L, P, n), r = n.realm || 0;
+  const fh = {}, foh = [], bo = b.old === '다리' ? '오른다리' : b.old;
+  if (bo) { fh[bo] = b.oldLv || 1; foh.push(bo); }
+  if (n.maimed) { const mp = /다리/.test(n.maimed) ? '왼다리' : '오른팔'; fh[mp] = 3; if (!foh.includes(mp)) foh.push(mp); }
+  const foe = {
+    id: 'f1', n: n.name || '상대', realm: r, stage: n.stage || 0, rk: `${(L.REALMS || [])[n.shown != null ? n.shown : r] || ''}`, sty: b.sty, base: b.base, traits: b.traits.slice(), hurt: fh, oldHurt: foh,
+    myos: Object.assign({}, b.myos), exp: b.exp, eye: b.eye, habits: b.habits.slice(), readLv: b.readLv, qiLv: L.QC && L.QC.npcLv ? L.QC.npcLv(n) : realmQi(r), sex: n.sex, role: n.role, face: n.face,
+  };
+  const rels = n.rels || [];
+  const important = !!(opts.spar || rels.some(x => ['원수', '맞수', '사형제', '스승'].includes(x)) || n.named || opts.duel);
+  // 지도비무: 윗사람(스승·사형·교두·장로)이 경지가 위인 채로 겨뤄 준다
+  const guide = !!(opts.spar && r > P.realm && (rels.some(x => ['스승', '사형제'].includes(x)) || /스승|사부|사형|사저|사숙|사백|교두|장로|태상/.test(n.role || '') || opts.guide));
+  const spec = { p, me, foes: [foe], allies: [], lethal: !!opts.lethal, spar: !!opts.spar, draw: !!opts.draw, canFlee: !opts.spar, important, guide, place: opts.place || '', seed: (P.seed || 1) * 31 + (P.fights || 0), line: guide ? `${J(foe.n, '이가')} 손을 뒤로 한 채 섰다. "와 보아라."` : opts.spar ? `${J(foe.n, '과와')} 마주 섰다.` : `${J(foe.n, '이가')} 앞을 막았다.` };
+  Object.defineProperty(spec, 'npc', { value: n, enumerable: false });
   return spec;
+}
+// 싸움이 끝난 뒤 게임에 남긴다: 깨달음은 P.myori로, 상대의 깨달음·새 상처는 그 사람의 몸으로
+function applyResult(L, P, n, r) {
+  if (!r || !P) return;
+  const I = L._in || {}, sayG = (t, c) => { if (I.say) I.say(P, t, c); }, nm = (n && n.name) || '상대';
+  P.myori = P.myori || {};
+  for (const x of r.insights || []) {
+    const key = x.myo === 'read' ? '독' : MYORI_OF[x.myo]; if (!key) continue;
+    P.myori[key] = (P.myori[key] || 0) + 1;
+    sayG(x.myo === 'read' ? `${J(nm, '과와')} 싸우는 사이 수와 수 사이의 틈이 보였다. (수읽기 ${P.myori.독}단)` : x.unlock ? `${J(nm, '과와')} 싸우다 ${MYO[x.myo].name}의 묘리를 깨쳤다.` : `${J(nm, '과와')} 싸우다 ${MYO[x.myo].name}의 묘리가 깊어졌다.`, 'big');
+    (P.fxNotes || (P.fxNotes = [])).push({ k: '깨달음', v: x.myo === 'read' ? '수읽기' : `${MYO[x.myo].name}의 묘리`, why: `${J(nm, '과와')} 싸우다`, good: true });
+  }
+  if (r.dono) sayG('싸움 끝에 돈오가 찾아왔다. 익힌 이치가 한꺼번에 이어졌다.', 'big');
+  if (r.taught && !(r.insights || []).length) sayG(`${J(nm, '이가')} 겨뤄 주며 보여 준 것이 몸에 남았다.`, 'ok');
+  if (n && n.body) {
+    for (const g of r.foeGain || []) n.body.myos[g.myo] = Math.min(5, (n.body.myos[g.myo] || 0) + 1);
+    // 크게 상한 곳은 낫고 나서도 남는다(다시 만나면 그 자리를 아낀다)
+    if (!r.spar && r.foeWound && r.foeWound.lv >= 2 && (!n.body.old || (n.body.oldLv || 1) < r.foeWound.lv - 1)) { n.body.old = r.foeWound.part; n.body.oldLv = r.foeWound.lv - 1; }
+  }
 }
 // 어느 화면으로 보일까: 비무·주요 일대일은 간, 나머지는 일합 열에 여덟 반·연의 열에 한 반 남짓(사용자 2026-12-11: 85:15)
 function pickMode(spec, r) { if (spec.important && spec.foes.length === 1) return 'gan'; return r < 0.85 ? 'ilhap' : 'yeonui'; }
 
-const tune = (b, k) => { BASE_DMG = b; K_EXP = k; };
-const BOUT = { intent, tune, BEAT, MY, GLYPH, WEIGHT, styleMul, create, queue, peek, next, waiting, options, act, step, strike, join, result, say, specFromGame, pickMode, alive, weightOf };
+const tune = o => { if (o.BASE_DMG != null) BASE_DMG = o.BASE_DMG; if (o.KA != null) KA = o.KA; if (o.K_EXP != null) K_EXP = o.K_EXP; if (o.EDGE0 != null) EDGE0 = o.EDGE0; if (o.EDGE_E != null) EDGE_E = o.EDGE_E; };
+const weightOf = (f, form, w) => { const mk = W2M[w] || w || '평'; return [1 + (MYO[mk] ? MYO[mk].wait : 0) / 10, MYO[mk] ? MYO[mk].pow : 1]; };
+const BOUT = { intent, tune, BEAT, MY, GLYPH, MYO, MYO_KEYS, TR, HABIT, TELL, W2M, styleMul, create, queue, queueX, peek, peekX, next, waiting, options, act, step, strike, join, result, say, chance, chanceWord, seenOf, canCounter, specFromGame, applyResult, npcBody, myosOf, pickMode, alive, weightOf, decideGuard, decideAttack, baseWait, know, owned, ROMAN, WNAME, hurtTxt, PART };
 // 게임 안 창(?live)에서는 시안 목록으로 가는 길을 숨긴다
-if (typeof document !== 'undefined' && /[?&]live\b/.test(location.search)) { const st = document.createElement('style'); st.textContent = 'a[href="../../"]{display:none!important}'; document.head.appendChild(st); }
+if (typeof document !== 'undefined' && typeof location !== 'undefined' && /[?&]live\b/.test(location.search)) { const s = document.createElement('style'); s.textContent = 'a[href="../../"]{display:none!important}'; document.head.appendChild(s); }
 if (typeof module !== 'undefined' && module.exports) module.exports = BOUT;
 root.BOUT = BOUT;
 })(typeof window !== 'undefined' ? window : globalThis);

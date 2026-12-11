@@ -130,29 +130,34 @@ if (C || LIVE) {
   document.body.classList.add('sc');
   let B = null, foeId = 'f1';
   const nmOf = id => id === 'me' ? '나' : B.fighters[id].n;
-  const SIDE = { 왼팔: 'l', 오른팔: 'r', 다리: 'b', 몸통: 'b' };
+  const SIDE = { 왼팔: 'l', 오른팔: 'r', 왼다리: 'b', 오른다리: 'b', 몸통: 'b' };
   function breathNow() { const me = B.fighters.me, n = me.hp > .75 && me.qi > .5 ? 0 : me.hp > .5 ? 1 : me.hp > .25 ? 2 : 3; breathSet(n); }
   function bleedAdd(side, v) { bleed[side] = Math.min(.85, bleed[side] + v); const el = $(`#bleed .${side}`); el.style.setProperty('--o', bleed[side]); el.classList.toggle('pulse', false); void el.offsetWidth; el.classList.add('pulse'); }
-  const W = { 속공: '빠른', 보통: '', 강공: '무거운' };
-  // 상대가 들어오는 찰나: 빛 셋이 곧 막기·흘리기·비키기
+  const W = { 쾌: '빠른', 강: '무거운', 중: '온몸을 실은', 유: '부드러운', 변: '허초 섞인', 환: '잔상 남는', 평: '' };
+  // 상대가 들어오는 찰나: 기척을 보고 막기·흘리기·피하기(읽었으면 되받아치기). 될 듯한 정도는 내 눈으로 본 만큼만
   function defStep(plan) {
-    const f = B.fighters[plan.who], heavy = plan.weight === '강공', light = plan.weight === '속공';
-    return { def: 1, lead: `${f.n}의 ${W[plan.weight] ? W[plan.weight] + ' ' : ''}「${plan.art}」가 들어온다.`.replace(/「([^」]+)」가/, (s, a) => `「${a}」${(a.charCodeAt(a.length - 1) - 0xac00) % 28 ? '이' : '가'}`), lights: [
-      { at: 'blade', name: '칼끝을 받는다', sub: heavy ? '무거운 수다. 막는 칼이 깨질 수 있다.' : '크게 줄인다. 팔이 저릴 수 있다.', react: '막기' },
-      { at: 'wrist', name: '손목을 흘린다', sub: f.sty === '변' ? '허초가 섞였다. 흘리기 어렵다.' : '맞으면 하나도 들지 않는다. 놓치면 깊다.', react: '흘리기' },
-      { at: 'legs', name: '옆으로 비킨다', sub: light ? '빠른 수다. 비키기 어렵다.' : heavy ? '무거운 수는 비키기 쉽다.' : '빠르기 싸움이다.', react: '비키기' } ] };
+    const f = B.fighters[plan.who], sh = plan.shown || plan.myo, c = g => BOUT.chance(B, plan, g);
+    const L = [
+      { at: 'blade', name: '칼끝을 받는다', sub: `${c('막기').word}. 힘으로 받아 낸다.`, react: '막기' },
+      { at: 'wrist', name: '손목을 흘린다', sub: `${c('흘리기').word}. 흘려 내면 상대가 앞으로 쏠린다.`, react: '흘리기' },
+      { at: 'legs', name: '옆으로 비킨다', sub: `${c('피하기').word}. 빠르기 싸움이다.`, react: '피하기' }];
+    if (!c('되받아치기').no) L.push({ at: 'face', name: '먼저 들어간다', sub: `${c('되받아치기').word}. 읽은 수를 먼저 친다. 놓치면 깊다.`, react: '되받아치기' });
+    return { def: 1, lead: `${f.n} — ${plan.tell}. ${W[sh] ? W[sh] + ' ' : ''}「${plan.art}」`, lights: L };
   }
-  // 내 찰나: 결이 맞는 초식은 빠르게, 가장 깊은 초식은 무겁게, 그리고 물러서서 받을 채비
+  // 내 찰나: 상성이 맞는 묘리로 빠르게, 가진 묘리 가운데 가장 무거운 것으로 깊게, 그리고 물러서서 숨 고르기
   function atkStep() {
-    const me = B.fighters.me, foe = B.fighters[foeId], fs = BOUT.options(B).forms;
-    const good = fs.find(f => BOUT.styleMul(f.sty, foe.sty) > 1) || fs[0];
-    const deep = fs.filter(f => f !== good).sort((a, b) => b.pow - a.pow)[0] || good;
-    const end = foe.hp < .3;
-    const qs = BOUT.peek(B, good, '속공')[0] === 'me';
+    const me = B.fighters.me, foe = B.fighters[foeId], o = BOUT.options(B), fs = o.forms, sv = BOUT.seenOf(B, foeId);
+    const has = k => o.myos.some(m => m.k === k), sm = k => BOUT.MYO[k].fam ? BOUT.styleMul(BOUT.MYO[k].fam, sv.sty) : 1;
+    const fast = ['쾌', '환', '변', '유'].filter(has).sort((a, b) => sm(b) - sm(a))[0] || '평';
+    const heavy = ['중', '강'].filter(has).sort((a, b) => sm(b) - sm(a))[0] || '평';
+    const light = fs.slice().sort((a, b) => a.pow - b.pow)[0], deep = fs.slice().sort((a, b) => b.pow - a.pow)[0];
+    const end = foe.hp < .3, M = k => BOUT.MYO[k];
+    const qs = BOUT.peekX(B, fast, foeId)[0].id === 'me';
+    const fit = k => sm(k) > 1 ? '결이 맞는다. ' : sm(k) < 1 ? '결이 어긋난다. ' : '';
     return { lead: end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : `${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, lights: [
-      { at: 'flank', name: `「${good.n}」 빠르게`, art: BOUT.GLYPH[good.sty], sub: `${BOUT.styleMul(good.sty, foe.sty) > 1 ? '결이 맞는다. ' : ''}얕다. ${qs ? '한 번 더 움직일 틈이 난다.' : '빨리 돌아온다.'}`, choice: { kind: 'atk', form: good, weight: '속공', target: foeId } },
-      { at: end ? 'neck' : 'torso', name: `「${deep.n}」 무겁게`, art: BOUT.GLYPH[deep.sty], sub: `${BOUT.styleMul(deep.sty, foe.sty) > 1 ? '결이 맞는다. ' : BOUT.styleMul(deep.sty, foe.sty) < 1 ? '결이 어긋난다. ' : ''}깊다. 막는 칼을 깬다. 늦게 돌아온다.`, choice: { kind: 'atk', form: deep, weight: '강공', target: foeId } },
-      { at: 'legs', name: '반 걸음 물러선다', sub: '칼을 세우고 다음 수를 기다린다.', choice: { kind: 'guard', guard: '막기' } } ] };
+      { at: 'flank', name: `「${light.n}」 ${M(fast).name}`, art: M(fast).g, sub: `${fit(fast)}${M(fast).tip.split(' · ')[0]}. ${qs ? '한 번 더 움직일 틈이 난다.' : ''}`, choice: { kind: 'atk', form: light, myo: fast, target: foeId } },
+      { at: end ? 'neck' : 'torso', name: `「${deep.n}」 ${M(heavy).name}`, art: M(heavy).g, sub: `${fit(heavy)}${M(heavy).tip.split(' · ').slice(0, 2).join('. ')}.`, choice: { kind: 'atk', form: deep, myo: heavy, target: foeId } },
+      { at: 'legs', name: '반 걸음 물러선다', sub: `숨을 고르고 받을 자리를 잡는다.${me.sta < .35 ? ' 숨이 턱에 찼다.' : ''}`, choice: { kind: 'stance' } } ] };
   }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
   async function showEv(evs, at) {
@@ -163,7 +168,7 @@ if (C || LIVE) {
         flash('red', x, y);
         if (e.dmg >= .12) { const sl = document.createElement('i'); sl.className = 'slash'; sl.style.left = x + 'px'; sl.style.top = y + 'px'; sl.style.setProperty('--r', (-24 + Math.random() * 18) + 'deg'); document.body.appendChild(sl); setTimeout(() => sl.parentNode && sl.parentNode.removeChild(sl), 600); }
         const w = $('#wound'), f = B.fighters[e.to]; w.style.setProperty('--wx', AT[at || 'torso'].x + '%'); w.style.setProperty('--wy', AT[at || 'torso'].y + '%'); w.style.setProperty('--ws', Math.round((1 - f.hp) * 48 + 10) + '%'); w.classList.add('on');
-        jolt(); if (e.weight === '강공' && f.hp > 0) $('#foe').classList.add('stagger');
+        jolt(); if (e.stag && f.hp > 0) $('#foe').classList.add('stagger');
         const kill = f.hp <= 0 && !B.spec.spar; if (window.FX && (e.dmg >= .2 || kill)) FX.beat({ fx: kill ? (e.fx || 'split') : 'marks', kill: kill ? 1 : 0 }, $('#foe'), e.art);
       } else if (e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k)) {
         bleedAdd(SIDE[e.maim] || (Math.random() < .5 ? 'l' : 'b'), Math.min(.6, e.dmg * 2.2)); flash('red', innerWidth / 2, innerHeight * .55); wounds++;

@@ -1181,7 +1181,7 @@ function* fight(P, n, opts = {}) {
   if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !n.beast && P.alive && !opts.noBout && (opts.spar || (p > 0.06 && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
     played = yield { combat: LIFE.BOUT.specFromGame(LIFE, P, n, opts, p) };
     if (!played || !played.stage) played = null;
-    else P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled };
+    else { P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled, wound: played.wound && played.wound.lv ? played.wound : null, y: P.year }; if (LIFE.BOUT.applyResult) LIFE.BOUT.applyResult(LIFE, P, n, played); } // 싸우며 얻은 깨달음·상대의 몸에 남은 것
   }
   const u = P.R();
   let stage = played ? played.stage : u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
@@ -1321,7 +1321,11 @@ function hurtMe(P, lv, o = {}) {
   const HINT_PART = [[/무릎|정강이|발목|종아리|다리가|다리를|다리에|발을 헛/g, () => pk(P, ['왼다리', '오른다리'])], [/팔꿈치|손목|팔뚝|팔이 |팔을 |손바닥/g, () => pk(P, ['왼팔', '오른팔'])], [/어깨/g, () => '어깨'], [/이마|뺨|얼굴|코피/g, () => '얼굴'], [/갈비/g, () => '갈비뼈'], [/옆구리/g, () => '옆구리'], [/(?<![손발])등에 |(?<![손발])등을 |등짝/g, () => '등'], [/손등|손가락/g, () => pk(P, ['왼팔', '오른팔'])], [/발등/g, () => pk(P, ['왼다리', '오른다리'])] /* '손등을 찧었다'가 등 상처로 적히던 것(2026-12-08 UI QA) */];
   const lastHit = HINT_PART.map(([re, f]) => [Math.max(-1, ...[...near.matchAll(re)].map(x => x.index)), f]).sort((x, y) => y[0] - x[0])[0];
   const hint = lastHit && lastHit[0] >= 0 ? lastHit[1]() : null;
-  const part = k === '외상' ? (o.part || hint || pk(P, WOUND_PART)) : null;
+  // 손으로 겨룬 판이 막 끝났으면 그 판에서 가장 깊이 다친 곳과 깊이를 따른다(판에서 크게 상했는데 가벼운 상처로 적히지 않게)
+  const bw = P.lastBout && P.lastBout.wound && P.lastBout.y === P.year && !P.lastBout.used ? P.lastBout.wound : null;
+  if (bw) { P.lastBout.used = true; if (bw.lv >= 3 && lv < 2) lv = 2; }
+  const bpart = bw && bw.part ? (bw.part === '몸통' ? pk(P, ['옆구리', '갈비뼈']) : bw.part) : null;
+  const part = k === '외상' ? (o.part || bpart || hint || pk(P, WOUND_PART)) : null;
   const [a, b] = WOUND_MONTHS[k][lv]; const months = Math.max(a, Math.round((a + Math.floor(P.R() * (b - a + 1))) * (LIFE.BS ? LIFE.BS.healMul(P, k) : 1)));
   if (LIFE.MK) LIFE.MK.hurt(P, k, lv, part, months);
   const why = o.why || P.fxWhy || null;

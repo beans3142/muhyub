@@ -331,3 +331,33 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
 /* 쓰러짐: 무릎이 꺾이며 가라앉고 빛이 빠진다 */
 .fig.down { animation: none; transition: transform 1.1s cubic-bezier(.5,0,.75,0), filter 1.1s, opacity 1.1s; transform: translate(-50%, -100%) translateY(16%) rotate(7deg) scale(.96); filter: grayscale(.85) brightness(.55); opacity: .55; }
 .fig.down img { animation: none !important; }
+
+/* ---------- 2026-12-11 몸으로 겨루기: 묘리 줄 · 받는 법 · 앎 · 상처 ---------- */
+.s-p { background: #6d6256; }
+.myos { position: fixed; right: 40px; bottom: 184px; z-index: 18; display: flex; align-items: center; gap: 8px; width: 440px; flex-wrap: wrap; justify-content: flex-end; transition: opacity .3s, transform .3s; }
+.myos[hidden] { display: none; }
+.myos.gone { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.myos .lab { font: 400 15px/1 'Song Myung', serif; color: var(--mute); margin-right: 4px; letter-spacing: .2em; }
+.myos .breath { flex-basis: 100%; text-align: right; font-size: 13px; color: #c9b896; }
+.my-b { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 6px 10px 5px 7px; border-radius: 4px; color: var(--ivory); background: linear-gradient(180deg, rgba(40, 28, 20, .94), rgba(18, 12, 9, .96)); box-shadow: inset 0 0 0 1px rgba(210, 174, 99, .35); transition: transform .2s, box-shadow .2s; }
+.my-b .seal { grid-row: span 2; width: 24px; height: 24px; font-size: 15px; }
+.my-b b { font: 400 17px/1 'Song Myung', serif; }
+.my-b .pip { display: flex; gap: 2px; height: 5px; }
+.my-b .pip i { width: 5px; height: 5px; border-radius: 50%; background: #f3d99a; }
+.my-b:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px #f3d99a; }
+.my-b.on { box-shadow: inset 0 0 0 2px #f3d99a, 0 0 14px rgba(243, 217, 154, .35); }
+.order.peek::after { content: attr(data-label); }
+.order .of.guess { background: rgba(20, 12, 10, .75); color: #ffb4a8; box-shadow: inset 0 0 0 1.5px rgba(255, 140, 120, .7); }
+.order .of.maybe { outline: 1px dashed #f3d99a; outline-offset: 2px; }
+.order .of.maybe::after { content: '맞으면'; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; font-size: 10px; color: #f3d99a; white-space: nowrap; }
+.wt.g small { color: #f3d99a; font-size: 15px; }
+.seal.guess { opacity: .55; outline: 1px dashed rgba(255, 255, 255, .6); outline-offset: 1px; }
+.plate .kn { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
+.plate .kn i, .plate .wd i { font: 500 12px/1 'Noto Sans KR'; font-style: normal; padding: 3px 6px; border-radius: 3px; background: rgba(0, 0, 0, .55); color: #f6ecd8; box-shadow: inset 0 0 0 1px rgba(246, 236, 216, .25); }
+.plate .kn i.q { color: #c9b896; box-shadow: inset 0 0 0 1px rgba(201, 184, 150, .3); border: 0; font-style: italic; }
+.plate .wd { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.plate .wd i.w1, .plate .kn i:not(.q) { color: #f3d99a; }
+.plate .wd i.w2 { color: #ffb08a; box-shadow: inset 0 0 0 1px rgba(255, 150, 110, .5); }
+.plate .wd i.w3 { color: #fff; background: rgba(150, 30, 20, .8); box-shadow: inset 0 0 0 1px #ff6a4a; }
+.kno { font: 500 12px/1 'Noto Sans KR'; padding: 2px 6px; margin-right: 6px; border-radius: 3px; background: #f3d99a; color: #1b120c; }
+.endcard .gain { color: #ffe08a; margin-top: 6px; }
