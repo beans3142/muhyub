@@ -3,7 +3,18 @@
 //  scroll — 세로 웹툰. 컷이 아래로 이어 붙고 화면이 따라 내려간다. 효과음이 칸 밖으로 튀어나온다.
 //  one   — 한 컷이 화면을 가득 채운 뒤 아래 필름 띠로 줄어든다.
 (() => {
-if (!window.YEON) { location.replace(location.pathname + '?sc=duel'); return; }
+const LIVE = new URLSearchParams(location.search).has('live');
+if (!window.YEON && !LIVE) { location.replace(location.pathname + '?sc=duel'); return; }
+if (LIVE) {   // 게임이 명세를 보내 줄 때까지 기다린다
+  addEventListener('message', e => { const d = e.data || {}; if (d.type === 'bout-spec' && !window.YEON) { window.YEON = YEON_MAKE(liveCast(d.spec)); main(d.spec, []); } });
+  parent.postMessage({ type: 'bout-ready' }, '*');
+} else { const { spec, joins } = BOUT_CAST(YEON.C, CAST.key); main(spec, joins); }
+// 명세를 연의가 읽는 장면 모양으로
+function liveCast(s) {
+  const m = f => ({ id: f.id || 'me', n: f.n, img: f.src || f.img, rk: f.rk, mob: f.mob ? f.mobImgs || [f.src || f.img, f.src || f.img, f.src || f.img] : null });
+  return { place: s.place || '', line: s.line || '', bg: s.bg || '', ally: [m(Object.assign({ id: 'me' }, s.me)), ...(s.allies || []).map(m)], foe: s.foes.map(m), beats: [] };
+}
+function main(spec, joins) {
 const Y = window.YEON, MODE = window.YEON_MODE || 'page';
 const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
 let pace = 1;
@@ -80,8 +91,8 @@ const place = {
   },
 };
 
-// ---------- 흐름 ----------
-const S = Y.script();
+// ---------- 흐름: 판정기가 정한 차례대로 컷을 낸다 ----------
+const B = BOUT.create(spec);
 async function showCut(c) {
   const d = make(c); await place[MODE](d, c);
   requestAnimationFrame(() => d.classList.add('in'));
@@ -89,21 +100,63 @@ async function showCut(c) {
   await strike(d, c);
   return d;
 }
+// 판정기 사건을 연의 컷의 사건 모양으로
+function beat(e) {
+  const s = BOUT.say(B, e);
+  if (['hit', 'break', 'slip'].includes(e.k)) { const toMe = e.to === 'me' || (B.fighters[e.to] && B.fighters[e.to].side !== 'foe'); return { k: e.maim ? 'maim' : toMe ? 'hurt' : 'hit', who: e.who, to: e.to, art: e.art, s, fx: e.dmg >= .2 || e.kill >= 2 ? e.fx || null : null }; }
+  if (['block', 'parry', 'evade'].includes(e.k)) { const toMe = B.fighters[e.to] && B.fighters[e.to].side !== 'foe'; return { k: toMe ? 'hurt' : 'hit', soft: e.k, who: e.who, to: e.to, art: e.art, s }; }
+  if (e.k === 'fall' || e.k === 'rout') return { k: 'fall', who: e.by || lastBy, to: e.who, art: e.art, s };
+  if (e.k === 'flee') return { k: 'flee', who: 'me', s };
+  return null;
+}
+let lastBy = 'me';
+const POLW = { 몰아친다: '강공', 버틴다: '보통', 흘린다: '속공' }, POLR = { 몰아친다: null, 버틴다: '막기', 흘린다: '흘리기' };
+const pol = () => $('#pol').lastChild.textContent;
+// 내 차례의 고비: 공격(방침이 정한 무게로 결이 맞는 초식)·방어·회피
+function haltCut() {
+  const me = B.fighters.me, tg = B.fighters[B.main] && B.fighters[B.main].alive ? B.fighters[B.main] : BOUT.options(B).targets.map(id => B.fighters[id])[0];
+  const fs = BOUT.options(B).forms, good = fs.find(f => BOUT.styleMul(f.sty, tg.sty) > 1) || fs[0];
+  const w = POLW[pol()], end = tg.hp < .3 || (tg.mob && tg.count <= 1);
+  const h = Y.halt({ k: end ? 'fall' : 'hit', who: 'me', to: tg.id, art: good.n });
+  const J = n => n + ((n.charCodeAt(n.length - 1) - 0xac00) % 28 ? '이' : '가');
+  const line = end ? `${J(tg.n)} 비틀거린다. 끝낼 틈이다.` : me.hp < .35 ? '숨이 턱에 찬다. 어떻게 할까.' : B.lastHit === 'me' ? `${J(tg.n)} 칼을 되돌리기 전이다. 어떻게 할까.` : BOUT.queue(B, 2)[1] === 'me' ? '내 칼이 먼저 돈다. 한 번 더 들어갈 틈이 있다.' : `${J(tg.n)} 자세를 고쳐 잡는다. 어떻게 할까.`;
+  h.html = h.html.replace(/<p class="nar">[\s\S]*?<\/p>/, `<p class="nar">${line}</p>`);
+  h.choices = [{ cat: '공격', t: `${good.n} — ${tg.n}`, s: `${w}${BOUT.styleMul(good.sty, tg.sty) > 1 ? ' · 결이 맞는다' : ''}${end ? ' · 끝을 낸다' : ''}` },
+    { cat: '방어', t: '칼을 세워 받는다', s: '크게 줄인다 · 무거운 수엔 깨진다' },
+    { cat: '회피', t: me.hp < .3 && spec.canFlee ? '틈을 보아 빠진다' : '옆으로 비킨다', s: me.hp < .3 && spec.canFlee ? '싸움은 진 것이 된다' : '빠르기 싸움 · 차례가 빨리 돌아온다' }];
+  return { h, tg, good, w };
+}
 async function run() {
-  for (const it of S) {
-    if (it.c) { await showCut(it.c); await sleep((it.c.impact ? 2300 : 1900) * pace); continue; }
-    const d = await showCut(it.halt); const cat = await ask(d); window.NEXT = null; await sleep(420);
-    d.classList.add('decided');
-    const r = Y.result(it.b, cat); if (MODE === 'page') r.newPage = true;
-    await showCut(r); await sleep(2400 * pace);
+  for (const c of Y.opening()) { await showCut(c); await sleep(1900 * pace); }
+  let ji = 0;
+  while (!B.over) {
+    const j = joins[ji]; if (j && B.turn >= j.at) { ji++; BOUT.join(B, Object.assign({}, j.m, { mob: j.m.mob ? 5 : 0, count: j.m.mob ? 5 : undefined }), j.side); B.fighters[j.m.id].mob = !!j.m.mob; Y.M[j.m.id] = j.m; (j.side === 'foe' ? Y.C.foe : Y.C.ally).push(j.m); await showCut(Y.cut({ k: j.side === 'foe' ? 'cut' : 'join', [j.side === 'foe' ? 'foe' : 'ally']: j.m, s: j.s })); await sleep(1900 * pace); continue; }
+    const id = BOUT.waiting(B); if (!id) break;
+    let evs, cat = null;
+    if (id === 'me') {
+      const H = haltCut(), d = await showCut(H.h); cat = await ask(d); window.NEXT = null; await sleep(420); d.classList.add('decided');
+      const flee = cat === '회피' && B.fighters.me.hp < .3 && spec.canFlee;
+      evs = BOUT.act(B, cat === '공격' ? { kind: 'atk', form: H.good, weight: H.w, target: H.tg.id } : cat === '방어' ? { kind: 'guard', guard: '막기' } : flee ? { kind: 'flee' } : { kind: 'evade' });
+    } else evs = BOUT.step(B, () => POLR[pol()]);
+    let first = true;
+    for (const e of evs) {
+      if (e.k === 'hit' || e.k === 'break' || e.k === 'slip') { lastBy = e.who; B.lastHit = e.who; }
+      const b = beat(e); if (!b) { if (e.k === 'stance') { const c = Y.cut({ k: 'swap', who: 'me', to: B.main, s: BOUT.say(B, e) }); await showCut(c); await sleep(1500 * pace); } continue; }
+      const c = first && cat ? Y.result(b, cat === '공격' ? '' : cat) : Y.cut(b); first = false;
+      if (MODE === 'page' && cat && c === undefined) continue;
+      await showCut(c); await sleep((c.impact ? 2300 : 1800) * pace);
+    }
   }
   Y.log.save();
+  const r = BOUT.result(B), word = { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage] || '판이 끝났다';
   const end = document.createElement('div'); end.className = 'yend';
-  end.innerHTML = `<b>판이 끝났다</b><button class="yb" id="endAll">전체 보기</button><button class="yb" id="again">처음부터</button>`;
+  end.innerHTML = `<b>${word}</b><button class="yb" id="endAll">전체 보기</button><button class="yb" id="again">${LIVE ? '돌아간다' : '처음부터'}</button>`;
   document.body.appendChild(end); document.body.classList.add('ended'); requestAnimationFrame(() => end.classList.add('in'));
-  $('#endAll').onclick = () => Y.openLog('now'); $('#again').onclick = () => location.reload();
-  // 녹화용: 끝나면 전체 보기를 잠깐 펼쳐 보이고 다시 시작한다
-  if (navigator.webdriver) { await sleep(1800); Y.openLog('now'); const s = $('.ylog-strip'); for (let i = 0; i < 14; i++) { await sleep(260); s.scrollBy({ top: 260, behavior: 'smooth' }); } await sleep(1200); location.reload(); }
+  window.DONE = true; window.NEXT = null;
+  $('#endAll').onclick = () => Y.openLog('now');
+  $('#again').onclick = () => LIVE ? parent.postMessage({ type: 'bout-result', result: r }, '*') : location.reload();
+  if (navigator.webdriver && !LIVE) { await sleep(1800); Y.openLog('now'); const s = $('.ylog-strip'); for (let i = 0; i < 14; i++) { await sleep(260); s.scrollBy({ top: 260, behavior: 'smooth' }); } await sleep(1200); location.reload(); }
 }
 run();
+}
 })();

@@ -122,106 +122,116 @@ addEventListener('keydown', e => {
   const n = +e.key; if (n >= 1 && n <= 4 && !busy) { const g = $$('.glint')[n - 1]; g && g.click(); }
 });
 
-// ---------- 상황 장면(?sc=): 맞상대 하나만 빛 안에, 나머지 대표는 어둠 속에, 무리는 뒤쪽 그림자로. 동료는 화면 가장자리 앞쪽 ----------
-// 시안 5는 일대일 전용: 다른 상황으로 들어오면 일대일 비무로 돌린다
+// ---------- 판정기로 돌리는 일대일(?sc=duel 또는 게임이 보낸 ?live) ----------
+// 찰나는 두 가지다. 상대가 들어올 때(막는다·흘린다·비킨다)와 내 차례(초식 둘과 물러서기 하나).
 if (window.CAST && CAST.cur && CAST.key !== 'duel') { location.replace(location.pathname + '?sc=duel'); return; }
-const C = window.CAST && CAST.cur;
-if (C) {
+const C = window.CAST && CAST.cur, LIVE = Q.has('live');
+if (C || LIVE) {
   document.body.classList.add('sc');
-  Object.assign(AT, { m1: { x: 22, y: 42 }, m2: { x: 50, y: 30 }, m3: { x: 78, y: 46 } });
-  const M = {}; [...C.ally, ...C.foe].forEach(m => M[m.id] = m);
-  const isFoe = id => C.foe.some(m => m.id === id) || C.beats.some(b => b.foe && b.foe.id === id);
-  let cur = null;
-  const imgs = m => m.mob ? m.mob.map((n, i) => `<img src="${CAST.img(n)}" alt="" style="--i:${i}">`).join('') : `<img src="${CAST.img(m.img)}" alt="${m.n}">`;
-  // 빛 안의 맞상대를 바꾼다
-  async function face(id) {
-    if (cur === id) return; const f = $('#foe'); f.classList.add('swap'); await wait(380);
-    cur = id; const m = M[id];
-    [...f.querySelectorAll('img')].forEach(i => i.parentNode.removeChild(i));
-    f.insertAdjacentHTML('afterbegin', imgs(m)); f.classList.toggle('mob', !!m.mob); f.className = f.className.replace(/\b(kneel|lower|stagger)\b/g, '');
-    $('#wound').classList.toggle('on', false); layout(); f.classList.toggle('swap', false);
+  let B = null, foeId = 'f1';
+  const nmOf = id => id === 'me' ? '나' : B.fighters[id].n;
+  const SIDE = { 왼팔: 'l', 오른팔: 'r', 다리: 'b', 몸통: 'b' };
+  function breathNow() { const me = B.fighters.me, n = me.hp > .75 && me.qi > .5 ? 0 : me.hp > .5 ? 1 : me.hp > .25 ? 2 : 3; breathSet(n); }
+  function bleedAdd(side, v) { bleed[side] = Math.min(.85, bleed[side] + v); const el = $(`#bleed .${side}`); el.style.setProperty('--o', bleed[side]); el.classList.toggle('pulse', false); void el.offsetWidth; el.classList.add('pulse'); }
+  const W = { 속공: '빠른', 보통: '', 강공: '무거운' };
+  // 상대가 들어오는 찰나: 빛 셋이 곧 막기·흘리기·비키기
+  function defStep(plan) {
+    const f = B.fighters[plan.who], heavy = plan.weight === '강공', light = plan.weight === '속공';
+    return { def: 1, lead: `${f.n}의 ${W[plan.weight] ? W[plan.weight] + ' ' : ''}「${plan.art}」가 들어온다.`.replace(/「([^」]+)」가/, (s, a) => `「${a}」${(a.charCodeAt(a.length - 1) - 0xac00) % 28 ? '이' : '가'}`), lights: [
+      { at: 'blade', name: '칼끝을 받는다', sub: heavy ? '무거운 수다. 막는 칼이 깨질 수 있다.' : '크게 줄인다. 팔이 저릴 수 있다.', react: '막기' },
+      { at: 'wrist', name: '손목을 흘린다', sub: f.sty === '변' ? '허초가 섞였다. 흘리기 어렵다.' : '맞으면 하나도 들지 않는다. 놓치면 깊다.', react: '흘리기' },
+      { at: 'legs', name: '옆으로 비킨다', sub: light ? '빠른 수다. 비키기 어렵다.' : heavy ? '무거운 수는 비키기 쉽다.' : '빠르기 싸움이다.', react: '비키기' } ] };
   }
-  // 어둠 속 자리: 맞상대가 아닌 상대 대표는 양옆 뒤, 무리는 가운데 뒤, 동료는 앞쪽 가장자리
-  function layout() {
-    const box = $('#stage'); const named = C.foe.filter(m => !m.mob && m.id !== cur), mob = C.foe.find(m => m.mob && m.id !== cur);
-    const want = {}; named.forEach((m, i) => want[m.id] = ['dark l', 'dark r', 'dark l2'][i]); if (mob) want[mob.id] = 'dark crowd';
-    C.ally.filter(m => m.id !== 'me').forEach((m, i) => want[m.id] = m.mob ? 'near crowd-a' : ['near a1', 'near a2'][i]);
-    $$('.shade').forEach(s => { if (!want[s.dataset.id]) s.parentNode.removeChild(s); });
-    for (const id in want) {
-      let s = $(`.shade[data-id="${id}"]`);
-      if (!s) { s = document.createElement('figure'); s.dataset.id = id; s.innerHTML = imgs(M[id]); box.insertBefore(s, $('#foe')); s.classList.add('arrive'); }
-      s.className = 'shade ' + want[id] + (M[id].mob ? ' mob' : '') + (s.classList.contains('arrive') ? ' arrive' : '');
+  // 내 찰나: 결이 맞는 초식은 빠르게, 가장 깊은 초식은 무겁게, 그리고 물러서서 받을 채비
+  function atkStep() {
+    const me = B.fighters.me, foe = B.fighters[foeId], fs = BOUT.options(B).forms;
+    const good = fs.find(f => BOUT.styleMul(f.sty, foe.sty) > 1) || fs[0];
+    const deep = fs.filter(f => f !== good).sort((a, b) => b.pow - a.pow)[0] || good;
+    const end = foe.hp < .3;
+    const qs = BOUT.peek(B, good, '속공')[0] === 'me';
+    return { lead: end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : `${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, lights: [
+      { at: 'flank', name: `「${good.n}」 빠르게`, art: BOUT.GLYPH[good.sty], sub: `${BOUT.styleMul(good.sty, foe.sty) > 1 ? '결이 맞는다. ' : ''}얕다. ${qs ? '한 번 더 움직일 틈이 난다.' : '빨리 돌아온다.'}`, choice: { kind: 'atk', form: good, weight: '속공', target: foeId } },
+      { at: end ? 'neck' : 'torso', name: `「${deep.n}」 무겁게`, art: BOUT.GLYPH[deep.sty], sub: `${BOUT.styleMul(deep.sty, foe.sty) > 1 ? '결이 맞는다. ' : BOUT.styleMul(deep.sty, foe.sty) < 1 ? '결이 어긋난다. ' : ''}깊다. 막는 칼을 깬다. 늦게 돌아온다.`, choice: { kind: 'atk', form: deep, weight: '강공', target: foeId } },
+      { at: 'legs', name: '반 걸음 물러선다', sub: '칼을 세우고 다음 수를 기다린다.', choice: { kind: 'guard', guard: '막기' } } ] };
+  }
+  // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
+  async function showEv(evs, at) {
+    for (const e of evs) {
+      const line = BOUT.say(B, e); if (!line || e.k === 'end') continue;
+      const [x, y] = spot(at || 'torso');
+      if (e.to && e.to !== 'me' && ['hit', 'break', 'slip'].includes(e.k)) {
+        flash('red', x, y);
+        if (e.dmg >= .12) { const sl = document.createElement('i'); sl.className = 'slash'; sl.style.left = x + 'px'; sl.style.top = y + 'px'; sl.style.setProperty('--r', (-24 + Math.random() * 18) + 'deg'); document.body.appendChild(sl); setTimeout(() => sl.parentNode && sl.parentNode.removeChild(sl), 600); }
+        const w = $('#wound'), f = B.fighters[e.to]; w.style.setProperty('--wx', AT[at || 'torso'].x + '%'); w.style.setProperty('--wy', AT[at || 'torso'].y + '%'); w.style.setProperty('--ws', Math.round((1 - f.hp) * 48 + 10) + '%'); w.classList.add('on');
+        jolt(); if (e.weight === '강공' && f.hp > 0) $('#foe').classList.add('stagger');
+        const kill = f.hp <= 0 && !B.spec.spar; if (window.FX && (e.dmg >= .2 || kill)) FX.beat({ fx: kill ? (e.fx || 'split') : 'marks', kill: kill ? 1 : 0 }, $('#foe'), e.art);
+      } else if (e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k)) {
+        bleedAdd(SIDE[e.maim] || (Math.random() < .5 ? 'l' : 'b'), Math.min(.6, e.dmg * 2.2)); flash('red', innerWidth / 2, innerHeight * .55); wounds++;
+      } else if (['block', 'parry', 'evade'].includes(e.k)) { flash('soft', x, y); if (e.to !== 'me') jolt(); }
+      if (e.k === 'fall') { $('#foe').classList.toggle('stagger', false); if (e.who !== 'me') $('#foe').classList.add(B.spec.spar ? 'lower' : 'kneel'); else bleedAdd('b', .5); }
+      breathNow(); say(line, at || 'torso', e.k === 'fall' ? 'done' : e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k) ? 'hurt' : e.k === 'hit' ? 'gap' : 'done');
+      await wait(e.k === 'fall' ? 2600 : 1900); hush(); await wait(250);
     }
   }
-  const shade = id => $(`.shade[data-id="${id}"]`);
-  const glow = (id, on) => { const s = shade(id); if (s) s.classList.toggle('lit', on); };
-  // 내 차례마다 찰나 하나: 빛 셋
-  function stepOf(b) {
-    if (b.k === 'hurt' && b.to === 'me') { const n = M[b.who] ? M[b.who].n : '상대', art = b.art || '칼';
-      return { def: 1, lead: `${n}의 ${art}이 들어온다.`, lights: [
-        { at: 'blade', name: '칼끝을 받는다', sub: '막는다. 팔이 저릴 수 있다.', kind: 'hurt', side: 'l', out: b.s },
-        { at: 'wrist', name: '손목을 흘린다', sub: '흘린다. 빗나가면 깊게 베인다.', kind: 'guard', out: `${art}을 흘려 냈다. 칼끝이 옷깃만 스쳤다.` },
-        { at: 'legs', name: '왼쪽으로 비킨다', sub: '피한다. 숨이 가빠진다.', kind: 'guard', breath: 1, out: '왼쪽으로 몸을 비켰다. 숨이 가빠진다.' } ] }; }
-    const t = M[b.to];
-    if (b.k === 'flee') return { lead: '뒤가 비었다. 빠질 틈이 보인다.', lights: [
-      { at: 'legs', name: '숲으로 꺾는다', sub: '길을 잃을 수 있다.', kind: 'guard', out: b.s },
-      { at: 'blade', name: '돌아서서 막는다', sub: '동료가 먼저 빠진다.', kind: 'guard', out: '돌아서서 칼을 받았다. ' + b.s },
-      { at: 'face', name: '숨어서 지나보낸다', sub: '들키면 끝이다.', kind: 'guard', out: '숨을 죽였다. ' + b.s } ] };
-    if (t && t.mob) return { lead: `${t.n}가 에워싼다. 한꺼번에 들어온다.`, lights: [
-      { at: 'm2', name: '앞줄을 쓸어낸다', art: b.art || '매화횡소', sub: '여럿을 얕게.', kind: 'hit', out: b.s, fxb: b },
-      { at: 'm1', name: '가장 앞선 자만 벤다', sub: '하나를 깊게. 나머지가 남는다.', kind: 'hit', out: b.s, fxb: Object.assign({}, b, { fx: 'slash' }) },
-      { at: 'm3', name: '벽을 등진다', sub: '에워싸이지 않는다. 얻는 것은 적다.', kind: 'guard', out: '벽을 등지고 섰다. 무리가 한꺼번에 들지 못한다.' } ] };
-    const end = b.k === 'fall';
-    return { lead: `${t ? t.n : '상대'}의 숨이 바뀐다. 빈틈이 보인다.`, lights: [
-      { at: end ? 'neck' : 'flank', name: end ? '끝을 낸다' : '빈 곳을 친다', art: b.art, sub: end ? '끝낸다. 빗나가면 위험하다.' : '빠르다. 얕다.', kind: 'hit', out: b.s, stagger: !end && b.fx !== 'split', fxb: b },
-      { at: 'blade', name: '칼끝을 흘린다', sub: '안전하다. 얻는 것도 적다.', kind: 'guard', out: '칼끝을 흘렸다. 아직 끝나지 않았다.' },
-      { at: 'legs', name: '반 걸음 물러선다', sub: '숨을 고른다.', kind: 'guard', out: '반 걸음 물러섰다. 숨이 돌아온다.', breath: 0 } ] };
+  // 찰나 하나: 빛을 짚을 때까지 기다린다
+  function ask(S) {
+    STEPS.length = 0; STEPS.push(S); step = 0;
+    document.body.classList.toggle('defend', !!S.def);
+    return new Promise(async res => {
+      pickHook = res; await moment();
+      const k = S.def ? (B.fighters.me.hp < .4 ? 2 : 1) : (B.fighters[foeId].hp < .35 ? 1 : 0);
+      window.NEXT = ['wait:500', `hover:.glint >> nth=${2 - k}`, 'wait:700', `hover:.glint >> nth=${k}`, 'wait:900', `click:.glint >> nth=${k}`];
+    });
   }
-  const plan = []; let pend = [];
-  // 내 수(공격)와 나를 노리는 수(방어) 모두 찰나가 된다
-  const isMine = b => (b.who === 'me' && ['hit', 'fall', 'flee'].includes(b.k)) || (b.k === 'hurt' && b.to === 'me');
-  C.beats.forEach(b => { if (isMine(b)) { plan.push({ pre: pend, b }); pend = []; } else pend.push(b); });
-  const tail = pend;
-  STEPS.length = 0; plan.forEach(p => STEPS.push(stepOf(p.b)));
-  // 찰나와 찰나 사이: 다른 사람들의 수
-  async function ev(b) {
-    if (b.k === 'join') { if (!C.ally.includes(b.ally)) C.ally.push(b.ally); M[b.ally.id] = b.ally; layout(); lead(b.s); await wait(2400); return; }
-    if (b.k === 'cut') { if (!C.foe.includes(b.foe)) C.foe.push(b.foe); M[b.foe.id] = b.foe; flash('soft', innerWidth * .8, innerHeight * .3); layout(); lead(b.s); await wait(2400); return; }
-    if (b.k === 'swap') { if (isFoe(b.who)) await face(b.who); else { glow(b.who, true); } lead(b.s); await wait(2400); glow(b.who, false); return; }
-    if (b.k === 'grow') { flash('soft', innerWidth / 2, innerHeight * .4); lead('간파. ' + b.s); $('#lead').classList.add('gold'); await wait(2800); $('#lead').classList.toggle('gold', false); return; }
-    if (b.k === 'flee') { const s = shade(b.who); if (cur === b.who) { $('#foe').classList.add('lower'); } else if (s) s.classList.add('gone'); lead(b.s); await wait(2200); return; }
-    if (b.k === 'war') {
-      if (b.who && b.to) { glow(b.who, true); const s = shade(b.to); if (s) s.classList.add('lit'); }
-      if (b.who && !b.to) { $$('.shade.lit').forEach(s => s.classList.toggle('lit', false)); const s = shade('f2'); if (s) s.classList.add('gone'); }
-      $$('.shade.crowd, .shade.crowd-a').forEach(s => { s.classList.toggle('pulse', false); void s.offsetWidth; s.classList.add('pulse'); });
-      lead(b.s); await wait(2600); return;
+  let pickHook = null;
+  // 원래 pick()의 연출(정적·섬광)은 판정기 결과로 대신한다
+  pick = async function (L, b, lab) {
+    if (busy || paused || !pickHook) return; busy = true;
+    b.classList.add('chosen'); lab.classList.add('chosen');
+    $('#glints').classList.add('gone'); $('#labels').classList.add('gone'); lead('');
+    await wait(420);
+    document.body.classList.toggle('frozen', false);
+    $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#glints').classList.toggle('gone', false); $('#labels').classList.toggle('gone', false);
+    $('#foe').classList.toggle('near', false);
+    const r = pickHook; pickHook = null; r(L);
+  };
+  async function loop() {
+    while (!B.over) {
+      const id = BOUT.waiting(B); if (!id) break;
+      if (id === 'me') {
+        const L = await ask(atkStep());
+        busy = true; $('#foe').classList.toggle('stagger', false);
+        await showEv(BOUT.act(B, L.choice), L.at);
+      } else {
+        const plan = BOUT.intent(B);
+        const L = await ask(defStep(plan));
+        busy = true;
+        await showEv(BOUT.step(B, () => L.react), L.at);
+      }
     }
-    // 누군가 친다
-    if (isFoe(b.who)) {
-      await face(b.who); $('#foe').classList.add('near'); lead(`${M[b.who].n}${b.art ? ' — ' + b.art : ''}`); await wait(700);
-      if (b.to === 'me') { const side = Math.random() < .5 ? 'l' : 'b'; bleed[side] = Math.min(.85, bleed[side] + .4); const el = $(`#bleed .${side}`); el.style.setProperty('--o', bleed[side]); el.classList.toggle('pulse', false); void el.offsetWidth; el.classList.add('pulse'); wounds++; breathSet(wounds); flash('red', innerWidth / 2, innerHeight * .55); }
-      else { const s = shade(b.to); if (s) { if (b.fx && window.FX) { s.classList.add('lit'); FX.beat(b, s); setTimeout(() => s.classList.toggle('lit', false), 2200); } else { s.classList.add('hurt'); setTimeout(() => s.classList.toggle('hurt', false), 900); } } flash('red', innerWidth * .15, innerHeight * .7); }
-      lead(b.s); $('#foe').classList.toggle('near', false); await wait(2300); return;
-    }
-    glow(b.who, true); await wait(500); if (cur === b.to || !shade(b.to)) { await face(b.to); jolt(); } else shade(b.to).classList.add('hurt');
-    flash('soft', innerWidth / 2, innerHeight * .4); lead(b.s); await wait(2300); glow(b.who, false);
+    const r = BOUT.result(B), word = { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];
+    document.body.classList.toggle('defend', false); lead(`싸움이 끝났다. ${word}.`); $('#lead').classList.add('gold');
+    window.DONE = true; window.NEXT = null;
+    await wait(LIVE ? 2600 : 3200);
+    if (LIVE) parent.postMessage({ type: 'bout-result', result: r }, '*'); else location.reload();
   }
-  let si = 0;
-  moment = (orig => async function () {
-    busy = true; $('#glints').innerHTML = ''; $('#labels').innerHTML = '';
-    if (si >= plan.length) { for (const b of tail) await ev(b); lead('판이 끝났다. 처음부터 다시 본다.'); await wait(2400); location.reload(); return; }
-    document.body.classList.toggle('defend', false);
-    for (const b of plan[si].pre) await ev(b);
-    const b = plan[si].b, opp = b.k === 'hurt' && b.to === 'me' ? b.who : b.to; if (opp) await face(opp);
-    step = si; si++;
-    document.body.classList.toggle('defend', !!STEPS[step].def);
-    await orig();
-    const k = STEPS[step].def ? 1 : 0;
-    window.NEXT = ['wait:500', `hover:.glint >> nth=${2 - k}`, 'wait:700', `hover:.glint >> nth=${k}`, 'wait:900', `click:.glint >> nth=${k}`];
-  })(moment);
-  // 처음: 첫 상대를 빛 안에
-  const first = C.foe.find(m => !m.mob) || C.foe[0];
-  face(first.id).then(() => { breathSet(0); lead(C.line); setTimeout(() => moment(), 2200); });
+  function start(spec) {
+    B = BOUT.create(spec); foeId = spec.foes[0].id;
+    const f = B.fighters[foeId], img = $('#foe img');
+    img.src = spec.foes[0].src || (window.CAST ? CAST.img(spec.foes[0].img) : img.src); img.alt = f.n;
+    if (spec.bg) document.body.style.setProperty('--bgimg', `url(${spec.bg})`);
+    breathSet(0); lead(spec.line || `${f.n}와 마주 섰다.`.replace(/([가-힣])와 마주/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와') + ' 마주'));
+    setTimeout(loop, 2200);
+  }
+  if (LIVE) {
+    addEventListener('message', e => { const d = e.data || {}; if (d.type === 'bout-spec' && !B) start(d.spec); });
+    parent.postMessage({ type: 'bout-ready' }, '*');
+  } else {
+    const m = C.foe.find(x => !x.mob) || C.foe[0], me = C.ally.find(x => x.id === 'me');
+    start({ p: .5, spar: true, line: C.line, seed: Date.now() % 1e6,
+      me: { n: me.n, realm: 3, stage: 2, sty: '쾌', forms: [{ n: '매화직도', sty: '쾌', pow: .5 }, { n: '매화관일', sty: '유', pow: .46 }, { n: '매화분광', sty: '변', pow: .56 }, { n: '매화단천', sty: '변', pow: .62, t: '살' }] },
+      foes: [{ id: m.id, n: m.n, img: m.img, realm: 3, stage: 1, sty: '강' }] });
+  }
 } else {
 // 시안 확인용: ?step=n (n번째 찰나부터), ?pick=i (그 찰나에서 i번 빛을 짚음)
 breathSet(0);

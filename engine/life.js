@@ -1175,17 +1175,25 @@ function* fight(P, n, opts = {}) {
   // 몰래 받은 절학: 목숨이 걸린 자리에서는 숨길 까닭이 없다(2026-12-09 사용자)
   const secA = !kid && P.arts.find(a => a.secret && !a.exposed);
   if (secA && opts.lethal) { p = clamp(p + 0.06, 0, 0.97); if (!opts.quiet) say(P, `숨겨 온 「${secA.def.n}」의 구결을 끌어올렸다. 여기서 아끼다가는 죽는다.`, 'big'); }
+  // 손으로 겨루는 판(v2/combat, 2026-12-11): 화면이 판을 받아 주면 한 수씩 주고받아 결과 단계를 정한다. 판정기는 위에서 구한 승산 p를 바탕으로 맞춰져 있다.
+  // 자동 진행·조용한 싸움·아이 주먹다짐·짐승은 예전처럼 굴림으로 정한다. 화면이 없으면(시뮬레이션) 아무것도 돌려주지 않아 굴림으로 간다
+  let played = null;
+  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !n.beast && P.alive && !opts.noBout && (opts.spar || (p > 0.06 && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
+    played = yield { combat: LIFE.BOUT.specFromGame(LIFE, P, n, opts, p) };
+    if (!played || !played.stage) played = null;
+    else P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled };
+  }
   const u = P.R();
-  let stage = u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
-  if (stage === '대패' && P.real > 500 && P.R() < Math.min(0.25, (P.real - 500) / 2000)) stage = '패';
+  let stage = played ? played.stage : u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
+  if (!played && stage === '대패' && P.real > 500 && P.R() < Math.min(0.25, (P.real - 500) / 2000)) stage = '패';
   // 뒤집기: 지던 싸움을 실전 감각·결단(사생결단·동귀어진)·투지로 뒤집는다
   let reversal = false;
-  if ((stage === '패' || stage === '대패') && !opts.noReverse) {
+  if ((stage === '패' || stage === '대패') && !opts.noReverse && !played) {
     const rv = reverseP(P, n, res, rsv);
     if (P.R() < rv) { reversal = true; stage = '신승'; say(P, pk(P, ['패색이 짙던 순간, 상대가 내민 한 수의 빈틈이 보였다. 몸이 먼저 움직였다.', '쓰러지기 직전 버티고 버틴 끝에 상대의 숨이 먼저 흐트러졌다.', '목숨을 내건 한 수가 통했다. 판이 뒤집혔다.']), 'big'); }
   }
   // 장면이 앞서 내놓은 기대(쉬운 상대·앞서던 판·밀리던 판)와 결과가 어긋나면 한 줄로 잇는다(2026-12-09 QA: '칼을 다 뽑을 것도 없어 보였다' 뒤 '간신히 이겼다', '그 반 치가 빈틈이 되었다' 뒤 '크게 졌다')
-  if (opts.expect && !reversal) {
+  if (opts.expect && !reversal && !played) {
     const ex = opts.expect, w0 = stage === '대승' || stage === '승' || stage === '신승';
     if ((ex === 'easy' || ex === 'win') && stage === '대패') stage = '패';
     if (ex === 'lose' && stage === '대승') stage = '승';
@@ -1196,10 +1204,11 @@ function* fight(P, n, opts = {}) {
     if (br && !opts.quiet) say(P, pk(P, br), w0 ? 'ok' : 'ng');
   }
   // 비등한 겨룸은 승부가 나지 않고 끝나기도 한다. 처음 붙어서 승패가 나지 않은 사람이 맞수다(2026-12-09 사용자). 승부가 안 나는 끝을 받아 주는 자리(opts.draw)에서만
-  if (opts.draw && opts.spar && !reversal && p >= 0.2 && p <= 0.8 && (stage === '신승' || stage === '패' || (stage === '승' && n.realm === P.realm)) && P.R() < 0.75) { // 이길 확률이 한쪽으로 크게 기울지 않은 판에서 박빙으로 끝났을 때
+  if (opts.draw && opts.spar && !reversal && !played && p >= 0.2 && p <= 0.8 && (stage === '신승' || stage === '패' || (stage === '승' && n.realm === P.realm)) && P.R() < 0.75) { // 이길 확률이 한쪽으로 크게 기울지 않은 판에서 박빙으로 끝났을 때
     stage = '무승부'; n.drawnY = P.year;
     if (!opts.quiet) say(P, pk(P, [`백 합을 넘게 주고받았다. 해가 기울도록 어느 쪽도 한 발을 물리지 못했다. 누가 먼저랄 것 없이 칼을 거뒀다.`, `${J(n.name, '과와')} 동시에 뒤로 물러섰다. 숨이 턱까지 찼다. 서로 한참 노려보다 고개를 끄덕였다.`, `마지막 일격이 서로의 옷자락만 베고 지나갔다. ${J(n.name, '이가')} 먼저 웃었다. "오늘은 여기까지 합시다."`]), 'big');
   }
+  if (played && stage === '무승부') n.drawnY = P.year;
   // 승패를 한 줄로 남긴다(9-57): 결과 카드가 이 줄을 보여 준다
   if (!opts.quiet) say(P, `${J(n.name, '과와')} ${opts.spar ? '겨뤄' : '싸워'} ${{ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '끝내 승부를 가르지 못했다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
   if (afx) LIFE.AF.post(P, n, stage, afx, opts);

@@ -355,6 +355,8 @@ SC.duel = function* (P, n, opts, per) {
   else if (/장기전/.test(pick)) LIFE.QC.planDo(P, n, bout, '장기');
   else if (/먼저 친다/.test(pick)) { m += 1.2; i.say(P, '상대가 고개를 돌리는 순간 먼저 파고들었다.', 'ok'); }
   else if (/수하를/.test(pick)) { m += 0.9; i.say(P, i.pk(P, ['수하들이 사방을 막았다. 상대가 혼자 버텨야 한다.', '휘파람 한 번에 수하들이 뒤를 끊었다. 상대의 눈이 흔들렸다.', '수하 둘이 좌우로 붙고 하나가 뒤를 막았다. 달아날 길이 없어졌다.', '내가 앞을 막는 사이 수하들이 상대를 둥글게 에워쌌다.']), 'ok'); }
+  // 손으로 겨루는 판(v2/combat, 2026-12-11): 화면이 판을 받아 주면 교전과 마지막 한 수는 판에서 한 수씩 치른다. 대치에서 얻은 기세(m)는 승산에 싣는다
+  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet) { delete P._duelM; return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, res: res !== '평상' ? res : opts.res, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) })); }
   // 2. 교전. 전에 싸우며 깨친 것이 있으면 첫머리에 그대로 써먹는다(묘리의 출처)
   { const w = P.myoriWhy && Object.entries(P.myoriWhy).filter(([, v]) => v.who !== n.name); if (w && w.length && P.R() < 0.3 && !(P.flags.myoAgainY > P.year - 2)) { P.flags.myoAgainY = P.year; const [k, v] = w[Math.floor(P.R() * w.length)]; i.say(P, MYORI_AGAIN[k](v.who, v.art, v.t || '칼'), 'ok'); m += 0.3; } }
   // 2. 교전 — 쉬운 싸움은 묻지 않고 한 번에 넘긴다

@@ -1,14 +1,14 @@
 // 연의 공용: 상황 대본(cast.js)을 만화 컷 목록으로 바꾼다. 세 판(쪽·웹툰·한 컷)이 같은 컷을 각자 배치한다.
 // 컷 하나 = { k, b, bg, html, sfx:[...], fx(타격 연출 대상), speed, dash, halt, choices }
-window.YEON = (() => {
-const C = window.CAST && CAST.cur; if (!C) return null;
-const IMG = CAST.img, BG = CAST.bg;
+// 게임이 보낸 싸움(?live)은 명세를 받은 뒤 YEON_MAKE(C)로 만든다. 그림 이름 대신 주소가 오면 그대로 쓴다
+window.YEON_MAKE = C => {
+const IMG = n => /[/.]/.test(n) ? n : CAST.img(n), BG = n => !n ? '' : /[/.]/.test(n) ? n : CAST.bg(n);
 const M = {}; [...C.ally, ...C.foe].forEach(m => M[m.id] = m);
 C.beats.forEach(b => { if (b.ally) M[b.ally.id] = b.ally; if (b.foe) M[b.foe.id] = b.foe; });
 const isFoe = id => C.foe.some(m => m.id === id) || C.beats.some(b => b.foe && b.foe.id === id);
 const named = side => (side === 'ally' ? C.ally : C.foe).filter(m => !m.mob);
 const crowd = side => (side === 'ally' ? C.ally : C.foe).find(m => m.mob);
-const ME = 'P_m2_2_huashan';
+const ME = (C.ally.find(m => m.id === 'me') || {}).img || 'P_m2_2_huashan';
 
 // ---- 그림 조각 (칸 대비 %)
 const art = (n, x, y, h, o = {}) => {
@@ -30,12 +30,15 @@ const blood = (x, y, w = 240, rot = -12) => `<i class="blood" style="--bx:${x}%;
 const qi = deg => `<i class="qi" style="--qa:${deg}deg"></i>`;
 const move = (n, s) => `<p class="move">${n}${s ? `<small>${s}</small>` : ''}</p>`;
 const fxt = h => `<span class="fxt">${h}</span>`;
-const nm = id => id === 'me' ? '연호' : M[id] ? M[id].n : '';
+const nm = id => id === 'me' ? ((C.ally.find(m => m.id === 'me') || {}).n || '나') : M[id] ? M[id].n : '';
 
 // ---- 효과음 고르기: 무공 갈래와 연출 종류를 따른다
 const BLUNT = /[권장지풍]$/;
 function sounds(b) {
   const k = b.fx || (BLUNT.test(b.art || '') ? 'fist' : 'slash');
+  if (b.soft === 'block') return [['채앵!', 1, 0], ['끼기긱', 3, 0]];
+  if (b.soft === 'evade') return [['휙!', 1, 0], ['스윽', 3, 0]];
+  if (b.soft === 'parry') return [['차앙—', 1, 0], ['스르륵', 3, 0]];
   if (b.k === 'maim') return [['우드득!', 1, 1], ['크윽…', 3, 0]];
   if (b.k === 'fall') return [['서걱!', 1, 0], ['털썩', 2, 0]];
   if (k === 'split') return [['서걱—', 1, 0], ['촤악!', 2, 1]];
@@ -55,9 +58,9 @@ function cut(b) {
     let html;
     if (b.k === 'maim') html = fxt(who(b.to, 18, -6, 190, { rot: -6 })) + who(b.who, 58, 4, 130, { flip: 1, cls: 'dim' }) + blood(26, 30, 300, -10);
     else if (b.k === 'fall') html = who(b.who, 6, 2, 136, { rot: -6, ghost: 14 }) + fxt(who(b.to, 52, 34, 92, { flip: 1, rot: 64 })) + blood(56, 36, 280, 18);
-    else if (foeAtk) html = fxt(who(b.to, 4, 18, mobT ? 84 : 112, { rot: -14 })) + who(b.who, mobA ? 40 : 42, mobA ? 18 : 2, mobA ? 90 : 140, { flip: 1, rot: 8, ghost: mobA ? 0 : -12 }) + blood(16, 30, 260, 14);
-    else html = who(b.who, mobA ? 0 : 6, mobA ? 18 : 2, mobA ? 90 : 140, { rot: -8, ghost: mobA ? 0 : 12 }) + fxt(who(b.to, 58, 20, mobT ? 84 : 112, { flip: 1, rot: 14 })) + blood(62, 30, 260, -14);
-    return { k: b.k, b, bg, dash: b.k === 'hit' || b.k === 'fall', speed: b.k === 'hurt' ? [60, 40] : null, fx: true, impact: 1,
+    else if (foeAtk) html = fxt(who(b.to, 4, 18, mobT ? 84 : 112, { rot: b.soft ? -4 : -14 })) + who(b.who, mobA ? 40 : 42, mobA ? 18 : 2, mobA ? 90 : 140, { flip: 1, rot: 8, ghost: mobA ? 0 : -12 }) + (b.soft ? '' : blood(16, 30, 260, 14));
+    else html = who(b.who, mobA ? 0 : 6, mobA ? 18 : 2, mobA ? 90 : 140, { rot: -8, ghost: mobA ? 0 : 12 }) + fxt(who(b.to, 58, 20, mobT ? 84 : 112, { flip: 1, rot: b.soft ? 4 : 14 })) + (b.soft ? '' : blood(62, 30, 260, -14));
+    return { k: b.k, b, bg, dash: b.k === 'hit' || b.k === 'fall', speed: b.k === 'hurt' ? [60, 40] : null, fx: !b.soft, impact: b.soft ? 0 : 1,
       html: html + (b.art ? qi(foeAtk ? 210 : 150) : '') + SFXS(ss) + (b.art ? move(b.art, nm(b.who)) : '') + nar(b.s) };
   }
   if (b.k === 'join' || b.k === 'cut') { const id = (b.ally || b.foe).id, mob = M[id].mob;
@@ -95,7 +98,7 @@ function script() {
 }
 // ---- 기록: 끝난 싸움을 컷 묶음으로 남긴다
 const KEY = 'yeonui-log';
-const log = { cur: [], add(c) { this.cur.push(c); }, save() { try { const all = JSON.parse(localStorage.getItem(KEY) || '[]'); all.unshift({ t: C.t || CAST.key, place: C.place, at: new Date().toLocaleString('ko-KR'), cuts: this.cur.map(c => ({ html: c.html, bg: c.bg })) }); localStorage.setItem(KEY, JSON.stringify(all.slice(0, 12))); } catch (e) {} },
+const log = { cur: [], add(c) { this.cur.push(c); }, save() { try { const all = JSON.parse(localStorage.getItem(KEY) || '[]'); all.unshift({ t: C.t || (window.CAST && CAST.key) || '', place: C.place, at: new Date().toLocaleString('ko-KR'), cuts: this.cur.map(c => ({ html: c.html, bg: c.bg })) }); localStorage.setItem(KEY, JSON.stringify(all.slice(0, 12))); } catch (e) {} },
   all() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } } };
 // 전체 보기·기록 창: 지금까지의 컷을 세로로 이어 읽는다. 지난 싸움도 고를 수 있다.
 function openLog(tab = 'now') {
@@ -108,4 +111,5 @@ function openLog(tab = 'now') {
   box.querySelectorAll('header button[data-t]').forEach(b => b.onclick = () => openLog(b.dataset.t));
 }
 return { C, M, isFoe, script, cut, halt, result, opening, log, openLog, art, who, sfx, nar, IMG, BG, nm };
-})();
+};
+window.YEON = window.CAST && CAST.cur ? YEON_MAKE(CAST.cur) : null;

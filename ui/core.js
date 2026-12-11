@@ -1292,6 +1292,13 @@ const Game = {
     while (!r.done) {
       if (this.run !== run) return; // 새 생이 시작되면 이전 진행은 멈춘다
       let ans;
+      // 손으로 겨루는 판(v2/combat): 엔진이 {combat: 명세}를 내면 화면이 판을 띄우고 결과 단계를 돌려준다. 자동 진행·점검용 빨리 감기·화면 없음이면 null(엔진이 굴림으로 정한다)
+      if (r.value && r.value.combat) {
+        let res = null;
+        if (!this.auto && hooks.onCombat && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await hooks.onCombat(r.value.combat, P); }
+        if (this.run !== run) return;
+        r = gen.next(res); continue;
+      }
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
         const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = allLines(P).length;
