@@ -101,3 +101,6 @@ body.ended .ystage, body.ended .film { opacity: .35; transition: opacity .6s; }
 .yend.in { transform: translate(-50%, -50%); }
 .panel.halting .bgart { filter: grayscale(1) contrast(1.1) brightness(1.25) blur(3px); opacity: .5; }
 .panel .move, .panel .nar, .panel .sfx, .panel .bub, .choices { z-index: 20; }
+.m-scroll .panel.halting .nar { top: -4px; bottom: auto; }
+.ylog .ylog-cut { height: 380px !important; width: auto !important; transform: none !important; box-shadow: none; border-width: 4px; }
+.panel .fx-layer { z-index: 15; }

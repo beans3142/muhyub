@@ -38,7 +38,7 @@ async function strike(d, c) {
   if (window.FX && c.b) await Promise.race([FX.beat(c.b, d.querySelector('.fxt'), c.b.art, d), sleep(1500)]);
 }
 async function ask(d) {
-  window.NEXT = ['wait:900', 'hover:.choice >> nth=1', 'wait:600', 'hover:.choice >> nth=2', 'wait:600', 'click:.choice >> nth=0'];
+  window.NEXT = ['wait:900', 'hover:.halting:not(.decided) .choice >> nth=1', 'wait:600', 'hover:.halting:not(.decided) .choice >> nth=2', 'wait:600', 'click:.halting:not(.decided) .choice >> nth=0'];
   return new Promise(r => d.querySelectorAll('.choice').forEach(b => b.onclick = () => { d.querySelectorAll('.choice').forEach(x => x.classList.toggle('picked', x === b)); r(b.dataset.cat); }));
 }
 
@@ -93,7 +93,7 @@ async function run() {
   for (const it of S) {
     if (it.c) { await showCut(it.c); await sleep((it.c.impact ? 2300 : 1900) * pace); continue; }
     const d = await showCut(it.halt); const cat = await ask(d); window.NEXT = null; await sleep(420);
-    if (MODE === 'page') d.classList.add('decided');
+    d.classList.add('decided');
     const r = Y.result(it.b, cat); if (MODE === 'page') r.newPage = true;
     await showCut(r); await sleep(2400 * pace);
   }
