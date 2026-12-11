@@ -90,12 +90,13 @@ function power(B, a, d) {
 function strike(B, who, to, form, weight, react) {
   const a = B.fighters[who], d = B.fighters[to]; if (!a || !d) return [];
   const ev = [], w = weightOf(a, form, weight), sm = styleMul(form.sty, d.sty);
-  let dmg = power(B, a, d) * (form.pow / 0.5) * w[1] * sm * (a.hurt.오른팔 ? 0.82 : 1) * (a.qi < 0.15 ? 0.8 : 1) * (0.55 + B.R() * 0.9);
+  // 몸: 근력은 무겁게 친 수를, 강골은 맞는 몸을, 수읽기는 흘리기를 받친다(게임 세부 능력치, -1~1)
+  let dmg = power(B, a, d) * (form.pow / 0.5) * w[1] * sm * (a.hurt.오른팔 ? 0.82 : 1) * (a.qi < 0.15 ? 0.8 : 1) * (weight === '강공' ? 1 + 0.15 * (a.str || 0) : 1) * (1 - 0.12 * (d.tough || 0)) * (0.55 + B.R() * 0.9);
   const heavy = weight === '강공', light = weight === '속공';
   let out = 'hit', note = '';
   const guard = react || d.guard;
   if (guard === '막기') { const brk = heavy && (form.sty === '강' || B.R() < 0.45); dmg *= brk ? 0.75 : (d.sty === '강' ? 0.3 : 0.4); out = brk ? 'break' : 'block'; }
-  else if (guard === '흘리기') { const ok = B.R() < clamp(0.42 + 0.15 * d.agi + (d.sty === '유' ? 0.15 : 0) + (light ? -0.1 : heavy ? 0.12 : 0) - (form.sty === '변' ? 0.18 : 0), 0.1, 0.8); if (ok) { out = 'parry'; dmg = 0; } else { out = 'slip'; dmg *= 1.2; } }
+  else if (guard === '흘리기') { const ok = B.R() < clamp(0.42 + 0.15 * d.agi + 0.1 * (d.read || 0) + (d.sty === '유' ? 0.15 : 0) + (light ? -0.1 : heavy ? 0.12 : 0) - (form.sty === '변' ? 0.18 : 0), 0.1, 0.8); if (ok) { out = 'parry'; dmg = 0; } else { out = 'slip'; dmg *= 1.2; } }
   else if (guard === '비키기') { const ok = B.R() < clamp(0.48 + 0.12 * (d.spd - a.spd) / 3 + 0.12 * d.agi - (light ? 0.14 : 0) + (heavy ? 0.12 : 0) - (d.hurt.다리 ? 0.2 : 0), 0.08, 0.85); if (ok) { out = 'evade'; dmg = 0; } else out = 'hit'; }
   if (light && form.sty === '변' && out === 'block') { out = 'hit'; dmg *= 1.6; note = '허초'; }     // 환의 속공은 막기를 비켜 든다
   if (d.mob) {                                                                                         // 무리는 머릿수가 준다
@@ -254,7 +255,7 @@ function specFromGame(L, P, n, opts, p) {
   if (second && L.FM) { const f2 = (L.FM.unlocked ? L.FM.unlocked(second) : L.FM.forms(second.def)).slice(-1)[0]; if (f2 && !forms.some(f => f.n === f2.n)) forms.push({ n: f2.n, my: glyph[st(second.def)], sty: st(second.def), pow: 0.5, t: f2.t, fx: f2.fx }); }
   const sm = s => clamp((L.statMod ? L.statMod(P, s) : 0) / 25, -1, 1);
   const rk = (L.REALMS || [])[P.realm] || '';
-  const me = { n: P.name || '나', realm: P.realm, stage: P.stage, rk: `${rk}${['초입', '완숙', '극'][P.stage] ? ' ' + ['초입', '완숙', '극'][P.stage] : ''}`, sty: main ? st(main.def) : '강', forms, agi: (sm('순발') + sm('반응')) / 2, hp: clamp(1 - (P.hurt || 0) * 0.15, 0.4, 1) };
+  const me = { n: P.name || '나', realm: P.realm, stage: P.stage, rk: `${rk}${['초입', '완숙', '극'][P.stage] ? ' ' + ['초입', '완숙', '극'][P.stage] : ''}`, sty: main ? st(main.def) : '강', forms, agi: (sm('순발') + sm('반응')) / 2, str: sm('근력'), tough: sm('강골'), read: sm('수읽기'), hp: clamp(1 - (P.hurt || 0) * 0.15, 0.4, 1) };
   const ns = L.npcStyle ? L.npcStyle(P, n) : '강';
   const foe = { id: 'f1', n: n.name || '상대', realm: n.realm || 0, stage: n.stage || 0, rk: `${(L.REALMS || [])[n.shown != null ? n.shown : n.realm] || ''}`, sty: ns, agi: 0, sex: n.sex, role: n.role, face: n.face };
   const important = !!(opts.spar || (n.rels || []).some(r => ['원수', '맞수', '사형제', '스승'].includes(r)) || n.named || opts.duel);
