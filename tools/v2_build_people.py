@@ -159,7 +159,11 @@ for line in ap.split('\n'):
     m = re.match(r'### ([가-힣 ]+) \(([남여]) (1\d\d\d)~', line)
     if m:
         nm = lastname(m.group(1).strip().split()); b0 = int(m.group(3))
-        cur = next((p for p in people.values() if p['name'] == nm and p['born'] == b0), None); continue
+        cur = next((p for p in people.values() if p['name'] == nm and p['born'] == b0), None)
+        if cur is None:  # 생년을 고친 뒤에도 이름이 하나뿐이면 그 사람으로 본다
+            same = [p for p in people.values() if p['name'] == nm]
+            cur = same[0] if len(same) == 1 else None
+        continue
     if cur is not None and line.startswith('- 정체성:'): cur['look'] = line.split(':', 1)[1].strip()
     m2 = re.search(r'`(V2_[a-z_]+?)(_[a-z])?`', line)
     if cur is not None and m2 and 'art' not in cur: cur['art'] = m2.group(1)
@@ -176,7 +180,7 @@ for p in out: p['src'] = ','.join(p['src'])
 os.makedirs(os.path.join(ROOT, 'v2', 'data'), exist_ok=True)
 with open(os.path.join(ROOT, 'v2', 'data', 'people.js'), 'w', encoding='utf-8', newline='') as f:
     f.write('// 자동 생성: python3 tools/v2_build_people.py. 손으로 고치지 않는다. 문서(docs/v2-*.md)를 고치고 다시 만든다.\n')
-    f.write('// id 이름(같은 이름이 둘이면 이름_생년) · born · died · sex · ep 별호 · fid 세력 · seat 자리 · realm 1490 무렵 경지 번호 · end 기본 흐름의 끝\n')
+    f.write('// id 이름(같은 이름이 둘이면 이름_생년) · born · died · sex · ep 별호 · fid 세력 · seat 자리 · realm 생애에 이르는 가장 높은 경지 번호 · end 기본 흐름의 끝\n')
     f.write('(function (G) {\nG.V2_PEOPLE = [\n')
     for p in out: f.write('  ' + json.dumps(p, ensure_ascii=False) + ',\n')
     f.write('];\n})(typeof window !== "undefined" ? window : globalThis);\n')

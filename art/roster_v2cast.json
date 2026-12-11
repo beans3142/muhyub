@@ -1,0 +1,163 @@
+[
+ {
+  "id": "V2_wisocheong_s0",
+  "ko": "ver 2 주연 위소청 · 어린 시절",
+  "age": 11,
+  "sex": "male",
+  "src": "_workspace/cast_growth/wisocheong/1_child.png"
+ },
+ {
+  "id": "V2_wisocheong_s1",
+  "ko": "ver 2 주연 위소청 · 후기지수",
+  "age": 20,
+  "sex": "male",
+  "src": "_workspace/cast_growth/wisocheong/2_rising.png"
+ },
+ {
+  "id": "V2_wisocheong",
+  "ko": "ver 2 주연 위소청 · 전성기(일대제자)",
+  "age": 33,
+  "sex": "male",
+  "src": "_workspace/cast_growth/wisocheong/3_prime.png"
+ },
+ {
+  "id": "V2_wisocheong_s3",
+  "ko": "ver 2 주연 위소청 · 중년(장로·가주·교주)",
+  "age": 50,
+  "sex": "male",
+  "src": "_workspace/cast_growth/wisocheong/4_middle.png"
+ },
+ {
+  "id": "V2_wisocheong_s4",
+  "ko": "ver 2 주연 위소청 · 노년",
+  "age": 68,
+  "sex": "male",
+  "src": "_workspace/cast_growth/wisocheong/5_old.png"
+ },
+ {
+  "id": "V2_namgunghyeon_s0",
+  "ko": "ver 2 주연 남궁현 · 어린 시절",
+  "age": 11,
+  "sex": "male",
+  "src": "_workspace/cast_growth/namgunghyeon/1_child.png"
+ },
+ {
+  "id": "V2_namgunghyeon_s1",
+  "ko": "ver 2 주연 남궁현 · 후기지수",
+  "age": 20,
+  "sex": "male",
+  "src": "_workspace/cast_growth/namgunghyeon/2_rising.png"
+ },
+ {
+  "id": "V2_namgunghyeon",
+  "ko": "ver 2 주연 남궁현 · 전성기(일대제자)",
+  "age": 33,
+  "sex": "male",
+  "src": "_workspace/cast_growth/namgunghyeon/3_prime.png"
+ },
+ {
+  "id": "V2_namgunghyeon_s3",
+  "ko": "ver 2 주연 남궁현 · 중년(장로·가주·교주)",
+  "age": 50,
+  "sex": "male",
+  "src": "_workspace/cast_growth/namgunghyeon/4_middle.png"
+ },
+ {
+  "id": "V2_namgunghyeon_s4",
+  "ko": "ver 2 주연 남궁현 · 노년",
+  "age": 68,
+  "sex": "male",
+  "src": "_workspace/cast_growth/namgunghyeon/5_old.png"
+ },
+ {
+  "id": "V2_hyeokcheongi_s0",
+  "ko": "ver 2 주연 혁천기 · 어린 시절",
+  "age": 11,
+  "sex": "male",
+  "src": "_workspace/cast_growth/hyeokcheongi/1_child.png"
+ },
+ {
+  "id": "V2_hyeokcheongi_s1",
+  "ko": "ver 2 주연 혁천기 · 후기지수",
+  "age": 20,
+  "sex": "male",
+  "src": "_workspace/cast_growth/hyeokcheongi/2_rising.png"
+ },
+ {
+  "id": "V2_hyeokcheongi",
+  "ko": "ver 2 주연 혁천기 · 전성기(일대제자)",
+  "age": 33,
+  "sex": "male",
+  "src": "_workspace/cast_growth/hyeokcheongi/3_prime.png"
+ },
+ {
+  "id": "V2_hyeokcheongi_s3",
+  "ko": "ver 2 주연 혁천기 · 중년(장로·가주·교주)",
+  "age": 50,
+  "sex": "male",
+  "src": "_workspace/cast_growth/hyeokcheongi/4_middle.png"
+ },
+ {
+  "id": "V2_hyeokcheongi_s4",
+  "ko": "ver 2 주연 혁천기 · 노년",
+  "age": 68,
+  "sex": "male",
+  "src": "_workspace/cast_growth/hyeokcheongi/5_old.png"
+ },
+ {
+  "id": "V2_galmunyeong_s0",
+  "ko": "ver 2 주연 갈문영 · 어린 시절",
+  "age": 11,
+  "sex": "female",
+  "src": "_workspace/cast_growth/galmunyeong/1_child.png"
+ },
+ {
+  "id": "V2_galmunyeong_s1",
+  "ko": "ver 2 주연 갈문영 · 후기지수",
+  "age": 20,
+  "sex": "female",
+  "src": "_workspace/cast_growth/galmunyeong/2_rising.png"
+ },
+ {
+  "id": "V2_galmunyeong",
+  "ko": "ver 2 주연 갈문영 · 전성기(일대제자)",
+  "age": 33,
+  "sex": "female",
+  "src": "_workspace/cast_growth/galmunyeong/3_prime.png"
+ },
+ {
+  "id": "V2_galmunyeong_s3",
+  "ko": "ver 2 주연 갈문영 · 중년(장로·가주·교주)",
+  "age": 50,
+  "sex": "female",
+  "src": "_workspace/cast_growth/galmunyeong/4_middle.png"
+ },
+ {
+  "id": "V2_galmunyeong_s4",
+  "ko": "ver 2 주연 갈문영 · 노년",
+  "age": 68,
+  "sex": "female",
+  "src": "_workspace/cast_growth/galmunyeong/5_old.png"
+ },
+ {
+  "id": "V2_jinmuryang",
+  "ko": "ver 2 삼신 진무량(검신) · 노년(현경이라 더 늙지 않는다)",
+  "age": 70,
+  "sex": "male",
+  "src": "_workspace/cast_growth/samsin/V2_jinmuryang.png"
+ },
+ {
+  "id": "V2_dokgomu",
+  "ko": "ver 2 삼신 독고무(도신) · 노년(현경이라 더 늙지 않는다)",
+  "age": 66,
+  "sex": "male",
+  "src": "_workspace/cast_growth/samsin/V2_dokgomu.png"
+ },
+ {
+  "id": "V2_hyeokmujin",
+  "ko": "ver 2 삼신 혁무진(마신) · 노년(현경이라 더 늙지 않는다)",
+  "age": 62,
+  "sex": "male",
+  "src": "_workspace/cast_growth/samsin/V2_hyeokmujin.png"
+ }
+]

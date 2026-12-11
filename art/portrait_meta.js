@@ -6011,6 +6011,121 @@ window.PORTRAIT_META = {
   "age": 22,
   "sex": "m"
  },
+ "V2_wisocheong_s0": {
+  "age": 11,
+  "sex": "m",
+  "line": "V2_wisocheong"
+ },
+ "V2_wisocheong_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_wisocheong"
+ },
+ "V2_wisocheong": {
+  "age": 33,
+  "sex": "m",
+  "line": "V2_wisocheong"
+ },
+ "V2_wisocheong_s3": {
+  "age": 50,
+  "sex": "m",
+  "line": "V2_wisocheong"
+ },
+ "V2_wisocheong_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_wisocheong"
+ },
+ "V2_namgunghyeon_s0": {
+  "age": 11,
+  "sex": "m",
+  "line": "V2_namgunghyeon"
+ },
+ "V2_namgunghyeon_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_namgunghyeon"
+ },
+ "V2_namgunghyeon": {
+  "age": 33,
+  "sex": "m",
+  "line": "V2_namgunghyeon"
+ },
+ "V2_namgunghyeon_s3": {
+  "age": 50,
+  "sex": "m",
+  "line": "V2_namgunghyeon"
+ },
+ "V2_namgunghyeon_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_namgunghyeon"
+ },
+ "V2_hyeokcheongi_s0": {
+  "age": 11,
+  "sex": "m",
+  "line": "V2_hyeokcheongi"
+ },
+ "V2_hyeokcheongi_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_hyeokcheongi"
+ },
+ "V2_hyeokcheongi": {
+  "age": 33,
+  "sex": "m",
+  "line": "V2_hyeokcheongi"
+ },
+ "V2_hyeokcheongi_s3": {
+  "age": 50,
+  "sex": "m",
+  "line": "V2_hyeokcheongi"
+ },
+ "V2_hyeokcheongi_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_hyeokcheongi"
+ },
+ "V2_galmunyeong_s0": {
+  "age": 11,
+  "sex": "f",
+  "line": "V2_galmunyeong"
+ },
+ "V2_galmunyeong_s1": {
+  "age": 20,
+  "sex": "f",
+  "line": "V2_galmunyeong"
+ },
+ "V2_galmunyeong": {
+  "age": 33,
+  "sex": "f",
+  "line": "V2_galmunyeong"
+ },
+ "V2_galmunyeong_s3": {
+  "age": 50,
+  "sex": "f",
+  "line": "V2_galmunyeong"
+ },
+ "V2_galmunyeong_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "V2_galmunyeong"
+ },
+ "V2_jinmuryang": {
+  "age": 70,
+  "sex": "m",
+  "line": "V2_jinmuryang"
+ },
+ "V2_dokgomu": {
+  "age": 66,
+  "sex": "m",
+  "line": "V2_dokgomu"
+ },
+ "V2_hyeokmujin": {
+  "age": 62,
+  "sex": "m",
+  "line": "V2_hyeokmujin"
+ },
  "A04_4": {
   "age": 6,
   "sex": "f",

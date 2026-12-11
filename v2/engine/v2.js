@@ -122,7 +122,9 @@ function deadNamesake(P, l) {
 // ver 1의 '강호 소문' 가운데 1490년 세계의 정해진 사실(화경에 오른 사람, 자리, 세가의 후계)과 부딪치는 것은 버린다.
 // 화경과 자리는 v2/data/people.js가 정하고, 그 소식은 연대기 사건으로 따로 들린다
 const OFF_CANON = /^강호 소문: .*(화경에 올랐다는 소문|총채주가 바뀌었다|소가주가 마교 여인과|가주가 후계를 정하지 못한 채|장문인이 폐관에 들었다|은퇴를 선언했다)/;
-const offCanon = t => OFF_CANON.test(String(t).replace(/<[^>]+>/g, ''));
+// 사문의 스승·사형제가 하루아침에 표두·장궤·객잔 주인이 되었다는 소식(ver 1 인물 삶)은 사문 안의 사람에게 맞지 않는다(2026-12-10 QA: 소림 승려 스승이 표두가 되었다)
+const OFF_TIE = /^소식: (스승|사부|사숙|사백|사형|사저|사제|사매) \S+ ?(대사)? ?[이가]? ?.*(표두|장궤|객잔|상단|전장|뱃사공|포쾌|관원|산적)[^.]*되었다/;
+const offCanon = t => { const x = String(t).replace(/<[^>]+>/g, ''); return OFF_CANON.test(x) || OFF_TIE.test(x); };
 // 글 줄이기(2026-12-10 사용자: 쓸데없이 긴 글). ver 1 파일은 그대로 두고 ver 2가 보여 주는 글만 다듬는다.
 // 1) 고른 뒤 기록에 붙는 【제목】 본문 줄이 바로 뒤에 같은 본문으로 또 나오면 앞의 것을 지운다
 const plainS = t => String(t || '').replace(/<[^>]+>/g, '').trim();
@@ -155,7 +157,10 @@ function scrubLog(P) {
       l.t = scrubText(l.t);
       if (P.v2) deadNamesake(P, l);
       if (P.v2 && (!varyLine(P, l) || offCanon(l.t) || dupQ(ls, k))) { ls.splice(k, 1); k--; continue; }
+      // 한 생에 같은 문장이 두 번 찍히지 않는다(2026-12-10 사용자: 무의미한 반복이 없어야 한다). 선택 표시와 짧은 줄은 그대로 둔다
+      if (P.v2 && l.t.length >= 25 && !/^(▸|고를 수 있던 길|\d+년|【)/.test(l.t)) { const sl = P.v2.seenLine = P.v2.seenLine || {}; const key = l.t.replace(/<[^>]+>/g, '').slice(0, 90); if (sl[key]) { ls.splice(k, 1); k--; continue; } sl[key] = 1; }
       if (P.v2) l.t = trimScene(l.t);
+      if (P.v2 && /^고를 수 있던 길:/.test(l.t) && /수소문한다/.test(l.t) && P.member && !HAULERS.includes(P.member.fid)) { const rest = l.t.replace(/^고를 수 있던 길:\s*/, '').split(' · ').filter(w => !/수소문한다/.test(w)); if (!rest.length) { ls.splice(k, 1); k--; continue; } l.t = '고를 수 있던 길: ' + rest.join(' · '); }
     }
     c._v2s = k;
   }
@@ -503,6 +508,11 @@ function v2PlayerYear(P, put, closed) {
   const w = P.world, X = w && w.v2; if (!X) return;
   const i = I();
   if (!P.v2.setup) startSetup(P);
+  // ver 1은 한 해의 계획을 다시 세울 때(길을 떠나거나 계획을 바꿀 때) 이 함수를 또 부른다. 한 해의 일은 한 번만 하고, 달에 놓는 일만 다시 한다
+  if (P.v2.planY === P.year) { placeDue(P, put, closed); return; }
+  P.v2.planY = P.year;
+  leadsOfHouse(P);
+  P.v2.queue = P.v2.queue.filter(q => !(q.k === 'yongbong' && q.y < P.year)); // 그해에 못 나간 대회는 다음 해로 넘어가지 않는다(지난 대회와 올해 대회가 같은 해에 두 번 열렸다)
   // 내 인연 가운데 ver 2 사람의 생사를 세계와 맞춘다. 세계는 살아 있다는데 내 쪽에서 죽었으면 내가 죽인 것이다
   for (const b of P.bonds || []) {
     if (!b.v2id) continue; const q = X.people[b.v2id]; if (!q) continue;
@@ -539,10 +549,40 @@ function v2PlayerYear(P, put, closed) {
   if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
   if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) i.say(P, '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.', 'world', 8); }
-  else if (yongbongYear(P.year) && yongbongOk(P)) P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 });
+  else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
+  // 전선 가까운 땅의 양민(2026-12-10 사용자: 양민도 전선에서 멀지 않으면 살기 힘들다). 무림의 칼이 아니어도 전쟁은 마을로 온다
+  const cz = P.v2.civilY !== P.year ? civilHit(P, X) : 0; if (cz) { P.v2.civilY = P.year; const z = cz; P.v2.queue.push({ k: 'civil', y: P.year, mo: [4, 7, 10][Math.floor(P.R() * 3)], z }); if (z === 2 && P.R() < 0.5) P.v2.queue.push({ k: 'civil', y: P.year, mo: 11, z }); }
   // 올해 남은 일을 달에 놓는다(이미 갈림길이 있었던 달은 피해 다음 달로 미룬다)
+  placeDue(P, put, closed);
+}
+function placeDue(P, put, closed) {
   const due = P.v2.queue.filter(q => q.y <= P.year);
   if (due.length && !closed) { const first = Math.min(...due.map(q => q.mo)); for (let m = first; m <= 12; m++) put(m, 'd:v2'); }
+}
+// 주연 곁의 삶(2026-12-10 사용자): 같은 문에서 자라는 주연(인물 문서 lives·cast에 오른 사람)은 사형제·동료로 엮인다.
+// 엮인 뒤의 일(시기, 우정, 겨룸)은 ver 1의 인연 사건이 굴린다. 전선에 나가면 그 전선을 이끄는 주연을 본다
+const LEADS = PEOPLE.filter(p => /lives|cast/.test(p.src || ''));
+const leadAlive = (P, p) => { const q = P.world && P.world.v2 && P.world.v2.people[p.id]; return p.born <= P.year && !(q && q.diedY != null && q.diedY <= P.year); };
+function leadsOfHouse(P) {
+  const m = P.member; if (!m || !P.v2) return;
+  const done = P.v2.leadMet = P.v2.leadMet || {}; if (done[m.fid]) return; done[m.fid] = P.year;
+  const i = I(), f = i.facDef(m.fid), my = P.start.y;
+  for (const p of LEADS.filter(p => p.fid === m.fid && Math.abs(p.born - my) <= 12 && leadAlive(P, p)).slice(0, 3)) {
+    const older = p.born < my, w = p.sex === 'f';
+    const rel = f && f.lad === 'sect' ? (older ? (w ? '사저' : '사형') : (w ? '사매' : '사제')) : '동료';
+    const n = meetV2(P, p, rel); if (!n) continue; n.bond = Math.max(n.bond || 0, 30); n.v2lead = true;
+    P.flags.guDone = true; // 고독(모자고) 사슬은 가까운 이를 배신자로 만든다. 일생이 정해진 주연이 그 대상이 되지 않게 이 생에서는 열지 않는다
+    i.say(P, `${f ? f.n : '같은 곳'}에는 ${older ? '먼저 들어온' : '뒤따라 들어온'} ${p.name}이 있었다. 같은 밥을 먹고 같은 연무장에 서는 ${rel}이다.`, 'bond');
+  }
+}
+function frontLead(P, e) {
+  if (!P.v2 || !P.alive || P.R() >= 0.6) return;
+  const side = mySide(P), seen = P.v2.frontSeen = P.v2.frontSeen || {};
+  const cand = LEADS.filter(p => !seen[p.id] && leadAlive(P, p) && P.year - p.born >= 30 && sideOfFac(I().facDef(p.fid) || null) === side);
+  if (!cand.length) return;
+  const p = cand[Math.floor(P.R() * cand.length)]; seen[p.id] = P.year;
+  meetV2(P, p, '아는 사람');
+  I().say(P, `그 싸움터에서 ${p.ep ? '「' + p.ep + '」 ' : ''}${p.name}을 가까이서 보았다. 그 사람이 앞에 서자 흩어지던 전열이 다시 섰다.`, 'big');
 }
 function startSetup(P) {
   P.v2.setup = true;
@@ -579,7 +619,93 @@ function* v2Slot(P, mo) {
   else if (q.k === 'invite') yield* inviteScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'il_entry') yield* ilEntry(P, mo);
   else if (q.k === 'yongbong') yield* yongbong(P, mo);
+  else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
   P.v2.scenes++;
+}
+// 전란의 땅: 어느 사건이 일어났느냐에 따라 싸움이 번진 지역. 2는 싸움터 한가운데, 1은 그 언저리다
+function warZones(X) {
+  const f = X.firedSet, z = {};
+  if (!warOn(X)) return z;
+  const set = (rs, v) => { for (const r of rs) z[r] = Math.max(z[r] || 0, v); };
+  if (f.war1 != null || f.war1_alt != null) { set(['감숙'], 2); set(['섬서'], 1); }
+  if (f.tongguan_fall != null) { set(['섬서'], 2); set(['하남', '산서'], 1); }
+  if (f.sado_war != null) { set(['호북'], 2); set(['호남', '강남', '안휘'], 1); }
+  return z;
+}
+// 양민이 전란을 맞는가: 무소속이거나 짐을 나르는 쪽(표국·상단)이고, 싸움터에 나가 있지 않다
+function civilHit(P, X) {
+  if (!P.alive || P.age < 3 || (P.chain && P.chain.id === 'war') || P.jail || P.captivity) return 0;
+  if (P.member && !HAULERS.includes(P.member.fid)) return 0;
+  const pl = G.PLACES2[P.place], lv = pl ? (warZones(X)[pl.r] || 0) : 0;
+  if (!lv) return 0;
+  return P.R() < (lv === 2 ? 0.9 : 0.6) ? lv : 0;
+}
+const SAFE_HOME = ['suzhou', 'chengdu', 'beijing', 'hefei', 'luoyang', 'wuchang'];
+function civilFlee(P, mo) {
+  const i = I(), X = P.world && P.world.v2, zs = X ? warZones(X) : {};
+  const to = SAFE_HOME.filter(id => G.PLACES2[id] && !zs[G.PLACES2[id].r] && id !== P.place);
+  if (!to.length) { i.say(P, '떠날 곳이 없었다. 어디로 가도 같은 소문이 먼저 와 있었다.', 'muted', mo); return; }
+  const id = to[Math.floor(P.R() * to.length)], pl = G.PLACES2[id];
+  i.say(P, `보따리 하나를 지고 피난민 행렬에 섞였다. 한 달을 걸어 ${pl.r} ${pl.n}에 닿았다. 길에서 노인 둘이 쓰러졌고 다시 일어나지 못했다.`, '', mo);
+  i.moveTo(P, id); if (typeof P.home === 'string') P.home = id; P.v2.fled = (P.v2.fled || 0) + 1;
+  P.wealth = (P.wealth || 0) * 0.6;
+}
+const lose = (P, k) => { P.wealth = (P.wealth || 0) * k; };
+function* civilScene(P, mo, z) {
+  const i = I(); if (!P.alive) return;
+  const pl = G.PLACES2[P.place] || {}, here = `${pl.r || ''} ${pl.n || ''}`.trim();
+  const X = P.world && P.world.v2, zs = X ? warZones(X) : {}; if (!zs[pl.r]) return; // 그사이 휴전이 되었거나 떠났다
+  P.v2.civil = (P.v2.civil || 0) + 1;
+  if (P.age < 12) {
+    const kid = [
+      `밤중에 어머니가 나를 깨워 쌀독 뒤에 밀어 넣었다. 문짝 부서지는 소리, 낯선 사내들의 웃음소리가 났다. 날이 밝자 부엌이 텅 비어 있었다.`,
+      `마을에 군량을 걷으러 온 군졸들이 아버지를 마당에 꿇렸다. 나는 울지도 못하고 처마 밑에 서 있었다. 그해 겨울은 죽으로 났다.`,
+      `피난민이 마을을 지나갔다. 그 가운데 내 또래 아이가 맨발로 걷고 있었다. 어머니는 우리 짚신을 한 켤레 벗어 주었다.`,
+      `싸움터에서 넘어온 역병이 돌았다. 열흘 동안 앓았다. 옆집 아이는 일어나지 못했다.`,
+    ];
+    const t = kid[Math.floor(P.R() * kid.length)];
+    i.say(P, t, '', mo);
+    if (/역병/.test(t)) i.hurtMe(P, 1, { kind: '병', why: '전란 끝의 역병' }); else if (/죽으로/.test(t)) lose(P, 0.7);
+    if (z === 2 && P.R() < 0.35) { i.say(P, '봄이 오기 전에 식구들은 짐을 쌌다. 여기서는 더 살 수 없다고 했다.', 'muted', mo); civilFlee(P, mo); }
+    return;
+  }
+  const kinds = ['loot', 'famine', 'refugee'].concat(P.age >= 15 ? ['press', 'press'] : []);
+  const kind = kinds[Math.floor(P.R() * kinds.length)];
+  const lab = o => o.map(x => x[0]);
+  if (kind === 'loot') {
+    const foe = zs[pl.r] === 2 ? '싸움터에서 흩어진 패잔병' : '전란을 틈탄 도적 떼';
+    const n = i.makeNpc(P, `${foe}의 우두머리`, [0, 1]);
+    const opts = [['식구들과 숨는다', '들키면 다친다'], ['가진 것을 내준다', '재산 절반을 잃는다'], ['맞선다', '칼을 든 자들이다'], ['이참에 마을을 떠난다', '피난길도 험하다']];
+    const ch = P.auto ? (P.realm >= 2 && (P.hurt || 0) < 2 ? 2 : P.R() < 0.5 ? 0 : 1) : yield { ask: '마을에 든 칼', text: `${here}에 ${foe}가 들이닥쳤다. 집집마다 문을 부수며 곡식과 계집과 장정을 찾는다.`, month: mo, who: n, options: opts };
+    i.say(P, `${foe}가 마을에 들이닥쳤다.`, 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
+    if (ch === 0) { if (P.R() < 0.6) { i.say(P, '헛간 짚더미 밑에서 숨을 죽였다. 놈들은 쌀독만 지고 갔다.', '', mo); lose(P, 0.8); } else { i.say(P, '들켰다. 끌려 나와 몽둥이로 맞았다. 집은 불탔다.', 'ng', mo); i.hurtMe(P, 1, { kind: '외상', why: '패잔병의 몽둥이' }); lose(P, 0.4); } }
+    else if (ch === 1) { i.say(P, '모아 둔 것을 다 꺼내 놓았다. 놈들은 그것을 들고 다음 집으로 갔다. 목숨은 남았다.', '', mo); lose(P, 0.5); }
+    else if (ch === 2) { const r = yield* i.fight(P, n, { lethal: true }); if (!P.alive) return; if (r && r.win) { i.say(P, '우두머리가 쓰러지자 나머지는 달아났다. 이튿날 마을 사람들이 내 집 앞에 쌀 한 됫박씩을 놓고 갔다.', 'ok', mo); i.addFame(P, 60); } else { i.say(P, '칼을 맞고 쓰러졌다. 깨어나 보니 집은 잿더미였다.', 'ng', mo); lose(P, 0.3); } }
+    else civilFlee(P, mo);
+  } else if (kind === 'press') {
+    const who = P.year < 1527 ? '무림맹과 관아' : '전선의 군막';
+    const opts = [['끌려가 짐을 진다', '한 철 동안 전선 뒤에서 일한다'], ['곡식을 바치고 빠진다', '재산을 잃는다'], ['산으로 숨는다', '들키면 매를 맞는다'], ['아예 이 땅을 떠난다', '']];
+    const ch = P.auto ? (P.R() < 0.45 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '징발', text: `${who}에서 사람이 나와 장정과 소와 곡식을 걷는다. 마을 어귀에 이름이 적힌 방이 붙었다. 내 이름도 있다.`, month: mo, options: opts };
+    i.say(P, `${who}의 징발이 마을에 닿았다.`, 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
+    if (ch === 0) { const t = ['석 달 동안 군량 수레를 끌었다. 돌아오는 길에 같이 간 장정 다섯 가운데 둘이 없었다.', '성벽을 고치는 일에 끌려갔다. 화살이 머리 위로 날았다. 돌을 나르다 손가락 하나가 으스러졌다.', '부상자를 들것에 실어 나르는 일을 했다. 무림인들도 피를 흘리면 우리와 똑같이 울었다.'][Math.floor(P.R() * 3)]; i.say(P, t, '', mo); if (/으스러/.test(t) || P.R() < 0.2) i.hurtMe(P, 1, { kind: '외상', why: '징발된 일터' }); i.addFame(P, 10); i.grow(P, '체력', 0.02); }
+    else if (ch === 1) { i.say(P, '쌀 다섯 섬을 바치고 이름을 지웠다. 그해 우리 집 곳간은 바닥이 보였다.', '', mo); lose(P, 0.55); }
+    else if (ch === 2) { if (P.R() < 0.55) i.say(P, '산 동굴에서 보름을 버텼다. 징발대는 다른 집 장정을 끌고 갔다.', '', mo); else { i.say(P, '사흘 만에 붙잡혔다. 매를 맞고 끌려가 석 달을 일했다.', 'ng', mo); i.hurtMe(P, 1, { kind: '외상', why: '징발대의 매' }); } }
+    else civilFlee(P, mo);
+  } else if (kind === 'famine') {
+    const opts = [['아껴 먹으며 버틴다', '병들 수 있다'], ['가진 것을 이웃과 나눈다', '재산을 잃지만 인심을 얻는다'], ['싸움이 없는 땅으로 떠난다', '']];
+    const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '전란의 흉년', text: `싸움이 지나간 들에는 거둘 것이 없었다. ${here}의 쌀값이 열 배로 뛰었다. 길가에 쓰러진 사람을 아무도 일으키지 않는다.`, month: mo, options: opts };
+    i.say(P, '전란 끝에 흉년이 들었다.', 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
+    if (ch === 0) { if (P.R() < 0.6) i.say(P, '나무껍질을 벗겨 죽을 쑤었다. 겨울을 넘겼다. 거울 속 얼굴이 낯설었다.', '', mo); else { i.say(P, '굶주림 끝에 병이 들었다. 한 달을 누워 있었다.', 'ng', mo); i.hurtMe(P, 1, { kind: '병', why: '전란의 굶주림' }); } lose(P, 0.8); }
+    else if (ch === 1) { i.say(P, '곳간을 열어 이웃과 나눴다. 우리 몫은 금방 바닥났지만, 그해 우리 골목에서는 굶어 죽은 사람이 없었다.', 'ok', mo); lose(P, 0.5); i.addFame(P, 40); }
+    else civilFlee(P, mo);
+  } else {
+    const opts = [['집에 들여 재워 준다', '먹을 것이 줄어든다'], ['길과 우물만 일러 준다', ''], ['그들 틈에 섞여 함께 떠난다', '']];
+    const ch = P.auto ? (P.R() < 0.4 ? 0 : 1) : yield { ask: '피난민 행렬', text: `서쪽에서 피난민이 줄지어 왔다. 다들 싸움터 쪽 마을에서 왔다고 했다. 어떤 이는 마교가, 어떤 이는 정파가 마을을 불태웠다고 했다.`, month: mo, options: opts };
+    i.say(P, '피난민 행렬이 마을을 지나갔다.', 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
+    if (ch === 0) { i.say(P, '한 집안 다섯 식구가 열흘을 묵었다. 떠나며 노인이 낡은 책 한 권을 두고 갔다. 글을 몰라 쓸 데가 없다고 했다.', 'ok', mo); lose(P, 0.85); i.grow(P, '학식', 0.02); P.align = (P.align || 0) + 2; }
+    else if (ch === 1) i.say(P, '우물 자리를 일러 주었다. 그들이 지나간 뒤 길가에 무덤 셋이 새로 생겼다.', '', mo);
+    else civilFlee(P, mo);
+  }
 }
 const HAULING = ['war1', 'sado_war'];
 const HAUL = {
@@ -622,7 +748,7 @@ function* orderScene(P, e, mo) {
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1 && (P.hurt || 0) < 2) {
     const foe = e.foe || (e.war ? (i.facDef(e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[0]) || {}).n : null);
-    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
+    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   } else i.say(P, '아직 칼을 제대로 쥘 줄 몰라 본산을 지키는 자리에 남았다.', 'muted', mo);
 }
@@ -668,7 +794,7 @@ function* inviteScene(P, e, mo) {
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && (P.hurt || 0) < 2) {
     const foe = e.war ? (i.facDef(side === '마' ? (e.war[0] === 'demon' ? e.war[1] : e.war[0]) : (e.war[0] === 'demon' || e.war[0] === 'sado' ? e.war[0] : e.war[1])) || {}).n : null;
-    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
+    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   }
 }
@@ -743,14 +869,15 @@ V2.meetV2 = meetV2;
 function yongbongField(P, y) {
   const X = P.world.v2, out = [];
   for (const q of PEERS) { if (q.side !== '정' && !q.ronin) continue; const age = y - q.born; if (age < 15 || age > 30 || X.people[q.id].diedY != null) continue; out.push({ name: q.name, peer: q, pow: peerPow(q, y, X.seed) }); }
-  for (const p of PEOPLE) { const age = y - p.born; if (age < 15 || age > 30 || (FDEF[p.fid] || {}).t !== '정' || X.people[p.id].diedY != null) continue; if (out.some(o => o.name === p.name)) continue; out.push({ name: p.name, v2: p, pow: realmAt(p, y) * 10 + (p.hwa ? 15 : 0) + hfrac(X.seed, y, strHash(p.id)) * 12 }); }
+  for (const p of PEOPLE) { const age = y - p.born; if (age < 15 || age > 30 || (FDEF[p.fid] || {}).t !== '정' || X.people[p.id].diedY != null) continue; if (out.some(o => o.name === p.name)) continue; out.push({ name: p.name, v2: p, pow: realmAt(p, y) * 14 + (p.hwa ? 8 : 2) + hfrac(X.seed, y, strHash(p.id)) * 8 }); }
   // 무명: 시드로 짓는다(예선을 뚫고 오른 사람들)
   const NS = G.NAME_STYLE, n0 = 40 - Math.min(30, out.length);
   for (let k = 0; k < n0; k++) { const R = () => hfrac(X.seed, y * 131 + k, 991); const pk = a => a[Math.floor(R() * a.length)]; out.push({ name: pk(G.SURNAME_COMMON) + pk(NS.martial.m[1]) + pk(NS.martial.m[2]), pow: 18 + R() * 30, nameless: true }); }
   return out;
 }
-function peerPow(q, y, seed) { const age = y - q.born; return (q.talent || 60) * 0.5 + Math.min(age, 28) * 1.1 + hfrac(seed, y, strHash(q.id)) * 14; }
-function myPow(P) { return P.realm * 10 + (P.real || 0) / 120 + (I().mainArt && I().mainArt(P) ? 4 : 0) + (P.apt.근골 + P.apt.오성) / 12; }
+function peerPow(q, y, seed) { const age = y - q.born; return (q.talent || 60) * 0.6 + Math.min(age, 28) * 1.1 + hfrac(seed, y, strHash(q.id)) * 8; } // myPow와 같은 눈금: 재능 77의 스물넷이 절정(≈76), 재능 90의 스물여덟이 초절정 초입(≈89). 후기지수 최강은 초절정 초입이다(2026-12-10 사용자)
+// 경지가 힘의 대부분이다. 사문이 눈여겨본 제자(갑반, 직전제자, 진전)는 가산을 받는다(2026-12-10 QA: 절정에 올라도 8강에 든 생이 없었다)
+function myPow(P) { const m = P.member, hope = m && (m.noticed || m.cls === '갑' || (m.rank || 0) >= 2) ? 7 : 0; return P.realm * 14 + (P.real || 0) / 120 + (I().mainArt && I().mainArt(P) ? 4 : 0) + (P.apt.근골 + P.apt.오성) / 12 + hope; }
 function* yongbong(P, mo) {
   const i = I(), X = P.world.v2, y = P.year;
   if (!yongbongOk(P)) return;
@@ -851,11 +978,23 @@ function quietAnswer(P, v) {
   const k = String(v.ask), opts = v.options || [];
   const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ? (o.t || o.n || '') : o);
   if (/^이번 달 할 일/.test(k) && (!ASK_MONTHS.has(P.month) || opts.length <= 2)) { const r = opts.findIndex(o => /하던 대로|일과/.test(label(o))); return r >= 0 ? r : opts.length - 1; } // 고른 줄에 '99'가 찍히지 않게 '하던 대로'를 고른다. 할 만한 일이 하나뿐인 달(그 일 / 일과)은 묻지 않고 일과대로 둔다
+  // 영약을 못 받은 해에 맞수가 호법을 청하는 갈림길은 처음 한 번만 묻는다. 그 뒤로는 앞서 고른 대로 한다(같은 물음의 되풀이)
+  // 같은 물음이 같은 선택지로 세 번째 오면 묻지 않고 앞서 고른 대로 한다(2026-12-10 사용자: 무의미한 선택지의 반복이 없어야 한다)
+  if (!/^(이번 달 할 일|앞으로 몇 해|올해 찾아갈 사람|싸움|결단)/.test(k) && !v.notice && !v.input && opts.length >= 2) {
+    const key = k + '|' + opts.map(label).join('|'), m = P.v2.sameAsk = P.v2.sameAsk || {};
+    const e = m[key] = m[key] || { n: 0, pick: null }; e.n++;
+    if (e.n > 2 && e.pick != null && e.pick < opts.length) { P.v2.lastAskKey = null; return e.pick; }
+    P.v2.lastAskKey = key;
+  } else P.v2.lastAskKey = null;
+  if (k === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) { P.v2.exMe = (P.v2.exMe || 0) + 1; if (P.v2.exMe > 1) { const r = opts.findIndex(o => /호법을 부탁한다/.test(label(o))); if (r >= 0) return r; const q = opts.findIndex(o => label(o) === P.v2.exMeT); if (q >= 0) return q; return opts.length - 1; } } // 받은 해도 두 번째부터는 가장 가까운 이에게 맡긴다
+  if (k === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) { P.v2.exAsk = (P.v2.exAsk || 0) + 1; if (P.v2.exAsk > 1 && P.v2.exPick != null) return P.v2.exPick; }
   if (k === '소문') {
     const skip = opts.findIndex(o => /흘려듣|지나친|그만둔/.test(label(o)));
     if (skip < 0) return null;
-    if (P.v2.rumorY != null && P.year - P.v2.rumorY < 2) return skip;
-    P.v2.rumorY = P.year;
+    const why = rumorWhy(P, v.text);
+    if (!why) { P.v2.rumorQuiet = v.text; return skip; } // 쫓을 까닭이 없거나 몸이 매였으면 소식으로만 듣는다
+    if (P.v2.rumorY != null && P.year - P.v2.rumorY < 2) { P.v2.rumorQuiet = v.text; return skip; }
+    P.v2.rumorY = P.year; v.text = v.text + ' ' + why;
   }
   // 열 살에 집 앞 사문에 드는 출신은 그 전에 다른 문파의 산문 시험을 보러 떠나지 않는다(화산 아이가 무당 산문 앞에 서는 일)
   if (/^산문(이 열린다|의 제자 시험)$/.test(k) && !P.member && (W.STARTS[P.v2.start] || {}).sect && P.age < 11) { const r = opts.findIndex(o => /집에 남는다|나서지 않는다/.test(label(o))); if (r >= 0) return r; }
@@ -886,6 +1025,12 @@ if (LIFE.AF && LIFE.AF.save) {
   };
 }
 const LEAVE = /사문을 나와 내 길을|칼을 내려놓고 생업으로|를 나와 다른 생업|을 나와 다른 생업|를 나와 과거|을 나와 과거/;
+// ver 1의 용봉지회(네 해마다)와 천하제일 비무(열 해마다)는 ver 2의 용봉지회(세 해마다)·1538년 대회와 겹친다. ver 2에서는 열지 않는다
+if (LIFE.F && LIFE.F.ok) { const oOk = LIFE.F.ok; LIFE.F.ok = function (P, key) {
+  if (P && P.v2 && (key === '용봉' || key === '천하')) return false;
+  // 고을 무림대회는 한 생에 두 번까지, 전란 중이나 용봉지회가 열리는 해에는 열리지 않는다(2026-12-10 QA: 한 생에 다섯 번 넘게 나왔다)
+  if (P && P.v2 && key === '지역대회') { const X = P.world && P.world.v2; if ((P.v2.regionAsk || 0) >= 2 || (X && warOn(X)) || yongbongYear(P.year)) return false; P.v2.regionAsk = (P.v2.regionAsk || 0) + 1; }
+  return oOk.apply(this, arguments); }; }
 const oAuto = LIFE.autoPick;
 LIFE.autoPick = function (P, opts, R) {
   if (P && P.v2 && Array.isArray(opts)) {
@@ -901,12 +1046,18 @@ LIFE.autoPick = function (P, opts, R) {
 };
 // 갈림길이 있었던 달을 적는다(큰 사건 장면을 다른 갈림길과 같은 달에 두지 않으려고)
 const oRun = LIFE.run;
+const V2_LAST = 1639;
 LIFE.run = function* (P) {
   const g = oRun(P); let r = g.next();
   while (!r.done) {
     const v = r.value;
+    // 생의 끝: 죽거나 1639년이 저물면 끝난다(docs/v2-phase1.md). 그 뒤의 세계는 v2가 굴리지 않는다
+    if (P.v2 && v && v.tick === 'year' && P.alive && P.year >= V2_LAST + 1) {
+      P.alive = false; P.causeKind = 'era'; P.cause = `${V2_LAST}년이 저물었다. 이 시대의 이야기는 여기서 닫힌다`;
+      I().say(P, `${V2_LAST}년이 저물었다. 삼신과 오존십왕의 시대를 지나 여기까지 살았다.`, 'big');
+    }
     const auto = P.v2 && v && v.ask ? quietAnswer(P, v) : null;
-    if (auto != null) { scrubLog(P); r = g.next(auto); continue; }
+    if (auto != null) { scrubLog(P); r = g.next(auto); if (P.v2 && P.v2.rumorQuiet) rumorQuietFix(P); continue; }
     if (v && v.ask && P.v2) {
       const k = P.year + '-' + (P.month || 0); const m = P.v2.askMo = P.v2.askMo || {};
       if (P.v2.sceneMo && P.v2.sceneMo !== k) P.v2.sceneMo = null;
@@ -917,11 +1068,45 @@ LIFE.run = function* (P) {
     scrubLog(P);
     if (v && v.ask && typeof v.text === 'string') v.text = trimScene(scrubText(v.text));
     if (v && v.ask && Array.isArray(v.options)) for (const o of v.options) if (o) { if (typeof o.t === 'string') o.t = scrubText(o.t); if (typeof o.d === 'string') o.d = scrubText(o.d); }
-    const a = yield v; r = g.next(a);
+    // 사문·세가·교·관에 매인 몸에게 「수소문한다」(소문을 찾아 길을 나섬)는 맞지 않는다. 그 갈래를 빼고 묻는다(2026-12-10 사용자)
+    const f2 = P.v2 && P.member && I().facDef(P.member.fid), bound = f2 && !HAULERS.includes(f2.id);
+    const keep = bound && v && v.ask && Array.isArray(v.options) && v.options.length >= 2 ? v.options.map((o, j) => /수소문한다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')) ? -1 : j).filter(j => j >= 0) : null;
+    if (keep && keep.length === 1 && keep.length < v.options.length) { r = g.next(keep[0]); continue; } // 남는 길이 하나뿐이면 묻지 않는다
+    if (keep && keep.length < v.options.length && keep.length >= 2) { const vv = Object.assign({}, v, { options: keep.map(j => v.options[j]) }); const a = yield vv; r = g.next(a == null || typeof a !== 'number' ? a : keep[a] != null ? keep[a] : a); const L = P.log && P.log[P.log.length - 1]; if (L && L.lines) for (const x of L.lines.slice(-6)) if (x && typeof x.t === 'string' && /^고를 수 있던 길: /.test(x.t)) x.t = x.t.split(' · ').filter(w => !/수소문한다/.test(w)).join(' · ').replace(/^고를 수 있던 길: 수소문한다[^·]*(· )?/, '고를 수 있던 길: '); continue; }
+    const a = yield v; if (P.v2 && P.v2.lastAskKey && typeof a === 'number' && P.v2.sameAsk[P.v2.lastAskKey]) P.v2.sameAsk[P.v2.lastAskKey].pick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) P.v2.exPick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || ''))) && v.options && v.options[a]) P.v2.exMeT = String(Array.isArray(v.options[a]) ? v.options[a][0] : v.options[a].t || ''); r = g.next(a);
   }
   scrubLog(P);
   return r.value;
 };
+// 소문(2026-12-10 사용자): 소문은 할 일이 없어 쫓는 일거리가 아니다. 큰 소문(신투의 비고, 전설 고수의 무덤, 멸문 문파의 비급, 신병, 천년 영초)은
+// 강호 전체에 도는 소식이고, 작은 소문(영물, 현상금)은 내 급에 맞는 일거리다. 쫓는 갈림길은 몸이 자유롭고(사문·세가·교·관에 매이지 않음)
+// 쫓을 까닭(내상, 막힌 경지, 빈 주머니, 이름)이 있을 때만 나온다. 아니면 소식 한 줄로만 남는다
+const RUMOR_KIND = [['신투', '신투의 무덤', 2], ['전설 고수', '전설 고수의 무덤', 2], ['비급이 나타났다', '비급 출세', 2], ['신병이기', '신병이기', 2], ['천년 묵은 영초', '천년 영초', 2], ['영물', '영물', 1], ['현상금', '흉적 현상금', 1]];
+function rumorWhy(P, text) {
+  const t = String(text || ''), k = RUMOR_KIND.find(([w]) => t.includes(w)); if (!k) return null;
+  const [, kind, big] = k, f = P.member && I().facDef(P.member.fid);
+  const bound = f && !HAULERS.includes(f.id); // 문파·세가·교·관부의 사람은 제 마음대로 길을 나서지 못한다
+  if (bound || P.age < 16 || (P.hurt || 0) >= 2 && kind !== '천년 영초') return null;
+  const poor = (P.wealth || 0) < 5, hurt = (P.hurt || 0) >= 1;
+  if (kind === '천년 영초') return hurt ? '몸 안의 묵은 상처를 생각하면 흘려들을 소문이 아니었다.' : P.realm >= 3 ? '그만한 영약이면 경지 하나를 넘을 수 있다.' : null;
+  if (kind === '비급 출세') return P.realm >= 2 && P.realm <= 4 ? '몇 해째 같은 자리를 맴도는 무공을 생각했다.' : null;
+  if (kind === '신병이기') return P.realm >= 3 ? '손에 맞는 칼 한 자루가 아쉬운 참이었다.' : null;
+  if (kind === '신투의 무덤' || kind === '전설 고수의 무덤') return P.realm >= 3 || poor && P.realm >= 2 ? '강호를 떠도는 몸이다. 이만한 소문을 듣고 가만있을 까닭이 없었다.' : null;
+  if (kind === '영물') return P.realm >= 2 ? '영물의 내단이면 내공 몇 해를 건너뛴다.' : null;
+  if (kind === '흉적 현상금') return P.realm >= 1 && P.realm <= 4 && (poor || P.age < 30) ? (poor ? '주머니가 비어 있었다. 현상금이면 한 해를 버틴다.' : '이름을 알릴 기회였다.') : null;
+  return null;
+}
+// 소식으로만 들은 소문: ver 1이 남긴 「▸ 흘려듣는다」와 「고를 수 있던 길」 줄을 지우고, 듣기만 한 소식 한 줄로 바꾼다
+function rumorQuietFix(P) {
+  const t = P.v2.rumorQuiet; P.v2.rumorQuiet = null;
+  const L = P.log && P.log[P.log.length - 1]; if (!L || !L.lines) return;
+  const ls = L.lines; let hit = false;
+  for (let j = ls.length - 1; j >= Math.max(0, ls.length - 6); j--) {
+    const x = ls[j]; if (!x || typeof x.t !== 'string') continue;
+    if (x.t === '▸ 흘려듣는다' || /^고를 수 있던 길: 쫓는다/.test(x.t)) { ls.splice(j, 1); continue; }
+    if (!hit && x.t === t) { hit = true; const k = RUMOR_KIND.find(([w]) => t.includes(w)); if (!k || k[2] < 2) { ls.splice(j, 1); continue; } x.t = '강호 소식: ' + t.replace(/소문이 돈다\.$/, '소문이 돌았다.'); x.c = 'rumor'; } // 작은 소문(영물, 현상금)은 쫓지 않을 사람에게는 남길 까닭이 없다
+  }
+}
 // 싸운 상대가 ver 2 사람이면 기억해 두었다가 그해 생사를 맞춘다
 const oFight = LIFE.onFight;
 LIFE.onFight = function (P, n, opts) {

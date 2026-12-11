@@ -21,6 +21,8 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
 // art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
 { const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
   assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/gen_art_index.js 를 다시 돌릴 것'); }
+// ver 2 주연 성장판(art/roster_v2cast.json): 나이에 가장 가까운 판을 쓴다(2026-12-10)
+assert.deepEqual([12, 20, 30, 47, 65].map(a => run(`namedStage('V2_wisocheong', ${a})`)), ['V2_wisocheong_s0', 'V2_wisocheong_s1', 'V2_wisocheong', 'V2_wisocheong_s3', 'V2_wisocheong_s4'], '주연 성장판은 나이별로 다른 그림');
 // 실제 로스터 프롬프트와 선택된 초상을 교차 검증한다.
 const meta = new Map();
 for (const file of fs.readdirSync(path.join(root, 'art')).filter(f => /^roster.*\.json$/.test(f))) {

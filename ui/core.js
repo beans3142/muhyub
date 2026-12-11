@@ -575,8 +575,16 @@ function npcResolve(n, P) {
   const bs = (P.bonds || []).filter(x => x && x.name === n.name && x !== n), b = bs.find(x => x.role === n.role) || bs[0];
   return b ? Object.assign({}, b, Object.fromEntries(Object.entries(n).filter(([, v]) => v != null))) : n;
 }
+// 나이별 그림이 있는 이름난 사람(주연의 성장판: id, id_s0 어린 시절, id_s1 후기지수, id_s3 중년, id_s4 노년)은 그림에 보이는 나이가 지금 나이와 가장 가까운 판을 쓴다
+function namedStage(id, age) {
+  const base = artFile(id), alts = [base, ...[0, 1, 2, 3, 4].map(k => `${base}_s${k}`)].filter(k => hasArt(k) && window.PORTRAIT_META && PORTRAIT_META[k]);
+  if (alts.length < 2 || age == null) return id;
+  return alts.sort((a, b) => Math.abs(PORTRAIT_META[a].age - age) - Math.abs(PORTRAIT_META[b].age - age))[0];
+}
 function npcFace(n, P) {
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
+  // 성장판이 있는 이름난 사람은 만날 때마다 지금 나이의 판(같은 나이 단계 안에서도 스무 살과 서른 살이 다르다)
+  { const nm = (window.NAMED || []).find(x => x.name === n.name && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }
   let memo = FACE_MEMO.get(P); if (!memo) FACE_MEMO.set(P, memo = new Map());
   // 이미 본 사람의 조각이면 본 그림 그대로(같은 이름의 다른 인연으로 채우지 않는다)
   if (n.sex == null && memo.has(n.name) && memo.get(n.name).dis === !!n.disguise) return memo.get(n.name).id;
@@ -626,7 +634,7 @@ function npcFaceCandidate(n, P) {
   if (!n) return null;
   const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
   const nm = (window.NAMED || []).find(x => x.name === n.name);
-  if (nm && hasArt(nm.id)) return nm.id;
+  if (nm && hasArt(nm.id)) return namedStage(nm.id, npcAge(n, P));
   const age = npcAge(n, P);
   // 아이의 옷차림은 역할의 형편을 따른다: 거지·고아·머슴 아이는 가난한 그림, 도련님·아가씨는 부잣집 그림
   // 집안 아이는 집안 형편, 「부호의 아들」처럼 역할이 말하면 그 형편(부호가 빠져 부잣집 아들이 누더기로 나오던 문제)
