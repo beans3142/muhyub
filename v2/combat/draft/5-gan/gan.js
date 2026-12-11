@@ -131,7 +131,7 @@ if (C || LIVE) {
   let B = null, foeId = 'f1';
   const nmOf = id => id === 'me' ? '나' : B.fighters[id].n;
   const SIDE = { 왼팔: 'l', 오른팔: 'r', 왼다리: 'b', 오른다리: 'b', 몸통: 'b' };
-  function breathNow() { const me = B.fighters.me, n = me.hp > .75 && me.qi > .5 ? 0 : me.hp > .5 ? 1 : me.hp > .25 ? 2 : 3; breathSet(n); }
+  function breathNow() { const me = B.fighters.me, n = me.hp > .75 && me.qi > .5 ? 0 : me.hp > .5 ? 1 : me.hp > .25 ? 2 : 3; breathSet(n); const body=BOUT.statusOf(B,'me'); if(body.length) $('#breath').textContent += ' ' + body.slice(0,2).join(' · '); $('#breath').title=body.join(' · '); }
   function bleedAdd(side, v) { bleed[side] = Math.min(.85, bleed[side] + v); const el = $(`#bleed .${side}`); el.style.setProperty('--o', bleed[side]); el.classList.toggle('pulse', false); void el.offsetWidth; el.classList.add('pulse'); }
   const W = { 쾌: '빠른', 강: '무거운', 중: '온몸을 실은', 유: '부드러운', 변: '허초 섞인', 환: '잔상 남는', 평: '' };
   // 상대가 들어오는 찰나: 기척을 보고 막기·흘리기·피하기(읽었으면 되받아치기). 될 듯한 정도는 내 눈으로 본 만큼만
@@ -142,7 +142,7 @@ if (C || LIVE) {
       { at: 'wrist', name: '손목을 흘린다', sub: `${c('흘리기').word}. 흘려 내면 상대가 앞으로 쏠린다.`, react: '흘리기' },
       { at: 'legs', name: '옆으로 비킨다', sub: `${c('피하기').word}. 빠르기 싸움이다.`, react: '피하기' }];
     if (!c('되받아치기').no) L.push({ at: 'face', name: '먼저 들어간다', sub: `${c('되받아치기').word}. 읽은 수를 먼저 친다. 놓치면 깊다.`, react: '되받아치기' });
-    return { def: 1, lead: `${f.n} — ${plan.tell}. ${W[sh] ? W[sh] + ' ' : ''}「${plan.art}」`, lights: L };
+    return { def: 1, lead: `${f.n}${BOUT.statusOf(B,plan.who).length ? ' · '+BOUT.statusOf(B,plan.who).slice(0,2).join(' · ') : ''} — ${plan.tell}. ${W[sh] ? W[sh] + ' ' : ''}「${plan.art}」`, lights: L };
   }
   // 내 찰나: 상성이 맞는 묘리로 빠르게, 가진 묘리 가운데 가장 무거운 것으로 깊게, 그리고 물러서서 숨 고르기
   function atkStep() {
@@ -157,7 +157,7 @@ if (C || LIVE) {
     return { lead: end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : `${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, lights: [
       { at: 'flank', name: `「${light.n}」 ${M(fast).name}`, art: M(fast).g, sub: `${fit(fast)}${M(fast).tip.split(' · ')[0]}. ${qs ? '한 번 더 움직일 틈이 난다.' : ''}`, choice: { kind: 'atk', form: light, myo: fast, target: foeId } },
       { at: end ? 'neck' : 'torso', name: `「${deep.n}」 ${M(heavy).name}`, art: M(heavy).g, sub: `${fit(heavy)}${M(heavy).tip.split(' · ').slice(0, 2).join('. ')}.`, choice: { kind: 'atk', form: deep, myo: heavy, target: foeId } },
-      { at: 'legs', name: '반 걸음 물러선다', sub: `숨을 고르고 받을 자리를 잡는다.${me.sta < .35 ? ' 숨이 턱에 찼다.' : ''}`, choice: { kind: 'stance' } } ] };
+      { at: 'legs', name: '반 걸음 물러선다', sub: `숨을 고르고 받을 자리를 잡는다.${me.sta < .35 ? ' 숨이 턱에 찼다.' : ''}`, choice: { kind: 'stance' } }, ...(BOUT.aidFor(B)?[{at:'wrist',name:BOUT.aidFor(B)+'을 쓴다',sub:'품속의 약을 쓴다. 그사이 상대가 움직인다.',choice:{kind:'item',item:BOUT.aidFor(B)}}]:[]) ] };
   }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
   async function showEv(evs, at) {
@@ -169,7 +169,7 @@ if (C || LIVE) {
         if (e.dmg >= .12) { const sl = document.createElement('i'); sl.className = 'slash'; sl.style.left = x + 'px'; sl.style.top = y + 'px'; sl.style.setProperty('--r', (-24 + Math.random() * 18) + 'deg'); document.body.appendChild(sl); setTimeout(() => sl.parentNode && sl.parentNode.removeChild(sl), 600); }
         const w = $('#wound'), f = B.fighters[e.to]; w.style.setProperty('--wx', AT[at || 'torso'].x + '%'); w.style.setProperty('--wy', AT[at || 'torso'].y + '%'); w.style.setProperty('--ws', Math.round((1 - f.hp) * 48 + 10) + '%'); w.classList.add('on');
         jolt(); if (e.stag && f.hp > 0) $('#foe').classList.add('stagger');
-        const kill = f.hp <= 0 && !B.spec.spar; if (window.FX && (e.dmg >= .2 || kill)) FX.beat({ fx: kill ? (e.fx || 'split') : 'marks', kill: kill ? 1 : 0 }, $('#foe'), e.art);
+        const kill = f.dead === true && !B.spec.spar; if (window.FX && (e.dmg >= .2 || kill)) FX.beat({ fx: kill ? (e.fx || 'split') : 'marks', kill: kill ? 1 : 0 }, $('#foe'), e.art);
       } else if (e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k)) {
         bleedAdd(SIDE[e.maim] || (Math.random() < .5 ? 'l' : 'b'), Math.min(.6, e.dmg * 2.2)); flash('red', innerWidth / 2, innerHeight * .55); wounds++;
       } else if (['block', 'parry', 'evade'].includes(e.k)) { flash('soft', x, y); if (e.to !== 'me') jolt(); }
