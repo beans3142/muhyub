@@ -1745,7 +1745,7 @@ function senseOnce(q) {
 if (window.BOUT) { LIFE.BOUT = BOUT; LIFE.BOUT_ON = true; }
 async function artURL(id) {
   if (!id) return '';
-  const pal = String(id).split('~')[1], src = new URL(bodySrc(id), location.href).href;
+  const pal = String(id).split('~')[1], src = new URL(bodySrc(id), document.baseURI).href;
   if (!palKnown(pal)) return src;
   const im = new Image(); im.dataset.pal = pal;
   return new Promise(r => { im.onload = () => { try { palSwap(im); } catch (e) {} setTimeout(() => r(im.src || src), 30); }; im.onerror = () => r(src); im.src = src; });
@@ -1757,10 +1757,10 @@ function openBout(spec, gP) {
     const n = spec.npc;
     spec.me.src = await artURL(portrait(gP)); spec.foes[0].src = await artURL(n ? npcFace(n, gP) : '');
     for (const f of [...spec.foes,...spec.allies]) {
-      if (f.mob) { f.src=new URL('v2/combat/world/img/M06.webp',location.href).href;f.mobImgs=Array(5).fill(f.src); }
+      if (f.mob) { f.src=new URL('v2/combat/world/img/M06.webp',document.baseURI).href;f.mobImgs=Array(5).fill(f.src); }
       else if(f.id!=='f1') f.src=await artURL(npcFace(f.npc || f,gP));
     }
-    const bg = bgOf(gP, null); spec.bg = bg ? new URL(`art/bg/${bg}.webp`, location.href).href : '';
+    const bg = bgOf(gP, null); spec.bg = bg ? new URL(`art/bg/${bg}.webp`, document.baseURI).href : '';
     spec.place = (window.PLACES2 && PLACES2[gP.place] && PLACES2[gP.place].n) || '';
     const box = document.createElement('div'); box.className = 'bout-box'; box.innerHTML = `<iframe src="v2/combat/draft/${page}/?live=1" title="싸움"></iframe>`;
     document.body.appendChild(box); requestAnimationFrame(() => box.classList.add('in'));
