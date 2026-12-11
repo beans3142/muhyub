@@ -56,7 +56,7 @@ const SLOPE = [2, 1.77, 1.73, 1.97, 2.36, 2.72, 3.38, 4.36, 5.45];
 const CAPA = [10, 20, 40, 70, 120, 200, 360, 99999, 99999];
 const REQQI = [1, 1, 10, 20, 40, 60, 90, 120, 200];
 // 다음 경지 조건: [유효 내공, 깨달음, 주무공 최소 등급(0 삼류…), 성(12 기준), 운용, 관문]
-const NEXT = [null, [1, 0, 0, 3, 0, null], [10, 0, 1, 6, 20, null], [20, 1, 2, 6, 35, null], [40, 2, 2, 9, 50, '기 발출'], [60, 3, 3, 8, 70, '강기'], [110, 4, 3, 12, 85, '삼화취정'], [160, 5, 4, 11, 95, '천인합일'], [260, 5, 5, 12, 100, '생사현관 너머']]; // 화경 이상 내공 조건: 예전 90·120·200
+const NEXT = [null, [1, 0, 0, 3, 0, null], [10, 0, 1, 6, 20, null], [20, 0, 2, 6, 35, null], [40, 2, 2, 9, 50, '기 발출'], [60, 3, 3, 8, 70, '강기'], [110, 4, 3, 12, 85, '삼화취정'], [160, 5, 4, 11, 95, '천인합일'], [260, 5, 5, 12, 100, '생사현관 너머']]; // 화경 이상 내공 조건: 예전 90·120·200
 // 화경부터 문이 좁아진다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 예전 [.., 100, 110, 130]
 const BREAK_DC = [0, 30, 45, 62, 82, 92, 120, 132, 150];
 const GRADES = ['삼류', '이류', '일류', '상승', '절세', '신공'];
@@ -4652,8 +4652,8 @@ function* threadYear(P) {
 
 // ---------- 수명 ----------
 // 경지 특성(2단계 3-14): 화경·현경에 오르면 몸이 바뀐다
-// 환골탈태는 화경에 들 때 한 번, 현경에 들 때 한 번. 반로환동은 현경 완숙에서 온다
-const REALM_TRAITS = { 6: ['임독양맥 타통', '삼화취정', '환골탈태', '한서불침'], 7: ['생사현관 타통', '천인합일', '두 번째 환골탈태', '반박귀진'] };
+// 삼화취정·임독양맥은 화경 초입, 오기조원·환골탈태·회춘은 화경 극, 생사현관은 생사경.
+const REALM_TRAITS = { 6: ['임독양맥 타통', '삼화취정', '한서불침'], 7: ['천인합일'], 8: ['생사현관 타통'] };
 // 몸을 새로 짤 때 되살아나는 후유증. 잃은 팔과 눈은 돌아오지 않는다
 const REBORN_HEAL = new Set(['다친 손', '손목 힘줄이 끊어짐', '손가락을 잃음', '굳은 어깨', '절름발이', '망가진 무릎', '굳은 몸', '얼굴의 칼자국', '찢어진 귀', '상한 허리', '부러진 갈비의 후유증', '끊어진 경맥', '금 간 단전', '상한 폐', '역류하는 기혈', '피 섞인 기침', '병치레하는 몸', '유리몸', '병약']);
 function rebornBody(P, n, look) {
@@ -4700,8 +4700,10 @@ function enlApt(P) { aptUp(P, '오성', 4); aptUp(P, '심성', 2); }
 LIFE.realmTraits = P => realmTraits(P);
 function realmTraits(P) {
   realmApt(P);
-  const list = (REALM_TRAITS[P.realm] || []).slice();
-  if (P.realm >= 7 && P.stage >= 1) list.push('반로환동');
+  const list = [];
+  for (let r=6;r<=P.realm;r++) list.push(...(REALM_TRAITS[r] || []));
+  if (P.realm > 6 || P.realm === 6 && P.stage >= 1) list.push('반박귀진');
+  if (P.realm > 6 || P.realm === 6 && P.stage >= 2) list.push('오기조원', '환골탈태', '반로환동');
   for (const n of list) {
     const t = (G.TRAITS_REALM || []).find(x => x.n === n); if (!t || P.traits.some(x => x.n === n)) continue;
     P.traits.push(t);
@@ -4713,8 +4715,7 @@ function realmTraits(P) {
     if (/환골탈태/.test(n)) rebornBody(P, n, n === '환골탈태' ? 75 : 85);
     if (n === '반로환동') rebornBody(P, n, 90);
   }
-  // 오기조원은 화경 완숙에서
-  if (P.realm >= 6 && P.stage >= 1) { const t = (G.TRAITS_REALM || []).find(x => x.n === '오기조원'); if (t && !P.traits.some(x => x.n === t.n)) { P.traits.push(t); say(P, '다섯 장기의 기운이 근원으로 모였다 — <b>오기조원</b>.', 'big'); } }
+
 }
 LIFE.realmTraits = realmTraits;
 // 죽음(9-36): 옛 시대라 범인은 병과 사고로 일찍 죽는다. 경지가 오를수록 잔병이 사라지고 상처도 덜 치명적이다.
@@ -5574,7 +5575,7 @@ function legendNpc(P) {
   const l = legendsOf(P).filter(x => x.born <= P.year - 16 && x.died >= P.year && x.realm >= 3);
   if (!l.length) return null;
   const x = pk(P, l), n = makeNpc(P, '이름난 고수', [0, 0]);
-  n.name = x.name; n.epithet = x.ep; n.realm = x.realm; n.shown = x.realm; n.stage = 2; n.fame = 500000; n.legend = true; n.g = COMMON_GRADE[x.realm] + 1;
+  n.name = x.name; n.epithet = x.ep; n.realm = x.realm; n.shown = x.realm; n.stage = Number.isInteger(x.stage) ? x.stage : 2; n.v2id = x.v2id || null; n.fame = 500000; n.legend = true; n.g = COMMON_GRADE[x.realm] + 1;
   if (!P.legendsMet.has(x.name)) { P.legendsMet.add(x.name); if (x.kind) say(P, `${x.ep ? '「' + x.ep + '」 ' : ''}${x.name} — 강호에 모르는 사람이 없는 이름이다.`, 'muted'); else { addAch(P, '전생과 마주치다'); say(P, `${x.ep ? '「' + x.ep + '」 ' : ''}${x.name} — 어디선가 들어 본 이름이다.`, 'muted'); } }
   return n;
 }

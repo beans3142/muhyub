@@ -35,6 +35,22 @@ QC.npcLv = n => n.beast ? 0 : realmLv(n.realm || 0);
 const LV_N = ['없음', '기를 싣는다', '기를 두른다(검기상인)', '기 발출', '기 발출', '강기', '강기 자재'];
 QC.lvName = (P, lv) => { const t = toolOfK(I().mainArt(P) && I().mainArt(P).def.k); return lv >= 5 ? `${t[2]}·호신강기` : lv >= 3 ? t[1] : lv === 2 ? `${t[1]}상인(날에 두름)` : lv === 1 ? '내력을 싣는다' : '없음'; };
 QC.LV_N = LV_N;
+// 실제 익힌 발현이 강기에 닿은 경우에만 상위 운용의 이치를 안내한다.
+QC.attainments = function(P) {
+  if (QC.lv(P) < 5) return [];
+  const r=P.realm, s=P.stage || 0, sword=toolOfK(I().mainArt(P)?.def.k)[0]==='검';
+  const out=[];
+  if(r>5 || r===5&&s>=2) out.push(sword?'탄검강':'강기의 원거리 발출');
+  if(r>=6) out.push('격공섭물');
+  if(r>6 || r===6&&s>=1) out.push('진기로 사람을 들어 올린다');
+  if(r>6 || r===6&&s>=2) out.push('이기 — 병기를 띄워 날린다');
+  if(r>=7) out.push(sword?'이기어검':'이기로 병기를 움직인다', '자연의 기운을 순환시킨다');
+  if(r>7 || r===7&&s>=1) out.push(sword?'이기어검강':'이기로 움직이는 병기에 강기를 싣는다');
+  if(r>7 || r===7&&s>=2) out.push(sword?'이기어탄검강':'이기의 강기를 날린다', '이기유형');
+  if(r>=8) out.push(sword?'무형검':'무형의 강기');
+  if(r===8&&s>=1) out.push('역량의 일원화');
+  return out;
+};
 // 상대의 병기(짐승이 아니면): 역할로 짐작하고 한 번 정하면 그대로
 function foeTool(P, n) {
   if (n.qtool) return n.qtool;
@@ -374,6 +390,6 @@ QC.finalDo = function (P, n, kind) {
 QC.html = function (P) {
   const lv = QC.lv(P), m = I().mainArt(P), rl = realmLv(P.realm);
   const note = m && I().gIdx(m.def.g) < 3 && rl >= 3 ? ` <span class="mut">(주무공이 ${m.def.g}이라 기를 몸 밖으로 내보내지 못한다. 상승 이상 무공이어야 발출한다)</span>` : '';
-  return `<div class="fm-r"><b>기의 발현</b> ${lv ? QC.lvName(P, lv) : '아직 없다'}${note}</div>`;
+  return `<div class="fm-r"><b>기의 발현</b> ${lv ? QC.lvName(P, lv) : '아직 없다'}${note}</div>${QC.attainments(P).length ? '<div class="fm-r"><b>경지의 이치</b> '+QC.attainments(P).join(' · ')+'</div>' : ''}`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

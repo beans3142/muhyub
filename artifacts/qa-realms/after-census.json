@@ -1,0 +1,1100 @@
+[
+  {
+    "name": "당백",
+    "seat": "태상가주",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "남궁극",
+    "seat": "태상가주, 남궁위의 아버지",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "한목",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "현각",
+    "seat": "원로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "모백",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "여소향",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "적무애",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "제갈휘",
+    "seat": "태상가주",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "학명자",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "팽산",
+    "seat": "태상가주",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "모노",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "장소옥",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "현송자",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "우천악",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "음사광",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "태허자",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "담운",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "고청무",
+    "seat": "무림맹 객경. 본명을 말하지 않아 고청무라는 이름도 남이 붙였다",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "단칠",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "엽수련",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "원적사태",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "호진",
+    "seat": "무소속 마두",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "송백",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "아란",
+    "seat": "호법",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "엽청",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "길선",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "경무",
+    "seat": "태상장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "굴무",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "남궁명",
+    "seat": "장로, 남궁위의 숙부",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "대철",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "묵소",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "염철",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "우장",
+    "seat": "만마궁 파천각주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "적양",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "차무",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "하곤",
+    "seat": "전대 방주. 풍패의 스승",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "현진",
+    "seat": "원로원 수좌",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "묘명사태",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "소휘",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "초련",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "카심",
+    "seat": "호법",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "포웅",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "함도",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "도백",
+    "seat": "남궁세가 객경",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "방도현",
+    "seat": "대장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "엄화",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "탁강",
+    "seat": "전대 방주. 저웅의 스승",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "도엽",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "빙허자",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "사구",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "양소",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "유정자",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "진무량",
+    "seat": "화산파 태상장로(화산 일대제자 배분)",
+    "realm": 7,
+    "stage": 0
+  },
+  {
+    "name": "곡해천",
+    "seat": "문주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "오창",
+    "seat": "전대 문주. 필혁의 스승",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "완안극",
+    "seat": "궁주",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "요화",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "정소",
+    "seat": "동창 암행",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "편상",
+    "seat": "곡주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "나엽",
+    "seat": "사도련 객경 낭인",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "모용헌",
+    "seat": "가주",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "서경원",
+    "seat": "황실 공봉",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "허삼",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "혜정",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "감철",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "강무",
+    "seat": "황실 공봉",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "공호",
+    "seat": "소림 파문승",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "곽진",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "다르마",
+    "seat": "대호법",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "도연자",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "독고무",
+    "seat": "사도련주",
+    "realm": 7,
+    "stage": 0
+  },
+  {
+    "name": "두칠",
+    "seat": "방주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "문상휘",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "사락",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "안소옥",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "양구",
+    "seat": "속가 양가검문 문주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "어환",
+    "seat": "방주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "장일청",
+    "seat": "태상장로, 검신의 사제",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "주백령",
+    "seat": "금군 총교두. 기백린의 스승",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "채련",
+    "seat": "방주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "표산",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "화련",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "황구",
+    "seat": "동창 제독(환관)",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "방진",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "육소운",
+    "seat": "장주의 아우",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "육청운",
+    "seat": "장주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "장위",
+    "seat": "속가 하남 장가권 가주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "강진후",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "당구",
+    "seat": "가주, 당소의 아버지",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "명허자",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "여운",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "임견",
+    "seat": "문주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "추백",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "추윤",
+    "seat": "금의위 암행",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "패무",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "팽각",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "팽패",
+    "seat": "가주, 팽천호의 아버지",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "금강활불",
+    "seat": "활불",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "백운자",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "좌천경",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "주걸",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "진학",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "포찰",
+    "seat": "호법",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "학송자",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "견량",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "구청학",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "권목",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "냉월",
+    "seat": "호법",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "묘현사태",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "원평",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "혁무진",
+    "seat": "천마신교 11대 교주(천마)",
+    "realm": 7,
+    "stage": 0
+  },
+  {
+    "name": "적송자",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "호연찬",
+    "seat": "문주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "곡소연",
+    "seat": "문주의 딸",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "길무",
+    "seat": "문주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "단리웅",
+    "seat": "문주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "몽혁",
+    "seat": "궁주",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "설한영",
+    "seat": "궁주, 설빙화의 어머니",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "소남",
+    "seat": "법왕",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "테무르",
+    "seat": "궁주, 아르슬란의 아버지",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "상관휘",
+    "seat": "광명좌사",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "장취",
+    "seat": "방주",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "정무겸",
+    "seat": "금의위 도지휘사",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "형달",
+    "seat": "방주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "무진자",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "석진",
+    "seat": "13대 무림맹주, 장로 출신",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "엄도명",
+    "seat": "장문인",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "유백천",
+    "seat": "장로",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "제갈용",
+    "seat": "가주, 무림맹 총군사",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "혜공",
+    "seat": "방장",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "혜명",
+    "seat": "나한당주",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "곽소하",
+    "seat": "장로(여)",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "당매",
+    "seat": "장로(여)",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "반소하",
+    "seat": "유명우사",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "용번",
+    "seat": "장강 수로채 총채주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "잠무",
+    "seat": "사도련 좌호법",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "전삼",
+    "seat": "사도련 우호법",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "혜각",
+    "seat": "달마원주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "곡웅",
+    "seat": "녹림 총표파자",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "설무광",
+    "seat": "궁주의 동생",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "철무경",
+    "seat": "좌대호법",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "혁련패",
+    "seat": "만마궁주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "혜천",
+    "seat": "계율원주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "공야단",
+    "seat": "우대호법",
+    "realm": 6,
+    "stage": 2
+  },
+  {
+    "name": "남궁위",
+    "seat": "가주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "고소란",
+    "seat": "천산궁주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "궁한",
+    "seat": "귀영궁 천리각주",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "냉무성",
+    "seat": "천마호위전주",
+    "realm": 6,
+    "stage": 1
+  },
+  {
+    "name": "묵영",
+    "seat": "귀영궁주. 본명을 아는 사람이 없다",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "묘선",
+    "seat": null,
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "필혁",
+    "seat": "혈랑문 문주",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "맹상",
+    "seat": "화산파 태상장로",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "전구",
+    "seat": null,
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "엄형",
+    "seat": null,
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "막유산",
+    "seat": "점창파 대장로",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "반추",
+    "seat": null,
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "저웅",
+    "seat": "철혈방 방주",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "풍패",
+    "seat": "흑수방 방주",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "계소",
+    "seat": null,
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "노벽",
+    "seat": null,
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "청운자",
+    "seat": "무당 태상장로",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "남궁벽",
+    "seat": "남궁세가 태상장로",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "당소",
+    "seat": "사천당가 태상가주",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "고팔",
+    "seat": "개방 방주, 14대 맹주(임시, 1530~1533)",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "사공량",
+    "seat": "혈영대주",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "유표",
+    "seat": "낭인",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "정각사태",
+    "seat": "아미 태상장로",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "하후원평",
+    "seat": "광명좌사(1509~1530)",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "기백린",
+    "seat": "금군 총교두",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "팽천호",
+    "seat": "하북팽가 태상가주",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "사마경",
+    "seat": "금의위 지휘동지",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "설빙화",
+    "seat": "북해빙궁 궁주(1496~1540)",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "하연",
+    "seat": null,
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "홍노",
+    "seat": "개방 장로",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "황보열",
+    "seat": "금의위 도지휘사. 관 최강의 무인. 1538년 오존십왕의 관존",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "곽태산",
+    "seat": "녹림 총표파자",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "노안석",
+    "seat": "하오문주. 노안석은 스스로 붙인 이름이고 본명은 아무도 모른다",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "서문호",
+    "seat": "천마신교 태상호법, 혁무진의 사제. 숨은 교의 존급",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "아르슬란",
+    "seat": "대막 열사궁주",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "혜광",
+    "seat": "소림 태상장로",
+    "realm": 4,
+    "stage": 0
+  },
+  {
+    "name": "신도겸",
+    "seat": "천마신교 총군사",
+    "realm": 5,
+    "stage": 0
+  },
+  {
+    "name": "근아 린포체",
+    "seat": "포달랍궁 대호법",
+    "realm": 6,
+    "stage": 0
+  },
+  {
+    "name": "몽가",
+    "seat": "남만 야수궁 궁주",
+    "realm": 3,
+    "stage": 0
+  }
+]

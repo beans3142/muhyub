@@ -1,0 +1,538 @@
+{
+  "현진": {
+    "realm": 6,
+    "stage": 2
+  },
+  "현각": {
+    "realm": 6,
+    "stage": 2
+  },
+  "혜공": {
+    "realm": 6,
+    "stage": 1
+  },
+  "혜명": {
+    "realm": 6,
+    "stage": 1
+  },
+  "혜정": {
+    "realm": 6,
+    "stage": 1
+  },
+  "혜각": {
+    "realm": 6,
+    "stage": 0
+  },
+  "혜천": {
+    "realm": 6,
+    "stage": 0
+  },
+  "장위": {
+    "realm": 6,
+    "stage": 0
+  },
+  "현송자": {
+    "realm": 6,
+    "stage": 2
+  },
+  "무진자": {
+    "realm": 6,
+    "stage": 2
+  },
+  "명허자": {
+    "realm": 6,
+    "stage": 1
+  },
+  "학송자": {
+    "realm": 6,
+    "stage": 0
+  },
+  "유정자": {
+    "realm": 6,
+    "stage": 0
+  },
+  "양구": {
+    "realm": 6,
+    "stage": 0
+  },
+  "장일청": {
+    "realm": 6,
+    "stage": 2
+  },
+  "방도현": {
+    "realm": 6,
+    "stage": 1
+  },
+  "엄도명": {
+    "realm": 6,
+    "stage": 1
+  },
+  "유백천": {
+    "realm": 6,
+    "stage": 1
+  },
+  "곽소하": {
+    "realm": 6,
+    "stage": 0
+  },
+  "강진후": {
+    "realm": 6,
+    "stage": 0
+  },
+  "모노": {
+    "realm": 6,
+    "stage": 2
+  },
+  "장취": {
+    "realm": 6,
+    "stage": 1
+  },
+  "석진": {
+    "realm": 6,
+    "stage": 1
+  },
+  "단칠": {
+    "realm": 6,
+    "stage": 1
+  },
+  "주걸": {
+    "realm": 6,
+    "stage": 0
+  },
+  "허삼": {
+    "realm": 6,
+    "stage": 0
+  },
+  "원적사태": {
+    "realm": 6,
+    "stage": 2
+  },
+  "묘현사태": {
+    "realm": 6,
+    "stage": 1
+  },
+  "묘명사태": {
+    "realm": 6,
+    "stage": 0
+  },
+  "태허자": {
+    "realm": 6,
+    "stage": 2
+  },
+  "적송자": {
+    "realm": 6,
+    "stage": 1
+  },
+  "빙허자": {
+    "realm": 6,
+    "stage": 0
+  },
+  "한목": {
+    "realm": 6,
+    "stage": 1
+  },
+  "추백": {
+    "realm": 6,
+    "stage": 1
+  },
+  "엄화": {
+    "realm": 6,
+    "stage": 0
+  },
+  "엽청": {
+    "realm": 6,
+    "stage": 2
+  },
+  "여운": {
+    "realm": 6,
+    "stage": 1
+  },
+  "송백": {
+    "realm": 6,
+    "stage": 0
+  },
+  "학명자": {
+    "realm": 6,
+    "stage": 2
+  },
+  "도연자": {
+    "realm": 6,
+    "stage": 1
+  },
+  "모백": {
+    "realm": 6,
+    "stage": 2
+  },
+  "진학": {
+    "realm": 6,
+    "stage": 1
+  },
+  "남궁극": {
+    "realm": 6,
+    "stage": 2
+  },
+  "남궁위": {
+    "realm": 6,
+    "stage": 0
+  },
+  "남궁명": {
+    "realm": 6,
+    "stage": 0
+  },
+  "팽산": {
+    "realm": 6,
+    "stage": 2
+  },
+  "팽패": {
+    "realm": 6,
+    "stage": 1
+  },
+  "팽각": {
+    "realm": 6,
+    "stage": 0
+  },
+  "당백": {
+    "realm": 6,
+    "stage": 2
+  },
+  "당구": {
+    "realm": 6,
+    "stage": 1
+  },
+  "당매": {
+    "realm": 6,
+    "stage": 0
+  },
+  "제갈휘": {
+    "realm": 6,
+    "stage": 1
+  },
+  "제갈용": {
+    "realm": 6,
+    "stage": 0
+  },
+  "모용헌": {
+    "realm": 6,
+    "stage": 1
+  },
+  "고청무": {
+    "realm": 6,
+    "stage": 1
+  },
+  "도백": {
+    "realm": 6,
+    "stage": 0
+  },
+  "상관휘": {
+    "realm": 6,
+    "stage": 2
+  },
+  "반소하": {
+    "realm": 6,
+    "stage": 2
+  },
+  "철무경": {
+    "realm": 6,
+    "stage": 2
+  },
+  "공야단": {
+    "realm": 6,
+    "stage": 2
+  },
+  "냉무성": {
+    "realm": 6,
+    "stage": 1
+  },
+  "적무애": {
+    "realm": 6,
+    "stage": 2
+  },
+  "장소옥": {
+    "realm": 6,
+    "stage": 1
+  },
+  "음사광": {
+    "realm": 6,
+    "stage": 1
+  },
+  "우천악": {
+    "realm": 6,
+    "stage": 0
+  },
+  "담운": {
+    "realm": 6,
+    "stage": 0
+  },
+  "경무": {
+    "realm": 6,
+    "stage": 1
+  },
+  "여소향": {
+    "realm": 6,
+    "stage": 0
+  },
+  "곽진": {
+    "realm": 6,
+    "stage": 1
+  },
+  "차무": {
+    "realm": 6,
+    "stage": 0
+  },
+  "염철": {
+    "realm": 6,
+    "stage": 1
+  },
+  "묵소": {
+    "realm": 6,
+    "stage": 0
+  },
+  "요화": {
+    "realm": 6,
+    "stage": 0
+  },
+  "도엽": {
+    "realm": 6,
+    "stage": 1
+  },
+  "견량": {
+    "realm": 6,
+    "stage": 0
+  },
+  "사구": {
+    "realm": 6,
+    "stage": 0
+  },
+  "굴무": {
+    "realm": 6,
+    "stage": 0
+  },
+  "소휘": {
+    "realm": 6,
+    "stage": 1
+  },
+  "적양": {
+    "realm": 6,
+    "stage": 0
+  },
+  "화련": {
+    "realm": 6,
+    "stage": 0
+  },
+  "권목": {
+    "realm": 6,
+    "stage": 0
+  },
+  "패무": {
+    "realm": 6,
+    "stage": 1
+  },
+  "엽수련": {
+    "realm": 6,
+    "stage": 0
+  },
+  "감철": {
+    "realm": 6,
+    "stage": 0
+  },
+  "사락": {
+    "realm": 6,
+    "stage": 0
+  },
+  "문상휘": {
+    "realm": 6,
+    "stage": 0
+  },
+  "고소란": {
+    "realm": 6,
+    "stage": 0
+  },
+  "혁련패": {
+    "realm": 6,
+    "stage": 0
+  },
+  "묵영": {
+    "realm": 6,
+    "stage": 0
+  },
+  "우장": {
+    "realm": 6,
+    "stage": 0
+  },
+  "궁한": {
+    "realm": 6,
+    "stage": 0
+  },
+  "참마도": {
+    "realm": 6,
+    "stage": 2
+  },
+  "귀영쌍도": {
+    "realm": 6,
+    "stage": 1
+  },
+  "독룡": {
+    "realm": 6,
+    "stage": 1
+  },
+  "흑사녀": {
+    "realm": 6,
+    "stage": 0
+  },
+  "사혈도": {
+    "realm": 6,
+    "stage": 0
+  },
+  "철벽": {
+    "realm": 6,
+    "stage": 0
+  },
+  "흑요녀": {
+    "realm": 6,
+    "stage": 0
+  },
+  "만근도": {
+    "realm": 6,
+    "stage": 0
+  },
+  "칠살도": {
+    "realm": 6,
+    "stage": 0
+  },
+  "독수서생": {
+    "realm": 6,
+    "stage": 0
+  },
+  "노수룡": {
+    "realm": 6,
+    "stage": 1
+  },
+  "철혈노괴": {
+    "realm": 6,
+    "stage": 1
+  },
+  "노혈랑": {
+    "realm": 6,
+    "stage": 1
+  },
+  "독사": {
+    "realm": 6,
+    "stage": 0
+  },
+  "귀도": {
+    "realm": 6,
+    "stage": 0
+  },
+  "혈살": {
+    "realm": 6,
+    "stage": 0
+  },
+  "만사노조": {
+    "realm": 6,
+    "stage": 0
+  },
+  "철갑": {
+    "realm": 6,
+    "stage": 0
+  },
+  "혈수": {
+    "realm": 6,
+    "stage": 0
+  },
+  "광마": {
+    "realm": 6,
+    "stage": 1
+  },
+  "혈승": {
+    "realm": 6,
+    "stage": 0
+  },
+  "산군": {
+    "realm": 6,
+    "stage": 1
+  },
+  "장강일룡": {
+    "realm": 6,
+    "stage": 0
+  },
+  "독행창": {
+    "realm": 6,
+    "stage": 0
+  },
+  "추풍도": {
+    "realm": 6,
+    "stage": 1
+  },
+  "음수": {
+    "realm": 6,
+    "stage": 1
+  },
+  "신궁": {
+    "realm": 6,
+    "stage": 0
+  },
+  "청의공봉": {
+    "realm": 6,
+    "stage": 0
+  },
+  "금강수": {
+    "realm": 6,
+    "stage": 0
+  },
+  "암월": {
+    "realm": 6,
+    "stage": 0
+  },
+  "무영수": {
+    "realm": 6,
+    "stage": 0
+  },
+  "설한영": {
+    "realm": 6,
+    "stage": 1
+  },
+  "냉월": {
+    "realm": 6,
+    "stage": 0
+  },
+  "설무광": {
+    "realm": 6,
+    "stage": 0
+  },
+  "금강활불": {
+    "realm": 6,
+    "stage": 1
+  },
+  "다르마": {
+    "realm": 6,
+    "stage": 1
+  },
+  "소남": {
+    "realm": 6,
+    "stage": 0
+  },
+  "몽혁": {
+    "realm": 6,
+    "stage": 1
+  },
+  "아란": {
+    "realm": 6,
+    "stage": 0
+  },
+  "테무르": {
+    "realm": 6,
+    "stage": 1
+  },
+  "카심": {
+    "realm": 6,
+    "stage": 0
+  },
+  "완안극": {
+    "realm": 6,
+    "stage": 1
+  },
+  "포찰": {
+    "realm": 6,
+    "stage": 0
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "method": "directory index disabled simulated host; root and /muhyub subpath, explicit index URLs",
+  "results": [
+    {
+      "prefix": "",
+      "mode": "5-gan",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/v2/combat/draft/5-gan/index.html?live=1"
+    },
+    {
+      "prefix": "",
+      "mode": "1-ilhap",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/v2/combat/draft/1-ilhap/index.html?live=1"
+    },
+    {
+      "prefix": "",
+      "mode": "2-yeonui",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/v2/combat/draft/2-yeonui/index.html?live=1"
+    },
+    {
+      "prefix": "",
+      "mode": "2b-webtoon",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/v2/combat/draft/2b-webtoon/index.html?live=1"
+    },
+    {
+      "prefix": "",
+      "mode": "2c-hancut",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/v2/combat/draft/2c-hancut/index.html?live=1"
+    },
+    {
+      "prefix": "/muhyub",
+      "mode": "5-gan",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/muhyub/v2/combat/draft/5-gan/index.html?live=1"
+    },
+    {
+      "prefix": "/muhyub",
+      "mode": "1-ilhap",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/muhyub/v2/combat/draft/1-ilhap/index.html?live=1"
+    },
+    {
+      "prefix": "/muhyub",
+      "mode": "2-yeonui",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/muhyub/v2/combat/draft/2-yeonui/index.html?live=1"
+    },
+    {
+      "prefix": "/muhyub",
+      "mode": "2b-webtoon",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/muhyub/v2/combat/draft/2b-webtoon/index.html?live=1"
+    },
+    {
+      "prefix": "/muhyub",
+      "mode": "2c-hancut",
+      "beforeStatus": 404,
+      "afterStatus": 200,
+      "url": "http://127.0.0.1:3002/muhyub/v2/combat/draft/2c-hancut/index.html?live=1"
+    }
+  ]
+}

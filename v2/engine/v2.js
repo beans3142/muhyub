@@ -180,14 +180,32 @@ function isHeadSeat(s) { if (!s || /태상|부방주|부문주|전대|물러/.te
 // 경지: 문서의 일생에 "N년 … 화경에 이른다"가 있으면 그 해부터 화경, 1490년 경지가 있으면 그 경지
 function hwaYear(p) { for (const l of p.life || []) { const m = l.match(/(1\d\d\d)년[^.]*?화경(?:의 [가-힣]+)?에 (?:이른다|오른다|든다|닿는다|이르|오르)/); if (m) return +m[1]; } return null; }
 for (const p of PEOPLE) { p.hwa = hwaYear(p); }
+// 초기 배치는 문서의 1490년 경지·숙련을 우선한다. 나이는 상한이며 깨달음을 지급하지 않는다.
 function realmAt(p, y) {
-  if (/현경/.test(p.seat || '') || ['진무량', '독고무', '혁무진'].includes(p.name)) return 7;
   const age = y - p.born; if (age < 6) return 0;
-  const curve = age < 10 ? 1 : age < 14 ? 2 : age < 18 ? 3 : age < 23 ? 4 : 5;
+  const curve = age < 10 ? 1 : age < 15 ? 2 : age < 22 ? 3 : age < 35 ? 4 : 5;
+  if (['진무량', '독고무', '혁무진'].includes(p.name)) {
+    const entered = { 진무량: 1485, 독고무: 1488, 혁무진: 1480 }[p.name];
+    return y >= entered ? 7 : Math.min(6, curve);
+  }
   if (p.hwa) return y >= p.hwa ? 6 : Math.min(5, curve);
-  if (p.realm && y >= 1490 && p.born < 1475) return p.realm;
+  if (p.realm1490 != null && y >= 1490 && p.born < 1475) return p.realm1490;
+  if (p.realm && y >= 1490 && p.born < 1475) return Math.min(6, p.realm);
   return Math.min(p.realm || 5, curve);
 }
+function stageAt(p, y) {
+  const r = realmAt(p, y); if (r < 4) return 0;
+  // 1490년 기록 이후에 단지 나이가 들었다는 이유로 다음 숙련을 주지 않는다.
+  if (p.realm1490 === r && y >= 1490 && p.stage1490 != null) return p.stage1490;
+  // 확정된 돌파 해에는 언제나 초입. 이후 숙련은 사건·수련이 누적시킨다.
+  return 0;
+}
+function applyNamedRank(n, p, y) {
+  const realm = realmAt(p, y), stage = stageAt(p, y);
+  if ((n.realm || 0) < realm) { n.realm = realm; n.stage = stage; n.capR = Math.max(n.capR || 0,realm); }
+  else if (n.realm === realm) n.stage = Math.max(n.stage || 0, stage);
+}
+V2.stageAt = stageAt;
 V2.realmAt = realmAt;
 
 // 죽음이 매인 사건(자연사·병사·입적은 매이지 않는다)
@@ -422,9 +440,9 @@ function seats(ctx, y) {
 // ver 1의 네임드 목록을 ver 2 사람으로 채운다(전설과의 만남이 이 사람들로 나온다)
 function syncNamed(ctx, y) {
   const X = ctx.v2;
-  for (const n of G.NAMED) { const p = BY_ID[n.v2id]; if (!p) continue; const q = X.people[p.id]; n.died = q.diedY != null ? q.diedY : 1700; n.realm = realmAt(p, y); }
+  for (const n of G.NAMED) { const p = BY_ID[n.v2id]; if (!p) continue; const q = X.people[p.id]; n.died = q.diedY != null ? q.diedY : 1700; n.realm = realmAt(p, y); n.stage = stageAt(p, y); }
 }
-G.NAMED = PEOPLE.filter(p => p.born < 1600).map(p => ({ v2id: p.id, id: p.art || null, kind: 'v2', name: p.name, ep: p.ep || null, sex: p.sex || 'm', born: p.born, died: p.died || 1700, realm: p.realm || 5, fid: p.fid, rank: null, place: (FDEF[p.fid] || {}).at || null, art: null }));
+G.NAMED = PEOPLE.filter(p => p.born < 1600).map(p => ({ v2id: p.id, id: p.art || null, kind: 'v2', name: p.name, ep: p.ep || null, sex: p.sex || 'm', born: p.born, died: p.died || 1700, realm: realmAt(p,1490), stage: stageAt(p,1490), fid: p.fid, rank: null, place: (FDEF[p.fid] || {}).at || null, art: null }));
 
 // ---------- 생 ----------
 V2.START_IDS = W.START_IDS;
@@ -433,7 +451,7 @@ V2.create = function (o = {}) {
   const st = W.STARTS[o.start] || W.STARTS.jeong;
   const seed = o.seed ?? Math.floor(Math.random() * 1e9);
   for (const id of MANAGED) if (FDEF[id] && ORIG_N[id]) FDEF[id].n = ORIG_N[id];
-  for (const n of G.NAMED) { const p = BY_ID[n.v2id]; if (p) { n.died = p.died || 1700; n.realm = p.realm || 5; } }
+  for (const n of G.NAMED) { const p = BY_ID[n.v2id]; if (p) { n.died = p.died || 1700; n.realm = realmAt(p,1490); n.stage = stageAt(p,1490); } }
   const custom = Object.assign({}, o.custom || {}, { year: 1490, origin: st.origin });
   if (!st.fid) custom.home = st.home;
   delete custom.age; delete custom.realm;
@@ -522,7 +540,7 @@ function v2PlayerYear(P, put, closed) {
       if (killP(w, b.v2id, P.year, mine ? 'player' : 'life') && (mine || !b.v2peer)) X.broken.push({ y: P.year, k: mine ? 'kill' : 'fate', pid: b.v2id });
     }
     else if (q.diedY != null && b.alive !== false) { b.alive = false; b.died = q.diedY; }
-    const p = BY_ID[b.v2id]; if (p && b.alive !== false) { b.realm = Math.max(b.realm || 0, realmAt(p, P.year)); b.age = P.year - p.born; }
+    const p = BY_ID[b.v2id]; if (p && b.alive !== false) { applyNamedRank(b,p,P.year); b.age = P.year - p.born; }
     const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { b.realm = Math.max(b.realm || 0, peerRealm(pq, P.year)); b.age = P.year - pq.born; }
   }
   for (const n of P.v2.fought || []) if (n.alive === false && n.v2id) { const q = X.people[n.v2id]; if (q && q.diedY == null && killP(w, n.v2id, P.year, 'player')) X.broken.push({ y: P.year, k: 'kill', pid: n.v2id }); }
@@ -859,7 +877,7 @@ function meetV2(P, p, rel) {
   const i = I();
   if ((P.bonds || []).some(b => b.v2id === p.id)) { const b = P.bonds.find(x => x.v2id === p.id); if (rel) i.meet(P, b, rel); return b; }
   const n = i.makeNpc(P, roleOf(p.seat, '고수'), [0, 0], { name: p.name, sex: p.sex, band: [Math.max(0, realmAt(p, P.year)), Math.max(0, realmAt(p, P.year))] });
-  n.v2id = p.id; n.age = P.year - p.born; n.epithet = p.ep || null; n.fid = p.fid; n.org = (FDEF[p.fid] || {}).n; n.realm = realmAt(p, P.year);
+  n.v2id = p.id; n.age = P.year - p.born; n.epithet = p.ep || null; n.fid = p.fid; n.org = (FDEF[p.fid] || {}).n; n.realm = realmAt(p, P.year); n.stage = stageAt(p,P.year); n.capR = n.realm;
   if (p.want) n.want = p.want; if (p.voice) n.voice = p.voice; if (p.personality) { n.persona=p.personality; n.temper=p.personality; }
   i.meet(P, n, rel);
   return n;
