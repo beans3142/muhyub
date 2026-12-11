@@ -132,19 +132,31 @@ function choose(f, btn, k) {
 
 // ---------- 무게: 속공·보통·강공 (시안 4의 누르는 길이를 버튼 셋으로) ----------
 const WT = [
-  { k: '속공', sub: '얕다 · 내 차례가 빨리 돌아온다', p: .24, cls: 'light' },
-  { k: '보통', sub: '고르다', p: .5, cls: '' },
-  { k: '강공', sub: '깊다 · 막기를 깬다 · 늦게 다시 움직인다', p: .82, cls: 'heavy' },
+  { k: '속공', p: .6, cls: 'light' },
+  { k: '보통', p: 1, cls: '' },
+  { k: '강공', p: 1.6, cls: 'heavy' },
 ];
+// 묘리와 무게: 쾌는 속공이 더 빨리, 강은 강공이 막기를 부수고, 유는 무게를 실어도 덜 늦고, 환은 속공에 허초가 붙는다
+const MYO = {
+  '快': { light: .45, heavy: 1.75, note: { light: '쾌의 묘리 · 더 빨리 돌아온다', heavy: '쾌의 묘리와 맞지 않는다 · 크게 늦는다' } },
+  '剛': { light: .7, heavy: 1.5, note: { light: '강의 묘리와 맞지 않는다 · 덜 빨라진다', heavy: '강의 묘리 · 막기를 부순다' } },
+  '柔': { light: .6, heavy: 1.35, note: { light: '', heavy: '유의 묘리 · 무게를 실어도 덜 늦다' } },
+  '幻': { light: .55, heavy: 1.6, note: { light: '환의 묘리 · 허초가 붙어 막기 어렵다', heavy: '' } },
+};
+const cost = (f, w) => { const m = MYO[f.my] || {}; return w.cls === 'light' ? (m.light || .6) : w.cls === 'heavy' ? (m.heavy || 1.6) : 1; };
 let weight = WT[1];
 function weigh(f, tgt) {
   const box = $('#weights'); box.innerHTML = ''; box.hidden = false; busy = true; $('#cancel').hidden = true;
   say(`<em>「${f.n}」</em> → <em>${nameOf(tgt)}</em> · 얼마나 실을까`);
   WT.forEach((w, i) => {
     const b = document.createElement('button'); b.className = 'wt ' + w.cls; b.style.setProperty('--i', i);
-    b.innerHTML = `<b>${w.k}</b><small>${w.sub}</small>`;
-    b.onmouseenter = () => window.orderPeek && orderPeek(w.p); b.onmouseleave = () => window.orderPeek && orderPeek(null);
-    b.onclick = () => { weight = w; box.classList.add('done'); window.orderPeek && orderPeek(null); setTimeout(() => { box.hidden = true; box.classList.toggle('done', false); }, 300); busy = false; run(f, tgt); };
+    const c = cost(f, w), q = ctPeek(c), mine = q.slice(0, q.findIndex(id => id !== 'me')).length;
+    const base = w.cls === 'light' ? '얕다' : w.cls === 'heavy' ? '깊다 · 막기를 깬다' : '고르다';
+    const note = (MYO[f.my] && MYO[f.my].note[w.cls]) || '';
+    const tell = mine > 1 ? `상대보다 먼저 ${mine}번 더 움직인다` : mine === 1 ? '곧바로 한 번 더 움직인다' : q.indexOf('me') > 1 ? `상대가 ${q.indexOf('me')}번 움직인 뒤에야 다시` : '상대 다음에 다시 움직인다';
+    b.innerHTML = `<b>${w.k}</b><small>${base} · ${tell}</small>${note ? `<em>${note}</em>` : ''}`;
+    b.onmouseenter = () => ctShow(q); b.onmouseleave = () => ctShow(null);
+    b.onclick = () => { weight = w; weight.c = c; box.classList.add('done'); ctShow(null); setTimeout(() => { box.hidden = true; box.classList.toggle('done', false); }, 300); busy = false; run(f, tgt); };
     box.appendChild(b);
   });
   requestAnimationFrame(() => box.classList.add('open'));
@@ -250,11 +262,11 @@ function layout(side, list) {
 function hp(id, d) { setHp(id, ST[id] - d); if (MEM[id] && MEM[id].m.mob) plate(id).querySelector('.st').textContent = MOBW(ST[id]); }
 const nm = id => MEM[id] ? MEM[id].m.n : '';
 async function ev(b) {
-  if (b.who && OP[b.who] != null && ['hit', 'hurt', 'maim', 'swap'].includes(b.k)) await orderBring(b.who);
+  if (b.who && b.who !== 'me' && MEM[b.who] && MEM[b.who].side === 'foe' && ['hurt', 'maim'].includes(b.k)) ctAct(b.who);
   if (b.k === 'join' || b.k === 'cut') {
     const side = b.k === 'join' ? 'ally' : 'foe', m = b.ally || b.foe, list = side === 'ally' ? C.ally : C.foe;
     if (!list.includes(m)) list.push(m);
-    layout(side, list); OP[m.id] = .3; orderBuild(); const f = fig(m.id); f.classList.add('enter', side === 'ally' ? 'from-l' : 'from-r'); plate(m.id).classList.add('enter');
+    layout(side, list); ctInit(); ctShow(null); const f = fig(m.id); f.classList.add('enter', side === 'ally' ? 'from-l' : 'from-r'); plate(m.id).classList.add('enter');
     say(b.s); await sleep(2000); return;
   }
   if (b.k === 'swap') { fig(b.who).classList.add('pair'); fig(b.to).classList.add('pair'); say(b.s); await sleep(2200); $$('.fig.pair').forEach(f => f.classList.toggle('pair', false)); return; }
@@ -272,66 +284,89 @@ async function ev(b) {
   flash(b.k === 'hit' ? 'white' : 'red'); replay(t, 'hit'); if (b.k === 'hit') stamp(b.to, '幻'); window.FX && FX.beat(b, t);
   hp(b.to, b.k === 'maim' ? .34 : .2);
   if (b.k === 'maim') { const st = plate(b.to).querySelector('.st'); st.textContent = '왼팔을 못 쓴다'; st.classList.add('bad'); }
-  await sleep(800); say(b.s); orderAfter(b.who, .45 + Math.random() * .3); await sleep(1700);
+  await sleep(800); say(b.s); ctShow(null); await sleep(1700);
 }
 async function scRun(f, tgt) {
   busy = true; $('#cancel').hidden = true;
-  const b = C.beats[beatI], me = fig('me');
+  const extra = bonus; bonus = 0;
+  const b = extra ? { k: 'hit', to: tgt || lastTgt, fx: f.my === '幻' ? 'marks' : null, s: `${f.n}. 상대가 칼을 거두기 전에 한 번 더 들어갔다.` } : C.beats[beatI], me = fig('me');
   const w = b.k === 'flee' ? null : weight; weight = WT[1];
   say(`연호 — <em>「${f.n}」</em>${w ? ` · ${w.k}` : ''}`); setSeal('me', f.my);
   if (b.k === 'flee') { replay(me, 'lunge'); await splash(f.n); say(b.s); await sleep(1800); }
   else {
-    const to = tgt || b.to; replay(me, 'lunge'); await sleep(260); flash('white'); await splash(f.n);
-    replay(fig(to), 'hit'); stamp(to, f.my); hp(to, (b.k === 'fall' ? .7 : .34) * (w && w.cls === 'heavy' ? 1.3 : w && w.cls === 'light' ? .6 : 1));
-    const fx = window.FX ? FX.beat(!b.fx && w && w.cls === 'heavy' ? Object.assign({}, b, { fx: 'marks' }) : b, fig(to), f.n) : null;
+    const to = tgt || b.to; lastTgt = to; replay(me, 'lunge'); await sleep(260); flash('white'); await splash(f.n);
+    replay(fig(to), 'hit'); stamp(to, f.my); hp(to, (b.k === 'fall' ? .7 : extra ? .12 : .34) * (w && w.cls === 'heavy' ? (f.my === '剛' ? 1.6 : 1.3) : w && w.cls === 'light' ? .6 : 1));
+    const fx = window.FX ? FX.beat(!b.fx && w && (w.cls === 'heavy' || (w.cls === 'light' && f.my === '幻')) ? Object.assign({}, b, { fx: 'marks' }) : b, fig(to), f.n) : null;
     if (window.FX && FX.kindOf(b, f.n) === 'split') { await fx; if (!fig(to).classList.contains('mob')) { fig(to).classList.add('down'); plate(to).classList.add('gone'); } }
     if (b.k === 'fall') fig(to).classList.add('down');
     await sleep(700); say(b.art ? b.s.split(b.art).join(f.n) : b.s); await sleep(1800);
   }
   if (marked && (!fig(marked) || fig(marked).classList.contains('down') || fig(marked).classList.contains('leave'))) mark(marked);
-  orderAfter('me', w ? w.p : .5);
-  beatI++; flow();
+  ctAct('me', w ? w.c || w.p : 1); justMe = true; lastHeavy = !!(w && w.cls === 'heavy');
+  if (!extra) beatI++;
+  flow();
 }
-// ---------- 순서 띠: 누가 다음에 움직이나 (시안 4의 두루마리를 위쪽 얇은 띠로) ----------
-const OP = {};
-function orderBuild() {
-  const o = $('#order'); o.hidden = false; o.querySelectorAll('.of').forEach(x => x.parentNode.removeChild(x));
-  const ids = Object.keys(MEM).filter(id => fig(id) && !fig(id).classList.contains('leave') && !fig(id).classList.contains('down'));
-  ids.forEach((id, i) => { if (OP[id] == null) OP[id] = id === 'me' ? 0 : .18 + (i / ids.length) * .74;
-    const m = MEM[id].m, f = document.createElement('i'); f.className = 'of ' + (MEM[id].side === 'foe' ? 'foe' : id === 'me' ? 'me' : 'ally'); f.dataset.id = id;
-    f.textContent = id === 'me' ? '나' : m.mob ? m.n.split(' ')[0].slice(0, 2) : m.n.split(' ').pop().slice(0, 2); o.appendChild(f); });
-  const g = document.createElement('i'); g.className = 'of ghost'; g.textContent = '내 다음 차례'; o.appendChild(g);
-  orderPlace();
+// ---------- 순서: 레전즈 아르세우스식 행동 시각 ----------
+// 사람마다 다음에 움직일 시각을 갖는다. 한 수를 쓰면 (100 / 빠르기) × 무게만큼 뒤로 간다.
+// 그래서 빠른 쪽이 속공을 거듭하면 나 나 나 상대, 강공을 쓰면 상대 상대 나 순서가 생긴다.
+const REALM = { 삼류: 7, 이류: 8, 일류: 10, 절정: 12, 화경: 14 };
+const spdOf = id => { const r = (MEM[id].m.rk || (MEM[id].m.mob ? '삼류' : '일류')); let s = 10; for (const k in REALM) if (r.includes(k)) s = REALM[k]; return s + (r.includes('극') ? .5 : r.includes('초입') ? -.5 : 0); };
+const CT = {}; let clock = 0;
+const alive = id => fig(id) && !fig(id).classList.contains('leave') && !fig(id).classList.contains('down');
+const ctIds = () => Object.keys(MEM).filter(id => (id === 'me' || MEM[id].side === 'foe') && alive(id));
+function ctInit() { ctIds().forEach((id, i) => { if (CT[id] == null) CT[id] = clock + (id === 'me' ? 0 : 100 / spdOf(id) * (.55 + i * .2)); }); }
+function ctAct(id, mult = 1) { ctInit(); clock = Math.max(clock, CT[id]); CT[id] = clock + 100 / spdOf(id) * mult; ctShow(null); }
+// 앞으로 n번의 차례 (상대는 늘 보통 무게로 친다고 본다)
+function ctQueue(n = 7, over = {}) {
+  ctInit(); const t = {}; ctIds().forEach(id => t[id] = over[id] != null ? over[id] : CT[id]); const out = [];
+  while (out.length < n) { const id = Object.keys(t).sort((a, b) => t[a] - t[b])[0]; if (!id) break; out.push(id); t[id] += 100 / spdOf(id); }
+  return out;
 }
-function orderPlace() {
-  for (const id in OP) { const f = $(`.of[data-id="${id}"]`); if (!f) continue; const gone = !fig(id) || fig(id).classList.contains('leave') || fig(id).classList.contains('down'); f.classList.toggle('gone', gone); f.style.left = (OP[id] * 100) + '%'; }
+const ctPeek = c => ctQueue(7, { me: clock + 100 / spdOf('me') * c });
+const ctNext = () => ctQueue(1)[0];
+function ctShow(q) {
+  const o = $('#order'); o.hidden = false; o.classList.toggle('peek', !!q); q = q || ctQueue();
+  o.querySelector('.track').innerHTML = q.map((id, i) => { const m = MEM[id].m; return `<i class="of ${id === 'me' ? 'me' : 'foe'}${i === 0 ? ' act' : ''}" style="--i:${i}">${id === 'me' ? '나' : m.mob ? m.n.split(' ')[0].slice(0, 2) : m.n.split(' ').pop().slice(0, 2)}</i>`; }).join('');
 }
-async function orderBring(id) {
-  if (OP[id] == null) return; const d = OP[id], late = [];
-  for (const k in OP) { OP[k] -= d; if (OP[k] < 0 && k !== id) late.push(k); }
-  late.sort((a, b) => OP[a] - OP[b]).forEach((k, i) => OP[k] = .62 + i * .08);
-  OP[id] = 0; orderPlace(); $$('.of').forEach(f => f.classList.toggle('act', f.dataset.id === id)); await sleep(420);
+// 대본에 없는 차례: 같은 상대가 한 번 더 들어오거나, 내가 한 번 더 움직인다
+async function foeExtra(id) {
+  const t = fig('me'), a = fig(id); ctAct(id);
+  say(`<em>${nm(id)}</em> — 빈틈을 파고든다`); replay(a, 'lunge'); await sleep(300); flash('red'); replay(t, 'hit'); hp('me', .1);
+  await sleep(900); say(`${nm(id)}이 연이어 들어온다. ${lastHeavy ? '무게를 실은 뒤라 받아 내기 버겁다.' : '내 칼이 돌아오기 전이다.'}`.replace(/([가-힣])이 연이어/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 연이어')); await sleep(1500);
 }
-function orderAfter(id, p) { if (OP[id] != null) { OP[id] = p; orderPlace(); } }
-window.orderPeek = p => { const g = $('.of.ghost'); if (!g) return; g.classList.toggle('on', p != null); if (p != null) g.style.left = (p * 100) + '%'; };
 const POLS = ['나를 지킨다', '몰아친다', '물러선다'];
 document.addEventListener('click', e => { const b = e.target.closest('.plates-ally .pol'); if (!b || b.textContent === '방진을 지킨다') return; b.textContent = POLS[(POLS.indexOf(b.textContent) + 1) % 3]; replay(b, 'flip'); });
+let lastHeavy = false, lastTgt = null, bonus = 0, bonusN = 0, extraFoe = 0, lastWasMe = false, justMe = false;
+const firstMine = C ? C.beats.findIndex(b => b.who === 'me' && ['hit', 'fall'].includes(b.k)) : -1;
 async function flow() {
   busy = true;
-  while (beatI < C.beats.length && !isPlayer(C.beats[beatI])) { await ev(C.beats[beatI]); beatI++; }
-  if (beatI >= C.beats.length) { say('판이 끝났다. 처음부터 다시 본다'); window.NEXT = null; await sleep(2200); location.reload(); return; }
+  lastWasMe = justMe; justMe = false;
+  // 방금 내가 움직였고 내 시각이 아직 모든 상대보다 앞이면, 대본의 다음 일보다 먼저 덤 차례 (속공 거듭의 나 나 나)
+  if (lastWasMe && beatI < C.beats.length && lastTgt && alive(lastTgt) && ctNext() === 'me' && bonusN < 3) { bonusN++; bonus = 1; return prompt(C.beats[beatI]); }
+  bonusN = 0;
+  while (beatI < C.beats.length && !isPlayer(C.beats[beatI])) { await ev(C.beats[beatI]); beatI++; lastWasMe = false; }
+  if (beatI >= C.beats.length) { say('판이 끝났다. 처음부터 다시 본다'); window.NEXT = null; window.DONE = true; await sleep(2200); location.reload(); return; }
   const nb = C.beats[beatI];
-  await orderBring('me'); orderPlace();
+  // 내 대본 차례 전에 맞상대의 시각이 먼저 오면 한 번 더 들어온다 (강공 뒤의 상대 상대 나)
+  const nx = ctNext();
+  if (nx && nx !== 'me' && extraFoe < 2) { extraFoe++; await foeExtra(nx); return flow(); }
+  extraFoe = 0;
+  // 내 시각이 아직 모든 상대보다 앞이면 덤 차례 (속공 거듭의 나 나 나)
+  bonus = 0;
+  prompt(nb);
+}
+function prompt(nb) {
+  ctShow(null);
   busy = false; $('#tablets').classList.remove('gone');
-  say(nb.k === 'flee' ? '물러설 길을 찾는다' : '노릴 상대를 누르거나 할 일을 고른다');
-  const n = nb.k === 'flee' ? { tab: 'eva', form: 2 } : nb.art === '진천뢰' ? { tab: 'bag', form: 2 } : { tab: 'atk', form: nb.k === 'fall' ? 4 : 1, target: nb.to };
+  say(bonus ? `<em>한 번 더</em> — ${nm(lastTgt)}보다 먼저 움직인다` : nb.k === 'flee' ? '물러설 길을 찾는다' : '노릴 상대를 누르거나 할 일을 고른다');
+  const n = bonus ? { tab: 'atk', form: 1, wt: 0 } : nb.k === 'flee' ? { tab: 'eva', form: 2 } : nb.art === '진천뢰' ? { tab: 'bag', form: 2 } : { tab: 'atk', form: nb.k === 'fall' ? 4 : 1, target: nb.to, wt: nb.k === 'fall' ? 2 : beatI === firstMine ? (['horde', 'strong'].includes(CAST.key) ? 2 : 0) : 1 };
   // 녹화 도구가 따라 누를 순서: 상대를 먼저 눌러 노리고 → 패 → 초식
   window.NEXT = [];
-  if (n.target) window.NEXT.push(`hover:.fig[data-id=${n.target}]`, 'wait:500', `click:.fig[data-id=${n.target}]`, 'wait:1100');
+  if (n.target && marked !== n.target) window.NEXT.push(`hover:.plates-foe .plate[data-id=${n.target}]`, 'wait:500', `click:.plates-foe .plate[data-id=${n.target}]`, 'wait:1100');
   window.NEXT.push(`hover:.tab[data-k=${n.tab}]`, 'wait:400', `click:.tab[data-k=${n.tab}]`, 'wait:1000', `hover:.form >> nth=0`, 'wait:500', `hover:.form >> nth=${n.form}`, 'wait:900', `click:.form >> nth=${n.form}`);
-  if (n.tab === 'atk') window.NEXT.push('wait:900', 'hover:.wt >> nth=0', 'wait:600', 'hover:.wt >> nth=2', 'wait:700', `hover:.wt >> nth=${nb.k === 'fall' ? 2 : 1}`, 'wait:400', `click:.wt >> nth=${nb.k === 'fall' ? 2 : 1}`);
+  if (n.tab === 'atk') window.NEXT.push('wait:900', 'hover:.wt >> nth=0', 'wait:600', 'hover:.wt >> nth=2', 'wait:700', `hover:.wt >> nth=${n.wt}`, 'wait:500', `click:.wt >> nth=${n.wt}`);
 }
-if (C) { document.body.classList.add('sc'); build(); orderBuild(); say(C.line); busy = true; setTimeout(flow, 1600); }
+if (C) { document.body.classList.add('sc'); build(); ctInit(); ctShow(null); say(C.line); busy = true; setTimeout(flow, 1600); }
 
 // 스크린샷용: ?state=fan | aim | hint
 if (Q.get('state')) setTimeout(() => {

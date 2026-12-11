@@ -295,3 +295,15 @@ body.sc .front { top: 100px; }
 body.sc .front ~ .plates-foe .plate { top: 136px; }
 .order .of.ghost { top: calc(50% + 22px); height: 18px; width: auto; padding: 0 6px; font-size: 11px; background: rgba(20, 14, 10, .85); box-shadow: inset 0 0 0 1px #bcd3ff; }
 .order .of.ghost::before { content: ''; position: absolute; left: 50%; top: -8px; height: 8px; border-left: 1px dashed #bcd3ff; }
+/* 순서: 앞으로 일곱 차례를 한 줄로. 같은 사람이 거듭 서면 연달아 움직인다 */
+.order { width: 620px; height: 34px; }
+.order .track { left: 50px; right: 50px; height: auto; top: 50%; transform: translateY(-50%); background: none; display: flex; gap: 6px; align-items: center; }
+.order .track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: linear-gradient(90deg, rgba(246,236,216,.7), rgba(246,236,216,.1)); z-index: -1; }
+.order .of { position: relative; left: auto !important; top: auto; margin: 0; transform: none; flex: none; width: 46px; height: 26px; font-size: 12.5px; animation: ofIn .35s var(--ease) calc(var(--i) * 40ms) both; }
+.order .of:not(.act) { opacity: calc(1 - var(--i) * .09); }
+.order .of.act { width: 54px; font-size: 14px; }
+@keyframes ofIn { from { transform: translateX(14px); opacity: 0; } }
+.order.peek .of.me { box-shadow: 0 0 0 2px #bcd3ff, 0 0 10px rgba(188,211,255,.8); }
+.order.peek::after { content: '이 무게라면'; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 4px; font: 500 12px/1 'Noto Sans KR'; color: #bcd3ff; text-shadow: 0 1px 4px #000; }
+.wt em { display: block; margin-top: 4px; font: 500 13px/1.2 'Noto Sans KR'; font-style: normal; color: #f3d99a; }
+.wt.heavy em, .wt.light em { color: #f3d99a; }
