@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 632장 중 321장 있음.
+전체 692장 중 381장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -649,7 +649,7 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (23/23)
+## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (83/83)
 
 원본 `art/roster_v2cast.json`
 
@@ -678,6 +678,66 @@
 | V2_jinmuryang | ver 2 삼신 진무량(검신) · 노년(현경이라 더 늙지 않는다) ·  | 70 | 남 | 있음 |
 | V2_dokgomu | ver 2 삼신 독고무(도신) · 노년(현경이라 더 늙지 않는다) ·  | 66 | 남 | 있음 |
 | V2_hyeokmujin | ver 2 삼신 혁무진(마신) · 노년(현경이라 더 늙지 않는다) ·  | 62 | 남 | 있음 |
+| V2_seokjin_s3 | 석진 4_middle ·  | 48 | 남 | 있음 |
+| V2_seokjin_s4 | 석진 5_old ·  | 68 | 남 | 있음 |
+| V2_jegalyong_s3 | 제갈용 4_middle ·  | 48 | 남 | 있음 |
+| V2_jegalyong_s4 | 제갈용 5_old ·  | 68 | 남 | 있음 |
+| V2_sindogyeom_s1 | 신도겸 2_rising ·  | 20 | 남 | 있음 |
+| V2_sindogyeom | 신도겸 3_prime ·  | 30 | 남 | 있음 |
+| V2_sindogyeom_s3 | 신도겸 4_middle ·  | 48 | 남 | 있음 |
+| V2_sindogyeom_s4 | 신도겸 5_old ·  | 68 | 남 | 있음 |
+| V2_seolbinghwa | 설빙화 3_prime ·  | 30 | 여 | 있음 |
+| V2_seolbinghwa_s3 | 설빙화 4_middle ·  | 48 | 여 | 있음 |
+| V2_seolbinghwa_s4 | 설빙화 5_old ·  | 68 | 여 | 있음 |
+| V2_widam_s0 | 위담 1_child ·  | 12 | 남 | 있음 |
+| V2_widam_s1 | 위담 2_rising ·  | 20 | 남 | 있음 |
+| V2_widam | 위담 3_prime ·  | 30 | 남 | 있음 |
+| V2_widam_s3 | 위담 4_middle ·  | 48 | 남 | 있음 |
+| V2_widam_s4 | 위담 5_old ·  | 68 | 남 | 있음 |
+| V2_seomunho_s1 | 서문호 2_rising ·  | 20 | 남 | 있음 |
+| V2_seomunho | 서문호 3_prime ·  | 30 | 남 | 있음 |
+| V2_seomunho_s3 | 서문호 4_middle ·  | 48 | 남 | 있음 |
+| V2_seomunho_s4 | 서문호 5_old ·  | 68 | 남 | 있음 |
+| V2_hwangboyeol | 황보열 3_prime ·  | 30 | 남 | 있음 |
+| V2_hwangboyeol_s3 | 황보열 4_middle ·  | 48 | 남 | 있음 |
+| V2_hwangboyeol_s4 | 황보열 5_old ·  | 68 | 남 | 있음 |
+| V2_gongsoncheok_s0 | 공손척 1_child ·  | 12 | 남 | 있음 |
+| V2_gongsoncheok_s1 | 공손척 2_rising ·  | 20 | 남 | 있음 |
+| V2_gongsoncheok | 공손척 3_prime ·  | 30 | 남 | 있음 |
+| V2_gongsoncheok_s3 | 공손척 4_middle ·  | 48 | 남 | 있음 |
+| V2_gongsoncheok_s4 | 공손척 5_old ·  | 68 | 남 | 있음 |
+| V2_takbaljeong_s0 | 탁발정 1_child ·  | 12 | 남 | 있음 |
+| V2_takbaljeong_s1 | 탁발정 2_rising ·  | 20 | 남 | 있음 |
+| V2_takbaljeong | 탁발정 3_prime ·  | 30 | 남 | 있음 |
+| V2_takbaljeong_s3 | 탁발정 4_middle ·  | 48 | 남 | 있음 |
+| V2_takbaljeong_s4 | 탁발정 5_old ·  | 68 | 남 | 있음 |
+| V2_dangseol_s0 | 당설 1_child ·  | 12 | 여 | 있음 |
+| V2_dangseol_s1 | 당설 2_rising ·  | 20 | 여 | 있음 |
+| V2_dangseol | 당설 3_prime ·  | 30 | 여 | 있음 |
+| V2_dangseol_s3 | 당설 4_middle ·  | 48 | 여 | 있음 |
+| V2_dangseol_s4 | 당설 5_old ·  | 68 | 여 | 있음 |
+| V2_noecheonbung_s0 | 뇌천붕 1_child ·  | 12 | 남 | 있음 |
+| V2_noecheonbung_s1 | 뇌천붕 2_rising ·  | 20 | 남 | 있음 |
+| V2_noecheonbung | 뇌천붕 3_prime ·  | 30 | 남 | 있음 |
+| V2_noecheonbung_s3 | 뇌천붕 4_middle ·  | 48 | 남 | 있음 |
+| V2_noecheonbung_s4 | 뇌천붕 5_old ·  | 68 | 남 | 있음 |
+| V2_guyangcheok_s0 | 구양척 1_child ·  | 12 | 남 | 있음 |
+| V2_guyangcheok_s1 | 구양척 2_rising ·  | 20 | 남 | 있음 |
+| V2_guyangcheok | 구양척 3_prime ·  | 30 | 남 | 있음 |
+| V2_guyangcheok_s3 | 구양척 4_middle ·  | 48 | 남 | 있음 |
+| V2_guyangcheok_s4 | 구양척 5_old ·  | 68 | 남 | 있음 |
+| V2_wongak_s0 | 원각 1_child ·  | 12 | 남 | 있음 |
+| V2_wongak_s1 | 원각 2_rising ·  | 20 | 남 | 있음 |
+| V2_wongak | 원각 3_prime ·  | 30 | 남 | 있음 |
+| V2_wongak_s3 | 원각 4_middle ·  | 48 | 남 | 있음 |
+| V2_danmokhwi_s0 | 단목휘 1_child ·  | 12 | 남 | 있음 |
+| V2_danmokhwi_s1 | 단목휘 2_rising ·  | 20 | 남 | 있음 |
+| V2_danmokhwi | 단목휘 3_prime ·  | 30 | 남 | 있음 |
+| V2_dangsomi_s0 | 당소미 1_child ·  | 12 | 여 | 있음 |
+| V2_dangsomi_s1 | 당소미 2_rising ·  | 20 | 여 | 있음 |
+| V2_dangsomi | 당소미 3_prime ·  | 30 | 여 | 있음 |
+| V2_dangsomi_s3 | 당소미 4_middle ·  | 48 | 여 | 있음 |
+| V2_dangsomi_s4 | 당소미 5_old ·  | 68 | 여 | 있음 |
 
 ## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 

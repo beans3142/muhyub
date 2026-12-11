@@ -6126,6 +6126,306 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "V2_hyeokmujin"
  },
+ "V2_seokjin_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_seokjin"
+ },
+ "V2_seokjin_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_seokjin"
+ },
+ "V2_jegalyong_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_jegalyong"
+ },
+ "V2_jegalyong_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_jegalyong"
+ },
+ "V2_sindogyeom_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_sindogyeom"
+ },
+ "V2_sindogyeom": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_sindogyeom"
+ },
+ "V2_sindogyeom_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_sindogyeom"
+ },
+ "V2_sindogyeom_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_sindogyeom"
+ },
+ "V2_seolbinghwa": {
+  "age": 30,
+  "sex": "f",
+  "line": "V2_seolbinghwa"
+ },
+ "V2_seolbinghwa_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_seolbinghwa"
+ },
+ "V2_seolbinghwa_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "V2_seolbinghwa"
+ },
+ "V2_widam_s0": {
+  "age": 12,
+  "sex": "m",
+  "line": "V2_widam"
+ },
+ "V2_widam_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_widam"
+ },
+ "V2_widam": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_widam"
+ },
+ "V2_widam_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_widam"
+ },
+ "V2_widam_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_widam"
+ },
+ "V2_seomunho_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_seomunho"
+ },
+ "V2_seomunho": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_seomunho"
+ },
+ "V2_seomunho_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_seomunho"
+ },
+ "V2_seomunho_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_seomunho"
+ },
+ "V2_hwangboyeol": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_hwangboyeol"
+ },
+ "V2_hwangboyeol_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_hwangboyeol"
+ },
+ "V2_hwangboyeol_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_hwangboyeol"
+ },
+ "V2_gongsoncheok_s0": {
+  "age": 12,
+  "sex": "m",
+  "line": "V2_gongsoncheok"
+ },
+ "V2_gongsoncheok_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_gongsoncheok"
+ },
+ "V2_gongsoncheok": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_gongsoncheok"
+ },
+ "V2_gongsoncheok_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_gongsoncheok"
+ },
+ "V2_gongsoncheok_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_gongsoncheok"
+ },
+ "V2_takbaljeong_s0": {
+  "age": 12,
+  "sex": "m",
+  "line": "V2_takbaljeong"
+ },
+ "V2_takbaljeong_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_takbaljeong"
+ },
+ "V2_takbaljeong": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_takbaljeong"
+ },
+ "V2_takbaljeong_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_takbaljeong"
+ },
+ "V2_takbaljeong_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_takbaljeong"
+ },
+ "V2_dangseol_s0": {
+  "age": 12,
+  "sex": "f",
+  "line": "V2_dangseol"
+ },
+ "V2_dangseol_s1": {
+  "age": 20,
+  "sex": "f",
+  "line": "V2_dangseol"
+ },
+ "V2_dangseol": {
+  "age": 30,
+  "sex": "f",
+  "line": "V2_dangseol"
+ },
+ "V2_dangseol_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_dangseol"
+ },
+ "V2_dangseol_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "V2_dangseol"
+ },
+ "V2_noecheonbung_s0": {
+  "age": 12,
+  "sex": "m",
+  "line": "V2_noecheonbung"
+ },
+ "V2_noecheonbung_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_noecheonbung"
+ },
+ "V2_noecheonbung": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_noecheonbung"
+ },
+ "V2_noecheonbung_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_noecheonbung"
+ },
+ "V2_noecheonbung_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_noecheonbung"
+ },
+ "V2_guyangcheok_s0": {
+  "age": 12,
+  "sex": "m",
+  "line": "V2_guyangcheok"
+ },
+ "V2_guyangcheok_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_guyangcheok"
+ },
+ "V2_guyangcheok": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_guyangcheok"
+ },
+ "V2_guyangcheok_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_guyangcheok"
+ },
+ "V2_guyangcheok_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "V2_guyangcheok"
+ },
+ "V2_wongak_s0": {
+  "age": 12,
+  "sex": "m",
+  "line": "V2_wongak"
+ },
+ "V2_wongak_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_wongak"
+ },
+ "V2_wongak": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_wongak"
+ },
+ "V2_wongak_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_wongak"
+ },
+ "V2_danmokhwi_s0": {
+  "age": 12,
+  "sex": "m",
+  "line": "V2_danmokhwi"
+ },
+ "V2_danmokhwi_s1": {
+  "age": 20,
+  "sex": "m",
+  "line": "V2_danmokhwi"
+ },
+ "V2_danmokhwi": {
+  "age": 30,
+  "sex": "m",
+  "line": "V2_danmokhwi"
+ },
+ "V2_dangsomi_s0": {
+  "age": 12,
+  "sex": "f",
+  "line": "V2_dangsomi"
+ },
+ "V2_dangsomi_s1": {
+  "age": 20,
+  "sex": "f",
+  "line": "V2_dangsomi"
+ },
+ "V2_dangsomi": {
+  "age": 30,
+  "sex": "f",
+  "line": "V2_dangsomi"
+ },
+ "V2_dangsomi_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_dangsomi"
+ },
+ "V2_dangsomi_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "V2_dangsomi"
+ },
  "A04_4": {
   "age": 6,
   "sex": "f",

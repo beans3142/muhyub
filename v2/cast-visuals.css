@@ -1,0 +1,28 @@
+/* 주연의 이름표: 인물별 염색 비단 바탕, 문양, 모서리. 일반 인물과 주인공 표시는 기존 양식. */
+.vn-name.lead-name,
+#decision.scene-decision .vn-name.lead-name {
+  display:inline-flex!important;align-items:center;gap:10px!important;position:relative;
+  isolation:isolate;max-width:100%;vertical-align:middle;
+  padding:7px 12px 7px 9px!important;margin:3px 0 13px!important;
+  background:linear-gradient(115deg,#ffffff0d,transparent 50%,#00000024),var(--lead-bg)!important;
+  color:var(--lead-ink)!important;border:1px solid var(--lead-ink)!important;
+  border-radius:2px 12px 2px 12px!important;
+  box-shadow:inset 0 0 0 3px var(--lead-bg),inset 0 0 0 4px color-mix(in srgb,var(--lead-ink) 35%,transparent),0 3px 12px #0004!important;
+  font:700 19px/1.4 "Gowun Batang",serif!important;letter-spacing:.08em!important;
+}
+.lead-name .lead-label{color:inherit;white-space:nowrap}
+.lead-name svg{flex:none;width:24px;height:26px;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.lead-name .lead-mark{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lead-ink) 25%,transparent))}
+.lead-name .lead-end{width:30px;height:22px;opacity:.6;margin-left:4px}
+#decision.scene-decision .lead-name.motif-ice,.lead-name.motif-ice{border-radius:0!important;background:linear-gradient(135deg,#d8f5ff20,transparent 45%,#d8f5ff12),var(--lead-bg)!important}
+#decision.scene-decision .lead-name.motif-flame,.lead-name.motif-flame,
+#decision.scene-decision .lead-name.motif-claw,.lead-name.motif-claw{border-radius:10px 0 10px 0!important;background:linear-gradient(15deg,#ad35442b,transparent 70%),var(--lead-bg)!important}
+#decision.scene-decision .lead-name.motif-seal,.lead-name.motif-seal{border-radius:0!important;border-left-width:3px!important;border-right-width:3px!important}
+#decision.scene-decision .lead-name.motif-lotus,.lead-name.motif-lotus{border-radius:14px 14px 3px 3px!important}
+#decision.scene-decision .lead-name.motif-wave,.lead-name.motif-wave{border-radius:3px 16px 3px 16px!important}
+#decision.scene-decision .lead-name.motif-sword,.lead-name.motif-sword,
+#decision.scene-decision .lead-name.motif-saber,.lead-name.motif-saber{border-radius:2px!important}
+@media(max-width:700px){
+  .vn-name.lead-name,#decision.scene-decision .vn-name.lead-name{font-size:17px!important;gap:8px!important;padding:6px 10px 6px 8px!important}
+  .lead-name svg{width:22px;height:24px}.lead-name .lead-end{width:24px}
+}

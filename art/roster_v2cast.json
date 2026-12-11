@@ -159,5 +159,425 @@
   "age": 62,
   "sex": "male",
   "src": "_workspace/cast_growth/samsin/V2_hyeokmujin.png"
+ },
+ {
+  "id": "V2_seokjin_s3",
+  "ko": "석진 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 석진, 4_middle"
+ },
+ {
+  "id": "V2_seokjin_s4",
+  "ko": "석진 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 석진, 5_old"
+ },
+ {
+  "id": "V2_jegalyong_s3",
+  "ko": "제갈용 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 제갈용, 4_middle"
+ },
+ {
+  "id": "V2_jegalyong_s4",
+  "ko": "제갈용 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 제갈용, 5_old"
+ },
+ {
+  "id": "V2_sindogyeom_s1",
+  "ko": "신도겸 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 신도겸, 2_rising"
+ },
+ {
+  "id": "V2_sindogyeom",
+  "ko": "신도겸 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 신도겸, 3_prime"
+ },
+ {
+  "id": "V2_sindogyeom_s3",
+  "ko": "신도겸 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 신도겸, 4_middle"
+ },
+ {
+  "id": "V2_sindogyeom_s4",
+  "ko": "신도겸 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 신도겸, 5_old"
+ },
+ {
+  "id": "V2_seolbinghwa",
+  "ko": "설빙화 3_prime",
+  "age": 30,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 설빙화, 3_prime"
+ },
+ {
+  "id": "V2_seolbinghwa_s3",
+  "ko": "설빙화 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 설빙화, 4_middle"
+ },
+ {
+  "id": "V2_seolbinghwa_s4",
+  "ko": "설빙화 5_old",
+  "age": 68,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 설빙화, 5_old"
+ },
+ {
+  "id": "V2_widam_s0",
+  "ko": "위담 1_child",
+  "age": 12,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 위담, 1_child"
+ },
+ {
+  "id": "V2_widam_s1",
+  "ko": "위담 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 위담, 2_rising"
+ },
+ {
+  "id": "V2_widam",
+  "ko": "위담 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 위담, 3_prime"
+ },
+ {
+  "id": "V2_widam_s3",
+  "ko": "위담 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 위담, 4_middle"
+ },
+ {
+  "id": "V2_widam_s4",
+  "ko": "위담 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 위담, 5_old"
+ },
+ {
+  "id": "V2_seomunho_s1",
+  "ko": "서문호 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 서문호, 2_rising"
+ },
+ {
+  "id": "V2_seomunho",
+  "ko": "서문호 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 서문호, 3_prime"
+ },
+ {
+  "id": "V2_seomunho_s3",
+  "ko": "서문호 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 서문호, 4_middle"
+ },
+ {
+  "id": "V2_seomunho_s4",
+  "ko": "서문호 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 서문호, 5_old"
+ },
+ {
+  "id": "V2_hwangboyeol",
+  "ko": "황보열 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 황보열, 3_prime"
+ },
+ {
+  "id": "V2_hwangboyeol_s3",
+  "ko": "황보열 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 황보열, 4_middle"
+ },
+ {
+  "id": "V2_hwangboyeol_s4",
+  "ko": "황보열 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 황보열, 5_old"
+ },
+ {
+  "id": "V2_gongsoncheok_s0",
+  "ko": "공손척 1_child",
+  "age": 12,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 공손척, 1_child"
+ },
+ {
+  "id": "V2_gongsoncheok_s1",
+  "ko": "공손척 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 공손척, 2_rising"
+ },
+ {
+  "id": "V2_gongsoncheok",
+  "ko": "공손척 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 공손척, 3_prime"
+ },
+ {
+  "id": "V2_gongsoncheok_s3",
+  "ko": "공손척 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 공손척, 4_middle"
+ },
+ {
+  "id": "V2_gongsoncheok_s4",
+  "ko": "공손척 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 공손척, 5_old"
+ },
+ {
+  "id": "V2_takbaljeong_s0",
+  "ko": "탁발정 1_child",
+  "age": 12,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 탁발정, 1_child"
+ },
+ {
+  "id": "V2_takbaljeong_s1",
+  "ko": "탁발정 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 탁발정, 2_rising"
+ },
+ {
+  "id": "V2_takbaljeong",
+  "ko": "탁발정 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 탁발정, 3_prime"
+ },
+ {
+  "id": "V2_takbaljeong_s3",
+  "ko": "탁발정 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 탁발정, 4_middle"
+ },
+ {
+  "id": "V2_takbaljeong_s4",
+  "ko": "탁발정 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 탁발정, 5_old"
+ },
+ {
+  "id": "V2_dangseol_s0",
+  "ko": "당설 1_child",
+  "age": 12,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당설, 1_child"
+ },
+ {
+  "id": "V2_dangseol_s1",
+  "ko": "당설 2_rising",
+  "age": 20,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당설, 2_rising"
+ },
+ {
+  "id": "V2_dangseol",
+  "ko": "당설 3_prime",
+  "age": 30,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당설, 3_prime"
+ },
+ {
+  "id": "V2_dangseol_s3",
+  "ko": "당설 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당설, 4_middle"
+ },
+ {
+  "id": "V2_dangseol_s4",
+  "ko": "당설 5_old",
+  "age": 68,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당설, 5_old"
+ },
+ {
+  "id": "V2_noecheonbung_s0",
+  "ko": "뇌천붕 1_child",
+  "age": 12,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 뇌천붕, 1_child"
+ },
+ {
+  "id": "V2_noecheonbung_s1",
+  "ko": "뇌천붕 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 뇌천붕, 2_rising"
+ },
+ {
+  "id": "V2_noecheonbung",
+  "ko": "뇌천붕 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 뇌천붕, 3_prime"
+ },
+ {
+  "id": "V2_noecheonbung_s3",
+  "ko": "뇌천붕 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 뇌천붕, 4_middle"
+ },
+ {
+  "id": "V2_noecheonbung_s4",
+  "ko": "뇌천붕 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 뇌천붕, 5_old"
+ },
+ {
+  "id": "V2_guyangcheok_s0",
+  "ko": "구양척 1_child",
+  "age": 12,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 구양척, 1_child"
+ },
+ {
+  "id": "V2_guyangcheok_s1",
+  "ko": "구양척 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 구양척, 2_rising"
+ },
+ {
+  "id": "V2_guyangcheok",
+  "ko": "구양척 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 구양척, 3_prime"
+ },
+ {
+  "id": "V2_guyangcheok_s3",
+  "ko": "구양척 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 구양척, 4_middle"
+ },
+ {
+  "id": "V2_guyangcheok_s4",
+  "ko": "구양척 5_old",
+  "age": 68,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 구양척, 5_old"
+ },
+ {
+  "id": "V2_wongak_s0",
+  "ko": "원각 1_child",
+  "age": 12,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 원각, 1_child"
+ },
+ {
+  "id": "V2_wongak_s1",
+  "ko": "원각 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 원각, 2_rising"
+ },
+ {
+  "id": "V2_wongak",
+  "ko": "원각 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 원각, 3_prime"
+ },
+ {
+  "id": "V2_wongak_s3",
+  "ko": "원각 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 원각, 4_middle"
+ },
+ {
+  "id": "V2_danmokhwi_s0",
+  "ko": "단목휘 1_child",
+  "age": 12,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 단목휘, 1_child"
+ },
+ {
+  "id": "V2_danmokhwi_s1",
+  "ko": "단목휘 2_rising",
+  "age": 20,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 단목휘, 2_rising"
+ },
+ {
+  "id": "V2_danmokhwi",
+  "ko": "단목휘 3_prime",
+  "age": 30,
+  "sex": "male",
+  "prompt": "Imported completed portrait: 단목휘, 3_prime"
+ },
+ {
+  "id": "V2_dangsomi_s0",
+  "ko": "당소미 1_child",
+  "age": 12,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당소미, 1_child"
+ },
+ {
+  "id": "V2_dangsomi_s1",
+  "ko": "당소미 2_rising",
+  "age": 20,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당소미, 2_rising"
+ },
+ {
+  "id": "V2_dangsomi",
+  "ko": "당소미 3_prime",
+  "age": 30,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당소미, 3_prime"
+ },
+ {
+  "id": "V2_dangsomi_s3",
+  "ko": "당소미 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당소미, 4_middle"
+ },
+ {
+  "id": "V2_dangsomi_s4",
+  "ko": "당소미 5_old",
+  "age": 68,
+  "sex": "female",
+  "prompt": "Imported completed portrait: 당소미, 5_old"
  }
 ]
