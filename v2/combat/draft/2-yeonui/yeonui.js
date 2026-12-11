@@ -82,8 +82,12 @@ async function show(key) {
     d.innerHTML = (p.bg ? `<i class="bgart" style="--bg:url(${BG(p.bg)})"></i>` : '') + p.html;
     page.appendChild(d); return { d, p };
   });
+  // 오른쪽 아래 방침 인장과 겹치는 칸은 초식 이름표를 인장 왼쪽으로 비킨다
+  const sr = $('#policy').getBoundingClientRect();
+  els.forEach(({ d }) => { const r = d.getBoundingClientRect(); const hit = r.right > sr.left && r.bottom > sr.top; d.classList.toggle('corner', hit); if (hit) d.style.setProperty('--cr', (r.right - sr.left + 44) + 'px'); });
   for (const { d, p } of els) {
     d.classList.add('in');
+    if (p.fx && window.FX) { await sleep(450 * pace); await Promise.race([FX.beat(p.fx, d.querySelector('.fxt'), null, d), sleep(1400)]); }
     await sleep((p.halt ? 400 : 1300) * pace);
     if (p.halt) {
       const c = await new Promise(r => { wait = r; d.querySelectorAll('.choice').forEach(b => b.onclick = () => r(b.dataset.c)); if (Q.get('hold')) return; });
@@ -126,11 +130,11 @@ if (C) {
     const x = b.who && M[b.who] && M[b.who].mob, art2 = b.art ? `<p class="move">${b.art}<small>${M[b.who] ? M[b.who].n : ''}</small></p>` : '';
     if (b.k === 'hit' || b.k === 'hurt' || b.k === 'maim' || b.k === 'fall') {
       const red = b.k !== 'hit';
-      return { a, bg, dash: b.k === 'hit' ? 1 : 0, speed: b.k === 'hurt' ? [60, 40] : null,
+      return { a, bg, fx: b, dash: b.k === 'hit' ? 1 : 0, speed: b.k === 'hurt' ? [60, 40] : null,
         // 상대는 늘 오른쪽, 우리는 왼쪽: 누가 치든 자리는 바꾸지 않는다
         html: (isFoe(b.who)
-          ? who(b.to, 4, 18, 112, { rot: -14 }) + who(b.who, x ? 40 : 42, x ? 18 : 2, x ? 90 : 140, { flip: 1, rot: 8, ghost: x ? 0 : -12 }) + blood(16, 30, 260, 14)
-          : who(b.who, x ? 0 : 6, x ? 18 : 2, x ? 90 : 140, { rot: -8, ghost: x ? 0 : 12 }) + who(b.to, 60, 20, M[b.to] && M[b.to].mob ? 84 : 112, { flip: 1, rot: 14 }) + blood(62, 30, 260, -14))
+          ? `<span class="fxt">${who(b.to, 4, 18, 112, { rot: -14 })}</span>` + who(b.who, x ? 40 : 42, x ? 18 : 2, x ? 90 : 140, { flip: 1, rot: 8, ghost: x ? 0 : -12 }) + blood(16, 30, 260, 14)
+          : who(b.who, x ? 0 : 6, x ? 18 : 2, x ? 90 : 140, { rot: -8, ghost: x ? 0 : 12 }) + `<span class="fxt">${who(b.to, 60, 20, M[b.to] && M[b.to].mob ? 84 : 112, { flip: 1, rot: 14 })}</span>` + blood(62, 30, 260, -14))
           + sfx(SFX[b.k], 40, 8, -10, red) + art2 + nar(b.s) };
     }
     if (b.k === 'join' || b.k === 'cut') { const id = (b.ally || b.foe).id;

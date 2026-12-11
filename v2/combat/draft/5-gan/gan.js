@@ -99,6 +99,7 @@ async function pick(L, b, lab) {
       const w = $('#wound'); w.style.setProperty('--wx', AT[L.at].x + '%'); w.style.setProperty('--wy', AT[L.at].y + '%'); w.style.setProperty('--ws', (step + 1) * 16 + '%'); w.classList.add('on');
       jolt();
     } else flash('soft', x, y);
+    if (L.fxb && window.FX) FX.beat(L.fxb, $('#foe'), L.art);
     if (L.stagger) $('#foe').classList.add('stagger');
     if (L.kind === 'end') { $('#foe').classList.toggle('stagger', false); $('#foe').classList.add(L.calm ? 'lower' : 'kneel'); }
     say(L.out, L.at, L.kind === 'end' ? 'done' : 'gap');
@@ -121,8 +122,98 @@ addEventListener('keydown', e => {
   const n = +e.key; if (n >= 1 && n <= 4 && !busy) { const g = $$('.glint')[n - 1]; g && g.click(); }
 });
 
+// ---------- 상황 장면(?sc=): 맞상대 하나만 빛 안에, 나머지 대표는 어둠 속에, 무리는 뒤쪽 그림자로. 동료는 화면 가장자리 앞쪽 ----------
+const C = window.CAST && CAST.cur;
+if (C) {
+  document.body.classList.add('sc');
+  Object.assign(AT, { m1: { x: 22, y: 42 }, m2: { x: 50, y: 30 }, m3: { x: 78, y: 46 } });
+  const M = {}; [...C.ally, ...C.foe].forEach(m => M[m.id] = m);
+  const isFoe = id => C.foe.some(m => m.id === id) || C.beats.some(b => b.foe && b.foe.id === id);
+  let cur = null;
+  const imgs = m => m.mob ? m.mob.map((n, i) => `<img src="${CAST.img(n)}" alt="" style="--i:${i}">`).join('') : `<img src="${CAST.img(m.img)}" alt="${m.n}">`;
+  // 빛 안의 맞상대를 바꾼다
+  async function face(id) {
+    if (cur === id) return; const f = $('#foe'); f.classList.add('swap'); await wait(380);
+    cur = id; const m = M[id];
+    [...f.querySelectorAll('img')].forEach(i => i.parentNode.removeChild(i));
+    f.insertAdjacentHTML('afterbegin', imgs(m)); f.classList.toggle('mob', !!m.mob); f.className = f.className.replace(/\b(kneel|lower|stagger)\b/g, '');
+    $('#wound').classList.toggle('on', false); layout(); f.classList.toggle('swap', false);
+  }
+  // 어둠 속 자리: 맞상대가 아닌 상대 대표는 양옆 뒤, 무리는 가운데 뒤, 동료는 앞쪽 가장자리
+  function layout() {
+    const box = $('#stage'); const named = C.foe.filter(m => !m.mob && m.id !== cur), mob = C.foe.find(m => m.mob && m.id !== cur);
+    const want = {}; named.forEach((m, i) => want[m.id] = ['dark l', 'dark r', 'dark l2'][i]); if (mob) want[mob.id] = 'dark crowd';
+    C.ally.filter(m => m.id !== 'me').forEach((m, i) => want[m.id] = m.mob ? 'near crowd-a' : ['near a1', 'near a2'][i]);
+    $$('.shade').forEach(s => { if (!want[s.dataset.id]) s.parentNode.removeChild(s); });
+    for (const id in want) {
+      let s = $(`.shade[data-id="${id}"]`);
+      if (!s) { s = document.createElement('figure'); s.dataset.id = id; s.innerHTML = imgs(M[id]); box.insertBefore(s, $('#foe')); s.classList.add('arrive'); }
+      s.className = 'shade ' + want[id] + (M[id].mob ? ' mob' : '') + (s.classList.contains('arrive') ? ' arrive' : '');
+    }
+  }
+  const shade = id => $(`.shade[data-id="${id}"]`);
+  const glow = (id, on) => { const s = shade(id); if (s) s.classList.toggle('lit', on); };
+  // 내 차례마다 찰나 하나: 빛 셋
+  function stepOf(b) {
+    const t = M[b.to];
+    if (b.k === 'flee') return { lead: '뒤가 비었다. 빠질 틈이 보인다.', lights: [
+      { at: 'legs', name: '숲으로 꺾는다', sub: '길을 잃을 수 있다.', kind: 'guard', out: b.s },
+      { at: 'blade', name: '돌아서서 막는다', sub: '동료가 먼저 빠진다.', kind: 'guard', out: '돌아서서 칼을 받았다. ' + b.s },
+      { at: 'face', name: '숨어서 지나보낸다', sub: '들키면 끝이다.', kind: 'guard', out: '숨을 죽였다. ' + b.s } ] };
+    if (t && t.mob) return { lead: `${t.n}가 에워싼다. 한꺼번에 들어온다.`, lights: [
+      { at: 'm2', name: '앞줄을 쓸어낸다', art: b.art || '매화횡소', sub: '여럿을 얕게.', kind: 'hit', out: b.s, fxb: b },
+      { at: 'm1', name: '가장 앞선 자만 벤다', sub: '하나를 깊게. 나머지가 남는다.', kind: 'hit', out: b.s, fxb: Object.assign({}, b, { fx: 'slash' }) },
+      { at: 'm3', name: '벽을 등진다', sub: '에워싸이지 않는다. 얻는 것은 적다.', kind: 'guard', out: '벽을 등지고 섰다. 무리가 한꺼번에 들지 못한다.' } ] };
+    const end = b.k === 'fall';
+    return { lead: `${t ? t.n : '상대'}의 숨이 바뀐다. 빈틈이 보인다.`, lights: [
+      { at: end ? 'neck' : 'flank', name: end ? '끝을 낸다' : '빈 곳을 친다', art: b.art, sub: end ? '끝낸다. 빗나가면 위험하다.' : '빠르다. 얕다.', kind: 'hit', out: b.s, stagger: !end && b.fx !== 'split', fxb: b },
+      { at: 'blade', name: '칼끝을 흘린다', sub: '안전하다. 얻는 것도 적다.', kind: 'guard', out: '칼끝을 흘렸다. 아직 끝나지 않았다.' },
+      { at: 'legs', name: '반 걸음 물러선다', sub: '숨을 고른다.', kind: 'guard', out: '반 걸음 물러섰다. 숨이 돌아온다.', breath: 0 } ] };
+  }
+  const plan = []; let pend = [];
+  C.beats.forEach(b => { if (b.who === 'me' && ['hit', 'fall', 'flee'].includes(b.k)) { plan.push({ pre: pend, b }); pend = []; } else pend.push(b); });
+  const tail = pend;
+  STEPS.length = 0; plan.forEach(p => STEPS.push(stepOf(p.b)));
+  // 찰나와 찰나 사이: 다른 사람들의 수
+  async function ev(b) {
+    if (b.k === 'join') { if (!C.ally.includes(b.ally)) C.ally.push(b.ally); M[b.ally.id] = b.ally; layout(); lead(b.s); await wait(2400); return; }
+    if (b.k === 'cut') { if (!C.foe.includes(b.foe)) C.foe.push(b.foe); M[b.foe.id] = b.foe; flash('soft', innerWidth * .8, innerHeight * .3); layout(); lead(b.s); await wait(2400); return; }
+    if (b.k === 'swap') { if (isFoe(b.who)) await face(b.who); else { glow(b.who, true); } lead(b.s); await wait(2400); glow(b.who, false); return; }
+    if (b.k === 'grow') { flash('soft', innerWidth / 2, innerHeight * .4); lead('간파. ' + b.s); $('#lead').classList.add('gold'); await wait(2800); $('#lead').classList.toggle('gold', false); return; }
+    if (b.k === 'flee') { const s = shade(b.who); if (cur === b.who) { $('#foe').classList.add('lower'); } else if (s) s.classList.add('gone'); lead(b.s); await wait(2200); return; }
+    if (b.k === 'war') {
+      if (b.who && b.to) { glow(b.who, true); const s = shade(b.to); if (s) s.classList.add('lit'); }
+      if (b.who && !b.to) { $$('.shade.lit').forEach(s => s.classList.toggle('lit', false)); const s = shade('f2'); if (s) s.classList.add('gone'); }
+      $$('.shade.crowd, .shade.crowd-a').forEach(s => { s.classList.toggle('pulse', false); void s.offsetWidth; s.classList.add('pulse'); });
+      lead(b.s); await wait(2600); return;
+    }
+    // 누군가 친다
+    if (isFoe(b.who)) {
+      await face(b.who); $('#foe').classList.add('near'); lead(`${M[b.who].n}${b.art ? ' — ' + b.art : ''}`); await wait(700);
+      if (b.to === 'me') { const side = Math.random() < .5 ? 'l' : 'b'; bleed[side] = Math.min(.85, bleed[side] + .4); const el = $(`#bleed .${side}`); el.style.setProperty('--o', bleed[side]); el.classList.toggle('pulse', false); void el.offsetWidth; el.classList.add('pulse'); wounds++; breathSet(wounds); flash('red', innerWidth / 2, innerHeight * .55); }
+      else { const s = shade(b.to); if (s) { if (b.fx && window.FX) { s.classList.add('lit'); FX.beat(b, s); setTimeout(() => s.classList.toggle('lit', false), 2200); } else { s.classList.add('hurt'); setTimeout(() => s.classList.toggle('hurt', false), 900); } } flash('red', innerWidth * .15, innerHeight * .7); }
+      lead(b.s); $('#foe').classList.toggle('near', false); await wait(2300); return;
+    }
+    glow(b.who, true); await wait(500); if (cur === b.to || !shade(b.to)) { await face(b.to); jolt(); } else shade(b.to).classList.add('hurt');
+    flash('soft', innerWidth / 2, innerHeight * .4); lead(b.s); await wait(2300); glow(b.who, false);
+  }
+  let si = 0;
+  moment = (orig => async function () {
+    busy = true; $('#glints').innerHTML = ''; $('#labels').innerHTML = '';
+    if (si >= plan.length) { for (const b of tail) await ev(b); lead('판이 끝났다. 처음부터 다시 본다.'); await wait(2400); location.reload(); return; }
+    for (const b of plan[si].pre) await ev(b);
+    const b = plan[si].b; if (b.to) await face(b.to);
+    step = si; si++;
+    await orig();
+    window.NEXT = ['wait:500', 'hover:.glint >> nth=1', 'wait:700', 'hover:.glint >> nth=0', 'wait:900', 'click:.glint >> nth=0'];
+  })(moment);
+  // 처음: 첫 상대를 빛 안에
+  const first = C.foe.find(m => !m.mob) || C.foe[0];
+  face(first.id).then(() => { breathSet(0); lead(C.line); setTimeout(() => moment(), 2200); });
+} else {
 // 시안 확인용: ?step=n (n번째 찰나부터), ?pick=i (그 찰나에서 i번 빛을 짚음)
 breathSet(0);
 step = Math.min(STEPS.length - 1, +Q.get('step') || 0);
 moment().then(() => { if (Q.get('pick') != null) setTimeout(() => $$('.glint')[+Q.get('pick')].click(), 800); });
+}
 })();

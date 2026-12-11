@@ -142,3 +142,12 @@ body.sc .fig { transition: left .9s var(--ease), top .9s var(--ease), height .9s
 .card .pol::before { content: '방침 · '; color: var(--mute); }
 .card .pol.flip { transform: rotateX(90deg); }
 .card.troop .bust { -webkit-mask: linear-gradient(90deg, #000 70%, transparent 98%); mask: linear-gradient(90deg, #000 70%, transparent 98%); filter: sepia(.25); }
+/* 서책이 펼쳐진 동안: 내 카드 | 서책 자리 | 접힌 동료 카드들 */
+body.sc .party.booking { grid-template-columns: 336px 720px repeat(3, minmax(0, 1fr)); }
+body.sc .party.booking .card:nth-child(2) { grid-column-start: 3; }
+body.sc .party.booking .card:not([data-id="me"]) { padding: 0 6px 10px; align-content: end; justify-items: center; text-align: center; }
+body.sc .party.booking .card:not([data-id="me"]) .bust { left: 0; width: 100%; background-size: auto 230%; background-position: 50% 4%; -webkit-mask: linear-gradient(180deg, #000 45%, transparent 78%); mask: linear-gradient(180deg, #000 45%, transparent 78%); }
+body.sc .party.booking .card:not([data-id="me"]) h3 { font-size: 15px; letter-spacing: .02em; white-space: nowrap; }
+body.sc .party.booking .card:not([data-id="me"]) .st { font-size: 12px; }
+body.sc .party.booking .card:not([data-id="me"]) .pol { justify-self: center; padding: 3px 7px; font-size: 12px; white-space: nowrap; }
+body.sc .party.booking .card:not([data-id="me"]) .pol::before { content: none; }

@@ -158,12 +158,13 @@ if (C) {
     late.sort((a, b) => P[a] - P[b]).forEach((k, i) => P[k] = .62 + i * .09);   // 앞질러 간 사람들은 띠 뒤쪽으로
     P[id] = 0; flagPlace(); act(id); await sleep(650);
   }
-  async function hit(a, t, tier) {
+  async function hit(a, t, tier, b, art) {
     const f = $(`.fig[data-id="${a}"]`), T = $(`.fig[data-id="${t}"]`); if (!f || !T) return;
     const fr = f.getBoundingClientRect(), tr = T.getBoundingClientRect(), left = fr.left < tr.left;
     f.style.setProperty('--dx', (left ? tr.left - fr.right + tr.width * .25 : tr.right - fr.left - tr.width * .25) + 'px'); f.classList.add('dash'); await sleep(240);
     if (a === 'me' || !isFoe(a)) { const st = $('#stroke'); const cls = tier ? tier.cls : ''; st.className.baseVal = 'stroke ' + cls; void st.getBoundingClientRect(); st.className.baseVal = 'stroke go ' + cls; }
     spatter(tr, tier && tier.cls === 'heavy' ? 22 : 10); T.classList.toggle('hit', false); void T.offsetWidth; T.classList.add('hit');
+    if (b && window.FX) { const k = FX.kindOf(b, art), p = FX.beat(b, T, art); if (k === 'split' || k === 'hole') { await p; if (k === 'split' && !(M[t] && M[t].mob)) { T.classList.add('down'); const fl = $(`.flag[data-id="${t}"]`); if (fl) fl.classList.add('gone'); delete P[t]; } } }
     const fl = $(`.flag[data-id="${t}"]`); if (fl) fl.classList.add('inked');
     await sleep(300); f.classList.toggle('dash', false); await sleep(380);
   }
@@ -186,7 +187,7 @@ if (C) {
       say(b.s); await sleep(2500); return;
     }
     await bring(b.who); say(`<em>${nm(b.who)}</em>${b.art ? ` — ${b.art}` : ''}`);
-    await hit(b.who, b.to); if (b.k === 'maim') $(`.fig[data-id="${b.to}"]`).classList.add('sway');
+    await hit(b.who, b.to, null, b); if (b.k === 'maim') $(`.fig[data-id="${b.to}"]`).classList.add('sway');
     say(b.s); P[b.who] = .45 + Math.random() * .3; flagPlace(); await sleep(1800);
   }
   async function flow() {
@@ -207,7 +208,7 @@ if (C) {
     busy = true; $('#arts').classList.add('off');
     const b = C.beats[bi];
     if (b.k === 'flee') { const f = $('.fig[data-id="me"]'); f.style.setProperty('--dx', '-6vw'); f.classList.add('dash'); await sleep(500); f.classList.toggle('dash', false); }
-    else { await hit('me', b.to, t); if (b.k === 'fall') $(`.fig[data-id="${b.to}"]`).classList.add('kneel'); }
+    else { await hit('me', b.to, t, b, btn.dataset.n); if (b.k === 'fall') $(`.fig[data-id="${b.to}"]`).classList.add('kneel'); }
     say(b.art ? b.s.split(b.art).join(btn.dataset.n) : b.s);
     P.me = p; flagPlace(); await sleep(1900); bi++; flow();
   };

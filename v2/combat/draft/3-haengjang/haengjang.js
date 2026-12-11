@@ -151,11 +151,12 @@ if (C) {
     const w = pop.getBoundingClientRect().width, cx = Math.max(w / 2 + 16, Math.min(sr.width - w / 2 - 16, tr.left + tr.width / 2 - sr.left));
     pop.style.left = cx + 'px'; pop.style.top = (tr.top - sr.top + tr.height * .1) + 'px'; setTimeout(() => pop.parentNode && pop.parentNode.removeChild(pop), 1500);
   }
-  async function dash(a, t, word) {
+  async function dash(a, t, word, b, art) {
     const f = fg(a), tg = fg(t), fr = f.getBoundingClientRect(), tr = tg.getBoundingClientRect();
     const dx = side(a) === 'foe' ? `calc(-50% + ${tr.left - fr.right + 40}px)` : `calc(-50% - ${fr.left - tr.right + 40}px)`;
     f.style.setProperty('--dx', dx); f.classList.add('dash'); await sleep(330);
     strikeFx(tr); tg.classList.toggle('hurt', false); void tg.offsetWidth; tg.classList.add('hurt'); if (word) popAt(tg, word);
+    if (b && window.FX) { const k = FX.kindOf(b, art); const p = FX.beat(b, tg, art); if (k === 'split' || k === 'hole') { await p; if (k === 'split' && !(M[t] && M[t].mob)) tg.classList.add('down'); } }
     await sleep(380); f.classList.toggle('dash', false); await sleep(500);
   }
   function hurtCard(id, txt) { const c = card(id); if (!c) return; c.classList.toggle('hit', false); void c.offsetWidth; c.classList.add('hit'); const st = c.querySelector('.st'); st.textContent = txt; st.classList.add('bad'); }
@@ -176,7 +177,7 @@ if (C) {
     // 동료·상대의 수: 동료는 카드에 적힌 방침대로 움직인 것으로 보여 준다
     const pol = side(b.who) === 'ally' && card(b.who) && card(b.who).querySelector('.pol');
     banner(`${nmOf(b.who)}${pol ? ` · 방침대로` : ''}${b.art ? ` — <em>${b.art}</em>` : ''}`);
-    await dash(b.who, b.to, b.k === 'hit' ? '휘청한다' : b.k === 'maim' ? '팔이 꺾였다' : '맞았다');
+    await dash(b.who, b.to, b.fx === 'hole' ? '꿰뚫렸다' : b.k === 'hit' ? '휘청한다' : b.k === 'maim' ? '팔이 꺾였다' : '맞았다', b);
     if (side(b.to) === 'ally') hurtCard(b.to, b.k === 'maim' ? '왼팔을 못 쓴다' : '피를 흘린다');
     banner(b.s); await sleep(1900);
   }
@@ -202,11 +203,13 @@ if (C) {
   async function mineGo(name, tgt) {
     busy = true; const b = C.beats[bi]; card('me').classList.toggle('turn', false); $$('.fig.pc').forEach(f => f.classList.toggle('turn', false));
     banner(`연호 — <em>${name}</em>`);
-    if (tgt) { await dash('me', tgt, M[tgt] && M[tgt].mob ? '무리가 얇아졌다' : b.k === 'fall' ? '쓰러졌다' : '휘청한다'); if (b.k === 'fall') fg(tgt).classList.add('down'); }
+    if (tgt) { await dash('me', tgt, M[tgt] && M[tgt].mob ? '무리가 얇아졌다' : b.fx === 'split' ? '갈라졌다' : b.k === 'fall' ? '쓰러졌다' : '휘청한다', b, name); if (b.k === 'fall') fg(tgt).classList.add('down'); }
     else { fg('me').classList.add('leave-r'); await sleep(900); fg('me').classList.toggle('leave-r', false); }
     banner(b.art ? b.s.split(b.art).join(name) : b.s); await sleep(2000);
     bi++; flow();
   }
+  // 서책이 펼쳐진 동안 동료 카드는 오른쪽에 좁게 접혀 방침 표만 남긴다(서책에 가려지지 않게)
+  new MutationObserver(() => $('.party').classList.toggle('booking', !$('#book').hidden && innerWidth > 760)).observe($('#book'), { attributes: true, attributeFilter: ['hidden'] });
   banner(C.line); busy = true; setTimeout(flow, 1800);
 } else setTurn(0);
 if (Q.get('state') === 'items') setTimeout(() => $$('#spine button')[3].click(), 300);

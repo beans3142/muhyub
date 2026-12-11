@@ -228,7 +228,7 @@ async function ev(b) {
   }
   const a = fig(b.who), t = fig(b.to);
   say(`${nm(b.who)}${b.art ? ` — <em>「${b.art}」</em>` : ''}`); replay(a, 'lunge'); await sleep(320);
-  flash(b.k === 'hit' ? 'white' : 'red'); replay(t, 'hit'); if (b.k === 'hit') stamp(b.to, '幻');
+  flash(b.k === 'hit' ? 'white' : 'red'); replay(t, 'hit'); if (b.k === 'hit') stamp(b.to, '幻'); window.FX && FX.beat(b, t);
   hp(b.to, b.k === 'maim' ? .34 : .2);
   if (b.k === 'maim') { const st = plate(b.to).querySelector('.st'); st.textContent = '왼팔을 못 쓴다'; st.classList.add('bad'); }
   await sleep(800); say(b.s); await sleep(1700);
@@ -241,6 +241,8 @@ async function scRun(f, tgt) {
   else {
     const to = tgt || b.to; replay(me, 'lunge'); await sleep(260); flash('white'); await splash(f.n);
     replay(fig(to), 'hit'); stamp(to, f.my); hp(to, b.k === 'fall' ? .7 : .34);
+    const fx = window.FX ? FX.beat(b, fig(to), f.n) : null;
+    if (window.FX && FX.kindOf(b, f.n) === 'split') { await fx; if (!fig(to).classList.contains('mob')) { fig(to).classList.add('down'); plate(to).classList.add('gone'); } }
     if (b.k === 'fall') fig(to).classList.add('down');
     await sleep(700); say(b.art ? b.s.split(b.art).join(f.n) : b.s); await sleep(1800);
   }

@@ -133,3 +133,33 @@ body.frozen .moon { opacity: .5; transition: opacity .4s; }
 .label.pushed::before { display: none; }
 @media (max-width: 760px) { .label { width: auto; max-width: 52vw; white-space: normal; word-break: keep-all; } }
 @media (max-width: 760px) { .label { width: max-content; } }
+
+/* ---------- 상황 장면: 빛 안의 맞상대 하나, 어둠 속 나머지 ---------- */
+body.sc .foe { transition: transform .5s var(--ease), filter .6s, opacity .38s; }
+.foe.swap { opacity: 0; transform: translateX(-50%) scale(.96); }
+.foe.mob { aspect-ratio: 1.15; height: 74vh; }
+.foe.mob img, .shade.mob img { position: absolute; bottom: 0; width: auto; height: 100%; }
+.foe.mob img:nth-child(1), .shade.mob img:nth-child(1) { left: 0; height: 94%; z-index: 3; }
+.foe.mob img:nth-child(2), .shade.mob img:nth-child(2) { left: 30%; z-index: 4; }
+.foe.mob img:nth-child(3), .shade.mob img:nth-child(3) { left: 58%; height: 92%; z-index: 3; }
+.foe.mob img:nth-child(4), .shade.mob img:nth-child(4) { left: 14%; height: 82%; bottom: 10%; z-index: 1; opacity: .6; }
+.foe.mob img:nth-child(5), .shade.mob img:nth-child(5) { left: 44%; height: 80%; bottom: 11%; z-index: 1; opacity: .55; }
+.shade { position: absolute; bottom: 0; transform: translateX(-50%); transition: left 1s var(--ease), height 1s var(--ease), filter .6s, opacity .9s; pointer-events: none; }
+.shade img { height: 100%; display: block; }
+.shade.mob { aspect-ratio: 1.15; }
+.shade.dark { filter: brightness(.3) contrast(1.15) drop-shadow(0 0 1.5px rgba(210, 220, 245, .6)); }
+.shade.l { left: 17%; height: 64vh; bottom: 6vh; } .shade.r { left: 83%; height: 66vh; bottom: 5vh; } .shade.l2 { left: 30%; height: 54vh; bottom: 10vh; }
+.shade.crowd { left: 50%; height: 44vh; bottom: 14vh; filter: brightness(.2) blur(.8px) drop-shadow(0 0 1px rgba(210, 220, 245, .4)); z-index: -1; }
+.shade.near { filter: brightness(.3) contrast(1.15) drop-shadow(0 0 2px rgba(200, 215, 255, .45)); }
+.shade.a1 { left: 6%; height: 84vh; bottom: -16vh; } .shade.a2 { left: 94%; height: 80vh; bottom: -16vh; }
+.shade.crowd-a { left: 12%; height: 40vh; bottom: -4vh; filter: brightness(.18) blur(.6px); }
+.shade.near.a2 img { scale: -1 1; }
+.shade.lit { filter: brightness(.75) contrast(1.1) drop-shadow(0 0 3px rgba(230, 235, 255, .8)); }
+.shade.hurt { filter: brightness(.6) sepia(1) hue-rotate(-40deg) saturate(3) !important; }
+.shade.gone { opacity: 0; }
+.shade.arrive { animation: arrive 1s var(--ease) both; }
+@keyframes arrive { from { opacity: 0; translate: 0 6vh; } }
+.shade.pulse { animation: pulse 1.6s ease-out; }
+@keyframes pulse { 30% { filter: brightness(.45) blur(1px); } }
+.lead.gold { color: #f0d79a; }
+.glints { z-index: 10; }

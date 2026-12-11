@@ -153,3 +153,5 @@ body.sc .fig { transition: transform .45s var(--ease), filter .4s, opacity .6s, 
 .flag.ally b { background: linear-gradient(90deg, #4a6aa8, #5d7fc0); }
 .flag.gone { opacity: 0; }
 .flag.grow b { box-shadow: 0 0 0 2px #f3d99a inset, 0 0 18px rgba(243, 217, 154, .8); }
+/* 인물용 .me 필터가 깃발까지 회색으로 만들던 것 */
+.flag.me:not(.act) { filter: none; }

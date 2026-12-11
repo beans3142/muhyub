@@ -109,3 +109,6 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
   .back { left: 12px; top: 10px; }
   .book { padding-top: 46px !important; }
 }
+.fxt { display: contents; }
+/* 방침 인장 아래 칸: 초식 이름표를 인장 왼쪽으로 */
+.panel.corner .move { right: var(--cr); }
