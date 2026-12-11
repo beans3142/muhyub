@@ -1,0 +1,33 @@
+{
+  "method": "v2 시작 버튼 → 고정 성인 비무 상태를 생성기로 주입 → 실제 Game.start / onCombat / iframe 버튼 → fight 결과 반영. 자연 조우 아님.",
+  "done": true,
+  "lastBout": {
+    "hp": 0,
+    "hurt": [
+      "오른다리"
+    ],
+    "turns": 1,
+    "fled": false,
+    "wound": {
+      "part": "오른다리",
+      "lv": 1
+    },
+    "used": true,
+    "y": 1514
+  },
+  "result": {
+    "stage": "패",
+    "win": false,
+    "draw": false,
+    "outcome": "실패",
+    "per": {
+      "txt": "절정으로 보이는 동문",
+      "level": "shown",
+      "know": 4
+    },
+    "res": "평상"
+  },
+  "v2": true,
+  "errors": [],
+  "missing": []
+}

@@ -1,0 +1,15 @@
+[
+  {
+    mode: 'gan',
+    turns: 27,
+    errors: [],
+    choiceCounts: [
+      3, 3, 3, 6, 4, 5, 5, 4,
+      5, 4, 4, 5, 4, 4, 4, 4,
+      5, 4, 5, 4, 0, 4, 5, 5,
+      4, 5, 5, 4
+    ]
+  },
+  { mode: 'ilhap', turns: 31, errors: [], choiceCounts: undefined },
+  { mode: 'yeonui', turns: 11, errors: [], choiceCounts: undefined }
+]

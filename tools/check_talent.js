@@ -33,7 +33,7 @@ for (const [name, custom] of CASES) {
     if (teachers.length) st.master++; if (teachers.some(b => b.realm >= 5)) st.masterHigh++;
     const lines = P.log.flatMap(c => c.lines.map(l => l.t));
     if (lines.some(t => /제자로 삼고 싶다|스승으로 모셨다/.test(t))) st.scout++;
-    for (const [rl, lv] of [['일류', 3], ['절정', 4], ['초절정', 5], ['화경', 6]]) { const c = P.log.find(c => c.lines.some(l => l.t.includes(`<b>${rl}</b>의 경지에 올랐다`))); if (c) (st.first[rl] = st.first[rl] || []).push(c.age); }
+    for (const [rl, lv] of [['일류', 3], ['절정', 4], ['초절정', 5], ['화경', 6]]) { const event = P.events.find(e => new RegExp(`^\\d+세에 ${rl}에 올랐다$`).test(e)); if (event) (st.first[rl] = st.first[rl] || []).push(parseInt(event)); }
   }
   st.ageMed.sort((a, b) => a - b);
   const dist = o => R.map((r, i) => o[i] ? `${r} ${o[i]}` : '').filter(Boolean).join(', ');

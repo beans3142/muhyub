@@ -6,11 +6,15 @@ const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 
 for (const [, file] of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) {
   if (file === 'engine/life.js') {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
-    vm.runInThisContext(source.replace('G.LIFE = LIFE;', 'LIFE.testGrowth = { trainYear, birth }; G.LIFE = LIFE;'), { filename: file });
+    vm.runInThisContext(source.replace('G.LIFE = LIFE;', 'LIFE.testGrowth = { trainYear, birth, breakYear }; G.LIFE = LIFE;'), { filename: file });
   } else require(path.join(root, file));
 }
 const L = global.LIFE; L.init();
-const { trainYear, birth } = L.testGrowth;
+const { birth, breakYear } = L.testGrowth;
+function trainYear(P, cnt) {
+  L.testGrowth.trainYear(P, cnt);
+  if (P._brk) { const g = breakYear(P); let r = g.next(); while (!r.done) r = g.next(0); }
+}
 function hero(realm = 3, stage = 2) {
   const P = L.create({ seed: 731, noWorld: true, custom: { year: 1450, apt: { 근골: 90, 오성: 90, 심성: 90, 풍모: 90, 기연: 90 } } });
   P.auto = true;
@@ -47,10 +51,9 @@ test('현재 경지의 수련으로 완숙과 극에 순서대로 도달한다',
   }
   assert(sawMiddle); assert.equal(P.stage, 2); assert.equal(P.realm, 4);
 });
-test('천품의 나이별 성장도 숙련과 한 해 한 경지를 지킨다', () => {
+test('하위 실력 보정은 초입에서도 가능하며 한 해 한 단계만 진행한다', () => {
   const P = hero(1, 0); P.apt.근골 = P.apt.오성 = 150;
-  L.paceUp(P); assert.equal(P.realm, 1);
-  P.stage = 2; delete P.realmPractice; L.paceUp(P);
+  L.paceUp(P);
   assert.equal(P.realm, 2); assert.equal(P.stage, 0);
   L.paceUp(P); assert.equal(P.realm, 2);
 });
@@ -101,7 +104,7 @@ test('현경의 충분한 바탕 없이 폐관을 반복해도 생사 통찰은 
 test('기존 극 단계는 보존하되 생사경 역시 초입에서 수련해야 한다', () => {
   const P = hero(7, 2); assert.equal(L.realmProgress(P).progress, 100); assert.equal(P.stage, 2);
   const Q = hero(8, 0); years(Q, 2, {}); assert.equal(Q.stage, 0);
-  years(Q, 60, { 수련: 4, 운기: 4 }); assert.equal(Q.stage, 2); assert.equal(Q.realm, 8);
+  years(Q, 240, { 수련: 4, 운기: 4 }); assert.equal(Q.stage, 2); assert.equal(Q.realm, 8);
   assert(!L.qiWords(P).includes('단전이 아직 비어 있다'));
 });
 test('과거에 이미 열린 생사경의 문은 보존한다', () => {

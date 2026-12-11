@@ -3,7 +3,7 @@
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="([^"?]+)/g)) { const src = m[1]; if (/ui\/core\.js$|(^|\/)ui(-pre)?\.js$/.test(src)) continue; require(path.join(root, src)); }
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) { const src = m[1]; if (!/^(data|engine|v2\/data|v2\/engine)\//.test(src)) continue; require(path.join(root, src)); }
 LIFE.init();
 if (process.env.LONG) { const o = LIFE.AF.save; LIFE.AF.save = function (P) { return P.age < 60 ? true : o.apply(this, arguments); }; }
 const N = +(process.argv[2] || 48), rep = {}, boundOdd = {}; let asks = 0, lives = 0, repLives = 0;

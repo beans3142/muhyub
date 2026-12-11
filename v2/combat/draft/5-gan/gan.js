@@ -1,5 +1,5 @@
 // 시안 5 · 간 — 찰나의 빛. 상대가 움직이는 찰나 시간이 멎고, 상대 몸 곳곳에 빛이 맺힌다.
-// 빛 하나가 선택지 하나다(셋, 많아도 넷). 하나를 짚으면 정적 뒤 섬광과 함께 그 수가 풀린다. 시간 제한 없음. 판정 없음.
+// 세 선택에서 시작한다. 직접 겪은 실패와 관찰로 대응·공격이 늘어나며 최대 일곱 자리를 쓴다. 시간 제한은 없다.
 (() => {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const Q = new URLSearchParams(location.search);
@@ -119,7 +119,7 @@ function togglePause() { paused = !paused; document.body.classList.toggle('pause
 $('#pause').onclick = togglePause;
 addEventListener('keydown', e => {
   if (e.key === ' ' || e.key === 'Escape') { e.preventDefault(); togglePause(); }
-  const n = +e.key; if (n >= 1 && n <= 4 && !busy) { const g = $$('.glint')[n - 1]; g && g.click(); }
+  const n = +e.key; if (n >= 1 && n <= 7 && !busy) { const g = $$('.glint')[n - 1]; g && g.click(); }
 });
 
 // ---------- 판정기로 돌리는 일대일(?sc=duel 또는 게임이 보낸 ?live) ----------
@@ -148,6 +148,8 @@ if (C || LIVE) {
     const f = B.fighters[plan.who], sh = plan.shown || plan.myo, c = g => BOUT.chance(B, plan, g), key = DEF.막기[sh] ? sh : '평';
     const gs = ['막기', '흘리기', '피하기']; if (!c('되받아치기').no) gs.push('되받아치기');
     const used = new Set(), L = gs.map(g => { const [nm, why] = DEF[g][key], opts = GAT[g].filter(x => !used.has(x)), at = opts[(lastAt[g] === opts[0] && opts[1]) ? 1 : 0] || opts[0]; used.add(at); lastAt[g] = at; return { at, name: nm, sub: `${c(g).word}. ${why}.${g === '되받아치기' ? ' 놓치면 깊다.' : ''}`, react: g }; });
+    const learned=BOUT.defenseChoices(B,plan), spots=['face','neck','torso','wrist','blade','flank','legs'];
+    for(const t of learned.slice(0,Math.max(0,7-L.length))){const at=spots.find(x=>!used.has(x));used.add(at);L.push({at,name:t.name,sub:t.tip,react:{guard:t.guard,strategy:t.strategy}});}
     const aimTxt = plan.aim ? ` ${plan.aim} 쪽이다.` : '';
     return { def: 1, lead: `${f.n}${BOUT.statusOf(B,plan.who).length ? ' · '+BOUT.statusOf(B,plan.who).slice(0,2).join(' · ') : ''} — ${plan.tell}. ${W[sh] ? W[sh] + ' ' : ''}「${plan.art}」${aimTxt}`, lights: L };
   }
@@ -182,7 +184,8 @@ if (C || LIVE) {
     if (heavyK[1] && heavyK[1] !== heavy) extra.push(atk('torso', deep, heavyK[1], `${fit(heavyK[1])}${M(heavyK[1]).tip.split(' · ').slice(0, 2).join('. ')}.`));
     if (fastK[1] && fastK[1] !== fast && fastK[1] !== trick) extra.push(atk('flank', light, fastK[1], `${fit(fastK[1])}${M(fastK[1]).tip.split(' · ')[0]}.`));
     const back = { at: 'legs', name: low ? '숨부터 고른다' : rnd(['반 걸음 물러선다', '칼을 거두고 자리를 잡는다', '거리를 벌려 숨을 고른다']), sub: `숨을 고르고 받을 자리를 잡는다.${low ? ' 숨이 턱에 찼다.' : ''}`, choice: { kind: 'stance' } };
-    if (weak) L.push(extra.shift()); else if (extra.length) L.push(rnd(extra));
+    if (weak) L.push(extra.shift()); else if (extra.length && BOUT.adaptation(me,foe).exchanges>=2) L.push(rnd(extra));
+    for(const t of BOUT.attackTactics(B,foeId).slice(0,2)) L.push({at:'wrist',name:t.name,sub:t.tip,choice:{kind:'atk',form:t.form,myo:t.myo,target:foeId,aim:t.aim,tactic:t.tactic}});
     L.push(back);
     const aid = BOUT.aidFor(B); if (aid) L.push({ at: 'wrist', name: aid + '을 쓴다', sub: '품속의 약을 쓴다. 그사이 상대가 움직인다.', choice: { kind: 'item', item: aid } });
     // 같은 자리에 빛이 겹치지 않게

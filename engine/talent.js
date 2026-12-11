@@ -6,8 +6,10 @@ const I = () => LIFE._in;
 const T = LIFE.T = {};
 
 // ---------- 2-1 재능의 그릇: 자질이 속도를 정한다 ----------
-// 타고나는 범위(3d6×5, 90까지)는 완만하게, 그 너머(특성·환골탈태·시작 설정)는 하늘만큼 가파르게
-const cur = a => a <= 50 ? 0.6 + 0.4 * Math.max(0, a) / 50 : a <= 90 ? Math.pow(1.02, a - 50) : 2.208 * Math.pow(1.05, a - 90);
+// 높은 자질도 한계효용이 줄어든다. 환골탈태가 수련 배율을 지수적으로 증폭시키지 않는다.
+const cur = a => a <= 50 ? 0.6 + 0.4 * Math.max(0, a) / 50 : 1 + 1.2 * Math.log1p((a - 50) / 30);
+// 같은 노력으로 초반에는 크게, 높은 경지에서는 조금씩 나아간다.
+T.growthMul = P => [2, 1.8, 1.5, 1.2, 0.85, 0.6, 0.4, 0.25, 0.16][P.realm] || 0.16;
 T.cur = cur;
 const nums = (P, k) => I().fxAll(P, k).filter(v => typeof v === 'number');
 const sum = (P, k) => nums(P, k).reduce((a, b) => a + b, 0);
@@ -66,9 +68,9 @@ T.sectHeir = (P, f) => {
 };
 const HEIR_PILL = { 3: ['중품', '상품'], 2: ['하품', '중품'], 1: ['하품', '하품'] };
 T.enlTrig = P => I().fxAll(P, 'enlTrig').some(Boolean);
-// 재능의 궤도(2-6): 나이별 바닥 경지. 천무지체·자질 140 이상 / 극품 체질·대종사·자질 110 이상 / 자질 85 이상·천재류
+// 재능의 궤도: 기초 실력(삼류·이류·일류)의 조기 성취만 보정한다. 절정부터는 실제 깨달음·수련·관문을 거친다.
 // 뛰어난 후기지수(이름난 문파의 직전제자)는 20대에 절정~초절정 초입이 보편이다(사용자 기준, 2026-12-01)
-const PACE = { 3: [[7, 1], [10, 2], [13, 3], [16, 4], [20, 5], [25, 6]], 2: [[10, 1], [13, 2], [17, 3], [21, 4], [28, 5]], 1: [[12, 1], [16, 2], [20, 3], [25, 4]] };
+const PACE = { 3: [[6, 1], [8, 2], [11, 3]], 2: [[8, 1], [11, 2], [15, 3]], 1: [[10, 1], [14, 2], [18, 3]] };
 T.paceOf = P => {
   const a = (apt(P, '근골') + apt(P, '오성')) / 2;
   let p = Math.max(0, ...nums(P, 'pace'));
@@ -172,13 +174,13 @@ T.year = function (P, cnt) {
       }
     }
   }
-  // 명문의 자제: 여덟에서 스물까지 두 해에 한 번 집안이 영약을 먹인다(위상이 높을수록 좋은 것)
-  if (T.isHeir(P) && P.age >= 8 && P.age <= 20 && P.age % 2 === 0) {
+  // 명문의 자제도 사문 지급과 합쳐 다섯 해 간격을 지킨다.
+  if (T.isHeir(P) && P.age >= 8 && P.age <= 20 && P.age % 5 === 0 && P.year - (P.flags.sectPillY || -99) >= 5) {
     const o = P.origin || {}, f = I().facDef((o.join || [])[0] || o.f) || (P.member && I().facDef(P.member.fid));
     const tier = HEIR_PILL[Math.min(3, Math.max(1, (f && f.prestige) || 1))];
     const g = P.age >= 16 ? tier[1] : tier[0];
     say(P, `${f ? f.n + '의 ' : ''}어른들이 ${g === '상품' ? '귀한' : g === '중품' ? '값비싼' : ''} 영약을 내렸다. 다른 아이들은 구경도 못 하는 약이다.`, 'muted');
-    I().givePill(P, g, null, null, { fid: f && f.id });
+    P.flags.sectPillY = P.year; I().givePill(P, g, null, null, { fid: f && f.id });
   }
   // 체질에 맞는 무공을 만난다(음·양 심법, 독공, 검): 맞는 것이 없을 때 해마다 15%
   const fit = I().fxAll(P, 'fit')[0];
@@ -202,6 +204,7 @@ T.year = function (P, cnt) {
     const cand = P.arts.filter(a => !a.lock && s12(a) >= 11 && gIdx(a.def.g) < 5 && !a.refined).sort((a, b) => gIdx(b.def.g) - gIdx(a.def.g))[0];
     if (cand) {
       const gi = gIdx(cand.def.g) + 1, old = cand.def.n;
+      cand.lineage = [...new Set([...(cand.lineage || []),old])];
       cand.def = Object.assign({}, cand.def, { g: GRADES[gi], tech: [1, 1.5, 2.2, 4, 8, 15][gi], n: '진' + old });
       cand.refined = true; cand.sung = Math.min(cand.sung, artMax(cand.def) * 0.75);
       say(P, `${I().J('「' + old + '」', '을를')} 몸에 맞게 고쳐 썼다. 군더더기를 덜어 내자 한 등급 위의 무공이 되었다: 「${cand.def.n}」(${GRADES[gi]}).`, 'big');
@@ -556,7 +559,7 @@ function* sectCommons(P, f, m, cls, pr) {
   if ((P.merit || 0) - gm >= 30 && P.year - (m.giftY || 0) >= 3) {
     m.giftMerit = P.merit; m.giftY = P.year;
     const kind = pkx(['pill', 'pill', 'manual', 'arms']);
-    if (kind === 'pill') { X.say(P, `공적 장부에 이름이 쌓였다. ${f.n}의 ${bud ? '약왕원' : tao ? '단방' : '약당'}에서 ${m.rank >= 3 ? '내문 제자 몫의' : '공을 세운 제자 몫의'} 영약 한 알을 내렸다.`, 'ok'); X.givePill(P, pr >= 3 && m.rank >= 3 ? '중품' : '하품', null, null, { fid: f.id }); return; }
+    if (kind === 'pill' && P.year - (P.flags.sectPillY || -99) >= 5) { P.flags.sectPillY=P.year; X.say(P, `공적 장부에 이름이 쌓였다. ${f.n}의 ${bud ? '약왕원' : tao ? '단방' : '약당'}에서 ${m.rank >= 3 ? '내문 제자 몫의' : '공을 세운 제자 몫의'} 영약 한 알을 내렸다.`, 'ok'); X.givePill(P, pr >= 3 && m.rank >= 3 ? '중품' : '하품', null, null, { fid: f.id }); return; }
     if (kind === 'manual') { const next = currOf(P, f).map(n => G.ARTS.find(a => a.n === n)).find(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= X.accessGrade(P) + 1 && T.artSeat(P, f, d));
       if (next) { m.cy = P.year; X.learn(P, next, `공적이 쌓여 ${archOf0(f)} 열람이 한 철 허락되었다. 차례를 앞당겨 익혔다`); return; } }
     X.say(P, `공적 장부에 이름이 쌓였다. ${f.rel === '불' ? '나한당에서 쇠심 박은 봉을' : '병기고에서 손에 맞게 다시 벼린 병기를'} 내주었다.`, 'ok'); P.weapon = Math.max(P.weapon || 0, 1); return;
@@ -584,9 +587,9 @@ function* sectYear(P, cnt) {
   const training = (cnt.수련 || cnt.사문 || cnt.폐관 || 0) > 0 || ['무학 정진', '소속의 일', '사제와 함께'].includes(P.plan);
   if (!m.cls) m.cls = T.assessClass(P, f);
   const cls = m.cls, quick = apt(P, '오성') >= 72 ? 1 : apt(P, '오성') <= 37 ? -1 : 0, gap = Math.max(1, { 갑: 1, 을: 1.5, 병: 2 }[cls] - quick)  /* 2026-12-03 사용자: 문파 무공이 너무 안 나온다 */, pr = Math.min(3, Math.max(1, f.prestige || 1));
-  // 반에 따른 영약: 갑 두 해마다, 을 네 해마다(위상이 높을수록 좋은 것)
-  if (P.age >= 8 && P.age <= 35 && cls !== '병' && P.year - (m.pillY || 0) >= (cls === '갑' ? 2 : 4)) {
-    m.pillY = P.year;
+  // 반·공적에 따른 영약: 갑 다섯 해, 을 일곱 해. 다른 사문 보상과 지급 시계를 공유한다.
+  if (P.age >= 8 && P.age <= 35 && cls !== '병' && P.year - (P.flags.sectPillY || -99) >= 5 && P.year - (m.pillY || m.since || P.year) >= (cls === '갑' ? 5 : 7) && P.merit - (m.pillMerit || 0) >= 35) {
+    m.pillY = P.year; P.flags.sectPillY = P.year; m.pillMerit = P.merit;
     const g = cls === '갑' ? (pr >= 3 ? (P.age >= 16 ? '상품' : '중품') : pr >= 2 ? '중품' : '하품') : (P.age >= 18 || (m.rank || 0) >= 2 ? (pr >= 3 ? '중품' : '하품') : pr >= 3 ? '하품' : '최하품');
     X.say(P, `${f.n}에서 ${cls === '갑' ? '장로의 친전제자에게' : P.age >= 18 || (m.rank || 0) >= 2 ? '공을 쌓은 제자에게' : '삼대제자 가운데 눈에 띈 아이에게'} 내리는 영약을 받았다.`, 'muted');
     X.givePill(P, g, null, null, { fid: f.id });

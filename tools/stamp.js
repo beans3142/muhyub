@@ -4,6 +4,6 @@
 const fs = require('fs'), path = require('path');
 const file = path.join(__dirname, '..', 'index.html');
 const v = Date.now().toString(36);
-const html = fs.readFileSync(file, 'utf8').replace(/<script src="((?:data|engine|ui|art)\/[^"?]+)(?:\?v=[^"]*)?"><\/script>/g, (_, src) => `<script src="${src}?v=${v}"></script>`);
+const html = fs.readFileSync(file, 'utf8').replace(/<script src="((?:data|engine|ui|art|v2\/combat\/engine)\/[^"?]+)(?:\?v=[^"]*)?"><\/script>/g, (_, src) => `<script src="${src}?v=${v}"></script>`);
 fs.writeFileSync(file, html);
 console.log('stamp', v, (html.match(/\?v=/g) || []).length, 'scripts');

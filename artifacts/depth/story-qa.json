@@ -1,0 +1,28 @@
+{
+  "lives": 1000,
+  "sagaLives": 397,
+  "sagaAdults": 379,
+  "adults": 947,
+  "completed": 168,
+  "crises": 349,
+  "captives": 70,
+  "rich": 73,
+  "storyKinds": 18,
+  "completedAdultPct": 44.3,
+  "raidOutcomes": [
+    "captured",
+    "injured",
+    "death",
+    "escaped"
+  ],
+  "realms": {
+    "0": 197,
+    "1": 331,
+    "2": 254,
+    "3": 92,
+    "4": 68,
+    "5": 56,
+    "6": 2
+  },
+  "seconds": 460.5
+}

@@ -180,7 +180,7 @@ CH.war = {
   init(P, S, i) {
     const side = i.sideOf(P);
     const mem = P.member && !['객경', '속가'].includes(P.member.kind) ? P.member : null, f = mem && i.facDef(mem.fid);
-    S.v.sworn = mem ? 1 : 0;
+    S.v.sworn = mem && !P.flags.ronin ? 1 : 0; S.v.fid = mem && mem.fid;
     S.v.hq = f ? f.n : side === '마' ? '교' : '맹';
     S.v.foe = S.v.foe || (side === '마' ? '무림맹' : '마교');
     S.v.txt = S.v.txt || '';

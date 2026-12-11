@@ -395,27 +395,30 @@ E.care = function (P) {
   }
 };
 // ---------- 3-3 영약 분배의 날(2026-12-02, docs/무협-클리셰-사전.md 13-2) ----------
-// 영약은 누가 받느냐가 곧 서열이다. 문파는 세 해마다 대 비무 뒤, 세가는 두 해마다 연말 회합, 마교는 세 해마다 성화의 날에 나눈다.
+// 영약은 사문 전체 지급과 합쳐 다섯 해 간격을 둔다. 같은 공적을 여러 지급 경로에서 중복 보상하지 않는다.
 // 받으면: 못 받은 사형제의 눈빛이 남고, 혼자 먹지 않는다. 호법을 서 줄 사람을 고른다. 아무도 없으면 기운이 날뛸 수 있다
 // 못 받으면: 받은 사형제가 호법을 청할 수 있다. 서 주면 정이 깊어지고, 돌아서면 시기가 남는다
-const ELIXIR_GAP = { sect: 3, clan: 2, demon: 3 };
+const ELIXIR_GAP = { sect: 5, clan: 5, demon: 5 };
 E.elixirDay = function* (P) {
   const f = myOrg(P); if (!f || !(LIFE.orgBound && LIFE.orgBound(P)) || P.age < 10) return;
+  if (P.realm >= 6 || P.year - (P.flags.sectPillY || -99) < 5) return;
   const gap = ELIXIR_GAP[f.lad]; if (!gap || (P.year + [...f.id].length) % gap) return;
   const { J, say, check, makeNpc, pk } = I(), m = P.member, mo = 12;
   const sect = f.lad === 'sect', clan = f.lad === 'clan', demon = f.lad === 'demon';
   const rival = peerOf(P, f, null);
   const score = (m.rank || 0) * 25 + Math.min(40, P.merit / 4) + P.realm * 8 + (m.cls === '갑' || m.noticed ? 15 : 0) + (clan && m.kind === '직계' ? 25 : 0) + P.R() * 30;
-  const me = score >= 55;
+  const me = score >= 70 && P.merit - (P.member.elixirMerit || 0) >= 45;
   const g = (f.prestige || 1) >= 3 && P.R() < 0.3 ? '상품' : '중품';
   const nth = (P.flags.elixirN = (P.flags.elixirN || 0) + 1);
   const day = sect ? fresh(P, 'ex_s', ['세 해 만의 대 비무가 끝났다. 장문인이 단 아래에 붉은 함을 열었다.', '대 비무의 마지막 판이 끝나자 장로 하나가 약방에서 함을 받쳐 들고 나왔다.', '대 비무 뒤 대전. 이번 함은 지난번보다 작았다. 사문 살림이 빠듯하다는 말이 돌았다.'])
     : clan ? fresh(P, 'ex_c', ['연말 회합 날, 가주가 큰상 머리에서 작은 옥함을 열었다. "올해는 누구 차례냐."', '연말 회합. 숙부들이 술잔을 내려놓았다. 가주가 옥함을 상 위에 올렸다.', '올해 회합은 조용했다. 가주가 옥함을 열기 전에 한참 자식들 얼굴을 훑었다.'])
     : demon ? fresh(P, 'ex_d', ['성화의 날. 제단 앞에 붉은 함이 놓였다. 교도들이 이마를 땅에 댔다.', '성화의 날. 천마의 이름을 세 번 외자 단주가 붉은 함을 열었다.']) : '';
   if (me) {
+    P.flags.sectPillY=P.year; m.elixirMerit=P.merit;
     const helpers = I().relPeople(P, ['스승', '사형', '사저', '사제', '사매', '벗', '의형제', '동료']).filter(b => !b.captive && b.bond >= 40 && b !== rival);
-    say(P, `${day} ${sect ? '내 이름이 불렸다.' : clan ? '가주의 손이 나를 가리켰다.' : '단주가 내 이름을 불렀다.'} ${LIFE.pillGN(g)} 영약 한 알이 손바닥에 놓였다. 돌아서는데 ${J(rival.name, '이가')} 박수를 치지 않는 것이 보였다.`, 'big', mo);
-    rival.bond -= 8; rival.rivalry = (rival.rivalry || 0) + 1; I().meet(P, rival, '맞수'); /* 겨뤄 승부가 안 났던 사람만 맞수가 된다 */
+    say(P, `${day} ${sect ? '내 이름이 불렸다.' : clan ? '가주의 손이 나를 가리켰다.' : '단주가 내 이름을 불렀다.'} ${LIFE.pillGN(g)} 영약 한 알이 손바닥에 놓였다. 돌아서는데 ${J(rival.name, '이가')} 함을 유심히 바라보는 것이 보였다.`, 'big', mo);
+    const envious = /질투|야심|호승|도도|승부/.test([rival.temper,rival.persona].join(' '));
+    rival.bond -= envious ? 4 : 0; rival.rivalry = (rival.rivalry || 0) + 1; if (envious) I().meet(P, rival, '맞수'); /* 겨뤄 승부가 안 났던 사람만 맞수가 된다 */
     const opts = helpers.slice(0, 2).map(b => [`${b.name}에게 호법을 부탁한다`, `정 ${b.bond >= 70 ? '깊음' : '보통'}`, 'fore']).concat([['혼자 문을 걸어 잠그고 먹는다', '날뛰는 기운을 잡아 줄 사람이 없다', 'fore'], ['먹지 않고 간직한다', '나중에 필요한 사람에게', 'fore']]);
     const ch = yield { ask: '영약의 차례', text: '영약은 혼자 먹지 않는다고 했다. 기운이 날뛸 때 등 뒤에서 잡아 줄 사람이 있어야 한다.', month: mo, options: opts };
     const pick = (opts[ch] || opts[opts.length - 2])[0]; say(P, `▸ ${pick}`, 'pick', mo);

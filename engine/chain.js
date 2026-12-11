@@ -20,7 +20,7 @@ C.fill = fillS;
 const now = P => P.year * 12 + (P.month || 1);
 
 C.start = function (P, id, v = {}) {
-  const D = (G.CHAINS || {})[id]; if (!D || P.chain) return false;
+  const D = (G.CHAINS || {})[id]; if (!D || P.chain || (id === 'war' && (P.flags.quiet || P.flags.retired))) return false;
   const S = P.chain = { id, step: D.first || 'start', at: now(P), since: now(P), v: Object.assign({}, v), n: {}, log: [] };
   if (D.init) D.init(P, S, I());
   return true;
@@ -62,6 +62,9 @@ function* interrupts(P, S, mo) {
 C.month = function* (P, mo) {
   const S = P.chain; if (!S) return;
   const D = G.CHAINS[S.id]; if (!D) { P.chain = null; return; }
+  if (S.id === 'war' && (P.flags.quiet || P.flags.retired || (S.v.sworn && (P.flags.ronin || !P.member || (S.v.fid && P.member.fid !== S.v.fid))))) {
+    yield* end(P, S, { t: '전선에서 물러났다. 군영의 일은 여기서 내려놓았다.', quit: true }); return;
+  }
   if (S.paused) {
     if (P.hurt < 2 && !P.closed) { /* 앓는 사이 문을 걸었으면 문을 열고 나올 때까지 접어 둔다(2026-12-08) */ S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다

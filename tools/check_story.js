@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const match of html.matchAll(/<script src="([^"?]+)/g)) {
   assert(fs.existsSync(path.join(root, match[1])), `missing script ${match[1]}`);
-  if (match[1] !== 'ui/core.js') require(path.join(root, match[1]));
+  if (!match[1].startsWith('ui/')) require(path.join(root, match[1]));
 }
 for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if (match[1].trim()) new vm.Script(match[1]);
 LIFE.init();

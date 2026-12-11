@@ -368,13 +368,51 @@ function friendOf(P, f, ex) {
 
 // 내가 기관의 수장일 때: 아래 사람을 다루는 일
 function* headYear(P, f, F, x) {
-  if (P.R() > 0.45) return;
-  const i = I(), n = i.makeNpc(P, `${x.n}의 제자`, [-2, -1], { martial: true }); n.org = f.n; n.fid = f.id; n.age = 16 + Math.floor(P.R() * 10);
-  const ch = yield { ask: `${x.n}의 ${x.head}`, text: `${x.n} 아래 ${J(n.name, '이가')} ${pk(P, ['맡긴 일을 두 번 그르쳤다', '일을 잘하는데 윗사람에게 대든다', '다른 기관으로 보내 달라 청한다'])}.`, month: P.month, who: n, options: [['엄히 다스린다', ''], ['따로 불러 사정을 듣는다', '심성'], ['그대로 둔다', '']] };
-  i.meet(P, n, '수하');
-  if (ch === 0) { st(P, 3); n.bond = (n.bond || 0) - 5; say(P, `${J(n.name, '이가')} 고개를 숙였다. ${x.n}이 조용해졌다.`, 'muted'); }
-  else if (ch === 1) { n.bond = (n.bond || 0) + 15; st(P, 2); say(P, `${J(n.name, '이가')} 집안 일을 털어놓았다. 그 뒤로 일을 그르치지 않는다.`, 'bond'); }
-  else say(P, '시간이 해결하기를 바랐다.', 'muted');
+  if (P.R() > .45) return;
+  const i=I(), key=f.id+':'+x.id, book=P.orgCases || (P.orgCases={});
+  const ledger=book[key] || (book[key]={roster:[],cases:{},last:-99});
+  if(P.year-ledger.last<2)return;
+  // 처리한 일은 먼저 후일담으로 돌아온다. 새 이름만 바꿔 같은 문제를 되풀이하지 않는다.
+  for(const c of Object.values(ledger.cases)) if(c.follow && P.year>=c.follow && !c.reported){
+    c.reported=true;ledger.last=P.year;
+    const n=P.bonds.find(n=>n.id===c.id);if(!n||n.alive===false)continue;
+    say(P, `${J(n.name,'이가')} 직접 찾아와 그 뒤의 일을 전했다. ${c.result}`, 'bond');
+    if(LIFE.REL){LIFE.REL.record(P,n,'promise',{trust:c.good?4:-2,loyalty:c.good?3:0},c.result);LIFE.REL.see(P,n);}return;
+  }
+  let pool=ledger.roster.map(id=>P.bonds.find(n=>n.id===id)).filter(n=>n&&n.alive!==false&&!n.gone);
+  if(pool.length<2 && ledger.roster.length<6){
+    const n=i.makeNpc(P,`${x.n}의 제자`,[-2,-1],{martial:true});n.org=f.n;n.fid=f.id;n.age=Math.max(16,P.age-8);i.meet(P,n,'수하');ledger.roster.push(n.id);pool.push(n);
+  }
+  const candidates=pool.flatMap(n=>['mistake','conflict','transfer'].filter(kind=>!ledger.cases[n.id+':'+kind]).map(kind=>({n,kind})));
+  if(!candidates.length)return;
+  const {n,kind}=pk(P,candidates),s=LIFE.REL?.state(P,n),ctx=LIFE.REL?.context(P,n);
+  const desc={mistake:'지난번 맡긴 일을 그르친 까닭을 설명하러 왔다',conflict:'다른 단원과 일하는 방식이 맞지 않는다고 했다',transfer:'다른 일을 배우고 싶다며 자리를 옮길 수 있겠느냐고 물었다'}[kind];
+  const opts=[{k:'listen',t:'남들 없는 곳에서 사정을 듣는다'}, {k:'discipline',t:kind==='mistake'?'책임을 분명히 하고 다시 맡긴다':'지금 맡은 일을 마칠 때까지 기다리게 한다'}];
+  if(kind==='mistake' && P.realm>(n.realm||0))opts.push({k:'teach',t:'며칠 곁에 두고 직접 가르친다'});
+  if(kind==='transfer' && (!s||s.trust>=25))opts.push({k:'transfer',t:'원하는 일을 함께 찾아 전근을 허락한다'});
+  if((P.wealth||0)>=5 && kind==='mistake')opts.push({k:'help',t:'손해를 메우고 다시 배울 시간을 준다'});
+  const ix=yield {ask:`${x.n}의 사람들`,text:`${n.name}를 따로 만났다. ${desc}.`,who:n,month:P.month,options:opts.map(o=>[o.t,''])};
+  const action=(opts[ix]||opts[0]).k;ledger.last=P.year;
+  const c=ledger.cases[n.id+':'+kind]={id:n.id,kind,choice:action,follow:P.year+2,good:false};
+  if(action==='teach'){
+    const effect=LIFE.REL?LIFE.REL.influence(P,n,'practice',2):'';n.bond=(n.bond||0)+4;st(P,2);c.good=true;c.result='함께 연습한 순서를 후배에게도 설명할 수 있게 되었다고 했다.';
+    say(P,`${J(n.name,'과와')} 새벽마다 일을 하나씩 다시 해 보았다. ${effect}`,'bond');
+  }else if(action==='transfer'){
+    n.assignment='새로운 업무 교습';n.bond=(n.bond||0)+5;st(P,1);c.good=true;c.result='옮긴 자리의 기초를 배우고 있다며, 먼저 맡았던 일도 인계했다고 했다.';
+    say(P,`${J(n.name,'과와')} 인계할 일과 새로 배울 것을 정했다. 당장 모든 일이 풀리지는 않겠지만 갈 길은 분명해졌다.`,'bond');
+  }else if(action==='help'){
+    P.wealth-=5;n.wealth=(n.wealth||0)+5;c.good=true;c.result='급한 손해를 메우고 일을 다시 배웠다며 장부를 가져왔다.';n.bond=(n.bond||0)+3;
+    if(LIFE.REL)LIFE.REL.influence(P,n,'help',1);say(P,'손해를 메울 돈 5냥을 내고, 다음번에는 함께 확인하기로 했다.','bond');
+  }else if(action==='listen'){
+    const chance=Math.max(.2,Math.min(.9,.3+(P.apt.심성||50)/250+(s?s.trust/250:0)+(ctx && ctx.warm ? .1 : 0)));
+    c.good=P.R()<chance;
+    if(c.good){n.bond=(n.bond||0)+5;st(P,2);c.result='그때 이야기한 방법을 시도해 보았고, 당장 풀린 것과 아직 어려운 것을 나누어 말했다.';say(P,`${J(n.name,'이가')} 처음에는 아끼던 말을 조금씩 꺼냈다. 나는 들은 뒤 다음에 확인할 일을 함께 정했다.`,'bond');}
+    else{c.result='아직 해결하지 못했다며 더 시간이 필요하다고 했다.';say(P,`${J(n.name,'이가')} 말을 고르다 끝내 다 설명하지는 못했다. 오늘은 결론을 강요하지 않았다.`,'muted');}
+  }else{
+    const strict=/엄격|원칙|성실/.test(n.temper||'');n.bond=(n.bond||0)+(strict?1:-3);st(P,2);c.good=strict;c.result=strict?'책임을 분명히 해 준 것이 도움이 되었다며 마친 일을 보여 주었다.':'시키는 일은 마쳤지만, 내 앞에서는 전보다 말을 아꼈다.';
+    if(LIFE.REL)LIFE.REL.record(P,n,'discipline',{respect:2,resentment:strict?0:4},'내가 책임과 기한을 정해 다시 맡겼다');say(P,'왜 책임을 물었는지 설명하고 기한을 정했다. 고개를 숙였다고 속까지 풀린 것은 아닐 것이다.','muted');
+  }
+  if(LIFE.REL){LIFE.REL.record(P,n,'work',{trust:c.good?3:0,loyalty:c.good?2:0},'맡은 일의 사정과 다음 할 일을 함께 이야기했다');LIFE.REL.see(P,n);}
 }
 
 // ---------- 화면: 내 세력과 남의 세력의 체제 ----------

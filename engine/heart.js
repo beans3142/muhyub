@@ -78,7 +78,7 @@ H.assign = function (P) {
       else if (r < 0.12) n.sok = { k: '주벽', st: 0, due: P.year + 1 + Math.floor(P.R() * 3), guile: 0 };
       else if (r < 0.2 && s) n.sok = { k: '편애', st: 0, due: P.year + 1 + Math.floor(P.R() * 2), guile: 0, fav: s.id };
     } else if (tea) {
-      if (r < 0.14) n.sok = { k: '시기', st: 0, due: null, guile: 15, pride: P.R() };
+      if (r < 0.14 && /자존|야심|도도|고집|호승|의심/.test(n.temper || '') && !/다정|의리|인자/.test(n.temper || '')) n.sok = { k: '시기', st: 0, due: null, guile: 15, pride: P.R() };
     }
     // 한 집에 속내 있는 부모는 하나까지
     if (n.sok && par && P.bonds.some(b => b !== n && b.sok && (b.rels.includes('아버지') || b.rels.includes('어머니')))) n.sok = null;
@@ -164,6 +164,8 @@ ARC.노름 = function* (P, n, s, mo) {
   const { check, say, hurtMe, gainTrait, money, moveTo, nearPlace, atText, J } = I();
   const k = keyOf(n), o = other(P, n), lv = H.read(P, n);
   if (s.st === 0) {
+    if(P.flags.jealousMentor && P.flags.jealousMentor!==n.id){done(P,s,'faded');return;}
+    P.flags.jealousMentor=n.id;
     const sense = lv >= 2 ? ` 새벽에 돌아온 ${k}의 소매에서 골패 하나가 굴러떨어졌다. 노름이다.` : lv >= 1 ? ` ${I().J(k, '은는')} 무언가 숨기고 있다. 돌아오는 발소리가 매번 무겁다.` : '';
     const opts = [['모른 척한다', ''], [o ? `${o.rels.includes('어머니') ? '어머니' : '아버지'}께 말씀드린다` : '이웃 어른께 털어놓는다', ''], ...(P.age >= 8 ? [['몰래 뒤를 밟는다', '들키면 혼난다']] : [])];
     const c = yield ask(P, n, '밤마다 비는 자리', `요즘 ${I().J(k, '이가')} 밤마다 집을 비운다. 쌀독이 전보다 빨리 빈다.${sense}`, opts, mo);
@@ -380,7 +382,7 @@ ARC.시기 = function* (P, n, s, mo) {
   const { check, say, hurtMe, gainTrait, makeNpc, meet, fightAsk, addFame, repAdd, giveArt, J, addHook } = I();
   const lv = H.read(P, n), k = '사부';
   if (s.st === 0) {
-    const sense = lv >= 2 ? ` 내가 칭찬받을 때마다 ${k}의 얼굴이 굳는다. 내가 너무 빨리 크는 것이다.` : lv >= 1 ? ` ${k}의 기분이 예전 같지 않다. 무엇이 마음에 걸리는 걸까.` : '';
+    const sense = lv >= 2 ? ` 내가 칭찬받을 때마다 ${k}의 얼굴이 굳는다. 내 성취가 마음에 걸리는 것은 아닐까.` : lv >= 1 ? ` ${k}의 기분이 예전 같지 않다. 무엇이 마음에 걸리는 걸까.` : '';
     const opts = [['실력을 감춘다', '수련이 더뎌진다'], ['더 매달려 가르침을 청한다', ''], ['다른 어른께 묻는다', '사부가 알면 서운해한다']];
     const c = yield ask(P, n, '사부의 눈길', `요즘 ${I().J(n.name, '은는')} 내가 초식을 펼치면 고개를 돌린다. 다른 제자들 앞에서 내 실수만 짚는다.${sense}`, opts, mo);
     echo(P, `${I().J(n.name, '이가')} 내 수련에 눈길을 주지 않았다.`, opts[c][0], mo);
@@ -412,7 +414,7 @@ ARC.시기 = function* (P, n, s, mo) {
   }
   // 3단계: 끝맺음
   const opts = [['정면으로 따져 묻는다', ''], ['비무를 청한다', '사부와 겨룬다'], ['다른 스승을 찾는다', '사부와 멀어진다'], ['숙이고 기다린다', '']];
-  const c = yield ask(P, n, '사부와 나', `더는 모른 척할 수 없다. ${I().J(n.name, '과와')} 나 사이에 금이 갔다.${lv >= 2 ? ' 사부는 나를 미워하는 게 아니다. 늙어 가는 자신이 두려운 것이다.' : ''}`, opts, mo);
+  const c = yield ask(P, n, '사부와 나', `더는 모른 척할 수 없다. ${I().J(n.name, '과와')} 나 사이에 금이 갔다.${lv >= 2 ? ' 사부가 내 성취를 말할 때마다 오래 침묵하는 것을 보았다. 그 침묵의 까닭을 직접 묻고 싶었다.' : ''}`, opts, mo);
   echo(P, `${I().J(n.name, '과와')} 나 사이에 금이 갔다.`, opts[c][0], mo);
   if (c === 0) {
     if (s.pride < 0.5 || lv >= 2) { say(P, `${I().J(n.name, '은는')} 오래 말이 없다가 고개를 떨궜다. "네 나이에 나는 너의 반도 못 됐다. 그게 견딜 수가 없었다." 그날 사부는 아껴 두던 절초를 처음으로 다 보여 주었다.`, 'big', mo); bump(n, 25); if (giveArt) giveArt(P, '다음 등급', n, `${n.name}에게서 끝내 전수받았다`); done(P, s, 'repent'); }

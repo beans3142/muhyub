@@ -117,7 +117,7 @@ W.trainMul = function (P, a) { const g = a && a.def && grp(a.def.k); return g ? 
 W.year = function (P, cnt) {
   if (!P.alive || P.age < 6) return;
   if (P.member) P.flags.everOrg = 1;
-  if (P.flags.quiet && (P.member || P.force) && !P.captivity) { P.flags.quiet = null; I().say(P, '강호와 연을 끊으려 했지만 다시 강호에 몸을 담았다.', 'muted'); }
+  // 기존 사적이 남아 있다는 이유로 은거 선택을 해제하지 않는다.
   const { mainArt, hasTrait, gainTrait, say } = I();
   const w = wp(P);
   let slots = (cnt.수련 || 0) + (cnt.사문 || 0) * 0.5 + (cnt.폐관 || 0) * 0.85;
@@ -198,7 +198,7 @@ W.filterOffers = function (P, pool) { if (!P.flags.quiet) return; for (let i = p
 W.quietYears = P => P.flags.quiet ? P.year - P.flags.quiet : 0;
 W.goQuiet = function (P, why) {
   if (P.flags.quiet) return;
-  P.flags.quiet = P.year; P.wpnFocus = P.wpnFocus || focusOf(P);
+  P.flags.quiet = P.year; P.plan = '생업'; P.flags.sectAt = null; P.wpnFocus = P.wpnFocus || focusOf(P);
   I().say(P, why || '칼을 벽에 걸고 강호 일에서 손을 뗐다. 이제 내 일은 생업과 식구다.', 'big');
   (P.events || []).push(`${P.age}세에 강호와 연을 끊었다`);
 };
@@ -223,6 +223,7 @@ const CIVIL_PAST = /동문|사형|사매|사저|사문|하산|문파가 위기|�
 const CIVIL_ID = new Set(['p13_roof', 'ag_ev_white']);
 W.tplOk = function (P, t) {
   if (P.flags.quiet && Q_SRC.has(t.src)) return false;
+  if (t.id && t.id.startsWith('genre_') && (P.origin.tag || []).includes(t.need && t.need.tag)) return true; // 내 출신에 직접 연결된 집안 사연은 무공 유무와 별개다
   if (!W.civil(P) || P.age < 15) return true;
   if (CIVIL_SRC.has(t.src) || CIVIL_ID.has(t.id)) return false;
   if (t.src === '소문' && t.id !== 'nw_gate') return false; // 명검·비급·파문자 소문을 쫓아다니는 것은 무인의 일이다. 산문을 연다는 소문만 듣는다

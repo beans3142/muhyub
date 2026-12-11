@@ -577,7 +577,8 @@ SP.rel = function (P, n, ctx) {
     return R('haera', 'foe', { you: '너' });
   }
   // 8. 벗·은인·아는 사람(친분)
-  const close = rels.includes('벗') || bond >= 55;
+  const rc = LIFE.REL ? LIFE.REL.state(P,n) : null;
+  const close = rc ? rc.trust >= 45 && rc.affection >= 50 && rc.resentment < 25 : rels.includes('벗') || bond >= 55;
   if (close && Math.abs(d) <= 12) return R('hae', 'friend');
   if (close && d > 12) return R(na >= 50 ? 'hage' : 'hae', 'friendO');
   if (close && d < -12) return R('haeyo', 'friendY', { humble: true });

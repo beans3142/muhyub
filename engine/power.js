@@ -28,7 +28,7 @@ CP.parts = function (P) {
   LIFE.wuwei(P); const w = P._ww; if (!w) return [];
   const pct = v => `×${v.toFixed(2)}`;
   return [
-    ['경지 기준', `${I().REALMS[P.realm]}${P.realm ? ' ' + LIFE.STAGES[P.stage] : ''}`, `×${w.st.toFixed(2)}(숙련)`],
+    ['경지 기준', `${I().REALMS[P.realm]}${P.realm >= 4 ? ' ' + LIFE.STAGES[P.stage] : ''}`, `×${w.st.toFixed(2)}(숙련)`],
     ['무학', (I().mainArt(P) ? `「${I().mainArt(P).def.n}」 ${I().sungTxt(I().mainArt(P))}` : '무공 없음'), pct(w.mh)],
     ['내공', LIFE.qiWords ? LIFE.qiWords(P).split(' · ')[0] : '', pct(w.ng)],
     ['내실', '정순도·운용·실전', pct(w.nae)],

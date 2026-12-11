@@ -160,8 +160,8 @@ W.TITLES_1538 = [['검존', '맹상'], ['도존', '팽천호'], ['불존', '혜�
 // ---- 시작점 ----
 // side: 큰 사건이 닿는 편(정·사·마·새외·관, 일반은 null) · lim: 태생이 묶는 처음 스탯 · sect: 열 살에 반드시 드는 문파 · kid: 어릴 적 동네 말 · entry: 일반 출신이 무림에 드는 길
 W.STARTS = {
-  jeong: { n: '정', side: '정', title: '화산 산하 마을', origin: 'huashan_125', home: 'huashan', fid: 'huashan', sect: 'huashan', kid: '산문 아래 마을', lim: { 근골: [10, 95] }, d: '화산파 산문 아래 소작 마을. 산 위의 종소리를 듣고 자란다. 열 살이면 산문을 넘는다.' },
-  shaolin: { n: '정', side: '정', title: '숭산 소림 아래 마을', origin: 'shaolin_108', home: 'songshan', fid: 'shaolin', sect: 'shaolin', kid: '숭산 아래 마을', lim: { 심성: [15, 100] }, d: '하남 숭산 소림사 아래 소작 마을. 새벽 종과 목탁 소리에 깬다. 열 살이면 산문에 든다. 승려가 될지 속가로 남을지는 그 뒤의 일이다.' },
+  jeong: { n: '정', side: '정', title: '화산 산하 마을', origin: 'huashan_125', home: 'huashan', fid: 'huashan', sect: 'huashan', kid: '산문 아래 마을', lim: { 근골: [10, 95] }, d: '화산파 산문 아래 소작 마을. 산 위의 종소리를 듣고 자란다. 열 살 무렵 입문 시험을 청할 수 있다.' },
+  shaolin: { n: '정', side: '정', title: '숭산 소림 아래 마을', origin: 'shaolin_108', home: 'songshan', fid: 'shaolin', sect: 'shaolin', kid: '숭산 아래 마을', lim: { 심성: [15, 100] }, d: '하남 숭산 소림사 아래 소작 마을. 새벽 종과 목탁 소리에 깬다. 열 살 무렵 입문 시험을 청할 수 있다. 승려가 될지 속가로 남을지는 그 뒤의 일이다.' },
   namgung: { n: '정', side: '정', title: '남궁세가 방계', origin: 'namgung_154', home: 'hefei', fid: 'namgung', kid: '세가 담장 안', lim: { 근골: [15, 100], 오성: [15, 100] }, d: '안휘 합비 남궁세가의 방계 집. 본가의 검을 바라보며 자란다. 핏줄은 같아도 본가와 방계의 자리는 다르다.' },
   tang: { n: '정', side: '정', title: '사천당가 방계', origin: 'tang_178', home: 'chengdu', fid: 'tang', kid: '당가 마을', lim: { 오성: [20, 100] }, d: '사천 성도 당가의 방계 집. 어려서부터 독초와 해독약 냄새를 맡고 자란다. 암기는 손이 먼저 배운다.' },
   sa: { n: '사', side: '사', title: '무창 부두 흑수방', origin: 'v2_heishui_dock', home: 'wuchang', fid: 'heishui', kid: '부두', lim: { 근골: [20, 100], 오성: [5, 90] }, d: '장강 무창 부두. 흑수방의 짐꾼 집에서 태어난다. 부두의 일이 곧 방의 일이다.' },

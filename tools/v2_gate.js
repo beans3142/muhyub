@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) {
   const src = m[1];
-  if (/ui\/core\.js$|(^|\/)ui(-pre)?\.js$/.test(src)) continue; // 화면 스크립트는 브라우저에서만 돈다
+  if (!/^(data|engine|v2\/data|v2\/engine)\//.test(src)) continue; // 화면 스크립트는 브라우저에서만 돈다
   require(path.join(root, src)); // v2/index.html은 <base href="../">라 주소가 저장소 맨 위 기준이다
 }
 LIFE.init();

@@ -600,6 +600,7 @@ function* repay(P) {
 const VISIT_CAP = 2;
 const ACTS = [
   { k: 'talk', t: '이야기를 나눈다', need: () => true },
+  { k: 'guide', t: '함께 수련하며 내가 아는 것을 가르친다', need: (P,n) => P.arts.length>0 && P.realm>=(n.realm||0) && P.age>=12 && P.hurt<2 },
   { k: 'teach', t: '가르침을 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.arts.length > 0 },
   { k: 'spar', t: '비무를 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.realm >= 1 && P.age >= 12 && (P.hurt || 0) < 2 && !has(n, ['아버지', '어머니', '배우자']) },
   { k: 'gift', t: '선물을 건넨다', need: P => P.wealth >= 0.8 },
@@ -623,6 +624,10 @@ function* doAct(P, n, k, lead0) {
   const i = I(); useVisit(P);
   const gap = P.year - (n.met ?? n.since ?? P.year), lead = lead0 !== undefined ? lead0 : RP.lead(P, n, '', null, true);
   const open = `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : ''}`;
+  if (LIFE.REL && k === 'guide') { const text=LIFE.REL.influence(P,n,'practice',2); say(P,`${J(n.name,'과와')} 비무 대신 초식을 천천히 맞춰 보았다. ${text}`,'art'); RP.note(P,n,'taught'); RP.saw(P,n); return; }
+  if (LIFE.REL && k === 'talk') { yield* LIFE.REL.conversation(P,n); RP.saw(P,n); return; }
+  if (LIFE.REL && k === 'confide') { yield* LIFE.REL.confide(P,n); RP.saw(P,n); return; }
+  if (LIFE.REL && k === 'teach' && LIFE.REL.lesson(P,n)) { RP.saw(P,n); return; }
   if (k === 'talk') {
     const line = LIFE.bondTalk && !lead ? LIFE.bondTalk(P, n) : '';
     say(P, `${open}${line}`.replace(/  +/g, ' '), 'bond');
@@ -785,6 +790,10 @@ RP.year = function* (P) {
   try {
     drift(P); ensureCast(P); ensureCrew(P); flavor(P);
     if (P._askN && P._askN.y === P.year && P._askN.n >= 7) return;
+    if (LIFE.REL && P.R()<.3) {
+      const candidates=P.bonds.filter(n=>alive(n) && (n.know||1)>=2 && !has(n,['원수','습격자']) && (n.home===P.place || sameSect(P,n) || n.contact==='near') && P.year-(n.deepTalkY||-99)>=3 && Object.values(LIFE.REL.state(P,n).topics).filter(t=>t.status!=='open').length<5);
+      if(candidates.length){const n=pk(P,candidates);n.deepTalkY=P.year;yield* LIFE.REL.conversation(P,n);return;}
+    }
     if (yield* repay(P)) return;
     const r = P.R();
     // 한 해에 고르는 장면은 하나까지(먼저 찾아옴 20% · 되풀이 30% · 찾아가기 10%). 한 해 사건이 늘어지지 않게 나머지 해는 짧은 마주침만
@@ -817,7 +826,7 @@ RP.chronicle = function (P, n) {
 RP.cardHtml = function (P, n, esc) {
   LIFE._curP = P;
   const ch = RP.chronicle(P, n), la = RP.lately(P, n);
-  let h = '';
+  let h = LIFE.REL ? LIFE.REL.cardHtml(P,n,esc) : '';
   if (la) h += `<p class="rplate"><b>요즘 사이</b> ${esc(la)}</p>`;
   if (ch.length) h += `<div class="rpchron"><b>함께 겪은 일</b><ol>${ch.slice(-10).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
   if (RP.canVisit(P, n)) { const left = RP.visitsLeft(P); h += P.rpWant === n.id ? '<p class="rpvis mut">곧 찾아갈 생각이다.</p>' : left ? `<button class="rpvis" data-visit="${n.id}">찾아간다 <small>올해 ${left}번 남음</small></button>` : '<p class="rpvis mut">올해는 더 찾아갈 틈이 없다.</p>'; }

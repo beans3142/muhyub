@@ -1292,6 +1292,7 @@ const Game = {
     while (!r.done) {
       if (this.run !== run) return; // 새 생이 시작되면 이전 진행은 멈춘다
       let ans;
+      if (L.CUT) { await L.CUT.flush(P,{fast:this.auto || this.speed>=50 || this.demo && !this.demo.hit,cancelled:()=>this.run!==run}); if(this.run!==run)return; }
       // 손으로 겨루는 판(v2/combat): 엔진이 {combat: 명세}를 내면 화면이 판을 띄우고 결과 단계를 돌려준다. 자동 진행·점검용 빨리 감기·화면 없음이면 null(엔진이 굴림으로 정한다)
       if (r.value && r.value.combat) {
         let res = null;
@@ -1342,6 +1343,7 @@ const Game = {
       r = gen.next(ans);
     }
     if (this.demo && !this.demo.hit && this.demo.tries++ < 40) { this.demo.seed++; seedRandom(this.demo.seed); return this.start(hooks, opts); } // 목표 나이 전에 죽으면 다시
+    if(L.CUT)await L.CUT.flush(P,{fast:this.auto || this.speed>=50,cancelled:()=>this.run!==run});
     hooks.onTick && hooks.onTick('end');
     await this.wait(800, run);
     if (this.run !== run) return;
@@ -1360,7 +1362,7 @@ const GUIDE = [
   '죽으면 한 생이 끝난다. 이룬 일이 업적으로 남고, 업적이 다음 생의 「타고날 것」을 연다.',
 ];
 const TIP = {
-  realm: '경지: 범인 → 삼류 → 이류 → 일류 → 절정 → 초절정 → 화경 → 현경 → 생사경. 돌파는 초입에서 시작하며, 그 경지에서 수련하고 힘을 다루어 완숙·극에 이른다. 내공의 양과 경지 숙련은 다르다',
+  realm: '삼류·이류·일류는 싸움 실력을 종합한 호칭이다. 절정 → 초절정 → 화경 → 현경 → 생사경부터 깨달음의 경지이며, 초입·완숙·극으로 깊어진다',
   ww: '전투력: 싸움 실력을 하나로 센 값. 경지가 오르면 크게 뛴다(삼류 무사 10 안팎, 절정 3천, 화경 500만, 현경 1억, 생사경 1조)',
   fame: '명성: 강호에 이름이 알려진 정도. 무명소졸에서 시작한다',
   plan: '방침: 한 해를 무엇에 쓸지. 수련·생업·유랑 등에 따라 크는 것과 만나는 일이 달라진다',
@@ -1372,7 +1374,7 @@ function unlockIntro(render) { const open = UNLOCKS.filter(u => u.open()).length
 const guideHTML = cls => `<ol class="${cls || 'guide'}">${GUIDE.map(g => `<li>${g}</li>`).join('')}</ol>`;
 const bodyText = P => { const b = P.hurt ? ['', '경상', '중상', '위중'][P.hurt] : P.poison ? '중독' : '성함', g = P.preg; return g && g.mom === 'me' && g.st >= 1 ? `${b} · 홀몸 아님 ${P.year * 12 + (P.month || 1) - g.start}달` : b; }; // 잉태가 몸 칸에 보인다(2026-12-09)
 const wwText = P => { if (L.CP) return L.CP.fmt(L.CP.of(P)); const w = L.wuwei(P); return w >= 1e8 ? (w / 1e8).toFixed(w >= 1e9 ? 0 : 1) + '억' : w >= 1e4 ? Math.round(w / 1e4).toLocaleString() + '만' : w >= 100 ? Math.round(w).toLocaleString() : w.toFixed(1); };
-const realmText = P => R[P.realm] + (P.realm ? ' ' + L.STAGES[P.stage] : '');
+const realmText = P => P.realm < 4 ? (L.GA ? L.GA.tile(P) : R[P.realm]) : R[P.realm] + ' ' + L.STAGES[P.stage];
 const nameText = P => P.dharma || P.name || '';
 // 한 해 안의 줄을 달 순서로(달이 없는 줄은 앞 줄의 달을 따른다)
 function byMonth(ls) { let m = 0; return ls.map((l, i) => ({ l, i, m: l.m ? (m = l.m) : m })).sort((a, b) => a.m - b.m || a.i - b.i).map(x => x.l); }
@@ -1386,6 +1388,7 @@ const nextText = P => { const ax = L.nextAxes(P); if (!ax) return null; const fi
 function realmTrainingView(P) {
   if (!P.realm) return '';
   const p = L.realmProgress(P), next = nextText(P);
+  if (P.realm < 4) return next ? `<div class="h5">무공 수련</div><div class="kv"><span>${P.realm < 3 ? '수련 방향' : esc(next.to) + '으로'}</span><b>${esc(next.need.replace('다음 경지에 필요한', '더 깊이 익히기 위한'))}</b></div>` : '';
   const mastery = ['새로 얻은 이치를 집중하여 펼치는 단계다. 수련과 실전으로 몸에 익힌다', '이치가 몸에 익었다. 여러 상황에서 자유롭게 펼치는 수련이 남았다', '지금 경지의 이치를 자유롭게 펼친다'][P.stage];
   let rows = `<span>숙련</span><b>${esc(mastery)}</b>`;
   if (next) rows += `<span>${esc(next.to)}으로</span><b>${esc(next.need)}</b>`;

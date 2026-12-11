@@ -9,7 +9,7 @@ assert '<base href="../">' in s, 'head tag not found'
 s = s.replace('<title>', '<title>v2 · ', 1)
 s = re.sub(r'\n\s*<a [^>]*id="v2Link"[^>]*>.*?</a>', '', s)  # 원래 시작 화면의 v2 버튼은 v2 쪽에 두지 않는다
 v = re.search(r'\?v=([a-z0-9]+)', s); ver = v.group(1) if v else '1'
-ins = ''.join(f'<script src="v2/{x}?v={ver}"></script>' for x in ['data/people.js', 'data/peers.js', 'data/world.js', 'data/evfix.js', 'engine/v2.js', 'ui-pre.js'])
+ins = ''.join(f'<script src="v2/{x}?v={ver}"></script>' for x in ['data/people.js', 'data/peers.js', 'data/world.js', 'data/relations.js', 'data/evfix.js', 'engine/v2.js', 'ui-pre.js'])
 core = re.search(r'<script src="ui/core\.js[^"]*"></script>', s)
 assert core, 'ui/core.js script tag not found'
 s = s[:core.start()] + ins + s[core.start():]

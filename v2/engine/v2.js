@@ -64,7 +64,7 @@ function castPeer(P, X, b) {
   if (!pool.length) return;
   const q = pool.sort((x, y) => strHash(x.id + P.seed) - strHash(y.id + P.seed))[0], old = b.name;
   b.name = q.name; b.v2id = q.id; b.v2peer = true; b.peer = true; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n;
-  if (q.want) b.want = q.want; if (q.personality) b.persona = q.personality; if (q.looks) b.looks = q.looks;
+  if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.looks = q.looks;
   for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(q.name);
 }
 function fixNames(P) {
@@ -463,14 +463,14 @@ const REGION_OF = id => (G.PLACES2[id] || {}).r;
 function reach(P, e) {
   const side = mySide(P), to = e.to || [], reg = P.region, here = P.place === e.at;
   const inSide = side && to.includes(side);
-  if (e.order && P.member && P.age >= (sideOfFac(I().facDef(P.member.fid)) === '마' ? 13 : 15) && !P.jail && !P.captivity) {
+  if (e.order && !P.flags.quiet && !P.flags.retired && !P.flags.ronin && P.member && P.age >= (sideOfFac(I().facDef(P.member.fid)) === '마' ? 13 : 15) && !P.jail && !P.captivity) {
     const sides = [].concat(e.order.side);
     if (side && sides.includes(side) && orderedFac(P, e)) return 'order';
     if (e.war && e.war.slice(0, 2).includes(P.member.fid)) return 'order'; // 쳐들어오는 쪽이든 막는 쪽이든 그 세력의 사람에게는 명이 내려온다
     if (HAULERS.includes(P.member.fid) && HAULING.includes(e.id)) return 'order'; // 표국·상단은 짐을 나르라는 일감이 온다
   }
   // 사문의 명이 닿지 않는 사람도 실력이나 이름이 있으면 그 편에서 사람을 보내 부른다(초빙)
-  if (e.order && !e.raid && P.age >= 16 && !P.jail && !P.captivity && ((P.realm || 0) >= 3 || (P.fame || 0) >= 300)) {
+  if (e.order && !P.flags.quiet && !P.flags.retired && !e.raid && P.age >= 16 && !P.jail && !P.captivity && ((P.realm || 0) >= 3 || (P.fame || 0) >= 300)) {
     const sides = [].concat(e.order.side), want = side || '정';
     if (sides.includes(want) && P.R() < 0.6) return 'invite';
   }
@@ -592,8 +592,8 @@ function startSetup(P) {
   for (const [k, [lo, hi]] of Object.entries(lim)) if (k in P.apt) P.apt[k] = Math.max(lo, Math.min(hi, P.apt[k] + (lo >= 20 ? 5 : 0)));
   if (P.aptBorn) Object.assign(P.aptBorn, P.apt);
   // 산문 아래 마을의 아이는 열 살에 반드시 그 문을 넘는다
-  if (st.sect && P.flags.sectAt) P.flags.sectAt.sure = true;
-  if (st.sect && !P.flags.sectAt && !P.member) P.flags.sectAt = { fid: st.sect, age: 10, sure: true, rank: 0 };
+  if (st.sect && P.flags.sectAt) P.flags.sectAt.sure = false;
+  if (st.sect && !P.flags.sectAt && !P.member) P.flags.sectAt = { fid: st.sect, age: 10, sure: false, rank: 0 };
   i.say(P, st.d, 'world');
 }
 const warOn = X => (X.firedSet.war1 != null || X.firedSet.war1_alt != null) && X.firedSet.luoyang_truce == null && X.firedSet.truce_alt == null && (X.firedSet.war2 == null);
@@ -732,13 +732,14 @@ const FRONT = {
 };
 function warFront(P, e) {
   if (!P.chain || P.chain.id !== 'war') return;
-  P.chain.v.sworn = 1;
+  if (!P.chain) return;
+  P.chain.v.sworn = P.member && !P.flags.ronin ? 1 : 0;
   const l = FRONT[e.id]; if (!l) return;
   P.chain.v.front = P.chain.v.where = l[(P.seed + P.year) % l.length];
 }
 function* orderScene(P, e, mo) {
   const i = I(), f = P.member && i.facDef(P.member.fid);
-  if (!e || !P.alive) return;
+  if (!e || !P.alive || P.flags.quiet || P.flags.retired || P.flags.ronin) return;
   if (f && HAULERS.includes(f.id)) { if (HAULING.includes(e.id)) yield* haulScene(P, e, mo); return; }
   const txt = e.order.txt;
   i.say(P, `${f ? f.n + '에서 명이 내려왔다. ' : ''}${txt}`, 'big', mo);
@@ -780,6 +781,7 @@ function supportScene(P, e, mo) {
 }
 // 초빙: 사문의 명이 닿지 않는 사람에게 그 편이 사람을 보낸다. 가고 말고는 내가 정한다
 function* inviteScene(P, e, mo) {
+  if (P.flags.quiet || P.flags.retired) return;
   const i = I(); if (!e || !P.alive) return;
   const side = mySide(P) || '정';
   const who = side === '마' ? '교의 전령이' : side === '사' ? '사도련의 사자가' : '무림맹의 사람이';
@@ -858,7 +860,7 @@ function meetV2(P, p, rel) {
   if ((P.bonds || []).some(b => b.v2id === p.id)) { const b = P.bonds.find(x => x.v2id === p.id); if (rel) i.meet(P, b, rel); return b; }
   const n = i.makeNpc(P, roleOf(p.seat, '고수'), [0, 0], { name: p.name, sex: p.sex, band: [Math.max(0, realmAt(p, P.year)), Math.max(0, realmAt(p, P.year))] });
   n.v2id = p.id; n.age = P.year - p.born; n.epithet = p.ep || null; n.fid = p.fid; n.org = (FDEF[p.fid] || {}).n; n.realm = realmAt(p, P.year);
-  if (p.want) n.want = p.want; if (p.voice) n.voice = p.voice;
+  if (p.want) n.want = p.want; if (p.voice) n.voice = p.voice; if (p.personality) { n.persona=p.personality; n.temper=p.personality; }
   i.meet(P, n, rel);
   return n;
 }
@@ -954,7 +956,7 @@ function meetPeer(P, q, rel) {
     const y = P.year, r = peerRealm(q, y);
     b = i.makeNpc(P, roleOf(q.seat, '후기지수'), [0, 0], { name: q.name, sex: q.sex, band: [r, r] });
     b.v2id = q.id; b.v2peer = true; b.age = y - q.born; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n; b.peer = true;
-    if (q.want) b.want = q.want; if (q.personality) b.persona = q.personality; if (q.looks) b.looks = q.looks;
+    if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.looks = q.looks;
   }
   i.meet(P, b, rel);
   return b;
@@ -997,7 +999,7 @@ function quietAnswer(P, v) {
     P.v2.rumorY = P.year; v.text = v.text + ' ' + why;
   }
   // 열 살에 집 앞 사문에 드는 출신은 그 전에 다른 문파의 산문 시험을 보러 떠나지 않는다(화산 아이가 무당 산문 앞에 서는 일)
-  if (/^산문(이 열린다|의 제자 시험)$/.test(k) && !P.member && (W.STARTS[P.v2.start] || {}).sect && P.age < 11) { const r = opts.findIndex(o => /집에 남는다|나서지 않는다/.test(label(o))); if (r >= 0) return r; }
+  if (k === '산문이 열린다' && !P.member && (W.STARTS[P.v2.start] || {}).sect && P.age < 11) { const r = opts.findIndex(o => /집에 남는다|나서지 않는다/.test(label(o))); if (r >= 0) return r; }
   // 교의 아이는 열다섯에 교를 나갈 길이 없다. 성인식은 묻지 않고 교에 남는다(배교자는 쫓긴다)
   if (k === '성인식' && P.member && P.member.fid === 'demon') { const r = opts.findIndex(o => /에 남아 수련한다/.test(label(o))); if (r >= 0) return r; }
   return null;

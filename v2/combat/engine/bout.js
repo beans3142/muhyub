@@ -291,7 +291,11 @@ function guardChance(B, a, d, mk, guard, view) {
     }
     default: return 0.08;
   }
-  return clamp(p + set - early + (d.id === 'me' ? B.spec.context?.guard || 0 : 0), 0.05, 0.95);
+  const record=adaptation(d,a).guards[mk+':'+guard];
+  const practice=record ? Math.min(.14,record.fail*.025+record.ok*.015) : 0;
+  const read=adaptation(a,d).responses[guard]||0;
+  const predict=Math.min(.12,Math.max(0,read-2)*.025)*(a.exp||0);
+  return clamp(p + practice - predict + set - early + (d.id === 'me' ? B.spec.context?.guard || 0 : 0), 0.05, 0.95);
 }
 const canCounter = (B, d, a) => (d.readLv || 0) >= 1 || !!(viewOf(B,d,a) || {}).habitK;
 const chanceWord = p => p >= 0.8 ? '거의 확실하다' : p >= 0.62 ? '해볼 만하다' : p >= 0.42 ? '반반이다' : p >= 0.25 ? '어렵다' : '거의 안 된다';
@@ -322,6 +326,10 @@ function strike(B, who, to, form, mk, guard, aim) {
   const a = B.fighters[who], d = B.fighters[to]; if (!a || !d || !a.alive || !d.alive) return [];
   if (aim && (!PART.includes(aim) || d.missing.includes(aim))) aim = null;
   mk = MYO[mk] ? mk : W2M[mk] || '평';
+  const adjustment=guard && typeof guard==='object' ? guard : null;
+  if(adjustment)guard=adjustment.guard;
+  const learned=adjustment && learnedGuards(B,d,a,mk).some(x=>x.guard===guard && x.strategy===adjustment.strategy);
+  if(learned){d.sta=clamp(d.sta-.025,0,1);d.t+=adjustment.strategy==='기다림'?1:0;}
   if (guard === '비키기') guard = '피하기';
   const ev = [], M = MYO[mk];
   const base = { who, to, art: form.n, myo: mk, my: M.g, fam: M.fam, sm: M.fam ? styleMul(M.fam, d.sty) : 1, weight: mk, guard: guard || null };
@@ -337,8 +345,9 @@ function strike(B, who, to, form, mk, guard, aim) {
   }
   if (opened) a.open = 1; let dmg = dmgOf(B, a, d, form, mk), out = 'hit', note = ''; a.open = 0;
   if (aim && lvOf(d, aim)) dmg *= 1 + 0.08 * lvOf(d, aim);
-  const p = guard ? guardChance(B, a, d, mk, guard) : (a.mob ? Math.max(0.02, 0.08 - trSum(d, 'mobHit')) : 0.08);
+  const p = guard ? Math.min(.95,guardChance(B, a, d, mk, guard)+(learned ? .05 : 0)) : (a.mob ? Math.max(0.02, 0.08 - trSum(d, 'mobHit')) : 0.08);
   const ok = B.R() < p;
+  const tactic=a.currentTactic; if(tactic){dmg*=1.08;a.currentTactic=null;}
   if (guard === '막기') { if (ok) { out = 'block'; dmg *= mk === '강' ? 0.45 : mk === '쾌' ? 0.18 : 0.3; d.sta = clamp(d.sta - (mk === '강' ? 0.12 : 0.04), 0, 1); } else { out = 'break'; dmg *= 0.85; } }
   else if (guard === '흘리기') { if (ok) { out = 'parry'; dmg *= 0.12; a.t += 2 + 0.5 * (d.myos.유 || 0); d.open = 1; } else { out = 'slip'; dmg *= 1.15; } }
   else if (guard === '피하기') { if (ok) { out = 'evade'; dmg = 0; } }
@@ -347,10 +356,13 @@ function strike(B, who, to, form, mk, guard, aim) {
       const cd = dmgOf(B, d, a, { n: '되받아치기', pow: 0.5 }, '평') * 0.9;
       a.hp = clamp(a.hp - cd, 0, 1); ev.push(Object.assign({ k: 'counter', dmg: cd }, base));
       if (a.hp <= 0) { a.alive = false; ev.push({ k: 'fall', who: a.id, by: d.id, art: '되받아치기' }); }
+      learnExchange(a,d,mk,guard,'counter',form);
       return ev;
     }
     out = 'slip'; dmg *= 1.3;
   } else if (ok) { out = 'evade'; dmg = 0; note = '저절로'; }
+  if(learned && dmg>0)dmg*=.84;
+  learnExchange(a,d,mk,guard,out,form);
   // 급소: 기술의 비. 약한 곳을 노리면 더
   let crit = false;
   if (dmg > 0) {
@@ -358,7 +370,7 @@ function strike(B, who, to, form, mk, guard, aim) {
     if (B.R() < cp) { crit = true; dmg *= 1.5; }
   }
   d.hp = clamp(d.hp - dmg, 0, 1);
-  const e = Object.assign({ k: out, dmg, note, crit, fx: form.fx || null, aim: aim || null }, base);
+  const e = Object.assign({ k: out, dmg, note: learned ? '앞서 겪은 수를 바탕으로 대응을 고쳤다' : note, learned:!!learned, tactic:tactic||null, crit, fx: form.fx || null, aim: aim || null }, base);
   // 크게 맞으면 부위가 상한다(유리몸은 잘 상한다). 노린 곳이 있으면 거기. 지도비무의 제자는 다치지 않는다
   // 상처: 세게 맞을수록 잘 남고 깊다. 노린 곳이 있으면 거기, 이미 다친 곳을 또 맞으면 한 단계 깊어진다
   if (dmg >= 0.08 && d.hp > 0 && !(B.guide && d.id === 'me')) {
@@ -381,6 +393,47 @@ function strike(B, who, to, form, mk, guard, aim) {
   return ev;
 }
 
+// 전투 중의 학습: 상대별로 직접 주고받은 수와 실패한 대응만 기억한다.
+function adaptation(f,other){
+  const mem=f.adaptation || (f.adaptation={});
+  return mem[other.id] || (mem[other.id]={exchanges:0,attacks:{},guards:{},responses:{},lastForm:null,lastGuard:null});
+}
+function learnExchange(a,d,mk,guard,out,form){
+  const am=adaptation(a,d),dm=adaptation(d,a),success=['block','parry','evade','counter'].includes(out);
+  am.exchanges++;dm.exchanges++;dm.attacks[mk]=(dm.attacks[mk]||0)+1;
+  if(guard){
+    const key=mk+':'+guard,entry=dm.guards[key] || (dm.guards[key]={n:0,ok:0,fail:0});
+    entry.n++;entry[success?'ok':'fail']++;
+    am.responses[guard]=(am.responses[guard]||0)+1;dm.lastGuard=guard;
+  }
+  am.lastForm=form?.n || null;
+}
+function learnedGuards(B,defender,attacker,mk){
+  const m=adaptation(defender,attacker),list=[];
+  const defs=[['막기','완충','칼을 비스듬히 세우고 힘을 나누어 받는다','실패했던 정면 받기를 고쳤다. 충격을 줄이지만 숨을 더 쓴다'],['흘리기','기다림','손이 먼저 나가지 않게 끝까지 기다려 흘린다','칼에 끌려갔던 경험을 살린다. 조금 늦게 움직인다'],['피하기','사선','전에 물러난 쪽을 바꿔 사선으로 빠진다','같은 길로 물러나 따라잡힌 경험을 고쳤다']];
+  for(const [guard,strategy,name,tip] of defs){
+    const record=m.guards[mk+':'+guard];
+    if(record && (record.fail>=1 || record.ok>=2) && m.exchanges>=2)list.push({guard,strategy,name,tip,level:Math.min(3,record.n)});
+  }
+  return list;
+}
+function defenseChoices(B,plan){
+  const d=B.fighters.me,a=B.fighters[plan.who];if(!a)return [];
+  const shown=plan.shown||plan.myo;
+  return learnedGuards(B,d,a,shown);
+}
+function attackTactics(B,target=B.main){
+  const f=B.fighters.me,tg=B.fighters[target];if(!tg||tg.mob)return [];
+  const mem=adaptation(f,tg);if(mem.exchanges<2)return [];
+  const list=[],forms=f.forms.filter(x=>!x.no),form=forms.find(x=>x.n!==mem.lastForm)||forms[0];if(!form)return [];
+  const most=Object.entries(mem.responses).sort((a,b)=>b[1]-a[1])[0];
+  if(most && most[1]>=2 && (owned(f,'변')||owned(f,'유')))list.push({name:most[0]==='막기'?'칼을 붙잡게 한 뒤 빈 쪽으로 바꿔 친다':'방금 받아 낸 장단을 바꾸어 친다',tip:'상대가 두 번 이상 보인 대응을 이용한다. 상대도 이 변화를 다시 읽을 수 있다',tactic:'change',myo:owned(f,'변')?'변':'유',form});
+  const repeated=Object.entries(mem.attacks).find(([,v])=>v>=2);
+  if(repeated)list.push({name:'되풀이된 수가 끝나는 순간을 노린다',tip:'직접 두 번 이상 본 수의 끝을 기다린다. 다음 차례가 조금 늦어진다',tactic:'timing',myo:'평',form});
+  const view=tg.info,weak=Object.keys(tg.hurt||{}).find(p=>view?.seen.has('hurt:'+p)&&tg.hurt[p]);
+  if(weak)list.push({name:'상처 난 '+weak+' 쪽으로 움직임을 몰아간다',tip:'확인한 상처 때문에 불편해진 움직임을 이용한다',tactic:'pressure',myo:owned(f,'쾌')?'쾌':'평',form,aim:weak});
+  return list;
+}
 // ---------- 차례 진행 ----------
 // 화면이 부르는 순서: B.waiting()이 'me'이면 B.options()를 보여 주고 B.act(choice)를 부른다.
 // 아니면 B.intent()로 상대가 하려는 것(기척)을 보여 주고, B.step(askReact)이 그 수를 진행한다.
@@ -409,6 +462,8 @@ function act(B, choice) {
     const form = typeof choice.form === 'object' && choice.form ? choice.form : me.forms.find(f => f.n === choice.form) || me.forms[0];
     const to = alive(B, choice.target) ? choice.target : (foesOf(B, me).find(f => f.id === B.main) || foesOf(B, me)[0] || {}).id;
     let mk = choice.myo || W2M[choice.weight] || '평'; if (!owned(me, mk)) mk = '평';
+    const tactic=choice.tactic && attackTactics(B,to).find(t=>t.tactic===choice.tactic);
+    if(tactic){me.currentTactic=tactic.tactic;me.sta=clamp(me.sta-.03,0,1);if(tactic.tactic==='timing')wait+=1;}
     spend(me, mk, form);
     const d = B.fighters[to];
     const guard = d ? decideGuard(B, d, me, mk) : null;
@@ -483,7 +538,9 @@ function decideGuard(B, d, a, mk, shownMk) {
   const D = dmgOf(B, A, d, typForm(a), look, true), C = dmgOf(B, d, A, { pow: 0.5 }, '평', true), rA = rateOf(B, A, d);
   const sc = gs.map(g => [g, guardValue(B, A, d, look, g, view, D, C, rA)]);
   const mx = Math.max(...sc.map(x => Math.abs(x[1]))) || 1;
-  return soft(B, sc.map(([g, v]) => [g, v / mx]), temp(d));
+  const picked=soft(B,sc.map(([g,v])=>[g,v/mx]),temp(d));
+  const learned=learnedGuards(B,d,a,look).find(x=>x.guard===picked);
+  return learned && d.exp>.25 ? learned : picked;
 }
 // 공격: 묘리마다 시간당 기댓값. 상대가 가장 좋은 받는 법을 고른다고 보고(제로섬), 굳히기·잔상·흘릴 자리의 몫을 더해 내 대기로 나눈다
 function attackRates(B, f, tg, view) {
@@ -564,9 +621,9 @@ function step(B, askReact) {
   if (!tg || !tg.alive) { f.t = B.clock + baseWait(B, f) / 2; return finish(B,timed); }
   spend(f, mk, form);
   let rx;
-  if (tg.id === 'me' && askReact) { rx = askReact(plan); if (rx && typeof rx === 'object') rx = rx.guard; if (rx === '비키기') rx = '피하기'; if (rx === '되받아치기' && !canCounter(B, tg, f)) rx = null; }
+  if (tg.id === 'me' && askReact) { rx = askReact(plan); if (rx && typeof rx === 'object' && !rx.strategy) rx = rx.guard; if (rx === '비키기') rx = '피하기'; if (rx === '되받아치기' && !canCounter(B, tg, f)) rx = null; }
   else rx = decideGuard(B, tg, f, mk, plan.shown);
-  if (tg.id === 'me' && rx) { (tg.guards = tg.guards || []).push(rx); if (tg.guards.length > 4) tg.guards.shift(); }
+  if (tg.id === 'me' && rx) { (tg.guards = tg.guards || []).push(typeof rx==='object'?rx.guard:rx); if (tg.guards.length > 4) tg.guards.shift(); }
   const ev = timed.concat(strike(B, f.id, tg.id, form, mk, rx, plan.aim));
   if (plan.fake) ev.forEach(e => { if (e.who === f.id && e.to === tg.id && (e.k === 'slip' || e.k === 'hit' || e.k === 'break')) e.fake = plan.shown; });
   // 지속 피해는 행동 횟수와 독립적이다.
@@ -881,7 +938,7 @@ function pickMode(spec, r) { if (spec.important && spec.foes.length === 1) retur
 const tune = o => { if (Number.isFinite(o.BASE_DMG) && o.BASE_DMG>0) BASE_DMG=o.BASE_DMG; if (Number.isFinite(o.KA) && o.KA>0) KA=o.KA; };
 const weightOf = (f, form, w) => { const mk = W2M[w] || w || '평'; return [1 + (MYO[mk] ? MYO[mk].wait : 0) / 10, MYO[mk] ? MYO[mk].pow : 1]; };
 const aidFor = B => { const f=B.fighters.me, has=k=>B.items[k]>0;return f.conditions.poison&&has('해독단')?'해독단':f.hp<.65&&has('금창약')?'금창약':f.conditions.internal&&has('호심단')?'호심단':null; };
-const BOUT = { aidFor, statusOf, advance: CON.advance, conditions: CON, intent, tune, BEAT, MY, GLYPH, MYO, MYO_KEYS, TR, HABIT, TELL, W2M, styleMul, create, queue, queueX, peek, peekX, next, waiting, options, act, step, strike, join, result, say, chance, chanceWord, seenOf, canCounter, specFromGame, applyResult, npcBody, myosOf, pickMode, alive, weightOf, decideGuard, decideAttack, baseWait, know, owned, guardValue, ROMAN, WNAME, hurtTxt, PART };
+const BOUT = { adaptation, defenseChoices, attackTactics, aidFor, statusOf, advance: CON.advance, conditions: CON, intent, tune, BEAT, MY, GLYPH, MYO, MYO_KEYS, TR, HABIT, TELL, W2M, styleMul, create, queue, queueX, peek, peekX, next, waiting, options, act, step, strike, join, result, say, chance, chanceWord, seenOf, canCounter, specFromGame, applyResult, npcBody, myosOf, pickMode, alive, weightOf, decideGuard, decideAttack, baseWait, know, owned, guardValue, ROMAN, WNAME, hurtTxt, PART };
 // 게임 안 창(?live)에서는 시안 목록으로 가는 길을 숨긴다
 if (typeof document !== 'undefined' && typeof location !== 'undefined' && /[?&]live\b/.test(location.search)) { const s = document.createElement('style'); s.textContent = 'a[href="../../"]{display:none!important}'; document.head.appendChild(s); }
 if (typeof module !== 'undefined' && module.exports) module.exports = BOUT;

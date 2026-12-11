@@ -6,7 +6,7 @@
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="([^"?]+)/g)) { if (/ui\/core\.js$|(^|\/)ui(-pre)?\.js$/.test(m[1])) continue; require(path.join(root, m[1])); }
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) { if (!/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) continue; require(path.join(root, m[1])); }
 LIFE.init();
 const N = +(process.argv[2] || 48), SHOW = process.argv.includes('--show') ? +process.argv[process.argv.indexOf('--show') + 1] : 3;
 if (process.argv.includes('--long')) { const o = LIFE.AF.save; LIFE.AF.save = function (P) { return P.age < 60 ? true : o.apply(this, arguments); }; }

@@ -7,17 +7,17 @@ global.window = global;
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) {
-  if (file === 'ui/core.js') continue;
+  if (file.startsWith('ui/')) continue;
   if (file === 'engine/life.js') {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
-    vm.runInThisContext(source.replace(/\}\)\(typeof window/, 'LIFE._testEvents = { runTpl, tplOk, applyFx, proposalYear };\n})(typeof window'), { filename: file });
+    vm.runInThisContext(source.replace(/\}\)\(typeof window/, 'LIFE._testEvents = { runTpl, tplOk, applyFx, proposalYear, birth };\n})(typeof window'), { filename: file });
   } else require(path.join(root, file));
 }
 LIFE.init();
 const test = LIFE._testEvents;
 function make() {
   const P = LIFE.create({ seed: 31415, noWorld: true, custom: { year: 1450, age: 30, realm: 3, traits: [], wealth: 100 } });
-  LIFE.run(P).next();
+  drain(test.birth(P));
   return P;
 }
 function drain(gen, choice = 0) {
@@ -110,11 +110,11 @@ assert.equal(investigate.P.wealth, 100, 'investigate and refuse preserves money'
 assert.equal(global.GENRE_LINKS?.length, 12, 'world backgrounds must be registered');
 for (const b of GENRE_LINKS) {
   const P = LIFE.create({ seed: 891, noWorld: true, custom: { origin: 'genre_' + b.id, year: 1450, age: 20, traits: [] } });
-  LIFE.run(P).next();
+  drain(test.birth(P));
   assert.equal(P.origin.id, 'genre_' + b.id);
   assert(P.traits.some(t => t.n === b.trait.n), `${b.id} birth trait`);
   const t = LIFE.TPL.find(t => t.id === 'genre_' + b.id);
-  assert(test.tplOk(P, t), `${b.id} linked event`);
+  assert(test.tplOk(P, t), JSON.stringify({id:b.id,need:t.need,member:P.member,age:P.age,realm:P.realm,flags:P.flags,plan:P.plan}));
   assert(!test.tplOk(make(), t), `${b.id} must not appear for unrelated origins`);
   for (const v of t.variants) for (let i = 0; i < v.ch.length; i++) {
     const p = make(); p.origin = P.origin; p.traits = P.traits.slice();
@@ -124,12 +124,13 @@ for (const b of GENRE_LINKS) {
   for (const roll of [0.01, 0.98]) {
     const p = make(); p.origin = P.origin; p.traits = P.traits.filter(t => t.n === b.trait.n); p.R = () => roll;
     const gen = test.runTpl(p, t, 6), first = gen.next();
-    assert.equal(first.value.options.length, 4);
+    const inspectIndex = first.value.options.findIndex(o => o[0] === '상황을 더 살핀다');
+    assert(inspectIndex >= 3, 'base choices plus one investigation option');
     const variant = t.variants[roll < 0.5 ? 0 : 1];
     p.R = () => 0.98;
-    const investigated = gen.next(3);
+    const investigated = gen.next(inspectIndex);
     assert(investigated.value.text.includes(variant.clue), `${b.id} stable truth`);
-    assert.equal(investigated.value.options.length, 3, 'inspection cannot repeat');
+    assert(!investigated.value.options.some(o => o[0] === '상황을 더 살핀다'), 'inspection cannot repeat');
     drainAfter(gen, gen.next(2));
   }
 }

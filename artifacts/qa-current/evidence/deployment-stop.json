@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-12-12T04:21:59.936608+09:00",
+  "attempts": [
+    {
+      "id": 48835167765,
+      "exit_code": 1,
+      "response": "{\"message\":\"Cannot cancel a workflow re-run that has not yet queued.\",\"documentation_url\":\"https://docs.github.com/rest/actions/workflow-runs#force-cancel-a-workflow-run\",\"status\":\"409\"}gh: Cannot cancel a workflow re-run that has not yet queued. (HTTP 409)\n"
+    },
+    {
+      "id": 48828396923,
+      "exit_code": 1,
+      "response": "{\"message\":\"Cannot cancel a workflow re-run that has not yet queued.\",\"documentation_url\":\"https://docs.github.com/rest/actions/workflow-runs#force-cancel-a-workflow-run\",\"status\":\"409\"}gh: Cannot cancel a workflow re-run that has not yet queued. (HTTP 409)\n"
+    },
+    {
+      "id": 48824370280,
+      "exit_code": 1,
+      "response": "{\"message\":\"Cannot cancel a workflow re-run that has not yet queued.\",\"documentation_url\":\"https://docs.github.com/rest/actions/workflow-runs#force-cancel-a-workflow-run\",\"status\":\"409\"}gh: Cannot cancel a workflow re-run that has not yet queued. (HTTP 409)\n"
+    }
+  ]
+}

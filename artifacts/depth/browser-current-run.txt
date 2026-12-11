@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "width": 1440,
+      "search": true,
+      "unknownPortraitHidden": true,
+      "mobileLayout": true,
+      "skip": true,
+      "disable": true,
+      "cutsceneDedup": true
+    },
+    {
+      "width": 390,
+      "search": true,
+      "unknownPortraitHidden": true,
+      "mobileLayout": true,
+      "skip": true,
+      "disable": true,
+      "cutsceneDedup": true
+    },
+    {
+      "actualGameStart": true
+    }
+  ],
+  "errors": []
+}

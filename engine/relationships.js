@@ -1,0 +1,252 @@
+// 관계의 내부 수치와 주인공이 직접 겪어 아는 사실은 별도로 보관한다.
+(function (G) {
+'use strict';
+const L = G.LIFE, I = () => L._in, R = L.REL = {};
+const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+const hash = s => [...String(s)].reduce((v, c) => (v * 31 + c.charCodeAt(0)) >>> 0, 7);
+const has = (n, rs) => (n.rels || []).some(r => rs.includes(r));
+const alive = n => n && n.alive !== false && !n.gone && !n.missing && !n.captive;
+const ESC = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+R.state = function (P, n) {
+  if (!n.relation) {
+    const b = n.bond || 0;
+    n.relation = { affection: clamp(25 + b * .65), trust: clamp(15 + Math.max(0, b) * .35), respect: 25,
+      loyalty: has(n, ['수하','제자']) ? 25 : 0, resentment: clamp(-b), openness: 0,
+      evidence: [], topics: {}, practice: 0, lastBond: b, version: 1 };
+  }
+  const s = n.relation, delta = (n.bond || 0) - s.lastBond;
+  if (delta) { s.affection = clamp(s.affection + delta * .4); s.lastBond = n.bond || 0; }
+  return s;
+};
+R.context = function (P, n) {
+  const s = R.state(P, n), persona = [n.temper,n.persona,n.voice,n.want].filter(Boolean).join(' ');
+  return { s, persona, strict: /엄격|고집|원칙|도도|자존|냉정/.test(persona), warm: /다정|의리|온화|사려|인자/.test(persona),
+    quiet: /과묵|무뚝뚝|수줍|말수|신중/.test(persona), ambitious: /야심|야망|명예|승부|호승/.test(persona),
+    peer: Math.abs((n.age ?? P.age) - P.age) <= 10, mentor: has(n,['스승','사부']), subordinate: has(n,['제자','수하']),
+    sameOrg: !!(P.member && n.fid === P.member.fid), gap: P.realm - (n.realm || 0),
+    fame: I().stageOf(P.fame || 0), rank: P.member?.rank || 0, hurt: P.hurt || 0,
+    memory: (n.mem || []).slice(-6), apt: (P.apt?.심성 || 50), age: P.age };
+};
+R.record = function (P, n, kind, delta = {}, text = '') {
+  const s = R.state(P,n);
+  for (const [k,v] of Object.entries(delta)) if (typeof s[k] === 'number') s[k] = clamp(s[k] + v);
+  if (text) {
+    s.evidence.push({ y:P.year, a:P.age, k:kind, t:text });
+    if (s.evidence.length > 24) s.evidence.shift();
+  }
+  s.lastBond = n.bond || 0;
+  return s;
+};
+// 기존 사건의 기억도 같은 관계 축에 연결한다. 같은 기억을 거듭 기록해도 증폭하지 않는다.
+const changes = {
+  helped:{trust:5,loyalty:3}, helpMe:{trust:3}, repaid:{trust:7}, together:{trust:4,respect:2},
+  gift:{affection:3}, teach:{respect:4,trust:2}, taught:{respect:4,trust:3}, confide:{trust:5,openness:8},
+  reconcile:{resentment:-12,trust:4}, betray:{trust:-30,resentment:25,loyalty:-25},
+  wronged:{trust:-15,resentment:12}, quarrel:{resentment:7}, refused:{trust:-2}, spar:{respect:3}, talk:{affection:2,openness:2}
+};
+if (L.RP) {
+  const oldNote = L.RP.note;
+  L.RP.note = function (P,n,k,o={}) {
+    const before = new Set(n?.mem || []), e = oldNote(P,n,k,o);
+    if (e && !before.has(e)) R.record(P,n,k,changes[k] || {});
+    return e;
+  };
+}
+R.knowledge = (P,n) => Math.max(1, Math.min(5, L.knowOf ? L.knowOf(P,n) : n.know || 1));
+R.category = function (P,n) {
+  if (n.alive === false && !n.missing && R.deathKnown(P,n)) return '기억에 남은 사람';
+  if (has(n,['원수','숙적','습격자']) || ['hostile','disown'].includes(n.cut?.m) || (n.bond || 0) <= -25) return '갈등과 원한';
+  if (has(n,['아버지','어머니','배우자','자식','형제자매','스승','사부','제자','정인','의형제'])) return '깊이 맺어진 인연';
+  const evidence = (n.mem?.length || 0) + (n.relation?.evidence?.length || 0);
+  if ((n.bond || 0) >= 35 && (evidence >= 2 || R.knowledge(P,n)>=4)) return '가까이 지내는 사람';
+  if (R.knowledge(P,n) >= 2 || evidence >= 2) return n.far ? '소식이 뜸한 사람' : '알아 가는 사람';
+  return '스쳐 간 사람';
+};
+R.groups = ['깊이 맺어진 인연','가까이 지내는 사람','알아 가는 사람','갈등과 원한','소식이 뜸한 사람','기억에 남은 사람','스쳐 간 사람'];
+R.label = function(P,n) {
+  const k = R.knowledge(P,n), e = n.relation?.evidence || [];
+  if (n.missing) return '소식을 알 수 없다';
+  if (n.alive === false) return R.deathKnown(P,n) ? '고인' : '그 뒤의 소식은 아직 모른다';
+  if (['hostile','disown'].includes(n.cut?.m) || has(n,['원수','숙적'])) return '풀리지 않은 원한이 있다';
+  if (e.some(x=>x.k==='confide')) return '속을 털어놓은 적이 있다';
+  if (k < 2) return '잠깐 마주쳤다';
+  if (k>=4 && (n.bond||0)>=40) return '말을 편히 나누는 사이';
+  if ((n.bond || 0) >= 60 && (n.mem?.length || 0) + e.length >= 3) return '여러 일을 함께 겪었다';
+  return n.far ? '한동안 만나지 못했다' : '서로 알아 가는 중이다';
+};
+// 화면에는 관찰된 사실과 불확실성을 보인다. 내부 호감·충성의 정확한 수치는 공개하지 않는다.
+R.observed = function(P,n) {
+  const k = R.knowledge(P,n), s = R.state(P,n), e = s.evidence;
+  const rows = [['나와의 사이',R.label(P,n)]];
+  if (e.length) rows.push(['최근에 겪은 일',e[e.length-1].t]);
+  const memories = n.mem || [];
+  if (memories.some(m=>['helped','together','repaid'].includes(m.k))) rows.push(['신뢰의 단서','도움을 주고받거나 함께 일을 치렀다']);
+  if (memories.some(m=>['teach','taught'].includes(m.k))) rows.push(['존중의 단서','서로의 공부에 도움을 주었다']);
+  if (e.some(m=>m.k==='promise')) rows.push(['약속','내 앞에서 약속하고 그 뒤의 소식을 전했다']);
+  if (k >= 3 && e.some(m=>m.k==='confide')) rows.push(['나눈 속사정','직접 털어놓은 고민이 있다']);
+  const open = Object.values(s.topics).find(t=>t.shown && t.status==='open');
+  if (open) rows.push(['들어 둔 고민',open.text]);
+  if (n.influence?.last) rows.push(['내가 남긴 영향',n.influence.last]);
+  return rows;
+};
+R.voice = function(P,n,kind) {
+  const c=R.context(P,n), personal = n.want ? ` ${String(n.want).replace(/[.!。]$/,'')}—그 마음은 아직 같다고 했다.` : '';
+  const lines = kind==='reserved' ? ['아직은 여기까지만 말하겠습니다.','그 이야기는 조금 더 생각해 보겠소.'] :
+    kind==='thanks' ? (c.quiet ? ['…들어 줘서 고맙다.','기억해 두겠소.'] : c.strict ? ['말만으로 끝내지는 않겠소. 다음에 결과를 보여 주지.','내가 할 일을 알겠소.'] : ['혼자 생각할 때는 보이지 않던 길이네.','다음에는 내 이야기를 먼저 물어도 좋소.']) :
+    kind==='lesson' ? (c.strict ? ['빠르게 하려 하지 말고 끝까지 정확하게 해라.','발을 먼저 놓고 손을 내라. 다시 해 보아라.'] : c.quiet ? ['손목에 힘을 빼라. 그래, 방금 그 감각이다.','한 번만 천천히 해 보아라.'] : ['틀린 곳을 찾았으니 반은 배웠다. 같이 해 보자.','숨이 끊기는 곳에서 멈춰 보아라. 거기부터 다시 하자.']) :
+    (c.warm ? ['서둘러 답하지 않아도 괜찮소. 듣고 있겠소.','말하기 어려우면 차부터 한 잔 하지.'] : c.quiet ? ['…말해 보시오.','듣고 있소.'] : ['사정부터 들어 봅시다.','무엇이 마음에 걸리는 것이오?']);
+  const profile=G.REL_VOICES && G.REL_VOICES[n.v2id];
+  const phase=c.s.resentment>=35?'conflict':c.s.trust>=45?'trusted':'distant';
+  const line=profile ? (profile[kind] || profile[phase]) : lines[(hash(n.v2id || n.name)+Object.keys(c.s.topics).length)%lines.length];
+  const quote=L.SP?.event ? L.SP.event(P,n,`"${line}"`) : `"${line}"`;
+  return quote + (kind==='reserved' && c.s.openness >= 40 ? personal : '');
+};
+// 가르침의 효과: 초식뿐 아니라 참오·실전 숙련·막힌 몸의 수련에 실제로 남는다.
+R.lesson = function(P,n,passive=false) {
+  if (!alive(n) || !P.arts?.length || P.hurt >= 2) return null;
+  const s=R.state(P,n), m=I().mainArt(P) || P.arts.find(a=>!a.lock);
+  if (!m || m.lock || n.lessonYear===P.year) return null;
+  const compatible = (n.realm||0)>=P.realm || has(n,['스승','사부']) && (n.g||0)>=I().gIdx(m.def.g);
+  if (!compatible) return null;
+  n.lessonYear=P.year;
+  const cap=I().sungCap(P,m)/12*I().artMax(m.def), before=m.sung, before12=I().s12(m);
+  const effort=passive ? .55 : 1, gain=I().artMax(m.def)/12 * effort * (.6+Math.min(100,s.trust)/150);
+  if (m.cmo) m.cu=Math.min(I().artMax(m.def), (m.cu||0)+1);
+  m.sung=Math.max(before, Math.min(cap,before+gain)); m.prof=(m.prof||0)+effort;
+  I().grow(P,'정교',.025*effort);
+  if (L.FM && I().s12(m)>before12) L.FM.onSung(P,m,before12,I().s12(m));
+  R.record(P,n,'lesson',{respect:2,trust:1},`함께 「${m.def.n}」의 막힌 대목을 연습했다`);
+  L.RP?.note(P,n,'teach',{art:m.def.n});
+  const changed=m.sung>before;
+  const text=`${I().J(n.name,'이가')} 내 초식을 천천히 따라 시킨 뒤 손목과 발의 위치를 고쳐 주었다. ${R.voice(P,n,'lesson')} ${changed ? `다시 펼친 「${m.def.n}」이 전보다 이어졌다 (${I().sungTxt(m)}).` : `초식의 성취는 그대로였지만, 「${m.def.n}」을 펼칠 때 손이 덜 흔들렸다.`}`;
+  I().say(P,text,'art',P.month);
+  return {art:m.def.n,gain:m.sung-before,proficiency:effort};
+};
+R.influence = function(P,n,kind,strength=1) {
+  const s=R.state(P,n), v=n.influence || (n.influence={practice:0,resolve:0,help:0});
+  v[kind]=(v[kind]||0)+strength;
+  if (kind==='practice') {
+    n.prof=Math.min(100,(n.prof||0)+strength*2); n.real=(n.real||0)+strength*5;
+    v.last=`내가 짚어 준 버릇을 함께 고쳤다. 함께 익힌 초식이 전보다 안정되었다`;
+    const cap=n.cap || (n.v2id ? n.realm : Math.min(P.realm,5));
+    if(v.practice>=8 && (n.realm||0)<cap && P.realm>(n.realm||0)) {
+      n.realm++; n.stage=0; v.practice=0; v.last=`내게 배운 것을 꾸준히 닦은 뒤 ${I().REALMS[n.realm]}의 실력을 보여 주었다`;
+    }
+  } else if(kind==='resolve') v.last='내 조언을 듣고 미뤄 두었던 일을 직접 해 보겠다고 했다';
+  else v.last='내가 도운 뒤로 살림에 숨통이 트였다고 직접 전했다';
+  R.record(P,n,'influence',{trust:3,respect:2,loyalty:has(n,['수하','제자'])?3:0},v.last);
+  return v.last;
+};
+const TOPICS=[
+ {id:'practice',text:'초식 하나가 늘 같은 곳에서 끊긴다',need:(P,n)=>(n.realm||0)>0},
+ {id:'place',text:'맡은 자리와 하고 싶은 공부 사이에서 망설인다',need:(P,n)=>!!n.fid},
+ {id:'family',text:'집안에 부칠 돈이 모자라 걱정이다',need:(P,n)=>!n.v2id && !/장문|가주|교주/.test(n.role||'')},
+ {id:'choice',text:'앞으로 어떤 길을 걸어야 할지 망설인다',need:()=>true},
+ {id:'past',text:'지난 실수를 누구에게도 말하지 못했다',need:(P,n)=>R.state(P,n).trust>=35}
+];
+R.topic = function(P,n) {
+  const s=R.state(P,n), pending=Object.values(s.topics).find(t=>t.status==='open');
+  if(pending) return pending;
+  const pool=TOPICS.filter(t=>!s.topics[t.id] && t.need(P,n));
+  if(!pool.length) return null;
+  const t=pool[hash(n.v2id||n.name)%pool.length];
+  return s.topics[t.id]={id:t.id,text:t.text,status:'open',shown:false,attempts:0};
+};
+R.resolve = function(P,n,t,choice) {
+  const c=R.context(P,n), s=c.s;
+  const score=s.trust*.35+s.respect*.15+s.openness*.1+c.apt*.22 + (c.sameOrg?8:0)+(c.mentor?6:0)+Math.min(8,c.fame*2)
+    +(c.warm?6:0)+Math.min(6,I().fxAll(P,'teach').filter(x=>typeof x==='number').reduce((a,b)=>a+b,0))-(c.strict && choice==='advice'?8:0)-(s.resentment*.3)-(c.hurt>=2?5:0);
+  const chance=clamp((score+(choice==='listen'?18:choice==='help'?25:choice==='practice'?c.gap*5:0))/100,.12,.92);
+  const success=P.R()<chance, strong=success && score>=65;
+  t.attempts++; t.shown=true;
+  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},'오늘은 더 묻지 않고 곁에 있어 주었다'); return {success:false,text:'오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.'};}
+  if(choice==='help') {
+    const cost=Math.max(1,Math.min(10,Math.round((P.wealth||0)*.03)));
+    if((P.wealth||0)<cost) return {success:false,text:'도울 마음은 있었지만 지금은 내 살림도 여의치 않았다.'};
+    P.wealth-=cost; n.wealth=(n.wealth||0)+cost;
+  }
+  if(success) {
+    t.status=choice==='listen' && !strong && t.attempts<2 ? 'open':'resolved';
+    n.bond=(n.bond||0)+(strong?7:4); n.know=Math.min(5,(n.know||1)+1);
+    R.record(P,n,'confide',{trust:strong?7:4,openness:8,resentment:-2},`「${t.text}」라는 이야기를 직접 들었다`);
+    let impact='';
+    if(choice==='practice') impact=R.influence(P,n,'practice',2);
+    else if(choice==='help') impact=R.influence(P,n,'help',1);
+    else if(choice==='advice') impact=R.influence(P,n,'resolve',1);
+    const text=`${I().J(n.name,'이가')} 처음보다 구체적인 사정을 이야기했다. ${R.voice(P,n,'thanks')} ${impact || (t.status==='resolved'?'그 뒤로는 이 문제를 꺼낼 때 피하지 않았다.':'답을 정하지는 못했지만, 다음에 다시 이야기하기로 했다.')}`;
+    return {success:true,text,strong};
+  }
+  if(t.attempts>=2)t.status='closed';
+  R.record(P,n,'reserved',{openness:choice==='listen'?1:-2},'더 묻자 말을 아꼈다. 아직 내게 다 말할 사이는 아닌 듯했다');
+  return {success:false,text:`${I().J(n.name,'이가')} 잠시 생각하다 말을 아꼈다. ${R.voice(P,n,'reserved')} 오늘은 여기까지 듣기로 했다.`};
+};
+R.conversation = function* (P,n) {
+  if(!alive(n))return;
+  const t=R.topic(P,n), s=R.state(P,n);
+  if(!t){I().say(P,`${I().J(n.name,'과와')} 차를 마시며 그동안의 안부를 나눴다. 이미 매듭지은 고민을 다시 캐묻지는 않았다.`,'bond');return;}
+  t.shown=true;
+  const opts=[{k:'listen',t:'판단을 서두르지 않고 끝까지 듣는다'}];
+  if(s.trust>=25 || R.knowledge(P,n)>=3)opts.push({k:'advice',t:'내가 겪은 일에 비추어 조언한다'});
+  if(t.id==='practice' && P.realm>=(n.realm||0) && P.arts?.length)opts.push({k:'practice',t:'같이 펼쳐 보고 막히는 곳을 찾는다'});
+  if(t.id==='family' && (P.wealth||0)>=1)opts.push({k:'help',t:'감당할 수 있는 만큼 직접 돕는다'});
+  opts.push({k:'leave',t:'오늘은 더 묻지 않고 곁에 있어 준다'});
+  const q={ask:`${n.name}와 나눈 이야기`,text:`${I().J(n.name,'과와')} 마주 앉았다. ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}"${t.text}."`,who:n,npc:n,options:opts.map(o=>[o.t,''])};
+  const ix=P.auto?0:yield q;
+  const picked=opts[ix]||opts[0],out=R.resolve(P,n,t,picked.k);
+  I().say(P,q.text,'bond');I().say(P,'▸ '+picked.t,'pick');I().say(P,out.text,out.success?'ok':'bond');
+  L.RP?.saw(P,n);
+};
+R.confide = function* (P,n) {
+  const s=R.state(P,n), options=[];
+  if(P.hurt)options.push('다친 뒤 수련이 두려워졌다는 말을 꺼낸다');
+  if(P.kills>0)options.push('싸움 뒤로 남은 마음을 털어놓는다');
+  if(P.arts?.length)options.push('요즘 수련에서 막힌 대목을 털어놓는다');
+  options.push('앞으로의 삶을 함께 이야기한다');
+  const ix=P.auto?0:yield {ask:'내 이야기를 꺼내다',text:`${n.name} 앞에서 말하기 어려웠던 것을 꺼낼까 생각했다.`,who:n,npc:n,options:options.map(t=>[t,''])};
+  const t=options[ix]||options[0], accepted=P.R()<clamp((s.trust+s.affection)/150,.2,.95);
+  I().say(P,t+'.','pick');
+  I().say(P,`${I().J(n.name,'이가')} ${accepted?'말을 끊지 않고 들어 주었다. '+R.voice(P,n,'listen'):'말없이 찻잔을 밀어 주었다. 당장 답을 얻지는 못했다.'}`,'bond');
+  R.record(P,n,'confide',{trust:accepted?5:1,openness:accepted?6:2},'내 고민을 직접 털어놓고 함께 시간을 보냈다');
+  L.RP?.note(P,n,'confide',{me:true});
+};
+// 정기 수련은 사부가 존재하고 접근할 수 있을 때만. 해마다 새 비급을 주는 대신 같은 공부가 이어진다.
+R.trainingYear = function(P,cnt) {
+  if(!P.alive || P.hurt>=2 || P.captivity || P.jail || P.plan==='폐관' || !((cnt.수련||0)+(cnt.사문||0)))return;
+  const teachers=(P.bonds||[]).filter(n=>alive(n)&&has(n,['스승','사부'])&&(n.home===P.place||n.fid===P.member?.fid||n.contact==='near'));
+  const n=teachers.find(n=>n.lessonYear!==P.year);
+  if(n)R.lesson(P,n,true);
+};
+// 마지막 만남의 정보. 멀리 떨어진 사람의 현재 경지·직책을 자동으로 알아내지 않는다.
+R.away = (P,n) => !has(n,['배우자']) && !(P.age<15 && has(n,['아버지','어머니','형제자매'])) &&
+  !(n.contact==='near' || P.member && n.fid===P.member.fid && !n.far) && (P.year-(n.met ?? n.since ?? P.year)>1 || !!n.far || !!n.missing);
+R.deathKnown = (P,n) => n.alive===false && (!R.away(P,n) || n.deathKnown || n.observed?.alive===false || n.newsY >= (n.died ?? Infinity));
+R.see = function(P,n) {
+  if(!n || !P.bonds?.includes(n))return;
+  n.observed={year:P.year,alive:n.alive!==false,age:n.age,realm:n.realm||0,stage:n.stage||0,org:n.org||'',title:n.title||'',home:n.home||null};
+};
+if(L.RP){const saw=L.RP.saw;L.RP.saw=function(P,n){saw(P,n);R.see(P,n);};}
+const info=L.npcInfo;
+L.npcInfo=function(P,n){
+  const k=R.knowledge(P,n),away=R.away(P,n),last=n.observed;
+  const view=away?Object.assign({},n,{alive:n.alive===false&&!R.deathKnown(P,n)?true:n.alive},last?{age:last.age,realm:last.realm,stage:last.stage,org:last.org,title:last.title,home:last.home}:{}):n;
+  let rows=info(P,view).filter(([key])=>!['속내','나를 대하는 마음','숨은 사정','무재'].includes(key));
+  rows=rows.filter(([key])=>key!=='사는 곳'||k>=3&&!away);
+  if(k<3 || away&&!last)rows=rows.filter(([key])=>!['경지','병기술','성정','사연','좋아하는 것','싫어하는 것'].includes(key));
+  rows=rows.map(([key,value])=>[key,away&&['경지','나이','하는 일'].includes(key)?'마지막으로 알기로는 '+value:value]);
+  rows.push(['나를 대하는 모습',R.label(P,n)]);
+  return rows;
+};
+L.npcProse=function(P,n){
+  const k=R.knowledge(P,n),away=R.away(P,n),last=n.observed;
+  // 기존 문장은 숨은 속내나 현재 수치를 재조합할 수 있어 관찰 가능한 줄로 다시 작성한다.
+  const rows=L.npcInfo(P,n).filter(([key,v])=>v&&v!=='아직 모른다'&&!['함께한 일','사이','나를 대하는 모습'].includes(key));
+  const fields=rows.filter(([key])=>['나이','하는 일','사는 곳','경지','병기술','처음 만남'].includes(key));
+  const facts=rows.filter(([key])=>k>=3&&['성정','좋아하는 것','싫어하는 것','사연'].includes(key)).map(([key,v])=>key+': '+v);
+  if(away)facts.unshift(last?`${last.year}년에 직접 만났을 때의 기억이다. 그 뒤로 달라졌는지는 아직 모른다.`:'요즘 어떻게 지내는지는 아직 모른다.');
+  if(k<2)facts.push('잠깐 마주쳤을 뿐이다. 성격이나 속사정은 아직 알지 못한다.');
+  return {list:fields,prose:facts.join(' · ')};
+};
+R.cardHtml = function(P,n,esc=ESC) {
+  return `<div class="kv relationship-evidence">${R.observed(P,n).map(([k,v])=>`<span>${esc(k)}</span><b>${esc(v)}</b>`).join('')}</div>`;
+};
+})(typeof window !== 'undefined' ? window : globalThis);
