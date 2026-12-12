@@ -1,0 +1,432 @@
+// 대회의 초청·접수·예선·본선을 분리한다. 표시용 간이 점수 대신 실제 무위를 쓴다.
+(function (G) {
+  const L = G.LIFE;
+  if (!L) return;
+  const I = () => L._in,
+    T = (L.TOURNAMENT = {});
+  T.rules = {
+    용봉: {
+      name: "용봉지회",
+      minAge: 15,
+      maxAge: 29,
+      entryRealm: 3,
+      mainRealm: 4,
+      qualifiers: [
+        {
+          name: "고을 선발전",
+          band: [3, 3],
+          text: "접수한 후기지수들이 고을별 비무대에서 겨룬다. 한 판을 이겨 성 예선에 오른다.",
+        },
+        {
+          name: "성 예선",
+          band: [3, 4],
+          text: "각 고을의 선발자들이 모였다. 대진을 통과한 사람에게만 권역 결선의 목패를 준다.",
+        },
+        {
+          name: "권역 결선",
+          band: [4, 4],
+          review: true,
+          text: "성을 대표하는 후기지수들이다. 절정의 무위 또는 그에 맞서는 실력을 검증받아야 한다.",
+        },
+        {
+          name: "본선 진출전",
+          band: [4, 4],
+          review: true,
+          text: "여기서 이긴 사람만 낙양 본선 32석 가운데 한 자리를 받는다.",
+        },
+      ],
+      prize: 2000,
+      fame: 3000,
+    },
+    천하: {
+      name: "천하제일무림대회",
+      minAge: 16,
+      maxAge: Infinity,
+      entryRealm: 4,
+      mainRealm: 5,
+      qualifiers: [
+        {
+          name: "지역 자격전",
+          band: [4, 4],
+          text: "이름난 고수라도 먼저 지역의 비무대에서 출전 실력을 증명한다.",
+        },
+        {
+          name: "성 대표 선발전",
+          band: [4, 5],
+          text: "지역 자격전의 승자들이 성의 출전권을 두고 맞선다.",
+        },
+        {
+          name: "권역 대표 결정전",
+          band: [5, 5],
+          review: true,
+          text: "초절정의 무위에 맞설 수 있는 사람만 권역 대표 자리를 다툰다.",
+        },
+        {
+          name: "낙양 최종 예선",
+          band: [5, 5],
+          review: true,
+          text: "각 권역 대표와 초청 고수가 마지막 비무를 치른다. 초청장은 이 검증을 면제하지 않는다.",
+        },
+      ],
+      prize: 20000,
+      fame: 2000000,
+    },
+  };
+  const norm = (k) =>
+    k === "yongbong" ? "용봉" : k === "tianxia" ? "천하" : k;
+  T.power = (P) => L.wuwei(P);
+  T.equivalent = (person, realm, npc = false) =>
+    person.realm >= realm ||
+    (person.realm >= 3 &&
+      (npc ? I().npcWuwei(person) : T.power(person)) >= L.BASEV[realm]);
+  T.eligibility = function (P, key, stage = "entry") {
+    const kind = norm(key),
+      r = T.rules[kind];
+    if (!r) return { ok: false, reason: "알 수 없는 대회다." };
+    if (!P.alive) return { ok: false, reason: "현재 출전할 수 없다." };
+    if (P.age < r.minAge || P.age > r.maxAge)
+      return {
+        ok: false,
+        reason:
+          kind === "용봉"
+            ? "용봉지회는 열다섯부터 스물아홉까지의 후기지수만 출전한다."
+            : "성인 무인만 출전할 수 있다.",
+      };
+    if (P.jail || P.captivity)
+      return { ok: false, reason: "갇혀 있어 대회에 나설 수 없다." };
+    if ((P.hurt || 0) >= 2 || P.flags?.crippled)
+      return {
+        ok: false,
+        reason: "부상이 깊다. 출전 전에 몸을 추슬러야 한다.",
+      };
+    if (P.flags?.quiet || P.flags?.retired)
+      return {
+        ok: false,
+        reason: "강호를 떠나 지내는 동안에는 출전하지 않는다.",
+      };
+    const f = P.member && I().facDef(P.member.fid),
+      side = f?.t || I().sideOf(P),
+      allowed = G.FLOW_SYS?.[kind]?.side || ["정", "중", "관", "사", "암"];
+    if (!allowed.includes(side) || (L.F?.outlaw && L.F.outlaw(P)))
+      return { ok: false, reason: "주최 측의 출전 규정에 맞지 않는다." };
+    const realm = stage === "main" ? r.mainRealm : r.entryRealm;
+    if (P.realm < 3 || !T.equivalent(P, realm))
+      return {
+        ok: false,
+        reason:
+          stage === "main"
+            ? `${kind === "용봉" ? "절정" : "초절정"}의 무위에 맞설 실력이 확인되지 않았다. 초청이나 명성으로 본선 자격을 대신할 수 없다.`
+            : kind === "용봉"
+              ? "일류부터 예선에 접수할 수 있다. 삼류·이류는 고을과 지역 대회에서 실력을 쌓아야 한다."
+              : "절정 또는 절정에 맞서는 일류의 실력이 있어야 지역 자격전에 나설 수 있다.",
+      };
+    return { ok: true, reason: "출전 조건을 갖췄다." };
+  };
+  T.npcEligible = (n, key) => {
+    const kind = norm(key),
+      r = T.rules[kind],
+      f = n.fid && I().facDef(n.fid);
+    const side = f?.t || n.t || "중",
+      allowed = G.FLOW_SYS?.[kind]?.side || ["정", "중", "관", "사", "암"];
+    return (
+      n.alive !== false &&
+      !n.captive &&
+      !n.jail &&
+      !(n.hurt >= 2) &&
+      !n.flags?.gongjeok &&
+      allowed.includes(side) &&
+      n.age >= r.minAge &&
+      n.age <= r.maxAge &&
+      n.realm >= 3 &&
+      T.equivalent(n, r.mainRealm, true)
+    );
+  };
+  function draw(P, list) {
+    for (let n = list.length - 1; n > 0; n--) {
+      const j = Math.floor(P.R() * (n + 1));
+      [list[n], list[j]] = [list[j], list[n]];
+    }
+    return list;
+  }
+  function generated(P, kind, band, role) {
+    const n = I().makeNpc(P, role, [band[0] - P.realm, band[1] - P.realm], {
+      band,
+      keep: true,
+      legendary: band[1] >= 7,
+    });
+    n.age =
+      kind === "용봉"
+        ? Math.min(29, Math.max(15, P.age + Math.floor(P.R() * 7) - 3))
+        : Math.max(25, n.age || 40);
+    return n;
+  }
+  T.field = function (P, key, pool = []) {
+    const kind = norm(key),
+      r = T.rules[kind],
+      seen = new Set(),
+      out = [];
+    for (const n of pool
+      .slice()
+      .sort((a, b) => I().npcWuwei(b) - I().npcWuwei(a)))
+      if (n && T.npcEligible(n, kind) && !seen.has(n.v2id || n.id || n.name)) {
+        seen.add(n.v2id || n.id || n.name);
+        out.push(n);
+      }
+    while (out.length < 31) {
+      const level = r.mainRealm + (out.length < 20 ? 0 : 1);
+      out.push(generated(P, kind, [level, level], "본선 진출 고수"));
+    }
+    return draw(P, out.slice(0, 31));
+  };
+  T.record = function (P, kind) {
+    P.tournaments = P.tournaments || {};
+    return P.tournaments[`${P.year}:${kind}`];
+  };
+  function log(P, s, text, cls = "path") {
+    s.log.push(text);
+    I().say(P, text, cls, P.month);
+  }
+  function* ask(P, s, title, text, yes, hint) {
+    if (P.auto) return 0;
+    return yield {
+      ask: `${s.name} · ${title}`,
+      text,
+      month: P.month,
+      keepTalk: true,
+      options: [
+        [yes, hint],
+        ["이번에는 물러난다", "현재 단계에서 기권한다"],
+      ],
+    };
+  }
+  function* contestFight(P, n, s) {
+    const kills = P.deeds?.비무살인 || 0;
+    const r = yield* I().fight(P, n, {
+      spar: true,
+      noGap: true,
+      tournament: s.kind,
+    });
+    if ((P.deeds?.비무살인 || 0) > kills || n.alive === false) {
+      log(P, s, "대회 비무에서 사람이 죽었다. 심판이 실격을 선언했다.", "ng");
+      return { ...r, win: false, disqualified: true };
+    }
+    return r;
+  }
+  T.run = function* (P, key, opts = {}) {
+    const kind = norm(key),
+      r = T.rules[kind],
+      gate = T.eligibility(P, kind),
+      old = T.record(P, kind);
+    if (old) {
+      I().say(
+        P,
+        `올해 ${r.name}에는 이미 출전 여부를 정했다. 같은 대회에 다시 접수할 수 없다.`,
+        "muted",
+        P.month,
+      );
+      return old;
+    }
+    const s = {
+      kind,
+      name: r.name,
+      year: P.year,
+      phase: "접수",
+      qualifiers: [],
+      matches: [],
+      log: [],
+      enteredMain: false,
+      place: null,
+      result: "진행 중",
+      invited: !!opts.invited,
+    };
+    P.tournaments = P.tournaments || {};
+    P.tournaments[`${P.year}:${kind}`] = s;
+    if (!gate.ok) {
+      s.result = "접수 불가";
+      s.reason = gate.reason;
+      log(P, s, gate.reason, "muted");
+      return s;
+    }
+    const mainRule =
+      kind === "용봉"
+        ? "본선은 절정 또는 실제 전투력이 절정에 닿은 일류만 진출한다."
+        : "본선 32석은 초절정 또는 그에 맞서는 실력을 갖춘 고수가 겨룬다.";
+    if (
+      (yield* ask(
+        P,
+        s,
+        "출전 접수",
+        `${r.name}의 접수대에 섰다. ${kind === "용봉" ? "열다섯부터 스물아홉까지의 후기지수가 모였다." : "나이와 문파보다 고수로서의 실력을 가리는 자리다."} ${mainRule} ${s.invited ? "초청장을 내밀어도 예선을 건너뛰지는 못한다." : ""} ${r.qualifiers.map((x) => x.name).join(" → ")} → 본선 32강 순서다.`,
+        "예선에 접수한다",
+        "접수·신원 확인 뒤 네 단계의 비무를 치른다",
+      )) !== 0
+    ) {
+      s.result = "불참";
+      return s;
+    }
+    log(P, s, `${r.name}에 접수했다. 본선 명부는 아직 비어 있다.`);
+    for (const q of r.qualifiers) {
+      s.phase = q.name;
+      const available = T.eligibility(P, kind, q.review ? "main" : "entry");
+      if (!available.ok) {
+        s.result = "자격 미달";
+        s.reason = available.reason;
+        log(
+          P,
+          s,
+          `${q.name}에 앞선 실력 심사에서 멈췄다. ${available.reason}`,
+          "muted",
+        );
+        return s;
+      }
+      if (
+        (yield* ask(
+          P,
+          s,
+          q.name,
+          q.text,
+          "비무대에 오른다",
+          "지거나 기권하면 다음 단계에 오르지 못한다",
+        )) !== 0
+      ) {
+        s.result = "예선 기권";
+        return s;
+      }
+      const n = generated(P, kind, q.band, `${q.name} 상대`);
+      I().meet(P, n, "비무 상대");
+      const bout = yield* contestFight(P, n, s);
+      s.qualifiers.push({
+        stage: q.name,
+        opponent: n.name,
+        realm: n.realm,
+        win: !!bout?.win,
+      });
+      if (!bout?.win || !P.alive) {
+        s.result = bout?.disqualified ? "실격" : "예선 탈락";
+        log(
+          P,
+          s,
+          `${q.name}에서 ${n.name}에게 졌다. 본선 32강에 진출하지 못했다.`,
+          "ng",
+        );
+        return s;
+      }
+      log(
+        P,
+        s,
+        `${q.name}에서 ${n.name}에게 이겨 다음 단계의 목패를 받았다.`,
+        "ok",
+      );
+    }
+    const review = T.eligibility(P, kind, "main");
+    if (!review.ok) {
+      s.result = "본선 자격 미달";
+      s.reason = review.reason;
+      log(P, s, review.reason, "muted");
+      return s;
+    }
+    s.enteredMain = true;
+    s.phase = "32강";
+    log(
+      P,
+      s,
+      "최종 심사를 통과했다. 내 이름이 처음으로 본선 32강 명부에 올랐다.",
+      "big",
+    );
+    let field = T.field(
+      P,
+      kind,
+      typeof opts.pool === "function" ? opts.pool() : opts.pool || [],
+    );
+    s.field = field.map((n) => ({
+      id: n.v2id || n.id,
+      name: n.name,
+      realm: n.realm,
+      age: n.age,
+    }));
+    // 나와 상대 31명으로 시작한다. 각 회전에서 나머지 대진도 절반으로 줄여 다음 상대를 뽑는다.
+    for (let round = 32, idx = 0; round >= 2; round /= 2, idx++) {
+      s.phase = round === 2 ? "결승" : `${round}강`;
+      s.place = round;
+      const health = T.eligibility(P, kind, "main");
+      if (!health.ok) {
+        s.result = "본선 중도 기권";
+        s.reason = health.reason;
+        log(P, s, `${s.phase}에 앞서 출전을 멈췄다. ${health.reason}`, "muted");
+        return s;
+      }
+      // 추첨한 대진을 유지한다. 경기 도중 상대를 교체하거나 승격시키지 않는다.
+      const opponent = field[0];
+      // 부족한 고수는 본선 명부에 올리기 전에 생성하므로 경기 중 선수 교체는 하지 않는다.
+      if (!opponent) throw Error("대회 대진에 상대가 없다");
+      if (
+        (yield* ask(
+          P,
+          s,
+          s.phase,
+          `${opponent.org ? opponent.org + "의 " : ""}${opponent.name}이 맞은편 대에 올랐다. 심판이 두 사람의 이름을 부른다.`,
+          "맞선다",
+          "대회 규칙에 따라 비무한다",
+        )) !== 0
+      ) {
+        s.result = "본선 기권";
+        return s;
+      }
+      I().meet(P, opponent, "맞수");
+      const bout = yield* contestFight(P, opponent, s);
+      s.matches.push({
+        round,
+        opponent: opponent.name,
+        realm: opponent.realm,
+        win: !!bout?.win,
+      });
+      if (!bout?.win || !P.alive) {
+        s.result = bout?.disqualified ? "실격" : "본선 탈락";
+        log(P, s, `${s.phase}에서 ${opponent.name}에게 졌다.`, "ng");
+        if (round <= 4 && !bout?.disqualified) {
+          I().addAch(
+            P,
+            kind === "용봉" ? "용봉지회 입상" : "천하제일 비무대회 입상",
+          );
+          I().addFame(P, Math.round(r.fame / 10));
+          P.wealth += Math.round(r.prize / 4);
+        }
+        return s;
+      }
+      log(P, s, `${s.phase}에서 ${opponent.name}을 꺾었다.`, "ok");
+      field = field.filter((n) => n !== opponent);
+      const next = [];
+      for (let a = 0; a + 1 < field.length; a += 2) {
+        const x = field[a],
+          y = field[a + 1];
+        next.push(
+          I().npcWuwei(x) * (0.9 + P.R() * 0.2) >=
+            I().npcWuwei(y) * (0.9 + P.R() * 0.2)
+            ? x
+            : y,
+        );
+      }
+      field = next;
+    }
+    s.result = "우승";
+    s.place = 1;
+    s.phase = "종료";
+    I().addAch(P, kind === "용봉" ? "용봉지회 우승" : "천하제일 비무대회 우승");
+    I().addFame(P, r.fame);
+    P.wealth += r.prize;
+    P.flags.bigWin = true;
+    if (kind === "용봉" && P.v2) P.v2.yongbongWin = P.year;
+    if (kind === "천하") {
+      P.flags.tianxiaWin = true;
+      I().addAch(P, "천하제일 비무");
+    }
+    P.events.push(`${P.age}세에 ${r.name}에서 우승했다`);
+    log(
+      P,
+      s,
+      `${r.name}에서 우승했다. 상금 ${I().money(r.prize)}을 받았다.`,
+      "big",
+    );
+    return s;
+  };
+})(typeof window !== "undefined" ? window : globalThis);

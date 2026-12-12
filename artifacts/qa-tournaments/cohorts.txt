@@ -1,0 +1,92 @@
+[
+  {
+    kind: '용봉',
+    realm: 1,
+    strong: true,
+    N: 16,
+    main: 0,
+    wins: 0,
+    results: { '접수 불가': 16 }
+  },
+  {
+    kind: '용봉',
+    realm: 2,
+    strong: true,
+    N: 16,
+    main: 0,
+    wins: 0,
+    results: { '접수 불가': 16 }
+  },
+  {
+    kind: '용봉',
+    realm: 3,
+    strong: false,
+    N: 16,
+    main: 0,
+    wins: 0,
+    results: { '자격 미달': 4, '예선 탈락': 12 }
+  },
+  {
+    kind: '용봉',
+    realm: 3,
+    strong: true,
+    N: 16,
+    main: 3,
+    wins: 0,
+    results: { '본선 탈락': 3, '예선 탈락': 13 }
+  },
+  {
+    kind: '용봉',
+    realm: 4,
+    strong: true,
+    N: 16,
+    main: 16,
+    wins: 0,
+    results: { '본선 탈락': 16 }
+  },
+  {
+    kind: '용봉',
+    realm: 5,
+    strong: true,
+    N: 16,
+    main: 16,
+    wins: 14,
+    results: { '우승': 14, '본선 탈락': 2 }
+  },
+  {
+    kind: '천하',
+    realm: 3,
+    strong: true,
+    N: 16,
+    main: 0,
+    wins: 0,
+    results: { '예선 탈락': 16 }
+  },
+  {
+    kind: '천하',
+    realm: 4,
+    strong: true,
+    N: 16,
+    main: 3,
+    wins: 0,
+    results: { '본선 탈락': 3, '예선 탈락': 13 }
+  },
+  {
+    kind: '천하',
+    realm: 5,
+    strong: true,
+    N: 16,
+    main: 16,
+    wins: 14,
+    results: { '우승': 14, '본선 탈락': 2 }
+  },
+  {
+    kind: '천하',
+    realm: 6,
+    strong: true,
+    N: 16,
+    main: 16,
+    wins: 16,
+    results: { '우승': 16 }
+  }
+]

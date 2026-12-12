@@ -1,0 +1,155 @@
+{
+  "rows": [
+    {
+      "kind": "용봉",
+      "width": 1440,
+      "frameSeen": true,
+      "choiceClicks": 14,
+      "method": "실제 시작→고정 성인 장면→접수·예선 선택→실제 iframe 버튼→첫 예선 결과. 결과 대체 없음.",
+      "record": {
+        "kind": "용봉",
+        "name": "용봉지회",
+        "year": 1514,
+        "phase": "성 예선",
+        "qualifiers": [
+          {
+            "stage": "고을 선발전",
+            "opponent": "사원양",
+            "realm": 3,
+            "win": true
+          }
+        ],
+        "matches": [],
+        "log": [
+          "용봉지회에 접수했다. 본선 명부는 아직 비어 있다.",
+          "고을 선발전에서 사원양에게 이겨 다음 단계의 목패를 받았다."
+        ],
+        "enteredMain": false,
+        "place": null,
+        "result": "진행 중",
+        "invited": false
+      },
+      "lastBout": {
+        "hp": 0.7449834462881362,
+        "hurt": [],
+        "turns": 4,
+        "fled": false,
+        "wound": null,
+        "used": true,
+        "y": 1514
+      },
+      "fight": {
+        "name": "사원양",
+        "realm": 3,
+        "opts": {
+          "spar": true,
+          "noGap": true,
+          "tournament": "용봉",
+          "noScene": true,
+          "expect": "easy"
+        }
+      }
+    },
+    {
+      "kind": "용봉",
+      "width": 390,
+      "frameSeen": true,
+      "choiceClicks": 9,
+      "method": "실제 시작→고정 성인 장면→접수·예선 선택→실제 iframe 버튼→첫 예선 결과. 결과 대체 없음.",
+      "record": {
+        "kind": "용봉",
+        "name": "용봉지회",
+        "year": 1514,
+        "phase": "성 예선",
+        "qualifiers": [
+          {
+            "stage": "고을 선발전",
+            "opponent": "사원양",
+            "realm": 3,
+            "win": true
+          }
+        ],
+        "matches": [],
+        "log": [
+          "용봉지회에 접수했다. 본선 명부는 아직 비어 있다.",
+          "고을 선발전에서 사원양에게 이겨 다음 단계의 목패를 받았다."
+        ],
+        "enteredMain": false,
+        "place": null,
+        "result": "진행 중",
+        "invited": false
+      },
+      "lastBout": {
+        "hp": 0.8334742558245989,
+        "hurt": [],
+        "turns": 3,
+        "fled": false,
+        "wound": null,
+        "used": true,
+        "y": 1514
+      },
+      "fight": {
+        "name": "사원양",
+        "realm": 3,
+        "opts": {
+          "spar": true,
+          "noGap": true,
+          "tournament": "용봉",
+          "noScene": true,
+          "expect": "easy"
+        }
+      }
+    },
+    {
+      "kind": "천하",
+      "width": 1440,
+      "frameSeen": true,
+      "choiceClicks": 12,
+      "method": "실제 시작→고정 성인 장면→접수·예선 선택→실제 iframe 버튼→첫 예선 결과. 결과 대체 없음.",
+      "record": {
+        "kind": "천하",
+        "name": "천하제일무림대회",
+        "year": 1514,
+        "phase": "성 대표 선발전",
+        "qualifiers": [
+          {
+            "stage": "지역 자격전",
+            "opponent": "사원양",
+            "realm": 4,
+            "win": true
+          }
+        ],
+        "matches": [],
+        "log": [
+          "천하제일무림대회에 접수했다. 본선 명부는 아직 비어 있다.",
+          "지역 자격전에서 사원양에게 이겨 다음 단계의 목패를 받았다."
+        ],
+        "enteredMain": false,
+        "place": null,
+        "result": "진행 중",
+        "invited": false
+      },
+      "lastBout": {
+        "hp": 0.824941037266388,
+        "hurt": [],
+        "turns": 4,
+        "fled": false,
+        "wound": null,
+        "used": true,
+        "y": 1514
+      },
+      "fight": {
+        "name": "사원양",
+        "realm": 4,
+        "opts": {
+          "spar": true,
+          "noGap": true,
+          "tournament": "천하",
+          "noScene": true,
+          "expect": "easy"
+        }
+      }
+    }
+  ],
+  "errors": []
+}

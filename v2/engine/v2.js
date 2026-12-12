@@ -530,7 +530,7 @@ function v2PlayerYear(P, put, closed) {
   if (P.v2.planY === P.year) { placeDue(P, put, closed); return; }
   P.v2.planY = P.year;
   leadsOfHouse(P);
-  P.v2.queue = P.v2.queue.filter(q => !(q.k === 'yongbong' && q.y < P.year)); // 그해에 못 나간 대회는 다음 해로 넘어가지 않는다(지난 대회와 올해 대회가 같은 해에 두 번 열렸다)
+  P.v2.queue = P.v2.queue.filter(q => !(['yongbong','tianxia'].includes(q.k) && q.y < P.year)); // 그해에 못 나간 대회는 다음 해로 넘어가지 않는다(지난 대회와 올해 대회가 같은 해에 두 번 열렸다)
   // 내 인연 가운데 ver 2 사람의 생사를 세계와 맞춘다. 세계는 살아 있다는데 내 쪽에서 죽었으면 내가 죽인 것이다
   for (const b of P.bonds || []) {
     if (!b.v2id) continue; const q = X.people[b.v2id]; if (!q) continue;
@@ -568,6 +568,8 @@ function v2PlayerYear(P, put, closed) {
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
   if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) i.say(P, '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.', 'world', 8); }
   else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
+  // 역사 대회의 소식과 개인 출전을 구분한다. 출전자는 동일한 예선을 치른다.
+  if(now.some(f=>BIG_ID[f.id]?.tourney)&&LIFE.TOURNAMENT.eligibility(P,'천하').ok&&P.v2.txY!==P.year){P.v2.txY=P.year;P.v2.queue.push({k:'tianxia',y:P.year,mo:8})}
   // 전선 가까운 땅의 양민(2026-12-10 사용자: 양민도 전선에서 멀지 않으면 살기 힘들다). 무림의 칼이 아니어도 전쟁은 마을로 온다
   const cz = P.v2.civilY !== P.year ? civilHit(P, X) : 0; if (cz) { P.v2.civilY = P.year; const z = cz; P.v2.queue.push({ k: 'civil', y: P.year, mo: [4, 7, 10][Math.floor(P.R() * 3)], z }); if (z === 2 && P.R() < 0.5) P.v2.queue.push({ k: 'civil', y: P.year, mo: 11, z }); }
   // 올해 남은 일을 달에 놓는다(이미 갈림길이 있었던 달은 피해 다음 달로 미룬다)
@@ -616,11 +618,7 @@ function startSetup(P) {
 }
 const warOn = X => (X.firedSet.war1 != null || X.firedSet.war1_alt != null) && X.firedSet.luoyang_truce == null && X.firedSet.truce_alt == null && (X.firedSet.war2 == null);
 const yongbongYear = y => y >= 1490 && (y - 1490) % 3 === 0 && y <= 1604;
-function yongbongOk(P) {
-  if (P.age < 15 || P.age > 30 || P.jail || P.captivity || (P.hurt || 0) >= 2) return false;
-  const f = P.member && I().facDef(P.member.fid);
-  return f ? f.t === '정' : (P.realm >= 2 && mySide(P) !== '마');
-}
+function yongbongOk(P) { return !!LIFE.TOURNAMENT?.eligibility(P, '용봉').ok; }
 
 // 달의 칸: 명, 그 자리, 일반 출신의 문, 용봉지회
 function* v2Slot(P, mo) {
@@ -637,6 +635,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'invite') yield* inviteScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'il_entry') yield* ilEntry(P, mo);
   else if (q.k === 'yongbong') yield* yongbong(P, mo);
+  else if (q.k === 'tianxia') yield* tianxia(P, mo);
   else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
   P.v2.scenes++;
 }
@@ -884,56 +883,25 @@ function meetV2(P, p, rel) {
 }
 V2.meetV2 = meetV2;
 
-// ---------- 용봉지회 ----------
-// 예선 → 1차 시험 → 2차 시험 → 32강. 설계한 후기지수와 시드로 지은 무명이 같은 판정으로 올라간다
-function yongbongField(P, y) {
-  const X = P.world.v2, out = [];
-  for (const q of PEERS) { if (q.side !== '정' && !q.ronin) continue; const age = y - q.born; if (age < 15 || age > 30 || X.people[q.id].diedY != null) continue; out.push({ name: q.name, peer: q, pow: peerPow(q, y, X.seed) }); }
-  for (const p of PEOPLE) { const age = y - p.born; if (age < 15 || age > 30 || (FDEF[p.fid] || {}).t !== '정' || X.people[p.id].diedY != null) continue; if (out.some(o => o.name === p.name)) continue; out.push({ name: p.name, v2: p, pow: realmAt(p, y) * 14 + (p.hwa ? 8 : 2) + hfrac(X.seed, y, strHash(p.id)) * 8 }); }
-  // 무명: 시드로 짓는다(예선을 뚫고 오른 사람들)
-  const NS = G.NAME_STYLE, n0 = 40 - Math.min(30, out.length);
-  for (let k = 0; k < n0; k++) { const R = () => hfrac(X.seed, y * 131 + k, 991); const pk = a => a[Math.floor(R() * a.length)]; out.push({ name: pk(G.SURNAME_COMMON) + pk(NS.martial.m[1]) + pk(NS.martial.m[2]), pow: 18 + R() * 30, nameless: true }); }
+// ---------- 대회: 공통 접수·예선·본선 규칙 ----------
+function tournamentPool(P, kind) {
+  const X=P.world.v2,out=[],seen=new Set(),i=I();
+  const add=(p,realm)=>{
+    const age=P.year-p.born;if(age<15||(kind==='용봉'&&age>29)||X.people[p.id]?.diedY!=null||seen.has(p.name))return;
+    const n=(P.bonds||[]).find(b=>b.v2id===p.id)||i.makeNpc(P,'대회 출전 고수',[realm-P.realm,realm-P.realm],{name:p.name,sex:p.sex,band:[realm,realm],legendary:realm>=7});
+    n.age=age;n.realm=Math.max(n.realm||0,realm);n.v2id=p.id;n.fid=p.fid;n.org=(FDEF[p.fid]||{}).n;
+    if(LIFE.TOURNAMENT.npcEligible(n,kind)){out.push(n);seen.add(p.name)}
+  };
+  for(const q of PEERS)if(q.side==='정'||q.ronin)add(q,peerRealm(q,P.year));
+  for(const p of PEOPLE)if((FDEF[p.fid]||{}).t!=='마')add(p,realmAt(p,P.year));
   return out;
 }
-function peerPow(q, y, seed) { const age = y - q.born; return (q.talent || 60) * 0.6 + Math.min(age, 28) * 1.1 + hfrac(seed, y, strHash(q.id)) * 8; } // myPow와 같은 눈금: 재능 77의 스물넷이 절정(≈76), 재능 90의 스물여덟이 초절정 초입(≈89). 후기지수 최강은 초절정 초입이다(2026-12-10 사용자)
-// 경지가 힘의 대부분이다. 사문이 눈여겨본 제자(갑반, 직전제자, 진전)는 가산을 받는다(2026-12-10 QA: 절정에 올라도 8강에 든 생이 없었다)
-function myPow(P) { const m = P.member, hope = m && (m.noticed || m.cls === '갑' || (m.rank || 0) >= 2) ? 7 : 0; return P.realm * 14 + (P.real || 0) / 120 + (I().mainArt && I().mainArt(P) ? 4 : 0) + (P.apt.근골 + P.apt.오성) / 12 + hope; }
 function* yongbong(P, mo) {
-  const i = I(), X = P.world.v2, y = P.year;
-  if (!yongbongOk(P)) return;
-  const field = yongbongField(P, y);
-  i.say(P, `${y}년 용봉지회가 낙양에서 열렸다. 예선에 젊은 무인 수백 명이 몰렸다.`, 'big', mo);
-  const me = myPow(P), roll = k => me + P.R() * 14 - k;
-  // 예선과 두 시험
-  const steps = [['예선', 22], ['1차 시험(검진 돌파)', 30], ['2차 시험(사흘 산행)', 36]];
-  for (const [nm, dc] of steps) {
-    if (roll(dc) < 0) { i.say(P, `${nm}에서 떨어졌다. 다음 대회를 기약했다.`, 'ng', mo); return finishYongbong(P, field, null); }
-    i.say(P, `${nm}을 통과했다.`, 'ok', mo);
-  }
-  // 32강: 나보다 앞선 31명
-  const top = field.slice().sort((a, b) => b.pow - a.pow).slice(0, 31);
-  let round = 32, opp;
-  const bracket = top.slice().sort(() => P.R() - 0.5);
-  while (round > 1) {
-    opp = bracket.shift(); if (!opp) break;
-    const ch = P.auto ? 0 : yield { ask: `용봉지회 ${round}강`, text: `상대는 ${opp.peer ? (I().facDef(opp.peer.fid) || {}).n + '의 ' : opp.v2 ? (FDEF[opp.v2.fid] || {}).n + '의 ' : ''}${opp.name}.`, month: mo, options: [['정면으로 맞선다', ''], ['기권한다', '']] };
-    if (ch === 1) { i.say(P, `${round}강에서 기권했다.`, 'muted', mo); return finishYongbong(P, field, round); }
-    const win = me + P.R() * 16 > opp.pow + P.R() * 16;
-    if (opp.peer || opp.v2) { const n = opp.v2 ? meetV2(P, opp.v2, win ? '맞수' : '맞수') : meetPeer(P, opp.peer, '맞수'); if (n) n.drawnY = y; }
-    if (!win) { i.say(P, `${round}강에서 ${opp.name}에게 졌다.`, 'ng', mo); return finishYongbong(P, field, round); }
-    i.say(P, `${round}강에서 ${J(opp.name, '을를')} 꺾었다.`, 'ok', mo);
-    // 나머지 판은 시드로 굴린다
-    const next = []; for (let k = 0; k + 1 < bracket.length; k += 2) { const a = bracket[k], b = bracket[k + 1]; next.push(a.pow + P.R() * 16 >= b.pow + P.R() * 16 ? a : b); } if (bracket.length % 2) next.push(bracket[bracket.length - 1]);
-    bracket.length = 0; bracket.push(...next);
-    round /= 2;
-  }
-  if (round <= 1) { i.say(P, `<b>${y}년 용봉지회에서 우승했다.</b> 강호가 내 이름을 입에 올리기 시작했다.`, 'big', mo); i.addFame(P, 3000); i.addAch && i.addAch(P, '용봉지회 우승'); P.v2.yongbongWin = y; }
-  return finishYongbong(P, field, round);
+  P.month=mo;const s=yield*LIFE.TOURNAMENT.run(P,'용봉',{pool:()=>tournamentPool(P,'용봉')});
+  const X=P.world.v2;X.yongbong=X.yongbong||{};X.yongbong[P.year]=s.result==='우승'?P.name:'개최';return s;
 }
-function finishYongbong(P, field, out) {
-  const X = P.world.v2; X.yongbong = X.yongbong || {};
-  if (!X.yongbong[P.year]) { const champ = out == null || out > 1 ? field.slice().sort((a, b) => b.pow - a.pow)[0] : null; X.yongbong[P.year] = champ ? champ.name : P.name; if (champ && out != null) I().say(P, `우승은 ${J(champ.name, '이가')} 차지했다.`, 'muted', P.month); }
-}
+function* tianxia(P, mo) { P.month=mo;return yield*LIFE.TOURNAMENT.run(P,'천하',{pool:()=>tournamentPool(P,'천하')}); }
+V2.tournaments={yongbong,tianxia,pool:tournamentPool};
 // 또래의 경지: 열셋 전에는 범인, 그 뒤 재능과 나이로 오른다(초절정까지. 화경은 세계가 따로 정한다)
 function peerRealm(q, y) { const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(5, Math.round(((q.talent || 60) - 40) / 20 + (age - 14) / 6))); }
 // 또래를 생에 들인다: 어릴 적 동네(시작점)와, 사문에 든 뒤 같은 문하

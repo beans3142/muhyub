@@ -1,0 +1,5 @@
+[
+  { kind: '용봉', width: 1440, qualifiers: [ [Object] ], turns: 4 },
+  { kind: '용봉', width: 390, qualifiers: [ [Object] ], turns: 3 },
+  { kind: '천하', width: 1440, qualifiers: [ [Object] ], turns: 4 }
+]

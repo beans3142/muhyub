@@ -5473,6 +5473,7 @@ function tourneyBeat(P, npc, r, i, rounds) {
   return `${head} — ${who}. ${pk(P, L)} ${r.win ? (r.stage === '신승' ? '간신히 이겼다.' : '이겼다.') : '졌다.'}`;
 }
 function* tourney(P, kind) {
+  if (LIFE.TOURNAMENT && (kind === '용봉' || kind === '천하')) return yield* LIFE.TOURNAMENT.run(P, kind);
   const T = TOURNEY[kind], rounds = T.bands.length; const kill0 = (P.deeds && P.deeds.비무살인) || 0;
   let w = 0;
   for (let i = 0; i < rounds && P.alive; i++) {
@@ -5502,7 +5503,7 @@ LIFE.seated = seated;
 function* sponsorTourney(P, kind) {
   const f = P.force ? null : P.member && facDef(P.member.fid), home = f ? f.n : P.force ? P.force.name : null; if (!home) return;
   const ev = kind === '천하' ? '천하제일 비무대회' : '용봉지회';
-  const pupil = relPeople(P, ['제자']).find(b => b.alive && !b.captive && (b.age || 20) < (kind === '천하' ? 45 : 30)) || null;
+  const pupil = relPeople(P, ['제자']).find(b => b.alive && !b.captive && (b.age || 20) < (kind === '천하' ? Infinity : 30) && (!LIFE.TOURNAMENT || LIFE.TOURNAMENT.npcEligible(b,kind))) || null;
   const who = pupil ? `제자 ${pupil.name}` : `${home}의 젊은 제자 하나`;
   const text = `${ev}가 열린다. ${home}에서도 사람을 내보낸다. 윗자리에 앉은 내가 비무대에 서는 일은 없다. 지면 ${home}의 얼굴이 깎이고, 이겨도 아랫사람의 자리를 빼앗았다는 말을 듣는다. 내보낼 사람은 ${who}다. 무엇을 쥐여 보낼지 정한다.`;
   const opts = [['영약을 내린다', '곳간이 준다. 버티는 힘이 붙는다'], ['아끼던 병기를 내준다', '곳간이 조금 준다'], ['이름만 걸어 보낸다', '']];
@@ -5540,32 +5541,11 @@ function* tourneyYear(P) {
       }
     }
   }
-  // 23단계: 초청장은 이름이 고을 밖까지 난 사람(명성 5만), 혹은 명문 사문이 내보내는 윗자리 제자에게만 온다. 이름 없는 이는 예선부터 치른다
-  if (y % 4 === 0 && seated(P) && P.age >= 35 && !P.flags.quiet && (P.force || (P.member && (facDef(P.member.fid).prestige || 0) >= 2)) && P.R() < 0.5) yield* sponsorTourney(P, '용봉');
-  if (y % 4 === 0 && !P.flags.quiet && !seated(P) && P.age < 30 && P.age >= 16 && P.realm >= 2 && P.realm <= 5 && (!LIFE.F || LIFE.F.ok(P, '용봉'))) {
-    const invited = stageOf(P.fame) >= 2 || (P.member && facDef(P.member.fid).prestige >= 2 && P.member.rank >= 2);
-    if (invited) {
-      const ch = yield { ask: '용봉지회', text: `용봉지회 초청장이 왔다. ${stageOf(P.fame) >= 2 ? '이름이 여기까지 닿은 모양이다.' : `${facDef(P.member.fid).n}에서 나를 내보내기로 했다.`} 천하의 후기지수가 겨루는 자리다.`, options: [['나간다', '비무 넷, 상대는 이류~절정'], ['사양한다', '']] };
-      say(P, '<b>용봉지회</b> 초청장이 왔다.', 'big');
-      if (ch === 0) yield* tourney(P, '용봉');
-    } else if (P.R() < 0.6) {
-      const ch = yield { ask: '용봉지회', text: '용봉지회가 열린다는 소식이 돌았다. 초청받은 이들은 본선에 바로 서고, 이름 없는 이들은 예선에서 한 자리를 다툰다.', options: [['예선에 나간다', '예선 한 판을 이겨야 본선이다', 'fore'], ['구경만 한다', '', 'fore']] };
-      say(P, '용봉지회가 열린다는 소식이 돌았다.', 'path');
-      if (ch === 0) {
-        const n = makeNpc(P, '예선의 후기지수', [0, 0], { band: [2, Math.min(4, P.realm + 1)] });
-        say(P, `예선장에 수백 명이 몰렸다. 마지막 자리를 두고 ${J(n.name, '과와')} 마주 섰다.`, 'act');
-        const r = yield* fightAsk(P, n, '용봉지회 예선', { spar: true });
-        if (r.win) { say(P, '예선을 뚫었다. 본선에 이름이 올랐다.', 'ok'); addFame(P, 300); yield* tourney(P, '용봉'); }
-        else if (!r.retreat) say(P, '예선에서 떨어졌다. 본선의 비무대는 멀리서만 보았다.', 'muted');
-      }
-    }
-  }
-  if (y % 10 === 5 && seated(P) && !P.flags.quiet && P.realm >= 4) { yield* sponsorTourney(P, '천하'); return; }
-  if (y % 10 === 5 && P.age <= 45 && stageOf(Math.max(P.fame, P.infamy)) >= 3 && P.realm >= 4 && (!LIFE.F || LIFE.F.ok(P, '천하'))) {
-    const ch = yield { ask: '천하제일 비무대회', text: '천하제일 비무대회에 초청받았다.', options: [['나간다', '비무 다섯, 상대는 절정 이상'], ['사양한다', '']] };
-    say(P, '<b>천하제일 비무대회</b>에 초청받았다.', 'big');
-    if (ch === 0) { addAch(P, '천하제일 비무'); yield* tourney(P, '천하'); }
-  }
+  // 큰 대회는 초청·명성과 관계없이 공통 자격 심사와 단계별 예선을 치른다.
+  if (y % 4 === 0 && seated(P) && P.age >= 35 && !P.flags.quiet && (P.force || (P.member && (facDef(P.member.fid).prestige || 0) >= 2)) && P.R() < 0.5 && (!LIFE.F || LIFE.F.ok(P,'용봉'))) yield* sponsorTourney(P, '용봉');
+  if (y % 4 === 0 && !seated(P) && LIFE.TOURNAMENT?.eligibility(P,'용봉').ok && (!LIFE.F || LIFE.F.ok(P,'용봉'))) yield* LIFE.TOURNAMENT.run(P,'용봉');
+  if (y % 10 === 5 && LIFE.TOURNAMENT?.eligibility(P,'천하').ok && (!LIFE.F || LIFE.F.ok(P,'천하'))) yield* LIFE.TOURNAMENT.run(P,'천하');
+
 }
 
 // ---------- 전설(10단계 9-8) ----------
