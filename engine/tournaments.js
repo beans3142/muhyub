@@ -347,6 +347,7 @@
     // 나와 상대 31명으로 시작한다. 각 회전에서 나머지 대진도 절반으로 줄여 다음 상대를 뽑는다.
     for (let round = 32, idx = 0; round >= 2; round /= 2, idx++) {
       s.phase = round === 2 ? "결승" : `${round}강`;
+      if(kind==='용봉'&&round<=16&&L.EP?.onTournament)L.EP.onTournament(P,round);
       s.place = round;
       const health = T.eligibility(P, kind, "main");
       if (!health.ok) {

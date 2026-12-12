@@ -337,6 +337,7 @@ const hero = () => {
     pur: 100,
     wealth: 50,
   });
+  P.cultivation={formed:true,intent:true,history:[]}; // 고정 초절정 검사 인물의 기존 단전
   P.toxicology = {
     skill: 60,
     materials: { herb: 20, venom: 20, mineral: 20 },

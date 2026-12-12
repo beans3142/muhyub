@@ -612,7 +612,7 @@ function cureVein(P, v, how, mo) {
 }
 function mendDan(P, how, mo) {
   const { say, loseTrait } = I();
-  P.flags.crippled = false; for (const k of ['단전 파괴', '폐공']) loseTrait(P, k); P.qi = 0; P.pqi = 0;
+  P.flags.crippled = false; if(LIFE.FOUNDATION){const f=LIFE.FOUNDATION.state(P);f.formed=true;f.restoredYear=P.year;} for (const k of ['단전 파괴', '폐공']) loseTrait(P, k); P.qi = 0; P.pqi = 0;
   say(P, lay(how, '아랫배에 콩알만 한 온기가 다시 고였다. 쌓아 온 것은 다 사라졌지만, 이제 다시 쌓을 수 있다.'), 'big', mo);
   P.events.push(`${P.age}세에 깨진 단전이 다시 붙었다`);
 }

@@ -1,0 +1,209 @@
+{
+  "method": "동일 원기30을 직접 입력. seed731, 고정4설정 각각1개. 연화 API 5회 호출. 실제 5년 플레이·표본 통계가 아님.",
+  "rows": [
+    {
+      "label": "단전 미형성",
+      "formed": false,
+      "apt": 50,
+      "flow": 0,
+      "grade": "삼류",
+      "sung": 0,
+      "hurt": 0,
+      "initial": {
+        "year": 1514,
+        "age": 24,
+        "potency": 30,
+        "retained": 9.15,
+        "direct": 0,
+        "pending": 9.15,
+        "dispersed": 20.85,
+        "ratio": 0.305,
+        "formed": false,
+        "heart": null
+      },
+      "steps": [
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 3.66
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 2.196
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 1.3176
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0.79056
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0.4743359999999999
+        }
+      ],
+      "qi": 0,
+      "pending": 0.7115039999999999,
+      "lost": 29.288496000000002
+    },
+    {
+      "label": "기초 심법 수련자",
+      "formed": true,
+      "apt": 50,
+      "flow": 30,
+      "grade": "삼류",
+      "sung": 3,
+      "hurt": 0,
+      "initial": {
+        "year": 1514,
+        "age": 24,
+        "potency": 30,
+        "retained": 13.38,
+        "direct": 2.8987770000000004,
+        "pending": 10.481223,
+        "dispersed": 16.619999999999997,
+        "ratio": 0.446,
+        "formed": true,
+        "heart": "소림 기초 토납법"
+      },
+      "steps": [
+        {
+          "processed": 6.199999999999999,
+          "gained": 3.8378,
+          "lost": 2.362199999999999
+        },
+        {
+          "processed": 4.281223000000001,
+          "gained": 2.650077037000001,
+          "lost": 1.6311459629999998
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        }
+      ],
+      "qi": 9.386654037000001,
+      "pending": 0,
+      "lost": 20.613345962999997
+    },
+    {
+      "label": "깊은 심법·운기 숙련",
+      "formed": true,
+      "apt": 95,
+      "flow": 100,
+      "grade": "신공",
+      "sung": 12,
+      "hurt": 0,
+      "initial": {
+        "year": 1514,
+        "age": 24,
+        "potency": 30,
+        "retained": 25.155,
+        "direct": 8.452079999999999,
+        "pending": 16.702920000000002,
+        "dispersed": 4.844999999999999,
+        "ratio": 0.8385,
+        "formed": true,
+        "heart": "금강불괴신공"
+      },
+      "steps": [
+        {
+          "processed": 16.702920000000002,
+          "gained": 16.034803200000002,
+          "lost": 0.6681168
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        }
+      ],
+      "qi": 24.4868832,
+      "pending": 0,
+      "lost": 5.513116799999999
+    },
+    {
+      "label": "같은 고수의 깊은 내상",
+      "formed": true,
+      "apt": 95,
+      "flow": 100,
+      "grade": "신공",
+      "sung": 12,
+      "hurt": 3,
+      "initial": {
+        "year": 1514,
+        "age": 24,
+        "potency": 30,
+        "retained": 20.655,
+        "direct": 5.862921749999999,
+        "pending": 14.792078250000003,
+        "dispersed": 9.344999999999999,
+        "ratio": 0.6885,
+        "formed": true,
+        "heart": "금강불괴신공"
+      },
+      "steps": [
+        {
+          "processed": 14.792078250000003,
+          "gained": 11.996375460750002,
+          "lost": 2.795702789250001
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        {
+          "processed": 0,
+          "gained": 0,
+          "lost": 0
+        }
+      ],
+      "qi": 17.85929721075,
+      "pending": 0,
+      "lost": 12.14070278925
+    }
+  ]
+}

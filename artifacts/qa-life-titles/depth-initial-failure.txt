@@ -1,0 +1,32 @@
+pass: 자질 성장 배율의 한계효용이 줄어든다
+pass: 하위 호칭에 초입·완숙·극을 표시하지 않는다
+pass: 하위 성장에 극 단계 대기를 요구하지 않는다
+pass: 나이 보정이 상위 깨달음을 자동 지급하지 않는다
+pass: 개량한 무공의 원본을 다시 배워도 복제되지 않는다
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(P.capa>100)
+
+    at /workspace/beans3142/muhyub/tools/check_depth.js:27:217
+    at test (/workspace/beans3142/muhyub/tools/check_depth.js:21:36)
+    at Object.<anonymous> (/workspace/beans3142/muhyub/tools/check_depth.js:27:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

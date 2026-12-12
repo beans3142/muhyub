@@ -47,7 +47,7 @@ GA.axis1 = function (P) {
   }
   const s = ladderPos(LIFE.wuwei(P));
   if (P.realm === 0 && !P.arts.length) return { k: '기량', v: '무공을 모른다', s: '', tip: '' };
-  return { k: '기량', v: R[Math.min(3, s.r)], s: '', tip: '내공·무공·몸·실전을 종합한 싸움 실력. 절정부터는 깨달음의 경지로 구분한다' };
+  return { k: '기량', v: R[Math.min(3, Math.max(LIFE.FOUNDATION?.state(P).intent&&P.realm>0?1:0,s.r))], s: '', tip: '내공·무공·몸·실전을 종합한 싸움 실력. 절정부터는 깨달음의 경지로 구분한다' };
 };
 
 // ---------- 내공: 갑자 ----------

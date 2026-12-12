@@ -288,13 +288,14 @@ H.soldYear = function* (P) {
   if (fr && fr.alive && fr.bond >= 40 && yrs >= 3 && P.R() < 0.3) { bump(fr, 10); return free(P, `${I().J(fr.name, '이가')} 모아 둔 돈을 털어 내 몸값을 치렀다. "너는 여기서 늙지 마라."`, mo); }
   // 몸값을 다 갚았거나 다 컸다
   if (cap.debt <= 0) return free(P, '몸값을 다 갚았다. 주인은 문서를 찢어 바닥에 던졌다.', mo);
-  if (P.age >= 17) return free(P, '주인이 나를 내보냈다. 다 큰 종은 먹는 입만 크다는 것이다.', mo);
+  if (P.age >= 17) return free(P, '주인이 문서를 찢고 나를 내보냈다. 남은 몸값은 더 받지 않겠다고 했다.', mo, false, 'released');
 };
-function free(P, line, mo, fled) {
+function free(P, line, mo, fled, how = 'paid') {
   const { say, gainTrait } = I();
   const cap = P.captivity; P.captivity = null; P.plan = cap.backPlan || P.plan;
   say(P, line, 'big', mo);
-  gainTrait(P, '팔려 갔던 아이', fled ? '팔려 간 곳에서 달아났다.' : '몸값을 치르고 풀려났다.');
+  const mode=fled?'escaped':how;(P.captivityHistory||(P.captivityHistory=[])).push({year:P.year,mode,remainingDebt:cap.debt});
+  gainTrait(P, '팔려 갔던 아이', fled ? '팔려 간 곳에서 달아났다.' : how==='released'?'몸값을 면제받고 풀려났다.':'몸값을 치르고 풀려났다.');
   if (fled) P.flags.fledSold = P.year;
   // 아이 몸으로 풀려나면 어디로 가는지 적는다. 부모 곁(apart)으로는 돌아가지 않는다
   if (P.age >= 15 && P.home != null && P.place !== P.home) { I().moveTo(P, P.home); say(P, `${I().J(I().atText({ place: P.home }), '으로')} 돌아왔다. 나를 판 집 문 앞에서 한참을 서 있다가 발길을 돌렸다.`, 'muted', mo); }

@@ -56,6 +56,7 @@ const evil = P => (LIFE.renown ? LIFE.renown(P).face === '악명' : P.infamy > P
 
 // ---------- 이름 짓기 ----------
 function young(P, A, bad) {
+  if(EP.compose)return EP.compose(P)||'무명객';
   const f = P.sex === 'f';
   if (bad) return pk(P, [A.S1 + pk(P, ['랑', '귀', '살']), '소' + A.S1 + '마', A.S2 + '귀랑', '혈' + A.W + '랑']);
   const l = [A.S1 + (f ? pk(P, ['봉', '봉', '학']) : pk(P, ['룡', '룡', '호', '응'])), '소' + A.W + (f ? '봉' : '룡'), A.S2 + (f ? '소저' : '소협')];
@@ -67,6 +68,7 @@ function young(P, A, bad) {
 function cleric(P) { const m = P.member; if (!m || m.kind === '속가' || m.kind === '객경' || m.kind === '고용') return null; const f = I().facDef(m.fid); return f && (f.rel === '불' || f.rel === '도') ? f.rel : null; }
 EP.cleric = cleric;
 function mature(P, A, side, stance) {
+  if(EP.compose)return EP.compose(P)||'무명객';
   const t = tierOf(P), f = P.sex === 'f', W = A.W, S1 = A.S1, S2 = A.S2;
   const cl = cleric(P);
   if (cl && (side === 'all' || side === '정' || side === '민') && stance === 'fond') return S2 + (cl === '불' ? (f ? (t >= 3 ? '신니' : '사태') : (t >= 3 ? '신승' : '선사')) : (f ? '선고' : (t >= 3 ? '진군' : '진인')));
@@ -100,16 +102,17 @@ function list(P) {
   const l = P.epithets || (P.epithets = []);
   // 옛 코드가 P.epithet에 바로 써 넣은 이름(사건 효과·조합 별호 등)은 목록으로 거둔다
   if (P.epithet && !l.some(e => e.n === P.epithet)) l.push({ n: P.epithet, side: 'all', from: '소문', y: P.year, age: P.age, fame: 15 + 8 * stage(P), why: '강호가 부르던 이름', ph: phaseOf(P) });
+  if(EP.validate)for(const e of l)e.unverified=!EP.validate(P,e);
   return l;
 }
-const live = e => !e.gone && !e.lost;
+const live = e => !e.gone && !e.lost && !e.unverified;
 EP.list = list;
 EP.active = P => list(P).filter(live);
 function sync(P) {
   const l = P.epithets || [];
-  const a = l.filter(live).sort((x, y) => y.fame - x.fame);
-  const best = a[0] || l.filter(e => !e.lost).sort((x, y) => (y.y || 0) - (x.y || 0))[0] || null;
-  P.epithet = best ? best.n : (l.length ? P.epithet : null);
+  const a = l.filter(live).sort((x, y) => (EP.score?EP.score(y)-EP.score(x):y.fame-x.fame));
+  const best = a[0] || l.filter(e => !e.lost&&!e.unverified).sort((x, y) => (y.y || 0) - (x.y || 0))[0] || null;
+  P.epithet = best ? best.n : null;
   return P.epithet;
 }
 EP.sync = sync;
@@ -127,7 +130,7 @@ function gen(P, fn) { let n = fn(); for (let k = 0; k < 8 && (bad(n) || taken(P,
 
 // 새 별호를 붙인다. o.quiet면 기록 줄 없이, o.line이면 그 줄로
 function add(P, e, o = {}) {
-  if (!e || bad(e.n)) return null;
+  if (!e || bad(e.n) || (EP.validate&&!EP.validate(P,e))) return null;
   const l = list(P);
   if (l.some(x => x.n === e.n && live(x))) return null;
   e = Object.assign({ side: 'all', from: '소문', y: P.year, age: P.age, fame: 15, ph: phaseOf(P) }, e);
@@ -135,6 +138,7 @@ function add(P, e, o = {}) {
   let old = null;
   if (o.replace !== false && ['소문', '세력', '적'].includes(e.from)) old = l.find(x => live(x) && x.side === e.side && ['소문', '세력', '적'].includes(x.from) && (x.ph === e.ph || e.side !== 'all') && !x.group && !x.title);
   if (old) { old.gone = P.year; e.fame = Math.max(e.fame, Math.round(old.fame * 0.8)); }
+  if(EP.stamp)EP.stamp(P,e);
   l.push(e);
   const prev = P.epithet; sync(P);
   P.epAddY = P.year; cnt(P, 'add'); cnt(P, 'side_' + e.side); cnt(P, 'from_' + e.from);
@@ -175,7 +179,7 @@ EP.make = function (P, src) {
   if (EVENT_NAME[src]) {
     const mock = src === '비웃음 섞인 것' || src === '얼굴값', side = mock ? '민' : src === '녹림' ? '사' : 'all';
     const n = gen(P, () => EVENT_NAME[src](P));
-    return n ? add(P, { n, side, from: mock ? '소문' : '사건', fame: 18 + 6 * stage(P), why: mock ? '비웃음이 섞인 이름이다' : src === '풍채' ? '풍채를 두고 남들이 지어 붙인 이름이다' : '' }, { replace: false }) : null;
+    return n ? add(P, { n, side, from: mock ? '소문' : '사건', fame: 18 + 6 * stage(P), civic:['신의','거상','의'].includes(src), why: mock ? '비웃음이 섞인 이름이다' : src === '풍채' ? '풍채를 두고 남들이 지어 붙인 이름이다' : '' }, { replace: false }) : null;
   }
   const b = evil(P), side = 'all';
   const rumor = l.find(x => live(x) && x.side === 'all' && x.from === '소문' && x.ph === ph && !x.group);
@@ -235,7 +239,7 @@ function regionalOf(P, A) {
   // 지방 칭호의 병기 글자: 손을 쓰는 무공은 권, 긴 병기는 창으로 묶는다(「운남제일장」은 장(章) 머리말로 읽힌다)
   const TW = ({ 검: '검', 도: '도', 권: '권', 장: '권', 지: '권', 조: '권', 각: '권', 창: '창', 봉: '창' })[A.W] || '고수';
   const R = reg(P), rg = P.region || '중원', key = rg + '|' + TW, t = rg + '제일' + TW;
-  if (!R[key]) { const n = holderNpc(P, P.R() < 0.6 ? 3 : 4, `「${t}」`, pk(P, ['정', '중', '사'])); n.epithet = t; R[key] = { key, t, k: [A.k], grand: false, region: rg, holder: n, since: P.year - 1 - Math.floor(P.R() * 8), prev: [] }; }
+  if (!R[key]) { const n = holderNpc(P, EP.regionalBenchmark?EP.regionalBenchmark(P,rg).realm:6, `「${t}」`, pk(P, ['정', '중', '사'])); n.epithet = t; R[key] = { key, t, k: [A.k], grand: false, region: rg, holder: n, since: P.year - 1 - Math.floor(P.R() * 8), prev: [] }; }
   return R[key];
 }
 const fitsGrand = (g, A) => g.k.includes(A.k) || (g.sp && A.sp === g.sp);
@@ -245,7 +249,7 @@ function regYear(P) {
     if (t.holder === 'P' || !t.holder) continue;
     const h = t.holder; h.age = (h.age || 50) + 1;
     if (h.alive === false || (h.age > 72 && P.R() < 0.15) || P.R() < 0.012) {
-      const nx = holderNpc(P, t.grand ? (P.R() < 0.75 ? 5 : 6) : (P.R() < 0.6 ? 3 : 4), t.grand ? `천하의 「${t.t}」` : `「${t.t}」`, h.t || '중'); nx.epithet = t.t;
+      const nx = holderNpc(P, t.grand ? (P.R() < 0.75 ? 5 : 6) : (EP.regionalBenchmark?EP.regionalBenchmark(P,t.region).realm:6), t.grand ? `천하의 「${t.t}」` : `「${t.t}」`, h.t || '중'); nx.epithet = t.t;
       t.prev.push({ name: h.name, y: P.year, how: h.alive === false ? '죽음' : '물러남' }); t.holder = nx; t.since = P.year;
       if (t.seen && (P.news || 0) < 3) I().say(P, `소문: 「${t.t}」 ${J0(h.name, '이가')} ${h.alive === false ? '세상을 떠났다' : '칼을 놓았다'}. 이제 ${J0(nx.name, '이가')} ${RA(t.t)} 불린다.`, 'rumor', P.month);
     }
@@ -258,10 +262,12 @@ const ESS0 = w => w + (J0(w, '이가').endsWith('이') ? '이었다' : '였다')
 // 칭호가 넘어온다
 function inherit(P, t, n, how) {
   const i = I(), J = i.J, was = t.holder;
+  if(!t.grand&&!EP.canRegional?.(P,t.region)){i.say(P,'이겼지만 이 한 번으로 지방의 모든 대문파를 넘어섰다고 할 수는 없다. 제일의 칭호는 아직 공인되지 않았다.','muted');return;}
+  if(t.grand&&EP.honor&&!EP.honor(P))return;
   t.prev.push({ name: n.name, y: P.year, how: how === '생사결' ? '죽음' : '패배' }); t.holder = 'P'; t.since = P.year; t.refused = 0;
   t.rival = (how !== '생사결' && n.alive !== false) ? n : null; t.rivalY = P.year; t.rivalGave = 1;
   if (t.rival) { t.rival.epithet = null; t.rival.exTitle = t.t; }
-  const e = add(P, { n: t.t, side: 'all', from: '계승', who: n.name, fame: t.grand ? 62 : 38, why: `「${t.t}」 ${J(n.name, '을를')} ${how}로 꺾고 이어받았다`, title: t.key, ph: 'title' },
+  const e = add(P, { n: t.t, side: 'all', from: '계승', who: n.name, fame: t.grand ? 62 : 38, why: `「${t.t}」 ${J(n.name, '을를')} ${how}로 꺾고 이어받았다`, title: t.key, ph: 'title', evidence: t.grand?{fullTitle:true}:{regional:true,region:t.region} },
     { replace: false, line: `${n.alive === false ? `${J(n.name, '이가')} 쓰러져 다시 일어나지 못했다` : `${J(n.name, '이가')} 무릎을 꿇었다${how === '생사결' ? '. 다시 일어나지 못했다' : ''}`}. 그날로 ${RA(t.t)}는 이름이 내게로 넘어왔다. ${t.grand ? '천하에 「' + t.t + '」는 한 사람뿐이다.' : `${t.region || ''}에서 ${t.k[0] === '검' ? '칼' : '손'}을 쓰는 사람들은 이제 내 이름부터 꺼낸다.`}` });
   if (!e) { const old = list(P).find(x => x.n === t.t); if (old) { old.lost = null; old.gone = null; old.fame = Math.max(old.fame, t.grand ? 55 : 32); sync(P); } }
   if (LIFE.V && LIFE.V.addTitle) LIFE.V.addTitle(P, t.t, null, { event: true });
@@ -416,8 +422,8 @@ function* challenge(P) {
   if (!A.k || P.age < 18 || P.age > 70 || P.hurt >= 2 || (P.flags.epChY > P.year - 3)) return false;
   const cands = [], held = Object.values(reg(P)).filter(x => x.holder === 'P');
   // 칭호는 천하 하나, 지방 하나까지만 쥔다(고을을 옮겨 다니며 지방 칭호를 모으던 일)
-  if ((P.realm >= 5 || (P.realm >= 4 && st >= 3)) && st >= 2 && P.age >= 20 && !held.some(x => x.grand)) for (const g of GRAND) if (fitsGrand(g, A)) { const t = grandOf(P, g); if (t.holder !== 'P' && P.realm >= t.holder.realm - 1) cands.push(t); }
-  if (P.realm >= 3 && st >= 1 && P.region && !held.length) { const t = regionalOf(P, A); if (t.holder !== 'P' && P.realm >= t.holder.realm - 1) cands.push(t); }
+  if ((!EP.honor||EP.honor(P)) && (P.realm >= 5 || (P.realm >= 4 && st >= 3)) && st >= 2 && P.age >= 20 && !held.some(x => x.grand)) for (const g of GRAND) if (fitsGrand(g, A)) { const t = grandOf(P, g); if (t.holder !== 'P' && P.realm >= t.holder.realm - 1) cands.push(t); }
+  if (EP.canRegional?.(P) && st >= 2 && P.region && !held.length) { const t = regionalOf(P, A); if (t.holder !== 'P' && P.realm >= t.holder.realm - 1) cands.push(t); }
   if (!cands.length || P.R() > 0.2) return false;
   const t = cands.find(x => x.grand) && P.R() < 0.6 ? cands.find(x => x.grand) : pk(P, cands), n = t.holder;
   if (LIFE.CULT && LIFE.CULT.dojoWhy(P) && LIFE.talkEnemy && LIFE.talkEnemy(P, n)) return false; // 교도는 홀로 정파 사람에게 도전장을 보내지 않는다(engine/cult.js, 2026-12-09)
@@ -468,7 +474,7 @@ function* headName(P) {
   const A = artInfo(P), ph = phaseOf(P), mark = LIFE.sectMark ? LIFE.sectMark(f) : [f.n.slice(0, 2), A.W];
   if (!mark[0]) return false;
   const W = A.k ? A.W : mark[1];
-  const nm = gen(P, () => mark[0] + W + (ph === 'young' ? (P.sex === 'f' ? '봉' : '룡') : P.realm >= 6 ? (P.sex === 'f' ? '후' : '왕') : pk(P, ['객', '호', '수'])));
+  const nm = gen(P, () => EP.compose?EP.compose(P,{faction:true}):mark[0]+W+'객');
   if (!nm) return false;
   const head = f.lad === 'clan' ? '가주' : '장문인';
   const text = `${J(head, '이가')} 대전으로 나를 불렀다. 장로들이 늘어서 있었다. "${f.n}의 이름을 밖에서 높였다. 오늘부터 너를 ${J('「' + nm + '」', '이라')} 부르겠다. ${mark[0]} 두 글자를 욕되게 하지 마라."`;

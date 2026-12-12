@@ -14,7 +14,7 @@ const L=global.LIFE;L.init();const T=L.depthTest;
 function drain(g,answer=0){let r=g.next(),n=0;while(!r.done&&n++<10000)r=g.next(r.value?.ask?(typeof answer==='function'?answer(r.value):answer):undefined);assert(r.done);return r.value;}
 function hero(realm=3){
  const P=L.create({seed:731,noWorld:true,custom:{year:1490,origin:'tang_178',apt:{근골:90,오성:90,심성:90,풍모:70,기연:60}}});P.auto=true;drain(T.birth(P));
- Object.assign(P,{realm,stage:0,age:20,year:1510,qi:50,capa:100,pqi:0,pur:100,flow:80,enl:3,hurt:0,wounds:[],fights:0,real:200,alive:true,plan:'수련'});P.flags={};P.gates={};P.R=()=>.25;
+ Object.assign(P,{realm,stage:0,age:20,year:1510,qi:50,capa:100,pqi:0,pur:100,flow:80,enl:3,hurt:0,wounds:[],fights:0,real:200,alive:true,plan:'수련'});P.cultivation={formed:realm>0,intent:realm>0,history:[]};P.flags={};P.gates={};P.R=()=>.25;
  const def=ARTS.find(a=>a.g==='일류'&&(a.roles||[a.role]).includes('공격'));P.arts=[{def,sung:L._in.artMax(def)*.25,prof:0}];return P;
 }
 function person(P,ext={}){const n=L._in.makeNpc(P,'동문',[0,0],{martial:true});Object.assign(n,{name:'검산',realm:2,age:22,know:2,bond:35,alive:true,home:P.place,rels:['동문'],temper:'다정함'},ext);L._in.meet(P,n);return n;}

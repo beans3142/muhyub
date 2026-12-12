@@ -513,6 +513,7 @@ function learn(P, def, how) {
   }
   if (isDemonArt(def) && !a.lock) { const q = qn(P), first = !P.arts.some(b => b !== a && isDemonArt(b.def)); q.ma = Math.min(100, q.ma + (def.k === '심법' ? 8 : 4)); if (first) say(P, `첫 구결을 따라 기운을 돌리자 속이 뒤틀리고 입안에 쇠맛이 돌았다. 대신 몸 안에서 무언가 사납게 깨어났다.`, 'big'); }
   if (def.g === '신공') addAch(P, '신공');
+  if(LIFE.FOUNDATION)LIFE.FOUNDATION.onLearn(P,a);
   if (P.arts.length >= 10) addAch(P, '박학');
   if (def.role === '심법' || def.k === '심법') revealTraits(P, '지체');
   if (LIFE.D) LIFE.D.onLearn(P, def);
@@ -616,14 +617,15 @@ function senseScene(P, n, bare) { // bare: 이름·경지 줄은 앞 문장이 �
 LIFE.senseScene = senseScene;
 function itemSense(P, item) {
   if (item.k === 'manual') return P.realm >= 3 || baseOf(P, '학식') >= 100 ? `책에 적힌 운기법은 ${GRADES[item.g] || '미지'} 수준이다.${item.g >= 3 && P.apt.오성 < WIT_NEED[item.g] ? ' 지금은 뜻을 온전히 풀기 어렵다.' : ''}` : '겉표지만으로는 구결의 깊이를 알 수 없다.';
-  if (item.k === 'pill') return P.realm >= 4 || P.career === 'doctor' || P.career === 'herb' ? `${pillGN(item.q)} 영약.${item.qi ? ` 먹으면 내공이 ${Math.round(pillWorth(P, item.q, item.n).qi * pillSafeK(pillOver(P.realm, item.q)))}년쯤 늘 것이다.${pillNote(pillWorth(P, item.q, item.n))}` : ''}${item.side ? ' 약성이 거세니 부작용을 조심해야 한다.' : ''}` : P.realm >= 2 ? '은은한 기운이 느껴진다. 먹으면 내공에 보탬이 될 것 같다. 부작용까지는 모르겠다.' : '이름과 향만으로 약효를 장담할 수 없다.';
+  if(item.k==='pill') {const w=pillWorth(P,item.q,item.n),known=P.realm>=4||P.career==='doctor'||P.career==='herb',formed=!LIFE.FOUNDATION||LIFE.FOUNDATION.hasDan(P);return known?`${pillGN(item.q)} 영약. 품은 원기는 약 ${Math.round(w.qi)}년 치이며, 그만큼의 내공을 얻는다는 뜻은 아니다. ${formed?'체질·심법·운기와 몸 상태에 따라 일부를 남기고 연화한다.':'아직 단전을 형성하지 못해 내공으로 붙들 수 없다.'}${pillNote(w)}`:`이름과 향만으로 약효를 장담할 수 없다.${formed?'':' 아직 기운을 모을 단전을 형성하지 못했다.'}`;}
   if (item.k === 'weapon') return P.realm >= 3 || P.real >= 300 || P.career === 'smith' ? `${['평범한 병기', '명병', '보검', '신병이기'][item.lv || 0]}의 격. ${P.realm >= 4 ? '내공을 흘려 보낼 때의 울림이 선명하다.' : '무게와 날의 떨림으로 품질을 가늠한다.'}` : '겉날은 번듯하다. 속까지 좋은 쇠인지는 더 살펴야 한다.';
   return '';
 }
 LIFE.itemSense = itemSense;
 
 // ---------- 무위와 경지 ----------
-function effQi(P) { return P.qi * P.pur / 100 * (LIFE.STA ? LIFE.STA.qiMul(P) : 1); }
+function effQi(P) {
+  if(LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P))return 0; return P.qi * P.pur / 100 * (LIFE.STA ? LIFE.STA.qiMul(P) : 1); }
 // 경지는 힘을 쓰는 원리, 단계는 그 원리를 몸에 익힌 정도다. 다음 경지의 조건을 평균 내지 않는다.
 function realmPractice(P) {
   if (!P.realmPractice || P.realmPractice.realm !== P.realm) {
@@ -2116,13 +2118,14 @@ function rareText(q) {
 }
 // 숫자 대신 말로(내공은 갑자로 센다. 한 갑자 = 육십 년)
 LIFE.qiWords = function (P) {
+  if(LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P))return LIFE.FOUNDATION.describe(P);
   const q = effQi(P), cap = P.capa || 1;
   const amt = LIFE.GA ? LIFE.GA.gapja(q) : q < 1 ? '기운이 겨우 잡혔다' : q < 5 ? '몇 해 치 내공' : q < 12 ? '십 년 남짓한 내공' : q < 30 ? '반 갑자에 못 미치는 내공' : q < 45 ? '반 갑자의 내공' : q < 60 ? '한 갑자에 다가선 내공' : q < 100 ? '한 갑자의 내공' : q < 150 ? '두 갑자에 가까운 내공' : q < 240 ? `${['', '', '두', '세', '네'][Math.min(4, Math.floor(q / 60))]} 갑자의 내공` : '헤아리기 어려운 내공';
   const room = P.realm >= 7 ? '단전의 한계에 얽매이지 않는다' : P.qi / cap >= 0.95 ? '단전이 가득 찼다' : P.qi / cap >= 0.7 ? '단전이 거의 찼다' : P.qi / cap >= 0.35 ? '단전에 아직 자리가 있다' : '단전이 아직 비어 있다';
   return `${amt} · ${room}`;
 };
 LIFE.realWords = P => { const r = P.real || 0; return r < 30 ? '칼을 섞어 본 적이 거의 없다' : r < 150 ? '몇 번 싸워 보았다' : r < 350 ? '싸움이 낯설지 않다' : r < 600 ? '실전에 닳았다' : r < 850 ? '산전수전을 다 겪었다' : '싸움터에서 늙은 몸이다'; };
-LIFE.flowWords = P => { const f = P.flow || 0, p = P.pur || 100; return `${f < 10 ? '기운이 뻑뻑하게 돈다' : f < 40 ? '기운이 제법 돈다' : f < 80 ? '기운이 뜻대로 돈다' : '기운이 물 흐르듯 돈다'} · ${p >= 90 ? '맑다' : p >= 70 ? '조금 탁하다' : p >= 50 ? '탁하다' : '몹시 탁하다'}`; };
+LIFE.flowWords = P => { if(LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P))return '아직 기운을 모아 돌리는 법을 익히지 않았다'; const f = P.flow || 0, p = P.pur || 100; return `${f < 10 ? '기운이 뻑뻑하게 돈다' : f < 40 ? '기운이 제법 돈다' : f < 80 ? '기운이 뜻대로 돈다' : '기운이 물 흐르듯 돈다'} · ${p >= 90 ? '맑다' : p >= 70 ? '조금 탁하다' : p >= 50 ? '탁하다' : '몹시 탁하다'}`; };
 // 특성 설명을 산문으로: 효과 숫자를 말로 바꾸고, 원문에서 숫자·기호 대목은 걷어 낸다
 const FX_WORD = (v) => { const a = Math.abs(v); return a >= 13 ? '크게' : a >= 6 ? '꽤' : '조금'; };
 const MUL_WORD = (m) => { const a = Math.abs(m - 1); return a >= 0.45 ? '크게' : a >= 0.2 ? '꽤' : '조금'; };
@@ -3200,7 +3203,7 @@ function gistOf(s) {
   }
   return out.join(' ');
 }
-function fill(s, who, at) { s = String(s); if (who) { const ww = String(who).split(' '); s = s.replace(/((?:[가-힣]+ ){1,3})\{who\}/g, (m0, pre) => { const pw = pre.trim().split(' '); for (let k = Math.min(pw.length, ww.length - 1); k >= 1; k--) for (let j = 0; j + k < ww.length; j++) if (pw.slice(-k).join(' ') === ww.slice(j, j + k).join(' ')) return pw.slice(0, -k).concat('').join(' ') + '{who}'; return m0; }); } /* 처음 만나는 사람은 '이름표 이름'으로 찍힌다. 글이 '이웃 마을 {who}'이고 이름표가 '이웃 마을 노인'이면 앞의 겹친 낱말을 덜어 '이웃 마을 이웃 마을 노인'이 되지 않게 한다 */ s = s.replace(/\{(force|sect)\}(?:(이|가|은|는|을|를|과|와)(?![가-힣]))?/g, (_, k, p) => { const n = slotName(fillP, k); return p ? J(n, PAIRS[p]) : n; }).replace(/\{([^{}|]+(?:\|[^{}|]+)+)\}/g, (_, x) => { const l = x.split('|'); return l[Math.floor((LIFE._fillR || Math.random)() * l.length)]; }); return s.replace(/\{who\}(?:였|이었)다/g, () => { const w = String(who), c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 ? '이었다' : '였다'); }) /* '호연담이었였다' 겹침 막음(2026-12-04 QA) */.replace(/\{who\}다(?![가-힣])/g, () => J(who, '이다')).replace(/\{who\}(이|가|은|는|을|를|과|와)(?![가-힣])/g, (_, p) => J(who, PAIRS[p])).replace(/\{who\}/g, who).replace(/\{at\}(을|를|이|가|은|는|과|와)(?![가-힣])/g, (_, p) => J(at, PAIRS[p])).replace(/\{at\}(으로|로)(?![가-힣])/g, () => J(at, '으로')).replace(/\{at\}/g, at); }
+function fill(s, who, at) { s = String(s).replace(/\{age\}/g,String(fillP?.age??'')); if (who) { const ww = String(who).split(' '); s = s.replace(/((?:[가-힣]+ ){1,3})\{who\}/g, (m0, pre) => { const pw = pre.trim().split(' '); for (let k = Math.min(pw.length, ww.length - 1); k >= 1; k--) for (let j = 0; j + k < ww.length; j++) if (pw.slice(-k).join(' ') === ww.slice(j, j + k).join(' ')) return pw.slice(0, -k).concat('').join(' ') + '{who}'; return m0; }); } /* 처음 만나는 사람은 '이름표 이름'으로 찍힌다. 글이 '이웃 마을 {who}'이고 이름표가 '이웃 마을 노인'이면 앞의 겹친 낱말을 덜어 '이웃 마을 이웃 마을 노인'이 되지 않게 한다 */ s = s.replace(/\{(force|sect)\}(?:(이|가|은|는|을|를|과|와)(?![가-힣]))?/g, (_, k, p) => { const n = slotName(fillP, k); return p ? J(n, PAIRS[p]) : n; }).replace(/\{([^{}|]+(?:\|[^{}|]+)+)\}/g, (_, x) => { const l = x.split('|'); return l[Math.floor((LIFE._fillR || Math.random)() * l.length)]; }); return s.replace(/\{who\}(?:였|이었)다/g, () => { const w = String(who), c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 ? '이었다' : '였다'); }) /* '호연담이었였다' 겹침 막음(2026-12-04 QA) */.replace(/\{who\}다(?![가-힣])/g, () => J(who, '이다')).replace(/\{who\}(이|가|은|는|을|를|과|와)(?![가-힣])/g, (_, p) => J(who, PAIRS[p])).replace(/\{who\}/g, who).replace(/\{at\}(을|를|이|가|은|는|과|와)(?![가-힣])/g, (_, p) => J(at, PAIRS[p])).replace(/\{at\}(으로|로)(?![가-힣])/g, () => J(at, '으로')).replace(/\{at\}/g, at); }
 // 장면(9-30): 계절·날씨·지형·시대를 한 구절 덧붙여 같은 사건도 매번 다르게 읽히게 한다
 const SEASON = m => m <= 2 || m === 12 ? '겨울' : m <= 5 ? '봄' : m <= 8 ? '여름' : '가을';
 const SCENE = {
@@ -3336,11 +3339,12 @@ LIFE.traitBlocked = (P, txt) => TRAIT_BLOCK.some(([n, re]) => re.test(String(txt
 // 고를 것이 없는 사건이라도 특성이 붙거나 떨어지면 대화창으로 띄운다(2026-12-04 플레이 QA: 물에 빠져 「물이 무서움」이 붙은 일이 기록에만 지나갔다).
 // 설정 「선택지 없는 일 건너뛰기」(P.quietSkip)를 켜면 예전처럼 기록에만 남긴다
 function* runTpl(P, t, month, extra = {}) {
-  const c = card(P), c0 = c.lines.length, before = new Set(P.traits.map(x => x.n));
+  const c = card(P), c0 = c.lines.length, before = new Set(P.traits.map(x => x.n)), epFame=P.fame,epInfamy=P.infamy;
   const g = runTplBody(P, t, month, extra);
   let asked = false, r = g.next();
   while (!r.done) { if (r.value && r.value.ask) asked = true; r = g.next(yield r.value); }
   P._govCk = 0;
+  if(LIFE.EP?.onEvent){const observed=(card(P)===c?c.lines.slice(c0):card(P).lines).filter(l=>['ok','big'].includes(l.cls)).map(l=>l.t).join(' ');LIFE.EP.onEvent(P,{id:t.id,name:t.n,locationKey:t.locationKey||t.siteId||extra.locationKey||null,summary:observed,fame:P.fame-epFame,infamy:P.infamy-epInfamy,success:!!observed&&P.alive});}
   if (asked || P.auto || P.quietSkip || !P.alive) return r.value;
   const now = P.traits.map(x => x.n), got = P.traits.filter(x => !before.has(x.n)), lost = [...before].filter(n => !now.includes(n));
   if (!got.length && !lost.length) return r.value;
@@ -3758,7 +3762,7 @@ function* applyFx(P, list, npc, t) {
     }
     else if ((m = e.match(/^art:(.+)$/))) { if (!(LIFE.W && LIFE.W.eventArt(P, m[1], npc, t, list))) giveArt(P, m[1], npc, '전수받았다'); } // 25단계: 처음 본 사람이 무공을 통째로 넘기지 않는다
     else if ((m = e.match(/^manual:(.+)$/))) { const g = m[1] === '완본' ? '절세' : m[1], dc = 50 + gIdx(g) * 8; if (check(P, '학식', dc).ok) giveArt(P, g, null, '비급으로 익히기 시작했다'); else { const gi = g === '다음 등급' ? Math.min(5, (mainArt(P) ? gIdx(mainArt(P).def.g) : 0) + 1) : Math.max(0, gIdx(g)); say(P, '비급을 얻었지만 당장은 해독하지 못했다.', 'ng'); stashBook(P, pickArtDef(P, gi, null), dc, '사건'); } }
-    else if ((m = e.match(/^pill:(.+)$/))) yield* eatPill(P, m[1]);
+    else if ((m = e.match(/^pill:(.+)$/))) {if(LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P))keepPill(P,m[1],'이번 일',`약은 함부로 삼키지 않고 싸 두었다. 먼저 운기와 약성을 배워야 한다.`);else yield* eatPill(P,m[1]);}
     else if ((m = e.match(/^qi\+(\d+)$/))) { P.pqi += +m[1]; say(P, +m[1] >= 20 ? '몸 안에 기운이 차올랐다. 다스려 녹이면 내공이 될 것이다.' : '몸 안에 기운이 조금 고였다.'); }
     else if ((m = e.match(/^weapon:(.+)$/))) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[m[1]] || 1; if (lv > P.weapon) { P.weapon = lv; say(P, `${J(m[1], '을를')} 손에 넣었다.`, 'big'); } }
     else if ((m = e.match(/^trait:(-?)(.+)$/))) { m[2] = TA(m[2]); const tr = [...G.TRAITS, ...G.TRAITS_MINOR, ...(G.TRAITS_ACQ || []), ...(G.TRAITS_EVENT || []), ...(G.TRAITS_LIFE || []), ...(G.TRAITS_AGE || [])].find(x => x.n === m[2]); if (m[1]) { if (LIFE.D) LIFE.D.traitOff(P, m[2]); P.traits = P.traits.filter(x => x.n !== m[2]); } else if (tr && !hasTrait(P, tr.n)) { for (const x of P.traits.filter(x => traitClash([tr], x))) loseTrait(P, x.n, `「${tr.n}」${J(tr.n, '이가').slice(-1)} 생기며`); /* 반대 특성은 함께 지니지 않는다(2026-12-04 QA: 물과 친함·물이 무서움) */ P.traits.push(tr); if (LIFE.D) LIFE.D.traitOn(P, tr); say(P, `특성 「${tr.n}」${J(tr.n, '이가').slice(-1)} 붙었다.`, 'big'); } }
@@ -3877,10 +3881,9 @@ const pillMark = (P, name) => { if (name && name !== '내단') (P.pillAte = P.pi
 // 그릇이 받는 몫: 센 약은 안전하게 먹으면 그릇이 받는 만큼만 남는다
 const pillSafeK = over => over >= 2 ? 0.35 : over === 1 ? 0.6 : 1;
 // 약 기운의 절반은 곧장 내공이 되고 나머지는 남은 기운으로 천천히 녹는다. 약은 단전도 조금 넓힌다
-function absorbPill(P, qi, capaK) {
-  if (P.flags.crippled) return;
-  P.capa = Math.max(P.capa, Math.min(CAPA[P.realm] * 3, Math.max(P.capa, CAPA[P.realm]) + qi * Math.max(.6,capaK)));
-  const direct = Math.max(0, Math.min(qi * 0.5, P.capa - P.qi)); P.qi += direct; P.pqi += qi - direct; P.pillYear = P.year;
+function absorbPill(P, qi, capaK, nat) {
+  if(LIFE.FOUNDATION)return LIFE.FOUNDATION.absorb(P,qi,capaK,nat);
+  if(P.flags.crippled)return;const direct=Math.min(qi*.5,Math.max(0,P.capa-P.qi));P.qi+=direct;P.pqi+=qi-direct;
 }
 const pillNote = w => w.ate ? ' 같은 약을 먹은 적이 있어 약효가 전보다 줄었다.' : w.gap >= 2 ? ' 지금 내 경지에는 약효가 크게 못 미친다.' : w.gap === 1 ? ' 지금 경지에는 약효가 조금 덜 든다.' : '';
 const pillAmount = qi => qi >= 60 ? '단전이 넘칠 듯 차올랐다' : qi >= 25 ? '단전이 묵직해졌다' : qi >= 10 ? '단전에 기운이 고였다' : '단전이 조금 따뜻해졌다';
@@ -3890,22 +3893,24 @@ function* eatPill(P, g, o = {}) {
   if ((w.gap >= 2 || w.ate) && !hurt) { givePill(P, g, nat, null, { name }); return; } // 약효가 크게 못 미치는 약은 어떻게 받아들일지 묻지 않는다(2026-12-09 QA)
   const dc = 40 + (PILL_TIER[g] ?? 2) * 8 + Math.max(0, over) * 15, V = LIFE.V;
   const opts = [
-    ['받아들인다', over >= 1 ? '그릇이 받는 만큼만 남는다. 탈은 없다' : '탈 없이 약효대로 남는다', 'fore'],
+    ['받아들인다', LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'일부 약기만 몸에 머문다. 아직 내공으로 바뀌지 않는다':over>=1?'넘치는 약기는 놓친다. 체질과 운기에 따라 남는 몫이 다르다':'체질·심법·운기 수준에 따라 일부를 흡수한다','fore'],
+    ['보관한다','먼저 운기와 약성을 익히고 쓴다','fore'],
     ...(hurt ? [['상처를 다스리는 데 쓴다', '상처가 크게 낫고, 남는 기운은 조금이다', 'fore']] : []),
-    ['욕심을 부려 본다', `${V ? V.oddsWord(V.odds(P, '정신력', dc), true) + '. ' : ''}버티면 약효를 반 넘게 더 얻고 단전이 넓어진다. 못 버티면 내상을 입고 태반이 흩어진다`, 'fore'],
+    ...(!LIFE.FOUNDATION||LIFE.FOUNDATION.hasDan(P)?[['욕심을 부려 본다', `${V ? V.oddsWord(V.odds(P, '정신력', dc), true) + '. ' : ''}버티면 안전하게 놓치던 약기까지 붙든다. 원기 자체가 늘어나지는 않는다. 못 버티면 내상을 입고 태반이 흩어진다`, 'fore']]:[]),
   ];
   const label = g === '내단' ? '내단' : `「${name}」(${pillGN(g)} 영약)`;
-  const ch = yield { ask: g === '내단' ? '내단' : `${pillGN(g)} 영약`, text: `${label}. ${nat.t}${over >= 1 ? ' 내 그릇에 비해 센 기운이다.' : ''}${pillNote(w)} 기운을 어떻게 받아들일까.`, month: P.month, options: opts };
+  const ch = yield { ask: g === '내단' ? '내단' : `${pillGN(g)} 영약`, text: `${label}. ${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'약성이 몸으로 스며들겠지만 기운을 모을 단전은 아직 형성하지 못했다.':nat.t}${over >= 1 ? ' 내 그릇에 비해 센 기운이다.' : ''}${pillNote(w)} 기운을 어떻게 받아들일까.`, month: P.month, options: opts };
   const pick = opts[ch] ? opts[ch][0] : opts[0][0];
   say(P, `▸ ${pick}`, 'pick', P.month);
+  if(pick==='보관한다'){keepPill(P,g,'간직한 약','약을 다시 싸서 품에 넣었다.');P.pills[P.pills.length-1].n=name;return;}
   P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; P.pillYear = P.year; if (LIFE.V) LIFE.V.latent(P, ['pill'], true); pillMark(P, name);
-  if (pick === '받아들인다') { const q = w.qi * pillSafeK(over); absorbPill(P, q, 0.25); const qq = qn(P); qq.jeong = Math.min(100, qq.jeong + 3); say(P, `${over >= 1 ? '넘치는 기운은 억지로 붙들지 않고 흘려보냈다. ' : ''}${pillAmount(q)}.`, 'ok', P.month); }
-  else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.', { deep: true }); if (P.wounds) for (const x of P.wounds) x.left = Math.max(0, x.left * 0.5); absorbPill(P, w.qi * 0.25, 0); }
+  if (pick === '받아들인다') { const q = w.qi * pillSafeK(over); absorbPill(P, q, 0.25,nat); const qq = qn(P); qq.jeong = Math.min(100, qq.jeong + 3); say(P, `${over >= 1 ? '넘치는 기운은 억지로 붙들지 않고 흘려보냈다. ' : ''}${pillAmount(q)}.`, 'ok', P.month); }
+  else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.', { deep: true }); if (P.wounds) for (const x of P.wounds) x.left = Math.max(0, x.left * 0.5); absorbPill(P, w.qi * 0.25, 0,nat); }
   else {
-    if (over >= 1) { const od = overdose(P, g, nat); if (od === 2) { absorbPill(P, w.qi * 0.2, 0); return; } }
+    if (over >= 1) { const od = overdose(P, g, nat); if (od === 2) { absorbPill(P, w.qi * 0.2, 0,nat); return; } }
     const r = check(P, '정신력', dc, 0, '영약 흡수'); nat.fx(qn(P)); nat.fx(qn(P));
-    if (r.ok) { absorbPill(P, w.qi * 1.6, 0.5); say(P, `${nat.k === '독기' ? '독기까지 억지로 삼켜 녹였다' : '밀려드는 기운을 끝까지 붙들었다'}. 단전이 한 뼘 넓어진 것 같다.`, 'ok', P.month); if (g === '극품') P.apt.근골 = Math.min(100, P.apt.근골 + 5); }
-    else { absorbPill(P, w.qi * 0.3, 0); hurtMe(P, (PILL_TIER[g] ?? 2) >= 3 ? 2 : 1, { kind: '내상', why: '욕심껏 삼킨 영약의 기운을 감당하지 못해' }); say(P, '기운이 경맥을 거슬러 올랐다. 태반은 흩어지고 몸만 상했다.', 'ng', P.month); }
+    if (r.ok) { absorbPill(P, w.qi, 0.5,nat); say(P, `${nat.k === '독기' ? '독기까지 억지로 삼켜 녹였다' : '밀려드는 기운을 끝까지 붙들었다'}. 단전이 한 뼘 넓어진 것 같다.`, 'ok', P.month); if (g === '극품') P.apt.근골 = Math.min(100, P.apt.근골 + 5); }
+    else { absorbPill(P, w.qi * 0.3, 0,nat); hurtMe(P, (PILL_TIER[g] ?? 2) >= 3 ? 2 : 1, { kind: '내상', why: '욕심껏 삼킨 영약의 기운을 감당하지 못해' }); say(P, '기운이 경맥을 거슬러 올랐다. 태반은 흩어지고 몸만 상했다.', 'ng', P.month); }
   }
   if (LIFE.AF && P.alive) LIFE.AF.pillSide(P, name); // 극품 영약의 부효과(engine/artfx.js)
 }
@@ -3958,10 +3963,10 @@ function* pillStashYear(P) {
 }
 function givePill(P, g, nat0, how, o = {}) { P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; if (LIFE.V) LIFE.V.latent(P, ['pill'], true);
   const name = o.name || pillName(P, g, o.fid), w = pillWorth(P, g, name), over = pillOver(P.realm, g); pillMark(P, name);
-  const nat = nat0 || pillNature(P, g, o.fid), q = w.qi * pillSafeK(over) * (LIFE.TF ? LIFE.TF.pillMul(P, nat) : 1); // 냉체·열체·만독지체
+  const nat = nat0 || pillNature(P, g, o.fid), q = w.qi * pillSafeK(over) ; // 체질 궁합과 흡수율은 FOUNDATION에서 한 번만 반영
   const eatT = how || (g === '내단' ? '내단을 삼켰다.' : `「${name}」(${pillGN(g)} 영약)을 먹었다.`);
-  const oldQi=P.qi, oldCap=P.capa; absorbPill(P, q, 0.25);
-  say(P, `${eatT} ${nat.t}${pillNote(w)} ${over >= 1 ? '그릇에 비해 센 기운이라 받는 만큼만 받았다. ' : ''}${pillAmount(q)}. 내공 ${Math.round(oldQi)}년 → ${Math.round(P.qi)}년, 그릇 ${Math.round(oldCap)}년 → ${Math.round(P.capa)}년${P.pqi >= 1 ? ` · 남은 약기 ${Math.round(P.pqi)}년은 운기로 녹인다` : ''}.`, 'big');
+  const oldQi=P.qi, oldCap=P.capa; absorbPill(P, q, 0.25,nat); if(P.lastAbsorption){P.lastAbsorption.name=name;P.lastAbsorption.available=w.qi;P.lastAbsorption.preReleased=Math.max(0,w.qi-q);}
+  say(P, `${eatT} ${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'약성이 온몸으로 퍼졌다.':nat.t}${pillNote(w)} ${over >= 1 ? '그릇에 비해 센 기운이라 받는 만큼만 받았다. ' : ''}${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'아직 단전에 붙들 수 없어 내공으로 바뀌지 않았다':pillAmount(q)}. 내공 ${Math.round(oldQi)}년 → ${Math.round(P.qi)}년, 그릇 ${Math.round(oldCap)}년 → ${Math.round(P.capa)}년${P.pqi >= 1 ? ` · 남은 약기 ${Math.round(P.pqi)}년은 운기로 녹인다` : ''}.`, 'big');
   nat.fx(qn(P));
   if (g === '극품' && !w.ate) { P.apt.근골 = Math.min(100, P.apt.근골 + 5); }
   if (LIFE.AF) LIFE.AF.pillSide(P, name);
@@ -4165,7 +4170,7 @@ function lowRealmPass(P, n, ax) {
 //  돌려주는 mul은 그해(또는 그 달) 수련 성취에 곱한다
 const WT_PART = w => w.k === '내상' ? '내상' : w.k === '병' ? '병' : /다리/.test(w.part || '') ? '다리' : /팔|어깨|손/.test(w.part || '') ? '팔' : '몸통';
 const WT_TXT = {
-  open: { 다리: ['다리를 끌며 보법을 밟다 상처가 벌어졌다. 바짓가랑이가 다시 붉게 젖었다.', '디딤발에 힘을 싣는 순간 아물던 자리가 터졌다.'], 팔: ['칼을 쥔 손에 힘이 들어가자 감아 둔 천 아래로 피가 배어 나왔다. 상처가 벌어졌다.', '초식을 끝까지 뻗다 아물던 살이 다시 갈라졌다.'], 몸통: ['허리를 비트는 순간 옆구리가 찢어지듯 아팠다. 상처가 벌어졌다.', '숨을 크게 들이쉬며 칼을 내리자 아물던 자리가 다시 터졌다.'], 내상: ['기를 반 바퀴 돌렸을 뿐인데 가슴이 막혔다. 피를 한 모금 토했다. 내상이 도졌다.', '초식에 내공을 싣자 기혈이 거꾸로 치솟았다. 다 나아 가던 내상이 다시 깊어졌다.'], 병: ['열이 내리기도 전에 몸을 굴렸다. 그날 밤 다시 자리에 누웠다.', '땀을 쏟고 찬바람을 맞았다. 병이 도졌다.'] },
+  open: { 다리: ['다리를 끌며 보법을 밟다 상처가 벌어졌다. 바짓가랑이가 다시 붉게 젖었다.', '디딤발에 힘을 싣는 순간 아물던 자리가 터졌다.'], 팔: ['칼을 쥔 손에 힘이 들어가자 감아 둔 천 아래로 피가 배어 나왔다. 상처가 벌어졌다.', '초식을 끝까지 뻗다 아물던 살이 다시 갈라졌다.'], 몸통: ['허리를 비트는 순간 옆구리가 찢어지듯 아팠다. 상처가 벌어졌다.', '숨을 크게 들이쉬며 칼을 내리자 아물던 자리가 다시 터졌다.'], 내상: ['기를 반 바퀴 돌렸을 뿐인데 가슴이 막혔다. 피를 한 모금 토했다. 내상이 도졌다.', '초식에 내공을 싣자 기혈이 거꾸로 치솟았다. 남아 있던 내상이 다시 깊어졌다.'], 병: ['열이 내리기도 전에 몸을 굴렸다. 그날 밤 다시 자리에 누웠다.', '땀을 쏟고 찬바람을 맞았다. 병이 도졌다.'] },
   waste: ['통증이 신경을 다 잡아먹었다. 칼을 쥐고 서 있었을 뿐 몸에 남은 것이 없다.', '초식 하나를 끝까지 이어 가지 못했다. 아픈 자리만 자꾸 의식되었다.', '연무장에 나가기는 나갔다. 해가 질 때까지 한 일은 아픈 곳을 감싸 쥔 것뿐이었다.'],
   slow: ['다친 곳을 피해 반쪽짜리 수련을 했다. 나아가기는 하는데 달팽이 걸음이다.', '하루에 할 것을 사흘에 나눠 했다. 손이 굳지 않을 만큼은 됐다.', '초식의 절반은 머릿속으로만 그렸다. 몸이 따라오는 것은 조금뿐이다.'],
   little: ['조심조심 성한 몸만 썼다. 생각보다는 나아갔다.', '아픈 자리를 달래 가며 초식을 이었다. 조금씩이나마 손에 붙는다.'],
@@ -4188,7 +4193,7 @@ function woundedTrainRoll(P, w, art) {
   ];
   let r = P.R() * W.reduce((a, x) => a + x[1], 0), k = 'slow';
   for (const [n, v] of W) if ((r -= v) <= 0) { k = n; break; }
-  const ln = l => pk(P, Array.isArray(l) ? l : l[pt] || l.몸통);
+  const ln = l => l===WT_TXT.open&&pt==='내상'&&LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'무리하게 몸을 비틀자 가슴 안쪽이 막혔다. 피를 한 모금 토했다. 내상이 다시 도졌다.':pk(P, Array.isArray(l) ? l : l[pt] || l.몸통);
   if (k === 'open') {
     say(P, ln(WT_TXT.open), 'ng', P.month);
     const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add;
@@ -4273,8 +4278,9 @@ function trainYear(P, cnt) {
   // 19단계 2-2: 숨만 쉬어도 내공이 쌓이는 몸(breath). 운기 칸이 없으면 breath × 0.4칸, 있으면 그 칸에 breath를 곱한다
   // 단전이 깨진 몸에는 내공이 쌓이지 않는다. 어디서 기운이 들어와도(약·전수·숨) 그달에 흩어진다
   if (P.flags.crippled) { P.qi = 0; P.pqi = 0; }
+  if(LIFE.FOUNDATION)LIFE.FOUNDATION.train(P,cnt);
   const bth = LIFE.T ? LIFE.T.breath(P) : 0, slotted = !!(cnt.운기 || cnt.폐관 || cnt.수련);
-  if (h && (slotted || bth > 0)) {
+  if (h && (!LIFE.FOUNDATION||LIFE.FOUNDATION.hasDan(P)) && (slotted || bth > 0)) {
     const breath0 = breath;
     { const breath = slotted ? breath0 * Math.max(1, bth) : 0.4 * bth;
     const rate = (P.flags.crippled ? 0 : 1) * (LIFE.T ? LIFE.T.qiMul(P) : 1) * NGB[gIdx(h.def.g)] * (h.def.ng ? h.def.ng / NGB[gIdx(h.def.g)] : 1) * mulOf(P, 'ng') * qiNatureMul(P, h.def) * (P.realm < 4 ? 2.5 : 1.6) * (1 + 0.08 * P.realm) * breath * closed * (isDemonArt(h.def) && !h.def.ng ? 1.5 : 1) * (LIFE.AF ? LIFE.AF.ngMul(P, h.def) : 1); // 마공 축기 ×1.5는 데이터 ng에 이미 들어 있다(tools/gen_arts.js). ng가 없는 마공 심법(지은 무공 등)만 여기서 곱한다
@@ -4288,13 +4294,8 @@ function trainYear(P, cnt) {
     P.flow = Math.min(flCap, P.flow + (flCap - P.flow) * Math.min(0.5, 0.035 * breath * flMul * (1 + gIdx(h.def.g) * 0.15) * (LIFE.T ? LIFE.T.flowMul(P) : 1)) + 0.3);
     }
   } else if (P.arts.length) P.flow = Math.min(100, P.flow + 0.2);
-  // 연화
-  if (P.pqi > 0) {
-    const ref = 5 + (h ? gIdx(h.def.g) : 0) * 5;
-    const take = Math.min(P.pqi, ref * (cnt.운기 || cnt.폐관 ? 1 : 0.4), Math.max(0,P.capa-P.qi));
-    P.pqi -= take;
-    const oldQi = P.qi; P.qi = Math.min(P.capa, P.qi + take); P.pur = (P.pur * oldQi + 80 * take) / Math.max(1, oldQi + take);
-  }
+  // 단전과 심법 없이 약기만으로 내공이 생기지 않는다.
+  if(LIFE.FOUNDATION)LIFE.FOUNDATION.refine(P,Math.min(2,((cnt.운기||0)+(cnt.폐관||0)*1.5+(cnt.수련||0)*.5)/4));
   if (effQi(P) >= 60) addAch(P, '갑자');
   // 깨달음(2단계 1-3)
   if (P.arts.length && P.enl < 5) {
@@ -9303,7 +9304,7 @@ LIFE.legendOf = function (P) {
 
 // ---------- 내보내기 ----------
 LIFE.REALMS = REALMS; LIFE.GRADES = GRADES; LIFE.enterRealm = enterRealm; LIFE.ENL = ENL; LIFE.STAGES = STAGES; LIFE.BRANCH = BRANCH;
-LIFE.BASEV = BASEV; LIFE.MULT = MULT; LIFE.s12 = s12; LIFE.sungCap = sungCap; LIFE.mainArt = mainArt; LIFE.heartArt = heartArt; LIFE.baseOf = baseOf; LIFE.branchBase = branchBase; LIFE.statCap = statCap;
+LIFE.CAPA=CAPA; LIFE.BASEV = BASEV; LIFE.MULT = MULT; LIFE.s12 = s12; LIFE.sungCap = sungCap; LIFE.mainArt = mainArt; LIFE.heartArt = heartArt; LIFE.baseOf = baseOf; LIFE.branchBase = branchBase; LIFE.statCap = statCap;
 LIFE.effQi = effQi; LIFE.careerDef = careerDef; LIFE.facDef = facDef; LIFE.atText = atText; LIFE.stageOf = stageOf; LIFE.perceive = perceive;
 LIFE.init = function () {
   if (LIFE.ready) return;

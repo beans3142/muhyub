@@ -1,0 +1,46 @@
+[
+  {
+    width: 1440,
+    method: '고정 20세 장면 주입→실제 시작 버튼→독학→실제 영약 선택 버튼→섭취 결과. 자연 성장 아님.',
+    choices: '받아들인다\n보관한다',
+    realm: 1,
+    qi: 0,
+    pqi: 9.899999999999999,
+    formed: false,
+    label: '삼류',
+    absorption: {
+      year: 1510,
+      age: 20,
+      potency: 30,
+      retained: 9.899999999999999,
+      direct: 0,
+      pending: 9.899999999999999,
+      dispersed: 20.1,
+      ratio: 0.32999999999999996,
+      formed: false,
+      heart: null
+    }
+  },
+  {
+    width: 390,
+    method: '고정 20세 장면 주입→실제 시작 버튼→독학→실제 영약 선택 버튼→섭취 결과. 자연 성장 아님.',
+    choices: '받아들인다\n보관한다',
+    realm: 1,
+    qi: 0,
+    pqi: 9.899999999999999,
+    formed: false,
+    label: '삼류',
+    absorption: {
+      year: 1510,
+      age: 20,
+      potency: 30,
+      retained: 9.899999999999999,
+      direct: 0,
+      pending: 9.899999999999999,
+      dispersed: 20.1,
+      ratio: 0.32999999999999996,
+      formed: false,
+      heart: null
+    }
+  }
+]

@@ -114,7 +114,7 @@ E.woundOffers = function (P) {
       yield* bigDoc(f => { if (viaSect) P.merit = Math.max(0, P.merit - Math.round(10 * f)); else P.wealth -= Math.round(bigCost * f); });
     } });
   }
-  if (w.k === '내상' && ok1('qi')) out.push({ n: '운기로 내상을 다스린다', hint: '잘 되면 낫는 날이 당겨진다. 서두르면 도지고, 무거운 내상이면 위험하다', go: function* () {
+  if (w.k === '내상' && (!LIFE.FOUNDATION||LIFE.FOUNDATION.hasDan(P)) && ok1('qi')) out.push({ n: '운기로 내상을 다스린다', hint: '잘 되면 낫는 날이 당겨진다. 서두르면 도지고, 무거운 내상이면 위험하다', go: function* () {
     // 2026-12-04: 크게 풀림 / 조금 / 효과 없음 / 도짐 / 막힌 혈이 트임 / (위중이면) 기운이 되돌아쳐 폐인이 될 수도
     mark('qi'); const r = check(P, '정신력', 45 + w.lv * 5), neg = ['조급함', '성급함', '성급한 버릇', '다혈질', '심마', '변덕'].filter(t => P.traits.some(x => x.n === t)).length;
     const k = roll([['great', r.ok ? 0.24 : 0.08], ['some', 0.34], ['none', 0.18], ['relapse', (0.06 + 0.05 * w.lv) * (1 + neg)], ['open', r.ok ? 0.06 : 0.02], ['wreck', w.lv >= 3 ? 0.05 * (1 + neg) : 0]]);

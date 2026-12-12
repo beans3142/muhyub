@@ -27,6 +27,7 @@ QC.foeW = (P, n) => (n && n.beast) ? '발톱' : toolOfK(foeTool(P, n))[3];
 const realmLv = r => r >= 6 ? 6 : r >= 5 ? 5 : r >= 4 ? 3 : r >= 3 ? 1 : 0;
 // 내 발현 단계: 경지 × 주무공 등급(상승 미만이면 2에서 멈춘다)
 QC.lv = function (P) {
+  if(LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P))return 0;
   const i = I(), m = i.mainArt(P), rl = realmLv(P.realm);
   if (!m) return Math.min(rl, 1);
   return i.gIdx(m.def.g) >= 3 ? rl : Math.min(rl, 2);

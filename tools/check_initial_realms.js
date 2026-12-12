@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');global.w
 for(const [,f]of fs.readFileSync('v2/index.html','utf8').matchAll(/<script src="([^"?]+)/g))if(/^(data|engine|v2\/data|v2\/engine)\//.test(f))vm.runInThisContext(fs.readFileSync(f,'utf8'),{filename:f});
 LIFE.init();let count=0;const test=(n,f)=>{f();count++;console.log('pass:',n)};
 const person=n=>V2_PEOPLE.find(p=>p.name===n);
-const hero=(realm,stage)=>{const P=V2.create({seed:731,start:'tang'});LIFE.run(P).next();Object.assign(P,{realm,stage,age:30,year:1490,qi:300,flow:100,pur:100});P.arts=[{def:ARTS.find(a=>a.g==='신공'&&a.k==='검'&&(a.roles||[a.role]).includes('공격')),sung:12}];return P};
+const hero=(realm,stage)=>{const P=V2.create({seed:731,start:'tang'});LIFE.run(P).next();Object.assign(P,{realm,stage,age:30,year:1490,qi:300,flow:100,pur:100});P.cultivation={formed:true,intent:true,history:[]};P.arts=[{def:ARTS.find(a=>a.g==='신공'&&a.k==='검'&&(a.roles||[a.role]).includes('공격')),sung:12}];return P};
 test('명시된 106명 초기 경지와 숙련을 그대로 읽는다',()=>{const people=V2_PEOPLE.filter(p=>p.realm1490!=null);assert.equal(people.length,106);for(const p of people){assert.equal(V2.realmAt(p,1490),p.realm1490,p.name);assert.equal(V2.stageAt(p,1490),p.stage1490,p.name)}});
 test('1490년 현경은 삼신이며 생사경은 없다',()=>{const p=V2_PEOPLE.filter(p=>p.born<1490&&(!p.died||p.died>=1490));assert.deepEqual(p.filter(p=>V2.realmAt(p,1490)===7).map(p=>p.name).sort(),['독고무','진무량','혁무진']);assert(!p.some(p=>V2.realmAt(p,1490)>=8))});
 test('삼신도 어린 시절에는 현경이 아니다',()=>{for(const n of ['진무량','독고무','혁무진'])assert(V2.realmAt(person(n),person(n).born+8)<=1)});

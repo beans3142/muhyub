@@ -393,7 +393,7 @@ function* kinYear(P) {
     const side = parents(P).find(p => has(p, old.kinOf) && alive(p));
     if (old.heard || P.age < 12) { say(P, `${old.kinOf === '어머니' ? '외가' : '친가'}에서 부고가 왔다. ${old.role} ${J(old.name, '이가')} 세상을 떠났다.${old.heard ? ' 끝내 얼굴을 뵙지 못했다.' : ''}${side ? ` ${J(kin(P, side), '은는')} 사흘을 앓았다.` : ''}`, 'muted'); return false; }
     yield* ask(P, '부고', `${old.kinOf === '어머니' ? '외가' : '친가'}에서 부고가 왔다. ${old.role} ${J(old.name, '이가')} 세상을 떠났다.`, old, [
-      { t: '달려가 상을 치른다', go: function* (P) { if (side) bump(side, 8); P.wealth = Math.max(0, P.wealth - 1); say(P, `상복을 입고 사흘 밤을 새웠다. 처음 보는 친척들이 내 손을 잡고 "${old.kinOf === '어머니' ? '네 어미' : '네 아비'} 어릴 적을 쏙 빼닮았다"고 했다.`, 'bond'); if (old.role === '할아버지' && rel.some(b => b.role === '큰아버지' && alive(b)) && father(P)) st(P).estate = P.year; } },
+      { t: '달려가 상을 치른다', need: P => !P.captivity&&!P.jail, go: function* (P) { if (side) bump(side, 8); P.wealth = Math.max(0, P.wealth - 1); say(P, `상복을 입고 사흘 밤을 새웠다. 처음 보는 친척들이 내 손을 잡고 "${old.kinOf === '어머니' ? '네 어미' : '네 아비'} 어릴 적을 쏙 빼닮았다"고 했다.`, 'bond'); if (old.role === '할아버지' && rel.some(b => b.role === '큰아버지' && alive(b)) && father(P)) st(P).estate = P.year; } },
       { t: '부조만 보낸다', h: P => i.money(1), go: function* (P) { P.wealth = Math.max(0, P.wealth - 1); if (side) bump(side, -2); say(P, '부조와 함께 짧은 글월을 보냈다.', 'muted'); } },
       { t: '갈 수 없다', go: function* (P) { if (side) bump(side, -6); say(P, '갈 수 없었다. 그해 제삿날에야 향을 피웠다.', 'muted'); } },
     ]);
