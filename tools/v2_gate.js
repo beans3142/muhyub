@@ -1,3 +1,4 @@
+require('../v2/combat/engine/conditions.js');
 // ver 2 검토 게이트. 규칙: docs/v2-gates.md
 // 실행: node tools/v2_gate.js [생 수] [--show] [--seed N [--start 시작점 id]]  (시드만 주면 게이트 실행 때와 같은 시작점을 쓴다)
 // v2/index.html이 부르는 스크립트를 그대로 불러, 시작점 넷을 고르게 돌려 가며 생을 자동으로 굴린다.

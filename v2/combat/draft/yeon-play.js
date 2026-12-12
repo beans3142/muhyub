@@ -50,7 +50,7 @@ async function strike(d, c) {
 }
 async function ask(d) {
   window.NEXT = ['wait:900', 'hover:.halting:not(.decided) .choice >> nth=1', 'wait:600', 'hover:.halting:not(.decided) .choice >> nth=2', 'wait:600', 'click:.halting:not(.decided) .choice >> nth=0'];
-  return new Promise(r => d.querySelectorAll('.choice').forEach(b => b.onclick = () => { d.querySelectorAll('.choice').forEach(x => x.classList.toggle('picked', x === b)); r(b.dataset.cat); }));
+  return new Promise(r => {window.BOUT_COMMAND=c=>{window.BOUT_COMMAND=null;r({statusChoice:c});}; d.querySelectorAll('.choice').forEach(b => b.onclick = () => {window.BOUT_COMMAND=null;d.querySelectorAll('.choice').forEach(x => x.classList.toggle('picked', x === b)); r(b.dataset.cat); });});
 }
 
 // ---------- 판마다 칸을 놓는 법 ----------
@@ -139,7 +139,7 @@ async function run() {
     if (id === 'me') {
       const H = haltCut(), d = await showCut(H.h); cat = await ask(d); window.NEXT = null; await sleep(420); d.classList.add('decided');
       const flee = cat === '회피' && B.fighters.me.hp < .3 && spec.canFlee;
-      evs = BOUT.act(B, cat==='용약'?{kind:'item',item:H.item}:cat === '공격' ? { kind: 'atk', form: H.good, weight: H.w, target: H.tg.id } : cat === '방어' ? { kind: 'guard', guard: '막기' } : flee ? { kind: 'flee' } : { kind: 'evade' });
+      evs = BOUT.act(B, cat?.statusChoice?cat.statusChoice:cat==='용약'?{kind:'item',item:H.item}:cat === '공격' ? { kind: 'atk', form: H.good, weight: H.w, target: H.tg.id } : cat === '방어' ? { kind: 'guard', guard: '막기' } : flee ? { kind: 'flee' } : { kind: 'evade' });
     } else evs = BOUT.step(B, () => POLR[pol()]);
     let first = true;
     for (const e of evs) {

@@ -1,0 +1,7 @@
+page.evaluate: ReferenceError: V2 is not defined
+    at eval (eval at evaluate (:311:30), <anonymous>:1:14)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /workspace/beans3142/muhyub/tools/capture_status_qa.cjs:4:104 {
+  log: []
+}

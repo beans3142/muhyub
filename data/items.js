@@ -57,15 +57,8 @@ G.BEASTS = [
   { id: 'xianhe', ages: [[1000, '선학', 3000, 30]], pur: 95, yy: '중화', side: { check: { 등선: 5 } }, src: '도가 명산' },
 ];
 
-// ---------- 독 (무기로 쓰는 것). grade: 하·중·상·극 → 상태 0.9/0.75/0.6/0.5, 해독 DC 50/65/80/100(d100) ----------
-G.POISONS = [
-  { id: 'sangong', n: '산공독', grade: '중', effect: '내공 봉인(이번 싸움과 그해)', src: '흑점·사파' },
-  { id: 'mihun', n: '미혼약', grade: '하', effect: '정신을 흐림(정신력 판정)', src: '하오문·흑점' },
-  { id: 'huagu', n: '화골산', grade: '상', effect: '뼈까지 녹임(강골 상한 −40)', src: '흑점·당가' },
-  { id: 'heding', n: '학정홍', grade: '상', effect: '한 방울로 죽음(생존 판정 DC 80)', src: '궁중·흑점' },
-  { id: 'wuxing', n: '무형지독', grade: '극', effect: '보이지 않는 독. 간파 −25', src: '사천당가 비전' },
-  { id: 'jincan', n: '금잠고', grade: '극', effect: '고독. 시전자 뜻대로 발작', src: '오독문·남만' },
-];
+// ---------- 독물: 공통 상태 코어를 유일한 정의로 사용 ----------
+G.POISONS = G.BOUT_CONDITIONS ? G.BOUT_CONDITIONS.poisons.map(p => ({...p,effect:G.BOUT_CONDITIONS.catalog[p.state].n})) : [];
 
 // ---------- 기보 ----------
 G.TREASURES = [

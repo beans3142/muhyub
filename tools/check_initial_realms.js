@@ -1,3 +1,4 @@
+require('../v2/combat/engine/conditions.js');
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');global.window=global;
 for(const [,f]of fs.readFileSync('v2/index.html','utf8').matchAll(/<script src="([^"?]+)/g))if(/^(data|engine|v2\/data|v2\/engine)\//.test(f))vm.runInThisContext(fs.readFileSync(f,'utf8'),{filename:f});
 LIFE.init();let count=0;const test=(n,f)=>{f();count++;console.log('pass:',n)};

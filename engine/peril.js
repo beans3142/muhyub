@@ -55,16 +55,11 @@ function* poison(P, who, why) {
   }
   i.say(P, `${scene} 알아챘을 때는 이미 늦었다. 피가 거꾸로 솟고 눈앞이 검게 물들었다.`, 'ng', P.month);
   if (P.R() < POISON_DIE[P.realm] * (P.hurt >= 2 ? 1.3 : 1)) { i.die(P, `${i.J(who, '이가')} 넣은 독에 쓰러져 세상을 떠났다`, 'poison'); return; }
-  // 살아남았다. 독이 몸에 남고, 산공독이면 단전이 녹는다
-  P.poison = 1; P.cnt = P.cnt || {}; P.cnt.중독 = (P.cnt.중독 || 0) + 1;
-  i.hurtMe(P, 3, { kind: '내상', why: `${who}의 독` });
-  if (!P.alive) return;
-  if (P.realm >= 1 && P.R() < 0.2) {
-    P.qi = 0; P.pqi = 0; P.realm = 0; P.stage = 0; P.flow = 0; P.gates = {}; P.flags.crippled = true;
-    i.say(P, '사흘 밤을 사경에서 헤매다 눈을 떴다. 아랫배가 텅 비어 있었다. 산공독(散功毒)이었다. 쌓아 온 내공이 독에 녹아 흩어졌다.', 'ng', P.month);
-    i.gainTrait(P, '단전 파괴', `${who}의 산공독에 단전이 녹았다.`);
-    P.events.push(`${P.age}세에 산공독에 단전을 잃었다`);
-  } else i.say(P, '사흘 밤을 사경에서 헤매다 눈을 떴다. 독이 아직 핏줄 속에 남아 있다.', 'ng', P.month);
+  // 산공독은 운기를 막는 독이다. 영구 단전 파괴와 구별한다.
+  if (LIFE.STA) { LIFE.STA.expose(P, P.realm>=1&&P.R()<.2?'sangong':'poison',1.2,{realm:P.realm,name:who}); }
+  else { P.poison=1;i.hurtMe(P,2,{kind:'내상',why:`${who}의 독`}); }
+  i.say(P,'눈을 떴지만 기혈이 순조롭게 돌지 않는다. 독의 성질을 알아보고 처치해야 한다.','ng',P.month);
+
 }
 PR.poison = poison;
 

@@ -329,12 +329,14 @@ function refreshForms() {
 }
 let myResolve = null;
 async function mine(choice, f) {
+  window.BOUT_COMMAND=null;
   busy = true; $('#cancel').hidden = true; $('#tablets').classList.add('gone'); $('#myos').classList.add('gone');
   if (choice.kind === 'atk') { const M = BOUT.MYO[choice.myo] || BOUT.MYO.평; setSeal('me', M.g, famCls(choice.myo)); }
   const evs = BOUT.act(B, choice); await play(evs);
   if (myResolve) { const r = myResolve; myResolve = null; r(); }
 }
 function prompt() {
+  window.BOUT_COMMAND=c=>{if(!busy&&BOUT.waiting(B)==='me')mine(c);};
   if (marked && !BOUT.alive(B, marked)) mark(marked);
   busy = false; $('#tablets').classList.remove('gone');
   selMyo = bestMyo(); myoRow(); refreshForms(); ctShow(BOUT.peekX(B, selMyo, marked), `${BOUT.MYO[selMyo].name}이라면`);

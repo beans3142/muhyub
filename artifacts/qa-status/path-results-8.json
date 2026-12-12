@@ -1,0 +1,6871 @@
+{
+  "realm": 8,
+  "method": "해당 계통의 초식·상태 운용만 선택. 무속성 기본 공격 0회. 모든 계통 동일한 축 예산 합4 / 상대 균형 축4 / 동일 경지의 완숙 / 존재하는 경지 범위에서 차이0·1·2 / 시드4000+i×7919 / maxTurns80. 정책은 최적 전략이 아닌 고정 휴리스틱.",
+  "rows": [
+    {
+      "path": "poison",
+      "gap": 0,
+      "N": 64,
+      "wins": 41,
+      "winRate": 0.640625,
+      "captures": 9,
+      "deaths": 23,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "신승",
+          "turns": 14,
+          "clock": 169.76281357303756,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 98.0368785794824,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 163.42537964161673,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 133.89965437077325,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "패",
+          "turns": 15,
+          "clock": 172.95416183134853,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "신승",
+          "turns": 15,
+          "clock": 185.53154972050575,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "신승",
+          "turns": 14,
+          "clock": 172.5510884879237,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "패",
+          "turns": 14,
+          "clock": 163.20008000415913,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "승",
+          "turns": 13,
+          "clock": 149.4217376901659,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 133.52257620606585,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "신승",
+          "turns": 17,
+          "clock": 202.57916267946138,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "승",
+          "turns": 13,
+          "clock": 147.91321631492346,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 151.9484227365425,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 86.72393880280671,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "승",
+          "turns": 15,
+          "clock": 179.67328119326154,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 5
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "승",
+          "turns": 12,
+          "clock": 134.77936792419018,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "승",
+          "turns": 12,
+          "clock": 134.28838323287766,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "패",
+          "turns": 18,
+          "clock": 214.5036541537109,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 5
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "신승",
+          "turns": 16,
+          "clock": 195.14872542696148,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 131.75514658625266,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "승",
+          "turns": 14,
+          "clock": 167.44243567015383,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 80.95235065614975,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "패",
+          "turns": 14,
+          "clock": 165.27679589387697,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "승",
+          "turns": 14,
+          "clock": 164.91239421899067,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "승",
+          "turns": 14,
+          "clock": 168.72594534595794,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "승",
+          "turns": 12,
+          "clock": 134.90439332088104,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "승",
+          "turns": 13,
+          "clock": 157.90595554105818,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "승",
+          "turns": 12,
+          "clock": 139.5021019732364,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "승",
+          "turns": 13,
+          "clock": 147.44083270890536,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "승",
+          "turns": 12,
+          "clock": 134.53724691084858,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 118.89069448588376,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 108.86584957985521,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "신승",
+          "turns": 15,
+          "clock": 183.05194270264877,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 5
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "승",
+          "turns": 12,
+          "clock": 134.55489377195315,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "승",
+          "turns": 15,
+          "clock": 168.68636708865446,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 103.44156095449512,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "승",
+          "turns": 14,
+          "clock": 171.45765179025176,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "신승",
+          "turns": 12,
+          "clock": 141.06164975568907,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "패",
+          "turns": 13,
+          "clock": 155.64929242486417,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "승",
+          "turns": 14,
+          "clock": 176.3842964981496,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "승",
+          "turns": 12,
+          "clock": 142.55070259083857,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "승",
+          "turns": 13,
+          "clock": 147.5181430245678,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "신승",
+          "turns": 15,
+          "clock": 184.5692929590088,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 122.86245952024072,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "패",
+          "turns": 13,
+          "clock": 162.88013031829703,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 120.28308528911842,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 136.74522740745476,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "승",
+          "turns": 14,
+          "clock": 156.5871404484478,
+          "subdued": "f1",
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 103.70924081269605,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "신승",
+          "turns": 14,
+          "clock": 171.84228709885735,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "패",
+          "turns": 12,
+          "clock": 144.9998311217514,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "승",
+          "turns": 12,
+          "clock": 144.5316811249115,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "대승",
+          "turns": 9,
+          "clock": 108.45645560082596,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "신승",
+          "turns": 12,
+          "clock": 152.03680413116433,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "승",
+          "turns": 15,
+          "clock": 175.8459846976271,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 68.8887169811829,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 6
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "신승",
+          "turns": 14,
+          "clock": 175.28993717650758,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "승",
+          "turns": 11,
+          "clock": 131.70203844974284,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "패",
+          "turns": 15,
+          "clock": 176.20325155496366,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "패",
+          "turns": 13,
+          "clock": 156.5099927498514,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "신승",
+          "turns": 12,
+          "clock": 153.17201800717595,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 91.32700658240442,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 79.74058277004048,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 7
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "신승",
+          "turns": 15,
+          "clock": 175.8269027393873,
+          "subdued": null,
+          "usedToxins": {
+            "heding": 8,
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "poison-control",
+      "gap": 0,
+      "N": 64,
+      "wins": 1,
+      "winRate": 0.015625,
+      "captures": 1,
+      "deaths": 63,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 56.78143969324514,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 5
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 98.29906591695953,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 144.63838543449705,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 3,
+            "sangong": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "대패",
+          "turns": 17,
+          "clock": 214.92027335745428,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 3,
+            "sangong": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "대패",
+          "turns": 19,
+          "clock": 228.046058697617,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 3,
+            "sangong": 6
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "대패",
+          "turns": 17,
+          "clock": 203.6861484844012,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 3,
+            "sangong": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 80.79503008466752,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "대패",
+          "turns": 17,
+          "clock": 199.80153089058786,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 1,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "대패",
+          "turns": 18,
+          "clock": 216.59864088009724,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 4,
+            "sangong": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 112.46550623140473,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 120.08200048973805,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6,
+            "sleeping": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "대패",
+          "turns": 14,
+          "clock": 156.12502367125308,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 115.39241550861912,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 5,
+            "sleeping": 4,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 107.47181154472784,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 4,
+            "sleeping": 3,
+            "sangong": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "대패",
+          "turns": 22,
+          "clock": 264.84968924449225,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 4,
+            "sangong": 6
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "대패",
+          "turns": 14,
+          "clock": 158.3397055617441,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 3,
+            "sangong": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 181.76653699714157,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6,
+            "sleeping": 4,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 125.45394338093672,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 5,
+            "sleeping": 4,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 136.80918422340008,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 137.7988959660564,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 72.25111733655899,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 4,
+            "sleeping": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 144.88711874578922,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "대패",
+          "turns": 29,
+          "clock": 332.0808274523509,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 4,
+            "sangong": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "대패",
+          "turns": 16,
+          "clock": 189.17903488674358,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sangong": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 186.14709055844096,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 4,
+            "sangong": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "대패",
+          "turns": 17,
+          "clock": 205.47169377680376,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 4,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "대패",
+          "turns": 16,
+          "clock": 187.2099117680189,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 4,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "대패",
+          "turns": 14,
+          "clock": 158.72885472279566,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 119.18110256715843,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 109.39203814080179,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 5,
+            "sleeping": 1,
+            "sangong": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "대패",
+          "turns": 17,
+          "clock": 195.41164896536358,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 3,
+            "sangong": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 153.85425417611006,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 4,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 89.0615493567719,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 159.71946903477283,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 3,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "승",
+          "turns": 10,
+          "clock": 112.86233901803045,
+          "subdued": "f1",
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 116.8621243868147,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 152.9854250869226,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 2,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 131.3672465807557,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6,
+            "sleeping": 3,
+            "sangong": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 161.42927681357787,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 81.9311729828584,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 4,
+            "sleeping": 2,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 149.3177863500935,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 142.1009152003114,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 3,
+            "sangong": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 105.16926667100115,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 133.82851748581942,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sangong": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 137.58648690818055,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 4,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "패",
+          "turns": 37,
+          "clock": 393.65010462952716,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 4,
+            "sangong": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 83.01917267058394,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6,
+            "sleeping": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "대패",
+          "turns": 27,
+          "clock": 299.3554679608642,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 4,
+            "sangong": 8
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 142.53851778677574,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "대패",
+          "turns": 17,
+          "clock": 196.65818622608157,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 4,
+            "sangong": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 155.08027056020254,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 3,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 99.20521859730052,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 104.44668771741361,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6,
+            "sleeping": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 141.87126500209612,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6,
+            "sleeping": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "대패",
+          "turns": 18,
+          "clock": 210.55340415727062,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 2,
+            "sangong": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 70.00462830174953,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 96.50422823191832,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 4,
+            "sleeping": 3
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 77.02508084141793,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 5,
+            "sleeping": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 129.4086456625535,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 7,
+            "sleeping": 2
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 116.42655922649338,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 6,
+            "sleeping": 2,
+            "sangong": 1
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "대패",
+          "turns": 4,
+          "clock": 51.91156251961332,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 63.03407814794372,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 5
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 16,
+          "clock": 196.05113145689796,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 2,
+            "sangong": 4
+          },
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "대패",
+          "turns": 20,
+          "clock": 235.22641470555047,
+          "subdued": null,
+          "usedToxins": {
+            "paralytic": 8,
+            "sleeping": 3,
+            "sangong": 3
+          },
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "demonic",
+      "gap": 0,
+      "N": 64,
+      "wins": 44,
+      "winRate": 0.6875,
+      "captures": 0,
+      "deaths": 20,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 57.62377003450538,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 2
+        },
+        {
+          "seed": 11919,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 91.29274655132319,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 19838,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 88.92041769103952,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 2
+        },
+        {
+          "seed": 27757,
+          "stage": "승",
+          "turns": 7,
+          "clock": 64.1111076259425,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 3
+        },
+        {
+          "seed": 35676,
+          "stage": "승",
+          "turns": 6,
+          "clock": 53.238104320751475,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 43595,
+          "stage": "패",
+          "turns": 11,
+          "clock": 111.07433351912881,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 51514,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 106.16809017135678,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 59433,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 124.0026525875181,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 67352,
+          "stage": "대승",
+          "turns": 11,
+          "clock": 101.34500087742043,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 75271,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 66.29575413979933,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "승",
+          "turns": 14,
+          "clock": 131.47999881649758,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 91109,
+          "stage": "신승",
+          "turns": 12,
+          "clock": 109.54638463723596,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 99028,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 57.41030186591535,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 2
+        },
+        {
+          "seed": 106947,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 86.89273905233925,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 114866,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 78.62225890056216,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 2
+        },
+        {
+          "seed": 122785,
+          "stage": "대승",
+          "turns": 9,
+          "clock": 82.1947137465172,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 130704,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 95.360721237589,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 138623,
+          "stage": "승",
+          "turns": 10,
+          "clock": 89.89957093047367,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 146542,
+          "stage": "승",
+          "turns": 8,
+          "clock": 73.27856519848854,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 154461,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 58.687745296121804,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 2
+        },
+        {
+          "seed": 162380,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 51.597005565221764,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "패",
+          "turns": 10,
+          "clock": 98.42624893323958,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 3
+        },
+        {
+          "seed": 178218,
+          "stage": "패",
+          "turns": 10,
+          "clock": 98.30363397932639,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 3
+        },
+        {
+          "seed": 186137,
+          "stage": "패",
+          "turns": 14,
+          "clock": 141.12177165118862,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 194056,
+          "stage": "대승",
+          "turns": 6,
+          "clock": 52.78239888530026,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 201975,
+          "stage": "신승",
+          "turns": 12,
+          "clock": 113.34681716786378,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 209894,
+          "stage": "대승",
+          "turns": 9,
+          "clock": 81.36483599622741,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 217813,
+          "stage": "대승",
+          "turns": 5,
+          "clock": 40.997270880014284,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 225732,
+          "stage": "대승",
+          "turns": 12,
+          "clock": 109.76539501704261,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 233651,
+          "stage": "신승",
+          "turns": 17,
+          "clock": 167.0459027252286,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 241570,
+          "stage": "승",
+          "turns": 5,
+          "clock": 51.12265241276229,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 61.94030861050339,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "대승",
+          "turns": 5,
+          "clock": 44.806093734834164,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 265327,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 64.20844729693819,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 273246,
+          "stage": "신승",
+          "turns": 17,
+          "clock": 165.73013753527655,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 6
+        },
+        {
+          "seed": 281165,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 106.58384830984,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 289084,
+          "stage": "승",
+          "turns": 7,
+          "clock": 64.19151401361177,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 297003,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 107.94471274440536,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 3
+        },
+        {
+          "seed": 304922,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 68.42225780304625,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 1
+        },
+        {
+          "seed": 312841,
+          "stage": "승",
+          "turns": 8,
+          "clock": 74.13747267600432,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 320760,
+          "stage": "승",
+          "turns": 8,
+          "clock": 69.73404309098423,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 328679,
+          "stage": "패",
+          "turns": 8,
+          "clock": 84.20390445369424,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 336598,
+          "stage": "승",
+          "turns": 8,
+          "clock": 74.7176839186275,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 344517,
+          "stage": "승",
+          "turns": 7,
+          "clock": 62.2337425105684,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 352436,
+          "stage": "패",
+          "turns": 17,
+          "clock": 164.89984528198147,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 2
+        },
+        {
+          "seed": 360355,
+          "stage": "대승",
+          "turns": 11,
+          "clock": 99.9727764891184,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 368274,
+          "stage": "신승",
+          "turns": 8,
+          "clock": 76.70369087663038,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 376193,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 86.49206557251853,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 2
+        },
+        {
+          "seed": 384112,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 79.56779667123061,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 392031,
+          "stage": "신승",
+          "turns": 15,
+          "clock": 145.2922679321238,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 399950,
+          "stage": "승",
+          "turns": 14,
+          "clock": 131.47675064203509,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 407869,
+          "stage": "승",
+          "turns": 14,
+          "clock": 130.48066070796315,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 415788,
+          "stage": "패",
+          "turns": 10,
+          "clock": 98.3792706902766,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 423707,
+          "stage": "승",
+          "turns": 13,
+          "clock": 124.67349310990797,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 431626,
+          "stage": "대승",
+          "turns": 8,
+          "clock": 72.65125805789376,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 6
+        },
+        {
+          "seed": 439545,
+          "stage": "승",
+          "turns": 11,
+          "clock": 103.22117558049595,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 447464,
+          "stage": "패",
+          "turns": 6,
+          "clock": 58.348113663688714,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 455383,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 121.15504241763843,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 463302,
+          "stage": "패",
+          "turns": 6,
+          "clock": 59.18514483044012,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 3
+        },
+        {
+          "seed": 471221,
+          "stage": "승",
+          "turns": 6,
+          "clock": 54.9489708904411,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        },
+        {
+          "seed": 479140,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 79.74918911534361,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 3
+        },
+        {
+          "seed": 487059,
+          "stage": "승",
+          "turns": 11,
+          "clock": 102.03614311320428,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 494978,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 65.5143973960738,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 5
+        },
+        {
+          "seed": 502897,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 102.58086300186383,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 4
+        }
+      ]
+    },
+    {
+      "path": "point",
+      "gap": 0,
+      "N": 64,
+      "wins": 1,
+      "winRate": 0.015625,
+      "captures": 1,
+      "deaths": 63,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 65.47933920203502,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 62.25725860864338,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "대패",
+          "turns": 14,
+          "clock": 163.2908814815356,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 66.85489743090477,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 87.87802059863918,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 86.34092982102362,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 64.37154632953084,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 174.65528381107865,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 99.99744259922399,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 128.32766632730278,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "대패",
+          "turns": 14,
+          "clock": 158.68511079428228,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "대패",
+          "turns": 16,
+          "clock": 191.11621863135628,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 70.32189032940923,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 73.27357191866572,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 148.48761071231038,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 98.59661254978754,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 78.11338844090116,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 141.17707252057411,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 168.13662207614945,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 107.05782109763595,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 141.04180389945182,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 155.5269062487353,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 178.70568250389923,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 145.14432123743785,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "패",
+          "turns": 16,
+          "clock": 187.96005901927396,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 141.44505490680856,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 142.44829875524798,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "대패",
+          "turns": 18,
+          "clock": 208.3921594716619,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 78.33435207879229,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 177.07940085777992,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "대패",
+          "turns": 17,
+          "clock": 204.9980353101506,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 78.15695082724639,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 75.42933948312682,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 150.84824955413725,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "대패",
+          "turns": 14,
+          "clock": 170.42451862469008,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 71.74120602841954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 120.51453222501314,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 80.3882168806444,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 105.38299619116945,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "대패",
+          "turns": 4,
+          "clock": 51.9238156470375,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 91.10622482898134,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 87.25348467075295,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 127.2784005862939,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 100.13099412207126,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 95.32156545842517,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "승",
+          "turns": 13,
+          "clock": 146.0523193470507,
+          "subdued": "f1",
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 102.44787286057154,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 135.3503123474717,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 68.41459648136797,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 108.04523041173788,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 75.68171751145702,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 65.01031999469912,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 183.29254739934925,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 123.07108614440494,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 96.05767188095327,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 94.65477326865106,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "패",
+          "turns": 13,
+          "clock": 151.82163844860463,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 85.33734033567347,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 128.643831252828,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 149.97159930595427,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 68.05676895711352,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 73.4218307792714,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 70.26513191110047,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 68.43603646849485,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "fire",
+      "gap": 0,
+      "N": 64,
+      "wins": 34,
+      "winRate": 0.53125,
+      "captures": 0,
+      "deaths": 30,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "패",
+          "turns": 7,
+          "clock": 74.66124076989269,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 64.51217704154568,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 127.6683059079175,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "패",
+          "turns": 11,
+          "clock": 132.82566282826198,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "패",
+          "turns": 13,
+          "clock": 156.81850081313752,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 123.157541826701,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "승",
+          "turns": 5,
+          "clock": 60.38026495968566,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "패",
+          "turns": 11,
+          "clock": 129.0129702261722,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 118.15679041654329,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 99.8017995191674,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "승",
+          "turns": 16,
+          "clock": 178.31857488574002,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 97.71835835033751,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 88.51882462322902,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 117.00202271058976,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 156.79454223839963,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "패",
+          "turns": 10,
+          "clock": 117.53448353029646,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 99.0240241459792,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "패",
+          "turns": 8,
+          "clock": 90.17149865826204,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 120.495881085387,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "패",
+          "turns": 13,
+          "clock": 156.43636007587216,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "패",
+          "turns": 8,
+          "clock": 93.3486487938431,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "신승",
+          "turns": 6,
+          "clock": 70.55881291105804,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "패",
+          "turns": 10,
+          "clock": 114.46362599363705,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "승",
+          "turns": 9,
+          "clock": 100.43185600687738,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "승",
+          "turns": 13,
+          "clock": 143.97141648806334,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 125.40512749191488,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 119.71906205415972,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "패",
+          "turns": 6,
+          "clock": 62.935657021709304,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "패",
+          "turns": 11,
+          "clock": 133.06714093706296,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "패",
+          "turns": 7,
+          "clock": 84.85803746132794,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 135.85962711664874,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 78.84378382481405,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "패",
+          "turns": 8,
+          "clock": 93.46844750214089,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 142.0180300009193,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "대승",
+          "turns": 7,
+          "clock": 75.803754331132,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 71.74120602841954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 75.47515865008054,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 103.8501881412181,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "패",
+          "turns": 9,
+          "clock": 105.61641462451226,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 133.73116466869118,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 116.2777173287695,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "승",
+          "turns": 8,
+          "clock": 96.70926446800489,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "패",
+          "turns": 7,
+          "clock": 84.83532189071533,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "승",
+          "turns": 7,
+          "clock": 75.84180163405978,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 117.43699514061672,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "패",
+          "turns": 9,
+          "clock": 104.2477034554995,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 90.21410561595805,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "패",
+          "turns": 13,
+          "clock": 153.0713952154505,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 75.24264303300325,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 103.35813310077984,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 112.43926047994051,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "패",
+          "turns": 9,
+          "clock": 102.9206384024675,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "승",
+          "turns": 7,
+          "clock": 77.33341335949383,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "대승",
+          "turns": 8,
+          "clock": 86.57414140884289,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "승",
+          "turns": 9,
+          "clock": 97.78844388685991,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 64.7653530599099,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "승",
+          "turns": 6,
+          "clock": 73.74517767084406,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "승",
+          "turns": 7,
+          "clock": 75.93091078094491,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 155.2703208948381,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 122.50673101961094,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "승",
+          "turns": 6,
+          "clock": 67.3479943349552,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 61.921537079112156,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 85.63260168910661,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "패",
+          "turns": 8,
+          "clock": 95.72566701829282,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "cold",
+      "gap": 0,
+      "N": 64,
+      "wins": 16,
+      "winRate": 0.25,
+      "captures": 0,
+      "deaths": 48,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 77.25812639006578,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 66.26814868671403,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "신승",
+          "turns": 18,
+          "clock": 205.4524889567047,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 93.22039272146355,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 151.68488023139875,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "승",
+          "turns": 18,
+          "clock": 212.35195419082876,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "패",
+          "turns": 16,
+          "clock": 185.68290209262932,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 121.3591948456194,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "신승",
+          "turns": 16,
+          "clock": 184.04637190055576,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 146.0038142904732,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "패",
+          "turns": 14,
+          "clock": 163.23796395092185,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "패",
+          "turns": 12,
+          "clock": 140.70516611874893,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 127.0207272638068,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "패",
+          "turns": 11,
+          "clock": 131.98746925952375,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "패",
+          "turns": 15,
+          "clock": 173.88396599059345,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "신승",
+          "turns": 15,
+          "clock": 171.1968849531178,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 86.17457252896709,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 115.77880029290986,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 113.41470653030596,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 134.4835625622053,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 109.43967000822607,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 67.79052625758268,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 125.75457956615905,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "승",
+          "turns": 13,
+          "clock": 157.04407703464514,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 145.50693406726802,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "패",
+          "turns": 14,
+          "clock": 157.89008077064696,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "승",
+          "turns": 14,
+          "clock": 155.1544195410582,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 68.85880443789651,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 97.22996945854256,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "패",
+          "turns": 18,
+          "clock": 208.8686155774287,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "패",
+          "turns": 17,
+          "clock": 201.15822623947236,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 81.46914602051392,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 97.11114197986409,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "패",
+          "turns": 18,
+          "clock": 211.27487154004066,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "승",
+          "turns": 11,
+          "clock": 121.77755364699658,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 71.74120602841954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 78.23954374071629,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 104.43203663448648,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 126.95224272752412,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 118.69779641640682,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "승",
+          "turns": 12,
+          "clock": 137.99729066329357,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "패",
+          "turns": 15,
+          "clock": 172.65354993488717,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "신승",
+          "turns": 12,
+          "clock": 134.97560038930527,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "신승",
+          "turns": 18,
+          "clock": 209.39880102919605,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "승",
+          "turns": 18,
+          "clock": 205.38006842753342,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "패",
+          "turns": 13,
+          "clock": 155.01513007403574,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 90.2398119044727,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "신승",
+          "turns": 19,
+          "clock": 213.33573893176845,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 77.52017759390628,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 98.00202399144706,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "패",
+          "turns": 10,
+          "clock": 126.33695348617974,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 120.31693064966821,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "신승",
+          "turns": 20,
+          "clock": 227.39072326806902,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "승",
+          "turns": 11,
+          "clock": 120.8060321261824,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "패",
+          "turns": 10,
+          "clock": 117.2735865162271,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 66.0109619446821,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "패",
+          "turns": 12,
+          "clock": 140.90494604315026,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "패",
+          "turns": 17,
+          "clock": 204.42261491699546,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 134.6322131774903,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "패",
+          "turns": 17,
+          "clock": 203.6882867641982,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "패",
+          "turns": 8,
+          "clock": 94.64045674044519,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 62.75194300229362,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 74.88556742143557,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "패",
+          "turns": 11,
+          "clock": 129.12729266729252,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "lightning",
+      "gap": 0,
+      "N": 64,
+      "wins": 21,
+      "winRate": 0.328125,
+      "captures": 0,
+      "deaths": 43,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 58.623582041884006,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "신승",
+          "turns": 6,
+          "clock": 65.27723043545858,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "신승",
+          "turns": 8,
+          "clock": 90.24931815129338,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 60.737760744529076,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 92.49273393727549,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "패",
+          "turns": 7,
+          "clock": 86.21201115291485,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "패",
+          "turns": 7,
+          "clock": 78.94497253583228,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "패",
+          "turns": 8,
+          "clock": 91.90070885224998,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "패",
+          "turns": 9,
+          "clock": 103.69615540036784,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 99.5531627191674,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "패",
+          "turns": 6,
+          "clock": 65.87690231072193,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 75.08542687722357,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "대패",
+          "turns": 4,
+          "clock": 45.369584768309444,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "패",
+          "turns": 7,
+          "clock": 76.4416198194892,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "신승",
+          "turns": 8,
+          "clock": 90.15721113922886,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 75.29682208858489,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 84.67124216795901,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 97.84395426303094,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 99.86754142745471,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "패",
+          "turns": 11,
+          "clock": 124.93771578029754,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 78.93950957699468,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "패",
+          "turns": 8,
+          "clock": 90.86321965484156,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "패",
+          "turns": 8,
+          "clock": 92.48634000354244,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "승",
+          "turns": 6,
+          "clock": 65.29810331997894,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "패",
+          "turns": 10,
+          "clock": 120.69068698940626,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "패",
+          "turns": 11,
+          "clock": 123.54791166113522,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "패",
+          "turns": 9,
+          "clock": 99.84360888109742,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "패",
+          "turns": 10,
+          "clock": 114.68516108201675,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "패",
+          "turns": 8,
+          "clock": 91.92156311506001,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "신승",
+          "turns": 6,
+          "clock": 62.99380662922121,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "패",
+          "turns": 8,
+          "clock": 93.19756306494021,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "패",
+          "turns": 6,
+          "clock": 78.28942014779115,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 77.60842942107732,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "패",
+          "turns": 6,
+          "clock": 76.45380241911303,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "승",
+          "turns": 8,
+          "clock": 92.32987179155808,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 71.74120602841954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "승",
+          "turns": 7,
+          "clock": 76.07327881361176,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "대패",
+          "turns": 4,
+          "clock": 46.566967750787896,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "패",
+          "turns": 8,
+          "clock": 96.70097096012776,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 97.20654228930954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "패",
+          "turns": 11,
+          "clock": 132.5746541881611,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "패",
+          "turns": 5,
+          "clock": 63.90120288033147,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "패",
+          "turns": 9,
+          "clock": 105.39299126208384,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "패",
+          "turns": 8,
+          "clock": 91.52455165761963,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 75.22069839975865,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "패",
+          "turns": 12,
+          "clock": 133.40069197295492,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "패",
+          "turns": 7,
+          "clock": 80.373359464247,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 117.89080582859444,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "패",
+          "turns": 7,
+          "clock": 82.02579008088705,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "패",
+          "turns": 8,
+          "clock": 93.557676856269,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "신승",
+          "turns": 6,
+          "clock": 65.48108910782499,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "패",
+          "turns": 6,
+          "clock": 66.06294363777734,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 120.95892760737368,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "패",
+          "turns": 7,
+          "clock": 87.63734614064258,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "패",
+          "turns": 8,
+          "clock": 92.08028639824308,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "패",
+          "turns": 8,
+          "clock": 100.07793933815213,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "승",
+          "turns": 6,
+          "clock": 63.30598071448742,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "패",
+          "turns": 8,
+          "clock": 91.3975347782913,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 100.25836116833572,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "승",
+          "turns": 7,
+          "clock": 74.99458391940725,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "대승",
+          "turns": 6,
+          "clock": 66.4896743349552,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 62.600606614683116,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 66.56484228258951,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "패",
+          "turns": 6,
+          "clock": 64.6760095925966,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "water",
+      "gap": 0,
+      "N": 64,
+      "wins": 16,
+      "winRate": 0.25,
+      "captures": 0,
+      "deaths": 48,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 66.69084507517282,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 92.41083534487963,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "패",
+          "turns": 14,
+          "clock": 173.67040959593908,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 92.57723235011687,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 136.79502033759027,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 106.29940847545033,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "승",
+          "turns": 6,
+          "clock": 65.27616527207093,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "패",
+          "turns": 12,
+          "clock": 136.34935381998565,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "패",
+          "turns": 15,
+          "clock": 173.7816489373094,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "패",
+          "turns": 13,
+          "clock": 147.1775576313884,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 125.22643594802383,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 97.6814351503375,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 100.48152456002563,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 87.3765646511543,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 112.1887057078711,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "패",
+          "turns": 12,
+          "clock": 134.8884398684346,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "패",
+          "turns": 10,
+          "clock": 116.84744807381016,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 102.63806174143187,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 147.53378972145677,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 77.22794963919424,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 109.22859819040796,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 120.35596938728344,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 93.52231374960414,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "패",
+          "turns": 15,
+          "clock": 174.07502705232685,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 151.51050129058297,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "승",
+          "turns": 10,
+          "clock": 117.51993790036265,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "대패",
+          "turns": 14,
+          "clock": 162.8095354785103,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "승",
+          "turns": 13,
+          "clock": 143.5662071117435,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "패",
+          "turns": 14,
+          "clock": 166.74069368521913,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 135.55231214530548,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "승",
+          "turns": 12,
+          "clock": 135.23933337749645,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 80.78349328904984,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 93.21633158126194,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "패",
+          "turns": 17,
+          "clock": 197.34703698344717,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "대승",
+          "turns": 9,
+          "clock": 98.43147798906429,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 71.74120602841954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "패",
+          "turns": 19,
+          "clock": 231.359783190216,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "신승",
+          "turns": 10,
+          "clock": 112.61270150001926,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 118.78464414197083,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "패",
+          "turns": 14,
+          "clock": 169.94624656574285,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "패",
+          "turns": 11,
+          "clock": 121.62294008505862,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "패",
+          "turns": 8,
+          "clock": 96.64530692741909,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 148.62901072610188,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 73.89026287134419,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 147.20348074355041,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "패",
+          "turns": 8,
+          "clock": 88.92551439730056,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 92.01868665498743,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 174.6661664400748,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 87.07843794708344,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 107.95635693953882,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 104.5395045102053,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 120.67265389527144,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "패",
+          "turns": 16,
+          "clock": 187.59647457987285,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 141.57921888007064,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "패",
+          "turns": 9,
+          "clock": 107.39414390896539,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 66.43711173109534,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "패",
+          "turns": 10,
+          "clock": 115.50337828471613,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 145.7759713547418,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 101.01262056182222,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "신승",
+          "turns": 16,
+          "clock": 182.45761099576353,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "승",
+          "turns": 7,
+          "clock": 80.2870640024153,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "패",
+          "turns": 16,
+          "clock": 187.94631025634615,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 66.06018272825702,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 143.81904105979615,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "wood",
+      "gap": 0,
+      "N": 64,
+      "wins": 10,
+      "winRate": 0.15625,
+      "captures": 1,
+      "deaths": 54,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 67.1576447993523,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 92.75343366825393,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "승",
+          "turns": 17,
+          "clock": 193.75128552773856,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 113.91196176670067,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 136.99439597898493,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 130.32716616105284,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 99.53439315896938,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 136.522772438888,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "패",
+          "turns": 10,
+          "clock": 115.95684912504072,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "패",
+          "turns": 16,
+          "clock": 190.80719379320783,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 105.67174669565016,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 105.25476982916626,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "패",
+          "turns": 15,
+          "clock": 177.19210155621587,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "패",
+          "turns": 7,
+          "clock": 85.91853937322838,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 109.43001017808781,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 135.55453450656353,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 94.75004868090646,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 98.75519400447075,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 121.21497791041907,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 77.53653422320042,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "승",
+          "turns": 12,
+          "clock": 142.15325518969212,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 80.96384988195216,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 93.10304207117233,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 153.8313715752986,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "대패",
+          "turns": 11,
+          "clock": 131.8393231050358,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "신승",
+          "turns": 17,
+          "clock": 188.99187766571177,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "대패",
+          "turns": 16,
+          "clock": 184.02814022521827,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 144.97705191174347,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "승",
+          "turns": 11,
+          "clock": 124.32434838807643,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "대패",
+          "turns": 14,
+          "clock": 166.94232847724197,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "승",
+          "turns": 12,
+          "clock": 143.7887269654368,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 81.78948253969378,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 115.03709062250563,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "패",
+          "turns": 11,
+          "clock": 130.752434233678,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "대승",
+          "turns": 8,
+          "clock": 95.63454661791994,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 71.74120602841954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "패",
+          "turns": 17,
+          "clock": 200.2899069804948,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 69.49445838605686,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 108.65281518140569,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "대패",
+          "turns": 16,
+          "clock": 194.09361425050142,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "신승",
+          "turns": 12,
+          "clock": 132.60463862250975,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "패",
+          "turns": 8,
+          "clock": 96.21413161457441,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 111.46543613138385,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "패",
+          "turns": 9,
+          "clock": 107.9656678219389,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 98.32404698779177,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "패",
+          "turns": 11,
+          "clock": 123.964905767367,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 92.85110917428824,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 135.83735845069833,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 78.40400539548676,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 99.89954817285374,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "승",
+          "turns": 9,
+          "clock": 105.4065829102053,
+          "subdued": "f1",
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 141.9634718728448,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 152.7683465766623,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "패",
+          "turns": 15,
+          "clock": 174.96180474455707,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "패",
+          "turns": 19,
+          "clock": 223.35598713999676,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 66.91997543935244,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "패",
+          "turns": 13,
+          "clock": 154.43165919380579,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "패",
+          "turns": 11,
+          "clock": 130.7513158054531,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 121.0038038324747,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "대패",
+          "turns": 12,
+          "clock": 143.87519504637066,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "패",
+          "turns": 8,
+          "clock": 104.95764070427762,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 107.12203373467439,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 83.51695435104217,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "패",
+          "turns": 13,
+          "clock": 156.02943328876228,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "earth",
+      "gap": 0,
+      "N": 64,
+      "wins": 36,
+      "winRate": 0.5625,
+      "captures": 0,
+      "deaths": 28,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "패",
+          "turns": 9,
+          "clock": 99.86535899315913,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 145.31142243822163,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 155.46067616087984,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 119.01327893118332,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "대패",
+          "turns": 15,
+          "clock": 176.58712140394624,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "신승",
+          "turns": 16,
+          "clock": 180.73292537153176,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "승",
+          "turns": 9,
+          "clock": 100.94659526679983,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "패",
+          "turns": 11,
+          "clock": 132.23981717490548,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 156.57834406412204,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "승",
+          "turns": 13,
+          "clock": 145.43813163503202,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "신승",
+          "turns": 16,
+          "clock": 179.24988208574,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "승",
+          "turns": 9,
+          "clock": 97.6814351503375,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 100.48152456002563,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "패",
+          "turns": 8,
+          "clock": 93.11708195605553,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "패",
+          "turns": 15,
+          "clock": 176.06802642182208,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "신승",
+          "turns": 15,
+          "clock": 172.14245364044694,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 118.67804367551057,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "패",
+          "turns": 15,
+          "clock": 175.9414760765704,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "신승",
+          "turns": 14,
+          "clock": 167.59589544647068,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "패",
+          "turns": 10,
+          "clock": 121.90687282120331,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 122.06493329803996,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 77.74398834948576,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 126.46216437743396,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "패",
+          "turns": 13,
+          "clock": 158.66897119894927,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "패",
+          "turns": 17,
+          "clock": 201.16832643289408,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "패",
+          "turns": 13,
+          "clock": 145.90228406345608,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "신승",
+          "turns": 14,
+          "clock": 154.68634274105816,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "패",
+          "turns": 6,
+          "clock": 66.32368745494223,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 148.86466724600874,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "대패",
+          "turns": 17,
+          "clock": 202.4849970448585,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "승",
+          "turns": 13,
+          "clock": 146.07096400646262,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 159.58927418400114,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "신승",
+          "turns": 14,
+          "clock": 167.32985468829955,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 142.73457880091928,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "대승",
+          "turns": 7,
+          "clock": 75.803754331132,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 71.74120602841954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "패",
+          "turns": 11,
+          "clock": 122.38282182135455,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 146.07247671381626,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "패",
+          "turns": 14,
+          "clock": 164.9859971940883,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "패",
+          "turns": 13,
+          "clock": 149.91638747711121,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "승",
+          "turns": 9,
+          "clock": 97.71404331995039,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 152.25277680354148,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 149.1591547261019,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "승",
+          "turns": 12,
+          "clock": 137.32454974884325,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "승",
+          "turns": 11,
+          "clock": 124.37862326995717,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 121.6188244891184,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "패",
+          "turns": 14,
+          "clock": 159.94327083805598,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "패",
+          "turns": 16,
+          "clock": 185.93926074803215,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 77.99718400017451,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "패",
+          "turns": 15,
+          "clock": 184.56082905335003,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 126.87847988617973,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 145.30272635320378,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 101.68301067521395,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "패",
+          "turns": 17,
+          "clock": 194.38400498682773,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "대승",
+          "turns": 11,
+          "clock": 123.87640205493653,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 66.15765218310484,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 123.58648672196183,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "신승",
+          "turns": 15,
+          "clock": 176.22173755411504,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "신승",
+          "turns": 16,
+          "clock": 180.91397353629299,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "승",
+          "turns": 8,
+          "clock": 90.08429757755306,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "승",
+          "turns": 6,
+          "clock": 67.3479943349552,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 62.849736494575446,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 95.8267152846597,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 98.25102574393154,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        }
+      ]
+    },
+    {
+      "path": "metal",
+      "gap": 0,
+      "N": 64,
+      "wins": 25,
+      "winRate": 0.390625,
+      "captures": 0,
+      "deaths": 39,
+      "invalid": 0,
+      "records": [
+        {
+          "seed": 4000,
+          "stage": "패",
+          "turns": 7,
+          "clock": 74.66124076989269,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 11919,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 64.51217704154568,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 19838,
+          "stage": "패",
+          "turns": 9,
+          "clock": 108.04613770535016,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 27757,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 55.34186117674359,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 35676,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 107.84594638380065,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 43595,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 100.0867333687687,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 51514,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 75.54916870103708,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 59433,
+          "stage": "대패",
+          "turns": 10,
+          "clock": 110.062227011146,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 67352,
+          "stage": "신승",
+          "turns": 12,
+          "clock": 146.4037976315695,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 75271,
+          "stage": "신승",
+          "turns": 7,
+          "clock": 88.52765369020125,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 83190,
+          "stage": "승",
+          "turns": 16,
+          "clock": 178.31857488574002,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 91109,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 97.71835835033751,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 99028,
+          "stage": "패",
+          "turns": 7,
+          "clock": 89.30567242914532,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 106947,
+          "stage": "패",
+          "turns": 7,
+          "clock": 83.34695468840822,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 114866,
+          "stage": "신승",
+          "turns": 16,
+          "clock": 179.7956050963319,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 122785,
+          "stage": "패",
+          "turns": 10,
+          "clock": 117.53448353029646,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 130704,
+          "stage": "패",
+          "turns": 6,
+          "clock": 75.4824741584844,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 138623,
+          "stage": "신승",
+          "turns": 9,
+          "clock": 99.76562190150752,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 146542,
+          "stage": "승",
+          "turns": 11,
+          "clock": 121.44740100200681,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 154461,
+          "stage": "패",
+          "turns": 13,
+          "clock": 156.43636007587216,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 162380,
+          "stage": "패",
+          "turns": 8,
+          "clock": 93.3486487938431,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 170299,
+          "stage": "신승",
+          "turns": 6,
+          "clock": 70.55881291105804,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 178218,
+          "stage": "패",
+          "turns": 10,
+          "clock": 114.46362599363705,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 186137,
+          "stage": "승",
+          "turns": 9,
+          "clock": 100.43185600687738,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 194056,
+          "stage": "신승",
+          "turns": 14,
+          "clock": 154.86308871702948,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 201975,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 125.40512749191488,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 209894,
+          "stage": "대패",
+          "turns": 9,
+          "clock": 106.18682830936419,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 217813,
+          "stage": "패",
+          "turns": 6,
+          "clock": 62.935657021709304,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 225732,
+          "stage": "신승",
+          "turns": 16,
+          "clock": 180.1781751329072,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 233651,
+          "stage": "패",
+          "turns": 7,
+          "clock": 84.85803746132794,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 241570,
+          "stage": "패",
+          "turns": 8,
+          "clock": 92.20538524853896,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 249489,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 82.52121742481405,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 257408,
+          "stage": "패",
+          "turns": 8,
+          "clock": 95.17361870214089,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 265327,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 142.0180300009193,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 273246,
+          "stage": "대승",
+          "turns": 7,
+          "clock": 75.803754331132,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 281165,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 71.74120602841954,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 289084,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 75.47515865008054,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 297003,
+          "stage": "패",
+          "turns": 6,
+          "clock": 65.9532505197521,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 304922,
+          "stage": "패",
+          "turns": 11,
+          "clock": 126.97870023953844,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 312841,
+          "stage": "패",
+          "turns": 11,
+          "clock": 125.49643586797565,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 320760,
+          "stage": "신승",
+          "turns": 13,
+          "clock": 147.23519993611524,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 328679,
+          "stage": "승",
+          "turns": 9,
+          "clock": 98.54230050870318,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 336598,
+          "stage": "패",
+          "turns": 10,
+          "clock": 119.50092511218133,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 344517,
+          "stage": "승",
+          "turns": 7,
+          "clock": 75.84180163405978,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 352436,
+          "stage": "패",
+          "turns": 12,
+          "clock": 144.24069756351378,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 360355,
+          "stage": "패",
+          "turns": 9,
+          "clock": 111.92137066265484,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 368274,
+          "stage": "대패",
+          "turns": 8,
+          "clock": 90.21410561595805,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 376193,
+          "stage": "패",
+          "turns": 17,
+          "clock": 196.4461360455029,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 384112,
+          "stage": "대패",
+          "turns": 6,
+          "clock": 75.24264303300325,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 392031,
+          "stage": "패",
+          "turns": 8,
+          "clock": 102.67061089551008,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 399950,
+          "stage": "패",
+          "turns": 9,
+          "clock": 112.43926047994051,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 407869,
+          "stage": "패",
+          "turns": 8,
+          "clock": 91.87225999459663,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 415788,
+          "stage": "대승",
+          "turns": 5,
+          "clock": 61.997341352338495,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 423707,
+          "stage": "대승",
+          "turns": 8,
+          "clock": 86.57414140884289,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 431626,
+          "stage": "승",
+          "turns": 9,
+          "clock": 97.78844388685991,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 439545,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 64.7653530599099,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 447464,
+          "stage": "승",
+          "turns": 6,
+          "clock": 73.74517767084406,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 455383,
+          "stage": "승",
+          "turns": 7,
+          "clock": 75.93091078094491,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 463302,
+          "stage": "대패",
+          "turns": 13,
+          "clock": 147.82395928911387,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 471221,
+          "stage": "신승",
+          "turns": 11,
+          "clock": 122.50673101961094,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 479140,
+          "stage": "승",
+          "turns": 6,
+          "clock": 67.3479943349552,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 487059,
+          "stage": "대패",
+          "turns": 5,
+          "clock": 61.921537079112156,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 494978,
+          "stage": "대패",
+          "turns": 7,
+          "clock": 85.63260168910661,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        },
+        {
+          "seed": 502897,
+          "stage": "패",
+          "turns": 8,
+          "clock": 95.72566701829282,
+          "subdued": null,
+          "usedToxins": {},
+          "attackEvents": 0
+        }
+      ]
+    }
+  ]
+}

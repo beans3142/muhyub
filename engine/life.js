@@ -623,7 +623,7 @@ function itemSense(P, item) {
 LIFE.itemSense = itemSense;
 
 // ---------- 무위와 경지 ----------
-function effQi(P) { return P.qi * P.pur / 100; }
+function effQi(P) { return P.qi * P.pur / 100 * (LIFE.STA ? LIFE.STA.qiMul(P) : 1); }
 // 경지는 힘을 쓰는 원리, 단계는 그 원리를 몸에 익힌 정도다. 다음 경지의 조건을 평균 내지 않는다.
 function realmPractice(P) {
   if (!P.realmPractice || P.realmPractice.realm !== P.realm) {
@@ -713,11 +713,11 @@ function wuwei(P, state = 1) {
   const weapon = [1, 1.1, 1.25, 1.5][P.weapon] || 1;
   const hurt = 1; // 부상은 아래 woundMul로 따로 곱한다(경지가 높아도 줄지 않게)
   const ext = clamp(body * (P.realm < 3 ? Math.min(1.1, weapon) : weapon) * hurt * state, 0.3, 2);
-  const mh = muhak(P), wm = woundMul(P), my = LIFE.SC ? LIFE.SC.myoriMul(P) : 1, eg = LIFE.EG ? LIFE.EG.mulP(P) : 1;
+  const mh = muhak(P), wm = Math.min(woundMul(P),LIFE.STA?LIFE.STA.legacyMul(P):1), my = LIFE.SC ? LIFE.SC.myoriMul(P) : 1, eg = LIFE.EG ? LIFE.EG.mulP(P) : 1;
   const q = st * mh * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * my * eg, sq = realmWall(P.realm, q) / q;
   const v = BASEV[P.realm] * q * sq * wm;
   if (state === 1) P._ww = { base: BASEV[P.realm], st, mh, ng, nae: Math.pow(nae, KQ[P.realm]), ext: Math.pow(ext, KO[P.realm]), body, wm, my, eg, sq }; // 전투력 내역(engine/power.js) // 경지 밖의 강함: 극한의 외공·깊은 내공·신검합일·신공(engine/edge.js)
-  return P.realm === 0 ? Math.max(bare * woundMul(P), v) : v; // 범인은 맨몸 힘이 바닥이다(무공을 막 배운 범인이 0이 되지 않게)
+  return P.realm === 0 ? Math.max(bare * Math.min(woundMul(P),LIFE.STA?LIFE.STA.legacyMul(P):1), v) : v; // 범인은 맨몸 힘이 바닥이다(무공을 막 배운 범인이 0이 되지 않게)
 }
 LIFE.wuwei = wuwei;
 // 경지 다섯 축(시트용)
@@ -1184,7 +1184,7 @@ function* fight(P, n, opts = {}) {
     boutSpec = LIFE.BOUT.specFromGame(LIFE,P,n,Object.assign({},opts,{boutContext}),p);
     played = yield { combat: boutSpec };
     if (!played || !played.stage) played = null;
-    else { P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled, wound: played.wound && played.wound.lv ? played.wound : null, used: true, y: P.year }; if (LIFE.BOUT.applyResult) LIFE.BOUT.applyResult(LIFE, P, n, played, boutSpec); } // 싸우며 얻은 깨달음·상대의 몸에 남은 것
+    else { if(played.subdued){opts.wasLethal=!!opts.lethal;opts.lethal=false;opts.subdued=true;} P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled, wound: played.wound && played.wound.lv ? played.wound : null, used: true, y: P.year }; if (LIFE.BOUT.applyResult) LIFE.BOUT.applyResult(LIFE, P, n, played, boutSpec); } // 싸우며 얻은 깨달음·상대의 몸에 남은 것
   }
   const u = P.R();
   let stage = played ? played.stage : u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
@@ -1235,13 +1235,13 @@ function* fight(P, n, opts = {}) {
     const hit = !played && ((stage === '신승' && P.R() < 0.5) || (stage === '승' && P.R() < 0.15)); /* 무난히 이긴 싸움에서 자꾸 스치지 않게(2026-12-04) */
     if (hit && check(P, '강골', 70).ok) { if (!opts.quiet && P.R() < 0.5) say(P, '칼이 몸에 닿았지만 뼈가 받아냈다. 멍만 들었다.', 'muted'); }
     else if (hit) hurtMe(P, 1, { kind: '외상', why: stage === '신승' ? `${J(n.name, '을를')} 간신히 이기며 칼을 맞았다` : `${J(n.name, '과와')} 싸우다 스쳤다` });
-    if (res === '동귀어진' && win) { hurtMe(P, 2, { why: '동귀어진의 수로 이긴 대가', maim: true }); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
+    if (res === '동귀어진' && win && !opts.subdued) { hurtMe(P, 2, { why: '동귀어진의 수로 이긴 대가', maim: true }); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
     // 지면 달아날 틈을 본다(1단계 6-4 도주). 경지가 낮을수록 어렵다
     const fled = !!(played && played.fled) || (!played && !win && P.realm >= n.realm - 1 && check(P, '순발', 55, P.real / 50 + (P.realm - n.realm) * 15 + (afx ? afx.flee : 0)).ok);
     if (fled) say(P, LIFE.D ? LIFE.D.vary(P, '빠짐', '틈을 보아 몸을 뺐다.') : '틈을 보아 몸을 뺐다.', 'muted');
     const ally = !win && !fled && opts.lethal && relPeople(P, ['의형제', '벗']).find(b => (b.rels.includes('의형제') || b.bond >= 50) && P.R() < 0.25);
     if (ally) { say(P, `쓰러지려는 찰나 ${J(ally.name, '이가')} 달려와 막아섰다.`, 'big'); ally.bond += 10; addAch(P, '생사지교'); }
-    const lk = fled || ally || (P.age < 15 && !opts.lethal) ? 0 : opts.lethal ? 0.4 : 0.06;
+    const lk = fled || ally || opts.subdued || (P.age < 15 && !opts.lethal) ? 0 : opts.lethal ? 0.4 : 0.06;
     // 자비 없는 상대(산적·수적·마두·살수·흉적·복면의 습격)와의 생사결은 지면 대개 목숨을 잃는다
     const merciless = opts.lethal && !opts.spar && (n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || /살수|자객|마두|흉적|복면|추살|습격|사냥개|인신매매/.test(n.role || ''));
     const rm = (res === '신중' ? 0.5 : res === '사생결단' ? 1.4 : res === '동귀어진' ? 2.5 : 1) * (afx ? afx.deathMul : 1);
@@ -1261,7 +1261,7 @@ function* fight(P, n, opts = {}) {
     }
     // 후천 특성의 계수기(9-22)
     const c = P.cnt || (P.cnt = {});
-    if (opts.lethal && P.alive) c.생사결 = (c.생사결 || 0) + 1;
+    if ((opts.lethal || opts.wasLethal) && P.alive) c.생사결 = (c.생사결 || 0) + 1;
     // 15단계 2-2: 생사결에서 이기면 쓰러진 상대를 어떻게 할지 정한다. 그 결정이 사람을 남긴다
     // 전리품(9-38): 생사결이나 사파·마도 상대로 이기면 지닌 것을 거둔다 — 살려 보내기 전에 거둔다(보낸 뒤에 품을 뒤지던 것, 2026-12-04 QA)
     if (win && P.alive && !n.legend && !kid && (n.realm || 0) >= 1) loot(P, n, opts.lethal ? 1 : n.t === '사' || n.t === '마' ? 0.7 : 0.4);
@@ -1269,7 +1269,7 @@ function* fight(P, n, opts = {}) {
     if (opts.lethal && win && P.alive && n.alive !== false && !n.saga && !n.legend && !opts.quiet) killed = yield* spareAsk(P, n, opts);
     if (opts.lethal && win && (killed === true || (killed === null && (stage === '대승' || P.R() < 0.4)))) { P.kills = (P.kills || 0) + 1; c.lastKill = P.year; if (LIFE.EP) LIFE.EP.onKill(P, n); if (LIFE.MAD) LIFE.MAD.onKill(P, n, opts); /* 마공 심법은 죽인 자의 기운을 빨아들인다 */ if ((n.t !== '마' && n.t !== '사') || (P.member && (facDef(P.member.fid).rules || []).includes('살생 금지'))) ruleBreak(P, '살생', `${J(n.name, '을를')} 베었다`, Object.assign({ n, battle: !!opts.battle, excuse: !opts.spar && (merciless || n.t === '마' || n.t === '사' || (n.rels || []).includes('원수') || /추격|쫓아온|쫓는|자객|살수|복면|습격/.test(n.role || '')) /* 상대가 먼저 목숨을 노린 싸움(원수·추격자·자객)도 참작한다(2026-12-03 Q13 검증: 200생 참작 0회) */ }, P._killCtx || {})); P._killCtx = null; }
     if (stage === '대패') { c.대패 = P.year; c.대패들 = (c.대패들 || []).filter(y => y > P.year - 5).concat(P.year); if (opts.lethal && !check(P, '정신력', 55).ok) c.겁 = P.year; }
-    if (opts.lethal && win) c.생사승 = (c.생사승 || 0) + 1;
+    if ((opts.lethal || opts.wasLethal) && win) c.생사승 = (c.생사승 || 0) + 1;
     if (win && P.alive && !opts.spar) afterBeatBacked(P, n);
     if (win && P.alive && LIFE.EP && n.alive !== false) LIFE.EP.onBeat(P, n, opts); // 칭호를 가진 사람을 꺾으면 칭호가 넘어온다
     if (P.alive) combatInsight(P, n, stage, reversal, opts);
@@ -1304,7 +1304,7 @@ const WOUND_PART = ['왼팔', '오른팔', '왼다리', '오른다리', '옆구�
 const WOUND_MUL = { 외상: [1, 0.92, 0.75, 0.45], 내상: [1, 0.88, 0.65, 0.35], 병: [1, 0.95, 0.8, 0.55] };
 const WOUND_MONTHS = { 외상: [0, [1, 3], [5, 12], [18, 42]], 내상: [0, [2, 4], [8, 18], [24, 60]], 병: [0, [1, 2], [3, 8], [10, 24]] };
 function woundMul(P) { return (P.wounds || []).reduce((m, w) => m * WOUND_MUL[w.k][w.lv], 1) * mulOf(P, 'ww'); }
-function woundTrain(P) { return (P.wounds || []).reduce((m, w) => m * (w.k === '내상' ? [1, 0.9, 0.7, 0.4][w.lv] : w.lv >= 3 ? 0.7 : 1), 1); }
+function woundTrain(P) { return (P.wounds || []).reduce((m, w) => m * (w.k === '내상' ? [1, 0.9, 0.7, 0.4][w.lv] : w.lv >= 3 ? 0.7 : 1), 1) * (LIFE.STA ? LIFE.STA.trainingMul(P) : 1); }
 function syncHurt(P) { P.hurt = Math.max(0, ...(P.wounds || []).map(w => w.lv)); }
 const MON_W = ['', '한', '두', '석', '넉', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'];
 function spanText(m) { m = Math.max(1, Math.round(m)); return m < 3 ? '한두 달이면 아문다' : m < 12 ? `${MON_W[m]} 달쯤 요양해야 한다` : m < 18 ? '한 해 가까이 요양해야 한다' : `${['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][Math.min(10, Math.round(m / 12))]} 해 가까이 요양해야 한다`; }
@@ -3742,7 +3742,7 @@ function* applyFx(P, list, npc, t) {
       const kind = !st || /싸움/.test(P.fxWhy || '') ? null : ['정신력', '이해'].includes(st) ? '내상' : ['근력', '체력', '순발', '지속', '반응', '유연', '정교', '강골', '근골'].includes(st) ? '외상' : '병';
       if (kind === '병' && lv === 1 && P.R() < 0.5) say(P, '며칠 앓아누웠다가 털고 일어났다.', 'muted'); else hurtMe(P, lv, m[2] ? { kind: '외상', part: m[2] } : kind ? { kind } : {}); }
     else if ((m = e.match(/^death:(\d+)$/))) { if (P.R() * 100 < +m[1] * 0.5) die(P, t ? `${t.n}에서 목숨을 잃었다` : '목숨을 잃었다', 'combat'); }
-    else if ((m = e.match(/^poison:(.+)$/))) { if (!fxAll(P, 'special').flat().includes('독 면역')) { P.poison = 1; P.cnt = P.cnt || {}; P.cnt.중독 = (P.cnt.중독 || 0) + 1; say(P, '독이 몸에 스몄다.', 'ng'); } }
+    else if ((m = e.match(/^poison:(.+)$/))) { if(LIFE.STA){LIFE.STA.expose(P,m[1],.7,{realm:P.realm});continue;} if (!fxAll(P, 'special').flat().includes('독 면역')) { P.poison = 1; P.cnt = P.cnt || {}; P.cnt.중독 = (P.cnt.중독 || 0) + 1; say(P, '독이 몸에 스몄다.', 'ng'); } }
     else if ((m = e.match(/^grow:([^:]+):(-?[\d.]+)$/))) { if (+m[2] >= 0) grow(P, m[1], +m[2]); else if (P.st[m[1]] != null) P.st[m[1]] *= 1 + +m[2]; }
     else if ((m = e.match(/^grow:(.+)$/))) grow(P, m[1], 0.06);
     else if ((m = e.match(/^chance:(\d+):(.+)$/))) { if (P.R() * 100 < +m[1]) yield* applyFx(P, [m[2]], npc, t); }
@@ -5708,6 +5708,7 @@ function foundForce(P, kind, name) {
   P.plan = '세력 운영';
 }
 function* doAction(P, id) {
+  if (LIFE.STA && String(id).startsWith('toxicology')) { yield* LIFE.STA.manage(P,id); return; }
   const sayA = t => say(P, t, 'act', P.month);
   const action = LIFE.actions(P).find(a => a.id === id);
   if (!action || !action.ok) { sayA(action && action.why || '지금은 할 수 없는 일이다.'); return; }
@@ -8649,6 +8650,7 @@ function* year(P) {
   const shut = () => closed || (P.plan === '폐관' && !P.captivity && !P.jail && !(P.chain && !P.chain.paused));
   for (let mo = 1; mo <= 12; mo++) {
     P.month = mo;
+    if(LIFE.STA){if(P.pending&&String(P.pending).startsWith('toxicology')){const action=P.pending;P.pending=null;yield* doAction(P,action);if(!P.alive)return;}yield* LIFE.STA.month(P,months[Math.min(months.length-1,Math.floor((mo-1)*n12))]);if(!P.alive)return;}
     // 행동(플레이어가 고른 것)
     // 닥치는 연계 이야기(data/chainbook4.js 누명): 해마다 오월에 한 번 굴린다
     if (mo === 5 && !closed && LIFE.C && G.CHAIN_FORCE4) { const id = G.CHAIN_FORCE4(P, LIFE._in); if (id) LIFE.C.start(P, id); }

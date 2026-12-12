@@ -1,3 +1,4 @@
+require('../v2/combat/engine/conditions.js');
 // ver 2 이야기 검사(2026-12-10 사용자: 삶이 하나의 이야기가 되어야 한다. 무의미한 선택지의 반복이나 이해가 안 되는 행동이 없어야 한다)
 // 한 생에 같은 사건이 세 번 넘게 물어진 생, 사문·세가·교·관에 매인 몸에게 보인 「수소문한다」를 센다. node tools/v2_story.js 48
 global.window = global;

@@ -1,0 +1,111 @@
+{
+  "rows": [
+    {
+      "mode": "gan",
+      "width": 1440,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "gan",
+      "width": 390,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "ilhap",
+      "width": 1440,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "ilhap",
+      "width": 390,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "yeonui",
+      "width": 1440,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "yeonui",
+      "width": 390,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "webtoon",
+      "width": 1440,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "webtoon",
+      "width": 390,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "hancut",
+      "width": 1440,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "hancut",
+      "width": 390,
+      "toxinConsumed": true,
+      "elementQiConsumed": true,
+      "bleedingReduced": true,
+      "dialogSearch": true,
+      "escape": true,
+      "dialogOverflow": false
+    },
+    {
+      "mode": "life",
+      "actualStart": true,
+      "method": "성인 고정 상태에서 실제 시작 버튼→독학 선택→수집 결과",
+      "materialCollected": true
+    }
+  ],
+  "errors": []
+}

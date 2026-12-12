@@ -1,0 +1,30 @@
+{
+  done: true,
+  lastBout: {
+    hp: 0,
+    hurt: [ '왼팔' ],
+    turns: 0,
+    fled: false,
+    wound: { part: '왼다리', lv: 3 },
+    used: true,
+    y: 1514
+  },
+  result: {
+    stage: '패',
+    win: false,
+    draw: false,
+    outcome: '실패',
+    per: { txt: '절정으로 보이는 동문', level: 'shown', know: 4 },
+    res: '평상'
+  },
+  v2: true
+}
+AssertionError [ERR_ASSERTION]: played result retained
+    at /workspace/beans3142/muhyub/tools/e2e_v2_combat_connection.cjs:8:220 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

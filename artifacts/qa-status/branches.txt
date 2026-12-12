@@ -1,0 +1,1 @@
+{"templates":50,"branches":284,"poisonImmunity":true,"investigatedFakeOffer":true,"genreLinks":12,"prompts":60,"totalEvents":2707,"totalOrigins":1636,"totalArts":10922}

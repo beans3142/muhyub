@@ -1,3 +1,4 @@
+require('../v2/combat/engine/conditions.js');
 // 실제 엔진을 통해 성장·선택·관계의 관찰 정보·전쟁 이탈·전투 학습을 검산한다.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..');global.window=global;

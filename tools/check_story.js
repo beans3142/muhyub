@@ -1,3 +1,4 @@
+require('../v2/combat/engine/conditions.js');
 // 데이터 연결, 숙명 분기, 재난과 포로 상태의 회귀 검산.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

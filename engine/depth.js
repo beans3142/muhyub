@@ -882,6 +882,7 @@ function* guSlot(P, mo) {
     say(P, lay(`보름날 밤, ${J(n.name, '이가')} 또 자리를 비웠다.`, `새벽에 돌아온 ${n.name}의 얼굴이 종이처럼 하얬다. 식은땀에 옷이 젖어 있었다.`,
       '물을 건네다 보았다. 목 옆 살갗 아래로 무언가 꿈틀하고 지나갔다.',
       sense ? '맥을 짚어 볼 것도 없었다. 병이 아니라 산 것이었다. 누군가 이 사람 몸에 고를 심어 두었다.' : `"체한 것뿐이야." ${J(n.name, '이가')} 웃었다. 병이 깊은가 보다 했다.`), 'act', mo);
+    if (LIFE.STA) LIFE.STA.expose(n,'gu',.7,{realm:Math.max(3,P.realm),say:false,known:sense,identified:sense});
     if (sense) n.gu.seen = true;
     return;
   }
@@ -910,7 +911,7 @@ function* guSlot(P, mo) {
   if (pick === '손을 뗀다') { n.alive = false; n.died = P.year; say(P, `보름이 지나고 ${n.name}의 부고가 왔다. 마지막까지 내 이름은 말하지 않았다고 했다.`, 'ng', mo); P.trigger = Math.max(P.trigger || 0, 1); return; }
   if (pick === '고를 꾀어낸다') {
     const r = check(P, '정신력', 60, (P.realm - 2) * 5);
-    if (r.ok) { n.bond += 25; say(P, lay(`${n.name}의 등 뒤에 앉아 손바닥에 내력을 모았다. 사흘째 밤, 피와 함께 손가락만 한 검은 벌레가 기어 나왔다.`, '벌레를 불에 던지자 비명 같은 소리가 났다.', `${J(n.name, '이가')} 처음으로 보름날 밤을 잤다.`), 'ok', mo); addFame(P, 300); return; }
+    if (r.ok) { if(n.statuses){delete n.statuses.gu;delete n.statuses.toxin_jincan;} n.bond += 25; say(P, lay(`${n.name}의 등 뒤에 앉아 손바닥에 내력을 모았다. 사흘째 밤, 피와 함께 손가락만 한 검은 벌레가 기어 나왔다.`, '벌레를 불에 던지자 비명 같은 소리가 났다.', `${J(n.name, '이가')} 처음으로 보름날 밤을 잤다.`), 'ok', mo); addFame(P, 300); return; }
     hurtMe(P, 2, { kind: '내상', why: '고를 꾀어내다 내력이 거꾸로 흘러' }); n.alive = false; n.died = P.year;
     say(P, '벌레가 내력을 거슬러 심맥으로 파고들었다. 손을 떼었을 때는 늦었다. 마지막에 그가 내 손을 쥐었다.', 'ng', mo); return;
   }
@@ -919,7 +920,7 @@ function* guSlot(P, mo) {
   const r = yield* fight(P, holder, { lethal: true });
   if (!P.alive) return;
   if (r.win) {
-    n.bond += 30; addFame(P, 800); holder.rels = holder.rels.filter(x => x !== '원수');
+    if(n.statuses){delete n.statuses.gu;delete n.statuses.toxin_jincan;} n.bond += 30; addFame(P, 800); holder.rels = holder.rels.filter(x => x !== '원수');
     say(P, lay('단지를 깨뜨렸다. 안에서 주먹만 한 벌레가 꿈틀거리다 멎었다.', `그 시각, ${J(n.name, '이가')} 피를 한 사발 토하고 쓰러졌다가 일어났다고 했다. 목 옆의 꿈틀거림은 다시 오지 않았다.`,
       '사당 뒤 움막에는 같은 고를 품은 사람이 여럿 있었다. 모두 한꺼번에 주저앉아 울었다.'), 'big', mo);
   } else { n.alive = false; n.died = P.year; say(P, `${holder.name}의 손에서 겨우 몸을 뺐다. 보름이 지나고 ${n.name}의 부고가 왔다.`, 'ng', mo); }

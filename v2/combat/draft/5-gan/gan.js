@@ -217,7 +217,7 @@ if (C || LIVE) {
     STEPS.length = 0; STEPS.push(S); step = 0;
     document.body.classList.toggle('defend', !!S.def);
     return new Promise(async res => {
-      pickHook = res; await moment();
+      pickHook = res; await moment(); window.BOUT_COMMAND=S.def?null:c=>{if(!pickHook||busy)return;busy=true;const r=pickHook;pickHook=null;document.body.classList.remove('frozen');document.querySelector('#foe').classList.remove('near');document.querySelector('#glints').innerHTML='';document.querySelector('#labels').innerHTML='';r({choice:c,at:'wrist'});};
       const k = S.def ? (B.fighters.me.hp < .4 ? 2 : 1) : (B.fighters[foeId].hp < .35 ? 1 : 0);
       window.NEXT = ['wait:500', `hover:.glint >> nth=${2 - k}`, 'wait:700', `hover:.glint >> nth=${k}`, 'wait:900', `click:.glint >> nth=${k}`];
     });
@@ -232,7 +232,7 @@ if (C || LIVE) {
     document.body.classList.toggle('frozen', false);
     $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#glints').classList.toggle('gone', false); $('#labels').classList.toggle('gone', false);
     $('#foe').classList.toggle('near', false);
-    const r = pickHook; pickHook = null; r(L);
+    const r = pickHook; pickHook = null; window.BOUT_COMMAND=null; r(L);
   };
   async function loop() {
     while (!B.over) {

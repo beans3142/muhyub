@@ -1,0 +1,94 @@
+{
+  "phase": "baseline",
+  "at": "2026-12-12T05:12:08.294Z",
+  "baselineCommit": "8902b5d8f2cafcd3d807784aba34272d6fe373fd",
+  "posthocBaseline": true,
+  "method": "동일 seed731, realm5 stage1, 1440/390×960. 선택지가 열린 뒤 촬영. 동일 입력에서 신규 명령 메뉴 유무 비교. 초기 캡처와 별도의 추가 재현이며 자연 플레이 아님.",
+  "rows": [
+    {
+      "scene": "poison",
+      "width": 1440,
+      "height": 960,
+      "file": "detail-baseline-poison-1440.png",
+      "text": "검산상대의 어깨가 내려갔다. 지금이다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n칼을 거두고 자리를 잡는다\n숨을 고르고 받을 자리를 잡는다.\n해독단을 쓴다\n품속의 약을 쓴다. 그사이 상대가 움직인다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "bleed",
+      "width": 1440,
+      "height": 960,
+      "file": "detail-baseline-bleed-1440.png",
+      "text": "검산상대의 어깨가 내려갔다. 지금이다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n반 걸음 물러선다\n숨을 고르고 받을 자리를 잡는다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "elements",
+      "width": 1440,
+      "height": 960,
+      "file": "detail-baseline-elements-1440.png",
+      "text": "검산상대가 한 걸음 물러섰다. 칼이 비었다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n반 걸음 물러선다\n숨을 고르고 받을 자리를 잡는다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "control",
+      "width": 1440,
+      "height": 960,
+      "file": "detail-baseline-control-1440.png",
+      "text": "검산상대가 한 걸음 물러섰다. 칼이 비었다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n반 걸음 물러선다\n숨을 고르고 받을 자리를 잡는다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "mixed",
+      "width": 1440,
+      "height": 960,
+      "file": "detail-baseline-mixed-1440.png",
+      "text": "검산상대의 칼이 돌아온다. 그 사이가 보인다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n반 걸음 물러선다\n숨을 고르고 받을 자리를 잡는다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "inventory",
+      "width": 1440,
+      "height": 960,
+      "file": "detail-baseline-inventory-1440.png",
+      "text": "銀\n근근이 버틸 만큼\n은자"
+    },
+    {
+      "scene": "poison",
+      "width": 390,
+      "height": 960,
+      "file": "detail-baseline-poison-390.png",
+      "text": "검산상대의 어깨가 내려갔다. 지금이다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n반 걸음 물러선다\n숨을 고르고 받을 자리를 잡는다.\n해독단을 쓴다\n품속의 약을 쓴다. 그사이 상대가 움직인다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "bleed",
+      "width": 390,
+      "height": 960,
+      "file": "detail-baseline-bleed-390.png",
+      "text": "검산상대의 칼이 돌아온다. 그 사이가 보인다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n칼을 거두고 자리를 잡는다\n숨을 고르고 받을 자리를 잡는다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "elements",
+      "width": 390,
+      "height": 960,
+      "file": "detail-baseline-elements-390.png",
+      "text": "검산상대의 칼이 돌아온다. 그 사이가 보인다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n거리를 벌려 숨을 고른다\n숨을 고르고 받을 자리를 잡는다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "control",
+      "width": 390,
+      "height": 960,
+      "file": "detail-baseline-control-390.png",
+      "text": "검산상대의 칼이 돌아온다. 그 사이가 보인다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n반 걸음 물러선다\n숨을 고르고 받을 자리를 잡는다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "mixed",
+      "width": 390,
+      "height": 960,
+      "file": "detail-baseline-mixed-390.png",
+      "text": "검산상대의 어깨가 내려갔다. 지금이다.\n\n快\n「빙혼검」 쾌(快)\n결이 맞는다. 빠르기로 친다.\n剛\n「빙혼검」 강(剛)\n결이 어긋난다. 힘으로 친다. 막는 쪽 숨을 깎는다.\n칼을 거두고 자리를 잡는다\n숨을 고르고 받을 자리를 잡는다.\n멈춤\n\n숨이 고르다."
+    },
+    {
+      "scene": "inventory",
+      "width": 390,
+      "height": 960,
+      "file": "detail-baseline-inventory-390.png",
+      "text": "銀\n근근이 버틸 만큼\n은자"
+    }
+  ],
+  "errors": []
+}

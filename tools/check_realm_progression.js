@@ -1,3 +1,4 @@
+require('../v2/combat/engine/conditions.js');
 // 실행: node tools/check_realm_progression.js — 실제 성장 결산을 통한 경지 순서 회귀 검사.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');

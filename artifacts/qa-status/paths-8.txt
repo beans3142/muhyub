@@ -1,0 +1,11 @@
+poison 0 41/64 subdued 9
+poison-control 0 1/64 subdued 1
+demonic 0 44/64 subdued 0
+point 0 1/64 subdued 1
+fire 0 34/64 subdued 0
+cold 0 16/64 subdued 0
+lightning 0 21/64 subdued 0
+water 0 16/64 subdued 0
+wood 0 10/64 subdued 1
+earth 0 36/64 subdued 0
+metal 0 25/64 subdued 0

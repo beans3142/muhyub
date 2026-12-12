@@ -1,3 +1,4 @@
+require('../v2/combat/engine/conditions.js');
 // 같은 시작 조건으로 성장 속도·영약·반복을 비교한다. BASELINE=1이면 현재 HEAD의 엔진을 읽는다.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cp=require('node:child_process');global.window=global;
 const root=path.join(__dirname,'..'),baseline=process.env.BASELINE==='1';
