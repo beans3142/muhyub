@@ -3,10 +3,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const ctx = vm.createContext({ console, Set, localStorage: { getItem: () => null }, document: {} });
+const ctx = vm.createContext({ console, Set, localStorage: { getItem: () => null }, document: {addEventListener(){}}, addEventListener(){} });
 ctx.window = ctx;
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
+for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) if(!/^ui\/(relationships|statuses|cutscenes)\.js$/.test(file))vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
 // 옷 바리에이션 필터(~v1~v3 색, ~t1·t2 짙고 옅음, d 때)는 그림 고르기와 따로 검사한다
 const GEN = /[~+](?:v\d|t\d|d|h[ksb]|s[tp]2?)(?=[+]|$)/g;
 const plain = x => { if (typeof x !== 'string') return x; let y = x; for (let k = 0; k < 3; k++) y = y.replace(GEN, ''); return y.replace(/~\+/, '~'); };

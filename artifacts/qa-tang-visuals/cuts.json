@@ -1,0 +1,24 @@
+[
+  {
+    "width": 1440,
+    "art": "art/transitions/tang-lesson.webp",
+    "currentSrc": "http://127.0.0.1:3000/art/transitions/tang-lesson.webp",
+    "dialog": "dialog",
+    "focused": true,
+    "overflow": false,
+    "spaceSkip": true,
+    "off": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "art": "art/transitions/tang-lesson.webp",
+    "currentSrc": "http://127.0.0.1:3000/art/transitions/tang-lesson-mobile.webp",
+    "dialog": "dialog",
+    "focused": true,
+    "overflow": false,
+    "spaceSkip": true,
+    "off": true,
+    "errors": []
+  }
+]

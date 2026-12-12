@@ -1,0 +1,60 @@
+{
+  "method": "엔진 전체 생 진행. auto=false로 개별 선택 노출. 기존 5방침 가중 선택, 입력 기본값, 화면전투는 승률 판정 fallback. 강제 생존·시점 이동 없음.",
+  "rows": [
+    {
+      "seed": 731,
+      "style": "과감하게",
+      "done": true,
+      "age": 20,
+      "year": 1510,
+      "cause": "범자웅의 손에 쓰러졌다",
+      "realm": 1,
+      "events": 105,
+      "combatFallbacks": 0
+    },
+    {
+      "seed": 1741,
+      "style": "안전하게",
+      "done": true,
+      "age": 17,
+      "year": 1507,
+      "cause": "사고로 세상을 떠났다",
+      "realm": 1,
+      "events": 47,
+      "combatFallbacks": 0
+    },
+    {
+      "seed": 2803,
+      "style": "의롭게",
+      "done": true,
+      "age": 14,
+      "year": 1504,
+      "cause": "장일의 손에 쓰러졌다",
+      "realm": 1,
+      "events": 39,
+      "combatFallbacks": 0
+    },
+    {
+      "seed": 3911,
+      "style": "실리를 좇아",
+      "done": true,
+      "age": 49,
+      "year": 1539,
+      "cause": "독각교의 손에 쓰러졌다",
+      "realm": 5,
+      "events": 380,
+      "combatFallbacks": 0
+    },
+    {
+      "seed": 4957,
+      "style": "무공에 매진",
+      "done": true,
+      "age": 40,
+      "year": 1530,
+      "cause": "단천협에서 삼신의 동귀어진에 휩쓸려 죽었다",
+      "realm": 2,
+      "events": 222,
+      "combatFallbacks": 0
+    }
+  ]
+}

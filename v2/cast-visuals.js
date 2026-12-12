@@ -10,7 +10,7 @@
     ['서문호', 'sword', '#37303c', '#c5b4cb'], ['황보열', 'seal', '#4b2528', '#e6bd89'],
     ['공손척', 'coin', '#3c3427', '#d4c39b'], ['위소청', 'plum', '#4b2d48', '#e6bfd9'],
     ['남궁현', 'thunder', '#243950', '#a9d4ec'], ['탁발정', 'saber', '#4a302c', '#dfb09b'],
-    ['당설', 'needle', '#303445', '#c1c6e7'], ['뇌천붕', 'thunder', '#273b3c', '#c6dac7'],
+    ['당설', 'needle', '#234137', '#c6dfb2'], ['뇌천붕', 'thunder', '#273b3c', '#c6dac7'],
     ['구양척', 'claw', '#4c262c', '#e9aaa6'], ['원각', 'lotus', '#4b3b28', '#e8c88f'],
     ['혁천기', 'flame', '#38232a', '#dd9d94'], ['갈문영', 'serpent', '#343345', '#c1b9df'],
     ['단목휘', 'flame', '#46202e', '#e6a6b4'], ['연서진', 'seal', '#3c2c3b', '#d9b6cc'],
@@ -55,6 +55,7 @@
     if (!P || !P.v2 || !c || !c.stages.length || n.disguise || (n.v2id && n.v2id !== c.id)) return originalFace(n, P);
     // 이름만 든 대사 조각도 현재 연도와 생년으로 성장판을 고른다. 고인의 기록은 사망 당시 나이.
     const age = n.alive === false && Number.isFinite(n.age) ? n.age : Number.isFinite(P.year) ? P.year - c.born : n.age;
+    if (!Number.isFinite(age) || age < 6) return originalFace(n,P);
     const stage = age < 16 ? 0 : age < 25 ? 1 : age < 40 ? 2 : age < 60 ? 3 : 4;
     // 미완성 단계는 직전 완성 초상. 어린 시절 그림이 없으면 첫 완성 초상을 쓴다.
     const ready = c.stages.filter(([k]) => k <= stage);

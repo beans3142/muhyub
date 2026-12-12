@@ -59,9 +59,9 @@ AF.qiStage = function (P) {
   if (!P || P.realm < 2) return 0;
   const count = early => { let k = 0; for (const [r, st, f] of QI_ROWS) { const rr = early ? r - 1 : r, reach = P.realm > rr || (P.realm === rr && P.stage >= (early ? 0 : st)); if (!reach || (P.flow || 0) < f * (early ? 0.9 : 1)) break; k++; } return k; };
   const k = count(false);
-  return qiEarly(P) ? Math.min(k + 1, count(true)) : k; // 앞당김은 한 단계까지
+  const raised=qiEarly(P)?Math.min(k+1,count(true)):k;const blade=qiKind(I().mainArt(P)?.def.k)==='검'||qiKind(I().mainArt(P)?.def.k)==='도';return Math.min(raised,P.realm<7&&blade?5:P.realm<8?6:7); // 앞당김은 한 단계까지
 };
-AF.qiStageN = n => !n || !n.realm ? 0 : [0, 0, 1, 2, 3, 5, 6, 7, 7][n.realm] + (n.realm === 4 && n.stage === 2 ? 1 : 0);
+AF.qiStageN = n => !n || !n.realm ? 0 : [0, 0, 1, 2, 3, 5, 5, 6, 7][n.realm] + (n.realm === 4 && n.stage === 2 ? 1 : 0);
 AF.qiName = function (P, k) { const m = I().mainArt(P); return k > 0 ? QI_NAME[qiKind(m && m.def.k)][k - 1] : ''; };
 const QI_LINE = [null,
   (t, nm) => `초식에 처음으로 내력이 실렸다. 같은 ${t}인데 무게가 달랐다 — 기 발현, ${nm}.`,
@@ -276,7 +276,8 @@ AF.post = function (P, n, stage, ctx, opts) {
   if (!win && fxl.some(([f]) => f === '반탄') && P.R() < 0.5) { ctx.deathMul *= 0.8; tally('fx:반탄'); line(`${n.name}의 손이 내 몸에 닿자마자 튕겨 나갔다. 되돌아간 기운에 ${n.name}도 비틀거렸다.`, '반탄'); }
   // 걸린 효과 하나를 골라 가끔 적는다
   const shown = ctx.landed.filter(x => FX_LINE[x.f] && (win || ['환영', '회피', '선수'].includes(x.f)));
-  if (shown.length && P.R() < 0.45) { const x = shown[Math.floor(P.R() * shown.length)]; line(FX_LINE[x.f](n.name, x.art), x.f, win ? 'ok' : 'muted'); }
+  if(opts.spar){const poison=shown.find(x=>x.f==='중독');if(poison)line(`「${poison.art}」의 독 수법은 약독으로 힘을 제한했다. 승부가 나자 즉시 해독하고 상대의 맥을 살폈다.`, '지도 비무','muted');}
+  if (shown.filter(x=>!opts.spar||x.f!=='중독').length && P.R() < 0.45) { const safe=shown.filter(x=>!opts.spar||x.f!=='중독'),x = safe[Math.floor(P.R() * safe.length)]; line(FX_LINE[x.f](n.name, x.art), x.f, win ? 'ok' : 'muted'); }
   if (ctx.post.dry && P.R() < 0.3) line(`싸움이 길어지자 단전이 바닥을 드러냈다. 「${ctx.m.def.n}」의 초식이 점점 무뎌졌다.`, '내공 소모');
 };
 // 다치는 단계: 호신, 금강불괴신공(−1), 기 발현 두 단계 차이(병기 피해 무시). 한 번에 한 단계만 줄인다

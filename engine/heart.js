@@ -191,6 +191,7 @@ ARC.노름 = function* (P, n, s, mo) {
       const g = grade(check(P, '체력', 45, 0, '품팔이'));
       const pay = [5, 12, 22, 35][g]; s.debt = Math.max(0, s.debt - pay);
       say(P, g >= 2 ? `장터에서 짐을 지고 남의 집 물을 길어 ${money(pay)}을 보탰다. 손바닥이 갈라졌다.` : `며칠 품을 팔다 몸져누웠다. 겨우 ${money(pay)}을 보탰다.`, g >= 2 ? 'ok' : 'muted', mo);
+      (s.supportHistory||(s.supportHistory=[])).push({year:P.year,amount:pay,kind:'품팔이'});LIFE.RP?.note(P,n,'helped',{t:'노름빚을 갚도록 품삯을 보탬'});
       if (g <= 1) hurtMe(P, 1);
     } else if (/매달려/.test(pickT)) {
       const g = grade(check(P, '의지', 55, lv * 5, '설득'));
@@ -201,6 +202,11 @@ ARC.노름 = function* (P, n, s, mo) {
     if (s.debt < 40) { say(P, `빚은 어찌어찌 메워졌다. ${I().J(k, '은는')} 한동안 노름방에 가지 않았다.`, 'muted', mo); done(P, s, 'quit'); return; }
     next(P, s, 1, 1); return;
   }
+  // Earlier intervention and its cost remain visible when the debt returns.
+  if(s.debt<=0){done(P,s,'quit');return;}
+  const support=(s.supportHistory||[]).reduce((v,x)=>v+x.amount,0);
+  if(support){say(P,`내가 품삯 ${money(support)}을 보탠 뒤에도 빚은 다시 불어 ${money(s.debt)}이 남았다. ${k}는 내가 갈라진 손바닥을 감출 때마다 눈을 피했다.`,'bond',mo);}
+  if(o&&o.alive&&support>0&&n.bond>=20){const help=yield ask(P,n,'남은 빚과 나의 자리',`${k}는 나를 넘기겠다는 말을 꺼냈다가 입을 다물었다. 다른 집안 어른에게 장부와 내가 보탠 품삯을 보일 기회가 있다.`,[['장부를 들고 다른 어른에게 보호를 청한다','집안과 빚의 사정을 털어놓는다'],['밤에 떠날 준비를 한다','']],mo);if(help===0){s.debt=Math.max(0,s.debt-support-20);bump(o,10);done(P,s,'protected',4);say(P,'장부를 본 어른이 나를 자기 처소로 데려갔다. 빚은 어른들이 따로 갚기로 적었다. 당장 나를 넘기려던 약속은 파기됐다.','big',mo);return;}}
   // 2단계: 아이를 판다
   const where = pick(P, P.age >= 10 && P.sex === 'm' ? ['기루', '대갓집', '객잔', '광산'] : ['기루', '대갓집', '객잔']);
   const price = 20 + Math.floor(P.R() * 30) + (LIFE.aptAt(P.apt.풍모, '넷에하나') ? 20 : 0);
@@ -227,10 +233,10 @@ ARC.노름 = function* (P, n, s, mo) {
   const job = { 기루: '부엌일과 심부름', 대갓집: '종살이', 객잔: '허드렛일', 광산: '돌 나르기' }[where];
   const o2 = o ? (o.rels.includes('어머니') ? '어머니' : '아버지') : null;
   say(P, `${I().J(k, '은는')} ${money(price)}을 받고 나를 ${OWNER}에 넘겼다. 엽전을 세느라 내 쪽을 보지 않았다.${o2 ? ` ${I().J(o2, '은는')} ${pick(P, ['문지방에 주저앉아 울기만 했다', '끝내 방에서 나오지 않았다', '내 손에 주먹밥 두 개를 쥐여 주었다'])}.` : ''}`, 'big', mo);
-  say(P, `${I().J(job, '을를')} 하며 몸값 ${money(price * 2)}을 갚아야 풀려난다.`, 'muted', mo);
+  say(P, `${I().J(job, '을를')} 하며 장부에 적힌 ${money(price * 2)}을 갚아야 풀려난다고 했다. 받은 값 ${money(price)}에 운송비와 먹고 재운 값을 그만큼 얹었다. 내가 동의한 빚이 아니라, 주인이 강요한 장부였다.`, 'muted', mo);
   apart(P);
   { const to = nearPlace(P, 120); if (to !== P.place && P.R() < 0.7) { moveTo(P, to); say(P, `${atText(P)}까지 사흘을 끌려갔다.`, 'muted', mo); } }
-  P.captivity = { kind: 'sold', where, owner: OWNER, job, since: P.year, by: n.id, debt: price * 2, back: P.place, backPlan: P.plan };
+  P.captivity = { kind: 'sold', where, owner: OWNER, job, since: P.year, by: n.id, price,openingDebt:price*2,ledger:[{year:P.year,kind:'강요된 장부',amount:price*2}],debt: price * 2, back: P.place, backPlan: P.plan };
   P.flags.wasSold = { y: P.year, by: n.id, where };
   P.events.push(`${P.age}세에 ${OWNER}에 팔려 갔다`);
   bump(n, -50); relSet(n, '원망'); done(P, s, 'sold', 8 + Math.floor(P.R() * 8));
@@ -241,7 +247,7 @@ H.soldYear = function* (P) {
   const { check, say, hurtMe, gainTrait, money, makeNpc, meet, fleshOut, giveArt } = I();
   const cap = P.captivity, mo = 1 + Math.floor(P.R() * 12), yrs = P.year - cap.since + 1;
   // 해마다 품삯이 몸값에서 깎인다(아이 품삯은 쥐꼬리다)
-  const earn = Math.round(2 + Math.max(0, P.age - 8) * 0.6); cap.debt = Math.max(0, cap.debt - earn);
+  const earn = Math.round(2 + Math.max(0, P.age - 8) * 0.6); cap.debt = Math.max(0, cap.debt - earn);(cap.ledger||(cap.ledger=[])).push({year:P.year,kind:'품삯 상환',amount:-earn,remaining:cap.debt});
   const SCENE = {
     기루: ['밤새 술상을 나르고 새벽에 그릇을 닦는다. 기녀들의 웃음소리와 울음소리를 같은 밤에 듣는다.', '취한 손님이 던진 술잔에 이마가 찢어졌다. 주인은 손님에게 고개를 숙였다.', '기녀 언니들이 남은 떡을 몰래 쥐여 준다. 이곳에서 사람을 보는 눈이 생긴다.', '새로 팔려 온 아이가 밤새 울었다. 작년의 내가 저랬다.', '술 취한 나리들의 허풍 속에 강호의 이름들이 오간다. 누가 누구를 베었는지 귀동냥으로 다 안다.'],
     대갓집: ['새벽 물 긷기부터 밤 아궁이까지. 도련님의 책 보따리를 들고 서당 문 앞에서 기다린다.', '마님의 비녀가 없어지자 제일 먼저 내가 매를 맞았다. 비녀는 사흘 뒤 마님 경대에서 나왔다.', '행랑채 늙은 하인이 밤마다 옛이야기를 해 준다.', '도련님이 회초리를 맞는 날이면 나도 같이 맞았다. 글을 못 외운 건 도련님인데.', '설날에 식구들이 모여 웃는 소리를 행랑채에서 들었다. 우리 집 아궁이가 생각났다.'],
@@ -250,7 +256,10 @@ H.soldYear = function* (P) {
   }[cap.where] || ['고된 하루가 이어진다.'];
   const opts = [['묵묵히 일한다', `몸값이 ${money(cap.debt)} 남았다`]];
   const learn = { 기루: '어깨너머로 글과 사람 다루는 법을 익힌다', 대갓집: '도련님 글공부를 몰래 엿듣는다', 객잔: '무인들의 수련을 엿본다', 광산: '돌짐으로 몸을 단련한다' }[cap.where];
-  opts.push([learn, '들키면 매를 맞는다']);
+  const previous=cap.learnAttempts||0;
+  opts.push([learn, previous?`지난 시도 ${previous}번. 배운 조각 ${cap.learnProgress||0}. 들켰던 때를 피해 다시 시도한다`:'들키면 매를 맞는다']);
+  if(cap.friend)opts.push(['은인에게 경계와 배울 자리를 물어본다','도움받는 사람에게도 부담이 간다']);
+  if((cap.learnProgress||0)>=2)opts.push(['몰래 익힌 동작을 밤에 되풀이한다','새것보다 이미 본 기본기를 몸에 익힌다']);
   opts.push(['달아난다', '순발·지략. 잡히면 몸값이 늘어난다']);
   if (P.wealth >= cap.debt) opts.unshift(['몸값을 치르고 나간다', `${money(cap.debt)}`]);
   // 은인: 그곳에서 마음을 주는 사람이 한 번 생긴다. 그 인연은 풀려난 뒤에도 이어진다
@@ -259,28 +268,31 @@ H.soldYear = function* (P) {
     const role = { 기루: '기루의 언니', 대갓집: '늙은 하인', 객잔: '객잔에 묵는 낭인', 광산: '광부 노인' }[cap.where] || '같이 일하는 어른';
     const b = makeNpc(P, role, [0, 1], cap.where === '객잔' ? { band: [1, 3] } : { band: [0, 0] }); fleshOut(P, b); b.age = Math.max(b.age, P.age + 6);
     if (cap.where === '기루') b.sex = 'f';
-    meet(P, b, '은인'); b.bond = 35; cap.friend = b.id;
+    b.home=P.place;b.captiveWith=cap.owner;meet(P, b, '은인'); b.bond = 35; cap.friend = b.id;
     say(P, `${I().J(b.name, '은는')} 이곳에서 처음으로 내 이름을 불러 준 사람이다. ${pick(P, ['몰래 약을 발라 주었다', '주인 몰래 밥을 덜어 주었다', '매 맞은 밤에 곁에 있어 주었다'])}.`, 'bond', mo);
   }
   // 같은 장면이 해마다 되풀이되지 않게 차례로 꺼낸다
   if (!cap.order) cap.order = SCENE.map((_, i) => i).sort(() => P.R() - 0.5);
-  const scene = SCENE[cap.order[(yrs - 1) % cap.order.length]];
+  const scene = yrs<=SCENE.length?SCENE[cap.order[yrs-1]]:`${cap.owner}에서 보낸 ${yrs}번째 해다. ${cap.learnAttempts?'지난 '+cap.learnAttempts+'번의 엿보기에서 익힌 조각 '+(cap.learnProgress||0)+'을 잊지 않으려 했다. ':''}${cap.escapeAttempts?'탈출을 시도하다 붙잡혔던 초소를 피해 움직일 때를 살폈다. ':''}지난해와 달라진 교대와 일거리를 살핀 뒤 이번에 할 일을 정했다.`;
   const c = yield { ask: `${cap.owner}, ${yrs}년째`, text: scene, options: opts, month: mo };
-  const t = opts[c][0]; say(P, scene, 'muted', mo); say(P, `▸ ${t}`, 'pick', mo);
+  const t = (opts[c]||opts[0])[0]; say(P, scene, 'muted', mo); say(P, `▸ ${t}`, 'pick', mo);
   if (/몸값을 치르고/.test(t)) { P.wealth -= cap.debt; return free(P, `모은 돈으로 몸값을 치렀다. 문서가 불길 속에서 오그라들었다.`, mo); }
+  if(/은인에게 경계/.test(t)){const f=P.bonds.find(n=>n.id===cap.friend);cap.escapeKnowledge=(cap.escapeKnowledge||0)+2;if(f){bump(f,5);LIFE.CONT?.shared(P,f,'captivity','초소의 교대와 몰래 공부할 시간을 함께 살폈다');}say(P,'교대 사이의 빈 시간과 들키기 쉬운 길을 짚어 두었다. 다음 시도에 쓸 수 있는 준비가 남았다.','ok',mo);return;}
+  if(/몰래 익힌 동작/.test(t)){cap.learnProgress=(cap.learnProgress||0)+1;const a=P.arts.find(a=>!a.lock);if(a){a.sung=Math.min(I().artMax(a.def),a.sung+.25);a.prof=(a.prof||0)+.5;say(P,`밤마다 「${a.def.n}」의 같은 동작을 되짚었다. 익힌 조각이 손에 조금 더 붙었다.`,'art',mo);}else if(cap.learnProgress>=3){giveArt(P,'삼류',null,'일을 마친 뒤 어깨너머로 본 발과 손의 동작을 거듭 흉내 내며 익혔다');}return;}
   if (/달아난다/.test(t)) {
-    const g = grade(check(P, P.R() < 0.5 ? '순발' : '지략', 55 - Math.min(15, yrs * 3), 0, '도망'));
+    cap.escapeAttempts=(cap.escapeAttempts||0)+1;
+    const g = grade(check(P, P.R() < 0.5 ? '순발' : '지략', 55 - Math.min(15, yrs * 3), Math.min(12,(cap.escapeKnowledge||0)*2+(cap.escapeAttempts-1)*2), '도망'));
     if (g >= 2) return free(P, '빨래 바구니 밑에 숨어 문을 빠져나왔다. 뒤도 돌아보지 않고 달렸다.', mo, true);
-    hurtMe(P, 1); cap.debt += 15; say(P, `붙잡혀 와 광에 갇혔다. 몸값이 ${money(cap.debt)}으로 늘었다.`, 'ng', mo); return;
+    hurtMe(P, 1);cap.escapeKnowledge=(cap.escapeKnowledge||0)+1; cap.debt += 15;(cap.ledger||(cap.ledger=[])).push({year:P.year,kind:'탈출 실패 벌금',amount:15,remaining:cap.debt}); say(P, `붙잡혀 와 광에 갇혔다. 몸값이 ${money(cap.debt)}으로 늘었다. 붙잡힌 초소와 교대 시각은 기억해 두었다.`, 'ng', mo); return;
   }
   if (c === opts.findIndex(o => o[0] === learn)) {
-    const g = grade(check(P, '이해', 45, 0, '엿보기'));
+    cap.learnAttempts=(cap.learnAttempts||0)+1;const g = grade(check(P, '이해', 45, Math.min(10,(cap.learnProgress||0)*2), '엿보기'));cap.learnProgress=(cap.learnProgress||0)+(g>=2?2:1);
     if (g >= 2) {
-      if (cap.where === '기루') { P.st.이해 = (P.st.이해 || 0) + 6; P.st.지략 = (P.st.지략 || 0) + 6; if (g === 3) gainTrait(P, '눈치 빠른 아이', '손님 얼굴만 보고 술값을 셈하게 되었다.'); say(P, '손님들 장부를 어깨너머로 보며 글자를 깨쳤다. 웃는 얼굴과 속이 다른 사람을 가려내게 되었다.', 'ok', mo); }
-      else if (cap.where === '대갓집') { P.st.학식 = (P.st.학식 || 0) + 8; say(P, '서당 창밖에서 천자문을 다 외웠다. 도련님보다 먼저 외웠다.', 'ok', mo); }
-      else if (cap.where === '객잔') { if (giveArt && !P.arts.length && g === 3) giveArt(P, '삼류', null, '객잔 뒤뜰에서 낭인의 수련을 엿보며 익혔다'); else { P.st.반응 = (P.st.반응 || 0) + 6; say(P, '밤마다 장작더미 뒤에서 낭인의 발놀림을 흉내 냈다.', 'ok', mo); } }
+      if (cap.where === '기루') { LIFE.CONT?.study(P,20,'손님 장부를 읽고 따라 쓰기');P.st.이해 = (P.st.이해 || 0) + 6; P.st.지략 = (P.st.지략 || 0) + 6; if (g === 3) gainTrait(P, '눈치 빠른 아이', '손님 얼굴만 보고 술값을 셈하게 되었다.'); say(P, '손님들 장부를 어깨너머로 보며 몇 글자를 알아보기 시작했다. 혼자 글을 읽기까지는 더 공부해야 했다. 웃는 얼굴과 속이 다른 사람을 가려내게 되었다.', 'ok', mo); }
+      else if (cap.where === '대갓집') { P.st.학식 = (P.st.학식 || 0) + 8;LIFE.CONT?.study(P,25,'행랑채에서 글공부를 엿듣고 따라 쓰기'); say(P, '서당 창밖에서 천자문의 소리와 몇 글자를 짝지어 외웠다. 외운 소리와 혼자 글을 읽는 일은 달랐다.', 'ok', mo); }
+      else if (cap.where === '객잔') { if (giveArt && !P.arts.length && cap.learnProgress>=3) giveArt(P, '삼류', null, '객잔 뒤뜰에서 낭인의 수련을 엿보며 익혔다'); else { P.st.반응 = (P.st.반응 || 0) + 6; say(P, '밤마다 장작더미 뒤에서 낭인의 발놀림을 흉내 냈다.', 'ok', mo); } }
       else { P.st.체력 = (P.st.체력 || 0) + 8; P.st.근력 = (P.st.근력 || 0) + 6; say(P, '돌짐을 지고 비탈을 뛰어오르게 되었다. 감독이 혀를 찼다.', 'ok', mo); }
-    } else { hurtMe(P, 1); say(P, '들켜서 매를 맞았다. "종놈이 무슨."', 'ng', mo); }
+    } else { hurtMe(P, 1); say(P, '들켜서 매를 맞았다. "종놈이 무슨." 그래도 본 동작과 들킨 시각은 잊지 않았다. 다음에는 그때를 피해야 한다.', 'ng', mo); }
   } else if (P.R() < 0.3) { cap.debt = Math.max(0, cap.debt - 6); say(P, `부지런하다며 주인이 몸값을 조금 깎아 주었다. 이제 ${money(cap.debt)} 남았다.`, 'muted', mo); }
   else if (c === opts.findIndex(o => o[0] === '묵묵히 일한다')) say(P, `${pick(P, ['한 해를 말없이 버텼다.', '눈에 띄지 않게 한 해를 넘겼다.', '시키는 일만 하며 한 해가 갔다.'])} 품삯 ${money(earn)}이 몸값에서 깎여 ${money(cap.debt)} 남았다.`, 'muted', mo);
   // 은인이 몸값을 대신 치러 주기도 한다
@@ -292,7 +304,7 @@ H.soldYear = function* (P) {
 };
 function free(P, line, mo, fled, how = 'paid') {
   const { say, gainTrait } = I();
-  const cap = P.captivity; P.captivity = null; P.plan = cap.backPlan || P.plan;
+  const cap = P.captivity;for(const n of P.bonds)if(n.family&&!['배우자','자식'].some(r=>n.rels.includes(r)))n.apart=true; P.captivity = null; P.plan = '생업';P.flags.leftHome=P.year;P.flags.independentSince=P.year;
   say(P, line, 'big', mo);
   const mode=fled?'escaped':how;(P.captivityHistory||(P.captivityHistory=[])).push({year:P.year,mode,remainingDebt:cap.debt});
   gainTrait(P, '팔려 갔던 아이', fled ? '팔려 간 곳에서 달아났다.' : how==='released'?'몸값을 면제받고 풀려났다.':'몸값을 치르고 풀려났다.');

@@ -158,7 +158,7 @@ function famArt(f, tier, sex, age) {
 const isBeauty = P => (P.traits || []).some(t => t.n === '경국지색') || !!(P.flags && P.flags.rejuv);
 const lookTier = P => { if (isBeauty(P)) return 3; const v = P.apt && P.apt.풍모 != null ? P.apt.풍모 : 50; return v >= 72 ? 3 : v <= 37 ? 1 : 2; };
 const SECT_PAL = {
-  huashan: 'huashan', wudang: 'wudang', kunlun: 'kunlun', diancang: 'diancang', hainan: 'teal', qingcheng: 'teal',
+  tang: 'tang', huashan: 'huashan', wudang: 'wudang', kunlun: 'kunlun', diancang: 'diancang', hainan: 'teal', qingcheng: 'teal',
   jiange: 'tan', taibai: 'tan', xueshan: 'snow', changbaip: 'purple', qilian: 'purple',
   zhongnan: 'grey', kongtong: 'grey', quanzhen: 'grey', taishanp: 'grey', hengshanS: 'grey', maoshan: 'grey', wuyi: 'grey', luofu: 'grey', penglai: 'grey',
 };
@@ -166,7 +166,7 @@ const SECT_PAL = {
 const LEADER_ART = f => f.lad === 'demon' ? 'leader_demon' : f.lad === 'league' ? 'leader_league' : f.id === 'sado' ? 'leader_sado' : null;
 // 10~15세: 같은 사람의 열두 살 그림 다섯 가지. 문파에 든 아이는 문파 무복(세력 색), 세가에 든(세가 직계·방계로 난) 아이는 세가 자제 옷,
 // 나머지는 집안 형편(출신 재산 0 가난, 1~2 평민, 3 이상 부잣집). 10세 아래는 그림이 없어 NPC 규칙
-const KID_SECT = f => f.lad === 'sect' && f.rel !== '불' && f.cat !== '새외' && !MED_FAC.has(f.id);
+const KID_SECT = f => (f.lad === 'sect'||f.id==='tang') && f.rel !== '불' && f.cat !== '새외' && !MED_FAC.has(f.id);
 function kidArt(P) {
   const bk = beautyKid(P); if (bk) return bk;
   const base = `P_${P.sex}${lookTier(P)}_1_`, has = o => hasArt(base + o);
@@ -260,7 +260,7 @@ function playerArt0(P, base, has, anyAge) {
     const f = L.facDef(P.member.fid);
     if (!f) return null;
     if (has(f.id)) return base + f.id;
-    if (f.lad === 'sect' && f.rel !== '불' && f.cat !== '새외' && !MED_FAC.has(f.id) && has('sect')) return base + 'sect' + (SECT_PAL[f.id] ? '~' + SECT_PAL[f.id] : '');
+    if ((f.lad === 'sect'||f.id==='tang') && f.rel !== '불' && f.cat !== '새외' && !MED_FAC.has(f.id) && has('sect')) return base + 'sect' + (SECT_PAL[f.id] ? '~' + SECT_PAL[f.id] : '');
     return null;
   }
   if (P.force || P.career || (P.flags && P.flags.ronin && (P.arts || []).length)) return null;
@@ -402,7 +402,7 @@ const keyPal = (v, salt, wb) => {
 // 형편(wb)·우두머리(lead)·원로(elder)·표정(mood)이 있다(tools/gen_portrait_meta.js). 사람은 역할 이름·소속·경지·직업·성정으로 어느 부류가
 // 얼마나 맞는지 점수를 받는다. 역할 규칙(npcFace0)이 고른 그림은 맞기만 하면 덤을 받아 거의 그대로 남고, 안 맞으면 점수가 가장 높은 그림으로
 // 바꾼다. 맞는 그림이 하나도 없으면 그림을 붙이지 않는다(나이·옷이 틀린 그림보다 없는 편이 낫다)
-const FAC_CLS = f => !f ? null : f.lad === 'info' ? 'shady' : f.lad === 'clan' ? 'clan' : f.lad === 'demon' || f.cat === '사교' ? 'demon'
+const FAC_CLS = f => !f ? null : f.id==='tang'?'sect': f.lad === 'info' ? 'shady' : f.lad === 'clan' ? 'clan' : f.lad === 'demon' || f.cat === '사교' ? 'demon'
   : f.lad === 'shadow' || f.lad === 'assassin' ? 'shadow' : f.lad === 'bandit' || f.cat === '흑도' ? 'black' : f.lad === 'guard' ? 'gov'
   : f.lad === 'escort' ? 'escort' : f.lad === 'league' ? 'mart' : f.lad === 'beggar' ? 'beggar' : f.cat === '새외' ? 'foreign'
   : MED_FAC.has(f.id) ? 'med' : f.rel === '불' ? 'monk' : 'sect';
@@ -818,14 +818,16 @@ function auraOf(x, isPlayer) {
   return `aura a${Math.min(7, r)} a-${side === '정' ? 'j' : side === '마' ? 'm' : side === '사' || side === '암' ? 's' : 'n'}`;
 }
 // ---------- 그림 주소 ----------
-const faceSrc = id => id ? `art/thumbs/${artFile(id)}.webp` : '';
-const bodySrc = id => id ? `art/chars/${artFile(id)}.png` : '';
+const tangArtRevision=id=>/^V2_(dangsomi|dangseol)(?:_s[0134])?$/.test(artFile(id))?'?v=20261212tang':'';
+const faceSrc = id => id ? `art/thumbs/${artFile(id)}.webp${tangArtRevision(id)}` : '';
+const bodySrc = id => id ? `art/chars/${artFile(id)}.png${tangArtRevision(id)}` : '';
 const palKnown = pal => pal && pal.split('+').every(t => PAL[t] || BAND[t] || VAR[t] || HAIR[t] || SKIN[t] || t === 'd');
 // 색을 바꾼 그림이 이미 만들어져 있으면 처음부터 그 그림을 쓴다. 다시 그릴 때마다 원본이 잠깐 비쳐 피부·옷색이 깜빡이지 않게
 const imgTag = (id, cls = '', big = false) => { if (!id) return ''; const pal = String(id).split('~')[1], src = big ? bodySrc(id) : faceSrc(id), done = palKnown(pal) && palCache.get(new URL(src, location.href).href + '|' + pal); return `<img class="${cls}" src="${done || src}"${palKnown(pal) && !done ? ` data-pal="${pal}" onload="palSwap(this)"` : ''} onerror="this.onerror=null;this.src='${big ? faceSrc(id) : bodySrc(id)}'" alt="">`; };
 // 키 색 옷을 세력 색으로 칠한다(tools/palette_swap.py와 같은 방식). 상의 키는 파랑(색상 0.53~0.70), 하의 키는 초록(0.26~0.42).
 // 팔레트는 [상의, 하의], 각각 [색상, 채도 배율, 명도 배율]. 채도를 낮추면 흰·회색·검은 옷이 된다. 한 키(파랑만)로 그린 그림은 상의 색만 쓴다
 const PAL = {
+  tang: [[.39,.58,.72],[.39,.44,.38]],
   huashan: [[0.98, 0.95, 1.00], [0.60, 0.08, 1.45]], wudang: [[0.60, 0.25, 0.90], [0.60, 0.15, 0.45]],
   kunlun: [[0.60, 0.10, 1.55], [0.62, 0.65, 0.70]], diancang: [[0.33, 0.70, 0.95], [0.33, 0.70, 0.70]],
   teal: [[0.50, 0.85, 1.00], [0.50, 0.40, 0.60]], tan: [[0.08, 0.55, 0.85], [0.08, 0.35, 0.55]],
@@ -1111,7 +1113,7 @@ function recordEnding(P, e) {
 
 // ---------- 기록 한 줄 목록 ----------
 // P.log의 해마다 카드에서 줄을 꺼낸다. 각 줄은 { age, year, place, m, t, cls }
-function allLines(P) { const out = []; for (const c of P.log) for (const l of c.lines) out.push({ age: c.age, year: c.year, place: c.place, m: l.m, t: l.t, cls: l.cls || '' }); return out; }
+function allLines(P, exclude) { const out = []; for (const c of P.log) for (const l of c.lines) if(!exclude||!exclude.has(l))out.push({ age: c.age, year: c.year, place: c.place, m: l.m, t: l.t, cls: l.cls || '' }); return out; }
 const plain = t => String(t || '').replace(/<[^>]+>/g, '');
 // 갈림길 본문을 고른 뒤 기록에 다시 찍는 일(말투 바꿈 때문에 글자가 조금 다르다)을 잡는다: 따옴표·공백을 뺀 앞 30자
 const sameHead = t => { const s = plain(String(t || '').split('<div class="sense">')[0]).replace(/[\s"“”'⁠⁣.,…!?]/g, ''); return s.length >= 30 ? s.slice(0, 30) : ''; };
@@ -1302,7 +1304,7 @@ const Game = {
       }
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
-        const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = allLines(P).length;
+        const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = new Set(P.log.flatMap(c=>c.lines||[]));
         // 2026-12-08 같은 일(같은 사건·같은 상대)의 다음 갈림길이 곧바로 이어지면, 그 사이에 생긴 일을 따로 창으로 띄우지 않고 다음 갈림길 첫 장 머리(q.lead)에 붙인다.
         // 바뀐 것(deltas)은 첫 갈림길의 스냅샷부터 세어 마지막 결과에 한꺼번에 적는다
         if (carry) { if (carry.lines.length) q.lead = { pick: carry.pick, lines: carry.lines }; carry = null; }
@@ -1322,7 +1324,7 @@ const Game = {
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
           const qHead = sameHead(q.text);
-          const lines = allLines(P).slice(from).filter(l => l.cls !== 'pick' && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
+          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (q.notice || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다

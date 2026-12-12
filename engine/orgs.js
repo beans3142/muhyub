@@ -350,11 +350,12 @@ ORG.year = function* (P) {
   }
   if (roll < 0.6 && P.age >= 14 && (F.income || []).length) { c.inc = pk(P, F.income); yield* incomeEvent(P, c); return; }
   const l0 = KIND[x.kind] || KIND.train, evY = c.m ? (c.m.evY = c.m.evY || {}) : (P._orgEvY = P._orgEvY || {}), l1 = l0.filter(z => !(evY[z.t] && P.year - evY[z.t] < 3)), l = l1.length ? l1 : l0, e = pk(P, l); evY[e.t] = P.year; /* 같은 일이 해마다 같은 글로 오지 않게 세 해는 쉰다(2026-12-08 UI QA: '소식 모으기' 네 해에 세 번) */
-  const text = e.s(P, c), opts = e.o.filter(o => !o.need || o.need(P, c));
+  const duty=LIFE.CONT?.orgDuty(P,c,e),text=duty?duty.text:e.s(P,c),opts=duty?duty.opts:e.o.filter(o=>!o.need||o.need(P,c));
   const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: e.t, text, month: P.month, who: e.noh ? null : h, options: opts.map(o => [o.t.replace('수장', x.head), o.h || '']) }; /* 상대가 수장이 아닌 장면(사형제 대련)은 수장을 머리에 세우지 않는다(2026-12-08 QA: 사형제 대련에 교두가 나옴) */
   say(P, text, 'bond'); say(P, `▸ ${opts[ch].t.replace('수장', x.head)}`, 'pick');
   (h.log = h.log || []).push(`${P.age}세 · ${e.t}`);
   yield* opts[ch].go(P, c);
+  duty?.record(opts[ch].t);
 };
 // 교류할 상대: 같은 편이거나 관계가 나쁘지 않은 가까운 세력
 function friendOf(P, f, ex) {

@@ -623,7 +623,7 @@ const TRAVEL = [
       { t: '내가 갖겠다고 한다', go: function* (P, c) { const s = sideC(c); if ((s === '사' || s === '마') && (c.bond || 0) < 60 && !has(c, LOVE.concat(['제자', '자식'])) && P.R() < 0.5) { say(P, `${J(c.name, '이가')} 웃으며 고개를 끄덕였다. 이튿날 새벽, 그와 비급이 함께 사라졌다.`, 'ng'); I().gainTrait(P, '배신의 상처', `${J(c.name, '이가')} 비급을 들고 사라졌다.`); P.comp = null; c.rels = c.rels.filter(r => !PEER.includes(r)); yield* fx(P, ['bond-40', 'rel:원수'], c); } else { say(P, `${J(c.name, '이가')} 입을 삐죽였다. "그래, 네가 먼저 봤으니까." 며칠 동안 말이 줄었다.`, 'muted'); yield* fx(P, ['bond-6', 'real+5'], c); } } },
     ] },
   { k: 'fame', title: '나뉜 이름',
-    s: (P, c) => `둘이 함께 흑도 무리를 쓸어 낸 일이 소문이 났다. 그런데 소문에는 한 사람 이름만 돈다. ${P.R() < 0.5 ? '내 이름이다.' : `${c.name}의 이름이다.`}`,
+    s: (P, c) => `실제로 함께 겨뤘던 일이 소문이 났다. 그런데 소문에는 한 사람 이름만 돈다. ${P.R() < 0.5 ? '내 이름이다.' : `${c.name}의 이름이다.`}`,
     o: [
       { t: '주루에서 소문을 바로잡는다', go: function* (P, c) { say(P, `주루 한가운데서 잔을 들었다. "그날 칼 반은 이 친구 거요." ${J(c.name, '이가')} 얼굴이 빨개져 내 옆구리를 찔렀다. 그날 밤 둘이 대취했다.`, 'ok'); yield* fx(P, ['bond+10', 'fame+10'], c); } },
       { t: '웃어넘긴다', go: function* (P, c) { const s = stage(c); say(P, s >= 3 ? `${J(c.name, '이가')} 먼저 웃었다. "이름이야 누구 거면 어때. 술값은 이름 난 쪽이 내는 거다."` : `${J(c.name, '은는')} 웃었지만 웃음이 짧았다. 그 뒤로 싸움에서 혼자 앞서 나가려 했다.`, 'muted'); yield* fx(P, s >= 3 ? ['bond+5'] : ['bond-4'], c); } },
@@ -662,7 +662,7 @@ const TRAVEL = [
 ];
 BE.travel = function* (P, c, mo) {
   forteOf(P, c);
-  const l = TRAVEL.filter(e => (e.rep || !(c.tv || []).includes(e.k)) && (!e.on || e.on(P, c)));
+  const l = TRAVEL.filter(e => (e.rep || !(c.tv || []).includes(e.k)) && (e.k!=='fame'||LIFE.CONT?.memory(P,c,'combat').some(x=>x.success)) && (!e.on || e.on(P, c)));
   if (c.lastSeenR == null) { c.lastSeenR = c.realm || 0; c.lastMyR = P.realm; }
   if (!l.length) return;
   const over = P.R() < 0.6 ? l.find(e => e.k === 'over') : null, ep = l.find(e => e.k === 'epithet');

@@ -146,7 +146,7 @@ function changes(P, n) {
 }
 RP.saw = function (P, n) {
   if (!n || typeof n !== 'object') return;
-  n.met = P.year; n.rpSnap = snap(P); n.far = false;
+  n.lastPhysical=P.year;n.met = P.year; n.rpSnap = snap(P); n.far = false;
   if (LIFE.BE) n.seenMe = { y: P.year, r: P.realm, f: I().stageOf(P.fame || 0), inf: I().stageOf(P.infamy || 0) }; // bondev의 '그새 한 단계 넘었구나'와 겹치지 않게
 };
 const SAD = /숨을 거두|숨이 끊|임종|위독|세상을 떠|상여|장례|빈소|조문|시신|주검|부고|피를 토|혼절|습격|복면|칼을 뽑|끌려가|잡혀가|불이 났|물에 빠|목숨을|살려 줘|쓰러/;
@@ -160,7 +160,7 @@ RP.lead = function (P, n, body, t, visit) {
   if (SAD.test(body || '') || (t && /^(lf_parent_death|ms_master_dies)$/.test(t.id))) return null;
   if (/남에게 들었|전해 들|소문이|말이 줄었|아무 말도 하지 않|눈을 피|등을 돌|소식이 왔|서신이 왔|빚쟁이|금이 갔|틀어졌/.test(body || '')) return null; // 그 사람이 눈앞에 없거나 사이가 틀어진 장면에서 '그때 진 빚, 잊지 않았다'를 하지 않는다(2026-12-08)
   if (n.rpLeadY === P.year && P.R() < 0.75) return null;
-  const hasQ = /"|“/.test(body || ''), gap = P.year - (n.met ?? n.since ?? P.year);
+  const hasQ = /"|“/.test(body || ''), last=n.lastPhysical??n.met, gap = last==null?0:Math.max(0,P.year-last);
   let pre = '', q = false;
   const ch = gap >= 3 && !DAILY(P, n) && n.rpSnap ? changes(P, n) : [];
   if (gap >= 3 && !DAILY(P, n) && (n.rels || []).length && (ch.length || P.R() < 0.5)) {
@@ -254,6 +254,8 @@ function ensureCast(P) {
 // ---------- 고르는 장면의 틀 ----------
 // o: [{ t, h, w(자동 진행 가중), need(P, n), go: function*(P, n) }]
 function* scene(P, title, text, n, opts, kind) {
+  if(LIFE.CONT&&n&&LIFE.CONT.contact(P,n)!=='visit')return null;
+  if(n){const old=LIFE.CONT?.memory(P,n,'rapport').filter(e=>e.event===title).at(-1);if(old)text=`지난 ${old.year}년에는 ${old.choice} 쪽을 택했다. 그 뒤의 안부를 먼저 묻고 나서, `+text;}
   const l = opts.filter(o => !o.need || o.need(P, n));
   if (!l.length) return null;
   const s = S(P);
@@ -263,6 +265,7 @@ function* scene(P, title, text, n, opts, kind) {
   else ch = yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P, n) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) }; // npc를 두면 곁말(anyTalk)이 겹쳐 붙지 않는다
   if (!Number.isInteger(ch) || !l[ch]) ch = 0;
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
+  LIFE.CONT?.shared(P,n,'rapport',title,{event:title,choice:l[ch].t});
   if (n && typeof n === 'object') { (n.log = n.log || []).push(`${P.age}세 · ${title} — ${String(l[ch].t).replace(/[".]/g, '').slice(0, 14)}`); }
   yield* l[ch].go(P, n);
   if (n && typeof n === 'object') RP.saw(P, n);
@@ -302,7 +305,8 @@ const reg = (k, w, find, run) => REG.push({ k, w, find, run });
 // 사형제와 대련
 reg('sib_spar', 1.2, P => sectLife(P) && P.age >= 11 ? sibs(P).filter(n => cool(P, n, 'sib_spar', 1)) : [], function* (P, n) {
   const rel = relWord(n), op = opener(P, n);
-  const text = `새벽 연무장. ${rel} ${J(n.name, '이가')} 목검 두 자루를 들고 왔다. ${op || quote(P, n, ['한 판 합시다.', '한 판 하자. 오늘은 안 봐준다.', '한 수 부탁드립니다.'])}${n.rpUp === P.year - 1 ? ` 지난해보다 기세가 달라져 있었다.` : ''}`;
+  const ranged=/암기|독/.test(I().mainArt(P)?.def.k||'');
+  const text = ranged?`새벽 연무장. ${rel} ${J(n.name,'이가')} 나무 표적과 끝을 무디게 한 연습침을 준비했다. 서로 던지는 손과 발의 위치를 보고, 실제 독은 바르지 않기로 했다.`:`새벽 연무장. ${rel} ${J(n.name, '이가')} 목검 두 자루를 들고 왔다. ${op || quote(P, n, ['한 판 합시다.', '한 판 하자. 오늘은 안 봐준다.', '한 수 부탁드립니다.'])}${n.rpUp === P.year - 1 ? ` 지난해보다 기세가 달라져 있었다.` : ''}`;
   yield* scene(P, '새벽 대련', text, n, [
     { t: '전력으로 맞선다', h: '비무', w: 1.4, go: function* (P, n) { yield* spar(P, n, '새벽 대련'); yield* fx(P, ['bond+3'], n); } },
     { t: '서로 초식을 하나씩 짚어 준다', h: '이해', w: 1, go: function* (P, n) { if (ok(P, '이해', 45)) { say(P, `세 번 맞대고 앉아 서로의 빈틈을 말했다. ${J(n.name, '이가')} 내 왼쪽을, 나는 ${n.name}의 발을 짚었다. 그날 저녁 둘 다 같은 자리에서 같은 초식을 되풀이했다.`, 'ok'); RP.note(P, n, 'teach', { art: (I().mainArt(P) || { def: {} }).def.n }); yield* fx(P, ['bond+6', 'grow:정교'], n); } else { say(P, `짚어 준다는 것이 말다툼이 됐다. "네 발이 문제지." "네 손목이 문제고." 해가 뜨자 둘 다 웃고 말았다.`, 'muted'); yield* fx(P, ['bond+2'], n); } } },
@@ -340,11 +344,11 @@ reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P
 });
 // 사숙의 심부름
 reg('errand', 0.6, P => sectLife(P) && P.age >= 10 ? elders(P).filter(n => cool(P, n, 'errand', 2)) : [], function* (P, E) {
-  const what = pk(P, ['산 아래 약방에 맡겨 둔 약재를 찾아오너라', '이 서신을 아랫마을 촌장에게 전하고 답을 받아 오너라', '장경각 뒤 창고를 정리해라. 책 한 권이 없어졌다', '내 칼을 대장간에 맡기고 오너라. 날을 잘 봐 두어라']);
+  const what = pk(P, ['산 아래 약방에 맡겨 둔 약재를 찾아오너라', '이 서신을 아랫마을 촌장에게 전하고 답을 받아 오너라', '장경각 뒤 창고를 정리해라. 책 한 권이 없어졌다', '이 낡은 비수를 대장간에 맡기고 오너라. 날과 자루를 살펴보아라']);
   const text = `${relWord(E) === '사문 어른' ? (E.role || '사문 어른') : relWord(E)} ${J(E.name, '이가')} 나를 불러 세웠다. ${opener(P, E) || ''} "${what}."`.replace(/  +/g, ' ');
   const sib = sibs(P)[0];
   yield* scene(P, '어른의 심부름', text, E, [
-    { t: '곧장 다녀온다', h: '공이 조금 쌓인다', w: 1.4, go: function* (P, E) { const luck = P.R() < 0.25; say(P, `${luck ? pk(P, ['돌아오는 길에 약방 노인이 덤으로 환약 한 알을 쥐여 주었다.', '대장장이가 칼날을 보다 말고 내 손을 보았다. "자네도 칼을 쓰는군. 손목을 아끼게." 한마디가 오래 남았다.']) : '해 지기 전에 돌아왔다.'} ${J(E.name, '이가')} 말없이 고개를 끄덕였다. 다음 날 연무장에서 내 칼을 한 번 더 보고 갔다.`, 'ok'); P.merit = (P.merit || 0) + 2; RP.note(P, E, 'helped', { t: '심부름' }); E.owe = (E.owe || 0) + 1; yield* fx(P, ['bond+5'], E); } },
+    { t: '곧장 다녀온다', h: '공이 조금 쌓인다', w: 1.4, go: function* (P, E) { const luck = P.R() < 0.25; say(P, `${luck ? pk(P, ['돌아오는 길에 약방 노인이 덤으로 환약 한 알을 쥐여 주었다.', '대장장이가 맡긴 비수를 살피다 내 손을 보았다. "자네도 칼을 쓰는군. 손목을 아끼게." 한마디가 오래 남았다.']) : '해 지기 전에 돌아왔다.'} ${J(E.name, '이가')} 말없이 고개를 끄덕였다. 다음 날 연무장에서 내 칼을 한 번 더 보고 갔다.`, 'ok'); P.merit = (P.merit || 0) + 2; RP.note(P, E, 'helped', { t: '심부름' }); E.owe = (E.owe || 0) + 1; yield* fx(P, ['bond+5'], E); } },
     { t: `${sib ? sib.name + '에게' : '아랫사람에게'} 떠넘긴다`, need: () => !!sib, w: 0.4, go: function* (P, E) { say(P, `${J(sib.name, '이가')} 투덜대며 다녀왔다. 며칠 뒤 ${J(E.name, '이가')} 나를 보고 혀를 찼다. 누가 다녀왔는지 다 알고 있었다.`, 'muted'); bump(sib, -3); RP.note(P, sib, 'quarrel', { t: '떠넘긴 심부름' }); yield* fx(P, ['bond-3'], E); } },
     { t: '수련을 핑계로 빠진다', w: 0.3, go: function* (P, E) { say(P, `"수련이 급해서…" ${J(E.name, '이가')} 대꾸하지 않고 돌아섰다.`, 'muted'); RP.note(P, E, 'refused', { t: '심부름' }); yield* fx(P, ['bond-4'], E); } },
   ]);
@@ -607,7 +611,7 @@ const ACTS = [
   { k: 'ask', t: '부탁을 한다', need: (P, n) => (n.bond || 0) >= 30 },
   { k: 'confide', t: '속을 털어놓는다', need: (P, n) => (n.bond || 0) >= 25 && P.age >= 14 },
 ];
-RP.canVisit = (P, n) => !!(P && n && alive(n) && P.alive && P.age >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자', '추적자']) && !(n.cut && n.cut.m === 'hostile') && !n.beast && (n.age == null || n.age >= 6) && !P.jail && !P.captivity);
+RP.canVisit = (P, n) => !!(P && n && alive(n) && P.alive && P.age >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자', '추적자']) && !(n.cut && n.cut.m === 'hostile') && !n.beast && (n.age == null || n.age >= 6) && !P.jail && !P.captivity && (!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'));
 RP.visitsLeft = P => { const s = S(P); return s.vY === P.year ? Math.max(0, VISIT_CAP - s.vN) : VISIT_CAP; };
 RP.want = function (P, id) { const n = P.bonds.find(b => b.id === +id); if (!n || !RP.canVisit(P, n) || !RP.visitsLeft(P)) return false; P.rpWant = n.id; return true; };
 function useVisit(P) { const s = S(P); if (s.vY !== P.year) { s.vY = P.year; s.vN = 0; } s.vN++; }

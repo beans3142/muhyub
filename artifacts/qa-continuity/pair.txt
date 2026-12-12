@@ -1,0 +1,14 @@
+[
+  {
+    width: 1440,
+    year: 1532,
+    method: '고정 상태 주입. 실제 sceneState/npcFace/heightScale/tBonds 렌더러. 자연 이벤트 아님.',
+    people: [ [Object], [Object] ]
+  },
+  {
+    width: 390,
+    year: 1532,
+    method: '고정 상태 주입. 실제 sceneState/npcFace/heightScale/tBonds 렌더러. 자연 이벤트 아님.',
+    people: [ [Object], [Object] ]
+  }
+]

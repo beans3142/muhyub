@@ -1,0 +1,115 @@
+{
+  "harness_note": "초기 pair/cuts 실패는 networkidle만 기다려 페이지 초기화 전 실행한 도구 오류. draw/엔진 준비 대기를 넣고 해당 두 검사를 재실행. 다른 통과 결과는 같은 런타임 버전 검사 결과를 유지.",
+  "at": "2026-12-12T17:09:55.595196+00:00",
+  "rows": [
+    {
+      "name": "continuity",
+      "command": [
+        "node",
+        "tools/check_continuity.cjs"
+      ],
+      "exit_code": 0,
+      "output": "continuity.txt"
+    },
+    {
+      "name": "pair",
+      "command": [
+        "node",
+        "tools/check_tang_pair.cjs"
+      ],
+      "exit_code": 0,
+      "output": "pair.txt"
+    },
+    {
+      "name": "tang",
+      "command": [
+        "node",
+        "tools/check_tang_visuals.cjs"
+      ],
+      "exit_code": 0,
+      "output": "tang.txt"
+    },
+    {
+      "name": "cast",
+      "command": [
+        "node",
+        "tools/check_cast_visuals.cjs"
+      ],
+      "exit_code": 0,
+      "output": "cast.txt"
+    },
+    {
+      "name": "portraits",
+      "command": [
+        "node",
+        "tools/check_portraits.js"
+      ],
+      "exit_code": 0,
+      "output": "portraits.txt"
+    },
+    {
+      "name": "depth",
+      "command": [
+        "node",
+        "tools/check_depth.js"
+      ],
+      "exit_code": 0,
+      "output": "depth.txt"
+    },
+    {
+      "name": "foundation",
+      "command": [
+        "node",
+        "tools/check_life_titles.cjs"
+      ],
+      "exit_code": 0,
+      "output": "foundation.txt"
+    },
+    {
+      "name": "statuses",
+      "command": [
+        "node",
+        "tools/check_statuses.cjs"
+      ],
+      "exit_code": 0,
+      "output": "statuses.txt"
+    },
+    {
+      "name": "branches",
+      "command": [
+        "node",
+        "tools/check_event_branches.js"
+      ],
+      "exit_code": 0,
+      "output": "branches.txt"
+    },
+    {
+      "name": "cuts",
+      "command": [
+        "node",
+        "tools/check_tang_cuts.cjs"
+      ],
+      "exit_code": 0,
+      "output": "cuts.txt"
+    },
+    {
+      "name": "tournaments",
+      "command": [
+        "node",
+        "tools/check_tournaments.cjs"
+      ],
+      "exit_code": 0,
+      "output": "tournaments.txt"
+    },
+    {
+      "name": "gate",
+      "command": [
+        "node",
+        "tools/v2_gate.js",
+        "12"
+      ],
+      "exit_code": 0,
+      "output": "gate.txt"
+    }
+  ]
+}

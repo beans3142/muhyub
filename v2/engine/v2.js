@@ -585,12 +585,12 @@ const LEADS = PEOPLE.filter(p => /lives|cast/.test(p.src || ''));
 const leadAlive = (P, p) => { const q = P.world && P.world.v2 && P.world.v2.people[p.id]; return p.born <= P.year && !(q && q.diedY != null && q.diedY <= P.year); };
 function leadsOfHouse(P) {
   const m = P.member; if (!m || !P.v2) return;
-  const done = P.v2.leadMet = P.v2.leadMet || {}; if (done[m.fid]) return; done[m.fid] = P.year;
+  const done = P.v2.leadMet = P.v2.leadMet || {};
   const i = I(), f = i.facDef(m.fid), my = P.start.y;
-  for (const p of LEADS.filter(p => p.fid === m.fid && Math.abs(p.born - my) <= 12 && leadAlive(P, p)).slice(0, 3)) {
+  for (const p of LEADS.filter(p => p.fid === m.fid && Math.abs(p.born - my) <= 12 && P.year-p.born>=6 && leadAlive(P, p) && !done[m.fid+':'+p.id]).slice(0, 3)) {
     const older = p.born < my, w = p.sex === 'f';
     const rel = f && f.lad === 'sect' ? (older ? (w ? '사저' : '사형') : (w ? '사매' : '사제')) : '동료';
-    const n = meetV2(P, p, rel); if (!n) continue; n.bond = Math.max(n.bond || 0, 30); n.v2lead = true;
+    const n = meetV2(P, p, rel); if (!n) continue; done[m.fid+':'+p.id]=P.year; n.bond = Math.max(n.bond || 0, 30); n.v2lead = true;
     P.flags.guDone = true; // 고독(모자고) 사슬은 가까운 이를 배신자로 만든다. 일생이 정해진 주연이 그 대상이 되지 않게 이 생에서는 열지 않는다
     i.say(P, `${f ? f.n : '같은 곳'}에는 ${older ? '먼저 들어온' : '뒤따라 들어온'} ${p.name}이 있었다. 같은 밥을 먹고 같은 연무장에 서는 ${rel}이다.`, 'bond');
   }
@@ -923,9 +923,9 @@ function peerIntro(P, X) {
     }
   }
   const fid = P.member && P.member.fid;
-  if (fid && P.v2.peerFid !== fid && P.age >= 8) {
+  if (fid && P.age >= 8) {
     P.v2.peerFid = fid;
-    const pool = PEERS.filter(q => q.fid === fid && alive(q) && Math.abs(q.born - (P.year - P.age)) <= 6 && !(P.bonds || []).some(b => b.v2id === q.id));
+    const pool = PEERS.filter(q => q.fid === fid && alive(q) && P.year-q.born>=6 && Math.abs(q.born - (P.year - P.age)) <= 6 && !(P.bonds || []).some(b => b.v2id === q.id));
     const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).slice(0, 3);
     if (pick.length) {
       for (const q of pick) { const n = meetPeer(P, q, '동료'); if (n) n.peerNote = `${q.personality} ${q.want ? '바라는 것은 ' + q.want + '.' : ''}`; }

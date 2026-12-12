@@ -95,15 +95,16 @@ R.voice = function(P,n,kind) {
     kind==='thanks' ? (c.quiet ? ['…들어 줘서 고맙다.','기억해 두겠소.'] : c.strict ? ['말만으로 끝내지는 않겠소. 다음에 결과를 보여 주지.','내가 할 일을 알겠소.'] : ['혼자 생각할 때는 보이지 않던 길이네.','다음에는 내 이야기를 먼저 물어도 좋소.']) :
     kind==='lesson' ? (c.strict ? ['빠르게 하려 하지 말고 끝까지 정확하게 해라.','발을 먼저 놓고 손을 내라. 다시 해 보아라.'] : c.quiet ? ['손목에 힘을 빼라. 그래, 방금 그 감각이다.','한 번만 천천히 해 보아라.'] : ['틀린 곳을 찾았으니 반은 배웠다. 같이 해 보자.','숨이 끊기는 곳에서 멈춰 보아라. 거기부터 다시 하자.']) :
     (c.warm ? ['서둘러 답하지 않아도 괜찮소. 듣고 있겠소.','말하기 어려우면 차부터 한 잔 하지.'] : c.quiet ? ['…말해 보시오.','듣고 있소.'] : ['사정부터 들어 봅시다.','무엇이 마음에 걸리는 것이오?']);
+  const persona=G.V2_LEADS?.[n.name]?.personality;
   const profile=G.REL_VOICES && G.REL_VOICES[n.v2id];
   const phase=c.s.resentment>=35?'conflict':c.s.trust>=45?'trusted':'distant';
-  const line=profile ? (profile[kind] || profile[phase]) : lines[(hash(n.v2id || n.name)+Object.keys(c.s.topics).length)%lines.length];
+  const line=profile ? (profile[kind] || profile[phase]) : persona&&n.age>=16&&kind==='listen' ? persona.voice?.[hash(n.name)%persona.voice.length]||lines[0] : lines[(hash(n.v2id || n.name)+Object.keys(c.s.topics).length)%lines.length];
   const quote=L.SP?.event ? L.SP.event(P,n,`"${line}"`) : `"${line}"`;
   return quote + (kind==='reserved' && c.s.openness >= 40 ? personal : '');
 };
 // 가르침의 효과: 초식뿐 아니라 참오·실전 숙련·막힌 몸의 수련에 실제로 남는다.
 R.lesson = function(P,n,passive=false) {
-  if (!alive(n) || !P.arts?.length || P.hurt >= 2) return null;
+  if (!alive(n) || !P.arts?.length || P.hurt >= 2 || L.CONT&&L.CONT.contact(P,n)!=='visit') return null;
   const s=R.state(P,n), m=I().mainArt(P) || P.arts.find(a=>!a.lock);
   if (!m || m.lock || n.lessonYear===P.year) return null;
   const compatible = (n.realm||0)>=P.realm || has(n,['스승','사부']) && (n.g||0)>=I().gIdx(m.def.g);
@@ -118,7 +119,7 @@ R.lesson = function(P,n,passive=false) {
   R.record(P,n,'lesson',{respect:2,trust:1},`함께 「${m.def.n}」의 막힌 대목을 연습했다`);
   L.RP?.note(P,n,'teach',{art:m.def.n});
   const changed=m.sung>before;
-  const text=`${I().J(n.name,'이가')} 내 초식을 천천히 따라 시킨 뒤 손목과 발의 위치를 고쳐 주었다. ${R.voice(P,n,'lesson')} ${changed ? `다시 펼친 「${m.def.n}」이 전보다 이어졌다 (${I().sungTxt(m)}).` : `초식의 성취는 그대로였지만, 「${m.def.n}」을 펼칠 때 손이 덜 흔들렸다.`}`;
+  const text=(L.CONT?L.CONT.lesson(P,n,m)+' ':'' )+`${I().J(n.name,'이가')} 내 초식을 천천히 따라 시킨 뒤 손목과 발의 위치를 고쳐 주었다. ${R.voice(P,n,'lesson')} ${changed ? `다시 펼친 「${m.def.n}」이 전보다 이어졌다 (${I().sungTxt(m)}).` : `초식의 성취는 그대로였지만, 「${m.def.n}」을 펼칠 때 손이 덜 흔들렸다.`}`;
   I().say(P,text,'art',P.month);
   return {art:m.def.n,gain:m.sung-before,proficiency:effort};
 };
@@ -150,7 +151,8 @@ R.topic = function(P,n) {
   const pool=TOPICS.filter(t=>!s.topics[t.id] && t.need(P,n));
   if(!pool.length) return null;
   const t=pool[hash(n.v2id||n.name)%pool.length];
-  return s.topics[t.id]={id:t.id,text:t.text,status:'open',shown:false,attempts:0};
+  const young=(n.age??99)<16,childText={practice:'배운 동작이 자꾸 같은 곳에서 틀린다',place:'어른들 심부름을 하느라 연습할 틈이 없다',family:'집안 어른들이 요즘 돈 이야기만 해서 걱정이다',choice:'내가 좋아하는 것을 어른들도 좋아해 줄지 모르겠다',past:'지난번 잘못을 혼날까 봐 아직 말하지 못했다'};
+  return s.topics[t.id]={id:t.id,text:L.CONT?L.CONT.personTopic(P,n,t.id,t.text):young?childText[t.id]:t.text,status:'open',shown:false,attempts:0};
 };
 R.resolve = function(P,n,t,choice) {
   const c=R.context(P,n), s=c.s;
@@ -182,21 +184,25 @@ R.resolve = function(P,n,t,choice) {
 };
 R.conversation = function* (P,n) {
   if(!alive(n))return;
+  const mode=L.CONT?L.CONT.contact(P,n):'visit';
+  if(mode==='none'){I().say(P,'지금은 그 사람을 만나거나 서신을 전할 길이 없다. 소식을 물을 길부터 찾아야 했다.','muted');return;}
+  const remote=mode==='letter';
   const t=R.topic(P,n), s=R.state(P,n);
-  if(!t){I().say(P,`${I().J(n.name,'과와')} 차를 마시며 그동안의 안부를 나눴다. 이미 매듭지은 고민을 다시 캐묻지는 않았다.`,'bond');return;}
+  if(!t){I().say(P,`${remote?n.name+'에게 글월로 안부를 전했다.':I().J(n.name,'과와')+' 차를 마시며 그동안의 안부를 나눴다.'} 이미 매듭지은 고민을 다시 캐묻지는 않았다.`,'bond');return;}
   t.shown=true;
   const opts=[{k:'listen',t:'판단을 서두르지 않고 끝까지 듣는다'}];
   if(s.trust>=25 || R.knowledge(P,n)>=3)opts.push({k:'advice',t:'내가 겪은 일에 비추어 조언한다'});
-  if(t.id==='practice' && P.realm>=(n.realm||0) && P.arts?.length)opts.push({k:'practice',t:'같이 펼쳐 보고 막히는 곳을 찾는다'});
+  if(!remote && t.id==='practice' && P.realm>=(n.realm||0) && P.arts?.length)opts.push({k:'practice',t:'같이 펼쳐 보고 막히는 곳을 찾는다'});
   if(t.id==='family' && (P.wealth||0)>=1)opts.push({k:'help',t:'감당할 수 있는 만큼 직접 돕는다'});
   opts.push({k:'leave',t:'오늘은 더 묻지 않고 곁에 있어 준다'});
-  const q={ask:`${n.name}와 나눈 이야기`,text:`${I().J(n.name,'과와')} 마주 앉았다. ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}"${t.text}."`,who:n,npc:n,options:opts.map(o=>[o.t,''])};
+  const q={ask:remote?`${n.name}에게 보낼 서신`:`${I().J(n.name,'과와')} 나눈 이야기`,text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다. 돌아온 답에 이런 고민이 적혀 있었다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':I().J(n.name,'과와')+' 마주 앉았다.'} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}"${t.text}."`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
   const ix=P.auto?0:yield q;
   const picked=opts[ix]||opts[0],out=R.resolve(P,n,t,picked.k);
-  I().say(P,q.text,'bond');I().say(P,'▸ '+picked.t,'pick');I().say(P,out.text,out.success?'ok':'bond');
-  L.RP?.saw(P,n);
+  I().say(P,q.text,'bond');I().say(P,'▸ '+picked.t,'pick');I().say(P,remote?'돌아온 답신: '+out.text:out.text,out.success?'ok':'bond');
+  if(remote)R.record(P,n,'letter',{trust:out.success?2:0},'서신으로 고민을 듣고 답했다');else L.RP?.saw(P,n);
 };
 R.confide = function* (P,n) {
+  const contact=L.CONT?L.CONT.contact(P,n):'visit';if(contact==='none'){I().say(P,'지금은 속마음을 전할 길이 닿지 않는다. 만나지 못한 사람 앞에 앉은 듯 말하지 않았다.','muted');return;}if(contact==='letter'){yield*R.conversation(P,n);return;}
   const s=R.state(P,n), options=[];
   if(P.hurt)options.push('다친 뒤 수련이 두려워졌다는 말을 꺼낸다');
   if(P.kills>0)options.push('싸움 뒤로 남은 마음을 털어놓는다');
@@ -212,12 +218,12 @@ R.confide = function* (P,n) {
 // 정기 수련은 사부가 존재하고 접근할 수 있을 때만. 해마다 새 비급을 주는 대신 같은 공부가 이어진다.
 R.trainingYear = function(P,cnt) {
   if(!P.alive || P.hurt>=2 || P.captivity || P.jail || P.plan==='폐관' || !((cnt.수련||0)+(cnt.사문||0)))return;
-  const teachers=(P.bonds||[]).filter(n=>alive(n)&&has(n,['스승','사부'])&&(n.home===P.place||n.fid===P.member?.fid||n.contact==='near'));
+  const teachers=(P.bonds||[]).filter(n=>alive(n)&&has(n,['스승','사부'])&&(L.CONT?L.CONT.contact(P,n)==='visit':n.home===P.place||n.fid===P.member?.fid||n.contact==='near'));
   const n=teachers.find(n=>n.lessonYear!==P.year);
   if(n)R.lesson(P,n,true);
 };
 // 마지막 만남의 정보. 멀리 떨어진 사람의 현재 경지·직책을 자동으로 알아내지 않는다.
-R.away = (P,n) => !has(n,['배우자']) && !(P.age<15 && has(n,['아버지','어머니','형제자매'])) &&
+R.away = (P,n) => L.CONT?L.CONT.contact(P,n)!=='visit':!has(n,['배우자']) && !(P.age<15 && has(n,['아버지','어머니','형제자매'])) &&
   !(n.contact==='near' || P.member && n.fid===P.member.fid && !n.far) && (P.year-(n.met ?? n.since ?? P.year)>1 || !!n.far || !!n.missing);
 R.deathKnown = (P,n) => n.alive===false && (!R.away(P,n) || n.deathKnown || n.observed?.alive===false || n.newsY >= (n.died ?? Infinity));
 R.see = function(P,n) {

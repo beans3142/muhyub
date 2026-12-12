@@ -1,0 +1,7 @@
+skip (no file): P_f3_4_civ
+skip (no file): P_m2_1_poor
+portrait checks passed (240 age/sex/faction/wealth assignments + regressions)
+background checks passed
+portrait stability passed (2711 NPC looks in 25 lives)
+status/faction/age fit checks passed
+role/seat fit checks passed

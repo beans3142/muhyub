@@ -1,0 +1,40 @@
+[
+  {
+    "width": 1440,
+    "year": 1532,
+    "method": "고정 상태 주입. 실제 sceneState/npcFace/heightScale/tBonds 렌더러. 자연 이벤트 아님.",
+    "people": [
+      {
+        "name": "당소미",
+        "age": 37,
+        "face": "V2_dangsomi",
+        "scale": 0.94
+      },
+      {
+        "name": "당설",
+        "age": 32,
+        "face": "V2_dangseol",
+        "scale": 0.7896
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "year": 1532,
+    "method": "고정 상태 주입. 실제 sceneState/npcFace/heightScale/tBonds 렌더러. 자연 이벤트 아님.",
+    "people": [
+      {
+        "name": "당소미",
+        "age": 37,
+        "face": "V2_dangsomi",
+        "scale": 0.94
+      },
+      {
+        "name": "당설",
+        "age": 32,
+        "face": "V2_dangseol",
+        "scale": 0.7896
+      }
+    ]
+  }
+]

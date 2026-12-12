@@ -1035,6 +1035,7 @@ const VARY = {
   빠짐: ['틈을 보아 몸을 뺐다.', '연막처럼 흙을 뿌리고 빠져나왔다.', '등을 보이지 않고 한 걸음씩 물러나 빠져나왔다.', '숲으로 뛰어들어 추격을 따돌렸다.', '경공을 끌어올려 단숨에 거리를 벌렸다.'],
 };
 D.vary = function (P, k, t) { let l = VARY[k];
+  if(k==='가족'&&LIFE.CONT){const summary=LIFE.CONT.familySummary(P);if(summary)return summary;}
   // 글을 모르는 사람의 글공부는 글자 깨치기다
   if (k === '글공부' && P.traits && P.traits.some(x => x.n === '맹인')) return fresh(P, 'v맹인', ['이해에는 남이 읽어 주는 글을 귀로 외웠다.', '서당 처마 밑에서 글 읽는 소리를 받아 외우며 한 해를 보냈다.']);
   if (k === '글공부' && P.traits && P.traits.some(x => x.n === '문맹')) return fresh(P, 'v문맹', ['이해에는 글자를 깨치려 붓을 쥐었다. 획 하나가 산 하나 같았다.', '이해에는 천자문 첫 장을 붙들고 한 해를 보냈다.', '서당 아이들 틈에 끼어 글자를 따라 그렸다.']);

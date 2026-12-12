@@ -1,0 +1,60 @@
+{
+  "method": "엔진 전체 생 진행. auto=false로 개별 선택 노출. 기존 5방침 가중 선택, 입력 기본값, 화면전투는 승률 판정 fallback. 강제 생존·시점 이동 없음.",
+  "rows": [
+    {
+      "seed": 731,
+      "style": "과감하게",
+      "done": true,
+      "age": 104,
+      "year": 1594,
+      "cause": "잠든 채 깨어나지 않았다",
+      "realm": 5,
+      "events": 935,
+      "combatFallbacks": 0
+    },
+    {
+      "seed": 1741,
+      "style": "안전하게",
+      "done": true,
+      "age": 14,
+      "year": 1504,
+      "cause": "하명의 칼이 숨통을 끊었다",
+      "realm": 1,
+      "events": 29,
+      "combatFallbacks": 0
+    },
+    {
+      "seed": 2803,
+      "style": "의롭게",
+      "done": true,
+      "age": 21,
+      "year": 1511,
+      "cause": "주화입마로 숨이 끊어졌다",
+      "realm": 1,
+      "events": 110,
+      "combatFallbacks": 0
+    },
+    {
+      "seed": 3911,
+      "style": "실리를 좇아",
+      "done": true,
+      "age": 27,
+      "year": 1517,
+      "cause": "상처가 덧나 세상을 떠났다",
+      "realm": 3,
+      "events": 174,
+      "combatFallbacks": 0
+    },
+    {
+      "seed": 4957,
+      "style": "무공에 매진",
+      "done": true,
+      "age": 77,
+      "year": 1567,
+      "cause": "잠든 채 깨어나지 않았다",
+      "realm": 3,
+      "events": 487,
+      "combatFallbacks": 0
+    }
+  ]
+}

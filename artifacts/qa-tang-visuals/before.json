@@ -1,0 +1,253 @@
+{
+  "at": "2026-12-12T12:57:58.281Z",
+  "commit": "ef4aed1249e17928f8bd1c40046a25bf32e7d808",
+  "method": "고정 상태 화면 검사. 자연 플레이가 아님. 실제 npcFace/imgTag/CUT 렌더러.",
+  "rows": [
+    {
+      "width": 1440,
+      "height": 960,
+      "scene": "children",
+      "seed": 731,
+      "rows": [
+        {
+          "name": "당소미",
+          "age": 8,
+          "year": 1503,
+          "id": "A05_n1~c_brown+hs"
+        },
+        {
+          "name": "당설",
+          "age": 8,
+          "year": 1508,
+          "id": "A05_2~c_brown+hs"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "scene": "growth-somi",
+      "seed": 731,
+      "rows": [
+        {
+          "name": "당소미",
+          "age": 8,
+          "year": 1503,
+          "id": "A05_n1~c_brown+hs"
+        },
+        {
+          "name": "당소미",
+          "age": 17,
+          "year": 1512,
+          "id": "C04f_n3~hs"
+        },
+        {
+          "name": "당소미",
+          "age": 28,
+          "year": 1523,
+          "id": "C04f_n3~hs"
+        },
+        {
+          "name": "당소미",
+          "age": 48,
+          "year": 1543,
+          "id": "C04f_n2~hs"
+        },
+        {
+          "name": "당소미",
+          "age": 72,
+          "year": 1567,
+          "id": "C05f_n1"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "scene": "growth-seol",
+      "seed": 731,
+      "rows": [
+        {
+          "name": "당설",
+          "age": 8,
+          "year": 1508,
+          "id": "A05_2~c_brown+hs"
+        },
+        {
+          "name": "당설",
+          "age": 17,
+          "year": 1517,
+          "id": "C04_n3~t2+hs"
+        },
+        {
+          "name": "당설",
+          "age": 28,
+          "year": 1528,
+          "id": "C04_n3~t2+hs"
+        },
+        {
+          "name": "당설",
+          "age": 48,
+          "year": 1548,
+          "id": "C04f_n2~t2+hs"
+        },
+        {
+          "name": "당설",
+          "age": 72,
+          "year": 1572,
+          "id": "C05f_n1~t2"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "method": "고정 전환 장면",
+      "scene": "transition",
+      "seed": 731
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "scene": "relationship",
+      "seed": 731,
+      "rows": [
+        {
+          "name": "당소미",
+          "age": 20,
+          "year": 1515,
+          "id": "C04f_n3~hs"
+        },
+        {
+          "name": "당설",
+          "age": 20,
+          "year": 1520,
+          "id": "C04_n3~t2+hs"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 960,
+      "scene": "children",
+      "seed": 731,
+      "rows": [
+        {
+          "name": "당소미",
+          "age": 8,
+          "year": 1503,
+          "id": "A05_n1~c_brown+hs"
+        },
+        {
+          "name": "당설",
+          "age": 8,
+          "year": 1508,
+          "id": "A05_2~c_brown+hs"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 960,
+      "scene": "growth-somi",
+      "seed": 731,
+      "rows": [
+        {
+          "name": "당소미",
+          "age": 8,
+          "year": 1503,
+          "id": "A05_n1~c_brown+hs"
+        },
+        {
+          "name": "당소미",
+          "age": 17,
+          "year": 1512,
+          "id": "C04f_n3~hs"
+        },
+        {
+          "name": "당소미",
+          "age": 28,
+          "year": 1523,
+          "id": "C04f_n3~hs"
+        },
+        {
+          "name": "당소미",
+          "age": 48,
+          "year": 1543,
+          "id": "C04f_n2~hs"
+        },
+        {
+          "name": "당소미",
+          "age": 72,
+          "year": 1567,
+          "id": "C05f_n1"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 960,
+      "scene": "growth-seol",
+      "seed": 731,
+      "rows": [
+        {
+          "name": "당설",
+          "age": 8,
+          "year": 1508,
+          "id": "A05_2~c_brown+hs"
+        },
+        {
+          "name": "당설",
+          "age": 17,
+          "year": 1517,
+          "id": "C04_n3~t2+hs"
+        },
+        {
+          "name": "당설",
+          "age": 28,
+          "year": 1528,
+          "id": "C04_n3~t2+hs"
+        },
+        {
+          "name": "당설",
+          "age": 48,
+          "year": 1548,
+          "id": "C04f_n2~t2+hs"
+        },
+        {
+          "name": "당설",
+          "age": 72,
+          "year": 1572,
+          "id": "C05f_n1~t2"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 960,
+      "method": "고정 전환 장면",
+      "scene": "transition",
+      "seed": 731
+    },
+    {
+      "width": 390,
+      "height": 960,
+      "scene": "relationship",
+      "seed": 731,
+      "rows": [
+        {
+          "name": "당소미",
+          "age": 20,
+          "year": 1515,
+          "id": "C04f_n3~hs"
+        },
+        {
+          "name": "당설",
+          "age": 20,
+          "year": 1520,
+          "id": "C04_n3~t2+hs"
+        }
+      ]
+    }
+  ]
+}

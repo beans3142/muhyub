@@ -22,6 +22,8 @@ const items=[
  ['discovery','남겨진 흔적','오래 묻혀 있던 이야기가 내 앞에 놓였다.',2,/비고를 열었다|전설.*비급.*찾았다/],
  ['bond','함께 걷는 길','서로 다른 두 걸음이 잠시 나란해졌다.',2,/혼례를 올렸다|의형제를 맺었다|오랜 벗.*재회/]
 ];
+// Completed scene illustration: a Tang instructor demonstrating and a learner following.
+C.visual=scene=>scene.fid==='tang'&&['training','lesson'].includes(scene.id)?'art/transitions/tang-lesson.webp':null;
 C.catalog=items.map(([id,title,line,size])=>({id,title,line,size}));
 C.mode=()=>{try{return localStorage.getItem('muhyub_cutscenes')||'brief';}catch{return 'brief';}};
 C.setMode=mode=>{try{localStorage.setItem('muhyub_cutscenes',mode);}catch{} if(mode==='off')C.skip();};
@@ -42,7 +44,7 @@ C.collect=function(P){
   if(event.size<=2 && P.year-(s.last[event.id]??-99)<3)continue;
   if(event.id==='war' && !/명이 내려왔다|출정/.test(record.t) && !P.chain)continue; // 듣기만 한 전쟁 소문을 전장 체험처럼 보이지 않는다.
   s.keys.add(key);s.last[event.id]=P.year;
-  s.pending.push({...event,year:card.year||P.year,context:event.id==='breakthrough'?String(record.t).replace(/<[^>]*>/g,'').split('!')[0]:''});
+  s.pending.push({...event,fid:P.member?.fid||null,year:card.year||P.year,context:event.id==='breakthrough'?String(record.t).replace(/<[^>]*>/g,'').split('!')[0]:''});
  }
  if(s.card===P.log.length-1)break;
  }
@@ -55,7 +57,9 @@ C.show=function(scene,options={}){
   layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',scene.title);
   const duration=options.duration??(C.mode()==='full'?(scene.size>=3?2600:1600):(scene.size>=3?1200:650));
   layer.style.setProperty('--cut-duration',duration+'ms');
-  layer.innerHTML=`<div class="cut-rays" aria-hidden="true"></div><div class="cut-copy"><span class="cut-year">${E(scene.year||'')} ${scene.year?'년':''}</span><h2>${E(scene.title)}</h2><p>${E(scene.context||scene.line)}</p><span class="cut-progress" aria-hidden="true"></span><div class="cut-actions"><button type="button" data-cut-skip>건너뛰기 <kbd>Space</kbd></button><label>연출 <select aria-label="컷신 연출" data-cut-mode><option value="brief">짧게</option><option value="full">여유롭게</option><option value="off">끄기</option></select></label></div></div>`;
+  const visual=C.visual(scene);if(visual)layer.classList.add('illustrated');
+  layer.innerHTML=`${visual?`<picture>${visual==='art/transitions/tang-lesson.webp'?'<source media="(max-width:700px)" srcset="art/transitions/tang-lesson-mobile.webp">':''}<img class="cut-illustration" src="${E(visual)}" alt="" aria-hidden="true"></picture><div class="cut-shade" aria-hidden="true"></div>`:''}<div class="cut-rays" aria-hidden="true"></div><div class="cut-copy"><span class="cut-year">${E(scene.year||'')} ${scene.year?'년':''}</span><h2>${E(scene.title)}</h2><p>${E(scene.context||scene.line)}</p><span class="cut-progress" aria-hidden="true"></span><div class="cut-actions"><button type="button" data-cut-skip>건너뛰기 <kbd>Space</kbd></button><label>연출 <select aria-label="컷신 연출" data-cut-mode><option value="brief">짧게</option><option value="full">여유롭게</option><option value="off">끄기</option></select></label></div></div>`;
+  const picture=layer.querySelector('.cut-illustration');if(picture)picture.onerror=()=>{picture.remove();layer.classList.remove('illustrated');};
   const previous=document.activeElement;document.body.appendChild(layer);
   let timer,check;const finish=()=>{clearTimeout(timer);clearInterval(check);document.removeEventListener('keydown',key,true);layer.remove();active=null;if(previous?.isConnected)previous.focus({preventScroll:true});resolve();};
   const key=e=>{if(['Escape',' ','Enter'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();finish();}else if(e.key==='Tab'){const nodes=[...layer.querySelectorAll('button,select')],i=nodes.indexOf(document.activeElement);e.preventDefault();nodes[(i+(e.shiftKey?-1:1)+nodes.length)%nodes.length].focus();}};
