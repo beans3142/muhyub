@@ -396,35 +396,40 @@
   "ko": "당설 1_child",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangseol/V2_dangseol_s0.png"
  },
  {
   "id": "V2_dangseol_s1",
   "ko": "당설 2_rising",
   "age": 20,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangseol/V2_dangseol_s1.png"
  },
  {
   "id": "V2_dangseol",
   "ko": "당설 3_prime",
   "age": 32,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangseol/V2_dangseol.png"
  },
  {
   "id": "V2_dangseol_s3",
   "ko": "당설 4_middle",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangseol/V2_dangseol_s3.png"
  },
  {
   "id": "V2_dangseol_s4",
   "ko": "당설 5_old",
   "age": 70,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangseol/V2_dangseol_s4.png"
  },
  {
   "id": "V2_noecheonbung_s0",
@@ -550,34 +555,39 @@
   "ko": "당소미 1_child",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangsomi/V2_dangsomi_s0.png"
  },
  {
   "id": "V2_dangsomi_s1",
   "ko": "당소미 2_rising",
   "age": 20,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangsomi/V2_dangsomi_s1.png"
  },
  {
   "id": "V2_dangsomi",
   "ko": "당소미 3_prime",
   "age": 32,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangsomi/V2_dangsomi.png"
  },
  {
   "id": "V2_dangsomi_s3",
   "ko": "당소미 4_middle",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangsomi/V2_dangsomi_s3.png"
  },
  {
   "id": "V2_dangsomi_s4",
   "ko": "당소미 5_old",
   "age": 70,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md"
+  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
+  "src": "_workspace/cast_growth/dangsomi/V2_dangsomi_s4.png"
  }
 ]
