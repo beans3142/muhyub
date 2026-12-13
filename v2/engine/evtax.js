@@ -70,11 +70,11 @@ function wars() {
     WARS.push({ id: b.id, y: b.y, end: e ? e.y : b.y + 3, at: b.at, to: b.to || [], endId: e && e.id }); }
   return WARS;
 }
-function warFor(P) {
+function warFor(P, ids) {
   const side = V2.mySide ? V2.mySide(P) : null, pl = G.PLACES2[P.place] || {}, y = P.year;
   const mine = w => w.to.includes('all') || (side && w.to.includes(side)) || (pl.r && w.to.includes(pl.r));
   const near = w => { const a = G.PLACES2[w.at]; return !!(a && pl.r && a.r === pl.r); };
-  const L = wars().filter(mine);
+  const L = wars().filter(w => mine(w) && (!ids || [].concat(ids).includes(w.id)));
   const cur = L.find(w => w.y <= y && y <= w.end); if (cur) return { w: cur, ph: near(cur) ? '현장' : '전조' };
   const soon = L.filter(w => w.y > y && w.y - y <= 2).sort((a, b) => a.y - b.y)[0]; if (soon) return { w: soon, ph: '전조' };
   const past = L.filter(w => w.end < y && y - w.end <= 4).sort((a, b) => b.end - a.end)[0]; if (past) return { w: past, ph: '여파' };
@@ -127,7 +127,7 @@ LIFE.EVX = {
     const x = tplTax(t), fightT = x.fight; let w = fightT ? 1 : 1 + 0.3 * Math.min(4, x.strong);
     if (x.rank <= 1 && busyN(P) >= 5) w *= 0.4;
     if (x.war) { const wf = warFor(P); if (wf) w *= fightT ? 1.15 : wf.ph === '현장' ? 2.5 : 1.8; }
-    if (looksTpl(t)) { const pm = (P.apt && P.apt.풍모) || 50; w *= Math.max(0.5, Math.min(2, 1 + (pm - 55) / 45)); }
+    if (looksTpl(t)) { const pm = P.apt?.풍모 ?? 50; w *= Math.max(0.5, Math.min(2, 1 + (pm - 55) / 45)); }
     return w;
   },
   // 곁가지 칸(해마다 몇 번 꺼낼지 정하는 칸)은 무게에 따라 붐비는 해의 문턱이 다르다
@@ -137,11 +137,11 @@ LIFE.EVX = {
   // ver 2 사건 틀의 조건(need): ph 전쟁과의 단계(전조·현장·여파), region 사는 지방, pm/pmMax 풍모, seat 소속 안의 자리(low·mid·high)
   tplOk(P, t) {
     const n = t.need; if (!n) return true;
-    if (n.ph || n.war || n.wst) { const wf = warFor(P); if (!wf) return false; if (n.ph && ![].concat(n.ph).includes(wf.ph)) return false; if (n.war && ![].concat(n.war).includes(wf.w.id)) return false;
+    if (n.ph || n.war || n.wst) { const wf = warFor(P, n.war); if (!wf) return false; if (n.ph && ![].concat(n.ph).includes(wf.ph)) return false; if (n.war && ![].concat(n.war).includes(wf.w.id)) return false;
       if (n.wst) { const st = P.year < wf.w.y ? 'soon' : P.year <= wf.w.end ? 'on' : 'after'; if (![].concat(n.wst).includes(st)) return false; } }
     if (n.yr && (P.year < n.yr[0] || P.year > n.yr[1])) return false;
     if (n.region) { const pl = G.PLACES2[P.place]; if (!pl || ![].concat(n.region).includes(pl.r)) return false; }
-    const pm = (P.apt && P.apt.풍모) || 50;
+    const pm = P.apt?.풍모 ?? 50;
     if (n.pm != null && pm < n.pm) return false;
     if (n.pmMax != null && pm > n.pmMax) return false;
     if (n.seat) { const r = P.member && !P.flags.ronin ? (P.member.rank || 0) : -1, s = r < 0 ? null : r >= 4 ? 'high' : r >= 2 ? 'mid' : 'low'; if (!s || ![].concat(n.seat).includes(s)) return false; }

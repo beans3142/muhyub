@@ -3025,7 +3025,7 @@ function tplOk(P, t) {
   if (n.fcat && !(P.member && [].concat(n.fcat).includes(facDef(P.member.fid).cat))) return false;
   if (n.lad && ladOf(P) !== n.lad) return false;
   if (n.nomember && P.member) return false;
-  if (n.side && !n.side.includes(sideOf(P))) return false;
+  if (n.side && !n.side.includes(sideOf(P)) && !(n.side.includes('새외') && G.V2 && G.V2.mySide && G.V2.mySide(P) === '새외')) return false;
   if (n.heir && !(LIFE.T && LIFE.T.isHeir(P))) return false;
   if (n.force && !P.force) return false;
   if (n.noarts && P.arts.length) return false;
@@ -9371,7 +9371,7 @@ LIFE.init = function () {
     for (const l of pairs) for (const id of l) { const t = byId.get(id); if (!t) continue; const no = l.filter(x => x !== id).map(x => '!did:' + x).join('&'); t.need = Object.assign({}, t.need, { cond: t.need.cond ? t.need.cond + '&' + no : no }); } }
   // 사실 조각 덧붙이기(data/factpatch.js): 자주 뜨는 사건에 보는 힘에 따른 단서와 그 단서로 열리는 선택지
   for (const t of LIFE.TPL) { if (t.need && t.need.mon) continue; const m = SEASON_MON[t.id] || (t.mo && t.mo.length ? [t.mo[0], t.mo[t.mo.length - 1]] : null) || seasonOfText(t.s); if (m) t.need = Object.assign({}, t.need, { mon: m }); }
-  for (const [id, o] of Object.entries(G.FACTPATCH || {})) { const tp = LIFE.TPL.find(x => x.id === id); if (!tp || tp._fp) continue; tp._fp = true; tp.facts = (tp.facts || []).concat(o.facts || []); tp.ch = tp.ch.concat((o.add || []).map(c => Object.assign({}, c))); }
+  for (const [id, o] of Object.entries(G.FACTPATCH || {})) { const tp = LIFE.TPL.find(x => x.id === id); if (!tp || tp._fp) continue; tp._fp = true; if (o.hookContext) tp.hookContext = o.hookContext; tp.facts = (tp.facts || []).concat(o.facts || []); tp.ch = tp.ch.concat((o.add || []).map(c => Object.assign({}, c))); }
   // 사문 일과 사건의 비어 있던 결과 이야기(data/sectoutcomes.js): 원래 선택지 번호마다
   for (const [id, o] of Object.entries(G.SECT_R || {})) { const tp = LIFE.TPL.find(x => x.id === id); if (!tp) continue; for (const [i, r] of Object.entries(o)) { const c = tp.ch[+i]; if (c && !(c.r && (c.r.ok || Array.isArray(c.r)))) c.r = Object.assign({}, r); } }
   // 결과 이야기 덧입히기(data/outcomes.js): 선택마다 r(변주), base(효과 바꿈), 사건마다 add(선택 추가)

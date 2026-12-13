@@ -260,10 +260,14 @@ const P4A = {
     add: [SEEN(C('비단실부터 거두고, 서찰은 봉한 채 산 아래 주막에 맡겨 돌려보낸다', '지략', 60, ['fame+400', 'rel:맞수', 'hook:영입의 첫 수:2:5'], ['infamy+200', 'hook:뒤탈:1:3'], { ok: '돌계단의 비단실부터 거두어 태웠다. 서찰은 봉한 그대로 산 아래 주막 주인에게 맡겼다. "검은 옷 입은 손님이 다시 오면 돌려주시오." 보름 뒤 주막 주인이 전했다. 그 손님이 서찰을 받고 웃더라고. "답이 없는 것보다 더 좋은 답이오." 정파 쪽에서는 아무 말도 돌지 않았다.', bad: '비단실을 거두기 전에 마을 아이 하나가 그걸 주워 갔다. 아이 손의 검은 비단실 얘기가 장터를 돌았다. 정파의 늙은이들이 서찰 내용을 묻는 사람을 보냈다.' }), 'letter_thread')] },
 };
 
+const contexts = {"sp_patron_offer": {"group": "그날 칼을 뽑을 자리"}, "sd_p_demon_letter": {"fid": "demon", "group": "천마신교의 권유"}};
+for (const [id, ctx] of Object.entries(contexts)) P4A[id].hookContext = ctx;
+
 const FP = G.FACTPATCH = G.FACTPATCH || {};
 for (const [id, o] of Object.entries(P4A)) {
   const e = FP[id] || (FP[id] = {});
   e.facts = (e.facts || []).concat(o.facts || []);
   e.add = (e.add || []).concat(o.add || []);
+  if (o.hookContext) e.hookContext = o.hookContext;
 }
 })(typeof window !== 'undefined' ? window : globalThis);

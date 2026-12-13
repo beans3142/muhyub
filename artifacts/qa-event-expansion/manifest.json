@@ -1,0 +1,43 @@
+{
+  "baseline_commit": "3893a02",
+  "merged_origin_commit": "44c36495315e5cf88c5fcdf5282c1b4c130498c5",
+  "local_time": "2026-12-14 Asia/Seoul",
+  "files": {
+    "engine/life.js": "7f237ce17d7134498bf90e8e1c9d84f2aa6bdedf82c5bd8cd7a6c41f97775b48",
+    "engine/depth.js": "26f0738c6ca62fddf8a9708b0d90e5bd0627b3e3b2f0f9a0077983bfe5e22dcb",
+    "engine/foresee.js": "cd2036b1ba6521d3b38b930a5686ad0d37377e6789e3fad61daf9b737aa0bbce",
+    "v2/engine/evtax.js": "b85d317a8e48408a396df87a02a7ccb7810e5dc3dab28afee2a52ff908cad79a",
+    "data/factpatch.js": "5627c4b4b9ad9c544300ef9e2ba5dded5d6d06a99df355f83b825aec42fd47e6",
+    "data/factpatch4a.js": "160dfc117ac9874c5017bf6f4c0e8a589bf95794def22a2e04d56b9c960ceabe",
+    "data/factpatch4b.js": "f7561a665288ef074d940fbe5af02116ca74131b9e33fda2bdc48b667ab30004",
+    "data/factpatch4c.js": "3caa9ab658725ae17cf8810917f459582f04258b2568e2c968546c6d3ba71424",
+    "data/factpatch4d.js": "15ecd59edcc1e9472d6e0081f90b80c74e6b0009fe0b6b9c08b4e21badc03f5d",
+    "data/v2book_a.js": "1d6e18db3226c52765bef220a9fddbcf5abe445da8a44dd82c7ea894289c0e1b",
+    "data/v2book_b.js": "761fa043817bea6adc62fe0278e3fd0e7984e2bc1a43a93a92fd861cfd57737c",
+    "index.html": "c5563a5aab03211db0b2a53466f5e3faf812e4eff0329d8a0fe655f4bb6fe805",
+    "v2/index.html": "65630b85d8436f0e60914dc4d0607e10e5554dbbdd38515aac0bcbdb9429d641",
+    "tools/check_event_expansion.cjs": "52fa93dd0ccded5a236ed634251a29a6bffbe935f73a4bddffdbcb363999d28e"
+  },
+  "simulation": {
+    "seed": "9100 + i * 7919",
+    "starts": "V2.START_IDS[i % 12]",
+    "normal_lives": 120,
+    "long_lives": 120,
+    "long_override": "LIFE.AF.save forces survival before age 60"
+  },
+  "browser": {
+    "kind": "fixed-state renderer, not a whole played life",
+    "baseline": "Only engine/life.js from 3893a02; other scripts are current",
+    "event": "rm_inn_brawl",
+    "seed": 11,
+    "age": 40,
+    "year": 1511,
+    "month": 3,
+    "place": "luoyang",
+    "realm": 6,
+    "insight": 100,
+    "rng": 0.9,
+    "desktop": "default browser viewport",
+    "mobile": "390 x 844"
+  }
+}

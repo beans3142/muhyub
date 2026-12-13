@@ -1,0 +1,23 @@
+ver 2 게이트: 120생 (60.8초)
+통과 G0 0건
+통과 G1a 0건
+통과 G1b 0건
+통과 G1c 0건
+통과 G1e 0건
+통과 G2a 0건
+통과 G2b 0건
+통과 G2c 0건
+통과 G2d 0건
+통과 G3a 0건
+통과 G3b 0건
+통과 G3c 0건
+통과 G3d 0건
+통과 G3e 0건
+통과 G1d 100.0% (기준 95% 이상, 120건)
+통과 G4a 100.0% (기준 80% 이상, 36건)
+    G4b [737648] river river 나이76 명 0(초빙 0) 들은 것 wuchang_clash:rumor,caravan_massacre:rumor,wuchang_pact:rumor,turn_east:rumor,war1:rumor,tongguan_fall:rumor,sword_god:rumor,truce_broken:rumor,counter_1526:rumor,sado_war:rumor,yangtze_front:rumor,tongguan_lost:rumor,dancheon:rumor,sado_truce:rumor,tianshan_raid:rumor,pursuit:rumor,court_intervenes:rumor,luoyang_truce:rumor,league_15:rumor,sado_split:rumor,tourney_1538:rumor,sado_3:rumor,warring_peak:rumor
+통과 G4b 98.0% (기준 50% 이상, 49건)
+통과 G5a 99.3% (기준 97% 이상, 10778건)
+통과 G5b 97.5% (기준 90% 이상, 120건)
+참고: 여덟 살 전에 끝난 생 1, 서른 전 75/120
+참고: 죽은 나이 중앙 26, 까닭 combat 66, sick 19, war 19, age 12, qi 3

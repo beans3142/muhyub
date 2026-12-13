@@ -128,7 +128,14 @@ D.flipTrait = flipTrait;
 D.fx = function (P, e, npc, t) {
   let m;
   if ((m = e.match(/^flip:(.+)$/))) return flipTrait(P, m[1]);
-  if ((m = e.match(/^hook:([^:]+):(\d+):(\d+)$/))) { if (npc && !npc.family) { I().addHook(P, { k: m[1], n: npc, due: P.year + +m[2] + Math.floor(P.R() * (+m[3] - +m[2] + 1)), why: t ? `「${t.n}」 때의 일` : '그때의 일' }); st(P).seeds++; } return true; }
+  if ((m = e.match(/^hook:([^:]+):(\d+):(\d+)$/))) {
+    if (npc && !npc.family) {
+      const h = { k: m[1], n: npc, due: P.year + +m[2] + Math.floor(P.R() * (+m[3] - +m[2] + 1)), why: t ? `「${t.n}」 때의 일` : '그때의 일' };
+      if (t && t.hookContext && LIFE.V && LIFE.V.explicitHook) LIFE.V.explicitHook(P, h, t, npc);
+      I().addHook(P, h); st(P).seeds++;
+    }
+    return true;
+  }
   if ((m = e.match(/^blade:(.+)$/))) { bladeFx(P, m[1]); return true; }
   if (e === 'jail:0') { if (P.jail) { P.jail = 0; I().say(P, '옥을 나왔다. 햇빛이 눈을 찔렀다.', 'big'); } return true; }
   if ((m = e.match(/^jail:(\d+)$/))) { P.jail = +m[1]; st(P).jailed = 1; I().say(P, `옥에 갇혔다. ${m[1]}년을 살아야 한다.`, 'ng'); P.events.push(`${P.age}세에 옥에 갇혔다`); return true; }

@@ -1,0 +1,26 @@
+ver 2 게이트: 120생 (171.3초)
+통과 G0 0건
+통과 G1a 0건
+통과 G1b 0건
+통과 G1c 0건
+통과 G1e 0건
+통과 G2a 0건
+통과 G2b 0건
+통과 G2c 0건
+통과 G2d 0건
+통과 G3a 0건
+통과 G3b 0건
+통과 G3c 0건
+통과 G3d 0건
+통과 G3e 0건
+통과 G1d 100.0% (기준 95% 이상, 120건)
+통과 G4a 100.0% (기준 80% 이상, 120건)
+    G4b [294184] jeong sima 나이61 명 0(초빙 0) 들은 것 yongbong_rule:rumor,makyusan_rumor:rumor,namgung_coup:rumor,wuchang_clash:rumor,caravan_massacre:rumor,wuchang_pact:rumor,war1:rumor,tongguan_fall:rumor,sword_god:rumor,truce_broken:present,counter_1526:rumor,sado_war:invite,saeoe_called:rumor,yangtze_front:rumor,tongguan_lost:rumor,all_out_debate:present,dancheon:rumor,interim_leader:present,sado_truce:rumor,tianshan_raid:rumor,pursuit:rumor,court_intervenes:rumor,luoyang_truce:present,postwar_trial:present,league_15:present,sado_split:rumor,shadow_cult:rumor,tourney_1538:present,sado_3:rumor,cult_guerrilla:rumor
+    G4b [682215] sa heishui 나이73 명 0(초빙 0) 들은 것 wuchang_clash:rumor,potala_war:rumor,caravan_massacre:rumor,wuchang_pact:rumor,bingung_war:rumor,turn_east:rumor,war1:rumor,kunlun_fall:rumor,tongguan_fall:rumor,sword_god:rumor,truce_broken:rumor,counter_1526:rumor,sado_war:rumor,yangtze_front:rumor,tongguan_lost:rumor,all_out_debate:rumor,dancheon:rumor,sado_truce:rumor,tianshan_raid:rumor,pursuit:rumor,court_intervenes:rumor,luoyang_truce:rumor,league_15:rumor,sado_split:rumor,tourney_1538:rumor,sado_3:rumor,sacrifice:rumor
+    G4b [705972] shaolin quanzhen 나이66 명 0(초빙 0) 들은 것 yongbong_rule:rumor,makyusan_rumor:rumor,namgung_coup:rumor,wuchang_clash:rumor,temur_death:rumor,potala_war:rumor,caravan_massacre:rumor,bingung_war:rumor,war1:rumor,kongtong_siege:rumor,kunlun_fall:rumor,tongguan_fall:rumor,sword_god:rumor,muster_scandal:rumor,truce_broken:rumor,counter_1526:rumor,sado_war:rumor,yangtze_front:rumor,tongguan_lost:rumor,all_out_debate:rumor,dancheon:rumor,interim_leader:rumor,sado_truce:rumor,tianshan_raid:rumor,pursuit:rumor,court_intervenes:rumor,luoyang_truce:rumor,postwar_trial:rumor,league_15:rumor,sado_split:rumor,tourney_1538:rumor,cult_guerrilla:rumor
+    G4b [737648] river river 나이76 명 0(초빙 0) 들은 것 wuchang_clash:rumor,caravan_massacre:rumor,wuchang_pact:rumor,turn_east:rumor,war1:rumor,tongguan_fall:rumor,sword_god:rumor,truce_broken:rumor,counter_1526:rumor,sado_war:rumor,yangtze_front:rumor,tongguan_lost:rumor,dancheon:rumor,sado_truce:rumor,tianshan_raid:rumor,pursuit:rumor,court_intervenes:rumor,luoyang_truce:rumor,league_15:rumor,sado_split:rumor,tourney_1538:rumor,sado_3:rumor,warring_peak:rumor
+통과 G4b 94.3% (기준 50% 이상, 70건)
+통과 G5a 99.3% (기준 97% 이상, 30192건)
+통과 G5b 92.5% (기준 90% 이상, 120건)
+참고: 여덟 살 전에 끝난 생 0, 서른 전 0/120
+참고: 죽은 나이 중앙 77, 까닭 age 89, sick 17, combat 11, era 2, poison 1

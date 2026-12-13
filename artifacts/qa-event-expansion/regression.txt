@@ -1,0 +1,13 @@
+{
+  "events": 93,
+  "layeredPatches": [
+    42,
+    42,
+    41,
+    41
+  ],
+  "guardedChoices": 138,
+  "legacyDeepClues": 119,
+  "conditions": "pass"
+}
+followup variants exercised: 173
