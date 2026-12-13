@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `22f3153ff54d22a6742afe068b6176cebbc05b481ce253761ca53a61054147be`
+런타임 지문: `c6ab7ba166cd7b6683f32cb309fbafe62d45a1b80955df02fd42859fdf56dccb`
 
 ## 도메인별 핵심 경로
 
@@ -740,7 +740,7 @@ base: `(없음)`
 | [engine/war.js](../../../engine/war.js) | 537 | index.html #165, v2/index.html #167 |
 | [engine/warlife.js](../../../engine/warlife.js) | 375 | index.html #166, v2/index.html #168 |
 | [engine/world.js](../../../engine/world.js) | 564 | index.html #118, v2/index.html #120 |
-| [ui/core.js](../../../ui/core.js) | 1457 | index.html #208, v2/index.html #223 |
+| [ui/core.js](../../../ui/core.js) | 1472 | index.html #208, v2/index.html #223 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 84 | index.html #211, v2/index.html #228 |
 | [ui/relationships.js](../../../ui/relationships.js) | 57 | index.html #209, v2/index.html #226 |
 | [ui/statuses.js](../../../ui/statuses.js) | 184 | index.html #210, v2/index.html #227 |
@@ -1070,7 +1070,7 @@ base: `(없음)`
 | [tools/gen_npc3.py](../../../tools/gen_npc3.py) | 489 | 직접 src 목록 없음 |
 | [tools/gen_origins.js](../../../tools/gen_origins.js) | 123 | 직접 src 목록 없음 |
 | [tools/gen_places.js](../../../tools/gen_places.js) | 355 | 직접 src 목록 없음 |
-| [tools/gen_portrait_meta.js](../../../tools/gen_portrait_meta.js) | 85 | 직접 src 목록 없음 |
+| [tools/gen_portrait_meta.js](../../../tools/gen_portrait_meta.js) | 138 | 직접 src 목록 없음 |
 | [tools/gen_traits.js](../../../tools/gen_traits.js) | 233 | 직접 src 목록 없음 |
 | [tools/gen_v2_cast_prompts.py](../../../tools/gen_v2_cast_prompts.py) | 363 | 직접 src 목록 없음 |
 | [tools/gen_variant_prompts.py](../../../tools/gen_variant_prompts.py) | 70 | 직접 src 목록 없음 |
@@ -1085,6 +1085,7 @@ base: `(없음)`
 | [tools/link_foresight.py](../../../tools/link_foresight.py) | 9 | 직접 src 목록 없음 |
 | [tools/list_missing_outcomes.js](../../../tools/list_missing_outcomes.js) | 29 | 직접 src 목록 없음 |
 | [tools/measure_depth.js](../../../tools/measure_depth.js) | 17 | 직접 src 목록 없음 |
+| [tools/measure_figures.py](../../../tools/measure_figures.py) | 39 | 직접 src 목록 없음 |
 | [tools/measure_foundation.cjs](../../../tools/measure_foundation.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/measure_traits.js](../../../tools/measure_traits.js) | 43 | 직접 src 목록 없음 |
 | [tools/med_anchors.py](../../../tools/med_anchors.py) | 43 | 직접 src 목록 없음 |

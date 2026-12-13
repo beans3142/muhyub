@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "22f3153ff54d22a6742afe068b6176cebbc05b481ce253761ca53a61054147be",
+  "runtimeFingerprint": "c6ab7ba166cd7b6683f32cb309fbafe62d45a1b80955df02fd42859fdf56dccb",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
-    "asset": 2082,
+    "asset": 2083,
     "code": 102,
     "configuration": 4,
     "data": 154,
-    "document": 103,
+    "document": 104,
     "entrypoint": 15,
     "evidence": 569,
     "skill": 2,
-    "tool": 193
+    "tool": 194
   },
   "domains": [
     {
@@ -730,7 +730,7 @@
           "target": "art/fac_art.js"
         },
         {
-          "src": "art/portrait_meta.js?v=20261213leads4",
+          "src": "art/portrait_meta.js?v=ce49d68",
           "target": "art/portrait_meta.js"
         },
         {
@@ -1098,7 +1098,7 @@
           "target": "engine/statuses.js"
         },
         {
-          "src": "ui/core.js?v=20261213evtax1",
+          "src": "ui/core.js?v=ce49d68",
           "target": "ui/core.js"
         },
         {
@@ -1591,7 +1591,7 @@
           "target": "art/fac_art.js"
         },
         {
-          "src": "art/portrait_meta.js?v=20261213leads4",
+          "src": "art/portrait_meta.js?v=ce49d68",
           "target": "art/portrait_meta.js"
         },
         {
@@ -2011,7 +2011,7 @@
           "target": "engine/statuses.js"
         },
         {
-          "src": "ui/core.js?v=20261213evtax1",
+          "src": "ui/core.js?v=ce49d68",
           "target": "ui/core.js"
         },
         {
@@ -8472,6 +8472,14 @@
       ]
     },
     {
+      "path": "art/figure_bbox.json",
+      "category": "asset",
+      "bytes": 27383,
+      "domains": [],
+      "sha256": "3bf8394e6c50946ac05884abe78f46a7d0aab7ec4c8d13c23b5ef352cde641da",
+      "lines": 872
+    },
+    {
       "path": "art/gen_2026-11-30.md",
       "category": "document",
       "bytes": 3108,
@@ -8702,12 +8710,12 @@
     {
       "path": "art/portrait_meta.js",
       "category": "asset",
-      "bytes": 104157,
+      "bytes": 155402,
       "domains": [
         "presentation"
       ],
-      "sha256": "107f155ba1beba5d395f37d27bc15d8741271ab5e69faac2015ca5da24c4ca2f",
-      "lines": 7375,
+      "sha256": "55f9696a726c3af810c606bca5e44989ce89673748c5564e870a78206b6f187a",
+      "lines": 10537,
       "summary": "tools/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.",
       "registrations": [],
       "loadedBy": [
@@ -22788,11 +22796,11 @@
     {
       "path": "docs/v2-forces.md",
       "category": "document",
-      "bytes": 19546,
+      "bytes": 19647,
       "domains": [
         "world"
       ],
-      "sha256": "fcb3c9c473dddd44625582022b697807c48018fb36004bcaafd882f399ce6648",
+      "sha256": "b8f4301d9ec5f797bd11a8ad12c40824a3a854220378aa600df73e4a270fb5f6",
       "lines": 248,
       "title": "ver 2 세력의 짜임과 땅 (1490년 기준)",
       "summary": "세계 문서([v2-world-150.md](v2-world-150.md)) 4절의 세력을 조직과 땅 단위로 펼친다. 정파 문파의 짜임과 화경은 [v2-jeongpa-1490.md](v2-jeongpa-1490.md)에, 정파 밖 화경은 [v2-masters-1490.md](v2-masters-1490.md)에 있다. 이 문서는 그 사람들이 어디에 있고, 무",
@@ -22892,9 +22900,9 @@
     {
       "path": "docs/v2-jeongpa-1490.md",
       "category": "document",
-      "bytes": 19043,
+      "bytes": 19328,
       "domains": [],
-      "sha256": "04b5d628a3ba93fd09f56e22ce7004434e8526261cd746dd1abe82243fbe5d71",
+      "sha256": "09dec15df50774f01faeee6787c5ce3713a50c89779814d5798bd82440ff56db",
       "lines": 330,
       "title": "ver 2 정파 문파 체계와 1490년 인물",
       "summary": "[v2-world-150.md](v2-world-150.md)의 정파 부분을 문파 단위로 펼친 문서다. 기준 해는 삼신의 시대가 시작하는 1490년이다. 경지 규칙은 세계 문서를 따른다. 현경은 삼신뿐이고, 장문인과 가주는 화경까지다.",
@@ -23044,9 +23052,9 @@
     {
       "path": "docs/v2-phase1.md",
       "category": "document",
-      "bytes": 25389,
+      "bytes": 25404,
       "domains": [],
-      "sha256": "cf0aa2fc088282e4023978725bd0aa0a5f37ac8f2a423f4ae0c549edc14fea11",
+      "sha256": "ec8ab4a32dc6553e1d749d097fafd9d657c14261e8dc5dc35a02dfaffb180512",
       "lines": 142,
       "title": "ver 2 phase 1 결정 사항 (2026-12-10)",
       "summary": "ver 2 구현 전에 사용자가 정한 것을 모은다. 세계와 인물은 [v2-world-150.md](v2-world-150.md), [v2-lives.md](v2-lives.md), [v2-masters-1490.md](v2-masters-1490.md)에 있다. 이 문서는 그 세계를 게임으로 어떻게 돌리는지를 정한다.",
@@ -23063,6 +23071,45 @@
         "8. 주인공과 용봉지회",
         "9. 구현 방식",
         "10. 구현 기록 (phase 1)"
+      ]
+    },
+    {
+      "path": "docs/v2-scale.md",
+      "category": "document",
+      "bytes": 26662,
+      "domains": [],
+      "sha256": "d5020fc3dc5c69de3f4f0990ebfc8de75c6b6a714adaeb7451959dd761ec0bb7",
+      "lines": 274,
+      "title": "ver 2 세계의 잣대: 땅의 크기, 경지의 강함, 문파와 자리",
+      "summary": "세력 문서들이 따로 쓰던 잣대를 한곳에 모은 문서다. 고을 하나가 얼마나 크고 그 고을에서 누가 가장 센지를 적는다. 경지 하나가 칼을 들고 무엇을 할 수 있는지, 문파 하나에 몇 사람이 어떤 경지로 있는지도 적는다. 제자가 무엇을 거쳐 오르는지도 여기 있다.",
+      "role": "design-reference",
+      "headings": [
+        "ver 2 세계의 잣대: 땅의 크기, 경지의 강함, 문파와 자리",
+        "1. 땅의 크기",
+        "명나라의 행정 단위",
+        "땅 하나에 누가 사는가",
+        "2. 경지의 강함",
+        "경지 한 칸은 큰 도약이다",
+        "경지마다 할 수 있는 일",
+        "강함을 말로 보여 줄 때",
+        "3. 누가 어디까지 오르는가",
+        "4. 세력의 크기",
+        "정파",
+        "사파와 그 밖",
+        "5. 정파 대문파 한 곳의 짜임과 경지",
+        "6. 제자의 길",
+        "신분과 배분은 따로 간다",
+        "신분의 사다리",
+        "위로 오르는 것",
+        "7. 자리와 경지",
+        "오대세가",
+        "중형·소형 문파",
+        "무림맹",
+        "천마신교",
+        "사도련과 사파",
+        "관과 표국",
+        "8. 시대마다 바뀌는 것",
+        "9. 남은 것"
       ]
     },
     {
@@ -23086,11 +23133,11 @@
     {
       "path": "docs/v2-world-150.md",
       "category": "document",
-      "bytes": 77811,
+      "bytes": 78035,
       "domains": [
         "world"
       ],
-      "sha256": "d1e753f360be2b669b041172f0bbbe14d88f758a3a112fab71a05eca3b4f4cab",
+      "sha256": "a36649118df0d876b1e2dc34731ff733752113650883efa5d82cb667e6b20527",
       "lines": 524,
       "title": "ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지",
       "summary": "이 문서는 ver 2의 세계 하나를 정한다. 세계는 1490년부터 1639년까지 150년이다. 모든 생은 이 150년 안 어딘가에서 태어난다. 세계 쪽 인물과 큰 사건은 매 생 같고, 언제 어디서 태어나느냐에 따라 누구를 몇 살에 어떤 자리에서 만나는지가 달라진다. 주인공은 특정 세력에 묶이지 않는다.",
@@ -25072,12 +25119,12 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 280892,
+      "bytes": 274648,
       "domains": [
         "presentation"
       ],
-      "sha256": "c5563a5aab03211db0b2a53466f5e3faf812e4eff0329d8a0fe655f4bb6fe805",
-      "lines": 1935
+      "sha256": "d4985e0b4cf911aa6960742235751e023651572d085d8d17e0e3bc24e47d33e9",
+      "lines": 1934
     },
     {
       "path": "lore.md",
@@ -27064,12 +27111,12 @@
     {
       "path": "tools/gen_portrait_meta.js",
       "category": "tool",
-      "bytes": 9799,
+      "bytes": 22831,
       "domains": [
         "presentation"
       ],
-      "sha256": "7b717ac441a6a9c4223c882986dfa525dc39f463c3fa81ebbe9751a4bcdb4b85",
-      "lines": 85,
+      "sha256": "21ef071f4e58334f80ab832c230ce4b4a0a74401c7981ed9213d4d5e35688fe7",
+      "lines": 138,
       "summary": "기존 생성 프롬프트의 명시 나이·성별만 옮긴다. 새 이미지를 만들지 않는다. 그림의 부류(cls)·형편(wb)·우두머리(lead)·원로(elder)·표정(mood). ui/core.js가 사람의 역할·소속·성정과 맞춰 고른다",
       "registrations": []
     },
@@ -27211,6 +27258,16 @@
       "sha256": "5ce447297e11c3eeb34ef997546fcf455a8c620bd37291da9bb14b0270cbd38d",
       "lines": 17,
       "summary": "같은 시작 조건으로 성장 속도·영약·반복을 비교한다. BASELINE=1이면 현재 HEAD의 엔진을 읽는다.",
+      "registrations": []
+    },
+    {
+      "path": "tools/measure_figures.py",
+      "category": "tool",
+      "bytes": 1842,
+      "domains": [],
+      "sha256": "8bba3e6c7c1494e5011fa27364c5dc2bc57282a917266d05fd9e672a41aaa68d",
+      "lines": 39,
+      "summary": "Measures every full-body picture in art/chars by its alpha channel and writes art/figure_bbox.json. Each entry is [canvas height, bbox top, head top, bbox bottom] in pixels. Head t",
       "registrations": []
     },
     {
@@ -27762,12 +27819,12 @@
     {
       "path": "ui/core.js",
       "category": "code",
-      "bytes": 153200,
+      "bytes": 154593,
       "domains": [
         "presentation"
       ],
-      "sha256": "d94999bd938ba9f8869e13bb0388e957ec7b38e777db9ab82221ad704ddc04de",
-      "lines": 1457,
+      "sha256": "2dc8939f4bff3c55a666fb912c7259ac09b5dcc57f2841805e6ab47b5ed540f3",
+      "lines": 1472,
       "summary": "화면 버전들이 함께 쓰는 부분(9-56): 기록·해금·그림 고르기·진행. 화면 그리기는 버전마다 따로 한다",
       "registrations": [],
       "loadedBy": [
@@ -28857,12 +28914,12 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 282712,
+      "bytes": 276468,
       "domains": [
         "presentation"
       ],
-      "sha256": "65630b85d8436f0e60914dc4d0607e10e5554dbbdd38515aac0bcbdb9429d641",
-      "lines": 1936
+      "sha256": "c989432daf5487cead40c1ab3ba7b290d63145abe6d38643ad788b50881a5375",
+      "lines": 1935
     },
     {
       "path": "v2/ui-pre.js",
