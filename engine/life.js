@@ -493,7 +493,7 @@ function chamoYear(P, cnt) {
     if (a.cu && sungN(a) < a.cu - 1) continue; // 깨친 것을 몸에 들이기 전에는 다음 구결이 들어오지 않는다
     if (P.R() >= chamoP(P, a, cnt)) continue;
     const was = a.cu || 0; a.cu = was + 1;
-    const forms = LIFE.FM ? LIFE.FM.forms(a.def).filter(f => f.at > was + 1e-9 && f.at <= a.cu + 1e-9) : [];
+    const forms = LIFE.FM ? LIFE.FM.forms(a.def).filter(f => f && f.n && f.at > was + 1e-9 && f.at <= a.cu + 1e-9) : [];
     if (a.cu >= mx) { delete a.cmo; delete a.cu; say(P, `「${a.def.n}」의 마지막 구결까지 깨쳤다. 이제 막힘없이 끝까지 오를 수 있다.`, 'big'); P.events.push(`${P.age}세에 「${a.def.n}」의 구결을 홀로 끝까지 깨쳤다`); continue; }
     say(P, `${was ? '' : '붙들고 있던 '}「${a.def.n}」의 ${a.cu}${unit} 구결을 깨쳤다.${was ? '' : ' 비로소 입문의 문이 열렸다.'}${forms.length ? ` 「${forms.map(f => f.n).join('」·「')}」의 이치가 손에 잡힌다.` : ''}`, 'art', P.month);
   }
@@ -829,7 +829,17 @@ function surnameOf(name) {
   const pool = [...G.SURNAME_COMMON, ...G.SURNAME_RARE, ...Object.values(G.SURNAME_REGION).flat(), ...G.FACTIONS.map(f => f.sur).filter(Boolean)];
   return pool.sort((a, b) => b.length - a.length).find(s => String(name).startsWith(s)) || String(name).slice(0, 1);
 }
+// ver 2의 고정 인물(주연·조연·또래) 이름은 그 사람 것이다. 주인공·무작위 인물이 같은 이름으로 태어나지 않는다(2026-12-14 사용자: 주인공 「당설」이 주연 당설과 겹쳤다)
+function reservedName(nm) {
+  if (!LIFE._resv) { const s = new Set(); for (const p of G.V2_PEOPLE || []) if (p.name) s.add(p.name); for (const p of G.V2_PEERS || []) if (p.name) s.add(p.name); if ((G.V2_PEOPLE || []).length) LIFE._resv = s; else return false; }
+  return LIFE._resv.has(nm);
+}
+LIFE.reservedName = reservedName;
 function npcName(P, sex, surname) {
+  for (let k = 0; k < 8; k++) { const nm = npcName0(P, sex, surname); if (!reservedName(nm)) return nm; }
+  return npcName0(P, sex, surname);
+}
+function npcName0(P, sex, surname) {
   const NS = G.NAME_STYLE, sur = surname || plainSur(P);
   const st = NS.martial[sex === 'f' ? 'f' : 'm'];
   // 관계 낱말과 겹치는 이름은 피한다('왕원수'가 원수로, '고사부'가 사부로 읽히지 않게)
@@ -978,6 +988,12 @@ const FOREIGN_NAME = {
   열사궁: { m: ['바투르', '토그룰', '알프테긴', '쿠틀룩', '일테긴', '카라칸', '에센', '부카', '사트쿠', '오르두', '바이두', '쿠트바'], f: ['아이굴', '굴나르', '일디즈', '아이누르', '카랄라', '투만'] },
   포달랍궁: { m: ['텐진', '롭상', '니마', '체링', '장춥', '쿤가', '갈상', '다와', '왕추크', '노르부'], f: ['돌마', '라모', '데키', '양첸', '페마', '쿤상'] },
 };
+const CLAN_OUT = /외성|객경|식객|가솔|하인|하녀|시녀|총관|고용|사위|며느리|부인|아내|어머니|외삼촌|이모|외할|사절|손님|의원|상인|교두|무사|호위|노복|마부|점소이|원수|자객|살수|첩자|간자|포로|하오문/;
+function clanSurOf(role, opts) {
+  const r = role || '', f = opts.fac && opts.fac.lad === 'clan' ? opts.fac : opts.clanF || G.FACTIONS.find(x => x.lad === 'clan' && x.sur && r.includes(x.n));
+  return f && f.sur && !CLAN_OUT.test(r) ? f.sur : null;
+}
+LIFE.clanSurOf = clanSurOf;
 function makeNpc(P, role, d, opts = {}) {
   { const fk = Object.keys(FOREIGN_NAME).find(k => (role || '').includes(k) || (opts.fac && opts.fac.n === k)); if (fk && !opts.name) { const sx = opts.sex || (P.R() < 0.85 ? 'm' : 'f'); opts = Object.assign({}, opts, { sex: sx, name: pk(P, FOREIGN_NAME[fk][sx]) }); } }
   if(!opts.sex&&/하녀|시녀|기녀|누이|아가씨|규수|처녀/.test(role||''))opts={...opts,sex:'f'};
@@ -1019,6 +1035,8 @@ function makeNpc(P, role, d, opts = {}) {
   if (!fixed && realm > P.realm && !opts.band && !/두목|채주|고수|관주|우두머리|후보|마두/.test(role) && P.R() < 0.5) realm = Math.max(band[0], realm - 1);
   // 역할 이름이 성별을 말하면 그대로 따른다(아가씨·사매는 여, 총각·사형은 남). 말하지 않을 때만 굴린다
   const sex = opts.sex || (/기루 (?:주인|행수)|상궁|처녀|여|노파|기녀|부인|어미|딸|아가씨|사매|사저|낭자|소저|규수|비구니|사태|과부|할미|누이|아낙|할머니|아내|며느리|무녀|어멈|마님/.test(role) ? 'f' : /총각|공자|사형|청년|사내|노인|노승|스님|도사|할아범|젊은이|할아버지|영감|홀아비|남편|박수/.test(role) ? 'm' : P.R() < 0.15 ? 'f' : 'm');
+  // 세가의 자제·장로·동료는 그 집 성을 쓴다. 성이 다른 사람은 외성 무사·객경·식객·가솔처럼 이름이 그 처지를 말할 때만(2026-12-14 사용자: 사천당가의 동료 「하우」, 장로 「하휘」)
+  if (!opts.name && !opts.surname) { const cs = clanSurOf(role, opts); if (cs) opts = Object.assign({}, opts, { surname: cs }); }
   const n = { name: opts.name || npcName(P, sex, opts.surname), role, sex, realm, martial: opts.martial ?? realm > 0, stage: Math.floor(P.R() * 3), g: COMMON_GRADE[realm] - (P.R() < 0.3 ? 1 : 0) + (P.R() < 0.1 ? 1 : 0), sung: 6 + Math.floor(P.R() * 6), qiK: 0.8 + P.R() * 0.7, real: 100 + Math.floor(P.R() * 600), t: ROLE_T(role), bond: 0, rels: [], met: P.year, alive: true };
   // 주인공과 같은 이름은 다시 짓는다(아버지와 아들이 같은 이름으로 나오지 않게)
   for (let k = 0; k < 6 && !opts.name && P.name && n.name === P.name; k++) n.name = npcName(P, sex, opts.surname);
@@ -1873,7 +1891,7 @@ function* birth(P) {
   const tagT = (og.tag || []).find(okStyle);
   const style = tagT ? NS[G.STYLE_BY_TAG[tagT]] : og.martial ? NS.martial : (G.STYLE_BY_CAREER[og.career] && NS[G.STYLE_BY_CAREER[og.career]]) || NS.commoner;
   const parts = style[P.sex === 'm' ? 'm' : 'f'];
-  P.name = sur + (parts.length === 3 ? (P.R() < 0.4 ? pk(P, parts[0]) : pk(P, parts[1]) + pk(P, parts[2])) : pk(P, pk(P, parts)));
+  for (let k = 0; k < 10 && (k === 0 || reservedName(P.name)); k++) P.name = sur + (parts.length === 3 ? (P.R() < 0.4 ? pk(P, parts[0]) : pk(P, parts[1]) + pk(P, parts[2])) : pk(P, pk(P, parts)));
   if (o.custom && o.custom.name) P.name = String(o.custom.name).replace(/[<>&"']/g, '').slice(0, 12);
   P.surname = surnameOf(P.name);
   // 자질(숨김)
@@ -2052,7 +2070,8 @@ function storyPerson(P, key) {
   if (key === '형제') return familyOf(P).find(n => n.rels.includes('형제자매'));
   return P.saga && P.saga.cast[key];
 }
-function storyText(P, text) {
+function storyText(P, text) { const t = storyText0(P, text); return P.age < 15 && clanHome(P) ? clanKidWords(t) : t; }
+function storyText0(P, text) {
   // 조사는 실제 이름의 받침에 맞추고(이/가·을/를…), 가족은 "아버지 아무개"처럼 호칭을 붙인다
   return String(text || '').replace(/\{([^}:]+)(?::([^}]+))?\}(이었다|였다|이|가|은|는|을|를|과|와)?(?![가-힣])/g, (_, key, field, p) => { // '{사형}이었다'도 받침에 맞춘다
     let w;
@@ -2070,6 +2089,15 @@ function storyText(P, text) {
     return p === '이었다' || p === '였다' ? ESS(w) : p ? J(w, PAIRS[p]) : w;
   }).replace(/\{([^}:]+)(?::([^}]+))?\}/g, (_, key, field) => { if (key === '나') return P.name; if (key === '고향') return placeName(P.home); if (key === '돌잡이') return pk(P, G.DOLJABI || ['붓']); const n = storyPerson(P, key); return field === '문' ? (n && n.org || '이름 없는 방파') : !n ? key : key === '아버지' || key === '어머니' ? `${key} ${n.name}` : n.name; });
 }
+// 세가(사천당가·남궁세가…)의 직계·방계로 나 집안 마을에서 자라는 아이(2026-12-14 사용자: 주요 세가의 방계인데 어울리는 애들이 시정잡배 같다).
+// 그 마을의 아이들은 거의 한집안 아이들이다. 동네 아이·동네 형은 방계 아이·방계 형으로, 서당은 집안 가숙으로 읽는다
+function clanHome(P) { const m = P.member; if (!m || !['직계', '방계'].includes(m.kind) || P.captivity || (P.flags && (P.flags.leftHome || P.flags.ronin || P.flags.expelled))) return false; const f = facDef(m.fid); return !!f && f.lad === 'clan'; }
+LIFE.clanHome = clanHome;
+const CLAN_KID_W = [[/동네 아이들/g, '집안 아이들'], [/동네 아이/g, '방계 아이'], [/동네 형들/g, '방계 형들'], [/동네 형/g, '방계 형'], [/동네 누나/g, '방계 누나'], [/동네 꼬마/g, '집안 꼬마'], [/동네 동무/g, '집안 동무'], [/서당 앞마당/g, '가숙 앞마당'], [/서당/g, '가숙'], [/동네 /g, '마을 '], [/이웃집 아이/g, '방계 아이']];
+function clanKidWords(x) { let t = String(x); for (const [a, b] of CLAN_KID_W) t = t.replace(a, b); return t; }
+function clanKidDeep(v) { if (typeof v === 'string') return clanKidWords(v); if (Array.isArray(v)) return v.map(clanKidDeep); if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) { const o = {}; for (const k of Object.keys(v)) o[k] = k === 'id' || k === 'c' ? v[k] : clanKidDeep(v[k]); return o; } return v; }
+const CLAN_KID_ROLE = /동네 아이|동네 형|동네 꼬마|옆집 아이|이웃집 아이|동무|또래|골목대장|동갑내기|개울가/;
+const CLAN_KID_SKIP = new Set(['lf_village_master']); /* 떠돌이 무인이 사랑방에서 주먹질을 가르치는 일: 집안 교두에게 배우는 아이에게는 오지 않는다 */
 function birthFx(P, fx = {}) {
   for (const [k, v] of Object.entries(fx.apt || {})) P.apt[k] = clamp((P.apt[k] || 50) + v, 5, 150);
   perkCap(P);
@@ -2435,7 +2463,7 @@ function sagaStart(P) {
   S.rel = (k, rel) => !!(storyPerson(P, k) && storyPerson(P, k).rels.includes(rel));
   for (const [key, c] of Object.entries(def.cast)) {
     const sex = c.opposite ? (P.sex === 'm' ? 'f' : 'm') : c.sex;
-    const n = makeNpc(P, c.role, [0, 0], { band: c.band, sex });
+    const n = makeNpc(P, c.role, [0, 0], Object.assign({ band: c.band, sex }, (c.mirror || c.peer) && clanHome(P) ? { surname: P.surname } : {}));
     const sibK = /사형|사저/.test(key + c.role) ? 1 : /사제|사매/.test(key + c.role) ? -1 : 0; /* 숙명의 사형제는 나와 몇 해 차이다(2026-12-09 사용자: 스무 살인데 사형이 마흔여섯) */
     n.age = c.mirror || c.follow ? 0 : sibK ? Math.max(0, P.age + sibK * (1 + Math.floor(P.R() * 4))) : c.peer ? Math.max(0, P.age + Math.floor(P.R() * 3) - 1) : 25 + Math.floor(P.R() * 20); /* 또래(등불 장수의 딸, 개울가 동무)는 내 나이 언저리(2026-12-04 QA: 열여덟 살 주인공의 소꿉 벗이 예순넷) */ n.saga = true; n.sagaKey = key; n.home = P.home;
     const fs = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.id === c.fac || (c.fac === 'righteous' ? f.t === '정' : c.fac === 'dark' ? f.t === '사' : c.fac === 'demon' ? f.lad === 'demon' : c.fac === 'clan' ? f.lad === 'clan' : false)));
@@ -3040,6 +3068,7 @@ function tplOk(P, t) {
   // 중상 이상이면 스스로 나서는 일(의뢰·협행·유람·비무 무대)은 오지 않는다. 습격·보복·후속은 처지와 상관없이 온다(2026-12-02 QA: 위중한 몸으로 두 해 동안 구출·호위를 네 번 맡아 상처가 네 번 덧났다)
   // 산문에 사는 아이에게 동네 아이들과 노는 일(헤엄 내기·참외 서리·골목 싸움)은 오지 않는다(2026-12-03 QA: 모산파 입문제자가 이듬해 동네 아이들과 헤엄 내기를 했다)
   if (settledIn(P) && P.age < 15 && (t.src === '놀이' || /^lf_child_fall$|^lf_first_fight$/.test(t.id)) && !(n.member || n.fid || n.lad || n.fcat)) return false;
+  if (P.age < 15 && CLAN_KID_SKIP.has(t.id) && clanHome(P)) return false;
   if (((P.hurt || 0) >= 2 || (LIFE.LOVE && LIFE.LOVE.heavy(P))) && HURT_SKIP.has(t.src)) return false;
   if (t.id === 'lk_f_suitors' && LIFE.LOVE && LIFE.LOVE.high(P)) return false; // 명문 직계·이름 높은 몸에게 동네 중매 할미가 비단 가게 맏아들을 들고 오지 않는다(2026-12-09) // 배가 부른 몸도 스스로 나서는 바깥일은 오지 않는다(2026-12-09)
   // 산문·세가에 매인 제자의 '사문의 일' 칸에 바깥 사람의 청부(표행 호위·현상금 사냥·청부 살인)가 오지 않는다. 사문이 내보내는 일은 사문 사건 쪽이 맡는다(2026-12-08 영역 점검)
@@ -3385,6 +3414,8 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplAt = t.at
     {...t.ch[1],t:'교두에게 직계와 방계가 배우는 수의 차이를 묻는다',r:{ok:'교두가 침 하나를 두 번 던졌다. 처음에는 팔이, 다음에는 발과 허리가 함께 움직였다. "구결은 같아도 짚어 주는 사람이 다를 수 있지. 네가 놓친 대목은 묻고 또 물어라."',bad:'교두가 안쪽 마당을 잠깐 보고 목소리를 낮췄다. "오늘은 네 손을 먼저 보자. 남의 진도가 네 손을 대신 익혀 주지는 않는다." 그가 내 발끝을 다시 맞춰 주었다.'}}
   ]};
   if(LIFE.CONT)t=LIFE.CONT.before(P,t);
+  const clanKid = P.age < 15 && clanHome(P) && !(t.need && (t.need.fid || t.need.member || t.need.lad));
+  if (clanKid) { const id = t.id, src = t.src; t = Object.assign({}, clanKidDeep(t), { id, src }); }
   P.used[t.id] = (P.used[t.id] || 0) + 1; P.usedYear[t.id] = P.year; if (t.n) { (P.titleY = P.titleY || {})[t.n] = P.year; (P.titleN = P.titleN || {})[t.n] = (P.titleN[t.n] || 0) + 1; }
   if (t.id === 'lf_parent_death' && P.flags.parentDeathAge == null) P.flags.parentDeathAge = P.age;
   let npc = null, per = null;
@@ -3393,7 +3424,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplAt = t.at
     /* '형제'는 내 형제다. 성이 다른 낯선 사람을 형제라 부르지 않는다. 잃어버린 동생만 새로 나오되 내 성을 쓴다(2026-12-08 QA: 방씨 집안 형제 「소학」) */
     const sibOf = t.who.r === '형제' && t.id !== 's4_lost_sibling' && !known ? findKnown(P, b => b.rels.includes('형제자매') && b.alive !== false && !b.captive && !b.missing) : null;
     const cousin=t.who.r==='직계 사촌',sameCousin=cousin?findKnown(P,b=>b.role==='직계 사촌'&&b.fid===P.member?.fid&&b.alive!==false):null;
-    npc = known || sibOf || sameCousin || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, Object.assign(civilTpl(t) ? { band: [0, 0] } : {}, t.who.r === '형제'||cousin ? { surname: P.surname } : {})));
+    npc = known || sibOf || sameCousin || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, Object.assign(civilTpl(t) ? { band: [0, 0] } : {}, t.who.r === '형제'||cousin||(clanKid && CLAN_KID_ROLE.test(t.who.r || '') && P.R() < 0.85) ? { surname: P.surname } : {})));
     if(cousin&&npc&&!sameCousin){npc.age=P.age+2;npc.born=P.year-npc.age;npc.fid=P.member?.fid;npc.org=facDef(npc.fid)?.n;npc.home=P.home;npc.t='정';}
     // 어린 날 옆집 아이는 커서 만나면 어릴 적 동무다
     if (npc && npc.role === '옆집 아이' && P.age >= 15) npc.role = '어릴 적 동무';
@@ -6637,13 +6668,16 @@ function worldNews(P) {
   for (let i = 0; i < n; i++) {
     const f1 = wpick(P, fs, wOf), f2 = wpick(P, fs.filter(f => f !== f1), wOf) || f1, pl = near.length ? pk(P, near)[0] : P.place;
     P.newsF[f1.id] = P.year; P.newsF[f2.id] = P.year;
-    const nm = npcName(P, P.R() < 0.2 ? 'f' : 'm');
+    let nm = npcName(P, P.R() < 0.2 ? 'f' : 'm');
     const ep = pk(P, ['일검', '철장', '비연', '광풍', '청운', '흑수', '백의', '쾌도', '무영', '독행', '혈수', '천수']) + pk(P, ['객', '검', '수', '도', '신룡', '호', '랑', '서생']);
     const PJ = { 이: '이가', 가: '이가', 과: '과와', 와: '과와', 을: '을를', 를: '을를', 은: '은는', 는: '은는', 로: '으로' };
     const sub = (w, p) => !p ? w : PJ[p] ? J(w, PJ[p]) : w + p;
     const sects = fs.filter(f => f.lad === 'sect'), clans = fs.filter(f => f.lad === 'clan');
     const s1 = pk(P, sects) || f1, s2 = pk(P, sects.filter(f => f !== s1)) || s1, c1 = pk(P, clans) || f1;
-    const rawN = pk(P, NEWS); if (LIFE.D) LIFE.D.newsSeed(P, rawN, f1, nm, pl);
+    const rawN = pk(P, NEWS);
+    if (/독에 당해/.test(rawN) && /독/.test((f1.style && f1.style.attr) || '')) continue; /* 독을 다루는 세가의 장로가 범인 모를 독에 쓰러진다는 소문은 그 집의 이름과 맞지 않는다(2026-12-14 사용자) */
+    if (/\{f1\}의 장로 \{n\}/.test(rawN) && f1.lad === 'clan' && f1.sur && !nm.startsWith(f1.sur)) nm = f1.sur + nm.slice(surnameOf(nm).length);
+    if (LIFE.D) LIFE.D.newsSeed(P, rawN, f1, nm, pl);
     let t = rawN.replace(/\{s1\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(s1.n, p)).replace(/\{s2\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(s2.n, p)).replace(/\{c1\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(c1.n, p)).replace(/\{f1\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(f1.n, p)).replace(/\{f2\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(f2.n, p))
       .replace(/\{n\}(이|가|을|를|은|는)?/g, (_, p) => sub(nm, p)).replace(/\{ep\}/g, ep).replace(/\{p\}/g, atText({ place: pl }));
     say(P, `강호 소문: ${t}`, 'world', 1 + Math.floor(P.R() * 12));
@@ -6715,7 +6749,7 @@ function npcJob(P, n) {
 // 문파의 별호(2026-12-02, 12-03 고침). 기준: 용봉지회에서 사문을 대표해 순위(사강 이상)에 든 후기지수는 「문파 상징 + 병기 + 룡/봉」(매화검룡),
 // 화경에 오른 사람은 「상징 + 병기 + 왕」(매화검왕). 현경의 성·존·신은 seatUp이 붙인다
 const SECT_MARK = { huashan: ['매화', '검'], wudang: ['태극', '검'], shaolin: ['나한', '권'], emei: ['아미', '검'], kunlun: ['곤륜', '검'], kongtong: ['칠상', '권'], diancang: ['사일', '검'], qingcheng: ['송풍', '검'], zhongnan: ['종남', '검'], hainan: ['해남', '검'],
-  namgung: ['창궁', '검'], murong: ['모용', '검'], zhuge: ['신산', '선'], peng: ['오호', '도'], tang: ['만천', '수'], huangfu: ['황보', '창'], yang: ['신창', '창'], yue: ['악가', '창'], dugu: ['독고', '검'], bingung: ['빙백', '장'], taiyanggong: ['태양', '장'] };
+  namgung: ['창궁', '검'], murong: ['모용', '검'], zhuge: ['신산', '선'], peng: ['오호', '도'], tang: ['사천', '독'], huangfu: ['황보', '창'], yang: ['신창', '창'], yue: ['악가', '창'], dugu: ['독고', '검'], bingung: ['빙백', '장'], taiyanggong: ['태양', '장'] };
 function sectMark(f) { if (SECT_MARK[f.id]) return SECT_MARK[f.id]; const m = f.n.replace(/\s*문하$/, '').replace(/파$|세가$|궁$|문$|사$/, '').slice(0, 2); return [/^(검객|도객|무사|낭인|협객|자객|제자|문하)$/.test(m) ? '' : m, '검']; } // 역할어(검객 문하 → 검객)는 상징이 될 수 없다
 LIFE.sectMark = sectMark;
 function sectEpithet(P, n, f, why) {
@@ -7284,8 +7318,9 @@ function abilityChoices(P, n, per) {
   if (P.realm >= shown + 2 && P.realm >= 2) out.push({ t: '기세만으로 누른다', ab: '기세' });
   else if (stageOf(P.fame) >= 2 && shown <= P.realm + 1) out.push({ t: '이름을 대고 물러가게 한다', ab: '이름' });
   const pt = has(/^지$/); if (pt && s12(pt) >= 4) out.push({ t: `${J('「' + pt.def.n + '」', '으로')} 혈을 짚어 제압한다`, ab: '점혈', art: pt });
-  const pz = has(/^독공$/);
-  if (out.length < 2 && pz) out.push({ t: `「${pz.def.n}」의 독을 쓴다`, ab: '독', art: pz });
+  const pz = has(/^독공$/), kin = (n.rels || []).some(r => ['가족', '아버지', '어머니', '형제자매', '배우자', '자식', '친척', '사촌', '벗', '의형제', '정인'].includes(r)) || (P.member && n.fid && n.fid === P.member.fid) || (P.age < 15 && (n.age || 30) < 18);
+  // 2026-12-14 사용자: 명절 잔치에서 뼈다귀를 던진 직계 사촌에게 「산화쾌독지」의 독을 썼는데 아무 뒤탈이 없었다. 한집안·한 소속 사람과 아이들 다툼에는 독을 꺼내지 않는다
+  if (out.length < 2 && pz && !kin) out.push({ t: `「${pz.def.n}」의 독을 쓴다`, ab: '독', art: pz });
   else if (out.length < 2 && ((P.skill.doctor || 0) >= 200 || (P.skill.herb || 0) >= 200)) out.push({ t: '품속의 미혼약을 쓴다', ab: '독' });
   const lt = has(/^(경공|신법|보법)$/);
   if (out.length < 2 && (lt || baseOf(P, '순발') >= 130)) out.push({ t: lt ? `${J('「' + lt.def.n + '」', '으로')} 몸을 뺀다` : '재빨리 몸을 뺀다', ab: '경공', art: lt });

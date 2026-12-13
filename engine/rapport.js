@@ -804,9 +804,10 @@ RP.year = function* (P) {
   try {
     drift(P); ensureCast(P); ensureCrew(P); flavor(P);
     if (P._askN && P._askN.y === P.year && P._askN.n >= 7) return;
-    if (LIFE.REL && P.R()<.3) {
-      const candidates=P.bonds.filter(n=>alive(n) && (n.know||1)>=2 && !has(n,['원수','습격자']) && (n.home===P.place || sameSect(P,n) || n.contact==='near') && P.year-(n.deepTalkY||-99)>=3 && Object.values(LIFE.REL.state(P,n).topics).filter(t=>t.status!=='open').length<5);
-      if(candidates.length){const n=pk(P,candidates);n.deepTalkY=P.year;yield* LIFE.REL.conversation(P,n);return;}
+    // 속 깊은 이야기는 몇 해에 한 번, 내게 속을 터놓을 사이(또래·가까운 사람)와만(2026-12-14 사용자: 고민 상담이 너무 자주 뜬다)
+    if (LIFE.REL && P.R()<.18 && P.year-(P._deepTalkY||-99)>=2) {
+      const candidates=P.bonds.filter(n=>alive(n) && (n.know||1)>=2 && !has(n,['원수','습격자']) && LIFE.REL.confides(P,n) && (n.home===P.place || sameSect(P,n) || n.contact==='near') && P.year-(n.deepTalkY||-99)>=5 && Object.values(LIFE.REL.state(P,n).topics).filter(t=>t.status!=='open').length<5);
+      if(candidates.length){const n=pk(P,candidates);n.deepTalkY=P.year;P._deepTalkY=P.year;yield* LIFE.REL.conversation(P,n);return;}
     }
     if (yield* repay(P)) return;
     const r = P.R();

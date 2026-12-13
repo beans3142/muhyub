@@ -212,8 +212,13 @@ const PEERS = [
       { t: '윗선에 사실대로 고한다', h: '지략', go: function* (P, n) { if (ok(P, '지략', 50)) { say(P, '증인을 세워 사실을 밝혔다. 공은 내게 돌아왔다. 다만 동문들 사이에 말이 많아졌다.', 'ok'); yield* fx(P, ['merit+12', 'bond-12'], n); } else { say(P, '윗선은 귀찮다는 듯 손을 내저었다. "동문끼리 공 다툼이라니."', 'ng'); yield* fx(P, ['merit-4', 'bond-6'], n); } } },
       { t: '넘어가 준다', h: '사이는 지킨다', go: function* (P, n) { say(P, `말하지 않았다. ${stage(n) >= 2 ? `몇 달 뒤 ${J(n.name, '이가')} 술을 사며 고개를 숙였다. "그때 고맙다. 평생 빚졌다."` : '공은 끝내 내 것이 되지 않았다.'}`, 'muted'); yield* fx(P, stage(n) >= 2 ? ['bond+10'] : ['merit-2'], n); } },
     ] },
-  { k: 'hurt', on: P => P.realm >= 1, title: '쓰러진 동료',
-    s: (P, n) => `${J(n.name, '이가')} 일을 나갔다가 피투성이로 실려 왔다. ${pk(P, ['산적 떼에게 당했다', '정체 모를 복면인에게 당했다', '독 묻은 비수에 맞았다'])}. 숨이 가늘다.`,
+  // 2026-12-14 사용자: 당가 본가에서 열 살 당소미가 「일을 나갔다가」 독 묻은 비수에 맞아 실려 왔다. 일 나가는 사람은 어른이고, 무슨 일로 어디서 당했는지 말한다.
+  // 독을 다루는 집안 사람은 독 묻은 비수 하나에 숨이 넘어가지 않는다
+  { k: 'hurt', on: (P, n) => P.realm >= 1 && (n.age || 20) >= 16, title: '쓰러진 동료',
+    s: (P, n) => { const hf = n.fid || (LIFE.clanHome && LIFE.clanHome(P) && P.surname && String(n.name || '').startsWith(P.surname) ? P.member.fid : null), f = hf && I().facDef(hf), clan = f && f.lad === 'clan', poisonHouse = f && /독/.test((f.style && f.style.attr) || '');
+      const job = clan ? pk(P, ['가문의 약재 수레를 호송하다', '가문 땅의 경계를 돌다', '가주의 서찰을 들고 이웃 고을에 다녀오다']) : f ? pk(P, ['사문의 심부름길에', '사문의 표물을 호송하다', '산 아래 일을 보러 갔다가']) : pk(P, ['품삯 일을 나갔다가', '짐을 지고 고개를 넘다']);
+      const how = pk(P, ['산길에서 산적 떼를 만났다', '정체 모를 복면인 셋에게 둘러싸였다'].concat(poisonHouse ? ['매복한 궁수의 화살을 맞았다'] : ['독 묻은 비수에 맞았다']));
+      return `${J(n.name, '이가')} ${job} ${how}. 피투성이로 실려 왔다. 숨이 가늘다.`; },
     o: [
       { t: '직접 응급 처치를 한다', h: '의술', need: doc, go: function* (P, n) { if (ok(P, '학식', 45)) { say(P, `독이 퍼지기 전에 상처를 째고 피를 빼냈다. 사흘 뒤 ${J(n.name, '이가')} 눈을 떴다. ${voice(P, n)}`, 'ok'); yield* fx(P, ['bond+20'], n); } else { say(P, `손을 썼지만 늦었다. ${J(n.name, '은는')} 살았지만 한쪽 팔을 쓰지 못하게 됐다.`, 'ng'); yield* fx(P, ['bond+10'], n); } } },
       { t: '내력으로 심맥을 지킨다', h: '정신력', need: P => P.realm >= 2, go: function* (P, n) { if (ok(P, '정신력', 50)) { say(P, `밤새 등에 손을 대고 내력을 흘려 넣었다. 새벽에 ${n.name}의 숨이 고르게 돌아왔다. 나는 그 자리에서 잠들었다.`, 'ok'); yield* fx(P, ['bond+15'], n); } else { say(P, '내력이 바닥나 함께 쓰러졌다. 의원이 둘을 같이 눕혔다.', 'ng'); yield* fx(P, ['bond+8', 'hurt:경상'], n); } } },

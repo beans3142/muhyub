@@ -184,8 +184,28 @@ R.resolve = function(P,n,t,choice) {
   R.record(P,n,'reserved',{openness:choice==='listen'?1:-2},'더 묻자 말을 아꼈다. 아직 내게 다 말할 사이는 아닌 듯했다');
   return {success:false,text:`${I().J(n.name,'이가')} 잠시 생각하다 말을 아꼈다. ${R.voice(P,n,'reserved')} 오늘은 여기까지 듣기로 했다.`};
 };
+// 누가 누구에게 속을 터놓는가(2026-12-14 사용자: 무사대 대주라는 어른이 열네 살 아이에게 「맡은 자리와 하고 싶은 공부 사이에서 망설인다」고 털어놓았다).
+// 아이에게는 또래만 고민을 말한다. 어른이 된 뒤에도 스무 해 넘게 위인 어른이나 가주·장문 같은 윗자리는, 스승·부모·벗처럼 가까운 사이가 아니면 고민을 꺼내지 않는다
+R.confides = function(P,n) {
+  const a=n.age??P.age, d=a-P.age, close=has(n,['벗','의형제','배우자','정인','형제자매','스승','사부','아버지','어머니']);
+  if(P.age<16) return Math.abs(d)<=5 || has(n,['형제자매'])&&Math.abs(d)<=8;
+  if(d>=20&&!close) return false;
+  if(/가주|장문|교주|맹주|련주|태상|원로/.test(n.role||'')&&!close&&!(P.member&&(P.member.rank||0)>=3)) return false;
+  return true;
+};
+const ELDER_TALK=[
+  n=>`${I().J(n.name,'이가')} 내 손바닥의 굳은살을 한 번 보고 고개를 끄덕였다. "게으르지는 않구나. 내일도 그만큼 해라."`,
+  n=>`${I().J(n.name,'이가')} 요즘 무엇을 익히는지 물었다. 대답을 듣고는 짧게 일렀다. "손보다 발이 먼저다. 서두르지 마라."`,
+  n=>`${I().J(n.name,'이가')} 지나가다 걸음을 멈추고 내 이름을 불렀다. 몇 마디 안부를 묻고는 다시 제 일로 돌아갔다.`
+];
+// 고민은 서술로 전한다. 따옴표로 감싸면 그 사람이 「…망설인다.」 하고 제 일을 남 말하듯 읊는 대사처럼 보였다(2026-12-14 사용자: 저게 대사인 것 같지도 않다)
+const toldThat=t=>{const x=String(t).replace(/(^|\s)내가 /g,'$1자기가 ').replace(/(^|\s)나를 /g,'$1자기를 ').replace(/(^|\s)내 /g,'$1제 ');return /다$/.test(x)?x.replace(/이다$/,'이라고').replace(/다$/,'다고'):x+' 하는 마음을';};
 R.conversation = function* (P,n) {
   if(!alive(n))return;
+  if(!R.confides(P,n)){
+    if(L.CONT&&L.CONT.contact(P,n)!=='visit')return;
+    I().say(P,ELDER_TALK[(hash(n.v2id||n.name)+P.year)%ELDER_TALK.length](n),'bond');R.record(P,n,'greet',{respect:1},'짧게 안부를 묻고 일렀다');return;
+  }
   const mode=L.CONT?L.CONT.contact(P,n):'visit';
   if(mode==='none'){I().say(P,'지금은 그 사람을 만나거나 서신을 전할 길이 없다. 소식을 물을 길부터 찾아야 했다.','muted');return;}
   const remote=mode==='letter';
@@ -198,7 +218,7 @@ R.conversation = function* (P,n) {
   if(!remote && t.id==='practice' && P.realm>=(n.realm||0) && P.arts?.length)opts.push({k:'practice',t:'같이 펼쳐 보고 막히는 곳을 찾는다'});
   if(t.id==='family' && (P.wealth||0)>=1&&(P.age>=16||(n.age||0)<16))opts.push({k:'help',t:'감당할 수 있는 만큼 직접 돕는다'});
   opts.push({k:'leave',t:remote?'더 묻지 않고 안부를 전한다':'오늘은 더 묻지 않고 곁에 있어 준다'});
-  const q={ask:remote?`${n.name}에게 보낼 서신`:`${I().J(n.name,'과와')} 나눈 이야기`,text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다. 돌아온 답에 이런 고민이 적혀 있었다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':I().J(n.name,'과와')+' 마주 앉았다.'} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}"${t.text}."`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
+  const q={ask:remote?`${n.name}에게 보낼 서신`:`${I().J(n.name,'과와')} 나눈 이야기`,text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':I().J(n.name,'과와')+' 마주 앉았다.'} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}${remote?'돌아온 답에는 '+toldThat(t.text)+' 적혀 있었다.':I().J(n.name,'이가')+' '+toldThat(t.text)+' 털어놓았다.'}`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
   const ix=P.auto?0:yield q;
   const picked=opts[ix]||opts[0];P.curPick=picked.t;const out=R.resolve(P,n,t,picked.k);
   I().say(P,q.text,'bond');I().say(P,'▸ '+picked.t,'pick');I().say(P,remote?'돌아온 답신: '+out.text:out.text,out.success?'ok':'bond');

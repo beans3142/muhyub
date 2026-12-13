@@ -18,7 +18,7 @@ C.study=function(P,amount,source){
  if(s.progress>=100&&!was){s.learned=true;I().loseTrait(P,'문맹');I().say(P,'서툴지만 짧은 글월을 혼자 읽고 답을 적었다. 외운 소리와 글자가 비로소 맞물렸다.','big');}return s;
 };
 C.nearFamily=P=>(P.bonds||[]).filter(n=>n.alive!==false&&!n.apart&&['아버지','어머니','형제자매','배우자','자식'].some(r=>n.rels?.includes(r))&&C.contact(P,n)==='visit');
-C.familySummary=P=>P.captivity?`${P.captivity.owner}에서 일을 하며 지냈다. 가족 곁으로 돌아갈 자유는 없었다.`:P.jail?'옥 안에서 한 해를 보냈다. 바깥의 가족 소식은 닿는 만큼만 들었다.':P.flags.wasSold&&!C.nearFamily(P).length?'나를 판 집으로 돌아가지 않았다. 지금 머무는 곳에서 품을 팔고 살림을 꾸렸다.':!C.nearFamily(P).length?'곁에 함께 사는 식구는 없었다. 지금 머무는 곳의 살림을 돌보며 지냈다.':null;
+C.familySummary=P=>P.captivity?`${P.captivity.owner||(P.captivity.fid&&G.FACTIONS?.find?.(f=>f.id===P.captivity.fid)?.n)||'붙잡힌 곳'}에서 일을 하며 지냈다. 가족 곁으로 돌아갈 자유는 없었다.`:P.jail?'옥 안에서 한 해를 보냈다. 바깥의 가족 소식은 닿는 만큼만 들었다.':P.flags.wasSold&&!C.nearFamily(P).length?'나를 판 집으로 돌아가지 않았다. 지금 머무는 곳에서 품을 팔고 살림을 꾸렸다.':!C.nearFamily(P).length?'곁에 함께 사는 식구는 없었다. 지금 머무는 곳의 살림을 돌보며 지냈다.':null;
 C.memory=(P,n,k)=>(C.state(P).shared[C.key(n)]||[]).filter(e=>!k||e.kind===k);
 C.shared=function(P,n,kind,text,detail={}){if(!n)return;const a=C.state(P).shared[C.key(n)]||(C.state(P).shared[C.key(n)]=[]);const key=[P.year,P.month,kind,detail.event||text].join(':');if(a.some(e=>e.key===key))return;a.push({key,year:P.year,month:P.month,kind,text,...detail});if(a.length>40)a.shift();L.RP?.note(P,n,'together',{t:text});};
 C.allowed=function(P,t){

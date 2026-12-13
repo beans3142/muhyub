@@ -366,7 +366,7 @@ ARC.편애 = function* (P, n, s, mo) {
   const k = keyOf(n), fav = P.bonds.find(b => b.id === s.fav), lv = H.read(P, n);
   if (!fav || !fav.alive) { done(P, s, 'faded'); return; }
   if (s.st === 0) {
-    const c = yield ask(P, n, '밥상', `고깃국은 늘 ${fav.name}의 그릇에 먼저 간다. 새 옷도, 서당도 ${fav.name}의 몫이다.${lv >= 1 ? ` ${I().J(k, '은는')} ${I().J(fav.name, '을를')} 볼 때만 웃는다.` : ''}`, [['참는다', ''], ['대든다', '혼난다'], [`${I().J(fav.name, '과와')} 나눠 먹는다`, '']], mo);
+    const c = yield ask(P, n, '밥상', `고깃국은 늘 ${fav.name}의 그릇에 먼저 간다. 새 옷도, ${LIFE.clanHome && LIFE.clanHome(P) ? '가숙 자리도' : '서당도'} ${fav.name}의 몫이다.${lv >= 1 ? ` ${I().J(k, '은는')} ${I().J(fav.name, '을를')} 볼 때만 웃는다.` : ''}`, [['참는다', ''], ['대든다', '혼난다'], [`${I().J(fav.name, '과와')} 나눠 먹는다`, '']], mo);
     echo(P, `밥상머리에서 ${fav.name}만 챙겨졌다.`, ['참았다', '대들었다', `${I().J(fav.name, '과와')} 나눠 먹었다`][c], mo);
     if (c === 1) { bump(n, -10); say(P, `"너는 왜 ${fav.name}처럼 못 하느냐." 그 말이 오래 남았다.`, 'ng', mo); }
     else if (c === 2) { bump(fav, 15); say(P, `${I().J(fav.name, '이가')} 제 고기를 내 그릇에 덜어 주었다. 둘만 아는 일이 되었다.`, 'bond', mo); }

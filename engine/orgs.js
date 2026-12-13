@@ -52,10 +52,11 @@ function head(P, f, x) {
   if (n && n.alive !== false) return n;
   const i = I(), b = headBand(f, x);
   // 비어 있으면 같은 소속의 아는 사람 가운데 그릇이 되는 이가 먼저 앉는다
-  const mine = P.bonds.find(o => o.alive !== false && o !== P && (o.fid === f.id || o.org === f.n) && (o.realm || 0) >= b[0] && !o.instHead && (o.age || 0) >= 30 && !(o.rels || []).some(r => ['배우자', '자식', '아버지', '어머니'].includes(r)));
+  // 이야기가 자리를 정해 둔 사람(v2 고정 인물: 가주·장로·직계 후계)과 수장·원로는 기관장으로 다시 앉히지 않는다(2026-12-14 사용자: 가주 당구가 「사천당가 무사대 대주」로 떴다)
+  const mine = P.bonds.find(o => o.alive !== false && o !== P && !o.v2id && !o.legend && !o.saga && !/가주|장문|교주|방주|맹주|련주|태상|원로|소가주/.test(o.role || '') && (o.fid === f.id || o.org === f.n) && (o.realm || 0) >= b[0] && !o.instHead && (o.age || 0) >= 30 && !(o.rels || []).some(r => ['배우자', '자식', '아버지', '어머니'].includes(r)));
   if (mine) n = mine;
   else {
-    n = i.makeNpc(P, x.head, [b[0] - P.realm, b[1] - P.realm], { band: b, keep: true, martial: true });
+    n = i.makeNpc(P, x.head, [b[0] - P.realm, b[1] - P.realm], { band: b, keep: true, martial: true, clanF: f.lad === 'clan' ? f : null });
     n.age = 42 + Math.floor(P.R() * 24); n.org = f.n; n.fid = f.id;
   }
   const was = c.heads[x.id] && !c.heads[x.id].me ? c.heads[x.id] : null;

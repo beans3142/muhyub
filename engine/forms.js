@@ -125,8 +125,8 @@ F.forms = function (def) {
   const out = [];
   for (let i = 0; i < n; i++) {
     const last = i === n - 1 && n >= 5, s0 = seq[Math.floor(i * (seq.length - 2) / Math.max(1, n - 1))], t = last ? '살' : s0 === '살' ? '공' : s0;
-    const w = known ? null : last ? finW : order[i % Math.max(1, order.length)];
-    const nm = known ? known[i] : `${root}${w}`;
+    const w = known ? null : last ? finW : (order[i % Math.max(1, order.length)] || words[i % words.length] || '식');
+    const nm = (known && known[i]) || `${root || def.n}${w}`;
     const at = Math.max(1, Math.round((i + 1) * mx / n));
     const fx = (def.fx || [])[i % Math.max(1, (def.fx || []).length)] || null;
     out.push({ i, n: nm, title: `제${NUM[i] || i + 1}식 ${nm}`, t, at, fx: t === '살' || (fx && i % 2 === 1) ? fx : null, pow: +(0.25 + 0.06 * g + (t === '살' ? 0.35 : t === '변' ? 0.1 : 0)).toFixed(2) });

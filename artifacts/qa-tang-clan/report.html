@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>QA · 세가 방계 아이의 주변과 당가 사람들 (2026-12-14)</title>
+<style>
+body{font:15px/1.65 "Noto Sans KR",sans-serif;max-width:980px;margin:32px auto;padding:0 20px;color:#222}
+h1{font-size:22px}h2{font-size:18px;margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f4f1ea}.b{color:#a33}.a{color:#275}.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:3px;background:#eee;margin-right:4px}
+blockquote{margin:6px 0;padding:6px 10px;background:#faf8f3;border-left:3px solid #c9b88a}
+</style></head><body>
+<h1>QA · 세가 방계 아이의 주변과 당가 사람들</h1>
+<p>기준 커밋 <code>111537b</code>(origin/main), 미커밋 변경 없음에서 시작. 작업 worktree에서 수정 후 같은 시드로 비교.</p>
+
+<h2>검증 방식</h2>
+<p><span class="tag">자동 진행 표본</span> 엔진만 불러 사천당가 방계로 태어나 16세까지 자동 선택. 시드 5000부터 40생, 고치기 전(기준 커밋)과 후를 같은 시드로 돌림. 화면 캡처는 하지 않았다. 이번 수정은 사건 문장·인물 생성·선택지 조건만 바꾸고 화면 배치는 그대로이며, 호리병 지팡이 사내 그림 두 장(A08, A08_s2)은 평민 그림 후보에서 빠질 뿐이다. 자연 플레이 화면 확인은 배포 뒤 실제 플레이로 남는다.</p>
+<p><span class="tag">엔진 단위 시나리오</span> check_editorial 51건, check_continuity 32건, check_startup, check_event_expansion, check_cast_visuals, v2_gate 120생, v2_story 72생(두 시드).</p>
+
+<h2>사용자가 체감하는 변경점</h2>
+<table><tr><th>지적</th><th>고치기 전</th><th>고친 뒤</th></tr>
+<tr><td>세가 방계 아이가 시정잡배와 어울림</td><td class="b">동네 아이·동네 형·서당 훈장·떠돌이 무인이 주먹을 가르침</td><td class="a">세가에 사는 15세 미만은 「방계 아이·방계 형·가숙」. 또래는 대개 같은 성. 떠돌이 무인 사건은 안 나옴</td></tr>
+<tr><td>당가 사람인데 성이 다름(하우 등)</td><td class="b">동료·장로·대주 자리에 아무 성</td><td class="a">가문 자리는 당씨. 성이 다르면 외성 무사·객경·식객·교두처럼 직함이 처지를 밝힘</td></tr>
+<tr><td>가주 당구가 무사대 대주, 14세에게 고민 상담</td><td class="b">아는 강자를 아무 자리에 앉힘. 어른이 아이에게 속을 털어놓음</td><td class="a">가주·장문·원로 등은 다른 자리에 안 앉음. 아이에게는 또래(5살 차 안, 형제 8살 차 안)만 고민을 털어놓음. 어른은 짧게 이르고 끝남. 털어놓은 고민은 따옴표 대사가 아니라 서술</td></tr>
+<tr><td>신공 이름 별호</td><td class="b">당구 「만천화우」, 후기지수 「만천수룡」</td><td class="a">「천수독군」, 「사천독룡」. 같은 문제의 팽패 「벽력도왕」, 혜각 「백보신승」</td></tr>
+<tr><td>본가에서 자꾸 독에 맞음</td><td class="b">열 살 아이가 일을 나갔다가 독 비수에 맞아 실려 옴. 사촌에게 독을 써도 뒤탈 없음</td><td class="a">실려 오는 사람은 16세 이상, 무슨 일로 어디서 당했는지 나옴. 독 가문 사람은 독 비수로 안 쓰러짐. 같은 집안·소속, 아이 다툼에서 독 쓰는 선택지 없음. 당가 장로 독살 소문 없음</td></tr>
+<tr><td>고정 인물 이름 겹침</td><td class="b">주인공이 「당설」(v2 주연과 같은 이름)</td><td class="a">주인공·무작위 인물이 v2 고정 인물 이름을 쓰지 않음</td></tr>
+<tr><td>늘 나오는 갈색 옷 호리병 사내 그림</td><td class="b">A08, A08_s2가 평민 자리에 반복</td><td class="a">두 장 삭제, 다른 평민 그림이 채움</td></tr>
+<tr><td>한 행동이 방식만 바꿔 여러 번</td><td class="b">「쫓는다」「꾀를 내어 쫓는다」「먼저 사정을 살핀 뒤 쫓는다」</td><td class="a">한 행동에 방식 하나만</td></tr>
+</table>
+
+<h2>표본 결과 (같은 시드 40생, 0~16세)</h2>
+<table><tr><th>항목(그 말이 나온 생 수)</th><th>전</th><th>후</th></tr>
+<tr><td>동네</td><td>40</td><td>4 (관아 신고·중매쟁이 등 바깥 장면)</td></tr>
+<tr><td>서당</td><td>31</td><td>1</td></tr>
+<tr><td>떠돌이 무인</td><td>35</td><td>0</td></tr>
+<tr><td>만천(별호·소문)</td><td>34</td><td>0</td></tr>
+<tr><td>독 묻은 비수</td><td>1</td><td>0</td></tr>
+<tr><td>당가 소속인데 성이 다른 인연</td><td>83명</td><td>4명 (모두 「무사 교두」, 외부 고용 직함)</td></tr>
+</table>
+<p>가운데 수정 중 발견: 성 없는 가족 인연(fid 없음)이 독 비수 갈래로 빠지던 것을 막은 뒤 다시 돌려 0건 확인.</p>
+
+<h2>회귀 검사</h2>
+<table><tr><th>검사</th><th>결과</th></tr>
+<tr><td>v2_gate 120생</td><td>전 항목 통과(전과 같음). G4b 95.8%(기준 50%)</td></tr>
+<tr><td>v2_story 「한 생에 같은 사건 3번 넘게」</td><td>시드 6100: 전 21 → 후 27. 시드 9300: 전 33 → 후 29. 방향이 시드마다 뒤집혀 수정 탓이 아니라 흔들림으로 판단</td></tr>
+<tr><td>check_editorial</td><td>51 통과. 「어린 플레이어에게 송금 선택 강요 없음」은 이제 대화 자체가 안 열리므로 「물음이 없거나 송금 선택이 없음」으로 검사를 고침</td></tr>
+<tr><td>check_continuity</td><td>32 통과</td></tr>
+<tr><td>check_circle</td><td>기준 커밋에서도 240생 중 1건 실패(문장에 undefined). 세 군데(뒷말 후보가 비면 초식 이름이 undefined가 되던 forms.js, 그 이름을 쓰는 구결 깨침 문장, 소속 포로 요약)를 고침. 수정 후 27 검사·240생 0 실패</td></tr>
+</table>
+
+<h2>남은 것·한계</h2>
+<ul>
+<li>화면 캡처 비교 없음(위 이유). 배포 뒤 실제 플레이에서 세가 아이 사건 문장을 보는 것이 남은 확인이다.</li>
+<li>당가 이외 세가(남궁·제갈 등)도 같은 규칙을 타지만 표본은 당가만 돌렸다.</li>
+<li>대사 전반의 어색함(말씨 섞임, 죽은 사람이 말함, 같은 장면 반복)은 이번 수정 범위 밖. 20생 QA로 따로 정리했다.</li>
+</ul>
+</body></html>

@@ -304,7 +304,7 @@ function variants(P, q) {
     if ((apt.근골 || 50) >= 68) { const i = base(/(쫓|나른|휘두|버틴|끌어|달려|밟는|매달려|들어 올|패는|짊어)/); add(1.4, i, x => `힘껏 ${x}`, '몸이 버텨 줄 것 같다', () => { P._chxBoost = { v: 8, up: '타고난 몸이 버텨 주었다.' }; return ''; }); }
   }
   const seen = new Set(os), pick = [];
-  for (const v of out.sort((x, y) => y.w - x.w)) { if (seen.has(v.label) || pick.some(x => x.base === v.base && x.label.split(' ')[0] === v.label.split(' ')[0])) continue; seen.add(v.label); pick.push(v); if (pick.length >= Math.min(2, MAX - os.length)) break; }
+  for (const v of out.sort((x, y) => y.w - x.w)) { if (seen.has(v.label) || pick.some(x => x.base === v.base) /* 한 행동에 방식 하나만. 「쫓는다·꾀를 내어 쫓는다·먼저 사정을 살핀 뒤 쫓는다」가 나란히 떴다(2026-12-14 사용자 화면) */) continue; seen.add(v.label); pick.push(v); if (pick.length >= Math.min(2, MAX - os.length)) break; }
   return pick;
 }
 CHX.variants = variants; CHX.tree = tree; // 측정용(tools/sim_opts.js): 첫 장에 무엇이 보이는지

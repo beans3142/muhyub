@@ -130,9 +130,9 @@ const civArt0 = (age, sex, wb) => `A${pad((age < 10 ? 0 : age < 16 ? 1 : age < 3
 // 평민 자리 그림이 그림에 보이는 나이와 다르면(2026-12-09 눈 검사: A19 '장년 빈천 남'은 예순 노인 얼굴) 같은 성별·나이 단계의 평민 그림 중 형편이 가장 가까운 것
 const civArt = (age, sex, wb) => {
   const id = civArt0(age, sex, wb), M = window.PORTRAIT_META, m = M && M[id];
-  if (!m || (m.sex === sex && faceStage(m.age) === faceStage(age))) return id;
+  if (hasArt(id) && (!m || (m.sex === sex && faceStage(m.age) === faceStage(age)))) return id; /* 뺀 그림(2026-12-14 A08: 호리병 지팡이 사내)이면 같은 자리의 다른 평민 그림 */
   let best = null, bd = 9;
-  for (const [k, v] of Object.entries(M)) if (/^A\d\d(_\d)?$/.test(k) && v.cls === 'civ' && v.sex === sex && faceStage(v.age) === faceStage(age)) { const d = Math.abs((v.wb ?? 1) - wb); if (d < bd) { bd = d; best = k; } }
+  for (const [k, v] of Object.entries(M)) if (/^A\d\d(_\d)?$/.test(k) && hasArt(k) && v.cls === 'civ' && v.sex === sex && faceStage(v.age) === faceStage(age)) { const d = Math.abs((v.wb ?? 1) - wb); if (d < bd) { bd = d; best = k; } }
   return best || id;
 };
 // 세력 계열 그림을 세력 성격(종교·사다리·정사)으로 고른다. 계열만으로 고르면 소림 장문인에게 개방 방주(C03)가,
