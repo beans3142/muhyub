@@ -317,12 +317,12 @@ function* pushback(P) {
     return true;
   }
   if (k === 'league') {
-    const text = me === '정' ? `무림맹에서 서신이 왔다. 「${f.name}의 기세가 대단하다는 말을 들었습니다. 맹의 형제 문파들이 불안해합니다. 몇 해만 새 땅을 거두지 말아 주시기를 청합니다.」` : `무림맹에서 서신이 왔다. 「${J(f.name, '이가')} 더 커지면 맹은 손을 놓고 있을 수 없습니다. 거둔 땅 가운데 둘을 놓아주시면 맹도 칼을 거두겠습니다.」`;
+    const text = me === '정' ? `무림맹에서 서신이 왔다. 「${f.name}의 기세가 대단하다는 말을 들었습니다. 맹의 형제 문파들이 불안해합니다. 세 해 동안 새 땅을 거두지 말아 주시기를 청합니다.」` : `무림맹에서 서신이 왔다. 「${J(f.name, '이가')} 더 커지면 맹은 손을 놓고 있을 수 없습니다. 세 해 동안 새 땅을 거두지 않겠다고 약조해 주시면 맹도 당장의 압박을 거두겠습니다.」`;
     const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '무림맹의 요구', text, month: P.month, options: [['받아들인다', '세 해 동안 새로 거두지 않는다'], ['사람을 보내 협상한다', '풍모와 이름값'], ['거절한다', '맹과 사이가 틀어진다']] };
     FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${['받아들인다', '사람을 보내 협상한다', '거절한다'][ch]}`, 'pick');
-    if (ch === 0) { f.calmUntil = P.year + 3; f.press = 0; i.repAdd(P, 'league', 10); FR.note(P, '무림맹의 청을 받아들여 세 해 동안 땅을 거두지 않기로 했다'); }
-    else if (ch === 1 && ok(P, '풍모', 55, fs(P) * 6 + P.realm * 2)) { f.calmUntil = P.year + 2; i.repAdd(P, 'league', 5); say(P, '맹의 장로와 술잔을 나눈 끝에 서로 넘지 않을 강 하나를 정했다.', 'ok'); FR.note(P, '무림맹과 넘지 않을 경계를 정했다'); }
-    else { i.repAdd(P, 'league', -20); f.press = (f.press || 0) + 2; say(P, '답을 보내지 않았다. 맹의 형제 문파들이 사람을 모은다는 말이 돌았다.', 'ng'); FR.note(P, '무림맹의 요구를 물리쳤다'); }
+    if (ch === 0) { f.calmUntil = P.year + 3; f.expansionPledgeUntil = P.year + 3; f.press = 0; i.repAdd(P, 'league', 10); say(P, `세 해 동안 새 땅을 거두지 않겠다는 답서를 보냈다. 맹의 사자가 답서를 받아 돌아갔다. ${P.year + 3}년까지 약조를 지키기로 했다. 당장의 압박은 가라앉았다.`, 'ok'); FR.note(P, '무림맹의 청을 받아들여 세 해 동안 땅을 거두지 않기로 했다'); }
+    else if (ch === 1 && ok(P, '풍모', 55, fs(P) * 6 + P.realm * 2)) { f.calmUntil = P.year + 2; i.repAdd(P, 'league', 5); say(P, '맹의 장로와 교섭한 끝에 경계 분쟁을 두 해 동안 유예하기로 했다. 당장의 견제는 누그러졌다.', 'ok'); FR.note(P, '무림맹과 경계 분쟁을 두 해 동안 유예했다'); }
+    else { i.repAdd(P, 'league', -20); f.press = (f.press || 0) + 2; say(P, ch===1 ? '보낸 사신이 빈손으로 돌아왔다. 맹은 조건을 낮추지 않았고, 형제 문파들의 경계는 더 강해졌다.' : '요구를 받아들일 수 없다는 답을 보냈다. 맹의 형제 문파들이 사람을 모은다는 말이 돌았다.', 'ng'); FR.note(P, ch===1?'무림맹과의 교섭이 결렬됐다':'무림맹의 요구를 물리쳤다'); }
     return true;
   }
   const tax = Math.round(f.men * 2 + lands(P) * 60);
@@ -419,6 +419,8 @@ FR.year = function* (P) {
   } finally { if (P.alive) P.month = mo0; }
 };
 
+// 영토를 새로 얻는 행동은 약조를 어길 수도 있다. 선택은 허용하되 외교적 결과를 남긴다.
+FR.breakExpansionPledge=function(P,land){const f=P.force;if(!f||!(f.expansionPledgeUntil>P.year))return false;f.expansionPledgeUntil=0;f.calmUntil=0;f.press=(f.press||0)+4;I().repAdd(P,'league',-25);say(P,`${J(land,'을를')} 새로 거두면서 맹과 한 약조를 깼다. 약조를 깼다는 항의서가 왔다. 유예는 끝났고, 이웃 문파들의 경계가 다시 거세졌다.`,'ng');FR.note(P,'새 땅을 거두어 무림맹과의 약조를 깼다');return true;};
 // ---------- 1. 한 해 보고 ----------
 FR.report = function (P) {
   const f = P.force; if (!f) return; const y = yr(P), i = I();
@@ -434,6 +436,7 @@ FR.report = function (P) {
   const dtW = dt === 0 ? '' : Math.abs(dt) < Math.max(50, tr * 0.05) ? '' : dt > 0 ? '(올해 불었다)' : '(올해 줄었다)';
   const ex = f.lastExam && f.lastExam.y === P.year ? ` 봄 ${f.kind === '교단' ? '입교' : '입문'} 시험은 ${J(f.lastExam.by, '이가')} 맡았다. ${f.lastExam.pass <= 0 ? '붙은 사람이 없었다.' : f.lastExam.pass * 4 <= f.lastExam.apply ? '청한 사람은 많았는데 붙은 사람은 몇 되지 않았다.' : '청한 사람 가운데 꽤 많이 붙었다.'}` : '';
   const line = `<b>${f.name}의 한 해</b> — 직속은 ${menW(f.men)}, ${chgW(d, f.men - d)}${inn.length ? ` (든 사람: ${inn.map(([k]) => k).join(', ')}` : ''}${out.length ? `${inn.length ? ' · ' : ' ('}빠진 사람: ${out.map(([k]) => k).join(', ')}` : ''}${inn.length || out.length ? ')' : ''}`
+    + `${f.expansionPledgeUntil>P.year?`, 맹과의 약조는 ${f.expansionPledgeUntil-P.year}해 남았다`:''}`
     + `${V.length ? `, 하위 세력 ${cntW(V.length, '곳')}` : ''}${allies.length ? `, 맹약 ${allies.map(a => a.n).join('·')}` : ''}${lands(P) ? `, 영역 ${cntW(lands(P), '곳')}` : ''}. ${trW}${dtW}, 사기 ${moodWord(f.mood ?? 60)}.`
     + `${posts.length ? ` 자리: ${posts.slice(0, 5).join(', ')}.` : ''}${ex}${y.ev.length ? ` 올해: ${y.ev.slice(0, 4).map(e => e.replace(/[.]$/, '')).join(' / ')}${y.ev.length > 4 ? ' 말고도 몇 가지' : ''}.` : ''}`;
   i.say(P, line, 'muted');

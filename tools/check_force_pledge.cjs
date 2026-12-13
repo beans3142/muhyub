@@ -1,0 +1,15 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');global.window=global;require('../v2/combat/engine/conditions.js');
+for(const[,f]of fs.readFileSync('v2/index.html','utf8').matchAll(/<script src="([^"?]+)/g))if(/^(data|engine|v2\/data|v2\/engine)\//.test(f)){if(f==='engine/forcerun.js')vm.runInThisContext(fs.readFileSync(f,'utf8').replace('FR.year = function*','FR.qaPushback=pushback;FR.year = function*'),{filename:f});else require(path.resolve(f));}
+LIFE.init();const I=LIFE._in,rows=[];function test(name,fn){fn();rows.push({name,pass:true});console.log('pass',name)}
+function player(kind='산채'){const P=V2.create({seed:91001,start:'nokrim'});LIFE.run(P).next();Object.assign(P,{age:35,year:1525,month:6,auto:false,realm:3});P.force={name:'검증산채',kind,men:100,tier:2,press:20,treasury:100,pushK:{pact:1525,court:1525},lands:[{n:'동쪽마을',inc:30},{n:'서쪽마을',inc:40}]};P.R=()=>.1;return P}
+const text=P=>P.log.flatMap(c=>c.lines).map(l=>l.t).join(' ');
+function choose(P,pick,pass=true){const g=LIFE.FR.qaPushback(P),q=g.next().value;assert.equal(q.ask,'무림맹의 요구');const orig=I.check;I.check=()=>({ok:pass});try{assert(g.next(pick).done)}finally{I.check=orig}return q}
+test('사파에 대한 요구와 선택지 모두 세 해의 확장 유예로 일치',()=>{const P=player(),q=choose(P,0);assert(/세 해 동안 새 땅/.test(q.text));assert(!/땅 가운데 둘/.test(q.text));assert.equal(P.force.expansionPledgeUntil,1528);assert.equal(P.force.press,0);assert(/답서를 받아 돌아갔다/.test(text(P)))});
+test('정파 세력도 같은 기간의 약조와 수락 결과가 남음',()=>{const P=player('문파');P.align=60;choose(P,0);assert.equal(P.force.expansionPledgeUntil,1528);assert(/1528년까지/.test(text(P)))});
+test('기간 안에 새 영토를 거두면 약조 파기와 견제가 실제로 남음',()=>{const P=player();choose(P,0);LIFE.BD.addLand(P,{n:'북쪽마을',inc:50});assert.equal(P.force.calmUntil,0);assert.equal(P.force.expansionPledgeUntil,0);assert.equal(P.force.press,4);assert.equal(LIFE.BD.count(P),3);assert(/약조를 깼다/.test(text(P)))});
+test('같은 영토의 수입 변화는 새 영토 획득으로 오해하지 않음',()=>{const P=player();choose(P,0);LIFE.BD.addLand(P,{n:'동쪽마을',inc:50});assert.equal(P.force.expansionPledgeUntil,1528);assert.equal(P.force.press,0)});
+test('기간이 끝난 뒤의 영토 획득은 약조 파기가 아님',()=>{const P=player();choose(P,0);P.year=1528;LIFE.BD.addLand(P,{n:'북쪽마을',inc:50});assert.equal(P.force.press,0);assert(!/약조를 깼다/.test(text(P)))});
+test('협상 성공은 두 해 유예와 대응하는 실제 효과',()=>{const P=player();choose(P,1,true);assert.equal(P.force.calmUntil,1527);assert(!P.force.expansionPledgeUntil);assert(/경계 분쟁을 두 해/.test(text(P)))});
+test('협상 실패는 사신을 보내지 않았다고 말하지 않음',()=>{const P=player();choose(P,1,false);assert.equal(P.force.press,22);assert(/사신이 빈손으로 돌아왔다/.test(text(P)));assert(!/답을 보내지 않았다/.test(text(P)))});
+test('명시적 거절은 거절 답서와 악화한 견제',()=>{const P=player();choose(P,2);assert(!P.force.expansionPledgeUntil);assert.equal(P.force.press,22);assert(/요구를 받아들일 수 없다는 답/.test(text(P)))});
+fs.writeFileSync('artifacts/qa-origins/pledge-scenarios.json',JSON.stringify({method:'고정 상태 단위 검사. 비공개 pushback 함수만 테스트에서 노출.',rows},null,2));console.log(rows.length+' pledge scenarios passed');
