@@ -4,14 +4,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(root, m[1]));
+const useV2=process.env.QA_V2==='1';
+if(useV2)require('../v2/combat/engine/conditions.js');
+const html = fs.readFileSync(path.join(root, useV2?'v2/index.html':'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) if(/^(data|engine|v2\/data|v2\/engine)\//.test(m[1]))require(path.join(root,m[1]));
 LIFE.init();
 const SP = LIFE.SP, N = +process.argv[2] || 30, SHOW = +process.argv[3] || 12;
 const FAM = r => (r === 'hapsyo' || r === 'haeyo' ? '높임' : r === 'hao' ? '하오' : r === 'hage' ? '하게' : '반말');
 let quotes = 0, judged = 0, bad = 0; const byKind = {}, samples = [], ends = {}, kinds = {};
 for (let i = 0; i < N; i++) {
-  const P = LIFE.create({ seed: 41000 + i * 7919, noWorld: true }); P.auto = true;
+  const P = useV2?V2.create({seed:41000+i*7919,start:V2.START_IDS[i%V2.START_IDS.length]}):LIFE.create({ seed: 41000 + i * 7919, noWorld: true }); P.auto = !useV2; if(useV2)LIFE.BOUT_ON=false;
   const g = LIFE.run(P); let r = g.next(), k = 0;
   while (!r.done && k++ < 100000) {
     const v = r.value; let a;
@@ -33,14 +35,14 @@ for (let i = 0; i < N; i++) {
           if (!ok) { bad++; bk[1]++; if (samples.length < 400) samples.push(`[${rel.kind}/${rel.reg}] 나${P.age}·${n.age}세 ${n.role || ''}(${(n.rels || []).join(',')}) ${v.ask}: "${m[1].slice(0, 90)}"`); }
         }
       }
-      a = Math.floor(P.R() * v.options.length);
+      a = v.input ? null : Math.floor(P.R() * (v.options || []).length);
     }
     r = g.next(a);
   }
 }
 const pick = []; for (let i = 0; i < Math.min(SHOW, samples.length); i++) pick.push(samples[Math.floor(i * samples.length / Math.min(SHOW, samples.length))]);
 const out = {
-  lives: N, quotesByThem: quotes, judged, mismatchPct: +(bad / Math.max(1, judged) * 100).toFixed(1),
+  mode:useV2?'V2 manual-choice engine diagnostic':'V1 shared-speech diagnostic',startCoverage:useV2?Object.fromEntries(V2.START_IDS.map((s,i)=>[s,Math.floor(N/V2.START_IDS.length)+(i<N%V2.START_IDS.length?1:0)])):null,lives: N, quotesByThem: quotes, judged, mismatchPct: +(bad / Math.max(1, judged) * 100).toFixed(1),
   byKind: Object.fromEntries(Object.entries(byKind).sort((a, b) => b[1][0] - a[1][0]).map(([k, [t, b]]) => [k, `${b}/${t}`])),
   unparsedEnds: Object.entries(ends).sort((a, b) => b[1] - a[1]).slice(0, 25).map(x => x.join(':')).join(' '),
   samples: pick,

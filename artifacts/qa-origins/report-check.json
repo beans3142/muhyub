@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "images": 60,
+      "broken": [],
+      "errors": [],
+      "external": [],
+      "search": true,
+      "lifeSelector": 12,
+      "externalResourcesBlocked": true,
+      "fileSchemeTested": false
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "images": 60,
+      "broken": [],
+      "errors": [],
+      "external": [],
+      "search": true,
+      "lifeSelector": 12,
+      "externalResourcesBlocked": true,
+      "fileSchemeTested": false
+    }
+  ]
+}
