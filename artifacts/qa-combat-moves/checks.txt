@@ -1,0 +1,25 @@
+## node tools/check_combat_moves.cjs
+OK 판정 예고 문구 없음
+OK 첫 수는 부위·수법·의도를 문장으로, 처음 꺼내는 초식은 무엇인지
+OK 막힌 다음 합: 생각 한 줄, 같은 길은 빠진다
+OK 몇 수 뒤: 앞의 실패를 딛고 다시 연다
+OK 받는 법에는 겪은 일만 붙는다
+5 combat move checks passed
+
+## check_combat_routes.cjs (Windows: chromium path·경로 구분자만 바꾼 사본으로 실행)
+10 routes passed
+
+## node tools/check_bout_status.cjs
+26 combat status checks passed
+
+## spot 인자 검사(scratch spot_check.cjs: spot을 준 상처는 그 부위에만)
+wounds 304 { '왼다리': 304 }
+invalid spot falls back to random { '왼팔': 57, '오른팔': 61, '오른다리': 67, '몸통': 63, '왼다리': 56 }
+PASS spot
+
+## node tools/audit_combat_six.cjs (기준 커밋 111537b에서도 같은 실패)
+  throw new AssertionError(obj);
+
+## node tools/bout_sim.cjs 200 (기준 커밋과 같은 수치·같은 실패: 자동 판단기는 spot을 쓰지 않음)
+같은 몸·같은 무공·같은 판단기 거울 검사 {"빠름":0.575,"셈":0.56,"기술":0.65,"고름":0.555}
+AssertionError [ERR_ASSERTION]: 기술 거울 편향

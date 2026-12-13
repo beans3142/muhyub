@@ -113,9 +113,9 @@ body.frozen .moon { opacity: .5; transition: opacity .4s; }
 .glint.chosen::before { box-shadow: 0 0 20px 8px #fff, 0 0 80px 30px rgba(255, 255, 255, .6); }
 .glint:focus-visible { outline: none; }
 .labels { position: fixed; inset: 0; pointer-events: none; }
-.label { position: absolute; pointer-events: auto; cursor: pointer; white-space: nowrap; opacity: 0; animation: label-in .45s var(--d) var(--ease) forwards; text-shadow: 0 0 12px #000, 0 0 24px #000; transition: opacity .2s; }
+.label { position: absolute; pointer-events: auto; cursor: pointer; white-space: normal; word-break: keep-all; width: max-content; max-width: min(400px, 29vw); opacity: 0; animation: label-in .45s var(--d) var(--ease) forwards; text-shadow: 0 0 12px #000, 0 0 24px #000; transition: opacity .2s; }
 .label.to-l { text-align: right; }
-.label b { display: block; font: 700 22px/1.35 'Nanum Myeongjo'; color: var(--bone); transition: color .2s; }
+.label b { display: block; font: 700 20px/1.4 'Nanum Myeongjo'; color: var(--bone); transition: color .2s; }
 .label small { display: block; font-size: 13px; color: var(--mute); margin-top: 2px; }
 .label.hot b { color: #fff; }
 .label::before { content: ''; position: absolute; top: .7em; width: 22px; height: 1px; background: rgba(232, 225, 210, .5); }
@@ -133,6 +133,7 @@ body.frozen .moon { opacity: .5; transition: opacity .4s; }
 .label.pushed::before { display: none; }
 @media (max-width: 760px) { .label { width: auto; max-width: 52vw; white-space: normal; word-break: keep-all; } }
 @media (max-width: 760px) { .label { width: max-content; } }
+@media (max-width: 760px) { .label b { font-size: 15px; line-height: 1.35; } .label small { font-size: 11px; } .label { max-width: 56vw; } }
 
 /* ---------- 상황 장면: 빛 안의 맞상대 하나, 어둠 속 나머지 ---------- */
 body.sc .foe { transition: transform .5s var(--ease), filter .6s, opacity .38s; }
@@ -168,3 +169,21 @@ body.defend .glint { --gc: 255, 120, 100; filter: hue-rotate(-30deg) saturate(1.
 body.defend::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 5; box-shadow: inset 0 0 160px 40px rgba(120, 10, 6, .55); animation: defIn .5s ease-out; }
 @keyframes defIn { from { box-shadow: inset 0 0 0 0 rgba(120, 10, 6, 0); } }
 body.defend .lead { color: #ffb4a0; }
+/* 2026-12-14: 머리말에 앞 합에서 겪은 일(「이건 통하기 힘들겠다」)이 실리므로 고르는 동안에도 읽히게 하고, 폰에서는 자동·배속 단추를 머리말 위 한 줄로 비킨다 */
+body.frozen .lead { opacity: .8; }
+@media (max-width: 760px) { body #auto-bout, body #speed-bout { top: 10px; right: auto; padding: 4px 10px; font-size: 12px; min-width: 0; } body #auto-bout { left: 12px; } body #speed-bout { left: 150px; } body #auto-bout small, body #speed-bout small { font-size: 10px; } }
+/* 2026-12-14 선택지 상자: 양옆 칸에 모으고 빛과 선으로 잇는다(사용자 스케치) */
+.label.box { position: absolute; max-width: none; white-space: normal; word-break: keep-all; text-align: left; background: rgba(12, 11, 10, .86); border: 1px solid rgba(232, 225, 210, .16); border-radius: 6px; padding: 9px 14px 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); text-shadow: none; }
+.label.box::before { display: none; }
+.label.box.to-l { text-align: left; }
+.label.box b { font-size: 17px; line-height: 1.45; }
+.label.box small { font-size: 12.5px; line-height: 1.45; margin-top: 4px; }
+.label.box em { position: absolute; right: 10px; top: 8px; margin: 0; font-size: 12px; letter-spacing: 0; }
+.label.box.hot { border-color: rgba(240, 215, 154, .7); background: rgba(22, 19, 15, .94); }
+#leads { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9; }
+#leads path { fill: none; stroke: rgba(232, 225, 210, .32); stroke-width: 1; opacity: 0; animation: label-in .45s var(--d) var(--ease) forwards; transition: stroke .2s, opacity .2s; }
+#leads.aim path:not(.hot) { opacity: .15 !important; } #leads path.hot { stroke: rgba(240, 215, 154, .9); }
+#leads.gone path { opacity: 0 !important; }
+.labels { z-index: 11; }
+@media (max-width: 760px) { .label.box { padding: 7px 9px 8px; } .label.box b { font-size: 13.5px; line-height: 1.4; } .label.box small { font-size: 11px; } .label.box em { display: none; } }
+@media (max-width: 760px) { .label.box { background: rgba(10, 9, 8, .93); } }

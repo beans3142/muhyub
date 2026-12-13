@@ -55,38 +55,56 @@ async function moment() {
   lead(S.lead); $('#foe').classList.add('near');
   await wait(1300);
   document.body.classList.add('frozen');
-  const box = $('#glints'), labels = $('#labels'); box.innerHTML = ''; labels.innerHTML = '';
+  const box = $('#glints'), labels = $('#labels'); box.innerHTML = ''; labels.innerHTML = ''; box.classList.remove('aim'); labels.classList.remove('aim'); /* 앞 찰나에서 짚은 채 남은 흐림을 지운다 */
   S.lights.forEach((L, i) => {
     const b = document.createElement('button'); b.className = 'glint'; b.style.setProperty('--d', i * 160 + 'ms'); place(b, L.at);
     b.setAttribute('aria-label', L.name);
     const lab = document.createElement('div'); lab.className = 'label'; lab.style.setProperty('--d', i * 160 + 120 + 'ms');
     lab.innerHTML = (L.art ? `<em>${L.art}</em>` : '') + `<b>${L.name}</b><small>${L.sub}</small>`;
-    const [x, y] = spot(L.at), left = innerWidth <= 760 ? x > innerWidth * .55 || (AT[L.at].x < 50 && x > innerWidth * .4) : AT[L.at].x < 50, gap = innerWidth <= 760 ? 20 : 30;
-    lab.classList.add(left ? 'to-l' : 'to-r'); lab.style.top = (y - 14) + 'px';
-    if (left) lab.style.right = (innerWidth - x + gap) + 'px'; else lab.style.left = (x + gap) + 'px';
-    const hot = on => { if (busy) return; b.classList.toggle('hot', on); lab.classList.toggle('hot', on); box.classList.toggle('aim', on); labels.classList.toggle('aim', on); };
+    lab.classList.add('box'); lab.dataset.i = i;
+    const hot = on => { if (busy) return; b.classList.toggle('hot', on); lab.classList.toggle('hot', on); box.classList.toggle('aim', on); labels.classList.toggle('aim', on); const ln = document.querySelector(`#leads path[data-i="${i}"]`); ln && ln.classList.toggle('hot', on); document.querySelector('#leads').classList.toggle('aim', on); };
     for (const el of [b, lab]) { el.addEventListener('mouseenter', () => hot(true)); el.addEventListener('mouseleave', () => hot(false)); el.addEventListener('click', () => pick(L, b, lab)); }
     b.addEventListener('focus', () => hot(true)); b.addEventListener('blur', () => hot(false));
     box.appendChild(b); labels.appendChild(lab);
-    if (innerWidth <= 760) {                         // 폰: 화면 밖으로 나가지 않게 밀어 넣는다
-      let r = lab.getBoundingClientRect();
-      if (r.right > innerWidth - 10 && lab.classList.contains('to-r')) { lab.classList.replace('to-r', 'to-l'); lab.style.left = ''; lab.style.right = (innerWidth - x + gap) + 'px'; r = lab.getBoundingClientRect(); }
-      else if (r.left < 10 && lab.classList.contains('to-l')) { lab.classList.replace('to-l', 'to-r'); lab.style.right = ''; lab.style.left = (x + gap) + 'px'; r = lab.getBoundingClientRect(); }
-      const shift = r.left < 10 ? 10 - r.left : r.right > innerWidth - 10 ? innerWidth - 10 - r.right : 0;
-      if (shift) { lab.style.right = ''; lab.style.left = (r.left + shift) + 'px'; lab.classList.add('pushed'); }
-    }
   });
+  layoutBoxes(S);
   busy = false;
 }
+// 선택지 상자(2026-12-14 사용자 스케치): 빛은 몸 위에 그대로 두고, 글은 양옆 칸의 상자에 모아 빛과 선으로 잇는다. 글이 그림 위에 흩어지거나 서로 겹치지 않는다
+function layoutBoxes(S) {
+  const mob = innerWidth <= 760, W = innerWidth, H = innerHeight, labs = [...$('#labels').children];
+  const colW = mob ? Math.floor((W - 30) / 2) : Math.min(380, Math.floor(W * .27));
+  const colX = { l: mob ? 10 : Math.round(W * .03), r: mob ? W - 10 - colW : Math.round(W * .97) - colW };
+  const lr = $('#lead').getBoundingClientRect(), leadBottom = $('#lead').textContent ? lr.bottom + 14 : 70;
+  const roof = { l: leadBottom, r: mob ? leadBottom : 176 }, floor = H - 72;
+  const items = labs.map((lab, k) => { const L = S.lights[k], [x, y] = spot(L.at); return { lab, x, y, side: mob ? (x < W / 2 ? 'l' : 'r') : (AT[L.at].x < 50 ? 'l' : 'r') }; });
+  // 한쪽에 너무 몰리면 가운데에 가까운 것부터 건너편으로 옮긴다
+  for (let g = 0; g < 8; g++) {
+    const nl = items.filter(t => t.side === 'l').length, nr = items.length - nl; if (Math.abs(nl - nr) <= (mob ? 1 : 2)) break;
+    const from = nl > nr ? 'l' : 'r', mv = items.filter(t => t.side === from).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0]; mv.side = from === 'l' ? 'r' : 'l';
+  }
+  for (const side of ['l', 'r']) {
+    const col = items.filter(t => t.side === side).sort((a, b) => a.y - b.y);
+    let bottom = roof[side] - 8;
+    for (const t of col) { t.lab.style.left = colX[side] + 'px'; t.lab.style.right = ''; t.lab.style.width = colW + 'px'; t.lab.classList.toggle('to-l', side === 'l'); t.lab.classList.toggle('to-r', side === 'r'); const top = Math.max(t.y - 22, bottom + 8); t.lab.style.top = top + 'px'; bottom = top + t.lab.offsetHeight; }
+    const over = bottom - floor, room = col.length ? parseFloat(col[0].lab.style.top) - roof[side] : 0;
+    if (over > 0) for (const t of col) t.lab.style.top = (parseFloat(t.lab.style.top) - Math.min(over, room)) + 'px';
+  }
+  // 빛에서 상자로 잇는 선
+  let svg = $('#leads'); if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'leads'; document.body.appendChild(svg); }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.classList.toggle('aim', false);
+  svg.innerHTML = items.map((t, k) => { const r = t.lab.getBoundingClientRect(), ex = t.side === 'l' ? r.right : r.left, ey = r.top + 16, el = t.side === 'l' ? ex + 14 : ex - 14; return `<path data-i="${k}" style="--d:${k * 160 + 120}ms" d="M${t.x.toFixed(1)} ${t.y.toFixed(1)} L${el.toFixed(1)} ${ey.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}"/>`; }).join('');
+}
+
 
 async function pick(L, b, lab) {
   if (busy || paused) return; busy = true;
   b.classList.add('chosen'); lab.classList.add('chosen');
-  $('#glints').classList.add('gone'); $('#labels').classList.add('gone'); lead('');
+  $('#glints').classList.add('gone'); $('#labels').classList.add('gone'); $('#leads') && $('#leads').classList.add('gone'); lead('');
   const [x, y] = spot(L.at);
   await wait(420);                                   // 정적
   document.body.classList.toggle('frozen', false);
-  $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#glints').classList.toggle('gone', false); $('#labels').classList.toggle('gone', false);
+  $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#leads') && ($('#leads').innerHTML = ''); $('#glints').classList.toggle('gone', false); $('#labels').classList.toggle('gone', false); $('#leads') && $('#leads').classList.toggle('gone', false);
   if (L.kind === 'guard') { flash('soft', x, y); jolt(); say(L.out, L.at, 'done'); if (L.breath) breathSet(L.breath); }
   else if (L.kind === 'hurt') {
     wounds++; bleed[L.side] = Math.min(.85, bleed[L.side] + .45);
@@ -147,19 +165,20 @@ if (C || LIVE) {
   function defStep(plan) {
     const f = B.fighters[plan.who], sh = plan.shown || plan.myo, c = g => BOUT.chance(B, plan, g), key = DEF.막기[sh] ? sh : '평';
     const gs = ['막기', '흘리기', '피하기']; if (!c('되받아치기').no) gs.push('되받아치기');
-    const used = new Set(), L = gs.map(g => { const [nm, why] = DEF[g][key], opts = GAT[g].filter(x => !used.has(x)), at = opts[(lastAt[g] === opts[0] && opts[1]) ? 1 : 0] || opts[0]; used.add(at); lastAt[g] = at; return { at, name: nm, sub: `${c(g).word}. ${why}.${g === '되받아치기' ? ' 놓치면 깊다.' : ''}`, react: g }; });
+    const used = new Set(), L = gs.map(g => { const [nm, why] = DEF[g][key], opts = GAT[g].filter(x => !used.has(x)), at = opts[(lastAt[g] === opts[0] && opts[1]) ? 1 : 0] || opts[0]; used.add(at); lastAt[g] = at; return { at, name: nm, sub: `${why}.${g === '되받아치기' ? ' 놓치면 깊다.' : ''}${MV && MV.guardNote(sh, g) ? ' ' + MV.guardNote(sh, g) : ''}`, react: g }; });
     const learned=BOUT.defenseChoices(B,plan), spots=['face','neck','torso','wrist','blade','flank','legs'];
     for(const t of learned.slice(0,Math.max(0,7-L.length))){const at=spots.find(x=>!used.has(x));used.add(at);L.push({at,name:t.name,sub:t.tip,react:{guard:t.guard,strategy:t.strategy}});}
     const aimTxt = plan.aim ? ` ${plan.aim} 쪽이다.` : '';
     return { def: 1, lead: `${f.n}${BOUT.statusOf(B,plan.who).length ? ' · '+BOUT.statusOf(B,plan.who).slice(0,2).join(' · ') : ''} — ${plan.tell}. ${W[sh] ? W[sh] + ' ' : ''}「${plan.art}」${aimTxt}`, lights: L };
   }
-  // 내 찰나: 고정된 세 개가 아니라 그 순간 쓸 만한 수를 고른다. 결이 맞는 빠른 수, 무거운 수, 상황 수(상처 노리기·몰아치기·허초·숨 고르기) 가운데 셋, 그리고 품속
+  // 내 찰나(2026-12-14 사용자: 미래를 알면 안 된다): 「결이 맞는다」 같은 예고 없이, 어디를 어떤 수법으로 왜 치는지 장면으로 적는다.
+  // 막힌 길은 다음 두 수 동안 빠지고(「이건 통하기 힘들겠다」), 그 뒤엔 「아까는 막혔지만 이번엔 무겁게」로 다시 열린다(draft/moves.js)
   const PAT = { 왼팔: 'wrist', 오른팔: 'wrist', 왼다리: 'legs', 오른다리: 'legs', 몸통: 'flank' };
-  let lastForm = null;
+  let lastForm = null, MV = null;
   function atkStep() {
     const me = B.fighters.me, foe = B.fighters[foeId], o = BOUT.options(B), fs = o.forms, sv = BOUT.seenOf(B, foeId);
     const has = k => o.myos.some(m => m.k === k), sm = k => BOUT.MYO[k].fam ? BOUT.styleMul(BOUT.MYO[k].fam, sv.sty) : 1, M = k => BOUT.MYO[k];
-    const rnd = a => a[Math.floor(Math.random() * a.length)];
+    const rnd = a => a[Math.floor(Math.random() * a.length)], G = MOVES.GRP;
     const fastK = ['쾌', '환', '변', '유'].filter(has).sort((a, b) => sm(b) - sm(a));
     const heavyK = ['중', '강'].filter(has).sort((a, b) => sm(b) - sm(a));
     const fast = fastK[0] || '평', heavy = heavyK[0] || '평';
@@ -167,31 +186,32 @@ if (C || LIVE) {
     const lightPool = byPow.slice(0, Math.max(1, Math.ceil(byPow.length / 2))), lp = fresh(lightPool), light = rnd(lp.length ? lp : lightPool);
     const deepPool = fresh(byPow.slice(Math.floor(byPow.length / 2))).filter(x => x !== light);
     const deep = deepPool.length ? rnd(deepPool) : byPow[byPow.length - 1];
-    const end = foe.hp < .3, low = me.sta < .35;
-    const qs = BOUT.peekX(B, fast, foeId)[0].id === 'me';
-    const fit = k => sm(k) > 1 ? '결이 맞는다. ' : sm(k) < 1 ? '결이 어긋난다. ' : '';
-    const atk = (at, form, k, sub, aim) => ({ at, name: `「${form.n}」 ${M(k).name}`, art: M(k).g, sub, choice: { kind: 'atk', form, myo: k, target: foeId, aim: aim || undefined } });
-    const L = [
-      atk('flank', light, fast, `${fit(fast)}${M(fast).tip.split(' · ')[0]}. ${qs ? '한 번 더 움직일 틈이 난다.' : ''}`),
-      atk(end ? 'neck' : 'torso', deep, heavy, `${fit(heavy)}${M(heavy).tip.split(' · ').slice(0, 2).join('. ')}.`),
-    ];
-    // 상황 수 후보
+    const end = foe.hp < .3, low = me.sta < .35, thought = MV.begin(), taken = new Set();
+    const atk = (form, k, at, x = {}) => { const l = MV.line(form, k, at, x); taken.add(l.at); return { at: l.at, name: l.name, art: M(k).g, sub: l.sub, meta: l, choice: { kind: 'atk', form, myo: k, target: foeId, aim: x.aim || undefined, spot: l.part || undefined } }; };
+    const L = [atk(light, fast, MV.pickAt(G[fast], taken))];
+    L.push(atk(deep, heavy, MV.pickAt(G[heavy], taken, end)));
+    // 앞의 실패를 딛고 다시 여는 길(막힌 지 두 수가 지난 뒤)
+    for (const r of MV.reopens(has, light, deep, taken)) { taken.add(r.at); L.push({ at: r.at, name: r.name, art: M(r.myo).g, sub: r.sub, meta: r, choice: { kind: 'atk', form: r.form, myo: r.myo, target: foeId, spot: r.part || undefined } }); }
+    // 상황 수 후보: 내 눈으로 확인한 상처, 겪어 본 뒤의 허초
     const extra = [];
     const weak = (foe.info && [...foe.info.seen].filter(s => s.startsWith('hurt:')).map(s => s.slice(5)).filter(p => foe.hurt && foe.hurt[p]).sort((a, b) => foe.hurt[b] - foe.hurt[a])[0]) || null;
-    if (weak) { const f2 = rnd(fs.filter(x => x !== light && x !== deep).concat([light])); extra.push(atk(PAT[weak] || 'flank', f2, fast, `상처 난 ${weak}${(weak.charCodeAt(weak.length - 1) - 0xac00) % 28 ? "을" : "를"} 노린다. 맞으면 상처가 깊어진다.`, weak)); }
+    const free = (want, g) => want && !taken.has(want) ? want : MV.pickAt(g, taken);
+    if (weak) { const f2 = rnd(fs.filter(x => x !== light && x !== deep).concat([light])); extra.push(() => atk(f2, fast, free(PAT[weak], G[fast]), { part: weak, aim: weak, intent: '상처를 다시 벌린다' })); }
     const trick = ['변', '환', '유'].find(k => has(k) && k !== fast);
-    if (trick) { const f3 = rnd(fs.filter(x => x !== light && x !== deep).length ? fs.filter(x => x !== light && x !== deep) : fs); extra.push(atk('face', f3, trick, `${fit(trick)}${M(trick).tip.split(' · ').slice(0, 2).join('. ')}.`)); }
-    if (heavyK[1] && heavyK[1] !== heavy) extra.push(atk('torso', deep, heavyK[1], `${fit(heavyK[1])}${M(heavyK[1]).tip.split(' · ').slice(0, 2).join('. ')}.`));
-    if (fastK[1] && fastK[1] !== fast && fastK[1] !== trick) extra.push(atk('flank', light, fastK[1], `${fit(fastK[1])}${M(fastK[1]).tip.split(' · ')[0]}.`));
+    if (trick) { const f3 = rnd(fs.filter(x => x !== light && x !== deep).length ? fs.filter(x => x !== light && x !== deep) : fs); extra.push(() => atk(f3, trick, MV.pickAt(G[trick], taken))); }
+    if (heavyK[1] && heavyK[1] !== heavy) extra.push(() => atk(deep, heavyK[1], MV.pickAt(G[heavyK[1]], taken)));
+    if (fastK[1] && fastK[1] !== fast && fastK[1] !== trick) extra.push(() => atk(light, fastK[1], MV.pickAt(G[fastK[1]], taken)));
     const back = { at: 'legs', name: low ? '숨부터 고른다' : rnd(['반 걸음 물러선다', '칼을 거두고 자리를 잡는다', '거리를 벌려 숨을 고른다']), sub: `숨을 고르고 받을 자리를 잡는다.${low ? ' 숨이 턱에 찼다.' : ''}`, choice: { kind: 'stance' } };
-    if (weak) L.push(extra.shift()); else if (extra.length && BOUT.adaptation(me,foe).exchanges>=2) L.push(rnd(extra));
-    for(const t of BOUT.attackTactics(B,foeId).slice(0,2)) L.push({at:'wrist',name:t.name,sub:t.tip,choice:{kind:'atk',form:t.form,myo:t.myo,target:foeId,aim:t.aim,tactic:t.tactic}});
+    if (weak) L.push(extra.shift()()); else if (extra.length && BOUT.adaptation(me, foe).exchanges >= 2) L.push(rnd(extra)());
+    const aid = BOUT.aidFor(B), room = 7 - L.length - 1 - (aid ? 1 : 0);
+    for (const t of BOUT.attackTactics(B, foeId).slice(0, Math.max(0, Math.min(2, room)))) L.push({ at: 'wrist', name: t.name, sub: t.tip, choice: { kind: 'atk', form: t.form, myo: t.myo, target: foeId, aim: t.aim, tactic: t.tactic } });
     L.push(back);
-    const aid = BOUT.aidFor(B); if (aid) L.push({ at: 'wrist', name: aid + '을 쓴다', sub: '품속의 약을 쓴다. 그사이 상대가 움직인다.', choice: { kind: 'item', item: aid } });
-    // 같은 자리에 빛이 겹치지 않게
-    const seen = new Set(), spots = ['flank', 'torso', 'face', 'wrist', 'legs', 'neck', 'blade'];
-    for (const l of L) { if (seen.has(l.at)) l.at = spots.find(x => !seen.has(x)); seen.add(l.at); }
-    return { lead: end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : rnd([`${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 칼이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 ')), lights: L };
+    if (aid) L.push({ at: 'wrist', name: aid + '을 쓴다', sub: '품속의 약을 쓴다. 그사이 상대가 움직인다.', choice: { kind: 'item', item: aid } });
+    // 같은 자리에 빛이 겹치지 않게(장면으로 적은 수는 제자리, 나머지가 비킨다)
+    const seen = new Set(L.filter(l => l.meta).map(l => l.at)), spots = ['flank', 'torso', 'face', 'wrist', 'legs', 'neck', 'blade'];
+    for (const l of L) { if (l.meta) continue; if (seen.has(l.at)) l.at = spots.find(x => !seen.has(x)); seen.add(l.at); }
+    const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : rnd([`${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 칼이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
+    return { lead: thought ? `${thought} ${base}` : base, lights: L };
   }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
   async function showEv(evs, at) {
@@ -217,7 +237,7 @@ if (C || LIVE) {
     STEPS.length = 0; STEPS.push(S); step = 0;
     document.body.classList.toggle('defend', !!S.def);
     return new Promise(async res => {
-      pickHook = res; await moment(); window.BOUT_COMMAND=S.def?null:c=>{if(!pickHook||busy)return;busy=true;const r=pickHook;pickHook=null;document.body.classList.remove('frozen');document.querySelector('#foe').classList.remove('near');document.querySelector('#glints').innerHTML='';document.querySelector('#labels').innerHTML='';r({choice:c,at:'wrist'});};
+      pickHook = res; await moment(); window.BOUT_COMMAND=S.def?null:c=>{if(!pickHook||busy)return;busy=true;const r=pickHook;pickHook=null;document.body.classList.remove('frozen');document.querySelector('#foe').classList.remove('near');document.querySelector('#glints').innerHTML='';document.querySelector('#labels').innerHTML='';document.querySelector('#leads')&&(document.querySelector('#leads').innerHTML='');r({choice:c,at:'wrist'});};
       const k = S.def ? (B.fighters.me.hp < .4 ? 2 : 1) : (B.fighters[foeId].hp < .35 ? 1 : 0);
       window.NEXT = ['wait:500', `hover:.glint >> nth=${2 - k}`, 'wait:700', `hover:.glint >> nth=${k}`, 'wait:900', `click:.glint >> nth=${k}`];
     });
@@ -227,10 +247,10 @@ if (C || LIVE) {
   pick = async function (L, b, lab) {
     if (busy || paused || !pickHook) return; busy = true;
     b.classList.add('chosen'); lab.classList.add('chosen');
-    $('#glints').classList.add('gone'); $('#labels').classList.add('gone'); lead('');
+    $('#glints').classList.add('gone'); $('#labels').classList.add('gone'); $('#leads') && $('#leads').classList.add('gone'); lead('');
     await wait(420);
     document.body.classList.toggle('frozen', false);
-    $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#glints').classList.toggle('gone', false); $('#labels').classList.toggle('gone', false);
+    $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#leads') && ($('#leads').innerHTML = ''); $('#glints').classList.toggle('gone', false); $('#labels').classList.toggle('gone', false); $('#leads') && $('#leads').classList.toggle('gone', false);
     $('#foe').classList.toggle('near', false);
     const r = pickHook; pickHook = null; window.BOUT_COMMAND=null; r(L);
   };
@@ -243,7 +263,8 @@ window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.w
         const L = await ask(atkStep());
         if (L.choice && L.choice.form) lastForm = L.choice.form;
         busy = true; $('#foe').classList.toggle('stagger', false);
-        await showEv(BOUT.act(B, L.choice), L.at);
+        const evs = BOUT.act(B, L.choice); MV.record(L.choice, L.meta, evs);
+        await showEv(evs, L.at);
       } else {
         const plan = BOUT.intent(B);
         const L = await ask(defStep(plan));
@@ -258,7 +279,7 @@ window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.w
     if (LIVE) parent.postMessage({ type: 'bout-result', result: r }, '*'); else location.reload();
   }
   function start(spec) {
-    B = BOUT.create(spec); foeId = spec.foes[0].id;
+    B = BOUT.create(spec); foeId = spec.foes[0].id; MV = MOVES.mem(B, foeId);
     const f = B.fighters[foeId], img = $('#foe img');
     img.src = spec.foes[0].src || (window.CAST ? CAST.img(spec.foes[0].img) : img.src); img.alt = f.n;
     // 게임이 보낸 키 비율: 상대가 나보다 작으면 작게, 크면 조금 크게 선다

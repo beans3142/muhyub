@@ -847,11 +847,13 @@
             (B.R() * 2 - 1) * clamp(B.spec.context?.variance || 0.2, 0.1, 0.4));
   }
   // 공격: a가 d에게 form을 묘리 mk로. guard는 막는 쪽이 고른 받는 법(없으면 그냥 받는다). aim: 노리는 곳
-  function strike(B, who, to, form, mk, guard, aim) {
+  // spot: 화면이 장면으로 적은 자리(상처가 남으면 거기). aim과 달리 급소·상처 배율은 건드리지 않는다
+  function strike(B, who, to, form, mk, guard, aim, spot) {
     const a = B.fighters[who],
       d = B.fighters[to];
     if (!a || !d || !a.alive || !d.alive) return [];
     if (aim && (!PART.includes(aim) || d.missing.includes(aim))) aim = null;
+    if (spot && (!PART.includes(spot) || d.missing.includes(spot))) spot = null;
     mk = MYO[mk] ? mk : W2M[mk] || "평";
     const adjustment = guard && typeof guard === "object" ? guard : null;
     if (adjustment) guard = adjustment.guard;
@@ -1006,7 +1008,7 @@
         (e.crit ? 1.4 : 1);
       if (B.R() < pr) {
         const validParts = PART.filter((p) => !d.missing.includes(p));
-        const pt = aim || validParts[(B.R() * validParts.length) | 0],
+        const pt = aim || spot || validParts[(B.R() * validParts.length) | 0],
           was = lvOf(d, pt);
         const add = dmg >= 0.3 || (e.crit && dmg >= 0.2) ? 2 : 1,
           lv = Math.min(3, was + add);
@@ -1808,7 +1810,7 @@
       spend(me, mk, form);
       const d = B.fighters[to];
       const guard = d ? decideGuard(B, d, me, mk) : null;
-      ev.push(...strike(B, "me", to, form, mk, guard, choice.aim));
+      ev.push(...strike(B, "me", to, form, mk, guard, choice.aim, choice.spot));
       wait += myoWait(me, mk);
       me.chain = mk === "쾌" ? me.chain + 1 : 0;
       if (mk === "유") me.stance = "유";

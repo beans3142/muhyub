@@ -92,7 +92,7 @@ const place = {
 };
 
 // ---------- 흐름: 판정기가 정한 차례대로 컷을 낸다 ----------
-const B = BOUT.create(spec);
+const B = BOUT.create(spec); const MV = window.MOVES ? MOVES.mem(B, B.main) : null;
 async function showCut(c) {
   const d = make(c); await place[MODE](d, c);
   requestAnimationFrame(() => d.classList.add('in'));
@@ -113,21 +113,23 @@ function beat(e) {
 let lastBy = 'me';
 const POLW = { 몰아친다: '강공', 버틴다: '보통', 흘린다: '속공' }, POLR = { 몰아친다: null, 버틴다: '막기', 흘린다: '흘리기' };
 const pol = () => $('#pol').lastChild.textContent;
-// 내 차례의 고비: 공격(방침이 정한 무게로 결이 맞는 초식)·방어·회피
+// 내 차례의 고비: 공격·방어·회피. 공격은 판정 예고 없이 어디를 어떤 수법으로 왜 치는지 적는다(2026-12-14, draft/moves.js)
 function haltCut() {
   const me = B.fighters.me, tg = B.fighters[B.main] && B.fighters[B.main].alive ? B.fighters[B.main] : BOUT.options(B).targets.map(id => B.fighters[id])[0];
-  const fs = BOUT.options(B).forms, good = fs.find(f => BOUT.styleMul(f.sty, tg.sty) > 1) || fs[0];
+  const fs = BOUT.options(B).forms, seen = BOUT.seenOf(B, tg.id).sty, good = fs.find(f => seen && BOUT.styleMul(f.sty, seen) > 1) || fs[0];
   const w = POLW[pol()], end = tg.hp < .3 || (tg.mob && tg.count <= 1);
   const h = Y.halt({ k: end ? 'fall' : 'hit', who: 'me', to: tg.id, art: good.n });
   const J = n => n + ((n.charCodeAt(n.length - 1) - 0xac00) % 28 ? '이' : '가');
   const body = BOUT.statusOf(B,'me').slice(0,2).join(' · ');
   const line = end ? `${J(tg.n)} 비틀거린다. 끝낼 틈이다.` : me.hp < .35 ? '숨이 턱에 찬다. 어떻게 할까.' : B.lastHit === 'me' ? `${J(tg.n)} 칼을 되돌리기 전이다. 어떻게 할까.` : BOUT.queue(B, 2)[1] === 'me' ? '내 칼이 먼저 돈다. 한 번 더 들어갈 틈이 있다.' : `${J(tg.n)} 자세를 고쳐 잡는다. 어떻게 할까.`;
   h.html = h.html.replace(/<p class="nar">[\s\S]*?<\/p>/, `<p class="nar">${body ? body+'. ' : ''}${line}</p>`);
-  h.choices = [{ cat: '공격', t: `${good.n} — ${tg.n}`, s: `${w}${BOUT.styleMul(good.sty, tg.sty) > 1 ? ' · 결이 맞는다' : ''}${end ? ' · 끝을 낸다' : ''}` },
+  const mk0 = BOUT.W2M[w] || '평', mk = BOUT.owned(me, mk0) ? mk0 : '평', mv = MV && !tg.mob ? (MV.begin(), MV.line(good, mk, MV.pickAt(MOVES.GRP[mk], new Set(), end), end ? { intent: '단번에 끝을 낸다' } : {})) : null;
+  if (MV && MV.thought) h.html = h.html.replace(/<p class="nar">/, `<p class="nar">${MV.thought} `);
+  h.choices = [{ cat: '공격', t: mv ? mv.name : `「${good.n}」로 ${tg.n} 무리를 친다`, s: mv ? mv.sub : `${w}` },
     { cat: '방어', t: '칼을 세워 받는다', s: '크게 줄인다 · 무거운 수엔 깨진다' },
     { cat: '회피', t: me.hp < .3 && spec.canFlee ? '틈을 보아 빠진다' : '옆으로 비킨다', s: me.hp < .3 && spec.canFlee ? '싸움은 진 것이 된다' : '빠르기 싸움 · 차례가 빨리 돌아온다' }];
   const item=BOUT.aidFor(B);if(item)h.choices.push({cat:'용약',t:item+'을 쓴다',s:'품속의 약을 쓴다. 그사이 상대가 움직인다.'});
-  return { h, tg, good, w, item };
+  return { h, tg, good, w, item, mv, mk };
 }
 window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.waiting(B) === 'me') window.BOUT_COMMAND(BOUT.autoChoice(B)); };
 async function run() {
@@ -141,7 +143,8 @@ async function run() {
     else if (id === 'me') {
       const H = haltCut(), d = await showCut(H.h); cat = await ask(d); window.NEXT = null; await sleep(420); d.classList.add('decided');
       const flee = cat === '회피' && B.fighters.me.hp < .3 && spec.canFlee;
-      evs = BOUT.act(B, cat?.statusChoice?cat.statusChoice:cat==='용약'?{kind:'item',item:H.item}:cat === '공격' ? { kind: 'atk', form: H.good, weight: H.w, target: H.tg.id } : cat === '방어' ? { kind: 'guard', guard: '막기' } : flee ? { kind: 'flee' } : { kind: 'evade' });
+      evs = BOUT.act(B, cat?.statusChoice?cat.statusChoice:cat==='용약'?{kind:'item',item:H.item}:cat === '공격' ? { kind: 'atk', form: H.good, weight: H.w, myo: H.mk, target: H.tg.id, spot: H.mv && H.mv.part || undefined } : cat === '방어' ? { kind: 'guard', guard: '막기' } : flee ? { kind: 'flee' } : { kind: 'evade' });
+      if (cat === '공격' && MV && H.mv) MV.record({ kind: 'atk', form: H.good, myo: H.mk }, H.mv, evs);
     } else evs = (window.BOUT_AUTO && window.BOUT_AUTO.on) ? BOUT.step(B) : BOUT.step(B, () => POLR[pol()]);
     let first = true;
     for (const e of evs) {

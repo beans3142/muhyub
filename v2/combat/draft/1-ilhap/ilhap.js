@@ -171,7 +171,7 @@ function bestMyo() {
 }
 function hintMyo(k) {
   const fam = (BOUT.MYO[k] || {}).fam;
-  for (const el of $$('.plates-foe .plate')) { const id = el.dataset.id, s = BOUT.seenOf(B, id), good = fam && BOUT.styleMul(fam, s.sty) > 1; fig(id) && fig(id).classList.toggle('weak', !!good); el.classList.toggle('on', !!good); }
+  for (const el of $$('.plates-foe .plate')) { const id = el.dataset.id, good = false; /* 결이 맞는 상대를 미리 밝히지 않는다(2026-12-14) */ fig(id) && fig(id).classList.toggle('weak', !!good); el.classList.toggle('on', !!good); }
 }
 
 // ---------- 받기: 상대가 들어올 때 기척을 보고 받는 법을 고른다 ----------
@@ -185,7 +185,7 @@ function askGuard(plan) {
       const c = BOUT.chance(B, plan, g); if (c.no) return;
       if (c.p > bp) { bp = c.p; bi = i; }
       const b = document.createElement('button'); b.className = 'wt g'; b.style.setProperty('--i', i); b.dataset.g = g;
-      b.innerHTML = `<b>${g}</b><small>${c.word}${c.sure ? '' : ' · 어림'}</small><em>${GNOTE[g]}</em>`;
+      b.innerHTML = `<b>${g}</b><em>${GNOTE[g]}</em>`; /* 2026-12-14 사용자: 미래를 알면 안 된다. 될 듯한 정도(반반이다·어렵다)를 미리 적지 않는다 */
       b.onclick = () => { box.classList.add('done'); setTimeout(() => { box.hidden = true; box.classList.remove('done'); }, 300); res(g); };
       box.appendChild(b);
     });
