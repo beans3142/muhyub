@@ -333,9 +333,9 @@
       C.byPoison[id] ||
       C.byPoison[t.samples.find((s) => !s.identified)?.id] ||
       C.byPoison.mihun;
-    if (!spendWork(P)) return { ok: false, text: "이번 달의 연구는 마쳤다." };
     if (t.materials.herb < 1)
       return { ok: false, text: "감별할 약재가 부족하다." };
+    if (!spendWork(P)) return { ok: false, text: "이번 달의 연구는 마쳤다." };
     t.materials.herb--;
     const skill = S.skill(P, "identify");
     if (skill + 15 < p.tier * 25)
@@ -880,6 +880,8 @@
       ],
     ];
     const t = P.toxicology;
+    if(t.materials.herb<1)actions.splice(actions.findIndex(a=>a[0]==='research'),1);
+    if(!Object.keys(P.statuses||{}).length&&!P.hurt){for(const id of ['treat','expert']){const k=actions.findIndex(a=>a[0]===id);if(k>=0)actions.splice(k,1);}}
     for (const key of t.recipes) {
       const d = C.byPoison[key];
       if (d)
@@ -932,7 +934,7 @@
     if (!chosen) {
       const ch = yield {
         ask: "독학과 처치",
-        text: "봉한 약재와 독낭, 몸에 남은 증상을 살핀다. 무엇에 시간을 쓸까.",
+        text: "봉한 약재와 독낭, 몸에 남은 증상을 살핀다. 무엇에 시간을 쓸까."+(t.materials.herb<1?" 감별할 약재가 없어 먼저 재료를 구해야 한다.":""),
         options: actions.map((x) => x.slice(1)),
       };
       chosen = actions[ch]?.[0] || "exit";

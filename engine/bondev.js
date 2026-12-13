@@ -117,12 +117,14 @@ LIFE.bondTalk = function (P, n) {
 // ---------- 묻고 고르는 틀 ----------
 // o: [{ t, h, need(P), go: function*(P, n) }]
 function* ask(P, title, text, n, opts) {
+  if(n?.storyOnly)return;
   const i = I(), l = opts.filter(o => !o.need || o.need(P, n));
   if (!l.length) return;
   if (LIFE.RP && n && typeof n === 'object') text = LIFE.RP.leadText(P, n, text); // 32단계: 지난 일을 짚는 한 줄(engine/rapport.js)
   const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${l[ch].t}`, 'pick', P.month);
   if (n && typeof n === 'object') (n.log = n.log || []).push(`${P.age}세 · ${title}`); // 인연 연대기
+  P.curPick=l[ch].t;
   yield* l[ch].go(P, n);
   if (LIFE.RP && n && typeof n === 'object' && P.alive) { LIFE.RP.noteEvent(P, n, title, l[ch].t); LIFE.RP.saw(P, n); }
   return l[ch].t;
@@ -198,7 +200,7 @@ const PEERS = [
   { k: 'debt', on: (P, n) => (n.age || 20) >= 16, title: '동료의 빚',
     s: (P, n) => `${J(n.name, '이가')} 노름빚에 몰렸다. 빚쟁이들이 ${n.org ? `${n.org}에까지` : '집에까지'} 찾아와 행패를 부린다. ${stage(n) >= 2 ? (((n.age || 30) < P.age || (n.rels || []).some(r => /사제|제자|수하/.test(r)) ? `"…죄송합니다. 말씀드릴 데가 달리 없습니다."` : `"…미안하다. 너한테밖에 말할 데가 없다."`)) : (n.sex === 'f' ? '그녀는' : '그는') + ' 내게 아무 말도 하지 않았다. 남에게 들었다.'}`,
     o: [
-      { t: '대신 갚아 준다', h: P => `${I().money(cost(P, 1))}`, need: P => P.wealth >= cost(P, 1) + 0.5, go: function* (P, n) { P.wealth -= cost(P, 1); P.flags.softN = (P.flags.softN || 0) + 1; if (P.flags.softN >= 2) I().gainTrait(P, '정에 약한 사람', '또 아는 사람의 빚을 대신 갚았다.'); say(P, `빚을 갚아 주었다. ${J(n.name, '이가')} 고개를 들지 못했다. "꼭 갚을게." ${P.R() < 0.4 ? '두 해 뒤 정말로 갚았다.' : ''}`); yield* fx(P, ['bond+12'], n); } },
+      { t: '대신 갚아 준다', h: P => `${I().money(cost(P, 1))}`, need: P => P.wealth >= cost(P, 1) + 0.5, go: function* (P, n) { const paid=cost(P,1);P.wealth-=paid;n.debt=(n.debt||0)+paid;n.debtY=P.year;P.flags.softN = (P.flags.softN || 0) + 1; if (P.flags.softN >= 2) I().gainTrait(P, '정에 약한 사람', '또 아는 사람의 빚을 대신 갚았다.'); say(P, `빚을 갚아 주었다. ${J(n.name, '이가')} 고개를 들지 못했다. "꼭 갚을게." 갚겠다는 약속은 아직 약속이었다.`); yield* fx(P, ['bond+12'], n); } },
       { t: '빚쟁이들을 찾아가 담판한다', h: '위압', need: P => P.realm >= 1, go: function* (P, n) { if (ok(P, '위압', 50)) { say(P, `노름판 주인 앞에서 탁자를 손바닥으로 눌렀다. 탁자가 반으로 갈라졌다. "이자는 없는 걸로 하지." 주인이 장부에서 이자를 지웠다.`, 'ok'); yield* fx(P, ['bond+10', 'infamy+5'], n); } else { say(P, '담판은 주먹다짐이 됐다. 이자는 그대로였고 원한만 늘었다.', 'ng'); yield* fx(P, ['bond+4', 'hurt:경상'], n); } } },
       { t: '함께 일해 갚자고 한다', go: function* (P, n) { say(P, `석 달 동안 둘이 표국 짐을 지고 날랐다. 빚은 다 갚았고 ${J(n.name, '은는')} 노름판에 다시 가지 않았다. ${voice(P, n)}`); yield* fx(P, ['bond+10', 'grow:지속'], n); } },
       { t: '스스로 해결하라 한다', go: function* (P, n) { say(P, `"네가 진 빚이다." ${J(n.name, '이가')} 아무 말 없이 돌아섰다.`, 'muted'); yield* fx(P, ['bond-8'], n); } },
@@ -308,7 +310,7 @@ function lastWord(P, n) {
 }
 BE.farewell = function (P) {
   const i = I(), gone = !P.alive;
-  const near = P.bonds.filter(b => b.alive && !b.captive && (b.bond || 0) >= 25 && !(b.rels || []).includes('원수') && (b.rels || []).length).sort((a, b) => (b.bond || 0) - (a.bond || 0)).slice(0, 3);
+  const near = P.bonds.filter(b => b.alive && !b.captive && !b.storyOnly && (b.bond || 0) >= 25 && !(b.rels || []).includes('원수') && (b.rels || []).length).sort((a, b) => (b.bond || 0) - (a.bond || 0)).slice(0, 3);
   if (near.length) {
     say(P, `${gone ? '떠난 뒤' : '마지막에'}, 남은 이들이 나를 두고 한마디씩 했다.`, 'big');
     for (const n of near) say(P, `${n.name}(${(n.rels || [])[0]}): ${lastWord(P, n)}`, 'bond');
@@ -553,7 +555,7 @@ BE.year = function* (P) {
   if (P.R() < 0.2 && (yield* between(P))) return; // 가끔은 나와 그 사람이 아니라, 내 사람 둘 사이의 일이다
   const i = I(), pool = [];
   for (const b of BOOK) {
-    let ppl = i.relPeople(P, b.rel).filter(n => !n.captive && n.alive && !(n.cut && n.cut.m === 'hostile') && !(n.rels || []).includes('원수'));
+    let ppl = i.relPeople(P, b.rel).filter(n => !n.captive && !n.storyOnly && n.alive && !(n.cut && n.cut.m === 'hostile') && !(n.rels || []).includes('원수'));
     if (b.men && !ppl.length && i.myMen(P) >= 5) { const n = (P._menHead && P._menHead.alive) ? P._menHead : (P._menHead = i.makeNpc(P, '수하들의 맏이', [-2, 0], { martial: true })); if (!P.bonds.includes(n)) { i.meet(P, n, '수하'); n.bond = 30; } ppl = [n]; }
     const used = P.beUsed || (P.beUsed = {});
     // 같은 갈래의 일은 사람만 바꿔 해마다 되풀이되지 않게, 네 해에 한 번(2026-12-03 QA: 두 해 연속 '피투성이로 실려 왔다')

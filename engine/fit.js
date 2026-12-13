@@ -297,10 +297,10 @@ E.memberOffers = function (P) {
 // ---------- 3-2 소속의 일과(2026-12-02) ----------
 // 소속에 몸담은 사람이 "하던 대로 지낸다"를 고르면 아무 일 없이 지나가지 않는다. 그 소속의 하루가 한 장면으로 온다:
 // 윗사람의 가르침, 사형제·동료와의 대련, 아랫사람 가르치기, 일과 노동, 밤의 수다. 이름은 이미 아는 사람을 먼저 쓴다
-function peers(P, f) { const { relPeople } = I(); return relPeople(P, f.lad === 'sect' ? ['사형', '사저', '사제', '사매'] : ['동료', '사형', '사제', '벗']).filter(b => !b.captive); }
+function peers(P, f) { const { relPeople } = I(); return relPeople(P, f.lad === 'sect' ? ['사형', '사저', '사제', '사매'] : ['동료', '사형', '사제', '벗']).filter(b => !b.captive&&!b.storyOnly&&(b.fid===f.id||b.org===f.n)&&(!LIFE.CONT||LIFE.CONT.contact(P,b)==='visit')); }
 function peerOf(P, f, up) {
   const { makeNpc, meet, J } = I(), sect = f.lad === 'sect';
-  const l = peers(P, f).filter(b => up == null || (up ? (b.age || 0) >= P.age : (b.age || 0) < P.age));
+  const l = peers(P, f).filter(b => up == null || (up ? (b.age || 0) >= P.age : (b.age || 0) < P.age&&(b.realm||0)<=P.realm));
   if (l.length) return pk2(P, l);
   const rel = sect ? (up ? (P.R() < 0.5 ? '사형' : '사저') : (P.R() < 0.5 ? '사제' : '사매')) : '동료';
   const n = makeNpc(P, sect ? rel : `${f.n}의 동료`, up ? [0, 1] : [-1, 0]); n.org = f.n; n.fid = f.id; n.home = f.at; n.age = Math.max(8, P.age + (up ? 2 + Math.floor(P.R() * 6) : -(2 + Math.floor(P.R() * 5))));
@@ -415,7 +415,7 @@ E.elixirDay = function* (P) {
     : demon ? fresh(P, 'ex_d', ['성화의 날. 제단 앞에 붉은 함이 놓였다. 교도들이 이마를 땅에 댔다.', '성화의 날. 천마의 이름을 세 번 외자 단주가 붉은 함을 열었다.']) : '';
   if (me) {
     P.flags.sectPillY=P.year; m.elixirMerit=P.merit;
-    const helpers = I().relPeople(P, ['스승', '사형', '사저', '사제', '사매', '벗', '의형제', '동료']).filter(b => !b.captive && b.bond >= 40 && b !== rival);
+    const helpers = I().relPeople(P, ['스승', '사형', '사저', '사제', '사매', '벗', '의형제', '동료']).filter(b => !b.captive && b.bond >= 40 && b !== rival&&(b.age||0)>=16&&(b.realm||0)>=P.realm&&(!LIFE.CONT||LIFE.CONT.contact(P,b)==='visit'));
     say(P, `${day} ${sect ? '내 이름이 불렸다.' : clan ? '가주의 손이 나를 가리켰다.' : '단주가 내 이름을 불렀다.'} ${LIFE.pillGN(g)} 영약 한 알이 손바닥에 놓였다. 돌아서는데 ${J(rival.name, '이가')} 함을 유심히 바라보는 것이 보였다.`, 'big', mo);
     const envious = /질투|야심|호승|도도|승부/.test([rival.temper,rival.persona].join(' '));
     rival.bond -= envious ? 4 : 0; rival.rivalry = (rival.rivalry || 0) + 1; if (envious) I().meet(P, rival, '맞수'); /* 겨뤄 승부가 안 났던 사람만 맞수가 된다 */
@@ -431,11 +431,13 @@ E.elixirDay = function* (P) {
   }
   say(P, `${day} ${J(rival.name, '이가')} 앞으로 나갔다. 내 이름은 불리지 않았다.`, 'act', mo);
   if (nth >= 2 && P.R() < 0.5) { say(P, fresh(P, 'ex_no', ['돌아오는 길에 아무 말도 하지 않았다. 다음 차례까지 또 세 해다.', '그날 저녁 밥이 넘어가지 않았다.', `${J(rival.name, '이가')} 함을 받쳐 들고 지나가며 눈을 피했다.`]), 'muted', mo); return; }
-  const opts = [[`${rival.name}의 호법을 서 준다`, '밤을 새워 문 앞을 지킨다'], ['연무장으로 간다', '분한 마음을 칼에 싣는다']];
-  const ch = yield { ask: '영약의 차례', text: `그날 밤 ${J(rival.name, '이가')} 찾아왔다. "호법을 서 줄 사람이 없다. 네가 서 주겠느냐."`, month: mo, who: rival, options: opts };
+  const child=(rival.age||0)<13||P.age<13;
+  const opts = [[child?`${rival.name}의 처소 앞을 지킨다`:`${rival.name}의 호법을 서 준다`,child?'운기는 약당의 어른이 맡는다. 나는 심부름과 문밖 당번을 돕는다':'밤을 새워 문 앞을 지킨다'], ['이번에는 내 수련을 한다', '받지 못한 마음을 수련에 붙든다']];
+  const ch = yield { ask: '영약의 차례', text: `그날 밤 ${J(rival.name, '이가')} 찾아왔다. ${child?'"약당 어른이 약을 봐 주신대. 끝날 때까지 문밖에 있어 줄래? 나 혼자 기다리는 건 좀 무서워."':'"어른께 운기를 봐 달라 청했다. 그동안 문밖과 심부름을 맡아 주겠나?"'}`, month: mo, who: rival, options: opts };
   say(P, `▸ ${(opts[ch] || opts[1])[0]}`, 'pick', mo);
-  if (ch === 0) { rival.bond += 15; rival.realm = Math.max(rival.realm || 0, rival.realm || 0); say(P, `${J(rival.name, '이가')} 기운을 다 녹이고 눈을 떴을 때 가장 먼저 나를 보았다. "이 빚은 잊지 않는다."`, 'bond', mo); if (!rival.rels.includes('은혜 입은 이')) rival.rels.push('은혜 입은 이'); }
-  else { rival.bond -= 5; const mm = I().mainArt(P); if (mm) mm.sung = Math.min(I().artMax(mm.def), mm.sung + I().artMax(mm.def) / 50); say(P, '달빛 아래서 같은 초식을 이백 번 펼쳤다. 손바닥이 터졌다. 다음 차례에는 내 이름이 불리게 할 것이다.', 'act', mo); }
+  if (ch === 0) { rival.bond += child?8:12;LIFE.CONT?.shared(P,rival,'guard',child?'약당 어른이 운기를 돕는 동안 문밖과 심부름을 맡았다':'운기하는 밤의 문밖 당번을 맡았다');say(P,child?`약당 어른이 맥을 짚는 동안 나는 물을 갈고 문밖에 앉아 기다렸다. ${J(rival.name,'이가')} 나오며 내 소매를 잡았다. "안 갔네. 고마워. 내일은 같이 연습하자."`:`약당 어른이 운기를 살피는 동안 문밖을 지켰다. 새벽에 ${J(rival.name,'이가')} 나와 물 한 사발을 건넸다. "밤을 꼬박 샜군. 다음 당번은 내가 맡지."`, 'bond', mo); }
+  else {const mm=I().mainArt(P);if(mm)mm.sung=Math.min(I().artMax(mm.def),mm.sung+I().artMax(mm.def)/50);say(P,`이번에는 내 수련을 하겠다고 말했다. ${J(rival.name,'이가')} 고개를 끄덕이고 다른 동료에게 부탁하러 갔다. 나는 표적 앞에 남았다. 마음은 가라앉지 않았지만 손을 거듭 움직일수록 겨눌 곳은 또렷해졌다.`,'act',mo);}
+
 };
 // ---------- 4 사문과 이웃 세력의 사이 ----------
 // 해마다 한 번까지. 사이가 틀어지면 몇 해 동안 시비·심부름의 상대가 그 세력이 된다

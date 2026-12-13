@@ -513,7 +513,7 @@ LIFE.run = function* (P) {
     const hi = !P.auto && q.options.length > 1 ? habitTry(P, q) : null;
     if (hi != null) {
       const i = LIFE._in; if (i && i.say) i.say(P, `익숙한 일이라 따로 따져 보지 않았다. 늘 하던 대로 「${keyOf(lab(q.options[hi]))}」.`, 'muted', P.month); // 【물음 제목】 꼬리표는 기록에 남기지 않는다(2026-12-09 143세 생 QA)
-      P._habitAuto = (P._habitAuto || 0) + 1; r = g.next(hi); continue;
+      P._habitAuto = (P._habitAuto || 0) + 1; P.curPick=lab(q.options[hi]);r = g.next(hi); continue;
     }
     P._chxBoost = null; // 앞 일의 덤은 다음 물음까지
     const W = withVariants(P, q), q0 = W ? W.q : q;
@@ -528,6 +528,7 @@ LIFE.run = function* (P) {
       if (i && i.say) i.say(P, `▸ ${v.label}${line ? ' — ' + line : ''}`, 'muted', P.month);
       a = v.base;
     }
+    if(Number.isInteger(a)&&q.options[a])P.curPick=lab(q.options[a]);
     r = g.next(a);
   }
   return r.value;

@@ -587,7 +587,6 @@ function npcFace(n, P) {
   { const nm = (window.NAMED || []).find(x => x.name === n.name && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }
   let memo = FACE_MEMO.get(P); if (!memo) FACE_MEMO.set(P, memo = new Map());
   // 이미 본 사람의 조각이면 본 그림 그대로(같은 이름의 다른 인연으로 채우지 않는다)
-  if (n.sex == null && memo.has(n.name) && memo.get(n.name).dis === !!n.disguise) return memo.get(n.name).id;
   n = npcResolve(n, P);
   const m = memo.get(n.name), whole = n.sex != null, sex = roleSex(n).sex === 'f' ? 'f' : 'm', age = npcAge(n, P), st = faceStage(age), dis = !!n.disguise;
   if (m && m.dis === dis) {
@@ -735,9 +734,13 @@ const FLESH_RANK = /관주|사범|우두머리|주인|행수|거상|지주|두�
 const LEADER_ROLE = /장문|가주|교주|맹주|방주|문주|족장|어른|대인|나리/;
 function npcAge(n, P) {
   const role = n.role || '';
-  if (n.age != null) return npcLook(n.age, n.realm);
-  const pa = P && P.age != null ? P.age : 28, base = Math.max(15, Math.min(90, pa));
-  if (/아이|또래|소년|소녀|어린|꼬마|동무/.test(role)) return Math.max(5, Math.min(15, pa));
+  if (Number.isFinite(n.age) && n.age >= 0) return npcLook(n.age, n.realm);
+  if (Number.isFinite(n.born) && Number.isFinite(P?.year)) return npcLook(Math.max(0,P.year-n.born),n.realm);
+  const pa = P && P.age != null ? P.age : 28, base = 28;
+  // Explicit cohort/kinship may relate to the player. An unknown stranger's age does not.
+  if (/또래|동갑|동무|같은 반/.test(role)) return Math.max(5,pa);
+  if (/소년|소녀/.test(role)) return 13;
+  if (/아이|어린|꼬마/.test(role)) return 8;
   if (OLD_ROLE.test(role)) return 68;
   if (/장문인/.test(role)) return 58;
   if (/정인|마음에 둔|배우자|혼약/.test((n.rels || []).join())) return P ? P.age : 25;
@@ -746,7 +749,7 @@ function npcAge(n, P) {
   if (FLESH_TITLE.test(role)) return Math.max(base, 50);
   if (FLESH_RANK.test(role)) return Math.max(base, 35);
   if (LEADER_ROLE.test(role)) return Math.max(base, 48);
-  if (YOUNG_ROLE.test(role)) return P ? Math.min(base, 25) : 19;
+  if (YOUNG_ROLE.test(role)) return 19;
   return base;
 }
 // 상대의 형편(옷차림): 역할 이름이 말하면 그대로, 아니면 평민

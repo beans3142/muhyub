@@ -90,6 +90,7 @@ function* crossroad(P, x, v) {
   const { say, cond } = I();
   const chs = x.ch.filter(c => !c.need || cond(P, c.need));
   let text = fillX(x.s, v);
+  if(x.when==='masterDied'){const other=P.bonds.find(n=>n.alive!==false&&n.rels.includes('스승')&&v.master!==`스승 ${n.name}`);if(other)text=text.replace('이제 누가 내 칼을 고쳐 줄 것인가.',`${other.name}에게 아직 배울 수 있어도, 떠난 이가 짚어 주던 자리는 그대로 비어 있었다.`).replace('이제 누가 내 주먹을 고쳐 줄 것인가.',`${other.name}에게 아직 배울 수 있어도, 떠난 이가 짚어 주던 자리는 그대로 비어 있었다.`);}
   // 22단계: 이미 혼인한 사람에게 '사위로 삼겠다'는 손님은 오지 않는다
   if (P.spouse && P.spouse.alive) text = text.replace(/, 사위로 삼겠다는 사람까지 온다\./, '까지 온다.').replace(/사람, 겨뤄 보자는 사람까지/, '사람과 겨뤄 보자는 사람까지');
   st(P).shown++;
@@ -99,6 +100,7 @@ function* crossroad(P, x, v) {
   say(P, fillX(c.out, v), 'path', P.month);
   st(P).picks[x.id + ':' + c.t] = (st(P).picks[x.id + ':' + c.t] || 0) + 1;
   P.events.push(`${P.age}세에 갈림길에서 「${fillX(c.t, v)}」 길을 골랐다`);
+  P.curPick=fillX(c.t,v);
   P.fxWhy = `${I().J('「' + fillX(c.t, v) + '」', '을를')} 택해서`;
   yield* I().applyFx(P, c.fx, null, { n: x.n });
   P.fxWhy = null;

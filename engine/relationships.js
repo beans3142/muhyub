@@ -5,7 +5,7 @@ const L = G.LIFE, I = () => L._in, R = L.REL = {};
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const hash = s => [...String(s)].reduce((v, c) => (v * 31 + c.charCodeAt(0)) >>> 0, 7);
 const has = (n, rs) => (n.rels || []).some(r => rs.includes(r));
-const alive = n => n && n.alive !== false && !n.gone && !n.missing && !n.captive;
+const alive = n => n && n.alive !== false && !n.gone && !n.missing && !n.captive && !n.storyOnly;
 const ESC = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 R.state = function (P, n) {
   if (!n.relation) {
@@ -90,22 +90,23 @@ R.observed = function(P,n) {
   return rows;
 };
 R.voice = function(P,n,kind) {
-  const c=R.context(P,n), personal = n.want ? ` ${String(n.want).replace(/[.!。]$/,'')}—그 마음은 아직 같다고 했다.` : '';
-  const lines = kind==='reserved' ? ['아직은 여기까지만 말하겠습니다.','그 이야기는 조금 더 생각해 보겠소.'] :
-    kind==='thanks' ? (c.quiet ? ['…들어 줘서 고맙다.','기억해 두겠소.'] : c.strict ? ['말만으로 끝내지는 않겠소. 다음에 결과를 보여 주지.','내가 할 일을 알겠소.'] : ['혼자 생각할 때는 보이지 않던 길이네.','다음에는 내 이야기를 먼저 물어도 좋소.']) :
-    kind==='lesson' ? (c.strict ? ['빠르게 하려 하지 말고 끝까지 정확하게 해라.','발을 먼저 놓고 손을 내라. 다시 해 보아라.'] : c.quiet ? ['손목에 힘을 빼라. 그래, 방금 그 감각이다.','한 번만 천천히 해 보아라.'] : ['틀린 곳을 찾았으니 반은 배웠다. 같이 해 보자.','숨이 끊기는 곳에서 멈춰 보아라. 거기부터 다시 하자.']) :
-    (c.warm ? ['서둘러 답하지 않아도 괜찮소. 듣고 있겠소.','말하기 어려우면 차부터 한 잔 하지.'] : c.quiet ? ['…말해 보시오.','듣고 있소.'] : ['사정부터 들어 봅시다.','무엇이 마음에 걸리는 것이오?']);
-  const persona=G.V2_LEADS?.[n.name]?.personality;
-  const profile=G.REL_VOICES && G.REL_VOICES[n.v2id];
-  const phase=c.s.resentment>=35?'conflict':c.s.trust>=45?'trusted':'distant';
-  const line=profile ? (profile[kind] || profile[phase]) : persona&&n.age>=16&&kind==='listen' ? persona.voice?.[hash(n.name)%persona.voice.length]||lines[0] : lines[(hash(n.v2id || n.name)+Object.keys(c.s.topics).length)%lines.length];
-  const quote=L.SP?.event ? L.SP.event(P,n,`"${line}"`) : `"${line}"`;
-  return quote + (kind==='reserved' && c.s.openness >= 40 ? personal : '');
+  const c=R.context(P,n),profile=G.REL_VOICES?.[n.v2id]||G.REL_VOICES?.[n.name];
+  const persona=G.V2_LEADS?.[n.v2id]?.personality||G.V2_LEADS?.[n.name]?.personality;
+  const phase=c.s.resentment>=35||has(n,['원수','숙적'])?'conflict':c.s.trust>=45?'trusted':'distant';
+  const young=(n.age??28)<13;
+  const child={thanks:['들어 줘서 고마워.','다음에 해 보고 또 얘기해도 돼?'],reserved:['그 얘기는 아직 말하기 어려워.','조금만 더 생각해 볼래.'],lesson:['여기서 자꾸 틀려. 같이 해 볼래?','천천히 하면 되는데, 급하면 또 틀려.'],listen:['응. 천천히 말해도 돼.','나도 잘 모르지만 듣고 있을게.'],conflict:['그때 일은 아직 속상해.','아직 괜찮다고는 못 하겠어.']};
+  const ordinary={thanks:c.quiet?['…들어 줘서 고맙다.','기억해 두겠소.']:['혼자 볼 때는 놓친 곳이었소.','다음에 해 보고 다시 이야기합시다.'],reserved:['아직은 여기까지만 말하겠습니다.','조금 더 생각할 시간을 주시오.'],lesson:c.strict?['발을 먼저 놓고 손을 내라. 다시 해 보아라.','빠르게 하려 하지 말고 끝까지 정확하게 해라.']:['한 번만 천천히 해 보아라.','숨이 끊기는 곳에서 멈춰 보아라.'],listen:c.quiet?['…말해 보시오.','듣고 있소.']:['사정부터 들어 봅시다.','답을 정해 두지 않고 듣겠소.'],conflict:['그 일은 아직 마음에 남아 있소.','먼저 지난 일부터 짚어야겠소.']};
+  let line=young?(child[phase==='conflict'?'conflict':kind]||child.listen):phase==='conflict'?(profile?.conflict||ordinary.conflict):profile?.[kind]||(kind==='listen'?profile?.[phase]:null)||(kind==='listen'&&persona?.voice?.length?persona.voice:null)||ordinary[kind]||ordinary.listen;
+  const track=c.s.voice||(c.s.voice={}),key=phase+':'+kind,turn=track[key]||0;track[key]=turn+1;
+  const options=Array.isArray(line)?line:[line];line=options[(hash(n.v2id||n.name)+turn)%options.length];
+  // In a close relationship listening should not fall back to a first-meeting introduction.
+  if(!young&&phase==='trusted'&&kind==='listen'&&profile?.trusted){const options=[].concat(profile.trusted);line=options[(hash(n.v2id||n.name)+turn)%options.length];}
+  const quote='"'+line+'"';return young||profile?quote:L.SP?.event?L.SP.event(P,n,quote):quote;
 };
 // 가르침의 효과: 초식뿐 아니라 참오·실전 숙련·막힌 몸의 수련에 실제로 남는다.
 R.lesson = function(P,n,passive=false) {
   if (!alive(n) || !P.arts?.length || P.hurt >= 2 || L.CONT&&L.CONT.contact(P,n)!=='visit') return null;
-  const s=R.state(P,n), m=I().mainArt(P) || P.arts.find(a=>!a.lock);
+  const s=R.state(P,n);if(s.resentment>=50||has(n,['원수','숙적']))return null;const m=I().mainArt(P) || P.arts.find(a=>!a.lock);
   if (!m || m.lock || n.lessonYear===P.year) return null;
   const compatible = (n.realm||0)>=P.realm || has(n,['스승','사부']) && (n.g||0)>=I().gIdx(m.def.g);
   if (!compatible) return null;
@@ -134,14 +135,14 @@ R.influence = function(P,n,kind,strength=1) {
       n.realm++; n.stage=0; v.practice=0; v.last=`내게 배운 것을 꾸준히 닦은 뒤 ${I().REALMS[n.realm]}의 실력을 보여 주었다`;
     }
   } else if(kind==='resolve') v.last='내 조언을 듣고 미뤄 두었던 일을 직접 해 보겠다고 했다';
-  else v.last='내가 도운 뒤로 살림에 숨통이 트였다고 직접 전했다';
+  else v.last='감당할 수 있는 몫을 보탰다. 다음에 만나 그 뒤의 사정을 듣기로 했다';
   R.record(P,n,'influence',{trust:3,respect:2,loyalty:has(n,['수하','제자'])?3:0},v.last);
   return v.last;
 };
 const TOPICS=[
  {id:'practice',text:'초식 하나가 늘 같은 곳에서 끊긴다',need:(P,n)=>(n.realm||0)>0},
  {id:'place',text:'맡은 자리와 하고 싶은 공부 사이에서 망설인다',need:(P,n)=>!!n.fid},
- {id:'family',text:'집안에 부칠 돈이 모자라 걱정이다',need:(P,n)=>!n.v2id && !/장문|가주|교주/.test(n.role||'')},
+ {id:'family',text:'집안에 부칠 돈이 모자라 걱정이다',need:(P,n)=>!n.v2id&&!/장문|가주|교주|원로|장로|총관/.test(n.role||'')&&(n.seatLv||0)<4&&(n.wealth||0)<100},
  {id:'choice',text:'앞으로 어떤 길을 걸어야 할지 망설인다',need:()=>true},
  {id:'past',text:'지난 실수를 누구에게도 말하지 못했다',need:(P,n)=>R.state(P,n).trust>=35}
 ];
@@ -150,7 +151,8 @@ R.topic = function(P,n) {
   if(pending) return pending;
   const pool=TOPICS.filter(t=>!s.topics[t.id] && t.need(P,n));
   if(!pool.length) return null;
-  const t=pool[hash(n.v2id||n.name)%pool.length];
+  const authored=G.REL_TOPICS?.[n.v2id]||G.REL_TOPICS?.[n.name];
+  const t=pool.find(t=>authored?.[t.id]&&!s.topics[t.id])||pool[hash(n.v2id||n.name)%pool.length];
   const young=(n.age??99)<16,childText={practice:'배운 동작이 자꾸 같은 곳에서 틀린다',place:'어른들 심부름을 하느라 연습할 틈이 없다',family:'집안 어른들이 요즘 돈 이야기만 해서 걱정이다',choice:'내가 좋아하는 것을 어른들도 좋아해 줄지 모르겠다',past:'지난번 잘못을 혼날까 봐 아직 말하지 못했다'};
   return s.topics[t.id]={id:t.id,text:L.CONT?L.CONT.personTopic(P,n,t.id,t.text):young?childText[t.id]:t.text,status:'open',shown:false,attempts:0};
 };
@@ -159,23 +161,23 @@ R.resolve = function(P,n,t,choice) {
   const score=s.trust*.35+s.respect*.15+s.openness*.1+c.apt*.22 + (c.sameOrg?8:0)+(c.mentor?6:0)+Math.min(8,c.fame*2)
     +(c.warm?6:0)+Math.min(6,I().fxAll(P,'teach').filter(x=>typeof x==='number').reduce((a,b)=>a+b,0))-(c.strict && choice==='advice'?8:0)-(s.resentment*.3)-(c.hurt>=2?5:0);
   const chance=clamp((score+(choice==='listen'?18:choice==='help'?25:choice==='practice'?c.gap*5:0))/100,.12,.92);
-  const success=P.R()<chance, strong=success && score>=65;
+  let success=P.R()<chance;const strong=success && score>=65;
   t.attempts++; t.shown=true;
-  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},'오늘은 더 묻지 않고 곁에 있어 주었다'); return {success:false,text:'오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.'};}
+  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},L.CONT?.contact(P,n)==='letter'?'오늘은 더 묻지 않고 글월로 안부를 전했다':'오늘은 더 묻지 않고 곁에 있어 주었다'); return {success:false,text:'오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.'};}
   if(choice==='help') {
     const cost=Math.max(1,Math.min(10,Math.round((P.wealth||0)*.03)));
     if((P.wealth||0)<cost) return {success:false,text:'도울 마음은 있었지만 지금은 내 살림도 여의치 않았다.'};
-    P.wealth-=cost; n.wealth=(n.wealth||0)+cost;
+    P.wealth-=cost; n.wealth=(n.wealth||0)+cost;t.aidGiven=(t.aidGiven||0)+cost;success=true;
   }
   if(success) {
-    t.status=choice==='listen' && !strong && t.attempts<2 ? 'open':'resolved';
+    t.status=t.followups?'closed':'open';L.ED?.plan(P,n,t,choice);
     n.bond=(n.bond||0)+(strong?7:4); n.know=Math.min(5,(n.know||1)+1);
     R.record(P,n,'confide',{trust:strong?7:4,openness:8,resentment:-2},`「${t.text}」라는 이야기를 직접 들었다`);
     let impact='';
     if(choice==='practice') impact=R.influence(P,n,'practice',2);
     else if(choice==='help') impact=R.influence(P,n,'help',1);
     else if(choice==='advice') impact=R.influence(P,n,'resolve',1);
-    const text=`${I().J(n.name,'이가')} 처음보다 구체적인 사정을 이야기했다. ${R.voice(P,n,'thanks')} ${impact || (t.status==='resolved'?'그 뒤로는 이 문제를 꺼낼 때 피하지 않았다.':'답을 정하지는 못했지만, 다음에 다시 이야기하기로 했다.')}`;
+    const text=`${L.ED?L.ED.topicDetail(P,n,t):I().J(n.name,'이가')+' 조금 더 이야기를 이어 갔다.'} ${R.voice(P,n,'thanks')} ${impact || (t.status==='closed'?'이야기는 여기서 잠시 접었다. 문제가 모두 풀렸다고 하지는 않았다.':'오늘 답을 정하지는 않았다. 다시 만나 그 뒤를 이야기하기로 했다.')}`;
     return {success:true,text,strong};
   }
   if(t.attempts>=2)t.status='closed';
@@ -188,16 +190,17 @@ R.conversation = function* (P,n) {
   if(mode==='none'){I().say(P,'지금은 그 사람을 만나거나 서신을 전할 길이 없다. 소식을 물을 길부터 찾아야 했다.','muted');return;}
   const remote=mode==='letter';
   const t=R.topic(P,n), s=R.state(P,n);
+  if(t){const follow=L.ED?.followup(P,n,t,remote);if(follow)I().say(P,(remote?'돌아온 글월에 지난 대화의 뒷이야기가 있었다. ':'')+follow,'bond');}
   if(!t){I().say(P,`${remote?n.name+'에게 글월로 안부를 전했다.':I().J(n.name,'과와')+' 차를 마시며 그동안의 안부를 나눴다.'} 이미 매듭지은 고민을 다시 캐묻지는 않았다.`,'bond');return;}
   t.shown=true;
   const opts=[{k:'listen',t:'판단을 서두르지 않고 끝까지 듣는다'}];
   if(s.trust>=25 || R.knowledge(P,n)>=3)opts.push({k:'advice',t:'내가 겪은 일에 비추어 조언한다'});
   if(!remote && t.id==='practice' && P.realm>=(n.realm||0) && P.arts?.length)opts.push({k:'practice',t:'같이 펼쳐 보고 막히는 곳을 찾는다'});
-  if(t.id==='family' && (P.wealth||0)>=1)opts.push({k:'help',t:'감당할 수 있는 만큼 직접 돕는다'});
-  opts.push({k:'leave',t:'오늘은 더 묻지 않고 곁에 있어 준다'});
+  if(t.id==='family' && (P.wealth||0)>=1&&(P.age>=16||(n.age||0)<16))opts.push({k:'help',t:'감당할 수 있는 만큼 직접 돕는다'});
+  opts.push({k:'leave',t:remote?'더 묻지 않고 안부를 전한다':'오늘은 더 묻지 않고 곁에 있어 준다'});
   const q={ask:remote?`${n.name}에게 보낼 서신`:`${I().J(n.name,'과와')} 나눈 이야기`,text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다. 돌아온 답에 이런 고민이 적혀 있었다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':I().J(n.name,'과와')+' 마주 앉았다.'} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}"${t.text}."`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
   const ix=P.auto?0:yield q;
-  const picked=opts[ix]||opts[0],out=R.resolve(P,n,t,picked.k);
+  const picked=opts[ix]||opts[0];P.curPick=picked.t;const out=R.resolve(P,n,t,picked.k);
   I().say(P,q.text,'bond');I().say(P,'▸ '+picked.t,'pick');I().say(P,remote?'돌아온 답신: '+out.text:out.text,out.success?'ok':'bond');
   if(remote)R.record(P,n,'letter',{trust:out.success?2:0},'서신으로 고민을 듣고 답했다');else L.RP?.saw(P,n);
 };

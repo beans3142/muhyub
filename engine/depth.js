@@ -64,7 +64,13 @@ D.traitChoices = function (P, t, chs, npc) {
   const tradeEv = t.src === '생업' || t.src === '생업관문';
   const l = (G.TRAIT_CHOICES || []).filter(c => hasTrait(P, c.tr) && !(tradeEv && c.tr === '손버릇' && P.career !== 'thief') /* 내 송아지·볍씨를 팔고 사는 장터에서 슬쩍하기는 길이 아니다(2026-12-04) */ && c.on.test(text) && (c.c !== '싸움' || fightOk) && (!c.need || cond(P, c.need, npc)) && !chs.some(x => x.t === c.t));
   if (!l.length) return [];
-  const c = I().pk(P, l); st(P).tcShown++;
+  const c = I().pk(P, l);
+  if(c.tr==='왜소증'){
+    const target=chs.find(x=>/기어|잠입|빠져나|몰래 들어|숨어 들어|틈으로/.test(x.t));
+    if(!target)return [];
+    st(P).tcShown++;return [{...target,t:c.t+' 「'+c.tr+'」',_sit:t._sit,traitCh:true}];
+  }
+  st(P).tcShown++;
   return [Object.assign({}, c, { t: `${c.t} 「${c.tr}」`, _sit: t._sit })];
 };
 
@@ -491,8 +497,9 @@ function* compSlot(P, mo) {
     know(P, c);
     const tell = c.secret && !c.secret.shown && c.bond >= 75 && P.R() < 0.5;
     if (tell) c.secret.shown = true;
-    say(P, lay(`${pk(P, ['들판에 불을 피우고', '비 내리는 사당 처마 밑에서', '객잔 뒷마당 우물가에서'])} ${J(c.name, '과와')} 늦도록 이야기했다.`,
-      tell ? `${J(c.name, '이가')} 한참 불만 보다가 입을 열었다. "아무한테도 안 한 이야기야. ${c.secret.t}"` : c.backstory ? `${J(c.name, '이가')} 제 지난날을 꺼냈다. ${c.backstory}.` : (c.fireN || 0) === 0 ? `${J(c.name, '이가')} 어릴 적 이야기를 했다. 처음 듣는 이야기였다.` : pk(P, [`${J(c.name, '과와')} 지나온 길에서 만난 사람들 이야기를 주고받았다. 웃다가 한 사람 이름에서 둘 다 말이 없어졌다.`, `${J(c.name, '이가')} 늙으면 어디서 살고 싶은지 물었다. 대답을 못 했다.`, `별이 많은 밤이었다. ${J(c.name, '이가')} 먼저 잠들었고, 나는 불이 꺼지지 않게 나뭇가지를 넣었다.`]),
+    const nightPlace=pk(P,['들판에 불을 피우고','비 내리는 사당 처마 밑에서','객잔 뒷마당 우물가에서']);
+    say(P, lay(`${nightPlace} ${J(c.name, '과와')} 늦도록 이야기했다.`,
+      tell ? `${J(c.name, '이가')} 한참 불만 보다가 입을 열었다. "아무한테도 안 한 이야기야. ${c.secret.t}"` : c.backstory ? `${J(c.name, '이가')} 제 지난날을 꺼냈다. ${c.backstory}.` : (c.fireN || 0) === 0 ? `${J(c.name, '이가')} 어릴 적 이야기를 했다. 처음 듣는 이야기였다.` : pk(P, [`${J(c.name, '과와')} 지나온 길에서 만난 사람들 이야기를 주고받았다. 웃다가 한 사람 이름에서 둘 다 말이 없어졌다.`, `${J(c.name, '이가')} 늙으면 어디서 살고 싶은지 물었다. 대답을 못 했다.`, `${nightPlace.includes('비 내리는')?'처마 끝에서 떨어지는 빗소리가 늦도록 이어졌다.':'별이 많은 밤이었다.'} ${J(c.name, '이가')} 먼저 잠들었고, 나는 불이 꺼지지 않게 나뭇가지를 넣었다.`]),
       !tell && c.secret && !c.secret.shown && c.bond >= 60 && '말하다 말고 입을 다물었다. 아직 꺼내지 못한 무언가가 있는 얼굴이었다.',
       rel === '제자' && '"사부는 왜 칼을 잡으셨습니까?" 그 물음에 한참 불만 보았다.',
       isLove(rel) && '불빛에 비친 옆얼굴을 오래 보다 들켜서 둘이 같이 웃었다.',

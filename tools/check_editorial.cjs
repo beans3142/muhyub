@@ -1,0 +1,42 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict');global.window=global;
+require('../v2/combat/engine/conditions.js');for(const[,f]of fs.readFileSync('v2/index.html','utf8').matchAll(/<script src="([^"?]+)/g))if(/^(data|engine|v2\/data|v2\/engine)\//.test(f))require(path.resolve(f));LIFE.init();LIFE.BOUT_ON=false;const I=LIFE._in,R=LIFE.REL,rows=[];
+const test=(name,fn)=>{fn();rows.push({name,pass:true});console.log('pass',name)};
+function player(start='jeong'){const P=V2.create({seed:91001,start});LIFE.run(P).next();Object.assign(P,{age:20,year:1510,month:4,auto:false,hurt:0,realm:1});return P}
+function actor(P,o={}){const n=I.makeNpc(P,'벗',[0,0]);Object.assign(n,{age:25,rels:['벗'],alive:true,bond:70,know:4,home:P.place,far:false,contact:'near'},o);I.meet(P,n,'벗');return n}
+function drain(g,pick=0){let r=g.next(),i=0,qs=[];while(!r.done&&i++<300){if(r.value?.ask)qs.push(r.value);r=g.next(pick)}assert(i<300);return qs}
+const text=P=>P.log.flatMap(c=>c.lines||[]).map(l=>l.t).join('\n');
+test('12개 시작 경로가 모두 독립적으로 열림',()=>{assert.equal(V2.START_IDS.length,12);for(const start of V2.START_IDS){const p=player(start);assert.equal(p.v2.start,start);assert(p.log.length)}});
+test('성인 무인은 어린 주인공의 또래로 생성되지 않음',()=>{const P=player();P.age=8;for(let i=0;i<12;i++){const n={role:'길을 지키는 무사'};I.fleshOut(P,n);assert(n.age>=20)}});
+test('성인 주인공에게도 명시적인 아이는 아동으로 생성',()=>{const P=player();P.age=70;const n={role:'마을 아이'};I.fleshOut(P,n);assert(n.age>=6&&n.age<16)});
+test('동무는 성인이 된 뒤에도 열다섯으로 되돌아가지 않음',()=>{const P=player();P.age=40;const n={role:'동무'};I.fleshOut(P,n);assert(n.age>=38)});
+test('아동과의 비무가 성인 교두의 나이·경지를 바꾸지 않음',()=>{const P=player(),n=actor(P,{age:45,realm:4,capR:4,role:'문파 사형',martial:true});P.age=8;const g=I.fightAsk(P,n,'연습',{spar:true});g.next();assert.equal(n.age,45);assert.equal(n.realm,4)});
+test('원로보다 미래 태상·가주를 앞당겨 세우지 않음',()=>{const P=player('tang'),f=I.facDef('tang'),n=LIFE.ED.leader(P,f);assert.equal(n?.v2id,P.world.v2.seat.tang.pid)});
+test('수하가 된 맞수의 옛 관계 정리',()=>{const P=player(),n=actor(P,{rels:['맞수'],drawnY:1500});I.meet(P,n,'수하');assert(!n.rels.includes('맞수'));assert(n.formerRival)});
+test('템플릿 효과도 원수·수하 모순을 만들지 않음',()=>{const P=player(),n=actor(P,{rels:['원수']});drain(I.applyFx(P,['rel:수하'],n));assert(n.rels.includes('수하'));assert(!n.rels.includes('원수'))});
+test('수하에게 맞수 효과를 줘도 설욕 갈등으로 바뀌지 않음',()=>{const P=player(),n=actor(P,{rels:['수하'],drawnY:1500});drain(I.applyFx(P,['rel:맞수'],n));assert(!n.rels.includes('맞수'))});
+test('도망 중인 사제는 일반 술자리·상담 대상에서 빠짐',()=>{const P=player(),n=actor(P);LIFE.ED.afterSaga(P,{def:{id:'twinblade'},cast:{사제:n}},{id:'c3'});assert(n.storyOnly);assert.equal(LIFE.CONT.contact(P,n),'none');assert.equal(drain(R.conversation(P,n)).length,0)});
+test('부상 문장에서 오른다리의 실제 손상을 따름',()=>{assert.equal(LIFE.ED.wound({},'오른다리가 칼에 베였다. 얼굴에는 땀이 흘렀다.'),'오른다리')});
+test('몸이 찢긴 사건을 마음 판정 실패라고 병으로 적지 않음',()=>{const P=player();P._injuryText='왼다리가 칼에 베였다.';P.fxWhy='의지가 모자라서';drain(I.applyFx(P,['hurt:경상']));assert(P.wounds.some(w=>w.k==='외상'&&w.part==='왼다리'))});
+test('감각이 높아도 목격하지 않은 속사정은 사실이 아님',()=>{const P=player();P.realm=8;for(const k in P.st)P.st[k]=999;P.R=()=>.01;const s=I.scene(P,[{open:'secret',lv:{0:'보이지 않는다',1:'몸짓을 보았다',2:'이상한 낌새다',3:'숨은 범인은 가주다'}}]);assert(!s.includes('범인은'))});
+test('혼약 선택은 혼례를 올렸다고 서술하지 않음',()=>{const P=player(),t=LIFE.TPL.find(t=>t.id==='s_clan_marriage'),q=LIFE.ED.template(P,t);assert(/혼약서/.test(q.ch[0].r.ok[0]));assert(!/맞절을 하고|붉은 초가/.test(q.ch[0].r.ok[0]))});
+test('본래 여러 화자의 대사는 한 사람 말투로 덮지 않음',()=>{const P=player(),n=actor(P,{name:'당설',v2id:'당설'}),s='내가 말했다. "아직 못 했습니다." 그가 물었다. "왜 늦었느냐?"';assert.equal(LIFE.SP.event(P,n,s),s)});
+test('혼담·상담을 담장으로 오독한 왜소증 선택지 차단',()=>{const P=player();P.traits.push({n:'왜소증'});const c=LIFE.D.traitChoices(P,{n:'혼담',s:'장원에서 혼담 상대와 상담한다.',at:'장원'},[{t:'예를 갖춰 대한다'}],null);assert(!c.some(c=>/기어든다/.test(c.t)))});
+test('실제 통로가 있어도 원래 선택의 사건 효과를 유지',()=>{const P=player();P.traits.push({n:'왜소증'});const c=LIFE.D.traitChoices(P,{n:'잠입',s:'담장 아래 좁은 틈이 있다.',at:'담장'},[{t:'틈으로 잠입한다',c:'순발',dc:45,ok:['fame+20'],bad:[],r:{ok:'안쪽의 아이를 데리고 나왔다.'}}],null);assert(c.length);assert(c[0].ok.includes('fame+20'));assert(/아이/.test(c[0].r.ok))});
+test('아동은 성인 말버릇과 직책 자랑으로 응답하지 않음',()=>{const P=player(),n=actor(P,{name:'당소미',v2id:'pr_dang_somi',age:8});assert(!/당가|바늘집|장부|그대|겠소/.test(R.voice(P,n,'thanks')))});
+test('인물별 관계 응답과 원한 우선순위',()=>{const P=player();for(const[id,profile]of Object.entries(REL_VOICES)){const n=actor(P,{name:id,v2id:id,age:30});const s=R.state(P,n);s.trust=70;s.resentment=0;const close=R.voice(P,n,'listen');s.resentment=70;const conflict=R.voice(P,n,'thanks');assert(close!==conflict,id);assert([].concat(profile.conflict).some(line=>conflict.includes(line)),id)}});
+test('어린 인물의 대답도 반복하면 바뀜',()=>{const P=player(),n=actor(P,{age:8});assert.notEqual(R.voice(P,n,'thanks'),R.voice(P,n,'thanks'))});
+test('주요 인물의 고민이 실제 성격·소속 설정과 연결',()=>{const P=player(),n=actor(P,{name:'곽은설',v2id:'pr_gwak_eunseol',fid:'jinyiwei',age:25});const t=R.topic(P,n);assert.equal(t.id,'place');assert(/보고/.test(t.text));assert(/보고/.test(LIFE.ED.topicDetail(P,n,t)))});
+test('부유한 가주에게 생활비 상담이 강제되지 않음',()=>{const P=player(),n=actor(P,{role:'남궁세가 가주',wealth:2000});for(const id of ['practice','place','choice','past'])R.state(P,n).topics[id]={id,status:'closed'};assert.equal(R.topic(P,n),null)});
+test('어린 플레이어에게 성인 생활비 송금 선택을 강요하지 않음',()=>{const P=player(),n=actor(P,{age:40});P.age=10;P.wealth=100;const s=R.state(P,n);s.topics.family={id:'family',text:'생활비가 걱정이다',status:'open',attempts:0};const q=R.conversation(P,n).next().value;assert(!q.options.some(o=>/직접 돕는다/.test(o[0])))});
+test('실제로 보탠 돈만 차감·기록하고 즉시 해결로 포장하지 않음',()=>{const P=player(),n=actor(P);P.wealth=100;P.R=()=>.99;const t={id:'family',text:'살림',attempts:0};const o=R.resolve(P,n,t,'help');assert(o.success);assert.equal(P.wealth,97);assert.equal(t.aidGiven,3);assert(!/살림에 숨통이 트였다고 직접 전했다/.test(o.text))});
+test('경청 후 다음 해 후속을 듣고 같은 고민을 끝없이 되풀이하지 않음',()=>{const P=player(),n=actor(P);P.R=()=>0;const t=R.topic(P,n);R.resolve(P,n,t,'listen');assert(t.plan);P.year++;assert(LIFE.ED.followup(P,n,t));R.resolve(P,n,t,'listen');assert.equal(t.status,'closed')});
+test('서신의 거리 유지 기록에 대면했다고 남기지 않음',()=>{const P=player(),n=actor(P,{far:true,home:'xian'});const t={id:'choice',text:'길',attempts:0};R.resolve(P,n,t,'leave');assert(/글월/.test(R.state(P,n).evidence.at(-1).t))});
+test('살아 있는 대문파를 무조건 폐문 직전으로 묘사하지 않음',()=>{const P=player('ma');P.member={fid:'demon'};assert(!LIFE.CONT.allowed(P,{id:'disband_sect',n:'폐문을 앞둔 사문'}));P.world.F.demon.state='쇠락';assert(LIFE.CONT.allowed(P,{id:'disband_sect',n:'폐문을 앞둔 사문'}))});
+test('북해에는 모내기·참외밭을 배치하지 않음',()=>{const P=player('bingung');P.place='beihai';assert(!LIFE.ED.allowed(P,{id:'hf_rice',n:'모내기 날',s:'온 식구가 논에 들어갔다.'}));assert(LIFE.ED.allowed(P,{id:'ed_north_ice'}));P.place='luoyang';assert(!LIFE.ED.allowed(P,{id:'ed_north_ice'}))});
+test('집 잃고 떠난 아이에게 가족 농촌 일상이 새로 생기지 않음',()=>{const P=player('sa');for(const n of I.familyOf(P))n.alive=false;P.place='taihang';assert(!LIFE.ED.allowed(P,{id:'k_herb',src:'놀이',s:'할머니를 따라 약초를 캔다.'}))});
+test('상대의 상처와 플레이어가 입은 상처를 구분',()=>{assert.equal(LIFE.ED.wound({},'상대의 왼다리가 베였다. 맞서는 사이 내 얼굴이 칼에 베였다.'),'얼굴')});
+test('표본도 없이 연구한 실패가 한 달을 소모하지 않음',()=>{const P=player();LIFE.STA.ensure(P);P.toxicology.materials.herb=0;const before=JSON.stringify(P.toxicology.work);LIFE.STA.research(P);assert.equal(JSON.stringify(P.toxicology.work),before)});
+test('첫 대화 이후 주요 인물의 같은 응답도 바뀜',()=>{const P=player(),n=actor(P,{name:'당설',v2id:'당설',age:30});assert.notEqual(R.voice(P,n,'thanks'),R.voice(P,n,'thanks'))});
+test('돌림병에서 이주를 골랐는데 집에 숨었다고 적지 않음',()=>{const P=player();P.R=()=>0;P.flags.reroll=0;drain(I.localCrisis(P,'plague'),2);assert(/장터의 인파/.test(text(P)));assert(!/문을 걸어 잠갔지만/.test(text(P)))});
+test('사제를 구한 결말 뒤에는 관계를 다시 이어 갈 수 있음',()=>{const P=player(),n=actor(P,{storyOnly:true,far:true});LIFE.ED.afterSaga(P,{def:{id:'twinblade'},cast:{사제:n},history:[{ok:true,choice:'칼을 내려놓고 마공을 함께 끊자고 한다'}]},{id:'c5'});assert(!n.storyOnly);assert.equal(LIFE.CONT.contact(P,n),'visit')});
+fs.mkdirSync('artifacts/qa-origins',{recursive:true});fs.writeFileSync('artifacts/qa-origins/scenarios.json',JSON.stringify({method:'고정 상태 단위 시나리오. 자연 플레이 아님.',rows},null,2));console.log(rows.length+' editorial scenarios passed');

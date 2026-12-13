@@ -148,6 +148,11 @@ function scrubLog(P) {
     P.v2.bornFix = true; const st = W.STARTS[P.v2.start] || {}, pl = !st.fid && G.PLACES2[st.home];
     if (pl) for (const l of P.log[0].lines || []) if (typeof l.t === 'string') l.t = l.t.replace(/^(\d+년, )\S+ [^.,]+\./, `$1${pl.r} ${pl.n}.`);
   }
+  if(P.v2&&P.world?.v2&&!P.world.v2.seatIdentityVersion){
+    const X=P.world.v2;X.year=P.year;
+    for(const[fid,seat]of Object.entries(X.seat))if(seat&&!seat.pid&&PEOPLE.some(p=>p.fid===fid&&isHeadSeat(p.seat)&&alive(X,p.name)&&P.year-p.born>=25))X.seat[fid]=null;
+    seats(P.world,P.year);X.seatIdentityVersion=1;
+  }
   if (P.v2) fixNames(P);
   const L = P.log; if (!L || !L.length) return;
   for (let i = Math.max(0, L.length - 2); i < L.length; i++) {
@@ -239,7 +244,7 @@ V2WS.create = function (opts) {
   }
   ctx.year = 1489;
   const seed = (CUR && CUR.seed) || opts.seed || 1;
-  const X = ctx.v2 = { seed, start: CUR && CUR.start, people: {}, seatLog: {}, stateLog: {}, fired: [], firedSet: {}, skipped: {}, broken: [], seat: {}, titles: {}, dyn: {}, state: {}, P: CUR && CUR.P };
+  const X = ctx.v2 = { seed, year:1489, seatIdentityVersion:1, start: CUR && CUR.start, people: {}, seatLog: {}, stateLog: {}, fired: [], firedSet: {}, skipped: {}, broken: [], seat: {}, titles: {}, dyn: {}, state: {}, P: CUR && CUR.P };
   for (const p of PEOPLE) X.people[p.id] = { id: p.id, name: p.name, born: p.born, diedY: p.born > 1489 || p.died == null || p.died >= 1490 ? null : p.died, cause: p.died != null && p.died < 1490 ? 'old' : null, alt: null };
   for (const q of PEERS) X.people[q.id] = { id: q.id, name: q.name, born: q.born, diedY: null, cause: null, alt: null, peer: true };
   return ctx;
@@ -912,7 +917,7 @@ const CHILD_PEERS = {
 };
 function peerIntro(P, X) {
   const i = I(), alive = q => X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year;
-  if (!P.v2.kidPeers && P.age >= 7) {
+  if (!P.v2.kidPeers && P.age >= 7 && !P.captivity && !P.jail && P.place===(W.STARTS[P.v2.start]||{}).home && !P.flags.leftHome) {
     P.v2.kidPeers = true;
     const pool = PEERS.filter(q => CHILD_PEERS[P.v2.start] && CHILD_PEERS[P.v2.start](q) && alive(q) && Math.abs(q.born - (P.year - P.age)) <= 4);
     const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).slice(0, (W.STARTS[P.v2.start] || {}).side ? 3 : 4);

@@ -15,7 +15,7 @@ const I = () => LIFE._in;
 const pk = (P, l) => l[Math.floor(P.R() * l.length)];
 const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
-const alive = n => n && n.alive !== false && !n.gone && !n.captive && !n.beast && !n.missing;
+const alive = n => n && n.alive !== false && !n.gone && !n.captive && !n.beast && !n.missing&&!n.storyOnly;
 const has = (n, l) => (n.rels || []).some(r => l.includes(r));
 const S = P => P.rp || (P.rp = { nApproach: 0, nVisit: 0, nScene: 0, nFlavor: 0, nMem: 0, nLead: 0, nRepay: 0, nCatch: 0, vY: -1, vN: 0, inn: {} });
 RP.st = S;
@@ -264,6 +264,7 @@ function* scene(P, title, text, n, opts, kind) {
   if (P.auto) { const w = l.map(o => o.w == null ? 1 : o.w); let r = P.R() * w.reduce((a, b) => a + b, 0); ch = 0; for (let k = 0; k < w.length; k++) if ((r -= w[k]) <= 0) { ch = k; break; } }
   else ch = yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P, n) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) }; // npc를 두면 곁말(anyTalk)이 겹쳐 붙지 않는다
   if (!Number.isInteger(ch) || !l[ch]) ch = 0;
+  P.curPick=l[ch].t;
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   LIFE.CONT?.shared(P,n,'rapport',title,{event:title,choice:l[ch].t});
   if (n && typeof n === 'object') { (n.log = n.log || []).push(`${P.age}세 · ${title} — ${String(l[ch].t).replace(/[".]/g, '').slice(0, 14)}`); }
@@ -396,7 +397,8 @@ reg('rival', 1.2, P => P.realm >= 1 && P.age >= 15 ? P.bonds.filter(n => alive(n
 // 은인에게 안부
 reg('benefactor', 0.6, P => P.age >= 16 ? P.bonds.filter(n => alive(n) && (has(n, ['은인']) || (n.iowe || 0) > 0) && cool(P, n, 'benefactor', 3)) : [], function* (P, n) {
   const i = I(), c = Math.max(0.5, Math.round(P.wealth * 0.05 * 100) / 100), how = LIFE.SOC && LIFE.SOC.howText ? LIFE.SOC.howText(P, n) : '';
-  const text = `${n.name}. ${how ? `${how.replace(/\.?$/, '.')} ` : ''}${(n.iowe || 0) > 0 ? '그 사람에게 진 빚이 아직 남아 있다.' : '은혜를 입은 뒤로 제대로 찾아뵌 적이 없다.'}`;
+  const repayment=(n.mem||[]).filter(e=>e.k==='helpMe').at(-1);
+  const text = `${n.name}. ${repayment?'뒤에 '+(repayment.t||'도움을 준 일')+'이 있어 고맙다는 말을 전하려 한다. ':''}${how ? `${how.replace(/\.?$/, '.')} ` : ''}${(n.iowe || 0) > 0 ? '그 사람에게 진 빚이 아직 남아 있다.' : '은혜를 입은 뒤로 제대로 찾아뵌 적이 없다.'}`;
   yield* scene(P, '은인에게 안부', text, n, [
     { t: '선물을 들고 직접 찾아간다', h: () => i.money(c), w: 1, need: P => P.wealth >= c + 0.3, go: function* (P, n) { P.wealth -= c; const item = pk(P, ['좋은 술 한 병', '이름난 차 한 봉', '약재 한 꾸러미', '비단 한 필']); say(P, `${J(item, '을를')} 들고 찾아갔다. ${J(n.name, '이가')} 문밖까지 나와 맞았다. ${quote(P, n, ['이런 걸 왜 들고 왔소. …앉으시오.', '이런 걸 왜 들고 와. …앉아라.', '이런 걸 다… 앉으십시오.'])}`, 'ok'); if ((n.iowe || 0) > 0) n.iowe--; RP.note(P, n, 'gift', { item: item.replace(/ 한 .+$/, '') }); yield* fx(P, ['bond+8'], n); } },
     { t: '안부 서신을 보낸다', w: 0.8, go: function* (P, n) { say(P, `서신 한 장을 보냈다. 한 달 뒤 짧은 답이 왔다. "잘 지내니 됐다. 몸 아껴라."`, 'bond'); yield* fx(P, ['bond+2'], n); } },

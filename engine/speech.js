@@ -808,6 +808,9 @@ function whoAfter(P, n, after) {
 SP.whoAround = (P, n, before, after) => whoSaid(P, n, before) || whoAfter(P, n, after);
 SP.event = function (P, n, text, opts = {}) {
   if (!text || typeof text !== 'string' || !/"/.test(text) || !n || typeof n !== 'object' || !n.name) return text;
+  // Named characters keep their authored voice. Generic actors still adapt their own
+  // lines to age/status; a player's or third person's lines must not inherit that register.
+  if(opts.rewriteAuthored!==true&&(window.V2_LEADS?.[n.v2id]||window.V2_LEADS?.[n.name])&&(text.match(/"[^"]+"/g)||[]).length>1)return text;
   let out = '', last = 0, prevWho = '';
   const re = /"([^"]+)"/g; let m;
   while ((m = re.exec(text))) {
@@ -820,7 +823,7 @@ SP.event = function (P, n, text, opts = {}) {
     if (q[0] === SP.MARK) { out += text.slice(last, m.index) + m[0]; last = m.index + m[0].length; prevWho = ''; continue; }
     if (w === 'n') q = SP.line(P, n, q, { ctx: opts.ctx || 'event', voice: false });
     else if (!w && LIFE.LINEBOOK && LIFE.LINEBOOK[SP.lkey(q)]) q = SP.MARK + SP.vary(P, null, q, 'plain');
-    else if (w === 'me') { const r = SP.relMe(P, n); q = SP.MARK + SP.fit(q, r.reg, { you: r.you, addr: SP.addrOf ? SP.addrOf(P, n) : '', humble: r.humble, hon: r.hon, proud: !r.humble, keepPolite: r.reg === 'hao' }); }
+    else if (w === 'me' && opts.rewriteAuthored===true) { const r = SP.relMe(P, n); q = SP.MARK + SP.fit(q, r.reg, { you: r.you, addr: SP.addrOf ? SP.addrOf(P, n) : '', humble: r.humble, hon: r.hon, proud: !r.humble, keepPolite: r.reg === 'hao' }); }
     out += text.slice(last, m.index) + `"${q}"`; last = m.index + m[0].length; prevWho = w;
   }
   return out + text.slice(last);
