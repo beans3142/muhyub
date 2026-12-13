@@ -43,6 +43,7 @@ function headOf(P) {
 
 G.ACTS = G.ACTS || {};
 G.ACTS.st_clan_feast = {
+  gap: 2,
   ctx(P) {
     if (!P.member || !['직계', '방계'].includes(P.member.kind) || !(G.LIFE.clanHome && G.LIFE.clanHome(P))) return null;
     const f = I().facDef(P.member.fid) || {}, H = HOUSE[f.id] || HOUSE._;
@@ -69,7 +70,7 @@ G.ACTS.st_clan_feast = {
       },
       open: c => {
         const p = c.prev, again = !!p;
-        const b = [['nar', again ? '올해도 명절 상은 둘이었다. 직계 상에는 {dish}가, 방계 상에는 나물과 두부가 놓였다.' : '명절이라 온 집안이 장원 대청에 모였다. 직계 상에는 {dish}가, 방계 상에는 나물과 두부가 놓였다.']];
+        const b = [['nar', again ? '올해도 명절 상은 둘이었다. 직계 상에는 {dish|이가}, 방계 상에는 나물과 두부가 놓였다.' : '명절이라 온 집안이 장원 대청에 모였다. 직계 상에는 {dish|이가}, 방계 상에는 나물과 두부가 놓였다.']];
         // 화면은 갈림길 앞 덩이를 다섯까지만 보인다(v2/index.html ASK_KEEP). 던지는 대목 하나에, 처지에 맞는 곁가지 하나만 붙인다
         if (p && p.pick === 'throw' && !p.ok) b.push(['cousin', '{cousin|이가} 뼈다귀를 손에 쥐고 흔들었다.', '또 던져 볼래? 지난번처럼 마당에서 굴러 보든가.'], ['nar', '방계 아이들이 내 눈치를 보았다. 지난 명절에 내가 마당에서 나뒹군 것을 다들 기억했다.']);
         else if (p && p.pick === 'laugh' && !p.ok) b.push(['cousin', '{cousin|이가} 뼈다귀를 내 상으로 던지며 웃었다.', '올해도 웃어 봐. 지난번엔 얼굴이 다 굳던데.']);
@@ -204,7 +205,7 @@ G.ACTS.st_clan_feast = {
         k.age = Math.max(6, c.age - 1 - Math.floor(c.P.R() * 3)); k.born = c.P.year - k.age; k.fid = c.P.member.fid; k.home = c.P.home; k.t = '정';
         c.cast.kid = k; c.label.kid = k.name;
       },
-      open: c => [['nar', '직계 상에 {dish}가 올라왔다. 건너편 방계 상에는 나물과 두부뿐이었다.'], ['nar', '방계 상 끝에서 {kid|이가} 이쪽 상을 보다가 나와 눈이 마주치자 고개를 돌렸다.'], ['cousin', '{cousin|이가} 내 옆구리를 찔렀다.', '쟤한테 뼈다귀 하나 던져 볼까? 재밌겠다.']],
+      open: c => [['nar', '직계 상에 {dish|이가} 올라왔다. 건너편 방계 상에는 나물과 두부뿐이었다.'], ['nar', '방계 상 끝에서 {kid|이가} 이쪽 상을 보다가 나와 눈이 마주치자 고개를 돌렸다.'], ['cousin', '{cousin|이가} 내 옆구리를 찔렀다.', '쟤한테 뼈다귀 하나 던져 볼까? 재밌겠다.']],
       opts: c => [
         { id: 'stop', t: '{cousin|을를} 말린다', c: '성품', dc: 45, on: 'cousin', res: (c, ok) => ok
           ? { beats: [['me', '', '하지 마. 명절이잖아.'], ['cousin', '{cousin|이가} 뼈다귀를 내려놓았다.', '…쳇. 너 요새 왜 그래?'], ['nar', '{kid|은는} 끝까지 이쪽을 보지 않았다. 그래도 젓가락은 다시 들었다.']], fx: ['bond-2', 'grow:의지'] }

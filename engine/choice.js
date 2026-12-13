@@ -309,7 +309,7 @@ function variants(P, q) {
 }
 CHX.variants = variants; CHX.tree = tree; // 측정용(tools/sim_opts.js): 첫 장에 무엇이 보이는지
 function withVariants(P, q) {
-  if (P.auto || q.input || q.sub || q.major || q.stake === '!' || q.options.length < 2 || q.options.length > 3) return null;
+  if (P.auto || q.input || q.sub || q.major || q.noVar /* 장면 형식(engine/act.js)은 처지별 선택지를 손으로 짠다 */ || q.stake === '!' || q.options.length < 2 || q.options.length > 3) return null;
   const os = q.options.map(o => plain(Array.isArray(o) ? o[0] : o));
   if (VAR_SKIP.test(plain(q.ask)) || os.some(l => FIGHTY.test(l) || /^["“]/.test(l))) return null;
   const vs = variants(P, q); if (!vs.length) return null;
