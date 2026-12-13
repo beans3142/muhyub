@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `c6ab7ba166cd7b6683f32cb309fbafe62d45a1b80955df02fd42859fdf56dccb`
+런타임 지문: `c041e273e0a724fc7edb1d703d9a7951ea33f4418c4fe1eebb6e3fba259928ac`
 
 ## 도메인별 핵심 경로
 
@@ -684,7 +684,7 @@ base: `(없음)`
 | [engine/artgate.js](../../../engine/artgate.js) | 127 | index.html #137, v2/index.html #139 |
 | [engine/bearing.js](../../../engine/bearing.js) | 36 | index.html #155, v2/index.html #157 |
 | [engine/body.js](../../../engine/body.js) | 290 | index.html #138, v2/index.html #140 |
-| [engine/bondev.js](../../../engine/bondev.js) | 805 | index.html #145, v2/index.html #147 |
+| [engine/bondev.js](../../../engine/bondev.js) | 810 | index.html #145, v2/index.html #147 |
 | [engine/bound.js](../../../engine/bound.js) | 446 | index.html #163, v2/index.html #165 |
 | [engine/chain.js](../../../engine/chain.js) | 210 | index.html #130, v2/index.html #132 |
 | [engine/choice.js](../../../engine/choice.js) | 594 | index.html #199, v2/index.html #201 |
@@ -709,19 +709,19 @@ base: `(없음)`
 | [engine/grudge.js](../../../engine/grudge.js) | 177 | index.html #160, v2/index.html #162 |
 | [engine/heart.js](../../../engine/heart.js) | 622 | index.html #142, v2/index.html #144 |
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | index.html #157, v2/index.html #159 |
-| [engine/life.js](../../../engine/life.js) | 9464 | index.html #119, v2/index.html #121 |
+| [engine/life.js](../../../engine/life.js) | 9499 | index.html #119, v2/index.html #121 |
 | [engine/looks.js](../../../engine/looks.js) | 111 | index.html #150, v2/index.html #152 |
 | [engine/madness.js](../../../engine/madness.js) | 432 | index.html #167, v2/index.html #169 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | index.html #141, v2/index.html #143 |
 | [engine/marry.js](../../../engine/marry.js) | 478 | index.html #151, v2/index.html #153 |
 | [engine/offers.js](../../../engine/offers.js) | 345 | index.html #159, v2/index.html #161 |
-| [engine/orgs.js](../../../engine/orgs.js) | 535 | index.html #148, v2/index.html #150 |
+| [engine/orgs.js](../../../engine/orgs.js) | 536 | index.html #148, v2/index.html #150 |
 | [engine/peril.js](../../../engine/peril.js) | 118 | index.html #161, v2/index.html #163 |
 | [engine/power.js](../../../engine/power.js) | 109 | index.html #140, v2/index.html #142 |
 | [engine/qi.js](../../../engine/qi.js) | 396 | index.html #136, v2/index.html #138 |
-| [engine/rapport.js](../../../engine/rapport.js) | 849 | index.html #153, v2/index.html #155 |
+| [engine/rapport.js](../../../engine/rapport.js) | 850 | index.html #153, v2/index.html #155 |
 | [engine/reader.js](../../../engine/reader.js) | 379 | index.html #124, v2/index.html #126 |
-| [engine/relationships.js](../../../engine/relationships.js) | 261 | index.html #203, v2/index.html #205 |
+| [engine/relationships.js](../../../engine/relationships.js) | 281 | index.html #203, v2/index.html #205 |
 | [engine/romance.js](../../../engine/romance.js) | 447 | index.html #149, v2/index.html #151 |
 | [engine/sapa.js](../../../engine/sapa.js) | 216 | index.html #156, v2/index.html #158 |
 | [engine/scene.js](../../../engine/scene.js) | 547 | index.html #126, v2/index.html #128 |

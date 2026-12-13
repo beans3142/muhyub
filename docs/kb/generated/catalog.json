@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "c6ab7ba166cd7b6683f32cb309fbafe62d45a1b80955df02fd42859fdf56dccb",
+  "runtimeFingerprint": "c041e273e0a724fc7edb1d703d9a7951ea33f4418c4fe1eebb6e3fba259928ac",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
-    "asset": 2083,
+    "asset": 2081,
     "code": 102,
     "configuration": 4,
     "data": 154,
     "document": 104,
     "entrypoint": 15,
-    "evidence": 569,
+    "evidence": 570,
     "skill": 2,
     "tool": 194
   },
@@ -726,7 +726,7 @@
           "target": "data/named.js"
         },
         {
-          "src": "art/fac_art.js?v=20261213leads4",
+          "src": "art/fac_art.js?v=20261214tangkid1",
           "target": "art/fac_art.js"
         },
         {
@@ -742,7 +742,7 @@
           "target": "engine/world.js"
         },
         {
-          "src": "engine/life.js?v=20261214evfinish3",
+          "src": "engine/life.js?v=20261214tangkid1",
           "target": "engine/life.js"
         },
         {
@@ -806,7 +806,7 @@
           "target": "engine/arms.js"
         },
         {
-          "src": "engine/forms.js?v=20261213evtax1",
+          "src": "engine/forms.js?v=20261214tangkid1",
           "target": "engine/forms.js"
         },
         {
@@ -834,7 +834,7 @@
           "target": "engine/marks.js"
         },
         {
-          "src": "engine/heart.js?v=20261213evtax1",
+          "src": "engine/heart.js?v=20261214tangkid1",
           "target": "engine/heart.js"
         },
         {
@@ -846,7 +846,7 @@
           "target": "engine/society.js"
         },
         {
-          "src": "engine/bondev.js?v=20261213evtax1",
+          "src": "engine/bondev.js?v=20261214tangkid1",
           "target": "engine/bondev.js"
         },
         {
@@ -858,7 +858,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261213evtax1",
+          "src": "engine/orgs.js?v=20261214tangkid1",
           "target": "engine/orgs.js"
         },
         {
@@ -878,7 +878,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261213evtax1",
+          "src": "engine/rapport.js?v=20261214tangkid1",
           "target": "engine/rapport.js"
         },
         {
@@ -1062,7 +1062,7 @@
           "target": "engine/stance.js"
         },
         {
-          "src": "engine/choice.js?v=20261213evtax1",
+          "src": "engine/choice.js?v=20261214tangkid1",
           "target": "engine/choice.js"
         },
         {
@@ -1070,7 +1070,7 @@
           "target": "v2/combat/engine/bout.js"
         },
         {
-          "src": "engine/continuity.js?v=20261213evtax1",
+          "src": "engine/continuity.js?v=20261214tangkid1",
           "target": "engine/continuity.js"
         },
         {
@@ -1078,7 +1078,7 @@
           "target": "engine/editorial.js"
         },
         {
-          "src": "engine/relationships.js?v=20261213evtax1",
+          "src": "engine/relationships.js?v=20261214tangkid1",
           "target": "engine/relationships.js"
         },
         {
@@ -1098,7 +1098,7 @@
           "target": "engine/statuses.js"
         },
         {
-          "src": "ui/core.js?v=ce49d68",
+          "src": "ui/core.js?v=20261214tangkid1",
           "target": "ui/core.js"
         },
         {
@@ -1587,7 +1587,7 @@
           "target": "data/named.js"
         },
         {
-          "src": "art/fac_art.js?v=20261213leads4",
+          "src": "art/fac_art.js?v=20261214tangkid1",
           "target": "art/fac_art.js"
         },
         {
@@ -1603,7 +1603,7 @@
           "target": "engine/world.js"
         },
         {
-          "src": "engine/life.js?v=20261214evfinish3",
+          "src": "engine/life.js?v=20261214tangkid1",
           "target": "engine/life.js"
         },
         {
@@ -1667,7 +1667,7 @@
           "target": "engine/arms.js"
         },
         {
-          "src": "engine/forms.js?v=20261213evtax1",
+          "src": "engine/forms.js?v=20261214tangkid1",
           "target": "engine/forms.js"
         },
         {
@@ -1695,7 +1695,7 @@
           "target": "engine/marks.js"
         },
         {
-          "src": "engine/heart.js?v=20261213evtax1",
+          "src": "engine/heart.js?v=20261214tangkid1",
           "target": "engine/heart.js"
         },
         {
@@ -1707,7 +1707,7 @@
           "target": "engine/society.js"
         },
         {
-          "src": "engine/bondev.js?v=20261213evtax1",
+          "src": "engine/bondev.js?v=20261214tangkid1",
           "target": "engine/bondev.js"
         },
         {
@@ -1719,7 +1719,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261213evtax1",
+          "src": "engine/orgs.js?v=20261214tangkid1",
           "target": "engine/orgs.js"
         },
         {
@@ -1739,7 +1739,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261213evtax1",
+          "src": "engine/rapport.js?v=20261214tangkid1",
           "target": "engine/rapport.js"
         },
         {
@@ -1923,7 +1923,7 @@
           "target": "engine/stance.js"
         },
         {
-          "src": "engine/choice.js?v=20261213evtax1",
+          "src": "engine/choice.js?v=20261214tangkid1",
           "target": "engine/choice.js"
         },
         {
@@ -1931,7 +1931,7 @@
           "target": "v2/combat/engine/bout.js"
         },
         {
-          "src": "engine/continuity.js?v=20261213evtax1",
+          "src": "engine/continuity.js?v=20261214tangkid1",
           "target": "engine/continuity.js"
         },
         {
@@ -1939,7 +1939,7 @@
           "target": "engine/editorial.js"
         },
         {
-          "src": "engine/relationships.js?v=20261213evtax1",
+          "src": "engine/relationships.js?v=20261214tangkid1",
           "target": "engine/relationships.js"
         },
         {
@@ -1955,7 +1955,7 @@
           "target": "engine/tournaments.js"
         },
         {
-          "src": "v2/data/people.js?v=20261213evtax1",
+          "src": "v2/data/people.js?v=20261214tangkid1",
           "target": "v2/data/people.js"
         },
         {
@@ -2011,7 +2011,7 @@
           "target": "engine/statuses.js"
         },
         {
-          "src": "ui/core.js?v=ce49d68",
+          "src": "ui/core.js?v=20261214tangkid1",
           "target": "ui/core.js"
         },
         {
@@ -3271,12 +3271,6 @@
       "domains": []
     },
     {
-      "path": "art/chars/A08.png",
-      "category": "asset",
-      "bytes": 199399,
-      "domains": []
-    },
-    {
       "path": "art/chars/A08_2.png",
       "category": "asset",
       "bytes": 744055,
@@ -3310,12 +3304,6 @@
       "path": "art/chars/A08_n1_s2.png",
       "category": "asset",
       "bytes": 1641900,
-      "domains": []
-    },
-    {
-      "path": "art/chars/A08_s2.png",
-      "category": "asset",
-      "bytes": 1433624,
       "domains": []
     },
     {
@@ -8432,11 +8420,11 @@
     {
       "path": "art/fac_art.js",
       "category": "asset",
-      "bytes": 11718,
+      "bytes": 11703,
       "domains": [
         "presentation"
       ],
-      "sha256": "1b217c4518d9cc902700fee44fadacba67ea93cd9bdacdb1fcd56d571592e1ae",
+      "sha256": "ad822c5d7850ed29a6eb9de1a44fb08933d029a7eb9bc310b477ab0713c41556",
       "lines": 4,
       "summary": "실제 파일을 기준으로 한 초상·물건·배경 그림 목록. tools/gen_art_index.js가 만든다.",
       "registrations": [],
@@ -17419,6 +17407,12 @@
       "domains": []
     },
     {
+      "path": "artifacts/qa-tang-clan/report.html",
+      "category": "evidence",
+      "bytes": 6420,
+      "domains": []
+    },
+    {
       "path": "artifacts/qa-tang-visuals/after-children-1440.png",
       "category": "evidence",
       "bytes": 190675,
@@ -22900,9 +22894,9 @@
     {
       "path": "docs/v2-jeongpa-1490.md",
       "category": "document",
-      "bytes": 19328,
+      "bytes": 19325,
       "domains": [],
-      "sha256": "09dec15df50774f01faeee6787c5ce3713a50c89779814d5798bd82440ff56db",
+      "sha256": "b6d55a639233a1a5b424da7d81b1d992ff198e24c389bcc1f8d36b7a1cfbad96",
       "lines": 330,
       "title": "ver 2 정파 문파 체계와 1490년 인물",
       "summary": "[v2-world-150.md](v2-world-150.md)의 정파 부분을 문파 단위로 펼친 문서다. 기준 해는 삼신의 시대가 시작하는 1490년이다. 경지 규칙은 세계 문서를 따른다. 현경은 삼신뿐이고, 장문인과 가주는 화경까지다.",
@@ -22948,7 +22942,7 @@
       "category": "document",
       "bytes": 670792,
       "domains": [],
-      "sha256": "e338b95a2c78a85ba132341ffecee53ce39160e26df4fbd347f6dec8d64d953f",
+      "sha256": "fbadf7269964f369f8eb94c93871d89eff34f47d5cac4cfbe318ad33080b5000",
       "lines": 8546,
       "title": "ver 2 주요 인물 128명의 상세 설계",
       "summary": "ver 2의 주요 인물 128명을 한 사람씩 적는다. 주연 36명, 조연 56명, 단역 36명이다. 사람은 [`v2/data/people.js`](../v2/data/people.js)의 `G.V2_PEOPLE`과 또래 [`v2/data/peers.js`](../v2/data/peers.js)의 `G.V2_PEERS`에서 골랐다. 데이터는 [`v2/data",
@@ -23076,10 +23070,10 @@
     {
       "path": "docs/v2-scale.md",
       "category": "document",
-      "bytes": 26662,
+      "bytes": 26390,
       "domains": [],
-      "sha256": "d5020fc3dc5c69de3f4f0990ebfc8de75c6b6a714adaeb7451959dd761ec0bb7",
-      "lines": 274,
+      "sha256": "254d8cd5488bf2c6cf9b710354cc0e45301515504e94c716d8f26f7ec1a2adde",
+      "lines": 255,
       "title": "ver 2 세계의 잣대: 땅의 크기, 경지의 강함, 문파와 자리",
       "summary": "세력 문서들이 따로 쓰던 잣대를 한곳에 모은 문서다. 고을 하나가 얼마나 크고 그 고을에서 누가 가장 센지를 적는다. 경지 하나가 칼을 들고 무엇을 할 수 있는지, 문파 하나에 몇 사람이 어떤 경지로 있는지도 적는다. 제자가 무엇을 거쳐 오르는지도 여기 있다.",
       "role": "design-reference",
@@ -23549,12 +23543,12 @@
     {
       "path": "engine/bondev.js",
       "category": "code",
-      "bytes": 136275,
+      "bytes": 137360,
       "domains": [
         "relationships"
       ],
-      "sha256": "04af807365e0cbb04c17fb20a867d876e0681c454c5db369b601c5522d8bb537",
-      "lines": 805,
+      "sha256": "7429d28a5024e25461a041c897b2ddf74d92c4c6e469cb7c3ddef4dfe15e0fda",
+      "lines": 810,
       "summary": "인연 사건과 말투(2026-12-03 피드백): 호감도·나이 차이에 따른 말, 스승·연인·동료·수하·제자와의 사건, 그리고 내 처지(재산·경지·명성·소속·의술·수하·정사)가 사건 안에서 여는 선택지. 선택지는 이야기의 당위가 있을 때만 붙는다. 장면에 돈 이야기가 있어야 돈으로 풀고, 다친 사람이 있어야 의술을 쓴다.",
       "registrations": [
         "BE",
@@ -23622,9 +23616,9 @@
     {
       "path": "engine/choice.js",
       "category": "code",
-      "bytes": 58130,
+      "bytes": 58246,
       "domains": [],
-      "sha256": "ca4e4b84466d2f6c9e832745f7610b0ee88ae4226e8e570b2cc5f741d0cfc221",
+      "sha256": "4db160f92bb8f87995566268b5f40f72ac6c282ebe2ea3241addc68ba5372450",
       "lines": 594,
       "summary": "선택지 점검(2026-12-09 사용자 요청) 1. 한 화면의 선택지는 넷까지. 넘치면 뜻이 같은 것끼리 묶어 한 단 더 들어가고(「다른 수를 쓴다」 등), 들어간 곳에는 늘 「되돌아간다」가 있다. 2. 처지가 여는 길(무공·특성·사이·빚·처지·외모)은 관련도와 최근에 본 횟수로 셋까지만 남긴다. 같은 「몸을 뺀다」가 싸",
       "registrations": [
@@ -23671,11 +23665,11 @@
     {
       "path": "engine/continuity.js",
       "category": "code",
-      "bytes": 20462,
+      "bytes": 20548,
       "domains": [
         "relationships"
       ],
-      "sha256": "44b1af392bcde9d5512dea0c7e6286fff0b916fb01c991cc73bc8b95cc92d0b8",
+      "sha256": "1accf0cef61f74b1bd0158b8809ba0c744737512010528c0b68dbfde0b1244df",
       "lines": 109,
       "summary": "Player-known event history: physical access, learned experience and the consequences of chosen actions.",
       "registrations": [],
@@ -23977,11 +23971,11 @@
     {
       "path": "engine/forms.js",
       "category": "code",
-      "bytes": 32554,
+      "bytes": 32605,
       "domains": [
         "cultivation"
       ],
-      "sha256": "42d549a28bb04ffeb0744c336c224ca7d74e47a54c70284f1a431a6e65a4b56d",
+      "sha256": "d7e6b68f2e299ed38d919d2ed6d221d97063ad0b3344b80152e9716e9168f6c8",
       "lines": 267,
       "summary": "무공 고도화(2026-12-07, docs/p29-forms.md): 종류별 결, 성마다 필요한 몸·내공·병기술, 갈래 활용률, 초식, 성마다 오르는 스탯, 싸움에서 펼치는 초식. 무공 데이터(data/arts.js)는 그대로 두고, 종류·등급·묘리·이름에서 규칙으로 뽑는다. life.js·scene.js가 LIFE.F의",
       "registrations": [
@@ -24091,11 +24085,11 @@
     {
       "path": "engine/heart.js",
       "category": "code",
-      "bytes": 70747,
+      "bytes": 70809,
       "domains": [
         "traits"
       ],
-      "sha256": "30da7642b747673c0e037ae8f6e32261591d186e48928316d3b621d38b1f5606",
+      "sha256": "f07204504f41c7f3bd5a903cb6a398a13b42c62155ceac0977b609f96ed28ed3",
       "lines": 622,
       "summary": "인연의 속내(2026-12-02). 사람마다 겉과 다른 속이 있고, 그 속은 몇 해에 걸쳐 드러나고 바뀐다. - 부모: 노름에 빠진 부모(빚 끝에 아이를 판다), 한 자식만 감싸는 부모, 술에 취하면 손이 올라가는 부모 - 스승: 제자가 크는 것을 시기하는 스승 - 같은 소속의 고참: 신고식과 텃세 - 어른의 색(여색·남",
       "registrations": [
@@ -24137,12 +24131,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1119470,
+      "bytes": 1124507,
       "domains": [
         "life"
       ],
-      "sha256": "7f237ce17d7134498bf90e8e1c9d84f2aa6bdedf82c5bd8cd7a6c41f97775b48",
-      "lines": 9464,
+      "sha256": "45f29a4b4454a38983bf8c4e9d28917c26a40010e550c40e85da618af47d095c",
+      "lines": 9499,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -24188,6 +24182,7 @@
         "_in",
         "_looksFit",
         "_notice",
+        "_resv",
         "abilityChoices",
         "actions",
         "addHook",
@@ -24219,6 +24214,8 @@
         "chamo",
         "chamoP",
         "ckMatch",
+        "clanHome",
+        "clanSurOf",
         "commonBeatFix",
         "cond",
         "conquestOffers",
@@ -24316,6 +24313,7 @@
         "religiousName",
         "renown",
         "repOf",
+        "reservedName",
         "reveal",
         "riceOf",
         "rivalSeat",
@@ -24499,12 +24497,12 @@
     {
       "path": "engine/orgs.js",
       "category": "code",
-      "bytes": 67331,
+      "bytes": 67738,
       "domains": [
         "organizations"
       ],
-      "sha256": "5d491e6ab1cab8b2d2f8a50ac225731339848f6219305ffe70d46088819e9b4c",
-      "lines": 535,
+      "sha256": "ae197877a3c82dc91707c604ccdda4022cd37a454c7673dbe29ea23c03cda78d",
+      "lines": 536,
       "summary": "26단계 세력의 체제(docs/p26-orgs.md, data/orgforms.js). LIFE.ORG 소속한 세력에는 형태(대문파·중소 문파·사파 문파·세가·마교·산채·개방·표국…)가 있고, 형태가 기관과 그 수장, 돈벌이, 안에서의 평판, 승진 방식, 다른 세력과의 교류를 정한다. 기관 수장은 이름 있는 사람이고 해가",
       "registrations": [
         "ORG"
@@ -24593,12 +24591,12 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 104809,
+      "bytes": 105064,
       "domains": [
         "relationships"
       ],
-      "sha256": "eb6fa01cb0aa634c1691352cf461576306e93fd50e11214f8feb49ee26f454d2",
-      "lines": 849,
+      "sha256": "ed9232632171d8854cd2f22d81460e63fd0851d347bf838925030f19084a1cc1",
+      "lines": 850,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
         "RP",
@@ -24640,12 +24638,12 @@
     {
       "path": "engine/relationships.js",
       "category": "code",
-      "bytes": 22163,
+      "bytes": 24338,
       "domains": [
         "relationships"
       ],
-      "sha256": "7dab8e43e45cc7846a7cfd05cff853a8152de244acc7c8a9ecbe25fadd084754",
-      "lines": 261,
+      "sha256": "0b6d9b0dcc996d3241355ed70403439925e47aae0a72001a1698302382c4feb1",
+      "lines": 281,
       "summary": "관계의 내부 수치와 주인공이 직접 겪어 아는 사실은 별도로 보관한다.",
       "registrations": [],
       "loadedBy": [
@@ -25119,11 +25117,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 274648,
+      "bytes": 274674,
       "domains": [
         "presentation"
       ],
-      "sha256": "d4985e0b4cf911aa6960742235751e023651572d085d8d17e0e3bc24e47d33e9",
+      "sha256": "c18cc5a37e3895f1a9771751c5c9132ce6940b80c4d735270492405654de8adb",
       "lines": 1934
     },
     {
@@ -26353,11 +26351,11 @@
     {
       "path": "tools/check_editorial.cjs",
       "category": "tool",
-      "bytes": 16172,
+      "bytes": 16176,
       "domains": [
         "relationships"
       ],
-      "sha256": "34be6c55f8598e87695158fb9ef84df6b2a6df8dae46b4d8dc17a6ddaf547dec",
+      "sha256": "1158b4ad8dbafc8c073c184b08806d09dae8ee2fc3a56698cd4f6d23bc2f8daa",
       "lines": 59,
       "summary": "",
       "registrations": [
@@ -27819,11 +27817,11 @@
     {
       "path": "ui/core.js",
       "category": "code",
-      "bytes": 154593,
+      "bytes": 154727,
       "domains": [
         "presentation"
       ],
-      "sha256": "2dc8939f4bff3c55a666fb912c7259ac09b5dcc57f2841805e6ab47b5ed540f3",
+      "sha256": "ef20d70f7e41f1bcec738796410f7a041c4bb287c47413fc0d83ee20cc275cd9",
       "lines": 1472,
       "summary": "화면 버전들이 함께 쓰는 부분(9-56): 기록·해금·그림 고르기·진행. 화면 그리기는 버전마다 따로 한다",
       "registrations": [],
@@ -28793,11 +28791,11 @@
     {
       "path": "v2/data/people.js",
       "category": "data",
-      "bytes": 85985,
+      "bytes": 85982,
       "domains": [
         "world"
       ],
-      "sha256": "e97b29a9d42c72caa857d989093a5578e7d5c70b338b09b009fe8977e68448ee",
+      "sha256": "de3a0dad94bb34826b24816ca4bfd62ccb46f33f899eb7eedba633ea8c57c480",
       "lines": 231,
       "summary": "자동 생성: python3 tools/v2_build_people.py. 손으로 고치지 않는다. 문서(docs/v2-*.md)를 고치고 다시 만든다. id 이름(같은 이름이 둘이면 이름_생년) · born · died · sex · ep 별호 · fid 세력 · seat 자리 · realm 생애에 이르는 가장 높은 경지 ",
       "registrations": [],
@@ -28914,11 +28912,11 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 276468,
+      "bytes": 276496,
       "domains": [
         "presentation"
       ],
-      "sha256": "c989432daf5487cead40c1ab3ba7b290d63145abe6d38643ad788b50881a5375",
+      "sha256": "f1722b283affa41cb0067c08b27d1dc6799ba8ed60e299b947f0ae973c197e73",
       "lines": 1935
     },
     {
