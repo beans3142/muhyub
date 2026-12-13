@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "4c432e1f5dc616589244e153f972196a6ba99f1e0bf372fd653dd05c5e38fcf6",
+  "runtimeFingerprint": "e9924d0a03e93707fcf4019c499297d32db233748a8e6dd8fe3fe9b83f652c9e",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -751,7 +751,7 @@
           "target": "engine/world.js"
         },
         {
-          "src": "engine/life.js?v=20261214act1",
+          "src": "engine/life.js?v=20261214pill1",
           "target": "engine/life.js"
         },
         {
@@ -1095,7 +1095,7 @@
           "target": "engine/relationships.js"
         },
         {
-          "src": "engine/foundation.js?v=20261214realm1",
+          "src": "engine/foundation.js?v=20261214pill1",
           "target": "engine/foundation.js"
         },
         {
@@ -1620,7 +1620,7 @@
           "target": "engine/world.js"
         },
         {
-          "src": "engine/life.js?v=20261214act1",
+          "src": "engine/life.js?v=20261214pill1",
           "target": "engine/life.js"
         },
         {
@@ -1964,7 +1964,7 @@
           "target": "engine/relationships.js"
         },
         {
-          "src": "engine/foundation.js?v=20261214realm1",
+          "src": "engine/foundation.js?v=20261214pill1",
           "target": "engine/foundation.js"
         },
         {
@@ -25474,7 +25474,7 @@
       "domains": [
         "presentation"
       ],
-      "sha256": "37e8eb16c1582b635b042b0c1202a4ed133df0c2dff837c40e9e30170ed9fc70",
+      "sha256": "7be4b91fe491a36649477f7b4904613a9432c0e30bbfbca01c34957d5f687341",
       "lines": 1940
     },
     {
@@ -29311,7 +29311,7 @@
       "domains": [
         "presentation"
       ],
-      "sha256": "a552777fd41049ae46e65440a047ad7ad9812ecc05bf1e4202edbc6bb22020ea",
+      "sha256": "942d822f93b8569e26a44dac102c209064cb2badc3e628bff7d688929dfa8be7",
       "lines": 1941
     },
     {
