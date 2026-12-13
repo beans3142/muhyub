@@ -821,5 +821,165 @@
   "sex": "female",
   "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
   "src": "_workspace/cast_growth/hyeoksoun/V2_hyeoksoun_s1.png"
+ },
+ {
+  "id": "V2_wonji_s0",
+  "ko": "원지 1_child",
+  "age": 8,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/wonji.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/wonji/V2_wonji_s0.png"
+ },
+ {
+  "id": "V2_wonji_s1",
+  "ko": "원지 2_rising",
+  "age": 17,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/wonji.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/wonji/V2_wonji_s1.png"
+ },
+ {
+  "id": "V2_wonji",
+  "ko": "원지 3_prime",
+  "age": 28,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/wonji.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/wonji/V2_wonji.png"
+ },
+ {
+  "id": "V2_wonji_s3",
+  "ko": "원지 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/wonji.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/wonji/V2_wonji_s3.png"
+ },
+ {
+  "id": "V2_wonji_s4",
+  "ko": "원지 5_old",
+  "age": 70,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/wonji.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/wonji/V2_wonji_s4.png"
+ },
+ {
+  "id": "V2_yeonbihong_s0",
+  "ko": "연비홍 1_child",
+  "age": 8,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/yeonbihong.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/yeonbihong/V2_yeonbihong_s0.png"
+ },
+ {
+  "id": "V2_yeonbihong_s1",
+  "ko": "연비홍 2_rising",
+  "age": 17,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/yeonbihong.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/yeonbihong/V2_yeonbihong_s1.png"
+ },
+ {
+  "id": "V2_yeonbihong",
+  "ko": "연비홍 3_prime",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/yeonbihong.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/yeonbihong/V2_yeonbihong.png"
+ },
+ {
+  "id": "V2_yeonbihong_s3",
+  "ko": "연비홍 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/yeonbihong.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/yeonbihong/V2_yeonbihong_s3.png"
+ },
+ {
+  "id": "V2_yeonbihong_s4",
+  "ko": "연비홍 5_old",
+  "age": 70,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/yeonbihong.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/yeonbihong/V2_yeonbihong_s4.png"
+ },
+ {
+  "id": "V2_namgungrin_s0",
+  "ko": "남궁린 1_child",
+  "age": 8,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/namgungrin.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/namgungrin/V2_namgungrin_s0.png"
+ },
+ {
+  "id": "V2_namgungrin_s1",
+  "ko": "남궁린 2_rising",
+  "age": 17,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/namgungrin.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/namgungrin/V2_namgungrin_s1.png"
+ },
+ {
+  "id": "V2_namgungrin",
+  "ko": "남궁린 3_prime",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/namgungrin.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/namgungrin/V2_namgungrin.png"
+ },
+ {
+  "id": "V2_namgungrin_s3",
+  "ko": "남궁린 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/namgungrin.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/namgungrin/V2_namgungrin_s3.png"
+ },
+ {
+  "id": "V2_namgungrin_s4",
+  "ko": "남궁린 5_old",
+  "age": 70,
+  "sex": "female",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/namgungrin.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/namgungrin/V2_namgungrin_s4.png"
+ },
+ {
+  "id": "V2_macheolgu_s0",
+  "ko": "마철구 1_child",
+  "age": 8,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/macheolgu.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/macheolgu/V2_macheolgu_s0.png"
+ },
+ {
+  "id": "V2_macheolgu_s1",
+  "ko": "마철구 2_rising",
+  "age": 17,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/macheolgu.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/macheolgu/V2_macheolgu_s1.png"
+ },
+ {
+  "id": "V2_macheolgu",
+  "ko": "마철구 3_prime",
+  "age": 28,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/macheolgu.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/macheolgu/V2_macheolgu.png"
+ },
+ {
+  "id": "V2_macheolgu_s3",
+  "ko": "마철구 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/macheolgu.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/macheolgu/V2_macheolgu_s3.png"
+ },
+ {
+  "id": "V2_macheolgu_s4",
+  "ko": "마철구 5_old",
+  "age": 70,
+  "sex": "male",
+  "prompt": "2026-12-13 ChatGPT five-age growth sheet (cards/macheolgu.md, revision 2026-12-13: visible height steps, faces age, no face scars, body changes).",
+  "src": "_workspace/cast_growth/macheolgu/V2_macheolgu_s4.png"
  }
 ]

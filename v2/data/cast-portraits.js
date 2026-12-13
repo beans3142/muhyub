@@ -526,13 +526,55 @@ window.V2_CAST_PORTRAITS = {
     "id": "pr_yeon_bihong",
     "born": 1496,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_yeonbihong_s0"
+      ],
+      [
+        1,
+        "V2_yeonbihong_s1"
+      ],
+      [
+        2,
+        "V2_yeonbihong"
+      ],
+      [
+        3,
+        "V2_yeonbihong_s3"
+      ],
+      [
+        4,
+        "V2_yeonbihong_s4"
+      ]
+    ]
   },
   "남궁린": {
     "id": "pr_namgung_rin",
     "born": 1496,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_namgungrin_s0"
+      ],
+      [
+        1,
+        "V2_namgungrin_s1"
+      ],
+      [
+        2,
+        "V2_namgungrin"
+      ],
+      [
+        3,
+        "V2_namgungrin_s3"
+      ],
+      [
+        4,
+        "V2_namgungrin_s4"
+      ]
+    ]
   },
   "당소미": {
     "id": "pr_dang_somi",
@@ -565,13 +607,55 @@ window.V2_CAST_PORTRAITS = {
     "id": "pr_wonji",
     "born": 1490,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_wonji_s0"
+      ],
+      [
+        1,
+        "V2_wonji_s1"
+      ],
+      [
+        2,
+        "V2_wonji"
+      ],
+      [
+        3,
+        "V2_wonji_s3"
+      ],
+      [
+        4,
+        "V2_wonji_s4"
+      ]
+    ]
   },
   "마철구": {
     "id": "pr_ma_cheolgu",
     "born": 1489,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_macheolgu_s0"
+      ],
+      [
+        1,
+        "V2_macheolgu_s1"
+      ],
+      [
+        2,
+        "V2_macheolgu"
+      ],
+      [
+        3,
+        "V2_macheolgu_s3"
+      ],
+      [
+        4,
+        "V2_macheolgu_s4"
+      ]
+    ]
   },
   "염소화": {
     "id": "pr_yeom_sohwa",

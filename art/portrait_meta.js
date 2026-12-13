@@ -6426,6 +6426,251 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "V2_dangsomi"
  },
+ "V2_seolharin_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "V2_seolharin"
+ },
+ "V2_seolharin_s1": {
+  "age": 17,
+  "sex": "f",
+  "line": "V2_seolharin"
+ },
+ "V2_seolharin": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_seolharin"
+ },
+ "V2_seolharin_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_seolharin"
+ },
+ "V2_seolharin_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "V2_seolharin"
+ },
+ "V2_gwakeunseol_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "V2_gwakeunseol"
+ },
+ "V2_gwakeunseol_s1": {
+  "age": 17,
+  "sex": "f",
+  "line": "V2_gwakeunseol"
+ },
+ "V2_gwakeunseol": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_gwakeunseol"
+ },
+ "V2_gwakeunseol_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_gwakeunseol"
+ },
+ "V2_gwakeunseol_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "V2_gwakeunseol"
+ },
+ "V2_gangsoeo_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "V2_gangsoeo"
+ },
+ "V2_gangsoeo_s1": {
+  "age": 17,
+  "sex": "f",
+  "line": "V2_gangsoeo"
+ },
+ "V2_gangsoeo": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_gangsoeo"
+ },
+ "V2_gangsoeo_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_gangsoeo"
+ },
+ "V2_gangsoeo_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "V2_gangsoeo"
+ },
+ "V2_bangsoyeon_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "V2_bangsoyeon"
+ },
+ "V2_bangsoyeon_s1": {
+  "age": 17,
+  "sex": "f",
+  "line": "V2_bangsoyeon"
+ },
+ "V2_bangsoyeon": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_bangsoyeon"
+ },
+ "V2_bangsoyeon_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_bangsoyeon"
+ },
+ "V2_bangsoyeon_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "V2_bangsoyeon"
+ },
+ "V2_yeonseojin_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "V2_yeonseojin"
+ },
+ "V2_yeonseojin_s1": {
+  "age": 17,
+  "sex": "m",
+  "line": "V2_yeonseojin"
+ },
+ "V2_yeonseojin": {
+  "age": 28,
+  "sex": "m",
+  "line": "V2_yeonseojin"
+ },
+ "V2_yeonseojin_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_yeonseojin"
+ },
+ "V2_yeonseojin_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "V2_yeonseojin"
+ },
+ "V2_maeunhak_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "V2_maeunhak"
+ },
+ "V2_maeunhak_s1": {
+  "age": 17,
+  "sex": "m",
+  "line": "V2_maeunhak"
+ },
+ "V2_hyeoksoun_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "V2_hyeoksoun"
+ },
+ "V2_hyeoksoun_s1": {
+  "age": 17,
+  "sex": "f",
+  "line": "V2_hyeoksoun"
+ },
+ "V2_wonji_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "V2_wonji"
+ },
+ "V2_wonji_s1": {
+  "age": 17,
+  "sex": "m",
+  "line": "V2_wonji"
+ },
+ "V2_wonji": {
+  "age": 28,
+  "sex": "m",
+  "line": "V2_wonji"
+ },
+ "V2_wonji_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_wonji"
+ },
+ "V2_wonji_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "V2_wonji"
+ },
+ "V2_yeonbihong_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "V2_yeonbihong"
+ },
+ "V2_yeonbihong_s1": {
+  "age": 17,
+  "sex": "f",
+  "line": "V2_yeonbihong"
+ },
+ "V2_yeonbihong": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_yeonbihong"
+ },
+ "V2_yeonbihong_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_yeonbihong"
+ },
+ "V2_yeonbihong_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "V2_yeonbihong"
+ },
+ "V2_namgungrin_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "V2_namgungrin"
+ },
+ "V2_namgungrin_s1": {
+  "age": 17,
+  "sex": "f",
+  "line": "V2_namgungrin"
+ },
+ "V2_namgungrin": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_namgungrin"
+ },
+ "V2_namgungrin_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "V2_namgungrin"
+ },
+ "V2_namgungrin_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "V2_namgungrin"
+ },
+ "V2_macheolgu_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "V2_macheolgu"
+ },
+ "V2_macheolgu_s1": {
+  "age": 17,
+  "sex": "m",
+  "line": "V2_macheolgu"
+ },
+ "V2_macheolgu": {
+  "age": 28,
+  "sex": "m",
+  "line": "V2_macheolgu"
+ },
+ "V2_macheolgu_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_macheolgu"
+ },
+ "V2_macheolgu_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "V2_macheolgu"
+ },
  "A04_4": {
   "age": 6,
   "sex": "f",

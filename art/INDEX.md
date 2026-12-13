@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 721장 중 410장 있음.
+전체 741장 중 430장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -649,7 +649,7 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (112/112)
+## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (132/132)
 
 원본 `art/roster_v2cast.json`
 
@@ -767,6 +767,26 @@
 | V2_maeunhak_s1 | 매운학 2_rising ·  | 17 | 남 | 있음 |
 | V2_hyeoksoun_s0 | 혁소운 1_child ·  | 8 | 여 | 있음 |
 | V2_hyeoksoun_s1 | 혁소운 2_rising ·  | 17 | 여 | 있음 |
+| V2_wonji_s0 | 원지 1_child ·  | 8 | 남 | 있음 |
+| V2_wonji_s1 | 원지 2_rising ·  | 17 | 남 | 있음 |
+| V2_wonji | 원지 3_prime ·  | 28 | 남 | 있음 |
+| V2_wonji_s3 | 원지 4_middle ·  | 48 | 남 | 있음 |
+| V2_wonji_s4 | 원지 5_old ·  | 70 | 남 | 있음 |
+| V2_yeonbihong_s0 | 연비홍 1_child ·  | 8 | 여 | 있음 |
+| V2_yeonbihong_s1 | 연비홍 2_rising ·  | 17 | 여 | 있음 |
+| V2_yeonbihong | 연비홍 3_prime ·  | 28 | 여 | 있음 |
+| V2_yeonbihong_s3 | 연비홍 4_middle ·  | 48 | 여 | 있음 |
+| V2_yeonbihong_s4 | 연비홍 5_old ·  | 70 | 여 | 있음 |
+| V2_namgungrin_s0 | 남궁린 1_child ·  | 8 | 여 | 있음 |
+| V2_namgungrin_s1 | 남궁린 2_rising ·  | 17 | 여 | 있음 |
+| V2_namgungrin | 남궁린 3_prime ·  | 28 | 여 | 있음 |
+| V2_namgungrin_s3 | 남궁린 4_middle ·  | 48 | 여 | 있음 |
+| V2_namgungrin_s4 | 남궁린 5_old ·  | 70 | 여 | 있음 |
+| V2_macheolgu_s0 | 마철구 1_child ·  | 8 | 남 | 있음 |
+| V2_macheolgu_s1 | 마철구 2_rising ·  | 17 | 남 | 있음 |
+| V2_macheolgu | 마철구 3_prime ·  | 28 | 남 | 있음 |
+| V2_macheolgu_s3 | 마철구 4_middle ·  | 48 | 남 | 있음 |
+| V2_macheolgu_s4 | 마철구 5_old ·  | 70 | 남 | 있음 |
 
 ## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 

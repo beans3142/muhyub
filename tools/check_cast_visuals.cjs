@@ -41,6 +41,6 @@ for (const [name, c] of Object.entries(ctx.V2_CAST_PORTRAITS)) {
     images++;
   }
 }
-assert.equal(people, 29);
-assert.equal(images, 112);
+assert.equal(people, 33);
+assert.equal(images, 132);
 console.log(`cast visuals passed: 36 themes, ${people} illustrated leads, ${images} complete image pairs; ages, partial sets, peers, disguises, v1 fallback`);
