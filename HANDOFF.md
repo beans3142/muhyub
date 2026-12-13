@@ -1,3 +1,13 @@
+> 현재 코드·문서를 찾는 입구는 [프로젝트 KB](docs/kb/index.md)다. 아래는 날짜별 이력이며 당시 미완료 표시와 실행 지시를 현재 백로그·권한으로 자동 적용하지 않는다.
+
+## 2026-12-14 · 문서·코드 지도와 KB
+
+- 진입점은 README.md와 docs/kb/index.md. 도메인별 안내, 생성 코드·문서 목록, 검색 HTML을 추가했다.
+- QA 절차 정본은 docs/qa-report-workflow.md. 오래된 인수인계와 단계 계획에는 과거 상태임을 표시했다. 의미가 다른 설계·기록은 삭제하지 않았다.
+- tools/build_knowledge_base.py로 Git 추적 입력의 목록·진입점 src 순서·두 에이전트용 스킬 진입점을 생성한다. --check는 쓰지 않고 검사한다.
+- 스킬 정본은 skills/의 muhyub-event-release와 muhyub-knowledge. Codex·Claude 진입점은 원본을 읽는 얇은 생성 파일이다.
+- 이번 변경은 문서·도구·스킬 범위다. 엔진·데이터·자산·게임 진입 파일을 이동하거나 바꾸지 않았다. 검증 범위와 한계는 artifacts/qa-knowledge/report.html에 있다.
+
 # 인수인계 — 강호 천만 분의 일
 
 ## 2026-12-11 전투 판정기: 상태이상·신체 상성·본편 결과 통합

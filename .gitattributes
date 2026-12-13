@@ -1,0 +1,4 @@
+docs/kb/generated/* linguist-generated=true
+docs/kb/browse.html linguist-generated=true
+.agents/skills/*/SKILL.md linguist-generated=true
+.claude/skills/*/SKILL.md linguist-generated=true

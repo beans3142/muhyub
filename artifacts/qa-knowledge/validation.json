@@ -1,0 +1,77 @@
+{
+  "baseline_commit": "0d5bddcde11c06562baca1e55edac1a81d77cb9c",
+  "checks": [
+    {
+      "case": "clean --check is read-only",
+      "pass": true,
+      "exit": 0
+    },
+    {
+      "case": "docs/kb/generated/code-map.md",
+      "pass": true,
+      "exit": 1,
+      "diagnostic": "생성물이 없거나 오래됨:\ndocs/kb/generated/code-map.md"
+    },
+    {
+      "case": "docs/kb/index.md",
+      "pass": true,
+      "exit": 1,
+      "diagnostic": "관리 대상의 깨진 링크:\ndocs/kb/index.md → docs/kb/missing-qa-probe.md"
+    },
+    {
+      "case": "docs/kb/map.json",
+      "pass": true,
+      "exit": 1,
+      "diagnostic": "미등록 진입점: missing-qa-entry.html"
+    },
+    {
+      "case": "docs/kb/map.json",
+      "pass": true,
+      "exit": 1,
+      "diagnostic": "도메인 life의 누락 경로: engine/missing-qa-code.js"
+    },
+    {
+      "case": "v2/index.html",
+      "pass": true,
+      "exit": 1,
+      "diagnostic": "진입점 v2/index.html의 누락 스크립트: engine/missing-qa-script.js"
+    },
+    {
+      "case": "obsolete generated skill entrypoint",
+      "pass": true,
+      "exit": 1,
+      "diagnostic": "원본이 사라진 생성 진입점: .claude/skills/muhyub-qa-orphan/SKILL.md"
+    },
+    {
+      "case": "CRLF and LF text produce the same catalog",
+      "pass": true,
+      "exit": 0
+    }
+  ],
+  "skill_format_validation": [
+    "skills/muhyub-event-release",
+    "skills/muhyub-knowledge",
+    ".agents/skills/muhyub-event-release",
+    ".claude/skills/muhyub-event-release",
+    ".agents/skills/muhyub-knowledge",
+    ".claude/skills/muhyub-knowledge"
+  ],
+  "runtime_files_changed": [],
+  "browser": {
+    "url": "docs/kb/browse.html",
+    "search_continuity_results": 5,
+    "search_continuity_code_results": 1,
+    "contract_results": 3,
+    "empty_results": 0,
+    "mobile": "390 x 844",
+    "console_errors": 0,
+    "capture_kind": "new KB interface, no prior KB UI existed"
+  },
+  "scope": "Documentation structure and static inventory only; no full design-to-code audit and no engine refactoring",
+  "source_hashes": {
+    "tools/build_knowledge_base.py": "ccdee12d5176eae00d3fcad0d1f38647561cd5d9fd14457d252e5ee960a37b3e",
+    "docs/kb/map.json": "02f20dadd1aec4520e0dab6a360b7ff6466b354e6fb2cf4daa00e6ee9daf7f01",
+    "skills/muhyub-event-release/SKILL.md": "d1a9c09f21d4a2fb3904b37cef2c4fbc375f6816982fa663e03dfe8fae7af621",
+    "skills/muhyub-knowledge/SKILL.md": "b1e6b2f045f133976082ddd011fdd63fa73412621bf1f39afddf8459b0d7a2fa"
+  }
+}
