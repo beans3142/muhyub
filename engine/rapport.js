@@ -224,9 +224,9 @@ const SIB = ['사형', '사저', '사제', '사매', '동문'];
 const myFac = P => P.member && I().facDef(P.member.fid);
 const sectLife = P => { const f = myFac(P); return f && ['sect', 'clan', 'demon', 'beggar'].includes(f.lad) && !['객경', '고용'].includes(P.member.kind) && P.member.disc !== '속가제자'; };
 const sameSect = (P, n) => { const f = myFac(P); if (!f || has(n, ['옛 동문', '전 사형', '전 사저', '전 사제', '전 사매', '옛 사문 어른'])) return false; return n.fid === f.id || (n.fid == null && n.org === f.n); };
-const sibs = P => P.bonds.filter(n => alive(n) && has(n, SIB) && sameSect(P, n) && (n.age || 0) >= 10);
-const master = P => P.bonds.find(n => alive(n) && has(n, ['스승', '사부']));
-const elders = P => P.bonds.filter(n => alive(n) && sameSect(P, n) && (has(n, ['사문 어른', '윗사람', '고참']) || /사숙|장로|교두|당주|사백/.test(n.role || '')) && !has(n, ['스승', '사부']));
+const sibs = P => P.bonds.filter(n => alive(n) && has(n, SIB) && sameSect(P, n) && (!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit') && (n.age || 0) >= 10);
+const master = P => P.bonds.find(n => alive(n) && has(n, ['스승', '사부'])&&(!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'));
+const elders = P => P.bonds.filter(n => alive(n) && sameSect(P, n) && (!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit') && (has(n, ['사문 어른', '윗사람', '고참']) || /사숙|장로|교두|당주|사백/.test(n.role || '')) && !has(n, ['스승', '사부']));
 function ensureCast(P) {
   if (!sectLife(P) || P.age < 9 || !I().settledIn(P)) return;
   const f = myFac(P), i = I();
@@ -373,6 +373,13 @@ reg('junior', 0.6, P => sectLife(P) && P.realm >= 1 && P.age >= 14 ? sibs(P).fil
     { t: '스스로 깨치게 둔다', w: 0.4, go: function* (P, n) { const got = P.R() < 0.2; say(P, got ? `사흘 뒤 ${J(n.name, '이가')} 혼자 그 대목을 넘었다. 나를 보더니 괜히 으쓱했다.` : '지나쳤다. 그날 밤에도 연무장 구석에서 목검 소리가 났다.', 'muted'); yield* fx(P, [got ? 'bond+1' : 'bond-1'], n); } },
   ]);
 });
+// 고민의 실제 내용에 응답한다. 살생 경험은 확인된 경우에만 꺼낸다.
+RP.confession=function(P){
+ const list=[{t:'내가 가는 길이 맞는지 모르겠다',r:['답을 재촉하지 마시오. 무엇을 지키고 싶은지부터 함께 짚어 봅시다.','답을 재촉하지 마. 네가 지키고 싶은 것부터 같이 짚어 보자.','무엇을 지키고 싶으신지부터 들려주십시오. 함께 생각하겠습니다.']}];
+ if((P.kills||0)>0)list.push({t:'사람을 벤 뒤로 잠이 얕다',r:['없던 일로 여기라 하지는 않겠소. 잠 못 이루는 밤이면 나를 찾아오시오.','잊으라고는 못 하겠다. 잠 안 오는 밤이면 나를 찾아와.','잊으시라는 말씀은 못 드리겠습니다. 잠 못 드시는 날에는 저를 찾아주십시오.']});
+ if(P.hurt>0)list.push({t:'몸이 예전처럼 움직이지 않아 조급하다',r:['성한 척할 필요 없소. 오늘은 쉬고, 내일 할 수 있는 일부터 봅시다.','괜찮은 척하지 마. 오늘은 쉬고, 내일 할 수 있는 것부터 보자.','성한 척하지 않으셔도 됩니다. 내일 할 수 있는 일부터 함께 찾겠습니다.']});
+ return pk(P,list);
+};
 // 옛 벗과 술
 reg('drink', 1.0, P => P.age >= 16 ? P.bonds.filter(n => alive(n) && has(n, ['벗', '의형제']) && cool(P, n, 'drink', 2) && (n.age || 20) >= 16) : [], function* (P, f) {
   const i = I(), lover = P.bonds.find(b => alive(b) && has(b, ['정인', '배우자']) && b !== f), sour = lover && ['jealous', 'cold', 'feud'].includes((f.links || {})[lover.id]);
@@ -380,7 +387,7 @@ reg('drink', 1.0, P => P.age >= 16 ? P.bonds.filter(n => alive(n) && has(n, ['�
   const text = `${J(f.name, '이가')} ${pk(P, ['술 두 병을 들고 찾아왔다.', '저잣거리 주막에서 손을 흔들었다.', '해 질 녘 문을 두드렸다.'])} ${op || ft}${sour ? ` 술이 몇 순배 돌자 ${J(f.name, '이가')} 슬쩍 물었다. "${J(lover.name, '은는')} 요즘도 내 얘기 하면 얼굴 굳히냐?"`.replace(`${lover.name}은`, J(lover.name, '은는')) : ''}`;
   yield* scene(P, '옛 벗과 술', text, f, [
     { t: '밤새 마신다', w: 1.2, go: function* (P, f) { say(P, `${pk(P, ['어릴 적 얘기', '서로 처음 만난 날 얘기', '강호에서 본 바보들 얘기'])}로 밤이 샜다. 새벽에 ${J(f.name, '이가')} 탁자에 엎드려 코를 골았다.`, 'bond'); RP.note(P, f, 'drink'); yield* fx(P, ['bond+6'], f); } },
-    { t: '요즘 내 고민을 털어놓는다', w: 0.9, go: function* (P, f) { say(P, `"${pk(P, ['칼이 어디로 가는지 모르겠다', '사람을 벤 뒤로 잠이 얕다', '나는 누구 편인지 모르겠다', '이 길 끝에 뭐가 있을지 모르겠다'])}." ${J(f.name, '이가')} 한참 잔을 굴리다 말했다. ${quote(P, f, ['모르니까 가는 거요. 알면 재미없지.', '모르니까 가는 거지. 알면 재미없잖아.'])}`, 'bond'); RP.note(P, f, 'confide', { me: true }); yield* fx(P, ['bond+5', 'grow:정신력'], f); } },
+    { t: '요즘 내 고민을 털어놓는다', w: 0.9, go: function* (P, f) { const w=RP.confession(P); say(P, `"${w.t}." ${J(f.name, '이가')} 한참 잔을 굴리다 말했다. ${quote(P, f, w.r)}`, 'bond'); RP.note(P, f, 'confide', { me: true }); yield* fx(P, ['bond+5', 'grow:정신력'], f); } },
     { t: '그의 사정을 묻는다', w: 0.9, go: function* (P, f) { know(f); const tr = P.R() < 0.4; say(P, tr ? `${J(f.name, '이가')} 술잔을 내려놓았다. ${pk(P, ['집에 빚이 쌓였다', '사문에서 자리를 잃었다', '아버지가 앓아누웠다'])}고 했다. 도와 달라는 말은 끝까지 하지 않았다.` : `${J(f.name, '이가')} ${pk(P, ['요즘 배우는 칼', '마음에 둔 사람', '고향 소식'])} 이야기를 오래 했다. 처음 듣는 얼굴이었다.`, 'bond'); RP.note(P, f, 'confide', { me: false }); if (tr) f.rpNeed = P.year; yield* fx(P, ['bond+4'], f); } },
     ...(sour ? [{ t: `${lover.name} 편을 든다`, w: 0.3, go: function* (P, f) { say(P, `"그 사람 탓하지 마라." ${J(f.name, '이가')} 웃었지만 잔을 일찍 내려놓았다.`, 'muted'); yield* fx(P, ['bond-4'], f); bump(lover, 3); } }] : []),
   ]);
@@ -659,8 +666,8 @@ function* doAct(P, n, k, lead0) {
     else { n.iowe = (n.iowe || 0) + 1; RP.note(P, n, 'helpMe', { t: '사람을 이어 달라는 부탁' }); P.flags.rpIntro = (P.flags.rpIntro || 0) + 1; i.addFame(P, 5); say(P, `${open}아는 사람을 이어 달라고 부탁했다. ${J(n.name, '이가')} 서신 두 통을 써 주었다. 그 서신 덕에 몇 집 문이 쉽게 열렸다.`, 'ok'); }
     yield* fx(P, ['bond+1'], n);
   } else if (k === 'confide') {
-    const w = pk(P, ['칼이 어디로 가는지 모르겠다', '사람을 벤 뒤로 잠이 얕다', '내가 가는 길이 맞는지 모르겠다', '집을 떠난 뒤로 늘 쫓기는 꿈을 꾼다']);
-    say(P, `${open}"${w}." 처음으로 그 말을 입 밖에 냈다. ${J(n.name, '이가')} 끝까지 듣고 나서 말했다. ${quote(P, n, ['나도 그랬소. 그래도 멈추지 마시오.', '나도 그랬다. 그래도 멈추지 마라.', '저도 그랬습니다. 그래도 멈추지 마십시오.'])}`, 'bond');
+    const w = RP.confession(P);
+    say(P, `${open}"${w.t}." 그 말을 입 밖에 냈다. ${J(n.name, '이가')} 끝까지 듣고 나서 말했다. ${quote(P, n, w.r)}`, 'bond');
     RP.note(P, n, 'confide', { me: true }); know(n); yield* fx(P, ['bond+6', 'grow:정신력'], n);
   }
   RP.saw(P, n);
@@ -705,7 +712,7 @@ function* visitAsk(P) {
 // ---------- 한 해 ----------
 function pickFrom(P, list) {
   const pool = [];
-  for (const x of list) { let c; try { c = x.find(P) || []; } catch (e) { c = []; } c = c.filter(n => n && alive(n)); if (c.length) pool.push({ x, n: pk(P, c), w: x.w }); }
+  for (const x of list) { let c; try { c = x.find(P) || []; } catch (e) { c = []; } c = c.filter(n => n && alive(n)&&(list!==REG||!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit')); if (c.length) pool.push({ x, n: pk(P, c), w: x.w }); }
   return pool.length ? I().wpick(P, pool, q => q.w) : null;
 }
 // ---------- 7. 기억이 사건을 가른다(2026-12-08, N18) ----------

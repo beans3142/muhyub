@@ -1,5 +1,6 @@
 // Editorial context: facts witnessed, a person's established identity, and what a conversation actually changed.
 (function(G){'use strict';const L=G.LIFE,E=L.ED={},I=()=>L._in;
+E.headTitle=f=>f.lad==='clan'?'가주':/궁$/.test(f.n)?'궁주':f.id==='shaolin'?'방장':f.lad==='demon'?'교주':f.lad==='beggar'?'방주':'장문인';
 E.leader=function(P,f,top=false){
  if(!P.v2||!G.V2?.meetV2)return null;
  const seat=P.world?.v2?.seat?.[f.id];
@@ -7,9 +8,19 @@ E.leader=function(P,f,top=false){
  const candidates=(G.V2_PEOPLE||[]).filter(p=>p.fid===f.id&&p.id!==seat?.pid&&p.born<=P.year-60&&(!p.died||p.died>P.year)&&P.world?.v2?.people?.[p.id]?.diedY==null&&/태상/.test(p.seat||''));
  const p=candidates.sort((a,b)=>a.born-b.born)[0];return p?G.V2.meetV2(P,p,'사문 어른'):null;
 };
-E.actorFits=function(P,t,n){const role=t.who?.r||'',rel=t.who?.rel;if(/하녀|시녀|기녀|누이|아가씨|딸/.test(role)&&n.sex!=='f')return false;if(rel==='동료'&&P.member&&n.fid!==P.member.fid)return false;if(/어린|아이|꼬마/.test(role)&&(n.age||0)>=18)return false;return true;};
+E.actorFits=function(P,t,n){
+ const role=t.who?.r||'',rel=t.who?.rel;if(n.storyOnly)return false;
+ if(/하녀|시녀|기녀|누이|아가씨|딸/.test(role)&&n.sex!=='f')return false;
+ if(rel==='동료'&&P.member&&n.fid!==P.member.fid)return false;
+ if(/어린|아이|꼬마/.test(role)&&(n.age||0)>=18)return false;
+ if(L.CONT&&L.CONT.contact(P,n)!=='visit'){
+  const text=t.s||'',mail=/서신|소식|편지|기별|부고/.test(text),arrival=/\{who\}(?:이|가|은|는)\s[^.!?"]{0,16}(?:찾아왔|찾아온|문 앞에 섰)/.test(text);
+  if(!mail&&!arrival)return false;
+ }return true;
+};
+E.isSpar=t=>!!t.spar||/비무|대회|도장|대련|겨루기|교류전/.test(t.n||'');
 E.wound=function(P,text){
- const found=[],patterns=[[/((?:왼|오른)?(?:다리|정강이|무릎|발목|종아리))[^.!?]{0,18}(?:베였|스쳤|꿰뚫|들이받|찢|다쳤|피가|피를|맞았)/g,'leg'],[/((?:왼|오른)?(?:팔뚝|손목|팔|손바닥|손등))[^.!?]{0,18}(?:베였|스쳤|꿰뚫|찢|다쳤|피가|피를|맞았)/g,'arm'],[/(어깨)[^.!?]{0,18}(?:베였|스쳤|꿰뚫|찢|다쳤|맞았)/g,'어깨'],[/(얼굴|이마|뺨)[^.!?]{0,18}(?:베였|스쳤|찢|다쳤|맞았)/g,'얼굴']];
+ const found=[],patterns=[[/((?:왼|오른)?(?:다리|허벅지|정강이|무릎|발목|종아리))[^.!?]{0,18}(?:베였|스쳤|꿰뚫|들이받|찢|다쳤|피가|피를|맞았)/g,'leg'],[/((?:왼|오른)?(?:팔뚝|손목|팔|손바닥|손등))[^.!?]{0,18}(?:베였|스쳤|꿰뚫|찢|다쳤|피가|피를|맞았)/g,'arm'],[/(어깨)[^.!?]{0,18}(?:베였|스쳤|꿰뚫|찢|다쳤|맞았)/g,'어깨'],[/(얼굴|이마|뺨)[^.!?]{0,18}(?:베였|스쳤|찢|다쳤|맞았)/g,'얼굴']];
  const source=String(text||'');for(const[re,k]of patterns)for(const m of source.matchAll(re)){
   const owner=source.slice(Math.max(0,m.index-14),m.index);if(/(?:상대|그|그놈|사내|여인|\{who\})(?:의)?\s*$/.test(owner))continue;
   const part=k==='leg'?(m[1].startsWith('오른')?'오른다리':'왼다리'):k==='arm'?(m[1].startsWith('오른')?'오른팔':'왼팔'):k;found.push({i:m.index,part});
@@ -23,6 +34,7 @@ E.afterSaga=function(P,S,ch){
 };
 E.allowed=function(P,t){
  const north=P.place==='beihai',text=[t.n,t.s,t.at].join(' ');
+ if(t.who?.k==='known'&&t.who.rel&&!P.bonds.some(n=>n.alive!==false&&n.rels?.includes(t.who.rel)&&E.actorFits(P,t,n)))return false;
  if(t.id.startsWith('ed_north_'))return north;
  if(north&&/모내기|참외|메뚜기|뽕잎|벼를|논에|장마/.test(text))return false;
  const anchored=(t.homeLife||['놀이','가족'].includes(t.src)||/^(k_|hf_)/.test(t.id))&&/할머니|할아버지|어머니가|아버지가|온 식구/.test(t.s||'');

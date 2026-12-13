@@ -17,6 +17,7 @@ assert.equal(ctx.npcFace({ name: '위소청' }, { ...p, year: 1560 }), 'V2_wisoc
 assert.equal(ctx.npcFace({ name: '단목휘' }, { ...p, year: 1617 }), 'V2_danmokhwi');
 assert.equal(ctx.npcFace({ name: '신도겸' }, { ...p, year: 1513 }), 'V2_sindogyeom_s3');
 assert.equal(ctx.npcFace({ name: '아무개' }, p), 'ordinary');
+assert.equal(ctx.npcFace({name:'단목휘',age:8},{...p,year:ctx.V2_CAST_PORTRAITS['단목휘'].born+8}), 'V2_danmokhwi_s0');
 assert.equal(ctx.npcFace({ name: '위소청', disguise: true }, p), 'ordinary');
 assert.equal(ctx.npcFace({ name: '위소청' }, { year: 1513 }), 'ordinary');
 assert.match(ui.name('위소청'), /lead-name.*plum/s);

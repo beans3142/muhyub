@@ -336,7 +336,7 @@ function dedupQuotes(t) {
   }
   return t;
 }
-function tidyText(t) {
+function tidyText(t, P) {
   if (typeof t !== 'string' || !t) return t;
   t = t.replace(/다\.(?=[가-힣])/g, '다. ').replace(/([^ ])  +(?=[^ ])/g, '$1 ')
     .replace(/(([가-힣]+)(?: 하나| 한 명| 하나가)?(?:이|가) [^."<>]{2,40}?다\.) (?:\2|그|그녀)(?:이|가) (?:말했다|입을 열었다)\. (?=")/g, '$1 ')
@@ -345,15 +345,20 @@ function tidyText(t) {
   // 「한 해 전 「X」, 그 뒤의 일이다. 6세 때 「X」 일로 얽혔던 Y이다.」: 같은 지난 일을 두 번 꺼내지 않는다
   t = t.replace(/(「([^」]{1,20})」[^."]{0,30}\.) \d+세 때 「\2」 일로 얽혔던 [^."]{1,30}\. /g, '$1 ');
   if (t.indexOf('"') >= 0 && t.length < 4000) t = dedupQuotes(t);
-  t = fixJosa(t);
+  t = fixJosa(t, P);
   return t;
 }
 // 이름 뒤 괄호·낫표가 조사를 가리던 일(2026-12-09 143세 생 QA: 「천마합격」로, 비고(비급 관리)이, 갈화이(초절정)이, 하위 세력가, 합병를)
 const hasBat = ch => { const c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
 const isRieul = ch => { const c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 === 8; };
 const PAIR = { 이: ['이', '가'], 가: ['이', '가'], 을: ['을', '를'], 를: ['을', '를'], 은: ['은', '는'], 는: ['은', '는'], 과: ['과', '와'], 와: ['과', '와'] };
-function fixJosa(t) {
+function fixJosa(t, P) {
   if (typeof t !== 'string') return t;
+  for(const name of [...new Set((P?.bonds||[]).map(n=>n.name).concat(P?.name||[]))].filter(n=>typeof n==='string'&&n.length>=2).sort((a,b)=>b.length-a.length)){
+    if(!t.includes(name))continue;
+    const safe=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    t=t.replace(new RegExp('(?<![가-힣])'+safe+'(이|가|을|를|은|는|과|와)(?=[ \u00a0,.!?])','g'),(_,j)=>name+PAIR[j][hasBat(name.at(-1))?0:1]);
+  }
   return t
     // 이름(꼬리표) + 조사: 조사는 괄호 앞 글자를 따른다
     .replace(/([가-힣])(\([^()]{1,12}\))(이|가|을|를|은|는|과|와)(?=[ ,.])/g, (m, ch, par, j) => ch + par + PAIR[j][hasBat(ch) ? 0 : 1])

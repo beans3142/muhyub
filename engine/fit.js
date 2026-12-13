@@ -306,7 +306,7 @@ function peerOf(P, f, up) {
   const n = makeNpc(P, sect ? rel : `${f.n}의 동료`, up ? [0, 1] : [-1, 0]); n.org = f.n; n.fid = f.id; n.home = f.at; n.age = Math.max(8, P.age + (up ? 2 + Math.floor(P.R() * 6) : -(2 + Math.floor(P.R() * 5))));
   meet(P, n, rel); n.bond = 20; return n;
 }
-function elderOf(P, f) { const { relPeople } = I(); const t = relPeople(P, ['스승']).find(b => !b.captive); return t ? { name: t.name, t } : { name: f.lad === 'sect' ? (P.age < 20 ? '교두' : '사부') : f.lad === 'clan' ? '가문 어른' : '윗사람', t: null }; }
+function elderOf(P, f) { const { relPeople } = I(); const t = relPeople(P, ['스승']).find(b => !b.captive&&!b.storyOnly&&(b.fid===f.id||b.org===f.n)&&(!LIFE.CONT||LIFE.CONT.contact(P,b)==='visit')); return t ? { name: t.name, t } : { name: f.lad === 'sect' ? (P.age < 20 ? '교두' : '사부') : f.lad === 'clan' ? '가문 어른' : '윗사람', t: null }; }
 // 윗자리(직위 셋째 단 이상·절정 이상·마흔 이상)는 배우는 일과가 아니라 돌보는 일과다
 const seniorOf = P => (P.member && (P.member.rank || 0) >= 3) || P.realm >= 4 || P.age >= 40;
 E.routineName = function (P) { const f = LIFE.orgBound && LIFE.orgBound(P) && myOrg(P); if (f && seniorOf(P)) return [`${f.lad === 'sect' ? '사문' : f.n}의 일을 돌본다`, '아랫사람을 살피고 안살림을 본다']; return f ? [`${f.lad === 'sect' ? '사문' : f.n}의 일과를 따른다`, f.lad === 'sect' ? '가르침을 받고 사형제와 부대낀다' : '윗사람에게 배우고 동료와 부대낀다'] : null; };
