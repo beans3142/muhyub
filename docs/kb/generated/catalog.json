@@ -14948,49 +14948,49 @@
     {
       "path": "artifacts/qa-combat-moves/after-mobile-02-atk.jpg",
       "category": "evidence",
-      "bytes": 103620,
+      "bytes": 104311,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-mobile-04-atk.jpg",
       "category": "evidence",
-      "bytes": 134921,
+      "bytes": 134931,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-mobile-05-def.jpg",
       "category": "evidence",
-      "bytes": 104903,
+      "bytes": 104877,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-mobile-08-atk.jpg",
       "category": "evidence",
-      "bytes": 159757,
+      "bytes": 159804,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-pc-02-atk.jpg",
       "category": "evidence",
-      "bytes": 72800,
+      "bytes": 73060,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-pc-04-atk.jpg",
       "category": "evidence",
-      "bytes": 91755,
+      "bytes": 91808,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-pc-05-def.jpg",
       "category": "evidence",
-      "bytes": 79815,
+      "bytes": 79551,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-pc-08-atk.jpg",
       "category": "evidence",
-      "bytes": 112748,
+      "bytes": 112688,
       "domains": []
     },
     {
@@ -15074,7 +15074,7 @@
     {
       "path": "artifacts/qa-combat-moves/report.html",
       "category": "evidence",
-      "bytes": 14944,
+      "bytes": 15030,
       "domains": []
     },
     {
@@ -23231,20 +23231,23 @@
     {
       "path": "docs/v2-realms.md",
       "category": "document",
-      "bytes": 21819,
+      "bytes": 32614,
       "domains": [
         "cultivation"
       ],
-      "sha256": "bac28cdbecf82bb67ab66565961943f12bcd714b78c559a506fbc5c8a545b0b5",
-      "lines": 211,
-      "title": "ver 2 경지 체계: 이해, 기, 몸, 강함",
-      "summary": "경지에 관한 것을 한 문서에 모았다. 경지마다 무엇을 깨닫는지, 기를 어떻게 쓰는지, 몸이 어떻게 바뀌는지, 무공에서 무엇이 보이는지, 얼마나 강한지를 같은 줄에 놓는다. 삼화취정, 오기조원, 이기어검 같은 장르 용어가 어느 경지의 것인지도 정한다.",
+      "sha256": "9183304a23857b6cfbc1e4b66f95d97a553c793fc9ee54c7396a1fdeb775e059",
+      "lines": 339,
+      "title": "ver 2 경지 체계: 내공, 깨달음, 몸",
+      "summary": "경지에 관한 것을 한 문서에 모았다. 경지는 세 가지로 정한다. 얼마나 쌓았는가(내공), 얼마나 아는가(깨달음), 몸이 어디까지 바뀌었는가(몸)다. 무공은 경지가 아니다. 무공의 등급은 그 사람이 기를 겉으로 쓸 수 있는지를 정할 뿐이다.",
       "role": "design-reference",
       "headings": [
-        "ver 2 경지 체계: 이해, 기, 몸, 강함",
-        "1. 한눈에",
-        "2. 경지를 넘는 문",
-        "3. 경지마다",
+        "ver 2 경지 체계: 내공, 깨달음, 몸",
+        "1. 경지는 무엇으로 정하는가",
+        "2. 무공의 등급과 기",
+        "3. 깨달음 열 단계",
+        "4. 세 축이 어긋난 사람",
+        "5. 경지를 넘는 계기",
+        "6. 경지마다 초입, 완숙, 극",
         "삼류",
         "이류",
         "일류",
@@ -23253,15 +23256,20 @@
         "화경",
         "현경",
         "생사경",
-        "4. 초입, 완숙, 극",
-        "5. 누가 어디까지 오르는가",
-        "6. 강함을 장면으로",
-        "7. 용어집",
+        "7. 몸의 큰 변화",
+        "삼화취정(三花聚頂), 화경 초입",
+        "오기조원(五氣朝元), 화경 극",
+        "환골탈태(換骨奪胎), 화경 극과 현경 초입",
+        "반로환동(返老還童), 현경 초입",
+        "반박귀진(返璞歸眞), 화경 완숙과 현경 완숙",
+        "8. 누가 어디까지 오르는가",
+        "9. 강함을 장면으로",
+        "10. 용어집",
         "내공과 몸",
-        "기의 발현",
+        "기의 발현 (상승 무공이 있을 때)",
         "몸놀림",
         "무공의 성취",
-        "8. 다른 문서와의 관계"
+        "11. 지금 엔진과 다른 점"
       ]
     },
     {
@@ -23272,7 +23280,7 @@
         "organizations",
         "world"
       ],
-      "sha256": "d0c157887e87af3f8366f5c455054797753a0512855634497c342ecbe0d7c28b",
+      "sha256": "bcba77205798034b877708d6e72a34d4895f6b7114108bc2bbc960033999198e",
       "lines": 275,
       "title": "ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리",
       "summary": "세력 문서들이 따로 쓰던 잣대를 한곳에 모은 문서다. 고을 하나가 얼마나 크고 그 고을에서 누가 가장 센지를 적는다. 문파와 세가 하나에 몇 사람이 어떤 경지로 있는지, 제자가 무엇을 거쳐 오르는지도 여기 있다. 경지 자체의 뜻과 강함은 [v2-realms.md](v2-realms.md)에 따로 모았다.",

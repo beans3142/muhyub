@@ -98,7 +98,7 @@
 | design-reference | [docs/v2-lives.md](../../../docs/v2-lives.md) | ver 2 주요 화경 인물의 일생 | world |
 | design-reference | [docs/v2-masters-1490.md](../../../docs/v2-masters-1490.md) | ver 2 1490년 화경: 정파 밖의 세력 | — |
 | design-reference | [docs/v2-phase1.md](../../../docs/v2-phase1.md) | ver 2 phase 1 결정 사항 (2026-12-10) | — |
-| design-reference | [docs/v2-realms.md](../../../docs/v2-realms.md) | ver 2 경지 체계: 이해, 기, 몸, 강함 | cultivation |
+| design-reference | [docs/v2-realms.md](../../../docs/v2-realms.md) | ver 2 경지 체계: 내공, 깨달음, 몸 | cultivation |
 | design-reference | [docs/v2-scale.md](../../../docs/v2-scale.md) | ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리 | organizations, world |
 | design-reference | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) | ver 2 주요 문파와 세가의 편제와 이름 | organizations, world |
 | design-seed | [docs/v2-world-150-seed.md](../../../docs/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/chronicle150.js 출력 그대로) | — |
