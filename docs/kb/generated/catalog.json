@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "55ec26bc940342c530a1cc287578a1f8328dd1209e5d3e27f8fb08d6add37f27",
+  "runtimeFingerprint": "4c432e1f5dc616589244e153f972196a6ba99f1e0bf372fd653dd05c5e38fcf6",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -14,7 +14,7 @@
     "entrypoint": 15,
     "evidence": 603,
     "skill": 2,
-    "tool": 196
+    "tool": 197
   },
   "domains": [
     {
@@ -23309,12 +23309,12 @@
     {
       "path": "docs/v2-realms.md",
       "category": "document",
-      "bytes": 39778,
+      "bytes": 42267,
       "domains": [
         "cultivation"
       ],
-      "sha256": "f35e55d7a6696a4c3ca6d1cb1997eda398f6bc012f03bfd2478949e7e0e4dccb",
-      "lines": 367,
+      "sha256": "c0bece83a3f4aa85238df4686aed831720a0ab5f9afc7024be88d443b47d6ed2",
+      "lines": 380,
       "title": "ver 2 경지 체계: 내공, 깨달음, 몸",
       "summary": "경지에 관한 것을 한 문서에 모았다. 경지는 세 가지로 정한다. 얼마나 쌓았는가(내공), 얼마나 아는가(깨달음), 몸이 어디까지 바뀌었는가(몸)다. 무공은 경지가 아니다. 무공의 등급은 그 사람이 기를 겉으로 쓸 수 있는지를 정할 뿐이다.",
       "role": "design-reference",
@@ -23325,6 +23325,7 @@
         "3. 깨달음 열 단계",
         "4. 세 축이 어긋난 사람",
         "5. 경지를 넘는 계기",
+        "영약을 받는 몫",
         "6. 경지마다 초입, 완숙, 극",
         "삼류",
         "이류",
@@ -24369,12 +24370,12 @@
     {
       "path": "engine/foundation.js",
       "category": "code",
-      "bytes": 5453,
+      "bytes": 8212,
       "domains": [
         "cultivation"
       ],
-      "sha256": "e54acc8c1af94cc0181ad330efac3088b17f4a47ddbef9b80ded9a7448b405d0",
-      "lines": 182,
+      "sha256": "848328e928d2e6eba3f4ee0533a4d09746fff18a163ca2b5b3f504c557b93943",
+      "lines": 232,
       "summary": "무인의 길, 단전 형성, 영약의 원기와 실제 내공을 분리한다.",
       "registrations": [],
       "loadedBy": [
@@ -24483,12 +24484,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1130904,
+      "bytes": 1134682,
       "domains": [
         "life"
       ],
-      "sha256": "4bb59dde7b55678c2b1c4df28878afc47bf71245759ef794b673a10a2d92c0a4",
-      "lines": 9525,
+      "sha256": "e8e7c67a8bed542ec5717fbcd32eda7d15728b1c5b7e1a34838dd17b729b80d5",
+      "lines": 9562,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -26701,9 +26702,9 @@
     {
       "path": "tools/check_depth.js",
       "category": "tool",
-      "bytes": 9971,
+      "bytes": 10010,
       "domains": [],
-      "sha256": "180040773246fcb60f2d1ba769df49d3cf481c9085160ce10bf5f55654eace5e",
+      "sha256": "d2e0f2b60022a718983d0782edaab2135fbaf597983f8cab3d5ac2ffa77a7ee7",
       "lines": 46,
       "summary": "실제 엔진을 통해 성장·선택·관계의 관찰 정보·전쟁 이탈·전투 학습을 검산한다.",
       "registrations": [
@@ -26922,6 +26923,18 @@
       "lines": 54,
       "summary": "피할 수 없는 화(engine/peril.js)와 죽음 경로 보강(2026-12-04)의 회귀 검사. 실행: node tools/check_peril.js",
       "registrations": []
+    },
+    {
+      "path": "tools/check_pill_absorb.js",
+      "category": "tool",
+      "bytes": 4783,
+      "domains": [],
+      "sha256": "167b43cda5d50b1feddd71da2eacac05131b525de262164e69e206e3ca089e90",
+      "lines": 42,
+      "summary": "영약 흡수 검산: 그릇·다루는 힘·스승·호법·계열 내성·평생 한 번·덜 녹인 약 기운·잡박을 실제 엔진으로 잰다. 기준(2026-12-14 사용자 확정 설계): 공청석유(두 갑자)를 먹어도 사람마다 받는 몫이 크게 다르다.",
+      "registrations": [
+        "pillTest"
+      ]
     },
     {
       "path": "tools/check_portraits.js",

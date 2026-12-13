@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `55ec26bc940342c530a1cc287578a1f8328dd1209e5d3e27f8fb08d6add37f27`
+런타임 지문: `4c432e1f5dc616589244e153f972196a6ba99f1e0bf372fd653dd05c5e38fcf6`
 
 ## 도메인별 핵심 경로
 
@@ -714,12 +714,12 @@ base: `(없음)`
 | [engine/foresee.js](../../../engine/foresee.js) | 451 | index.html #127, v2/index.html #129 |
 | [engine/forms.js](../../../engine/forms.js) | 267 | index.html #137, v2/index.html #139 |
 | [engine/fortune.js](../../../engine/fortune.js) | 198 | index.html #130, v2/index.html #132 |
-| [engine/foundation.js](../../../engine/foundation.js) | 182 | index.html #206, v2/index.html #208 |
+| [engine/foundation.js](../../../engine/foundation.js) | 232 | index.html #206, v2/index.html #208 |
 | [engine/gauge.js](../../../engine/gauge.js) | 238 | index.html #141, v2/index.html #143 |
 | [engine/grudge.js](../../../engine/grudge.js) | 177 | index.html #162, v2/index.html #164 |
 | [engine/heart.js](../../../engine/heart.js) | 622 | index.html #144, v2/index.html #146 |
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | index.html #159, v2/index.html #161 |
-| [engine/life.js](../../../engine/life.js) | 9525 | index.html #120, v2/index.html #122 |
+| [engine/life.js](../../../engine/life.js) | 9562 | index.html #120, v2/index.html #122 |
 | [engine/looks.js](../../../engine/looks.js) | 111 | index.html #152, v2/index.html #154 |
 | [engine/madness.js](../../../engine/madness.js) | 432 | index.html #169, v2/index.html #171 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | index.html #143, v2/index.html #145 |
@@ -1032,6 +1032,7 @@ base: `(없음)`
 | [tools/check_npc_seat.js](../../../tools/check_npc_seat.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_origins_report.cjs](../../../tools/check_origins_report.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/check_peril.js](../../../tools/check_peril.js) | 54 | 직접 src 목록 없음 |
+| [tools/check_pill_absorb.js](../../../tools/check_pill_absorb.js) | 42 | 직접 src 목록 없음 |
 | [tools/check_portraits.js](../../../tools/check_portraits.js) | 283 | 직접 src 목록 없음 |
 | [tools/check_realm_progression.js](../../../tools/check_realm_progression.js) | 138 | 직접 src 목록 없음 |
 | [tools/check_scene.js](../../../tools/check_scene.js) | 19 | 직접 src 목록 없음 |

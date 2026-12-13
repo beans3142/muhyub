@@ -3937,20 +3937,54 @@ function pillName(P, g, fid) {
   if (!l.length) l = PILL_POOL[g] || ['환약'];
   const fresh = l.filter(n => !ate[n]); return pk(P, fresh.length ? fresh : l);
 }
-function pillWorth(P, g, name) {
-  const gap = Math.max(0, P.realm - (PILL_FOR[g] ?? 2)), ate = g === '내단' ? 0 : ((P.pillAte || {})[name] || 0);
-  return { qi: (PILL_BASE[g] || 15) * Math.max(0.2, 1 - 0.2 * gap) * (1 / (1 + ate * .45)), gap, ate };
+// 영약 계열(2026-12-14 사용자 확정): 같은 계열(백년설삼·천년설삼처럼 같은 풀, 같은 문파 단약)은 이름이 달라도 몸이 알아 두 번째부터 크게 덜 받는다.
+// 최상급 영약은 평생 한 번만 듣는다. 같은 것을 다시 먹으면 약효가 없다
+let PILL_FAM = null;
+function pillFam(name) {
+  if (!PILL_FAM) { PILL_FAM = {}; for (const x of G.PILLS || []) PILL_FAM[x.n] = { id: x.id, pur: x.pur }; for (const x of (G.HERBS || []).concat(G.BEASTS || [])) for (const a of x.ages || []) PILL_FAM[a[1]] = { id: x.id, pur: x.pur }; }
+  return PILL_FAM[name] || null;
 }
-const pillMark = (P, name) => { if (name && name !== '내단') (P.pillAte = P.pillAte || {})[name] = ((P.pillAte || {})[name] || 0) + 1; };
-// 그릇이 받는 몫: 센 약은 안전하게 먹으면 그릇이 받는 만큼만 남는다
-const pillSafeK = over => over >= 2 ? 0.35 : over === 1 ? 0.6 : 1;
+const PILL_PUR = { 최하품: 60, 하품: 65, 중품: 75, 상품: 85, 극품: 92, 내단: 70 };
+const pillPur = (g, name) => (pillFam(name) || {}).pur || PILL_PUR[g] || 75;
+function pillWorth(P, g, name) {
+  const gap = Math.max(0, P.realm - (PILL_FOR[g] ?? 2)), A = P.pillAte || {}, f = pillFam(name), fk = 'fam:' + (f ? f.id : name);
+  const ate = g === '내단' ? 0 : Math.max(A[name] || 0, A[fk] || 0), once = g === '극품' && !!A[name];
+  return { qi: once ? 0 : (PILL_BASE[g] || 15) * Math.max(0.2, 1 - 0.2 * gap) * (1 / (1 + ate * .7)), gap, ate, once };
+}
+const pillMark = (P, name) => { if (!name || name === '내단') return; const A = P.pillAte = P.pillAte || {}, f = pillFam(name); A[name] = (A[name] || 0) + 1; const fk = 'fam:' + (f ? f.id : name); if (fk !== 'fam:' + name || f) A[fk] = (A[fk] || 0) + 1; };
+// 누가 곁에 있는가(2026-12-14 사용자 확정): 스승은 진기로 길을 열어 그 한 번 그릇을 넓히고, 호법이 있으면 방해가 없다.
+// 호법 없이 센 약을 녹이면 바깥 기척에 기가 흐트러질 수 있다. 아직 녹이지 못한 약 기운과 결이 반대인 약은 엉킨다
+const pillYY = nat => /극양|양기/.test(nat && nat.k || '') ? '양' : /한기|음기/.test(nat && nat.k || '') ? '음' : null;
+function pillHelp(P, g, nat, o = {}) {
+  const tier = PILL_TIER[g] ?? 2, near = n => !n.far && n.contact !== 'far';
+  const m = relPeople(P, ['스승']).filter(n => near(n) && (n.realm || 0) > P.realm).sort((a, b) => (b.realm || 0) - (a.realm || 0))[0] || null;
+  const mate = m ? null : relPeople(P, ['호법', '의형제', '벗', '사형', '사저', '사제', '사매', '동문', '수하', '제자']).find(n => near(n) && (n.realm || 0) >= Math.max(1, P.realm - 1));
+  const inSect = !!sectKind(P), guard = !!(m || mate || inSect || o.calm), place = !!P.flags.jadeSeat, lines = [];
+  if (m) lines.push(`${J(m.name, '이가')} 등 뒤에 앉아 진기로 막힌 길을 열어 주었다.`);
+  else if (mate) lines.push(`${J(mate.name, '이가')} 문 앞을 지켰다.`);
+  else if (inSect) lines.push('산문 안의 조용한 정실을 얻어 운기했다.');
+  if (place && tier >= 2) lines.push('옥 침상 위에서 운기하니 기운이 고르게 가라앉았다.');
+  let disturbed = false;
+  if (!guard && tier >= 3 && P.R() < 0.25) {
+    disturbed = true; lines.push('기운을 녹이던 중 바깥의 인기척에 기가 흐트러졌다.');
+    if (!check(P, '정신력', 50 + tier * 5, 0, '영약 운기').ok) { hurtMe(P, 1, { kind: '내상', why: '호법 없이 영약을 녹이다 기가 흐트러져' }); lines.push('흐트러진 기운이 경맥을 긁고 지나갔다.'); }
+  }
+  const yy = pillYY(nat);
+  if (yy && P.pqiYY && yy !== P.pqiYY && (P.pqi || 0) >= 5) {
+    lines.push('먼저 먹은 약 기운이 아직 다 녹지 않아 새 기운과 엉켰다.');
+    if (P.R() < 0.5) hurtMe(P, 1, { kind: '내상', why: '결이 반대인 약 기운이 단전에서 엉켜' });
+  }
+  if (yy) P.pqiYY = yy;
+  return { master: !!m, guard, place, disturbed, lines, pur: pillPur(g, o.name) };
+}
 // 약 기운의 절반은 곧장 내공이 되고 나머지는 남은 기운으로 천천히 녹는다. 약은 단전도 조금 넓힌다
-function absorbPill(P, qi, capaK, nat) {
-  if(LIFE.FOUNDATION)return LIFE.FOUNDATION.absorb(P,qi,capaK,nat);
+function absorbPill(P, qi, capaK, nat, o) {
+  if(LIFE.FOUNDATION)return LIFE.FOUNDATION.absorb(P,qi,capaK,nat,o);
   if(P.flags.crippled)return;const direct=Math.min(qi*.5,Math.max(0,P.capa-P.qi));P.qi+=direct;P.pqi+=qi-direct;
 }
-const pillNote = w => w.ate ? ' 같은 약을 먹은 적이 있어 약효가 전보다 줄었다.' : w.gap >= 2 ? ' 지금 내 경지에는 약효가 크게 못 미친다.' : w.gap === 1 ? ' 지금 경지에는 약효가 조금 덜 든다.' : '';
-const pillAmount = qi => qi >= 60 ? '단전이 넘칠 듯 차올랐다' : qi >= 25 ? '단전이 묵직해졌다' : qi >= 10 ? '단전에 기운이 고였다' : '단전이 조금 따뜻해졌다';
+const pillNote = w => w.once ? ' 이미 한 번 먹은 약이다. 몸이 그 기운을 알아보고 받지 않았다.' : w.ate ? ' 같은 약을 먹은 적이 있어 약효가 전보다 줄었다.' : w.gap >= 2 ? ' 지금 내 경지에는 약효가 크게 못 미친다.' : w.gap === 1 ? ' 지금 경지에는 약효가 조금 덜 든다.' : '';
+const pillGot = P => P.lastAbsorption ? P.lastAbsorption.retained : 0;
+const pillAmount = qi => qi <= 0.5 ? '단전에 남은 것이 거의 없다' : qi >= 60 ? '단전이 넘칠 듯 차올랐다' : qi >= 25 ? '단전이 묵직해졌다' : qi >= 10 ? '단전에 기운이 고였다' : '단전이 조금 따뜻해졌다';
 function* eatPill(P, g, o = {}) {
   const name = o.name || pillName(P, g, o.fid), nat = pillNature(P, g, o.fid), hurt = P.hurt > 0, w = pillWorth(P, g, name), over = pillOver(P.realm, g);
   if (P.auto || P.age < 12) { givePill(P, g, nat, null, { name }); return; }
@@ -3968,13 +4002,15 @@ function* eatPill(P, g, o = {}) {
   say(P, `▸ ${pick}`, 'pick', P.month);
   if(pick==='보관한다'){keepPill(P,g,'간직한 약','약을 다시 싸서 품에 넣었다.');P.pills[P.pills.length-1].n=name;return;}
   P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; P.pillYear = P.year; if (LIFE.V) LIFE.V.latent(P, ['pill'], true); pillMark(P, name);
-  if (pick === '받아들인다') { const q = w.qi * pillSafeK(over); absorbPill(P, q, 0.25,nat); const qq = qn(P); qq.jeong = Math.min(100, qq.jeong + 3); say(P, `${over >= 1 ? '넘치는 기운은 억지로 붙들지 않고 흘려보냈다. ' : ''}${pillAmount(q)}.`, 'ok', P.month); }
-  else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.', { deep: true }); if (P.wounds) for (const x of P.wounds) x.left = Math.max(0, x.left * 0.5); absorbPill(P, w.qi * 0.25, 0,nat); }
+  const pur = pillPur(g, name), H = /상처/.test(pick) ? { pur } : pillHelp(P, g, nat, { name });
+  for (const t of H.lines || []) say(P, t, 'act', P.month);
+  if (pick === '받아들인다') { absorbPill(P, w.qi, 0.25, nat, H); const got = pillGot(P), lost = w.qi > 0 && got / w.qi < 0.35; const qq = qn(P); qq.jeong = Math.min(100, qq.jeong + 3); say(P, `${lost ? '그릇에 다 담지 못한 기운은 억지로 붙들지 않고 흘려보냈다. ' : ''}${pillAmount(got)}.`, 'ok', P.month); }
+  else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.', { deep: true }); if (P.wounds) for (const x of P.wounds) x.left = Math.max(0, x.left * 0.5); absorbPill(P, w.qi * 0.25, 0, nat, H); }
   else {
-    if (over >= 1) { const od = overdose(P, g, nat); if (od === 2) { absorbPill(P, w.qi * 0.2, 0,nat); return; } }
+    if (over >= 1) { const od = overdose(P, g, nat); if (od === 2) { absorbPill(P, w.qi * 0.2, 0, nat, { pur }); return; } }
     const r = check(P, '정신력', dc, 0, '영약 흡수'); nat.fx(qn(P)); nat.fx(qn(P));
-    if (r.ok) { absorbPill(P, w.qi, 0.5,nat); say(P, `${nat.k === '독기' ? '독기까지 억지로 삼켜 녹였다' : '밀려드는 기운을 끝까지 붙들었다'}. 단전이 한 뼘 넓어진 것 같다.`, 'ok', P.month); if (g === '극품') P.apt.근골 = Math.min(100, P.apt.근골 + 5); }
-    else { absorbPill(P, w.qi * 0.3, 0,nat); hurtMe(P, (PILL_TIER[g] ?? 2) >= 3 ? 2 : 1, { kind: '내상', why: '욕심껏 삼킨 영약의 기운을 감당하지 못해' }); say(P, '기운이 경맥을 거슬러 올랐다. 태반은 흩어지고 몸만 상했다.', 'ng', P.month); }
+    if (r.ok) { absorbPill(P, w.qi, 0.5, nat, { ...H, greedy: true }); say(P, `${nat.k === '독기' ? '독기까지 억지로 삼켜 녹였다' : '밀려드는 기운을 끝까지 붙들었다'}. 단전이 한 뼘 넓어진 것 같다.`, 'ok', P.month); if (g === '극품') P.apt.근골 = Math.min(100, P.apt.근골 + 5); }
+    else { absorbPill(P, w.qi * 0.3, 0, nat, H); hurtMe(P, (PILL_TIER[g] ?? 2) >= 3 ? 2 : 1, { kind: '내상', why: '욕심껏 삼킨 영약의 기운을 감당하지 못해' }); say(P, '기운이 경맥을 거슬러 올랐다. 태반은 흩어지고 몸만 상했다.', 'ng', P.month); }
   }
   if (LIFE.AF && P.alive) LIFE.AF.pillSide(P, name); // 극품 영약의 부효과(engine/artfx.js)
 }
@@ -4027,10 +4063,11 @@ function* pillStashYear(P) {
 }
 function givePill(P, g, nat0, how, o = {}) { P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; if (LIFE.V) LIFE.V.latent(P, ['pill'], true);
   const name = o.name || pillName(P, g, o.fid), w = pillWorth(P, g, name), over = pillOver(P.realm, g); pillMark(P, name);
-  const nat = nat0 || pillNature(P, g, o.fid), q = w.qi * pillSafeK(over) ; // 체질 궁합과 흡수율은 FOUNDATION에서 한 번만 반영
+  const nat = nat0 || pillNature(P, g, o.fid), q = w.qi; // 그릇과 다루는 힘은 FOUNDATION.vessel에서 한 번만 반영
   const eatT = how || (g === '내단' ? '내단을 삼켰다.' : `「${name}」(${pillGN(g)} 영약)을 먹었다.`);
-  const oldQi=P.qi, oldCap=P.capa; absorbPill(P, q, 0.25,nat); if(P.lastAbsorption){P.lastAbsorption.name=name;P.lastAbsorption.available=w.qi;P.lastAbsorption.preReleased=Math.max(0,w.qi-q);}
-  say(P, `${eatT} ${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'약성이 온몸으로 퍼졌다.':nat.t}${pillNote(w)} ${over >= 1 ? '그릇에 비해 센 기운이라 받는 만큼만 받았다. ' : ''}${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'아직 단전에 붙들 수 없어 내공으로 바뀌지 않았다':pillAmount(q)}. 내공 ${Math.round(oldQi)}년 → ${Math.round(P.qi)}년, 그릇 ${Math.round(oldCap)}년 → ${Math.round(P.capa)}년${P.pqi >= 1 ? ` · 남은 약기 ${Math.round(P.pqi)}년은 운기로 녹인다` : ''}.`, 'big');
+  const H = pillHelp(P, g, nat, { name, calm: P.age < 12 }); const oldQi=P.qi, oldCap=P.capa; absorbPill(P, q, 0.25, nat, H); if(P.lastAbsorption){P.lastAbsorption.name=name;P.lastAbsorption.available=w.qi;P.lastAbsorption.preReleased=Math.max(0,w.qi-q);}
+  say(P, `${eatT} ${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'약성이 온몸으로 퍼졌다.':nat.t}${pillNote(w)} ${q > 0 && pillGot(P) / q < 0.35 ? '그릇에 비해 센 기운이라 받는 만큼만 받았다. ' : ''}${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'아직 단전에 붙들 수 없어 내공으로 바뀌지 않았다':pillAmount(pillGot(P))}. 내공 ${Math.round(oldQi)}년 → ${Math.round(P.qi)}년, 그릇 ${Math.round(oldCap)}년 → ${Math.round(P.capa)}년${P.pqi >= 1 ? ` · 남은 약기 ${Math.round(P.pqi)}년은 운기로 녹인다` : ''}.`, 'big');
+  for (const t of H.lines) say(P, t, 'act');
   nat.fx(qn(P));
   if (g === '극품' && !w.ate) { P.apt.근골 = Math.min(100, P.apt.근골 + 5); }
   if (LIFE.AF) LIFE.AF.pillSide(P, name);
@@ -6102,7 +6139,7 @@ function* doShop(P) {
     if (isFake && x.k === 'weapon') { say(P, `${shop}에서 ${J(x.n, '을를')} 샀다. 몇 번 휘두르지 않아 날이 이가 빠졌다. 겉만 번지르르하게 벼린 칼이었다.`, 'ng', P.month); continue; }
     if (isFake) { say(P, `${shop}에서 ${J(x.n, '을를')} 샀다. 얼마 뒤 골동에 밝은 사람에게 보이니 고개를 저었다. 옛것을 흉내 낸 가짜라 했다.`, 'ng', P.month); continue; }
     if (x.k === 'pill') {
-      let sq = 0; if (x.qi) { const w = pillWorth(P, x.q, x.n); sq = w.qi * pillSafeK(pillOver(P.realm, x.q)); pillMark(P, x.n); absorbPill(P, sq, 0.25); x._note = pillNote(w); }
+      let sq = 0; if (x.qi) { const w = pillWorth(P, x.q, x.n); pillMark(P, x.n); absorbPill(P, w.qi, 0.25, null, pillHelp(P, x.q, null, { name: x.n, calm: true })); sq = pillGot(P); x._note = pillNote(w); }
       if (x.side && x.side.heal) treatWound(P, 0.5);
       if (x.side && x.side.cure) P.poison = 0;
       // 깨진 단전은 공청석유 같은 것으로만 다시 붙는다. 그 전에는 먹은 약 기운이 고이지 않는다

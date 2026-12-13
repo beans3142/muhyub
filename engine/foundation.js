@@ -112,17 +112,55 @@
       body,
     };
   };
-  F.absorb = function (P, potency, capaK = 0, nat) {
+  // 영약 흡수(2026-12-14 사용자 확정): 고정 비율을 곱하지 않는다.
+  // 한 번에 붙들 수 있는 양은 그릇(근골·경지·단전 크기·몸 상태·체질, 스승이 열어 준 길)이 정하고,
+  // 그 안을 얼마나 채우느냐는 다루는 힘(심법·성취·깨달음·오성·심성)이 정한다.
+  // 받는 양 = 남은 자리 × (1 − e^(−약력 × 다루는 힘 ÷ 남은 자리)). 작은 약은 거의 다 받고 큰 약일수록 그릇에 막힌다.
+  // 단전이 이미 찬 사람, 덜 녹인 약 기운을 품은 사람은 남은 자리가 좁다.
+  F.K = { base: 0.25, body: 0.25, realm: 0.02, master: 0.4, place: 0.1, greedy: 0.3, hurt: 0.12, fill: 1, floor: 0.1,
+    s0: 0.15, sGrade: 0.05, sProf: 0.01, sEnl: 0.03, sMaster: 0.15, sPlace: 0.05 };
+  F.vessel = function (P, o = {}) {
+    const K = F.K,
+      p = F.profile(P, o.nat),
+      apt = P.apt || {},
+      absorbK = L.T && L.T.pillAbsorb ? L.T.pillAbsorb(P) : 1,
+      capa = Math.max(10, P.capa || 10);
+    if (!p.formed) {
+      const v = 5 + p.body * 15;
+      return { vessel: v, room: Math.max(0, v - (P.pqi || 0)), skill: 0.3, p };
+    }
+    const vk =
+      (K.base +
+        clamp((apt.근골 ?? 50) / 100, 0, 1.5) * K.body +
+        P.realm * K.realm +
+        (o.master ? K.master : 0) +
+        (o.place ? K.place : 0) +
+        (o.greedy ? K.greedy : 0)) *
+      absorbK *
+      (1 - Math.min(3, P.hurt || 0) * K.hurt);
+    const vessel = capa * vk,
+      fill = clamp((P.qi || 0) / capa, 0, 1),
+      room = Math.max(vessel * K.floor, vessel * (1 - K.fill * fill) - (P.pqi || 0));
+    const skill =
+      ((K.s0 +
+        p.grade * K.sGrade +
+        p.prof * K.sProf +
+        clamp(P.enl || 0, 0, 10) * K.sEnl +
+        clamp(((apt.오성 ?? 50) + (apt.심성 ?? 50)) / 2000, 0, 0.15) +
+        (o.master ? K.sMaster : 0) +
+        (o.place ? K.sPlace : 0)) *
+        p.fit *
+        Math.sqrt(absorbK) *
+        (o.disturbed ? 0.5 : 1)) /
+      (1 + (P.pqi || 0) / Math.max(1, vessel));
+    return { vessel, room, skill, p };
+  };
+  F.absorb = function (P, potency, capaK = 0, nat, o = {}) {
     F.ensure(P);
-    const p = F.profile(P, nat),
+    const v = F.vessel(P, { ...o, nat }),
+      p = v.p,
       raw = Math.max(0, Number(potency) || 0);
-    const reservoir = p.formed
-      ? Math.max(20, (P.capa || 10) * 2)
-      : 5 + p.body * 15;
-    const retained = Math.max(
-        0,
-        Math.min(raw * p.retention, reservoir - (P.pqi || 0)),
-      ),
+    const retained = v.room > 0 ? v.room * (1 - Math.exp((-raw * v.skill) / v.room)) : 0,
       direct = p.formed
         ? Math.min(retained * 0.35 * p.conversion, Math.max(0, P.capa - P.qi))
         : 0;
@@ -134,8 +172,15 @@
           (P.capa || 10) + retained * Math.max(0, capaK),
         ),
       );
-    P.qi = (P.qi || 0) + direct;
-    P.pqi = (P.pqi || 0) + retained - direct;
+    // 잡박: 약 기운은 제 심법으로 쌓은 기운보다 탁하다. 섞인 만큼 정순도가 내려가고, 심법으로 해마다 다시 걸러 낸다
+    const pur = clamp(Number(o.pur) || 80, 30, 100),
+      q0 = Math.max(0, P.qi || 0),
+      pq0 = Math.max(0, P.pqi || 0),
+      pend = retained - direct;
+    if (direct > 0) P.pur = ((P.pur ?? 100) * q0 + pur * direct) / (q0 + direct);
+    if (pend > 0) P.pqiPur = ((P.pqiPur ?? pur) * pq0 + pur * pend) / (pq0 + pend);
+    P.qi = q0 + direct;
+    P.pqi = pq0 + pend;
     P.pillYear = P.year;
     const row = {
       year: P.year,
@@ -143,9 +188,13 @@
       potency: raw,
       retained,
       direct,
-      pending: retained - direct,
+      pending: pend,
       dispersed: raw - retained,
-      ratio: p.retention,
+      ratio: raw ? retained / raw : 0,
+      vessel: v.vessel,
+      room: v.room,
+      skill: v.skill,
+      help: [o.master && "스승", o.guard && "호법", o.place && "자리", o.greedy && "욕심", o.disturbed && "방해"].filter(Boolean),
       formed: p.formed,
       heart: I().heartArt(P)?.def.n || null,
     };
@@ -174,6 +223,7 @@
       ),
       gained = processed * p.conversion;
     P.pqi -= processed;
+    if (gained > 0) P.pur = ((P.pur ?? 100) * Math.max(0, P.qi) + (P.pqiPur ?? 85) * gained) / (Math.max(0, P.qi) + gained);
     P.qi += gained;
     return { processed, gained, lost: processed - gained };
   };
