@@ -984,7 +984,8 @@ function bgOf(P, cur) {
   const p = window.PLACES2 && PLACES2[P.place];
   let k = 'village';
   if (p) {
-    if (p.t === '성') k = 'town';
+    if ((p.t === '성' || p.t === '진') && BG_OUT[p.r] === 'desert') k = 'desert'; // 돈황 같은 서역 오아시스 성은 중원 성시 그림이 아니다(2026-12-13 QA)
+    else if (p.t === '성') k = 'town';
     else if (p.t === '산') k = 'mountain';
     else if (p.t === '물') k = 'river';
     else if (p.t === '관문') k = 'pass';

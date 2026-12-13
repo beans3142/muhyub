@@ -1,7 +1,7 @@
 // 시안 1 · 일합 — 움직이는 시안(판정 없음). 패 → 부채꼴 → 상대 → 명중 연출 → 반격 → 다시 패.
 (() => {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleep = ms => new Promise(r => setTimeout(r, ms / (window.BOUT_SPEED || 1))); // 배속(auto.js)
 const Q = new URLSearchParams(location.search);
 if (!Q.has('sc') && !Q.has('live')) { location.replace(location.pathname + '?sc=duel'); return; }
 const scene = $('#scene'), call = $('#call');
@@ -353,15 +353,17 @@ function prompt() {
   return new Promise(r => myResolve = r);
 }
 // ---------- 흐름 ----------
+window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.waiting(B) === 'me') window.BOUT_COMMAND(BOUT.autoChoice(B)); };
 async function loop(joins) {
   while (!B.over) {
     const j = joins.find(x => !x.done && B.turn >= x.at); if (j) { j.done = 1; await enter(j); continue; }
     const id = BOUT.waiting(B); if (!id) break;
+    if (id === 'me' && (window.BOUT_AUTO && window.BOUT_AUTO.on)) { await sleep(600); await mine(BOUT.autoChoice(B)); B.lastWho = 'me'; continue; }
     if (id === 'me') { await prompt(); B.lastWho = 'me'; continue; }
     B.lastWho = id;
     const plan = BOUT.intent(B);
     // 나를 치는 이름 있는 상대: 기척을 보이고 받는 법을 묻는다. 무리·동료 쪽 수는 그대로 흐른다
-    if (plan && plan.to === 'me' && !plan.stance && !(B.fighters[plan.who] || {}).mob) {
+    if (plan && plan.to === 'me' && !plan.stance && !(B.fighters[plan.who] || {}).mob && !(window.BOUT_AUTO && window.BOUT_AUTO.on)) {
       $('#myos').classList.add('gone');
       setSeal(plan.who, plan.my, famCls(plan.shown));
       say(`<em>${nm(plan.who)}</em> — ${plan.tell}`); ctShow(null); replay(fig(plan.who), 'tense');
@@ -387,7 +389,7 @@ async function finale() {
   card.innerHTML = `<b>${word}</b><small>${r.hurt.length ? r.hurt.join('·') + '을 다쳤다' : r.conditions.poison?'독이 몸에 남아 있다':r.conditions.internal?'내상이 남아 있다':r.hp > .7 ? '몸은 멀쩡하다' : '숨이 가쁘다'}</small>${gain.length ? `<small class="gain">${gain.join(' · ')}</small>` : ''}<button id="endGo">${LIVE ? '돌아간다' : '처음부터 다시'}</button>`;
   document.body.appendChild(card); requestAnimationFrame(() => card.classList.add('in'));
   window.DONE = true; window.NEXT = null;
-  await new Promise(res => { $('#endGo').onclick = res; if (!LIVE) setTimeout(res, 3200); });
+  await new Promise(res => { $('#endGo').onclick = res; if (!LIVE) setTimeout(res, 3200 / (window.BOUT_SPEED || 1)); });
   if (LIVE) parent.postMessage({ type: 'bout-result', result: r }, '*'); else location.reload();
 }
 // ---------- 시작 ----------
