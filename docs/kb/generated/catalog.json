@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "c041e273e0a724fc7edb1d703d9a7951ea33f4418c4fe1eebb6e3fba259928ac",
+  "runtimeFingerprint": "076b48daf9349500228e1fac7b36e36a40611dfda1e308219839d672c1bc6b9e",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -735,7 +735,7 @@
           "target": "art/fac_art.js"
         },
         {
-          "src": "art/portrait_meta.js?v=ce49d68",
+          "src": "art/portrait_meta.js?v=7980169",
           "target": "art/portrait_meta.js"
         },
         {
@@ -1103,7 +1103,7 @@
           "target": "engine/statuses.js"
         },
         {
-          "src": "ui/core.js?v=20261214tangkid1",
+          "src": "ui/core.js?v=7980169",
           "target": "ui/core.js"
         },
         {
@@ -1596,7 +1596,7 @@
           "target": "art/fac_art.js"
         },
         {
-          "src": "art/portrait_meta.js?v=ce49d68",
+          "src": "art/portrait_meta.js?v=7980169",
           "target": "art/portrait_meta.js"
         },
         {
@@ -2016,7 +2016,7 @@
           "target": "engine/statuses.js"
         },
         {
-          "src": "ui/core.js?v=20261214tangkid1",
+          "src": "ui/core.js?v=7980169",
           "target": "ui/core.js"
         },
         {
@@ -8467,10 +8467,10 @@
     {
       "path": "art/figure_bbox.json",
       "category": "asset",
-      "bytes": 27383,
+      "bytes": 27328,
       "domains": [],
-      "sha256": "3bf8394e6c50946ac05884abe78f46a7d0aab7ec4c8d13c23b5ef352cde641da",
-      "lines": 872
+      "sha256": "e7df9c6b0c273d8f5f76499847350a15ca6af33899ffefd7c367bc1810a1f884",
+      "lines": 870
     },
     {
       "path": "art/gen_2026-11-30.md",
@@ -8703,12 +8703,12 @@
     {
       "path": "art/portrait_meta.js",
       "category": "asset",
-      "bytes": 155402,
+      "bytes": 155373,
       "domains": [
         "presentation"
       ],
-      "sha256": "55f9696a726c3af810c606bca5e44989ce89673748c5564e870a78206b6f187a",
-      "lines": 10537,
+      "sha256": "529d4e2ebf864d0819488626729faf1d7c27ff185c0010c461112057c650d972",
+      "lines": 10535,
       "summary": "tools/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.",
       "registrations": [],
       "loadedBy": [
@@ -25205,12 +25205,12 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 274674,
+      "bytes": 275481,
       "domains": [
         "presentation"
       ],
-      "sha256": "c18cc5a37e3895f1a9771751c5c9132ce6940b80c4d735270492405654de8adb",
-      "lines": 1934
+      "sha256": "bce215effde407fcb938b474eae4afc6a0bb747f93d830d1f866ad19d29b82e4",
+      "lines": 1940
     },
     {
       "path": "lore.md",
@@ -28091,9 +28091,9 @@
     {
       "path": "v2/combat/draft/1-ilhap/ilhap.js",
       "category": "code",
-      "bytes": 32190,
+      "bytes": 32242,
       "domains": [],
-      "sha256": "cc9016aa3b12776b6bb8e7553b6b5f08b0c98bfc49fd753b5c092b32bd33d676",
+      "sha256": "f0393c35a1cafe8d53a352a013083f6b2a93934f31d0f6138a2f9008845034b9",
       "lines": 419,
       "summary": "시안 1 · 일합 — 움직이는 시안(판정 없음). 패 → 부채꼴 → 상대 → 명중 연출 → 반격 → 다시 패.",
       "registrations": []
@@ -28101,9 +28101,9 @@
     {
       "path": "v2/combat/draft/1-ilhap/index.html",
       "category": "entrypoint",
-      "bytes": 4127,
+      "bytes": 4128,
       "domains": [],
-      "sha256": "8cd4a34e1920feebf7ced62a6ceaf7fd2019949cd0231387a09e049bc70bc833",
+      "sha256": "b4b35f1b79ad4d654f816271cd6c77d39945ab4a87a5001891d739817814cd1a",
       "lines": 76
     },
     {
@@ -28111,7 +28111,7 @@
       "category": "entrypoint",
       "bytes": 1122,
       "domains": [],
-      "sha256": "d77ecb56aef24b5984e2bf87fc47b540d8adc45c43fd3b693c71c8b838111783",
+      "sha256": "abfb47e7324c73011efa21eb58f7635085903c032fa59ccef758320b0e04ea25",
       "lines": 23
     },
     {
@@ -28127,7 +28127,7 @@
       "category": "entrypoint",
       "bytes": 1134,
       "domains": [],
-      "sha256": "6b1f9d9ba96cf923add4a5733167adc708e92b422054eec77b7c61f22b66dbe8",
+      "sha256": "95fb255555b4e60e1f0b6dfa4165e9cb6f962029407cb9f2b500f020d4f35e7c",
       "lines": 23
     },
     {
@@ -28135,33 +28135,33 @@
       "category": "entrypoint",
       "bytes": 1125,
       "domains": [],
-      "sha256": "77b09375b39642d6bbed8c0f87f935018ce55afc07d5b449aec5fc3a940ec3e5",
+      "sha256": "72d30faa030f14e7f52f0c91779297075c30ada966e3be73192c37a2ac47a4fb",
       "lines": 23
     },
     {
       "path": "v2/combat/draft/5-gan/gan.css",
       "category": "code",
-      "bytes": 14812,
+      "bytes": 14833,
       "domains": [],
-      "sha256": "16ece0759751ea7bf2bb30751aa0bdc60cd6a0e08c3c2341c870c358cb403f59",
+      "sha256": "cd3692bc672c2c1d5a763af71480a215d702ed2cc06e419729c684288f49798a",
       "lines": 170
     },
     {
       "path": "v2/combat/draft/5-gan/gan.js",
       "category": "code",
-      "bytes": 26080,
+      "bytes": 26329,
       "domains": [],
-      "sha256": "211eb75cdd49550e38e13d516f76af16e2959da184bd1e6ed2b1aceda862cdb3",
-      "lines": 283,
+      "sha256": "c98cccce91277b8f2b8a8c6f869bd5a14837959ed30cd1dad3df751d1e5c9d6c",
+      "lines": 285,
       "summary": "시안 5 · 간 — 찰나의 빛. 상대가 움직이는 찰나 시간이 멎고, 상대 몸 곳곳에 빛이 맺힌다. 세 선택에서 시작한다. 직접 겪은 실패와 관찰로 대응·공격이 늘어나며 최대 일곱 자리를 쓴다. 시간 제한은 없다. 빛 자리(상대 그림 기준 %)",
       "registrations": []
     },
     {
       "path": "v2/combat/draft/5-gan/index.html",
       "category": "entrypoint",
-      "bytes": 1487,
+      "bytes": 1481,
       "domains": [],
-      "sha256": "3ef46c7bfc7ea28608fbce52e35140d172c8aa65b3655dd81f28ef68427a0d23",
+      "sha256": "946dca753fe93fef6efcab834d1ac6e3aa827e379ea6149797a547f50946a66c",
       "lines": 38
     },
     {
@@ -28403,19 +28403,19 @@
     {
       "path": "v2/combat/draft/yeon-core.js",
       "category": "code",
-      "bytes": 11150,
+      "bytes": 11318,
       "domains": [],
-      "sha256": "7088e3be61236a81627a4fed326a57caab0e3bdb452ca048928094c6381a0c98",
-      "lines": 115,
+      "sha256": "aabef0a5466d73bc2b308e350edd87f1b94258b7c50bb6527e749ecbe96fe3ed",
+      "lines": 116,
       "summary": "연의 공용: 상황 대본(cast.js)을 만화 컷 목록으로 바꾼다. 세 판(쪽·웹툰·한 컷)이 같은 컷을 각자 배치한다. 컷 하나 = { k, b, bg, html, sfx:[...], fx(타격 연출 대상), speed, dash, halt, choices } 게임이 보낸 싸움(?live)은 명세를 받은 뒤 YEON_M",
       "registrations": []
     },
     {
       "path": "v2/combat/draft/yeon-play.js",
       "category": "code",
-      "bytes": 13444,
+      "bytes": 13454,
       "domains": [],
-      "sha256": "34e503c834dacce1317db97192f7dcc16e01dc905bb28780e6ab0a9406841555",
+      "sha256": "77d2420449473b2e236a8dd4b96bb668d91fe8b2b1262a56d2c11ce0e3aa907c",
       "lines": 167,
       "summary": "연의 재생기: yeon-core 의 컷 목록을 세 가지 판으로 보여 준다. page  — 만화 한 쪽에 컷이 하나씩 붙고(격자가 늘어난다), 셋이 차면 쪽을 넘긴다. 타격 컷은 쪽 전체가 흔들린다. scroll — 세로 웹툰. 컷이 아래로 이어 붙고 화면이 따라 내려간다. 효과음이 칸 밖으로 튀어나온다. one   — 한",
       "registrations": []
@@ -29000,12 +29000,12 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 276496,
+      "bytes": 277303,
       "domains": [
         "presentation"
       ],
-      "sha256": "f1722b283affa41cb0067c08b27d1dc6799ba8ed60e299b947f0ae973c197e73",
-      "lines": 1935
+      "sha256": "e612ae6567fa3b2bacf9d3d5f853e2872cc7abea6707ff96e1cbfe268704d6ac",
+      "lines": 1941
     },
     {
       "path": "v2/ui-pre.js",
