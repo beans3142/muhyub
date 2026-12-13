@@ -6174,7 +6174,7 @@ function fleshOut(P, n) {
   const og = pk(P, G.ORIGINS.filter(o => !o.region || o.region === P.region) || G.ORIGINS);
   // 아이 역할(거지 아이·또래·소년)은 아이 나이로, 노인 역할은 노인 나이로 둔다
   const role = n.role || '';
-  n.age = /또래|동갑|동무|같은 반|같은 항렬/.test(role) ? Math.max(5,P.age + Math.round((P.R()-.5)*4))
+  n.age = /^(?:동네 |골목의 )?골목대장$/.test(role) ? clamp(P.age<15?P.age+Math.round((P.R()-.5)*4):12,6,14) : /또래|동갑|동무|같은 반|같은 항렬/.test(role) ? Math.max(5,P.age + Math.round((P.R()-.5)*4))
     : /소년|소녀/.test(role) ? 12+Math.floor(P.R()*4)
     : /아이|어린|꼬마/.test(role) ? 6+Math.floor(P.R()*7)
     : /노인|노파|노승|늙은|할미|할아범|할머니|할아버지|영감|은퇴한/.test(role) ? 60 + Math.floor(P.R() * 20)

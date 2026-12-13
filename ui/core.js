@@ -739,6 +739,7 @@ function npcAge(n, P) {
   const pa = P && P.age != null ? P.age : 28, base = 28;
   // Explicit cohort/kinship may relate to the player. An unknown stranger's age does not.
   if (/또래|동갑|동무|같은 반/.test(role)) return Math.max(5,pa);
+  if (/^(?:동네 |골목의 )?골목대장$/.test(role)) return Math.max(6,Math.min(14,pa));
   if (/소년|소녀/.test(role)) return 13;
   if (/아이|어린|꼬마/.test(role)) return 8;
   if (OLD_ROLE.test(role)) return 68;

@@ -55,4 +55,5 @@ test('빙궁·소림·가문 수장의 호칭이 소속에 맞음',()=>{assert.e
 test('허벅지를 스친 상처는 팔의 부상으로 바뀌지 않음',()=>assert.equal(LIFE.ED.wound({},'놈의 엄니가 허벅지를 스쳤다.'),'왼다리'));
 test('살생하지 않은 주인공에게 살인 후 불면의 고백을 만들지 않음',()=>{const P=player();P.kills=0;P.hurt=0;for(let i=0;i<30;i++)assert(!/사람을 벤/.test(LIFE.RP.confession(P).t));P.kills=1;P.R=()=>0.99;const w=LIFE.RP.confession(P);assert(/사람을 벤/.test(w.t));assert(w.r.every(t=>/잠/.test(t)&&!/재미/.test(t)))});
 test('사형 대련·교류전을 생사결로 판정하지 않음',()=>{for(const n of ['사형과의 대련','새벽 대련','문파 간 교류전'])assert(LIFE.ED.isSpar({n}));assert(!LIFE.ED.isSpar({n:'원수의 습격'}))});
+test('첫 싸움의 동네 골목대장도 어른 대신 아동으로 생성',()=>{const P=player();for(const age of [8,14,40]){P.age=age;const n={role:'동네 골목대장'};I.fleshOut(P,n);assert(n.age>=6&&n.age<15)}});
 fs.mkdirSync('artifacts/qa-origins',{recursive:true});fs.writeFileSync('artifacts/qa-origins/scenarios.json',JSON.stringify({method:'고정 상태 단위 시나리오. 자연 플레이 아님.',rows},null,2));console.log(rows.length+' editorial scenarios passed');
