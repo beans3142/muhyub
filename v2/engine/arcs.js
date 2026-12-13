@@ -215,7 +215,7 @@ V2.arcScene = function* (P, q, mo) {
   let ch = 0;
   if (opts.length) {
     const shown = opts.map(o => [txt(o.t, P, c), txt(o.h, P, c) || '']);
-    ch = P.auto ? (a.autoPick ? a.autoPick(P, c) : LIFE.autoPick(P, shown, P.R)) : yield { ask: a.title, text, month: mo, who: c.n, options: shown, cat: a.cls, sub: [cp && cp.n, a.sub, a.form].filter(Boolean).join(' · '), why: whyOf(P, a), where: whereOf(P, a), of: a.of, major: !!a.major };
+    ch = P.auto ? (a.autoPick ? a.autoPick(P, c) : LIFE.autoPick(P, shown, P.R)) : yield { ask: a.title, text, month: mo, who: c.n, options: shown, cat: a.cls, sub: [cp && cp.n, a.sub, a.form].filter(Boolean).join(' · '), why: whyOf(P, a), where: whereOf(P, a), of: a.of, arc: a.id, form: a.form, rank: a.rank || 3, phase: a.sub || '평시', whoAx: Object.keys(a.who || {}), major: !!a.major };
     if (ch == null || ch < 0 || ch >= opts.length) ch = 0;
     i.say(P, '▸ ' + shown[ch][0], 'pick', mo);
   } else if (text) i.say(P, text, '', mo);
@@ -271,7 +271,7 @@ LIFE.run = function* (P) {
   const g = RUN0.call(LIFE, P); let r = g.next();
   while (!r.done) {
     const v = r.value;
-    if (v && v.ask && P.v2 && !v._cat) { const c = V2.catOf(v, P); if (c) { v._cat = true; v.cat = c.cat; v.sub = c.sub; v.of = c.of || v.of; if (c.why) v.why = c.why; const t = P.v2.cats = P.v2.cats || {}; t[c.cat] = (t[c.cat] || 0) + 1; } }
+    if (v && v.ask && P.v2 && !v._cat) { const c = V2.catOf(v, P); if (c) { v._cat = true; v.cat = c.cat; v.sub = c.sub; v.of = c.of || v.of; if (c.why) v.why = c.why; if (c.tax) v.tax = c.tax; const t = P.v2.cats = P.v2.cats || {}; t[c.cat] = (t[c.cat] || 0) + 1; } }
     const ans = yield v; r = g.next(ans);
   }
   return r.value;
