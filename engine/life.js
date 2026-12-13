@@ -58,7 +58,7 @@ const REQQI = [1, 1, 10, 20, 40, 60, 90, 120, 200];
 // 다음 경지 조건: [유효 내공, 깨달음, 주무공 최소 등급(0 삼류…), 성(12 기준), 운용, 관문]
 const NEXT = [null, [1, 0, 0, 3, 0, null], [10, 0, 1, 6, 20, null], [20, 0, 2, 6, 35, null], [40, 2, 2, 9, 50, '기 발출'], [60, 3, 3, 8, 70, '강기'], [110, 4, 3, 12, 85, '삼화취정'], [160, 5, 4, 11, 95, '천인합일'], [260, 5, 5, 12, 100, '생사현관 너머']]; // 화경 이상 내공 조건: 예전 90·120·200
 // 화경부터 문이 좁아진다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 예전 [.., 100, 110, 130]
-const BREAK_DC = [0, 30, 45, 62, 82, 92, 120, 132, 150];
+const BREAK_DC = [0, 30, 45, 62, 82, 92, 135, 145, 150]; // 2026-12-14: 화경·현경의 문턱을 더 높였다(장문인·장로 가운데 최강만 화경). 예전 120·132
 const GRADES = ['삼류', '이류', '일류', '상승', '절세', '신공'];
 const TECH = [1, 1.5, 2.2, 4, 8, 15];
 const NGB = [0.5, 0.8, 1, 1.5, 2, 2.5];
@@ -654,7 +654,7 @@ function enterRealm(P, to) {
   delete P.flags.ssRoll; delete P.flags.ssDoor;
   P.capa = Math.max(P.capa, CAPA[to] * mulOf(P, 'capa'));
 }
-const REALM_EFFORT = [1, 0.25, 0.4, 0.65, 2.5, 6, 14, 30, 60]; // 상위 이치를 몸에 익히는 노력은 단계마다 증가한다
+const REALM_EFFORT = [1, 0.25, 0.4, 0.65, 2.5, 10, 22, 30, 60]; // 2026-12-14: 초절정·화경을 몸에 익히는 데 더 오래 걸린다(장로 나이에 초절정 완숙). 예전 6·14 // 상위 이치를 몸에 익히는 노력은 단계마다 증가한다
 function practiceYear(P, cnt) {
   const p = realmPractice(P), freshFights = Math.min(3, Math.max(0, (P.fights || 0) - p.fights));
   p.fights = P.fights || 0;
@@ -664,9 +664,10 @@ function practiceYear(P, cnt) {
   const m = mainArt(P), body = ['근력', '체력', '강골'].reduce((v, s) => v + clamp((P.st[s] || 0) / statCap(P, s), 0, 1), 0) / 3;
   const talent = clamp(0.65 + P.apt.오성 / 140, 0.7, 1.8);
   const foundation = (0.7 + body * 0.3) * clamp(effQi(P) / REQQI[P.realm], 0.7, 1.25) * (0.75 + (m ? Math.min(1, s12(m) / 12) : 0) * 0.25);
-  const gain = Math.min(45, (40 * work + 6 * freshFights) * talent * foundation * Math.sqrt(mulOf(P, 'train')) * woundTrain(P) / REALM_EFFORT[P.realm]);
-  p.progress = Math.min((P.stage + 1) * 50, p.progress + gain);
-  if (p.progress >= (P.stage + 1) * 50) {
+  const nm = LIFE.T ? LIFE.T.nurtureMul(P) : 1;
+  const gain = Math.min(45 * Math.max(1, Math.sqrt(nm)), (40 * work + 6 * freshFights) * talent * foundation * Math.sqrt(mulOf(P, 'train')) * woundTrain(P) * nm / REALM_EFFORT[P.realm]); // 후천(이끌어 준 사람·투자·실전·강호행)이 익히는 빠르기를 가른다
+  p.progress = Math.min(100, (P.stage + (nm >= 3 ? 2 : 1)) * 50, p.progress + gain); // 후천이 겹친 천재는 한 해에 두 단계를 건너기도 한다
+  while (P.stage < 2 && p.progress >= (P.stage + 1) * 50) {
     P.stage++;
     if (P.realm < 4) return;
     say(P, P.stage === 1 ? `${REALMS[P.realm]}에서 얻은 이치가 몸에 익었다. 힘을 거두고 펼치는 데 막힘이 줄었다 — <b>완숙</b>.` : `${REALMS[P.realm]}의 이치를 자유롭게 펼치게 되었다. 익숙한 길 끝에 다음 벽이 어렴풋하다 — <b>극</b>.`, 'realm');
@@ -685,14 +686,14 @@ function rememberLifeTrial(P) {
   }
 }
 function transcendYear(P, cnt) {
-  if (P.realm !== 7 || P.stage < 2 || P.hurt > 1 || P.flags.crippled) return;
+  if (P.realm !== 7 || P.stage < (LIFE.T && LIFE.T.nurtureMul(P) >= 3 ? 1 : 2) || P.hurt > 1 || P.flags.crippled) return; // 후천이 두터운 천재는 완숙에서부터 길을 꿰기 시작한다(돌파는 여전히 극에서)
   const t = transcendState(P);
   if (t.path || !LIFE.nextAxes(P).ok.slice(0, 4).every(Boolean)) return;
   const work = Math.min(1.6, ((cnt.수련 || 0) + (cnt.운기 || 0) * 0.5 + (cnt.폐관 || 0) * 1.6) / 4);
   if (!work) return;
-  const insight = clamp(0.6 + P.apt.오성 / 150, 0.7, 1.6);
+  const insight = clamp(0.6 + P.apt.오성 / 150, 0.7, 1.6) * (LIFE.T ? LIFE.T.nurtureMul(P) : 1);
   const whole = ['공격', '심법', '경신', '방어'].every(role => P.arts.some(a => !a.lock && (a.def.roles || [a.def.role]).includes(role) && s12(a) >= (role === '공격' || role === '심법' ? 11 : 9)));
-  if (whole) t.unity = Math.min(100, t.unity + 10 * work * insight);
+  if (whole) t.unity = Math.min(100, t.unity + 15 * work * insight); // 2026-12-14: 예전 10. 현경은 드물고, 겪은 것이 두터울수록(insight) 빨리 하나로 꿴다
   if (cnt.폐관) t.contemplation = Math.min(100, t.contemplation + 3 * Math.min(1.6, cnt.폐관 / 4) * insight);
   // 상처를 거듭 입어도 더해지지 않는다. 현경에서 살아남은 체험을 회복 후 수련으로 이해한다.
   if (t.crisisYear != null && P.year > t.crisisYear) t.deathInsight = Math.min(100, t.deathInsight + 18 * work * insight);
@@ -850,7 +851,7 @@ function npcName0(P, sex, surname) {
 const ROLE_BANDS = [
   // 14단계 2-5: 동네 무관·표국의 자리는 경지의 끝이 낮다
   [/왈패|건달|골목대장/, [0, 2]],
-  [/무관 관주/, [1, 3]],
+  [/무관 관주/, [3, 3]], // 동네 무관의 관주는 그 고을의 대장, 일류다(2026-12-14 사용자 사다리)
   [/무관|노사부|사범|교두/, [1, 2]],
   [/국주/, [3, 4]],
   [/표두/, [2, 3]],
@@ -878,9 +879,10 @@ function roleBand(role) { for (const [re, b] of ROLE_BANDS) if (re.test(role || 
 // 장문인·가주와 최고수(태상장로 등)는 다른 사람일 수 있고 둘 다 화경이다. 장로·당주·각주·단주는 초절정~화경
 // 일대제자(35~50)는 절정~초절정, 이대제자(20~35)는 일류~절정, 삼대제자(5~20)는 이류~일류. 명망 1인 작은 곳은 한 단계 낮다
 const SECT_RANK = [
-  ['top', /최고수|태상장로|태상가주|검존|무존/, [6, 6]], ['head', /장문인|가주|방주|궁주|문주|주지|교주/, [6, 6]],
-  ['elder', /장로|원로|당주|각주|단주|호법|총관|원주/, [5, 6]], ['gen1', /일대제자|대사형|대사저|고수|무사대주|대주/, [4, 5]],
-  ['gen2', /이대제자|조장/, [3, 4]], ['gen3', /삼대제자/, [2, 3]], ['kid', /어린 제자|사손/, [1, 2]],
+  // 2026-12-14 사용자 사다리: 이대제자 대부분 일류(가장 뛰어난 인재만 절정), 일대제자 대부분 절정, 장로급 초절정(완숙), 화경은 장문인·장로 가운데 최강과 태상장로 일부
+  ['top', /최고수|태상장로|태상가주|검존|무존/, [6, 6]], ['head', /장문인|가주|방주|궁주|문주|주지|교주/, [5, 6]],
+  ['elder', /장로|원로|당주|각주|단주|호법|총관|원주/, [5, 5]], ['gen1', /일대제자|대사형|대사저|고수|무사대주|대주/, [4, 4]],
+  ['gen2', /이대제자|조장/, [3, 3]], ['gen3', /삼대제자/, [2, 3]], ['kid', /어린 제자|사손/, [1, 2]],
 ];
 const GEN_OF_AGE = a => a < 12 ? 'kid' : a < 20 ? 'gen3' : a < 35 ? 'gen2' : a < 50 ? 'gen1' : 'elder';
 function sectBand(f, key) {
@@ -1028,6 +1030,7 @@ function makeNpc(P, role, d, opts = {}) {
   // 현경은 천하제일인과 그 자리를 다투는 절대고수뿐이다(2026-12-09 사용자: 몇 번 말하냐). 자리·세력으로 만든 사람은 화경에서 멈추고,
   // 이름이 그렇게 말하거나(천하제일·절대고수) 줄거리가 그렇게 정한 사람(legendary), 현경인 나를 맞수로 찾아온 사람만 현경일 수 있다
   if (realm >= 7 && !opts.legendary && !/천하제일|절대고수/.test(role || '') && !opts.contender) realm = 6;
+  if (realm >= 7 && !opts.legendary && P.v2 && P.year < 1518) realm = 6; // ver 2: 1차 무림대전(1512~1517)이 끝날 때까지 현경은 문서의 삼신 셋뿐이다. 이름 없는 현경은 만들지 않는다
   // 당대 현경 자리는 셋까지다. 내가 아는 산 현경(나 포함)이 이미 셋이면 화경에 머문다
   if (realm === 7 && !opts.legendary && (P.realm >= 7 ? 1 : 0) + (P.bonds || []).filter(b => b.alive && b.realm >= 7).length >= 3) realm = 6;
   if (P.realm === 0 && realm >= 2 && !opts.keep && !opts.band && P.R() < 0.8) realm = Math.max(band[0], 1);
@@ -4271,6 +4274,7 @@ function woundedTrainRoll(P, w, art) {
   return { k, mul: { waste: 0.05, slow: 0.35, little: 0.65, fine: 1 }[k] };
 }
 function trainYear(P, cnt) {
+  if (LIFE.T) LIFE.T.nurtureYear(P, cnt); // 올해의 실전·강호행(선천과 후천, engine/talent.js)
   const practice = realmPractice(P);
   if (!P.alive || practice.lastYear === P.year) return;
   practice.lastYear = P.year;
@@ -4359,7 +4363,7 @@ function trainYear(P, cnt) {
   // 깨달음(2단계 1-3)
   if (P.arts.length && P.enl < 5) {
     const trig = P.trigger > 0 || cnt.폐관 || (LIFE.T && LIFE.T.enlTrig(P));
-    const p = (trig ? 0.055 : 0.004) * (0.5 + P.apt.오성 / 90) * (LIFE.T ? LIFE.T.enlMul(P) : 1) * emul * Math.pow(0.62, P.enl) * (1 + 0.02 * P.realm) * (cnt.폐관 ? 1.5 : 1);
+    const p = (trig ? 0.055 : 0.004) * (0.5 + P.apt.오성 / 90) * (LIFE.T ? LIFE.T.enlMul(P) * LIFE.T.enlDepth(P) * Math.pow(LIFE.T.nurtureMul(P), 0.7) : 1) * emul * Math.pow(0.62, P.enl) * (1 + 0.02 * P.realm) * (cnt.폐관 ? 1.5 : 1); // 깊은 깨달음일수록 오성이 가르고, 겪은 것이 많을수록 잘 온다
     if (P.R() < p) { P.enl++; enlApt(P); enlArt(P); say(P, `${ENL_LINE[P.enl] || ''} 깨달음이 왔다 — <b>${ENL[P.enl]}</b>.`.trim(), 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); }
   }
   // 관문 사건과 돌파(2단계 1-4)
@@ -4373,7 +4377,7 @@ function trainYear(P, cnt) {
     const four = ax.ok.slice(0, -1).every(Boolean);
     if (four && n[5] && !P.gates[P.realm + 1]) {
       const st = { '기 발출': ['이해', 60], 강기: ['정신력', 70], 삼화취정: ['정신력', 75], 천인합일: ['정신력', 85], '생사현관 너머': ['정신력', 110] }[n[5]];
-      const r = check(P, st[0], st[1], (P.trigger ? 10 : 0) + (LIFE.T ? LIFE.T.gate(P) : 0) + (LIFE.AF ? LIFE.AF.gateBonus(P, n[5]) : 0), n[5]); /* 관문 이름을 넘겨 「천인합일 관문 +25」 같은 특성 판정이 붙게 한다 */
+      const r = check(P, st[0], st[1], (P.trigger ? 10 : 0) + (LIFE.T ? LIFE.T.gate(P) + clamp((LIFE.T.nurtureMul(P) - 1) * 6, -5, 30) : 0) + (LIFE.AF ? LIFE.AF.gateBonus(P, n[5]) : 0), n[5]); /* 겪은 것(실전·투자·강호행)이 두터우면 관문의 이치도 먼저 보인다 */ /* 관문 이름을 넘겨 「천인합일 관문 +25」 같은 특성 판정이 붙게 한다 */
       if (r.ok) { P.gates[P.realm + 1] = true; say(P, `관문을 넘었다: <b>${n[5]}</b>. ${{ '기 발출': '검끝에서 기운이 뻗어 나갔다.', 강기: '기운이 눈에 보이게 굳었다.', 삼화취정: '세 단전에 기운의 꽃이 피었다.', 천인합일: '천지의 기운이 몸을 지나갔다.', '생사현관 너머': '숨이 멎은 듯 고요한 가운데 삶과 죽음의 경계가 한 걸음 앞에 보였다.' }[n[5]]}`, 'big'); }
       else if (!(P.flags.gateSayY > P.year - 3)) { const gn = P.flags.gateSayN = (P.flags.gateSayN || 0) + 1; P.flags.gateSayY = P.year; say(P, gn === 1 ? `${n[5]}의 관문 앞에서 번번이 막혔다.` : pk(P, [`${n[5]}의 관문은 여전히 닫혀 있다. 기운은 차 있는데 ${st[0] === '이해' ? '그 기운을 밖으로 내는 이치가' : '마음이'} 따라 주지 않는다.`, `몇 해째 ${n[5]}의 문턱에서 맴돈다. 무엇이 모자란지는 알겠는데 손에 잡히지 않는다.`, `오늘도 ${n[5]}의 관문을 두드렸다. 문은 꿈쩍하지 않았다.`]), 'muted'); }
     }
@@ -4407,11 +4411,17 @@ function* breakYear(P) {
   const b = P._brk; P._brk = null;
   const n = NEXT[P.realm + 1];
   if (!b || !n || !P.alive || P.flags.crippled) return;
+  const to = P.realm + 1;
+  // 낮은 벽(일류·절정)은 혼자서는 그 이치가 보이지 않는다(2026-12-14 사용자: 재능도 투자도 없이 평범하게 강호에서 살면 이류로 산다). 이끌어 준 사람·사문·영약, 또는 목숨을 건 실전과 깨달음이 있어야 연다
+  if ((to === 3 || to === 4) && LIFE.T && LIFE.T.guide(P) < (to === 3 ? 0.65 : 1.05)) {
+    if (!P.flags['guideSay' + to]) { P.flags['guideSay' + to] = 1; say(P, to === 3 ? '기운은 찼는데 그다음 길이 보이지 않았다. 혼자 익힌 것만으로는 일류의 문턱이 어디인지조차 모르겠다. 이끌어 줄 사람이나 목숨을 건 싸움이 더 있어야 할 것 같다.' : '절정의 벽은 혼자 두드려서 열리는 문이 아니었다. 그 너머를 본 사람의 손길이나, 죽을 고비를 넘긴 싸움 속의 깨달음이 있어야 한다.', 'muted'); }
+    return;
+  }
   const comp = b.comp, cnt = b.cnt, trig = b.trig, h = trainTarget(P, '심법') || heartArt(P);
   const cue0 = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
   let way = P.auto ? null : P.flags.brkWay || null, g = null, asked = false, dev = false;
   const near = P.flags.brkNear && P.flags.brkNear.r === P.realm ? P.flags.brkNear.v : 0;
-  if (!P.auto && P.age >= 10 && !(P.realm + 1 >= 6 && !cue0) && !(P.flags.brkAskR === P.realm && P.year - P.flags.brkAskY < 3)) {
+  if (!P.auto && P.age >= 10 && !(P.realm + 1 >= 5 && !cue0) && !(P.flags.brkAskR === P.realm && P.year - P.flags.brkAskY < 3)) {
     P.flags.brkAskR = P.realm; P.flags.brkAskY = P.year; asked = true;
     const gd = brkGuard(P);
     const opts = [['기운을 고르게 다스리며 천천히 민다', '오늘 넘지 못해도 몸은 상하지 않을 것 같다', 'fore'], ['단번에 벽을 친다', '넘을 수 있을 것 같다. 기혈이 뒤집힐 수도 있다', 'fore']];
@@ -4426,13 +4436,18 @@ function* breakYear(P) {
   }
   const wayB = (way === '단번' ? 12 : way === '고르게' ? -6 : way === '호법' ? 6 : 0) + near;
   if (comp && !P.flags['comp' + P.realm]) { P.flags['comp' + P.realm] = 1; say(P, comp, 'muted'); }
-  const dc = BREAK_DC[P.realm + 1] + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0) + (LIFE.MAD ? LIFE.MAD.breakDC(P, h, P.realm + 1) : 0);
+  // 초절정부터는 타고난 그릇이 벽의 높이를 가른다. 상중(75) 아래는 모자란 만큼 벽이 높다. 후천(투자·실전·강호행)이 두터우면 그만큼 민다
+  const tal = (P.apt.근골 + P.apt.오성) / 2 + 30 * Math.max(0, ...fxAll(P, 'prodigy').filter(v => typeof v === 'number')), talPen = to >= 5 ? Math.max(0, 75 - tal) * [0, 0, 0, 0, 0, 1.5, 1.8, 2, 2][to] : 0; // 천무지체 같은 재목(fx.prodigy)은 그 자체가 그릇이다
+  const nurB = to >= 5 && LIFE.T ? clamp((LIFE.T.nurtureMul(P) - 1) * 20, -15, 45) : 0;
+  const dc = BREAK_DC[P.realm + 1] + talPen + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0) + (LIFE.MAD ? LIFE.MAD.breakDC(P, h, P.realm + 1) : 0);
   const brk = fxAll(P, 'break').reduce((a, v) => a + v, 0);
-  const r = check(P, null, dc, wayB + aptMod(P.apt.오성, 2) + (trig ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk + (LIFE.T ? LIFE.T.breakBonus(P, h) : 0), '경지 돌파');
+  const r = check(P, null, dc, wayB + aptMod(P.apt.오성, 2) + (trig ? 15 : 0) + (P.pillYear === P.year ? 10 : 0) + brk + (LIFE.T ? LIFE.T.breakBonus(P, h) : 0) + nurB, '경지 돌파');
   // 화경부터는 해가 바뀐다고 넘는 벽이 아니다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 계기(싸움·깨달음·폐관·영약)가 있는 해에만, 주사위 운이 아니라 실력으로 넘는다
-  const big = P.realm + 1 >= 6, cue = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
+  const fought = P.flags.gritNow && P.flags.gritNow.y === P.year && P.flags.gritNow.n >= 2; // 올해 여러 번 목숨을 걸고 칼을 섞었으면 그 싸움이 계기가 된다
+  const backed = LIFE.T && LIFE.T.nurtureMul(P) >= 3; // 사문이 온 힘을 다해 밀어주고 실전이 겹친 천재에게는 해마다가 계기다(사문이 벽 앞의 해를 골라 준다)
+  const big = P.realm + 1 >= 5, cue = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year || fought || backed;
   // 예순이 넘으면 큰 벽을 넘기 해마다 더 어렵다. 벽 앞에서 늙어 가는 사람이 더 많다
-  if (big) r.margin -= Math.max(0, P.age - 60) * (P.realm + 1 === 6 ? 1.2 : 0.25);
+  if (big) r.margin -= Math.max(0, P.age - 60) * (P.realm + 1 === 6 ? 1.2 : P.realm + 1 === 5 ? 0.6 : 0.25);
   if (big && r.ok && (!cue || r.margin < 0)) { r.ok = false; r.fum = false; if (!cue && !P.flags['cueSay' + P.realm]) { P.flags['cueSay' + P.realm] = 1; say(P, `${REALMS[P.realm + 1]}의 문 앞까지는 왔다. 하지만 이 문은 그냥 두드려서는 열리지 않는다. 무언가 계기가 필요하다.`, 'muted'); } }
   if (r.ok) {
     if (asked) say(P, BRK_OK[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5;
@@ -6820,7 +6835,7 @@ function npcLife(P, n) {
   if (trains && n.alive && n.age >= 30 && n.age < 75) {
     const lim = topSeats(P), v = vigorOf(P), alive = r => (P.realm >= r ? 1 : 0) + P.bonds.filter(x => x !== n && x.alive && x.realm >= r).length;
     if (n.realm === 5 && n.tal >= 1.05 && alive(6) < lim[6] && P.R() < 0.02 * v) seatUp(P, n, 6);
-    else if (n.realm === 6 && n.tal >= 1.15 && n.age >= 45 && alive(7) < lim[7] && P.R() < 0.01 * v) seatUp(P, n, 7);
+    else if (n.realm === 6 && n.tal >= 1.15 && n.age >= 45 && alive(7) < lim[7] && !(P.v2 && P.year < 1518) && P.R() < 0.01 * v) seatUp(P, n, 7); // ver 2: 1차 무림대전이 끝날 때까지 현경은 삼신 셋뿐이다(2026-12-14 사용자)
   }
   // 큰 싸움의 시대에는 고수끼리 맞부딪쳐 함께 쓰러지기도 한다(동귀어진). 그렇게 고수의 수가 다시 줄어든다
   if (n.alive && n.realm >= 6 && P.era && Math.max(P.era.dz.war || 0, P.era.dz.demon || 0) >= 0.5 && P.R() < 0.06) {
@@ -8076,6 +8091,15 @@ function acqYear(P, sch) {
   if (relPeople(P, ['원수']).length) { c.원수년 = (c.원수년 || 0) + 1; if (c.원수년 >= 3) gainTrait(P, '원한', '원수를 품은 지 세 해가 지났다. 잠들기 전마다 그 얼굴이 떠오른다.'); } else c.원수년 = 0;
   if ((c.명성 || 0) >= 10 && !check(P, '성품', 65).ok) gainTrait(P, '교만', '천하가 내 이름을 안 지 십 년이다.');
   if ((c.은거 || 0) >= 10) gainTrait(P, '은둔 기질', '산중에서 십 년을 살았다.');
+  // 살며 드러나는 무재(2026-12-14 사용자: 특성이 붙는 빈도도 달라야 한다 — 재능·경지·투자·실전에 따라. 천무지체와 고경지일수록 자주, 평범한 이는 드물게).
+  // 주무공의 갈래에 맞는 재능(검재·도재·권재·창재)이 해마다 조금씩 드러날 수 있다(싸움 감각은 이미 실전으로 흔히 붙는다). 오성·경지·실전이 두터울수록, 천무지체 같은 재목(fx.prodigy)일수록 잦다.
+  // 드러난 재능은 깊어지면 검심·도심으로 거듭나고, 실전·집념과 모이면 신검합일·인도합일이 된다(engine/depth.js)
+  if (P.age >= 12 && !P.flags.crippled && P.arts.length) {
+    const nt = LIFE.T ? LIFE.T.nurture(P) : { grit: 0 }, prod = Math.max(0, ...fxAll(P, 'prodigy').filter(v => typeof v === 'number')), wit = 0.5 + aptEff(P.apt.오성) / 100; // 평범한 이는 평생에 열에 하나 남짓, 명문 상위 재능은 서넛에 하나, 천무지체는 대개
+    const bloom = (n, why) => { if (has(n)) return; const d = (G.TRAITS || []).find(t => t.n === n) || acqTrait(n); if (!d) return; const t = Object.assign({}, d); if (LIFE.traitClash && P.traits.some(x => LIFE.traitClash([t], x))) return; P.traits.push(t); if (LIFE.D && LIFE.D.traitOn) LIFE.D.traitOn(P, t); (P.tst = P.tst || {})[n] = { lv: 1, xp: 0 }; P.flags.gainY = P.year; say(P, `${why} — <b>「${n}」</b>.`, 'big'); P.events.push(`${P.age}세에 「${n}」${J(n, '이가').slice(-1)} 드러났다`); };
+    const m = mainArt(P), TAL = { 검: ['검재', '검심', '검을 쥔 지 여러 해, 손이 머리보다 먼저 검의 길을 찾기 시작했다'], 도: ['도재', '도심', '칼을 휘두를수록 칼이 가벼워졌다. 손이 칼의 무게를 먼저 안다'], 권: ['권재', '권심', '주먹을 뻗을 때마다 어디를 쳐야 하는지가 먼저 보였다'], 장: ['권재', '권심', '손바닥을 내밀 때마다 어디를 쳐야 하는지가 먼저 보였다'], 창: ['창재', '창심', '창끝이 가는 길이 눈보다 먼저 손에 잡혔다'] }[m && m.def.k];
+    if (TAL && !has(TAL[0]) && !has(TAL[1]) && P.R() < 0.0006 * (1 + 2 * nt.grit) * (1 + 0.5 * P.realm) * wit * (1 + 6 * prod)) bloom(TAL[0], TAL[2]);
+  }
   if (P.realm >= 6 && P.fameMax < 1000) gainTrait(P, '무명의 고수', '화경에 이르렀으나 세상은 이름조차 모른다.');
   if ((c.탁기 || 0) >= 10) gainTrait(P, '탁기', '탁한 기운이 십 년 동안 단전에 쌓였다.');
   if ((P.deeds.청부 || 0) >= 10) addAch(P, '청부 열 번');

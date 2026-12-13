@@ -79,8 +79,9 @@
       dan = F.hasDan(P);
     const body = clamp(((apt.근골 ?? 50) + (apt.심성 ?? 50)) / 200, 0.1, 1),
       fit = L.TF && nat ? clamp(L.TF.pillMul(P, nat), 0.5, 1.35) : 1;
+    const absorbK = L.T && L.T.pillAbsorb ? L.T.pillAbsorb(P) : 1; // 천무지체: 약기를 남김없이 붙든다
     const retention = clamp(
-      (0.18 +
+      absorbK * (0.18 +
         body * 0.25 +
         grade * 0.035 +
         prof * 0.008 +
@@ -95,12 +96,12 @@
       retention,
       conversion: dan
         ? clamp(
-            0.35 +
+            Math.sqrt(absorbK) * (0.35 +
               body * 0.16 +
               grade * 0.045 +
               prof * 0.012 +
               (P.flow || 0) * 0.0015 -
-              (P.hurt || 0) * 0.07,
+              (P.hurt || 0) * 0.07),
             0.15,
             0.96,
           )

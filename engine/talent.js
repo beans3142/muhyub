@@ -19,6 +19,8 @@ T.qiMul = P => Math.pow(cur(apt(P, '근골')), 0.7);
 T.breath = P => best(P, 'breath');
 T.flowMul = P => Math.pow(cur((apt(P, '근골') + apt(P, '오성')) / 2), 0.5) * nums(P, 'flowMul').reduce((a, b) => a * b, 1);
 T.enlMul = P => Math.pow(cur(apt(P, '오성')), 0.5);
+// 깨달음이 깊어질수록(견리 → 득의 → 통달 …) 오성이 더 크게 가른다. 상중(65) 언저리가 기준이고, 그 아래는 단계마다 더뎌진다
+T.enlDepth = P => Math.pow(cur(apt(P, '오성')) / cur(65), Math.max(0, (P.enl || 0) - 1));
 T.gate = P => (apt(P, '심성') - 50) / 2 + sum(P, 'gate');
 T.qiReq = P => Math.min(1, ...nums(P, 'qiReq'));
 T.noLock = P => I().fxAll(P, 'noLock').some(Boolean);
@@ -50,7 +52,7 @@ T.artSeat = (P, f, d) => {
   if (P.flags.leader === f.id) return true;
   // 핏줄·자리가 있어도 몸이 받쳐 주지 않으면 절학을 주지 않는다: 대표 무공은 일류부터, 진산 심공·수장 전승은 절정부터(2026-12-09 사용자: 삼류인데 가문이 절세 심법을 밀어붙여 가르치는 게 말이 되냐)
   if (P.realm < (tier === 'sig' ? 3 : 4)) return false;
-  const heirBlood = bloodOf(P, f) && T.isHeir(P);
+  const heirBlood = (bloodOf(P, f) && T.isHeir(P)) || T.prodBacked(P, f); // 사문이 알아본 천무지체는 후계처럼 절학을 받는다
   const headDisciple = I().relPeople(P, ['스승']).some(t => t.alive !== false && (t.fid === f.id || t.org === f.n) && /장문|가주|교주|방주|궁주|문주|곡주|성주/.test(t.role || ''));
   const lad = f.lad;
   if (tier === 'one') return heirBlood && lad !== 'sect' ? true : false;
@@ -59,6 +61,8 @@ T.artSeat = (P, f, d) => {
   if (lad === 'clan') { const born = m.kind === '직계' || m.born || bloodOf(P, f); if (tier === 'sig') return born && (P.realm >= 3 || heirBlood); return born || (m.rank || 0) >= 3; }
   if (tier === 'sig') return (m.rank || 0) >= 3 || heirBlood || headDisciple; return (m.rank || 0) >= 2 || headDisciple;
 };
+// 사문·가문이 천무지체임을 알고(집안 어른·스승이 짚어 봄) 정식으로 품은 몸
+T.prodBacked = (P, f) => !!(P.flags.prod && P.member && f && P.member.fid === f.id && !['속가', '고용', '객경'].includes(P.member.kind) && P.traits.some(t => (t.fx || {}).prodigy >= 1));
 T.sectHeir = (P, f) => {
   const m = P.member; if (!m || !f) return false;
   if (P.flags.leader === f.id) return true; /* 자기 세력(P.force)을 거느린 것은 이 문파의 장문이 아니다 */
@@ -151,6 +155,43 @@ T.kiyonReveal = function (P) {
 
 // ---------- 해마다(무공이 떠오름·가르치며 깨달음·스승의 눈) ----------
 const SYL = ['청', '운', '천', '무', '현', '비', '혈', '설', '광', '태', '일', '귀', '진', '허', '명', '공'];
+// ---------- 선천과 후천(2026-12-14 사용자: 「선천도 중요하지만 후천도 중요하다」) ----------
+// 경지가 오르는 빠르기는 타고난 것만이 아니라 이끌어 준 사람·사문의 투자·실전·강호행에 크게 좌우된다. 천무지체라도 마을에 눌러앉아 싸움을 피하면 빨리 오르지 않는다.
+//  inv(투자): 문파·세가의 정식 제자, 나보다 높은 스승, 최근 열 해에 먹은 영약
+//  grit(실전): 해마다 치른 싸움을 쌓되 묵으면 옅어진다(실전을 멈추면 감이 무뎌진다). 해마다 두 번 남짓 칼을 섞어야 다 찬다
+//  road(강호행): 유람·협행·의뢰·소속의 일로 바깥을 돈 해. 강호와 연을 끊으면(quiet) 끊긴다
+T.nurture = function (P) {
+  const X = I(), m = P.member, f = m && X.facDef(m.fid), fl = P.flags || {};
+  let inv = 0;
+  if (f && ['sect', 'clan', 'demon'].includes(f.lad) && !['객경', '고용'].includes(m.kind)) inv += (f.prestige || 1) >= 2 ? 0.55 : 0.4;
+  else if (m && !['고용'].includes(m.kind)) inv += 0.2; // 흑도 방회·표국·관부: 칼은 쥐여 주지만 무공을 길러 주지는 않는다
+  const tch = X.relPeople(P, ['스승']).filter(n => n.alive !== false && (n.realm || 0) > (P.realm || 0));
+  if (tch.length) inv += 0.3;
+  const pills = (P.medicineLedger || []).filter(r => r.year > P.year - 10).length;
+  inv += Math.min(0.4, pills * 0.08);
+  const grit = Math.min(1, (fl.grit || 0) / 10), road = fl.quiet ? 0 : Math.min(1, (fl.road || 0) / 2.5);
+  return { inv: Math.min(1.2, inv), grit, road };
+};
+// 후천의 배율: 아무것도 없으면 0.5, 다 갖추면 1.5 언저리. 천무지체 같은 몸(fx.nurtureAmp)은 후천이 받쳐 줄수록 격이 다르게 벌어진다
+T.nurtureMul = function (P) {
+  const n = T.nurture(P), base = 0.5 + 0.5 * Math.min(1, n.inv) + 0.35 * n.grit + 0.15 * n.road;
+  const amp = best(P, 'nurtureAmp');
+  return amp ? base * (1 + amp * Math.max(0, base - 0.65)) : base;
+};
+// 낮은 벽(일류·절정)을 볼 눈: 투자 + 실전 + 깨달음(engine/life.js breakYear)
+// 천무지체 같은 재목(fx.prodigy)은 혼자서도 무공을 다듬어 길을 찾는다(삼류 무공을 배워도 경지가 오른다)
+T.guide = P => { const n = T.nurture(P); return n.inv + 0.5 * n.grit + 0.1 * (P.enl || 0) + 0.6 * best(P, 'prodigy'); };
+// 영약·내단을 붙드는 몸(fx.pillAbsorb): 같은 약에서 더 많이 남기고 더 많이 녹인다(engine/foundation.js)
+T.pillAbsorb = P => Math.max(1, best(P, 'pillAbsorb'));
+// 해마다 실전·강호행을 쌓는다(engine/life.js trainYear 첫머리, 돌파보다 먼저)
+T.nurtureYear = function (P, cnt) {
+  const fl = P.flags, fresh = Math.max(0, (P.fights || 0) - (fl.gritF ?? (P.fights || 0)));
+  fl.gritF = P.fights || 0;
+  fl.gritNow = { y: P.year, n: fresh }; // 올해 칼을 섞은 횟수(돌파의 계기, engine/life.js breakYear)
+  fl.grit = (fl.grit || 0) * 0.8 + Math.min(5, fresh);
+  const out = (cnt.유람 || 0) + (cnt.협행 || 0) + (cnt.의뢰 || 0) + (cnt.탐색 || 0) + (cnt.사문 || 0) * 0.5;
+  fl.road = (fl.road || 0) * 0.7 + Math.min(2, out / 2);
+};
 T.year = function (P, cnt) {
   const { mainArt, sungCap, artMax, s12, say, pk, learn, GRADES, gIdx, addFame, addAch, relPeople } = I();
   const idea = best(P, 'idea');
@@ -182,6 +223,14 @@ T.year = function (P, cnt) {
     say(P, `${f ? f.n + '의 ' : ''}어른들이 ${g === '상품' ? '귀한' : g === '중품' ? '값비싼' : ''} 영약을 내렸다. 다른 아이들은 구경도 못 하는 약이다.`, 'muted');
     P.flags.sectPillY = P.year; I().givePill(P, g, null, null, { fid: f && f.id });
   }
+  // 알아본 사문·가문의 투자(2026-12-14 사용자: 가문·사문이 알아보고 빠르게 투자한다 — 신공, 최상급 영약). 세 해마다 서른까지, 사문의 이름(위상)만큼
+  { const m = P.member, f = m && I().facDef(m.fid);
+    if (f && (f.prestige || 1) >= 2 && ['sect', 'clan', 'demon'].includes(f.lad) && T.prodBacked(P, f) && P.age >= 10 && P.age <= 30 && P.year - (P.flags.prodInvY || -99) >= 3 && P.year - (P.flags.sectPillY || -99) >= 2) {
+      P.flags.prodInvY = P.year; P.flags.sectPillY = P.year;
+      const g = P.realm >= 4 || (f.prestige || 1) >= 3 && P.age >= 16 ? '극품' : '상품';
+      say(P, pk(P, [`${f.n}의 어른들이 비고를 열었다. 대대로 아껴 온 ${g === '극품' ? '최상급' : '귀한'} 영약이 내 앞에 놓였다. "네 몸에 쓰는 것이 아깝지 않다."`, `${f.n}에서 ${g === '극품' ? '백 년 묵은 영물의 내단으로 빚은 약' : '귀한 약재를 아낌없이 넣은 영약'}을 보내왔다. 다른 제자들은 이름만 들어 본 약이다.`, `장로 회의가 끝난 밤, ${g === '극품' ? '최상급' : '귀한'} 영약 한 함이 처소에 놓여 있었다. 사문이 나에게 거는 것이 무엇인지 말하지 않아도 알 수 있었다.`]), 'muted');
+      I().givePill(P, g, null, null, { fid: f.id });
+    } }
   // 체질에 맞는 무공을 만난다(음·양 심법, 독공, 검): 맞는 것이 없을 때 해마다 15%
   const fit = I().fxAll(P, 'fit')[0];
   if (fit && P.age >= 12 && P.R() < 0.15) {
