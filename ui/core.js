@@ -88,6 +88,21 @@ const C_FEMALE = new Set([6, 11, 14, 17, 22, 24, 26, 30]);
 // id 뒤의 ~팔레트(주인공 문파 무복의 세력 색)는 그림 파일과 상관없다
 const artFile = id => String(id).split('~')[0];
 const hasArt = id => !!(window.FAC_ART && FAC_ART.has(artFile(id)));
+// 그림 속 사람의 화면 키(어른 남자 170cm = 1). 2026-12-14 사용자: 그림마다 cm를 정하고 화면은 그 키대로 그린다.
+// cm·fh·pose는 tools/gen_portrait_meta.js가 정한다: cm ÷ 170 × pose(앉음·웅크림) ÷ fh(캔버스에서 발끝~머리끝이 차지하는 비율).
+// 그 사람의 실제 나이가 그림 나이와 다르면 성장·노화 곡선 비율만큼 고친다(같은 나이 단계 그림을 여러 나이에 쓰므로)
+const ART_GROW = { m: [[4, .60], [6, .67], [8, .73], [10, .78], [12, .84], [14, .90], [16, .94], [20, .97], [26, 1]], f: [[4, .64], [6, .72], [8, .79], [10, .85], [12, .91], [14, .94], [17, .97], [20, .97], [26, 1]] };
+function artHcurve(age, sx) {
+  const t = ART_GROW[sx === 'f' ? 'f' : 'm']; let g = 1;
+  if (age <= t[0][0]) g = t[0][1]; else for (let i = 1; i < t.length; i++) if (age <= t[i][0]) { const [a0, g0] = t[i - 1], [a1, g1] = t[i]; g = g0 + (g1 - g0) * (age - a0) / (a1 - a0); break; }
+  return g * (age >= 65 ? (sx === 'f' ? .96 : .97) : age >= 45 ? .99 : 1);
+}
+function artScale(id, age, sex) {
+  const m = window.PORTRAIT_META && PORTRAIT_META[artFile(id)] || {}, sx = sex || m.sex || 'm';
+  let s = (m.cm || (sx === 'f' ? 158 : 170)) / 170 * (m.pose || 1) / (m.fh || .98);
+  if (age != null && m.age != null) s *= Math.max(.8, Math.min(1.25, artHcurve(age, sx) / artHcurve(m.age, sx)));
+  return s;
+}
 function artSex(id) {
   id = artFile(id).replace(/_\d$/, '');
   if (window.PORTRAIT_META && PORTRAIT_META[id]) return PORTRAIT_META[id].sex;
