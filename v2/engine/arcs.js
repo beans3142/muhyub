@@ -101,7 +101,8 @@ function eligible(P, X, a) {
   const y = P.year, age = P.age;
   if (a.y && (y < a.y[0] || y > a.y[1])) return false;
   if (a.after) for (const id of [].concat(a.after)) { if (!fired(X, id)) return false; const fy = firedY(X, id); if (a.gap && fy != null && (y - fy < a.gap[0] || y - fy > a.gap[1])) return false; }
-  if (a.before && fired(X, a.before)) return false;
+  // 같은 해에 큰 사건이 여럿이다(2026-12-13 연표 당김: 총공세 논쟁과 단천협이 한 해). 막는 사건이 올해 이 장면의 달보다 늦은 철에 일어나면 아직 일어나지 않은 것으로 본다
+  if (a.before && fired(X, a.before)) { const f = X.fired.find(x => x.id === a.before); if (!(f && f.y === y && [3, 6, 9, 11][f.s || 0] > planMo(P, X, a))) return false; }
   const ag = a.age || [6, 90]; if (age < ag[0] || age > ag[1]) return false;
   if (a.alive && !a.alive.every(n => alive(X, n))) return false;
   if (a.need && !a.need.every(k => k.startsWith('!') ? !flag(P, k.slice(1)) : flag(P, k))) return false;
@@ -117,6 +118,16 @@ function setFlag(P, k) { (P.v2.af = P.v2.af || {})[k] = P.year; }
 
 // ---------- 한 해: 올해 올 서브 스토리를 고른다 ----------
 const CAP = 2; // 한 해에 많아야 둘
+// 이 장면이 놓일 달: 정해 둔 달, 아니면 올해 일어난 '뒤' 사건의 다음 달, 아니면 5월
+// 같은 해에 일어난 '뒤' 사건의 다음 달보다 앞서지 않는다
+function afterFloor(P, X, a) {
+  const fy = a.after ? Math.max(...[].concat(a.after).map(id => { const f = X.fired.find(x => x.id === id); return f && f.y === P.year ? f.s || 0 : -1; })) : -1;
+  return fy >= 0 ? Math.min(12, [3, 6, 9, 11][fy] + 1) : 1;
+}
+function planMo(P, X, a) {
+  const floor = afterFloor(P, X, a);
+  return Math.max(a.mo || (floor > 1 ? floor : 5), floor);
+}
 V2.arcYear = function (P, X) {
   if (!P.alive) return;
   const due = [];
@@ -131,10 +142,9 @@ V2.arcYear = function (P, X) {
   for (const a of due) {
     if ((a.rank || 0) < 5 && (a.camp ? nc >= CAP : n >= CAP)) continue;
     P.v2.arc[a.id] = -1; // 올해 잡혔다(아직 고르지 않음)
-    const fy = a.after ? Math.max(...[].concat(a.after).map(id => { const f = X.fired.find(x => x.id === id); return f && f.y === P.year ? f.s || 0 : -1; })) : -1;
     // 같은 해에 일어난 큰 사건보다 앞서지 않는다(2026-12-13 시뮬: 9월 단천협 뒤의 술자리가 2월에 나왔다). 한 달에 장면 하나라 이미 잡힌 달은 비켜 간다
-    const floor = fy >= 0 ? Math.min(12, [3, 6, 9, 11][fy] + 1) : 1;
-    let mo = Math.max(a.mo || (fy >= 0 ? floor : 5), floor);
+    const floor = afterFloor(P, X, a);
+    let mo = planMo(P, X, a);
     const taken = new Set(P.v2.queue.filter(q => q.y === P.year).map(q => q.mo));
     for (let d = 0; d < 12 && taken.has(mo); d++) { const up = mo + 1, dn = mo - 1; mo = up <= 12 && !taken.has(up) ? up : dn >= floor && !taken.has(dn) ? dn : Math.min(12, up); }
     P.v2.queue.push({ k: 'arc', id: a.id, y: P.year, mo });

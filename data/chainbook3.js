@@ -5,7 +5,8 @@
 // 무리 싸움은 engine/scene.js의 난전 장면으로 이어진다.
 (function (G) {
 const CH = G.CHAINS = G.CHAINS || {};
-const BAND = P => [Math.max(1, P.realm - 1), Math.max(1, P.realm)];
+// 직책 없는 젊은 제자(junior)는 단의 뒷줄에 서서 저쪽의 졸개를 맞는다(2026-12-13 사용자: 이대제자도 바로 전선에 서지만 덜 위험하게)
+const BAND = (P, S) => S && S.v && S.v.junior ? [Math.max(1, P.realm - 2), Math.max(1, P.realm - 1)] : [Math.max(1, P.realm - 1), Math.max(1, P.realm)];
 const pick = (P, l) => l[Math.floor(P.R() * l.length)];
 const now = P => P.year * 12 + (P.month || 1);
 // 본산을 꺾은 결과를 세계에 남긴다. 뿌리 깊은 곳(무림맹·마교·명문)은 봉문, 그 밖은 멸문
@@ -58,6 +59,8 @@ function next(P, S) {
   if (!S.v.parleyDone && el >= 5) pool.push(['parley', 1]);
   if (!S.v.cmdrDone && el >= 4) pool.push(['cmdr', 1.5]);
   if (S.v.tier >= 2 && el >= 2) pool.push(['vanguard', 2]);
+  // 직책 없는 젊은 제자는 적장과 마주 서지 않는다. 진 앞의 도전도 드물게 닿고, 보급과 소강이 잦다
+  if (S.v.junior) { for (let k = pool.length - 1; k >= 0; k--) { const id = pool[k][0]; if (id === 'cmdr' || id === 'vanguard') pool.splice(k, 1); else if (id === 'challenge') pool[k] = ['challenge', 0.5]; else if (id === 'supply' || id === 'lull') pool[k] = [id, pool[k][1] + 1.5]; } }
   if (G.LIFE && G.LIFE.WAR && G.LIFE.WAR.L) G.LIFE.WAR.L.chainPool(P, S, pool, el); // 상부의 지시·나를 노리는 칼·진중의 일(engine/warlife.js)
   // 휴전 이야기가 오가는 동안에는 저쪽도 우리도 큰 공세를 걸지 않는다(2026-12-09 QA: 12월에 사절이 왔는데 이듬해 공세가 이어졌다)
   const opts = pool.filter(p => p[0] !== S.v.last && !(S.v.parley && ['assault', 'nightraid', 'challenge', 'cmdr', 'vanguard'].includes(p[0])));
@@ -162,6 +165,9 @@ CH.war = {
   status: (P, S) => G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainStatus(S) : '',
   mul: (P, S) => G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainMul(S) : 1,
   onEnd: (P, S) => { if (G.LIFE && G.LIFE.WAR) G.LIFE.WAR.chainEnd(P, S); },
+  worldOver: (P, S) => !!S.v.wEnd && P.year * 12 + (P.month || 1) > S.v.wEnd + 2,
+  worldOverT: '몸을 추스르고 나니 전쟁은 이미 끝나 있었다. {front}의 진도 흩어진 뒤였다.',
+  worldOverHurtT: '후방 막사에 누워 있는 사이 휴전 소식이 왔다. {front}의 진은 흩어졌고, 나는 들것에 실려 돌아왔다.',
   lateJoin: {
     t: '{txt} 소집령이 왔지만 아직 자리에서 일어날 수 없는 몸이다. 상처가 아무는 대로 {front:로} 가기로 했다.',
     back: '상처가 아물었다. 짐을 꾸려 {front:로} 향했다.',
@@ -204,6 +210,9 @@ CH.war = {
     // 우리 쪽 진을 누가 맡는가(2026-12-09 사용자: 양쪽 누가 이끄는지가 보이지 않는다). 수장이면 내가 맡는다
     if (i.isHead(P) || S.v.tier >= 3) { S.v.lead = P.name; S.v.leadT = ''; } else { const ld = i.makeNpc(P, `${S.v.hq} 장로`, [1, 2], { band: [Math.max(3, P.realm), Math.min(7, P.realm + 2)] }); if (f && f.lad === 'sect' && ['불', '도'].includes(f.rel) && G.LIFE.religiousName) ld.name = G.LIFE.religiousName(P, f, true, 1); S.v.lead = ld.name; S.v.leadT = side === '마' && !mem ? '호법' : '장로'; }
     S.v.ally = i.makeNpc(P, '옆 단 단주', [-1, 0]).name;
+    // ver 2: 사람을 거느리는 자리(조장·대주·단주·장로)가 없는 젊은 제자는 단을 이끌지 않고 사형이 이끄는 단의 뒷줄에 선다
+    S.v.junior = P.v2 && S.v.sworn && S.v.tier === 0 && !hasPost(P, i) && (mem.rank || 0) < 4 ? 1 : 0;
+    if (S.v.junior) { const sect = f && f.lad === 'sect'; S.v.capt = i.makeNpc(P, sect ? `${S.v.hq} 일대제자` : `${S.v.hq} 단주`, [1, 2]).name; S.v.captT = sect ? '사형' : '단주'; }
     S.v.where = S.v.front;
   },
   steps: {
@@ -213,7 +222,9 @@ CH.war = {
     turn: { gen: (P, S, i, mo) => G.LIFE.WAR.L.turn(P, S, mo), go: next },
     order: {
       title: '소집',
-      s: (P, S) => S.v.sworn
+      s: (P, S) => S.v.junior
+        ? pick(P, ['{hq}의 전령이 말을 달려왔다. {txt} {front}에 전선이 섰다. 나는 {captT} {capt:이} 이끄는 {unit}명의 단에 들어 {front:로} 간다. 앞줄은 윗배분이 서고, 나 같은 젊은 제자는 뒷줄을 맡는다.', '{hq}의 명이 내려왔다. {txt} 젊은 제자들도 모두 나간다. 나는 {captT} {capt}의 단에 들었다. {unit}명이 {front:로} 간다.']) + (S.v.leadT ? ' 그곳 우리 진은 {hq}의 {leadT} {lead:이} 맡는다.' : '')
+        : S.v.sworn
         ? pick(P, ['{hq}의 전령이 말을 달려왔다. {txt} {front}에 전선이 섰다. {rankTxt} 나에게 {unit}명을 이끌고 {front:로} 가라는 지령이다.', '밤중에 문을 두드리는 소리가 났다. {hq}의 전령이다. {txt} {unit}명을 데리고 {front:로} 가서 길목을 막으라 한다.']) + (S.v.leadT ? ' 그곳 우리 진은 {hq}의 {leadT} {lead:이} 맡는다.' : ' 그곳 우리 진은 내가 맡는다.')
         : '{txt} 고을 관아 앞에 {hq}의 방이 붙었다. 뜻있는 무인은 {front:로} 모이라 한다. 무공이 있는 자에게는 사람을 맡긴다고 적혀 있다.' + (S.v.leadT ? ' 진을 맡은 이는 {hq}의 {leadT} {lead:이다}.' : ''),
       read: [
@@ -238,10 +249,10 @@ CH.war = {
         S.v.unaware = sense >= 90 && P.R() < 0.4 + sense / 600 ? 1 : 0;
         S.v.foeRealm = i.REALMS[Math.max(0, P.realm - 2)];
       },
-      s: [
+      s: (P, S) => S.v.junior ? pick(P, ['{captT} {capt}의 뒤를 따라 {front:로} 향했다. 닷새째, 앞서 보낸 척후가 숨을 헐떡이며 돌아왔다. 앞 골짜기에 {foe}의 무리가 있다.', '{front}까지 열흘 길. 사흘째 저녁, 맨 앞의 {captT} {capt:이} 손을 들어 단을 멈췄다. 골짜기 어귀에 말 발자국이 어지럽다. {foe}의 무리가 가까이 있다.']) : pick(P, [
         '{unit}명을 이끌고 {front:로} 향했다. 닷새째, 앞서 보낸 척후가 숨을 헐떡이며 돌아왔다. 앞 골짜기에 {foe}의 무리가 있다.',
         '{front}까지 열흘 길. 사흘째 저녁, 골짜기 어귀에서 말 발자국이 어지럽게 찍힌 것을 보았다. {foe}의 무리가 가까이 있다.',
-      ],
+      ]),
       readStat: '수읽기',
       read: [
         '골짜기 쪽 기척이 무겁다. 가볍게 볼 무리가 아니다.',
@@ -336,7 +347,8 @@ CH.war = {
       title: '소강',
       s: vary('lull', ['며칠째 싸움이 없다. 양쪽 다 숨을 고른다. 진중에 빨래가 널렸다.', '비가 열흘째 내린다. 들판이 진창이라 양쪽 다 움직이지 못한다.', '저쪽 진에서도 밥 짓는 연기만 오른다. 싸움이 멎은 지 보름이다.']),
       ch: [
-        { t: '단원들을 조련한다', h: ['단원들 손이 나아질 것 같다', '다음 싸움에서 단원들이 덜 쓰러진다'], ok: { t: OK_DRILL, run(P, S) { S.v.unitAvg += 0.2; }, go: next } },
+        { t: '사형들 틈에서 칼을 맞춰 본다', need: (P, S) => !!S.v.junior, h: ['윗배분의 칼을 곁에서 볼 것 같다', '앞줄 사람들의 손속이 몸에 붙는다'], ok: { t: '새벽마다 앞줄 사형들 틈에 끼어 칼을 맞춰 보았다. 그들이 왜 살아 돌아오는지 조금 알 것 같았다.', fx: ['real+30'], go: next } },
+        { t: '단원들을 조련한다', need: (P, S) => !S.v.junior, h: ['단원들 손이 나아질 것 같다', '다음 싸움에서 단원들이 덜 쓰러진다'], ok: { t: OK_DRILL, run(P, S) { S.v.unitAvg += 0.2; }, go: next } },
         { t: '다친 단원들을 돌본다', h: ['단원들이 나를 다시 볼 것 같다', '나은 이가 돌아오고 단원들이 마음을 준다'], ok: { t: '막사를 돌며 다친 단원들의 상처를 살폈다. 몇은 다시 칼을 잡았다.', fx: ['unit+2', 'align+1'], go: next } },
         { t: '홀로 칼을 다듬는다', h: ['싸우며 본 것이 정리될 것 같다', '전장에서 본 수들이 몸에 붙는다'], ok: { t: vary('okAlone', ['진 뒤 개울가에서 지난 싸움의 수를 하나씩 되짚었다.', '모두 잠든 뒤 막사 밖에서 혼자 칼을 휘둘렀다. 낮에 놓친 수가 손에 잡혔다.', '저쪽 고수가 쓰던 걸음을 땅에 그려 놓고 밤새 들여다보았다.']), fx: ['real+40'], go: next } },
       ],

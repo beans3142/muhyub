@@ -12,9 +12,9 @@ const 정문 = ['huashan', 'shaolin', 'wudang', 'emei', 'kunlun', 'kongtong', 'd
 const 련 = ['sado', 'heishui', 'tiexue', 'v2_xuelang'];
 
 // =====================================================================
-// 1. 새외 정벌(1509~1519): 천마신교가 동쪽으로 오기 전에 가까운 새외부터 친다
+// 1. 새외 정벌(1504~1511): 천마신교가 동쪽으로 오기 전에 가까운 새외부터 친다
 // =====================================================================
-add({ id: 'ma_muster', of: 'yeolsa_war', sub: '소속', rank: 3, title: '원정대 차출', y: [1509, 1509], after: 'yeolsa_war', notAtFront: true, age: [15, 60], who: { fid: ['demon'] }, mo: 6,
+add({ id: 'ma_muster', of: 'yeolsa_war', sub: '소속', rank: 3, title: '원정대 차출', y: [1504, 1504], after: 'yeolsa_war', notAtFront: true, age: [13, 60], who: { fid: ['demon'] }, mo: 6,
   lead: '성화각 앞마당에 교도 마을의 장정들이 줄을 섰다. 대주가 명부를 펼쳤다.',
   text: P => `"대막의 열사궁이 교의 낙타를 묶었다. 교주께서 길을 여신다. 강한 자가 앞에 서고, 약한 자는 뒤에서 그 길을 다진다."\n명부에 내 이름이 있다.`,
   opts: [
@@ -25,7 +25,7 @@ add({ id: 'ma_muster', of: 'yeolsa_war', sub: '소속', rank: 3, title: '원정�
     { t: '늙은 어머니를 핑계로 이름을 빼 달라고 한다', h: '강자존의 교에서 약한 소리다', fx: { merit: -4, flag: 'ma_shirk' },
       out: ['대주가 명부에서 눈을 떼지 않고 말했다.', '"교에서 이름을 빼는 법은 하나다. 죽는 것."', '이름은 빠지지 않았다. 대신 다음 날부터 보급대의 가장 무거운 수레가 내 몫이 되었다.'] },
   ] });
-add({ id: 'ma_oasis', of: 'yeolsa_surrender', sub: '현장', rank: 4, major: true, title: '오아시스의 밤', y: [1511, 1511], after: 'yeolsa_surrender', age: [16, 60], who: { fid: ['demon'] }, p: 0.85,
+add({ id: 'ma_oasis', of: 'yeolsa_surrender', sub: '현장', rank: 4, major: true, title: '오아시스의 밤', y: [1506, 1506], after: 'yeolsa_surrender', age: [16, 60], who: { fid: ['demon'] }, p: 0.85,
   npc: { v2: '사공량', rel: '아는 사람', alt: '혈영대의 조장' },
   lead: '열사궁이 버티던 오아시스 도시의 성문이 열렸다. 혈영대가 먼저 들어갔다.',
   text: (P, c) => `${c.n ? J(c.n.name, '이가') : '혈영대주가'} 우물가에 서서 손을 들었다.\n"이 성은 교에 칼을 들었다. 숨 쉬는 것은 남기지 마라."\n골목 끝 우물 뒤에 아이 셋이 웅크리고 있다. 나만 보았다.`,
@@ -39,7 +39,7 @@ add({ id: 'ma_oasis', of: 'yeolsa_surrender', sub: '현장', rank: 4, major: tru
     { t: '못 본 척 등을 돌린다', h: '', fx: { align: -3, flag: 'oasis_turned' },
       out: ['다른 골목으로 걸어갔다. 등 뒤에서 우물 쪽으로 가는 발소리를 들었다.', '그 뒤로 오래, 물 긷는 소리를 들으면 걸음을 멈췄다.'] },
   ] });
-add({ id: 'ma_sagong', of: 'truce_broken', sub: '여파', rank: 3, title: '혈영대주의 처단', y: [1525, 1526], after: 'truce_broken', gap: [0, 1], age: [15, 70], who: { fid: ['demon'] },
+add({ id: 'ma_sagong', of: 'truce_broken', sub: '여파', rank: 3, title: '혈영대주의 처단', y: [1514, 1515], after: 'truce_broken', gap: [0, 1], age: [15, 70], who: { fid: ['demon'] },
   lead: '낙양에서 돌아온 사절단이 천마봉 아래 광장에 무릎을 꿇었다. 혈영대주 사공량이 맨 앞에 묶여 있었다.',
   text: P => P.v2.af && P.v2.af['oasis_saved']
     ? '교주가 직접 내려와 사공량의 죄를 읽었다. 협상장에서 함부로 칼을 뽑은 죄다. 오아시스의 일은 죄목에 없었다.\n광장 끝에서, 우물가의 그 목소리가 마지막으로 무슨 말을 할지 기다렸다.'
@@ -50,7 +50,7 @@ add({ id: 'ma_sagong', of: 'truce_broken', sub: '여파', rank: 3, title: '혈�
     { t: '자리를 뜬다', h: '', out: ['사람들 틈을 빠져나왔다. 협상이 깨졌으니 다시 동쪽으로 간다는 말이 벌써 돌았다.'] },
   ] });
 
-add({ id: 'gansu_rider', of: 'yeolsa_surrender', sub: '행로', title: '모래 속 기병', y: [1511, 1514], after: 'yeolsa_surrender', age: [14, 70], who: { at: ['감숙', '서역', '청해', '섬서'] }, p: 0.6, ok: P => !(P.member && P.member.fid === 'demon'),
+add({ id: 'gansu_rider', of: 'yeolsa_surrender', sub: '행로', title: '모래 속 기병', y: [1506, 1509], after: 'yeolsa_surrender', age: [14, 70], who: { at: ['감숙', '서역', '청해', '섬서'] }, p: 0.6, ok: P => !(P.member && P.member.fid === 'demon'),
   npc: { role: '열사궁의 패잔 기병', d: [0, 1], sex: 'm' },
   lead: '서쪽 길가 버려진 봉수대에 말 한 마리가 묶여 있었다.',
   text: (P, c) => `안에 사람이 있었다. 열사궁의 무늬가 든 갑옷, 옆구리에 굳은 피. ${J(c.n.name, '이가')} 칼자루를 쥔 채 나를 보았다.\n"교의 순찰이 사흘째 나를 쫓는다. 물 한 모금이면 된다."`,
@@ -61,14 +61,14 @@ add({ id: 'gansu_rider', of: 'yeolsa_surrender', sub: '행로', title: '모래 �
       out: ['관아 문지기는 귀찮다는 얼굴로 받아 적었다. 이튿날 봉수대에 가 보니 말도 사람도 없었다. 모래 위에 교의 순찰이 남긴 말발굽만 어지러웠다.'] },
     { t: '못 본 척 지나간다', h: '', out: ['봉수대를 지나쳤다. 해 질 녘 뒤쪽 언덕에서 말 울음이 한 번 들리고 끊겼다.'] },
   ] });
-add({ id: 'gansu_rider_back', of: 'saeoe_leave', sub: '인연', title: '서쪽에서 온 손님', y: [1531, 1534], after: 'saeoe_leave', need: ['gansu_rider_saved'], age: [20, 80],
+add({ id: 'gansu_rider_back', of: 'saeoe_leave', sub: '인연', title: '서쪽에서 온 손님', y: [1517, 1520], after: 'saeoe_leave', need: ['gansu_rider_saved'], age: [20, 80],
   text: '낯선 사람이 말 두 필을 끌고 찾아왔다. 열사궁의 무늬가 든 안장이었다.\n"천산이 무너졌다. 열사궁은 다시 홀로 섰다. 그때 물 한 모금의 값을 치르러 왔다."',
   opts: [
     { t: '말을 받는다', h: '', fx: { gold: 400, fame: 30, flag: 'yeolsa_friend' }, out: ['좋은 말이었다. 그는 국경 장터에서 열사궁의 이름을 대면 길이 열린다고 했다. 그리고 다시 서쪽으로 갔다.'] },
     { t: '말은 돌려보내고 차 한 잔만 나눈다', h: '', fx: { align: 4, flag: 'yeolsa_friend' }, out: ['그는 웃었다. "모래 땅 사람은 빚을 남기면 잠을 못 잔다." 결국 말 한 필은 마구간에 남았다.'] },
   ] });
 
-add({ id: 'tang_herbs', of: 'potala_war', sub: '여파', rank: 2, title: '끊긴 약재 길', y: [1512, 1514], after: 'potala_war', age: [15, 70], who: { start: ['tang'], fid: ['tang'] },
+add({ id: 'tang_herbs', of: 'potala_war', sub: '여파', rank: 2, title: '끊긴 약재 길', y: [1507, 1509], after: 'potala_war', age: [15, 70], who: { start: ['tang'], fid: ['tang'] },
   lead: '성도 약재 시장에서 서장 약재값이 한 달 새 다섯 배로 뛰었다. 포달랍궁에서 내려오던 길이 끊겼다.',
   text: '당가 약방의 어른이 나를 불렀다. 해독약 재료 가운데 셋이 서장에서만 난다. 비축은 반년 치다.\n"교가 고원을 쥐었다. 누가 길을 뚫든지, 다른 길을 찾든지 해야 한다."',
   opts: [
@@ -82,7 +82,7 @@ add({ id: 'tang_herbs', of: 'potala_war', sub: '여파', rank: 2, title: '끊긴
   ] });
 // 위 장면의 첫 길은 상대가 필요하다
 A[A.length - 1].npc = { role: '천마신교 순찰대원', d: [0, 1] };
-add({ id: 'tang_lama', of: 'potala_fall', sub: '세작', title: '성도에 숨어든 라마승', y: [1514, 1516], after: 'potala_fall', age: [14, 70], who: { at: ['사천'] }, p: 0.7,
+add({ id: 'tang_lama', of: 'potala_fall', sub: '세작', title: '성도에 숨어든 라마승', y: [1509, 1511], after: 'potala_fall', age: [14, 70], who: { at: ['사천'] }, p: 0.7,
   npc: { role: '포달랍궁의 젊은 라마승', d: [-1, 0], sex: 'm' },
   lead: '성도 남문 밖 객잔 마구간에 붉은 가사를 입은 승려가 숨어 있었다.',
   text: (P, c) => `${J(c.n.name, '은는')} 교가 세운 새 활불에게 절하지 않고 도망쳤다고 했다. 객잔 앞에는 서장 말씨를 쓰는 사내 둘이 사흘째 앉아 있다.\n"나를 넘기면 그들이 은자를 줄 것이오. 그래도 나는 원망하지 않겠소."`,
@@ -95,7 +95,7 @@ add({ id: 'tang_lama', of: 'potala_fall', sub: '세작', title: '성도에 숨�
     { t: '관여하지 않는다', h: '', out: ['이튿날 마구간은 비어 있었다. 어디로 갔는지, 누가 데려갔는지 아무도 말하지 않았다.'] },
   ] });
 
-add({ id: 'caravan_kin', of: 'caravan_massacre', sub: '여파', rank: 3, title: '돌아오지 않은 상단', y: [1514, 1515], after: 'caravan_massacre', gap: [0, 1], age: [12, 80], who: { start: ['il', 'il_s'], fid: ['merchants', 'escortunion'] },
+add({ id: 'caravan_kin', of: 'caravan_massacre', sub: '여파', rank: 3, title: '돌아오지 않은 상단', y: [1509, 1510], after: 'caravan_massacre', gap: [0, 1], age: [12, 80], who: { start: ['il', 'il_s'], fid: ['merchants', 'escortunion'] },
   text: P => `${P.v2.start === 'il_s' ? '비단 거리 행수 노씨' : '장터 건너편 포목점 주인 왕씨'}가 그 상단에 있었다. 하서회랑에서 통행세를 내지 않겠다던 사십여 명 가운데 하나다.\n그 집 앞에 흰 천이 걸렸다. 맹의 장로원은 작은 보복대만 보냈다고 했다.`,
   opts: [
     { t: '장례 일을 거든다', h: '', fx: { align: 4, grow: { 풍모: 0.02 } },
@@ -113,7 +113,7 @@ add({ id: 'bingung_kid', of: 'bingung_succession', sub: '전조', rank: 2, title
     { t: '무슨 뜻이냐고 묻는다', h: '', fx: { flag: 'saw_seol' }, out: ['사내는 대답 대신 썰매 채찍을 들었다. 개들이 서쪽 초원으로 달려 나갔다. 어른들은 그 이름을 다시 꺼내지 말라고 했다.'] },
     { t: '어머니 뒤로 숨는다', h: '', fx: { flag: 'saw_seol' }, out: ['어머니가 내 머리를 눌러 숙이게 했다. 썰매가 멀어진 뒤에야 어머니가 숨을 내쉬었다.'] },
   ] });
-add({ id: 'bingung_scout', of: 'bingung_war', sub: '전조', rank: 2, title: '초원의 말발굽', y: [1516, 1518], before: 'bingung_war', age: [15, 70], who: { start: ['bingung'], fid: ['bingung'] }, p: 0.6,
+add({ id: 'bingung_scout', of: 'bingung_war', sub: '전조', rank: 2, title: '초원의 말발굽', y: [1508, 1510], before: 'bingung_war', age: [15, 70], who: { start: ['bingung'], fid: ['bingung'] }, p: 0.6,
   npc: { role: '천마신교 척후', d: [0, 1], sex: 'm' },
   lead: '빙원 남쪽 끝 눈밭에 말발굽 자국이 줄지어 있었다. 이 땅 사람은 겨울에 말을 타지 않는다.',
   text: '자국을 따라가니 낯선 사내가 언덕 위에서 빙궁 쪽을 그리고 있었다. 화판에 성벽과 물길이 그려져 있다.',
@@ -124,7 +124,7 @@ add({ id: 'bingung_scout', of: 'bingung_war', sub: '전조', rank: 2, title: '�
     { t: '조용히 물러나 궁에 알린다', h: '', fx: { merit: 4, flag: 'scout_warned' }, out: ['궁의 호법 냉월이 내 말을 끝까지 들었다. 그날부터 성벽 위 횃불이 두 배가 되었다.'] },
     { t: '마을 사람들에게 먼저 알린다', h: '', fx: { align: 4, flag: 'scout_village' }, out: ['마을 어른들이 겨울 양식을 얼음 동굴로 옮기기 시작했다. 다들 무엇이 오는지는 말하지 않았다.'] },
   ] });
-add({ id: 'bingung_siege', of: 'bingung_war', sub: '현장', rank: 4, major: true, title: '빙궁 아래 마을', y: [1518, 1519], after: 'bingung_war', gap: [0, 1], age: [8, 80], who: { start: ['bingung'], fid: ['bingung'] },
+add({ id: 'bingung_siege', of: 'bingung_war', sub: '현장', rank: 4, major: true, title: '빙궁 아래 마을', y: [1510, 1511], after: 'bingung_war', gap: [0, 1], age: [8, 80], who: { start: ['bingung'], fid: ['bingung'] },
   npc: { v2: '설무광', rel: '원수', alt: '교의 길잡이' },
   lead: '교의 깃발이 초원을 건너 얼음 마을로 들어왔다. 맨 앞에서 길을 잡는 사내가 있었다.',
   text: (P, c) => (P.v2.af && P.v2.af.saw_seol ? '눈썹에 서리가 앉은 얼굴. 어릴 적 썰매 위에서 나를 내려다보던 그 사내였다.\n' : '빙궁 사람만 아는 물길을 따라 교의 무리가 들어왔다. 길잡이는 이 땅 말씨를 썼다.\n') + '마을 뒤 얼음 굴에 아이들과 노인들이 있다. 성벽 위에서는 빙궁 무사들이 사람을 부른다.',
@@ -136,14 +136,14 @@ add({ id: 'bingung_siege', of: 'bingung_war', sub: '현장', rank: 4, major: tru
     { t: '길잡이 앞에 나서 따진다', h: '그는 화경의 고수다', if: (P, c) => !!c.n && P.age >= 15, fx: { flag: 'bingung_faced' },
       out: (P, c) => [`${J(c.n.name, '은는')} 칼을 뽑지 않았다.`, P.v2.af && P.v2.af.saw_seol ? '"썰매 옆에 섰던 꼬마로구나. 내가 말했지. 얼음은 기억하지 않는다고."' : '"이 궁은 나를 쫓아냈다. 나는 내 몫을 받으러 왔을 뿐이다."', '그는 내 어깨를 밀치고 지나갔다. 손끝 하나에 몸이 반 바퀴 돌았다. 그때 알았다. 저 사람은 나를 벨 생각조차 하지 않는다.'] },
   ] });
-add({ id: 'bingung_winter', of: 'bingung_war', sub: '여파', title: '포위된 겨울', y: [1520, 1530], after: 'bingung_war', before: 'saeoe_leave', age: [8, 80], who: { start: ['bingung'], fid: ['bingung'], home: true }, p: 0.25,
+add({ id: 'bingung_winter', of: 'bingung_war', sub: '여파', title: '포위된 겨울', y: [1511, 1516], after: 'bingung_war', before: 'saeoe_leave', age: [8, 80], who: { start: ['bingung'], fid: ['bingung'], home: true }, p: 0.25,
   text: '포위가 몇 해째 이어졌다. 교의 주력은 동쪽으로 갔지만 남은 병력이 초원 길을 막았다. 남쪽 장사꾼이 끊기자 소금이 금값이 되었다.\n빙궁이 곳간을 연다는 말이 돌았다.',
   opts: [
     { t: '줄을 서서 배급을 받는다', h: '', fx: { grow: { 지속: 0.02 } }, out: ['언 생선 두 마리와 소금 한 줌을 받았다. 앞사람은 아이 몫까지 받으려다 쫓겨났다. 뒤에서 아무도 웃지 않았다.'] },
     { t: '내 몫을 이웃 아이에게 넘긴다', h: '배를 곯는다', fx: { align: 4, hurt: [1, '병', '포위된 겨울의 굶주림'] }, out: ['겨울 한 철을 죽으로 났다. 봄에 그 아이가 언 강에서 잡은 물고기를 들고 왔다.'] },
     { t: '얼음 바다로 나가 고기를 잡는다', h: '위험하지만 몫을 늘린다', fx: { grow: { 체력: 0.02, 근력: 0.02 }, gold: 60 }, out: ['얼음에 구멍을 뚫고 하루를 기다렸다. 큰 놈이 걸렸다. 반은 팔고 반은 마을에 돌렸다.'] },
   ] });
-add({ id: 'bingung_free', of: 'saeoe_leave', sub: '여파', rank: 3, title: '길잡이의 끝', y: [1531, 1532], after: 'saeoe_leave', age: [10, 90], who: { start: ['bingung'], fid: ['bingung'] },
+add({ id: 'bingung_free', of: 'saeoe_leave', sub: '여파', rank: 3, title: '길잡이의 끝', y: [1517, 1518], after: 'saeoe_leave', age: [10, 90], who: { start: ['bingung'], fid: ['bingung'] },
   lead: '천산이 무너졌다는 소식이 닿자 초원의 교 병력이 하룻밤 새 물러났다. 남은 것은 길잡이 하나였다.',
   text: '빙궁 앞마당에 설무광이 무릎 꿇려 있었다. 궁주 설빙화가 처단을 명했다. 마을 사람들이 모였다.',
   opts: [
@@ -153,7 +153,7 @@ add({ id: 'bingung_free', of: 'saeoe_leave', sub: '여파', rank: 3, title: '길
   ] });
 
 // =====================================================================
-// 2. 전조(1500~1519): 정파 안의 다툼과 사도련의 물밑
+// 2. 전조(1500~1511): 정파 안의 다툼과 사도련의 물밑
 // =====================================================================
 add({ id: 'namgung_coup_kid', of: 'namgung_coup', sub: '소속', title: '본가 연무장', y: [1502, 1503], after: 'namgung_coup', age: [8, 16], who: { start: ['namgung'] },
   npc: { v2: '남궁현', rel: '아는 사람', alt: '본가의 도련님' },
@@ -172,7 +172,7 @@ add({ id: 'il_coup', of: 'namgung_coup', sub: '현장', title: '맹 본전 앞 �
     { t: '가게로 돌아가 문을 지킨다', h: '', out: ['아버지가 문빗장을 걸며 말했다. "높은 분들 싸움에 장사꾼은 문만 닫으면 된다." 그날 해 질 녘에 맹주가 그대로 앉는다는 방이 붙었다.'] },
   ] });
 
-add({ id: 'sa_dock_clash', of: 'wuchang_clash', sub: '현장', rank: 4, major: true, title: '부두의 칼부림', y: [1505, 1505], after: 'wuchang_clash', age: [12, 70], who: { start: ['sa'], fid: ['heishui'] },
+add({ id: 'sa_dock_clash', of: 'wuchang_clash', sub: '현장', rank: 4, major: true, title: '부두의 칼부림', y: [1503, 1503], after: 'wuchang_clash', age: [12, 70], who: { start: ['sa'], fid: ['heishui'] },
   npc: { role: '남궁 상단의 호위 무사', d: [0, 1] },
   lead: '남궁 상단의 배가 흑수방의 짐삯을 내지 않고 짐을 부렸다. 형님들이 몰려갔다. 누가 먼저 칼을 뽑았는지는 아무도 모른다.',
   text: (P, c) => `나를 업어 키우다시피 한 짐꾼 왕 형님이 갑판 위에서 쓰러졌다. 그를 벤 ${J(c.n.name, '이가')} 배로 물러난다.`,
@@ -184,14 +184,14 @@ add({ id: 'sa_dock_clash', of: 'wuchang_clash', sub: '현장', rank: 4, major: t
     { t: '창고 뒤에 숨는다', h: '', fx: { align: -2 }, out: ['칼 소리가 그칠 때까지 숨을 참았다. 나와 보니 부두 바닥에 피가 고여 있었고, 왕 형님은 거적에 덮여 있었다.'] },
   ],
   autoPick: P => P.age >= 18 && P.R() < 0.5 ? 0 : 1 });
-add({ id: 'sa_dock_after', of: 'wuchang_clash', sub: '여파', title: '선을 긋다', y: [1505, 1506], after: 'wuchang_clash', need: ['sa_dock_clash:0'], age: [12, 70], who: { start: ['sa'], fid: ['heishui'] }, mo: 12,
+add({ id: 'sa_dock_after', of: 'wuchang_clash', sub: '여파', title: '선을 긋다', y: [1503, 1504], after: 'wuchang_clash', need: ['sa_dock_clash:0'], age: [12, 70], who: { start: ['sa'], fid: ['heishui'] }, mo: 12,
   npc: { v2: '풍패', rel: '아는 사람', alt: '흑수방 방주' },
   text: (P, c) => `낙양에서 맹주와 련주가 만나 물길의 선을 다시 그었다는 말이 내려왔다. 방주 ${c.n ? J(c.n.name, '이가') : ''} 나를 불렀다.\n"남궁 쪽에서 사람 하나를 내놓으라고 한다. 네 이름이다."`,
   opts: [
     { t: '방의 뜻에 따르겠다고 한다', h: '', fx: { merit: 6, bond: 10 }, out: ['방주가 술잔을 내밀었다.', '"내놓지 않는다. 대신 너는 삼 년 동안 무창을 떠나 상류 일을 봐라. 얼굴이 잊힐 때까지."'] },
     { t: '내 발로 남궁에 가겠다고 한다', h: '목숨을 건다', fx: { fame: 80, bond: 20, grow: { 담력: 0.03 } }, out: ['방주가 오래 웃었다.', '"미친놈. 그래서 내 방에 두는 거다. 가지 마라. 그 말이면 됐다."'] },
   ] });
-add({ id: 'namgung_clash_side', of: 'wuchang_clash', sub: '소속', title: '무창에서 온 관', y: [1505, 1506], after: 'wuchang_clash', age: [14, 70], who: { start: ['namgung'], fid: ['namgung'] }, p: 0.8,
+add({ id: 'namgung_clash_side', of: 'wuchang_clash', sub: '소속', title: '무창에서 온 관', y: [1503, 1504], after: 'wuchang_clash', age: [12, 70], who: { start: ['namgung'], fid: ['namgung'] }, p: 0.8,
   lead: '무창에서 남궁 상단 호위의 관이 돌아왔다. 본가는 조문만 하고 문을 닫았다.',
   text: '방계 어른이 나를 불렀다. 무창에 가서 흑수방과 배상을 셈하고 오라고 한다. 본가 사람은 가지 않는다.\n"흑도와 마주 앉는 일은 방계가 한다. 늘 그랬다."',
   opts: [
@@ -199,7 +199,7 @@ add({ id: 'namgung_clash_side', of: 'wuchang_clash', sub: '소속', title: '무�
     { t: '본가가 직접 가야 한다고 버틴다', h: '방계의 자리가 흔들린다', fx: { merit: -3, align: 2 }, out: ['어른이 한숨을 쉬었다. 결국 다른 방계 아이가 갔다. 그해 설에 본가 제사상 내 자리가 한 칸 뒤로 밀렸다.'] },
   ] });
 
-add({ id: 'sa_pact', of: 'wuchang_pact', sub: '세작', rank: 3, title: '창고 삼호', y: [1518, 1518], after: 'wuchang_pact', age: [15, 70], who: { start: ['sa'], fid: 련 },
+add({ id: 'sa_pact', of: 'wuchang_pact', sub: '세작', rank: 3, title: '창고 삼호', y: [1510, 1510], after: 'wuchang_pact', age: [15, 70], who: { start: ['sa'], fid: 련 },
   lead: '무창 부두에 서역 차림의 사람들이 내렸다. 그날 저녁 방에서 말이 내려왔다. 오늘 밤 창고 삼호 근처에는 아무도 가지 않는다.',
   text: '창고 삼호의 문틈으로 불빛이 샌다. 안에서 련의 높은 사람과 낯선 말씨가 섞여 들린다.',
   opts: [
@@ -208,14 +208,14 @@ add({ id: 'sa_pact', of: 'wuchang_pact', sub: '세작', rank: 3, title: '창고 
       out: P => P.R() < 0.6 ? ['기왓장 사이로 말이 들렸다.', '"교는 장강을 치지 않는다. 련은 교가 동관을 칠 때 움직이지 않는다."', '그 말이 무슨 뜻인지 그때는 다 알지 못했다. 몇 해 뒤에 알았다.'] : ['기왓장이 미끄러졌다. 아래에서 누가 올려다보았다. 이튿날 형님들이 나를 강가로 끌고 가 반쯤 물에 담갔다 꺼냈다. 무엇을 들었는지 아무도 묻지 않았다. 듣지 못했다고 믿게 할 때까지 담갔다.'] },
     { t: '개방 거지에게 서역 사람들 이야기를 판다', h: '돈이 되지만 련을 파는 일이다', fx: { gold: 120, align: -2, flag: 'pact_sold' }, out: ['거지는 은자 두 냥을 주고 사라졌다. 그 말이 어디까지 갔는지는 몰랐다. 낙양의 장로원은 그해에도 아무것도 하지 않았다.'] },
   ] });
-add({ id: 'river_silk', of: 'wuchang_pact', sub: '여파', title: '서역 비단 배', y: [1518, 1520], after: 'wuchang_pact', age: [15, 70], who: { start: ['river'], fid: ['river'] }, p: 0.8,
+add({ id: 'river_silk', of: 'wuchang_pact', sub: '여파', title: '서역 비단 배', y: [1510, 1512], after: 'wuchang_pact', age: [15, 70], who: { start: ['river'], fid: ['river'] }, p: 0.8,
   text: '련에서 수로채에 일감이 내려왔다. 서역 비단을 실은 배가 파양호를 지나간다. 털지 말고 지켜서 보내라는 것이다.\n물 위에서 남의 짐을 지켜 주기는 처음이다.',
   opts: [
     { t: '시킨 대로 호위한다', h: '', fx: { merit: 4, gold: 80 }, out: ['배는 무사히 호수를 지나갔다. 사공들이 서역 말로 노래를 불렀다. 채주는 그날 처음으로 련의 은자를 받았다.'] },
     { t: '짐 한 상자를 몰래 뜯어 본다', h: '', fx: { flag: 'river_silk_peek' }, out: ['비단 밑에 쇳덩이가 깔려 있었다. 화살촉이었다. 서역에서 오는 배가 왜 화살촉을 싣고 동쪽으로 가는지 그때는 몰랐다.'] },
   ] });
 
-add({ id: 'jeong_kongtong', of: 'turn_east', sub: '전조', rank: 3, title: '산문 앞의 공동파', y: [1519, 1520], after: 'turn_east', age: [10, 80], who: { start: ['jeong'], fid: ['huashan', 'zhongnan'] },
+add({ id: 'jeong_kongtong', of: 'turn_east', sub: '전조', rank: 3, title: '산문 앞의 공동파', y: [1511, 1512], after: 'turn_east', age: [10, 80], who: { start: ['jeong'], fid: ['huashan', 'zhongnan'] },
   npc: { role: '공동파의 젊은 제자', d: [-1, 0], sex: 'm' },
   lead: '감숙 경계 문파들이 잇따라 무너진다는 소식과 함께, 피투성이 도복을 입은 사람이 화산 산문 앞에 무릎을 꿇었다.',
   text: (P, c) => `${J(c.n.name, '은는')} 공동파의 제자라고 했다. 사흘 밤을 쉬지 않고 달려왔다.\n"교가 동쪽으로 돌았습니다. 장문인께서 화산에 도움을 청하라 하셨습니다."\n문지기 사형은 장로원의 허락 없이 들일 수 없다고 한다.`,
@@ -227,9 +227,9 @@ add({ id: 'jeong_kongtong', of: 'turn_east', sub: '전조', rank: 3, title: '산
   ] });
 
 // =====================================================================
-// 3. 정마대전(1520~1529)
+// 3. 정마대전(1512~1516)
 // =====================================================================
-add({ id: 'west_refugee_spy', of: 'war1', sub: '세작', rank: 3, title: '피난민 틈의 낯선 손', y: [1520, 1522], after: 'war1', age: [14, 80], who: { at: ['섬서', '감숙'], side: ['정', null, '관'], all: true }, p: 0.7,
+add({ id: 'west_refugee_spy', of: 'war1', sub: '세작', rank: 3, title: '피난민 틈의 낯선 손', y: [1512, 1514], after: 'war1', age: [14, 80], who: { at: ['섬서', '감숙'], side: ['정', null, '관'], all: true }, p: 0.7,
   npc: { role: '피난민 틈에 섞인 교의 세작', d: [0, 1], sex: 'm' },
   lead: '감숙에서 넘어온 피난민이 길을 메웠다. 사문과 관아가 죽을 쑤어 나눴다.',
   text: (P, c) => `죽을 받는 줄에 손바닥에 굳은살이 칼자루 모양으로 박인 사내가 있다. 농사꾼의 손이 아니다. 그 사내가 밤마다 우물가에서 무언가를 적는 것을 보았다.`,
@@ -241,14 +241,14 @@ add({ id: 'west_refugee_spy', of: 'war1', sub: '세작', rank: 3, title: '피난
       out: P => P.R() < 0.55 ? ['사흘 밤을 밟았다. 사내는 폐사당에서 다른 사내 둘을 만났다. 관아에 알려 셋을 한꺼번에 잡았다. 셋 중 하나는 장터 국밥집 주인이었다.'] : ['나흘째 밤, 사내가 돌아서서 나를 보았다. 그리고 웃었다. 이튿날 그는 피난민 행렬에서 사라졌다. 내가 무엇을 놓쳤는지 오래 생각했다.'] },
     { t: '내 일이 아니다', h: '', out: ['그 사내는 사흘 뒤 행렬과 함께 동쪽으로 갔다. 그가 무엇을 적었는지는 끝내 알 수 없었다.'] },
   ] });
-add({ id: 'jeong_refugees', of: 'war1', sub: '피난', title: '산문 아래 죽솥', y: [1520, 1522], after: 'war1', age: [10, 80], who: { start: ['jeong'], fid: ['huashan'] },
+add({ id: 'jeong_refugees', of: 'war1', sub: '피난', title: '산문 아래 죽솥', y: [1512, 1514], after: 'war1', age: [10, 80], who: { start: ['jeong'], fid: ['huashan'] },
   text: '화산이 산문 아래 마을에 죽솥 열 개를 걸었다. 피난민은 날마다 늘었다. 쌀은 날마다 줄었다.\n장로원이 죽을 반으로 묽게 하라고 했다.',
   opts: [
     { t: '내 몫의 끼니를 죽솥에 보탠다', h: '수련할 몸이 축난다', fx: { align: 5, fame: 20, grow: { 의지: 0.02 } }, out: ['한 달을 한 끼로 버텼다. 죽 줄 끝의 아이 하나가 날마다 내 얼굴을 확인하고 웃었다.'] },
     { t: '산에 올라 짐승을 잡아 보탠다', h: '', fx: { grow: { 체력: 0.02, 반응: 0.02 }, merit: 2 }, out: ['멧돼지 한 마리를 메고 내려왔다. 죽솥 하나가 사흘 동안 고깃국이 되었다.'] },
     { t: '장로원의 뜻대로 죽을 묽힌다', h: '', fx: { merit: 3 }, out: ['묽은 죽 그릇을 받는 사람들은 아무 말도 하지 않았다. 그게 더 견디기 어려웠다.'] },
   ] });
-add({ id: 'jeong_swordgod', of: 'sword_god', sub: '현장', rank: 5, major: true, title: '하산하는 검신', y: [1522, 1523], after: 'tongguan_fall', before: 'counter_1526', alive: ['진무량'], age: [8, 80], who: { start: ['jeong'], fid: ['huashan'] },
+add({ id: 'jeong_swordgod', of: 'sword_god', sub: '현장', rank: 5, major: true, title: '하산하는 검신', y: [1513, 1514], after: 'tongguan_fall', before: 'counter_1526', alive: ['진무량'], age: [8, 80], who: { start: ['jeong'], fid: ['huashan'] },
   npc: { v2: '진무량', rel: '아는 사람' },
   lead: '화산의 태상장로가 산을 내려간다는 말이 돌았다. 그 사람이 검을 들고 산문을 나선 것은 사십 년 만이라고 했다.',
   text: P => `산문 아래 돌계단에서 그 사람과 마주쳤다. 흰 수염, 낡은 도포, 등에 멘 검 한 자루. 비켜서려는데 그가 멈췄다.\n"${P.member && P.member.fid === 'huashan' ? '화산의 아이로구나. 검을 쥐고 무엇을 지키려 하느냐.' : '산 아래 아이로구나. 너는 무엇을 지키며 사느냐.'}"`,
@@ -257,7 +257,7 @@ add({ id: 'jeong_swordgod', of: 'sword_god', sub: '현장', rank: 5, major: true
     { t: '"검의 끝을 보고 싶습니다."', h: '', fx: { grow: { 이해: 0.03 }, flag: 'swordgod_end' }, out: ['그가 처음으로 웃었다. 쓸쓸한 웃음이었다.', '"나도 그랬다. 끝에 가 보니 아무도 없더구나."', '그는 동쪽 길로 내려갔다.'] },
     { t: '대답하지 못하고 머리를 숙인다', h: '', fx: { flag: 'swordgod_silent' }, out: ['그가 내 머리 위에 손을 잠깐 얹었다가 거두었다.', '"모르면 모른다고 해라. 아는 척하는 검이 제일 먼저 부러진다."'] },
   ] });
-add({ id: 'shaolin_monks', of: 'tongguan_fall', sub: '소속', rank: 3, title: '숭산을 내려가는 무승', y: [1522, 1523], after: 'tongguan_fall', age: [10, 80], who: { start: ['shaolin'], fid: ['shaolin'] },
+add({ id: 'shaolin_monks', of: 'tongguan_fall', sub: '소속', rank: 3, title: '숭산을 내려가는 무승', y: [1513, 1514], after: 'tongguan_fall', age: [10, 80], who: { start: ['shaolin'], fid: ['shaolin'] },
   lead: '동관이 떨어졌다. 낙양이 코앞이다. 소림 방장 혜공이 무승들을 이끌고 산을 내려간다는 종이 울렸다.',
   text: P => P.member && P.member.fid === 'shaolin' ? '"불살의 계는 지킨다. 권과 봉으로 막는다." 방장의 말을 들으며 무승들이 봉을 들었다. 나이 어린 제자들은 산에 남아 피난민을 받으라는 명이 내려졌다.' : '숭산 아래 마을 장정들이 무승들의 짐을 지고 따라나섰다. 마을에는 노인과 아이만 남는다.',
   opts: [
@@ -265,7 +265,7 @@ add({ id: 'shaolin_monks', of: 'tongguan_fall', sub: '소속', rank: 3, title: '
     { t: '산에 남아 피난민을 받는다', h: '', fx: { merit: 3, align: 4, grow: { 풍모: 0.02 } }, out: ['소림 아랫마을이 피난민으로 찼다. 밤마다 염불 대신 상처를 씻었다. 낙양에서 온 노파가 내 손을 잡고 아미타불을 불렀다.'] },
     { t: '짐꾼이 되어 무승들의 뒤를 따른다', h: '', if: P => !P.member || P.member.fid !== 'shaolin', fx: { gold: 40, grow: { 체력: 0.03 } }, out: ['무승들은 짐꾼에게도 하루 세 끼를 먹였다. 싸움터에서 돌아오는 길, 짐은 가벼웠고 들것은 무거웠다.'] },
   ] });
-add({ id: 'luoyang_prices', of: 'tongguan_fall', sub: '피난', rank: 2, title: '쌀값', y: [1522, 1524], after: 'tongguan_fall', age: [14, 80], who: { start: ['il'], at: ['하남'], all: true }, ok: P => !P.member || ['merchants', 'gaibang', 'haomun', 'v2_tiejian'].includes(P.member.fid),
+add({ id: 'luoyang_prices', of: 'tongguan_fall', sub: '피난', rank: 2, title: '쌀값', y: [1513, 1515], after: 'tongguan_fall', age: [14, 80], who: { start: ['il'], at: ['하남'], all: true }, ok: P => !P.member || ['merchants', 'gaibang', 'haomun', 'v2_tiejian'].includes(P.member.fid),
   lead: '동관이 떨어지자 낙양 쌀값이 사흘 만에 세 배가 되었다. 성문마다 피난민이 줄을 섰다.',
   text: '집 곳간에 쌀이 서른 섬 있다. 건너편 미곡상은 문을 닫고 값이 더 오르기를 기다린다. 어머니가 나를 보았다.',
   opts: [
@@ -273,7 +273,7 @@ add({ id: 'luoyang_prices', of: 'tongguan_fall', sub: '피난', rank: 2, title: 
     { t: '미곡상처럼 문을 닫고 기다린다', h: '돈은 크게 번다', fx: { wealth: 1.6, infamy: 30, align: -6 }, out: ['한 달 뒤에 다섯 배를 받고 팔았다. 그 겨울 장터 사람들은 우리 가게 앞을 돌아서 다녔다.'] },
     { t: '쌀을 싣고 피난민 천막으로 간다', h: '재산을 잃는다', fx: { wealth: 0.6, fame: 80, align: 10 }, out: ['쌀 서른 섬을 성 밖 천막에 풀었다. 아버지는 사흘 동안 말을 하지 않다가, 나흘째 아침에 쌀가마를 하나 더 지고 따라 나왔다.'] },
   ] });
-add({ id: 'muster_branch', of: 'muster_scandal', sub: '소속', rank: 3, title: '방계의 출병', y: [1523, 1524], after: 'muster_scandal', age: [16, 45], who: { start: ['namgung'], fid: ['namgung'] },
+add({ id: 'muster_branch', of: 'muster_scandal', sub: '소속', rank: 3, title: '방계의 출병', y: [1514, 1515], after: 'muster_scandal', age: [16, 45], who: { start: ['namgung'], fid: ['namgung'] },
   npc: { v2: '남궁현', rel: '아는 사람', alt: '본가의 소가주' },
   lead: '세가들이 출병을 미룬다는 말이 강호에 돌았다. 남궁 본가는 대신 방계에서 사람을 뽑았다.',
   text: (P, c) => `명단에 내 이름이 있었다. 본가 적자들의 이름은 없었다.\n${P.v2.af && P.v2.af.met_hyun_bout ? `연무장에서 목검을 부딪던 ${c.n ? J(c.n.name, '이가') : '그이'} 명단 앞에서 입을 다물고 있었다.` : '본가 사람들은 명단 앞을 지나가며 눈을 돌렸다.'}`,
@@ -283,7 +283,7 @@ add({ id: 'muster_branch', of: 'muster_scandal', sub: '소속', rank: 3, title: 
       out: (P, c) => [`대청에서 가주의 시선을 견뎠다. 그때 ${c.n ? J(c.n.name, '이가') : '본가의 소가주가'} 일어섰다.`, '"제가 가겠습니다. 남궁의 검이 방계 뒤에 숨는다는 말은 듣지 않겠습니다."', '그날 명단에 본가 이름 셋이 더해졌다. 가주는 나를 오래 보았다.'] },
     { t: '병을 핑계로 빠진다', h: '방계에서도 자리를 잃는다', fx: { merit: -6, infamy: 20 }, out: ['다른 방계 아이가 내 자리를 채웠다. 그 아이는 돌아오지 않았다. 그 어머니가 우리 집 앞을 지날 때마다 걸음이 느려졌다.'] },
   ] });
-add({ id: 'il_envoy_boy', of: 'truce_broken', sub: '현장', rank: 3, title: '사절단의 소년', y: [1525, 1525], after: 'truce_broken', age: [14, 80], who: { at: ['하남'] }, p: 0.85,
+add({ id: 'il_envoy_boy', of: 'truce_broken', sub: '현장', rank: 3, title: '사절단의 소년', y: [1514, 1514], after: 'truce_broken', age: [14, 80], who: { at: ['하남'] }, p: 0.85,
   npc: { role: '교 사절단의 시동', d: [-3, -2], sex: 'm' },
   lead: '휴전 협상장에서 교의 사절이 정파 사신을 베었다. 그날 밤 낙양 성문이 닫히고 맹의 순찰이 교 사절단의 잔당을 뒤졌다.',
   text: (P, c) => `헛간 짚더미 속에 열서너 살 된 아이가 떨고 있었다. 서역 옷, 교의 문양이 수놓인 허리띠.\n"나는 차를 따랐을 뿐이에요. 칼을 뽑은 건 대주님이에요."\n골목 끝에서 순찰의 횃불이 다가온다.`,
@@ -295,14 +295,14 @@ add({ id: 'il_envoy_boy', of: 'truce_broken', sub: '현장', rank: 3, title: '�
 add({ id: 'guan_hwangbo', sub: '소속', title: '새 도지휘사', y: [1515, 1517], age: [17, 50], who: { start: ['guan'], fid: ['jinyiwei'] }, ok: P => P.year >= 1515,
   npc: { v2: '황보열', rel: '아는 사람', alt: '새 도지휘사' },
   lead: '도지휘사 정무겸이 물러나고 새 도지휘사가 왔다. 첫날 연무장에 금의위 전원을 세웠다.',
-  text: (P, c) => `${c.n ? J(c.n.name, '이가') : '새 도지휘사가'} 줄 사이를 천천히 걸었다.\n"서쪽에서 교가 새외를 먹고 있다. 관은 강호에 끼지 않는다. 그러니 알기는 남보다 먼저 알아야 한다. 칼 솜씨를 보여 줄 사람은 앞으로."`,
+  text: (P, c) => `${c.n ? J(c.n.name, '이가') : '새 도지휘사가'} 줄 사이를 천천히 걸었다.\n"서쪽에서 교가 중원 문파를 치고 있다. 관은 강호의 싸움에 끼지 않는다. 그러니 알기는 남보다 먼저 알아야 한다. 칼 솜씨를 보여 줄 사람은 앞으로."`,
   opts: [
     { t: '앞으로 나선다', h: '교두와 겨룬다', fight: { lethal: false, foe: '금의위 교두' },
       won: { merit: 8, fame: 40, flag: 'hwangbo_eye' }, wonT: ['교두의 칼을 쳐 냈다. 도지휘사가 내 이름을 물었다. 그것뿐이었다. 석 달 뒤 서북 정탐 명단에 내 이름이 있었다.'],
       lost: { merit: 2 }, lostT: ['교두에게 졌다. 도지휘사가 지나가며 한마디 했다. "지는 법은 아는군. 다음엔 이기는 법을 보여라."'] },
     { t: '줄 뒤에 선다', h: '', out: ['앞에 나선 셋 가운데 둘이 졌다. 이긴 하나는 이듬해 서쪽으로 갔다.'] },
   ] });
-add({ id: 'guan_scout', of: 'counter_1526', sub: '세작', rank: 3, title: '동관의 정탐', y: [1524, 1527], after: 'tongguan_fall', before: 'dancheon', age: [20, 50], who: { start: ['guan'], fid: ['jinyiwei', 'dongchang'] }, p: 0.6,
+add({ id: 'guan_scout', of: 'counter_1526', sub: '세작', rank: 3, title: '동관의 정탐', y: [1513, 1516], after: 'tongguan_fall', before: 'dancheon', age: [20, 50], who: { start: ['guan'], fid: ['jinyiwei', 'dongchang'] }, p: 0.6,
   npc: { role: '천마신교 척후대장', d: [0, 1] },
   lead: '금의위에 밀명이 내려왔다. 관은 이 싸움에 끼지 않는다. 다만 동관에서 누가 이기고 있는지는 조정이 알아야 한다.',
   text: '장사꾼 행색으로 위수 나루에 닿았다. 강 건너 교의 진영이 보인다. 맹의 진영도 보인다. 양쪽 다 관원을 반기지 않는다.',
@@ -313,7 +313,7 @@ add({ id: 'guan_scout', of: 'counter_1526', sub: '세작', rank: 3, title: '동�
     { t: '맹의 진영에 장사꾼으로 드나든다', h: '', fx: { merit: 5, grow: { 지략: 0.03 }, flag: 'guan_league_seen' }, out: ['맹의 군막에서 세가 사람들과 문파 사람들이 따로 밥을 먹는 것을 보았다. 보고서 끝에 한 줄을 적었다.', '"정파는 교보다 서로를 더 경계한다."'] },
   ] });
 
-add({ id: 'tang_xuelang', of: 'sado_war', sub: '소속', rank: 3, title: '장강 상류의 약재선', y: [1527, 1529], after: 'sado_war', age: [16, 70], who: { start: ['tang'], fid: ['tang'] },
+add({ id: 'tang_xuelang', of: 'sado_war', sub: '소속', rank: 3, title: '장강 상류의 약재선', y: [1515, 1516], after: 'sado_war', age: [16, 70], who: { start: ['tang'], fid: ['tang'] },
   npc: { role: '혈랑문 수적 두목', d: [0, 1] },
   lead: '사도련이 칼을 들자 중경의 혈랑문이 장강 상류를 막았다. 당가의 약재선 두 척이 털렸다.',
   text: '당가 어른들이 셋째 약재선을 띄우기로 했다. 배에는 전선으로 갈 해독약이 실린다. 혈랑문은 그 배를 노린다.',
@@ -324,7 +324,7 @@ add({ id: 'tang_xuelang', of: 'sado_war', sub: '소속', rank: 3, title: '장강
     { t: '협곡 물길에 독을 풀어 매복을 쫓는다', h: '당가다운 수지만 강 아래 마을도 그 물을 마신다', fx: { infamy: 40, merit: 4, align: -8, flag: 'tang_river_poison' }, out: ['혈랑문은 그 협곡에 사흘 동안 배를 대지 못했다. 강 아래 어촌에서 물고기가 하얗게 떠올랐다는 말은 나중에 들었다.'] },
     { t: '혈랑문과 뱃길 값을 흥정한다', h: '', fx: { wealth: 0.85, grow: { 지략: 0.02 }, flag: 'tang_paid_xuelang' }, out: ['혈랑문은 약재값의 삼 할을 받고 길을 열었다. 어른들은 혀를 찼지만 해독약은 닿았다.'] },
   ] });
-add({ id: 'sa_neighbors', of: 'sado_war', sub: '소속', rank: 4, major: true, title: '같은 부두를 쓰던 사람들', y: [1527, 1527], after: 'sado_war', age: [16, 70], who: { start: ['sa'], fid: ['heishui'] },
+add({ id: 'sa_neighbors', of: 'sado_war', sub: '소속', rank: 4, major: true, title: '같은 부두를 쓰던 사람들', y: [1515, 1515], after: 'sado_war', age: [16, 70], who: { start: ['sa'], fid: ['heishui'] },
   npc: { role: '쌍룡문의 사형', d: [-1, 0], sex: 'm' },
   lead: '흑수방이 무창 부두의 쌍룡문을 친다. 같은 부두를 나눠 쓰던 정파 문파다. 어릴 적 같은 강에서 헤엄치던 얼굴들이 있다.',
   text: (P, c) => `불붙은 쌍룡문 객청 앞에서 ${J(c.n.name, '과와')} 마주쳤다. 어릴 적 나를 강에서 건져 준 사람이다.\n"너도 왔구나."`,
@@ -335,7 +335,7 @@ add({ id: 'sa_neighbors', of: 'sado_war', sub: '소속', rank: 4, major: true, t
     { t: '뒷문을 열어 그와 식솔을 빼낸다', h: '방을 배신하는 일이다', fx: { align: 10, bond: 30, rel: '은인', flag: 'sa_saved_neighbor' }, out: (P, c) => [`뒷문 밖 나룻배에 ${J(c.n.name, '과와')} 아이 둘을 태웠다. 그는 노를 잡기 전에 내 팔을 한 번 꽉 쥐었다.`, P.R() < 0.4 ? '돌아오는 길에 형님 하나가 나를 보았다. 그는 아무 말 하지 않았다. 그 침묵이 언제 칼이 될지 몰랐다.' : '아무도 보지 못했다. 나만 알았다.'] },
     { t: '다른 쪽 싸움으로 빠진다', h: '', fx: { merit: 3 }, out: ['부두 반대편 창고를 맡았다. 객청 쪽 불길이 밤새 보였다. 이튿날 쌍룡문 사람들의 이름은 부두에서 지워졌다.'] },
   ] });
-add({ id: 'river_grain', of: 'sado_war', sub: '소속', title: '군량선', y: [1527, 1530], after: 'sado_war', before: 'sado_truce', age: [15, 70], who: { start: ['river'], fid: ['river'] }, p: 0.8,
+add({ id: 'river_grain', of: 'sado_war', sub: '소속', title: '군량선', y: [1515, 1516], after: 'sado_war', before: 'sado_truce', age: [15, 70], who: { start: ['river'], fid: ['river'] }, p: 0.8,
   npc: { v2: '용번', rel: '아는 사람', alt: '총채주' },
   lead: '련이 수로채에 장강 하류의 정파 군량선을 막으라고 했다. 총채주가 배를 띄웠다.',
   text: '안개 속에서 군량선 세 척을 포위했다. 둘은 맹의 깃발, 하나는 관의 조운선이다. 사공들은 그냥 강 사람들이다.',
@@ -344,7 +344,7 @@ add({ id: 'river_grain', of: 'sado_war', sub: '소속', title: '군량선', y: [
     { t: '맹의 배만 털고 관선은 보낸다', h: '', fx: { gold: 150, infamy: 20, merit: 3 }, out: ['관선 사공들이 고개를 숙이고 지나갔다. 총채주가 내 어깨를 툭 쳤다. "물 위에서 오래 사는 법을 아는 놈이군."'] },
     { t: '사공들은 살려서 뭍에 내려 준다', h: '', fx: { align: 6 }, out: ['사공들을 갈대밭에 내려 주었다. 그중 늙은 사공이 나를 알아보았다. 어릴 적 우리 마을에 소금을 팔러 오던 사람이다.'] },
   ] });
-add({ id: 'nokrim_called', of: 'sado_war', sub: '소속', rank: 3, title: '련의 사자', y: [1527, 1528], after: 'sado_war', age: [15, 70], who: { start: ['nokrim'], fid: ['nokrim'] },
+add({ id: 'nokrim_called', of: 'sado_war', sub: '소속', rank: 3, title: '련의 사자', y: [1515, 1516], after: 'sado_war', age: [15, 70], who: { start: ['nokrim'], fid: ['nokrim'] },
   npc: { v2: '곡웅', rel: '아는 사람', alt: '총표파자' },
   lead: '사도련의 사자가 태행산 총채에 올라왔다. 련이 정파를 치니 녹림도 사람을 내라는 것이다.',
   text: (P, c) => `총표파자 ${c.n ? J(c.n.name, '이가') : ''} 산채 형제들을 모았다.\n"녹림은 련의 개가 아니다. 그렇다고 맹의 친구도 아니다. 너희 생각을 듣겠다."`,
@@ -353,7 +353,7 @@ add({ id: 'nokrim_called', of: 'sado_war', sub: '소속', rank: 3, title: '련�
     { t: '"산채는 산채입니다. 남의 싸움에 피 흘리지 맙시다."', h: '', fx: { align: 4, flag: 'nokrim_stayed' }, out: ['총표파자가 사자를 돌려보냈다. 사자는 산문을 나서며 말했다. "이 일은 련주께서 기억하실 거요."'] },
     { t: '"조건을 겁시다. 가난한 피난민은 털지 않는다고."', h: '', fx: { fame: 30, flag: 'nokrim_terms' }, out: ['총표파자가 웃었다. "산채의 말을 련에 가르치겠다는 거냐." 그래도 사자에게 그 조건을 걸었다. 련은 대답하지 않았다. 대답하지 않는 것이 대답이었다.'] },
   ] });
-add({ id: 'nokrim_hunger', of: 'tongguan_fall', sub: '여파', title: '막힌 산길', y: [1522, 1526], after: 'tongguan_fall', age: [14, 70], who: { start: ['nokrim'], fid: ['nokrim'] }, p: 0.5,
+add({ id: 'nokrim_hunger', of: 'tongguan_fall', sub: '여파', title: '막힌 산길', y: [1513, 1515], after: 'tongguan_fall', age: [14, 70], who: { start: ['nokrim'], fid: ['nokrim'] }, p: 0.5,
   npc: { role: '맹의 군량 호위대장', d: [0, 1] },
   lead: '동관이 떨어지자 관군과 맹이 태행산 길목을 막고 서쪽 전선으로 가는 군량 길을 지켰다. 산채로 들어오던 것이 끊겼다.',
   text: '산채에 쌀이 떨어졌다. 아래 길로 맹의 군량 수레가 지나간다. 그 뒤로 피난민 행렬이 따른다.',
@@ -364,7 +364,7 @@ add({ id: 'nokrim_hunger', of: 'tongguan_fall', sub: '여파', title: '막힌 �
     { t: '피난민은 건드리지 않고 산나물로 버틴다', h: '', fx: { align: 4, grow: { 지속: 0.02 } }, out: ['산채 규칙대로 가난한 짐은 털지 않았다. 피난민 노파 하나가 산채 아래 돌에 주먹밥 두 개를 놓고 갔다.'] },
     { t: '산을 내려가 품을 판다', h: '', fx: { gold: 40, grow: { 근력: 0.02 } }, out: ['군량 수레를 끄는 품꾼으로 섞였다. 털려던 수레를 내 손으로 끌었다. 웃기는 세상이었다.'] },
   ] });
-add({ id: 'ils_silk_road', of: 'sado_war', sub: '피난', title: '끊긴 비단 길', y: [1527, 1529], after: 'sado_war', age: [15, 80], who: { start: ['il_s'], at: ['강남'], all: true },
+add({ id: 'ils_silk_road', of: 'sado_war', sub: '피난', title: '끊긴 비단 길', y: [1515, 1516], after: 'sado_war', age: [15, 80], who: { start: ['il_s'], at: ['강남'], all: true },
   lead: '사도련이 장강을 막자 강남 비단이 북으로 가지 못했다. 직조 거리의 베틀이 하나씩 멈췄다.',
   text: '청운장이 강남 상인들에게 군자금을 걷는다. 의병도 모은다. 한편 흑사방 사람이 비단을 몰래 사들이겠다고 찾아왔다. 값은 평소의 절반이다.',
   opts: [
@@ -374,9 +374,9 @@ add({ id: 'ils_silk_road', of: 'sado_war', sub: '피난', title: '끊긴 비단 
   ] });
 
 // =====================================================================
-// 4. 삼신단천(1529~1530)
+// 4. 삼신단천과 잔당 소탕(1516~1517)
 // =====================================================================
-add({ id: 'dancheon_eve', of: 'all_out_debate', sub: '전조', rank: 3, title: '총공세 명단', y: [1529, 1530], after: 'all_out_debate', before: 'dancheon', age: [18, 70], who: { fid: 정문 },
+add({ id: 'dancheon_eve', of: 'all_out_debate', sub: '전조', rank: 3, title: '총공세 명단', y: [1516, 1516], after: 'all_out_debate', before: 'dancheon', age: [18, 70], who: { fid: 정문 },
   lead: '맹의 장로원이 동관 총공세를 정했다는 말이 사문에 닿았다. 군사 제갈용은 반대했다고 한다.',
   text: P => `사문에서 출정 명단을 붙였다. ${P.age >= 30 ? '내 이름이 있다.' : '내 이름은 없다. 같은 방을 쓰던 사형의 이름이 있다.'}\n그날 밤 사형제들이 모여 술을 나눴다. 누군가 붓과 종이를 돌렸다.`,
   opts: [
@@ -384,7 +384,7 @@ add({ id: 'dancheon_eve', of: 'all_out_debate', sub: '전조', rank: 3, title: '
     { t: '"군사가 반대했다면 까닭이 있을 겁니다."', h: '모인 자리에서 말한다', fx: { flag: 'eve_doubt' }, out: ['좌중이 조용해졌다. 맨 끝의 노사형이 잔을 내려놓았다.', '"알지. 다들 안다. 그래도 간다. 장로원이 가라 하면 간다. 그게 사문이다."'] },
     { t: '사형 대신 가겠다고 한다', h: '', if: P => P.age < 30, fx: { flag: 'eve_swap', bond: 0 }, out: ['사형이 내 머리를 쥐어박았다.', '"네 차례는 아직이다. 내가 못 오면 그때 네가 사문을 지켜라."'] },
   ] });
-add({ id: 'dancheon_after', of: 'dancheon', sub: '여파', rank: 5, major: true, title: '돌아오지 않은 사람들', y: [1530, 1531], after: 'dancheon', gap: [0, 1], age: [10, 90], who: { fid: 정문.concat(련, ['demon']), start: ['jeong', 'shaolin', 'namgung', 'tang', 'sa', 'ma'] }, mo: 12,
+add({ id: 'dancheon_after', of: 'dancheon', sub: '여파', rank: 5, major: true, title: '돌아오지 않은 사람들', y: [1516, 1517], after: 'dancheon', gap: [0, 1], age: [10, 90], who: { fid: 정문.concat(련, ['demon']), start: ['jeong', 'shaolin', 'namgung', 'tang', 'sa', 'ma'] }, mo: 12,
   lead: '동관에서 삼신이 함께 죽었다. 그 주위의 사람들도 거의 돌아오지 않았다.',
   text: P => { const s = V2.mySide ? V2.mySide(P) : null;
     return s === '마' ? '천마봉 아래 광장에 위패가 끝없이 세워졌다. 교주의 위패 앞에서 아무도 강자존을 말하지 않았다.'
@@ -395,7 +395,7 @@ add({ id: 'dancheon_after', of: 'dancheon', sub: '여파', rank: 5, major: true,
     { t: '빈 자리를 메우겠다고 나선다', h: '일이 늘어난다', fx: { merit: 6, fame: 30, flag: 'after_filled' }, out: ['빈 방의 일이 다 내게 왔다. 어린 제자들 아침 수련, 곳간 장부, 산문 경비. 잠은 줄었다. 대신 슬퍼할 틈도 줄었다.'] },
     { t: '혼자 술을 마신다', h: '', fx: { hurt: [1, '병', '술에 기대 보낸 겨울'] }, out: ['겨울 한 철을 술로 났다. 봄이 오자 누가 내 술병을 몰래 물로 바꿔 놓았다. 누군지는 모른다. 고마웠다.'] },
   ] });
-add({ id: 'huashan_mourning', of: 'dancheon', sub: '여파', rank: 4, title: '검신의 의관총', y: [1530, 1531], after: 'dancheon', gap: [0, 1], age: [8, 90], who: { start: ['jeong'], fid: ['huashan'] }, mo: 12,
+add({ id: 'huashan_mourning', of: 'dancheon', sub: '여파', rank: 4, title: '검신의 의관총', y: [1516, 1517], after: 'dancheon', gap: [0, 1], age: [8, 90], who: { start: ['jeong'], fid: ['huashan'] }, mo: 12,
   npc: { v2: '위소청', rel: '아는 사람' },
   lead: '검신은 돌아오지 않았다. 시신도 없었다. 화산은 그가 입던 도포 한 벌로 의관총을 세웠다.',
   text: (P, c) => P.v2.af && (P.v2.af.swordgod_people || P.v2.af.swordgod_end || P.v2.af.swordgod_silent) ? `돌계단에서 내 머리 위에 손을 얹던 사람의 무덤 앞이다. 맨 앞에 그의 손제자 ${c.n ? J(c.n.name, '이가') : ''} 서 있었다. 울지 않았다.` : `화산 사람들이 무덤 앞에 줄을 섰다. 맨 앞에 검신의 손제자 ${c.n ? J(c.n.name, '이가') : ''} 서 있었다. 울지 않았다.`,
@@ -405,13 +405,13 @@ add({ id: 'huashan_mourning', of: 'dancheon', sub: '여파', rank: 4, title: '�
   ] });
 add({ id: 'shaolin_abbot', of: 'dancheon', sub: '소속', rank: 3, title: '젊은 방장', y: [1531, 1532], after: 'dancheon', age: [14, 90], who: { start: ['shaolin'], fid: ['shaolin'] },
   npc: { v2: '원각', rel: '아는 사람', alt: '새 방장' },
-  lead: '혜공 방장이 동관에서 입적했다. 원로들이 모여 서른한 살의 원각을 새 방장으로 세웠다. 살아남은 장로들 가운데 그보다 배분이 높은 이들이 있었다.',
+  lead: '혜공 방장이 동관에서 입적한 뒤 절을 맡아 온 혜광 방장이 물러났다. 원로들이 모여 서른한 살의 원각을 새 방장으로 세웠다. 살아남은 장로들 가운데 그보다 배분이 높은 이들이 있었다.',
   text: (P, c) => `계율원의 장로 하나가 대웅전 앞에서 말했다.\n"방장 자리는 나이가 아니라 덕이다. 그러나 저 덕은 아직 덜 익었다."\n${c.n ? J(c.n.name, '은는') : '새 방장은'} 대답하지 않고 빗자루로 대웅전 계단을 쓸었다.`,
   opts: [
     { t: '빗자루를 하나 더 들고 함께 쓴다', h: '', fx: { merit: 4, bond: 15, flag: 'abbot_side' }, out: ['계단을 다 쓸 때까지 둘 다 말이 없었다. 마지막 계단에서 그가 말했다.', '"사형제들이 반도 안 남았는데 싸울 사람이 남아 있으면 그것도 복이지요."'] },
     { t: '장로의 말에도 일리가 있다고 여긴다', h: '', fx: { merit: 2, flag: 'abbot_elder' }, out: ['그해 여름 계율원과 방장실 사이에 오간 말이 많았다. 가을이 되자 장로가 폐관에 들었다. 절은 조용해졌다.'] },
   ] });
-add({ id: 'ma_fall_news', of: 'dancheon', sub: '전조', rank: 4, title: '천산에 닿은 소식', y: [1530, 1531], after: 'dancheon', before: 'tianshan_raid', age: [8, 90], who: { start: ['ma'], at: ['서역'] }, mo: 12,
+add({ id: 'ma_fall_news', of: 'dancheon', sub: '전조', rank: 4, title: '천산에 닿은 소식', y: [1516, 1516], after: 'dancheon', before: 'tianshan_raid', age: [8, 90], who: { start: ['ma'], at: ['서역'] }, mo: 12,
   npc: { v2: '고소란', rel: '아는 사람', alt: '천산궁주' },
   lead: '교주가 동관에서 죽었다는 소식이 천산에 닿았다. 따라간 장로들도 거의 돌아오지 않았다.',
   text: (P, c) => `교도 마을이 술렁였다. 정파가 천산으로 온다는 말이 돌았다. 천산궁주 ${c.n ? J(c.n.name, '이가') : ''} 마을 광장에 섰다.\n"교의 무사들은 본산으로 간다. 나머지는 각자 살 길을 찾아라. 교는 너희를 붙잡지 않는다."`,
@@ -420,7 +420,7 @@ add({ id: 'ma_fall_news', of: 'dancheon', sub: '전조', rank: 4, title: '천산
     { t: '식구를 데리고 산 너머로 미리 피한다', h: '마을을 떠난다', fx: { flag: 'ma_fled_early' }, out: ['봄이 오기 전에 산을 넘었다. 뒤를 돌아보니 천마봉의 불이 꺼져 있었다. 처음 보는 일이었다.'] },
     { t: '마을에 남아 마을을 지킨다', h: '', fx: { flag: 'ma_held_village' }, out: ['마을 장정들과 어귀에 목책을 세웠다. 목책으로 무엇을 막을 수 있을지는 아무도 말하지 않았다.'] },
   ] });
-add({ id: 'ma_after_raid', of: 'tianshan_raid', sub: '원한', rank: 4, major: true, title: '재 속의 사람들', y: [1531, 1533], after: 'tianshan_raid', age: [10, 90], who: { start: ['ma'], fid: ['demon'] },
+add({ id: 'ma_after_raid', of: 'tianshan_raid', sub: '원한', rank: 4, major: true, title: '재 속의 사람들', y: [1516, 1518], after: 'tianshan_raid', age: [10, 90], who: { start: ['ma'], fid: ['demon'] },
   npc: { v2: '혁천기', rel: '아는 사람', alt: '교주의 손자' },
   lead: '맹의 원정대가 떠난 뒤 천산 아래 마을은 재가 되어 있었다. 교도만이 아니었다. 우물가에 빨래하던 아낙들도 있었다.',
   text: (P, c) => `살아남은 사람들이 동굴에 모였다. 교주의 손자라는 ${c.n ? '스물여섯 살 사내' : '젊은 사내'}가 사람들 사이를 돌며 이름을 받아 적었다.\n"죽은 이의 이름을 대라. 하나도 빼지 않는다. 언젠가 다 갚는다."`,
@@ -429,7 +429,7 @@ add({ id: 'ma_after_raid', of: 'tianshan_raid', sub: '원한', rank: 4, major: t
     { t: '마을을 다시 짓는다', h: '복수 대신 사는 길', fx: { align: 4, grow: { 체력: 0.02 }, flag: 'tianshan_rebuild' }, out: ['재를 걷어 내고 기둥을 세웠다. 이듬해 봄 우물가에서 다시 빨래 소리가 났다. 이름을 받아 적던 사내는 그 사이 어디론가 사라졌다.'] },
     { t: '원정대의 깃발 문양을 가슴에 새긴다', h: '혼자 갚는다', fx: { flag: 'tianshan_grudge', grow: { 의지: 0.03 }, align: -6 }, out: ['타다 만 깃발 조각을 품었다. 그 문양을 단 문파가 어디인지 알아내는 데 석 달이 걸렸다.'] },
   ] });
-add({ id: 'raid_confession', of: 'tianshan_raid', sub: '여파', rank: 3, title: '술에 취한 사형', y: [1531, 1533], after: 'tianshan_raid', age: [18, 80], who: { fid: 정문 }, p: 0.6, ok: P => !(P.v2.orders || []).some(o => o.id === 'tianshan_raid'),
+add({ id: 'raid_confession', of: 'tianshan_raid', sub: '여파', rank: 3, title: '술에 취한 사형', y: [1516, 1518], after: 'tianshan_raid', age: [18, 80], who: { fid: 정문 }, p: 0.6, ok: P => !(P.v2.orders || []).some(o => o.id === 'tianshan_raid'),
   lead: '천산 원정에서 돌아온 사형들은 공을 세웠다며 잔치를 받았다. 한 사형만 잔치에 오지 않았다.',
   text: '그는 뒷산 정자에서 혼자 술을 마시고 있었다. 내가 앉자 그가 손을 보여 주었다. 떨리고 있었다.\n"아이였다. 교도 마을 아이였는지, 그냥 산 아래 아이였는지 모른다. 다들 베니까 나도 베었다."',
   opts: [
@@ -437,7 +437,7 @@ add({ id: 'raid_confession', of: 'tianshan_raid', sub: '여파', rank: 3, title:
     { t: '술을 함께 마셔 준다', h: '', fx: { bond: 0, grow: { 풍모: 0.02 } }, out: ['밤새 마셨다. 새벽에 그가 말했다. "말해 줘서 고맙다는 말은 안 하마. 들어 줘서 고맙다." 이듬해 그는 승적을 내려놓고 떠났다.'] },
     { t: '"전쟁이었습니다." 하고 일어선다', h: '', fx: { align: -2 }, out: ['그는 고개를 끄덕였다. 나도 그 말을 믿고 싶었다.'] },
   ] });
-add({ id: 'pursuit_village', of: 'pursuit', sub: '피난', rank: 3, title: '잔당을 숨긴 마을', y: [1531, 1532], after: 'pursuit', before: 'court_intervenes', age: [14, 90], who: { at: ['감숙', '섬서', '서역'] },
+add({ id: 'pursuit_village', of: 'pursuit', sub: '피난', rank: 3, title: '잔당을 숨긴 마을', y: [1517, 1517], after: 'pursuit', before: 'court_intervenes', age: [14, 90], who: { at: ['감숙', '섬서', '서역'] },
   npc: { role: '맹 추격대의 조장', d: [0, 1] },
   lead: '맹의 추격대가 교의 잔당을 쫓아 고을마다 뒤졌다. 잔당을 숨겼다는 마을은 통째로 불탔다.',
   text: (P, c) => `머무는 고을의 이웃 노파 손자가 천산 교도 마을 출신이라는 말이 돌았다. 열다섯도 안 된 아이다. 추격대 조장 ${J(c.n.name, '이가')} 마을 어귀에 섰다.\n"한 놈만 내놓으면 마을은 그냥 둔다."`,
@@ -448,7 +448,7 @@ add({ id: 'pursuit_village', of: 'pursuit', sub: '피난', rank: 3, title: '잔�
     { t: '아이를 밤중에 산으로 빼돌린다', h: '', fx: { align: 6, flag: 'pursuit_hid' }, out: P => P.R() < 0.7 ? ['아이를 약초꾼 움막에 숨겼다. 추격대는 사흘을 뒤지고 떠났다.'] : ['추격대가 산길에 매복하고 있었다. 아이를 안고 벼랑을 뛰어내렸다. 다리를 다쳤지만 아이는 성했다.'] },
     { t: '마을을 위해 아이를 내준다', h: '', fx: { align: -8 }, out: ['아이가 끌려가는 것을 마을 사람 모두가 보았다. 아무도 눈을 마주치지 않았다. 노파는 그 겨울을 넘기지 못했다.'] },
   ] });
-add({ id: 'guan_stop', of: 'court_intervenes', sub: '소속', rank: 4, major: true, title: '정파를 베라는 명', y: [1532, 1532], after: 'court_intervenes', age: [18, 70], who: { start: ['guan'], fid: ['jinyiwei', 'dongchang', 'jinjun'] },
+add({ id: 'guan_stop', of: 'court_intervenes', sub: '소속', rank: 4, major: true, title: '정파를 베라는 명', y: [1517, 1517], after: 'court_intervenes', age: [18, 70], who: { start: ['guan'], fid: ['jinyiwei', 'dongchang', 'jinjun'] },
   npc: { role: '맹 극단파 추격대장', d: [0, 1] },
   lead: '도지휘사 황보열이 서녕 성 밖에 금군과 위소의 대군을 세웠다. 정파 추격대에게 칼을 거두라는 칙명을 읽었다.',
   text: (P, c) => `추격대장 ${J(c.n.name, '이가')} 웃었다.\n"관이 언제부터 마교 편이었소."\n도지휘사가 나를 보았다. 내 칼이 가장 가까이 있었다.`,
@@ -458,7 +458,7 @@ add({ id: 'guan_stop', of: 'court_intervenes', sub: '소속', rank: 4, major: tr
       lost: { hurt: [2, '외상', '추격대장의 검'] }, lostT: ['추격대장의 검이 내 칼을 부러뜨렸다. 그 순간 도지휘사가 한 걸음 나섰다. 그 한 걸음으로 끝났다.'] },
     { t: '칙명을 한 번 더 큰 소리로 읽는다', h: '칼 대신 말로', fx: { merit: 6, grow: { 풍모: 0.03 } }, out: ['칙명을 읽는 동안 대군의 창끝이 한 치씩 올라갔다. 추격대 뒷줄부터 칼을 내려놓았다. 대장은 끝까지 내려놓지 않았다. 그는 도지휘사가 직접 상대했다.'] },
   ] });
-add({ id: 'nokrim_end', of: 'court_intervenes', sub: '여파', rank: 4, major: true, title: '태행산 토벌', y: [1532, 1533], after: 'court_intervenes', age: [14, 80], who: { start: ['nokrim'], fid: ['nokrim'] },
+add({ id: 'nokrim_end', of: 'court_intervenes', sub: '여파', rank: 4, major: true, title: '태행산 토벌', y: [1517, 1518], after: 'court_intervenes', age: [14, 80], who: { start: ['nokrim'], fid: ['nokrim'] },
   npc: { v2: '곡웅', rel: '아는 사람', alt: '총표파자' },
   lead: '서북을 정리한 관군이 내친김에 태행산으로 왔다. 전란 동안 군량 길을 턴 산채의 이름이 관의 장부에 다 있었다.',
   text: (P, c) => `총채 위로 관군의 깃발이 보였다. 총표파자 ${c.n ? J(c.n.name, '이가') : ''} 산채 형제들 앞에서 칼을 뽑았다.\n"산채는 내 손으로 지킨다. 살고 싶은 놈은 뒷길로 가라. 탓하지 않는다."`,
@@ -469,14 +469,14 @@ add({ id: 'nokrim_end', of: 'court_intervenes', sub: '여파', rank: 4, major: t
     { t: '산채의 아이와 노인들을 데리고 뒷길로 빠진다', h: '', fx: { align: 8, fame: 30, flag: 'nokrim_led_out' }, out: ['뒷길 벼랑을 밧줄로 내려갔다. 꼭대기에서 함성과 쇳소리가 반나절 이어지다 그쳤다.', '아래 마을에 닿은 사람이 서른둘이었다. 산채의 마지막 셈이었다.'] },
     { t: '관군에 투항한다', h: '목숨은 건진다', fx: { infamy: 20, align: -2, flag: 'nokrim_surrender' }, out: ['칼을 땅에 꽂고 손을 들었다. 관군은 나를 묶어 산 아래로 끌고 갔다. 등 뒤에서 총채가 탔다. 형제들의 얼굴을 다시 볼 수 없었다.'] },
   ] });
-add({ id: 'river_end', of: 'sado_truce', sub: '여파', rank: 3, title: '조운선을 두고', y: [1531, 1531], after: 'sado_truce', age: [14, 80], who: { start: ['river'], fid: ['river'] }, ok: P => P.year === 1531,
+add({ id: 'river_end', of: 'sado_truce', sub: '여파', rank: 3, title: '조운선을 두고', y: [1516, 1517], after: 'sado_truce', age: [14, 80], who: { start: ['river'], fid: ['river'] }, ok: P => P.year <= 1517,
   lead: '도신이 죽고 련이 휴전을 청하자 장강 수로채만 칼을 거두지 못했다. 총채주가 관의 조운선을 털겠다고 나섰다.',
   text: P => (P.v2.af && P.v2.af.river_hit_court ? '몇 해 전 관선을 털었을 때 총채주가 한 말이 생각났다. 관은 잊지 않는다.\n' : '') + '총채주는 이번이 마지막 큰 일이라고 했다. 배 스무 척이 파양호를 나선다.',
   opts: [
     { t: '배에 오른다', h: '관의 수군과 맞선다', fx: { flag: 'river_last' }, out: P => P.R() < 0.5 ? ['관의 수군은 조운선 뒤에 숨어 있었다. 총채주의 배가 맨 먼저 불탔다. 나는 물에 뛰어들어 갈대밭까지 헤엄쳤다.', '그날 장강일룡이 죽었다. 수로채는 그 뒤로 다시 모이지 않았다.'] : ['물 위에서 이틀을 싸웠다. 총채주가 화살을 맞고 쓰러졌다. 배를 돌려 살아남은 사람들을 건졌다.', '수로채의 깃발은 그날 내려갔다.'] },
     { t: '이번에는 빠진다', h: '', fx: { flag: 'river_skip' }, out: ['갈대밭에서 불타는 배들을 보았다. 이튿날 물가로 떠밀려 온 사람들을 건져 묻었다. 그 가운데 총채주도 있었다.'] },
   ] });
-add({ id: 'postwar_witness', of: 'postwar_trial', sub: '여파', rank: 3, title: '전후 심판의 증인', y: [1533, 1533], after: 'postwar_trial', age: [20, 80], who: { fid: 정문 }, ok: P => !!(P.v2.af && (P.v2.af.branch_went || P.v2.af.branch_protest || P.v2.af.eve_doubt || P.v2.af.raid_reported)) || P.R() < 0.3,
+add({ id: 'postwar_witness', of: 'postwar_trial', sub: '여파', rank: 3, title: '전후 심판의 증인', y: [1517, 1517], after: 'postwar_trial', age: [20, 80], who: { fid: 정문 }, ok: P => !!(P.v2.af && (P.v2.af.branch_went || P.v2.af.branch_protest || P.v2.af.eve_doubt || P.v2.af.raid_reported)) || P.R() < 0.3,
   lead: '낙양에서 전후 심판이 열렸다. 출병을 미루고 단천협에 나가지 않은 장로들의 일이 하나씩 드러났다.',
   text: '맹에서 사람이 왔다. 그때 전선에서 본 것을 증언해 달라고 한다. 증언대 건너편에 앉을 사람들은 아직 사문마다 자리를 쥐고 있다.',
   opts: [
@@ -497,7 +497,7 @@ add({ id: 'sa_split', of: 'sado_split', sub: '소속', rank: 4, major: true, tit
 // =====================================================================
 // 5. 어디서나: 전쟁이 남긴 아이들
 // =====================================================================
-add({ id: 'war_orphan', of: 'dancheon', sub: '여파', title: '전쟁 고아', y: [1531, 1536], after: 'dancheon', age: [25, 80], who: { at: ['강남', '하남', '호북', '안휘', '사천', '하북', '산동', '섬서'] }, p: 0.35,
+add({ id: 'war_orphan', of: 'dancheon', sub: '여파', title: '전쟁 고아', y: [1517, 1522], after: 'dancheon', age: [25, 80], who: { at: ['강남', '하남', '호북', '안휘', '사천', '하북', '산동', '섬서'] }, p: 0.35,
   lead: '단천협 뒤로 아비 없는 아이들이 고을마다 늘었다. 무림 문파의 아이들도 있었다.',
   text: '장터 처마 밑에서 열 살쯤 된 아이가 목검을 끌어안고 자고 있었다. 목검 끝에 사문 표식이 새겨져 있다. 그 사문은 이제 문을 닫았다.',
   opts: [

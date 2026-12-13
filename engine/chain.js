@@ -66,6 +66,8 @@ C.month = function* (P, mo) {
     yield* end(P, S, { t: '전선에서 물러났다. 군영의 일은 여기서 내려놓았다.', quit: true }); return;
   }
   if (S.paused) {
+    // 앓거나 문을 건 사이 세상의 그 전쟁이 끝났으면 진으로 돌아가지 않는다. 이야기도 거기서 닫는다(2026-12-13 QA: 휴전 두 해 뒤에 진으로 돌아가 싸웠고, 앓는 동안 끝난 전쟁이 몇 해씩 열려 있었다)
+    if (D.worldOver && D.worldOver(P, S)) { yield* end(P, S, { t: fillS(P, S, P.hurt >= 2 ? D.worldOverHurtT || D.worldOverT : D.worldOverT), quit: true }); return; }
     if (P.hurt < 2 && !P.closed) { /* 앓는 사이 문을 걸었으면 문을 열고 나올 때까지 접어 둔다(2026-12-08) */ S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다
       if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }
