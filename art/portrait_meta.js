@@ -6292,7 +6292,7 @@ window.PORTRAIT_META = {
   "line": "V2_takbaljeong"
  },
  "V2_dangseol_s0": {
-  "age": 12,
+  "age": 8,
   "sex": "f",
   "line": "V2_dangseol"
  },
@@ -6302,7 +6302,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangseol"
  },
  "V2_dangseol": {
-  "age": 30,
+  "age": 32,
   "sex": "f",
   "line": "V2_dangseol"
  },
@@ -6312,7 +6312,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangseol"
  },
  "V2_dangseol_s4": {
-  "age": 68,
+  "age": 70,
   "sex": "f",
   "line": "V2_dangseol"
  },
@@ -6402,7 +6402,7 @@ window.PORTRAIT_META = {
   "line": "V2_danmokhwi"
  },
  "V2_dangsomi_s0": {
-  "age": 12,
+  "age": 8,
   "sex": "f",
   "line": "V2_dangsomi"
  },
@@ -6412,7 +6412,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi"
  },
  "V2_dangsomi": {
-  "age": 30,
+  "age": 32,
   "sex": "f",
   "line": "V2_dangsomi"
  },
@@ -6422,7 +6422,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi"
  },
  "V2_dangsomi_s4": {
-  "age": 68,
+  "age": 70,
   "sex": "f",
   "line": "V2_dangsomi"
  },

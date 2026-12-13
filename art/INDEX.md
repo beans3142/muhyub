@@ -711,11 +711,11 @@
 | V2_takbaljeong | 탁발정 3_prime ·  | 30 | 남 | 있음 |
 | V2_takbaljeong_s3 | 탁발정 4_middle ·  | 48 | 남 | 있음 |
 | V2_takbaljeong_s4 | 탁발정 5_old ·  | 68 | 남 | 있음 |
-| V2_dangseol_s0 | 당설 1_child ·  | 12 | 여 | 있음 |
+| V2_dangseol_s0 | 당설 1_child ·  | 8 | 여 | 있음 |
 | V2_dangseol_s1 | 당설 2_rising ·  | 20 | 여 | 있음 |
-| V2_dangseol | 당설 3_prime ·  | 30 | 여 | 있음 |
+| V2_dangseol | 당설 3_prime ·  | 32 | 여 | 있음 |
 | V2_dangseol_s3 | 당설 4_middle ·  | 48 | 여 | 있음 |
-| V2_dangseol_s4 | 당설 5_old ·  | 68 | 여 | 있음 |
+| V2_dangseol_s4 | 당설 5_old ·  | 70 | 여 | 있음 |
 | V2_noecheonbung_s0 | 뇌천붕 1_child ·  | 12 | 남 | 있음 |
 | V2_noecheonbung_s1 | 뇌천붕 2_rising ·  | 20 | 남 | 있음 |
 | V2_noecheonbung | 뇌천붕 3_prime ·  | 30 | 남 | 있음 |
@@ -733,11 +733,11 @@
 | V2_danmokhwi_s0 | 단목휘 1_child ·  | 12 | 남 | 있음 |
 | V2_danmokhwi_s1 | 단목휘 2_rising ·  | 20 | 남 | 있음 |
 | V2_danmokhwi | 단목휘 3_prime ·  | 30 | 남 | 있음 |
-| V2_dangsomi_s0 | 당소미 1_child ·  | 12 | 여 | 있음 |
+| V2_dangsomi_s0 | 당소미 1_child ·  | 8 | 여 | 있음 |
 | V2_dangsomi_s1 | 당소미 2_rising ·  | 20 | 여 | 있음 |
-| V2_dangsomi | 당소미 3_prime ·  | 30 | 여 | 있음 |
+| V2_dangsomi | 당소미 3_prime ·  | 32 | 여 | 있음 |
 | V2_dangsomi_s3 | 당소미 4_middle ·  | 48 | 여 | 있음 |
-| V2_dangsomi_s4 | 당소미 5_old ·  | 68 | 여 | 있음 |
+| V2_dangsomi_s4 | 당소미 5_old ·  | 70 | 여 | 있음 |
 
 ## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 
