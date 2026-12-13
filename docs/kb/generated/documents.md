@@ -98,7 +98,9 @@
 | design-reference | [docs/v2-lives.md](../../../docs/v2-lives.md) | ver 2 주요 화경 인물의 일생 | world |
 | design-reference | [docs/v2-masters-1490.md](../../../docs/v2-masters-1490.md) | ver 2 1490년 화경: 정파 밖의 세력 | — |
 | design-reference | [docs/v2-phase1.md](../../../docs/v2-phase1.md) | ver 2 phase 1 결정 사항 (2026-12-10) | — |
-| design-reference | [docs/v2-scale.md](../../../docs/v2-scale.md) | ver 2 세계의 잣대: 땅의 크기, 경지의 강함, 문파와 자리 | — |
+| design-reference | [docs/v2-realms.md](../../../docs/v2-realms.md) | ver 2 경지 체계: 이해, 기, 몸, 강함 | cultivation |
+| design-reference | [docs/v2-scale.md](../../../docs/v2-scale.md) | ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리 | organizations, world |
+| design-reference | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) | ver 2 주요 문파와 세가의 편제와 이름 | organizations, world |
 | design-seed | [docs/v2-world-150-seed.md](../../../docs/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/chronicle150.js 출력 그대로) | — |
 | design-reference | [docs/v2-world-150.md](../../../docs/v2-world-150.md) | ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지 | world |
 | design-reference | [docs/무협-클리셰-사전.md](../../../docs/%EB%AC%B4%ED%98%91-%ED%81%B4%EB%A6%AC%EC%85%B0-%EC%82%AC%EC%A0%84.md) | 무협 클리셰 사전: 새 사건을 쓸 때 꺼내 보는 장면 재료 | events |

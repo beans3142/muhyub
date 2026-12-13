@@ -35,7 +35,9 @@
         "docs/v2-world-150.md",
         "docs/v2-forces.md",
         "docs/v2-cast-150.md",
-        "docs/v2-lives.md"
+        "docs/v2-lives.md",
+        "docs/v2-scale.md",
+        "docs/v2-sect-units.md"
       ],
       "tools": [
         "tools/v2_gate.js",
@@ -96,6 +98,7 @@
         "data/arts_heir.js"
       ],
       "documents": [
+        "docs/v2-realms.md",
         "docs/realm-baseline.md",
         "docs/p2-traits-realms.md",
         "docs/p3-arts.md"
@@ -172,7 +175,9 @@
       "documents": [
         "docs/p26-orgs.md",
         "docs/p5-careers.md",
-        "docs/trade-events.md"
+        "docs/trade-events.md",
+        "docs/v2-scale.md",
+        "docs/v2-sect-units.md"
       ],
       "tools": [
         "tools/check_force_pledge.cjs",

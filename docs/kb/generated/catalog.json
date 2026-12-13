@@ -10,7 +10,7 @@
     "code": 102,
     "configuration": 4,
     "data": 154,
-    "document": 104,
+    "document": 106,
     "entrypoint": 15,
     "evidence": 570,
     "skill": 2,
@@ -51,7 +51,9 @@
         "docs/v2-world-150.md",
         "docs/v2-forces.md",
         "docs/v2-cast-150.md",
-        "docs/v2-lives.md"
+        "docs/v2-lives.md",
+        "docs/v2-scale.md",
+        "docs/v2-sect-units.md"
       ],
       "tools": [
         "tools/v2_gate.js",
@@ -112,6 +114,7 @@
         "data/arts_heir.js"
       ],
       "documents": [
+        "docs/v2-realms.md",
         "docs/realm-baseline.md",
         "docs/p2-traits-realms.md",
         "docs/p3-arts.md"
@@ -188,7 +191,9 @@
       "documents": [
         "docs/p26-orgs.md",
         "docs/p5-careers.md",
-        "docs/trade-events.md"
+        "docs/trade-events.md",
+        "docs/v2-scale.md",
+        "docs/v2-sect-units.md"
       ],
       "tools": [
         "tools/check_force_pledge.cjs",
@@ -21293,10 +21298,10 @@
     {
       "path": "docs/kb/map.json",
       "category": "configuration",
-      "bytes": 7007,
+      "bytes": 7158,
       "domains": [],
-      "sha256": "02f20dadd1aec4520e0dab6a360b7ff6466b354e6fb2cf4daa00e6ee9daf7f01",
-      "lines": 277
+      "sha256": "9525a528fa5b15970857cef6151eed30729ee3f2a21e0e84e455c0622d8d955c",
+      "lines": 282
     },
     {
       "path": "docs/kb/skills.md",
@@ -21317,9 +21322,9 @@
     {
       "path": "docs/kb/systems.md",
       "category": "document",
-      "bytes": 2696,
+      "bytes": 2872,
       "domains": [],
-      "sha256": "275782e00df1d2dcf3f767f1205d1e8b27cc1c3b2ec9fc9c4fa1c58a49163b22",
+      "sha256": "64f51bbc779bfc6ec5963b8f94b06e7b72a402fd90ecc02655b96a17b67c64a8",
       "lines": 20,
       "title": "도메인별 코드 지도",
       "summary": "아래는 수정할 위치를 좁히기 위한 지도다. 각 모듈의 모든 함수나 규칙을 다시 설명하지 않는다. 정확한 파일 목록과 관련 문서는 [도메인 메타데이터](map.json), [생성된 코드 지도](generated/code-map.md)에 있다.",
@@ -23068,29 +23073,71 @@
       ]
     },
     {
-      "path": "docs/v2-scale.md",
+      "path": "docs/v2-realms.md",
       "category": "document",
-      "bytes": 26390,
-      "domains": [],
-      "sha256": "254d8cd5488bf2c6cf9b710354cc0e45301515504e94c716d8f26f7ec1a2adde",
-      "lines": 255,
-      "title": "ver 2 세계의 잣대: 땅의 크기, 경지의 강함, 문파와 자리",
-      "summary": "세력 문서들이 따로 쓰던 잣대를 한곳에 모은 문서다. 고을 하나가 얼마나 크고 그 고을에서 누가 가장 센지를 적는다. 경지 하나가 칼을 들고 무엇을 할 수 있는지, 문파 하나에 몇 사람이 어떤 경지로 있는지도 적는다. 제자가 무엇을 거쳐 오르는지도 여기 있다.",
+      "bytes": 21819,
+      "domains": [
+        "cultivation"
+      ],
+      "sha256": "bac28cdbecf82bb67ab66565961943f12bcd714b78c559a506fbc5c8a545b0b5",
+      "lines": 211,
+      "title": "ver 2 경지 체계: 이해, 기, 몸, 강함",
+      "summary": "경지에 관한 것을 한 문서에 모았다. 경지마다 무엇을 깨닫는지, 기를 어떻게 쓰는지, 몸이 어떻게 바뀌는지, 무공에서 무엇이 보이는지, 얼마나 강한지를 같은 줄에 놓는다. 삼화취정, 오기조원, 이기어검 같은 장르 용어가 어느 경지의 것인지도 정한다.",
       "role": "design-reference",
       "headings": [
-        "ver 2 세계의 잣대: 땅의 크기, 경지의 강함, 문파와 자리",
+        "ver 2 경지 체계: 이해, 기, 몸, 강함",
+        "1. 한눈에",
+        "2. 경지를 넘는 문",
+        "3. 경지마다",
+        "삼류",
+        "이류",
+        "일류",
+        "절정",
+        "초절정",
+        "화경",
+        "현경",
+        "생사경",
+        "4. 초입, 완숙, 극",
+        "5. 누가 어디까지 오르는가",
+        "6. 강함을 장면으로",
+        "7. 용어집",
+        "내공과 몸",
+        "기의 발현",
+        "몸놀림",
+        "무공의 성취",
+        "8. 다른 문서와의 관계"
+      ]
+    },
+    {
+      "path": "docs/v2-scale.md",
+      "category": "document",
+      "bytes": 26165,
+      "domains": [
+        "organizations",
+        "world"
+      ],
+      "sha256": "d0c157887e87af3f8366f5c455054797753a0512855634497c342ecbe0d7c28b",
+      "lines": 275,
+      "title": "ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리",
+      "summary": "세력 문서들이 따로 쓰던 잣대를 한곳에 모은 문서다. 고을 하나가 얼마나 크고 그 고을에서 누가 가장 센지를 적는다. 문파와 세가 하나에 몇 사람이 어떤 경지로 있는지, 제자가 무엇을 거쳐 오르는지도 여기 있다. 경지 자체의 뜻과 강함은 [v2-realms.md](v2-realms.md)에 따로 모았다.",
+      "role": "design-reference",
+      "headings": [
+        "ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리",
         "1. 땅의 크기",
         "명나라의 행정 단위",
         "땅 하나에 누가 사는가",
-        "2. 경지의 강함",
-        "경지 한 칸은 큰 도약이다",
-        "경지마다 할 수 있는 일",
-        "강함을 말로 보여 줄 때",
-        "3. 누가 어디까지 오르는가",
-        "4. 세력의 크기",
+        "2. 경지",
+        "3. 세력의 크기",
         "정파",
         "사파와 그 밖",
-        "5. 정파 대문파 한 곳의 짜임과 경지",
+        "4. 대문파의 짜임과 경지",
+        "사람 수",
+        "경지 분포 (평시)",
+        "5. 세가",
+        "정, 사, 마의 세가",
+        "크기",
+        "피의 층",
+        "크기별 편제",
         "6. 제자의 길",
         "신분과 배분은 따로 간다",
         "신분의 사다리",
@@ -23104,6 +23151,47 @@
         "관과 표국",
         "8. 시대마다 바뀌는 것",
         "9. 남은 것"
+      ]
+    },
+    {
+      "path": "docs/v2-sect-units.md",
+      "category": "document",
+      "bytes": 15241,
+      "domains": [
+        "organizations",
+        "world"
+      ],
+      "sha256": "3133084a116f1248aab29fb2381ddf2863bdf085e67964f99f315a0d7e04b0cd",
+      "lines": 311,
+      "title": "ver 2 주요 문파와 세가의 편제와 이름",
+      "summary": "천마신교처럼 정파의 주요 문파와 세가에도 기관과 부대의 이름과 크기를 정한다. 대상은 구파일방 열, 오대세가 다섯, 대형 문파 여덟이다. 마교의 편제는 [v2-world-150.md](v2-world-150.md) 4절과 [v2-forces.md](v2-forces.md) 2절에, 사도련과 큰 방파는 [v2-forces.md](v2-forces.md) 3절",
+      "role": "design-reference",
+      "headings": [
+        "ver 2 주요 문파와 세가의 편제와 이름",
+        "1. 공통 틀",
+        "기관",
+        "부대",
+        "2. 구파일방",
+        "소림사 (승려 삼천, 무승 천)",
+        "무당파 (도사 천, 속가 수천)",
+        "화산파 (도사와 제자 칠백)",
+        "아미파 (비구니와 제자 오백)",
+        "청성파 (도사와 제자 삼백)",
+        "곤륜파 (도사와 제자 사백)",
+        "종남파 (도사와 제자 사백)",
+        "점창파 (제자 사백)",
+        "공동파 (제자 사백)",
+        "개방 (거지 수만, 무공을 익힌 제자 수천)",
+        "3. 오대세가",
+        "공통 틀",
+        "남궁세가 (안휘 합비, 일가와 가솔 육백)",
+        "하북팽가 (하북 하간, 일가와 가솔 오백)",
+        "사천당가 (사천 성도, 일가와 가솔 오백)",
+        "제갈세가 (호북 양양, 일가와 가솔 삼백)",
+        "모용세가 (요령 심양, 일가와 가솔 사백)",
+        "4. 대형 문파",
+        "5. 중형 문파 이하",
+        "6. 남은 것"
       ]
     },
     {
@@ -23127,11 +23215,11 @@
     {
       "path": "docs/v2-world-150.md",
       "category": "document",
-      "bytes": 78035,
+      "bytes": 78139,
       "domains": [
         "world"
       ],
-      "sha256": "a36649118df0d876b1e2dc34731ff733752113650883efa5d82cb667e6b20527",
+      "sha256": "2c307e27473fd6a4778e4781d8a63b2b5f6a64e84d7d767227071edc0a2ef8ed",
       "lines": 524,
       "title": "ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지",
       "summary": "이 문서는 ver 2의 세계 하나를 정한다. 세계는 1490년부터 1639년까지 150년이다. 모든 생은 이 150년 안 어딘가에서 태어난다. 세계 쪽 인물과 큰 사건은 매 생 같고, 언제 어디서 태어나느냐에 따라 누구를 몇 살에 어떤 자리에서 만나는지가 달라진다. 주인공은 특정 세력에 묶이지 않는다.",

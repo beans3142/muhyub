@@ -34,6 +34,8 @@
 | documents | [docs/v2-forces.md](../../../docs/v2-forces.md) |
 | documents | [docs/v2-cast-150.md](../../../docs/v2-cast-150.md) |
 | documents | [docs/v2-lives.md](../../../docs/v2-lives.md) |
+| documents | [docs/v2-scale.md](../../../docs/v2-scale.md) |
+| documents | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) |
 | tools | [tools/v2_gate.js](../../../tools/v2_gate.js) |
 | tools | [tools/v2_mainstream.js](../../../tools/v2_mainstream.js) |
 | tools | [tools/v2_adjacent.js](../../../tools/v2_adjacent.js) |
@@ -84,6 +86,7 @@
 | sources | [data/arts_basic.js](../../../data/arts_basic.js) |
 | sources | [data/arts_named.js](../../../data/arts_named.js) |
 | sources | [data/arts_heir.js](../../../data/arts_heir.js) |
+| documents | [docs/v2-realms.md](../../../docs/v2-realms.md) |
 | documents | [docs/realm-baseline.md](../../../docs/realm-baseline.md) |
 | documents | [docs/p2-traits-realms.md](../../../docs/p2-traits-realms.md) |
 | documents | [docs/p3-arts.md](../../../docs/p3-arts.md) |
@@ -146,6 +149,8 @@
 | documents | [docs/p26-orgs.md](../../../docs/p26-orgs.md) |
 | documents | [docs/p5-careers.md](../../../docs/p5-careers.md) |
 | documents | [docs/trade-events.md](../../../docs/trade-events.md) |
+| documents | [docs/v2-scale.md](../../../docs/v2-scale.md) |
+| documents | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) |
 | tools | [tools/check_force_pledge.cjs](../../../tools/check_force_pledge.cjs) |
 | tools | [tools/check_family_economy.js](../../../tools/check_family_economy.js) |
 | tools | [tools/audit_member.js](../../../tools/audit_member.js) |
