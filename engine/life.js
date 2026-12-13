@@ -5208,7 +5208,7 @@ const GAP_TAUGHT = ['{who}가 소매만 털어 내 칼을 받아 냈다. 겨룬 
 function realmCap(P, n) {
   if (!n || n.legend) return 8;
   // 2026-12-09 QA: 동네 아이(골목대장·또래·동무)가 이류 솜씨로 「아직 멀었다, 바탕은 있구나」 하던 것. 아이는 아이의 경지다
-  if (/아이$|꼬마|동무|또래/.test(n.role || '') && (n.age == null || n.age < 16)) return (n.age || 10) >= 13 ? 1 : 0;
+  if (/아이$|꼬마|동무|또래|소년|소녀|골목대장/.test(n.role || '') && (n.age == null || n.age < 16)) return (n.age || 10) >= 13 ? 1 : 0;
   // 자리가 경지를 따라간다: 화경·현경에 이른 사람은 그 자리(seatLv)에 앉는다. 자리 없이 그 경지인 사람은 없다
   const b = roleBand(n.role); let c = Math.max(b && b[1] >= 6 ? b[1] : 5, n.seatLv || 0); // (2026-12-09 사용자: 맞수 상한을 억지로 풀지 않는다. 높은 경지의 맞수는 그 경지의 자리에 앉은 사람이다, rivalSeat) 맞수는 자리 없이도 천하제일을 다툴 수 있다(2026-12-09 사용자)
   const lim = topSeats(P), alive = r => (P.realm >= r ? 1 : 0) + (P.bonds || []).filter(x => x !== n && x.alive && x.realm >= r).length;
