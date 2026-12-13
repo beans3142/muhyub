@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `076b48daf9349500228e1fac7b36e36a40611dfda1e308219839d672c1bc6b9e`
+런타임 지문: `3a1869c6d5d3cfcde9ed454dfc89b575c59350a6153aa0ee58ade026e6d8cdee`
 
 ## 도메인별 핵심 경로
 
@@ -709,12 +709,12 @@ base: `(없음)`
 | [engine/foresee.js](../../../engine/foresee.js) | 451 | index.html #125, v2/index.html #127 |
 | [engine/forms.js](../../../engine/forms.js) | 267 | index.html #135, v2/index.html #137 |
 | [engine/fortune.js](../../../engine/fortune.js) | 198 | index.html #128, v2/index.html #130 |
-| [engine/foundation.js](../../../engine/foundation.js) | 181 | index.html #204, v2/index.html #206 |
+| [engine/foundation.js](../../../engine/foundation.js) | 182 | index.html #204, v2/index.html #206 |
 | [engine/gauge.js](../../../engine/gauge.js) | 238 | index.html #139, v2/index.html #141 |
 | [engine/grudge.js](../../../engine/grudge.js) | 177 | index.html #160, v2/index.html #162 |
 | [engine/heart.js](../../../engine/heart.js) | 622 | index.html #142, v2/index.html #144 |
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | index.html #157, v2/index.html #159 |
-| [engine/life.js](../../../engine/life.js) | 9499 | index.html #119, v2/index.html #121 |
+| [engine/life.js](../../../engine/life.js) | 9523 | index.html #119, v2/index.html #121 |
 | [engine/looks.js](../../../engine/looks.js) | 111 | index.html #150, v2/index.html #152 |
 | [engine/madness.js](../../../engine/madness.js) | 432 | index.html #167, v2/index.html #169 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | index.html #141, v2/index.html #143 |
@@ -736,7 +736,7 @@ base: `(없음)`
 | [engine/stakes.js](../../../engine/stakes.js) | 315 | index.html #131, v2/index.html #133 |
 | [engine/stance.js](../../../engine/stance.js) | 655 | index.html #198, v2/index.html #200 |
 | [engine/statuses.js](../../../engine/statuses.js) | 1072 | index.html #207, v2/index.html #222 |
-| [engine/talent.js](../../../engine/talent.js) | 695 | index.html #122, v2/index.html #124 |
+| [engine/talent.js](../../../engine/talent.js) | 744 | index.html #122, v2/index.html #124 |
 | [engine/talk.js](../../../engine/talk.js) | 327 | index.html #120, v2/index.html #122 |
 | [engine/ties.js](../../../engine/ties.js) | 403 | index.html #143, v2/index.html #145 |
 | [engine/tournaments.js](../../../engine/tournaments.js) | 433 | index.html #206, v2/index.html #208 |
@@ -931,7 +931,7 @@ base: `(없음)`
 | [data/traits_life.js](../../../data/traits_life.js) | 83 | index.html #9, v2/index.html #9 |
 | [data/traits_more.js](../../../data/traits_more.js) | 114 | index.html #11, v2/index.html #11 |
 | [data/traits_story.js](../../../data/traits_story.js) | 55 | index.html #25, v2/index.html #25 |
-| [data/traits_tune.js](../../../data/traits_tune.js) | 215 | index.html #170, v2/index.html #172 |
+| [data/traits_tune.js](../../../data/traits_tune.js) | 218 | index.html #170, v2/index.html #172 |
 | [data/v2book_a.js](../../../data/v2book_a.js) | 84 | v2/index.html #93 |
 | [data/v2book_b.js](../../../data/v2book_b.js) | 492 | v2/index.html #94 |
 | [data/warbook.js](../../../data/warbook.js) | 148 | index.html #46, v2/index.html #46 |
@@ -1142,6 +1142,7 @@ base: `(없음)`
 | [tools/v2_leads_doc.js](../../../tools/v2_leads_doc.js) | 90 | 직접 src 목록 없음 |
 | [tools/v2_mainstream.js](../../../tools/v2_mainstream.js) | 30 | 직접 src 목록 없음 |
 | [tools/v2_page.py](../../../tools/v2_page.py) | 22 | 직접 src 목록 없음 |
+| [tools/v2_realm_curve.js](../../../tools/v2_realm_curve.js) | 78 | 직접 src 목록 없음 |
 | [tools/v2_story.js](../../../tools/v2_story.js) | 27 | 직접 src 목록 없음 |
 | [tools/world_variety.js](../../../tools/world_variety.js) | 24 | 직접 src 목록 없음 |
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "076b48daf9349500228e1fac7b36e36a40611dfda1e308219839d672c1bc6b9e",
+  "runtimeFingerprint": "3a1869c6d5d3cfcde9ed454dfc89b575c59350a6153aa0ee58ade026e6d8cdee",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -12,9 +12,9 @@
     "data": 154,
     "document": 106,
     "entrypoint": 15,
-    "evidence": 570,
+    "evidence": 574,
     "skill": 2,
-    "tool": 194
+    "tool": 195
   },
   "domains": [
     {
@@ -747,7 +747,7 @@
           "target": "engine/world.js"
         },
         {
-          "src": "engine/life.js?v=20261214tangkid1",
+          "src": "engine/life.js?v=20261214realm1",
           "target": "engine/life.js"
         },
         {
@@ -759,7 +759,7 @@
           "target": "engine/flow.js"
         },
         {
-          "src": "engine/talent.js?v=20261213evtax1",
+          "src": "engine/talent.js?v=20261214realm1",
           "target": "engine/talent.js"
         },
         {
@@ -951,7 +951,7 @@
           "target": "engine/voice2.js"
         },
         {
-          "src": "data/traits_tune.js?v=20261213evtax1",
+          "src": "data/traits_tune.js?v=20261214realm1",
           "target": "data/traits_tune.js"
         },
         {
@@ -1087,7 +1087,7 @@
           "target": "engine/relationships.js"
         },
         {
-          "src": "engine/foundation.js?v=20261213evtax1",
+          "src": "engine/foundation.js?v=20261214realm1",
           "target": "engine/foundation.js"
         },
         {
@@ -1608,7 +1608,7 @@
           "target": "engine/world.js"
         },
         {
-          "src": "engine/life.js?v=20261214tangkid1",
+          "src": "engine/life.js?v=20261214realm1",
           "target": "engine/life.js"
         },
         {
@@ -1620,7 +1620,7 @@
           "target": "engine/flow.js"
         },
         {
-          "src": "engine/talent.js?v=20261213evtax1",
+          "src": "engine/talent.js?v=20261214realm1",
           "target": "engine/talent.js"
         },
         {
@@ -1812,7 +1812,7 @@
           "target": "engine/voice2.js"
         },
         {
-          "src": "data/traits_tune.js?v=20261213evtax1",
+          "src": "data/traits_tune.js?v=20261214realm1",
           "target": "data/traits_tune.js"
         },
         {
@@ -1948,7 +1948,7 @@
           "target": "engine/relationships.js"
         },
         {
-          "src": "engine/foundation.js?v=20261213evtax1",
+          "src": "engine/foundation.js?v=20261214realm1",
           "target": "engine/foundation.js"
         },
         {
@@ -18006,6 +18006,30 @@
       "domains": []
     },
     {
+      "path": "artifacts/realm-curve/after.txt",
+      "category": "evidence",
+      "bytes": 22294,
+      "domains": []
+    },
+    {
+      "path": "artifacts/realm-curve/before.txt",
+      "category": "evidence",
+      "bytes": 22557,
+      "domains": []
+    },
+    {
+      "path": "artifacts/realm-curve/gate_after.txt",
+      "category": "evidence",
+      "bytes": 625,
+      "domains": []
+    },
+    {
+      "path": "artifacts/realm-curve/gate_before.txt",
+      "category": "evidence",
+      "bytes": 625,
+      "domains": []
+    },
+    {
       "path": "data/agebook.js",
       "category": "data",
       "bytes": 33564,
@@ -20868,10 +20892,10 @@
     {
       "path": "data/traits_tune.js",
       "category": "data",
-      "bytes": 21901,
+      "bytes": 22472,
       "domains": [],
-      "sha256": "5b8c3f9c1ed5bad1d1f67faf850e270fbfc9b361e76f8bdea90ae5f781b5b3d2",
-      "lines": 215,
+      "sha256": "2692d034266206311f2650df389c03332d260e086b6fdcb11ccd75d9560e6c46",
+      "lines": 218,
       "summary": "특성 손질과 세부 능력치 연결. 모든 특성 파일과 engine/arms.js 뒤에 읽는다. 2026-12-09 사용자: \"특성의 개수가 적다\", \"천무지체는 왜 대가가 생겨… 오히려 약해서 말한 것\", \"세부 스탯 개편에 맞게 유의미하게\" 1) 이름만 다르고 뜻이 같은 것만 합친다(TRAIT_ALIAS: 옛 이름 → 남는",
       "registrations": [],
       "loadedBy": [
@@ -24105,12 +24129,12 @@
     {
       "path": "engine/foundation.js",
       "category": "code",
-      "bytes": 5303,
+      "bytes": 5453,
       "domains": [
         "cultivation"
       ],
-      "sha256": "fd659e37ac4482439324432ad9e6a0e80975affd683f53df8491213eb809c802",
-      "lines": 181,
+      "sha256": "e54acc8c1af94cc0181ad330efac3088b17f4a47ddbef9b80ded9a7448b405d0",
+      "lines": 182,
       "summary": "무인의 길, 단전 형성, 영약의 원기와 실제 내공을 분리한다.",
       "registrations": [],
       "loadedBy": [
@@ -24219,12 +24243,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1124507,
+      "bytes": 1130586,
       "domains": [
         "life"
       ],
-      "sha256": "45f29a4b4454a38983bf8c4e9d28917c26a40010e550c40e85da618af47d095c",
-      "lines": 9499,
+      "sha256": "0d61c567ceaa32af7c68de363ba06ffa09d4a3dc4b1afab04825b362b32b871f",
+      "lines": 9523,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -24958,12 +24982,12 @@
     {
       "path": "engine/talent.js",
       "category": "code",
-      "bytes": 74726,
+      "bytes": 79873,
       "domains": [
         "cultivation"
       ],
-      "sha256": "7c9abe8f344480ac755998e5031268b1cd56d93a9042226e37d66845e5e78881",
-      "lines": 695,
+      "sha256": "add3cb9885301a38a5eb68c27a5bec6ecd7d00187d9a80325391f9508c8dc25a",
+      "lines": 744,
       "summary": "19단계: 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성(docs/p19-talent.md). life.js가 LIFE.T의 함수를 연결 지점에서 부른다. 데이터: data/talentbook.js(새 재능·체질 보강), data/signature.js(사문 과정) ---------- 2-1 재능의 그릇: 자질이 ",
       "registrations": [
         "T"
@@ -25205,11 +25229,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 275481,
+      "bytes": 275479,
       "domains": [
         "presentation"
       ],
-      "sha256": "bce215effde407fcb938b474eae4afc6a0bb747f93d830d1f866ad19d29b82e4",
+      "sha256": "0ab604c18e6db49a2a70a9da3dd760d8593f864e24134054a902649554643584",
       "lines": 1940
     },
     {
@@ -27881,6 +27905,16 @@
       "registrations": []
     },
     {
+      "path": "tools/v2_realm_curve.js",
+      "category": "tool",
+      "bytes": 8542,
+      "domains": [],
+      "sha256": "9505e6d3baa2bd9ea05663e229ea95bfa69f0d8cee419d4db33d55412c26f5c5",
+      "lines": 78,
+      "summary": "재능·투자·특성 집단별 경지 성장 곡선(v2 생을 자동으로 굴린다). 80세 전에는 죽지 않게 한다(목숨의 운이 아니라 성장만 본다). node tools/v2_realm_curve.js [N=30] [집단,...] [--rows] 집단(시뮬레이션 쪽에서 강제한 것): A  평범: 근골·오성 35~55(하위~중간), 시작",
+      "registrations": []
+    },
+    {
       "path": "tools/v2_story.js",
       "category": "tool",
       "bytes": 2473,
@@ -29000,11 +29034,11 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 277303,
+      "bytes": 277301,
       "domains": [
         "presentation"
       ],
-      "sha256": "e612ae6567fa3b2bacf9d3d5f853e2872cc7abea6707ff96e1cbfe268704d6ac",
+      "sha256": "3cd6863bd1eacc6410bbe6efb73654fd2c66c7abf45924d52cc9b15562413e71",
       "lines": 1941
     },
     {
