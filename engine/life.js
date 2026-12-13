@@ -7464,7 +7464,7 @@ function* mercenary(P, f) {
   let w = 0;
   for (let i = 0; i < 3 && P.alive; i++) { const n = makeNpc(P, pk(P, ['적의 무사', '적의 낭인', '적의 조장']), [-1, 0]); const r = yield* fight(P, n, { lethal: i === 2 }); if (r.win) w++; else if (P.hurt >= 2) { say(P, '크게 다쳐 싸움터에서 물러났다.', 'ng', P.month); break; } }
   if (!P.alive) return;
-  P.wealth += 30 + w * 40; P.real = Math.min(1000, P.real + 80); P.flags.ronin = true;
+  P.wealth += 30 + w * 40; P.real = Math.min(1000, P.real + 80); if (!P.member) P.flags.ronin = true;
   if (f.t === '정') addFame(P, w * 120); else addFame(P, w * 120, 'infamy');
   say(P, `${w}번 이겼다. 삯 ${money(30 + w * 40)}을 받았다.`, w >= 2 ? 'ok' : '', P.month);
   addAch(P, '용병');
