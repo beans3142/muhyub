@@ -261,6 +261,8 @@ window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.w
     B = BOUT.create(spec); foeId = spec.foes[0].id;
     const f = B.fighters[foeId], img = $('#foe img');
     img.src = spec.foes[0].src || (window.CAST ? CAST.img(spec.foes[0].img) : img.src); img.alt = f.n;
+    // 게임이 보낸 키 비율: 상대가 나보다 작으면 작게, 크면 조금 크게 선다
+    if (spec.foes[0].hs && spec.me.hs) $('#foe').style.setProperty('--hs', Math.max(.5, Math.min(1.15, spec.foes[0].hs / spec.me.hs)).toFixed(3));
     if (spec.bg) document.body.style.setProperty('--bgimg', `url(${spec.bg})`);
     breathSet(0); lead(spec.line || `${f.n}와 마주 섰다.`.replace(/([가-힣])와 마주/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와') + ' 마주'));
     setTimeout(loop, 2200 / (window.BOUT_SPEED || 1));

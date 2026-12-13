@@ -202,7 +202,7 @@ const MOBW = c => c >= 4 ? '두텁다' : c >= 3 ? '얇아졌다' : c >= 1 ? '흩
 const imgOf = n => /[/.]/.test(n) ? n : CAST.img(n);
 function figHTML(m, side, s) {
   const imgs = m.mob ? m.mob.map((n, i) => `<img src="${imgOf(n)}" alt="" style="--i:${i}">`).join('') : `<img src="${imgOf(m.src || m.img)}" alt="${m.n}">`;
-  return `<figure class="fig ${side}${m.mob ? ' mob' : ''}${m.id === 'me' ? ' me' : ''}" data-id="${m.id}" style="--h:${s.h}vh;--x:${s.x}%;--y:${s.y}%;--d:${4 + Math.random()}s;z-index:${Math.round(s.y)}">${imgs}</figure>`;
+  return `<figure class="fig ${side}${m.mob ? ' mob' : ''}${m.id === 'me' ? ' me' : ''}" data-id="${m.id}" style="--h:${s.h * (m.mob ? 1 : m.hs || 1)}vh;--x:${s.x}%;--y:${s.y}%;--d:${4 + Math.random()}s;z-index:${Math.round(s.y)}">${imgs}</figure>`;
 }
 function plateHTML(m, side, s, seal) {
   const me = m.id === 'me';
@@ -247,7 +247,7 @@ function layout(side, list) {
     MEM[m.id] = { m, side };
     const seal = BOUT.GLYPH[(B && B.fighters[m.id] && B.fighters[m.id].sty) || m.sty || '강'];
     if (!fig(m.id)) flashEl.insertAdjacentHTML('beforebegin', figHTML(m, side, sl[m.id]));
-    else { const f = fig(m.id); f.style.setProperty('--h', sl[m.id].h + 'vh'); f.style.setProperty('--x', sl[m.id].x + '%'); f.style.setProperty('--y', sl[m.id].y + '%'); }
+    else { const f = fig(m.id); f.style.setProperty('--h', sl[m.id].h * (m.mob ? 1 : m.hs || 1) + 'vh'); f.style.setProperty('--x', sl[m.id].x + '%'); f.style.setProperty('--y', sl[m.id].y + '%'); }
     if (!plate(m.id)) {
       const html = plateHTML(m, side, sl[m.id], seal);
       if (side === 'foe') $('#platesFoe').insertAdjacentHTML('beforeend', html);

@@ -81,8 +81,7 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "cm": 156,
-  "build": "normal",
-  "fh": 0.97
+  "build": "normal"
  },
  "A09": {
   "age": 14,
@@ -6954,8 +6953,7 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "cm": 169,
-  "build": "normal",
-  "fh": 0.978
+  "build": "normal"
  },
  "A08_2_s2": {
   "age": 21,

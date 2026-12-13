@@ -10,7 +10,7 @@ body.paused * { animation-play-state: paused !important; }
 
 /* ---------- 상대 ---------- */
 .stage { position: fixed; inset: 0; }
-.foe { position: absolute; left: 50%; bottom: -2vh; height: 98vh; aspect-ratio: 531 / 1100; transform: translateX(-50%); transform-origin: 50% 100%; transition: transform .5s var(--ease), filter .6s; }
+.foe { position: absolute; left: 50%; bottom: -2vh; height: calc(98vh * var(--hs, 1)); aspect-ratio: 531 / 1100; transform: translateX(-50%); transform-origin: 50% 100%; transition: transform .5s var(--ease), filter .6s; }
 .foe img { width: 100%; height: 100%; display: block; filter: brightness(.42) contrast(1.15) drop-shadow(0 0 1px rgba(205, 215, 240, .55)) drop-shadow(14px -6px 22px rgba(150, 165, 200, .12)); animation: breathe 5s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes breathe { 50% { transform: scale(1.006, 1.012); } }
 .foe.near img { filter: brightness(.6) contrast(1.15) drop-shadow(0 0 2px rgba(225, 230, 250, .8)); }

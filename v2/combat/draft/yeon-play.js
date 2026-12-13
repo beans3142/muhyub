@@ -11,7 +11,7 @@ if (LIVE) {   // 게임이 명세를 보내 줄 때까지 기다린다
 } else { const { spec, joins } = BOUT_CAST(YEON.C, CAST.key); main(spec, joins); }
 // 명세를 연의가 읽는 장면 모양으로
 function liveCast(s) {
-  const m = f => ({ id: f.id || 'me', n: f.n, img: f.src || f.img, rk: f.rk, mob: f.mob ? f.mobImgs || [f.src || f.img, f.src || f.img, f.src || f.img] : null });
+  const m = f => ({ id: f.id || 'me', n: f.n, img: f.src || f.img, rk: f.rk, hs: f.hs, mob: f.mob ? f.mobImgs || [f.src || f.img, f.src || f.img, f.src || f.img] : null });
   return { place: s.place || '', line: s.line || '', bg: s.bg || '', ally: [m(Object.assign({ id: 'me' }, s.me)), ...(s.allies || []).map(m)], foe: s.foes.map(m), beats: [] };
 }
 function main(spec, joins) {

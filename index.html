@@ -1769,6 +1769,12 @@ function openBout(spec, gP) {
       if (f.mob) { f.src=new URL('v2/combat/world/img/M06.webp',document.baseURI).href;f.mobImgs=Array(5).fill(f.src); }
       else if(f.id!=='f1') f.src=await artURL(npcFace(f.npc || f,gP));
     }
+    // 2026-12-14: 싸움 화면도 장면과 같은 키(heightScale). 가장 큰 사람을 1로 두고 나머지는 그 비율로 작게 그린다
+    { const hsOf = (id, n) => n ? heightScale(id, n.tr, n.age, n.sex, n.uid || n.name || id) : heightScale(id, gP.traits, gP.age, gP.sex, gP.seed != null ? gP.seed : nameText(gP));
+      spec.me.hs = hsOf(portrait(gP), null); spec.foes.forEach((f, i) => { if (!f.mob) f.hs = i === 0 && n ? hsOf(npcFace(n, gP), n) : hsOf(npcFace(f.npc || f, gP), f.npc || f); });
+      (spec.allies || []).forEach(f => { if (!f.mob) f.hs = hsOf(npcFace(f.npc || f, gP), f.npc || f); });
+      const all = [spec.me, ...spec.foes, ...(spec.allies || [])].filter(f => f.hs), mx = Math.max(...all.map(f => f.hs));
+      all.forEach(f => { f.hs = Math.round(f.hs / mx * 1000) / 1000; }); }
     const bg = bgOf(gP, null); spec.bg = bg ? new URL(`art/bg/${bg}.webp`, document.baseURI).href : '';
     spec.place = (window.PLACES2 && PLACES2[gP.place] && PLACES2[gP.place].n) || '';
     const box = document.createElement('div'); box.className = 'bout-box'; box.innerHTML = `<iframe src="${new URL(`v2/combat/draft/${page}/index.html?live=1`, document.baseURI).href}" title="싸움"></iframe>`;

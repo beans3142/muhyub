@@ -17,8 +17,9 @@ const art = (n, x, y, h, o = {}) => {
   return g + `<img class="art${o.cls ? ' ' + o.cls : ''}" src="${IMG(n)}" alt="" style="left:${x}%;top:${y}%;height:${h}%;${tf}">`;
 };
 const who = (id, x, y, h, o = {}) => {
-  const m = id === 'me' ? { img: ME } : M[id]; if (!m) return '';
-  if (!m.mob) return art(m.img, x, y, h, o);
+  const m = id === 'me' ? (M.me && M.me.img ? M.me : { img: ME }) : M[id]; if (!m) return '';
+  // 게임이 보낸 키 비율(hs, 가장 큰 사람 1): 발 위치는 두고 키만 줄인다
+  if (!m.mob) { const k = m.hs || 1; return art(m.img, x, y + h * (1 - k), h * k, o); }
   const off = [[0, 6, .9], [16, 0, 1], [32, 8, .88], [8, -6, .74], [24, -8, .72]];
   return m.mob.map((n, i) => art(n, x + off[i][0] * h / 100, y + off[i][1], h * off[i][2], { flip: i % 2 ? 0 : o.flip, rot: o.rot })).reverse().join('');
 };
