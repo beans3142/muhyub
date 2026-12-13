@@ -463,19 +463,58 @@ window.V2_CAST_PORTRAITS = {
     "id": "연서진",
     "born": 1552,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_yeonseojin_s0"
+      ],
+      [
+        1,
+        "V2_yeonseojin_s1"
+      ],
+      [
+        2,
+        "V2_yeonseojin"
+      ],
+      [
+        3,
+        "V2_yeonseojin_s3"
+      ],
+      [
+        4,
+        "V2_yeonseojin_s4"
+      ]
+    ]
   },
   "매운학": {
     "id": "매운학",
     "born": 1552,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_maeunhak_s0"
+      ],
+      [
+        1,
+        "V2_maeunhak_s1"
+      ]
+    ]
   },
   "혁소운": {
     "id": "혁소운",
     "born": 1565,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_hyeoksoun_s0"
+      ],
+      [
+        1,
+        "V2_hyeoksoun_s1"
+      ]
+    ]
   },
   "도청하": {
     "id": "pr_do_cheongha",
@@ -487,13 +526,55 @@ window.V2_CAST_PORTRAITS = {
     "id": "pr_yeon_bihong",
     "born": 1496,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_yeonbihong_s0"
+      ],
+      [
+        1,
+        "V2_yeonbihong_s1"
+      ],
+      [
+        2,
+        "V2_yeonbihong"
+      ],
+      [
+        3,
+        "V2_yeonbihong_s3"
+      ],
+      [
+        4,
+        "V2_yeonbihong_s4"
+      ]
+    ]
   },
   "남궁린": {
     "id": "pr_namgung_rin",
     "born": 1496,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_namgungrin_s0"
+      ],
+      [
+        1,
+        "V2_namgungrin_s1"
+      ],
+      [
+        2,
+        "V2_namgungrin"
+      ],
+      [
+        3,
+        "V2_namgungrin_s3"
+      ],
+      [
+        4,
+        "V2_namgungrin_s4"
+      ]
+    ]
   },
   "당소미": {
     "id": "pr_dang_somi",
@@ -526,13 +607,55 @@ window.V2_CAST_PORTRAITS = {
     "id": "pr_wonji",
     "born": 1490,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_wonji_s0"
+      ],
+      [
+        1,
+        "V2_wonji_s1"
+      ],
+      [
+        2,
+        "V2_wonji"
+      ],
+      [
+        3,
+        "V2_wonji_s3"
+      ],
+      [
+        4,
+        "V2_wonji_s4"
+      ]
+    ]
   },
   "마철구": {
     "id": "pr_ma_cheolgu",
     "born": 1489,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_macheolgu_s0"
+      ],
+      [
+        1,
+        "V2_macheolgu_s1"
+      ],
+      [
+        2,
+        "V2_macheolgu"
+      ],
+      [
+        3,
+        "V2_macheolgu_s3"
+      ],
+      [
+        4,
+        "V2_macheolgu_s4"
+      ]
+    ]
   },
   "염소화": {
     "id": "pr_yeom_sohwa",
@@ -550,24 +673,108 @@ window.V2_CAST_PORTRAITS = {
     "id": "pr_seol_harin",
     "born": 1491,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_seolharin_s0"
+      ],
+      [
+        1,
+        "V2_seolharin_s1"
+      ],
+      [
+        2,
+        "V2_seolharin"
+      ],
+      [
+        3,
+        "V2_seolharin_s3"
+      ],
+      [
+        4,
+        "V2_seolharin_s4"
+      ]
+    ]
   },
   "곽은설": {
     "id": "pr_gwak_eunseol",
     "born": 1492,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_gwakeunseol_s0"
+      ],
+      [
+        1,
+        "V2_gwakeunseol_s1"
+      ],
+      [
+        2,
+        "V2_gwakeunseol"
+      ],
+      [
+        3,
+        "V2_gwakeunseol_s3"
+      ],
+      [
+        4,
+        "V2_gwakeunseol_s4"
+      ]
+    ]
   },
   "강소어": {
     "id": "pr_gang_soeo",
     "born": 1492,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_gangsoeo_s0"
+      ],
+      [
+        1,
+        "V2_gangsoeo_s1"
+      ],
+      [
+        2,
+        "V2_gangsoeo"
+      ],
+      [
+        3,
+        "V2_gangsoeo_s3"
+      ],
+      [
+        4,
+        "V2_gangsoeo_s4"
+      ]
+    ]
   },
   "방소연": {
     "id": "pr_bang_soyeon",
     "born": 1490,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_bangsoyeon_s0"
+      ],
+      [
+        1,
+        "V2_bangsoyeon_s1"
+      ],
+      [
+        2,
+        "V2_bangsoyeon"
+      ],
+      [
+        3,
+        "V2_bangsoyeon_s3"
+      ],
+      [
+        4,
+        "V2_bangsoyeon_s4"
+      ]
+    ]
   }
 };
