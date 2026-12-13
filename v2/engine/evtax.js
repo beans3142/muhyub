@@ -26,7 +26,7 @@ V2.wrapSrc = wrapMods;
 
 // ---------- 2. 갈래·꼴·연관·무게 ----------
 const T = G.V2_EVTAX, SKIP = new Set(T.SKIP), FRAME = T.FRAME, WAR_FRAMES = new Set(T.WAR_FRAMES);
-const NEED_AX = { realm: '경지', tierUp: '경지', bigWin: '경지', fame: '명성', infamy: '악명', career: '생업', rung: '직책', rankMin: '직책', member: '소속', lad: '소속', fid: '소속', fcat: '소속', side: '소속', force: '소속', nofid: '소속',
+const NEED_AX = { ph: '처지', pmMax: '풍모', realm: '경지', tierUp: '경지', bigWin: '경지', fame: '명성', infamy: '악명', career: '생업', rung: '직책', rankMin: '직책', member: '소속', lad: '소속', fid: '소속', fcat: '소속', side: '소속', force: '소속', nofid: '소속',
   nomember: '처지', heir: '태생', tag: '태생', rel: '인연', traitsAny: '특성', align: '성향', range: '지역', region: '지역', pm: '풍모', seat: '직책', age: '나이' };
 const COND_AX = [[/^rung|^rank|^ftier/, '직책'], [/^fame/, '명성'], [/^infamy/, '악명'], [/^trait:|^blade/, '특성'], [/^풍모:|^pm/, '풍모'], [/^biz|^career:/, '생업'], [/^arts|^realm|^noArts/, '경지'],
   [/^force|^og:|^member|^union|^school|^sp/, '소속'], [/^home:|^산$|^물$|^진$|^region|^place/, '지역'], [/^kids|^kin:|^married|^sib|^disciple/, '인연'], [/^poor|^rich|^wealth|^jail|^wanted|^hurt/, '처지'],
@@ -42,12 +42,12 @@ function tplTax(t) {
   if (n.mon) who.add('철');
   const strong = [...who].filter(x => !WEAK.has(x)).length;
   const chs = JSON.stringify(t.ch || []);
-  const form = back || t.src === '후속' ? '회수형' : t.who && (t.who.k === 'known' || t.who.k === 'family') || n.rel ? '연계형' : /thread:|follow|"fu"|hook|flag:/.test(chs) ? '분기형' : (t.ch || []).length <= 1 || t.src === '소문' ? '암시형' : '단발형';
+  const form = back || t.src === '후속' ? '회수형' : t.who && (t.who.k === 'known' || t.who.k === 'family') || n.rel ? '연계형' : /thread:|follow|"fu"|hook|flag:/.test(chs) ? '분기형' : (t.ch || []).length <= 1 || t.src === '소문' || n.wst === 'soon' || [].concat(n.ph || []).includes('전조') ? '암시형' : '단발형'; // 전쟁이 오기 전의 낌새는 암시형
   let cls = cls0, rank = base;
   if (rank < 4) rank = strong >= 2 ? Math.max(rank, 3) : strong === 1 ? Math.max(Math.min(rank, 3), 2) : Math.min(rank, 1);
   if (cls === '서브 스토리' && strong === 0) cls = '공통';
   if (cls === '직업' && rank < 2) rank = 2;
-  const war = t.src === '세계' || t.src === '큰' || T.WAR_RE.test(t.n || '') || !!(G.WARBOOK && G.WARBOOK.includes(t));
+  const war = t.src === '세계' || t.src === '큰' || T.WAR_RE.test(t.n || '') || !!(G.WARBOOK && G.WARBOOK.includes(t)) || !!(n.ph || n.war || n.wst);
   return (t._tax = { cls, form, rank, who: [...who], strong, war, fight: /싸움|"c":"싸움|death:/.test(chs), src: 'tpl:' + t.id });
 }
 let TPL_ID = null;
@@ -134,6 +134,19 @@ LIFE.EVX = {
   SLOT_RANK: { incident: 2, single: 2, meet: 2, state: 3, scope: 3, mask: 3, match: 3, heir: 3, career: 3, fitJob: 3, fitBond: 3, sect: 3, life: 3 },
   slotSkip(P, f, cap) { const r = this.SLOT_RANK[f] || 3, n = busyN(P); return r <= 1 ? n >= cap - 3 : r === 2 ? n >= cap - 1 : n >= cap; },
   tplTax, warFor,
+  // ver 2 사건 틀의 조건(need): ph 전쟁과의 단계(전조·현장·여파), region 사는 지방, pm/pmMax 풍모, seat 소속 안의 자리(low·mid·high)
+  tplOk(P, t) {
+    const n = t.need; if (!n) return true;
+    if (n.ph || n.war || n.wst) { const wf = warFor(P); if (!wf) return false; if (n.ph && ![].concat(n.ph).includes(wf.ph)) return false; if (n.war && ![].concat(n.war).includes(wf.w.id)) return false;
+      if (n.wst) { const st = P.year < wf.w.y ? 'soon' : P.year <= wf.w.end ? 'on' : 'after'; if (![].concat(n.wst).includes(st)) return false; } }
+    if (n.yr && (P.year < n.yr[0] || P.year > n.yr[1])) return false;
+    if (n.region) { const pl = G.PLACES2[P.place]; if (!pl || ![].concat(n.region).includes(pl.r)) return false; }
+    const pm = (P.apt && P.apt.풍모) || 50;
+    if (n.pm != null && pm < n.pm) return false;
+    if (n.pmMax != null && pm > n.pmMax) return false;
+    if (n.seat) { const r = P.member && !P.flags.ronin ? (P.member.rank || 0) : -1, s = r < 0 ? null : r >= 4 ? 'high' : r >= 2 ? 'mid' : 'low'; if (!s || ![].concat(n.seat).includes(s)) return false; }
+    return true;
+  },
 };
 function count(P, x) { const tl = P.v2 && (P.v2.tax = P.v2.tax || { cls: {}, form: {}, ph: {}, rank: {} }); if (!tl) return; tl.cls[x.cls] = (tl.cls[x.cls] || 0) + 1; tl.form[x.form] = (tl.form[x.form] || 0) + 1; tl.ph[x.ph] = (tl.ph[x.ph] || 0) + 1; tl.rank[x.rank] = (tl.rank[x.rank] || 0) + 1; }
 // 분류를 갈림길에 붙인다(V2.catOf를 바꾼다. 원정 장면은 제 분류를 그대로 쓴다)

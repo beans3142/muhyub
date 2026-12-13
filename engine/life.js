@@ -3002,6 +3002,7 @@ function tplOk(P, t) {
   if (t.who && t.who.k === 'known' && !P.bonds.some(b => b.alive && !b.captive && (t.who.rel ? b.rels.includes(t.who.rel) && tradeTie(t, b) : b.role === t.who.r))) return false;
   const n = t.need || {};
   if (n.age && (P.age < n.age[0] || P.age > n.age[1])) return false;
+  if ((n.ph || n.war || n.wst || n.yr || n.region || n.pm != null || n.pmMax != null || n.seat) && !(LIFE.EVX && LIFE.EVX.tplOk(P, t))) return false; // ver 2 조건: 전쟁과의 단계·지방·풍모·자리(v2/engine/evtax.js)
   // 늘그막의 대가에게 젊은 날의 일은 오지 않는다(2026-12-09 143세 생 QA: 백 살 넘어 노름빚·표물 되찾기·도장 깨기·첫 비무). 일흔부터 놀이·연애·표행·관문, 여든다섯부터 바깥 의뢰·협행·무대·가면까지
   if (!(n.age && n.age[1] >= 70) && ((P.age >= 70 && ELDER_NO70.has(t.src)) || (P.age >= 85 && ELDER_NO85.has(t.src)))) return false;
   if (n.realm && (P.realm < n.realm[0] || P.realm > n.realm[1])) return false;
@@ -3216,7 +3217,7 @@ function scene(P, facts, npc) {
     if (typeof f === 'string') { out.push(f); continue; }
     if (f.k && !cond(P, f.k, npc)) continue;
     let t = f.t;
-    if (f.lv) { let lv = LIFE.V ? LVN(LIFE.V.insight(P, f.by || null)) : 0; lv = Math.min(lv, factCap(P)); if(!f.witnessed&&!P.knownFacts?.[f.open])lv=Math.min(lv,2); const could3 = lv >= 3 && !!f.lv[3]; if (could3 && P.R() >= 0.35) lv = 2; /* 확신 단계(속사정·정답)는 눈이 밝아도 늘 보이지 않는다. 대개는 눈치 단계에서 멈추고 나머지는 대사와 고르기로 알게 한다(2026-12-09 143세 생: 현경이 되자 장면마다 끝에 「셋째 잔을 먼저 채워 주면 안다」「서신을 둔 사람은 따로 있다」가 답처럼 붙었다) */ const S3 = LIFE._f3 = LIFE._f3 || { n: 0, top: 0 }; if (could3) { S3.n++; if (lv >= 3) S3.top++; } t = null; for (let k = lv; k >= 0; k--) if (f.lv[k]) { t = f.lv[k]; if (f.open && k >= (f.at || 1)) seen.add(f.open); break; } }
+    if (f.lv) { let lv = LIFE.V ? LVN(LIFE.V.insight(P, f.by || null)) : 0; lv = Math.min(lv, factCap(P)); const raw = lv; if(!f.witnessed&&!P.knownFacts?.[f.open])lv=Math.min(lv,2); const could3 = lv >= 3 && !!f.lv[3]; if (could3 && P.R() >= 0.35) lv = 2; /* 확신 단계(속사정·정답)는 눈이 밝아도 늘 보이지 않는다. 대개는 눈치 단계에서 멈추고 나머지는 대사와 고르기로 알게 한다(2026-12-09 143세 생: 현경이 되자 장면마다 끝에 「셋째 잔을 먼저 채워 주면 안다」「서신을 둔 사람은 따로 있다」가 답처럼 붙었다) */ const S3 = LIFE._f3 = LIFE._f3 || { n: 0, top: 0 }; if (could3) { S3.n++; if (lv >= 3) S3.top++; } t = null; for (let k = lv; k >= 0; k--) if (f.lv[k]) { t = f.lv[k]; { let j = k; while (j > 1 && f.lv[j - 1] && /^그(?:[ 의는가이를도]|것|게|건|놈|때)/.test(f.lv[j])) j--; if (j < k) t = f.lv.slice(j, k + 1).filter(Boolean).join(" "); } /* 깊은 단계 글이 「그 ~」로 앞 단계를 받으면 앞 단계부터 이어 보인다(2026-12-13: 103줄이 가리킬 말 없이 떴다) */ if (f.open && (k >= (f.at || 1) || (k >= 2 && raw >= (f.at || 1)))) seen.add(f.open); break; } } /* 확신 글은 가려도(숨은 동기를 단정하지 않는다) 눈이 그만큼 밝으면 그 단서로 해 볼 선택지는 열린다. 2026-12-13: 확신 단계 가림 뒤로 셋째 단계에 걸린 선택지 120개가 한 번도 열리지 않았다 */
     else if (f.open) seen.add(f.open);
     if (t) out.push(t);
   }
@@ -9354,7 +9355,7 @@ LIFE.init = function () {
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
   LIFE.TPL_KIN_DONE = false;
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], ...Object.keys(G).filter(k => /^TRADE_[A-Z]+$/.test(k)).sort().flatMap(k => G[k] || []), /* 생업별 사건 책(data/trade_*.js) */ G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || [], G.STANDBOOK || [] /* 처지별 사건(T12) */, G.CROSSBOOK || [] /* 생업이 강호·관부와 얽히는 사건(T52) */);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], ...Object.keys(G).filter(k => /^TRADE_[A-Z]+$/.test(k)).sort().flatMap(k => G[k] || []), /* 생업별 사건 책(data/trade_*.js) */ G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || [], G.STANDBOOK || [] /* 처지별 사건(T12) */, G.CROSSBOOK || [] /* 생업이 강호·관부와 얽히는 사건(T52) */, G.V2BOOK || [] /* ver 2 사건 책(data/v2book_*.js) */);
   // 이야기의 결(T61): 데이터에 tone이 없으면 data/tonebook.js 표에서 붙인다(처절·아름·잔혹·통쾌·일상)
   for (const t of LIFE.TPL) if (t && t.id && !t.tone && G.EVENT_TONE && G.EVENT_TONE[t.id]) t.tone = G.EVENT_TONE[t.id];
   // 여러 사건이 같은 선택지 객체를 나눠 쓴다(예: 공용 '지나친다'). 결과 이야기가 서로 덮이지 않게 사건마다 복사한다
