@@ -2,7 +2,7 @@
 // 어디를 어떤 수법으로 왜 치는지 적고, 막힌 수는 빠졌다가 몇 수 뒤 「아까는 막혔지만 이번엔 무겁게」로 다시 열린다).
 // 간(5-gan)과 연의(yeon-play)가 쓴다. 판정은 하지 않는다. 판정기(BOUT)가 돌려준 사건만 읽는다.
 (() => {
-  const bat = s => { const c = String(s).charCodeAt(String(s).length - 1) - 0xac00; return c >= 0 && c <= 11171 ? c % 28 : 0; };
+  const bat = s => { const t = String(s).replace(/[^가-힣0-9]+$/, ''), c = t.charCodeAt(t.length - 1) - 0xac00; return c >= 0 && c <= 11171 ? c % 28 : 0; };
   const J = (w, a, b) => w + (bat(w) ? a : b);
   const RO = w => w + (bat(w) && bat(w) !== 8 ? '으로' : '로');
   const NUM = ['', '한', '두', '세', '네', '다섯', '여섯'];
@@ -109,6 +109,7 @@
     function record(choice, meta, evs) {
       if (!choice || choice.kind !== 'atk' || !choice.form) return;
       M.used.add(choice.form.n);
+      for (const x of evs || []) if (x.who === 'me') x._meta = meta || null;
       const e = (evs || []).find(x => x.who === 'me' && outOf(x.k));
       if (!e || !meta) return;
       const out = outOf(e.k);
@@ -122,7 +123,70 @@
       if (!r) return '';
       return r.fail && r.fail >= r.ok ? `아까 이렇게 받다가 놓쳤다.` : r.ok ? `아까 이렇게 받아 냈다.` : '';
     }
-    return Object.assign(M, { line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf });
+    // ---------- 장면 서술(2026-12-14 사용자: 무협 소설의 전투 장면처럼) ----------
+    // 판정기 사건을 그대로 읽되, 어디를 무엇으로 쳤고 상대·내 몸에 무엇이 남았는지 문장으로 적는다. 숫자·분류 글자는 쓰지 않는다
+    const TIP = { 검: '칼끝', 도: '칼끝', 부: '도끼날', 창: '창끝', 봉: '봉 끝', 편: '채찍 끝', 권: '주먹', 장: '손바닥', 지: '손끝', 조: '손끝', 각: '발끝', 퇴: '발끝', 암기: '손끝', 음공: '숨결', 독공: '손끝' };
+    const GUARD = { 검: '칼', 도: '칼', 부: '도끼 자루', 창: '창대', 봉: '봉', 편: '채찍 자루', 권: '팔뚝', 장: '손바닥', 지: '팔뚝', 조: '팔뚝', 각: '정강이', 퇴: '정강이', 암기: '비수', 음공: '소매', 독공: '소매' };
+    const wpnOf = f => { const w = String((f.forms && f.forms[0] && f.forms[0].weapon) || f.weapon || ''); return Object.keys(TIP).find(k => w.includes(k)) || (/비수|침/.test(w) ? '암기' : '검'); };
+    const noun = form => armOf(form)[0].replace(/[을를]$/, '');
+    const SHOWN = { 평: n => `${J(n, '이', '가')} 자세를 고쳐 잡는다.`, 쾌: (n, t) => `${n}의 ${t}${bat(t) ? '이' : '이'} 가볍게 떨린다.`, 강: n => `${n}의 어깨에 힘이 들어간다.`, 중: n => `${J(n, '이', '가')} 앞발에 몸무게를 싣는다.`, 유: n => `${J(n, '이', '가')} 힘을 빼고 기다린다.`, 변: (n, t) => `${n}의 ${J(t, '이', '가')} 흐릿하게 갈라진다.`, 환: n => `${n}의 몸이 겹쳐 보인다.` };
+    SHOWN.쾌 = (n, t) => `${n}의 ${J(t, '이', '가')} 가볍게 떨린다.`;
+    const SHOWN2 = { 평: n => `${J(n, '이', '가')} 숨을 고르며 거리를 좁힌다.`, 쾌: n => `${n}의 손목이 먼저 움직인다.`, 강: n => `${J(n, '이', '가')} 크게 휘두를 기세다.`, 중: n => `${n}의 발이 땅을 무겁게 디딘다.`, 유: n => `${n}의 칼이 물 흐르듯 따라붙는다.`, 변: n => `${n}의 손끝이 이쪽저쪽을 가리킨다.`, 환: n => `${n}의 그림자가 둘로 갈라진다.` };
+    let leadN = 0; const ROT = {};
+    const rot = (key, arr) => { ROT[key] = (ROT[key] || 0) + 1; return arr[(ROT[key] - 1) % arr.length]; };
+    const TRUE = { 평: '꾸밈 없는 수다', 쾌: '빠른 수다', 강: '힘으로 밀어붙이는 수다', 중: '몸무게를 실은 수다', 유: '감아 오는 수다', 변: '허초 뒤에 진짜가 온다', 환: '잔상 뒤에 진짜가 온다' };
+    const BODY = ['어깨를', '팔뚝을', '옆구리를', '허벅지를'];
+    // 상대가 들어오는 찰나의 머리말
+    function foeLead(plan) {
+      M.foePlan = plan;
+      const f = B.fighters[plan.who], st = window.BOUT.statusOf(B, plan.who).slice(0, 2).map(x => x.replace(/ · /g, ' ')), n = f.n;
+      const who = st.length ? `${n}(${st.join(', ')})` : n, sh = plan.shown || plan.myo, t = TIP[wpnOf(f)];
+      let out = ((leadN++ % 2 && SHOWN2[sh]) || SHOWN[sh] || SHOWN.평)(who, t) + ` ${J('「' + plan.art + '」', '이', '가').replace(/」(.)$/, '」\u2060$1')} 들어온다.`;
+      if (plan.aim) out += ` ${plan.aim} 쪽이다.`;
+      if (/버릇이 보인다/.test(plan.tell || '')) out += ` 저 발놀림은 아까 보았다. ${TRUE[plan.myo] || ''}.`;
+      return out.replace(/\s+/g, ' ').trim();
+    }
+    // 내 수가 낳은 일, 상대 수가 내게 낳은 일
+    let lastMeta = null;
+    const aim = meta => { lastMeta = meta || null; };
+    function say(e) {
+      const me = B.fighters.me, other = B.fighters[e.who === 'me' ? e.to : e.who];
+      if (e.k === 'fall' && !(B.fighters[e.who] || {}).mob) {
+        const f = B.fighters[e.who], g = GUARD[wpnOf(f)] || '칼', obj = g + (bat(g) ? '을' : '를');
+        if (e.who === 'me') return B.spec.spar ? `무릎이 꺾인다. 더는 버틸 수 없어 ${obj} 거두었다.` : '눈앞이 어두워진다. 손에서 힘이 빠져나간다.';
+        return B.spec.spar ? `${J(f.n, '이', '가')} ${obj} 거두며 한 걸음 물러섰다. 승부가 났다.` : `${J(f.n, '이', '가')} 무너지듯 쓰러졌다.`;
+      }
+      const ON = other && (other.n || '상대');
+      if (!other || other.mob || !['hit', 'break', 'slip', 'block', 'parry', 'evade', 'miss', 'counter'].includes(e.k)) return '';
+      if (e.k === 'counter') { const nn2 = e.who === 'me' ? noun((me.forms || []).find(x => x.n === e.art) || { n: e.art }) : ''; return e.who === 'me' ? `${J(ON, '이', '가')} 내 수를 읽고 먼저 파고들었다. ${J(nn2, '이', '가')} 닿기도 전에 내 몸이 먼저 맞았다.` : `오는 수를 읽고 먼저 들어갔다. ${J(art, '이', '가')} 닿기 전에 ${ON}의 몸이 먼저 흔들렸다.`; }
+      const art = `「${e.art}」`, deep = e.maim && e.wlv ? Math.min(2, e.wlv - 1) : e.dmg >= .22 ? 2 : e.dmg >= .1 ? 1 : 0;
+      const place = x => x.who === 'me' && x._meta && x._meta.part === x.maim && x._meta.spotName ? x._meta.spotName : x.maim;
+      const WL = ['', '얕은 상처가 남았다', '깊은 상처가 남았다', '뼈에 닿는 상처가 났다'];
+      const wound = x => x.maim ? ` ${x.to === 'me' ? '내' : ON + '의'} ${place(x)}${x.wwas ? '의 상처가 더 벌어졌다' : '에 ' + (WL[x.wlv] || WL[1])}.` : '';
+      if (e.who === 'me') {
+        const form = (me.forms || []).find(x => x.n === e.art) || { n: e.art }, nn = noun(form), n = ON, spot = e._meta && e._meta.spotName, at = e._meta && (e._meta.home || e._meta.at);
+        const g = GUARD[wpnOf(other)] || '칼', where = spot ? `${RO(spot)} 날아든 ` : '';
+        if (e.k === 'block') return `${J(n, '이', '가')} ${g}${bat(g) ? '을' : '를'} 세워 ${where}${J(nn, '을', '를')} 쳐 냈다. 손끝이 저릿하다.`;
+        if (e.k === 'parry') return `${n}의 ${g}${bat(g) ? '이' : '가'} ${J(nn, '을', '를')} 옆으로 흘렸다. 내 몸이 앞으로 쏠린다.`;
+        if (e.k === 'evade') return e.note === '저절로' ? `${J(nn, '이', '가')} ${spot ? J(spot, '을', '를') + ' 비껴' : ''} 빗나갔다.`.replace(/\s+/g, ' ') : `${J(n, '이', '가')} 반 보 비켜섰다. ${J(nn, '이', '가')} 허공을 가른다.`;
+        if (e.k === 'miss') return `잔상을 쳤다. ${J(nn, '이', '가')} 빈 곳을 꿰뚫는다.`;
+        const pre = e.k === 'slip' ? (e.guard === '되받아치기' ? `${J(n, '이', '가')} 맞받아치려다 한 박자 늦었다. ` : `${J(n, '이', '가')} 받으려다 놓쳤다. `) : e.k === 'break' ? `${n}의 막는 손을 밀어내고 ` : '';
+        const verb = ['스치고 지나갔다', '파고들었다', '깊이 박혔다'][deep];
+        const fx = deep && at ? { wrist: ` ${n}의 ${TIP[wpnOf(other)]}${bat(TIP[wpnOf(other)]) ? '이' : '가'} 처진다.`, legs: rot('legs', [` ${n}의 디딤발이 흔들린다.`, ` ${J(n, '이', '가')} 한쪽 무릎을 짚을 뻔했다.`]), flank: rot('flank', [` ${n}의 허리가 꺾인다.`, ` ${J(n, '이', '가')} 옆구리를 움켜쥔다.`]), torso: ` ${n}의 숨이 턱 막힌다.`, face: rot('face', [` ${J(n, '이', '가')} 고개를 젖혔다.`, ` ${n}의 뺨에 핏줄기가 그어졌다.`, ` ${J(n, '이', '가')} 눈을 찡그리며 물러섰다.`]), neck: ` ${J(n, '이', '가')} 목을 감싸 쥔다.`, blade: ` ${n}의 손이 흔들린다.` }[at] || '' : '';
+        return `${pre}${J(nn, '이', '가')} ${spot ? spot + [bat(spot) ? '을' : '를', bat(spot) && bat(spot) !== 8 ? '으로' : '로', '에'][deep] + ' ' : ''}${verb}.${e.crit ? ' 급소였다.' : ''}${fx}${e.stag ? ` ${J(n, '이', '가')} 무게에 눌려 굳었다.` : ''}${wound(e)}`.replace(/\s+/g, ' ').trim();
+      }
+      if (e.to !== 'me') return '';
+      const mg = GUARD[wpnOf(me)] || '칼', n = ON;
+      if (e.k === 'block') return `${mg}${bat(mg) ? '을' : '를'} 세워 ${J(art, '을', '를')} 받았다.${e.myo === '강' || e.myo === '중' ? ' 팔이 울린다.' : ''}`;
+      if (e.k === 'parry') return `${J(art, '을', '를')} 흘려 냈다. ${J(n, '이', '가')} 앞으로 쏠렸다.`;
+      if (e.k === 'evade') return e.note === '저절로' ? `${J(art, '이', '가')} 옷자락을 스치고 빗나갔다.` : `몸을 비켜 ${J(art, '을', '를')} 흘려보냈다.`;
+      if (e.k === 'miss') return `${J(n, '이', '가')} 내 잔상을 쳤다. ${J(art, '이', '가')} 허공을 갈랐다.`;
+      const pre = e.k === 'slip' ? (e.guard === '되받아치기' ? '맞받아치려다 늦었다. ' : '받으려다 놓쳤다. ') : e.k === 'break' ? rot('brk', [`막은 ${mg}째 밀려났다. `, `${mg}${bat(mg) && bat(mg) !== 8 ? '으로' : '로'} 받았지만 힘에 밀렸다. `, `막아 선 ${J(mg, '이', '가')} 튕겨 나갔다. `]) : '';
+      const fa = M.foePlan && M.foePlan.who === e.who && M.foePlan.art === e.art ? M.foePlan.aim : null;
+      const where = e.maim ? `${e.maim}${bat(e.maim) ? '을' : '를'}` : (fa ? fa + (bat(fa) ? '을' : '를') : rot('body', BODY));
+      return `${pre}${J(art, '이', '가')} ${where} ${rot('v' + deep, [['스쳤다', '훑고 지나갔다'], ['파고들었다', '베어 들었다'], ['깊이 베고 지나갔다', '깊숙이 꿰뚫었다']][deep])}.${e.crit ? ' 급소다.' : ''}${e.stag ? ' 무게에 눌려 몸이 굳었다.' : ''}${wound(e)}`.replace(/\s+/g, ' ').trim();
+    }
+    return Object.assign(M, { line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf, foeLead, aim, say });
   }
   window.MOVES = { mem, whatOf, armOf, GRP, PARTSPOT, J };
 })();

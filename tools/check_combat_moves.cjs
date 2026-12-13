@@ -51,4 +51,17 @@ ok('받는 법에는 겪은 일만 붙는다', () => {
   assert.equal(M.guardNote('강', '막기'), '아까 이렇게 받다가 놓쳤다.');
   assert.equal(M.guardNote('강', '흘리기'), '');
 });
+ok('장면 서술: 어디를 무엇으로 쳤고 무엇이 남았는지, 분류 글자·깨진 조사 없이', () => {
+  const meta = M.line(light, '쾌', 'flank');
+  const evs = [{ k: 'hit', who: 'me', to: 'f1', art: '독수낙화', dmg: .3, maim: '몸통', wlv: 2 }, { k: 'block', who: 'me', to: 'f1', art: '독수낙화' }];
+  M.record({ kind: 'atk', form: light, myo: '쾌' }, meta, evs);
+  const a = M.say(evs[0]), b = M.say(evs[1]);
+  assert.match(a, /^비수가 옆구리로 (파고들었다|베어 들었다)\..*옆구리에 깊은 상처가 남았다\.$/);
+  assert.match(b, /옆구리로 날아든 비수를 쳐 냈다/);
+  M.foeLead({ who: 'f1', art: '분광', myo: '변', shown: '변', aim: '오른팔', tell: '' });
+  const c = M.say({ k: 'hit', who: 'f1', to: 'me', art: '분광', dmg: .05 }), d = M.say({ k: 'fall', who: 'me' });
+  assert.match(c, /^「분광」이 오른팔을 (스쳤다|훑고 지나갔다)\.$/);
+  assert(d.length > 0);
+  for (const x of [a, b, c, d]) assert(!/undefined|크게 상함가|환\(幻\)다|[가-힣]이가|을를/.test(x), x);
+});
 console.log(n + ' combat move checks passed');

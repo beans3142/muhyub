@@ -102,7 +102,7 @@ async function showCut(c) {
 }
 // 판정기 사건을 연의 컷의 사건 모양으로
 function beat(e) {
-  const s = BOUT.say(B, e);
+  const s = (MV && MV.say(e)) || BOUT.say(B, e);
   if (['hit', 'break', 'slip'].includes(e.k)) { const toMe = e.to === 'me' || (B.fighters[e.to] && B.fighters[e.to].side !== 'foe'); return { k: e.maim ? 'maim' : toMe ? 'hurt' : 'hit', who: e.who, to: e.to, art: e.art, s, fx: e.dmg >= .2 || e.kill >= 2 ? e.fx || null : null }; }
   if (['block', 'parry', 'evade'].includes(e.k)) { const toMe = B.fighters[e.to] && B.fighters[e.to].side !== 'foe'; return { k: toMe ? 'hurt' : 'hit', soft: e.k, who: e.who, to: e.to, art: e.art, s }; }
   if (e.k === 'fall' || e.k === 'rout') return { k: 'fall', who: e.by || lastBy, to: e.who, art: e.art, s };
@@ -128,8 +128,10 @@ function haltCut() {
   h.choices = [{ cat: '공격', t: mv ? mv.name : `「${good.n}」로 ${tg.n} 무리를 친다`, s: mv ? mv.sub : `${w}` },
     { cat: '방어', t: '칼을 세워 받는다', s: '크게 줄인다 · 무거운 수엔 깨진다' },
     { cat: '회피', t: me.hp < .3 && spec.canFlee ? '틈을 보아 빠진다' : '옆으로 비킨다', s: me.hp < .3 && spec.canFlee ? '싸움은 진 것이 된다' : '빠르기 싸움 · 차례가 빨리 돌아온다' }];
+  const re = mv && !end ? MV.reopens(k => BOUT.owned(me, k), good, good, new Set([mv.at]))[0] : null;
+  if (re) h.choices.splice(1, 0, { cat: '다시', t: re.name, s: re.sub });
   const item=BOUT.aidFor(B);if(item)h.choices.push({cat:'용약',t:item+'을 쓴다',s:'품속의 약을 쓴다. 그사이 상대가 움직인다.'});
-  return { h, tg, good, w, item, mv, mk };
+  return { h, tg, good, w, item, mv, mk, re };
 }
 window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.waiting(B) === 'me') window.BOUT_COMMAND(BOUT.autoChoice(B)); };
 async function run() {
@@ -143,6 +145,8 @@ async function run() {
     else if (id === 'me') {
       const H = haltCut(), d = await showCut(H.h); cat = await ask(d); window.NEXT = null; await sleep(420); d.classList.add('decided');
       const flee = cat === '회피' && B.fighters.me.hp < .3 && spec.canFlee;
+      if (cat === '다시') { cat = '공격'; H.mv = H.re; H.good = H.re.form; H.mk = H.re.myo; }
+      if (cat === '공격' && MV) MV.aim(H.mv);
       evs = BOUT.act(B, cat?.statusChoice?cat.statusChoice:cat==='용약'?{kind:'item',item:H.item}:cat === '공격' ? { kind: 'atk', form: H.good, weight: H.w, myo: H.mk, target: H.tg.id, spot: H.mv && H.mv.part || undefined } : cat === '방어' ? { kind: 'guard', guard: '막기' } : flee ? { kind: 'flee' } : { kind: 'evade' });
       if (cat === '공격' && MV && H.mv) MV.record({ kind: 'atk', form: H.good, myo: H.mk }, H.mv, evs);
     } else evs = (window.BOUT_AUTO && window.BOUT_AUTO.on) ? BOUT.step(B) : BOUT.step(B, () => POLR[pol()]);

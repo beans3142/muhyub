@@ -187,3 +187,5 @@ body.frozen .lead { opacity: .8; }
 .labels { z-index: 11; }
 @media (max-width: 760px) { .label.box { padding: 7px 9px 8px; } .label.box b { font-size: 13.5px; line-height: 1.4; } .label.box small { font-size: 11px; } .label.box em { display: none; } }
 @media (max-width: 760px) { .label.box { background: rgba(10, 9, 8, .93); } }
+/* 폰: 풀이는 누른 상자만 펼친다 */
+@media (max-width: 760px) { .label.box small { display: none; } .label.box.armed small { display: block; } .label.box.armed { border-color: rgba(240, 214, 160, .75); } .label.box.armed::after { content: '한 번 더 누르면 이 수로 간다'; display: block; margin-top: 4px; font-size: 10.5px; color: #e8cf98; } }

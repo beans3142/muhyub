@@ -12,7 +12,7 @@
     "data": 155,
     "document": 106,
     "entrypoint": 15,
-    "evidence": 602,
+    "evidence": 603,
     "skill": 2,
     "tool": 196
   },
@@ -2117,10 +2117,10 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 277480,
+      "bytes": 278030,
       "domains": [],
-      "sha256": "eb69909d45fd692957236ea190bcd43e4b362ba4abd5cd6c10e6205bdcd8fe90",
-      "lines": 1268,
+      "sha256": "f35138752c1756e47a46393b2aabebcb752fc45614b83e151859ded41489596e",
+      "lines": 1270,
       "title": "인수인계 — 강호 천만 분의 일",
       "summary": "- 진입점은 README.md와 docs/kb/index.md. 도메인별 안내, 생성 코드·문서 목록, 검색 HTML을 추가했다.",
       "role": "history",
@@ -15000,49 +15000,55 @@
     {
       "path": "artifacts/qa-combat-moves/after-mobile-02-atk.jpg",
       "category": "evidence",
-      "bytes": 104311,
+      "bytes": 95326,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-mobile-04-atk.jpg",
       "category": "evidence",
-      "bytes": 134931,
+      "bytes": 124422,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-mobile-05-def.jpg",
       "category": "evidence",
-      "bytes": 104877,
+      "bytes": 97751,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-mobile-08-atk.jpg",
       "category": "evidence",
-      "bytes": 159804,
+      "bytes": 141905,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-combat-moves/after-mobile-armed.jpg",
+      "category": "evidence",
+      "bytes": 88251,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-pc-02-atk.jpg",
       "category": "evidence",
-      "bytes": 73060,
+      "bytes": 73036,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-pc-04-atk.jpg",
       "category": "evidence",
-      "bytes": 91808,
+      "bytes": 92359,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-pc-05-def.jpg",
       "category": "evidence",
-      "bytes": 79551,
+      "bytes": 81621,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/after-pc-08-atk.jpg",
       "category": "evidence",
-      "bytes": 112688,
+      "bytes": 110723,
       "domains": []
     },
     {
@@ -15072,43 +15078,43 @@
     {
       "path": "artifacts/qa-combat-moves/before-pc-02-atk.jpg",
       "category": "evidence",
-      "bytes": 55117,
+      "bytes": 55105,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/before-pc-04-atk.jpg",
       "category": "evidence",
-      "bytes": 60903,
+      "bytes": 60915,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/before-pc-05-def.jpg",
       "category": "evidence",
-      "bytes": 73748,
+      "bytes": 73749,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/before-pc-08-atk.jpg",
       "category": "evidence",
-      "bytes": 76178,
+      "bytes": 76210,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/checks.txt",
       "category": "evidence",
-      "bytes": 1191,
+      "bytes": 951,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/log-after-mobile.json",
       "category": "evidence",
-      "bytes": 12197,
+      "bytes": 12254,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/log-after-pc.json",
       "category": "evidence",
-      "bytes": 12427,
+      "bytes": 16049,
       "domains": []
     },
     {
@@ -15120,13 +15126,13 @@
     {
       "path": "artifacts/qa-combat-moves/log-before-pc.json",
       "category": "evidence",
-      "bytes": 11059,
+      "bytes": 13250,
       "domains": []
     },
     {
       "path": "artifacts/qa-combat-moves/report.html",
       "category": "evidence",
-      "bytes": 15030,
+      "bytes": 22116,
       "domains": []
     },
     {
@@ -26651,10 +26657,10 @@
     {
       "path": "tools/check_combat_moves.cjs",
       "category": "tool",
-      "bytes": 3843,
+      "bytes": 4922,
       "domains": [],
-      "sha256": "2dd568a8550dd9e5160549b02652244e8ed55516e9fe60be754d1515c96b99a0",
-      "lines": 54,
+      "sha256": "8d53783cfc389a1c998f87cf81600c113bdcceaf53feb39dcbba5e2bb780e03c",
+      "lines": 67,
       "summary": "싸움 선택지 문구와 합 사이 기억 검사(2026-12-14): 판정 예고 문구가 없고, 막힌 길은 빠졌다가 몇 수 뒤 다시 열린다. node tools/check_combat_moves.cjs",
       "registrations": []
     },
@@ -28389,7 +28395,7 @@
       "category": "entrypoint",
       "bytes": 1166,
       "domains": [],
-      "sha256": "9ec5fa74bd9dae118b45d3b4c88ef3d75bf56d3be9f0b8e1cc5baaace9b4886a",
+      "sha256": "9591ed1291b0065ad19058595287c554a0c96723ef41521f577486d1a1ab7f72",
       "lines": 23
     },
     {
@@ -28405,7 +28411,7 @@
       "category": "entrypoint",
       "bytes": 1178,
       "domains": [],
-      "sha256": "1fbfae785f23fbd1286c71bc440756263f5bfa9673fbff013f915c0d5c4f68e0",
+      "sha256": "d2a68f30c91c3539b9731c5f3db594cb3fd5033555b7222df848d42738656d9f",
       "lines": 23
     },
     {
@@ -28413,24 +28419,24 @@
       "category": "entrypoint",
       "bytes": 1169,
       "domains": [],
-      "sha256": "e34c961264428618b4990943df59a1b9d6317bec43344de2610c8a3f6c3f4e4e",
+      "sha256": "f63b541174ef2f1da7406057daa7df7e1767dad082f54f3693648b1a521eb906",
       "lines": 23
     },
     {
       "path": "v2/combat/draft/5-gan/gan.css",
       "category": "code",
-      "bytes": 17119,
+      "bytes": 17485,
       "domains": [],
-      "sha256": "5104d04b1401fa662d27cf976a23e99eca23bb9719c58a89f0cab2f89283e13f",
-      "lines": 189
+      "sha256": "fe8fc35729a2c5098ef42e5b227856be22971135db5ef95a342a6ad15068506c",
+      "lines": 191
     },
     {
       "path": "v2/combat/draft/5-gan/gan.js",
       "category": "code",
-      "bytes": 29286,
+      "bytes": 31672,
       "domains": [],
-      "sha256": "f0019f43d7c77577cb360795ee1d1115743ad8afebab1ab9c6cc2ee0b7425e31",
-      "lines": 306,
+      "sha256": "1fb96da78692e4e4cf6c6bbd56c51bf1f7e03f6ef2117a357a72ce7c7d1a3ad1",
+      "lines": 319,
       "summary": "시안 5 · 간 — 찰나의 빛. 상대가 움직이는 찰나 시간이 멎고, 상대 몸 곳곳에 빛이 맺힌다. 세 선택에서 시작한다. 직접 겪은 실패와 관찰로 대응·공격이 늘어나며 최대 일곱 자리를 쓴다. 시간 제한은 없다. 빛 자리(상대 그림 기준 %)",
       "registrations": []
     },
@@ -28439,7 +28445,7 @@
       "category": "entrypoint",
       "bytes": 1524,
       "domains": [],
-      "sha256": "22269aff80064121a3799f60a08034d11a47d2c0692129a670e16092da2e1f0c",
+      "sha256": "6ec5f6a87f6e844f5fef74138ec90b47a6406efa0584a319540dca1f9c03de2b",
       "lines": 38
     },
     {
@@ -28671,10 +28677,10 @@
     {
       "path": "v2/combat/draft/moves.js",
       "category": "code",
-      "bytes": 11998,
+      "bytes": 21316,
       "domains": [],
-      "sha256": "f2d981af49b4006b17a7745282e761435ef688c6b277bbdd4c5247e0f730504e",
-      "lines": 128,
+      "sha256": "76f6cb7b26bcdb6136b6f59f1c0c341ee4f1b430fb025e5508065401915d735a",
+      "lines": 192,
       "summary": "내 수를 장면으로 적고, 한 싸움 동안 겪은 일을 기억한다(2026-12-14 사용자: 미래를 알면 안 된다. 「결이 맞는다」 같은 판정 예고 대신 어디를 어떤 수법으로 왜 치는지 적고, 막힌 수는 빠졌다가 몇 수 뒤 「아까는 막혔지만 이번엔 무겁게」로 다시 열린다). 간(5-gan)과 연의(yeon-play)가 쓴다. ",
       "registrations": []
     },
@@ -28701,10 +28707,10 @@
     {
       "path": "v2/combat/draft/yeon-play.js",
       "category": "code",
-      "bytes": 14057,
+      "bytes": 14406,
       "domains": [],
-      "sha256": "81adb7f7551e3ae2cad027910c10f1d7be536babbd411e41fa3ffcefa5db4ee8",
-      "lines": 170,
+      "sha256": "444d3c70461363cebfdb0bd0a8650201542a54acd6c4f46287e32705ea03e6fb",
+      "lines": 174,
       "summary": "연의 재생기: yeon-core 의 컷 목록을 세 가지 판으로 보여 준다. page  — 만화 한 쪽에 컷이 하나씩 붙고(격자가 늘어난다), 셋이 차면 쪽을 넘긴다. 타격 컷은 쪽 전체가 흔들린다. scroll — 세로 웹툰. 컷이 아래로 이어 붙고 화면이 따라 내려간다. 효과음이 칸 밖으로 튀어나온다. one   — 한",
       "registrations": []
     },

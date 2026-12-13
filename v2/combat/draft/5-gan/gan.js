@@ -63,7 +63,11 @@ async function moment() {
     lab.innerHTML = (L.art ? `<em>${L.art}</em>` : '') + `<b>${L.name}</b><small>${L.sub}</small>`;
     lab.classList.add('box'); lab.dataset.i = i;
     const hot = on => { if (busy) return; b.classList.toggle('hot', on); lab.classList.toggle('hot', on); box.classList.toggle('aim', on); labels.classList.toggle('aim', on); const ln = document.querySelector(`#leads path[data-i="${i}"]`); ln && ln.classList.toggle('hot', on); document.querySelector('#leads').classList.toggle('aim', on); };
-    for (const el of [b, lab]) { el.addEventListener('mouseenter', () => hot(true)); el.addEventListener('mouseleave', () => hot(false)); el.addEventListener('click', () => pick(L, b, lab)); }
+    for (const el of [b, lab]) { el.addEventListener('mouseenter', () => hot(true)); el.addEventListener('mouseleave', () => hot(false)); el.addEventListener('click', () => {
+      // 폰: 상자는 한 줄 이름만 보이고, 한 번 누르면 풀이가 펼쳐지며, 한 번 더 누르면 고른다(상자 일곱이 인물을 덮지 않게)
+      if (innerWidth <= 760 && !lab.classList.contains('armed')) { for (const x of labels.children) x.classList.remove('armed', 'hot'); for (const x of box.children) x.classList.remove('hot'); document.querySelectorAll('#leads path').forEach(x => x.classList.remove('hot')); lab.classList.add('armed'); hot(true); layoutBoxes(S); return; }
+      pick(L, b, lab);
+    }); }
     b.addEventListener('focus', () => hot(true)); b.addEventListener('blur', () => hot(false));
     box.appendChild(b); labels.appendChild(lab);
   });
@@ -73,8 +77,11 @@ async function moment() {
 // 선택지 상자(2026-12-14 사용자 스케치): 빛은 몸 위에 그대로 두고, 글은 양옆 칸의 상자에 모아 빛과 선으로 잇는다. 글이 그림 위에 흩어지거나 서로 겹치지 않는다
 function layoutBoxes(S) {
   const mob = innerWidth <= 760, W = innerWidth, H = innerHeight, labs = [...$('#labels').children];
-  const colW = mob ? Math.floor((W - 30) / 2) : Math.min(380, Math.floor(W * .27));
-  const colX = { l: mob ? 10 : Math.round(W * .03), r: mob ? W - 10 - colW : Math.round(W * .97) - colW };
+  // 폰: 빛이 맺힌 가운데 띠를 비우고 양옆에만 상자를 둔다(상자가 빛을 덮지 않게)
+  const gx = S.lights.map(L => spot(L.at)[0]), gl = Math.min(...gx) - 20, gr = Math.max(...gx) + 20;
+  const colWs = mob ? { l: Math.max(112, Math.min(180, Math.floor(gl - 10))), r: Math.max(112, Math.min(180, Math.floor(W - 10 - gr))) } : null;
+  const colW = mob ? Math.max(colWs.l, colWs.r) : Math.min(380, Math.floor(W * .27));
+  const colX = { l: mob ? 10 : Math.round(W * .03), r: mob ? W - 10 - colWs.r : Math.round(W * .97) - colW };
   const lr = $('#lead').getBoundingClientRect(), leadBottom = $('#lead').textContent ? lr.bottom + 14 : 70;
   const roof = { l: leadBottom, r: mob ? leadBottom : 176 }, floor = H - 72;
   const items = labs.map((lab, k) => { const L = S.lights[k], [x, y] = spot(L.at); return { lab, x, y, side: mob ? (x < W / 2 ? 'l' : 'r') : (AT[L.at].x < 50 ? 'l' : 'r') }; });
@@ -86,14 +93,17 @@ function layoutBoxes(S) {
   for (const side of ['l', 'r']) {
     const col = items.filter(t => t.side === side).sort((a, b) => a.y - b.y);
     let bottom = roof[side] - 8;
-    for (const t of col) { t.lab.style.left = colX[side] + 'px'; t.lab.style.right = ''; t.lab.style.width = colW + 'px'; t.lab.classList.toggle('to-l', side === 'l'); t.lab.classList.toggle('to-r', side === 'r'); const top = Math.max(t.y - 22, bottom + 8); t.lab.style.top = top + 'px'; bottom = top + t.lab.offsetHeight; }
+    for (const t of col) { t.lab.style.left = colX[side] + 'px'; t.lab.style.right = ''; t.lab.style.width = (mob ? colWs[side] : colW) + 'px'; t.lab.classList.toggle('to-l', side === 'l'); t.lab.classList.toggle('to-r', side === 'r'); let top = Math.max(t.y - 22, bottom + 8);
+      // 그래도 상자 가로 폭 안에 빛이 들면 그 빛 아래로 내린다
+      if (mob) { const x0 = colX[side], x1 = x0 + colWs[side], h = t.lab.offsetHeight; for (const [qx, qy] of S.lights.map(L => spot(L.at))) if (qx + 12 > x0 && qx - 12 < x1 && qy + 12 > top && qy - 12 < top + h) top = qy + 16; }
+      t.lab.style.top = top + 'px'; bottom = top + t.lab.offsetHeight; }
     const over = bottom - floor, room = col.length ? parseFloat(col[0].lab.style.top) - roof[side] : 0;
     if (over > 0) for (const t of col) t.lab.style.top = (parseFloat(t.lab.style.top) - Math.min(over, room)) + 'px';
   }
   // 빛에서 상자로 잇는 선
   let svg = $('#leads'); if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'leads'; document.body.appendChild(svg); }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.classList.toggle('aim', false);
-  svg.innerHTML = items.map((t, k) => { const r = t.lab.getBoundingClientRect(), ex = t.side === 'l' ? r.right : r.left, ey = r.top + 16, el = t.side === 'l' ? ex + 14 : ex - 14; return `<path data-i="${k}" style="--d:${k * 160 + 120}ms" d="M${t.x.toFixed(1)} ${t.y.toFixed(1)} L${el.toFixed(1)} ${ey.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}"/>`; }).join('');
+  svg.innerHTML = items.map((t, k) => { const lx = parseFloat(t.lab.style.left), ly = parseFloat(t.lab.style.top), r = { left: lx, right: lx + t.lab.offsetWidth, top: ly }, ex = t.side === 'l' ? r.right : r.left, ey = r.top + 16, el = t.side === 'l' ? ex + 14 : ex - 14; return `<path data-i="${k}" style="--d:${k * 160 + 120}ms" d="M${t.x.toFixed(1)} ${t.y.toFixed(1)} L${el.toFixed(1)} ${ey.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}"/>`; }).join('');
 }
 
 
@@ -169,12 +179,13 @@ if (C || LIVE) {
     const learned=BOUT.defenseChoices(B,plan), spots=['face','neck','torso','wrist','blade','flank','legs'];
     for(const t of learned.slice(0,Math.max(0,7-L.length))){const at=spots.find(x=>!used.has(x));used.add(at);L.push({at,name:t.name,sub:t.tip,react:{guard:t.guard,strategy:t.strategy}});}
     const aimTxt = plan.aim ? ` ${plan.aim} 쪽이다.` : '';
-    return { def: 1, lead: `${f.n}${BOUT.statusOf(B,plan.who).length ? ' · '+BOUT.statusOf(B,plan.who).slice(0,2).join(' · ') : ''} — ${plan.tell}. ${W[sh] ? W[sh] + ' ' : ''}「${plan.art}」${aimTxt}`, lights: L };
+    return { def: 1, lead: MV ? MV.foeLead(plan) : `${f.n} — ${plan.tell}. 「${plan.art}」`, lights: L };
   }
   // 내 찰나(2026-12-14 사용자: 미래를 알면 안 된다): 「결이 맞는다」 같은 예고 없이, 어디를 어떤 수법으로 왜 치는지 장면으로 적는다.
   // 막힌 길은 다음 두 수 동안 빠지고(「이건 통하기 힘들겠다」), 그 뒤엔 「아까는 막혔지만 이번엔 무겁게」로 다시 열린다(draft/moves.js)
   const PAT = { 왼팔: 'wrist', 오른팔: 'wrist', 왼다리: 'legs', 오른다리: 'legs', 몸통: 'flank' };
-  let lastForm = null, MV = null;
+  let lastForm = null, MV = null, lastBeat = '';
+  const beatOf = e => { if (e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k)) lastBeat = 'hurtMe'; else if (e.to === 'me' && ['block', 'parry', 'evade'].includes(e.k)) lastBeat = 'guarded'; else if (e.who === 'me' && ['hit', 'break', 'slip'].includes(e.k)) lastBeat = 'hitFoe'; else if (e.who === 'me' && ['block', 'parry', 'evade', 'miss'].includes(e.k)) lastBeat = 'missed'; };
   function atkStep() {
     const me = B.fighters.me, foe = B.fighters[foeId], o = BOUT.options(B), fs = o.forms, sv = BOUT.seenOf(B, foeId);
     const has = k => o.myos.some(m => m.k === k), sm = k => BOUT.MYO[k].fam ? BOUT.styleMul(BOUT.MYO[k].fam, sv.sty) : 1, M = k => BOUT.MYO[k];
@@ -210,13 +221,15 @@ if (C || LIVE) {
     // 같은 자리에 빛이 겹치지 않게(장면으로 적은 수는 제자리, 나머지가 비킨다)
     const seen = new Set(L.filter(l => l.meta).map(l => l.at)), spots = ['flank', 'torso', 'face', 'wrist', 'legs', 'neck', 'blade'];
     for (const l of L) { if (l.meta) continue; if (seen.has(l.at)) l.at = spots.find(x => !seen.has(x)); seen.add(l.at); }
-    const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : rnd([`${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 칼이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
+    const after = { hurtMe: [`몸이 욱신거린다. 그래도 ${foe.n}의 칼이 돌아가는 사이가 보인다.`, `피가 배어난다. 이를 악물고 자세를 다시 잡는다.`], guarded: [`받아 낸 칼이 거두어지는 사이, 틈이 보인다.`, `칼바람이 지나간 자리에 ${foe.n}의 빈 곳이 드러났다.`], hitFoe: [`${foe.n}의 발이 반 박자 늦다.`, `${foe.n}의 숨이 거칠어졌다.`], missed: [`${foe.n}이 다시 거리를 잰다.`, `헛손질 뒤로 숨을 고른다. ${foe.n}의 눈이 나를 좇는다.`] }[lastBeat];
+    const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : after && Math.random() < .7 ? rnd(after).replace(/([가-힣])이 다시/, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 다시') : rnd([`${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 칼이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
     return { lead: thought ? `${thought} ${base}` : base, lights: L };
   }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
   async function showEv(evs, at) {
     for (const e of evs) {
-      const line = BOUT.say(B, e); if (!line || e.k === 'end') continue;
+      const line = (MV && MV.say(e)) || BOUT.say(B, e); if (!line || e.k === 'end') continue;
+      beatOf(e);
       const [x, y] = spot(at || 'torso');
       if (e.to && e.to !== 'me' && ['hit', 'break', 'slip'].includes(e.k)) {
         flash('red', x, y);
@@ -263,7 +276,7 @@ window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.w
         const L = await ask(atkStep());
         if (L.choice && L.choice.form) lastForm = L.choice.form;
         busy = true; $('#foe').classList.toggle('stagger', false);
-        const evs = BOUT.act(B, L.choice); MV.record(L.choice, L.meta, evs);
+        MV.aim(L.meta); const evs = BOUT.act(B, L.choice); MV.record(L.choice, L.meta, evs);
         await showEv(evs, L.at);
       } else {
         const plan = BOUT.intent(B);
