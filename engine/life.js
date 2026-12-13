@@ -3082,6 +3082,7 @@ function tplOk(P, t) {
   const used = P.used[t.id] || 0;
   if (t.max != null && used >= t.max) return false;
   if (n.max != null && used >= n.max) return false;
+  if (t.act) return !(P.usedYear[t.id] && P.year - P.usedYear[t.id] < (t.gap || 2)); // 새 장면 형식: 해마다 돌아오는 일은 제목 제한 없이 제 간격만
   if (P.usedYear[t.id] && P.year - P.usedYear[t.id] < GRADE_GAP[gradeOf(t)]) return false;
   if (t.src === '세력' && P.usedYear[t.id] && P.year - P.usedYear[t.id] < 15) return false; // 세력의 일(입문 줄·빈 장원·고아·흉년·지현·이웃 영역)은 열다섯 해 안에 같은 틀을 다시 꺼내지 않는다(2026-12-09 143세 생: 서너 해 만에 같은 글로 되풀이)
   if (t.n && P.titleY && P.titleY[t.n] != null && P.year - P.titleY[t.n] < 5 && !['후속', '세계', '큰'].includes(t.src)) return false;
@@ -3403,6 +3404,7 @@ function* runTpl(P, t, month, extra = {}) {
   return r.value;
 }
 function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplAt = t.at || null;
+  if (t.act && LIFE.ACT && LIFE.ACT.def(t.id)) { fillP = P; return yield* LIFE.ACT.run(P, t, month, extra); } // 새 장면 형식(engine/act.js)
   fillP = P;
   if (LIFE.onTpl) LIFE.onTpl(P, t);
   if (t.tone && t.tone !== '일상') (P.toneN = P.toneN || {})[t.tone] = ((P.toneN || {})[t.tone] || 0) + 1;

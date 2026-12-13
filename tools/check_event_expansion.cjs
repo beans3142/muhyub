@@ -38,7 +38,8 @@ for (const t of LIFE.TPL) for (const f of t.facts || []) if (f.open && f.at === 
   LIFE.V.insight = () => 100; P.age = 9; LIFE.scene(P, [f], null); assert(!P._seen.has(f.open), t.id + ' child unlocked deep clue'); P.age = 40;
   deep++;
 }
-assert.equal(deep, 119, 'all remaining legacy level-3 choice clues, including the repaired shoulder clue');
+// 118: ob_clan_branch_meal(방계 밥상)이 data/stage_clan.js의 장면 형식 명절 잔치로 옮겨 가며 빠졌다(2026-12-14)
+assert.equal(deep, 118, 'all remaining legacy level-3 choice clues, including the repaired shoulder clue');
 LIFE.V.insight = oldInsight;
 const ok = (need, p = P) => LIFE.EVX.tplOk(p, { need });
 P.place = 'luoyang'; P.year = 1511;
