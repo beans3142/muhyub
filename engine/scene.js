@@ -238,9 +238,9 @@ const TERRAIN = [
 ];
 const YARD = '사람들이 물러서며 둥글게 자리가 비었다. 숨을 데도 핑계 댈 데도 없다.';
 function terrainOf(P, n, opts) {
-  if (opts.spar || n.beast && P.R() < 0.5) return null;
+  if (opts.spar || opts.indoor || n.beast && P.R() < 0.5) return null; // 철창·방 안 싸움에는 하늘도 비탈도 없다(opts.indoor)
   const pl = (G.PLACES2 || {})[P.place] || {}, i = I(), me = (i.mainArt(P) || { def: { k: '권' } }).def.k, fl = n.wk || (n.arts && n.arts[0]) || (/검|도|창|칼/.test(n.role || '') ? '검' : '도');
-  const l = TERRAIN.filter(t => (!t.t || t.t.test(pl.t || '')) && (!t.when || t.when(P)) && (!t.need || t.need(me, fl)));
+  const l = TERRAIN.filter(t => (!t.t || t.t.test(pl.t || '')) && (!t.when || t.when(P)) && (!t.need || t.need(me, fl)) && !(t.k === '객잔' && !opts.inn && P._tplAt !== '객잔') && !(opts.battle && ['골목', '해'].includes(t.k))); // 객잔은 객잔에서 벌어진 싸움에만(opts.inn). 장터·장원·산채 난전에 '객잔 안이다'가 붙었다. 사문 외원을 지키는 밤 싸움은 골목도 해 질 녘도 아니다(2026-12-13 QA)
   return l.length ? l[Math.floor(P.R() * l.length)] : null;
 }
 // 곁의 사람이 같은 사문 사형제인가

@@ -16,7 +16,7 @@ function liveCast(s) {
 }
 function main(spec, joins) {
 const Y = window.YEON, MODE = window.YEON_MODE || 'page';
-const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms / (window.BOUT_SPEED || 1))); // 배속(auto.js)
 let pace = 1;
 document.body.classList.add('m-' + MODE);
 
@@ -129,6 +129,7 @@ function haltCut() {
   const item=BOUT.aidFor(B);if(item)h.choices.push({cat:'용약',t:item+'을 쓴다',s:'품속의 약을 쓴다. 그사이 상대가 움직인다.'});
   return { h, tg, good, w, item };
 }
+window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.waiting(B) === 'me') window.BOUT_COMMAND(BOUT.autoChoice(B)); };
 async function run() {
   for (const c of Y.opening()) { await showCut(c); await sleep(1900 * pace); }
   let ji = 0;
@@ -136,11 +137,12 @@ async function run() {
     const j = joins[ji]; if (j && B.turn >= j.at) { ji++; BOUT.join(B, Object.assign({}, j.m, { mob: j.m.mob ? 5 : 0, count: j.m.mob ? 5 : undefined }), j.side); B.fighters[j.m.id].mob = !!j.m.mob; Y.M[j.m.id] = j.m; (j.side === 'foe' ? Y.C.foe : Y.C.ally).push(j.m); await showCut(Y.cut({ k: j.side === 'foe' ? 'cut' : 'join', [j.side === 'foe' ? 'foe' : 'ally']: j.m, s: j.s })); await sleep(1900 * pace); continue; }
     const id = BOUT.waiting(B); if (!id) break;
     let evs, cat = null;
-    if (id === 'me') {
+    if (id === 'me' && (window.BOUT_AUTO && window.BOUT_AUTO.on)) { await sleep(500 * pace); const c = BOUT.autoChoice(B); cat = c.kind === 'atk' ? '공격' : null; evs = BOUT.act(B, c); }
+    else if (id === 'me') {
       const H = haltCut(), d = await showCut(H.h); cat = await ask(d); window.NEXT = null; await sleep(420); d.classList.add('decided');
       const flee = cat === '회피' && B.fighters.me.hp < .3 && spec.canFlee;
       evs = BOUT.act(B, cat?.statusChoice?cat.statusChoice:cat==='용약'?{kind:'item',item:H.item}:cat === '공격' ? { kind: 'atk', form: H.good, weight: H.w, target: H.tg.id } : cat === '방어' ? { kind: 'guard', guard: '막기' } : flee ? { kind: 'flee' } : { kind: 'evade' });
-    } else evs = BOUT.step(B, () => POLR[pol()]);
+    } else evs = (window.BOUT_AUTO && window.BOUT_AUTO.on) ? BOUT.step(B) : BOUT.step(B, () => POLR[pol()]);
     let first = true;
     for (const e of evs) {
       if (e.k === 'hit' || e.k === 'break' || e.k === 'slip') { lastBy = e.who; B.lastHit = e.who; }

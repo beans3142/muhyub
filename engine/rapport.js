@@ -194,7 +194,8 @@ RP.afterFight = function (P, n, win, stage, opts = {}) {
   } else if (!(n.rels || []).some(r => ['배우자', '자식', '아버지', '어머니'].includes(r))) RP.note(P, n, 'fought', { w: win, m: P.month, t: opts.title || '' });
 };
 RP.afterTpl = function (P, t, c, stage, npc, passed, ally) {
-  if (ally && P.bonds.includes(ally) && alive(ally)) { RP.note(P, ally, 'together', { t: t.n, m: P.month }); RP.saw(P, ally); }
+  // 사건 이름에 붙은 고른 길·돈('형제의 빚: 넉넉히 쥐여 주고… (3냥 440문)')은 떼고, 칼을 든 일이 아니면 '함께 겪은 일'로 남긴다(2026-12-13 QA)
+  if (ally && P.bonds.includes(ally) && alive(ally)) { const tn = String(t.n || '').split(/[:：]/)[0].replace(/\s*\([^)]*\)\s*/g, '').trim(); RP.note(P, ally, c && c.c === '싸움' ? 'together' : 'event', { t: tn, m: P.month }); RP.saw(P, ally); }
   if (!npc || !P.bonds.includes(npc) || npc.alive === false) return;
   RP.saw(P, npc);
   if (passed || (c && c.c === '싸움')) return; // 싸움은 afterFight가 남겼다

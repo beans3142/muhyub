@@ -3487,8 +3487,23 @@
           ? "호심단"
           : null;
   };
+  // 자동 전투(2026-12-13 사용자: 전투 자동화): 내 차례의 수를 상대와 같은 셈(decideAttack)으로 고른다.
+  // 약이 급하면 약을 먼저 쓰고, 숨이 바닥이면 숨을 고르고, 다 졌으면 빠질 수 있을 때 빠진다. 받는 법은 step()에 askReact를 주지 않으면 decideGuard가 고른다
+  const autoChoice = (B) => {
+    const me = B.fighters.me, o = options(B);
+    if (!o.targets.length) return { kind: "stance", guard: "자세" };
+    const item = aidFor(B);
+    if (item && (item !== "금창약" || me.hp < 0.45)) return { kind: "item", item };
+    if (me.hp < 0.15 && o.canFlee && B.R() < 0.5) return { kind: "flee" };
+    const named = o.targets.filter((id) => !B.fighters[id].mob);
+    const to = B.main && alive(B, B.main) ? B.main : (named[0] || o.targets[0]);
+    const d = decideAttack(B, me, B.fighters[to]);
+    if (d.stance) return { kind: "stance", guard: "자세" };
+    return { kind: "atk", form: d.form, myo: d.myo, target: to, aim: d.aim || null };
+  };
   const BOUT = {
     specialChoices,
+    autoChoice,
     adaptation,
     defenseChoices,
     attackTactics,

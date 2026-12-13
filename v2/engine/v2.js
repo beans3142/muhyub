@@ -568,6 +568,7 @@ function v2PlayerYear(P, put, closed) {
   }
   P.month = mo0;
   peerIntro(P, X);
+  if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
   if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
@@ -582,7 +583,9 @@ function v2PlayerYear(P, put, closed) {
 }
 function placeDue(P, put, closed) {
   const due = P.v2.queue.filter(q => q.y <= P.year);
-  if (due.length && !closed) { const first = Math.min(...due.map(q => q.mo)); for (let m = first; m <= 12; m++) put(m, 'd:v2'); }
+  // 문을 걸고 폐관 중이어도 사문의 출정 명은 석실 문 앞까지 온다(2026-12-13 QA: 폐관한 해에 사도련 전쟁 명이 대기열에 묻혀 해마다 밀렸다)
+  const shut = closed && !(due.some(q => q.k === 'order') && !P.jail && !P.captivity);
+  if (due.length && !shut) { const first = Math.min(...due.map(q => q.mo)); for (let m = first; m <= 12; m++) put(m, 'd:v2'); }
 }
 // 주연 곁의 삶(2026-12-10 사용자): 같은 문에서 자라는 주연(인물 문서 lives·cast에 오른 사람)은 사형제·동료로 엮인다.
 // 엮인 뒤의 일(시기, 우정, 겨룸)은 ver 1의 인연 사건이 굴린다. 전선에 나가면 그 전선을 이끄는 주연을 본다
@@ -626,8 +629,16 @@ const yongbongYear = y => y >= 1490 && (y - 1490) % 3 === 0 && y <= 1604;
 function yongbongOk(P) { return !!LIFE.TOURNAMENT?.eligibility(P, '용봉').ok; }
 
 // 달의 칸: 명, 그 자리, 일반 출신의 문, 용봉지회
+// 연계 이야기(전선 등) 도중에도 오는 칸: 그 해 잡힌 큰 서브 스토리(rank 4 이상)만
+const chainOkQ = q => q.k === 'arc' && V2.arcRank && V2.arcRank(q.id) >= 4;
+LIFE.V2ORDER = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && q.k === 'order'));
+LIFE.V2ONCHAIN = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && chainOkQ(q)));
 function* v2Slot(P, mo) {
-  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo);
+  // 지난 해의 명은 버린다. 그 싸움은 이미 끝났다(2026-12-13 QA: 1530년 단천협 출정 명이 폐관에 묻혔다가 1544년에 나와 그해에 죽었다)
+  P.v2.queue = P.v2.queue.filter(q => !(q.k === 'order' && q.y < P.year));
+  const onChain = !!(P.chain && !P.chain.paused);
+  const doorOnly = !!(P.closed || P.plan === '폐관');
+  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && (!doorOnly || q.k === 'order'));
   if (!due.length) return;
   // 이번 달에 이미 다른 갈림길이 있었으면 다음 달로 미룬다(큰 사건 장면이 다른 일과 겹치지 않게)
   const k = P.year + '-' + mo;
@@ -642,6 +653,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'yongbong') yield* yongbong(P, mo);
   else if (q.k === 'tianxia') yield* tianxia(P, mo);
   else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
+  else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
   P.v2.scenes++;
 }
 // 전란의 땅: 어느 사건이 일어났느냐에 따라 싸움이 번진 지역. 2는 싸움터 한가운데, 1은 그 언저리다
@@ -765,10 +777,13 @@ function* orderScene(P, e, mo) {
   if (f && HAULERS.includes(f.id)) { if (HAULING.includes(e.id)) yield* haulScene(P, e, mo); return; }
   const txt = e.order.txt;
   i.say(P, `${f ? f.n + '에서 명이 내려왔다. ' : ''}${txt}`, 'big', mo);
-  if (P.chain) { i.say(P, '이미 싸움터에 나와 있었다. 명은 그대로 이어졌다.', 'muted', mo); return; }
+  if (P.chain) { i.say(P, P.chain.id === 'war' ? '이미 싸움터에 나와 있었다. 명은 그대로 이어졌다.' : '맡은 일에 매여 있어 이번 출정에는 끼지 못했다. 사문에 그 사정을 적어 보냈다.', 'muted', mo); return; }
   if (e.raid && P.v2.start === 'ma') return;
   if (!frontOk(P, e)) { supportScene(P, e, mo); return; }
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
+  // 문을 걸고 폐관 중이어도 사문·교의 출정 명은 석실 문 앞까지 온다. 문을 열고 나간다(2026-12-13 QA: 폐관 중에 정마대전 명이 내려왔는데 전쟁 연계가 소리 없이 멈춰 일곱 해를 그냥 보냈다)
+  if (P.closed && !P.jail && !P.captivity && P.realm >= 1 && (P.hurt || 0) < 2) { P.closed = false; P.plan = '수련'; P.flags.planUntil = P.year; i.say(P, `폐관 중이었지만 ${f ? f.n + '의 ' : ''}명은 석실 문 앞까지 왔다. 쌓던 기운을 거두고 문을 열었다.`, 'path', mo); }
+  if (P.realm >= 1 && (P.hurt || 0) >= 2) { i.say(P, '몸이 성치 않아 이번 출정 명단에서 빠졌다. 뒤에 남아 부상자 막사의 일을 거들었다.', 'muted', mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1 && (P.hurt || 0) < 2) {
     const foe = e.foe || (e.war ? (i.facDef(e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[0]) || {}).n : null);
     LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
@@ -809,7 +824,7 @@ function* inviteScene(P, e, mo) {
   const who = side === '마' ? '교의 전령이' : side === '사' ? '사도련의 사자가' : '무림맹의 사람이';
   const txt = e.order.txt;
   i.say(P, `${who} 찾아왔다. ${txt}`, 'big', mo);
-  if (P.chain) { i.say(P, '이미 싸움터에 나와 있었다. 그대로 그 줄에 섰다.', 'muted', mo); return; }
+  if (P.chain) { i.say(P, P.chain.id === 'war' ? '이미 싸움터에 나와 있었다. 그대로 그 줄에 섰다.' : '맡은 일에 매여 있다고 답했다. 사자는 다음을 기약하고 돌아갔다.', 'muted', mo); return; }
   const why = (P.realm || 0) >= 3 ? '내 칼 솜씨를 들었다고 했다.' : '내 이름을 들었다고 했다.';
   const ch = P.auto ? ((P.hurt || 0) < 2 && P.R() < 0.7 ? 0 : 1) : yield { ask: '초빙', text: `${why} 삯과 자리를 내걸고 함께 가자고 한다.`, month: mo, options: [['간다', '전장에 나선다'], ['사양한다', '이 싸움은 내 싸움이 아니다']] };
   if (ch !== 0) { i.say(P, '정중히 사양했다. 사자는 더 붙잡지 않았다.', 'muted', mo); return; }
@@ -887,6 +902,22 @@ function meetV2(P, p, rel) {
   return n;
 }
 V2.meetV2 = meetV2;
+V2.mySide = mySide;
+// 사문이 밤에 습격당하는 일(engine/fit.js)은 세계의 흐름을 따른다(2026-12-13 QA).
+// 교는 동쪽으로 돌아선 1519년부터 휴전 1533년까지만 중원 문파를 친다. 사파 세력이 정파 문파를 치는 것은 사도련이 칼을 든 1527~1530년과 련이 쪼개진 1535년 뒤다. 그 밖에는 다툼이 기별로만 닿는다
+LIFE.V2RAID = function (P, f, foe) {
+  if (!P.v2) return true;
+  const y = P.year;
+  if (foe.t === '마') return y >= 1519 && y <= 1533;
+  if (foe.t === '사' && f.t === '정') return (y >= 1527 && y <= 1530) || y >= 1535;
+  return true;
+};
+// 마을에 마교의 무리가 나타나 사람을 끌고 가는 일도 정마대전 동안 서쪽 길목에서만 일어난다(2026-12-13 QA: 1520년 전에 화산 아래에 마교도가 나타났다)
+LIFE.V2INC = function (P, kind) {
+  if (!P.v2 || kind !== 'demon') return true;
+  const p = G.PLACES2[P.place], y = P.year;
+  return y >= 1520 && y <= 1530 && !!p && ['감숙', '섬서', '청해', '신강', '하남'].includes(p.r);
+};
 
 // ---------- 대회: 공통 접수·예선·본선 규칙 ----------
 function tournamentPool(P, kind) {

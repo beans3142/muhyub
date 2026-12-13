@@ -30,7 +30,7 @@ const BREATH = ['숨이 고르다.', '피 냄새가 난다. 숨은 아직 고르
 const bleed = { l: 0, r: 0, b: 0 };
 let step = 0, wounds = 0, busy = false, paused = false;
 
-const wait = ms => new Promise(r => { let acc = 0, last = performance.now(); (function tick(now) { if (!paused) acc += now - last; last = now; acc >= ms ? r() : requestAnimationFrame(tick); })(last); });
+const wait = ms => new Promise(r => { let acc = 0, last = performance.now(); (function tick(now) { if (!paused) acc += (now - last) * (window.BOUT_SPEED || 1); last = now; acc >= ms ? r() : requestAnimationFrame(tick); })(last); });
 function place(el, at) { el.style.left = AT[at].x + '%'; el.style.top = AT[at].y + '%'; }
 function spot(at) { const g = $('#foe').getBoundingClientRect(); return [g.left + g.width * AT[at].x / 100, g.top + g.height * AT[at].y / 100]; }
 function breathSet(n) { const b = $('#breath'); b.textContent = BREATH[Math.min(3, n)]; b.classList.toggle('bad', n >= 2); }
@@ -234,9 +234,11 @@ if (C || LIVE) {
     $('#foe').classList.toggle('near', false);
     const r = pickHook; pickHook = null; window.BOUT_COMMAND=null; r(L);
   };
+window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.waiting(B) === 'me') window.BOUT_COMMAND(BOUT.autoChoice(B)); };
   async function loop() {
     while (!B.over) {
       const id = BOUT.waiting(B); if (!id) break;
+      if ((window.BOUT_AUTO && window.BOUT_AUTO.on)) { busy = true; await wait(600); await showEv(id === 'me' ? BOUT.act(B, BOUT.autoChoice(B)) : BOUT.step(B)); continue; }
       if (id === 'me') {
         const L = await ask(atkStep());
         if (L.choice && L.choice.form) lastForm = L.choice.form;
@@ -261,7 +263,7 @@ if (C || LIVE) {
     img.src = spec.foes[0].src || (window.CAST ? CAST.img(spec.foes[0].img) : img.src); img.alt = f.n;
     if (spec.bg) document.body.style.setProperty('--bgimg', `url(${spec.bg})`);
     breathSet(0); lead(spec.line || `${f.n}와 마주 섰다.`.replace(/([가-힣])와 마주/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와') + ' 마주'));
-    setTimeout(loop, 2200);
+    setTimeout(loop, 2200 / (window.BOUT_SPEED || 1));
   }
   if (LIVE) {
     addEventListener('message', e => { const d = e.data || {}; if (d.type === 'bout-spec' && !B) start(d.spec); });

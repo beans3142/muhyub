@@ -273,7 +273,7 @@ function* gwanYear(P, f) {
   // 배움: 한 해에 하나쯤, 시험과는 따로
   if (P.R() < 0.6) {
     const left = GWAN.filter(x => !(g.seen || []).includes(x[0])), e = left.length ? left[0] : pk(P, GWAN); (g.seen = g.seen || []).push(e[0]);
-    const p = gwanPeer(P, f), fill = s => s.replace(/\{p\}/g, p.name);
+    const p = gwanPeer(P, f), fill = s => s.replace(/\{p\}(가|이|는|은|를|을|와|과|다)?(?![가-힣])/g, (_, j) => j ? I().J(p.name, { 가: '이가', 이: '이가', 는: '은는', 은: '은는', 를: '을를', 을: '을를', 와: '과와', 과: '과와', 다: '이다' }[j]) : p.name); // 받침 따라 조사(2026-12-13 QA: 「형운가 눈 속에」)
     const c = yield { ask: '마도관의 배움', text: fill(e[2]), who: p, options: e[3].map(o => [fill(o[0]), o[1]]) };
     i.say(P, fill(e[2]), 'act', P.month);
     if (e[0] === 'pair') {
@@ -318,7 +318,7 @@ function gwanGrow(P, g) {
   }
   // 저녁 대련과 교관의 손찌검이 주무공과 심법을 한 해에 두 성쯤 밀어 올린다(경지가 허락하는 데까지)
   for (const a of [i.mainArt(P), i.heartArt(P)].filter((x, k, l) => x && !x.lock && l.indexOf(x) === k)) { const cap = i.sungCap(P, a), now = i.s12(a); if (now < cap) a.sung = Math.max(a.sung, Math.floor(Math.min(cap, now + 2) * i.artMax(a.def) / 12)); }
-  if (lvOf(P) > lv0) i.say(P, `마도관의 한 해가 몸에 쌓였다. 피를 토하며 삼킨 단약과 매일의 대련이 단전을 밀어 올렸다. 교관이 손목을 짚고 명부에 적었다. ${LV_TXT(lvOf(P))}.`, 'realm', 9);
+  if (lvOf(P) > lv0) { const MD = ['마도관의 한 해가 몸에 쌓였다. 피를 토하며 삼킨 단약과 매일의 대련이 단전을 밀어 올렸다.', '같이 들어온 아이들 자리가 또 몇 비었다. 나는 살아남았고, 단전이 한 뼘 더 차올랐다.', '교관의 매가 줄었다. 맞기 전에 피하는 법을 몸이 먼저 알았다.', '겨울 대련장에서 피가 얼어붙었다. 봄이 되자 내공이 한 갈래 더 돌았다.']; /* 해마다 같은 문장(2026-12-13 QA) */ i.say(P, `${MD[(P.age || 0) % MD.length]} 교관이 손목을 짚고 명부에 적었다. ${LV_TXT(lvOf(P))}.`, 'realm', 9); }
 }
 // 단을 넘은 관생에게 교의 무공을 내린다(2단을 넘으면 이류의 무공, 4단을 넘으면 일류의 무공). 교관이 몸에 새겨 넣어 반쯤 익은 채로 시작한다
 function gwanArt(P, f, G) {
@@ -351,7 +351,7 @@ function* stageTest(P, f, s) {
   if (c === opts.length - 1) { gtStat(s, 'quit', 0, real); i.say(P, pk(P, ['기권했다. 교관이 내 이름 옆에 줄을 그었다. "그만두는 놈은 거름도 못 된다."', '목검을 내려놓았다. 관생들의 눈이 등에 꽂혔다. 그날로 마도관 문 밖에 짐이 놓였다.']), 'ng', P.month); return 'quit'; }
   if (s === 5) {
     const n = i.makeNpc(P, '붙잡힌 정파 무인', [0, 0], { band: [3, 3] }); n.t = '정'; n.stage = 0; n.qiK = 0.6; n.g = Math.min(n.g, 2); n.sung = Math.min(n.sung, 7); n.real = Math.min(n.real || 0, 200); // 석 달을 철창에서 굶었고 혈도 몇 곳이 막혀 있다
-    const r = yield* i.fightAsk(P, n, '마도관 마지막 시험', { lethal: true, forced: true, why: '마도관 마지막 시험' }); if (!P.alive) { gtStat(s, 'dead', 0, real); return 'out'; }
+    const r = yield* i.fightAsk(P, n, '마도관 마지막 시험', { lethal: true, forced: true, indoor: true, why: '마도관 마지막 시험' }); if (!P.alive) { gtStat(s, 'dead', 0, real); return 'out'; }
     if (r && r.win) { gtStat(s, 'pass', 0, real); P.kills = (P.kills || 0) + 1; i.say(P, '철창 문이 열렸다. 나 혼자 걸어 나왔다. 장로석에서 누군가 내 이름을 물었다.', 'big', P.month); return 'pass'; }
     gtStat(s, 'fail', 0, real); i.say(P, '정파 무인의 칼이 내 칼을 쳐냈다. 교관들이 철창에 뛰어들어 그를 베었다. 살려 준 것이 아니다. 시험을 끝낸 것이다.', 'ng', P.month); return 'fail';
   }

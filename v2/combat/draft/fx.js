@@ -1,7 +1,7 @@
 // 공용 타격 연출 — 검: 검흔(하나·무수히), 일도양단 / 권·장·지·풍: 뚫림, 충격파
 // FX.beat(beat, 대상 요소, 실제 쓴 초식 이름) 하나로 부른다. 대상 요소 안의 img 를 그대로 쓴다.
 (() => {
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleep = ms => new Promise(r => setTimeout(r, ms / (window.BOUT_SPEED || 1))); // 배속(auto.js)
 const BLUNT = /[권장지풍]$/;
 const kindOf = (b, art) => b.fx || (BLUNT.test(art || b.art || '') ? 'fist' : 'slash');
 const imgsOf = el => el.tagName === 'IMG' ? [el] : [...el.querySelectorAll('img')].filter(i => i.getBoundingClientRect().width > 4 && getComputedStyle(i).visibility !== 'hidden');
