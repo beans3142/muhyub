@@ -14,7 +14,7 @@ const 련 = ['sado', 'heishui', 'tiexue', 'v2_xuelang'];
 // =====================================================================
 // 1. 새외 정벌(1509~1519): 천마신교가 동쪽으로 오기 전에 가까운 새외부터 친다
 // =====================================================================
-add({ id: 'ma_muster', of: 'yeolsa_war', sub: '소속', rank: 3, title: '원정대 차출', y: [1509, 1509], after: 'yeolsa_war', notAtFront: true, age: [15, 60], who: { fid: ['demon'] },
+add({ id: 'ma_muster', of: 'yeolsa_war', sub: '소속', rank: 3, title: '원정대 차출', y: [1509, 1509], after: 'yeolsa_war', notAtFront: true, age: [15, 60], who: { fid: ['demon'] }, mo: 6,
   lead: '성화각 앞마당에 교도 마을의 장정들이 줄을 섰다. 대주가 명부를 펼쳤다.',
   text: P => `"대막의 열사궁이 교의 낙타를 묶었다. 교주께서 길을 여신다. 강한 자가 앞에 서고, 약한 자는 뒤에서 그 길을 다진다."\n명부에 내 이름이 있다.`,
   opts: [

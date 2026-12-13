@@ -630,7 +630,8 @@ function yongbongOk(P) { return !!LIFE.TOURNAMENT?.eligibility(P, '용봉').ok; 
 
 // 달의 칸: 명, 그 자리, 일반 출신의 문, 용봉지회
 // 연계 이야기(전선 등) 도중에도 오는 칸: 그 해 잡힌 큰 서브 스토리(rank 4 이상)만
-const chainOkQ = q => q.k === 'arc' && V2.arcRank && V2.arcRank(q.id) >= 4;
+// 전쟁 연계 도중에도 오는 장면: 무게 4 이상, 그리고 원정 묶음의 장면(그 싸움 자체의 이야기다)
+const chainOkQ = q => q.k === 'arc' && V2.arcRank && (V2.arcRank(q.id) >= 4 || !!(V2.arcCamp && V2.arcCamp(q.id)));
 LIFE.V2ORDER = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && q.k === 'order'));
 LIFE.V2ONCHAIN = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && chainOkQ(q)));
 function* v2Slot(P, mo) {
@@ -640,9 +641,11 @@ function* v2Slot(P, mo) {
   const doorOnly = !!(P.closed || P.plan === '폐관');
   const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && (!doorOnly || q.k === 'order'));
   if (!due.length) return;
-  // 이번 달에 이미 다른 갈림길이 있었으면 다음 달로 미룬다(큰 사건 장면이 다른 일과 겹치지 않게)
+  due.sort((x, y) => x.y - y.y || x.mo - y.mo);
+  // 이번 달에 이미 다른 갈림길이 있었으면 다음 달로 미룬다(큰 사건 장면이 다른 일과 겹치지 않게).
+  // 전쟁 연계 도중에는 달마다 전선의 갈림길이 있어 미루면 해를 넘긴다. 그때 원정 장면은 같은 달에 온다(2026-12-13 시뮬: 화염산 장면이 7번 해를 넘겨 버려짐)
   const k = P.year + '-' + mo;
-  if ((P.v2.askMo || {})[k] && mo < 12) return;
+  if ((P.v2.askMo || {})[k] && mo < 12 && !(onChain && chainOkQ(due[0]))) return;
   const q = due[0]; P.v2.queue.splice(P.v2.queue.indexOf(q), 1);
   P.month = mo;
   P.v2.sceneMo = k;
@@ -777,6 +780,7 @@ function* orderScene(P, e, mo) {
   if (f && HAULERS.includes(f.id)) { if (HAULING.includes(e.id)) yield* haulScene(P, e, mo); return; }
   const txt = e.order.txt;
   i.say(P, `${f ? f.n + '에서 명이 내려왔다. ' : ''}${txt}`, 'big', mo);
+  if (P.chain && P.chain.id === 'war') (P.v2.went = P.v2.went || {})[e.id] = P.year;
   if (P.chain) { i.say(P, P.chain.id === 'war' ? '이미 싸움터에 나와 있었다. 명은 그대로 이어졌다.' : '맡은 일에 매여 있어 이번 출정에는 끼지 못했다. 사문에 그 사정을 적어 보냈다.', 'muted', mo); return; }
   if (e.raid && P.v2.start === 'ma') return;
   if (!frontOk(P, e)) { supportScene(P, e, mo); return; }
@@ -786,7 +790,7 @@ function* orderScene(P, e, mo) {
   if (P.realm >= 1 && (P.hurt || 0) >= 2) { i.say(P, '몸이 성치 않아 이번 출정 명단에서 빠졌다. 뒤에 남아 부상자 막사의 일을 거들었다.', 'muted', mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1 && (P.hurt || 0) < 2) {
     const foe = e.foe || (e.war ? (i.facDef(e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[0]) || {}).n : null);
-    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
+    if (LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}))) (P.v2.went = P.v2.went || {})[e.id] = P.year; warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   } else i.say(P, '아직 칼을 제대로 쥘 줄 몰라 본산을 지키는 자리에 남았다.', 'muted', mo);
 }
@@ -833,7 +837,7 @@ function* inviteScene(P, e, mo) {
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && (P.hurt || 0) < 2) {
     const foe = e.war ? (i.facDef(side === '마' ? (e.war[0] === 'demon' ? e.war[1] : e.war[0]) : (e.war[0] === 'demon' || e.war[0] === 'sado' ? e.war[0] : e.war[1])) || {}).n : null;
-    LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {})); warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
+    if (LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}))) (P.v2.went = P.v2.went || {})[e.id] = P.year; warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   }
 }
