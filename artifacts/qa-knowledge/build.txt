@@ -1,0 +1,22 @@
+{
+  "mode": "build",
+  "inputFiles": 3255,
+  "categories": {
+    "archive": 31,
+    "asset": 2082,
+    "code": 102,
+    "configuration": 4,
+    "data": 154,
+    "document": 103,
+    "entrypoint": 15,
+    "evidence": 569,
+    "skill": 2,
+    "tool": 193
+  },
+  "entrypoints": 4,
+  "managedMarkdownFiles": 24,
+  "outputs": 8,
+  "unresolvedHistoricalStaticReferences": 0,
+  "identicalMarkdownGroups": 0,
+  "runtimeFingerprint": "22f3153ff54d22a6742afe068b6176cebbc05b481ce253761ca53a61054147be"
+}
