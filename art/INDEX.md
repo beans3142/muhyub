@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 692장 중 381장 있음.
+전체 721장 중 410장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
 
@@ -649,7 +649,7 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (83/83)
+## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (112/112)
 
 원본 `art/roster_v2cast.json`
 
@@ -738,6 +738,35 @@
 | V2_dangsomi | 당소미 3_prime ·  | 32 | 여 | 있음 |
 | V2_dangsomi_s3 | 당소미 4_middle ·  | 48 | 여 | 있음 |
 | V2_dangsomi_s4 | 당소미 5_old ·  | 70 | 여 | 있음 |
+| V2_seolharin_s0 | 설하린 1_child ·  | 8 | 여 | 있음 |
+| V2_seolharin_s1 | 설하린 2_rising ·  | 17 | 여 | 있음 |
+| V2_seolharin | 설하린 3_prime ·  | 28 | 여 | 있음 |
+| V2_seolharin_s3 | 설하린 4_middle ·  | 48 | 여 | 있음 |
+| V2_seolharin_s4 | 설하린 5_old ·  | 70 | 여 | 있음 |
+| V2_gwakeunseol_s0 | 곽은설 1_child ·  | 8 | 여 | 있음 |
+| V2_gwakeunseol_s1 | 곽은설 2_rising ·  | 17 | 여 | 있음 |
+| V2_gwakeunseol | 곽은설 3_prime ·  | 28 | 여 | 있음 |
+| V2_gwakeunseol_s3 | 곽은설 4_middle ·  | 48 | 여 | 있음 |
+| V2_gwakeunseol_s4 | 곽은설 5_old ·  | 70 | 여 | 있음 |
+| V2_gangsoeo_s0 | 강소어 1_child ·  | 8 | 여 | 있음 |
+| V2_gangsoeo_s1 | 강소어 2_rising ·  | 17 | 여 | 있음 |
+| V2_gangsoeo | 강소어 3_prime ·  | 28 | 여 | 있음 |
+| V2_gangsoeo_s3 | 강소어 4_middle ·  | 48 | 여 | 있음 |
+| V2_gangsoeo_s4 | 강소어 5_old ·  | 70 | 여 | 있음 |
+| V2_bangsoyeon_s0 | 방소연 1_child ·  | 8 | 여 | 있음 |
+| V2_bangsoyeon_s1 | 방소연 2_rising ·  | 17 | 여 | 있음 |
+| V2_bangsoyeon | 방소연 3_prime ·  | 28 | 여 | 있음 |
+| V2_bangsoyeon_s3 | 방소연 4_middle ·  | 48 | 여 | 있음 |
+| V2_bangsoyeon_s4 | 방소연 5_old ·  | 70 | 여 | 있음 |
+| V2_yeonseojin_s0 | 연서진 1_child ·  | 8 | 남 | 있음 |
+| V2_yeonseojin_s1 | 연서진 2_rising ·  | 17 | 남 | 있음 |
+| V2_yeonseojin | 연서진 3_prime ·  | 28 | 남 | 있음 |
+| V2_yeonseojin_s3 | 연서진 4_middle ·  | 48 | 남 | 있음 |
+| V2_yeonseojin_s4 | 연서진 5_old ·  | 70 | 남 | 있음 |
+| V2_maeunhak_s0 | 매운학 1_child ·  | 8 | 남 | 있음 |
+| V2_maeunhak_s1 | 매운학 2_rising ·  | 17 | 남 | 있음 |
+| V2_hyeoksoun_s0 | 혁소운 1_child ·  | 8 | 여 | 있음 |
+| V2_hyeoksoun_s1 | 혁소운 2_rising ·  | 17 | 여 | 있음 |
 
 ## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 

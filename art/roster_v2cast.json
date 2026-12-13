@@ -589,5 +589,237 @@
   "sex": "female",
   "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
   "src": "_workspace/cast_growth/dangsomi/V2_dangsomi_s4.png"
+ },
+ {
+  "id": "V2_seolharin_s0",
+  "ko": "설하린 1_child",
+  "age": 8,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/seolharin/V2_seolharin_s0.png"
+ },
+ {
+  "id": "V2_seolharin_s1",
+  "ko": "설하린 2_rising",
+  "age": 17,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/seolharin/V2_seolharin_s1.png"
+ },
+ {
+  "id": "V2_seolharin",
+  "ko": "설하린 3_prime",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/seolharin/V2_seolharin.png"
+ },
+ {
+  "id": "V2_seolharin_s3",
+  "ko": "설하린 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/seolharin/V2_seolharin_s3.png"
+ },
+ {
+  "id": "V2_seolharin_s4",
+  "ko": "설하린 5_old",
+  "age": 70,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/seolharin/V2_seolharin_s4.png"
+ },
+ {
+  "id": "V2_gwakeunseol_s0",
+  "ko": "곽은설 1_child",
+  "age": 8,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol_s0.png"
+ },
+ {
+  "id": "V2_gwakeunseol_s1",
+  "ko": "곽은설 2_rising",
+  "age": 17,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol_s1.png"
+ },
+ {
+  "id": "V2_gwakeunseol",
+  "ko": "곽은설 3_prime",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol.png"
+ },
+ {
+  "id": "V2_gwakeunseol_s3",
+  "ko": "곽은설 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol_s3.png"
+ },
+ {
+  "id": "V2_gwakeunseol_s4",
+  "ko": "곽은설 5_old",
+  "age": 70,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol_s4.png"
+ },
+ {
+  "id": "V2_gangsoeo_s0",
+  "ko": "강소어 1_child",
+  "age": 8,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo_s0.png"
+ },
+ {
+  "id": "V2_gangsoeo_s1",
+  "ko": "강소어 2_rising",
+  "age": 17,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo_s1.png"
+ },
+ {
+  "id": "V2_gangsoeo",
+  "ko": "강소어 3_prime",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo.png"
+ },
+ {
+  "id": "V2_gangsoeo_s3",
+  "ko": "강소어 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo_s3.png"
+ },
+ {
+  "id": "V2_gangsoeo_s4",
+  "ko": "강소어 5_old",
+  "age": 70,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo_s4.png"
+ },
+ {
+  "id": "V2_bangsoyeon_s0",
+  "ko": "방소연 1_child",
+  "age": 8,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/bangsoyeon/V2_bangsoyeon_s0.png"
+ },
+ {
+  "id": "V2_bangsoyeon_s1",
+  "ko": "방소연 2_rising",
+  "age": 17,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/bangsoyeon/V2_bangsoyeon_s1.png"
+ },
+ {
+  "id": "V2_bangsoyeon",
+  "ko": "방소연 3_prime",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/bangsoyeon/V2_bangsoyeon.png"
+ },
+ {
+  "id": "V2_bangsoyeon_s3",
+  "ko": "방소연 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/bangsoyeon/V2_bangsoyeon_s3.png"
+ },
+ {
+  "id": "V2_bangsoyeon_s4",
+  "ko": "방소연 5_old",
+  "age": 70,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/bangsoyeon/V2_bangsoyeon_s4.png"
+ },
+ {
+  "id": "V2_yeonseojin_s0",
+  "ko": "연서진 1_child",
+  "age": 8,
+  "sex": "male",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/yeonseojin/V2_yeonseojin_s0.png"
+ },
+ {
+  "id": "V2_yeonseojin_s1",
+  "ko": "연서진 2_rising",
+  "age": 17,
+  "sex": "male",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/yeonseojin/V2_yeonseojin_s1.png"
+ },
+ {
+  "id": "V2_yeonseojin",
+  "ko": "연서진 3_prime",
+  "age": 28,
+  "sex": "male",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/yeonseojin/V2_yeonseojin.png"
+ },
+ {
+  "id": "V2_yeonseojin_s3",
+  "ko": "연서진 4_middle",
+  "age": 48,
+  "sex": "male",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/yeonseojin/V2_yeonseojin_s3.png"
+ },
+ {
+  "id": "V2_yeonseojin_s4",
+  "ko": "연서진 5_old",
+  "age": 70,
+  "sex": "male",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/yeonseojin/V2_yeonseojin_s4.png"
+ },
+ {
+  "id": "V2_maeunhak_s0",
+  "ko": "매운학 1_child",
+  "age": 8,
+  "sex": "male",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/maeunhak/V2_maeunhak_s0.png"
+ },
+ {
+  "id": "V2_maeunhak_s1",
+  "ko": "매운학 2_rising",
+  "age": 17,
+  "sex": "male",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/maeunhak/V2_maeunhak_s1.png"
+ },
+ {
+  "id": "V2_hyeoksoun_s0",
+  "ko": "혁소운 1_child",
+  "age": 8,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/hyeoksoun/V2_hyeoksoun_s0.png"
+ },
+ {
+  "id": "V2_hyeoksoun_s1",
+  "ko": "혁소운 2_rising",
+  "age": 17,
+  "sex": "female",
+  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
+  "src": "_workspace/cast_growth/hyeoksoun/V2_hyeoksoun_s1.png"
  }
 ]

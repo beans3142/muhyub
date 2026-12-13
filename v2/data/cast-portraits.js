@@ -463,19 +463,58 @@ window.V2_CAST_PORTRAITS = {
     "id": "연서진",
     "born": 1552,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_yeonseojin_s0"
+      ],
+      [
+        1,
+        "V2_yeonseojin_s1"
+      ],
+      [
+        2,
+        "V2_yeonseojin"
+      ],
+      [
+        3,
+        "V2_yeonseojin_s3"
+      ],
+      [
+        4,
+        "V2_yeonseojin_s4"
+      ]
+    ]
   },
   "매운학": {
     "id": "매운학",
     "born": 1552,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_maeunhak_s0"
+      ],
+      [
+        1,
+        "V2_maeunhak_s1"
+      ]
+    ]
   },
   "혁소운": {
     "id": "혁소운",
     "born": 1565,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_hyeoksoun_s0"
+      ],
+      [
+        1,
+        "V2_hyeoksoun_s1"
+      ]
+    ]
   },
   "도청하": {
     "id": "pr_do_cheongha",
@@ -550,24 +589,108 @@ window.V2_CAST_PORTRAITS = {
     "id": "pr_seol_harin",
     "born": 1491,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_seolharin_s0"
+      ],
+      [
+        1,
+        "V2_seolharin_s1"
+      ],
+      [
+        2,
+        "V2_seolharin"
+      ],
+      [
+        3,
+        "V2_seolharin_s3"
+      ],
+      [
+        4,
+        "V2_seolharin_s4"
+      ]
+    ]
   },
   "곽은설": {
     "id": "pr_gwak_eunseol",
     "born": 1492,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_gwakeunseol_s0"
+      ],
+      [
+        1,
+        "V2_gwakeunseol_s1"
+      ],
+      [
+        2,
+        "V2_gwakeunseol"
+      ],
+      [
+        3,
+        "V2_gwakeunseol_s3"
+      ],
+      [
+        4,
+        "V2_gwakeunseol_s4"
+      ]
+    ]
   },
   "강소어": {
     "id": "pr_gang_soeo",
     "born": 1492,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_gangsoeo_s0"
+      ],
+      [
+        1,
+        "V2_gangsoeo_s1"
+      ],
+      [
+        2,
+        "V2_gangsoeo"
+      ],
+      [
+        3,
+        "V2_gangsoeo_s3"
+      ],
+      [
+        4,
+        "V2_gangsoeo_s4"
+      ]
+    ]
   },
   "방소연": {
     "id": "pr_bang_soyeon",
     "born": 1490,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_bangsoyeon_s0"
+      ],
+      [
+        1,
+        "V2_bangsoyeon_s1"
+      ],
+      [
+        2,
+        "V2_bangsoyeon"
+      ],
+      [
+        3,
+        "V2_bangsoyeon_s3"
+      ],
+      [
+        4,
+        "V2_bangsoyeon_s4"
+      ]
+    ]
   }
 };
