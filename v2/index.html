@@ -720,8 +720,11 @@ function replyHTML(o, q) {
 // 2026-12-09 사용자: 인물이 다 같은 크기면 이상하다. 2026-12-14: 그림마다 키(cm)를 정하고 그 키대로 그린다(ui/core.js artScale).
 // 그 위에 사람의 몸 특성(거인증·왜소증 등)을 곱한다
 const BODY_H = { '거인증': 1.1, '장대한 체구': 1.05, '왜소한 체구': 0.93, '땅딸막함': 0.92, '곱사등': 0.9, '왜소증': 0.78 };
-function heightScale(id, tr, age, sex) {
-  let s = artScale(id, age, sex);
+// 2026-12-14 사용자: 같은 그림을 여러 사람이 쓰므로 사람마다 키를 -3~+3% 달리한다(이름·씨앗으로 고정, 다시 그려도 같다).
+// 키가 표로 정해진 주연 그림(V2_)은 표 값을 지킨다
+const heightJitter = key => { if (key == null) return 1; let h = 2166136261; for (const ch of String(key)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return 1 + ((h >>> 0) % 61 - 30) / 1000; };
+function heightScale(id, tr, age, sex, key) {
+  let s = artScale(id, age, sex) * (/^V2_/.test(artFile(id)) ? 1 : heightJitter(key));
   for (const t of tr || []) { const k = typeof t === 'string' ? t : t && t.n; if (BODY_H[k]) s *= BODY_H[k]; }
   return Math.max(0.4, Math.min(1.35, s));
 }
@@ -1092,7 +1095,7 @@ function story() {
   hiSet([nameText(P), ...cast.map(n => n.name), cur && cur.q && (cur.q.who || cur.q.npc || {}).name, cur && cur.r && (cur.r.who || cur.r.npc || {}).name]);
   spkSeq = [];
   // 사건 중 확대(--z)와 땅 높이(--drop)는 장면마다: 제일 큰 사람 머리가 위끝, 제일 작은 사람 얼굴이 대화창 위에 남도록. 한 장면 안의 키 비율은 그대로
-  const drawCast = cast => { const hsv = cast.map(n => n.id === portrait(P) ? heightScale(n.id, P.traits, P.age, P.sex) : heightScale(n.id, n.tr, n.age, n.sex));
+  const drawCast = cast => { const hsv = cast.map(n => n.id === portrait(P) ? heightScale(n.id, P.traits, P.age, P.sex, P.seed != null ? P.seed : nameText(P)) : heightScale(n.id, n.tr, n.age, n.sex, n.uid || n.name || n.id));
     if (hsv.length) { const mx = Math.max(...hsv), mn = Math.min(...hsv), z = Math.min(128, mx - mn > 0.01 ? 34 / (mx - mn) : 128); $('sceneArt').style.setProperty('--z', z.toFixed(1)); $('sceneArt').style.setProperty('--drop', Math.max(0, z * mx - 100).toFixed(1)); }
     const html = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map((n, i) => `<figure class="${n.aura || ''}" style="--hs:${hsv[i].toFixed(3)}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
     if (html !== $('sceneArt').dataset.h) { $('sceneArt').innerHTML = html; $('sceneArt').dataset.h = html; } $('sceneArt').classList.toggle('ensemble', !sItem && cast.length > 1); };
