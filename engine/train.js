@@ -40,7 +40,7 @@
     if (lastLines(P, 2).some(l => SPAR.test(plain(l.t)) && l.cls !== 'world')) return { key: 'spar', keys: al === 'solo' ? ['spar_jeong'] : keys('spar', al), art: a, label: '비무 뒤', line: `지난 겨룸에서 막힌 자리를 ${at}에서 되풀이한다.` };
     const k = kindOf(a), m = P.month || 1;
     if (k === 'poison' || (P.member && P.member.fid === 'tang' && m % 3 === 0)) return { key: 'poison', art: a, label: '독 공부', line: `약방 구석에서 독초를 달인다. ${n}의 기운을 손끝에 익힌다.` };
-    if (P.member && P.age <= 13 && m % 3 === 1) return { key: 'kid', keys: keys('kid', al), art: a, label: '어린 수련', line: `또래들과 줄지어 서서 ${n}의 기본을 몇 번이고 되풀이한다.` };
+    if (P.member && P.age <= 13 && m % 4 !== 0) return { key: 'kid', keys: keys('kid', al), art: a, label: '어린 수련', line: `또래들과 줄지어 서서 ${n}의 기본을 몇 번이고 되풀이한다.` };
     if (P.member && m % 4 === 2) return { key: 'practice', keys: keys('practice', al), art: a, label: '함께 수련', line: `${MATE[al]} 줄지어 서서 ${J(n, '을를')} 맞춰 본다.` };
     const L = { sword: `${at}에서 ${J(n, '을를')} 천천히 펼친다. 칼끝이 한 자리에 멈춘다.`, blade: `${at}에서 ${J(n, '을를')} 내리친다. 숨과 칼이 함께 떨어진다.`, fist: `${at}에서 ${J(n, '을를')} 되풀이한다. 주먹보다 발이 먼저 자리를 잡는다.`, hidden: `${at} 끝 볏짚 표적에 ${J(n, '을를')} 던진다. 손목보다 숨을 먼저 고른다.`, foot: `${at}을 돌며 ${J(n, '을를')} 밟는다. 발자국이 점점 얕아진다.`, mind: `가부좌를 틀고 ${J(n, '을를')} 돌린다. 기운이 한 바퀴씩 길을 낸다.`, staff: `${at}에서 ${J(n, '을를')} 휘두른다. 자루 끝이 바람을 가른다.`, poison: '' };
     return { key: k, art: a, label: '수련 중', line: L[k] || `${at}에서 ${J(n, '을를')} 익힌다.` };
