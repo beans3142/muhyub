@@ -620,7 +620,7 @@ function leadsOfHouse(P) {
   const m = P.member; if (!m || !P.v2) return;
   const done = P.v2.leadMet = P.v2.leadMet || {};
   const i = I(), f = i.facDef(m.fid), my = P.start.y;
-  for (const p of LEADS.filter(p => p.fid === m.fid && Math.abs(p.born - my) <= 12 && P.year-p.born>=6 && leadAlive(P, p) && !done[m.fid+':'+p.id]).slice(0, 3)) {
+  for (const p of LEADS.filter(p => p.fid === m.fid && Math.abs(p.born - my) <= 12 && P.year-p.born>=12 && P.age>=12 && leadAlive(P, p) && !done[m.fid+':'+p.id]).slice(0, 3)) {
     const older = p.born < my, w = p.sex === 'f';
     const rel = f && f.lad === 'sect' ? (older ? (w ? '사저' : '사형') : (w ? '사매' : '사제')) : '동료';
     const n = meetV2(P, p, rel); if (!n) continue; done[m.fid+':'+p.id]=P.year; n.bond = Math.max(n.bond || 0, 30); n.v2lead = true;
@@ -635,7 +635,7 @@ function frontLead(P, e) {
   if (!cand.length) return;
   const p = cand[Math.floor(P.R() * cand.length)]; seen[p.id] = P.year;
   meetV2(P, p, '아는 사람');
-  I().say(P, `그 싸움터에서 ${p.ep ? '「' + p.ep + '」 ' : ''}${p.name}을 가까이서 보았다. 그 사람이 앞에 서자 흩어지던 전열이 다시 섰다.`, 'big');
+  I().say(P, `그 싸움터에서 ${epAt(p, P.year) ? '「' + epAt(p, P.year) + '」 ' : ''}${p.name}을 가까이서 보았다. 그 사람이 앞에 서자 흩어지던 전열이 다시 섰다.`, 'big');
 }
 function startSetup(P) {
   P.v2.setup = true;
@@ -927,11 +927,25 @@ function* ilEntry(P, mo) {
 // 자리 글을 인연의 역할로 쓴다. 괄호와 마침표 뒤는 뺀다(ver 1이 역할의 끝 낱말로 정규식을 짓는다)
 const roleOf = (seat, dflt) => (String(seat || '').split(/[.(]/)[0].replace(/[^가-힣a-zA-Z0-9 ·,]/g, '').trim()) || dflt;
 // ver 2 사람을 인연으로 만난다
+// 별호·자리는 그해에 가진 것만 쓴다(2026-12-15 사용자 로그: 1508년 열 살 뇌천붕이 「패왕」 흑수방주로 나왔다. 방주는 1541년, 패왕은 1558년)
+function epAt(p, y) {
+  if (!p.ep) return null;
+  const txt = (p.life || []).join(' ') + ' ' + String(p.seat || ''), e = p.ep.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = txt.match(new RegExp(`(\\d{4})년 (?:(?!\\d{4}년)[^.])*?${e}(?:이|가) 된다|(\\d{4})년 (?:(?!\\d{4}년)[^.])*?${e}(?:을|를) (?:받|잇)`)) || txt.match(new RegExp(`(\\d{4})년(?:(?!\\d{4}년)[^.])*?인정으로 ${e}`));
+  const from = m ? +(m[1] || m[2]) : p.born + (/노조|노괴|노도|노마|노검|마모|[왕존]$|신$|노$/.test(p.ep) ? 50 : 28); // 해가 적혀 있지 않으면: 늙은이·왕·존의 칭호는 쉰, 보통 별호는 스물여덟부터
+  return y >= from ? p.ep : null;
+}
+function seatAt(p, y, dflt) {
+  const m = String(p.seat || '').match(/\((\d{4})~/);
+  if (m && y < +m[1]) { const f = FDEF[p.fid]; return f ? `${f.n} ${y - p.born < 15 ? '아이' : '사람'}` : dflt; }
+  return roleOf(p.seat, dflt);
+}
+function v2Fresh(P, n, p) { n.epithet = epAt(p, P.year); n.role = seatAt(p, P.year, n.role || '고수'); }
 function meetV2(P, p, rel) {
   const i = I();
-  if ((P.bonds || []).some(b => b.v2id === p.id)) { const b = P.bonds.find(x => x.v2id === p.id); if (rel) i.meet(P, b, rel); return b; }
-  const n = i.makeNpc(P, roleOf(p.seat, '고수'), [0, 0], { name: p.name, sex: p.sex, band: [Math.max(0, realmAt(p, P.year)), Math.max(0, realmAt(p, P.year))] });
-  n.v2id = p.id; n.age = P.year - p.born; n.epithet = p.ep || null; n.fid = p.fid; n.org = (FDEF[p.fid] || {}).n; n.realm = realmAt(p, P.year); n.stage = stageAt(p,P.year); n.capR = n.realm;
+  if ((P.bonds || []).some(b => b.v2id === p.id)) { const b = P.bonds.find(x => x.v2id === p.id); v2Fresh(P, b, p); if (rel) i.meet(P, b, rel); return b; }
+  const n = i.makeNpc(P, seatAt(p, P.year, '고수'), [0, 0], { name: p.name, sex: p.sex, band: [Math.max(0, realmAt(p, P.year)), Math.max(0, realmAt(p, P.year))] });
+  n.v2id = p.id; n.age = P.year - p.born; n.epithet = epAt(p, P.year); n.fid = p.fid; n.org = (FDEF[p.fid] || {}).n; n.realm = realmAt(p, P.year); n.stage = stageAt(p,P.year); n.capR = n.realm;
   if (p.want) n.want = p.want; if (p.voice) n.voice = p.voice; if (p.personality) { n.persona=p.personality; n.temper=p.personality; }
   i.meet(P, n, rel);
   return n;
@@ -1076,8 +1090,8 @@ if (LIFE.AF && LIFE.AF.save) {
       I().say(P, kind === 'hunger' ? '굶주려 숨이 가늘어졌다. 어머니가 동냥해 온 미음 한 그릇으로 겨우 고비를 넘겼다.' : '앓다가 숨이 넘어가는 줄 알았다. 이레 만에 열이 내렸다.', 'big');
       return true;
     }
-    if (line && kind === 'combat' && P.age < 18 && (P.v2.rescued || 0) < 2) {
-      P.v2.rescued = (P.v2.rescued || 0) + 1; I().say(P, line, 'big'); P.hurt = Math.max(P.hurt || 0, 2);
+    if (line && kind === 'combat' && P.age < 15 && (P.v2.rescued || 0) < 1) { // 2026-12-15 사용자: 열다섯 넘어 제 발로 나선 싸움에서 지고도 형님들이 끌어냈다. 끌려 나간 아이 때 한 번만
+      P.v2.rescued = (P.v2.rescued || 0) + 1; P._rescueNow = true; I().say(P, line, 'big'); P.hurt = Math.max(P.hurt || 0, 2);
       P.events.push(`${P.age}세에 칼끝에서 끌려 나와 살았다`); return true;
     }
     return false;

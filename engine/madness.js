@@ -152,7 +152,8 @@ function shockScan(P, m) {
   const fresh = P.bonds.filter(b => b.alive === false && !m.dead.includes(b.id) && b.rels.some(r => CLOSE.includes(r)));
   if (!fresh.length) return 0;
   for (const b of fresh) m.dead.push(b.id);
-  const young = fresh.filter(b => (b.age || 0) < 60);
+  // 지난 해 안에 죽은 사람만 충격으로 센다. 태어난 해에 떠난 아버지를 열두 살에 '한 해 사이에 잃었다'고 하지 않게(2026-12-15 사용자 로그)
+  const young = fresh.filter(b => (b.age || 0) < 60 && (b.died == null || b.died >= P.year - 1));
   if (!young.length) return 0;
   let add = 12 * young.length;
   if (young.length >= 2) { add += 15; I().say(P, `한 해 사이에 ${young.slice(0, 3).map(b => b.name).join(', ')}${I().J(young[Math.min(2, young.length - 1)].name, '을를').slice(-1)} 잃었다. 마음속에서 무언가 끊어지는 소리가 났다.`, 'ng'); }

@@ -382,11 +382,11 @@ async function enter(j) {
   say(j.s || BOUT.say(B, { k: side === 'foe' ? 'cut' : 'join', who: m.id })); sync(); ctShow(null); await sleep(1900);
 }
 async function finale() {
-  const r = BOUT.result(B), word = { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage] || '';
+  const r = BOUT.result(B), word = r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage] || '';
   say(`싸움이 끝났다 — <em>${word}</em>`); $('#tablets').classList.add('gone'); $('#myos').classList.add('gone'); $('#order').hidden = true;
   const card = document.createElement('div'); card.className = 'endcard';
   const gain = (r.insights || []).map(x => x.myo === 'read' ? '수읽기가 깊어졌다' : `${BOUT.MYO[x.myo].name}의 묘리를 ${x.unlock ? '깨쳤다' : '더 깊이 알았다'}`).concat(r.dono ? ['돈오'] : []);
-  card.innerHTML = `<b>${word}</b><small>${r.hurt.length ? r.hurt.join('·') + '을 다쳤다' : r.conditions.poison?'독이 몸에 남아 있다':r.conditions.internal?'내상이 남아 있다':r.hp > .7 ? '몸은 멀쩡하다' : '숨이 가쁘다'}</small>${gain.length ? `<small class="gain">${gain.join(' · ')}</small>` : ''}<button id="endGo">${LIVE ? '돌아간다' : '처음부터 다시'}</button>`;
+  card.innerHTML = `<b>${word}</b><small>${r.dead ? '상대의 칼이 숨통을 끊었다' : r.hurt.length ? r.hurt.join('·') + '을 다쳤다' : r.conditions.poison?'독이 몸에 남아 있다':r.conditions.internal?'내상이 남아 있다':r.hp > .7 ? '몸은 멀쩡하다' : '숨이 가쁘다'}</small>${gain.length ? `<small class="gain">${gain.join(' · ')}</small>` : ''}<button id="endGo">${LIVE ? '돌아간다' : '처음부터 다시'}</button>`;
   document.body.appendChild(card); requestAnimationFrame(() => card.classList.add('in'));
   window.DONE = true; window.NEXT = null;
   await new Promise(res => { $('#endGo').onclick = res; if (!LIVE) setTimeout(res, 3200 / (window.BOUT_SPEED || 1)); });

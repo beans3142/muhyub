@@ -1785,6 +1785,7 @@
         ? choice.target
         : (foesOf(B, me).find((f) => f.id === B.main) || foesOf(B, me)[0] || {})
             .id;
+      me.lastTo = to;
       if (
         CON.restricted(me, "voice") &&
         (form.weapon === "음공" || form.requiresVoice)
@@ -2085,13 +2086,21 @@
   function pickTarget(B, f) {
     const opp = foesOf(B, f);
     if (!opp.length) return null;
-    if (f.side === "foe") {
-      const me = opp.find((x) => x.id === "me");
-      if (me && (!f.mob || B.R() < 0.6)) return me;
-      return opp[(B.R() * opp.length) | 0];
-    }
-    const named = opp.filter((x) => !x.mob);
-    return (f.side === "ally" && opp.find((x) => x.mob)) || named[0] || opp[0];
+    // 2026-12-15 사용자: 둘 대 둘에서 상대가 나만 노리고 내 편은 한 사람만 친다. 칼은 고르게 오간다:
+    // 방금 노리던 사람을 이어 노리기도 하고, 나를 노리는 자를 되받아치고, 다친 사람에게 몰리기도 한다
+    const prev = f.lastTo && opp.find((x) => x.id === f.lastTo);
+    if (prev && B.R() < 0.5) return prev;
+    const w = (x) =>
+      (x.mob ? 0.6 : 1) *
+      (x.id === "me" ? 1.25 : 1) *
+      (x.lastTo === f.id ? 1.7 : 1) *
+      (x.id === B.main && f.side !== "foe" ? 1.2 : 1) *
+      (1.35 - 0.5 * clamp(x.hp == null ? 1 : x.hp, 0, 1));
+    let tot = 0;
+    const ws = opp.map((x) => { const v = w(x); tot += v; return v; });
+    let r = B.R() * tot;
+    for (let i = 0; i < opp.length; i++) if ((r -= ws[i]) <= 0) return opp[i];
+    return opp[opp.length - 1];
   }
   // 남이 하려는 것: 화면이 '들어온다'와 기척을 먼저 보여 주고 내 받는 법을 물을 수 있게
   function intent(B) {
@@ -2178,6 +2187,7 @@
     const tg = B.fighters[plan.to],
       form = plan.form,
       mk = plan.myo;
+    f.lastTo = plan.to;
     if (!tg || !tg.alive) {
       f.t = B.clock + baseWait(B, f) / 2;
       return finish(B, timed);
@@ -2478,6 +2488,8 @@
       hurt: fresh(me),
       turns: B.turn,
       fled: !!(B.over && B.over.fled),
+      // 목숨을 건 싸움에서 지면 죽을 수 있다(2026-12-15 사용자: 「진다」 말고 「죽는다」는 결과). 굴림은 게임이 미리 정해 spec.fate로 넘긴다
+      dead: !!(B.spec.fate && B.over && !B.over.fled && !B.over.subdued && (B.over.stage === "패" || B.over.stage === "대패") && B.spec.fate.u < (B.spec.fate[B.over.stage] || 0)),
       insights: B.insights.slice(),
       dono: B.dono,
       taught: !!(B.over && B.over.taught),

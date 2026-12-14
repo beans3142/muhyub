@@ -292,7 +292,7 @@ window.BOUT_AUTO_NOW = autoResolve;
         await showEv(L.auto ? BOUT.step(B) : BOUT.step(B, () => L.react), L.at, !!L.auto);
       }
     }
-    const r = BOUT.result(B), word = { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];
+    const r = BOUT.result(B), word = r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];
     document.body.classList.toggle('defend', false); lead(`싸움이 끝났다. ${word}.`); $('#lead').classList.add('gold');
     window.DONE = true; window.NEXT = null;
     await wait(LIVE ? 2600 : 3200);

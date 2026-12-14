@@ -160,7 +160,7 @@ async function run() {
     }
   }
   Y.log.save();
-  const r = BOUT.result(B), word = { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage] || '판이 끝났다';
+  const r = BOUT.result(B), word = r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage] || '판이 끝났다';
   const end = document.createElement('div'); end.className = 'yend';
   end.innerHTML = `<b>${word}</b><button class="yb" id="endAll">전체 보기</button><button class="yb" id="again">${LIVE ? '돌아간다' : '처음부터'}</button>`;
   document.body.appendChild(end); document.body.classList.add('ended'); requestAnimationFrame(() => end.classList.add('in'));
