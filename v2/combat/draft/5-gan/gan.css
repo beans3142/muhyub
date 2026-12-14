@@ -192,3 +192,11 @@ body.frozen .lead { opacity: .8; }
 
 /* 멈춤이 보이게(2026-12-14) */
 body.paused::after { content: '멈춤 · 오른쪽 위 「이어서」를 누르면 다시 간다'; position: fixed; left: 50%; top: 46%; transform: translateX(-50%); z-index: 130; padding: 14px 22px; border: 1px solid var(--mute); border-radius: 8px; background: rgba(8,8,8,.82); color: var(--bone); font-size: 16px; letter-spacing: .08em; pointer-events: none; }
+
+/* 2026-12-15: 싸움 글 고정 칸(왼쪽, 위 줄 아래). 새 줄 밝게, 지난 줄 흐리게 */
+#glog { position: fixed; left: 6vw; top: calc(16vh + 120px); width: 30vw; min-width: 300px; z-index: 8; pointer-events: none; display: flex; flex-direction: column; gap: 10px; }
+#glog .gl { margin: 0; font: 700 21px/1.5 'Nanum Myeongjo'; color: #f1e8d6; text-shadow: 0 0 10px #000, 0 0 3px #000; word-break: keep-all; animation: glIn .35s var(--ease, ease) both; }
+#glog .gl.old { opacity: .42; font-size: 17px; }
+#glog .gl.hurt { color: #f0a597; } #glog .gl.gap { color: #ffb19f; }
+#glog .gl.insight { color: #f3d58e; border-left: 3px solid #f3d58e; padding-left: 10px; }
+@keyframes glIn { from { opacity: 0; transform: translateY(6px); } }

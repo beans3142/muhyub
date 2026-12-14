@@ -400,3 +400,15 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
   body .plates-ally .plate:nth-child(n+5) { display: none; }
   body .plates-ally::before, body.sc .plates-ally::before { inset: -30px -60px -30px -18px; border-radius: 0; background: linear-gradient(90deg, rgba(10, 7, 5, .62), rgba(10, 7, 5, .35) 70%, transparent); }
 }
+
+/* 2026-12-15: 싸움 기록 칸(위 가운데, 순서 띠 아래). 「누가 → 누구」 머리표, 새 줄 밝게, 지난 두 줄 흐리게 */
+#ilog { position: fixed; z-index: 16; bottom: 20px; left: 18px; width: min(500px, calc(100vw - 540px)); pointer-events: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 16px; background: rgba(14, 10, 7, .86); box-shadow: 0 0 0 1px rgba(243, 217, 154, .18); border-radius: 6px; }
+#ilog:empty { display: none; }
+#ilog .il { margin: 0; font: 500 17px/1.5 'Noto Sans KR'; color: #f6ecd8; word-break: keep-all; animation: ilIn .3s ease both; }
+#ilog .il.old { opacity: .62; font-size: 14.5px; }
+#ilog .tg { display: inline-block; margin-right: 8px; font-size: 13px; color: #b9a98c; }
+#ilog .tg b { font-weight: 700; } #ilog .tg b.me { color: #9fc4ff; } #ilog .tg b.ally { color: #a9d8b4; } #ilog .tg b.foe { color: #ff9f8c; }
+#ilog .il.hurt .tx { color: #ffb4a6; } #ilog .il.insight .tx { color: #f3d58e; } #ilog .il.fall .tx { color: #e6d3b0; font-weight: 700; }
+#ilog .kno { font-size: 12px; color: #1b120c; background: #f3d99a; padding: 1px 6px; border-radius: 3px; margin-right: 6px; }
+@keyframes ilIn { from { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 760px) { #ilog { top: auto; bottom: 200px; width: calc(100vw - 24px); } #ilog .il { font-size: 15px; } }

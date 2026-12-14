@@ -3481,9 +3481,10 @@
     }
   }
   // 어느 화면으로 보일까: 비무·주요 일대일은 간, 나머지는 일합 열에 여덟 반·연의 열에 한 반 남짓(사용자 2026-12-11: 85:15)
-  function pickMode(spec, r) {
-    if (spec.important && spec.foes.length === 1) return "gan";
-    return r < 0.85 ? "ilhap" : "yeonui";
+  // 2026-12-15 사용자: 웹툰식(연의·웹툰·한 컷)은 뺀다. 1:1은 간(한 사람을 마주 보는 화면), 여럿이 엉키면 일합(양끝 이름판)
+  function pickMode(spec) {
+    const one = spec.foes.length === 1 && !spec.foes[0].mob && !(spec.allies || []).length;
+    return one ? "gan" : "ilhap";
   }
 
   const tune = (o) => {

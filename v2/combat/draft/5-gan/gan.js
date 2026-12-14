@@ -38,8 +38,18 @@ function flash(cls, x, y) { const f = $('#flash'); f.className = 'flash'; if (x 
 function jolt() { const foe = $('#foe'); foe.classList.toggle('hit', false); void foe.offsetWidth; foe.classList.add('hit'); }
 function lead(text) { const l = $('#lead'); l.classList.toggle('on', false); void l.offsetWidth; l.textContent = text; if (text) l.classList.add('on'); }
 
+// 2026-12-15 사용자: 싸움 글이 읽기 어렵다. 맞은 자리 곁에 뜨던 글은 오른쪽 끝에서 잘리고 한 줄이 1초 남짓이었다.
+// → 데스크톱은 왼쪽 위 고정 칸에 위에서부터 쌓는다. 새 줄은 밝게, 지난 두 줄은 흐리게 남긴다. 머무는 시간은 글 길이를 따른다
+const readMs = t => Math.max(1500, Math.min(4200, 600 + 70 * String(t || '').length));
+function logLine(text, cls) {
+  let g = $('#glog'); if (!g) { g = document.createElement('div'); g.id = 'glog'; document.body.appendChild(g); }
+  const p = document.createElement('p'); p.className = 'gl ' + (cls || ''); p.textContent = text; g.appendChild(p);
+  while (g.children.length > 3) g.removeChild(g.firstChild);
+  [...g.children].forEach((c, i, a) => c.classList.toggle('old', i < a.length - 1));
+}
 // 결과 문장: 그 빛이 있던 자리 곁
 function say(text, at, cls) {
+  if (innerWidth > 760) { logLine(text, cls); return; }
   const t = $('#tell'), [x, y] = spot(at), mob = innerWidth <= 760;
   t.className = 'tell'; t.textContent = text; void t.offsetWidth;
   if (mob) { t.classList.add('mid'); t.style.setProperty('--ty', Math.max(64, Math.min(innerHeight - 140, y - 54)) + 'px'); }
@@ -241,8 +251,10 @@ if (C || LIVE) {
         bleedAdd(SIDE[e.maim] || (Math.random() < .5 ? 'l' : 'b'), Math.min(.6, e.dmg * 2.2)); flash('red', innerWidth / 2, innerHeight * .55); wounds++;
       } else if (['block', 'parry', 'evade'].includes(e.k)) { flash('soft', x, y); if (e.to !== 'me') jolt(); }
       if (e.k === 'fall') { $('#foe').classList.toggle('stagger', false); if (e.who !== 'me') $('#foe').classList.add(B.spec.spar ? 'lower' : 'kneel'); else bleedAdd('b', .5); }
-      breathNow(); say(line, at || 'torso', e.k === 'fall' ? 'done' : e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k) ? 'hurt' : e.k === 'hit' ? 'gap' : 'done');
-      await wait(e.k === 'fall' ? (quick ? 1800 : 2600) : (quick ? 1100 : 1900)); hush(); await wait(quick ? 150 : 250);
+      const ins = e.k === 'insight' || e.k === 'dono';
+      breathNow(); say(line, at || 'torso', ins ? 'insight' : e.k === 'fall' ? 'done' : e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k) ? 'hurt' : e.k === 'hit' ? 'gap' : 'done');
+      // 자동 전투도 읽을 시간은 같다(배속 단추로만 빨라진다). 깨달음은 더 오래
+      await wait(Math.max(readMs(line), e.k === 'fall' ? 2600 : 0, ins ? 3400 : 0)); if (innerWidth <= 760) hush(); await wait(200);
     }
   }
   // 찰나 하나: 빛을 짚을 때까지 기다린다

@@ -51,6 +51,19 @@ document.addEventListener('click', e => {
   const el = e.target.closest('.fig.foe, .plates-foe .plate'); if (el) mark(el.dataset.id);
 });
 
+// 2026-12-15 사용자: 여럿이 싸우는 화면은 위 한 줄이 0.5~2초마다 갈려 누가 누구에게 무엇을 했는지 읽을 수 없었다.
+// → 결과 줄은 위 가운데 기록 칸에 「누가 → 누구」 머리표를 달아 쌓는다(새 줄 밝게, 지난 두 줄 흐리게). 머무는 시간은 글 길이를 따른다
+const readMs = t => Math.max(1500, Math.min(4200, 600 + 70 * String(t || '').replace(/<[^>]*>/g, '').length));
+function who(id) { return id === 'me' ? '나' : nm(id); }
+function sideOf(id) { return id === 'me' ? 'me' : MEM[id] && MEM[id].side === 'ally' ? 'ally' : 'foe'; }
+function logLine(e, text, cls) {
+  if (!text) return;
+  let g = $('#ilog'); if (!g) { g = document.createElement('div'); g.id = 'ilog'; document.body.appendChild(g); }
+  const tag = e && e.who && B.fighters[e.who] ? `<b class="${sideOf(e.who)}">${who(e.who)}</b>${e.to && e.to !== e.who && B.fighters[e.to] ? ` → <b class="${sideOf(e.to)}">${who(e.to)}</b>` : ''}` : '';
+  const p = document.createElement('p'); p.className = 'il ' + (cls || ''); p.innerHTML = `${tag ? `<span class="tg">${tag}</span>` : ''}<span class="tx">${text}</span>`; g.appendChild(p);
+  while (g.children.length > 3) g.removeChild(g.firstChild);
+  [...g.children].forEach((c, i, a) => c.classList.toggle('old', i < a.length - 1));
+}
 function say(html) { call.classList.add('swap'); setTimeout(() => { call.innerHTML = html; call.classList.remove('swap'); }, 180); }
 const fig = id => $(`.fig[data-id="${id}"]`), plate = id => $(`.plate[data-id="${id}"]`);
 function setHp(id, v) {
@@ -296,23 +309,23 @@ async function show(e, opt = {}) {
     // 타격 연출: 크게 들어간 수만. 권·장·지·풍은 뚫림·충격, 검은 갈림·검흔
     const big = e.dmg >= 0.2 || e.kill >= 2 || e.k === 'break', spar = B.spec.spar, dead = B.fighters[e.to] && B.fighters[e.to].dead === true && !spar;
     if (window.FX && big) { const kind = e.fx || (/[권장지풍]$/.test(e.art) ? (dead ? 'hole' : 'fist') : SPLIT_ART.test(e.art) && (dead || B.fighters[e.to] && B.fighters[e.to].mob) ? 'split' : 'marks'); await Promise.race([FX.beat({ fx: spar ? 'marks' : kind, kill: dead ? 1 : 0 }, t, e.art), sleep(1300)]); }
-    sync(); await sleep(500); say(line); await sleep(opt.fast ? 900 : 1500);
+    sync(); await sleep(500); logLine(e, line, e.to === 'me' || sideOf(e.to) === 'ally' ? 'hurt' : 'gap'); await sleep(readMs(line));
     return;
   }
   if (['block', 'parry', 'evade', 'counter', 'miss'].includes(e.k)) {
     const a = fig(e.who), t = fig(e.to);
     say(`${e.who === 'me' ? '' : `<em>${nm(e.who)}</em> — `}「${e.art}」`); a && replay(a, 'lunge'); await sleep(300);
-    t && replay(t, e.k === 'evade' ? 'dodge' : 'guard'); flash('white'); sync(); await sleep(400); say(line); await sleep(1300); return;
+    t && replay(t, e.k === 'evade' ? 'dodge' : 'guard'); flash('white'); sync(); await sleep(400); logLine(e, line); await sleep(readMs(line)); return;
   }
-  if (e.k === 'fall' || e.k === 'rout') { sync(); say(line); await sleep(1300); return; }
-  if (e.k === 'stance') { const f = fig(e.who); f && replay(f, 'guard'); say(line); await sleep(1000); return; }
-  if (e.k === 'learn' || e.k === 'readMe') { say(`<span class="kno">${e.k === 'learn' ? '알아챘다' : '읽혔다'}</span> ${line}`); sync(); await sleep(1700); return; }
-  if (e.k === 'insight' || e.k === 'dono') { const p = plate('me'); p && replay(p, 'grow'); await splash(e.k === 'dono' ? '돈오' : '깨달음'); say(`<em>${line}</em>`); await sleep(2000); if (B.over == null) myoRow(); return; }
-  if (e.k === 'foeInsight' || e.k === 'teach') { say(line); await sleep(1800); return; }
-  if (e.k === 'item') { sync(); say(line); await sleep(1100); return; }
+  if (e.k === 'fall' || e.k === 'rout') { sync(); logLine({ who: e.who }, line, 'fall'); await sleep(Math.max(2200, readMs(line))); return; }
+  if (e.k === 'stance') { const f = fig(e.who); f && replay(f, 'guard'); logLine({ who: e.who }, line); await sleep(readMs(line)); return; }
+  if (e.k === 'learn' || e.k === 'readMe') { logLine(null, `<span class="kno">${e.k === 'learn' ? '알아챘다' : '읽혔다'}</span> ${line}`); sync(); await sleep(readMs(line) + 300); return; }
+  if (e.k === 'insight' || e.k === 'dono') { const p = plate('me'); p && replay(p, 'grow'); await splash(e.k === 'dono' ? '돈오' : '깨달음'); logLine({ who: 'me' }, line, 'insight'); await sleep(Math.max(3400, readMs(line) + 800)); if (B.over == null) myoRow(); return; }
+  if (e.k === 'foeInsight' || e.k === 'teach') { logLine({ who: e.who }, line, e.k === 'foeInsight' ? 'insight' : ''); await sleep(Math.max(2200, readMs(line))); return; }
+  if (e.k === 'item') { sync(); logLine({ who: e.who }, line); await sleep(readMs(line)); return; }
   if (e.k === 'join' || e.k === 'cut') return;
   if (e.k === 'end') return;
-  if (line) { say(line); await sleep(1100); }
+  if (line) { logLine(e.who ? { who: e.who, to: e.to } : null, line); await sleep(readMs(line)); }
 }
 async function play(evs) { for (const e of evs) await show(e); sync(); ctShow(null); }
 
