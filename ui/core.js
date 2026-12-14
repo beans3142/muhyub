@@ -1303,7 +1303,7 @@ const Game = {
     this.hooks && this.hooks.onAutoEnd && this.hooks.onAutoEnd();
   },
   // 한 번 쉴 때 40ms보다 짧게 쉴 수 없으므로, 50배에서는 남은 시간을 다음 달로 넘겨 여러 달을 한 번에 흘린다
-  async wait(ms, run = this.run) { let t = this.speed >= 50 ? this.carry || 0 : 0; while (t < ms || this.paused) { if (this.run !== run) return; await sleep(40); if (!this.paused) t += 40 * this.speed; } this.carry = t - ms; },
+  async wait(ms, run = this.run) { let t = this.speed >= 50 ? this.carry || 0 : 0; while (t < ms || this.paused || this.hold) { if (this.run !== run) return; await sleep(40); if (!this.paused && !this.hold) t += 40 * this.speed; } /* hold: 성장 카드가 떠 있는 동안(멈춤 단추와 따로) */ this.carry = t - ms; },
   async start(hooks, opts) {
     this.hooks = hooks; this.paused = false;
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;

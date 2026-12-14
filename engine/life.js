@@ -327,7 +327,7 @@ function senseFix(P, t) {
   return t;
 }
 LIFE.senseFix = senseFix;
-function say(P, t, cls, m) { t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); }
+function say(P, t, cls, m) { t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); }
 const yr = y => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
 
 // ---------- 스탯 ----------
@@ -8755,7 +8755,7 @@ function* year(P) {
   if (P.career && P.age >= 14 && P.R() < (sch.cnt.생업 ? 0.8 : 0.35)) put(1 + Math.floor(P.R() * 12), 'career');
   // 산문 안의 사건 칸(data/sectbook.js). 산문 안에 사는 제자에게 해마다 한두 번
   // 소속에 몸담은 사람: 소속 안의 일(사형제·동료와의 수련, 당번, 알력)이 해마다 두세 번 오고, 바깥 무대·생업·가면의 칸은 비운다(2026-12-02)
-  if (orgBound(P) && P.age >= 8 && !closed) { put(1 + Math.floor(P.R() * 12), 'sect'); put(1 + Math.floor(P.R() * 12), 'sect'); if (P.R() < 0.5) put(1 + Math.floor(P.R() * 12), 'sect'); }
+  if (orgBound(P) && P.age >= 8 && !closed) { const tr = LIFE.TR && LIFE.TR.on(P); /* 수련 중에는 소속 안의 일이 한 해 한 번, 가끔 두 번(2026-12-14) */ put(1 + Math.floor(P.R() * 12), 'sect'); if (!tr || P.R() < 0.3) put(1 + Math.floor(P.R() * 12), 'sect'); if (!tr && P.R() < 0.5) put(1 + Math.floor(P.R() * 12), 'sect'); }
   // 산채·하오문·살문처럼 고용으로 든 사람도 그 소속의 하루가 있다(2026-12-02, Q1). 해마다 한두 번 소속의 일이 돈다(data/orgbook.js)
   else if (P.member && P.member.kind === '고용' && P.age >= 14 && !closed && !P.captivity) { put(1 + Math.floor(P.R() * 12), 'sect'); if (P.R() < 0.4) put(1 + Math.floor(P.R() * 12), 'sect'); }
   if (P.age >= 10 && !closed && !inChain) yield* rumorYear(P); // 연계 이야기를 따라가는 해에는 새 소문을 모으지 않는다
@@ -8783,7 +8783,7 @@ function* year(P) {
     if (P.pending && !P.jail && !P.captivity) { const a = P.pending; P.pending = null; yield* doAction(P, a); if (!P.alive) return; } // 갇힌 몸은 골라 둔 일을 하지 못한다(풀려나면 한다)
     else if (P.chain && !P.chain.paused) {}
     // 기회는 넉 달마다(3·7·11월), 이동은 해마다 7월에 한 번 + 다른 달에 가끔 섞인다(9-16, 9-18)
-    else if (!shut() && !P.jail && !P.captivity && (mo === 3 || mo === 7 || mo === 11) && !(mo === 11 && P._askN && P._askN.y === P.year && P._askN.n >= YEAR_ASK_CAP * 1.5) && !(mo === 3 && P.age === 15)) { /* 성인식·앞날을 정하는 해의 봄에는 따로 할 일을 묻지 않는다 */ yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
+    else if (!shut() && !P.jail && !P.captivity && (mo === 3 || mo === 7 || mo === 11) && !(mo !== 7 && LIFE.TR && LIFE.TR.on(P)) /* 2026-12-14 사용자: 무공을 배우는 동안은 「이번 달 할 일」을 한 해 한 번만 묻고 나머지 달은 수련으로 흐른다 */ && !(mo === 11 && P._askN && P._askN.y === P.year && P._askN.n >= YEAR_ASK_CAP * 1.5) && !(mo === 3 && P.age === 15)) { /* 성인식·앞날을 정하는 해의 봄에는 따로 할 일을 묻지 않는다 */ yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
     if (mo === 2 && !P.captivity && !P.jail && !shut() && (P.threats || []).length) { yield* threatYear(P); if (!P.alive) return; }
     if (mo === 4 && P.unify && !P.captivity && !P.jail) { yield* dreadYear(P); if (!P.alive) return; }
     if (mo === 5 && !P.captivity && !P.jail) { yield* pillStashYear(P); if (!P.alive) return; }
@@ -8813,7 +8813,7 @@ function* year(P) {
           const pass = held ? (P.jail && f === 'd:jail') : (hostile || (f === 'd:v2' && LIFE.V2ONCHAIN && LIFE.V2ONCHAIN(P))); // 내 땅·내 문파가 겪는 큰 서브 스토리는 싸움터에 나가 있어도 온다(2026-12-13 QA: 빙궁 아래 마을 장면이 전선에 나간 해에 버려졌다)
           if (!pass) { if (typeof f === 'string' && f.startsWith('follow:') && fuOf[f.slice(7)]) P.followUps = (P.followUps || []).concat(fuOf[f.slice(7)]); continue; }
         } }
-      if (typeof f === 'string' && YEAR_SIDE.has(f) && P._askN && P._askN.y === P.year && (LIFE.EVX ? LIFE.EVX.slotSkip(P, f, YEAR_ASK_CAP) : P._askN.n >= YEAR_ASK_CAP)) continue; // 이미 고를 일이 많았던 해에는 곁가지 사건을 건너뛴다(피로)
+      if (typeof f === 'string' && YEAR_SIDE.has(f) && P._askN && P._askN.y === P.year && (LIFE.EVX ? LIFE.EVX.slotSkip(P, f, (LIFE.TR && LIFE.TR.cap(P)) || YEAR_ASK_CAP) : P._askN.n >= ((LIFE.TR && LIFE.TR.cap(P)) || YEAR_ASK_CAP))) continue; /* 수련 중에는 곁가지 갈림길을 한 해 세 번까지만(2026-12-14) */ // 이미 고를 일이 많았던 해에는 곁가지 사건을 건너뛴다(피로)
       if (!closed && P.plan === '폐관' && f !== 'path' && !(f === 'd:v2' && LIFE.V2ORDER && LIFE.V2ORDER(P)) && !(typeof f === 'string' && f.startsWith('follow:')) && !(f && typeof f === 'object' && f.k)) continue; // 이어지던 일(후속·인연의 떡밥)은 문을 걸기 전에 마저 치른다 // 한 해 중간에 문을 걸었으면 남은 달의 바깥일은 오지 않는다
       if (f && typeof f === 'object' && f.k) { P.hooks = P.hooks.filter(x => x !== f); yield* hookEvent(P, f, mo); if (!P.alive) return; continue; }
       if (typeof f === 'string' && f.startsWith('follow:')) { const tp = LIFE.TPL.find(x => x.id === f.slice(7)); if (tp && tplOk(P, tp)) yield* runTpl(P, tp, mo); }
