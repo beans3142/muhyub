@@ -12,6 +12,8 @@ function fillS(P, S, x) {
   if (typeof x === 'function') x = x(P, S);
   if (Array.isArray(x)) x = I().pk(P, x);
   if (LIFE.reveal) x = LIFE.reveal(P, String(x), null);
+  // 머릿수는 숫자 대신 말로(AGENTS.md): {unit}명·{left}명 → 「열 명 남짓」
+  x = String(x).replace(/\{(unit|left|aid|add|foeMen|cap)\}명/g, (m, k) => S.v[k] != null && LIFE.menWord ? LIFE.menWord(+S.v[k]) : m);
   // {이름:조사} — 이/가, 을/를, 은/는, 과/와, 로/으로, 이다/다 를 받침에 맞춰 붙인다
   const JP = { 이: '이가', 가: '이가', 을: '을를', 를: '을를', 은: '은는', 는: '은는', 과: '과와', 와: '과와', 로: '으로', 으로: '으로', 이다: '이다' };
   return String(x).replace(/\{(\w+)(?::(이|가|을|를|은|는|과|와|로|으로|이다))?\}/g, (m, k, j) => { const v = S.v[k] != null ? S.v[k] : (S.n && S.n[k] ? S.n[k].name : null); if (v == null) return m; return j ? I().J(String(v), JP[j]) : v; });
@@ -159,7 +161,7 @@ function* runStep(P, S, D, st, mo) {
     const g = i.foeGroup(P, fillS(P, S, sq.role), sq.band ? sq.band(P, S) : [Math.max(1, P.realm - 1), P.realm + 1], men);
     const mine = Math.max(1, S.v.unit || 0);
     P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; P._warMul = D.mul ? D.mul(P, S) : null; let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; P._warMul = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
-    if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${lost}명이 돌아오지 못했다. 남은 이는 ${S.v.unit}명이다.` : `남은 이는 ${S.v.unit}명이다.`, 'muted', mo); } }
+    if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${LIFE.menWord(lost)}이 돌아오지 못했다. 남은 이는 ${LIFE.menWord(S.v.unit)}이다.` : `남은 이는 ${LIFE.menWord(S.v.unit)}이다.`, 'muted', mo); } }
   }
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
   if (!P.alive) { P.chain = null; return; }
@@ -182,7 +184,7 @@ function* runStep(P, S, D, st, mo) {
 // 이야기 안에서만 쓰는 효과: 임시로 따르는 사람(unit±N), 직책(rank:이름), 충성 맹세(oath), 그 밖은 엔진 효과 그대로
 function* chainFx(P, S, e) {
   const i = I(); let m;
-  if ((m = e.match(/^unit([+-])(\d+)$/))) { const n = +m[2] * (m[1] === '-' ? -1 : 1); S.v.unit = Math.max(0, (S.v.unit || 0) + n); if (n > 0) i.say(P, `내 밑에 ${n}명이 붙었다. 아직은 이 일 동안만 따르는 사람들이다.`, 'ok'); return; }
+  if ((m = e.match(/^unit([+-])(\d+)$/))) { const n = +m[2] * (m[1] === '-' ? -1 : 1); S.v.unit = Math.max(0, (S.v.unit || 0) + n); if (n > 0) i.say(P, `내 밑에 ${LIFE.menWord(n)}이 붙었다. 아직은 이 일 동안만 따르는 사람들이다.`, 'ok'); return; }
   if ((m = e.match(/^rank:(.+)$/))) { const nm = fillS(P, S, m[1]); if (S.v.rank && LIFE.V) { const old = (P.titles || []).find(t => t.n === S.v.rank && t.y1 == null); if (old) old.n = nm; else LIFE.V.addTitle(P, nm, S.v.where || null, { event: true }); } else if (LIFE.V) LIFE.V.addTitle(P, nm, S.v.where || null, { event: true }); S.v.rank = nm; i.say(P, `「${nm}」 자리를 맡았다.`, 'big'); return; }
   if (e === 'oath') { const u = S.v.unit || 0; if (!u) return; let k = Math.max(1, Math.round(u * (0.25 + P.R() * 0.35 + LIFE.aptMod(P.apt.풍모, 200))));
     // 2026-12-09 사용자: 전쟁이 끝나면 내 무리가 처지와 상관없이 열~스무 명씩 늘었다. 전쟁에서는 처음부터 함께한 단원만 따질 수 있고(보충·옆 단에서 붙은 이들은 제 단으로 돌아간다),
@@ -201,7 +203,7 @@ function* end(P, S, o) {
   const i = I(), D = G.CHAINS[S.id];
   if (o.t && !P._od) i.say(P, fillS(P, S, o.t), o.quit ? 'muted' : 'big'); P._od = 0;
   if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, fillS(P, S, S.v.rank));
-  if (S.v.unit && !o.keepUnit) i.say(P, S.v.oathed ? `나머지 ${S.v.unit}명은 저마다 제 자리로 돌아갔다.` : `「${D.n}」${i.J(D.n, '이가').slice(-1)} 끝나자 함께하던 ${S.v.unit}명도 제 갈 길로 흩어졌다.`, 'muted'); // 따르게 된 이들을 빼고 남은 수라는 것이 읽히게(2026-12-09 QA: 13명 남았는데 5명이 흩어졌다)
+  if (S.v.unit && !o.keepUnit) i.say(P, S.v.oathed ? `나머지 ${LIFE.menWord(S.v.unit)}은 저마다 제 자리로 돌아갔다.` : `「${D.n}」${i.J(D.n, '이가').slice(-1)} 끝나자 함께하던 ${LIFE.menWord(S.v.unit)}도 제 갈 길로 흩어졌다.`, 'muted'); // 따르게 된 이들을 빼고 남은 수라는 것이 읽히게(2026-12-09 QA: 13명 남았는데 5명이 흩어졌다)
   if (D.onEnd) D.onEnd(P, S, i, o);
   if (!o.quit) { i.addAch(P, '이야기의 끝: ' + D.n); P.events.push(`${P.age}세에 「${D.n}」${I().J(D.n, '을를').slice(-1)} 끝까지 갔다`); }
   P.chain = null;

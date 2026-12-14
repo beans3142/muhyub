@@ -543,9 +543,12 @@ app('challenge', 0.7, P => P.realm >= 1 && P.age >= 15 ? P.bonds.filter(n => ali
 });
 app('apology', 1.2, P => P.bonds.filter(n => alive(n) && (n.rels || []).length && !has(n, ['원수', '습격자']) && !(n.cut && n.cut.m === 'hostile') && cool(P, n, 'apology', 4) && ((n.bond || 0) < 0 || (n.mem || []).some(e => e.k === 'quarrel' && P.year - e.y <= 3))), function* (P, n) {
   const e = (n.mem || []).filter(x => x.k === 'quarrel').pop();
-  const text = `${J(named(n), '이가')} 문 앞에 서 있었다. 한참 망설이다가 고개를 숙였다. ${quote(P, n, [`${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 내가 잘못했소.`, `${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 내가 잘못했다.`, `${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 제가 잘못했습니다.`])}`;
+  // 사파·마교 안에서는 사과에도 까닭이 붙는다(2026-12-14 사용자: 사파 마교가 다들 너무 착하다). 사파는 셈, 마교는 강자존
+  const dk = (f => f && sameSect(P, n) && (f.t === '사' || f.t === '마') ? f.t : null)(myFac(P));
+  const why = dk === '사' ? ' 손에 은자 몇 닢이 들려 있었다. 이 바닥에서 사과는 말로 하지 않는다. 셈으로 한다.' : dk === '마' ? ' 교에서는 먼저 고개를 숙인 쪽이 아래가 된다. 그는 그 자리를 오래 두지 않을 사람이다.' : '';
+  const text = `${J(named(n), '이가')} 문 앞에 서 있었다. 한참 망설이다가 고개를 숙였다. ${quote(P, n, [`${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 내가 잘못했소.`, `${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 내가 잘못했다.`, `${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 제가 잘못했습니다.`])}${why}`;
   yield* scene(P, '사과하러 온 사람', text, n, [
-    { t: '받아들인다', w: 1.4, go: function* (P, n) { n.bond = Math.max(n.bond || 0, 5) + 6; RP.note(P, n, 'reconcile'); say(P, `"나도 말이 심했다." 둘이 동시에 웃었다. 묵은 체기가 내려간 것 같았다.`, 'ok'); } },
+    { t: '받아들인다', w: 1.4, go: function* (P, n) { n.bond = Math.max(n.bond || 0, 5) + 6; RP.note(P, n, 'reconcile'); say(P, dk ? `받아 두었다. ${J(n.name, '은는')} 돌아가며 문간에서 한 번 돌아보았다. 웃는 얼굴은 아니었다. 밑에 숙인 고개는 내가 밀리는 날 다시 든다.` : `"나도 말이 심했다." 둘이 동시에 웃었다. 묵은 체기가 내려간 것 같았다.`, 'ok'); } },
     { t: '아직은 마음이 풀리지 않는다', w: 0.4, go: function* (P, n) { say(P, `대답하지 않았다. ${J(n.name, '은는')} 한참 서 있다 돌아갔다.`, 'muted'); yield* fx(P, ['bond-4'], n); } },
     { t: '술상을 차려 앉힌다', h: '술값이 조금 든다', w: 0.4, need: P => P.age >= 16 && (P.wealth || 0) >= 1, go: function* (P, n) { P.wealth = Math.max(0, P.wealth - 0.3); n.bond = Math.max(n.bond || 0, 5) + 10; RP.note(P, n, 'reconcile'); say(P, '술상을 내왔다. 첫 잔은 말없이, 둘째 잔부터는 그날 일을 서로 제 탓이라 우겼다. 새벽이 되어서야 헤어졌다.', 'ok'); } },
     { t: '사과보다 그날 왜 그랬는지 묻는다', w: 0.4, need: () => !!e, go: function* (P, n) { const r = I().check(P, '수읽기', 45); if (r.ok) { n.bond = Math.max(n.bond || 0, 0) + 8; RP.note(P, n, 'reconcile'); say(P, `${J(n.name, '이가')} 한참 머뭇거리다 털어놓았다. 그날은 그 나름의 사정이 있었다. 듣고 나니 화낼 일이 아니었다.`, 'ok'); } else { say(P, `${J(n.name, '이가')} 입을 다물었다. "…그냥 내가 잘못했다고 해 두자." 그 말만 남기고 돌아갔다.`, 'muted'); yield* fx(P, ['bond+2'], n); } } },

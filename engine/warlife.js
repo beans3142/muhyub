@@ -80,7 +80,7 @@ WL.march = function* (P, X) {
       else { const lost = Math.round(X.s.식 * 0.4); X.s.식 -= lost; X.me.mor -= 6; X.log(`내 깃발을 노린 ${X.o.foe}의 기병이 군량 수레를 덮쳤다. 군량 ${lost}섬이 불탔다. ${heatWord(X.heat)}.`, 'ng'); }
     } else {
       if (seen) { X.B.mom += 10; X.log(`${X.strat.self ? '저쪽이 밤에 올 것을 읽었다.' : `${J(X.strat.name, '이가')} 오늘 밤 저쪽이 온다고 했다.`} 횃불을 끄고 기다렸다. 야습하러 온 저쪽이 도리어 쫓겨 갔다.`, 'ok'); }
-      else { const d = Math.max(1, Math.round(X.me.men * 0.04)); X.me.men -= d; X.me.lost += d; X.B.mom -= 12; X.me.mor -= 6; X.log(`한밤에 저쪽 정예가 내 막사를 노리고 들이쳤다. ${d}명이 쓰러졌다. ${heatWord(X.heat)}.`, 'ng'); }
+      else { const d = Math.max(1, Math.round(X.me.men * 0.04)); X.me.men -= d; X.me.lost += d; X.B.mom -= 12; X.me.mor -= 6; X.log(`한밤에 저쪽 정예가 내 막사를 노리고 들이쳤다. ${LIFE.menWord(d)}이 쓰러졌다. ${heatWord(X.heat)}.`, 'ng'); }
     }
   }
 };
@@ -104,7 +104,7 @@ WL.afterScout = function* (P, X) {
     WL.stats.trap++;
     const seen = X.strat ? P.R() < 0.3 + X.strat.zhi / 160 : P.R() < 0.25;
     if (seen) { WL.stats.trapSeen++; X.B.mom += 5; X.log(`${X.strat && !X.strat.self ? `${J(X.strat.name, '이가')} 지도를 짚었다.` : '길이 너무 순했다.'} 골짜기 위에 저쪽이 쌓아 둔 바위와 섶이 보였다. 저쪽 군사의 함정이었다. 길을 돌았다.`, 'ok'); }
-    else if (P.R() < 0.5) { const d = Math.max(1, Math.round(X.me.men * 0.05)); X.me.men -= d; X.me.lost += d; X.me.mor -= 8; X.B.mom -= 10; X.log(`좁은 길에서 위로부터 바위가 굴러왔다. 저쪽 군사가 파 둔 함정이었다. ${d}명이 깔렸다.`, 'ng'); }
+    else if (P.R() < 0.5) { const d = Math.max(1, Math.round(X.me.men * 0.05)); X.me.men -= d; X.me.lost += d; X.me.mor -= 8; X.B.mom -= 10; X.log(`좁은 길에서 위로부터 바위가 굴러왔다. 저쪽 군사가 파 둔 함정이었다. ${LIFE.menWord(d)}이 깔렸다.`, 'ng'); }
     else { X.me.mor -= 7; X.log('우리 진에 소문이 돌았다. 장수 하나가 저쪽과 내통한다는 말이다. 저쪽 군사의 이간이었다. 다들 서로를 흘끔거린다.', 'ng'); }
   }
   if (X.heat >= 30 && !X.heatEv && P.R() < X.heat / 130) {
@@ -187,7 +187,7 @@ WL.edict = function* (P, S, mo) {
   if (ch === 1) {
     st.trick++;
     const r = i.check(P, od.altC, od.altDc, 0, '군령');
-    if (r.ok) { v.score += 1; P.merit = (P.merit || 0) + 8; say(P, od.k === 'stall' ? '골짜기 어귀에 섶을 쌓고 불을 놓았다. 화경의 무인도 불길은 넘지 못했다. 단원 하나 잃지 않고 반 시진을 벌었다.' : od.k === 'burn' ? '빈 곳간 세 채에 불을 질렀다. 연기가 하늘을 덮었다. 마을 사람들은 밤사이 산으로 피했다.' : od.k === 'kill' ? `포로 ${v.cap}명을 목책 세우는 데 돌리자고 했다. ${J(B.name, '은는')} 마지못해 고개를 끄덕였다.` : od.k === 'leave' ? `물러나는 척 산길을 돌아 ${v.ally}의 단을 빼냈다. ${J(v.ally, '이가')} 내 손을 잡고 놓지 않았다.` : '꾀가 먹혔다. 명은 지켜졌다.', 'ok', mo); return { ok: true }; }
+    if (r.ok) { v.score += 1; P.merit = (P.merit || 0) + 8; say(P, od.k === 'stall' ? '골짜기 어귀에 섶을 쌓고 불을 놓았다. 화경의 무인도 불길은 넘지 못했다. 단원 하나 잃지 않고 반 시진을 벌었다.' : od.k === 'burn' ? '빈 곳간 세 채에 불을 질렀다. 연기가 하늘을 덮었다. 마을 사람들은 밤사이 산으로 피했다.' : od.k === 'kill' ? `포로 ${LIFE.menWord(v.cap)}을 목책 세우는 데 돌리자고 했다. ${J(B.name, '은는')} 마지못해 고개를 끄덕였다.` : od.k === 'leave' ? `물러나는 척 산길을 돌아 ${v.ally}의 단을 빼냈다. ${J(v.ally, '이가')} 내 손을 잡고 놓지 않았다.` : '꾀가 먹혔다. 명은 지켜졌다.', 'ok', mo); return { ok: true }; }
     say(P, '꾀가 들통났다. 명을 어긴 것과 다름없게 되었다.', 'ng', mo);
     return yield* punish(P, S, od, mo, Math.max(0, od.sev - 1));
   }
@@ -207,7 +207,7 @@ function* obey(P, S, od, mo) {
   if (od.k === 'stall') {
     const n = i.makeNpc(P, `${v.foe}의 고수`, [0, 0], { band: [6, 6] }); n.name = v.enemy; n.org = v.foe;
     const lost = Math.round((v.unit || 0) * (0.3 + P.R() * 0.3)); v.unit = Math.max(0, (v.unit || 0) - lost);
-    say(P, `단원들을 길목에 세웠다. 화경의 무인이 걸어왔다. 칼 한 번에 셋이 쓰러졌다. ${lost}명이 돌아오지 못했다.`, 'ng', mo);
+    say(P, `단원들을 길목에 세웠다. 화경의 무인이 걸어왔다. 칼 한 번에 셋이 쓰러졌다. ${LIFE.menWord(lost)}이 돌아오지 못했다.`, 'ng', mo);
     const r = yield* i.fightAsk(P, n, '사석', { lethal: true });
     if (!P.alive) return { ok: false };
     v.score += 1; P.merit = (P.merit || 0) + 15;
@@ -221,7 +221,7 @@ function* obey(P, S, od, mo) {
   if (good(P)) P.align = clamp((P.align || 0) - (od.k === 'leave' ? 6 : 10), -100, 100);
   for (const b of (P.bonds || []).filter(b => b.alive !== false && !b.family && (b.align == null || b.align >= 0))) b.bond = Math.max(0, (b.bond || 0) - 4);
   if (od.k === 'burn') say(P, '마을에 불을 놓았다. 아이 우는 소리가 새벽까지 들렸다. 단원들은 그날 밤 서로 눈을 마주치지 않았다.', 'ng', mo);
-  else if (od.k === 'kill') { P.kills = (P.kills || 0) + v.cap; say(P, `날이 밝기 전에 ${v.cap}명을 베었다. 마지막 하나가 내 얼굴을 똑바로 보았다.`, 'ng', mo); }
+  else if (od.k === 'kill') { P.kills = (P.kills || 0) + v.cap; say(P, `날이 밝기 전에 ${LIFE.menWord(v.cap)}을 베었다. 마지막 하나가 내 얼굴을 똑바로 보았다.`, 'ng', mo); }
   else { v.fallen = 1; say(P, `물러났다. 다음 날 ${v.ally}의 단이 하나도 돌아오지 못했다는 말을 들었다.`, 'ng', mo); }
   if (I().gainTrait && P.R() < 0.25) I().gainTrait(P, '죄책감', '군령이라는 말 뒤에 숨었던 밤을 잊지 못한다.');
   return { ok: true };
@@ -249,8 +249,8 @@ function* punish(P, S, od, mo, sev) {
   say(P, PUN_T[sev], 'ng', mo);
   if (sev === 0) { P.merit = Math.max(0, (P.merit || 0) - 10); }
   else if (sev === 1) { P.merit = Math.max(0, (P.merit || 0) - 15); i.hurtMe(P, 1, { why: '곤장을 맞고' }); }
-  else if (sev === 2) { P.merit = Math.max(0, (P.merit || 0) - 30); const u0 = v.unit || 0; v.unit = Math.round(u0 * 0.5); v.score -= 1; if (u0 - v.unit) say(P, `단원 ${u0 - v.unit}명이 다른 단으로 옮겨졌다. 남은 이는 ${v.unit}명이다.`, 'muted', mo); }
-  else if (sev === 3) { P.merit = Math.max(0, (P.merit || 0) - 40); const u0 = v.unit || 0; v.unit = Math.round(u0 * 0.4); S.at = now(P) + 3; v.score -= 1; if (u0 - v.unit) say(P, `갇힌 사이 단원 ${u0 - v.unit}명이 다른 단으로 옮겨졌다. 남은 이는 ${v.unit}명이다.`, 'muted', mo); }
+  else if (sev === 2) { P.merit = Math.max(0, (P.merit || 0) - 30); const u0 = v.unit || 0; v.unit = Math.round(u0 * 0.5); v.score -= 1; if (u0 - v.unit) say(P, `단원 ${LIFE.menWord(u0 - v.unit)}이 다른 단으로 옮겨졌다. 남은 이는 ${LIFE.menWord(v.unit)}이다.`, 'muted', mo); }
+  else if (sev === 3) { P.merit = Math.max(0, (P.merit || 0) - 40); const u0 = v.unit || 0; v.unit = Math.round(u0 * 0.4); S.at = now(P) + 3; v.score -= 1; if (u0 - v.unit) say(P, `갇힌 사이 단원 ${LIFE.menWord(u0 - v.unit)}이 다른 단으로 옮겨졌다. 남은 이는 ${LIFE.menWord(v.unit)}이다.`, 'muted', mo); }
   else {
     // 형장: 마지막 순간 감형이 오기도 한다
     if (P.R() < 0.55) { say(P, '형장에 무릎을 꿇었다. 칼이 올라가는 순간 전령이 말을 달려왔다. "멈춰라!" 맹의 어른들이 감형을 내렸다. 군옥 석 달로 바뀌었다.', 'big', mo); P.merit = Math.max(0, (P.merit || 0) - 50); v.unit = Math.round((v.unit || 0) * 0.3); S.at = now(P) + 3; }
@@ -270,7 +270,7 @@ function* desert(P, S, mo) {
   for (const f of (G.FACTIONS || []).filter(f => f.t === (side === '마' ? '마' : '정') && f.id !== fid)) i.repAdd(P, f.id, -15);
   i.addFame(P, 1000 + (P.realm || 0) * 500, 'infamy');
   const bounty = Math.round(50 + Math.pow(3, Math.min(7, P.realm || 1)) * 5);
-  say(P, `보름 뒤 저잣거리마다 방이 붙었다. 「${v.hq}의 탈영자 ${P.name}. 목을 가져오는 자에게 ${i.money(bounty)}.」`, 'ng', mo);
+  say(P, `보름 뒤 저잣거리마다 방이 붙었다. 「${v.hq}의 탈영자 ${P.name}. 목을 가져오는 자에게 ${(LIFE.moneyWord || i.money)(bounty)}.」`, 'ng', mo);
   if (i.addHook && fid) { const n = i.makeNpc(P, `${i.facDef(fid).n}의 추격자`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); n.org = i.facDef(fid).n; n.fid = fid; i.addHook(P, { k: '사문의 추격', n, due: P.year + 1 + Math.floor(P.R() * 2), why: '진을 버리고 달아난 일', u: { fid } }); }
   // 다른 길
   const sa = (G.FACTIONS || []).filter(f => f.t === '사' && ['sect', 'shadow', 'gang', 'fort'].includes(f.lad) && i.factionAlive(P, f.id) && !(P.flags.shut || []).includes(f.id));
@@ -348,11 +348,11 @@ WL.turn = function* (P, S, mo) {
   }
   if (k === 'captive') {
     const n = Math.max(2, Math.round((v.unit || 8) * 0.3)); const fee = Math.round(n * (3 + (P.realm || 1)));
-    const ch = yield* ask(P, '포로', `싸움 끝에 ${v.foe}의 무사 ${n}명을 사로잡았다. 다친 이도 있다. 어떻게 할 것인가.`, [['풀어 준다', '이름이 맑아진다. 저쪽 사기가 흔들린다'], ['벤다', '악명. 저쪽이 이를 간다'], ['몸값을 받고 돌려보낸다', `약 ${i.money(fee)}`], ['내 단에 거둔다', '풍모. 따르는 이가 는다']], good(P) ? 0 : 2, mo);
+    const ch = yield* ask(P, '포로', `싸움 끝에 ${v.foe}의 무사 ${LIFE.menWord(n)}을 사로잡았다. 다친 이도 있다. 어떻게 할 것인가.`, [['풀어 준다', '이름이 맑아진다. 저쪽 사기가 흔들린다'], ['벤다', '악명. 저쪽이 이를 간다'], ['몸값을 받고 돌려보낸다', `약 ${i.money(fee)}`], ['내 단에 거둔다', '풍모. 따르는 이가 는다']], good(P) ? 0 : 2, mo);
     if (ch === 0) { i.addFame(P, 200 + (P.realm || 0) * 100, 'fame'); v.mor = Math.min(100, (v.mor ?? 60) + 2); v.mercy = 1; say(P, '포로들을 풀어 주었다. 하나가 돌아서서 깊이 고개를 숙였다.', 'ok', mo); }
-    else if (ch === 1) { P.kills = (P.kills || 0) + n; i.addFame(P, 400 + (P.realm || 0) * 200, 'infamy'); WL.heatAdd(P, 6); if (good(P)) P.align = clamp((P.align || 0) - 6, -100, 100); say(P, `${n}명을 베었다. 저쪽 진에서 밤새 곡소리가 났다.`, 'ng', mo); }
+    else if (ch === 1) { P.kills = (P.kills || 0) + n; i.addFame(P, 400 + (P.realm || 0) * 200, 'infamy'); WL.heatAdd(P, 6); if (good(P)) P.align = clamp((P.align || 0) - 6, -100, 100); say(P, `${LIFE.menWord(n)}을 베었다. 저쪽 진에서 밤새 곡소리가 났다.`, 'ng', mo); }
     else if (ch === 2) { P.wealth += fee; say(P, `몸값 ${i.money(fee)}을 받고 돌려보냈다.`, 'muted', mo); }
-    else { const r = i.check(P, '풍모', 55, 0, '포로'); if (r.ok) { v.unit = (v.unit || 0) + Math.ceil(n / 2); say(P, `${Math.ceil(n / 2)}명이 내 단에 남겠다고 했다.`, 'ok', mo); } else say(P, '거둔 포로들이 밤사이 달아났다.', 'ng', mo); }
+    else { const r = i.check(P, '풍모', 55, 0, '포로'); if (r.ok) { v.unit = (v.unit || 0) + Math.ceil(n / 2); say(P, `${LIFE.menWord(Math.ceil(n / 2))}이 내 단에 남겠다고 했다.`, 'ok', mo); } else say(P, '거둔 포로들이 밤사이 달아났다.', 'ng', mo); }
     return { ok: true };
   }
   if (k === 'credit') {

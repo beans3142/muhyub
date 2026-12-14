@@ -59,8 +59,10 @@ function ledger(P) {
   P.wealth += inc;
   const need = due + (s.owe || 0);
   const tell = s.logRank !== r + ':' + m.fid; s.logRank = r + ':' + m.fid; /* 같은 자리에서 해마다 같은 줄을 남기지 않는다. 자리가 바뀐 해와 밀린 몫을 턴 해만 적는다 */
-  if (!need) { if (inc && tell) I().say(P, `상납 날. 아래에서 ${I().money(inc)}이 올라왔다. ${f.n}에서 내 위로 바칠 곳은 없다.`, 'muted'); return null; }
-  if (P.wealth >= need) { P.wealth -= need; s.paid += need; const was = s.owe; s.owe = 0; if (tell || was) I().say(P, `상납 날. ${inc ? `아래에서 ${I().money(inc)}이 올라왔고, ` : ''}${lad[Math.min(n - 1, r + 1)]}에게 ${I().money(need)}을 올렸다.${was ? ' 밀린 몫까지 털었다.' : ''}`, 'muted'); return null; }
+  // 상납 날 마당에서 보이는 것(2026-12-14 사용자: 사파가 너무 착하다. 숫자 대신 말로, 수탈은 아래로 흐른다)
+  const yard = [' 모자란다는 말을 꺼낸 앞사람은 손등에 칼집을 맞았다.', ' 두 번 밀린 졸개 하나는 새끼손가락을 두고 갔다.', ' 아래에서 걷어 온 집 하나는 돈 대신 딸을 내놓았다고 했다. 장부에는 딸 이름 대신 값이 적혔다.', ' 몫을 맞추느라 아래를 한 번 더 짰다. 걷힌 골목은 그 겨울 굴뚝 연기가 줄었다.'][Math.floor(P.R() * 4)];
+  if (!need) { if (inc && tell) I().say(P, `상납 날. 아래에서 걷어 올린 돈이 내 궤짝으로 들어왔다. ${f.n}에서 내 위로 바칠 곳은 없다.${yard}`, 'muted'); return null; }
+  if (P.wealth >= need) { P.wealth -= need; s.paid += need; const was = s.owe; s.owe = 0; if (tell || was) I().say(P, `상납 날. ${inc ? '아래에서 걷어 올린 돈을 받아 ' : ''}${lad[Math.min(n - 1, r + 1)]}에게 정해진 몫을 올렸다.${was ? ' 밀린 몫까지 털었다.' : ''}${yard}`, 'muted'); return null; }
   s.short = need; return need;
 }
 const J = (w, p) => I().J(w, p);
@@ -83,7 +85,7 @@ function names(P) {
   const rf = s.offerFid && fdef(s.offerFid) || near.near[0] || near.all[0];
   const rv = s.rivalFid && fdef(s.rivalFid) && I().factionAlive(P, s.rivalFid) ? fdef(s.rivalFid) : null;
   const gs = gunsoOf(P), ov = gs ? overOf(P, gs) : null, by = s.myFell && s.myFell.by && fdef(s.myFell.by);
-  return { gunso: gs ? gs.n : '이 고을 방회', over: ov ? ov.n : (u ? u.n : '고을 토호'), by: by ? by.n : '더 큰 방', fac: f ? f.n : (rf ? rf.n : '흑도'), boss: f ? lad[Math.min(lad.length - 1, r + 1)] : '두목', top: f ? lad[lad.length - 1] : '총채주', union: u ? u.n : '사파 련', rfac: rf ? rf.n : '흑도 방회', rival: rv ? rv.n : (other[0] ? other[0].n : '이웃 산채'), owe: I().money(s.short || DUE(Math.max(1, r))), chae: !f || f.lad === 'bandit' ? '채' : '방', chaeju: !f || f.lad === 'bandit' ? '채주' : '방주', turf: !f || f.lad === 'bandit' ? '길목' : '구역' };
+  return { gunso: gs ? gs.n : '이 고을 방회', over: ov ? ov.n : (u ? u.n : '고을 토호'), by: by ? by.n : '더 큰 방', fac: f ? f.n : (rf ? rf.n : '흑도'), boss: f ? lad[Math.min(lad.length - 1, r + 1)] : '두목', top: f ? lad[lad.length - 1] : '총채주', union: u ? u.n : '사파 련', rfac: rf ? rf.n : '흑도 방회', rival: rv ? rv.n : (other[0] ? other[0].n : '이웃 산채'), owe: (LIFE.moneyWord || I().money)(s.short || DUE(Math.max(1, r))), chae: !f || f.lad === 'bandit' ? '채' : '방', chaeju: !f || f.lad === 'bandit' ? '채주' : '방주', turf: !f || f.lad === 'bandit' ? '길목' : '구역' };
 }
 function sub(x, nm) { return typeof x === 'string' ? x.replace(/\{(fac|boss|top|union|rfac|rival|owe|gunso|over|by|chae|chaeju|turf)\}(?:(이|가|은|는|을|를|과|와|으로|로|에게)(?![가-힣]))?/g, (_, k, p) => p === '에게' ? nm[k] + '에게' : p ? J(nm[k], { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로', 에게: '에게' }[p]) : nm[k]) : Array.isArray(x) ? x.map(y => sub(y, nm)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sub(v, nm)])) : x; }
 const prevOnTpl = LIFE.onTpl;

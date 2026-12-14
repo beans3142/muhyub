@@ -205,7 +205,7 @@ function* turnBeat(P, n, opts, m, title) {
   const grudge = (P.bonds || []).find(b => b.alive && !b.captive && b.id !== n.id && b.home === P.place && (b.rels || []).some(r => /원수|악연/.test(r)) && (b.realm || 0) >= P.realm - 1);
   if (m > 0.3 && ((backed && P.R() < 0.3) || (grudge && P.R() < 0.12))) {
     const k = 2 + Math.floor(P.R() * 4), useG = grudge && (!backed || P.R() < 0.4);
-    const head = useG ? `구경꾼 틈에서 낯익은 얼굴이 걸어 나왔다. ${(grudge.rels || []).includes('원수') ? '원수' : '악연'} ${i.J(grudge.name, '이가')} ${n.name} 옆에 섰다. "${i.pk(P, ['네가 지치기를 오래 기다렸다.', '혼자 상대하기엔 아깝지.', '빚은 오늘 함께 받아 가마.'])}"` : `${i.pk(P, ['날카로운 휘파람 소리가 났다.', `${i.J(n.name, '이가')} 품에서 호각을 꺼내 불었다.`, '골목 양쪽에서 발소리가 몰려왔다.'])} ${n.name}의 패거리 ${k}명이 뛰어들어 나를 에워쌌다.`;
+    const head = useG ? `구경꾼 틈에서 낯익은 얼굴이 걸어 나왔다. ${(grudge.rels || []).includes('원수') ? '원수' : '악연'} ${i.J(grudge.name, '이가')} ${n.name} 옆에 섰다. "${i.pk(P, ['네가 지치기를 오래 기다렸다.', '혼자 상대하기엔 아깝지.', '빚은 오늘 함께 받아 가마.'])}"` : `${i.pk(P, ['날카로운 휘파람 소리가 났다.', `${i.J(n.name, '이가')} 품에서 호각을 꺼내 불었다.`, '골목 양쪽에서 발소리가 몰려왔다.'])} ${n.name}의 패거리 ${LIFE.menWord(k)}이 뛰어들어 나를 에워쌌다.`;
     const O = [['포위가 닫히기 전에 몸을 뺀다', '틈을 보면 빠져나갈 수 있을 것 같다. 놓치면 등에 칼을 받는다', 'fore'], [`${i.J(n.name, '을를')}부터 쓰러뜨린다`, '우두머리가 쓰러지면 패거리도 흩어질 것 같다', 'fore']];
     if (ally && ally.k !== 'men' && ally.who) O.push([`${ally.who.name}에게 등을 맡긴다`, '둘이면 버틸 만할 것 같다', 'fore']);
     if ((i.myMen(P) || 0) > 0) O.push(['수하들에게 졸개를 맡긴다', '머릿수로 맞설 수 있을 것 같다', 'fore']);
@@ -460,12 +460,12 @@ SC.melee = function* (P, enemy, core) {
   if (open) { A.length = 0; A.push([open.t, '', 'fore']); }
   // 2026-12-09 사용자: 난전 첫머리에 양쪽 누가 이끄는지, 몇 명인지, 대강 얼마나 센지가 없었다. 적장은 가늠(perceive)이 허락하는 만큼, 저쪽 무리의 손속은 수읽기가 받쳐 줄 때만 말한다
   const RL = x => i.REALMS[Math.max(0, Math.min(8, Math.round(x)))], perL = i.perceive(P, L);
-  const ours = mine > 1 ? (P._squadLead ? `우리 쪽은 ${jo0(P._squadLead, '이', '가')} 이끄는 ${mine}명, 나도 그 가운데 하나다. 대부분 ${RL(myAvg)} 언저리다.` : `우리 쪽은 내가 이끄는 ${mine}명, 대부분 ${RL(myAvg)} 언저리다.`) : '우리 쪽은 나 혼자다.'; // 사문의 토벌 명에서는 이끄는 사람이 따로 있다
-  const foes = `저쪽 ${theirs}명을 이끄는 자는 ${String(perL.txt).includes(L.name) ? jo(perL.txt, '이다', '다') : `${perL.txt} ${jo(L.name, '이다', '다')}`}.${read >= 50 ? ` 저쪽 무리는 대부분 ${RL(enemy.avg)} 언저리다.` : ''}`;
+  const ours = mine > 1 ? (P._squadLead ? `우리 쪽은 ${jo0(P._squadLead, '이', '가')} 이끄는 ${LIFE.menWord(mine)}, 나도 그 가운데 하나다. 대부분 ${RL(myAvg)} 언저리다.` : `우리 쪽은 내가 이끄는 ${LIFE.menWord(mine)}, 대부분 ${RL(myAvg)} 언저리다.`) : '우리 쪽은 나 혼자다.'; // 사문의 토벌 명에서는 이끄는 사람이 따로 있다
+  const foes = `저쪽 ${LIFE.menWord(theirs)}을 이끄는 자는 ${String(perL.txt).includes(L.name) ? jo(perL.txt, '이다', '다') : `${perL.txt} ${jo(L.name, '이다', '다')}`}.${read >= 50 ? ` 저쪽 무리는 대부분 ${RL(enemy.avg)} 언저리다.` : ''}`;
   const forceTxt = `${ours} ${foes}`;
-  const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 마주 섰다. ${forceTxt}${read >= 50 ? ' ' + stronger + '.' : ''}${LIFE.senseScene ? LIFE.senseScene(P, Object.assign({}, L, { men: 0 }), true) : ''}`, who: L, npc: L, options: A };
+  const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${LIFE.menWord(mine)}` : '나 혼자'}, 저쪽 ${LIFE.menWord(theirs)}이 마주 섰다. ${forceTxt}${read >= 50 ? ' ' + stronger + '.' : ''}${LIFE.senseScene ? LIFE.senseScene(P, Object.assign({}, L, { men: 0 }), true) : ''}`, who: L, npc: L, options: A };
   const pa = (A[a] || A[0])[0]; i.say(P, forceTxt, 'act'); i.say(P, `${LIFE.headcount(P, mine, theirs)}맞붙었다.`, 'act'); i.say(P, `▸ ${pa}`, 'pick');
-  if (pa === '물러난다') { const lost = Math.min(theirs, Math.round(mine * 0.1 * Math.min(1, 2 * theirs / Math.max(1, mine)))); i.loseMen(P, lost); i.say(P, `싸움을 피해 물러났다.${lost ? ` 뒤를 막던 ${lost}명을 잃었다.` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
+  if (pa === '물러난다') { const lost = Math.min(theirs, Math.round(mine * 0.1 * Math.min(1, 2 * theirs / Math.max(1, mine)))); i.loseMen(P, lost); i.say(P, `싸움을 피해 물러났다.${lost ? ` 뒤를 막던 ${LIFE.menWord(lost)}을 잃었다.` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   if (fs && pa.startsWith('「')) { SC.stat.formation++; if (i.check(P, '지략', 55, Math.min(15, fs.s * 1.5), '싸움 진법').ok) { m += 0.9; i.say(P, rot(P, 'jinMN', [`「${fs.n}」이다. 우리 쪽이 사문에서 맞춰 온 자리로 흩어졌다. 앞줄이 막고 옆줄이 감아 들자 저쪽의 첫 돌격이 진 안에서 길을 잃었다.`, `「${fs.n}」의 자리로 섰다. 하나가 물러서면 둘이 나서고, 둘이 물러서면 셋이 감아 들었다. 저쪽은 누구를 쳐야 할지 몰라 머뭇거렸다.`]), 'big'); } else { m -= 0.2; i.say(P, `「${fs.n}」의 자리를 잡기 전에 저쪽이 들이쳤다. 진이 반쯤 선 채로 맞붙었다.`, 'ng'); } }
   else if (/진을/.test(pa)) { if (i.check(P, '지략', 55).ok) { m += 0.6; i.say(P, i.pk(P, ['진을 짜고 받아 냈다. 저쪽의 첫 돌격이 꺾였다.', '방패와 창을 앞에 세우고 버텼다. 들이친 저쪽이 진 앞에서 멈칫했다.', '좌우를 좁혀 길목을 막았다. 저쪽이 한꺼번에 들어오지 못했다.']), 'ok'); } else { m -= 0.3; i.say(P, '진이 채 짜이기 전에 저쪽이 들이쳤다.', 'ng'); } }
   if (open) { m += open.m || 1; if (open.say) i.say(P, open.say, 'ok'); }
@@ -478,16 +478,16 @@ SC.melee = function* (P, enemy, core) {
     const s = roll(P, a0, m * 0.08); m += s;
     const lm = Math.round(mine * (s > 0 ? 0.04 + P.R() * 0.05 : 0.08 + P.R() * 0.1)), le = Math.round(theirs * (s > 0 ? 0.12 + P.R() * 0.1 : 0.03 + P.R() * 0.05));
     mine -= lm; theirs -= le; i.loseMen(P, lm);
-    i.say(P, `난전이다. ${lm && le ? `우리 쪽 ${lm}명, 저쪽 ${le}명이 쓰러졌다.` : lm ? `우리 쪽 ${lm}명이 쓰러졌다. 저쪽은 한 명도 쓰러지지 않았다.` : le ? `저쪽 ${le}명이 쓰러졌다. 우리 쪽은 아무도 쓰러지지 않았다.` : '양쪽 다 쓰러진 사람 없이 칼만 부딪친다.'} ${aheadUs(m, mine > 1, mine < theirs)}.`, s > 0 ? 'ok' : 'ng');
+    i.say(P, `난전이다. ${lm && le ? `우리 쪽 ${LIFE.menWord(lm)}, 저쪽 ${LIFE.menWord(le)}이 쓰러졌다.` : lm ? `우리 쪽 ${LIFE.menWord(lm)}이 쓰러졌다. 저쪽은 한 명도 쓰러지지 않았다.` : le ? `저쪽 ${LIFE.menWord(le)}이 쓰러졌다. 우리 쪽은 아무도 쓰러지지 않았다.` : '양쪽 다 쓰러진 사람 없이 칼만 부딪친다.'} ${aheadUs(m, mine > 1, mine < theirs)}.`, s > 0 ? 'ok' : 'ng');
     i.say(P, meleeBeat(P, s, mine, theirs, mAlly), s > 0 ? 'act' : 'ng');
     if (P.alive && (yield* insightBeat(P, L, Math.max(0, L.realm - P.realm) + (m < 0 ? 1 : 0)))) m += 0.5;
     if (round === 1) break;
     if (m >= 1.5 && mine >= theirs * 2) { i.say(P, i.pk(P, ['기세가 이미 기울었다. 물을 것도 없이 그대로 밀어붙였다.', '저쪽 대열이 먼저 흔들렸다. 그대로 몰아쳤다.', '머릿수도 기세도 이쪽이다. 멈추지 않고 밀고 들어갔다.']), 'muted'); continue; } /* 이미 기운 싸움에서 물러설지 묻는 것은 의미 없는 갈림길이다(2026-12-03 QA) */
     const B = [['계속 싸운다', '', 'fore'], mine > 1 ? ['피해를 감수하고 물러난다', '사람은 잃겠지만 살아 나갈 것 같다', 'fore'] : ['몸을 빼 달아난다', '상처는 입겠지만 빠져나갈 것 같다', 'fore'], ['사생결단으로 앞장선다', mine > 1 ? '내가 앞서면 기세가 오를 것 같다. 다칠 수도 있을 것 같다' : '목숨을 걸면 뚫을 수도 있을 것 같다. 다칠 것 같다', 'fore'], ...(leaderLost ? [] : [[`적장 ${L.name}에게 곧장 달려든다`, '', 'fore']])];
-    const b = yield { ask: '난전', text: `${mine > 1 ? `우리 ${mine}명` : '나 혼자'}, 저쪽 ${theirs}명이 남았다. ${aheadUs(m, mine > 1, mine < theirs)}.`, who: L, npc: L, options: B }; /* 칼을 섞는 중에는 적장의 첫인사·잡담을 붙이지 않는다(2026-12-08 QA: 난전 중 '저 집 국수를 드셔 보시오') */
+    const b = yield { ask: '난전', text: `${mine > 1 ? `우리 ${LIFE.menWord(mine)}` : '나 혼자'}, 저쪽 ${LIFE.menWord(theirs)}이 남았다. ${aheadUs(m, mine > 1, mine < theirs)}.`, who: L, npc: L, options: B }; /* 칼을 섞는 중에는 적장의 첫인사·잡담을 붙이지 않는다(2026-12-08 QA: 난전 중 '저 집 국수를 드셔 보시오') */
     const pb = (B[b] || B[0])[0]; i.say(P, `▸ ${pb}`, 'pick');
     if (/달아난다/.test(pb)) { i.hurtMe(P, 1, { kind: '외상', why: '포위를 뚫고 달아나다' }); i.say(P, '포위를 뚫고 몸을 뺐다. 등에 칼자국 하나를 얻었다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
-    if (/물러난다/.test(pb)) { const lost = Math.round(mine * 0.15); i.loseMen(P, lost); i.say(P, lost ? `피해를 감수하고 물러났다. ${lost}명을 더 잃었다.` : '피해를 감수하고 물러났다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
+    if (/물러난다/.test(pb)) { const lost = Math.round(mine * 0.15); i.loseMen(P, lost); i.say(P, lost ? `피해를 감수하고 물러났다. ${LIFE.menWord(lost)}을 더 잃었다.` : '피해를 감수하고 물러났다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
     if (/사생결단/.test(pb)) { m += 0.7; if (P.R() < 0.35) i.hurtMe(P, 1, { why: '앞장서 싸우다' }); i.say(P, i.pk(P, ['맨 앞에서 칼을 휘둘렀다. 뒤따르는 함성이 커졌다.', '가장 먼저 뛰어들었다. 뒤에서 머뭇거리던 발소리가 따라붙었다.', '칼을 높이 들고 앞장섰다. 내 등을 보고 우리 쪽이 한 덩어리로 밀고 나갔다.']), 'big'); }
     if (/적장/.test(pb)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, battle: true }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else { m -= 1; leaderLost = true; } }
   }
@@ -504,13 +504,13 @@ SC.melee = function* (P, enemy, core) {
       : [['추격한다', lairOK ? '전리품을 더 챙길 것 같다' : '흩어지는 자들을 들판 끝까지만 쫓을 수 있을 것 같다', 'fore'], ['다친 이부터 돌본다', '우리 쪽을 잃지 않을 것 같다', 'fore']];
     const c = yield { ask: '난전', text: txt, who: L, npc: L, options: C };
     const pc = (C[c] || C[0])[0]; i.say(P, txt, 'big'); i.say(P, `▸ ${pc}`, 'pick');
-    if (/끝까지/.test(pc)) { const lm = Math.round(mine * 0.12); i.loseMen(P, lm); i.say(P, lm ? `끝까지 쳐서 꺾었다. 우리도 ${lm}명을 더 잃었다.` : '끝까지 쳐서 꺾었다.', 'ok'); }
+    if (/끝까지/.test(pc)) { const lm = Math.round(mine * 0.12); i.loseMen(P, lm); i.say(P, lm ? `끝까지 쳐서 꺾었다. 우리도 ${LIFE.menWord(lm)}을 더 잃었다.` : '끝까지 쳐서 꺾었다.', 'ok'); }
     else if (/지치게/.test(pc)) i.say(P, '날뛰던 자들이 제풀에 지쳐 쓰러졌다.', 'ok');
     else if (/투항을/.test(pc)) { const k = Math.max(1, Math.round(theirs * (0.15 + P.R() * 0.2))); i.gainMen(P, k, '투항한 이들 가운데'); i.addFame(P, 50); }
     else if (/모두 벤다/.test(pc)) { i.addFame(P, 200, 'infamy'); P.align = Math.max(-100, P.align - 6); i.say(P, '무릎 꿇은 이들까지 베었다. 주위가 조용해졌다.', 'ng'); }
     else if (/추격/.test(pc) && !lairOK) {
       const caught = Math.min(theirs, Math.max(1, Math.round(theirs * (0.1 + P.R() * 0.2))));
-      if (theirs > 0 && i.check(P, '순발', 50).ok) { const c = Math.max(1, Math.round(caught * (2 + (enemy.avg || 1) * 3) * (0.6 + P.R() * 0.6))); P.wealth += c; i.say(P, `흩어지는 자들을 들판 끝까지 쫓았다. 처진 ${caught}명을 붙잡고, 버리고 간 짐에서 은자 ${c}냥을 거두었다. 숲 어귀에서 발을 멈췄다. ${warNow ? '더 들어가면 저쪽 진 한가운데다.' : '이 머릿수로 저들 소굴까지 따라 들어갈 수는 없었다.'}`, 'ok'); }
+      if (theirs > 0 && i.check(P, '순발', 50).ok) { const c = Math.max(1, Math.round(caught * (2 + (enemy.avg || 1) * 3) * (0.6 + P.R() * 0.6))); P.wealth += c; i.say(P, `흩어지는 자들을 들판 끝까지 쫓았다. 처진 ${LIFE.menWord(caught)}을 붙잡고, 버리고 간 짐에서 은자 ${c}냥을 거두었다. 숲 어귀에서 발을 멈췄다. ${warNow ? '더 들어가면 저쪽 진 한가운데다.' : '이 머릿수로 저들 소굴까지 따라 들어갈 수는 없었다.'}`, 'ok'); }
       else i.say(P, `흩어지는 자들을 쫓았지만 숲으로 사라졌다. ${warNow ? '저쪽 진 쪽으로 더 들어가지 않고 돌아섰다.' : '더 쫓지 않고 돌아섰다.'}`, 'muted');
     }
     else if (/추격/.test(pc)) {
@@ -518,7 +518,7 @@ SC.melee = function* (P, enemy, core) {
       const home = L.org || `${L.name}의 무리`, bad = L.t === '사' || L.t === '마' || /산적|녹림|흑도|수적|마적|채주|두목/.test(L.role || '');
       const lair = bad ? '목책을 두른 산채' : '담 높은 장원';
       const t0 = [`흩어지는 자들 가운데 다리를 저는 하나를 골라 뒤를 밟았다.`, `산길을 두 번 꺾자 ${jo(lair, '이', '가')} 보였다. ${home}의 본거지였다.`,
-        theirs > 5 ? `달아난 ${theirs}명이 문 안으로 뛰어들었다. 망루에 횃불이 하나둘 켜졌다.` : '망루에 횃불 하나가 졸고 있었다.', mine > 1 ? `우리 쪽은 ${mine}명이 따라왔다.` : '혼자였다.'].join(' ');
+        theirs > 5 ? `달아난 ${LIFE.menWord(theirs)}이 문 안으로 뛰어들었다. 망루에 횃불이 하나둘 켜졌다.` : '망루에 횃불 하나가 졸고 있었다.', mine > 1 ? `우리 쪽은 ${LIFE.menWord(mine)}이 따라왔다.` : '혼자였다.'].join(' ');
       const D = [['밤을 틈타 친다', theirs > 5 ? '남은 자들이 문 안에서 버틸 것 같다' : '지키는 자가 적을 것 같다', 'fore'], ['곳간만 노린다', '싸움은 짧고 챙기는 건 적을 것 같다', 'fore'], ['돌아선다', '다친 이들을 데리고 돌아간다', 'fore']];
       const d = yield { ask: '소굴 앞에서', text: t0, who: L, options: D };
       const pd = (D[d] || D[0])[0]; i.say(P, t0, 'act'); i.say(P, `▸ ${pd}`, 'pick');

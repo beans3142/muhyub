@@ -126,8 +126,8 @@ FR.vet = function (P, n, how) {
   if (h && h.n) h.n.bond = (h.n.bond || 0) - 15;
   const lost = subMen(P, Math.max(1, Math.round(f.men * (0.03 + P.R() * 0.04))), '반발해 떠남');
   if (side(P) === '정') for (const a of f.allies || []) { const af = I().facDef(a.fid); if (af && af.t === '정') I().repAdd(P, a.fid, -8); }
-  say(P, `${J(n.name, '을를')} ${how === '굴복' ? '수하로 거두었다' : '들였다'}. ${c.why}. ${J(who, '이가')} 문을 닫고 사흘 동안 나오지 않았다.${lost ? ` 문도 ${lost}명이 "저런 자와 한 깃발 아래 설 수 없다"며 짐을 쌌다.` : ''}`, 'ng');
-  FR.note(P, `${J(n.name, '을를')} 들이자 반발이 일었다${lost ? `, ${lost}명이 떠났다` : ''}`);
+  say(P, `${J(n.name, '을를')} ${how === '굴복' ? '수하로 거두었다' : '들였다'}. ${c.why}. ${J(who, '이가')} 문을 닫고 사흘 동안 나오지 않았다.${lost ? ` 문도 ${LIFE.menWord(lost)}이 "저런 자와 한 깃발 아래 설 수 없다"며 짐을 쌌다.` : ''}`, 'ng');
+  FR.note(P, `${J(n.name, '을를')} 들이자 반발이 일었다${lost ? `, ${LIFE.menWord(lost)}이 떠났다` : ''}`);
   if (h && h.n && (h.n.bond || 0) < -10 && P.R() < 0.5) {
     f.posts = (f.posts || []).filter(x => x.id !== h.n.id); h.n.title = null; h.n.rels = (h.n.rels || []).filter(r => r !== '수하'); if (!h.n.rels.length) h.n.rels.push('아는 사람');
     say(P, `${J(h.name, '은는')} 끝내 ${h.post} 자리를 내려놓고 산문을 떠났다.`, 'ng'); FR.note(P, `${h.post} ${J(h.name, '이가')} 떠났다`);
@@ -148,9 +148,9 @@ function* absorbEvent(P) {
   const gangSide = cause === 'surrender' ? (good ? '사' : '사') : good ? '정' : '사';
   const L = i.makeNpc(P, `${nm0}의 ${/채|방|패/.test(nm0) ? '두목' : '문주'}`, [-2, -1], { martial: true }); L.org = nm0; L.t = gangSide;
   let text, lead;
-  if (cause === 'surrender') { lead = '투항'; text = `${J(nm0, '이가')} 사람을 보내왔다. ${f.name}의 영역이 넓어지자 길목마다 막혀 굶게 되었다고 한다. ${J(L.name, '이가')} 무리 ${men}명을 이끌고 산 아래에 와서 칼을 내려놓고 기다린다.`; }
-  else if (cause === 'merge') { const a = pk(P, f.allies.filter(a => a.k === '동맹' && i.factionAlive(P, a.fid))); lead = '합병'; text = `맹우 ${a.n}의 수장이 병으로 죽었다. 뒤를 이을 사람이 없어 남은 이들이 ${f.name}에 합치기를 청한다. 무리 ${men}명, 앞장선 이는 ${L.name}. "선대의 뜻을 이을 깃발은 ${f.name}뿐이오."`; L.t = nSide({ fid: a.fid }); }
-  else { const big = pk(P, i.nearFactions(P, x => (x.prestige || 0) >= 2 && x.t !== '관', 400).concat([{ n: '이웃 고을의 큰 방회' }])); lead = '비호'; text = `${J(nm0, '이가')} 비호를 청한다. ${big.n}에 땅을 빼앗기고 쫓기는 중이다. ${J(L.name, '이가')} 무리 ${men}명을 데리고 왔다. 받아 주면 ${big.n}의 눈 밖에 날 것이다.`; L.chaser = big.n; }
+  if (cause === 'surrender') { lead = '투항'; text = `${J(nm0, '이가')} 사람을 보내왔다. ${f.name}의 영역이 넓어지자 길목마다 막혀 굶게 되었다고 한다. ${J(L.name, '이가')} 무리 ${LIFE.menWord(men)}을 이끌고 산 아래에 와서 칼을 내려놓고 기다린다.`; }
+  else if (cause === 'merge') { const a = pk(P, f.allies.filter(a => a.k === '동맹' && i.factionAlive(P, a.fid))); lead = '합병'; text = `맹우 ${a.n}의 수장이 병으로 죽었다. 뒤를 이을 사람이 없어 남은 이들이 ${f.name}에 합치기를 청한다. 무리 ${LIFE.menWord(men)}, 앞장선 이는 ${L.name}. "선대의 뜻을 이을 깃발은 ${f.name}뿐이오."`; L.t = nSide({ fid: a.fid }); }
+  else { const big = pk(P, i.nearFactions(P, x => (x.prestige || 0) >= 2 && x.t !== '관', 400).concat([{ n: '이웃 고을의 큰 방회' }])); lead = '비호'; text = `${J(nm0, '이가')} 비호를 청한다. ${big.n}에 땅을 빼앗기고 쫓기는 중이다. ${J(L.name, '이가')} 무리 ${LIFE.menWord(men)}을 데리고 왔다. 받아 주면 ${big.n}의 눈 밖에 날 것이다.`; L.chaser = big.n; }
   const warn = FR.vetHint(P, L);
   const opts = [
     { t: me === '마' ? '향주 자리를 주고 분타로 삼는다' : '하위 세력으로 거둔다', h: `${nm0}의 이름은 남고 내 깃발 아래 선다`, k: 'vassal' },
@@ -164,8 +164,8 @@ function* absorbEvent(P) {
   const o = l[ch] || l[0]; say(P, text, 'act'); say(P, `▸ ${o.t}`, 'pick');
   if (o.k === 'no') { say(P, `${J(L.name, '은는')} 고개를 숙이고 돌아갔다.`, 'muted'); FR.note(P, `${nm0}의 ${lead}를 물리쳤다`); return true; }
   if (o.k === 'buy') f.treasury -= men * 8;
-  if (o.k === 'direct') { const n = Math.round(men * (0.4 + P.R() * 0.25)); addMen(P, n, lead); i.meet(P, L, '수하'); if (LIFE.BD) LIFE.BD.take(P, L, lead); say(P, `${nm0}의 현판을 내렸다. ${n}명이 ${f.name}의 문도가 되었고 나머지는 흩어졌다.`, 'ok'); FR.note(P, `${nm0}의 ${lead}: ${n}명을 직속으로 받았다`); }
-  else { const v = LIFE.BD ? LIFE.BD.addVassal(P, /채|방|패/.test(nm0) ? '무리' : '문하', null, L, nm0) : null; if (v) { v.men = men; v.how = lead; } say(P, `${J(nm0, '이가')} ${f.name}의 ${me === '마' ? '분타' : '하위 세력'}가 되었다. ${J(L.name, '이가')} ${me === '마' ? '향주' : '수장'}로 남는다.`, 'ok'); FR.note(P, `${J(nm0, '이가')} ${lead}해 하위 세력이 되었다(${men}명)`); }
+  if (o.k === 'direct') { const n = Math.round(men * (0.4 + P.R() * 0.25)); addMen(P, n, lead); i.meet(P, L, '수하'); if (LIFE.BD) LIFE.BD.take(P, L, lead); say(P, `${nm0}의 현판을 내렸다. ${LIFE.menWord(n)}이 ${f.name}의 문도가 되었고 나머지는 흩어졌다.`, 'ok'); FR.note(P, `${nm0}의 ${lead}: ${LIFE.menWord(n)}을 직속으로 받았다`); }
+  else { const v = LIFE.BD ? LIFE.BD.addVassal(P, /채|방|패/.test(nm0) ? '무리' : '문하', null, L, nm0) : null; if (v) { v.men = men; v.how = lead; } say(P, `${J(nm0, '이가')} ${f.name}의 ${me === '마' ? '분타' : '하위 세력'}가 되었다. ${J(L.name, '이가')} ${me === '마' ? '향주' : '수장'}로 남는다.`, 'ok'); FR.note(P, `${J(nm0, '이가')} ${lead}해 하위 세력이 되었다(${LIFE.menWord(men)})`); }
   if (cause === 'shelter') f.press = (f.press || 0) + 3;
   i.addFame(P, 100 + men * 5, me === '사' || me === '마' ? 'infamy' : 'fame');
   return true;
@@ -174,10 +174,10 @@ function* absorbEvent(P) {
 // ---------- 5. 저절로 지나가는 일: 자리의 사람이 맡는다 ----------
 const AUTO = [
   { k: 'dispute', w: P => 1 + P.force.men / 150, go: P => { const h = postHolder(P, /총관|장로|군사|오른팔|향주/), a = pk(P, ['외당과 내당이 연무장 쓰는 날을 두고', '두 조가 나루의 몫을 두고', '고참과 새로 든 이들이 숙소를 두고', '약방 셈을 두고 두 장부 담당이']), r = P.R(); mood(P, r < 0.6 ? 1 : -2); return `${a} 다퉜다. ${J(holderText(h), '이가')} ${r < 0.6 ? '양쪽을 불러 셈을 갈라 주었다' : '판결을 냈지만 한쪽이 끝내 불만이다'}.`; } },
-  { k: 'raid', w: P => 1 + lands(P) * 0.4, go: P => { const f = P.force, h = postHolder(P, /호위|두목|당주|조장|교두|호법/), foe = pk(P, ['떠돌이 산적 몇', '이웃 고을 왈패들', '굶주린 패잔병 무리', '흑도 졸개 열댓']); const lost = f.men >= 60 ? (P.R() < 0.3 ? 1 : 0) : (P.R() < 0.5 ? 1 + Math.floor(P.R() * 2) : 0); subMen(P, lost, '싸우다 죽음'); I().addFame(P, 20 + (f.tier || 0) * 20); return `${foe}${J(foe, '이가').slice(-1)} 영역 끝 마을을 넘봤다. ${J(holderText(h), '이가')} 문도들을 이끌고 나가 쫓아 보냈다${lost ? `(우리 쪽 ${lost}명이 죽었다)` : ''}.`; } },
+  { k: 'raid', w: P => 1 + lands(P) * 0.4, go: P => { const f = P.force, h = postHolder(P, /호위|두목|당주|조장|교두|호법/), foe = pk(P, ['떠돌이 산적 몇', '이웃 고을 왈패들', '굶주린 패잔병 무리', '흑도 졸개 열댓']); const lost = f.men >= 60 ? (P.R() < 0.3 ? 1 : 0) : (P.R() < 0.5 ? 1 + Math.floor(P.R() * 2) : 0); subMen(P, lost, '싸우다 죽음'); I().addFame(P, 20 + (f.tier || 0) * 20); return `${foe}${J(foe, '이가').slice(-1)} 영역 끝 마을을 넘봤다. ${J(holderText(h), '이가')} 문도들을 이끌고 나가 쫓아 보냈다${lost ? `(우리 쪽 ${LIFE.menWord(lost)}이 죽었다)` : ''}.`; } },
   { k: 'trade', w: P => P.force.kind === '상단' ? 3 : 1 + ((P.force.biz || []).length) * 0.3, go: P => { const f = P.force, g = Math.round((10 + f.men * 0.6) * (0.6 + P.R() * 0.8)); f.treasury = (f.treasury || 0) + g; const h = postHolder(P, /총관|행수|분점장|장부|대행수/); return `${J(holderText(h), '이가')} ${pk(P, ['소금 몇 수레를', '약재를', '비단을', '철을'])} 이웃 성에 넘겨 곳간에 ${money(g)}을 더했다.`; } },
   { k: 'death', w: P => P.force.men >= 40 ? 0.8 : 0.2, go: P => { subMen(P, 1, '늙고 병들어 죽음'); mood(P, -1); return `개파 때부터 함께한 ${pk(P, ['늙은 문도', '부엌을 맡던 노인', '첫해에 들어온 고참', '대장간을 맡던 이'])} 하나가 숨을 거두었다. 문도들이 사흘 상을 치렀다.`; } },
-  { k: 'defect', w: P => ((P.force.mood ?? 60) < 45 ? 3 : 0.4), go: P => { const f = P.force, n = subMen(P, Math.max(1, Math.round(f.men * (0.02 + P.R() * 0.04))), '다른 세력으로 옮김'); mood(P, -2); const to = pk(P, I().nearFactions(P, x => (x.prestige || 0) >= 1 && x.t !== '관', 400).concat([{ n: '이웃 세력' }])); return `${n}명이 ${J(to.n, '으로')} 옮겨 갔다. ${(f.mood ?? 60) < 45 ? '사기가 꺾인 탓이다.' : '더 높은 녹봉을 쳐준다는 말에 넘어갔다.'}`; } },
+  { k: 'defect', w: P => ((P.force.mood ?? 60) < 45 ? 3 : 0.4), go: P => { const f = P.force, n = subMen(P, Math.max(1, Math.round(f.men * (0.02 + P.R() * 0.04))), '다른 세력으로 옮김'); mood(P, -2); const to = pk(P, I().nearFactions(P, x => (x.prestige || 0) >= 1 && x.t !== '관', 400).concat([{ n: '이웃 세력' }])); return `${LIFE.menWord(n)}이 ${J(to.n, '으로')} 옮겨 갔다. ${(f.mood ?? 60) < 45 ? '사기가 꺾인 탓이다.' : '더 높은 녹봉을 쳐준다는 말에 넘어갔다.'}`; } },
   { k: 'tax', w: P => P.force.men >= 100 ? 1 : 0, go: P => { const f = P.force, g = Math.round(f.men * 0.5); f.treasury = Math.max(0, (f.treasury || 0) - g); const h = postHolder(P, /총관|장부|군사/); return `관아에서 세리가 왔다. ${J(holderText(h), '이가')} ${money(g)}을 쥐여 보내 일을 조용히 덮었다.`; } },
   { k: 'collect', w: P => side(P) === '사' ? 1.5 : 0, go: P => { const f = P.force, g = Math.round(15 + f.men * 0.4); f.treasury = (f.treasury || 0) + g; mood(P, 1); return `장터 보호비가 걷혔다. ${money(g)}. 버티던 가게 하나는 밤사이 간판이 부서졌다.`; } },
   { k: 'rite', w: P => side(P) === '마' ? 1.5 : 0, go: P => { mood(P, 3); addMen(P, Math.round(2 + P.force.men * 0.01), '입교'); return '보름 제례에 교도들이 모였다. 향주들이 새로 끌어온 신도들이 피로 맹세를 올렸다.'; } },
@@ -381,9 +381,9 @@ function maYear(P) {
     for (const x of f.posts || []) { const b = P.bonds.find(y => y.id === x.id); if (alive(b)) b.bond = (b.bond || 0) - 20; }
     const broke = [];
     f.allies = (f.allies || []).filter(a => { const af = i.facDef(a.fid); if (af && (af.t === '정' || af.id === 'league')) { i.repAdd(P, a.fid, -25); broke.push(a.n); return false; } return true; });
-    say(P, `수장이 마공을 쓴다는 말이 ${f.name} 안팎에 돌았다. 연무장에서 내 장력에 검은 기운이 어리는 것을 본 문도가 있었다. ${lost ? `${lost}명이 밤사이 산문을 내려갔다. ` : ''}${broke.length ? `${J(broke.join('·'), '이가')} 맹약을 거두었다. ` : ''}자리에 앉힌 이들이 나를 보는 눈이 달라졌다.`, 'big');
+    say(P, `수장이 마공을 쓴다는 말이 ${f.name} 안팎에 돌았다. 연무장에서 내 장력에 검은 기운이 어리는 것을 본 문도가 있었다. ${lost ? `${LIFE.menWord(lost)}이 밤사이 산문을 내려갔다. ` : ''}${broke.length ? `${J(broke.join('·'), '이가')} 맹약을 거두었다. ` : ''}자리에 앉힌 이들이 나를 보는 눈이 달라졌다.`, 'big');
     P.events.push(`${P.age}세에 ${f.name}의 수장이 마공을 쓴다는 소문이 돌았다`);
-    FR.note(P, `수장의 마공이 드러났다${lost ? `, ${lost}명이 떠났다` : ''}${broke.length ? `, ${J(broke.join('·'), '이가')} 맹약을 거두었다` : ''}`);
+    FR.note(P, `수장의 마공이 드러났다${lost ? `, ${LIFE.menWord(lost)}이 떠났다` : ''}${broke.length ? `, ${J(broke.join('·'), '이가')} 맹약을 거두었다` : ''}`);
     // 자리의 사람 가운데 정이 바닥난 이는 떠난다
     for (const x of (f.posts || []).slice()) { const b = P.bonds.find(y => y.id === x.id); if (alive(b) && (b.bond || 0) < 0 && P.R() < 0.5) { f.posts = f.posts.filter(y => y !== x); b.title = null; say(P, `${x.post} ${J(b.name, '이가')} "정파의 깃발 아래 마공이라니" 한마디를 남기고 떠났다.`, 'ng'); FR.note(P, `${x.post} ${J(b.name, '이가')} 마공을 이유로 떠났다`); } }
     return;
@@ -391,7 +391,7 @@ function maYear(P) {
   // 드러난 뒤: 해마다 몇이 떠나고, 마기에 끌린 사파·마도 사람이 대신 든다
   const q = subMen(P, Math.round(f.men * 0.02), '수장의 마공에 등을 돌림'); mood(P, -3);
   const dk = addMen(P, Math.round(f.men * 0.01 * (0.5 + P.R())), '마기에 끌려 찾아옴');
-  if (q || dk) FR.note(P, `마공의 소문에 ${q}명이 떠나고 ${dk}명이 찾아왔다. 찾아온 이들의 눈빛이 예전 문도들과 다르다`);
+  if (q || dk) FR.note(P, `마공의 소문에 ${LIFE.menWord(q)}이 떠나고 ${LIFE.menWord(dk)}이 찾아왔다. 찾아온 이들의 눈빛이 예전 문도들과 다르다`);
 }
 
 // ---------- 2. 신교(마도 대세력)에서 달아나 세운 세력: 쫓긴다 ----------
@@ -448,6 +448,6 @@ FR.view = function (P) {
   const posts = (f.posts || []).map(x => ({ x, b: P.bonds.find(b => b.id === x.id) })).filter(o => alive(o.b)).map(o => `${o.x.post} ${o.b.name}(${i.REALMS[o.b.realm || 0]})`);
   const last = (f.hist || [])[f.hist && f.hist.length - 1];
   const pd = prodigyNpc(P);
-  return { mood: moodWord(f.mood ?? 60), posts, vassals: V.map(v => `${v.n}(${v.men || '?'}명·${v.how || v.kind})`), allies: (f.allies || []).filter(a => i.factionAlive(P, a.fid)).map(a => `${a.n}(${a.k}${a.honored ? '·원로 예우' : ''})`), press: Math.round(pressNow(P)), year: last ? last.ev : [], hist: (f.hist || []).slice(-6).map(h => `${h.y}년 ${h.men}명`), prodigy: alive(pd) ? `${pd.name}(${i.REALMS[pd.realm]})${f.heir === pd.id ? ' · 후계' : ''}` : null, ma: !!f.maKnown, hunted: f.huntedBy ? (i.facDef(f.huntedBy) || {}).n : null };
+  return { mood: moodWord(f.mood ?? 60), posts, vassals: V.map(v => `${v.n}(${LIFE.menWord(v.men || '?')}·${v.how || v.kind})`), allies: (f.allies || []).filter(a => i.factionAlive(P, a.fid)).map(a => `${a.n}(${a.k}${a.honored ? '·원로 예우' : ''})`), press: Math.round(pressNow(P)), year: last ? last.ev : [], hist: (f.hist || []).slice(-6).map(h => `${h.y}년 ${LIFE.menWord(h.men)}`), prodigy: alive(pd) ? `${pd.name}(${i.REALMS[pd.realm]})${f.heir === pd.id ? ' · 후계' : ''}` : null, ma: !!f.maKnown, hunted: f.huntedBy ? (i.facDef(f.huntedBy) || {}).n : null };
 };
 })();

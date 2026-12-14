@@ -256,8 +256,8 @@ CH.war = {
       readStat: '수읽기',
       read: [
         '골짜기 쪽 기척이 무겁다. 가볍게 볼 무리가 아니다.',
-        '{foeMen}명 안팎. 숨결로 보아 대부분 {foeRealm} 언저리다.',
-        (P, S) => `${S.v.foeMen}명. 대부분 ${S.v.foeRealm}, 앞장선 자는 그보다 한 수 위다. ${S.v.unaware ? '저쪽은 아직 우리를 모른다.' : '저쪽도 우리 척후를 본 것 같다.'}`,
+        '{foeMen}명. 숨결로 보아 대부분 {foeRealm} 언저리다.',
+        (P, S) => `${LIFE.menWord(S.v.foeMen)}. 대부분 ${S.v.foeRealm}, 앞장선 자는 그보다 한 수 위다. ${S.v.unaware ? '저쪽은 아직 우리를 모른다.' : '저쪽도 우리 척후를 본 것 같다.'}`,
       ],
       ch: [
         { t: '정면으로 친다', squad: { band: BAND, role: '{foe} {foeUnit}', men: (P, S) => S.v.foeMen }, h: ['정면으로 붙으면 피해가 클 것 같다', '머릿수와 손속이 그대로 승부가 된다'],

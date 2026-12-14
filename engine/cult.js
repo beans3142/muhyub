@@ -93,10 +93,10 @@ CU.allowFoe = function (P, kind, foeT) {
 CU.memberOffers = function (P, add, sq, r, f) {
   const i = I(), J = i.J, st = CU.stance(P), big = P.realm >= 4;
   // 전면전: 적 문파의 분타를 친다
-  add('strike', `${st.fn ? st.fn + '의' : '정파'} 분타를 친다`, `교도 ${sq}명. 교가 허락한 출정`, function* () {
+  add('strike', `${st.fn ? st.fn + '의' : '정파'} 분타를 친다`, `교도 ${LIFE.menWord(sq)}. 교가 허락한 출정`, function* () {
     bump(CU.stats.offer, 'strike:' + st.k);
     const g = i.foeGroup(P, `${st.fn || '정파'}의 분타주`, [Math.max(1, P.realm - 1), P.realm + 1], sq);
-    i.say(P, `${f.n}의 출정 명이 내려왔다. ${st.fn ? st.fn + '의 분타' : '정파 분타'}를 치라는 것이다. 교도 ${sq}명을 이끌고 밤길을 달렸다.`, 'act', P.month);
+    i.say(P, `${f.n}의 출정 명이 내려왔다. ${st.fn ? st.fn + '의 분타' : '정파 분타'}를 치라는 것이다. 교도 ${LIFE.menWord(sq)}을 이끌고 밤길을 달렸다.`, 'act', P.month);
     const res = yield* i.squadFight(P, sq, g); if (!P.alive) return;
     if (res.win) { P.merit += 20; i.addFame(P, 200, 'infamy'); P.kills = (P.kills || 0) + 2 + Math.floor(P.R() * 4); i.say(P, pk(P, ['분타의 현판을 떼어 성화 앞에 바쳤다. 단주가 그 위에 침을 뱉었다.', '분타 마당에 시신이 쌓였다. 살아서 달아난 자들이 우리 이름을 중원에 퍼뜨릴 것이다.', '분타에 불을 놓았다. 불빛이 십 리 밖에서도 보였다고 한다.']), 'ok', P.month); }
     else { P.merit = Math.max(0, P.merit - 10); i.say(P, '물러나는 길에 교도 몇이 돌아오지 못했다. 단주는 죽은 자들의 이름을 묻지 않고 나에게 책임을 물었다.', 'ng', P.month); }
