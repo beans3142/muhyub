@@ -498,7 +498,7 @@ function stepBangs(ctx, year) {
     }
     if (year < a || year > b) continue;
     if (f.restY != null && year - f.restY < 12) continue;
-    if (bs.some(o => o.alive && bangReg(o) === r)) continue;
+    if (!f.def.town && bs.some(o => o.alive && !o.def.town && bangReg(o) === r)) continue; // 고을 소방파(def.town)는 지역 자리를 다투지 않고 제 시대 창 안에서 선다
     if (H(f, 6) >= 0.06) continue;
     f.alive = true; f.state = '정상'; const again = f.foundY != null; f.foundY = f.foundY ?? year; f.pow = f.target * 0.5; f.coh = 60;
     bangLeader(ctx, f, year);

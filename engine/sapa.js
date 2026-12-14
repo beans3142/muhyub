@@ -71,7 +71,7 @@ function overOf(P, L) {
   const ok = id => id && I().factionAlive(P, id) && (fdef(id) || {}).cat === '방';
   if (ok(L.over)) return fdef(L.over);
   const ar = adjRegions(L.region), c = G.PLACES2[L.at] || {};
-  const bs = G.FACTIONS.filter(f => f.cat === '방' && ar.has(bangHome(f)) && I().factionAlive(P, f.id)).map(f => [f, Math.hypot((G.PLACES2[f.at].x - c.x) || 0, (G.PLACES2[f.at].y - c.y) || 0)]).sort((a, b) => a[1] - b[1]);
+  const bs = G.FACTIONS.filter(f => f.cat === '방' && !f.town && ar.has(bangHome(f)) && I().factionAlive(P, f.id)).map(f => [f, Math.hypot((G.PLACES2[f.at].x - c.x) || 0, (G.PLACES2[f.at].y - c.y) || 0)]).sort((a, b) => a[1] - b[1]);
   L.over = bs.length ? bs[0][0].id : null; return bs.length ? bs[0][0] : null;
 }
 SP.gunsoOf = gunsoOf; SP.overOf = overOf;

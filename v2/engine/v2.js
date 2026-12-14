@@ -23,7 +23,7 @@ const ORIG_N = {}; // 사건이 바꾸는 이름을 되돌릴 때 쓴다
   const tpl = { sect: FDEF.zhongnan, gang: FDEF.tiexue, clan: FDEF.namgung, guard: FDEF.jinyiwei };
   for (const d of W.NEW) {
     if (FDEF[d.id]) continue;
-    const t = tpl[d.lad] || FDEF.zhongnan, f = Object.assign({ fall: 0, entry: t.entry, rules: t.rules, style: Object.assign({}, t.style, { n: 0, fixed: [] }) }, d);
+    const t = tpl[d.lad] || FDEF.zhongnan, f = Object.assign({ fall: 0, entry: t.entry, rules: d.lad === 'gang' ? ['배신 금지'] : t.rules, style: Object.assign({}, t.style, { n: 0, fixed: [] }) }, d);
     G.FACTIONS.push(f); FDEF[f.id] = f;
   }
   for (const id of MANAGED) if (FDEF[id]) ORIG_N[id] = FDEF[id].n;

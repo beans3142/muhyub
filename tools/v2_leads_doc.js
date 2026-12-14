@@ -69,7 +69,7 @@ function person(id) {
   }
   for (const [k, w] of [['fixed', '고정'], ['flow', '기본 흐름']]) if (x[k] && x[k].length) { o.push(`**${w}**`); x[k].forEach(s => o.push('- ' + s)); o.push(''); }
   if (x.branches && x.branches.length) { o.push('**갈림 조건**'); x.branches.forEach(b => o.push(`- ${b.if} → ${b.then}`)); o.push(''); }
-  if (x.ties && x.ties.length) { o.push('**관계**'); x.ties.forEach(t => o.push(`- ${t.k}: ${P[t.id] ? link(t.id) : t.id}${t.note ? '. ' + t.note : ''}`)); o.push(''); }
+  if (x.ties && x.ties.length) { o.push('**관계**'); x.ties.forEach(t => o.push(`- ${t.k}: ${L[t.id] ? link(t.id) : nm(t.id)}${t.note ? '. ' + t.note : ''}`)); o.push(''); }
   const w = x.withPlayer;
   if (w) {
     o.push('**주인공과 엮일 때**');

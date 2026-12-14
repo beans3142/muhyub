@@ -1,4 +1,4 @@
-// 출신 데이터 (자동 생성: node tools/gen_origins.js). 총 675종, 가중치 합 2264.2
+// 출신 데이터 (자동 생성: node tools/gen_origins.js). 총 705종, 가중치 합 2299.7
 (function (G) {
 G.ORIGINS = [
 {"id":"farmer_강남","n":"강남 빈농의 집","w":16.25,"wealth":0,"align":0,"status":"양민","career":"farm","region":"강남"},
@@ -675,6 +675,36 @@ G.ORIGINS = [
 {"id":"xichang_524","n":"서창 군호(세습 군인)의 집","w":1.972,"wealth":1,"status":"양민","align":0,"join":["xichang"],"f":"xichang","rank":0,"martial":1},
 {"id":"xichang_525","n":"서창 관원의 집","w":0.986,"wealth":3,"status":"관원","align":0,"join":["xichang"],"f":"xichang","rank":0},
 {"id":"yinzhe_526","n":"은자회 비밀 신도의 집","w":0.427,"wealth":1,"status":"양민","align":-20,"join":["yinzhe"],"f":"yinzhe","rank":0},
-{"id":"anlong_527","n":"암룡회 비밀 신도의 집","w":0.191,"wealth":1,"status":"양민","align":-20,"join":["anlong"],"f":"anlong","rank":0}
+{"id":"anlong_527","n":"암룡회 비밀 신도의 집","w":0.191,"wealth":1,"status":"양민","align":-20,"join":["anlong"],"f":"anlong","rank":0},
+{"id":"baji_528","n":"팔극문 속가 제자의 집","w":1.62,"wealth":2,"status":"양민","align":10,"join":["baji"],"f":"baji","rank":0,"martial":1},
+{"id":"baji_529","n":"팔극문 산문 아래 마을(전답 소작)","w":2.7,"wealth":0,"status":"양민","align":5,"join":["baji"],"f":"baji"},
+{"id":"baji_530","n":"팔극문 문파 하인의 자식","w":1.08,"wealth":0,"status":"양민","align":5,"join":["baji"],"f":"baji"},
+{"id":"baji_531","n":"팔극문 장로의 손주","w":0.108,"wealth":3,"status":"양민","align":10,"join":["baji"],"f":"baji","rank":1,"martial":1},
+{"id":"baji_532","n":"팔극문 속가 문파 관주의 집","w":0.405,"wealth":3,"status":"양민","align":10,"join":["baji"],"f":"baji","rank":0,"martial":1},
+{"id":"wuling_533","n":"무릉문 속가 제자의 집","w":1.62,"wealth":2,"status":"양민","align":10,"join":["wuling"],"f":"wuling","rank":0,"martial":1},
+{"id":"wuling_534","n":"무릉문 산문 아래 마을(전답 소작)","w":2.7,"wealth":0,"status":"양민","align":5,"join":["wuling"],"f":"wuling"},
+{"id":"wuling_535","n":"무릉문 문파 하인의 자식","w":1.08,"wealth":0,"status":"양민","align":5,"join":["wuling"],"f":"wuling"},
+{"id":"wuling_536","n":"무릉문 장로의 손주","w":0.108,"wealth":3,"status":"양민","align":10,"join":["wuling"],"f":"wuling","rank":1,"martial":1},
+{"id":"wuling_537","n":"무릉문 속가 문파 관주의 집","w":0.405,"wealth":3,"status":"양민","align":10,"join":["wuling"],"f":"wuling","rank":0,"martial":1},
+{"id":"guangling_538","n":"광릉검원 속가 제자의 집","w":1.62,"wealth":2,"status":"양민","align":10,"join":["guangling"],"f":"guangling","rank":0,"martial":1},
+{"id":"guangling_539","n":"광릉검원 산문 아래 마을(전답 소작)","w":2.7,"wealth":0,"status":"양민","align":5,"join":["guangling"],"f":"guangling"},
+{"id":"guangling_540","n":"광릉검원 문파 하인의 자식","w":1.08,"wealth":0,"status":"양민","align":5,"join":["guangling"],"f":"guangling"},
+{"id":"guangling_541","n":"광릉검원 장로의 손주","w":0.108,"wealth":3,"status":"양민","align":10,"join":["guangling"],"f":"guangling","rank":1,"martial":1},
+{"id":"guangling_542","n":"광릉검원 속가 문파 관주의 집","w":0.405,"wealth":3,"status":"양민","align":10,"join":["guangling"],"f":"guangling","rank":0,"martial":1},
+{"id":"qingyuan_543","n":"청원문 속가 제자의 집","w":1.62,"wealth":2,"status":"양민","align":10,"join":["qingyuan"],"f":"qingyuan","rank":0,"martial":1},
+{"id":"qingyuan_544","n":"청원문 산문 아래 마을(전답 소작)","w":2.7,"wealth":0,"status":"양민","align":5,"join":["qingyuan"],"f":"qingyuan"},
+{"id":"qingyuan_545","n":"청원문 문파 하인의 자식","w":1.08,"wealth":0,"status":"양민","align":5,"join":["qingyuan"],"f":"qingyuan"},
+{"id":"qingyuan_546","n":"청원문 장로의 손주","w":0.108,"wealth":3,"status":"양민","align":10,"join":["qingyuan"],"f":"qingyuan","rank":1,"martial":1},
+{"id":"qingyuan_547","n":"청원문 속가 문파 관주의 집","w":0.405,"wealth":3,"status":"양민","align":10,"join":["qingyuan"],"f":"qingyuan","rank":0,"martial":1},
+{"id":"tengpai_548","n":"등패문 속가 제자의 집","w":1.62,"wealth":2,"status":"양민","align":10,"join":["tengpai"],"f":"tengpai","rank":0,"martial":1},
+{"id":"tengpai_549","n":"등패문 산문 아래 마을(전답 소작)","w":2.7,"wealth":0,"status":"양민","align":5,"join":["tengpai"],"f":"tengpai"},
+{"id":"tengpai_550","n":"등패문 문파 하인의 자식","w":1.08,"wealth":0,"status":"양민","align":5,"join":["tengpai"],"f":"tengpai"},
+{"id":"tengpai_551","n":"등패문 장로의 손주","w":0.108,"wealth":3,"status":"양민","align":10,"join":["tengpai"],"f":"tengpai","rank":1,"martial":1},
+{"id":"tengpai_552","n":"등패문 속가 문파 관주의 집","w":0.405,"wealth":3,"status":"양민","align":10,"join":["tengpai"],"f":"tengpai","rank":0,"martial":1},
+{"id":"dansha_553","n":"단사문 속가 제자의 집","w":1.62,"wealth":2,"status":"양민","align":10,"join":["dansha"],"f":"dansha","rank":0,"martial":1},
+{"id":"dansha_554","n":"단사문 산문 아래 마을(전답 소작)","w":2.7,"wealth":0,"status":"양민","align":5,"join":["dansha"],"f":"dansha"},
+{"id":"dansha_555","n":"단사문 문파 하인의 자식","w":1.08,"wealth":0,"status":"양민","align":5,"join":["dansha"],"f":"dansha"},
+{"id":"dansha_556","n":"단사문 장로의 손주","w":0.108,"wealth":3,"status":"양민","align":10,"join":["dansha"],"f":"dansha","rank":1,"martial":1},
+{"id":"dansha_557","n":"단사문 속가 문파 관주의 집","w":0.405,"wealth":3,"status":"양민","align":10,"join":["dansha"],"f":"dansha","rank":0,"martial":1}
 ];
 })(typeof window !== "undefined" ? window : globalThis);

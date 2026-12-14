@@ -113,6 +113,7 @@ const memOf = n => n.mem || (n.mem = []);
 RP.note = function (P, n, k, o = {}) {
   if (!n || typeof n !== 'object' || n.beast || !P.bonds || !P.bonds.includes(n) || !KIND[k]) return null;
   const l = memOf(n), e = Object.assign({ y: P.year, a: P.age, k }, o);
+  if (e.t && /제\d+장|(?<![가-힣])제[일이삼사오육칠팔구십]+장(?![가-힣])/.test(e.t)) delete e.t; // 숙명의 장 이름은 엔딩 전에 드러내지 않는다(tools/check_story.js)
   const same = l.find(x => x.y === P.year && x.k === k && (x.t || '') === (e.t || ''));
   if (same) { Object.assign(same, e); return same; }
   l.push(e);

@@ -159,7 +159,7 @@ G.ANCHORS = [
   { id: 'league_reform', k: '연합', src: '창작', y: [1430, 1450], at: 'luoyang', cond: [{ no: 'league' }], t: '마교 치하에서 숨죽이던 정파가 다시 맹을 세우려 모인다.',
     out: [{ id: 'x', t: '무림맹이 다시 섰다.', w: 1, fx: [{ revive: 'league' }] }], hero: { as: '사신', n: 2, max: 1 } },
   { id: 'zhenghe', k: '정사', src: '정사', y: 1405, at: 'quanzhou', t: '정화의 함대가 서양으로 떠난다. 선원과 호위를 모은다.', out: [{ id: 'x', w: 1, fx: [{ f: 'merchants', wealth: 1.5 }] }], hero: { as: '선단', n: 2, max: 1 } },
-  { id: 'sado', k: '계통', src: '창작', y: [1405, 1415], at: 'changjiang', t: '해상 밀무역의 이권을 두고 흑도가 손을 잡는다.',
+  { id: 'sado', k: '계통', src: '창작', y: [1450, 1459], at: 'changjiang', t: '장강 부두의 흑도 방파들이 한 사람의 칼 아래 꺾여 하나로 묶인다.',
     out: [
       { id: 'nokrim_led', t: '녹림과 수로채가 뭉쳐 사도련이 섰다.', w: 70, fx: [{ found: 'sado' }] },
       { id: 'river_led', t: '장강수로채가 주도해 물길의 연합이 섰다.', w: 30, fx: [{ found: 'sado' }, { f: 'river', pow: 1.5 }], flags: { 'sado.led': '수로채' } }] },
