@@ -86,6 +86,7 @@
 | design-reference | [docs/tang-visual-direction.md](../../../docs/tang-visual-direction.md) | 당가 인물·전환 장면 제작 기준 | presentation |
 | design-reference | [docs/tournaments.md](../../../docs/tournaments.md) | 대회 출전·예선·본선 | reputation |
 | design-reference | [docs/trade-events.md](../../../docs/trade-events.md) | 생업 사건 전체 설계 (2026-12-03) | organizations |
+| design-reference | [docs/train-art-prompts.md](../../../docs/train-art-prompts.md) | 수련 장면·성장 카드 그림 (Gemini) | — |
 | design-reference | [docs/v2-arms.md](../../../docs/v2-arms.md) | ver 2 병기와 기보 | cultivation |
 | design-reference | [docs/v2-arts.md](../../../docs/v2-arts.md) | ver 2 무공 | cultivation |
 | design-reference | [docs/v2-cast-150.md](../../../docs/v2-cast-150.md) | ver 2 주요 등장인물: 1490~1639년 | world |
