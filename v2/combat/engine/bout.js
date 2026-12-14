@@ -116,11 +116,11 @@
     STAGE = [1, 1.18, 1.36];
   let BASE_DMG = 0.2,
     KA = 0.45;
-  // 상처: 부위마다 Ⅰ 얕은 상처 · Ⅱ 깊은 상처 · Ⅲ 크게 상함(뼈·힘줄). 같은 곳을 또 맞으면 깊어진다(2026-12-11 사용자: 좀보이드처럼).
-  // 칼 쥔 팔은 힘·기술을, 다른 팔은 막기를, 두 다리는 빠르기·피하기를, 몸통은 맷집을 깎는다. Ⅲ은 피가 멎지 않는다
+  // 상처: 부위마다 얕은 상처 · 상처 · 깊은 상처(뼈·힘줄). 화면에는 Ⅰ·Ⅱ·Ⅲ 대신 이 말을 쓴다(2026-12-15 사용자). 같은 곳을 또 맞으면 깊어진다(2026-12-11 사용자: 좀보이드처럼).
+  // 칼 쥔 팔은 힘·기술을, 다른 팔은 막기를, 두 다리는 빠르기·피하기를, 몸통은 맷집을 깎는다. 깊은 상처는 피가 멎지 않는다
   const PART = ["왼팔", "오른팔", "왼다리", "오른다리", "몸통"];
   const ROMAN = ["", "Ⅰ", "Ⅱ", "Ⅲ"],
-    WNAME = ["", "얕은 상처", "깊은 상처", "크게 상함"];
+    WNAME = ["", "얕은 상처", "상처", "깊은 상처"];
   const lvOf = (f, p) => (f.hurt && f.hurt[p]) | 0;
   const swordArm = (f) => {
     const hand = (f.traits || []).includes("왼손잡이") ? "왼팔" : "오른팔";
@@ -136,7 +136,7 @@
   const legF = (f) =>
     (1 - 0.05 * (lvOf(f, "왼다리") + lvOf(f, "오른다리"))) *
     CON.mod(f, "speed");
-  const hurtTxt = (p, lv) => `${p} ${ROMAN[lv]}`;
+  const hurtTxt = (p, lv) => `${p} ${WNAME[lv]}`;
   // 결별 몸의 기울기(NPC·장면 인물): 힘·속도·맷집·기술
   const PROFILE = {
     강: [1.2, 0.9, 1.15, 0.9],
@@ -2701,8 +2701,8 @@
       if (!x.maim) return "";
       const who = x.to === "me" ? "내" : nm(x.to) + "의";
       return x.wwas
-        ? ` ${who} ${J(x.maim, "이가")} 또 맞았다 — ${WNAME[x.wlv]}(${ROMAN[x.wlv]}).`
-        : ` ${who} ${x.maim}에 ${WNAME[x.wlv]}(${ROMAN[x.wlv]}).`;
+        ? ` ${who} ${J(x.maim, "이가")} 또 맞았다 — ${WNAME[x.wlv]}.`
+        : ` ${who} ${x.maim}에 ${WNAME[x.wlv]}.`;
     };
     const sm =
       e.sm > 1

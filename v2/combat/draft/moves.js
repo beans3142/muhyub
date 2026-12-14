@@ -161,7 +161,7 @@
       if (e.k === 'counter') { const nn2 = e.who === 'me' ? noun((me.forms || []).find(x => x.n === e.art) || { n: e.art }) : ''; return e.who === 'me' ? `${J(ON, '이', '가')} 내 수를 읽고 먼저 파고들었다. ${J(nn2, '이', '가')} 닿기도 전에 내 몸이 먼저 맞았다.` : `오는 수를 읽고 먼저 들어갔다. ${J(art, '이', '가')} 닿기 전에 ${ON}의 몸이 먼저 흔들렸다.`; }
       const art = `「${e.art}」`, deep = e.maim && e.wlv ? Math.min(2, e.wlv - 1) : e.dmg >= .22 ? 2 : e.dmg >= .1 ? 1 : 0;
       const place = x => x.who === 'me' && x._meta && x._meta.part === x.maim && x._meta.spotName ? x._meta.spotName : x.maim;
-      const WL = ['', '얕은 상처가 남았다', '깊은 상처가 남았다', '뼈에 닿는 상처가 났다'];
+      const WL = ['', '얕은 상처가 남았다', '상처가 남았다', '깊은 상처가 남았다'];
       const wound = x => x.maim ? ` ${x.to === 'me' ? '내' : ON + '의'} ${place(x)}${x.wwas ? '의 상처가 더 벌어졌다' : '에 ' + (WL[x.wlv] || WL[1])}.` : '';
       if (e.who === 'me') {
         const form = (me.forms || []).find(x => x.n === e.art) || { n: e.art }, nn = noun(form), n = ON, spot = e._meta && e._meta.spotName, at = e._meta && (e._meta.home || e._meta.at);

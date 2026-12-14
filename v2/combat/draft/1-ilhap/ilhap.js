@@ -283,7 +283,7 @@ function sync() {
       kn.title = visible.concat(sv.guess).join(' · '); kn.innerHTML = [...visible.slice(0,2).map(t => `<i>${t}</i>`), ...sv.guess.slice(0,1).map(t => `<i class="q">${t}</i>`)].join(''); }
     else if (id === 'me') { /* 내 인장은 고른 묘리 */ }
     else { p.querySelector('.seal').textContent = BOUT.GLYPH[f.sty]; p.querySelector('.seal').className = 'seal ' + CLS[BOUT.GLYPH[f.sty]]; }
-    // 상처: 나와 동료는 부위·단계를 다 안다(Ⅰ 얕은 상처 · Ⅱ 깊은 상처 · Ⅲ 크게 상함). 상대는 본 것만 이름판의 앎 줄에
+    // 상처: 나와 동료는 부위·단계를 다 안다(얕은 상처 · 상처 · 깊은 상처). 상대는 본 것만 이름판의 앎 줄에
     if (f.side !== 'foe' && !f.mob) { let wd = p.querySelector('.wd'); const hs = BOUT.PART.filter(pt => f.hurt[pt]); if (!wd) { wd = document.createElement('span'); wd.className = 'wd'; p.querySelector('.ln').before(wd); } wd.title = hs.map(pt=>BOUT.hurtTxt(pt,f.hurt[pt])).concat(BOUT.statusOf(B,id)).join(' · '); wd.innerHTML = hs.slice(0,2).map(pt => `<i class="w${f.hurt[pt]}" title="${BOUT.WNAME[f.hurt[pt]]}">${BOUT.hurtTxt(pt, f.hurt[pt])}</i>`).join('') + BOUT.statusOf(B,id).slice(0,2).map(t=>`<span>${t}</span>`).join(' · '); }
     if (id === 'me') { const q = p.querySelector('.qi'); if (q) q.textContent = f.qi > .7 ? '내공 넉넉' : f.qi > .4 ? '내공 절반' : f.qi > .15 ? '내공 바닥이 보인다' : '내공이 말랐다'; }
     if (!f.alive) { fig(id) && fig(id).classList.add(f.mob ? 'leave' : 'down'); p.classList.add('gone'); if (!f.mob) p.querySelector('.st').textContent = B.spec.spar ? '물러섰다' : '쓰러졌다'; }

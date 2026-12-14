@@ -332,6 +332,10 @@ window.BOUT_AUTO_NOW = autoResolve;
   }
 } else {
 // 시안 확인용: ?step=n (n번째 찰나부터), ?pick=i (그 찰나에서 i번 빛을 짚음)
+// 자동 전투는 판정기가 도는 실제 대결에서만 된다. 시안 화면에서 켜 두었거나 켜면 실제 대결(?sc=duel)로 넘어간다(2026-12-15 사용자: 자동전투가 작동 안 한다)
+const toDuel = () => location.replace(location.pathname + '?sc=duel');
+if (window.BOUT_AUTO && window.BOUT_AUTO.on && !Q.has('step')) { toDuel(); return; }
+window.BOUT_AUTO_NOW = toDuel;
 breathSet(0);
 step = Math.min(STEPS.length - 1, +Q.get('step') || 0);
 moment().then(() => { if (Q.get('pick') != null) setTimeout(() => $$('.glint')[+Q.get('pick')].click(), 800); });
