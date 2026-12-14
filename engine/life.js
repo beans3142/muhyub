@@ -3011,6 +3011,7 @@ const KIN_REL = new Set(['아버지', '어머니', '형제자매', '배우자', 
 const ELDER_NO70 = new Set(['놀이', '연애', '표행', '낭인', '생업관문', '약탈']), ELDER_NO85 = new Set(['의뢰', '협행', '무대', '가면', '흑도', '의뢰반전', '강호']);
 function tplOk(P, t) {
   if(LIFE.CONT&&!LIFE.CONT.allowed(P,t))return false;
+  if (P.age < 15 && LIFE.KIDFIT && !LIFE.KIDFIT.ok(P, t)) return false; // 어린 날의 처지: 산채·수채·부두 방·교도 마을·거지 아이에게 서당·저잣거리 일은 없다(v2/data/kidfit.js)
   if (t.who && t.who.r === '형제' && t.id !== 's4_lost_sibling' && !(P.bonds || []).some(b => (b.rels || []).includes('형제자매') && b.alive !== false && !b.captive && !b.missing)) return false; /* 형제가 없으면 형제 일도 없다 */
   if (LIFE.SOC && !LIFE.SOC.tplOk(P, t)) return false; // 역병 마을은 역병 해에만, 상중에는 연애 사건 없음
   if (t.need && t.need.mon && P.month && !monIn(P.month, t.need.mon)) return false;
