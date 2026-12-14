@@ -77,3 +77,16 @@ Row 1: (1) a thin, worn, thread-bound booklet; (2) a thick thread-bound book wit
 Row 2: (4) a half-unrolled scroll on wooden rods; (5) a book resting inside an open lacquered wooden case; (6) a bundle of torn pages with burnt edges tied together.
 Row 3: (7) a bundle of bamboo slips tied with cord; (8) a stained book with a small poison vial and dried poisonous herbs beside it; (9) a book wrapped in an iron chain with a spreading blood stain on the cover.
 ```
+
+## 2026-12-14 추가로 뽑은 장면
+
+소속에 따라 `<장면>_<결>`을 먼저 찾고, 없으면 정파(`_jeong`) 그림을 쓴다. 결은 jeong(정파 문파)·clan(세가)·sa(사파)·ma(마교).
+
+- 단체 수련 `practice_*`, 어릴 때 단체 훈련 `kid_*`: 네 결 모두
+- 비무 `spar_jeong`·`spar_sa`·`spar_ma`, 동료들과 `mates_jeong`·`mates_sa`·`mates_ma`(세가는 정파 그림)
+- 스승 곁에서 `master`, 폐관 `seclude`·`seclude_ma`, 독 공부 `poison`
+- 무기 갈래 `sword`·`blade`·`fist`·`hidden`·`foot`·`mind`·`staff`
+- 성장 `grow_learn`(사람에게 전수받을 때)·`grow_peak`·`grow_wall`·`grow_realm`·`grow_rank`·`grow_poison`·`grow_trait`, 한 해 돌아보기 `year_review`
+- 혼자 익히거나 비급으로 익힐 때는 무기 갈래 장면 위에 무공서(`art/items/book_*.webp`, 세력 색으로 칠함)를 띄운다.
+
+같은 장면의 변형을 여러 장 뽑으면 구도가 거의 같게 나온다. 그림마다 새 대화에서 구도·시간대·색·인원을 따로 정해 뽑는다.
