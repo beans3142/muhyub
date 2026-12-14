@@ -54,7 +54,7 @@ GA.axis1 = function (P) {
 const NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 GA.gapja = function (y) {
   if (!(y >= 1)) return '내공이라 할 것이 없다';
-  if (y < 25) return `${Math.round(y)}년 내공`;
+  if (y < 25) return y < 5 ? '몇 해 쌓은 내공' : y < 12 ? '십 년이 못 되는 내공' : '십수 년 쌓은 내공'; // 플레이어 글에 숫자 금지(2026-12-14)
   const g = y / 60, w = Math.floor(g + 1e-9), f = g - w;
   const n = x => x <= 10 ? NUM[x] : String(x);
   if (w === 0) return f >= 0.75 ? '한 갑자에 조금 못 미친다' : f >= 0.55 ? '반 갑자 남짓' : '반 갑자';

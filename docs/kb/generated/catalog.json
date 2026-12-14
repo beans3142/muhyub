@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "e771fb6be76258df3d94306beccbb324b464d3eb5a02c42a31c51b53ddecc20b",
+  "runtimeFingerprint": "e8a86819369769e1c6df6c012ccc482ab4a35d5de50d76ad1b1df0bdc0db9dc7",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -646,7 +646,7 @@
           "target": "data/traitbook.js"
         },
         {
-          "src": "data/depthbook.js?v=20261213evtax1",
+          "src": "data/depthbook.js?v=20261214fix3",
           "target": "data/depthbook.js"
         },
         {
@@ -802,11 +802,11 @@
           "target": "engine/scene.js"
         },
         {
-          "src": "engine/artfx.js?v=20261213evtax1",
+          "src": "engine/artfx.js?v=20261214fix3",
           "target": "engine/artfx.js"
         },
         {
-          "src": "engine/fortune.js?v=20261213evtax1",
+          "src": "engine/fortune.js?v=20261214fix3",
           "target": "engine/fortune.js"
         },
         {
@@ -850,7 +850,7 @@
           "target": "engine/body.js"
         },
         {
-          "src": "engine/gauge.js?v=20261213evtax1",
+          "src": "engine/gauge.js?v=20261214fix3",
           "target": "engine/gauge.js"
         },
         {
@@ -1182,11 +1182,11 @@
           "target": "engine/scene.js"
         },
         {
-          "src": "engine/artfx.js?v=20261213evtax1",
+          "src": "engine/artfx.js?v=20261214fix3",
           "target": "engine/artfx.js"
         },
         {
-          "src": "engine/fortune.js?v=20261213evtax1",
+          "src": "engine/fortune.js?v=20261214fix3",
           "target": "engine/fortune.js"
         },
         {
@@ -1230,7 +1230,7 @@
           "target": "engine/body.js"
         },
         {
-          "src": "engine/gauge.js?v=20261213evtax1",
+          "src": "engine/gauge.js?v=20261214fix3",
           "target": "engine/gauge.js"
         },
         {
@@ -1895,7 +1895,7 @@
           "target": "data/traitbook.js"
         },
         {
-          "src": "data/depthbook.js?v=20261213evtax1",
+          "src": "data/depthbook.js?v=20261214fix3",
           "target": "data/depthbook.js"
         },
         {
@@ -2059,11 +2059,11 @@
           "target": "engine/scene.js"
         },
         {
-          "src": "engine/artfx.js?v=20261213evtax1",
+          "src": "engine/artfx.js?v=20261214fix3",
           "target": "engine/artfx.js"
         },
         {
-          "src": "engine/fortune.js?v=20261213evtax1",
+          "src": "engine/fortune.js?v=20261214fix3",
           "target": "engine/fortune.js"
         },
         {
@@ -2107,7 +2107,7 @@
           "target": "engine/body.js"
         },
         {
-          "src": "engine/gauge.js?v=20261213evtax1",
+          "src": "engine/gauge.js?v=20261214fix3",
           "target": "engine/gauge.js"
         },
         {
@@ -19121,9 +19121,9 @@
     {
       "path": "data/depthbook.js",
       "category": "data",
-      "bytes": 36436,
+      "bytes": 36438,
       "domains": [],
-      "sha256": "d18a394a6fa17ae5c18b66bd6e47bac232dfdc85a447f8c4fdf7272393ab092f",
+      "sha256": "bc16a5d82f532a67345bfb61379fa12c86cf4860999bdfd3cfd5cec515f2d335",
       "lines": 185,
       "summary": "17단계 사건 묶음(docs/p17-depth2.md): 요양 2-10, 소문이 내 일이 됨 2-9, 가족 2-14, 관부·옥살이 2-15, 병기 일대기 2-13, 의뢰의 숨은 사정 2-12. src: 요양 · 소문(kind로 소문 종류와 짝, {f} 세력 {n} 이름 {p} 장소) · 가족2 · 관부 · 옥중 · 병기 ",
       "registrations": [],
@@ -24765,11 +24765,11 @@
     {
       "path": "engine/artfx.js",
       "category": "code",
-      "bytes": 33200,
+      "bytes": 33290,
       "domains": [
         "cultivation"
       ],
-      "sha256": "48e20ce8f480cf4ce0e7e5383b6d576f0f2953b153f0c0e8c398470d1f6cc724",
+      "sha256": "07c325cb9c6a586086f82e50a8529b36c90a00f7d2e07dad08c166210e0c1fd6",
       "lines": 405,
       "summary": "무공 데이터의 효과를 엔진에 잇는다(2026-12-06). 데이터(data/arts.js)에 있던 칸들: fx 특수효과 18종(docs/p3-arts.md 5장), uq 고유 효과 19종(9-4), syn 상성 짝(9-2), eff 갈래 배율(4-1), my 묘리(4갈래 상성으로), mv 초식 수(slow 성취 ×0.9,",
       "registrations": [
@@ -25403,10 +25403,10 @@
     {
       "path": "engine/fortune.js",
       "category": "code",
-      "bytes": 26035,
+      "bytes": 26438,
       "domains": [],
-      "sha256": "d611143df17dd71d762fb202d46f1678735d24e5442d6d1a025becb8691a6063",
-      "lines": 198,
+      "sha256": "899d26b948c2084ea321cacadd330762a9ee7a47e71f7d2fb5096c0835c669df",
+      "lines": 199,
       "summary": "큰 기연(2026-12-03 사용자: \"빠르게 기연 등으로 강해지는게 거의 불가능 같음\"). 평범한 기연(data의 src '기연' 사건)은 내공 10~30, 이류 무공 하나 정도다. 큰 기연은 여러 단계를 거치고 목숨이 걸리며, 넘기면 경지 하나 몫이 한꺼번에 온다. 재료는 여러 무협 작품에 공통으로 나오는 구조만 쓴다",
       "registrations": [
         "KY"
@@ -25455,11 +25455,11 @@
     {
       "path": "engine/gauge.js",
       "category": "code",
-      "bytes": 20899,
+      "bytes": 21022,
       "domains": [
         "combat"
       ],
-      "sha256": "856bc78b5a602f8f85658dae3fda0cabbe074bc35d59524b77432f197a4ddd10",
+      "sha256": "ea7208c86bf9f419811136b7bc51460429dd472ea302980fca6a8ab82a27a8ca",
       "lines": 238,
       "summary": "무위의 세 축(2026-12-07 사용자): 전투력을 숫자 하나로 보이지 않는다. 삼류·이류·일류는 종합 전투력의 호칭. 절정부터 깨달음의 경지다. 내공: 갑자로(한 갑자 = 예순 해) 외공: 몸의 단련 단계(연피·연육·연근·연골·세수, 각 초성·소성·대성, 그리고 금강불괴). 경지의 말은 붙이지 않는다 주력 무공: 가장",
       "registrations": [
@@ -25563,12 +25563,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1134820,
+      "bytes": 1135333,
       "domains": [
         "life"
       ],
-      "sha256": "45f3b3934593148aa1c2af69906d16bc8de3c8b4d2db524f38804de49af6fdd9",
-      "lines": 9564,
+      "sha256": "7afc213369cd2b6b5c460863ce206f54b088a7128ec29db9a56da873115f2ac3",
+      "lines": 9566,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -26673,11 +26673,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 281363,
+      "bytes": 281349,
       "domains": [
         "presentation"
       ],
-      "sha256": "4fbaa3575022c8c1aa9e76a8d0dc892ee028458f018c3c962aa9aa1a1c3de5cc",
+      "sha256": "703120125878edb76dec639d004f583d5446f165b0f36ce099d90e8b68337430",
       "lines": 1944
     },
     {
@@ -30530,11 +30530,11 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 277623,
+      "bytes": 277615,
       "domains": [
         "presentation"
       ],
-      "sha256": "a27829e6dbfa6a5cbb84c2ee844d17a2f340d506d52bcd2ed405b9beb9e512bc",
+      "sha256": "2e4c6f35ee0780aca69fcbf48b96d285428a1c30e7b8445a7f4d08a7348466e7",
       "lines": 1941
     },
     {

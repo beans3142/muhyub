@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e771fb6be76258df3d94306beccbb324b464d3eb5a02c42a31c51b53ddecc20b`
+런타임 지문: `e8a86819369769e1c6df6c012ccc482ab4a35d5de50d76ad1b1df0bdc0db9dc7`
 
 ## 도메인별 핵심 경로
 
@@ -819,13 +819,13 @@ base: `(없음)`
 | [engine/forcerun.js](../../../engine/forcerun.js) | 453 | index.html #168, index.html #263, v2/index.html #170 |
 | [engine/foresee.js](../../../engine/foresee.js) | 451 | index.html #129, index.html #224, v2/index.html #131 |
 | [engine/forms.js](../../../engine/forms.js) | 267 | index.html #139, index.html #234, v2/index.html #141 |
-| [engine/fortune.js](../../../engine/fortune.js) | 198 | index.html #132, index.html #227, v2/index.html #134 |
+| [engine/fortune.js](../../../engine/fortune.js) | 199 | index.html #132, index.html #227, v2/index.html #134 |
 | [engine/foundation.js](../../../engine/foundation.js) | 232 | index.html #208, index.html #303, v2/index.html #210 |
 | [engine/gauge.js](../../../engine/gauge.js) | 238 | index.html #143, index.html #238, v2/index.html #145 |
 | [engine/grudge.js](../../../engine/grudge.js) | 177 | index.html #164, index.html #259, v2/index.html #166 |
 | [engine/heart.js](../../../engine/heart.js) | 625 | index.html #146, index.html #241, v2/index.html #148 |
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | index.html #161, index.html #256, v2/index.html #163 |
-| [engine/life.js](../../../engine/life.js) | 9564 | index.html #122, index.html #217, v2/index.html #124 |
+| [engine/life.js](../../../engine/life.js) | 9566 | index.html #122, index.html #217, v2/index.html #124 |
 | [engine/looks.js](../../../engine/looks.js) | 111 | index.html #154, index.html #249, v2/index.html #156 |
 | [engine/madness.js](../../../engine/madness.js) | 432 | index.html #171, index.html #266, v2/index.html #173 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | index.html #145, index.html #240, v2/index.html #147 |

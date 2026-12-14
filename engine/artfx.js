@@ -264,7 +264,7 @@ AF.post = function (P, n, stage, ctx, opts) {
     line(ctx.my >= ctx.foe + 2 ? `내 ${nm}${pj(nm, '이가')} 닿자 ${n.name}의 칼이 두 동강 났다. 기를 두르지 못한 쇠는 버티지 못했다.` : `${n.name}의 칼이 부러졌다. 기운이 실린 내 ${toolW(ctx.m && ctx.m.def.k)}${pj(toolW(ctx.m && ctx.m.def.k), '을를')} 범병이 받아 내지 못했다.`, '병기 파괴', 'ok');
   } else if (win && brk > 0 && !n.beast && P.R() < brk) { n.broken = 1; tally('break'); line(`${n.name}의 칼이 부러졌다.`, '병기 파괴', 'ok'); }
   // 상대가 기운으로 한참 앞서면 내 병기가 부러진다(신병이기는 견딘다)
-  if (ctx.foe >= ctx.my + 2 && ctx.foe >= 3 && P.weapon >= 1 && P.weapon <= 2 && P.R() < 0.18) {
+  if (ctx.foe >= ctx.my + 2 && ctx.foe >= 3 && P.weapon >= 1 && P.weapon <= 2 && P.R() < (P.flags.sharp >= P.year - 1 ? 0.11 : 0.18)) { // 날을 다시 세운 병기는 덜 부러진다
     const was = ['', '명병', '보검'][P.weapon]; P.weapon = 0; tally('myBreak');
     i.say(P, `${n.name}의 ${QI_NAME.검[Math.min(6, ctx.foe - 1)].replace(/\(.*\)/, '')} 앞에서 내 ${was}${pj(was, '이가')} 부러졌다. 쇠붙이로 막을 수 있는 기운이 아니었다.`, 'ng'); ctx.said = true;
   }

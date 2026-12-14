@@ -629,7 +629,7 @@ function senseScene(P, n, bare) { // bare: 이름·경지 줄은 앞 문장이 �
 LIFE.senseScene = senseScene;
 function itemSense(P, item) {
   if (item.k === 'manual') return P.realm >= 3 || baseOf(P, '학식') >= 100 ? `책에 적힌 운기법은 ${GRADES[item.g] || '미지'} 수준이다.${item.g >= 3 && P.apt.오성 < WIT_NEED[item.g] ? ' 지금은 뜻을 온전히 풀기 어렵다.' : ''}` : '겉표지만으로는 구결의 깊이를 알 수 없다.';
-  if(item.k==='pill') {const w=pillWorth(P,item.q,item.n),known=P.realm>=4||P.career==='doctor'||P.career==='herb',formed=!LIFE.FOUNDATION||LIFE.FOUNDATION.hasDan(P);return known?`${pillGN(item.q)} 영약. 품은 원기는 약 ${Math.round(w.qi)}년 치이며, 그만큼의 내공을 얻는다는 뜻은 아니다. ${formed?'체질·심법·운기와 몸 상태에 따라 일부를 남기고 연화한다.':'아직 단전을 형성하지 못해 내공으로 붙들 수 없다.'}${pillNote(w)}`:`이름과 향만으로 약효를 장담할 수 없다.${formed?'':' 아직 기운을 모을 단전을 형성하지 못했다.'}`;}
+  if(item.k==='pill') {const w=pillWorth(P,item.q,item.n),known=P.realm>=4||P.career==='doctor'||P.career==='herb',formed=!LIFE.FOUNDATION||LIFE.FOUNDATION.hasDan(P);return known?`${pillGN(item.q)} 영약. 품은 원기는 ${pillQiWord(w.qi)}이며, 그만큼의 내공을 얻는다는 뜻은 아니다. ${formed?'체질·심법·운기와 몸 상태에 따라 일부를 남기고 연화한다.':'아직 단전을 형성하지 못해 내공으로 붙들 수 없다.'}${pillNote(w)}`:`이름과 향만으로 약효를 장담할 수 없다.${formed?'':' 아직 기운을 모을 단전을 형성하지 못했다.'}`;}
   if (item.k === 'weapon') return P.realm >= 3 || P.real >= 300 || P.career === 'smith' ? `${['평범한 병기', '명병', '보검', '신병이기'][item.lv || 0]}의 격. ${P.realm >= 4 ? '내공을 흘려 보낼 때의 울림이 선명하다.' : '무게와 날의 떨림으로 품질을 가늠한다.'}` : '겉날은 번듯하다. 속까지 좋은 쇠인지는 더 살펴야 한다.';
   return '';
 }
@@ -725,7 +725,7 @@ function wuwei(P, state = 1) {
   nae = clamp(nae, 0.7, 1.4);
   const m = mainArt(P), w0 = KIND_W[m ? m.def.k : '맨몸'] || KIND_W.맨몸, w = LIFE.FM ? LIFE.FM.weights(P, m, w0) : w0; // 무공이 갈래를 얼마나 끌어 쓰나(engine/forms.js 활용률)
   let body = 1; BR5.forEach((b, i) => body += w[i] * (branchBase(P, b) - 100) / 150); if (LIFE.AF) body += LIFE.AF.bodyAdd(P, m, w); /* 무공 이름의 갈래 배율(eff) */ body = clamp(body, 0.6, 1.6); // 몸의 차이가 같은 경지 안에서 더 크게 벌어진다
-  const weapon = [1, 1.1, 1.25, 1.5][P.weapon] || 1;
+  const weapon = ([1, 1.1, 1.25, 1.5][P.weapon] || 1) * (P.weapon >= 1 && P.flags.sharp >= P.year - 1 ? 1.04 : 1); // 대장간에서 날을 다시 세운 병기는 이듬해까지 조금 낫다
   const hurt = 1; // 부상은 아래 woundMul로 따로 곱한다(경지가 높아도 줄지 않게)
   const ext = clamp(body * (P.realm < 3 ? Math.min(1.1, weapon) : weapon) * hurt * state, 0.3, 2);
   const mh = muhak(P), wm = Math.min(woundMul(P),LIFE.STA?LIFE.STA.legacyMul(P):1), my = LIFE.SC ? LIFE.SC.myoriMul(P) : 1, eg = LIFE.EG ? LIFE.EG.mulP(P) : 1;
@@ -3985,6 +3985,8 @@ function absorbPill(P, qi, capaK, nat, o) {
   if(P.flags.crippled)return;const direct=Math.min(qi*.5,Math.max(0,P.capa-P.qi));P.qi+=direct;P.pqi+=qi-direct;
 }
 const pillNote = w => w.once ? ' 이미 한 번 먹은 약이다. 몸이 그 기운을 알아보고 받지 않았다.' : w.ate ? ' 같은 약을 먹은 적이 있어 약효가 전보다 줄었다.' : w.gap >= 2 ? ' 지금 내 경지에는 약효가 크게 못 미친다.' : w.gap === 1 ? ' 지금 경지에는 약효가 조금 덜 든다.' : '';
+// 약기의 양을 숫자 없이 말로(2026-12-14 전역 규칙: 플레이어 글에 숫자 금지)
+const pillQiWord = y => y <= 0 ? '이미 다한 기운' : y < 3 ? '아주 적은 기운' : y < 10 ? '몇 해 치' : y < 20 ? '십 년 남짓' : y < 40 ? '수십 년 치' : y < 75 ? '일 갑자 안팎' : y < 110 ? '일 갑자 반 남짓' : '두 갑자에 이르는 기운';
 const pillGot = P => P.lastAbsorption ? P.lastAbsorption.retained : 0;
 const pillAmount = qi => qi <= 0.5 ? '단전에 남은 것이 거의 없다' : qi >= 60 ? '단전이 넘칠 듯 차올랐다' : qi >= 25 ? '단전이 묵직해졌다' : qi >= 10 ? '단전에 기운이 고였다' : '단전이 조금 따뜻해졌다';
 function* eatPill(P, g, o = {}) {
@@ -6085,9 +6087,9 @@ function shopStock(P, shop) {
   if (shop === '장터') { pick(pills('하품'), 3).forEach(x => addPill(x, '하품')); pick(herbs('하품'), 1).forEach(x => addPill(x, '하품')); if (rr() < 0.3) it.push({ k: 'weapon', n: '쓸 만한 칼(명병)', lv: 1, price: price(WPRICE[1]) }); it.push({ k: 'manual', n: '삼류 비급', g: 0, price: price(MPRICE[0]) }); }
   if (shop === '큰 가게') { pick(pills('중품').concat(herbs('중품')), 3).forEach(x => addPill(x, '중품')); it.push({ k: 'weapon', n: '명병', lv: 1, price: price(WPRICE[1]) }); it.push({ k: 'manual', n: '이류 비급', g: 1, price: price(MPRICE[1]) }); if (rr() < 0.4) it.push({ k: 'manual', n: '일류 비급', g: 2, price: price(MPRICE[2]) }); }
   if (shop === '흑점') { pick(pills('상품').concat(herbs('상품')), 3).forEach(x => addPill(x, '상품')); if (rr() < 0.6) it.push({ k: 'weapon', n: '보검', lv: 2, price: price(WPRICE[2]) }); it.push({ k: 'manual', n: '일류 비급', g: 2, price: price(MPRICE[2]) }); if (rr() < 0.4) it.push({ k: 'manual', n: '상승 비급', g: 3, price: price(MPRICE[3]) }); const t = pick((G.TREASURES || []).filter(x => ['renpi', 'bidu', 'yemingzhu'].includes(x.id)), 1)[0]; if (t) it.push({ k: 'treasure', n: t.n, id: t.id, price: price(t.q === '상품' ? 4000 : 800) }); }
-  if (shop === '경매') { pick(pills('극품').concat(herbs('극품')), 2).forEach(x => addPill(x, '극품')); if (rr() < 0.5) it.push({ k: 'weapon', n: '신병이기', lv: 3, price: price(WPRICE[3]) }); it.push({ k: 'manual', n: '상승 비급', g: 3, price: price(MPRICE[3]) }); const t = pick((G.TREASURES || []).filter(x => ['tiancansi', 'lengyu'].includes(x.id)), 1)[0]; if (t) it.push({ k: 'treasure', n: t.n, id: t.id, price: price(20000) }); }
+  if (shop === '경매') { pick(herbs('극품'), 2).forEach(x => addPill(x, '극품')); if (rr() < 0.5) it.push({ k: 'weapon', n: '신병이기', lv: 3, price: price(WPRICE[3]) }); it.push({ k: 'manual', n: '상승 비급', g: 3, price: price(MPRICE[3]) }); const t = pick((G.TREASURES || []).filter(x => ['tiancansi', 'lengyu'].includes(x.id)), 1)[0]; if (t) it.push({ k: 'treasure', n: t.n, id: t.id, price: price(20000) }); }
   shopStock2(P, shop, it, rr, price, pills, herbs, addPill, pick);
-  if (shop === '흑점') { const ct = contactTier(P); if (ct === 0) { for (let i = it.length - 1; i >= 0; i--) if (it[i].price > price(PRICE['중품']) * 1.5) it.splice(i, 1); } else if (ct >= 3) { pick(pills('극품').concat(herbs('극품')), 1).forEach(x => addPill(x, '극품')); } }
+  if (shop === '흑점') { const ct = contactTier(P); if (ct === 0) { for (let i = it.length - 1; i >= 0; i--) if (it[i].price > price(PRICE['중품']) * 1.5) it.splice(i, 1); } else if (ct >= 3) { pick(herbs('극품'), 1).forEach(x => addPill(x, '극품')); } }
   // 내 경지에 한참 못 미치는 물건은 늘어놓지 않는다(2026-12-09 QA: 화경 고수가 헌책방에서 '헌 이류 비급'을 사고, 4만 냥 가진 현경이 이류 비급을 훔쳤다)
   const gNow = COMMON_GRADE[P.realm] ?? 0;
   const fits = x => x.k === 'manual' ? !(x.g < gNow - 1) : x.k === 'weapon' ? !(x.lv < (P.weapon || 0)) : x.k === 'pill' && x.qi && !(x.side && Object.keys(x.side).length) ? pillWorth(P, x.q, x.n).gap < 2 : true;
@@ -6096,8 +6098,8 @@ function shopStock(P, shop) {
 // 가게 물건이 무엇에 쓰는지 한마디(9-60)
 const SIDE_HINT = { aging: '늙음을 늦춘다', life: '수명이 는다', stat: '몸이 좋아진다', cure: '병을 다스린다' };
 function itemHint(x) {
-  if (x.k === 'pill') { const sd = Object.keys(x.side || {}).map(k => SIDE_HINT[k]).filter(Boolean); return [x.qi ? `내공 약 ${Math.round(x.qi)}년` : '몸을 보한다'].concat(sd).join(', '); }
-  return ({ cure: '상처를 치료한다', cure2: '독을 푼다', weapon: '싸울 때 무위가 오른다', sharpen: '지닌 병기를 한 단계 벼린다', manual: '무공을 익힌다', treasure: '귀한 물건' }[x.k] || '') + (x.fake ? ' · 가짜일 수 있다' : '');
+  if (x.k === 'pill') { const sd = Object.keys(x.side || {}).map(k => SIDE_HINT[k]).filter(Boolean); return [x.qi ? `원기 ${pillQiWord(x.qi)}` : '몸을 보한다'].concat(sd).join(', '); }
+  return ({ cure: '상처를 치료한다', cure2: '독을 푼다', weapon: '싸울 때 무위가 오른다', sharpen: '지닌 병기의 날을 다시 세운다. 한동안 손에 잘 붙고 쉽게 부러지지 않는다', manual: '무공을 익힌다', treasure: '귀한 물건' }[x.k] || '') + (x.fake ? ' · 가짜일 수 있다' : '');
 }
 // 만나는 상대의 격(2026-12-02, H5): 흑점·하오문 같은 곳도 내 돈·이름·자리만큼의 사람이 나온다.
 // 푼돈 든 낭인은 좌판 장물아비와 심부름꾼 꼬마를, 이름난 고수나 세력의 우두머리는 대행수와 분타주를 만난다
