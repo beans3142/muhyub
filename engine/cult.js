@@ -771,6 +771,8 @@ CU.year = function* (P) {
   // 한 해의 두 번째 일: 강한 자가 먼저 갖는 교의 일상(밥·약·구결·끌려온 사람). 교도~상급 무사에게 해마다 한 번 꼴
   const f = P.alive && !P.captivity && !P.jail && cultOf(P), cu = P.cult;
   if (f && cu && P.age >= 16 && !P.closed && P.plan !== '폐관' && !CU.inGwan(P) && CU.atBase(P, f) && (P.member.rank || 0) <= 4 && cu.mtY !== P.year && P.R() < 0.35) { P.month = 9 + Math.floor(P.R() * 3); yield* mightTakes(P, f); }
+  // 교의 어두운 일(data/sapabook_dark.js src '마교'): 혈제·고발 강요·본보기 마을·숙청 명단·마공 폭주·정파 추살대. 마도관을 나온 교도에게 해마다 한 번 꼴보다 드물게
+  if (P.alive && f && cu && P.member && P.age >= 15 && !P.closed && P.plan !== '폐관' && !CU.inGwan(P) && CU.atBase(P, f) && P.R() < 0.3) { const i = I(), t = i.pickTpl(P, '마교'); if (t) { P.month = 5 + Math.floor(P.R() * 4); yield* i.runTpl(P, t, P.month); } }
   P.month = 1;
 };
 function* yearMain(P) {
