@@ -23121,11 +23121,11 @@
     {
       "path": "docs/v2-arms.md",
       "category": "document",
-      "bytes": 34680,
+      "bytes": 34757,
       "domains": [
         "cultivation"
       ],
-      "sha256": "54b9125b775899985d49f6085a57e8a95f984d3897644624ffe456d3643df07c",
+      "sha256": "b7d8a610b6d676f13071cd710dc8bc28e6e59ed01ad0d20b596b3daa565b5236",
       "lines": 281,
       "title": "ver 2 병기와 기보",
       "summary": "무림인이 드는 병기와 몸에 지니는 기보를 다룬다. 갈래와 등급, 재료와 산지, 장인 집안, 경지와 병기의 관계, 손질과 수리, 1490년의 이름난 병기, 얻는 길과 값, 사건 재료를 정한다. 이미 있는 규칙은 링크만 하고 빈 곳을 채운다.",
@@ -23155,11 +23155,11 @@
     {
       "path": "docs/v2-arts.md",
       "category": "document",
-      "bytes": 70924,
+      "bytes": 70875,
       "domains": [
         "cultivation"
       ],
-      "sha256": "cc3293c61b033935d3fe4d8aebaebf6a8c68592e84c3ee4f18af630ecf21355d",
+      "sha256": "64b3925dd1371a90b5b65dbc35533f1a6e69c0d5e160c584b3526e9612ce801a",
       "lines": 485,
       "title": "ver 2 무공",
       "summary": "ver 2 세계에서 무공이 무엇이고, 누가 무엇을 어디까지 쥐고, 어떻게 넘어가고 사라지는지 정한다. 무공 하나의 칸, 이름에서 효과를 만드는 규칙, 성취와 계보의 셈, 특수효과와 고유 효과는 [p3-arts.md](p3-arts.md)에 있고 여기서 되풀이하지 않는다. 경지는 [v2-realms.md](v2-realms.md)가 정본이다. 경지는 내공·깨",
@@ -23231,11 +23231,11 @@
     {
       "path": "docs/v2-clans.md",
       "category": "document",
-      "bytes": 39313,
+      "bytes": 39319,
       "domains": [
         "world"
       ],
-      "sha256": "f6d5f00e77d94c408ce9b34d00c7a03997c6796709b10c91257a28dd535d01d3",
+      "sha256": "3405c21e6c050b16a2fc61ae6e6dba721a8d331e1d31ae0fbf604685d0ddf615",
       "lines": 338,
       "title": "ver 2 세가: 오대세가 밖의 집안들",
       "summary": "오대세가 밖의 세가 스물한 곳을 다룬다. 데이터 `FACTIONS`에서 `lad==='clan'`이면서 오대세가가 아닌 곳 전부다. 집안마다 그 집을 그 집답게 만드는 축을 골라 적었고, 끝에 집안 사이의 혼인과 원한, 아직 엔진과 데이터에 없는 것을 둔다.",
@@ -23295,11 +23295,11 @@
     {
       "path": "docs/v2-elixirs-beasts.md",
       "category": "document",
-      "bytes": 69524,
+      "bytes": 70058,
       "domains": [
         "cultivation"
       ],
-      "sha256": "9decb9581a041b2f6d88dc6266976a12f28c8c4cae9c2cb7df9fa0bfcdf289af",
+      "sha256": "2e7e79401a4a2fa26f6faa2d4cfb6916c3fc5faf3db266d19005a5ad27ee1d81",
       "lines": 447,
       "title": "ver 2 영약, 영물, 방술",
       "summary": "이 문서는 영약과 그것을 빚는 곳, 영물과 맹수와 신수, 짐승을 길들이는 일, 부적·강시·고독 같은 방술을 다룬다. 영약 하나를 먹을 때 얼마를 받는지는 [v2-realms.md](v2-realms.md) 5절 「영약을 받는 몫」이 정했고 엔진에 들어가 있다. 이 문서는 그 규칙을 바꾸지 않는다. 그 바깥, 곧 약이 어디서 와서 누구 손을 거쳐 누구 입에 ",
@@ -23622,11 +23622,11 @@
     {
       "path": "docs/v2-mid-sects.md",
       "category": "document",
-      "bytes": 59565,
+      "bytes": 59773,
       "domains": [
         "world"
       ],
-      "sha256": "39e977195fb978ff12a426ec6ffeb5fdb74ae23d9cd91d3b2c5d01c78444b470",
+      "sha256": "a42fabc8ce3f0fba9bd758dc5efd05071e2d14b954381081327555b350fa546e",
       "lines": 535,
       "title": "ver 2 중형·소형 문파",
       "summary": "구파일방, 오대세가, 대형 문파 여덟 곳 밖의 정파와 중립 문파를 적는다. 세력 데이터(`FACTIONS`)의 문파 가운데 구파와 대형 문파가 아닌 곳, [v2-jeongpa-1490.md](v2-jeongpa-1490.md) 6절의 화경 문주 문파 네 곳, 그리고 [v2-forces.md](v2-forces.md) 1절 지도에서 비어 있던 성을 채우려고 ",
@@ -23746,12 +23746,12 @@
     {
       "path": "docs/v2-regions.md",
       "category": "document",
-      "bytes": 42729,
+      "bytes": 43013,
       "domains": [
         "world"
       ],
-      "sha256": "26197ea55309644dabec36db10068d7b286b85f827e2ec578797aadf00483775",
-      "lines": 437,
+      "sha256": "af610d8b4283e27be05980da9a349a3cb8852bcf1ae98eba7434db6c3496319f",
+      "lines": 438,
       "title": "ver 2 지역과 관",
       "summary": "이 문서는 1490년 무렵 명나라 각 성의 땅과 사람과 돈, 그리고 그 땅을 다스리는 관의 아래쪽 짜임을 적는다. 1부는 성마다 지형과 기후, 돈과 길, 민심, 무림에서 그 땅이 갖는 뜻, 흔한 사건 재료, 대표 고을을 적는다. 2부는 [v2-forces.md](v2-forces.md) 4절(금의위·동창·금군·서북 위소·황실 공봉) 아래의 지방 관아와 위소",
       "role": "design-reference",
@@ -23797,11 +23797,11 @@
     {
       "path": "docs/v2-sapa.md",
       "category": "document",
-      "bytes": 37792,
+      "bytes": 37732,
       "domains": [
         "world"
       ],
-      "sha256": "344b9ffd69775c12040b88a08878ef86a8dd062c1976436a77e0c10470975d39",
+      "sha256": "591fc216cc03bd1a1f0436e927aa0fbcdd1d060bdf3da850ad3205dae11b6d63",
       "lines": 243,
       "title": "ver 2 사파: 방파와 뒷골목",
       "summary": "사파를 땅 단위로 내려가 적는다. 고을마다 누가 부두와 도박장과 기루를 쥐는지, 방파마다 무엇으로 먹고 어떤 율법으로 사람을 묶는지, 플레이어가 그 바닥에 들면 무엇이 달라지는지를 다룬다. 기준 해는 1490년이다.",
