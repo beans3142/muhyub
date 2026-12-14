@@ -662,26 +662,33 @@ body{background:var(--bg);color:var(--ink)}
 .stage.cine-on.fxon #decision{animation-delay:5.6s}
 @media (prefers-reduced-motion:reduce){.skfx{display:none}}
 
-.trait-pick label.gq2{border-left-color:#6fa58c}.trait-pick label.gq3{border-left-color:#4f78a8}.trait-pick label.gq4{border-left-color:#7d52b3;background:#faf6fe}.trait-pick label.gq5{border-left-color:#c8621a;background:#fff8ef}.trait-pick label.gq6{border-left-color:#b8860b;background:linear-gradient(#fffaf0,#fff3d6)}.trait-pick label.gq7{border-left:4px solid #c0392b;background:linear-gradient(120deg,#fffaf0,#fdf0ff,#eef6ff)}.trait-pick label.gq4 .tp-n em,.trait-pick label.gq5 .tp-n em,.trait-pick label.gq6 .tp-n em,.trait-pick label.gq7 .tp-n em{color:#fff;border:0}.trait-pick label.gq4 .tp-n em{background:#7d52b3}.trait-pick label.gq5 .tp-n em{background:#c8621a}.trait-pick label.gq6 .tp-n em{background:#b8860b}.trait-pick label.gq7 .tp-n em{background:linear-gradient(120deg,#c0392b,#7d52b3,#2f7fb0)}.trait-pick label.fq0{border-left-color:#e0b3aa}.trait-pick label.fq1{border-left-color:#c0533f}.trait-pick label.fq2{border-left-color:#6e1a10;background:#fbefec}.trait-pick label.bad .tp-n em{color:#8a2f22;border-color:#e6c3bc}
-/* 특성 칸: 보이는 등급(2026-12-15). 범·하는 조용히, 중·상은 색, 극품부터 판이 커지고 빛이 돈다. 흠은 붉은 세 단계 */
-.chips.trc span.gk,.chips.trc span.fk,.chips.trc span.ak{display:inline-flex;align-items:center;gap:6px;border-radius:4px!important;padding:3px 10px!important;background:#fff!important;box-shadow:none;color:var(--ink)}
-.chips.trc .tgl{font-style:normal;font-family:var(--sans,inherit);font-size:10.5px;letter-spacing:.5px;padding:0 5px;border-radius:3px;line-height:16px}
-.chips.trc span.gk0{border:1px solid #ddd3c2!important;color:#5d5243}
-.chips.trc span.gk1{border:1px solid #c4a67f!important;color:#5d4426}
-.chips.trc span.gk2{border:1px solid #6fa58c!important;background:#f1f8f3!important;color:#245a43}
-.chips.trc span.gk3{border:1.5px solid #4f78a8!important;background:#eef3fa!important;color:#1f3f66;font-weight:600}.chips.trc span.gk3 .tgl{background:#4f78a8;color:#fff}
-.chips.trc span.gk4{border:2px solid #7d52b3!important;background:#f5effc!important;color:#43207a;font-weight:700;font-size:14px;padding:4px 12px!important;box-shadow:0 0 0 2px #fff inset,0 0 8px #7d52b344}.chips.trc span.gk4 .tgl{background:#7d52b3;color:#fff}
-.chips.trc span.gk5{border:2px solid #c8621a!important;background:linear-gradient(#fff8ef,#ffeedc)!important;color:#7a3300;font-weight:700;font-size:14.5px;padding:4px 12px!important;box-shadow:0 0 10px #e07b2a55}.chips.trc span.gk5 .tgl{background:#c8621a;color:#fff}
-.chips.trc span.gk6{border:2px solid transparent!important;background:linear-gradient(#fffaf0,#fff0c8) padding-box,linear-gradient(135deg,#f7dc8a,#b8860b 40%,#fff1c2 55%,#b8860b 75%,#e6c060) border-box!important;color:#5a3c00;font-weight:800;font-size:15px;padding:5px 14px!important;box-shadow:0 0 12px #d4a52e77}.chips.trc span.gk6 .tgl{background:linear-gradient(135deg,#b8860b,#e6c060);color:#fff}
-.chips.trc span.gk7{border:2px solid transparent!important;background:linear-gradient(#fffdf6,#fff6dc) padding-box,linear-gradient(120deg,#e0b84a,#c0392b,#7d52b3,#2f7fb0,#2f9d6b,#e0b84a) border-box!important;background-size:100% 100%,300% 300%!important;animation:tgshine 6s linear infinite;color:#3d2400;font-weight:800;font-size:15.5px;padding:5px 15px!important;box-shadow:0 0 16px #e0b84a88,0 0 4px #7d52b355}.chips.trc span.gk7 .tgl{background:linear-gradient(120deg,#c0392b,#7d52b3,#2f7fb0);color:#fff}
-@keyframes tgshine{to{background-position:0 0,300% 0}}
-@media (prefers-reduced-motion:reduce){.chips.trc span.gk7{animation:none}}
-.chips.trc span.tmix::after{content:'';width:7px;height:7px;border-radius:50%;background:linear-gradient(90deg,#2f7d6b 50%,#a0392c 50%);margin-left:2px;flex:none}
-.chips.trc span.fk0{border:1px dashed #d6a39a!important;color:#8a3b2e}
-.chips.trc span.fk1{border:1.5px solid #c0533f!important;background:#fbeeea!important;color:#7d2416;font-weight:600}.chips.trc span.fk1 .tgl{background:#c0533f;color:#fff}
-.chips.trc span.fk2{border:2px solid #6e1a10!important;background:#7d2416!important;color:#fff;font-weight:700;font-size:14px;padding:4px 12px!important}.chips.trc span.fk2 .tgl{background:#fff;color:#7d2416}
-.chips.trc span.ak{border:1px dashed #8fb8a6!important;color:#2f5f4d}.chips.trc span.ak.fka{border-color:#d6a39a!important;color:#8a3b2e}
-.chips.trc span.gk::before,.chips.trc span.fk::before{display:none}
+.trait-pick label.gq4,.trait-pick label.gq5{border-left-color:#5b3f86}.trait-pick label.gq5{border-left-color:#9a3d1a}.trait-pick label.gq6{border-left-color:#b8913a;background:#fbf6ea}.trait-pick label.gq7{border-left-color:#8c1d18;background:#fbf3ea}.trait-pick label.fq1{border-left-color:#a2432f}.trait-pick label.fq2{border-left-color:#4a120d}.trait-pick .tp-n{display:flex;align-items:center;gap:7px}.trait-pick .tp-n .seal{width:20px;height:20px;font-size:12.5px}.trait-pick label.bad .tp-n em{color:#8a2f22;border-color:#e6c3bc}
+/* 특성 칸(2026-12-15 다시): 색 띠 대신 낙관. 칸 테두리는 지우고, 등급은 붉은 인주·먹·금니의 한 글자 도장으로만 말한다 */
+.chips.trc span.gk,.chips.trc span.fk,.chips.trc span.ak{display:inline-flex;align-items:center;gap:6px;border:0!important;border-radius:3px!important;padding:2px 8px 2px 2px!important;margin:0 6px 6px 0;background:#f6f1e7!important;box-shadow:none!important;color:var(--ink);font-family:var(--serif,serif);font-size:13.5px}
+.chips.trc span.gk::before,.chips.trc span.fk::before,.chips.trc span.ak::before{display:none}
+.seal{display:inline-grid;place-items:center;width:19px;height:19px;flex:none;border-radius:2px;font:700 12px/1 "Noto Serif KR","Gowun Batang",serif;color:#fff;background:#a79c89}
+.gk0 .seal{background:transparent;color:#a79c89;box-shadow:inset 0 0 0 1px #cfc5b3}
+.gk1 .seal{background:transparent;color:#7d6447;box-shadow:inset 0 0 0 1px #b9a07f}
+.gk2 .seal{background:#56705f}
+.gk3 .seal{background:#3e5873}
+.gk4 .seal{background:#5b3f86}
+.gk5 .seal{background:#9a3d1a}
+.gk6 .seal{background:#1d1a17;color:#e2bf63;box-shadow:inset 0 0 0 1px #b8913a}
+.gk7 .seal{background:#8c1d18;color:#f4d98a;box-shadow:inset 0 0 0 1px #d6ad4f}
+.chips.trc span.fk{background:#f8ece8!important;color:#6e2a20}
+.fk0 .seal{background:transparent;color:#b0594a;box-shadow:inset 0 0 0 1px #dcaaa0}
+.fk1 .seal{background:#a2432f}
+.fk2 .seal{background:#4a120d;color:#e7b3a6}
+.ak .seal{background:transparent;color:#4f7d68;box-shadow:inset 0 0 0 1px #9fc0b0}.ak.fka .seal{color:#a2432f;box-shadow:inset 0 0 0 1px #dcaaa0}
+.trows{display:flex;flex-direction:column;gap:6px;margin:2px 0 8px}
+.trow{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:9px 11px;border-radius:4px;background:#f6f1e7;cursor:help;border-left:3px solid var(--gc,#5b3f86)}
+.trow .seal{width:30px;height:30px;font-size:17px;border-radius:3px}
+.trow .tn{font:700 15.5px/1.3 "Gowun Batang",serif;color:#2b2118}
+.trow .tn small{font:400 11px var(--sans,inherit);color:#8a7a63;margin-left:7px;letter-spacing:.5px}
+.trow .tl{font-size:12px;line-height:1.5;color:#6d5d47;margin-top:2px}
+.trow.gk4{--gc:#5b3f86}.trow.gk5{--gc:#9a3d1a}
+.trow.gk6{--gc:#b8913a;background:linear-gradient(100deg,#f3ead4,#f6f1e7 60%)}
+.trow.gk7{--gc:#8c1d18;background:linear-gradient(100deg,#2a1f18,#3a2a1e);color:#efe3c8}.trow.gk7 .tn{color:#f4d98a}.trow.gk7 .tn small{color:#c9a96b}.trow.gk7 .tl{color:#d9c9a8}
 </style><script src="v2/skillfx.js?v=20261215fx4"></script><link rel="stylesheet" href="v2/cast-visuals.css?v=20261213evtax1"></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <a id="combatLink" href="v2/combat/" style="display:inline-block;margin:8px 10px;padding:8px 13px;border:1px solid var(--line);border-radius:5px;color:var(--jade);text-decoration:none">전투 방식 6종 비교 ↗</a> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
@@ -1309,20 +1316,20 @@ function traitGroups(P) {
 }
 function traitList(P, list) {
   if (!list.length) return '<div class="mut" style="font-size:13px">없음</div>';
-  // 2026-12-15 사용자: 좋은 특성이 좋아 보이지 않는다. 보이는 등급(8품·흠 세 단계)으로 칸의 무게를 가른다. 좋은 것은 높은 품부터, 그 뒤 양날, 흠은 무거운 것부터
+  // 2026-12-15 사용자: 좋은 특성이 좋아 보이지 않는다 → 알록달록 띠가 싸 보인다(「개짜치는데」). 등급은 한 글자 낙관으로, 극품 이상은 한 줄 풀이가 붙은 큰 줄로 따로 세운다
   const gd = t => L.traitGrade(t), order = t => L.isHidden(P, t) ? 9 : t.good === 0 ? 2 : t.good === 2 ? 1 : 0;
   const rank = t => { const g = gd(t); return g.acq ? (g.bad ? -1 : 1.5) : g.i; };
-  // 효과는 마우스를 올리면 보인다(특성이 많아져도 한눈에 보이게)
-  return `<div class="chips trc">${list.slice().sort((a, b) => order(a) - order(b) || rank(b) - rank(a)).map(t => {
-    // 23단계: 살면서 드러나는 특성 — 짐작 단계면 「이름?」, 아직이면 [???]에 언제쯤 드러날지
-    if (L.isHidden(P, t) && L.V && L.V.latentHint(P, t)) return `<span class="u guess" data-tip="${esc(L.V.latentHint(P, t))}">${esc(t.n)}?</span>`;
-    if (L.isHidden(P, t)) return `<span class="u">[???]</span>`; // 숨은 특성은 아무것도 알려 주지 않는다(2026-12-08 사용자)
-    const inh = (P.inherited || []).find(x => x.n === t.n), g = gd(t);
-    const cls = g.acq ? `ak${g.bad ? ' fka' : ''}` : g.bad ? `fk fk${g.i}` : `gk gk${g.i}${g.mix ? ' tmix' : ''}`;
-    const tag = g.acq ? '' : g.bad ? (g.i >= 1 ? g.g : '') : g.i >= 3 ? g.g : '';
-    const lv = L.tLv ? L.tLv(P, t) : 1;
-    return `<span class="${cls}" data-tip="${esc(`${g.g}${g.mix ? ' · 양날' : ''} · ${L.traitLine(t, P)}`)}">${tag ? `<i class="tgl">${esc(tag)}</i>` : ''}${esc(t.n)}${lv > 1 ? `<sup class="lv">${['', '', 'Ⅱ', 'Ⅲ'][lv]}</sup>` : ''}${inh ? '<sup>유전</sup>' : ''}</span>`;
-  }).join('')}</div>`;
+  const SEAL = { 범품: '凡', 하품: '下', 중품: '中', 상품: '上', 극품: '極', 절품: '絶', 천품: '天', 신품: '神', '가벼운 흠': '瑕', '무거운 흠': '疵', 천형: '刑', 후천: '後' };
+  const seen = list.filter(t => !L.isHidden(P, t)).sort((a, b) => order(a) - order(b) || rank(b) - rank(a)), hid = list.filter(t => L.isHidden(P, t));
+  const big = seen.filter(t => { const g = gd(t); return !g.acq && !g.bad && g.i >= 4; }), small = seen.filter(t => !big.includes(t));
+  const sup = t => { const inh = (P.inherited || []).find(x => x.n === t.n), lv = L.tLv ? L.tLv(P, t) : 1; return `${lv > 1 ? `<sup class="lv">${['', '', 'Ⅱ', 'Ⅲ'][lv]}</sup>` : ''}${inh ? '<sup>유전</sup>' : ''}`; };
+  const cls = g => g.acq ? `ak${g.bad ? ' fka' : ''}` : g.bad ? `fk fk${g.i}` : `gk gk${g.i}`;
+  const tip = (t, g) => esc(`${g.g}${g.mix ? ' · 양날' : ''} · ${L.traitLine(t, P)}`);
+  const rows = big.map(t => { const g = gd(t); return `<div class="trow ${cls(g)}" data-tip="${tip(t, g)}"><b class="seal">${SEAL[g.g]}</b><div><div class="tn">${esc(t.n)}${sup(t)}<small>${esc(g.g)}${g.mix ? ' · 양날' : ''}</small></div><div class="tl">${esc(L.traitLine(t, P))}</div></div></div>`; }).join('');
+  const chips = small.map(t => { const g = gd(t); return `<span class="${cls(g)}" data-tip="${tip(t, g)}"><b class="seal">${SEAL[g.g] || '凡'}</b>${esc(t.n)}${sup(t)}</span>`; }).join('');
+  // 23단계: 살면서 드러나는 특성 — 짐작 단계면 「이름?」, 아직이면 [???](숨은 특성은 아무것도 알려 주지 않는다, 2026-12-08 사용자)
+  const hidden = hid.map(t => L.V && L.V.latentHint(P, t) ? `<span class="u guess" data-tip="${esc(L.V.latentHint(P, t))}">${esc(t.n)}?</span>` : '<span class="u">[???]</span>').join('');
+  return `${rows ? `<div class="trows">${rows}</div>` : ''}${chips || hidden ? `<div class="chips trc">${chips}${hidden}</div>` : ''}`;
 }
 function tSum() {
   if(L.EP){L.EP.list(P_());L.EP.sync(P_());}
@@ -2023,6 +2030,7 @@ function autoDialogOpen(P, done) {
 let customStart = null;
 // 시작 설정의 특성 고르기(2026-12-09 사용자: 「[ 특성 선택 크기가 너무 작음」): 갈래(무공·몸·마음·사람과 운)로 나누고 등급 순으로, 한 칸에 이름·등급·한 줄 설명·세부 능력치
 // 특성의 보이는 등급은 L.traitGrade(8품·흠 세 단계)를 쓴다
+const TP_SEAL = { 범품: '凡', 하품: '下', 중품: '中', 상품: '上', 극품: '極', 절품: '絶', 천품: '天', 신품: '神', '가벼운 흠': '瑕', '무거운 흠': '疵', 천형: '刑', 후천: '後' };
 const tpBd = t => { const bd = (t.fx || {}).bd; if (!bd) return ''; const l = Object.entries(bd).filter(([, v]) => typeof v === 'number' && v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3); return l.length ? `<small class="tp-bd">${l.map(([k, v]) => `${esc(k)} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join(' · ')}</small>` : ''; };
 const customDialog = document.createElement('dialog');
 customDialog.className = 'custom-start'; document.body.append(customDialog);
@@ -2040,7 +2048,7 @@ function showCustom() {
     <label>재산(냥)<input name="wealth" type="number" min="0" max="100000000" step="0.001" value="${selected.wealth ?? ''}" placeholder="집안에 맞춰"></label></div>
     <h3>자질 <small>비워 두면 타고난 대로(시작점의 테두리 안에서). 적은 값은 테두리를 넘어도 그대로 쓴다</small></h3><div class="apt-grid">${['근골', '오성', '심성', '기연', '풍모'].map(k => `<label>${L.aptName(k)}<input name="apt_${k}" type="number" min="5" max="9999" value="${(selected.apt || {})[k] ?? ''}" placeholder="타고난 대로"></label>`).join('')}</div>
     <h3>타고난 특성 <small id="tpCount"></small></h3><div class="tp-bar"><input id="traitSearch" type="search" placeholder="특성 찾기: 이름·설명·능력치 (예: 내공, 독, 골강도)" aria-label="특성 검색"><select id="tpKind" aria-label="좋고 나쁨"><option value="">좋고 나쁨 모두</option><option value="1">좋은 것</option><option value="0">나쁜 것</option><option value="2">양날</option></select><label class="tp-only"><input type="checkbox" id="tpOnly">고른 것만</label><div class="tp-tabs" role="tablist">${['전체', ...T_DOM.map(x => x[0])].map((x, i) => `<button type="button" data-tab="${i - 1}" class="${i ? '' : 'on'}">${x}</button>`).join('')}</div><div class="tp-chosen" id="tpChosen"></div></div>
-    <p id="tpNone" class="tp-none" hidden>맞는 특성이 없다.</p><div class="trait-pick">${T_DOM.map(([dn, dd], d) => { const l = pool.filter(t => traitDomain(t) === d).sort((a, b) => (a.good === 0) - (b.good === 0) || L.traitGrade(b).i - L.traitGrade(a).i || (b.good === 1) - (a.good === 1) || a.n.localeCompare(b.n, 'ko')); return `<section data-dom="${d}"><h4>${dn} <small>${l.length}가지 · ${dd}</small></h4><div class="tp-grid">${l.map(t => `<label class="tp ${t.good === 0 ? `fq${L.traitGrade(t).i} bad` : `gq${L.traitGrade(t).i}`}${t.good === 2 ? ' mix' : ''}" data-trait="${esc(t.n)}" data-good="${t.good ?? 1}" data-q="${esc((t.n + ' ' + ((L.traitLine ? L.traitLine(t, null) : '') || '') + ' ' + Object.keys((t.fx || {}).bd || {}).join(' ') + ' ' + L.traitGrade(t).g).toLowerCase())}"><input type="checkbox" name="traits" value="${esc(t.id)}" ${(selected.traits || []).includes(t.id) ? 'checked' : ''}><span class="tp-n">${esc(t.n)}<em>${esc(L.traitGrade(t).g)}${t.good === 2 ? ' · 양날' : ''}</em></span><small>${esc((L.traitLine ? L.traitLine(t, null) : '') || '')}</small>${tpBd(t)}</label>`).join('')}</div></section>`; }).join('')}</div>
+    <p id="tpNone" class="tp-none" hidden>맞는 특성이 없다.</p><div class="trait-pick">${T_DOM.map(([dn, dd], d) => { const l = pool.filter(t => traitDomain(t) === d).sort((a, b) => (a.good === 0) - (b.good === 0) || L.traitGrade(b).i - L.traitGrade(a).i || (b.good === 1) - (a.good === 1) || a.n.localeCompare(b.n, 'ko')); return `<section data-dom="${d}"><h4>${dn} <small>${l.length}가지 · ${dd}</small></h4><div class="tp-grid">${l.map(t => `<label class="tp ${t.good === 0 ? `fq${L.traitGrade(t).i} fk${L.traitGrade(t).i} bad` : `gq${L.traitGrade(t).i} gk${L.traitGrade(t).i}`}${t.good === 2 ? ' mix' : ''}" data-trait="${esc(t.n)}" data-good="${t.good ?? 1}" data-q="${esc((t.n + ' ' + ((L.traitLine ? L.traitLine(t, null) : '') || '') + ' ' + Object.keys((t.fx || {}).bd || {}).join(' ') + ' ' + L.traitGrade(t).g).toLowerCase())}"><input type="checkbox" name="traits" value="${esc(t.id)}" ${(selected.traits || []).includes(t.id) ? 'checked' : ''}><span class="tp-n"><b class="seal">${TP_SEAL[L.traitGrade(t).g] || '凡'}</b>${esc(t.n)}<em>${esc(L.traitGrade(t).g)}${t.good === 2 ? ' · 양날' : ''}</em></span><small>${esc((L.traitLine ? L.traitLine(t, null) : '') || '')}</small>${tpBd(t)}</label>`).join('')}</div></section>`; }).join('')}</div>
     <footer><button type="button" id="customReset">무작위로 되돌리기</button><button class="go" type="submit">이 생 시작하기</button></footer></form>`;
   $('customClose').onclick = () => customDialog.close();
   $('customReset').onclick = () => { customStart = null; customDialog.close(); };
