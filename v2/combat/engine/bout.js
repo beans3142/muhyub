@@ -2323,41 +2323,35 @@
   }
 
   // ---------- 깨달음 ----------
-  // 작은 깨달음: 내게 없는(또는 얕은) 묘리에 크게 당했을 때, 강한 상대의 수를 받아 냈을 때, 되받아쳤을 때.
-  // 확률은 게임의 깨달음 공식(engine/scene.js insightBeat)을 따른다: 어려울수록·오성이 높을수록, 한 싸움에서 거듭될수록 줄어든다. 지도비무는 세 배.
-  // 돈오: 한 싸움에 한 번, 드물게. 내력이 차오르고 묘리가 한꺼번에 깊어진다
-  // 2026-12-15 사용자: 깨달음이 너무 드물어 체감이 안 된다(한 판 한 번 이상 5~12%). 걸린 것이 클수록 자주 온다:
-  // 지도비무는 거의 매번, 목숨을 건 싸움·나보다 강한 상대는 한 판에 한 번쯤, 동급 비무는 가끔, 약한 상대는 드물게
-  function insightStakes(B) {
-    if (B.guide) return 9;
-    const me = B.fighters.me, strong = Object.values(B.fighters).some((f) => f.side === "foe" && !f.mob && f.alive && power4(f) > power4(me) * 1.1);
-    return strong ? 10 : B.spec.lethal ? 9 : B.spec.spar ? 2.5 : 1.5;
-  }
+  // 2026-12-15 사용자: 깨달음은 쉽게 오지 않는다. 기의 흐름이나 깨달음이라 부를 만한 것은 삶과 죽음의 경계에서 온다.
+  // 그 아래에 「작은 이해」가 있다: 몸과 손이 조금 맞아 들어가는 정도. 더 자주 오고, 몸의 능력이 조금 오른다(글은 조용히 한 줄).
+  // 깨달음(묘리를 깨치거나 깊어짐): 목숨을 건 싸움에서 크게 몰렸을 때(남은 기력 셋 중 하나 아래), 목숨을 걸고 강한 상대와 맞설 때, 지도비무에서만.
+  // 돈오: 죽음 바로 앞(목숨을 건 싸움, 기력 넷 중 하나 아래)에서만, 한 싸움에 한 번, 아주 드물게.
+  const GRASP = {
+    spd: { st: "순발", ls: ["발이 먼저 나가고 몸이 따라붙었다. 늘 늦던 반 박자가 조금 줄었다.", "생각보다 몸이 먼저 비켜섰다. 빠르기가 몸에 조금 붙는다."] },
+    str: { st: "근력", ls: ["허리에서 끌어 올린 힘이 어깨를 지나 끝까지 실렸다. 그 길이 어렴풋이 보인다.", "힘을 어디서 모아 어디로 내보내는지, 한 줄기쯤 손에 잡힌다."] },
+    tec: { st: "정교", ls: ["손끝이 닿을 자리가 한 뼘쯤 먼저 보였다.", "쓸데없이 힘이 들어가던 손목이 조금 풀렸다. 병기가 덜 무겁다."] },
+    tough: { st: "강골", ls: ["맞으면서 버티는 법이 하나 몸에 새겨졌다.", "아픔이 지나가는 길을 알았다. 다음엔 덜 흔들릴 것이다."] },
+    read: { st: "수읽기", ls: ["상대의 어깨가 손보다 먼저 움직인다는 것을 알아챘다. 싸움이 조금 읽힌다.", "수와 수 사이에 숨 고르는 틈이 있다. 그게 조금 보이기 시작했다."] },
+  };
+  const AX_OF = { 쾌: "spd", 강: "str", 중: "str", 유: "tec", 변: "tec", 환: "tec", read: "read" };
   function insightAfter(B, ev, plan) {
     const me = B.fighters.me;
     if (!me.alive || B.spec.sim) return;
+    const wit = 0.6 + (me.wit != null ? me.wit : 0.5);
+    const strong = Object.values(B.fighters).some((f) => f.side === "foe" && !f.mob && f.alive && power4(f) > power4(me) * 1.1);
+    const lethal = !!B.spec.lethal && !B.spec.spar;
+    const edge = lethal && me.hp < 0.34; // 삶과 죽음의 경계
+    const bigW = B.guide ? 0.6 : edge ? 1.6 : lethal && strong ? 0.7 : 0; // 그 밖에는 깨달음이 오지 않는다
+    const smallW = B.guide ? 2 : strong ? 1.5 : lethal ? 1.2 : B.spec.spar ? 1 : 0.4;
     for (const e of ev.slice()) {
       let hard = 0,
         k = null;
       const atk = B.fighters[e.who];
-      if (
-        e.to === "me" &&
-        (e.k === "hit" || e.k === "break" || e.k === "slip") &&
-        e.dmg >= 0.1 &&
-        atk &&
-        (me.myos[e.myo] == null ||
-          (me.myos[e.myo] || 0) < (atk.myos[e.myo] || 0))
-      ) {
-        hard = 1;
-        k = e.myo;
-      } else if (
-        e.to === "me" &&
-        ["block", "parry", "evade"].includes(e.k) &&
-        e.note !== "저절로" &&
-        atk &&
-        !atk.mob &&
-        power4(atk) > power4(me) * 1.1
-      ) {
+      if (e.to === "me" && (e.k === "hit" || e.k === "break" || e.k === "slip") && e.dmg >= 0.1 && atk) {
+        if (me.myos[e.myo] == null || (me.myos[e.myo] || 0) < (atk.myos[e.myo] || 0)) { hard = 1; k = e.myo; }
+        else { hard = 0.4; k = "tough"; }
+      } else if (e.to === "me" && ["block", "parry", "evade"].includes(e.k) && e.note !== "저절로" && atk && !atk.mob && power4(atk) > power4(me) * 1.1) {
         hard = 0.5;
         k = e.k === "parry" ? "유" : e.k === "block" ? "강" : "쾌";
       } else if (e.k === "counter" && e.to === "me") {
@@ -2365,13 +2359,9 @@
         k = "read";
       }
       if (!k || k === "평") continue;
-      const p =
-        (0.018 + 0.018 * hard) *
-        (0.6 + (me.wit != null ? me.wit : 0.5)) *
-        insightStakes(B) *
-        Math.pow(0.55, B.nIns) *
-        (trSum(me, "insight") || 1);
-      if (B.R() < p) {
+      // 깨달음(드물다)
+      const pBig = k === "tough" ? 0 : (0.018 + 0.018 * hard) * wit * bigW * Math.pow(0.5, B.nIns) * (trSum(me, "insight") || 1);
+      if (pBig > 0 && B.R() < pBig) {
         B.nIns++;
         if (k === "read") {
           me.readLv = (me.readLv || 0) + 1;
@@ -2383,12 +2373,19 @@
           B.insights.push({ myo: k, unlock });
           ev.push({ k: "insight", who: "me", myo: k, unlock });
         }
+      } else if ((B.grasp || []).length < 2) {
+        // 작은 이해(조금 더 자주, 한 싸움에 둘까지)
+        const pS = (0.02 + 0.02 * hard) * wit * smallW * Math.pow(0.5, (B.grasp || []).length);
+        if (B.R() < pS) {
+          const ax = AX_OF[k] || k, g = GRASP[ax];
+          if (g && !(B.grasp || []).some((x) => x.ax === ax)) {
+            const line = g.ls[Math.floor(B.R() * g.ls.length)];
+            (B.grasp || (B.grasp = [])).push({ ax, st: g.st, line });
+            ev.push({ k: "grasp", who: "me", ax, line });
+          }
+        }
       }
-      if (
-        !B.dono &&
-        B.R() <
-          0.004 * (B.guide ? 4 : 1) * (1 + (me.wit != null ? me.wit : 0.5))
-      ) {
+      if (!B.dono && lethal && me.hp < 0.25 && B.R() < 0.006 * wit) {
         B.dono = true;
         me.qi = 1;
         me.hp = clamp(me.hp + 0.15, 0, 1);
@@ -2498,6 +2495,7 @@
       // 목숨을 건 싸움에서 지면 죽을 수 있다(2026-12-15 사용자: 「진다」 말고 「죽는다」는 결과). 굴림은 게임이 미리 정해 spec.fate로 넘긴다
       dead: !!(B.spec.fate && B.over && !B.over.fled && !B.over.subdued && (B.over.stage === "패" || B.over.stage === "대패") && B.spec.fate.u < (B.spec.fate[B.over.stage] || 0)),
       insights: B.insights.slice(),
+      grasp: (B.grasp || []).slice(),
       dono: B.dono,
       taught: !!(B.over && B.over.taught),
       foeGain: B.foeGain.slice(),
@@ -2695,6 +2693,8 @@
           : e.unlock
             ? `처음 보는 이치가 몸에 들어왔다. ${MYO[e.myo].name}의 묘리를 깨쳤다.`
             : `${MYO[e.myo].name}의 묘리가 한 뼘 깊어졌다.`;
+      case "grasp":
+        return e.line;
       case "dono":
         return "머릿속이 하얘졌다가 맑아졌다. 단전이 차오르고, 지금까지 익힌 이치가 한꺼번에 이어졌다. 돈오다.";
       case "foeInsight":
@@ -3452,6 +3452,11 @@
         why: `${J(nm, "과와")} 싸우다`,
         good: true,
       });
+    }
+    // 작은 이해: 몸의 능력이 조금 오른다(2026-12-15 사용자)
+    for (const x of r.grasp || []) {
+      if (P.st && Number.isFinite(P.st[x.st])) P.st[x.st] += Math.max(1, Math.round(P.st[x.st] * 0.012));
+      sayG(`${J(nm, "과와")} 싸우며 작은 이해가 있었다. ${x.line}`, "ok");
     }
     if (r.dono)
       sayG("싸움 끝에 돈오가 찾아왔다. 익힌 이치가 한꺼번에 이어졌다.", "big");

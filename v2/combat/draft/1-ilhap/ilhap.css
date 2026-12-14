@@ -412,3 +412,6 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
 #ilog .kno { font-size: 12px; color: #1b120c; background: #f3d99a; padding: 1px 6px; border-radius: 3px; margin-right: 6px; }
 @keyframes ilIn { from { opacity: 0; transform: translateY(-4px); } }
 @media (max-width: 760px) { #ilog { top: auto; bottom: 200px; width: calc(100vw - 24px); } #ilog .il { font-size: 15px; } }
+
+/* 작은 이해: 깨달음보다 조용하게 */
+#ilog .il.grasp .tx { color: #e9d9a8; }

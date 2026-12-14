@@ -200,3 +200,6 @@ body.paused::after { content: '멈춤 · 오른쪽 위 「이어서」를 누르
 #glog .gl.hurt { color: #f0a597; } #glog .gl.gap { color: #ffb19f; }
 #glog .gl.insight { color: #f3d58e; border-left: 3px solid #f3d58e; padding-left: 10px; }
 @keyframes glIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* 작은 이해: 깨달음보다 조용하게 */
+#glog .gl.grasp { color: #e9d9a8; font-weight: 600; }

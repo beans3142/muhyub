@@ -321,6 +321,7 @@ async function show(e, opt = {}) {
   if (e.k === 'stance') { const f = fig(e.who); f && replay(f, 'guard'); logLine({ who: e.who }, line); await sleep(readMs(line)); return; }
   if (e.k === 'learn' || e.k === 'readMe') { logLine(null, `<span class="kno">${e.k === 'learn' ? '알아챘다' : '읽혔다'}</span> ${line}`); sync(); await sleep(readMs(line) + 300); return; }
   if (e.k === 'insight' || e.k === 'dono') { const p = plate('me'); p && replay(p, 'grow'); if (window.WAKE) await window.WAKE(e); else await splash(e.k === 'dono' ? '돈오' : '깨달음'); logLine({ who: 'me' }, line, 'insight'); await sleep(Math.max(3400, readMs(line) + 800)); if (B.over == null) myoRow(); return; }
+  if (e.k === 'grasp') { logLine({ who: 'me' }, line, 'grasp'); await sleep(readMs(line) + 600); return; } // 작은 이해: 조용히 한 줄
   if (e.k === 'foeInsight' || e.k === 'teach') { logLine({ who: e.who }, line, e.k === 'foeInsight' ? 'insight' : ''); await sleep(Math.max(2200, readMs(line))); return; }
   if (e.k === 'item') { sync(); logLine({ who: e.who }, line); await sleep(readMs(line)); return; }
   if (e.k === 'join' || e.k === 'cut') return;

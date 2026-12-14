@@ -253,7 +253,7 @@ if (C || LIVE) {
       if (e.k === 'fall') { $('#foe').classList.toggle('stagger', false); if (e.who !== 'me') $('#foe').classList.add(B.spec.spar ? 'lower' : 'kneel'); else bleedAdd('b', .5); }
       const ins = e.k === 'insight' || e.k === 'dono';
       if (ins && e.who === 'me' && window.WAKE) await window.WAKE(e); // 깨달음 연출(시간이 멎고 묘리 글자가 맺힌다)
-      breathNow(); say(line, at || 'torso', ins ? 'insight' : e.k === 'fall' ? 'done' : e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k) ? 'hurt' : e.k === 'hit' ? 'gap' : 'done');
+      breathNow(); say(line, at || 'torso', ins ? 'insight' : e.k === 'grasp' ? 'grasp' : e.k === 'fall' ? 'done' : e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k) ? 'hurt' : e.k === 'hit' ? 'gap' : 'done');
       // 자동 전투도 읽을 시간은 같다(배속 단추로만 빨라진다). 깨달음은 더 오래
       await wait(Math.max(readMs(line), e.k === 'fall' ? 2600 : 0, ins ? 3400 : 0)); if (innerWidth <= 760) hush(); await wait(200);
     }
