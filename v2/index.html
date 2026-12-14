@@ -1850,7 +1850,8 @@ function trainPick(P) {
   const now = P.year * 12 + (P.month || 1), T = L.TR.scene(P);
   if (!T) { trainT = null; return null; }
   const k = T.key + (T.keys || []).join();
-  if (!trainT || trainT.k !== k && (now >= trainT.until || /seclude|spar/.test(T.key) || T.key === 'kid' !== (trainT.key === 'kid'))) trainT = Object.assign({ k, until: now + 3 }, T);
+  // 2026-12-14 사용자: 전환 그림이 너무 잦고 난잡하다 → 배경은 한 해에 한 번만 바꾸고, 폐관에 들고 날 때만 바로 바꾼다
+  if (!trainT || trainT.k !== k && (now >= trainT.until || /seclude/.test(T.key) !== /seclude/.test(trainT.key))) trainT = Object.assign({ k, until: now + 12 }, T);
   return trainT;
 }
 const MILE_K = { gate: '관문', learn: '전수', peak: '대성', wall: '대성의 벽', realm: '경지', rank: '자리', poison: '독물', trait: '몸에 밴 것' };
@@ -1860,9 +1861,11 @@ function growTick(k) {
   const ms = P.miles || []; if (mileAt == null) mileAt = ms.length;
   const fresh = ms.slice(mileAt); mileAt = ms.length;
   if (Game.auto || (Game.demo && !Game.demo.hit)) { if (k === 'year') yearSnap = L.TR.snap(P); return; }
-  if (fresh.length) gQ.push({ type: 'mile', items: fresh });
-  if (k === 'month' && !cur) { const was = trainT && trainT.k, T = trainPick(P), now = P.year * 12 + (P.month || 1); if (T && T.k !== was && now - trainShown >= 6) { trainShown = now; gQ.push({ type: 'train', T }); } }
-  if (k === 'year') { if (yearSnap && L.TR.on(P)) { const Y = L.TR.year(P, yearSnap); if (Y.grown.length >= 2 || Y.grown.some(t => /크게/.test(t))) gQ.push({ type: 'year', Y }); } yearSnap = L.TR.snap(P); }
+  // 바로 대화창을 띄우는 것은 큰 고비만(경지·관문·대성·자리·귀한 특성). 전수·대성의 벽·독물·작은 버릇은 한 해를 돌아볼 때 모아 본다. 수련 장면이 바뀌었다고 대화창을 띄우지 않는다
+  const big = fresh.filter(m => /^(realm|gate|peak|rank)$/.test(m.kind) || (m.kind === 'trait' && m.big));
+  if (big.length) gQ.push({ type: 'mile', items: big });
+  if (k === 'month' && !cur) trainPick(P);
+  if (k === 'year') { if (yearSnap && L.TR.on(P)) { const Y = L.TR.year(P, yearSnap); Y.miles = Y.miles.filter(m => !(/^(realm|gate|peak|rank)$/.test(m.kind) || (m.kind === 'trait' && m.big))); if (Y.grown.length + Y.miles.length >= 3 || Y.grown.some(t => /크게/.test(t))) gQ.push({ type: 'year', Y }); } yearSnap = L.TR.snap(P); }
   showGrow();
 }
 // 고비 연출(2026-12-14 사용자: 경지가 오를 때마다 삼화취정 같은 이펙트, 특정 특성을 얻을 때 암전과 이펙트).
