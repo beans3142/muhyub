@@ -10,7 +10,16 @@ const yr = y => (y < 0 ? '기원전 ' + -y : y) + '년';
 const KEY = 'gangho_v3';
 const old = JSON.parse(localStorage.getItem('gangho_v2') || '{}');
 const rec = Object.assign({ lives: 0, endings: {}, achs: {}, origins: [], traits: [], legends: [], on: {}, pick: {} }, old.endings ? { lives: old.lives || 0, endings: old.endings, achs: old.achs || {}, origins: old.origins || [], traits: old.traits || [] } : {}, JSON.parse(localStorage.getItem(KEY) || '{}'));
-const save = () => localStorage.setItem(KEY, JSON.stringify(rec));
+const save = () => {
+  if (!window.MuhyubAccount?.ownsRecords()) localStorage.setItem(KEY, JSON.stringify(rec));
+  window.MuhyubAccount?.save(rec);
+};
+function applyAccountRecord(data) {
+  for (const key of Object.keys(rec)) delete rec[key];
+  Object.assign(rec, { lives: 0, endings: {}, achs: {}, origins: [], traits: [], legends: [], on: {}, pick: {} }, data || {});
+  for (const id of STARTER) if (rec.on[id] === undefined) rec.on[id] = true;
+  return rec;
+}
 // 엔딩 등급을 天地玄黃에서 품으로 바꿨다(2026-12-02). 예전 기록도 품으로 읽는다
 { const OLD_G = { 神: '천품', 天: '극품', 地: '상품', 玄: '중품', 黃: '하품' }; for (const [n, e] of Object.entries(rec.endings)) if (OLD_G[e.g]) e.g = n === '범부의 일생' ? '범품' : OLD_G[e.g]; }
 const endCount = () => Object.values(rec.endings).reduce((a, e) => a + e.c, 0);
