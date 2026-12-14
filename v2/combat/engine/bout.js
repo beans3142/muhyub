@@ -3119,8 +3119,10 @@
       if (w.left > 0 && w.part) {
         const pt = /왼팔/.test(w.part)
           ? "왼팔"
-          : /오른팔|어깨/.test(w.part)
+          : /오른팔/.test(w.part) || (/어깨/.test(w.part) && !(P.traits || []).some((t) => t.n === "왼손잡이"))
             ? "오른팔"
+            : /어깨/.test(w.part)
+              ? "왼팔"
             : /왼다리/.test(w.part)
               ? "왼다리"
               : /오른다리|다리/.test(w.part)
@@ -3532,6 +3534,8 @@
           kind: "외상",
           part,
           fromBout: true,
+          maim: !kidScrap && !!spec?.lethal, // 목숨을 건 판에서 크게 다치면 몸이 영영 상할 수 있다
+          merciless: !!spec?.lethal && /사|마/.test(n?.t || ""),
           why: `${nm}과 겨루며 다친 자리`,
         });
       }

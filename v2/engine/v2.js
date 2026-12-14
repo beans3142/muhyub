@@ -1110,7 +1110,7 @@ if (LIFE.AF && LIFE.AF.save) {
       return true;
     }
     if (line && kind === 'combat' && P.age < 15 && (P.v2.rescued || 0) < 1) { // 2026-12-15 사용자: 열다섯 넘어 제 발로 나선 싸움에서 지고도 형님들이 끌어냈다. 끌려 나간 아이 때 한 번만
-      P.v2.rescued = (P.v2.rescued || 0) + 1; P._rescueNow = true; I().say(P, line, 'big'); P.hurt = Math.max(P.hurt || 0, 2);
+      P.v2.rescued = (P.v2.rescued || 0) + 1; P._rescueNow = true; I().say(P, line, 'big'); if (I().hurtMe) I().hurtMe(P, 2, { kind: '외상', why: '칼끝에서 끌려 나오며' }); else P.hurt = Math.max(P.hurt || 0, 2); // 상처로 남겨야 요양하며 낫는다(P.hurt만 올리면 이듬해 그냥 0이 된다)
       P.events.push(`${P.age}세에 칼끝에서 끌려 나와 살았다`); return true;
     }
     return false;

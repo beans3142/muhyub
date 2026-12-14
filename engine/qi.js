@@ -104,7 +104,7 @@ QC.eye = function (P) {
 // 숨이 바닥나면 판정이 무거워지고, 상대의 숨이 먼저 바닥나면 진짜 빈틈이 잦아진다. 합이 이어질수록 숨의 차이가 기세로 넘어간다
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 QC.bout = function (P, n, opts) {
-  const b = { read: 0, turn: 0, habit: null, seen: 0, sta: 100, qi: 100, fsta: 100, fqi: 100, plan: null, feint: 0, foeArm: false, myArm: false, said: {} };
+  const b = { read: 0, turn: 0, habit: null, seen: 0, sta: 100, qi: 100, fsta: 100, fqi: 100, plan: null, feint: 0, foeArm: false, myArm: (P && P.wounds || []).some(w => w.left > 0 && w.lv >= 2 && /팔|어깨/.test(w.part || '')), said: {} }; // 이미 팔을 다쳐 들어온 판은 처음부터 팔이 성치 않다
   if (!P || !n) return Object.assign(b, { mEnd: 1, qEnd: 1, fEnd: 1, fqEnd: 1 });
   const i = I(), sty = LIFE.npcStyle && !n.beast ? LIFE.npcStyle(P, n) : '강';
   // 절정 무인의 바탕값(체력 60·지속 55 안팎, engine/forms.js NORM)을 1로 본다
@@ -351,7 +351,7 @@ QC.resolve = function (P, n, mv, ans, bout) {
   if (bout && ans.armWin && r.ok) { bout.foeArm = true; n.maimed = '팔'; }
   if (bout && ans.arm && !r.ok && !bout.myArm) {
     bout.myArm = true;
-    if (P.R() < 0.45) i.hurtMe(P, 2, { kind: '외상', part: '오른팔', maim: true, merciless: /사|마/.test(n.t || ''), why: `${jo(n.name, '이', '가')} 팔 힘줄을 노려` });
+    if (P.R() < 0.45) i.hurtMe(P, 2, { kind: '외상', part: (P.traits || []).some(t => t.n === '왼손잡이') ? '왼팔' : '오른팔', maim: true, merciless: /사|마/.test(n.t || ''), why: `${jo(n.name, '이', '가')} 팔 힘줄을 노려` });
     else i.say(P, '오른팔 힘줄이 끊어질 뻔했다. 팔이 저려 칼끝이 떨린다.', 'ng');
   }
   readGain(P, n, ans, r.ok, bout);

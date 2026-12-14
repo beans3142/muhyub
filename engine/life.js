@@ -429,6 +429,7 @@ function check(P, stat, dc, extra = 0, label = '') {
   for (const c of fxAll(P, 'check')) for (const [k, v] of Object.entries(c)) if (typeof v === 'number' && ckMatch(P, k, stat, label, ctx)) { mod += v; const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
   if (LIFE.TF) { const TFx = LIFE.TF; if (/정보/.test(ctx) && TFx.special(P, '정보 +5')) mod += 5; if (/비밀 유지/.test(ctx) && TFx.special(P, '비밀 누설')) mod -= 10; if (/영물/.test(ctx) && TFx.special(P, '영물과 말이 통함')) mod += 20; if (/훔쳐 배우기|한 번 본 초식/.test(ctx) && TFx.special(P, '본 무공을')) mod += 30; if (/취기/.test(ctx)) mod -= 10 * (1 - TFx.mul(P, '주독 문턱')); }
   if (P.hurt) mod -= [0, 5, 10, 20][P.hurt];
+  if (P.wounds && P.wounds.length) mod -= woundPartCk(P, ctx); // 다친 자리가 쓰이는 판정은 더 어렵다(팔: 병기·손재주, 다리: 경공·도주, 몸통: 운기, 얼굴: 사람을 대할 때)
   // 2026-12-06 특성: 면제(immune) 판정은 넘는다. 몰아치는 기질은 대성공·대실패가 두 배, 실수투성이는 무공 밖 판정에서 1~10이 대실패
   const TF = LIFE.TF, imm = TF && TF.immune(P, `${stat || ''} ${label || ''}`);
   const wild = TF && TF.mul(P, '대성공·대실패 확률') > 1, clumsy = TF && !/싸움|비무|생사|무공|돌파|관문/.test(`${stat || ''} ${label || ''}`) && TF.special(P, '1~10이 대실패');
@@ -1389,21 +1390,29 @@ const WOUND_LV = ['', '경상', '중상', '위중'];
 const WOUND_PART = ['왼팔', '오른팔', '왼다리', '오른다리', '옆구리', '어깨', '등', '얼굴', '갈비뼈'];
 const WOUND_MUL = { 외상: [1, 0.92, 0.75, 0.45], 내상: [1, 0.88, 0.65, 0.35], 병: [1, 0.95, 0.8, 0.55] };
 const WOUND_MONTHS = { 외상: [0, [1, 3], [5, 12], [18, 42]], 내상: [0, [2, 4], [8, 18], [24, 60]], 병: [0, [1, 2], [3, 8], [10, 24]] };
-function woundMul(P) { return (P.wounds || []).reduce((m, w) => m * WOUND_MUL[w.k][w.lv], 1) * mulOf(P, 'ww'); }
+function woundMul(P) { const mk = ((mainArt(P) || {}).def || {}).k; return (P.wounds || []).reduce((m, w) => m * WOUND_MUL[w.k][w.lv] * (w.k === '외상' && w.left > 0 && ((/팔|어깨/.test(w.part || '') && !['각'].includes(mk)) || (/다리/.test(w.part || '') && ['각'].includes(mk))) ? [1, 0.97, 0.9, 0.82][w.lv] : 1), 1) * mulOf(P, 'ww'); } // 주무공이 쓰는 팔·다리를 다치면 더 약해진다
 function woundTrain(P) { return (P.wounds || []).reduce((m, w) => m * (w.k === '내상' ? [1, 0.9, 0.7, 0.4][w.lv] : w.lv >= 3 ? 0.7 : 1), 1) * (LIFE.STA ? LIFE.STA.trainingMul(P) : 1); }
 function syncHurt(P) { P.hurt = Math.max(0, ...(P.wounds || []).map(w => w.lv)); }
 const MON_W = ['', '한', '두', '석', '넉', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'];
 function spanText(m) { m = Math.max(1, Math.round(m)); return m < 3 ? '한두 달이면 아문다' : m < 12 ? `${MON_W[m]} 달쯤 요양해야 한다` : m < 18 ? '한 해 가까이 요양해야 한다' : `${['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][Math.min(10, Math.round(m / 12))]} 해 가까이 요양해야 한다`; }
 function hurtMe(P, lv, o = {}) {
   if (o.fromBout) {
-    lv = clamp(lv|0,1,3); const k=o.kind==='내상'?'내상':'외상', part=k==='외상'?(o.part==='몸통'?'옆구리':o.part):null;
-    P.wounds=P.wounds||[]; const old=P.wounds.find(w=>w.k===k&&w.part===part&&w.left>0), months=WOUND_MONTHS[k][lv][0];
+    // 2026-12-15 사용자: 전투에 더한 상처가 생에 제대로 이어지지 않는다. 판에서 다친 자리도 요양 기간·후유증·얼굴 흉을 그대로 거친다
+    //  (갑옷·호신 같은 덜 다치는 계산은 판 안에서 이미 했으므로 다시 하지 않는다)
+    lv = clamp(lv|0,1,3); const k=o.kind==='내상'?'내상':'외상';
+    let part = k==='외상' ? o.part : null;
+    if (part === '몸통') { const ex = (P.wounds || []).find(w => w.left > 0 && w.k === '외상' && /옆구리|갈비뼈|등/.test(w.part || '')); part = ex ? ex.part : pk(P, ['옆구리', '갈비뼈']); } // 이미 다친 몸통 자리가 있으면 그 자리가 덧난다
+    P.wounds=P.wounds||[]; const old=P.wounds.find(w=>w.k===k&&w.part===part&&w.left>0);
+    const [ma, mb] = WOUND_MONTHS[k][lv], months = Math.max(ma, Math.round((ma + Math.floor(P.R() * (mb - ma + 1))) * (LIFE.BS ? LIFE.BS.healMul(P, k) : 1)));
     if (old && old.lv>=lv) return;
+    if (LIFE.MK) LIFE.MK.hurt(P, k, lv, part, months);
     if (old) Object.assign(old,{lv,left:Math.max(old.left,months),total:Math.max(old.total||0,months),y:P.year});
     else P.wounds.push({k,lv,part,left:months,total:months,why:o.why||'싸움에서 입은 상처',y:P.year});
     syncHurt(P); if(LIFE.BS) LIFE.BS.onHurt(P,lv,k);
-    say(P,k==='내상'?'싸움에서 입은 내상이 남았다. 기를 돌리면 속이 아프다.':`${part}에 ${lv>=2?'깊은 ':''}상처가 남았다.`, 'ng');
+    say(P,(k==='내상'?'싸움에서 입은 내상이 남았다. 기를 돌리면 속이 아프다.':`${part}에 ${lv>=2?'깊은 ':''}상처가 남았다. ${WOUND_FEEL[part ? partKey(part) : '내상'][lv]}`) + ` ${spanText(months)}.`, 'ng');
+    (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${k}·${WOUND_LV[lv]}${part ? '·' + part : ''}, ${months}달`, why: o.why || null, good: false });
     const c=P.cnt||(P.cnt={});if(lv>=2)c.중상=(c.중상||0)+1;if(lv>=3){c.위중=P.year;c.위중n=(c.위중n||0)+1;c.사경=1;}
+    maimRoll(P, o, part, k, lv, o.why); faceScar(P, part, lv, o.why);
     return;
   }
   if (P.flags.armor && lv > 1 && P.R() < 0.4) lv--;
@@ -1457,13 +1466,40 @@ function hurtMe(P, lv, o = {}) {
     : k === '내상' ? ['', '기혈이 흔들렸다', '내상을 입었다. 기를 돌리면 피가 넘어온다', '오장육부가 뒤틀렸다. 숨 쉬는 것도 버겁다'][lv]
     : ['', '몸져누웠다', '크게 앓았다', '사경을 헤맸다'][lv];
   // 23단계: 숫자 대신 몸이 느끼는 대로 말한다
-  const feel = k === '외상' ? ['', '움직일 때마다 욱신거린다', '한동안 제 실력을 다 내기는 어렵겠다', '칼을 제대로 쥐는 것조차 버거울 것 같다'][lv]
+  const feel = k === '외상' ? WOUND_FEEL[partKey(part)][lv].replace(/\.$/, '')
     : k === '내상' ? ['', '숨이 조금 얕아졌다', '기를 끌어올리면 가슴이 결린다. 한동안 싸움도 수련도 더딜 것 같다', '내공을 쓰는 것조차 겁이 난다'][lv]
     : ['', '기운이 없다', '몸이 천근만근이다', '일어나 앉는 것도 힘들다'][lv];
   say(P, `${desc}. ${k==='병'?spanText(months).replace('아문다','몸을 추스를 듯하다'):spanText(months)}. ${feel}.${why ? ` (${why})` : ''}`, 'ng');
   (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${k}·${WOUND_LV[lv]}${part ? '·' + part : ''}, ${months}달`, why, good: false });
-  maimRoll(P, o, part, k, lv, why);
+  maimRoll(P, o, part, k, lv, why); faceScar(P, part, lv, why);
 }
+// 다친 자리마다 몸이 느끼는 것과, 그 자리가 거드는 판정(2026-12-15 사용자: 어디 다침이 유의미하게 이어지지 않는다)
+const partKey = p => /팔|어깨/.test(p || '') ? '팔' : /다리/.test(p || '') ? '다리' : p === '얼굴' ? '얼굴' : '몸통';
+const WOUND_FEEL = {
+  팔: ['', '칼을 쥘 때 욱신거린다.', '병기를 휘두르면 손끝이 떨린다. 한동안 병기술이 예전 같지 않겠다.', '팔을 들어 올리는 것조차 버겁다.'],
+  다리: ['', '걸을 때 절뚝인다.', '경공을 펼치면 발이 엇나간다. 달아나기도 쉽지 않겠다.', '혼자서는 서지도 못한다.'],
+  몸통: ['', '숨을 깊이 쉬면 결린다.', '기를 끌어올리면 다친 자리가 당긴다. 운기가 더디겠다.', '돌아눕는 것조차 고역이다.'],
+  얼굴: ['', '얼굴이 부어 사람 앞에 서기 민망하다.', '얼굴에 붕대를 감았다. 사람들이 눈길을 피한다.', '얼굴을 알아보기 어렵다.'],
+  내상: ['', '기혈이 조금 흔들린다.', '기를 끌어올리면 가슴이 결린다.', '내공을 쓰는 것조차 겁이 난다.'],
+};
+const PART_CK = { 팔: /검|도법|창|봉|곤|권|장법|병기|손재주|암기|궁술|활|대장|의술|침술|글씨|싸움|비무|생사/, 다리: /경공|도주|달아|추격|쫓|산길|순발|피하|잠입|싸움|비무|생사/, 몸통: /운기|내공|돌파|관문|폐관|토납|수련/, 얼굴: /풍모|설득|구애|혼담|첫인상|사람을 대|흥정|위장/ };
+function woundPartCk(P, ctx) {
+  let m = 0;
+  for (const w of P.wounds || []) if (w.left > 0 && w.k === '외상' && w.part && PART_CK[partKey(w.part)].test(ctx)) m += [0, 3, 6, 10][w.lv];
+  return Math.min(20, m);
+}
+// 얼굴을 크게 다치면 흉이 남을 수 있다. 흉이 지면 풍모가 내려간다(경국지색은 풍모 맨 위 칸을 지킨다)
+function faceScar(P, part, lv, why) {
+  if (part !== '얼굴' || lv < 2 || P.traits.some(t => t.n === '얼굴의 칼자국')) return;
+  if (P.R() >= (lv >= 3 ? 0.6 : 0.25) * (LIFE.TF ? LIFE.TF.mul(P, '흉터 사건') : 1)) return;
+  gainTrait(P, '얼굴의 칼자국', `${why ? why + ' — ' : ''}얼굴의 상처가 아물며 흉이 졌다.`);
+}
+LIFE.woundView = P => {
+  const w = (P.wounds || []).filter(x => x.left > 0).sort((a, b) => b.lv - a.lv || b.left - a.left);
+  if (!w.length) return null;
+  const left = m => m < 3 ? '곧 아묾' : m < 12 ? `${MON_W[m]} 달 남음` : m < 24 ? '한 해 넘게 남음' : '여러 해 남음';
+  return { main: `${w[0].part || w[0].k} ${WOUND_LV[w[0].lv]}`, more: w.length - 1, tip: w.map(x => `${x.part || x.k} ${WOUND_LV[x.lv]} · ${left(x.left)}${x.why ? ` (${x.why})` : ''}`).join(' / ') };
+};
 function maimRoll(P, o, part, k, lv, why) {
   if (!o.maim || lv < 2) return;
   if (P.R() < (lv >= 3 ? (o.merciless ? 0.5 : 0.3) : (o.merciless ? 0.15 : 0.06)) * (LIFE.BS ? LIFE.BS.maimMul(P, part) : 1)) maim(P, k, part, why, lv, o.merciless);
@@ -8192,7 +8228,9 @@ function gainTrait(P, n, why) {
   if (P.flags.lostT && P.year - (P.flags.lostT[n] ?? -99) < 10) return false; // 사라진 지 열 해가 안 된 특성은 다시 붙지 않는다(붙었다 떨어졌다를 되풀이하지 않게)
   const t = acqTrait(n); if (!t) return false;
   { const OPP = traitOpp(); for (const x of P.traits.filter(x => (OPP.get(x.n) && OPP.get(x.n).has(n)) || (t.group && x.group && t.group === x.group))) loseTrait(P, x.n, `「${n}」${J(n, '이가').slice(-1)} 생기며`); } // 반대되는 특성은 함께 지니지 않는다(태어날 때만이 아니라 살면서 얻을 때도)
-  P.traits.push(t); if (LIFE.D) LIFE.D.traitOn(P, t); P.flags.gainY = P.year; looksFit(P);
+  P.traits.push(t); if (LIFE.D) LIFE.D.traitOn(P, t); P.flags.gainY = P.year;
+  { const hit = { '얼굴의 칼자국': 10, 애꾸눈: 8, '찢어진 귀': 4 }[n]; if (hit && P.apt) P.apt.풍모 = Math.max(5, P.apt.풍모 - hit); } // 얼굴에 남은 흉은 풍모를 깎는다
+  looksFit(P);
   if (n === '단전 파괴' || n === '폐공') { P.flags.crippled = true; P.qi = 0; P.pqi = 0; } const tail = t.good === 0 ? ['몸에 붙었다', '떨쳐지지 않는다', '생겼다'] : ['몸에 붙었다', '내 것이 되었다', '몸에 배었다', '생겼다']; const tl = tail.filter(x => !String(why || "").includes(x.slice(-3)) && !n.includes(x.slice(0, 1) === '몸' ? '몸' : '@')); const tt = tl.length ? tl : ['생겼다']; say(P, `${why ? why + ' ' : ''}<b>「${n}」</b>${J(n, '이가').slice(-1)} ${tt[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % tt.length]}.`, 'big'); P.events.push(`${P.age}세에 「${n}」${J(n, '을를').slice(String(n).length)} 얻었다`); return true;
 }
 function loseTrait(P, n, why) {

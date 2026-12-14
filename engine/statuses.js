@@ -445,8 +445,10 @@
         delete P.body.internal;
         delete P.body.internalAt;
       }
-      if ((P.wounds || []).some((w) => w.k === "내상")) {
-        P.wounds = P.wounds.filter((w) => w.k !== "내상");
+      // 싸움에서 받은 내상만 걷힌다. 주화입마·영약 운기로 상한 속은 이 치료로 낫지 않는다(2026-12-15)
+      const fightInside = (w) => w.k === "내상" && /싸움|장력|겨루|수를 받/.test(w.why || "");
+      if ((P.wounds || []).some(fightInside)) {
+        P.wounds = P.wounds.filter((w) => !fightInside(w));
         P.hurt = Math.max(0, ...P.wounds.map((w) => w.lv || 0));
       }
     }
