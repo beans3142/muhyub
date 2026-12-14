@@ -191,6 +191,7 @@ const LIB_NOTE = {
 };
 const LIB_MERIT = 40;
 const LIB_DEF = ['초식을 외우지 말고 까닭을 외워라. 까닭을 아는 자는 초식을 새로 짓는다.'];
+E.libraryDuty = (...a) => libraryDuty(...a); E.foeOf = (...a) => foeOf(...a);
 function* libraryDuty(P, f, foe, earned) {
   const X = I(), { J, say, check, pk, baseOf, giveArt, mainArt, applyFx, makeNpc, meet } = X;
   const clan = f.lad === 'clan', room = clan ? '가문 서고' : LIFE.archOf(f);
