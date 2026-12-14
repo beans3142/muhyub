@@ -27,7 +27,7 @@ function unionDef(P) {
   const y = P.year; return us.find(f => (f.union && y >= f.union[0] && y <= f.union[1]) || (f.from && !f.revive && y >= f.from[0] && y <= (f.union ? f.union[1] : 9999))) || null;
 }
 SP.unionDef = unionDef;
-const memberOfUnion = (P, u) => !!u && !!P.member && (P.member.fid === u.id || ((G.ALLIANCE_MEMBERS || {})[u.id] || []).includes(P.member.fid) || (fdef(P.member.fid) || {}).cat === '방'); // 강소 방은 그 시대의 련에 몫을 바친다
+const memberOfUnion = (P, u) => !!u && !!P.member && (P.member.fid === u.id || ((((G.ALLIANCE_MEMBERS || {})[u.id] || []).includes(P.member.fid) || (fdef(P.member.fid) || {}).cat === '방') && !(G.UNION_LEFT && G.UNION_LEFT(P, P.member.fid)))); // 강소 방은 그 시대의 련에 몫을 바친다. 련을 떠난 방(ver 2의 1535년 분열)은 뺀다
 // 내 고을에서 힘을 쓰는 사파 세력(영역을 쥐었거나 근거지가 같은 지역)
 function sapaNear(P) {
   const alive = id => I().factionAlive(P, id);
@@ -76,16 +76,16 @@ function overOf(P, L) {
 }
 SP.gunsoOf = gunsoOf; SP.overOf = overOf;
 // 사건 글 채우기: 원문은 처음 볼 때 _spRaw에 담아 두고, 뽑힐 때마다 지금 처지로 다시 채운다
-const TOK = /\{(fac|boss|top|union|rfac|rival|owe|gunso|over|by)\}/;
+const TOK = /\{(fac|boss|top|union|rfac|rival|owe|gunso|over|by|chae|chaeju|turf)\}/;
 function names(P) {
   const m = P.member, f = m && fdef(m.fid), lad = f ? ladN(f) : [], r = m ? m.rank || 0 : 0, u = unionDef(P), s = st(P);
   const near = sapaNear(P), other = near.all.filter(x => !m || x.id !== m.fid);
   const rf = s.offerFid && fdef(s.offerFid) || near.near[0] || near.all[0];
   const rv = s.rivalFid && fdef(s.rivalFid) && I().factionAlive(P, s.rivalFid) ? fdef(s.rivalFid) : null;
   const gs = gunsoOf(P), ov = gs ? overOf(P, gs) : null, by = s.myFell && s.myFell.by && fdef(s.myFell.by);
-  return { gunso: gs ? gs.n : '이 고을 방회', over: ov ? ov.n : (u ? u.n : '고을 토호'), by: by ? by.n : '더 큰 방', fac: f ? f.n : (rf ? rf.n : '흑도'), boss: f ? lad[Math.min(lad.length - 1, r + 1)] : '두목', top: f ? lad[lad.length - 1] : '총채주', union: u ? u.n : '사파 련', rfac: rf ? rf.n : '흑도 방회', rival: rv ? rv.n : (other[0] ? other[0].n : '이웃 산채'), owe: I().money(s.short || DUE(Math.max(1, r))) };
+  return { gunso: gs ? gs.n : '이 고을 방회', over: ov ? ov.n : (u ? u.n : '고을 토호'), by: by ? by.n : '더 큰 방', fac: f ? f.n : (rf ? rf.n : '흑도'), boss: f ? lad[Math.min(lad.length - 1, r + 1)] : '두목', top: f ? lad[lad.length - 1] : '총채주', union: u ? u.n : '사파 련', rfac: rf ? rf.n : '흑도 방회', rival: rv ? rv.n : (other[0] ? other[0].n : '이웃 산채'), owe: I().money(s.short || DUE(Math.max(1, r))), chae: !f || f.lad === 'bandit' ? '채' : '방', chaeju: !f || f.lad === 'bandit' ? '채주' : '방주', turf: !f || f.lad === 'bandit' ? '길목' : '구역' };
 }
-function sub(x, nm) { return typeof x === 'string' ? x.replace(/\{(fac|boss|top|union|rfac|rival|owe|gunso|over|by)\}(?:(이|가|은|는|을|를|과|와|으로|로|에게)(?![가-힣]))?/g, (_, k, p) => p === '에게' ? nm[k] + '에게' : p ? J(nm[k], { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로', 에게: '에게' }[p]) : nm[k]) : Array.isArray(x) ? x.map(y => sub(y, nm)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sub(v, nm)])) : x; }
+function sub(x, nm) { return typeof x === 'string' ? x.replace(/\{(fac|boss|top|union|rfac|rival|owe|gunso|over|by|chae|chaeju|turf)\}(?:(이|가|은|는|을|를|과|와|으로|로|에게)(?![가-힣]))?/g, (_, k, p) => p === '에게' ? nm[k] + '에게' : p ? J(nm[k], { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로', 에게: '에게' }[p]) : nm[k]) : Array.isArray(x) ? x.map(y => sub(y, nm)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sub(v, nm)])) : x; }
 const prevOnTpl = LIFE.onTpl;
 LIFE.onTpl = function (P, t) {
   if (prevOnTpl) prevOnTpl.call(this, P, t);
@@ -123,6 +123,7 @@ D.cond = function (P, tok, npc) {
   if (tok === 'union') return !!unionDef(P);
   if (tok === 'unionM') return memberOfUnion(P, unionDef(P));
   if (tok === 'spnear') return sapaNear(P).near.length > 0;
+  if (tok === 'unionnear') { const u = unionDef(P); return !!u && sapaNear(P).adj.some(f => ((G.ALLIANCE_MEMBERS || {})[u.id] || []).includes(f.id) || f.cat === '방'); } // 련에 든 방이 가까이 있을 때(련의 세리는 련의 방이 쥔 곳에 선다)
   if (tok === 'spadj') return sapaNear(P).adj.length > 0;
   if (tok === 'spadjinfo') return sapaNear(P).adj.some(f => f.lad === 'info');
   if (tok === 'jsland') return I().factionAlive(P, 'jiangshi') && ['호남', '호북', '사천', '광동'].includes(P.region);

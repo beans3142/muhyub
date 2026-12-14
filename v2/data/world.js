@@ -10,7 +10,7 @@ W.DROP = 'riyue bailian persia salmun jiangshi anlong heukdo sapalyeon taiyanggo
 W.KEEP = 'shaolin wudang huashan gaibang emei kunlun kongtong diancang qingcheng zhongnan namgung peng tang zhuge murong taishanp hengshanS wuyi league demon sado nokrim river haomun jinyiwei dongchang jinjun potala bingung beast heishui tiexue heisha tiejia'.split(' ');
 // ver 1 정의를 ver 2에 맞게 고친다(이 페이지 안에서만).
 W.PATCH = {
-  sado: { at: 'yuezhou', d: '동정호 악양에 총단을 둔 사파의 련. 셈과 이권으로 장강의 방파들을 묶었다', union: null, from: [1455, 1455] },
+  sado: { at: 'yuezhou', lad: 'gang', d: '동정호 악양에 총단을 둔 사파의 련. 셈과 이권으로 장강의 방파들을 묶었다', union: null, from: [1455, 1455] }, // ver 1의 산채 연합(lad bandit)이 아니라 부두 방파의 련이다. 산채의 일을 받지 않는다
   heishui: { at: 'wuchang', cat: '방파', bang: null, from: [1470, 1470], prestige: 2, size: 900, d: '무창·한구 부두를 쥔 사도련의 큰 방. 장강 중류의 짐삯과 뱃삯을 걷는다' },
   tiexue: { at: 'changsha', cat: '방파', bang: null, from: [1460, 1460], prestige: 2, size: 700, d: '장사에 자리 잡은 사도련의 방. 상강의 물길을 두고 형산파와 다툰다' },
   heisha: { at: 'wuhu', cat: '방파', bang: null, from: [1470, 1470], prestige: 1, size: 400, d: '무호 나루의 방. 장강 하류의 소금과 비단 길을 두고 남궁 상단과 다툰다' },
@@ -44,6 +44,8 @@ W.NEW = [
   { id: 'v2_heukryong', n: '흑룡궁', cat: '새외', t: '중', rel: '없음', lad: 'sect', at: 'heilong', from: [1350, 1350], prestige: 2, size: 400, d: '요동 너머 흑룡강의 궁. 국경 장사로 모용세가와 얽힌다' },
 ];
 // 사람 수(1490): 세력의 규모와 단위. 비율이 아니라 자리를 채운 수다(docs/v2-forces.md)
+// 사도련에 든 방. ver 1의 ALLIANCE_MEMBERS.sado(녹림·수로채·하오문·흑점)를 이것으로 바꾼다. 녹림과 수로채는 련과 거래만 한다(docs/v2-forces.md)
+W.UNION_MEMBERS = { sado: ['heishui', 'tiexue', 'v2_xuelang'] };
 W.SIZE = { demon: 5000, league: 300, shaolin: 4500, wudang: 3000, huashan: 900, sado: 1200 };
 
 // ---- 자리(수장) ----
@@ -104,7 +106,7 @@ W.BIG = [
   { id: 'yangtze_front', y: 1515, s: 3, at: 'wuchang', need: { after: ['sado_war'] }, to: ['정', '사', '호북', '사천', '호남'], t: '무당, 남궁, 아미, 당가가 장강과 사천에서 사도련을 막았다. 장강 전선은 끝까지 무너지지 않았다.', hear: '무당과 남궁과 아미와 당가가 장강에서 사도련을 막고 있다. 장강 전선이다.' },
   { id: 'tongguan_lost', y: 1516, s: 0, at: 'tongguan', need: { after: ['counter_1526', 'sado_war'], fac: ['demon'] }, to: ['all'], owner: { tongguan: 'demon' }, t: '정파가 장강을 막느라 서쪽 병력을 빼자 교가 다시 동관을 쥐었다.', hear: '교가 동관을 다시 쥐었다. 장강으로 사람을 뺀 틈이었다.' },
   { id: 'all_out_debate', y: 1516, s: 1, at: 'luoyang', need: { alive: ['남궁위'], after: ['tongguan_lost'] }, to: ['정'], t: '남궁위가 장로원을 움직여 동관 총공세를 밀어붙였다. 제갈용은 교가 기다리고 있다며 반대했지만 밀렸다.', hear: '맹의 장로원이 동관 총공세를 정했다고 한다. 총군사는 끝까지 반대했다는 말도 있다.' },
-  { id: 'dancheon', y: 1516, s: 2, at: 'tongguan', need: { alive: ['진무량', '독고무', '혁무진'], after: ['all_out_debate'] }, to: ['all'], gods: true, order: { side: ['정', '사', '마'], txt: '동관 총공세다. 맹주가 직접 이끈다. 싸울 수 있는 사람은 모두 간다.', front: true }, t: '동관에서 삼신이 이레를 싸우다 함께 목숨을 건 수를 냈다. 삼신이 함께 죽고 그 주위의 병력 대부분이 휩쓸려 죽었다. 강호는 이곳을 단천협이라 부른다.', hear: '동관에서 삼신이 함께 죽었다. 하늘이 깨지는 소리가 낙양까지 들렸다고 한다. 정사마의 고수 대부분이 그 자리에서 죽었다. 강호는 이제 그곳을 단천협이라 부른다.' },
+  { id: 'dancheon', y: 1516, s: 2, at: 'tongguan', need: { alive: ['진무량', '독고무', '혁무진'], after: ['all_out_debate'] }, to: ['all'], gods: true, order: { side: ['정', '사', '마'], txt: '동관 총공세다. 맹주가 직접 이끈다. 싸울 수 있는 사람은 모두 간다.', by: { 사: '도신 독고무가 련의 주력을 이끌고 동관으로 간다. 정파가 동관을 치는 판에 련도 칼을 얹는다. 싸울 수 있는 사람은 모두 간다.', 마: '정파가 동관으로 총공세를 걸어온다. 교주가 직접 동관을 지킨다. 싸울 수 있는 사람은 모두 간다.' }, front: true }, t: '동관에서 삼신이 이레를 싸우다 함께 목숨을 건 수를 냈다. 삼신이 함께 죽고 그 주위의 병력 대부분이 휩쓸려 죽었다. 강호는 이곳을 단천협이라 부른다.', hear: '동관에서 삼신이 함께 죽었다. 하늘이 깨지는 소리가 낙양까지 들렸다고 한다. 정사마의 고수 대부분이 그 자리에서 죽었다. 강호는 이제 그곳을 단천협이라 부른다.' },
   { id: 'interim_leader', y: 1516, s: 3, at: 'luoyang', need: { alive: ['고팔'], after: ['dancheon'] }, to: ['정'], t: '맹은 개방 방주 고팔을 임시 맹주로 세웠다.', hear: '개방 방주 고팔이 임시 맹주가 되었다.' },
   { id: 'sado_truce', y: 1516, s: 3, at: 'yuezhou', need: { alive: ['위담'], after: ['dancheon', 'sado_war'] }, to: ['정', '사'], war: ['sado', 'league', 'end'], t: '도신과 주력을 잃은 사도련의 위담이 정파에 휴전을 청했다. 정파가 받아들였다.', hear: '사도련이 정파에 휴전을 청했고, 정파가 받아들였다. 정파의 눈은 이미 천산에 가 있다는 말이 돈다.' },
   { id: 'tianshan_raid', y: 1516, s: 3, at: 'tianshan', need: { after: ['dancheon'], fac: ['demon'] }, to: ['all'], state: { demon: '준멸문' }, owner: { tianshan: 'league' }, order: { side: '정', txt: '맹의 극단파가 천산 토벌을 밀어붙였다. 단천협에서 사문을 잃은 자들이 앞장선다.' }, raid: true, t: '맹의 극단파가 천산을 쳤다. 본산이 무너지고, 원정대는 일반 교인과 천산 아래 마을의 양민까지 죽였다. 천산은 맹의 손에 들어갔다.', hear: '정파가 천산을 쳤다. 교의 본산이 무너졌다. 마을 사람들까지 죽였다는 말이 따라왔다.' },

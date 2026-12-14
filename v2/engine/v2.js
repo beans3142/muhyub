@@ -20,6 +20,8 @@ const ORIG_N = {}; // 사건이 바꾸는 이름을 되돌릴 때 쓴다
 (function patchData() {
   for (const f of G.FACTIONS) FDEF[f.id] = f;
   for (const [id, p] of Object.entries(W.PATCH)) { const f = FDEF[id]; if (!f) continue; for (const [k, v] of Object.entries(p)) { if (v === null) delete f[k]; else f[k] = v; } }
+  if (G.ALLIANCE_MEMBERS) Object.assign(G.ALLIANCE_MEMBERS, W.UNION_MEMBERS);
+  G.UNION_LEFT = (P, fid) => { const X = P.world && P.world.v2; return !!(X && X.firedSet && X.firedSet.sado_split != null) && W.UNION_MEMBERS.sado.includes(fid); }; // 1535년 흑수방·철혈방·혈랑문이 련을 떠난다
   const tpl = { sect: FDEF.zhongnan, gang: FDEF.tiexue, clan: FDEF.namgung, guard: FDEF.jinyiwei };
   for (const d of W.NEW) {
     if (FDEF[d.id]) continue;
@@ -479,6 +481,10 @@ const SIDE_OF_T = { 정: '정', 사: '사', 마: '마', 관: '관', 중: '새외
 const sideOfFac = f => !f ? null : f.t === '중' ? (f.cat === '새외' || ['potala', 'bingung'].includes(f.id) ? '새외' : null) : (SIDE_OF_T[f.t] || null);
 // 전쟁 때 군량과 물자를 나르러 불려 가는 중립 세력
 const HAULERS = ['escortunion', 'merchants', 'smithunion', 'yaowang'];
+// 녹림과 장강수로채: 사파 쪽에 붙지만 사도련에 들지 않는 산적·수적(docs/v2-forces.md 녹림, docs/v2-sapa.md 7절)
+const OUTLAW = ['nokrim', 'river'];
+// 명의 글은 받는 편의 말로 적는다(사도련 사람에게 「맹주가 직접 이끈다」가 가지 않게)
+const orderTxt = (e, side) => (e.order.by && e.order.by[side]) || e.order.txt;
 function mySide(P) {
   const i = I(), f = P.member && i.facDef(P.member.fid);
   if (f && sideOfFac(f)) return sideOfFac(f);
@@ -499,7 +505,7 @@ function reach(P, e) {
   // 사문의 명이 닿지 않는 사람도 실력이나 이름이 있으면 그 편에서 사람을 보내 부른다(초빙)
   if (e.order && !P.flags.quiet && !P.flags.retired && !e.raid && P.age >= 16 && !P.jail && !P.captivity && ((P.realm || 0) >= 3 || (P.fame || 0) >= 300)) {
     const sides = [].concat(e.order.side), want = side || '정';
-    if (sides.includes(want) && P.R() < 0.6) return 'invite';
+    if (sides.includes(want) && !(want === '사' && P.member && OUTLAW.includes(P.member.fid)) && P.R() < 0.6) return 'invite'; // 녹림·수로채는 사도련에 들지 않는다. 련의 사자는 산채·수채에 오지(서브 스토리) 사람 하나를 부르지 않는다
   }
   if (here) return 'present';
   if (to.includes('all')) return 'rumor';
@@ -514,10 +520,11 @@ function orderedFac(P, e) {
   const w = e.war || [];
   if (w.includes(fid)) return true;
   if (e.id === 'yeolsa_war' || e.id === 'potala_war' || e.id === 'bingung_war') return fid === 'demon';
-  if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha', 'river', 'nokrim'].includes(fid) : f.t === '정'; // 련이 장강의 수로채와 태행산의 녹림에도 사람을 보낸다
+  if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha'].includes(fid) : f.t === '정'; // 녹림과 수로채는 련에 들지 않는다. 련과의 거래는 서브 스토리(nokrim_called, river_grain)가 맡는다(docs/v2-sapa.md 7절)
   if (e.order.side === '관') return f.t === '관'; // 칙명은 관에만 내려온다
   if (e.id === 'tianshan_raid') return f.t === '정' && fid !== 'gaibang';
   if (e.id === 'dancheon') return f.t === '정' || f.t === '마' || ['sado', 'heishui', 'tiexue', 'v2_xuelang'].includes(fid);
+  if (OUTLAW.includes(fid)) return false; // 녹림·수로채에 사도련의 명은 내려오지 않는다
   return f.t === (e.order.side === '마' ? '마' : '정') || (Array.isArray(e.order.side) && e.order.side.includes(sideOfFac(f)));
 }
 const KID_HEAR = ['어른들이 밤늦게 수군거렸다.', '장터 어른들이 모여 웅성거렸다.', '아버지가 저녁상 앞에서 말이 없었다. 바깥소문 때문이었다.'];
@@ -526,7 +533,9 @@ function newsLine(P, e, how) {
   if (P.age < 10) return `${KID_HEAR[(strHash(e.id) + P.seed) % KID_HEAR.length]} ${t}`;
   if (how === 'present') return `그 일은 바로 내 눈앞에서 벌어졌다. ${e.t}`;
   const sd = mySide(P);
-  const via = sd === '사' ? ['부두 술청에서', '하오문 사람에게서', '방의 형님들에게서'] : sd === '마' ? ['교의 전령에게서', '성화각 어른들에게서', '마을 어귀에서']
+  const st = W.STARTS[P.v2.start] || {}, vf = P.member ? P.member.fid : P.place === st.home ? st.fid : null; // 소문을 듣는 자리는 지금 사는 곳의 것이다
+  const via = vf === 'nokrim' ? ['산채 형님들에게서', '고갯길 행상에게서', '총채에 다녀온 사람에게서'] : vf === 'river' ? ['수채 형님들에게서', '나루 사공에게서', '파양호 뱃사람들에게서']
+    : sd === '사' && vf ? ['부두 술청에서', '하오문 사람에게서', '방의 형님들에게서'] : sd === '마' ? ['교의 전령에게서', '성화각 어른들에게서', '마을 어귀에서']
     : sd === '관' ? ['관아 저보(邸報)에서', '동료 관원에게서', '역참 파발에게서'] : sd === '새외' ? ['대상(隊商)에게서', '궁의 사자에게서', '국경 장터에서']
     : P.member ? ['객잔에서', '개방 거지에게서', '사형들에게서', '장터에서'] : ['객잔에서', '개방 거지에게서', '장터에서', '오가는 표사에게서']; // 사형이 없는 사람은 사형에게서 듣지 않는다
   return `${via[(strHash(e.id) + P.seed) % via.length]} 들었다. ${t}`;
@@ -789,7 +798,7 @@ function* orderScene(P, e, mo) {
   const i = I(), f = P.member && i.facDef(P.member.fid);
   if (!e || !P.alive || P.flags.quiet || P.flags.retired || P.flags.ronin) return;
   if (f && HAULERS.includes(f.id)) { if (HAULING.includes(e.id)) yield* haulScene(P, e, mo); return; }
-  const txt = e.order.txt;
+  const txt = orderTxt(e, mySide(P));
   i.say(P, `${f ? f.n + '에서 명이 내려왔다. ' : ''}${txt}`, 'big', mo);
   if (P.chain && P.chain.id === 'war') (P.v2.went = P.v2.went || {})[e.id] = P.year;
   // 단천협의 명은 이미 전선에 있는 사람에게도 온다. 그 진을 거두고 동관으로 간다(2026-12-13 QA: 전선에 나가 있던 생의 대부분이 단천협을 소식으로만 들었다)
@@ -835,7 +844,7 @@ function* inviteScene(P, e, mo) {
   const i = I(); if (!e || !P.alive) return;
   const side = mySide(P) || '정';
   const who = side === '마' ? '교의 전령이' : side === '사' ? '사도련의 사자가' : '무림맹의 사람이';
-  const txt = e.order.txt;
+  const txt = orderTxt(e, side);
   i.say(P, `${who} 찾아왔다. ${txt}`, 'big', mo);
   if (P.chain) { i.say(P, P.chain.id === 'war' ? '이미 싸움터에 나와 있었다. 그대로 그 줄에 섰다.' : '맡은 일에 매여 있다고 답했다. 사자는 다음을 기약하고 돌아갔다.', 'muted', mo); return; }
   const why = (P.realm || 0) >= 3 ? '내 칼 솜씨를 들었다고 했다.' : '내 이름을 들었다고 했다.';
