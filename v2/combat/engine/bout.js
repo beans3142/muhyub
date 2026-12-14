@@ -2325,7 +2325,7 @@
   // ---------- 깨달음 ----------
   // 2026-12-15 사용자: 깨달음은 쉽게 오지 않는다. 기의 흐름이나 깨달음이라 부를 만한 것은 삶과 죽음의 경계에서 온다.
   // 그 아래에 「작은 이해」가 있다: 몸과 손이 조금 맞아 들어가는 정도. 더 자주 오고, 몸의 능력이 조금 오른다(글은 조용히 한 줄).
-  // 깨달음(묘리를 깨치거나 깊어짐): 목숨을 건 싸움에서 크게 몰렸을 때(남은 기력 셋 중 하나 아래), 목숨을 걸고 강한 상대와 맞설 때, 지도비무에서만.
+  // 누구에게서, 어떤 판에서 배울 수 있는지는 learnGate가 정한다(아래).
   // 돈오: 죽음 바로 앞(목숨을 건 싸움, 기력 넷 중 하나 아래)에서만, 한 싸움에 한 번, 아주 드물게.
   const GRASP = {
     spd: { st: "순발", ls: ["발이 먼저 나가고 몸이 따라붙었다. 늘 늦던 반 박자가 조금 줄었다.", "생각보다 몸이 먼저 비켜섰다. 빠르기가 몸에 조금 붙는다."] },
@@ -2335,15 +2335,30 @@
     read: { st: "수읽기", ls: ["상대의 어깨가 손보다 먼저 움직인다는 것을 알아챘다. 싸움이 조금 읽힌다.", "수와 수 사이에 숨 고르는 틈이 있다. 그게 조금 보이기 시작했다."] },
   };
   const AX_OF = { 쾌: "spd", 강: "str", 중: "str", 유: "tec", 변: "tec", 환: "tec", read: "read" };
+  // 2026-12-15 사용자: 체계적으로. 「낮은 스승에게 깨닫기」「압도적인 상대와 한 합 버티고 깨닫기」 같은 말 안 되는 일이 없게.
+  // 배움은 두 가지로 정한다.
+  // 1) 보이는 격차: 상대 경지에서 내 경지를 뺀 값(d). 아래 경지에게서는 거의 배울 것이 없고, 같은 경지는 조금,
+  //    한 경지 위가 가장 잘 보이며, 두 경지 위는 어렴풋하고, 세 경지 이상은 무엇을 당했는지조차 보이지 않는다.
+  //    지도비무는 스승이 내 눈높이에 맞춰 보여 주므로 격차가 커도 한 경지 위처럼 본다. 스승이 나보다 위가 아니면 지도가 아니다.
+  // 2) 걸린 것: 지도 · 생사의 경계(목숨 건 싸움, 기력 3분의 1 아래) · 목숨 건 싸움 · 비무.
+  //    깨달음(묘리)은 지도와 목숨 건 싸움에서만, 그중에서도 경계에서 가장 잘 온다. 비무는 작은 이해까지만.
+  const SEE = { "-1": [0, 0.2], 0: [0.35, 0.8], 1: [1, 1.3], 2: [0.5, 0.5] }; // d별 [깨달음 배율, 작은 이해 배율]. 그 밖(d≤-2, d≥3)은 없음
+  function learnGate(B, atk) {
+    const me = B.fighters.me;
+    if (!atk || atk.mob || atk.side !== "foe") return null;
+    const d0 = (atk.realm | 0) - (me.realm | 0);
+    const guide = B.guide && d0 >= 1;
+    const see = SEE[String(guide ? 1 : d0)];
+    if (!see) return null;
+    const lethal = !!B.spec.lethal && !B.spec.spar, edge = lethal && me.hp < 0.34;
+    const big = guide ? 0.6 : edge ? 1.6 : lethal ? 0.5 : 0;
+    const small = guide ? 1.2 : edge ? 1.3 : lethal ? 1 : 0.6;
+    return { big: big * see[0], small: small * see[1], lethal };
+  }
   function insightAfter(B, ev, plan) {
     const me = B.fighters.me;
     if (!me.alive || B.spec.sim) return;
     const wit = 0.6 + (me.wit != null ? me.wit : 0.5);
-    const strong = Object.values(B.fighters).some((f) => f.side === "foe" && !f.mob && f.alive && power4(f) > power4(me) * 1.1);
-    const lethal = !!B.spec.lethal && !B.spec.spar;
-    const edge = lethal && me.hp < 0.34; // 삶과 죽음의 경계
-    const bigW = B.guide ? 0.6 : edge ? 1.6 : lethal && strong ? 0.7 : 0; // 그 밖에는 깨달음이 오지 않는다
-    const smallW = B.guide ? 2 : strong ? 1.5 : lethal ? 1.2 : B.spec.spar ? 1 : 0.4;
     for (const e of ev.slice()) {
       let hard = 0,
         k = null;
@@ -2351,7 +2366,7 @@
       if (e.to === "me" && (e.k === "hit" || e.k === "break" || e.k === "slip") && e.dmg >= 0.1 && atk) {
         if (me.myos[e.myo] == null || (me.myos[e.myo] || 0) < (atk.myos[e.myo] || 0)) { hard = 1; k = e.myo; }
         else { hard = 0.4; k = "tough"; }
-      } else if (e.to === "me" && ["block", "parry", "evade"].includes(e.k) && e.note !== "저절로" && atk && !atk.mob && power4(atk) > power4(me) * 1.1) {
+      } else if (e.to === "me" && ["block", "parry", "evade"].includes(e.k) && e.note !== "저절로" && atk && !atk.mob && (atk.realm | 0) >= (me.realm | 0)) {
         hard = 0.5;
         k = e.k === "parry" ? "유" : e.k === "block" ? "강" : "쾌";
       } else if (e.k === "counter" && e.to === "me") {
@@ -2359,8 +2374,10 @@
         k = "read";
       }
       if (!k || k === "평") continue;
+      const gate = learnGate(B, atk);
+      if (!gate) continue; // 보이지 않는 격차, 또는 배울 것 없는 상대
       // 깨달음(드물다)
-      const pBig = k === "tough" ? 0 : (0.018 + 0.018 * hard) * wit * bigW * Math.pow(0.5, B.nIns) * (trSum(me, "insight") || 1);
+      const pBig = k === "tough" ? 0 : (0.018 + 0.018 * hard) * wit * gate.big * Math.pow(0.5, B.nIns) * (trSum(me, "insight") || 1);
       if (pBig > 0 && B.R() < pBig) {
         B.nIns++;
         if (k === "read") {
@@ -2375,7 +2392,7 @@
         }
       } else if ((B.grasp || []).length < 2) {
         // 작은 이해(조금 더 자주, 한 싸움에 둘까지)
-        const pS = (0.02 + 0.02 * hard) * wit * smallW * Math.pow(0.5, (B.grasp || []).length);
+        const pS = (0.02 + 0.02 * hard) * wit * gate.small * Math.pow(0.5, (B.grasp || []).length);
         if (B.R() < pS) {
           const ax = AX_OF[k] || k, g = GRASP[ax];
           if (g && !(B.grasp || []).some((x) => x.ax === ax)) {
@@ -2385,7 +2402,7 @@
           }
         }
       }
-      if (!B.dono && lethal && me.hp < 0.25 && B.R() < 0.006 * wit) {
+      if (!B.dono && gate.lethal && gate.big > 0 && me.hp < 0.25 && B.R() < 0.006 * wit) {
         B.dono = true;
         me.qi = 1;
         me.hp = clamp(me.hp + 0.15, 0, 1);
