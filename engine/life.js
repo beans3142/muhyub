@@ -335,7 +335,31 @@ function senseFix(P, t) {
   return t;
 }
 LIFE.senseFix = senseFix;
-function say(P, t, cls, m) { t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); }
+// 도가·불가 어른의 이름은 「옥학 진인」「현공 대사」처럼 띄어 쓴다. 대화창은 낱말 하나만 화자로 잡아 이름이 「진인」만 남았다(2026-12-14 사용자 스크린샷).
+// 따옴표 바로 앞 문장의 주어가 그런 이름이면 화자를 숨은 표시(say-by, engine/choice.js asCue와 같은 것)로 넘긴다
+const SPACED_SPK = /([가-힣]{2} (?:진인|도장|대사))(?:이|가|은|는|께서)(?:\s|$)/;
+function sayBy(t) {
+  if (typeof t !== 'string' || !t.includes('"') || !/ (?:진인|도장|대사)(?:이|가|은|는|께서)/.test(t)) return t;
+  let out = '', from = 0, open = true;
+  for (let k = t.indexOf('"'); k >= 0; k = t.indexOf('"', k + 1)) {
+    if (open) { const chunk = t.slice(from, k), m = !/say-by/.test(chunk.slice(-60)) && spacedSpk(chunk);
+      out += chunk + (m ? `<i class="say-by" data-by="${m[1]}"></i>` : ''); from = k; }
+    open = !open;
+  }
+  return out + t.slice(from);
+}
+// 따옴표 앞 문장부터 거슬러 올라간다. 주어가 없거나 「그가·그녀는」인 문장은 건너뛰고, 다른 사람이 주어인 문장에서 멈춘다(세 문장까지)
+function spacedSpk(chunk) {
+  const ss = chunk.split(/(?<=[.!?…])\s+(?=\S)/).filter(x => x.trim());
+  for (let i = ss.length - 1, n = 0; i >= 0 && n < 3; i--, n++) {
+    const m = SPACED_SPK.exec(ss[i]); if (m) return m;
+    const words = ss[i].replace(/<[^>]+>/g, '').split(/\s+/);
+    if (words.some(w => /^[가-힣]{1,6}(이|가|께서)$/.test(w) && !/^(그가|그녀가|그이가|내가|제가)$/.test(w) && !/(다가|같이|많이|없이|깊이|높이|길이|굳이|천천히|가만히|조용히|한참이)$/.test(w))) return null;
+  }
+  return null;
+}
+LIFE.sayBy = sayBy;
+function say(P, t, cls, m) { t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); if (cls !== 'pick' && cls !== 'opts') t = sayBy(t); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); }
 const yr = y => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
 
 // ---------- 스탯 ----------
@@ -1069,6 +1093,7 @@ function makeNpc(P, role, d, opts = {}) {
   const r = P.R(); n.shown = r < 0.15 ? Math.max(0, realm - 1 - (P.R() < 0.3 ? 1 : 0)) : r < 0.25 ? Math.min(7, realm + 1) : realm;
   if (realm >= 7) n.shown = 0;
   if (opts.shownLow) n.shown = Math.max(0, realm - 2);
+  if (!opts.name && P.member && (!opts.fac || opts.fac.id === P.member.fid)) sectKinName(P, n, role); // 같은 사문 사람은 그 문파 사람으로, 도호·법명으로(이름이 글에 찍히기 전에)
   if (LIFE.npcTap) LIFE.npcTap(P, n); // 측정용(tools/audit_force.js)
   return n;
 }
@@ -1572,6 +1597,8 @@ function meet(P, n, rel) {
   if(['수하','제자'].includes(rel)&&n.rels.includes('맞수')){n.formerRival=P.year;n.rels=n.rels.filter(r=>r!=='맞수');}
   if (rel && !n.rels.includes(rel)) n.rels.push(rel);
   if (n.fid == null && n.org) n.fid = facIdByName(P, n.org);
+  // 사문 안에서 사형제·사문 어른으로 만난 사람은 그 문파 사람이다(2026-12-14: 소속 없이 다녀 그림이 일반 도사로 나왔다)
+  if (n.fid == null && !n.org && P.member && !n.family) { const f = facDef(P.member.fid), kin = ['사형', '사저', '사제', '사매', '사문 어른'].includes(rel) && f && ['sect', 'clan'].includes(f.lad) ? f : sectKinFac(P, n, n.role); if (kin) { n.org = kin.n; n.fid = kin.id; } }
   LIFE.CONT?.role(P,n);
   return n;
 }
@@ -1651,6 +1678,43 @@ function religiousName(P, f, elder, gen) {
   if (f.rel === '도') { const b = (g || pk(P, NS.taoist.dao)) + s2; return elder ? b + pk(P, [' 진인', ' 도장', '자']) : b; }
   return null;
 }
+// 같은 사문 사람(2026-12-14 사용자: 화산에서 도호를 받는 것이 구현이 안 된 듯). 주인공이 사문에 매인 동안 만나는 사형제·같은 반·사숙·장로는 그 문파 사람이다.
+// 역할 이름이 말해 준다: 사형제·사숙 같은 사문 호칭, 같은 반·같은 항렬, 몇 대 제자, 계율당·강론하는 장로, 또는 문파 이름이 붙은 자리(「화산파 장로」).
+// 남의 사형(「벗의 사형」)·다른 문파·옛 동문은 아니다
+const SECT_IN = /사형|사저|사제|사매|사숙|사백|사고|사조|사질|동문|같은 반|같은 항렬|같은 문|일대제자|이대제자|삼대제자|이대 사형|계율당|강론하는 장로|폐관 중인 장로|수련을 맡은|편 장로|집법장로|외당장로|대장로|직전제자/;
+function sectKinFac(P, n, role) {
+  const m = P.member; if (!m || ['객경', '고용'].includes(m.kind)) return null;
+  const f = facDef(m.fid); if (!f || f.lad !== 'sect') return null;
+  if (n.fid != null || n.org) return n.fid === f.id || n.org === f.n ? f : null;
+  const r = String(role || ''); if (!r || /타 문파|다른 문파|옛 |남의|사파|마교|추격|첩자|자객|습격/.test(r)) return null;
+  if (r.startsWith(f.n + ' ') || r.startsWith(f.n + '의 ')) return /손님|사자|객|낭인|상인|장궤|점소이|머슴|하인|시주|신도|구경꾼/.test(r) ? null : f;
+  const own = r.match(/([가-힣]+)의 /); if (own && !/^(사문|산문|반|도장|진인|대사|장로|사부|사숙|사백|장문인)$/.test(own[1])) return null; /* 「반의 아이」「송학 도장의 직전제자」는 우리 사람, 「벗의 사형」은 아니다 */
+  return SECT_IN.test(r) ? f : null;
+}
+// 나보다 몇 대 위인가(역할 이름으로). head는 장문인 대, gN은 그 대의 제자
+const SECT_UP = [[/태사조/, 3], [/사조/, 2], [/장문|태상/, 'head'], [/장로|원로|호법/, 2], [/교두|사범|사숙|사백|사고|사부|스승|수련을 맡은/, 1], [/사질/, -1], [/일대제자/, 'g1'], [/이대제자|이대 /, 'g2'], [/삼대제자/, 'g3']];
+// 도호·법명을 받은 주인공의 사문 사람은 저마다 도호·법명으로 부른다. 같은 대는 내 배분자, 한 대 위(사숙·사백·교두)는 그 위 배분자에 진인·도장, 장로는 또 그 위.
+// 속가제자, 비구니 아닌 아미 사람, 여자 소림 사람은 속명 그대로다(data/names.js RENAME_ON_JOIN)
+function sectKinName(P, n, role) {
+  const f = sectKinFac(P, n, role); if (!f) return;
+  n.org = f.n; n.fid = f.id;
+  const m = P.member, rn = G.RENAME_ON_JOIN && G.RENAME_ON_JOIN[f.id];
+  if (!rn || !P.dharma || m.kind !== '정식' || m.disc === '속가제자' || /속가/.test(role || '')) return;
+  if (!dharmaSex(f, n)) return;
+  if (n.v2id || n.saga || n.legend || n.family) return;
+  const my = m.gen || 3, hit = SECT_UP.find(([re]) => re.test(role || '')), u = hit ? hit[1] : 0;
+  const gen = u === 'head' ? 0 : typeof u === 'string' ? +u.slice(1) : Math.max(0, my - u);
+  const elder = u === 'head' || (typeof u === 'number' && u >= 1);
+  n.name = religiousName(P, f, elder, kinGen(P, f, gen)); n.dharmaGen = gen; uniqSectName(P, n);
+}
+// 장문이 바뀌어 항렬 이름(삼대→이대)이 한 대 올라도 배분자는 사람을 따라간다. 내 도호의 배분자를 기준으로, 지금 대 번호가 가리키는 글자와의 차이만큼 밀어 준다
+function kinGen(P, f, gen) {
+  const a = GEN_CHARS[f.rel], c = P.dharma && P.dharma[0], my = (P.member && P.member.gen) || 3; if (!a || !c) return gen;
+  const i = a.indexOf(c), j = a.indexOf(sectGenChar(f, my)); return i < 0 || j < 0 ? gen : gen + (i - j + a.length) % a.length;
+}
+// 소림은 비구, 아미는 비구니만 법명을 받는다. 그 밖의 사람은 속명 그대로다(data/names.js RENAME_ON_JOIN)
+const dharmaSex = (f, n) => !(f.id === 'shaolin' && n.sex === 'f') && !(f.id === 'emei' && n.sex !== 'f');
+LIFE.sectKinName = sectKinName; LIFE.kinGen = kinGen;
 LIFE.sectGenChar = sectGenChar;
 LIFE.sectCall = sectCall; LIFE.sectCallMe = sectCallMe; LIFE.religiousName = religiousName;
 function discName(P) { const m = P.member; if (!m || !m.disc || m.disc === '속가제자') return null; const f = facDef(m.fid); return f && f.lad === 'sect' && m.rank < 4 ? m.disc : null; }
@@ -1730,7 +1794,7 @@ function join(P, fid, how, rank = 0, disc, kind) {
       : cls === '병' ? makeNpc(P, f.lad === 'clan' ? '가문의 교두' : '교두', [0, 0], { band: [Math.min(2, pr), Math.min(3, 1 + pr)] })
       : makeNpc(P, f.lad === 'clan' ? '가문의 어른' : f.lad === 'beggar' ? '장로 거지' : '사부', [1, 2]);
     t.org = f.n; t.fid = fid; t.age = (direct ? 55 : 40) + Math.floor(P.R() * 25);
-    if (f.rel === '불' || (f.rel === '도' && f.lad === 'sect')) t.name = religiousName(P, f, true, f.lad === 'sect' ? (direct ? 0 : 2) : null); /* 도가 문파의 사부는 도호로 부른다(2026-12-09 사용자: 도호를 쓰는 문화) */
+    if ((f.rel === '불' || (f.rel === '도' && f.lad === 'sect')) && dharmaSex(f, t)) t.name = religiousName(P, f, true, f.lad === 'sect' ? (direct ? 0 : 2) : null); /* 도가 문파의 사부는 도호로 부른다(2026-12-09 사용자: 도호를 쓰는 문화) */
     if (cls && f.lad === 'sect') { P.member.disc = LIFE.T.CLASS_DISC[cls]; if (direct) { P.member.gen = 1; const gc = sectGenChar(f, 1); if (gc && P.dharma) P.dharma = gc + P.dharma.slice(1); } } /* 친전이면 일대의 배분자로 */
     meet(P, t, '스승'); t.bond = direct ? 25 : 12;
     say(P, direct ? `${f.n}의 ${t.role} ${J(t.name, '이가')} 나를 친전제자로 거두었다. 사부의 처소에서 함께 지내며 배운다.` : mid ? (f.lad === 'sect' ? `${f.n}의 ${t.role} ${J(t.name, '이가')} 맡은 삼대제자 반에 들었다. 또래 서른 명과 새벽마다 같은 마당에서 같은 초식을 익힌다. 나보다 먼저 든 이는 나이가 어려도 사형·사저라 부른다.` : `${f.n}의 ${t.role} ${J(t.name, '이가')} 사부가 되었다.`) : cls === '병' ? `외문의 ${t.role} ${J(t.name, '이가')} 여러 아이들과 함께 나를 가르친다.` : `사부 ${J(t.name, '이가')} 정해졌다.`, direct ? 'big' : 'bond');
@@ -6951,10 +7015,10 @@ function sectPeers(P) {
   const sexR = () => P.R() < 0.35 ? 'f' : 'm';
   // 문파의 어른: 장문인(가주)과 최고수. 대개 장문인이 곧 최고수지만, 가장 강한 사람이 따로 있는 곳도 있다
   const head = LIFE.ED?.leader(P,f)||mk(`${f.n} ${HEAD}`, 55 + Math.floor(P.R() * 20), 'head', '사문 어른', { bond: 5 });
-  const relig = !clan && f.lad === 'sect' && ['불', '도'].includes(f.rel); if (relig) head.name = religiousName(P, f, true, 0); uniqSectName(P, head);
+  const relig = !clan && f.lad === 'sect' && ['불', '도'].includes(f.rel); if (relig && dharmaSex(f, head)) head.name = religiousName(P, f, true, kinGen(P, f, 0)); uniqSectName(P, head);
   { const wl = P.world && P.world.F && P.world.F[f.id] && P.world.F[f.id].leader; if (!head.v2id && wl && wl.name) { head.name = wl.name; if (wl.age) head.age = Math.max(40, wl.age + (P.year - wl.from)); } }  /* 세계가 기록한 장문과 같은 사람이다 */
   const top = LIFE.ED?.leader(P,f,true)||(!(P.v2&&(G.V2_PEOPLE||[]).some(p=>p.fid===f.id))&&P.R()<0.4 ? mk(`${f.n} ${clan ? '태상가주' : '태상장로'}`, 70 + Math.floor(P.R() * 25), 'top', '사문 어른', { bond: 0, tal: 1.2 }) : null);
-  if (top && relig) top.name = religiousName(P, f, true); if (top) uniqSectName(P, top);
+  if (top && relig && dharmaSex(f, top)) top.name = religiousName(P, f, true); if (top) uniqSectName(P, top);
   if (top) { top.realm = Math.max(top.realm, head.realm); top.g = COMMON_GRADE[top.realm]; top.stage = 2; head.stage = Math.min(head.stage || 0, 1); }
   say(P, [
     `${HEAD} ${head.name}.`, !clan && (m.gen || 3) >= 2 && `${GEN_NAME[m.gen || 3]}인 내게는 ${(m.gen || 3) === 3 ? '태사조' : '사조'} 항렬의 어른이다.`, P.age < 12 ? '멀리서 한 번 보았을 뿐인데도 숨이 막혔다.' : `${J(REALMS[head.realm], '이라')}고들 했다.`,
@@ -6965,13 +7029,13 @@ function sectPeers(P) {
   const role = clan ? `${f.n}의 자제` : `${f.n}의 제자`;
   const ageA = P.age + 2 + Math.floor(P.R() * 5), sexA = sexR();
   const a = mk(role, ageA, GEN_OF_AGE(ageA), sib(sexA, true), { sex: sexA });
-  if (relig && m.kind !== '속가') a.name = religiousName(P, f, false, m.gen || 3); /* 같은 대는 같은 배분자(2026-12-09) */ uniqSectName(P, a);
+  if (relig && m.kind !== '속가' && dharmaSex(f, a)) a.name = religiousName(P, f, false, kinGen(P, f, m.gen || 3)); /* 같은 대는 같은 배분자(2026-12-09) */ uniqSectName(P, a);
   say(P, [`${sib(sexA, true)} ${a.name}. 나보다 ${['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][ageA - P.age] || '여러'} 해 먼저 ${clan ? '태어나 집안 무공을 익혔다' : '입문했다'}.`,
     a.tal >= 1 ? `어른들이 가장 아끼는 아이였다. 연무장에서 ${a.sex === 'f' ? '그녀' : '그'}의 검만 소리가 달랐다.` : '검은 느렸지만 끼니때면 내 몫까지 챙겨 두었다.'].join(' '), 'bond');
   if (P.age >= 12) {
     const ageB = Math.max(8, P.age - 1 - Math.floor(P.R() * 3)), sexB = sexR();
     const b = mk(role, ageB, GEN_OF_AGE(ageB), sib(sexB, false), { sex: sexB });
-    if (relig && m.kind !== '속가') b.name = religiousName(P, f, false, m.gen || 3); uniqSectName(P, b);
+    if (relig && m.kind !== '속가' && dharmaSex(f, b)) b.name = religiousName(P, f, false, kinGen(P, f, m.gen || 3)); uniqSectName(P, b);
     say(P, [clan ? `집안 어른들이 어린 사촌 ${J(b.name, '을를')} 데려와 함께 수련하게 했다.` : `몇 달 뒤 ${sib(sexB, false)} ${J(b.name, '이가')} 들어왔다.`, ageB <= 12 ? '첫날 밤 울다가 내 방문을 두드렸다.' : '들어온 날부터 나를 이기겠다고 덤볐다.'].join(' '), 'bond');
   }
   // 강한 곳에는 한 대에 한둘, 남다른 인재가 있다. 서른다섯 전에 절정에 올라 이미 별호로 불린다
@@ -6980,7 +7044,7 @@ function sectPeers(P) {
     // 이대제자다. 삼대제자인 내게는 사부 항렬(사숙·사백·사고), 같은 이대면 사형·사저, 일대(친전)면 사질이다(2026-12-09 사용자: 열 살 아이에게 서른 살 이대제자를 사형이라 불렀다)
     const up = clan ? 0 : (m.gen || 3) - 2, gRel = clan ? sib(sex, true) : up >= 1 ? '사문 어른' : up === 0 ? sib(sex, true) : '동문';
     const g = mk(clan ? `${f.n}의 자제` : `${f.n} 이대제자`, age, 'gen2', gRel, { tal: 1.15 + P.R() * 0.2, bond: 5, sex });
-    if (relig) g.name = religiousName(P, f, false, 2); uniqSectName(P, g);
+    if (relig && dharmaSex(f, g)) g.name = religiousName(P, f, false, kinGen(P, f, 2)); uniqSectName(P, g);
     const gCall = clan ? sib(sex, true) : up === 0 ? sib(sex, true) : up >= 1 ? sectCall(P, g, up) : '이대제자';
     g.realm = 4; g.g = COMMON_GRADE[4]; g.shown = 4;
     const won = P.R() < 0.5; if (won) g.won = '용봉지회'; g.yb = true;
@@ -9032,6 +9096,7 @@ function bindVisitor(P, npc) {
     f = pk(P, pool);
   }
   npc.org = f.n; npc.fid = f.id; npc.role = `${f.n}의 ${m[2]}`; npc.visit = true;
+  if (f === mine) sectKinName(P, npc, npc.role); /* 우리 사문 사람이면 도호·법명으로(2026-12-14) */
 }
 LIFE._bindVisitor = bindVisitor;
 function localize(P, npc) {

@@ -246,7 +246,7 @@ function ensureCast(P) {
   if (T && !elders(P).length && P.R() < 0.5 && P.age >= 11) {
     const fem = P.R() < 0.3, n = i.makeNpc(P, fem ? '사고' : '사숙', [0, 2], { band: [Math.max(1, (T.realm || 2) - 1), Math.min(6, (T.realm || 2))], martial: true, keep: true, sex: fem ? 'f' : 'm' });
     n.org = f.n; n.fid = f.id; n.sex = fem ? 'f' : 'm'; n.age = Math.max(36, (T.age || 50) - 2 - Math.floor(P.R() * 8));
-    if (f.lad === 'sect' && f.rel === '도' && /[진인도장자]$/.test(T.name || '')) n.name = LIFE.religiousName(P, f, true, Math.max(0, (P.member.gen || 3) - 1)); /* 사부가 도호로 불리는 문파면 사숙도 도호로(2026-12-09) */
+    if (f.lad === 'sect' && f.rel === '도' && /[진인도장자]$/.test(T.name || '')) n.name = LIFE.religiousName(P, f, true, LIFE.kinGen(P, f, Math.max(0, (P.member.gen || 3) - 1))); /* 사부가 도호로 불리는 문파면 사숙도 도호로(2026-12-09) */
     const call = LIFE.sectCall(P, n, 1); n.role = call; /* 사부의 사제는 사숙, 사매는 사고(2026-12-09 사용자: 사고·사저 같은 말도 있다) */
     i.meet(P, n, '사문 어른'); n.bond = Math.max(n.bond || 0, 8); n.rpCast = P.year;
     say(P, `사부 ${T.name}의 ${fem ? '사매' : '사제'}, ${call} ${J(n.name, '이가')} 산문에 돌아왔다. 연무장을 한 바퀴 돌며 아이들 칼을 하나하나 보았다. 내 앞에서는 한참 서 있다 갔다.`, 'bond');
@@ -475,7 +475,7 @@ function flavor(P) {
       const n = pk(P, l), e = pickMem(P, n, true);
       const where = pk(P, ['저녁 공양 자리에서', '물 길러 가는 길에', '연무장 가 그늘에서', '장경각 계단에서']);
       const line = e && P.R() < 0.7 ? (e.r = (e.r || 0) + 1, e.ry = P.year, s.nMem++, ln(P, n, KIND[e.k].q(e))) : ln(P, n, pk(P, [['오늘 집법당 장로님 기분이 안 좋으시오. 조심하시오.', '오늘 집법당 장로님 기분 안 좋으시더라. 조심해.', '오늘 집법당 장로님 기분이 안 좋으십니다.'], ['아랫마을에 새 국숫집이 생겼다더군.', '아랫마을에 국숫집 새로 생겼대.', '아랫마을에 국숫집이 새로 생겼답니다.'], ['요즘 잠이 안 오오. 벽 하나가 안 넘어가서.', '요즘 잠이 안 온다. 벽 하나가 안 넘어가.', '요즘 잠이 안 옵니다. 벽 하나가 안 넘어가서요.'], ['다음 달에 대비무가 있다던데, 들었소?', '다음 달에 대비무 있다던데, 들었냐?', '다음 달에 대비무가 있다던데요.']]));
-      say(P, `${where} ${relWord(n) || '동문'} ${J(n.name, '이가')} 말을 걸었다. "${line}"`, 'bond'); bump(n, 1); RP.saw(P, n); s.nFlavor++;
+      say(P, `${where} ${relWord(n) || '동문'} ${J(n.name, '이가')} 말을 걸었다. <i class="say-by" data-by="${n.name}"></i>"${line}"`, 'bond'); /* 「옥학 진인이」처럼 이름에 띄어쓰기가 있으면 대화창이 「진인」만 화자로 잡았다(2026-12-14 사용자 스크린샷). 화자를 숨은 표시로 넘긴다 */ bump(n, 1); RP.saw(P, n); s.nFlavor++;
       return;
     }
   }

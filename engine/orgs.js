@@ -58,6 +58,7 @@ function head(P, f, x) {
   else {
     n = i.makeNpc(P, x.head, [b[0] - P.realm, b[1] - P.realm], { band: b, keep: true, martial: true, clanF: f.lad === 'clan' ? f : null });
     n.age = 42 + Math.floor(P.R() * 24); n.org = f.n; n.fid = f.id;
+    if (P.member && P.member.fid === f.id && LIFE.sectKinName) LIFE.sectKinName(P, n, '장로'); /* 내 사문의 기관장은 장로 배분의 도호·법명으로(2026-12-14) */
   }
   const was = c.heads[x.id] && !c.heads[x.id].me ? c.heads[x.id] : null;
   n.instHead = x.id; n.title = `${f.n} ${x.n} ${x.head}`; if (!mine) n.role = `${x.n} ${x.head}`;

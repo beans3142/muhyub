@@ -45,6 +45,15 @@ const AMBIENT = ['솔바람이 분다.', '산새도 울지 않는다.', '골짜�
 function scrubText(t) { if (typeof t !== 'string') return t; for (const [a, b] of SUB) if (t.includes(a)) t = t.split(a).join(b); for (const a of AMBIENT) if (t.includes(a + ' ')) t = t.split(a + ' ').join(''); return t; }
 // v1 이름 생성기가 우연히 ver 2 인물과 같은 이름을 지으면, 받침이 같은 다른 이름으로 바꾼다(조사가 어긋나지 않게)
 const hasJong = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
+// 도호·법명(학송자·옥명 진인·현공 대사)이 고정 인물 이름과 겹치면 배분자와 꼬리는 두고 가운데 글자만 바꾼다. 속명으로 바꾸면 도가 문파 어른이 속명으로 나왔다(2026-12-14)
+function freshDharma(P, b) {
+  const f = b.fid && FDEF[b.fid], m = String(b.name).match(/^(.)(.)( 진인| 도장| 대사|자)?$/);
+  if (!f || !m || !['불', '도'].includes(f.rel)) return null;
+  const pool = (f.rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).filter(c => c !== m[1] && c !== m[2]);
+  if (!pool.includes(m[2]) && !(f.rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).includes(m[2])) return null;
+  for (let i = 0; i < 40; i++) { const c = pool[Math.floor(P.R() * pool.length)], nm = m[1] + c + (m[3] || ''); if ((m[3] || hasJong(c) === hasJong(m[2])) && !BY_NAME[nm] && !PEER_NAME[nm] && !(P.bonds || []).some(x => x !== b && x.name === nm)) return nm; }
+  return null;
+}
 function freshName(P, old) {
   const sur = old.slice(0, old.length - (old.length >= 3 ? 2 : 1)), st = G.NAME_STYLE.martial[P.R() < 0.5 ? 'm' : 'f'];
   const want = hasJong(old.slice(-1));
@@ -75,7 +84,7 @@ function fixNames(P) {
   for (const b of P.bonds || []) if (b && b.name && !b.v2id && !b._v2cast && (MATE_ROLE.test(b.role || '') || KID_ROLE.test(b.role || ''))) castPeer(P, X, b);
   for (const b of P.bonds || []) {
     if (!b || !b.name || b.v2id || b.v2peer || !(BY_NAME[b.name] || PEER_NAME[b.name])) continue;
-    const nm = alias[b.name] || freshName(P, b.name); if (!nm) continue;
+    const nm = alias[b.name] || freshDharma(P, b) || freshName(P, b.name); if (!nm) continue;
     alias[b.name] = nm; const old = b.name; b.name = nm;
     for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(nm);
   }
