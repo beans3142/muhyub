@@ -41,7 +41,7 @@ function finish(state) {
   // 장 머리말 검사에서 사건 본문의 제사장(祭司長)은 빼고 본다
   // 15단계: 숙명은 일부 생에만 붙고, 끝까지 간 생만 엔딩에서 이름이 드러난다
   assert(!P.end.story || (P.saga && P.saga.end), `story shown without finished saga ${P.seed}`);
-  assert(!P.log.flatMap(c => c.lines).some(l => /이 생의 이야기|제\d장|(?<![가-힣])제[일이삼사오육]장(?![가-힣])/.test(l.t)), `saga revealed in log ${P.seed}`);
+  assert(!P.log.flatMap(c => c.lines).some(l => /이 생의 이야기|제\d장|(?<![가-힣])(?!제사장)제[일이삼사오육]장(?![가-힣])/.test(l.t)), `saga revealed in log ${P.seed}`);
   assert(Number.isFinite(P.wealth) && P.wealth >= 0, JSON.stringify({ seed: P.seed, wealth: P.wealth, last: P.log.slice(-1) }));
   assert(P.bonds.some(b => b.rels.includes('아버지')));
   assert(P.bonds.some(b => b.rels.includes('어머니')));
@@ -55,7 +55,7 @@ exact.realm = 0; exact.real = 0; assert.equal(LIFE.senseScene(exact, senseNpc), 
 // 22단계 기감 단계: 절정+실전은 머릿수 어림과 기척 수준, 초절정이면 정확한 머릿수와 자리
 exact.realm = 2; exact.real = 0; assert.match(LIFE.senseScene(exact, senseNpc), /시선이 느껴진다/);
 exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /스무 명 남짓이 주위를 에워싸고 있다\. 숨결로 보아 삼류/);
-exact.realm = 5; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /모두 30명/);
+exact.realm = 5; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /모두 서른 명/);
 exact.realm = 4;
 assert.notEqual(LIFE.itemSense(exact, { k: 'pill', q: '상품', qi: 30 }), LIFE.itemSense({ ...exact, realm: 0 }, { k: 'pill', q: '상품', qi: 30 }));
 const t0 = Date.now(), stats = { lives: 1000, sagaLives: 0, sagaAdults: 0, adults: 0, completed: 0, crises: 0, captives: 0, rich: 0 }, kinds = new Set(), realms = {};

@@ -62,7 +62,7 @@ C.personTopic=function(P,n,id,text){
  const trusted=L.REL.state(P,n).trust>=40;
  if(n.name==='당소미')return id==='practice'?'흩뿌린 바늘 가운데 진짜 한 침의 끝이 자꾸 흔들린다':id==='choice'?'당가의 이름 뒤에 숨지 않고 내 바늘로 이름을 얻고 싶다':id==='past'&&trusted?'사람을 쓰러뜨리는 수와 더는 던지지 말아야 할 때를 자꾸 생각한다':text;
  if(n.name==='당설')return id==='practice'?'같은 약을 써도 사람마다 맥이 다르게 반응하는 까닭을 끝까지 풀고 싶다':id==='choice'?'독을 다룬다는 이유만으로 살린 사람까지 의심받는 것이 답답하다':id==='past'&&trusted?'사람을 살린 공보다 해독법이 제대로 전해지는 일이 중요하지만 서운함까지 없어지지는 않는다':text;
- const mem=C.memory(P,n).at(-1);return mem&&id==='past'?`지난 「${mem.text}」 일을 내 입으로 다시 이야기하고 싶다`:text;
+ const mem=C.memory(P,n).filter(e=>!/제\d+장|(?<![가-힣])제[일이삼사오육칠팔구십]+장(?![가-힣])/.test(e.text||'')).at(-1);return mem&&id==='past'?`지난 「${mem.text}」 일을 내 입으로 다시 이야기하고 싶다`:text;
 };
 C.canDepart=P=>!P.captivity&&!P.jail&&!(P.hurt>=2)&&!(P.career==='military'&&C.military(P).onDuty);
 C.orgDuty=function(P,c,e){
