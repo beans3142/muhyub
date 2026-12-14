@@ -10,7 +10,7 @@ W.DROP = 'riyue bailian persia salmun jiangshi anlong heukdo sapalyeon taiyanggo
 W.KEEP = 'shaolin wudang huashan gaibang emei kunlun kongtong diancang qingcheng zhongnan namgung peng tang zhuge murong taishanp hengshanS wuyi league demon sado nokrim river haomun jinyiwei dongchang jinjun potala bingung beast heishui tiexue heisha tiejia'.split(' ');
 // ver 1 정의를 ver 2에 맞게 고친다(이 페이지 안에서만).
 W.PATCH = {
-  sado: { at: 'yuezhou', lad: 'gang', d: '동정호 악양에 총단을 둔 사파의 련. 셈과 이권으로 장강의 방파들을 묶었다', union: null, from: [1455, 1455] }, // ver 1의 산채 연합(lad bandit)이 아니라 부두 방파의 련이다. 산채의 일을 받지 않는다
+  sado: { at: 'yuezhou', lad: 'gang', ladTop: ['부련주', '련주'], d: '동정호 악양에 총단을 둔 사파의 련. 셈과 이권으로 장강의 방파들을 묶었다', union: null, from: [1455, 1455] }, // ver 1의 산채 연합(lad bandit)이 아니라 부두 방파의 련이다. 산채의 일을 받지 않는다
   heishui: { at: 'wuchang', cat: '방파', bang: null, from: [1470, 1470], prestige: 2, size: 900, d: '무창·한구 부두를 쥔 사도련의 큰 방. 장강 중류의 짐삯과 뱃삯을 걷는다' },
   tiexue: { at: 'changsha', cat: '방파', bang: null, from: [1460, 1460], prestige: 2, size: 700, d: '장사에 자리 잡은 사도련의 방. 상강의 물길을 두고 형산파와 다툰다' },
   heisha: { at: 'wuhu', cat: '방파', bang: null, from: [1470, 1470], prestige: 1, size: 400, d: '무호 나루의 방. 장강 하류의 소금과 비단 길을 두고 남궁 상단과 다툰다' },

@@ -20,7 +20,7 @@ const st = P => (P.sp = P.sp || { spent: 0, recruits: 0, squeeze: 0, soft: 0, be
 const SP_LADS = ['bandit', 'info', 'gang']; // 산채·수채, 하오문·흑점, 강소 방(cat '방')
 function inSapa(P) { const m = P.member, f = m && fdef(m.fid); return !!f && f.t === '사' && SP_LADS.includes(f.lad) && m.kind !== '객경' && !P.captivity; }
 SP.inSapa = inSapa;
-const ladN = f => ((G.LADDERS || {})[f.lad] || []);
+const ladN = f => ((G.LADDER_OF ? G.LADDER_OF(f) : (G.LADDERS || {})[f.lad]) || []);
 function unionDef(P) {
   const us = G.FACTIONS.filter(isUnionDef);
   if (P.world && P.world.F) return us.find(f => P.world.F[f.id] && P.world.F[f.id].alive) || null;

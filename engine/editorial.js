@@ -1,6 +1,6 @@
 // Editorial context: facts witnessed, a person's established identity, and what a conversation actually changed.
 (function(G){'use strict';const L=G.LIFE,E=L.ED={},I=()=>L._in;
-E.headTitle=f=>f.lad==='clan'?'가주':/궁$/.test(f.n)?'궁주':f.id==='shaolin'?'방장':f.lad==='demon'?'교주':f.lad==='beggar'?'방주':'장문인';
+E.headTitle=f=>f.ladTop?[].concat(f.ladTop).slice(-1)[0]:f.lad==='clan'?'가주':/궁$/.test(f.n)?'궁주':f.id==='shaolin'?'방장':f.lad==='demon'?'교주':f.lad==='beggar'?'방주':'장문인';
 E.leader=function(P,f,top=false){
  if(!P.v2||!G.V2?.meetV2)return null;
  const seat=P.world?.v2?.seat?.[f.id];

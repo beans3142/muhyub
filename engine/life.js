@@ -1602,7 +1602,9 @@ function setCareer(P, id, how) {
 
 // ---------- 세력 ----------
 const facDef = id => G.FACTIONS.find(f => f.id === id);
-function ladderOf(f) { return G.LADDERS[f.lad] || G.LADDERS.sect; }
+// 세력이 ladTop(이름 하나나 목록)을 가지면 사다리 끝자리 이름만 그것으로 바꿔 보인다(ver 2: 사도련은 방 사다리를 쓰되 위 두 자리는 「부련주·련주」). 자리 수와 분기는 그대로다
+G.LADDER_OF = f => { const l = f && G.LADDERS[f.lad]; if (!l || !f.ladTop) return l; if (f._ladBase !== l) { f._ladBase = l; const t = [].concat(f.ladTop); f._ladTopL = l.slice(0, -t.length).concat(t); } return f._ladTopL; };
+function ladderOf(f) { return G.LADDER_OF(f) || G.LADDERS.sect; }
 function accessGrade(P) {
   const m = P.member; if (!m) return 0;
   const f = facDef(m.fid), lad = ladderOf(f), name = lad[m.rank];
@@ -5619,8 +5621,8 @@ function* tourney(P, kind) {
 const regionCycle = r => [...(r || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % 3;
 // 비무대회는 젊은 세대의 자리다(2026-12-09 사용자). 장문인·가주·장로·원로 같은 윗자리는 나서지 않는다. 지면 사문의 얼굴이 깎인다.
 // 대신 사문의 젊은 제자를 내보내며 영약과 병기를 쥐여 준다
-const SEAT_RE = /장로|원로|태상|장문|가주|교주|맹주|부맹주|호법|방주|채주|국주|막주|문주|부교주|소가주|총관|군사|각주|당주/;
-function seated(P) { if (isHead(P)) return true; const m = P.member; if (!m) return false; const f = facDef(m.fid), lad = f && (G.LADDERS || {})[f.lad]; return !!(lad && SEAT_RE.test(lad[Math.min(m.rank || 0, lad.length - 1)] || '')); }
+const SEAT_RE = /장로|원로|태상|장문|가주|교주|맹주|련주|부맹주|호법|방주|채주|국주|막주|문주|부교주|소가주|총관|군사|각주|당주/;
+function seated(P) { if (isHead(P)) return true; const m = P.member; if (!m) return false; const f = facDef(m.fid), lad = f && G.LADDER_OF(f); return !!(lad && SEAT_RE.test(lad[Math.min(m.rank || 0, lad.length - 1)] || '')); }
 LIFE.seated = seated;
 function* sponsorTourney(P, kind) {
   const f = P.force ? null : P.member && facDef(P.member.fid), home = f ? f.n : P.force ? P.force.name : null; if (!home) return;

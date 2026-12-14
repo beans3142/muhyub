@@ -51,7 +51,7 @@
     );
   const role = (P) => {
     const f = P.member && I().facDef(P.member.fid),
-      lad = f && G.LADDERS?.[f.lad];
+      lad = f && (G.LADDER_OF ? G.LADDER_OF(f) : G.LADDERS?.[f.lad]);
     return (
       (P.force ? "세력 수장 " : "") +
       (lad?.[Math.min(P.member?.rank || 0, (lad?.length || 1) - 1)] || "")
