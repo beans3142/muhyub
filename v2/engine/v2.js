@@ -660,7 +660,8 @@ function startSetup(P) {
   const st = W.STARTS[P.v2.start], i = I();
   // 태생이 처음 스탯을 묶는다: 부두와 교도 마을의 아이는 몸이 단단하고, 장터 아이는 눈치가 밝다
   const lim = st.lim || {};
-  for (const [k, [lo, hi]] of Object.entries(lim)) if (k in P.apt) P.apt[k] = Math.max(lo, Math.min(hi, P.apt[k] + (lo >= 20 ? 5 : 0)));
+  const fixed = (P.opts && P.opts.custom && P.opts.custom.apt) || {}; // 시작 설정에서 적은 자질은 태생의 테두리를 넘어도 그대로 둔다
+  for (const [k, [lo, hi]] of Object.entries(lim)) if (k in P.apt && !(k in fixed)) P.apt[k] = Math.max(lo, Math.min(hi, P.apt[k] + (lo >= 20 ? 5 : 0)));
   if (P.aptBorn) Object.assign(P.aptBorn, P.apt);
   // 산문 아래 마을의 아이는 열 살에 반드시 그 문을 넘는다
   if (st.sect && P.flags.sectAt) P.flags.sectAt.sure = false;

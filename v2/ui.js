@@ -11,6 +11,6 @@
       + '<p style="grid-column:1/-1;margin:4px 0 0;font-size:12.5px;color:#7b6d58">1490년에 태어난다. 1차 무림대전(1512~1517)이 스물두 살부터의 이야기가 된다. <a href="index.html">ver 1로 돌아가기</a></p>';
     box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { window.V2_START = b.dataset.st; try { sessionStorage.setItem('v2_start', b.dataset.st); } catch (e) {} draw(); });
   };
-  draw();
+  draw(); window.V2_DRAW_START = draw;
   go.parentNode.insertBefore(box, go);
 })();
