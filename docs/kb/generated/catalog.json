@@ -2484,10 +2484,10 @@
     {
       "path": "AGENTS.md",
       "category": "document",
-      "bytes": 1287,
+      "bytes": 1913,
       "domains": [],
-      "sha256": "a50210ab943373d24d2db10d08abdc79e2b49f4b9bef0df5062d40374a42f4c9",
-      "lines": 12,
+      "sha256": "a5327321c69905d72f27ec6225fdbb3796ebd996832829950305c5626cdaf796",
+      "lines": 13,
       "title": "프로젝트 공통 지침",
       "summary": "- 구조를 파악할 때 [README.md](README.md)와 [KB](docs/kb/index.md)에서 시작한다. 현재 구현·설계·과거 기록을 구분한다.",
       "role": "guidance",
