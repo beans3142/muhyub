@@ -2326,6 +2326,13 @@
   // 작은 깨달음: 내게 없는(또는 얕은) 묘리에 크게 당했을 때, 강한 상대의 수를 받아 냈을 때, 되받아쳤을 때.
   // 확률은 게임의 깨달음 공식(engine/scene.js insightBeat)을 따른다: 어려울수록·오성이 높을수록, 한 싸움에서 거듭될수록 줄어든다. 지도비무는 세 배.
   // 돈오: 한 싸움에 한 번, 드물게. 내력이 차오르고 묘리가 한꺼번에 깊어진다
+  // 2026-12-15 사용자: 깨달음이 너무 드물어 체감이 안 된다(한 판 한 번 이상 5~12%). 걸린 것이 클수록 자주 온다:
+  // 지도비무는 거의 매번, 목숨을 건 싸움·나보다 강한 상대는 한 판에 한 번쯤, 동급 비무는 가끔, 약한 상대는 드물게
+  function insightStakes(B) {
+    if (B.guide) return 9;
+    const me = B.fighters.me, strong = Object.values(B.fighters).some((f) => f.side === "foe" && !f.mob && f.alive && power4(f) > power4(me) * 1.1);
+    return strong ? 10 : B.spec.lethal ? 9 : B.spec.spar ? 2.5 : 1.5;
+  }
   function insightAfter(B, ev, plan) {
     const me = B.fighters.me;
     if (!me.alive || B.spec.sim) return;
@@ -2361,7 +2368,7 @@
       const p =
         (0.018 + 0.018 * hard) *
         (0.6 + (me.wit != null ? me.wit : 0.5)) *
-        (B.guide ? 3 : 1) *
+        insightStakes(B) *
         Math.pow(0.55, B.nIns) *
         (trSum(me, "insight") || 1);
       if (B.R() < p) {
