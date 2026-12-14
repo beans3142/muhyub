@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3cbd808789b2a6db2aa0feb19492018957cac2593e3d1e00d0e0ddfd65b8ff78`
+런타임 지문: `f0c0e218647c5ab592a04cdbcd584408ef8dbabc16fb7fb7594767160175f5a8`
 
 ## 도메인별 핵심 경로
 
@@ -742,7 +742,7 @@ base: `(없음)`
 | [engine/peril.js](../../../engine/peril.js) | 118 | index.html #166, v2/index.html #168 |
 | [engine/power.js](../../../engine/power.js) | 109 | index.html #145, v2/index.html #147 |
 | [engine/qi.js](../../../engine/qi.js) | 396 | index.html #141, v2/index.html #143 |
-| [engine/rapport.js](../../../engine/rapport.js) | 852 | index.html #158, v2/index.html #160 |
+| [engine/rapport.js](../../../engine/rapport.js) | 853 | index.html #158, v2/index.html #160 |
 | [engine/reader.js](../../../engine/reader.js) | 379 | index.html #129, v2/index.html #131 |
 | [engine/relationships.js](../../../engine/relationships.js) | 281 | index.html #208, v2/index.html #210 |
 | [engine/romance.js](../../../engine/romance.js) | 447 | index.html #154, v2/index.html #156 |
@@ -817,7 +817,7 @@ base: `(없음)`
 | [data/agebook.js](../../../data/agebook.js) | 216 | index.html #90, v2/index.html #90 |
 | [data/alleybook.js](../../../data/alleybook.js) | 132 | index.html #31, v2/index.html #31 |
 | [data/anchors.js](../../../data/anchors.js) | 260 | index.html #6, v2/index.html #6 |
-| [data/arts.js](../../../data/arts.js) | 10838 | index.html #13, v2/index.html #13 |
+| [data/arts.js](../../../data/arts.js) | 11267 | index.html #13, v2/index.html #13 |
 | [data/arts_basic.js](../../../data/arts_basic.js) | 84 | index.html #14, v2/index.html #14 |
 | [data/arts_heir.js](../../../data/arts_heir.js) | 124 | index.html #16, v2/index.html #16 |
 | [data/arts_named.js](../../../data/arts_named.js) | 80 | index.html #15, v2/index.html #15 |
@@ -837,7 +837,7 @@ base: `(없음)`
 | [data/eventbook.js](../../../data/eventbook.js) | 359 | index.html #29, v2/index.html #29 |
 | [data/events.js](../../../data/events.js) | 95 | index.html #114, v2/index.html #116 |
 | [data/factionbook.js](../../../data/factionbook.js) | 113 | index.html #37, v2/index.html #37 |
-| [data/factions.js](../../../data/factions.js) | 141 | index.html #2, v2/index.html #2 |
+| [data/factions.js](../../../data/factions.js) | 166 | index.html #2, v2/index.html #2 |
 | [data/factpatch.js](../../../data/factpatch.js) | 3943 | index.html #58, v2/index.html #58 |
 | [data/factpatch2.js](../../../data/factpatch2.js) | 127 | index.html #59, v2/index.html #59 |
 | [data/factpatch3.js](../../../data/factpatch3.js) | 56 | index.html #60, v2/index.html #60 |
@@ -888,7 +888,7 @@ base: `(없음)`
 | [data/orgbook.js](../../../data/orgbook.js) | 504 | index.html #43, v2/index.html #43 |
 | [data/orgbook2.js](../../../data/orgbook2.js) | 193 | index.html #47, v2/index.html #47 |
 | [data/orgforms.js](../../../data/orgforms.js) | 124 | index.html #152, v2/index.html #154 |
-| [data/origins.js](../../../data/origins.js) | 680 | index.html #20, v2/index.html #20 |
+| [data/origins.js](../../../data/origins.js) | 710 | index.html #20, v2/index.html #20 |
 | [data/origins_more.js](../../../data/origins_more.js) | 289 | index.html #22, v2/index.html #22 |
 | [data/outcomes.js](../../../data/outcomes.js) | 363 | index.html #69, v2/index.html #69 |
 | [data/outcomes_b1.js](../../../data/outcomes_b1.js) | 205 | index.html #70, v2/index.html #70 |
@@ -903,7 +903,7 @@ base: `(없음)`
 | [data/outcomes_b7.js](../../../data/outcomes_b7.js) | 307 | index.html #76, v2/index.html #76 |
 | [data/outcomes_b8.js](../../../data/outcomes_b8.js) | 131 | index.html #77, v2/index.html #77 |
 | [data/outcomes_b9.js](../../../data/outcomes_b9.js) | 105 | index.html #78, v2/index.html #78 |
-| [data/places.js](../../../data/places.js) | 216 | index.html #3, v2/index.html #3 |
+| [data/places.js](../../../data/places.js) | 219 | index.html #3, v2/index.html #3 |
 | [data/regions.js](../../../data/regions.js) | 625 | index.html #4, v2/index.html #4 |
 | [data/sagabook.js](../../../data/sagabook.js) | 364 | index.html #23, v2/index.html #23 |
 | [data/sagabook2.js](../../../data/sagabook2.js) | 77 | index.html #24, v2/index.html #24 |
@@ -932,7 +932,7 @@ base: `(없음)`
 | [data/sectbook.js](../../../data/sectbook.js) | 96 | index.html #42, v2/index.html #42 |
 | [data/sectoutcomes.js](../../../data/sectoutcomes.js) | 110 | index.html #65, v2/index.html #65 |
 | [data/sglines.js](../../../data/sglines.js) | 24 | index.html #17, v2/index.html #17 |
-| [data/signature.js](../../../data/signature.js) | 109 | index.html #18, v2/index.html #18 |
+| [data/signature.js](../../../data/signature.js) | 115 | index.html #18, v2/index.html #18 |
 | [data/situations.js](../../../data/situations.js) | 244 | index.html #89, v2/index.html #89 |
 | [data/spiritbook.js](../../../data/spiritbook.js) | 188 | index.html #33, v2/index.html #33 |
 | [data/standbook.js](../../../data/standbook.js) | 118 | index.html #94, v2/index.html #94 |
@@ -1099,7 +1099,7 @@ base: `(없음)`
 | [tools/gen_npc2.py](../../../tools/gen_npc2.py) | 187 | 직접 src 목록 없음 |
 | [tools/gen_npc3.py](../../../tools/gen_npc3.py) | 489 | 직접 src 목록 없음 |
 | [tools/gen_origins.js](../../../tools/gen_origins.js) | 123 | 직접 src 목록 없음 |
-| [tools/gen_places.js](../../../tools/gen_places.js) | 355 | 직접 src 목록 없음 |
+| [tools/gen_places.js](../../../tools/gen_places.js) | 358 | 직접 src 목록 없음 |
 | [tools/gen_portrait_meta.js](../../../tools/gen_portrait_meta.js) | 138 | 직접 src 목록 없음 |
 | [tools/gen_traits.js](../../../tools/gen_traits.js) | 233 | 직접 src 목록 없음 |
 | [tools/gen_v2_cast_prompts.py](../../../tools/gen_v2_cast_prompts.py) | 363 | 직접 src 목록 없음 |

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "3cbd808789b2a6db2aa0feb19492018957cac2593e3d1e00d0e0ddfd65b8ff78",
+  "runtimeFingerprint": "f0c0e218647c5ab592a04cdbcd584408ef8dbabc16fb7fb7594767160175f5a8",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -286,11 +286,11 @@
           "target": "v2/combat/engine/conditions.js"
         },
         {
-          "src": "data/factions.js?v=20261213evtax1",
+          "src": "data/factions.js?v=20261214v2fac2",
           "target": "data/factions.js"
         },
         {
-          "src": "data/places.js?v=20261213evtax1",
+          "src": "data/places.js?v=20261214v2fac2",
           "target": "data/places.js"
         },
         {
@@ -302,7 +302,7 @@
           "target": "data/names.js"
         },
         {
-          "src": "data/anchors.js?v=20261213evtax1",
+          "src": "data/anchors.js?v=20261214v2fac2",
           "target": "data/anchors.js"
         },
         {
@@ -330,7 +330,7 @@
           "target": "data/traits_lead.js"
         },
         {
-          "src": "data/arts.js?v=20261213evtax1",
+          "src": "data/arts.js?v=20261214v2fac2",
           "target": "data/arts.js"
         },
         {
@@ -350,7 +350,7 @@
           "target": "data/sglines.js"
         },
         {
-          "src": "data/signature.js?v=20261213evtax1",
+          "src": "data/signature.js?v=20261214v2fac2",
           "target": "data/signature.js"
         },
         {
@@ -358,7 +358,7 @@
           "target": "data/careers.js"
         },
         {
-          "src": "data/origins.js?v=20261213evtax1",
+          "src": "data/origins.js?v=20261214v2fac",
           "target": "data/origins.js"
         },
         {
@@ -738,11 +738,11 @@
           "target": "data/events.js"
         },
         {
-          "src": "data/starts.js?v=20261213evtax1",
+          "src": "data/starts.js?v=20261214v2fac2",
           "target": "data/starts.js"
         },
         {
-          "src": "data/canon.js?v=20261213evtax1",
+          "src": "data/canon.js?v=20261214v2fac2",
           "target": "data/canon.js"
         },
         {
@@ -762,7 +762,7 @@
           "target": "art/face_graph.js"
         },
         {
-          "src": "engine/world.js?v=20261213evtax1",
+          "src": "engine/world.js?v=20261214v2fac2",
           "target": "engine/world.js"
         },
         {
@@ -910,7 +910,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261214tangkid2",
+          "src": "engine/rapport.js?v=20261214v2fac2",
           "target": "engine/rapport.js"
         },
         {
@@ -922,7 +922,7 @@
           "target": "engine/bearing.js"
         },
         {
-          "src": "engine/sapa.js?v=20261213evtax1",
+          "src": "engine/sapa.js?v=20261214v2fac",
           "target": "engine/sapa.js"
         },
         {
@@ -1159,11 +1159,11 @@
           "target": "v2/combat/engine/conditions.js"
         },
         {
-          "src": "data/factions.js?v=20261213evtax1",
+          "src": "data/factions.js?v=20261214v2fac2",
           "target": "data/factions.js"
         },
         {
-          "src": "data/places.js?v=20261213evtax1",
+          "src": "data/places.js?v=20261214v2fac2",
           "target": "data/places.js"
         },
         {
@@ -1175,7 +1175,7 @@
           "target": "data/names.js"
         },
         {
-          "src": "data/anchors.js?v=20261213evtax1",
+          "src": "data/anchors.js?v=20261214v2fac2",
           "target": "data/anchors.js"
         },
         {
@@ -1203,7 +1203,7 @@
           "target": "data/traits_lead.js"
         },
         {
-          "src": "data/arts.js?v=20261213evtax1",
+          "src": "data/arts.js?v=20261214v2fac2",
           "target": "data/arts.js"
         },
         {
@@ -1223,7 +1223,7 @@
           "target": "data/sglines.js"
         },
         {
-          "src": "data/signature.js?v=20261213evtax1",
+          "src": "data/signature.js?v=20261214v2fac2",
           "target": "data/signature.js"
         },
         {
@@ -1231,7 +1231,7 @@
           "target": "data/careers.js"
         },
         {
-          "src": "data/origins.js?v=20261213evtax1",
+          "src": "data/origins.js?v=20261214v2fac",
           "target": "data/origins.js"
         },
         {
@@ -1619,11 +1619,11 @@
           "target": "data/events.js"
         },
         {
-          "src": "data/starts.js?v=20261213evtax1",
+          "src": "data/starts.js?v=20261214v2fac2",
           "target": "data/starts.js"
         },
         {
-          "src": "data/canon.js?v=20261213evtax1",
+          "src": "data/canon.js?v=20261214v2fac2",
           "target": "data/canon.js"
         },
         {
@@ -1643,7 +1643,7 @@
           "target": "art/face_graph.js"
         },
         {
-          "src": "engine/world.js?v=20261213evtax1",
+          "src": "engine/world.js?v=20261214v2fac2",
           "target": "engine/world.js"
         },
         {
@@ -1791,7 +1791,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261214tangkid2",
+          "src": "engine/rapport.js?v=20261214v2fac2",
           "target": "engine/rapport.js"
         },
         {
@@ -1803,7 +1803,7 @@
           "target": "engine/bearing.js"
         },
         {
-          "src": "engine/sapa.js?v=20261213evtax1",
+          "src": "engine/sapa.js?v=20261214v2fac",
           "target": "engine/sapa.js"
         },
         {
@@ -2011,7 +2011,7 @@
           "target": "v2/data/people.js"
         },
         {
-          "src": "v2/data/leads.js?v=20261213evtax1",
+          "src": "v2/data/leads.js?v=20261214v2fac2",
           "target": "v2/data/leads.js"
         },
         {
@@ -2019,7 +2019,7 @@
           "target": "v2/data/peers.js"
         },
         {
-          "src": "v2/data/world.js?v=20261213evtax1",
+          "src": "v2/data/world.js?v=20261214v2fac2",
           "target": "v2/data/world.js"
         },
         {
@@ -2043,7 +2043,7 @@
           "target": "v2/data/evtax.js"
         },
         {
-          "src": "v2/engine/v2.js?v=20261213evtax1",
+          "src": "v2/engine/v2.js?v=20261214v2fac",
           "target": "v2/engine/v2.js"
         },
         {
@@ -18419,9 +18419,9 @@
     {
       "path": "data/anchors.js",
       "category": "data",
-      "bytes": 33226,
+      "bytes": 33251,
       "domains": [],
-      "sha256": "4f7ecff697a62c0ef271445a1561d221add55984d067725f063087c4563cf709",
+      "sha256": "b8fd3cd6f916f02406d9472ef86d8e9bc74f4652d00e3a00e93a8dd0bb4be9a8",
       "lines": 260,
       "summary": "닻(anchor) 데이터. 규칙: docs/p8-world.md 4장(분기 처리), docs/p8-lineage.md(계통·흐름 장치). 일반 개파는 data/factions.js의 from 범위로 처리한다. 여기 있는 것은 서사가 붙은 사건뿐이다.  k  종류: 정사 | 메인 | 계통 | 혈겁 | 연합 | 흑막 | 유산",
       "registrations": [],
@@ -18439,12 +18439,12 @@
     {
       "path": "data/arts.js",
       "category": "data",
-      "bytes": 2598181,
+      "bytes": 2711828,
       "domains": [
         "cultivation"
       ],
-      "sha256": "3851e5ea227f8faa77edb911b236cc7c6d3c18b899efc969609a7b3da1cebfde",
-      "lines": 10838,
+      "sha256": "be3518fa8e01de4a8d8059abc57631b19e44f860ee05a2e4e009c5ed6548d010",
+      "lines": 11267,
       "summary": "무공 데이터 (자동 생성: node tools/gen_arts.js, 규칙: docs/p3-arts.md). 손으로 고치지 말고 생성기를 고친다. n 이름, k 종류, g 등급(삼류·이류·일류·상승·절세·신공), f 세력 id(free=무소속), tg 꼬리표(마공·사공·독문·가전·비전), yy 음양, wx 오행, sp 특",
       "registrations": [],
       "loadedBy": [
@@ -18587,9 +18587,9 @@
     {
       "path": "data/canon.js",
       "category": "data",
-      "bytes": 356452,
+      "bytes": 411011,
       "domains": [],
-      "sha256": "cbad0af03ac2d42ef869c2cba0bb55099f0f0f6599181b7d60146a348a553e4b",
+      "sha256": "6b839bc3f176fedae637ff39be872e40dc927e28159eae36ddc8dea6c3c08eb6",
       "lines": 2,
       "summary": "자동 생성: node tools/gen_canon.js. 손으로 고치지 않는다.",
       "registrations": [],
@@ -18851,10 +18851,10 @@
     {
       "path": "data/factions.js",
       "category": "data",
-      "bytes": 82951,
+      "bytes": 103217,
       "domains": [],
-      "sha256": "69a52736dbabf338ba70494d740cbb99cd0de273768e362051f5e90fac25f21c",
-      "lines": 141,
+      "sha256": "b70c0cbfdb204275b9d8b40e8d62644022346c813d793c1dba68752d809c75a7",
+      "lines": 166,
       "summary": "세력 데이터 (단일 정본). 규칙: docs/p4-factions.md. 이전 world.js FACTIONS·tools/faction_styles.js·FACTIONS2를 합쳤다. cat 계열, t 성향(정·중·사·마·관·암), rel 종교(불·도·마·없음), lad 직위 사다리(LADDERS 키), at 근거지(pla",
       "registrations": [],
       "loadedBy": [
@@ -19889,11 +19889,11 @@
     {
       "path": "data/origins.js",
       "category": "data",
-      "bytes": 98233,
+      "bytes": 102946,
       "domains": [],
-      "sha256": "7a3dacba52d7604f3cec25d1367d094e0c17dde0abc8cdd1c1ee1455561721be",
-      "lines": 680,
-      "summary": "출신 데이터 (자동 생성: node tools/gen_origins.js). 총 675종, 가중치 합 2264.2",
+      "sha256": "343962517fc0310de0f14e107e0b615eec16e7f7f542c2580db947b6581da7bd",
+      "lines": 710,
+      "summary": "출신 데이터 (자동 생성: node tools/gen_origins.js). 총 705종, 가중치 합 2299.7",
       "registrations": [],
       "loadedBy": [
         {
@@ -20189,10 +20189,10 @@
     {
       "path": "data/places.js",
       "category": "data",
-      "bytes": 24761,
+      "bytes": 25210,
       "domains": [],
-      "sha256": "c3aa54ba5a7816a8c45504ad89990091f6302083906dd09810cda669c8101188",
-      "lines": 216,
+      "sha256": "fe6515d69ecf02a8141d930e22726b0fb862fe2d8fc651a97d5239a8a72455da",
+      "lines": 219,
       "summary": "자동 생성: node tools/gen_places.js. 규칙: docs/p8-geography.md. 손으로 고치지 않는다. t 종류: 산 / 물 / 관문 / 성 / 진 / 섬 / 새외 / 특수. r 지역(data/regions.js), x·y 지도 좌표(viewBox 0 0 640 520), v 영역 값",
       "registrations": [],
       "loadedBy": [
@@ -20797,10 +20797,10 @@
     {
       "path": "data/signature.js",
       "category": "data",
-      "bytes": 29265,
+      "bytes": 30976,
       "domains": [],
-      "sha256": "a147f6bf6bef077ef222a4781b87bab936f1174db02d593a02343513b378982b",
-      "lines": 109,
+      "sha256": "4488f45486645098d254f7cf68f305b8f4477465fdf81976fb9c878e72141bc4",
+      "lines": 115,
       "summary": "세력별 대표 무공 이름 (자동 생성: node tools/gen_arts.js). 세력 103개, 세력당 15~25개. 세부는 ARTS에서 이름으로 찾는다 입문하면 삼류부터 받고, 직책·배분이 오르면 윗등급을 전수받는다(4단계). 상승·절세는 진전제자·장로·후계자 몫",
       "registrations": [],
       "loadedBy": [
@@ -20877,9 +20877,9 @@
     {
       "path": "data/starts.js",
       "category": "data",
-      "bytes": 78786,
+      "bytes": 103592,
       "domains": [],
-      "sha256": "a0f8a9c3c860e9fb486289a935015d69637feb7bc2d9769ed243f8ad392408e1",
+      "sha256": "aa05775238c3a633b6fb62ab7722aa69be85ebb288c6dddd9bad5f87451a55ae",
       "lines": 2,
       "summary": "자동 생성: node tools/gen_canon.js. 손으로 고치지 않는다.",
       "registrations": [],
@@ -23121,14 +23121,14 @@
     {
       "path": "docs/v2-arms.md",
       "category": "document",
-      "bytes": 34757,
+      "bytes": 68291,
       "domains": [
         "cultivation"
       ],
-      "sha256": "b7d8a610b6d676f13071cd710dc8bc28e6e59ed01ad0d20b596b3daa565b5236",
-      "lines": 281,
+      "sha256": "017d641d84df0be54450c1d0247e4bcab8804a8b8a5f2a6944b5802a7b28f11d",
+      "lines": 444,
       "title": "ver 2 병기와 기보",
-      "summary": "무림인이 드는 병기와 몸에 지니는 기보를 다룬다. 갈래와 등급, 재료와 산지, 장인 집안, 경지와 병기의 관계, 손질과 수리, 1490년의 이름난 병기, 얻는 길과 값, 사건 재료를 정한다. 이미 있는 규칙은 링크만 하고 빈 곳을 채운다.",
+      "summary": "무림인이 드는 병기와 몸에 지니는 기보를 다룬다. 갈래와 등급, 재료와 산지, 장인 집안, 경지와 병기의 관계, 손질과 수리, 1490년의 이름난 병기와 그 뒤의 행방, 얻는 길과 값, 사건 재료, 주요 인물의 병기가 이 체계의 어디에 드는지, 주요 인물과 큰 사건에 닿는 고리를 정한다. 이미 있는 규칙은 링크만 하고 빈 곳을 채운다.",
       "role": "design-reference",
       "headings": [
         "ver 2 병기와 기보",
@@ -23146,21 +23146,24 @@
         "6. 병기가 경지를 견디는가",
         "7. 손질, 파손, 수리",
         "8. 이름난 병기 (1490년)",
+        "8-1. 주인이 바뀌는 길 (1490~1639)",
         "9. 기보",
         "10. 얻는 길과 값",
         "11. 사건 재료",
-        "12. 엔진·데이터와 다른 점과 남은 것"
+        "12. 명병이 없는 주요 인물의 병기",
+        "13. 주요 인물과 큰 사건에 닿는 고리",
+        "14. 엔진·데이터와 다른 점과 남은 것"
       ]
     },
     {
       "path": "docs/v2-arts.md",
       "category": "document",
-      "bytes": 70875,
+      "bytes": 129169,
       "domains": [
         "cultivation"
       ],
-      "sha256": "64b3925dd1371a90b5b65dbc35533f1a6e69c0d5e160c584b3526e9612ce801a",
-      "lines": 485,
+      "sha256": "d78dc8accbdea30c3f93193dd35a8200835a8abf138d2e9e2e932c96eb3e7e98",
+      "lines": 697,
       "title": "ver 2 무공",
       "summary": "ver 2 세계에서 무공이 무엇이고, 누가 무엇을 어디까지 쥐고, 어떻게 넘어가고 사라지는지 정한다. 무공 하나의 칸, 이름에서 효과를 만드는 규칙, 성취와 계보의 셈, 특수효과와 고유 효과는 [p3-arts.md](p3-arts.md)에 있고 여기서 되풀이하지 않는다. 경지는 [v2-realms.md](v2-realms.md)가 정본이다. 경지는 내공·깨",
       "role": "design-reference",
@@ -23231,12 +23234,12 @@
     {
       "path": "docs/v2-clans.md",
       "category": "document",
-      "bytes": 39319,
+      "bytes": 67194,
       "domains": [
         "world"
       ],
-      "sha256": "3405c21e6c050b16a2fc61ae6e6dba721a8d331e1d31ae0fbf604685d0ddf615",
-      "lines": 338,
+      "sha256": "d2ec6db3ae649dc50696fa9c7f556340150ca8cf32a9c80e85e9678f61decc57",
+      "lines": 430,
       "title": "ver 2 세가: 오대세가 밖의 집안들",
       "summary": "오대세가 밖의 세가 스물한 곳을 다룬다. 데이터 `FACTIONS`에서 `lad==='clan'`이면서 오대세가가 아닌 곳 전부다. 집안마다 그 집을 그 집답게 만드는 축을 골라 적었고, 끝에 집안 사이의 혼인과 원한, 아직 엔진과 데이터에 없는 것을 둔다.",
       "role": "design-reference",
@@ -23270,6 +23273,8 @@
         "대리단가(段家) — 운남 대리, 중세가, 정",
         "혁련세가(赫連世家) — 요동 요양, 중세가, 정",
         "집안 사이의 혼인과 원한",
+        "1490년 뒤의 일과 주요 인물에 닿는 고리",
+        "같은 성 인물과의 핏줄",
         "남은 것"
       ]
     },
@@ -23295,12 +23300,12 @@
     {
       "path": "docs/v2-elixirs-beasts.md",
       "category": "document",
-      "bytes": 70058,
+      "bytes": 92627,
       "domains": [
         "cultivation"
       ],
-      "sha256": "2e7e79401a4a2fa26f6faa2d4cfb6916c3fc5faf3db266d19005a5ad27ee1d81",
-      "lines": 447,
+      "sha256": "6912d0c27c895521bb019b4fd0d5a1129dd39bbe879dafe2d7d7a4b9dcc9d2be",
+      "lines": 525,
       "title": "ver 2 영약, 영물, 방술",
       "summary": "이 문서는 영약과 그것을 빚는 곳, 영물과 맹수와 신수, 짐승을 길들이는 일, 부적·강시·고독 같은 방술을 다룬다. 영약 하나를 먹을 때 얼마를 받는지는 [v2-realms.md](v2-realms.md) 5절 「영약을 받는 몫」이 정했고 엔진에 들어가 있다. 이 문서는 그 규칙을 바꾸지 않는다. 그 바깥, 곧 약이 어디서 와서 누구 손을 거쳐 누구 입에 ",
       "role": "design-reference",
@@ -23315,6 +23320,7 @@
         "1-5. 값과 유통",
         "1-6. 문파가 영약을 내리는 규칙",
         "1-7. 영약을 둘러싼 사람들",
+        "1-8. 극품의 장부",
         "2. 영물",
         "2-1. 연수와 강함",
         "2-2. 종류",
@@ -23337,7 +23343,8 @@
         "6-7. 정파의 시선",
         "7. 엔진·데이터와 다른 점",
         "8. 구현 순서 제안",
-        "9. 남은 것"
+        "9. 주요 인물과 큰 사건에 닿는 고리",
+        "10. 남은 것과 어긋남"
       ]
     },
     {
@@ -23440,9 +23447,9 @@
     {
       "path": "docs/v2-handoff.md",
       "category": "document",
-      "bytes": 36610,
+      "bytes": 36588,
       "domains": [],
-      "sha256": "514ec42941b346fe0d1318e9eaa30e9d178b54bd8ca9583ecb3b707e7800dd90",
+      "sha256": "857a013f378932642fb436347ab786a1c4cbe8d87d5895d717620bd07d61d4f2",
       "lines": 437,
       "title": "ver 2 세계 설계 인수인계 (2026-12-10)",
       "summary": "클라우드 세션이 이 문서만 보고 끝까지 작업하고 커밋·푸시할 수 있게 쓴 인수인계다. 남은 작업은 4장 A~D 순서로 하고, 5장의 검사를 통과하면 6장대로 푸시한다.",
@@ -23516,10 +23523,10 @@
     {
       "path": "docs/v2-leads.md",
       "category": "document",
-      "bytes": 670792,
+      "bytes": 671223,
       "domains": [],
-      "sha256": "fbadf7269964f369f8eb94c93871d89eff34f47d5cac4cfbe318ad33080b5000",
-      "lines": 8546,
+      "sha256": "ebf56f330f8aaf63588874e60dfd2cdb47a0b98dc70a51f63b3a435a4a7e974e",
+      "lines": 8547,
       "title": "ver 2 주요 인물 128명의 상세 설계",
       "summary": "ver 2의 주요 인물 128명을 한 사람씩 적는다. 주연 36명, 조연 56명, 단역 36명이다. 사람은 [`v2/data/people.js`](../v2/data/people.js)의 `G.V2_PEOPLE`과 또래 [`v2/data/peers.js`](../v2/data/peers.js)의 `G.V2_PEERS`에서 골랐다. 데이터는 [`v2/data",
       "role": "design-reference",
@@ -23622,12 +23629,12 @@
     {
       "path": "docs/v2-mid-sects.md",
       "category": "document",
-      "bytes": 59773,
+      "bytes": 118740,
       "domains": [
         "world"
       ],
-      "sha256": "a42fabc8ce3f0fba9bd758dc5efd05071e2d14b954381081327555b350fa546e",
-      "lines": 535,
+      "sha256": "15bce6fc809a38781ac98a52298e09cefed55a5818d0f7968f431f613915351e",
+      "lines": 819,
       "title": "ver 2 중형·소형 문파",
       "summary": "구파일방, 오대세가, 대형 문파 여덟 곳 밖의 정파와 중립 문파를 적는다. 세력 데이터(`FACTIONS`)의 문파 가운데 구파와 대형 문파가 아닌 곳, [v2-jeongpa-1490.md](v2-jeongpa-1490.md) 6절의 화경 문주 문파 네 곳, 그리고 [v2-forces.md](v2-forces.md) 1절 지도에서 비어 있던 성을 채우려고 ",
       "role": "design-reference",
@@ -23665,11 +23672,13 @@
         "기련파(祁連派) — 감숙 기련산, 제자 예순",
         "태백검파(太白劍派) — 섬서 태백산, 제자 마흔",
         "신의문(神醫門) — 호북 무창, 의원과 제자 서른",
-        "검객 문하(劍客門下) — 남직례 소흥, 스승 하나에 제자 몇",
+        "검객 문하(劍客門下) — 절강 소흥, 스승 하나에 제자 몇",
         "고을 무관",
         "6. 문파 사이의 줄",
         "7. 새외의 문파",
-        "8. 남은 것"
+        "8. 주요 인물과 큰 사건에 닿는 고리",
+        "화경 문주 네 곳",
+        "데이터에 있는 중형 문파"
       ]
     },
     {
@@ -23746,12 +23755,12 @@
     {
       "path": "docs/v2-regions.md",
       "category": "document",
-      "bytes": 43013,
+      "bytes": 93681,
       "domains": [
         "world"
       ],
-      "sha256": "af610d8b4283e27be05980da9a349a3cb8852bcf1ae98eba7434db6c3496319f",
-      "lines": 438,
+      "sha256": "2f51c767c52753cdafd6c1ccf69417e5e23976c875ac1936beeefa34ac5ef4c8",
+      "lines": 687,
       "title": "ver 2 지역과 관",
       "summary": "이 문서는 1490년 무렵 명나라 각 성의 땅과 사람과 돈, 그리고 그 땅을 다스리는 관의 아래쪽 짜임을 적는다. 1부는 성마다 지형과 기후, 돈과 길, 민심, 무림에서 그 땅이 갖는 뜻, 흔한 사건 재료, 대표 고을을 적는다. 2부는 [v2-forces.md](v2-forces.md) 4절(금의위·동창·금군·서북 위소·황실 공봉) 아래의 지방 관아와 위소",
       "role": "design-reference",
@@ -23790,6 +23799,7 @@
         "관인과 무림인이 엮이는 날들",
         "무공을 익힌 관인",
         "성마다 대표 관인 (1490년)",
+        "북경의 줄과 고을의 관인",
         "플레이어가 관인이 되면",
         "남은 것"
       ]
@@ -23797,12 +23807,12 @@
     {
       "path": "docs/v2-sapa.md",
       "category": "document",
-      "bytes": 37732,
+      "bytes": 83927,
       "domains": [
         "world"
       ],
-      "sha256": "591fc216cc03bd1a1f0436e927aa0fbcdd1d060bdf3da850ad3205dae11b6d63",
-      "lines": 243,
+      "sha256": "da340355c53db97ac2e395339c1dc811fbc6cae307ae787cbfceaf89b7abe7ec",
+      "lines": 446,
       "title": "ver 2 사파: 방파와 뒷골목",
       "summary": "사파를 땅 단위로 내려가 적는다. 고을마다 누가 부두와 도박장과 기루를 쥐는지, 방파마다 무엇으로 먹고 어떤 율법으로 사람을 묶는지, 플레이어가 그 바닥에 들면 무엇이 달라지는지를 다룬다. 기준 해는 1490년이다.",
       "role": "design-reference",
@@ -23829,17 +23839,24 @@
         "흑점(黑店): 도시마다 하나",
         "철장방(鐵掌幫): 창덕의 전장",
         "주선진: 흑사방의 옛 뿌리",
+        "귀영방(鬼影幫): 무호 쌀 시장의 그림자",
         "북경: 관의 눈 아래",
         "5. 섬서와 사천: 옛 도읍과 협곡의 독",
         "서안: 서시의 의리",
         "중경: 독룡방과 그 뒤",
+        "가릉방(嘉陵幫): 독룡방이 비운 나루",
         "성도: 당가의 성",
         "6. 남쪽 바다: 해금 아래의 장사",
         "광주와 불산",
         "천주 해사방과 월항 흑조방",
         "7. 녹림의 산채와 장강의 수채",
-        "8. 흑막과 변경, 그리고 다른 문서의 몫",
-        "9. 남은 것"
+        "태행산 총채 취의청(聚義廳): 산의 법",
+        "복우산 호두채(虎頭寨): 군율의 산채",
+        "대별산 청풍채(淸風寨): 마을의 산채",
+        "진령 흑운채(黑雲寨): 법을 어긴 산채",
+        "무릉산 도원채(桃源寨): 련과 녹림 사이의 문",
+        "장강 수로채: 물의 법",
+        "8. 흑막과 변경, 그리고 다른 문서의 몫"
       ]
     },
     {
@@ -23931,12 +23948,12 @@
     {
       "path": "docs/v2-world-150-seed.md",
       "category": "document",
-      "bytes": 64485,
+      "bytes": 65258,
       "domains": [],
-      "sha256": "a557a248b3d9a68d3e359224ee2490d27165666ce98dacd45f31efddf57317ed",
-      "lines": 834,
+      "sha256": "1a89815816c520e238991eaed9b7d2c231c52bcc67395d219bb28638ab50e248",
+      "lines": 836,
       "title": "정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/chronicle150.js 출력 그대로)",
-      "summary": "- 1570 blood_calamity2: ruled",
+      "summary": "**정본 우선순위.** 이 문서는 시뮬레이션이 뽑은 원본이고, 손으로 다듬은 정본이 아니다. 이 문서와 손으로 다듬은 문서([v2-world-150.md](v2-world-150.md), [v2-forces.md](v2-forces.md), [v2-leads.md](v2-leads.md)와 그 뒤의 설정 문서들)가 부딪치면 다듬은 쪽이 이긴다. 이 문서는 ",
       "role": "design-seed",
       "headings": [
         "정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/chronicle150.js 출력 그대로)",
@@ -23949,12 +23966,12 @@
     {
       "path": "docs/v2-world-150.md",
       "category": "document",
-      "bytes": 78139,
+      "bytes": 79498,
       "domains": [
         "world"
       ],
-      "sha256": "2c307e27473fd6a4778e4781d8a63b2b5f6a64e84d7d767227071edc0a2ef8ed",
-      "lines": 524,
+      "sha256": "fff7e0df9a3c4853caeffc57388a6c7201532d4230bbea752d0a5119d08bde3f",
+      "lines": 528,
       "title": "ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지",
       "summary": "이 문서는 ver 2의 세계 하나를 정한다. 세계는 1490년부터 1639년까지 150년이다. 모든 생은 이 150년 안 어딘가에서 태어난다. 세계 쪽 인물과 큰 사건은 매 생 같고, 언제 어디서 태어나느냐에 따라 누구를 몇 살에 어떤 자리에서 만나는지가 달라진다. 주인공은 특정 세력에 묶이지 않는다.",
       "role": "design-reference",
@@ -25433,12 +25450,12 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 105499,
+      "bytes": 105700,
       "domains": [
         "relationships"
       ],
-      "sha256": "4c6f7190bcaafec521af1a2981feb0506b8f2ff5521b90d11c39178a6a276e06",
-      "lines": 852,
+      "sha256": "e90e8e7f44d6c834921a7903e9eb0f88ca612232fe7eaf98320d41d4ef838528",
+      "lines": 853,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
         "RP",
@@ -25526,9 +25543,9 @@
     {
       "path": "engine/sapa.js",
       "category": "code",
-      "bytes": 20799,
+      "bytes": 20810,
       "domains": [],
-      "sha256": "ec8d164519069508d4e09eb15453446a5afa7093f20bbb9582e46946902694a9",
+      "sha256": "a38caf47edbba77e35127af00055557336a99761dc4c53c3119d059ae3141c05",
       "lines": 216,
       "summary": "사마외도의 생태(2026-12-09 사용자: 「사마외도에 대해 좀 더 학습하고 적합한 이벤트와 생태 구축」, 「사파도 훈련·무사 지원은 있되 사람을 아끼지 않고 갈아 넣는 느낌」). 장르 공통 구조(docs/무협-클리셰-사전.md 9-0·9-3·9-4·9-6·13-6, 둘 이상 작품에서 되풀이되는 것만): - 사파는 강자",
       "registrations": [
@@ -25935,11 +25952,11 @@
     {
       "path": "engine/world.js",
       "category": "code",
-      "bytes": 40540,
+      "bytes": 40669,
       "domains": [
         "world"
       ],
-      "sha256": "266b0e6aecae57ad48f1a36c9ba241435bead0641b2b67511899a466098dce2c",
+      "sha256": "dcd21cdeb1181a29bf6587f554915718d497e25f879a7b2d2f66a8174de386c4",
       "lines": 564,
       "summary": "세계 시뮬레이션. 규칙: docs/p8-world.md, docs/p8-lineage.md, lore.md 5장. DOM을 쓰지 않는다. 같은 seed와 같은 데이터면 같은 세계가 나온다. 필요 데이터: FACTIONS, RIVALS, ALLIES, ALLIANCE_MEMBERS(data/factions.js), ANCH",
       "registrations": [],
@@ -25981,11 +25998,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 275849,
+      "bytes": 275845,
       "domains": [
         "presentation"
       ],
-      "sha256": "d2b57a5e8d5ab95c0efd716cbe2206e2190def204210c967aa7edf61fa2388e1",
+      "sha256": "42857e0f6713d43055b84546cf574b437ffb44092d35a98f51ccb792df290835",
       "lines": 1940
     },
     {
@@ -27555,9 +27572,9 @@
     {
       "path": "tools/check_story.js",
       "category": "tool",
-      "bytes": 6455,
+      "bytes": 6469,
       "domains": [],
-      "sha256": "e72cf6732a25ff0d09404963250ce51c45789895ef4887e1a6973a62f572ea33",
+      "sha256": "b2e1b0febbcc435c72b92714e4a60ee2a163b3e6893f52d75219f8ca88622173",
       "lines": 88,
       "summary": "데이터 연결, 숙명 분기, 재난과 포로 상태의 회귀 검산.",
       "registrations": []
@@ -27985,10 +28002,10 @@
     {
       "path": "tools/gen_places.js",
       "category": "tool",
-      "bytes": 33317,
+      "bytes": 33732,
       "domains": [],
-      "sha256": "6d4198da6af746ba3943d03015e52ecaf5d92dc7a585650518a020cbcf9bd871",
-      "lines": 355,
+      "sha256": "293822d38ac8f480d4313e8b6cb3d4c8a1d7ae2975f667365e6db906fb491f91",
+      "lines": 358,
       "summary": "지명·지역 데이터를 만든다. 규칙: docs/p8-geography.md. 실행: node tools/gen_places.js  → data/places.js, data/regions.js (검사 결과를 출력한다) 지명 좌표: 기존 78곳은 손으로 놓은 좌표를 그대로 쓴다. 새 중원 지명은 경도·위도를 적고, 기존 지명 ",
       "registrations": []
     },
@@ -28649,9 +28666,9 @@
     {
       "path": "tools/v2_leads_doc.js",
       "category": "tool",
-      "bytes": 5471,
+      "bytes": 5475,
       "domains": [],
-      "sha256": "844953a5207a03456b1fa68ae39d0db55d1ed85744e89279a601f136dc1bc2fb",
+      "sha256": "38871fa8a83fffe6755abe935097891928108f44a9e1fb7a091b016f1b880ffb",
       "lines": 90,
       "summary": "docs/v2-leads.md를 v2/data/leads.js(G.V2_LEADS)에서 다시 만든다. node tools/v2_leads_doc.js 머리말(## 차례 앞)과 끝의 「## 어긋남」 절은 지금 문서에서 그대로 가져온다. 사람 절만 다시 쓴다.",
       "registrations": []
@@ -29661,11 +29678,11 @@
     {
       "path": "v2/data/leads.js",
       "category": "data",
-      "bytes": 700816,
+      "bytes": 702381,
       "domains": [
         "world"
       ],
-      "sha256": "f5924b132ecc7882886af99db48d3e0b2b44ec5006ab418589e908217e4eef59",
+      "sha256": "130313bb9a7da4563991e1d68e7b0603164962db16fda004a09bcbbf673dfac2",
       "lines": 9632,
       "summary": "ver 2 주연·조연·단역 128명의 상세 설계(등급, 성격, 외형, 특성, 고정 사실, 기본 흐름, 갈림 조건, 주인공과의 엮임, 무공, 관계). 사람이 읽는 판은 docs/v2-leads.md. id는 v2/data/people.js의 G.V2_PEOPLE id와 같다. traits의 이름은 v1 data/traits",
       "registrations": [],
@@ -29737,7 +29754,7 @@
       "domains": [
         "world"
       ],
-      "sha256": "5ac70f2e1bd3bfef0822e547d993d9c3a6c644ceb99781fd0b52cc8b1120cc92",
+      "sha256": "88335392a4e09929d09942da40bf6a9a86d6447c42c76474818fa3846c32ad93",
       "lines": 188,
       "summary": "ver 2 세계 데이터: 세력, 자리, 큰 사건, 시작점. 규칙: docs/v2-phase1.md, 세계: docs/v2-world-150.md, 세력: docs/v2-forces.md 사람은 v2/data/people.js(자동 생성)와 v2/data/peers.js(후기지수·또래)에 있다. ---- 세력 ---- ve",
       "registrations": [],
@@ -29792,11 +29809,11 @@
     {
       "path": "v2/engine/v2.js",
       "category": "code",
-      "bytes": 100674,
+      "bytes": 100713,
       "domains": [
         "world"
       ],
-      "sha256": "6e430d91d7e077c988111caedb63b1386a15dd7c0d7e2e937ea62efe745fec89",
+      "sha256": "d12cbb5b9ead05f21f6536d2aeda36e795c9af100e77104d610f8e6ab35fe547",
       "lines": 1177,
       "summary": "ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/v2-phase1.md, 검사: docs/v2-gates.md ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIFE.D.plan/slot)에 ",
       "registrations": [
@@ -29818,11 +29835,11 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 286937,
+      "bytes": 286932,
       "domains": [
         "presentation"
       ],
-      "sha256": "5fa35c79b7ce5113f631f5a9c4a587853102492549d41d009a944ce5460a0ebe",
+      "sha256": "a7fe626f89fd1f9f9d99ffb4772f5817be5557f0ebd267a3f429c72d5770718e",
       "lines": 1998
     },
     {
