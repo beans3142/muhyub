@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "791016b8a1a92b7daa2ea1e4a8a896848d9ab35a9a70218e7653417e8cb3fccd",
+  "runtimeFingerprint": "e771fb6be76258df3d94306beccbb324b464d3eb5a02c42a31c51b53ddecc20b",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -862,7 +862,7 @@
           "target": "engine/marks.js"
         },
         {
-          "src": "engine/heart.js?v=20261214tangkid1",
+          "src": "engine/heart.js?v=20261214tangkid2",
           "target": "engine/heart.js"
         },
         {
@@ -886,7 +886,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261214tangkid1",
+          "src": "engine/orgs.js?v=20261214tangkid2",
           "target": "engine/orgs.js"
         },
         {
@@ -906,7 +906,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261214tangkid1",
+          "src": "engine/rapport.js?v=20261214tangkid2",
           "target": "engine/rapport.js"
         },
         {
@@ -970,7 +970,7 @@
           "target": "engine/cult.js"
         },
         {
-          "src": "engine/voice2.js?v=20261213evtax1",
+          "src": "engine/voice2.js?v=20261214tangkid2",
           "target": "engine/voice2.js"
         },
         {
@@ -1098,7 +1098,7 @@
           "target": "v2/combat/engine/bout.js"
         },
         {
-          "src": "engine/continuity.js?v=20261214tangkid1",
+          "src": "engine/continuity.js?v=20261214tangkid2",
           "target": "engine/continuity.js"
         },
         {
@@ -1242,7 +1242,7 @@
           "target": "engine/marks.js"
         },
         {
-          "src": "engine/heart.js?v=20261214tangkid1",
+          "src": "engine/heart.js?v=20261214tangkid2",
           "target": "engine/heart.js"
         },
         {
@@ -1266,7 +1266,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261214tangkid1",
+          "src": "engine/orgs.js?v=20261214tangkid2",
           "target": "engine/orgs.js"
         },
         {
@@ -1286,7 +1286,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261214tangkid1",
+          "src": "engine/rapport.js?v=20261214tangkid2",
           "target": "engine/rapport.js"
         },
         {
@@ -1350,7 +1350,7 @@
           "target": "engine/cult.js"
         },
         {
-          "src": "engine/voice2.js?v=20261213evtax1",
+          "src": "engine/voice2.js?v=20261214tangkid2",
           "target": "engine/voice2.js"
         },
         {
@@ -1478,7 +1478,7 @@
           "target": "v2/combat/engine/bout.js"
         },
         {
-          "src": "engine/continuity.js?v=20261214tangkid1",
+          "src": "engine/continuity.js?v=20261214tangkid2",
           "target": "engine/continuity.js"
         },
         {
@@ -2119,7 +2119,7 @@
           "target": "engine/marks.js"
         },
         {
-          "src": "engine/heart.js?v=20261214tangkid1",
+          "src": "engine/heart.js?v=20261214tangkid2",
           "target": "engine/heart.js"
         },
         {
@@ -2143,7 +2143,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261214tangkid1",
+          "src": "engine/orgs.js?v=20261214tangkid2",
           "target": "engine/orgs.js"
         },
         {
@@ -2163,7 +2163,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261214tangkid1",
+          "src": "engine/rapport.js?v=20261214tangkid2",
           "target": "engine/rapport.js"
         },
         {
@@ -2227,7 +2227,7 @@
           "target": "engine/cult.js"
         },
         {
-          "src": "engine/voice2.js?v=20261213evtax1",
+          "src": "engine/voice2.js?v=20261214tangkid2",
           "target": "engine/voice2.js"
         },
         {
@@ -2355,7 +2355,7 @@
           "target": "v2/combat/engine/bout.js"
         },
         {
-          "src": "engine/continuity.js?v=20261214tangkid1",
+          "src": "engine/continuity.js?v=20261214tangkid2",
           "target": "engine/continuity.js"
         },
         {
@@ -25017,12 +25017,12 @@
     {
       "path": "engine/continuity.js",
       "category": "code",
-      "bytes": 20548,
+      "bytes": 21552,
       "domains": [
         "relationships"
       ],
-      "sha256": "1accf0cef61f74b1bd0158b8809ba0c744737512010528c0b68dbfde0b1244df",
-      "lines": 109,
+      "sha256": "0da046769561ae055533e3b20f163d04790a3bb8f159eab20ccfca1332e5331e",
+      "lines": 114,
       "summary": "Player-known event history: physical access, learned experience and the consequences of chosen actions.",
       "registrations": [],
       "loadedBy": [
@@ -25509,12 +25509,12 @@
     {
       "path": "engine/heart.js",
       "category": "code",
-      "bytes": 70809,
+      "bytes": 71514,
       "domains": [
         "traits"
       ],
-      "sha256": "f07204504f41c7f3bd5a903cb6a398a13b42c62155ceac0977b609f96ed28ed3",
-      "lines": 622,
+      "sha256": "954c94ade0d1b84d7c12ada487b09f3fed737b3d7d1b55abd1f347c57aa5db56",
+      "lines": 625,
       "summary": "인연의 속내(2026-12-02). 사람마다 겉과 다른 속이 있고, 그 속은 몇 해에 걸쳐 드러나고 바뀐다. - 부모: 노름에 빠진 부모(빚 끝에 아이를 판다), 한 자식만 감싸는 부모, 술에 취하면 손이 올라가는 부모 - 스승: 제자가 크는 것을 시기하는 스승 - 같은 소속의 고참: 신고식과 텃세 - 어른의 색(여색·남",
       "registrations": [
         "H"
@@ -25953,11 +25953,11 @@
     {
       "path": "engine/orgs.js",
       "category": "code",
-      "bytes": 67738,
+      "bytes": 68021,
       "domains": [
         "organizations"
       ],
-      "sha256": "ae197877a3c82dc91707c604ccdda4022cd37a454c7673dbe29ea23c03cda78d",
+      "sha256": "359a0add6b16b598fb1a248942961fb196f8ea141c3e9803864206921c17546b",
       "lines": 536,
       "summary": "26단계 세력의 체제(docs/p26-orgs.md, data/orgforms.js). LIFE.ORG 소속한 세력에는 형태(대문파·중소 문파·사파 문파·세가·마교·산채·개방·표국…)가 있고, 형태가 기관과 그 수장, 돈벌이, 안에서의 평판, 승진 방식, 다른 세력과의 교류를 정한다. 기관 수장은 이름 있는 사람이고 해가",
       "registrations": [
@@ -26063,12 +26063,12 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 105064,
+      "bytes": 105499,
       "domains": [
         "relationships"
       ],
-      "sha256": "ed9232632171d8854cd2f22d81460e63fd0851d347bf838925030f19084a1cc1",
-      "lines": 850,
+      "sha256": "4c6f7190bcaafec521af1a2981feb0506b8f2ff5521b90d11c39178a6a276e06",
+      "lines": 852,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
         "RP",
@@ -26541,10 +26541,10 @@
     {
       "path": "engine/voice2.js",
       "category": "code",
-      "bytes": 43759,
+      "bytes": 44003,
       "domains": [],
-      "sha256": "23c6b91d283f172cfffb7214a1a7a0db4f5da136282360817592d932107b246d",
-      "lines": 298,
+      "sha256": "ac07d2967dc76f2a1bb74fac3dfa2ec5eaeea86a9808b5221f03097bfc66bf90",
+      "lines": 299,
       "summary": "첫 만남의 말(2026-12-03 피드백 T3): 처음 마주친 사람은 내 풍모·나이·재산·명성·특성을 보고 말한다. 하는 일(기녀·점소이·상인·포졸·거지·의원·중매쟁이)마다 보는 곳이 다르고, 성정에 따라 말씨가 달라진다. 나이가 비슷한 이성이 내게 끌리면 그 기색이 드러나고, 관상을 보는 눈이 있으면 겉말 뒤의 속내가 ",
       "registrations": [
         "DUEL_RE",
@@ -26673,11 +26673,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 281359,
+      "bytes": 281363,
       "domains": [
         "presentation"
       ],
-      "sha256": "83a21a3bbad9096891c64519c24e60b3471a2da9fdc7a126e702123c228b5ec2",
+      "sha256": "4fbaa3575022c8c1aa9e76a8d0dc892ee028458f018c3c962aa9aa1a1c3de5cc",
       "lines": 1944
     },
     {
@@ -27883,11 +27883,11 @@
     {
       "path": "tools/check_continuity.cjs",
       "category": "tool",
-      "bytes": 10523,
+      "bytes": 10842,
       "domains": [
         "relationships"
       ],
-      "sha256": "042d108d861c9adae768644ee69590e1cfe2d943b436acdf77bfe64267108743",
+      "sha256": "51aff86f120fa56a1d56c4025a5f66e58500bb21af818758747fc8ec63686709",
       "lines": 43,
       "summary": "Fixed-state unit scenarios, not natural play. Full-life UI evidence is recorded separately.",
       "registrations": []
@@ -30530,11 +30530,11 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 277621,
+      "bytes": 277623,
       "domains": [
         "presentation"
       ],
-      "sha256": "8af1d3fbee57223641df0c6322f0bfdc1e179e8c3757b972f13c976f5e8bd913",
+      "sha256": "a27829e6dbfa6a5cbb84c2ee844d17a2f340d506d52bcd2ed405b9beb9e512bc",
       "lines": 1941
     },
     {

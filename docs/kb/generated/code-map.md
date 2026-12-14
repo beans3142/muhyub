@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `791016b8a1a92b7daa2ea1e4a8a896848d9ab35a9a70218e7653417e8cb3fccd`
+런타임 지문: `e771fb6be76258df3d94306beccbb324b464d3eb5a02c42a31c51b53ddecc20b`
 
 ## 도메인별 핵심 경로
 
@@ -805,7 +805,7 @@ base: `(없음)`
 | [engine/chain.js](../../../engine/chain.js) | 210 | index.html #134, index.html #229, v2/index.html #136 |
 | [engine/choice.js](../../../engine/choice.js) | 594 | index.html #203, index.html #298, v2/index.html #205 |
 | [engine/circle.js](../../../engine/circle.js) | 410 | index.html #156, index.html #251, v2/index.html #158 |
-| [engine/continuity.js](../../../engine/continuity.js) | 109 | index.html #205, index.html #300, v2/index.html #207 |
+| [engine/continuity.js](../../../engine/continuity.js) | 114 | index.html #205, index.html #300, v2/index.html #207 |
 | [engine/council.js](../../../engine/council.js) | 705 | index.html #162, index.html #257, v2/index.html #164 |
 | [engine/cult.js](../../../engine/cult.js) | 810 | index.html #172, index.html #267, v2/index.html #174 |
 | [engine/depth.js](../../../engine/depth.js) | 1473 | index.html #137, index.html #232, v2/index.html #139 |
@@ -823,7 +823,7 @@ base: `(없음)`
 | [engine/foundation.js](../../../engine/foundation.js) | 232 | index.html #208, index.html #303, v2/index.html #210 |
 | [engine/gauge.js](../../../engine/gauge.js) | 238 | index.html #143, index.html #238, v2/index.html #145 |
 | [engine/grudge.js](../../../engine/grudge.js) | 177 | index.html #164, index.html #259, v2/index.html #166 |
-| [engine/heart.js](../../../engine/heart.js) | 622 | index.html #146, index.html #241, v2/index.html #148 |
+| [engine/heart.js](../../../engine/heart.js) | 625 | index.html #146, index.html #241, v2/index.html #148 |
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | index.html #161, index.html #256, v2/index.html #163 |
 | [engine/life.js](../../../engine/life.js) | 9564 | index.html #122, index.html #217, v2/index.html #124 |
 | [engine/looks.js](../../../engine/looks.js) | 111 | index.html #154, index.html #249, v2/index.html #156 |
@@ -835,7 +835,7 @@ base: `(없음)`
 | [engine/peril.js](../../../engine/peril.js) | 118 | index.html #165, index.html #260, v2/index.html #167 |
 | [engine/power.js](../../../engine/power.js) | 109 | index.html #144, index.html #239, v2/index.html #146 |
 | [engine/qi.js](../../../engine/qi.js) | 396 | index.html #140, index.html #235, v2/index.html #142 |
-| [engine/rapport.js](../../../engine/rapport.js) | 850 | index.html #157, index.html #252, v2/index.html #159 |
+| [engine/rapport.js](../../../engine/rapport.js) | 852 | index.html #157, index.html #252, v2/index.html #159 |
 | [engine/reader.js](../../../engine/reader.js) | 379 | index.html #128, index.html #223, v2/index.html #130 |
 | [engine/relationships.js](../../../engine/relationships.js) | 281 | index.html #207, index.html #302, v2/index.html #209 |
 | [engine/romance.js](../../../engine/romance.js) | 447 | index.html #153, index.html #248, v2/index.html #155 |
@@ -852,7 +852,7 @@ base: `(없음)`
 | [engine/ties.js](../../../engine/ties.js) | 403 | index.html #147, index.html #242, v2/index.html #149 |
 | [engine/tournaments.js](../../../engine/tournaments.js) | 433 | index.html #210, index.html #305, v2/index.html #212 |
 | [engine/traitfx.js](../../../engine/traitfx.js) | 166 | index.html #127, index.html #222, v2/index.html #129 |
-| [engine/voice2.js](../../../engine/voice2.js) | 298 | index.html #173, index.html #268, v2/index.html #175 |
+| [engine/voice2.js](../../../engine/voice2.js) | 299 | index.html #173, index.html #268, v2/index.html #175 |
 | [engine/war.js](../../../engine/war.js) | 537 | index.html #169, index.html #264, v2/index.html #171 |
 | [engine/warlife.js](../../../engine/warlife.js) | 375 | index.html #170, index.html #265, v2/index.html #172 |
 | [engine/world.js](../../../engine/world.js) | 564 | index.html #121, index.html #216, v2/index.html #123 |
