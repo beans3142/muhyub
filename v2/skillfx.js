@@ -82,6 +82,15 @@
   function loop() { return [arc(0, 0, 1, 0, TAU, 60).map(([a, b]) => [a * 0.45, b]), arc(0, -1, 0.17, 0, TAU, 14), arc(0, 1, 0.17, 0, TAU, 14), arc(0, 0, 0.12, 0, TAU, 12), [[0, -0.8], [0, 0.8]]]; }
   function cracks() { const L = []; for (let i = 0; i < 10; i++) { let a = i / 10 * TAU + rnd(-0.2, 0.2), x = 0, y = 0; const l = [[0, 0]]; for (let k = 0; k < 6; k++) { a += rnd(-0.5, 0.5); x += Math.cos(a) * 0.18; y += Math.sin(a) * 0.18; l.push([x, y]); } L.push(l); } L.push(arc(0, 0, 0.3, 0, TAU, 20)); return L; }
   const ripples = () => [0.35, 0.6, 0.85, 1.1].map(r => arc(0, 0, r, 0, TAU, 50));
+  // 싸움 중 깨달음의 결(묘리마다). 2026-12-15 사용자: 전투 중 깨달음에도 고비 연출 같은 이펙트를
+  const swifts = () => [[-0.5, 0.95], [0, 1.25], [0.5, 0.85]].map(([o, l]) => xf(cub([-l, 0.12], [-l * 0.3, -0.16], [l * 0.3, -0.16], [l, 0.04]), o * 0.55, o * 0.9, 1, -0.62));                  // 쾌: 스쳐 가는 세 줄기 칼바람
+  const peaks = () => [[[-1.1, 0.6], [-0.55, -0.35], [-0.2, 0.2], [0.25, -0.95], [0.7, 0.05], [1.1, -0.3], [1.1, 0.6]], [[-1.2, 0.6], [1.2, 0.6]], [[0.25, -0.95], [0.25, 0.6]]]; // 강: 솟은 산
+  const weight = () => [arc(0, 0, 0.7, 0, TAU, 50), arc(0, 0, 0.3, 0, TAU, 30), [[-1.15, 0.95], [1.15, 0.95]], [[-0.85, 1.12], [0.85, 1.12]], [[0, -1.1], [0, -0.7]]]; // 중: 내리누르는 무게
+  const waves = () => [-0.5, 0, 0.5].map((y, i) => Array.from({ length: 40 }, (_, k) => { const u = k / 39; return [-1.15 + 2.3 * u, y + Math.sin(u * TAU * 1.25 + i) * 0.2]; })).concat([curl(0.35, 1.3, 0).map(([a, b]) => [a + 0.6, b - 0.85])]); // 유: 흐르는 물
+  const turns = () => [curl(1, 2.1, 0), curl(0.6, 1.5, Math.PI).map(([a, b]) => [-a * 0.9, b * 0.9])];                                                   // 변: 꺾여 도는 소용돌이
+  const ghosts = () => [-0.36, 0, 0.36].map(dx => arc(dx, 0, 0.75, -Math.PI * 0.85, Math.PI * 0.85, 40));                                                // 환: 잔상처럼 겹친 원
+  const eye = () => [cub([-1.15, 0], [-0.5, -0.75], [0.5, -0.75], [1.15, 0]), cub([-1.15, 0], [-0.5, 0.75], [0.5, 0.75], [1.15, 0]), arc(0, 0, 0.32, 0, TAU, 30), arc(0, 0, 0.1, 0, TAU, 12)].concat([0, 1, 2, 3, 4, 5].map(i => { const a = -Math.PI / 2 + (i - 2.5) * 0.32; return [pol(a, 0.95), pol(a, 1.25)]; })); // 읽기: 눈
+  const MYO_SHAPE = { 'myo-쾌': swifts, 'myo-강': peaks, 'myo-중': weight, 'myo-유': waves, 'myo-변': turns, 'myo-환': ghosts, 'myo-read': eye, 'myo-평': ripples };
 
   // 고비·문파에 따라 이룰 모양(선 묶음, 화면 좌표). groups는 따로 숨 쉬는 덩어리(삼화의 세 꽃 등)
   function build(kind, th, cx, cy, S) {
@@ -105,7 +114,8 @@
       return { groups: pos.map(([x, y], i) => ({ lines: flower(flowerStyle, 0).map(l => xf(l, cx + x * S, cy + y * S, S * 0.6)), x: cx + x * S, y: cy + y * S })), merge: true };
     }
     let L;
-    if (kind === 'heaven' || kind === 'calm') L = (kind === 'heaven' ? taiji().map(l => xf(l, cx, cy, S * 0.8)) : []).concat(ripples().map(l => xf(l, cx, cy, S)));
+    if (MYO_SHAPE[kind]) L = MYO_SHAPE[kind]().map(l => xf(l, cx, cy, S));
+    else if (kind === 'heaven' || kind === 'calm') L = (kind === 'heaven' ? taiji().map(l => xf(l, cx, cy, S * 0.8)) : []).concat(ripples().map(l => xf(l, cx, cy, S)));
     else if (kind === 'five') L = star5().map(l => xf(l, cx, cy, S));
     else if (kind === 'meridian') L = loop().map(l => xf(l, cx, cy, S));
     else if (kind === 'bone') L = cracks().map(l => xf(l, cx, cy, S * 1.4));
@@ -118,25 +128,34 @@
     return { groups: [{ lines: L, x: cx, y: cy }] };
   }
 
-  function SKFX(kind, theme) {
-    const th = theme || themeOf(null);
+  // 싸움 화면(iframe)은 v2/index.html의 .skfx 규칙을 못 받으므로 여기서 한 번 넣는다
+  function ensureCss() {
+    if (document.getElementById('skfx-css')) return;
+    const st = document.createElement('style'); st.id = 'skfx-css';
+    st.textContent = '.skfx{position:fixed;inset:0;z-index:9000;pointer-events:all;background:radial-gradient(circle at 50% 50%,rgba(14,10,6,.95),#000);animation:skIn .25s ease both;transition:opacity .45s ease}.skfx.out{opacity:0;pointer-events:none}.skfx canvas{position:absolute;inset:0;width:100%;height:100%}@keyframes skIn{from{opacity:0}to{opacity:1}}.skfx.fx-demon{background:radial-gradient(circle,rgba(40,0,4,.96),#000)}.skfx.fx-poison{background:radial-gradient(circle,rgba(2,24,10,.96),#000)}.skfx.fight{background:radial-gradient(circle at 50% 50%,rgba(14,10,6,.82),rgba(0,0,0,.93))}@media (prefers-reduced-motion:reduce){.skfx{display:none}}';
+    document.head.appendChild(st);
+  }
+  // opts.fight: 싸움 중 깨달음. 짧게 끝나고 뒤 장면이 희미하게 비친다. opts.speed: 배속(싸움 화면의 BOUT_SPEED)
+  function SKFX(kind, theme, opts) {
+    opts = opts || {}; ensureCss();
+    const th = theme || themeOf(null), SPD = Math.max(0.25, opts.speed || 1), FIGHT = !!opts.fight;
     document.querySelectorAll('.skfx').forEach(e => e.remove());
-    const ov = document.createElement('div'); ov.className = 'skfx'; ov.innerHTML = '<canvas></canvas>'; document.body.appendChild(ov);
+    const ov = document.createElement('div'); ov.className = 'skfx' + (FIGHT ? ' fight' : ''); ov.innerHTML = '<canvas></canvas>'; document.body.appendChild(ov);
     const cv = ov.firstChild, ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
-    const T1 = th.c1, T2 = th.c2, K = PAL[kind] || PAL.awaken, cx = W / 2, cy = H * 0.47, R = Math.min(W, H) * 0.5, D = Math.hypot(W, H) / 2, S = R * 0.62;
+    const T1 = th.c1, T2 = th.c2, K = PAL[kind] || PAL.awaken, cx = W / 2, cy = H * 0.47, R = Math.min(W, H) * 0.5, D = Math.hypot(W, H) / 2, S = R * (FIGHT ? 0.5 : 0.62);
     const shape = build(kind, th, cx, cy, S), MERGE = !!shape.merge;
-    const FORM = 1.55, HOLD = MERGE ? 2.9 : 2.3, OUT = 0.6, END = FORM + HOLD + OUT, start = performance.now() + 220;
+    const FORM = FIGHT ? (kind === 'heaven' ? 1.2 : 0.85) : 1.55, HOLD = FIGHT ? (kind === 'heaven' ? 1.9 : 1.25) : MERGE ? 2.9 : 2.3, OUT = FIGHT ? 0.45 : 0.6, END = FORM + HOLD + OUT, t0 = performance.now() + 220 / SPD;
     // 날아드는 선: 화면 밖 어딘가의 굽은 선에서 출발해 제 자리(모양의 한 선)로 휘어 든다
     const strands = [];
     shape.groups.forEach((g, gi) => g.lines.forEach(l => {
       const tgt = resample(l), len = Math.max(S * 0.5, tgt.reduce((s, p, i) => i ? s + Math.hypot(p[0] - tgt[i - 1][0], p[1] - tgt[i - 1][1]) : 0, 0));
       const a = rnd(0, TAU), d = D * rnd(0.75, 1.15), sx = cx + Math.cos(a) * d, sy = cy + Math.sin(a) * d, ta = a + Math.PI / 2 + rnd(-0.6, 0.6), bend = rnd(-1, 1) * len * 0.4;
       const src = Array.from({ length: M }, (_, i) => { const u = i / (M - 1) - 0.5, w = Math.sin((u + 0.5) * Math.PI) * bend; return [sx + Math.cos(ta) * u * len * 0.8 - Math.sin(ta) * w, sy + Math.sin(ta) * u * len * 0.8 + Math.cos(ta) * w]; });
-      strands.push({ src, tgt, g: gi, at: 0.15 + gi * 0.22 + rnd(0, 0.55), dur: rnd(0.65, 0.9), sw: rnd(0.8, 1.6) * (Math.random() < 0.5 ? -1 : 1), w: rnd(2.2, 3.4), col: T1 });
+      strands.push({ src, tgt, g: gi, at: (0.15 + gi * 0.22 + rnd(0, 0.55)) * FORM / 1.55, dur: rnd(0.65, 0.9) * FORM / 1.55, sw: rnd(0.8, 1.6) * (Math.random() < 0.5 ? -1 : 1), w: rnd(2.2, 3.4), col: T1 });
     }));
     const ticks = Array.from({ length: 34 }, () => { const s = strands[(Math.random() * strands.length) | 0], p = s.tgt[(Math.random() * M) | 0], g = shape.groups[s.g]; return { p, g: s.g, a: Math.atan2(p[1] - g.y, p[0] - g.x) + rnd(-0.4, 0.4), ph: rnd(0, TAU), sp: rnd(2, 5), l: rnd(10, 22) }; });
-    const P = []; let last = start, burst = 0, burst2 = 0;
+    const P = []; let last = t0, burst = 0, burst2 = 0;
     const add = o => { if (P.length < 900) P.push(Object.assign({ life: 0, max: 1, s: 3, col: T1, drag: 1, g: 0, a: 1 }, o)); };
     const glow = (x, y, s, col, a = 1) => { if (a <= 0.003 || s <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(sprite(col), x - s, y - s, s * 2, s * 2); ctx.globalAlpha = 1; };
     const path = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); };
@@ -157,9 +176,9 @@
     const place = (pts, g, t) => { if (!MERGE) return pts; const [dx, dy, sc] = off(g, t), G = shape.groups[g]; return pts.map(([x, y]) => [G.x + (x - G.x) * sc + dx, G.y + (y - G.y) * sc + dy]); };
 
     function frame(now) {
-      if (!ov.isConnected) return; const tt = (now - start) / 1000;
+      if (!ov.isConnected) return; const tt = (now - t0) / 1000 * SPD;
       if (tt < 0) { requestAnimationFrame(frame); return; }
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now;
       ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
       const t = tt - FORM, outK = tt > FORM + HOLD ? cl((tt - FORM - HOLD) / OUT) : 0, F = 1 - eIn(outK);
       // 모이는 동안: 가운데 희미한 기운과 빨려 드는 불티
@@ -223,11 +242,12 @@
       else if (m === 'taiji' || m === 'bagua') { const k = cl(t / 0.8); for (let i = 0; i < 2; i++) ring(cx, cy, S * (1.3 + 0.25 * i) * (0.85 + 0.15 * k), i ? T2 : T1, 1, 0.35 * k * F); if (r < 0.5) { const a = rnd(0, TAU), d = S * rnd(1.3, 1.8); add({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, vx: -Math.sin(a) * 200, vy: Math.cos(a) * 200, max: 1, s: 1.6, col: Math.random() < 0.5 ? T1 : '#ffffff', trail: 1, drag: 0.99 }); } }
       else if (m === 'blade') { if (r < 0.6) add({ x: cx + rnd(-S, S), y: cy + rnd(-S, S), vx: rnd(-500, 500), vy: rnd(-500, 200), max: 0.6, s: 1.8, col: T1, trail: 1, drag: 0.9, g: 600 }); }
       else if (r < 0.6) add({ x: rnd(0, W), y: H + 10, vx: rnd(-20, 20), vy: rnd(-200, -80), max: rnd(1.5, 3), s: rnd(1, 2.4), col: Math.random() < 0.5 ? T1 : K, trail: 1, wob: 40 });
+      if (kind === 'myo-쾌') for (let i = 0; i < 2; i++) { const y = rnd(0, H), dir = Math.random() < 0.5 ? 1 : -1; add({ x: dir > 0 ? -40 : W + 40, y, vx: dir * rnd(1800, 2800), vy: -dir * rnd(300, 600), max: 0.5, s: rnd(1, 1.8), col: Math.random() < 0.5 ? T1 : '#ffffff', trail: 1, len: 5 }); }
       if (kind === 'poison' && r < 0.5) add({ x: cx + rnd(-S, S), y: cy + rnd(-S * 0.5, S), vx: rnd(-20, 20), vy: rnd(-50, -10), max: 2, s: rnd(S * 0.4, S * 0.8), smoke: 1, col: K, a: 0.5 });
       if (kind === 'demon' && m !== 'blood' && r < 0.4) add({ x: cx + rnd(-S, S), y: cy + rnd(-S, S), vx: 0, vy: -30, max: 2, s: rnd(S * 0.4, S * 0.8), smoke: 1, col: '#b0101c', a: 0.6 });
     }
     requestAnimationFrame(frame);
-    return END;
+    return END / SPD + 0.22 / SPD + 0.45; // 다 사라지기까지(초)
   }
   window.SKFX = SKFX; window.SKFX_THEME = themeOf;
 })();

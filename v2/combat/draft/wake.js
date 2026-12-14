@@ -30,7 +30,18 @@
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const READ = { g: '讀', name: '수읽기' };
+  // 2026-12-15 사용자: 고비 연출(삼화취정 같은 이펙트)처럼 싸움 중 깨달음도. 글자 없이 붓선 모션그래픽으로.
+  // v2/skillfx.js가 있으면 그것으로 그린다: 암전 → 붓선이 모여 그 묘리의 결(쾌 칼바람, 유 물결, 읽기 눈 …)을 이룸 → 터짐.
+  // 돈오는 태극과 물결(천인합일과 같은 결), 더 길게. 색은 내 소속의 컨셉 컬러(부모 화면이 spec.theme로 넘긴다).
+  let THEME = null;
+  addEventListener('message', ev => { const d = ev.data || {}; if (d.type === 'bout-spec' && d.spec && d.spec.theme) THEME = d.spec.theme; });
+  const fxKind = e => e.k === 'dono' ? 'heaven' : 'myo-' + (e.myo || '평');
+  window.WAKE_FX = fxKind;
   window.WAKE = function (e) {
+    if (window.SKFX) {
+      const spd = window.BOUT_SPEED || 1, sec = window.SKFX(fxKind(e), THEME || (window.SKFX_THEME && window.SKFX_THEME(null)), { fight: true, speed: spd });
+      return new Promise(r => setTimeout(r, sec * 1000));
+    }
     const B = window.BOUT, M = (B && B.MYO) || {}, dono = e.k === 'dono', read = e.myo === 'read';
     const m = read ? READ : M[e.myo] || { g: '悟', name: '' };
     const glyph = dono ? '悟' : m.g, label = dono ? '돈 오' : '깨 달 음';

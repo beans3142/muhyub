@@ -656,7 +656,7 @@ body{background:var(--bg);color:var(--ink)}
 @keyframes dlgRise{0%{opacity:0;transform:translateY(16px);pointer-events:none}99%{pointer-events:none}100%{opacity:1;transform:none;pointer-events:auto}}
 @media (prefers-reduced-motion:reduce){.cine .cimg,.cine .sweep,.cine .ctitle *,.stage.cine-on #decision,#stage .cine .cbook{animation-duration:.01s;animation-delay:0s}}
 /* 고비 연출: 화면 전체 암전 → 모임 → 터짐 → 결. 글자 없음. 끝나면 대화창 */
-.skfx{position:fixed;inset:0;z-index:9000;pointer-events:all;background:radial-gradient(circle at 50% 50%,rgba(14,10,6,.95),#000);animation:skIn .25s ease both;transition:opacity .45s ease}.skfx.out{opacity:0}.skfx canvas{position:absolute;inset:0;width:100%;height:100%}
+.skfx{position:fixed;inset:0;z-index:9000;pointer-events:all;background:radial-gradient(circle at 50% 50%,rgba(14,10,6,.95),#000);animation:skIn .25s ease both;transition:opacity .45s ease}.skfx.out{opacity:0;pointer-events:none}.skfx canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes skIn{from{opacity:0}to{opacity:1}}.skfx.fx-demon{background:radial-gradient(circle,rgba(40,0,4,.96),#000)}.skfx.fx-poison{background:radial-gradient(circle,rgba(2,24,10,.96),#000)}
 .cine.fx .ctitle small{animation-delay:4.9s}.cine.fx .ctitle b{animation-delay:5.1s}.cine.fx .ctitle i{animation-delay:5.4s}.cine.fx .ctitle em{animation-delay:5.5s}.cine.fx .sweep{animation-delay:5.2s}.cine.fx .cimg{animation-delay:4.7s}
 .stage.cine-on.fxon #decision{animation-delay:5.6s}
@@ -682,7 +682,7 @@ body{background:var(--bg);color:var(--ink)}
 .chips.trc span.fk2{border:2px solid #6e1a10!important;background:#7d2416!important;color:#fff;font-weight:700;font-size:14px;padding:4px 12px!important}.chips.trc span.fk2 .tgl{background:#fff;color:#7d2416}
 .chips.trc span.ak{border:1px dashed #8fb8a6!important;color:#2f5f4d}.chips.trc span.ak.fka{border-color:#d6a39a!important;color:#8a3b2e}
 .chips.trc span.gk::before,.chips.trc span.fk::before{display:none}
-</style><script src="v2/skillfx.js?v=20261214fx3"></script><link rel="stylesheet" href="v2/cast-visuals.css?v=20261213evtax1"></head><body>
+</style><script src="v2/skillfx.js?v=20261215fx4"></script><link rel="stylesheet" href="v2/cast-visuals.css?v=20261213evtax1"></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <a id="combatLink" href="v2/combat/" style="display:inline-block;margin:8px 10px;padding:8px 13px;border:1px solid var(--line);border-radius:5px;color:var(--jade);text-decoration:none">전투 방식 6종 비교 ↗</a> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
   <div class="unls" id="unls"></div><p class="mut" id="past"></p><div id="chron"></div>
@@ -1846,7 +1846,7 @@ function openBout(spec, gP) {
       const all = [spec.me, ...spec.foes, ...(spec.allies || [])].filter(f => f.hs), mx = Math.max(...all.map(f => f.hs));
       all.forEach(f => { f.hs = Math.round(f.hs / mx * 1000) / 1000; }); }
     const bg = bgOf(gP, null); spec.bg = bg ? new URL(`art/bg/${bg}.webp`, document.baseURI).href : '';
-    spec.place = (window.PLACES2 && PLACES2[gP.place] && PLACES2[gP.place].n) || '';
+    spec.place = (window.PLACES2 && PLACES2[gP.place] && PLACES2[gP.place].n) || ''; spec.theme = facTheme(); // 깨달음 연출의 색(소속 컨셉 컬러)
     const box = document.createElement('div'); box.className = 'bout-box'; box.innerHTML = `<iframe src="${new URL(`v2/combat/draft/${page}/index.html?live=1`, document.baseURI).href}" title="싸움"></iframe>`;
     document.body.appendChild(box); requestAnimationFrame(() => box.classList.add('in'));
     const fr = box.querySelector('iframe');
