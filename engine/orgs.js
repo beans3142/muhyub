@@ -186,7 +186,7 @@ const KIND = {
         { t: '혼자 다가가 확인한다', h: '기감', go: function* (P, c) { if (ok(P, '수읽기', 50)) { st(P, 5); merit(P, 5); say(P, '숲 가장자리에 발자국이 있었다. 사람이다. 대주에게 알리자 이튿날부터 경계가 두 배가 되었다.', 'ok'); } else say(P, '숲에는 아무것도 없었다.', 'muted'); } },
         { t: '기척을 죽이고 나무 위에서 지켜본다', h: '수읽기', need: P => P.realm >= 2, go: function* (P, c) { if (ok(P, '수읽기', 40)) { st(P, 6); merit(P, 6); say(P, '숲에서 나온 것은 사람 둘이었다. 담 높이를 재고 돌아갔다. 얼굴을 기억해 두었다가 이튿날 대주에게 일렀다.', 'ok'); } else say(P, '새벽까지 지켜보았지만 바람 소리뿐이었다.', 'muted'); } },
         { t: '돌을 던져 떠본다', go: function* (P, c) { if (P.R() < 0.55) { st(P, 1); say(P, '돌이 떨어지자 멧돼지 한 마리가 놀라 달아났다. 조용히 끝났다.', 'muted'); } else { st(P, 4); merit(P, 3); say(P, '돌이 떨어진 자리에서 사람 그림자가 몸을 낮췄다. 소리를 질러 사람들을 깨웠다. 그림자는 담을 넘지 못하고 달아났다.', 'ok'); } } }] },
-    { t: '호위 차출', s: (P, c) => `${c.x.n}에서 호위를 뽑는다. ${J(c.h.name, '이가')} 나를 본다.`,
+    { t: '호위 차출', age: 15, s: (P, c) => `${c.x.n}에서 ${pk(P, ['약재 수레', '집안 어른의 나들이', '먼 고을로 보내는 서신 꾸러미', '상단 짐바리'])}를 지킬 호위를 뽑는다. ${c.x.head || '수장'} ${J(c.h.name, '이가')} 줄 선 사람들을 훑다가 나에게서 눈을 멈춘다.`,
       o: [{ t: '나선다', go: function* (P, c) { merit(P, 6); st(P, 4); grow(P, '반응', 0.3); say(P, '보름 동안 길을 지켰다. 별일 없이 돌아왔다. 별일이 없게 하는 것이 호위다.', 'ok'); } },
         { t: '수련을 핑계로 빠진다', go: function* (P, c) { st(P, -3); say(P, '다른 사람이 갔다.', 'muted'); } }] },
   ],
@@ -350,7 +350,7 @@ ORG.year = function* (P) {
     if (o) { c.o = o; c.ex = pk(P, ex); yield* exchangeEvent(P, c); return; }
   }
   if (roll < 0.6 && P.age >= 14 && (F.income || []).length) { c.inc = pk(P, F.income); yield* incomeEvent(P, c); return; }
-  const l0 = KIND[x.kind] || KIND.train, evY = c.m ? (c.m.evY = c.m.evY || {}) : (P._orgEvY = P._orgEvY || {}), l1 = l0.filter(z => !(evY[z.t] && P.year - evY[z.t] < 3)), l = l1.length ? l1 : l0, e = pk(P, l); evY[e.t] = P.year; /* 같은 일이 해마다 같은 글로 오지 않게 세 해는 쉰다(2026-12-08 UI QA: '소식 모으기' 네 해에 세 번) */
+  const l0 = KIND[x.kind] || KIND.train, evY = c.m ? (c.m.evY = c.m.evY || {}) : (P._orgEvY = P._orgEvY || {}), l0a = l0.filter(z => !(z.age && P.age < z.age)), l1 = l0a.filter(z => !(evY[z.t] && P.year - evY[z.t] < 3)), l = l1.length ? l1 : (l0a.length ? l0a : l0), e = pk(P, l); evY[e.t] = P.year; /* 같은 일이 해마다 같은 글로 오지 않게 세 해는 쉰다(2026-12-08 UI QA: '소식 모으기' 네 해에 세 번) */
   const duty=LIFE.CONT?.orgDuty(P,c,e),text=duty?duty.text:e.s(P,c),opts=duty?duty.opts:e.o.filter(o=>!o.need||o.need(P,c));
   const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: e.t, text, month: P.month, who: e.noh ? null : h, options: opts.map(o => [o.t.replace('수장', x.head), o.h || '']) }; /* 상대가 수장이 아닌 장면(사형제 대련)은 수장을 머리에 세우지 않는다(2026-12-08 QA: 사형제 대련에 교두가 나옴) */
   say(P, text, 'bond'); say(P, `▸ ${opts[ch].t.replace('수장', x.head)}`, 'pick');

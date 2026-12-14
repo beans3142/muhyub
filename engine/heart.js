@@ -366,10 +366,13 @@ ARC.편애 = function* (P, n, s, mo) {
   const k = keyOf(n), fav = P.bonds.find(b => b.id === s.fav), lv = H.read(P, n);
   if (!fav || !fav.alive) { done(P, s, 'faded'); return; }
   if (s.st === 0) {
-    const c = yield ask(P, n, '밥상', `고깃국은 늘 ${fav.name}의 그릇에 먼저 간다. 새 옷도, ${LIFE.clanHome && LIFE.clanHome(P) ? '가숙 자리도' : '서당도'} ${fav.name}의 몫이다.${lv >= 1 ? ` ${I().J(k, '은는')} ${I().J(fav.name, '을를')} 볼 때만 웃는다.` : ''}`, [['참는다', ''], ['대든다', '혼난다'], [`${I().J(fav.name, '과와')} 나눠 먹는다`, '']], mo);
-    echo(P, `밥상머리에서 ${fav.name}만 챙겨졌다.`, ['참았다', '대들었다', `${I().J(fav.name, '과와')} 나눠 먹었다`][c], mo);
+    /* 2026-12-14 사용자: 처음 보는 이름(당경)이 누구인지 나오지 않았고, 세가 집안에 고깃국 밥상은 어색하다. 형제 관계를 먼저 밝히고, 세가에서는 보약과 인사 자리로 갈린다 */
+    const clan = LIFE.clanHome && LIFE.clanHome(P), kw = LIFE.kinWord ? LIFE.kinWord(P, fav) : '형제', fv = `${kw} ${fav.name}`;
+    const open = clan ? `아버지가 구해 온 보약은 늘 ${fv}의 약사발에 먼저 담긴다. 집안 어른께 인사 올리는 자리에도, 가숙 앞줄에도 ${I().J(fav.name, '이가')} 선다.` : `고깃국은 늘 ${fv}의 그릇에 먼저 간다. 새 옷도, 서당 자리도 ${fav.name}의 몫이다.`;
+    const c = yield ask(P, n, clan ? '보약' : '밥상', `${open}${lv >= 1 ? ` ${I().J(k, '은는')} ${I().J(fav.name, '을를')} 볼 때만 웃는다.` : ''}`, [['참는다', ''], ['대든다', '혼난다'], [`${I().J(fav.name, '과와')} 나눈다`, '']], mo);
+    echo(P, clan ? `집안에서는 ${fv}만 챙겨졌다.` : `밥상머리에서 ${fv}만 챙겨졌다.`, ['참았다', '대들었다', `${I().J(fav.name, '과와')} 나눴다`][c], mo);
     if (c === 1) { bump(n, -10); say(P, `"너는 왜 ${fav.name}처럼 못 하느냐." 그 말이 오래 남았다.`, 'ng', mo); }
-    else if (c === 2) { bump(fav, 15); say(P, `${I().J(fav.name, '이가')} 제 고기를 내 그릇에 덜어 주었다. 둘만 아는 일이 되었다.`, 'bond', mo); }
+    else if (c === 2) { bump(fav, 15); say(P, clan ? `${I().J(fav.name, '이가')} 제 약사발 절반을 내 쪽으로 밀어 주었다. 둘만 아는 일이 되었다.` : `${I().J(fav.name, '이가')} 제 고기를 내 그릇에 덜어 주었다. 둘만 아는 일이 되었다.`, 'bond', mo); }
     else if (P.R() < 0.4) gainTrait(P, '인정에 목마름', '아무리 해도 눈길이 오지 않았다.');
     next(P, s, 3, 6); return;
   }

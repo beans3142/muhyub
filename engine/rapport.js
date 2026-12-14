@@ -256,7 +256,7 @@ function ensureCast(P) {
 // o: [{ t, h, w(자동 진행 가중), need(P, n), go: function*(P, n) }]
 function* scene(P, title, text, n, opts, kind) {
   if(LIFE.CONT&&n&&LIFE.CONT.contact(P,n)!=='visit')return null;
-  if(n){const old=LIFE.CONT?.memory(P,n,'rapport').filter(e=>e.event===title).at(-1);if(old)text=`지난 ${old.year}년에는 ${old.choice} 쪽을 택했다. 그 뒤의 안부를 먼저 묻고 나서, `+text;}
+  if(n){const old=LIFE.CONT?.memory(P,n,'rapport').filter(e=>e.event===title).at(-1);if(old)text=`${old.year}년에도 이런 일이 있었다. `+text;} /* 2026-12-14 사용자: 「곧장 다녀온다 쪽을 택했다. 그 뒤의 안부를 먼저 묻고 나서,」처럼 선택지 글을 그대로 붙인 회상이 어색했다 */
   const l = opts.filter(o => !o.need || o.need(P, n));
   if (!l.length) return null;
   const s = S(P);
@@ -345,7 +345,9 @@ reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P
   ]);
 });
 // 사숙의 심부름
-reg('errand', 0.6, P => sectLife(P) && P.age >= 10 ? elders(P).filter(n => cool(P, n, 'errand', 2)) : [], function* (P, E) {
+/* 2026-12-14 사용자: 방계 아이가 가주를 너무 쉽게 만나 잡일을 받는다. 가주·장문인·교주 같은 수장은 심부름을 시키지 않는다 */
+const headSeat = n => /가주|장문인|교주|방주|맹주|채주|국주|태상/.test(`${n.role || ''} ${n.title || ''}`);
+reg('errand', 0.6, P => sectLife(P) && P.age >= 10 ? elders(P).filter(n => cool(P, n, 'errand', 2) && !headSeat(n)) : [], function* (P, E) {
   const what = pk(P, ['산 아래 약방에 맡겨 둔 약재를 찾아오너라', '이 서신을 아랫마을 촌장에게 전하고 답을 받아 오너라', '장경각 뒤 창고를 정리해라. 책 한 권이 없어졌다', '이 낡은 비수를 대장간에 맡기고 오너라. 날과 자루를 살펴보아라']);
   const text = `${relWord(E) === '사문 어른' ? (E.role || '사문 어른') : relWord(E)} ${J(E.name, '이가')} 나를 불러 세웠다. ${opener(P, E) || ''} "${what}."`.replace(/  +/g, ' ');
   const sib = sibs(P)[0];
