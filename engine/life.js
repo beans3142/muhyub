@@ -8182,6 +8182,7 @@ function looksFit(P, born) {
   const has = n => P.traits.some(t => t.n === n), add = n => { const d = (G.TRAITS || []).find(t => t.n === n); if (d && !P.traits.some(x => traitClash([d], x))) P.traits.push(Object.assign({}, d)); };
   if (born && !has('경국지색') && !has('추한 얼굴')) { if (P.apt.풍모 < 25) add('추한 얼굴'); else if (P.apt.풍모 >= 100) add('경국지색'); }
   if (has('경국지색')) P.apt.풍모 = Math.max(P.apt.풍모, 100);
+  else if (has('옥면')) P.apt.풍모 = Math.max(P.apt.풍모, 82); // 옥면은 「빼어난 풍모」 칸(상상, 82 이상)부터다(2026-12-15 사용자: 옥면이면 풍모가 높아야)
   else if (has('추한 얼굴')) P.apt.풍모 = Math.min(P.apt.풍모, 24);
 }
 LIFE._looksFit = looksFit;
