@@ -3009,6 +3009,7 @@
           t: f.t,
           fx: f.fx,
           weapon: main.def.k,
+          art: main.def.n, // 깨달음 연출이 무공 이름의 기운(매화·뇌·빙설 …)을 읽는다
           effects: [
             ...(main.def.fx || []),
             ...(main.def.uq?.k?.foeInner && main.sung >= (main.def.uq.at || 10)
