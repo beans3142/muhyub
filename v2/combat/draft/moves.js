@@ -141,7 +141,7 @@
       M.foePlan = plan;
       const f = B.fighters[plan.who], st = window.BOUT.statusOf(B, plan.who).slice(0, 2).map(x => x.replace(/ · /g, ' ')), n = f.n;
       const who = st.length ? `${n}(${st.join(', ')})` : n, sh = plan.shown || plan.myo, t = TIP[wpnOf(f)];
-      let out = ((leadN++ % 2 && SHOWN2[sh]) || SHOWN[sh] || SHOWN.평)(who, t) + ` ${J('「' + plan.art + '」', '이', '가').replace(/」(.)$/, '」\u2060$1')} 들어온다.`;
+      let out = ((leadN++ % 2 && SHOWN2[sh]) || SHOWN[sh] || SHOWN.평)(who, t) + (plan.art ? ` ${J('「' + plan.art + '」', '이', '가').replace(/」(.)$/, '」\u2060$1')} 들어온다.` : ' 들어온다.'); // 초식 이름이 없는 수(맨손 밀치기 등)에 「undefined」가 찍히던 것(2026-12-14)
       if (plan.aim) out += ` ${plan.aim} 쪽이다.`;
       if (/버릇이 보인다/.test(plan.tell || '')) out += ` 저 발놀림은 아까 보았다. ${TRUE[plan.myo] || ''}.`;
       return out.replace(/\s+/g, ' ').trim();

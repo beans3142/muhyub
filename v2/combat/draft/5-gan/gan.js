@@ -250,7 +250,7 @@ if (C || LIVE) {
     STEPS.length = 0; STEPS.push(S); step = 0;
     document.body.classList.toggle('defend', !!S.def);
     return new Promise(async res => {
-      pickHook = res; await moment(); window.BOUT_COMMAND=S.def?null:c=>{if(!pickHook||busy)return;busy=true;const r=pickHook;pickHook=null;document.body.classList.remove('frozen');document.querySelector('#foe').classList.remove('near');document.querySelector('#glints').innerHTML='';document.querySelector('#labels').innerHTML='';document.querySelector('#leads')&&(document.querySelector('#leads').innerHTML='');r({choice:c,at:'wrist'});};
+      pickHook = res; await moment(); if (window.BOUT_AUTO && window.BOUT_AUTO.on) { autoResolve(); return; } window.BOUT_COMMAND=S.def?null:c=>{if(!pickHook||busy)return;busy=true;const r=pickHook;pickHook=null;document.body.classList.remove('frozen');document.querySelector('#foe').classList.remove('near');document.querySelector('#glints').innerHTML='';document.querySelector('#labels').innerHTML='';document.querySelector('#leads')&&(document.querySelector('#leads').innerHTML='');r({choice:c,at:'wrist'});};
       const k = S.def ? (B.fighters.me.hp < .4 ? 2 : 1) : (B.fighters[foeId].hp < .35 ? 1 : 0);
       window.NEXT = ['wait:500', `hover:.glint >> nth=${2 - k}`, 'wait:700', `hover:.glint >> nth=${k}`, 'wait:900', `click:.glint >> nth=${k}`];
     });
@@ -267,7 +267,9 @@ if (C || LIVE) {
     $('#foe').classList.toggle('near', false);
     const r = pickHook; pickHook = null; window.BOUT_COMMAND=null; r(L);
   };
-window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.waiting(B) === 'me') window.BOUT_COMMAND(BOUT.autoChoice(B)); };
+// 빛을 고르는 중에 자동 전투를 켜면 그 찰나도 판정기에 맡긴다(2026-12-14: 막기 차례에 자동을 켜면 싸움이 그대로 멈췄다)
+function autoResolve() { if (!pickHook || busy || !B || B.over) return; busy = true; const r = pickHook; pickHook = null; window.BOUT_COMMAND = null; document.body.classList.remove('frozen', 'defend'); $('#foe').classList.remove('near'); $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#leads') && ($('#leads').innerHTML = ''); lead(''); r({ auto: true, at: 'torso' }); }
+window.BOUT_AUTO_NOW = autoResolve;
   const josa = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
   const autoMe = ['내가 먼저 파고든다.', '틈을 보고 칼을 낸다.', '숨을 고르고 다시 들어간다.', '발을 바꿔 옆으로 돈다.'], autoFoe = ['들어온다.', '칼을 돌려 다시 온다.', '거리를 좁힌다.', '빈틈을 노린다.'];
   let autoN = 0;
@@ -280,13 +282,14 @@ window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.w
         const L = await ask(atkStep());
         if (L.choice && L.choice.form) lastForm = L.choice.form;
         busy = true; $('#foe').classList.toggle('stagger', false);
+        if (L.auto) { await showEv(BOUT.act(B, BOUT.autoChoice(B)), null, true); continue; }
         MV.aim(L.meta); const evs = BOUT.act(B, L.choice); MV.record(L.choice, L.meta, evs);
         await showEv(evs, L.at);
       } else {
         const plan = BOUT.intent(B);
         const L = await ask(defStep(plan));
         busy = true;
-        await showEv(BOUT.step(B, () => L.react), L.at);
+        await showEv(L.auto ? BOUT.step(B) : BOUT.step(B, () => L.react), L.at, !!L.auto);
       }
     }
     const r = BOUT.result(B), word = { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];

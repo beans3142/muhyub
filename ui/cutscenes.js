@@ -58,19 +58,23 @@ C.show=function(scene,options={}){
   const duration=options.duration??(C.mode()==='full'?(scene.size>=3?2600:1600):(scene.size>=3?1200:650));
   layer.style.setProperty('--cut-duration',duration+'ms');
   const visual=C.visual(scene);if(visual)layer.classList.add('illustrated');
-  layer.innerHTML=`${visual?`<picture>${visual==='art/transitions/tang-lesson.webp'?'<source media="(max-width:700px)" srcset="art/transitions/tang-lesson-mobile.webp">':''}<img class="cut-illustration" src="${E(visual)}" alt="" aria-hidden="true"></picture><div class="cut-shade" aria-hidden="true"></div>`:''}<div class="cut-rays" aria-hidden="true"></div><div class="cut-copy"><span class="cut-year">${E(scene.year||'')} ${scene.year?'년':''}</span><h2>${E(scene.title)}</h2><p>${E(scene.context||scene.line)}</p><span class="cut-progress" aria-hidden="true"></span><div class="cut-actions"><button type="button" data-cut-skip>건너뛰기 <kbd>Space</kbd></button><label>연출 <select aria-label="컷신 연출" data-cut-mode><option value="brief">짧게</option><option value="full">여유롭게</option><option value="off">끄기</option></select></label></div></div>`;
+  layer.innerHTML=`${visual?`<picture>${visual==='art/transitions/tang-lesson.webp'?'<source media="(max-width:700px)" srcset="art/transitions/tang-lesson-mobile.webp">':''}<img class="cut-illustration" src="${E(visual)}" alt="" aria-hidden="true"></picture><div class="cut-shade" aria-hidden="true"></div>`:''}<div class="cut-rays" aria-hidden="true"></div><div class="cut-copy"><span class="cut-year">${E(scene.year||'')} ${scene.year?'년':''}</span><h2>${E(scene.title)}</h2><p>${E(scene.context||scene.line)}</p><div class="cut-actions"><button type="button" data-cut-skip>계속 <kbd>Space</kbd></button><label>연출 <select aria-label="컷신 연출" data-cut-mode><option value="brief">짧게</option><option value="full">여유롭게</option><option value="off">끄기</option></select></label></div></div>`;
   const picture=layer.querySelector('.cut-illustration');if(picture)picture.onerror=()=>{picture.remove();layer.classList.remove('illustrated');};
   const previous=document.activeElement;document.body.appendChild(layer);
-  let timer,check;const finish=()=>{clearTimeout(timer);clearInterval(check);document.removeEventListener('keydown',key,true);layer.remove();active=null;if(previous?.isConnected)previous.focus({preventScroll:true});resolve();};
-  const key=e=>{if(['Escape',' ','Enter'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();finish();}else if(e.key==='Tab'){const nodes=[...layer.querySelectorAll('button,select')],i=nodes.indexOf(document.activeElement);e.preventDefault();nodes[(i+(e.shiftKey?-1:1)+nodes.length)%nodes.length].focus();}};
+  const t0=Date.now();let timer,check;const finish=()=>{clearTimeout(timer);clearInterval(check);document.removeEventListener('keydown',key,true);layer.remove();active=null;if(previous?.isConnected)previous.focus({preventScroll:true});resolve();};
+  // 넘기는 키를 누르고 있던 손에 바로 닫히지 않게 처음 잠깐은 키를 막기만 한다
+  const key=e=>{if(['Escape',' ','Enter'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(Date.now()-t0>=500)finish();}else if(e.key==='Tab'){const nodes=[...layer.querySelectorAll('button,select')],i=nodes.indexOf(document.activeElement);e.preventDefault();nodes[(i+(e.shiftKey?-1:1)+nodes.length)%nodes.length].focus();}};
   active=finish;document.addEventListener('keydown',key,true);layer.querySelector('[data-cut-skip]').onclick=finish;
   const select=layer.querySelector('select');select.value=C.mode();select.onchange=()=>C.setMode(select.value);
-  layer.querySelector('button').focus({preventScroll:true});timer=setTimeout(finish,duration);
+  // 저절로 닫지 않는다: 배속에서도 글을 읽고 넘긴다(2026-12-14 사용자: 너무 빨라서 한 글자도 못 읽는다). 글을 누르거나 Space로 넘긴다. 연출 고르는 칸을 누를 때는 닫지 않는다
+  layer.querySelector('button').focus({preventScroll:true});layer.onclick=e=>{if(!e.target.closest('select,label,button'))finish();};if(options.duration)timer=setTimeout(finish,duration);
   if(options.cancelled)check=setInterval(()=>{if(options.cancelled())finish();},80);
  });
 };
 C.flush=async function(P,options={}){
  const s=C.collect(P),list=s.pending.splice(0).sort((a,b)=>b.size-a.size);
+ // v2는 성장·수련·한 해 돌아보기를 대화창 장면(v2/index.html showGrow)으로 보인다. 같은 일을 전환 컷으로 또 띄우면 겹쳐서 난잡하고, 컷은 저절로 닫혀 읽을 틈이 없었다(2026-12-14 사용자)
+ if(window.V2)return;
  if(!P.alive||options.fast||C.mode()==='off')return;
  // 한 번에 여러 완료 기록이 쌓여도 가장 중요한 한 장면만 보여 준다.
  if(list.length)await C.show(list[0],options);
