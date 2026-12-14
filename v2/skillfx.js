@@ -108,7 +108,8 @@
       if (m === 'smoke' || m === 'cloud') return cloud(-0.75, -0.1, 0.6, false).concat(cloud(0.75, 0.35, 0.5, true), cloud(-0.1, 0.75, 0.38, false)).map(l => xf(l, x, y, s));
       return sword(0.6).concat(sword(-0.6)).map(l => xf(l, x, y, s));
     };
-    const flowerStyle = th.m === 'plum' ? 'plum' : (th.m === 'lotus' || th.m === 'buddha') ? 'lotus' : 'six';
+    // 삼화취정·반로환동은 경지의 일이라 문파와 상관없이 같은 꽃(2026-12-15 사용자: 삼화취정은 공통인데 왜 매화냐). 문파 색만 따른다
+    const flowerStyle = (kind === 'flower' || kind === 'youth') ? 'six' : th.m === 'plum' ? 'plum' : (th.m === 'lotus' || th.m === 'buddha') ? 'lotus' : 'six';
     if (kind === 'flower') { // 삼화취정: 세 꽃이 피고, 뒤에 하나로 모인다
       const pos = [[-1.05, 0.3], [1.05, 0.3], [0, -0.75]];
       return { groups: pos.map(([x, y], i) => ({ lines: flower(flowerStyle, 0).map(l => xf(l, cx + x * S, cy + y * S, S * 0.6)), x: cx + x * S, y: cy + y * S })), merge: true };
@@ -135,9 +136,104 @@
     st.textContent = '.skfx{position:fixed;inset:0;z-index:9000;pointer-events:all;background:radial-gradient(circle at 50% 50%,rgba(14,10,6,.95),#000);animation:skIn .25s ease both;transition:opacity .45s ease}.skfx.out{opacity:0;pointer-events:none}.skfx canvas{position:absolute;inset:0;width:100%;height:100%}@keyframes skIn{from{opacity:0}to{opacity:1}}.skfx.fx-demon{background:radial-gradient(circle,rgba(40,0,4,.96),#000)}.skfx.fx-poison{background:radial-gradient(circle,rgba(2,24,10,.96),#000)}.skfx.fight{background:radial-gradient(circle at 50% 50%,rgba(14,10,6,.82),rgba(0,0,0,.93))}@media (prefers-reduced-motion:reduce){.skfx{display:none}}';
     document.head.appendChild(st);
   }
+  // ── 채워 그리는 문파 문양(2026-12-15 사용자: 화산이면 매화 꽃잎 같은 걸로. 알아보기 힘든 선만 그어 놓은 건 안 된다) ──
+  // 꽃잎 하나, 꽃 한 송이를 실제 모양으로 채워 그린다. 선이 아니라 면이고, 가운데가 밝고 끝이 짙다.
+  const MOTIF_COL = { plum: ['#fff0f4', '#ff7aa2', '#d8335f'], lotus: ['#fffaf0', '#ffd27a', '#e0a020'], buddha: ['#fffaf0', '#ffd27a', '#e0a020'], snow: ['#ffffff', '#cdeeff', '#7fc8ff'], taiji: ['#ffffff', '#cfe0ff', '#24324a'], blood: ['#ffe0c0', '#ff4a3a', '#8a0010'], needle: ['#eafff0', '#5fe08a', '#167a3a'], thunder: ['#ffffff', '#9fdcff', '#2f7fd0'], blade: ['#fff4e0', '#ffa860', '#c04a10'], cloud: ['#ffffff', '#ffe2a8', '#d0a050'], smoke: ['#fff0ff', '#d08aff', '#6a2aa0'], bagua: ['#f0fffb', '#7fe8d6', '#1f8a7a'], sword: ['#ffffff', '#cfe6ff', '#5f8fd0'] };
+  function petalPath(c, m, s) { // 원점에서 위(-y)로 뻗은 꽃잎/조각 하나
+    c.beginPath();
+    if (m === 'plum') { c.moveTo(0, 0); c.bezierCurveTo(-s * 0.75, -s * 0.25, -s * 0.62, -s * 1.05, 0, -s * 0.95); c.bezierCurveTo(s * 0.62, -s * 1.05, s * 0.75, -s * 0.25, 0, 0); }
+    else if (m === 'lotus' || m === 'buddha') { c.moveTo(0, 0); c.bezierCurveTo(-s * 0.45, -s * 0.3, -s * 0.35, -s * 0.85, 0, -s * 1.15); c.bezierCurveTo(s * 0.35, -s * 0.85, s * 0.45, -s * 0.3, 0, 0); }
+    else if (m === 'blood') { c.moveTo(0, 0); c.bezierCurveTo(-s * 0.5, -s * 0.3, -s * 0.15, -s * 0.7, -s * 0.05, -s * 1.2); c.bezierCurveTo(s * 0.3, -s * 0.7, s * 0.5, -s * 0.35, 0, 0); }
+    else if (m === 'needle') { c.moveTo(-s * 0.06, 0); c.lineTo(0, -s * 1.2); c.lineTo(s * 0.06, 0); c.closePath(); }
+    else { c.moveTo(0, 0); c.bezierCurveTo(-s * 0.18, -s * 0.4, -s * 0.12, -s * 0.9, 0, -s * 1.2); c.bezierCurveTo(s * 0.32, -s * 0.85, s * 0.22, -s * 0.35, 0, 0); } // 검기·잎 한 조각
+  }
+  function fillPetal(c, m, x, y, s, rot, a, col) {
+    if (a <= 0.01) return; const C = col || MOTIF_COL[m] || MOTIF_COL.sword;
+    c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = a;
+    if (m === 'snow') { c.strokeStyle = C[1]; c.lineCap = 'round'; for (let i = 0; i < 6; i++) { c.rotate(TAU / 6); c.lineWidth = s * 0.16; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -s); c.moveTo(0, -s * 0.55); c.lineTo(-s * 0.25, -s * 0.78); c.moveTo(0, -s * 0.55); c.lineTo(s * 0.25, -s * 0.78); c.stroke(); } c.restore(); return; }
+    if (m === 'taiji') { taijiFill(c, 0, 0, s * 0.6, C); c.restore(); return; }
+    const g = c.createLinearGradient(0, 0, 0, -s * 1.1); g.addColorStop(0, C[0]); g.addColorStop(0.45, C[1]); g.addColorStop(1, C[2]);
+    petalPath(c, m, s); c.fillStyle = g; c.fill();
+    c.globalAlpha = a * 0.5; c.strokeStyle = C[2]; c.lineWidth = Math.max(0.6, s * 0.04); c.stroke();
+    c.restore(); c.globalAlpha = 1;
+  }
+  function taijiFill(c, x, y, r, C) {
+    c.save(); c.translate(x, y);
+    c.fillStyle = C[0]; c.beginPath(); c.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); c.arc(0, r / 2, r / 2, Math.PI / 2, -Math.PI / 2, true); c.arc(0, -r / 2, r / 2, Math.PI / 2, -Math.PI / 2); c.fill();
+    c.fillStyle = C[2]; c.beginPath(); c.arc(0, 0, r, Math.PI / 2, Math.PI * 1.5); c.arc(0, -r / 2, r / 2, -Math.PI / 2, Math.PI / 2, true); c.arc(0, r / 2, r / 2, -Math.PI / 2, Math.PI / 2); c.fill();
+    c.fillStyle = C[2]; c.beginPath(); c.arc(0, -r / 2, r * 0.14, 0, TAU); c.fill(); c.fillStyle = C[0]; c.beginPath(); c.arc(0, r / 2, r * 0.14, 0, TAU); c.fill();
+    c.strokeStyle = C[1]; c.lineWidth = Math.max(1, r * 0.04); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke(); c.restore();
+  }
+  // 꽃 한 송이(문양 하나): open 0→1로 피어난다
+  function bloom(c, m, x, y, r, rot, open, a, col) {
+    if (a <= 0.01 || open <= 0) return; const C = col || MOTIF_COL[m] || MOTIF_COL.sword, o = ease(cl(open));
+    if (m === 'taiji' || m === 'bagua') { c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); taijiFill(c, 0, 0, r * 0.7 * o, C); c.restore(); c.globalAlpha = 1; return; }
+    if (m === 'snow') { fillPetal(c, 'snow', x, y, r * o, rot, a, C); return; }
+    const n = m === 'plum' ? 5 : (m === 'lotus' || m === 'buddha') ? 8 : m === 'blood' ? 7 : m === 'needle' ? 12 : 6;
+    if (m === 'lotus' || m === 'buddha') for (let i = 0; i < n; i++) fillPetal(c, m, x, y, r * 0.72 * o, rot + (i + 0.5) / n * TAU, a * 0.8, C);
+    for (let i = 0; i < n; i++) fillPetal(c, m, x, y, r * (m === 'plum' ? 0.62 : 0.95) * o, rot + i / n * TAU, a, C);
+    c.save(); c.globalAlpha = a; c.translate(x, y);
+    if (m === 'plum') { c.fillStyle = '#8a1030'; c.beginPath(); c.arc(0, 0, r * 0.13 * o, 0, TAU); c.fill(); c.strokeStyle = '#ffe9a0'; c.lineWidth = Math.max(0.8, r * 0.018); c.fillStyle = '#ffe070'; for (let i = 0; i < 12; i++) { const aa = rot + i / 12 * TAU, l = r * (0.26 + 0.07 * (i % 3)) * o; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(aa) * l, Math.sin(aa) * l); c.stroke(); c.beginPath(); c.arc(Math.cos(aa) * l, Math.sin(aa) * l, r * 0.03 * o, 0, TAU); c.fill(); } }
+    else { c.fillStyle = C[0]; c.beginPath(); c.arc(0, 0, r * 0.12 * o, 0, TAU); c.fill(); }
+    c.restore(); c.globalAlpha = 1;
+  }
+  // 싸움 중 깨달음(채워 그린 꽃잎·문양). 묘리는 꽃잎이 오는 몸놀림으로 가른다:
+  // 쾌 = 한쪽에서 비스듬히 쏟아지는 꽃잎 바람, 유 = 감겨 도는 소용돌이, 강·중 = 사방에서 내리꽂혀 한 점에 부딪힘, 변·환 = 잔상을 끌며 휘돎, 읽기 = 멈춘 듯 떠 있다가 한꺼번에 모임
+  // 다 모이면 한 송이가 피어나고(터짐·충격파), 잠시 숨 쉬다 꽃잎으로 흩어진다. 돈오는 더 크고 오래, 흰 섬광과 겹꽃.
+  function fightFx(kind, th, SPD) {
+    const ov = document.createElement('div'); ov.className = 'skfx fight'; ov.innerHTML = '<canvas></canvas>'; document.body.appendChild(ov);
+    const cv = ov.firstChild, c = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr);
+    const shade = (h, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+    const m = th.m || 'sword', C = m === 'plum' || m === 'taiji' || !/^#[0-9a-f]{6}$/i.test(th.c1 || '') ? (MOTIF_COL[m] || MOTIF_COL.sword) : [th.c2 || '#ffffff', th.c1, shade(th.c1, 0.55)], dono = kind === 'heaven', myo = (kind || '').replace('myo-', '');
+    const cx = W / 2, cy = H * 0.46, R = Math.min(W, H) * (dono ? 0.3 : 0.24), D = Math.hypot(W, H) / 2;
+    const GATHER = dono ? 1.1 : 0.8, HOLD = dono ? 1.7 : 1.1, SCAT = 0.7, END = GATHER + HOLD + SCAT, t0 = performance.now() + 120 / SPD;
+    const N = dono ? 90 : 60, ps = [];
+    for (let i = 0; i < N; i++) {
+      let sx, sy; const a = rnd(0, TAU);
+      if (myo === '쾌') { sx = -W * rnd(0.1, 0.5); sy = H * rnd(-0.2, 1.1); } else { sx = cx + Math.cos(a) * D * rnd(0.8, 1.2); sy = cy + Math.sin(a) * D * rnd(0.8, 1.2); }
+      const ta = i / N * TAU * 3 + rnd(-0.3, 0.3), tr = R * rnd(0.05, 0.9);
+      ps.push({ sx, sy, tx: cx + Math.cos(ta) * tr, ty: cy + Math.sin(ta) * tr, at: rnd(0, GATHER * 0.45), s: rnd(0.07, 0.13) * R, rot: rnd(0, TAU), spin: rnd(-4, 4), sw: myo === '유' || myo === '변' || myo === '환' ? rnd(2.2, 3.4) * (Math.random() < 0.5 ? -1 : 1) : myo === '쾌' ? 0 : rnd(-0.6, 0.6), vx: 0, vy: 0, out: rnd(0.6, 1) });
+    }
+    const sparks = []; let last = t0, burst = 0;
+    const glow = (x, y, s, col, a) => { if (a <= 0.003) return; c.globalAlpha = Math.min(1, a); c.drawImage(sprite(col), x - s, y - s, s * 2, s * 2); c.globalAlpha = 1; };
+    function frame(now) {
+      if (!ov.isConnected) return; const tt = (now - t0) / 1000 * SPD; if (tt < 0) { requestAnimationFrame(frame); return; }
+      const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; c.clearRect(0, 0, W, H);
+      const t = tt - GATHER, scat = cl((tt - GATHER - HOLD) / SCAT), fade = 1 - eIn(scat);
+      // 가운데 빛(모일수록 커진다)
+      c.globalCompositeOperation = 'lighter';
+      glow(cx, cy, R * (t < 0 ? 0.3 + 0.9 * cl(tt / GATHER) : 1.6 + 0.1 * Math.sin(t * 5)), C[1], (t < 0 ? 0.35 * cl(tt / GATHER) : 0.55) * fade);
+      if (t >= 0 && !burst) { burst = 1; for (let i = 0; i < 90; i++) { const a = rnd(0, TAU), v = rnd(300, 1000); sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: rnd(0.4, 0.9) }); } }
+      if (t >= 0 && t < 0.14) { c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(255,255,255,${(dono ? 0.6 : 0.3) * (1 - t / 0.14)})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; }
+      if (t >= 0 && t < 0.8) { const b = eOut(t / 0.8); c.globalAlpha = 0.8 * (1 - b); c.strokeStyle = C[1]; c.lineWidth = 3 * (1 - b) + 0.5; c.beginPath(); c.arc(cx, cy, R * 0.6 + D * 0.9 * b, 0, TAU); c.stroke(); if (dono) { c.beginPath(); c.arc(cx, cy, R * 0.4 + D * 0.6 * b, 0, TAU); c.stroke(); } c.globalAlpha = 1;
+        const sh = (myo === '강' || myo === '중' || dono ? 14 : 6) * (1 - t / 0.8); ov.style.transform = `translate(${rnd(-sh, sh)}px,${rnd(-sh, sh)}px)`; } else ov.style.transform = '';
+      for (let i = sparks.length - 1; i >= 0; i--) { const q = sparks[i]; q.life += dt; if (q.life > q.max) { sparks.splice(i, 1); continue; } q.vx *= 0.93; q.vy *= 0.93; q.x += q.vx * dt; q.y += q.vy * dt; glow(q.x, q.y, 5, C[1], 1 - q.life / q.max); }
+      c.globalCompositeOperation = 'source-over';
+      // 핀 꽃(뒤에 크게 비치는 겹꽃 + 앞의 한 송이)
+      if (t >= 0) { const op = cl(t / 0.35), rot = t * (myo === '변' || myo === '환' ? 0.9 : 0.25); if (dono) bloom(c, m, cx, cy, R * 1.9, rot * -0.6, op, 0.28 * fade, C); bloom(c, m, cx, cy, R * (1 + 0.04 * Math.sin(t * 4)), rot, op, fade, C);
+        if (myo === '환') for (const k of [-1, 1]) bloom(c, m, cx + k * R * 0.5 * op, cy, R * 0.8, rot, op, 0.25 * fade, C); }
+      // 꽃잎
+      for (const p of ps) {
+        const u = cl((tt - p.at) / (GATHER - p.at)), e = myo === '읽기' || myo === 'read' ? eIn(u) : ease(u); if (u <= 0) continue;
+        let x, y;
+        if (t < 0) { const ang = (1 - e) * p.sw, dx = p.sx + (p.tx - p.sx) * e - cx, dy = p.sy + (p.ty - p.sy) * e - cy; x = cx + dx * Math.cos(ang) - dy * Math.sin(ang); y = cy + dx * Math.sin(ang) + dy * Math.cos(ang); p.x = x; p.y = y; }
+        else { if (!p.vx && !p.vy) { const a = Math.atan2(p.y - cy, p.x - cx); p.vx = Math.cos(a) * rnd(60, 160); p.vy = Math.sin(a) * rnd(60, 160); } const k = scat > 0 ? 1 + 6 * scat : 0.25; p.x += p.vx * dt * k; p.y += (p.vy * k + (scat > 0 ? 80 : 0)) * dt; x = p.x; y = p.y; }
+        p.rot += p.spin * dt;
+        const a = t < 0 ? 0.35 + 0.65 * u : (0.85 * fade * p.out) * (t < 0.35 ? 1 - 0.5 * (t / 0.35) : 0.5);
+        if (myo === '쾌' && t < 0) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.3 * a; c.strokeStyle = C[1]; c.lineWidth = p.s * 0.35; c.beginPath(); c.moveTo(x - (p.tx - p.sx) * 0.08, y - (p.ty - p.sy) * 0.08); c.lineTo(x, y); c.stroke(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+        fillPetal(c, m === 'taiji' || m === 'bagua' ? 'sword' : m, x, y, p.s, p.rot, a, m === 'taiji' || m === 'bagua' ? MOTIF_COL.sword : C);
+      }
+      if (tt < END) requestAnimationFrame(frame); else { ov.style.transform = ''; ov.classList.add('out'); setTimeout(() => ov.remove(), 450); }
+    }
+    requestAnimationFrame(frame);
+    return END / SPD + 0.12 / SPD + 0.45;
+  }
+  window.SKFX_BLOOM = bloom;
   // opts.fight: 싸움 중 깨달음. 짧게 끝나고 뒤 장면이 희미하게 비친다. opts.speed: 배속(싸움 화면의 BOUT_SPEED)
   function SKFX(kind, theme, opts) {
     opts = opts || {}; ensureCss();
+    if (opts.fight) { document.querySelectorAll('.skfx').forEach(e => e.remove()); return fightFx(kind, theme || themeOf(null), Math.max(0.25, opts.speed || 1)); }
     const th = theme || themeOf(null), SPD = Math.max(0.25, opts.speed || 1), FIGHT = !!opts.fight;
     document.querySelectorAll('.skfx').forEach(e => e.remove());
     const ov = document.createElement('div'); ov.className = 'skfx' + (FIGHT ? ' fight' : ''); ov.innerHTML = '<canvas></canvas>'; document.body.appendChild(ov);
@@ -231,7 +327,7 @@
     }
     // 문파마다 흩날리는 것
     function sect(t, F) {
-      const m = th.m, r = Math.random();
+      const m = kind === 'flower' ? '' : th.m, r = Math.random(); // 삼화취정에는 문파 입자(매화잎 등)를 띄우지 않는다
       if (m === 'plum' || kind === 'youth') { if (r < 0.75) add({ x: rnd(-40, W), y: -20, vx: rnd(40, 140), vy: rnd(90, 200), max: rnd(2.5, 4), s: rnd(5, 9), plum: 1, col: Math.random() < 0.6 ? T1 : '#ffb8cc', wob: 60, a: 0.9 }); if (t < 0.05) for (let i = 0; i < 40; i++) { const a = rnd(0, TAU), v = rnd(150, 600); add({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, max: rnd(1.5, 2.5), s: rnd(5, 9), plum: 1, col: T1, drag: 0.95, g: 60, a: 0.95 }); } }
       else if (m === 'snow') { if (r < 0.8) add({ x: rnd(0, W), y: -10, vx: rnd(-20, 40), vy: rnd(60, 140), max: rnd(3, 5), s: rnd(3, 7), flake: 1, col: T1, wob: 40, a: 0.9 }); }
       else if (m === 'lotus' || m === 'buddha') { const k = cl(t / 0.6); for (let i = 0; i < 3; i++) ring(cx, cy, S * (1.25 + i * 0.22) * (0.8 + 0.2 * k), T1, 1.2, 0.35 * k * F); if (r < 0.5) add({ x: cx + rnd(-S, S), y: cy + S * 1.2, vx: rnd(-10, 10), vy: rnd(-120, -50), max: rnd(1.5, 2.5), s: rnd(1.5, 3), col: T1, a: 0.9, wob: 20 }); }
