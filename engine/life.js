@@ -4067,8 +4067,8 @@ function givePill(P, g, nat0, how, o = {}) { P.cnt = P.cnt || {}; P.cnt.영약 =
   const name = o.name || pillName(P, g, o.fid), w = pillWorth(P, g, name), over = pillOver(P.realm, g); pillMark(P, name);
   const nat = nat0 || pillNature(P, g, o.fid), q = w.qi; // 그릇과 다루는 힘은 FOUNDATION.vessel에서 한 번만 반영
   const eatT = how || (g === '내단' ? '내단을 삼켰다.' : `「${name}」(${pillGN(g)} 영약)을 먹었다.`);
-  const H = pillHelp(P, g, nat, { name, calm: P.age < 12 }); const oldQi=P.qi, oldCap=P.capa; absorbPill(P, q, 0.25, nat, H); if(P.lastAbsorption){P.lastAbsorption.name=name;P.lastAbsorption.available=w.qi;P.lastAbsorption.preReleased=Math.max(0,w.qi-q);}
-  say(P, `${eatT} ${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'약성이 온몸으로 퍼졌다.':nat.t}${pillNote(w)} ${q > 0 && pillGot(P) / q < 0.35 ? '그릇에 비해 센 기운이라 받는 만큼만 받았다. ' : ''}${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'아직 단전에 붙들 수 없어 내공으로 바뀌지 않았다':pillAmount(pillGot(P))}. 내공 ${Math.round(oldQi)}년 → ${Math.round(P.qi)}년, 그릇 ${Math.round(oldCap)}년 → ${Math.round(P.capa)}년${P.pqi >= 1 ? ` · 남은 약기 ${Math.round(P.pqi)}년은 운기로 녹인다` : ''}.`, 'big');
+  const H = pillHelp(P, g, nat, { name, calm: P.age < 12 }); const oldCap=P.capa; absorbPill(P, q, 0.25, nat, H); if(P.lastAbsorption){P.lastAbsorption.name=name;P.lastAbsorption.available=w.qi;P.lastAbsorption.preReleased=Math.max(0,w.qi-q);}
+  say(P, `${eatT} ${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'약성이 온몸으로 퍼졌다.':nat.t}${pillNote(w)} ${q > 0 && pillGot(P) / q < 0.35 ? '그릇에 비해 센 기운이라 받는 만큼만 받았다. ' : ''}${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'아직 단전에 붙들 수 없어 내공으로 바뀌지 않았다':pillAmount(pillGot(P))}.${P.capa > oldCap + 0.5 ? ' 단전이 조금 넓어진 것 같다.' : ''}${P.pqi >= 1 ? ' 다 녹이지 못한 기운은 앞으로 운기하며 녹여야 한다.' : ''}`, 'big');
   for (const t of H.lines) say(P, t, 'act');
   nat.fx(qn(P));
   if (g === '극품' && !w.ate) { P.apt.근골 = Math.min(100, P.apt.근골 + 5); }
