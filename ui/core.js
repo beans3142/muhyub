@@ -601,7 +601,7 @@ function namedStage(id, age) {
 function npcFace(n, P) {
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
   // 성장판이 있는 이름난 사람은 만날 때마다 지금 나이의 판(같은 나이 단계 안에서도 스무 살과 서른 살이 다르다)
-  { const nm = (window.NAMED || []).find(x => x.name === n.name && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }
+  { const nm = (window.NAMED || []).find(x => (x.name === n.name || x.name === n.secular) && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }
   let memo = FACE_MEMO.get(P); if (!memo) FACE_MEMO.set(P, memo = new Map());
   // 이미 본 사람의 조각이면 본 그림 그대로(같은 이름의 다른 인연으로 채우지 않는다)
   n = npcResolve(n, P);
@@ -649,7 +649,7 @@ function npcFaceOnce(n, P) {
 function npcFaceCandidate(n, P) {
   if (!n) return null;
   const sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
-  const nm = (window.NAMED || []).find(x => x.name === n.name);
+  const nm = (window.NAMED || []).find(x => x.name === n.name || x.name === n.secular); // 도호를 받은 고정 인물은 속명으로 그림을 찾는다
   if (nm && hasArt(nm.id)) return namedStage(nm.id, npcAge(n, P));
   const age = npcAge(n, P);
   // 아이의 옷차림은 역할의 형편을 따른다: 거지·고아·머슴 아이는 가난한 그림, 도련님·아가씨는 부잣집 그림
@@ -791,7 +791,7 @@ const kinFid = (n, P) => { if (!n || !n.family || n.fid || n.martial === false |
 function npcFace0(n, P) {
   if (!n) return null;
   // (engine legendNpc는 이름만 옮기고 성별·나이는 만난 자리에서 새로 정한다. 그래도 그림은 그 사람이다)
-  const named = !n.family && (window.NAMED || []).find(x => x.name === n.name);
+  const named = !n.family && (window.NAMED || []).find(x => x.name === n.name || x.name === n.secular);
   if (named && hasArt(named.id)) return named.id;
   const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm';
   const wb = personWb(n, P);
@@ -1343,7 +1343,16 @@ const Game = {
         ans = this.auto ? (q.input ? null : L.autoPick(P, q.options, Math.random)) : D && D.st === 'res' && !D.done ? (D.done = true, 0) : await hooks.onAsk(q, face);
         if (this.run !== run) return;
         if (this.auto && hooks.onAuto) hooks.onAuto(q, ans);
-        P.fxNotes = []; r = gen.next(ans); const notes = P.fxNotes.slice();
+        P.fxNotes = []; r = gen.next(ans);
+        // 2026-12-15 플레이 QA: 고른 뒤 곧바로 싸움이 열리면 싸움 전에 빈 「그 일은 그렇게 끝났다」가 뜨고, 싸움이 끝난 뒤 승패·상처는 결과창 없이 지나갔다.
+        // 고른 갈래에 딸린 싸움은 먼저 치르고, 그 뒤까지 생긴 일을 한 결과창에 모은다
+        while (r.value && r.value.combat) {
+          let cres = null;
+          if (!this.auto && hooks.onCombat && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); cres = await hooks.onCombat(r.value.combat, P); }
+          if (this.run !== run) return;
+          r = gen.next(cres);
+        }
+        const notes = P.fxNotes.slice();
         // 다음 멈춤까지 엔진을 돌린 뒤 무엇이 바뀌었는지 센다
         // 22단계: 고른 일은 대화창에서 끝맺는다. 다음 갈림길이 곧바로 이어져도 그 사이에 생긴 일을 먼저 보여 주고,
         // 아무것도 바뀌지 않았어도 사건이 끝났으면 끝맺는 한 줄을 띄운다. 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다

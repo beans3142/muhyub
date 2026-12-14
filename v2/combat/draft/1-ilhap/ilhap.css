@@ -384,3 +384,19 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
  .order .of{width:30px;}
  .endcard{width:calc(100% - 28px);padding:24px 16px;}.endcard b{font-size:36px;}
 }
+
+/* 2026-12-15 사용자: 이름판을 사람 머리 위·근처에 두지 말고 화면 양끝에. 내 편은 왼쪽, 상대는 오른쪽에 위에서부터 넷까지 쌓는다.
+   오른쪽 위 자동 전투·배속 단추 아래에서 시작해 가리지 않는다 */
+@media (min-width: 761px) {
+  body .plates-foe { inset: 172px 18px auto auto; height: auto; width: 230px; display: flex; flex-direction: column; gap: 12px; }
+  body .plates-foe .plate, body.sc .plates-foe .plate, body.sc .front ~ .plates-foe .plate { position: relative; left: auto; top: auto; transform: none; width: 230px; text-align: right; transition: opacity .3s; }
+  body .plates-foe .plate.on { transform: translateX(-4px); }
+  body .plates-foe .plate .nm { justify-content: flex-end; }
+  body .plates-foe .plate .kn { justify-content: flex-end; max-height: none; }
+  body .plates-foe .plate:nth-child(n+5) { display: none; }
+  body .plates-foe::before, body.sc .plates-foe::before { inset: -30px -18px -30px -60px; left: auto; width: auto; top: -30px; height: auto; transform: none; background: linear-gradient(270deg, rgba(10, 7, 5, .62), rgba(10, 7, 5, .35) 70%, transparent); }
+  body .plates-ally, body .plates-ally.many, body.sc .plates-ally, body.sc .plates-ally.many { left: 18px; right: auto; bottom: auto; top: 172px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; grid-template-columns: none; }
+  body .plates-ally .plate, body.sc .plates-ally .plate { width: 230px; min-width: 0; }
+  body .plates-ally .plate:nth-child(n+5) { display: none; }
+  body .plates-ally::before, body.sc .plates-ally::before { inset: -30px -60px -30px -18px; border-radius: 0; background: linear-gradient(90deg, rgba(10, 7, 5, .62), rgba(10, 7, 5, .35) 70%, transparent); }
+}

@@ -3408,13 +3408,17 @@
       sayG("싸움에서 스민 독이 아직 몸에 남아 있다.", "ng");
     }
     if (I.hurtMe) {
-      for (const [part, lv] of Object.entries(r.woundChanges || {}))
+      // 2026-12-15 플레이 QA: 아홉 살 아이들의 엿 다툼에서 옆구리·다리에 「깊은 상처」가 남았다. 목숨을 걸지 않은 아이 싸움은 멍·까진 데까지만
+      const kidScrap = !spec?.lethal && (P.age < 15 || (n && n.age != null && n.age < 15));
+      for (const [part, lv0] of Object.entries(r.woundChanges || {})) {
+        const lv = kidScrap ? Math.min(1, lv0) : lv0;
         I.hurtMe(P, lv, {
           kind: "외상",
           part,
           fromBout: true,
           why: `${nm}과 겨루며 다친 자리`,
         });
+      }
       const inside = r.conditionChanges?.internal;
       if (inside && !L.STA)
         I.hurtMe(P, clamp(Math.ceil(inside.power), 1, 3), {
