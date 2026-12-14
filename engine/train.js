@@ -56,13 +56,23 @@
     ['poison', /(독초|독충|독물|독낭|독사)[^.]*(얻었다|넣었다|모았다|구했다|잡았다|챙겼다)/],
   ];
   const TRAIT = /「([^」]+)」[이가] (몸에 배었다|몸에 붙었다|내 것이 되었다)/;
+  const REALM_LINE = { 4: '기운이 몸 밖으로 뻗어 나간다. 이제 강호가 절정고수라 부른다.', 5: '뻗어 나간 기운이 굳어 날이 된다.', 6: '세 단전의 기운이 하나로 모였다. 손짓 하나가 경지가 된다.', 7: '천지의 기운과 숨이 하나가 되었다.', 8: '삶과 죽음의 경계를 넘었다.' };
+  const TRAIT_LINE = { 삼화취정: '정수리 위로 세 송이 기운의 꽃이 피어 하나로 모였다.', 오기조원: '오장의 다섯 기운이 가슴에서 하나로 돌았다.', 환골탈태: '뼈가 부서지듯 아프더니 묵은 몸이 허물처럼 벗겨졌다.', '두 번째 환골탈태': '다시 한 번 낡은 몸이 벗겨져 나갔다.', '임독양맥 타통': '막혀 있던 두 맥이 뚫려 기운이 몸을 한 바퀴 돌았다.', '생사현관 타통': '삶과 죽음의 문이 몸 안에서 열렸다.', 천인합일: '하늘과 사람의 경계가 흐려졌다.', 반로환동: '흰머리가 검게 돌아오고 주름이 펴졌다.', 반박귀진: '넘치던 기운이 안으로 숨어 평범한 사람처럼 보인다.', '한서불침': '추위도 더위도 몸에 닿지 않는다.', '입마 / 탈마': '마기가 핏줄을 타고 돌았다.', 만독불침: '어떤 독도 더는 몸을 해치지 못한다.', 금강불괴: '살갗이 쇠처럼 굳어 칼날이 미끄러진다.', 도검불침: '칼과 검이 몸을 뚫지 못한다.', 심마: '마음속에 마가 자리를 잡았다.', 마두화: '마두의 기운이 몸에 스며들었다.' };
+  const BIG_TIER = /천품|극품|상품/;
+  const bigTrait = n => { const G = typeof window !== "undefined" ? window : globalThis; if (TRAIT_LINE[n]) return true; const t = (G.TRAITS || []).find(x => x.n === n); return !!(t && BIG_TIER.test(t.tier || '')); };
   TR.note = function (P, t, cls) {
     if (!P || typeof t !== 'string' || /^(pick|opts|qtext|world|rumor|intro)$/.test(cls || '')) return;
     const s = plain(t); if (!s) return;
     const miles = P.miles = P.miles || [], push = (kind, title, text, art) => { const last = miles[miles.length - 1]; if (last && last.kind === kind && last.title === title && last.y === P.year) return; miles.push({ y: P.year, m: P.month || 1, age: P.age, kind, title, text, art: art || null, key: art ? kindOf((P.arts || []).find(a => a.def && a.def.n === art)) : null }); };
     // 경지: 줄의 글이 아니라 몸의 경지가 오른 것을 본다
-    if ((P.realm || 0) > (P._trRealm ?? P.realm ?? 0)) push('realm', `${I().REALMS ? I().REALMS[P.realm] : LIFE.REALMS[P.realm]}에 올랐다`, '');
+    if ((P.realm || 0) > (P._trRealm ?? P.realm ?? 0)) { push('realm', `${I().REALMS ? I().REALMS[P.realm] : LIFE.REALMS[P.realm]}에 올랐다`, REALM_LINE[P.realm] || ''); miles[miles.length - 1].lv = P.realm; }
     P._trRealm = P.realm || 0;
+    // 관문(기 발출·강기·삼화취정·천인합일·생사현관): 경지의 문턱을 넘는 순간
+    { const g = /관문을 넘었다: (.+?)\. (.*)$/.exec(s); if (g) { push('gate', `「${g[1]}」`, g[2]); miles[miles.length - 1].gate = g[1]; } }
+    // 몸에 새로 생긴 큰 특성(경지의 특성·후천의 큰 몸·지체와 맥). 태어날 때부터 있던 것은 세지 않는다
+    { const now = (P.traits || []).map(t => t.n);
+      if (P._trTr && (P.age || 0) >= 1) for (const n of now) if (!P._trTr.includes(n) && bigTrait(n) && !(P.hidden || []).includes(((P.traits || []).find(t => t.n === n) || {}).id)) { push('trait', `「${n}」`, TRAIT_LINE[n] || '몸 깊은 곳에서 무언가가 깨어났다.'); miles[miles.length - 1].big = n; }
+      P._trTr = now; }
     // 소속 안의 자리
     const f = P.member && I().facDef(P.member.fid);
     if (f && s.startsWith(f.n) && /(에 올랐다|이 되었다|가 되었다|로 들었다|에 임명)/.test(s) && !/\d/.test(s)) return push('rank', s.replace(/^.*에서 /, '').replace(/\.$/, ''), `${f.n}에서 맡는 자리가 바뀌었다.`);
