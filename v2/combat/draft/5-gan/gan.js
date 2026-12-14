@@ -146,7 +146,7 @@ function reset() {
 function togglePause() { paused = !paused; document.body.classList.toggle('paused', paused); $('#pause').textContent = paused ? '이어서' : '멈춤'; }
 $('#pause').onclick = togglePause;
 addEventListener('keydown', e => {
-  if (e.key === ' ' || e.key === 'Escape') { e.preventDefault(); togglePause(); }
+  // 스페이스·Esc로 몰래 멈추면 싸움이 멈춘 줄 모른다(본편의 스페이스와 겹친다). 멈춤은 단추로만 하고, 멈추면 가운데에 크게 보인다
   const n = +e.key; if (n >= 1 && n <= 7 && !busy) { const g = $$('.glint')[n - 1]; g && g.click(); }
 });
 
@@ -226,7 +226,7 @@ if (C || LIVE) {
     return { lead: thought ? `${thought} ${base}` : base, lights: L };
   }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
-  async function showEv(evs, at) {
+  async function showEv(evs, at, quick) {
     for (const e of evs) {
       const line = (MV && MV.say(e)) || BOUT.say(B, e); if (!line || e.k === 'end') continue;
       beatOf(e);
@@ -242,7 +242,7 @@ if (C || LIVE) {
       } else if (['block', 'parry', 'evade'].includes(e.k)) { flash('soft', x, y); if (e.to !== 'me') jolt(); }
       if (e.k === 'fall') { $('#foe').classList.toggle('stagger', false); if (e.who !== 'me') $('#foe').classList.add(B.spec.spar ? 'lower' : 'kneel'); else bleedAdd('b', .5); }
       breathNow(); say(line, at || 'torso', e.k === 'fall' ? 'done' : e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k) ? 'hurt' : e.k === 'hit' ? 'gap' : 'done');
-      await wait(e.k === 'fall' ? 2600 : 1900); hush(); await wait(250);
+      await wait(e.k === 'fall' ? (quick ? 1800 : 2600) : (quick ? 1100 : 1900)); hush(); await wait(quick ? 150 : 250);
     }
   }
   // 찰나 하나: 빛을 짚을 때까지 기다린다
@@ -268,10 +268,14 @@ if (C || LIVE) {
     const r = pickHook; pickHook = null; window.BOUT_COMMAND=null; r(L);
   };
 window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.waiting(B) === 'me') window.BOUT_COMMAND(BOUT.autoChoice(B)); };
+  const josa = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
+  const autoMe = ['내가 먼저 파고든다.', '틈을 보고 칼을 낸다.', '숨을 고르고 다시 들어간다.', '발을 바꿔 옆으로 돈다.'], autoFoe = ['들어온다.', '칼을 돌려 다시 온다.', '거리를 좁힌다.', '빈틈을 노린다.'];
+  let autoN = 0;
   async function loop() {
     while (!B.over) {
       const id = BOUT.waiting(B); if (!id) break;
-      if ((window.BOUT_AUTO && window.BOUT_AUTO.on)) { busy = true; await wait(600); await showEv(id === 'me' ? BOUT.act(B, BOUT.autoChoice(B)) : BOUT.step(B)); continue; }
+      // 자동 전투: 위 줄이 처음 그대로 멈춰 있으면 화면이 멈춘 것처럼 보인다(2026-12-14 사용자). 합마다 누가 들어가는지 위 줄을 바꾸고 기다림을 줄인다
+      if ((window.BOUT_AUTO && window.BOUT_AUTO.on)) { busy = true; const fn = B.fighters[foeId].n; lead(id === 'me' ? autoMe[autoN++ % autoMe.length] : `${fn}${josa(fn, '이', '가')} ${autoFoe[autoN++ % autoFoe.length]}`); await wait(450); await showEv(id === 'me' ? BOUT.act(B, BOUT.autoChoice(B)) : BOUT.step(B), null, true); continue; }
       if (id === 'me') {
         const L = await ask(atkStep());
         if (L.choice && L.choice.form) lastForm = L.choice.form;

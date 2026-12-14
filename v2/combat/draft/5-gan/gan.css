@@ -189,3 +189,6 @@ body.frozen .lead { opacity: .8; }
 @media (max-width: 760px) { .label.box { background: rgba(10, 9, 8, .93); } }
 /* 폰: 풀이는 누른 상자만 펼친다 */
 @media (max-width: 760px) { .label.box small { display: none; } .label.box.armed small { display: block; } .label.box.armed { border-color: rgba(240, 214, 160, .75); } .label.box.armed::after { content: '한 번 더 누르면 이 수로 간다'; display: block; margin-top: 4px; font-size: 10.5px; color: #e8cf98; } }
+
+/* 멈춤이 보이게(2026-12-14) */
+body.paused::after { content: '멈춤 · 오른쪽 위 「이어서」를 누르면 다시 간다'; position: fixed; left: 50%; top: 46%; transform: translateX(-50%); z-index: 130; padding: 14px 22px; border: 1px solid var(--mute); border-radius: 8px; background: rgba(8,8,8,.82); color: var(--bone); font-size: 16px; letter-spacing: .08em; pointer-events: none; }
