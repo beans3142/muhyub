@@ -369,6 +369,7 @@
       dono: false,
       nIns: 0,
       guide: !!spec.guide,
+      teach: !!spec.teach, // 내가 아랫사람에게 지도비무를 해 준다(2026-12-15 사용자)
       items: Object.assign({}, spec.items || {}),
       usedItems: {},
     };
@@ -840,6 +841,7 @@
     else if (qg <= -2) dmg *= 0.8;
     if (a.open) dmg *= 1.25;
     if (B.guide && d.id === "me") dmg *= 0.35;
+    if (B.teach && a.id === "me" && d.side === "foe") dmg *= 0.35; // 가르치는 손은 힘을 뺀다
     return noRand
       ? dmg
       : dmg *
@@ -1001,7 +1003,7 @@
     );
     // 크게 맞으면 부위가 상한다(유리몸은 잘 상한다). 노린 곳이 있으면 거기. 지도비무의 제자는 다치지 않는다
     // 상처: 세게 맞을수록 잘 남고 깊다. 노린 곳이 있으면 거기, 이미 다친 곳을 또 맞으면 한 단계 깊어진다
-    if (dmg >= 0.08 && d.hp > 0 && !(B.guide && d.id === "me")) {
+    if (dmg >= 0.08 && d.hp > 0 && !(B.guide && d.id === "me") && !(B.teach && d.side === "foe" && a.id === "me")) {
       const pr =
         clamp((dmg - 0.06) * 2.5, 0, 0.8) *
         (trSum(d, "maim") || 1) *
@@ -2342,7 +2344,7 @@
   //    지도비무는 스승이 내 눈높이에 맞춰 보여 주므로 격차가 커도 한 경지 위처럼 본다. 스승이 나보다 위가 아니면 지도가 아니다.
   // 2) 걸린 것: 지도 · 생사의 경계(목숨 건 싸움, 기력 3분의 1 아래) · 목숨 건 싸움 · 비무.
   //    깨달음(묘리)은 지도와 목숨 건 싸움에서만, 그중에서도 경계에서 가장 잘 온다. 비무는 작은 이해까지만.
-  const SEE = { "-1": [0, 0.2], 0: [0.35, 0.8], 1: [1, 1.3], 2: [0.5, 0.5] }; // d별 [깨달음 배율, 작은 이해 배율]. 그 밖(d≤-2, d≥3)은 없음
+  const SEE = { 0: [0.35, 0.8], 1: [1, 1.3], 2: [0.5, 0.5] }; // d별 [깨달음 배율, 작은 이해 배율]. 아래 경지(d≤-1)는 edgeOf(그 사람이 나보다 나은 것)로만 배운다. d≥3은 아무것도 보이지 않는다
   function learnGate(B, atk) {
     const me = B.fighters.me;
     if (!atk || atk.mob || atk.side !== "foe") return null;
@@ -2355,14 +2357,70 @@
     const small = guide ? 1.2 : edge ? 1.3 : lethal ? 1 : 0.6;
     return { big: big * see[0], small: small * see[1], lethal };
   }
+  // 배울 점은 누구에게나 있다(2026-12-15 사용자): 경지가 낮아도 나보다 나은 몸·더 많은 싸움·눈여겨볼 특성이 있으면 그것을 조금 얻는다.
+  // 타고난 것(무골·공령지체·체구 등)은 배울 수 없고, 단련으로 얻는 것만 실마리가 된다. 실마리가 쌓이면 게임 쪽(applyResult)에서 몸에 자리 잡는다
+  const TR_CLUE = {
+    철골: ["tough", (n) => `${n}의 단단한 뼈가 어떻게 단련된 것인지, 실마리 하나를 얻었다.`],
+    연골: ["tec", (n) => `${n}의 관절이 휘는 결을 보았다. 굳은 몸을 푸는 실마리가 된다.`],
+    양손잡이: ["tec", (n) => `${J(n, "은는")} 양손을 고르게 쓴다. 놀려 두던 반대 손을 돌아보게 된다.`],
+    "매의 눈": ["read", (n) => `${n}의 눈이 내 손보다 먼저 와 있었다. 보는 법의 실마리를 얻었다.`],
+    실전형: ["read", (n) => `${J(n, "은는")} 싸움판에서 큰 사람이다. 머리보다 몸이 먼저 아는 순간을 보았다.`],
+    "외가의 재능": ["tough", (n) => `단련으로 다져진 ${n}의 몸을 보았다. 어떻게 다졌는지 실마리가 보인다.`],
+  };
+  const AX_EDGE = {
+    spd: (n) => `${n}의 발이 나보다 빠르다. 그 빠르기가 어디서 나오는지 조금 보였다.`,
+    str: (n) => `${n}의 힘이 허리에서 나온다는 것을 눈여겨봤다.`,
+    tough: (n) => `${J(n, "은는")} 맞고도 흔들리지 않았다. 버티는 몸가짐을 하나 훔쳤다.`,
+    tec: (n) => `${n}의 손놀림이 나보다 깔끔하다. 군더더기 없는 손목을 흉내 내 본다.`,
+  };
+  function edgeOf(B, me, f) {
+    const out = [];
+    for (const t of f.traits || []) if (TR_CLUE[t] && !(me.traits || []).includes(t)) out.push({ ax: TR_CLUE[t][0], clue: t, line: TR_CLUE[t][1](f.n) });
+    for (const a of ["spd", "str", "tough", "tec"]) if (f.ax && me.ax && f.ax[a] > me.ax[a] * 1.1) out.push({ ax: a, line: AX_EDGE[a](f.n) });
+    if ((f.exp || 0) > (me.exp || 0) + 0.12) out.push({ ax: "read", line: `${J(f.n, "은는")} 나보다 싸움을 많이 해 본 사람이다. 수를 내기 전에 자리부터 보는 버릇이 눈에 들어왔다.` });
+    return out.length ? out[Math.floor(B.R() * out.length)] : null;
+  }
+  // 내가 가르치는 판: 내 수를 받으며 제자가 깨친다. 제자에게 없거나 얕은 묘리를 보여 줄수록, 경지 차이가 알맞을수록 잘 깨친다
+  function pupilAfter(B, ev) {
+    const me = B.fighters.me;
+    for (const e of ev) {
+      if (e.who !== "me" || !e.to || !e.myo || e.myo === "평") continue;
+      const f = B.fighters[e.to];
+      if (!f || f.side !== "foe" || f.mob) continue;
+      const lack = f.myos[e.myo] == null || (f.myos[e.myo] || 0) < (me.myos[e.myo] || 0);
+      if (!lack || (B.pupilGain || []).length >= 2 || (B.pupilGain || []).some((g) => g.myo === e.myo)) continue;
+      const fit = (me.realm | 0) - (f.realm | 0) >= 1 ? 1 : 0;
+      const wit = 0.6 + (f.wit != null ? f.wit : 0.5);
+      if (fit && B.R() < 0.05 * wit) {
+        f.myos[e.myo] = f.myos[e.myo] == null ? 0 : Math.min(5, f.myos[e.myo] + 1);
+        (B.pupilGain || (B.pupilGain = [])).push({ id: f.id, myo: e.myo });
+        B.foeGain.push({ id: f.id, myo: e.myo });
+        ev.push({ k: "foeInsight", who: f.id, myo: e.myo });
+      }
+    }
+  }
   function insightAfter(B, ev, plan) {
     const me = B.fighters.me;
     if (!me.alive || B.spec.sim) return;
     const wit = 0.6 + (me.wit != null ? me.wit : 0.5);
+    if (B.teach) pupilAfter(B, ev);
     for (const e of ev.slice()) {
       let hard = 0,
         k = null;
       const atk = B.fighters[e.who];
+      // 그 사람이 나보다 나은 것(몸·경험·단련된 특성)을 맞붙으며 본다. 세 경지 이상 위면 보이지 않는다
+      const opp = e.to === "me" ? atk : e.who === "me" ? B.fighters[e.to] : null;
+      if (opp && opp.side === "foe" && !opp.mob && (B.grasp || []).length < 2 && (opp.realm | 0) - (me.realm | 0) <= 2) {
+        const pE = 0.006 * wit * (B.spec.lethal && !B.spec.spar ? 1.3 : 1) * Math.pow(0.5, (B.grasp || []).length);
+        if (B.R() < pE) {
+          const src = edgeOf(B, me, opp);
+          if (src && !(B.grasp || []).some((x) => x.ax === src.ax)) {
+            (B.grasp || (B.grasp = [])).push({ ax: src.ax, st: GRASP[src.ax].st, line: src.line, clue: src.clue || null });
+            ev.push({ k: "grasp", who: "me", ax: src.ax, line: src.line });
+            continue;
+          }
+        }
+      }
       if (e.to === "me" && (e.k === "hit" || e.k === "break" || e.k === "slip") && e.dmg >= 0.1 && atk) {
         if (me.myos[e.myo] == null || (me.myos[e.myo] || 0) < (atk.myos[e.myo] || 0)) { hard = 1; k = e.myo; }
         else { hard = 0.4; k = "tough"; }
@@ -2431,6 +2489,23 @@
       );
     if (!B.over) {
       const mf = foes.find((f) => !f.mob) || foes[0];
+      if (B.teach && mf) {
+        // 내가 가르치는 판: 제자가 지치면, 내가 밀리면, 때가 차면 끝난다
+        if (mf.hp <= 0.5 || !mf.alive) {
+          mf.alive = true;
+          mf.hp = Math.max(mf.hp, 0.3);
+          B.over = { stage: "승", taught: true };
+          ev.push({ k: "taught", who: "me", to: mf.id, end: "good" });
+        } else if (me.hp <= 0.3 || !me.alive) {
+          me.alive = true;
+          me.hp = Math.max(me.hp, 0.2);
+          B.over = { stage: "무승부", taught: true };
+          ev.push({ k: "taught", who: "me", to: mf.id, end: "pressed" });
+        } else if (B.turn >= (B.spec.maxTurns || 9)) {
+          B.over = { stage: "무승부", taught: true };
+          ev.push({ k: "taught", who: "me", to: mf.id, end: "time" });
+        }
+      }
       if (B.guide && mf) {
         if (me.hp <= 0.14 || !me.alive) {
           me.alive = true;
@@ -2515,6 +2590,8 @@
       grasp: (B.grasp || []).slice(),
       dono: B.dono,
       taught: !!(B.over && B.over.taught),
+      teach: !!B.teach,
+      pupilGain: (B.pupilGain || []).slice(),
       foeGain: B.foeGain.slice(),
       spar: !!B.spec.spar,
       foeHurt: mf ? fresh(mf) : [],
@@ -2716,6 +2793,12 @@
         return "머릿속이 하얘졌다가 맑아졌다. 단전이 차오르고, 지금까지 익힌 이치가 한꺼번에 이어졌다. 돈오다.";
       case "foeInsight":
         return `${J(nm(e.who), "이가")} 무언가를 깨달은 얼굴이다. 수가 달라졌다.`;
+      case "taught":
+        return {
+          good: `손을 거두었다. ${J(nm(e.to), "이가")} 숨을 몰아쉬며 고개를 숙였다. "오늘 본 것을 잊지 마라."`,
+          pressed: `${J(nm(e.to), "이가")} 생각보다 매섭게 파고들었다. 손을 거두며 고개를 끄덕여 주었다.`,
+          time: `손을 내렸다. "오늘은 여기까지다."`,
+        }[e.end];
       case "teach":
         return {
           enough: `${J(nm(e.who), "이가")} 칼을 거두었다. "여기까지. 오늘 본 것을 잊지 마라."`,
@@ -3276,6 +3359,12 @@
         /스승|사부|사형|사저|사숙|사백|교두|장로|태상/.test(n.role || "") ||
         opts.guide)
     );
+    // 반대로 내가 지도비무를 해 준다(2026-12-15 사용자): 아랫사람(제자·사제·후기지수)과의 비무에서 내 경지가 위일 때
+    const teach = !guide && !!(
+      opts.spar &&
+      r < P.realm &&
+      (opts.teach || rels.includes("제자") || /제자|사제|사매|후기지수|문하|가르침을 청/.test(n.role || ""))
+    );
     const stock = Object.assign({}, P.combatItems || {});
     for (const pill of P.pills || [])
       if (["금창약", "해독단", "호심단"].includes(pill.n))
@@ -3299,10 +3388,13 @@
       canFlee: !opts.spar,
       important,
       guide,
+      teach,
       place: opts.place || "",
       seed: (P.seed || 1) * 31 + (P.fights || 0),
       line: guide
         ? `${J(foe.n, "이가")} 손을 뒤로 한 채 섰다. "와 보아라."`
+        : teach
+          ? `${J(foe.n, "이가")} 포권하고 섰다. 손을 뒤로 하고 고개를 끄덕여 주었다. "와 보아라."`
         : opts.spar
           ? `${J(foe.n, "과와")} 마주 섰다.`
           : `${J(foe.n, "이가")} 앞을 막았다.`,
@@ -3474,10 +3566,28 @@
     for (const x of r.grasp || []) {
       if (P.st && Number.isFinite(P.st[x.st])) P.st[x.st] += Math.max(1, Math.round(P.st[x.st] * 0.012));
       sayG(`${J(nm, "과와")} 싸우며 작은 이해가 있었다. ${x.line}`, "ok");
+      // 단련으로 얻는 특성의 실마리: 같은 실마리가 셋 쌓이면 몸에 자리 잡는다(능력이 한 번 더 크게 오른다)
+      if (x.clue) {
+        const C = P.boutClues || (P.boutClues = {});
+        C[x.clue] = (C[x.clue] || 0) + 1;
+        if (C[x.clue] === 3 && P.st && Number.isFinite(P.st[x.st])) {
+          P.st[x.st] += Math.max(2, Math.round(P.st[x.st] * 0.04));
+          sayG(`여러 사람에게서 본 「${x.clue}」의 실마리가 이어졌다. 그 단련법이 이제 내 몸에도 자리 잡기 시작했다.`, "big");
+        }
+      }
     }
     if (r.dono)
       sayG("싸움 끝에 돈오가 찾아왔다. 익힌 이치가 한꺼번에 이어졌다.", "big");
-    if (r.taught && !(r.insights || []).length)
+    // 내가 지도비무를 해 준 판(2026-12-15 사용자)
+    if (r.teach) {
+      const gains = r.pupilGain || [];
+      if (gains.length)
+        for (const g of gains)
+          sayG(`${J(nm, "이가")} 내 수를 받으며 ${MYO[g.myo].name}의 묘리를 깨쳤다. 짚어 준 보람이 있다.`, "ok");
+      else sayG(`${J(nm, "은는")} 아직 다 알아듣지 못했다. 그래도 무엇을 봐야 하는지는 알았을 것이다.`, "muted");
+      if (n && typeof n.bond === "number") n.bond = Math.min(100, n.bond + (gains.length ? 6 : 3));
+    }
+    if (r.taught && !r.teach && !(r.insights || []).length)
       sayG(`${J(nm, "이가")} 겨뤄 주며 보여 준 것이 몸에 남았다.`, "ok");
     for (const ally of r.allies || []) {
       const npc = spec?.allies?.find((f) => f.id === ally.id)?.npc;
