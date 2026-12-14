@@ -31,6 +31,21 @@
   };
   const keys = (base, al) => al === 'jeong' || al === 'solo' ? [`${base}_jeong`] : [`${base}_${al}`, `${base}_jeong`];
   const MATE = { jeong: '동문들과', clan: '집안 형제들과', sa: '패거리 틈에서', ma: '교도들 틈에서' };
+  // 같이 수련하는 사람(2026-12-15 사용자: 수련하는 해에 사형제·사숙이 너무 안 보인다). 이름 없는 「동문들」 대신 실제 인연을 부른다.
+  // 또래: 사문의 고정 동기(SY mates)를 먼저, 다음은 같은 소속의 나이 가까운 사형제. 어른: 사부·교두·사숙·사백·장로
+  const ELDER_ROLE = /사숙|사백|사고|교두|사범|사부|스승|장로|원주|일대제자|이대제자|수련을 맡은/;
+  const people = P => {
+    const f = P.member && I().facDef(P.member.fid); if (!f) return { mates: [], elders: [] };
+    const ok = b => b && b.alive !== false && !b.gone && !b.captive && !b.storyOnly && (b.fid === f.id || b.org === f.n) && b.name;
+    const al = (P.bonds || []).filter(ok);
+    const fixed = ((P.member.mates || []).filter(ok));
+    const peers = al.filter(b => !fixed.includes(b) && !ELDER_ROLE.test(b.role || '') && !/장문|태상|속가|가족|아버지|어머니|형제자매/.test(b.role || '') && Math.abs((b.age || P.age) - P.age) <= 6);
+    const elders = al.filter(b => (ELDER_ROLE.test(b.role || '') || (b.rels || []).some(r => r === '스승' || r === '사부')) && (b.age || 0) >= P.age + 8);
+    return { mates: fixed.concat(peers), elders };
+  };
+  const rot = (P, l, k) => l.length ? l[((P.year || 0) * 12 + (P.month || 1) + k) % l.length] : null;
+  const two = (P, l) => { const a = rot(P, l, 0), b = l.length > 1 ? rot(P, l, 1) : null; return a && b && b !== a ? [a, b] : a ? [a] : []; };
+  const withMates = (P, l, fb) => { const J = I().J; if (!l.length) return fb; return l.length > 1 ? `${l[0].name}·${J(l[1].name, '과와')}` : J(l[0].name, '과와'); };
   TR.scene = function (P) {
     if (!TR.on(P)) return null;
     const a = focus(P), n = a ? `「${a.def.n}」` : '배운 수';
@@ -40,10 +55,15 @@
     if (lastLines(P, 2).some(l => SPAR.test(plain(l.t)) && l.cls !== 'world')) return { key: 'spar', keys: al === 'solo' ? ['spar_jeong'] : keys('spar', al), art: a, label: '비무 뒤', line: `지난 겨룸에서 막힌 자리를 ${at}에서 되풀이한다.` };
     const k = kindOf(a), m = P.month || 1;
     if (k === 'poison' || (P.member && P.member.fid === 'tang' && m % 3 === 0)) return { key: 'poison', art: a, label: '독 공부', line: `약방 구석에서 독초를 달인다. ${n}의 기운을 손끝에 익힌다.` };
-    if (P.member && P.age <= 13 && m % 4 !== 0) return { key: 'kid', keys: keys('kid', al), art: a, label: '어린 수련', line: `또래들과 줄지어 서서 ${n}의 기본을 몇 번이고 되풀이한다.` };
-    if (P.member && P.age > 13 && m % 4 === 0) return { key: 'mates', keys: keys('mates', al), art: a, label: '동료들과', line: `수련을 마치고 ${MATE[al]} 숨을 돌린다. ${J(n, '을를')} 두고 서로 막힌 데를 묻는다.` };
+    const pp = P.member ? people(P) : { mates: [], elders: [] }, el = rot(P, pp.elders, 0);
+    if (P.member && P.age <= 13 && m % 4 !== 0) {
+      if (el && m % 4 === 2) return { key: 'kid', keys: keys('kid', al), art: a, label: '어린 수련', line: `${J(el.name, '이가')} 줄 사이를 돌며 어깨를 눌러 준다. ${withMates(P, two(P, pp.mates), '또래들과')} 나란히 서서 ${n}의 기본을 다시 편다.` };
+      return { key: 'kid', keys: keys('kid', al), art: a, label: '어린 수련', line: `${withMates(P, two(P, pp.mates), '또래들과')} 줄지어 서서 ${n}의 기본을 몇 번이고 되풀이한다.` };
+    }
+    if (P.member && P.age > 13 && m % 4 === 0) return { key: 'mates', keys: keys('mates', al), art: a, label: '동료들과', line: `수련을 마치고 ${withMates(P, two(P, pp.mates), MATE[al])} 숨을 돌린다. ${J(n, '을를')} 두고 서로 막힌 데를 묻는다.` };
+    if (P.member && P.age > 13 && el && m % 4 === 1) return { key: 'practice', keys: keys('practice', al), art: a, label: '어른 곁에서', line: `${J(el.name, '이가')} 지나가다 걸음을 멈췄다. ${J(n, '을를')} 한 번 펴 보라더니 손목 각도를 고쳐 준다.` };
     if (!P.member && teacher(P) && m % 3 === 0) return { key: 'master', keys: ['master'], art: a, label: '스승 곁에서', line: `스승이 팔꿈치를 받쳐 자세를 고쳐 준다. ${J(n, '을를')} 처음부터 다시 편다.` };
-    if (P.member && m % 4 === 2) return { key: 'practice', keys: keys('practice', al), art: a, label: '함께 수련', line: `${MATE[al]} 줄지어 서서 ${J(n, '을를')} 맞춰 본다.` };
+    if (P.member && m % 4 === 2) { const ms = two(P, pp.mates); return { key: 'practice', keys: keys('practice', al), art: a, label: '함께 수련', line: ms.length ? `${J(ms[0].name, '과와')} 마주 서서 ${J(n, '을를')} 맞춰 본다. 한쪽이 틀리면 다른 쪽이 먼저 안다.` : `${MATE[al]} 줄지어 서서 ${J(n, '을를')} 맞춰 본다.` }; }
     const L = { sword: `${at}에서 ${J(n, '을를')} 천천히 펼친다. 칼끝이 한 자리에 멈춘다.`, blade: `${at}에서 ${J(n, '을를')} 내리친다. 숨과 칼이 함께 떨어진다.`, fist: `${at}에서 ${J(n, '을를')} 되풀이한다. 주먹보다 발이 먼저 자리를 잡는다.`, hidden: `${at} 끝 볏짚 표적에 ${J(n, '을를')} 던진다. 손목보다 숨을 먼저 고른다.`, foot: `${at}을 돌며 ${J(n, '을를')} 밟는다. 발자국이 점점 얕아진다.`, mind: `가부좌를 틀고 ${J(n, '을를')} 돌린다. 기운이 한 바퀴씩 길을 낸다.`, staff: `${at}에서 ${J(n, '을를')} 휘두른다. 자루 끝이 바람을 가른다.`, poison: '' };
     return { key: k, art: a, label: '수련 중', line: L[k] || `${at}에서 ${J(n, '을를')} 익힌다.` };
   };

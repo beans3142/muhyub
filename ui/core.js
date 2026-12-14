@@ -255,8 +255,11 @@ function beautyArt0(P, st) {
   const e = !P.career && id('E', 'civ');
   return e ? e + '~' + ['e_poor', 'e_civ', 'e_mid'][Math.min(2, P._wb ?? 1)] : null;
 }
+// 정파 문파에 든 여덟·아홉 살은 열 살 무렵의 문파 수련복 그림을 쓴다(그 나이 무복 그림이 없어 평상복으로 나오던 것, 2026-12-15 사용자)
+const sectKid = (age, fid) => { const f = age >= 8 && age < 10 && fid && L.facDef(fid); return !!(f && KID_SECT(f)); };
 function playerArt(P) {
   if (P.age >= 10 && P.age < 16) return kidArt(P);
+  if (P.member && sectKid(P.age, P.member.fid)) { const k = kidArt(P); if (k && /_sect/.test(k)) return k; }
   if (P.age < 16) return null;
   const tier = lookTier(P), base = `P_${P.sex}${tier}_${faceStage(P.age)}_`, has = o => hasArt(base + o), anyAge = o => [tier, 2].map(t => `P_${P.sex}${t}_x_${o}`).find(hasArt) || null; // 그 풍모의 특별 그림이 없으면 풍모 중 그림
   const rejuv = P.flags && P.flags.rejuv, out = playerArt0(P, base, has, anyAge);
@@ -375,7 +378,7 @@ function portrait(P) {
   // 피부 톤은 지금 사는 처지를 따라 바뀐다(밭일을 그만두고 글을 읽으면 차츰 희어진다)
   const tone = toneOf(P.career || (P.origin && P.origin.career), '', wb, P.seed);
   const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}|${tone}|${age < 16 && P.member ? P.member.fid : ''}`;
-  if (!P._face || P._face.key !== key || !compatibleArt(P._face.id, age, P.sex)) {
+  if (!P._face || P._face.key !== key || !compatibleArt(P._face.id, P.member && sectKid(age, P.member.fid) ? 10 : age, P.sex)) {
     let id = variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age, tone);
     // 키 색으로 그린 NPC 그림을 주인공이 쓸 때도 칠한다: 문파 무복(K_sect)은 문파 색, 직업·승복 그림(pal)은 사람마다 고른 색(안 칠하면 파랑·초록 키 색이 그대로 보인다)
     if (/^K_sect/.test(id) && P.member) { const [b, rest] = id.split('~'); id = b + '~' + (SECT_PAL[P.member.fid] || 'jeong') + (rest ? '+' + rest : ''); }
@@ -519,13 +522,14 @@ function fitFace(n, P, cand) {
   const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
   const wb = personWb(n, P), key = [n.name, role, age, sex, n.fid, n.realm, n.career, n.temper, n.family ? 1 : 0, n.disguise ? 1 : 0, wb, cand, FIT_PREV].join('|');
   if (!FIT_AVOID && fitCache.has(key)) return fitCache.get(key);
+  const stA = sectKid(age, n.fid) ? 1 : faceStage(age);
   const w = npcClasses(n, P, age), boss = BOSS_ROLE.test(role), elder = ELDER_PIC_ROLE.test(role) || age >= 70;
   const mood = moodOf(n.temper), c0 = cand && artFile(cand), m0 = c0 && PORTRAIT_META[c0], maxW = Math.max(...Object.values(w)), core = roleCore(role);
   const pref = new Set(PREF_PIC.filter(([re]) => re.test(core)).flatMap(([, l]) => l));
   let best = -1, list = [];
   for (const k of PIC_POOL()) {
     const m = PORTRAIT_META[k];
-    if (m.sex !== sex || faceStage(m.age) !== faceStage(age) || !(w[m.cls] > 0)) continue;
+    if (m.sex !== sex || faceStage(m.age) !== stA || !(w[m.cls] > 0)) continue;
     // 다른 세력 전용 그림(F_소속_…)은 그 소속 사람에게만
     // (소림 승복 F_shaolin은 다른 절의 승려에게도 쓴다. 승복은 절마다 크게 다르지 않다)
     const own = n.fid && k.startsWith(`F_${n.fid}_`);
@@ -660,7 +664,7 @@ function npcFaceCandidate(n, P) {
   const kidWb = n.family ? personWb(n, P) : POOR_ROLE.test(role) ? 0 : RICH_ROLE.test(role) ? 2 : hashStr(n.name || role) % 2;
   if (age >= 10 && age < 16 && n.fid && compatibleArt(`F_${n.fid}_0${sex}`, age, sex)) return `F_${n.fid}_0${sex}`;
   // 정파 문파의 어린 제자는 키 색 수련복(K_sect_k…)
-  if (age >= 10 && age < 16 && n.fid && L.facDef(n.fid) && KID_SECT(L.facDef(n.fid)) && compatibleArt(`K_sect_k${sex}`, age, sex)) return `K_sect_k${sex}`;
+  if ((age >= 10 || sectKid(age, n.fid)) && age < 16 && n.fid && L.facDef(n.fid) && KID_SECT(L.facDef(n.fid)) && compatibleArt(`K_sect_k${sex}`, Math.max(10, age), sex)) return `K_sect_k${sex}`;
   if (age < 16) return civArt(age, sex, kidWb);
   if (n.disguise) return civArt(age, sex, 1);
   if (n.fid) {
@@ -742,7 +746,7 @@ function rawPortrait(P) {
   }
   // 문파 아이는 주인공 전용 아이 그림이 없으면(열 살 아래, 그 풍모의 문파 옷 그림이 없을 때) 같은 반 아이들처럼 문파 무복(K_sect)을 입는다(2026-12-14 사용자: 화산 반 아이들 가운데 나만 초록 평상복)
   if (P.age < 16 && P.member && !/^P_/.test(id || '')) { const f = L.facDef(P.member.fid); if (f && KID_SECT(f)) { const fit = fitFace({ name: 'P#' + P.seed, role: '어린 제자', sex: P.sex, age: P.age, fid: f.id, realm: 0 }, null, id); if (fit && /^K_sect/.test(fit)) return fit; } }
-  return compatibleArt(id, P.age, P.sex) ? id : civArt(P.age, P.sex, P._wb ?? 1);
+  return compatibleArt(id, P.member && sectKid(P.age, P.member.fid) ? 10 : P.age, P.sex) ? id : civArt(P.age, P.sex, P._wb ?? 1);
 }
 // 나이가 없는 상대는 역할 이름으로 어림한다. 전에는 모두 28세로 쳐서 훈장·집안 어른·표두가 스물두 살 그림으로 나왔다
 const OLD_ROLE = /노인|노파|노승|늙은|할아범|할미|할머니|할아버지|원로|태상|영감/;
