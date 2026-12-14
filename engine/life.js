@@ -1964,7 +1964,7 @@ function rollTraits(P) {
 }
 function revealTraits(P, cat) {
   const l = P.traits.filter(t => P.hidden.includes(t.id) && !(t.fx || {}).prodigy && (!cat || t.c === cat)); // 천무지체 같은 재목은 본 사람이 알아본다(engine/talent.js prodRevealYear)
-  for (const t of l) { P.hidden = P.hidden.filter(x => x !== t.id); say(P, `타고난 것이 드러났다: <b>${t.n}</b>(${t.tier}).`, 'big'); if (t.n === '천무지체') addAch(P, '천무지체'); }
+  for (const t of l) { P.hidden = P.hidden.filter(x => x !== t.id); say(P, `타고난 것이 드러났다: <b>${t.n}</b>(${LIFE.traitGrade(t).g}).`, 'big'); if (t.n === '천무지체') addAch(P, '천무지체'); }
 }
 LIFE.isHidden = (P, t) => P.hidden.includes(t.id);
 
@@ -2352,6 +2352,15 @@ LIFE.traitProse = function (t, P) {
   return all.length ? all.join('. ') + '.' : '어떤 결인지 아직 잘 모르겠다.';
 };
 // 특성 설명은 한 줄만(2026-12-08 사용자: "도재 → 도(刀)류 무공의 성취가 빨라진다." 같은 식. 짐작하는 말은 넣지 않는다)
+// 특성의 보이는 등급(data/traits_more.js TRAIT_GRADE): { g: 이름, i: 사다리 칸, bad: 흠인가, mix: 양날인가 }. 후천 특성은 「후천」
+const TIER_TO8 = { 범품: '범품', 하품: '하품', 중품: '중품', 상품: '상품', 극품: '극품', 천품: '신품' }, TIER_TOFLAW = { 범품: '가벼운 흠', 하품: '가벼운 흠', 중품: '무거운 흠', 상품: '무거운 흠', 극품: '천형', 천품: '천형' };
+LIFE.traitGrade = function (t) {
+  if (!t) return { g: '범품', i: 0, bad: false, mix: false };
+  const bad = t.good === 0, mix = t.good === 2, G8 = G.GRADE8 || [], F3 = G.FLAW3 || [];
+  if (t.c === '후천' && !(G.TRAIT_GRADE || {})[t.n]) return { g: '후천', i: bad ? 1 : 2, bad, mix, acq: true };
+  const g = (G.TRAIT_GRADE || {})[t.n] || (bad ? TIER_TOFLAW : TIER_TO8)[t.tier || '범품'] || (bad ? '가벼운 흠' : '범품');
+  return { g, i: bad ? F3.indexOf(g) : G8.indexOf(g), bad, mix };
+};
 LIFE.traitLine = function (t, P) {
   const d = G.TRAIT_LINE && G.TRAIT_LINE[t.n];
   if (d) return d;

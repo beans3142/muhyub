@@ -127,7 +127,7 @@ function hiddenGood(P, cats) {
 T.reveal = function (P, t, lead) {
   if (!t || !P.hidden.includes(t.id)) return false;
   P.hidden = P.hidden.filter(x => x !== t.id);
-  I().say(P, `${lead ? lead + ' ' : ''}타고난 것이 드러났다: <b>${t.n}</b>(${t.tier}).`, 'big');
+  I().say(P, `${lead ? lead + ' ' : ''}타고난 것이 드러났다: <b>${t.n}</b>(${LIFE.traitGrade ? LIFE.traitGrade(t).g : t.tier}).`, 'big');
   if (t.n === '천무지체') I().addAch(P, '천무지체');
   (P.revealLog = P.revealLog || []).push({ n: t.n, how: lead ? lead.slice(0, 12) : '', age: P.age });
   return true;
@@ -297,7 +297,7 @@ T.houseOf = P => { const o = P.origin || {}; if ((o.rank || 0) < 1) return null;
 T.prodKnown = P => P.flags.prod || null;
 // 이름을 붙여 준다: 아직 숨은 특성이면 드러내고, 이미 아는 것(시작 설정에서 고른 것)이면 그 사람이 이름을 불러 준 것만 적는다
 function nameIt(P, t, lead) {
-  if (!T.reveal(P, t, lead)) { I().say(P, `${lead} 「${t.n}」(${t.tier}). 그 이름을 남의 입으로 처음 들었다.`, 'big'); if (t.n === '천무지체') I().addAch(P, '천무지체'); }
+  if (!T.reveal(P, t, lead)) { I().say(P, `${lead} 「${t.n}」(${LIFE.traitGrade ? LIFE.traitGrade(t).g : t.tier}). 그 이름을 남의 입으로 처음 들었다.`, 'big'); if (t.n === '천무지체') I().addAch(P, '천무지체'); }
 }
 function houseElder(P, f) {
   const X = I();

@@ -1496,7 +1496,7 @@ function installTips(tipEl) {
   document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (!el || !el.dataset.tip) { tipEl.style.display = 'none'; return; } tipEl.textContent = el.dataset.tip; tipEl.style.display = 'block'; });
   document.addEventListener('mousemove', e => { if (tipEl.style.display !== 'block') return; const w = tipEl.offsetWidth, h = tipEl.offsetHeight; let x = e.clientX + 14, y = e.clientY + 16; if (x + w > innerWidth - 8) x = e.clientX - w - 10; if (y + h > innerHeight - 8) y = e.clientY - h - 10; tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px'; });
 }
-const traitTip = t => `${t.tier || ''} · ${clean(t.e)}`;
+const traitTip = t => `${(L.traitGrade ? L.traitGrade(t).g : t.tier) || ''} · ${clean(t.e)}`;
 const artLevel = s => s >= 12 ? '대성' : s >= 10 ? '극성' : s >= 7 ? '중성' : s >= 4 ? '소성' : '입문';
 const FXW = { train: '수련', enlight: '깨달음', ng: '축기', cap: '상한', grow: '성장', check: '판정', mastery: '성취', capa: '단전', inner: '내공', real: '실전', life: '수명', death: '요절 위험', flow: '운용', mind: '상단전', mul: '배율', start: '시작', max: '최대', fiber: '근섬유', luck: '운', deviate: '주화입마', break: '돌파', resolve: '결단', career: '생업', bond: '인연', align: '성향', aging: '노화', stat: '자질', eventRate: '사건' };
 const clean = e => String(e || '').replace(/`/g, '').replace(/\b([a-zA-Z]+)\b/g, w => FXW[w] || w);
