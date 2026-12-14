@@ -5,9 +5,9 @@
 | 도메인 | 핵심 코드 | 함께 볼 자료 |
 | --- | --- | --- |
 | 생애·연간 일정 | `engine/life.js`, `engine/depth.js`, `engine/flow.js` | `docs/p10-engine.md`, `p17-depth2.md`, `p18-flow.md` |
-| 세계·연표·세력 계승 | `engine/world.js`, `v2/engine/v2.js`, `v2/data/world.js`, `people.js` | `docs/v2-world-150.md`, `v2-forces.md`, `v2-gates.md`, `v2-scale.md`(땅·세력 크기·자리별 경지), `v2-sect-units.md`(문파·세가 편제) |
+| 세계·연표·세력 계승 | `engine/world.js`, `v2/engine/v2.js`, `v2/data/world.js`, `people.js` | `docs/v2-world-150.md`, `v2-forces.md`, `v2-gates.md`, `v2-scale.md`(땅·세력 크기·자리별 경지), `v2-sect-units.md`(문파·세가 편제), `v2-clans.md`(오대세가 밖 세가), `v2-mid-sects.md`(중형·소형 문파), `v2-sapa.md`(사파 방파와 뒷골목), `v2-regions.md`(성마다 땅과 관) |
 | 사건·관찰·후속 | `life.js`의 `tplOk`·`scene`·`runTpl`·`applyFx`, `foresee.js`, `chain.js`, `v2/engine/arcs.js`·`evtax.js` | [세계와 사건](world-and-events.md), `docs/v2-event-types.md` |
-| 성장·무공·내공 | `talent.js`, `arms.js`, `artfx.js`, `artgate.js`, `forms.js`, `foundation.js`, `qi.js`, `body.js` | `data/arts*.js`, `docs/v2-realms.md`(경지 체계의 정본: 이해·기·몸·강함·용어), `docs/realm-baseline.md` |
+| 성장·무공·내공 | `talent.js`, `arms.js`, `artfx.js`, `artgate.js`, `forms.js`, `foundation.js`, `qi.js`, `body.js` | `data/arts*.js`, `docs/v2-realms.md`(경지 체계의 정본: 이해·기·몸·강함·용어), `docs/v2-arts.md`(무공), `docs/v2-arms.md`(병기와 기보), `docs/v2-elixirs-beasts.md`(영약·영물·방술), `docs/realm-baseline.md` |
 | 특성·광증 | `traitfx.js`, `marks.js`, `heart.js`, `madness.js`, `cult.js` | `data/traits*.js`, `docs/p27-traits.md`, `p29-madness.md` |
 | 관계·가족·대화 | `relationships.js`, `continuity.js`, `editorial.js`, `rapport.js`, `romance.js`, `marry.js`, `speech.js`, `talk.js` | `ui/relationships.js`, `docs/player-life-review.md`, `p32-rapport.md` |
 | 문파·조직·생업 | `orgs.js`, `sect.js`, `council.js`, `estate.js`, `bound.js`, `forcerun.js` | `data/orgforms.js`, `data/careers.js`, `data/trade_*.js`, `docs/p26-orgs.md` |

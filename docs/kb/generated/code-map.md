@@ -36,6 +36,10 @@
 | documents | [docs/v2-lives.md](../../../docs/v2-lives.md) |
 | documents | [docs/v2-scale.md](../../../docs/v2-scale.md) |
 | documents | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) |
+| documents | [docs/v2-clans.md](../../../docs/v2-clans.md) |
+| documents | [docs/v2-mid-sects.md](../../../docs/v2-mid-sects.md) |
+| documents | [docs/v2-sapa.md](../../../docs/v2-sapa.md) |
+| documents | [docs/v2-regions.md](../../../docs/v2-regions.md) |
 | tools | [tools/v2_gate.js](../../../tools/v2_gate.js) |
 | tools | [tools/v2_mainstream.js](../../../tools/v2_mainstream.js) |
 | tools | [tools/v2_adjacent.js](../../../tools/v2_adjacent.js) |
@@ -90,6 +94,9 @@
 | documents | [docs/realm-baseline.md](../../../docs/realm-baseline.md) |
 | documents | [docs/p2-traits-realms.md](../../../docs/p2-traits-realms.md) |
 | documents | [docs/p3-arts.md](../../../docs/p3-arts.md) |
+| documents | [docs/v2-arts.md](../../../docs/v2-arts.md) |
+| documents | [docs/v2-arms.md](../../../docs/v2-arms.md) |
+| documents | [docs/v2-elixirs-beasts.md](../../../docs/v2-elixirs-beasts.md) |
 | tools | [tools/check_initial_realms.js](../../../tools/check_initial_realms.js) |
 | tools | [tools/check_realm_progression.js](../../../tools/check_realm_progression.js) |
 | tools | [tools/audit_arts.js](../../../tools/audit_arts.js) |

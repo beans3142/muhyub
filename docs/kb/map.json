@@ -37,7 +37,11 @@
         "docs/v2-cast-150.md",
         "docs/v2-lives.md",
         "docs/v2-scale.md",
-        "docs/v2-sect-units.md"
+        "docs/v2-sect-units.md",
+        "docs/v2-clans.md",
+        "docs/v2-mid-sects.md",
+        "docs/v2-sapa.md",
+        "docs/v2-regions.md"
       ],
       "tools": [
         "tools/v2_gate.js",
@@ -101,7 +105,10 @@
         "docs/v2-realms.md",
         "docs/realm-baseline.md",
         "docs/p2-traits-realms.md",
-        "docs/p3-arts.md"
+        "docs/p3-arts.md",
+        "docs/v2-arts.md",
+        "docs/v2-arms.md",
+        "docs/v2-elixirs-beasts.md"
       ],
       "tools": [
         "tools/check_initial_realms.js",

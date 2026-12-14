@@ -86,8 +86,12 @@
 | design-reference | [docs/tang-visual-direction.md](../../../docs/tang-visual-direction.md) | 당가 인물·전환 장면 제작 기준 | presentation |
 | design-reference | [docs/tournaments.md](../../../docs/tournaments.md) | 대회 출전·예선·본선 | reputation |
 | design-reference | [docs/trade-events.md](../../../docs/trade-events.md) | 생업 사건 전체 설계 (2026-12-03) | organizations |
+| design-reference | [docs/v2-arms.md](../../../docs/v2-arms.md) | ver 2 병기와 기보 | cultivation |
+| design-reference | [docs/v2-arts.md](../../../docs/v2-arts.md) | ver 2 무공 | cultivation |
 | design-reference | [docs/v2-cast-150.md](../../../docs/v2-cast-150.md) | ver 2 주요 등장인물: 1490~1639년 | world |
+| design-reference | [docs/v2-clans.md](../../../docs/v2-clans.md) | ver 2 세가: 오대세가 밖의 집안들 | world |
 | design-reference | [docs/v2-depth-rebalance.md](../../../docs/v2-depth-rebalance.md) | v2 경험·관계·성장 개편 | — |
+| design-reference | [docs/v2-elixirs-beasts.md](../../../docs/v2-elixirs-beasts.md) | ver 2 영약, 영물, 방술 | cultivation |
 | contract | [docs/v2-event-types.md](../../../docs/v2-event-types.md) | ver 2 사건 분류와 원정 묶음 | events |
 | design-reference | [docs/v2-forces.md](../../../docs/v2-forces.md) | ver 2 세력의 짜임과 땅 (1490년 기준) | world |
 | contract | [docs/v2-gates.md](../../../docs/v2-gates.md) | ver 2 검토 게이트 | — |
@@ -97,8 +101,11 @@
 | design-reference | [docs/v2-leads.md](../../../docs/v2-leads.md) | ver 2 주요 인물 128명의 상세 설계 | — |
 | design-reference | [docs/v2-lives.md](../../../docs/v2-lives.md) | ver 2 주요 화경 인물의 일생 | world |
 | design-reference | [docs/v2-masters-1490.md](../../../docs/v2-masters-1490.md) | ver 2 1490년 화경: 정파 밖의 세력 | — |
+| design-reference | [docs/v2-mid-sects.md](../../../docs/v2-mid-sects.md) | ver 2 중형·소형 문파 | world |
 | design-reference | [docs/v2-phase1.md](../../../docs/v2-phase1.md) | ver 2 phase 1 결정 사항 (2026-12-10) | — |
 | design-reference | [docs/v2-realms.md](../../../docs/v2-realms.md) | ver 2 경지 체계: 내공, 깨달음, 몸 | cultivation |
+| design-reference | [docs/v2-regions.md](../../../docs/v2-regions.md) | ver 2 지역과 관 | world |
+| design-reference | [docs/v2-sapa.md](../../../docs/v2-sapa.md) | ver 2 사파: 방파와 뒷골목 | world |
 | design-reference | [docs/v2-scale.md](../../../docs/v2-scale.md) | ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리 | organizations, world |
 | design-reference | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) | ver 2 주요 문파와 세가의 편제와 이름 | organizations, world |
 | design-seed | [docs/v2-world-150-seed.md](../../../docs/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/chronicle150.js 출력 그대로) | — |
