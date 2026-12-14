@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `f0c0e218647c5ab592a04cdbcd584408ef8dbabc16fb7fb7594767160175f5a8`
+런타임 지문: `373f836017051ea8343fcafd5d3d784492150c5743b95bd5edc00a7f6e37e41a`
 
 ## 도메인별 핵심 경로
 
@@ -758,7 +758,7 @@ base: `(없음)`
 | [engine/talk.js](../../../engine/talk.js) | 327 | index.html #125, v2/index.html #127 |
 | [engine/ties.js](../../../engine/ties.js) | 403 | index.html #148, v2/index.html #150 |
 | [engine/tournaments.js](../../../engine/tournaments.js) | 433 | index.html #211, v2/index.html #213 |
-| [engine/train.js](../../../engine/train.js) | 74 | index.html #124, v2/index.html #126 |
+| [engine/train.js](../../../engine/train.js) | 83 | index.html #124, v2/index.html #126 |
 | [engine/traitfx.js](../../../engine/traitfx.js) | 166 | index.html #128, v2/index.html #130 |
 | [engine/voice2.js](../../../engine/voice2.js) | 299 | index.html #174, v2/index.html #176 |
 | [engine/war.js](../../../engine/war.js) | 537 | index.html #170, v2/index.html #172 |
@@ -778,8 +778,8 @@ base: `(없음)`
 | [v2/combat/draft/1-ilhap/ilhap.css](../../../v2/combat/draft/1-ilhap/ilhap.css) | 386 | 직접 src 목록 없음 |
 | [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 419 | 직접 src 목록 없음 |
 | [v2/combat/draft/2-yeonui/yeonui.css](../../../v2/combat/draft/2-yeonui/yeonui.css) | 114 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 191 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 319 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 194 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 323 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 40 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
 | [v2/combat/draft/cast.js](../../../v2/combat/draft/cast.js) | 73 | 직접 src 목록 없음 |

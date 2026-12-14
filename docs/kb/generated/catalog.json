@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "f0c0e218647c5ab592a04cdbcd584408ef8dbabc16fb7fb7594767160175f5a8",
+  "runtimeFingerprint": "373f836017051ea8343fcafd5d3d784492150c5743b95bd5edc00a7f6e37e41a",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
-    "asset": 2081,
+    "asset": 2096,
     "code": 105,
     "configuration": 4,
     "data": 157,
@@ -286,11 +286,11 @@
           "target": "v2/combat/engine/conditions.js"
         },
         {
-          "src": "data/factions.js?v=20261214v2fac2",
+          "src": "data/factions.js?v=20261214v2fac3",
           "target": "data/factions.js"
         },
         {
-          "src": "data/places.js?v=20261214v2fac2",
+          "src": "data/places.js?v=20261214v2fac3",
           "target": "data/places.js"
         },
         {
@@ -302,7 +302,7 @@
           "target": "data/names.js"
         },
         {
-          "src": "data/anchors.js?v=20261214v2fac2",
+          "src": "data/anchors.js?v=20261214v2fac3",
           "target": "data/anchors.js"
         },
         {
@@ -330,7 +330,7 @@
           "target": "data/traits_lead.js"
         },
         {
-          "src": "data/arts.js?v=20261214v2fac2",
+          "src": "data/arts.js?v=20261214v2fac3",
           "target": "data/arts.js"
         },
         {
@@ -350,7 +350,7 @@
           "target": "data/sglines.js"
         },
         {
-          "src": "data/signature.js?v=20261214v2fac2",
+          "src": "data/signature.js?v=20261214v2fac3",
           "target": "data/signature.js"
         },
         {
@@ -358,7 +358,7 @@
           "target": "data/careers.js"
         },
         {
-          "src": "data/origins.js?v=20261214v2fac",
+          "src": "data/origins.js?v=20261214v2fac3",
           "target": "data/origins.js"
         },
         {
@@ -738,11 +738,11 @@
           "target": "data/events.js"
         },
         {
-          "src": "data/starts.js?v=20261214v2fac2",
+          "src": "data/starts.js?v=20261214v2fac3",
           "target": "data/starts.js"
         },
         {
-          "src": "data/canon.js?v=20261214v2fac2",
+          "src": "data/canon.js?v=20261214v2fac3",
           "target": "data/canon.js"
         },
         {
@@ -762,7 +762,7 @@
           "target": "art/face_graph.js"
         },
         {
-          "src": "engine/world.js?v=20261214v2fac2",
+          "src": "engine/world.js?v=20261214v2fac3",
           "target": "engine/world.js"
         },
         {
@@ -774,7 +774,7 @@
           "target": "engine/act.js"
         },
         {
-          "src": "engine/train.js?v=20261214train2",
+          "src": "engine/train.js?v=20261214train3",
           "target": "engine/train.js"
         },
         {
@@ -910,7 +910,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261214v2fac2",
+          "src": "engine/rapport.js?v=20261214v2fac3",
           "target": "engine/rapport.js"
         },
         {
@@ -922,7 +922,7 @@
           "target": "engine/bearing.js"
         },
         {
-          "src": "engine/sapa.js?v=20261214v2fac",
+          "src": "engine/sapa.js?v=20261214v2fac3",
           "target": "engine/sapa.js"
         },
         {
@@ -1159,11 +1159,11 @@
           "target": "v2/combat/engine/conditions.js"
         },
         {
-          "src": "data/factions.js?v=20261214v2fac2",
+          "src": "data/factions.js?v=20261214v2fac3",
           "target": "data/factions.js"
         },
         {
-          "src": "data/places.js?v=20261214v2fac2",
+          "src": "data/places.js?v=20261214v2fac3",
           "target": "data/places.js"
         },
         {
@@ -1175,7 +1175,7 @@
           "target": "data/names.js"
         },
         {
-          "src": "data/anchors.js?v=20261214v2fac2",
+          "src": "data/anchors.js?v=20261214v2fac3",
           "target": "data/anchors.js"
         },
         {
@@ -1203,7 +1203,7 @@
           "target": "data/traits_lead.js"
         },
         {
-          "src": "data/arts.js?v=20261214v2fac2",
+          "src": "data/arts.js?v=20261214v2fac3",
           "target": "data/arts.js"
         },
         {
@@ -1223,7 +1223,7 @@
           "target": "data/sglines.js"
         },
         {
-          "src": "data/signature.js?v=20261214v2fac2",
+          "src": "data/signature.js?v=20261214v2fac3",
           "target": "data/signature.js"
         },
         {
@@ -1231,7 +1231,7 @@
           "target": "data/careers.js"
         },
         {
-          "src": "data/origins.js?v=20261214v2fac",
+          "src": "data/origins.js?v=20261214v2fac3",
           "target": "data/origins.js"
         },
         {
@@ -1619,11 +1619,11 @@
           "target": "data/events.js"
         },
         {
-          "src": "data/starts.js?v=20261214v2fac2",
+          "src": "data/starts.js?v=20261214v2fac3",
           "target": "data/starts.js"
         },
         {
-          "src": "data/canon.js?v=20261214v2fac2",
+          "src": "data/canon.js?v=20261214v2fac3",
           "target": "data/canon.js"
         },
         {
@@ -1643,7 +1643,7 @@
           "target": "art/face_graph.js"
         },
         {
-          "src": "engine/world.js?v=20261214v2fac2",
+          "src": "engine/world.js?v=20261214v2fac3",
           "target": "engine/world.js"
         },
         {
@@ -1655,7 +1655,7 @@
           "target": "engine/act.js"
         },
         {
-          "src": "engine/train.js?v=20261214train2",
+          "src": "engine/train.js?v=20261214train3",
           "target": "engine/train.js"
         },
         {
@@ -1791,7 +1791,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261214v2fac2",
+          "src": "engine/rapport.js?v=20261214v2fac3",
           "target": "engine/rapport.js"
         },
         {
@@ -1803,7 +1803,7 @@
           "target": "engine/bearing.js"
         },
         {
-          "src": "engine/sapa.js?v=20261214v2fac",
+          "src": "engine/sapa.js?v=20261214v2fac3",
           "target": "engine/sapa.js"
         },
         {
@@ -2011,7 +2011,7 @@
           "target": "v2/data/people.js"
         },
         {
-          "src": "v2/data/leads.js?v=20261214v2fac2",
+          "src": "v2/data/leads.js?v=20261214v2fac3",
           "target": "v2/data/leads.js"
         },
         {
@@ -2019,7 +2019,7 @@
           "target": "v2/data/peers.js"
         },
         {
-          "src": "v2/data/world.js?v=20261214v2fac2",
+          "src": "v2/data/world.js?v=20261214v2fac3",
           "target": "v2/data/world.js"
         },
         {
@@ -2043,7 +2043,7 @@
           "target": "v2/data/evtax.js"
         },
         {
-          "src": "v2/engine/v2.js?v=20261214v2fac",
+          "src": "v2/engine/v2.js?v=20261214v2fac3",
           "target": "v2/engine/v2.js"
         },
         {
@@ -14621,6 +14621,96 @@
       "domains": []
     },
     {
+      "path": "art/train/blade.webp",
+      "category": "asset",
+      "bytes": 100904,
+      "domains": []
+    },
+    {
+      "path": "art/train/fist.webp",
+      "category": "asset",
+      "bytes": 144862,
+      "domains": []
+    },
+    {
+      "path": "art/train/foot.webp",
+      "category": "asset",
+      "bytes": 121304,
+      "domains": []
+    },
+    {
+      "path": "art/train/hidden.webp",
+      "category": "asset",
+      "bytes": 115320,
+      "domains": []
+    },
+    {
+      "path": "art/train/kid_clan.webp",
+      "category": "asset",
+      "bytes": 138108,
+      "domains": []
+    },
+    {
+      "path": "art/train/kid_jeong.webp",
+      "category": "asset",
+      "bytes": 189482,
+      "domains": []
+    },
+    {
+      "path": "art/train/kid_ma.webp",
+      "category": "asset",
+      "bytes": 132638,
+      "domains": []
+    },
+    {
+      "path": "art/train/kid_sa.webp",
+      "category": "asset",
+      "bytes": 176460,
+      "domains": []
+    },
+    {
+      "path": "art/train/practice_clan.webp",
+      "category": "asset",
+      "bytes": 171652,
+      "domains": []
+    },
+    {
+      "path": "art/train/practice_jeong.webp",
+      "category": "asset",
+      "bytes": 178326,
+      "domains": []
+    },
+    {
+      "path": "art/train/practice_ma.webp",
+      "category": "asset",
+      "bytes": 120914,
+      "domains": []
+    },
+    {
+      "path": "art/train/practice_sa.webp",
+      "category": "asset",
+      "bytes": 160256,
+      "domains": []
+    },
+    {
+      "path": "art/train/spar_jeong.webp",
+      "category": "asset",
+      "bytes": 185862,
+      "domains": []
+    },
+    {
+      "path": "art/train/spar_sa.webp",
+      "category": "asset",
+      "bytes": 143694,
+      "domains": []
+    },
+    {
+      "path": "art/train/sword.webp",
+      "category": "asset",
+      "bytes": 120534,
+      "domains": []
+    },
+    {
       "path": "art/transitions/tang-lesson-mobile.webp",
       "category": "asset",
       "bytes": 411484,
@@ -25836,10 +25926,10 @@
     {
       "path": "engine/train.js",
       "category": "code",
-      "bytes": 8564,
+      "bytes": 9580,
       "domains": [],
-      "sha256": "67698eb6e44482bcedde6032e32aec54bfb31110b51ba3ba9f571f8b1ed3657e",
-      "lines": 74,
+      "sha256": "72308eadd424a5fc83fad3296894c97bcc3a8a2574101220306ec441777057d1",
+      "lines": 83,
       "summary": "수련의 나날(2026-12-14 사용자: 사건이 너무 자주 뜨는데 영양가가 없다. 무공을 배우는 동안은 수련이 저절로 흐르고, 전수·대성·신분·독물 같은 고비는 화면에 보여야 한다. 기록 탭에만 있으면 사용자는 알 수 없다) LIFE.TR.on(P)     무공을 배우는 처지인가(스승·독학·세가·문파) LIFE.TR.sc",
       "registrations": [
         "TR"
@@ -25998,11 +26088,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 275845,
+      "bytes": 275847,
       "domains": [
         "presentation"
       ],
-      "sha256": "42857e0f6713d43055b84546cf574b437ffb44092d35a98f51ccb792df290835",
+      "sha256": "37ee9c638dcf5fa10903b1454a67b3d3b67fa917f713e74d115bc99162d806a9",
       "lines": 1940
     },
     {
@@ -28966,27 +29056,27 @@
     {
       "path": "v2/combat/draft/5-gan/gan.css",
       "category": "code",
-      "bytes": 17485,
+      "bytes": 17889,
       "domains": [],
-      "sha256": "fe8fc35729a2c5098ef42e5b227856be22971135db5ef95a342a6ad15068506c",
-      "lines": 191
+      "sha256": "47d60ae54a4d61a3ac0374c31391754737dd6657b1be17d2ce14cc82735f3103",
+      "lines": 194
     },
     {
       "path": "v2/combat/draft/5-gan/gan.js",
       "category": "code",
-      "bytes": 31672,
+      "bytes": 32630,
       "domains": [],
-      "sha256": "1fb96da78692e4e4cf6c6bbd56c51bf1f7e03f6ef2117a357a72ce7c7d1a3ad1",
-      "lines": 319,
+      "sha256": "b3b7f14d5c7026cb893353b2635511a70fce3c0f839d79d598e2d7670649f54d",
+      "lines": 323,
       "summary": "시안 5 · 간 — 찰나의 빛. 상대가 움직이는 찰나 시간이 멎고, 상대 몸 곳곳에 빛이 맺힌다. 세 선택에서 시작한다. 직접 겪은 실패와 관찰로 대응·공격이 늘어나며 최대 일곱 자리를 쓴다. 시간 제한은 없다. 빛 자리(상대 그림 기준 %)",
       "registrations": []
     },
     {
       "path": "v2/combat/draft/5-gan/index.html",
       "category": "entrypoint",
-      "bytes": 1524,
+      "bytes": 1522,
       "domains": [],
-      "sha256": "6ec5f6a87f6e844f5fef74138ec90b47a6406efa0584a319540dca1f9c03de2b",
+      "sha256": "6eb157bb007376a6ed922c9784b73047174606db312fb6a23870be3eb1dbead8",
       "lines": 38
     },
     {
@@ -29835,11 +29925,11 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 286932,
+      "bytes": 287120,
       "domains": [
         "presentation"
       ],
-      "sha256": "a7fe626f89fd1f9f9d99ffb4772f5817be5557f0ebd267a3f429c72d5770718e",
+      "sha256": "e505156a571eeeded53e319406d1758e3631b7c72ce1fe04a7bae584cf9ce909",
       "lines": 1998
     },
     {
