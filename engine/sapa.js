@@ -101,6 +101,19 @@ LIFE.onTpl = function (P, t) {
   const nm = names(P), x = sub(t._spRaw, nm);
   t.n = x.n; t.s = x.s; t.who = x.who; t.ch = x.ch;
 };
+// 수채 사람에게는 산채 말이 아니라 물의 말로 보인다(2026-12-14: 산채·수채 공통 사건이 수채 졸개에게 「산채」·「목책」으로 뜨던 것)
+const WATER_RE = /수로채|수채|수적|수로/;
+const toWater = v => typeof v === 'string' ? v.replace(/산채/g, '수채').replace(/목책/g, '물목 말뚝').replace(/산길/g, '물길').replace(/고갯길/g, '뱃길') : Array.isArray(v) ? v.map(toWater) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, y]) => [k, k === 'need' || k === 'cond' || k === 'id' ? y : toWater(y)])) : v;
+const prevOnTpl2 = LIFE.onTpl;
+LIFE.onTpl = function (P, t) {
+  if (prevOnTpl2) prevOnTpl2.call(this, P, t);
+  if (!t || t.src !== '사파' && t.src !== '후속' || !P.member) return;
+  const f = fdef(P.member.fid), wet = !!f && (f.id === 'river' || WATER_RE.test(f.n || ''));
+  if (!wet) { if (t._spWet) { const L = t._spLand; t.at = L.at; if (!t._spRaw) { t.n = L.n; t.s = L.s; t.who = L.who; t.ch = L.ch; } t._spWet = false; } return; }
+  if (!t._spLand) { if (!/산채|목책|산길|고갯길/.test(JSON.stringify([t.n, t.s, t.at, t.who, t.ch]))) return; t._spLand = { n: t.n, s: t.s, at: t.at, who: t.who, ch: t.ch }; }
+  // 바꾸기는 여러 번 해도 같다(수채·물목 말뚝·물길·뱃길에는 바꿀 말이 없다). 이름이 든 사건은 앞 단계가 해마다 땅의 말로 다시 채우므로 지금 값을 바꾼다
+  t.n = toWater(t.n); t.s = toWater(t.s); t.at = toWater(t.at); t.who = toWater(t.who); t.ch = toWater(t.ch); t._spWet = true;
+};
 // 조건: sp 사파 안 / spb 산채·수채 / spi 하오문·흑점 / sp:short 상납이 모자람 / sp:patron 뒷배가 살아 있음 / sp:betray>=N / sp:spent>=N / sp:squeeze>=N / sp:soft>=N
 // union 지금 사파 련이 있음 / unionM 내 세력이 련에 듦 / spnear 내 고을에 사파 세력이 있음 / sp:fled 사파에서 도망쳤음 / jsland 강시문이 살아 있고 호남·호북·사천에 있음
 const oCond = D.cond;
