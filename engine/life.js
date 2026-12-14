@@ -1681,9 +1681,11 @@ function sectGenChar(f, gen) { const a = GEN_CHARS[f.rel]; if (!a || gen == null
 function religiousName(P, f, elder, gen) {
   const NS = G.NAME_STYLE, g = sectGenChar(f, gen);
   const second = f.rel === '불' ? NS.monk.second : NS.taoist.second;
-  let s2 = pk(P, second); if (g && s2 === g) s2 = pk(P, second.filter(c => c !== g));
-  if (f.rel === '불') return (g || pk(P, NS.monk.dharma)) + s2 + (elder ? ' 대사' : '');
-  if (f.rel === '도') { const b = (g || pk(P, NS.taoist.dao)) + s2; return elder ? b + pk(P, [' 진인', ' 도장', '자']) : b; }
+  // 배분자가 없을 때 고른 첫 글자와 둘째 글자가 같은 이름(「일일 진인」)은 짓지 않는다(2026-12-15 QA)
+  const first = g || pk(P, f.rel === '불' ? NS.monk.dharma : NS.taoist.dao);
+  let s2 = pk(P, second); if (s2 === first) s2 = pk(P, second.filter(c => c !== first));
+  if (f.rel === '불') return first + s2 + (elder ? ' 대사' : '');
+  if (f.rel === '도') { const b = first + s2; return elder ? b + pk(P, [' 진인', ' 도장', '자']) : b; }
   return null;
 }
 // 같은 사문 사람(2026-12-14 사용자: 화산에서 도호를 받는 것이 구현이 안 된 듯). 주인공이 사문에 매인 동안 만나는 사형제·같은 반·사숙·장로는 그 문파 사람이다.
@@ -1700,7 +1702,7 @@ function sectKinFac(P, n, role) {
   return SECT_IN.test(r) ? f : null;
 }
 // 나보다 몇 대 위인가(역할 이름으로). head는 장문인 대, gN은 그 대의 제자
-const SECT_UP = [[/태사조/, 3], [/사조/, 2], [/장문|태상/, 'head'], [/장로|원로|호법/, 2], [/교두|사범|사숙|사백|사고|사부|스승|수련을 맡은/, 1], [/사질/, -1], [/일대제자/, 'g1'], [/이대제자|이대 /, 'g2'], [/삼대제자/, 'g3']];
+const SECT_UP = [[/태사조/, 3], [/사조/, 2], [/장문|태상/, 'head'], [/장로|원로|호법/, 2], [/교두|사범|사숙|사백|사고|사부|스승|수련을 맡은/, 1], [/사질/, -1], [/일대제자/, 'g1'], [/이대제자|이대 /, 'g2'], [/삼대제자/, 'g3'], [/사대제자/, 'g4']];
 // 도호·법명을 받은 주인공의 사문 사람은 저마다 도호·법명으로 부른다. 같은 대는 내 배분자, 한 대 위(사숙·사백·교두)는 그 위 배분자에 진인·도장, 장로는 또 그 위.
 // 속가제자, 비구니 아닌 아미 사람, 여자 소림 사람은 속명 그대로다(data/names.js RENAME_ON_JOIN)
 function sectKinName(P, n, role) {
@@ -7003,7 +7005,7 @@ function peerRise(P, n) {
 // 문파에 들면 함께 수련하는 사형·사저와 사제·사매가 생긴다. 세가에서는 사촌이 그 자리다
 // 같은 사문 안에 같은 이름을 둘 두지 않는다(2026-12-09 QA: 사제 송일과 사형 송일, 사문 어른 학화자 둘). 도호·법명이면 배분자와 꼬리(진인·대사)는 두고 가운데 글자만 바꾼다
 function uniqSectName(P, n) {
-  const clash = () => P.bonds.some(b => b !== n && b.alive !== false && b.name === n.name);
+  const clash = () => n.name === P.dharma || P.bonds.some(b => b !== n && b.alive !== false && b.name === n.name); // 내 도호와 같은 이름도 겹친 것이다
   for (let k = 0; k < 12 && clash(); k++) {
     const m = String(n.name).match(/^(.)(.)( 진인| 도장| 대사|자)?$/);
     if (m && (n.fid && ['불', '도'].includes((facDef(n.fid) || {}).rel))) { const pool = (facDef(n.fid).rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).filter(c => c !== m[1]); n.name = m[1] + pk(P, pool) + (m[3] || ''); }

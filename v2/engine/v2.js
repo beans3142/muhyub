@@ -78,10 +78,26 @@ function castPeer(P, X, b) {
   if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.looks = q.looks;
   for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(q.name);
 }
+// 도가·불가 문파의 고정 인물 사형제도 그 산에서는 도호·법명으로 부른다(2026-12-15 사용자). 속명은 b.secular에 두고 그림은 속명으로 찾는다.
+// 이름 끝 받침이 속명과 같은 도호를 골라 조사가 어긋나지 않게 하고, 그 뒤 글에 나오는 속명은 도호로 바꿔 쓴다(P.v2.dharmaOf)
+function peerDharma(P) {
+  const m = P.member; if (!m || !P.dharma || !LIFE.sectKinName) return;
+  const map = P.v2.dharmaOf = P.v2.dharmaOf || {};
+  for (const b of P.bonds || []) {
+    // 또래로 앉힌 사람(castPeer)만. 장문인·장로처럼 처음부터 도호로 정해 둔 어른은 그대로다
+    if (!b || !b.v2id || !b.v2peer || b.secular || b.fid !== m.fid || b.alive === false) continue;
+    let best = null;
+    for (let i = 0; i < 12; i++) { const t = { name: b.name, sex: b.sex, fid: b.fid }; LIFE.sectKinName(P, t, b.role || '같은 반 사형'); if (t.name === b.name) break; const free = t.name !== P.dharma && !(P.bonds || []).some(x => x !== b && x.name === t.name); /* 내 도호와 같은 이름은 주지 않는다(2026-12-15 QA: 도청하가 내 도호 「옥화」를 받았다) */ if (!free) continue; if (!best) best = t; if (hasJong(t.name.slice(-1)) === hasJong(b.name.slice(-1))) { best = t; break; } }
+    if (!best) continue;
+    const old = b.name; b.secular = old; b.name = best.name; if (best.dharmaGen != null) b.dharmaGen = best.dharmaGen; map[old] = best.name;
+    for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(best.name);
+  }
+}
 function fixNames(P) {
   const X = P.world && P.world.v2; if (!X) return;
   const alias = P.v2.alias = P.v2.alias || {};
   for (const b of P.bonds || []) if (b && b.name && !b.v2id && !b._v2cast && (MATE_ROLE.test(b.role || '') || KID_ROLE.test(b.role || ''))) castPeer(P, X, b);
+  peerDharma(P);
   for (const b of P.bonds || []) {
     if (!b || !b.name || b.v2id || b.v2peer || !(BY_NAME[b.name] || PEER_NAME[b.name])) continue;
     const nm = alias[b.name] || freshDharma(P, b) || freshName(P, b.name); if (!nm) continue;
@@ -172,6 +188,7 @@ function scrubLog(P) {
       const l = ls[k]; if (!l || typeof l.t !== 'string') continue;
       l.t = scrubText(l.t);
       if (P.v2) deadNamesake(P, l);
+      if (P.v2 && P.v2.dharmaOf && l.cls !== 'world') for (const o in P.v2.dharmaOf) if (l.t.includes(o)) l.t = l.t.split(o).join(P.v2.dharmaOf[o]);
       if (P.v2 && (!varyLine(P, l) || offCanon(l.t) || dupQ(ls, k))) { ls.splice(k, 1); k--; continue; }
       // 한 생에 같은 문장이 두 번 찍히지 않는다(2026-12-10 사용자: 무의미한 반복이 없어야 한다). 선택 표시와 짧은 줄은 그대로 둔다
       if (P.v2 && l.t.length >= 25 && !/^(▸|고를 수 있던 길|\d+년|【)/.test(l.t)) { const sl = P.v2.seenLine = P.v2.seenLine || {}; const key = l.t.replace(/<[^>]+>/g, '').slice(0, 90); if (sl[key]) { ls.splice(k, 1); k--; continue; } sl[key] = 1; }
@@ -433,8 +450,9 @@ function seatFor(ctx, fid, y, taken) {
   const k = (X.dyn[fid] = (X.dyn[fid] || 0) + 1), R = () => hfrac(X.seed, y * 7 + k, strHash(fid));
   const NS = G.NAME_STYLE, pick = a => a[Math.floor(R() * a.length)];
   let name;
-  if (f.rel === '불') name = pick(NS.monk.dharma) + pick(NS.monk.second);
-  else if (f.rel === '도') name = pick(NS.taoist.dao) + pick(NS.taoist.second) + pick(NS.taoist.suf);
+  const two = (a, b) => { const x = pick(a); let y = pick(b); for (let i = 0; i < 6 && y === x; i++) y = pick(b); return x + y; }; // 「학학 진인」 같은 겹친 이름은 짓지 않는다(2026-12-15 QA)
+  if (f.rel === '불') name = two(NS.monk.dharma, NS.monk.second);
+  else if (f.rel === '도') name = two(NS.taoist.dao, NS.taoist.second) + pick(NS.taoist.suf);
   else name = (f.sur || pick(G.SURNAME_COMMON)) + (R() < 0.4 ? pick(NS.martial.m[0]) : pick(NS.martial.m[1]) + pick(NS.martial.m[2]));
   return { name, pid: null, age: 45 + Math.floor(R() * 20), until: y + 12 + Math.floor(R() * 20) };
 }

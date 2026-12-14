@@ -28,8 +28,10 @@ function J(w, p) {
 // ---------- 이름 ----------
 function makeName(ctx, f) {
   const R = ctx.R, pk = a => a[Math.floor(R() * a.length)], NS = G.NAME_STYLE;
-  if (f.rel === '불') return pk(NS.monk.dharma) + pk(NS.monk.second) + ' 대사';
-  if (f.rel === '도') return pk(NS.taoist.dao) + pk(NS.taoist.second) + pk(NS.taoist.suf);
+  // 두 글자가 같은 이름(「학학 진인」)은 짓지 않는다(2026-12-15 QA)
+  const two = (a, b) => { const x = pk(a); let y = pk(b); for (let i = 0; i < 6 && y === x; i++) y = pk(b); return x + y; };
+  if (f.rel === '불') return two(NS.monk.dharma, NS.monk.second) + ' 대사';
+  if (f.rel === '도') return two(NS.taoist.dao, NS.taoist.second) + pk(NS.taoist.suf);
   const sur = f.sur || (R() < 0.15 ? pk(G.SURNAME_RARE) : pk(G.SURNAME_COMMON));
   const m = NS.martial.m;
   return sur + (R() < 0.4 ? pk(m[0]) : pk(m[1]) + pk(m[2]));

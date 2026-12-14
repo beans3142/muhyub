@@ -460,9 +460,9 @@ const ROLE_CLS = [
   [/장인|목수|도공|직공|석공|칠장|공방/, { craft: 25, civ: 2 }],
   [/기녀|기생|악사|무희|예인|가객|기루/, { artist: 30 }],
   [/광대|꼭두쇠|곡예|극단|재주꾼/, { troupe: 30 }],
-  [/풍수|점쟁이|무당|박수|신어미|술사|방사/, { geo: 25, civ: 2 }],
+  [/풍수|점쟁이|무당(?![파산])|박수|신어미|술사|방사/, { geo: 25, civ: 2 }],
   [/훈장|서생|선비|수재|서당|유생|문사|학사|글방/, { scholar: 25, civ: 4 }],
-  [/의원|의녀|의생|침술|산파|약왕|신의|의술/, { med: 30, herb: 8 }],
+  [/의원|의녀|의생|침술|(?<![가-힣])산파|약왕|신의|의술/, { med: 30, herb: 8 }], // 「화산파」 안의 「산파」를 산파로 읽어 화산 사람이 의원 옷을 입던 것(2026-12-15 QA)
   [/사자$|집사|청지기|심부름|하인|시종|가솔|전령/, { steward: 25, civ: 6 }],
   [/이야기꾼|만담|설서/, { story: 30 }],
   [/촌장|이장|중매|마을 어른/, { village: 30, civ: 4 }],
@@ -547,7 +547,8 @@ function fitFace(n, P, cand) {
     if (m.elder && elder) s += 10;
     // 원로 그림(장로 옷)은 원로가 아닌 늙은 제자에게는 뒤로(동점 폭 2보다 크게). 늙은 제자 그림이 없을 때만 나온다. 서각의 제자가 장로 그림(K_sect_elm_2)으로 47번 나왔다(2026-12-09)
     else if (m.elder) s -= 6;
-    if (m.officer && LOW_PIC_ROLE.test(core) && !OFFICER_ROLE.test(core)) continue;
+    // 낮은 자리 사람에게 간부 그림은 뒤로만 민다. 같은 부류에 평 제자 그림이 없을 때(중년 여자 정파 제자)는 다른 부류 옷보다 간부 옷이 낫다(2026-12-15 QA: 화산 이대제자 여인이 떠돌이 무인 옷)
+    if (m.officer && LOW_PIC_ROLE.test(core) && !OFFICER_ROLE.test(core)) s -= 15;
     // 정파 키 색 무복은 직위가 옷의 마름새로 드러나므로 당주 그림을 먼저. 다른 세력의 간부 그림은 같은 부류 그림과 동점 폭 안에서 섞인다(한 장이 표두 전부를 차지하지 않게)
     if (m.officer && OFFICER_ROLE.test(core)) s += /^K_sect/.test(k) ? 15 : 2;
     // 그 부류에 우두머리 그림이 없으면 우두머리는 간부 그림을 먼저(중년 국주가 표사 그림으로 나오던 문제)
@@ -611,7 +612,9 @@ function npcFace(n, P) {
     // 고른 그림이 지금의 나이·성별에도 맞으면 그대로 쓴다(조각으로 먼저 본 사람도 여기서 굳는다). 나이 단계가 바뀌었거나 처음 짐작한 나이가 틀렸으면 다시 고른다
     // 나이가 단계 경계를 막 넘었어도 그림에 보이는 나이와 열 해 안쪽이면 같은 얼굴을 그대로 쓴다(held). 한 번 붙든 그림은 그 단계가 끝날 때까지 놓지 않는다(단계 중간에 바뀌지 않게). 경계(16·35·55세)마다 다른 사람 얼굴로 바뀌던 역변을 줄인다(2026-12-09)
     const near = id => { const mm = window.PORTRAIT_META && PORTRAIT_META[artFile(id)]; return mm && mm.sex === sex && Math.abs(mm.age - age) <= 10 && (mm.age < 16) === (age < 16); };
-    if (m.id && (/^[NM]\d/.test(m.id) || compatibleArt(artFile(m.id), age, sex) || near(m.id) || (m.held && m.st === st && m.sex === sex))) { if (!compatibleArt(artFile(m.id), age, sex) && !/^[NM]\d/.test(m.id)) { memo.set(n.name, { ...m, weak: false, sex, st, held: true }); return m.id; } if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
+    // 처지가 바뀌어 지금 부류와 동떨어진 그림(문파에 든 동무가 아직 평민 옷)은 붙들지 않고 다시 고른다(2026-12-15 QA: 화산 삼대제자가 평상복). 지금 으뜸 부류의 절반에 못 미치면 다시
+    const mm0 = !/^[NM]\d|^P_/.test(m.id || '') && window.PORTRAIT_META && PORTRAIT_META[artFile(m.id || '')], cw0 = mm0 && mm0.cls ? npcClasses(n, P, age) : null, off = cw0 && (cw0[mm0.cls] || 0) * 2 < Math.max(0, ...Object.values(cw0));
+    if (m.id && !off && (/^[NM]\d/.test(m.id) || compatibleArt(artFile(m.id), age, sex) || near(m.id) || (m.held && m.st === st && m.sex === sex))) { if (!compatibleArt(artFile(m.id), age, sex) && !/^[NM]\d/.test(m.id)) { memo.set(n.name, { ...m, weak: false, sex, st, held: true }); return m.id; } if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
   }
   // 나이 단계가 바뀐 사람은 전에 쓰던 그림의 다른 나이 판(B01_s2 → B01, C29 → C29_s4)이 있으면 그것으로 늙힌다. 다른 사람 얼굴로 바뀌지 않게(2026-12-08)
   const old = m && m.dis === dis && m.id && !/^[NM]\d/.test(m.id) && artFile(m.id).replace(/_s\d$/, '');
@@ -620,7 +623,7 @@ function npcFace(n, P) {
   // 같은 사람의 여러 갈래(평민·문파 제자·왈패 …) 중 지금 직책·처지에 맞는 부류(npcClasses 무게가 큰 것)를 고른다. 맞는 갈래가 없으면 나이만 맞는 마디
   // 지금 처지에 안 맞는 부류의 성장판은 쓰지 않는다(평민 소년이 마교에 들었는데 평민 청년 그림으로 자라던 문제). 그때는 성장 그래프로 닮은 그림을 고른다
   const cw = old ? npcClasses(n, P, age) : {};
-  const agedC = old ? [...new Set([old, ...[0, 1, 2, 3, 4].map(k => `${old}_s${k}`), ...lineIds])].filter(k => k !== artFile(m.id) && compatibleArt(k, age, sex) && cw[PORTRAIT_META[artFile(k)].cls] > 0) : [];
+  const agedC = old ? [...new Set([old, ...[0, 1, 2, 3, 4].map(k => `${old}_s${k}`), ...lineIds])].filter(k => k !== artFile(m.id) && compatibleArt(k, age, sex) && (cw[PORTRAIT_META[artFile(k)].cls] || 0) * 2 >= Math.max(1, ...Object.values(cw))) : [];
   // 같은 생의 다른 사람이 이미 쓰는 성장판은 건너뛴다(어릴 때 같은 꼬마 그림을 받은 동문 여럿이 같은 청년 얼굴로 자라던 문제, 2026-12-09 플레이 QA)
   const takenA = new Set([...memo].filter(([k, v]) => k !== n.name && v.id).map(([, v]) => artFile(v.id)));
   const aged = agedC.filter(k => !takenA.has(artFile(k))).sort((a, b) => (cw[PORTRAIT_META[artFile(b)].cls] || 0) - (cw[PORTRAIT_META[artFile(a)].cls] || 0))[0];
