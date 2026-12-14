@@ -3574,9 +3574,16 @@
       if (x.clue) {
         const C = P.boutClues || (P.boutClues = {});
         C[x.clue] = (C[x.clue] || 0) + 1;
-        if (C[x.clue] === 3 && P.st && Number.isFinite(P.st[x.st])) {
-          P.st[x.st] += Math.max(2, Math.round(P.st[x.st] * 0.04));
-          sayG(`여러 사람에게서 본 「${x.clue}」의 실마리가 이어졌다. 그 단련법이 이제 내 몸에도 자리 잡기 시작했다.`, "big");
+        // 셋이면 아래 단계 특성(data/traits_bout.js), 여덟이면(이류 이상) 본래 특성. 이미 가졌으면 건너뛴다
+        const TC = (typeof window !== "undefined" ? window : globalThis).TRAIT_CLUE || {}, tc = TC[x.clue];
+        const has = (nm2) => (P.traits || []).some((t) => t.n === nm2);
+        const gain = L._in && L._in.gainTrait, lose = L._in && L._in.loseTrait;
+        if (tc && gain && !has(tc.full)) {
+          if (C[x.clue] >= 8 && (P.realm | 0) >= 2) {
+            if (gain(P, tc.full, `「${tc.lesser}」에서 한 걸음 더 나아가, 여러 사람에게서 본 것이 하나로 이어졌다.`) && has(tc.lesser) && lose) lose(P, tc.lesser, false);
+          } else if (C[x.clue] >= 3 && !has(tc.lesser)) {
+            gain(P, tc.lesser, `여러 사람에게서 본 「${tc.full}」의 실마리가 이어져,`);
+          }
         }
       }
     }
