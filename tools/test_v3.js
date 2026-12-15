@@ -206,6 +206,23 @@ const L = LIFE, V = L.V3;
   ok('기초 권각·병기술 하나를 배운다', P.arts.some(a => ['태조장권', '장권', '개산도법', '태조곤법'].includes(a.def.n)));
   const n0 = P.arts.length; P.age = 12; L.roughTeacher(P); eq('한 생에 한 번만', P.arts.length, n0);
 }
+{ // 다른 데서 맺은 스승이 살아 있으면 방은 끼어들지 않고, 그 스승이 죽은 뒤에 맡는다(2026-12-15 정독: 표국 국주가 죽은 뒤 가르칠 사람이 없었다)
+  const P = V2.create({ seed: 83001, start: 'sa' }); L._curP = P;
+  P.member = { fid: 'heishui', rank: 0, kind: '고용', born: true, since: P.year }; P.age = 11;
+  const t = L._in.makeNpc(P, '표국의 국주', [2, 2], {}); L._in.meet(P, t, '스승');
+  L.roughTeacher(P);
+  ok('바깥 스승이 살아 있으면 방의 형님을 붙이지 않는다', !L._in.relPeople(P, ['스승']).some(n => /형님|교두/.test(n.role)) && !P.flags.roughT);
+  t.alive = false; P.age = 12; L.roughTeacher(P);
+  ok('그 스승이 죽으면 방의 형님·교두가 맡는다', L._in.relPeople(P, ['스승']).some(n => n.alive !== false && /형님|교두/.test(n.role)));
+}
+{ // 내공 없는 사람의 삼류~일류 벽은 기운이 아니라 몸과 초식(docs/v2-realms.md, engine/life.js breakYear)
+  const P = V2.create({ seed: 83002, start: 'sa' }); L._curP = P; L.run(P).next();
+  Object.assign(P, { age: 14, realm: 1, stage: 2, qi: 0, auto: false }); P.flags = P.flags || {};
+  P._brk = { comp: null, cnt: {}, trig: 0 }; const guide0 = L.T.guide; L.T.guide = () => 2; // 길잡이가 있는 아이
+  let q = {}; try { q = L._in.breakYear(P).next().value || {}; } finally { L.T.guide = guide0; }
+  ok('몸의 벽: 소주천 대신 몸과 초식', q.text && !/소주천|기운/.test(q.text) && /초식|몸|힘/.test(q.text), q.text);
+  ok('몸의 벽 선택지', (q.options || []).some(o => /몸을 고르게/.test(o[0])), JSON.stringify(q.options));
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);

@@ -1951,8 +1951,10 @@ function roughTeacher(P, f) {
   f = f || (P.member && facDef(P.member.fid));
   const rough = !!f && ['gang', 'bandit'].includes(f.lad) && !!P.member && P.member.kind !== '객경';
   if (!rough || P.age < 11 || P.flags.roughT) return rough;
+  // 다른 데서 맺은 스승이 살아 있으면 그 스승이 가르친다. 그 스승이 죽거나 떠나면 그때 방의 교두·형님이 맡는다(2026-12-15 정독: 표국 국주가 죽은 뒤 흑수방 아이를 가르칠 사람이 없었다)
+  if (relPeople(P, ['스승']).some(n => n.alive !== false && !n.gone)) { if (!P.arts.some(a => (a.def.roles || [a.def.role]).includes('공격'))) roughBasic(P, f); return rough; }
   P.flags.roughT = P.year;
-  if (!relPeople(P, ['스승']).length) {
+  {
     const t = makeNpc(P, f.lad === 'gang' ? pk(P, ['방의 교두', '형님']) : '산채의 두령', [0, 1], { band: [1, 3] }); t.fid = f.id; t.org = f.n;
     meet(P, t, '스승'); t.bond = 10;
     say(P, f.lad === 'gang' ? `${f.n}의 ${t.role} ${J(t.name, '이가')} 방의 아이들을 맡았다. 새벽마다 부두 창고 뒤에서 주먹 쥐는 법과 칼자루 잡는 법부터 가르쳤다. 가르치는 말보다 손이 먼저 나가는 사람이었다.`
@@ -4800,6 +4802,17 @@ const BRK_WALL = {
   7: '안과 밖의 경계가 흐려지는 순간이 가끔 온다. 그 순간을 붙들면 넘는다. 놓치면 처음부터다.',
   8: '숨을 멈추고 앉아 있으면 삶과 죽음의 경계가 한 걸음 앞에 보인다. 그 한 걸음을 디딜지는 내 몫이다.',
 };
+// 삼류·이류·일류는 기술과 몸의 경지다(docs/v2-realms.md: 내공이 없어도 된다). 내공을 거의 쌓지 않은 사람의 벽은 기운이 아니라 몸과 초식에 있다(2026-12-15 정독: 내공 없는 열세 살 부두 아이의 이류 벽이 「소주천」이었다)
+const BODY_WALL = {
+  1: '몸이 초식을 따라가지 못했다. 손이 나가면 발이 늦고, 발이 나가면 손이 늦었다. 둘이 한 박자로 맞는 날이 무인의 첫걸음이다.',
+  2: '같은 초식을 셀 수 없이 되풀이했다. 몸이 먼저 움직이기는 하는데, 힘이 늘 허리에서 어깨로 넘어가는 자리에서 끊겼다.',
+  3: '초식 하나하나는 되는데 이어지지 않았다. 초식과 초식 사이에서 한 번씩 숨이 끊긴다. 그 이음매가 벽이다.',
+};
+const BODY_OK = {
+  고르게: () => '서두르지 않았다. 끊기는 자리 앞에서 천천히, 또 천천히 같은 동작을 했다. 해가 뜰 무렵 힘이 끊기지 않고 끝까지 흘러갔다.',
+  단번: () => '이를 악물고 온몸으로 초식을 끝까지 밀어붙였다. 어깨가 빠질 듯 아팠다. 그 한 번에 끊기던 자리가 이어졌다.',
+  호법: g => `${J(gLb(g), '이가')} 곁에서 지켜보다가 내 팔꿈치를 한 치 끌어올렸다. 그 한 치에 힘이 끊기지 않고 흘러갔다. ${J(gLb(g), '이가')} 말없이 고개를 끄덕였다.`,
+};
 const BRK_OK = {
   고르게: () => '서두르지 않았다. 기운을 한 바퀴, 또 한 바퀴 돌리며 벽을 조금씩 밀었다. 새벽녘에 벽이 소리 없이 물러났다.',
   단번: () => '모은 기운을 한꺼번에 벽에 부딪쳤다. 귓속에서 무언가 터지는 소리가 났다. 벽 너머로 기운이 쏟아져 들어갔다.',
@@ -4821,17 +4834,18 @@ function* breakYear(P) {
   const cue0 = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
   let way = P.auto ? null : P.flags.brkWay || null, g = null, asked = false, dev = false;
   const near = P.flags.brkNear && P.flags.brkNear.r === P.realm ? P.flags.brkNear.v : 0;
+  const bodyW = P.realm + 1 <= 3 && (P.qi || 0) < 5; // 기운이 아니라 몸과 초식의 벽
   if (!P.auto && P.age >= 10 && !(P.realm + 1 >= 5 && !cue0) && !(P.flags.brkAskR === P.realm && P.year - P.flags.brkAskY < 3)) {
     P.flags.brkAskR = P.realm; P.flags.brkAskY = P.year; asked = true;
     const gd = brkGuard(P);
-    const opts = [['기운을 고르게 다스리며 천천히 민다', '오늘 넘지 못해도 몸은 상하지 않을 것 같다', 'fore'], ['단번에 벽을 친다', '넘을 수 있을 것 같다. 기혈이 뒤집힐 수도 있다', 'fore']];
-    if (gd) opts.push([`${gLb(gd)}께 호법을 청한다`, '곁에서 지켜 주면 기운이 엇나가도 붙잡아 줄 것 같다', 'fore']);
+    const opts = bodyW ? [['몸을 고르게 다잡으며 천천히 민다', '오늘 넘지 못해도 다치지는 않을 것 같다', 'fore'], ['단번에 벽을 친다', '넘을 수 있을 것 같다. 몸이 상할 수도 있다', 'fore']] : [['기운을 고르게 다스리며 천천히 민다', '오늘 넘지 못해도 몸은 상하지 않을 것 같다', 'fore'], ['단번에 벽을 친다', '넘을 수 있을 것 같다. 기혈이 뒤집힐 수도 있다', 'fore']];
+    if (gd) opts.push(bodyW ? [`${gLb(gd)}께 봐 달라고 청한다`, '곁에서 보아 주면 자세가 엇나가도 바로잡아 줄 것 같다', 'fore'] : [`${gLb(gd)}께 호법을 청한다`, '곁에서 지켜 주면 기운이 엇나가도 붙잡아 줄 것 같다', 'fore']);
     const lead = [cnt.폐관 ? '문을 걸어 잠근 지 여러 달이 지났다.' : '', trig ? '지난 싸움에서 본 것이 아직 손끝에 남아 있었다.' : '', near ? '지난번에 막혔던 자리가 어디인지 이제는 안다.' : ''].filter(Boolean).join(' ');
-    const text = `${lead ? lead + ' ' : ''}${BRK_WALL[P.realm + 1]} 오늘 밤 그 벽 앞에 앉았다.`;
+    const text = `${lead ? lead + ' ' : ''}${bodyW ? BODY_WALL[P.realm + 1] + ' 오늘 밤 그 벽 앞에 섰다.' : BRK_WALL[P.realm + 1] + ' 오늘 밤 그 벽 앞에 앉았다.'}`;
     const a = yield { ask: `${REALMS[P.realm + 1]}의 벽`, text, options: opts };
     const pick = (opts[a] || opts[0])[0];
     say(P, text, 'big'); say(P, `▸ ${pick}`, 'pick');
-    way = /호법/.test(pick) ? '호법' : /단번/.test(pick) ? '단번' : '고르게';
+    way = /호법|봐 달라/.test(pick) ? '호법' : /단번/.test(pick) ? '단번' : '고르게';
     if (way === '호법') g = gd; else P.flags.brkWay = way;
   }
   const wayB = (way === '단번' ? 12 : way === '고르게' ? -6 : way === '호법' ? 6 : 0) + near;
@@ -4851,7 +4865,7 @@ function* breakYear(P) {
   if (big) r.margin -= Math.max(0, P.age - (P.realm + 1 === 6 ? 75 : 60)) * (P.realm + 1 === 6 ? 1.2 : P.realm + 1 === 5 ? 0.6 : 0.25);
   if (big && r.ok && (!cue || r.margin < 0)) { r.ok = false; r.fum = false; if (!cue && !P.flags['cueSay' + P.realm]) { P.flags['cueSay' + P.realm] = 1; say(P, `${REALMS[P.realm + 1]}의 문 앞까지는 왔다. 하지만 이 문은 그냥 두드려서는 열리지 않는다. 무언가 계기가 필요하다.`, 'muted'); } }
   if (r.ok) {
-    if (asked) say(P, BRK_OK[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5;
+    if (asked) say(P, (bodyW ? BODY_OK : BRK_OK)[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5;
     const path = P.realm === 7 ? transcendState(P).path : null;
     enterRealm(P, P.realm + 1); if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1;
     if (path) { P.flags.transcendedBy = path; say(P, '배웠던 무공의 이치가 한 호흡에 녹아들었다. 초식을 떠올리지 않아도 몸과 기운과 뜻이 함께 움직인다.', 'big'); }
@@ -4884,7 +4898,9 @@ function* breakYear(P) {
     }
     realmTraits(P);
     if (P.realm === 3) revealTraits(P, '재능');
-  } else if ((r.fum && way !== '고르게') || P.R() < (way === '단번' ? 0.06 : 0) + (way === '고르게' || g ? 0.3 : 1) * 0.03 * (mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1) - 1)) {
+  } else if (bodyW && r.fum && way === '단번') {
+    say(P, '끝까지 밀어붙이다 몸이 먼저 꺾였다. 어깨에서 뚝 하는 소리가 났다.', 'ng'); hurtMe(P, 1, { kind: '외상', why: '벽을 억지로 밀다' });
+  } else if (!bodyW && ((r.fum && way !== '고르게') || P.R() < (way === '단번' ? 0.06 : 0) + (way === '고르게' || g ? 0.3 : 1) * 0.03 * (mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1) - 1))) {
     dev = true;
     if (g && asked) { say(P, `기혈이 뒤집히려는 순간 ${gLb(g)}의 내력이 등을 타고 들어왔다. 엇나간 기운이 한 줄기씩 제자리로 돌아갔다. 눈을 떴을 때 ${gLb(g)}의 얼굴이 하얗게 질려 있었다. "다시는 혼자 이러지 마라."`, 'ng'); P.qi *= 0.9; g.bond = (g.bond || 0) + 8; return; }
     say(P, '돌파하다 기혈이 뒤집혔다. <b>주화입마</b>다!', 'ng'); if (LIFE.MAD) LIFE.MAD.shock(P, 15, '주화입마');
@@ -9986,7 +10002,7 @@ LIFE.srcPush = (P, id) => { if (!P || typeof P !== 'object') return -1; let S = 
 LIFE.srcPop = (P, n) => { const S = P && SRC_STACK.get(P); if (S && n >= 0) S.length = n; };
 function srcWrap(name, fn, idf) { return function* (P) { const n = LIFE.srcPush(P, idf ? idf.apply(null, arguments) : name); try { return yield* fn.apply(this, arguments); } finally { LIFE.srcPop(P, n); } }; }
 commitYear = srcWrap('commitYear', commitYear); fight = srcWrap('fight', fight); recruitGo = srcWrap('recruitGo', recruitGo); birth = srcWrap('birth', birth); earlyYear = srcWrap('earlyYear', earlyYear); storyFx = srcWrap('storyFx', storyFx); sagaYear = srcWrap('sagaYear', sagaYear); bigProposal = srcWrap('bigProposal', bigProposal); ventureYear = srcWrap('ventureYear', ventureYear); mediateOffer = srcWrap('mediateOffer', mediateOffer); proposalYear = srcWrap('proposalYear', proposalYear); capture = srcWrap('capture', capture); captivityYear = srcWrap('captivityYear', captivityYear); localCrisis = srcWrap('localCrisis', localCrisis); rescueYear = srcWrap('rescueYear', rescueYear); runTpl = srcWrap('runTpl', runTpl, (P, t) => 'tpl:' + (t && t.id)); runTplBody = srcWrap('runTplBody', runTplBody, (P, t) => 'tplb:' + (t && t.id)); regardAfter = srcWrap('regardAfter', regardAfter); applyFx = srcWrap('applyFx', applyFx); eatPill = srcWrap('eatPill', eatPill); pillStashYear = srcWrap('pillStashYear', pillStashYear); pathEvents = srcWrap('pathEvents', pathEvents); invitations = srcWrap('invitations', invitations); breakYear = srcWrap('breakYear', breakYear); careerYear = srcWrap('careerYear', careerYear); careerPromote = srcWrap('careerPromote', careerPromote); seatOffer = srcWrap('seatOffer', seatOffer); worldYear = srcWrap('worldYear', worldYear); notice = srcWrap('notice', notice); warCall = srcWrap('warCall', warCall); threadYear = srcWrap('threadYear', threadYear); sectSortie = srcWrap('sectSortie', sectSortie); incident = srcWrap('incident', incident); havocAtHome = srcWrap('havocAtHome', havocAtHome); groupFight = srcWrap('groupFight', groupFight); warRun = srcWrap('warRun', warRun); rumorYear = srcWrap('rumorYear', rumorYear); turfBounty = srcWrap('turfBounty', turfBounty); rumorHear = srcWrap('rumorHear', rumorHear); rumorStep = srcWrap('rumorStep', rumorStep); realmGap = srcWrap('realmGap', realmGap); fightAsk = srcWrap('fightAsk', fightAsk); singleYear = srcWrap('singleYear', singleYear); tourney = srcWrap('tourney', tourney); sponsorTourney = srcWrap('sponsorTourney', sponsorTourney); tourneyYear = srcWrap('tourneyYear', tourneyYear); leaveGate = srcWrap('leaveGate', leaveGate); doAction = srcWrap('doAction', doAction, (P, id) => 'act:' + id); doShop = srcWrap('doShop', doShop); buyManual = srcWrap('buyManual', buyManual); leadAnswer = srcWrap('leadAnswer', leadAnswer); leadStep = srcWrap('leadStep', leadStep); pickCand = srcWrap('pickCand', pickCand); meetSomeone = srcWrap('meetSomeone', meetSomeone); loveStep = srcWrap('loveStep', loveStep); wed = srcWrap('wed', wed); matchmaking = srcWrap('matchmaking', matchmaking); bondStep = srcWrap('bondStep', bondStep); visitGo = srcWrap('visitGo', visitGo); npcYear = srcWrap('npcYear', npcYear); spareAsk = srcWrap('spareAsk', spareAsk); askLessonFrom = srcWrap('askLessonFrom', askLessonFrom); gateGuard = srcWrap('gateGuard', gateGuard); hookEvent = srcWrap('hookEvent', hookEvent, (P, h) => 'hook:' + (h && h.k)); seekMaster = srcWrap('seekMaster', seekMaster); askMaster = srcWrap('askMaster', askMaster); mercenary = srcWrap('mercenary', mercenary); opportunity = srcWrap('opportunity', opportunity); squadFight = srcWrap('squadFight', squadFight); oath = srcWrap('oath', oath); postsYear = srcWrap('postsYear', postsYear); dreadYear = srcWrap('dreadYear', dreadYear); forceBizYear = srcWrap('forceBizYear', forceBizYear); raidLair = srcWrap('raidLair', raidLair); threatYear = srcWrap('threatYear', threatYear); allyYear = srcWrap('allyYear', allyYear); projectYear = srcWrap('projectYear', projectYear); travelStep = srcWrap('travelStep', travelStep); year = srcWrap('year', year); localSecret = srcWrap('localSecret', localSecret); secretEvent = srcWrap('secretEvent', secretEvent); storyYear = srcWrap('storyYear', storyYear); shadeYear = srcWrap('shadeYear', shadeYear); blackmail = srcWrap('blackmail', blackmail); realmReaction = srcWrap('realmReaction', realmReaction); archAsks = srcWrap('archAsks', archAsks);
-LIFE._in = { localCrisis, sagaStart, sagaYear, npcLife, woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, moneyWord, menWord, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq, sungTxt, incident, hookEvent, seated };
+LIFE._in = { breakYear, localCrisis, sagaStart, sagaYear, npcLife, woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, moneyWord, menWord, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq, sungTxt, incident, hookEvent, seated };
 Object.assign(LIFE._in, { foundForce, commandOf, warRun, isDemonArt, qn, byRole, wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, guessP, engOpt, engSense, planSlots, enlApt });
 // ---------- 자동 진행의 성향(2026-12-09 사용자: 완전 무작위 말고 과감하게·안전하게 등 다섯 가지 + 몇 해) ----------
 // 선택지 글(과 귀띔)의 낱말로 성향에 맞는 쪽에 무게를 싣는다. 무게만 기울일 뿐 운의 여지는 남긴다
