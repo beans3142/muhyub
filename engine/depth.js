@@ -1446,6 +1446,8 @@ D.yearEnd = function (P, sch) {
     // 물은 자리: 그 사이 줄이 지워지거나 끼어들어 번호가 밀렸으면 물을 때 마지막 줄을 찾아 그 뒤에 둔다(2026-12-09 143세 생: 3월에 숨을 끊은 상대를 묻는 【쓰러진 상대】가 6월 줄 뒤에 찍혀 죽은 사람이 다시 나온 것처럼 보였다)
     let at = rec.at; if (rec.last && card.lines[rec.at - 1] !== rec.last) { const k = card.lines.indexOf(rec.last); if (k >= 0) at = k + 1; }
     if (head) { const j = added.findIndex(l => l.cls !== 'pick' && l.cls !== 'opts' && plainT(l.t).includes(head.slice(0, 16))); if (j >= 0) at = rec.at + j + 1; }
+    /* 물음 본문을 적는다면, 엔진이 따로 남긴 같은 첫머리 요약 줄(「장매가 돈을 빌리러 왔다.」)은 겹치니 뺀다(2026-12-15 정독) */
+    if (add.length && add[0].cls === 'qtext') for (const l of added) { const x = plainT(l.t).trim(); if (x.length >= 6 && !['pick', 'opts', 'qtext'].includes(l.cls) && body.startsWith(x)) { const k = card.lines.indexOf(l); if (k >= 0) { card.lines.splice(k, 1); if (k < at) at--; } } }
     if (add.length) card.lines.splice(at, 0, ...add);
   };
   // 모든 질문은 LIFE.run을 지난다. 여기서 한 번에 거른다

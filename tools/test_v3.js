@@ -262,6 +262,20 @@ const L = LIFE, V = L.V3;
   eq('싶소 해라체', L.SP.fit('그대는 어떨지 보고 싶소.', 'haera'), '너는 어떨지 보고 싶다.');
   eq('갚소 해체', L.SP.fit('빚을 갚소.', 'hae'), '빚을 갚아.');
 }
+{ // 아홉째 묶음(2026-12-15 정독)
+  const I = L._in;
+  // 자리 갈래 이름(도시)이 「무창의 도시 관아 앞」처럼 새지 않는다
+  { const P = L.create({ seed: 31 }); P.place = Object.keys(window.PLACES2).find(k => window.PLACES2[k].t !== '특수') || P.place;
+    ok('자리 갈래 이름이 글에 새지 않음', !/의 도시$/.test(I.atText ? I.atText(P, '도시') : ''), I.atText && I.atText(P, '도시')); }
+  // 내가 도운 표사는 은인이 아니라 은혜 입은 이
+  { const t = (L.TPL || []).find(x => x && x.ch && x.ch.some(c => c.t === '약방에서 고약을 구해다 몰래 건넨다'));
+    const c = t && t.ch.find(c => c.t === '약방에서 고약을 구해다 몰래 건넨다');
+    ok('고약을 건넨 사람은 은혜 입은 이', c && (c.ok || []).includes('rel:은혜 입은 이') && !(c.ok || []).includes('rel:은인'), c && c.ok); }
+  // 「그대 하나요」는 꾸밈이 아니다
+  { const out = L.SP.fit('아는 사람은 그대 하나요.', 'haera'); ok('그대 하나 → 너 하나', /너 하나/.test(out) && !/네 하나/.test(out), out); }
+  // 현상범 앞에서 의뢰의 길이 붙지 않는다
+  { const ST = L.ST; ok('현상범은 의뢰 장면이 아님', !ST || !ST._kinds || !ST._kinds.request({ npc: { role: '현상범을 닮은 사내' }, t: { src: '의뢰' }, s: '현상범 그림이 붙었다. 은자 쉰 냥.' })); }
+}
 { // 판정을 굴리는 선택지에 성공 장면이 있으면 실패 장면도 있다. 없으면 「…하려 했지만 하는 일마다 어긋났다」 한 줄로 끝났다(2026-12-15 정독)
   const SC = L.SCENES, seen = new Set(), gap = [];
   for (const t of L.TPL || []) { if (!t || seen.has(t.id)) continue; seen.add(t.id); const sc = SC[t.id]; if (!sc || !sc.ch || !t.ch) continue;

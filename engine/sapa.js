@@ -128,7 +128,7 @@ D.cond = function (P, tok, npc) {
   if (tok === 'bangnear') return sapaNear(P).adj.some(f => f.cat === '방');
   if (tok === 'bg:fell') return !!(P.sp && P.sp.myFell && !P.sp.myFell.done);
   if (tok === 'spi') return inSapa(P) && fdef(P.member.fid).lad === 'info';
-  if (tok === 'sp:lead') return inSapa(P) && (P.member.rank || 0) >= 1; // 밑에 졸개를 둔 자리(2026-12-15 정독: 갓 든 열여섯 졸개에게 「내 밑의 졸개 하나를 넘긴다」)
+  if (tok === 'sp:lead') return inSapa(P) && (P.member.rank || 0) >= 2; /* 사파 사다리의 셋째 칸(조장)부터 아래를 둔다. 행동대원에게 「아래를 한 번 더 짠다」가 붙었다 */ // 밑에 졸개를 둔 자리(2026-12-15 정독: 갓 든 열여섯 졸개에게 「내 밑의 졸개 하나를 넘긴다」)
   if (tok === 'sp:short') return !!(P.sp && P.sp.short);
   if (tok === 'sp:patron') return !!patronOf(P);
   if (tok === 'sp:shop') return P.career === 'merchant' || (P.biz || 0) >= 1;

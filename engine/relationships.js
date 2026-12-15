@@ -118,7 +118,8 @@ R.voice = function(P,n,kind) {
   const options=Array.isArray(line)?line:[line];line=options[(hash(n.v2id||n.name)+turn)%options.length];
   // In a close relationship listening should not fall back to a first-meeting introduction.
   if(!young&&phase==='trusted'&&kind==='listen'&&profile?.trusted){const options=[].concat(profile.trusted);line=options[(hash(n.v2id||n.name)+turn)%options.length];}
-  const quote='"'+line+'"';return young||profile?quote:L.SP?.event?L.SP.event(P,n,quote):quote;
+  /* 말한 사람이 글에 없어 SP.event가 말단계를 못 맞췄다. 형이 아우에게 「조금 더 생각할 시간을 주시오」(2026-12-15 정독). 그 사람과 나의 사이로 바로 맞춘다 */
+  const quote='"'+line+'"';if(young||profile)return quote;const rg=L.SP?.rel&&L.SP.fit?(L.SP.rel(P,n)||{}).reg:null;return rg?'"'+L.SP.fit(line,rg)+'"':L.SP?.event?L.SP.event(P,n,quote):quote;
 };
 // 가르침의 효과: 초식뿐 아니라 참오·실전 숙련·막힌 몸의 수련에 실제로 남는다.
 R.lesson = function(P,n,passive=false) {

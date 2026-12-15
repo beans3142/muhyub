@@ -349,6 +349,7 @@ function pron(s, reg, o) {
     if (/^(너|네|넌|널)$/.test(p) && (you === '너' || you === '네놈')) return all;
     if (p === you) return all;
     if (!j && p !== '네' && p !== '넌' && p !== '널' && /^\s(이리|여기|거기|저기|저리|좀|지금|또|왜|뭐|어디|혼자|정말|진짜|이제|아직|당장|얼른|빨리|어서|대체|도대체|설마|그만|잠깐)/.test(src.slice(off + all.length, off + all.length + 5))) return a + you + ','; // 너 이리 와 → 대협, 이리 와(부름)
+    if (!j && p !== '네' && p !== '넌' && p !== '널' && /^\s(하나|둘|셋|혼자|자신|스스로|역시|또한|말고|아니면|같은|뿐)/.test(src.slice(off + all.length, off + all.length + 5))) return a + you; /* 「그대 하나요」는 꾸밈이 아니다. 「네 하나다」가 되었다(2026-12-15 정독) */
     if (!j && p !== '네' && p !== '넌' && p !== '널' && /^\s[가-힣]/.test(rest(off, all))) return a + (you === '너' ? '네' : you === '자네' || you === '그쪽' || you === '당신' ? you : you + '의');
     if (p === '네' && !j) { // 네 칼(관형) / 네가는 없다
       return a + (you === '너' ? '네' : you === '자네' ? '자네' : you === '그쪽' ? '그쪽' : you + '의');
