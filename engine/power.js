@@ -52,6 +52,8 @@ CP.body = function (P) {
       ['단전', `${I().effQi(P).toFixed(1)}년 / 그릇 ${Math.round(P.capa || 0)}년`, `정순도 ${Math.round(P.pur || 0)}%`],
       ['기 운용', `${Math.floor(P.flow || 0)} / 100`, LIFE.flowWords ? LIFE.flowWords(P).split(' · ')[0] : ''],
       ['실전', `${Math.round(P.real || 0)}`, LIFE.realWords ? LIFE.realWords(P) : ''],
+      // 정·기·신(engine/edge.js EG.axes)은 경지 안에서 얼마나 닦았는지(백이 끝)다. 스탯과 같이 경지 배율을 곱해 실제의 크기로 보인다(2026-12-15 사용자: 정기신이 백에서 멎어 작다)
+      ...(LIFE.EG ? [(() => { const a = LIFE.EG.axes(P), m = (LIFE.MULT || [])[P.realm] || 1; return ['정·기·신', ['정', '기', '신'].map(k => `${k} ${Math.round(a[k] * m).toLocaleString()}`).join(' · '), m > 1 ? `경지 ${m}배 · 닦은 끝은 각 ${Math.round(100 * m).toLocaleString()}` : '닦은 끝은 각 백']; })()] : []),
       ['깨달음', LIFE.ENL ? LIFE.ENL[P.enl] : String(P.enl), ''],
       ...(wp.length ? [['병기술', wp.map(([g, v]) => `${g} ${v}`).join(' · '), '']] : []),
     ],

@@ -92,6 +92,10 @@ B.feed = function (P, c, npc) {
   const t = String(c.t || ''), fx = fxOf(c);
   if (/rel:원수|복수|갚아 주|잊지 않/.test(fx + ' ' + t)) add('grudge', 5);
   if (/한 손으로|가르쳐 주지|무릎|내려다/.test(t)) add('proud', 4);
+  // 이름을 걸고 나서는 길(명성이 걸린 비무·도전·대회)은 자존심을, 맞서 싸우는 길이 거듭되면 성미를 키운다
+  if (h === '칼' && /fame\+(\d+)/.test(fx) && +fx.match(/fame\+(\d+)/)[1] >= 10) add('proud', 2);
+  if (/도전|비무|겨루|대회|이름을 걸/.test(t)) add('proud', 2);
+  if (h === '칼' && /먼저|곧장|단숨에|달려든|덤벼/.test(t)) add('hot', 3);
   if (P.member && /merit\+/.test(fx) && /천마|교의|교주|믿음|가르침/.test(t)) add('zeal', 4);
   // 반대 갈래는 조금 식는다
   if (h === '칼') add('timid', -2); if (h === '물러남') add('hot', -2); if (h === '베풂') add('cold', -2); if (h === '모질게') add('loyal', -2);
