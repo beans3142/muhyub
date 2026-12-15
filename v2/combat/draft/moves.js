@@ -152,7 +152,7 @@
     function say(e) {
       const me = B.fighters.me, other = B.fighters[e.who === 'me' ? e.to : e.who];
       if (e.k === 'fall' && !(B.fighters[e.who] || {}).mob) {
-        const f = B.fighters[e.who], g = GUARD[wpnOf(f)] || '칼', obj = g + (bat(g) ? '을' : '를');
+        const f = B.fighters[e.who], g = GUARD[wpnOf(f)] || '칼', obj = /^(권|장|지|조|각|퇴)$/.test(wpnOf(f)) ? '손을' : g + (bat(g) ? '을' : '를'); /* 맨손이 거두는 것은 팔뚝이 아니라 손이다 */
         if (e.who === 'me') return B.spec.spar ? `무릎이 꺾인다. 더는 버틸 수 없어 ${obj} 거두었다.` : '눈앞이 어두워진다. 손에서 힘이 빠져나간다.';
         return B.spec.spar ? `${J(f.n, '이', '가')} ${obj} 거두며 한 걸음 물러섰다. 승부가 났다.` : `${J(f.n, '이', '가')} 무너지듯 쓰러졌다.`;
       }
@@ -184,7 +184,7 @@
       const pre = e.k === 'slip' ? (e.guard === '되받아치기' ? '맞받아치려다 늦었다. ' : '받으려다 놓쳤다. ') : e.k === 'break' ? rot('brk', [`막은 ${mg}째 밀려났다. `, `${mg}${bat(mg) && bat(mg) !== 8 ? '으로' : '로'} 받았지만 힘에 밀렸다. `, `막아 선 ${J(mg, '이', '가')} 튕겨 나갔다. `]) : '';
       const fa = M.foePlan && M.foePlan.who === e.who && M.foePlan.art === e.art ? M.foePlan.aim : null;
       const where = e.maim ? `${e.maim}${bat(e.maim) ? '을' : '를'}` : (fa ? fa + (bat(fa) ? '을' : '를') : rot('body', BODY));
-      return `${pre}${J(art, '이', '가')} ${where} ${rot('v' + deep, [['스쳤다', '훑고 지나갔다'], ['파고들었다', '베어 들었다'], ['깊이 베고 지나갔다', '깊숙이 꿰뚫었다']][deep])}.${e.crit ? ' 급소다.' : ''}${e.stag ? ' 무게에 눌려 몸이 굳었다.' : ''}${wound(e)}`.replace(/\s+/g, ' ').trim();
+      return `${pre}${J(art, '이', '가')} ${where} ${rot('v' + deep, (/^(권|장|지|조|각|퇴|봉)$/.test(wpnOf(other)) ? [['스쳤다', '스치고 지나갔다'], ['꽂혔다', '틀어박혔다'], ['묵직하게 꽂혔다', '뼈에 울리도록 박혔다']] : [['스쳤다', '훑고 지나갔다'], ['파고들었다', '베어 들었다'], ['깊이 베고 지나갔다', '깊숙이 꿰뚫었다']])[deep])}.${e.crit ? ' 급소다.' : ''}${e.stag ? ' 무게에 눌려 몸이 굳었다.' : ''}${wound(e)}`.replace(/\s+/g, ' ').trim();
     }
     return Object.assign(M, { line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf, foeLead, aim, say });
   }

@@ -498,11 +498,12 @@ E.bondYear = function* (P) {
   { const rv = P.age >= 12 && P.bonds.find(b => b.alive && !b.captive && b.rivalry && !b.rels.includes('맞수') && !b.rels.some(r => ['원수', '정인', '배우자', '스승', '제자', '수하'].includes(r)) && (b.realm || 0) > 0 && Math.abs((b.realm || 0) - P.realm) <= 1 && (b.rivalY || 0) < P.year - 1);
     if (rv && P.R() < 0.35) {
       rv.rivalY = P.year;
-      say(P, pk2(P, [`${J(rv.name, '이가')} 찾아왔다. "그때 일, 아직 끝나지 않았다." 칼을 뽑아 들었다.`, `${J(rv.name, '이가')} 마을 어귀 공터에서 기다리고 있었다. 한 번 제대로 겨뤄 보자고 했다.`, `${J(rv.name, '과와')} 장터에서 마주쳤다. 서로 눈을 떼지 못하다가 누가 먼저랄 것 없이 공터로 걸어갔다.`]), 'bond', P.month);
+      const young = P.age < 16 || (rv.age ?? 30) < 16; /* 아이들의 겨룸에 칼은 없다(2026-12-15 정독) */
+      say(P, pk2(P, [young ? `${J(rv.name, '이가')} 찾아왔다. "그때 일, 아직 끝나지 않았다." 소매를 걷어붙였다.` : `${J(rv.name, '이가')} 찾아왔다. "그때 일, 아직 끝나지 않았다." 칼을 뽑아 들었다.`, `${J(rv.name, '이가')} 마을 어귀 공터에서 기다리고 있었다. 한 번 제대로 겨뤄 보자고 했다.`, `${J(rv.name, '과와')} 장터에서 마주쳤다. 서로 눈을 떼지 못하다가 누가 먼저랄 것 없이 공터로 걸어갔다.`]), 'bond', P.month);
       const f = yield* fightAsk(P, rv, '겨룸', { spar: true, draw: true }); if (!P.alive) return;
       if (f.draw) say(P, `${J(rv.name, '이가')} 숨을 고르며 웃었다. "다음에는 끝을 보자." 그날부터 그는 내 맞수다.`, 'bond', P.month);
       else if (f.win) { rv.rivalry = 0; say(P, `${J(rv.name, '이가')} 한동안 말이 없다가 고개를 숙였다. 그 뒤로 나를 넘보지 않았다.`, 'muted', P.month); }
-      else if (!f.retreat) { rv.rivalry = 0; say(P, `${J(rv.name, '이가')} 칼을 거두며 돌아섰다. 나를 더는 상대로 여기지 않는 눈이었다.`, 'ng', P.month); }
+      else if (!f.retreat) { rv.rivalry = 0; say(P, `${J(rv.name, '이가')} ${young ? '옷을 털며' : '칼을 거두며'} 돌아섰다. 나를 더는 상대로 여기지 않는 눈이었다.`, 'ng', P.month); }
       return;
     }
   }

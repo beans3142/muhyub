@@ -24,11 +24,11 @@
     "tools/check_war.js",
     "tools/check_initial_realms.js",
     "tools/check_realm_progression.js",
-    "tools/check_combat_moves.cjs"
+    "tools/check_combat_moves.cjs",
+    "tools/check_scenes.js",
+    "tools/check_portraits.js"
   ],
   "knownFail": [
-    "tools/check_portraits.js",
-    "tools/check_scenes.js",
     "tools/check_combat_routes.cjs",
     "tools/check_continuity_report.cjs",
     "tools/check_life_titles_report.cjs",
