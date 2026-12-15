@@ -3897,7 +3897,8 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplAt = t.at
   if (LIFE.TI && npc) for (const a of LIFE.TI.bondChoices(P, t, chs, npc)) chs.push(tagX('tie', a)); // 아는 사람이면 그 사이가 여는 길
   if (LIFE.RP && npc) for (const a of LIFE.RP.choices(P, t, chs, npc)) chs.push(tagX('debt', a)); // 내게 빚진 사람이면 그 빚을 꺼내는 길(engine/rapport.js 7장)
   if (LIFE.BE) for (const a of LIFE.BE.ctx(P, t, chs, npc, body0)) chs.push(tagX('ctx', a)); // 내 처지(재산·의술·수하·소속·정사)가 여는 길
-  if (LIFE.ST) for (const a of LIFE.ST.choices(P, t, chs, npc, body0)) chs.push(tagX(a._fac ? 'fac' : 'tmp', a)); // 내 소속의 결과 성정이 여는 길(engine/stance.js)
+  if (LIFE.ST) for (const a of LIFE.ST.choices(P, t, chs, npc, body0)) chs.push(tagX(a._fac ? 'fac' : 'tmp', a));
+  if (LIFE.PL) for (const a of LIFE.PL.choices(P, t, chs, npc)) chs.push(tagX(a._src, a)); // 원한·곁·정보·경지 차·명성 묶음(engine/plight.js, v3 설계 6장) // 내 소속의 결과 성정이 여는 길(engine/stance.js)
   if (LIFE.BENT) for (const a of LIFE.BENT.choices(P, t, chs, npc)) chs.push(tagX('bent', a)); // 내 성정·정사가 바탕 길을 내 식으로 다시 그린 길(engine/bent.js)
   if (LIFE.LK) for (const a of LIFE.LK.choices(P, t, chs, npc)) chs.push(tagX('looks', a)); // 고운 이성에게 따로 말을 붙여 보는 길(engine/looks.js)
   if (LIFE.CHX) LIFE.CHX.pick(P, t, chs, baseN, npc);
@@ -6928,8 +6929,8 @@ function watchDo(P, label) {
   if (win) { P.wealth += stake; say(P, `내가 건 쪽이 이겼다. ${money(stake)}을 더 받았다.`, 'ok'); } else { P.wealth = Math.max(0, P.wealth - stake); say(P, `내가 건 쪽이 셋째 판에서 무너졌다. ${money(stake)}을 잃었다.`, 'muted'); }
 }
 function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해에는 나들이·술자리가 없다
-  const n = loveOf(P); if (!n) return;
-  const want = (sch.cnt.연애 || 0) > 0 ? 0.35 : 0.08;
+  const n = P._forceDate && P._forceDate.rels ? P._forceDate : loveOf(P); if (!n) return;
+  const want = P._forceDate ? 1 : (sch.cnt.연애 || 0) > 0 ? 0.35 : 0.08; // 행동판에서 직접 만나러 가면 반드시 만난다
   if (P.R() >= want || n.dateY === P.year) return; // 한 해에 한 번만
   n.met = P.year; n.dateY = P.year;
   const [txt, st, mem] = pk(P, DATE);
@@ -8091,6 +8092,24 @@ function travelOffers(P) {
   if (P.career && settled && P.R() < 0.3) { const c = placesInRange(P, ['성', '진']).sort(() => P.R() - 0.5)[0]; if (c) add(c[0], `${careerDef(P.career).n} 일이 잘된다는 고을`); }
   return out;
 }
+// 행동판이 조용히 넘어가지 않는 까닭: 지난번 판 뒤로 무엇이 바뀌었는지 한 문장으로 말한다(설계 4.1)
+function boardWhy(P, o, s) {
+  if (!o[1] && s[1]) { const f = facDef(s[1]); return `${f ? f.n + '에' : '소속에'} 몸담았다. 할 수 있는 일이 달라졌다. `; }
+  if (o[1] && !s[1]) { const f = facDef(o[1]); return `${f ? J(f.n, '을를') : '몸담던 곳을'} 떠났다. 이제 누구의 일도 아닌 내 일을 한다. `; }
+  if (o[1] && s[1] && o[1] !== s[1]) { const f = facDef(s[1]); return `${f ? f.n : '새 소속'}의 사람이 되었다. `; }
+  if (o[2] !== s[2] && s[1]) return '소속에서 자리가 바뀌었다. 맡을 일도 달라졌다. ';
+  if (!o[0] && s[0]) return '어른 몫을 하는 나이가 되었다. ';
+  if (o[3] && !s[3]) return '다친 몸이 다 나았다. 미뤄 둔 일들이 떠올랐다. ';
+  if (!o[3] && s[3]) return '몸이 성치 않다. 할 수 있는 일이 줄었다. ';
+  if (o[4] !== s[4]) { const a = new Set(String(o[4]).split(',').filter(Boolean)), b = new Set(String(s[4]).split(',').filter(Boolean));
+    const gone = [...a].filter(x => !b.has(x)), came = [...b].filter(x => !a.has(x));
+    const W = { 폐관: '폐관을 마치고 문을 열었다. ', 진산: '산문 밖 출입이 다시 허락되었다. ', 관생: '마도관의 담을 나섰다. ', 옥: '옥에서 풀려났다. ', 포로: '사로잡혔던 몸이 풀려났다. ', 전장: '전장에서 돌아왔다. ', 사슬: '얽혀 있던 일이 끝났다. ' };
+    const g = gone.find(x => W[x]); if (g) return W[g];
+    if (came.includes('전장')) return '전쟁에 불려 나간 몸이다. ';
+    return ''; }
+  if (o[5] !== s[5] && s[5]) return `${careerDef(s[5]) ? careerDef(s[5]).n + '로' : '새 생업으로'} 먹고살게 되었다. `;
+  return '';
+}
 // 기회(9-16): 넉 달마다. 할 수 있는 일·모집·이동 중 둘~넷
 const OPP_SKIP = new Set(['travel', 'seclude']);
 const OPP_TRAVEL = ['떠날 까닭도 생겼다.', '다른 고을 소식도 들린다.', '길이 부른다.'];
@@ -8105,10 +8124,11 @@ function* opportunity(P, withTravel) {
   let trav = [];
   if (withTravel && P.travOfferY !== P.year && P.age >= 12 && (P.year - (P.movedY ?? -99) >= 3 || P.R() < 0.15)) { trav = travelOffers(P).slice(0, 1); if (trav.length) P.travOfferY = P.year; }
   const pool = [];
-  const take = (l, n) => { for (const x of l.sort(() => P.R() - 0.5).slice(0, n)) pool.push(x); };
+  // 행동판 네 칸(v3 설계 4.2): 갈래마다 어느 칸의 일인지 단다
+  const take = (l, n, g) => { for (const x of l.sort(() => P.R() - 0.5).slice(0, n)) { if (!x._g) x._g = g; pool.push(x); } };
   if (P.hurt >= 2||LIFE.CONT&&!LIFE.CONT.canDepart(P)) trav = [];
-  if (LIFE.E) { take(LIFE.E.memberOffers(P), 1); take(LIFE.E.allyOffers(P), 1); if (P.hurt >= 1) take(LIFE.E.woundOffers(P), P.hurt >= 2 ? 2 : 1); }
-  take(masterOffers(P), P.realm >= 6 ? 2 : 1); take(hookOffers(P), 2); take(localOffers(P), 1); take(recs, 2); take(bondOffers(P), 1); take(leadOffers(P), 1); take(memberOffers(P), 1); take(investOffers(P), 1); take(allianceOffers(P), 1); take(projectOffers(P), 1); take(forceOffers(P), 2); take(bizOffers(P), 1); take(conquestOffers(P), 1); if (LIFE.WAR) take(LIFE.WAR.offers(P), 1); take(lairOffers(P), 1); if (LIFE.K) take(LIFE.K.offers(P), 1); if (G.CHAIN_OFFERS4) take(G.CHAIN_OFFERS4(P, LIFE._in), 1); take(trav, 1); take(acts, 4 - Math.min(3, pool.length));
+  if (LIFE.E) { take(LIFE.E.memberOffers(P), 1, '소속'); take(LIFE.E.allyOffers(P), 1, '소속'); if (P.hurt >= 1) take(LIFE.E.woundOffers(P), P.hurt >= 2 ? 2 : 1, '나'); }
+  take(masterOffers(P), P.realm >= 6 ? 2 : 1, '나'); take(hookOffers(P), 2, '세상'); take(localOffers(P), 1, '세상'); take(recs, 2, '세상'); take(bondOffers(P), 1, '사람'); take(leadOffers(P), 1, '소속'); take(memberOffers(P), 1, '소속'); take(investOffers(P), 1, '나'); take(allianceOffers(P), 1, '소속'); take(projectOffers(P), 1, '소속'); take(forceOffers(P), 2, '소속'); take(bizOffers(P), 1, '나'); take(conquestOffers(P), 1, '소속'); if (LIFE.WAR) take(LIFE.WAR.offers(P), 1, '소속'); take(lairOffers(P), 1, '소속'); if (LIFE.K) take(LIFE.K.offers(P), 1, '나'); if (G.CHAIN_OFFERS4) take(G.CHAIN_OFFERS4(P, LIFE._in), 1, '세상'); take(trav, 1, '세상'); take(acts, 3, '나');
   if (P.hurt >= 2 && LIFE.E) for (let i = pool.length - 1; i >= 0; i--) if (LIFE.E.rough(pool[i])) pool.splice(i, 1);
   if(LIFE.CONT&&!LIFE.CONT.canDepart(P))for(let j=pool.length-1;j>=0;j--)if(/출행|유람|떠난다|먼.*교역|표행|용병|산을 내려|강호에 나|토벌/.test(pool[j].n))pool.splice(j,1);
   if (LIFE.W) LIFE.W.filterOffers(P, pool);
@@ -8119,11 +8139,28 @@ function* opportunity(P, withTravel) {
   // 특성으로 막히는 일(겁이 많으면 도장 깨기 못 함 등)은 미리 빼고 센다. 물음 감싸개가 나중에 빼면 머리말의 「세 가지」에 둘만 보였다(2026-12-15 감사)
   if (LIFE.traitBlocked) for (let j = pool.length - 1; j >= 0; j--) if (LIFE.traitBlocked(P, pool[j].n)) pool.splice(j, 1);
   if (!pool.length) { if (rt && P.R() < 0.35) yield* LIFE.E.routine(P); return; }
-  const opts = pool.sort(() => P.R() - 0.5).slice(0, 4);
+  // 행동판(v3 설계 4장): 사람·소속·나·세상 네 칸. 칸을 고르면 그 칸의 일 가운데 넷까지 보인다. 사람 칸은 사람을 고른 뒤 그 관계의 동사가 붙는다(engine/board.js)
+  if (rt) for (let j = pool.length - 1; j >= 0; j--) if (pool[j].n === rt[0]) pool.splice(j, 1); // 소속의 일과는 늘 맨 끝 「하던 대로」 자리에 있다. 같은 일이 칸 안에 한 번 더 들어가 머리말 개수가 어긋나던 것(2026-12-16)
+  const grp = { 사람: [], 소속: [], 나: [], 세상: [] }; for (const x of pool) (grp[x._g] || grp.세상).push(x);
+  // 사람 칸: 닿는 사람마다 한 줄. 고르면 그 관계의 동사 표가 열린다(engine/board.js → engine/rapport.js ACTS)
+  if (LIFE.BOARD && P.age >= 12) for (const n of LIFE.BOARD.people(P).slice(0, 3)) grp.사람.unshift({ n: LIFE.BOARD.label(P, n), hint: LIFE.REL && LIFE.REL.attitude ? LIFE.REL.attitude(P, n) : '', go: function* () { P.rpWant = n.id; yield* LIFE.RP.visitNow(P); } });
+  const CAT = [['사람', '사람을 찾는다'], ['소속', '소속의 일을 본다'], ['나', '내 일을 돌본다'], ['세상', '바깥일에 나선다']], cats = CAT.filter(([k]) => grp[k].length);
+  const flat = cats.length <= 1 || cats.reduce((a, [k]) => a + grp[k].length, 0) <= 3;
+  let opts, k0 = null;
+  // 처지가 바뀐 뒤 처음 오는 판은 조용히 넘기지 않는다(설계 4.1: 성인·입문·이탈·부상 회복·갇힘이 풀림·큰 사건의 끝)
+  const sigA = [P.age >= 15, P.member ? P.member.fid : '', P.member ? String(P.member.rank ?? '') : '', (P.hurt || 0) >= 2, LIFE.V3 ? [...LIFE.V3.sit(P)].join() : '', P.career || ''], old = P._boardSig;
+  const why = old ? boardWhy(P, old, sigA) : ''; const due = !!why; P._boardSig = sigA;
+  if (flat) opts = cats.flatMap(([k]) => grp[k]).sort(() => P.R() - 0.5).slice(0, 4);
+  else {
+    const c0 = yield { ask: '이번 달 할 일', due, text: `${P.month}월, ${atText(P)}. ${sceneOf(P, P.month)}${why}어디에 손을 댈까.`, month: P.month, options: cats.map(([k, lab]) => [lab, grp[k].slice(0, 2).map(x => x.n).join(' · ')]).concat([rt || ['하던 대로 지낸다', '']]) };
+    if (c0 >= cats.length) { if (rt) { say(P, `▸ ${rt[0]}`, 'pick', P.month); yield* LIFE.E.routine(P); } return; }
+    k0 = cats[c0][0]; say(P, `▸ ${cats[c0][1]}`, 'pick', P.month); opts = grp[k0].slice(0, 4);
+    if (opts.length === 1) { say(P, `▸ ${opts[0].n}`, 'pick', P.month); yield* opts[0].go(); return; }
+  }
   // 9-60: 무슨 갈림길인지 처음 보는 사람도 알게, 해 볼 만한 일이 몇 가지인지 적는다
   const nOpt = ['', '하나', '두 가지', '세 가지', '네 가지', '다섯 가지'][opts.length] || '여럿';
   const hasTrav = opts.some(o => trav.includes(o)); // 떠날 거리가 실제로 들어 있을 때만 길을 말한다
-  const ch = yield { ask: hasTrav ? '이번 달 할 일 · 길' : '이번 달 할 일', text: `${P.month}월, ${atText(P)}. ${sceneOf(P, P.month)}해 볼 만한 일이 ${nOpt} 있다${opts.length > 1 ? '. 하나만 고를 수 있다' : ''}.${hasTrav ? ' ' + pk(P, OPP_TRAVEL) : ''}`, month: P.month, options: opts.map(o => [o.n, o.hint || '']).concat([rt || ['하던 대로 지낸다', '']]) };
+  const ch = yield { ask: k0 ? `이번 달 할 일 · ${k0}` : hasTrav ? '이번 달 할 일 · 길' : '이번 달 할 일', due: !k0 && due, text: `${k0 ? '' : `${P.month}월, ${atText(P)}. ${sceneOf(P, P.month)}`}해 볼 만한 일이 ${nOpt} 있다${opts.length > 1 ? '. 하나만 고를 수 있다' : ''}.${hasTrav ? ' ' + pk(P, OPP_TRAVEL) : ''}`, month: P.month, options: opts.map(o => [o.n, o.hint || '']).concat([rt || ['하던 대로 지낸다', '']]) };
   if (ch >= opts.length) { if (rt) { say(P, `▸ ${rt[0]}`, 'pick', P.month); yield* LIFE.E.routine(P); } return; }
   say(P, `▸ ${opts[ch].n}`, 'pick', P.month);
   yield* opts[ch].go();

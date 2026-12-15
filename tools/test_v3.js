@@ -286,6 +286,59 @@ const L = LIFE, V = L.V3;
   { const P = L.create({ seed: 75 }); const bad = new Set(); for (let k = 0; k < 4000; k++) { const n = L._in.makeNpc(P, k % 2 ? '젊은 무인' : '사절', [0, 1], { martial: true }); if (/^(여인|사내|노인|부인|주인|하인|소인|대인|무인|도인|은인|연인|미인|장인|상인)$/.test(n.name)) bad.add(n.name); }
     ok('흔한 낱말 이름 없음', !bad.size, [...bad].join(',')); }
 }
+{ // 처지 선택지(engine/plight.js, v3 설계 6장): 장면 종류 표, 원한·곁·정보·경지 차 묶음, 묶음 우선순위
+  const PL = L.PL; ok('처지 규칙이 실렸다', !!PL && !!globalThis.SCENE_KINDS);
+  const n0 = Object.keys(globalThis.SCENE_KINDS).length; ok('장면 종류 표가 사건 절반 가까이를 덮는다', n0 >= L.TPL.length * 0.4, n0 + '/' + L.TPL.length);
+  ok('표에 있는 사건은 표를 따른다', (() => { const id = Object.keys(globalThis.SCENE_KINDS)[0], t = L.TPL.find(x => x.id === id); return JSON.stringify(PL.kindsOf(t)) === JSON.stringify(globalThis.SCENE_KINDS[id]); })());
+  ok('사건에 적은 kind가 이긴다', PL.kindsOf({ id: 'zz', kind: '축하·장례', s: '칼을 뽑아 들었다' })[0] === '축하·장례');
+  const mk = rel => { const P = V2.create({ seed: 41, start: 'il' }); P.age = 30; P.realm = 5; P.fame = 0; L._curP = P; const n = L._in.makeNpc(P, rel, 3); n.rels = [rel]; n.realm = 1; n.age = 35; n.id = 990200; P.bonds.push(n); return [P, n]; };
+  const T = { id: 'zz_demand', n: '자릿세', s: '{who}가 좌판 앞을 막아서더니 자릿세를 내놓으라 한다.', ch: [{ t: '돈을 낸다', c: '없음' }, { t: '거절한다', c: '풍모' }] };
+  { const [P, n] = mk('원수'); const o = PL.choices(P, T, T.ch.slice(), n); ok('원수가 요구하면 원한을 갚는 길', o.some(c => c._src === 'grudge'), o.map(c => c.t).join('|'));
+    ok('두 단계 위면 기세로 누르는 길', o.some(c => c._src === 'gap')); }
+  { const [P, n] = mk('아는 사람'); const o = PL.choices(P, T, T.ch.slice(), n); ok('원수가 아니면 원한 길은 없다', !o.some(c => c._src === 'grudge')); }
+  { const [P, n] = mk('아는 사람'); n.weakKnown = { y: P.year }; const o = PL.choices(P, T, T.ch.slice(), n); ok('약점을 쥐었으면 정보 길', o.some(c => c._src === 'intel')); }
+  { const [P, n] = mk('아는 사람'); const sp = L._in.makeNpc(P, '배우자', 3); sp.rels = ['배우자']; sp.id = 990201; sp.home = P.place; P.bonds.push(sp); P.spouse = sp;
+    const W = { id: 'zz_wed', n: '이웃 잔치', s: '이웃집 혼례 잔치에 불려 갔다.', ch: [{ t: '간다', c: '없음' }, { t: '사양한다', c: '없음' }] };
+    const o = PL.choices(P, W, W.ch.slice(), n); ok('잔치에 배우자와 함께 맞는 길', o.some(c => c._src === 'side' && c.t.includes(sp.name)), o.map(c => c.t).join('|')); }
+  // 묶음 우선순위: 원한이 그 밖(재물)보다 앞선다
+  ok('원한 묶음이 재물 묶음보다 앞', PL.tierOf({ _src: 'grudge' }) < PL.tierOf({ _src: 'ctx', t: '쥐여 주고 조용히 끝낸다' }));
+  ok('진영이 가장 앞', PL.tierOf({ _src: 'fac' }) === 1);
+  // 아이에게는 처지 길이 붙지 않는다
+  { const [P, n] = mk('원수'); P.age = 12; ok('열다섯 전엔 처지 묶음 없음', !PL.choices(P, T, T.ch.slice(), n).length); }
+}
+{ // 행동판(engine/board.js, v3 설계 4장·5.1·5.2): 네 칸, 사람 칸, 원수 동사, 첫인사
+  const B = L.BOARD; ok('행동판이 실렸다', !!B && !!L.RP.canFace);
+  const mk = (rel, bond, temper) => { const P = V2.create({ seed: 31, start: 'il' }); P.age = 26; P.realm = 3; P.wealth = 20; L._curP = P; P.rpWant = null;
+    const n = L._in.makeNpc(P, rel, 3); n.rels = [rel]; n.bond = bond; n.realm = 2; n.age = 30; n.know = 3; n.temper = temper; n.id = 990100; P.bonds.push(n); return [P, n]; };
+  const flat = P => P.log.flatMap(y => (y.lines || [y]).map(l => String(l.t || l)));
+  // 첫인사는 관계 단계 × 성품으로 갈린다
+  { const [P, a] = mk('벗', 80, '다정하다'), g1 = B.greet(P, a); a.bond = -50; a.temper = '욕심이 많다'; const g2 = B.greet(P, a);
+    ok('지기와 냉담의 첫인사가 다르다', g1 !== g2 && /손부터/.test(g1) && /내보내/.test(g2), g1 + ' / ' + g2); }
+  // 원수는 찾아가 이야기하지 않고, 원수에게만 있는 동사가 열린다
+  { const [P, n] = mk('원수', -60, '고집이 세다'); ok('원수는 찾아가기 대상이 아니다', !L.RP.canVisit(P, n)); ok('원수는 맞설 수 있다', L.RP.canFace(P, n));
+    ok('원수가 사람 칸에 오른다', B.people(P).includes(n));
+    P.rpWant = n.id; const g = L.RP.visitNow(P); const r = g.next(); const o = (r.value.options || []).map(x => x[0]);
+    ok('원수 동사 셋', ['결투장을 보낸다', '화해를 청한다', '뒤를 캔다'].every(t => o.includes(t)) && !o.includes('이야기를 나눈다'), o.join('|'));
+    let q = g.next(o.indexOf('뒤를 캔다')); while (!q.done) q = g.next(0);
+    ok('뒤를 캔 결과가 남는다', /뒤를 캤|들켰다/.test(flat(P).join(' '))); }
+  // 화해가 되면 원수에서 풀린다(인선, 높은 풍모)
+  { let freed = 0; for (let s = 0; s < 12; s++) { const [P, n] = mk('원수', -40, '다정하다'); P.seed = s; P.stats = P.stats || {}; P.rpWant = n.id; const g = L.RP.visitNow(P); let r = g.next();
+      const o = (r.value.options || []).map(x => x[0]); r = g.next(o.indexOf('화해를 청한다')); while (!r.done) r = g.next(0); if (!n.rels.includes('원수')) freed++; }
+    ok('화해가 이뤄질 수 있다', freed > 0, String(freed)); }
+  // 제자·배우자·정인에게만 있는 동사
+  for (const [rel, verb] of [['제자', '제자를 붙잡고 가르친다'], ['배우자', '집안일을 의논한다'], ['정인', '만나러 간다']]) {
+    const [P, n] = mk(rel, 60, '쾌활하다'); P.realm = 4; P.arts = P.arts.length ? P.arts : [{ def: { n: '기초 권법' }, sung: 1 }];
+    P.rpWant = n.id; const g = L.RP.visitNow(P); let r = g.next(); const o = (r.value.options || []).map(x => x[0]);
+    ok(`${rel}에게 「${verb}」`, o.includes(verb), o.join('|'));
+    r = g.next(o.indexOf(verb)); while (!r.done) r = g.next(0);
+    const out = flat(P).join(' '); ok(`「${verb}」가 돌고 숫자가 없다`, out.includes('▸ ' + verb) && !/[0-9]/.test(out.replace(/[0-9]+성/g, '')), out.slice(-160));
+  }
+  // 사람 칸: 사람을 고르면 그 사람의 동사 표가 열린다
+  { const [P, n] = mk('의형제', 70, '의리가 있다'); const g = B.personGo(P); let r = g.next(); ok('사람 칸 물음', r.value.ask === '찾아갈 사람' && r.value.options[0][0].startsWith(n.name), JSON.stringify(r.value.options[0]));
+    r = g.next(0); ok('사람을 고르면 동사 표', r.value && r.value.ask === '찾아가기', r.value && r.value.ask); }
+  // 옥에 갇히면 사람 칸이 비고, 원수에게도 갈 수 없다
+  { const [P, n] = mk('원수', -60, '차갑다'); P.jail = { y: P.year }; ok('옥에선 원수에게 못 간다', !L.RP.canFace(P, n) && !B.people(P).length); }
+}
 { // 열넷째 묶음(2026-12-16 긴 생 열두 편: 세워 둔 일의 달, 주어 잃은 줄, 짐승, 혼자 먹는 영약)
   // 세워 둔 일이 끝난 뒤 낡은 깊이로 출처 더미를 자르면 빈 칸이 생기지 않는다
   { const P = L.create({ seed: 81 }); L.srcPush(P, 'a'); const n = L.srcPush(P, 'b'); L.srcPop(P, 0); L.srcPop(P, n + 3);

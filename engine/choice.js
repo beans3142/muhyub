@@ -12,15 +12,17 @@ const lab = o => plain(Array.isArray(o) ? o[0] : (o && (o.t || o.n)) || o);
 const hint = o => Array.isArray(o) ? plain(o[1] || '') : '';
 
 // ---------- 2. 처지가 여는 길 고르기 ----------
-const SRC_W = { fac: 4, bent: 3.6, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 }; // fac·tmp: 내 소속의 결·성정이 여는 길(engine/stance.js)이 먼저 보인다
+const SRC_W = { grudge: 3.6, side: 3.4, intel: 2.6, gap: 2.4, fame: 2.2, fac: 4, bent: 3.6, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 }; // fac·tmp: 내 소속의 결·성정이 여는 길(engine/stance.js)이 먼저 보인다
 const keyOf = t => plain(t).replace(/「[^」]*」/g, '「」').replace(/\([^)]*\)/g, '').replace(/[0-9,]+/g, '#').replace(/\s+/g, ' ').trim();
 CHX.pick = function (P, t, chs, baseN, npc) {
   const ex = chs.slice(baseN);
   P._exLabels = null;
   if (!ex.length) return;
   const seen = P._exSeen || (P._exSeen = {}), now = P._exTick = (P._exTick || 0) + 1;
+  // 묶음 우선순위(v3 설계 6.1): 진영 > 원한·곁 > 경지 차·자리 > 그 밖. 같은 단 안에서는 출처 무게와 최근에 본 횟수로 가른다
+  const tier = c => LIFE.PL ? LIFE.PL.tierOf(c) : 4;
   const score = c => {
-    let s = SRC_W[c._src] || 2;
+    let s = (SRC_W[c._src] || 2) + (5 - tier(c)) * 1.6;
     if (c.ab === '기세' || c.ab === '이름') s += 1.2; // 경지 차·명성이 여는 길은 그 사람만의 길이다
     if (c.ab === '경공') s -= 0.4;
     const h = (seen[keyOf(c.t)] || []).filter(x => now - x <= 12).length;

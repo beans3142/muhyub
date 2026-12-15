@@ -161,7 +161,7 @@
   const MENU_N = ['', '하나', '두 가지', '세 가지', '네 가지', '다섯 가지'];
   V.recountMenu = function (v) {
     if (!v || typeof v.text !== 'string' || !Array.isArray(v.options) || !/해 볼 만한 일이 [가-힣 ]+ 있다/.test(v.text)) return v;
-    const n = v.options.filter(o => !/^하던 대로|일과/.test(String(Array.isArray(o) ? o[0] : o))).length;
+    const n = v.options.length - 1; // 맨 끝은 늘 「하던 대로」나 그 소속의 일과다(소속마다 이름이 달라 낱말로 거르면 「사문의 일을 돌본다」를 일로 셌다)
     return Object.assign({}, v, { text: v.text.replace(/해 볼 만한 일이 [가-힣 ]+? 있다(\. 하나만 고를 수 있다)?/, n <= 1 ? '해 볼 만한 일이 하나 있다' : `해 볼 만한 일이 ${MENU_N[n] || '여럿'} 있다. 하나만 고를 수 있다`) });
   };
   // 떠난 뒤(설계 8.2): 소속을 끊는 길은 열한 군데에 흩어져 있다. 그 자리마다 고치지 않고, 해마다 지난해의 소속과 지금을 견주어

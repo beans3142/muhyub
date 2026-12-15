@@ -29,7 +29,7 @@ function lintLines(raw) {
     if (mo) bad._hurtMo = mo;
     // 메뉴 머리말의 개수(「해 볼 만한 일이 세 가지 있다」)와 바로 아래 [opts]의 일(「하던 대로」 빼고) 개수가 같아야 한다
     { const mh = /해 볼 만한 일이 (하나|두 가지|세 가지|네 가지) 있다/.exec(line), nx = raw[i + 1] || '';
-      if (mh && /\[opts\]/.test(nx)) { const want = { 하나: 1, '두 가지': 2, '세 가지': 3, '네 가지': 4 }[mh[1]], got = nx.replace(/^.*\[opts\] /, '').split(' · ').filter(o => !/하던 대로/.test(o)).length; if (want !== got) bad.menu.push(`${i + 1}: 「${mh[1]}」인데 ${got}개 보임`); } }
+      if (mh && /\[opts\]/.test(nx)) { const want = { 하나: 1, '두 가지': 2, '세 가지': 3, '네 가지': 4 }[mh[1]], got = nx.replace(/^.*\[opts\] /, '').split(' · ').slice(0, -1).length; /* 맨 끝은 늘 「하던 대로」나 그 소속의 일과(행동판) */ if (want !== got) bad.menu.push(`${i + 1}: 「${mh[1]}」인데 ${got}개 보임`); } }
     if (!line.trim() || SKIP.test(line) || i === 0) return;
     const t = line.replace(/^\d+월 /, '').replace(/^\[[a-z]+\] /, '');
     // 연대(1490년)와 기록 머리의 나이는 내보내기 형식이라 뺀다. 그 밖의 숫자는 모두 센다
