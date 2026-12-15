@@ -221,4 +221,28 @@
     return null;
   };
   V.canCast = (P, n, o) => !V.castWhy(P, n, o);
+  // 처지: 지금 내 몸이 어디에 묶여 있는가
+  V.sit = function (P) {
+    const s = new Set(), f = P.member && L.facDef && L.facDef(P.member.fid);
+    if (P.captivity) s.add('포로'); if (P.jail) s.add('옥');
+    if (P.chain && !P.chain.paused) s.add(P.chain.id === 'war' ? '전장' : '사슬');
+    if (P.plan === '폐관' || P.closed) s.add('폐관');
+    if (P.flags && P.flags.jinsan > P.year) s.add('진산');
+    if (L.CULT && L.CULT.inGwan && L.CULT.inGwan(P)) s.add('관생');
+    if (f && f.lad === 'bandit') s.add('산적');
+    return s;
+  };
+  // 바깥을 나다니지 못하는 처지: 나들이·찾아가기·실마리 쫓기·산문 밖 사건이 없다
+  V.STAY = ['포로', '옥', '폐관', '진산', '관생'];
+  V.stayWhy = P => { const s = V.sit(P); return V.STAY.find(x => s.has(x)) || null; };
+  V.canGo = P => !V.stayWhy(P);
+  V.OUT_AT = /찻집|객잔|장터|저잣거리|관도|기루|노름|주막|나루|시전|고을 어귀|마을 어귀|산길|숲길|들판|저자/;
+  // 사건 틀이 지금 처지에 맞는가: 묶인 몸에게 산문 밖 자리의 일은 없고, 산적 무리의 사람에게 산적을 막아 달라는 부탁은 없다
+  V.tplSitOk = function (P, t) {
+    const s = V.sit(P);
+    if (!V.canGo(P) && V.OUT_AT.test(t.at || '')) return false;
+    if (s.has('관생') && t.need && t.need.lad === 'demon') return false;
+    if (s.has('산적') && /산적|녹림|도적 떼/.test(`${t.n || ''} ${t.s || ''}`) && /막아|막을|물리쳐|토벌|소탕|지켜 달|이끌어 달/.test(t.s || '')) return false;
+    return true;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

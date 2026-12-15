@@ -640,7 +640,7 @@ const ACTS = [
   { k: 'greet', t: '문안을 드린다', need: (P, n) => has(n, ['아버지', '어머니', '할아버지', '할머니', '의부', '의모']) },
   { k: 'support', t: '집에 돈을 보탠다', need: (P, n) => has(n, ['아버지', '어머니']) && P.age >= 15 && P.wealth >= 1 },
 ];
-RP.canVisit = (P, n) => !!(P && n && alive(n) && P.alive && P.age >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자', '추적자']) && !(n.cut && n.cut.m === 'hostile') && !n.beast && (n.age == null || n.age >= 6) && !P.jail && !P.captivity && (!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'));
+RP.canVisit = (P, n) => !!(P && n && alive(n) && P.alive && P.age >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자', '추적자']) && !(n.cut && n.cut.m === 'hostile') && !n.beast && (n.age == null || n.age >= 6) && !P.jail && !P.captivity && (!LIFE.V3 || LIFE.V3.canGo(P) || (['진산', '관생'].includes(LIFE.V3.stayWhy(P)) && P.member && n.fid === P.member.fid && !n.far)) && (!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'));
 RP.visitsLeft = P => { const s = S(P); return s.vY === P.year ? Math.max(0, VISIT_CAP - s.vN) : VISIT_CAP; };
 RP.want = function (P, id) { const n = P.bonds.find(b => b.id === +id); if (!n || !RP.canVisit(P, n) || !RP.visitsLeft(P)) return false; P.rpWant = n.id; return true; };
 function useVisit(P) { const s = S(P); if (s.vY !== P.year) { s.vY = P.year; s.vN = 0; } s.vN++; }

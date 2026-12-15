@@ -132,7 +132,7 @@ function nameFill(line, nm) {
 }
 // kind: 'greet' 처음 마주침, 'spar' 비무, 'foe' 칼을 겨눔. 부를 때마다 그 사람의 기억에 남는다
 LIFE.talk = function (P, n, kind = 'greet') {
-  if (!n || !n.name || n.beast) return ''; // 짐승은 말하지 않는다
+  if (!n || !n.name || (LIFE.V3 ? LIFE.V3.castWhy(P, n) : n.beast)) return ''; // 배역 관문: 죽은 사람·짐승·행방불명·이야기 속 사람은 말하지 않는다
   const reg = regOf(P, n), m = mem(n);
   const k2 = kind === 'foe' && reg === 'grudge' ? 'grudge' : kind;
   // 쫓기는 흉적은 강도처럼 '내놓으면 살려 주마' 하지 않는다(2026-12-04 QA: 현상금 사냥에서 흉적이 강도 말)

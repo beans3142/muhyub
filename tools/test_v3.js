@@ -302,6 +302,17 @@ const L = LIFE, V = L.V3;
     const txt = P.log.flatMap(c => c.lines.map(l => l.t)).join('\n'); ok('혼자 먹으면 문 앞 지킨 사람 없음', !/왕우가 문 앞을 지켰다/.test(txt), txt.slice(-200)); }
   // 죽은 고정 인물 이름이 산 사람 이름의 일부(남궁명 ⊂ 남궁명평)일 때 산 사람을 바꾸지 않는다
   ok('이름 일부는 같은 사람이 아님', V2._nameIn('단주 남궁명평이 손을 들었다.', '남궁명') === false && V2._nameIn('남궁명이 죽었다.', '남궁명') === true && V2._nameIn('남궁청령이었다.', '남궁청') === false && V2._nameIn('사형 학이 왔다.', '학') === true);
+  // 처지 층: 진산 수련·관생·폐관이면 담 밖 자리 사건과 찾아가기가 없고, 산적 무리의 사람에게 산적 토벌 부탁이 없다
+  { const P = L.create({ seed: 86 }); P.age = 20; P.flags.jinsan = P.year + 3;
+    const out = (L.TPL || []).find(t => /객잔|장터/.test(t.at || '')), home = (L.TPL || []).find(t => t.id === 'fl_settled');
+    ok('진산 수련 중 담 밖 사건 없음', L.V3.stayWhy(P) === '진산' && out && !L.V3.tplSitOk(P, out));
+    P.flags.jinsan = null; ok('수련이 끝나면 다시 나다님', L.V3.canGo(P) && L.V3.tplSitOk(P, out));
+    P.member = { fid: (global.FACTIONS || []).find(f => f.lad === 'bandit').id, kind: '정식', rank: 1 };
+    ok('산적에게 산적 막아 달라는 부탁 없음', home && !L.V3.tplSitOk(P, home)); }
+  // 관계 단계: 정인과의 나들이에 첫 만남의 글이 붙지 않는다
+  { const P = L.create({ seed: 87 }); P.age = 25; const n = L._in.makeNpc(P, '아는 사람', [0, 0]); n.rels = ['정인']; n.sex = P.sex === 'm' ? 'f' : 'm'; n.bond = 60; P.bonds.push(n);
+    let bad = ''; for (let i = 0; i < 30 && !bad; i++) { n.dateY = null; const g = L._in.loveStep ? L._in.loveStep(P, { cnt: { 연애: 1 } }) : null; if (!g) { bad = "loveStep 없음"; break; } let r = g.next(); for (let k = 0; k < 9 && !r.done; k++) r = g.next(0); const l = P.log.flatMap(c => c.lines).slice(-3).map(x => x.t).join(' '); if (/한 걸음 가까워졌다|처음으로 둘이 크게 웃었다|손끝이 스쳤다/.test(l)) bad = l; }
+    ok('정인에게 썸 단계 글 없음', !bad, bad); }
   // 미뤄 둔 글은 처지가 바뀌면(전쟁에 불려 감) 바뀐 뒤의 첫 글보다 먼저, 그 달 글로 나온다
   { const P = L.create({ seed: 85 }); let s = 'a'; P._sitNow = () => s; P._parkMo = 1; P.month = 1; L._in.say(P, '사부가 마당에서 혼자 검을 닦고 있었다.', 'bond', 8); P._parkMo = 0;
     s = 'b'; P.month = 3; L._in.say(P, '사문의 전령이 문을 두드렸다.', 'path', 3); const ls = P.log[P.log.length - 1].lines, a = ls.findIndex(l => /마당에서/.test(l.t)), b = ls.findIndex(l => /전령/.test(l.t));
