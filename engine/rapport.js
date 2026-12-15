@@ -626,24 +626,106 @@ const ACTS = [
   { k: 'gift', t: '선물을 건넨다', need: P => P.wealth >= 0.8 },
   { k: 'ask', t: '부탁을 한다', need: (P, n) => (n.bond || 0) >= 30 },
   { k: 'confide', t: '속을 털어놓는다', need: (P, n) => (n.bond || 0) >= 25 && P.age >= 14 },
+  // 관계마다 다른 동사(v3 설계 5.1). 그 관계가 있을 때만 보인다.
+  { k: 'errand', t: '심부름을 자청한다', need: (P, n) => has(n, ['스승', '사부']) && P.age >= 10 && P.age < 40 },
+  { k: 'past', t: '스승의 지난 일을 여쭙는다', need: (P, n) => has(n, ['스승', '사부']) && (n.bond || 0) >= 40 && P.age >= 15 && !n.rpPast },
+  { k: 'drink', t: '술자리를 연다', need: (P, n) => has(n, ['벗', '의형제', '맞수', '사형', '사제', '사저', '사매', '동문']) && P.age >= 16 && P.wealth >= 0.3 },
+  { k: 'job', t: '함께 일거리를 찾아 나선다', need: (P, n) => has(n, ['벗', '의형제']) && P.age >= 16 && P.realm >= 1 && (n.realm || 0) >= 1 && (P.hurt || 0) < 2 },
+  { k: 'repay', t: '진 빚을 갚으러 간다', need: (P, n) => (n.iowe || 0) > 0 && P.wealth >= 0.6 },
+  { k: 'forgive', t: '내게 진 빚은 잊으라 한다', need: (P, n) => (n.owe || 0) > 0 },
+  { k: 'reward', t: '수고에 상을 내린다', need: (P, n) => has(n, ['수하', '제자']) && P.wealth >= 0.6 },
+  { k: 'probe', t: '넌지시 속을 떠본다', need: (P, n) => has(n, ['수하', '제자']) && P.age >= 16 },
+  { k: 'greet', t: '문안을 드린다', need: (P, n) => has(n, ['아버지', '어머니', '할아버지', '할머니', '의부', '의모']) },
+  { k: 'support', t: '집에 돈을 보탠다', need: (P, n) => has(n, ['아버지', '어머니']) && P.age >= 15 && P.wealth >= 1 },
 ];
 RP.canVisit = (P, n) => !!(P && n && alive(n) && P.alive && P.age >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자', '추적자']) && !(n.cut && n.cut.m === 'hostile') && !n.beast && (n.age == null || n.age >= 6) && !P.jail && !P.captivity && (!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'));
 RP.visitsLeft = P => { const s = S(P); return s.vY === P.year ? Math.max(0, VISIT_CAP - s.vN) : VISIT_CAP; };
 RP.want = function (P, id) { const n = P.bonds.find(b => b.id === +id); if (!n || !RP.canVisit(P, n) || !RP.visitsLeft(P)) return false; P.rpWant = n.id; return true; };
 function useVisit(P) { const s = S(P); if (s.vY !== P.year) { s.vY = P.year; s.vN = 0; } s.vN++; }
 function natural(P, n) {
-  if (has(n, ['스승', '사부'])) return 'teach';
+  if (has(n, ['아버지', '어머니', '할아버지', '할머니'])) return P.age >= 15 && P.wealth >= 3 && P.R() < 0.4 ? 'support' : 'greet';
+  if ((n.iowe || 0) > 0 && P.wealth >= 0.6) return 'repay';
+  if (has(n, ['벗', '의형제']) && P.age >= 16 && P.wealth >= 0.3 && P.R() < 0.3) return 'drink';
+  if (has(n, ['스승', '사부'])) { const r = P.R(); return (n.bond || 0) >= 40 && !n.rpPast && P.age >= 15 && r < 0.3 ? 'past' : r < 0.5 && P.age < 40 ? 'errand' : 'teach'; }
   if (has(n, ['맞수'])) return P.realm >= 1 ? 'spar' : 'talk';
   if (has(n, ['은인'])) return P.wealth >= 0.8 ? 'gift' : 'talk';
   if (has(n, ['사형', '사저', '동문']) && P.realm >= 1) return 'spar';
   if (has(n, ['벗', '의형제'])) return P.R() < 0.5 && (n.bond || 0) >= 25 ? 'confide' : 'talk';
   return 'talk';
 }
-const ACT_T = { talk: '찾아가 이야기를 나눈다', teach: '찾아가 가르침을 청한다', spar: '찾아가 비무를 청한다', gift: '선물을 들고 찾아간다', ask: '찾아가 부탁을 한다', confide: '찾아가 속을 털어놓는다' };
+const ACT_T = { errand: '찾아가 심부름을 자청한다', past: '찾아가 지난 일을 여쭙는다', drink: '찾아가 술자리를 연다', job: '함께 일거리를 찾아 나선다', repay: '진 빚을 갚으러 간다', forgive: '찾아가 빚은 잊으라 한다', reward: '불러서 상을 내린다', probe: '불러서 속을 떠본다', greet: '찾아가 문안을 드린다', support: '집에 돈을 보태러 간다', talk: '찾아가 이야기를 나눈다', teach: '찾아가 가르침을 청한다', spar: '찾아가 비무를 청한다', gift: '선물을 들고 찾아간다', ask: '찾아가 부탁을 한다', confide: '찾아가 속을 털어놓는다' };
+// 관계마다 다른 동사의 장면. 글에 숫자를 쓰지 않는다.
+const PAST = [
+  ['젊은 날 한 사람과 같은 날 같은 문을 나섰다고 했다. 그 사람은 돌아오지 못했다.', '그래서 내가 너를 그렇게 다그쳤던 거다.', '그래서 내가 그렇게 다그친 것이오.'],
+  ['한때 사문을 떠나려 했던 적이 있다고 했다. 붙잡은 것은 사부의 꾸중이 아니라 밥 한 그릇이었다.', '너도 언젠가 떠나고 싶어질 거다. 그때 이 얘기를 떠올려라.', '언젠가 떠나고 싶어질 것이오. 그때 이 얘기를 떠올리시오.'],
+  ['어느 싸움에서 손을 한 번 거두었는데, 그 일로 벗 하나를 잃었다고 했다.', '칼을 거둘 때는 그 값까지 지겠다는 각오로 거둬라.', '칼을 거둘 때는 그 값까지 지겠다는 각오로 거두시오.'],
+  ['스승도 처음에는 초식 하나를 세 해 동안 붙잡고 있었다고 했다. 다들 재주가 없다고 했다고.', '너보다 내가 더 느렸다. 그러니 조급해할 것 없다.', '나보다 느린 사람은 못 봤소. 그러니 조급해할 것 없소.'],
+];
+const FAMW = ['아버지', '어머니', '할아버지', '할머니', '의부', '의모'], callN = n => (n.rels || []).find(r => FAMW.includes(r)) || n.name; // 부모는 이름 대신 부르는 말로
+const REL_ACT = {
+  errand: function* (P, n, open) {
+    const good = ok(P, '체력', 45);
+    say(P, `${open}${pk(P, ['약재를 받아 오는 길', '산 아래 마을에 서찰을 전하는 길', '헐린 담을 고치는 일'])}을 자청했다. ${good ? `해 지기 전에 끝냈다. ${J(n.name, '이가')} 아무 말 없이 고개를 끄덕였다.` : `길이 생각보다 멀어 밤이 늦어서야 돌아왔다. ${J(n.name, '이가')} 등불을 켜 두고 기다리고 있었다.`}`, 'bond');
+    RP.note(P, n, 'helped', { t: '스승의 심부름' }); yield* fx(P, [good ? 'bond+4' : 'bond+3', 'grow:체력'], n);
+  },
+  past: function* (P, n, open) {
+    const p = PAST[Math.floor(P.R() * PAST.length)]; n.rpPast = 1; know(n); know(n);
+    say(P, `${open}차를 따르다가 조심스럽게 지난 일을 여쭈었다. ${J(n.name, '이가')} 한참 말이 없다가 입을 열었다. ${p[0]} ${quote(P, n, [p[2], p[1], p[2]])}`, 'bond');
+    RP.note(P, n, 'confide', { me: false }); yield* fx(P, ['bond+5', 'grow:정신력'], n);
+  },
+  drink: function* (P, n, open) {
+    const c = Math.max(0.2, Math.round(P.wealth * 0.02 * 100) / 100); P.wealth -= c;
+    const deep = (n.bond || 0) >= 50;
+    say(P, `${open}객잔 이층에 자리를 잡고 술을 시켰다. ${deep ? pk(P, ['세 순배가 돌자 묵은 이야기가 나왔다. 둘 다 웃다가 조금 울었다.', '말없이 잔만 비워도 어색하지 않았다.']) : pk(P, ['처음에는 서먹했지만 잔이 돌수록 말이 풀렸다.', '서로의 사문 흉을 보다가 크게 웃었다.'])} 술값은 내가 냈다.`, 'bond');
+    RP.note(P, n, 'drink'); yield* fx(P, [deep ? 'bond+5' : 'bond+4'], n);
+  },
+  job: function* (P, n, open) {
+    const good = ok(P, '체력', 50, (n.realm || 0) >= P.realm ? 8 : 0);
+    if (good) { const v = Math.max(0.5, Math.round((0.5 + P.wealth * 0.04) * 100) / 100); P.wealth += v;
+      say(P, `${open}둘이서 상단의 짐을 지켜 주는 일을 맡았다. 산길에서 도적 몇이 나왔지만 둘이 등을 맞대자 금방 흩어졌다. 품삯을 반씩 나눴다.`, 'bond');
+      RP.note(P, n, 'together', { t: '함께 맡은 일' }); yield* fx(P, ['bond+5'], n); }
+    else { say(P, `${open}둘이서 일을 맡았는데 일이 꼬였다. 물러나다 내가 칼을 한 번 받았다. ${J(n.name, '이가')} 나를 업고 내려왔다.`, 'bond');
+      RP.note(P, n, 'together', { t: '함께 맡은 일' }); yield* fx(P, ['bond+6', 'hurt:경상'], n); }
+  },
+  repay: function* (P, n, open) {
+    const c = Math.max(0.5, Math.round(P.wealth * 0.06 * 100) / 100); P.wealth -= c; n.iowe = Math.max(0, (n.iowe || 0) - 1); S(P).nRepay++;
+    say(P, `${open}예전에 진 빚을 갚으러 왔다고 했다. ${J(n.name, '이가')} 손사래를 쳤다. ${quote(P, n, ['그걸 아직 마음에 두고 있었소?', '그걸 아직도 마음에 두고 있었냐?', '그걸 아직 마음에 두고 계셨습니까?'])} 그래도 끝내 받게 했다.`, 'bond');
+    RP.note(P, n, 'repaid', { t: '찾아가 갚은 빚' }); yield* fx(P, ['bond+6', 'align+1'], n);
+  },
+  forgive: function* (P, n, open) {
+    n.owe = 0;
+    say(P, `${open}예전 일은 잊으라고 했다. 갚을 것 없다고. ${J(n.name, '이가')} 한동안 나를 보다가 고개를 숙였다. 빚은 사라졌지만, 그 사람은 그날을 더 오래 기억할 것이다.`, 'bond');
+    RP.note(P, n, 'reconcile'); yield* fx(P, ['bond+8', 'align+2', 'fame+1'], n);
+  },
+  reward: function* (P, n, open) {
+    const c = Math.max(0.5, Math.round(P.wealth * 0.04 * 100) / 100); P.wealth -= c;
+    if (LIFE.REL) { const s = LIFE.REL.state(P, n); s.loyalty = Math.min(100, (s.loyalty || 0) + 8); }
+    say(P, `${J(named(n), '을를')} 불러 그동안의 수고에 상을 내렸다. ${J(n.name, '이가')} 두 손으로 받았다. ${quote(P, n, ['이 은혜는 몸으로 갚겠습니다.', '이 은혜는 몸으로 갚겠습니다.', '이 은혜는 몸으로 갚겠습니다.'])}`, 'bond');
+    RP.note(P, n, 'gift', { item: '상' }); yield* fx(P, ['bond+5'], n);
+  },
+  probe: function* (P, n, open) {
+    const s = LIFE.REL ? LIFE.REL.state(P, n) : { loyalty: 30 }, read = ok(P, '수읽기', 50); know(n);
+    const low = (n.bond || 0) < 30 || (s.loyalty || 0) < 15;
+    say(P, `${J(named(n), '을를')} 불러 지나가는 말처럼 요즘 일을 물었다. ${!read ? `${J(n.name, '이가')} 무난한 대답만 했다. 속은 읽지 못했다.` : low ? `대답은 공손했지만 눈이 자꾸 문 쪽을 향했다. 마음이 이곳에 있지 않다.` : `${J(n.name, '이가')} 묻지도 않은 일까지 털어놓았다. 숨기는 것이 없는 사람이다.`}`, 'bond');
+    if (read && low) n.rpRestless = P.year;
+    if (!read && (n.bond || 0) < 20) yield* fx(P, ['bond-1'], n);
+  },
+  greet: function* (P, n, open) {
+    const old = (n.age || 50) >= 60, sick = n.hurt || n.ill;
+    say(P, `${open}${old ? '머리가 많이 세었다. ' : ''}${sick ? '자리에서 일어나지 못한 채로 나를 맞았다. ' : ''}${pk(P, ['밥상을 함께 받았다.', '마당을 쓸고 장작을 패 드렸다.', '밤늦도록 집안 이야기를 들었다.'])} ${quote(P, n, ['밥은 거르지 말거라.', '밥은 거르지 마라.', '밥은 거르지 말거라.'])}`, 'bond');
+    RP.note(P, n, 'talk', { t: '문안을 드렸다' }); yield* fx(P, ['bond+4', 'grow:정신력'], n);
+  },
+  support: function* (P, n, open) {
+    const c = Math.max(1, Math.round(P.wealth * 0.08 * 100) / 100); P.wealth -= c;
+    say(P, `${open}모아 둔 돈을 내밀었다. ${J(callN(n), '이가')} 받지 않으려 했다. 부엌 단지 밑에 몰래 넣어 두고 나왔다. 다음에 갔을 때 지붕이 새로 이어져 있었다.`, 'bond');
+    RP.note(P, n, 'gift', { item: '살림 밑천' }); yield* fx(P, ['bond+6', 'align+1'], n);
+  },
+};
 function* doAct(P, n, k, lead0) {
   const i = I(); useVisit(P);
   const gap = P.year - (n.met ?? n.since ?? P.year), lead = lead0 !== undefined ? lead0 : RP.lead(P, n, '', null, true);
   const open = `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : ''}`;
+  if (REL_ACT[k]) { yield* REL_ACT[k](P, n, open); RP.saw(P, n); return; }
   if (LIFE.REL && k === 'guide') { const text=LIFE.REL.influence(P,n,'practice',2); say(P,`${J(n.name,'과와')} 비무 대신 초식을 천천히 맞춰 보았다. ${text}`,'art'); RP.note(P,n,'taught'); RP.saw(P,n); return; }
   if (LIFE.REL && k === 'talk') { yield* LIFE.REL.conversation(P,n); RP.saw(P,n); return; }
   if (LIFE.REL && k === 'confide') { yield* LIFE.REL.confide(P,n); RP.saw(P,n); return; }

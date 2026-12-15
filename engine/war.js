@@ -336,7 +336,7 @@ W.campaign = function* (P, o) {
     const nf = Math.ceil(me.men / 25) * march, nc = winter ? Math.ceil(me.men / 40) * march : 0;
     const fs = Math.max(0, nf - s.식) / nf, cs = nc ? Math.max(0, nc - s.탄) / nc : 0;
     s.식 = Math.max(0, s.식 - nf); s.탄 = Math.max(0, s.탄 - nc);
-    const lines = [`${march * 4}일 길이었다.`]; let asked = false;
+    const lines = [`${LIFE.nativeN ? LIFE.nativeN(march * 4) + ' 날' : '며칠'} 길이었다.`]; let asked = false; // 플레이어 글에 숫자를 쓰지 않는다
     if (fs > 0) {
       const dz = Math.round(me.men * 0.15 * fs); me.mor -= Math.round(25 * fs); me.men -= dz; me.lost += dz;
       if (!o.short && fs >= 0.3) {

@@ -145,7 +145,7 @@ G.ANCHORS = [
   { id: 'jinyiwei', k: '정사', src: '정사', y: 1382, at: 'beijing', t: '금의위가 설치되었다.', out: [{ id: 'x', w: 1, fx: [{ found: 'jinyiwei' }] }] },
   { id: 'zhengmo1', k: '메인', src: '창작', y: [1385, 1410], at: 'kaifeng',
     cond: [{ pow: ['top:마', 'top:정'], gte: 0.45 }, { rel: ['top:마', 'top:정'], lte: -50 }], alt: 'demon_silence',
-    t: '마교가 천산을 내려왔다. 1차 정마대전이다.',
+    t: '마교가 천산을 내려왔다. 첫 정마대전이다.',
     out: [
       { id: 'right', t: '정파가 이겼다. 마교는 천산으로 물러났다.', w: 50, by: { pow: ['top:정', 'top:마'] },
         fx: [{ f: 'top:마', land: 0.5, pow: 0.6 }, { f: 'vanguard:정', state: '몰락', pow: 0.3, wealth: 0, lost: 'vanguard:정' }, { grow: { t: '사', x: 1.4, yrs: 20 } }], flags: { 'zhengmo1': '정파승' } },
@@ -180,7 +180,7 @@ G.ANCHORS = [
     hero: { as: '밀정', n: 2, max: 1.5 } },
   { id: 'zhengmo2', k: '메인', src: '창작', y: [1521, 1530], at: 'luoyang',
     cond: [{ has: 'top:마' }, { rel: ['top:마', 'top:정'], lte: -50 }], alt: 'demon_silence2',
-    t: '2차 정마대전이다.',
+    t: '두 번째 정마대전이다.',
     out: [
       { id: 'right', t: '정파가 이겼다.', w: 45, by: { pow: ['top:정', 'top:마'] }, fx: [{ f: 'top:마', land: 0.5, pow: 0.6 }, { f: 'vanguard:정', state: '몰락', pow: 0.3, wealth: 0, lost: 'vanguard:정' }, { grow: { t: '사', x: 1.4, yrs: 20 } }], flags: { 'zhengmo2': '정파승' } },
       { id: 'demon', t: '마교가 이겼다. 천마가 무림일통을 선포했다.', w: 35, by: { pow: ['top:마', 'top:정'] }, fx: [{ f: 'top:마', land: 3, fame: 60 }, { f: 'league', state: '멸문' }], flags: { 'zhengmo2': '마도승' }, route: '마도천하' },

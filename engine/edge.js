@@ -55,7 +55,9 @@ EG.family = function (P, def) {
 // deep: 그 갈래를 끝까지 파고들어 깨친 사람(축 깨달음)은 같은 강함이 한 겹 더 단단하다
 const mulOfList = (l, deep) => Math.min(2.4, (l || []).reduce((x, e) => x * ((EDGE[e.k] || 1) + (deepOf(deep, e.k) ? 0.25 : 0) + (e.k === '신공' && e.span > 1 ? 0.15 * Math.min(2, e.span - 1) : 0)), 1));
 // 몸·기운·초식이 한 줄로 꿰인 사람(고른 깨달음)은 한 수에 셋이 함께 실린다
-EG.mulP = P => mulOfList(EG.edgesP(P), P.flags && P.flags.axIns) * (P.flags && P.flags.axBal != null ? 1.15 : 1);
+// 닦은 끝을 넘은 갈래는 싸움에 실린다: 넘은 백마다 사 할(이백오십이면 한 갈래 1.6배)
+EG.overMul = P => { if (!P || !P.traits || !P.traits.some(t => EG.traitAxis(t))) return 1; const a = EG.axes(P); return AXES.reduce((m, k) => m * (1 + Math.max(0, a[k] - 100) / 250), 1); };
+EG.mulP = P => mulOfList(EG.edgesP(P), P.flags && P.flags.axIns) * (P.flags && P.flags.axBal != null ? 1.15 : 1) * EG.overMul(P);
 EG.mulN = n => (n && n.edge && n.edge.length ? mulOfList(n.edge) : 1);
 
 // 길에서 만나는 상대도 열에 하나는 경지 밖의 무언가를 지녔다. 처음 칼을 섞을 때 정해진다
@@ -163,6 +165,28 @@ const toolOf = k => /검|도|암기/.test(k || '') ? { t: '칼', e: '칼끝', v:
 EG.toolOf = toolOf;
 const AX_INS_NAME = { 정: '금강불괴의 이치', 기: '반박귀진(返璞歸眞)', 신: '심검(心劍)의 경지' };
 const aptPart = (P, k) => Math.max(0, Math.min(30, ((P.apt[AX_APT[k]] ?? 50) - 40) * 0.6));
+// 특성의 배율(2026-12-15 사용자: 「정기신 제한이 0~100으로 작다. 특성이 배율 체계로 들어가거나 더 깊이 있게」).
+// 보통 사람은 백이 닦은 끝이다. 좋은 특성은 그 갈래를 배로 닦게 해 끝을 넘는다(최대 이백오십). 넘은 만큼 싸움에 실린다(EG.mulP).
+// 체질 특성은 이름으로 정하고, 나머지는 효과가 닿는 곳(몸·내공·깨달음)과 등급으로 읽는다. 범품·나쁜 특성은 배율이 없다
+const AX_NAMED = { 천무지체: { 정: 2, 기: 2, 신: 2 }, 천살성: { 정: 1.8, 신: 1.8 }, 지살성: { 정: 1.3, 신: 1.3 }, 공령지체: { 기: 1.8, 신: 1.2 }, 금강불괴지체: { 정: 1.8 }, 만독불침지체: { 정: 1.3, 기: 1.2 } };
+const AX_TIER = { 천품: 2, 극품: 1.7, 상품: 1.5, 중품: 1.25, 하품: 1.1 };
+const AX_SIG = {
+  정: fx => !!(fx.grow && (fx.grow.몸 || fx.grow.힘 || fx.grow.맷집)) || !!(fx.stat && fx.stat.근골 > 0) || !!(fx.bd && Object.keys(fx.bd).some(k => /근막|골강도|관절|재생|맷집|근력|호신|피부|체력/.test(k) && fx.bd[k] > 0)),
+  기: fx => !!(fx.ng || fx.capa || fx.qi || fx.flowMul > 1 || fx.breath > 1 || fx.qiReq < 1 || (fx.inner && fx.inner.mul > 1)),
+  신: fx => !!(fx.enlight || fx.sungPlus > 0 || fx.mastery || fx.artTrain || (fx.train && fx.train.mul > 1) || fx.insight || (fx.stat && fx.stat.오성 > 0) || fx.prodigy),
+};
+EG.traitAxis = function (t) {
+  if (!t) return null;
+  if (t._ax !== undefined) return t._ax;
+  let ax = AX_NAMED[t.n] || null;
+  if (!ax && t.good && AX_TIER[t.tier]) { const fx = t.fx || {}, m = AX_TIER[t.tier]; for (const k of AXES) if (AX_SIG[k](fx)) (ax || (ax = {}))[k] = m; }
+  return (t._ax = ax);
+};
+EG.axisMul = function (P, k) {
+  let m = 1; for (const t of P.traits || []) { const ax = EG.traitAxis(t); if (ax && ax[k]) m *= ax[k]; }
+  return Math.min(2.5, m);
+};
+const AX_TOP = 250;
 EG.axes = function (P) {
   const i = I(), a = { 정: 0, 기: 0, 신: 0 }; if (!P || !P.arts) return a;
   const best = f => P.arts.filter(x => !x.lock && f(x.def)).reduce((v, x) => Math.max(v, i.s12(x)), 0);
@@ -172,6 +196,7 @@ EG.axes = function (P) {
   a.기 = P.realm >= 1 ? Math.min(100, Math.round(Math.min(1, P.qi * (P.pur || 100) / 100 / (REQQI[P.realm] * 3)) * 70 + aptPart(P, '기')) + sgOn('기')) : 0;
   const m = i.mainArt(P);
   a.신 = m && !m.lock ? Math.min(100, Math.round(i.s12(m) / 12 * 50 + Math.min(20, Math.max((P.real || 0) / 700 * 20, myoriSum(P) * 5)) + aptPart(P, '신')) + sgOn('신')) : 0;
+  for (const k of AXES) a[k] = Math.min(AX_TOP, Math.round(a[k] * EG.axisMul(P, k))); // 특성이 그 갈래를 배로 닦는다. 백을 넘을 수 있다
   return a;
 };
 // 문파의 결: 불가는 정과 기, 도가·마교는 기, 검문은 신, 세가는 가전 신공으로 신

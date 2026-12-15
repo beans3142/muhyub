@@ -83,7 +83,8 @@ function numFix(t) {
     .replace(/(?<![\d.])(\d{1,3})곳(이다|이었다|에|을|의|이)/g, (_, a, p) => nativeN(+a) + ' 곳' + p)
     .replace(/(?<![\d.가-힣])(\d{1,3})(이었다|이다|이었고|이고)(?![가-힣])/g, (_, a, p) => { const w = cardN(+a), bat = /[하둘셋넷섯곱덟홉열물른흔쉰순른]$/.test(w) && !/[하]$/.test(w); return w + (bat ? p : p.replace(/^이/, '')).replace(/^었/, '였'); }) // 「돌아온 것은 11이었다」(2026-12-15 회귀 시험)
     .replace(/(?<![\d.])(\d{1,3}) ?(섬|짐|자루|필|근|되|척|마리|벌|권|그루|가마|수레|첩|알|통|궤짝|상자|합)(?=(?:[을를이가은는도의와과로에만]|으로)?(?![가-힣]))/g, (_, a, c) => nativeN(+a) + ' ' + c) // 물건(「4짐을」처럼 조사가 붙어도)
-    .replace(/(?<![\d.])([1-5])차 (무림대전|대전|정벌|원정)/g, (_, a, w) => ['', '첫', '두 번째', '세 번째', '네 번째', '다섯 번째'][+a] + " " + w) // 물건을 세는 말(2026-12-15 회귀 시험: 「군량 8섬, 철 3짐」)
+    .replace(/(?<![\d.])(\d{1,3})개(다|였다|이다|가|를|의|도|씩|째)?(?![가-힣])/g, (_, a, p) => nativeN(+a) + ' 개' + (p || '')) // 「상단이 5개다」(2026-12-15 회귀 시험)
+    .replace(/(?<![\d.])([1-5])차 (정마대전|무림대전|대전|정벌|원정)/g, (_, a, w) => ['', '첫', '두 번째', '세 번째', '네 번째', '다섯 번째'][+a] + " " + w) // 물건을 세는 말(2026-12-15 회귀 시험: 「군량 8섬, 철 3짐」)
     .replace(/(?<!\d)(\d{1,2})해(를|가|는|도)?(?![가-힣])/g, (_, a, p) => rePart(yearsWord(+a), p))
     .replace(/(?<!\d)(\d{1,2})단(?=[\s:」에의을이은까로,.]|$)/g, (_, a) => (['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째'][+a - 1] || sinoN(+a)) + ' 단')
     .replace(/(?<!\d)(\d{1,2})(결|대|강)(?=[\s:」에의을이은까로,.]|$)/g, (_, a, u) => +a === 9 && u === '결' ? '구결(九結)' : sinoN(+a) + u) // 개방의 매듭, 몇 대 교주, 몇 강
@@ -2460,6 +2461,7 @@ const CK_N = { 싸움: '싸움', 비무: '비무', 위협: '남을 겁줄 때', 
 LIFE.traitProse = function (t, P) {
   const fx = t.fx || {}, out = [];
   const lv = P ? tMult(P, t) : 1;
+  { const ax = LIFE.EG && LIFE.EG.traitAxis ? LIFE.EG.traitAxis(t) : null; if (ax) { const g = {}; for (const [k, m] of Object.entries(ax)) (g[MUL_WORD(m)] || (g[MUL_WORD(m)] = [])).push(k); for (const [w, ks] of Object.entries(g)) { const deg = /배/.test(w) ? w + '로' : { 크게: '훨씬', 꽤: '꽤', 조금: '조금 더' }[w] || w; out.push(`${ks.length === 3 ? '정·기·신을 모두' : '정·기·신 가운데 ' + ks.join('·') + J(ks[ks.length - 1], '을를').slice(-1)} 남보다 ${deg} 깊이 닦는다. ${/배|훨씬/.test(deg) ? '남이 멈추는 끝을 넘어선다' : '끝이 남보다 조금 멀다'}`); } } } // 특성의 배율(engine/edge.js EG.traitAxis)
   for (const [k0, v] of Object.entries(fx.stat || {})) { const k = statName(k0); if (typeof v === 'number') out.push(`${J(k, '이가')} ${FX_WORD(v * lv)} ${v > 0 ? '낫다' : '못하다'}`); }
   for (const [k, v] of Object.entries(fx.check || {})) if (typeof v === 'number' && v) out.push(`${CK_N[k] || statName(k) + ' 쪽 일'}${CK_N[k] && /때|서$/.test(CK_N[k]) ? '' : '에서'} ${FX_WORD(v * lv)} ${v > 0 ? '유리하다' : '불리하다'}`);
   for (const [k, v] of Object.entries(fx.cap || {})) if (typeof v === 'number') out.push(`${k}${J(k, '이가').slice(-1)} 자랄 수 있는 끝이 ${FX_WORD(v / 2)} ${v > 0 ? '높다' : '낮다'}`);
@@ -3837,7 +3839,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplAt = t.at
   if (LIFE.CHX) LIFE.CHX.pick(P, t, chs, baseN, npc);
   // 23단계: 선택지마다 읽는 힘(판정 갈래·눈치·경지)만큼 결과를 미리 본다. 'fore' 표시는 힌트 거르개를 지나간다
   const opts = chs.map(c => LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']);
-  const introR = LIFE.V ? LIFE.V.intro(P, t) : '', faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = senseDedupe(String(text || ''), [introR, uTxt, faceR].filter(Boolean).join(' '));
+  const introR = [LIFE.V ? LIFE.V.intro(P, t) : '', LIFE.BENT && LIFE.BENT.intro ? LIFE.BENT.intro(P, t, chs) : ''].filter(Boolean).join(' '), faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = senseDedupe(String(text || ''), [introR, uTxt, faceR].filter(Boolean).join(' '));
   const textQ = readAll ? text + `<div class="sense">${readAll}</div>` : text;
   let i = 0;
   if (chs.length > 1 || t.inspect) {

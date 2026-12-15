@@ -170,6 +170,33 @@ const L = LIFE, V = L.V3;
   const P1 = V2.create({ seed: 3, start: 'guan' }), P2 = V2.create({ seed: 3, start: 'il' }); P1.age = P2.age = 11;
   ok('관 출신 아이 사건은 관 출신에게만', !!t && L._in.tplOk(P1, t) && !L._in.tplOk(P2, t));
 }
+{ // 특성이 정·기·신에 배율로 실려 백(닦은 끝)을 넘는다(engine/edge.js EG.traitAxis)
+  const E = L.EG, T = n => (globalThis.TRAITS || []).find(t => t.n === n);
+  eq('천무지체는 정·기·신을 모두 두 배로', JSON.stringify(E.traitAxis(T('천무지체'))), JSON.stringify({ 정: 2, 기: 2, 신: 2 }));
+  const P = V2.create({ seed: 5, start: 'il' }); P.realm = 5; P.qi = 9999; P.pur = 100; P.real = 1000;
+  const a0 = E.axes(P).기; P.traits.push(T('천무지체')); const a1 = E.axes(P).기;
+  ok('특성이 있으면 닦은 끝을 넘는다', a0 <= 100 && a1 > 100, a0 + ' → ' + a1);
+  ok('끝을 넘은 만큼 싸움에 실린다', E.overMul(P) > 1);
+  ok('범품 특성에는 배율이 없다', !(globalThis.TRAITS_MINOR || []).concat(globalThis.TRAITS || []).some(t => t.tier === '범품' && E.traitAxis(t)));
+}
+{ // 관계마다 다른 동사(engine/rapport.js REL_ACT)와 「나를 보는 눈」(engine/relationships.js R.attitude)
+  const cases = [['스승', '심부름을 자청한다'], ['스승', '스승의 지난 일을 여쭙는다'], ['벗', '술자리를 연다'], ['의형제', '함께 일거리를 찾아 나선다'],
+    ['벗', '진 빚을 갚으러 간다'], ['벗', '내게 진 빚은 잊으라 한다'], ['어머니', '문안을 드린다'], ['아버지', '집에 돈을 보탠다'], ['수하', '수고에 상을 내린다'], ['수하', '넌지시 속을 떠본다']];
+  let ran = 0, digits = [];
+  for (const [rel, verb] of cases) {
+    const P = V2.create({ seed: 9, start: 'il' }); P.age = 25; P.realm = 3; P.wealth = 20; L._curP = P;
+    const n = L._in.makeNpc(P, rel, 3); n.rels = [rel]; n.bond = 60; n.realm = 3; n.age = 50; n.owe = 1; n.iowe = 1; n.know = 3; n.id = 990001; P.bonds.push(n);
+    P.rpWant = n.id; const flat = () => P.log.flatMap(y => (y.lines || [y]).map(l => String(l.t || l))); const before = flat().length; const g = L.RP.visitNow(P); let r = g.next();
+    while (!r.done) { const o = (r.value && r.value.options) || []; const i = o.findIndex(x => (Array.isArray(x) ? x[0] : x) === verb); r = g.next(i < 0 ? 0 : i); }
+    const out = flat().slice(before).join(' ');
+    if (out.includes('▸ ' + verb)) ran++; if (/[0-9]/.test(out.replace(/[0-9]+성/g, ''))) digits.push(verb + ': ' + out.slice(0, 80));
+  }
+  eq('관계 동사 열 가지가 모두 고를 수 있고 돈다', ran, cases.length);
+  ok('관계 동사 글에 숫자가 없다', !digits.length, digits.join(' / '));
+  const P = V2.create({ seed: 9, start: 'il' }); P.age = 30; P.realm = 6; const n = L._in.makeNpc(P, '아는 사람', 2); n.realm = 2; n.know = 3; n.bond = 10;
+  eq('경지가 크게 앞서면 나를 두려워한다', L.REL.attitude(P, n), '내 무공을 두려워한다');
+  n.know = 1; eq('잘 모르는 사람의 속은 보이지 않는다', L.REL.attitude(P, n), '');
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);

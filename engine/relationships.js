@@ -74,10 +74,27 @@ R.label = function(P,n) {
   if ((n.bond || 0) >= 60 && (n.mem?.length || 0) + e.length >= 3) return '여러 일을 함께 겪었다';
   return n.far ? '한동안 만나지 못했다' : '서로 알아 가는 중이다';
 };
+// 이 사람이 나를 어떻게 여기는가(v3 설계 5.2). 알 만큼 알아야 보인다. 숫자가 아니라 말로.
+R.attitude = function(P,n) {
+  if (R.knowledge(P,n) < 2 || n.alive === false) return '';
+  const s = R.state(P,n), gap = P.realm - (n.realm || 0), older = (n.age ?? P.age) - P.age;
+  if (['hostile','disown'].includes(n.cut?.m) || has(n,['원수','숙적']) || s.resentment >= 35) return s.resentment >= 60 ? '나를 원수로 여긴다' : '아직 나를 탓한다';
+  if (has(n,['수하','제자'])) return (s.loyalty || 0) >= 50 ? '나를 따를 만한 윗사람으로 여긴다' : n.rpRestless ? '마음이 다른 곳에 가 있다' : '아직 나를 지켜보는 중이다';
+  if (has(n,['스승','사부'])) return gap >= 1 ? '나를 자랑스럽게 여기면서도 조금 어려워한다' : (n.bond || 0) >= 50 ? '나를 아끼는 제자로 여긴다' : '아직 나를 가르칠 것이 많은 아이로 본다';
+  if ((n.owe || 0) > 0) return '내게 빚을 졌다고 여긴다';
+  if (gap >= 3 && (n.bond || 0) < 40) return '내 무공을 두려워한다';
+  if (gap >= 2) return '내 무공을 어려워한다';
+  if (gap <= -2 && s.respect < 45) return '나를 아직 한 수 아래로 본다';
+  if (older >= 20 && P.age < 20) return '나를 아직 어린애로 본다';
+  if (s.trust >= 45) return '나를 믿는다';
+  if ((n.bond || 0) >= 30) return '나를 반긴다';
+  return '나를 아직 잘 모른다';
+};
 // 화면에는 관찰된 사실과 불확실성을 보인다. 내부 호감·충성의 정확한 수치는 공개하지 않는다.
 R.observed = function(P,n) {
   const k = R.knowledge(P,n), s = R.state(P,n), e = s.evidence;
-  const rows = [['나와의 사이',R.label(P,n)]];
+  const rows = [['나와의 사이',R.label(P,n)]], att = R.attitude(P,n);
+  if (att) rows.push(['나를 보는 눈',att]);
   if (e.length) rows.push(['최근에 겪은 일',e[e.length-1].t]);
   const memories = n.mem || [];
   if (memories.some(m=>['helped','together','repaid'].includes(m.k))) rows.push(['신뢰의 단서','도움을 주고받거나 함께 일을 치렀다']);

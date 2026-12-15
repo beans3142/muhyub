@@ -29,19 +29,36 @@ const fxOf = c => [].concat(c.ok || [], c.bad || []).join(' ');
 B.handOf = function (c) {
   if (!c || c._src || c.input) return null;
   const t = String(c.t || ''), fx = fxOf(c), k = String(c.c || '');
-  if (/물러|피한|피해|달아|모른 척|지나친|지나간|외면|돌아선|자리를 뜬|숨는|숨어|거절|사양|그만둔|손을 뗀/.test(t)) return '물러남';
+  if (/물러|피한|피해|달아|모른 척|지나친|지나간|외면|돌아선|자리를 뜬|숨는|숨어|거절|사양|그만둔|손을 뗀|몸을 뺀|빠져나|관여하지 않|맡지 않|돌려보낸/.test(t)) return '물러남';
   if (k === '싸움' || c.fight) return /숨통|목을 벤|죽인다|끝장/.test(t) || /st:kill/.test(fx) ? '모질게' : '칼';
-  if (/align-\d|infamy\+|st:kill/.test(fx) || /협박|겁을 준|빼앗|윽박|짓밟|으름장|본보기|혼쭐|패 준/.test(t)) return '모질게';
+  if (/align-\d|infamy\+|st:kill/.test(fx) || /협박|겁을 준|빼앗|윽박|짓밟|으름장|본보기|혼쭐|패 준|기세만으로|에워싼|제압|이름을 대고/.test(t)) return '모질게';
   if (/아뢴|알린다|고한다|신고|관아에|사문에 맡|맡긴다|일러바/.test(t)) return '윗선';
-  if (/wealth-\d/.test(fx) && /align\+|bond\+/.test(fx)) return '베풂';
+  if ((/wealth-\d/.test(fx) && /align\+|bond\+/.test(fx)) || /쥐여 주|값을 대신|대신 치러|밥상부터|빚은 내가/.test(t)) return '베풂';
   if (/wealth\+\d/.test(fx)) return '챙김';
-  if (/지략|속임|간파|잠입|손재주|수읽기/.test(k) || /꾀|속여|떠본|슬쩍|몰래|엿듣|뒤를 밟/.test(t)) return '꾀';
-  if (/설득|언변|풍모|성품|말/.test(k) || /달랜|타이른|설득|말로|사정을 묻|물어본|따진|부탁/.test(t)) return '말';
-  if (/받아들|응한|따른다|수락|맡는다|돕는다|도와|들어준|간다$|나선다$/.test(t)) return '받아들임';
+  if (/지략|속임|간파|잠입|손재주|수읽기/.test(k) || /꾀|속여|떠본|슬쩍|몰래|엿듣|뒤를 밟|꼼꼼히 읽|살핀다|망을 봐/.test(t)) return '꾀';
+  if (/설득|언변|풍모|성품|말/.test(k) || /달랜|타이른|설득|말로|사정을 묻|물어본|따진|부탁|까닭부터|묻는다|스스로 갚으라/.test(t)) return '말';
+  if (/받아들|응한|따른다|수락|맡는다|돕는다|도와|들어준|간다$|나선다$|반긴다|어울려|한 잔만 받/.test(t)) return '받아들임';
   return null;
 };
+// ---------- 사건이 열릴 때의 속마음 ----------
+// 판에 놓인 길의 손으로 판의 결을 읽고, 내 성정(가장 짙은 것, 마흔 다섯 넘게)이나 정·사·마 구간에서 먼저 일어나는 것 한 줄.
+// 글이 무거워지지 않게 세 번에 한 번쯤, 같은 줄은 다섯 해 안에 다시 쓰지 않는다.
+const SIT = h => h === '칼' || h === '모질게' ? '칼' : h === '챙김' || h === '베풂' ? '재물' : h === '받아들임' ? '제안' : h === '말' ? '말' : null;
+B.intro = function (P, t, chs) {
+  if (!P || P.age < 14 || !G.BENT_INTRO || !chs || !chs.length) return '';
+  const sits = new Set(chs.map(c => SIT(B.handOf(c))).filter(Boolean)); if (!sits.size) return '';
+  const sit = ['칼', '재물', '제안', '말'].find(x => sits.has(x));
+  const b = B.of(P), top = Object.entries(b.v).sort((x, y) => y[1] - x[1])[0];
+  const key = top && top[1] >= 45 && G.BENT_INTRO[top[0]] && G.BENT_INTRO[top[0]][sit] ? top[0] : (G.BENT_INTRO[B.band(P)] && G.BENT_INTRO[B.band(P)][sit] ? B.band(P) : null);
+  if (!key || P.R() >= 0.35) return '';
+  const pool = G.BENT_INTRO[key][sit], seen = b.introY || (b.introY = {});
+  const line = pool.find(l => !(seen[l] > P.year - 5)); if (!line) return '';
+  seen[line] = P.year; return line;
+};
 // ---------- 고르기 ----------
-const fill = (s, npc) => String(s).replace(/\{who\}/g, npc ? (npc.name || npc.role || '그') : '그');
+const JP = { 을: '을를', 를: '을를', 이: '이가', 가: '이가', 은: '은는', 는: '은는', 과: '과와', 와: '과와' };
+// {who} 뒤 조사는 이름 받침에 맞춘다(「장성를」 같은 어긋남, 2026-12-15)
+const fill = (s, npc) => { const w = npc ? (npc.name || npc.role || '그') : '그'; return String(s).replace(/\{who\}(을|를|이|가|은|는|과|와)(?![가-힣])/g, (_, p) => LIFE._in.J(w, JP[p])).replace(/\{who\}/g, w); };
 const tailOn = (r, tail) => {
   if (!r || !tail) return r;
   const one = x => typeof x === 'string' ? `${x} ${tail}` : x && typeof x === 'object' && typeof x.t === 'string' ? Object.assign({}, x, { t: `${x.t} ${tail}` }) : x;
