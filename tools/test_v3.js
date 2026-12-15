@@ -223,6 +223,41 @@ const L = LIFE, V = L.V3;
   ok('몸의 벽: 소주천 대신 몸과 초식', q.text && !/소주천|기운/.test(q.text) && /초식|몸|힘/.test(q.text), q.text);
   ok('몸의 벽 선택지', (q.options || []).some(o => /몸을 고르게/.test(o[0])), JSON.stringify(q.options));
 }
+{ // 이야기의 사람이 죽으면 그 사람이 산 사람으로 나오는 장은 열리지 않는다(2026-12-15 정독: 죽은 표국 국주가 「6년 만에 보는 스승」으로 표행에)
+  const P = V2.create({ seed: 83020, start: 'sa' }); L._curP = P; P.auto = true;
+  const G = window; const def = G.SAGAS.find(s => s.id === 'escortFrame');
+  const k = L._in.makeNpc(P, '표국의 국주', [2, 2], {}); k.alive = false;
+  P.saga = { def, cast: { 국주: k }, flags: {}, chapter: 'c2', lastAge: 12, history: [{ id: 'c1', age: 11, ok: true }], end: null };
+  P.saga.alive = x => !!(P.saga.cast[x] && P.saga.cast[x].alive);
+  P.age = 17; const it = L._in.sagaYear(P, true); let v = it.next(), asked = false;
+  for (let i = 0; i < 20 && !v.done; i++) { if (v.value && v.value.ask) asked = true; v = it.next(0); }
+  ok('죽은 국주가 나오는 장은 묻지 않는다', !asked);
+  ok('이야기가 그 사람의 죽음으로 멈춘다', P.saga && P.saga.end && /세상을 떠난/.test(P.saga.end.s), JSON.stringify(P.saga && P.saga.end));
+}
+{ // 깊은 상처가 아물지 않은 몸으로는 스스로 비무대에 오르지 않는다(2026-12-15 정독)
+  const P = V2.create({ seed: 83021, start: 'sa' }); L._curP = P;
+  const G = window, city = Object.keys(G.PLACES2).find(id => G.PLACES2[id].t === '성'); P.place = city; P.region = G.PLACES2[city].r;
+  P.realm = 1; P.age = 16; P.flags.quiet = false; P.member = null;
+  let seen = 0, bad = 0;
+  for (const hurt of [0, 2]) for (let y = 0; y < 12; y++) {
+    P.hurt = hurt; P.year = 1500 + y * 3; const q = L._in.tourneyYear(P).next().value;
+    if (q && q.ask === '고을 비무대회') { seen++; if (hurt && q.options.some(o => o[0] === '나간다')) bad++; if (!hurt && !q.options.some(o => o[0] === '나간다')) bad++; }
+  }
+  ok('고을 비무대회가 열린다', seen > 0, seen);
+  ok('다친 몸에는 「나간다」가 없고, 성한 몸에는 있다', bad === 0, bad);
+}
+{ // 같은 고을에 오래 산 사람에게 「이 동네 처음이지?」가 붙지 않는다(2026-12-15 정독: 무창 부두에서 자란 흑수방 사람에게 뱃사공이)
+  const P = V2.create({ seed: 83022, start: 'sa' }); L._curP = P; P.age = 17; P.home = P.place; P.movedY = P.year - 10;
+  const bad = [];
+  for (let i = 0; i < 60; i++) { const n = L._in.makeNpc(P, '뱃사공', [0, 0], {}); const l = L.V2.first(P, n) || ''; if (/처음이|먼 길|어디서 왔|촌티|처음 왔/.test(l)) bad.push(l); }
+  ok('토박이에게 처음 온 사람 인사가 없다', !bad.length, bad.join(' / '));
+}
+{ // 같은 방의 동료에게 「세 해 만에 보는 동료」는 없다
+  const P = V2.create({ seed: 83023, start: 'sa' }); L._curP = P; P.member = { fid: 'heishui', rank: 0, kind: '고용', born: true, since: P.year - 5 };
+  const n = L._in.makeNpc(P, '흑수방 부두 행동대', [0, 0], {}); n.fid = 'heishui'; L._in.meet(P, n, '동료'); n.seenY = P.year - 4; n.since = P.year - 4;
+  const h = L.ORG.whoNote(P, n);
+  ok('같은 방 동료에게 「만에 보는」 머리말이 없다', !/만에 보는/.test(h), h);
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);

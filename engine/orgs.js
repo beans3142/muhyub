@@ -500,6 +500,7 @@ ORG.whoNote = function (P, n) {
     return (rel && !relIn ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`) + (rep ? ' ' + rep : '');
   }
   if (P.year - seen >= 3) {
+    if (P.member && n.fid != null && n.fid === P.member.fid && !/유람|떠돈|강호/.test(P.plan || '') && n.alive !== false) return ''; /* 같은 방·같은 사문에서 날마다 얼굴을 보는 사람에게 「세 해 만에 보는 동료」는 없다(2026-12-15 정독: 흑수방 부두 행동대 동료) */
     if ((n.rels || []).includes('배우자') || ((n.rels || []).includes('자식') && (n.age == null || n.age < 20))) return ''; /* 한집 사는 짝·어린 자식에게 '13년 만에 보는 자식'은 없다(2026-12-08 UI QA) */
     // 첫 만남 머리말은 짧은 사건 이름일 때만, 식구에게는 붙이지 않는다(2026-12-04 QA: '1428년 일류에 올랐다고 한다.」 때', 아버지 '28살 때 처음 얽혔다')
     const fam = n.family || ['아버지', '어머니', '자식', '형제자매', '친척', '손주'].some(r => (n.rels || []).includes(r));

@@ -124,7 +124,12 @@ const TONE_FIRST = {
 };
 function toneLine(P, n, c) {
   const t = TONE_FIRST[c.tone] || TONE_FIRST.plain, k = c.elder ? 'up' : c.younger ? 'down' : 'eq';
-  return `${J(n.name, '이가')} 말했다. ${pk(P, t[k])}`;
+  /* 이 고을에서 나고 자랐거나 두 해 넘게 산 사람에게 「이 동네 처음이지?」「먼 길 오셨소」는 없다(2026-12-15 정독: 무창 부두에서 열일곱 해 산 흑수방 사람에게 뱃사공이) */
+  const local = P.place === P.home || (P.movedY != null ? P.year - P.movedY >= 2 : P.age >= 3);
+  const NEWCOMER = /길동무|길벗|처음 왔|처음이|처음 보는|먼 길|어디서 왔|어디서 오|무슨 일로 왔|촌티|근처 사람은 아닌|오는 길|가시는 길|길 떠나|지나가던 길|숨 좀 돌리/;
+  const pool = local ? t[k].filter(x => !NEWCOMER.test(x)) : t[k];
+  if (!pool.length) return '';
+  return `${J(n.name, '이가')} 말했다. ${pk(P, pool)}`;
 }
 // 적대하는 자리의 사람: 성정과 경지 차이로 위협하거나 떠본다
 const HOSTILE = /원수|빚쟁이|도적|산적|흉적|자객|첩자|불한당|패거리|왈패|건달|수적|마적|살수|추격|현상금 사냥꾼|두목|채주|녹림|흑도|강도|노름판|고리대/;
