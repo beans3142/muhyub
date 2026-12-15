@@ -197,6 +197,15 @@ const L = LIFE, V = L.V3;
   eq('경지가 크게 앞서면 나를 두려워한다', L.REL.attitude(P, n), '내 무공을 두려워한다');
   n.know = 1; eq('잘 모르는 사람의 속은 보이지 않는다', L.REL.attitude(P, n), '');
 }
+{ // 방회에서 자란 아이에게 형님 스승과 기초 권각(engine/life.js roughTeacher, v3 설계 5.4)
+  const P = V2.create({ seed: 83000, start: 'sa' }); L._curP = P;
+  P.member = { fid: 'heishui', rank: 0, kind: '고용', born: true, since: P.year }; P.age = 10;
+  ok('열 살에는 아직 맡지 않는다', !L.roughTeacher(P) || !P.flags.roughT);
+  P.age = 11; L.roughTeacher(P);
+  ok('열한 살이면 방의 형님이 스승이 된다', L._in.relPeople(P, ['스승']).some(n => /형님|교두/.test(n.role)));
+  ok('기초 권각·병기술 하나를 배운다', P.arts.some(a => ['태조장권', '장권', '개산도법', '태조곤법'].includes(a.def.n)));
+  const n0 = P.arts.length; P.age = 12; L.roughTeacher(P); eq('한 생에 한 번만', P.arts.length, n0);
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);

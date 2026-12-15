@@ -177,6 +177,7 @@ D.plan = function (P, put, closed, sch) {
   news(P);
   gunsoYear(P);
   if (s.myFell && !s.myFell.done && !P.jail) { s.myFell.done = 1; put(R12(P), 'd:bgf'); }
+  if (!closed && !P.jail && !P.captivity && inSapa(P) && LIFE.roughTeacher) LIFE.roughTeacher(P); // 방에서 자란 아이에게도 열한 살이면 형님 스승과 기초 권각(engine/life.js)
   if (closed || P.jail || P.captivity || (P.flags && P.flags.hidden) || P.age < 14) return;
   if (inSapa(P)) {
     if (s.succ && s.succ.y >= P.year - 1 && !s.succ.done && (P.member.rank || 0) >= 1) { s.succ.done = 1; put(R12(P), 'd:bgs'); }

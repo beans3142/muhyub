@@ -1941,6 +1941,30 @@ function* recruitGo(P, x) {
   say(P, water ? '사공은 짐을 두고 물로 뛰어들었다. 소금 섬을 싣고 수채로 돌아갔다.' : bandit ? '수레꾼은 짐을 두고 달아났다. 비단 두 필을 지고 산채로 돌아갔다.' : '사흘을 문 앞에 지켜 앉았다. 빚쟁이가 결국 은자를 내놓았다.', 'ok');
   join(P, f.id, `${n.name}의 말대로 첫 일을 해내고 `, 0, null, '고용'); P.align = clamp(P.align - 10, -100, 100);
 }
+// 방회·녹림·수채에는 문파식 스승이 없다. 방의 교두나 형님이 새로 든 사람을 맡아 기초 권각과 병기술을 가르친다(v3 설계 5.4).
+// 2026-12-15 감사: 흑수방 출신 여덟 생 가운데 셋이 스물이 되도록 스승도 무공도 없이 삼류에도 못 들었다(흑수방에는 세력 무공이 없다).
+// 입방할 때(join)와, 방에서 태어난 아이가 열한 살이 될 때(engine/sapa.js 해마다) 부른다. 한 생에 한 번
+function roughTeacher(P, f) {
+  f = f || (P.member && facDef(P.member.fid));
+  const rough = !!f && ['gang', 'bandit'].includes(f.lad) && !!P.member && P.member.kind !== '객경';
+  if (!rough || P.age < 11 || P.flags.roughT) return rough;
+  P.flags.roughT = P.year;
+  if (!relPeople(P, ['스승']).length) {
+    const t = makeNpc(P, f.lad === 'gang' ? pk(P, ['방의 교두', '형님']) : '산채의 두령', [0, 1], { band: [1, 3] }); t.fid = f.id; t.org = f.n;
+    meet(P, t, '스승'); t.bond = 10;
+    say(P, f.lad === 'gang' ? `${f.n}의 ${t.role} ${J(t.name, '이가')} 방의 아이들을 맡았다. 새벽마다 부두 창고 뒤에서 주먹 쥐는 법과 칼자루 잡는 법부터 가르쳤다. 가르치는 말보다 손이 먼저 나가는 사람이었다.`
+      : `${f.n}의 ${t.role} ${J(t.name, '이가')} 새로 든 이들을 맡았다. 산채 마당에서 도끼와 몽둥이 쥐는 법부터 가르쳤다. 배우다 다치는 것도 배움이라고 했다.`, 'bond');
+    relHook(P, t, '스승');
+  }
+  if (!P.arts.some(a => (a.def.roles || [a.def.role]).includes('공격'))) roughBasic(P, f);
+  return rough;
+}
+// 세력 무공이 없으면 누구나 배우는 기초 권각·병기술 하나
+function roughBasic(P, f) {
+  const pool = (f.lad === 'gang' ? ['태조장권', '장권', '개산도법', '태조곤법'] : ['개산도법', '태조곤법', '육합창']).map(n => G.ARTS.find(x => x.n === n)).filter(d => d && !P.arts.some(x => x.def.n === d.n));
+  if (pool.length) learn(P, pk(P, pool), `${f.n}의 형님들 틈에서 몸으로 배웠다`);
+}
+LIFE.roughTeacher = roughTeacher;
 function join(P, fid, how, rank = 0, disc, kind) {
   const f = facDef(fid); if (!f) return;
   // 24단계: 사문과 은원. 매인 몸(정식 제자·직계·방계·교도)은 파문당하지 않고서는 다른 데로 가지 않는다. 등지기로 한 경우(P._betray)만 떠나고, 배신자 낙인과 추격이 따른다
@@ -1989,8 +2013,10 @@ function join(P, fid, how, rank = 0, disc, kind) {
     say(P, direct ? `${f.n}의 ${t.role} ${J(t.name, '이가')} 나를 친전제자로 거두었다. 사부의 처소에서 함께 지내며 배운다.` : mid ? (f.lad === 'sect' ? `${f.n}의 ${t.role} ${J(t.name, '이가')} 맡은 삼대제자 반에 들었다. 또래 서른 명과 새벽마다 같은 마당에서 같은 초식을 익힌다. 나보다 먼저 든 이는 나이가 어려도 사형·사저라 부른다.` : `${f.n}의 ${t.role} ${J(t.name, '이가')} 사부가 되었다.`) : cls === '병' ? `외문의 ${t.role} ${J(t.name, '이가')} 여러 아이들과 함께 나를 가르친다.` : `사부 ${J(t.name, '이가')} 정해졌다.`, direct ? 'big' : 'bond');
     relHook(P, t, '스승');
   }
+  const rough = roughTeacher(P, f);
   // 입문하면 그 자리의 무공 하나(심법 먼저)
   const a = factionArt(P, fid, accessGrade(P)); if (a) learn(P, a, '입문하며 전수받았다');
+  else if (rough && !P.arts.some(x => (x.def.roles || [x.def.role]).includes('공격'))) roughBasic(P, f);
   if (P.plan !== '무학 정진' && P.age < 40) P.plan = '무학 정진';
 }
 function factionAlive(P, fid) { if (!P.world) { const f = facDef(fid); return !f.from || f.from[0] <= P.year; } const f = P.world.F[fid]; return f && f.alive; }
