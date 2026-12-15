@@ -258,7 +258,7 @@ function reqUnder(P, t, npc, chs) {
 V.readUnder = function (P, U) {
   if (!U) return '';
   const i = I(), sh = LIFE.D ? LIFE.D.sharp(P) : 0, f = U.fid && i.facDef(U.fid);
-  if (U.k === 'pure') { if (sh + P.realm * 8 >= 90) return '다른 속셈은 없어 보인다. 말 그대로의 호의다.'; return ''; }
+  if (U.k === 'pure') { if (sh + P.realm * 8 >= 90) return U.what === '부탁' ? '다른 속셈은 없어 보인다. 말 그대로의 부탁이다.' : '다른 속셈은 없어 보인다. 말 그대로의 호의다.'; return ''; } /* 경호를 청하는 일은 호의가 아니라 부탁이다(2026-12-15 정독) */
   if (U.k === 'stolen') { const v = sh + P.realm * 8; U.seen = v >= 88 ? 2 : v >= 62 ? 1 : 0; return U.seen === 2 ? `${U.what === '재물' ? '돈' : U.what}의 출처가 수상하다. 장물이다. 받으면 언젠가 임자가 찾아올 것이다.` : U.seen ? `${U.what === '재물' ? '이 돈' : '이 물건'}의 출처가 개운치 않은 것 같다.` : ''; }
   if (U.k === 'sought') { const v = Math.max(i.baseOf(P, '학식'), P.realm * 22) + (P.career === 'doctor' || P.career === 'herb' || P.career === 'smith' ? 20 : 0); U.seen = v >= 95 ? 2 : v >= 68 ? 1 : 0; return U.seen === 2 ? `${f.n}에서 잃어버린 비전의 ${U.what}이다. 그들이 찾아 나섰을 것이다.` : U.seen ? `예사 ${I().J(U.what, '이가')} 아닌 것 같다. 어디선가 애타게 찾고 있을지도 모르겠다.`.replace('영약가', '영약이').replace('비급가', '비급이') : ''; }
   if (U.k === 'used') { const v = sh + P.realm * 6; U.seen = v >= 88 ? 2 : v >= 62 ? 1 : 0; return U.seen === 2 ? '사연에 앞뒤가 안 맞는다. 억울한 쪽은 저 사람이 아니다. 내 손을 빌려 제 앙갚음을 하려는 것이다.' : U.seen ? '사연이 너무 매끈하다. 다 말하지 않은 것 같다.' : ''; }

@@ -258,6 +258,16 @@ const L = LIFE, V = L.V3;
   const h = L.ORG.whoNote(P, n);
   ok('같은 방 동료에게 「만에 보는」 머리말이 없다', !/만에 보는/.test(h), h);
 }
+{ // ㅍ·ㅋ 받침 하오체(싶소·갚소)도 말단계를 바꾼다. 반만 바뀌어 「너는 어떨지 보고 싶소」가 되었다(2026-12-15 정독)
+  eq('싶소 해라체', L.SP.fit('그대는 어떨지 보고 싶소.', 'haera'), '너는 어떨지 보고 싶다.');
+  eq('갚소 해체', L.SP.fit('빚을 갚소.', 'hae'), '빚을 갚아.');
+}
+{ // 판정을 굴리는 선택지에 성공 장면이 있으면 실패 장면도 있다. 없으면 「…하려 했지만 하는 일마다 어긋났다」 한 줄로 끝났다(2026-12-15 정독)
+  const SC = L.SCENES, seen = new Set(), gap = [];
+  for (const t of L.TPL || []) { if (!t || seen.has(t.id)) continue; seen.add(t.id); const sc = SC[t.id]; if (!sc || !sc.ch || !t.ch) continue;
+    t.ch.forEach((c, i) => { const x = sc.ch[i]; if (!x || !c.c || ['없음', '싸움'].includes(c.c)) return; if (x.ok && !(x.bad || x.fum || (c.r && (c.r.bad || c.r.fum)))) gap.push(t.id + '#' + i); }); }
+  ok('성공 장면만 있고 실패 장면이 없는 선택지가 없다', !gap.length, gap.slice(0, 8).join(' '));
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);

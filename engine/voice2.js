@@ -218,8 +218,10 @@ V2.kid = (P, n) => n.beast || /영물/.test(n.role || '') ? '' : HOSTILE.test(n.
 V2.first = function (P, n) {
   if (!n || !n.name || n.family || n.beast || /영물/.test(n.role || '')) return ''; /* 짐승은 말을 걸지 않는다 */
   const c = ctx(P, n), out = [];
-  if (HOSTILE.test(n.role || '')) return hostileLine(P, n, c); // 빚쟁이·도적·자객은 내 얼굴을 반기지 않는다
-  if (COLLEAGUE.test(n.role || '') || (P.member && n.org && n.org === (I().facDef(P.member.fid) || {}).n)) return mateLine(P, n, c); // 같은 소속은 낯선 사람이 아니다
+  const mine = P.member && ((n.org && n.org === (I().facDef(P.member.fid) || {}).n) || (n.fid != null && n.fid === P.member.fid));
+  if (mine) return mateLine(P, n, c); // 같은 소속은 낯선 사람이 아니다(내 방의 행동대장이 적의 말을 하지 않게 먼저 본다)
+  if (HOSTILE.test(n.role || '') || /행동대|자릿세/.test(n.role || '') && P.member) return hostileLine(P, n, c); // 빚쟁이·도적·자객, 남의 방 행동대장은 내 얼굴을 반기지 않는다(2026-12-15 정독: 구역을 뺏으러 온 행동대장이 「동행이 생겼구나」)
+  if (COLLEAGUE.test(n.role || '')) return mateLine(P, n, c);
   const R = ROLE.find(([re]) => re.test(n.role || '')) || ROLE.find(([re]) => re.test(n.job || '')); // 역할 이름이 먼저, 생업은 그다음
   if (R) { const l = R[1](P, n, c).filter(Boolean); if (l.length) out.push(pk(P, l.slice(0, Math.max(1, l.length - 1)).concat(P.R() < 0.3 ? [l[l.length - 1]] : []))); }
   else { const l = plainLine(P, n, c) || toneLine(P, n, c); if (l) out.push(l); }

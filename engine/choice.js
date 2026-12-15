@@ -286,7 +286,7 @@ function variants(P, q) {
   const adult = P.age >= 15;
   // 돈: 살림의 한 줌을 써서 일을 쉽게
   const cost = Math.max(0.5, Math.min(20, Math.round((P.wealth || 0) * 0.04 * 10) / 10)); // 한 줌: 살림의 4%, 스무 냥까지
-  if (adult && (P.wealth || 0) >= 3 * cost && cost >= 0.5) { const i = base(/(들어준다|구하러|구한다|모셔|공양|화평|사과한다|도와|고친다|맺어 준다|갚는다|찾아간다|치른다)/);
+  if (adult && (P.wealth || 0) >= 3 * cost && cost >= 0.5) { const i0 = base(/(들어준다|구하러|구한다|모셔|공양|화평|사과한다|도와|고친다|맺어 준다|갚는다|찾아간다|치른다)/), oi = i0 >= 0 ? q.options[i0] : null, i = oi && /냥|돈|푼|은자|선물/.test(String(Array.isArray(oi) ? oi.join(' ') : oi)) ? -1 : i0; /* 이미 돈이 드는 길(선물을 들고 찾아간다)에 「돈을 써서」를 또 붙이지 않는다(2026-12-15 정독) */
     add(2.2, i, x => `${I.money(cost)}을 써서 ${x}`, `${I.money(cost)}이 든다. 일이 한결 수월할 것 같다`, () => { P.wealth -= cost; P._chxBoost = { v: 10, up: '돈을 쓴 보람이 있었다.' }; if (n && typeof n.bond === 'number') n.bond += 3; return `${I.money(cost)}을 썼다.`; }); }
   // 이름: 이름값을 걸면 말이 먹히지만, 일이 틀어지면 이름이 깎인다
   if (fs >= 1) { const i = base(/(중재|들어준다|따진다|고한다|달랜다|화평|막아선다|맡는다|나선다)/);
