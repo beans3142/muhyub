@@ -228,8 +228,10 @@ function* betrothAsk(P, again) {
     i.meet(P, b, '정혼자'); b.rels = b.rels.filter(r => r !== '아는 사람'); b.bond = 5; b.why = why[0];
     h.betroth = { id: b.id, y: P.year, why: why[1], k: why[0] };
   }
-  const B = h.betroth;
-  const text = again
+  const B = h.betroth, mf = P.member && i.facDef(P.member.fid), inSect = !!(mf && mf.lad === 'sect' && P.member.kind === '정식' && P.member.disc !== '속가제자' && !P.flags.ronin);
+  const text = inSect ? (again ? `한 해를 미뤘다. ${kin(P, fa)}의 서신이 다시 산문으로 왔다. "${b.name}네 집에서 날을 받자고 한다. 이번에는 내려와서 대답해라."${lv ? ` ${J(lv.name, '은는')} 아무것도 묻지 않고 기다리고 있다.` : ''}`
+      : `${kin(P, fa)}의 서신이 산문으로 왔다. 혼처를 정해 두었으니 내려와 날을 받자 한다. 상대는 ${B.k === '맹약' ? LV().mateLine(b) : `${b.name}, ${LIFE.ageWord(b.age)}`}. ${B.why}.${lv ? ` 내 마음에는 이미 ${J(lv.name, '이가')} 있다.` : ' 얼굴 한 번 본 적 없는 사람이다.'}`)
+    : again
     ? `한 해를 미뤘다. ${J(kin(P, fa), '이가')} 다시 나를 앉혔다. "${b.name}네 집에서 날을 받자고 한다. 이번에는 대답을 들어야겠다."${lv ? ` ${J(lv.name, '은는')} 아무것도 묻지 않고 기다리고 있다.` : ''}`
     : B.k === '맹약' ? `${J(kin(P, fa), '이가')} 나를 불러 앉혔다. 혼처를 정해 두었다 한다. 상대는 ${LV().mateLine(b)}. ${B.why}.${lv ? ` 내 마음에는 이미 ${J(lv.name, '이가')} 있다.` : ' 이름은 들었지만 마주 앉아 본 적은 없는 사람이다.'}`
     : `${J(kin(P, fa), '이가')} 나를 불러 앉혔다. 혼처를 정해 두었다 한다. 상대는 ${b.name}, ${LIFE.ageWord(b.age)}. ${B.why}.${lv ? ` 내 마음에는 이미 ${J(lv.name, '이가')} 있다.` : ' 얼굴 한 번 본 적 없는 사람이다.'}`;
@@ -251,7 +253,8 @@ function* betrothAsk(P, again) {
       else { B.until = P.year + 1; bump(fa, -5); say(P, `${b.org || '그 집안'} 쪽은 혼인 없는 약조를 믿지 않았다. "말은 바람이고 혼서는 돌이오." 혼례는 한 해 뒤로 밀렸다.`, 'ng'); }
     } },
     { t: '내 혼인은 내가 정한다고 못 박는다', need: () => pw.top, h: '누구도 천하제일인의 혼사를 대신 정하지 못한다. 부모와 그 집안이 서운해한다', go: function* (P) { h.betroth = null; b.rels = ['아는 사람']; bump(fa, -10); if (B.fid || b.fid) i.repAdd(P, B.fid || b.fid, -8); say(P, `"제 짝은 제가 고릅니다. 이 일로 집안에 화가 미치면 그것도 제가 막겠습니다." ${J(kin(P, fa), '은는')} 더 말하지 않았다. 이튿날 정혼을 물리는 글이 ${b.org || '그 집'}으로 갔다.`, 'muted'); } },
-    { t: lv ? `${J(lv.name, '과와')} 함께 집을 나간다` : '집을 나간다', h: '부모와 크게 틀어진다', go: function* (P) { yield* elope(P, lv, fa, b); } },
+    inSect ? { t: '사문의 수련을 핑계로 내려가지 않는다', h: '부모와 크게 틀어진다', go: function* (P) { h.betroth = null; b.rels = (b.rels || []).filter(r => r !== '정혼자').concat('아는 사람'); b.grudge = (b.grudge || 0) + 1; for (const p of parents(P).filter(alive)) bump(p, -20); say(P, `답장에 수련이 고비라 산문을 비울 수 없다고만 적었다. 몇 달 뒤 ${J(b.name, '이가')} 다른 집과 혼례를 올렸다는 말이 들렸다. ${kin(P, fa)}의 서신은 그 뒤로 짧아졌다.`, 'ng'); } }
+    : { t: lv ? `${J(lv.name, '과와')} 함께 집을 나간다` : '집을 나간다', h: '부모와 크게 틀어진다', go: function* (P) { yield* elope(P, lv, fa, b); } },
   ];
   yield* ask(P, again ? '정혼의 결판' : '정혼', text, b, opts);
 }
@@ -273,7 +276,7 @@ function* reconcile(P) {
   h.reconcile = null;
   const kid = P.bonds.find(b => alive(b) && has(b, '자식') && (b.age || 0) < 10);
   yield* ask(P, '고향에서 온 기별', `집을 나온 지 ${P.year - h.leftHome}년. 고향 사람 편에 ${J(kin(P, fa), '이가')} 앓아누웠다는 말을 들었다.${kid ? ` ${J(kid.name, '은는')} 아직 할아버지 얼굴을 모른다.` : ''}`, fa, [
-    { t: '찾아가 엎드린다', go: function* (P) { bump(fa, 30); if (kid) bump(kid, 3); fa.careY = P.year; say(P, `${kin(P, fa)}의 방 앞에 무릎을 꿇었다. 한참 뒤 문이 열렸다. "${kid ? '애는 데려왔느냐.' : '밥은 먹었느냐.'}" 그 한마디로 끝났다.`, 'big'); } },
+    { t: '찾아가 엎드린다', need: () => !(P.flags.jinsan > P.year), go: function* (P) { bump(fa, 30); if (kid) bump(kid, 3); fa.careY = P.year; say(P, `${kin(P, fa)}의 방 앞에 무릎을 꿇었다. 한참 뒤 문이 열렸다. "${kid ? '애는 데려왔느냐.' : '밥은 먹었느냐.'}" 그 한마디로 끝났다.`, 'big'); } },
     { t: '편지만 보낸다', go: function* (P) { bump(fa, 8); say(P, '밤새 편지를 썼다. 답장은 오지 않았지만, 돌려보내지도 않았다.', 'muted'); } },
     { t: '가지 않는다', go: function* (P) { fa.leftY = P.year; say(P, '가지 않았다. 갈 수 없었다고 스스로에게 말했다.', 'muted'); } },
   ]);

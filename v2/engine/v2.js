@@ -601,6 +601,7 @@ function v2PlayerYear(P, put, closed) {
   // 올해 일어난 큰 사건
   const now = X.fired.filter(f => f.y === P.year);
   const mo0 = P.month;
+  P.v2.newsQ = (P.v2.newsQ || []).filter(q => q.y === P.year);
   for (const f of now) {
     if (P.v2.heard.some(h => h.id === f.id)) continue;
     const e = BIG_ID[f.id] || { id: f.id, t: (w.ev.find(x => x.id === f.id) || {}).t || '', to: ['all'] };
@@ -612,7 +613,7 @@ function v2PlayerYear(P, put, closed) {
     else if (how === 'present' && (e.raid || e.gods)) P.v2.queue.push({ k: 'present', id: f.id, y: P.year, mo });
     // 단천협·천산 토벌처럼 내가 그 자리로 가는 일은 소문을 먼저 찍지 않는다. 장면이 그 일을 보여 준다(2026-12-13 QA: 동관으로 가기 전에 '삼신이 함께 죽었다'는 말을 먼저 들었다)
     if ((e.gods || e.raid) && (how === 'order' || how === 'invite' || how === 'present')) continue;
-    i.say(P, newsLine(P, e, how), 'world', mo);
+    if (mo <= (mo0 || 1)) i.say(P, newsLine(P, e, how), 'world', mo); else P.v2.newsQ.push({ y: P.year, mo, t: newsLine(P, e, how) }); // 아직 오지 않은 달의 소식은 그달에 적는다
   }
   P.month = mo0;
   peerIntro(P, X);
@@ -620,7 +621,7 @@ function v2PlayerYear(P, put, closed) {
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
   if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
-  if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) i.say(P, '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.', 'world', 8); }
+  if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) { const t = '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.'; if ((mo0 || 1) >= 8) i.say(P, t, 'world', 8); else P.v2.newsQ.push({ y: P.year, mo: 8, t }); } }
   else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
   // 역사 대회의 소식과 개인 출전을 구분한다. 출전자는 동일한 예선을 치른다.
   if(now.some(f=>BIG_ID[f.id]?.tourney)&&LIFE.TOURNAMENT.eligibility(P,'천하').ok&&P.v2.txY!==P.year){P.v2.txY=P.year;P.v2.queue.push({k:'tianxia',y:P.year,mo:8})}
@@ -833,7 +834,10 @@ function* orderScene(P, e, mo) {
   if (!e || !P.alive || P.flags.quiet || P.flags.retired || P.flags.ronin) return;
   if (f && HAULERS.includes(f.id)) { if (HAULING.includes(e.id)) yield* haulScene(P, e, mo); return; }
   const txt = orderTxt(e, mySide(P));
-  i.say(P, `${f ? f.n + '에서 명이 내려왔다. ' : ''}${txt}`, 'big', mo);
+  let said = false; const head = () => { if (!said) { said = true; i.say(P, `${f ? f.n + '에서 명이 내려왔다. ' : ''}${txt}`, 'big', mo); } };
+  const toWar = !P.chain && !(e.raid && P.v2.start === 'ma') && frontOk(P, e) && !e.gods && !!(LIFE.C && G.CHAINS && G.CHAINS.war) && P.realm >= 1 && (P.hurt || 0) < 2;
+  if (!toWar) head();
+  if (toWar && P.flags.jinsan > P.year) { P.flags.jinsan = null; i.say(P, '진산 수련 중이었지만 사문의 출정 명이 먼저였다. 산문 수련은 거기서 끊겼다.', 'muted', mo); }
   if (P.chain && P.chain.id === 'war') (P.v2.went = P.v2.went || {})[e.id] = P.year;
   // 단천협의 명은 이미 전선에 있는 사람에게도 온다. 그 진을 거두고 동관으로 간다(2026-12-13 QA: 전선에 나가 있던 생의 대부분이 단천협을 소식으로만 들었다)
   if (e.gods && P.chain && P.chain.id === 'war' && !P.chain.paused && frontOk(P, e)) { yield* LIFE.C.end(P, P.chain, { t: '동관으로 모이라는 명이 진에 닿았다. 지키던 자리를 옆 진에 넘기고 동관으로 갔다.', keepUnit: true }); yield* dancheonFront(P, e, mo); return; }
@@ -849,8 +853,8 @@ function* orderScene(P, e, mo) {
     const foeId = !e.war ? null : e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[1] === (P.member && P.member.fid) ? e.war[0]
       : (() => { const me = mySide(P), sd = id => sideOfFac(i.facDef(id)) || (id === 'sado' ? '사' : id === 'league' ? '정' : null); return me && sd(e.war[0]) === me ? e.war[1] : e.war[0]; })();
     const foe = e.foe || (foeId ? (i.facDef(foeId) || {}).n : null);
-    if (LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}))) (P.v2.went = P.v2.went || {})[e.id] = P.year; warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
-    yield* LIFE.C.month(P, mo);
+    if (LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}))) (P.v2.went = P.v2.went || {})[e.id] = P.year; else head(); warFront(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
+    yield* LIFE.C.month(P, mo); frontLead(P, e);
   } else i.say(P, '아직 칼을 제대로 쥘 줄 몰라 본산을 지키는 자리에 남았다.', 'muted', mo);
 }
 // 누가 앞에 서나(2026-12-13 사용자): 열다섯이 넘으면 이대제자도 처음부터 전선에 선다. 직책 없는 제자는 사형·장로가 이끄는 단의 뒷줄에 서서 덜 위험하고,
@@ -894,8 +898,8 @@ function* inviteScene(P, e, mo) {
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && (P.hurt || 0) < 2) {
     const foe = e.war ? (i.facDef(side === '마' ? (e.war[0] === 'demon' ? e.war[1] : e.war[0]) : (e.war[0] === 'demon' || e.war[0] === 'sado' ? e.war[0] : e.war[1])) || {}).n : null;
-    if (LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}))) (P.v2.went = P.v2.went || {})[e.id] = P.year; warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
-    yield* LIFE.C.month(P, mo);
+    if (LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}))) (P.v2.went = P.v2.went || {})[e.id] = P.year; warFront(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
+    yield* LIFE.C.month(P, mo); frontLead(P, e);
   }
 }
 // 단천협: 명을 받고 동관에 간 사람은 대부분 돌아오지 못한다. 현경이면 넷째 신으로 끼어들 수 있다
@@ -1082,6 +1086,7 @@ function meetPeer(P, q, rel) {
 V2.meetPeer = meetPeer;
 
 // ---------- ver 1에 끼우기 ----------
+LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) i.say(P, x.t, 'world', hi); P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
 const D = LIFE.D, oPlan = D.plan, oSlot = D.slot;
 D.plan = function (P, put, closed, sch) {
   oPlan.call(this, P, put, closed, sch);

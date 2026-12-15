@@ -86,18 +86,18 @@ EG.hint = function (P, n) {
 };
 
 // ---------- 무엇이 승부를 갈랐나 ----------
-function npcLine(P, n, e, win) {
-  const i = I(), nm = n.name, gap = P.realm - n.realm, J = i.J;
+function npcLine(P, n, e, win, spar) {
+  const i = I(), nm = n.name, gap = P.realm - n.realm, J = i.J, ma = i.mainArt(P), tl = toolOf(ma && ma.def.k);
   const pre = gap > 0 ? '경지는 내가 위인데, ' : gap === 0 ? '경지는 같은데, ' : '';
   const sj = e.heart ? `「${e.art}」로 쌓은 기운` : `펼친 「${e.art || gWord(e.g)}」의 기세`;
   if (!win) return {
-    외공: `${pre}칼이 ${nm}의 어깨에 닿고도 박히지 않았다. 외공이 극에 달한 몸이었다. 베지 못하는 상대를 무엇으로 이기나.`,
+    외공: tl.t === '칼' ? `${pre}칼이 ${nm}의 어깨에 닿고도 박히지 않았다. 외공이 극에 달한 몸이었다. 베지 못하는 상대를 무엇으로 이기나.` : `${pre}${tl.t}${ps(tl.t, '이가')} ${nm}의 어깨에 닿고도 먹히지 않았다. 외공이 극에 달한 몸이었다. 들어가지 않는 몸을 무엇으로 이기나.`,
     내공: `${pre}${nm}의 장력에 실린 내공이 경지의 바닥을 한참 넘어 있었다. 맞부딪칠 때마다 내 기운이 밀려났다.`,
     합일: `${pre}${nm}의 칼과 몸이 하나로 움직였다. ${hapName(e.kind)} — 초식과 초식 사이에 틈이 없었다.`,
     신공: `${pre}${nm}${ps(nm, '이가')} ${sj}${ps(sj, gap > 0 ? '이가' : '은는')} ${gap > 0 ? '경지의 차이를 덮었다' : '격이 달랐다'}. 같은 초식을 받아도 손목이 저렸다. ${e.half ? '반쯤 익힌 것이 이 정도다.' : ''}`.trim(),
   }[e.k];
   return {
-    외공: `외공으로 굳힌 몸에도 혈도는 있었다. 칼끝을 한 점에 모아 ${nm}의 옆구리를 뚫었다.`,
+    외공: `외공으로 굳힌 몸에도 혈도는 있었다. ${tl.e}${ps(tl.e, '을를')} 한 점에 모아 ${nm}의 옆구리 혈도를 ${spar ? '짚었다' : '뚫었다'}.`,
     내공: `${nm}의 내공은 깊었지만 초식이 따라가지 못했다. 힘이 실리기 전에 끊었다.`,
     합일: `${nm}의 칼은 몸과 하나였지만, 그 하나를 통째로 흘려 보냈다.`,
     신공: e.half ? `${nm}의 「${e.art || gWord(e.g)}」${ps(e.art || gWord(e.g), '은는')} 무서웠지만 반쯤 익힌 것이라 이음새에 틈이 있었다. 몸이 그 틈을 먼저 알았다.` : `${nm}의 「${e.art || gWord(e.g)}」${ps(e.art || gWord(e.g), '을를')} 끝까지 받아 냈다. 격이 다른 무공도 쓰는 사람이 먼저 지친다.`,
@@ -139,7 +139,7 @@ EG.after = function (P, n, win, opts, stage) {
   if (ne.length) {
     const e = ne[0], key = 'foe' + e.k;
     // 그 상대에게서 처음 본 것이면 다 풀어 쓴다(몇 해 안에 같은 갈래를 풀어 썼으면 짧게)
-    if (!n.edgeSeen && (!win || n.realm >= P.realm)) { n.edgeSeen = true; if (!cool(key)) { said[key] = { y: P.year }; i.say(P, npcLine(P, n, e, win), win ? 'ok' : 'ng'); } else i.say(P, shortOf(P, SHORT_FOE, e.k, n), win ? 'ok' : 'ng'); return; }
+    if (!n.edgeSeen && (!win || n.realm >= P.realm)) { n.edgeSeen = true; if (!cool(key)) { said[key] = { y: P.year }; i.say(P, npcLine(P, n, e, win, !!(opts && opts.spar)), win ? 'ok' : 'ng'); } else i.say(P, shortOf(P, SHORT_FOE, e.k, n), win ? 'ok' : 'ng'); return; }
     if (close && P.R() < 0.5) { i.say(P, shortOf(P, SHORT_FOE, e.k, n), win ? 'ok' : 'ng'); return; }
   }
   if (!win || n.realm < P.realm) return;

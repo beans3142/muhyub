@@ -262,6 +262,45 @@ const L = LIFE, V = L.V3;
   eq('싶소 해라체', L.SP.fit('그대는 어떨지 보고 싶소.', 'haera'), '너는 어떨지 보고 싶다.');
   eq('갚소 해체', L.SP.fit('빚을 갚소.', 'hae'), '빚을 갚아.');
 }
+{ // 열셋째 묶음(2026-12-15 마교·여자 출신 생 정독, 달 시계)
+  // 한 해 일을 세워 둔 동안 뒤의 달로 적힌 글은 그 달까지 미루고, 앞의 달로 적힌 글은 지금 달로 적는다
+  { const P = L.create({ seed: 71 }); const n0 = P.log.length ? P.log[P.log.length - 1].lines.length : 0; P._parkMo = 3; P._sayLater = [];
+    L._in.say(P, '구월에 생길 일이다.', 'ng', 9); L._in.say(P, '정월에 생긴 일이다.', 'ng', 1); P._parkMo = 0;
+    const c = P.log[P.log.length - 1], last = c.lines[c.lines.length - 1];
+    ok('뒤의 달 글은 미루고 앞의 달 글은 지금 달로', P._sayLater.length === 1 && P._sayLater[0].m === 9 && last.t === '정월에 생긴 일이다.' && last.m === 3, JSON.stringify(last)); }
+  // 살려 보내며 「고맙다는 말은 끝내 없었다」고 적은 상대는 고맙다 하지 않는다
+  { const P = L.create({ seed: 72 }); const n = { name: '막영현', age: 30, sex: 'm', realm: 1, rels: [], spared: P.year, spareCold: P.year };
+    ok('말 없이 돌아선 자는 뒷말 없음', L.talkAfter(P, n, true) === ''); }
+  // 원수는 이기고 나서 「상처부터 싸매라」 하지 않는다
+  { const P = L.create({ seed: 73 }); let bad = '';
+    for (let i = 0; i < 40 && !bad; i++) { const t = L.talkAfter(P, { name: '연자걸' + i, temper: '다정', age: 30, sex: 'm', realm: 2, rels: ['원수'] }, false); if (/싸매|묶어라|동여매/.test(t)) bad = t; }
+    ok('원수의 승리 뒷말에 걱정 없음', !bad, bad); }
+  // 동시는 사내아이만 본다. 칭호는 사람을 부르는 말
+  { const t = (L.TPL || []).find(x => x.id === 'hs_exam'); ok("동시는 사내아이만", !!t && /\bmale\b/.test((t.need && t.need.cond) || ""), t && JSON.stringify(t.need));
+    ok('동시 칭호는 어린 수재', !t || !JSON.stringify(t).includes('동시 합격')); }
+  // 무공 진척 줄은 글자 그대로 같을 때만 줄인다(「4성까지」와 「8성까지」는 다른 줄)
+  { const P = L.create({ seed: 74 }); const a = L.V3.ledger(P, '「마라속패진」의 4성까지 몸에 익혔다. 깨친 구결이 손발에 붙었다.', 'art'), b = L.V3.ledger(P, '「마라속패진」의 8성까지 몸에 익혔다. 깨친 구결이 손발에 붙었다.', 'art');
+    let rep = 'x'; for (let i = 0; i < 6; i++) rep = L.V3.ledger(P, '사부가 손목을 잡아 다시 그어 보게 했다.', 'art');
+    ok('무공 진척 줄은 숫자만 달라도 남김', !!a && !!b); ok('같은 가르침 줄은 줄임', rep === null, rep); }
+  // 사람을 가리키는 흔한 낱말(여인·사내·노인…)과 같은 이름은 짓지 않는다
+  { const P = L.create({ seed: 75 }); const bad = new Set(); for (let k = 0; k < 4000; k++) { const n = L._in.makeNpc(P, k % 2 ? '젊은 무인' : '사절', [0, 1], { martial: true }); if (/^(여인|사내|노인|부인|주인|하인|소인|대인|무인|도인|은인|연인|미인|장인|상인)$/.test(n.name)) bad.add(n.name); }
+    ok('흔한 낱말 이름 없음', !bad.size, [...bad].join(',')); }
+}
+{ // 열넷째 묶음(2026-12-16 긴 생 열두 편: 세워 둔 일의 달, 주어 잃은 줄, 짐승, 혼자 먹는 영약)
+  // 세워 둔 일이 끝난 뒤 낡은 깊이로 출처 더미를 자르면 빈 칸이 생기지 않는다
+  { const P = L.create({ seed: 81 }); L.srcPush(P, 'a'); const n = L.srcPush(P, 'b'); L.srcPop(P, 0); L.srcPop(P, n + 3);
+    const S = L.srcOf(P); ok('출처 더미에 빈 칸 없음', S.every(x => typeof x === 'string'), JSON.stringify(S)); }
+  // 글 원장은 줄의 첫 문장만 빼고 뒤 문장을 남기지 않는다
+  { const P = L.create({ seed: 82 }); let t = ''; for (let i = 0; i < 4; i++) t = L.V3.ledger(P, `사형 장태철이 늦게나마 일류에 올라섰다. 그날 밤 둘이 술을 마셨다.`, 'bond');
+    ok('첫 문장 잃은 줄 없음', t === null || /^사형/.test(t), t); }
+  // 짐승은 말하지 않는다
+  { const P = L.create({ seed: 83 }); const b = { name: '백사', beast: true, age: 99, sex: 'm', realm: 3, rels: [] };
+    ok('짐승은 말이 없다', L.talk(P, b, 'foe') === '' && L.talkAfter(P, b, true) === ''); }
+  // 혼자 먹기로 한 영약에 호법이 붙지 않는다
+  { const P = L.create({ seed: 84 }); P.age = 25; P.realm = 2; const mate = L._in.makeNpc(P, '벗', [3, 3]); mate.name = '왕우'; mate.rels = ['벗']; mate.bond = 80; P.bonds.push(mate);
+    const g = L._in.eatPill(P, '중품', { alone: true, name: '시험환' }); let r = g.next(); for (let i = 0; i < 20 && !r.done; i++) r = g.next(0);
+    const txt = P.log.flatMap(c => c.lines.map(l => l.t)).join('\n'); ok('혼자 먹으면 문 앞 지킨 사람 없음', !/왕우가 문 앞을 지켰다/.test(txt), txt.slice(-200)); }
+}
 { // 열두째 묶음(2026-12-15 관 출신 생 정독)
   const I = L._in;
   // 무공 없는 사람([-9,-9])은 역할 폭이 있어도 범인이다
@@ -352,6 +391,10 @@ function lives() {
         const fore = raw.filter(l => /^\[ask\] \d+월 「앞으로 몇 해」/.test(l)).length;
         if (r.includes('--long')) ok(`${tag}: 「앞으로 몇 해」 스무 번까지`, fore <= 20, fore + '번');
         ok(`${tag}: 엔딩이 붙음`, raw.some(l => /^== 엔딩/.test(l)));
+        { let prev = 0, back = 0, ex = ''; for (const l of raw) { if (/^== /.test(l)) { prev = 0; continue; } const m = l.match(/^(\d+)월 /); if (!m) continue; if (+m[1] < prev) { back++; ex = ex || l.slice(0, 40); } prev = +m[1]; }
+          ok(`${tag}: 한 해 기록의 달이 거꾸로 가지 않음`, back <= 2, back + '번 ' + ex); }
+        { let y = [], dup = ''; for (const l of raw) { if (/^== /.test(l)) { y = []; continue; } const m = l.match(/명이 내려왔다\. (.{8})/); if (!m || /^\[ask\]/.test(l)) continue; if (y.includes(m[1])) dup = dup || l.slice(0, 50); y.push(m[1]); }
+          ok(`${tag}: 같은 출정 명을 두 번 적지 않음`, !dup, dup); } // 2026-12-15: 큰 사건의 명과 전쟁 연계 첫 장이 같은 명을 되풀이했다 // 2026-12-15 달 시계: 한 생에 서른~백여 번이던 것이 0~1번
       }
     }
     fs.rmSync(dir, { recursive: true, force: true });

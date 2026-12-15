@@ -85,6 +85,7 @@ function whoOk(P, a, atScene) {
     }
     // 전선에서 다쳐 막사로 옮겨진 몸(전쟁 연계가 멈춤)에는 행군·현장 장면이 오지 않는다
     if (rl === 'att' && ['행군', '현장'].includes(a.sub) && P.chain && P.chain.id === 'war' && P.chain.paused) return false; }
+  if (a.rear && P.chain && P.chain.id === 'war') return false; // 앞줄 단에 든 사람은 보급대 명부에 없다
   if (w.seat && !w.seat.includes(seatOf(P))) return false;
   if (!linkOk(P, w)) return false;
   const hits = [];

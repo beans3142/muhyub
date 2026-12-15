@@ -102,7 +102,7 @@
   // 글 원장(설계 7장, 감사 audit_text 1번): 한 생에서 같은 꼴의 문장이 되풀이되지 않게 say() 한 곳에서 막는다.
   // 꼴(지문)은 사람 이름·「」 안·숫자를 가린 문장이다. 같은 꼴이 LIMIT번 나온 뒤에는 장식 갈래(배움·인연·흐린 줄·평서)의 그 문장을 뺀다.
   // 결과(ok·ng)·큰일(big)·고른 줄(pick)·세상 소식(world)·죽음은 빼지 않고 세기만 한다: 이야기의 사실이기 때문이다
-  const LIMIT = 2, DROP = new Set(['', 'bond', 'muted', 'path', 'talk', 'fx', 'act']);
+  const LIMIT = 2, DROP = new Set(['', 'art', 'bond', 'muted', 'path', 'talk', 'fx', 'act']);
   const maskOf = P => {
     const ns = (P.bonds || []).map(b => b && b.name).filter(n => n && n.length >= 2);
     if (P.name) ns.push(P.name);
@@ -125,11 +125,12 @@
     let changed = false;
     const keep = parts.filter(sen => {
       if (sen.replace(/<[^>]+>/g, '').length < 18 || /"/.test(sen.replace(/<[^>]+>/g, ''))) return true;
-      const k = V.fp(P, sen), c = book[k] || 0; book[k] = c + 1;
+      const k = cls === 'art' ? 'art\u0001' + sen.replace(/<[^>]+>/g, '').trim() : V.fp(P, sen), c = book[k] || 0; book[k] = c + 1;
       if (drop && c >= LIMIT) { changed = true; return false; }
       return true;
     });
     if (!changed) return t;
+    if (keep.length && keep[0] !== parts[0]) return t;
     return keep.length ? keep.join(' ') : null;
   };
   // 사건 글이 기대는 사실(설계 3.3, 감사 audit_text C): 글이 내 식구·스승을 「움직이는 사람」으로 쓰면 그 사람이 살아 있어야 한다.

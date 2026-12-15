@@ -171,7 +171,7 @@ function* giftYear(P) {
   const why = n.saved && P.year - n.saved <= 6 ? `${P.year - n.saved || 1}년 전 내가 지켜 준 일을 잊지 않았다며, ` : '';
   const head = `${J(n.name, '이가')} ${why}${g.why} ${g.what}${J(g.what, '을를').slice(-1)} 보내왔다.`;
   if (g.k === 'news') {
-    const body = g.threat ? `${head} "${g.threat.n.name}${J(g.threat.n.name, '이가').slice(-1)} 당신 이름을 입에 올리며 사람을 모으고 있소. 길을 다닐 때 뒤를 보시오."` : `${head} 서신 끝에 강호에 도는 이야기 한 줄이 적혀 있었다.`;
+    const body = g.threat ? `${head} "${g.threat.n.name}${J(g.threat.n.name, '이가').slice(-1)} 당신 이름을 입에 올리며 사람을 모으고 있소. 길을 다닐 때 뒤를 보시오."` : `${head} 서신 끝에는 요즘 강호 길이 어수선하니 귀를 열어 두라는 당부가 붙어 있었다.`;
     say(P, body, 'bond'); if (g.threat) { g.threat.warned = P.year; g.threat.due = Math.max(g.threat.due || P.year, P.year + 1); } yield* fx(P, ['rumor:any'], n); bump(n, 4); return true;
   }
   if (g.k === 'people') {

@@ -497,7 +497,7 @@ add({ id: 'ys_forge', camp: 'yeolsa', of: 'yeolsa_war', sub: '전조', rank: 3, 
     { t: '쇠를 조금씩 빼돌린다', h: '들키면 손목이 없다', fx: { gold: 9, flag: 'ys_forge_skim' }, out: P => P.R() < 0.7 ? ['창날을 한 치씩 얇게 쳤다. 남은 쇠는 아궁이 밑에 묻었다. 집사는 날 무게만 달아 보고 갔다.'] : ['집사가 날 하나를 무릎에 대고 꺾었다. 부러졌다.', '그날 대장간 문에 교의 표식이 붙었다. 그 뒤로 일감이 끊겼다.'] },
   ] });
 // 경지: 낮은 경지의 교도는 싸움터가 아니라 물 수레 곁에 선다(열사궁 행군)
-add({ id: 'ys_water', camp: 'yeolsa', of: 'yeolsa_war', sub: '행군', rank: 3, title: '물 수레 곁에서', y: [1504, 1505], after: 'yeolsa_war', age: [14, 60], who: { role: ['att'], seat: ['low'], realm: [0, 1] }, mo: 12,
+add({ id: 'ys_water', rear: true, camp: 'yeolsa', of: 'yeolsa_war', sub: '행군', rank: 3, title: '물 수레 곁에서', y: [1504, 1505], after: 'yeolsa_war', age: [14, 60], who: { role: ['att'], seat: ['low'], realm: [0, 1] }, mo: 12,
   npc: { role: '보급대의 늙은 낙타 몰이꾼', d: [-1, 0] },
   lead: '칼을 쓸 줄 안다고 다 싸움터로 가지는 않았다. 내 이름은 보급대 명부에 올라 있었다.',
   text: (P, c) => `${J(nm(c, '늙은 몰이꾼'), '이가')} 물통 마개를 두드리며 말했다.\n"앞에선 칼 든 놈이 죽고, 뒤에선 물 없는 놈이 죽지. 여기서 오래 산 놈이 결국 대주가 되는 거야."\n밤이면 앞쪽 하늘이 붉었다. 화염산 쪽이다.`,

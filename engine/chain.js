@@ -39,6 +39,7 @@ function* interrupts(P, S, mo) {
       if (D.lateJoin) { S.paused = true; S.pausedAt = now(P); S.late = 1; i.say(P, fillS(P, S, D.lateJoin.t), 'muted', mo); return 'stop'; } // 낫는 대로 늦게 합류한다
       i.say(P, fillS(P, S, D.campSkip || '몸이 성치 않아 이 일에서 빠졌다.'), 'muted', mo); yield* end(P, S, { quit: true, keepUnit: true }); return 'stop';
     }
+    if (D.camp && S.v && S.v.endK) { yield* end(P, S, { t: '싸움이 멎은 뒤에 크게 다쳤다. 공을 세는 자리에는 들것에 실려 가지 못했다. 함께하던 이들도 저마다 제 자리로 돌아갔다.', quit: true }); return 'stop'; }
     if (D.camp) { S.paused = true; S.pausedAt = now(P); i.say(P, fillS(P, S, D.camp), 'muted', mo); return 'stop'; } // 전장에서 다치면 떠나는 게 아니라 후방 막사로 옮겨진다
     const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: D.n, text: `몸이 너무 안 좋다. 「${D.n}」의 길을 이어 가기 전에 요양부터 해야 할 것 같다.`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
     if (ch === 0) { S.paused = true; i.say(P, `「${D.n}」의 길을 잠시 접고 몸을 추스르기로 했다.`, 'muted', mo); return 'stop'; }

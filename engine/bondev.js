@@ -226,7 +226,7 @@ const PEERS = [
       { t: '의원을 부르고 곁을 지킨다', go: function* (P, n) { say(P, `의원을 불러 놓고 밤을 새웠다. ${J(n.name, '은는')} 한 달 만에 일어났다.`); yield* fx(P, ['bond+8'], n); } },
     ] },
   { k: 'seat', on: (P, n) => !!P.member && P.age >= 16 && sameGate(P, n), title: '한 자리', // 다른 데 사는 벗과 한 자리를 다투지 않는다(2026-12-04 QA: 고향 노인이 후보)
-    s: (P, n) => `위로 올라갈 자리가 하나 났다. 후보는 나와 ${I().J(n.name, '이다')}. ${stage(n) >= 3 ? `${J(n.name, '이가')} 먼저 말했다. "누가 되든 원망하지 말자."` : '요즘 둘 사이에 말이 줄었다.'}`,
+    s: (P, n) => { const k = P.flags.bdSeatN = ((P.flags.bdSeatN || 0) + 1) % 3; return `${['위로 올라갈 자리가 하나 났다.', '윗자리 하나가 비었다.', '자리 하나를 두고 윗사람들이 사람을 고른다는 말이 돌았다.'][k]} 후보는 나와 ${I().J(n.name, '이다')}. ${stage(n) >= 3 ? `${J(n.name, '이가')} 먼저 말했다. "누가 되든 원망하지 말자."` : ['요즘 둘 사이에 말이 줄었다.', '연무장에서 눈이 마주치면 둘 다 먼저 고개를 돌렸다.', '밥자리에서 둘 다 그 이야기를 꺼내지 않았다.'][k]}`; },
     o: [
       { t: '정정당당 비무로 정하자 한다', h: '비무', need: P => P.realm >= 1, go: function* (P, n) { const r = yield* I().fightAsk(P, n, '자리를 건 비무', { spar: true }); if (!P.alive) return; if (r && r.win) { say(P, `자리는 내게 왔다. ${J(n.name, '이가')} 먼저 손을 내밀었다. ${stage(n) >= 2 ? '"축하한다. 진심이다."' : '그 손이 차가웠다.'}`, 'ok'); yield* fx(P, ['merit+15', stage(n) >= 2 ? 'bond+5' : 'bond-5'], n); } else { say(P, `자리는 ${n.name}에게 갔다. 그날 밤 ${J(n.name, '이가')} 술을 들고 찾아왔다.`, 'muted'); yield* fx(P, ['bond+5'], n); } } },
       { t: '자리를 양보한다', go: function* (P, n) { say(P, `"네가 해라. 나는 아직 칼이 덜 됐다." ${J(n.name, '이가')} 한참 나를 보다 고개를 숙였다. ${stage(n) >= 2 ? '그 빚을 ' + (n.sex === 'f' ? '그녀는' : '그는') + ' 평생 기억했다.' : ''}`); yield* fx(P, ['bond+15', 'merit-3'], n); } },

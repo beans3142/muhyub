@@ -421,13 +421,13 @@ E.elixirDay = function* (P) {
     const envious = /질투|야심|호승|도도|승부/.test([rival.temper,rival.persona].join(' '));
     rival.bond -= envious ? 4 : 0; rival.rivalry = (rival.rivalry || 0) + 1; if (envious) I().meet(P, rival, '맞수'); /* 겨뤄 승부가 안 났던 사람만 맞수가 된다 */
     const opts = helpers.slice(0, 2).map(b => [`${b.name}에게 호법을 부탁한다`, `정 ${b.bond >= 70 ? '깊음' : '보통'}`, 'fore']).concat([['혼자 문을 걸어 잠그고 먹는다', '날뛰는 기운을 잡아 줄 사람이 없다', 'fore'], ['먹지 않고 간직한다', '나중에 필요한 사람에게', 'fore']]);
-    const ch = yield { ask: '영약의 차례', text: '영약은 혼자 먹지 않는다고 했다. 기운이 날뛸 때 등 뒤에서 잡아 줄 사람이 있어야 한다.', month: mo, options: opts };
+    const ch = yield { ask: '영약의 차례', text: fresh(P, 'ex_q', ['영약은 혼자 먹지 않는다고 했다. 기운이 날뛸 때 등 뒤에서 잡아 줄 사람이 있어야 한다.', '약효가 도는 밤에는 누군가 문 앞을 지켜야 한다. 기운이 길을 잃으면 혼자서는 되돌리지 못한다.', '함을 품에 넣고 처소로 돌아왔다. 언제, 누구 곁에서 녹일지 정해야 한다.', '손바닥 위의 환약이 따뜻했다. 영약을 녹이는 밤에는 호법이 있어야 한다고 윗사람들은 늘 말했다.']), month: mo, options: opts };
     const pick = (opts[ch] || opts[opts.length - 2])[0]; say(P, `▸ ${pick}`, 'pick', mo);
     if (/간직한다/.test(pick)) { LIFE.keepPill(P, g, f.n, '', f.id); say(P, '영약을 기름종이에 싸서 품에 넣었다.', 'muted', mo); return; }
     const h = helpers.find(b => pick.startsWith(b.name));
     if (h) { h.bond += 10; say(P, `${J(h.name, '이가')} 정실 문 앞에 앉아 밤을 새웠다. 새벽 무렵 기운이 거꾸로 치솟자 등 뒤에서 손바닥이 닿았다. 기운이 제 길로 돌아갔다.`, 'bond', mo); P.flags.guarded = P.year; }
     else if (!check(P, '정신력', 60).ok) { say(P, '새벽에 기운이 날뛰었다. 혼자 붙잡느라 피를 한 모금 토했다.', 'ng', mo); I().hurtMe(P, 1, { kind: '내상', why: '호법 없이 영약을 녹이다' }); }
-    yield* I().eatPill(P, g, { fid: f.id });
+    yield* I().eatPill(P, g, { fid: f.id, alone: !h });
     return;
   }
   say(P, `${day} ${J(rival.name, '이가')} 앞으로 나갔다. 내 이름은 불리지 않았다.`, 'act', mo);

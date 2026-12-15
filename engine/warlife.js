@@ -166,6 +166,7 @@ const ORDERS = [
   { k: 'leave', just: false, sev: 2, t: '전령이 왔다. {ally}의 단이 저쪽에 에워싸였다. {boss:이} 내린 명은 하나다. "구하지 말고 물러나라. 미끼로 쓴다."', alt: '물러나는 척 길을 돌아 {ally}의 단을 빼낸다', altC: '지략', altDc: 55 },
 ];
 const PUN = ['근신', '곤장', '공로 삭감', '군옥', '사형 선고'];
+const PUN_V = ['근신 열흘', '곤장 스무 대', '공을 지우고 단을 반으로 줄이는 벌', '석 달 군옥', '참수'];
 const PUN_T = {
   0: '군막 밖 출입을 막는 근신 열흘이 내려졌다.',
   1: '진 앞에서 곤장 스무 대를 맞았다. 단원들이 고개를 돌렸다.',
@@ -234,7 +235,7 @@ function* punish(P, S, od, mo, sev) {
   const pal = (P.bonds || []).filter(b => b.alive !== false && !b.captive && (b.bond || 0) >= 50 && (b.realm || 0) >= 4 && !b.family).sort((a, b) => (b.realm || 0) - (a.realm || 0))[0];
   const opts = [['벌을 받아들인다', PUN[sev]], [pal ? `${pal.name}에게 구명을 청한다` : '변명한다', `풍모${pal ? `. ${J(pal.name, '이가')} 나서 준다면 벌이 가벼워진다` : '. 말이 통하면 벌이 가벼워진다'}`], ['밤을 틈타 진을 빠져나간다', '탈주. 사문과 맹에서 쫓기는 몸이 된다']];
   const auto = sev >= 4 ? (pung(P) >= 55 || pal ? 1 : 2) : sev >= 3 ? 1 : 0;
-  const ch = yield* ask(P, '항명죄', `군막에 끌려갔다. ${J(B.name, '이가')} 판결을 읽었다. ${PUN_T[sev]}`, opts, auto, mo);
+  const ch = yield* ask(P, '항명죄', `군막에 끌려갔다. ${J(B.name, '이가')} 판결을 읽었다. "군령을 어겼으니 ${PUN_V[sev]}에 처한다."`, opts, auto, mo);
   if (ch === 2) return yield* desert(P, S, mo);
   if (ch === 1) {
     st.plead++;

@@ -127,10 +127,11 @@ function* avengerYear(P) {
     yield* i.applyFx(P, ['align-3', 'infamy+150']);
     return;
   }
+  const spot = /^찻집/.test(text) ? '찻집' : /수레|길을 비키/.test(text) ? '길' : '객잔';
   const n = i.makeNpc(P, `${foe.name}의 수하`, [-1, 0]); n.org = foe.org;
-  const r = yield* i.fightAsk(P, n, '객잔의 칼부림', { why: `${foe.name}의 이름` });
+  const r = yield* i.fightAsk(P, n, `${spot}의 칼부림`, { why: `${foe.name}의 이름` });
   if (!P.alive) return;
-  i.say(P, r && r.win ? `객잔 바닥에 피가 고였다. ${foe.name}의 귀에도 곧 들어갈 것이다. 놈이 이제 나를 경계할 것이다.` : '분을 못 이겨 휘두른 칼은 무디었다. 얻어맞고 객잔에서 쫓겨났다.', r && r.win ? 'act' : 'ng', P.month);
+  i.say(P, r && r.win ? `${spot === '길' ? '길바닥' : spot + ' 바닥'}에 피가 고였다. ${foe.name}의 귀에도 곧 들어갈 것이다. 놈이 이제 나를 경계할 것이다.` : `분을 못 이겨 휘두른 칼은 무디었다. 얻어맞고 ${spot === '길' ? '길가로 밀려났다' : spot + '에서 쫓겨났다'}.`, r && r.win ? 'act' : 'ng', P.month);
   yield* i.applyFx(P, ['infamy+100']);
 }
 
