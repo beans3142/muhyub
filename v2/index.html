@@ -707,7 +707,7 @@ body{background:var(--bg);color:var(--ink)}
 .scene-message .scene-line b,.scene-message .hi-n,.scene-message .hi-f,.scene-message .hi-p{color:#f2b65e!important}
 @media(max-width:1100px){.scene-message{margin:0 -14px -14px!important;width:calc(100% + 28px)!important}}
 @media(max-width:700px){.scene-message{margin:0 -10px -10px!important;width:calc(100% + 20px)!important;padding:14px 16px!important}.scene-message .scene-line{font-size:16px!important}}
-</style><script src="v2/skillfx.js?v=20261215fx5"></script><link rel="stylesheet" href="v2/cast-visuals.css?v=20261213evtax1"></head><body>
+</style><script src="v2/combat/draft/wakefx.js?v=20261215ink3"></script><script src="v2/skillfx.js?v=20261215ink2"></script><link rel="stylesheet" href="v2/cast-visuals.css?v=20261213evtax1"></head><body>
 <section id="intro"><h1>강호 천만 분의 일</h1><div class="sub">단 한 번의 무림 일생 · 강호에 남기는 나의 이야기</div><div id="guide"></div>
   <button class="go" id="goBtn">태어나기</button> <a id="combatLink" href="v2/combat/" style="display:inline-block;margin:8px 10px;padding:8px 13px;border:1px solid var(--line);border-radius:5px;color:var(--jade);text-decoration:none">전투 방식 6종 비교 ↗</a> <label class="mut" style="margin-left:12px"><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label>
   <div class="unls" id="unls"></div><p class="mut" id="past"></p><div id="chron"></div>
@@ -1190,7 +1190,7 @@ function story() {
     }
     else if (cur && cur.r && cur.r._grow) { const r = cur.r, gi = r._img || (bg ? `art/bg/${bg}.webp` : ''); st.classList.remove('train-art', 'wash');
       let cx = $('cineFx'); if (!cx) { cx = document.createElement('div'); cx.id = 'cineFx'; cx.className = 'cine'; st.prepend(cx); }
-      const ck = r.title + '|' + r._head; if (cx.dataset.k !== ck) { cx.dataset.k = ck; cx.style.setProperty('--fc', facTheme().c1); cx.className = 'cine' + (r._kind === 'wall' ? ' wall' : '') + (r._fx ? ` fx fx-${r._fx}` : ''); cx.innerHTML = `<div class="cimg" style="background-image:url(${gi})"></div>${r._kind === 'wall' ? '' : '<div class="sweep"></div>'}${r._book ? `<img class="cbook" src="${r._book.src}" data-pal="${r._book.pal}" onload="palSwap(this)" alt="">` : ''}<div class="ctitle"><small>${esc(r.title)}</small><b>${hiText(r._head)}</b><i></i><em>${esc(r._sub || '')}</em></div>`; r._t0 = Date.now(); if (r._fx) skillFx(r._fx); }
+      const ck = r.title + '|' + r._head; if (cx.dataset.k !== ck) { cx.dataset.k = ck; cx.style.setProperty('--fc', facTheme().c1); cx.className = 'cine' + (r._kind === 'wall' ? ' wall' : '') + (r._fx ? ` fx fx-${r._fx}` : ''); cx.innerHTML = `<div class="cimg" style="background-image:url(${gi})"></div>${r._kind === 'wall' ? '' : '<div class="sweep"></div>'}${r._book ? `<img class="cbook" src="${r._book.src}" data-pal="${r._book.pal}" onload="palSwap(this)" alt="">` : ''}<div class="ctitle"><small>${esc(r.title)}</small><b>${hiText(r._head)}</b><i></i><em>${esc(r._sub || '')}</em></div>`; r._t0 = Date.now(); if (r._fx) skillFx(r._fx, r); }
       st.classList.add('cine-on'); st.classList.toggle('fxon', !!r._fx); }
     else st.classList.remove('train-art', 'wash'); if (!(cur && cur.r && cur.r._grow)) st.classList.remove('cine-on', 'fxon'); }
   const cards = P.log.filter(c => c.lines.length), from = Math.max(0, cards.length - shown);
@@ -1970,7 +1970,7 @@ const FX_REALM = { 4: 'qi', 5: 'gang', 6: 'flower', 7: 'heaven', 8: 'heaven' };
 const FX_TRAIT = { 삼화취정: 'flower', 오기조원: 'five', 환골탈태: 'bone', '두 번째 환골탈태': 'bone', '임독양맥 타통': 'meridian', '생사현관 타통': 'meridian', 천인합일: 'heaven', 반로환동: 'youth', 반박귀진: 'calm', 한서불침: 'calm', '입마 / 탈마': 'demon', 심마: 'demon', 마두화: 'demon', 만독불침: 'poison', 백독지체: 'poison', 천독지체: 'poison', 만독지체: 'poison', 금강불괴: 'iron', 도검불침: 'iron', 철골: 'iron' };
 // 소속의 컨셉 컬러(제목의 소속 이름, 이펙트 선 색)
 function facTheme() { const P = P_(), f = P && P.member && L.facDef ? L.facDef(P.member.fid) : null; return window.SKFX_THEME ? window.SKFX_THEME(f) : { c1: '#ffcf6a' }; }
-function skillFx(kind) { if (window.SKFX) window.SKFX(kind, facTheme()); }
+function skillFx(kind, r) { if (window.SKFX) window.SKFX(kind, facTheme(), { onEnd: skipped => { if (skipped && r) r._t0 = 0; } }); } // 건너뛰면 다음 장으로 바로 넘길 수 있다
 function fxOf(m) {
   if (!m) return null;
   if (m.kind === 'gate') return FX_GATE[m.gate] || 'qi';

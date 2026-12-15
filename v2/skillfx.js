@@ -235,6 +235,7 @@
     opts = opts || {}; ensureCss();
     if (opts.fight) { document.querySelectorAll('.skfx').forEach(e => e.remove()); return fightFx(kind, theme || themeOf(null), Math.max(0.25, opts.speed || 1)); }
     const th = theme || themeOf(null), SPD = Math.max(0.25, opts.speed || 1), FIGHT = !!opts.fight;
+    if (window.INKGATE) return window.INKGATE(kind, th, opts); // 2026-12-15 먹 연출로 바꿈(wakefx.js). 아래 빛 선 연출은 INKGATE가 없을 때만
     document.querySelectorAll('.skfx').forEach(e => e.remove());
     const ov = document.createElement('div'); ov.className = 'skfx' + (FIGHT ? ' fight' : ''); ov.innerHTML = '<canvas></canvas>'; document.body.appendChild(ov);
     const cv = ov.firstChild, ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);

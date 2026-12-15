@@ -38,7 +38,7 @@
   const fxKind = e => e.k === 'dono' ? 'heaven' : 'myo-' + (e.myo || '평');
   window.WAKE_FX = fxKind;
   window.WAKE = function (e) {
-    if (window.WAKEFX) { const sec = window.WAKEFX(e, null, { speed: window.BOUT_SPEED || 1, theme: THEME }); return new Promise(r => setTimeout(r, sec * 1000)); } // 무공별 연출(wakefx.js)
+    if (window.WAKEFX) return new Promise(r => { let done = false; const end = () => { if (!done) { done = true; r(); } }; const sec = window.WAKEFX(e, null, { speed: window.BOUT_SPEED || 1, theme: THEME, onEnd: end }); setTimeout(end, sec * 1000 + 600); }); // 무공별 연출(wakefx.js)
     if (window.SKFX) {
       const spd = window.BOUT_SPEED || 1, sec = window.SKFX(fxKind(e), THEME || (window.SKFX_THEME && window.SKFX_THEME(null)), { fight: true, speed: spd });
       return new Promise(r => setTimeout(r, sec * 1000));
