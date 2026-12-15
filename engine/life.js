@@ -1198,7 +1198,15 @@ function kidPow(g, age, real) { return Math.pow(Math.max(10, g) / 50, 2.2) * Mat
 function npcWuwei(n, state = 1) {
   if (n.realm === 0) return 6 + n.qiK * 4;
   const mu = TECH[n.g] * Math.pow(n.sung / 12, 1.4) * (n.sung >= 12 ? 1.15 : 1);
-  return BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (n.edge && LIFE.EG ? LIFE.EG.mulN(n) : 1) * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/arms.js)
+  return BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (LIFE.EG ? LIFE.EG.mulN(n) : 1) * npcSeason(n) * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/arms.js)
+}
+// 절정 위의 NPC가 쌓은 묘리(2026-12-15 감사: 같은 경지 싸움에서 절정 100%·초절정 97%를 이겼다. 나는 묘리·경지 밖의 힘으로 두 배 반을 더 받는데
+// NPC에게는 그 몫이 없었다). 경지가 높고 나이가 들수록 그 경지에서 오래 버틴 사람이다. 고유한 강함(edge)은 그 위에 따로 곱한다
+const NPC_SEASON = [1, 1, 1, 1, 2.5, 8, 9, 10, 10];
+function npcSeason(n) {
+  if (!n || (n.realm || 0) < 4) return 1;
+  const age = n.age || 40, af = 0.75 + 0.5 * clamp((age - 25) / 35, 0, 1);
+  return 1 + (NPC_SEASON[Math.min(8, n.realm)] - 1) * af;
 }
 // 가늠: 내가 상대를 어떻게 보나
 function perceive(P, n) {
@@ -2482,7 +2490,7 @@ LIFE.traitProse = function (t, P) {
   if (fx.bdcap) out.push('단련으로 오를 수 있는 끝이 남보다 높다');
   if (fx.prodigy) out.push(fx.prodigy >= 1 ? '드러나면 고수와 문파가 제자로 삼으려 다투고, 맞선 편이 견제한다' : '드러나면 고수와 문파가 눈독을 들인다');
   // 원문에서 숫자·기호가 든 대목은 위에서 말로 옮겼으니 버리고, 말로만 된 대목을 남긴다
-  const rest = String(t.e || '').split(/[,]\s*/).map(x => x.trim()).filter(x => x.length >= 3 && !/[0-9`×±+−%]|판정|배율|상한|DC/.test(x));
+  const rest = (/[0-9`×±+−%]/.test(String(t.e || '')) ? String(t.e || '').split(/[,]\s*|\.\s+/) : String(t.e || '').split(/\.\s+/)).map(x => x.trim().replace(/\.+$/, '')).filter(x => x.length >= 3 && !/[0-9`×±+−%]|판정|배율|상한|DC/.test(x));
   const all = out.concat(rest);
   return all.length ? all.join('. ') + '.' : '어떤 결인지 아직 잘 모르겠다.';
 };

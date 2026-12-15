@@ -24,6 +24,7 @@ B.band = function (P) {
   return '중';
 };
 // ---------- 손 가르기: 바탕 선택지의 판정 갈래·효과·글 ----------
+const VIOLENT = new Set(['칼', '모질게']);
 const fxOf = c => [].concat(c.ok || [], c.bad || []).join(' ');
 B.handOf = function (c) {
   if (!c || c._src || c.input) return null;
@@ -69,7 +70,10 @@ B.choices = function (P, t, chs, npc) {
     const a = Object.assign({}, c, { t: `${txt} 「${label}」`, ok: (c.ok || []).concat(v.ok || []), bad: (c.bad || []).concat(v.bad || []), r: tailOn(c.r, fill(v.tail || '', npc)), _bent: key === 'g' ? val : 'band:' + val, _hand: v.h, traitCh: true });
     if (v.dc != null && c.dc != null) a.dc = Math.max(0, c.dc + v.dc);
     delete a.need;
-    used.add(txt); out.push(a);
+    used.add(txt);
+    // 칼·모진 길은 바탕 길을 내 식으로 바꿔 그린다(덧붙이지 않는다). 덧붙이면 싸움 길의 몫이 늘어 서른 전 죽음이 셋에 하나 더 늘었다(2026-12-15 측정)
+    if (VIOLENT.has(v.h)) { const k = chs.indexOf(c); if (k >= 0) { a._src = 'bent'; a.tagged = true; chs[k] = a; return; } }
+    out.push(a);
   };
   const g = topTemper(P);
   // stance가 이미 같은 성정의 길을 냈으면 겹치지 않게 그 성정은 건너뛴다

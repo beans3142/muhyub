@@ -133,14 +133,31 @@ const L = LIFE, V = L.V3;
   eq('손: 모질게', B.handOf({ t: '겁을 준다', c: '위압', ok: ['infamy+3'] }), '모질게');
   const mk = (align) => { const P = V2.create({ seed: 11, start: 'il' }); P.age = 20; P.align = align; P.alive = true; return P; };
   const base = [{ t: '맞선다', c: '싸움', dc: 50, ok: [], bad: [], r: { ok: '이겼다.' } }, { t: '물러난다', c: '없음', ok: [], bad: [], r: { ok: '물러났다.' } }];
-  let sa = 0, je = 0; for (let i = 0; i < 20; i++) { const P1 = mk(-60), P2 = mk(60); sa += B.choices(P1, { id: 'x' }, base.slice(), { name: '갑' }).length; je += B.choices(P2, { id: 'x' }, base.slice(), { name: '갑' }).length; }
+  let sa = 0, je = 0; for (let i = 0; i < 20; i++) { const P1 = mk(-60), P2 = mk(60); const c1 = base.map(c => Object.assign({}, c)), c2 = base.map(c => Object.assign({}, c)); sa += B.choices(P1, { id: 'x' }, c1, { name: '갑' }).length + c1.filter(c => c._src === 'bent').length; je += B.choices(P2, { id: 'x' }, c2, { name: '갑' }).length + c2.filter(c => c._src === 'bent').length; }
   ok('성향: 사·정 구간이 바탕 길을 다시 그린다', sa > 10 && je > 10);
-  const P3 = mk(-60), v = B.choices(P3, { id: 'x' }, base.slice(), { name: '갑' })[0];
+  { const P6 = mk(-60), c6 = base.map(c => Object.assign({}, c)); B.choices(P6, { id: 'x' }, c6, { name: '갑' }); ok('성향: 싸움 길은 덧붙지 않고 바꿔 그린다(싸움 길 수가 늘지 않는다)', c6.filter(c => c.c === '싸움').length === 1); }
+  const P3 = mk(-60), c3 = base.map(c => Object.assign({}, c)), v = B.choices(P3, { id: 'x' }, c3, { name: '갑' })[0] || c3.find(c => c._src === 'bent');
   ok('성향: 결과 글에 한 문장이 붙는다', !v || / /.test(String(v.r.ok)) && String(v.r.ok).length > '이겼다.'.length);
   const P4 = mk(0); B.of(P4); for (let i = 0; i < 12; i++) B.feed(P4, { t: '겁을 준다', c: '위압', ok: ['infamy+3'] }, null);
   ok('성향: 모진 길을 거듭 고르면 냉정이 오른다', B.of(P4).v.cold >= 50);
   const P5 = mk(0); P5.traits.push({ n: '천살성', fx: {} }); P5.flags = P5.flags || {}; const r0 = P5.real || 0; L.KS.onKill(P5, { realm: 0 });
   ok('천살성: 살인이 살기와 실전을 쌓는다', P5.flags.ks.sal >= 1 && P5.real > r0 && P5.trigger >= 2);
+}
+{ // 무협 클리셰 특성 백 가지(data/traits_k50.js, engine/growk.js)
+  const GK = globalThis.GROWTH_K50 || [];
+  ok('클리셰 후천 특성이 실렸다', GK.length >= 40);
+  const P = V2.create({ seed: 21, start: 'il' }); P.age = 40; P.realm = 5; P.alive = true;
+  let thrown = 0; for (const g of GK) { try { new Function('P', 'c', 'T', 'relPeople', 'mainArt', 'isHead', 'sideOf', 'LIFE', `return (${g.rule});`)(P, P.cnt || {}, () => false, L._in.relPeople, L.mainArt, L._in.isHead, L._in.sideOf, L); } catch (e) { thrown++; } }
+  eq('클리셰 후천 특성 조건이 모두 돈다', thrown, 0);
+  const all = (globalThis.TRAITS || []).concat(globalThis.TRAITS_MINOR || [], globalThis.TRAITS_ACQ || []).filter(t => /^[bg]_k\d\d$/.test(t.id || ''));
+  ok('클리셰 특성 아흔다섯 가지가 목록에 있다', all.length >= 95);
+  ok('클리셰 특성마다 한 줄 설명이 있고 숫자가 없다', all.every(t => (globalThis.TRAIT_LINE || {})[t.n] && !/[0-9]/.test(globalThis.TRAIT_LINE[t.n])));
+}
+{ // 천살성: 붉은 영패를 받으면 두세 해 뒤 값을 받으러 온다
+  const P = V2.create({ seed: 31, start: V2.START_IDS[2] }); P.alive = true; P.age = 25; P.realm = 3; P.year = 1520; P.auto = false;
+  P.traits.push(globalThis.TRAITS.find(t => t.n === '천살성')); P.flags.ks = { sal: 1, kills: 2, pub: 1517, y: null, held: 0, fed: 0 }; P.flags.ksCourt = { fid: 'demon', y: 1517 }; P.R = () => 0.1;
+  const g = L.KS.year(P); let r = g.next(), k = 0, asked = 0; while (!r.done && k++ < 300) { if (r.value && r.value.ask) asked++; r = g.next(r.value && r.value.ask ? 0 : undefined); }
+  ok('천살성: 영패의 값을 받으러 온다', asked >= 1 && P.flags.ksCourt.done === 1520 && (P.infamy || 0) > 0);
 }
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');

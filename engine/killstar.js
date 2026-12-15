@@ -64,12 +64,44 @@ KS.year = function* (P) {
       s.fed++; s.sal = Math.min(20, s.sal + 1); P.align = (P.align || 0) - 4; P.real = (P.real || 0) + 200;
       if (LIFE.MAD && LIFE.MAD.st) { const m = LIFE.MAD.st(P); m.pts = Math.min(120, (m.pts || 0) + 12); } // 광기가 쌓인다(engine/madness.js가 해마다 단계를 정한다)
       X.say(P, '살기를 억누르지 않았다. 칼이 가벼워졌다. 사람들이 나를 피해 길을 돌아갔다.', 'muted');
+      // 곁의 사람이 붙잡는다(여러 작품의 공통: 살성을 멈추는 것은 정 깊은 사람이다). 살기는 그대로지만 광기는 한 걸음 물러난다
+      const near = X.relPeople ? X.relPeople(P, ['배우자', '정인', '의형제', '벗']).filter(n => n.alive !== false && !n.missing && (n.bond || 0) >= 60) : [];
+      if (near.length && P.R() < 0.4) {
+        const n = X.pk(P, near);
+        if (LIFE.MAD && LIFE.MAD.st) { const m = LIFE.MAD.st(P); m.pts = Math.max(0, (m.pts || 0) - 10); }
+        n.bond = Math.min(100, (n.bond || 0) + 5);
+        X.say(P, `그날 밤 ${X.J(n.name, '이가')} 말없이 칼을 쥔 내 손목을 잡았다. 뿌리칠 수 있었다. 뿌리치지 않았다.`, 'bond');
+      }
     } else {
-      s.held++; s.sal = Math.max(0, s.sal - 3);
-      if (LIFE.MAD && LIFE.MAD.st) { const m = LIFE.MAD.st(P); if (!(m.rage > 0)) m.pts = Math.max(0, (m.pts || 0) - 20); }
-      X.say(P, '석 달을 좌선으로 보냈다. 살기가 가라앉자 칼끝이 둔해졌지만, 눈빛은 다시 사람의 것이 되었다.', 'muted');
+      s.held++;
+      // 스승이 곁에 있으면 함께 누른다(살성을 거둔 스승의 구조는 여러 작품에 있다). 혼자 좌선하는 것보다 깊이 가라앉는다
+      const tch = X.relPeople ? X.relPeople(P, ['스승']).find(n => n.alive !== false && !n.missing && (n.bond || 0) >= 50) : null;
+      s.sal = Math.max(0, s.sal - (tch ? 5 : 3));
+      if (LIFE.MAD && LIFE.MAD.st) { const m = LIFE.MAD.st(P); if (!(m.rage > 0)) m.pts = Math.max(0, (m.pts || 0) - (tch ? 30 : 20)); }
+      X.say(P, tch ? `${X.J(tch.name, '이가')} 석 달 동안 내 곁에서 함께 좌선했다. 살기가 치밀 때마다 스승의 숨소리가 먼저 들렸다. 칼끝은 둔해졌지만, 눈빛은 다시 사람의 것이 되었다.` : '석 달을 좌선으로 보냈다. 살기가 가라앉자 칼끝이 둔해졌지만, 눈빛은 다시 사람의 것이 되었다.', 'muted');
     }
     return;
+  }
+  // 영패를 받은 뒤: 두세 해 안에 그쪽이 값을 받으러 온다(영패를 받고 아무 일도 없던 길을 메운다)
+  if (s.pub != null && P.flags.ksCourt && !P.flags.ksCourt.done && P.year - P.flags.ksCourt.y >= 2 && P.R() < 0.5) {
+    const kc = P.flags.ksCourt, f = X.facDef ? X.facDef(kc.fid) : null; kc.done = P.year;
+    if (f && (!X.factionAlive || X.factionAlive(P, f.id))) {
+      const n = X.makeNpc(P, '호법', [1, 1], { martial: true }); n.org = f.n; n.fid = f.id; n.t = f.t;
+      const text = `품에 넣어 두었던 붉은 영패가 뜨거워진 밤, ${f.n}의 ${X.J(n.name, '이가')} 찾아왔다. "영패를 받았으면 값을 치러야지. 정파 표국 하나가 우리 길을 막고 있다. 살성의 칼로 길을 터라."`;
+      const ch = P.auto ? (P.align <= -30 ? 0 : 1) : yield { ask: '붉은 영패의 값', text, who: n, options: [['길을 튼다', '그쪽의 사람이 된다. 이름에 피가 묻는다'], ['영패를 돌려준다', '그쪽의 원한을 산다. 칼부림이 날 수 있다']] };
+      X.say(P, text, 'muted');
+      if (ch === 0) {
+        if (X.repAdd) X.repAdd(P, f.id, 30); P.infamy = (P.infamy || 0) + 150; P.align = (P.align || 0) - 8; P.real = (P.real || 0) + 120; P.kills = (P.kills || 0) + 3; s.sal = Math.min(20, s.sal + 2);
+        X.say(P, '그 밤 표국의 깃발이 불탔다. 사람들은 「살성이 마도에 섰다」고 수군거렸다.', 'big');
+        P.events.push(`${P.age}세에 붉은 영패의 값으로 ${f.n}의 길을 텄다`);
+      } else {
+        if (X.repAdd) X.repAdd(P, f.id, -40);
+        X.say(P, '영패를 탁자에 내려놓았다. 호법의 눈이 가늘어졌다.', 'muted');
+        const r = yield* X.fightAsk(P, n, '영패를 돌려준 값', { lethal: true });
+        if (P.alive && r && r.win) X.say(P, '영패는 피 묻은 채 그쪽으로 돌아갔다. 그 뒤로 그쪽은 나를 이름으로 부르지 않았다.', 'muted');
+      }
+      return;
+    }
   }
   // 드러난 뒤: 정파의 견제 또는 마도의 포섭
   if (s.pub == null || P.age < 18 || P.year - s.pub < 1 || (s.cY && s.cY > P.year - 3) || P.R() >= 0.18) return; // 아이를 베러 오지는 않는다. 자라는 것이 보일 때 온다

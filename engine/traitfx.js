@@ -158,7 +158,7 @@ function heartYear(P) {
   if (cut >= 10 && !c.tfHeartSay) { c.tfHeartSay = 1; I().say(P, '피를 묻힌 손을 씻어도 마음 한쪽이 굳어 가는 것이 느껴졌다.', 'muted'); }
 }
 TF.year = function (P) {
-  alignYear(P); realYear(P); heartYear(P); condYear(P); if (LIFE.BENT) LIFE.BENT.year(P);
+  alignYear(P); realYear(P); heartYear(P); condYear(P); if (LIFE.BENT) LIFE.BENT.year(P); if (LIFE.GK) LIFE.GK.year(P); // 살면서 붙는 클리셰 특성(engine/growk.js)
   P.align = Math.max(-100, Math.min(100, P.align || 0)); // 정사는 ±100 안에서 움직인다(다섯 곳이 자르지 않아 −121까지 내려갔다)
   P.flags.tfLethal = (P.cnt || {}).생사결 || 0;
   // 행운아: 해마다 확인 굴림 하나를 다시 굴린다(쓰지 않은 것은 쌓이지 않는다)
