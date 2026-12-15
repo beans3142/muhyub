@@ -30,7 +30,7 @@ const namedMissing = NAMED.filter(n => n.art && !ARTS.some(a => a.n === n.art));
 assert.deepEqual(namedMissing.map(n => n.name), [], 'named arts must resolve');
 for (const saga of SAGAS) {
   const ids = new Set(saga.ch.map(c => c.id));
-  for (const ch of saga.ch) for (const c of ch.ch) for (const next of [].concat(c.go || [])) assert(ids.has(next), `${saga.id}:${ch.id} -> ${next}`);
+  for (const ch of saga.ch) for (const c of ch.ch) for (const next of [].concat(c.go || []).filter(x => x != null) /* 배열 안의 null은 그 결과에서 이야기가 끝난다는 뜻(engine/life.js saga) */) assert(ids.has(next), `${saga.id}:${ch.id} -> ${next}`);
 }
 function make(seed, custom = {}) {
   const P = LIFE.create({ seed, noWorld: true, custom: { year: 1450, ...custom } });

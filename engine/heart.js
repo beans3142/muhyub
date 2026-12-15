@@ -292,7 +292,7 @@ H.soldYear = function* (P) {
       else if (cap.where === '대갓집') { P.st.학식 = (P.st.학식 || 0) + 8;LIFE.CONT?.study(P,25,'행랑채에서 글공부를 엿듣고 따라 쓰기'); say(P, '서당 창밖에서 천자문의 소리와 몇 글자를 짝지어 외웠다. 외운 소리와 혼자 글을 읽는 일은 달랐다.', 'ok', mo); }
       else if (cap.where === '객잔') { if (giveArt && !P.arts.length && cap.learnProgress>=3) giveArt(P, '삼류', null, '객잔 뒤뜰에서 낭인의 수련을 엿보며 익혔다'); else { P.st.반응 = (P.st.반응 || 0) + 6; say(P, '밤마다 장작더미 뒤에서 낭인의 발놀림을 흉내 냈다.', 'ok', mo); } }
       else { P.st.체력 = (P.st.체력 || 0) + 8; P.st.근력 = (P.st.근력 || 0) + 6; say(P, '돌짐을 지고 비탈을 뛰어오르게 되었다. 감독이 혀를 찼다.', 'ok', mo); }
-    } else { hurtMe(P, 1); say(P, '들켜서 매를 맞았다. "종놈이 무슨." 그래도 본 동작과 들킨 시각은 잊지 않았다. 다음에는 그때를 피해야 한다.', 'ng', mo); }
+    } else { say(P, '들켜서 매를 맞았다. "종놈이 무슨." 그래도 본 동작과 들킨 시각은 잊지 않았다. 다음에는 그때를 피해야 한다.', 'ng', mo); hurtMe(P, 1); }
   } else if (P.R() < 0.3) { cap.debt = Math.max(0, cap.debt - 6); say(P, `부지런하다며 주인이 몸값을 조금 깎아 주었다. 이제 ${money(cap.debt)} 남았다.`, 'muted', mo); }
   else if (c === opts.findIndex(o => o[0] === '묵묵히 일한다')) say(P, `${pick(P, ['한 해를 말없이 버텼다.', '눈에 띄지 않게 한 해를 넘겼다.', '시키는 일만 하며 한 해가 갔다.'])} 품삯 ${money(earn)}이 몸값에서 깎여 ${money(cap.debt)} 남았다.`, 'muted', mo);
   // 은인이 몸값을 대신 치러 주기도 한다
@@ -345,7 +345,7 @@ ARC.주벽 = function* (P, n, s, mo) {
     const c = yield ask(P, n, '술 냄새', `${I().J(k, '이가')} 술에 취해 들어온 밤이면 집 안이 숨을 죽인다.${lv >= 1 ? ` 술이 깨면 ${I().J(k, '은는')} 아무 일 없던 듯 군다. 그게 더 무섭다.` : ''}`, [['구석에 숨는다', ''], [sb ? `${sb.name}부터 감싼다` : (o ? `${I().J(o.rels.includes('어머니') ? '어머니' : '아버지', '을를')} 감싼다` : '이를 악문다'), '대신 맞는다'], ['맞선다', '']], mo);
     echo(P, `${I().J(k, '이가')} 술에 취해 들어왔다.`, ['구석에 숨었다', sb ? `${I().J(sb.name, '을를')} 감싸고 대신 맞았다` : o ? `${I().J(o.rels.includes('어머니') ? '어머니' : '아버지', '을를')} 감싸고 대신 맞았다` : '이를 악물고 맞았다', '맞섰다'][c], mo);
     if (c === 1) { hurtMe(P, 1); if (sb) bump(sb, 15); else if (o) bump(o, 10); gainTrait(P, '맞으며 자란 몸', '매를 대신 받아 냈다.'); }
-    else if (c === 2) { const g = grade(check(P, '의지', 60, 0, '맞섬')); if (g >= 3) { say(P, `${k}의 팔목을 붙잡았다. ${I().J(k, '이가')} 처음으로 멈칫했다.`, 'ok', mo); s.cracked = true; } else { hurtMe(P, g === 0 ? 2 : 1); say(P, '더 크게 맞았다.', 'ng', mo); } bump(n, -10); }
+    else if (c === 2) { const g = grade(check(P, '의지', 60, 0, '맞섬')); if (g >= 3) { say(P, `${k}의 팔목을 붙잡았다. ${I().J(k, '이가')} 처음으로 멈칫했다.`, 'ok', mo); s.cracked = true; } else { say(P, '더 크게 맞았다.', 'ng', mo); hurtMe(P, g === 0 ? 2 : 1); } bump(n, -10); }
     else say(P, '아궁이 옆에 웅크려 새벽을 기다렸다.', 'muted', mo);
     next(P, s, 1, 2); return;
   }
@@ -418,7 +418,7 @@ ARC.시기 = function* (P, n, s, mo) {
     } else if (v === '누명') {
       const c = yield ask(P, n, '사라진 비급', `장경각의 비급 한 권이 사라졌다. ${I().J(n.name, '이가')} 장로들 앞에서 나를 지목했다.${lv >= 1 ? ' 사부의 손끝이 떨리고 있었다.' : ''}`, [['결백을 밝힌다', '지략'], ['말없이 벌을 받는다', ''], ['사부를 의심한다고 말한다', '증거가 없으면 더 험해진다']], mo);
       echo(P, `${I().J(n.name, '이가')} 비급 도난을 내게 씌웠다.`, ['결백을 밝히려 했다', '말없이 벌을 받았다', '사부를 의심한다고 말했다'][c], mo);
-      if (c === 0) { const g = grade(check(P, '지략', 60, lv * 5, '누명')); if (g >= 3) { say(P, `비급은 ${n.name}의 처소에서 나왔다. 장로들의 눈이 사부에게로 옮겨 갔다.`, 'big', mo); if (P.member) repAdd(P, P.member.fid, 10); done(P, s, 'exposed'); relSet(n, '원수', ['스승']); addHook(P, { k: '앙금', n, due: P.year + 3 + Math.floor(P.R() * 4), why: '누명이 드러난 일' }); return; } if (g === 2) say(P, '의심은 걷혔지만 비급은 끝내 나오지 않았다.', 'muted', mo); else { if (P.member) repAdd(P, P.member.fid, -10); hurtMe(P, 1); say(P, '곤장을 맞고 석 달 동안 뒷산 땔감을 했다.', 'ng', mo); } }
+      if (c === 0) { const g = grade(check(P, '지략', 60, lv * 5, '누명')); if (g >= 3) { say(P, `비급은 ${n.name}의 처소에서 나왔다. 장로들의 눈이 사부에게로 옮겨 갔다.`, 'big', mo); if (P.member) repAdd(P, P.member.fid, 10); done(P, s, 'exposed'); relSet(n, '원수', ['스승']); addHook(P, { k: '앙금', n, due: P.year + 3 + Math.floor(P.R() * 4), why: '누명이 드러난 일' }); return; } if (g === 2) say(P, '의심은 걷혔지만 비급은 끝내 나오지 않았다.', 'muted', mo); else { if (P.member) repAdd(P, P.member.fid, -10); say(P, '곤장을 맞고 석 달 동안 뒷산 땔감을 했다.', 'ng', mo); hurtMe(P, 1); } }
       else if (c === 1) { hurtMe(P, 1); s.pride -= 0.2; say(P, '곤장을 맞았다. 사부는 끝내 나를 보지 않았다.', 'ng', mo); }
       else { const g = grade(check(P, '지략', 75, lv * 8, '고발')); if (g >= 2) { say(P, `장로 하나가 ${n.name}의 처소를 뒤졌다. 비급이 거기 있었다.`, 'big', mo); done(P, s, 'exposed'); relSet(n, '원수', ['스승']); return; } if (P.member) repAdd(P, P.member.fid, -20); say(P, '스승을 모함한 제자라는 말이 산문 안에 돌았다.', 'ng', mo); }
     } else {
@@ -469,7 +469,7 @@ ARC.텃세 = function* (P, n, s, mo) {
       const g = grade(check(P, P.R() < 0.5 ? '체력' : '의지', 50, 0, '신고식'));
       if (g === 3) { s.respect = 2; bump(n, 15); say(P, '끝까지 해냈다. 고참 하나가 말없이 내 어깨를 쳤다.', 'ok', mo); }
       else if (g === 2) { s.respect = 1; say(P, '해냈다. 다음 날 온몸이 쑤셔 숟가락을 들지 못했다.', 'muted', mo); }
-      else { s.respect = 0; hurtMe(P, 1); say(P, '쓰러졌다. 고참들이 웃었다. 그 웃음이 오래 귀에 남았다.', 'ng', mo); }
+      else { s.respect = 0; say(P, '쓰러졌다. 고참들이 웃었다. 그 웃음이 오래 귀에 남았다.', 'ng', mo); hurtMe(P, 1); }
     } else if (c === 1) {
       const g = grade(check(P, '성품', 55, lv * 5, '넉살'));
       if (g >= 2) { s.respect = 1; bump(n, 10); say(P, '넉살 좋게 받아넘기며 술 한 순배를 돌렸다. 신고식은 흐지부지되었다.', 'ok', mo); if (!kid) P.wealth = Math.max(0, P.wealth - 3); }
@@ -493,7 +493,7 @@ ARC.텃세 = function* (P, n, s, mo) {
     const t = opts[c][0];
     if (t === '참는다') { if (P.R() < 0.4) gainTrait(P, '굽힐 줄 아는 허리', '참는 법을 배웠다.'); s.respect = (s.respect || 0) + 1; }
     else if (t === '윗선에 알린다') { const g = grade(check(P, '지략', 55, 0, '보고')); if (g >= 2) { say(P, `${I().J(n.name, '이가')} 문책을 받았다. 다른 고참들이 나를 슬슬 피하기 시작했다.`, 'muted', mo); s.grudge = true; } else { say(P, '윗선은 "고참 말을 들어라"고만 했다. 그날 밤 더 험한 꼴을 당했다.', 'ng', mo); hurtMe(P, 1); } }
-    else if (t === '정면으로 맞선다') { const r = yield* fightAsk(P, n, '고참과의 겨루기', { spar: true }); if (!P.alive) return; if (r && r.win) { s.respect = 3; s.grudge = true; say(P, `${I().J(n.name, '이가')} 이를 갈며 물러났다.`, 'big', mo); } else { hurtMe(P, 1); say(P, '또 졌다.', 'ng', mo); } }
+    else if (t === '정면으로 맞선다') { const r = yield* fightAsk(P, n, '고참과의 겨루기', { spar: true }); if (!P.alive) return; if (r && r.win) { s.respect = 3; s.grudge = true; say(P, `${I().J(n.name, '이가')} 이를 갈며 물러났다.`, 'big', mo); } else { say(P, '또 졌다.', 'ng', mo); hurtMe(P, 1); } }
     else { s.lever = weak; bump(n, -10); say(P, `${I().J(n.name, '을를')} 따로 불러 ${I().J(weak, '은는')} 것을 안다고 했다. 얼굴이 하얘졌다. 그 뒤로 내게 손대지 않았다.`, 'muted', mo); s.grudge = true; }
     next(P, s, 1, 3); return;
   }

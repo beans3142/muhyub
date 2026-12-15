@@ -75,7 +75,7 @@ function* surrender(P) {
   const opts = [['단전의 절반을 내준다', '내공이 반으로 준다. 그 자리에서 사면'], ['삼 년 옥살이를 받는다', '무림맹 지하 뇌옥. 나오면 사면']];
   const ch = yield* ask(P, '무림맹의 벌', `${J(elder.role, '이가')} 명부를 덮었다. "죄를 비는 자에게는 벌이 먼저다. 둘 중 하나를 골라라."`, opts, elder);
   i.say(P, `▸ ${opts[ch][0]}`, 'pick'); cnt(P, 'surrender');
-  if (ch === 0) { P.qi = Math.round(P.qi * 0.5 * 10) / 10; i.hurtMe(P, 2, { kind: '내상', why: '무림맹에 단전의 절반을 내주어' }); i.say(P, `${J(elder.role, '이가')} 내 단전에 손바닥을 댔다. 쌓아 온 기운의 절반이 빠져나갔다. 무릎이 꺾였지만 끝까지 소리를 내지 않았다.`, 'ng'); pardon(P, 'surrender'); }
+  if (ch === 0) { P.qi = Math.round(P.qi * 0.5 * 10) / 10; i.say(P, `${J(elder.role, '이가')} 내 단전에 손바닥을 댔다. 쌓아 온 기운의 절반이 빠져나갔다. 무릎이 꺾였지만 끝까지 소리를 내지 않았다.`, 'ng'); i.hurtMe(P, 2, { kind: '내상', why: '무림맹에 단전의 절반을 내주어' }); pardon(P, 'surrender'); }
   else { f.redeem = { k: 'surrender', until: P.year + 3, y: P.year }; yield* i.applyFx(P, ['jail:3']); }
 }
 // 큰 공: 정파가 사·마에게 밀리는 자리에 공적이 끼어든다

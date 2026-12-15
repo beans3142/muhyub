@@ -183,7 +183,7 @@ function* foeStep(P, mo) {
   if (!fightIt) return;
   const r = yield* i.fight(P, foe, {}); if (!P.alive) return;
   if (r && r.win) { yield* i.applyFx(P, ['fame+15'], foe); i.say(P, `「${x.ep}」에게서 받은 것으로 그를 꺾었다. ${i.J(foe.name, '이가')} 무릎을 짚고 일어나며 말했다. "…그 늙은이가 사람은 제대로 골랐군." 그는 다시 오겠다는 말 없이 떠났다.`, 'big', mo); i.meet(P, foe, '원수'); foe.bond = -20; }
-  else { i.hurtMe(P, 2, { kind: '외상', why: `「${x.ep}」의 원수에게 져서` }); i.say(P, `그는 쓰러진 나를 내려다보았다. "「${x.ep}」의 것을 들고 이 정도라니. 다음엔 끝을 보겠다." 원한은 그대로 남았다.`, 'ng', mo); i.meet(P, foe, '원수'); foe.bond = -50; }
+  else { i.say(P, `그는 쓰러진 나를 내려다보았다. "「${x.ep}」의 것을 들고 이 정도라니. 다음엔 끝을 보겠다." 원한은 그대로 남았다.`, 'ng', mo); i.hurtMe(P, 2, { kind: '외상', why: `「${x.ep}」의 원수에게 져서` }); i.meet(P, foe, '원수'); foe.bond = -50; }
 }
 
 // ---------- 맹세가 시험받는 날 ----------

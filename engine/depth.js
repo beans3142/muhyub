@@ -680,7 +680,7 @@ function* veinSlot(P, mo) {
   const pick = opts[ch][0];
   if (pick === '체질에 맞는 심법을 스스로 짓는다') {
     const r = check(P, '이해', 70, LIFE.aptMod(P.apt.오성, 2) + (hasTrait(P, '창안의 재능') ? 15 : 0));
-    if (!r.ok) { hurtMe(P, 2, { kind: '내상', why: '스스로 지은 운기로를 잘못 돌려' }); say(P, lay('막힌 맥을 피해 도는 길을 그려 보았다. 셋째 날 밤 기운이 그린 길을 벗어났다.', '피를 한 사발 토하고 쓰러졌다. 그래도 그린 종이는 버리지 않았다.'), 'ng', mo); return; }
+    if (!r.ok) { say(P, lay('막힌 맥을 피해 도는 길을 그려 보았다. 셋째 날 밤 기운이 그린 길을 벗어났다.', '피를 한 사발 토하고 쓰러졌다. 그래도 그린 종이는 버리지 않았다.'), 'ng', mo); hurtMe(P, 2, { kind: '내상', why: '스스로 지은 운기로를 잘못 돌려' }); return; }
     giveArt(P, '상승', null, '체질에 맞춰 스스로 지었다');
     cureVein(P, v, lay('남들의 심법은 막힌 맥 앞에서 다 멈췄다. 그래서 막힌 맥을 길로 삼는 심법을 그렸다.', '여섯 달 동안 종이 백 장을 버렸다. 백한 장째에 기운이 처음으로 끝까지 돌았다.', v.yang ? '넘치던 열이 그대로 무공이 되었다.' : '얼어붙던 기운이 그대로 무공이 되었다.'), mo);
     return;
@@ -1012,7 +1012,7 @@ D.sparResolve = function* (P, n) {
 };
 function sparKill(P, n, win, opts) {
   const { say, J, addFame, repAdd, facDef, addHook, hurtMe } = I();
-  if (!win) { hurtMe(P, 2, { why: '죽이려 덤볐다가 오히려 크게 당했다' }); say(P, `${J(n.name, '이가')} 살기를 읽고 칼을 거두지 않았다. 죽이려 덤빈 값을 몸으로 치렀다.`, 'ng'); return; }
+  if (!win) { say(P, `${J(n.name, '이가')} 살기를 읽고 칼을 거두지 않았다. 죽이려 덤빈 값을 몸으로 치렀다.`, 'ng'); hurtMe(P, 2, { why: '죽이려 덤볐다가 오히려 크게 당했다' }); return; }
   // 이름 없는 자들끼리의 일이면 무림맹까지 움직이지 않는다: 일류 이상이 끼었거나 한 지방에 이름이 난 뒤라야 공적이 된다
   const big = P.realm >= 3 || (n.realm || 0) >= 3 || I().stageOf(Math.max(P.fame, P.infamy)) >= 2;
   n.alive = false; n.died = P.year; P.kills = (P.kills || 0) + 1; P.deeds.비무살인 = (P.deeds.비무살인 || 0) + 1;

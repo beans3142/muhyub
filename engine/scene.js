@@ -486,9 +486,9 @@ SC.melee = function* (P, enemy, core) {
     const B = [['계속 싸운다', '', 'fore'], mine > 1 ? ['피해를 감수하고 물러난다', '사람은 잃겠지만 살아 나갈 것 같다', 'fore'] : ['몸을 빼 달아난다', '상처는 입겠지만 빠져나갈 것 같다', 'fore'], ['사생결단으로 앞장선다', mine > 1 ? '내가 앞서면 기세가 오를 것 같다. 다칠 수도 있을 것 같다' : '목숨을 걸면 뚫을 수도 있을 것 같다. 다칠 것 같다', 'fore'], ...(leaderLost ? [] : [[`적장 ${L.name}에게 곧장 달려든다`, '', 'fore']])];
     const b = yield { ask: '난전', text: `${mine > 1 ? `우리 ${LIFE.menWord(mine)}` : '나 혼자'}, 저쪽 ${LIFE.menWord(theirs)}이 남았다. ${aheadUs(m, mine > 1, mine < theirs)}.`, who: L, npc: L, options: B }; /* 칼을 섞는 중에는 적장의 첫인사·잡담을 붙이지 않는다(2026-12-08 QA: 난전 중 '저 집 국수를 드셔 보시오') */
     const pb = (B[b] || B[0])[0]; i.say(P, `▸ ${pb}`, 'pick');
-    if (/달아난다/.test(pb)) { i.hurtMe(P, 1, { kind: '외상', why: '포위를 뚫고 달아나다' }); i.say(P, '포위를 뚫고 몸을 뺐다. 등에 칼자국 하나를 얻었다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
+    if (/달아난다/.test(pb)) { i.say(P, '포위를 뚫고 몸을 뺐다. 등에 칼자국 하나를 얻었다.', 'ng'); i.hurtMe(P, 1, { kind: '외상', why: '포위를 뚫고 달아나다' }); return { win: false, retreat: true, outcome: '실패' }; }
     if (/물러난다/.test(pb)) { const lost = Math.round(mine * 0.15); i.loseMen(P, lost); i.say(P, lost ? `피해를 감수하고 물러났다. ${LIFE.menWord(lost)}을 더 잃었다.` : '피해를 감수하고 물러났다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
-    if (/사생결단/.test(pb)) { m += 0.7; if (P.R() < 0.35) i.hurtMe(P, 1, { why: '앞장서 싸우다' }); i.say(P, i.pk(P, ['맨 앞에서 칼을 휘둘렀다. 뒤따르는 함성이 커졌다.', '가장 먼저 뛰어들었다. 뒤에서 머뭇거리던 발소리가 따라붙었다.', '칼을 높이 들고 앞장섰다. 내 등을 보고 우리 쪽이 한 덩어리로 밀고 나갔다.']), 'big'); }
+    if (/사생결단/.test(pb)) { m += 0.7; if (P.R() < 0.35) i.say(P, i.pk(P, ['맨 앞에서 칼을 휘둘렀다. 뒤따르는 함성이 커졌다.', '가장 먼저 뛰어들었다. 뒤에서 머뭇거리던 발소리가 따라붙었다.', '칼을 높이 들고 앞장섰다. 내 등을 보고 우리 쪽이 한 덩어리로 밀고 나갔다.']), 'big'); i.hurtMe(P, 1, { why: '앞장서 싸우다' }); }
     if (/적장/.test(pb)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, battle: true }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else { m -= 1; leaderLost = true; } }
   }
   // 수장을 잃은 저쪽의 반응
@@ -535,7 +535,7 @@ SC.melee = function* (P, enemy, core) {
       } else if (/곳간/.test(pd)) {
         const ok = i.check(P, '은신', 50).ok;
         if (ok) { const c = Math.round(theirs * (3 + (enemy.avg || 1) * 4) * (0.6 + P.R() * 0.6)); P.wealth += c; i.say(P, `개 짖는 소리가 멎기를 기다려 뒤쪽 담을 넘었다. 곳간 자물쇠는 녹슬어 있었다. 은자 ${c}냥이 든 궤짝을 지고 나왔다.`, 'ok'); }
-        else { i.hurtMe(P, 1, { kind: '외상', why: '곳간을 털다 들켜' }); i.say(P, '곳간 문을 여는 순간 징이 울렸다. 빈손으로 담을 넘었다. 팔에 화살 한 대가 스쳤다.', 'ng'); }
+        else { i.say(P, '곳간 문을 여는 순간 징이 울렸다. 빈손으로 담을 넘었다. 팔에 화살 한 대가 스쳤다.', 'ng'); i.hurtMe(P, 1, { kind: '외상', why: '곳간을 털다 들켜' }); }
       } else i.say(P, '본거지의 위치를 눈에 담고 돌아섰다. 다친 이들이 먼저였다.', 'muted');
     }
     return core.finish(P, enemy, true, 0);

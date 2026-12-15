@@ -236,7 +236,7 @@ function* rampage(P, m) {
 function* fit(P, m) {
   const i = I(), J = i.J; m.fits++;
   const c = yield { ask: '발작', text: pk(P, ['저잣거리 한복판에서 기운이 거꾸로 치솟았다. 귓가에서 누가 「죽여라」 하고 속삭인다.', '술잔을 들던 손이 저절로 칼자루로 갔다. 눈앞의 사람들이 다 적으로 보인다.', '한밤중에 눈을 떴다. 손에 칼이 쥐여 있다. 문밖에서 누군가 내 이름을 부른다.']), options: [['이를 악물고 참는다', '정신력'], ['사람을 피해 산으로 달아난다', '몸을 상하더라도 곁을 비운다']] };
-  if (c === 1) { i.hurtMe(P, 1, { kind: '내상', why: '발작을 홀로 견디다' }); i.say(P, '산속 바위를 밤새 두드렸다. 날이 밝자 두 주먹이 터져 있었다. 그래도 아무도 다치지 않았다.', 'muted', P.month); m.pts = Math.max(0, m.pts - 2); return; }
+  if (c === 1) { i.say(P, '산속 바위를 밤새 두드렸다. 날이 밝자 두 주먹이 터져 있었다. 그래도 아무도 다치지 않았다.', 'muted', P.month); i.hurtMe(P, 1, { kind: '내상', why: '발작을 홀로 견디다' }); m.pts = Math.max(0, m.pts - 2); return; }
   const r = i.check(P, '정신력', 55 + (P.flags.ipma ? 10 : 0));
   if (r.ok) { i.say(P, '손톱이 손바닥을 파고들 때까지 주먹을 쥐었다. 발작이 지나갔다.', 'ok', P.month); m.pts = Math.max(0, m.pts - 3); return; }
   const near = P.bonds.filter(b => b.alive && !b.captive && !b.gone && b.rels.some(r => KIN.includes(r)));

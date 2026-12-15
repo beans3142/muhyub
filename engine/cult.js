@@ -141,7 +141,7 @@ function* purge(P, f, st) {
   } else {
     const r = i.check(P, '지략', 55);
     if (r.ok) { P.align = Math.min(100, P.align + 8); P.merit = Math.max(0, P.merit - 5); i.say(P, '불을 지르기 전 뒷산 길을 열어 두었다. 아이와 노인 몇이 어둠 속으로 빠져나갔다. 단주는 시신 수를 세지 않았다. 세었다면 모자랐을 것이다.', 'ok', P.month); }
-    else { P.merit = Math.max(0, P.merit - 20); i.hurtMe(P, 2, { kind: '외상', part: '등', why: '형당에서 매를 맞아' }); i.say(P, '뒷산 길목에 집법사가 먼저 와 있었다. 빼돌린 사람들은 그 자리에서 베였다. 나는 형당으로 끌려가 등에 피가 배도록 매를 맞았다. "교의 칼이 교를 거스르느냐."', 'ng', P.month); }
+    else { P.merit = Math.max(0, P.merit - 20); i.say(P, '뒷산 길목에 집법사가 먼저 와 있었다. 빼돌린 사람들은 그 자리에서 베였다. 나는 형당으로 끌려가 등에 피가 배도록 매를 맞았다. "교의 칼이 교를 거스르느냐."', 'ng', P.month); i.hurtMe(P, 2, { kind: '외상', part: '등', why: '형당에서 매를 맞아' }); }
   }
 }
 
@@ -278,16 +278,16 @@ function* gwanYear(P, f) {
     i.say(P, fill(e[2]), 'act', P.month);
     if (e[0] === 'pair') {
       if (c === 0) { const r = i.check(P, '근력', 45); if (r.ok) { g.pts += 2; p.bond -= 15; i.say(P, `${J(p.name, '이가')} 모래 위에 엎어졌다. 그날 밤 나는 밥을 먹었고 ${J(p.name, '은는')} 벽만 보고 누웠다.`, 'ok', P.month); } else { g.pts -= 1; i.say(P, `${J(p.name, '이가')} 내 밥그릇을 가져갔다. 미안하다는 눈빛이었지만 그릇은 돌려주지 않았다.`, 'ng', P.month); } }
-      else { const r = i.check(P, '정교', 55); p.bond -= 20; if (r.ok) { g.pts += 1; i.say(P, `${J(p.name, '이가')} 이긴 밥그릇을 밤중에 비웠다. 아침에 ${J(p.name, '은는')} 빈 그릇을 들고 방 안을 둘러보았다. 교관은 알고도 웃었다. "훔쳐 먹는 것도 힘이다."`, 'ok', P.month); } else { g.pts -= 1; i.hurtMe(P, 1, { kind: '외상', part: '등', why: '마도관 교관의 매를 맞아' }); i.say(P, `${J(p.name, '이가')} 깨어 교관을 불렀다. 등에 채찍을 맞았다. ${J(p.name, '은는')} 내 몫의 밥까지 받았다.`, 'ng', P.month); } }
+      else { const r = i.check(P, '정교', 55); p.bond -= 20; if (r.ok) { g.pts += 1; i.say(P, `${J(p.name, '이가')} 이긴 밥그릇을 밤중에 비웠다. 아침에 ${J(p.name, '은는')} 빈 그릇을 들고 방 안을 둘러보았다. 교관은 알고도 웃었다. "훔쳐 먹는 것도 힘이다."`, 'ok', P.month); } else { g.pts -= 1; i.say(P, `${J(p.name, '이가')} 깨어 교관을 불렀다. 등에 채찍을 맞았다. ${J(p.name, '은는')} 내 몫의 밥까지 받았다.`, 'ng', P.month); i.hurtMe(P, 1, { kind: '외상', part: '등', why: '마도관 교관의 매를 맞아' }); } }
     } else if (e[0] === 'poison') {
       if (c === 0) { const r = i.check(P, '지속', 50); if (r.ok) { g.pts += 1; i.say(P, '사흘 만에 열이 내렸다. 혀끝에 쓴맛이 오래 남았다.', 'ok', P.month); } else { if (P.R() < 0.05) { CU.stats.gwanMe = (CU.stats.gwanMe || 0) + 1; i.die(P, '마도관에서 먹은 독을 이기지 못하고', 'sick'); return; } i.hurtMe(P, 1, { kind: '내상', why: '마도관에서 먹은 독에' }); } }
       else { p.bond -= 30; g.pts += 1; if (P.R() < 0.45) { p.alive = false; p.died = P.year; CU.stats.gwanDead++; i.say(P, `사발을 먼저 비웠다. 새벽에 열이 내렸다. ${J(p.name, '은는')} 아침에 일어나지 않았다. 교관은 빈 사발을 보고 고개를 끄덕였다.`, 'ng', P.month); } else i.say(P, `사발을 먼저 비웠다. ${J(p.name, '은는')} 사흘을 앓고 일어나 나를 오래 쳐다보았다. 그 눈을 잊지 않을 것이다.`, 'ng', P.month); }
     } else if (e[0] === 'march') {
-      if (c === 0) { const r = i.check(P, '지속', 55); if (r.ok) { p.bond += 25; g.pts -= 1; i.say(P, `${J(p.name, '을를')} 업고 산을 넘었다. 교관은 명부의 내 이름 옆에 줄을 하나 그었다. "남을 업는 놈은 언젠가 업힌 놈 칼에 죽는다." ${J(p.name, '은는')} 고맙다는 말을 하지 않았다.`, 'ok', P.month); } else { i.hurtMe(P, 1, { kind: '외상', part: '다리', why: '설산에서 동기를 업고 가다' }); i.say(P, '둘 다 눈 속에 쓰러졌다. 뒤따르던 교관이 둘을 썰매에 던져 실었다. "다음엔 버리고 간다."', 'ng', P.month); } }
+      if (c === 0) { const r = i.check(P, '지속', 55); if (r.ok) { p.bond += 25; g.pts -= 1; i.say(P, `${J(p.name, '을를')} 업고 산을 넘었다. 교관은 명부의 내 이름 옆에 줄을 하나 그었다. "남을 업는 놈은 언젠가 업힌 놈 칼에 죽는다." ${J(p.name, '은는')} 고맙다는 말을 하지 않았다.`, 'ok', P.month); } else { i.say(P, '둘 다 눈 속에 쓰러졌다. 뒤따르던 교관이 둘을 썰매에 던져 실었다. "다음엔 버리고 간다."', 'ng', P.month); i.hurtMe(P, 1, { kind: '외상', part: '다리', why: '설산에서 동기를 업고 가다' }); } }
       else { g.pts += 1; if (P.R() < 0.6) { p.alive = false; p.died = P.year; CU.stats.gwanDead++; i.say(P, `돌아보지 않았다. 봄에 눈이 녹자 ${J(p.name, '이가')} 그 자리에서 나왔다고 한다.`, 'ng', P.month); } else { p.bond -= 40; i.say(P, `${J(p.name, '은는')} 기어서 돌아왔다. 발가락 셋을 잃었다. 그 뒤로 나와 눈을 마주치지 않는다.`, 'ng', P.month); } }
     } else if (e[0] === 'first') {
       if (c === 0) { g.pts += 2; P.kills = (P.kills || 0) + 1; P.align = Math.max(-100, P.align - 5); i.say(P, '칼이 생각보다 쉽게 들어갔다. 교관이 내 어깨를 두드렸다. 그 밤 꿈에 그 무사의 눈이 나왔다.', 'ng', P.month); if (P.flags.maHeart) { const q = i.qn(P); q.ma = Math.min(100, q.ma + 2); } }
-      else { g.pts -= 2; i.hurtMe(P, 1, { kind: '외상', part: '등', why: '마도관에서 벌을 받아' }); i.say(P, `칼을 내렸다. 교관이 다른 관생에게 칼을 넘겼다. 그는 망설이지 않았다. 나는 그 밤 형틀에 매달렸다.`, 'ng', P.month); }
+      else { g.pts -= 2; i.say(P, `칼을 내렸다. 교관이 다른 관생에게 칼을 넘겼다. 그는 망설이지 않았다. 나는 그 밤 형틀에 매달렸다.`, 'ng', P.month); i.hurtMe(P, 1, { kind: '외상', part: '등', why: '마도관에서 벌을 받아' }); }
     }
   }
   if (!P.alive) return;
@@ -569,7 +569,7 @@ function* spyHunt(P, f) {
   if (c === 1) { P.merit += 10; P.align = Math.max(-100, P.align - 6); m2.bond -= 20; fall(P, m1, `${J(m1.name, '은는')} 그날 밤 끌려가 돌아오지 않았다. 첩자였는지는 아무도 모른다. 대의 눈길이 나를 피했다.`); return; }
   const r = i.check(P, '의지', 50, P.realm * 6);
   if (r.ok) { m1.bond += 15; i.say(P, '집법사는 한참 나를 보다가 돌려보냈다.', 'ok', P.month); }
-  else { P.merit = Math.max(0, P.merit - 5); i.hurtMe(P, 1, { kind: '외상', part: '손', why: '형당의 심문에서' }); i.say(P, '사흘 동안 형틀에 매달렸다. 손톱 셋이 빠졌다. 집법사는 끝내 아무것도 묻지 않고 풀어 주었다.', 'ng', P.month); }
+  else { P.merit = Math.max(0, P.merit - 5); i.say(P, '사흘 동안 형틀에 매달렸다. 손톱 셋이 빠졌다. 집법사는 끝내 아무것도 묻지 않고 풀어 주었다.', 'ng', P.month); i.hurtMe(P, 1, { kind: '외상', part: '손', why: '형당의 심문에서' }); }
   if (P.R() < 0.5) fall(P, m2, `그 달 대에서 셋이 형당에 끌려가 돌아오지 않았다. ${J(m2.name, '이가')} 그중 하나였다.`);
   else i.say(P, '그 달 대에서 셋이 형당에 끌려가 돌아오지 않았다. 빈자리는 다음 달 채워졌다.', 'muted', P.month);
 }
@@ -586,7 +586,7 @@ function* drill(P, f) {
   } else {
     const r = i.check(P, '정교', 50, (P.realm - (m1.realm || 0)) * 12);
     if (r.ok) { m1.bond += 10; P.merit = Math.max(0, P.merit - 3); i.say(P, '칼등으로만 쳐서 이겼다. 교관이 침을 뱉었다. "이번 대에는 칼이 무딘 놈들만 왔군."', 'muted', P.month); }
-    else { P.cult.vol.front = P.year; i.hurtMe(P, 1, { kind: '외상', why: '사석대 진검 대련에서' }); i.say(P, '졌다. 다음 싸움에 나는 맨 앞줄이다.', 'ng', P.month); }
+    else { P.cult.vol.front = P.year; i.say(P, '졌다. 다음 싸움에 나는 맨 앞줄이다.', 'ng', P.month); i.hurtMe(P, 1, { kind: '외상', why: '사석대 진검 대련에서' }); }
   }
 }
 // 강자존: 자리는 빼앗는 것이다. 교의 사다리(G.LADDERS.demon: 교도·하급·중급·상급 무사·대주·단주·당주·호법·장로·부교주·교주)에서
@@ -680,7 +680,7 @@ function* mightTakes(P, f) {
     const text = `겨울 보급이 반만 왔다. ${big.role.replace(f.n + '의 ', '')} ${J(big.name, '이가')} 아랫사람들의 몫을 먼저 걷었다. "강한 자가 먼저 먹는다. 그게 교리다." 내 차례다.`;
     const c = yield { ask: '강자존: 먼저 먹는 자', text, who: big, options: [['내준다', '겨울을 굶는다'], ['내 몫을 지킨다', `${J(big.name, '과와')} 맞선다`], ['나보다 약한 자의 몫을 걷는다', '나도 겨울은 난다']] };
     i.say(P, text, 'act', P.month);
-    if (c === 0) { P.cnt = P.cnt || {}; i.hurtMe(P, 1, { kind: '내상', why: '겨울 내내 굶주려' }); i.say(P, `내 몫을 내밀었다. ${J(big.name, '은는')} 쳐다보지도 않고 받았다.`, 'ng', P.month); }
+    if (c === 0) { P.cnt = P.cnt || {}; i.say(P, `내 몫을 내밀었다. ${J(big.name, '은는')} 쳐다보지도 않고 받았다.`, 'ng', P.month); i.hurtMe(P, 1, { kind: '내상', why: '겨울 내내 굶주려' }); }
     else if (c === 1) { i.meet(P, big, '아는 사람'); const res = yield* i.fightAsk(P, big, '보급을 두고', { forced: true, why: '강자존' }); if (!P.alive) return; if (res && res.win) { P.merit += 5; big.bond = -40; i.say(P, `${J(big.name, '이가')} 무릎을 꿇었다. 그의 몫까지 내 것이 되었다. 그날부터 아랫것들이 내 눈치를 보았다.`, 'ok', P.month); } else { i.say(P, '두들겨 맞고 내 몫까지 빼앗겼다. 누구도 거들지 않았다.', 'ng', P.month); } }
     else { P.align = Math.max(-100, P.align - 4); const w = i.makeNpc(P, `${f.n}의 교도`, [-1, 0]); w.realm = Math.max(0, P.realm - 1); w.org = f.n; w.fid = f.id; i.meet(P, w, '원수'); w.bond = -50; i.say(P, `잡역으로 떨어진 ${w.name}의 마른 떡을 빼앗았다. 그는 아무 말도 하지 않았다. 봄에 그가 살아 있을지는 내 알 바가 아니다.`, 'ng', P.month); }
     return;
@@ -690,7 +690,7 @@ function* mightTakes(P, f) {
     const c = yield { ask: '강자존: 빼앗기는 구결', text, who: big, options: [['내준다', '공이 날아간다'], ['외워 두고 내준다', '수읽기. 들키면 경을 친다'], ['거절하고 맞선다', '싸움']] };
     i.say(P, text, 'act', P.month);
     if (c === 0) { P.merit = Math.max(0, P.merit - 8); i.say(P, '구결을 내밀었다. 그는 내 앞에서 읽고, 내 앞에서 불에 태웠다.', 'ng', P.month); }
-    else if (c === 1) { const r = i.check(P, '수읽기', 55); if (r.ok) { P.merit += 2; i.say(P, '밤새 외우고 아침에 내주었다. 그는 내가 외운 줄 모른다.', 'ok', P.month); } else { i.hurtMe(P, 1, { kind: '외상', part: '손', why: '구결을 외운 것이 들켜' }); i.say(P, `${J(big.name, '이가')} 내 손가락을 하나씩 꺾으며 물었다. "몇 줄이나 외웠느냐."`, 'ng', P.month); } }
+    else if (c === 1) { const r = i.check(P, '수읽기', 55); if (r.ok) { P.merit += 2; i.say(P, '밤새 외우고 아침에 내주었다. 그는 내가 외운 줄 모른다.', 'ok', P.month); } else { i.say(P, `${J(big.name, '이가')} 내 손가락을 하나씩 꺾으며 물었다. "몇 줄이나 외웠느냐."`, 'ng', P.month); i.hurtMe(P, 1, { kind: '외상', part: '손', why: '구결을 외운 것이 들켜' }); } }
     else { i.meet(P, big, '아는 사람'); const res = yield* i.fightAsk(P, big, '구결을 두고', { forced: true, why: '강자존' }); if (!P.alive) return; if (res && res.win) { P.merit += 8; big.bond = -50; i.say(P, '구결은 내 손에 남았다. 강한 자의 것이라면, 이제 내 것이다.', 'ok', P.month); } else i.say(P, '구결도 빼앗기고 갈비도 부러졌다. 교도들은 당연하다는 얼굴이었다.', 'ng', P.month); }
     return;
   }
@@ -699,7 +699,7 @@ function* mightTakes(P, f) {
   const c = yield { ask: '강자존: 끌려온 사람들', text, options: [['눈을 돌린다', ''], ['내 차례에 아이 하나를 데려가 산 아래로 내보낸다', '정교. 들키면 형당']] };
   i.say(P, text, 'act', P.month);
   if (c === 0) i.say(P, '고개를 돌렸다. 마당이 빌 때까지 울음소리가 들렸다.', 'muted', P.month);
-  else { const r = i.check(P, '정교', 55); if (r.ok) { P.align = Math.min(100, P.align + 5); i.say(P, '밤에 아이를 산 아래 길목까지 데려가 등을 떠밀었다. 돌아보지 말라고 했다.', 'ok', P.month); } else { P.merit = Math.max(0, P.merit - 15); i.hurtMe(P, 2, { kind: '외상', part: '등', why: '형당에서 매를 맞아' }); i.say(P, '길목에서 순찰 교도에게 들켰다. 아이는 그 자리에서 끌려갔다. 나는 형당에서 등가죽이 벗겨지도록 맞았다.', 'ng', P.month); } }
+  else { const r = i.check(P, '정교', 55); if (r.ok) { P.align = Math.min(100, P.align + 5); i.say(P, '밤에 아이를 산 아래 길목까지 데려가 등을 떠밀었다. 돌아보지 말라고 했다.', 'ok', P.month); } else { P.merit = Math.max(0, P.merit - 15); i.say(P, '길목에서 순찰 교도에게 들켰다. 아이는 그 자리에서 끌려갔다. 나는 형당에서 등가죽이 벗겨지도록 맞았다.', 'ng', P.month); i.hurtMe(P, 2, { kind: '외상', part: '등', why: '형당에서 매를 맞아' }); } }
 }
 // 장로의 눈: 성적·결투·전공으로 눈에 들면 개인 제자로 거둔다. 진짜 무공과 비호가 오고, 그 장로의 적이 내 적이 된다
 function* mentor(P, f, why) {

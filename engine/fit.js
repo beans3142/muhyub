@@ -426,7 +426,7 @@ E.elixirDay = function* (P) {
     if (/간직한다/.test(pick)) { LIFE.keepPill(P, g, f.n, '', f.id); say(P, '영약을 기름종이에 싸서 품에 넣었다.', 'muted', mo); return; }
     const h = helpers.find(b => pick.startsWith(b.name));
     if (h) { h.bond += 10; say(P, `${J(h.name, '이가')} 정실 문 앞에 앉아 밤을 새웠다. 새벽 무렵 기운이 거꾸로 치솟자 등 뒤에서 손바닥이 닿았다. 기운이 제 길로 돌아갔다.`, 'bond', mo); P.flags.guarded = P.year; }
-    else if (!check(P, '정신력', 60).ok) { I().hurtMe(P, 1, { kind: '내상', why: '호법 없이 영약을 녹이다' }); say(P, '새벽에 기운이 날뛰었다. 혼자 붙잡느라 피를 한 모금 토했다.', 'ng', mo); }
+    else if (!check(P, '정신력', 60).ok) { say(P, '새벽에 기운이 날뛰었다. 혼자 붙잡느라 피를 한 모금 토했다.', 'ng', mo); I().hurtMe(P, 1, { kind: '내상', why: '호법 없이 영약을 녹이다' }); }
     yield* I().eatPill(P, g, { fid: f.id });
     return;
   }
