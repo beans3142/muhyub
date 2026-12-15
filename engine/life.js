@@ -1383,7 +1383,7 @@ function* fight(P, n, opts = {}) {
     }
     played = yield { combat: boutSpec };
     if (!played || !played.stage) played = null;
-    else { if(played.subdued){opts.wasLethal=!!opts.lethal;opts.lethal=false;opts.subdued=true;} P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled, wound: played.wound && played.wound.lv ? played.wound : null, used: true, y: P.year }; if (LIFE.BOUT.applyResult) LIFE.BOUT.applyResult(LIFE, P, n, played, boutSpec); } // 싸우며 얻은 깨달음·상대의 몸에 남은 것
+    else { if(played.subdued){opts.wasLethal=!!opts.lethal;opts.lethal=false;opts.subdued=true;} P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled, wound: played.wound && played.wound.lv ? played.wound : null, used: true, y: P.year }; } // 싸우며 얻은 깨달음·상대의 몸에 남은 것은 승패 줄 다음에 적는다(아래)
   }
   const u = P.R();
   let stage = played ? played.stage : u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
@@ -1412,7 +1412,9 @@ function* fight(P, n, opts = {}) {
   }
   if (played && stage === '무승부') n.drawnY = P.year;
   // 승패를 한 줄로 남긴다(9-57): 결과 카드가 이 줄을 보여 준다
-  if (!opts.quiet) say(P, `${J(n.name, '과와')} ${opts.spar ? '겨뤄' : '싸워'} ${{ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '끝내 승부를 가르지 못했다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
+  if (!opts.quiet) say(P, `${opts.spar ? J(n.name, '과와') + '의 겨룸에서' : J(n.name, '과와') + ' 싸워'} ${{ /* 「겨뤄 졌다」는 입음으로 읽혔다 */ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '끝내 승부를 가르지 못했다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
+  // 손으로 겨룬 판의 상처·깨달음은 승패 줄 다음에 적는다(2026-12-15 정독: 「왼다리에 상처가 남았다」가 승패보다 먼저 나왔다)
+  if (played && LIFE.BOUT.applyResult) LIFE.BOUT.applyResult(LIFE, P, n, played, boutSpec);
   if (afx) LIFE.AF.post(P, n, stage, afx, opts);
   if (LIFE.EG) LIFE.EG.after(P, n, /승/.test(stage), opts, stage); // 무엇이 승부를 갈랐나(신공의 기세·칼이 박히지 않는 외공 등)
   if (!opts.quiet && P.bodyEdge && P.R() < 0.4) { const w0 = stage === '대승' || stage === '승' || stage === '신승'; const tl = { 반응: w0 ? ['상대의 손이 움직이기 전에 내 몸이 먼저 나갔다.', '상대의 어깨가 들썩이는 것을 보고 피했는데, 칼은 그 뒤에야 왔다.', '눈으로 쫓기 전에 발이 먼저 옆으로 비켜 있었다.'] : [], 굼뜸: w0 ? [] : ['한 박자 늦었다. 보고 나서 움직이면 이미 늦다.', '피했다고 생각한 순간 옷자락이 찢겼다. 몸이 눈을 따라가지 못한다.', '막을 자리는 보였는데 손이 반 뼘 모자랐다.'], 지속: w0 ? ['오래 끈 싸움이었다. 먼저 숨이 무너진 쪽은 상대였다.', '상대의 칼이 점점 느려졌다. 내 숨은 아직 고르다.', '백 합이 넘어가자 상대가 먼저 칼끝을 내렸다.'] : [], 지침: w0 ? [] : ['싸움이 길어지자 팔이 무거워졌다.', '숨이 턱까지 차올라 칼끝이 자꾸 아래로 처졌다.', '오십 합을 넘기자 다리가 내 것 같지 않았다.'] }[P.bodyEdge] || []; const t = tl.length ? tl[(P.flags.edgeN = (P.flags.edgeN || 0) + 1) % tl.length] : ''; const es = P.flags.edgeSay || (P.flags.edgeSay = {}), ek = P.bodyEdge + (w0 ? 1 : 0); if (t && !(es[ek] > P.year - 3)) { es[ek] = P.year; say(P, t, 'muted'); } }
@@ -3871,7 +3873,8 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplAt = t.at
   let i = 0;
   if (chs.length > 1 || t.inspect) {
     /* 선택지 칸만 보고도 무엇을 고르는지 알게, 이 일의 줄거리를 짧게 붙인다(2026-12-09 사용자: 선택지 뜨는 칸은 건너뛰어도 핵심을 바로 이해할 수 있게) */
-    const gRaw = nameSlots(reveal(P, gistS || '', npc)), gi = npc && whoTxt !== npc.name ? gRaw.indexOf('{who}', gRaw.indexOf('{who}') + 5) : -1;
+    // 대본이 원문을 갈아 끼웠으면 줄거리도 대본에서 뽑는다. 원문과 대본은 서로 다른 이야기일 수 있다(2026-12-15 정독: 장면은 「구경꾼은 몇 없었다」, 선택지 칸은 「사람들이 둥글게 모인 한가운데서」)
+    const gRaw = nameSlots(reveal(P, (t.s && t.s !== gistS ? t.s : gistS) || '', npc)), gi = npc && whoTxt !== npc.name ? gRaw.indexOf('{who}', gRaw.indexOf('{who}') + 5) : -1;
     const gist = gistOf(gi > 0 ? fill(gRaw.slice(0, gi), whoTxt, at) + fill(gRaw.slice(gi), npc.name, at) : fill(gRaw, npc ? whoTxt || npc.name : '그', at));
     const question = { gist, ask: String(t.n || '').replace('아내·남편', ((P.spouse && P.spouse.sex) || (P.sex === 'm' ? 'f' : 'm')) === 'f' ? '아내' : '남편'), text: textQ, stake: stakeOf(chs), at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc };
     if(t.id==='sx_mihon'){question.who=null;question.npc=null;question.gist='문밖에서 들리는 낯선 목소리. 손님을 수레에 실으려 한다.';}
