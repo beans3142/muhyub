@@ -11,6 +11,10 @@ for (const [, file] of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g))
   } else require(path.join(root, file));
 }
 const L = global.LIFE; L.init();
+// 일류·절정의 벽은 이끌어 줄 사람이 있어야 넘는다(engine/life.js breakYear, 2026-12-14). 이 검사는 돌파 뒤 숙련 순서만 보므로 길잡이는 있다고 둔다
+if (L.T) L.T.guide = () => 2;
+// 겪은 것(사문·스승·실전)의 곱(LIFE.T.nurtureMul)은 보통 사람(1)으로 둔다. 바탕 없는 검사 인물은 0.5라 화경 이상의 벽과 관조가 모두 반으로 깎인다(2026-12-14 설계). 바탕의 효과는 아래 「겪은 것이 두터울수록」 검사가 따로 본다
+const nurture0 = L.T && L.T.nurtureMul; if (L.T) L.T.nurtureMul = () => 1;
 const { birth, breakYear } = L.testGrowth;
 function trainYear(P, cnt) {
   L.testGrowth.trainYear(P, cnt);
@@ -73,7 +77,7 @@ test('추첨에 실패한 백 세 미만 인물도 무학을 통합하고 돌파
   assert.equal(P.realm, 7); assert.equal(L.realmProgress(P).transcending.path, '무학의 일원화');
   assert.deepEqual(P.arts.map(a => a.def.n), arts, '통합은 배운 무공의 삭제가 아니다');
   P.gates[8] = true; years(P, 1, { 수련: 4 }); assert.equal(P.realm, 7, '돌파 판정 실패');
-  P.R = () => 0.97; P.trigger = 1; P.apt.오성 = 150; years(P, 1, { 수련: 4 }); // 화경 이상은 계기가 있는 해에만, 생사경 DC 150을 실력으로 넘는다
+  P.R = () => 0.97; P.trigger = 1; P.apt.오성 = 150; P.apt.근골 = 150; P.apt.심성 = 150; P.pillYear = P.year + 1; /* 예순 넘은 나이의 벌점(engine/life.js breakYear)을 영약 한 해로 민다 */ years(P, 1, { 수련: 4 }); // 2026-12-14 문턱을 올린 뒤로는 그릇도 커야 한다. 화경 이상은 계기가 있는 해에만, 생사경 DC 150을 실력으로 넘는다
   assert.equal(P.realm, 8); assert.equal(P.stage, 0); assert.equal(P.flags.transcendedBy, '무학의 일원화');
 });
 test('생사결의 위기는 회복과 성찰을 거쳐야 하고 중복 부상은 준비량을 주지 않는다', () => {
@@ -107,6 +111,15 @@ test('기존 극 단계는 보존하되 생사경 역시 초입에서 수련해�
   const Q = hero(8, 0); years(Q, 2, {}); assert.equal(Q.stage, 0);
   years(Q, 240, { 수련: 4, 운기: 4 }); assert.equal(Q.stage, 2); assert.equal(Q.realm, 8);
   assert(!L.qiWords(P).includes('단전이 아직 비어 있다'));
+});
+test('겪은 것이 두터울수록 화경 이상의 벽과 관조가 빨라진다', () => {
+  const bare = hero(7, 2), rich = hero(7, 2);
+  rich.flags.grit = 10; rich.flags.road = 4; // 해마다 목숨을 건 실전과 강호행을 쌓은 사람
+  const lo = nurture0(bare), hi = nurture0(rich);
+  assert(lo < 1, '바탕 없는 사람 ' + lo); assert(hi >= lo * 1.9, '실전·강호행 ' + hi);
+  const a = L.realmProgress(bare).transcending, b = L.realmProgress(rich).transcending;
+  L.T.nurtureMul = nurture0; try { trainYear(bare, { 폐관: 4 }); trainYear(rich, { 폐관: 4 }); } finally { L.T.nurtureMul = () => 1; }
+  assert(b.contemplation > a.contemplation * 1.5, `관조 ${a.contemplation} → ${b.contemplation}`);
 });
 test('과거에 이미 열린 생사경의 문은 보존한다', () => {
   const P = hero(7, 2); P.flags.ssDoor = true; P.flags.ssRoll = true;

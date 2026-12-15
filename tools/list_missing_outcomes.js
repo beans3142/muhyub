@@ -6,7 +6,7 @@ const path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (m[1] !== 'ui/core.js') require(path.join(root, m[1]));
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) /* 화면 스크립트(ui/)는 document가 있어야 돈다 */ require(path.join(root, m[1]));
 LIFE.init();
 const S = v => [].concat(v || []).join(',');
 const out = [];

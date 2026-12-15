@@ -56,7 +56,7 @@ ok('장면 서술: 어디를 무엇으로 쳤고 무엇이 남았는지, 분류 
   const evs = [{ k: 'hit', who: 'me', to: 'f1', art: '독수낙화', dmg: .3, maim: '몸통', wlv: 2 }, { k: 'block', who: 'me', to: 'f1', art: '독수낙화' }];
   M.record({ kind: 'atk', form: light, myo: '쾌' }, meta, evs);
   const a = M.say(evs[0]), b = M.say(evs[1]);
-  assert.match(a, /^비수가 옆구리로 (파고들었다|베어 들었다)\..*옆구리에 깊은 상처가 남았다\.$/);
+  assert.match(a, /^비수가 옆구리로 (파고들었다|베어 들었다)\..*옆구리에 상처가 남았다\.$/); // 상처 둘째 단계(wlv 2)는 「상처」, 셋째가 「깊은 상처」(999b3b8)
   assert.match(b, /옆구리로 날아든 비수를 쳐 냈다/);
   M.foeLead({ who: 'f1', art: '분광', myo: '변', shown: '변', aim: '오른팔', tell: '' });
   const c = M.say({ k: 'hit', who: 'f1', to: 'me', art: '분광', dmg: .05 }), d = M.say({ k: 'fall', who: 'me' });

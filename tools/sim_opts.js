@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (m[1] !== 'ui/core.js') require(path.join(root, m[1]));
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) /* 화면 스크립트(ui/)는 document가 있어야 돈다 */ require(path.join(root, m[1]));
 LIFE.init();
 const G = global, i = LIFE._in, N = +(process.argv.find(a => /^\d+$/.test(a)) || 8), DUMP = process.argv.includes('--dump');
 const TEMPER = new Set([].concat(G.TRAITS || [], G.TRAITS_MINOR || []).filter(t => t.c === '성정').map(t => t.n).concat(LIFE.ST ? Object.values(LIFE.ST.TEMPER || {}).flat() : []));

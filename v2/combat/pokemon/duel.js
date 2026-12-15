@@ -246,7 +246,7 @@ function pickCard(c) {
   if (!needT) return commit({ pick, tgt: fs[0] });
   // 대상 고르기
   S.picking = pick;
-  say(`「${pick.f.n}」 — 누구를 노릴까? <span class="hint">상대를 누른다 · Esc 취소</span>`, 0);
+  say(`「${pick.f.n}」 — 누구를 노릴까? <span class="hint">상대를 누른다</span>`, 0);
   $('#cmds').classList.add('off');
   document.querySelectorAll('.unit.foe').forEach(u => { const f = byUid(+u.dataset.uid); if (!H.alive(f)) return; u.classList.add('pickable'); u.onclick = () => { cancelPick(true); commit({ pick, tgt: f }); }; });
   const ally = S.allies.find(a => a !== S.ctrl && H.alive(a) && a.intent); if (ally) { const t = unitEl(ally.intent); t && t.classList.add('ally-mark'); }

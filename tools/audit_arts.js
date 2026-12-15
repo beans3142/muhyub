@@ -2,7 +2,7 @@
 global.window = global;
 const path = require('path'), fs = require('fs');
 const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (m[1] !== 'ui/core.js') require(path.join(root, m[1]));
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) /* 화면 스크립트(ui/)는 document가 있어야 돈다 */ require(path.join(root, m[1]));
 const LIFE = global.LIFE; LIFE.init();
 const flush = P => { if (P._lt) for (const a of P.arts.slice(P._ln || 0)) if (!a._tpl) a._tpl = P._lt; };
 const prevOn = LIFE.onTpl; LIFE.onTpl = (P, t) => { if (prevOn) prevOn(P, t); flush(P); P._lt = t.id; P._ln = P.arts.length; };

@@ -10,7 +10,7 @@
     '#auto-bout.on{background:#8a2f22;border-color:#e3b26a;color:#fff}#auto-bout small{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:2px}';
   document.head.appendChild(css);
   const b = document.createElement('button'); b.id = 'auto-bout'; b.type = 'button';
-  const draw = () => { b.innerHTML = A.on ? '자동 전투 중<small>누르면 직접 싸운다</small>' : '자동 전투<small>판정기에 맡긴다 · A</small>'; b.classList.toggle('on', A.on); b.setAttribute('aria-pressed', String(A.on)); };
+  const draw = () => { b.innerHTML = A.on ? '자동 전투 중<small>누르면 직접 싸운다</small>' : '자동 전투<small>판정기에 맡긴다</small>'; b.classList.toggle('on', A.on); b.setAttribute('aria-pressed', String(A.on)); };
   const flip = () => { A.on = !A.on; try { localStorage.setItem(KEY, A.on ? '1' : '0'); } catch (e) { } draw(); if (A.on && window.BOUT_AUTO_NOW) window.BOUT_AUTO_NOW(); };
   b.addEventListener('click', e => { e.stopPropagation(); flip(); });
   addEventListener('keydown', e => { if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) flip(); });
@@ -30,7 +30,7 @@
   document.head.appendChild(css);
   const b = document.createElement('button'); b.id = 'speed-bout'; b.type = 'button';
   const tune = () => { try { for (const a of document.getAnimations()) if (a.playbackRate !== window.BOUT_SPEED) a.playbackRate = window.BOUT_SPEED; } catch (e) { } };
-  const draw = () => { b.innerHTML = `배속 ×${window.BOUT_SPEED}<small>누르면 바뀐다 · S</small>`; b.classList.toggle('fast', window.BOUT_SPEED > 1); b.setAttribute('aria-label', `전투 배속 ${window.BOUT_SPEED}배`); };
+  const draw = () => { b.innerHTML = `배속 ×${window.BOUT_SPEED}<small>누르면 바뀐다</small>`; b.classList.toggle('fast', window.BOUT_SPEED > 1); b.setAttribute('aria-label', `전투 배속 ${window.BOUT_SPEED}배`); };
   const next = () => { window.BOUT_SPEED = STEPS[(STEPS.indexOf(window.BOUT_SPEED) + 1) % STEPS.length]; try { localStorage.setItem(KEY, String(window.BOUT_SPEED)); } catch (e) { } draw(); tune(); };
   b.addEventListener('click', e => { e.stopPropagation(); next(); });
   addEventListener('keydown', e => { if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey) next(); });

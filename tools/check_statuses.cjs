@@ -725,13 +725,16 @@ test("실제 본편 전투 명세에서도 개별 중독에 일반 중독이 중
 test("내상 처치는 남은 외상을 함께 없애지 않는다", () => {
   const P = hero();
   P.wounds = [
-    { k: "내상", lv: 1, left: 2 },
+    // 싸움에서 받은 내상만 운기 처치로 걷힌다(engine/statuses.js S.treat). 주화입마로 상한 속은 남는다
+    { k: "내상", lv: 1, left: 2, why: "싸움에서 장력을 받았다" },
+    { k: "내상", lv: 1, left: 3, why: "주화입마" },
     { k: "외상", lv: 2, left: 4 },
   ];
   P.hurt = 2;
   S.expose(P, "internal", 0.2, { say: false });
   assert(S.treat(P, "운기").ok);
-  assert(!P.wounds.some((w) => w.k === "내상"));
+  assert(!P.wounds.some((w) => w.k === "내상" && /싸움/.test(w.why)));
+  assert(P.wounds.some((w) => w.k === "내상" && w.why === "주화입마"));
   assert(P.wounds.some((w) => w.k === "외상"));
   assert.equal(P.hurt, 2);
 });
@@ -815,7 +818,8 @@ test("맞지 않는 전용 해약도 소비하지만 다른 중독을 지우지 
 test("본편의 제압은 실제 싸움을 비무로 바꾸거나 상대를 죽이지 않는다", () => {
   const P = hero(),
     n = LIFE._in.makeNpc(P, "검산상대", [0, 0], { martial: true });
-  Object.assign(n, { realm: 5, stage: 1, alive: true });
+  // 한쪽으로 크게 기운 싸움은 전투 화면 없이 굴림으로 넘긴다(engine/life.js fight). 맞수를 세운다
+  Object.assign(n, { realm: 4, stage: 1, alive: true }); // 초절정 검사 인물과 한 경지 아래: 승산이 가운데쯤이라 전투 화면이 열린다
   P.auto = false;
   P.R = () => 0.9;
   const old = LIFE.BOUT,

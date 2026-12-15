@@ -908,7 +908,7 @@
         actions.push([
           "antidote:" + id,
           (C.byPoison[id.slice(9)]?.n || "독") + " 해약을 쓴다",
-          "남은 " + count + "회",
+          count > 1 ? "몇 번 더 쓸 수 있다" : "한 번 남았다",
         ]);
     for (const n of P.bonds || [])
       if (
@@ -1067,10 +1067,16 @@
   const oldActions = L.actions;
   L.actions = function (P) {
     const a = oldActions(P);
-    if (!P.captivity && P.age >= 8)
+    // 독을 다룰 까닭이 있는 사람에게만 보인다(2026-12-15 정독: 열 살 짐꾼 아이에게 해마다 「독낭과 몸의 증상을 살핀다」가 떴다).
+    // 당가·의원, 독공을 배운 사람, 독을 모으거나 연구한 적이 있는 사람, 지금 독·상처의 증상이 있는 사람, 내가 붙잡은 사람이 있을 때
+    const t = P.toxicology || {}, stocked = Object.values(t.stock || {}).some((v) => v > 0) || Object.values(t.materials || {}).some((v) => v > 0) || (t.recipes || []).length || (t.identified || []).length;
+    const sick = Object.keys(P.statuses || {}).length > 0, captive = (P.bonds || []).some((n) => n.captive && S.owns(P, n));
+    const poisonArt = (P.arts || []).some((x) => /독|암기|산공/.test((x.def && (x.def.n + " " + (x.def.k || "") + " " + (x.def.tag || ""))) || ""));
+    const why = P.member?.fid === "tang" || P.career === "doctor" || poisonArt || stocked || sick || captive;
+    if (!P.captivity && P.age >= 12 && why)
       a.push({
         id: "toxicology",
-        n: "독낭과 몸의 증상을 살핀다",
+        n: captive ? "붙잡은 자의 독낭을 살핀다" : sick && !stocked && !poisonArt ? "몸의 증상을 살핀다" : "독초와 몸의 증상을 살핀다",
         ok: true,
         ready: true,
         desc: "수집·감별·조제·처치·심문",

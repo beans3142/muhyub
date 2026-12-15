@@ -3,7 +3,7 @@
 global.window = global;
 const path = require('path'), fs = require('fs');
 const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (m[1] !== 'ui/core.js') require(path.join(root, m[1]));
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) /* 화면 스크립트(ui/)는 document가 있어야 돈다 */ require(path.join(root, m[1]));
 const LIFE = global.LIFE; LIFE.init();
 const N = +(process.argv[2] || 150), QUIET = process.argv.includes('--quiet');
 const AVOID = /입문|들어간다|따라간다|배운다|제자|모신다|표행|호위|싸운다|맞선다|덤빈다|나선다|쫓는다|맡는다|받아들인다|무림인|흑도|출가|떠난다|도전/;

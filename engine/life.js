@@ -304,9 +304,10 @@ function* commitYear(P) {
   { const cur = PLAN_ALIAS[P.plan] || P.plan, w = planWord(P, P.plan);
     const steady = ['수련', '생업', '소속의 일', '세력 운영', '사람과 함께'].includes(cur), mark = [30, 45, 60].includes(P.age);
     const mf0 = P.member && facDef(P.member.fid), jinsanDue = mf0 && mf0.lad === 'sect' && P.member.kind === '정식' && (DISC_LV[P.member.disc] ?? 0) < 3 && P.realm >= 1 && P.age <= 30 && !P.flags.jinsanAsked; // 사문이 진산제자 수련을 권할 수 있는 때는 묻는다
-    if (P.flags.planCtx && P.flags.planCtx === ctx && steady && !mark && !P.flags.boardOpen && !jinsanDue && LIFE.plansFor(P).some(d => d.n === P.plan) && !((P.wounds || []).some(x => x.lv >= 2))) {
+    if (P.flags.planCtx && P.flags.planCtx === ctx && steady && !mark && !P.flags.boardOpen && !jinsanDue && LIFE.plansFor(P).some(d => d.n === P.plan) && !((P.wounds || []).some(x => x.lv >= 2 && !x.planSeen)) /* 무거운 상처는 새로 생겼을 때 한 번만 다시 묻는다(2026-12-15: 상처를 안고 사는 생에 「앞으로 몇 해」가 스물두 번) */) {
       P.flags.planUntil = P.year + w[1]; say(P, `처지는 그대로다. 앞으로 ${YN[w[1]] || '몇'} 해도 ${w[2]}`.replace(/했다$/, '했다.'), 'muted'); return; } }
   P.flags.boardOpen = false;
+  for (const x of P.wounds || []) x.planSeen = true;
   const l = LIFE.plansFor(P).filter(d => d.n !== '요양' || (P.wounds || []).length || P.hurt > 0);
   if (!l.length) return;
   const opts = [];
