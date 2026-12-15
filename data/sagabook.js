@@ -18,6 +18,7 @@ const facOf = id => (G.FACTIONS || []).find(f => f.id === id);
 const stand = P => (P.merit || 0) + (P.member && P.rep ? (P.rep[P.member.fid] || 0) : 0);
 const byStand = (P, base) => Math.max(25, Math.round(base - stand(P) / 2));
 const inSect = P => !!P.member && !['객경', '고용', '속가'].includes(P.member.kind) && (facOf(P.member.fid) || {}).lad !== 'clan';
+const cultHome = P => { const f = facOf((P.member && P.member.fid) || (og(P).join || [])[0]); return !!f && (f.t === '마' || (f.t === '암' && f.rel === '마')); };
 const fl = (P, re) => tags(P).some(t => re.test(t)) || re.test(og(P).n || '');
 
 G.SAGAS = [
@@ -74,7 +75,8 @@ G.SAGAS = [
     ],
   },
   { id: 'hiddenblood', n: '숨은 핏줄', sub: '제 피가 누구의 것인지 모르는 아이', w: 2,
-    fit: P => fl(P, /고아|사생아|업둥|무당|몰락/) ? 4 : 0.7,
+    // 교단(마교) 집 아이에게는 뽑지 않는다(2026-12-16 사용자: 「같은 마교인데?」). 온 마을이 한 교에 몸담은 곳에서 부모가 반점을 이웃에게 숨길 까닭이 없다
+    fit: P => cultHome(P) ? 0 : fl(P, /고아|사생아|업둥|무당|몰락/) ? 4 : 0.7,
     cast: { 충복: { role: '백발의 충복', band: [3, 4], sex: 'm' }, 추적자: { role: '금의위 천호', band: [3, 4], cap: 5, sex: 'm', fac: 'jinyiwei', grow: 0.05 } },
     ch: [
       K('c1', '제1장 등의 반점', { age: [6, 10] }, null, '목욕을 시키던 {어머니}가 등의 붉은 반점을 보고 손을 멈췄다. 그날 밤 {아버지}와 {어머니}가 오래 소곤거렸다. 다음 날부터 남 앞에서 웃통을 벗지 말라는 말을 들었다.',

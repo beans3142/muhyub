@@ -219,7 +219,7 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 @media (prefers-reduced-motion:reduce){.scene-art figure.a6{animation:none;--ar:14px}.scene-art figure.a7{animation:none;--ar:22px}}
 .scene-art.ensemble{inset:0 -7% 25%;gap:0}.scene-art.ensemble figure{margin:0 -5%;flex-basis:470px}.scene-art.ensemble figcaption{bottom:5%}
 .scene-message,#decision.scene-decision{background:#fcfaf3ed;border:1px solid #bbaa8d;box-shadow:0 8px 30px #3f321b1c;border-radius:12px;backdrop-filter:blur(12px);max-height:60%;overflow:auto;width:100%;flex:none}
-.scene-message{padding:20px 26px;max-height:40%;font:17px/1.9 "Gowun Batang",serif}.scene-kicker{font:12px/1.6 "Noto Sans KR",sans-serif;color:#675a47;margin-bottom:9px}.scene-line+.scene-line{margin-top:8px}.scene-line.rumor,.scene-line.thread{color:#684775}.scene-line.ok{color:#245b45}.scene-line.ng{color:#9d3324}
+.scene-message{padding:20px 26px;max-height:40%;font:17px/1.9 "Gowun Batang",serif}.scene-kicker{font:12px/1.6 "Noto Sans KR",sans-serif;color:#675a47;margin-bottom:9px}.scene-gap{font:700 12px/1.6 "Noto Sans KR",sans-serif;color:#8f2a1d;margin-bottom:4px}.scene-gap small{font-weight:400;color:#8a7a62}.scene-line+.scene-line{margin-top:8px}.scene-line.rumor,.scene-line.thread{color:#684775}.scene-line.ok{color:#245b45}.scene-line.ng{color:#9d3324}
 #decision.scene-decision{position:relative;inset:auto;z-index:4;padding:0}
 #decision.scene-decision .ask,#decision.scene-decision .resb{border:0;box-shadow:none;background:transparent;margin:0;border-radius:0}
 #decision.scene-decision .top,#decision.scene-decision .top.noface{display:block;padding:20px 26px 14px}
@@ -672,7 +672,7 @@ function intro() {
   if ($('chron')) $('chron').innerHTML = lg.length ? `<details class="chron"><summary>강호 연대기 · 지난 생 ${rec.legends.length}명</summary><ol>${lg.map(x => `<li><b>${esc(x.name)}</b>${x.ep ? ` 「${esc(x.ep)}」` : ''} <small>${yr(x.born)}~${yr(x.died)} · ${esc(R[x.realm] || '범인')}${x.art ? ` · ${esc(x.art)}` : ''}${x.force ? ` · ${esc(x.force.n)}을 세움` : ''}${x.end ? ` · ${esc(x.end)}` : ''}</small></li>`).join('')}</ol><small class="mut">이들은 다음 생의 강호에 전설로 남는다.</small></details>` : '';
 }
 function startLife(extra) { if (extra && extra.type) extra = null; // 단추 클릭 이벤트는 설정이 아니다
-  seenAt = -1;
+  seenAt = -1; readSeen = 0;
   $('intro').classList.add('hide'); $('end').classList.add('hide'); $('life').classList.remove('hide'); $('life').classList.remove('sheet', 'peek'); Game.auto = $('autoStart').checked; cur = null; results = []; shown = 10; stick = true; tab = isMobile() ? STORY_TAB : '요약'; layoutTab(); Game.start(hooks, extra || (customStart ? { custom: customStart, revealTraits: true } : undefined)); }
 $('goBtn').onclick = startLife;
 
@@ -731,10 +731,22 @@ function heightScale(id, tr, age, sex, key) {
   for (const t of tr || []) { const k = typeof t === 'string' ? t : t && t.n; if (BODY_H[k]) s *= BODY_H[k]; }
   return Math.max(0.4, Math.min(1.35, s));
 }
+// 갈림길 사이의 달들은 한 덩어리로 쌓는다(2026-12-16 사용자 지적, 여러 번): 달마다 대화창 글을 갈아 끼우면 1배에서도 0.1초 만에 바뀌어 읽을 수 없었다.
+// 지난 갈림길·결과 뒤에 생긴 줄을 모아 「몇 월부터 몇 월까지」 한 창에 보이고, 새 줄은 아래에 붙는다. 같은 글은 한 번만
+const DIGEST_SKIP = /^(pick|opts|qtext|intro)$/, DIGEST_MAX = 7;
+function digestOf(P) {
+  const all = allLines(P), from = seenAt < 0 ? 0 : seenAt, seen = new Set(), out = [];
+  for (const l of all.slice(from)) { const k = plain(l.t).trim(); if (!k || DIGEST_SKIP.test(l.cls) || seen.has(k)) continue; seen.add(k); out.push(l); }
+  return out;
+}
+function digestKicker(P, ls) {
+  const a1 = ls.length ? ls[0].age : P.age, m1 = ls.length ? ls[0].m || 1 : P.month || 1, a2 = P.age, m2 = P.month || 1;
+  const span = a1 === a2 ? (m1 === m2 ? `${a2}세 · ${m2}월` : `${a2}세 · ${m1}~${m2}월`) : `${a1}세 ${m1}월 ~ ${a2}세 ${m2}월`;
+  return `${span} · ${L.atText(P)}`;
+}
 function sceneState(P, current) {
-  const card = (P.log || []).at(-1), month = P.month || 1;
-  const lines = card ? card.lines.filter(l => !l.m || l.m === month) : [];
-  const visible = lines.length ? lines : card ? card.lines.slice(-3) : [];
+  const card = (P.log || []).at(-1);
+  const visible = current ? (card ? card.lines.slice(-3) : []) : digestOf(P);
   const q = current && current.type === 'ask' ? current.q : current && current.type === 'res' && typeof lastAskQ !== 'undefined' ? lastAskQ : null; // 결과에서도 그 일의 사람은 그대로 서 있다
   const people = q && q.people && q.people.length ? q.people : q && (q.who || q.npc) ? [q.who || q.npc] : !current ? (P.bonds || []).filter(n => n.name && n.name.length >= 2 && visible.some(l => String(l.t).includes(n.name))).slice(0, 3) : [];
   const faces = people.map(n => ({ id: npcFace(n, P), name: n.name || n.role || '', aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex })).filter(n => n.id);
@@ -979,7 +991,7 @@ function askPages0(text, nOpt, stake) {
 // 한 장면 안에서 화자 추적을 이어 간다: 앞 장들을 차례로 읽혀 지금 장의 「그」가 누구인지 안다
 let askSpk = null;
 // 갈림길 사이에 기록에만 쌓인 일(2026-12-07 사용자: 이벤트가 뜰 때 그사이 기록에만 보이던 내용을 짧게 알려 달라)
-let seenAt = -1;
+let seenAt = -1, readSeen = 0;
 const GAP_TOP = /^(big|bond|path|art|realm|love|birth|sworn|thread|recall|shadow)$/;
 function gapLines(P, skip) {
   if (seenAt < 0 || !P) return null;
@@ -1102,7 +1114,9 @@ function story() {
     if (html !== $('sceneArt').dataset.h) { $('sceneArt').innerHTML = html; $('sceneArt').dataset.h = html; } $('sceneArt').classList.toggle('ensemble', !sItem && cast.length > 1); };
   // 장면 배경: 있는 곳·밤·전쟁에 맞춰(ui/core.js bgOf). 기록을 펼치면 감춘다
   const bg = bgOf(P, cur); $('stage').style.backgroundImage = bg ? `url(art/bg/${bg}.webp)` : ''; $('stage').classList.toggle('has-bg', !!bg);
-  $('sceneMessage').innerHTML = cur ? '' : `<div class="scene-kicker">${P.age}세 · ${P.month || 1}월 · ${esc(L.atText(P))}</div>${scene.lines.map(l => `<div class="scene-line ${LC(l.cls)}">${hiText(l.t)}</div>`).join('') || '<div class="scene-line">강호의 하루가 흐른다.</div>'}`;
+  if (!cur) { const ls = scene.lines, cut = Math.max(0, ls.length - DIGEST_MAX), sh = ls.slice(cut);
+    $('sceneMessage').innerHTML = `<div class="scene-kicker">${esc(digestKicker(P, ls))}</div>${ls.length ? `<div class="scene-gap">그동안${cut ? ` <small>· 앞의 일 ${cut}가지는 기록에</small>` : ''}</div>` : ''}${sh.map(l => `<div class="scene-line ${LC(l.cls)}">${hiText(l.t)}</div>`).join('') || '<div class="scene-line">강호의 하루가 흐른다.</div>'}`;
+    const sm = $('sceneMessage'); sm.scrollTop = sm.scrollHeight; } else $('sceneMessage').innerHTML = '';
   $('sceneMessage').classList.toggle('hide', !!cur);
   const cards = P.log.filter(c => c.lines.length), from = Math.max(0, cards.length - shown);
   let idx = 0; for (let i = 0; i < from; i++) idx += cards[i].lines.length;
@@ -1793,10 +1807,12 @@ function openBout(spec, gP) {
 const hooks = {
   onCombat(spec, gP) { return openBout(spec, gP); },
   onTick(k) { achWatch(); if (k === 'end') { achQ.length = 0; $('decision').className = 'hide'; return; } if (k === 'month' && ++tick % (Game.speed >= 50 ? 12 : Game.speed >= 3 ? 3 : 1)) return; if (!cur || cur.type !== 'ask') draw(); },
-  onAsk(q, face) { senseOnce(q); return new Promise(res => { const gP = P_(); cur = { type: 'ask', q, face, gap: gapLines(gP, q.text) }; if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
+  // 새로 쌓인 줄을 읽을 틈: 1배 기준 글자당 조금씩, 한 번에 길어야 몇 초(빠르기를 올리면 그만큼 짧아진다)
+  readMs(gP) { if (!gP || cur) return 0; const n = digestOf(gP), add = n.slice(readSeen); readSeen = n.length; if (!add.length) return 0; const ch = add.reduce((a, l) => a + plain(l.t).length, 0); return Math.min(4500, 600 + ch * 35); },
+  onAsk(q, face) { senseOnce(q); return new Promise(res => { const gP = P_(); cur = { type: 'ask', q, face, gap: gapLines(gP, q.text) }; if (gP) { seenAt = allLines(gP).length; readSeen = 0; } lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(v); }; draw(); }); },
   onAutoEnd() { bar(); story(); },
   onAutoResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); },
-  onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; seenAt = r.at; results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; res(); draw(); } }; stick = true; draw(); }); }, // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
+  onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; seenAt = r.at; readSeen = 0; results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; res(); draw(); } }; stick = true; draw(); }); }, // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
   onDemo(D) { if (D.s) { tab = D.s; layoutTab(); } draw(); },
   onEnd(e, info) {
     const P = P_(), heirs = L.heirs ? L.heirs(P) : [];
