@@ -5674,7 +5674,7 @@ function myLands(P, C) {
   return [...out].filter(id => G.PLACES2[id]);
 }
 function* turfBounty(P, C, pid) {
-  const at = atText({ place: pid }), mo = 1 + Math.floor(P.R() * 12);
+  const at = atText({ place: pid }), mo = P.month || 1; // 한 해 계획 단계에서 바로 도는 장면이다. 제 달을 따로 뽑으면 뒤 달 글이 앞 달 글보다 먼저 적혔다(2026-12-16 회귀 #36)
   const text = `${at}에 피 묻은 흉적이 숨어들었다. ${C.name}의 땅이다. 고을 사람들이 ${J(C.name, '이가')} 어찌하는지 지켜본다.`;
   const opts = [['수하를 풀어 잡게 한다', '지략이 받쳐야 한다. 그르치면 수하를 잃는다']];
   if (P.realm >= 4) opts.push(['가장 믿는 수하 하나를 보내 끝낸다', '틀림없지만 이름은 덜 오른다']);

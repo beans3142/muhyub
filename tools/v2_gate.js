@@ -34,7 +34,7 @@ const START_HOME = V2.START_HOME;
 // 이름이 글에 나왔는가. 두 글자 이하 이름은 앞뒤가 다른 낱말에 붙어 있지 않을 때만 센다(하연 ≠ 하연화).
 const NAMED_RE = {};
 const named = (t, n) => {
-  if (n.length > 2) return t.includes(n);
+  if (n.length > 2) return global.V2 && V2._nameIn ? V2._nameIn(t, n) : t.includes(n); // 낱말 단위로 찾는다: 죽은 「남궁명」을 살아 있는 사촌 「남궁명호」 안에서 찾던 오탐(2026-12-16)
   const re = NAMED_RE[n] = NAMED_RE[n] || new RegExp(`(?<![가-힣])${n}(?:이|가|은|는|을|를|과|와|의|에게|도|만|께|에서|이다|이었다|이라)?(?![가-힣])`);
   return re.test(t);
 }; // 시작점마다 태어날 수 있는 곳 id 목록

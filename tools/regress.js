@@ -1,5 +1,5 @@
 // 회귀 묶음 실행기. push 전에 돌린다(AGENTS.md).
-// tools/test_v3.js와 핵심 검사들을 넷씩 나란히 돌리고, 결과를 tools/regress_baseline.json과 비교한다.
+// tools/test_v3.js와 핵심 검사들을 여덟까지 나란히(오래 걸리는 것부터) 돌리고, 결과를 tools/regress_baseline.json과 비교한다.
 //  - 기준표에 「통과」로 적힌 검사가 실패하면 회귀다. 종료 코드 1로 끝난다.
 //  - 기준표에 「알려진 실패」로 적힌 검사는 실패해도 회귀로 치지 않는다. 그 검사가 통과하기 시작하면 알려 준다(기준표를 고칠 때다).
 //  - 기준표에 없는 새 검사는 결과만 보여 준다.
@@ -13,6 +13,9 @@ const base = JSON.parse(fs.readFileSync(path.join(__dirname, 'regress_baseline.j
 let list = base.core.slice();
 if (args.includes('--all')) for (const f of fs.readdirSync(__dirname).filter(f => /^check_.*\.(c?js)$/.test(f)).sort()) if (!list.some(c => c.split(' ')[0] === 'tools/' + f)) list.push('tools/' + f);
 list = list.map(c => c === 'tools/test_v3.js' && args.includes('--quick') ? 'tools/test_v3.js --quick' : c);
+// 오래 걸리는 검사부터 먼저 띄운다(2026-12-16: 335초짜리 check_story가 목록 끝에서 시작해 전체가 15분 걸렸다). 지난 실행의 시간은 regress_times.json에 남는다
+const TIMES = path.join(__dirname, 'regress_times.json'), past = fs.existsSync(TIMES) ? JSON.parse(fs.readFileSync(TIMES, 'utf8')) : {};
+list.sort((x, y) => (past[y] ?? 30) - (past[x] ?? 30));
 const run = c => new Promise(res => {
   const [file, ...a] = c.split(' '), t0 = Date.now();
   cp.execFile(process.execPath, [path.join(root, file), ...a], { cwd: root, maxBuffer: 1 << 26, timeout: (base.timeoutSec || 600) * 1000 }, (err, so, se) => {
@@ -22,7 +25,8 @@ const run = c => new Promise(res => {
 });
 (async () => {
   const q = list.slice(), done = [];
-  await Promise.all(Array.from({ length: base.parallel || 4 }, async () => { while (q.length) { const c = q.shift(); const r = await run(c); done.push(r); console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${c} (${r.sec}s)${r.ok ? '' : ' :: ' + r.last}`); } }));
+  await Promise.all(Array.from({ length: Math.max(base.parallel || 4, Math.min(8, require('node:os').cpus().length - 2)) }, async () => { while (q.length) { const c = q.shift(); const r = await run(c); done.push(r); console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${c} (${r.sec}s)${r.ok ? '' : ' :: ' + r.last}`); } }));
+  for (const r of done) past[r.c] = r.sec; fs.writeFileSync(TIMES, JSON.stringify(past, null, 1));
   try { cp.execFileSync('git', ['checkout', '--', 'artifacts'], { cwd: root, stdio: 'ignore' }); } catch (e) { /* artifacts가 없으면 그만 */ }
   const known = new Set(base.knownFail), key = c => c.split(' ')[0];
   const regress = done.filter(r => !r.ok && !known.has(key(r.c))), healed = done.filter(r => r.ok && known.has(key(r.c)));

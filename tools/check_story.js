@@ -63,15 +63,23 @@ exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc)
 exact.realm = 5; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /모두 서른 명/);
 exact.realm = 4;
 assert.notEqual(LIFE.itemSense(exact, { k: 'pill', q: '상품', qi: 30 }), LIFE.itemSense({ ...exact, realm: 0 }, { k: 'pill', q: '상품', qi: 30 }));
+// 천 명의 생은 프로세스 여럿으로 나눠 돈다(2026-12-16: 혼자 335초라 회귀 전체의 꼬리였다). STORY_SHARD=k/n이면 그 몫만 돌고 결과를 JSON으로 내고 끝낸다
 const t0 = Date.now(), stats = { lives: 1000, sagaLives: 0, sagaAdults: 0, adults: 0, completed: 0, crises: 0, captives: 0, rich: 0 }, kinds = new Set(), realms = {};
-for (let i = 0; i < stats.lives; i++) {
-  const P = finish(make(1000 + i * 7919)); if (P.saga) { kinds.add(P.saga.def.id); stats.sagaLives++; }
-  if (P.age >= 15) { stats.adults++; if (P.saga) stats.sagaAdults++; if (P.saga && P.saga.end) stats.completed++; }
-  if (P.flags.lastCrisis != null) stats.crises++;
-  if (P.log.some(c => c.lines.some(l => /나포되어/.test(l.t)))) stats.captives++;
-  if (P.ach.has('부자')) stats.rich++;
-  realms[P.peak] = (realms[P.peak] || 0) + 1;
+function storyShard(k, n) {
+  for (let i = k; i < stats.lives; i += n) {
+    const P = finish(make(1000 + i * 7919)); if (P.saga) { kinds.add(P.saga.def.id); stats.sagaLives++; }
+    if (P.age >= 15) { stats.adults++; if (P.saga) stats.sagaAdults++; if (P.saga && P.saga.end) stats.completed++; }
+    if (P.flags.lastCrisis != null) stats.crises++;
+    if (P.log.some(c => c.lines.some(l => /나포되어/.test(l.t)))) stats.captives++;
+    if (P.ach.has('부자')) stats.rich++;
+    realms[P.peak] = (realms[P.peak] || 0) + 1;
+  }
 }
+if (process.env.STORY_SHARD) { const [k, n] = process.env.STORY_SHARD.split('/').map(Number); storyShard(k, n); process.stdout.write('\n@@' + JSON.stringify({ stats, kinds: [...kinds], realms })); process.exit(0); }
+(async () => {
+{ const n = Math.max(1, Math.min(6, require('node:os').cpus().length - 2)), cpx = require('node:child_process');
+  const outs = await Promise.all(Array.from({ length: n }, (_, k) => new Promise((res, rej) => cpx.execFile(process.execPath, [__filename], { env: { ...process.env, STORY_SHARD: `${k}/${n}` }, maxBuffer: 1 << 26 }, (e, so, se) => e ? rej(new Error(String(se || e).slice(0, 400))) : res(JSON.parse(String(so).split('\n@@').pop()))))));
+  for (const o of outs) { for (const key of Object.keys(stats)) if (key !== 'lives') stats[key] += o.stats[key]; for (const x of o.kinds) kinds.add(x); for (const [r, v] of Object.entries(o.realms)) realms[r] = (realms[r] || 0) + v; } }
 const sameOrigin = new Set(); let noSaga = 0; for (let i = 0; i < 100; i++) { const sp = make(i * 977 + 7, { origin: 'st_halfbook' }).P; if (sp.saga) sameOrigin.add(sp.saga.def.id); else noSaga++; }
 assert(sameOrigin.size >= 3, 'same origin needs varied stories');
 assert(noSaga > 0 && stats.sagaLives > 100 && stats.sagaLives < 700, 'sagas must be optional but present');
@@ -91,3 +99,4 @@ for (let seed = 1; seed <= 200; seed++) {
 }
 assert(outcomes.has('captured') && outcomes.has('death') && outcomes.has('escaped'), JSON.stringify([...outcomes]));
 console.log(JSON.stringify({ ...stats, storyKinds: kinds.size, completedAdultPct: +(100 * stats.completed / Math.max(1, stats.sagaAdults)).toFixed(1), raidOutcomes: [...outcomes], realms, seconds: +((Date.now() - t0) / 1000).toFixed(1) }, null, 2));
+})().catch(e => { console.error(e); process.exit(1); });
