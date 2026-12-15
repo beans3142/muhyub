@@ -79,6 +79,7 @@ D.afterTpl = function* (P, t, c, stage, npc, month) {
   const { addHook, hasTrait, pk } = I();
   if (c.traitCh) st(P).tcPick++;
   if (LIFE.BENT) LIFE.BENT.feed(P, c, npc); // 고른 길이 성정을 굳힌다(engine/bent.js)
+  if (/엿들|엿보|밀담|밀서|비밀 장부|보아선 안 될|들어선 안 될|입막음/.test((t.s || '') + ' ' + (c.t || '')) && /엿|숨어|몰래|훔쳐|뒤를 밟|살핀|본다/.test(c.t || '')) P.flags.sawSecret = P.flags.sawSecret || P.year; // 알아선 안 될 것을 보았다(engine/growk.js)
   if (/기루|기녀/.test((t.at || '') + (t.s || ''))) { P.flags.gibang = (P.flags.gibang || 0) + 1; if (P.flags.gibang >= 3) I().gainTrait(P, '기루의 단골', '기루를 자주 드나들었다.'); }
   // 2-17 스승을 얻은 사건 뒤 드물게: 스승이 사문을 등진 사람이었다
   if (npc && npc.rels.includes('스승') && (c.ok || []).includes('rel:스승') && P.R() < 0.06) I().gainTrait(P, '배신자의 제자', `${npc.name}의 옛 사문에서 사람이 찾아와 문 앞에서 그를 "배신자"라 불렀다. ${I().J(npc.name, '은는')} 대꾸하지 않았다.`);

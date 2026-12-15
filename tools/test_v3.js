@@ -159,6 +159,12 @@ const L = LIFE, V = L.V3;
   const g = L.KS.year(P); let r = g.next(), k = 0, asked = 0; while (!r.done && k++ < 300) { if (r.value && r.value.ask) asked++; r = g.next(r.value && r.value.ask ? 0 : undefined); }
   ok('천살성: 영패의 값을 받으러 온다', asked >= 1 && P.flags.ksCourt.done === 1520 && (P.infamy || 0) > 0);
 }
+{ // 막 배운 주무공이 싸움 힘을 영으로 끌어내리지 않는다(기초 무공의 바닥)
+  const P = V2.create({ seed: 77, start: 'il' }); P.realm = 1; P.stage = 1; P.age = 17;
+  const noArt = L.wuwei(P);
+  const def = (globalThis.ARTS || G.ARTS || []).find(d => (d.roles || [d.role]).includes('공격') && /삼류/.test(d.g));
+  if (def) { P.arts.push({ def, sung: 0.3 }); ok('막 배운 무공이 맨몸보다 약하게 만들지 않는다', L.wuwei(P) >= noArt * 0.99, `${L.wuwei(P)} < ${noArt}`); }
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);

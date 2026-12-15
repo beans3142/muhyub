@@ -700,8 +700,12 @@ function gateArt(P, minG) {
   return l.sort((x, y) => s12(y) - s12(x))[0] || null;
 }
 const heartArt = P => byRole(P, '심법');
+// 기초 무공의 바닥(2026-12-15 감사: 삼류끼리 싸움을 1% 이겼다). 막 배운 주무공이 두세 성이면 위력이 영에 가까워, 무공이 없을 때보다 약했다.
+// 싸울 때는 몸에 밴 기초 무공과 병기술로 메운다(비급은 귀하다는 규칙). 바닥은 삼류 무공을 여덟 성쯤 익힌 만큼이다
+const BASIC_MH = 0.6;
 function muhak(P) {
-  const m = mainArt(P); if (!m) return LIFE.W ? LIFE.W.mul(P, null) : 1;
+  const bare = BASIC_MH * (LIFE.W ? LIFE.W.mul(P, null) : 1);
+  const m = mainArt(P); if (!m) return bare;
   let v = artPow(m); const gm = gIdx(m.def.g);
   const h = heartArt(P), sh = byRole(P, '경신'), df = byRole(P, '방어');
   v *= h ? [1, 0.9, 0.8][clamp(gm - gIdx(h.def.g), 0, 2)] || 1.05 : 0.6;
@@ -711,7 +715,7 @@ function muhak(P) {
   v *= 1 + Math.min(0.1, others * 0.02);
   if (LIFE.W) v *= LIFE.W.mul(P, m.def); // 25단계 병기술
   if (LIFE.AF) v *= LIFE.AF.muhakMul(P, m, h); // 상성 짝(syn)·신공 속성 발현(engine/artfx.js)
-  return v;
+  return Math.max(v, bare);
 }
 // 세력 무공 고르기: 등급 상한 안에서 역할 우선(심법 → 공격 → 경신 → 방어)
 function factionArt(P, fid, maxG, prefer) {
@@ -846,7 +850,7 @@ function wuwei(P, state = 1) {
   const bare = Math.max(3, (branchBase(P, '힘') + branchBase(P, '속도')) / 20);
   if (P.realm === 0 && !P.arts.length) { if (state === 1) delete P._ww; return bare; }
   const st = STAGE_K[P.stage];
-  let ng = clamp(Math.pow(Math.max(0.5, effQi(P)) / REQQI[P.realm], 0.4), 0.6, 2.5);
+  let ng = clamp(Math.pow(Math.max(0.5, effQi(P)) / REQQI[P.realm], 0.4), P.realm <= 3 ? 1 : 0.6, 2.5); // 삼류~일류는 내공이 경지의 조건이 아니다(경지 세 축). 모자란 내공이 힘을 깎지 않고, 넘치는 내공만 더한다
   if (LIFE.AF) ng = LIFE.AF.ngTerm(P, ng); // 타구봉법·밀종대수인의 고유 효과
   if (LIFE.TF && LIFE.TF.special(P, '내공 봉인')) ng = 0.6; // 금제: 내공이 봉인되어 쌓인 만큼 쓰지 못한다
   let nae = (P.pur >= 90 ? 1 : P.pur >= 70 ? 0.95 : 0.9) * (0.85 + P.flow / 400) * (0.8 + 0.0005 * P.real);
@@ -1744,6 +1748,7 @@ function meet(P, n, rel) {
   if(rel==='맞수'&&n.rels?.some(r=>['수하','제자'].includes(r)))rel='아는 사람';
   if (rel === '맞수' && !n.drawnY && !(n.rels || []).includes('맞수')) rel = '아는 사람';
   if (n.since == null) n.since = P.year;
+  if (rel === '스승') P.flags.everTaught = P.year; // 스승을 한 번이라도 모신 적이 있다(engine/growk.js 「스승 없는 칼」)
   if (n.id == null) { n.id = (P.nidSeq = (P.nidSeq || 0) + 1); n.bond = (n.bond || 0) + fxAll(P, 'bond').reduce((x, b) => x + (b.start || 0), 0); }
   if (n.age == null) fleshOut(P, n);
   n.log = n.log || [];
@@ -5019,7 +5024,8 @@ function* worldYear(P) {
       if (!P.alive) return;
       say(P, '불길 속을 빠져나왔다. 뒤를 돌아보지 않았다.', 'ng');
     }
-    if (me && e.f === me && e.k === '멸문') { say(P, `<b>${facDef(me).n}</b>${J(facDef(me).n, '이가').slice(-1)} 무너졌다. 사문이 사라졌다.`, 'big'); yield* notice(P, '사문이 무너졌다', [`${facDef(me).n}${J(facDef(me).n, '이가').slice(-1)} 무너졌다는 소식이 왔다.`, relPeople(P, ['사형', '사저', '사제', '사매']).some(b => b.alive) ? '사형제들의 생사는 아무도 몰랐다.' : '', '돌아갈 곳이 없어졌다.'].filter(Boolean).join(' '), '사문의 원수를 잊지 않는다'); P.member = null; P.flags.ronin = true; P.trigger = 2; P.threads.push({ k: '복수', step: 0 }); }
+    if (me && e.f === me && e.k === '재건' && isHead(P)) P.flags.sectRose = P.year; // 내가 이끄는 사문이 몰락에서 다시 섰다(engine/growk.js 「무너진 산문을 세운 자」)
+    if (me && e.f === me && e.k === '멸문') { P.flags.sectFell = P.year; say(P, `<b>${facDef(me).n}</b>${J(facDef(me).n, '이가').slice(-1)} 무너졌다. 사문이 사라졌다.`, 'big'); yield* notice(P, '사문이 무너졌다', [`${facDef(me).n}${J(facDef(me).n, '이가').slice(-1)} 무너졌다는 소식이 왔다.`, relPeople(P, ['사형', '사저', '사제', '사매']).some(b => b.alive) ? '사형제들의 생사는 아무도 몰랐다.' : '', '돌아갈 곳이 없어졌다.'].filter(Boolean).join(' '), '사문의 원수를 잊지 않는다'); P.member = null; P.flags.ronin = true; P.trigger = 2; P.threads.push({ k: '복수', step: 0 }); }
     if (me && e.k === '전쟁' && e.t.includes(facDef(me).n) && P.realm >= 1 && P.age >= 16) yield* warCall(P, null, e.t);
   }
   for (const h of w.hz) if (h[0] === P.year && h[1] === P.region) {
@@ -7582,6 +7588,7 @@ function* spareAsk(P, n, fo = {}) {
     if (LIFE.BD ? n.bag === 'turn' : (temperOf(P, n) !== '의' && P.R() < 0.35)) addHook(P, { k: '배신', n, due: P.year + 1 + Math.floor(P.R() * 4), why: `무릎 꿇린 ${n.name}` }); // 딴마음이 보였던 자가 등을 친다(engine/bound.js 뒤탈)
     return false;
   }
+  if ((n.rels || []).includes('원수')) { const cc = P.cnt || (P.cnt = {}); cc.용서 = (cc.용서 || 0) + 1; } // 원수를 살려 보냈다(engine/growk.js 「원수를 놓아준 손」)
   n.spared = P.year; n.bond += 5; meet(P, n, '아는 사람');
   { const sp = ['{o} 살려 보냈다. 비틀거리며 사라지는 등을 오래 보았다.', '손을 거두고 길을 비켜 주었다. {a} 한동안 나를 노려보다 돌아섰다.', '"다시 내 앞에 서지 마라." {a} 피 묻은 소매로 입가를 훔치며 물러갔다.', '{o} 그냥 보냈다. 목숨 하나 거두지 않은 것이 이상하게 마음을 가볍게 했다.', '쓰러진 {o} 일으켜 세워 보냈다. 고맙다는 말은 끝내 없었다.'], u = P._spareT || (P._spareT = []), l = sp.filter(x => !u.includes(x)), t = pk(P, l.length ? l : sp); u.push(t); n.spareCold = /노려보|서지 마라|끝내 없었/.test(t) ? P.year : null; /* 노려보다 돌아선 자, 내가 '다시 서지 마라' 한 자는 그 길로 돌아와 무릎 꿇지 않는다(2026-12-09 감사) */ say(P, t.replace('{o}', J(n.name, '을를')).replace('{a}', J(n.name, '이가')), 'muted', P.month); } /* 살려 보낸 장면이 판박이로 되풀이되지 않게 */
   const g = temperOf(P, n);

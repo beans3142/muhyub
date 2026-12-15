@@ -499,8 +499,7 @@ const TRAITS_G50 = [
     line:'밀사 판정이 오른다, 실력을 숨기는 판정이 조금 오른다, 정이 더디게 쌓인다',
     why:'두 얼굴로 사는 것이 익숙해졌다. 누구에게도 속을 다 보이지 않는다.' },
 ];
-// 아직 엔진에 값이 없는 다섯 가지(산문 재건·멸문·독학·용서·비밀)는 그 값이 생길 때 연다
-const WAIT = new Set(['g_k39', 'g_k43', 'g_k44', 'g_k45', 'g_k49']);
+const WAIT = new Set();
 const has = (l, n) => (l || []).some(t => t.n === n);
 for (const t of TRAITS_K50) {
   const { line, ...d } = t;
