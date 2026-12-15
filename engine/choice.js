@@ -272,6 +272,9 @@ function shapeQ(q) {
 // 고르면 원래 길(base)로 이어 가되, 값(돈·악명·사이)을 바로 치르고, 그 일의 다음 판정에 덤(_chxBoost)을 얹는다. 덤은 다음 물음이 오면 사라진다.
 // 싸움을 여는 선택지·대사형 선택지·글을 적는 물음·큰일(major)·한 갈래 알림에는 붙이지 않는다
 const FIGHTY = /싸운다|맞선다|칼을 뽑|칼로|벤다|죽인다|겨룬다|결판|친다$|사생결단|생사결|비무답게|전력을 다/;
+// 값을 치르지 않는 방법(타고난 몸·머리·얼굴로 같은 일을 더 잘함)은 따로 줄을 세우지 않고 원래 선택지를 그 방법으로 바꿔 보인다.
+// 나란히 두면 「장대를 붙잡고 버틴다 · 힘껏 장대를 붙잡고 버틴다」처럼 고를 까닭이 없는 쌍둥이가 된다(2026-12-15 1배 QA)
+const FREE_VAR = /^(힘껏 |꾀를 내어 |웃는 낯으로 |먼저 사정을 살핀 뒤 )/;
 const VAR_SKIP = /이름을 짓|태어|유언|임종|마지막|결단|^싸움|^비무$|난전|추살|대회$|이번 달 할 일|앞으로 몇 해|올해 찾아갈|세력의 체제|상점|장터|경매/;
 function variants(P, q) {
   const I = LIFE._in; if (!I) return [];
@@ -279,7 +282,7 @@ function variants(P, q) {
   // 덧붙이기 좋은 단순한 행동만(「피곤하다며 돌려보낸다」「울지 않고 고개를 끄덕인다」처럼 이미 방식이 붙은 말에는 또 붙이지 않는다)
   const base = re => os.findIndex(l => l.length <= 16 && !/^["“「(]/.test(l) && !FIGHTY.test(l) && !/(며 |다며|않고|하고 |지 않|품으로)/.test(l) && re.test(l));
   const n = q.npc || q.who || null, fs = I.stageOf(P.fame || 0), is = I.stageOf(P.infamy || 0), b = x => (I.baseOf ? I.baseOf(P, x) : 100), apt = P.apt || {};
-  const out = [], add = (w, i, label, hint, fx) => { if (i >= 0) out.push({ w: w + P.R() * 0.8, base: i, label: label(os[i]), hint, fx }); };
+  const out = [], add = (w, i, label, hint, fx) => { if (i >= 0) { const l = label(os[i]); out.push({ w: w + P.R() * 0.8, base: i, label: l, hint, fx, free: FREE_VAR.test(l) }); } };
   const adult = P.age >= 15;
   // 돈: 살림의 한 줌을 써서 일을 쉽게
   const cost = Math.max(0.5, Math.min(20, Math.round((P.wealth || 0) * 0.04 * 10) / 10)); // 한 줌: 살림의 4%, 스무 냥까지
@@ -307,13 +310,15 @@ function variants(P, q) {
   for (const v of out.sort((x, y) => y.w - x.w)) { if (seen.has(v.label) || pick.some(x => x.base === v.base) /* 한 행동에 방식 하나만. 「쫓는다·꾀를 내어 쫓는다·먼저 사정을 살핀 뒤 쫓는다」가 나란히 떴다(2026-12-14 사용자 화면) */) continue; seen.add(v.label); pick.push(v); if (pick.length >= Math.min(2, MAX - os.length)) break; }
   return pick;
 }
-CHX.variants = variants; CHX.tree = tree; // 측정용(tools/sim_opts.js): 첫 장에 무엇이 보이는지
+CHX.variants = variants; CHX.tree = tree; CHX.withVariants = (P, q) => withVariants(P, q); // 측정용(tools/sim_opts.js): 첫 장에 무엇이 보이는지
 function withVariants(P, q) {
   if (P.auto || q.input || q.sub || q.major || q.noVar /* 장면 형식(engine/act.js)은 처지별 선택지를 손으로 짠다 */ || q.stake === '!' || q.options.length < 2 || q.options.length > 3) return null;
   const os = q.options.map(o => plain(Array.isArray(o) ? o[0] : o));
   if (VAR_SKIP.test(plain(q.ask)) || os.some(l => FIGHTY.test(l) || /^["“]/.test(l))) return null;
   const vs = variants(P, q); if (!vs.length) return null;
-  return { vs, q: Object.assign({}, q, { options: q.options.concat(vs.map(v => [v.label, v.hint])) }) };
+  const free = vs.filter(v => v.free), trade = vs.filter(v => !v.free), opts = q.options.slice();
+  for (const v of free) { const o = opts[v.base]; opts[v.base] = Array.isArray(o) ? [v.label, v.hint].concat(o.slice(2)) : [v.label, v.hint]; }
+  return { vs: trade, free, q: Object.assign({}, q, { options: opts.concat(trade.map(v => [v.label, v.hint])) }) };
 }
 
 // ---------- 본문 다듬기(2026-12-09 플레이 점검) ----------
@@ -528,6 +533,7 @@ LIFE.run = function* (P) {
     if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
     else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
+    if (W && Number.isInteger(a) && a < q.options.length) { const v = W.free.find(x => x.base === a); if (v) v.fx(P); } // 바꿔 보인 선택지: 덤만 얹고 그 길로
     if (W && Number.isInteger(a) && a >= q.options.length && W.vs[a - q.options.length]) { // 처지가 연 방법: 값을 치르고 원래 길로
       const v = W.vs[a - q.options.length], i = LIFE._in, line = v.fx(P);
       if (i && i.say) i.say(P, `▸ ${v.label}${line ? ' — ' + line : ''}`, 'muted', P.month);

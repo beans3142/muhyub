@@ -78,6 +78,27 @@
       return out;
     }).join(' ')).join('');
   };
+  // 구역(설계 8장): 지금 있는 고을을 누가 쥐고 있고, 나는 그 세력의 사람인가.
+  // 습격·상납·뒷골목 일처럼 「고을의 주인」이 달라지면 장면이 달라지는 일은 모두 이 한 곳에 묻는다.
+  //  own: 고을을 쥔 세력의 정의(FACTIONS 항목)   mine: 내가(또는 내가 난 집이) 그 세력의 사람   house: 내가 난 집의 세력
+  V.turf = function (P, place) {
+    place = place || P.place;
+    const w = P.world, FS = G.FACTIONS || [], alive = f => f && f.alive !== false && f.state !== '멸문';
+    const st = P.v2 && G.V2 && G.V2.W && G.V2.W.STARTS ? G.V2.W.STARTS[P.v2.start] : null;
+    const house = st && st.fid && place === st.home ? FS.find(f => f.id === st.fid) : null;
+    const memberOf = P.member && P.member.fid;
+    // 큰 고을에는 여러 세력이 함께 산다(무창: 신의문·쌍룡문·흑수방). 내 세력이 이 고을에 뿌리를 두었으면 그 세력이 내 쪽 주인이다
+    const myId = memberOf || (house && house.id), myRt = myId && w && w.F ? w.F[myId] : null;
+    if (alive(myRt) && (myRt.home === place || (Array.isArray(myRt.places) && myRt.places.includes(place)))) return { own: FS.find(f => f.id === myId), house, mine: true, memberOf };
+    const key = w && w.owner && w.owner[place], rt = key != null && w.F ? w.F[key] : null;
+    const own = alive(rt) ? (rt.def || FS.find(f => f.id === key)) : null;
+    return { own, house, mine: false, memberOf };
+  };
+  // 무리를 부르는 말: 녹림은 산적, 수채는 수적, 방회는 왈패, 마적은 마적
+  V.thugWord = function (orgName) {
+    const f = (G.FACTIONS || []).find(x => x.n === orgName), k = f ? V.kindOf(f) : null;
+    return f && f.id === 'mazei' ? '마적' : k === '수채' ? '수적' : k === '방회' || k === '방' ? '왈패' : '산적';
+  };
   // 사람
   V.deathY = n => !n ? null : n.died ?? n.diedY ?? null;
   V.alive = n => !!n && n.alive !== false && !n.dead;

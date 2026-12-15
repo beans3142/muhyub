@@ -66,6 +66,7 @@ function numFix(t) {
     .replace(/(?<![\d,냥 ])(\d{1,3})문(?![가-힣])/g, (_, a) => money(+a / 1000))
     .replace(/(?<!\d)(\d{1,3})년 전/g, (_, a) => yearsWord(+a) + ' 전')
     .replace(/(?<!\d)(\d{1,3})년째/g, (_, a) => yearsWord(+a) + '째')
+    .replace(/(?<!\d)(\d{1,3})년(쯤|가량|남짓| ?동안|간|여|도|씩|마다|이나|이면|에)/g, (_, a, t) => { const w = yearsWord(+a), v = /해$/.test(w); t = t.trim(); return w + ({ 남짓: ' 남짓', 동안: ' 동안', 간: ' 동안', 여: ' 남짓', 이나: v ? '나' : '이나', 이면: v ? '면' : '이면' }[t] ?? t); }) // 「12년쯤」「3년 동안」(2026-12-15 회귀 시험)
     .replace(/(?<!\d)(\d{1,3})년이다/g, (_, a) => yearsWord(+a) + (yearsWord(+a).endsWith('해') ? '다' : '이다'))
     .replace(/(?<!\d)(\d{1,3})년(?! 만)(을|이|은|과|으로)?(?![가-힣])/g, (_, a, p) => rePart(yearsWord(+a), p))
     .replace(/(?<!\d)(\d{1,3})(?:세|살)(?= 때| 되던|[,.\s"」)]|에|이|은|을|과|로|$)/g, (_, a) => ageWord(+a))
@@ -75,6 +76,8 @@ function numFix(t) {
     .replace(/(?<!\d)(\d{1,3})번(?![가-힣])/g, (_, a) => timesWord(+a))
     .replace(/(?<!\d)(\d{1,3})번(이|을|은)/g, (_, a, p) => timesWord(+a) + p)
     .replace(/(?<!\d)(\d{1,3})회전/g, (_, a) => nativeN(+a) + ' 합째')
+    .replace(/(?<!\d)(\d{1,3})합째/g, (_, a) => nativeN(+a) + ' 합째')
+    .replace(/(?<![\d.])(\d{1,3}) ?(섬|짐|자루|필|근|되|척|마리|벌|권|그루|가마|수레|첩|알|통|궤짝|상자|합)(?![가-힣])/g, (_, a, c) => nativeN(+a) + ' ' + c) // 물건 세는 말(2026-12-15 회귀 시험: 「군량 8섬, 철 3짐」)
     .replace(/(?<!\d)(\d{1,2})해(를|가|는|도)?(?![가-힣])/g, (_, a, p) => rePart(yearsWord(+a), p))
     .replace(/(?<!\d)(\d{1,2})단(?=[\s:」에의을이은까로,.]|$)/g, (_, a) => (['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째'][+a - 1] || sinoN(+a)) + ' 단')
     .replace(/(?<!\d)(\d{1,2})(결|대|강)(?=[\s:」에의을이은까로,.]|$)/g, (_, a, u) => +a === 9 && u === '결' ? '구결(九結)' : sinoN(+a) + u) // 개방의 매듭, 몇 대 교주, 몇 강
@@ -199,7 +202,15 @@ function houseFix(P, s) { if (typeof s !== 'string' || !P.member || !/사문/.te
   return s.replace(/사문(?!난적)(으로|이었|이오|이|은|을|과)?/g, (m, j) => { if (!j) return w; if (j === '으로') return w + (vowel ? '로' : '으로'); if (j === '이었') return w + (vowel ? '였' : '이었'); if (j === '이오') return w + (vowel ? '요' : '이오'); const p = JOSA2[j]; return w + (vowel ? p[1] : p[0]); }); }
 // 수채 사람에게 산채 말이 뜨지 않게 한다(2026-12-14). 사다리가 산채와 같은 bandit이라 공용 글이 「산채」·「목책」으로 쓰여 있다. 녹림·태행산을 말하는 줄과 이름 붙은 산채(흑호산채 등)는 그대로 둔다
 function waterFix(P, s) { if (typeof s !== 'string' || !P.member || !/산채|목책/.test(s) || /녹림|태행|[가-힣]산채/.test(s)) return s; const f = facDef(P.member.fid); if (!f || !(f.id === 'river' || /수로채|수채|수적/.test(f.n || ''))) return s; return s.replace(/(?<![가-힣])산채/g, '수채').replace(/목책/g, '물목 말뚝'); }
-function archFix(P, s) { s = numFix(waterFix(P, houseFix(P, armFix(P, s)))); if (LIFE.V3 && typeof s === 'string') s = LIFE.V3.selfWords(P, LIFE.V3.tok(P, s)); /* v3 낱말 사전(engine/v3core.js) */ if (typeof s === 'string' && P.member && /계율당/.test(s)) { const f0 = facDef(P.member.fid), w = f0 && RULE_HALL[f0.lad]; if (w) s = s.replace(/계율당/g, w); } if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
+// 연도를 지금 해에서 본 말로(「1499년에도 이런 일이 있었다」→「열 해 전에도」). 숫자 금지 규칙(AGENTS.md)이 서술 속 연도에도 걸린다(2026-12-15 감사)
+function yearFix(P, s) {
+  if (typeof s !== 'string' || !P || typeof P.year !== 'number' || !/\d{4}년/.test(s)) return s;
+  return s.replace(/(?<![\d~])(1[2-7]\d\d)년(?![\d~])(에도|에는|에|의|부터|까지|쯤|께)?/g, (_, y, p = '') => {
+    const d = P.year - +y; const w = d === 0 ? '올해' : d === 1 ? '지난해' : d === -1 ? '이듬해' : d > 0 ? yearsWord(d) + ' 전' : yearsWord(-d) + ' 뒤';
+    return w + (p === '께' ? '쯤' : d === 0 && p === '에' ? '' : p);
+  });
+}
+function archFix(P, s) { s = numFix(yearFix(P, waterFix(P, houseFix(P, armFix(P, s))))); if (LIFE.V3 && typeof s === 'string') s = LIFE.V3.selfWords(P, LIFE.V3.tok(P, s)); /* v3 낱말 사전(engine/v3core.js) */ if (typeof s === 'string' && P.member && /계율당/.test(s)) { const f0 = facDef(P.member.fid), w = f0 && RULE_HALL[f0.lad]; if (w) s = s.replace(/계율당/g, w); } if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
 // 내 병기 낱말(2026-12-09 사용자: 소림 제자인데 다 칼이다). 주무공이 칼·검이 아니면 「내 칼」을 내 병기로, 첫머리의 「칼을 뽑아」를 자세로 바꾼다.
 // 주먹·발·손바닥·봉·창은 모두 받침으로 끝나 뒤의 조사를 그대로 쓴다
 function armFix(P, s) {
@@ -5219,7 +5230,11 @@ function* incident(P) {
   const young = P.age < 14;
   if (kind === 'bandit') {
     const org = P.era.banditF || (G.PLACES2[P.place] ? G.PLACES2[P.place].n.slice(0, 2) + '채' : '산적');
-    const boss = P.R() < 0.3, n = makeNpc(P, boss ? '산적 두목' : '산적', boss ? [0, 1] : [-1, 0]); n.org = org; n.men = boss ? 10 + Math.floor(P.R() * 25) : 3 + Math.floor(P.R() * 8);
+    // 구역(engine/v3core.js turf): 고을의 주인은 제 구역을 털지 않고, 내 세력이 쥔 구역에 남의 무리가 오면 그것은 구역 다툼이다
+    const T = LIFE.V3 && LIFE.V3.turf ? LIFE.V3.turf(P) : null, thug = LIFE.V3 && LIFE.V3.thugWord ? LIFE.V3.thugWord(org) : '산적';
+    if (T && ((T.own && T.own.n === org) || (T.memberOf && facDef(T.memberOf) && facDef(T.memberOf).n === org) || (T.house && T.house.n === org))) return;
+    const boss = P.R() < 0.3, n = makeNpc(P, boss ? `${thug} 두목` : thug, boss ? [0, 1] : [-1, 0]); n.org = org;
+    if (T && T.mine && T.own && T.own.t === '사') { yield* turfClash(P, org, n, T, thug); return; } n.men = boss ? 10 + Math.floor(P.R() * 25) : 3 + Math.floor(P.R() * 8);
     // 산문 안에 사는 제자에게 산적은 혼자 맞는 일이 아니다. 사문이 사형제 몇을 묶어 내려보내고, 왜 내가 뽑혔는지가 있다(2026-12-09 사용자: 사문에 나밖에 없는 게 아닌데 왜 내가 나가나)
     // 초절정 이상을 산적 토벌에 내려보내지는 않는다. 아래 배분이 나가고, 나는 소식만 듣는다(2026-12-09 143년 로그 QA: 사문 일은 경지에 맞게)
     if (!young && P.age >= 15 && inGate(P) && P.realm >= 5) { say(P, `${atText(P)} 장터에 ${org}의 무리가 들이닥쳤다는 전갈이 산문에 닿았다. 사문은 아래 배분 제자들을 내려보냈다. 내가 나설 일은 아니었다.`, 'muted', P.month); return; }
@@ -5264,6 +5279,34 @@ function* incident(P) {
   } else yield* havocAtHome(P);
 }
 
+// 구역 다툼(v3, 2026-12-15 1배 QA: 흑수방이 쥔 부두에 수로채가 들이닥쳐도 방이 아무것도 하지 않았다).
+// 내 세력(또는 내가 난 집의 세력)이 쥔 고을에 다른 사파 무리가 밀고 들어온다. 막는 것은 그 세력의 사람들이고, 나는 처지(아이·졸개·바깥사람)에 맞는 몫을 고른다
+function* turfClash(P, org, boss, T, thug) {
+  const own = T.own, V = LIFE.V3, kind = V.kindOf(own), L3 = V.LEX[kind] || V.LEX.방회, young = P.age < 14, member = T.memberOf === own.id;
+  const sib = L3.sib, gate = L3.gate, men = boss.men || 8;
+  const text = `${J(atText(P), '으로')} ${org}의 ${thug} ${men >= 10 ? `무리 ${menWord(men)}이` : '무리가'} 밀고 들어왔다. ${J(own.n, '이가')} 쥔 구역을 빼앗으려는 것이다. ${own.n}의 ${sib}들이 갈고리와 몽둥이를 들고 길목을 막아섰다.`;
+  const opts = young
+    ? [['숨어서 칼부림이 끝나기를 기다린다', '다칠 일은 적다'], [`${gate}에 기별을 나른다`, '골목을 아는 아이가 빠르다. 들키면 다친다'], ['식구를 챙겨 물러난다', '집은 비게 된다']]
+    : member
+      ? [[`${sib}들과 함께 막아선다`, '난전이다. 공을 세울 수 있다'], ['뒤에서 짐과 사람을 뺀다', '칼을 섞는 일은 적다. 공도 적다']]
+      : [[`${own.n} 사람들 편에 선다`, '난전이다. 방에 빚을 지운다'], ['숨는다', '들키면 다친다']];
+  const ch = yield { ask: '구역 다툼', text, options: opts, who: boss };
+  say(P, text, 'big'); say(P, `▸ ${opts[ch][0]}`, 'pick');
+  const held = P.R() < 0.7; // 막아 냈는가: 나 없이도 정해지는 큰 흐름
+  if (young) {
+    if (ch === 1) { const c = check(P, '순발', 50); if (c.ok) { say(P, `연기 사이로 골목을 달려 ${gate}에 알렸다. 뒤늦게 내려온 ${sib}들이 ${org} 무리의 뒤를 쳤다. 한 ${sib}이 내 머리를 헝클어뜨렸다. "${J(own.n, '이가')} 너를 기억하마."`, 'ok'); P.merit += 3; P.flags.turfRunner = (P.flags.turfRunner || 0) + 1; addFame(P, 10); } else { hurtMe(P, 1); say(P, `골목 어귀에서 ${thug} 하나와 마주쳤다. 몽둥이를 맞고 담 밑으로 굴렀다. 기별은 다른 아이가 날랐다.`, 'ng'); } }
+    else if (ch === 2) { P.wealth *= 0.7; say(P, '식구들과 강가 움막으로 물러났다. 돌아와 보니 문짝이 부서지고 쌀독이 비어 있었다.', 'muted'); }
+    else say(P, '짐더미 틈에 숨어 고함과 쇳소리가 잦아들기를 기다렸다.', 'muted');
+  } else if (ch === 0) {
+    const k = 4 + Math.floor(P.R() * 5), g = foeGroup(P, `${org}의 ${thug} 두목`, [Math.max(1, boss.realm || 1), Math.max(1, (boss.realm || 1) + 1)], men);
+    const res = yield* squadFight(P, k, g); if (!P.alive) return;
+    if (res.win) { P.merit += member ? 10 : 4; addFame(P, 40); if (!member) P.flags.turfDebt = own.id; say(P, `${org}의 무리가 물러갔다. ${member ? `${L3.elder}가 그날 앞에 선 이름들을 불렀다. 내 이름도 있었다.` : `${own.n} 사람들이 나를 기억했다. 언젠가 갚겠다는 말이 돌았다.`}`, 'ok'); }
+    else say(P, `${org}의 무리가 많았다. 다친 ${sib}을 끌고 ${gate} 쪽으로 물러섰다.`, 'ng');
+    return;
+  } else if (member) { P.merit += 3; say(P, `칼이 오가는 사이 짐과 사람을 뒤 골목으로 뺐다. ${L3.elder}가 그 일을 장부에 적었다.`, 'muted'); }
+  else { const c = check(P, '순발', 50, P.real / 50); if (!c.ok) hurtMe(P, 1); say(P, c.ok ? '숨어서 화를 피했다.' : '숨은 곳이 들켜 몇 대 맞았다.', c.ok ? 'muted' : 'ng'); }
+  say(P, held ? `해가 지기 전에 ${org}의 무리가 물러갔다. 이튿날 ${own.n}은 다친 ${sib}들의 약값을 거두었다.` : `${org}의 무리가 길목 몇 곳을 차지했다. ${own.n}의 ${sib}들이 이를 갈았다.`, held ? 'muted' : 'ng');
+}
 // 난리가 고향에 닿았다(전란). 누가 무슨 까닭으로 오는지, 내가 그 자리에서 어떤 사람인지(아이·장정·무인·고수)에 따라 장면이 다르다
 function* havocAtHome(P) {
   const why = `${P.era.label || ''} ${P.era.why || ''}`;

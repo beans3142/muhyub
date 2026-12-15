@@ -652,7 +652,8 @@ SP.voice = voice;
 // 말머리(lead)·말꼬리(tail)는 맞서는 자리(foe)와 평소 자리(calm)를 나눈다. 한 대사에 하나만, 늘 붙이지는 않는다.
 const FAC_RE = {
   ma: /마교|마두|마인|혈교|천마|마도|마공|혈마|사마|귀왕|마녀|마존|혈수/,
-  rok: /산적|녹림|채주|수적|마적|산채|두령|도적 떼|도적 두목/,
+  su: /수적|수채|수로채|해적|물길/,
+  rok: /산적|녹림|채주|마적|산채|두령|도적 떼|도적 두목/,
   heuk: /흑도|왈패|건달|패거리|방회|흑점|고리대|빚쟁이|사채|도박장|소매치기|인신매매|불한당|뒷골목|조폭|깡패|하오문|장물|밀수|흑사|기루 (주인|행수)|어깨/,
   sa: /사파|살수|자객|독문|독수|흑의|사도|살막|청부|암살/,
 };
@@ -660,6 +661,9 @@ const FAC_VOICE = {
   heuk: { lead: { foe: ['어이,', '이봐, 형씨.', '쯧,', '하, 이거 참.'], calm: ['어이, 형씨.', '거참,', '이봐,'] },
     tail: { foe: ['좋게 말할 때 들어라.', '뒷골목엔 뒷골목 셈법이 있는 거다.', '값은 치르고 가야지.', '칼밥 먹는 놈들은 뒤끝이 길다.', '형님들 얼굴에 먹칠하면 곤란하지.'],
       calm: ['셈은 정확히 하자고.', '뭐, 좋은 건수라도 있나?', '이 바닥은 다 돈이다.', '우리끼리 얘기지만 말이야.'] } },
+  su: { lead: { foe: ['어이, 뭍사람!', '하하!', '멈춰라!'], calm: ['하하!', '어이!'] }, bang: 1, // 수적: 물 위의 말(2026-12-15: 수적이 「산에 사는 놈」이라 했다)
+    tail: { foe: ['이 물길에선 우리가 법이다!', '뱃삯은 목숨으로 받는다!', '물고기 밥 되기 싫으면 비켜라!'],
+      calm: ['물 위에선 말을 돌리지 않는다!', '술이나 한잔하자!'] } },
   rok: { lead: { foe: ['야, 이놈아!', '흐하하!', '멈춰라!', '어디 보자!'], calm: ['하하!', '어이!'] }, bang: 1,
     tail: { foe: ['이 산에선 내가 법이다!', '목숨값은 따로 받는다!', '짐 내려놓고 썩 꺼져라!', '형제들, 구경들 해라!'],
       calm: ['산에 사는 놈은 말을 돌리지 않는다!', '술이나 한잔하자!'] } },
@@ -674,14 +678,14 @@ function facOfN(n) {
   if (!n || n.family || (n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식'].includes(r))) return null;
   if (n.age != null && n.age < 14) return null;
   const role = (n.role || '') + ' ' + (n.org || '');
-  for (const k of ['ma', 'rok', 'heuk', 'sa']) if (FAC_RE[k].test(role)) return k;
+  for (const k of ['ma', 'su', 'rok', 'heuk', 'sa']) if (FAC_RE[k].test(role)) return k;
   const sd = sideN(n);
   return sd === '마' ? 'ma' : sd === '사' ? 'sa' : null;
 }
 SP.facOf = facOfN;
 function facVoice(P, n, s, r, ctx, rate) {
   const k = facOfN(n); if (!k || !s || /^(grief|death|mourn|sad)$/.test(ctx || '')) return s;
-  const v = FAC_VOICE[k], foe = /^(foe|grudge|after|spar)$/.test(ctx || '') || !!r.rough || (ctx === 'event' && HOSTILE.test(n.role || '')), side = foe ? 'foe' : 'calm', x = P.R();
+  const v = FAC_VOICE[k], foe = /^(foe|grudge|after|spar)$/.test(ctx || '') || !!r.rough || (!/^(bond|friend|mate)$/.test(ctx || '') && HOSTILE.test(n.role || '')), side /* 털러 온 수적이 「술이나 한잔하자」로 맺지 않게: 적대하는 자리의 사람은 사이가 맺어지기 전까지 늘 맞서는 말(2026-12-15) */ = foe ? 'foe' : 'calm', x = P.R();
   if (v.flat) s = s.replace(/!/g, '.');
   if (v.bang && /[^?…]\.$/.test(s) && P.R() < 0.5) s = s.replace(/\.$/, '!');
   if (v.pause && P.R() < 0.35) s = s.replace(/^([^,.?!…]{4,}?)(,|\s)/, (a, h, d) => h + '…' + (d === ',' ? ' ' : ' '));
