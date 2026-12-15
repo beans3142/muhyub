@@ -198,7 +198,7 @@ function* matchAsk(P, o) {
   if (!mate) { mate = i.makeNpc(P, P.sex === 'm' ? `${o.n}의 규수` : `${o.n}의 공자`, [-2, 0], { sex: P.sex === 'm' ? 'f' : 'm' }); mate.org = o.n; mate.fid = o.fid; mate.age = Math.max(16, P.age + Math.floor(P.R() * 7) - 4); }
   const lv = lovers(P)[0];
   const text = hi ? `지난번 ${o.n}에 다녀온 일 끝에 혼담이 들어왔다. ${mate.matchWhy}. 상대는 ${LOVE.mateLine(mate)}. 두 집안 어른들은 이미 마음이 기울었다.${lv ? ` 그런데 내게는 ${J(lv.name, '이가')} 있다.` : ''}`
-    : `지난번 ${o.n}에 다녀온 일 끝에 혼담이 들어왔다. 상대는 ${o.n}의 ${mate.name}, ${mate.age}살. 두 집안 어른들은 이미 마음이 기울었다.${lv ? ` 그런데 내게는 ${J(lv.name, '이가')} 있다.` : ''}`;
+    : `지난번 ${o.n}에 다녀온 일 끝에 혼담이 들어왔다. 상대는 ${o.n}의 ${mate.name}, ${LIFE.ageWord(mate.age)}. 두 집안 어른들은 이미 마음이 기울었다.${lv ? ` 그런데 내게는 ${J(lv.name, '이가')} 있다.` : ''}`;
   yield* ask(P, '혼담', text, mate, [
     { t: '혼담을 받아들인다', go: function* (P) { if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); say(P, `${J(lv.name, '은는')} 소식을 듣고 찾아오지 않았다.`, 'ng'); } i.meet(P, mate, '아는 사람'); if (i.wed) yield* i.wed(P, mate); else i.meet(P, mate, '배우자'); i.repAdd && i.repAdd(P, o.fid, 15); say(P, `${o.n}${J(o.n, '과와').slice(-1)} 사돈이 되었다.`, 'big'); } },
     { t: '먼저 만나 보고 정하겠다고 한다', need: () => !lv, h: '선을 본다. 마음이 가면 그때 정한다', go: function* (P) { i.meet(P, mate, '마음에 둔 사람'); mate.bond = Math.max(mate.bond || 0, 18); LOVE.mark(P, mate, '선을 보던 날'); say(P, `${o.n}의 후원 정자에서 ${J(mate.name, '과와')} 마주 앉았다. 처음에는 둘 다 찻잔만 보았다. ${mate.realm >= 3 ? '무공 이야기가 나오자 말이 풀렸다.' : '날씨 이야기 끝에 겨우 웃음이 나왔다.'} 혼인은 서두르지 않기로 했다.`, 'love'); } },

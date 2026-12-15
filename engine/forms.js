@@ -149,7 +149,7 @@ F.onSung = function (P, a, before12, after12) {
   if (e >= mx && b < mx && LIFE.CP) LIFE.CP.onMaster(P, a); // 대성하면 그 갈래의 무공 특성(engine/power.js)
   for (const f of F.forms(a.def)) if (f.at > b && f.at <= e) {
     i.say(P, `「${a.def.n}」 ${f.title}${i.J(f.n, '을를').slice(-1)} 손에 넣었다. ${KIND_N[f.t]}다.${f.q && LIFE.QC ? (LIFE.QC.canForm(P, f) ? ` 기를 실어 내보내는 초식이다(${LIFE.QC.tool(a.def.k)[1]}).` : ' 다만 기를 몸 밖으로 내보내는 초식이라, 기 발출의 벽을 넘기 전에는 형만 흉내 낼 뿐이다.') : ''}`, f.t === '살' ? 'big' : 'art');
-    if (f.t === '살') (P.events || []).push(`${P.age}세에 「${a.def.n}」의 절초 「${f.n}」를 깨쳤다`);
+    if (f.t === '살') (P.events || []).push(`${P.age}세에 「${a.def.n}」의 절초 ${I().J('「' + f.n + '」', '을를')} 깨쳤다`);
   }
 };
 

@@ -14,7 +14,7 @@ test('서신으로 끝난 고민도 다과 방문으로 바뀌지 않음',()=>{c
 test('아동 고민은 직책·생계 고민을 강요하지 않음',()=>{const P=player(),n=npc(P);n.age=8;assert.equal(C.personTopic(P,n,'place',''), '심부름과 연습을 어떻게 나누면 좋을지 모르겠다')});
 test('당소미·당설은 다른 관심사를 이야기함',()=>{const P=player(),n=npc(P);n.name='당소미';const a=C.personTopic(P,n,'practice','');n.name='당설';assert.notEqual(C.personTopic(P,n,'practice',''),a)});
 test('공유 기억은 같은 장면에서 중복 증폭되지 않음',()=>{const P=player(),n=npc(P);C.shared(P,n,'event','같이 한 일');C.shared(P,n,'event','같이 한 일');assert.equal(C.memory(P,n).length,1)});
-test('사부 수련은 교정 위치와 회차를 기억함',()=>{const P=player(),n=npc(P),m={def:{n:'기본 암기'}};const a=C.lesson(P,n,m),b=C.lesson(P,n,m);assert.notEqual(a,b);assert(/2번째/.test(b));assert.equal(C.memory(P,n,'training').length,2)});
+test('사부 수련은 교정 위치와 회차를 기억함',()=>{const P=player(),n=npc(P),m={def:{n:'기본 암기'}};const a=C.lesson(P,n,m),b=C.lesson(P,n,m);assert.notEqual(a,b);assert(/두 번째/.test(b));assert.equal(C.memory(P,n,'training').length,2)});
 test('실패 경험이 같은 판정에 누적되고 상한이 있음',()=>{const P=player();for(let j=0;j<20;j++)C.recordCheck(P,'순발','도망',false);assert.equal(C.practiceBonus(P,'순발','도망'),10);assert.equal(C.practiceBonus(P,'학식','시험'),0)});
 test('읽고 쓰기는 학식과 별도 학습 이력으로 완성',()=>{const P=player();P.traits.push({n:'문맹'});delete P.literacy;assert(!C.canRead(P));C.study(P,25,'서당');assert(!C.canRead(P));C.study(P,75,'따라 쓰기');assert(C.canRead(P));assert.deepEqual(P.literacy.sources,['서당','따라 쓰기'])});
 test('팔려 갔다 돌아가지 않은 삶의 가족 요약',()=>{const P=player();P.flags.wasSold=1502;for(const n of P.bonds)n.apart=true;assert(/돌아가지 않았다/.test(C.familySummary(P)))});

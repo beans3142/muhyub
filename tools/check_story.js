@@ -17,10 +17,15 @@ assert.equal(SAGAS.length, 18);
 assert.equal(MURIMBOOK5.length, 58);
 assert.equal(MURIMBOOK6.length, 50);
 assert.equal(new Set(TRAITS_MINOR.map(t => t.id)).size, TRAITS_MINOR.length);
-assert.equal(LIFE.money(0), '0문');
-assert.equal(LIFE.money(0.03), '30문');
-assert.equal(LIFE.money(1.08), '1냥 80문');
-assert.equal(LIFE.money(19999), '1만 9,999냥');
+// 화면 글의 돈은 말로 읽고(AGENTS.md 숫자 금지), 정확한 셈은 moneyExact가 맡는다(2026-12-15)
+assert.equal(LIFE.moneyExact(0), '0문');
+assert.equal(LIFE.moneyExact(0.03), '30문');
+assert.equal(LIFE.moneyExact(1.08), '1냥 80문');
+assert.equal(LIFE.moneyExact(19999), '1만 9,999냥');
+assert.equal(LIFE.money(0), '푼돈');
+assert.equal(LIFE.money(1.08), '한 냥');
+assert.equal(LIFE.money(250), '이백여 냥');
+assert.equal(LIFE.money(19999), '만여 냥');
 const namedMissing = NAMED.filter(n => n.art && !ARTS.some(a => a.n === n.art));
 assert.deepEqual(namedMissing.map(n => n.name), [], 'named arts must resolve');
 for (const saga of SAGAS) {

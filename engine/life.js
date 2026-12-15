@@ -17,8 +17,10 @@ function J(w, p) {
 const num = n => Math.round(n).toLocaleString('ko-KR');
 // 받침 따라 '이었다/였다'
 const ESS = w => String(w) + (J(w, '이가').slice(String(w).length) === '이' ? '이었다' : '였다');
-// 돈(12단계 4장): 은 1냥 = 동전 1,000문. 1냥 밑은 문, 만 냥부터는 만 단위로 읽는다
-function money(n) {
+// 돈(12단계 4장): 은 1냥 = 동전 1,000문. 내부 셈은 그대로 두고, 화면 글은 말로 읽는다
+// (2026-12-15: 플레이어 글에 숫자를 쓰지 않는다는 AGENTS.md 규칙. 생 하나에 「175냥 420문」 같은 금액이 수백 번 나왔다)
+// 말은 늘 받침 있는 낱말(냥·돈·푼)로 끝나 뒤에 붙는 조사(을·이)가 바뀌지 않는다. 앞에 「은자」를 붙인 글이 있으므로 은자는 넣지 않는다
+function moneyExact(n) {
   const coins = Math.max(0, Math.round((n || 0) * 1000));
   if (coins < 1000) return coins + '문';
   const silver = Math.floor(coins / 1000), rest = coins % 1000;
@@ -26,14 +28,61 @@ function money(n) {
   const man = Math.floor(silver / 10000), remainder = silver % 10000;
   return man.toLocaleString('ko-KR') + '만' + (remainder ? ' ' + remainder.toLocaleString('ko-KR') : '') + '냥';
 }
+const NATIVE = ['한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], TENS = ['스무', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'], SINO = ['', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+function money(n) {
+  n = Math.max(0, n || 0);
+  if (n < 0.05) return '푼돈'; if (n < 0.3) return '동전 몇 푼'; if (n < 0.95) return '한 냥이 채 안 되는 돈';
+  if (n < 10.5) return NATIVE[Math.max(1, Math.round(n)) - 1] + ' 냥';
+  if (n < 20) return '열 냥 남짓'; if (n < 100) return TENS[Math.floor(n / 10) - 2] + (n % 10 < 0.5 ? ' 냥' : ' 냥 남짓');
+  if (n < 1000) { const h = Math.floor(n / 100); return h === 1 ? '백 냥 남짓' : SINO[h - 1] + '백여 냥'; }
+  if (n < 10000) { const k = Math.floor(n / 1000); return k === 1 ? '천여 냥' : SINO[k - 1] + '천여 냥'; }
+  if (n < 100000) { const m = Math.floor(n / 10000); return m === 1 ? '만여 냥' : SINO[m - 1] + '만여 냥'; }
+  return '수십만 냥';
+}
 // 쌀값 눈금: 1석 ≈ 1냥
-function riceOf(n) { return n < 1 ? '쌀 몇 되 값' : n < 2 ? '쌀 한 섬 값' : n < 1000 ? `쌀 ${Math.round(n)}섬 값` : n < 10000 ? `쌀 ${Math.round(n / 100) * 100}섬 값` : `쌀 ${money(n).replace(' 냥', '').replace('냥', '')}섬 값`; }
-LIFE.money = money; LIFE.riceOf = riceOf;
+function riceOf(n) { return n < 1 ? '쌀 몇 되 값' : n < 2 ? '쌀 한 섬 값' : `쌀 ${money(n).replace(/냥/, '섬')} 값`; }
+LIFE.money = money; LIFE.moneyExact = moneyExact; LIFE.riceOf = riceOf;
 // 플레이어 글에 숫자를 쓰지 않는다(AGENTS.md 2026-12-14). 사파 글의 금액과 머릿수는 말로 읽는다(money()는 여러 화면이 쓰므로 그대로 두고, 바꾼 곳만 이것을 쓴다)
 function moneyWord(n) { n = n || 0; return n < 0.05 ? '푼돈' : n < 1 ? '동전 몇 푼' : n < 3 ? '은자 한두 냥' : n < 10 ? '은자 몇 냥' : n < 20 ? '은자 열 냥 남짓' : n < 100 ? '은자 수십 냥' : n < 1000 ? '은자 수백 냥' : n < 10000 ? '은자 수천 냥' : '은자 수만 냥'; }
 // 머릿수: 「열한 명」→「여남은 명」, 「서른두 명」→「서른 명 남짓」. 늘 「명」으로 끝나 뒤에 조사를 붙인다
 function menWord(n) { n = Math.round(n || 0); if (n <= 0) return '몇 명'; if (n <= 10) return ['한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n - 1] + ' 명'; if (n <= 14) return '여남은 명'; if (n <= 19) return '열댓 명'; if (n < 100) return ['스무', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'][Math.floor(n / 10) - 2] + ' 명 남짓'; return n < 200 ? '백여 명' : n < 1000 ? '수백 명' : n < 10000 ? '수천 명' : '수만 명'; }
 LIFE.moneyWord = moneyWord; LIFE.menWord = menWord;
+// 나이·횟수·햇수를 말로(2026-12-15, AGENTS.md 숫자 금지). nativeN은 뒤에 단위가 붙는 꼴(한·두·스무·스물세)이다
+function nativeN(n) { n = Math.max(1, Math.round(n || 0)); if (n >= 100) return '백' + (n % 100 ? nativeN(n % 100) : ''); const t = Math.floor(n / 10), o = n % 10; if (n === 20) return '스무'; return ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'][t] + ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'][o]; }
+const ageWord = n => nativeN(n) + ' 살';
+const timesWord = n => n <= 10 ? nativeN(n) + ' 번' : n < 100 ? nativeN(Math.floor(n / 10) * 10) + ' 번 남짓' : '백 번 남짓';
+const yearsWord = n => { n = Math.max(1, Math.round(n || 0)); return n <= 10 ? nativeN(n) + ' 해' : n < 20 ? '십여 년' : n < 100 ? ['', '이', '삼', '사', '오', '육', '칠', '팔', '구'][Math.floor(n / 10) - 1] + '십여 년' : '백 년 넘게'; };
+const monthsWord = n => { n = Math.max(1, Math.round(n || 0)); return n === 1 ? '한 달' : n <= 3 ? nativeN(n) + ' 달' : n <= 6 ? '몇 달' : n <= 12 ? '반년 넘게' : '한 해 넘게'; };
+
+// 화면에 나가는 글의 숫자를 말로 바꾼다(2026-12-15). 글을 쓴 곳이 수백 군데라 say()와 갈림길 글이 지나는 한 곳에서 고친다.
+// 사용자가 괜찮다고 한 「N성」「N년 만에」와 연대(네 자리 해), 태그 안은 건드리지 않는다. 바꾼 말 뒤의 조사는 받침에 맞춰 다시 붙인다
+const sinoN = n => { const D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], t = Math.floor(n / 10), o = n % 10; return (t ? (t > 1 ? D[t] : '') + '십' : '') + D[o] || '영'; };
+const MONTH_W = ['정월', '이월', '삼월', '사월', '오월', '유월', '칠월', '팔월', '구월', '시월', '동짓달', '섣달'];
+const rePart = (w, p) => !p ? w : J(w, { 을: '을를', 를: '을를', 이: '이가', 가: '이가', 은: '은는', 는: '은는', 과: '과와', 와: '과와', 으로: '으로', 로: '으로' }[p] || '') || w + p;
+function numFix(t) {
+  if (typeof t !== 'string' || !/\d/.test(t)) return t;
+  return t.split(/(<[^>]*>)/).map(seg => seg.startsWith('<') ? seg : seg
+    .replace(/(?<![\d,])(\d{1,3}(?:,\d{3})*)냥(?: (\d{1,3})문)?/g, (_, a, b) => money(+a.replace(/,/g, '') + (b ? +b / 1000 : 0)))
+    .replace(/(?<![\d,냥 ])(\d{1,3})문(?![가-힣])/g, (_, a) => money(+a / 1000))
+    .replace(/(?<!\d)(\d{1,3})년 전/g, (_, a) => yearsWord(+a) + ' 전')
+    .replace(/(?<!\d)(\d{1,3})년째/g, (_, a) => yearsWord(+a) + '째')
+    .replace(/(?<!\d)(\d{1,3})년이다/g, (_, a) => yearsWord(+a) + (yearsWord(+a).endsWith('해') ? '다' : '이다'))
+    .replace(/(?<!\d)(\d{1,3})년(?! 만)(을|이|은|과|으로)?(?![가-힣])/g, (_, a, p) => rePart(yearsWord(+a), p))
+    .replace(/(?<!\d)(\d{1,3})(?:세|살)(?= 때| 되던|[,.\s"」)]|에|이|은|을|과|로|$)/g, (_, a) => ageWord(+a))
+    .replace(/(?<!\d)(\d{1,3})달(이|을|은|과|으로)?(?![가-힣])/g, (_, a, p) => rePart(monthsWord(+a), p))
+    .replace(/(?<!\d)(\d{1,3})명/g, (_, a) => nativeN(+a) + ' 명')
+    .replace(/(?<!\d)(\d{1,3})번째/g, (_, a) => (+a === 1 ? '첫' : nativeN(+a)) + ' 번째')
+    .replace(/(?<!\d)(\d{1,3})번(?![가-힣])/g, (_, a) => timesWord(+a))
+    .replace(/(?<!\d)(\d{1,3})번(이|을|은)/g, (_, a, p) => timesWord(+a) + p)
+    .replace(/(?<!\d)(\d{1,3})회전/g, (_, a) => nativeN(+a) + ' 합째')
+    .replace(/(?<!\d)(\d{1,2})해(를|가|는|도)?(?![가-힣])/g, (_, a, p) => rePart(yearsWord(+a), p))
+    .replace(/(?<!\d)(\d{1,2})단(?=[\s:」에의을이은까로,.]|$)/g, (_, a) => (['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째'][+a - 1] || sinoN(+a)) + ' 단')
+    .replace(/(?<!\d)(\d{1,2})(결|대|강)(?=[\s:」에의을이은까로,.]|$)/g, (_, a, u) => +a === 9 && u === '결' ? '구결(九結)' : sinoN(+a) + u) // 개방의 매듭, 몇 대 교주, 몇 강
+    .replace(/(?<!\d)(1[0-2]|[1-9])월(?=[,\s에])/g, (_, a) => MONTH_W[+a - 1])
+  ).join('');
+}
+LIFE.numFix = numFix;
+LIFE.nativeN = nativeN; LIFE.ageWord = ageWord; LIFE.timesWord = timesWord; LIFE.yearsWord = yearsWord; LIFE.monthsWord = monthsWord;
 // 머릿수를 느낌으로(2026-12-03): "우리 몇이 서너 배 되는 적과", "혼자서 떼거리와"
 LIFE.headcount = function (P, mine, theirs) {
   const few = n => n <= 1 ? '혼자' : n <= 3 ? '몇 안 되는 우리' : n <= 6 ? '우리 대여섯' : n <= 9 ? '열이 채 안 되는 우리' : n <= 14 ? '우리 여남은' : n <= 19 ? '우리 열댓' : n <= 30 ? '우리 스물 남짓' : n <= 99 ? '우리 수십' : n <= 299 ? '우리 백여 명' : '우리 대군'; // 열두 명을 '우리 수십', 예닐곱을 '여남은', 서른 남짓을 '대군'이라 했다(2026-12-09 QA)
@@ -150,7 +199,7 @@ function houseFix(P, s) { if (typeof s !== 'string' || !P.member || !/사문/.te
   return s.replace(/사문(?!난적)(으로|이었|이오|이|은|을|과)?/g, (m, j) => { if (!j) return w; if (j === '으로') return w + (vowel ? '로' : '으로'); if (j === '이었') return w + (vowel ? '였' : '이었'); if (j === '이오') return w + (vowel ? '요' : '이오'); const p = JOSA2[j]; return w + (vowel ? p[1] : p[0]); }); }
 // 수채 사람에게 산채 말이 뜨지 않게 한다(2026-12-14). 사다리가 산채와 같은 bandit이라 공용 글이 「산채」·「목책」으로 쓰여 있다. 녹림·태행산을 말하는 줄과 이름 붙은 산채(흑호산채 등)는 그대로 둔다
 function waterFix(P, s) { if (typeof s !== 'string' || !P.member || !/산채|목책/.test(s) || /녹림|태행|[가-힣]산채/.test(s)) return s; const f = facDef(P.member.fid); if (!f || !(f.id === 'river' || /수로채|수채|수적/.test(f.n || ''))) return s; return s.replace(/(?<![가-힣])산채/g, '수채').replace(/목책/g, '물목 말뚝'); }
-function archFix(P, s) { s = waterFix(P, houseFix(P, armFix(P, s))); if (typeof s === 'string' && P.member && /계율당/.test(s)) { const f0 = facDef(P.member.fid), w = f0 && RULE_HALL[f0.lad]; if (w) s = s.replace(/계율당/g, w); } if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
+function archFix(P, s) { s = numFix(waterFix(P, houseFix(P, armFix(P, s)))); if (typeof s === 'string' && P.member && /계율당/.test(s)) { const f0 = facDef(P.member.fid), w = f0 && RULE_HALL[f0.lad]; if (w) s = s.replace(/계율당/g, w); } if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
 // 내 병기 낱말(2026-12-09 사용자: 소림 제자인데 다 칼이다). 주무공이 칼·검이 아니면 「내 칼」을 내 병기로, 첫머리의 「칼을 뽑아」를 자세로 바꾼다.
 // 주먹·발·손바닥·봉·창은 모두 받침으로 끝나 뒤의 조사를 그대로 쓴다
 function armFix(P, s) {
@@ -341,7 +390,10 @@ const SPACED_SPK = /([가-힣]{2} (?:진인|도장|대사))(?:이|가|은|는|�
 function sayBy(t) {
   if (typeof t !== 'string' || !t.includes('"') || !/ (?:진인|도장|대사)(?:이|가|은|는|께서)/.test(t)) return t;
   let out = '', from = 0, open = true;
+  // 2026-12-15: 두 번 거치면 이미 넣은 표시의 속성 따옴표를 대사로 읽어 표시 안에 표시를 넣었다(소림 기록의 「say-by" data-by=」). 태그 안 따옴표는 건너뛴다
+  const inTag = k => { const lt = t.lastIndexOf('<', k), gt = t.lastIndexOf('>', k); return lt > gt; };
   for (let k = t.indexOf('"'); k >= 0; k = t.indexOf('"', k + 1)) {
+    if (inTag(k)) continue;
     if (open) { const chunk = t.slice(from, k), m = !/say-by/.test(chunk.slice(-60)) && spacedSpk(chunk);
       out += chunk + (m ? `<i class="say-by" data-by="${m[1]}"></i>` : ''); from = k; }
     open = !open;
@@ -1410,7 +1462,7 @@ function hurtMe(P, lv, o = {}) {
     else P.wounds.push({k,lv,part,left:months,total:months,why:o.why||'싸움에서 입은 상처',y:P.year});
     syncHurt(P); if(LIFE.BS) LIFE.BS.onHurt(P,lv,k);
     say(P,(k==='내상'?'싸움에서 입은 내상이 남았다. 기를 돌리면 속이 아프다.':`${part}에 ${lv>=2?'깊은 ':''}상처가 남았다. ${WOUND_FEEL[part ? partKey(part) : '내상'][lv]}`) + ` ${spanText(months)}.`, 'ng');
-    (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${k}·${WOUND_LV[lv]}${part ? '·' + part : ''}, ${months}달`, why: o.why || null, good: false });
+    (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${k}·${WOUND_LV[lv]}${part ? '·' + part : ''}, ${monthsWord(months)}`, why: o.why || null, good: false });
     const c=P.cnt||(P.cnt={});if(lv>=2)c.중상=(c.중상||0)+1;if(lv>=3){c.위중=P.year;c.위중n=(c.위중n||0)+1;c.사경=1;}
     maimRoll(P, o, part, k, lv, o.why); faceScar(P, part, lv, o.why);
     return;
@@ -1470,7 +1522,7 @@ function hurtMe(P, lv, o = {}) {
     : k === '내상' ? ['', '숨이 조금 얕아졌다', '기를 끌어올리면 가슴이 결린다. 한동안 싸움도 수련도 더딜 것 같다', '내공을 쓰는 것조차 겁이 난다'][lv]
     : ['', '기운이 없다', '몸이 천근만근이다', '일어나 앉는 것도 힘들다'][lv];
   say(P, `${desc}. ${k==='병'?spanText(months).replace('아문다','몸을 추스를 듯하다'):spanText(months)}. ${feel}.${why ? ` (${why})` : ''}`, 'ng');
-  (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${k}·${WOUND_LV[lv]}${part ? '·' + part : ''}, ${months}달`, why, good: false });
+  (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${k}·${WOUND_LV[lv]}${part ? '·' + part : ''}, ${monthsWord(months)}`, why, good: false });
   maimRoll(P, o, part, k, lv, why); faceScar(P, part, lv, why);
 }
 // 다친 자리마다 몸이 느끼는 것과, 그 자리가 거드는 판정(2026-12-15 사용자: 어디 다침이 유의미하게 이어지지 않는다)
@@ -2089,7 +2141,7 @@ function* birth(P) {
     for (const [k, v] of Object.entries(c.apt || {})) if (k in P.apt && Number.isFinite(v)) P.apt[k] = clamp(v, 5, APT_TOP);
     if (c.realm > 0) { P.realm = clamp(Math.floor(c.realm), 0, 8); P.peak = P.realm; P.capa = CAPA[P.realm]; P.qi = REQQI[P.realm]; P.flow = Math.min(100, P.realm * 15); P.enl = Math.min(5, Math.max(0, P.realm - 1)); }
     if (c.age > 0) { P.age = clamp(Math.floor(c.age), 0, 100); P.year += P.age; for (const n of familyOf(P)) n.age += P.age; }
-    if (c.name || c.home || c.age) say(P, `${P.age}세, ${atText(P)}에서 ${P.name}의 이야기가 시작된다.`, 'big');
+    if (c.name || c.home || c.age) say(P, `${ageWord(P.age)}, ${atText(P)}에서 ${P.name}의 이야기가 시작된다.`, 'big');
     // 24단계: 나이·경지를 정해 시작하면 그 나이·경지에 맞게 몸과 무공을 채운다(전에는 스탯 0·무공 없음으로 시작해 절정의 무위가 0이었다)
     if (c.age > 0 || c.realm > 0) customGrow(P);
   }
@@ -3364,9 +3416,24 @@ function hasInfo(P) {
 }
 // 같은 장면도 보는 사람에 따라 다르게 보인다(2026-12-02): {?조건:보이는 글} 또는 {?조건:보이는 글|못 보면 이 글}
 // 조건은 cond 문법(eye>=70, st:지략>=60, realm>=3, trait:의심 많음, info, !info …)
+// 2026-12-15: 조건 안의 콜론(st:정교>=55)과 보이는 글 안의 {who}가 겹치면 정규식이 맞지 않아 「{?st:…}」가 그대로 화면에 나왔다.
+// 중괄호 짝을 세어 블록을 찾고, 조건은 「갈래:값 비교수」 꼴이면 그 끝까지, 아니면 첫 콜론까지로 읽는다. 보이는 글 안의 블록도 다시 푼다
 function reveal(P, s, npc) {
-  if (!s || s.indexOf('{?') < 0) return s;
-  return String(s).replace(/\{\?([^:{}]+):([^{}|]*)(?:\|([^{}]*))?\}/g, (_, c, a, b) => cond(P, c, npc) ? a : (b || ''));
+  if (!s || String(s).indexOf('{?') < 0) return s;
+  s = String(s); let out = '', i = 0;
+  while (i < s.length) {
+    const st = s.indexOf('{?', i); if (st < 0) { out += s.slice(i); break; }
+    out += s.slice(i, st); let d = 0, j = st;
+    for (; j < s.length; j++) { if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) break; }
+    if (j >= s.length) { out += s.slice(st); break; }
+    const body = s.slice(st + 2, j), m = body.match(/^([!\w가-힣]+:[^:{}|]*?(?:>=|<=|>|<|=)\s*-?\d+)\s*:/), ci = m ? m[0].length - 1 : body.indexOf(':');
+    if (ci < 0) { out += s.slice(st, j + 1); i = j + 1; continue; }
+    const c = body.slice(0, ci).trim(), rest = body.slice(ci + 1); let k = 0, dd = 0;
+    for (; k < rest.length; k++) { if (rest[k] === '{') dd++; else if (rest[k] === '}') dd--; else if (rest[k] === '|' && dd === 0) break; }
+    const a = rest.slice(0, k), b = k < rest.length ? rest.slice(k + 1) : '';
+    out += reveal(P, cond(P, c, npc) ? a : b, npc); i = j + 1;
+  }
+  return out;
 }
 LIFE.reveal = reveal;
 // 장면은 사실 여러 개로 이뤄진다(2026-12-02). 보는 사람마다 보이는 사실이 다르고, 같은 사실도 보는 깊이가 다르다.
@@ -3653,7 +3720,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplAt = t.at
   let i = 0;
   if (chs.length > 1 || t.inspect) {
     /* 선택지 칸만 보고도 무엇을 고르는지 알게, 이 일의 줄거리를 짧게 붙인다(2026-12-09 사용자: 선택지 뜨는 칸은 건너뛰어도 핵심을 바로 이해할 수 있게) */
-    const gRaw = nameSlots(gistS || ''), gi = npc && whoTxt !== npc.name ? gRaw.indexOf('{who}', gRaw.indexOf('{who}') + 5) : -1;
+    const gRaw = nameSlots(reveal(P, gistS || '', npc)), gi = npc && whoTxt !== npc.name ? gRaw.indexOf('{who}', gRaw.indexOf('{who}') + 5) : -1;
     const gist = gistOf(gi > 0 ? fill(gRaw.slice(0, gi), whoTxt, at) + fill(gRaw.slice(gi), npc.name, at) : fill(gRaw, npc ? whoTxt || npc.name : '그', at));
     const question = { gist, ask: String(t.n || '').replace('아내·남편', ((P.spouse && P.spouse.sex) || (P.sex === 'm' ? 'f' : 'm')) === 'f' ? '아내' : '남편'), text: textQ, stake: stakeOf(chs), at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc };
     if(t.id==='sx_mihon'){question.who=null;question.npc=null;question.gist='문밖에서 들리는 낯선 목소리. 손님을 수레에 실으려 한다.';}
@@ -5037,7 +5104,7 @@ function recover(P, months = 0) {
     const young = P.age < 10 ? 2 : P.age < 15 ? 1.7 : P.age < 20 ? 1.3 : 1, rec = P.age < 20 ? Math.max(100, baseOf(P, '회복')) : baseOf(P, '회복');
     const rate = months * slow * (0.5 + rec / 400) * (P.career === 'doctor' ? 1.2 : 1) * rest * young;
     // 덜 나은 몸으로 무리하면 상처가 도진다
-    if (rest < 1 && P.age >= 15 && (PLAN_ALIAS[P.plan] || P.plan) !== '수련' && P.wActM !== P.year * 12 + P.month) for (const w of P.wounds) if (w.lv >= 2 && P.R() < 0.04 * months) { const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add; say(P, `덜 나은 몸으로 무리하다 ${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상이' : w.k === '병' ? '병이' : '상처가'} 도졌다. 낫는 데 ${add}달이 더 걸린다.`, 'ng', P.month); }
+    if (rest < 1 && P.age >= 15 && (PLAN_ALIAS[P.plan] || P.plan) !== '수련' && P.wActM !== P.year * 12 + P.month) for (const w of P.wounds) if (w.lv >= 2 && P.R() < 0.04 * months) { const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add; say(P, `덜 나은 몸으로 무리하다 ${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상이' : w.k === '병' ? '병이' : '상처가'} 도졌다. 낫는 날이 ${monthsWord(add)} 더 멀어졌다.`, 'ng', P.month); }
     for (const w of P.wounds.slice()) {
       w.left -= rate;
       if (w.left <= 0) {
@@ -7266,7 +7333,7 @@ function* npcYear(P) {
     if (rv.alive === false) return; // 비무에서 숨통을 끊었으면 전적 줄을 붙이지 않는다
     rv.bond += 5; know(P, rv);
     const rec = rv.rec || (rv.rec = { w: 0, l: 0 }); if (r.win) rec.w++; else rec.l++;
-    say(P, `${r.win ? pk(P, ['이번에는 이겼다.', '끝내 상대의 칼을 떨어뜨렸다.', '마지막 한 수가 먼저 닿았다.']) : pk(P, ['이번에도 졌다.', '한 끗 차이로 밀렸다.', '상대가 그새 한 수를 더 익혀 왔다.'])} ${J(rv.name, '과와')}의 겨룸은 ${rec.w}승 ${rec.l}패.`, r.win ? 'ok' : 'ng');
+    say(P, `${r.win ? pk(P, ['이번에는 이겼다.', '끝내 상대의 칼을 떨어뜨렸다.', '마지막 한 수가 먼저 닿았다.']) : pk(P, ['이번에도 졌다.', '한 끗 차이로 밀렸다.', '상대가 그새 한 수를 더 익혀 왔다.'])} ${J(rv.name, '과와')}의 겨룸은 ${rec.w > rec.l ? '내가 앞선다' : rec.w < rec.l ? '내가 뒤진다' : '아직 팽팽하다'}.`, r.win ? 'ok' : 'ng');
   }
 }
 // ---------- 인연의 떡밥(15단계 2-2): 싸움과 도움이 사람을 남기고, 그 사람이 성정대로 돌아온다 ----------
@@ -9190,7 +9257,7 @@ function localHelp(P, n, v) { const L = n && n.local && localById(P, n.local); i
 function closeLocal(P, L, why) {
   L.alive = false; L.closedY = P.year; P16(P).closed++;
   if (!L.seen) return;
-  const ago = L.hit && P.year - L.hit.y <= 5 ? `내가 ${L.hit.lead ? '우두머리를' : `${L.n} 사람을`} 꺾은 지 ${Math.max(1, P.year - L.hit.y)}년, ` : '';
+  const ago = L.hit && P.year - L.hit.y <= 5 ? `내가 ${L.hit.lead ? '우두머리를' : `${L.n} 사람을`} 꺾은 지 ${yearsWord(P.year - L.hit.y)}, ` : '';
   say(P, `${L.region !== P.region ? '소식: ' : ''}${ago}${placeLabel(L.at)}의 ${J(L.n, '이가')} 문을 닫았다.${why ? ' ' + why : ''}`, ago ? 'ng' : 'muted');
 }
 // 해마다 1월: 형편에 따른 오르내림, 문 닫음, 앙숙끼리의 칼부림, 빈자리에 새 세력
@@ -9543,6 +9610,7 @@ function* archAsks(P, g) {
   while (!r.done) {
     const q = r.value;
     if (!P.alive && q && q.ask) { g.return(); return; }
+    if (q && q.ask && !P.member) { q.text = numFix(q.text); q.ask = numFix(q.ask); if (q.options) q.options = q.options.map(o => Array.isArray(o) ? o.map(numFix) : typeof o === 'string' ? numFix(o) : o); } // 소속이 있으면 아래 archFix가 같은 일을 한다
     if (q && q.ask && P.member) { q.text = archFix(P, q.text); q.ask = archFix(P, q.ask); if (q.options) q.options = q.options.map(o => Array.isArray(o) ? o.map(x => archFix(P, x)) : o); }
     // 사람이 나오는 갈림길인데 글에 그 사람의 말이 없으면, 그 사이와 처지에 맞는 한마디를 붙인다(기록에도 같은 줄이 남는다)
     // 글 속 그 사람의 말(과 내 말)은 둘 사이의 말씨로 고친다(나이·직책·소속·친분). 기록에도 고친 글이 남는다
@@ -9571,7 +9639,7 @@ LIFE.run = function* (P) {
   // 숙명은 살아서는 드러나지 않는다. 끝까지 간 생만 엔딩에서 돌아보며 이름을 붙인다
   if (P.saga && P.saga.end) e.story = { title: P.saga.def.n, end: P.saga.end.n, text: P.saga.end.s || '' };
   if (!P.cause) { P.cause = '사백 년을 살고 어느 날 홀연히 자취를 감췄다. 우화등선했다는 말이 돌았다'; P.causeKind = P.causeKind || 'old'; } // 사백 세까지 산 생
-  say(P, `${P.age}세, ${P.cause}.`, 'big');
+  say(P, `${ageWord(P.age)}, ${P.cause}.`, 'big');
   return e;
 };
 // 일대기: 어린 날·젊은 날·중년·말년으로 나눈 이야기
@@ -9587,10 +9655,10 @@ LIFE.summary = function (P) {
   if (P.career && (P.rung > 0 || P.age >= 20)) s.push(`${careerDef(P.career).n} 일로 ${careerDef(P.career).lad[P.rung]}에 이르렀다${(P.dishes || []).length ? `. 「${P.dishes[0]}」 같은 요리를 남겼다` : ''}${(P.forged || []).length ? `. 「${P.forged[0]}」 같은 병기를 벼렸다` : ''}.`);
   if (P.epithet) s.push(`강호는 그를 ${J('「' + P.epithet + '」', '이라')} 불렀다.`);
   { const el = LIFE.EP ? LIFE.EP.endLine(P) : ''; if (el) s.push(el); } // 진영마다 다른 이름, 이어받은 칭호
-  if (P.spouse) s.push(`${J(P.spouse.name, '과와')} 혼인해 ${P.kids ? '자식 ' + P.kids + '명을 두었다' : '자식 없이 살았다'}.`);
+  if (P.spouse) s.push(`${J(P.spouse.name, '과와')} 혼인해 ${P.kids ? '자식 ' + menWord(P.kids) + '을 두었다' : '자식 없이 살았다'}.`);
   if (P.saga && P.saga.end) s.push(`돌아보면 『${P.saga.def.n}』의 삶이었다 — ${P.saga.end.n}.`);
-  s.push(`${P.age}세에 ${P.cause}.`);
-  return s.join(' ');
+  s.push(`${ageWord(P.age)}에 ${P.cause}.`);
+  return numFix(s.join(' ').replace(/(?<!\d)(\d{1,3})세에 /g, (_, a) => ageWord(+a) + '에 '));
 };
 // 전설로 남길 기록(9-8)
 LIFE.birthInfo = function (P) {

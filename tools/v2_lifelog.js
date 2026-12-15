@@ -20,13 +20,14 @@ V2.START_IDS.forEach((st, i) => {
   while (!r.done && k++ < 200000) { const v = r.value; let a = null;
     if (v && v.ask) { if (!v.input) a = LIFE.autoPick(P, v.options || [], P.R);
       const src = (LIFE.srcOf ? LIFE.srcOf(P) : []).slice(-3).join('>');
-      (asks[P.year] = asks[P.year] || []).push(`[ask] ${P.month || 0}월 「${v.ask}」 ${plain(v.text).slice(0, 400)}\n[opts] ${(v.options || []).map((o, j) => (j === a ? '▸' : '') + plain(Array.isArray(o) ? o[0] : o && o.t)).join(' · ')}\n[trace] 사건=${v.arc || v.id || src} · ${snap(P)}`); }
+      const cur = P.log[P.log.length - 1], at = cur && cur.year === P.year ? cur.lines.length : 0; (asks[P.year] = asks[P.year] || []).push([at, `[ask] ${P.month || 0}월 「${v.ask}」 ${plain(v.text).slice(0, 400)}\n[opts] ${(v.options || []).map((o, j) => (j === a ? '▸' : '') + plain(Array.isArray(o) ? o[0] : o && o.t)).join(' · ')}\n[trace] 사건=${v.arc || v.id || src} · ${snap(P)}`]); } // 2026-12-15: 질문을 그 해 끝이 아니라 물은 자리(그때까지 쌓인 줄 뒤)에 끼운다
     r = g.next(a); }
   const lines = [`${st} seed=${seed0 + i * 7919} · ${P.age}세에 끝남 · 특성=${(P.traits || []).map(t => t.n || t).join('·')}`];
   for (const c of P.log) { lines.push('', `== ${c.age}세 (${c.year}) ${LIFE.atText ? LIFE.atText({ place: c.place }) : c.place || ''}`);
-    for (const l of c.lines) lines.push(`${l.m ? l.m + '월 ' : ''}${l.cls ? '[' + l.cls + '] ' : ''}${plain(l.t)}`);
-    for (const s of asks[c.year] || []) lines.push(s); }
-  if (P.ending || P.end) lines.push('', '== 엔딩', plain(JSON.stringify(P.ending || P.end)));
+    const aq = (asks[c.year] || []).slice();
+    c.lines.forEach((l, j) => { while (aq.length && aq[0][0] <= j) lines.push(aq.shift()[1]); lines.push(`${l.m ? l.m + '월 ' : ''}${l.cls ? '[' + l.cls + '] ' : ''}${plain(l.t)}`); });
+    for (const q of aq) lines.push(q[1]); }
+  if (P.end) { lines.push('', '== 엔딩', `${P.end.grade || ''} 「${P.end.name || ''}」`); if (P.end.story) lines.push(`숙명 「${P.end.story.title}」 — ${P.end.story.end}. ${plain(P.end.story.text)}`); try { lines.push(plain(LIFE.summary(P))); } catch (e) { /* 일대기 실패는 무시 */ } }
   fs.writeFileSync(path.join(out, `${String(i + 1).padStart(2, '0')}_${st}.txt`), lines.join('\n'));
   sum.push(`${st}\t${P.age}\t${R[P.peak]}\t${lines.length}`);
 });

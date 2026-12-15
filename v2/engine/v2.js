@@ -840,7 +840,10 @@ function* orderScene(P, e, mo) {
   if (P.closed && !P.jail && !P.captivity && P.realm >= 1 && (P.hurt || 0) < 2) { P.closed = false; P.plan = '수련'; P.flags.planUntil = P.year; i.say(P, `폐관 중이었지만 ${f ? f.n + '의 ' : ''}명은 석실 문 앞까지 왔다. 쌓던 기운을 거두고 문을 열었다.`, 'path', mo); }
   if (P.realm >= 1 && (P.hurt || 0) >= 2) { i.say(P, '몸이 성치 않아 이번 출정 명단에서 빠졌다. 뒤에 남아 부상자 막사의 일을 거들었다.', 'muted', mo); return; }
   if (LIFE.C && G.CHAINS && G.CHAINS.war && P.realm >= 1 && (P.hurt || 0) < 2) {
-    const foe = e.foe || (e.war ? (i.facDef(e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[0]) || {}).n : null);
+    // 2026-12-15: 내 세력이 전쟁 쌍에 없으면 첫째 세력을 적으로 잡아 흑수방(사파)이 사도련과 싸웠다. 내 진영과 다른 쪽을 적으로 고른다
+    const foeId = !e.war ? null : e.war[0] === (P.member && P.member.fid) ? e.war[1] : e.war[1] === (P.member && P.member.fid) ? e.war[0]
+      : (() => { const me = mySide(P), sd = id => sideOfFac(i.facDef(id)) || (id === 'sado' ? '사' : id === 'league' ? '정' : null); return me && sd(e.war[0]) === me ? e.war[1] : e.war[0]; })();
+    const foe = e.foe || (foeId ? (i.facDef(foeId) || {}).n : null);
     if (LIFE.C.start(P, 'war', Object.assign({ txt: txt.split(/(?<=다\.)/)[0] }, foe ? { foe } : {}))) (P.v2.went = P.v2.went || {})[e.id] = P.year; warFront(P, e); frontLead(P, e); // 명(또는 받아들인 초빙)으로 가는 길이다. 방을 보고 지나칠 수는 없다. 전선은 그 사건의 땅이다
     yield* LIFE.C.month(P, mo);
   } else i.say(P, '아직 칼을 제대로 쥘 줄 몰라 본산을 지키는 자리에 남았다.', 'muted', mo);

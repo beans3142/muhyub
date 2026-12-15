@@ -494,7 +494,7 @@ ORG.whoNote = function (P, n) {
   if (seen == null) {
     if (n.family || ['아버지', '어머니', '자식', '형제자매', '친척', '손주'].some(r => (n.rels || []).includes(r))) return ''; /* 친척도 식구다. '8년 전에 처음 알게 된 할머니'는 없다(2026-12-08 QA) */
     const where = n.title || (n.org && !String(n.role || '').startsWith(n.org) && !/에서 만난/.test(n.role || '') ? `${n.org}의 ${n.role || '사람'}` : n.role || ''); // 직함에 이미 소속이 들어 있으면 겹쳐 붙이지 않는다(2026-12-08: '하북팽가의 하북팽가의 동료')
-    const when = n.since != null && n.since < P.year ? `${P.year - n.since}년 전에 처음 알게 된 ` : '';
+    const when = n.since != null && n.since < P.year ? `${LIFE.yearsWord(P.year - n.since)} 전에 처음 알게 된 ` : '';
     const relIn = rel && where && where.includes(rel); /* '나부파의 사매 진연소, 내게는 사매다'처럼 겹치면 뒤를 뺀다(2026-12-08 QA) */
     const rep = n.visit ? ORG.visitRep(P, n) : '';
     return (rel && !relIn ? `${when}${where ? where + ' ' : ''}${n.name}, 내게는 ${cop(rel)}.` : `${when}${where ? where + ' ' : ''}${cop(n.name)}.`) + (rep ? ' ' + rep : '');

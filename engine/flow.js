@@ -56,7 +56,7 @@ const TRIGGER = {
     return ['maimed', { maim: `「${n.n}」${n.d ? ' — ' + String(n.d).replace(/\.$/, '') : ''}` }];
   },
   firstChild: P => { if (P.kids < 1 || fired(P, 'child') || (LIFE.orgBound && LIFE.orgBound(P)) || P.age > 45 || P.age < 18) return null; const k = P.bonds.find(b => b.rels.includes('자식') && b.alive && (b.age || 0) <= 2); if (!k) return null; return ['child', { kid: I().J(`자식 ${k.name}`, '이가') }]; },
-  plateau: P => { const s = st(P); if (P.realm !== s.realm) { s.realm = P.realm; s.realmY = P.year; } if (P.realm < 1 || P.age < 28 || P.year - s.realmY < 8 || fired(P, 'pl' + P.realm)) return null; return ['pl' + P.realm, { realm: I().REALMS[P.realm], years: P.year - s.realmY }]; },
+  plateau: P => { const s = st(P); if (P.realm !== s.realm) { s.realm = P.realm; s.realmY = P.year; } if (P.realm < 1 || P.age < 28 || P.year - s.realmY < 8 || fired(P, 'pl' + P.realm)) return null; return ['pl' + P.realm, { realm: I().REALMS[P.realm], years: LIFE.yearsWord(P.year - s.realmY) }]; },
   outlaw: P => (!outlaw(P) || fired(P, 'outlaw') || P.age < 18) ? null : ['outlaw', {}],
   unmasked: P => (!P.flags.unmasked || P.year - P.flags.unmasked > 2 || fired(P, 'um' + P.flags.unmasked)) ? null : ['um' + P.flags.unmasked, {}],
   masterDied: P => { const m = P.bonds.find(b => b.rels.includes('스승') && b.died != null && P.year - b.died <= 2 && !b.saga && !fired(P, 'ms' + b.id)); return !m || P.age < 14 ? null : ['ms' + m.id, { master: `스승 ${m.name}` }]; },
@@ -66,8 +66,8 @@ const TRIGGER = {
     const me = f.t, cross = (me === '정' && ['사', '마'].includes(nt)) || (['사', '마'].includes(me) && nt === '정'); if (!cross) return null;
     st(P).loverT = nt; return ['love', { lover: n.name, loverSide: MY_SIDE_T[nt] || '다른 편' }];
   },
-  wanderer: P => { const s = st(P); if (s.wanderY !== P.year) { s.wanderY = P.year; if (!P.member && !P.force && P.realm >= 1 && P.age >= 18 && P.age <= 35 && !(P.career && /생업/.test(P.plan))) s.wander++; else s.wander = 0; } return s.wander < 4 || fired(P, 'wander') ? null : ['wander', { years: s.wander }]; },
-  sectDecade: P => { const f = memberF(P), m = P.member; return !f || f.lad !== 'sect' || P.year - m.since < 10 || P.age < 25 || P.age > 45 || fired(P, 'dec' + m.fid) ? null : ['dec' + m.fid, { sect: f.n, years: P.year - m.since }]; },
+  wanderer: P => { const s = st(P); if (s.wanderY !== P.year) { s.wanderY = P.year; if (!P.member && !P.force && P.realm >= 1 && P.age >= 18 && P.age <= 35 && !(P.career && /생업/.test(P.plan))) s.wander++; else s.wander = 0; } return s.wander < 4 || fired(P, 'wander') ? null : ["wander", { years: LIFE.yearsWord(s.wander) }]; },
+  sectDecade: P => { const f = memberF(P), m = P.member; return !f || f.lad !== 'sect' || P.year - m.since < 10 || P.age < 25 || P.age > 45 || fired(P, 'dec' + m.fid) ? null : ['dec' + m.fid, { sect: f.n, years: LIFE.yearsWord(P.year - m.since) }]; },
   // 부모를 여읜 해: 가업·고향·유품
   parentDied: P => { const p = P.bonds.find(b => (b.rels.includes('아버지') || b.rels.includes('어머니')) && b.died != null && P.year - b.died <= 1 && !fired(P, 'pd' + b.id)); if (!p || P.age < 16 || P.age > 50 || fired(P, 'pdAny')) return null; st(P).parentId = p.id; return ['pdAny', { parentGa: I().J(`${p.rels.includes('아버지') ? '아버지' : '어머니'} ${p.name}`, '이가'), home: (G.PLACES2[P.home] || {}).n || '고향' }]; },
   // 처음 큰 대회에서 우승한 다음 해: 이름이 났을 때 무엇을 할 것인가

@@ -232,7 +232,7 @@ function* betrothAsk(P, again) {
   const text = again
     ? `한 해를 미뤘다. ${J(kin(P, fa), '이가')} 다시 나를 앉혔다. "${b.name}네 집에서 날을 받자고 한다. 이번에는 대답을 들어야겠다."${lv ? ` ${J(lv.name, '은는')} 아무것도 묻지 않고 기다리고 있다.` : ''}`
     : B.k === '맹약' ? `${J(kin(P, fa), '이가')} 나를 불러 앉혔다. 혼처를 정해 두었다 한다. 상대는 ${LV().mateLine(b)}. ${B.why}.${lv ? ` 내 마음에는 이미 ${J(lv.name, '이가')} 있다.` : ' 이름은 들었지만 마주 앉아 본 적은 없는 사람이다.'}`
-    : `${J(kin(P, fa), '이가')} 나를 불러 앉혔다. 혼처를 정해 두었다 한다. 상대는 ${b.name}, ${b.age}살. ${B.why}.${lv ? ` 내 마음에는 이미 ${J(lv.name, '이가')} 있다.` : ' 얼굴 한 번 본 적 없는 사람이다.'}`;
+    : `${J(kin(P, fa), '이가')} 나를 불러 앉혔다. 혼처를 정해 두었다 한다. 상대는 ${b.name}, ${LIFE.ageWord(b.age)}. ${B.why}.${lv ? ` 내 마음에는 이미 ${J(lv.name, '이가')} 있다.` : ' 얼굴 한 번 본 적 없는 사람이다.'}`;
   const opts = [
     { t: '부모 뜻을 따른다', go: function* (P) {
       if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -35); say(P, `${lv.name}에게 마지막으로 찾아가 말했다. ${J(lv.name, '은는')} 끝까지 울지 않았다.`, 'ng'); }

@@ -92,14 +92,14 @@ const prevOnTpl = LIFE.onTpl;
 LIFE.onTpl = function (P, t) {
   if (prevOnTpl) prevOnTpl.call(this, P, t);
   if (!t || t._spNo) return;
-  if (!t._spRaw) { const raw = { n: t.n, s: t.s, who: t.who, ch: t.ch }; if (!TOK.test(JSON.stringify(raw))) { t._spNo = true; return; } t._spRaw = JSON.parse(JSON.stringify(raw)); }
+  if (!t._spRaw) { const raw = { n: t.n, s: t.s, who: t.who, ch: t.ch, facts: t.facts, variants: t.variants }; /* 2026-12-15: 사실 문단·장면 변형에 남던 {boss}도 함께 */ if (!TOK.test(JSON.stringify(raw))) { t._spNo = true; return; } t._spRaw = JSON.parse(JSON.stringify(raw)); }
   // 고른 세력은 이 사건이 끝날 때까지 같다(모병·영역 다툼의 상대)
   const s = st(P);
   if (/\{rival\}/.test(JSON.stringify(t._spRaw)) && !(s.rivalFid && I().factionAlive(P, s.rivalFid))) { const o = sapaNear(P).all.filter(x => !P.member || x.id !== P.member.fid); s.rivalFid = o.length ? I().pk(P, o).id : null; }
   if (/\{rfac\}/.test(JSON.stringify(t._spRaw)) && (t.src !== '후속' || !(s.offerFid && I().factionAlive(P, s.offerFid)))) { /* 이어지는 일은 처음 일의 세력 그대로 */ const nr = sapaNear(P); const pool = t.spPool === 'bang' ? nr.adj.filter(f => f.cat === '방') : t.spPool === 'adjinfo' ? nr.adj.filter(f => f.lad === 'info') : t.spPool === 'adj' ? nr.adj : nr.near.length ? nr.near : nr.all; /* 근처에 실제로 있는 세력만 사건을 일으킨다 */ s.offerFid = pool.length ? I().pk(P, pool).id : null; }
   if (t.spKeep) { s.keep = s.keep || {}; if (t.src === '후속' && s.keep[t.spKeep] && I().factionAlive(P, s.keep[t.spKeep])) s.offerFid = s.keep[t.spKeep]; else if (t.src !== '후속' && s.offerFid) s.keep[t.spKeep] = s.offerFid; }
   const nm = names(P), x = sub(t._spRaw, nm);
-  t.n = x.n; t.s = x.s; t.who = x.who; t.ch = x.ch;
+  t.n = x.n; t.s = x.s; t.who = x.who; t.ch = x.ch; if (x.facts) t.facts = x.facts; if (x.variants) t.variants = x.variants;
 };
 // 수채 사람에게는 산채 말이 아니라 물의 말로 보인다(2026-12-14: 산채·수채 공통 사건이 수채 졸개에게 「산채」·「목책」으로 뜨던 것)
 const WATER_RE = /수로채|수채|수적|수로/;

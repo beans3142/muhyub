@@ -76,6 +76,7 @@ for (const t of MURIMBOOK6) {
     if (t.need.fame) P.fame = 1000000;
     if (t.need.member) P.member = { fid: FACTIONS.find(f => f.lad === 'sect').id, rank: 1 };
     if (t.need.rel) { P.bonds[0].alive = true; P.bonds[0].rels.push(t.need.rel); }
+    if (t.id === 'p13_disband_sect') { P.world = P.world || {}; P.world.F = P.world.F || {}; P.world.F[P.member.fid] = Object.assign(P.world.F[P.member.fid] || {}, { state: '몰락' }); } // 폐문은 사문이 기운 때만(engine/continuity.js)
     assert(test.tplOk(P, t), `${t.id} must have reachable conditions`);
     P.R = () => roll;
     drain(test.runTpl(P, t, 6), i);

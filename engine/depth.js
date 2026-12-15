@@ -1313,9 +1313,7 @@ D.yearEnd = function (P, sch) {
     }
     if (basic >= 2) say(P, `해가 바뀌도록 아침저녁으로 같은 동작을 되풀이했다. 몸이 먼저 기억한다.`, 'art');
   }
-  // 손주: 스물이 넘은 자식이 있으면 가끔
-  const kid = P.bonds.find(b => b.alive && b.rels.includes('자식') && (b.age || 0) >= 20);
-  if (kid && P.R() < 0.1) { P.grandkids = (P.grandkids || 0) + 1; say(P, `${J(kid.name, '이가')} 아이를 낳았다. ${P.grandkids === 1 ? '첫 손주다.' : `손주가 ${I().J(P.grandkids, '이가')} 되었다.`}`, 'bond'); }
+  // 손주는 혼인한 자식에게서 실제 인물로만 생긴다(engine/romance.js). 여기서 따로 세던 숫자는 혼인 확인이 없어 혼인 안 한 자식의 손주를 만들었다(2026-12-15 QA)
   // 빚: 해마다 이자
   if (P.debt) P.debt = Math.round(P.debt * 1.1);
 };

@@ -832,7 +832,7 @@ RP.lately = function (P, n) {
   else if (d >= 12) out.push('요즘 부쩍 가까워졌다');
   else if (d <= -12) out.push('요즘 사이가 서먹해졌다');
   else if (gap <= 1 && (n.rels || []).length) out.push('요즘도 자주 본다');
-  const t = n.rpSpar; if (t && t[0] + t[1] >= 2) out.push(`비무 ${adn(t[0] + t[1])} 번, ${t[0]}승 ${t[1]}패`);
+  const t = n.rpSpar; if (t && t[0] + t[1] >= 2) out.push(`비무 ${adn(t[0] + t[1])} 번, ${t[0] > t[1] ? '내가 더 많이 이겼다' : t[0] < t[1] ? '내가 더 많이 졌다' : '이기고 진 것이 엇비슷하다'}`);
   if ((n.owe || 0) > 0) out.push('내게 진 빚을 마음에 두고 있다');
   if ((n.iowe || 0) > 0) out.push('내가 이 사람에게 빚이 있다');
   if (n.debt) out.push(`빌려준 돈 ${I().money(n.debt)}이 남았다`);

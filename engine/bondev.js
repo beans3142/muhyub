@@ -321,10 +321,26 @@ BE.farewell = function (P) {
     for (const n of near) say(P, `${n.name}(${(n.rels || [])[0]}): ${lastWord(P, n)}`, 'bond');
     if (near.length >= 2) i.addAch(P, '남은 사람들의 말');
   }
-  // 함께한 햇수는 만난 해부터 그 사람이 죽은 해(살아 있으면 지금)까지. 원수는 넣지 않는다(2026-12-09 QA: 여든다섯에 죽은 형이 '178년')
-  const yrsOf = b => (b.alive === false && b.died != null ? b.died : P.year) - b.since;
-  const long = P.bonds.filter(b => (b.log || []).length >= 3 && b.since != null && !(b.rels || []).some(r => ['아버지', '어머니', '원수'].includes(r))).sort((a, b) => yrsOf(b) - yrsOf(a) || (b.log.length - a.log.length))[0];
-  if (long) say(P, `가장 오래 함께한 사람, ${long.name}. ${yrsOf(long)}년${long.alive === false ? ((long.died ?? long.diedY) != null ? `(내가 ${(long.died ?? long.diedY) - P.start.y}살 되던 해에 먼저 갔다)` : '(나보다 먼저 갔다)') : ''}. ${[...new Set(long.log)].slice(0, 6).join(' — ')}${long.log.length > 6 ? ' …' : ''}`, 'bond');
+  // 가장 오래 함께한 사람(2026-12-15 QA 다시): 죽은 해를 died·diedY 어느 쪽에 적었든 읽고, 갈라선 사람·한두 번 엮인 사람·원수·부모는 뺀다.
+  // 햇수·나이는 숫자로 쓰지 않고(AGENTS.md), 원시 기록을 늘어놓지 않고 처음과 마지막 일만 이름으로 부른다
+  const endY = b => b.alive === false ? (b.died ?? b.diedY ?? null) : P.year;
+  const yrsOf = b => { const e = endY(b); return e == null ? null : e - b.since; };
+  const CLOSE = ['배우자', '정인', '의형제', '스승', '제자', '벗', '형제자매', '사촌', '수하', '동문', '자식', '의부', '의모', '의자'];
+  const long = P.bonds.filter(b => (b.log || []).length >= 3 && b.since != null && !b.apart && !b.storyOnly && yrsOf(b) != null && yrsOf(b) >= 3
+    && (b.rels || []).some(r => CLOSE.includes(r)) && !(b.rels || []).some(r => ['아버지', '어머니', '원수'].includes(r)))
+    .sort((a, b) => yrsOf(b) - yrsOf(a) || (b.log.length - a.log.length))[0];
+  if (long) {
+    const span = y => y < 5 ? '몇 해' : y < 10 ? '여러 해' : y < 20 ? '십여 년' : y < 30 ? '이십여 년' : y < 40 ? '삼십여 년' : y < 50 ? '사십여 년' : y < 60 ? '반백 년' : '한평생';
+    const ageW = a => a < 10 ? '어린 날' : ['열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'][Math.min(8, Math.floor(a / 10) - 1)] + ' 무렵';
+    const titleOf = l => { const m = String(l).match(/·\s*([^—]+?)\s*(?:—|$)/); return m && !/\d/.test(m[1]) ? m[1].trim() : null; };
+    const ts = [...new Set((long.log || []).map(titleOf).filter(Boolean))];
+    const rel = (long.rels || []).find(r => CLOSE.includes(r));
+    const dead = long.alive === false, dy = endY(long);
+    let t = `가장 오래 함께한 사람, ${long.name}. ${rel ? I().J(rel, '으로') + ' ' : ''}${I().J(span(yrsOf(long)), '을를')} 곁에 두었다.`;
+    if (ts.length >= 2) t += ` 「${ts[0]}」에서 시작해 「${ts[ts.length - 1]}」까지 함께 겪었다.`;
+    if (dead && dy != null && P.start && P.start.y != null) t += ` 내가 ${ageW(dy - P.start.y)}에 먼저 떠났다.`;
+    say(P, t, 'bond');
+  }
   const o = P.force && P.force.org;
   if (o && (o.direct || []).length) {
     const kids = id => P.bonds.filter(b => b.mst === id && (o.direct || []).includes(b.id));
@@ -705,7 +721,7 @@ function reveal(P, c) {
 }
 function* stayAsk(P, c) {
   const t = c.trust || 0;
-  const text = `${J(c.name, '과와')} 함께 넘긴 일이 벌써 ${c.trips}번이다. ${t >= 40 ? '이제 등을 맡기는 데 생각이 필요 없다.' : t >= 20 ? '조금씩 서로를 알 것 같다.' : '아직 서로 모르는 것이 많다.'} 갈림길에서 ${J(c.name, '이가')} 물었다. ${voice(P, c)} ${(m => m === '사부님' || m === '대장' || m === '아가씨' || /주$|장문인|문주/.test(m) ? `"…앞으로도 모시고 다녀도 되겠습니까?"` : (c.age || P.age) - P.age >= 12 ? `"…그래서, 계속 같이 가겠느냐?"` : `"…그래서, 계속 같이 갈 거야?"`)(callMe(P, c))}`;
+  const text = `${J(c.name, '과와')} 함께 넘긴 일이 벌써 ${LIFE.timesWord(c.trips)}이다. ${t >= 40 ? '이제 등을 맡기는 데 생각이 필요 없다.' : t >= 20 ? '조금씩 서로를 알 것 같다.' : '아직 서로 모르는 것이 많다.'} 갈림길에서 ${J(c.name, '이가')} 물었다. ${voice(P, c)} ${(m => m === '사부님' || m === '대장' || m === '아가씨' || /주$|장문인|문주/.test(m) ? `"…앞으로도 모시고 다녀도 되겠습니까?"` : (c.age || P.age) - P.age >= 12 ? `"…그래서, 계속 같이 가겠느냐?"` : `"…그래서, 계속 같이 갈 거야?"`)(callMe(P, c))}`;
   yield* ask(P, '동행', text, c, [
     { t: '계속 함께 간다', h: '신뢰와 정이 쌓이고, 함께 겪는 일이 이어진다', go: function* (P, c) { say(P, `"당연하지." ${J(c.name, '이가')} 피식 웃고 앞서 걸었다.`); yield* fx(P, ['bond+5'], c); c.trust += 5; } },
     // 2026-12-09 선택지 세분화: 같이 간다/헤어진다 둘뿐이던 갈림길에 믿음·살림·내 처지로 열리는 길
