@@ -449,7 +449,8 @@ function spacedSpk(chunk) {
   return null;
 }
 LIFE.sayBy = sayBy;
-function say(P, t, cls, m) { if (P._parkMo && m && m < P._parkMo) m = P._parkMo; if (P._parkMo && m && m > P._parkMo && cls !== 'opts') { const o = cls === 'pick' ? P._optsRec : null; if (o) P._optsRec = null; (P._sayLater = P._sayLater || []).push({ t, cls, m, o }); return; } t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); if (LIFE.V3 && cls !== 'pick' && cls !== 'opts') { t = LIFE.V3.ledger(P, t, cls); if (t == null) return; } /* v3 글 원장: 같은 꼴 문장 되풀이 막기 */ if (cls !== 'pick' && cls !== 'opts') t = sayBy(t); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); }
+function staleSay(P) { const s = P._sitNow(), st = P._sayLater.filter(x => x.sit && x.sit !== s); if (!st.length) return; P._sayLater = P._sayLater.filter(x => !st.includes(x)); const mo = P.month || 1; for (const x of st) { x.sit = null; if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, mo); } }
+function say(P, t, cls, m) { if (!P._parkMo && P._sitNow && P._sayLater && P._sayLater.length) staleSay(P); if (P._parkMo && m && m < P._parkMo) m = P._parkMo; if (P._parkMo && m && m > P._parkMo && cls !== 'opts') { const o = cls === 'pick' ? P._optsRec : null; if (o) P._optsRec = null; (P._sayLater = P._sayLater || []).push({ t, cls, m, o, sit: P._sitNow ? P._sitNow() : null }); return; } t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); if (LIFE.V3 && cls !== 'pick' && cls !== 'opts') { t = LIFE.V3.ledger(P, t, cls); if (t == null) return; } /* v3 글 원장: 같은 꼴 문장 되풀이 막기 */ if (cls !== 'pick' && cls !== 'opts') t = sayBy(t); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); }
 const yr = y => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
 
 // ---------- 스탯 ----------
@@ -3280,7 +3281,7 @@ function cond(P, s, npc) {
     if ((m = tok.match(/^lands>=(\d)$/))) return !!P.force && !!LIFE.BD && LIFE.BD.count(P) >= +m[1];
     if ((m = tok.match(/^ftier>=(\d)$/))) return !!P.force && (P.force.tier || 0) >= +m[1];
     if (tok === 'newbie') return !!P.member && !P.member.born && P.year - (P.member.since ?? P.year) <= 1; // 갓 들어온 사람(신고식)
-    if (tok === 'married') return !!(P.spouse && P.spouse.alive); if (tok === 'head') return isHead(P); if (tok === 'outlaw') return !!P.flags.gongjeok;
+    if (tok === 'married') return !!(P.spouse && P.spouse.alive); if (tok === 'head') return isHead(P); if (tok === 'outlaw') return !!P.flags.gongjeok; if (tok === 'bandit') { const f = P.member && facDef(P.member.fid); return !!(f && f.lad === 'bandit'); }
     if (tok === 'female') return P.sex === 'f'; if (tok === 'male') return P.sex === 'm';
     if ((m = tok.match(/^yy:(음|양)$/))) return m[1] === '음' ? qn(P).yy <= -20 : qn(P).yy >= 20;
     if ((m = tok.match(/^eye>=(\d+)$/))) return !!(LIFE.V && LIFE.V.insight(P, null) >= +m[1]);
@@ -5612,7 +5613,7 @@ function* groupFight(P, enemy) {
   say(P, `${LIFE.headcount ? LIFE.headcount(P, mine, enemy.men) : `${menWord(mine)}이 ${menWord(enemy.men)}과`}맞붙었다. ${win ? `이겼다. ${lossEnemy >= enemy.men * 0.6 ? '적이 거의 다 쓰러졌다' : lossEnemy >= 3 ? '적 여럿이 쓰러졌다' : lossEnemy > 0 ? '적 몇이 쓰러졌다' : '적이 흩어졌다'}` : lossMine > 0 ? `밀렸다. ${lossMine === 1 ? '한 사람을 잃었다' : lossMine >= mine * 0.5 ? '절반 넘게 잃었다' : '여럿을 잃었다'}` : '밀렸다'}.`, win ? 'ok' : 'ng');
   P.real = Math.min(1000, P.real + 40);
   if (win) afterBeatBacked(P, enemy.leader);
-  if (win) loot(P, enemy.leader, 1 + Math.sqrt(enemy.men) / 3, `${enemy.leader.org || enemy.leader.name + '의 무리'}에게서`);
+  if (win) loot(P, enemy.leader, 1 + Math.sqrt(enemy.men) / 3, `${enemy.lootBy || enemy.leader.org || enemy.leader.name + '의 무리'}에게서`);
   if (!win && P.R() < 0.3) hurtMe(P, 2);
   if (!win && P.R() < 0.05) { // 무리 싸움에서 죽을 때도 내 죽음의 장면이 있다(2026-12-15 감사: 「여럿을 잃었다」 한 줄 뒤에 생이 끝났다)
     say(P, pk(P, [`물러서는 대열 끝에서 ${J(enemy.leader.name, '과와')} 마주쳤다. 막아 낸 칼이 셋, 넷째 칼은 보지 못했다.`, `다친 동료를 끌고 나오다 등 뒤에서 창이 들어왔다. 땅이 생각보다 빨리 다가왔다.`, `${J(enemy.leader.name, '이가')} 나를 알아보고 곧장 달려들었다. 칼이 부러지는 소리를 들은 것이 마지막이었다.`]), 'ng');
@@ -9272,7 +9273,7 @@ function* year(P) {
   const later = []; let loopMo = 1; P._sayLater = [];
   const step = (g, v) => { const pm = P._parkMo; P._parkMo = loopMo; try { const r = g.next(v); if ((P.month || 1) < loopMo) P.month = loopMo; if (r.value && typeof r.value === 'object' && r.value.month && r.value.month < loopMo) r.value.month = loopMo; return r; } finally { P._parkMo = pm; } };
   const flushSay = upto => { const q = P._sayLater; if (!q || !q.length) return; P._sayLater = q.filter(x => x.m > upto); const pm = P._parkMo; P._parkMo = 0; for (const x of q.filter(x => x.m <= upto).sort((a, b) => a.m - b.m)) { if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, x.m); } P._parkMo = pm; };
-  const sit = () => [P.member ? P.member.fid + ':' + P.member.kind : '-', !!P.captivity, !!P.jail, !!(P.chain && !P.chain.paused), P.place, !!P.closed].join('|');
+  const sit = () => [P.member ? P.member.fid + ':' + P.member.kind : '-', !!P.captivity, !!P.jail, P.chain && !P.chain.paused ? P.chain.id || 1 : 0, P.place, !!P.closed].join('|'); P._sitNow = sit;
   function* park(g, r0) {
     let r = r0 || step(g);
     while (!r.done) {

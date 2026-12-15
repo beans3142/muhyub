@@ -159,7 +159,8 @@ function* runStep(P, S, D, st, mo) {
   if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar, battle: !!D.battle }); /* 전장의 칼(D.battle): 보는 눈이 많아 몰래 끝낼 수 없고, 싸움터의 죽음은 살생 계율로 따지지 않는다(2026-12-09 QA: 밀교 제자가 전장에서 '아무도 모르게 끝낸다'를 골라 파문 경고) */ if (r.retreat) { ok = false; stage = '실패'; S._retreat = 1; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } S._slain = fn && fn.alive === false ? fn : null; if (!c.fight.use) c.fight.npc = null; }
   else if (c.squad) {
     const sq = c.squad, men = typeof sq.men === 'function' ? sq.men(P, S) : sq.men;
-    const g = i.foeGroup(P, fillS(P, S, sq.role), sq.band ? sq.band(P, S) : [Math.max(1, P.realm - 1), P.realm + 1], men);
+    const rl = fillS(P, S, sq.role), g = i.foeGroup(P, rl, sq.band ? sq.band(P, S) : [Math.max(1, P.realm - 1), P.realm + 1], men);
+    g.lootBy = /친위/.test(rl) && S.n && S.n.cmdr ? `${S.n.cmdr.name}의 친위` : rl;
     const mine = Math.max(1, S.v.unit || 0);
     P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; P._warMul = D.mul ? D.mul(P, S) : null; let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; P._warMul = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
     if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${LIFE.menWord(lost)}이 돌아오지 못했다. 남은 이는 ${LIFE.menWord(S.v.unit)}이다.` : `남은 이는 ${LIFE.menWord(S.v.unit)}이다.`, 'muted', mo); } }

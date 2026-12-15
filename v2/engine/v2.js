@@ -136,8 +136,7 @@ function varyLine(P, l) {
 const MEMORY = /생전|옛|죽은|돌아가신|무덤|유품|전설|남긴|추모|기리|제사|떠난|잃은|죽었|숨졌|세상을 떠|최후|마지막|입적|위패|영전|일기|먼저 갔다|뒤를 이어|의 일로/;
 const NAME_RE = {};
 function nameIn(t, n) {
-  if (n.length > 2) return t.includes(n);
-  const re = NAME_RE[n] = NAME_RE[n] || new RegExp(`(?<![가-힣])${n}(?:이|가|은|는|을|를|과|와|의|에게|도|만|께|에서|이다|이었다|이라)?(?![가-힣])`);
+  const re = NAME_RE[n] = NAME_RE[n] || new RegExp(`(?<![가-힣])${n}(?:이|가|은|는|을|를|과|와|의|에게|도|만|께|에서|이다|이었다|이라|이여|아|야|으로|로|에|께서|처럼|하고|이나|나|부터|까지|조차|마저|뿐|보다|한테|이란|란|이며|며|이고|고)?(?![가-힣])`);
   return re.test(t);
 }
 function deadNamesake(P, l) {
@@ -147,7 +146,7 @@ function deadNamesake(P, l) {
     const q = X.people[p.id], d = q && q.diedY != null ? q.diedY : p.died;
     if (d == null || P.year <= d + 1 || !nameIn(l.t, p.name)) continue;
     const nm = alias[p.name] || freshName(P, p.name); if (!nm) continue;
-    alias[p.name] = nm; l.t = l.t.split(p.name).join(nm);
+    alias[p.name] = nm; l.t = l.t.replace(new RegExp(NAME_RE[p.name].source, 'g'), m => nm + m.slice(p.name.length));
     for (const b of P.bonds || []) if (b.name === p.name && !b.v2id) b.name = nm;
   }
 }
@@ -244,6 +243,7 @@ function applyNamedRank(n, p, y) {
   else if (n.realm === realm) n.stage = Math.max(n.stage || 0, stage);
 }
 V2.stageAt = stageAt;
+V2._nameIn = nameIn;
 V2.realmAt = realmAt;
 
 // 죽음이 매인 사건(자연사·병사·입적은 매이지 않는다)

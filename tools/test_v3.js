@@ -300,6 +300,12 @@ const L = LIFE, V = L.V3;
   { const P = L.create({ seed: 84 }); P.age = 25; P.realm = 2; const mate = L._in.makeNpc(P, '벗', [3, 3]); mate.name = '왕우'; mate.rels = ['벗']; mate.bond = 80; P.bonds.push(mate);
     const g = L._in.eatPill(P, '중품', { alone: true, name: '시험환' }); let r = g.next(); for (let i = 0; i < 20 && !r.done; i++) r = g.next(0);
     const txt = P.log.flatMap(c => c.lines.map(l => l.t)).join('\n'); ok('혼자 먹으면 문 앞 지킨 사람 없음', !/왕우가 문 앞을 지켰다/.test(txt), txt.slice(-200)); }
+  // 죽은 고정 인물 이름이 산 사람 이름의 일부(남궁명 ⊂ 남궁명평)일 때 산 사람을 바꾸지 않는다
+  ok('이름 일부는 같은 사람이 아님', V2._nameIn('단주 남궁명평이 손을 들었다.', '남궁명') === false && V2._nameIn('남궁명이 죽었다.', '남궁명') === true && V2._nameIn('남궁청령이었다.', '남궁청') === false && V2._nameIn('사형 학이 왔다.', '학') === true);
+  // 미뤄 둔 글은 처지가 바뀌면(전쟁에 불려 감) 바뀐 뒤의 첫 글보다 먼저, 그 달 글로 나온다
+  { const P = L.create({ seed: 85 }); let s = 'a'; P._sitNow = () => s; P._parkMo = 1; P.month = 1; L._in.say(P, '사부가 마당에서 혼자 검을 닦고 있었다.', 'bond', 8); P._parkMo = 0;
+    s = 'b'; P.month = 3; L._in.say(P, '사문의 전령이 문을 두드렸다.', 'path', 3); const ls = P.log[P.log.length - 1].lines, a = ls.findIndex(l => /마당에서/.test(l.t)), b = ls.findIndex(l => /전령/.test(l.t));
+    ok('처지가 바뀌기 전 일은 먼저 나온다', a >= 0 && a < b && ls[a].m === 3 && !P._sayLater.length, JSON.stringify([a, b, ls[a] && ls[a].m])); P._sitNow = null; }
 }
 { // 열두째 묶음(2026-12-15 관 출신 생 정독)
   const I = L._in;
