@@ -4,6 +4,21 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const R = L.REALMS, GORDER = ['천품', '극품', '상품', '중품', '하품', '범품'];
+
+// 기록 역추적(2026-12-15 사용자: 기록만으로 사건이나 능력치를 되짚을 수 있게). 갈림길마다 어느 사건에서 나왔는지, 누가 골랐는지, 그때의 경지·내공·깨달음·명성·소속을 짧게 남긴다.
+// 화면에는 보이지 않고 기록 내보내기(.txt)에만 [trace] 줄로 붙는다. 저장 크기를 생각해 한 줄 문자열로, 최근 삼천 개까지
+function traceAsk(P, q, ans, by) {
+  if (!P || !q) return;
+  try {
+    const src = (L.srcOf ? L.srcOf(P) : []).slice(-3).join('>'), ev = q.arc || q.id || src || '';
+    const m = P.member, f = m && L._in && L._in.facDef ? L._in.facDef(m.fid) : null;
+    const side = L.sideOf ? L.sideOf(P) : '';
+    const snap = `${R[P.realm] || P.realm}${['초입', '완숙', '극'][P.stage || 0] || ''} 내공${Math.round(P.qi || 0)}/${Math.round(P.capa || 0)} 깨달음${P.enl || 0} 명성${Math.round(P.fame || 0)} 악명${Math.round(P.infamy || 0)} ${f ? f.n + (m.kind ? '·' + m.kind : '') + (m.rank != null ? '·' + m.rank : '') : '무소속'}${side ? '(' + side + ')' : ''}`;
+    const pk = q.input ? '입력' : `${(ans ?? -1) + 1}/${(q.options || []).length}`;
+    (P.trace = P.trace || []).push(`${P.year}|${P.month || 0}|${by}|${ev}|${String(q.ask || '').slice(0, 30)}|${pk}|${snap}`);
+    if (P.trace.length > 3000) P.trace.splice(0, P.trace.length - 3000);
+  } catch (e) { /* 기록용이라 게임을 멈추지 않는다 */ }
+}
 const yr = y => (y < 0 ? '기원전 ' + -y : y) + '년';
 
 // ---------- 기록 ----------
@@ -1354,10 +1369,11 @@ const Game = {
         // 점검용 빨리 감기: 목표 나이(필요하면 얼굴 있는 갈림길)까지는 아무거나 고른다
         const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face));
         if (D && !D.hit && !skip) { D.hit = true; hooks.onDemo && hooks.onDemo(D); }
-        if (skip) { r = gen.next(q.input ? null : Math.floor(Math.random() * q.options.length)); continue; }
+        if (skip) { const a0 = q.input ? null : Math.floor(Math.random() * q.options.length); traceAsk(P, q, a0, '빨리감기'); r = gen.next(a0); continue; }
         this.autoCheck(P);
         ans = this.auto ? (q.input ? null : L.autoPick(P, q.options, Math.random)) : D && D.st === 'res' && !D.done ? (D.done = true, 0) : await hooks.onAsk(q, face);
         if (this.run !== run) return;
+        traceAsk(P, q, ans, this.auto ? '자동' : '직접');
         if (this.auto && hooks.onAuto) hooks.onAuto(q, ans);
         P.fxNotes = []; r = gen.next(ans);
         // 2026-12-15 플레이 QA: 고른 뒤 곧바로 싸움이 열리면 싸움 전에 빈 「그 일은 그렇게 끝났다」가 뜨고, 싸움이 끝난 뒤 승패·상처는 결과창 없이 지나갔다.

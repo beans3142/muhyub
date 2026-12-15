@@ -184,7 +184,7 @@ add({ id: 'sa_dock_clash', of: 'wuchang_clash', sub: '현장', rank: 4, major: t
     { t: '창고 뒤에 숨는다', h: '', fx: { align: -2 }, out: ['칼 소리가 그칠 때까지 숨을 참았다. 나와 보니 부두 바닥에 피가 고여 있었고, 왕 형님은 거적에 덮여 있었다.'] },
   ],
   autoPick: P => P.age >= 18 && P.R() < 0.5 ? 0 : 1 });
-add({ id: 'sa_dock_after', of: 'wuchang_clash', sub: '여파', title: '선을 긋다', y: [1503, 1504], after: 'wuchang_clash', need: ['sa_dock_clash:0'], age: [12, 70], who: { start: ['sa'], fid: ['heishui'] }, mo: 12,
+add({ id: 'sa_dock_after', of: 'wuchang_clash', sub: '여파', title: '선을 긋다', y: [1503, 1504], after: 'wuchang_clash', need: ['dock_avenged'], age: [12, 70], who: { start: ['sa'], fid: ['heishui'] }, mo: 12, /* 2026-12-15: 남궁이 내 이름을 대는 것은 내가 호위를 베었을 때뿐이다(졌거나 업고 빠졌으면 아무도 내 이름을 모른다) */
   npc: { v2: '풍패', rel: '아는 사람', alt: '흑수방 방주' },
   text: (P, c) => `낙양에서 맹주와 련주가 만나 물길의 선을 다시 그었다는 말이 내려왔다. 방주 ${c.n ? J(c.n.name, '이가') : ''} 나를 불렀다.\n"남궁 쪽에서 사람 하나를 내놓으라고 한다. 네 이름이다."`,
   opts: [

@@ -74,7 +74,8 @@ const HEIR_PILL = { 3: ['중품', '상품'], 2: ['하품', '중품'], 1: ['하�
 T.enlTrig = P => I().fxAll(P, 'enlTrig').some(Boolean);
 // 재능의 궤도: 기초 실력(삼류·이류·일류)의 조기 성취만 보정한다. 절정부터는 실제 깨달음·수련·관문을 거친다.
 // 뛰어난 후기지수(이름난 문파의 직전제자)는 20대에 절정~초절정 초입이 보편이다(사용자 기준, 2026-12-01)
-const PACE = { 3: [[6, 1], [8, 2], [11, 3]], 2: [[8, 1], [11, 2], [15, 3]], 1: [[10, 1], [14, 2], [18, 3]] };
+// 재능별 경지 하한(나이, 경지). 2026-12-15 감사: 천무지체가 여섯 살에 스승 없이 삼류, 열하나에 일류였다. 특성 설명(열넷에 일류)과 맞추고, 열 살 전에는 오르지 않는다
+const PACE = { 3: [[10, 1], [12, 2], [14, 3]], 2: [[11, 1], [14, 2], [17, 3]], 1: [[13, 1], [16, 2], [19, 3]] };
 T.paceOf = P => {
   const a = (apt(P, '근골') + apt(P, '오성')) / 2;
   let p = Math.max(0, ...nums(P, 'pace'));
@@ -463,9 +464,9 @@ function* prodigyYear(P) {
     if (ms.length < 2) return;
     F.coheir = { y: P.year, ids: [] }; F.prodY = P.year;
     const names = ms.map(name).join(', ');
-    const lead = `${whyHeard(P, pr.t) || '내 이야기가 산속 늙은이들 귀에까지 들어간 모양이었다.'} 산길에서 늙은이 ${ms.length === 3 ? '셋' : '둘'}이 나를 불러 세웠다. ${names}. ${ms.map(n => T.introOf(P, n)).join(' ')} 가운데 하나가 말했다. "우리는 젊어서부터 누구 무공이 옳은지 다퉜다. 평생을 겨루고도 승부를 못 냈지. 이제 다들 늙어 칼을 들 날이 얼마 남지 않았다." 다른 하나가 내 손목을 쥐었다. "그래서 내기를 하기로 했다. 너에게 우리 것을 모두 넣어 보고, 네 안에서 무엇이 이기는지 보겠다. 몇 해만 산에 들어와라."`;
-    const ch = P.auto ? (P.R() < 0.9 ? 0 : 1) : yield { ask: '공동전인', text: lead, who: ms[0], major: true, options: [['산에 든다', `${ms.length}명의 무공과 내공을 함께 받는다`], ['사양한다', '']] };
-    X.say(P, lead, 'big');
+    const lead = `${whyHeard(P, pr.t) || '내 이야기가 산속 늙은이들 귀에까지 들어간 모양이었다.'} 산길에서 늙은이 ${ms.length === 3 ? '셋' : '둘'}이 나를 불러 세웠다. ${names}. ${ms.map(n => T.introOf(P, n)).join(' ')} ${ms.length === 3 ? '가운데 하나가' : '하나가'} 말했다. "우리는 젊어서부터 누구 무공이 옳은지 다퉜다. 평생을 겨루고도 승부를 못 냈지. 이제 다들 늙어 칼을 들 날이 얼마 남지 않았다." 다른 하나가 내 손목을 쥐었다. "그래서 내기를 하기로 했다. 너에게 우리 것을 모두 넣어 보고, 네 안에서 무엇이 이기는지 보겠다. 몇 해만 산에 들어와라."`;
+    X.say(P, lead, 'big'); /* 기록에 사건 글이 고른 줄보다 먼저 남게 */
+    const ch = P.auto ? (P.R() < 0.9 ? 0 : 1) : yield { ask: '공동전인', text: lead, who: ms[0], people: ms, major: true, options: [['산에 든다', `${ms.length === 3 ? '세' : '두'} 사람의 무공과 내공을 함께 받는다`], ['사양한다', '']] };
     if (ch === 1) { X.say(P, '정중히 사양했다. 늙은이들은 서로 얼굴을 보더니 껄껄 웃었다. "이 아이가 우리보다 낫군. 내기는 없던 일로 하세."', 'muted'); return; }
     for (const m of ms) { X.meet(P, m, '스승'); X.relHook(P, m, '스승'); m.bond = Math.max(m.bond || 0, 30); X.giveArt(P, X.GRADES[Math.min(4, Math.max(2, X.COMMON_GRADE[m.realm] || 3))], m, `${m.name}에게서 전수받았다`); }
     F.coheir.ids = ms.map(n => n.id || n.name);
@@ -557,8 +558,8 @@ function* scoutYear(P) {
   const mem = P.member && X.facDef(P.member.fid);
   const asWhat = mem ? '기명제자로(사문은 그대로)' : '제자로';
   const opts = two ? [[`${X.J(a.name, '을를')} 따른다`, asWhat], [`${X.J(two.name, '을를')} 따른다`, asWhat], ['둘 다 사양한다', '']] : [[`${a.name}의 ${asWhat.replace(/\(.*\)/, '')} 된다`, mem ? '사문은 그대로 둔다' : ''], ['사양한다', '']];
-  const ch = P.auto ? (P.R() < 0.85 ? (two && P.R() < 0.5 ? 1 : 0) : opts.length - 1) : yield { ask: '먼저 찾아온 고수', text: lead, who: a, major: true, options: opts };
   X.say(P, lead, 'big');
+  const ch = P.auto ? (P.R() < 0.85 ? (two && P.R() < 0.5 ? 1 : 0) : opts.length - 1) : yield { ask: '먼저 찾아온 고수', text: lead, who: a, people: two ? [a, two] : undefined, major: true, options: opts };
   if (ch === opts.length - 1) { X.say(P, '정중히 사양했다. 고수는 "아깝구나" 한마디를 남기고 떠났다.', 'muted'); return; }
   const m = two && ch === 1 ? two : a;
   X.meet(P, m, '스승'); X.relHook(P, m, '스승'); m.bond = Math.max(m.bond, 30);
@@ -580,7 +581,7 @@ T.introOf = (P, n) => {
     : X.pk(P, [`"${ira(n.name)} 하오.${ep ? ` 강호 사람들은 「${ep}」${(ep.charCodeAt(ep.length - 1) - 0xAC00) % 28 ? '이라' : '라'} 부르더군.` : ''}"`, `"성은 ${n.name.slice(0, 1)}가요. 이름은 묻지 마시오. 다들 ${ep ? '「' + ep + '」' + ((ep.charCodeAt(ep.length - 1) - 0xAC00) % 28 ? '이라고' : '라고') : '늙은이라고'} 부르니."`]);
   const deed = n.legend ? '' : n.org ? '' : X.pk(P, [`${yrs}년 전 ${at}에서 ${art} 하나로 녹림 산채 셋을 무너뜨려 얻은 이름이라 한다.`, `${at}의 비무대회에서 열 해 동안 한 번도 지지 않았다는 이야기가 따라붙는 이름이다.`, `${at}에서 사람을 해친 마두를 천 리 밖까지 쫓아가 베었다는 이야기로 알려진 이름이다.`, `${yrs}년 전 ${at}에서 이름을 날리다 어느 날 강호에서 사라졌다고 한다.`]);
   const fam = X.relPeople(P, ['아버지', '어머니']).find(b => b.alive !== false);
-  const heard = (n.legend || (ep && P.R() < 0.4 + (P.age >= 15 ? 0.3 : 0))) ? '어디선가 들어 본 이름이다.' : fam && P.age < 15 ? `나는 처음 듣는 이름인데 ${X.J(fam.name, '이가')} 그 이름에 낯빛이 바뀌었다.` : '처음 듣는 이름이다.';
+  const heard = n.legend ? '' : (ep && P.R() < 0.4 + (P.age >= 15 ? 0.3 : 0)) ? '어디선가 들어 본 이름이다.' : fam && P.age < 15 ? `나는 처음 듣는 이름인데 ${X.J(fam.name, '이가')} 그 이름에 낯빛이 바뀌었다.` : '처음 듣는 이름이다.';
   return `${self} ${deed} ${heard}`.replace(/\s+/g, ' ').trim();
 };
 // 사문의 과정

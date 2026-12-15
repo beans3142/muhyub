@@ -220,9 +220,11 @@ V2.arcScene = function* (P, q, mo) {
     i.say(P, '▸ ' + shown[ch][0], 'pick', mo);
   } else if (text) i.say(P, text, '', mo);
   const o = opts[ch] || {};
-  P.v2.arc[a.id] = ch;
-  setFlag(P, a.id + ':' + ch);
-  (P.v2.arcLog = P.v2.arcLog || []).push({ id: a.id, y: P.year, ch, of: a.of, sub: a.sub, camp: a.camp || null, cls: a.cls, form: a.form });
+  // 깃발 번호는 걸러지기 전 원래 선택지 번호로 남긴다(2026-12-15 감사: 열셋에게 빠진 0번 대신 「업고 빠져나온다」가 0번이 되어, 싸우지도 않았는데 남궁이 내 이름을 요구했다)
+  const oi = Math.max(0, (a.opts || []).indexOf(o));
+  P.v2.arc[a.id] = oi;
+  setFlag(P, a.id + ':' + oi);
+  (P.v2.arcLog = P.v2.arcLog || []).push({ id: a.id, y: P.year, ch: oi, of: a.of, sub: a.sub, camp: a.camp || null, cls: a.cls, form: a.form });
   for (const l of lines(o.pre, P, c)) i.say(P, l, '', mo);
   let win = null;
   const foe = o.fight ? (o.fight.foe ? i.makeNpc(P, o.fight.foe, o.fight.d || [0, 1]) : c.n) : null;
