@@ -12,7 +12,7 @@ const lab = o => plain(Array.isArray(o) ? o[0] : (o && (o.t || o.n)) || o);
 const hint = o => Array.isArray(o) ? plain(o[1] || '') : '';
 
 // ---------- 2. 처지가 여는 길 고르기 ----------
-const SRC_W = { fac: 4, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 }; // fac·tmp: 내 소속의 결·성정이 여는 길(engine/stance.js)이 먼저 보인다
+const SRC_W = { fac: 4, bent: 3.6, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 }; // fac·tmp: 내 소속의 결·성정이 여는 길(engine/stance.js)이 먼저 보인다
 const keyOf = t => plain(t).replace(/「[^」]*」/g, '「」').replace(/\([^)]*\)/g, '').replace(/[0-9,]+/g, '#').replace(/\s+/g, ' ').trim();
 CHX.pick = function (P, t, chs, baseN, npc) {
   const ex = chs.slice(baseN);

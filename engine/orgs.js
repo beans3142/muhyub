@@ -153,7 +153,7 @@ const KIND = {
       o: [{ t: '정면으로 맞선다', go: function* (P, c) { const w = ok(P, null, 50, (P.realm - 1) * 10); grow(P, '반응', 0.3); if (w) { st(P, 3); say(P, '세 합 만에 사형의 목검을 쳐 냈다. 사형이 웃으며 설거지 통을 들었다.', 'ok'); } else say(P, '팔목을 맞고 목검을 놓쳤다. 저녁 설거지는 내 몫이었다.', 'muted'); } },
         { t: '사형의 버릇을 보고 맞춘다', h: '수읽기', go: function* (P, c) { grow(P, '수읽기', 0.4); if (ok(P, '수읽기', 50)) { st(P, 3); say(P, '사형은 셋째 합마다 왼발이 먼저 나왔다. 그 자리를 막았다.', 'ok'); } else say(P, '버릇을 읽기도 전에 끝났다.', 'muted'); } },
         { t: '일부러 한 수 져 준다', need: P => P.realm >= 2, go: function* (P, c) { st(P, 1); say(P, '마지막 합에서 손을 늦췄다. 사형은 모르는 척 목검을 거두었다. 그날 밤 설거지 통 옆에 사형이 와서 그릇을 같이 닦았다.', 'bond'); } },
-        { t: '설거지 대신 술 한 병을 걸자고 한다', need: P => P.age >= 16 && (P.wealth || 0) >= 1, go: function* (P, c) { const w = ok(P, null, 50, (P.realm - 1) * 10); if (w) { st(P, 2); say(P, '이겼다. 사형이 투덜대며 술 한 병을 사 왔고, 결국 둘이 나눠 마셨다.', 'ok'); } else { P.wealth = Math.max(0, P.wealth - 0.3); say(P, '졌다. 술값 300문이 나갔고, 설거지도 내 몫이었다.', 'muted'); } } }] },
+        { t: '설거지 대신 술 한 병을 걸자고 한다', need: P => P.age >= 16 && (P.wealth || 0) >= 1, go: function* (P, c) { const w = ok(P, null, 50, (P.realm - 1) * 10); if (w) { st(P, 2); say(P, '이겼다. 사형이 투덜대며 술 한 병을 사 왔고, 결국 둘이 나눠 마셨다.', 'ok'); } else { P.wealth = Math.max(0, P.wealth - 0.3); say(P, '졌다. 술값 삼백 문이 나갔고, 설거지도 내 몫이었다.', 'muted'); } } }] },
   ],
   arms: [
     { t: '병기 전각의 수련', s: (P, c) => `${c.x.n}에서는 하루에 같은 초식을 천 번 휘두른다. ${J(c.h.name, '이가')} 그 천 번을 다 센다.`,

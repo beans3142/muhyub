@@ -9,7 +9,7 @@ const T = LIFE.T = {};
 // 높은 자질도 한계효용이 줄어든다. 환골탈태가 수련 배율을 지수적으로 증폭시키지 않는다.
 const cur = a => a <= 50 ? 0.6 + 0.4 * Math.max(0, a) / 50 : 1 + 1.2 * Math.log1p((a - 50) / 30);
 // 같은 노력으로 초반에는 크게, 높은 경지에서는 조금씩 나아간다.
-T.growthMul = P => [2, 1.8, 1.5, 1.2, 0.85, 0.6, 0.4, 0.25, 0.16][P.realm] || 0.16;
+T.growthMul = P => ([2, 1.8, 1.5, 1.2, 0.85, 0.6, 0.4, 0.25, 0.16][P.realm] || 0.16) * Math.max(0.45, 1 + 0.15 * Math.min(0, T.gift(P))); // 무공에 닿는 흠은 수련 자체를 더디게 한다
 T.cur = cur;
 const nums = (P, k) => I().fxAll(P, k).filter(v => typeof v === 'number');
 const sum = (P, k) => nums(P, k).reduce((a, b) => a + b, 0);
@@ -18,10 +18,18 @@ const apt = (P, k) => P.apt[k] ?? 50;
 T.qiMul = P => Math.pow(cur(apt(P, '근골')), 0.7);
 T.breath = P => best(P, 'breath');
 T.flowMul = P => Math.pow(cur((apt(P, '근골') + apt(P, '오성')) / 2), 0.5) * nums(P, 'flowMul').reduce((a, b) => a * b, 1);
-T.enlMul = P => Math.pow(cur(apt(P, '오성')), 0.5);
+// 무재(武才): 무공에 닿는 열쇠(수련·깨달음·내공·기감…)를 가진 큰 특성의 등급 합. 흠은 뺀다.
+// 2026-12-15 특성 감사: 배율 열쇠는 아주 작은 깨달음 확률에 곱해져 경지를 못 바꿨고, 하품·중품·상품이 서로 구별되지 않았다.
+// 그래서 등급이 직접 세 곳(깨달음 배율, 깨달음의 계기, 관문 판정)에 닿는 층을 하나 둔다. 수치 열쇠는 그대로 두고 이 층이 등급의 몫을 보탠다
+const GIFT_KEYS = ['train', 'enlight', 'ng', 'inner', 'pace', 'insight', 'breath', 'flowMul', 'prodigy', 'real', 'gate', 'qi', 'qiReq', 'sungPlus'];
+const GIFT_W = { 하품: 1, 중품: 2, 상품: 3, 극품: 5, 천품: 8 };
+T.gift = P => { let g = 0; for (const t of P.traits || []) { const f = t.fx; if (!f || !GIFT_KEYS.some(k => k in f)) continue; const w = GIFT_W[t.tier] || 0; g += t.good === 0 ? -w : t.good === 2 ? w * 0.5 : w; } return g; };
+T.giftEnl = P => Math.min(3, Math.max(0.4, 1 + 0.2 * T.gift(P)));
+T.giftTrig = P => Math.min(0.35, 0.04 * Math.max(0, T.gift(P)));
+T.enlMul = P => Math.pow(cur(apt(P, '오성')), 0.5) * T.giftEnl(P);
 // 깨달음이 깊어질수록(견리 → 득의 → 통달 …) 오성이 더 크게 가른다. 상중(65) 언저리가 기준이고, 그 아래는 단계마다 더뎌진다
 T.enlDepth = P => Math.pow(cur(apt(P, '오성')) / cur(65), Math.max(0, (P.enl || 0) - 1));
-T.gate = P => (apt(P, '심성') - 50) / 2 + sum(P, 'gate');
+T.gate = P => (apt(P, '심성') - 50) / 2 + sum(P, 'gate') + 3 * T.gift(P);
 T.qiReq = P => Math.min(1, ...nums(P, 'qiReq'));
 T.noLock = P => I().fxAll(P, 'noLock').some(Boolean);
 T.insight = P => Math.max(1, best(P, 'insight'));
@@ -85,7 +93,9 @@ T.paceOf = P => {
   if (f && (m.disc === '직전제자' || m.disc === '친전제자' || m.cls === '갑') && (f.prestige || 0) >= 2 && m.kind !== '객경') p = Math.max(p, 1);
   return p;
 };
-T.paceFloor = P => { const p = T.paceOf(P); if (!p) return null; let r = 0; for (const [age, lv] of PACE[p]) if (P.age >= age) r = lv; return r; };
+// 중품·상품 무재는 재능 궤도보다 늦은 하한을 갖는다(중품은 열아홉 무렵 이류까지, 상품은 스물하나 무렵 일류)
+const GIFT_PACE = { 2: [[14, 1], [19, 2]], 3: [[13, 1], [17, 2], [21, 3]] };
+T.paceFloor = P => { const p = T.paceOf(P); if (!p) { const g = T.gift(P), tb = g >= 3 ? GIFT_PACE[3] : g >= 2 ? GIFT_PACE[2] : null; if (!tb) return null; let r = 0; for (const [age, lv] of tb) if (P.age >= age) r = lv; return r; } let r = 0; for (const [age, lv] of PACE[p]) if (P.age >= age) r = lv; return r; };
 // 죽음의 문턱: 병·싸움·재난으로 죽을 때 save 확률로 살아남는다(늙음·주화입마·이야기의 죽음은 그대로)
 T.save = function (P, kind, cause) {
   if (!['combat', 'sick', 'child', 'disaster', ''].includes(kind || '')) return false;
@@ -279,6 +289,7 @@ T.events = function* (P, cnt) {
   if (!P.alive) return;
   yield* prodigyYear(P);
   if (!P.alive) return;
+  if (LIFE.KS) { yield* LIFE.KS.year(P); if (!P.alive) return; } // 천살성(engine/killstar.js)
   yield* sectYear(P, cnt);
 };
 const YY_FAC = { 음: ['bingung'], 양: ['taiyanggong', 'nanhaisun'] };

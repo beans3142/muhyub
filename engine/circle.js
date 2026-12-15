@@ -187,7 +187,8 @@ function peers(P, f) {
 }
 C.sendOff = function (P, kind) {
   const f = fac(P); if (!f || P.comp) return null;
-  const g = P.flags.group, l = peers(P, f);
+  const g = P.flags.group; let l = peers(P, f);
+  if (!l.length && kind !== 'errand' && ['sect', 'clan'].includes(f.lad)) { newPeer(P, f); l = peers(P, f); }
   const inG = g ? l.filter(n => g.ids.includes(n.id)) : [];
   const pool = kind === 'errand' ? l.filter(n => has(n, ['사형', '사저'])) : (inG.length ? inG : l);
   const sc = n => LIFE.RP && LIFE.RP.compScore ? LIFE.RP.compScore(P, n) : (n.bond || 0); // 인연끼리의 사이도 본다(engine/rapport.js 8장)
@@ -213,6 +214,11 @@ const DAE_OK = P => { const m = P.member, f = fac(P); return !!(f && f.lad === '
 function rivalFor(P, f) {
   const l = peers(P, f).filter(n => Math.abs((n.age || 0) - P.age) <= 8 && (n.realm || 0) <= P.realm + 1).sort((a, b) => (b.realm || 0) - (a.realm || 0));
   if (l[0]) return l[0];
+  return newPeer(P, f);
+}
+// 산문에 든 지 얼마 안 되어 이름을 아는 동문이 아직 없을 때: 같은 대의 사형·사저 하나를 이름 있는 사람으로 세운다
+// (2026-12-15: 늦게 입문한 사람은 강호행에 함께 갈 동문도, 묶어 부를 동문도 없어서 동행·별호가 통째로 빠졌다)
+function newPeer(P, f) {
   const i = I(), sex = P.R() < 0.3 ? 'f' : 'm';
   const n = i.makeNpc(P, sex === 'f' ? '사저' : '사형', [0, 1], { martial: true, keep: true, sex });
   n.sex = sex; n.age = P.age + 1 + Math.floor(P.R() * 4); n.realm = Math.max(1, P.realm + (P.R() < 0.5 ? 0 : 1)); n.g = i.COMMON_GRADE[n.realm];
@@ -322,7 +328,9 @@ function* groupYear(P) {
   const shown = P.ach && (P.ach.has('용봉지회 입상') || P.ach.has('용봉지회 우승'));
   if (!((shown || fs >= 1) && P.R() < 0.25) && !(P.realm >= 3 && P.R() < 0.06)) return false;
   let l = peers(P, f).filter(n => (n.age || 0) <= 35).sort((a, b) => (b.realm || 0) - (a.realm || 0));
-  if (!l.length || !shortName(f)) return false; // 줄임 이름이 역할어인 세력은 묶음 이름을 만들지 않는다
+  if (!shortName(f)) return false;
+  if (!l.length) { newPeer(P, f); l = peers(P, f).filter(n => (n.age || 0) <= 35); }
+  if (!l.length) return false; // 줄임 이름이 역할어인 세력은 묶음 이름을 만들지 않는다
   const i = I(), clan = f.lad === 'clan';
   while (l.length < 2) { // 셋이 안 되면 이름난 동문을 더한다
     const sex = P.R() < 0.35 ? 'f' : 'm', role = clan ? '사촌' : sex === 'f' ? '사매' : '사제';

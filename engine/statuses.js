@@ -139,6 +139,13 @@
     id = alias[id] || id;
     const pi = C.byPoison[id],
       key = pi ? "toxin_" + id : C.catalog[id] ? id : "poison";
+    // 천독지체(2026-12-15 특성 감사: 설명만 있고 구현이 없었다): 독에 당하면 독이 몸에 머물지 않고 내공으로 녹는다
+    if (pi && Array.isArray(P.traits) && (I().fxAll(P, "special") || []).flat().includes("독을 내공으로")) {
+      const g = Math.max(1, (P.capa || 10) * 0.08);
+      P.qi = Math.min(Math.max(P.capa || 0, P.qi || 0), (P.qi || 0) + g);
+      if (source.say !== false) I().say(P, "독기가 핏줄로 번지다 단전에서 멎었다. 몸이 독을 삼켜 내공으로 바꾸었다.", "muted");
+      return null;
+    }
     const already = !!P.statuses[key];
     const f = proxy(P);
     f.poisonImmune = S.immune(P);

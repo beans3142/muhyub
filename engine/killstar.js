@@ -1,0 +1,104 @@
+// 천살성(天殺星): 천무지체와 같은 격(신품)의 타고난 운명. 2026-12-15 사용자: 「천살성 특성도 추가하려 함. 천무지체랑 동급임」.
+// 여러 무협에 공통으로 쓰이는 결만 쓴다: 하늘이 죽이라고 낸 별이라 피를 볼수록 강해지고, 살기가 몸을 밀어 올리지만
+// 그 살기를 다스리지 못하면 광기로 넘어간다. 곁의 사람이 먼저 쓰러지고, 정파는 자라기 전에 꺾으려 하며 마도는 칼로 쓰려 탐낸다.
+// 천무지체의 대가가 사람(쟁탈·견제)에서 오듯, 천살성의 대가는 살기와 곁사람에게서 온다. 수치는 data/traits_tune.js, 이 파일은 그 이야기의 층이다.
+//  · onKill: 목숨을 건 싸움에서 사람을 벨 때마다 살기가 한 겹 쌓이고(P.flags.ks.sal), 그 해에 깨달음의 계기가 열리며 실전이 크게 쌓인다
+//  · 드러남: 첫 살인 또는 열 살 무렵의 살기 사건을 본 사람이 이름을 붙인다(까닭 없이 드러나지 않는다)
+//  · 살기의 갈림(해마다, 살기가 쌓였을 때): 누른다(광기가 물러나고 자람이 더뎌진다) / 따른다(무위와 살기가 오르고 성향이 기운다)
+//  · 견제와 포섭(드러난 뒤): 정파의 어른이 살성을 꺾으러 오고, 마도는 사람을 보내 끌어들이려 한다
+(function (G) {
+const LIFE = G.LIFE; if (!LIFE) return;
+const I = () => LIFE._in;
+const KS = LIFE.KS = {};
+const has = P => (P.traits || []).some(t => t.n === '천살성');
+KS.has = has;
+const st = P => P.flags.ks || (P.flags.ks = { sal: 0, kills: 0, pub: null, y: null, held: 0, fed: 0 });
+// 살기의 크기를 말로(숫자를 보이지 않는다)
+const SAL_WORD = ['', '옅은 살기', '서늘한 살기', '짙은 살기', '피비린내 나는 살기', '하늘을 찌르는 살기'];
+KS.word = P => SAL_WORD[Math.min(5, Math.ceil((st(P).sal || 0) / 3))] || '';
+// 싸움의 무위 배율: 살기가 쌓일수록 칼이 무거워진다(다스린 살기는 덜 오르지만 흔들리지 않는다)
+KS.fightMul = P => has(P) ? 1 + Math.min(0.6, (st(P).sal || 0) * (st(P).held > st(P).fed ? 0.03 : 0.045)) : 1;
+
+KS.onKill = function (P, n) {
+  if (!has(P) || !P.alive) return;
+  const X = I(), s = st(P);
+  s.kills++; s.sal = Math.min(20, s.sal + (n && (n.realm || 0) >= P.realm ? 2 : 1));
+  P.trigger = Math.max(P.trigger || 0, 2);
+  P.real = (P.real || 0) + 120 + 60 * Math.max(0, (n && n.realm || 0) - P.realm + 1);
+  if (s.kills === 1) {
+    X.say(P, '첫 피를 보았다. 손이 떨리지 않았다. 오히려 몸속 어딘가가 오래 기다린 것처럼 깨어났다.', 'big');
+    reveal(P, '그날 내 눈을 본 사람이 낮게 중얼거렸다:');
+  } else if (s.kills % 4 === 0) X.say(P, X.pk(P, ['칼을 거두고도 한참 살기가 가라앉지 않았다. 몸이 한 겹 더 단단해졌다.', '베고 나니 머리가 맑았다. 다음 수가 먼저 보였다.', '피 냄새가 가시지 않는 밤이었다. 그래도 기운은 어제보다 깊었다.']), 'muted');
+};
+function reveal(P, lead) {
+  const t = (P.traits || []).find(t => t.n === '천살성'); if (!t) return;
+  const s = st(P); if (s.pub != null) return;
+  s.pub = P.year;
+  if (LIFE.T && LIFE.T.reveal && !LIFE.T.reveal(P, t, lead)) I().say(P, `${lead} 「천살성」. 하늘이 죽이라고 낸 별이라 했다.`, 'big');
+}
+
+// 해마다(engine/talent.js T.events에서 부른다)
+KS.year = function* (P) {
+  if (!has(P) || !P.alive || P.captivity || P.jail) return;
+  const X = I(), s = st(P);
+  // 열 살 무렵의 살기 사건: 첫 살인이 없어도 까닭 있는 일로 드러난다
+  if (s.pub == null && P.age >= 9 && P.age <= 14 && P.R() < 0.3) {
+    const by = (X.relPeople ? X.relPeople(P, ['스승', '아버지', '어머니']).find(n => n.alive !== false) : null);
+    X.say(P, X.pk(P, [
+      '동네 개들이 나만 보면 꼬리를 말고 짖지 않았다. 싸움이 붙은 날, 덩치 큰 아이가 내 눈을 보고 먼저 주저앉아 울었다.',
+      '닭을 잡던 날 칼을 받아 든 손이 너무 차분했다. 어른들이 서로 눈짓을 주고받았다.',
+      '꿈에서 붉은 별이 떨어졌다. 깨어 보니 베갯머리에 코피가 흥건했다. 그날부터 내 눈빛을 피하는 사람이 생겼다.']), 'big');
+    reveal(P, by ? `${X.J(by.name, '이가')} 나를 오래 바라보다 말했다:` : '마을의 늙은 무당이 나를 보고 말했다:');
+    return;
+  }
+  if (s.y === P.year || P.age < 14) return;
+  // 살기의 갈림: 살기가 쌓였을 때 한 해에 한 번쯤
+  if (s.sal >= 4 && P.R() < 0.35) {
+    s.y = P.year;
+    const mad = LIFE.MAD && LIFE.MAD.st ? LIFE.MAD.st(P).lv || 0 : 0;
+    const text = `${KS.word(P)}가 몸에 고였다. 밤마다 손끝이 근질거리고, 사람의 목덜미가 먼저 눈에 들어온다.${mad >= 2 ? ' 요즘은 누구를 베는 꿈에서 깨면 웃고 있었다.' : ''}`;
+    const opts = [['살기를 누른다', '좌선과 독경으로 살기를 가라앉힌다. 광기가 물러나지만 칼이 무뎌진다'], ['살기를 따른다', '살기를 칼에 싣는다. 더 강해지지만 마음이 기운다']];
+    const ch = P.auto ? (P.align <= -30 || P.R() < 0.4 ? 1 : 0) : yield { ask: '천살성의 살기', text, options: opts };
+    X.say(P, text, 'muted');
+    if (ch === 1) {
+      s.fed++; s.sal = Math.min(20, s.sal + 1); P.align = (P.align || 0) - 4; P.real = (P.real || 0) + 200;
+      if (LIFE.MAD && LIFE.MAD.st) { const m = LIFE.MAD.st(P); m.pts = Math.min(120, (m.pts || 0) + 12); } // 광기가 쌓인다(engine/madness.js가 해마다 단계를 정한다)
+      X.say(P, '살기를 억누르지 않았다. 칼이 가벼워졌다. 사람들이 나를 피해 길을 돌아갔다.', 'muted');
+    } else {
+      s.held++; s.sal = Math.max(0, s.sal - 3);
+      if (LIFE.MAD && LIFE.MAD.st) { const m = LIFE.MAD.st(P); if (!(m.rage > 0)) m.pts = Math.max(0, (m.pts || 0) - 20); }
+      X.say(P, '석 달을 좌선으로 보냈다. 살기가 가라앉자 칼끝이 둔해졌지만, 눈빛은 다시 사람의 것이 되었다.', 'muted');
+    }
+    return;
+  }
+  // 드러난 뒤: 정파의 견제 또는 마도의 포섭
+  if (s.pub == null || P.age < 18 || P.year - s.pub < 1 || (s.cY && s.cY > P.year - 3) || P.R() >= 0.18) return; // 아이를 베러 오지는 않는다. 자라는 것이 보일 때 온다
+  s.cY = P.year;
+  const side = X.sideOf ? X.sideOf(P) : '정';
+  const pool = (G.FACTIONS || []).filter(f => (!X.factionAlive || X.factionAlive(P, f.id)) && (f.prestige || 1) >= 2 && (side === '마' ? f.t === '정' : P.R() < 0.5 ? f.t === '정' : f.t === '마'));
+  const f = pool.length ? X.pk(P, pool) : null; if (!f) return;
+  if (f.t === '정') {
+    const n = X.makeNpc(P, '장로', [0, 0], { band: [Math.max(1, P.realm), Math.max(2, P.realm + (s.sal >= 8 ? 1 : 0))], keep: true }); // 살기가 짙을수록 더 센 사람이 온다 n.fid = f.id; n.org = f.n; if (X.fleshOut) X.fleshOut(P, n);
+    const text = `${X.J(f.n, '이가')} ${X.J(n.name, '을를')} 보냈다. 천살성이 자라면 강호에 피바람이 분다는 것이다. ${X.J(n.name, '은는')} 칼을 뽑기 전에 말했다. "네 죄가 아니다. 하늘의 탓이다. 그래도 베어야 한다."`;
+    const opts = [['맞선다', '목숨을 건 싸움이 된다'], ['살기를 누르겠다고 맹세한다', '살기를 크게 덜어 내고 감시를 받는다. 받아들여지지 않을 수도 있다']];
+    if (P.member && X.facDef(P.member.fid) && X.facDef(P.member.fid).t === '정') opts.push(['사문의 이름을 건다', '사문이 나를 맡겠다고 하면 물러간다. 사문에는 빚이 된다']);
+    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '살성을 꺾으러 온 사람', text, who: n, options: opts };
+    X.say(P, text, 'muted');
+    if (ch === 2) { X.say(P, `사문의 어른이 나서서 나를 맡겠다고 했다. ${X.J(n.name, '은는')} 오래 나를 노려보다 칼을 거두었다. 그날부터 사문은 나를 산문 밖으로 잘 내보내지 않았다.`, 'muted'); s.sal = Math.max(0, s.sal - 2); if (X.repAdd) X.repAdd(P, P.member.fid, -10); return; }
+    if (ch === 1) {
+      const ok = X.check(P, '의지', 60 + s.sal * 2, 0, '맹세').ok;
+      if (ok) { s.sal = Math.max(0, s.sal - 4); s.held++; X.say(P, `${X.J(n.name, '은는')} 내 눈을 한참 들여다보았다. "그 맹세를 어기면 다시 온다." 그는 돌아갔다.`, 'muted'); return; }
+      X.say(P, `"눈이 거짓말을 못 하는구나." ${X.J(n.name, '이가')} 칼을 뽑았다.`, 'ng');
+    }
+    yield* X.fightAsk(P, n, '살성을 꺾으러 온 사람', { lethal: true, forced: true, why: '천살성을 자라기 전에 꺾겠다는' });
+    return;
+  }
+  // 마도의 포섭
+  const n = X.makeNpc(P, '호법', [0, 0], { band: [Math.max(2, P.realm), Math.max(3, P.realm + 1)], keep: true }); n.fid = f.id; n.org = f.n; if (X.fleshOut) X.fleshOut(P, n);
+  const text = `${f.n}의 ${X.J(n.name, '이가')} 밤길에 나타났다. "정파는 너를 베려 한다. 우리는 너를 쓴다. 살성은 살성답게 살아야 하지 않겠나." 그가 내민 것은 붉은 영패였다.`;
+  const ch = P.auto ? (P.align <= -30 ? 1 : 0) : yield { ask: '살성을 탐내는 사람', text, who: n, options: [['물리친다', '그쪽의 원한을 산다'], ['영패를 받는다', '그쪽과 줄이 닿는다. 정파의 눈이 더 매서워진다']] };
+  X.say(P, text, 'muted');
+  if (ch === 1) { P.flags.ksCourt = { fid: f.id, y: P.year }; if (X.repAdd) X.repAdd(P, f.id, 20); P.infamy = (P.infamy || 0) + 80; P.align = (P.align || 0) - 6; X.say(P, '영패를 품에 넣었다. 그날 밤 꿈에 붉은 별이 다시 떨어졌다.', 'muted'); if (X.givePill) X.givePill(P, '중품', null, null, { fid: f.id }); }
+  else { if (X.repAdd) X.repAdd(P, f.id, -15); X.say(P, `${X.J(n.name, '은는')} 웃으며 물러갔다. "언젠가 네 발로 오게 된다."`, 'muted'); }
+};
+})(typeof window !== 'undefined' ? window : globalThis);

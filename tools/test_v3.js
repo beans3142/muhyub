@@ -106,6 +106,42 @@ const L = LIFE, V = L.V3;
   ok('열쇠: 사술 간파는 함정 간파에 안 걸림', !m('사술 간파', '산길 · 함정 간파'));
   ok('열쇠: 능력치 이름은 그대로', m('순발', '아무 판정'));
 }
+{ // 특성 효과 열쇠가 실제로 무언가에 닿는다(2026-12-15 특성 감사)
+  const T = (globalThis.TRAITS || []).concat(globalThis.TRAITS_MINOR || []), TPL = L.TPL || [], C = globalThis.CAREERS || L.CAREERS || [];
+  const miss = [];
+  for (const t of T) for (const x of [].concat((t.fx || {}).event || [])) if (!/채양|채음/.test(x) && !TPL.some(p => p.n.includes(x) || (L.EVENT_RE[x] && L.EVENT_RE[x].test(p.n + ' ' + (p.s || ''))))) miss.push(t.n + ':' + x);
+  eq('특성 event가 가리키는 사건', miss.join(', '), '');
+  const cm = []; for (const t of T) for (const k of Object.keys((t.fx || {}).career || {})) if (!C.some(c => L.careerIs(k, c))) cm.push(t.n + ':' + k);
+  eq('특성 career가 가리키는 생업', cm.join(', '), '');
+  const sig = {}, dup = []; for (const t of (globalThis.TRAITS || [])) { if (!t.fx || !Object.keys(t.fx).length) continue; const k = JSON.stringify(t.fx); if (sig[k] && sig[k].tier !== t.tier) dup.push(sig[k].n + '=' + t.n); sig[k] = sig[k] || t; }
+  eq('등급만 다르고 효과가 같은 큰 특성', dup.join(', '), '');
+}
+{ // 무재(등급 층): 등급이 오를수록 깨달음 배율·계기·관문이 커지고, 흠은 줄인다
+  const T = L.T, mk = (tier, good) => ({ traits: [{ n: 'x', tier, good, fx: { enlight: { mul: 1.1 } } }], apt: { 오성: 50, 근골: 50, 심성: 50 }, realm: 0, age: 25, flags: {} });
+  const g = ['하품', '중품', '상품', '극품', '천품'].map(t => T.gift(mk(t, 1)));
+  ok('무재: 등급 순서', g.every((x, i) => i === 0 || x > g[i - 1]));
+  ok('무재: 흠은 음수', T.gift(mk('중품', 0)) < 0 && T.giftEnl(mk('중품', 0)) < 1);
+  ok('무재: 범품·무관한 특성은 0', T.gift({ traits: [{ tier: '범품', good: 1, fx: { enlight: { mul: 2 } } }, { tier: '극품', good: 1, fx: { stat: { 근골: 5 } } }] }) === 0);
+  ok('무재: 상품은 스물하나에 일류 하한', T.paceFloor(Object.assign(mk('상품', 1), { age: 21 })) === 3);
+  ok('무재: 중품은 일류를 보장하지 않음', (T.paceFloor(Object.assign(mk('중품', 1), { age: 30 })) || 0) <= 2);
+}
+{ // 성향 층(engine/bent.js)과 천살성(engine/killstar.js)
+  const B = L.BENT;
+  eq('손: 싸움', B.handOf({ t: '맞선다', c: '싸움' }), '칼');
+  eq('손: 물러남', B.handOf({ t: '못 본 척 지나간다', c: '없음' }), '물러남');
+  eq('손: 베풂', B.handOf({ t: '밥을 사 준다', c: '없음', ok: ['wealth-1', 'bond+10', 'align+1'] }), '베풂');
+  eq('손: 모질게', B.handOf({ t: '겁을 준다', c: '위압', ok: ['infamy+3'] }), '모질게');
+  const mk = (align) => { const P = V2.create({ seed: 11, start: 'il' }); P.age = 20; P.align = align; P.alive = true; return P; };
+  const base = [{ t: '맞선다', c: '싸움', dc: 50, ok: [], bad: [], r: { ok: '이겼다.' } }, { t: '물러난다', c: '없음', ok: [], bad: [], r: { ok: '물러났다.' } }];
+  let sa = 0, je = 0; for (let i = 0; i < 20; i++) { const P1 = mk(-60), P2 = mk(60); sa += B.choices(P1, { id: 'x' }, base.slice(), { name: '갑' }).length; je += B.choices(P2, { id: 'x' }, base.slice(), { name: '갑' }).length; }
+  ok('성향: 사·정 구간이 바탕 길을 다시 그린다', sa > 10 && je > 10);
+  const P3 = mk(-60), v = B.choices(P3, { id: 'x' }, base.slice(), { name: '갑' })[0];
+  ok('성향: 결과 글에 한 문장이 붙는다', !v || / /.test(String(v.r.ok)) && String(v.r.ok).length > '이겼다.'.length);
+  const P4 = mk(0); B.of(P4); for (let i = 0; i < 12; i++) B.feed(P4, { t: '겁을 준다', c: '위압', ok: ['infamy+3'] }, null);
+  ok('성향: 모진 길을 거듭 고르면 냉정이 오른다', B.of(P4).v.cold >= 50);
+  const P5 = mk(0); P5.traits.push({ n: '천살성', fx: {} }); P5.flags = P5.flags || {}; const r0 = P5.real || 0; L.KS.onKill(P5, { realm: 0 });
+  ok('천살성: 살인이 살기와 실전을 쌓는다', P5.flags.ks.sal >= 1 && P5.real > r0 && P5.trigger >= 2);
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);
