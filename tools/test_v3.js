@@ -165,6 +165,11 @@ const L = LIFE, V = L.V3;
   const def = (globalThis.ARTS || G.ARTS || []).find(d => (d.roles || [d.role]).includes('공격') && /삼류/.test(d.g));
   if (def) { P.arts.push({ def, sung: 0.3 }); ok('막 배운 무공이 맨몸보다 약하게 만들지 않는다', L.wuwei(P) >= noArt * 0.99, `${L.wuwei(P)} < ${noArt}`); }
 }
+{ // 집이 만드는 열 살 무렵: 그 출신에서만 고른다(data/homekid.js)
+  const t = L.TPL.find(x => x.id === 'hk_guan_bow');
+  const P1 = V2.create({ seed: 3, start: 'guan' }), P2 = V2.create({ seed: 3, start: 'il' }); P1.age = P2.age = 11;
+  ok('관 출신 아이 사건은 관 출신에게만', !!t && L._in.tplOk(P1, t) && !L._in.tplOk(P2, t));
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);
