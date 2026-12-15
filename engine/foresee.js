@@ -111,7 +111,12 @@ const split2 = (parts, n) => { const pre = tidy(parts.slice(0, n)), post = tidy(
 // 선택지 하나의 힌트. 돌려주는 값이 빈 문자열이면 아무것도 안 보인다
 // 사건마다 직접 쓴 문장(data/foresight*.js, G.FORESIGHT[id] = { r: [짐작, 눈치, 확신 도입부], c: [[짐작, 확신], …] })이 있으면 그것을 쓴다
 V.hint = function (P, c, npc, per, U, t) {
-  if (!c || c.ab) return '';
+  if (!c) return '';
+  // 능력으로 푸는 길(몸을 뺀다·이름을 댄다)도 될지 말지를 말한다. 안 되면 그대로 싸움이 된다는 것까지(2026-12-15 감사: 「몸을 뺀다」의 절반 가까이가 말없이 싸움이 됐다)
+  if (c.ab) { const gap = ((npc && npc.realm) || 0) - (P.realm || 0), i = I();
+    if (c.ab === '경공') return `${oddsWord(odds(P, '순발', 50 + gap * 10, c.art && i.s12 ? i.s12(c.art) * 2 : 0))}. 막히면 그대로 싸움이 된다`;
+    if (c.ab === '이름') return `${oddsWord(odds(P, '풍모', 55, (i.stageOf ? i.stageOf(P.fame || 0) : 0) * 5))}. 통하지 않으면 칼이 먼저 나온다`;
+    return ''; }
   const RD = LIFE.READ; if (!RD) return oldHint(P, c, npc, per, U, t);
   const L = RD.lens(P), fight = c.c === '싸움', st = fight ? null : c.c, free = !c.c || c.c === '없음';
   if (RD.famTick) RD.famTick(P, free || fight ? '일' : st, `${t ? t.id : ''}/${P.year}/${P.month}/`); // 같은 갈래의 일을 겪은 횟수(R.depth)

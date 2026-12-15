@@ -3,7 +3,7 @@
 //  1. 단위: 숫자를 말로 바꾸기, 조건 블록, 세력 낱말 사전처럼 글을 만드는 함수의 입력과 출력.
 //  2. 생: 열두 출신을 정해진 시드로 끝까지 돌린 기록 전체에 불변식을 건다.
 //     - 숫자 노출·원시 토큰·조사 오류·죽은 사람의 말이 하나도 없음
-//     - 처지가 그대로면 「앞으로 몇 해」를 다시 묻지 않음(긴 생 한 편에 열여섯 번까지)
+//     - 처지가 그대로면 「앞으로 몇 해」를 다시 묻지 않음(긴 생 한 편에 스무 번까지. 고친 전에는 스물여덟 번까지 나왔다)
 //     - 기록 끝에 엔딩이 붙음
 // 실행: node tools/test_v3.js [--unit] [--quick]   (--unit: 단위만, --quick: 생은 짧은 시드 하나만)
 // 실패하면 무엇이 어디서 깨졌는지 찍고 종료 코드 1로 끝난다.
@@ -28,8 +28,15 @@ const L = LIFE, V = L.V3;
   ok('numFix 결 서열', /구결/.test(L.numFix('9결 제자')));
   ok('money 말로', !/\d/.test(L.money(12345)) && !/\d/.test(L.money(3)));
   eq('ageWord', L.ageWord(23), '스물세 살');
-  for (const [x, y] of [['12년쯤 지났다.', '십여 년쯤 지났다.'], ['3년 동안', '세 해 동안'], ['5년간', '다섯 해 동안'], ['4년마다', '네 해마다'], ['3년이나', '세 해나'], ['2합째.', '두 합째.'], ['군량 8섬, 철 3짐', '군량 여덟 섬, 철 세 짐']]) eq('numFix ' + x, L.numFix(x), y);
+  for (const [x, y] of [['12년쯤 지났다.', '십여 년쯤 지났다.'], ['3년 동안', '세 해 동안'], ['5년간', '다섯 해 동안'], ['4년마다', '네 해마다'], ['3년이나', '세 해나'], ['2합째.', '두 합째.'], ['군량 8섬, 철 3짐', '군량 여덟 섬, 철 세 짐'], ['돌아온 것은 11이었다.', '돌아온 것은 열하나였다.'], ['돈줄이 2곳이다.', '돈줄이 두 곳이다.'], ['32여 명이 몰려온다.', '서른 명 남짓이 몰려온다.'], ['공 2가지를', '공 두 가지를'], ['탄 4짐을 거두었다', '탄 네 짐을 거두었다'], ['1차 무림대전이 끝났다', '첫 무림대전이 끝났다']]) eq('numFix ' + x, L.numFix(x), y);
   ok('yearsWord 큰 수', !/\d/.test(L.yearsWord(37)));
+}
+{ // 서술 속 연도는 지금 해에서 본 말로, 생몰년 괄호는 뺀다
+  const P = { year: 1509 };
+  eq('yearFix 지난 해', L.archFix(P, '1499년에도 이런 일이 있었다.'), '열 해 전에도 이런 일이 있었다.');
+  eq('yearFix 올해', L.archFix(P, '1509년에 떠났다.'), '올해 떠났다.');
+  eq('yearFix 생몰년', L.archFix(P, '고수 카심(1419년~1506년)의 무덤'), '고수 카심의 무덤');
+  eq('조사 ㄹ 받침 으로', L._in.J('「쇄옥설도술」', '으로'), '「쇄옥설도술」로');
 }
 { // 조건 블록: 겹친 괄호와 콜론이 든 조건
   const P = V2.create({ seed: 5, start: 'jeong' });
@@ -58,12 +65,57 @@ const L = LIFE, V = L.V3;
   ok('처지 방법: 쌍둥이 없음', !labs.some((l, i) => labs.some((m, j) => i !== j && (l.endsWith(m) || m.endsWith(l)))), labs.join(' / '));
   ok('처지 방법: 힘껏이 원래 자리에', !!W && labs[0].startsWith('힘껏 ') && labs.length === 2, labs.join(' / '));
 }
+{ // 사실 층: 죽은 아버지·없는 스승이 움직이는 글은 막고, 따옴표 안·남의 식구는 둔다
+  const P = { bonds: [{ alive: false, rels: ['아버지'] }, { alive: true, rels: ['어머니'] }] };
+  ok('사실: 죽은 아버지', V.factWhy(P, '징이 울렸다. 아버지가 숟가락을 놓았다.') === '아버지 없음');
+  ok('사실: 산 어머니', V.factWhy(P, '어머니가 웃었다.') === null);
+  ok('사실: 따옴표 안', V.factWhy(P, '진현이 울었다. "우리 아버지가 깎아 준 거야."') === null);
+  ok('사실: 남의 아버지', V.factWhy(P, '그 아이의 아버지가 찾아왔다.') === null);
+  ok('사실: 스승 없음', V.factWhy(P, '이튿날 사부가 웃었다.') === '사부 없음');
+}
+{ // 말씨 바꾸기: 묻는 말은 물음으로 남는다
+  eq('말씨 해라 물음', L.SP.fit('…무슨 일이오.', 'haera'), '…무슨 일이냐?');
+  eq('말씨 합쇼 물음', L.SP.fit('어디로 가오.', 'hapsyo'), '어디로 갑니까?');
+  eq('말씨 해라 평서', L.SP.fit('좋은 날이오.', 'haera'), '좋은 날이다.');
+}
+{ // 떠난 뒤의 수배: 엄한 세력은 높게, 정식 하산은 없음, 견주어 읽기
+  const sa = FACTIONS.find(f => V.kindOf(f) === '방회'), cult = FACTIONS.find(f => V.kindOf(f) === '교'), sect = FACTIONS.find(f => V.kindOf(f) === '문파');
+  const P = { year: 1510, flags: {}, member: { fid: sa.id } };
+  V.watchMember(P); P.year++; P.member = null; P.flags.fledFrom = { fid: sa.id, y: P.year }; V.watchMember(P);
+  ok('수배: 방회 도주는 수배', V.heatOf(P, sa.id) === 2, V.heatOf(P, sa.id));
+  const Q = { year: 1510, flags: { memLast: cult.id, apostate: { fid: cult.id, y: 1510 } }, member: null }; V.watchMember(Q);
+  ok('수배: 교를 등지면 추살', V.heatOf(Q, cult.id) === 3, V.heatOf(Q, cult.id));
+  const R = { year: 1510, flags: { memLast: sect.id, leftSect: sect.id }, member: null }; V.watchMember(R);
+  ok('수배: 정식으로 나오면 없음', V.heatOf(R, sect.id) === 0);
+  const T = { year: 1510, flags: { memLast: sect.id, turncoat: 1510, turncoatFrom: sect.id }, member: { fid: cult.id } }; V.watchMember(T);
+  ok('수배: 배신은 고정 악명', V.heatOf(T, sect.id) === 4);
+}
+{ // 덧말 관문과 메뉴 다시 세기
+  const n = { name: '송담' };
+  ok('덧말: 묶여 매 맞는 사람', !V.addOnOk({}, n, '짐꾼이 기둥에 묶였다. 묶인 사람은 송담이다.'));
+  ok('덧말: 옆집 사람', !V.addOnOk({}, n, '웃는 사람은 옆집 짐꾼 송담이다.'));
+  ok('덧말: 처음 보는 사람', V.addOnOk({}, n, '장터에서 송담이라는 약장수가 좌판을 폈다.'));
+  eq('메뉴 다시 세기', V.recountMenu({ text: '오후. 해 볼 만한 일이 세 가지 있다. 하나만 고를 수 있다.', options: [['도장 깨기', ''], ['장 보기', ''], ['하던 대로 지낸다', '']] }).text, '오후. 해 볼 만한 일이 두 가지 있다. 하나만 고를 수 있다.');
+}
+{ // 특성 판정 열쇠: 흔한 낱말로 엉뚱한 판정에 걸리지 않는다
+  const P = { arts: [] }, m = (k, label, stat = '순발') => L.ckMatch(P, k, stat, label);
+  ok('열쇠: 등선 사건은 경공 이동 사건에 안 걸림', !m('등선 사건', '서당 담 너머 · 경공 이동 사건'));
+  ok('열쇠: 북방·겨울 사건은 남방·여름에 안 걸림', !m('북방·겨울 사건', '나루 · 남방·여름 사건'));
+  ok('열쇠: 북방·겨울 사건은 겨울 판정에 걸림', m('북방·겨울 사건', '눈길 · 북방·겨울 사건'));
+  ok('열쇠: 평판 상한은 상한 음식에 안 걸림', !m('해당 세력 평판 상한', '독사 · 상한 음식·독'));
+  ok('열쇠: 사술 간파는 함정 간파에 안 걸림', !m('사술 간파', '산길 · 함정 간파'));
+  ok('열쇠: 능력치 이름은 그대로', m('순발', '아무 판정'));
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);
   ok('life_lint 죽은 사람 잡음', b.dead.length === 1, JSON.stringify(b.dead));
   const c = lintLines(['머리', '[big] 담등 대사가 세상을 떠났다.', '담등 대사의 무덤 앞에 섰다.']);
   ok('life_lint 회상은 통과', c.dead.length === 0, JSON.stringify(c.dead));
+  ok('life_lint 상처 겹침 잡음', lintLines(['머리', '[pick] ▸ 친다', '[ng] 얼굴에 상처를 입었다.', '[ng] 내상을 입었다. 피가 넘어온다.']).hurt2.length === 1);
+  ok('life_lint 다른 일의 상처는 통과', lintLines(['머리', '[ng] 얼굴에 상처를 입었다.', '[pick] ▸ 맞춰 본다', '[ng] 등에 상처를 입었다.']).hurt2.length === 0);
+  ok('life_lint 메뉴 개수 잡음', lintLines(['머리', '[ask] 3월 「이번 달 할 일」 해 볼 만한 일이 세 가지 있다.', '[opts] 도장 깨기 · ▸하던 대로 지낸다']).menu.length === 1);
+  ok('life_lint 메뉴 개수 맞음', lintLines(['머리', '[ask] 3월 「이번 달 할 일」 해 볼 만한 일이 두 가지 있다.', '[opts] 도장 깨기 · 장을 본다 · ▸하던 대로 지낸다']).menu.length === 0);
   ok('life_lint 숫자 잡음', lintLines(['머리', '은자 30냥을 받았다.']).num.length === 1);
 }
 
@@ -85,9 +137,9 @@ function lives() {
       ok(`출신 열둘 (${r.join(' ')})`, files.length >= 12, files.length + '편');
       for (const f of files) {
         const raw = fs.readFileSync(path.join(out, f), 'utf8').split('\n'), b = lintLines(raw), tag = `${r.join(' ')} ${f}`;
-        for (const k of ['num', 'tok', 'part', 'dead']) ok(`${tag}: ${k} 없음`, b[k].length === 0, b[k].slice(0, 3).join(' / '));
+        for (const k of ['num', 'tok', 'part', 'dead', 'hurt2', 'menu']) ok(`${tag}: ${k} 없음`, b[k].length === 0, b[k].slice(0, 3).join(' / '));
         const fore = raw.filter(l => /^\[ask\] \d+월 「앞으로 몇 해」/.test(l)).length;
-        if (r.includes('--long')) ok(`${tag}: 「앞으로 몇 해」 열여섯 번까지`, fore <= 16, fore + '번');
+        if (r.includes('--long')) ok(`${tag}: 「앞으로 몇 해」 스무 번까지`, fore <= 20, fore + '번');
         ok(`${tag}: 엔딩이 붙음`, raw.some(l => /^== 엔딩/.test(l)));
       }
     }

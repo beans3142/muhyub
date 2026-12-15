@@ -9,7 +9,7 @@
 const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
 const QC = LIFE.QC = {};
-const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && !(a === '으로' && c % 28 === 8) ? a : b) /* ㄹ 받침 뒤는 「로」 */; };
 const ga = w => jo(w, '이', '가'), ul = w => jo(w, '을', '를');
 const ro = w => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'); };
 

@@ -13,7 +13,7 @@
 const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
 const AG = LIFE.AG = {};
-const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && !(a === '으로' && c % 28 === 8) ? a : b) /* ㄹ 받침 뒤는 「로」 */; };
 const isHeart = d => d.k === '심법' || d.role === '심법';
 const noGate = d => d.k === '잡술' || d.role === '잡';
 const QI1 = [0, 5, 15, 30, 60, 100], QI2 = [1, 10, 25, 50, 90, 150];

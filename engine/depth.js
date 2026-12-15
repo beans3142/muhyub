@@ -1454,7 +1454,7 @@ D.yearEnd = function (P, sch) {
       // 몸과 머리가 막는 길은 어느 질문에서든 뺀다(벙어리의 '묻는다' 등). 다 막히면 그대로 둔다. 고른 번호는 원래 번호로 돌려준다
       if (v && v.ask && Array.isArray(v.options) && v.options.length > 1 && LIFE.traitBlocked) {
         const k = v.options.map((o, i) => i).filter(i => !LIFE.traitBlocked(P, v.options[i][0]));
-        if (k.length && k.length < v.options.length) { keep = k; v = Object.assign({}, v, { options: k.map(i => v.options[i]) }); }
+        if (k.length && k.length < v.options.length) { keep = k; v = Object.assign({}, v, { options: k.map(i => v.options[i]) }); if (LIFE.V3) v = LIFE.V3.recountMenu(v); }
       }
       // 기록에 고를 수 있던 길을 남긴다(2026-12-03 사용자 요청: 기록만 보고도 그때 무엇을 고를 수 있었는지 알게). 고른 줄(▸) 바로 뒤에 붙는다
       if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
@@ -1465,6 +1465,7 @@ D.yearEnd = function (P, sch) {
       if (rec) P._askSeq = (P._askSeq || 0) + 1;
       const a = yield v; r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
       if (rec) D.recPick(P, v, a, rec);
+      P._optsRec = null; // 이 물음의 「고를 수 있던 길」은 이 물음의 답 사이에서만 쓴다. 남은 것이 다음 물음의 ▸ 뒤에 붙지 않게(2026-12-15 감사)
     }
     return r.value;
   };

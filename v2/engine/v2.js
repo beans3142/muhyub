@@ -857,7 +857,9 @@ function frontOk(P, e) {
   return P.age >= 15;
 }
 // 직책 없는 젊은 축: 사람을 거느리는 자리가 없고 아직 일대제자 줄에 들지 않았다
-const juniorAtWar = P => !!P.member && !(LIFE.unitSize && LIFE.unitSize(P) > 0) && !P.member.instHead && (P.member.rank || 0) < 4 && !I().isHead(P);
+// 2026-12-15 감사: 사다리 넷째 칸(스물넷의 이류)이 직책자로 앞줄에 서서 소속 무인의 셋에 하나가 죽었다. 배분이 있는 곳은 배분으로(일대제자만 앞줄), 없는 곳은 서른 아래면 젊은 축이다
+const juniorAtWar = P => { const m = P.member; if (!m || (LIFE.unitSize && LIFE.unitSize(P) > 0) || m.instHead || I().isHead(P)) return false;
+  return m.gen ? LIFE.genOf(m) >= 2 : P.age < 30 || (m.rank || 0) < 4; };
 const SUPPORT = [
   '나는 아직 칼끝에 설 차례가 아니었다. 뒤에서 짐을 나르고 물을 길었다.',
   '부상자 막사에 배치되었다. 피 묻은 천을 빨고 약을 달였다. 밤마다 앓는 소리가 끊이지 않았다.',
@@ -900,8 +902,24 @@ function* dancheonFront(P, e, mo) {
     if (ch === 0) { yield* stopDancheon(P, mo); return; }
   }
   let edge = P.realm >= 6 ? 0.75 : P.realm >= 5 ? 0.45 : P.realm >= 4 ? 0.3 : 0.2;
+  // 설 자리는 내가 고른다(v3 감사 2026-12-15: 열두 생 중 넷이 스물여섯에 같은 세 줄로 죽었고 피할 길이 없었다).
+  // 앞줄은 공이 크고 위험하다. 뒷줄을 자원하면 살 길이 넓지만 사람들이 기억한다. 명을 피하면 산다. 대신 소속에서 등을 돌린 사람이 된다(교는 피할 수 없다)
+  const f0 = P.member && i.facDef(P.member.fid), cult = (f0 && f0.t === '마') || P.v2.start === 'ma', lead = !juniorAtWar(P) && P.member;
+  const optsD = [[lead ? '내 단을 이끌고 앞줄에 선다' : '배정받은 자리에 선다', lead ? '공이 크다. 세 신의 수가 떨어지는 곳과 가깝다' : '명대로다'], ['뒷줄을 자원한다', '살 길이 넓다. 겁쟁이라는 말을 들을 수 있다']];
+  if (!cult) optsD.push(['밤에 진을 빠져나간다', '목숨은 건진다. 명을 어긴 사람이 된다']);
+  const pickD = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '동관의 자리', text: '동관에 모인 진마다 자리를 나누고 있었다. 세 신이 함께 나선다는 말이 돌았다. 누구도 그 싸움이 어떻게 끝날지 몰랐다.', month: mo, options: optsD };
+  i.say(P, `▸ ${optsD[pickD][0]}`, 'pick', mo);
+  if (pickD === 2) {
+    i.say(P, '밤이 깊자 막사 뒤 개울을 따라 진을 빠져나왔다. 동관의 불빛이 등 뒤에서 멀어졌다.', 'big', mo);
+    if (P.member) { P.member.deserted = P.year; P.merit = Math.max(0, (P.merit || 0) - 40); }
+    P.flags.deserter = { y: P.year, id: 'dancheon', fid: P.member && P.member.fid }; i.addFame(P, 200, 'infamy');
+    i.say(P, '사흘 뒤 단천협에서 세 신이 함께 쓰러졌다는 소식이 들렸다. 그 자리에 있던 사람은 거의 돌아오지 못했다. 나는 살았다. 진에서 내 이름은 도망친 자의 줄에 올랐다.', 'ng', mo);
+    return;
+  }
+  if (pickD === 1) { edge = Math.max(edge, 0.92); if (P.member) P.merit = Math.max(0, (P.merit || 0) - 10); i.say(P, '뒷줄을 자원했다. 장로 하나가 나를 오래 쳐다보다 말없이 이름을 옮겨 적었다.', 'muted', mo); }
+  else if (lead) edge = Math.max(0.1, edge - 0.1);
   // 직책 없는 젊은 제자는 뒷줄에 선다. 그 수가 떨어진 곳에서 한 걸음 더 멀다
-  if (juniorAtWar(P)) { edge = Math.min(0.9, Math.max(0.72, edge + 0.35)); // 셋째 줄의 젊은 제자는 대개 산다(2026-12-13 QA: 삼류·이류 제자가 절반 가까이 죽었다)
+  if (juniorAtWar(P) && pickD === 0) { edge = Math.min(0.9, Math.max(0.8, edge + 0.35)); // 2026-12-15 감사: 젊은 축도 넷에 하나 꼴로 죽어 「덜 위험」과 멀었다 // 셋째 줄의 젊은 제자는 대개 산다(2026-12-13 QA: 삼류·이류 제자가 절반 가까이 죽었다)
     i.say(P, '나 같은 젊은 제자들은 장로들의 진 뒤, 셋째 줄에 섰다. 앞줄의 등만 보였다.', '', mo); }
   if (P.R() < edge) { i.say(P, '싸움터 가장자리에서 그 빛을 보았다. 땅이 갈라지고 산 하나가 쪼개졌다. 정신을 차렸을 때 나는 살아 있었다. 곁에 있던 사람들은 아니었다.', 'big', mo); i.hurtMe(P, 2, { kind: '내상', why: '단천협의 여파에 휩쓸려' }); P.flags.dancheonSurvivor = P.year; }
   else { i.say(P, '세 신의 힘이 한곳에서 부딪쳤다. 하늘이 깨지는 소리를 들었다.', 'big', mo); i.die(P, '단천협에서 삼신의 동귀어진에 휩쓸려 죽었다', 'war'); }
@@ -1169,7 +1187,7 @@ LIFE.run = function* (P) {
     const f2 = P.v2 && P.member && I().facDef(P.member.fid), bound = f2 && !HAULERS.includes(f2.id);
     const keep = bound && v && v.ask && Array.isArray(v.options) && v.options.length >= 2 ? v.options.map((o, j) => /수소문한다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')) ? -1 : j).filter(j => j >= 0) : null;
     if (keep && keep.length === 1 && keep.length < v.options.length) { r = g.next(keep[0]); continue; } // 남는 길이 하나뿐이면 묻지 않는다
-    if (keep && keep.length < v.options.length && keep.length >= 2) { const vv = Object.assign({}, v, { options: keep.map(j => v.options[j]) }); const a = yield vv; r = g.next(a == null || typeof a !== 'number' ? a : keep[a] != null ? keep[a] : a); const L = P.log && P.log[P.log.length - 1]; if (L && L.lines) for (const x of L.lines.slice(-6)) if (x && typeof x.t === 'string' && /^고를 수 있던 길: /.test(x.t)) x.t = x.t.split(' · ').filter(w => !/수소문한다/.test(w)).join(' · ').replace(/^고를 수 있던 길: 수소문한다[^·]*(· )?/, '고를 수 있던 길: '); continue; }
+    if (keep && keep.length < v.options.length && keep.length >= 2) { let vv = Object.assign({}, v, { options: keep.map(j => v.options[j]) }); if (LIFE.V3) vv = LIFE.V3.recountMenu(vv); const a = yield vv; r = g.next(a == null || typeof a !== 'number' ? a : keep[a] != null ? keep[a] : a); const L = P.log && P.log[P.log.length - 1]; if (L && L.lines) for (const x of L.lines.slice(-6)) if (x && typeof x.t === 'string' && /^고를 수 있던 길: /.test(x.t)) x.t = x.t.split(' · ').filter(w => !/수소문한다/.test(w)).join(' · ').replace(/^고를 수 있던 길: 수소문한다[^·]*(· )?/, '고를 수 있던 길: '); continue; }
     const a = yield v; if (P.v2 && P.v2.lastAskKey && typeof a === 'number' && P.v2.sameAsk[P.v2.lastAskKey]) P.v2.sameAsk[P.v2.lastAskKey].pick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) P.v2.exPick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || ''))) && v.options && v.options[a]) P.v2.exMeT = String(Array.isArray(v.options[a]) ? v.options[a][0] : v.options[a].t || ''); r = g.next(a);
   }
   scrubLog(P);

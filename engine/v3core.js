@@ -99,6 +99,102 @@
     const f = (G.FACTIONS || []).find(x => x.n === orgName), k = f ? V.kindOf(f) : null;
     return f && f.id === 'mazei' ? '마적' : k === '수채' ? '수적' : k === '방회' || k === '방' ? '왈패' : '산적';
   };
+  // 글 원장(설계 7장, 감사 audit_text 1번): 한 생에서 같은 꼴의 문장이 되풀이되지 않게 say() 한 곳에서 막는다.
+  // 꼴(지문)은 사람 이름·「」 안·숫자를 가린 문장이다. 같은 꼴이 LIMIT번 나온 뒤에는 장식 갈래(배움·인연·흐린 줄·평서)의 그 문장을 뺀다.
+  // 결과(ok·ng)·큰일(big)·고른 줄(pick)·세상 소식(world)·죽음은 빼지 않고 세기만 한다: 이야기의 사실이기 때문이다
+  const LIMIT = 2, DROP = new Set(['', 'art', 'bond', 'muted', 'path', 'talk', 'fx', 'act']);
+  const maskOf = P => {
+    const ns = (P.bonds || []).map(b => b && b.name).filter(n => n && n.length >= 2);
+    if (P.name) ns.push(P.name);
+    if (!P._fpNames || P._fpNames.n !== ns.length) P._fpNames = { n: ns.length, re: ns.length ? new RegExp(ns.sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null };
+    return P._fpNames.re;
+  };
+  V.fp = (P, sen) => { const re = maskOf(P); let k = sen.replace(/<[^>]+>/g, '').replace(/「[^」]*」/g, '「」').replace(/\d+/g, '#'); if (re) k = k.replace(re, '@'); return k.replace(/[@]?(이|가|은|는|을|를|과|와|의|에게)(?=\s)/g, '@').replace(/\s+/g, ' ').trim(); };
+  V.ledger = function (P, t, cls) {
+    if (typeof t !== 'string' || !P || P._noLedger) return t;
+    const book = P._fp || (P._fp = Object.create(null)), drop = DROP.has(cls || '');
+    const parts = t.split(/(?<=[.!?])\s+(?=[^"\s])/); let changed = false;
+    const keep = parts.filter(sen => {
+      if (sen.replace(/<[^>]+>/g, '').length < 18 || /^"|"$/.test(sen.trim()) && sen.length < 30) return true;
+      const k = V.fp(P, sen), c = book[k] || 0; book[k] = c + 1;
+      if (drop && c >= LIMIT) { changed = true; return false; }
+      return true;
+    });
+    if (!changed) return t;
+    return keep.length ? keep.join(' ') : null;
+  };
+  // 사건 글이 기대는 사실(설계 3.3, 감사 audit_text C): 글이 내 식구·스승을 「움직이는 사람」으로 쓰면 그 사람이 살아 있어야 한다.
+  // 템플릿마다 조건을 손으로 달지 않고, 글에서 읽는다. 따옴표 안의 말(「우리 아버지가 깎아 준」)과 남의 식구(「그의 아버지가」)는 보지 않는다
+  const ACTOR = [['아버지', ['아버지']], ['어머니', ['어머니']], ['사부', ['스승']], ['스승님', ['스승']], ['스승', ['스승']]];
+  V.factWhy = function (P, s) {
+    if (typeof s !== 'string' || !P || !P.bonds) return null;
+    const plain = s.replace(/"[^"]*"/g, ' ').replace(/<[^>]+>/g, '');
+    for (const [w, rels] of ACTOR) {
+      const re = new RegExp('(?:^|[.!?]\\s*|\\s)(?<!의 |그 |제 |남의 |우리 |저 )' + w + '(?:가|께서|는|은|이)\\s');
+      if (!re.test(plain)) continue;
+      if (!P.bonds.some(b => b && b.alive !== false && !b.dead && (b.rels || []).some(r => rels.includes(r)))) return `${w} 없음`;
+    }
+    return null;
+  };
+  // 덧말 관문(v3 감사 2026-12-15): 엔진이 방금 만든 인물(wasNew)이라고 나에게 낯선 사람은 아니다. 장면 글이 이미 아는 사이로 쓰거나
+  // (옆집·이웃·우리 집에 쌀을 꿔 준 사람) 그 사람이 말할 처지가 아니면(기둥에 묶여 매를 맞는 중) 첫인사·길손 인사를 붙이지 않는다
+  const KNOWN_RE = /옆집|이웃|우리 집|한동네|같은 골목|단골|낯익|늘 보던|어릴 적부터|오랜 벗|외삼촌|이모|고모|삼촌/;
+  const DISTRESS_RE = /묶[여였이]|묶인|매질|매가 떨어|매를 맞|곤장|끌려가|끌려왔|무릎이 꿇|피를 토|울부짖|숨이 넘어|정신을 잃/;
+  V.addOnOk = function (P, n, body) {
+    const t = String(body || '').replace(/<[^>]+>/g, '');
+    if (!t || !n) return true;
+    if (DISTRESS_RE.test(t)) return false;
+    const at = n.name ? t.indexOf(n.name) : -1, near = at >= 0 ? t.slice(Math.max(0, at - 40), at + n.name.length + 40) : t;
+    return !KNOWN_RE.test(near);
+  };
+  // 메뉴 머리말의 개수(「해 볼 만한 일이 세 가지 있다」)는 선택지를 줄이는 감싸개가 여럿이라(특성 막힘·매인 몸의 수소문 빼기) 맨 마지막에 다시 센다
+  const MENU_N = ['', '하나', '두 가지', '세 가지', '네 가지', '다섯 가지'];
+  V.recountMenu = function (v) {
+    if (!v || typeof v.text !== 'string' || !Array.isArray(v.options) || !/해 볼 만한 일이 [가-힣 ]+ 있다/.test(v.text)) return v;
+    const n = v.options.filter(o => !/^하던 대로|일과/.test(String(Array.isArray(o) ? o[0] : o))).length;
+    return Object.assign({}, v, { text: v.text.replace(/해 볼 만한 일이 [가-힣 ]+? 있다(\. 하나만 고를 수 있다)?/, n <= 1 ? '해 볼 만한 일이 하나 있다' : `해 볼 만한 일이 ${MENU_N[n] || '여럿'} 있다. 하나만 고를 수 있다`) });
+  };
+  // 떠난 뒤(설계 8.2): 소속을 끊는 길은 열한 군데에 흩어져 있다. 그 자리마다 고치지 않고, 해마다 지난해의 소속과 지금을 견주어
+  // 어떻게 떠났는지를 깃발로 읽는다(등짐·파문·도주·배신·정식 하산·세력이 사라짐). 새 이탈 경로가 생겨도 이 층이 잡는다.
+  // 수배 단계: 1 소문 → 2 수배 → 3 추살 → 4 고정 악명. 엄한 세력일수록 높이 오르고 오래 간다. 고정 악명은 식지 않는다
+  V.STRICT = { 교: 3, 수채: 3, 녹림: 3, 암: 3, 방회: 2, 연합: 2, 세가: 2, 관: 2, 문파: 1, 표국: 1, 방: 1, 불문: 0, 상단: 0 };
+  V.HEAT_WORD = ['', '소문', '수배', '추살', '고정 악명'];
+  V.mark = function (P, fid, how) {
+    const f = LIFE.facDef && LIFE.facDef(fid); if (!f) return 0;
+    const st = V.STRICT[V.kindOf(f)] ?? 1, lv = how === 'betray' ? 4 : how === 'flee' ? Math.max(1, st) : how === 'expel' ? Math.min(2, st) : 0;
+    if (!lv) return 0;
+    const H = P.flags.heat || (P.flags.heat = {}), cur = H[fid];
+    H[fid] = { lv: Math.max(lv, cur ? cur.lv : 0), y: P.year, how };
+    return H[fid].lv;
+  };
+  V.heatOf = (P, fid) => (((P.flags || {}).heat || {})[fid] || {}).lv || 0;
+  // 지난해 소속과 견주어 떠난 방식을 읽는다
+  V.watchMember = function (P) {
+    const last = P.flags.memLast, cur = P.member ? P.member.fid : null, fl = P.flags;
+    if (last != null && last !== cur && LIFE.facDef && LIFE.facDef(last)) {
+      const recent = y => y != null && P.year - y <= 1;
+      const how = fl.turncoat != null && recent(fl.turncoat) && fl.turncoatFrom === last ? 'betray'
+        : fl.fledFrom && fl.fledFrom.fid === last && recent(fl.fledFrom.y) ? 'flee'
+        : fl.apostate && fl.apostate.fid === last && recent(fl.apostate.y) ? 'flee'
+        : fl.expelled === last ? 'expel'
+        : 'formal';
+      const lv = V.mark(P, last, how);
+      (P.v3log || (P.v3log = [])).push({ y: P.year, k: 'leave', fid: last, how, lv });
+    }
+    fl.memLast = cur;
+  };
+  // 목숨 관문(v3 감사 2026-12-15: 서른 전에 셋 중 둘이 죽고, 조심히 골라도 줄지 않았다). 상처가 덧나 죽는 길은 모두 여기서 배수를 받는다.
+  // 몸을 추스르는 해(요양·폐관)는 덧날 틈이 적고, 사문·세가·교 안에서는 의원과 약이 곁에 있다. 막 나온 젊은 몸은 상처를 잘 이긴다.
+  // 싸움에서 지는 길은 각오(신중·사생결단)가 이미 고르는 몫이라 여기서 건드리지 않는다
+  V.lethal = function (P, kind, base) {
+    let m = 1; const f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid), k = f ? V.kindOf(f) : null;
+    if (kind === 'wound' || kind === 'stack') {
+      if (P.plan === '요양' || P.closed) m *= 0.45;
+      if (k && ['문파', '불문', '세가', '교'].includes(k)) m *= 0.8; else if (P.wealth >= 50) m *= 0.85;
+      if (P.age < 30) m *= 0.75;
+    }
+    return Math.min(0.95, base * m);
+  };
   // 사람
   V.deathY = n => !n ? null : n.died ?? n.diedY ?? null;
   V.alive = n => !!n && n.alive !== false && !n.dead;

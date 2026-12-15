@@ -308,6 +308,11 @@ function lastWord(P, n) {
   const said = P._lastSaid || (P._lastSaid = []); if (said.includes(w)) { const alt = Object.values(P.age < 15 && YOUNG[k] ? YOUNG[k] : LAST[k]).flat().filter(x => !said.includes(x) && !(k === 'parent' && P.age < 30 && /잘 살았다|당당하게 살았다/.test(x))); if (alt.length) w = pk(P, alt); } said.push(w);
   if (k === 'child') w = w.replace('아버지처럼', P.sex === 'f' ? '어머니처럼' : '아버지처럼');
   if (k === 'parent') w = w.replace('어미 아비', has(n, ['어머니']) ? '어미' : '아비');
+  // 「아가」는 어린 자식에게 하는 말이다(2026-12-15 감사: 아버지가 마흔 넘은 아들에게 「아가, 이제 아프지 마라」). 다 큰 자식에게는 이름을 부른다
+  if (k === 'parent' && P.age >= 20 && /^"아가, /.test(w)) { const nm = String(P.name || '').slice(-2), c = nm.charCodeAt(nm.length - 1) - 0xAC00; w = w.replace(/^"아가, /, `"${nm}${c >= 0 && c % 28 ? '아' : '야'}, `); }
+  // 같은 말이 생마다 되풀이되지 않게: 벗의 말은 함께 지낸 햇수와 겪은 일로 고른다
+  if (k === 'peer' && /좋은 벗이었다|함께해서 좋/.test(w)) { const yrs = n.since != null ? P.year - n.since : 0;
+    w = pk(P, [w, yrs >= 20 ? `"스무 해 넘게 알았는데, 마지막 인사도 못 했다."` : yrs >= 8 ? `"그 사람 없는 장터는 처음 걸어 본다."` : `"알고 지낸 지 몇 해 안 됐는데. 더 알고 싶은 사람이었다."`, `"빚진 술이 석 잔이다. 갚을 데가 없어졌다."`, `"부르면 올 줄 알았다. 늘 그랬으니까."`]); }
   if (n.trips >= 3 && k === 'peer') w = pk(P, [`"${n.trips}번을 함께 넘겼다. 이번엔 혼자 가는구나."`, w]);
   if (n.duoN) w = pk(P, [`"「${n.duoN}」은 이제 반쪽짜리 초식이 됐다."`, w]);
   if (n.duoEp) w = pk(P, [`"「${n.duoEp}」이라는 이름은 이제 나 혼자 지고 간다."`, w]);
@@ -751,7 +756,7 @@ BE.ctx = function (P, t, chs, n, body) {
   if (chs.some(c => c.ctxCh)) return [];
   const i = I(), txt = [t.n, t.s, ...chs.map(c => c.t)].join(' '), cur = chs.map(c => c.t).join(' ');
   const fightIn = chs.some(c => c.c === '싸움'), who = n ? n.name : '상대', out = [];
-  const add = c => { if (out.length < 2) out.push(c); };
+  const add = c => { out.push(c); }; // 다 모은 뒤 끝에서 자리를 나눈다
   const side = i.sideOf(P), men = i.myMen(P), fame = i.stageOf(P.fame);
   // 생업 사건은 돈 문제를 제 선택지로 이미 다룬다. 내가 앓는 무병(신병)이나 내 가게 빚 장면에 '대신 값을 치러 준다'가 붙어 어색했다(2026-12-03)
   const tradeEv = t.src === '생업' || t.src === '생업관문';
@@ -804,7 +809,12 @@ BE.ctx = function (P, t, chs, n, body) {
     // 공통: 칼보다 까닭부터(오해로 시작한 싸움이 많다)
     if (P.age >= 14 && n && !(n.rels || []).includes('원수') && !/까닭|묻는다|말로/.test(cur) && !/원한|때문|까닭|사정|앙갚음|복수|노리|현상금|청부|보호비|자릿세|자릿값|통행세|상납|횡포|뜯|빚|소작료|봇짐 하나에|길목|은자 한 푼|비무|대련|겨루기/.test((t && t.s) || '') /* 돈을 뜯으러 온 자에게 까닭을 물을 것은 없다(2026-12-04) */ && P.R() < 0.5) add(CC('칼을 뽑기 전에 까닭부터 묻는다', '언변', 50, ['align+1', 'real+2', 'chance:35:trait:까닭을 먼저 묻는 자'], ['hurt:경상'], { ok: `"무슨 일로 이러시오." ${J(who, '이가')} 멈칫하더니 사정을 털어놓았다. ${pk(P, ['오해였다. 쫓던 자와 내 옷차림이 같았다.', '누군가 내 이름을 팔고 다녔다고 한다.', '굶주린 식구들 때문이었다. 칼을 거두었다.'])}`, bad: '"말이 많구나." 대답 대신 칼이 날아와 팔을 스쳤다. 상대는 그 틈에 사라졌다.' }));
   }
-  return out;
+  // 자리 나누기(v3 감사 2026-12-15: 2,725개 선택지 줄에서 공용 꼬리가 소속의 길을 넷 자리 밖으로 밀어냈다).
+  // 본 선택지가 셋 이상이면 꼬리는 한 자리만 쓴다. 여럿이면 이 생에서 덜 본 꼬리가 먼저 나온다
+  const cap = chs.length >= 3 ? 1 : 2, seen = P.flags.tailSeen || (P.flags.tailSeen = {}), key = c => String(c.t).replace(/\s*\(.*\)$/, '').slice(0, 8);
+  const pick = out.map((c, k) => [c, k]).sort((x, y) => (seen[key(x[0])] || 0) - (seen[key(y[0])] || 0) || x[1] - y[1]).slice(0, cap).map(x => x[0]);
+  for (const c of pick) seen[key(c)] = (seen[key(c)] || 0) + 1;
+  return pick;
 };
 // 같은 말 되풀이 막기(2026-12-03 QA: 벗이 한 해에 "또 다쳤냐. 그러다 명대로 못 산다"를 세 번).
 // 말 생성기를 감싸, 세 해 안에 이미 들은 대사면 다른 줄을 다시 고르고, 끝내 없으면 말을 붙이지 않는다.

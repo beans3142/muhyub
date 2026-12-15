@@ -298,6 +298,7 @@ LIFE.anyTalk = function (P, n, ask, text) {
   if (ACTED.test(String(text || '').slice(-40))) return ''; // 방금 그 사람이 말하거나 움직였으면 덧붙이지 않는다
   // 아이의 갈림길(2026-12-03 QA): 같은 집 식구는 "왔느냐, 차를 끓였다"처럼 찾아온 사람 맞듯 말하지 않고, 또래 아이는 길손의 인사("이 근처는 처음이오?")를 하지 않는다. 처음 보는 어른만 아이를 보는 말을 건넨다
   if (P.age < 18 && rels.some(r => ['아버지', '어머니', '형제자매', '사촌', '조부모'].includes(r))) return '';
+  if (LIFE.V3 && !LIFE.V3.addOnOk(P, n, text)) { n.known = true; return ''; } // 아는 사이로 쓴 장면·말할 처지가 아닌 사람에게는 첫인사를 붙이지 않는다
   if (P.age < 15) return (!n.known && !P.bonds.includes(n) && (n.age == null || n.age >= 18) && LIFE.V2 && LIFE.V2.kid) ? (n.known = true, LIFE.V2.kid(P, n)) : '';
   if (P.bonds.includes(n) && rels.length && LIFE.bondTalk) return LIFE.bondTalk(P, n) || '';
   if (!n.known && !P.bonds.includes(n) && LIFE.V2) { n.known = true; return LIFE.V2.first(P, n); }

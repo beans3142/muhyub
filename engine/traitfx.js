@@ -15,7 +15,7 @@ TF.mul = (P, name) => { let m = 1; for (const t of P.traits) { const o = (t.fx |
 // check{라벨}을 판정 밖에서 읽는다(라벨이 정확히 같은 것만)
 TF.ck = (P, label) => { let v = 0; for (const c of I().fxAll(P, 'check')) if (typeof c[label] === 'number') { v += c[label]; const h = P.ckHit || (P.ckHit = {}); h[label] = (h[label] || 0) + 1; } return v; };
 // immune[]: 라벨에 그 낱말이 들어 있는 판정은 면제(언제나 넘는다)
-const immWords = s => String(s).replace(/\s*판정$/, '').split('·').filter(w => w.length >= 2);
+const immWords = s => String(s).replace(/\s*판정$/, '').split(/[·\s]/).filter(w => w.length >= 2 && !/^(사건|간파|공포|상대|관문|무공)$/.test(w)); // 흔한 낱말로는 면제하지 않는다(2026-12-15 감사: 피에 익숙함이 「공포」 꼬리표 판정을 다 넘었다)
 TF.immune = (P, label) => !!label && I().fxAll(P, 'immune').some(l => [].concat(l).some(x => immWords(x).some(w => label.includes(w))));
 TF.immuneTo = (P, what) => I().fxAll(P, 'immune').some(l => [].concat(l).some(x => String(x).includes(what)));
 // ban[]: 그 일을 할 수 없다

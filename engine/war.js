@@ -486,7 +486,7 @@ W.campaign = function* (P, o) {
       s.식 = Math.round(s.식 * 0.7);
       log(retreat ? `군을 물려 돌아왔다. ${lostT}` : routed < 0 ? `우리 쪽이 먼저 무너졌다. 대열이 흩어져 저마다 살길을 찾았다. ${lostT} 군량 수레 몇을 버리고 왔다.` : `끝내 밀렸다. ${lostT}`, 'ng');
       if (!retreat && P.R() < (routed < 0 ? 0.45 : 0.25)) i.hurtMe(P, 2, { why: `${J(o.foe, '과와')}의 싸움에서` });
-      if (P.alive && !retreat && P.R() < (routed < 0 ? K.dieP[1] : K.dieP[0])) { st.died++; i.die(P, `${J(o.foe, '과와')}의 싸움에서 패주하다 쓰러졌다`, 'combat'); }
+      if (P.alive && !retreat && P.R() < (routed < 0 ? K.dieP[1] : K.dieP[0])) { st.died++; log(`흩어지는 대열 속에서 말이 쓰러졌다. 일어나려는데 ${J(o.foe, '이가')} 보낸 기병이 먼저 닿았다.`, 'ng'); i.die(P, `${J(o.foe, '과와')}의 싸움에서 패주하다 쓰러졌다`, 'combat'); }
     }
     // 병장기는 쓰면 닳는다. 철이 있으면 손보고, 없으면 한 등급 내려간다
     if (h.eq > 1 && P.R() < 0.5) { const need = Math.ceil(men0 / 30); if (s.철 >= need) s.철 -= need; else { h.eq--; log(`벼린 병장기가 이가 빠졌다. 손볼 철이 없어 장비가 ${J(EQN[h.eq], '으로')} 내려갔다.`, 'muted'); } }

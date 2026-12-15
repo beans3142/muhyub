@@ -321,6 +321,10 @@ LIFE.bondTalk = function (P, n) {
     if (rel === '스승' && n.jealous && P.year - n.jealous < 6) line = pk(P, ['…요즘 네 이름이 자주 들리더구나.', '바쁜 사람이 여기까지 웬일이냐.']);
   } else if ((n.bond || 0) >= 30) line = pk(P, m.c.bond ? ['또 보는구려. 반갑소.', '요즘도 칼은 놓지 않았소?'] : ['오랜만이오.', '여기서 다 보는구려.']);
   else return '';
+  // 덧말의 때(v3 감사 2026-12-15: 막 같은 방에 배정된 사람이 「이게 얼마 만인지」, 늘 곁의 수하가 「여기서 다 보는군요」):
+  // 다시 만난 인사는 지난번 본 지 두 해가 넘었을 때만 한다. 처음 안 지 두 해가 안 된 사람, 곁에 붙어 지내는 사람은 하지 않는다
+  { const seen = n._seenY ?? n.since ?? null, gap = seen == null ? 99 : P.year - seen, close = n.id != null && P.comp === n.id; n._seenY = P.year;
+    if ((gap < 2 || close) && /오랜만|얼마 만|여기서 다 보|또 보는|웬일|오래간만|그새/.test(line)) return ''; }
   m.c.bond = (m.c.bond || 0) + 1;
   return line ? `${I().J(n.name, '이가')} ${pk(P, ['먼저 말을 건넸다.', '나를 보고 말했다.', '입을 열었다.'])} "${line}"` : '';
 };

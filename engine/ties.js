@@ -371,9 +371,50 @@ TI.bondChoices = function (P, t, chs, n) {
   return [];
 };
 
+// ---------- 떠난 세력의 눈(설계 8.2 수배 단계) ----------
+// 엄한 세력(교·수채·녹림·살문)은 등진 사람을 끝까지 쫓는다. 해가 지나면 한 단계씩 식는다. 속죄금이나 맞서 이기는 것으로 끊을 수 있다
+const HUNTER = { 교: '배교자를 쫓는 추격대', 수채: '수채가 보낸 칼잡이', 녹림: '산채가 보낸 칼잡이', 암: '살막의 자객', 방회: '방이 보낸 칼잡이', 연합: '연합이 보낸 칼잡이', 세가: '가문이 보낸 무사', 관: '포쾌', 문파: '사문의 추격자', 표국: '표국의 표사', 방: '방의 추적자' };
+function* heatYear(P) {
+  const V = LIFE.V3; if (!V) return;
+  V.watchMember(P);
+  const H = P.flags.heat; if (!H) return;
+  const i = I(), J = i.J;
+  for (const fid of Object.keys(H)) {
+    const h = H[fid], f = i.facDef(fid);
+    if (!f || (i.factionAlive && !i.factionAlive(P, f.id)) || (P.member && P.member.fid === f.id)) { delete H[fid]; continue; }
+    const kind = V.kindOf(f), st = V.STRICT[kind] ?? 1;
+    // 식는다
+    if (h.lv < 4 && P.year - h.y >= 3 + st * 2) {
+      h.lv--; h.y = P.year;
+      if (!h.lv) { delete H[fid]; i.say(P, `${J(f.n, '이가')} 더는 나를 찾지 않는다는 말을 들었다. 등 뒤가 처음으로 가벼웠다.`, 'muted'); continue; }
+      i.say(P, `${f.n}에서 나를 찾는 눈이 조금 느슨해졌다. 아직 ${V.HEAT_WORD[h.lv]}은 남아 있다.`, 'muted'); continue;
+    }
+    if (h.lv < 2 || P.age < 15 || P.jail || P.captivity) continue;
+    const home = P.world && P.world.F && P.world.F[f.id], near = !!home && (home.home === P.place || (home.places || []).includes(P.place));
+    if (P.R() >= [0, 0, 0.12, 0.28, 0.28][h.lv] * (near ? 1.6 : 1)) continue;
+    yield* huntScene(P, f, h, kind); return; // 한 해에 추격은 한 번
+  }
+}
+function* huntScene(P, f, h, kind) {
+  const i = I(), J = i.J, cost = Math.round(40 * h.lv * (1 + (f.prestige || 1)));
+  const role = HUNTER[kind] || `${f.n}이 보낸 사람`;
+  const n = i.makeNpc(P, `${f.n}의 ${role.replace(/^[^ ]+(가|이) 보낸 /, '')}`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + (h.lv >= 3 ? 1 : 0))] }); n.org = f.n; n.fid = f.id; n.hostile = P.year;
+  const lead = pk(P, [`객잔 문을 여는데 낯익은 차림이 보였다. ${f.n}의 사람이다. 나를 보고도 놀라지 않았다. 찾아온 것이다.`, `골목 끝에 ${f.n}의 표식을 단 사내가 섰다. 뒤를 돌아보니 그쪽에도 하나가 있었다.`, `밤길에 누가 따라온다는 것을 알았다. 걸음을 멈추자 그쪽도 멈췄다. ${f.n}에서 보낸 ${role.replace(/^.* /, '')}였다.`]);
+  const opts = [['맞선다', h.lv >= 3 ? '목숨을 건 싸움이다. 이기면 한동안 쫓지 못한다' : '이기면 한동안 쫓지 못한다'], ['틈을 봐 달아난다', '빠지면 다른 고을로 옮겨야 한다']];
+  if (h.lv < 4 && P.wealth >= cost) opts.push([`속죄금을 건넨다 (${i.money(cost)})`, '돈으로 수배 한 단계를 내린다']);
+  const c = P.auto ? (opts.length > 2 && P.R() < 0.5 ? 2 : P.R() < 0.5 ? 0 : 1) : yield { ask: `${f.n}의 추격`, text: lead, who: n, npc: n, options: opts };
+  i.say(P, lead, 'ng', P.month); i.say(P, `▸ ${opts[c][0]}`, 'pick', P.month);
+  if (c === 2) { P.wealth -= cost; h.lv--; h.y = P.year; i.say(P, `돈주머니를 건넸다. 사내는 무게를 가늠해 보고 품에 넣었다. "윗선에 그렇게 전하지. 다음엔 이걸로 안 끝난다."`, 'muted', P.month); if (!h.lv) delete P.flags.heat[f.id]; return; }
+  if (c === 1 && i.check(P, '순발', 50 + (h.lv - 2) * 10).ok) { i.say(P, '지붕을 타고 뒷골목으로 빠졌다. 그날 밤 짐을 꾸려 고을을 떴다.', 'muted', P.month); i.addFame(P, -5); return; }
+  if (c === 1) i.say(P, '달아나려던 길이 막혔다. 칼을 뽑을 수밖에 없었다.', 'ng', P.month);
+  const res = yield* i.fightAsk(P, n, `${f.n}의 추격`, { lethal: h.lv >= 3, forced: true }); if (!P.alive) return;
+  if (res && res.win) { h.y = P.year; i.say(P, `${J(f.n, '은는')} 한동안 사람을 보내지 못할 것이다. 그러나 이 일로 내 이름은 그쪽 장부에서 지워지지 않았다.`, 'muted', P.month); }
+}
+TI.heatYear = heatYear;
 TI.year = function* (P) {
   knowYear(P);
   yield* cutYear(P); if (!P.alive) return;
+  yield* heatYear(P); if (!P.alive) return;
   yield* seniorYear(P); if (!P.alive) return;
   if (P.flags.gongjeok) { yield* outlawYear(P); if (!P.alive) return; }
   else if ((P.wanted || 0) > P.year) { yield* wantedYear(P); }

@@ -19,20 +19,32 @@ function particleBad(prev, rest) {
   return null;
 }
 const SKIP = /^(\[ask\]|\[opts\]|\[trace\]|==|#|\[pick\]|숙명 「)/;
-const total = { num: 0, tok: 0, part: 0, rep: 0, dead: 0 };
+const total = { num: 0, tok: 0, part: 0, rep: 0, dead: 0, hurt2: 0, menu: 0 };
 // 기록 한 편(줄 배열)을 검사해 갈래별 걸린 줄을 돌려준다. 회귀 시험(tools/test_v3.js)도 이 함수를 쓴다
 function lintLines(raw) {
-  const bad = { num: [], tok: [], part: [], rep: [], dead: [] }, seen = new Map(), deadAt = new Map();
+  const bad = { num: [], tok: [], part: [], rep: [], dead: [], hurt2: [], menu: [] }, seen = new Map(), deadAt = new Map(), deadRole = new Map();
   raw.forEach((line, i) => {
+    const mo = (line.match(/^(\d{1,2})월 /) || [])[1];
+    if (/\[(pick|ask|qtext)\]|^== /.test(line) || (mo && bad._hurtMo && mo !== bad._hurtMo)) bad._lastHurt = null; // 새 갈림길·새 달·새해가 오면 다른 일이다
+    if (mo) bad._hurtMo = mo;
+    // 메뉴 머리말의 개수(「해 볼 만한 일이 세 가지 있다」)와 바로 아래 [opts]의 일(「하던 대로」 빼고) 개수가 같아야 한다
+    { const mh = /해 볼 만한 일이 (하나|두 가지|세 가지|네 가지) 있다/.exec(line), nx = raw[i + 1] || '';
+      if (mh && /\[opts\]/.test(nx)) { const want = { 하나: 1, '두 가지': 2, '세 가지': 3, '네 가지': 4 }[mh[1]], got = nx.replace(/^.*\[opts\] /, '').split(' · ').filter(o => !/하던 대로/.test(o)).length; if (want !== got) bad.menu.push(`${i + 1}: 「${mh[1]}」인데 ${got}개 보임`); } }
     if (!line.trim() || SKIP.test(line) || i === 0) return;
     const t = line.replace(/^\d+월 /, '').replace(/^\[[a-z]+\] /, '');
     // 연대(1490년)와 기록 머리의 나이는 내보내기 형식이라 뺀다. 그 밖의 숫자는 모두 센다
     const nums = t.replace(/^\d{4}년, |\((\d{4})\)|\d{4}년 \d+월/g, '').match(/[^\s]*\d[^\s]*/g); if (nums && nums.some(x => !/^\(?\d+(성|층)|\d+년$/.test(x))) bad.num.push(`${i + 1}: ${nums.slice(0, 3).join(' ')} | ${t.slice(0, 80)}`);
+    { const m = t.match(/[가-힣](며|서)(으로|로)\s(?=보낸|매달린|지낸)/); if (m) bad.part.push(`${i + 1}: ${m[0]} | ${t.slice(0, 100)}`); } // 어미 뒤 조사(「견디며로 보낸」)
     if (/\{[a-z?]|<\/?[a-z]|data-[a-z]+=|undefined|NaN|\[object/.test(t)) bad.tok.push(`${i + 1}: ${t.slice(0, 140)}`);
     for (const m of t.matchAll(/([가-힣])」([가-힣]{1,3})/g)) { const e = particleBad(m[1], m[2]); if (e) bad.part.push(`${i + 1}: ${e} | ${t.slice(Math.max(0, m.index - 30), m.index + 20)}`); }
     // 죽은 사람: 「X이/가 세상을 떠났다·숨을 거두었다」 뒤에 그 이름이 말하거나 움직이면 잡는다. 회상·무덤·위패·꿈·소식은 뺀다
         for (const m of t.matchAll(/(?:^|[\s.])(?:스승 |사부 |사숙 |사형 |사제 |동문 |정인 |벗 |아버지 |어머니 |형님 |언니 |할머니 |할아버지 |이모 |외할아버지 )?([가-힣]{2,3}(?: (?:대사|진인|도장))?)(?:이|가|은|는) (?:끝내 )?(?:화를 면치 못하고 )?(?:세상을 떠났|숨을 거두었|숨을 거뒀)/g)) if (!/^(대사|진인|도장|스승|아버지|어머니|사람|아이|구석|한쪽|저편|하나|둘|셋|누군가|노인|사내|여인)$|살$/.test(m[1])) deadAt.set(m[1], i + 1);
     for (const [nm, at] of deadAt) if (at < i + 1 && new RegExp(nm + "(?:이|가|은|는|의|과|와|에게|도)?(?![가-힣])").test(t) && !/세상을 떠났|숨을 거두|생전|무덤|위패|영전|제사|꿈|기억|떠올|넋|혼백|유품|유언|부고|장례|문상|묘|소식|회상|그날|옛|살아 있었|지난|였다며|이었다며|모습이 떠/.test(t) && new RegExp(nm + '[이가은는의]? [^.]{0,30}(?:말했|웃었|물었|건넸|찾아왔|다가왔|고개를|")').test(t)) bad.dead.push(`${i + 1} 「${nm}」(${at}에 죽음): ${t.slice(0, 120)}`);
+    // 내 아버지·어머니의 죽음(「아버지가 세상을 떠났다」, 앞에 남의 이름이 없는 꼴) 뒤에 그 사람이 말하거나 무엇을 맡기면 잡는다(v3 감사: 이레 만에 죽은 아버지가 소를 부탁)
+    { const md = t.match(/(?:^|[.\s])(아버지|어머니)(?:가|께서) (?:끝내 )?(?:세상을 떠났|숨을 거두|돌아가셨)/); if (md && !deadRole.has(md[1])) deadRole.set(md[1], i + 1); }
+    for (const r of ['아버지', '어머니']) if (deadRole.has(r) && deadRole.get(r) < i + 1 && new RegExp(`(?:^|[.\\s])${r}(?:가|께서) (?:[^.]{0,20})(?:말했|웃었|물었|부탁|맡기|건넸|불렀|찾아왔|오시면|장에 가|일어섰|뛰쳐나갔|소리쳤|외쳤|들고|쥐고|데리고|안고)`).test(t.replace(/"[^"]*"/g, '')) && !/[가-힣]의 (아버지|어머니)|생전|꿈|기억|떠올|무덤|제사|살아 계실 적|그 옛날|옛날/.test(t)) bad.dead.push(`${i + 1} 「${r}」(${deadRole.get(r)}에 죽음): ${t.slice(0, 110)}`);
+    // 한 싸움에 상처 둘: 상처 줄이 네 줄 안에 또 나오면 잡는다(v3 감사: 진 싸움 하나에 「한 해 가까이」와 「세 해 가까이」)
+    if (/에 상처를 입었다|내상을 입었다/.test(t)) { if (bad._lastHurt != null && i - bad._lastHurt <= 4) bad.hurt2.push(`${i + 1} ~ ${bad._lastHurt + 1}: ${t.slice(0, 90)}`); bad._lastHurt = i; }
     if (t.length >= 40 && !/^\[muted\]/.test(line) && !/^고를 수 있던 길/.test(t)) { const k = t.replace(/[가-힣]{2,4}(?=[이가은는을를의과와에])/g, '□'); if (seen.has(k)) bad.rep.push(`${i + 1} = ${seen.get(k)}: ${t.slice(0, 90)}`); else seen.set(k, i + 1); }
   });
   return bad;
@@ -40,8 +52,8 @@ function lintLines(raw) {
 module.exports = { lintLines };
 for (const f of files) {
   const bad = lintLines(fs.readFileSync(f, 'utf8').split('\n'));
-  console.log(`\n# ${path.basename(f)}  숫자 ${bad.num.length} · 토큰 ${bad.tok.length} · 조사 ${bad.part.length} · 같은 글 ${bad.rep.length} · 죽은 사람 ${bad.dead.length}`);
-  for (const k of ['dead', 'tok', 'part', 'rep', 'num']) for (const s of bad[k].slice(0, showN)) console.log(`  [${k}] ${s}`);
+  console.log(`\n# ${path.basename(f)}  숫자 ${bad.num.length} · 토큰 ${bad.tok.length} · 조사 ${bad.part.length} · 같은 글 ${bad.rep.length} · 죽은 사람 ${bad.dead.length} · 상처 겹침 ${bad.hurt2.length}`);
+  for (const k of ['dead', 'hurt2', 'menu', 'tok', 'part', 'rep', 'num']) for (const s of bad[k].slice(0, showN)) console.log(`  [${k}] ${s}`);
   for (const k in total) total[k] += bad[k].length;
 }
-if (files.length) console.log(`\n합계 숫자 ${total.num} · 토큰 ${total.tok} · 조사 ${total.part} · 같은 글 ${total.rep} · 죽은 사람 ${total.dead}`);
+if (files.length) console.log(`\n합계 숫자 ${total.num} · 토큰 ${total.tok} · 조사 ${total.part} · 같은 글 ${total.rep} · 죽은 사람 ${total.dead} · 상처 겹침 ${total.hurt2} · 메뉴 개수 ${total.menu}`);

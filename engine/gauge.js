@@ -9,7 +9,7 @@ const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
 const GA = LIFE.GA = {};
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && !(a === '으로' && c % 28 === 8) ? a : b) /* ㄹ 받침 뒤는 「로」 */; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const MULT = () => LIFE.MULT || [1, 1, 1.5, 2, 3, 5, 8, 15, 30];
 

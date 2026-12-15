@@ -4,12 +4,12 @@
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
-const jo0 = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }, ga0 = w => jo0(w, '이', '가'), ul0 = w => jo0(w, '을', '를'); // 병기 낱말에 붙는 조사
+const jo0 = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && !(a === '으로' && c % 28 === 8) ? a : b) /* ㄹ 받침 뒤는 「로」 */; }, ga0 = w => jo0(w, '이', '가'), ul0 = w => jo0(w, '을', '를'); // 병기 낱말에 붙는 조사
 const SC = LIFE.SC = {};
 
 // ---------- 묘리 ----------
 // 쾌(빠름)·중(무거움)·변(변화)·수(지킴)·검로(읽기). 단계마다 무위 +4%(합쳐 최대 +40%)
-function jo(w, a, b) { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }
+function jo(w, a, b) { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && !(a === '으로' && c % 28 === 8) ? a : b) /* ㄹ 받침 뒤는 「로」 */; }
 const MYORI = { 쾌: '쾌(快)', 중: '중(重)', 변: '변(變)', 수: '수(守)', 독: '수읽기' };
 // 2026-12-03 사용자: "쾌의 묘리가 깊어졌다" 같은 뜬 말 대신, 이 싸움의 무엇이 무엇을 바꿨는지 쓴다.
 // 깨친 것은 P.myoriWhy에 남아 다음 싸움 첫머리에서 기세(m)를 조금 앞세운다

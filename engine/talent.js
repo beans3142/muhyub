@@ -164,8 +164,12 @@ const SYL = ['청', '운', '천', '무', '현', '비', '혈', '설', '광', '태
 T.nurture = function (P) {
   const X = I(), m = P.member, f = m && X.facDef(m.fid), fl = P.flags || {};
   let inv = 0;
-  if (f && ['sect', 'clan', 'demon'].includes(f.lad) && !['객경', '고용'].includes(m.kind)) inv += (f.prestige || 1) >= 2 ? 0.55 : 0.4;
-  else if (m && !['고용'].includes(m.kind)) inv += 0.2; // 흑도 방회·표국·관부: 칼은 쥐여 주지만 무공을 길러 주지는 않는다
+  // 세력이 사람을 기르는 정도(v3 감사 2026-12-15: 「고용」 한 칸이 투자를 0으로 만들어 흑수방·녹림 생의 절정 도달이 백에 셋이었다).
+  // 세력 종류가 기르는 정도를 정하고, 몸의 신분(정식·고용·객경)은 거기에 배수로만 곱한다. 교도 집에서 난 아이는 고용으로 적혀도 교가 기른다
+  if (f && m) { const V = LIFE.V3, kind = V ? V.kindOf(f) : '문파';
+    const RAISE = { 문파: 1, 불문: 1, 세가: 1, 교: 1, 암: 0.6, 관: 0.55, 방회: 0.45, 연합: 0.45, 표국: 0.45, 녹림: 0.4, 수채: 0.4, 방: 0.35, 상단: 0.2 };
+    const bodyM = f.lad === 'demon' && m.kind === '고용' ? 1 : ({ 고용: 0.6, 객경: 0.4, 속가: 0.6 })[m.kind] ?? 1;
+    inv += ((f.prestige || 1) >= 2 ? 0.55 : 0.4) * (RAISE[kind] ?? 0.4) * bodyM; }
   const tch = X.relPeople(P, ['스승']).filter(n => n.alive !== false && (n.realm || 0) > (P.realm || 0));
   if (tch.length) inv += 0.3;
   const pills = (P.medicineLedger || []).filter(r => r.year > P.year - 10).length;

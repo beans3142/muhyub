@@ -11,7 +11,7 @@ const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
 const BD = LIFE.BS = {};
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+const jo = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && !(a === '으로' && c % 28 === 8) ? a : b) /* ㄹ 받침 뒤는 「로」 */; };
 const av = (...v) => v.reduce((a, x) => a + x, 0) / v.length;
 // 기(氣) 갈래의 바탕: 운용(flow)·순도·내공의 두께
 const qiB = P => { const i = I(); return clamp(30 + (P.flow || 0) * 0.5 + ((P.pur || 0) - 60) * 0.3 + Math.log2(1 + i.effQi(P)) * 6, 0, 220); };
@@ -266,7 +266,7 @@ BD.year = function (P, cnt, focus) {
   if (big && P.age >= 12) {
     P.bdLastTop = top[0][0]; P.bdLastY = P.year;
     const why = Object.entries(top[0][1].why).sort((a, b) => b[1] - a[1])[0];
-    const ks = top.slice(0, 3).map(([k]) => k); i.say(P, `${why ? `${/수련$/.test(why[0]) ? why[0] + '에 매달린' : i.J(why[0], '으로') + ' 보낸'} 한 해, ` : '한 해 동안 '}${ks.slice(0, -1).map(k => k + ', ').join('')}${i.J(ks[ks.length - 1], '이가')} ${top[0][1].d >= 2.5 ? '눈에 띄게' : '조금'} 붙었다.`, 'muted'); // 숫자(+1.6)는 보이지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지)
+    const ks = top.slice(0, 3).map(([k]) => k); i.say(P, `${why ? `${/수련$/.test(why[0]) ? why[0] + '에 매달린' : /(며|서|고)$/.test(why[0]) ? why[0] + ' 보낸' : i.J(why[0], '으로') + ' 보낸'} 한 해, ` : '한 해 동안 '}${ks.slice(0, -1).map(k => k + ', ').join('')}${i.J(ks[ks.length - 1], '이가')} ${top[0][1].d >= 2.5 ? '눈에 띄게' : '조금'} 붙었다.`, 'muted'); // 숫자(+1.6)는 보이지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지)
   }
   P._bdC = null;
 };

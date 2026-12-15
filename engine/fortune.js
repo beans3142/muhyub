@@ -6,7 +6,7 @@
 const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in;
 const KY = LIFE.KY = {};
-function jo(w, a, b) { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }
+function jo(w, a, b) { const c = (w || '').charCodeAt((w || '').length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && !(a === '으로' && c % 28 === 8) ? a : b) /* ㄹ 받침 뒤는 「로」 */; }
 const ask = (title, text, options, who) => ({ ask: title, text, who, npc: who, options: options.map(o => [o[0], o[1] || '', 'fore']) });
 const pickOf = (A, a) => (A[a] || A[0])[0];
 

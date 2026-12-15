@@ -418,7 +418,7 @@
     P.flags.bigWin = true;
     if (kind === "용봉" && P.v2) P.v2.yongbongWin = P.year;
     if (kind === "천하") {
-      P.flags.tianxiaWin = true;
+      P.flags.tianxiaBout = P.year; // 대회 우승은 천하제일인과 다르다(천하제일인은 현경 결투로만, life.js champion)
       I().addAch(P, "천하제일 비무");
     }
     P.events.push(`${P.age}세에 ${r.name}에서 우승했다`);
