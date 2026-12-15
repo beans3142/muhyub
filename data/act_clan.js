@@ -43,7 +43,7 @@ function headOf(P) {
 
 G.ACTS = G.ACTS || {};
 G.ACTS.st_clan_feast = {
-  gap: 2,
+  gap: 4, max: 6, // 2026-12-15 감사: 한 생에 아홉 번까지 떴다. 명절은 한 번씩 건너뛰어도 집안 이야기가 이어진다
   ctx(P) {
     if (!P.member || !['직계', '방계'].includes(P.member.kind) || !(G.LIFE.clanHome && G.LIFE.clanHome(P))) return null;
     const f = I().facDef(P.member.fid) || {}, H = HOUSE[f.id] || HOUSE._;
