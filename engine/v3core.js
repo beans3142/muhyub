@@ -102,7 +102,7 @@
   // 글 원장(설계 7장, 감사 audit_text 1번): 한 생에서 같은 꼴의 문장이 되풀이되지 않게 say() 한 곳에서 막는다.
   // 꼴(지문)은 사람 이름·「」 안·숫자를 가린 문장이다. 같은 꼴이 LIMIT번 나온 뒤에는 장식 갈래(배움·인연·흐린 줄·평서)의 그 문장을 뺀다.
   // 결과(ok·ng)·큰일(big)·고른 줄(pick)·세상 소식(world)·죽음은 빼지 않고 세기만 한다: 이야기의 사실이기 때문이다
-  const LIMIT = 2, DROP = new Set(['', 'art', 'bond', 'muted', 'path', 'talk', 'fx', 'act']);
+  const LIMIT = 2, DROP = new Set(['', 'bond', 'muted', 'path', 'talk', 'fx', 'act']);
   const maskOf = P => {
     const ns = (P.bonds || []).map(b => b && b.name).filter(n => n && n.length >= 2);
     if (P.name) ns.push(P.name);
@@ -113,9 +113,18 @@
   V.ledger = function (P, t, cls) {
     if (typeof t !== 'string' || !P || P._noLedger) return t;
     const book = P._fp || (P._fp = Object.create(null)), drop = DROP.has(cls || '');
-    const parts = t.split(/(?<=[.!?])\s+(?=[^"\s])/); let changed = false;
+    /* 문장은 따옴표 밖에서만 나눈다. 따옴표 안 문장 하나를 빼 「학원 진인이 말을 걸었다. 조심해."」처럼 대사가 깨졌다(2026-12-15 회귀 #28).
+       태그 속성의 따옴표(data-by="…")는 세지 않고, 대사가 든 단위는 빼지 않는다: 말한 내용은 이야기의 사실이다 */
+    const parts = []; { let q = false, s0 = 0;
+      for (let i = 0; i < t.length; i++) { const ch = t[i];
+        if (ch === '<') { const e = t.indexOf('>', i); if (e > 0) { i = e; continue; } }
+        if (ch === '"') { q = !q; continue; }
+        if (!q && (ch === '.' || ch === '!' || ch === '?') && /\s/.test(t[i + 1] || '')) { let j = i + 1; while (j < t.length && /\s/.test(t[j])) j++; if (j < t.length && t[j] !== '"' && t[j] !== '<') { parts.push(t.slice(s0, i + 1)); s0 = j; i = j - 1; } }
+      }
+      parts.push(t.slice(s0)); }
+    let changed = false;
     const keep = parts.filter(sen => {
-      if (sen.replace(/<[^>]+>/g, '').length < 18 || /^"|"$/.test(sen.trim()) && sen.length < 30) return true;
+      if (sen.replace(/<[^>]+>/g, '').length < 18 || /"/.test(sen.replace(/<[^>]+>/g, ''))) return true;
       const k = V.fp(P, sen), c = book[k] || 0; book[k] = c + 1;
       if (drop && c >= LIMIT) { changed = true; return false; }
       return true;

@@ -460,7 +460,7 @@ E.factionYear = function* (P) {
     const foe = foeOf(P, f); if (!foe || foe.t === f.t) return;
     const purge = foe.t === '정';
     // 멀리 있는 세력은 사문 담장까지 오지 않는다. 다툼은 기별로만 닿는다(2026-12-13 QA: 광주의 혈수방이 낙양 철검문을 밤에 덮쳤다)
-    const pa = G.PLACES2[foe.at], pb = G.PLACES2[f.at], far = pa && pb && Math.hypot(pa.x - pb.x, pa.y - pb.y) > 240;
+    const pa = G.PLACES2[foe.at], pb = G.PLACES2[f.at], far = !pa || (pa.t === '새외' && !(pb && pb.t === '새외')) || (pb && Math.hypot(pa.x - pb.x, pa.y - pb.y) > 240); /* 근거지가 지도에 없는 무리(대막의 마적단)는 하남 소림 외원까지 밤에 오지 않는다(2026-12-15 정독) */
     if (far || (LIFE.V2RAID && !LIFE.V2RAID(P, f, foe))) { s.feud = { id: foe.id, until: P.year + 3 }; say(P, `${J(foe.n, '과와')} ${f.n} 사이에 칼부림이 났다는 기별이 왔다. 사문 어른들이 산문 경계를 늘렸다.`, 'world', P.month); return; }
     // 연계 이야기를 따라 사문을 떠나 있는 몸은 그 밤 산문에 없다. 기별로만 듣는다(2026-12-08: 용병 전장에 있는데 사문 외원에서 칼을 뽑았다)
     if (P.chain && !P.chain.paused) { s.feud = { id: foe.id, until: P.year + 3 }; say(P, `멀리서 기별이 닿았다. ${J(foe.n, '이가')} ${purge ? '토벌을 내걸고' : '밤을 틈타'} ${f.n}의 근거지를 덮쳤다고 한다. 그 밤 나는 산문에 없었다.`, 'ng', P.month); return; }

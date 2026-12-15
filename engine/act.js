@@ -99,7 +99,7 @@ S.run = function* (P, t, month) {
   ctx.P = P; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
   ctx.label = ctx.label || {};
   ctx.lastOf = hid => { for (let k = ctx.mem.length - 1; k >= 0; k--) if (ctx.mem[k].h === hid) return ctx.mem[k]; return null; };
-  const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && ctx.last && ctx.last.h === h.id && !h.again) w *= 0.25; return [h, w]; }).filter(x => x[1] > 0);
+  const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
   if (P._actForce) { const f = cand.filter(x => x[0].id === P._actForce); if (f.length) cand.splice(0, cand.length, ...f); } // 점검 도구용
   if (!cand.length) return;
   const h = weighted(P, cand);

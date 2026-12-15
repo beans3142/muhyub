@@ -67,13 +67,14 @@ function freshName(P, old) {
 const MATE_ROLE = /^(동료|같은 항렬 동문|같은 반 사제|사제|사형|사저|사매|이대 사형|동기|동문)$/, KID_ROLE = /^(동무|어릴 적 동무|어릴 적 골목대장|골목대장)$/;
 function castPeer(P, X, b) {
   b._v2cast = true;
-  const used = new Set((P.bonds || []).filter(x => x.v2id).map(x => x.v2id)), by = P.year - P.age;
+  const rc = P.v2.castY || (P.v2.castY = {}); const used = new Set((P.bonds || []).filter(x => x.v2id).map(x => x.v2id).concat(Object.keys(rc).filter(k => rc[k] >= P.year - 1))), by = P.year - P.age;
   const ok = q => !used.has(q.id) && X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year - 6 && (q.sex === (b.sex || 'm')) && hasJong(q.name.slice(-1)) === hasJong(b.name.slice(-1));
   let pool = [];
   if (MATE_ROLE.test(b.role || '') && P.member) pool = PEERS.filter(q => q.fid === P.member.fid && Math.abs(q.born - by) <= 6 && ok(q));
   else if (KID_ROLE.test(b.role || '') && CHILD_PEERS[P.v2.start]) pool = PEERS.filter(q => CHILD_PEERS[P.v2.start](q) && Math.abs(q.born - by) <= 4 && ok(q));
   if (!pool.length) return;
   const q = pool.sort((x, y) => strHash(x.id + P.seed) - strHash(y.id + P.seed))[0], old = b.name;
+  rc[q.id] = P.year;
   b.name = q.name; b.v2id = q.id; b.v2peer = true; b.peer = true; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n;
   if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.looks = q.looks;
   for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(q.name);
@@ -93,6 +94,8 @@ function peerDharma(P) {
     for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(best.name);
   }
 }
+// 어릴 적 동무·사문 동료 자리는 만들어지는 그때 고정 인물로 앉힌다. 물음에 「갈비천」으로 나온 동무가 해가 바뀐 뒤 기록에서 「나한웅」으로 바뀌었다(2026-12-15 정독)
+LIFE.onNpc = function (P, n) { const X = P.world && P.world.v2; if (!X || !P.v2 || !n || !n.name || n.v2id || n._v2cast) return; if (MATE_ROLE.test(n.role || '') || KID_ROLE.test(n.role || '')) castPeer(P, X, n); };
 function fixNames(P) {
   const X = P.world && P.world.v2; if (!X) return;
   const alias = P.v2.alias = P.v2.alias || {};
@@ -100,7 +103,9 @@ function fixNames(P) {
   peerDharma(P);
   for (const b of P.bonds || []) {
     if (!b || !b.name || b.v2id || b.v2peer || !(BY_NAME[b.name] || PEER_NAME[b.name])) continue;
-    const nm = alias[b.name] || freshDharma(P, b) || freshName(P, b.name); if (!nm) continue;
+    /* 같은 이름의 다른 사람에게 옛 대역 이름을 다시 주지 않는다: 고정 인물과 이름이 겹친 사람마다 같은 대역(옥학)을 받아 한 생에 「옥학」이 넷이 되었다(2026-12-15 회귀 #28) */
+    const taken = x => !x || x === P.dharma || (P.bonds || []).some(o => o !== b && o.name === x);
+    let nm = null; for (let k = 0; k < 8 && taken(nm); k++) nm = freshDharma(P, b) || freshName(P, b.name); if (taken(nm)) continue;
     alias[b.name] = nm; const old = b.name; b.name = nm;
     for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(nm);
   }
@@ -558,7 +563,7 @@ const KID_HEAR = ['어른들이 밤늦게 수군거렸다.', '장터 어른들�
 function newsLine(P, e, how) {
   const t = e.hear || e.t;
   if (P.age < 10) return `${KID_HEAR[(strHash(e.id) + P.seed) % KID_HEAR.length]} ${t}`;
-  if (how === 'present') return `그 일은 바로 내 눈앞에서 벌어졌다. ${e.t}`;
+  if (how === 'present' && !/밀약|밀서|은밀|몰래|비밀|밀회|암약|내통|뒷거래/.test(e.t)) return `그 일은 바로 내 눈앞에서 벌어졌다. ${e.t}`; /* 밀약은 같은 고을에 있어도 눈앞에서 보지 못한다. 소문으로 듣는다(2026-12-15 정독: 행동대원이 교와 련의 밀약을 「눈앞에서」) */
   const sd = mySide(P);
   const st = W.STARTS[P.v2.start] || {}, vf = P.member ? P.member.fid : P.place === st.home ? st.fid : null; // 소문을 듣는 자리는 지금 사는 곳의 것이다
   const via = vf === 'nokrim' ? ['산채 형님들에게서', '고갯길 행상에게서', '총채에 다녀온 사람에게서'] : vf === 'river' ? ['수채 형님들에게서', '나루 사공에게서', '파양호 뱃사람들에게서']

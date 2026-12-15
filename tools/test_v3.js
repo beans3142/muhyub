@@ -262,6 +262,41 @@ const L = LIFE, V = L.V3;
   eq('싶소 해라체', L.SP.fit('그대는 어떨지 보고 싶소.', 'haera'), '너는 어떨지 보고 싶다.');
   eq('갚소 해체', L.SP.fit('빚을 갚소.', 'hae'), '빚을 갚아.');
 }
+{ // 열두째 묶음(2026-12-15 관 출신 생 정독)
+  const I = L._in;
+  // 무공 없는 사람([-9,-9])은 역할 폭이 있어도 범인이다
+  { const P = L.create({ seed: 61 }); P.realm = 2; const n = I.makeNpc(P, '이웃집 노인', [-9, -9]); ok('[-9,-9]는 범인', n.realm === 0 && !n.martial, n.realm); }
+  // 사는 곳을 옮기면 아내와 어린 자식이 함께 간다
+  { const P = L.create({ seed: 62 }); const from = P.place; const w = { name: '갑순', rels: ['배우자', '가족'], alive: true, home: from, age: 30 }, k = { name: '을동', rels: ['자식', '가족'], alive: true, home: from, age: 5 }, f = { name: '병수', rels: ['아버지', '가족'], alive: true, home: 'nowhere', age: 60 };
+    P.bonds.push(w, k, f); const to = Object.keys(window.PLACES2).find(id => id !== from && window.PLACES2[id].v > 0); I.relocate(P, to);
+    ok('옮기면 식구도 함께', P.place === to && w.home === to && k.home === to && f.home === 'nowhere', [w.home, k.home, f.home].join(',')); }
+  // 한 부모가 살아 있으면 가산을 나누지 않는다
+  { const P = L.create({ seed: 63 }); P.house = { w: 500 }; const m = { name: '모', rels: ['어머니', '가족'], alive: false }, d = { name: '부', rels: ['아버지', '가족'], alive: true }; P.bonds.push(m, d);
+    const w0 = P.wealth; I.inheritHouse && I.inheritHouse(P, m); ok('부모 한 분 살아 있으면 가산 그대로', !I.inheritHouse || (P.wealth === w0 && !P.house.split), P.wealth - w0); }
+  // 관원은 하졸의 품을 털지 않는다
+  { const P = L.create({ seed: 64 }); const w0 = P.wealth; P.member = null; I.loot(P, { name: '유아', role: '탐관오리', realm: 2, t: '관' }, 3, '유아의 무리에게서'); ok('하졸·탐관의 품은 털지 않음', P.wealth === w0, P.wealth - w0); }
+  // 금의위 군호 아이의 아버지는 장삿길에 나가지 않는다
+  { const P = V2.create({ seed: 65, start: 'guan' }); P.age = 8; L._in.say(P, '아버지는 보름 뒤에나 장삿길에서 돌아온다.', 'ng'); const t = P.log[P.log.length - 1].lines.slice(-1)[0].t; ok('군호 아버지는 번을 선다', !/장삿길/.test(t), t); }
+}
+{ // 열한째 묶음(2026-12-15 소림 생 정독·회귀 #28)
+  // 글 원장은 따옴표 안 문장을 빼지 않는다
+  { const P = L.create({ seed: 51 }); const line = '자하각 계단에서 벗 학원 진인이 말을 걸었다. <i class="say-by" data-by="학원 진인"></i>"오늘 집법당 장로님 기분 안 좋으시더라. 조심해."';
+    let out = ''; for (let i = 0; i < 5; i++) out = L.V3.ledger(P, line, 'bond');
+    ok('글 원장이 대사를 깨뜨리지 않음', out === null || ((out.replace(/<[^>]+>/g, '').match(/"/g) || []).length % 2 === 0 && /장로님 기분/.test(out)), out); }
+  // 물에 빠진 아이 어미의 「무슨 사례든」은 매수가 아니다
+  ok('구조 애원은 매수 장면 아님', !L.ST._kinds.bribe({ npc: { name: '아이' }, s: '아이가 강물에 휩쓸려 떠내려가고 있었다. "제발요! 무슨 사례든 하겠어요!"' }));
+  // 여자 제자에게 「대사형의 어깨」를 붙이지 않는다(옛 이름은 새 이름으로 읽는다)
+  ok('대사형의 어깨는 새 이름으로', (window.TRAIT_ALIAS || {})['대사형의 어깨'] === '사제들이 기대는 어깨');
+}
+{ // 열째 묶음(2026-12-15 정독)
+  // 남의 방 조장은 사파 동료의 인사를 하지 않는다
+  { const P = L.create({ seed: 41 }); P.age = 20; P.member = { fid: 'heishui', rank: 1, kind: '정식' };
+    const outs = []; for (let i = 0; i < 12; i++) outs.push(L.V2.first(P, { name: '왕경', age: 30, sex: 'm', role: '철혈방의 조장', rels: [] }));
+    ok('남의 방 조장은 동료 인사를 하지 않음', !outs.some(o => /고생했다|고마웠어요|같이 해도|왔냐|잘 부탁한다|오늘도 깨질|네 몫 남겨/.test(o)), outs.find(o => /고생했다|고마웠어요|같이 해도|왔냐/.test(o))); }
+  // 근래 얼굴을 본 형은 「소식이 끊겼다」 귀향으로 오지 않는다
+  { const P = L.create({ seed: 42 }); const b = { name: '형', rels: ['형제자매'], lastPhysical: P.year - 2 };
+    ok('근래 본 형제는 오래 떠난 귀향이 아님', !L.famFits(P, { id: 'fm_sib_return' }, b) && L.famFits(P, { id: 'fm_sib_return' }, { name: '형', rels: ['형제자매'], lastPhysical: P.year - 6 })); }
+}
 { // 아홉째 묶음(2026-12-15 정독)
   const I = L._in;
   // 자리 갈래 이름(도시)이 「무창의 도시 관아 앞」처럼 새지 않는다

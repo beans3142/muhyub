@@ -268,7 +268,7 @@ TI.seniorAsk = function* (P, n, who) {
   }
   if (ch === 1) {
     i.say(P, who === '스승' ? '"한 수 청하겠습니다." 스승의 눈썹이 꿈틀했다.' : `"그럼 한 수 겨뤄 보시지요, ${who}." 연무장이 조용해졌다.`, 'act');
-    const r = yield* i.fightAsk(P, n, who === '스승' ? '스승과의 비무' : '사형과의 비무', { spar: true }); if (!P.alive) return true;
+    const r = yield* i.fightAsk(P, n, who === '스승' ? '스승과의 비무' : '사형과의 비무', { spar: true, noAfter: true }) /* 싸움 뒤 한마디(「운이 좋았던 거야」)와 이 사건의 끝맺음(「아무 말 없이 돌아섰다」)이 둘 다 붙었다(2026-12-15 정독) */; if (!P.alive) return true;
     if (r && r.win) {
       m.yielded = 'won';
       const W = { warm: who === '스승' ? '스승이 목검을 내려놓고 한참 웃었다. "언제 이렇게 컸느냐. …이제 내가 짚을 것이 없구나."' : `${J(n.name, '이가')} 머쓱하게 웃었다. "내가 눈이 어두웠다. 미안하다."`,

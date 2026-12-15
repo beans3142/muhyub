@@ -294,6 +294,10 @@ K.hook = function* (P, h, mo) {
     : `${ago}년 전 ${h.why}. 그 일로 판이 어그러진 쪽이 그날 누가 길을 막았는지 잊지 않았다.`;
   i.say(P, `${how} ${i.J(n.name, '이가')} 묵는 곳 앞에 나타났다.`, 'big', mo);
   const opts = [['맞선다', '이기면 누가 보냈는지 캘 수 있다', 'fore'], ['값을 치르고 끝낸다', `${i.money(Math.round(P.wealth * 0.3))}쯤 든다`, 'fore'], ['이 땅을 떠난다', '쫓는 자를 따돌린다. 사는 곳이 바뀐다', 'fore']];
+  // 소속에 매인 몸은 고을을 버리고 떠나지 않는다. 소속의 담 안으로 들어간다(2026-12-15 관 출신 정독: 금의위 백호가 안탕산으로 달아난 뒤에도 북경 연무장에 서고 관부 녹봉을 받았다)
+  const mf = P.member && P.member.fid ? i.facDef(P.member.fid) : null, homeF = mf && (i.orgBound(P) || (mf.t === '관' && P.member.kind !== '객경' && !P.flags.ronin)) ? mf : null; /* 녹봉 받는 관원(고용)도 자리에 매인 몸이다 */
+  const inside = homeF ? (homeF.t === '관' ? ['위소 안에 틀어박힌다', '위소'] : homeF.t === '사' || homeF.t === '마' ? ['무리 곁을 떠나지 않는다', '무리의 거처'] : ['산문 안으로 몸을 들인다', '산문']) : null;
+  if (inside) opts[2] = [inside[0], '한동안 밖을 나다니지 않는다. 저쪽도 담 안까지는 오지 못한다', 'fore'];
   if (h.ledger) opts.splice(1, 0, [`${h.prize || '장부'}${i.J(h.prize || '장부', '을를').slice(-1)} 들이민다`, '쥔 것이 드러나면 저쪽도 무사하지 못하다', 'fore']);
   const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: '뒤탈', text: `${i.J(n.name, '이가')} 칼자루에 손을 얹었다. "찾느라 애먹었다."`, month: mo, options: opts };
   const pickN = opts[ch] ? opts[ch][0] : '맞선다';
@@ -306,9 +310,11 @@ K.hook = function* (P, h, mo) {
     i.say(P, `${h.prize || '장부'}에서 한 장을 찢어 내밀었다. ${i.J(n.name, '이가')} 거기 적힌 이름을 보고 얼굴이 굳었다. "나머지는 내가 죽으면 세상에 나간다." 그는 말없이 돌아섰다. 그 뒤로 그쪽에서 사람이 오지 않았다.`, 'ok', mo);
   } else if (pickN === '값을 치르고 끝낸다') {
     const v = Math.round(P.wealth * 0.3); P.wealth -= v; i.say(P, `${i.money(v)}을 내주었다. 그는 셈을 끝냈다는 표시로 칼끝으로 탁자를 한 번 두드리고 떠났다.`, 'muted', mo);
+  } else if (inside && pickN === inside[0]) {
+    i.say(P, `그 뒤 한동안 ${inside[1]} 밖으로 나가지 않았다. ${i.J(n.name, '은는')} 담 밖을 몇 번 서성이다 발길을 끊었다.`, 'muted', mo);
   } else {
     const np = i.nearPlace ? i.nearPlace(P, 400) : null;
-    if (np) { i.moveTo(P, np); i.say(P, `그날 밤 짐을 꾸려 ${i.J((G.PLACES2[np] || {}).n || '다른 고을', '으로')} 떠났다.`, 'muted', mo); }
+    if (np) { (i.relocate || i.moveTo)(P, np); i.say(P, `그날 밤 짐을 꾸려 ${i.J((G.PLACES2[np] || {}).n || '다른 고을', '으로')} 떠났다.`, 'muted', mo); }
     else i.say(P, '그날 밤 짐을 꾸려 떠났다.', 'muted', mo);
   }
 };

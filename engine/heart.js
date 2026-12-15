@@ -132,7 +132,7 @@ H.spawn = function (P) {
     if (friend && P.R() < 0.45) { friend.sok = { k: '기루', st: 0, due: P.year, guile: 5, debt: 0, love: (friend.sex || 'm') === 'm' ? (P.R() < 0.8 ? '여색' : '남색') : (P.R() < 0.8 ? '남색' : '여색') }; }
     else {
       const f = P.member ? facDef(P.member.fid) : null;
-      const role = f ? pick(P, ['당주', '집사', '총관', '장로의 아들']) : pick(P, ['상단의 행수', '관아의 나리', '객잔 주인', '표국의 국주']);
+      const role = f ? pick(P, f.t === '관' ? ['천호', '지휘첨사의 아들', '상관', '진무'] : ['당주', '집사', '총관', '장로의 아들']) : /* 금의위에 장로는 없다(2026-12-15 관 출신 정독) */ pick(P, ['상단의 행수', '관아의 나리', '객잔 주인', '표국의 국주']);
       const n = makeNpc(P, role, [0, 1]); fleshOut(P, n); n.age = Math.max(n.age, P.age + 8); if (f) { n.org = f.n; n.fid = f.id; }
       n.sex = P.R() < 0.75 ? (P.sex === 'm' ? 'f' : 'm') : P.sex; // 넷에 하나는 같은 성을 탐한다
       meet(P, n, '윗사람');
@@ -568,7 +568,8 @@ ARC.기루 = function* (P, n, s, mo) {
     next(P, s, 1, 2); return;
   }
   if (s.st === 1) {
-    const opts = [['끌고 나온다', '몸싸움이 날 수 있다'], ['빚을 대신 갚아 준다', '큰돈'], ['손을 뗀다', '']];
+    const knows = lv >= 1 || s.told; /* 「끌고 나온다」만으로는 어디서 끌어내는지 알 수 없었다(2026-12-15 정독) */
+    const opts = [[knows ? `${place}에서 끌어낸다` : '드나드는 곳을 찾아 끌어낸다', '몸싸움이 날 수 있다'], ['빚을 대신 갚아 준다', '큰돈'], ['손을 뗀다', '']];
     const c = yield ask(P, n, '빚', `${I().J(n.name, '이가')} 빚쟁이들에게 쫓긴다. ${n.org ? `${n.org}의 공금에도 손을 댔다는 말이 돈다.` : '집문서까지 넘어갔다고 한다.'}`, opts, mo);
     echo(P, `${I().J(n.name, '이가')} ${place} 빚에 쫓겼다.`, opts[c][0], mo);
     if (c === 0) { const g = grade(check(P, '의지', 55, s.told ? 10 : 0, '설득')); if (g >= 2) { say(P, `${place} 문 앞에서 ${n.name}의 멱살을 잡아 끌고 나왔다. 길바닥에 주저앉아 울었다.`, 'bond', mo); s.saved = true; bump(n, 15); } else { say(P, `${I().J(n.name, '이가')} 내 손을 뿌리쳤다. "내 일이다."`, 'ng', mo); bump(n, -10); } }

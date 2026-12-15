@@ -78,8 +78,8 @@ B.choices = function (P, t, chs, npc) {
   const out = [], used = new Set(chs.map(c => c.t));
   const tryKey = (key, val, label) => {
     const cand = [];
-    const asked = /달라|빌려|구걸|손을 내밀|내놓|빚|값을|사정|청한|부탁|도와/.test(String((t && t.s) || '')); /* 아무도 달라지 않은 자리(현상범 방문 앞)에 「달라는 대로 내준다」가 붙었다(2026-12-15 정독) */
-    for (const c of base) { const h = B.handOf(c); for (const v of G.BENT_VAR) if (v.h === h && v[key] === val && (asked || !/달라는|내준다|내어 준다|빌려준다/.test(v.t.join(' ')))) cand.push([c, v]); }
+    const asked = /달라|빌려|구걸|손을 내밀|내놓|빚|값을|돈|은자|냥|청한|부탁/.test(String((t && t.s) || '')); /* 굶고 돌아온 형에게 「보란 듯이 넉넉하게 던져 준다」(2026-12-15 정독): 돈을 주는 갈래 전부가 이 조건을 따른다 */ /* 아무도 달라지 않은 자리(현상범 방문 앞)에 「달라는 대로 내준다」가 붙었다(2026-12-15 정독) */
+    for (const c of base) { const h = B.handOf(c); for (const v of G.BENT_VAR) if (v.h === h && v[key] === val && (asked || (v.h !== '베풂' && !/달라는|내준다|내어 준다|빌려준다|던져 준다/.test(v.t.join(' '))))) cand.push([c, v]); }
     if (!cand.length) return;
     cand.sort((x, y) => (seen[x[1].t[0]] || 0) - (seen[y[1].t[0]] || 0) + (P.R() - 0.5) * 0.5);
     const [c, v] = cand[0], txt = fill(v.t[Math.floor(P.R() * v.t.length)], npc);

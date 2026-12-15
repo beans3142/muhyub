@@ -141,7 +141,7 @@ F.fx = function (P, e, npc, t) {
   if ((m = e.match(/^seek:(.+)$/))) { seek(P, m[1]); return true; }
   if (e === 'career:home') { if (!P.career) { const h = P.flags.homeCareer && (G.CAREERS || []).find(c => c.id === P.flags.homeCareer); if (h) In.setCareer(P, h.id, '가업을 이어 '); else { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } } return true; }
   if (e === 'career:auto') { if (!P.career) { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } return true; }
-  if (e === 'home') { if (P.home && P.home !== P.place) In.moveTo(P, P.home); return true; }
+  if (e === 'home') { if (P.home && P.home !== P.place) (In.relocate || In.moveTo)(P, P.home); return true; } // 고향에 자리를 잡으면 아내와 아이도 함께 간다
   if (e === 'far') { In.moveTo(P, In.nearPlace(P, 300)); return true; }
   if ((m = e.match(/^infamy-(\d+)%$/))) { const k = 1 - +m[1] / 100; P.infamy *= k; P.infamyMax *= k; return true; }
   if (e === 'pupil') { const n = In.makeNpc(P, '제자', [-9, -9], { band: [0, 0], martial: false }); In.fleshOut(P, n); n.age = 10 + Math.floor(P.R() * 6); In.meet(P, n, '제자'); In.relHook(P, n, '제자'); n.bond = 20; In.say(P, `${I().J(n.name, '을를')} 제자로 들였다.`, 'bond'); return true; }
