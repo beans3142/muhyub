@@ -6314,8 +6314,8 @@ function* leaveGate(P, what) {
   if (ch === 0) { say(P, '뜻을 접었다. 장문인이 돌아서며 "잘 생각했다"고만 했다.', 'muted', P.month); return false; }
   if (ch === 1) {
     for (const a of held) P.arts.splice(P.arts.indexOf(a), 1);
-    P.realm = Math.max(0, P.realm - 1); P.stage = 0; P.qi = Math.floor((P.qi || 0) * 0.5); hurtMe(P, 2, { kind: '내상', why: '사문의 무공을 스스로 거두다' });
-    say(P, `집법당 앞에서 ${names}의 구결을 거꾸로 돌려 기운을 흩었다. 피를 한 사발 토했다. 장로들이 말없이 길을 비켰다. 사문의 무공 없이 산문을 나섰다.`, 'big', P.month);
+    const was = P.realm; P.realm = Math.max(0, P.realm - 1); P.stage = 0; P.qi = Math.floor((P.qi || 0) * 0.5); hurtMe(P, 2, { kind: '내상', why: '사문의 무공을 스스로 거두다' });
+    say(P, `집법당 앞에서 ${names}의 구결을 거꾸로 돌려 기운을 흩었다. 피를 한 사발 토했다. 장로들이 말없이 길을 비켰다. 사문의 무공 없이 산문을 나섰다.`, 'big', P.month); realmFell(P, was, '무공을 스스로 흩어');
     if (cult) { const arts = P.arts.filter(a => isDemonArt(a.def)); for (const a of arts) P.arts.splice(P.arts.indexOf(a), 1); turnApostate(P, f, '마공을 흩고 나갔어도 교는 배교자를 잊지 않는다.'); addAch(P, '자폐무공'); P.events.push(`${P.age}세에 마공을 흩고 ${J(f.n, '을를')} 등졌다`); return true; }
     repAdd(P, f.id, -10); P.member = null; P.flags.ronin = true; addAch(P, '자폐무공'); P.events.push(`${P.age}세에 사문의 무공을 거두고 ${J(f.n, '을를')} 나왔다`);
     return true;
@@ -6332,10 +6332,12 @@ function* leaveGate(P, what) {
   // 교를 뚫고 나가려다 진 교도는 내쫓기지 않는다. 형당에 끌려가 벌을 받고 교에 남는다(교를 나가는 문은 없다)
   if (cult && !held.length) { hurtMe(P, 3, { kind: '내상', why: '형당 장로에게 꺾이다' }); P.merit = Math.max(0, (P.merit || 0) - 30); say(P, `${J(el.name, '이가')} 내 어깨를 짚어 무릎을 꿇렸다. 형당 지하에 석 달을 갇혔다. 풀려나던 날 장로가 말했다. "한 번은 피로 갚았다. 두 번은 없다."`, 'ng', P.month); return false; }
   for (const a of held) P.arts.splice(P.arts.indexOf(a), 1);
-  P.realm = Math.max(0, P.realm - 1); P.stage = 0; P.qi = Math.floor((P.qi || 0) * 0.5); hurtMe(P, 3, { kind: '내상', why: '집법장로에게 무공을 빼앗기다' });
-  say(P, `${J(el.name, '이가')} 내 단전 위를 짚었다. 기운이 흩어졌다. ${names}${held.length ? J(held[0].def.n, '은는').slice(-1) : '은'} 이제 내 몸에 없다. 산문 밖으로 내던져졌다.`, 'ng', P.month);
+  const was = P.realm; P.realm = Math.max(0, P.realm - 1); P.stage = 0; P.qi = Math.floor((P.qi || 0) * 0.5); hurtMe(P, 3, { kind: '내상', why: '집법장로에게 무공을 빼앗기다' });
+  say(P, `${J(el.name, '이가')} 내 단전 위를 짚었다. 기운이 흩어졌다. ${names}${held.length ? J(held[0].def.n, '은는').slice(-1) : '은'} 이제 내 몸에 없다. 산문 밖으로 내던져졌다.`, 'ng', P.month); realmFell(P, was, '무공을 빼앗겨');
   expel(P, '사문의 무공을 들고 나가려다 집법당에 붙잡혀'); return false;
 }
+/* 경지가 내려가는 길은 무공을 흩거나 빼앗기는 일뿐이다. 그때는 호칭이 바뀐 것을 글로 분명히 남긴다(2026-12-16 사용자: 경지 하락이 말없이 보였다) */
+function realmFell(P, was, how) { if (P.realm >= was) return; const t = `${how} 경지가 ${REALMS[was]}에서 ${J(REALMS[P.realm], '으로')} 내려앉았다. 다시 쌓아 올려야 한다.`; say(P, t, 'ng', P.month); P.events.push(`${P.age}세에 ${t.split(' 다시')[0]}`); }
 LIFE.leaveGate = leaveGate; LIFE.sectArtsHeld = sectArtsHeld;
 // 세력을 세운다(행동 '문파를 세운다'와 사건의 found: 효과가 같이 쓴다)
 function foundForce(P, kind, name) {

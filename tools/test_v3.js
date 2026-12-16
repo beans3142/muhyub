@@ -338,6 +338,14 @@ const L = LIFE, V = L.V3;
   const P = V2.create({ seed: 4413, start: 'jeong' }); L._curP = P; L.run(P).next(); P.member = null; const a = (globalThis.V2_ARCS || (typeof window !== 'undefined' && window.V2_ARCS) || []).find(x => x.id === 'huashan_mourning');
   const home = !!a && V2.arcWhoOk(P, a); P.place = 'chengdu'; const away = !!a && V2.arcWhoOk(P, a); ok('고향에선 오고 사천에선 오지 않는다(' + !!a + '/' + home + '/' + away + ')', !!a && home && !away);
 }
+{ // 2026-12-16 사용자: 「일류에 올랐다」 연출 뒤 왼쪽 호칭이 이류, 다치거나 늙으면 호칭이 내려갔다. 왼쪽 호칭은 경지 하나만 따른다
+  const P = V2.create({ seed: 5150, start: 'jeong' }); L._curP = P; L.run(P).next(); const R = L.REALMS;
+  const def = window.ARTS.find(x => x.g === '삼류' && (x.roles || [x.role]).includes('공격')); P.arts = [{ def, sung: 1, prof: 0 }];
+  const tiles = []; for (const r of [1, 2, 3]) { P.realm = r; P.stage = 0; P.qi = 0; tiles.push(L.GA.tile(P)); }
+  ok('무공이 얕고 내공이 없어도 호칭은 경지대로(' + tiles.join('·') + ')', tiles.join() === [R[1], R[2], R[3]].join());
+  P.realm = 3; const tip = L.GA.axis1(P).tip; ok('실력이 모자라면 호칭은 두고 풀이 말로만 알린다(' + tip + ')', /티를 다 벗지 못했다|서툴다/.test(tip) && !/[0-9]/.test(tip));
+  P.realm = 0; P.flags.crippled = true; ok('단전이 깨진 폐인은 폐인으로 보인다', L.GA.tile(P) === '폐인'); P.flags.crippled = false;
+}
 { // 설계 8.2 수배를 내리는 길: 자수·중재·공·(교) 동문 바치기
   const run = (P, o) => { P.auto = true; const g = o.go(); let r = g.next(), k = 0; while (!r.done && k++ < 5000) r = g.next(0); };
   const mk = (fid, lv, seed) => { const P = V2.create({ seed, start: 'il' }); L._curP = P; L.run(P).next(); P.age = 30; P.realm = 3; P.wealth = 50; P.member = null; P.flags.heat = { [fid]: { lv, y: P.year, how: 'flee' } }; P.flags.apostate = { fid, y: P.year }; return P; };

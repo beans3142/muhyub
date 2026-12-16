@@ -47,7 +47,11 @@ GA.axis1 = function (P) {
   }
   const s = ladderPos(LIFE.wuwei(P));
   if (P.realm === 0 && !P.arts.length) return { k: '기량', v: '무공을 모른다', s: '', tip: '' };
-  return { k: '기량', v: R[Math.min(3, Math.max(LIFE.FOUNDATION?.state(P).intent&&P.realm>0?1:0,s.r))], s: '', tip: '내공·무공·몸·실전을 종합한 싸움 실력. 절정부터는 깨달음의 경지로 구분한다' };
+  if (P.flags.crippled) return { k: '기량', v: '폐인', s: '', tip: '단전이 깨져 쌓아 온 내공이 흩어졌다. 몸에 남은 초식만 기억한다.' };
+  // 호칭은 경지 하나만 따른다(2026-12-16 사용자: 「일류에 올랐다」 연출 뒤에 왼쪽은 이류, 다치거나 늙으면 호칭이 내려갔다).
+  // 경지는 한번 오르면 내려가지 않는다(단전이 깨진 폐인만 예외). 그때그때의 싸움 실력은 호칭을 바꾸지 않고 풀이 말로만 덧붙인다
+  const r = P.realm, sr = Math.min(3, s.r), how = !r ? '' : sr < r ? (sr >= 1 ? ` 다만 지금 손은 ${R[sr]} 티를 다 벗지 못했다.` : ' 다만 아직 손이 서툴다.') : sr > r ? ` 손은 벌써 ${R[sr]}에 견줄 만하다.` : '';
+  return { k: '기량', v: R[r], s: '', tip: '무인으로 인정받은 경지. 절정부터는 깨달음의 경지로 구분한다.' + how };
 };
 
 // ---------- 내공: 갑자 ----------
