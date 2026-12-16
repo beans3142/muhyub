@@ -62,7 +62,40 @@ function lore(ctx, y, k, t, o = {}) {
   if (e.t) ctx.ev.push(e);
   return e;
 }
-const say = (arr, c) => { const x = pick(G.__wgR, arr); return typeof x === 'function' ? { t: x(c) } : { t: x.t(c), tr: x.tr ? x.tr(c) : null, dark: !!x.dark }; };
+// 장면 글 고르기(docs/v3-world-story.md 8장 남은 것): 글은 함수이거나 { t, tr, dark, nat, when }이다.
+//  nat: 주인공(c._p)의 성정이 이 가운데 하나일 때만 쓴다. 몰래 손쓰는 글(dark)은 따로 적지 않으면 유아·반골만 쓴다
+//  when(c): 그 사람의 지난 일(c.P·c.Q)이나 장면 사정이 맞을 때만 쓴다
+// 조건이 맞는 글을 먼저 고르고(열에 일곱), 이 세계에서 최근에 쓴 글은 피한다. 같은 시드는 같은 글을 고른다
+const USED = new WeakMap();
+function choose(arr, c) {
+  const R = G.__wgR, W = G.__wgW, p = c && c._p;
+  const ok = x => { if (typeof x === 'function') return true; const nats = x.nat || (x.dark ? ['유아', '반골'] : null); return (!nats || (p && nats.includes(p.nat))) && (!x.when || !!x.when(c)); };
+  let pool = arr.map((x, i) => [x, i]).filter(([x]) => ok(x));
+  if (!pool.length) pool = arr.map((x, i) => [x, i]).filter(([x]) => typeof x === 'function' || (!x.nat && !x.when && !x.dark));
+  if (!pool.length) pool = arr.map((x, i) => [x, i]);
+  let m = null, u = [];
+  if (W) { m = USED.get(W); if (!m) USED.set(W, m = new Map()); u = m.get(arr) || []; }
+  const fresh = pool.filter(([, i]) => !u.includes(i)), base = fresh.length ? fresh : pool;
+  const spec = base.filter(([x]) => typeof x !== 'function' && (x.nat || x.when));
+  const [x, i] = pick(R, spec.length && R() < 0.7 ? spec : base);
+  if (m) m.set(arr, u.concat(i).slice(-Math.max(1, Math.floor(arr.length / 2))));
+  return x;
+}
+const render = (x, c) => typeof x === 'function' ? { t: x(c), tr: null, dark: false } : { t: x.t(c), tr: x.tr ? x.tr(c) : null, dark: !!x.dark };
+const say = (v, c) => Array.isArray(v) ? render(choose(v, c), c) : render(v, c);
+// 사람의 지난 일: 다쳤다·이겼다·벽을 넘었다·물러섰다·빚을 갚았다. 장면 글이 이것을 읽는다(숫자 없이 「몇 해 전」으로)
+const agoWord = (ctx, y) => { const d = ctx.year - y; return d <= 1 ? '지난해' : d <= 4 ? '몇 해 전' : d <= 10 ? '여러 해 전' : '오래전'; };
+function rec(p, e) { if (!p) return; (p.past = p.past || []).push(e); if (p.past.length > 8) p.past.shift(); }
+function facts(ctx, p) {
+  if (!p) return { nat: '중용', walls: 0 };
+  const past = (p.past || []).slice().reverse(), last = k => past.find(x => k.includes(x.k));
+  const h = last(['다침', '중독']), w = last(['이김']), yd = last(['양보']);
+  return { nat: p.nat, age: ctx.year - p.born, old: ctx.year - p.born >= 62, young: ctx.year - p.born < 35, ep: p.ep || null,
+    hurt: h ? { by: h.by, F: h.F, why: h.why, how: h.k, ago: agoWord(ctx, h.y) } : null,
+    win: w ? { over: w.over, F: w.F, why: w.why, ago: agoWord(ctx, w.y) } : null,
+    yielded: yd ? { to: yd.to, th: yd.th, ago: agoWord(ctx, yd.y) } : null,
+    walls: past.filter(x => x.k === '벽').length, paid: !!last(['갚음']) };
+}
 
 // ---------- 자리의 사람 ----------
 const NAT = ['강직', '인선', '중용', '반골', '유아'];
@@ -237,7 +270,7 @@ function scn(ctx, o) {
   const j = (w, p) => JJ(w, p);
   return Object.assign({ j }, o);
 }
-function pc(ctx, p) { const f = ctx.F[p.fid]; return { A: f.n, pa: disp(ctx, p) }; }
+function pc(ctx, p) { const f = ctx.F[p.fid]; return { A: f.n, pa: disp(ctx, p), _p: p, P: facts(ctx, p) }; }
 function applyUse(ctx, s, sk, y) {
   const W = ctx.wg, R = W.R, p = W.people[sk.pid], f = ctx.F[sk.fid]; if (!p || !f) return;
   const K = KINDS.find(k => k.k === s.k) || {};
@@ -250,7 +283,8 @@ function applyUse(ctx, s, sk, y) {
   else if (want === '무덤') { f.pow *= 1.02; const hs = seatP(ctx, f, '후계'); if (hs.length >= 2) { const a = W.arcs.find(x => !x.done && x.k === '후계' && x.a === f.id); if (a) a.heat = (a.heat || 0) + 1; } }
   const pt = sk.sick && W.people[sk.sick];
   const c = scn(ctx, Object.assign(pc(ctx, want === '목숨' && pt ? pt : p), { th: s.k, ep: p.ep || '', pl: pn(s.place) }));
-  const tx0 = T().after[want], tx = Array.isArray(tx0) ? pick(R, tx0) : tx0; if (tx) e = lore(ctx, y, want === '마지막 벽' ? '벽' : want === '목숨' ? '소생' : want === '이름' ? '별호' : '쟁탈', tx(c), { place: s.place, f: f.id, ppl: [p.id] });
+  const tx = T().after[want]; if (tx) e = lore(ctx, y, want === '마지막 벽' ? '벽' : want === '목숨' ? '소생' : want === '이름' ? '별호' : '쟁탈', say(tx, c).t, { place: s.place, f: f.id, ppl: [p.id] });
+  if (want === '마지막 벽') rec(p, { k: '벽', y });
   return e;
 }
 function hurtRoll(ctx, p, dark) {
@@ -263,6 +297,9 @@ function hurtRoll(ctx, p, dark) {
 function wound(ctx, p, h, y, byP, why, o = {}) {
   if (p.fixed) h = '다침';
   if (h === '죽음') kill(ctx, p, y); else p.body = h;
+  const pf = ctx.F[p.fid], bf = byP && ctx.F[byP.fid];
+  rec(p, { k: h, y, by: byP ? disp(ctx, byP) : null, F: bf ? bf.n : null, why });
+  if (byP) rec(byP, { k: '이김', y, over: disp(ctx, p), F: pf ? pf.n : null, why });
   // 피의 빚: 죽거나 폐인이 되면 가족·제자 몫으로, 다치면 본인 몫으로. 속이 가려졌으면 누구에게 갚을지 모른다(blind)
   if (!byP || byP.fixed || o.noDebt) return;
   const f = ctx.F[p.fid]; if (!f) return;
@@ -278,12 +315,12 @@ function stepSites(ctx, y) {
       if (near.length && R() < 0.05) {
         const sk = near[0], p = W.people[sk.pid];
         s.state = 'taken'; s.holder = sk.fid; s.byP = sk.pid; s.ty = y;
-        lore(ctx, y, '쟁탈', null, { tr: T().quiet[0](scn(ctx, Object.assign(pc(ctx, p), { th: s.k, pl: pn(s.place) }))), place: s.place, site: s.id, f: sk.fid, ppl: [p.id], veil: 'ear' });
+        lore(ctx, y, '쟁탈', null, { tr: say(T().quiet, scn(ctx, Object.assign(pc(ctx, p), { th: s.k, pl: pn(s.place) }))).t, place: s.place, site: s.id, f: sk.fid, ppl: [p.id], veil: 'ear' });
         applyUse(ctx, s, sk, y); continue;
       }
       if (R() < 0.02 + traffic(s.place) * 0.015) {
         s.state = 'rumor'; s.ry = y;
-        lore(ctx, y, '소문', pick(R, T().seen[s.c])(scn(ctx, { th: s.k, pl: pn(s.place) })), { place: s.place, site: s.id });
+        lore(ctx, y, '소문', say(T().seen[s.c], scn(ctx, { th: s.k, pl: pn(s.place) })).t, { place: s.place, site: s.id });
       }
       continue;
     }
@@ -293,7 +330,7 @@ function stepSites(ctx, y) {
     s.seek = (s.seek || []).filter(x => W.people[x.pid] && !W.people[x.pid].dead && live(ctx, ctx.F[x.fid]));
     if (!s.seek.length) {
       if (y - s.ry >= 2) s.seek = seekersFor(ctx, s, 160); // 새로 바라는 사람이 생겼을 수 있다
-      if (!s.seek.length && y - s.ry >= 4) { s.state = 'gone'; s.gy = y; lore(ctx, y, '사라짐', (R() < 0.3 ? T().stranger[0] : pick(R, T().fade))(scn(ctx, { th: s.k, pl: pn(s.place) })), { place: s.place, site: s.id }); }
+      if (!s.seek.length && y - s.ry >= 4) { s.state = 'gone'; s.gy = y; lore(ctx, y, '사라짐', say(R() < 0.3 ? T().stranger : T().fade, scn(ctx, { th: s.k, pl: pn(s.place) })).t, { place: s.place, site: s.id }); }
       continue;
     }
     const K = KINDS.find(k => k.k === s.k) || { take: '거두었다' };
@@ -302,9 +339,9 @@ function stepSites(ctx, y) {
       // 영물은 사람을 다치게 한다. 다친 사람은 새 사정(목숨)이 된다
       if (s.c === '영물' && R() < 0.3) { p.body = '다침'; lore(ctx, y, '쟁탈', `${f.n}의 ${JJ(disp(ctx, p), '이가')} ${pn(s.place)}에서 ${JJ(s.k, '과와')} 맞섰다가 크게 다쳐 내려왔다. 짐승은 아직 산에 있다.`, { place: s.place, site: s.id, f: f.id, ppl: [p.id] }); s.seek = []; s.ry = y; continue; }
       const sick0 = sk.sick && W.people[sk.sick];
-      const lead = T().wantLead[sk.want](scn(ctx, Object.assign(pc(ctx, p), { sick: sick0 ? disp(ctx, sick0) : '' })));
+      const lead = say(T().wantLead[sk.want], scn(ctx, Object.assign(pc(ctx, p), { sick: sick0 ? disp(ctx, sick0) : '' }))).t;
       s.state = 'taken'; s.holder = f.id; s.byP = p.id; s.ty = y;
-      lore(ctx, y, '쟁탈', pick(R, T().takeAlone)(scn(ctx, { lead, th: s.k, pl: pn(s.place), take: K.take })), { place: s.place, site: s.id, f: f.id, ppl: [p.id] });
+      lore(ctx, y, '쟁탈', say(T().takeAlone, scn(ctx, Object.assign(pc(ctx, p), { lead, th: s.k, pl: pn(s.place), take: K.take }))).t, { place: s.place, site: s.id, f: f.id, ppl: [p.id] });
       applyUse(ctx, s, sk, y); continue;
     }
     // 둘 이상이 맞닥뜨린다
@@ -312,12 +349,12 @@ function stepSites(ctx, y) {
     const wk = roll[0][0], lk = roll[1][0], wp = W.people[wk.pid], lp = W.people[lk.pid], wf = ctx.F[wk.fid], lf = ctx.F[lk.fid];
     if (sideOf(wf) === '정' && sideOf(lf) === '정' && R() < 0.7) {
       s.state = 'taken'; s.holder = wf.id; s.byP = wp.id; s.ty = y;
-      lore(ctx, y, '쟁탈', pick(R, T().takeYield)(scn(ctx, { th: s.k, pl: pn(s.place), take: K.take, WI: wf.n, LO: lf.n, wi: disp(ctx, wp), lo: disp(ctx, lp) })), { place: s.place, site: s.id, f: wf.id, fs: [lf.id], ppl: [wp.id, lp.id] });
-      applyUse(ctx, s, wk, y); continue;
+      lore(ctx, y, '쟁탈', say(T().takeYield, scn(ctx, { th: s.k, pl: pn(s.place), take: K.take, WI: wf.n, LO: lf.n, wi: disp(ctx, wp), lo: disp(ctx, lp), _p: lp, P: facts(ctx, lp), Q: facts(ctx, wp) })).t, { place: s.place, site: s.id, f: wf.id, fs: [lf.id], ppl: [wp.id, lp.id] });
+      rec(lp, { k: '양보', y, to: wf.n, th: s.k }); applyUse(ctx, s, wk, y); continue;
     }
     const dark = ((wp.nat === '유아' || wp.nat === '반골') && ['사', '마', '암'].includes(sideOf(wf)) && R() < 0.6) || (wp.nat === '유아' && R() < 0.25);
     const h = hurtRoll(ctx, lp, dark);
-    const c = scn(ctx, { th: s.k, pl: pn(s.place), take: K.take, WI: wf.n, LO: lf.n, wi: disp(ctx, wp), lo: disp(ctx, lp), hurtWord: T().hurt[h] });
+    const c = scn(ctx, { th: s.k, pl: pn(s.place), take: K.take, WI: wf.n, LO: lf.n, wi: disp(ctx, wp), lo: disp(ctx, lp), hurtWord: T().hurt[h], _p: wp, P: facts(ctx, wp), Q: facts(ctx, lp) });
     const ln = dark ? say(T().takeDark, c) : say(T().takeOpen, c);
     s.state = 'taken'; s.holder = wf.id; s.byP = wp.id; s.ty = y;
     const e = lore(ctx, y, '쟁탈', ln.t, { tr: ln.tr || null, place: s.place, site: s.id, f: wf.id, fs: s.seek.slice(1).map(x => x.fid), ppl: [wp.id, lp.id], veil: ln.tr ? 'eye' : null });
@@ -356,7 +393,11 @@ function arcCtx(ctx, arc) {
   if (arc.k === '경계' || arc.k === '수탈') standIn(ctx, arc);
   const W = ctx.wg, A = ctx.F[arc.a], B = arc.b ? ctx.F[arc.b] : null, pa = W.people[arc.pa], pb = W.people[arc.pb];
   const hd = seatP(ctx, A, '수장')[0];
-  return scn(ctx, { A: A.n, B: B ? B.n : '', pa: pa ? disp(ctx, pa) : A.n, pb: pb ? disp(ctx, pb) : (B ? B.n : ''), pl: arc.pl ? pn(arc.pl) : pn(A.home), why: arc.whyT || '', th: arc.why || '',
+  const lead = arc.k === '후계' && arc.st === 0 ? hd : pa; // 후계의 불씨는 수장의 일이다
+  // 같은 두 세력이 같은 일로 다시 부딪치면 지난번을 기억한다
+  const prev = arc.b ? W.arcs.filter(x => x !== arc && x.done && x.k === arc.k && ((x.a === arc.a && x.b === arc.b) || (x.a === arc.b && x.b === arc.a)) && x.done <= ctx.year).pop() : null;
+  const again = prev ? { how: prev.how, ago: agoWord(ctx, prev.done), wonA: prev.how === '결판' ? (prev.winF ? prev.winF === arc.a : null) : null } : null;
+  return scn(ctx, { _p: lead, P: facts(ctx, lead), Q: facts(ctx, pb), H: facts(ctx, hd), backer: null, winA: null, moved: null, again, A: A.n, B: B ? B.n : '', pa: pa ? disp(ctx, pa) : A.n, pb: pb ? disp(ctx, pb) : (B ? B.n : ''), pl: arc.pl ? pn(arc.pl) : pn(A.home), why: arc.whyT || '', th: arc.why || '',
     HW: words(A)[0], hd: hd ? hd.n : '수장', hdWhy: arc.hdWhy || '늙어 기력이 쇠했다', victim: arc.victim && W.people[arc.victim] ? `${ctx.F[W.people[arc.victim].fid] ? ctx.F[W.people[arc.victim].fid].n + '의 ' : ''}${disp(ctx, W.people[arc.victim])}` : '그 사람', self: arc.victim && arc.victim === arc.pa, foe: arc.foe ? (ctx.F[arc.foe] || {}).n || '이웃' : '이웃' });
 }
 function beat(ctx, arc, y, ln, o = {}) {
@@ -376,12 +417,11 @@ function bleed(ctx, arc, y, list) {
     if (!pa || !pb) return null;
     [wSide, lSide] = ma >= mb ? [pa, pb] : [pb, pa]; arc.lead = wSide.id; arc.winF = wSide.fid;
   }
-  const pool = list.filter(x => !x.dark || ['유아', '반골'].includes(wSide.nat));
-  const x = pick(R, pool.length ? pool : list);
-  const dark = !!(x.dark || x.tr);
-  const h = hurtRoll(ctx, lSide, dark && x.dark);
-  const c = Object.assign(arcCtx(ctx, arc), { WI: ctx.F[wSide.fid].n, LO: ctx.F[lSide.fid].n, wi: disp(ctx, wSide), lo: disp(ctx, lSide), hurtWord: T().hurt[h] });
-  const ln = typeof x === 'function' ? { t: x(c) } : { t: x.t(c), tr: x.tr ? x.tr(c) : null, dark: !!x.dark };
+  const c = Object.assign(arcCtx(ctx, arc), { WI: ctx.F[wSide.fid].n, LO: ctx.F[lSide.fid].n, wi: disp(ctx, wSide), lo: disp(ctx, lSide), _p: wSide, P: facts(ctx, wSide), Q: facts(ctx, lSide) });
+  const x = choose(list, c);
+  const h = hurtRoll(ctx, lSide, !!x.dark);
+  c.hurtWord = T().hurt[h];
+  const ln = render(x, c);
   const e = beat(ctx, arc, y, ln, { ppl: [wSide.id, lSide.id] });
   wound(ctx, lSide, h, y, wSide, arc.whyT || arc.why || arc.k, { noDebt: !(h === '죽음' || h === '폐인') || arc.k === '피값', gen: (arc.gen || 0) + 1, blind: !!(ln.tr && x.dark) });
   if (h === '죽음' || h === '폐인') arc.blood = (arc.blood || 0) + 1;
@@ -393,7 +433,8 @@ function finishSucc(ctx, arc, h, y, natural) {
   const c = Object.assign(arcCtx(ctx, arc), { wi: disp(ctx, h), lo: other ? disp(ctx, other) : '다른 후계' });
   const backer = arc.backer && ctx.F[arc.backer] && live(ctx, ctx.F[arc.backer]) && other && other.id !== h.id ? ctx.F[arc.backer] : null;
   if (backer) c.B = backer.n;
-  const ln = backer ? T().arc.후계[3][1](c) : T().arc.후계[3][0](c);
+  c.backer = backer ? backer.n : null; c._p = h; c.P = facts(ctx, h); c.Q = facts(ctx, other);
+  const ln = say(T().arc.후계[3], c).t;
   beat(ctx, arc, y, { t: ln }, { ppl: [h.id].concat(other ? [other.id] : []) });
   if (other && !other.dead) { other.gone = y; if (backer) { other.fid = backer.id; other.seat = '장로'; other.gone = null; (W.cast[backer.id] = W.cast[backer.id] || []).push(other.id); W.cast[A.id] = (W.cast[A.id] || []).filter(id => id !== other.id); _.setRel(A, backer, _.rel(ctx, A, backer) - 30); other.debt = other.debt || null; } }
 }
@@ -411,31 +452,32 @@ function resolve(ctx, arc, y) {
   arc.done = y; arc.how = '결판';
   const winF = arc.winF ? ctx.F[arc.winF] : (might(ctx, A, arc) * (0.5 + R()) >= might(ctx, B, arc) * (0.5 + R()) ? A : B);
   const loF = winF === A ? B : A;
+  arc.winF = winF.id;
   const wp = W.people[winF === A ? arc.pa : arc.pb], lp = W.people[winF === A ? arc.pb : arc.pa];
-  Object.assign(c, { WI: winF.n, LO: loF.n, wi: wp ? disp(ctx, wp) : winF.n, lo: lp ? disp(ctx, lp) : loF.n });
+  Object.assign(c, { WI: winF.n, LO: loF.n, wi: wp ? disp(ctx, wp) : winF.n, lo: lp ? disp(ctx, lp) : loF.n, winA: winF === A, _p: wp || c._p, P: facts(ctx, wp), Q: facts(ctx, lp) });
   if (arc.k === '경계') {
     const pid = arc.pl;
     // 노린 쪽이 지면 제 쪽의 맞닿은 고을을 내준다
     const gid = edgeOf(ctx, winF, loF, [pid, arc.pl2]);
-    if (gid) { c.pl = pn(gid); _.claim(ctx, winF, gid); beat(ctx, arc, y, { t: pick(R, T().arc.경계[3])(c) }, { moved: gid, to: winF.id, place: gid }); }
-    else beat(ctx, arc, y, { t: T().arc.경계.noland[0](c) });
+    if (gid) { c.pl = pn(gid); _.claim(ctx, winF, gid); c.moved = true; beat(ctx, arc, y, { t: say(T().arc.경계[3], c).t }, { moved: gid, to: winF.id, place: gid }); }
+    else beat(ctx, arc, y, { t: say(T().arc.경계.noland, c).t });
     loF.pow *= gid ? 0.97 : 0.93; // 내줄 땅이 없으면 힘이 더 꺾인다(작은 세력은 흡수로 이어진다)
   } else if (arc.k === '수탈') {
     const pid = arc.pl;
-    if (winF === A && pid && ctx.owner[pid] === B.id && !isHome(ctx, pid) && A.mode === 'full') { _.claim(ctx, A, pid); W.purse[A.id] = 1; beat(ctx, arc, y, { t: T().arc.수탈[3][0](c) }, { moved: pid, to: A.id }); }
+    if (winF === A && pid && ctx.owner[pid] === B.id && !isHome(ctx, pid) && A.mode === 'full') { _.claim(ctx, A, pid); W.purse[A.id] = 1; c.moved = true; beat(ctx, arc, y, { t: say(T().arc.수탈[3], c).t }, { moved: pid, to: A.id }); }
     else {
       const back = winF === B ? edgeOf(ctx, B, A) : null;
-      if (back) { c.pl = pn(back); _.claim(ctx, B, back); beat(ctx, arc, y, { t: T().arc.수탈[3][1](c) }, { moved: back, to: B.id }); }
-      else beat(ctx, arc, y, { t: winF === A ? T().arc.수탈[3][0](c) : T().arc.수탈[3][1](c) });
+      if (back) { c.pl = pn(back); c.moved = true; _.claim(ctx, B, back); beat(ctx, arc, y, { t: say(T().arc.수탈[3], c).t }, { moved: back, to: B.id }); }
+      else beat(ctx, arc, y, { t: say(T().arc.수탈[3], c).t });
       if (winF === A) W.purse[A.id] = Math.min(1, (W.purse[A.id] || 0) + 0.5);
     }
   } else if (arc.k === '피값') {
     const av = W.people[arc.pa], tg = W.people[arc.pb];
     if (!av || !tg) return;
-    if (winF === A) { if (!tg.fixed) kill(ctx, tg, y); else tg.body = '다침'; beat(ctx, arc, y, { t: T().arc.피값[3][0](c) }, { ppl: [av.id, tg.id] }); av.debt = null;
+    if (winF === A) { if (!tg.fixed) kill(ctx, tg, y); else tg.body = '다침'; beat(ctx, arc, y, { t: say(T().arc.피값[3], c).t }, { ppl: [av.id, tg.id] }); av.debt = null; rec(av, { k: '갚음', y });
       // 죽은 사람의 가족이 다시 빚을 진다(한 번 더 넘어가면 잊힌다)
       if (!tg.fixed && (arc.gen || 0) < 1) { const tf = ctx.F[tg.fid]; const kin = tf && (seatP(ctx, tf, '후계')[0] || seatP(ctx, tf, '장로')[0]); if (kin && !kin.fixed && !kin.debt) kin.debt = { who: av.id, victim: tg.id, how: '죽음', why: arc.why, y, gen: (arc.gen || 0) + 1 }; }
-    } else { if (!av.fixed) kill(ctx, av, y); beat(ctx, arc, y, { t: T().arc.피값.fail[0](c) }, { ppl: [av.id, tg.id] }); }
+    } else { if (!av.fixed) kill(ctx, av, y); beat(ctx, arc, y, { t: say(T().arc.피값.fail, c).t }, { ppl: [av.id, tg.id] }); }
   }
   W.rest[regionOf(arc.pl || A.home)] = y + 4;
   if (B) W.cool[key(A.id, B.id)] = y + 8;
@@ -445,7 +487,7 @@ function calm(ctx, arc, y, M) {
   const W = ctx.wg, R = W.R, A = ctx.F[arc.a], B = arc.b ? ctx.F[arc.b] : null;
   arc.done = y; arc.how = '화해';
   const c = Object.assign(arcCtx(ctx, arc), { M: M || '', giver: B && might(ctx, A, arc) < might(ctx, B, arc) ? A.n : (B ? B.n : A.n) });
-  beat(ctx, arc, y, { t: (M ? pick(R, T().calm) : T().calmSelf[0])(c) });
+  beat(ctx, arc, y, { t: say(M ? T().calm : T().calmSelf, c).t });
   if (B) { _.setRel(A, B, _.rel(ctx, A, B) + 15); W.cool[key(A.id, B.id)] = y + 8; }
   if (arc.k === '수탈') { W.cool[A.id] = y + 10; W.purse[A.id] = Math.max(W.purse[A.id] || 0, 0.5); }
 }
@@ -514,19 +556,21 @@ function spawnArcs(ctx, y) {
     const e1 = seatP(ctx, P1, '장로')[0] || seatP(ctx, P1, '후계')[0], e2 = seatP(ctx, P2, '장로')[0] || seatP(ctx, P2, '후계')[0];
     if (!e1 || !e2) continue;
     const arc = addArc(ctx, '경계', P1.id, P2.id, e1.id, e2.id, { pl: tgt, pl2: tgt === pl ? (P1 === a ? xa : xb) : null, whyT: wf(pn(tgt)) });
-    if (arc) beat(ctx, arc, y, { t: T().arc.경계[0][0](arcCtx(ctx, arc)) });
+    if (arc) beat(ctx, arc, y, { t: say(T().arc.경계[0], arcCtx(ctx, arc)).t });
   }
   // 수탈: 곡간이 빈 사파가 가까운 부유한 고을에 손을 뻗친다
   for (const f of actors(ctx)) {
     if (!(sideOf(f) === '사') || f.mode !== 'full' || (W.purse[f.id] ?? 1) >= 0.3 || f.state !== '정상') continue;
     if (W.arcs.some(x => !x.done && x.k === '수탈' && x.a === f.id) || (W.cool[f.id] || 0) > y) continue;
     let best = null;
-    for (const id in ctx.owner) { const o = ctx.F[ctx.owner[id]]; if (!o || o === f || isHome(ctx, id) || o.t === '관' || landless(o)) continue; const P0 = _.P(id); if (!P0 || (P0.t !== '성' && P0.t !== '진')) continue; const d = _.dist(f.home, id); if (d > 90) continue; const v = P0.v / (1 + d / 40); if (!best || v > best[0]) best = [v, id, o]; }
+    // 같은 이웃에게 두 번 지면 그쪽은 단념한다(예순 해 안). 졸개들도 맞은 데를 기억한다
+    const burnt = new Set(); { const lost = {}; for (const x of W.arcs) if (x.k === '수탈' && x.a === f.id && x.how === '결판' && x.winF && x.winF !== f.id && y - x.done < 60) { lost[x.b] = (lost[x.b] || 0) + 1; if (lost[x.b] >= 2) burnt.add(x.b); } }
+    for (const id in ctx.owner) { const o = ctx.F[ctx.owner[id]]; if (!o || o === f || isHome(ctx, id) || o.t === '관' || landless(o) || burnt.has(o.id)) continue; const P0 = _.P(id); if (!P0 || (P0.t !== '성' && P0.t !== '진')) continue; const d = _.dist(f.home, id); if (d > 90) continue; const v = P0.v / (1 + d / 40); if (!best || v > best[0]) best = [v, id, o]; }
     if (!best || W.R() > 0.25) continue;
     const pa = seatP(ctx, f, '장로')[0] || seatP(ctx, f, '후계')[0], pb = seatP(ctx, best[2], '장로')[0] || seatP(ctx, best[2], '후계')[0];
     if (!pa || !pb) continue;
     const arc = addArc(ctx, '수탈', f.id, best[2].id, pa.id, pb.id, { pl: best[1] });
-    if (arc) beat(ctx, arc, y, { t: T().arc.수탈[0][0](arcCtx(ctx, arc)) });
+    if (arc) beat(ctx, arc, y, { t: say(T().arc.수탈[0], arcCtx(ctx, arc)).t });
   }
   // 후계: 수장이 늙거나 다쳤고 후계가 둘이며 둘의 결이 다르다
   for (const f of actors(ctx)) {
@@ -535,17 +579,19 @@ function spawnArcs(ctx, y) {
     const old = age(ctx, hd) >= 64, hurt = hd.body !== '멀쩡';
     if (!old && !hurt) continue;
     if (W.arcs.some(x => !x.done && x.k === '후계' && x.a === f.id) || (W.cool[f.id] || 0) > y || R() > 0.05) continue;
-    const arc = addArc(ctx, '후계', f.id, null, hs[0].id, hs[1].id, { hdWhy: hurt ? '크게 다쳐 자리에 누웠다' : '늙어 기력이 쇠했다' });
-    if (arc) beat(ctx, arc, y, { t: T().arc.후계[0][0](arcCtx(ctx, arc)) });
+    const arc = addArc(ctx, '후계', f.id, null, hs[0].id, hs[1].id, { hdWhy: hurt ? '크게 다쳐 자리에 누웠다' : pick(R, ['늙어 기력이 쇠했다', '해가 갈수록 기침이 잦아졌다', '근래 들어 검을 드는 날이 줄었다', '나이를 이기지 못하고 자주 앓았다', '겨울을 날 때마다 눈에 띄게 야위었다']) });
+    if (arc) beat(ctx, arc, y, { t: say(T().arc.후계[0], arcCtx(ctx, arc)).t });
   }
   // 피값: 빚을 진 사람이 갈등을 세운다(쟁탈·경계에서 생긴 빚)
+  // 끝난 피값 갈등(화해·흐지부지·사라짐 포함)의 빚은 거둔다. 그러지 않으면 같은 원한이 해마다 처음부터 다시 선다
+  for (const a of W.arcs) if (a.k === '피값' && a.done && !a.cleared) { a.cleared = 1; const p = W.people[a.pa]; if (p && p.debt && p.debt.who === a.pb) p.debt = null; }
   for (const p of Object.values(W.people)) {
     if (!p.debt || p.dead || p.gone || p.fixed) continue;
     const tg = W.people[p.debt.who]; if (!tg || tg.dead || tg.gone) { p.debt = null; continue; }
     if (tg.fid === p.fid || W.arcs.some(x => !x.done && x.k === '피값' && x.pa === p.id)) continue;
     if ((p.debt.gen || 0) > 1) { p.debt = null; continue; } // 두 번 넘어간 빚은 잊힌다
     const arc = addArc(ctx, '피값', p.fid, tg.fid, p.id, tg.id, { why: p.debt.why, victim: p.debt.victim, pl: (ctx.F[tg.fid] || {}).home, gen: p.debt.gen || 0, blind: !!p.debt.blind });
-    if (arc) beat(ctx, arc, y, { t: (arc.victim === arc.pa ? T().arc.피값.self0 : T().arc.피값[0])[0](arcCtx(ctx, arc)) });
+    if (arc) beat(ctx, arc, y, { t: say(arc.victim === arc.pa ? T().arc.피값.self0 : T().arc.피값[0], arcCtx(ctx, arc)).t });
   }
   // 울타리: 세가·작은 문파가 적대하는 센 이웃과 맞닿으면 같은 편 센 집과 혼약한다
   for (const [a, b] of FR) for (const [me, foe] of [[a, b], [b, a]]) {
@@ -556,7 +602,8 @@ function spawnArcs(ctx, y) {
     if (!mate) continue;
     W.pacts[key(me.id, mate.id)] = { y, until: y + 25 };
     _.setRel(me, mate, Math.max(_.rel(ctx, me, mate), 30)); _.setRel(mate, foe, _.rel(ctx, mate, foe) - 10);
-    lore(ctx, y, wed ? '혼약' : '맹약', pick(R, wed ? T().pact : T().ally)(scn(ctx, { A: me.n, B: mate.n, foe: foe.n })), { f: me.id, fs: [mate.id, foe.id], place: me.home });
+    const pk = key(me.id, mate.id), again = W.pactSeen && W.pactSeen[pk] ? agoWord(ctx, W.pactSeen[pk]) : null; (W.pactSeen = W.pactSeen || {})[pk] = y;
+    lore(ctx, y, wed ? '혼약' : '맹약', say(wed ? T().pact : T().ally, scn(ctx, { A: me.n, B: mate.n, foe: foe.n, HW: words(me)[0], again })).t, { f: me.id, fs: [mate.id, foe.id], place: me.home });
   }
 }
 function stepPacts(ctx, y) {
@@ -564,7 +611,7 @@ function stepPacts(ctx, y) {
   for (const [k, p] of Object.entries(W.pacts)) {
     if (p.until < y) { delete W.pacts[k]; continue; }
     const [a, b] = k.split('|').map(id => ctx.F[id]);
-    if (a && b && _.rel(ctx, a, b) < -10) { delete W.pacts[k]; lore(ctx, y, '파혼', T().breakPact[0](scn(ctx, { A: a.n, B: b.n })), { f: a.id, fs: [b.id], place: a.home }); }
+    if (a && b && _.rel(ctx, a, b) < -10) { delete W.pacts[k]; lore(ctx, y, '파혼', say(T().breakPact, scn(ctx, { A: a.n, B: b.n })).t, { f: a.id, fs: [b.id], place: a.home }); }
   }
 }
 function stepAbsorb(ctx, y) {
@@ -589,7 +636,7 @@ WS.layers.push({
   },
   step(ctx, y) {
     const W = ctx.wg; if (!W || y < W.from) return;
-    G.__wgR = W.R;
+    G.__wgR = W.R; G.__wgW = W;
     syncCast(ctx, y);
     if (!W.placed) { W.placed = true; fillSites(ctx, true); }
     for (const r in W.ten) W.ten[r] *= 0.8;
@@ -704,10 +751,10 @@ WG.kindle = function (ctx, place, y) {
     const e1 = seatP(ctx, P1, '장로')[0] || seatP(ctx, P1, '후계')[0], e2 = seatP(ctx, P2, '장로')[0] || seatP(ctx, P2, '후계')[0];
     if (!e1 || !e2) continue;
     const t = (_.P(tgt) || {}).t, arc = addArc(ctx, '경계', P1.id, P2.id, e1.id, e2.id, { pl: tgt, whyT: (T().why[t] || T().why.특수)(pn(tgt)), nudge: 1 });
-    if (arc) { G.__wgR = W.R; beat(ctx, arc, y, { t: T().arc.경계[0][0](arcCtx(ctx, arc)) }); return arc; }
+    if (arc) { G.__wgR = W.R; G.__wgW = W; beat(ctx, arc, y, { t: say(T().arc.경계[0], arcCtx(ctx, arc)).t }); return arc; }
   }
   const s = W.sites.find(x => x.state === 'hidden' && near(x.place));
-  if (s) { G.__wgR = W.R; s.state = 'rumor'; s.ry = y; lore(ctx, y, '소문', pick(W.R, T().seen[s.c])(scn(ctx, { th: s.k, pl: pn(s.place) })), { place: s.place, site: s.id }); return s; }
+  if (s) { G.__wgR = W.R; G.__wgW = W; s.state = 'rumor'; s.ry = y; lore(ctx, y, '소문', say(T().seen[s.c], scn(ctx, { th: s.k, pl: pn(s.place) })).t, { place: s.place, site: s.id }); return s; }
   return null;
 };
 WG.arcText = function (ctx, arc) { const e = arc.beats[arc.beats.length - 1]; return e ? (e.t || e.tr) : null; };

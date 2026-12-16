@@ -498,6 +498,9 @@ const L = LIFE, V = L.V3;
   ok('겉과 속이 갈리는 일이 있다', a.wg.lore.some(e => e.t && e.tr));
   ok('갈등이 단계를 밟아 결판난다', a.wg.arcs.some(x => x.how === '결판' && x.beats.length >= 3));
   ok('속 글에도 숫자·원시 토큰 없음', a.wg.lore.every(e => !e.tr || !/\d|undefined|null|NaN|\[object/.test(e.tr)));
+  ok('사람이 지난 일(누구에게 이겼나)을 기억한다', Object.values(a.wg.people).some(p => (p.past || []).some(x => x.k === '이김' && x.over && x.F)));
+  ok('성정·지난 일·되풀이로 갈린 글이 나온다', a.wg.lore.some(e => /에 당한|을 꺾은|를 꺾은|다시|또 /.test(e.t || '')));
+  { const fs = {}; for (const e of a.wg.lore) if (e.t && e.y >= 1490) { const k = e.t.split('.')[0]; fs[k] = (fs[k] || 0) + 1; } ok('같은 첫 문장이 한 세계에서 열 번 넘게 나오지 않는다', Object.values(fs).every(n => n <= 10), JSON.stringify(Object.entries(fs).filter(x => x[1] > 10))); }
   ok('세력의 사람은 이름이 있다', Object.values(a.wg.people).every(p => p.n && p.fid));
   const P = V2.create({ seed: 83002, start: 'namgung' }); L._curP = P; L.run(P).next();
   if (P.world && P.member) {
