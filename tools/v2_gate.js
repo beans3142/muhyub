@@ -73,7 +73,8 @@ function checkLife(P, asks) {
   }
   { const rep = Object.entries(seen).filter(([, n]) => n > 5); bump('G1d', !rep.length); for (const [t, n] of rep.slice(0, 2)) fail('G1d', seed, `${n}번: ${t.slice(0, 70)}`); }
   const homes = START_HOME[P.v2.start] || [];
-  if (!homes.includes(P.home)) fail('G1e', seed, `${P.v2.start} 시작인데 ${P.home}에서 태어났다`);
+  const born = P.birthHome || P.home; /* P.home은 살다 옮길 수 있다(부모 집으로 들어감). 난 곳을 본다 */
+  if (!homes.includes(born)) fail('G1e', seed, `${P.v2.start} 시작인데 ${born}에서 태어났다`);
 
   // ---- G2 등장인물 ----
   for (const [y, seats] of Object.entries(X.seatLog || {})) for (const [fid, s] of Object.entries(seats)) {

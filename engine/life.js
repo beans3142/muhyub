@@ -2245,7 +2245,7 @@ function* birth(P) {
   const fx = og.f || (og.join && og.join[0]);
   if (fx && facDef(fx) && G.PLACES2[facDef(fx).at]) home = facDef(fx).at;
   if (!home) { const ps = Object.entries(G.PLACES2).filter(([, p]) => p.r === P.region && (p.t === '성' || p.t === '진')); home = ps.length ? pk(P, ps)[0] : Object.keys(G.PLACES2)[0]; }
-  moveTo(P, home); P.home = home;
+  moveTo(P, home); P.home = home; P.birthHome = home; // 난 곳은 따로 둔다. P.home은 살면서 옮긴다(부모 집으로 들어가기·피신)
   // 이름
   const NS = G.NAME_STYLE, f0 = fx && facDef(fx);
   const sur = f0 && f0.sur ? f0.sur : plainSur(P);
@@ -2323,7 +2323,7 @@ function* birth(P) {
   if (o.custom) {
     const c = o.custom;
     if (c.name) P.name = String(c.name).replace(/[<>&"']/g, '').slice(0, 12);
-    if (G.PLACES2[c.home]) { moveTo(P, c.home); P.home = c.home; for (const n of familyOf(P)) n.home = c.home; }
+    if (G.PLACES2[c.home]) { moveTo(P, c.home); P.home = c.home; P.birthHome = c.home; for (const n of familyOf(P)) n.home = c.home; }
     if (Number.isFinite(c.wealth)) P.wealth = clamp(c.wealth, 0, 1e8);
     for (const [k, v] of Object.entries(c.apt || {})) if (k in P.apt && Number.isFinite(v)) P.apt[k] = clamp(v, 5, APT_TOP);
     if (c.realm > 0) { P.realm = clamp(Math.floor(c.realm), 0, 8); P.peak = P.realm; P.capa = CAPA[P.realm]; P.qi = REQQI[P.realm]; P.flow = Math.min(100, P.realm * 15); P.enl = Math.min(5, Math.max(0, P.realm - 1)); }
