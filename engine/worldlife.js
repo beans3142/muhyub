@@ -75,6 +75,8 @@ function stakeLine(P, S) {
 WGL.year = function* (P, evs) {
   if (!WGL.on(P)) return;
   const i = I(), w = P.world;
+  // 세계 층에서 죽거나 사라진 사람은 생의 인물로도 산 사람이 아니다(죽은 원수가 칼을 들고 찾아오지 않게)
+  for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) { const p = WG().person(w, n.wp); if (p && (p.dead || p.gone)) { n.alive = false; if (p.dead) n.died = p.dead; } }
   // 태어난 자리의 처지는 철이 들 무렵 그 해의 세상에서 고른다(그 사이 끝난 일을 들려주지 않게)
   if (!P.wgStakeSaid && P.age >= 6 && P.age <= 11 && !P.flags.quiet) {
     P.wgStake = stake(P); if (!P.wgStake) { WG().kindle(w, P.home || P.place, P.year); P.wgStake = stake(P); }
