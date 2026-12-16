@@ -1404,7 +1404,7 @@ const Game = {
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (q.notice || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다
-          { const keep = lines.filter(l => !['world', 'opts', 'intro', 'pick'].includes(l.cls) && !/^(고를 수 있던 길|상대: )/.test(plain(l.t)));
+          { const keep = lines.filter(l => !['world', 'opts', 'intro', 'pick', 'bout'].includes(l.cls) && !/^(고를 수 있던 길|상대: )/.test(plain(l.t)));
             if (!this.auto && nextAsk && sameThread(q, r.value) && !/["“]/.test(plain(keep.map(l => l.t).join(' '))) && plain(keep.map(l => l.t).join(' ')).length <= 160) { carry = { snap, pick, lines: keep }; continue; } } // 대사가 섞인 결과는 대사창 그대로 보인다
           if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines, deltas, notes, face, month: q.month, cont: nextAsk, spot: q.at }); // spot: 결과 배경이 갈림길과 같은 자리에 머문다(2026-12-14 명절 잔치 화면 QA: 장원 안뜰이 결과에서 거리로 바뀜). r.at은 v2 화면이 줄 번호로 쓴다
           else if (hooks.onAutoResult) hooks.onAutoResult({ title: q.ask, pick, lines, deltas, face });

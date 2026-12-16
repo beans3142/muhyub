@@ -138,7 +138,9 @@ R.lesson = function(P,n,passive=false) {
   R.record(P,n,'lesson',{respect:2,trust:1},`함께 「${m.def.n}」의 막힌 대목을 연습했다`);
   L.RP?.note(P,n,'teach',{art:m.def.n});
   const changed=m.sung>before;
-  const text=(L.CONT?L.CONT.lesson(P,n,m)+' ':'' )+`${I().J(n.name,'이가')} 내 초식을 천천히 따라 시킨 뒤 손목과 발의 위치를 고쳐 주었다. ${R.voice(P,n,'lesson')} ${changed ? `다시 펼친 「${m.def.n}」이 전보다 이어졌다 (${I().sungTxt(m)}).` : `초식의 성취는 그대로였지만, 「${m.def.n}」을 펼칠 때 손이 덜 흔들렸다.`}`;
+  /* 가르친 장면(CONT.lesson)이 이미 무엇을 고쳤는지 말한다. 같은 덧말(「손목과 발의 위치를 고쳐 주었다」)과 같은 한마디(「한 번만 천천히 해 보아라」)를 해마다 붙이지 않는다(2026-12-16 정독: 한 생에 아홉 번) */
+  const ct=L.CONT?L.CONT.lesson(P,n,m):'',k=(n.lessonTrack||{}).count||1;
+  const text=(ct?ct+' ':`${I().J(n.name,'이가')} 내 초식을 천천히 따라 시킨 뒤 손목과 발의 위치를 고쳐 주었다. `)+`${k<=2||!ct?R.voice(P,n,'lesson')+' ':''}${changed ? `다시 펼친 「${m.def.n}」이 전보다 이어졌다 (${I().sungTxt(m)}).` : `초식의 성취는 그대로였지만, 「${m.def.n}」을 펼칠 때 손이 덜 흔들렸다.`}`;
   I().say(P,text,'art',P.month);
   return {art:m.def.n,gain:m.sung-before,proficiency:effort};
 };

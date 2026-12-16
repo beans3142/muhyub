@@ -278,7 +278,7 @@ function* pills(P, o) {
 function* share(P, o) {
   const i = I(), art = (P.created || []).slice(-1)[0] || (i.mainArt(P) && i.mainArt(P).def.n) || '내 무공';
   o.sharedN = (P.created || []).length;
-  const text = `「${art}」를 어디까지 전할지 정해야 한다. 넓게 열면 문파가 빨리 강해지지만, 무공이 새어 나갈 길도 넓어진다.`;
+  const text = `${LIFE._in.J('「' + art + '」', '을를')} 어디까지 전할지 정해야 한다. 넓게 열면 문파가 빨리 강해지지만, 무공이 새어 나갈 길도 넓어진다.`;
   yield* ask(P, '무공 전수', text, null, [
     { t: '친전제자에게만 전한다', h: '비전으로 지킨다', go: function* (P) { o.share = '친전'; say(P, `「${art}」는 친전제자에게만 입으로 전하기로 했다. 책으로는 남기지 않는다.`, 'ok'); gain(P, '비전을 지키는 자', '비전을 친전에게만 전했다.'); } },
     { t: '일대제자까지 전한다', go: function* (P) { o.share = '일대'; say(P, `일대제자들을 모아 「${art}」의 구결을 풀었다. 수련장의 기합 소리가 달라졌다.`, 'ok'); } },

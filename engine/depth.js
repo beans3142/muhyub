@@ -1430,7 +1430,7 @@ D.yearEnd = function (P, sch) {
   const plainT = t => String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   // 질문 본문은 고른 뒤에 본다: 엔진이 앞뒤 어디에도 같은 글을 남기지 않았을 때만 고른 줄 앞에 끼운다
   // 선택지 밑에 옅은 글씨(짐작)가 보였으면 기록에도 같이 남긴다: 「옵션 (짐작: …)」(2026-12-09)
-  D.optRec = o => { if (!Array.isArray(o)) return plainT(o); const l = plainT(o[0]), h = o[1] ? plainT(LIFE.aptLabel ? LIFE.aptLabel(o[1]) : o[1]).split('␞').map(x => x.trim().replace(/[.。]\s*$/, '')).filter(Boolean).join('. ') : ''; return h && GUESSY.test(h) ? `${l} (짐작: ${h})` : l; };
+  D.optRec = o => { if (!Array.isArray(o)) return plainT(o); const l = plainT(o[0]), h = o[1] ? plainT(LIFE.aptLabel ? LIFE.aptLabel(o[1]) : o[1]).split('␞').map(x => x.trim().replace(/[.。]\s*$/, '')).filter(Boolean).join('. ') : ''; return !h ? l : GUESSY.test(h) ? `${l} (짐작: ${h})` : `${l} (${h})`; }; // 2026-12-16 사용자: 기록 내려받기에 선택지의 설명까지 다 남긴다
   const GUESSY = /(것 같|지도|듯하|성싶|것으로 보|것이다|공산|틀림없|분명|거다|모르겠|몰라|보인다|일이다|감이|가늠|무섭|세 보|상대가|상대다|기도가|호각|방심|낌새|기운|기색)/; // 짐작 말투인 귀띔만(계획 메뉴의 설명 글은 빼고)
   D.recAsk = function (P, v) {
     const card = P.log[P.log.length - 1];

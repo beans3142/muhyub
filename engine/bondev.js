@@ -610,7 +610,7 @@ BE.year = function* (P) {
     if (b.men && !ppl.length && i.myMen(P) >= 5) { const n = (P._menHead && P._menHead.alive) ? P._menHead : (P._menHead = i.makeNpc(P, '수하들의 맏이', [-2, 0], { martial: true })); if (!P.bonds.includes(n)) { i.meet(P, n, '수하'); n.bond = 30; } ppl = [n]; }
     const used = P.beUsed || (P.beUsed = {});
     // 같은 갈래의 일은 사람만 바꿔 해마다 되풀이되지 않게, 네 해에 한 번(2026-12-03 QA: 두 해 연속 '피투성이로 실려 왔다')
-    for (const e of b.ev) { if ((P.beY || {})[e.k] > P.year - 4) continue; const c = ppl.filter(n => !(n.be || []).includes(e.k) && e.on(P, n)); if (c.length) pool.push({ n: i.pk(P, c), e, w: b.w / b.ev.length * (e.rare || 1) }); }
+    for (const e of b.ev) { if ((P.beY || {})[e.k] > P.year - 4) continue; const c = ppl.filter(n => !(n.be || []).includes(e.k) && e.on(P, n) && (e.k === 'ill' || !LIFE.CONT || LIFE.CONT.contact(P, n) === 'visit')); /* 곁에 있어야 겪는 일은 곁에 있을 때만(2026-12-16 정독: 강호를 떠도는데 「산문 아래서」 스승의 원수가 왔다). 스승의 병은 소식으로도 온다 */ if (c.length) pool.push({ n: i.pk(P, c), e, w: b.w / b.ev.length * (e.rare || 1) }); }
   }
   if (!pool.length) return;
   const x = i.wpick(P, pool, q => q.w);

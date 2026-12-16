@@ -51,7 +51,9 @@
     const RW = [[/음공|금객|퉁소/, '소리'], [/권승|권사|주먹|장법|권법/, '주먹'], [/창/, '창'], [/검객|검사|검파|검문/, '검'], [/도객|도법/, '도'], [/암기|당가/, '암기'], [/독/, '독'], [/곤|봉/, '봉']], rw = RW.find(([re]) => re.test(`${n.role || ''} ${n.org || ''}`));
     const w = rw ? rw[1] : L.QC && L.QC.foeW ? L.QC.foeW(P, n) : '칼', adn = (L.TEMPER_ADN || {})[n.temper]; // 자리와 갈래가 병기를 정한다(권승이 칼을 쥐지 않게)
     const nat = { 강직: '말을 돌리지 않는다', 인선: '혼내도 끝에 밥은 챙긴다', 중용: '셈이 밝다', 반골: '윗사람 말을 곧이듣지 않는다', 유아: '제 이름 높은 것을 좋아한다' }[B.nature(n)];
-    return `${i.J(n.name, '은는')} ${cop(seat)}. ${REALM_W[r]}. 손에 익은 것은 ${cop(w)}. ${adn ? `${adn} 사람이고, ` : ''}${nat}.`;
+    /* 별호로만 이름을 댄 사람은 별호로 부르고, 내 눈으로 가늠할 수 없는 경지는 숫자 매기듯 말하지 않는다(2026-12-16 정독: 「백발검선」이라 했는데 카드에 처음 보는 본명·초절정) */
+    const near = ((P.log || []).slice(-2).flatMap(c => c.lines || []).slice(-10).map(l => String(l.t || '')).join(' ')), nm = n.epithet && near.includes(n.epithet) && !near.includes(n.name) ? `「${n.epithet}」` : n.name, rw2 = !n.org && r - (P.realm || 0) >= 2 ? '깊이를 가늠할 수 없다' : REALM_W[r]; /* 문파의 어른은 이름난 경지를 말하고, 숨어 사는 사람의 깊이는 내 눈으로 잴 수 없다 */
+    return `${i.J(nm, '은는')} ${cop(seat)}. ${rw2}. 손에 익은 것은 ${cop(w)}. ${adn ? `${adn} 사람이고, ` : ''}${nat}.`;
   };
   const relOf = n => (n.rels || []).find(r => !['아는 사람', '단골', '가족'].includes(r)) || '아는 사람';
   // 사람 칸의 한 줄: 「사형 아무개를 찾아간다」, 원수는 「원수 아무개와 결판을 짓는다」

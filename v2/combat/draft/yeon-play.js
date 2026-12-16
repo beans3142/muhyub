@@ -166,7 +166,8 @@ async function run() {
   document.body.appendChild(end); document.body.classList.add('ended'); requestAnimationFrame(() => end.classList.add('in'));
   window.DONE = true; window.NEXT = null;
   $('#endAll').onclick = () => Y.openLog('now');
-  $('#again').onclick = () => LIVE ? parent.postMessage({ type: 'bout-result', result: r }, '*') : location.reload();
+  const blog = Y.log.cur.map(c => String(c.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() + (c.choices ? ` [고를 수 있던 수: ${c.choices.map(x => x.t).join(' · ')}]` : '')).filter(Boolean);
+  $('#again').onclick = () => LIVE ? parent.postMessage({ type: 'bout-result', result: Object.assign({}, r, { log: blog }) }, '*') : location.reload();
   if (navigator.webdriver && !LIVE) { await sleep(1800); Y.openLog('now'); const s = $('.ylog-strip'); for (let i = 0; i < 14; i++) { await sleep(260); s.scrollBy({ top: 260, behavior: 'smooth' }); } await sleep(1200); location.reload(); }
 }
 run();

@@ -524,7 +524,7 @@ LIFE.run = function* (P) {
     // 익숙한 일: 묻지 않고 하던 대로(자동 진행은 원래도 묻지 않으니 손대지 않는다)
     const hi = !P.auto && q.options.length > 1 ? habitTry(P, q) : null;
     if (hi != null) {
-      const i = LIFE._in; if (i && i.say) i.say(P, `익숙한 일이라 따로 따져 보지 않았다. 늘 하던 대로 「${keyOf(lab(q.options[hi]))}」.`, 'muted', P.month); // 【물음 제목】 꼬리표는 기록에 남기지 않는다(2026-12-09 143세 생 QA)
+      const i = LIFE._in; if (i && i.say) { const hk = keyOf(lab(q.options[hi])), hs = P._habitSaid || (P._habitSaid = {}), hn = hs[hk] = (hs[hk] || 0) + 1; /* 같은 버릇 글을 되풀이하지 않는다(2026-12-16 정독: 한 생에 여섯 번) */ i.say(P, hn === 1 ? `익숙한 일이라 따로 따져 보지 않았다. 늘 하던 대로 「${hk}」.` : [`이번에도 「${hk}」.`, `생각할 것도 없이 「${hk}」.`, `손에 익은 대로 「${hk}」.`][hn % 3], 'muted', P.month); } // 【물음 제목】 꼬리표는 기록에 남기지 않는다(2026-12-09 143세 생 QA)
       P._habitAuto = (P._habitAuto || 0) + 1; P.curPick=lab(q.options[hi]);r = g.next(hi); continue;
     }
     P._chxBoost = null; // 앞 일의 덤은 다음 물음까지

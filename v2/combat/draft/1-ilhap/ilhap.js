@@ -64,7 +64,8 @@ function logLine(e, text, cls) {
   while (g.children.length > 3) g.removeChild(g.firstChild);
   [...g.children].forEach((c, i, a) => c.classList.toggle('old', i < a.length - 1));
 }
-function say(html) { call.classList.add('swap'); setTimeout(() => { call.innerHTML = html; call.classList.remove('swap'); }, 180); }
+window.BOUT_LOG = [];
+function say(html) { { const t = String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (t && window.BOUT_LOG[window.BOUT_LOG.length - 1] !== t) window.BOUT_LOG.push(t); } call.classList.add('swap'); setTimeout(() => { call.innerHTML = html; call.classList.remove('swap'); }, 180); }
 const fig = id => $(`.fig[data-id="${id}"]`), plate = id => $(`.plate[data-id="${id}"]`);
 function setHp(id, v) {
   ST[id] = Math.max(.05, v); const p = plate(id); if (!p) return;
@@ -404,7 +405,7 @@ async function finale() {
   document.body.appendChild(card); requestAnimationFrame(() => card.classList.add('in'));
   window.DONE = true; window.NEXT = null;
   await new Promise(res => { $('#endGo').onclick = res; if (!LIVE) setTimeout(res, 3200 / (window.BOUT_SPEED || 1)); });
-  if (LIVE) parent.postMessage({ type: 'bout-result', result: r }, '*'); else location.reload();
+  if (LIVE) parent.postMessage({ type: 'bout-result', result: Object.assign({}, r, { log: window.BOUT_LOG.slice() }) }, '*'); else location.reload();
 }
 // ---------- 시작 ----------
 function start(spec, joins, bg) {

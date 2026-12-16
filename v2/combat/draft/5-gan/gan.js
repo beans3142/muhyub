@@ -37,7 +37,10 @@ function spot(at) { const g = $('#foe').getBoundingClientRect(); return [g.left 
 function breathSet(n) { const b = $('#breath'); b.textContent = BREATH[Math.min(3, n)]; b.classList.toggle('bad', n >= 2); }
 function flash(cls, x, y) { const f = $('#flash'); f.className = 'flash'; if (x != null) { f.style.setProperty('--fx', x + 'px'); f.style.setProperty('--fy', y + 'px'); } void f.offsetWidth; f.className = 'flash go ' + (cls || ''); }
 function jolt() { const foe = $('#foe'); foe.classList.toggle('hit', false); void foe.offsetWidth; foe.classList.add('hit'); }
-function lead(text) { const l = $('#lead'); l.classList.toggle('on', false); void l.offsetWidth; l.textContent = text; if (text) l.classList.add('on'); }
+// 기록 내려받기에 싸움 한 판의 글을 남긴다(2026-12-16 사용자: 선택지·대화 내역이 전부 기록에 나와야 한다)
+window.BOUT_LOG = [];
+const boutLog = x => { const t = String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (t && window.BOUT_LOG[window.BOUT_LOG.length - 1] !== t) window.BOUT_LOG.push(t); };
+function lead(text) { boutLog(text); const l = $('#lead'); l.classList.toggle('on', false); void l.offsetWidth; l.textContent = text; if (text) l.classList.add('on'); }
 
 // 2026-12-15 사용자: 싸움 글이 읽기 어렵다. 맞은 자리 곁에 뜨던 글은 오른쪽 끝에서 잘리고 한 줄이 1초 남짓이었다.
 // → 데스크톱은 왼쪽 위 고정 칸에 위에서부터 쌓는다. 새 줄은 밝게, 지난 두 줄은 흐리게 남긴다. 머무는 시간은 글 길이를 따른다
@@ -50,6 +53,7 @@ function logLine(text, cls) {
 }
 // 결과 문장: 그 빛이 있던 자리 곁
 function say(text, at, cls) {
+  boutLog(text);
   if (innerWidth > 760) { logLine(text, cls); return; }
   const t = $('#tell'), [x, y] = spot(at), mob = innerWidth <= 760;
   t.className = 'tell'; t.textContent = text; void t.offsetWidth;
@@ -310,7 +314,7 @@ window.BOUT_AUTO_NOW = autoResolve;
     document.body.classList.toggle('defend', false); lead(`싸움이 끝났다. ${word}.`); $('#lead').classList.add('gold');
     window.DONE = true; window.NEXT = null;
     await wait(LIVE ? 2600 : 3200);
-    if (LIVE) parent.postMessage({ type: 'bout-result', result: r }, '*'); else location.reload();
+    if (LIVE) parent.postMessage({ type: 'bout-result', result: Object.assign({}, r, { log: window.BOUT_LOG.slice() }) }, '*'); else location.reload();
   }
   function start(spec) {
     B = BOUT.create(spec); foeId = spec.foes[0].id; MV = MOVES.mem(B, foeId);

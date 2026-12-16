@@ -206,13 +206,14 @@ ARC.노름 = function* (P, n, s, mo) {
   if(s.debt<=0){done(P,s,'quit');return;}
   const support=(s.supportHistory||[]).reduce((v,x)=>v+x.amount,0);
   if(support){say(P,`내가 품삯 ${money(support)}을 보탠 뒤에도 빚은 다시 불어 ${money(s.debt)}이 남았다. ${k}는 내가 갈라진 손바닥을 감출 때마다 눈을 피했다.`,'bond',mo);}
-  if(o&&o.alive&&support>0&&n.bond>=20){const help=yield ask(P,n,'남은 빚과 나의 자리',`${k}는 나를 넘기겠다는 말을 꺼냈다가 입을 다물었다. 다른 집안 어른에게 장부와 내가 보탠 품삯을 보일 기회가 있다.`,[['장부를 들고 다른 어른에게 보호를 청한다','집안과 빚의 사정을 털어놓는다'],['밤에 떠날 준비를 한다','']],mo);if(help===0){s.debt=Math.max(0,s.debt-support-20);bump(o,10);done(P,s,'protected',4);say(P,'장부를 본 어른이 나를 자기 처소로 데려갔다. 빚은 어른들이 따로 갚기로 적었다. 당장 나를 넘기려던 약속은 파기됐다.','big',mo);return;}}
+  if(o&&o.alive&&support>0&&n.bond>=20){const help=yield ask(P,n,'남은 빚과 나의 자리',`${k}는 나를 넘기겠다는 말을 꺼냈다가 입을 다물었다. 다른 집안 어른에게 장부와 내가 보탠 품삯을 보일 기회가 있다.`,[['장부를 들고 다른 어른에게 보호를 청한다','집안과 빚의 사정을 털어놓는다'],['밤에 떠날 준비를 한다','']],mo);if(help===1)P._fleePrep=1;if(help===0){s.debt=Math.max(0,s.debt-support-20);bump(o,10);done(P,s,'protected',4);say(P,'장부를 본 어른이 나를 자기 처소로 데려갔다. 빚은 어른들이 따로 갚기로 적었다. 당장 나를 넘기려던 약속은 파기됐다.','big',mo);return;}}
   // 2단계: 아이를 판다
   const where = pick(P, P.age >= 10 && P.sex === 'm' ? ['기루', '대갓집', '객잔', '광산'] : ['기루', '대갓집', '객잔']);
   const price = 20 + Math.floor(P.R() * 30) + (LIFE.aptAt(P.apt.풍모, '넷에하나') ? 20 : 0);
-  if (lv >= 1 || P.age >= 12) {
+  const prep = P._fleePrep; P._fleePrep = 0; /* 「밤에 떠날 준비를 한다」를 골랐으면 그 밤에 달아나 본다(2026-12-16 정독: 떠날 준비를 골랐는데 이튿날 그냥 따라나섰다) */
+  if (lv >= 1 || P.age >= 12 || prep) {
     const opts = [['모른 척 기다린다', ''], ['밤에 달아난다', '순발. 잡히면 더 험한 곳으로 간다'], [`${k}에게 따져 묻는다`, '']];
-    const c = yield ask(P, n, '낯선 사내', `며칠째 낯선 사내가 집 주위를 맴돈다. 사내는 내 얼굴과 손을 오래 살폈다. ${I().J(k, '은는')} 내 눈을 피한다.${lv >= 2 ? ' 빚 대신 나를 넘기기로 한 것이다.' : ''}`, opts, mo);
+    const c = prep ? (say(P, '보따리를 싸 두고 밤이 깊기를 기다렸다.', 'muted', mo), 1) : yield ask(P, n, '낯선 사내', `며칠째 낯선 사내가 집 주위를 맴돈다. 사내는 내 얼굴과 손을 오래 살폈다. ${I().J(k, '은는')} 내 눈을 피한다.${lv >= 2 ? ' 빚 대신 나를 넘기기로 한 것이다.' : ''}`, opts, mo);
     echo(P, '낯선 사내가 집 주위를 맴돌았다.', opts[c][0], mo);
     if (c === 1) {
       const g = grade(check(P, '순발', 50, lv * 5, '도망'));
@@ -245,11 +246,11 @@ ARC.노름 = function* (P, n, s, mo) {
 // 팔려 간 해들. P.captivity.kind === 'sold'일 때 life.js captivityYear가 부른다
 H.soldYear = function* (P) {
   const { check, say, hurtMe, gainTrait, money, makeNpc, meet, fleshOut, giveArt } = I();
-  const cap = P.captivity, mo = 1 + Math.floor(P.R() * 12), yrs = P.year - cap.since + 1;
+  const cap = P.captivity, mo = 1 + Math.floor(P.R() * 12), yrs = P.year - cap.since + 1; { const c = (P.log || []).at(-1); P._soldAt = c ? [c, c.lines.length] : null; }
   // 해마다 품삯이 몸값에서 깎인다(아이 품삯은 쥐꼬리다)
   const earn = Math.round(2 + Math.max(0, P.age - 8) * 0.6); cap.debt = Math.max(0, cap.debt - earn);(cap.ledger||(cap.ledger=[])).push({year:P.year,kind:'품삯 상환',amount:-earn,remaining:cap.debt});
   const SCENE = {
-    기루: ['밤새 술상을 나르고 새벽에 그릇을 닦는다. 기녀들의 웃음소리와 울음소리를 같은 밤에 듣는다.', '취한 손님이 던진 술잔에 이마가 찢어졌다. 주인은 손님에게 고개를 숙였다.', '기녀 언니들이 남은 떡을 몰래 쥐여 준다. 이곳에서 사람을 보는 눈이 생긴다.', '새로 팔려 온 아이가 밤새 울었다. 작년의 내가 저랬다.', '술 취한 나리들의 허풍 속에 강호의 이름들이 오간다. 누가 누구를 베었는지 귀동냥으로 다 안다.'],
+    기루: ['밤새 술상을 나르고 새벽에 그릇을 닦는다. 기녀들의 웃음소리와 울음소리를 같은 밤에 듣는다.', '취한 손님이 던진 술잔에 이마가 찢어졌다. 주인은 손님에게 고개를 숙였다.', '기녀 언니들이 남은 떡을 몰래 쥐여 준다. 이곳에서 사람을 보는 눈이 생긴다.', '새로 팔려 온 아이가 밤새 울었다. 처음 팔려 온 날의 내가 저랬다.', '술 취한 나리들의 허풍 속에 강호의 이름들이 오간다. 누가 누구를 베었는지 귀동냥으로 다 안다.'],
     대갓집: ['새벽 물 긷기부터 밤 아궁이까지. 도련님의 책 보따리를 들고 서당 문 앞에서 기다린다.', '마님의 비녀가 없어지자 제일 먼저 내가 매를 맞았다. 비녀는 사흘 뒤 마님 경대에서 나왔다.', '행랑채 늙은 하인이 밤마다 옛이야기를 해 준다.', '도련님이 회초리를 맞는 날이면 나도 같이 맞았다. 글을 못 외운 건 도련님인데.', '설날에 식구들이 모여 웃는 소리를 행랑채에서 들었다. 우리 집 아궁이가 생각났다.'],
     객잔: ['장작을 패고 말을 먹인다. 묵어 가는 무인들의 칼 이야기에 귀가 커진다.', '술값을 떼먹고 달아난 손님 몫을 내 품삯에서 깎았다.', '뒤뜰에서 칼을 닦던 낭인이 내 쪽을 힐끗 보았다.', '표국 행렬이 묵어 간 밤, 표사들이 술김에 서로 초식을 자랑했다. 몰래 따라 해 보았다.', '관병이 들이닥쳐 손님 하나를 끌고 갔다. 주인은 아무것도 못 본 척했다.'],
     광산: ['굴 안은 낮에도 밤이다. 기침하는 어른들 사이에서 돌을 나른다.', '굴이 무너져 셋이 묻혔다. 감독은 다음 날 셋을 더 사 왔다.', '돌을 지고 비탈을 오르내리다 보니 어깨가 단단해졌다.', '밤마다 손바닥 물집을 터뜨린다. 이제는 굳은살이 박여 아프지도 않다.', '함께 끌려온 아이가 열병으로 죽었다. 이름도 끝내 몰랐다.'],
@@ -273,7 +274,7 @@ H.soldYear = function* (P) {
   }
   // 같은 장면이 해마다 되풀이되지 않게 차례로 꺼낸다
   if (!cap.order) cap.order = SCENE.map((_, i) => i).sort(() => P.R() - 0.5);
-  const scene = yrs<=SCENE.length?SCENE[cap.order[yrs-1]]:`${cap.owner}에서 보낸 ${yrs}번째 해다. ${cap.learnAttempts?'지난 '+cap.learnAttempts+'번의 엿보기에서 익힌 조각 '+(cap.learnProgress||0)+'을 잊지 않으려 했다. ':''}${cap.escapeAttempts?'탈출을 시도하다 붙잡혔던 초소를 피해 움직일 때를 살폈다. ':''}지난해와 달라진 교대와 일거리를 살핀 뒤 이번에 할 일을 정했다.`;
+  const scene = yrs<=SCENE.length?SCENE[cap.order[yrs-1]]:`${cap.owner}에서 보낸 ${yrs}번째 해다. ${cap.learnAttempts?(cap.learnAttempts>=3?'여러 차례':'몇 차례')+' 엿보며 주워 담은 것을 잊지 않으려 되뇌었다. ':''}${cap.escapeAttempts?'탈출을 시도하다 붙잡혔던 초소를 피해 움직일 때를 살폈다. ':''}지난해와 달라진 교대와 일거리를 살핀 뒤 이번에 할 일을 정했다.`;
   const c = yield { ask: `${cap.owner}, ${yrs}년째`, text: scene, options: opts, month: mo };
   const t = (opts[c]||opts[0])[0]; say(P, scene, 'muted', mo); say(P, `▸ ${t}`, 'pick', mo);
   if (/몸값을 치르고/.test(t)) { P.wealth -= cap.debt; return free(P, `모은 돈으로 몸값을 치렀다. 문서가 불길 속에서 오그라들었다.`, mo); }
@@ -306,6 +307,8 @@ function free(P, line, mo, fled, how = 'paid') {
   const { say, gainTrait } = I();
   const cap = P.captivity;for(const n of P.bonds)if(n.family&&!['배우자','자식'].some(r=>n.rels.includes(r)))n.apart=true; P.captivity = null; P.plan = '생업';P.flags.leftHome=P.year;P.flags.independentSince=P.year;
   say(P, line, 'big', mo);
+  /* 풀려난 해의 나머지 일(앞날 정하기·이번 달 할 일)은 정월부터 흐른다. 풀려난 일을 그 앞으로 당겨 달이 거꾸로 가지 않게(2026-12-16 정독: 시월에 풀려났는데 그 뒤에 정월 일이 나왔다) */
+  if (P._soldAt) { const [c, k] = P._soldAt; for (const l of c.lines.slice(k)) if (l.m) l.m = 1; P._soldAt = null; } P.month = 1; mo = 1;
   const mode=fled?'escaped':how;(P.captivityHistory||(P.captivityHistory=[])).push({year:P.year,mode,remainingDebt:cap.debt});
   gainTrait(P, '팔려 갔던 아이', fled ? '팔려 간 곳에서 달아났다.' : how==='released'?'몸값을 면제받고 풀려났다.':'몸값을 치르고 풀려났다.');
   if (fled) P.flags.fledSold = P.year;

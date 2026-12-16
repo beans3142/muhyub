@@ -470,7 +470,7 @@ function* masterName(P) {
 function* headName(P) {
   const i = I(), J = i.J, m = P.member; if (!m || m.kind === '속가' || m.kind === '객경' || m.kind === '고용') return false;
   const f = i.facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad) || !['정', '중'].includes(f.t)) return false;
-  if (P.realm < 3 || stage(P) < 1 || list(P).some(e => e.from === '장문인') || P.R() > 0.1) return false;
+  if (P.realm < 3 || stage(P) < 1 || list(P).some(e => e.from === '장문인') || P.flags.headNameAsked || P.R() > 0.1) return false; /* 사양한 이름을 해마다 다시 내리지 않는다(2026-12-16 정독: 같은 이름을 세 번 내렸다) */
   const A = artInfo(P), ph = phaseOf(P), mark = LIFE.sectMark ? LIFE.sectMark(f) : [f.n.slice(0, 2), A.W];
   if (!mark[0]) return false;
   const W = A.k ? A.W : mark[1];
@@ -479,7 +479,7 @@ function* headName(P) {
   const head = f.lad === 'clan' ? '가주' : '장문인';
   const text = `${J(head, '이가')} 대전으로 나를 불렀다. 장로들이 늘어서 있었다. "${f.n}의 이름을 밖에서 높였다. 오늘부터 너를 ${J('「' + nm + '」', '이라')} 부르겠다. ${mark[0]} 두 글자를 욕되게 하지 마라."`;
   const ch = yield* ask(P, `${J(head, '이가')} 내린 이름`, text, [['엎드려 받든다', `${J('「' + nm + '」', '이가')} 붙는다. 사문 평판 +5`], ['과분하다며 사양한다', '사문 평판 +2']], null, [6, 1]);
-  cnt(P, 'headAsk');
+  cnt(P, 'headAsk'); P.flags.headNameAsked = P.year;
   if (ch === 1) { i.repAdd(P, f.id, 2, true); i.say(P, `${J(head, '은는')} 고개를 끄덕였다. "겸손도 이름값이다."`, 'ok'); return true; }
   i.repAdd(P, f.id, 5, true);
   add(P, { n: nm, side: 'all', from: '장문인', who: `${f.n} ${head}`, fame: 30 + 4 * stage(P), why: `${f.n} ${J(head, '이가')} 내린 이름이다`, ph, tier: ph === 'old' ? tierOf(P) : null }, { replace: false, line: `${f.n} ${J(head, '이가')} 내린 ${J('「' + nm + '」', '이가')} 문 밖으로 퍼졌다. 사형제들이 그 이름으로 나를 불렀다.` });
