@@ -346,6 +346,22 @@ const L = LIFE, V = L.V3;
   P.realm = 3; const tip = L.GA.axis1(P).tip; ok('실력이 모자라면 호칭은 두고 풀이 말로만 알린다(' + tip + ')', /티를 다 벗지 못했다|서툴다/.test(tip) && !/[0-9]/.test(tip));
   P.realm = 0; P.flags.crippled = true; ok('단전이 깨진 폐인은 폐인으로 보인다', L.GA.tile(P) === '폐인'); P.flags.crippled = false;
 }
+{ // 2026-12-17 사용자: 싸움에서 닳는 내력은 다음 판으로 이어진다. 같은 달 연전은 덜 찬 채, 달이 바뀌면 다시 찬다
+  const P = V2.create({ seed: 6161, start: 'jeong' }); L._curP = P; L.run(P).next(); const Q = L.QC;
+  P.realm = 3; P.stage = 0; P.wounds = []; delete P.qiLeft; if (L.FOUNDATION) L.FOUNDATION.state(P).formed = true;
+  ok('처음 싸움은 가득 찬 채', Q.qiStart(P) === 1);
+  Q.qiSpend(P, 0.1); const same = Q.qiStart(P);
+  ok('같은 달 연전은 덜 찬 채(' + same.toFixed(2) + ')', same > 0.1 && same < 0.5);
+  ok('장면 싸움 판의 내력도 그 값에서 시작', Q.bout(P, L._in.makeNpc(P, '산적', [0, 0])).qi === Math.round(100 * same));
+  P.wounds = [{ k: '내상', lv: 2, left: 3 }]; ok('내상이 있으면 더디게 찬다', Q.qiStart(P) < same); P.wounds = [];
+  P.month = (P.month % 12) + 1; if (P.month === 1) P.year++; ok('달이 바뀌면 다시 가득', Q.qiStart(P) === 1);
+  ok('쉽게 이긴 판보다 밀린 판이 더 쓴다', Q.qiRollSpend('대승') < Q.qiRollSpend('신승') && Q.qiRollSpend('신승', { lethal: true }) > Q.qiRollSpend('신승'));
+  Q.qiSpend(P, 0.1); const t = L.GA.axis2(P); ok('왼쪽 내공 칸에 단전이 허한 것이 보이고 숫자가 없다(' + t.s + ')', /단전이/.test(t.s) && !/[0-9]/.test(t.tip));
+  P.realm = 0; Q.qiSpend(P, 0.1); ok('범인은 내력을 적지 않는다', P.qiLeft == null);
+  // 굴림 싸움에서도 연전은 승산을 깎는다: 같은 상대·같은 씨앗으로 가득 찬 판과 바닥난 판의 승률
+  const winRate = left => { let w = 0; for (let k = 0; k < 60; k++) { const Z = V2.create({ seed: 7000 + k, start: 'jeong' }); L._curP = Z; L.run(Z).next(); Z.realm = 3; Z.auto = true; if (L.FOUNDATION) L.FOUNDATION.state(Z).formed = true; if (left != null) Q.qiSpend(Z, left); else delete Z.qiLeft; const n = L._in.makeNpc(Z, '산적', [0, 0]); n.realm = 1; const g = L._in.fight(Z, n, { quiet: true, noGap: true, noScene: true, noBout: true }); let r = g.next(); while (!r.done) r = g.next(0); if (r.value && r.value.win) w++; rec = rec && !!Z.qiLeft && Z.qiLeft.v < 1; } return w; }; let rec = true;
+  const full = winRate(null), dry = winRate(0); ok('굴림 싸움: 단전이 마른 채 싸우면 덜 이긴다(' + full + '/' + dry + ')', dry < full); ok('싸운 뒤에는 쓴 내력이 적힌다', rec);
+}
 { // 설계 8.2 수배를 내리는 길: 자수·중재·공·(교) 동문 바치기
   const run = (P, o) => { P.auto = true; const g = o.go(); let r = g.next(), k = 0; while (!r.done && k++ < 5000) r = g.next(0); };
   const mk = (fid, lv, seed) => { const P = V2.create({ seed, start: 'il' }); L._curP = P; L.run(P).next(); P.age = 30; P.realm = 3; P.wealth = 50; P.member = null; P.flags.heat = { [fid]: { lv, y: P.year, how: 'flee' } }; P.flags.apostate = { fid, y: P.year }; return P; };

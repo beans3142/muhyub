@@ -75,7 +75,11 @@ const infOf = (lv, k) => 1 + (INFUSE[Math.min(6, lv || 0)] - 1) * qk(k);
 const guardOf = (lv, k) => GUARD[Math.min(6, lv || 0)] * qk(k);
 GA.guard = P => { const lv = LIFE.QC ? LIFE.QC.lv(P) : 0, k = I().effQi(P) / Math.max(1, I().REQQI[P.realm] || 1); return { lv, v: guardOf(lv, k), inf: infOf(lv, k) }; };
 const guardWord = lv => lv >= 5 ? '호신강기' : lv >= 2 ? '기를 둘러 막는다' : '';
-GA.axis2 = P => { const y = I().effQi(P), g = GA.guard(P); return { k: '내공', v: GA.gapja(y), s: guardWord(g.lv), tip: `${Math.round(y)}년을 쌓았다. 정순도는 ${Math.round(P.pur || 0)}%.${g.lv >= 5 ? ' 몸 둘레에 강기의 막을 세워 칼과 기를 막는다.' : g.lv >= 2 ? ' 몸에 내력을 둘러 날을 밀어낸다.' : ''}` }; };
+// 쌓은 내공은 갑자로, 맑기는 말로(플레이어 글에 숫자 금지). 앞선 싸움에 내력을 써서 단전이 덜 찼으면 그것도 보인다(2026-12-17, engine/qi.js QC.qiStart)
+GA.axis2 = P => { const y = I().effQi(P), g = GA.guard(P), pur = P.pur || 0, q = LIFE.QC && LIFE.QC.qiStart ? LIFE.QC.qiStart(P) : 1;
+  const clear = pur >= 90 ? '기운이 아주 맑다' : pur >= 70 ? '기운이 맑은 편이다' : pur >= 50 ? '기운이 조금 탁하다' : '기운이 탁하다';
+  const low = q < 0.4 ? '단전이 허하다' : q < 0.85 ? '단전이 덜 찼다' : '';
+  return { k: '내공', v: GA.gapja(y), s: low || guardWord(g.lv), tip: `${GA.gapja(y)}. ${clear}.${g.lv >= 5 ? ' 몸 둘레에 강기의 막을 세워 칼과 기를 막는다.' : g.lv >= 2 ? ' 몸에 내력을 둘러 날을 밀어낸다.' : ''}${low ? ' 앞선 싸움에 내력을 써서 단전이 아직 다 차지 않았다. 이달에 또 싸우면 덜 찬 채로 맞선다. 달이 바뀌면 운기조식으로 다시 찬다.' : ''}` }; };
 
 // ---------- 외공 ----------
 // 외공의 단계(2026-12-08 사용자: 한글 재질로, 단계를 더 잘게, 못한 단계도). 단단한 재질일수록 위이고 마지막 둘은 도검불침·금강불괴.

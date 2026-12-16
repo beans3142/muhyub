@@ -347,6 +347,7 @@ SC.duel = function* (P, n, opts, per) {
   if (unaware) A.push(['먼저 친다', TIP('first', '상대가 아직 나를 알아채지 못한 것 같다'), 'fore']);
   if ((i.myMen(P) || 0) > 0 && !opts.spar) A.push(['수하를 불러 함께 친다', TIP('men', '머릿수로 누를 수 있을 것 같다'), 'fore']);
   const bout = LIFE.QC ? LIFE.QC.bout(P, n, opts) : null;
+  if (bout && !opts.quiet && LIFE.QC.qiNote(bout.qi / 100)) i.say(P, LIFE.QC.qiNote(bout.qi / 100), 'muted'); // 앞선 싸움에 쓴 내력(2026-12-17)
   if (bout && !routine) A.push(...LIFE.QC.planOpts(P, n, bout));
   if (!opts.spar) A.push(['물러난다', TIP('retreat', '몸을 빼면 체면이 깎일 것 같다'), 'fore']);
   const a = ambush ? 0 : yield { ask: title, text: `${LIFE._in.J(per.txt, opts.spar ? '과와' : '이가')}${opts.spar ? ' 마주 섰다.' : unaware ? ' 저만치 보인다.' : ' 앞을 막았다.'}${opts.hurtNote ? ' 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.' : ''}${LIFE.talk && !unaware ? ' ' + LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : ''}${place ? `<div class="sense">${place.trim()}</div>` : ''}${sense}${opts.fore || ''}${unaware ? '<div class="sense">상대는 아직 이쪽을 알아채지 못했다.</div>' : ''}`, who: n, options: A }; // fore: 엔진 사건(원수·설욕)의 낌새 한 줄(T15)
@@ -440,7 +441,7 @@ SC.duel = function* (P, n, opts, per) {
   if (bout && bout.myArm) m -= 0.2;
   delete P._duelM;
   const expect = lastOk === true || (lastOk == null && (m >= 1 || (routine && !ambush && m >= 0.5))) ? 'win' : lastOk === false || (lastOk == null && m <= -1) ? 'lose' : null;
-  const r = yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, res, expect, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) }));
+  const r = yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, res, expect, boutQi: bout ? Math.max(0, bout.qi) / 100 : null, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) }));
   return r;
 };
 

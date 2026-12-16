@@ -103,13 +103,33 @@ QC.eye = function (P) {
 // 한 싸움 안의 숨(sta)과 내력(qi)은 100에서 줄어든다. 수마다 드는 몫이 다르고(몰아치기·강기는 크다), 버티는 힘(체력·지속, 내공의 두께)이 클수록 덜 준다.
 // 숨이 바닥나면 판정이 무거워지고, 상대의 숨이 먼저 바닥나면 진짜 빈틈이 잦아진다. 합이 이어질수록 숨의 차이가 기세로 넘어간다
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// ---------- 싸움 사이에 이어지는 내력(2026-12-17 사용자: 내공은 그릇과 쌓은 양, 싸움에서 닳는 내력이 따로 있다) ----------
+// 판마다 내력이 가득 찬 채 시작하던 것을 바꾼다. 앞선 싸움에서 쓴 만큼 덜 찬 채 다음 판에 들어선다.
+//  · 같은 달 안의 연전·추격: 숨을 돌린 만큼(남은 몫의 삼 할 남짓)만 되찾는다. 내상이 있으면 그 절반
+//  · 한 달이 지나면 운기조식으로 다 되찾는다
+// 기록은 P.qiLeft = { v: 남은 몫(0~1), y, m }. 단전이 없는 사람(범인·폐인)은 쓰지 않는다
+const QI_BACK = 0.35;
+QC.qiStart = function (P) {
+  const q = P && P.qiLeft; if (!q || !(q.v < 1)) return 1;
+  const gap = (P.year - q.y) * 12 + ((P.month || 0) - (q.m || 0)); if (gap !== 0) return 1;
+  const inner = (P.wounds || []).some(w => w.k === '내상' && w.left > 0);
+  return Math.min(1, Math.max(0.05, q.v + (1 - q.v) * QI_BACK * (inner ? 0.5 : 1)));
+};
+QC.qiSpend = function (P, left) {
+  if (!P || !(P.realm >= 1) || (LIFE.FOUNDATION && !LIFE.FOUNDATION.hasDan(P))) { if (P) delete P.qiLeft; return; }
+  P.qiLeft = { v: Math.max(0, Math.min(1, left)), y: P.year, m: P.month || 0 };
+};
+// 굴림으로 정한 싸움이 쓴 내력: 쉽게 이길수록 덜, 밀릴수록·목숨을 걸수록 더 쓴다
+QC.qiRollSpend = (stage, opts) => ({ 대승: 0.15, 승: 0.3, 신승: 0.55, 패: 0.6, 대패: 0.75 }[stage] || 0.4) * (opts && opts.spar ? 0.5 : opts && opts.lethal ? 1.2 : 1);
+// 판에 들어설 때 한 줄: 앞선 싸움에 내력을 많이 써서 허하다
+QC.qiNote = s => s >= 0.7 ? '' : s >= 0.4 ? '앞선 싸움에 내력을 적잖이 썼다. 단전이 아직 다 차지 않았다.' : '앞선 싸움에 내력을 거의 다 썼다. 단전이 허하다.';
 QC.bout = function (P, n, opts) {
   const b = { read: 0, turn: 0, habit: null, seen: 0, sta: 100, qi: 100, fsta: 100, fqi: 100, plan: null, feint: 0, foeArm: false, myArm: (P && P.wounds || []).some(w => w.left > 0 && w.lv >= 2 && /팔|어깨/.test(w.part || '')), said: {} }; // 이미 팔을 다쳐 들어온 판은 처음부터 팔이 성치 않다
   if (!P || !n) return Object.assign(b, { mEnd: 1, qEnd: 1, fEnd: 1, fqEnd: 1 });
   const i = I(), sty = LIFE.npcStyle && !n.beast ? LIFE.npcStyle(P, n) : '강';
   // 절정 무인의 바탕값(체력 60·지속 55 안팎, engine/forms.js NORM)을 1로 본다
   b.mEnd = clamp((i.baseOf(P, '체력') / 0.6 + i.baseOf(P, '지속') / 0.55) / 200, 0.4, 2.2);
-  b.qEnd = clamp(i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1), 0.4, 2.2);
+  b.qEnd = clamp(i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1), 0.4, 2.2); b.qi = Math.round(100 * QC.qiStart(P)); // 앞선 싸움에서 쓴 내력은 다 차지 않은 채 들어선다
   if (LIFE.BS) { b.mEnd *= LIFE.BS.endMul(P); b.qEnd *= LIFE.BS.qiMul(P); b.fsta -= LIFE.BS.dread(P); } // 세부 능력치: 지구력·폐활량·내력 순환, 살기
   b.fEnd = clamp(1 + ((n.realm || 0) - P.realm) * 0.15 + (sty === '유' ? 0.1 : sty === '강' ? -0.05 : 0) + (P.R() - 0.5) * 0.3 + (n.beast ? 0.2 : 0), 0.5, 2);
   b.fqEnd = clamp(1 + ((n.realm || 0) - P.realm) * 0.2 + (P.R() - 0.5) * 0.3, 0.4, 2.2);

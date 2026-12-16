@@ -3183,6 +3183,8 @@
       readLv: my.독 || 0,
       endur: L.BS && L.BS.endMul ? L.BS.endMul(P) : 1,
       hp: clamp(1 - (P.hurt || 0) * 0.15, 0.4, 1),
+      // 앞선 싸움에 쓰고 남은 내력으로 들어선다(engine/qi.js QC.qiStart, 2026-12-17)
+      qi: opts.qiStart != null ? clamp(opts.qiStart, 0.05, 1) : 1,
       exp: clamp((P.real || 0) / 600, 0, 1),
     };
     if (L.STA) {

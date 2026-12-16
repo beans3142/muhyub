@@ -1329,6 +1329,9 @@ function* fight(P, n, opts = {}) {
   if (opts.spar && LIFE.D && (yield* LIFE.D.sparResolve(P, n))) { res = '사생결단'; opts.sparKill = true; }
   // 25단계: 손으로 하는 싸움은 장면으로 나눈다(engine/scene.js). 장면이 마지막에 이 함수를 noScene으로 다시 부른다
   if (sceneFight(P, n, opts)) return yield* LIFE.SC.duel(P, n, opts, per);
+  // 앞선 싸움에 쓴 내력(engine/qi.js QC.qiStart). 장면을 거친 싸움은 장면이 이미 알렸고 그 판의 남은 내력(opts.boutQi)을 넘겨준다
+  const kidF = P.age < 15 && P.realm === 0, qiS = kidF || !LIFE.QC ? 1 : opts.boutQi != null ? opts.boutQi : LIFE.QC.qiStart(P);
+  if (!opts.noScene && !opts.quiet && LIFE.QC && LIFE.QC.qiNote(qiS)) say(P, LIFE.QC.qiNote(qiS), 'muted');
   if (opts.res) res = opts.res;
   if (opts.lethal && !P.auto && !opts.res && opts.expect !== 'easy') { // 장면이 이미 '쉬운 상대'로 본 싸움에 각오를 다시 묻지 않는다(2026-12-09 QA)
     const odds = guessOdds(P, n, per);
@@ -1396,7 +1399,7 @@ function* fight(P, n, opts = {}) {
   let played = null, boutSpec = null;
   if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !n.beast && P.alive && !opts.noBout && (opts.spar || (p > 0.06 && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
     const boutContext = { power: clamp((a / Math.max(.01, wuwei(P) * sMul)) * m * (opts.pMul || 1) * (afx ? afx.a : 1), .4, 2.5), foePower: afx ? afx.b : 1, guard: res === '신중' ? .05 : res === '동귀어진' ? -.08 : res === '사생결단' ? -.03 : 0, cost: res === '동귀어진' ? 1.5 : res === '사생결단' ? 1.25 : 1, variance: clamp(.2 / (tilt * (afx ? afx.tilt : 1)),.1,.4) };
-    boutSpec = LIFE.BOUT.specFromGame(LIFE,P,n,Object.assign({},opts,{boutContext}),p);
+    boutSpec = LIFE.BOUT.specFromGame(LIFE,P,n,Object.assign({},opts,{boutContext,qiStart:qiS}),p);
     { // 지면 죽는가를 판에 들어가기 전에 굴려 둔다. 판의 끝 글(「죽었다」)과 이 생의 결말이 같게(2026-12-15 사용자)
       const mercPre = opts.lethal && !opts.spar && (n.t === '사' || n.t === '마' || RE_BANDIT.test(n.role || '') || /살수|자객|마두|흉적|복면|추살|습격|사냥개|인신매매/.test(n.role || ''));
       const lkPre = opts.subdued || (P.age < 15 && !opts.lethal) ? 0 : opts.lethal ? 0.4 : 0.06, dm = afx ? afx.deathMul : 1;
@@ -1407,6 +1410,8 @@ function* fight(P, n, opts = {}) {
     if (!played || !played.stage) played = null;
     else { if(played.subdued){opts.wasLethal=!!opts.lethal;opts.lethal=false;opts.subdued=true;} P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled, wound: played.wound && played.wound.lv ? played.wound : null, used: true, y: P.year, mo: P.month }; } // 싸우며 얻은 깨달음·상대의 몸에 남은 것은 승패 줄 다음에 적는다(아래)
   }
+  // 굴림으로 정하는 싸움: 단전이 덜 찬 채 들어서면 승산이 줄어든다(장면 싸움은 장면 안의 수가 이미 내력을 따졌다)
+  if (!played && opts.boutQi == null && qiS < 1 && P.realm >= 1) p = clamp(p * (1 - (P.realm >= 4 ? 0.35 : 0.2) * (1 - qiS)), 0, 1); // 기를 내보내는 절정부터 내력이 더 크게 갈린다
   const u = P.R();
   let stage = played ? played.stage : u < 0.3 * p ? '대승' : u < 0.85 * p ? '승' : u < p ? '신승' : u < p + 0.7 * (1 - p) ? '패' : '대패';
   if (!played && stage === '대패' && P.real > 500 && P.R() < Math.min(0.25, (P.real - 500) / 2000)) stage = '패';
@@ -1444,6 +1449,8 @@ function* fight(P, n, opts = {}) {
   if (!opts.quiet && P.bodyEdge && P.R() < 0.4) { const w0 = stage === '대승' || stage === '승' || stage === '신승'; const tl = { 반응: w0 ? ['상대의 손이 움직이기 전에 내 몸이 먼저 나갔다.', '상대의 어깨가 들썩이는 것을 보고 피했는데, 칼은 그 뒤에야 왔다.', '눈으로 쫓기 전에 발이 먼저 옆으로 비켜 있었다.'] : [], 굼뜸: w0 ? [] : ['한 박자 늦었다. 보고 나서 움직이면 이미 늦다.', '피했다고 생각한 순간 옷자락이 찢겼다. 몸이 눈을 따라가지 못한다.', '막을 자리는 보였는데 손이 반 뼘 모자랐다.'], 지속: w0 ? ['오래 끈 싸움이었다. 먼저 숨이 무너진 쪽은 상대였다.', '상대의 칼이 점점 느려졌다. 내 숨은 아직 고르다.', '백 합이 넘어가자 상대가 먼저 칼끝을 내렸다.'] : [], 지침: w0 ? [] : ['싸움이 길어지자 팔이 무거워졌다.', '숨이 턱까지 차올라 칼끝이 자꾸 아래로 처졌다.', '오십 합을 넘기자 다리가 내 것 같지 않았다.'] }[P.bodyEdge] || []; const t = tl.length ? tl[(P.flags.edgeN = (P.flags.edgeN || 0) + 1) % tl.length] : ''; const es = P.flags.edgeSay || (P.flags.edgeSay = {}), ek = P.bodyEdge + (w0 ? 1 : 0); if (t && !(es[ek] > P.year - 3)) { es[ek] = P.year; say(P, t, 'muted'); } }
   if (!opts.spar && (n.fid || n.org)) repAdd(P, n.fid || facIdByName(P, n.org), -8);
   const win = stage === '대승' || stage === '승' || stage === '신승';
+  // 이 판에 쓰고 남은 내력을 적는다. 같은 달 안에 또 싸우면 덜 찬 채 들어선다(engine/qi.js QC.qiStart)
+  if (LIFE.QC && !kidF) LIFE.QC.qiSpend(P, played && played.qi != null ? played.qi : opts.boutQi != null ? opts.boutQi : qiS - LIFE.QC.qiRollSpend(stage, opts));
   /* 그 생에서 가장 큰 싸움(v3 설계 9.3 공유 카드의 한 컷): 상대의 경지가 높을수록, 목숨을 걸었을수록 크다 */
   if (!kid && n && n.name) { const w = (n.realm || 0) * 10 + (opts.spar ? 0 : 6) + (opts.lethal ? 4 : 0) + ((n.rels || []).includes('원수') ? 5 : 0); if (!P.bigFight || w >= P.bigFight.w) { const a0 = byRole(P, '공격'); P.bigFight = { w, name: n.name, role: n.role || '', org: n.org || '', realm: n.realm || 0, stage, spar: !!opts.spar, age: P.age, art: a0 ? a0.def.n : '', g: a0 ? a0.def.g || '' : '', id: n.id ?? null, place: P.place, face: { name: n.name, role: n.role || '', fid: n.fid || null, realm: n.realm || 0, sex: n.sex, age: n.age, born: n.born, martial: n.martial, career: n.career || null, secular: n.secular || null } } /* face: 공유 카드 한 컷의 상대 그림(npcFace가 읽는 것만) */; } }
   // 23단계: 경지가 위인 상대와의 싸움은 남는 것이 크다. 이기면 경지 차이마다 실전이 크게 늘고, 져도 조금 더 남는다
