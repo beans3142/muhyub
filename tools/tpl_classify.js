@@ -12,12 +12,12 @@ for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/
 LIFE.init();
 const T = LIFE.TPL, out = {}, cnt = { 살림: 0, 합침: 0, 가둠: 0, 뺌: 0 };
 const txt = t => [t.n, t.s, ...(t.ch || []).flatMap(c => [c.t, c.r && c.r.ok, c.r && c.r.bad])].filter(Boolean).join(' ');
-const DESERT = /(사막|모래 폭풍|모래바람|오아시스|낙타 떼)/, SNOW = /(설원|빙하|얼음 벌판)/;
+const DESERT = /(사막|모래 ?폭풍|모래바람|오아시스|낙타 떼)/, SNOW = /(설원|빙하|얼음 벌판)/;
 // 문파 낱말을 쓰고 세력 조건이 없는 사건 아흔다섯 가운데, 낱말 바꾸기(V3.selfWords)로는 줄거리가 맞지 않는 것만 사람이 골랐다(2026-12-16).
 // 나머지(사형제의 질투, 사문 어른의 눈총 같은 것)는 방회·관·교에서도 「형제들·윗분」으로 읽혀 그대로 둔다
 const LOCK = {
   x_9_meeting: '문파', s_sect_exchange: '문파세가', cl_spy_hunt: '문파', gt_promotion: '문파세가', p13_disband_sect: '문파세가', p13_forbidden_room: '문파세가',
-  s4_rival_sect_marriage: '문파세가', v_lover_sect_ban: '문파세가', fl_cross_love: '문파세가', fl_cross_love2: '문파세가', sc_w_visit: '문파', sc_c_branch: '문파세가',
+  s4_rival_sect_marriage: '문파세가', v_lover_sect_ban: '문파세가', fl_cross_love: '문파세가', fl_cross_love2: '문파세가', sc_w_visit: '문파', sc_c_branch: '문파세가', s2_sect_war_front: '문파세가', p12_library: '문파세가', // 「숙적 문파와 전면전」·장경각: 표국·녹림 고용에게 오던 것(2026-12-16 계측)
 };
 const byTitle = {};
 for (const t of T) (byTitle[t.n] = byTitle[t.n] || []).push(t);
@@ -25,7 +25,7 @@ for (const t of T) {
   const s = txt(t), n = t.need || {};
   if (n.start || /^kp_|^hk_/.test(t.id)) { out[t.id] = ['살림']; cnt.살림++; continue; }
   if (LOCK[t.id]) { out[t.id] = ['가둠', LOCK[t.id]]; cnt.가둠++; continue; }
-  if (DESERT.test(t.s || '') && !(n.region || n.home || n.prov || n.place)) { out[t.id] = ['뺌', '사막']; cnt.뺌++; continue; }
+  if ((DESERT.test(t.s || '') || t.at === '사막') && !(n.region || n.home || n.prov || n.place)) { out[t.id] = ['뺌', '사막']; cnt.뺌++; continue; }
   if (SNOW.test(t.s || '') && !(n.region || n.home || n.prov || n.place)) { out[t.id] = ['뺌', '설원']; cnt.뺌++; continue; }
   const g = byTitle[t.n];
   if (g && g.length > 1 && t.n) { out[t.id] = ['합침', t.n]; cnt.합침++; continue; }

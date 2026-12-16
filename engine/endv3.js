@@ -187,7 +187,7 @@ const nat = n => LIFE.BOARD ? LIFE.BOARD.nature(n) : NATS[[...String((n && n.nam
 const bat = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
 const EPI = {
   스승: {
-    a: { 강직: '{n}은 내가 간 뒤에도 산문 앞 연무장에 섰다. 제자들 앞에서 내 이름은 꺼내지 않았지만, 내가 쓰던 목검은 버리지 않았다.', 인선: '{n}은 내 소식을 듣고 오래 말이 없었다고 한다. 그 해 겨울, 내 몫의 제사상을 손수 차렸다.', 중용: '{n}은 내가 남긴 것들을 조용히 정리했다. 쓸 만한 것은 어린 제자들에게 나눠 주었다.', 반골: '{n}은 "먼저 가는 놈이 어디 있느냐"고 술잔을 던졌다고 한다. 그리고 그 술잔을 다시 주워 들었다.', 유아: '{n}은 사람들 앞에서 내가 제 가르침을 받은 사람이라고 오래 자랑했다.' },
+    a: { 강직: '{n}은 내가 간 뒤에도 산문 앞 연무장에 섰다. 제자들 앞에서 내 이름은 꺼내지 않았지만, 내가 쓰던 목검은 버리지 않았다.', 인선: '{n}은 내 소식을 듣고 오래 말이 없었다고 한다. 그해 겨울, 내 몫의 제사상을 손수 차렸다.', 중용: '{n}은 내가 남긴 것들을 조용히 정리했다. 쓸 만한 것은 어린 제자들에게 나눠 주었다.', 반골: '{n}은 "먼저 가는 놈이 어디 있느냐"고 술잔을 던졌다고 한다. 그리고 그 술잔을 다시 주워 들었다.', 유아: '{n}은 사람들 앞에서 내가 제 가르침을 받은 사람이라고 오래 자랑했다.' },
     d: '{n}은 나보다 먼저 갔다. 그 가르침은 내 손에 남아 끝까지 함께했다.',
   },
   '옛 스승': { a: { _: '{n}과는 끝내 다시 마주 앉지 못했다. 내 부고를 들은 날, {n}은 문을 닫고 아무도 들이지 않았다고 한다.' }, d: '{n}과는 화해하지 못한 채 서로 다른 길에서 먼저 그가 갔다.' },
@@ -266,8 +266,9 @@ E3.cardLines = function (P, v) {
 E3.fightLine = function (P) {
   const f = P.bigFight; if (!f) return null;
   const R = ['범인', '삼류', '이류', '일류', '절정', '초절정', '화경', '현경', '생사경'];
-  const win = /승/.test(f.stage), rw = f.realm >= 4 ? `${R[Math.min(8, f.realm)]} 고수` : f.realm >= 1 ? `${R[f.realm]} 무인` : '무공 없는 사람', who = `${f.org ? f.org + '의 ' : ''}${rw} ${f.name}`;
+  const win = /승/.test(f.stage) && f.stage !== '무승부', rw = f.realm >= 4 ? `${R[Math.min(8, f.realm)]} 고수` : f.realm >= 1 ? `${R[f.realm]} 무인` : '무공 없는 사람', who = `${f.org ? f.org + '의 ' : ''}${rw} ${f.name}`;
   const res = f.stage === '대승' ? '크게 이겼다' : f.stage === '신승' ? '간신히 이겼다' : win ? '이겼다' : /동귀어진/.test(f.stage) ? '함께 쓰러졌다' : f.stage === '무승부' ? '승부를 가리지 못했다' : '졌다';
-  return LIFE.numFix(`${LIFE.ageWord(f.age)}, ${J(who, '과와')} ${f.spar ? '겨뤄' : '목숨을 걸고 싸워'} ${res}.${f.art ? ` 손에 쥔 것은 「${f.art}」${bat(f.art) ? '이었다' : '였다'}.` : ''}`);
+  const body = win ? `${J(who, '과와')} ${f.spar ? '겨뤄' : '목숨을 걸고 싸워'} ${res}` : `${who}와의 ${f.spar ? '겨룸' : '목숨을 건 싸움'}${/함께/.test(res) ? ' 끝에' : '에서'} ${res}`.replace(/([가-힣])와의/, (m, c) => (c.charCodeAt(0) - 0xac00) % 28 ? c + '과의' : m); // 「싸워 졌다」는 말이 안 된다
+  return LIFE.numFix(`${LIFE.ageWord(f.age)}, ${body}.${f.art ? ` 손에 쥔 것은 「${f.art}」${bat(f.art) ? '이었다' : '였다'}.` : ''}`);
 };
 })(typeof window !== 'undefined' ? window : globalThis);

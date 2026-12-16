@@ -69,7 +69,7 @@ const TRIGGER = {
   wanderer: P => { const s = st(P); if (s.wanderY !== P.year) { s.wanderY = P.year; if (!P.member && !P.force && P.realm >= 1 && P.age >= 18 && P.age <= 35 && !(P.career && /생업/.test(P.plan))) s.wander++; else s.wander = 0; } return s.wander < 4 || fired(P, 'wander') ? null : ["wander", { years: LIFE.yearsWord(s.wander) }]; },
   sectDecade: P => { const f = memberF(P), m = P.member; return !f || f.lad !== 'sect' || P.year - m.since < 10 || P.age < 25 || P.age > 45 || fired(P, 'dec' + m.fid) ? null : ['dec' + m.fid, { sect: f.n, years: LIFE.yearsWord(P.year - m.since) }]; },
   // 부모를 여읜 해: 가업·고향·유품
-  parentDied: P => { const p = P.bonds.find(b => (b.rels.includes('아버지') || b.rels.includes('어머니')) && b.died != null && P.year - b.died <= 1 && !fired(P, 'pd' + b.id)); if (!p || P.age < 16 || P.age > 50 || fired(P, 'pdAny')) return null; st(P).parentId = p.id; return ['pdAny', { parentGa: I().J(`${p.rels.includes('아버지') ? '아버지' : '어머니'} ${p.name}`, '이가'), home: (G.PLACES2[P.home] || {}).n || '고향' }]; },
+  parentDied: P => { const p = P.bonds.find(b => (b.rels.includes('아버지') || b.rels.includes('어머니')) && b.died != null && P.year - b.died <= 1 && !fired(P, 'pd' + b.id)); if (!p || P.age < 16 || P.age > 50 || fired(P, 'pdAny')) return null; st(P).parentId = p.id; return ['pdAny', { parentGa: I().J(`${p.rels.includes('아버지') ? '아버지' : '어머니'} ${p.name}`, '이가'), home: (G.PLACES2[p.home] || G.PLACES2[P.home] || {}).n || '고향' }]; }, /* 부모가 살던 집이다. 내가 옮겨 산 고을이 아니다(2026-12-16 1배 QA: 화산 아버지가 죽자 「성도의 집」) */
   // 처음 큰 대회에서 우승한 다음 해: 이름이 났을 때 무엇을 할 것인가
   firstWin: P => { const w = ['무림대회 우승', '용봉지회 우승', '천하제일 비무대회 우승'].find(a => P.ach.has(a)); if (!w || fired(P, 'win') || P.age < 16) return null; return ['win', { win: w.replace(/ 우승$/, '') }]; },
   driftDark: P => { const f = memberF(P); return !f || f.t !== '정' || P.align > -20 || fired(P, 'dark') ? null : ['dark', { sect: f.n }]; },
@@ -141,6 +141,7 @@ F.fx = function (P, e, npc, t) {
   if ((m = e.match(/^seek:(.+)$/))) { seek(P, m[1]); return true; }
   if (e === 'career:home') { if (!P.career) { const h = P.flags.homeCareer && (G.CAREERS || []).find(c => c.id === P.flags.homeCareer); if (h) In.setCareer(P, h.id, '가업을 이어 '); else { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } } return true; }
   if (e === 'career:auto') { if (!P.career) { const c = bestCareer(P); if (c) In.setCareer(P, c.id, ''); } return true; }
+  if (e === 'parentHome') { const p = P.bonds.find(b => b.id === st(P).parentId), to = p && G.PLACES2[p.home] ? p.home : P.home; P.home = to; if (to && to !== P.place) (In.relocate || In.moveTo)(P, to); return true; } // 부모 집을 물려받으면 그 고을이 내 집이다
   if (e === 'home') { if (P.home && P.home !== P.place) (In.relocate || In.moveTo)(P, P.home); return true; } // 고향에 자리를 잡으면 아내와 아이도 함께 간다
   if (e === 'far') { In.moveTo(P, In.nearPlace(P, 300)); return true; }
   if ((m = e.match(/^infamy-(\d+)%$/))) { const k = 1 - +m[1] / 100; P.infamy *= k; P.infamyMax *= k; return true; }

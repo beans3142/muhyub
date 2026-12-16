@@ -139,8 +139,9 @@ function* ask(P, title, text, n, opts) {
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${l[ch].t}`, 'pick', P.month);
   if (n && typeof n === 'object') (n.log = n.log || []).push(`${P.age}세 · ${title}`); // 인연 연대기
   P.curPick=l[ch].t;
+  const b0 = n && typeof n === 'object' ? (n.bond || 0) : 0, w0 = P.wealth || 0, foe0 = n && (n.rels || []).includes('원수');
   yield* l[ch].go(P, n);
-  if (LIFE.RP && n && typeof n === 'object' && P.alive) { LIFE.RP.noteEvent(P, n, title, l[ch].t); LIFE.RP.saw(P, n); }
+  if (LIFE.RP && n && typeof n === 'object' && P.alive) { const bd = (n.bond || 0) - b0; LIFE.RP.noteEvent(P, n, title, l[ch].t, true, { bond: bd, gave: (P.wealth || 0) < w0 && bd > 0, enemy: !foe0 && (n.rels || []).includes('원수') }); LIFE.RP.saw(P, n); }
   return l[ch].t;
 }
 const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;
@@ -230,7 +231,7 @@ const PEERS = [
   // 독을 다루는 집안 사람은 독 묻은 비수 하나에 숨이 넘어가지 않는다
   { k: 'hurt', on: (P, n) => P.realm >= 1 && (n.age || 20) >= 16, title: '쓰러진 동료',
     s: (P, n) => { const hf = n.fid || (LIFE.clanHome && LIFE.clanHome(P) && P.surname && String(n.name || '').startsWith(P.surname) ? P.member.fid : null), f = hf && I().facDef(hf), clan = f && f.lad === 'clan', poisonHouse = f && /독/.test((f.style && f.style.attr) || '');
-      const job = clan ? pk(P, ['가문의 약재 수레를 호송하다', '가문 땅의 경계를 돌다', '가주의 서찰을 들고 이웃 고을에 다녀오다']) : f ? pk(P, ['사문의 심부름길에', '사문의 표물을 호송하다', '산 아래 일을 보러 갔다가']) : pk(P, ['품삯 일을 나갔다가', '짐을 지고 고개를 넘다']);
+      const job = clan ? pk(P, ['가문의 약재 수레를 호송하다', '가문 땅의 경계를 돌다', '가주의 서찰을 들고 이웃 고을에 다녀오다']) : f && !/소작|농부|어부|점소이|장사|행상|머슴|일꾼|짐꾼/.test(n.role || '') ? pk(P, f.lad === 'escort' ? ['표물을 호송하다', '표행을 마치고 돌아오다'] : f.lad === 'sect' ? ['사문의 심부름길에', '산 아래 일을 보러 갔다가'] : [`${f.n}의 일로 길을 나섰다가`, '맡은 일을 보러 갔다가']) : pk(P, ['품삯 일을 나갔다가', '짐을 지고 고개를 넘다']); /* 하는 일은 그 사람의 자리대로: 소작농 벗이 「사문의 표물을 호송」하지 않는다(2026-12-16 1배 QA) */
       const how = pk(P, ['산길에서 산적 떼를 만났다', '정체 모를 복면인 셋에게 둘러싸였다'].concat(poisonHouse ? ['매복한 궁수의 화살을 맞았다'] : ['독 묻은 비수에 맞았다']));
       return `${J(n.name, '이가')} ${job} ${how}. 피투성이로 실려 왔다. 숨이 가늘다.`; },
     o: [
@@ -278,7 +279,7 @@ const MEN = [
 // ---------- 제자 ----------
 const DISC = [
   { k: 'stray', on: (P, n) => (n.age || 15) >= 14, title: '제자의 곁눈질',
-    s: (P, n) => `제자 ${J(n.name, '이가')} 몰래 다른 무공 책을 들여다보다 들켰다. ${pk(P, ['빠른 길을 약속하는 사파의 심법이다', '이름난 문파의 비급을 베낀 것이다', (LIFE.MAD && LIFE.MAD.demon(P)) || (P.member && (I().facDef(P.member.fid) || {}).t === '마') ? '다른 교단의 사술 섞인 마공이다' : '피 냄새 나는 마공의 초입이다'])}. "사부님 무공은 너무 느립니다."`,
+    s: (P, n) => `제자 ${J(n.name, '이가')} 몰래 다른 무공 책을 들여다보다 들켰다. ${pk(P, ['빠른 길을 약속하는 사파의 심법이다', '이름난 문파의 비급을 베낀 것이다', (LIFE.MAD && LIFE.MAD.demon(P)) || (P.member && (I().facDef(P.member.fid) || {}).t === '마') ? '다른 교단의 사술 섞인 마공이다' : '피 냄새 나는 마공의 초입이다'])}. ${J(n.name, '이가')} 고개를 들고 말했다. "사부님 무공은 너무 느립니다."`, /* 말한 사람을 밝힌다. 대사가 「나」로 붙던 것(2026-12-16 1배 QA) */
     o: [
       { t: '엄하게 꾸짖고 책을 태운다', go: function* (P, n) { say(P, `책을 태웠다. ${J(n.name, '이가')} 무릎을 꿇었지만 눈에 불만이 남았다.`, 'muted'); yield* fx(P, ['bond-5'], n); } },
       { t: '그 길의 끝을 직접 보여 준다', h: '제자보다 경지가 높아야 한다', need: (P, n) => P.realm >= (n.realm || 0) + 1, go: function* (P, n) { say(P, `제자 앞에서 그 책의 초식을 펼쳐 보이고, 내 무공으로 하나하나 깨뜨렸다. "빠른 길은 빨리 막힌다." 제자가 오래 말이 없다가 고개를 숙였다. ${voice(P, n)}`, 'ok'); yield* fx(P, ['bond+12'], n); } },

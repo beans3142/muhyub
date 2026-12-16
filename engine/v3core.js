@@ -189,7 +189,7 @@
       const st = B.stage(n), nat = B.nature(n), master = (n.rels || []).some(r => ['스승', '사부'].includes(r));
       if (master) {
         if (nat === '강직') { n.rels = n.rels.filter(r => !['스승', '사부'].includes(r)).concat('옛 스승', ...(lv >= 2 ? ['추적자'] : [])); n.bond = Math.min(n.bond || 0, -30); say(lv >= 2 ? `${J(n.name, '이가')} 내 이름을 문서에서 지웠다는 말이 들렸다. 그리고 직접 나를 찾아 나섰다고 했다. 가르친 사람이 거둬들이겠다는 것이다.` : `${J(n.name, '이가')} 내 이름을 문서에서 지웠다는 말이 들렸다. 그 뒤로 누가 내 이름을 꺼내면 자리를 떴다고 한다.`, 'ng'); }
-        else if (nat === '인선') { const H = P.flags.heat && P.flags.heat[fid]; if (H && H.lv > 1 && H.lv < 4) H.lv--; say(`떠나던 밤 ${J(n.name, '이가')} 뒷문 빗장을 열어 두었다. 아무 말도 하지 않았다. 쫓는 이들은 그 문 쪽을 맨 나중에 뒤졌다.`); }
+        else if (nat === '인선') { const H = P.flags.heat && P.flags.heat[fid]; if (H && H.lv > 1 && H.lv < 4) H.lv--; i.addAch(P, '문을 열어 둔 스승'); say(`떠나던 밤 ${J(n.name, '이가')} 뒷문 빗장을 열어 두었다. 아무 말도 하지 않았다. 쫓는 이들은 그 문 쪽을 맨 나중에 뒤졌다.`); }
         else if (nat === '중용') { const c = Math.max(0.5, Math.round((P.wealth || 0) * 0.1 * 100) / 100), H = P.flags.heat && P.flags.heat[fid]; if ((P.wealth || 0) >= c) { P.wealth -= c; if (H && H.lv > 1 && H.lv < 4) H.lv--; say(`${J(n.name, '이가')} 사람을 보내 값을 불렀다. ${i.money(c)}을 건네자 ${J(n.name, '은는')} 내가 간 길을 모른다고 했다.`, 'muted'); } }
         else { n.rels = n.rels.filter(r => !['스승', '사부'].includes(r)).concat('옛 스승'); n.bond = Math.min(n.bond || 0, -10); say(`${J(n.name, '은는')} 내가 떠났다는 말을 듣고 한동안 아무것도 하지 않았다고 했다. 그 뒤로 내 이름을 입에 올리지 않았다.`, 'muted'); }
         continue;
@@ -271,7 +271,7 @@
     const C = G.TPL_CLASS, c = C && C[t.id]; if (!c || c[0] === '살림') return true;
     if (c[0] === '가둠') { const f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid), k = f ? V.kindOf(f) : null; return c[1] === '문파' ? ['문파', '불문'].includes(k) : ['문파', '불문', '세가'].includes(k); }
     if (c[0] === '합침') { const sib = V.mergeSibs()[t.id] || [], U = P.used || {}; return !sib.some(id => id !== t.id && U[id]); }
-    if (c[0] === '뺌') { const reg = (P.region || (P.home && P.home.r) || ''); return c[1] === '사막' ? /서역|새외|감숙|신강|청해|돈황|하서/.test(reg) : /북해|새외|요동|흑룡/.test(reg); }
+    if (c[0] === '뺌') { const reg = (P.region || (P.home && P.home.r) || ''); return c[1] === '사막' ? /서역|새외|감숙|대막|서장|신강|청해|돈황|하서/.test(P.region || '') : /북해|새외|요동|흑룡/.test(P.region || reg); }
     return true;
   };
   // 사람 카드와 관계 기록(설계 3.1·3.2)을 읽는 한 길. 기존 NPC 꼴(alive·died·rels·bond·temper·org·role)을 바꾸지 않고, 새 코드는 이 둘로만 읽는다
@@ -290,12 +290,24 @@
   };
   // edge(P, n): 단계(원수~지기 일곱)·정·관계 종류·은혜 원장(누가 누구에게 빚졌나). 은인·은혜 입은 이는 이름표가 아니라 원장으로 읽는다
   const STAGE7 = b => b >= 70 ? '지기' : b >= 40 ? '정분' : b >= 15 ? '친분' : b > -10 ? '면식' : b > -30 ? '냉담' : '불화';
+  // 은혜의 원장(설계 3.2): 은혜는 방향이 있는 기록 한 줄이다. cr 'me'는 내가 베푼 것(그 사람이 빚짐), 'them'은 그 사람이 베푼 것.
+  // 「은인」·「은혜 입은 이」 이름표는 이 원장에서 나오는 표시일 뿐이다. 데이터의 rel:은인·rel:은혜 입은 이 효과는 모두 meet를 거쳐 여기에 적힌다
+  V.debt = function (P, n, cr, what) {
+    if (!n || typeof n !== 'object') return;
+    (n.ledger = n.ledger || []).push({ cr, y: P.year, what: what || P._tplName || '' });
+    if (n.ledger.length > 12) n.ledger.splice(0, n.ledger.length - 12);
+    if (cr === 'me') n.owe = (n.owe || 0) + 1; else n.iowe = (n.iowe || 0) + 1;
+    const tag = cr === 'me' ? '은혜 입은 이' : '은인'; n.rels = n.rels || []; if (!n.rels.includes(tag) && !n.rels.includes('원수')) n.rels.push(tag);
+  };
+  // 갚았다: 가장 오래된 갚지 않은 빚 하나를 지운다(보은·은혜 갚기)
+  V.repay = function (P, n, cr) { const x = (n && n.ledger || []).find(e => e.cr === cr && !e.paid); if (!x) return false; x.paid = P.year; if (cr === 'me') n.owe = Math.max(0, (n.owe || 0) - 1); else n.iowe = Math.max(0, (n.iowe || 0) - 1); return true; };
   V.edge = function (P, n) {
     if (!n) return null;
     const rels = n.rels || [], foe = rels.some(r => ['원수', '숙적'].includes(r));
-    const ledger = [];
-    if (rels.includes('은인')) ledger.push({ creditor: n.id, debtor: 'me', what: '은혜' });
-    if (rels.includes('은혜 입은 이')) ledger.push({ creditor: 'me', debtor: n.id, what: '은혜' });
+    const ledger = (n.ledger || []).map(x => ({ creditor: x.cr === 'me' ? 'me' : n.id, debtor: x.cr === 'me' ? n.id : 'me', what: x.what || '은혜', y: x.y, paid: x.paid || null }));
+    if (!(n.ledger || []).length) { // 원장이 생기기 전 기록(옛 저장)은 이름표에서 읽는다
+      if (rels.includes('은인')) ledger.push({ creditor: n.id, debtor: 'me', what: '은혜' });
+      if (rels.includes('은혜 입은 이')) ledger.push({ creditor: 'me', debtor: n.id, what: '은혜' }); }
     if (n.owes != null) ledger.push({ creditor: 'me', debtor: n.id, what: '빚', y: n.owes });
     return { stage: foe ? '원수' : STAGE7(n.bond || 0), favor: n.bond || 0, kinds: rels.filter(r => !['은인', '은혜 입은 이'].includes(r)), ledger, since: n.since ?? null };
   };
@@ -306,12 +318,20 @@
     for (const l of Object.values(by)) for (const id of l) o[id] = l;
     return (V._sib = o);
   };
+  // 설계 7.3 「먼저 볼 사건」에서 처지가 어긋나게 나오던 것(2026-12-16 아흔여섯 생 계측): 그 사건만의 조건
+  const kindNow = P => { const f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid); return f ? V.kindOf(f) : null; };
+  V.FIT = {
+    m_find_runaway: P => P.age >= 18, // 열다섯 아이에게 부호가 달아난 첩을 잡아 오라 하지 않는다
+    st_deviation: P => { const rp = P.realmPractice; return !!(rp && rp.enteredYear != null && P.year - rp.enteredYear <= 3); }, // 「근래 경지를 서둘러 밀어붙였다」: 근래 경지에 든 사람만
+    sc_c_judge: (P, s) => !s.has('산적') && kindNow(P) !== '교', // 성의 비무대회 심판석은 마교 사람·산적에게 오지 않는다
+  };
   V.tplSitOk = function (P, t) {
     if (!V.tplClassOk(P, t)) return false;
     const s = V.sit(P);
     if (!V.canGo(P) && V.OUT_AT.test(t.at || '')) return false;
     if (s.has('관생') && t.need && t.need.lad === 'demon') return false;
-    if (s.has('산적') && /산적|녹림|도적 떼/.test(`${t.n || ''} ${t.s || ''}`) && /막아|막을|물리쳐|토벌|소탕|지켜 달|이끌어 달/.test(t.s || '')) return false;
+    if (s.has('산적') && /산적|녹림|도적 떼/.test(`${t.n || ''} ${t.s || ''}`) && /막아|막을|물리쳐|토벌|소탕|지켜 달|이끌어 달|동행을 청|호위/.test(t.s || '')) return false;
+    const fit = V.FIT[t.id]; if (fit && !fit(P, s)) return false;
     return true;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

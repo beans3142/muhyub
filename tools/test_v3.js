@@ -311,6 +311,55 @@ const L = LIFE, V = L.V3;
   const e = V.edge(Q, { id: 1, rels: ['은인', '벗'], bond: 45 }); ok('관계 기록: 은인은 원장으로', e.ledger.length === 1 && e.ledger[0].debtor === 'me' && e.stage === '정분' && !e.kinds.includes('은인'));
   const R = V2.create({ seed: 63, start: 'guan' }); R.age = 25; L._curP = R; if (R.member) ok('관 소속에게 장부·청탁', L.KA.offers(R).map(o => o.n).join() .includes('장부'));
 }
+{ // 설계 7.2: 어린 날 출신 주머니가 공용 사건보다 먼저
+  let own = 0, com = 0;
+  for (let i = 0; i < 40; i++) { const P = V2.create({ seed: 300 + i, start: 'tang' }); L._curP = P; L.run(P).next(); P.age = 10; P.month = 9; const t = L._in.pickTpl ? L._in.pickTpl(P, '놀이') : null; if (t) (t.need && t.need.start ? own++ : com++); }
+  if (L._in.pickTpl) ok('당가 열 살 놀이 사건은 출신 것이 먼저(' + own + '/' + com + ')', own > 0 && com === 0);
+}
+{ // 1배 QA(2026-12-16): 산문 시험을 치른 뒤에는 「너도 곧 시험 보지?」 사건이 오지 않는다
+  const P = V2.create({ seed: 4410, start: 'jeong' }); L._curP = P; L.run(P).next(); P.age = 10; P.member = null; const t = L.TPL.find(x => x.id === 'kp_jeong_retry');
+  const before = !!t && L._in.tplOk(P, t); P.flags.sectTried = P.year; ok('입문 시험 전에만 우물가 물지게(전 ' + before + ')', before && !L._in.tplOk(P, t));
+}
+{ // 1배 QA(2026-12-16): 돈을 쥐여 주고 물린 인신매매 거간은 은혜 입은 이가 아니다
+  const P = V2.create({ seed: 4411, start: 'jeong' }); L._curP = P; L.run(P).next(); P.age = 17;
+  const t = L.TPL.find(x => x.id === 'sx_mihon') || { src: '흑도', n: 'x' }, rare = Object.assign({}, t, { grade: '드묾' });
+  const bad = L.gradeBonus(P, rare, { c: '풍모', ok: ['wealth-1', 'chance:35:mark:payoff'] }, '성공', [], { role: '흑수방의 인신매매 거간', rels: [] });
+  const good = L.gradeBonus(P, Object.assign({}, rare, { src: '마을' }), { c: '풍모', ok: [] }, '성공', [], { role: '떠돌이 노인', rels: [] });
+  ok('뇌물로 물린 거간에게 은혜 없음, 도운 노인에게는 있음', !bad.some(e => /은혜/.test(e)) && good.some(e => /은혜/.test(e)), JSON.stringify([bad, good]));
+}
+{ // 1배 QA(2026-12-16): 한참 위 상대에게 「그래도 맞선다」를 고르면 같은 물음이 다시 오지 않는다
+  const P = V2.create({ seed: 4412, start: 'jeong' }); L._curP = P; L.run(P).next(); P.age = 30; P.realm = 1; P.auto = false;
+  const n = L._in.makeNpc(P, '흉적', [0, 0], { band: [5, 5] }); n.realm = 5; n.capR = 5;
+  const g = L._in.fightAsk(P, n, '원수', { noScene: true }); let r = g.next(), asks = [], k = 0;
+  while (!r.done && k++ < 50) { const v = r.value || {}; if (v.ask) asks.push(v.ask + ':' + (v.options || []).map(o => o[0]).join('/')); const i = v.options ? v.options.findIndex(o => /그래도 맞선다|평소대로|정면/.test(o[0])) : -1; r = g.next(v.options ? Math.max(0, i) : undefined); }
+  const gapQ = asks.filter(x => /고개를 숙인다/.test(x)).length; ok('경지 차 물음은 한 번(' + gapQ + ')', gapQ === 1, JSON.stringify(asks));
+}
+{ // 1배 QA(2026-12-16): 태생으로만 걸리는 이야기 장면은 고향 땅에 있을 때만(사천으로 피난 간 화산 소작농에게 화산 의관총이 왔다)
+  const P = V2.create({ seed: 4413, start: 'jeong' }); L._curP = P; L.run(P).next(); P.member = null; const a = (globalThis.V2_ARCS || (typeof window !== 'undefined' && window.V2_ARCS) || []).find(x => x.id === 'huashan_mourning');
+  const home = !!a && V2.arcWhoOk(P, a); P.place = 'chengdu'; const away = !!a && V2.arcWhoOk(P, a); ok('고향에선 오고 사천에선 오지 않는다(' + !!a + '/' + home + '/' + away + ')', !!a && home && !away);
+}
+{ // 설계 8.2 수배를 내리는 길: 자수·중재·공·(교) 동문 바치기
+  const run = (P, o) => { P.auto = true; const g = o.go(); let r = g.next(), k = 0; while (!r.done && k++ < 5000) r = g.next(0); };
+  const mk = (fid, lv, seed) => { const P = V2.create({ seed, start: 'il' }); L._curP = P; L.run(P).next(); P.age = 30; P.realm = 3; P.wealth = 50; P.member = null; P.flags.heat = { [fid]: { lv, y: P.year, how: 'flee' } }; P.flags.apostate = { fid, y: P.year }; return P; };
+  let P = mk('heishui', 2, 9101); let o = L.KA.heatOffers(P).find(x => /스스로 걸어/.test(x.n)); ok('수배가 있으면 자수 길이 보인다', !!o);
+  if (o) { run(P, o); ok('방회 자수: 수배가 풀리고 다시 들 수 있다', !P.flags.heat.heishui && !L.shutOut(P, 'heishui')); }
+  P = mk('demon', 2, 9102); o = L.KA.heatOffers(P).find(x => /스스로 걸어/.test(x.n)); if (o) { run(P, o); ok('교 자수: 수배는 풀려도 문은 닫혀 있다', !P.flags.heat.demon && L.shutOut(P, 'demon')); }
+  P = mk('demon', 3, 9103); const fo = L._in.makeNpc(P, '동문', [0, 0]); fo.followed = { fid: 'demon', y: P.year }; L._in.meet(P, fo, '동행');
+  o = L.KA.heatOffers(P).find(x => /교에 바친다/.test(x.n)); ok('교: 함께 떠난 동문을 바치는 길', !!o);
+  if (o) { run(P, o); ok('동문을 바치면 교가 다시 받는다', !L.shutOut(P, 'demon') && fo.alive === false); }
+  P = mk('demon', 4, 9104); ok('고정 악명은 내릴 길이 없다', L.KA.heatOffers(P).length === 0);
+}
+{ // 은혜는 원장(설계 3.2): rel 효과가 방향 있는 한 줄로 적히고, 기억은 글귀 짐작이 아니라 원장으로 정해진다
+  const P = V2.create({ seed: 9201, start: 'il' }); L._curP = P; L.run(P).next(); P.age = 25;
+  const a = L._in.makeNpc(P, '행인', [0, 0]), b = L._in.makeNpc(P, '약방 노인', [0, 0]);
+  L._in.meet(P, a, '은혜 입은 이'); L._in.meet(P, b, '은인');
+  ok('내가 베푼 은혜는 cr me', (a.ledger || []).some(x => x.cr === 'me') && a.owe >= 1 && a.rels.includes('은혜 입은 이'));
+  ok('받은 은혜는 cr them', (b.ledger || []).some(x => x.cr === 'them') && b.iowe >= 1);
+  const e = L.V3.edge(P, a); ok('edge 원장은 방향을 가진다', e.ledger.some(x => x.creditor === 'me' && x.debtor === a.id));
+  L.RP.noteEvent(P, a, '시험', '도와준다', true, {}); ok('기억은 원장으로: 도왔다', (a.mem || []).some(m => m.k === 'helped'));
+  const c = L._in.makeNpc(P, '행인', [0, 0]); L._in.meet(P, c); L.RP.noteEvent(P, c, '시험', '구해 준다', true, {}); ok('글귀만으로는 도왔다가 되지 않는다', !(c.mem || []).some(m => m.k === 'helped'));
+  ok('보은은 빚을 지운다', L.V3.repay(P, a, 'me') && a.ledger.some(x => x.paid));
+}
 { // 장면 배역 고정: 한 장면 안에서 같은 자리의 적은 한 사람
   const P = V2.create({ seed: 71, start: 'nokrim' }); P.age = 25; L._curP = P; P._scene = { id: 'x', cast: {} };
   const a = L._in.foeGroup ? L._in.foeGroup(P, '산채 두목', [1, 2], 8) : null, b = a ? L._in.foeGroup(P, '산채 두목', [1, 2], 5) : null;

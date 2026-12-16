@@ -17,7 +17,7 @@ const firedY = (X, id) => { const f = X.fired.find(x => x.id === id); return f ?
 const alive = (X, name) => { const p = PEOPLE[name]; if (!p) return false; const q = X.people[p.id]; return !!q && q.diedY == null && p.born <= X.year; };
 function memberOf(P) { return P.member && !P.flags.ronin ? P.member.fid : null; }
 function sideOf(P) { return V2.mySide ? V2.mySide(P) : null; }
-// a.who: 이 장면이 누구에게 오는가. start(태생), fid(지금 소속), side(지금 편), at(지금 있는 지방), home(태생이고 아직 고향 땅에 있다)
+// a.who: 이 장면이 누구에게 오는가. start(태생, 고향 땅에 있을 때만. home: false면 어디서나), fid(지금 소속), side(지금 편), at(지금 있는 지방)
 // ---------- 원정 묶음(v2/data/camps.js) ----------
 // 큰 사건 하나(원정·전쟁)에 전조·출정·행군·현장·여파 장면이 딸린다. 같은 원정이라도 내가 어느 처지(공격측·방어측·목표지·본거지·원정로·상단)이고
 // 어느 자리(말단·중견·수뇌)냐에 따라 다른 장면이 온다
@@ -89,7 +89,8 @@ function whoOk(P, a, atScene) {
   if (w.seat && !w.seat.includes(seatOf(P))) return false;
   if (!linkOk(P, w)) return false;
   const hits = [];
-  if (w.start) hits.push(w.start.includes(P.v2.start) && (!w.home || reg === (G.PLACES2[(V2.STARTS[P.v2.start] || {}).home] || {}).r));
+  /* 태생으로 걸리는 장면은 고향 땅에 있을 때만 온다(2026-12-16 1배 QA: 사천으로 피난 간 화산 소작농에게 화산 의관총·사문 연무장). 어디서나 받을 소식이면 home: false */
+  if (w.start) hits.push(w.start.includes(P.v2.start) && (w.home === false || reg === (G.PLACES2[(V2.STARTS[P.v2.start] || {}).home] || {}).r));
   if (w.fid) hits.push(!!fid && w.fid.includes(fid));
   if (w.side) hits.push(w.side.includes(sideOf(P)));
   if (w.at) hits.push(w.at.includes(reg));

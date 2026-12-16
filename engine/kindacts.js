@@ -22,7 +22,7 @@ KA.offers = function (P) {
       say(`${J(o.n, '과와')} ${f.n}의 젊은 제자들이 해마다 겨루는 자리에 내가 나섰다. 사부와 사형들이 단 아래에서 지켜보았다. 맞은편에는 ${J(n.name, '이가')} 섰다.`);
       i.meet(P, n, '아는 사람');
       const res = yield* i.fightAsk(P, n, '문파의 이름을 건 비무', { spar: true, why: '비무' }); if (!P.alive) return;
-      if (res && res.win) { P.merit += 8; i.addFame(P, 50); i.repAdd(P, f.id, 4); say(`단 아래에서 ${f.n}의 사형들이 소리를 질렀다. 사부는 아무 말 없이 고개만 한 번 끄덕였다. 그것으로 충분했다.`, 'ok'); }
+      if (res && res.win) { P.merit += 8; i.addAch(P, '문파의 얼굴'); i.addFame(P, 50); i.repAdd(P, f.id, 4); say(`단 아래에서 ${f.n}의 사형들이 소리를 질렀다. 사부는 아무 말 없이 고개만 한 번 끄덕였다. 그것으로 충분했다.`, 'ok'); }
       else { P.merit = Math.max(0, P.merit - 3); say(`검을 거두고 예를 갖췄다. 돌아오는 길에 사형 하나가 내 어깨를 툭 쳤다. "내년엔 네가 이겨라." 사부는 저녁 수련을 한 시진 늘렸다.`, 'muted'); }
     }, P.realm >= 1 && P.realm <= 4 && !!o);
   }
@@ -35,7 +35,7 @@ KA.offers = function (P) {
     add('wall', '면벽으로 지난 업을 씻는다', '한 철 동굴에 든다. 악명이 옅어진다', function* () {
       const c = i.check(P, '의지', 50);
       const cut = Math.round((P.infamy || 0) * (c.ok ? 0.25 : 0.1));
-      P.infamy = Math.max(0, (P.infamy || 0) - cut); P.align = Math.min(100, (P.align || 0) + (c.ok ? 4 : 1));
+      P.infamy = Math.max(0, (P.infamy || 0) - cut); if (c.ok) i.addAch(P, '면벽'); P.align = Math.min(100, (P.align || 0) + (c.ok ? 4 : 1));
       say(c.ok ? '한 철을 벽만 보고 앉았다. 처음 열흘은 베어 넘긴 얼굴들이 벽에 떠올랐다. 마지막 열흘에는 아무것도 떠오르지 않았다. 산문을 나서니 사람들이 나를 보는 눈이 조금 달라져 있었다.'
         : '벽 앞에 앉았지만 마음이 자꾸 산 아래로 내려갔다. 장로승이 지나가며 혀를 찼다. 그래도 한 철을 채우긴 했다.', c.ok ? 'ok' : 'muted');
     }, (P.infamy || 0) >= 60);
@@ -68,8 +68,8 @@ KA.offers = function (P) {
     add('ledger', '장부를 맞춘다', '어긋난 셈을 찾으면 공. 누구 셈인지 알면 곤란해진다', function* () {
       const c = i.check(P, '학식', 45);
       if (!c.ok) { P.merit += 1; say('밤새 장부를 넘겼지만 어긋난 곳을 찾지 못했다. 상관은 장부를 덮으며 "됐네" 하고 말았다.', 'muted'); return; }
-      const n = i.makeNpc(P, '창고를 맡은 관원', [-1, 0]); n.fid = f.id; n.org = f.n;
-      const ch = yield { ask: '장부의 구멍', text: `군량 장부에서 쌀 수십 섬이 비었다. 창고를 맡은 ${J(n.name, '이가')} 손댄 자리다. ${n.name}은 상관의 처남이다.`, who: n, options: [['그대로 올린다', '공이 크다. 상관의 눈 밖에 난다'], ['조용히 메우게 한다', '빚을 하나 받아 둔다'], ['못 본 척한다', '아무 일 없다']] };
+      i.addAch(P, '장부의 구멍'); const n = i.makeNpc(P, '창고를 맡은 관원', [-1, 0]); n.fid = f.id; n.org = f.n;
+      const ch = yield { ask: '장부의 구멍', text: `군량 장부에서 쌀 수십 섬이 비었다. 창고를 맡은 ${J(n.name, '이가')} 손댄 자리다. ${J(n.name, '은는')} 상관의 처남이다.`, who: n, options: [['그대로 올린다', '공이 크다. 상관의 눈 밖에 난다'], ['조용히 메우게 한다', '빚을 하나 받아 둔다'], ['못 본 척한다', '아무 일 없다']] };
       if (ch === 0) { P.merit += 10; P.align = Math.min(100, (P.align || 0) + 3); i.meet(P, n, '원수'); say(`장부를 그대로 위에 올렸다. ${J(n.name, '은는')} 곤장을 맞고 파직되었다. 상관은 그 뒤로 내 인사를 받지 않았다.`, 'ok'); }
       else if (ch === 1) { P.merit += 3; i.meet(P, n, '아는 사람'); n.bond = (n.bond || 0) + 15; n.owes = P.year; say(`${J(n.name, '을를')} 불러 장부를 보여 주었다. 얼굴이 하얗게 질렸다. 한 달 안에 쌀이 다시 채워졌다. ${J(n.name, '은는')} 이 일을 잊지 않겠다고 했다.`, 'bond'); }
       else say('장부를 덮었다. 내 일이 아니라고 생각하기로 했다. 그날 밤 잠이 쉽게 오지 않았다.', 'muted');
@@ -97,6 +97,71 @@ KA.offers = function (P) {
       if (c.ok) { P.merit += 5; P.wealth += 1; say('산채 어귀에서 두령과 술잔을 나눴다. 길세를 반으로 깎는 대신 표기에 산채 이름을 함께 걸어 주기로 했다. 그 해 그 고갯길에서는 칼을 뽑을 일이 없었다.', 'ok'); }
       else { P.merit = Math.max(0, P.merit - 2); P.wealth = Math.max(0, (P.wealth || 0) - 1); say('두령은 길세를 두 배로 불렀다. 실랑이 끝에 다 내고 지나갔다. 국주가 장부를 보고 한숨을 쉬었다.', 'muted'); }
     });
+  }
+  return out;
+};
+
+// 수배를 내리는 길(v3 설계 8.2): 시간 말고도 자수·옛 사람의 중재·공을 세워 사면·(교는) 동문을 바친다.
+// 수배가 다 풀리면 그 세력은 다시 나를 받을 수 있다(shutOut을 이 단계로 바꿈). 교는 공을 세우거나 동문을 바쳐야만 다시 받는다.
+// 고정 악명(넷째 단계)은 내려가지 않는다.
+KA.clearHeat = function (P, fid, admit) {
+  const H = P.flags.heat; if (H) delete H[fid];
+  if (!admit) return;
+  if (P.flags.apostate && P.flags.apostate.fid === fid) P.flags.apostate = null;
+  if (P.flags.expelled === fid) P.flags.expelled = null;
+  if (P.flags.shut) P.flags.shut = P.flags.shut.filter(x => x !== fid);
+  (P.flags.pardon = P.flags.pardon || []).push(fid);
+};
+KA.heatOffers = function (P) {
+  const V = LIFE.V3, H = P.flags.heat; if (!V || !H || P.age < 15) return [];
+  const i = I(), J = i.J, say = (t, c) => i.say(P, t, c || 'act', P.month), out = [];
+  P.actUsed = P.actUsed || {};
+  for (const fid of Object.keys(H)) {
+    const h = H[fid], f = i.facDef(fid); if (!f || !h || h.lv < 1 || h.lv >= 4 || (P.member && P.member.fid === fid)) continue;
+    if (P.actUsed['heat_' + fid] >= P.year - 1) continue;
+    const k = V.kindOf(f), cult = k === '교', W = V.HEAT_WORD[h.lv];
+    const down = (n, admit) => { h.lv = Math.max(0, h.lv - n); h.y = P.year; if (!h.lv) { KA.clearHeat(P, fid, admit); return true; } return false; };
+    const mark = function* (go) { P.actUsed['heat_' + fid] = P.year; yield* go(); };
+    // 자수: 벌을 받고 풀려난다. 세력마다 벌이 다르다
+    const PUN = { 교: ['형당에 끌려가 사흘 밤낮 매를 맞았다. 경맥 몇 줄이 끊어지는 소리를 들었다.', 3], 녹림: ['채주 앞에 무릎을 꿇었다. 칼끝이 새끼손가락 하나를 가져갔다.', 2], 수채: ['뱃전에 묶여 밤새 물에 잠겼다 들렸다 했다.', 2], 방회: ['방주 앞에서 손가락 하나를 내놓았다.', 2], 암: ['살막은 자수를 받지 않는다고 했다. 대신 내가 받은 청부의 값을 모두 내놓게 했다.', 1], 관: ['곤장 서른 대를 맞고 옥에서 한 철을 났다.', 2], 세가: ['사당 앞에서 회초리를 맞았다. 족보에는 다시 이름이 올랐지만 붓 자국이 남았다.', 1], 문파: ['산문 앞에서 무릎을 꿇었다. 계율당이 매를 들었고, 한 철 면벽이 따랐다.', 1] };
+    const pun = PUN[k] || [`${f.n}에 스스로 걸어 들어가 벌을 받았다.`, 1];
+    out.push({ n: `${f.n}에 스스로 걸어 들어간다`, hint: `${J(W, '을를')} 벌로 씻는다. 몸이 상한다${cult ? '. 교는 그래도 다시 받아 주지 않는다' : ''}`, go: function* () { yield* mark(function* () {
+      say(`${f.n}의 문 앞에 섰다. 칼을 풀어 문지기에게 건넸다. ${pun[0]}`, 'ng');
+      i.hurtMe(P, pun[1], { kind: '외상', why: `${f.n}에 자수해 받은 벌` }); if (!P.alive) return;
+      if (k === '암') P.wealth = Math.max(0, (P.wealth || 0) * 0.5);
+      const clear = down(h.lv, !cult); i.addAch(P, '스스로 걸어 들어가다');
+      say(clear ? (cult ? '형당 장로가 내 이름을 배교자 명부에서 지웠다. 그러나 교의 문은 열리지 않았다. "다시 들어오려면 피로 갚아라."' : `${J(f.n, '은는')} 내 이름을 쫓는 장부에서 지웠다. 문을 나서는데 문지기가 칼을 돌려주었다.`) : `벌은 받았다. 그래도 ${f.n}의 장부에는 내 이름이 아직 남았다.`, clear ? 'ok' : 'muted');
+    }); } });
+    // 옛 사람의 중재: 그 세력 안에 아직 나를 아끼는 사람이 있으면
+    const med = (P.bonds || []).filter(n => V.alive(n) && n.fid === fid && !(n.rels || []).some(r => ['원수', '추적자'].includes(r)) && ((n.bond || 0) >= 40 || (n.rels || []).includes('은인') || n.helpY) && (n.realm || 0) >= 3);
+    if (med.length) { const m = med.sort((a, b) => (b.realm || 0) - (a.realm || 0))[0];
+      out.push({ n: `${m.name}에게 ${J(f.n, '과와')}의 일을 중재해 달라 청한다`, hint: `${J(W, '이가')} 한 단계 내린다. 그 사람은 나 때문에 빚을 진다`, go: function* () { yield* mark(function* () {
+        const c = i.check(P, '언변', 45, Math.min(20, (m.bond || 0) / 5));
+        if (c.ok) { const clear = down(1, !cult); i.addAch(P, '옛 사람의 중재'); m.bond = (m.bond || 0) - 10; say(`${J(m.name, '이가')} 윗자리 어른들 앞에서 내 일을 꺼냈다. 한 달을 오가며 말을 맞췄다. ${clear ? `${f.n}에서 나를 쫓던 이름이 지워졌다.` : `${f.n}의 눈이 한결 느슨해졌다.`} 마지막 서신에 「이것으로 우리 사이 빚은 셈하지 마시오」라고 적혀 있었다.`, 'ok'); }
+        else { m.bond = (m.bond || 0) - 5; say(`${J(m.name, '이가')} 말을 꺼냈다가 윗자리 어른에게 도리어 꾸중을 들었다는 소식이 왔다. "그 이름을 다시 입에 올리면 너도 같이 내친다."`, 'muted'); }
+      }); } });
+    }
+    // 공을 세워 사면을 청한다: 그 세력의 적을 꺾는다
+    const foes = (G.FACTIONS || []).filter(x => x.id !== fid && x.t !== f.t && (!i.factionAlive || i.factionAlive(P, x.id)) && ['sect', 'clan', 'demon', 'bandit', 'gang'].includes(x.lad));
+    if (foes.length && P.realm >= 2) { const o = i.pk(P, foes);
+      out.push({ n: `${f.n}의 적을 쳐서 사면을 청한다`, hint: `목숨을 건 싸움이다. 이기면 ${J(W, '이가')} 크게 내린다${cult ? '. 교가 다시 받아 주는 길이다' : ''}`, go: function* () { yield* mark(function* () {
+        const n = i.makeNpc(P, `${o.n}의 고수`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); n.org = o.n; n.fid = o.id;
+        say(`${J(f.n, '과와')} 오래 원한을 진 ${o.n}의 ${J(n.name, '을를')} 찾아갔다. 이 사람의 목이면 ${f.n}의 장부가 바뀐다.`, 'act');
+        const res = yield* i.fightAsk(P, n, `${f.n}에 바칠 공`, { lethal: true, forced: true }); if (!P.alive) return;
+        if (res && res.win) { const clear = down(2, true); if (clear) i.addAch(P, '피로 산 사면'); i.addFame(P, 30, 'infamy'); say(clear ? `그 소식이 ${f.n}에 닿았다. 얼마 뒤 사람이 와서 전했다. "${cult ? '교주께서 네 피를 받아들이셨다. 돌아와도 좋다.' : '지난 일은 묻지 않겠다고 하셨소.'}"` : `${J(f.n, '은는')} 공을 받았다. 그래도 내 이름을 다 지우지는 않았다.`, 'ok'); }
+        else say(`${o.n}의 칼이 더 빨랐다. 공은커녕 목숨만 건져 돌아왔다.`, 'ng');
+      }); } });
+    }
+    // 교: 함께 떠난 동문을 바친다
+    if (cult) { const fl = (P.bonds || []).filter(n => V.alive(n) && n.followed && n.followed.fid === fid);
+      if (fl.length) { const n = fl[0];
+        out.push({ n: `함께 떠난 ${J(n.name, '을를')} 교에 바친다`, hint: '교가 다시 받아 주는 길이다. 그 사람은 돌아오지 못한다', go: function* () { yield* mark(function* () {
+          n.alive = false; n.died = P.year; if (P.comp === n) P.comp = null; KA.clearHeat(P, fid, true); i.addAch(P, '동문을 팔다'); P.align = Math.max(-100, (P.align || 0) - 25); i.addFame(P, 40, 'infamy');
+          if (i.gainTrait) i.gainTrait(P, '배신자의 이름', `${J(n.name, '을를')} 교에 넘겼다.`);
+          say(`밤에 ${J(n.name, '을를')} 객잔 뒷방으로 불러냈다. 술을 따르는 사이 문밖에 형당 사람들이 섰다. ${J(n.name, '이가')} 나를 보았다. 아무 말도 하지 않았다. 교의 문이 다시 열렸다.`, 'ng');
+        }); } });
+      }
+    }
   }
   return out;
 };

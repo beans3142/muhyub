@@ -189,9 +189,9 @@ RP.lead = function (P, n, body, t, visit) {
 RP.leadText = function (P, n, text) { const r = RP.lead(P, n, text); return r ? r.pre + text : text; };
 
 // ---------- 싸움·사건 뒤에 기억을 남긴다 ----------
-const HELP_RE = /돕|도와|구한|구해|살린|살려|대신 (갚|치러|맞|나선)|감싸|업고|치료|약을|맡아 준|숨겨 준|거든|편을 든|막아선|갚아 준|빌려준|데려다/;
-const WRONG_RE = /속인|속여|배신|팔아|고발|일러바|고자질|모른 척|외면|버린다|떠넘|훔|빼앗|협박|밀고|뒤통수|등을 돌/;
-const GIFT_RE = /선물|건넨다|건네|바친다|보낸다$/;
+// 기억은 실제로 일어난 일에서만 생긴다(v3 설계 3.2). 예전에는 고른 길의 글귀를 정규식으로 읽어 「도왔다·등을 돌렸다」를 짐작했다.
+// 지금은 그 장면이 실제로 바꾼 것으로 정한다: 원장(은혜를 누가 누구에게 졌나), 원수가 됨, 호감이 크게 떨어짐, 내 돈이 그 사람에게 감.
+const GIFT_ITEM = /(비녀|비단|술|약재|차|단도|옥|향낭|가락지|책|칼|검)/;
 RP.afterFight = function (P, n, win, stage, opts = {}) {
   if (!n || typeof n !== 'object' || !P.alive || !P.bonds.includes(n) || n.beast || n.alive === false) return;
   if (opts.spar) {
@@ -205,13 +205,17 @@ RP.afterTpl = function (P, t, c, stage, npc, passed, ally) {
   if (!npc || !P.bonds.includes(npc) || npc.alive === false) return;
   RP.saw(P, npc);
   if (passed || (c && c.c === '싸움')) return; // 싸움은 afterFight가 남겼다
-  RP.noteEvent(P, npc, t.n, c && c.t, stage === '대성공' || stage === '성공');
+  const good = stage === '대성공' || stage === '성공', effs = (c && (good ? c.ok : c.bad)) || [];
+  const bd = effs.reduce((v, e) => { const m = /^bond([+-])(\d+)$/.exec(e); return m ? v + (m[1] === '-' ? -m[2] : +m[2]) : v; }, 0);
+  RP.noteEvent(P, npc, t.n, c && c.t, good, { bond: bd, gave: effs.some(e => /^wealth-/.test(e)) && bd > 0, enemy: effs.includes('rel:원수') });
 };
-RP.noteEvent = function (P, n, title, pick, good) {
+RP.noteEvent = function (P, n, title, pick, good, d = {}) {
   const p = String(pick || '').replace(/<[^>]+>/g, '');
-  if (HELP_RE.test(p) && good !== false) { n.owe = (n.owe || 0) + 1; return RP.note(P, n, 'helped', { t: title, m: P.month }); }
-  if (WRONG_RE.test(p)) return RP.note(P, n, 'betray', { t: title, m: P.month });
-  if (GIFT_RE.test(p)) return RP.note(P, n, 'gift', { item: (p.match(/(비녀|비단|술|약재|차|단도|옥|향낭|가락지|책|칼|검)/) || [])[1] || '선물', m: P.month });
+  const led = (n.ledger || []).filter(x => x.y === P.year && !x.noted); // 이 장면에서 생긴 빚(meet가 원장에 적는다)
+  const last = led[led.length - 1]; if (last) { led.forEach(x => { x.noted = 1; }); return RP.note(P, n, last.cr === 'me' ? 'helped' : 'helpMe', { t: title, m: P.month }); }
+  if (d.enemy) return RP.note(P, n, 'betray', { t: title, m: P.month });
+  if ((d.bond || 0) <= -15) return RP.note(P, n, 'quarrel', { t: title, m: P.month });
+  if (d.gave) return RP.note(P, n, 'gift', { item: (p.match(GIFT_ITEM) || [])[1] || '선물', m: P.month });
   return RP.note(P, n, 'event', { t: title, m: P.month });
 };
 
@@ -528,7 +532,7 @@ app('counsel', 0.8, P => P.age >= 15 ? warm(P, 40).filter(n => cool(P, n, 'couns
     { t: '피곤하다며 돌려보낸다', w: 0.3, go: function* (P, n) { RP.note(P, n, 'refused', { t: '털어놓으러 온 밤' }); say(P, `${J(n.name, '이가')} 미안하다며 돌아갔다. 그 뒤로 한동안 찾아오지 않았다.`, 'muted'); yield* fx(P, ['bond-4'], n); } },
   ], 'approach');
 });
-app('borrow', 0.6, P => P.wealth >= 3 && P.age >= 16 ? warm(P, 15).filter(n => cool(P, n, 'borrow', 5) && !n.debt && !has(n, ['스승', '사부', '아버지', '어머니'])) : [], function* (P, n) {
+app('borrow', 0.6, P => P.wealth >= 3 && P.age >= 16 ? warm(P, 15).filter(n => cool(P, n, 'borrow', 5) && !n.debt && !has(n, ['스승', '사부', '아버지', '어머니', '배우자', '자식'])) : [], function* (P, n) { /* 한 살림인 짝·자식은 돈을 꾸러 오지 않는다(2026-12-16 1배 QA: 아내가 「석 달이면 갚겠어요」) */
   const i = I(), v = Math.max(1, Math.round(P.wealth * 0.12));
   const text = `${J(named(n), '이가')} 머뭇거리다 말을 꺼냈다. ${quote(P, n, [`${i.money(v)}만 빌려줄 수 있겠소? 석 달이면 갚겠소.`, `${i.money(v)}만 빌려줄 수 있냐? 석 달이면 갚는다.`, `${i.money(v)}만 빌려주실 수 있겠습니까? 석 달이면 갚겠습니다.`])}`;
   yield* scene(P, '돈을 빌리러 온 사람', text, n, [

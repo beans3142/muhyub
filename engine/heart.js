@@ -551,7 +551,7 @@ ARC.색탐 = function* (P, n, s, mo) {
   const opts = [['덮어 준다', '빚을 하나 지운다'], ['세상에 알린다', ''], ['돈을 받고 입을 다문다', '남몰래 한 일']];
   const c = yield ask(P, n, '몰락', `${n.name}의 ${s.love === '남색' ? '남풍관' : '기루'} 빚이 터졌다. 공금에 손댄 장부를 내가 쥐게 되었다. ${I().J(n.name, '이가')} 처음으로 내게 고개를 숙였다.`, opts, mo);
   echo(P, `${n.name}의 빚이 터졌다.`, opts[c][0], mo);
-  if (c === 0) { say(P, `장부를 돌려주었다. "이 빚은 잊지 않겠다." 그 말이 진심인지는 모르겠다.`, 'muted', mo); relSet(n, '은혜 입은 이', ['윗사람']); bump(n, 30); done(P, s, 'saved'); addHook(P, { k: '보은', n, due: P.year + 2 + Math.floor(P.R() * 4), why: '장부를 덮어 준 일' }); }
+  if (c === 0) { say(P, `장부를 돌려주었다. "이 빚은 잊지 않겠다." 그 말이 진심인지는 모르겠다.`, 'muted', mo); relSet(n, '은혜 입은 이', ['윗사람']); if (LIFE.V3 && LIFE.V3.debt) LIFE.V3.debt(P, n, 'me', '장부'); bump(n, 30); done(P, s, 'saved'); addHook(P, { k: '보은', n, due: P.year + 2 + Math.floor(P.R() * 4), why: '장부를 덮어 준 일' }); }
   else if (c === 1) { addFame(P, 40); say(P, `장부를 윗사람들 앞에 펼쳤다. 사흘 뒤 ${I().J(n.name, '은는')} 자리에서 내려왔고, 빚쟁이들이 그 집 대문을 두드렸다. 길에서 마주친 ${I().J(n.name, '은는')} 나를 보고도 고개를 들지 않았다. 눈빛만은 꺼지지 않았다.`, 'big', mo); relSet(n, '원수', ['윗사람']); done(P, s, 'ruined'); }
   else { const g = 40 + P.age; P.wealth += g; P.shade = (P.shade || 0) + 1; say(P, `${money(g)}을 받고 장부를 태웠다.`, 'muted', mo); done(P, s, 'faded'); }
 };
