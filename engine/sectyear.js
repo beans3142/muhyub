@@ -129,7 +129,7 @@
       const mx = X.artMax(a.def) || 12; a.sung = Math.min(mx, (a.sung || 0) + mx / (STEPS * 2)); P.merit = (P.merit || 0) + 5;
       say(P, `${was_(PLACE[2])}. 맨 앞은 ${top ? top.name : '다른 또래'}였다. ${J(teach, '이가')} "반 박자 늦다"고만 했다.`, 'ok', mo);
     } else {
-      say(P, pk(P, [`${was_(PLACE[place] || '뒤쪽')}. ${J(teach, '이가')} 내 발을 가리켰다. "발이 늦으니 칼이 늦는다." 한 해를 더 다듬어야 한다.`, `${was_(PLACE[place] || '뒤쪽')}. 맨 앞에 선 ${top ? top.name : '또래'}의 초식이 눈에 남았다.`]), ch === 2 ? 'muted' : 'ng', mo);
+      say(P, pk(P, [`${was_(PLACE[place] || '뒤쪽')}. ${J(teach, '이가')} 내 ${pk(P, ['발을 가리켰다. "발이 늦으니 칼이 늦는다."', '어깨를 짚었다. "힘이 어깨에 걸려 있다. 손끝까지 가지 않는다."', '손목을 잡아 돌려 보였다. "꺾이는 자리가 늘 같다. 읽히기 쉽다."', '숨을 들어 보라며 가슴에 손을 댔다. "초식마다 숨이 끊긴다."'])} 한 해를 더 다듬어야 한다.`, `${was_(PLACE[place] || '뒤쪽')}. 맨 앞에 선 ${top ? top.name : '또래'}의 초식이 눈에 남았다.`]), ch === 2 ? 'muted' : 'ng', mo);
       if (ch === 2) for (const n of list) n.bond += 2;
       else if (bold) say(P, '덜 익은 초식이 중간에 흐트러졌다. 웃음소리가 들렸다.', 'muted', mo);
     }

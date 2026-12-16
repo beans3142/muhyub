@@ -152,11 +152,11 @@ const careerArt = (career, sex) => {
 };
 const civArt0 = (age, sex, wb) => `A${pad((age < 10 ? 0 : age < 16 ? 1 : age < 35 ? 2 : age < 55 ? 3 : 4) * 6 + (sex === 'f' ? 3 : 0) + wb + 1)}`;
 // 평민 자리 그림이 그림에 보이는 나이와 다르면(2026-12-09 눈 검사: A19 '장년 빈천 남'은 예순 노인 얼굴) 같은 성별·나이 단계의 평민 그림 중 형편이 가장 가까운 것
-const civArt = (age, sex, wb) => {
+const civArt = (age, sex, wb, noProp) => { /* noProp: 무공을 하는 몸은 만두 찜기·쟁반 든 그림을 쓰지 않는다(2026-12-16 1배 QA: 마교 삼류 아이가 찜기를 들었다) */
   const id = civArt0(age, sex, wb), M = window.PORTRAIT_META, m = M && M[id];
-  if (hasArt(id) && (!m || (m.sex === sex && faceStage(m.age) === faceStage(age)))) return id; /* 뺀 그림(2026-12-14 A08: 호리병 지팡이 사내)이면 같은 자리의 다른 평민 그림 */
+  if (hasArt(id) && (!m || (m.sex === sex && faceStage(m.age) === faceStage(age))) && !(noProp && propArt(id))) return id; /* 뺀 그림(2026-12-14 A08: 호리병 지팡이 사내)이면 같은 자리의 다른 평민 그림 */
   let best = null, bd = 9;
-  for (const [k, v] of Object.entries(M)) if (/^A\d\d(_\d)?$/.test(k) && hasArt(k) && v.cls === 'civ' && v.sex === sex && faceStage(v.age) === faceStage(age)) { const d = Math.abs((v.wb ?? 1) - wb); if (d < bd) { bd = d; best = k; } }
+  for (const [k, v] of Object.entries(M)) if (/^A\d\d(_\d)?$/.test(k) && hasArt(k) && v.cls === 'civ' && v.sex === sex && faceStage(v.age) === faceStage(age) && !(noProp && propArt(k))) { const d = Math.abs((v.wb ?? 1) - wb); if (d < bd) { bd = d; best = k; } }
   return best || id;
 };
 // 세력 계열 그림을 세력 성격(종교·사다리·정사)으로 고른다. 계열만으로 고르면 소림 장문인에게 개방 방주(C03)가,
@@ -325,7 +325,7 @@ function rawPortraitCandidate(P) {
   }
   if (P.age >= 16 && P.career) { const b = careerArt(P.career, P.sex); if (b) return b; }
   if (P.age >= 16 && P.flags.ronin && P.arts.length) return P.sex === 'f' ? 'B32' : 'B31';
-  return civArt(P.age, P.sex, P._wb ?? 0);
+  return civArt(P.age, P.sex, P._wb ?? 0, (P.realm || 0) > 0 || !!P.member);
 }
 // 초상은 나이 단계(10·16·35·55세)가 바뀔 때만 다시 고른다. 그 사이에 소속·생업·재산·경지가 바뀌어도 얼굴은 그대로이고,
 // 다음 단계로 넘어갈 때 그때의 처지로 새로 고른다. 어린 시절은 출신 집안의 형편으로 고른다.
@@ -401,7 +401,7 @@ function portrait(P) {
   const outfit = playerArt(age === P.age ? P : Object.assign(Object.create(P), { age }));
   // 피부 톤은 지금 사는 처지를 따라 바뀐다(밭일을 그만두고 글을 읽으면 차츰 희어진다)
   const tone = toneOf(P.career || (P.origin && P.origin.career), '', wb, P.seed);
-  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}|${tone}|${age < 16 && P.member ? P.member.fid : ''}`;
+  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}|${tone}|${age < 16 && P.member ? P.member.fid : ''}|${P._face && propArt(P._face.id) && ((P.realm || 0) > 0 || P.member) ? 'np' : ''}`; /* 찜기 든 얼굴로 무공을 시작하면 다시 고른다 */
   if (!P._face || P._face.key !== key || !compatibleArt(P._face.id, P.member && sectKid(age, P.member.fid) ? 10 : age, P.sex)) {
     let id = variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age, tone);
     // 키 색으로 그린 NPC 그림을 주인공이 쓸 때도 칠한다: 문파 무복(K_sect)은 문파 색, 직업·승복 그림(pal)은 사람마다 고른 색(안 칠하면 파랑·초록 키 색이 그대로 보인다)

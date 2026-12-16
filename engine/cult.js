@@ -667,7 +667,7 @@ function* mightTakes(P, f) {
   // 다친 몸: 교는 낫는 데 쓸 약을 약한 자에게 쓰지 않는다
   if ((P.hurt || 0) >= 2 && !(cu.castY > P.year - 5)) {
     cu.castY = P.year; bump(CU.stats.might, 'cast');
-    const text = `다친 교도에게는 약을 주지 않는다. 대주가 명부를 넘기다 내 이름에서 손을 멈췄다. "누워 있는 자는 밥만 축낸다. 잡역으로 돌려라."`;
+    const text = (cu.castN = (cu.castN || 0) + 1) === 1 ? `다친 교도에게는 약을 주지 않는다. 대주가 명부를 넘기다 내 이름에서 손을 멈췄다. "누워 있는 자는 밥만 축낸다. 잡역으로 돌려라."` : pk(P, [`또 다쳤다. 대주는 이번엔 명부를 들여다보지도 않았다. "누운 놈 자리는 서 있는 놈이 채운다."`, `상처가 아물기도 전에 내 띠를 노리는 눈들이 늘었다. 대주가 지나가며 말했다. "일어나든지, 내려놓든지."`]); /* 다칠 때마다 같은 글이 되풀이됐다(2026-12-16 정독) */
     const c = yield { ask: '강자존: 버려지는 자', text, options: [['다친 몸으로 연무장에 선다', '의지. 버티면 남는다'], ['잡역을 받아들인다', '띠를 내려놓고 몸을 추스른다']] };
     i.say(P, text, 'act', P.month);
     if (c === 0) { const r = i.check(P, '의지', 55, P.realm * 6); if (r.ok) i.say(P, '피가 배어 나오는 붕대를 감고 날마다 연무장에 섰다. 대주는 더 말하지 않았다.', 'ok', P.month); else { i.hurtMe(P, 1, { kind: '외상', why: '다친 몸으로 연무장에 서다' }); if (rk > 0) { P.member.rank = rk - 1; P.member.rankY = P.year; } i.say(P, '사흘째 연무장에서 쓰러졌다. 깨어 보니 띠가 없었다.', 'ng', P.month); } }

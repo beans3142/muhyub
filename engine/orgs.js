@@ -289,7 +289,7 @@ function* exchangeEvent(P, c) {
   } else if (k === 'turf' || k === 'tribute') {
     if (ch === 0 && k === 'turf') { if (ok(P, '언변', 50)) { st(P, 8); merit(P, 8); say(P, '저쪽이 먼저 눈을 내리깔았다. 경계는 우리 쪽으로 한 골목 넘어갔다.', 'ok'); } else { st(P, -3); guest.bond -= 8; say(P, '말이 날카로워졌고, 결국 아무것도 정하지 못했다. 저쪽 얼굴이 나를 기억할 것이다.', 'ng'); } }
     else if (ch === 1 && k === 'tribute') { if (ok(P, '의지', 55)) { st(P, 6); say(P, `${J(guest.name, '이가')} 혀를 차고 상자를 받았다. 깎이지 않았다.`, 'ok'); } else { st(P, -4); say(P, '버티다 뺨을 한 대 맞았다. 몫은 깎였다.', 'ng'); } }
-    else { st(P, 1); say(P, '일은 조용히 끝났다.', 'muted'); }
+    else { st(P, 1); say(P, pk(P, ['일은 조용히 끝났다.', '큰소리 없이 넘어갔다. 그게 이 바닥에선 잘된 일이다.', '서로 얼굴만 확인하고 돌아섰다.']), 'muted'); }
   } else {
     if ((ch === 0 && ['guest', 'alliance', 'envoy'].includes(k)) || (ch === 1 && k === 'envoy')) { guest.bond += 15; if (ch === 1 && k === 'envoy' && !ok(P, '언변', 40)) { st(P, -2); say(P, '말이 헛돌았다. 장로가 눈짓으로 나를 불렀다.', 'muted'); } else { st(P, 3); say(P, pk(P, [`${J(guest.name, '과와')} 밤늦게까지 이야기를 나눴다. 그쪽 사문 이야기, 우리 사문 이야기.`, `${J(guest.name, '이가')} 떠나며 "언제 우리 쪽에 오면 찾으라"고 했다.`, `${J(guest.name, '과와')} 이름을 나눴다. 강호가 조금 넓어졌다.`]), 'bond'); if (guest.bond >= 25 && P.R() < 0.4) i.meet(P, guest, '벗'); } }
     else { st(P, 2); say(P, '맡은 일을 했다. 그것으로 됐다.', 'muted'); }

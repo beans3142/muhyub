@@ -584,7 +584,7 @@ E.jobOnce = function* (P) { if (P.plan === '폐관') return; // 한 해 중간�
       say(P, `${head} 길목에서 ${J(g.leader.role, '이가')} ${LIFE.menWord(g.men)}을 이끌고 앞을 막았다.`, 'act', P.month);
       const res = yield* squadFight(P, rank >= 3 ? squadOf(P) : 3, g); if (!P.alive) return;
       if (res.win) { const w = 25 + rank * 15; P.wealth += w; P.merit += 10; addFame(P, 40); say(P, `표물을 지켜 냈다. 품삯에 웃돈이 얹혀 ${money(w)}을 받았다.`, 'ok', P.month); }
-      else { P.merit = Math.max(0, P.merit - 8); say(P, '표물을 빼앗겼다. 표국이 물어 줘야 해서 그해 품삯이 깎였다.', 'ng', P.month); }
+      else { P.merit = Math.max(0, P.merit - 8); say(P, LIFE._in.pk(P, ['표물을 빼앗겼다. 표국이 물어 줘야 해서 그해 품삯이 깎였다.', '산모퉁이에서 수레 하나를 잃었다. 국주가 장부에 내 이름을 적었다. 품삯에서 깎겠다고 한다.', '짐을 지키지 못했다. 돌아오는 길 내내 아무도 말을 하지 않았다. 그해 품삯이 줄었다.']), 'ng', P.month); }
       return;
     }
     const w = 12 + rank * 10; P.wealth += w; P.merit += 4;

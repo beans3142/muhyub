@@ -112,7 +112,7 @@ R.voice = function(P,n,kind) {
   const phase=c.s.resentment>=35||has(n,['원수','숙적'])?'conflict':c.s.trust>=45?'trusted':'distant';
   const young=(n.age??28)<13;
   const child={thanks:['들어 줘서 고마워.','다음에 해 보고 또 얘기해도 돼?'],reserved:['그 얘기는 아직 말하기 어려워.','조금만 더 생각해 볼래.'],lesson:['여기서 자꾸 틀려. 같이 해 볼래?','천천히 하면 되는데, 급하면 또 틀려.'],listen:['응. 천천히 말해도 돼.','나도 잘 모르지만 듣고 있을게.'],conflict:['그때 일은 아직 속상해.','아직 괜찮다고는 못 하겠어.']};
-  const ordinary={thanks:c.quiet?['…들어 줘서 고맙다.','기억해 두겠소.']:['혼자 볼 때는 놓친 곳이었소.','다음에 해 보고 다시 이야기합시다.'],reserved:['아직은 여기까지만 말하겠습니다.','조금 더 생각할 시간을 주시오.'],lesson:c.strict?['발을 먼저 놓고 손을 내라. 다시 해 보아라.','빠르게 하려 하지 말고 끝까지 정확하게 해라.']:['한 번만 천천히 해 보아라.','숨이 끊기는 곳에서 멈춰 보아라.'],listen:c.quiet?['…말해 보시오.','듣고 있소.']:['사정부터 들어 봅시다.','답을 정해 두지 않고 듣겠소.'],conflict:['그 일은 아직 마음에 남아 있소.','먼저 지난 일부터 짚어야겠소.']};
+  const ordinary={thanks:c.quiet?['…들어 줘서 고맙다.','기억해 두겠소.']:['털어놓고 나니 속이 좀 트이는군.','다음에 또 이야기합시다.'] /* 고민을 들어 준 뒤의 고맙다는 말. 「혼자 볼 때는 놓친 곳」은 문제를 풀어 줄 때 말이라 어긋났다(2026-12-16 1배 QA) */,reserved:['아직은 여기까지만 말하겠습니다.','조금 더 생각할 시간을 주시오.'],lesson:c.strict?['발을 먼저 놓고 손을 내라. 다시 해 보아라.','빠르게 하려 하지 말고 끝까지 정확하게 해라.']:['한 번만 천천히 해 보아라.','숨이 끊기는 곳에서 멈춰 보아라.'],listen:c.quiet?['…말해 보시오.','듣고 있소.']:['사정부터 들어 봅시다.','답을 정해 두지 않고 듣겠소.'],conflict:['그 일은 아직 마음에 남아 있소.','먼저 지난 일부터 짚어야겠소.']};
   let line=young?(child[phase==='conflict'?'conflict':kind]||child.listen):phase==='conflict'?(profile?.conflict||ordinary.conflict):profile?.[kind]||(kind==='listen'?profile?.[phase]:null)||(kind==='listen'&&persona?.voice?.length?persona.voice:null)||ordinary[kind]||ordinary.listen;
   const track=c.s.voice||(c.s.voice={}),key=phase+':'+kind,turn=track[key]||0;track[key]=turn+1;
   const options=Array.isArray(line)?line:[line];line=options[(hash(n.v2id||n.name)+turn)%options.length];
