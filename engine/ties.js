@@ -398,10 +398,8 @@ function* heatYear(P) {
 function* huntScene(P, f, h, kind) {
   const i = I(), J = i.J, cost = Math.round(40 * h.lv * (1 + (f.prestige || 1)));
   const role = HUNTER[kind] || `${f.n}이 보낸 사람`;
-  const known = LIFE.V3 && LIFE.V3.hunterOf ? LIFE.V3.hunterOf(P, f.id) : null; // 떠날 때 쫓겠다던 스승·고발한 동문이 직접 온다(v3 설계 8.2)
-  const n = known || i.makeNpc(P, `${f.n}의 ${role.replace(/^[^ ]+(가|이) 보낸 /, '')}`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + (h.lv >= 3 ? 1 : 0))] }); if (!known) { n.org = f.n; n.fid = f.id; } n.hostile = P.year;
-  if (known) { delete h.by; known.huntedMe = P.year; }
-  const lead = known ? pk(P, [`객잔 문을 여는데 ${J(known.name, '이가')} 앉아 있었다. 술잔을 내려놓으며 나를 보았다. "${J(f.n, '을를')} 등지고 잘 먹고 잘 사는구나."`, `산길 굽이에 ${J(known.name, '이가')} 서 있었다. ${f.n}에서 함께 지내던 얼굴이다. 칼은 이미 뽑혀 있었다.`]) : pk(P, [`객잔 문을 여는데 낯익은 차림이 보였다. ${f.n}의 사람이다. 나를 보고도 놀라지 않았다. 찾아온 것이다.`, `골목 끝에 ${f.n}의 표식을 단 사내가 섰다. 뒤를 돌아보니 그쪽에도 하나가 있었다.`, `밤길에 누가 따라온다는 것을 알았다. 걸음을 멈추자 그쪽도 멈췄다. ${f.n}에서 보낸 ${role.replace(/^.* /, '')}였다.`]);
+  const n = i.makeNpc(P, `${f.n}의 ${role.replace(/^[^ ]+(가|이) 보낸 /, '')}`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + (h.lv >= 3 ? 1 : 0))] }); n.org = f.n; n.fid = f.id; n.hostile = P.year;
+  const lead = pk(P, [`객잔 문을 여는데 낯익은 차림이 보였다. ${f.n}의 사람이다. 나를 보고도 놀라지 않았다. 찾아온 것이다.`, `골목 끝에 ${f.n}의 표식을 단 사내가 섰다. 뒤를 돌아보니 그쪽에도 하나가 있었다.`, `밤길에 누가 따라온다는 것을 알았다. 걸음을 멈추자 그쪽도 멈췄다. ${f.n}에서 보낸 ${role.replace(/^.* /, '')}였다.`]);
   const opts = [['맞선다', h.lv >= 3 ? '목숨을 건 싸움이다. 이기면 한동안 쫓지 못한다' : '이기면 한동안 쫓지 못한다'], ['틈을 봐 달아난다', '빠지면 다른 고을로 옮겨야 한다']];
   if (h.lv < 4 && P.wealth >= cost) opts.push([`속죄금을 건넨다 (${i.money(cost)})`, '돈으로 수배 한 단계를 내린다']);
   const c = P.auto ? (opts.length > 2 && P.R() < 0.5 ? 2 : P.R() < 0.5 ? 0 : 1) : yield { ask: `${f.n}의 추격`, text: lead, who: n, npc: n, options: opts };
