@@ -148,7 +148,7 @@ function* runStep(P, S, D, st, mo) {
     const canQuit = !P.auto && !D.camp && !D.noQuit && !hasQuit(D) && !st.major && !/^!/.test(String(typeof st.s === 'string' ? st.s : Array.isArray(st.s) ? st.s[0] : '')) && chs.some(c => c.fight || c.squad || (c.c && c.c !== '없음'));
     if (canQuit) q.options.push(['손을 떼고 돌아선다', '이 일은 여기서 접는다. 얻은 것도 잃은 것도 여기까지다', 'fore']);
     idx = P.auto ? LIFE.autoPick(P, chs) : yield q;
-    if (canQuit && idx === chs.length) { i.say(P, text, st.cls || 'path', mo); i.say(P, '▸ 손을 떼고 돌아선다', 'pick', mo); yield* end(P, S, { t: fillS(P, S, D.quitT || `「${D.n}」에서 손을 떼고 돌아섰다. 더 쫓을 일이 아니라고 여겼다.`), quit: true }); return; }
+    if (canQuit && idx === chs.length) { i.say(P, text, st.cls || 'path', mo); i.say(P, '▸ 손을 떼고 돌아선다', 'pick', mo); yield* end(P, S, { t: fillS(P, S, D.quitT || ((q => q <= 1 ? `「${D.n}」에서 손을 떼고 돌아섰다. 더 쫓을 일이 아니라고 여겼다.` : [`이번에도 「${D.n}」${I().J(D.n, '은는').slice(-1)} 중간에 접었다. 소문은 늘 소문보다 멀었다.`, `「${D.n}」${I().J(D.n, '을를').slice(-1)} 또 내려놓았다. 쫓다 마는 버릇이 붙은 것 같다.`][q % 2])(((P.flags.chainQuit = P.flags.chainQuit || {})[S.id] = (P.flags.chainQuit[S.id] || 0) + 1))) /* 같은 접는 글이 세 번(2026-12-16 정독) */), quit: true }); return; }
     if (!Number.isInteger(idx) || !chs[idx]) idx = 0;
   }
   i.say(P, text, st.cls || 'path', mo);

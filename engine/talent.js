@@ -703,7 +703,7 @@ function* sectYear(P, cnt) {
   if (!m.test1 && P.year - m.since >= 3 && m.rank <= 1) {
     m.test1 = P.year;
     const r = X.check(P, null, 50 + (f.prestige || 1) * 5, (apt(P, '근골') + apt(P, '오성') - 100) / 4, '입문');
-    X.say(P, `${f.n}의 기초 시험을 치렀다.`, 'path');
+    X.say(P, `${f.n}의 기초 시험을 ${m.t1fail ? (m.t1fail >= 2 ? '세 번째로 ' : '다시 ') : ''}치렀다.`, 'path');
     if (r.ok) { X.say(P, `통과했다. ${f.lad === 'clan' ? '사촌들' : '사형들'}의 눈빛이 달라졌다.`, 'ok'); X.promote(P, 'merit'); } else { m.t1fail = (m.t1fail || 0) + 1; if (m.t1fail >= 3) { X.say(P, '세 번째로 떨어졌다. 사형들은 더는 묻지 않는다. 기초는 기초대로 두고 내 길을 가기로 했다.', 'ng'); } else { X.say(P, m.t1fail === 2 ? '또 떨어졌다. 사제들이 먼저 붙어 나가는 것을 보았다.' : '떨어졌다. 한 해를 더 기초로 보내야 한다.', 'ng'); m.test1 = null; m.since = P.year - 2; } }
     return;
   }

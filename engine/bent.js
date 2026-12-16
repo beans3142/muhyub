@@ -29,9 +29,10 @@ const fxOf = c => [].concat(c.ok || [], c.bad || []).join(' ');
 B.handOf = function (c) {
   if (!c || c._src || c.input) return null;
   const t = String(c.t || ''), fx = fxOf(c), k = String(c.c || '');
+  if (/무릎을 꿇|무릎 꿇|가르침을 청|고개를 숙|사과한|엎드|용서를 빈|머리를 조아/.test(t)) return null; /* 굽히고 청하는 길에 「내려다보며 잘라 말한다」가 얹혔다(2026-12-16 정독) */
   if (/물러|피한|피해|달아|모른 척|지나친|지나간|외면|돌아선|자리를 뜬|숨는|숨어|거절|사양|그만둔|손을 뗀|몸을 뺀|빠져나|관여하지 않|맡지 않|돌려보낸/.test(t)) return '물러남';
   if (k === '싸움' || c.fight) return /숨통|목을 벤|죽인다|끝장/.test(t) || /st:kill/.test(fx) ? '모질게' : '칼';
-  if (/align-\d|infamy\+|st:kill/.test(fx) || /협박|겁을 준|빼앗|윽박|짓밟|으름장|본보기|혼쭐|패 준|기세만으로|에워싼|제압|이름을 대고/.test(t)) return '모질게';
+  if (/st:kill/.test(fx) || (/align-\d|infamy\+/.test(fx) && !/wealth\+\d/.test(fx)) || /협박|겁을 준|빼앗|윽박|짓밟|으름장|본보기|혼쭐|패 준|기세만으로|에워싼|제압|이름을 대고/.test(t)) return '모질게';
   if (/아뢴|알린다|고한다|신고|관아에|사문에 맡|맡긴다|일러바/.test(t)) return '윗선';
   if ((/wealth-\d/.test(fx) && /align\+|bond\+/.test(fx)) || /쥐여 주|값을 대신|대신 치러|밥상부터|빚은 내가/.test(t)) return '베풂';
   if (/wealth\+\d/.test(fx)) return '챙김';

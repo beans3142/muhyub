@@ -363,7 +363,7 @@ function* covet(P) {
 
 // ---------- 4. 정 없이 시작한 혼인 ----------
 const COLD = [
-  { t: '각방', s: (P, sp) => `혼례를 치른 지 ${P.year - (P.married || P.year)}년. ${J(sp.name, '과와')} 나는 아직 따로 잔다. 밥상에서도 수저 소리만 난다.`,
+  { t: '각방', need: (P, sp) => !sp.kidWarm && !P.bonds.some(b => (b.rels || []).includes('자식') && b.alive !== false), /* 아이를 낳고도 「아직 따로 잔다」(2026-12-16 정독) */ s: (P, sp) => `혼례를 치른 지 ${P.year - (P.married || P.year)}년. ${J(sp.name, '과와')} 나는 아직 따로 잔다. 밥상에서도 수저 소리만 난다.`,
     o: [{ t: '먼저 마음을 연다', h: '풍모', go: function* (P, sp) { if (ok(P, '풍모', 45)) { bump(sp, 12); say(P, `${J(sp.name, '이가')} 좋아하는 것을 물어보았다. 처음으로 긴 이야기를 나눴다.`, 'love'); } else { bump(sp, 4); say(P, '말을 걸었지만 대답은 짧았다. 그래도 문을 닫지는 않았다.', 'muted'); } } },
       { t: '서로 선을 지킨다', go: function* (P, sp) { bump(sp, 2); say(P, '서로 묻지 않았다. 묻지 않는 것도 예의였다.', 'muted'); } },
       { t: '밖으로 돈다', go: function* (P, sp) { bump(sp, -6); P.flags.tempY = 0; say(P, '집에 들어가는 날이 줄었다.', 'muted'); } }] },

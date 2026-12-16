@@ -96,10 +96,11 @@ function* hunt(P, H, wave) {
   let t = P.R() * kinds.reduce((a, k) => a + k[1], 0), kind = kinds[0][0];
   for (const k of kinds) if ((t -= k[1]) <= 0) { kind = k[0]; break; }
   let n, who, lead;
-  if (kind === 'foe') { n = pk(P, H.foes); who = n.name; lead = n.cameY ? `${J(n.name, '이가')} 또 찾아왔다. 이번에는 끝을 보겠다는 눈이었다.` : `${J(n.name, '이가')} 칼을 들고 찾아왔다. 묵은 일을 따지러 왔다고 했다.`; n.cameY = P.year; }
+  if (kind === 'foe') { n = pk(P, H.foes); who = n.name; lead = n.cameY ? pk(P, [`${J(n.name, '이가')} 또 찾아왔다. 이번에는 끝을 보겠다는 눈이었다.`, `${J(n.name, '이가')} 다시 길을 막았다. 지난번에 진 자리를 아직 문지르고 있었다.`, `또 ${n.name}. 이제는 반가운 척도 하지 않는다. 칼부터 뽑았다.`].filter(x => x !== n.lastLead)) : `${J(n.name, '이가')} 칼을 들고 찾아왔다. 묵은 일을 따지러 왔다고 했다.`; n.cameY = P.year; }
   else if (kind === 'foeHire') { const f0 = pk(P, H.foes); n = i.makeNpc(P, '살수', [0, 1]); who = `${f0.name}의 손`; lead = `${f0.name}${J(f0.name, '이가').slice(-1)} 돈으로 칼을 샀다는 말이 돌던 참이었다.`; }
   else if (kind === 'fac') { const f = pk(P, H.facs); n = i.makeNpc(P, `${f.n}의 추살대`, [0, 1]); n.org = f.n; n.fid = f.id; who = f.n; lead = `${J(f.n, '이가')} 끝내 사람을 풀었다.`; }
   else { const amt = bountyOf(P); n = i.makeNpc(P, '현상금 사냥꾼', [-1, 1], { band: hunterBand(amt) }); who = '현상금 사냥꾼'; lead = `내 목에 걸린 현상금이 ${i.money(amt)}이라는 방이 붙었다.`; }
+  if (kind === 'foe') n.lastLead = lead;
   // 내 경지에 한참 못 미치는 칼은 싸움이 되지 않는다: 한 줄로 끝난다(2026-12-09 사용자: 힘 차이가 압도적이면 그냥 쓸어버린다)
   if (!(kind === 'foe') && n.realm <= P.realm - 3) { i.say(P, `${lead} ${kind === 'bounty' ? '현상금 사냥꾼 몇이' : `${who}에서 보낸 자들이`} 고을 어귀까지 왔다가 내 기척을 읽고는 칼을 뽑지도 못하고 물러갔다.`, 'muted', P.month); return; }
   // 독은 사람을 사서 넣는다: 원수가 산 손·세력은 칼 대신 독을 쓰기도 한다
@@ -113,6 +114,7 @@ function* hunt(P, H, wave) {
   // 칼: 피할 수 없다. 달아나려면 싸움 안에서 틈을 봐야 한다
   const r = yield* i.fightAsk(P, n, kind === 'bounty' ? '현상금 사냥꾼' : kind === 'fac' ? '추살대' : '찾아온 칼', { forced: true, lethal: true }); /* 까닭은 위의 lead 줄이 이미 말했다. '싸울 까닭은 노림이다'를 붙이지 않는다(2026-12-09 QA: 한 생에 10~16번) */
   if (!P.alive) return;
+  if (r && r.win && kind === 'foe' && n.alive !== false && (n.lostN = (n.lostN || 0) + 1) >= 3) { n.rels = (n.rels || []).filter(x => x !== '원수'); i.say(P, `${J(n.name, '은는')} 그 뒤로 다시 오지 않았다. 세 번을 지고 나서야 원한보다 목숨이 무겁다는 것을 안 모양이다.`, 'muted', P.month); } /* 같은 원수가 해마다 「또 찾아왔다」(2026-12-16 정독) */
   if (r && r.win) { i.addFame(P, 60 * (H.inf + 1), H.inf >= 2 ? 'infamy' : 'fame'); if (!(P.flags.huntAfterY > P.year - 4)) { P.flags.huntAfterY = P.year; i.say(P, pk(P, ['쓰러진 자의 품에서 내 얼굴을 그린 종이가 나왔다.', '살아남았다. 그러나 이것으로 끝이 아니라는 것을 안다.', '다음은 누가 올지 모른다. 잠을 깊이 자지 못하게 되었다.']), 'muted', P.month); } }
 }
 })();
