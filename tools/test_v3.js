@@ -501,6 +501,14 @@ const L = LIFE, V = L.V3;
   ok('사람이 지난 일(누구에게 이겼나)을 기억한다', Object.values(a.wg.people).some(p => (p.past || []).some(x => x.k === '이김' && x.over && x.F)));
   ok('성정·지난 일·되풀이로 갈린 글이 나온다', a.wg.lore.some(e => /에 당한|을 꺾은|를 꺾은|다시|또 /.test(e.t || '')));
   { const fs = {}; for (const e of a.wg.lore) if (e.t && e.y >= 1490) { const k = e.t.split('.')[0]; fs[k] = (fs[k] || 0) + 1; } ok('같은 첫 문장이 한 세계에서 열 번 넘게 나오지 않는다', Object.values(fs).every(n => n <= 10), JSON.stringify(Object.entries(fs).filter(x => x[1] > 10))); }
+  { const d = WS.create({ seed: 20261124, canon: true, named: G.NAMED, wseed: 31 }); WS.runTo(d, 1580);
+    ok('피값의 한쪽이 먼저 죽으면 끝맺는 장면이 있다', d.wg.arcs.some(x => (x.how === '원수 죽음' || x.how === '갚을 이 죽음') && x.beats.length >= 2));
+    ok('갈등이 앞선 갈등에서 나온다(뿌리 기록)', d.wg.arcs.filter(x => x.from).length >= 3, d.wg.arcs.filter(x => x.from).length + '건'); }
+  { const yr = a.year - 1, live = Object.values(a.wg.people).filter(p => !p.dead && !p.gone);
+    ok('무너진 세력의 사람은 명부에서 흩어진다', live.every(p => a.F[p.fid] && a.F[p.fid].alive), live.filter(p => !(a.F[p.fid] && a.F[p.fid].alive)).length + '명');
+    { const bad = live.filter(p => p.seat === '후계' && yr - p.born > 61 && !a.wg.arcs.some(x => !x.done && x.k === '후계' && (x.pa === p.id || x.pb === p.id))); ok('예순 넘은 후계가 다툼 밖에 남지 않는다', bad.length === 0, bad.map(p => p.n + ':' + (yr - p.born) + ':' + p.fixed + ':' + a.F[p.fid].n + ':' + a.F[p.fid].state).join(',')); } }
+  ok('앞장선 사람의 욕심이 속으로 붙는다', a.wg.arcs.some(x => x.motive && x.beats.some(e => e.tr)));
+  ok('v2가 굴리는 이름난 세력도 세계 층 갈등에 든다(V2WS가 ctx.list에서 빼도)', a.wg.arcs.some(x => ['shaolin', 'wudang', 'huashan', 'namgung', 'nokrim', 'river', 'emei', 'kongtong'].some(id => x.a === id || x.b === id)));
   ok('세력의 사람은 이름이 있다', Object.values(a.wg.people).every(p => p.n && p.fid));
   const P = V2.create({ seed: 83002, start: 'namgung' }); L._curP = P; L.run(P).next();
   if (P.world && P.member) {

@@ -47,7 +47,10 @@ const big = f => (f.prestige || 1) >= 2;
 const minor = f => !f.bang && (f.cat === '군소' || f.cat === '신생' || f.generated) && (f.prestige || 1) <= 1;
 const live = (ctx, f) => !!f && f.alive && !f.bang && f.state !== '잠적' && f.state !== '멸문';
 const landless = f => f.mode !== 'full' || f.id === 'gaibang' || f.cat === '연합';
-const actors = ctx => _.visible(ctx).filter(f => !NO_PLAY.has(f.cat) && f.t !== '관' && f.cat !== '연합' && f.home && _.P(f.home));
+// ver 2 게임(v2/engine/v2.js V2WS.step)은 v2가 굴리는 세력을 ctx.list에서 잠깐 빼고 세계 모의를 돌린다.
+// 층은 그 세력들의 사람·갈등도 굴려야 하므로 목록이 아니라 세력 사전 전체를 본다(2026-12-16: 소림·무당 사람이 늙지 않고 갈등에서 빠지던 것을 고침)
+const every = ctx => Object.values(ctx.F);
+const actors = ctx => every(ctx).filter(f => f.alive && !f.bang && f.state !== '잠적').filter(f => !NO_PLAY.has(f.cat) && f.t !== '관' && f.cat !== '연합' && f.home && _.P(f.home));
 const pick = (R, a) => a[Math.floor(R() * a.length)];
 const key = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 const regionOf = id => (_.P(id) || {}).r || '?';
@@ -193,6 +196,8 @@ function fixedElders(f, y) {
 }
 function syncCast(ctx, y) {
   const W = ctx.wg, R = W.R;
+  // 무너진 세력의 사람은 흩어진다(명부에 남아 백 살을 넘기던 것을 고침)
+  for (const fid in W.cast) { const f = ctx.F[fid]; if (f && !f.alive) for (const p of ppl(ctx, f)) p.gone = y; }
   for (const f of actors(ctx)) {
     if (landless(f) && f.mode === 'none') continue;
     syncHead(ctx, f, y);
@@ -202,6 +207,8 @@ function syncCast(ctx, y) {
       if (p.seat !== '수장' && a > 70 && R() < 0.06 + (a - 70) * 0.01) { p.dead = y; continue; }
       if (p.body === '중독' && R() < 0.08) { p.dead = y; continue; }
       if (p.body === '다침' && R() < 0.15) p.body = '멀쩡';
+      // 예순이 넘도록 자리를 잇지 못한 후계는 장로로 물러앉는다(다툼 중이면 끝날 때까지 둔다)
+      if (p.seat === '후계' && a >= 60 && !W.arcs.some(x => !x.done && x.k === '후계' && (x.pa === p.id || x.pb === p.id))) { p.seat = '장로'; continue; }
       if (p.seat === '후계' && p.realm < band(f, '후계')[1] + 1 && R() < 0.04) { p.realm++; p.stuck = 0; } else p.stuck++;
     }
     const el = seatP(ctx, f, '장로'), he = seatP(ctx, f, '후계');
@@ -304,7 +311,7 @@ function wound(ctx, p, h, y, byP, why, o = {}) {
   if (!byP || byP.fixed || o.noDebt) return;
   const f = ctx.F[p.fid]; if (!f) return;
   const heir = (h === '죽음' || h === '폐인') ? (seatP(ctx, f, '후계').find(x => x !== p) || seatP(ctx, f, '장로').find(x => x !== p)) : p;
-  if (heir && !heir.debt && !heir.fixed) heir.debt = { who: byP.id, victim: p.id, how: h, why, y, gen: o.gen || 0, blind: !!o.blind };
+  if (heir && !heir.debt && !heir.fixed) heir.debt = { who: byP.id, victim: p.id, how: h, why, y, gen: o.gen || 0, blind: !!o.blind, from: o.arc || null };
 }
 function stepSites(ctx, y) {
   const W = ctx.wg, R = W.R;
@@ -370,12 +377,14 @@ function addArc(ctx, k, a, b, pa, pb, o = {}) {
   const W = ctx.wg;
   if (W.arcs.filter(x => !x.done).length >= ARC_CAP) return null;
   if (W.arcs.some(x => !x.done && x.k === k && ((x.a === a && x.b === b) || (x.a === b && x.b === a)))) return null;
+  // 같은 두 세력이 스물다섯 해 안에 결판을 본 일이 있으면 그 일이 이번 일의 뿌리다
+  if (!o.from && b) { const pv = W.arcs.filter(x => x.done && x.how === '결판' && ctx.year - x.done <= 25 && ((x.a === a && x.b === b) || (x.a === b && x.b === a))).pop(); if (pv) o.from = pv.id; }
   const arc = Object.assign({ id: 'a' + (W.next++), k, a, b: b || null, pa: pa || null, pb: pb || null, st: 0, y: ctx.year, ly: ctx.year, done: null, how: null, beats: [], gen: 0, help: {}, nudge: 0 }, o);
   W.arcs.push(arc);
   return arc;
 }
 function mediator(ctx, a, b) {
-  if (b && sideOf(a) === '정' && sideOf(b) === '정') { const m = ctx.F.wulinmeng || ctx.list.find(f => f.cat === '연합' && f.t === '정' && f.alive); if (m && m.alive) return m.n; }
+  if (b && sideOf(a) === '정' && sideOf(b) === '정') { const m = ctx.F.wulinmeng || every(ctx).find(f => f.alive && f.cat === '연합' && f.t === '정' && f.alive); if (m && m.alive) return m.n; }
   if (b) { const pa = pactsOf(ctx, a).find(x => pactsOf(ctx, b).includes(x)); if (pa) return pa.n; }
   return null;
 }
@@ -401,6 +410,9 @@ function arcCtx(ctx, arc) {
     HW: words(A)[0], hd: hd ? hd.n : '수장', hdWhy: arc.hdWhy || '늙어 기력이 쇠했다', victim: arc.victim && W.people[arc.victim] ? `${ctx.F[W.people[arc.victim].fid] ? ctx.F[W.people[arc.victim].fid].n + '의 ' : ''}${disp(ctx, W.people[arc.victim])}` : '그 사람', self: arc.victim && arc.victim === arc.pa, foe: arc.foe ? (ctx.F[arc.foe] || {}).n || '이웃' : '이웃' });
 }
 function beat(ctx, arc, y, ln, o = {}) {
+  const mo = arc.motive;
+  if (mo && !ln.tr && (mo.k === '밀고' ? arc.st === 1 : arc.st <= 1) && !arc.moTold && T().motive[mo.k]) { /* 밀고는 다가가는 마디에서만 */ const c = arcCtx(ctx, arc), mp = ctx.wg.people[mo.pid], mt = mo.who && ctx.wg.people[mo.who];
+    if (mp) { Object.assign(c, { _p: mp, P: facts(ctx, mp), mv: `${(ctx.F[mp.fid] || {}).n || ''}의 ${disp(ctx, mp)}`, MT: mt ? `${(ctx.F[mt.fid] || {}).n || ''}의 ${disp(ctx, mt)}`.trim() : '', MAgo: mo.y ? agoWord(ctx, mo.y) : '' }); ln = Object.assign({}, ln, { tr: say(T().motive[mo.k], c).t }); arc.moTold = 1; } }
   const e = lore(ctx, y, arc.k === '혼약' ? '혼약' : arc.k, ln.t, Object.assign({ tr: ln.tr || null, place: arc.pl || ctx.F[arc.a].home, f: arc.a, fs: arc.b ? [arc.b] : [], arc: arc.id, st: arc.st, veil: ln.tr ? (ln.dark ? 'member' : 'ear') : null }, o));
   arc.beats.push(e); arc.ly = y;
   const r = regionOf(e.place); ctx.wg.ten[r] = (ctx.wg.ten[r] || 0) + 1;
@@ -423,7 +435,9 @@ function bleed(ctx, arc, y, list) {
   c.hurtWord = T().hurt[h];
   const ln = render(x, c);
   const e = beat(ctx, arc, y, ln, { ppl: [wSide.id, lSide.id] });
-  wound(ctx, lSide, h, y, wSide, arc.whyT || arc.why || arc.k, { noDebt: !(h === '죽음' || h === '폐인') || arc.k === '피값', gen: (arc.gen || 0) + 1, blind: !!(ln.tr && x.dark) });
+  wound(ctx, lSide, h, y, wSide, arc.whyT || arc.why || arc.k, { noDebt: !(h === '죽음' || h === '폐인') || arc.k === '피값', gen: (arc.gen || 0) + 1, blind: !!(ln.tr && x.dark), arc: arc.id });
+  // 빚을 갚으려고 일으킨 다툼에서 원수를 꺾었다
+  const mo = arc.motive; if (mo && mo.k === '피값' && wSide.id === mo.pid && lSide.id === mo.who && (h === '죽음' || h === '폐인')) { wSide.debt = null; rec(wSide, { k: '갚음', y }); }
   if (h === '죽음' || h === '폐인') arc.blood = (arc.blood || 0) + 1;
   return e;
 }
@@ -476,12 +490,38 @@ function resolve(ctx, arc, y) {
     if (!av || !tg) return;
     if (winF === A) { if (!tg.fixed) kill(ctx, tg, y); else tg.body = '다침'; beat(ctx, arc, y, { t: say(T().arc.피값[3], c).t }, { ppl: [av.id, tg.id] }); av.debt = null; rec(av, { k: '갚음', y });
       // 죽은 사람의 가족이 다시 빚을 진다(한 번 더 넘어가면 잊힌다)
-      if (!tg.fixed && (arc.gen || 0) < 1) { const tf = ctx.F[tg.fid]; const kin = tf && (seatP(ctx, tf, '후계')[0] || seatP(ctx, tf, '장로')[0]); if (kin && !kin.fixed && !kin.debt) kin.debt = { who: av.id, victim: tg.id, how: '죽음', why: arc.why, y, gen: (arc.gen || 0) + 1 }; }
+      if (!tg.fixed && (arc.gen || 0) < 1) { const tf = ctx.F[tg.fid]; const kin = tf && (seatP(ctx, tf, '후계')[0] || seatP(ctx, tf, '장로')[0]); if (kin && !kin.fixed && !kin.debt) kin.debt = { who: av.id, victim: tg.id, how: '죽음', why: arc.why, y, gen: (arc.gen || 0) + 1, from: arc.id }; }
     } else { if (!av.fixed) kill(ctx, av, y); beat(ctx, arc, y, { t: say(T().arc.피값.fail, c).t }, { ppl: [av.id, tg.id] }); }
   }
   W.rest[regionOf(arc.pl || A.home)] = y + 4;
   if (B) W.cool[key(A.id, B.id)] = y + 8;
   if (arc.k === '수탈') { W.cool[A.id] = y + 10; W.purse[A.id] = Math.max(W.purse[A.id] || 0, 0.6); }
+}
+// 피값의 한쪽이 갚기 전에 죽었다. 원수가 먼저 갔으면 그 문하로 빚을 돌리기도 하고(유아·반골), 놓기도 한다.
+// 갚으려던 쪽이 먼저 갔으면 가족·제자가 유언으로 잇기도 한다(효를 중히 여기는 강직도). 넘어간 빚은 한 번뿐이다
+function lateBlood(ctx, arc, y, pa, pb) {
+  const W = ctx.wg, R = W.R; arc.done = y; arc.how = '사라짐';
+  const aLive = pa && !pa.dead && !pa.gone, bLive = pb && !pb.dead && !pb.gone;
+  if (!pa || !pb || (!aLive && !bLive) || arc.blind) return;
+  const c = arcCtx(ctx, arc), L = T().arc.피값;
+  const kinOf = (p, f) => f && live(ctx, f) ? (seatP(ctx, f, '후계').find(x => x !== p && !x.fixed) || seatP(ctx, f, '장로').find(x => x !== p && !x.fixed)) : null;
+  const pass = (arc.gen || 0) < 1;
+  if (aLive) {
+    const go = pass && (pa.nat === '유아' || pa.nat === '반골' || (pa.nat === '중용' && R() < 0.3));
+    const kin = go ? kinOf(pb, ctx.F[pb.fid]) : null;
+    c._p = pa; c.P = facts(ctx, pa);
+    if (kin) { c.heir = disp(ctx, kin); pa.debt = { who: kin.id, victim: arc.victim, how: '죽음', why: arc.why, y, gen: (arc.gen || 0) + 1, from: arc.id, heirOf: pb.id }; beat(ctx, arc, y, say(L.lateOn, c), { ppl: [pa.id, kin.id] }); }
+    else { pa.debt = null; if (arc.st >= 1 || R() < 0.5) beat(ctx, arc, y, say(L.lateOff, c), { ppl: [pa.id] }); }
+    arc.how = '원수 죽음';
+  } else {
+    const victim = W.people[arc.victim], killed = victim && victim.dead && victim.id !== pa.id;
+    const kin = pass && killed ? kinOf(pa, ctx.F[pa.fid]) : null;
+    const take = kin && (kin.nat === '유아' || kin.nat === '반골' || kin.nat === '강직' || R() < 0.3);
+    c._p = kin || pa; c.P = facts(ctx, kin || pa);
+    if (take) { c.heir = disp(ctx, kin); kin.debt = { who: pb.id, victim: arc.victim, how: '죽음', why: arc.why, y, gen: (arc.gen || 0) + 1, from: arc.id }; beat(ctx, arc, y, say(L.will, c), { ppl: [kin.id, pb.id] }); }
+    else if (arc.st >= 1) beat(ctx, arc, y, say(L.willOff, c), { ppl: [pb.id] });
+    arc.how = '갚을 이 죽음';
+  }
 }
 function calm(ctx, arc, y, M) {
   const W = ctx.wg, R = W.R, A = ctx.F[arc.a], B = arc.b ? ctx.F[arc.b] : null;
@@ -500,7 +540,8 @@ function stepArcs(ctx, y) {
     const A = ctx.F[arc.a], B = arc.b ? ctx.F[arc.b] : null;
     if (!live(ctx, A) || (arc.b && !live(ctx, B))) { arc.done = y; arc.how = '사라짐'; continue; }
     const pa = W.people[arc.pa], pb = W.people[arc.pb];
-    if ((arc.k === '피값' || arc.k === '후계') && (!pa || pa.dead || pa.gone || !pb || pb.dead || pb.gone)) { arc.done = y; arc.how = '사라짐'; continue; }
+    if (arc.k === '피값' && (!pa || pa.dead || pa.gone || !pb || pb.dead || pb.gone)) { lateBlood(ctx, arc, y, pa, pb); continue; }
+    if (arc.k === '후계' && (!pa || pa.dead || pa.gone || !pb || pb.dead || pb.gone)) { arc.done = y; arc.how = '사라짐'; continue; }
     if (y - arc.ly > 12) { arc.done = y; arc.how = '흐지부지'; continue; }
     // 가려진 피값: 누가 했는지 모르면 움직이지 못한다. 해마다 조금씩 말이 샌다
     if (arc.blind) { if (R() < 0.06) { arc.blind = false; const c = arcCtx(ctx, arc); beat(ctx, arc, y, { t: `${c.victim}의 일은 짐승 짓이 아니었다는 말이 ${A.n}에 들어갔다. 손을 쓴 것은 ${B.n}의 ${c.pb}였다고 한다.` }); } continue; }
@@ -510,7 +551,9 @@ function stepArcs(ctx, y) {
     const pCalm = (M ? 0.12 : 0.03) * soft * (arc.nudge < 0 ? 3 : 1) * (arc.blood ? 0.4 : 1);
     if (arc.st >= 1 && arc.k !== '후계' && R() < pCalm) { calm(ctx, arc, y, M); continue; }
     if (budget <= 0) continue;
-    const hot = (HOT[pa ? pa.nat : '중용'] || 1) * Math.sqrt(HOT[pb ? pb.nat : '중용'] || 1) * (1 + Math.min(1, (W.ten[r] || 0) * 0.1)) * (arc.nudge > 0 ? 2 : 1) * (1 + (arc.heat || 0) * 0.5);
+    // 원수가 늙었으면 서두른다(늦으면 갚을 사람이 없다)
+    const rush = arc.k === '피값' && pb && age(ctx, pb) >= 68 ? 1.6 : 1;
+    const hot = rush * (HOT[pa ? pa.nat : '중용'] || 1) * Math.sqrt(HOT[pb ? pb.nat : '중용'] || 1) * (1 + Math.min(1, (W.ten[r] || 0) * 0.1)) * (arc.nudge > 0 ? 2 : 1) * (1 + (arc.heat || 0) * 0.5);
     // 후계 다툼의 결판은 수장 자리가 비어야 난다(syncHead). 그 전에는 피까지만
     if (arc.k === '후계' && arc.st >= 2) continue;
     if (R() >= BASE[arc.k][arc.st] * hot) continue;
@@ -528,6 +571,17 @@ function stepArcs(ctx, y) {
   }
 }
 // 갈등이 서는 자리: 상태에서 나온다
+function driverOf(ctx, f, o) {
+  const W = ctx.wg;
+  const BOLD = p => p.nat === '유아' || p.nat === '반골' || p.nat === '중용';
+  for (const p of ppl(ctx, f)) {
+    if (p.fixed || p.body !== '멀쩡' || !BOLD(p)) continue;
+    if (W.arcs.some(x => !x.done && (x.pa === p.id || (x.motive && x.motive.pid === p.id)))) continue;
+    if (p.debt && !p.debt.blind) { const t = W.people[p.debt.who]; if (t && !t.dead && !t.gone && t.fid === o.id && !t.fixed) return { k: '피값', p }; }
+  }
+  const w = ppl(ctx, f).find(p => p.want && BOLD(p) && !p.fixed && (p.want.k === '이름' || (p.want.k === '마지막 벽' && p.nat !== '중용')) && !W.arcs.some(x => !x.done && (x.pa === p.id || (x.motive && x.motive.pid === p.id))));
+  return w ? { k: w.want.k, p: w } : null;
+}
 function frontier(ctx) {
   const A = actors(ctx).filter(f => f.mode === 'full' && !landless(f) && f.state === '정상' && f.places.length), out = [];
   for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
@@ -547,15 +601,17 @@ function spawnArcs(ctx, y) {
     const r = regionOf(xb); if ((W.rest[r] || 0) > y) continue;
     const rel = _.rel(ctx, a, b); if (rel > 10 || (W.cool[key(a.id, b.id)] || 0) > y) continue;
     const ha = seatP(ctx, a, '수장')[0], hb = seatP(ctx, b, '수장')[0];
-    const p = 0.011 * (1 + Math.max(0, -rel) / 40) * (HOT[ha ? ha.nat : '중용'] || 1);
+    // 판을 벌이고 싶은 사람: 상대 세력에 빚이 있는 사람, 이름을 세우려는 후계, 영약 값이 필요한 늙은 장로
+    const drv = driverOf(ctx, a, b) || driverOf(ctx, b, a);
+    const p = 0.011 * (1 + Math.max(0, -rel) / 40) * (HOT[ha ? ha.nat : '중용'] || 1) * (drv ? (drv.k === '피값' ? 2.5 : 1.5) : 1);
     if (R() >= p) continue;
-    // 노리는 쪽(앞)은 더 센 쪽이거나 수장이 거친 쪽. 다투는 고을은 상대의 근거지 아닌 맞닿은 고을
-    const [P1, P2, pl] = might(ctx, a) >= might(ctx, b) ? [a, b, xb] : [b, a, xa];
+    // 노리는 쪽(앞)은 판을 벌이려는 사람이 있는 쪽, 없으면 더 센 쪽. 다투는 고을은 상대의 근거지 아닌 맞닿은 고을
+    const [P1, P2, pl] = drv ? (drv.p.fid === a.id ? [a, b, xb] : [b, a, xa]) : might(ctx, a) >= might(ctx, b) ? [a, b, xb] : [b, a, xa];
     const tgt = isHome(ctx, pl) ? (P1 === a ? xa : xb) : pl;
     const t = (_.P(tgt) || {}).t, wf = T().why[t] || T().why.특수;
-    const e1 = seatP(ctx, P1, '장로')[0] || seatP(ctx, P1, '후계')[0], e2 = seatP(ctx, P2, '장로')[0] || seatP(ctx, P2, '후계')[0];
+    const e1 = drv ? drv.p : seatP(ctx, P1, '장로')[0] || seatP(ctx, P1, '후계')[0], e2 = drv && drv.k === '피값' ? W.people[drv.p.debt.who] : seatP(ctx, P2, '장로')[0] || seatP(ctx, P2, '후계')[0];
     if (!e1 || !e2) continue;
-    const arc = addArc(ctx, '경계', P1.id, P2.id, e1.id, e2.id, { pl: tgt, pl2: tgt === pl ? (P1 === a ? xa : xb) : null, whyT: wf(pn(tgt)) });
+    const arc = addArc(ctx, '경계', P1.id, P2.id, e1.id, e2.id, { pl: tgt, pl2: tgt === pl ? (P1 === a ? xa : xb) : null, whyT: wf(pn(tgt)), motive: drv ? { k: drv.k, pid: drv.p.id, who: drv.k === '피값' ? drv.p.debt.who : null, y: drv.k === '피값' ? drv.p.debt.y : null } : null, from: drv && drv.k === '피값' ? drv.p.debt.from || null : null });
     if (arc) beat(ctx, arc, y, { t: say(T().arc.경계[0], arcCtx(ctx, arc)).t });
   }
   // 수탈: 곡간이 빈 사파가 가까운 부유한 고을에 손을 뻗친다
@@ -588,9 +644,11 @@ function spawnArcs(ctx, y) {
   for (const p of Object.values(W.people)) {
     if (!p.debt || p.dead || p.gone || p.fixed) continue;
     const tg = W.people[p.debt.who]; if (!tg || tg.dead || tg.gone) { p.debt = null; continue; }
-    if (tg.fid === p.fid || W.arcs.some(x => !x.done && x.k === '피값' && x.pa === p.id)) continue;
+    if (tg.fid === p.fid || W.arcs.some(x => !x.done && ((x.k === '피값' && x.pa === p.id) || (x.motive && x.motive.pid === p.id)))) continue;
     if ((p.debt.gen || 0) > 1) { p.debt = null; continue; } // 두 번 넘어간 빚은 잊힌다
-    const arc = addArc(ctx, '피값', p.fid, tg.fid, p.id, tg.id, { why: p.debt.why, victim: p.debt.victim, pl: (ctx.F[tg.fid] || {}).home, gen: p.debt.gen || 0, blind: !!p.debt.blind });
+    const arc = addArc(ctx, '피값', p.fid, tg.fid, p.id, tg.id, { why: p.debt.why, victim: p.debt.victim, pl: (ctx.F[tg.fid] || {}).home, gen: p.debt.gen || 0, blind: !!p.debt.blind, from: p.debt.from || null, heirOf: p.debt.heirOf || null });
+    // 원수의 같은 편 가운데 그가 없어지면 득을 보는 사람(같은 자리를 다투는 사람)이 길목을 흘린다
+    if (arc && !arc.blind) { const tf = ctx.F[tg.fid]; const q = tf && ppl(ctx, tf).find(x => x !== tg && !x.fixed && (x.nat === '유아' || x.nat === '반골') && (x.seat === tg.seat || (x.seat === '후계' && tg.seat === '장로'))); if (q && R() < 0.6) arc.motive = { k: '밀고', pid: q.id }; }
     if (arc) beat(ctx, arc, y, { t: say(arc.victim === arc.pa ? T().arc.피값.self0 : T().arc.피값[0], arcCtx(ctx, arc)).t });
   }
   // 울타리: 세가·작은 문파가 적대하는 센 이웃과 맞닿으면 같은 편 센 집과 혼약한다

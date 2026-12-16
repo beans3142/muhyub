@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "3df94acfdc781a2e6a5bd6c17e862b2e90e42e6627d9601e6ed881f14cf5d127",
+  "runtimeFingerprint": "9be99b75db41acd5afa8478652a0cae6145695c4a7a4589592feb0f257ee761e",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -782,15 +782,15 @@
           "target": "engine/world.js"
         },
         {
-          "src": "data/worldstory.js?v=20261216wg7",
+          "src": "data/worldstory.js?v=20261216wg8",
           "target": "data/worldstory.js"
         },
         {
-          "src": "engine/worldgen.js?v=20261216wg7",
+          "src": "engine/worldgen.js?v=20261216wg8",
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261216q6",
+          "src": "engine/life.js?v=20261216wg7",
           "target": "engine/life.js"
         },
         {
@@ -1795,15 +1795,15 @@
           "target": "engine/world.js"
         },
         {
-          "src": "data/worldstory.js?v=20261216wg7",
+          "src": "data/worldstory.js?v=20261216wg8",
           "target": "data/worldstory.js"
         },
         {
-          "src": "engine/worldgen.js?v=20261216wg7",
+          "src": "engine/worldgen.js?v=20261216wg8",
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261216q6",
+          "src": "engine/life.js?v=20261216wg7",
           "target": "engine/life.js"
         },
         {
@@ -22165,10 +22165,10 @@
     {
       "path": "data/worldstory.js",
       "category": "data",
-      "bytes": 32901,
+      "bytes": 38922,
       "domains": [],
-      "sha256": "c4bd08cab9cde287b1f2337269ec7dd535529f517a6c9181827cfc0a73a2e1f8",
-      "lines": 247,
+      "sha256": "e3fce99747904e35a1f23a94f4424e6aa3b3e86dcbedb629a80c83320c2cd093",
+      "lines": 299,
       "summary": "세계 층 2판의 장면 글(docs/v3-world-story.md). engine/worldgen.js가 고른다. 글은 함수다. c에는 이름과 조사 함수가 들어 있다. c.A·c.B 세력 이름, c.pa·c.pb 「자리 이름」(장로 송학), c.wi·c.lo 이긴 사람·진 사람, c.WI·c.LO 그 세력, c.pl 고을",
       "registrations": [],
       "loadedBy": [
@@ -25096,10 +25096,10 @@
     {
       "path": "docs/v3-world-story.md",
       "category": "document",
-      "bytes": 18993,
+      "bytes": 22300,
       "domains": [],
-      "sha256": "e829f65c628ee5e510e174356a0355d79324fcb5c7a9ec61c7f217fd10c8b2aa",
-      "lines": 171,
+      "sha256": "527288973803facdbaadbac7b8219b42a20331a58c57bd3812065adaa04aca2e",
+      "lines": 196,
       "title": "v3 세계 층 2판: 사람이 일을 만든다",
       "summary": "작성 2026-12-16. [PRD](v3-world-prd.md)의 「시드 배치와 세력의 움직임」을 다시 설계한 문서다. 지도 그리기는 [지도 디자인 명세](v3-world-map-design.md)를 따르고, 이 문서는 지도가 그릴 내용, 곧 세계에서 무슨 일이 왜 일어나는지를 정한다.",
       "role": "design-reference",
@@ -25118,7 +25118,8 @@
         "6. 하지 않는 것",
         "7. 확인",
         "8. 첫 구현의 측정(2026-12-16)",
-        "9. 글이 사람을 따라 갈린다(2026-12-16 둘째 작업)"
+        "9. 글이 사람을 따라 갈린다(2026-12-16 둘째 작업)",
+        "10. 사람의 욕심이 판을 벌인다, 실제 게임 경로 바로잡기(2026-12-16 셋째 작업)"
       ]
     },
     {
@@ -26257,11 +26258,11 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1249900,
+      "bytes": 1250111,
       "domains": [
         "life"
       ],
-      "sha256": "11210f593011a109e6fa1a3ed28afc36934374032a6649088c175dca584e7da6",
+      "sha256": "20e7d19f50d9862b0f240058c3f0d01b3c91ba0ffe2c6344dc12a0fc48cae296",
       "lines": 10239,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
@@ -27325,10 +27326,10 @@
     {
       "path": "engine/worldgen.js",
       "category": "code",
-      "bytes": 57442,
+      "bytes": 63889,
       "domains": [],
-      "sha256": "52b5605307f7316efa8384c24b7748a7964e07b84e4df0665ee4d6d776591414",
-      "lines": 762,
+      "sha256": "f560a0369481bad2760fcec3e6070977bb4dca589f5bac3c2125afdb377e3611",
+      "lines": 820,
       "summary": "시드 배치 층 2판(docs/v3-world-story.md): 사람이 일을 만든다. 2026-12-16 사용자: 큰 줄기는 그대로, 샌드박스 월드 젠처럼 영물·세력 따위를 시드로 배치하고 세력이 움직이며 서로 영향받게. 1차원 말고 깊게. - 자리의 사람: 땅을 쥔 세력마다 수장(세계 모의의 수장)·장로·후계를 둔다. ",
       "registrations": [],
       "loadedBy": [
@@ -27391,11 +27392,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 283458,
+      "bytes": 283459,
       "domains": [
         "presentation"
       ],
-      "sha256": "aa1af40a8287e9a8d7e0850e227313635337ef3230b2ec26c148d263fd161f5b",
+      "sha256": "3e62f130d284eadb3abe25e3c059e5b7b95f07221f70ca06136a44fb4739c4b7",
       "lines": 1975
     },
     {
@@ -30091,10 +30092,10 @@
     {
       "path": "tools/test_v3.js",
       "category": "tool",
-      "bytes": 60771,
+      "bytes": 62217,
       "domains": [],
-      "sha256": "fd4b59d1c7d794913ae1fe57cffd79a14b81d2d3e3b66b0a1c0587a46a6341e3",
-      "lines": 563,
+      "sha256": "35144c8461d39e1c57fecced1b9e1a1a0196903e86a2f1c697c5811298306555",
+      "lines": 571,
       "summary": "v3 회귀 시험. 한 번 고친 것이 다시 깨지지 않게 묶어 둔다(2026-12-15 사용자: 회귀는 시험으로 고정). 두 층으로 본다. 1. 단위: 숫자를 말로 바꾸기, 조건 블록, 세력 낱말 사전처럼 글을 만드는 함수의 입력과 출력. 2. 생: 열두 출신을 정해진 시드로 끝까지 돌린 기록 전체에 불변식을 건다. - 숫자",
       "registrations": []
     },
@@ -31480,11 +31481,11 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 321958,
+      "bytes": 321959,
       "domains": [
         "presentation"
       ],
-      "sha256": "acf69045c641b04a0b1a48bccb41fe9f05af804cf3877bc632f3c96319e70a35",
+      "sha256": "e3d24e21373013dc448c37ba438ce17da799d6846f103b6c0d453a50ccc33dcf",
       "lines": 2217
     },
     {

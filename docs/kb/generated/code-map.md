@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3df94acfdc781a2e6a5bd6c17e862b2e90e42e6627d9601e6ed881f14cf5d127`
+런타임 지문: `9be99b75db41acd5afa8478652a0cae6145695c4a7a4589592feb0f257ee761e`
 
 ## 도메인별 핵심 경로
 
@@ -838,7 +838,7 @@ base: `(없음)`
 | [engine/war.js](../../../engine/war.js) | 537 | index.html #182, v2/index.html #186 |
 | [engine/warlife.js](../../../engine/warlife.js) | 376 | index.html #183, v2/index.html #187 |
 | [engine/world.js](../../../engine/world.js) | 572 | index.html #125, v2/index.html #129 |
-| [engine/worldgen.js](../../../engine/worldgen.js) | 762 | index.html #127, v2/index.html #131 |
+| [engine/worldgen.js](../../../engine/worldgen.js) | 820 | index.html #127, v2/index.html #131 |
 | [engine/worldlife.js](../../../engine/worldlife.js) | 284 | index.html #129, v2/index.html #133 |
 | [ui/account.js](../../../ui/account.js) | 124 | index.html #240, v2/index.html #258 |
 | [ui/core.js](../../../ui/core.js) | 1504 | index.html #241, v2/index.html #259 |
@@ -1056,7 +1056,7 @@ base: `(없음)`
 | [data/v2book_a.js](../../../data/v2book_a.js) | 84 | v2/index.html #102 |
 | [data/v2book_b.js](../../../data/v2book_b.js) | 492 | v2/index.html #103 |
 | [data/warbook.js](../../../data/warbook.js) | 148 | index.html #50, v2/index.html #52 |
-| [data/worldstory.js](../../../data/worldstory.js) | 247 | index.html #126, v2/index.html #130 |
+| [data/worldstory.js](../../../data/worldstory.js) | 299 | index.html #126, v2/index.html #130 |
 | [v2/data/arcs.js](../../../v2/data/arcs.js) | 509 | v2/index.html #250 |
 | [v2/data/camps.js](../../../v2/data/camps.js) | 639 | v2/index.html #251 |
 | [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 780 | v2/index.html #263 |
@@ -1268,7 +1268,7 @@ base: `(없음)`
 | [tools/status_paths.cjs](../../../tools/status_paths.cjs) | 181 | 직접 src 목록 없음 |
 | [tools/status_report.py](../../../tools/status_report.py) | 56 | 직접 src 목록 없음 |
 | [tools/tag_tone.js](../../../tools/tag_tone.js) | 71 | 직접 src 목록 없음 |
-| [tools/test_v3.js](../../../tools/test_v3.js) | 563 | 직접 src 목록 없음 |
+| [tools/test_v3.js](../../../tools/test_v3.js) | 571 | 직접 src 목록 없음 |
 | [tools/tournament_report.py](../../../tools/tournament_report.py) | 38 | 직접 src 목록 없음 |
 | [tools/tpl_classify.js](../../../tools/tpl_classify.js) | 36 | 직접 src 목록 없음 |
 | [tools/v2_adjacent.js](../../../tools/v2_adjacent.js) | 43 | 직접 src 목록 없음 |
