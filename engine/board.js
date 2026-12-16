@@ -9,7 +9,19 @@
 
   // 성품 다섯(설계 3.1): 기질(temper) 열둘을 강직·인선·중용·반골·유아로 묶는다
   const NAT = { '고집이 세다': '강직', '무뚝뚝하다': '강직', '의리가 있다': '강직', '다정하다': '인선', '수줍음이 많다': '인선', '속이 깊다': '인선', '쾌활하다': '중용', '짓궂다': '반골', '당차다': '반골', '욕심이 많다': '유아', '허영심이 있다': '유아', '차갑다': '유아' };
-  B.nature = n => NAT[n && n.temper] || '중용';
+  // 기질을 모르는 사람은 몸담은 세력의 기본 성품(설계 3.1: 소림 인선, 화산 강직, 흑수방 중용·반골, 마교 유아)에서, 그것도 없으면 이름으로 고르게 나눈다
+  const FAC_NAT = { shaolin: '인선', potala: '인선', emei: '인선', huashan: '강직', wudang: '강직', namgung: '강직', tang: '중용', heishui: ['중용', '반골'], demon: '유아' };
+  const KIND_NAT = { 불문: '인선', 문파: '강직', 세가: '중용', 방회: ['중용', '반골'], 녹림: '반골', 수채: '반골', 교: '유아', 관: '중용', 표국: '강직', 방: '중용', 상단: '중용', 연합: '중용', 암: '유아' };
+  const NATS = ['강직', '인선', '중용', '반골', '유아'];
+  const hashN = n => [...String((n && (n.name || n.id)) || '')].reduce((x, c) => x + c.charCodeAt(0), 0);
+  B.nature = n => {
+    if (!n) return '중용';
+    if (NAT[n.temper]) return NAT[n.temper];
+    const V = L.V3, fid = n.fid || (n.org && ((G.FACTIONS || []).find(f => f.n === n.org) || {}).id) || null;
+    let d = fid && FAC_NAT[fid]; if (!d && fid && V) d = KIND_NAT[V.kindOf(fid)];
+    if (Array.isArray(d)) d = d[hashN(n) % d.length];
+    return d || NATS[hashN(n) % 5];
+  };
 
   // 관계 단계(설계 3.2): 정(bond)으로 읽는다. 원수는 늘 냉담
   B.stage = n => { if (has(n, ['원수', '숙적'])) return '냉담'; const b = n.bond || 0; return b >= 70 ? '지기' : b >= 40 ? '가까움' : b >= 10 ? '아는 사이' : b > -20 ? '서먹함' : '냉담'; };
@@ -30,6 +42,16 @@
     const w = n => Math.abs(n.bond || 0) + (has(n, ['스승', '사부', '배우자', '정인', '의형제', '제자']) ? 30 : 0) + (has(n, ['원수']) ? 25 : 0) + ((n.owe || 0) + (n.iowe || 0)) * 8;
     const loose = n => (n.rels || []).every(r => ['아는 사람', '제안자', '단골', '친척'].includes(r));
     return (P.bonds || []).filter(n => (RP.canVisit(P, n) || RP.canFace(P, n)) && !(loose(n) && (n.bond || 0) < 40)).sort((a, b) => w(b) - w(a)).slice(0, 4);
+  };
+  // 스승 카드(설계 5.4): 스승을 처음 모실 때 한 번, 경지는 말로, 자리·병기·성미를 한 문단으로 보여 준다
+  const REALM_W = ['무공을 막 익혔다', '삼류의 손을 가졌다', '이류의 칼을 쓴다', '일류의 끝에 섰다', '검기를 다룬다', '초절정의 경지에 들었다', '화경에 닿았다', '천하를 다투는 경지다', '생사의 경계를 넘었다'];
+  B.teacherCard = function (P, n) {
+    const i = I(), r = Math.max(0, Math.min(8, n.realm || 0)), role = n.role || '사람', seat = n.org && !role.includes(n.org) ? `${n.org}의 ${role}` : (n.role || '떠돌이 무인');
+    const bat = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; }, cop = w => w + (bat(w) ? '이다' : '다');
+    const RW = [[/음공|금객|퉁소/, '소리'], [/권승|권사|주먹|장법|권법/, '주먹'], [/창/, '창'], [/검객|검사|검파|검문/, '검'], [/도객|도법/, '도'], [/암기|당가/, '암기'], [/독/, '독'], [/곤|봉/, '봉']], rw = RW.find(([re]) => re.test(`${n.role || ''} ${n.org || ''}`));
+    const w = rw ? rw[1] : L.QC && L.QC.foeW ? L.QC.foeW(P, n) : '칼', adn = (L.TEMPER_ADN || {})[n.temper]; // 자리와 갈래가 병기를 정한다(권승이 칼을 쥐지 않게)
+    const nat = { 강직: '말을 돌리지 않는다', 인선: '혼내도 끝에 밥은 챙긴다', 중용: '셈이 밝다', 반골: '윗사람 말을 곧이듣지 않는다', 유아: '제 이름 높은 것을 좋아한다' }[B.nature(n)];
+    return `${i.J(n.name, '은는')} ${cop(seat)}. ${REALM_W[r]}. 손에 익은 것은 ${cop(w)}. ${adn ? `${adn} 사람이고, ` : ''}${nat}.`;
   };
   const relOf = n => (n.rels || []).find(r => !['아는 사람', '단골', '가족'].includes(r)) || '아는 사람';
   // 사람 칸의 한 줄: 「사형 아무개를 찾아간다」, 원수는 「원수 아무개와 결판을 짓는다」

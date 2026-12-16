@@ -286,6 +286,52 @@ const L = LIFE, V = L.V3;
   { const P = L.create({ seed: 75 }); const bad = new Set(); for (let k = 0; k < 4000; k++) { const n = L._in.makeNpc(P, k % 2 ? '젊은 무인' : '사절', [0, 1], { martial: true }); if (/^(여인|사내|노인|부인|주인|하인|소인|대인|무인|도인|은인|연인|미인|장인|상인)$/.test(n.name)) bad.add(n.name); }
     ok('흔한 낱말 이름 없음', !bad.size, [...bad].join(',')); }
 }
+{ // v3 엔딩(engine/endv3.js, 설계 9장)·세력 고유 일(engine/kindacts.js, 8.1)·템플릿 분류(data/tplclass.js, 7.3)·사람 카드(V3.card/edge, 3.1·3.2)
+  const E3 = L.END3;
+  const P = V2.create({ seed: 61, start: 'sa' }); P.age = 40; P.year = 40; L._curP = P; P.causeKind = 'war'; P.cause = '전장에서 쓰러졌다';
+  const m = L._in.makeNpc(P, '스승', 3); m.rels = ['스승']; m.name = '정소천'; m.fid = 'heishui'; m.id = 990401; P.bonds.push(m);
+  const d = L._in.makeNpc(P, '제자', 1); d.rels = ['제자']; d.name = '우문백'; d.id = 990402; d.age = 20; P.bonds.push(d);
+  const v = E3.make(P, { grade: '하품', name: '문파의 제자' });
+  ok('엔딩 네 축과 호', v.title && v.para && v.key.length === 4, v.key);
+  ok('엔딩 글에 숫자 없음', !/[0-9]/.test([v.title, v.para, v.death, ...v.scenes.map(x => x.t), ...v.people.map(x => x.t)].join(' ')));
+  ok('죽음 줄은 죽음 방식대로', /전장/.test(v.death), v.death);
+  ok('곁: 살아 있는 제자가 있으면 남음', v.axes.side === 0);
+  ok('뒷이야기에 스승과 제자', v.people.some(x => x.rel === '스승') && v.people.some(x => x.rel === '제자'));
+  ok('흑수방 사람의 기본 성품은 중용·반골', ['중용', '반골'].includes(L.BOARD.nature({ name: '아무개', fid: 'heishui' })));
+  ok('소림 사람의 기본 성품은 인선', L.BOARD.nature({ name: '아무개', fid: 'shaolin' }) === '인선');
+  for (const nm of ['화경의 고수', '흑수방의 수장', '요절', '범부의 일생', '대마두']) ok(`옛 엔딩 이름 ${nm}의 갈래`, !!E3.fromOld(nm));
+  P.peak = 6; ok('화경은 덮개', (E3.cover(P) || {}).n === '화경'); P.peak = 0;
+  const SPOT = { sa: '부두', ma: '교도', nokrim: '산채', river: '수채', bingung: '빙궁' }, ONLY = L.KIDFIT.ONLY;
+  const kids = V2.START_IDS.map(id => [id, L.TPL.filter(t => t.need && t.need.age && t.need.age[0] < 15 && ((t.need.start && t.need.start.includes(id)) || (SPOT[id] && ONLY[t.id] === SPOT[id]))).length]);
+  ok('열두 출신 모두 유년 주머니가 여덟 이상', kids.every(([, n]) => n >= 8), JSON.stringify(kids));
+  const C = window.TPL_CLASS; ok('템플릿 분류표가 있다', C && Object.keys(C).length >= 2500);
+  const Q = V2.create({ seed: 62, start: 'sa' }); Q.age = 25; L._curP = Q; const xt = L.TPL.find(t => t.id === 'x_9_meeting');
+  if (xt && Q.member) ok('가둠: 구파 회합은 방회 사람에게 없다', !V.tplClassOk(Q, xt));
+  const sib = Object.entries(C).find(([, c]) => c[0] === '합침'); if (sib) { const l = V.mergeSibs()[sib[0]]; Q.used = Q.used || {}; Q.used[l[0]] = 1; ok('합침: 한 줄기는 한 번만', !V.tplClassOk(Q, L.TPL.find(t => t.id === l[1]))); }
+  const e = V.edge(Q, { id: 1, rels: ['은인', '벗'], bond: 45 }); ok('관계 기록: 은인은 원장으로', e.ledger.length === 1 && e.ledger[0].debtor === 'me' && e.stage === '정분' && !e.kinds.includes('은인'));
+  const R = V2.create({ seed: 63, start: 'guan' }); R.age = 25; L._curP = R; if (R.member) ok('관 소속에게 장부·청탁', L.KA.offers(R).map(o => o.n).join() .includes('장부'));
+}
+{ // 장면 배역 고정: 한 장면 안에서 같은 자리의 적은 한 사람
+  const P = V2.create({ seed: 71, start: 'nokrim' }); P.age = 25; L._curP = P; P._scene = { id: 'x', cast: {} };
+  const a = L._in.foeGroup ? L._in.foeGroup(P, '산채 두목', [1, 2], 8) : null, b = a ? L._in.foeGroup(P, '산채 두목', [1, 2], 5) : null;
+  if (a) ok('같은 장면의 두목은 같은 사람', a.leader === b.leader && b.men === 5);
+  P._scene = null; if (a) ok('장면 밖에서는 새 사람', L._in.foeGroup(P, '산채 두목', [1, 2], 5).leader !== a.leader);
+}
+{ // 떠날 때 그 안의 사람들(V3.leaveEcho, 설계 8.2)과 스승 카드(BOARD.teacherCard, 설계 5.4)
+  const mk = () => { const P = V2.create({ seed: 51, start: 'sa' }); P.age = 22; P.wealth = 30; L._curP = P; return P; };
+  const add = (P, rel, bond, temper) => { const n = L._in.makeNpc(P, rel, 2); n.rels = [rel]; n.bond = bond; n.temper = temper; n.fid = 'heishui'; n.age = 30; n.id = 990300 + P.bonds.length; P.bonds.push(n); return n; };
+  const P = mk(), friend = add(P, '의형제', 80, '의리가 있다'), snitch = add(P, '아는 사람', -40, '차갑다'), master = add(P, '스승', 50, '고집이 세다');
+  P.flags.heat = { heishui: { lv: 3, y: P.year, how: 'flee' } }; V.leaveEcho(P, 'heishui', 'flee');
+  ok('지기는 따라 나온다', friend.followed && friend.rels.includes('동행') && friend.fid == null);
+  ok('냉담한 사람은 추살대에 선다', snitch.rels.includes('추적자'));
+  ok('강직한 스승은 직접 쫓는다', master.rels.includes('추적자') && master.rels.includes('옛 스승') && !master.rels.includes('스승'));
+  const Q = mk(), m2 = add(Q, '스승', 50, '다정하다'); Q.flags.heat = { heishui: { lv: 3, y: Q.year, how: 'flee' } }; V.leaveEcho(Q, 'heishui', 'flee');
+  ok('인선한 스승은 몰래 놓아준다(수배 한 단계 내림)', Q.flags.heat.heishui.lv === 2 && m2.rels.includes('스승'));
+  const R = mk(), f2 = add(R, '의형제', 80, '의리가 있다'); V.leaveEcho(R, 'heishui', 'formal'); ok('정식으로 떠나면 아무 일 없음', !f2.followed);
+  const card = L.BOARD.teacherCard(P, Object.assign(L._in.makeNpc(P, '권승', 3), { org: '소림사', realm: 4, temper: '다정하다' }));
+  ok('스승 카드는 경지를 말로, 숫자 없이', /검기를 다룬다/.test(card) && !/[0-9]/.test(card), card);
+  ok('권승의 손에는 주먹', /주먹이다/.test(card), card);
+}
 { // 처지 선택지(engine/plight.js, v3 설계 6장): 장면 종류 표, 원한·곁·정보·경지 차 묶음, 묶음 우선순위
   const PL = L.PL; ok('처지 규칙이 실렸다', !!PL && !!globalThis.SCENE_KINDS);
   const n0 = Object.keys(globalThis.SCENE_KINDS).length; ok('장면 종류 표가 사건 절반 가까이를 덮는다', n0 >= L.TPL.length * 0.4, n0 + '/' + L.TPL.length);

@@ -177,6 +177,33 @@
     H[fid] = { lv: Math.max(lv, cur ? cur.lv : 0), y: P.year, how };
     return H[fid].lv;
   };
+  // 떠날 때 그 세력 안의 내 사람들(설계 8.2): 지기는 따라 나오거나 몰래 돕고, 친분은 침묵하고, 냉담 이하는 고발하거나 추살대에 선다.
+  // 스승은 성품대로: 강직은 직접 쫓고, 인선은 몰래 놓아주고(수배 한 단계 내림), 중용은 값을 받고 눈감는다. 정식 하산에는 아무 일도 없다
+  V.leaveEcho = function (P, fid, how) {
+    if (how === 'formal' || !P.alive) return;
+    const B = LIFE.BOARD, i = LIFE._in, f = LIFE.facDef(fid); if (!B || !i || !f) return;
+    const J = i.J, say = (t, c) => i.say(P, t, c || 'bond', P.month);
+    const mine = (P.bonds || []).filter(n => V.alive(n) && n.fid === fid && !n.family && !(n.rels || []).includes('원수'));
+    let follow = 0, told = 0; const lv = V.heatOf(P, fid); // 수배 단계: 추살(셋 이상)이 아니면 쫓아오지 않고 말로만 등을 돌린다
+    for (const n of mine) {
+      const st = B.stage(n), nat = B.nature(n), master = (n.rels || []).some(r => ['스승', '사부'].includes(r));
+      if (master) {
+        if (nat === '강직') { n.rels = n.rels.filter(r => !['스승', '사부'].includes(r)).concat('옛 스승', ...(lv >= 2 ? ['추적자'] : [])); n.bond = Math.min(n.bond || 0, -30); say(lv >= 2 ? `${J(n.name, '이가')} 내 이름을 문서에서 지웠다는 말이 들렸다. 그리고 직접 나를 찾아 나섰다고 했다. 가르친 사람이 거둬들이겠다는 것이다.` : `${J(n.name, '이가')} 내 이름을 문서에서 지웠다는 말이 들렸다. 그 뒤로 누가 내 이름을 꺼내면 자리를 떴다고 한다.`, 'ng'); }
+        else if (nat === '인선') { const H = P.flags.heat && P.flags.heat[fid]; if (H && H.lv > 1 && H.lv < 4) H.lv--; say(`떠나던 밤 ${J(n.name, '이가')} 뒷문 빗장을 열어 두었다. 아무 말도 하지 않았다. 쫓는 이들은 그 문 쪽을 맨 나중에 뒤졌다.`); }
+        else if (nat === '중용') { const c = Math.max(0.5, Math.round((P.wealth || 0) * 0.1 * 100) / 100), H = P.flags.heat && P.flags.heat[fid]; if ((P.wealth || 0) >= c) { P.wealth -= c; if (H && H.lv > 1 && H.lv < 4) H.lv--; say(`${J(n.name, '이가')} 사람을 보내 값을 불렀다. ${i.money(c)}을 건네자 ${J(n.name, '은는')} 내가 간 길을 모른다고 했다.`, 'muted'); } }
+        else { n.rels = n.rels.filter(r => !['스승', '사부'].includes(r)).concat('옛 스승'); n.bond = Math.min(n.bond || 0, -10); say(`${J(n.name, '은는')} 내가 떠났다는 말을 듣고 한동안 아무것도 하지 않았다고 했다. 그 뒤로 내 이름을 입에 올리지 않았다.`, 'muted'); }
+        continue;
+      }
+      if (st === '지기' && follow < 2) {
+        if (['강직', '인선'].includes(nat) && (n.age == null || n.age >= 15)) { follow++; n.fid = null; n.org = null; n.followed = { fid, y: P.year }; if (!n.rels.includes('동행')) n.rels.push('동행'); if (!P.comp) P.comp = n; say(`${J(n.name, '이가')} 짐을 싸 들고 따라 나왔다. "혼자 보낼 수는 없지." 이제 ${f.n}에서는 ${n.name}도 쫓기는 이름이다.`); }
+        else { n.helpY = P.year; say(`${J(n.name, '이가')} 몰래 노잣돈과 쫓는 이들의 길목을 적은 쪽지를 보내왔다. ${f.n}에 남아서 할 수 있는 만큼이었다.`); }
+      } else if ((st === '냉담' || (st === '서먹함' && nat === '유아')) && told < 1) {
+        told++; n.bond = Math.min(n.bond || 0, -30);
+        if (lv >= 3) { if (!n.rels.includes('추적자')) n.rels.push('추적자'); say(`${J(n.name, '이가')} 내가 떠난 길을 윗사람에게 고했다는 말이 들렸다. 추살대에 제 이름을 먼저 올렸다고 한다.`, 'ng'); }
+        else say(`${J(n.name, '이가')} ${f.n} 안에서 내 험담을 늘어놓는다는 말이 들렸다. 내가 왜 떠났는지는 그 입에서 엉뚱하게 바뀌어 돌았다.`, 'muted');
+      }
+    }
+  };
   V.heatOf = (P, fid) => (((P.flags || {}).heat || {})[fid] || {}).lv || 0;
   // 지난해 소속과 견주어 떠난 방식을 읽는다
   V.watchMember = function (P) {
@@ -190,6 +217,7 @@
         : 'formal';
       const lv = V.mark(P, last, how);
       (P.v3log || (P.v3log = [])).push({ y: P.year, k: 'leave', fid: last, how, lv });
+      V.leaveEcho(P, last, how);
     }
     fl.memLast = cur;
   };
@@ -238,7 +266,48 @@
   V.canGo = P => !V.stayWhy(P);
   V.OUT_AT = /찻집|객잔|장터|저잣거리|관도|기루|노름|주막|나루|시전|고을 어귀|마을 어귀|산길|숲길|들판|저자/;
   // 사건 틀이 지금 처지에 맞는가: 묶인 몸에게 산문 밖 자리의 일은 없고, 산적 무리의 사람에게 산적을 막아 달라는 부탁은 없다
+  // 템플릿 분류(설계 7.3, tools/tpl_classify.js → data/tplclass.js): 가둠은 그 세력 종류에서만, 합침은 한 줄기에 한 번만, 뺌은 그 고장 밖에서 내지 않는다
+  V.tplClassOk = function (P, t) {
+    const C = G.TPL_CLASS, c = C && C[t.id]; if (!c || c[0] === '살림') return true;
+    if (c[0] === '가둠') { const f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid), k = f ? V.kindOf(f) : null; return c[1] === '문파' ? ['문파', '불문'].includes(k) : ['문파', '불문', '세가'].includes(k); }
+    if (c[0] === '합침') { const sib = V.mergeSibs()[t.id] || [], U = P.used || {}; return !sib.some(id => id !== t.id && U[id]); }
+    if (c[0] === '뺌') { const reg = (P.region || (P.home && P.home.r) || ''); return c[1] === '사막' ? /서역|새외|감숙|신강|청해|돈황|하서/.test(reg) : /북해|새외|요동|흑룡/.test(reg); }
+    return true;
+  };
+  // 사람 카드와 관계 기록(설계 3.1·3.2)을 읽는 한 길. 기존 NPC 꼴(alive·died·rels·bond·temper·org·role)을 바꾸지 않고, 새 코드는 이 둘로만 읽는다
+  // card(n): 이름·성별·사망(died: {y, known})·자리 이력·경지·성품·장기(forte)·말씨
+  V.card = function (n) {
+    if (!n) return null;
+    const B = LIFE.BOARD, dy = V.deathY(n), f = n.fid ? LIFE.facDef && LIFE.facDef(n.fid) : null;
+    return {
+      id: n.id, name: n.name, sex: n.sex || 'm', age: n.age,
+      died: !V.alive(n) ? { y: dy, known: n.missing ? false : true } : null,
+      seat: n.org || f ? [{ fid: n.fid || null, kind: f ? V.kindOf(f) : null, role: n.role || '', from: n.since ?? null }] : [],
+      realm: n.realm || 0, nature: B ? B.nature(n) : '중용',
+      forte: { art: n.art || null, weapon: LIFE.QC && LIFE.QC.foeW ? LIFE.QC.foeW(LIFE._curP, n) : null },
+      flags: { captive: !!n.captive, missing: !!n.missing, gone: !!n.gone },
+    };
+  };
+  // edge(P, n): 단계(원수~지기 일곱)·정·관계 종류·은혜 원장(누가 누구에게 빚졌나). 은인·은혜 입은 이는 이름표가 아니라 원장으로 읽는다
+  const STAGE7 = b => b >= 70 ? '지기' : b >= 40 ? '정분' : b >= 15 ? '친분' : b > -10 ? '면식' : b > -30 ? '냉담' : '불화';
+  V.edge = function (P, n) {
+    if (!n) return null;
+    const rels = n.rels || [], foe = rels.some(r => ['원수', '숙적'].includes(r));
+    const ledger = [];
+    if (rels.includes('은인')) ledger.push({ creditor: n.id, debtor: 'me', what: '은혜' });
+    if (rels.includes('은혜 입은 이')) ledger.push({ creditor: 'me', debtor: n.id, what: '은혜' });
+    if (n.owes != null) ledger.push({ creditor: 'me', debtor: n.id, what: '빚', y: n.owes });
+    return { stage: foe ? '원수' : STAGE7(n.bond || 0), favor: n.bond || 0, kinds: rels.filter(r => !['은인', '은혜 입은 이'].includes(r)), ledger, since: n.since ?? null };
+  };
+  // 합침 줄기: 같은 제목을 나눠 쓰는 사건끼리 서로를 형제로 둔다(한 번 만들어 둔다)
+  V.mergeSibs = function () {
+    if (V._sib) return V._sib;
+    const by = {}, o = {}; for (const [id, c] of Object.entries(G.TPL_CLASS || {})) if (c[0] === '합침') (by[c[1]] = by[c[1]] || []).push(id);
+    for (const l of Object.values(by)) for (const id of l) o[id] = l;
+    return (V._sib = o);
+  };
   V.tplSitOk = function (P, t) {
+    if (!V.tplClassOk(P, t)) return false;
     const s = V.sit(P);
     if (!V.canGo(P) && V.OUT_AT.test(t.at || '')) return false;
     if (s.has('관생') && t.need && t.need.lad === 'demon') return false;

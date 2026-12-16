@@ -45,7 +45,7 @@ function lintLines(raw) {
     for (const r of ['아버지', '어머니']) if (deadRole.has(r) && deadRole.get(r) < i + 1 && new RegExp(`(?:^|[.\\s])${r}(?:가|께서) (?:[^.]{0,20})(?:말했|웃었|물었|부탁|맡기|건넸|불렀|찾아왔|오시면|장에 가|일어섰|뛰쳐나갔|소리쳤|외쳤|들고|쥐고|데리고|안고)`).test(t.replace(/"[^"]*"/g, '')) && !/[가-힣]의 (아버지|어머니)|(?:아이|그|저|녀석|소년|소녀|처녀|사내|상대|그쪽|남의|그 집|저 집|아이들) (아버지|어머니)[가께]|생전|꿈|기억|떠올|무덤|제사|살아 계실 적|그 옛날|옛날/.test(t)) bad.dead.push(`${i + 1} 「${r}」(${deadRole.get(r)}에 죽음): ${t.slice(0, 110)}`);
     // 한 싸움에 상처 둘: 상처 줄이 네 줄 안에 또 나오면 잡는다(v3 감사: 진 싸움 하나에 「한 해 가까이」와 「세 해 가까이」)
     if (/에 상처를 입었다|내상을 입었다/.test(t)) { if (bad._lastHurt != null && i - bad._lastHurt <= 4) bad.hurt2.push(`${i + 1} ~ ${bad._lastHurt + 1}: ${t.slice(0, 90)}`); bad._lastHurt = i; }
-    if (t.length >= 40 && !/^\[muted\]/.test(line) && !/^고를 수 있던 길/.test(t)) { const k = t.replace(/[가-힣]{2,4}(?=[이가은는을를의과와에])/g, '□'); if (seen.has(k)) bad.rep.push(`${i + 1} = ${seen.get(k)}: ${t.slice(0, 90)}`); else seen.set(k, i + 1); }
+    if (t.length >= 40 && !/^\[(muted|opts|trace)\]/.test(line) && !/^\d+월 \[(opts|trace)\]/.test(line) && !/^고를 수 있던 길|이번 달 할 일|· ▸|▸.* · /.test(t)) { const k = t.replace(/[가-힣]{2,4}(?=[이가은는을를의과와에])/g, '□'); if (seen.has(k)) bad.rep.push(`${i + 1} = ${seen.get(k)}: ${t.slice(0, 90)}`); else seen.set(k, i + 1); }
   });
   return bad;
 }
