@@ -1,5 +1,10 @@
 > 현재 코드·문서를 찾는 입구는 [프로젝트 KB](docs/kb/index.md)다. 아래는 날짜별 이력이며 당시 미완료 표시와 실행 지시를 현재 백로그·권한으로 자동 적용하지 않는다.
 
+## 2026-12-16 · 검색 노출용 메타 정보
+
+- 루트 `index.html`과 `v2/index.html`의 head에 설명, canonical(`https://daehoon.games/muhyub/` 기준), Open Graph만 더했다. 게임 화면·코드는 바꾸지 않았다.
+- `beans3142.github.io/muhyub/`와 `daehoon.games/muhyub/`가 같은 내용을 내보내므로 canonical로 daehoon.games 주소를 대표로 지정했다. 검색 제외 경로(artifacts, docs, 전투 시안)는 daehoon.io의 robots.txt에서 관리한다.
+
 ## 2026-12-14 · 문서·코드 지도와 KB
 
 - 진입점은 README.md와 docs/kb/index.md. 도메인별 안내, 생성 코드·문서 목록, 검색 HTML을 추가했다.
