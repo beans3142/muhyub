@@ -234,6 +234,7 @@
     return sec;
   }
   const deepC = h => /^#[0-9a-f]{6}$/i.test(h || '') ? deep(h) : h;
+  const yellowish = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 0.15) return false; const hue = mx === r ? 60 * (((g - b) / (mx - mn)) % 6) : mx === g ? 60 * ((b - r) / (mx - mn) + 2) : 60 * ((r - g) / (mx - mn) + 4); return hue >= 30 && hue <= 70; };
   const deep = h => { const v = [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.62)); return '#' + v.map(x => x.toString(16).padStart(2, '0')).join(''); }; // 문파 색을 먹에 어울리게 가라앉힌다
   // 공통 실행: o = { speed, dono, myo, elem, acc, plan(S), hold, paper, onEnd }
   function run(o) {
@@ -246,7 +247,7 @@
     const inkCol = INKOF[elem] || INK, SC = [0.62, 0.8, 1][TIER], INKA = [0.72, 0.88, 1][TIER];
     const hw = Math.ceil(W / 7), hh = Math.ceil(H / 7), halo = document.createElement('canvas'); halo.width = hw; halo.height = hh; const hc = halo.getContext('2d'); // 먹 둘레의 옅은 종이빛(어두운 장면 위에서도 먹이 읽히게)
     const BX = o.anchor && o.anchor.getBoundingClientRect ? o.anchor.getBoundingClientRect() : null, box = BX && BX.width > 80 && BX.height > 80 ? BX : { left: 0, top: 0, width: W, height: H }; // 연출 자리: 넘겨받은 칸(성장 카드 등)이 있으면 그 칸 한가운데
-    const R = Math.min(box.width, box.height) * SC, S = { W, H, R, cx: box.left + box.width / 2, cy: box.top + box.height * 0.47, myo, dono, elem, acc: o.acc || ACC[elem] || (THEME && /^#[0-9a-f]{6}$/i.test(THEME.c1 || '') ? deep(THEME.c1) : '#8a2a2a'), st: [], ev: [], blots: [], dropsL: [], flowers: [], petals: [], now: 0, shake: 0, spray: true, tier: TIER, realm: o.realm == null ? 9 : o.realm };
+    const R = Math.min(box.width, box.height) * SC, S = { W, H, R, cx: box.left + box.width / 2, cy: box.top + box.height * 0.47, myo, dono, elem, acc: o.acc || ACC[elem] || (THEME && /^#[0-9a-f]{6}$/i.test(THEME.c1 || '') ? deep(THEME.c1) : '#8a2a2a'), st: [], ev: [], blots: [], dropsL: [], flowers: [], petals: [], glows: [], motes: [], now: 0, shake: 0, spray: true, tier: TIER, realm: o.realm == null ? 9 : o.realm };
     S.cap = n => n <= 1 ? n : Math.max(1, Math.round(n * [0.4, 0.7, 1][TIER]));
     S.add = (pts, o) => { const s = new Stroke(pts, Object.assign({ col: inkCol }, o)); S.st.push(s); return s; };
     S.blot = (x, y, r, col, a, soft, sq, rot) => S.blots.push({ x, y, r, sq, rot, col: col || inkCol, a: a == null ? 0.85 : a, t: S.now, seed: rnd(0, 99), soft });
@@ -260,7 +261,7 @@
       if (!S.accDone && ['blood', 'fire', 'poison', 'frost', 'gold'].includes(S.elem)) { S.accDone = 1; if (S.elem === 'gold') S.gold = S.now; else { S.blot(q[0] + rnd(-R * 0.04, R * 0.04), q[1] + rnd(-R * 0.04, R * 0.04), R * 0.045 * Math.min(1.4, k), S.acc, 0.85); if (S.elem === 'blood' || S.elem === 'fire') S.drops(q[0], q[1], 10, S.acc, null, R * 0.18); } } };
     o.plan(S);
     if (dono) S.ev.push({ at: 0.0, f: () => S.blot(S.cx, S.cy, R * 0.45, inkCol, 0.14, true) });
-    const lastAt = Math.max(1.0, ...S.st.map(s => s.at + s.dur), ...S.ev.map(x => x.at), ...S.flowers.map(x => x.at + 0.2), ...S.petals.map(x => x.t + x.life * 0.7));
+    const lastAt = Math.max(1.0, ...S.st.map(s => s.at + s.dur), ...S.ev.map(x => x.at), ...S.flowers.map(x => x.at + 0.2), ...S.petals.map(x => x.t + x.life * 0.7), ...S.motes.map(x => x.t + x.life * 0.8));
     const IN = 0.12, HOLD = o.hold || (dono ? 0.45 : 0.22), OUT = 0.3, END = lastAt + HOLD + OUT;
     const t0 = performance.now(); let ended = false, last = t0;
     const kd = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(true); } };
@@ -278,11 +279,13 @@
       { const vr = R * 0.8, g = c.createRadialGradient(S.cx, S.cy, vr * 0.15, S.cx, S.cy, vr); g.addColorStop(0, 'rgba(236,227,207,1)'); g.addColorStop(1, 'rgba(236,227,207,0)'); c.globalAlpha = (o.paper || 0.42) * pa; c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
       hc.globalCompositeOperation = 'source-over'; hc.clearRect(0, 0, hw, hh); hc.drawImage(ink, 0, 0, hw, hh); hc.globalCompositeOperation = 'source-in'; hc.fillStyle = '#ece3cf'; hc.fillRect(0, 0, hw, hh);
       c.globalAlpha = 0.55 * k; c.drawImage(halo, 0, 0, W, H); c.globalAlpha = 1;
+      for (const g of S.glows) { const u = (t - g.t) / g.life; if (u < 0 || u > 1) continue; const a = Math.sin(Math.PI * Math.min(1, u * 1.4)) * 0.55 * k, gr = c.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r); gr.addColorStop(0, `rgba(255,222,150,${a})`); gr.addColorStop(1, 'rgba(255,222,150,0)'); c.fillStyle = gr; c.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); } // 꽃 뒤에 차오르는 따뜻한 빛
       for (const b of S.blots) drawBlot(c, b, t, k * INKA);
       if (S.gold != null) { const u = t - S.gold; c.save(); c.fillStyle = '#c9a443'; for (let i = 0; i < 26; i++) { const an = hash(i) * TAU, d = R * (0.08 + 0.3 * hash(i + 7)) * eOut(u / 0.5); c.globalAlpha = 0.85 * k; c.save(); c.translate(S.cx + Math.cos(an) * d, S.cy + Math.sin(an) * d); c.rotate(hash(i + 3) * TAU); const sz = 3 + 6 * hash(i + 5); c.fillRect(-sz / 2, -sz / 2, sz, sz * 0.7); c.restore(); } c.restore(); } // 금박 조각
       c.globalAlpha = k * INKA; c.drawImage(ink, 0, 0, W, H); c.globalAlpha = 1;
       for (const d of S.dropsL) drawDrop(c, d, t, k * INKA);
       for (const pt of S.petals) drawPetal(c, pt, t, k, S.acc);
+      for (const m of S.motes) { const u = (t - m.t) / m.life; if (u < 0 || u > 1) continue; c.globalAlpha = Math.sin(Math.PI * u) * 0.9 * k; c.fillStyle = '#e8c56a'; c.fillRect(m.x + m.sx * u - m.s / 2, m.y + m.vy * u - m.s / 2, m.s, m.s); } c.globalAlpha = 1; // 위로 오르는 금빛 티끌
       for (const fl of S.flowers) { const u = (t - fl.at) / 0.18; if (u < 0) continue; plumBlossom(c, fl.x, fl.y, fl.r * (0.6 + 0.4 * eOut(u)), S.acc, cl(u * 2) * 0.95 * k, fl.rot); }
       c.restore();
       S.shake = Math.min(S.shake, [5, 9, 99][TIER]); S.shake *= Math.pow(0.015, dt); ov.style.transform = S.shake > 0.5 ? `translate(${rnd(-S.shake, S.shake)}px,${rnd(-S.shake, S.shake)}px)` : '';
@@ -299,10 +302,15 @@
   //   천인합일·심검 = 느린 한 붓 원과 옅은 번짐, 임독 = 끊기지 않는 한 획이 몸을 돈다, 환골탈태 = 먹이 갈라진 뒤 새 먹이 덮는다,
   //   마공 = 붉은 먹이 아래에서 치솟는다, 독 = 녹묵이 떨어져 번진다, 금강불괴 = 무거운 네 획과 금박, 강기 = 엇갈린 두 큰 획.
   const M2E = { plum: 'plum', taiji: 'taiji', bagua: 'taiji', snow: 'frost', blood: 'blood', thunder: 'thunder', buddha: 'gold', lotus: 'gold', needle: 'poison' };
-  function inkFlower(S, x, y, r, at, col) { // 2026-12-16: 잎을 사방으로 늘어놓으면 별처럼 보인다. 꽃 대신 기운이 맺히는 젖은 색 먹 한 덩이: 넓고 옅은 번짐 → 짙은 속 → 가운데 먹점 몇 개
-    S.ev.push({ at, f: () => S.blot(x, y, r * 1.2, col, 0.7, true, 0.92, rnd(0, TAU)) });
-    S.ev.push({ at: at + 0.12, f: () => S.blot(x + rnd(-r * 0.1, r * 0.1), y + rnd(-r * 0.1, r * 0.1), r * 0.62, col, 0.85, false, 0.9, rnd(0, TAU)) });
-    S.ev.push({ at: at + 0.28, f: () => S.blot(x, y, r * 0.26, deepC(col), 0.8) }); // 가운데는 같은 색을 더 짙게(먹점은 얼굴처럼 보여 뺐다)
+  // 2026-12-16 사용자: 세 꽃이 얼룩처럼 보인다. 한 덩이 번짐은 얼룩이다. 꽃 한 송이 = 둥근 붓자국 세 개가 겹쳐 핀 몰골 꽃(사방 잎 금지, 별처럼 보임),
+  //   뒤에 따뜻한 빛이 차오르고 금빛 티끌이 위로 오른다(기운이 맺혀 정수리로 모인다). 색은 소속 색, 소속이 없으면 먹.
+  function inkFlower(S, x, y, r, at, col) {
+    S.glows.push({ x, y, r: r * 2.4, t: at, life: 1.6 });
+    const a0 = rnd(0, TAU);
+    const inkish = col === '#2b2420'; // 먹 꽃은 담묵(옅은 먹)으로, 짙으면 기호처럼 보인다
+    for (let i = 0; i < 3; i++) { const an = a0 + i / 3 * TAU + rnd(-0.35, 0.35), d = r * 0.32, sz = r * rnd(0.55, 0.68); S.ev.push({ at: at + i * 0.07, f: () => S.blot(x + Math.cos(an) * d, y + Math.sin(an) * d, sz, col, inkish ? 0.42 : 0.78, false, 0.86, an) }); }
+    S.ev.push({ at: at + 0.3, f: () => S.blot(x, y, r * 0.22, deepC(col), inkish ? 0.7 : 0.85) });
+    for (let i = 0; i < 7; i++) S.motes.push({ x: x + rnd(-r * 0.5, r * 0.5), y: y + rnd(-r * 0.3, r * 0.3), t: at + 0.25 + rnd(0, 0.5), life: rnd(0.8, 1.2), vy: -r * rnd(0.9, 1.6), sx: rnd(-1, 1) * r * 0.3, s: rnd(1.5, 3) });
   }
   const ENSO = (S, r, at, dur, w) => S.add(arcPts(S.cx, S.cy, r, -1.75, -1.75 + TAU * 0.9, 140), { w: w || S.R * 0.07, at, dur, dry: 0.75, press: 'even' });
   const GATE = {
@@ -327,7 +335,8 @@
   function INKGATE(kind, theme, opts) {
     opts = opts || {}; theme = theme || {}; const m = theme.m || 'sword';
     const elem = kind === 'demon' ? 'blood' : kind === 'poison' ? 'poison' : GATE[kind] ? null : (M2E[m] || null);
-    const acc = kind === 'demon' ? ACC.blood : kind === 'poison' ? ACC.poison : /^#[0-9a-f]{6}$/i.test(theme.c1 || '') ? deep(theme.c1) : null;
+    const none = /^#[0-9a-f]{6}$/i.test(theme.c1 || '') && yellowish(theme.c1); // 노란 계열(소속 없음·소림)은 가라앉히면 겨자색 얼룩이 된다. 먹으로 그리고 금빛은 빛과 티끌이 맡는다
+    const acc = kind === 'demon' ? ACC.blood : kind === 'poison' ? ACC.poison : none ? '#2b2420' : /^#[0-9a-f]{6}$/i.test(theme.c1 || '') ? deep(theme.c1) : null;
     return run({ speed: Math.max(0.25, opts.speed || 1), ts: 1.25, elem, acc, myo: '강', hold: 0.6, paper: 0.55, anchor: opts.anchor, onEnd: opts.onEnd,
       plan: S => { if (GATE[kind]) GATE[kind](S); else { (PLAN[EMBLEM[m]] || PLAN.sword)(S); accent(S); } } });
   }
