@@ -233,6 +233,7 @@
     const sec = run({ speed: Math.max(0.25, opts.speed || window.BOUT_SPEED || 1), ts: 1.35, tier, realm: rl, dono: e.k === 'dono', myo: e.myo || '평', elem, onEnd: opts.onEnd, plan: S => { (PLAN[wpn] || PLAN.fist)(S); if (tier > 0 || S.dono) accent(S); } });
     return sec;
   }
+  const deepC = h => /^#[0-9a-f]{6}$/i.test(h || '') ? deep(h) : h;
   const deep = h => { const v = [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.62)); return '#' + v.map(x => x.toString(16).padStart(2, '0')).join(''); }; // 문파 색을 먹에 어울리게 가라앉힌다
   // 공통 실행: o = { speed, dono, myo, elem, acc, plan(S), hold, paper, onEnd }
   function run(o) {
@@ -244,7 +245,8 @@
     const ink = document.createElement('canvas'); ink.width = W * dpr; ink.height = H * dpr; const ic = ink.getContext('2d'); ic.scale(dpr, dpr);
     const inkCol = INKOF[elem] || INK, SC = [0.62, 0.8, 1][TIER], INKA = [0.72, 0.88, 1][TIER];
     const hw = Math.ceil(W / 7), hh = Math.ceil(H / 7), halo = document.createElement('canvas'); halo.width = hw; halo.height = hh; const hc = halo.getContext('2d'); // 먹 둘레의 옅은 종이빛(어두운 장면 위에서도 먹이 읽히게)
-    const R = Math.min(W, H) * SC, S = { W, H, R, cx: W / 2, cy: H * 0.47, myo, dono, elem, acc: o.acc || ACC[elem] || (THEME && /^#[0-9a-f]{6}$/i.test(THEME.c1 || '') ? deep(THEME.c1) : '#8a2a2a'), st: [], ev: [], blots: [], dropsL: [], flowers: [], petals: [], now: 0, shake: 0, spray: true, tier: TIER, realm: o.realm == null ? 9 : o.realm };
+    const BX = o.anchor && o.anchor.getBoundingClientRect ? o.anchor.getBoundingClientRect() : null, box = BX && BX.width > 80 && BX.height > 80 ? BX : { left: 0, top: 0, width: W, height: H }; // 연출 자리: 넘겨받은 칸(성장 카드 등)이 있으면 그 칸 한가운데
+    const R = Math.min(box.width, box.height) * SC, S = { W, H, R, cx: box.left + box.width / 2, cy: box.top + box.height * 0.47, myo, dono, elem, acc: o.acc || ACC[elem] || (THEME && /^#[0-9a-f]{6}$/i.test(THEME.c1 || '') ? deep(THEME.c1) : '#8a2a2a'), st: [], ev: [], blots: [], dropsL: [], flowers: [], petals: [], now: 0, shake: 0, spray: true, tier: TIER, realm: o.realm == null ? 9 : o.realm };
     S.cap = n => n <= 1 ? n : Math.max(1, Math.round(n * [0.4, 0.7, 1][TIER]));
     S.add = (pts, o) => { const s = new Stroke(pts, Object.assign({ col: inkCol }, o)); S.st.push(s); return s; };
     S.blot = (x, y, r, col, a, soft, sq, rot) => S.blots.push({ x, y, r, sq, rot, col: col || inkCol, a: a == null ? 0.85 : a, t: S.now, seed: rnd(0, 99), soft });
@@ -297,13 +299,14 @@
   //   천인합일·심검 = 느린 한 붓 원과 옅은 번짐, 임독 = 끊기지 않는 한 획이 몸을 돈다, 환골탈태 = 먹이 갈라진 뒤 새 먹이 덮는다,
   //   마공 = 붉은 먹이 아래에서 치솟는다, 독 = 녹묵이 떨어져 번진다, 금강불괴 = 무거운 네 획과 금박, 강기 = 엇갈린 두 큰 획.
   const M2E = { plum: 'plum', taiji: 'taiji', bagua: 'taiji', snow: 'frost', blood: 'blood', thunder: 'thunder', buddha: 'gold', lotus: 'gold', needle: 'poison' };
-  function inkFlower(S, x, y, r, at, col) { // 몰골법 꽃: 붓을 눌러 찍은 길쭉한 여섯 잎(번지는 색 먹)과 먹 꽃술. 매화(둥근 다섯 잎)와 다르게
-    for (let i = 0; i < 6; i++) { const an = -Math.PI / 2 + i / 6 * TAU + rnd(-0.08, 0.08); S.ev.push({ at: at + i * 0.05, f: () => S.blot(x + Math.cos(an) * r * 0.72, y + Math.sin(an) * r * 0.72, r * 0.5, col, 0.75, false, 0.42, an) }); }
-    S.ev.push({ at: at + 0.35, f: () => { for (let i = 0; i < 6; i++) { const an = i / 6 * TAU + 0.2; S.add([[x, y], [x + Math.cos(an) * r * 0.42, y + Math.sin(an) * r * 0.42]], { w: r * 0.07, at: S.now + i * 0.02, dur: 0.1, dry: 0.4, press: 'flick', wet: false }); S.ev.push({ at: S.now + 0.15 + i * 0.02, f: () => S.blot(x + Math.cos(an) * r * 0.46, y + Math.sin(an) * r * 0.46, r * 0.06, null, 0.95) }); } } });
+  function inkFlower(S, x, y, r, at, col) { // 2026-12-16: 잎을 사방으로 늘어놓으면 별처럼 보인다. 꽃 대신 기운이 맺히는 젖은 색 먹 한 덩이: 넓고 옅은 번짐 → 짙은 속 → 가운데 먹점 몇 개
+    S.ev.push({ at, f: () => S.blot(x, y, r * 1.2, col, 0.7, true, 0.92, rnd(0, TAU)) });
+    S.ev.push({ at: at + 0.12, f: () => S.blot(x + rnd(-r * 0.1, r * 0.1), y + rnd(-r * 0.1, r * 0.1), r * 0.62, col, 0.85, false, 0.9, rnd(0, TAU)) });
+    S.ev.push({ at: at + 0.28, f: () => S.blot(x, y, r * 0.26, deepC(col), 0.8) }); // 가운데는 같은 색을 더 짙게(먹점은 얼굴처럼 보여 뺐다)
   }
   const ENSO = (S, r, at, dur, w) => S.add(arcPts(S.cx, S.cy, r, -1.75, -1.75 + TAU * 0.9, 140), { w: w || S.R * 0.07, at, dur, dry: 0.75, press: 'even' });
   const GATE = {
-    flower: S => { const R = S.R, P = [[S.cx - R * 0.2, S.cy + R * 0.08], [S.cx + R * 0.2, S.cy + R * 0.08], [S.cx, S.cy - R * 0.16]]; P.forEach(([x, y], i) => inkFlower(S, x, y, R * 0.085, 0.15 + i * 0.45, S.acc)); ENSO(S, R * 0.4, 1.7, 0.9, R * 0.05); },
+    flower: S => { const R = S.R, P = [[S.cx - R * 0.2, S.cy + R * 0.08], [S.cx + R * 0.2, S.cy + R * 0.08], [S.cx, S.cy - R * 0.16]]; P.forEach(([x, y], i) => inkFlower(S, x, y, R * 0.1, 0.1 + i * 0.3, S.acc)); ENSO(S, R * 0.34, 1.0, 0.8, R * 0.045); },
     youth: S => { const R = S.R; S.ev.push({ at: 0.05, f: () => S.blot(S.cx, S.cy, R * 0.3, null, 0.12, true) }); inkFlower(S, S.cx, S.cy, R * 0.12, 0.4, S.acc); },
     five: S => { const R = S.R; for (let i = 0; i < 5; i++) { const an = -Math.PI / 2 + i / 5 * TAU, x = S.cx + Math.cos(an) * R * 0.34, y = S.cy + Math.sin(an) * R * 0.34;
       S.ev.push({ at: 0.15 + i * 0.16, f: () => S.dot(x, y, R * 0.035) });
@@ -325,7 +328,7 @@
     opts = opts || {}; theme = theme || {}; const m = theme.m || 'sword';
     const elem = kind === 'demon' ? 'blood' : kind === 'poison' ? 'poison' : GATE[kind] ? null : (M2E[m] || null);
     const acc = kind === 'demon' ? ACC.blood : kind === 'poison' ? ACC.poison : /^#[0-9a-f]{6}$/i.test(theme.c1 || '') ? deep(theme.c1) : null;
-    return run({ speed: Math.max(0.25, opts.speed || 1), ts: 1.25, elem, acc, myo: '강', hold: 0.6, paper: 0.55, onEnd: opts.onEnd,
+    return run({ speed: Math.max(0.25, opts.speed || 1), ts: 1.25, elem, acc, myo: '강', hold: 0.6, paper: 0.55, anchor: opts.anchor, onEnd: opts.onEnd,
       plan: S => { if (GATE[kind]) GATE[kind](S); else { (PLAN[EMBLEM[m]] || PLAN.sword)(S); accent(S); } } });
   }
   window.INKGATE = INKGATE;
