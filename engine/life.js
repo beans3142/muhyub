@@ -2196,7 +2196,7 @@ function* birth(P) {
     const WS = G.WORLDSIM;
     // 지난 생들이 세운 세력은 그 연도에 서는 세력으로 들어간다(10단계 9-8)
     const extra = (o.legends || []).filter(l => l.force && G.PLACES2[l.force.at]).map((l, i) => ({ id: 'legend' + i, n: l.force.n, t: l.force.kind === '산채' ? '사' : l.force.kind === '상단' ? '중' : '정', cat: '신생', rel: '없음', lad: l.force.kind === '산채' ? 'bandit' : 'sect', at: l.force.at, from: [l.force.y, l.force.y], fall: 20, prestige: l.force.men >= 300 ? 2 : 1, size: Math.max(60, l.force.men), founder: l.name }));
-    const w = WS.create({ seed: (G.CANON || {}).seed || 20261124, canon: true, founders: LIFE.FOUNDERS, named: G.NAMED, extra });
+    const w = WS.create({ seed: (G.CANON || {}).seed || 20261124, canon: true, founders: LIFE.FOUNDERS, named: G.NAMED, extra, wseed: LIFE.WGL ? LIFE.WGL.seedOf(P) : undefined }); // wseed: 시드 배치 층(engine/worldgen.js)의 세계 시드
     WS.runTo(w, P.year - 1);
     w.opts = { seed: P.seed, canon: false, founders: LIFE.FOUNDERS, named: G.NAMED }; w.R = rng(P.seed ^ 0x5bd1e995);
     P.world = w; P.wev = w.ev.length;
@@ -5145,6 +5145,7 @@ function* worldYear(P) {
     if (me && e.f === me && e.k === '멸문') { P.flags.sectFell = P.year; say(P, `<b>${facDef(me).n}</b>${J(facDef(me).n, '이가').slice(-1)} 무너졌다. 사문이 사라졌다.`, 'big'); yield* notice(P, '사문이 무너졌다', [`${facDef(me).n}${J(facDef(me).n, '이가').slice(-1)} 무너졌다는 소식이 왔다.`, relPeople(P, ['사형', '사저', '사제', '사매']).some(b => b.alive) ? '사형제들의 생사는 아무도 몰랐다.' : '', '돌아갈 곳이 없어졌다.'].filter(Boolean).join(' '), '사문의 원수를 잊지 않는다'); P.member = null; P.flags.ronin = true; P.trigger = 2; P.threads.push({ k: '복수', step: 0 }); }
     if (me && e.k === '전쟁' && e.t.includes(facDef(me).n) && P.realm >= 1 && P.age >= 16) yield* warCall(P, null, e.t);
   }
+  if (LIFE.WGL) { yield* LIFE.WGL.year(P, evs); if (!P.alive) return; } // 시드 배치 층: 가까운 세상 소식·영물 소문·소속의 쟁탈 소집·빈손이 된 세력
   for (const h of w.hz) if (h[0] === P.year && h[1] === P.region) {
     if (h[2] === '역병') { say(P, `${P.region}에 역병이 돌았다.`, 'world'); if (!check(P, '회복', 45).ok) { hurtMe(P, 2, { kind: '병', why: '역병에 걸려' }); if ((P.age < 8 || P.age > 60) && P.R() < 0.3 && !(P.age < 10 && P.R() < [0, 0, 0.9, 1][(P.opts && P.opts.childCare) | 0])) die(P, '역병으로 세상을 떠났다', 'sick'); } }
     if (h[2] === '홍수' || h[2] === '가뭄') { say(P, `${P.region}에 ${h[2] === '홍수' ? '큰물이 졌다' : '가뭄이 들었다'}.`, 'world'); P.wealth *= 0.85; if (P.wealth < 5 && (P.age < 6 || P.age > 65) && P.R() < 0.08) die(P, '굶주림으로 세상을 떠났다', 'hunger'); }
@@ -5674,6 +5675,7 @@ function* rumorYear(P) {
   if (P.flags.quiet) return; // 25단계: 강호와 연을 끊은 사람에게 강호의 소문은 들리지 않는다
   const lv = rangeLevel(P), seek = P.plan === '강호 유람' && P.arts.length;
   for (const kind of Object.keys(G.RUMORS)) {
+    if (LIFE.WGL && LIFE.WGL.on(P) && LIFE.WGL.SITE_RUMORS.has(kind)) continue; // 영물·영초·옛 칼·옛 무덤은 세계에 배치된 것이 소문 날 때만 들린다(engine/worldlife.js)
     const R0 = G.RUMORS[kind], gr = R0.grade || '흔함';
     if (P.rumorSeen[kind] > P.year - RUMOR_GAP[gr]) continue;
     // 급에 맞는 소문만 귀에 든다. 현상금 흉적은 절정까지의 일거리이고, 화경·수장에게 흔한 소문을 쫓는 일은 없다(2026-12-03)
@@ -5727,6 +5729,7 @@ function* rumorHear(P, r) {
   if (P.closed) return; // 폐관 중에는 소문이 닿지 않는다
   if (P.chain && !P.chain.paused) return; // 같은 달에 앞 소문을 쫓아 길을 나섰으면 뒤 소문은 흘려듣는다
   let text = R0.s.replace('{place}', atText({ place: r.place }));
+  if (r.siteK && r.kind !== '전설 고수의 무덤') text += ` 말로는 ${r.siteK}${J(r.siteK, '이가').endsWith('이') ? '이라' : '라'}고 한다.`;
   if (r.legend) text = `${atText({ place: r.place })} 어딘가에 옛 고수 <b>${r.legend.ep ? '「' + r.legend.ep + '」 ' : r.legend.art ? '「' + r.legend.art + '」의 주인 ' : ''}${r.legend.name}</b>(${yr(r.legend.born)}~${yr(r.legend.died)})의 무덤이 있다는 소문이 돈다.`;
   if (P.age < 15) { say(P, text + ' 어른들이 하는 그 말에 귀가 쫑긋했다.', 'rumor', r.month); return; }
   // 사문에 묶인 몸(진산제자 등)은 소문을 좇아 산문을 나서지 못한다(O2)
@@ -5736,11 +5739,12 @@ function* rumorHear(P, r) {
   const RUMOR_CHAIN = { 영물: 'beast', '신투의 무덤': 'thief_tomb', '흉적 현상금': 'bounty', '천년 영초': 'herb', 신병이기: 'weapon', '비급 출세': 'manual', '전설 고수의 무덤': 'legend_tomb' };
   if (ch === 0 && LIFE.C && RUMOR_CHAIN[r.kind] && !P.chain && LIFE.C.start(P, RUMOR_CHAIN[r.kind], { placeId: r.place, place: (G.PLACES2[r.place] || {}).n || '그곳', legend: r.legend })) { P.chain.until = r.until; addAch(P, '소문을 쫓다'); }
   else if (ch === 0) { P.threads.push({ k: '소문:' + r.kind, kind: r.kind, place: r.place, legend: r.legend, step: 0, until: r.until }); addAch(P, '소문을 쫓다'); }
+  if (ch === 0 && r.site && LIFE.WGL) LIFE.WGL.started(P, r);
 }
 function* rumorStep(P, th) {
   const R0 = G.RUMORS[th.kind], step = R0.steps[th.step], m = step.match(/^(.*)\((.+)\)$/);
   // 기한이 지나면 남이 먼저 차지한다(9-19)
-  if (th.until && P.year * 12 + P.month > th.until) { say(P, `「${th.kind}」 — 누군가 먼저 차지했다는 소식이 들렸다.`, 'muted'); return 'gone'; }
+  if (th.until && P.year * 12 + P.month > th.until) { const by = th.site && LIFE.WGL ? LIFE.WGL.takenBy(P, th.site) : null; say(P, by ? `「${th.kind}」 — ${J(by, '이가')} 먼저 차지했다는 소식이 들렸다.` : `「${th.kind}」 — 누군가 먼저 차지했다는 소식이 들렸다.`, 'muted'); if (th.site && LIFE.WGL) LIFE.WGL.ended(P, th.site, th.site0, true); return 'gone'; }
   const txt = m[1], spec = m[2].split(':');
   if (P.place !== th.place && P.R() < 0.7) { moveTo(P, th.place); say(P, `${J(atText(P), '으로')} 발길을 옮겼다.`, 'muted'); }
   let ok;
@@ -5752,12 +5756,13 @@ function* rumorStep(P, th) {
     ok = r.win;
   } else { ok = check(P, spec[0], 60 + th.step * 8).ok; say(P, `「${th.kind}」: ${txt} — ${ok ? '해냈다' : '실패했다'}.`, 'thread'); }
   if (!P.alive) return 'dead';
-  if (!ok) { yield* applyFx(P, R0.fail); say(P, `「${th.kind}」의 일은 거기서 끝났다.`, 'muted'); return 'fail'; }
+  if (!ok) { yield* applyFx(P, R0.fail); say(P, `「${th.kind}」의 일은 거기서 끝났다.`, 'muted'); if (th.site && LIFE.WGL) LIFE.WGL.ended(P, th.site, th.site0, true); return 'fail'; }
   th.step++;
   if (th.step >= R0.steps.length) {
     say(P, `「${th.kind}」의 끝에 닿았다.`, 'big');
     if (th.legend) { const def = th.legend.art && G.ARTS.find(a => a.n === th.legend.art) || (th.legend.artDef); if (def) learn(P, def, `${th.legend.name}의 무덤에서 얻은 비급으로 익히기 시작했다`); addAch(P, '전설의 무덤'); }
     yield* applyFx(P, R0.end);
+    if (th.site && LIFE.WGL) LIFE.WGL.ended(P, th.site, th.site0, false);
     addAch(P, '소문의 끝: ' + th.kind);
     P.events.push(`${P.age}세에 「${th.kind}」의 소문을 끝까지 쫓았다`);
     return 'done';
@@ -9203,8 +9208,29 @@ LIFE.mapData = function (P) {
   if (P.member) { const f = facDef(P.member.fid); if (f && f.at) add(f.at, '사문', f.n); }
   if (P.force) add(P.force.home, '내 세력', P.force.name);
   add(P.home, '고향', '태어난 곳');
-  return { here: P.place, home: P.home, pending: P.pendingTravel || null, range: RANGE_NAME[rangeLevel(P)], places: Object.entries(G.PLACES2).map(([id, p]) => ({ id, n: p.n, x: p.x, y: p.y, t: p.t, r: p.r, reach: reach.has(id), mark: mark[id] || null })) };
+  // 세력 영역(v3 문명식 세계): 고을마다 쥔 세력, 내 소속·내 세력, 세력이 지금 하려는 일, 소문 난 배치물(engine/worldgen.js)
+  const w = P.world, own = {}, facs = {}, mine = new Set([P.member && P.member.fid, P.force && P.force.wid].filter(Boolean));
+  if (w && w.owner) for (const id in w.owner) { const f = w.F[w.owner[id]]; if (!f || !f.alive || f.bang || !G.PLACES2[id]) continue; own[id] = f.id; if (!facs[f.id]) facs[f.id] = { id: f.id, n: f.n, t: f.t || '중', home: f.home, big: (f.prestige || 1) >= 2, pr: f.prestige || 1, mine: mine.has(f.id), goal: G.WORLDGEN ? G.WORLDGEN.goalText(w, f.id) : null, pacts: G.WORLDGEN ? G.WORLDGEN.pacts(w, f.id).map(x => w.F[x].n) : [], war: f.war && w.F[f.war.with] ? w.F[f.war.with].n : null }; }
+  for (const id of mine) if (w && w.F && w.F[id] && w.F[id].alive && !facs[id]) { const f = w.F[id]; facs[id] = { id, n: f.n, t: f.t || '중', home: f.home, big: (f.prestige || 1) >= 2, pr: f.prestige || 1, mine: true, goal: G.WORLDGEN ? G.WORLDGEN.goalText(w, id) : null, pacts: [], war: null }; }
+  // 나와의 사이: 내 소속과 맹약이면 벗, 싸우거나 피의 빚·경계 시비가 있으면 적(지도 「내 처지」 보기)
+  if (w && w.wg) for (const id in facs) { const F = facs[id]; if (F.mine) { F.rel = 'mine'; continue; }
+    const foe = [...mine].some(m => (w.F[m] && w.F[m].war && w.F[m].war.with === id) || (w.F[id] && w.F[id].war && w.F[id].war.with === m) || G.WORLDGEN.liveArcs(w, m).some(a => !a.blind && a.st >= 1 && (a.a === id || a.b === id)));
+    const ally = [...mine].some(m => G.WORLDGEN.pacts(w, m).includes(id));
+    F.rel = foe ? 'foe' : ally ? 'ally' : 'none'; }
+  // 최근 세 해 동안 고을에서 있었던 세상의 일(지도에 작은 표지)
+  const recent = w && w.wg ? w.wg.lore.filter(e => e.t && e.place && G.PLACES2[e.place] && e.y >= P.year - 3 && e.y <= P.year).slice(-24) : [];
+  const sites = w && w.wg ? w.wg.sites.filter(s => s.state === 'rumor' && G.PLACES2[s.place]).map(s => ({ id: s.id, place: s.place, k: s.k, c: s.c, want: (s.seek || []).map(x => (w.F[x.fid] || {}).n).filter(Boolean) })) : [];
+  const arcs = LIFE.WGL ? LIFE.WGL.mapArcs(P) : []; // 살아 있는 갈등(시비 이상): 지도에 다툼 표지
+  return { here: P.place, home: P.home, pending: P.pendingTravel || null, range: RANGE_NAME[rangeLevel(P)], year: P.year, facs, sites, arcs, recent, mine: [...mine], hist: w && w.wg && G.WORLDGEN.histYears ? G.WORLDGEN.histYears(w).filter(y => y <= P.year) : [], places: Object.entries(G.PLACES2).map(([id, p]) => ({ id, n: p.n, x: p.x, y: p.y, t: p.t, r: p.r, reach: reach.has(id), mark: mark[id] || null, own: own[id] || null })) };
 };
+// 지난 판도: 그해 고을 주인(지도의 연대 막대)
+// 세력 하나의 지도용 정보(지금 땅이 없거나 사라진 세력도 이름·성향·근거지는 남는다)
+LIFE.mapFacInfo = function (P, id) {
+  const w = P.world, f = w && w.F && w.F[id]; if (!f) return null;
+  const mine = (P.member && P.member.fid === id) || (P.force && P.force.wid === id);
+  return { id, n: f.n, t: f.t || '중', home: f.home, big: (f.prestige || 1) >= 2, pr: f.prestige || 1, mine: !!mine, rel: mine ? 'mine' : 'none', goal: f.alive && G.WORLDGEN ? G.WORLDGEN.goalText(w, id) : null, pacts: [], war: null };
+};
+LIFE.mapOwnersAt = function (P, y) { const w = P.world; return w && G.WORLDGEN && G.WORLDGEN.ownersAt ? G.WORLDGEN.ownersAt(w, y) : null; };
 // 이동: 다음 달에 떠난다. 거리만큼 노잣돈이 든다
 LIFE.travelCost = function (P, pid) { const a = G.PLACES2[P.place], b = G.PLACES2[pid]; if (!a || !b) return 0; return Math.round(Math.hypot(a.x - b.x, a.y - b.y) / 6); };
 LIFE.travelTo = function (P, pid) { if (P.captivity || boundWhy(P)) return false; if (!G.PLACES2[pid] || pid === P.place || P.age < 12) return false; P.pendingTravel = pid; return true; };

@@ -408,6 +408,8 @@ function stepFactions(ctx, year) {
     }
     const yrs = year - a.war.since;
     if ((l.mode === 'none' ? l.pow < l.target * 0.05 : !hasLand(l)) && l.pow < l.target * 0.15) {
+      // 시드 배치 층이 도는 세계(1440년부터)에서는 큰 세력(위상 2 이상)이 멸문하지 않는다. 크게 꺾여 근거지만 남기고 봉문한다(2026-12-10 사용자: 멸문 금지)
+      if (ctx.wg && year >= ctx.wg.from && (l.prestige || 1) >= 2) { l.state = '봉문'; l.sealUntil = year + 8; l.pow = Math.max(l.pow, l.target * 0.2); if (l.home && P(l.home) && !ctx.owner[l.home]) claim(ctx, l, l.home); l.war = w.war = null; ctx.ev.push({ y: year, k: '봉문', f: l.id, t: `${J(l.n, '이가')} ${w.n}에게 크게 꺾여 산문을 닫았다.` }); continue; }
       if ((l.def.fall || 0) === 0 || R() < 0.5) { l.state = '잠적'; releaseAll(ctx, l); l.war = w.war = null; ctx.ev.push({ y: year, k: '잠적', f: l.id, t: `${J(l.n, '이가')} 흩어져 숨었다.` }); continue; }
       kill(ctx, l, year, `${w.n}에게 멸문당했다`); w.war = null; continue;
     }
@@ -525,9 +527,10 @@ WS.create = function (opts) {
     if (def.to) f.endY = Math.round(def.to[0] + R() * (def.to[1] - def.to[0]));
     if (!opts.canon && !def.bang && R() * 100 < (def.fall || 0)) f.fallY = Math.round(Math.max(lo, hi) + 60 + R() * Math.max(0, END - Math.max(lo, hi) - 60));
   }
+  for (const L of WS.layers) if (L.init) L.init(ctx);
   return ctx;
 };
-WS.step = function (ctx) { CTX = ctx; const y = ctx.year; stepAnchors(ctx, y); stepFactions(ctx, y); stepRegions(ctx, y); ctx.year++; };
+WS.step = function (ctx) { CTX = ctx; const y = ctx.year; stepAnchors(ctx, y); stepFactions(ctx, y); stepRegions(ctx, y); for (const L of WS.layers) L.step(ctx, y); ctx.year++; };
 WS.runTo = function (ctx, year) { while (ctx.year <= year) WS.step(ctx); return ctx; };
 WS.snapshot = function (ctx) {
   return alive(ctx).map(f => ({ id: f.id, n: f.n, t: f.t, state: f.state, pow: Math.round(power(ctx, f)), land: +f.land.toFixed(2), home: f.home, places: f.places.slice(), coh: Math.round(f.coh), fame: Math.round(f.fame), leader: f.leader && `${f.gen}대 ${f.leader.name}`, war: f.war && f.war.with }));
@@ -562,5 +565,8 @@ WS.hero = function (ctx, h) {
   if (fav) fav.pow *= 1 + (mul - 1) * 0.4; if (opp) opp.pow *= 1 - (mul - 1) * 0.4;
 };
 WS.START = START; WS.END = END;
+// 시드 배치 층(engine/worldgen.js)이 쓰는 내부 함수. 층은 ctx.R을 쓰지 않고 제 난수만 쓴다(정본 세계의 난수 흐름을 흔들지 않게)
+WS.layers = [];
+WS._ = { claim, release, power, rel, setRel, kill, dist, J, P, zoneOf, alive, visible, rng, hfrac };
 G.WORLDSIM = WS;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -485,6 +485,44 @@ const L = LIFE, V = L.V3;
   ok('life_lint 숫자 잡음', lintLines(['머리', '은자 30냥을 받았다.']).num.length === 1);
 }
 
+{ // 시드 배치 층(engine/worldgen.js·worldlife.js, 2026-12-16 v3 문명식 세계): 같은 시드는 같은 세계, 큰 세력 보호, 소문·소집·가로채기
+  const G = window, WS = G.WORLDSIM, WG = G.WORLDGEN, mk = s => { const w = WS.create({ seed: 20261124, canon: true, named: G.NAMED, wseed: s }); WS.runTo(w, 1520); return w; };
+  const a = mk(77), b = mk(77), c = mk(78);
+  eq('같은 세계 시드는 같은 이야기', a.wg.lore.map(e => e.t).join('|'), b.wg.lore.map(e => e.t).join('|'));
+  ok('다른 세계 시드는 다른 이야기', a.wg.lore.map(e => e.t).join('|') !== c.wg.lore.map(e => e.t).join('|'));
+  ok('배치물이 숨어 있다', a.wg.sites.some(s => s.state === 'hidden'));
+  ok('쟁탈이 일어난다', a.wg.lore.some(e => e.k === '쟁탈'));
+  ok('층 글에 숫자 없음', a.wg.lore.every(e => !e.t || !/\d/.test(e.t)));
+  ok('층 글에 원시 토큰 없음', a.wg.lore.every(e => !e.t || !/undefined|null|NaN|\[object/.test(e.t)));
+  ok('땅 없는 개방·하오문은 경계를 다투지 않는다', a.wg.arcs.every(x => x.k !== '경계' || ![x.a, x.b].some(id => id === 'gaibang' || id === 'haomun')));
+  ok('겉과 속이 갈리는 일이 있다', a.wg.lore.some(e => e.t && e.tr));
+  ok('갈등이 단계를 밟아 결판난다', a.wg.arcs.some(x => x.how === '결판' && x.beats.length >= 3));
+  ok('속 글에도 숫자·원시 토큰 없음', a.wg.lore.every(e => !e.tr || !/\d|undefined|null|NaN|\[object/.test(e.tr)));
+  ok('세력의 사람은 이름이 있다', Object.values(a.wg.people).every(p => p.n && p.fid));
+  const P = V2.create({ seed: 83002, start: 'namgung' }); L._curP = P; L.run(P).next();
+  if (P.world && P.member) {
+    Object.assign(P, { age: 20, realm: 2, auto: false, hurt: 0 }); P.chain = null; P.captivity = null; P.jail = null; P.closed = null;
+    const w = P.world, me = w.F[P.member.fid], foe = Object.values(w.F).find(f => f.alive && f !== me && f.t === '사' && f.places && f.places.length && WG.people(w, f.id).length);
+    const pa = WG.people(w, me.id).find(p => p.seat !== '수장') || WG.people(w, me.id)[0], pb = WG.people(w, foe.id)[0];
+    const arc = { id: 'atst', k: '경계', a: me.id, b: foe.id, pa: pa.id, pb: pb.id, st: 1, y: P.year, ly: P.year, done: null, beats: [], gen: 0, help: {}, nudge: 0, pl: foe.home, whyT: '나루의 뱃삯' };
+    w.wg.arcs.push(arc);
+    const e = { id: 'etst', y: P.year, k: '경계', t: '두 쪽 사람들이 장날에 멱살을 잡았다.', arc: 'atst', st: 1, f: me.id, fs: [foe.id], place: foe.home, lay: true };
+    const g = L.WGL.year(P, [e]); let q = g.next().value || {};
+    while (q && !q.ask && !g.next().done) q = g.next().value;
+    ok('내 소속의 시비에 손을 댈지 묻는다', q && q.ask === '시비' && (q.options || []).length === 3, JSON.stringify(q && q.ask));
+    g.next(1);
+    ok('칼을 차고 따라가면 갈등이 피 쪽으로 기운다', arc.nudge === 1 && (arc.help[me.id] || 0) > 0);
+    const s = WG.KINDS[0], site = { id: 'tst', k: s.k, c: s.c, rumor: s.rumor, place: P.place, state: 'rumor', ry: P.year, seek: [{ fid: foe.id }] };
+    w.wg.sites.push(site); P.pills = [];
+    const snap = { pills: 0, weapon: P.weapon || 0, books: (P.books || []).length, arts: P.arts.length, treasures: (P.treasures || []).length }; P.pills = [{ g: 1 }];
+    L.WGL.ended(P, 'tst', snap, false);
+    ok('내가 먼저 거두면 임자가 된다', site.state === 'taken' && site.holder === 'player');
+    ok('가로챈 일이 연대기에 남는다', w.wg.lore.some(x => x.site === 'tst' && x.k === '쟁탈'));
+    ok('빈손이 된 사파 세력이 나를 기억한다', (P.wgFoes || []).some(x => x.fid === foe.id));
+    ok('연대기는 이 생의 해까지만', L.WGL.chronicle(P).every(x => x.y <= P.year));
+  } else ok('시험용 생에 세계와 소속이 있다', false);
+  ok('영물·영초 소문은 세계 배치물에서만 온다', L.WGL.SITE_RUMORS.has('영물') && L.WGL.SITE_RUMORS.has('천년 영초'));
+}
 // ---------- 2. 생 ----------
 function lives() {
   if (args.includes('--unit')) return;

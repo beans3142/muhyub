@@ -1482,31 +1482,7 @@ function realmTrainingView(P) {
 // ---------- 지도 ----------
 // 활동 범위(all이면 천하)를 맞춰 그린 SVG와 볼일 있는 곳 목록. 점은 .pl[data-p]
 const PLACE_T = { 성: '큰 고을', 진: '작은 고을', 산: '산', 물: '물가', 관문: '관문', 새외: '새외', 섬: '섬', 특수: '이름난 곳' };
-function mapView(P, o = {}) {
-  const M = L.mapData(P), here = M.places.find(p => p.id === M.here), sel = o.sel ? M.places.find(p => p.id === o.sel) : null;
-  const dist = p => here ? Math.hypot(p.x - here.x, p.y - here.y) : 0;
-  const box = o.all ? M.places : M.places.filter(p => p.reach || p.id === M.here);
-  let pad = 30, ar = o.aspect || 1.45, x0 = Math.min(...box.map(p => p.x)) - pad, y0 = Math.min(...box.map(p => p.y)) - pad;
-  let W = Math.max(...box.map(p => p.x)) - x0 + pad, H = Math.max(...box.map(p => p.y)) - y0 + pad;
-  if (W < 220) { const cx = x0 + W / 2; W = 220; x0 = cx - W / 2; } if (H < 150) { const cy = y0 + H / 2; H = 150; y0 = cy - H / 2; } // 어릴 때는 범위가 좁아도 둘레가 보이게
-  if (W / H < ar) { x0 -= (H * ar - W) / 2; W = H * ar; } else { y0 -= (W / ar - H) / 2; H = W / ar; } // 가운데를 맞춰 늘린다
-  const fs = W / (o.fs || 60), X = p => p.x - x0, Y = p => p.y - y0;
-  const regs = {}; for (const p of M.places) (regs[p.r] = regs[p.r] || []).push(p);
-  const regTxt = Object.entries(regs).map(([r, l]) => { const cx = l.reduce((a, p) => a + p.x, 0) / l.length - x0, cy = l.reduce((a, p) => a + p.y, 0) / l.length - y0; return cx > 0 && cx < W && cy > 0 && cy < H ? `<text x="${cx}" y="${cy}" font-size="${fs * 2.4}" fill="${o.ink || '#1f1913'}" opacity=".08" text-anchor="middle" font-weight="900">${esc(r)}</text>` : ''; }).join('');
-  const ink = o.ink || '#1f1913', dim = o.dim || '#a99d80';
-  const pts = M.places.map(p => {
-    const me = p.id === M.here, col = me ? '#c0392b' : p.mark ? '#c8961e' : p.reach ? (o.dot || '#5d5141') : (o.far || '#cbbf9f'), r = (me ? 1.6 : p.t === '성' ? 1 : 0.65) * fs * 0.45;
-    const lab = me || p.mark || p.id === o.sel || (p.t === '성' && p.reach) || (o.all && p.t === '성');
-    return `<g class="pl ${p.reach ? 'can' : ''}" data-p="${p.id}" style="cursor:pointer"><circle cx="${X(p)}" cy="${Y(p)}" r="${fs * 0.9}" fill="transparent"/>${p.id === o.sel ? `<circle cx="${X(p)}" cy="${Y(p)}" r="${r * 2.2}" fill="none" stroke="#c0392b"/>` : ''}<circle cx="${X(p)}" cy="${Y(p)}" r="${r}" fill="${col}"/>${lab ? `<text x="${X(p) + r + 2}" y="${Y(p) + fs * 0.35}" font-size="${fs}" fill="${p.reach || me ? ink : dim}" font-weight="${me || p.mark ? 700 : 400}">${esc(p.n)}</text>` : ''}<title>${esc(p.n)}${p.mark ? ' — ' + p.mark.map(m => m.k + ': ' + m.t).join(', ') : ''}</title></g>`;
-  }).join('');
-  const line = sel && here ? `<line x1="${X(here)}" y1="${Y(here)}" x2="${X(sel)}" y2="${Y(sel)}" stroke="#c0392b" stroke-width="${fs / 8}" stroke-dasharray="${fs / 2} ${fs / 2}"/>` : '';
-  const pend = M.pending && here ? M.places.find(p => p.id === M.pending) : null;
-  const pline = pend ? `<line x1="${X(here)}" y1="${Y(here)}" x2="${X(pend)}" y2="${Y(pend)}" stroke="#c8961e" stroke-width="${fs / 5}"/>` : '';
-  // 지나온 길(o.trail: 지명 id 목록)
-  const tp = (o.trail || []).map(id => window.PLACES2[id]).filter(Boolean);
-  const trail = tp.length > 1 ? `<polyline points="${tp.map(p => `${p.x - x0},${p.y - y0}`).join(' ')}" fill="none" stroke="${o.trailColor || '#c8961e'}" stroke-width="${fs / 7}" stroke-opacity=".55" stroke-linejoin="round"/>` : '';
-  return { M, here, sel, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">${regTxt}${trail}${pline}${line}${pts}</svg>`, marked: M.places.filter(p => p.mark && p.id !== M.here).sort((a, b) => dist(a) - dist(b)) };
-}
+// 지도 그리기는 ui/worldmap.js(WMAP), 지도 탭·큰 지도는 ui/mapui.js가 맡는다(v3 세력 지도)
 
 // 점검용 주소: v1.html#demo=23&s=지도&st=ask|res|idle&face=1&seed=7
 function seedRandom(n) { let a = n >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
