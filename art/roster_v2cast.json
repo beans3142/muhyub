@@ -396,40 +396,40 @@
   "ko": "당설 1_child",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
-  "src": "_workspace/cast_growth/dangseol/V2_dangseol_s0.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_8.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_8.png"
  },
  {
   "id": "V2_dangseol_s1",
   "ko": "당설 2_rising",
   "age": 20,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
-  "src": "_workspace/cast_growth/dangseol/V2_dangseol_s1.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_17.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_17.png"
  },
  {
   "id": "V2_dangseol",
   "ko": "당설 3_prime",
   "age": 32,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
-  "src": "_workspace/cast_growth/dangseol/V2_dangseol.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_28.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_28.png"
  },
  {
   "id": "V2_dangseol_s3",
   "ko": "당설 4_middle",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
-  "src": "_workspace/cast_growth/dangseol/V2_dangseol_s3.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_48.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_48.png"
  },
  {
   "id": "V2_dangseol_s4",
   "ko": "당설 5_old",
   "age": 70,
   "sex": "female",
-  "prompt": "2026-12-12, 위소청 성장 초상 5장 실제 참조. 개정4 무협 웹툰 스타일·각자 설정·녹의. docs/tang-visual-direction.md",
-  "src": "_workspace/cast_growth/dangseol/V2_dangseol_s4.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_70.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_70.png"
  },
  {
   "id": "V2_noecheonbung_s0",
@@ -635,80 +635,80 @@
   "ko": "곽은설 1_child",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol_s0.png"
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_8.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_8.png"
  },
  {
   "id": "V2_gwakeunseol_s1",
   "ko": "곽은설 2_rising",
   "age": 17,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol_s1.png"
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_17.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_17.png"
  },
  {
   "id": "V2_gwakeunseol",
   "ko": "곽은설 3_prime",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol.png"
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_28.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_28.png"
  },
  {
   "id": "V2_gwakeunseol_s3",
   "ko": "곽은설 4_middle",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol_s3.png"
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_48.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_48.png"
  },
  {
   "id": "V2_gwakeunseol_s4",
   "ko": "곽은설 5_old",
   "age": 70,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gwakeunseol/V2_gwakeunseol_s4.png"
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_70.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_70.png"
  },
  {
   "id": "V2_gangsoeo_s0",
   "ko": "강소어 1_child",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo_s0.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_soeo_8.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_soeo_8.png"
  },
  {
   "id": "V2_gangsoeo_s1",
   "ko": "강소어 2_rising",
   "age": 17,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo_s1.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_soeo_17.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_soeo_17.png"
  },
  {
   "id": "V2_gangsoeo",
   "ko": "강소어 3_prime",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_soeo_28.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_soeo_28.png"
  },
  {
   "id": "V2_gangsoeo_s3",
   "ko": "강소어 4_middle",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo_s3.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_soeo_48.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_soeo_48.png"
  },
  {
   "id": "V2_gangsoeo_s4",
   "ko": "강소어 5_old",
   "age": 70,
   "sex": "female",
-  "prompt": "2026-12-13, v2 동기 7인 성장 초상(ChatGPT). 카드 _workspace/cast_growth/cards, 실제 키 시트로 검수.",
-  "src": "_workspace/cast_growth/gangsoeo/V2_gangsoeo_s4.png"
+  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_soeo_70.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/skill_soeo_70.png"
  },
  {
   "id": "V2_bangsoyeon_s0",

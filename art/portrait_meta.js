@@ -9020,7 +9020,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangseol",
   "cm": 123,
   "build": "normal",
-  "fh": 0.974
+  "fh": 0.98
  },
  "V2_dangseol_s1": {
   "age": 20,
@@ -9028,7 +9028,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangseol",
   "cm": 142,
   "build": "slim",
-  "fh": 0.974
+  "fh": 0.977
  },
  "V2_dangseol": {
   "age": 32,
@@ -9036,7 +9036,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangseol",
   "cm": 147,
   "build": "slim",
-  "fh": 0.969
+  "fh": 0.977
  },
  "V2_dangseol_s3": {
   "age": 48,
@@ -9044,7 +9044,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangseol",
   "cm": 145,
   "build": "slim",
-  "fh": 0.97
+  "fh": 0.98
  },
  "V2_dangseol_s4": {
   "age": 70,
@@ -9052,7 +9052,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangseol",
   "cm": 140,
   "build": "slim",
-  "fh": 0.972
+  "fh": 0.974
  },
  "V2_noecheonbung_s0": {
   "age": 12,
@@ -9276,7 +9276,7 @@ window.PORTRAIT_META = {
   "line": "V2_gwakeunseol",
   "cm": 128,
   "build": "normal",
-  "fh": 0.971
+  "fh": 0.949
  },
  "V2_gwakeunseol_s1": {
   "age": 17,
@@ -9284,7 +9284,7 @@ window.PORTRAIT_META = {
   "line": "V2_gwakeunseol",
   "cm": 157,
   "build": "slim",
-  "fh": 0.978
+  "fh": 0.977
  },
  "V2_gwakeunseol": {
   "age": 28,
@@ -9292,7 +9292,7 @@ window.PORTRAIT_META = {
   "line": "V2_gwakeunseol",
   "cm": 162,
   "build": "slim",
-  "fh": 0.978
+  "fh": 0.976
  },
  "V2_gwakeunseol_s3": {
   "age": 48,
@@ -9300,7 +9300,7 @@ window.PORTRAIT_META = {
   "line": "V2_gwakeunseol",
   "cm": 160,
   "build": "normal",
-  "fh": 0.979
+  "fh": 0.973
  },
  "V2_gwakeunseol_s4": {
   "age": 70,
@@ -9308,7 +9308,7 @@ window.PORTRAIT_META = {
   "line": "V2_gwakeunseol",
   "cm": 155,
   "build": "normal",
-  "fh": 0.978
+  "fh": 0.973
  },
  "V2_gangsoeo_s0": {
   "age": 8,
@@ -9316,7 +9316,7 @@ window.PORTRAIT_META = {
   "line": "V2_gangsoeo",
   "cm": 134,
   "build": "normal",
-  "fh": 0.913
+  "fh": 0.91
  },
  "V2_gangsoeo_s1": {
   "age": 17,
@@ -9324,7 +9324,7 @@ window.PORTRAIT_META = {
   "line": "V2_gangsoeo",
   "cm": 167,
   "build": "sturdy",
-  "fh": 0.952
+  "fh": 0.972
  },
  "V2_gangsoeo": {
   "age": 28,
@@ -9332,7 +9332,7 @@ window.PORTRAIT_META = {
   "line": "V2_gangsoeo",
   "cm": 172,
   "build": "sturdy",
-  "fh": 0.971
+  "fh": 0.981
  },
  "V2_gangsoeo_s3": {
   "age": 48,
@@ -9340,7 +9340,7 @@ window.PORTRAIT_META = {
   "line": "V2_gangsoeo",
   "cm": 170,
   "build": "sturdy",
-  "fh": 0.961
+  "fh": 0.977
  },
  "V2_gangsoeo_s4": {
   "age": 70,
@@ -9348,7 +9348,7 @@ window.PORTRAIT_META = {
   "line": "V2_gangsoeo",
   "cm": 165,
   "build": "sturdy",
-  "fh": 0.953
+  "fh": 0.973
  },
  "V2_bangsoyeon_s0": {
   "age": 8,
