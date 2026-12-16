@@ -244,10 +244,10 @@
     const cv = ov.querySelector('canvas'), c = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr);
     const ink = document.createElement('canvas'); ink.width = W * dpr; ink.height = H * dpr; const ic = ink.getContext('2d'); ic.scale(dpr, dpr);
-    const inkCol = INKOF[elem] || INK, SC = [0.62, 0.8, 1][TIER], INKA = [0.72, 0.88, 1][TIER];
+    const inkCol = INKOF[elem] || INK, SC = [0.62, 0.8, 1][TIER] * (o.scale || 1), INKA = [0.72, 0.88, 1][TIER];
     const hw = Math.ceil(W / 7), hh = Math.ceil(H / 7), halo = document.createElement('canvas'); halo.width = hw; halo.height = hh; const hc = halo.getContext('2d'); // 먹 둘레의 옅은 종이빛(어두운 장면 위에서도 먹이 읽히게)
     const BX = o.anchor && o.anchor.getBoundingClientRect ? o.anchor.getBoundingClientRect() : null, box = BX && BX.width > 80 && BX.height > 80 ? BX : { left: 0, top: 0, width: W, height: H }; // 연출 자리: 넘겨받은 칸(성장 카드 등)이 있으면 그 칸 한가운데
-    const R = Math.min(box.width, box.height) * SC, S = { W, H, R, cx: box.left + box.width / 2, cy: box.top + box.height * 0.47, myo, dono, elem, acc: o.acc || ACC[elem] || (THEME && /^#[0-9a-f]{6}$/i.test(THEME.c1 || '') ? deep(THEME.c1) : '#8a2a2a'), st: [], ev: [], blots: [], dropsL: [], flowers: [], petals: [], glows: [], motes: [], now: 0, shake: 0, spray: true, tier: TIER, realm: o.realm == null ? 9 : o.realm };
+    const R = Math.min(box.width, box.height) * SC, S = { W, H, R, by: box.top + box.height, cx: box.left + box.width / 2, cy: box.top + box.height * 0.47, myo, dono, elem, acc: o.acc || ACC[elem] || (THEME && /^#[0-9a-f]{6}$/i.test(THEME.c1 || '') ? deep(THEME.c1) : '#8a2a2a'), st: [], ev: [], blots: [], dropsL: [], flowers: [], petals: [], glows: [], motes: [], orbs: [], cracks: [], now: 0, shake: 0, spray: true, leaf: !!o.leaf, tier: TIER, realm: o.realm == null ? 9 : o.realm };
     S.cap = n => n <= 1 ? n : Math.max(1, Math.round(n * [0.4, 0.7, 1][TIER]));
     S.add = (pts, o) => { const s = new Stroke(pts, Object.assign({ col: inkCol }, o)); S.st.push(s); return s; };
     S.blot = (x, y, r, col, a, soft, sq, rot) => S.blots.push({ x, y, r, sq, rot, col: col || inkCol, a: a == null ? 0.85 : a, t: S.now, seed: rnd(0, 99), soft });
@@ -261,7 +261,7 @@
       if (!S.accDone && ['blood', 'fire', 'poison', 'frost', 'gold'].includes(S.elem)) { S.accDone = 1; if (S.elem === 'gold') S.gold = S.now; else { S.blot(q[0] + rnd(-R * 0.04, R * 0.04), q[1] + rnd(-R * 0.04, R * 0.04), R * 0.045 * Math.min(1.4, k), S.acc, 0.85); if (S.elem === 'blood' || S.elem === 'fire') S.drops(q[0], q[1], 10, S.acc, null, R * 0.18); } } };
     o.plan(S);
     if (dono) S.ev.push({ at: 0.0, f: () => S.blot(S.cx, S.cy, R * 0.45, inkCol, 0.14, true) });
-    const lastAt = Math.max(1.0, ...S.st.map(s => s.at + s.dur), ...S.ev.map(x => x.at), ...S.flowers.map(x => x.at + 0.2), ...S.petals.map(x => x.t + x.life * 0.7), ...S.motes.map(x => x.t + x.life * 0.8));
+    const lastAt = Math.max(1.0, ...S.st.map(s => s.at + s.dur), ...S.ev.map(x => x.at), ...S.flowers.map(x => x.at + 0.2), ...S.petals.map(x => x.t + x.life * 0.7), ...S.motes.map(x => x.t + x.life * 0.8), ...S.orbs.map(x => x.go + x.dur), ...S.glows.map(x => x.t + x.life * 0.6));
     const IN = 0.12, HOLD = o.hold || (dono ? 0.45 : 0.22), OUT = 0.3, END = lastAt + HOLD + OUT;
     const t0 = performance.now(); let ended = false, last = t0;
     const kd = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(true); } };
@@ -279,13 +279,17 @@
       { const vr = R * 0.8, g = c.createRadialGradient(S.cx, S.cy, vr * 0.15, S.cx, S.cy, vr); g.addColorStop(0, 'rgba(236,227,207,1)'); g.addColorStop(1, 'rgba(236,227,207,0)'); c.globalAlpha = (o.paper || 0.42) * pa; c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
       hc.globalCompositeOperation = 'source-over'; hc.clearRect(0, 0, hw, hh); hc.drawImage(ink, 0, 0, hw, hh); hc.globalCompositeOperation = 'source-in'; hc.fillStyle = '#ece3cf'; hc.fillRect(0, 0, hw, hh);
       c.globalAlpha = 0.55 * k; c.drawImage(halo, 0, 0, W, H); c.globalAlpha = 1;
-      for (const g of S.glows) { const u = (t - g.t) / g.life; if (u < 0 || u > 1) continue; const a = Math.sin(Math.PI * Math.min(1, u * 1.4)) * 0.55 * k, gr = c.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r); gr.addColorStop(0, `rgba(255,222,150,${a})`); gr.addColorStop(1, 'rgba(255,222,150,0)'); c.fillStyle = gr; c.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); } // 꽃 뒤에 차오르는 따뜻한 빛
-      for (const b of S.blots) drawBlot(c, b, t, k * INKA);
+      for (const g of S.glows) { const u = (t - g.t) / g.life; if (u < 0 || u > 1) continue; const a = Math.sin(Math.PI * Math.min(1, u * 1.4)) * 0.8 * k, gr = c.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r); gr.addColorStop(0, `rgba(255,222,150,${a})`); gr.addColorStop(1, 'rgba(255,222,150,0)'); c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = gr; c.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); c.restore(); } // 꽃 뒤에 차오르는 따뜻한 빛
+      for (const b of S.blots) drawBlot(c, b, t, k * INKA * (b.end ? 1 - ss(b.end, b.end + 0.3, t) : 1));
+      for (const q of S.cracks) { if (t < q.t) continue; const a = Math.min(1, (t - q.t) / 0.08) * (1 - ss(q.end - 0.1, q.end + 0.15, t)) * k; if (a <= 0.01) continue; c.globalAlpha = 0.8 * a; c.strokeStyle = '#ece3cf'; c.lineWidth = q.w; c.beginPath(); q.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); } c.globalAlpha = 1; // 마른 먹의 잔금(새 먹이 덮으면 사라진다)
+      for (const o of S.orbs) { if (t < o.t) continue; const v = cl((t - o.go) / o.dur), e = v * v * (3 - 2 * v); if (v >= 1) continue; const a = Math.min(1, (t - o.t) / 0.2) * k;
+        for (let j = 4; j >= 0; j--) { const ee = Math.max(0, e - j * 0.035), rr = o.r0 * (1 - ee), aa = o.an + ee * 2.2, x = S.cx + Math.cos(aa) * rr, y = S.cy + Math.sin(aa) * rr, sz = o.s * (1 - 0.15 * j) * (1 - 0.4 * e), g = c.createRadialGradient(x, y, 0, x, y, sz);
+          g.addColorStop(0, `rgba(21,18,15,${(j ? 0.18 : 0.9) * a})`); g.addColorStop(0.6, `rgba(21,18,15,${(j ? 0.1 : 0.55) * a})`); g.addColorStop(1, 'rgba(21,18,15,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, sz, 0, TAU); c.fill(); if (v <= 0) break; } } // 움직이는 먹 기운(뒤로 옅은 꼬리만)
       if (S.gold != null) { const u = t - S.gold; c.save(); c.fillStyle = '#c9a443'; for (let i = 0; i < 26; i++) { const an = hash(i) * TAU, d = R * (0.08 + 0.3 * hash(i + 7)) * eOut(u / 0.5); c.globalAlpha = 0.85 * k; c.save(); c.translate(S.cx + Math.cos(an) * d, S.cy + Math.sin(an) * d); c.rotate(hash(i + 3) * TAU); const sz = 3 + 6 * hash(i + 5); c.fillRect(-sz / 2, -sz / 2, sz, sz * 0.7); c.restore(); } c.restore(); } // 금박 조각
       c.globalAlpha = k * INKA; c.drawImage(ink, 0, 0, W, H); c.globalAlpha = 1;
       for (const d of S.dropsL) drawDrop(c, d, t, k * INKA);
       for (const pt of S.petals) drawPetal(c, pt, t, k, S.acc);
-      for (const m of S.motes) { const u = (t - m.t) / m.life; if (u < 0 || u > 1) continue; c.globalAlpha = Math.sin(Math.PI * u) * 0.9 * k; c.fillStyle = '#e8c56a'; c.fillRect(m.x + m.sx * u - m.s / 2, m.y + m.vy * u - m.s / 2, m.s, m.s); } c.globalAlpha = 1; // 위로 오르는 금빛 티끌
+      for (const m of S.motes) { const u = (t - m.t) / m.life; if (u < 0 || u > 1) continue; c.globalAlpha = Math.sin(Math.PI * u) * 0.9 * k; c.fillStyle = m.col || (m.leaf ? '#d9b04a' : '#f0d27a'); if (m.leaf) { c.save(); c.translate(m.x + m.sx * u, m.y + m.vy * u); c.rotate(m.rot + u); c.fillRect(-m.s / 2, -m.s * 0.35, m.s, m.s * 0.7); c.restore(); } else c.fillRect(m.x + m.sx * u - m.s / 2, m.y + m.vy * u - m.s / 2, m.s, m.s); } c.globalAlpha = 1; // 위로 오르는 금빛 티끌
       for (const fl of S.flowers) { const u = (t - fl.at) / 0.18; if (u < 0) continue; plumBlossom(c, fl.x, fl.y, fl.r * (0.6 + 0.4 * eOut(u)), S.acc, cl(u * 2) * 0.95 * k, fl.rot); }
       c.restore();
       S.shake = Math.min(S.shake, [5, 9, 99][TIER]); S.shake *= Math.pow(0.015, dt); ov.style.transform = S.shake > 0.5 ? `translate(${rnd(-S.shake, S.shake)}px,${rnd(-S.shake, S.shake)}px)` : '';
@@ -309,24 +313,28 @@
     const a0 = rnd(0, TAU);
     const inkish = col === '#2b2420'; // 먹 꽃은 담묵(옅은 먹)으로, 짙으면 기호처럼 보인다
     for (let i = 0; i < 3; i++) { const an = a0 + i / 3 * TAU + rnd(-0.35, 0.35), d = r * 0.32, sz = r * rnd(0.55, 0.68); S.ev.push({ at: at + i * 0.07, f: () => S.blot(x + Math.cos(an) * d, y + Math.sin(an) * d, sz, col, inkish ? 0.42 : 0.78, false, 0.86, an) }); }
-    S.ev.push({ at: at + 0.3, f: () => S.blot(x, y, r * 0.22, deepC(col), inkish ? 0.7 : 0.85) });
+    S.ev.push({ at: at + 0.3, f: () => S.blot(x, y, r * (inkish ? 0.16 : 0.22), inkish ? '#c9a443' : deepC(col), inkish ? 0.95 : 0.85) }); // 먹 꽃의 속을 먹으로 짙게 하면 구멍처럼 보인다. 금빛 꽃술로
+    if (S.leaf) for (let i = 0; i < 14; i++) { const an = rnd(0, TAU), d = r * rnd(0, 0.8); S.motes.push({ x: x + Math.cos(an) * d, y: y + Math.sin(an) * d, t: at + 0.2 + rnd(0, 0.3), life: rnd(1.4, 1.9), vy: -r * rnd(0.05, 0.2), sx: rnd(-1, 1) * r * 0.08, s: rnd(2.5, 5), leaf: 1, rot: rnd(0, TAU) }); } // 꽃 위에 앉는 금박 조각
     for (let i = 0; i < 7; i++) S.motes.push({ x: x + rnd(-r * 0.5, r * 0.5), y: y + rnd(-r * 0.3, r * 0.3), t: at + 0.25 + rnd(0, 0.5), life: rnd(0.8, 1.2), vy: -r * rnd(0.9, 1.6), sx: rnd(-1, 1) * r * 0.3, s: rnd(1.5, 3) });
   }
   const ENSO = (S, r, at, dur, w) => S.add(arcPts(S.cx, S.cy, r, -1.75, -1.75 + TAU * 0.9, 140), { w: w || S.R * 0.07, at, dur, dry: 0.75, press: 'even' });
   const GATE = {
     flower: S => { const R = S.R, P = [[S.cx - R * 0.2, S.cy + R * 0.08], [S.cx + R * 0.2, S.cy + R * 0.08], [S.cx, S.cy - R * 0.16]]; P.forEach(([x, y], i) => inkFlower(S, x, y, R * 0.1, 0.1 + i * 0.3, S.acc)); ENSO(S, R * 0.34, 1.0, 0.8, R * 0.045); },
     youth: S => { const R = S.R; S.ev.push({ at: 0.05, f: () => S.blot(S.cx, S.cy, R * 0.3, null, 0.12, true) }); inkFlower(S, S.cx, S.cy, R * 0.12, 0.4, S.acc); },
-    five: S => { const R = S.R; for (let i = 0; i < 5; i++) { const an = -Math.PI / 2 + i / 5 * TAU, x = S.cx + Math.cos(an) * R * 0.34, y = S.cy + Math.sin(an) * R * 0.34;
-      S.ev.push({ at: 0.15 + i * 0.16, f: () => S.dot(x, y, R * 0.035) });
-      const pts = Array.from({ length: 41 }, (_, j) => { const u = j / 40, rr = R * 0.34 * (1 - u), aa = an + u * 1.6; return [S.cx + Math.cos(aa) * rr, S.cy + Math.sin(aa) * rr]; }); S.add(pts, { w: R * 0.024, at: 1.05 + i * 0.05, dur: 0.4, dry: 0.85, press: 'flick', wet: false }); }
-      S.ev.push({ at: 1.5, f: () => { S.wash(S.cx, S.cy, R * 0.16, 1); S.dot(S.cx, S.cy, R * 0.06); S.shake = 10; } }); }, // 다섯 기운이 소용돌이로 끌려 들어 한 점이 된다
+    five: S => { const R = S.R; // 2026-12-16: 소용돌이 획이 남으면 바람개비(별)처럼 보인다. 다섯 먹 기운이 움직여 들어가고 자취는 남기지 않는다
+      for (let i = 0; i < 5; i++) S.orbs.push({ an: -Math.PI / 2 + i / 5 * TAU, r0: R * 0.34, t: 0.1 + i * 0.12, go: 0.95 + i * 0.04, dur: 0.55, s: R * 0.04 });
+      S.ev.push({ at: 1.55, f: () => { S.wash(S.cx, S.cy, R * 0.16, 1); S.blot(S.cx, S.cy, R * 0.06, null, 0.9); S.shake = 10; } }); }, // 다섯 기운이 끌려 들어 한 점이 된다
     heaven: S => { const R = S.R; S.ev.push({ at: 0.05, f: () => S.blot(S.cx, S.cy, R * 0.42, null, 0.12, true) }); ENSO(S, R * 0.38, 0.2, 1.5, R * 0.08); S.ev.push({ at: 1.9, f: () => S.dot(S.cx, S.cy - R * 0.02, R * 0.03) }); },
     calm: S => { const R = S.R; ENSO(S, R * 0.36, 0.15, 1.3, R * 0.045); S.ev.push({ at: 0.6, f: () => S.blot(S.cx, S.cy + R * 0.5, R * 0.3, S.acc, 0.3, true, 0.18) }); },
-    meridian: S => { const R = S.R, pts = Array.from({ length: 161 }, (_, i) => { const th = -Math.PI / 2 + i / 160 * TAU * 0.97; return [S.cx + Math.sin(2 * th) * R * 0.2, S.cy + Math.sin(th) * R * 0.38]; }); S.add(pts, { w: R * 0.05, at: 0.15, dur: 1.4, dry: 0.7, press: 'even' }); S.ev.push({ at: 1.6, f: () => { S.blot(S.cx, S.cy - R * 0.25, R * 0.05, S.acc, 0.8); S.blot(S.cx, S.cy + R * 0.25, R * 0.05, S.acc, 0.8); } }); },
-    bone: S => { const R = S.R; S.ev.push({ at: 0.1, f: () => S.wash(S.cx, S.cy, R * 0.18, 1) }); for (let k = 0; k < 6; k++) { let an = k / 6 * TAU + rnd(-0.3, 0.3), x = S.cx, y = S.cy; const pts = [[x, y]]; for (let i = 0; i < 4; i++) { an += rnd(-0.6, 0.6); x += Math.cos(an) * R * 0.09; y += Math.sin(an) * R * 0.09; pts.push([x, y]); } S.add(pts, { w: R * 0.014, at: 0.35 + k * 0.05, dur: 0.18, dry: 0.6, press: 'even', wet: false }); }
-      S.ev.push({ at: 1.3, f: () => { S.blot(S.cx, S.cy, R * 0.34, null, 0.5); S.shake = 14; } }); }, // 갈라진 몸 위로 새 먹이 덮인다
-    demon: S => { const R = S.R; for (let i = 0; i < 6; i++) { const x = S.cx + (i - 2.5) * R * 0.12, h = R * (0.45 + 0.2 * Math.sin(i * 1.7)); S.add(bez([x, S.H * 1.02], [x + rnd(-R * 0.08, R * 0.08), S.H * 0.8], [x + rnd(-R * 0.12, R * 0.12), S.cy + h * 0.2], [x + rnd(-R * 0.05, R * 0.05), S.cy - h * 0.6], 40), { w: R * 0.06, at: 0.15 + i * 0.08, dur: 0.5, dry: 0.85, press: 'flick', col: i % 2 ? S.acc : null }); }
-      S.ev.push({ at: 0.9, f: () => { S.blot(S.cx, S.cy, R * 0.2, S.acc, 0.75); S.drops(S.cx, S.cy, 18, S.acc, null, R * 0.3); S.shake = 12; } }); },
+    meridian: S => { const R = S.R, pts = Array.from({ length: 161 }, (_, i) => { const th = Math.PI / 2 + i / 160 * TAU * 0.96; return [S.cx + Math.cos(th) * R * 0.2, S.cy - Math.sin(th) * R * 0.36]; }); // 2026-12-16: 8자처럼 꼬인 선은 숫자로 읽힌다. 한 붓으로 몸을 한 바퀴 도는 긴 고리(독맥으로 올라 임맥으로 내려온다)
+      S.add(pts, { w: R * 0.05, at: 0.15, dur: 1.2, dry: 0.7, press: 'even' }); S.ev.push({ at: 1.4, f: () => { S.blot(S.cx, S.cy - R * 0.36, R * 0.05, S.acc, 0.85); S.blot(S.cx, S.cy + R * 0.36, R * 0.05, S.acc, 0.85); } }); },
+    bone: S => { const R = S.R; // 2026-12-16: 갈라지는 선·사방 튀김(거미·별처럼 보임)은 쓰지 않는다. 묵은 먹이 조각나 아래로 떨어지며 사라지고, 빛 속에서 새 먹이 번진다
+      S.ev.push({ at: 0.1, f: () => { const b = S.blot(S.cx, S.cy, R * 0.24, '#4a423a', 0.75, false, 0.95); S.blots[S.blots.length - 1].end = 0.75; } });
+      for (let i = 0; i < 40; i++) { const an = rnd(0, TAU), d = R * 0.22 * Math.sqrt(Math.random()); S.motes.push({ x: S.cx + Math.cos(an) * d, y: S.cy + Math.sin(an) * d, t: 0.6 + rnd(0, 0.25), life: rnd(0.7, 1.0), vy: R * rnd(0.12, 0.3), sx: rnd(-1, 1) * R * 0.05, s: rnd(3, 7), col: '#3a332c', leaf: 1, rot: rnd(0, TAU) }); }
+      S.glows.push({ x: S.cx, y: S.cy, r: R * 0.45, t: 0.75, life: 1.3 });
+      S.ev.push({ at: 0.85, f: () => { S.wash(S.cx, S.cy, R * 0.2, 1); S.shake = 10; } }); },
+    demon: S => { const R = S.R; for (let i = 0; i < 6; i++) { const x = S.cx + (i - 2.5) * R * 0.12, h = R * (0.45 + 0.2 * Math.sin(i * 1.7)); S.add(bez([x, S.by], [x + rnd(-R * 0.08, R * 0.08), S.by - (S.by - S.cy) * 0.35], [x + rnd(-R * 0.12, R * 0.12), S.cy + h * 0.2], [x + rnd(-R * 0.05, R * 0.05), S.cy - h * 0.6], 40), { w: R * 0.045, at: 0.15 + i * 0.08, dur: 0.5, dry: 0.9, press: 'flick', col: i % 2 ? S.acc : null }); }
+      S.ev.push({ at: 0.9, f: () => { S.blot(S.cx, S.cy - R * 0.1, R * 0.2, S.acc, 0.6, true); S.blot(S.cx, S.cy - R * 0.1, R * 0.09, S.acc, 0.85); S.shake = 12; } }); }, // 가운데 튀김은 사방 가시처럼 보여 번짐만
     poison: S => { const R = S.R; for (let i = 0; i < 3; i++) { const x = S.cx + (i - 1) * R * 0.22, y0 = S.cy - R * 0.45, y1 = S.cy + R * (0.05 + 0.1 * (i % 2)); S.add([[x, y0], [x, y1]], { w: R * 0.02, at: 0.15 + i * 0.25, dur: 0.35, dry: 0.5, press: 'thrust', wet: false, col: S.acc }); S.ev.push({ at: 0.5 + i * 0.25, f: () => S.blot(x, y1, R * 0.12, S.acc, 0.6) }); } },
     iron: S => { const R = S.R; S.add(arcPts(S.cx, S.cy, R * 0.3, -1.75, -1.75 + TAU * 0.93, 140), { w: R * 0.14, at: 0.15, dur: 1.1, dry: 0.5, press: 'heavy' }); S.ev.push({ at: 1.3, f: () => { S.gold = S.now; S.shake = 14; S.drops(S.cx, S.cy - R * 0.3, 10, null, null, R * 0.2); } }); }, // 금강불괴: 아주 무겁게 눌러 그은 굵은 원과 금박
     gang: S => { S.myo = '강'; PLAN.sword(S); S.add(diag(S, 0.5, S.R * 1.3, 0, -0.08), { w: S.R * 0.1, at: 0.6, dur: 0.22, dry: 0.75, hook: S.impact }); },
@@ -335,9 +343,9 @@
   function INKGATE(kind, theme, opts) {
     opts = opts || {}; theme = theme || {}; const m = theme.m || 'sword';
     const elem = kind === 'demon' ? 'blood' : kind === 'poison' ? 'poison' : GATE[kind] ? null : (M2E[m] || null);
-    const none = /^#[0-9a-f]{6}$/i.test(theme.c1 || '') && yellowish(theme.c1); // 노란 계열(소속 없음·소림)은 가라앉히면 겨자색 얼룩이 된다. 먹으로 그리고 금빛은 빛과 티끌이 맡는다
-    const acc = kind === 'demon' ? ACC.blood : kind === 'poison' ? ACC.poison : none ? '#2b2420' : /^#[0-9a-f]{6}$/i.test(theme.c1 || '') ? deep(theme.c1) : null;
-    return run({ speed: Math.max(0.25, opts.speed || 1), ts: 1.25, elem, acc, myo: '강', hold: 0.6, paper: 0.55, anchor: opts.anchor, onEnd: opts.onEnd,
+    const yel = /^#[0-9a-f]{6}$/i.test(theme.c1 || '') && yellowish(theme.c1), leaf = yel && /buddha|lotus/.test(m), none = yel && !leaf; // 불문(소림 등)의 노랑은 금박 꽃, 소속 없는 노랑은 먹 // 노란 계열(소속 없음·소림)은 가라앉히면 겨자색 얼룩이 된다. 먹으로 그리고 금빛은 빛과 티끌이 맡는다
+    const acc = kind === 'demon' ? ACC.blood : kind === 'poison' ? ACC.poison : leaf ? '#b8892a' : none ? '#2b2420' : /^#[0-9a-f]{6}$/i.test(theme.c1 || '') ? deep(theme.c1) : null;
+    return run({ speed: Math.max(0.25, opts.speed || 1), ts: 1.25, elem, acc, myo: '강', hold: 0.6, paper: 0.55, anchor: opts.anchor, leaf, scale: GATE[kind] && kind !== 'gang' ? 1 : 0.7, onEnd: opts.onEnd,
       plan: S => { if (GATE[kind]) GATE[kind](S); else { (PLAN[EMBLEM[m]] || PLAN.sword)(S); accent(S); } } });
   }
   window.INKGATE = INKGATE;
