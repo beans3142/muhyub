@@ -380,7 +380,7 @@ BD.fxVassal = function (P, s, npc) {
 const noWed = P => { const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).includes('혼인 금지')); };
 const married = P => !!(P.spouse && P.spouse.alive !== false && has(P.spouse, '배우자'));
 function* sparMatch(P) {
-  const c = P.bonds.filter(n => alive(n) && n.sparLove && P.year - n.sparLove >= 1 && P.year - n.sparLove <= 6 && has(n, ['마음에 둔 사람', '정인']) && !n.sparAsk && n.sex !== P.sex);
+  const c = P.bonds.filter(n => alive(n) && n.sparLove && P.year - n.sparLove >= 1 && P.year - n.sparLove <= 6 && has(n, ['마음에 둔 사람', '정인']) && !n.sparAsk && !!n.sex);
   if (!c.length || P.R() > 0.45) return false;
   const n = pk(P, c); n.sparAsk = P.year; cnt(BD.stats.looks, 'spar');
   const elder = I().makeNpc(P, n.org ? `${n.org}의 장로` : `${n.name}의 ${pk(P, ['아버지', '큰오라비', '어머니'])}`, [0, 1]);

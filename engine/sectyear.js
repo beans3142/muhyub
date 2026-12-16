@@ -79,11 +79,37 @@
       ['아직 덜 익은 다음 초식까지 꺼내 보인다', '잘 되면 크게 앞서고, 흐트러지면 뒤로 밀린다', 'fore'],
       ['일부러 힘을 빼고 무난히 넘긴다', '눈에 띄지 않는다. 동기들과 척지지 않는다', 'fore'],
     ];
-    const ch = P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '봄 점검', text: `${teach} 앞에 동기 ${names}${J(list[list.length - 1].name, '과와').slice(list[list.length - 1].name.length)} 함께 섰다. 지금 내 손에 붙은 것은 ${SY.stepText(P, a)}까지다.`, month: mo, options: opts };
+    // 2026-12-16 사용자: 선택지가 늘 같고 가장 센 능력치 기준이다. 깨달음·성정·동기의 처지에 따라 다른 길이 열리고, 그 뒤 반응도 여러 갈래로 이어져야 한다
+    const tm = LIFE.ST && LIFE.ST.tempersOf ? LIFE.ST.tempersOf(P).map(x => x.g) : [];
+    const weak = list.find(n => n.sk < myScore(P) - 15 && (n.bond || 0) >= 20);
+    if ((P.enl || 0) >= 1) opts.push(['깨달은 뜻대로 초식을 바꿔 펼친다', '배운 모양이 아니라 내가 본 이치대로. 교두가 어떻게 볼지는 모른다', 'enl']);
+    if (weak) opts.push([`떨고 있는 ${weak.name}의 박자에 맞춰 함께 펼친다`, '내 자리는 내려갈 수 있다. 대신 동기 하나가 덜 무너진다', 'pair']);
+    if (tm.some(g => g === 'proud' || g === 'hot') && list.length) opts.push([`맨 앞이 될 동기에게 교두 앞에서 한 수 겨루자고 청한다`, '이기면 소문이 나고, 지면 망신이다. 교두가 허락할지도 모른다', 'dare']);
+    const kind = i => (opts[i] || opts[0])[2];
+    const ch = P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '봄 점검', text: `${teach} 앞에 동기 ${names}${J(list[list.length - 1].name, '과와').slice(list[list.length - 1].name.length)} 함께 섰다. 지금 내 손에 붙은 것은 ${SY.stepText(P, a)}까지다.`, month: mo, options: opts.map(o => [o[0], o[1], 'fore']) };
     const pick = (opts[ch] || opts[0])[0]; say(P, `▸ ${pick}`, 'pick', mo);
     let me = myScore(P) + (P.R() - 0.5) * 10, bold = false;
     if (ch === 1) { bold = true; me += X.check(P, '이해', 55).ok ? 14 : -16; }
     if (ch === 2) me -= 14;
+    // 교두는 사람마다 다르다. 처음 점검 때 정해 두고 해마다 같은 교두가 본다
+    m.teachMood = m.teachMood || (P.R() < 0.5 ? 'open' : 'strict');
+    if (kind(ch) === 'enl') {
+      const good = X.check(P, '이해', 60 - (P.enl || 0) * 4).ok, open = m.teachMood === 'open', eye = P.R() < (good ? 0.55 : 0.3);
+      if (good && open) { me += 18; say(P, `배운 순서를 버리고 내가 본 이치대로 초식을 이어 붙였다. ${J(teach, '이가')} 팔짱을 풀었다. "누가 그렇게 하라더냐." 대답을 기다리지 않고 덧붙였다. "…틀리지는 않았다. 내년엔 그 다음을 보여라."`, 'ok', mo); }
+      else if (good) { me -= 10; P.merit = Math.max(0, (P.merit || 0) - 3); say(P, `초식이 매끄럽게 이어졌다. 그런데 ${J(teach, '이가')} 얼굴을 굳혔다. "배운 대로 하라고 세운 자리다. 제멋대로 고친 초식은 초식이 아니다." 맨 끝에 이름이 적혔다.`, 'ng', mo); }
+      else { me -= 16; say(P, '머릿속에서는 이어졌는데 몸이 따라오지 않았다. 바꾼 자리에서 발이 엉켰다. 동기들 사이에서 웃음이 샜다.', 'ng', mo); }
+      if (good && eye && !m.noticed) { m.noticed = P.year; say(P, open ? '연무장 위 정자에 앉아 있던 장로 하나가 내 쪽을 오래 내려다보았다. 그날 밤 장로의 시동이 내 이름을 물으러 왔다.' : '꾸지람을 듣고 물러나는데 정자에서 내려온 장로 하나가 나를 불러 세웠다. "방금 그 변초, 누가 가르쳤느냐." "아무도요." 장로는 대답 없이 돌아갔지만, 이튿날 교두가 나를 보는 눈이 달라져 있었다.', 'big', mo); }
+      else if (good && !eye) say(P, '정자 위의 어른들은 다른 줄을 보고 있었다. 내 초식을 본 사람은 교두 하나뿐이었다.', 'muted', mo);
+    } else if (kind(ch) === 'pair') {
+      me -= 8; weak.bond = (weak.bond || 0) + 12; weak.sk += 4;
+      say(P, `${weak.name} 옆에 서서 숨을 맞췄다. 내가 반 박자 늦추자 ${J(weak.name, '이가')} 끝까지 무너지지 않았다. ${m.teachMood === 'open' ? `${J(teach, '은는')} 모른 척했지만 입꼬리가 올라가 있었다.` : `${J(teach, '이가')} 혀를 찼다. "남 박자에 맞추는 건 대련 때나 해라."`}`, 'muted', mo);
+    } else if (kind(ch) === 'dare') {
+      const rv = list.slice().sort((x, y) => y.sk - x.sk)[0], allow = m.teachMood === 'open' || P.R() < 0.4;
+      if (!allow) { me -= 6; say(P, `${J(teach, '이가')} 손을 저었다. "점검은 겨루기가 아니다. 네 초식이나 펼쳐라." 동기들 앞에서 얼굴이 달아올랐다.`, 'ng', mo); }
+      else { const win = me + (P.R() - 0.5) * 20 > rv.sk; rv.rivalry = (rv.rivalry || 0) + 1;
+        if (win) { me += 12; X.addFame && X.addFame(P, 20); say(P, `${J(teach, '이가')} 한 수만 허락했다. 세 합째에 ${rv.name}의 목검이 흙바닥에 떨어졌다. 그날 저녁 산문 아래까지 내 이름이 돌았다.`, 'ok', mo); }
+        else { me -= 10; rv.sk += 3; say(P, `${J(teach, '이가')} 한 수만 허락했다. ${J(rv.name, '은는')} 내 첫 수를 다 읽고 있었다. 목검이 내 손목을 때렸다. 동기들 앞에서 고개를 숙였다.`, 'ng', mo); } }
+    }
     const order = list.map(n => ({ n, s: n.sk + (P.R() - 0.5) * 10 })).concat([{ me: true, s: me }]).sort((x, y) => y.s - x.s);
     const place = order.findIndex(x => x.me) + 1;
     m.exams = (m.exams || 0) + 1; m.examPlace = place; m.examY = P.year;

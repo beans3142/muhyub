@@ -271,7 +271,9 @@ LOVE.memory = (P, n) => { const h = (n.court && n.court.h) || []; return h.lengt
 // 이미 가까운 사람(벗·사형제·동료·맞수·은인)에게 마음이 기우는 장면. engine/life.js meetSomeone이 낯선 사람보다 먼저 찾는다
 const NEAR_R = ['벗', '의형제', '사형', '사저', '사제', '사매', '동료', '맞수', '은인', '은혜 입은 이', '동문'];
 const NOT_R = ['원수', '배우자', '스승', '제자', '수하', '가족', '형제자매', '자식', '아버지', '어머니', '손주', '헤어진 사람', '정혼자'];
-LOVE.nearOnes = P => P.bonds.filter(b => alive(b) && !b.gone && b.sex && b.sex !== P.sex && (b.rels || []).some(r => NEAR_R.includes(r)) && !(b.rels || []).some(r => NOT_R.includes(r)) && Math.abs((b.age || P.age) - P.age) <= 12 && (b.age || 20) >= 16 && !b.married && !b.spouseOf && (b.bond || 0) >= 25 && P.year - (b.met ?? P.year) >= 1 && !(b.loveNo > P.year - 6));
+// 같은 성끼리도 마음이 기울 수 있다(2026-12-16 사용자: 여자와 여자, 남자와 남자도 호감·연인이 되게). 다만 오래 쌓인 정이 있어야 한다
+LOVE.sexOk = (P, b) => !!b && !!b.sex && (b.sex !== P.sex || (b.bond || 0) >= 45);
+LOVE.nearOnes = P => P.bonds.filter(b => alive(b) && !b.gone && LOVE.sexOk(P, b) && (b.rels || []).some(r => NEAR_R.includes(r)) && !(b.rels || []).some(r => NOT_R.includes(r)) && Math.abs((b.age || P.age) - P.age) <= 12 && (b.age || 20) >= 16 && !b.married && !b.spouseOf && (b.bond || 0) >= 25 && P.year - (b.met ?? P.year) >= 1 && !(b.loveNo > P.year - 6));
 const GATE = ['사형', '사저', '사제', '사매'];
 const PAST = (r, n) => GATE.includes(r) ? ['연무장에서 함께 구르던 세월', `새벽 연무장에서 같이 구르고, 같이 벌을 서고, 같은 사부의 꾸지람을 들으며 지낸 사이다.`]
   : r === '동문' ? ['같은 문 아래서 지낸 세월', '같은 문 아래서 밥을 먹고 같은 규율 아래 지낸 사이다.']
@@ -290,7 +292,7 @@ const MOMENT = [
 ];
 LOVE.nearScene = function* (P, n) {
   const r = (n.rels || []).find(x => NEAR_R.includes(x)), yrs = Math.max(1, P.year - (n.met ?? P.year)), [past, line] = PAST(r, n), [mo, mem] = pk(P, MOMENT)(P, n);
-  const text = `${J(n.name, '과와')} 알고 지낸 지 ${yrs}년이다. ${line} ${mo}`;
+  const text = `${J(n.name, '과와')} 알고 지낸 지 ${I().nativeN(yrs)} 해다. ${line} ${mo}`;
   yield* ask(P, '기우는 마음', text, n, [
     { t: '그 마음을 인정한다', h: '마음에 둔 사람이 된다. 지금의 사이는 그대로 남는다', go: function* (P2) { I().meet(P2, n, '마음에 둔 사람'); n.wasClose = true; n.bond = (n.bond || 0) + 5; n.heart = Math.max(n.heart || 0, 0.45 + Math.min(0.25, (n.bond || 0) / 300)); LOVE.mark(P2, n, past); LOVE.mark(P2, n, mem); say(P2, `그날 밤 잠이 오지 않았다. ${J(n.name, '을를')} 다시 보면 무슨 얼굴을 해야 할지 몰랐다.`); } },
     // 2026-12-09 선택지 세분화: 인정/접는다 사이에 떠보는 길과 거리를 두는 길

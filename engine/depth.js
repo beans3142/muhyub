@@ -1308,7 +1308,18 @@ D.yearEnd = function (P, sch) {
   const basic = (P.opts && P.opts.startBasic) | 0, bAge = basic >= 2 ? 6 : 8;
   if (basic && P.age === bAge && !P.arts.length && !P.flags.startBasic) {
     P.flags.startBasic = 1;
-    const how = pk(P, ['장터에서 떠돌이 무사가 보여 준 동작을 어깨너머로 외워 혼자 익히기 시작했다', '무관 담장 너머로 엿본 자세를 밤마다 따라 하며 익히기 시작했다', '주운 막대기로 남들이 하는 것을 흉내 내다 혼자 익히기 시작했다']);
+    // 어디서 누구에게서 본 것인지 장면으로 먼저 보인다(2026-12-16 사용자: 여섯 살에 무관 담장 너머로 엿본 무공이 맥락 없이 생긴다. 교도 마을에 무관 담장이 왜 있나)
+    const fam = (I().familyOf ? I().familyOf(P) : []).filter(b => b.alive !== false && !b.apart && !b.missing);
+    const sib = fam.find(b => (b.rels || []).includes('형제자매') && (b.age || 0) >= P.age + 3), dad = fam.find(b => (b.rels || []).includes('아버지') && (b.martial || (b.realm || 0) > 0));
+    const home = P.member ? I().facDef(P.member.fid) : null, og = P.origin || {}, jf = og.join && I().facDef(og.join[0]);
+    const cult = [home, jf].some(f => f && (f.t === '마' || (f.t === '암' && f.rel === '마')));
+    const sibW = sib ? (sib.sex === 'f' ? (P.sex === 'f' ? '언니' : '누나') : (P.sex === 'f' ? '오빠' : '형')) : '';
+    const scenes = [];
+    if (sib) scenes.push([`새벽마다 마당에서 ${sibW} ${J(sib.name, '이가')} 같은 동작을 되풀이했다. 나는 부엌 문 뒤에서 그것을 따라 했다. 사흘째 되던 날 ${J(sib.name, '이가')} 돌아보더니 혀를 찼다. "그렇게 하면 허리 나간다. 이리 와 봐." 그날부터 ${sibW} 옆에 섰다.`, `${sibW}에게서 배운 동작을 날마다 되풀이하며 익히기 시작했다`]);
+    if (dad) scenes.push([`아버지 ${J(dad.name, '이가')} 장작을 패다 말고 나를 불렀다. "손이 남는구나. 이거나 해 봐라." 아버지가 보여 준 것은 무인이 처음 배우는 숨쉬기와 자세였다.`, '아버지가 보여 준 동작을 날마다 되풀이하며 익히기 시작했다']);
+    if (cult) scenes.push(['교도 마을 공터에서 교의 어른이 큰아이들을 모아 자세를 가르쳤다. 나는 담벼락에 붙어 서서 보았다. 어른이 나를 보더니 손짓했다. "보기만 할 거면 가라. 할 거면 줄 끝에 서라."', '공터 줄 끝에 서서 큰아이들 동작을 따라 하며 익히기 시작했다']);
+    if (!cult) scenes.push(['장터에서 떠돌이 무사가 동전을 받고 칼춤을 보였다. 사람들이 흩어진 뒤에도 나는 남아 있었다. 무사가 웃었다. "따라 해 보고 싶으냐. 처음 세 동작만이다. 나머지는 돈 내고 배워라."', '떠돌이 무사가 보여 준 세 동작을 날마다 되풀이하며 익히기 시작했다']);
+    const [scene, how] = pk(P, scenes); say(P, scene, 'big');
     for (let n = 0; n < (basic >= 3 ? 2 : 1); n++) {
       const def = I().pickArtDef(P, 0); if (!def) break;
       const a = I().learn(P, def, n ? '그 곁에서 본 다른 동작도 따라 하며 익히기 시작했다' : how);

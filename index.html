@@ -1783,20 +1783,22 @@ async function artURL(id) {
   const im = new Image(); im.dataset.pal = pal;
   return new Promise(r => { im.onload = () => { try { palSwap(im); } catch (e) {} setTimeout(() => r(im.src || src), 30); }; im.onerror = () => r(src); im.src = src; });
 }
+// 싸움 상대 얼굴: 장면에서 본 얼굴이 먹을 것·쟁반을 든 그림이면 싸움에서는 같은 사람의 무공하는 판으로 다시 고른다(만두 든 사람이 칼을 받던 문제)
+function boutFace(n, gP) { const id = npcFace(n, gP); if (!id || !propArt(id)) return id; BOUT_PICK = true; try { const a = npcFaceOnce(n, gP); if (a && !propArt(a)) return a; /* 그 역할에 맞는 그림이 찜기·광주리 든 그림뿐이면 같은 나이의 평범한 그림으로 */ const b = npcFaceOnce(Object.assign({}, n, { role: (n.age || 20) < 16 ? '동네 아이' : '낭인' }), gP); return b && !propArt(b) ? b : (a || id); } finally { BOUT_PICK = false; } }
 function openBout(spec, gP) {
   return new Promise(async done => {
     const mode = BOUT.pickMode(spec, Math.random());
     const page = mode === 'gan' ? '5-gan' : mode === 'ilhap' ? '1-ilhap' : ['2-yeonui', '2b-webtoon', '2c-hancut'][Math.floor(Math.random() * 3)];
     const n = spec.npc;
-    spec.me.src = await artURL(portrait(gP)); spec.foes[0].src = await artURL(n ? npcFace(n, gP) : '');
+    spec.me.src = await artURL(portrait(gP)); spec.foes[0].src = await artURL(n ? boutFace(n, gP) : '');
     for (const f of [...spec.foes,...spec.allies]) {
       if (f.mob) { f.src=new URL('v2/combat/world/img/M06.webp',document.baseURI).href;f.mobImgs=Array(5).fill(f.src); }
-      else if(f.id!=='f1') f.src=await artURL(npcFace(f.npc || f,gP));
+      else if(f.id!=='f1') f.src=await artURL(boutFace(f.npc || f,gP));
     }
     // 2026-12-14: 싸움 화면도 장면과 같은 키(heightScale). 가장 큰 사람을 1로 두고 나머지는 그 비율로 작게 그린다
     { const hsOf = (id, n) => n ? heightScale(id, n.tr, n.age, n.sex, n.uid || n.name || id) : heightScale(id, gP.traits, gP.age, gP.sex, gP.seed != null ? gP.seed : nameText(gP));
-      spec.me.hs = hsOf(portrait(gP), null); spec.foes.forEach((f, i) => { if (!f.mob) f.hs = i === 0 && n ? hsOf(npcFace(n, gP), n) : hsOf(npcFace(f.npc || f, gP), f.npc || f); });
-      (spec.allies || []).forEach(f => { if (!f.mob) f.hs = hsOf(npcFace(f.npc || f, gP), f.npc || f); });
+      spec.me.hs = hsOf(portrait(gP), null); spec.foes.forEach((f, i) => { if (!f.mob) f.hs = i === 0 && n ? hsOf(boutFace(n, gP), n) : hsOf(boutFace(f.npc || f, gP), f.npc || f); });
+      (spec.allies || []).forEach(f => { if (!f.mob) f.hs = hsOf(boutFace(f.npc || f, gP), f.npc || f); });
       const all = [spec.me, ...spec.foes, ...(spec.allies || [])].filter(f => f.hs), mx = Math.max(...all.map(f => f.hs));
       all.forEach(f => { f.hs = Math.round(f.hs / mx * 1000) / 1000; }); }
     const bg = bgOf(gP, null); spec.bg = bg ? new URL(`art/bg/${bg}.webp`, document.baseURI).href : '';

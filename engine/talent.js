@@ -60,12 +60,14 @@ T.artSeat = (P, f, d) => {
   if (P.flags.leader === f.id) return true;
   // 핏줄·자리가 있어도 몸이 받쳐 주지 않으면 절학을 주지 않는다: 대표 무공은 일류부터, 진산 심공·수장 전승은 절정부터(2026-12-09 사용자: 삼류인데 가문이 절세 심법을 밀어붙여 가르치는 게 말이 되냐)
   if (P.realm < (tier === 'sig' ? 3 : 4)) return false;
+  // 절학은 나이도 받쳐야 한다(2026-12-16 사용자: 열두 살에 이십사수매화검법이 갑자기 생겼다). 사문의 정예를 뽑는 나이(열일곱)부터, 진산 심공·수장 전승은 스물부터
+  if (P.age < (tier === 'high' ? 15 : tier === 'sig' ? 17 : 20)) return false;
   const heirBlood = (bloodOf(P, f) && T.isHeir(P)) || T.prodBacked(P, f); // 사문이 알아본 천무지체는 후계처럼 절학을 받는다
   const headDisciple = I().relPeople(P, ['스승']).some(t => t.alive !== false && (t.fid === f.id || t.org === f.n) && /장문|가주|교주|방주|궁주|문주|곡주|성주/.test(t.role || ''));
   const lad = f.lad;
   if (tier === 'one') return heirBlood && lad !== 'sect' ? true : false;
   if (tier === 'core') return heirBlood || ((m.gen || 3) === 1 && headDisciple) || (lad !== 'sect' && headDisciple && (m.rank || 0) >= 3);
-  if (lad === 'sect') { if (tier === 'sig') return (m.gen || 3) === 1 || heirBlood; return (m.rank || 0) >= 3 || (m.gen || 3) <= 2 || ['친전제자', '직전제자', '진산제자'].includes(m.disc); }
+  if (lad === 'sect') { if (tier === 'sig') return (m.gen || 3) === 1 || heirBlood || ((m.rank || 0) >= 3 && (['친전제자', '직전제자', '진산제자'].includes(m.disc) || !!m.elderEye)); return (m.rank || 0) >= 3 || (m.gen || 3) <= 2 || ['친전제자', '직전제자', '진산제자'].includes(m.disc); }
   if (lad === 'clan') { const born = m.kind === '직계' || m.born || bloodOf(P, f); if (tier === 'sig') return born && (P.realm >= 3 || heirBlood); return born || (m.rank || 0) >= 3; }
   if (tier === 'sig') return (m.rank || 0) >= 3 || heirBlood || headDisciple; return (m.rank || 0) >= 2 || headDisciple;
 };
@@ -670,10 +672,12 @@ function* sectYear(P, cnt) {
   // 반이 오른다: 병 → 을(기초 시험 통과·삼류), 을 → 갑(스물둘 전에 일류, 또는 대련 두 번 승리)
   if (cls === '병' && m.test1 && P.realm >= 1 && (m.gen || 3) > 1) { m.cls = '을'; if (f.lad === 'sect' && (!m.disc || m.disc === '외문제자')) m.disc = CLASS_DISC.을; X.say(P, `외문을 벗어나 당주 문하의 삼대제자가 되었다. 이제 당주들이 이름을 안다.`, 'ok'); }
   else if (cls === '을' && (apt(P, '근골') + apt(P, '오성')) / 2 >= 65 && ((P.realm >= 3 && P.age <= 20) || (m.sparWin || 0) >= 3 || (m.noticed && P.realm >= 2 && P.age <= 18))) {
-    m.cls = '갑'; X.say(P, [m.noticed ? '입문 날 내 이름을 물었던 장로가 연무장에 나타났다.' : `${f.n}의 장로 하나가 연무장 가장자리에서 한참 지켜보았다.`, '다음 날 아침 당주가 나를 불렀다. "짐을 싸라. 장로님 처소로 간다."', '삼대제자 반의 또래들이 말없이 내 짐을 날라 주었다. 이제 일대제자의 항렬에 선다.'].join(' '), 'big');
+    // 배분은 사부를 따라간다(2026-12-16 사용자: 일대제자는 직급이 아니라 배분인데 열네 살에 왜 일대제자냐). 장로가 눈여겨봐도 사부와 배분은 그대로이고,
+    // 장로는 사부의 허락을 받아 따로 짚어 주는 어른이 된다. 정식으로 장로의 제자가 되는 길은 「장로의 후인」 시험 하나뿐이다
+    const teacher0 = X.relPeople(P, ['스승']).find(b => b.alive !== false && (b.fid === f.id || b.org === f.n));
+    m.cls = '갑'; X.say(P, [m.noticed ? '입문 날 내 이름을 물었던 장로가 연무장에 나타났다.' : `${f.n}의 장로 하나가 연무장 가장자리에서 한참 지켜보았다.`, teacher0 ? `그날 저녁 사부 ${X.J(teacher0.name, '이가')} 나를 불렀다. "장로께서 너를 가끔 따로 보시겠다 한다. 사부는 여전히 나다. 배분도 그대로다. 다만 보는 눈이 늘었으니 몸가짐을 조심해라."` : '그날 저녁 당주가 나를 불렀다. "장로께서 너를 가끔 따로 보시겠다 한다. 배분은 그대로다. 보는 눈이 늘었으니 몸가짐을 조심해라."', '또래들의 눈길이 하루 만에 달라졌다.'].join(' '), 'big');
     const t = X.makeNpc(P, '장로', [0, 0], { band: [4, Math.min(6, 3 + pr)] }); t.org = f.n; t.fid = f.id; t.age = 55 + Math.floor(P.R() * 25);
-    X.meet(P, t, '스승'); t.bond = 25; X.relHook(P, t, '스승');
-    if (f.lad === 'sect') { m.disc = CLASS_DISC.갑; m.gen = 1; }
+    X.meet(P, t, '윗사람'); t.bond = 20; m.elderEye = t.id;
   }
   if (f.lad === 'sect') yield* sectCommons(P, f, m, cls, pr);
   const curr = currOf(P, f);
@@ -709,14 +713,20 @@ function* sectYear(P, cnt) {
   // 절학 전수: 일류부터, 과정의 맨 끝(가장 높은) 무공
   // 시험이 아니라 자리다(2026-12-09 사용자: 절세·신공은 시험이 아니라 자격이 되어야). 자리(T.artSeat)에 오를 때마다 한 단씩 내려온다: 상승 → 대표 무공 → 진산 심공. 한 해에 하나
   const TIER_LV = { high: 1, sig: 2, core: 3, one: 4 };
-  if (P.realm >= 3 && curr.length && m.jeolY !== P.year) {
+  if (P.realm >= 3 && curr.length && m.jeolY !== P.year && !(m.jeolWait > P.year)) {
     const top = curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && X.gIdx(d.g) >= 3 && !P.arts.some(a => a.def.n === d.n) && T.artSeat(P, f, d) && TIER_LV[T.artTier(d)] > (m.jeolLv || 0)).sort((a, b) => TIER_LV[T.artTier(b)] - TIER_LV[T.artTier(a)] || X.gIdx(b.g) - X.gIdx(a.g))[0];
     if (top) {
-      m.jeol = P.year; m.jeolY = P.year; m.jeolLv = TIER_LV[T.artTier(top)];
+      const lv0 = m.jeolLv || 0; m.jeol = P.year; m.jeolY = P.year; m.jeolLv = TIER_LV[T.artTier(top)];
       const tier = T.artTier(top), HEAD = f.lad === 'clan' ? '가주' : f.lad === 'demon' ? '교주' : f.lad === 'beggar' ? '방주' : '장문';
-      const why = tier === 'high' ? `${f.lad === 'clan' ? '직계에게' : '자리에 선 제자에게'} 내리는 절학이다.` : tier === 'sig' ? `${f.n}의 대표 무공이다. ${f.lad === 'sect' ? '일대제자가 되어야 배우기 시작한다.' : f.lad === 'clan' ? '가문의 핏줄이 일류에 올라야 손에 쥔다.' : '당주의 자리에 올라야 손에 쥔다.'}` : P.flags.leader === f.id ? `${HEAD}의 자리에 오른 사람만 펼쳐 보는 책이다.` : `${HEAD}의 뒤를 이을 사람에게만 내려 온 것이다.`;
-      X.say(P, `${f.n}의 장로들이 나를 불러 절학 「${top.n}」의 구결을 내주었다. ${why} 밖으로 한 글자라도 새면 무공을 거둔다는 맹세를 받았다.`, 'path');
-      X.learn(P, top, '사문의 절학으로 전수받았다'); X.addFame(P, X.gIdx(top.g) >= 4 ? 2000 : 600); X.addAch(P, '사문의 절학');
+      const why = tier === 'high' ? `${f.lad === 'clan' ? '직계에게' : '자리에 선 제자에게'} 내리는 절학이다.` : tier === 'sig' ? `${f.n}의 대표 무공이다. ${f.lad === 'sect' ? '정예로 뽑혀 진산의 자리에 선 제자라야 배우기 시작한다.' : f.lad === 'clan' ? '가문의 핏줄이 일류에 올라야 손에 쥔다.' : '당주의 자리에 올라야 손에 쥔다.'}` : P.flags.leader === f.id ? `${HEAD}의 자리에 오른 사람만 펼쳐 보는 책이다.` : `${HEAD}의 뒤를 이을 사람에게만 내려 온 것이다.`;
+      // 기록 한 줄로 지나가면 배운 줄도 모른다(2026-12-16 사용자). 장로전에 불려 가는 장면으로 보이고, 받을지는 내가 정한다
+      const sit = (m.elderEye ? (P.bonds || []).find(b => b.id === m.elderEye && b.alive !== false) : null), sitTxt = sit ? `몇 해 동안 나를 따로 보아 온 장로 ${X.J(sit.name, '이가')} 그 자리에 있었다. ` : '';
+      const ch = P.auto ? 0 : yield { ask: '장로전의 부름', major: true, month: P.month, text: `${f.n}의 장로전에서 사람이 왔다. 향이 타는 전각 안에 장로들이 둘러앉아 있었다. ${sitTxt}「${top.n}」의 구결을 내주겠다 한다. ${why} "밖으로 한 글자라도 새면 무공을 거둔다. 맹세하겠느냐."`,
+        options: [['무릎을 꿇고 맹세한다', `「${top.n}」을 받는다`], ['아직 그릇이 못 된다며 물러선다', '사양하면 다음에 다시 부를지는 장로들 마음이다']] };
+      if (ch === 0) {
+        X.say(P, `장로전에서 맹세하고 「${top.n}」의 구결을 받았다.`, 'path');
+        X.learn(P, top, '사문의 절학으로 전수받았다'); X.addFame(P, X.gIdx(top.g) >= 4 ? 2000 : 600); X.addAch(P, '사문의 절학');
+      } else { m.jeolLv = lv0; m.jeolWait = P.year + 2; P.merit = (P.merit || 0) + 5; X.say(P, `장로 하나가 수염을 쓸며 웃었다. "제 그릇을 아는 것도 공부다." 두 해 뒤에 다시 부르겠다 했다.`, 'muted'); }
     }
   }
   // 몰래 내리는 절학(2026-12-09 사용자: 삼류에게 가문이 절세 심법을 밀어붙여 가르치는 건 말이 안 된다. 밀어붙인다면 몰래 가르치는 것이고, 남 앞에서 쓰면 탈이 나며, 생사결이나 경지를 노릴 때 쓰는 것)
@@ -753,7 +763,7 @@ T.assessClass = function (P, f) {
 T.directDisciple = (P, f) => T.assessClass(P, f) === '갑' && P.age < 25;
 // 사문의 대(代): 재능 있는 아이는 장로·단주급의 친전제자(이대제자, 도제식), 보통은 당주 문하 삼대제자, 외문은 교두들의 단체 지도
 // 2026-12-02: 입문하면 누구나 삼대제자로 단체 수련부터 한다. 장로의 친전제자는 입문 뒤 따로 거두어지는 자리이고, 일대제자의 항렬에 선다
-const CLASS_NAME = { 갑: '장로의 친전제자(일대제자 항렬)', 을: '당주 문하의 삼대제자', 병: '외문 삼대제자' };
+const CLASS_NAME = { 갑: '장로가 눈여겨보는 제자', 을: '당주 문하의 삼대제자', 병: '외문 삼대제자' };
 const CLASS_DISC = { 갑: '친전제자', 을: '입문제자', 병: '외문제자' };  // 신분. 배분(삼대·일대)은 m.gen이 따로 든다
 T.CLASS_DISC = CLASS_DISC;
 T.CLASS_NAME = CLASS_NAME;

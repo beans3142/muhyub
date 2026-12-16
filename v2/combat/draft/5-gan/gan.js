@@ -30,7 +30,8 @@ const BREATH = ['숨이 고르다.', '피 냄새가 난다. 숨은 아직 고르
 const bleed = { l: 0, r: 0, b: 0 };
 let step = 0, wounds = 0, busy = false, paused = false;
 
-const wait = ms => new Promise(r => { let acc = 0, last = performance.now(); (function tick(now) { if (!paused) acc += (now - last) * (window.BOUT_SPEED || 1); last = now; acc >= ms ? r() : requestAnimationFrame(tick); })(last); });
+// 창을 내려도(알트탭) 싸움은 흐른다(2026-12-16 사용자: 알탭을 누르니 멈춤). requestAnimationFrame은 가려진 창에서 서므로 타이머로 잰다. 멈춤 단추(paused)만 시간을 세운다
+const wait = ms => new Promise(r => { let acc = 0, last = performance.now(); (function tick() { const now = performance.now(); if (!paused) acc += (now - last) * (window.BOUT_SPEED || 1); last = now; acc >= ms ? r() : setTimeout(tick, 30); })(); });
 function place(el, at) { el.style.left = AT[at].x + '%'; el.style.top = AT[at].y + '%'; }
 function spot(at) { const g = $('#foe').getBoundingClientRect(); return [g.left + g.width * AT[at].x / 100, g.top + g.height * AT[at].y / 100]; }
 function breathSet(n) { const b = $('#breath'); b.textContent = BREATH[Math.min(3, n)]; b.classList.toggle('bad', n >= 2); }

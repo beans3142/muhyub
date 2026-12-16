@@ -259,7 +259,9 @@ function* gwanYear(P, f) {
   const T = CU.stats.gwanT || (CU.stats.gwanT = { entry: {}, st: {}, byLv: {}, reach: {}, grad: {} });
   if (!g.in) {
     g.in = P.year; g.st = 1; g.fail = 0; CU.stats.gwan++; bump(T.entry, P.age);
+    if (P.plan === '폐관' || P.plan === '강호 유람') { i.say(P, P.plan === '폐관' ? '석실 문을 걸려던 참에 마도관의 명부가 내 이름을 불렀다. 교도의 자식에게 마도관은 고르는 길이 아니다. 문 걸 뜻은 접었다.' : '떠나려던 길은 접었다. 교도의 자식에게 마도관은 고르는 길이 아니다.', 'muted'); P.plan = '수련'; P.flags.planUntil = P.year + 5; }
     const p = gwanPeer(P, f);
+    if (P.flags.trialFail && P.flags.trialFail.done) i.say(P, '노역 반에서 버틴 아이들은 마도관 명부 맨 끝에 이름이 적혔다. 교관이 내 손등의 물린 자국을 보고 코웃음을 쳤다. "독충에 손 뺀 놈이구나. 여기서는 한 번 빼면 목이 빠진다."', 'muted', P.month);
     i.say(P, `열다섯이 된 교도의 자식들이 마도관에 들었다. 문이 닫히자 교관이 말했다. "첫해는 배우기만 한다. 이듬해부터 해마다 한 단씩, 다섯 단을 넘는다. 두 번 떨어지는 놈은 내보낸다. 시험에서 죽는 놈은 거름이 된다." 같은 방에 배정된 ${J(p.name, '이가')} 나를 위아래로 훑었다. 첫 밥그릇을 두고 다툴 상대였다.`, 'big', P.month);
     P.events.push(`${P.age}세에 마도관에 들었다`);
   }
@@ -784,6 +786,13 @@ function* yearMain(P) {
   const st = CU.stance(P); bump(CU.stats.stance, st.k);
   // 정세가 바뀌면 교가 무엇을 허락하는지 들린다
   if (P.age >= 12 && P.flags.cuSt !== st.k) { const prev = P.flags.cuSt; P.flags.cuSt = st.k; if (prev) { P.month = 2 + Math.floor(P.R() * 3); stanceNews(P, f, st, prev); } }
+  // 독충 시험에서 손을 뺀 아이: 「다시는 없다」는 말대로 명부에서 지워지고 노역 반으로 간다. 한 해를 버티면 마도관 문턱에 다시 설 수 있다(2026-12-16 송진 생 QA: 떨어졌는데 아무 일도 없었다)
+  if (P.member.born && P.flags.trialFail && !P.flags.trialFail.done && P.age < 15) {
+    P.flags.trialFail.done = P.year; P.month = 3; P.merit = Math.max(0, (P.merit || 0) - 15);
+    i.say(P, '이튿날 아침 내 이름은 수련 아이들의 명부에서 지워져 있었다. 광산 노역 반의 줄 끝에 섰다. 해 뜨기 전에 갱도로 내려가 광석을 지고 올라왔다. 수련장 쪽에서 들려오던 기합이 하루하루 멀어졌다.', 'ng', P.month);
+    i.say(P, '노역 반 감독이 말했다. "열다섯까지 숨이 붙어 있으면 마도관 문턱에는 세워 준다. 거기서도 떨어지면 그땐 정말 끝이다."', 'muted', P.month);
+    P.month = 1; return;
+  }
   P.month = 3 + Math.floor(P.R() * 6);
   // 마도관: 교도의 집이나 교의 마을에서 난 아이
   if (P.member.born && P.age >= 15 && !cu.gwan.out && !(P.flags.cuGwanSkip)) { if (!cu.gwan.in && P.realm >= 4) P.flags.cuGwanSkip = 1; else if (cu.gwan.in || P.age <= 16) { yield* gwanYear(P, f); P.month = 1; return; } }

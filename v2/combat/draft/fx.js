@@ -1,6 +1,8 @@
 // 공용 타격 연출 — 검: 검흔(하나·무수히), 일도양단 / 권·장·지·풍: 뚫림, 충격파
 // FX.beat(beat, 대상 요소, 실제 쓴 초식 이름) 하나로 부른다. 대상 요소 안의 img 를 그대로 쓴다.
 (() => {
+// 가려진 창에서도 흐르는 프레임(알트탭 멈춤, 2026-12-16)
+const raf = f => document.hidden ? setTimeout(() => f(performance.now()), 30) : requestAnimationFrame(f);
 const sleep = ms => new Promise(r => setTimeout(r, ms / (window.BOUT_SPEED || 1))); // 배속(auto.js)
 const BLUNT = /[권장지풍]$/;
 const kindOf = (b, art) => b.fx || (BLUNT.test(art || b.art || '') ? 'fist' : 'slash');
@@ -90,11 +92,11 @@ async function hole(el, kill) {
     Object.assign(d.style, { left: r.left + X + 'px', top: r.top + Y + 'px', '--tx': Math.cos(a) * v + 'px', '--ty': Math.sin(a) * v * .6 + 'px', '--s': 3 + Math.random() * 6 + 'px' }); L.appendChild(d); }
   const set = q => { const m = `radial-gradient(circle ${R * q}px at ${X}px ${Y}px, transparent 96%, #000 100%)`; img.style.maskImage = m; img.style.webkitMaskImage = m; };
   const t0 = performance.now();
-  await new Promise(done => { (function f(now) { const q = Math.min(1, (now - t0) / 140); set(q); q < 1 ? requestAnimationFrame(f) : done(); })(t0); });
+  await new Promise(done => { (function f(now) { const q = Math.min(1, (now - t0) / 140); set(q); q < 1 ? raf(f) : done(); })(t0); });
   if (kill) { await sleep(900); img.classList.add('fx-die'); rim.classList.add('out'); drop(L, 1400); return; }
   await sleep(1100); rim.classList.add('out'); drop(L, 900);
   const t1 = performance.now();
-  await new Promise(done => { (function f(now) { const q = 1 - Math.min(1, (now - t1) / 500); set(q); q > 0 ? requestAnimationFrame(f) : done(); })(t1); });
+  await new Promise(done => { (function f(now) { const q = 1 - Math.min(1, (now - t1) / 500); set(q); q > 0 ? raf(f) : done(); })(t1); });
   img.style.maskImage = img.style.webkitMaskImage = '';
 }
 

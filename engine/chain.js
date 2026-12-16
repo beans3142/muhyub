@@ -162,7 +162,7 @@ function* runStep(P, S, D, st, mo) {
     const rl = fillS(P, S, sq.role), g = i.foeGroup(P, rl, sq.band ? sq.band(P, S) : [Math.max(1, P.realm - 1), P.realm + 1], men);
     g.lootBy = /친위/.test(rl) && S.n && S.n.cmdr ? `${S.n.cmdr.name}의 친위` : rl;
     const mine = Math.max(1, S.v.unit || 0);
-    P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; P._warMul = D.mul ? D.mul(P, S) : null; let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; P._warMul = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
+    P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; P._warMul = D.mul ? D.mul(P, S) : null; P._squadLead = S.v.junior && S.v.capt ? `${S.v.captT || '단주'} ${S.v.capt}` : null; /* 뒷줄 젊은 제자가 「내가 이끄는 여덟 명」이 되지 않게(2026-12-16 송진 생 QA) */ let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; P._warMul = null; P._squadLead = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
     if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${LIFE.menWord(lost)}이 돌아오지 못했다. 남은 이는 ${LIFE.menWord(S.v.unit)}이다.` : `남은 이는 ${LIFE.menWord(S.v.unit)}이다.`, 'muted', mo); } }
   }
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }

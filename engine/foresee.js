@@ -322,7 +322,14 @@ function latentStep(P, n, how) {
   if (P.latent[n] === 0) { P.latent[n] = 1; i.say(P, `${L[1]}`, 'hint'); return; }
   P.latent[n] = 2; P.hidden = P.hidden.filter(x => x !== t.id);
   const who = how === 'teacher' ? (i.relPeople(P, ['스승']).find(b => b.alive) || null) : null;
-  { const l2 = String(L[2]); const own = who && /^(스승|사부)이 /.test(l2); i.say(P, `${own ? `${i.J(who.name, '이가')} ${l2.replace(/^(스승|사부)이 /, '')}` : `${who ? `${i.J(who.name, '이가')} 오래 지켜본 끝에 나를 두고 이렇게 일렀다. ` : ''}${l2}`} — <b>${n}</b>`, 'big'); }
+  // 스승이 없는데 「스승이 말했다」로 드러나지 않게(2026-12-16 송진 생 QA): 곁에 있는 어른이 대신 말한다
+  let l2 = String(L[2]);
+  if (!who && /^(스승|사부)이 /.test(l2)) {
+    const m = P.member, f = m && i.facDef(m.fid), par = (i.familyOf ? i.familyOf(P) : []).find(b => b.alive && !b.apart && (b.rels || []).some(r => r === '어머니' || r === '아버지'));
+    const sp = f ? (f.t === '마' ? '교관' : f.rel === '불' ? '교두승' : '교두') : par ? (par.rels.includes('어머니') ? '어머니' : '아버지') : '동네 어른';
+    l2 = l2.replace(/^(스승|사부)이 /, `${i.J(sp, '이가')} `);
+  }
+  { const own = who && /^(스승|사부)이 /.test(l2); i.say(P, `${own ? `${i.J(who.name, '이가')} ${l2.replace(/^(스승|사부)이 /, '')}` : `${who ? `${i.J(who.name, '이가')} 오래 지켜본 끝에 나를 두고 이렇게 일렀다. ` : ''}${l2}`} — <b>${n}</b>`, 'big'); }
 }
 // kinds: 계기 목록. sure: 이번 계기로 단번에 확실해질 수 있는가(영약을 먹은 몸·첫 술처럼 몸이 바로 말해 주는 것)
 V.latent = function (P, kinds, sure) {

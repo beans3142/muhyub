@@ -24,7 +24,7 @@ LK.word = function (P, n) {
   return '';
 };
 LK.eligible = function (P, n) {
-  if (!n || !n.sex || n.sex === P.sex || n.alive === false || n.captive || n.family) return false;
+  if (!n || !n.sex || (n.sex === P.sex && (n.bond || 0) < 45) || n.alive === false || n.captive || n.family) return false;
   const na = n.age || 25;
   if (P.age < 16 || P.age > 50 || na < 16 || na > 50 || Math.abs(na - P.age) > 15) return false;
   if ((n.rels || []).some(r => NO_REL.includes(r))) return false;

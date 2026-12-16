@@ -11,7 +11,21 @@ const LOVE = ['정인', '배우자', '혼약'], PEER = ['사형', '사제', '사
 
 // ---------- 호칭과 말투: 나이 차이 × 호감도 ----------
 // 상대가 나를 부르는 말. 손위면 이름이나 "얘", 손아래면 형님·누님, 수하는 대장, 제자는 사부님
+// 정이 깊어지면 부르는 말이 바뀐다(2026-12-16 사용자: 호감도에 따라 호칭·말투가 달라져야 한다, 특히 주요 인물). 성을 뗀 이름에 아·야를 붙여 부르는 것은 손위가 아끼는 아랫사람에게, 또래 정인끼리
+const given = P => { const nm = String(P.name || ''); return nm.length >= 3 ? nm.slice(1) : nm.length === 2 ? nm.slice(1) : nm; };
+const voc = w => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '아' : '야'); };
 function callMe(P, n) {
+  const c0 = callMe0(P, n), b = n.bond || 0, d = (n.age || P.age) - P.age, g = given(P);
+  if (!g || has(n, ['수하']) || (P.force && n.org === P.force.name)) return c0;
+  // 정인·배우자: 깊어지면 이름으로
+  if ((has(n, ['정인', '혼약', '마음에 둔 사람']) && b >= 55) && d <= 3) return voc(g);
+  // 스승·손위 어른: 아끼면 이름으로, 틀어지면 「자네」
+  if ((has(n, ['스승', '옛 스승', '윗사람']) || d >= 15) && !has(n, ['배우자'])) { if (b >= 70) return voc(g); if (b < 0) return '자네'; return c0; }
+  // 사형제: 손위 사형·사저가 목숨을 맡길 만큼 아끼면 이름으로 부른다. 손아래가 나를 부르는 사형·사저는 그대로
+  if (has(n, ['사형', '사저']) && b >= 70) return voc(g);
+  return c0;
+}
+function callMe0(P, n) {
   const d = (n.age || P.age) - P.age, me = P.sex === 'f' ? 'f' : 'm', they = n.sex === 'f' ? 'f' : 'm', b = n.bond || 0;
   if (P.force && n.mst != null && n.mst !== 'me' && n.org === P.force.name) return LIFE.forceTitle ? LIFE.forceTitle(P) : '문주'; // 문파의 문도·당주·장로는 직함으로 부른다
   if (P.force && n.sectPost && n.org === P.force.name) return LIFE.forceTitle ? LIFE.forceTitle(P) : '문주';
@@ -99,7 +113,7 @@ function noticeMe(P, n) {
   if (m.inf != null && i.stageOf(P.infamy || 0) > m.inf) out.push(close ? '"요즘 네 소문이… 좋지가 않다. 무슨 일이냐."' : '"험한 소문이 돌더군."');
   // 같은 문파에서 날마다 보는 스승·동문은 '몇 해 만인가'를 하지 않는다(2026-12-04 QA: 사부가 '7년 만인가')
   const daily = (P.member && n.fid === P.member.fid) || (n.rels || []).some(r => /스승|사부|사형|사저|사제|사매|동문|배우자|정인|제자|수하|자식/.test(r)) || n.home === P.place; /* 제자·수하도 날마다 본다(2026-12-09 QA) */
-  if (yrs >= 6 && !daily) out.push(P.age < 20 ? '"많이 컸구나. 몰라볼 뻔했다."' : P.age >= 50 && (n.age || 0) >= 45 ? '"우리 둘 다 늙었구나."' /* 젊은 사람이 '우리 늙었군요' 하지 않는다 */ : `"${yrs}년 만인가. 세월 참 빠르다."`);
+  if (yrs >= 6 && !daily) out.push(P.age < 20 ? '"많이 컸구나. 몰라볼 뻔했다."' : P.age >= 50 && (n.age || 0) >= 45 ? '"우리 둘 다 늙었구나."' /* 젊은 사람이 '우리 늙었군요' 하지 않는다 */ : `"${I().nativeN(yrs)} 해 만인가. 세월 참 빠르다."`);
   if (i.hasTrait(P, '냉혈') && close) out.push('"눈빛이 예전보다 차가워졌어."');
   if (i.hasTrait(P, '쾌활') && close) out.push('"너랑 있으면 웃을 일이 생겨서 좋다."');
   n.seenMe = { y: P.year, r: P.realm, f: i.stageOf(P.fame || 0), inf: i.stageOf(P.infamy || 0) };
@@ -376,7 +390,8 @@ function pairs(P) {
   if (comp && love.length && !love.includes(comp) && !linked(comp, love[0])) out.push({ k: 'jealous', a: love[0], b: comp, w: 1.5 });
   if (dis.length >= 2) { const [a, b] = dis.slice().sort((x, y) => (y.realm || 0) - (x.realm || 0)); if (!linked(a, b)) out.push({ k: 'rival', a, b, w: 1.3 }); }
   if (men.length >= 2) { const a = pk(P, men), b = pk(P, men.filter(x => x !== a)); if (b && !linked(a, b)) out.push({ k: 'feud', a, b, w: 1 }); }
-  if (pals.length >= 2) { const a = pk(P, pals), b = pk(P, pals.filter(x => x !== a)); if (b && !linked(a, b)) out.push({ k: 'meet', a, b, w: 1 }); }
+  // 서로 처음 보는 사이여야 한다: 같은 문파·같은 동네 사람끼리는 이미 안다(2026-12-16 사용자 QA: 같은 교도 마을 또래 둘이 「서로는 처음 본다」)
+  if (pals.length >= 2) { const a = pk(P, pals), b = pk(P, pals.filter(x => x !== a && !(x.fid && x.fid === a.fid) && !(x.org && x.org === a.org) && !(x.home && x.home === a.home))); if (b && !linked(a, b)) out.push({ k: 'meet', a, b, w: 1 }); }
   return out;
 }
 const BETWEEN = {
@@ -398,10 +413,20 @@ const BETWEEN = {
       { t: '공이 큰 쪽의 손을 들어 준다', go: function* (P, a, b) { const w = (a.realm || 0) >= (b.realm || 0) ? a : b, l = w === a ? b : a; link(a, b, 'feud'); w.bond = (w.bond || 0) + 6; l.bond = (l.bond || 0) - 10; say(P, `${J(w.name, '이가')} 웃었고 ${J(l.name, '은는')} 말없이 나갔다. 앙금이 남았다.`, 'muted'); } },
       { t: '둘이 알아서 풀게 둔다', go: function* (P, a, b) { const f = P.R() < 0.4; link(a, b, f ? 'friend' : 'feud'); say(P, f ? '한 달 뒤 둘이 술에 취해 어깨동무를 하고 들어왔다. 사내들 일은 사내들이 푼다고들 했다.' : '반목은 깊어졌다. 결국 한 사람의 수하들이 다른 사람의 일을 방해했다.', f ? 'ok' : 'ng'); } },
     ] },
-  meet: { title: '벗과 벗', s: (P, a, b) => `${J(a.name, '과와')} ${b.name}. 둘 다 내 사람이지만 서로는 처음 본다. 한자리에 앉히자 ${toneOf(a) === toneOf(b) ? '말씨부터 닮아서 금세 웃음이 터졌다' : '처음엔 서로 데면데면했다'}.`,
+  // 2026-12-16 사용자: 「술상을 차려 맺어 준다 / 따로 만난다」 둘뿐이라 자유도가 없다. 어떻게 마주쳤는지부터 보이고, 나이·무공·출신·성정에 따라 길이 갈린다
+  meet: { title: '벗과 벗',
+    s: (P, a, b) => {
+      const why = pk(P, [`${J(a.name, '이가')} 내 안부를 물으러 왔다가 마침 와 있던 ${J(b.name, '과와')} 마주쳤다.`, `${J(b.name, '이가')} 빌려 간 것을 돌려주러 왔을 때 ${J(a.name, '이가')} 곁에 있었다.`, `길에서 ${J(a.name, '과와')} 걷다가 맞은편에서 오던 ${J(b.name, '과와')} 마주쳤다.`]);
+      const sa = sideC(a), sb = sideC(b), clash = ['정', '마'].includes(sa) && ['정', '마'].includes(sb) && sa !== sb;
+      return `${why} 둘 다 내 사람이지만 서로는 처음 본다. ${clash ? `${J(a.name, '은는')} ${b.name}의 옷차림을 보고 눈빛이 굳었다. 서로 어느 쪽 사람인지 알아챈 것이다.` : toneOf(a) === toneOf(b) ? '말씨부터 닮아서 금세 웃음이 터졌다.' : '처음엔 서로 데면데면했다.'}`;
+    },
     o: [
-      { t: '술상을 차려 둘을 맺어 준다', go: function* (P, a, b) { const f = toneOf(a) === toneOf(b) || P.R() < 0.6; link(a, b, f ? 'friend' : 'cold'); say(P, f ? `밤이 깊도록 둘이 떠들었다. 다음 날, 둘이 내 안부를 핑계로 서로를 찾는 것을 보았다.` : '둘은 예의만 지켰다. 사람 사이는 억지로 되지 않는다.', f ? 'ok' : 'muted'); } },
-      { t: '각자 따로 만난다', go: function* (P, a, b) { say(P, '둘을 굳이 엮지 않았다. 각자와의 정은 각자의 것이다.', 'muted'); } },
+      { t: '술상을 차려 둘을 한자리에 앉힌다', h: '정이 붙으면 둘이 벗이 된다', need: (P, a, b) => P.age >= 17 && (a.age || 20) >= 17 && (b.age || 20) >= 17, go: function* (P, a, b) { const f = toneOf(a) === toneOf(b) || ok(P, '언변', 45); link(a, b, f ? 'friend' : 'cold'); say(P, f ? `셋이 밤이 깊도록 잔을 돌렸다. ${J(a.name, '이가')} ${b.name}의 잔을 먼저 채웠다. 다음 날, 둘이 내 안부를 핑계로 서로를 찾는 것을 보았다.` : `잔은 돌았지만 말은 돌지 않았다. ${J(b.name, '이가')} 먼저 일어섰다. 사람 사이는 억지로 되지 않는다.`, f ? 'ok' : 'muted'); if (f) { a.bond = (a.bond || 0) + 3; b.bond = (b.bond || 0) + 3; } } },
+      { t: '먹을 것을 나눠 먹으며 둘을 앉힌다', h: '아이들 사이는 먹을 것에서 트인다', need: P => P.age < 17, go: function* (P, a, b) { const f = toneOf(a) === toneOf(b) || P.R() < 0.6; link(a, b, f ? 'friend' : 'cold'); say(P, f ? `몰래 챙겨 둔 곶감을 셋으로 나눴다. ${J(a.name, '이가')} 제 몫을 반 갈라 ${b.name}에게 내밀었다. 해 질 녘엔 둘이 나보다 더 떠들고 있었다.` : `${J(b.name, '은는')} 곶감만 받아 들고 먼저 집에 갔다. ${J(a.name, '이가')} 어깨를 으쓱했다.`, f ? 'ok' : 'muted'); } },
+      { t: '셋이 함께 손을 맞춰 본다', h: '무공을 익힌 사람끼리. 칼로 먼저 친해지거나 맞수가 된다', need: (P, a, b) => (P.realm || 0) >= 1 && ((a.realm || 0) >= 1 || (b.realm || 0) >= 1), go: function* (P, a, b) { const near = Math.abs((a.realm || 0) - (b.realm || 0)) <= 1, f = P.R() < (near ? 0.5 : 0.75); link(a, b, f ? 'learn' : 'rival'); growTogether(P, a, 0.15); growTogether(P, b, 0.15); say(P, f ? `공터에서 목검을 맞췄다. 셋이 돌아가며 둘씩 붙고 하나가 보았다. ${J(a.name, '이가')} ${b.name}의 발놀림을 따라 해 보더니 웃었다. "그건 어디서 배웠소?" 그날 이후 둘이 따로 만나 수련한다는 말을 들었다.` : `목검을 맞추다 둘의 눈에 불이 붙었다. 한 합이 열 합이 되고, 열 합이 해 질 때까지 갔다. 승부는 나지 않았다. 헤어질 때 둘 다 "다음엔"이라고만 했다.`, f ? 'ok' : 'muted'); yield* fx(P, ['grow:정교'], a); } },
+      { t: '둘이 서로 어디 사람인지 털어놓게 한다', h: '정·마가 갈리는 사이. 풀리면 깊은 벗, 틀어지면 원수가 된다', need: (P, a, b) => { const sa = sideC(a), sb = sideC(b); return ['정', '마'].includes(sa) && ['정', '마'].includes(sb) && sa !== sb; }, go: function* (P, a, b) { if (ok(P, '언변', 55, (stage(a) + stage(b)) * 2)) { link(a, b, 'friend'); say(P, `"나는 이 사람 칼에 목숨을 맡긴 적이 있다. 저 사람도 마찬가지다." 내 말에 둘이 한참 서로를 보았다. ${J(b.name, '이가')} 먼저 손을 내밀었다. "밖에서 만나면 모른 척합시다. 여기서는 벗이고." 둘은 그 약속을 지켰다.`, 'ok'); a.bond = (a.bond || 0) + 5; b.bond = (b.bond || 0) + 5; } else { link(a, b, 'feud'); say(P, `출신을 듣자 ${J(a.name, '이가')} 자리를 박차고 일어났다. "네 사람이라 참는다. 다음에 다른 데서 보면 칼로 인사하지." ${J(b.name, '은는')} 대꾸하지 않았다. 내 사람 둘이 서로를 원수로 기억하게 되었다.`, 'ng'); a.bond = (a.bond || 0) - 4; } } },
+      { t: '둘을 짓궂게 붙여 놓고 구경한다', h: '말싸움이 정이 되기도, 앙금이 되기도 한다', need: (P, a, b) => [toneOf(a), toneOf(b)].some(t => t === 'tease' || t === 'proud') || P.traits.some(t => /능청|장난|짓궂/.test(t.n)), go: function* (P, a, b) { const f = P.R() < 0.55; link(a, b, f ? 'friend' : 'cold'); say(P, f ? `"${J(a.name, '이가')} 그러던데, 자네 칼은 장식이라고." 그 한마디에 둘이 반나절을 입씨름했다. 끝날 즈음엔 둘이 한편이 되어 나를 몰아세우고 있었다.` : `농이 지나쳤다. ${J(b.name, '이가')} 웃음을 거두고 나를 보았다. "재미있소?" 그 뒤로 둘은 서로를 피했고, ${J(b.name, '은는')} 나에게도 한동안 말이 짧았다.`, f ? 'ok' : 'ng'); if (!f) b.bond = (b.bond || 0) - 6; } },
+      { t: '인사만 시키고 각자와 따로 시간을 보낸다', h: '둘을 엮지 않는다. 각자와의 정은 그대로', go: function* (P, a, b) { say(P, `이름만 서로 일러 주고 자리를 나눴다. 오전엔 ${J(a.name, '과와')}, 저녁엔 ${J(b.name, '과와')} 지냈다. 둘이 나를 두고 무슨 얘기를 했을지는 모른다.`, 'muted'); a.bond = (a.bond || 0) + 2; b.bond = (b.bond || 0) + 2; } },
     ] },
 };
 const n2 = n => n.name;
@@ -409,7 +434,7 @@ function* between(P) {
   const l = pairs(P); if (!l.length) return false;
   const x = I().wpick(P, l, q => q.w), E = BETWEEN[x.k];
   const text = E.s(P, x.a, x.b), i = I();
-  const opts = E.o;
+  const opts = E.o.filter(o => !o.need || o.need(P, x.a, x.b));
   const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: E.title, text, month: P.month, who: x.a, options: opts.map(o => [o.t.replace('연인', x.a.name), o.h || '']) };
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${opts[ch].t.replace('연인', x.a.name)}`, 'pick', P.month);
   for (const n of [x.a, x.b]) (n.log = n.log || []).push(`${P.age}세 · ${E.title}`);
