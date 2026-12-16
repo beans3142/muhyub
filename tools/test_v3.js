@@ -465,6 +465,27 @@ const L = LIFE, V = L.V3;
     ok('뒷이야기: 숫자 없음', !af.some(x => /\d/.test(x.t)));
   }
 }
+{ // 떠날 때 그 세력 안의 내 사람들(설계 8.2, engine/v3core.js leaveWake)
+  const mk = (temper, ptemper) => {
+    const P = V2.create({ seed: 83010, start: 'sa' }); L._curP = P; P.age = 25; P.wealth = 0;
+    P.member = { fid: 'heishui', rank: 1, kind: '정식', since: P.year - 5 }; V.watchMember(P);
+    const t = L._in.makeNpc(P, '방의 형님', [0, 1], { band: [2, 3] }); t.fid = 'heishui'; t.org = '흑수방'; L._in.meet(P, t, '스승'); t.temper = temper; t.bond = 60;
+    const pal = L._in.makeNpc(P, '방의 동료', [0, 1], { band: [1, 2] }); pal.fid = 'heishui'; pal.org = '흑수방'; L._in.meet(P, pal, '벗'); pal.temper = ptemper; pal.age = 26; pal.bond = 90;
+    const rat = L._in.makeNpc(P, '방의 동료', [0, 1], { band: [1, 2] }); rat.fid = 'heishui'; rat.org = '흑수방'; L._in.meet(P, rat, '아는 사람'); rat.bond = -40;
+    P.flags.fledFrom = { fid: 'heishui', y: P.year }; P.member = null; V.watchMember(P);
+    return { P, t, pal, rat };
+  };
+  { const { P, t, pal, rat } = mk('고집이 세다', '의리가 있다');
+    ok('이탈: 강직한 스승은 원수가 된다', (t.rels || []).includes('원수'));
+    ok('이탈: 의리 있는 지기는 따라 나온다', (pal.rels || []).includes('동행') && !pal.fid);
+    ok('이탈: 냉담한 자는 고발한다', rat.hostile === P.year);
+    ok('이탈: 쫓아오는 사람은 아는 얼굴', [t.id, rat.id].includes(P.flags.heat.heishui.by));
+    ok('이탈: 추격자 고르기', !!V.hunterOf(P, 'heishui'));
+    ok('이탈: 반응 줄은 셋까지, 숫자 없음', P.log[P.log.length - 1].lines.filter(l => l.cls === 'bond').slice(-3).every(l => !/\d/.test(l.t))); }
+  { const { P, t } = mk('다정하다', '쾌활하다'); const lv = P.flags.heat.heishui.lv;
+    ok('이탈: 인선한 스승은 몰래 놓아준다', t.secretAid === P.year && !(t.rels || []).includes('원수'));
+    ok('이탈: 놓아준 만큼 수배가 내려간다', lv <= 2, String(lv)); }
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);

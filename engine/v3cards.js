@@ -85,7 +85,7 @@
     const pc = LIFE.perceive ? LIFE.perceive(P, n) : { level: 'exact' };
     const sure = pc.level === 'exact' || pc.level === 'realm';
     const rw = realmWords(n.realm || 0, k);
-    const seat = n.role && n.org && !String(n.role).includes(n.org) ? `${n.org}의 ${n.role}` : (n.role || n.org || '');
+    const seat = n.role && n.org && !String(n.role).includes(n.org) ? `${n.org}의 ${String(n.role).replace(/^(방|산채|수채|채|사문|문|교|가문)의 /, '')}` : (n.role || n.org || ''); // 「흑수방의 방의 형님」이 되지 않게
     return {
       name: n.name, seat, epithet: n.epithet || null,
       realm: sure ? rw : hearsay(rw),

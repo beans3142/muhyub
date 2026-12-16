@@ -177,6 +177,39 @@
     H[fid] = { lv: Math.max(lv, cur ? cur.lv : 0), y: P.year, how };
     return H[fid].lv;
   };
+  // 떠나는 순간 그 세력 안의 내 사람들(설계 8.2 「사람들의 반응」). 떠난 길이 열한 곳이어도 반응은 여기 한 곳에서 정한다.
+  // 스승은 성품대로(강직: 이름을 지우고 직접 쫓음, 인선: 몰래 놓아줌, 중용: 값을 받고 눈감음, 반골: 웃어넘김, 유아: 목에 값을 검).
+  // 나머지는 관계 단계대로: 지기는 따라 나오거나 몰래 돕고, 냉담하면 고발하거나 추살대에 자원한다. 친분은 입을 다문다. 줄은 셋까지
+  V.leaveWake = function (P, fid, how) {
+    const i = L._in, f = L.facDef && L.facDef(fid), B = L.BOARD; if (!i || !f || !B) return;
+    const H = (P.flags.heat || {})[fid], J = i.J, mo = P.month || 1, out = [];
+    const mine = (P.bonds || []).filter(n => (n.fid === fid || n.org === f.n) && V.canCast(P, n, { speak: false }) && !n.family);
+    const has = (n, rs) => (n.rels || []).some(r => rs.includes(r));
+    const up = by => { if (H && H.lv < 4) { H.lv++; H.y = P.year; } if (H && by) H.by = by.id; };
+    const down = () => { if (H && H.lv > 1 && H.lv < 4) { H.lv--; H.y = P.year; } };
+    const tch = mine.filter(n => has(n, ['스승'])).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0];
+    if (tch) {
+      const nat = B.nature(tch), nm = tch.name;
+      if (nat === '강직') { i.meet(P, tch, '원수'); up(tch); out.push(`${J(nm, '이가')} ${f.n} 사람들 앞에서 내 이름을 지웠다. 제 손으로 데려오겠다고 했다는 말이 들렸다.`); }
+      else if (nat === '인선') { down(); tch.secretAid = P.year; out.push(`나중에 알았다. ${J(nm, '이가')} 나를 쫓는 길목 하나를 일부러 비워 두었다.`); }
+      else if (nat === '중용') { const cost = Math.round(30 * (1 + (f.prestige || 1))); if (P.wealth >= cost) { P.wealth -= cost; down(); out.push(`${nm}에게 사람을 넣어 ${J(i.money(cost), '을를')} 보냈다. 그 뒤로 ${nm} 쪽 사람들은 내 행방을 묻지 않았다.`); } else out.push(`${J(nm, '은는')} 아무 말도 하지 않았다. 값을 치를 사람이 나서기를 기다리는 침묵이었다.`); }
+      else if (nat === '반골') out.push(`${J(nm, '은는')} 소식을 듣고 혼자 웃었다고 한다. 제 제자다운 짓이라고.`);
+      else { i.meet(P, tch, '원수'); up(tch); out.push(`${J(nm, '이가')} 내 목에 값을 걸었다. 가르친 것을 도로 거두겠다고 했다.`); }
+    }
+    const rest = mine.filter(n => n !== tch && !has(n, ['원수']));
+    const pal = rest.filter(n => B.stage(n) === '지기').sort((a, b) => (b.bond || 0) - (a.bond || 0))[0];
+    if (pal) {
+      const go = (pal.age || 20) >= 16 && !pal.seatLv && (/의리|다정/.test(pal.temper || '') || (pal.bond || 0) >= 85) && how !== 'expel';
+      if (go) { pal.fid = null; pal.org = null; pal.cutFrom = fid; i.meet(P, pal, '동행'); out.push(`${J(pal.name, '이가')} 짐 하나를 메고 뒤따라 나왔다. 돌아가라고 해도 듣지 않았다.`); }
+      else { down(); out.push(`${J(pal.name, '이가')} 몰래 노자와 지름길을 일러 주었다. 들키면 저도 무사하지 못할 일이었다.`); }
+    }
+    const rat = rest.filter(n => n !== pal && ['냉담', '서먹함'].includes(B.stage(n)) && (n.bond || 0) < 0).sort((a, b) => (a.bond || 0) - (b.bond || 0))[0];
+    if (rat && out.length < 3) { up(rat); rat.hostile = P.year; out.push(`${J(rat.name, '이가')} 내가 간 길을 ${f.n}에 일러바치고 추격에 자원했다.`); }
+    for (const t of out.slice(0, 3)) i.say(P, t, 'bond', mo);
+    if (out.length) (P.v3log || (P.v3log = [])).push({ y: P.year, k: 'wake', fid, n: out.length });
+  };
+  // 추격에 나선 아는 얼굴(leaveWake가 적어 둔 H.by): 살아 있고 세울 수 있으면 낯선 칼잡이 대신 그 사람이 온다
+  V.hunterOf = function (P, fid) { const H = ((P.flags || {}).heat || {})[fid], n = H && H.by != null && (P.bonds || []).find(b => b.id === H.by); return n && V.canCast(P, n, { speak: false }) ? n : null; };
   V.heatOf = (P, fid) => (((P.flags || {}).heat || {})[fid] || {}).lv || 0;
   // 지난해 소속과 견주어 떠난 방식을 읽는다
   V.watchMember = function (P) {
@@ -190,6 +223,7 @@
         : 'formal';
       const lv = V.mark(P, last, how);
       (P.v3log || (P.v3log = [])).push({ y: P.year, k: 'leave', fid: last, how, lv });
+      if (how !== 'formal') V.leaveWake(P, last, how);
     }
     fl.memLast = cur;
   };
