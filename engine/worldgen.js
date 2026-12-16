@@ -301,12 +301,29 @@ function hurtRoll(ctx, p, dark) {
   if (!p.fixed && R() < 0.06) return '폐인';
   return '다침';
 }
+// ---------- 은원·인연(세계 사람 사이) ----------
+// 은·원은 방향이 있다(a가 b에게 진 은혜, a가 b에게 품은 원한). 인연(의형제·혼인·연모·맹우)은 양쪽이 같다.
+// 갈등이 사람을 묶고, 묶인 사람이 다음 갈등을 바꾼다: 인연이 있으면 칼끝이 무디고 화해가 쉽다, 원한이 있으면 불이 빨리 붙는다
+const SYM = new Set(['의형제', '혼인', '연모', '맹우']);
+function tie(ctx, a, b, k, why, o = {}) {
+  const W = ctx.wg; if (!a || !b || a === b) return null;
+  const sym = SYM.has(k), hit = W.ties.find(t => t.k === k && ((t.a === a && t.b === b) || (sym && t.a === b && t.b === a)));
+  if (hit) { hit.y = ctx.year; if (why) hit.why = why; return hit; }
+  const t = Object.assign({ id: 't' + (W.next++), a, b, k, y: ctx.year, y0: ctx.year, why: why || '', from: null, hidden: false }, o);
+  W.ties.push(t); return t;
+}
+const tiesOf = (ctx, pid, k) => ctx.wg.ties.filter(t => (t.a === pid || t.b === pid) && (!k || (Array.isArray(k) ? k.includes(t.k) : t.k === k)));
+// 두 세력 사이에 걸친 인연: 앞장선 두 사람이 아니어도 양쪽 사람끼리 맺은 인연이면 다툼을 누그러뜨린다
+const crossTie = (ctx, A, B, ks) => { if (!A || !B) return null; const W = ctx.wg;
+  return W.ties.find(t => ks.includes(t.k) && (() => { const p = W.people[t.a], q = W.people[t.b]; if (!p || !q || p.dead || q.dead || p.gone || q.gone) return false; return (p.fid === A.id && q.fid === B.id) || (p.fid === B.id && q.fid === A.id); })()) || null; };
+const tieBetween = (ctx, p, q, ks) => p && q ? ctx.wg.ties.find(t => ((t.a === p.id && t.b === q.id) || (t.a === q.id && t.b === p.id)) && (!ks || ks.includes(t.k))) : null;
 function wound(ctx, p, h, y, byP, why, o = {}) {
   if (p.fixed) h = '다침';
   if (h === '죽음') kill(ctx, p, y); else p.body = h;
   const pf = ctx.F[p.fid], bf = byP && ctx.F[byP.fid];
   rec(p, { k: h, y, by: byP ? disp(ctx, byP) : null, F: bf ? bf.n : null, why });
   if (byP) rec(byP, { k: '이김', y, over: disp(ctx, p), F: pf ? pf.n : null, why });
+  if (byP && h !== '죽음' && !o.blind) tie(ctx, p.id, byP.id, '원', why, { from: o.arc || null });
   // 피의 빚: 죽거나 폐인이 되면 가족·제자 몫으로, 다치면 본인 몫으로. 속이 가려졌으면 누구에게 갚을지 모른다(blind)
   if (!byP || byP.fixed || o.noDebt) return;
   const f = ctx.F[p.fid]; if (!f) return;
@@ -431,7 +448,7 @@ function bleed(ctx, arc, y, list) {
   }
   const c = Object.assign(arcCtx(ctx, arc), { WI: ctx.F[wSide.fid].n, LO: ctx.F[lSide.fid].n, wi: disp(ctx, wSide), lo: disp(ctx, lSide), _p: wSide, P: facts(ctx, wSide), Q: facts(ctx, lSide) });
   const x = choose(list, c);
-  const h = hurtRoll(ctx, lSide, !!x.dark);
+  const h = tieBetween(ctx, wSide, lSide, ['의형제', '혼인', '연모']) ? '다침' : hurtRoll(ctx, lSide, !!x.dark);
   c.hurtWord = T().hurt[h];
   const ln = render(x, c);
   const e = beat(ctx, arc, y, ln, { ppl: [wSide.id, lSide.id] });
@@ -450,7 +467,7 @@ function finishSucc(ctx, arc, h, y, natural) {
   c.backer = backer ? backer.n : null; c._p = h; c.P = facts(ctx, h); c.Q = facts(ctx, other);
   const ln = say(T().arc.후계[3], c).t;
   beat(ctx, arc, y, { t: ln }, { ppl: [h.id].concat(other ? [other.id] : []) });
-  if (other && !other.dead) { other.gone = y; if (backer) { other.fid = backer.id; other.seat = '장로'; other.gone = null; (W.cast[backer.id] = W.cast[backer.id] || []).push(other.id); W.cast[A.id] = (W.cast[A.id] || []).filter(id => id !== other.id); _.setRel(A, backer, _.rel(ctx, A, backer) - 30); other.debt = other.debt || null; } }
+  if (other && !other.dead) { other.gone = y; if (backer) { other.fid = backer.id; other.seat = '장로'; other.gone = null; (W.cast[backer.id] = W.cast[backer.id] || []).push(other.id); W.cast[A.id] = (W.cast[A.id] || []).filter(id => id !== other.id); _.setRel(A, backer, _.rel(ctx, A, backer) - 30); other.debt = other.debt || null; const bh = seatP(ctx, backer, '수장')[0]; if (bh) tie(ctx, other.id, bh.id, '은', '받아 준 일'); tie(ctx, other.id, h.id, '원', '자리'); } }
 }
 // 진 쪽의 근거지 아닌 고을 가운데 이긴 쪽 땅에 가장 가까운 것(맞닿은 고을부터)
 function edgeOf(ctx, winF, loF, prefer) {
@@ -523,11 +540,16 @@ function lateBlood(ctx, arc, y, pa, pb) {
     arc.how = '갚을 이 죽음';
   }
 }
-function calm(ctx, arc, y, M) {
+function calm(ctx, arc, y, M, bond) {
   const W = ctx.wg, R = W.R, A = ctx.F[arc.a], B = arc.b ? ctx.F[arc.b] : null;
   arc.done = y; arc.how = '화해';
-  const c = Object.assign(arcCtx(ctx, arc), { M: M || '', giver: B && might(ctx, A, arc) < might(ctx, B, arc) ? A.n : (B ? B.n : A.n) });
-  beat(ctx, arc, y, { t: say(M ? T().calm : T().calmSelf, c).t });
+  const c = Object.assign(arcCtx(ctx, arc), { M: M || '', giver: B && might(ctx, A, arc) < might(ctx, B, arc) ? A.n : (B ? B.n : A.n), bondK: bond ? bond.k : null });
+  if (bond && T().calmTie && T().calmTie[bond.k]) {
+    // 인연을 맺은 두 사람을 A쪽·B쪽 순서로 세운다
+    const p1 = W.people[bond.a], p2 = W.people[bond.b], [qa, qb] = p1 && p1.fid === arc.a ? [p1, p2] : [p2, p1];
+    if (qa && qb) { c.pa = disp(ctx, qa); c.pb = disp(ctx, qb); }
+    const x = say(T().calmTie[bond.k], c); beat(ctx, arc, y, x, { ppl: [qa ? qa.id : arc.pa, qb ? qb.id : arc.pb] }); if (bond.hidden && x.tr) bond.hidden = false; }
+  else beat(ctx, arc, y, { t: say(M ? T().calm : T().calmSelf, c).t });
   if (B) { _.setRel(A, B, _.rel(ctx, A, B) + 15); W.cool[key(A.id, B.id)] = y + 8; }
   if (arc.k === '수탈') { W.cool[A.id] = y + 10; W.purse[A.id] = Math.max(W.purse[A.id] || 0, 0.5); }
 }
@@ -548,11 +570,12 @@ function stepArcs(ctx, y) {
     const r = regionOf(arc.pl || A.home); if ((W.rest[r] || 0) > y) continue;
     const M = arc.k === '경계' || arc.k === '수탈' ? mediator(ctx, A, B) : null;
     const soft = (SOFT[pa ? pa.nat : '중용'] || 1) * Math.sqrt(SOFT[pb ? pb.nat : '중용'] || 1);
-    const pCalm = (M ? 0.12 : 0.03) * soft * (arc.nudge < 0 ? 3 : 1) * (arc.blood ? 0.4 : 1);
-    if (arc.st >= 1 && arc.k !== '후계' && R() < pCalm) { calm(ctx, arc, y, M); continue; }
+    const bond = arc.k !== '후계' && arc.k !== '피값' ? (tieBetween(ctx, pa, pb, ['의형제', '혼인', '연모', '맹우']) || crossTie(ctx, A, B, ['의형제', '혼인', '연모', '맹우'])) : null;
+    const pCalm = (M ? 0.12 : 0.03) * soft * (arc.nudge < 0 ? 3 : 1) * (arc.blood ? 0.4 : 1) * (bond ? 3 : 1);
+    if (arc.st >= 1 && arc.k !== '후계' && R() < pCalm) { calm(ctx, arc, y, M, bond); continue; }
     if (budget <= 0) continue;
     // 원수가 늙었으면 서두른다(늦으면 갚을 사람이 없다)
-    const rush = arc.k === '피값' && pb && age(ctx, pb) >= 68 ? 1.6 : 1;
+    const rush = (arc.k === '피값' && pb && age(ctx, pb) >= 68 ? 1.6 : 1) * (tieBetween(ctx, pa, pb, ['원']) ? 1.25 : 1);
     const hot = rush * (HOT[pa ? pa.nat : '중용'] || 1) * Math.sqrt(HOT[pb ? pb.nat : '중용'] || 1) * (1 + Math.min(1, (W.ten[r] || 0) * 0.1)) * (arc.nudge > 0 ? 2 : 1) * (1 + (arc.heat || 0) * 0.5);
     // 후계 다툼의 결판은 수장 자리가 비어야 난다(syncHead). 그 전에는 피까지만
     if (arc.k === '후계' && arc.st >= 2) continue;
@@ -661,7 +684,28 @@ function spawnArcs(ctx, y) {
     W.pacts[key(me.id, mate.id)] = { y, until: y + 25 };
     _.setRel(me, mate, Math.max(_.rel(ctx, me, mate), 30)); _.setRel(mate, foe, _.rel(ctx, mate, foe) - 10);
     const pk = key(me.id, mate.id), again = W.pactSeen && W.pactSeen[pk] ? agoWord(ctx, W.pactSeen[pk]) : null; (W.pactSeen = W.pactSeen || {})[pk] = y;
-    lore(ctx, y, wed ? '혼약' : '맹약', say(wed ? T().pact : T().ally, scn(ctx, { A: me.n, B: mate.n, foe: foe.n, HW: words(me)[0], again })).t, { f: me.id, fs: [mate.id, foe.id], place: me.home });
+    const h1 = seatP(ctx, me, '후계')[0], h2 = seatP(ctx, mate, '후계')[0], c1 = seatP(ctx, me, '수장')[0], c2 = seatP(ctx, mate, '수장')[0];
+    if (wed && h1 && h2) tie(ctx, h1.id, h2.id, '혼인', '혼약'); else if (c1 && c2) tie(ctx, c1.id, c2.id, '맹우', '맹약');
+    lore(ctx, y, wed ? '혼약' : '맹약', say(wed ? T().pact : T().ally, scn(ctx, { A: me.n, B: mate.n, foe: foe.n, HW: words(me)[0], again })).t, { f: me.id, fs: [mate.id, foe.id], place: me.home, ppl: wed && h1 && h2 ? [h1.id, h2.id] : [] });
+  }
+}
+function stepBonds(ctx, y) {
+  const W = ctx.wg, R = W.R;
+  for (const k of Object.keys(W.pacts)) {
+    if (R() > 0.04) continue;
+    const [a, b] = k.split('|').map(id => ctx.F[id]); if (!live(ctx, a) || !live(ctx, b)) continue;
+    const x = seatP(ctx, a, '후계')[0], z = seatP(ctx, b, '후계')[0];
+    if (!x || !z || tieBetween(ctx, x, z) || x.body !== '멀쩡' || z.body !== '멀쩡') continue;
+    tie(ctx, x.id, z.id, '의형제', '맹약');
+    lore(ctx, y, '의형제', say(T().sworn, scn(ctx, { A: a.n, B: b.n, pa: disp(ctx, x), pb: disp(ctx, z), _p: x, P: facts(ctx, x), Q: facts(ctx, z) })).t, { f: a.id, fs: [b.id], place: a.home, ppl: [x.id, z.id] });
+  }
+  for (const arc of W.arcs) {
+    if (arc.done || !arc.b || (arc.k !== '경계' && arc.k !== '피값' && arc.k !== '수탈') || arc.st < 1 || R() > 0.06) continue;
+    const A = ctx.F[arc.a], B = ctx.F[arc.b];
+    const x = seatP(ctx, A, '후계').find(p => age(ctx, p) < 40), z = seatP(ctx, B, '후계').find(p => age(ctx, p) < 40);
+    if (!x || !z || tieBetween(ctx, x, z)) continue;
+    tie(ctx, x.id, z.id, '연모', arc.whyT || arc.why || arc.k, { hidden: true, from: arc.id });
+    lore(ctx, y, '연모', null, { tr: say(T().secretLove, scn(ctx, { A: A.n, B: B.n, pa: disp(ctx, x), pb: disp(ctx, z), _p: x, P: facts(ctx, x), Q: facts(ctx, z) })).t, veil: 'member', f: A.id, fs: [B.id], place: arc.pl || A.home, ppl: [x.id, z.id] });
   }
 }
 function stepPacts(ctx, y) {
@@ -690,7 +734,7 @@ function stepAbsorb(ctx, y) {
 WS.layers.push({
   init(ctx) {
     const seed = (ctx.opts.wseed != null ? ctx.opts.wseed : ctx.opts.seed) >>> 0;
-    ctx.wg = { seed, R: _.rng(seed ^ 0x2c1b3c6d), from: ctx.opts.wgFrom || FROM, sites: [], arcs: [], pacts: {}, people: {}, cast: {}, purse: {}, ten: {}, rest: {}, cool: {}, lore: [], next: 1, placed: false, hist: [], last: {} };
+    ctx.wg = { seed, R: _.rng(seed ^ 0x2c1b3c6d), from: ctx.opts.wgFrom || FROM, sites: [], arcs: [], pacts: {}, people: {}, cast: {}, purse: {}, ten: {}, rest: {}, cool: {}, lore: [], next: 1, placed: false, hist: [], last: {}, ties: [] };
   },
   step(ctx, y) {
     const W = ctx.wg; if (!W || y < W.from) return;
@@ -703,6 +747,7 @@ WS.layers.push({
     stepArcs(ctx, y);
     spawnArcs(ctx, y);
     stepPacts(ctx, y);
+    stepBonds(ctx, y);
     stepAbsorb(ctx, y);
     fillSites(ctx, false);
     if ((y - W.from) % HIST_EVERY === 0) record(ctx, y);
@@ -734,6 +779,11 @@ WG.KINDS = KINDS;
 WG.words = words;
 WG.site = (ctx, id) => ctx && ctx.wg ? ctx.wg.sites.find(s => s.id === id) || null : null;
 WG.sitesAt = (ctx, pid) => ctx && ctx.wg ? ctx.wg.sites.filter(s => s.place === pid) : [];
+WG.ties = (ctx, pid, k) => ctx && ctx.wg ? (pid ? tiesOf(ctx, pid, k) : ctx.wg.ties.slice()) : [];
+WG.tieBetween = (ctx, a, b, ks) => ctx && ctx.wg ? tieBetween(ctx, ctx.wg.people[a], ctx.wg.people[b], ks) : null;
+WG.addTie = (ctx, a, b, k, why, o) => ctx && ctx.wg ? tie(ctx, a, b, k, why, o) : null;
+WG.calmArc = function (ctx, id, y, how) { const a = WG.arc(ctx, id); if (!a || a.done) return false; const W = ctx.wg; G.__wgR = W.R; G.__wgW = W; calm(ctx, a, y, null, null); if (how) a.how = how; return true; };
+WG.facts = (ctx, pid) => ctx && ctx.wg && ctx.wg.people[pid] ? facts(ctx, ctx.wg.people[pid]) : null;
 WG.person = (ctx, id) => ctx && ctx.wg ? ctx.wg.people[id] || null : null;
 WG.disp = (ctx, p) => disp(ctx, p);
 WG.people = (ctx, fid) => ctx && ctx.wg && ctx.F[fid] ? ppl(ctx, ctx.F[fid]) : [];

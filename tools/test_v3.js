@@ -582,6 +582,11 @@ const L = LIFE, V = L.V3;
     { const bad = live.filter(p => p.seat === '후계' && yr - p.born > 61 && !a.wg.arcs.some(x => !x.done && x.k === '후계' && (x.pa === p.id || x.pb === p.id))); ok('예순 넘은 후계가 다툼 밖에 남지 않는다', bad.length === 0, bad.map(p => p.n + ':' + (yr - p.born) + ':' + p.fixed + ':' + a.F[p.fid].n + ':' + a.F[p.fid].state).join(',')); } }
   ok('앞장선 사람의 욕심이 속으로 붙는다', a.wg.arcs.some(x => x.motive && x.beats.some(e => e.tr)));
   ok('v2가 굴리는 이름난 세력도 세계 층 갈등에 든다(V2WS가 ctx.list에서 빼도)', a.wg.arcs.some(x => ['shaolin', 'wudang', 'huashan', 'namgung', 'nokrim', 'river', 'emei', 'kongtong'].some(id => x.a === id || x.b === id)));
+  { const d = WS.create({ seed: 20261124, canon: true, named: G.NAMED, wseed: 31 }); WS.runTo(d, 1580); const K = new Set(d.wg.ties.map(t => t.k));
+    ok('세계 사람 사이에 은원·인연이 생긴다(원·의형제·혼인·맹우)', ['원', '의형제', '혼인', '맹우'].every(k => K.has(k)), [...K].join('·'));
+    ok('인연 때문에 화해한 갈등이 있다', d.wg.lore.some(e => /의형제였|부부였|맹약을 함께한|정을 나누는/.test((e.t || '') + (e.tr || ''))));
+    ok('의형제 사이의 피 단계에서는 죽음이 나지 않는다', !d.wg.arcs.some(a => a.beats.some(e => e.st === 2 && (e.ppl || []).length === 2 && d.wg.people[e.ppl[1]] && d.wg.people[e.ppl[1]].dead === e.y && WG.tieBetween(d, e.ppl[0], e.ppl[1], ['의형제']))));
+    ok('세계 사건 정의가 백오십 종 이상이다', (G.WORLDEVENTS || []).length >= 150, (G.WORLDEVENTS || []).length + '종'); }
   ok('세력의 사람은 이름이 있다', Object.values(a.wg.people).every(p => p.n && p.fid));
   const P = V2.create({ seed: 83002, start: 'namgung' }); L._curP = P; L.run(P).next();
   if (P.world && P.member) {

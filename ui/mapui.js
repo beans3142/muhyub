@@ -24,7 +24,7 @@ function mapView(P, o = {}) {
 // 나와 얽힌 일 한 줄: 내 소속이 지금 하려는 일, 맹약, 원한
 function myFacLine(P, V) {
   const me = V.facs.find(f => f.mine), wv = L.WGL && L.WGL.view(P); if (!me || !wv) return '';
-  return `<div class="fgoal"><b>${esc(me.n)}</b>${wv.goal ? ' — ' + esc(wv.goal) : ''}${wv.pacts.length ? ` · 맹약 ${esc(wv.pacts.join('·'))}` : ''}${wv.debts.length ? ` · ${esc(wv.debts.map(d => `${Jx(d.o, '과와')} ${d.k === '혈채' ? '피의 빚' : d.k === '혼약' ? '혼약' : '경계 시비'}`).join(' · '))}` : ''}</div>`;
+  return `<div class="fgoal"><b>${esc(me.n)}</b>${wv.goal ? ' — ' + esc(wv.goal) : ''}${wv.pacts.length ? ` · 맹약 ${esc(wv.pacts.join('·'))}` : ''}${wv.debts.length ? ` · ${esc(wv.debts.map(d => `${Jx(d.o, '과와')} ${d.k === '혈채' ? '피의 빚' : d.k === '혼약' ? '혼약' : '경계 시비'}`).join(' · '))}` : ''}</div>${wv.ties && wv.ties.length ? `<div class="fgoal"><b>은원</b> ${esc(wv.ties.map(t => `${t.n}(${t.l})`).join(' · '))}</div>` : ''}`;
 }
 const facTip = f => [f.goal, f.war ? `${Jx(f.war, '과와')} 싸우는 중` : '', f.pacts && f.pacts.length ? `맹약 ${f.pacts.join('·')}` : ''].filter(Boolean).join(' · ');
 const facChip = f => `<span class="fl${f.mine ? ' me' : ''}" data-f="${esc(f.id)}" data-tip="${esc(facTip(f))}"><i style="background:${f.color.fill};border-color:${f.color.edge}"></i>${esc(f.n)}${f.mine ? ' · 내 소속' : ''}</span>`;

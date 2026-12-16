@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "9be99b75db41acd5afa8478652a0cae6145695c4a7a4589592feb0f257ee761e",
+  "runtimeFingerprint": "a656d3b1f1a8e9201f8294f1d4bdcc1ab0558ac9688c5e13433f29056f05e1f3",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2123,
-    "code": 122,
+    "code": 123,
     "configuration": 4,
-    "data": 175,
-    "document": 123,
+    "data": 181,
+    "document": 124,
     "entrypoint": 15,
     "evidence": 617,
     "skill": 2,
-    "tool": 212
+    "tool": 213
   },
   "domains": [
     {
@@ -782,20 +782,48 @@
           "target": "engine/world.js"
         },
         {
-          "src": "data/worldstory.js?v=20261216wg8",
+          "src": "data/worldstory.js?v=20261216we1",
           "target": "data/worldstory.js"
         },
         {
-          "src": "engine/worldgen.js?v=20261216wg8",
+          "src": "engine/worldgen.js?v=20261216we1",
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261216wg7",
+          "src": "engine/life.js?v=20261216q7",
           "target": "engine/life.js"
         },
         {
-          "src": "engine/worldlife.js?v=20261216wg6",
+          "src": "engine/worldlife.js?v=20261216we1",
           "target": "engine/worldlife.js"
+        },
+        {
+          "src": "engine/worldevents.js?v=20261216we1",
+          "target": "engine/worldevents.js"
+        },
+        {
+          "src": "data/wev_core.js?v=20261216we1",
+          "target": "data/wev_core.js"
+        },
+        {
+          "src": "data/wev_arc.js?v=20261216we1",
+          "target": "data/wev_arc.js"
+        },
+        {
+          "src": "data/wev_tie.js?v=20261216we1",
+          "target": "data/wev_tie.js"
+        },
+        {
+          "src": "data/wev_bond.js?v=20261216we1",
+          "target": "data/wev_bond.js"
+        },
+        {
+          "src": "data/wev_house.js?v=20261216we1",
+          "target": "data/wev_house.js"
+        },
+        {
+          "src": "data/wev_site.js?v=20261216we1",
+          "target": "data/wev_site.js"
         },
         {
           "src": "engine/act.js?v=20261215v4b",
@@ -834,7 +862,7 @@
           "target": "engine/foresee.js"
         },
         {
-          "src": "engine/scene.js?v=20261216q6",
+          "src": "engine/scene.js?v=20261216q7",
           "target": "engine/scene.js"
         },
         {
@@ -858,11 +886,11 @@
           "target": "engine/stakes.js"
         },
         {
-          "src": "engine/fit.js?v=20261216v5a",
+          "src": "engine/fit.js?v=20261216q7",
           "target": "engine/fit.js"
         },
         {
-          "src": "engine/sectyear.js?v=20261216q6",
+          "src": "engine/sectyear.js?v=20261216q7",
           "target": "engine/sectyear.js"
         },
         {
@@ -914,7 +942,7 @@
           "target": "engine/society.js"
         },
         {
-          "src": "engine/bondev.js?v=20261216q6",
+          "src": "engine/bondev.js?v=20261216q7",
           "target": "engine/bondev.js"
         },
         {
@@ -926,7 +954,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261215v4a",
+          "src": "engine/orgs.js?v=20261216q7",
           "target": "engine/orgs.js"
         },
         {
@@ -1018,7 +1046,7 @@
           "target": "engine/madness.js"
         },
         {
-          "src": "engine/cult.js?v=20261216q6",
+          "src": "engine/cult.js?v=20261216q7",
           "target": "engine/cult.js"
         },
         {
@@ -1086,7 +1114,7 @@
           "target": "data/scenebook11.js"
         },
         {
-          "src": "data/scenebook4.js?v=20261215v3s",
+          "src": "data/scenebook4.js?v=20261216q7",
           "target": "data/scenebook4.js"
         },
         {
@@ -1150,7 +1178,7 @@
           "target": "data/scenebad3.js"
         },
         {
-          "src": "engine/speech.js?v=20261215v3y",
+          "src": "engine/speech.js?v=20261216q7",
           "target": "engine/speech.js"
         },
         {
@@ -1218,7 +1246,7 @@
           "target": "engine/v3core.js"
         },
         {
-          "src": "engine/relationships.js?v=20261216q6",
+          "src": "engine/relationships.js?v=20261216q7",
           "target": "engine/relationships.js"
         },
         {
@@ -1242,7 +1270,7 @@
           "target": "ui/account.js"
         },
         {
-          "src": "ui/core.js?v=20261216q6",
+          "src": "ui/core.js?v=20261216q7",
           "target": "ui/core.js"
         },
         {
@@ -1254,11 +1282,11 @@
           "target": "ui/worldmap.js"
         },
         {
-          "src": "ui/mapui.js?v=20261216wg6",
+          "src": "ui/mapui.js?v=20261216we1",
           "target": "ui/mapui.js"
         },
         {
-          "src": "ui/relationships.js?v=20261216q6",
+          "src": "ui/relationships.js?v=20261216q7",
           "target": "ui/relationships.js"
         },
         {
@@ -1279,7 +1307,7 @@
       "base": "../",
       "scripts": [
         {
-          "src": "v2/combat/draft/wakefx.js?v=20261215ink4",
+          "src": "v2/combat/draft/wakefx.js?v=20261216ink7",
           "target": "v2/combat/draft/wakefx.js"
         },
         {
@@ -1795,20 +1823,48 @@
           "target": "engine/world.js"
         },
         {
-          "src": "data/worldstory.js?v=20261216wg8",
+          "src": "data/worldstory.js?v=20261216we1",
           "target": "data/worldstory.js"
         },
         {
-          "src": "engine/worldgen.js?v=20261216wg8",
+          "src": "engine/worldgen.js?v=20261216we1",
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261216wg7",
+          "src": "engine/life.js?v=20261216q7",
           "target": "engine/life.js"
         },
         {
-          "src": "engine/worldlife.js?v=20261216wg6",
+          "src": "engine/worldlife.js?v=20261216we1",
           "target": "engine/worldlife.js"
+        },
+        {
+          "src": "engine/worldevents.js?v=20261216we1",
+          "target": "engine/worldevents.js"
+        },
+        {
+          "src": "data/wev_core.js?v=20261216we1",
+          "target": "data/wev_core.js"
+        },
+        {
+          "src": "data/wev_arc.js?v=20261216we1",
+          "target": "data/wev_arc.js"
+        },
+        {
+          "src": "data/wev_tie.js?v=20261216we1",
+          "target": "data/wev_tie.js"
+        },
+        {
+          "src": "data/wev_bond.js?v=20261216we1",
+          "target": "data/wev_bond.js"
+        },
+        {
+          "src": "data/wev_house.js?v=20261216we1",
+          "target": "data/wev_house.js"
+        },
+        {
+          "src": "data/wev_site.js?v=20261216we1",
+          "target": "data/wev_site.js"
         },
         {
           "src": "engine/act.js?v=20261215v4b",
@@ -1847,7 +1903,7 @@
           "target": "engine/foresee.js"
         },
         {
-          "src": "engine/scene.js?v=20261216q6",
+          "src": "engine/scene.js?v=20261216q7",
           "target": "engine/scene.js"
         },
         {
@@ -1871,11 +1927,11 @@
           "target": "engine/stakes.js"
         },
         {
-          "src": "engine/fit.js?v=20261216v5a",
+          "src": "engine/fit.js?v=20261216q7",
           "target": "engine/fit.js"
         },
         {
-          "src": "engine/sectyear.js?v=20261216q6",
+          "src": "engine/sectyear.js?v=20261216q7",
           "target": "engine/sectyear.js"
         },
         {
@@ -1927,7 +1983,7 @@
           "target": "engine/society.js"
         },
         {
-          "src": "engine/bondev.js?v=20261216q6",
+          "src": "engine/bondev.js?v=20261216q7",
           "target": "engine/bondev.js"
         },
         {
@@ -1939,7 +1995,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261215v4a",
+          "src": "engine/orgs.js?v=20261216q7",
           "target": "engine/orgs.js"
         },
         {
@@ -2031,7 +2087,7 @@
           "target": "engine/madness.js"
         },
         {
-          "src": "engine/cult.js?v=20261216q6",
+          "src": "engine/cult.js?v=20261216q7",
           "target": "engine/cult.js"
         },
         {
@@ -2099,7 +2155,7 @@
           "target": "data/scenebook11.js"
         },
         {
-          "src": "data/scenebook4.js?v=20261215v3s",
+          "src": "data/scenebook4.js?v=20261216q7",
           "target": "data/scenebook4.js"
         },
         {
@@ -2163,7 +2219,7 @@
           "target": "data/scenebad3.js"
         },
         {
-          "src": "engine/speech.js?v=20261215v3y",
+          "src": "engine/speech.js?v=20261216q7",
           "target": "engine/speech.js"
         },
         {
@@ -2231,7 +2287,7 @@
           "target": "engine/v3core.js"
         },
         {
-          "src": "engine/relationships.js?v=20261216q6",
+          "src": "engine/relationships.js?v=20261216q7",
           "target": "engine/relationships.js"
         },
         {
@@ -2311,7 +2367,7 @@
           "target": "ui/account.js"
         },
         {
-          "src": "ui/core.js?v=20261216q6",
+          "src": "ui/core.js?v=20261216q7",
           "target": "ui/core.js"
         },
         {
@@ -2323,7 +2379,7 @@
           "target": "ui/worldmap.js"
         },
         {
-          "src": "ui/mapui.js?v=20261216wg6",
+          "src": "ui/mapui.js?v=20261216we1",
           "target": "ui/mapui.js"
         },
         {
@@ -2335,7 +2391,7 @@
           "target": "v2/cast-visuals.js"
         },
         {
-          "src": "ui/relationships.js?v=20261216q6",
+          "src": "ui/relationships.js?v=20261216q7",
           "target": "ui/relationships.js"
         },
         {
@@ -19106,11 +19162,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 221
+          "order": 228
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 225
+          "order": 232
         }
       ]
     },
@@ -19126,11 +19182,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 222
+          "order": 229
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 226
+          "order": 233
         }
       ]
     },
@@ -19968,11 +20024,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 229
+          "order": 236
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 233
+          "order": 240
         }
       ]
     },
@@ -20008,11 +20064,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 231
+          "order": 238
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 235
+          "order": 242
         }
       ]
     },
@@ -20028,11 +20084,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 233
+          "order": 240
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 237
+          "order": 244
         }
       ]
     },
@@ -20048,11 +20104,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 230
+          "order": 237
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 234
+          "order": 241
         }
       ]
     },
@@ -20068,11 +20124,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 232
+          "order": 239
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 236
+          "order": 243
         }
       ]
     },
@@ -20131,11 +20187,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 189
+          "order": 196
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 193
+          "order": 200
         }
       ]
     },
@@ -20154,11 +20210,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 190
+          "order": 197
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 194
+          "order": 201
         }
       ]
     },
@@ -20177,11 +20233,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 191
+          "order": 198
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 195
+          "order": 202
         }
       ]
     },
@@ -20200,11 +20256,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 192
+          "order": 199
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 196
+          "order": 203
         }
       ]
     },
@@ -20223,11 +20279,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 193
+          "order": 200
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 197
+          "order": 204
         }
       ]
     },
@@ -20246,11 +20302,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 194
+          "order": 201
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 198
+          "order": 205
         }
       ]
     },
@@ -20346,11 +20402,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 242
+          "order": 249
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 260
+          "order": 267
         }
       ]
     },
@@ -20568,11 +20624,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 161
+          "order": 168
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 165
+          "order": 172
         }
       ]
     },
@@ -21008,11 +21064,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 215
+          "order": 222
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 219
+          "order": 226
         }
       ]
     },
@@ -21028,11 +21084,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 216
+          "order": 223
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 220
+          "order": 227
         }
       ]
     },
@@ -21048,11 +21104,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 217
+          "order": 224
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 221
+          "order": 228
         }
       ]
     },
@@ -21070,11 +21126,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 204
+          "order": 211
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 208
+          "order": 215
         }
       ]
     },
@@ -21092,11 +21148,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 200
+          "order": 207
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 204
+          "order": 211
         }
       ]
     },
@@ -21112,11 +21168,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 210
+          "order": 217
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 214
+          "order": 221
         }
       ]
     },
@@ -21134,11 +21190,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 201
+          "order": 208
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 205
+          "order": 212
         }
       ]
     },
@@ -21156,11 +21212,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 195
+          "order": 202
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 199
+          "order": 206
         }
       ]
     },
@@ -21176,11 +21232,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 203
+          "order": 210
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 207
+          "order": 214
         }
       ]
     },
@@ -21198,11 +21254,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 198
+          "order": 205
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 202
+          "order": 209
         }
       ]
     },
@@ -21218,20 +21274,20 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 205
+          "order": 212
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 209
+          "order": 216
         }
       ]
     },
     {
       "path": "data/scenebook4.js",
       "category": "data",
-      "bytes": 944389,
+      "bytes": 944406,
       "domains": [],
-      "sha256": "e79e8b97e62d3b2c8acb18b1ba3756b2afdb63b48c4870c83327619fd7192de1",
+      "sha256": "d56b7d145f4bbb42cb7af9f5e34b64306f0d03f62117d6549016ebb99adc44ae",
       "lines": 3421,
       "summary": "장면 대본 묶음 4: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21240,11 +21296,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 202
+          "order": 209
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 206
+          "order": 213
         }
       ]
     },
@@ -21262,11 +21318,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 206
+          "order": 213
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 210
+          "order": 217
         }
       ]
     },
@@ -21284,11 +21340,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 197
+          "order": 204
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 201
+          "order": 208
         }
       ]
     },
@@ -21304,11 +21360,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 207
+          "order": 214
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 211
+          "order": 218
         }
       ]
     },
@@ -21326,11 +21382,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 199
+          "order": 206
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 203
+          "order": 210
         }
       ]
     },
@@ -21346,11 +21402,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 209
+          "order": 216
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 213
+          "order": 220
         }
       ]
     },
@@ -21368,11 +21424,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 196
+          "order": 203
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 200
+          "order": 207
         }
       ]
     },
@@ -21388,11 +21444,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 208
+          "order": 215
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 212
+          "order": 219
         }
       ]
     },
@@ -21410,11 +21466,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 211
+          "order": 218
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 215
+          "order": 222
         }
       ]
     },
@@ -21432,11 +21488,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 212
+          "order": 219
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 216
+          "order": 223
         }
       ]
     },
@@ -21454,11 +21510,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 213
+          "order": 220
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 217
+          "order": 224
         }
       ]
     },
@@ -21476,11 +21532,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 214
+          "order": 221
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 218
+          "order": 225
         }
       ]
     },
@@ -21958,11 +22014,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 188
+          "order": 195
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 192
+          "order": 199
         }
       ]
     },
@@ -22098,11 +22154,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 187
+          "order": 194
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 191
+          "order": 198
         }
       ]
     },
@@ -22163,12 +22219,132 @@
       ]
     },
     {
+      "path": "data/wev_arc.js",
+      "category": "data",
+      "bytes": 88421,
+      "domains": [],
+      "sha256": "beadb7e6d9d26dd2b22781c339c2098b2e79bd86ceebe94a12d47647904f8c66",
+      "lines": 944,
+      "summary": "세계 사건 — 갈등(arc): 세계의 다툼(경계·수탈·후계·피값)이 내 생에 닿는 갈림길. 작성 규칙: docs/v3-world-events.md ---------- 도움 ----------",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "index.html",
+          "order": 132
+        },
+        {
+          "entrypoint": "v2/index.html",
+          "order": 136
+        }
+      ]
+    },
+    {
+      "path": "data/wev_bond.js",
+      "category": "data",
+      "bytes": 90323,
+      "domains": [],
+      "sha256": "846ac1911c63552163d7108aedc2878331b61dcfe216642ad58858d2abb5186f",
+      "lines": 879,
+      "summary": "세계 사건 — 인연과 은원(세계 사람끼리 맺은 의형제·혼인·연모·맹우·은·원을 내가 곁에서 보거나 그 사이에 끼어든다). 작성 규칙: docs/v3-world-events.md 불문 사람: 술·고기·정분이 걸린 장면에서는 빼거나 다르게 쓴다",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "index.html",
+          "order": 134
+        },
+        {
+          "entrypoint": "v2/index.html",
+          "order": 138
+        }
+      ]
+    },
+    {
+      "path": "data/wev_core.js",
+      "category": "data",
+      "bytes": 17954,
+      "domains": [],
+      "sha256": "1f07975ca31ec6bbf1d31dd4a2b287cc24dd4007177e85e08a933ae22311fdcb",
+      "lines": 178,
+      "summary": "세계 사건(engine/worldevents.js) — 기준 사건. 다른 wev_*.js가 이 꼴을 따른다. 작성 규칙: docs/v3-world-events.md ---------- 갈등: 내 소속이 걸린 경계 다툼, 저쪽에 아는 얼굴이 있다 ----------",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "index.html",
+          "order": 131
+        },
+        {
+          "entrypoint": "v2/index.html",
+          "order": 135
+        }
+      ]
+    },
+    {
+      "path": "data/wev_house.js",
+      "category": "data",
+      "bytes": 95654,
+      "domains": [],
+      "sha256": "b2b8f1ab387a645ff87f44a493841467ee8d133d9f2277d90efced76d8bd7a99",
+      "lines": 905,
+      "summary": "세계 사건 — 내 소속 안의 사람과 자리(house). 장로의 벽, 후계의 이름, 피값, 다친 몸, 후계 다툼. 작성 규칙: docs/v3-world-events.md ---------- 도우미 ---------- 자리 낱말: [수장, 장로, 맏 후계, 둘째 후계] (세력마다 장문인·가주·방주·교주·채주…)",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "index.html",
+          "order": 135
+        },
+        {
+          "entrypoint": "v2/index.html",
+          "order": 139
+        }
+      ]
+    },
+    {
+      "path": "data/wev_site.js",
+      "category": "data",
+      "bytes": 79558,
+      "domains": [],
+      "sha256": "814ebf6aafb7e2323b65a0417895a705445cce0a819d7492d97aebac14e4af0b",
+      "lines": 792,
+      "summary": "세계 사건 — 배치물(영물·영초·병기·기연) 둘레의 사람들. 소문을 쫓는 일 자체는 생의 소문 이야기(engine/life.js)가 맡고, 여기서는 그 물건을 두고 얽히는 사람(다투는 무리, 길잡이, 거둔 사람, 잃은 쪽, 장물, 마을)을 다룬다. 작성 규칙: docs/v3-world-events.md",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "index.html",
+          "order": 136
+        },
+        {
+          "entrypoint": "v2/index.html",
+          "order": 140
+        }
+      ]
+    },
+    {
+      "path": "data/wev_tie.js",
+      "category": "data",
+      "bytes": 96727,
+      "domains": [],
+      "sha256": "373a25b492c061686da3f6c2bf9cad26720a4fe7c0db38ac787741fedb4ea9ac",
+      "lines": 975,
+      "summary": "세계 사건 — 나와 세계 사람 사이의 은원(on: 'tie'). 은·빚·원·원수·의형제·정, 그리고 그 뒷일(tie.later.*). 작성 규칙: docs/v3-world-events.md. 기준 사건: data/wev_core.js ---------- 거드는 것 ----------",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "index.html",
+          "order": 133
+        },
+        {
+          "entrypoint": "v2/index.html",
+          "order": 137
+        }
+      ]
+    },
+    {
       "path": "data/worldstory.js",
       "category": "data",
-      "bytes": 38922,
+      "bytes": 41808,
       "domains": [],
-      "sha256": "e3fce99747904e35a1f23a94f4424e6aa3b3e86dcbedb629a80c83320c2cd093",
-      "lines": 299,
+      "sha256": "73f4ee8ab5d594bbb50bf8456b5255a1986c0a02eb46728ded5b715f1e1826bb",
+      "lines": 328,
       "summary": "세계 층 2판의 장면 글(docs/v3-world-story.md). engine/worldgen.js가 고른다. 글은 함수다. c에는 이름과 조사 함수가 들어 있다. c.A·c.B 세력 이름, c.pa·c.pb 「자리 이름」(장로 송학), c.wi·c.lo 이긴 사람·진 사람, c.WI·c.LO 그 세력, c.pl 고을",
       "registrations": [],
       "loadedBy": [
@@ -25047,6 +25223,24 @@
       ]
     },
     {
+      "path": "docs/v3-world-events.md",
+      "category": "document",
+      "bytes": 7862,
+      "domains": [],
+      "sha256": "7e09c6854f28b2ff425a9b8f5bebea54ca22705dfaa1eddbaad30418be7024b9",
+      "lines": 76,
+      "title": "세계 사건 작성 규칙",
+      "summary": "세계 층(`engine/worldgen.js`)에서 생기는 갈등·은원·인연이 플레이어의 생에 닿는 갈림길을 세계 사건이라 부른다. 엔진은 `engine/worldevents.js`이고, 사건 정의는 `data/wev_*.js`가 `G.WORLDEVENTS`에 넣는다. 기준 사건은 `data/wev_core.js`에 있다. 점검은 `node tools/che",
+      "role": "design-reference",
+      "headings": [
+        "세계 사건 작성 규칙",
+        "1. 사건이 오는 길",
+        "2. 정의의 꼴",
+        "3. 결과(fx)",
+        "4. 글"
+      ]
+    },
+    {
       "path": "docs/v3-world-map-design.md",
       "category": "document",
       "bytes": 8054,
@@ -25411,11 +25605,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 130
+          "order": 137
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 134
+          "order": 141
         }
       ]
     },
@@ -25435,11 +25629,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 148
+          "order": 155
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 152
+          "order": 159
         }
       ]
     },
@@ -25459,11 +25653,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 140
+          "order": 147
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 144
+          "order": 151
         }
       ]
     },
@@ -25483,11 +25677,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 151
+          "order": 158
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 155
+          "order": 162
         }
       ]
     },
@@ -25505,11 +25699,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 172
+          "order": 179
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 176
+          "order": 183
         }
       ]
     },
@@ -25527,11 +25721,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 223
+          "order": 230
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 227
+          "order": 234
         }
       ]
     },
@@ -25547,11 +25741,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 168
+          "order": 175
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 172
+          "order": 179
         }
       ]
     },
@@ -25571,22 +25765,22 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 152
+          "order": 159
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 156
+          "order": 163
         }
       ]
     },
     {
       "path": "engine/bondev.js",
       "category": "code",
-      "bytes": 149073,
+      "bytes": 149796,
       "domains": [
         "relationships"
       ],
-      "sha256": "439b3f9b02c100bdf21ae1ca1a92a18fb03ab7f1a277399cb7f6045fc3c9aebb",
+      "sha256": "41ec7718c3908db76a6632a81d5f034b60f998671acbe58bd17ff93d310989da",
       "lines": 861,
       "summary": "인연 사건과 말투(2026-12-03 피드백): 호감도·나이 차이에 따른 말, 스승·연인·동료·수하·제자와의 사건, 그리고 내 처지(재산·경지·명성·소속·의술·수하·정사)가 사건 안에서 여는 선택지. 선택지는 이야기의 당위가 있을 때만 붙는다. 장면에 돈 이야기가 있어야 돈으로 풀고, 다친 사람이 있어야 의술을 쓴다.",
       "registrations": [
@@ -25596,11 +25790,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 159
+          "order": 166
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 163
+          "order": 170
         }
       ]
     },
@@ -25620,11 +25814,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 180
+          "order": 187
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 184
+          "order": 191
         }
       ]
     },
@@ -25644,11 +25838,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 143
+          "order": 150
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 147
+          "order": 154
         }
       ]
     },
@@ -25669,11 +25863,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 225
+          "order": 232
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 229
+          "order": 236
         }
       ]
     },
@@ -25693,11 +25887,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 166
+          "order": 173
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 170
+          "order": 177
         }
       ]
     },
@@ -25715,11 +25909,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 227
+          "order": 234
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 231
+          "order": 238
         }
       ]
     },
@@ -25739,22 +25933,22 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 175
+          "order": 182
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 179
+          "order": 186
         }
       ]
     },
     {
       "path": "engine/cult.js",
       "category": "code",
-      "bytes": 95886,
+      "bytes": 96284,
       "domains": [
         "traits"
       ],
-      "sha256": "a021ebd481656380fdfbc07745669f581feced8b54fccf9b319dfa3722606113",
+      "sha256": "6a114815d7d7872e8473c8f8dc66754158ed4761b001591590b5c11455a837e9",
       "lines": 821,
       "summary": "마교의 정세와 피의 삶(2026-12-09 사용자: 마교가 마교스럽지 않고 오락가락한다. 강자존인데 개판이다). 1. 정마의 형세(stance): 세계 시뮬레이션에서 읽는다. 정마대전이거나 교가 정파 문파와 싸우는 중이면 전면전, 정파 여럿과 원한이 깊으면 국지전(접경의 칼부림), 그 밖에는 대치. 교의 일과 교도의 행동",
       "registrations": [
@@ -25763,11 +25957,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 185
+          "order": 192
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 189
+          "order": 196
         }
       ]
     },
@@ -25788,11 +25982,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 147
+          "order": 154
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 151
+          "order": 158
         }
       ]
     },
@@ -25811,11 +26005,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 142
+          "order": 149
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 146
+          "order": 153
         }
       ]
     },
@@ -25833,11 +26027,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 228
+          "order": 235
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 232
+          "order": 239
         }
       ]
     },
@@ -25855,11 +26049,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 170
+          "order": 177
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 174
+          "order": 181
         }
       ]
     },
@@ -25877,11 +26071,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 237
+          "order": 244
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 241
+          "order": 248
         }
       ]
     },
@@ -25901,11 +26095,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 171
+          "order": 178
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 175
+          "order": 182
         }
       ]
     },
@@ -25925,20 +26119,20 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 179
+          "order": 186
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 183
+          "order": 190
         }
       ]
     },
     {
       "path": "engine/fit.js",
       "category": "code",
-      "bytes": 76861,
+      "bytes": 77126,
       "domains": [],
-      "sha256": "b8ec3d61df5d72b58d3331d34621ae30be6d57ff79bcfb7ffb36b1e28fd9cf62",
+      "sha256": "604b1cf834677da47eca5282287646c6c1b30b6a6d010509f9551e1f2293e567",
       "lines": 600,
       "summary": "20단계 맞춤 사건(docs/p20-fit.md). life.js가 LIFE.E의 함수를 연결 지점에서 부른다. 1 떠날 곳에 까닭을 붙인다  2 다친 몸의 일  3 소속에 맞는 일(낮은 직위)  4 사문과 이웃 세력의 사이  5 맺은 인연의 첫 후속 한 생 안에서 같은 문장을 되도록 다시 쓰지 않는다",
       "registrations": [
@@ -25948,11 +26142,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 145
+          "order": 152
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 149
+          "order": 156
         }
       ]
     },
@@ -25973,11 +26167,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 133
+          "order": 140
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 137
+          "order": 144
         }
       ]
     },
@@ -25997,11 +26191,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 181
+          "order": 188
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 185
+          "order": 192
         }
       ]
     },
@@ -26021,11 +26215,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 138
+          "order": 145
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 142
+          "order": 149
         }
       ]
     },
@@ -26045,11 +26239,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 149
+          "order": 156
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 153
+          "order": 160
         }
       ]
     },
@@ -26067,11 +26261,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 141
+          "order": 148
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 145
+          "order": 152
         }
       ]
     },
@@ -26089,11 +26283,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 236
+          "order": 243
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 240
+          "order": 247
         }
       ]
     },
@@ -26113,11 +26307,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 153
+          "order": 160
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 157
+          "order": 164
         }
       ]
     },
@@ -26135,11 +26329,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 224
+          "order": 231
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 228
+          "order": 235
         }
       ]
     },
@@ -26157,11 +26351,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 177
+          "order": 184
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 181
+          "order": 188
         }
       ]
     },
@@ -26181,11 +26375,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 156
+          "order": 163
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 160
+          "order": 167
         }
       ]
     },
@@ -26203,11 +26397,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 174
+          "order": 181
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 178
+          "order": 185
         }
       ]
     },
@@ -26225,11 +26419,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 135
+          "order": 142
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 139
+          "order": 146
         }
       ]
     },
@@ -26247,23 +26441,23 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 169
+          "order": 176
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 173
+          "order": 180
         }
       ]
     },
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1250111,
+      "bytes": 1253823,
       "domains": [
         "life"
       ],
-      "sha256": "20e7d19f50d9862b0f240058c3f0d01b3c91ba0ffe2c6344dc12a0fc48cae296",
-      "lines": 10239,
+      "sha256": "b91a70582e3262ce8dc3f4ad7888e2d0a9f125153171e0fcd0429ca866f8746b",
+      "lines": 10245,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -26541,11 +26735,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 164
+          "order": 171
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 168
+          "order": 175
         }
       ]
     },
@@ -26565,11 +26759,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 184
+          "order": 191
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 188
+          "order": 195
         }
       ]
     },
@@ -26589,11 +26783,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 155
+          "order": 162
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 159
+          "order": 166
         }
       ]
     },
@@ -26613,11 +26807,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 165
+          "order": 172
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 169
+          "order": 176
         }
       ]
     },
@@ -26635,22 +26829,22 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 176
+          "order": 183
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 180
+          "order": 187
         }
       ]
     },
     {
       "path": "engine/orgs.js",
       "category": "code",
-      "bytes": 68806,
+      "bytes": 68938,
       "domains": [
         "organizations"
       ],
-      "sha256": "596a9203ac798fcd2c811bea46c81e9222a0d1a83e0deba1b147377b74d1722a",
+      "sha256": "a3627a744bc7d36e72d9b6a074f4fe2baa88fdaaffb54416d9bc95fc0e81caf2",
       "lines": 538,
       "summary": "26단계 세력의 체제(docs/p26-orgs.md, data/orgforms.js). LIFE.ORG 소속한 세력에는 형태(대문파·중소 문파·사파 문파·세가·마교·산채·개방·표국…)가 있고, 형태가 기관과 그 수장, 돈벌이, 안에서의 평판, 승진 방식, 다른 세력과의 교류를 정한다. 기관 수장은 이름 있는 사람이고 해가",
       "registrations": [
@@ -26659,11 +26853,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 162
+          "order": 169
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 166
+          "order": 173
         }
       ]
     },
@@ -26681,11 +26875,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 178
+          "order": 185
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 182
+          "order": 189
         }
       ]
     },
@@ -26701,11 +26895,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 220
+          "order": 227
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 224
+          "order": 231
         }
       ]
     },
@@ -26725,11 +26919,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 154
+          "order": 161
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 158
+          "order": 165
         }
       ]
     },
@@ -26749,11 +26943,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 150
+          "order": 157
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 154
+          "order": 161
         }
       ]
     },
@@ -26774,11 +26968,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 167
+          "order": 174
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 171
+          "order": 178
         }
       ]
     },
@@ -26796,33 +26990,33 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 137
+          "order": 144
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 141
+          "order": 148
         }
       ]
     },
     {
       "path": "engine/relationships.js",
       "category": "code",
-      "bytes": 27876,
+      "bytes": 28026,
       "domains": [
         "relationships"
       ],
-      "sha256": "191a0b6a03eb56c694cfd4cd88409538c10ecb0cbb53ce3c9526e11dc69c281f",
+      "sha256": "658fcad4e9a5a766cfa5403ecd177349c4d1ac4243bf03a9f7ad61786cf03ee2",
       "lines": 308,
       "summary": "관계의 내부 수치와 주인공이 직접 겪어 아는 사실은 별도로 보관한다.",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 235
+          "order": 242
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 239
+          "order": 246
         }
       ]
     },
@@ -26842,11 +27036,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 163
+          "order": 170
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 167
+          "order": 174
         }
       ]
     },
@@ -26865,22 +27059,22 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 173
+          "order": 180
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 177
+          "order": 184
         }
       ]
     },
     {
       "path": "engine/scene.js",
       "category": "code",
-      "bytes": 85307,
+      "bytes": 85788,
       "domains": [
         "events"
       ],
-      "sha256": "16bf0d878ae61353c0a4da0f1ef388784ff7f8aec4a5901fe519ee84b097adcd",
+      "sha256": "0d5fe3da653c2519782975d6fc229840d5ca2dfe7bf515e18b9f053d5ddd3bb1",
       "lines": 550,
       "summary": "25단계: 싸움을 장면으로. 버튼 한 번에 결과가 쏟아지지 않고, 대치 → 교전(난전) → 전환점 → 끝과 그 뒤로 나누어 장면마다 상황을 읽고 그에 맞는 선택을 한다. 판정의 바탕은 그대로(무위·승산)이고, 선택이 흐름(기세)을 바꿔 마지막 판정에 실린다. 자동 진행·헤드리스는 예전처럼 한 번에 끝난다. 싸우는 도중의 ",
       "registrations": [
@@ -26889,11 +27083,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 139
+          "order": 146
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 143
+          "order": 150
         }
       ]
     },
@@ -26913,20 +27107,20 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 160
+          "order": 167
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 164
+          "order": 171
         }
       ]
     },
     {
       "path": "engine/sectyear.js",
       "category": "code",
-      "bytes": 20936,
+      "bytes": 21214,
       "domains": [],
-      "sha256": "f9ec8da528604ee6cbdad536bf715481ee86dedad47e0e71c21615575ce09a75",
+      "sha256": "8c216a29d141b493ae0d365738587e68a36c87bfaae8e3e3e396e45d302d60c6",
       "lines": 180,
       "summary": "사문의 한 해(LIFE.SY). 2026-12-14 사용자: - 사문에서 무공을 배우고 서로 성장한다는 느낌이 전혀 없다. 산문에서 배우는 성취가 없다시피 하다. 이벤트 여러 개 받기 같다 - 자하각 같은 이름이 뜨는데 무엇인지 몰라 뭘 해야 할지 모르겠다. 각·당마다 조건·입문 심사·경쟁률·필요조건이 있을 법한데 없다 ",
       "registrations": [
@@ -26935,11 +27129,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 146
+          "order": 153
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 150
+          "order": 157
         }
       ]
     },
@@ -26958,22 +27152,22 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 158
+          "order": 165
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 162
+          "order": 169
         }
       ]
     },
     {
       "path": "engine/speech.js",
       "category": "code",
-      "bytes": 78525,
+      "bytes": 78667,
       "domains": [
         "relationships"
       ],
-      "sha256": "65636ade9de8a7c22d9598a877c07840ef181040e745c4613e752d5270c28333",
+      "sha256": "f24d86ac1ec5dbe44ac0c8b6dc6681925730fcb958cfac25b271fa2c0de26d18",
       "lines": 874,
       "summary": "말씨 체계(2026-12-03 피드백): 누가 누구에게 어떤 말씨로 말하는가. 사람의 말은 어디서 지어졌든 마지막에 여기를 지난다. 화자와 나 사이의 나이·문파 직책·사승·혈연·신분·명성· 호감·적대·성별·내 직위로 말단계(합쇼·해요·하오·하게·해·해라)와 호칭을 정하고, 문장 끝 어미와 인칭을 그 단계로 고친다. 성정 ",
       "registrations": [
@@ -26982,11 +27176,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 218
+          "order": 225
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 222
+          "order": 229
         }
       ]
     },
@@ -27006,11 +27200,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 144
+          "order": 151
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 148
+          "order": 155
         }
       ]
     },
@@ -27028,11 +27222,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 219
+          "order": 226
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 223
+          "order": 230
         }
       ]
     },
@@ -27050,11 +27244,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 239
+          "order": 246
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 257
+          "order": 264
         }
       ]
     },
@@ -27074,11 +27268,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 134
+          "order": 141
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 138
+          "order": 145
         }
       ]
     },
@@ -27107,11 +27301,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 132
+          "order": 139
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 136
+          "order": 143
         }
       ]
     },
@@ -27135,11 +27329,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 157
+          "order": 164
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 161
+          "order": 168
         }
       ]
     },
@@ -27157,11 +27351,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 238
+          "order": 245
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 242
+          "order": 249
         }
       ]
     },
@@ -27179,11 +27373,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 131
+          "order": 138
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 135
+          "order": 142
         }
       ]
     },
@@ -27203,11 +27397,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 136
+          "order": 143
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 140
+          "order": 147
         }
       ]
     },
@@ -27223,11 +27417,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 234
+          "order": 241
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 238
+          "order": 245
         }
       ]
     },
@@ -27247,11 +27441,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 186
+          "order": 193
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 190
+          "order": 197
         }
       ]
     },
@@ -27271,11 +27465,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 182
+          "order": 189
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 186
+          "order": 193
         }
       ]
     },
@@ -27293,11 +27487,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 183
+          "order": 190
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 187
+          "order": 194
         }
       ]
     },
@@ -27324,12 +27518,34 @@
       ]
     },
     {
+      "path": "engine/worldevents.js",
+      "category": "code",
+      "bytes": 15429,
+      "domains": [],
+      "sha256": "97517ecbf4dca6901f736536d9840a5dcf162898d01d9b9a7cc57cfe81788446",
+      "lines": 260,
+      "summary": "세계 사건: 세계 층(engine/worldgen.js)의 갈등·은원·인연이 생에 닿는 갈림길. 설계: docs/v3-world-story.md 11장. 사건 정의는 data/wev_*.js가 G.WORLDEVENTS에 넣는다. 이 파일은 고르기·보여 주기·결과 적용만 한다. - 계기(on): arc(올해 장면이 난 갈등",
+      "registrations": [
+        "WEV"
+      ],
+      "loadedBy": [
+        {
+          "entrypoint": "index.html",
+          "order": 130
+        },
+        {
+          "entrypoint": "v2/index.html",
+          "order": 134
+        }
+      ]
+    },
+    {
       "path": "engine/worldgen.js",
       "category": "code",
-      "bytes": 63889,
+      "bytes": 69128,
       "domains": [],
-      "sha256": "f560a0369481bad2760fcec3e6070977bb4dca589f5bac3c2125afdb377e3611",
-      "lines": 820,
+      "sha256": "755c93c968e80af18cea6d33e079927f06e9687859199d6f88d3983a4e3307f7",
+      "lines": 870,
       "summary": "시드 배치 층 2판(docs/v3-world-story.md): 사람이 일을 만든다. 2026-12-16 사용자: 큰 줄기는 그대로, 샌드박스 월드 젠처럼 영물·세력 따위를 시드로 배치하고 세력이 움직이며 서로 영향받게. 1차원 말고 깊게. - 자리의 사람: 땅을 쥔 세력마다 수장(세계 모의의 수장)·장로·후계를 둔다. ",
       "registrations": [],
       "loadedBy": [
@@ -27346,10 +27562,10 @@
     {
       "path": "engine/worldlife.js",
       "category": "code",
-      "bytes": 21132,
+      "bytes": 22507,
       "domains": [],
-      "sha256": "83fa5026574be6c235bd0a39d10f85660dceaf8cd72f1d394c07ebcafcabba78",
-      "lines": 284,
+      "sha256": "ad3c057794a2351b671c47c6b3be3d876c46a2ab1a00d316826eb6e931c74653",
+      "lines": 291,
       "summary": "세계 층(engine/worldgen.js 2판)과 생을 잇는다. 설계: docs/v3-world-story.md 4장. - 태어난 자리: 고향 둘레의 갈등·배치물·고을 주인 가운데 가장 가까운 것 하나가 집안의 처지가 된다. 어린 날 어른들의 말로 듣는다 - 귀: 들리는 거리 안의 장면이 그해 기록에 온다(한 해 셋까지",
       "registrations": [
         "WGL"
@@ -27392,11 +27608,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 283459,
+      "bytes": 283836,
       "domains": [
         "presentation"
       ],
-      "sha256": "3e62f130d284eadb3abe25e3c059e5b7b95f07221f70ca06136a44fb4739c4b7",
+      "sha256": "e67772b3af03686c766a79b15f40a8f4fc6ef862356d5dbeee1a84bc0447b5e4",
       "lines": 1975
     },
     {
@@ -29102,6 +29318,16 @@
       "registrations": []
     },
     {
+      "path": "tools/check_worldevents.js",
+      "category": "tool",
+      "bytes": 7340,
+      "domains": [],
+      "sha256": "29411473c22abf6335a19c4f6384575442568172b0ea29934bf90599972d550c",
+      "lines": 83,
+      "summary": "세계 사건(engine/worldevents.js, data/wev_*.js) 점검. 규칙: docs/v3-world-events.md 1) 정의: 수, id 겹침, 계기·선택지 꼴, 뒷일(fx.later) 대상이 있는지 2) 생: 출신마다 여러 생을 자동으로 굴리며 아직 안 나온 사건을 먼저 부른다(WEV.prefer)",
+      "registrations": []
+    },
+    {
       "path": "tools/chronicle150.js",
       "category": "tool",
       "bytes": 3791,
@@ -30092,10 +30318,10 @@
     {
       "path": "tools/test_v3.js",
       "category": "tool",
-      "bytes": 62217,
+      "bytes": 63132,
       "domains": [],
-      "sha256": "35144c8461d39e1c57fecced1b9e1a1a0196903e86a2f1c697c5811298306555",
-      "lines": 571,
+      "sha256": "64fcd81036be7d050ea734a18e55aab2894cf871ee940d9aa8a9c88a09c4e09b",
+      "lines": 576,
       "summary": "v3 회귀 시험. 한 번 고친 것이 다시 깨지지 않게 묶어 둔다(2026-12-15 사용자: 회귀는 시험으로 고정). 두 층으로 본다. 1. 단위: 숫자를 말로 바꾸기, 조건 블록, 세력 낱말 사전처럼 글을 만드는 함수의 입력과 출력. 2. 생: 열두 출신을 정해진 시드로 끝까지 돌린 기록 전체에 불변식을 건다. - 숫자",
       "registrations": []
     },
@@ -30279,33 +30505,33 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 240
+          "order": 247
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 258
+          "order": 265
         }
       ]
     },
     {
       "path": "ui/core.js",
       "category": "code",
-      "bytes": 159527,
+      "bytes": 159929,
       "domains": [
         "presentation"
       ],
-      "sha256": "2b556fe7a0cdbf20ba67224a8ba71568852a8a10591ab2235908f36c2d2d6761",
+      "sha256": "b3f743d84ddfade3b598801815d48601e1488a34763fc38909e08a749c35bbfa",
       "lines": 1504,
       "summary": "화면 버전들이 함께 쓰는 부분(9-56): 기록·해금·그림 고르기·진행. 화면 그리기는 버전마다 따로 한다 기록 역추적(2026-12-15 사용자: 기록만으로 사건이나 능력치를 되짚을 수 있게). 갈림길마다 어느 사건에서 나왔는지, 누가 골랐는지, 그때의 경지·내공·깨달음·명성·소속을 짧게 남긴다.",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 241
+          "order": 248
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 259
+          "order": 266
         }
       ]
     },
@@ -30325,31 +30551,31 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 247
+          "order": 254
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 267
+          "order": 274
         }
       ]
     },
     {
       "path": "ui/mapui.js",
       "category": "code",
-      "bytes": 15452,
+      "bytes": 15584,
       "domains": [],
-      "sha256": "d1cae3aeb4c1956773c5b95a36e571c991477bbd2f2cfed844c603698b7d8218",
+      "sha256": "0a1f9b1c3760fd7354ee78e0c057a6947aa275317985f30bda1777a200578410",
       "lines": 133,
       "summary": "지도 탭과 큰 지도 창(v3 세력 지도). 그림은 ui/worldmap.js(WMAP), 자료는 LIFE.mapData가 맡는다. v2/index.html과 index.html이 같이 쓴다. 이 파일의 함수는 쪽 스크립트의 P_·L·esc·$·mapSel·mapAll·pane·tabs·PLACE_T를 부를 때 쓴다. 설계",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 244
+          "order": 251
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 262
+          "order": 269
         }
       ]
     },
@@ -30367,11 +30593,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 245
+          "order": 252
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 265
+          "order": 272
         }
       ]
     },
@@ -30389,11 +30615,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 246
+          "order": 253
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 266
+          "order": 273
         }
       ]
     },
@@ -30409,11 +30635,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 243
+          "order": 250
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 261
+          "order": 268
         }
       ]
     },
@@ -30439,7 +30665,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 264
+          "order": 271
         }
       ]
     },
@@ -30528,7 +30754,7 @@
       "category": "entrypoint",
       "bytes": 4294,
       "domains": [],
-      "sha256": "96d5ea1aed9ab7b6f0ba6589a7ea86a00ad7ee0599bbbc53b1db58b941a479e0",
+      "sha256": "9717bec6c22cbcd2f952260689886d90a3495025cae501548f4173823b3fcfcf",
       "lines": 76
     },
     {
@@ -30586,7 +30812,7 @@
       "category": "entrypoint",
       "bytes": 1702,
       "domains": [],
-      "sha256": "ae491b1b9f23e5faef8def4793ef64976f13f2dec314c7af2088a0983512c705",
+      "sha256": "9a02b3898f0f770e668ddc57c58b0311ef0ce13f006480ab883c9691341826ba",
       "lines": 38
     },
     {
@@ -30848,10 +31074,10 @@
     {
       "path": "v2/combat/draft/wakefx.js",
       "category": "code",
-      "bytes": 42357,
+      "bytes": 47176,
       "domains": [],
-      "sha256": "7a6fd23b349062d384144ab47c61d3c1d651e4ae2e13119081560aebc012f876",
-      "lines": 334,
+      "sha256": "488a3df68d12de84f0803ecbdcae711ae2dd803c5b994580f51fff405e916ff1",
+      "lines": 354,
       "summary": "싸움 중 깨달음 연출 — 수묵(2026-12-15 세 번째로 다시 씀). 사용자: 빛나는 선·별 모양은 짜치고 억지다, 전문가의 먹 모양 중국 무협풍 모션그래픽을 배워서 만들라, 건너뛸 수 있게(Esc·버튼). 참고한 만듦새(수묵 스킬 이펙트 작례들): 빛을 쓰지 않고 먹으로 그린다 — · 붓자국이 지나가는 방향으로 차례",
       "registrations": [],
       "loadedBy": [
@@ -30903,11 +31129,11 @@
       "loadedBy": [
         {
           "entrypoint": "index.html",
-          "order": 226
+          "order": 233
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 230
+          "order": 237
         }
       ]
     },
@@ -31225,7 +31451,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 250
+          "order": 257
         }
       ]
     },
@@ -31243,7 +31469,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 251
+          "order": 258
         }
       ]
     },
@@ -31261,7 +31487,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 263
+          "order": 270
         }
       ]
     },
@@ -31279,7 +31505,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 248
+          "order": 255
         }
       ]
     },
@@ -31297,7 +31523,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 252
+          "order": 259
         }
       ]
     },
@@ -31315,7 +31541,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 249
+          "order": 256
         }
       ]
     },
@@ -31333,7 +31559,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 244
+          "order": 251
         }
       ]
     },
@@ -31351,7 +31577,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 245
+          "order": 252
         }
       ]
     },
@@ -31369,7 +31595,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 243
+          "order": 250
         }
       ]
     },
@@ -31387,7 +31613,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 247
+          "order": 254
         }
       ]
     },
@@ -31405,7 +31631,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 246
+          "order": 253
         }
       ]
     },
@@ -31425,7 +31651,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 254
+          "order": 261
         }
       ]
     },
@@ -31446,7 +31672,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 255
+          "order": 262
         }
       ]
     },
@@ -31474,18 +31700,18 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 253
+          "order": 260
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 321959,
+      "bytes": 322440,
       "domains": [
         "presentation"
       ],
-      "sha256": "e3d24e21373013dc448c37ba438ce17da799d6846f103b6c0d453a50ccc33dcf",
+      "sha256": "3b81feb392f255cf68435d663ed95789b847bfc3d2186aa2c5bcd6878c4072a7",
       "lines": 2217
     },
     {
@@ -31520,7 +31746,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 256
+          "order": 263
         }
       ]
     },
@@ -31538,7 +31764,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 268
+          "order": 275
         }
       ]
     },
@@ -32333,6 +32559,48 @@
     {
       "source": "index.html",
       "target": "engine/worldlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/worldevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_arc.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_tie.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_bond.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_house.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_site.js",
       "kind": "script-src",
       "exists": true
     },
@@ -34457,6 +34725,48 @@
     {
       "source": "v2/index.html",
       "target": "engine/worldlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/worldevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_arc.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_tie.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_bond.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_house.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_site.js",
       "kind": "script-src",
       "exists": true
     },

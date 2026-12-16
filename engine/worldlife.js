@@ -89,13 +89,17 @@ WGL.year = function* (P, evs) {
       i.say(P, `${n === 2 ? '<b>가까운 일</b>: ' : '세상: '}${e.t}${tr ? ` <span class="truth">${tr}</span>` : ''}`, 'world');
       if (n >= 1) P.wgNear = P.year;
     }
-    // 속만 있는 일(조용히 거둔 배치물 따위)도 그 자리·그 세력 사람에게는 들린다
-    for (const e of evs.filter(e => e.lay && !e.t && e.tr && sees(P, e) && near(P, e) >= 1).slice(0, 1)) { (P.wgKnown = P.wgKnown || []).push(e.id); i.say(P, `<b>아무도 모르는 일</b>: ${e.tr}`, 'world'); }
+    // 속만 있는 일(조용히 거둔 배치물, 몰래 맺은 정 따위)도 그 자리·그 세력 사람에게는 들린다.
+    // 이런 장면은 겉글이 없어 세계 모의의 사건 목록(ctx.ev)에 오르지 않으므로 층의 기록에서 직접 읽는다
+    const sec = w.wg.lore.slice(P.wgLi == null ? w.wg.lore.length : P.wgLi).filter(e => e.y <= P.year && !e.t && e.tr);
+    for (const e of sec.filter(e => sees(P, e) && near(P, e) >= 1).slice(0, 1)) { (P.wgKnown = P.wgKnown || []).push(e.id); i.say(P, `<b>아무도 모르는 일</b>: ${e.tr}`, 'world'); }
   }
   yield* hear(P, evs);
   yield* hands(P, evs); if (!P.alive) return;
   yield* truth(P, evs); if (!P.alive) return;
   yield* comeback(P); if (!P.alive) return;
+  P.wgLi = w.wg.lore.length;
+  if (LIFE.WEV) { yield* LIFE.WEV.year(P, evs); if (!P.alive) return; } // 세계 사건(engine/worldevents.js)
   // 박자: 내 둘레에 여섯 해 넘게 아무 일이 없으면, 이미 있는 까닭 하나에 불을 붙인다
   if (P.age >= 10 && P.year - (P.wgNear || P.year - 3) >= 6) { WG().kindle(w, P.place, P.year); P.wgNear = P.year; }
 };
@@ -148,7 +152,7 @@ function* hands(P, evs) {
       if (ch === 0) {
         const ok = i.check(P, '풍모', 55).ok || i.check(P, '지략', 55).ok;
         i.say(P, `▸ 말을 전하러 간다`, 'pick');
-        if (ok) { WG().nudge(w, a.id, -1); i.say(P, `${i.J(foeN, '이가')} 끝까지 들었다. 대답은 없었지만 칼에 손을 올리지도 않았다. 돌아오는 길이 가벼웠다.`, 'ok'); if (foeP) WGL.face(P, foeP.id, '아는 사람'); P.merit = (P.merit || 0) + 10; }
+        if (ok) { WG().nudge(w, a.id, -1); i.say(P, `${i.J(foeN, '이가')} 끝까지 들었다. 대답은 없었지만 칼에 손을 올리지도 않았다. 돌아오는 길이 가벼웠다.`, 'ok'); if (foeP) { WGL.face(P, foeP.id, '아는 사람'); if (LIFE.WEV) LIFE.WEV.addTie(P, foeP.id, '은', '칼 대신 말을 들고 왔다'); } P.merit = (P.merit || 0) + 10; }
         else { WG().nudge(w, a.id, 1); i.say(P, `말이 꼬였다. ${i.J(foeN, '은는')} 내 말을 사문의 협박으로 들었다. 등 뒤에서 칼 뽑는 소리가 났다.`, 'ng'); }
       } else if (ch === 1) {
         i.say(P, `▸ 칼을 차고 따라간다`, 'pick');
@@ -170,7 +174,7 @@ function* hands(P, evs) {
       if (n === foe) i.say(P, `맞은편 맨 앞에 ${i.J(foeN, '이가')} 서 있었다.`, 'act');
       const r = yield* i.fightAsk(P, n, a.whyT || '결판', { lethal: true });
       if (!P.alive) return;
-      if (r && r.win) { WG().help(w, a.id, m.fid, 0.4); P.merit = (P.merit || 0) + 30; i.addFame(P, 40); i.say(P, `길을 텄다. ${i.J(myN, '이가')} 내 어깨를 한 번 쳤다.`, 'ok'); if (n === foe) i.meet(P, foe, '원수'); }
+      if (r && r.win) { WG().help(w, a.id, m.fid, 0.4); P.merit = (P.merit || 0) + 30; i.addFame(P, 40); i.say(P, `길을 텄다. ${i.J(myN, '이가')} 내 어깨를 한 번 쳤다.`, 'ok'); if (n === foe) { i.meet(P, foe, '원수'); if (LIFE.WEV) LIFE.WEV.addTie(P, foeP.id, '원', `${a.whyT || '결판'}에서 나에게 졌다`); } }
       else i.say(P, '밀려났다. 결판은 어른들 손으로 넘어갔다.', 'muted');
     } else {
       i.say(P, '▸ 다친 사람 곁을 지킨다', 'pick');
@@ -182,7 +186,7 @@ function* hands(P, evs) {
         i.say(P, `사흘째 밤, 지붕 위에서 기와 밟는 소리가 났다. 저쪽이 마무리하러 온 것이다.`, 'act');
         const r = yield* i.fightAsk(P, k, '지키는 밤', { lethal: true });
         if (!P.alive) return;
-        if (r && r.win) { if (n) { n.bond = (n.bond || 0) + 35; i.meet(P, n, '은인'); } hurtP.saved = P.year; i.say(P, `물리쳤다. ${i.J(WG().disp(w, hurtP), '이가')} 누운 채로 내 이름을 물었다.`, 'ok'); }
+        if (r && r.win) { if (n) { n.bond = (n.bond || 0) + 35; i.meet(P, n, '은인'); } if (LIFE.WEV) LIFE.WEV.addTie(P, hurtP.id, '은', '자객이 든 밤에 곁을 지켰다'); hurtP.saved = P.year; i.say(P, `물리쳤다. ${i.J(WG().disp(w, hurtP), '이가')} 누운 채로 내 이름을 물었다.`, 'ok'); }
         else { hurtP.dead = P.year; i.say(P, `막지 못했다. 아침에 보니 ${i.J(WG().disp(w, hurtP), '은는')} 이미 숨이 없었다.`, 'ng'); }
       } else { if (n) n.bond = (n.bond || 0) + 15; i.say(P, `아무 일 없이 열흘이 지났다. ${i.J(WG().disp(w, hurtP), '이가')} 자리에서 일어나 앉으며 고개를 끄덕였다.`, 'ok'); }
     }
@@ -202,7 +206,7 @@ function* truth(P, evs) {
     const text = `${e.tr} ${A.n}에서는 아직 짐승이나 사고로 알고 있다.`;
     const ch = P.auto ? autoCh(P) : yield { ask: '아는 것', text, month: P.month, options: [[`${A.n}에 알린다`, '피값이 제자리를 찾는다'], ['값을 받고 판다', '돈이 되지만 누군가 기억한다'], ['묻어 둔다', '']] };
     i.say(P, text, 'world');
-    if (ch === 0) { i.say(P, `▸ ${A.n}에 알린다`, 'pick'); WG().reveal(w, a.id, P.year, P.name); i.addFame(P, 20); i.say(P, `${A.n} 사람들이 내 말을 받아 적었다. 그날부터 ${culprit ? WG().disp(w, culprit) + '의' : '그 사람의'} 이름이 그쪽 산문에서 오르내렸다.`, 'ok'); if (culprit) WGL.face(P, culprit.id, '원수'); }
+    if (ch === 0) { i.say(P, `▸ ${A.n}에 알린다`, 'pick'); WG().reveal(w, a.id, P.year, P.name); i.addFame(P, 20); i.say(P, `${A.n} 사람들이 내 말을 받아 적었다. 그날부터 ${culprit ? WG().disp(w, culprit) + '의' : '그 사람의'} 이름이 그쪽 산문에서 오르내렸다.`, 'ok'); if (culprit) { WGL.face(P, culprit.id, '원수'); if (LIFE.WEV) LIFE.WEV.addTie(P, culprit.id, '원', '가려 둔 일을 내가 드러냈다'); } }
     else if (ch === 1) { i.say(P, '▸ 값을 받고 판다', 'pick'); P.wealth = (P.wealth || 0) + 20; WG().reveal(w, a.id, P.year, null); i.say(P, `하오문 사람이 은자를 세어 주었다. 말은 내 손을 떠났다. ${B.n}에서도 누가 팔았는지 곧 알게 될 것이다.`, 'muted'); P.wgFoes = (P.wgFoes || []).concat([{ fid: B.id, n: B.n, k: '판 말', y: P.year, place: P.place }]); }
     else i.say(P, '▸ 묻어 둔다', 'pick');
     return;
@@ -266,7 +270,10 @@ WGL.view = function (P) {
   const ST = ['불씨', '시비', '피를 봄', '결판'];
   const debts = WG().liveArcs(w, id).filter(a => !a.blind && a.b).map(a => ({ k: a.k === '피값' ? '피의 빚' : a.k === '경계' ? '경계 다툼' : a.k === '수탈' ? '수탈' : a.k, o: (w.F[a.a === id ? a.b : a.a] || {}).n, st: ST[a.st] })).filter(x => x.o);
   const people = WG().people(w, id).map(p => WG().disp(w, p));
-  return { goal, pacts, debts, people };
+  // 나와 세계 사람 사이의 은원(engine/worldevents.js): 살아 있는 사람만, 최근 것부터
+  const TL = { 은: '내게 은혜를 입었다', 빚: '내가 은혜를 입었다', 원: '나를 원망한다', 원수: '내 원수', 의형제: '의형제', 정: '마음을 준 사이' };
+  const ties = (P.wgTies || []).slice().sort((a, b) => b.y - a.y).map(t => { const p = WG().person(w, t.pid); return p && !p.dead && !p.gone ? { n: `${(w.F[p.fid] || {}).n ? w.F[p.fid].n + '의 ' : ''}${WG().disp(w, p)}`, k: t.k, l: TL[t.k] || t.k } : null; }).filter(Boolean).slice(0, 6);
+  return { goal, pacts, debts, people, ties };
 };
 // 연대기: 이 세계에서 있었던 일(최근 것부터). 내가 속을 아는 일은 속까지
 WGL.chronicle = function (P, n = 40) {

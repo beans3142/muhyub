@@ -116,6 +116,7 @@
 | design-reference | [docs/v3-audit.md](../../../docs/v3-audit.md) | v3 게임 전체 감사 (2026-12-15) | — |
 | design-reference | [docs/v3-design.md](../../../docs/v3-design.md) | v3 설계: 자유도와 상호작용 | — |
 | design-reference | [docs/v3-progress.md](../../../docs/v3-progress.md) | v3 진행 기록 | — |
+| design-reference | [docs/v3-world-events.md](../../../docs/v3-world-events.md) | 세계 사건 작성 규칙 | — |
 | design-reference | [docs/v3-world-map-design.md](../../../docs/v3-world-map-design.md) | v3 세력 지도 — 디자인 명세 | — |
 | design-reference | [docs/v3-world-prd.md](../../../docs/v3-world-prd.md) | v3 세계: 시드로 만드는 천하와 세력 지도 — 요구사항(PRD) | — |
 | design-reference | [docs/v3-world-story.md](../../../docs/v3-world-story.md) | v3 세계 층 2판: 사람이 일을 만든다 | — |
