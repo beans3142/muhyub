@@ -199,7 +199,7 @@ function gunsoYear(P) {
     if (!L.alive || L.kind !== '방회' || P.R() >= 0.015) continue;
     const ov = overOf(P, L); if (!ov) continue;
     L.alive = false; L.closedY = P.year; L.absorbed = true; L.into = ov.id; (st(P).gunsoEaten = (st(P).gunsoEaten || 0) + 1);
-    if (L.seen) I().say(P, `${rg === P.region ? '' : '소식: '}${J(L.n, '이가')} 간판을 내리고 ${ov.n}의 향(香) 하나가 되었다. 이제 그 ${/물/.test((G.PLACES2[L.at] || {}).t || '') ? '나루' : '거리'}의 몫은 ${ov.n}로 올라간다.`, 'muted');
+    if (L.seen) I().say(P, `${rg === P.region ? '' : '소식: '}${J(L.n, '이가')} 간판을 내리고 ${ov.n}의 향(香) 하나가 되었다. 이제 그 ${/물/.test((G.PLACES2[L.at] || {}).t || '') ? '나루' : '거리'}의 몫은 ${J(ov.n, '으로')} 올라간다.`, 'muted');
   }
 }
 function news(P) {

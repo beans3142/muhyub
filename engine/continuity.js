@@ -18,7 +18,7 @@ C.study=function(P,amount,source){
  if(s.progress>=100&&!was){s.learned=true;I().loseTrait(P,'문맹');I().say(P,'서툴지만 짧은 글월을 혼자 읽고 답을 적었다. 외운 소리와 글자가 비로소 맞물렸다.','big');}return s;
 };
 C.nearFamily=P=>(P.bonds||[]).filter(n=>n.alive!==false&&!n.apart&&['아버지','어머니','형제자매','배우자','자식'].some(r=>n.rels?.includes(r))&&C.contact(P,n)==='visit');
-C.familySummary=P=>P.captivity?`${P.captivity.owner||(P.captivity.fid&&G.FACTIONS?.find?.(f=>f.id===P.captivity.fid)?.n)||'붙잡힌 곳'}에서 일을 하며 지냈다. 가족 곁으로 돌아갈 자유는 없었다.`:P.jail?'옥 안에서 한 해를 보냈다. 바깥의 가족 소식은 닿는 만큼만 들었다.':P.flags.wasSold&&!C.nearFamily(P).length?'나를 판 집으로 돌아가지 않았다. 지금 머무는 곳에서 품을 팔고 살림을 꾸렸다.':!C.nearFamily(P).length?'곁에 함께 사는 식구는 없었다. 지금 머무는 곳의 살림을 돌보며 지냈다.':null;
+C.familySummary=P=>P.captivity?`${P.captivity.owner||(P.captivity.fid&&G.FACTIONS?.find?.(f=>f.id===P.captivity.fid)?.n)||'붙잡힌 곳'}에서 일을 하며 지냈다. 가족 곁으로 돌아갈 자유는 없었다.`:P.jail?'옥 안에서 한 해를 보냈다. 바깥의 가족 소식은 닿는 만큼만 들었다.':P.flags.wasSold&&!C.nearFamily(P).length?'나를 판 집으로 돌아가지 않았다. 지금 머무는 곳에서 품을 팔고 살림을 꾸렸다.':!C.nearFamily(P).length?['곁에 함께 사는 식구는 없었다. 지금 머무는 곳의 살림을 돌보며 지냈다.','혼자 사는 살림이라 손 갈 데가 적었다. 끼니와 잠자리만 챙겼다.','기다리는 식구 없이 한 해를 보냈다. 빈 방에 혼자 등잔을 켜는 날이 많았다.','집안일이라 해 봐야 내 한 몸 건사하는 것이었다.'][(P.flags.famSumN=(P.flags.famSumN||0)+1)%4]/* 한 생에 같은 줄 네 번(2026-12-17 정독) */:null;
 C.memory=(P,n,k)=>(C.state(P).shared[C.key(n)]||[]).filter(e=>!k||e.kind===k);
 C.shared=function(P,n,kind,text,detail={}){if(!n)return;const a=C.state(P).shared[C.key(n)]||(C.state(P).shared[C.key(n)]=[]);const key=[P.year,P.month,kind,detail.event||text].join(':');if(a.some(e=>e.key===key))return;a.push({key,year:P.year,month:P.month,kind,text,...detail});if(a.length>40)a.shift();L.RP?.note(P,n,'together',{t:text});};
 C.allowed=function(P,t){
@@ -34,7 +34,7 @@ C.allowed=function(P,t){
 };
 C.before=function(P,t){
  t=L.ED?L.ED.template(P,t):t;let x=t;const prev=C.state(P).events[t.id];
- if(prev&&prev.lastYear<P.year&&P.year-prev.lastYear<6){x={...x,s:`지난번에는 「${prev.choice}」라고 마음먹고 움직였다. ${prev.success?'그 일은 마무리됐지만':'뜻대로 되지 않아'} 이번에는 그 뒤의 사정부터 살폈다. `+x.s};}
+ if(prev&&prev.lastYear<P.year&&P.year-prev.lastYear<6){x={...x,s:`지난번에는 「${String(prev.choice).replace(/\s*「[^」]*」\s*$/,'').replace(/\s*\([^)]*\)\s*$/,'')}」라고 마음먹고 움직였다. ${prev.success?'그 일은 마무리됐지만':'뜻대로 되지 않아'} 이번에는 그 뒤의 사정부터 살폈다. `+x.s};}
  if(t.id==='s_army_raid'&&P.career==='military'){
   const m=C.military(P);if(m.rank===0)x={...x,s:'산채를 치라는 명이 내려왔다. 나는 창을 든 군졸로 대열에 섰다. 지휘관이 지도를 짚고 경로를 정했다. 내게 맡긴 것은 앞길의 흔적과 퇴로를 살피는 일이었다. 고참이 낮게 물었다. "우리 조는 어디로 가면 좋겠나? 본 게 있으면 조장께 알려 드리게."',ch:x.ch.map(c=>({...c,t:c.t.replace('명한다','조장에게 건의한다').replace('이끈다','조와 함께 따른다'),r:{ok:['조장이 내 건의를 듣고 대열의 역할을 나눴다. 나는 맡은 길을 지켰다. 돌아온 뒤 내 이름과 맡았던 일이 군공 장부에 적혔다.'],bad:['맡은 길에서 적의 저항에 밀렸다. 고참의 신호에 맞춰 물러나 부상자를 진 안으로 옮겼다. 지휘관이 실패한 지점부터 다시 물었다.']}}))};
  }

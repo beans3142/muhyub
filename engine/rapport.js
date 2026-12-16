@@ -164,7 +164,7 @@ RP.lead = function (P, n, body, t, visit) {
   if (!(n.rels || []).length && !(n.mem || []).length) return null;
   const s = S(P); s.nLead++;
   if (SAD.test(body || '') || (t && /^(lf_parent_death|ms_master_dies)$/.test(t.id))) return null;
-  if (/남에게 들었|전해 들|소문이|말이 줄었|아무 말도 하지 않|눈을 피|등을 돌|소식이 왔|서신이 왔|빚쟁이|금이 갔|틀어졌/.test(body || '')) return null; // 그 사람이 눈앞에 없거나 사이가 틀어진 장면에서 '그때 진 빚, 잊지 않았다'를 하지 않는다(2026-12-08)
+  if (/전갈|기별이 왔|앓아누웠다는|편지가 왔|글월이 왔|남에게 들었|전해 들|소문이|말이 줄었|아무 말도 하지 않|눈을 피|등을 돌|소식이 왔|서신이 왔|빚쟁이|금이 갔|틀어졌/.test(body || '')) return null; // 그 사람이 눈앞에 없거나 사이가 틀어진 장면에서 '그때 진 빚, 잊지 않았다'를 하지 않는다(2026-12-08)
   if (n.rpLeadY === P.year && P.R() < 0.75) return null;
   const hasQ = /"|“/.test(body || ''), last=n.lastPhysical??n.met, gap = last==null?0:Math.max(0,P.year-last);
   let pre = '', q = false;
@@ -331,7 +331,7 @@ reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P
   /* 해마다 같은 두 문장이 되풀이되지 않게 찾아간 횟수로 장면을 바꾼다(2026-12-08 QA: 「사부의 처소」가 세 해 내리 같은 글) */
   const vn = T.rpVisit = (T.rpVisit || 0) + 1, back = T.rpBack === P.year - 1;
   const head = away ? `옛 스승 ${J(T.name, '을를')} 찾아갔다. ` : [`저녁 무렵 사부 ${T.name}의 처소에 불이 켜져 있었다. `, `사부 ${J(T.name, '이가')} 마당에서 혼자 검을 닦고 있었다. `, `새벽 수련이 끝나고 사부 ${J(T.name, '이가')} 나를 따로 불러 세웠다. `, `비 오는 날, 사부 ${T.name}의 방에 찻물 끓는 소리가 났다. `][(vn - 1) % 4];
-  const ask0 = m ? [`「${m.def.n}」의 한 대목이 몇 달째 막혀 있다.`, `「${m.def.n}」${(c => c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '을' : '를')(m.def.n.charCodeAt(m.def.n.length - 1))} 펼칠 때마다 같은 자리에서 손이 멈춘다.`, `「${m.def.n}」이 손에는 붙었는데 왜 그렇게 하는지는 아직 모른다.`, `「${m.def.n}」의 다음 마디가 보일 듯 말 듯 하다.`][(vn - 1) % 4] : '물을 것이 쌓여 있다.';
+  const ask0 = m ? [`「${m.def.n}」의 한 대목이 몇 달째 막혀 있다.`, `「${m.def.n}」${(c => c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '을' : '를')(m.def.n.charCodeAt(m.def.n.length - 1))} 펼칠 때마다 같은 자리에서 손이 멈춘다.`, `「${m.def.n}」${(c => c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '이' : '가')(m.def.n.charCodeAt(m.def.n.length - 1))} 손에는 붙었는데 왜 그렇게 하는지는 아직 모른다.`, `「${m.def.n}」의 다음 마디가 보일 듯 말 듯 하다.`][(vn - 1) % 4] : '물을 것이 쌓여 있다.';
   const text = `${head}${back ? '지난해에는 문 앞에서 돌아섰다. ' : ''}${op || ask0}`;
   const secretOk = (P, T) => (T.bond || 0) >= 50 && (T.realm || 0) >= P.realm && (T.rpSecret || 0) < 3 && !away;
   yield* scene(P, away ? '옛 스승을 찾아서' : '사부의 처소', text, T, [
@@ -527,7 +527,8 @@ app('counsel', 0.8, P => P.age >= 15 ? warm(P, 40).filter(n => cool(P, n, 'couns
   /* 털어놓는 말의 끝도 말씨에 맞춘다(2026-12-08 UI QA: '내키지 않는다. 여쭐 데가 없어서 왔습니다.') */
   const END = [[/않는다$/, '않소', '않습니다'], [/나온다$/, '나오오', '나옵니다'], [/없다$/, '없소', '없습니다'], [/한다$/, '하오', '합니다'], [/다퉜다$/, '다퉜소', '다퉜습니다'], [/처지다$/, '처지요', '처지입니다'], [/모르겠다$/, '모르겠소', '모르겠습니다'], [/같다$/, '같소', '같습니다']];
   const wEnd = k => { for (const [re, hao, hap] of END) if (re.test(w)) return w.replace(re, k ? hap : hao); return w; };
-  const text = `밤늦게 ${J(named(n), '이가')} 찾아왔다. 한참 머뭇거리다 입을 열었다. ${quote(P, n, [`…${wEnd(0)}. 누구한테 말할 데가 없어 왔소.`, `…${w}. 너 말고 말할 데가 없다.`, `…${wEnd(1)}. 여쭐 데가 없어서 왔습니다.`])}`;
+  const kinW = ['어머니', '아버지', '할머니', '할아버지'].find(r => has(n, [r])) /* 한집에 사는 어머니가 「밤늦게 찾아왔다」(2026-12-16 정독) */;
+  const text = `${kinW ? `밤늦게 ${J(kinW, '이가')} 내 방에 들어와 앉았다.` : `밤늦게 ${J(named(n), '이가')} 찾아왔다.`} 한참 머뭇거리다 입을 열었다. ${quote(P, n, [`…${wEnd(0)}. 누구한테 말할 데가 없어 왔소.`, `…${w}. 너 말고 말할 데가 없다.`, `…${wEnd(1)}. 여쭐 데가 없어서 왔습니다.`])}`;
   yield* scene(P, '털어놓는 밤', text, n, [
     { t: '끝까지 들어 준다', w: 1.3, go: function* (P, n) { know(n); RP.note(P, n, 'confide', { me: false }); say(P, `말을 끊지 않고 들었다. 등잔 기름이 다 닳았다. 돌아가는 ${n.name}의 걸음이 올 때보다 가벼웠다.`, 'bond'); yield* fx(P, ['bond+6'], n); } },
     { t: '내 생각을 솔직하게 말한다', h: '언변', w: 0.9, go: function* (P, n) { if (ok(P, '언변', 50, (n.bond || 0) / 10)) { RP.note(P, n, 'confide', { me: false }); say(P, `"내가 보기엔…" 한참을 이야기했다. ${J(n.name, '이가')} 고개를 끄덕였다. ${quote(P, n, ['…그 말이 듣고 싶었나 보오.', '…그 말이 듣고 싶었나 보다.', '…그 말씀이 듣고 싶었나 봅니다.'])}`, 'ok'); yield* fx(P, ['bond+8'], n); } else { RP.note(P, n, 'quarrel', { t: '건넨 충고' }); say(P, `말이 지나쳤다. ${J(n.name, '이가')} 얼굴을 굳히고 일어섰다. ${quote(P, n, ['위로를 바란 거였소.', '위로해 달라는 거였다.', '위로를 바란 거였습니다.'])}`, 'ng'); yield* fx(P, ['bond-3'], n); } } },

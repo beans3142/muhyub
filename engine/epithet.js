@@ -446,8 +446,10 @@ function* masterName(P) {
   const i = I(), J = i.J;
   if (P.age < 16 || P.age > 50 || P.realm < 2 || list(P).some(e => e.from === '윗줄') || P.R() > 0.09) return false;
   const l = (P.bonds || []).filter(b => b.alive !== false && !b.captive && (b.realm || 0) >= 2 && (((b.rels || []).some(r => /스승|사부/.test(r)) && (b.bond || 0) >= 10) || ((b.realm || 0) >= Math.max(4, P.realm + 1) && (b.bond || 0) >= 30)));
+  { const near = l.filter(b => !LIFE.CONT || LIFE.CONT.contact(P, b) === 'visit'); l.length = 0; l.push(...near); } /* 십이 년 못 본 스승이 「가르침을 마치고」 이름을 지어 주었다(2026-12-16 정독). 곁에 있는 사람만 */
   if (!l.length) return false;
   const n = l.sort((a, b) => (b.realm || 0) - (a.realm || 0))[0], A = artInfo(P), ph = phaseOf(P);
+  if (LIFE.RP && LIFE.RP.saw) LIFE.RP.saw(P, n);
   const nm = gen(P, () => (ph === 'young' ? young(P, A, false) : mature(P, A, 'all', 'fond'))); if (!nm) return false;
   const teacher = (n.rels || []).some(r => /스승|사부/.test(r));
   const sense = A.sp === '뇌' ? `네 ${({ 검: '칼끝', 도: '칼끝', 창: '창끝', 봉: '봉끝', 편: '채찍 끝' })[A.W] || '주먹'}에서 우레 소리가 난다` : A.sp === '독' ? '네 손은 닿는 곳마다 시든다' : A.sp === '혈' ? '네 초식에서 피 냄새가 난다' : /빙|한|설/.test(A.S2) ? `네 ${({ 검: '검기', 도: '도기', 창: '창끝', 봉: '봉끝', 편: '채찍' })[A.W] || '권풍'}${({ 검: '가', 도: '가', 창: '이', 봉: '이', 편: '이' })[A.W] || '이'} 지나간 자리에 서리가 앉는다` /* 권을 쓰는 제자에게 「검기」라 했다(2026-12-16 정독) */ : /열|염/.test(A.S2) ? '네 장력이 지나간 자리가 뜨겁다' : `네 ${({ 검: '검', 도: '칼', 창: '창', 봉: '봉', 편: '채찍' })[A.W] || '손'}에 「${A.S2}」의 기운이 있다`;

@@ -119,10 +119,11 @@ function seek(P, side, prefer) {
   const viaPrefer = prefer && prefer.fid && pool.find(f => f.id === prefer.fid);
   const linked = viaPrefer ? [viaPrefer, prefer] : (() => { for (const f of pool) { const k = knows(f); if (k) return [f, k]; } return null; })();
   const f = linked ? linked[0] : pk(P, near)[0], via = linked ? linked[1] : null;
-  if (via) say(P, `${I().J(via.name, '이가')} 있는 ${I().J(f.n, '으로')} 갔다. ${via.name}의 말 한마디에 문이 열렸다.`, 'path', P.month);
+  // 정파는 낙인·악명을 본다. 문이 열렸다고 적은 뒤에 「열리지 않았다」가 오지 않게 먼저 가린다(2026-12-17 정독)
+  const refused = side === '정' && (hasTrait(P, '낙인') || outlaw(P) || P.infamy > P.fame) && !check(P, '풍모', 60).ok;
+  if (via) say(P, refused ? `${I().J(via.name, '이가')} 있는 ${I().J(f.n, '으로')} 갔다. ${I().J(via.name, '이가')} 말을 넣어 주었지만 산문은 열리지 않았다. 지난 일이 먼저 와 있었다.` : `${I().J(via.name, '이가')} 있는 ${I().J(f.n, '으로')} 갔다. ${via.name}의 말 한마디에 문이 열렸다.`, refused ? 'ng' : 'path', P.month);
   else say(P, `아는 얼굴 하나 없는 ${f.n}의 문 앞에 섰다.`, 'path', P.month);
-  // 정파는 낙인·악명을 본다
-  if (side === '정' && (hasTrait(P, '낙인') || outlaw(P) || P.infamy > P.fame) && !check(P, '풍모', 60).ok) { say(P, `${f.n}의 산문은 열리지 않았다. 지난 일이 먼저 와 있었다.`, 'ng', P.month); return; }
+  if (refused) { if (!via) say(P, `${f.n}의 산문은 열리지 않았다. 지난 일이 먼저 와 있었다.`, 'ng', P.month); return false; }
   const guest = ['sect', 'clan'].includes(f.lad) && P.realm >= guestRealm(f);
   st(P).joins++;
   if (guest) join(P, f.id, '객경으로 ', Math.min(3, ladderOf(f).length - 2), null, '객경');
@@ -147,7 +148,9 @@ F.fx = function (P, e, npc, t) {
   if ((m = e.match(/^infamy-(\d+)%$/))) { const k = 1 - +m[1] / 100; P.infamy *= k; P.infamyMax *= k; return true; }
   if (e === 'pupil') { const n = In.makeNpc(P, '제자', [-9, -9], { band: [0, 0], martial: false }); In.fleshOut(P, n); n.age = 10 + Math.floor(P.R() * 6); In.meet(P, n, '제자'); In.relHook(P, n, '제자'); n.bond = 20; In.say(P, `${I().J(n.name, '을를')} 제자로 들였다.`, 'bond'); return true; }
   if ((m = e.match(/^spouseBond([+-])(\d+)$/))) { const n = lover(P); if (n) n.bond += (m[1] === '-' ? -1 : 1) * +m[2]; return true; }
-  if (e === 'loverGo') { const nt = st(P).loverT, lv = lover(P); seek(P, nt === '정' ? '정' : nt === '마' ? '마' : '사', lv); const n = lover(P); if (n) n.bond += 20; return true; }
+  if (e === 'loverGo') { const nt = st(P).loverT, lv = lover(P), old = P.member; const got = seek(P, nt === '정' ? '정' : nt === '마' ? '마' : '사', lv);
+    /* 옷을 벗고 나왔는데 저쪽 문이 닫혔다고 옛 문에 그대로 남아 있었다(2026-12-17 정독: 그 달에 하오문 윗선에 아이를 알림) */
+    if (got === false && old && P.member === old) { const f = In.facDef(old.fid), bound = !['속가', '고용', '객경'].includes(old.kind) && ['sect', 'clan', 'demon', 'league', 'shadow', 'assassin'].includes(f.lad); if (bound) { P.flags.apostate = { fid: f.id, y: P.year }; In.repAdd(P, f.id, -60); } P.member = null; P.flags.ronin = true; In.say(P, `돌아갈 ${f.n}의 문도 이미 등 뒤에서 닫혔다. 이제 어느 문에도 속하지 않는다.`, 'muted'); } const n = lover(P); if (n) n.bond += 20; return true; }
   if (e === 'loverLeave') { const n = lover(P); if (n) { n.rels = n.rels.filter(r => r !== '정인' && r !== '배우자').concat('아는 사람'); n.bond -= 30; if (P.spouse === n) P.spouse = null; } return true; }
   if (e === 'maimHeal') { const s = st(P), nm = s.maimName || [...maimNames()].find(x => P.traits.some(t => t.n === x)); if (nm && P.traits.some(t => t.n === nm)) { if (LIFE.MK) LIFE.MK.adapt(P, nm, `세 해를 버틴 끝에 「${nm}」의 몸으로 싸우는 법을 익혔다. 다친 자리가 더는 발목을 잡지 않는다.`); else In.loseTrait(P, nm, '세 해를 버틴 끝에 다친 자리가 더는 발목을 잡지 않았다.'); } return true; }
   return false;

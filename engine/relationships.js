@@ -185,7 +185,7 @@ R.resolve = function(P,n,t,choice) {
   t.attempts++; t.shown=true;
   if(choice==='leave') {R.record(P,n,'distance',{openness:-2},L.CONT?.contact(P,n)==='letter'?'오늘은 더 묻지 않고 글월로 안부를 전했다':'오늘은 더 묻지 않고 곁에 있어 주었다'); const lv=['오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.','캐묻지 않고 차만 따랐다. 말하고 싶을 때 말하겠지.','고개만 끄덕이고 자리를 떴다. 그 얼굴이 조금 풀려 있었다.'],lt=lv.filter(x=>x!==P.flags.relLeave)[Math.floor(P.R()*2)];P.flags.relLeave=lt;return {success:false,text:lt};}
   if(choice==='help') {
-    const cost=Math.max(1,Math.min(10,Math.round((P.wealth||0)*.03)));
+    var aidCost=Math.max(1,Math.min(10,Math.round((P.wealth||0)*.03))); const cost=aidCost;
     if((P.wealth||0)<cost) return {success:false,text:'도울 마음은 있었지만 지금은 내 살림도 여의치 않았다.'};
     P.wealth-=cost; n.wealth=(n.wealth||0)+cost;t.aidGiven=(t.aidGiven||0)+cost;success=true;
   }
@@ -197,7 +197,7 @@ R.resolve = function(P,n,t,choice) {
     if(choice==='practice') impact=R.influence(P,n,'practice',2);
     else if(choice==='help') impact=R.influence(P,n,'help',1);
     else if(choice==='advice') impact=R.influence(P,n,'resolve',1);
-    const text=`${L.ED?L.ED.topicDetail(P,n,t):I().J(n.name,'이가')+' 조금 더 이야기를 이어 갔다.'} ${R.voice(P,n,'thanks')} ${impact || (t.status==='closed'?'이야기는 여기서 잠시 접었다. 문제가 모두 풀렸다고 하지는 않았다.':'오늘 답을 정하지는 않았다. 다시 만나 그 뒤를 이야기하기로 했다.')}`;
+    const text=`${choice==='help'&&aidCost?`${I().J(I().money(aidCost),'을를')} 꺼내 ${n.name}의 손에 쥐여 주었다. 가장 급한 데부터 막으라고 했다.`:L.ED?L.ED.topicDetail(P,n,t):I().J(n.name,'이가')+' 조금 더 이야기를 이어 갔다.'} ${R.voice(P,n,'thanks')} ${impact || (t.status==='closed'?'이야기는 여기서 잠시 접었다. 문제가 모두 풀렸다고 하지는 않았다.':'오늘 답을 정하지는 않았다. 다시 만나 그 뒤를 이야기하기로 했다.')}`;
     return {success:true,text,strong};
   }
   if(t.attempts>=2)t.status='closed';
@@ -221,10 +221,11 @@ const ELDER_TALK=[
 // 고민은 서술로 전한다. 따옴표로 감싸면 그 사람이 「…망설인다.」 하고 제 일을 남 말하듯 읊는 대사처럼 보였다(2026-12-14 사용자: 저게 대사인 것 같지도 않다)
 const toldThat=t=>{const x=String(t).replace(/(^|\s)내가 /g,'$1자기가 ').replace(/(^|\s)나를 /g,'$1자기를 ').replace(/(^|\s)내 /g,'$1제 ');return /다$/.test(x)?x.replace(/이다$/,'이라고').replace(/다$/,'다고'):x+' 하는 마음을';};
 // 이야기를 꺼내는 자리는 사이와 나이와 처지에 따라 다르다(2026-12-15 정독: 한 생에 「X와 마주 앉았다」가 열다섯 번)
-const sitWith=(P,n)=>{const J=I().J,nm=n.name,k=hash(nm+P.year),pick=a=>a[k%a.length];
+const kinCall=n=>['어머니','아버지','할머니','할아버지','외할머니','외할아버지'].find(r=>(n.rels||[]).includes(r)); /* 한집에 사는 어머니를 이름으로 불렀다(2026-12-16 정독: 「위월비가 내 옆에 와 앉았다」) */
+const sitWith=(P,n)=>{const J=I().J,nm=kinCall(n)||n.name,k=hash(nm+P.year),pick=a=>a[k%a.length];
   if(P.age<16)return pick([`강가 돌무더기에 ${J(nm,'과와')} 나란히 앉았다.`,`${J(nm,'이가')} 내 소매를 끌고 담 모퉁이로 갔다.`,`해 질 녘 ${J(nm,'과와')} 둘이서 돌을 던지며 놀다가 ${J(nm,'이가')} 손을 멈췄다.`]);
-  if(has(n,['형제자매','아버지','어머니','배우자','자식']))return pick([`저녁상을 물린 뒤 ${J(nm,'이가')} 내 옆에 와 앉았다.`,`늦은 밤 ${J(nm,'이가')} 등잔을 들고 내 방 문을 두드렸다.`,`${J(nm,'과와')} 마당에서 장작을 패다가 둘 다 손을 쉬었다.`]);
-  if(has(n,['벗','의형제','정인']))return pick([`${J(nm,'과와')} 술 한 병을 사이에 두고 앉았다.`,`${J(nm,'이가')} 밤늦게 찾아와 문을 두드렸다.`,`${J(nm,'과와')} 객잔 구석 자리에 마주 앉았다.`]);
+  if(has(n,['형제자매','아버지','어머니','배우자','자식']))return pick([`저녁상을 물린 뒤 ${J(nm,'이가')} 내 옆에 와 앉았다.`,`늦은 밤 ${J(nm,'과와')} 등잔 하나를 켜 두고 마주 앉았다.`,`${J(nm,'과와')} 마당에서 장작을 패다가 둘 다 손을 쉬었다.`]);
+  if(has(n,['벗','의형제','정인']))return pick([`${J(nm,'과와')} 술 한 병을 사이에 두고 앉았다.`,`밤이 깊도록 ${J(nm,'과와')} 등잔 하나를 사이에 두고 앉았다.`,`${J(nm,'과와')} 객잔 구석 자리에 마주 앉았다.`]);
   if(has(n,['동료','동문','사형','사제','사저','사매','수하']))return pick([`일을 마치고 돌아오는 길에 ${J(nm,'과와')} 나란히 걸었다.`,`${J(nm,'이가')} 칼을 닦다 말고 나를 불렀다.`,`${J(nm,'과와')} 마주 앉았다.`]);
   return `${J(nm,'과와')} 마주 앉았다.`;};
 R.conversation = function* (P,n) {
@@ -246,7 +247,7 @@ R.conversation = function* (P,n) {
   if(!remote && t.id==='practice' && P.realm>=(n.realm||0) && P.arts?.length)opts.push({k:'practice',t:'같이 펼쳐 보고 막히는 곳을 찾는다'});
   if(t.id==='family' && (P.wealth||0)>=1&&(P.age>=16||(n.age||0)<16))opts.push({k:'help',t:'감당할 수 있는 만큼 직접 돕는다'});
   opts.push({k:'leave',t:remote?'더 묻지 않고 안부를 전한다':'오늘은 더 묻지 않고 곁에 있어 준다'});
-  const q={ask:remote?`${n.name}에게 보낼 서신`:`${I().J(n.name,'과와')} 나눈 이야기`,text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':sitWith(P,n)} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}${remote?'돌아온 답에는 '+toldThat(t.text)+' 적혀 있었다.':I().J(n.name,'이가')+' '+toldThat(t.text)+' 털어놓았다.'}`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
+  const q={ask:remote?`${n.name}에게 보낼 서신`:`${I().J(n.name,'과와')} 나눈 이야기`,text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':sitWith(P,n)} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}${remote?'돌아온 답에는 '+toldThat(t.text)+' 적혀 있었다.':I().J(kinCall(n)||n.name,'이가')+' '+toldThat(t.text)+' 털어놓았다.'}`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
   const ix=P.auto?0:yield q;
   const picked=opts[ix]||opts[0];P.curPick=picked.t;const out=R.resolve(P,n,t,picked.k);
   I().say(P,q.text,'bond');I().say(P,'▸ '+picked.t,'pick');I().say(P,remote?'돌아온 답신: '+out.text:out.text,out.success?'ok':'bond');

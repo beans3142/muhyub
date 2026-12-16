@@ -451,7 +451,7 @@ const lay = (...xs) => xs.filter(Boolean).join(' ');
 const COMP_REL = ['배우자', '정인', '의형제', '벗', '제자', '수하', '사형', '사제', '사저', '사매', '동료', '옛 동문'];
 function compOf(P) { const c = P.comp && P.bonds.find(b => b.id === P.comp); if (c && c.alive && !c.captive) return c; if (P.comp) P.comp = null; return null; }
 D.compOf = compOf;
-function compCand(P) { return P.bonds.filter(b => b.alive && !b.captive && (b.age || 20) >= 15 && b.bond >= 50 && !(P.year - (b.compAskY ?? -99) < 6) && b.rels.some(r => COMP_REL.includes(r))).sort((a, b) => b.bond - a.bond)[0] || null; }
+function compCand(P) { return P.bonds.filter(b => b.alive && !b.captive && (b.age || 20) >= 15 && b.bond >= 50 && !(P.year - (b.compAskY ?? -99) < 6) && (b.compStay || 0) < 2 && (b.compNo || 0) < 2 && b.rels.some(r => COMP_REL.includes(r))).sort((a, b) => b.bond - a.bond)[0] || null; }
 const relOf = c => COMP_REL.find(r => c.rels.includes(r)) || '벗';
 const isLove = rel => rel === '정인' || rel === '배우자';
 function compAfterFight(P, c, foe, win, opts) {
@@ -481,17 +481,21 @@ function* compSlot(P, mo) {
   let c = compOf(P);
   if (!c) { // 함께 가겠다고 나선다
     c = compCand(P); if (!c) return; const rel = relOf(c);
-    const text = lay(rel === '배우자' ? `${J(c.name, '이가')} 짐을 꾸리는 내 곁에 제 짐을 내려놓았다.` : `${J(c.name, '이가')} 찾아왔다.`,
-      rel === '제자' ? ((c.realm || 0) >= 4 ? '"사부, 이번 길은 제가 뒤를 맡겠습니다."' : '"사부, 이번 길에는 저도 데려가 주십시오. 산속에서 초식만 외우는 건 이제 지겹습니다."') : rel === '수하' ? '"어디를 가시든 앞장서겠습니다."' : isLove(rel) ? '"혼자 보내 놓고 밤마다 문밖을 내다보는 건 이제 못 하겠어."' : rel === '의형제' ? '"형제가 혼자 강호를 떠도는 꼴을 어찌 보고만 있겠나."' : '"혼자 다니는 꼴을 더는 못 보겠네. 나도 가지."',
+    const low = rel === '제자' || rel === '수하', prev = c.compLast;
+    const again = prev === 'stay' ? (low ? '"지난번엔 남아서 문을 지켰습니다. 이번만은 곁에 서게 해 주십시오."' : rel === '배우자' ? '"지난번엔 집을 지켰어요. 이번엔 같이 가요."' : '"지난번엔 남았지. 이번엔 나도 가겠네."')
+      : prev === 'no' ? (low ? '"지난번에도 혼자 가셨습니다. 이번에는 말리셔도 따라가겠습니다."' : rel === '배우자' ? '"또 혼자 가려고요? 이번엔 안 돼요."' : '"또 혼자 갈 생각인가? 이번엔 못 보내네."')
+      : prev === 'with' ? (low ? '"이번에도 제가 뒤를 맡겠습니다. 지난번처럼."' : rel === '배우자' ? '"이번에도 같이 가요. 지난번처럼."' : '"이번에도 같이 가지. 지난번 길이 나쁘지 않았네."') : '';
+    const text = lay(rel === '배우자' ? `${J(c.name, '이가')} 짐을 꾸리는 내 곁에 제 짐을 내려놓았다.` : `${J(c.name, '이가')} ${prev ? '또 ' : ''}찾아왔다.`,
+      again ? again : rel === '제자' ? ((c.realm || 0) >= 4 ? '"사부, 이번 길은 제가 뒤를 맡겠습니다."' : '"사부, 이번 길에는 저도 데려가 주십시오. 산속에서 초식만 외우는 건 이제 지겹습니다."') : rel === '수하' ? '"어디를 가시든 앞장서겠습니다."' : isLove(rel) ? '"혼자 보내 놓고 밤마다 문밖을 내다보는 건 이제 못 하겠어."' : rel === '의형제' ? '"형제가 혼자 강호를 떠도는 꼴을 어찌 보고만 있겠나."' : '"혼자 다니는 꼴을 더는 못 보겠네. 나도 가지."',
       c.bond >= 80 && '대답을 기다리지도 않는 얼굴이었다.', (c.realm || 0) < P.realm - 1 && '실력이 나보다 한참 아래라는 걸 본인도 알았다. 그래도 눈빛은 흔들리지 않았다.');
     // 2026-12-09 선택지 세분화: 식구·제자·수하에게는 「남아서 맡아 달라」는 길이 있다(서운함 대신 믿음)
     const stay = ['배우자', '제자', '수하'].includes(rel) ? [['남아서 집을 맡아 달라고 한다', '서운해하지 않을 것 같다', 'fore']] : [];
     const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '함께 가겠다는 사람', month: mo, who: c, text, options: [['함께 간다', '싸움에서 등을 맡긴다. 위험도 함께 진다', 'fore'], ['이번에는 혼자 간다', '서운해할 것이다', 'fore']].concat(stay) };
     say(P, text, 'bond', mo);
-    c.compAskY = P.year;
-    if (ch === 2 && stay.length) { c.bond += 2; say(P, `${c.name}에게 ${rel === '제자' ? '문을' : '집을'} 맡겼다. "돌아올 때까지 여기는 네 몫이다." ${J(c.name, '이가')} 등을 펴고 고개를 끄덕였다.`, 'bond', mo); return; }
+    c.compAskY = P.year; c.compLast = ch === 0 ? 'with' : ch === 2 && stay.length ? 'stay' : 'no'; if (c.compLast === 'stay') c.compStay = (c.compStay || 0) + 1; if (c.compLast === 'no') c.compNo = (c.compNo || 0) + 1;
+    if (ch === 2 && stay.length) { c.bond += 2; say(P, (c.compStay >= 2 ? `이번에도 ${c.name}에게 ${rel === '제자' ? '문을' : '집을'} 맡겼다. ${J(c.name, '은는')} 더 조르지 않았다. 내가 없는 동안 지킬 자리가 제 자리라는 것을 받아들인 얼굴이었다.` : `${c.name}에게 ${rel === '제자' ? '문을' : '집을'} 맡겼다. "돌아올 때까지 여기는 ${low || rel === '배우자' ? '네' : '자네'} 몫이다." ${J(c.name, '이가')} 등을 펴고 고개를 끄덕였다.`), 'bond', mo); return; }
     if (ch === 0) { P.comp = c.id; say(P, `${J(c.name, '과와')} 길을 함께 나섰다.`, 'ok', mo); }
-    else { c.bond -= 3; say(P, `이번에는 혼자 가겠다고 했다. ${J(c.name, '은는')} 고개를 끄덕였지만 서운한 기색을 감추지 못했다.`, 'muted', mo); }
+    else { c.bond -= 3; say(P, c.compNo >= 2 ? `이번에도 혼자 가겠다고 했다. ${J(c.name, '은는')} 한참 나를 보다가 돌아섰다. 다시는 따라나서겠다는 말을 꺼내지 않았다.` : `이번에는 혼자 가겠다고 했다. ${J(c.name, '은는')} 고개를 끄덕였지만 서운한 기색을 감추지 못했다.`, 'muted', mo); }
     return;
   }
   const rel = relOf(c), r = P.R();
