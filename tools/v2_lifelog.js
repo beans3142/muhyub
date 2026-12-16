@@ -27,7 +27,7 @@ V2.START_IDS.forEach((st, i) => {
     const aq = (asks[c.year] || []).slice();
     c.lines.forEach((l, j) => { while (aq.length && aq[0][0] <= j) lines.push(aq.shift()[1]); lines.push(`${l.m ? l.m + '월 ' : ''}${l.cls ? '[' + l.cls + '] ' : ''}${plain(l.t)}`); });
     for (const q of aq) lines.push(q[1]); }
-  if (P.end) { lines.push('', '== 엔딩', `${P.end.grade || ''} 「${P.end.name || ''}」`); if (LIFE.V3C && P.end.retro) lines.push(...LIFE.V3C.retroText(P, P.end.retro)); if (P.end.story) lines.push(`숙명 「${P.end.story.title}」 — ${P.end.story.end}. ${plain(P.end.story.text)}`); try { lines.push(plain(LIFE.summary(P))); } catch (e) { /* 일대기 실패는 무시 */ } }
+  if (P.end) { lines.push('', '== 엔딩', `${P.end.grade || ''} 「${P.end.name || ''}」`); if (P.end.story) lines.push(`숙명 「${P.end.story.title}」 — ${P.end.story.end}. ${plain(P.end.story.text)}`); try { lines.push(plain(LIFE.summary(P))); } catch (e) { /* 일대기 실패는 무시 */ } }
   fs.writeFileSync(path.join(out, `${String(i + 1).padStart(2, '0')}_${st}.txt`), lines.join('\n'));
   sum.push(`${st}\t${P.age}\t${R[P.peak]}\t${lines.length}`);
 });

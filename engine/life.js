@@ -450,7 +450,7 @@ function spacedSpk(chunk) {
 }
 LIFE.sayBy = sayBy;
 function staleSay(P) { const s = P._sitNow(), st = P._sayLater.filter(x => x.sit && x.sit !== s); if (!st.length) return; P._sayLater = P._sayLater.filter(x => !st.includes(x)); const mo = P.month || 1; for (const x of st) { x.sit = null; if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, mo); } }
-function say(P, t, cls, m) { if (!P._parkMo && P._sitNow && P._sayLater && P._sayLater.length) staleSay(P); if (P._parkMo && m && m < P._parkMo) m = P._parkMo; if (P._parkMo && m && m > P._parkMo && cls !== 'opts') { const o = cls === 'pick' ? P._optsRec : null; if (o) P._optsRec = null; (P._sayLater = P._sayLater || []).push({ t, cls, m, o, sit: P._sitNow ? P._sitNow() : null }); return; } t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); if (LIFE.V3 && cls !== 'pick' && cls !== 'opts') { t = LIFE.V3.ledger(P, t, cls); if (t == null) return; } /* v3 글 원장: 같은 꼴 문장 되풀이 막기 */ if (cls !== 'pick' && cls !== 'opts') t = sayBy(t); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (LIFE.V3C && P._tcardQ && P._tcardQ.length) LIFE.V3C.flush(P, L, t, cls); if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); }
+function say(P, t, cls, m) { if (!P._parkMo && P._sitNow && P._sayLater && P._sayLater.length) staleSay(P); if (P._parkMo && m && m < P._parkMo) m = P._parkMo; if (P._parkMo && m && m > P._parkMo && cls !== 'opts') { const o = cls === 'pick' ? P._optsRec : null; if (o) P._optsRec = null; (P._sayLater = P._sayLater || []).push({ t, cls, m, o, sit: P._sitNow ? P._sitNow() : null }); return; } t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); if (LIFE.V3 && cls !== 'pick' && cls !== 'opts') { t = LIFE.V3.ledger(P, t, cls); if (t == null) return; } /* v3 글 원장: 같은 꼴 문장 되풀이 막기 */ if (cls !== 'pick' && cls !== 'opts') t = sayBy(t); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); }
 const yr = y => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
 
 // ---------- 스탯 ----------
@@ -1764,7 +1764,6 @@ function meet(P, n, rel) {
   if (rel === '스승') P.flags.everTaught = P.year; // 스승을 한 번이라도 모신 적이 있다(engine/growk.js 「스승 없는 칼」)
   if (n.id == null) { n.id = (P.nidSeq = (P.nidSeq || 0) + 1); n.bond = (n.bond || 0) + fxAll(P, 'bond').reduce((x, b) => x + (b.start || 0), 0); }
   if (n.age == null) fleshOut(P, n);
-  if (rel === '스승' && LIFE.V3C) LIFE.V3C.queueTeacher(P, n); // v3 스승 카드(engine/v3cards.js): 처음 모실 때 카드로 소개한다
   n.log = n.log || [];
   const fresh = !P.bonds.includes(n);
   if (fresh && n.name && !n.saga && !n.legend && !n.family && P.bonds.some(b => b.alive !== false && b.name === n.name && (b.org || '') === (n.org || ''))) uniqSectName(P, n); /* 같은 곳에 같은 이름 둘(2026-12-09 QA) */
@@ -1977,8 +1976,7 @@ function roughTeacher(P, f) {
 // 세력 무공이 없으면 누구나 배우는 기초 권각·병기술 하나
 function roughBasic(P, f) {
   const pool = (f.lad === 'gang' ? ['태조장권', '장권', '개산도법', '태조곤법'] : ['개산도법', '태조곤법', '육합창']).map(n => G.ARTS.find(x => x.n === n)).filter(d => d && !P.arts.some(x => x.def.n === d.n));
-  const t = relPeople(P, ['스승']).find(n => n.fid === f.id && n.arts && n.arts.length), own = t && pool.find(d => d.n === t.arts[0]); // 스승 카드에 적힌 그 무공을 가르친다
-  if (pool.length) learn(P, own || pk(P, pool), `${f.n}의 형님들 틈에서 몸으로 배웠다`);
+  if (pool.length) learn(P, pk(P, pool), `${f.n}의 형님들 틈에서 몸으로 배웠다`);
 }
 LIFE.roughTeacher = roughTeacher;
 function join(P, fid, how, rank = 0, disc, kind) {
@@ -9967,7 +9965,6 @@ LIFE.run = function* (P) {
   yield* birth(P);
   while (P.alive && P.age < 400) {
     yield* archAsks(P, year(P));
-    if (LIFE.V3C) LIFE.V3C.note(P); // v3 회상: 그해의 큰일을 적어 둔다(engine/v3cards.js)
     if (!P.alive) break;
     P.age++; P.year++; P.month = 1;
     yield { tick: 'year' };
@@ -9976,7 +9973,6 @@ LIFE.run = function* (P) {
   if (LIFE.BE && LIFE.BE.farewell) LIFE.BE.farewell(P); // 남은 사람들의 말, 가장 오래 함께한 사람, 문파 계보
   finalAchs(P);
   const e = ending(P); P.end = e;
-  if (LIFE.V3C) e.retro = LIFE.V3C.retro(P); // v3 회상 화면: 큰일 서너 장면과 주요 인물의 뒷이야기(설계 9.2)
   // 숙명은 살아서는 드러나지 않는다. 끝까지 간 생만 엔딩에서 돌아보며 이름을 붙인다
   if (P.saga && P.saga.end) e.story = { title: P.saga.def.n, end: P.saga.end.n, text: P.saga.end.s || '' };
   if (!P.cause) { P.cause = '사백 년을 살고 어느 날 홀연히 자취를 감췄다. 우화등선했다는 말이 돌았다'; P.causeKind = P.causeKind || 'old'; } // 사백 세까지 산 생

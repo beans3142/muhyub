@@ -38,7 +38,6 @@
 | knowledge | [docs/kb/systems.md](../../../docs/kb/systems.md) | 도메인별 코드 지도 | — |
 | knowledge | [docs/kb/testing-release.md](../../../docs/kb/testing-release.md) | 검증과 배포 | — |
 | knowledge | [docs/kb/world-and-events.md](../../../docs/kb/world-and-events.md) | 세계와 사건 | — |
-| design-reference | [docs/killstar-research.md](../../../docs/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
 | design-reference | [docs/life-titles-system.md](../../../docs/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
 | design-reference | [docs/p1-combat.md](../../../docs/p1-combat.md) | 단계 1. 전투력 체계 | — |
 | design-reference | [docs/p10-engine.md](../../../docs/p10-engine.md) | 10단계 — 엔진과 화면 | life |
@@ -88,7 +87,6 @@
 | design-reference | [docs/tournaments.md](../../../docs/tournaments.md) | 대회 출전·예선·본선 | reputation |
 | design-reference | [docs/trade-events.md](../../../docs/trade-events.md) | 생업 사건 전체 설계 (2026-12-03) | organizations |
 | design-reference | [docs/train-art-prompts.md](../../../docs/train-art-prompts.md) | 수련 장면·성장 카드 그림 (Gemini) | — |
-| design-reference | [docs/traits-k50.md](../../../docs/traits-k50.md) | 무협 클리셰 특성 100종 초안 (타고난 50 + 후천 50) | — |
 | design-reference | [docs/v2-arms.md](../../../docs/v2-arms.md) | ver 2 병기와 기보 | cultivation |
 | design-reference | [docs/v2-arts.md](../../../docs/v2-arts.md) | ver 2 무공 | cultivation |
 | design-reference | [docs/v2-cast-150.md](../../../docs/v2-cast-150.md) | ver 2 주요 등장인물: 1490~1639년 | world |
@@ -113,9 +111,6 @@
 | design-reference | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) | ver 2 주요 문파와 세가의 편제와 이름 | organizations, world |
 | design-seed | [docs/v2-world-150-seed.md](../../../docs/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/chronicle150.js 출력 그대로) | — |
 | design-reference | [docs/v2-world-150.md](../../../docs/v2-world-150.md) | ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지 | world |
-| design-reference | [docs/v3-audit.md](../../../docs/v3-audit.md) | v3 게임 전체 감사 (2026-12-15) | — |
-| design-reference | [docs/v3-design.md](../../../docs/v3-design.md) | v3 설계: 자유도와 상호작용 | — |
-| design-reference | [docs/v3-progress.md](../../../docs/v3-progress.md) | v3 진행 기록 | — |
 | design-reference | [docs/무협-클리셰-사전.md](../../../docs/%EB%AC%B4%ED%98%91-%ED%81%B4%EB%A6%AC%EC%85%B0-%EC%82%AC%EC%A0%84.md) | 무협 클리셰 사전: 새 사건을 쓸 때 꺼내 보는 장면 재료 | events |
 | requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
 | design-reference | [docs/서사-작법.md](../../../docs/%EC%84%9C%EC%82%AC-%EC%9E%91%EB%B2%95.md) | 서사 작법: 사건과 결과를 이야기로 쓰는 법 | events |
