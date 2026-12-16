@@ -426,6 +426,45 @@ const L = LIFE, V = L.V3;
     t.ch.forEach((c, i) => { const x = sc.ch[i]; if (!x || !c.c || ['없음', '싸움'].includes(c.c)) return; if (x.ok && !(x.bad || x.fum || (c.r && (c.r.bad || c.r.fum)))) gap.push(t.id + '#' + i); }); }
   ok('성공 장면만 있고 실패 장면이 없는 선택지가 없다', !gap.length, gap.slice(0, 8).join(' '));
 }
+{ // v3 스승 카드와 회상(engine/v3cards.js, 설계 5.4·9.2)
+  const C = L.V3C;
+  { // 방의 형님 스승은 카드로 소개되고, 카드에 적힌 무공을 가르친다
+    const P = V2.create({ seed: 83001, start: 'sa' }); L._curP = P;
+    P.member = { fid: 'heishui', rank: 0, kind: '고용', born: true, since: P.year }; P.age = 11;
+    const n0 = (P.log[P.log.length - 1] || { lines: [] }).lines.length; L.roughTeacher(P);
+    const lines = P.log[P.log.length - 1].lines.slice(n0), card = lines.find(l => l.card === 'teacher');
+    ok('스승 카드: 방의 형님을 소개한다', !!card);
+    ok('스승 카드: 이름이 나온 줄 바로 뒤', card && lines.indexOf(card) > 0 && /형님|교두/.test(lines[lines.indexOf(card) - 1].t));
+    const t = L._in.relPeople(P, ['스승'])[0];
+    ok('스승 카드: 대표 무공을 실제로 가르친다', t && t.arts && P.arts.some(a => a.def.n === t.arts[0]), t && t.arts && t.arts[0]);
+    ok('스승 카드: 숫자 없음', card && !/\d/.test(card.t.replace(/<[^>]+>/g, '')));
+    const k = P.log[P.log.length - 1].lines.length; L._in.meet(P, t, '스승'); L._in.say(P, `${t.name}이 또 왔다.`, 'bond');
+    ok('스승 카드: 같은 사람은 한 번만', !P.log[P.log.length - 1].lines.slice(k).some(l => l.card));
+  }
+  { // 경지를 말로, 내가 못 읽으면 들은 말로
+    const P = V2.create({ seed: 83002, start: 'jeong' }); P.realm = 1;
+    const n = { name: '갑을', role: '떠돌이 검객', realm: 4, shown: 4, rels: [], id: 9001, temper: '차갑다' };
+    const f = C.teacherFacts(P, n);
+    ok('경지 말: 검기', /검기/.test(f.realm), f.realm); ok('경지 말: 들은 말', /고들 한다$/.test(f.realm), f.realm);
+    eq('경지 말: 이다 받침', C.teacherFacts(P, { ...n, realm: 3, name: '병정', id: 9002, arts: null }).realm, '일류의 손속이라고들 한다');
+    ok('병기 이름표를 따른다', /검을 쓴다/.test(f.hand), f.hand);
+  }
+  { // 회상: 나이는 말로, 큰일은 같은 종류 하나씩, 뒷이야기는 산 사람만 앞일로
+    for (const a of [9, 12, 15, 19, 23, 25, 28, 64, 99, 104]) ok(`회상 나이 말 ${a}`, !/\d/.test(C.ageWord(a)), C.ageWord(a));
+    eq('회상 나이 말 스물아홉', C.ageWord(29), '서른을 앞두고');
+    const P = V2.create({ seed: 83003, start: 'jeong' });
+    P.retro = [{ y: 1500, age: 12, k: 'join', t: 'ㄱ', w: 6 }, { y: 1510, age: 22, k: 'war', t: 'ㄴ', w: 6 }, { y: 1513, age: 25, k: 'war', t: 'ㄷ', w: 6 }, { y: 1520, age: 32, k: 'title', t: 'ㄹ', w: 3 }, { y: 1530, age: 42, k: 'masterDied', t: 'ㅁ', w: 7 }];
+    const sc = C.scenes(P);
+    eq('회상: 같은 종류는 하나', sc.filter(x => x.k === 'war').length, 1);
+    ok('회상: 가벼운 일은 빠진다', !sc.some(x => x.k === 'title'));
+    ok('회상: 때 순서', sc.map(x => x.t).join('') === 'ㄱㄴㅁ', sc.map(x => x.t).join(''));
+    P.bonds = [{ name: '죽은스승', rels: ['스승'], alive: false, bond: 80, id: 1 }, { name: '원수갑', rels: ['원수'], alive: true, id: 2, temper: '차갑다' }, { name: '죽은원수', rels: ['원수'], alive: false, id: 3 }];
+    const af = C.after(P);
+    ok('뒷이야기: 죽은 스승은 먼저 갔다', /먼저 갔다/.test((af.find(x => x.name === '죽은스승') || {}).t || ''));
+    ok('뒷이야기: 죽은 원수는 나오지 않는다', !af.some(x => x.name === '죽은원수'));
+    ok('뒷이야기: 숫자 없음', !af.some(x => /\d/.test(x.t)));
+  }
+}
 { // 검사기 자체: 죽은 사람이 다시 말하면 잡아야 한다
   const { lintLines } = require('./life_lint.js');
   const b = lintLines(['머리', '[big] 스승 담등 대사가 세상을 떠났다.', '담등 대사가 웃으며 말했다. "왔느냐."']);
