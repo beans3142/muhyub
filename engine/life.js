@@ -10051,7 +10051,7 @@ function* archAsks(P, g) {
     if (q && q.ask && q.who && !q.npc && typeof q.text === 'string' && LIFE.anyTalk) { const l0 = LIFE.anyTalk(P, q.who, q.ask, q.text), l = l0 && LIFE.asCue ? LIFE.asCue(P, q.who, l0, q.text) : l0; if (l) { P._talkAdd = { t: archFix(P, q.text), l }; q.text = q.text + ' ' + l; } }
     // 광증·이지 상실: 손이 먼저 나간다(engine/madness.js). 고를 수 있는 것은 하나뿐이다
     const fz = q && q.ask && LIFE.MAD ? LIFE.MAD.force(P, q) : null;
-    if (fz) { const o = q.options[fz.idx]; q.options = [Array.isArray(o) ? [o[0], fz.hint] : o]; if (typeof q.text === 'string') q.text = q.text + ' ' + fz.line; yield q; r = g.next(fz.idx); continue; }
+    if (fz) { const o = q.options[fz.idx]; q.options = [Array.isArray(o) ? [o[0], fz.hint] : o]; if (typeof q.text === 'string') q.text = q.text.replace(/해 볼 만한 일이 [가-힣 ]+? 있다(\. 하나만 고를 수 있다)?\.? ?/, '') + ' ' + fz.line; yield q; /* 손이 먼저 나가면 고를 것이 하나뿐이라 「몇 가지 있다」를 지운다(2026-12-16 회귀) */ r = g.next(fz.idx); continue; }
     v = yield q; r = g.next(v);
   }
   return r.value;
