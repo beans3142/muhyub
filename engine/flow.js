@@ -41,7 +41,7 @@ F.foeRole = function (P) { const s = I().sideOf(P); return s === '마' ? ['정�
 
 // ---------- 2. 갈림목 ----------
 const MY_SIDE_T = { 정: '정파', 사: '사파', 마: '마도', 암: '암중', 관: '관부', 중: '중립' };
-function maimNames() { return new Set(Object.values(I().MAIM_BY || {}).flat().map(x => x[0])); }
+function maimNames() { return new Set(Object.values(I().MAIM_BY || {}).flat().filter(x => (x[1] || 0) >= 2).map(x => x[0])) /* 칼자국·찬 기운 같은 가벼운 흔적으로 「예전처럼 싸우지 못한다」 갈림목이 서지 않게(2026-12-16 정독: 대제자에 오른 해에 제자를 기르러 물러났다) */; }
 function memberF(P) { const m = P.member; return m && !['객경', '속가'].includes(m.kind) ? I().facDef(m.fid) : null; }
 function lover(P) { return P.bonds.find(b => b.alive && (b.rels.includes('배우자') || b.rels.includes('정인'))); }
 // 처지가 바뀐 순간을 찾는다. [한 번만 서게 하는 열쇠, 자리 채움]을 돌려준다. 열쇠는 그 갈림목을 실제로 물었을 때만 표시한다

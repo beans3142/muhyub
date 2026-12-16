@@ -399,9 +399,10 @@ function* cultHunt(P) {
   const i = I(), f = P.force, fid = f.huntedBy; if (!fid || !i.factionAlive(P, fid) || P.R() > 0.3) return false;
   const cf = i.facDef(fid);
   const n = i.makeNpc(P, `${cf.n}의 추살대주`, [0, 1], { band: [Math.max(2, P.realm - 1), Math.min(7, P.realm + 1)] }); n.org = cf.n; n.fid = fid; n.t = '마'; n.men = 10 + Math.floor(P.R() * 20);
-  say(P, `${cf.n}에서 추살대가 왔다. 교를 버린 자가 세운 깃발은 꺾어야 한다는 교주의 명이다.`, 'ng');
+  const hn = f.huntN = (f.huntN || 0) + 1; /* 해마다 같은 글로 추살대가 왔고 끝이 없었다(2026-12-16 정독) */
+  say(P, hn === 1 ? `${cf.n}에서 추살대가 왔다. 교를 버린 자가 세운 깃발은 꺾어야 한다는 교주의 명이다.` : hn === 2 ? `${cf.n}의 추살대가 다시 왔다. 지난번보다 머릿수가 많고, 앞선 자의 눈빛이 다르다.` : `또 ${cf.n}의 검은 옷들이다. 이제 수하들도 놀라지 않는다. 묵묵히 병장기를 챙길 뿐이다.`, 'ng');
   const r = yield* i.fightAsk(P, n, `${cf.n}의 추살대`, { lethal: true, forced: true }); if (!P.alive) return true;
-  FR.note(P, r && r.win ? `${cf.n}의 추살대를 물리쳤다` : `${cf.n}의 추살대에 밀렸다`); if (!(r && r.win)) { subMen(P, Math.round(f.men * 0.1), '싸우다 죽음'); mood(P, -8); }
+  FR.note(P, r && r.win ? `${cf.n}의 추살대를 물리쳤다` : `${cf.n}의 추살대에 밀렸다`); if (r && r.win && (f.huntWin = (f.huntWin || 0) + 1) >= 3) { f.huntedBy = null; i.say(P, `${cf.n}에서 더는 추살대가 오지 않았다. 세 번이나 꺾이고 나자 교주도 셈을 바꾼 모양이다. 대신 내 깃발이 걸린 고을에 교도들의 발길이 끊겼다.`, 'big'); } if (!(r && r.win)) { subMen(P, Math.round(f.men * 0.1), '싸우다 죽음'); mood(P, -8); }
   return true;
 }
 

@@ -7,6 +7,8 @@ const ORG = LIFE.ORG = {};
 const G = typeof window !== 'undefined' ? window : globalThis;
 const I = () => LIFE._in;
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
+// 같은 결과 줄을 한 생에 되풀이하지 않는다. 다 쓴 뒤에야 다시 돈다
+const fresh = (P, k, l) => { const u = P._orgFresh || (P._orgFresh = {}), seen = u[k] || (u[k] = []); let c = l.filter(x => !seen.includes(x)); if (!c.length) { seen.length = 0; c = l; } const t = pk(P, c); seen.push(t); return t; };
 const J = (w, p) => I().J(w, p);
 // '창고를 지킨다' → '창고를 지키는'('지킨는 일' 막음, 2026-12-04 QA)
 const jobAdn = j => /는다$/.test(j) ? j.replace(/는다$/, '는') : j.replace(/(.)다$/, (m, c) => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k % 28 === 4 ? String.fromCharCode(c.charCodeAt(0) - 4) + '는' : c + '는'; });
@@ -81,7 +83,9 @@ ORG.stWord = stWord;
 function st(P, d, why) {
   const m = P.member; if (!m) return; const f = I().facDef(m.fid), F = formOf(f); if (!F) return;
   const before = ST_STEP(m.st ?? 30); m.st = clamp((m.st ?? 30) + d, 0, 100); const after = ST_STEP(m.st);
-  if (after !== before) say(P, `${why ? why + ' ' : ''}${f.n} 안에서 나는 이제 ${F.st.words[after]} 사람으로 통한다.`, after > before ? 'ok' : 'ng');
+  /* 문턱을 오르내릴 때마다 같은 줄이 되풀이됐다(2026-12-16 정독: 「성실한 사람으로 통한다」 세 번). 같은 평판은 몇 해 안에 다시 알리지 않는다 */
+  const said = m.stSaid || (m.stSaid = {});
+  if (after !== before && !(said[after] > P.year - 6)) { said[after] = P.year; say(P, `${why ? why + ' ' : ''}${f.n} 안에서 나는 이제 ${F.st.words[after]} 사람으로 통한다.`, after > before ? 'ok' : 'ng'); }
 }
 ORG.st = st;
 // 승진 문턱: 다음 자리의 높이만큼 평판이 있어야 한다(life.js promote가 부른다)
@@ -172,7 +176,7 @@ const KIND = {
     { t: '바깥 심부름', s: (P, c) => `${J(c.h.name, '이가')} 서신 한 통을 내준다. 고을 ${pk(P, ['현령', '부잣집 영감', '이웃 문파의 집사'])}에게 전하고 답을 받아 오라는 것이다.`,
       o: [{ t: '곧장 다녀온다', go: function* (P, c) { st(P, 3); bump(c.h, 3); merit(P, 4); say(P, '답장을 받아 해 지기 전에 돌아왔다.', 'ok'); } },
         { t: '가는 길에 고을 사정도 듣고 온다', h: '눈치', go: function* (P, c) { st(P, 4); merit(P, 5); if (ok(P, '지략', 45)) { bump(c.h, 6); say(P, `답장과 함께 장터에서 들은 말을 전했다. ${J(c.h.name, '이가')} 그 말을 따로 적어 두었다.`, 'ok'); } else say(P, '들은 말이 쓸모없는 소문뿐이었다.', 'muted'); } }] },
-    { t: '속가 집안의 손님', s: (P, c) => `속가제자의 집안 어른이 산문을 찾았다. 아들의 안부를 묻고 선물을 한 수레 실어 왔다. 마중을 내가 맡았다.`,
+    { t: '속가 집안의 손님', only: ['sect', 'clan'], s: (P, c) => `속가제자의 집안 어른이 산문을 찾았다. 아들의 안부를 묻고 선물을 한 수레 실어 왔다. 마중을 내가 맡았다.`,
       o: [{ t: '예를 갖춰 모신다', h: '풍모', go: function* (P, c) { if (ok(P, '풍모', 45)) { st(P, 5); I().addFame(P, 20); say(P, '어른은 돌아가며 내 이름을 물었다.', 'ok'); } else { st(P, 1); say(P, '실수 없이 모셨다. 그것으로 됐다.', 'muted'); } } },
         { t: '아들의 진짜 사정을 귀띔한다', go: function* (P, c) { st(P, -3); say(P, '아들이 수련을 게을리한다는 말을 넌지시 전했다. 어른의 얼굴이 굳었다. 그 뒤로 속가제자가 나를 피한다.', 'muted'); } }] },
   ],
@@ -204,15 +208,17 @@ const KIND = {
 };
 KIND.elder = KIND.law;
 
+// 같은 돈벌이 장면이 해마다 같은 글로 되풀이됐다(2026-12-16 정독: 「병든 신도의 은비녀」 다섯 번). 바로 앞에 본 것은 피하고, 한 번 고른 글은 질문과 기록에 같게 쓴다
+const incText = (P, k, l) => { const f = P.flags.incT || (P.flags.incT = {}); if (f.cur && f.cur.k === k && f.cur.y === P.year && f.cur.m === P.month) return f.cur.t; const c = l.filter(x => x !== f[k]); const t = pk(P, c.length ? c : l); f[k] = t; f.cur = { k, y: P.year, m: P.month, t }; return t; };
 // 돈벌이 일: 세력의 밥줄이 아래 사람에게 떨어지는 장면. 사정 봐줄지가 성향과 평판을 가른다
 const INC_EV = {
-  farm: { s: (P, c) => `소작료를 걷으러 산 아래 마을에 갔다. 올해는 가물었다. 늙은 소작인이 빈 쌀독을 열어 보인다.`, soft: '절반만 받고 나머지는 내년으로 미룬다', hard: '정해진 만큼 받는다' },
-  protection: { s: (P, c) => `보호비를 걷는 날이다. 국수 가게 주인이 이번 달은 사정이 어렵다며 머리를 조아린다.`, soft: '이번 달은 넘어간다', hard: '다른 가게 보는 앞에서 받아 낸다' },
-  usury: { s: (P, c) => `빚을 받으러 간 집은 과부와 어린아이 둘뿐이다. 남편이 진 빚이라고 한다.`, soft: '이자를 덜어 주고 기한을 늘려 준다', hard: '세간이라도 가져간다' },
-  toll: { s: (P, c) => `길목에서 통행세를 받는다. 짐 진 노인 하나가 가진 것이 엽전 몇 닢뿐이라고 한다.`, soft: '그냥 지나가게 한다', hard: '짐에서 값나갈 것을 골라 받는다' },
-  tribute: { s: (P, c) => `상납을 걷으러 아래 표국에 갔다. 표두가 올해는 표물을 두 번이나 잃었다며 장부를 보인다.`, soft: '사정을 위에 그대로 전한다', hard: '모자란 만큼 표두 몫에서 뗀다' },
-  plunder: { s: (P, c) => `털기로 한 상단에 아낙과 아이들이 섞여 있다.`, soft: '짐만 털고 사람은 건드리지 않는다', hard: '시키는 대로 모두 턴다' },
-  offering: { s: (P, c) => `헌금을 거두는데 병든 신도 하나가 마지막 남은 은비녀를 내민다.`, soft: '받지 않고 돌려준다', hard: '교를 위한 것이니 받는다' },
+  farm: { s: (P, c) => incText(P, 'farm', ['소작료를 걷으러 산 아래 마을에 갔다. 올해는 가물었다. 늙은 소작인이 빈 쌀독을 열어 보인다.', '소작료를 걷는 날, 셋째 집 사내가 다리를 절며 나왔다. 봄에 쟁기에 찍혀 반 철을 누워 지냈다고 한다.', '물난리가 휩쓸고 간 논배미에 벼 포기가 드문드문하다. 소작인 아낙이 아이를 업은 채 고개를 숙인다.']), soft: '절반만 받고 나머지는 내년으로 미룬다', hard: '정해진 만큼 받는다' },
+  protection: { s: (P, c) => incText(P, 'protection', ['보호비를 걷는 날이다. 국수 가게 주인이 이번 달은 사정이 어렵다며 머리를 조아린다.', '약방 영감이 보호비 대신 약재 한 꾸러미를 내민다. 돈은 지난달 도둑에게 털렸다고 한다.', '새로 연 떡집 젊은 내외가 보호비가 무엇인지 모른다는 얼굴이다. 아직 첫 장사도 못 했다고 한다.']), soft: '이번 달은 넘어간다', hard: '다른 가게 보는 앞에서 받아 낸다' },
+  usury: { s: (P, c) => incText(P, 'usury', ['빚을 받으러 간 집은 과부와 어린아이 둘뿐이다. 남편이 진 빚이라고 한다.', '빚진 서생이 과거 길 노자라며 책 보따리를 끌어안는다. 붙으면 열 배로 갚겠다고 한다.', '빚진 늙은 대장장이가 풀무 앞에서 망치를 내려놓는다. 손목이 상해 일을 못 한 지 석 달이라고 한다.']), soft: '이자를 덜어 주고 기한을 늘려 준다', hard: '세간이라도 가져간다' },
+  toll: { s: (P, c) => incText(P, 'toll', ['길목에서 통행세를 받는다. 짐 진 노인 하나가 가진 것이 엽전 몇 닢뿐이라고 한다.', '길목에 상복 입은 일행이 섰다. 관을 고향에 묻으러 가는 길이라 가진 것이 없다고 한다.', '앳된 오누이가 길목에 섰다. 외가에 맡겨지러 가는 길이라며 누이가 동생 손을 꼭 쥔다.']), soft: '그냥 지나가게 한다', hard: '짐에서 값나갈 것을 골라 받는다' },
+  tribute: { s: (P, c) => incText(P, 'tribute', ['상납을 걷으러 아래 표국에 갔다. 표두가 올해는 표물을 두 번이나 잃었다며 장부를 보인다.', '상납을 걷으러 아래 객잔에 갔다. 주인이 올봄 불이 나 뒤채를 새로 지었다며 빈 궤짝을 보인다.', '아래 무관에 상납을 걷으러 갔다. 관주가 제자들이 줄줄이 떠났다며 텅 빈 연무장을 가리킨다.']), soft: '사정을 위에 그대로 전한다', hard: '모자란 만큼 표두 몫에서 뗀다' },
+  plunder: { s: (P, c) => incText(P, 'plunder', ['털기로 한 상단에 아낙과 아이들이 섞여 있다.', '털기로 한 수레에 실린 것이 약재다. 마부가 역병 도는 고을로 가는 길이라고 한다.', '털기로 한 행렬 맨 뒤에 늙은 부부가 있다. 딸을 시집보내러 가는 혼수라고 한다.']), soft: '짐만 털고 사람은 건드리지 않는다', hard: '시키는 대로 모두 턴다' },
+  offering: { s: (P, c) => incText(P, 'offering', ['헌금을 거두는데 병든 신도 하나가 마지막 남은 은비녀를 내민다.', '헌금 함 앞에서 어린 신도가 제 몫의 밥을 판 엽전을 내민다. 손이 떨린다.', '늙은 신도가 아들의 장례 치를 돈이라며 쥔 주머니를 내놓는다. 교를 위해서라면 아깝지 않다고 한다.']), soft: '받지 않고 돌려준다', hard: '교를 위한 것이니 받는다' },
 };
 function* incomeEvent(P, c) {
   const k = c.inc, def = (G.ORG_INCOME || {})[k] || {}, sp = INC_EV[k];
@@ -220,8 +226,8 @@ function* incomeEvent(P, c) {
     const mp = c.F.promo === '도전' || /clanS|evil|demon|bandit/.test(c.fk);
     const ch = yield { ask: def.n || '세력의 돈벌이', text: sp.s(P, c), month: P.month, who: c.h, options: [[sp.soft, mp ? '위에서 좋게 보지 않는다' : '평판이 조금 깎일 수 있다'], [sp.hard, '마음이 무겁다']] };
     say(P, sp.s(P, c), 'bond'); say(P, `▸ ${[sp.soft, sp.hard][ch]}`, 'pick');
-    if (ch === 0) { st(P, mp ? -5 : -1); yield* fx(P, ['align+3']); say(P, pk(P, ['그 집 사람이 문밖까지 나와 몇 번이고 허리를 굽혔다.', '고맙다는 말을 들었다. 돌아오는 길이 가벼웠다.', '그날 밤 대문 앞에 말린 나물 한 묶음이 놓여 있었다.']), 'ok'); }
-    else { st(P, 4); merit(P, 5); yield* fx(P, ['align-2']); say(P, pk(P, ['받을 것을 받았다. 등 뒤에서 아무도 말하지 않았다.', '셈은 맞았다. 그 집 아이가 나를 오래 노려보았다.', '위에서는 잘했다고 했다.']), 'muted'); }
+    if (ch === 0) { st(P, mp ? -5 : -1); yield* fx(P, ['align+3']); say(P, fresh(P, 'incSoft', ['그 집 사람이 문밖까지 나와 몇 번이고 허리를 굽혔다.', '고맙다는 말을 들었다. 돌아오는 길이 가벼웠다.', '그날 밤 대문 앞에 말린 나물 한 묶음이 놓여 있었다.', '위에 올릴 셈이 모자랐다. 내 주머니에서 메웠다.', '다음 장날, 그 집 아이가 멀리서 꾸벅 인사를 했다.']), 'ok'); }
+    else { st(P, 4); merit(P, 5); yield* fx(P, ['align-2']); say(P, fresh(P, 'incHard', ['받을 것을 받았다. 등 뒤에서 아무도 말하지 않았다.', '셈은 맞았다. 그 집 아이가 나를 오래 노려보았다.', '위에서는 잘했다고 했다.', '장부의 빈칸이 메워졌다. 돌아오는 길에 아무것도 먹히지 않았다.', '받아 든 것이 생각보다 가벼웠다. 그래도 받았다.']), 'muted'); }
     return;
   }
   const job = def.job || '세력의 일을 거든다';
@@ -287,8 +293,8 @@ function* exchangeEvent(P, c) {
     if (ch === 0) { st(P, 5); guest.bond += 10; say(P, `장로가 조용히 그쪽 장로와 이야기를 나눴다. 이튿날 모자란 한 알이 왔다. ${J(guest.name, '이가')} 나를 보고 고개를 숙였다.`, 'ok'); }
     else { st(P, 2); guest.bond -= 10; say(P, '모자란 한 알은 받았지만 그쪽 장로의 얼굴이 붉어졌다. 다음 교류는 한 해 미뤄졌다.', 'muted'); }
   } else if (k === 'turf' || k === 'tribute') {
-    if (ch === 0 && k === 'turf') { if (ok(P, '언변', 50)) { st(P, 8); merit(P, 8); say(P, '저쪽이 먼저 눈을 내리깔았다. 경계는 우리 쪽으로 한 골목 넘어갔다.', 'ok'); } else { st(P, -3); guest.bond -= 8; say(P, '말이 날카로워졌고, 결국 아무것도 정하지 못했다. 저쪽 얼굴이 나를 기억할 것이다.', 'ng'); } }
-    else if (ch === 1 && k === 'tribute') { if (ok(P, '의지', 55)) { st(P, 6); say(P, `${J(guest.name, '이가')} 혀를 차고 상자를 받았다. 깎이지 않았다.`, 'ok'); } else { st(P, -4); say(P, '버티다 뺨을 한 대 맞았다. 몫은 깎였다.', 'ng'); } }
+    if (ch === 0 && k === 'turf') { if (ok(P, '언변', 50)) { st(P, 8); merit(P, 8); say(P, pk(P, ['저쪽이 먼저 눈을 내리깔았다. 경계는 우리 쪽으로 한 골목 넘어갔다.', '저쪽이 셈을 해 보더니 물러섰다. 다리 건너 장터까지가 우리 몫이 되었다.']), 'ok'); } else { st(P, -3); guest.bond -= 8; say(P, pk(P, ['말이 날카로워졌고, 결국 아무것도 정하지 못했다. 저쪽 얼굴이 나를 기억할 것이다.', '한 골목을 두고 해가 질 때까지 버텼다. 끝내 선을 긋지 못하고 헤어졌다.', `${J(guest.name, '이가')} 내 말을 끝까지 듣지도 않고 일어섰다. 다음엔 말로 끝나지 않을 것이다.`]), 'ng'); } }
+    else if (ch === 1 && k === 'tribute') { if (ok(P, '의지', 55)) { st(P, 6); say(P, `${J(guest.name, '이가')} 혀를 차고 상자를 받았다. 깎이지 않았다.`, 'ok'); } else { st(P, -4); say(P, pk(P, ['버티다 뺨을 한 대 맞았다. 몫은 깎였다.', `${J(guest.name, '이가')} 상자를 발로 밀어 엎었다. 흩어진 것을 주워 담는 사이 몫이 깎였다.`, '말 한마디 더 했다가 몫이 두 배로 깎였다. 돌아오는 길에 아무도 나를 보지 않았다.']), 'ng'); } }
     else { st(P, 1); say(P, pk(P, ['일은 조용히 끝났다.', '큰소리 없이 넘어갔다. 그게 이 바닥에선 잘된 일이다.', '서로 얼굴만 확인하고 돌아섰다.']), 'muted'); }
   } else {
     if ((ch === 0 && ['guest', 'alliance', 'envoy'].includes(k)) || (ch === 1 && k === 'envoy')) { guest.bond += 15; if (ch === 1 && k === 'envoy' && !ok(P, '언변', 40)) { st(P, -2); say(P, '말이 헛돌았다. 장로가 눈짓으로 나를 불렀다.', 'muted'); } else { st(P, 3); say(P, pk(P, [`${J(guest.name, '과와')} 밤늦게까지 이야기를 나눴다. 그쪽 사문 이야기, 우리 사문 이야기.`, `${J(guest.name, '이가')} 떠나며 "언제 우리 쪽에 오면 찾으라"고 했다.`, `${J(guest.name, '과와')} 이름을 나눴다. 강호가 조금 넓어졌다.`]), 'bond'); if (guest.bond >= 25 && P.R() < 0.4) i.meet(P, guest, '벗'); } }
@@ -351,7 +357,7 @@ ORG.year = function* (P) {
     if (o) { c.o = o; c.ex = pk(P, ex); yield* exchangeEvent(P, c); return; }
   }
   if (roll < 0.6 && P.age >= 14 && (F.income || []).length) { c.inc = pk(P, F.income); yield* incomeEvent(P, c); return; }
-  const l0 = KIND[x.kind] || KIND.train, evY = c.m ? (c.m.evY = c.m.evY || {}) : (P._orgEvY = P._orgEvY || {}), l0a = l0.filter(z => !(z.age && P.age < z.age)), l1 = l0a.filter(z => !(evY[z.t] && P.year - evY[z.t] < 3)), l = l1.length ? l1 : null; if (!l) return; /* 2026-12-14 QA: 고를 일이 하나뿐인 기관(무사대의 야간 경계)이 세 해 내리 같은 글로 왔다. 쉴 차례면 그해는 건너뛴다 */ const e = pk(P, l); evY[e.t] = P.year; /* 같은 일이 해마다 같은 글로 오지 않게 세 해는 쉰다(2026-12-08 UI QA: '소식 모으기' 네 해에 세 번) */
+  const l0 = KIND[x.kind] || KIND.train, evY = c.m ? (c.m.evY = c.m.evY || {}) : (P._orgEvY = P._orgEvY || {}), l0a = l0.filter(z => !(z.age && P.age < z.age) && !(z.only && !z.only.includes((c.f || {}).lad))), l1 = l0a.filter(z => !(evY[z.t] && P.year - evY[z.t] < 5)) /* 세 해마다 같은 일이 같은 글로 돌아왔다(2026-12-16 정독: 「속가 집안의 손님」 다섯 번, 마교에서도). 다섯 해로 늘리고, 속가가 있는 문파에만 */, l = l1.length ? l1 : null; if (!l) return; /* 2026-12-14 QA: 고를 일이 하나뿐인 기관(무사대의 야간 경계)이 세 해 내리 같은 글로 왔다. 쉴 차례면 그해는 건너뛴다 */ const e = pk(P, l); evY[e.t] = P.year; /* 같은 일이 해마다 같은 글로 오지 않게 세 해는 쉰다(2026-12-08 UI QA: '소식 모으기' 네 해에 세 번) */
   const duty=LIFE.CONT?.orgDuty(P,c,e),text=duty?duty.text:e.s(P,c),opts=duty?duty.opts:e.o.filter(o=>!o.need||o.need(P,c));
   const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: e.t, text, month: P.month, who: e.noh ? null : h, options: opts.map(o => [o.t.replace('수장', x.head), o.h || '']) }; /* 상대가 수장이 아닌 장면(사형제 대련)은 수장을 머리에 세우지 않는다(2026-12-08 QA: 사형제 대련에 교두가 나옴) */
   say(P, text, 'bond'); say(P, `▸ ${opts[ch].t.replace('수장', x.head)}`, 'pick');
@@ -394,7 +400,7 @@ function* headYear(P, f, F, x) {
   if(kind==='mistake' && P.realm>(n.realm||0))opts.push({k:'teach',t:'며칠 곁에 두고 직접 가르친다'});
   if(kind==='transfer' && (!s||s.trust>=25))opts.push({k:'transfer',t:'원하는 일을 함께 찾아 전근을 허락한다'});
   if((P.wealth||0)>=5 && kind==='mistake')opts.push({k:'help',t:'손해를 메우고 다시 배울 시간을 준다'});
-  const ix=yield {ask:`${x.n}의 사람들`,text:`${n.name}를 따로 만났다. ${desc}.`,who:n,month:P.month,options:opts.map(o=>[o.t,''])};
+  const ix=yield {ask:`${x.n}의 사람들`,text:`${J(n.name,"을를")} 따로 만났다. ${desc}.`,who:n,month:P.month,options:opts.map(o=>[o.t,''])};
   const action=(opts[ix]||opts[0]).k;ledger.last=P.year;
   const c=ledger.cases[n.id+':'+kind]={id:n.id,kind,choice:action,follow:P.year+2,good:false};
   if(action==='teach'){

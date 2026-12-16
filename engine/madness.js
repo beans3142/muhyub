@@ -250,7 +250,7 @@ function* healAsk(P, m) {
   const i = I(), J = i.J, opts = [], acts = [];
   const helper = P.bonds.filter(b => b.alive && !b.gone && !b.captive && (b.bond || 0) >= 50 && b.rels.some(r => ['스승', '정인', '배우자', '의형제'].includes(r))).sort((a, b) => b.bond - a.bond)[0];
   if (helper) { opts.push([`${helper.name}에게 털어놓는다`, '곁에 있는 사람의 손']); acts.push('helper'); }
-  opts.push(['고승을 찾아가 정심(正心)을 청한다', '먼 길. 불가의 법문']); acts.push('monk');
+  if (!m.monkNo) { opts.push(['고승을 찾아가 정심(正心)을 청한다', '먼 길. 불가의 법문']); acts.push('monk'); } /* 마교 사람이 세 번 같은 산사 문 앞에서 돌아섰다(2026-12-16 정독). 한 번 닫힌 문은 다시 고르지 않는다 */
   const cost = 30 + P.realm * 20;
   if (P.wealth >= cost) { opts.push(['청심단을 구해 먹는다', i.money(cost)]); acts.push('pill'); }
   opts.push(['문을 걸고 마음을 닦는다', '폐관 수양']); acts.push('close');
@@ -263,7 +263,7 @@ function* healAsk(P, m) {
     else { helper.bond -= 10; i.say(P, `털어놓으려 했으나 ${J(helper.name, '을를')} 보자 눈앞이 붉어졌다. ${J(helper.name, '이가')} 놀라 물러섰다.`, 'ng'); }
   } else if (a === 'monk') {
     const mf = P.member && I().facDef(P.member.fid);
-    if (mf && mf.t === '마' && P.R() < 0.5) { i.say(P, '산사의 문은 열리지 않았다. 늙은 중이 문틈으로 말했다. "마교의 사람에게 드릴 법문은 없소."', 'ng'); return; }
+    if (mf && mf.t === '마' && P.R() < 0.5) { m.monkNo = true; i.say(P, '산사의 문은 열리지 않았다. 늙은 중이 문틈으로 말했다. "마교의 사람에게 드릴 법문은 없소."', 'ng'); return; }
     const r = i.check(P, '정신력', 45, hasT(P, '신심') ? 15 : 0);
     if (r.ok) { m.pts = Math.max(0, m.pts - 25); i.say(P, '늙은 스님이 아무 말 없이 목탁을 두드렸다. 이레 동안 그 소리만 들었다. 산을 내려올 때 머릿속이 비어 있었다.', 'ok'); i.loseTrait(P, '심마', '고승의 법문에'); }
     else { m.pts = Math.max(0, m.pts - 8); i.say(P, '법문을 듣는 동안은 고요했다. 산을 내려오자 다시 귓가가 시끄러워졌다.', 'muted'); }

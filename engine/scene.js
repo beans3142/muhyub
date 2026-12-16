@@ -264,10 +264,10 @@ function crowdBeat(P, n, m, ally) {
   let l;
   if (A && m >= 0) l = [`${i.J(A, '이가')} 달려드는 졸개 둘을 막아섰다. 내 등 뒤가 비지 않았다.`, `옆에서 ${i.J(A, '이가')} "왼쪽!" 하고 외쳤다. 고개를 숙이자 몽둥이가 머리 위로 지나갔다.`, `${A}의 손이 내게 달려들던 졸개의 손목을 쳤다. 졸개가 병기를 떨어뜨리고 나뒹굴었다.`];
   else if (A) l = [`${i.J(A, '이가')} 졸개 셋에게 둘러싸였다. 이쪽으로 건너오지 못한다.`, `${A}의 어깨에서 피가 튀었다. 그래도 맡은 자리를 내주지 않았다.`, `${i.J(A, '이가')} 밀려 한 걸음 물러섰다. 그 틈으로 졸개 하나가 내 옆구리를 노리고 들어왔다.`];
-  else if (ally && ally.k === 'men') l = m >= 0 ? ['수하들이 졸개들과 뒤엉켰다. 함성과 비명이 한데 섞였다.', `수하 둘이 졸개들을 밀어내 ${L}와 나 사이를 비웠다.`] : ['수하 하나가 졸개 둘에게 밀려 쓰러졌다. 다른 하나가 그 자리를 메웠다.', '수하들이 밀린다. 졸개들의 고함이 가까워졌다.'];
+  else if (ally && ally.k === 'men') l = m >= 0 ? ['수하들이 졸개들과 뒤엉켰다. 함성과 비명이 한데 섞였다.', `수하 둘이 졸개들을 밀어내 ${i.J(L, '과와')} 나 사이를 비웠다.`] : ['수하 하나가 졸개 둘에게 밀려 쓰러졌다. 다른 하나가 그 자리를 메웠다.', '수하들이 밀린다. 졸개들의 고함이 가까워졌다.'];
   else l = m >= 0.5 ? [`내 발에 걸린 졸개 하나가 나뒹굴더니 일어나지 못했다. 나머지가 한 걸음씩 물러섰다.`, `뒤에서 덤비던 졸개를 돌려차 밀어냈다. 둘러선 원이 넓어졌다.`, `졸개들이 ${L}의 눈치만 본다. 먼저 나서는 자가 없다.`]
-    : m <= -0.5 ? [`등 뒤로 졸개들의 숨소리가 가까워졌다. 에워싼 원이 좁아진다.`, `졸개 하나가 뒤에서 몽둥이를 휘둘렀다. 몸을 틀어 피했지만 어깨가 저렸다.`, `${L}가 밀리는 나를 보고 웃었다. 졸개들이 한 걸음씩 다가선다.`]
-      : [`졸개들이 횃불을 들고 둘러섰다. ${L}와 나 사이만 비워 두고 고함을 지른다.`, `마을 장정 몇이 쇠스랑을 들고 나왔다가 졸개 하나에 밀려 넘어졌다.`, `여기저기서 병기 부딪는 소리가 난다. ${L}의 무리가 마을 곳곳으로 흩어졌다.`];
+    : m <= -0.5 ? [`등 뒤로 졸개들의 숨소리가 가까워졌다. 에워싼 원이 좁아진다.`, `졸개 하나가 뒤에서 몽둥이를 휘둘렀다. 몸을 틀어 피했지만 어깨가 저렸다.`, `${i.J(L, '이가')} 밀리는 나를 보고 웃었다. 졸개들이 한 걸음씩 다가선다.`]
+      : [`졸개들이 횃불을 들고 둘러섰다. ${i.J(L, '과와')} 나 사이만 비워 두고 고함을 지른다.`, `졸개 하나가 비켜선 자리로 다른 졸개가 들어찼다. 빈틈이 쉬이 나지 않는다.`, `여기저기서 병기 부딪는 소리가 난다. ${L}의 무리가 사방에서 고함을 지른다.`]; /* 숲·산길 싸움에도 「마을 장정」이 나왔다(2026-12-16 정독) */
   SC.stat.crowd++;
   return rot(P, 'crowdN', l);
 }
@@ -279,7 +279,7 @@ function gangMove(P, n, ally) {
   const A = [
     { n: '등을 담에 붙이고 하나씩 받는다', tip: '한꺼번에 들어오지 못하게 하면 버틸 것 같다', st: '수읽기', dc: 52, up: 0.5, dn: -0.5, ok: `등을 담에 붙였다. 한꺼번에 들어오지 못하게 되자 하나씩 받아 냈다.`, ng: `물러설 담을 찾는 사이 옆구리에 몽둥이가 박혔다.`, hurt: 0.25, qi: 0 },
     { n: '졸개 하나를 붙잡아 앞에 세운다', tip: '우두머리의 수가 멈칫할 것 같다. 힘이 받쳐야 한다', st: '근력', dc: 55, up: 0.8, dn: -0.6, ok: `먼저 닿은 졸개의 멱살을 잡아 돌려세웠다. ${L}의 수가 제 수하 앞에서 멈칫했다.`, ng: `잡은 팔을 뿌리치고 졸개가 빠져나갔다. 그 틈에 ${L}의 수가 들어왔다.`, hurt: 0.3, qi: 0 },
-    { n: '가장 엉성한 쪽을 뚫고 빠진다', tip: '포위 밖으로 나가면 다시 하나씩 상대할 수 있을 것 같다', st: '순발', dc: 50, up: 0.4, dn: -0.4, ok: `가장 엉성하게 선 졸개의 무릎을 차고 그 자리로 빠져나왔다. 다시 ${L}와 하나 대 하나가 되었다.`, ng: `빠져나가려던 쪽이 제일 단단했다. ${me}이 막혀 되돌아왔다.`, hurt: 0.2, qi: 0 },
+    { n: '가장 엉성한 쪽을 뚫고 빠진다', tip: '포위 밖으로 나가면 다시 하나씩 상대할 수 있을 것 같다', st: '순발', dc: 50, up: 0.4, dn: -0.4, ok: `가장 엉성하게 선 졸개의 무릎을 차고 그 자리로 빠져나왔다. 다시 ${i.J(L, '과와')} 하나 대 하나가 되었다.`, ng: `빠져나가려던 쪽이 제일 단단했다. ${me}이 막혀 되돌아왔다.`, hurt: 0.2, qi: 0 },
   ];
   if (ally && ally.who) A.unshift({ n: `${ally.who.name}에게 등을 맡긴다`, tip: '둘이 등을 맞대면 들어올 데가 반으로 준다', st: '수읽기', dc: 42 - Math.max(-2, Math.min(2, (ally.who.realm || 0) - P.realm)) * 6, up: 0.7, dn: -0.3, ok: `${i.J(ally.who.name, '과와')} 등을 맞댔다. 졸개들이 들어올 자리를 찾지 못하고 맴돌았다.`, ng: `등을 맞대려는 사이 ${i.J(ally.who.name, '이가')} 다른 졸개에게 끌려갔다. 혼자 막아야 했다.`, hurt: 0.15, qi: 0 });
   SC.stat.foeGang++;
@@ -289,7 +289,7 @@ function gangMove(P, n, ally) {
 function jointOpt(P, n, ally, used) {
   if (used || !ally || !ally.who || (n.realm || 0) < P.realm) return null;
   const fs = fellowOf(P, ally) ? sectFormation(P) : null, A = ally.who.name, i = I();
-  return fs ? [`${A}와 「${fs.n}」의 자리로 선다`, `사문에서 함께 익힌 진이다. 앞이 막히면 옆이 열릴 것 같다`, 'fore', { joint: 1, fs }]
+  return fs ? [`${I().J(A, '과와')} 「${fs.n}」의 자리로 선다`, `사문에서 함께 익힌 진이다. 앞이 막히면 옆이 열릴 것 같다`, 'fore', { joint: 1, fs }]
     : [`${i.J(A, '과와')} 협공한다`, (ally.who.realm || 0) >= (n.realm || 0) ? '둘이 한꺼번에 들어가면 다 막지 못할 것 같다' : `${i.J(A, '이가')} 정면을 끌어 주면 내가 옆을 칠 수 있을 것 같다`, 'fore', { joint: 1 }];
 }
 function jointDo(P, n, ally, o) {
@@ -468,7 +468,7 @@ SC.melee = function* (P, enemy, core) {
   const forceTxt = `${ours} ${foes}`;
   const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${LIFE.menWord(mine)}` : '나 혼자'}, 저쪽 ${LIFE.menWord(theirs)}이 마주 섰다. ${forceTxt}${read >= 50 ? ' ' + stronger + '.' : ''}${LIFE.senseScene ? LIFE.senseScene(P, Object.assign({}, L, { men: 0 }), true) : ''}`, who: L, npc: L, options: A };
   const pa = (A[a] || A[0])[0]; i.say(P, forceTxt, 'act'); i.say(P, `${LIFE.headcount(P, mine, theirs)}맞붙었다.`, 'act'); i.say(P, `▸ ${pa}`, 'pick');
-  if (pa === '물러난다') { const lost = Math.min(theirs, Math.round(mine * 0.1 * Math.min(1, 2 * theirs / Math.max(1, mine)))); i.loseMen(P, lost); i.say(P, `싸움을 피해 물러났다.${lost ? ` 뒤를 막던 ${LIFE.menWord(lost)}을 잃었다.` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
+  if (pa === '물러난다') { const lost = Math.min(theirs, Math.round(mine * 0.1 * Math.min(1, 2 * theirs / Math.max(1, mine)))); i.loseMen(P, lost); i.say(P, `${i.pk(P, ['싸움을 피해 물러났다.', '더 버티지 않고 사람들을 물렸다.', '신호를 보내 모두 뒤로 빠지게 했다.'])}${lost ? ` ${i.pk(P, [`뒤를 막던 ${LIFE.menWord(lost)}을 잃었다.`, `${LIFE.menWord(lost)}이 끝내 따라오지 못했다.`, `빠지는 길에 ${LIFE.menWord(lost)}이 쓰러졌다.`])}` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   if (fs && pa.startsWith('「')) { SC.stat.formation++; if (i.check(P, '지략', 55, Math.min(15, fs.s * 1.5), '싸움 진법').ok) { m += 0.9; i.say(P, rot(P, 'jinMN', [`「${fs.n}」이다. 우리 쪽이 사문에서 맞춰 온 자리로 흩어졌다. 앞줄이 막고 옆줄이 감아 들자 저쪽의 첫 돌격이 진 안에서 길을 잃었다.`, `「${fs.n}」의 자리로 섰다. 하나가 물러서면 둘이 나서고, 둘이 물러서면 셋이 감아 들었다. 저쪽은 누구를 쳐야 할지 몰라 머뭇거렸다.`]), 'big'); } else { m -= 0.2; i.say(P, `「${fs.n}」의 자리를 잡기 전에 저쪽이 들이쳤다. 진이 반쯤 선 채로 맞붙었다.`, 'ng'); } }
   else if (/진을/.test(pa)) { if (i.check(P, '지략', 55).ok) { m += 0.6; i.say(P, i.pk(P, ['진을 짜고 받아 냈다. 저쪽의 첫 돌격이 꺾였다.', '방패와 창을 앞에 세우고 버텼다. 들이친 저쪽이 진 앞에서 멈칫했다.', '좌우를 좁혀 길목을 막았다. 저쪽이 한꺼번에 들어오지 못했다.']), 'ok'); } else { m -= 0.3; i.say(P, '진이 채 짜이기 전에 저쪽이 들이쳤다.', 'ng'); } }
   if (open) { m += open.m || 1; if (open.say) i.say(P, open.say, 'ok'); }

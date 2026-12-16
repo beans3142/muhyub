@@ -271,6 +271,7 @@ function junior(P, f) {
 }
 function* daejeAfter(P) {
   const d = P.flags.daeje; if (!d || !DAE_OK(P) || P.year - (d.lastY || d.y) < 2 || P.R() >= 0.3) return false;
+  if ((P.member.rank || 0) >= 4 || P.age >= 40) return false; /* 당주·교두가 된 뒤에도 대제자 사저가 「사제들 좀 다잡아 다오」를 다섯 해 되풀이했다(2026-12-16 정독). 대제자 다툼은 젊은 배분의 일이다 */
   const f = fac(P); d.lastY = P.year;
   if (d.me && P.member.disc === '대제자') {
     const j = junior(P, f), rj = j.rels.find(r => SIB.includes(r));
@@ -294,7 +295,7 @@ function* daejeAfter(P) {
   const rel = rv.rels.find(r => SIB.includes(r)) || '사형';
   yield* ask(P, '대제자의 부탁', `대제자 ${rel} ${J(rv.name, '이가')} 나를 따로 불렀다. "${pk(P, ['산 아래 장원과 땅 문제로 시비가 붙었다. 네가 같이 가 주면 좋겠다.', '아래 사제들이 내 말을 잘 듣지 않는다. 네가 좀 다잡아 다오.', '다음 달 다른 문파 사람들이 온다. 비무 상대를 네가 맡아 다오.'])}"`, rv, [
     { t: '돕는다', h: `${rv.name}의 정 +8, 사문 평판 +2`, go: function* (P, n) { bump(n, 8); if (LIFE.ORG) LIFE.ORG.st(P, 2); say(P, `일이 끝나고 ${J(n.name, '이가')} 말없이 술 한 병을 내밀었다.`, 'ok'); } },
-    { t: '거절한다', h: `${rv.name}의 정 −6`, go: function* (P, n) { bump(n, -6); say(P, `"그래, 알았다." ${J(n.name, '은는')} 더 묻지 않았다.`, 'muted'); } },
+    { t: '거절한다', h: `${rv.name}의 정 −6`, go: function* (P, n) { bump(n, -6); say(P, (n.daeNo = (n.daeNo || 0) + 1) === 1 ? `"그래, 알았다." ${J(n.name, '은는')} 더 묻지 않았다.` : `${J(n.name, '은는')} 이번엔 대답도 하지 않고 돌아섰다. 다음부터는 나를 부르지 않을 것 같다.`, 'muted'); } },
   ]);
   return true;
 }

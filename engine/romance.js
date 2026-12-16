@@ -50,7 +50,7 @@ const LOVER = [
   { t: '집안의 반대', need: (P, n) => P.age >= 16 && !(n && ((n.rels || []).includes('혼약') || n.blessed)), bar: true },
   { t: '밀회', s: (P, n) => `${pk(P, ['보름달이 뜬 밤', '첫눈 오는 저녁', '등불 축제 날'])}, ${J(n.name, '과와')} 남몰래 만났다.`,
     o: [{ t: '앞날을 이야기한다', go: function* (P, n) { bump(n, 7); say(P, `${J(n.name, '이가')} 아이 이름을 벌써 생각해 두었다며 웃었다.`); } },
-      { t: '말없이 곁에 앉아 있는다', go: function* (P, n) { bump(n, 5); say(P, '아무 말도 하지 않았다. 그래도 됐다.'); } }] },
+      { t: '말없이 곁에 앉아 있는다', go: function* (P, n) { bump(n, 5); say(P, pk(P, ['아무 말도 하지 않았다. 그래도 됐다.', `${J(n.name, '이가')} 내 어깨에 머리를 기댔다. 해가 질 때까지 그대로 있었다.`, '곁에 앉아 같은 쪽을 바라보았다. 말은 필요 없었다.'])); } }] },
   { t: '떠나는 날의 정표', need: P => P.member || P.realm >= 2, s: (P, n) => `강호의 일로 먼 길을 떠나야 한다. ${J(n.name, '이가')} 마을 어귀까지 따라 나왔다.`,
     o: [{ t: '정표를 건네고 돌아오겠다 약속한다', go: function* (P, n) { bump(n, 8); n.token = P.year; say(P, `${J(n.name, '이가')} 정표를 두 손으로 받아 품에 넣었다. "몸만 성히 돌아와요."`); } },
       { t: '기다리지 말라 한다', go: function* (P, n) { bump(n, -15); say(P, `${J(n.name, '이가')} 아무 말 없이 돌아섰다.`, 'ng'); } }] },
@@ -74,8 +74,8 @@ const MARRIED = [
       { t: '아이를 데리고 가까운 길만 함께 다닌다', need: P => kids(P).some(k => (k.age || 0) >= 6 && (k.age || 0) <= 14), go: function* (P, sp) { bump(sp, 4); for (const k of kids(P)) bump(k, 10); say(P, '아이를 데리고 이웃 고을까지만 다녀왔다. 아이가 길에서 본 것을 밤마다 어미에게 늘어놓았다.', 'bond'); } },
       { t: '식구를 일터 가까운 곳으로 옮긴다', need: P => (P.wealth || 0) >= 50, go: function* (P, sp) { P.wealth -= Math.min(50, P.wealth * 0.15); bump(sp, 8); say(P, `일터에서 반나절 거리에 집을 얻었다. ${J(sp.name, '이가')} 낯선 동네를 둘러보며 "여기도 사람 사는 데네" 했다.`, 'ok'); } }] },
   { t: '부부 싸움', s: (P, sp) => `${J(sp.name, '과와')} 다퉜다. 사소한 일이었다. ${pk(P, ['저녁 반찬', '내가 잊은 약속', '돈 씀씀이'])} 이야기로 시작해 언성이 높아졌다.`,
-    o: [{ t: '먼저 사과한다', go: function* (P, sp) { bump(sp, 6); say(P, '먼저 고개를 숙였다. 이튿날 아침상에 좋아하는 반찬이 올라왔다.'); } },
-      { t: '나가서 머리를 식힌다', go: function* (P, sp) { bump(sp, -2); say(P, '밤늦게 들어왔다. 상이 덮여 있었다.', 'muted'); } }] },
+    o: [{ t: '먼저 사과한다', go: function* (P, sp) { bump(sp, 6); const k = sp.sorryN = (sp.sorryN || 0) + 1; /* 다섯 번 사과하고 다섯 번 같은 반찬(2026-12-16 정독) */ say(P, ['먼저 고개를 숙였다. 이튿날 아침상에 좋아하는 반찬이 올라왔다.', `먼저 미안하다고 했다. ${J(sp.name, '이가')} 한참 등을 돌리고 있다가 "…알면 됐어요" 하고 돌아누웠다.`, `이번에도 내가 먼저 졌다. ${J(sp.name, '이가')} 웃음을 참다 결국 터뜨렸다. "당신은 싸움을 못 해서 탈이에요."`, '말없이 물을 길어다 독을 채워 두었다. 저녁상에서 먼저 말을 건 것은 저쪽이었다.'][(k - 1) % 4]); } },
+      { t: '나가서 머리를 식힌다', go: function* (P, sp) { bump(sp, -2); say(P, pk(P, ['밤늦게 들어왔다. 상이 덮여 있었다.', '강가를 한참 걷다 돌아왔다. 방에 불이 꺼져 있었다.', '주막에서 혼자 한 병을 비우고 들어왔다. 이불이 따로 깔려 있었다.']), 'muted'); } }] },
 ];
 // 유혹: 혼인했거나 정인이 있는 사람에게. 바람은 이야기가 되지만 끝장은 아니다
 function tempter(P) {
@@ -185,7 +185,7 @@ LOVE.year = function* (P) {
   }
   const cr = crushes(P)[0];
   // 같은 사건을 해마다 되풀이하지 않는다. '같은 길'(우연히 세 번째 마주침)은 아직 서먹할 때 한 번뿐(2026-12-04 QA: '이번이 세 번째다' 네 번)
-  const used = cr && (cr.crushEv || (cr.crushEv = {})), pool = cr ? CRUSH.filter(e => (!e.need || e.need(P)) && !(used[e.t] > P.year - 3) && !(e.t === '같은 길' && (used[e.t] || (cr.bond || 0) >= 40))) : [];
+  const used = cr && (cr.crushEv || (cr.crushEv = {})), pool = cr ? CRUSH.filter(e => (!e.need || e.need(P)) && !(used[e.t] > P.year - 3) && !(e.t === '같은 길' && (used[e.t] || (cr.bond || 0) >= 40)) && !(e.t === '감싸 주기' && used[e.t]) /* 같은 사람이 세 해마다 저잣거리에서 시달렸다(2026-12-16 정독) */) : [];
   if (cr && r < 0.4 && pool.length) { const e = pk(P, pool); used[e.t] = P.year; yield* ask(P, e.t, e.s(P, cr), cr, e.o); return; }
   // 혼담: 세가 교류에서 오간 혼처
   if (P.matchOffer && !sp && P.age >= 16 && P.age <= 40 && r < 0.6) { const o = P.matchOffer; P.matchOffer = null; yield* matchAsk(P, o); }
@@ -308,12 +308,15 @@ LOVE.nearScene = function* (P, n) {
 LOVE.mine = (P, n) => !!houseOf(P) && LOVE.high(P) && !n.fitted && LOVE.standN(n) < 6 && LOVE.stand(P) - LOVE.standN(n) >= 5; // 집안이 고른 혼처(fitted)나 이름 있는 집안 자제·고수(처지 6 이상)는 반대하지 않는다
 LOVE.barAsk = function* (P, n, wedNow) {
   if (n.barY === P.year) return; n.barY = P.year;
+  /* 해마다 같은 반대·같은 문전박대가 되풀이됐다(2026-12-16 정독: 「또 문전박대를 당했다」 일곱 번). 버틴 해가 쌓이면 문이 조금씩 열리고, 끝내 어른들이 진다 */
+  const barN = n.barN = (n.barN || 0) + 1;
   const i = I(), pw = LOVE.pow(P), hf = houseOf(P), mine = LOVE.mine(P, n), wed = wedNow || i.wed;
   const elders = mine ? `${hf.n}의 어른들` : `${n.name}의 ${pk(P, ['아버지', '어머니', '큰오라비'])}`;
   const text = mine
     ? `${J(elders, '이가')} ${J(n.name, '을를')} 두고 말이 많다. "${hf.n} 직계의 짝이 ${n.org ? n.org + '의 이름 없는 사람' : '근본도 모르는 ' + (n.role || '사람')}이라니, 천하가 웃을 일이다." ${pw.top ? '내 앞에서는 입을 다물지만, 뒤에서는 다른 혼처를 고르고 있다.' : '혼처는 따로 알아보겠다 한다.'} ${J(n.name, '은는')} 그 말을 전해 듣고도 내 앞에서는 웃었다.`
-    : `${J(elders, '이가')} 아직 고개를 젓는다. ${pw.high ? `"이름이 높은 줄은 아오. 그러니 더 걱정이오. 그 칼 곁에는 원수가 따라붙지 않소."` : `"${P.realm >= 1 ? '칼 쓰는 사람에게' : '가진 것 없는 사람에게'} 우리 아이를 줄 수 없소."`}`;
+    : barN >= 5 && !mine ? `${J(elders, '이가')} 먼저 사람을 보냈다. "몇 해를 버티는 걸 보았소. 우리가 졌소."` : `${J(elders, '이가')} ${barN >= 3 ? '올해도 고개를 젓는다. 다만 목소리가 전보다 낮다.' : barN === 2 ? '여전히 고개를 젓는다.' : '아직 고개를 젓는다.'} ${pw.high ? `"이름이 높은 줄은 아오. 그러니 더 걱정이오. 그 칼 곁에는 원수가 따라붙지 않소."` : `"${P.realm >= 1 ? '칼 쓰는 사람에게' : '가진 것 없는 사람에게'} 우리 아이를 줄 수 없소."`}`;
   const yieldW = function* (P2, how, real) { LOVE.mark(P2, n, MEM[mine ? '내 집안의 반대' : '집안의 반대']); bump(n, 8); say(P2, how, 'ok'); yield* (real ? i.wed : wed)(P2, n); };
+  if (barN >= 5 && !mine) { yield* ask(P, '혼약의 벽', text, n, [{ t: '절을 올리고 받아들인다', go: function* (P2) { yield* yieldW(P2, `그 집 대청에서 어른들께 절을 올렸다. ${J(n.name, '이가')} 뒤에서 소매로 눈가를 훔쳤다.`); } }]); return; }
   const opts = mine ? [
     { t: '어른들 앞에서 내 뜻을 밝힌다', h: pw.top ? '천하제일인의 말을 누를 사람은 없다. 어른들과는 사이가 벌어진다' : '의지. 내 경지와 이름이 무게를 더한다', go: function* (P2) {
       if (pw.top || ok(P2, '의지', 60, pw.high ? 15 : 0)) { for (const p of P2.bonds.filter(b => alive(b) && has(b, '가족') && (has(b, '아버지') || has(b, '어머니')))) bump(p, -8); yield* yieldW(P2, `가문 회의 자리에서 일어섰다. "${hf.n}의 이름은 제가 지켜 왔습니다. 제 짝은 제가 고릅니다." 아무도 말을 잇지 못했다. 그 침묵이 허락이었다.`); }
@@ -327,10 +330,10 @@ LOVE.barAsk = function* (P, n, wedNow) {
     { t: '가문을 떠나서라도 혼례를 올린다', h: '어른들과 크게 틀어지고 가문 평판이 깎인다', go: function* (P2) { for (const p of P2.bonds.filter(b => alive(b) && has(b, '가족') && (has(b, '아버지') || has(b, '어머니')))) bump(p, -25); if (hf) i.repAdd(P2, hf.id, -20); P2.flags.leftHouse = P2.year; yield* yieldW(P2, `가문의 축복 없이 ${J(n.name, '과와')} 작은 사당에서 맞절을 했다. 하객은 몇 되지 않았다. ${hf.n}에서는 아무도 오지 않았다.`, true); } },
     { t: '때를 기다린다', go: function* (P2) { bump(n, -3); say(P2, `${J(n.name, '은는')} "기다리는 건 잘해요"라고만 했다.`, 'muted'); } },
   ] : [
-    { t: '대문 앞에서 버틴다', h: '의지', go: function* (P2) { if (ok(P2, '의지', 60)) yield* yieldW(P2, `${n.name}의 집 대문 앞에 사흘을 서 있었다. 나흘째 아침 문이 열렸다. "들어오게. 밥은 먹고 서 있어야지."`); else { bump(n, 2); say(P2, `또 문전박대를 당했다. 담 너머로 ${J(n.name, '이가')} 우는 소리가 들렸다.`, 'ng'); } } },
+    { t: '대문 앞에서 버틴다', h: '의지. 버틴 해가 쌓일수록 문이 열린다', go: function* (P2) { if (ok(P2, '의지', 60, (barN - 1) * 10)) yield* yieldW(P2, `${n.name}의 집 대문 앞에 사흘을 서 있었다. 나흘째 아침 문이 열렸다. "들어오게. 밥은 먹고 서 있어야지."`); else { bump(n, 2); say(P2, barN <= 1 ? `문전박대를 당했다. 담 너머로 ${J(n.name, '이가')} 우는 소리가 들렸다.` : barN === 2 ? `또 문전박대였다. 다만 이번엔 하인이 물 한 바가지를 내다 주었다.` : `대문은 열리지 않았지만 어른의 헛기침이 전보다 짧았다. ${J(n.name, '이가')} 담 너머로 손을 흔들었다.`, 'ng'); } } },
     { t: '내 이름을 걸고 지키겠다고 맹세한다', need: () => pw.high, h: '이름과 경지가 말을 대신한다. 원수가 따라붙을까 하는 걱정까지 지워 주어야 한다', go: function* (P2) { if (ok(P2, '언변', 45, pw.top ? 25 : 10)) yield* yieldW(P2, `그 집 대청에 앉아 내 칼을 탁자 위에 내려놓았다. "이 칼이 닿는 곳까지 이 사람을 해칠 자는 없습니다." 어른이 칼집에 새겨진 이름을 한참 보더니 고개를 끄덕였다.`); else { bump(n, 1); say(P2, '어른은 끝내 걱정을 거두지 않았다. "그 이름이 클수록 노리는 칼도 많은 법이오."', 'ng'); } } },
     { t: `${J(n.name, '과와')} 함께 떠난다`, h: '그 집과 크게 틀어진다', need: () => !(n.elopeNo > P.year - 3) /* 한 번 고개를 저은 사람에게 이듬해 또 같은 말을 꺼내지 않는다(2026-12-16 정독: 「부모를 버리고는 못 가요」가 한 생에 여덟 번) */, go: function* (P2) { if ((n.bond || 0) >= 60) { n.eloped = P2.year; const to = i.nearPlace(P2, 160); if (to) i.moveTo(P2, to); yield* yieldW(P2, '달 없는 밤에 둘이서 고을을 빠져나왔다. 새 고을의 작은 사당에서 맞절을 올렸다.', true); } else { bump(n, -10); const again = n.elopeNo; n.elopeNo = P2.year; say(P2, again ? `${J(n.name, '은는')} 이번에는 대답도 하지 않았다. 한참 뒤에야 "그 말은 다시 하지 마세요" 하고 돌아섰다.` : `${J(n.name, '은는')} 고개를 저었다. "부모를 버리고는 못 가요."`, 'ng'); } } },
-    { t: '때를 기다린다', go: function* (P2) { say(P2, '한 해만 더 기다려 보기로 했다.', 'muted'); } },
+    { t: '때를 기다린다', go: function* (P2) { say(P2, barN <= 1 ? '한 해만 더 기다려 보기로 했다.' : pk(P2, ['기다리는 해가 또 하나 늘었다.', `${J(n.name, '이가')} "괜찮아요" 하고 웃었다. 그 웃음이 해마다 조금씩 짧아진다.`]), 'muted'); } },
   ];
   yield* ask(P, mine ? '내 집안의 반대' : '혼약의 벽', text, n, opts);
 };
@@ -390,7 +393,7 @@ LOVE.pregMonth = function* (P, mo) {
     if (me) {
       { const t = i.acqTrait('홀몸이 아닌 몸'); if (t && !P.traits.some(x => x.n === t.n)) { P.traits.push(t); if (LIFE.D) LIFE.D.traitOn(P, t); } } // 특성 칸에 보이되 '떨쳐지지 않는다' 같은 붙는 말은 없이(장면이 대신 말한다)
       const pn = P._pregN = (P._pregN || 0) + 1; /* 아이를 가질 때마다 같은 글이 되풀이되지 않게(2026-12-16 정독: 한 생에 네 번 똑같은 「달거리가 두 달째」) */
-      if (pn > 1) say(P, pk(P, [`이번에는 몸이 먼저 알았다. 아침 밥 냄새에 속이 뒤집히는 것이 지난번과 같았다. ${doctorOf(P)} 맥을 짚고는 고개를 끄덕였다.${mate ? ` ${J(mate.name, '은는')} 말없이 내 어깨에 겉옷을 덮어 주었다.` : ''}`, `달이 두 번 지나도록 아무 기별이 없었다. 이제는 무슨 뜻인지 안다.${mate ? ` ${J(mate.name, '이가')} 내 손을 잡았다. "이번에도 잘 지켜 보자."` : ''}`]), 'big');
+      if (pn > 1) say(P, ((l) => l[(pn - 2) % l.length])([`이번에는 몸이 먼저 알았다. 아침 밥 냄새에 속이 뒤집히는 것이 지난번과 같았다. ${doctorOf(P)} 맥을 짚고는 고개를 끄덕였다.${mate ? ` ${J(mate.name, '은는')} 말없이 내 어깨에 겉옷을 덮어 주었다.` : ''}`, `달이 두 번 지나도록 아무 기별이 없었다. 이제는 무슨 뜻인지 안다.${mate ? ` ${J(mate.name, '이가')} 내 손을 잡았다. "이번에도 잘 지켜 보자."` : ''}`, `또 아이가 들어섰다. 이번엔 의원보다 내가 먼저 알았다. 배를 쓸어 보며 혼자 웃었다.${mate ? ` ${J(mate.name, '이가')} 그 얼굴을 보고 무슨 일인지 바로 알아챘다.` : ''}`]), 'big');
       else say(P, `달거리가 두 달째 없었다. 아침마다 밥 냄새에 속이 뒤집혔다. ${doctorOf(P)} 맥을 짚더니 손을 거두고 웃었다. "경하드립니다. 석 달이 채 안 되었습니다."${mate ? ` 그 말을 전하자 ${J(mate.name, '이가')} 한참 아무 말도 못 하다가 내 손을 두 손으로 감쌌다.` : ''}`, 'big');
       if (free) yield* ask(P, '홀몸이 아닌 몸', `${P.member ? `${(fdef(P.member.fid) || {}).n || '사문'}에는 아직 아무도 모른다.` : '아직 남들은 모른다.'} 배가 부르기 전까지는 감출 수도 있다.${LOVE.pow(P).high ? ' 내 이름을 노리는 자들이 이 일을 알면 어떻게 나올지도 모른다.' : ''}`, mate, [
         { t: '알리고 몸을 아낀다', h: '해산까지 바깥일과 칼부림을 피한다. 맡은 일은 줄어든다', go: function* (P2) { g.care = 2; g.st = 2; if (P2.member && LIFE.ORG) LIFE.ORG.st(P2, -2, '아이를 가져 바깥일을 내려놓았다'); if (mate) bump(mate, 6); const ft = P2.member && (fdef(P2.member.fid) || {}).t; say(P2, ft === '사' ? '윗선에 알렸다. 그날로 바깥일 명단에서 빠졌고, 내 몫도 같이 빠졌다. 형님들은 일 못 하는 입은 오래 못 간다고 웃었다.' : ft === '마' ? '대주에게 아뢰었다. 대주가 명부의 내 이름 옆에 표시를 했다. "교도의 배에 든 것은 교의 것이다. 낳으면 교가 받는다." 보약은 없었다. 바깥일만 빠졌다.' : P2.member ? '어른들께 아뢰었다. 그날로 내 이름이 바깥일 명단에서 빠졌다. 사형제들이 번갈아 보약을 달여 왔다.' : '식구들에게 알렸다. 그날부터 무거운 것은 내 손에 들리지 않았다.', 'ok'); } },
@@ -398,11 +401,11 @@ LOVE.pregMonth = function* (P, mo) {
       ]);
     } else {
       const pn2 = P._pregN = (P._pregN || 0) + 1;
-      say(P, pn2 > 1 ? pk(P, [`${J(mate.name, '이가')} 빨래를 개다 말고 배에 손을 얹었다. "또 생긴 것 같아요." 이번에는 떨지 않고 웃었다.`, `${J(mate.name, '이가')} 등잔을 끄려다 말고 내 옆에 앉았다. "식구가 하나 더 늘겠어요." 나는 한참 그 얼굴을 보았다.`]) : `${J(mate.name, '이가')} 저녁상을 물리고 한참 머뭇거리다 말했다. "…아이가 생긴 것 같아요." 손끝이 떨리고 있었다. 나도 모르게 그 손을 잡았다.`, 'big');
+      say(P, pn2 > 1 ? (P._pregLine = pk(P, [`${J(mate.name, '이가')} 빨래를 개다 말고 배에 손을 얹었다. "또 생긴 것 같아요." 이번에는 떨지 않고 웃었다.`, `${J(mate.name, '이가')} 등잔을 끄려다 말고 내 옆에 앉았다. "식구가 하나 더 늘겠어요." 나는 한참 그 얼굴을 보았다.`, `아이들이 잠든 밤, ${J(mate.name, '이가')} 내 손을 끌어 제 배에 얹었다. "이번엔 누굴 닮을까요."`, `${J(mate.name, '이가')} 아침상 앞에서 숟가락을 내려놓고 입을 막았다. 눈이 마주치자 둘 다 웃음이 터졌다.`].filter(x => x !== P._pregLine))) : `${J(mate.name, '이가')} 저녁상을 물리고 한참 머뭇거리다 말했다. "…아이가 생긴 것 같아요." 손끝이 떨리고 있었다. 나도 모르게 그 손을 잡았다.`, 'big');
       const due = g.start + 9 + (g.late || 0), dueY = Math.floor((due - 1) / 12);
       if (free) yield* ask(P, '아이가 생겼다', `의원은 해산이 ${dueY > P.year ? '내년' : '올해'} ${['정월', '이월', '삼월', '사월', '오월', '유월', '칠월', '팔월', '구월', '시월', '동짓달', '섣달'][(due - 1) % 12]}께라고 했다. ${P.member || P.force ? '맡은 일은 해마다 나를 먼 길로 부른다.' : '그때까지 어디에 있을지 정해야 한다.'}`, mate, [
         { t: '먼 길을 줄이고 곁에 머문다', h: '해산하는 달에 곁에 있다', go: function* (P2) { g.care = 2; bump(mate, 8); say(P2, `먼 길 일을 줄였다. ${J(mate.name, '이가')} 배에 내 손을 얹어 주었다. 아직 아무것도 느껴지지 않았는데 그래도 웃음이 났다.`, 'love'); } },
-        { t: '하던 일을 이어 간다', go: function* (P2) { bump(mate, 1); say(P2, `${J(mate.name, '은는')} "알아요, 당신 일이 있는 거"라고만 했다.`, 'muted'); } },
+        { t: '하던 일을 이어 간다', go: function* (P2) { bump(mate, 1); say(P2, pk(P2, [`${J(mate.name, '은는')} "알아요, 당신 일이 있는 거"라고만 했다.`, `${J(mate.name, '은는')} 고개만 끄덕였다. 그날 밤 내 짐 속에 새로 기운 버선이 들어 있었다.`, `"이번엔 꼭 제때 와요." ${J(mate.name, '이가')} 웃으며 말했지만 눈은 웃지 않았다.`]), 'muted'); } },
         { t: '돈을 들여 산파와 의원을 미리 붙여 둔다', h: '돈이 든다. 해산이 한결 순할 것 같다', need: () => (P.wealth || 0) >= 10, go: function* (P2) { const cost = Math.min(30, Math.round(P2.wealth * 0.05)); P2.wealth -= cost; g.midwife = 1; bump(mate, 5); say(P2, `고을에서 제일 이름난 산파에게 미리 사람을 보냈다. ${J(mate.name, '이가')} 웃었다. "벌써요? 아직 배도 안 불렀는데."`, 'love'); } },
         { t: '처가 식구에게 곁을 부탁하고 일을 다녀온다', h: '해산 때 곁에 없을 수 있다. 마음은 놓인다', need: () => (mate.rels || []).length > 0 && P.age < 60, go: function* (P2) { g.care = 1; bump(mate, 3); say(P2, `처가에 서신을 보냈다. 장모가 보따리를 싸 들고 왔다. "일 다녀오게. 내 딸은 내가 본다."`, 'muted'); } },
       ]);
@@ -415,7 +418,7 @@ LOVE.pregMonth = function* (P, mo) {
     if (me) {
       const who = P.bonds.find(b => alive(b) && (b.rels || []).some(r => ['사형', '사저', '사제', '사매', '스승', '벗', '어머니'].includes(r)));
       const lines = [];
-      if (g.hide && who) lines.push(`배가 불러 오자 더는 감출 수 없었다. ${J(who.name, '이가')} 먼저 알아보고 눈을 크게 떴다. "…언제부터야? 그 몸으로 지난달까지 칼을 들었단 말이야?"`);
+      if (g.hide && who) lines.push((P._pregN || 1) <= 1 ? `배가 불러 오자 더는 감출 수 없었다. ${J(who.name, '이가')} 먼저 알아보고 눈을 크게 떴다. "…언제부터야? 그 몸으로 지난달까지 칼을 들었단 말이야?"` : pk(P, [`이번에도 배가 불러서야 들켰다. ${J(who.name, '이가')} 한숨부터 쉬었다. "또 말 안 했지."`, `${J(who.name, '이가')} 내 허리춤을 보더니 말없이 내 칼을 빼앗아 갔다. 해산 때까지 돌려주지 않겠다고 한다.`]));
       else lines.push(`배가 눈에 띄게 불렀다.${who ? ` ${J(who.name, '이가')} 볼 때마다 내 손에서 짐을 빼앗아 들었다.` : ''}`);
       const m = P.member && fdef(P.member.fid);
       if (m && m.lad === 'clan') lines.push('가문 어른들이 내 처소에 산파를 들이고 바깥 출입을 줄이라 일렀다.');

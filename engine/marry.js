@@ -381,9 +381,14 @@ function* coldYear(P, sp) {
   if (!sp.forced) return false;
   const kidNew = P.bonds.find(b => has(b, '자식') && b.since === P.year);
   if (kidNew && !sp.kidWarm) { sp.kidWarm = true; bump(sp, 12); say(P, `아이가 태어났다. 아이를 안은 ${J(sp.name, '이가')} 처음으로 나를 보고 웃었다.`, 'love'); return true; }
+  /* 정 없이 시작한 혼인에도 끝이 있다. 정이 들면 풀리고, 여러 해 그대로면 그대로 굳는다(2026-12-16 정독: 「각방」이 일곱 번) */
+  if (sp.coldDone) return false;
+  if ((sp.bond || 0) >= 45) { sp.coldDone = 'warm'; say(P, `언제부터였는지 모른다. ${J(sp.name, '이가')} 내 밥그릇에 먼저 반찬을 올려 두기 시작했다. 정 없이 시작한 혼인이었다는 말을 이제 아무도 하지 않는다.`, 'love'); return true; }
+  if ((sp.coldN || 0) >= 4) { sp.coldDone = 'settled'; say(P, `${J(sp.name, '과와')} 나는 끝내 가까워지지 못했다. 그래도 한집에서 늙어 간다. 서로의 자리를 침범하지 않는 것, 그것이 우리 집의 법이 되었다.`, 'muted'); return true; }
   if (P.R() >= 0.4) return false;
-  const l = COLD.filter(e => !e.need || e.need(P, sp)); if (!l.length) return false;
-  const e = pk(P, l), c = e.pre ? e.pre(P, sp) : {};
+  const used = sp.coldEv || (sp.coldEv = {});
+  const l = COLD.filter(e => (!e.need || e.need(P, sp)) && !(used[e.t] > P.year - 5)); if (!l.length) return false;
+  const e = pk(P, l), c = e.pre ? e.pre(P, sp) : {}; used[e.t] = P.year; sp.coldN = (sp.coldN || 0) + 1;
   yield* ask(P, e.t, e.s(P, sp, c), sp, e.o.map(o => Object.assign({}, o, { go: function* (P2) { yield* o.go(P2, sp, c); } })));
   return true;
 }

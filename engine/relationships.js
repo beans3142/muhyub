@@ -183,7 +183,7 @@ R.resolve = function(P,n,t,choice) {
   const chance=clamp((score+(choice==='listen'?18:choice==='help'?25:choice==='practice'?c.gap*5:0))/100,.12,.92);
   let success=P.R()<chance;const strong=success && score>=65;
   t.attempts++; t.shown=true;
-  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},L.CONT?.contact(P,n)==='letter'?'오늘은 더 묻지 않고 글월로 안부를 전했다':'오늘은 더 묻지 않고 곁에 있어 주었다'); return {success:false,text:'오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.'};}
+  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},L.CONT?.contact(P,n)==='letter'?'오늘은 더 묻지 않고 글월로 안부를 전했다':'오늘은 더 묻지 않고 곁에 있어 주었다'); const lv=['오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.','캐묻지 않고 차만 따랐다. 말하고 싶을 때 말하겠지.','고개만 끄덕이고 자리를 떴다. 그 얼굴이 조금 풀려 있었다.'],lt=lv.filter(x=>x!==P.flags.relLeave)[Math.floor(P.R()*2)];P.flags.relLeave=lt;return {success:false,text:lt};}
   if(choice==='help') {
     const cost=Math.max(1,Math.min(10,Math.round((P.wealth||0)*.03)));
     if((P.wealth||0)<cost) return {success:false,text:'도울 마음은 있었지만 지금은 내 살림도 여의치 않았다.'};
@@ -231,7 +231,8 @@ R.conversation = function* (P,n) {
   if(!alive(n))return;
   if(!R.confides(P,n)){
     if(L.CONT&&L.CONT.contact(P,n)!=='visit')return;
-    I().say(P,ELDER_TALK[(hash(n.v2id||n.name)+P.year)%ELDER_TALK.length](n),'bond');R.record(P,n,'greet',{respect:1},'짧게 안부를 묻고 일렀다');return;
+    { const fam=(n.rels||[]).some(r=>['아버지','어머니','할아버지','할머니','외할아버지','외할머니'].includes(r)), FL=[x=>`${I().J(x.name,'이가')} 하던 일손을 멈추고 내 얼굴을 한참 보았다. "그새 또 컸구나."`, x=>`${I().J(x.name,'과와')} 마루에 나란히 앉아 저녁 해를 보았다. 별 말은 없었다.`, x=>`${I().J(x.name,'이가')} 해진 소매를 기워 주며 요즘 무얼 하고 지내는지 물었다.`]; /* 한집에 사는 어머니를 「지나가다 걸음을 멈추고 안부를 묻는」 어른처럼 썼다(2026-12-16 정독) */
+    I().say(P,(fam?FL:ELDER_TALK)[(hash(n.v2id||n.name)+P.year)%(fam?FL:ELDER_TALK).length](n),'bond'); }R.record(P,n,'greet',{respect:1},'짧게 안부를 묻고 일렀다');return;
   }
   const mode=L.CONT?L.CONT.contact(P,n):'visit';
   if(mode==='none'){I().say(P,'지금은 그 사람을 만나거나 서신을 전할 길이 없다. 소식을 물을 길부터 찾아야 했다.','muted');return;}

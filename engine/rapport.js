@@ -95,7 +95,7 @@ const KIND = {
     nar: (e, n) => `${e.a}세 때 앙금을 털어 낸 ${J(n.name, '이다')}.` },
   /* 사건 이름이 문장째(「…심부름을 맡았다」)면 따옴표로 박지 않는다(2026-12-16 정독) */
   together: { w: 4, chron: e => `${tOk(e) ? `「${e.t}」에서 ` : ''}함께 ${tOk(e) || !e.t ? '칼을 들었다' : '일을 치렀다'}`,
-    q: () => ['그날 등을 맞댔던 것, 기억하오?', '그날 등 맞댔던 거 기억하냐?', '그날 등을 맞댔던 것, 기억하십니까?'],
+    q: e => e && e.fight === false || (e && e.t && !tOk(e)) ? ['그날 같이 애썼던 것, 기억하오?', '그날 같이 고생한 거 기억하냐?', '그날 함께 애쓴 일, 기억하십니까?'] : ['그날 등을 맞댔던 것, 기억하오?', '그날 등 맞댔던 거 기억하냐?', '그날 등을 맞댔던 것, 기억하십니까?'], /* 싸움이 아니었던 일(심부름·잡일)에 「등 맞댔던」이라 했다(2026-12-16 정독) */
     nar: (e, n) => `${e.a}세 때 ${tOk(e) ? `「${e.t}」에서 ` : ''}함께 ${tOk(e) || !e.t ? '칼을 들었던' : '일을 치렀던'} ${J(n.name, '이다')}.` },
   drink: { w: 1, chron: () => '술잔을 나눴다',
     q: () => ['지난번 술값은 그쪽 차례였던가?', '지난번 술값은 네 차례였지?'],
@@ -351,7 +351,7 @@ reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P
         yield* fx(P, ['bond+4'], T);
       } else { say(P, `${J(T.name, '이가')} 고개를 저었다. "아직 네 손이 그걸 담지 못한다. 내년에 다시 오너라."`, 'muted'); } } },
     { t: '사부의 젊은 날 이야기를 청한다', w: 0.7, go: function* (P, T) { know(T); say(P, `${J(T.name, '이가')} 찻잔을 굴리며 ${J(pk(P, ['처음 칼을 잡던 날', '자기 사부에게 크게 혼났던 날', '강호에서 처음 사람을 베던 날', '목숨을 빚진 벗 이야기']), '을를')} 꺼냈다. 처음 듣는 이야기였다. 등잔이 두 번 꺼졌다.`, 'bond'); RP.note(P, T, 'confide', { me: false }); yield* fx(P, ['bond+5'], T); } },
-    { t: '이번에는 혼자 풀어 보겠다며 물러난다', w: 0.3, go: function* (P, T) { T.rpBack = P.year; say(P, '문 앞까지 갔다가 돌아섰다. 막힌 데는 혼자 부딪쳐 보기로 했다.', 'muted'); if (ok(P, '이해', 55)) say(P, '보름 뒤 그 대목이 저절로 풀렸다.', 'ok'); } },
+    { t: '이번에는 혼자 풀어 보겠다며 물러난다', w: 0.3, go: function* (P, T) { T.rpBack = P.year; say(P, pk(P, ['문 앞까지 갔다가 돌아섰다. 막힌 데는 혼자 부딪쳐 보기로 했다.', '물으러 가려다 그만두었다. 이번만은 내 힘으로 풀고 싶었다.', '스승의 처소 불빛을 한참 보다가 연무장으로 돌아갔다.']), 'muted'); if (ok(P, '이해', 55)) say(P, pk(P, ['보름 뒤 그 대목이 저절로 풀렸다.', '며칠을 붙들고 있자 막힌 자리가 스르르 열렸다.', '잠결에 손이 먼저 그 대목을 그렸다. 깨어 보니 풀려 있었다.']), 'ok'); } },
   ]);
 });
 // 사숙의 심부름
@@ -364,7 +364,7 @@ reg('errand', 0.6, P => sectLife(P) && P.age >= 10 ? elders(P).filter(n => cool(
   yield* scene(P, '어른의 심부름', text, E, [
     { t: '곧장 다녀온다', h: '공이 조금 쌓인다', w: 1.4, go: function* (P, E) { const luck = P.R() < 0.25; say(P, `${luck ? pk(P, ['돌아오는 길에 약방 노인이 덤으로 환약 한 알을 쥐여 주었다.', '대장장이가 맡긴 비수를 살피다 내 손을 보았다. "자네도 칼을 쓰는군. 손목을 아끼게." 한마디가 오래 남았다.']) : '해 지기 전에 돌아왔다.'} ${J(E.name, '이가')} 말없이 고개를 끄덕였다. 다음 날 연무장에서 내 칼을 한 번 더 보고 갔다.`, 'ok'); P.merit = (P.merit || 0) + 2; RP.note(P, E, 'helped', { t: '심부름' }); E.owe = (E.owe || 0) + 1; yield* fx(P, ['bond+5'], E); } },
     { t: `${sib ? sib.name + '에게' : '아랫사람에게'} 떠넘긴다`, need: () => !!sib, w: 0.4, go: function* (P, E) { say(P, `${J(sib.name, '이가')} 투덜대며 다녀왔다. 며칠 뒤 ${J(E.name, '이가')} 나를 보고 혀를 찼다. 누가 다녀왔는지 다 알고 있었다.`, 'muted'); bump(sib, -3); RP.note(P, sib, 'quarrel', { t: '떠넘긴 심부름' }); yield* fx(P, ['bond-3'], E); } },
-    { t: '수련을 핑계로 빠진다', w: 0.3, go: function* (P, E) { say(P, `"수련이 급해서…" ${J(E.name, '이가')} 대꾸하지 않고 돌아섰다.`, 'muted'); RP.note(P, E, 'refused', { t: '심부름' }); yield* fx(P, ['bond-4'], E); } },
+    { t: '수련을 핑계로 빠진다', w: 0.3, go: function* (P, E) { say(P, pk(P, [`"수련이 급해서…" ${J(E.name, '이가')} 대꾸하지 않고 돌아섰다.`, `"오늘은 연무장에 가 봐야 해서요." ${J(E.name, '이가')} 짧게 혀를 찼다.`, `수련을 핑계로 고개를 숙였다. ${J(E.name, '은는')} 다른 사람을 불렀다. 다음부터는 나를 찾지 않을지도 모른다.`]), 'muted'); RP.note(P, E, 'refused', { t: '심부름' }); yield* fx(P, ['bond-4'], E); } },
   ]);
 });
 // 질투하는 동기
@@ -421,7 +421,9 @@ reg('benefactor', 0.6, P => P.age >= 16 ? P.bonds.filter(n => alive(n) && (has(n
   const text = `${n.name}. ${repayment?'뒤에 '+(repayment.t||'도움을 준 일')+'이 있어 고맙다는 말을 전하려 한다. ':''}${how ? `${how.replace(/\.?$/, '.')} ` : ''}${(n.iowe || 0) > 0 ? '그 사람에게 진 빚이 아직 남아 있다.' : '은혜를 입은 뒤로 제대로 찾아뵌 적이 없다.'}`;
   yield* scene(P, '은인에게 안부', text, n, [
     { t: '선물을 들고 직접 찾아간다', h: () => i.money(c), w: 1, need: P => P.wealth >= c + 0.3, go: function* (P, n) { P.wealth -= c; const item = pk(P, ['좋은 술 한 병', '이름난 차 한 봉', '약재 한 꾸러미', '비단 한 필']); say(P, `${J(item, '을를')} 들고 찾아갔다. ${J(n.name, '이가')} 문밖까지 나와 맞았다. ${quote(P, n, ['이런 걸 왜 들고 왔소. …앉으시오.', '이런 걸 왜 들고 와. …앉아라.', '이런 걸 다… 앉으십시오.'])}`, 'ok'); if ((n.iowe || 0) > 0) n.iowe--; RP.note(P, n, 'gift', { item: item.replace(/ 한 .+$/, '') }); yield* fx(P, ['bond+8'], n); } },
-    { t: '안부 서신을 보낸다', w: 0.8, go: function* (P, n) { say(P, `서신 한 장을 보냈다. 한 달 뒤 짧은 답이 왔다. "잘 지내니 됐다. 몸 아껴라."`, 'bond'); yield* fx(P, ['bond+2'], n); } },
+    { t: '안부 서신을 보낸다', w: 0.8, go: function* (P, n) { { const up = (n.age || 30) >= P.age + 8, dn = (n.age || 30) <= P.age - 8, k = n.letN = (n.letN || 0) + 1; /* 아랫사람에게서도 「몸 아껴라」가 여섯 번 같은 글로 왔다(2026-12-16 정독) */
+      const L = up ? ['"잘 지내니 됐다. 몸 아껴라."', '"네 글씨가 많이 늘었구나. 걱정은 접어 두마."', '"나는 그럭저럭 지낸다. 너나 끼니 거르지 마라."'] : dn ? ['"보내 주신 글, 몇 번이고 읽었습니다."', '"덕분에 잘 지냅니다. 한번 찾아뵙겠습니다."', '"요즘 배운 것을 적어 올립니다. 틀린 데가 있으면 짚어 주십시오."'] : ['"그쪽도 무탈하다니 다행이다. 언제 술이나 하자."', '"바쁘다더니 서신은 보내네. 반갑다."', '"여긴 별일 없다. 너도 별일 없기를."'];
+      say(P, `${k === 1 ? '서신 한 장을 보냈다. 한 달 뒤 짧은 답이 왔다.' : pk(P, ['또 서신을 띄웠다. 답이 왔다.', '인편에 안부를 실어 보냈다. 돌아온 글은 짧았다.', '서신을 주고받은 지도 여러 해다. 이번 답은 이랬다.'])} ${L[(k - 1) % L.length]}`, 'bond'); } yield* fx(P, ['bond+2'], n); } },
   ]);
 });
 // 단골 객잔(고르는 자리는 몇 해에 한 번)
@@ -850,7 +852,7 @@ function* visitAsk(P) {
   const top = pool.sort((a, b) => w(b) - w(a)).slice(0, 4);
   const opts = top.map(n => { const k = natural(P, n); return { n, k, t: `${named(n)} — ${ACT_T[k]}` }; });
   const fl = top.filter(n => n.far).map(n => n.name).slice(0, 2);
-  const text = `${pk(P, ['봄이 오자', '농한기가 되자', '한 해의 일이 대강 끝나자'])} 오래 미뤄 둔 걸음들이 떠올랐다. ${fl.length ? `${fl.slice(0, -1).map(x => x + '·').join('')}${J(fl[fl.length - 1], '과와')}는 연락이 뜸해졌다. ` : ''}올해는 누구를 찾아갈까.`;
+  const text = `${pk(P, ['봄이 오자', '농한기가 되자', '한 해의 일이 대강 끝나자'])} ${pk(P, ['오래 미뤄 둔 걸음들이 떠올랐다.', '한동안 못 본 얼굴들이 생각났다.', '안부를 물어야 할 사람들이 하나둘 떠올랐다.'])} ${fl.length ? `${fl.slice(0, -1).map(x => x + '·').join('')}${J(fl[fl.length - 1], '과와')}는 연락이 뜸해졌다. ` : ''}올해는 누구를 찾아갈까.`;
   let ch;
   if (P.auto) ch = P.R() < 0.3 ? opts.length : 0;
   else ch = yield { ask: '올해 찾아갈 사람', text, month: P.month, options: opts.map(o => [o.t, o.n.far ? '연락이 뜸했다' : '']).concat([['올해는 혼자 지낸다', '']]) };
@@ -936,7 +938,7 @@ reg('crew_job', 0.9, P => crewLife(P) && P.age >= 15 ? crew(P).filter(n => cool(
   const text = `${job}. ${op || `${J(n.name, '이가')} 내 어깨를 툭 쳤다. ${quote(P, n, ['이번에도 같이 가겠소?', '이번에도 같이 가자.', '이번에도 같이 가시겠습니까?'])}`}`;
   yield* scene(P, '같은 패의 일', text, n, [
     { t: '앞장선다', h: '함께 겪은 일이 남는다', w: 1.2, go: function* (P, n) { say(P, `${J(n.name, '과와')} 등을 맞대고 일을 치렀다. 끝나고 나서 ${J(n.name, '이가')} 말없이 술병을 내밀었다.`, 'ok'); RP.note(P, n, 'together', { t: '같은 패의 일' }); yield* fx(P, ['bond+5'], n); } },
-    { t: '뒤를 맡기고 몫을 나눈다', w: 1, go: function* (P, n) { say(P, `${J(n.name, '이가')} 앞에 서고 나는 뒤를 지켰다. 몫은 반으로 나눴다.`, 'ok'); RP.note(P, n, 'together', { t: '같은 패의 일' }); yield* fx(P, ['bond+2'], n); } },
+    { t: '뒤를 맡기고 몫을 나눈다', w: 1, go: function* (P, n) { say(P, pk(P, [`${J(n.name, '이가')} 앞에 서고 나는 뒤를 지켰다. 몫은 반으로 나눴다.`, `${J(n.name, '이가')} 길을 열고 나는 등 뒤를 맡았다. 끝나고 셈은 반반이었다.`, `이번엔 ${J(n.name, '이가')} 앞장섰다. 내 몫이 반으로 줄었지만 다친 데는 없었다.`]), 'ok'); RP.note(P, n, 'together', { t: '같은 패의 일' }); yield* fx(P, ['bond+2'], n); } },
     { t: '이번에는 빠진다', w: 0.4, go: function* (P, n) { say(P, `${J(n.name, '이가')} 어깨를 으쓱하고 혼자 나갔다. 돌아와서는 내 쪽을 잘 보지 않았다.`, 'muted'); RP.note(P, n, 'refused', { t: '같은 패의 일' }); yield* fx(P, ['bond-4'], n); } },
   ]);
   used(P, n, 'crew_job');

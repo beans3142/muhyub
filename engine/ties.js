@@ -399,16 +399,18 @@ function* huntScene(P, f, h, kind) {
   const i = I(), J = i.J, cost = Math.round(40 * h.lv * (1 + (f.prestige || 1)));
   const role = HUNTER[kind] || `${f.n}이 보낸 사람`;
   const n = i.makeNpc(P, `${f.n}의 ${role.replace(/^[^ ]+(가|이) 보낸 /, '')}`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + (h.lv >= 3 ? 1 : 0))] }); n.org = f.n; n.fid = f.id; n.hostile = P.year;
-  const lead = pk(P, [`객잔 문을 여는데 낯익은 차림이 보였다. ${f.n}의 사람이다. 나를 보고도 놀라지 않았다. 찾아온 것이다.`, `골목 끝에 ${f.n}의 표식을 단 사내가 섰다. 뒤를 돌아보니 그쪽에도 하나가 있었다.`, `밤길에 누가 따라온다는 것을 알았다. 걸음을 멈추자 그쪽도 멈췄다. ${f.n}에서 보낸 ${role.replace(/^.* /, '')}였다.`]);
+  h.n = (h.n || 0) + 1; /* 같은 추격 글이 네 번, 이겨도 끝이 없었다(2026-12-16 정독) */
+  const lead0 = pk(P, [`객잔 문을 여는데 낯익은 차림이 보였다. ${f.n}의 사람이다. 나를 보고도 놀라지 않았다. 찾아온 것이다.`, `골목 끝에 ${f.n}의 표식을 단 사내가 섰다. 뒤를 돌아보니 그쪽에도 하나가 있었다.`, `밤길에 누가 따라온다는 것을 알았다. 걸음을 멈추자 그쪽도 멈췄다. ${f.n}에서 보낸 ${role.replace(/^.* /, '')}였다.`]);
+  const lead = h.n === 1 ? lead0 : (h.lastLead = pk(P, [`또 ${f.n}의 사람이다. 이번엔 얼굴을 가리지도 않았다.`, `${f.n}에서 다시 사람을 보냈다. 지난번 일을 들었는지 처음부터 거리를 두고 섰다.`, `객잔 주인이 눈짓을 했다. 뒷문 쪽에 ${f.n}의 차림이 어른거렸다.`, `장터 사람들 틈에서 ${f.n}의 눈 하나가 나를 놓치지 않고 따라왔다.`].filter(x => x !== h.lastLead)));
   const opts = [['맞선다', h.lv >= 3 ? '목숨을 건 싸움이다. 이기면 한동안 쫓지 못한다' : '이기면 한동안 쫓지 못한다'], ['틈을 봐 달아난다', '빠지면 다른 고을로 옮겨야 한다']];
   if (h.lv < 4 && P.wealth >= cost) opts.push([`속죄금을 건넨다 (${i.money(cost)})`, '돈으로 수배 한 단계를 내린다']);
   const c = P.auto ? (opts.length > 2 && P.R() < 0.5 ? 2 : P.R() < 0.5 ? 0 : 1) : yield { ask: `${f.n}의 추격`, text: lead, who: n, npc: n, options: opts };
   i.say(P, lead, 'ng', P.month); i.say(P, `▸ ${opts[c][0]}`, 'pick', P.month);
   if (c === 2) { P.wealth -= cost; h.lv--; h.y = P.year; i.say(P, `돈주머니를 건넸다. 사내는 무게를 가늠해 보고 품에 넣었다. "윗선에 그렇게 전하지. 다음엔 이걸로 안 끝난다."`, 'muted', P.month); if (!h.lv) delete P.flags.heat[f.id]; return; }
   if (c === 1 && i.check(P, '순발', 50 + (h.lv - 2) * 10).ok) { i.say(P, '지붕을 타고 뒷골목으로 빠졌다. 그날 밤 짐을 꾸려 고을을 떴다.', 'muted', P.month); i.addFame(P, -5); return; }
-  if (c === 1) i.say(P, '달아나려던 길이 막혔다. 칼을 뽑을 수밖에 없었다.', 'ng', P.month);
+  if (c === 1) i.say(P, pk(P, ['달아나려던 길이 막혔다. 칼을 뽑을 수밖에 없었다.', '돌아선 골목 끝에도 한 사람이 서 있었다. 빠질 데가 없었다.', '몸을 날렸지만 저쪽 발이 더 빨랐다. 결국 마주 섰다.']), 'ng', P.month);
   const res = yield* i.fightAsk(P, n, `${f.n}의 추격`, { lethal: h.lv >= 3, forced: true }); if (!P.alive) return;
-  if (res && res.win) { h.y = P.year; i.say(P, `${J(f.n, '은는')} 한동안 사람을 보내지 못할 것이다. 그러나 이 일로 내 이름은 그쪽 장부에서 지워지지 않았다.`, 'muted', P.month); }
+  if (res && res.win) { h.y = P.year; h.win = (h.win || 0) + 1; if (h.win >= 3) { delete P.flags.heat[f.id]; i.say(P, `${J(f.n, '은는')} 더는 사람을 보내지 않았다. 보낸 사람마다 돌아오지 못하자 그쪽 장부에서 내 이름 옆에 「건드리지 말 것」이 적혔다고 한다.`, 'big', P.month); } else { h.lv = Math.max(1, h.lv - 1); i.say(P, h.win === 1 ? `${J(f.n, '은는')} 한동안 사람을 보내지 못할 것이다. 그러나 이 일로 내 이름은 그쪽 장부에서 지워지지 않았다.` : `두 번째로 돌려보냈다. ${f.n}에서도 셈을 다시 하는 눈치다.`, 'muted', P.month); } }
 }
 TI.heatYear = heatYear;
 TI.year = function* (P) {

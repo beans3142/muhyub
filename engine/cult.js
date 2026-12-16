@@ -662,7 +662,7 @@ function* mightTakes(P, f) {
   cu.mtY = P.year; CU.stats.might = CU.stats.might || {};
   // 자리보다 훨씬 강한 자에게서는 아무도 빼앗지 못한다. 윗자리라도 나보다 약하면 강자존은 거꾸로 선다
   if (P.realm >= seatNeed(P, f, Math.min(SEAT.length - 1, rk + 1)) + 2) return;
-  const mk = cu.mtK || (cu.mtK = {}), cool = k => !(mk[k] > P.year - 5);
+  const mk = cu.mtK || (cu.mtK = {}), cool = k => !(mk[k] > P.year - 8); /* 다섯 해마다 같은 강자존 장면이 돌아왔다(2026-12-16 정독: 「끌려온 사람들」 네 번) */
   const big = i.makeNpc(P, `${f.n}의 ${SEAT[rk + 1]}`, [0, 1], { fac: f }); big.org = f.n; big.fid = f.id;
   // 다친 몸: 교는 낫는 데 쓸 약을 약한 자에게 쓰지 않는다
   if ((P.hurt || 0) >= 2 && !(cu.castY > P.year - 5)) {
@@ -691,13 +691,14 @@ function* mightTakes(P, f) {
     const text = `공을 세워 받은 마공 구결 한 장을 ${J(big.name, '이가')} 내놓으라 한다. "네 손에 있으면 썩는다. 강한 자가 익혀야 교에 득이다."`;
     const c = yield { ask: '강자존: 빼앗기는 구결', text, who: big, options: [['내준다', '공이 날아간다'], ['외워 두고 내준다', '수읽기. 들키면 경을 친다'], ['거절하고 맞선다', '싸움']] };
     i.say(P, text, 'act', P.month);
-    if (c === 0) { P.merit = Math.max(0, P.merit - 8); i.say(P, '구결을 내밀었다. 그는 내 앞에서 읽고, 내 앞에서 불에 태웠다.', 'ng', P.month); }
+    if (c === 0) { P.merit = Math.max(0, P.merit - 8); i.say(P, pk(P, ['구결을 내밀었다. 그는 내 앞에서 읽고, 내 앞에서 불에 태웠다.', `구결을 내밀었다. ${J(big.name, '이가')} 그것을 제 품에 넣고 내 어깨를 두드렸다. "잘 생각했다."`, '구결을 내주었다. 공 세운 날 받은 것이 한나절 만에 남의 것이 되었다.']), 'ng', P.month); }
     else if (c === 1) { const r = i.check(P, '수읽기', 55); if (r.ok) { P.merit += 2; i.say(P, '밤새 외우고 아침에 내주었다. 그는 내가 외운 줄 모른다.', 'ok', P.month); } else { i.say(P, `${J(big.name, '이가')} 내 손가락을 하나씩 꺾으며 물었다. "몇 줄이나 외웠느냐."`, 'ng', P.month); i.hurtMe(P, 1, { kind: '외상', part: '손', why: '구결을 외운 것이 들켜' }); } }
     else { i.meet(P, big, '아는 사람'); const res = yield* i.fightAsk(P, big, '구결을 두고', { forced: true, why: '강자존' }); if (!P.alive) return; if (res && res.win) { P.merit += 8; big.bond = -50; i.say(P, '구결은 내 손에 남았다. 강한 자의 것이라면, 이제 내 것이다.', 'ok', P.month); } else i.say(P, '구결도 빼앗기고 갈비도 부러졌다. 교도들은 당연하다는 얼굴이었다.', 'ng', P.month); }
     return;
   }
   // 끌려온 사람들: 강한 자가 먼저 고른다. 나는 그 줄에 서지 않는다(고를 수 있는 것은 눈을 돌리느냐, 빼내느냐)
-  const text = `정벌에서 끌려온 마을 사람들이 마당에 꿇어앉았다. 대주가 공 세운 순서대로 데려갈 사람을 고르게 했다. 강한 자가 먼저 고르고, 남은 사람은 성화 제단의 노역에 끌려간다. 노역에서 돌아온 사람은 없다.`;
+  const pplN = cu.pplN = (cu.pplN || 0) + 1;
+  const text = (pplN > 1 ? pk(P, ['또 한 무리가 끌려왔다. 이번엔 강 건너 마을이라 한다. ', '정벌대가 돌아온 날이다. 밧줄에 묶인 줄이 지난번보다 길다. ']) : '') + `정벌에서 끌려온 마을 사람들이 마당에 꿇어앉았다. 대주가 공 세운 순서대로 데려갈 사람을 고르게 했다. 강한 자가 먼저 고르고, 남은 사람은 성화 제단의 노역에 끌려간다. 노역에서 돌아온 사람은 없다.`;
   const c = yield { ask: '강자존: 끌려온 사람들', text, options: [['눈을 돌린다', ''], ['내 차례에 아이 하나를 데려가 산 아래로 내보낸다', '정교. 들키면 형당']] };
   i.say(P, text, 'act', P.month);
   if (c === 0) i.say(P, '고개를 돌렸다. 마당이 빌 때까지 울음소리가 들렸다.', 'muted', P.month);

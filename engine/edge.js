@@ -133,7 +133,7 @@ function shortOf(P, pool, key, ...args) {
   last[key] = k; return l[k](...args);
 }
 EG.after = function (P, n, win, opts, stage) {
-  if (!n || (opts && opts.quiet) || P.realm < 1) return;
+  if (!n || (opts && opts.quiet) || P.realm < 1 || n.beast) return; /* 영물에게 「초식이 따라가지 못했다」·「장력」을 붙이지 않는다(2026-12-16 정독) */
   const i = I(), ne = n.edge || [], ep = EG.edgesP(P), close = stage === '신승' || stage === '패';
   const said = P.flags.edgeSaid || (P.flags.edgeSaid = {}), cool = key => (said[key] && P.year - said[key].y < 4);
   if (ne.length) {

@@ -1023,7 +1023,7 @@ function sparKill(P, n, win, opts) {
   const fid = n.fid || null; if (fid) repAdd(P, fid, -40);
   if (n.surname || n.name) addHook(P, { k: '복수', n, due: P.year + 3 + Math.floor(P.R() * 5), why: `비무에서 ${I().J(n.name, '을를')} 죽인 일` });
   const righteous = n.t === '정' || (fid && facDef(fid) && facDef(fid).t === '정');
-  if (!big && !P.flags.gongjeok) { say(P, '이름 없는 자들 사이의 일이라 무림맹까지 움직이지는 않았다. 대신 관아에서 살인범을 잡는다는 방이 붙었고, 고을 사람들은 나를 보면 길을 비켰다.', 'ng'); return; }
+  if (!big && !P.flags.gongjeok) { say(P, (P.flags.nobodyKillN = (P.flags.nobodyKillN || 0) + 1) === 1 ? '이름 없는 자들 사이의 일이라 무림맹까지 움직이지는 않았다. 대신 관아에서 살인범을 잡는다는 방이 붙었고, 고을 사람들은 나를 보면 길을 비켰다.' : I().pk(P, ['관아 담벼락에 내 인상착의를 적은 방이 또 붙었다. 이번엔 그림까지 그려져 있었다.', '고을 사람들 사이에 또 한 사람이 죽었다는 말이 돌았다. 이제는 내 이름이 먼저 오르내린다.', '포졸들이 객잔마다 낯선 사람을 묻고 다닌다. 묵을 곳을 자주 바꿨다.']), 'ng'); /* 같은 방(榜) 글이 생마다 서너 번 되풀이됐다(2026-12-16 정독) */ return; }
   if (!P.flags.gongjeok && (opts.quiet || righteous || P.deeds.비무살인 >= 2)) {
     P.flags.gongjeok = P.year; if (LIFE.SOC) LIFE.SOC.onOutlaw(P, 'duel');
     say(P, '비무에서 사람을 죽인 자를 강호는 두고 보지 않았다. 무림맹이 나를 <b>무림공적</b>으로 선포했다. 정파의 문은 모두 닫혔고 추살령이 내렸다.', 'big');
@@ -1430,7 +1430,7 @@ D.yearEnd = function (P, sch) {
   const plainT = t => String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   // 질문 본문은 고른 뒤에 본다: 엔진이 앞뒤 어디에도 같은 글을 남기지 않았을 때만 고른 줄 앞에 끼운다
   // 선택지 밑에 옅은 글씨(짐작)가 보였으면 기록에도 같이 남긴다: 「옵션 (짐작: …)」(2026-12-09)
-  D.optRec = o => { if (!Array.isArray(o)) return plainT(o); const l = plainT(o[0]), h = o[1] ? plainT(LIFE.aptLabel ? LIFE.aptLabel(o[1]) : o[1]).split('␞').map(x => x.trim().replace(/[.。]\s*$/, '')).filter(Boolean).join('. ') : ''; return !h ? l : GUESSY.test(h) ? `${l} (짐작: ${h})` : `${l} (${h})`; }; // 2026-12-16 사용자: 기록 내려받기에 선택지의 설명까지 다 남긴다
+  D.optRec = o => { if (!Array.isArray(o)) return plainT(o); const l = plainT(o[0]), h = o[1] ? plainT(LIFE.aptLabel ? LIFE.aptLabel(o[1]) : o[1]).split('␞').map(x => x.trim().replace(/[.。]\s*$/, '')).filter(Boolean).join('. ').split(/,\s*|·\s*(?=[^·]*[+−-]\d)/).filter(x => !/[+−-]\s*\d/.test(x)).join(', ') : ''; /* 기록에 「정 +6, 평판 −1」 같은 셈 숫자가 그대로 남았다(2026-12-16 정독). 셈 조각은 빼고 말만 남긴다 */ return !h ? l : GUESSY.test(h) ? `${l} (짐작: ${h})` : `${l} (${h})`; }; // 2026-12-16 사용자: 기록 내려받기에 선택지의 설명까지 다 남긴다
   const GUESSY = /(것 같|지도|듯하|성싶|것으로 보|것이다|공산|틀림없|분명|거다|모르겠|몰라|보인다|일이다|감이|가늠|무섭|세 보|상대가|상대다|기도가|호각|방심|낌새|기운|기색)/; // 짐작 말투인 귀띔만(계획 메뉴의 설명 글은 빼고)
   D.recAsk = function (P, v) {
     const card = P.log[P.log.length - 1];
@@ -1474,6 +1474,8 @@ D.yearEnd = function (P, sch) {
       }
       // 기록에 고를 수 있던 길을 남긴다(2026-12-03 사용자 요청: 기록만 보고도 그때 무엇을 고를 수 있었는지 알게). 고른 줄(▸) 바로 뒤에 붙는다
       if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
+      /* 고를 길의 글도 같은 고침을 거친다. 마교 아이의 본문은 「교의 글선생」인데 길은 「훈장님께」로 남았다(2026-12-16 정독) */
+      if (v && v.ask && Array.isArray(v.options) && LIFE.senseFix) { let ch = false; const o2 = v.options.map(o => { if (Array.isArray(o) && typeof o[0] === 'string') { const a = LIFE.senseFix(P, o[0]); if (a !== o[0]) { ch = true; return [a].concat(o.slice(1)); } } else if (typeof o === 'string') { const a = LIFE.senseFix(P, o); if (a !== o) { ch = true; return a; } } return o; }); if (ch) v = Object.assign({}, v, { options: o2 }); }
       if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) { if (!P._askN || P._askN.y !== P.year) P._askN = { y: P.year, n: 0 }; P._askN.n++; } // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
       P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(D.optRec) : null;
       // QA(2026-12-09 사용자: 이벤트의 선택·대화가 기록에 전부 나와야 한다): 질문 본문과 고른 것을 엔진이 안 남겼으면 여기서 남긴다

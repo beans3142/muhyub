@@ -304,7 +304,7 @@ function* follow(P, it) {
     ], ten);
     if (!P.alive) return;
     s.famine = P.year;
-    if (ch === 0) { s.relief = 1; i.addFame(P, 30); P.align = Math.min(100, (P.align || 0) + 2); i.say(P, '소작료를 면해 주었다. 이듬해 봄, 소작인들이 첫 햇보리를 한 말씩 들고 왔다.', 'ok', P.month); }
+    if (ch === 0) { s.relief = 1; i.addFame(P, 30); P.align = Math.min(100, (P.align || 0) + 2); s.reliefN = (s.reliefN || 0) + 1; i.say(P, ['소작료를 면해 주었다. 이듬해 봄, 소작인들이 첫 햇보리를 한 말씩 들고 왔다.', '이번에도 소작료를 면해 주었다. 마름이 장부를 덮으며 한숨을 쉬었지만 말리지는 않았다.', `또 면해 주었다. 이제 ${nm} 사람들은 흉년이 들면 먼저 내 집 쪽을 본다.`][Math.min(2, s.reliefN - 1)], 'ok', P.month); /* 같은 글이 세 번(2026-12-16 정독) */ }
     else if (ch === 1) { s.relief = 0; i.say(P, '반만 받기로 했다. 소작인들은 말없이 돌아갔다.', 'muted', P.month); }
     else { s.relief = 0; s.famine = 0; P.align = Math.max(-100, (P.align || 0) - 2); if (P.R() < 0.5) { s.cut = Math.min(s.cut || 1, 0.7); i.say(P, '정한 대로 받았다. 그해 겨울 소작인 세 집이 야반도주했다. 그 논은 이듬해 묵었다.', 'ng', P.month); } else i.say(P, '정한 대로 받았다. 소작인들이 등 뒤에서 수군거렸다.', 'muted', P.month); }
     return;

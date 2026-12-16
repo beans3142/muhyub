@@ -264,7 +264,8 @@
       s.result = "불참";
       return s;
     }
-    log(P, s, `${r.name}에 접수했다. 본선 명부는 아직 비어 있다.`);
+    P.flags = P.flags || {}; const tN = P.flags['tEnt_' + r.name] = (P.flags['tEnt_' + r.name] || 0) + 1; /* 같은 대회에 네 번 나가도 같은 글이었다(2026-12-16 정독) */
+    log(P, s, tN === 1 ? `${r.name}에 접수했다. 본선 명부는 아직 비어 있다.` : [`${r.name}에 다시 이름을 적었다. 접수하던 사람이 나를 알아보았다.`, `또 ${r.name}이다. 이번엔 예선 첫 판부터 낯익은 얼굴이 보였다.`, `${r.name} 접수처에 섰다. 지난번보다 줄이 길었다.`][tN % 3]);
     for (const q of r.qualifiers) {
       s.phase = q.name;
       const available = T.eligibility(P, kind, q.review ? "main" : "entry");

@@ -629,7 +629,14 @@ function* sectCommons(P, f, m, cls, pr) {
     if (kind === 'pill' && P.year - (P.flags.sectPillY || -99) >= 5) { P.flags.sectPillY=P.year; X.say(P, `공적 장부에 이름이 쌓였다. ${f.n}의 ${bud ? '약왕원' : tao ? '단방' : '약당'}에서 ${m.rank >= 3 ? '내문 제자 몫의' : '공을 세운 제자 몫의'} 영약 한 알을 내렸다.`, 'ok'); X.givePill(P, pr >= 3 && m.rank >= 3 ? '중품' : '하품', null, null, { fid: f.id }); return; }
     if (kind === 'manual') { const next = currOf(P, f).map(n => G.ARTS.find(a => a.n === n)).find(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= X.accessGrade(P) + 1 && T.artSeat(P, f, d));
       if (next) { m.cy = P.year; X.learn(P, next, `공적이 쌓여 ${archOf0(f)} 열람이 한 철 허락되었다. 차례를 앞당겨 익혔다`); return; } }
-    X.say(P, `공적 장부에 이름이 쌓였다. ${f.rel === '불' ? '나한당에서 쇠심 박은 봉을' : '병기고에서 손에 맞게 다시 벼린 병기를'} 내주었다.`, 'ok'); P.weapon = Math.max(P.weapon || 0, 1); return;
+    /* 병기는 한 번만 내린다. 쇠심 박은 봉을 다섯 번 받았다(2026-12-16 정독). 그 뒤의 공은 다른 것으로 갚는다 */
+    m.armsN = (m.armsN || 0) + 1;
+    if (m.armsN === 1) { X.say(P, `공적 장부에 이름이 쌓였다. ${f.rel === '불' ? '나한당에서 쇠심 박은 봉을' : '병기고에서 손에 맞게 다시 벼린 병기를'} 내주었다.`, 'ok'); P.weapon = Math.max(P.weapon || 0, 1); return; }
+    const rw = pkx([0, 1, 2].filter(k => k !== m.armsLast)); m.armsLast = rw;
+    if (rw === 0) { P.wealth = (P.wealth || 0) + 10; X.say(P, `공적 장부에 이름이 쌓였다. ${f.n}에서 노자에 보태라며 은자 몇 냥을 내렸다.`, 'ok'); }
+    else if (rw === 1) X.say(P, `공적 장부에 이름이 쌓였다. 어른들 앞에서 내 이름이 한 번 불렸다. 아랫사람들의 눈이 달라졌다.`, 'ok');
+    else X.say(P, `공적 장부에 이름이 쌓였다. 한 철 동안 볕 잘 드는 수련 자리를 내 몫으로 쓰게 되었다.`, 'ok');
+    return;
   }
   const r = P.R();
   if (r < 0.4) { // 사형제와 함께 수련
@@ -640,7 +647,7 @@ function* sectCommons(P, f, m, cls, pr) {
   }
   if (r < 0.75) { // 강론
     const elder = pkx(['장로', '당주', '교두']), topic = bud ? pkx(['「금강경」 한 구절로 힘을 빼는 법', '나한권이 왜 먼저 막고 나중에 치는지', '살생하지 않고 이기는 법']) : tao ? pkx(['「도덕경」의 부드러움이 단단함을 이기는 이치', '호흡과 보법을 하나로 잇는 법', '태극의 원을 손끝에 담는 법']) : pkx(['선대가 남긴 비무 기록 한 권', '사문 무공의 뿌리가 되는 구결 한 줄', '실전에서 초식이 무너지는 까닭']);
-    X.say(P, `초하루마다 ${bud ? '설법당' : tao ? '강경당' : '강당'}에서 ${elder}의 강론이 있다. 이번 달은 ${topic}이었다. ${pkx(['받아 적은 것을 밤에 다시 펼쳐 보았다.', '다 알아듣지는 못했지만 한 대목이 오래 남았다.', '옆자리 사형제와 끝나고도 한참 그 이야기를 했다.'])}`, 'muted');
+    X.say(P, `초하루마다 ${bud ? '설법당' : tao ? '강경당' : '강당'}에서 ${elder}의 강론이 있다. 이번 달은 ${topic}에 관한 이야기였다. ${pkx(['받아 적은 것을 밤에 다시 펼쳐 보았다.', '다 알아듣지는 못했지만 한 대목이 오래 남았다.', '옆자리 사형제와 끝나고도 한참 그 이야기를 했다.'])}`, 'muted');
     yield* X.applyFx(P, ['grow:이해']); return;
   }
   // 연무장 집체 수련

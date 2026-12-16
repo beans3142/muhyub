@@ -10,8 +10,15 @@ const BY_START = { nokrim: '산채', river: '수채', sa: '부두', ma: '교도'
 function where(P) {
   if (P.member && P.member.fid === 'gaibang') return '거지';
   if (/거지|걸인/.test((P.origin && P.origin.n) || '')) return '거지';
-  return P.v2 && BY_START[P.v2.start] || null;
+  if (P.v2 && BY_START[P.v2.start]) return BY_START[P.v2.start];
+  /* 출신으로 고른 생(v2 시작점 없음)도 같은 처지를 탄다. 마교도의 집 아이가 절에서 장작을 패고 서당 벼루 사건을 탔다(2026-12-16 정독) */
+  const j = ((P.origin && P.origin.join) || [])[0];
+  if (!j) return null;
+  if (BY_FAC[j]) return BY_FAC[j];
+  const fd = LIFE._in && LIFE._in.facDef ? LIFE._in.facDef(j) : null;
+  return fd && ['demon', 'shadow'].includes(fd.lad) ? '교도' : null;
 }
+const BY_FAC = { nokrim: '산채', river: '수채', bingung: '빙궁', gaibang: '거지', jinyiwei: '군호', dongchang: '군호', jinjun: '군호' };
 // 고을살이를 전제한 사건 → 그 전제가 없는 처지
 const S = '산채', W = '수채', D = '부두', C = '교도', N = '빙궁', B = '거지';
 const BAN = [
