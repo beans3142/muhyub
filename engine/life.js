@@ -1484,7 +1484,9 @@ function* fight(P, n, opts = {}) {
     // 죽을 고비: 생에 한 번 회광반조로 마지막 힘을 낸다(engine/artfx.js)
     const lastLight = () => !!(LIFE.AF && !kid && LIFE.AF.hoegwang(P, n, opts, () => P.R() < winP(P, a * (afx ? afx.a : 1) * 1.5, b * 0.85, 1, 0.8, hi)));
     if (stage === '패') { const dead = played ? !!played.dead : P.R() < (merciless && !fled && !ally ? 0.45 : lk * 0.2) * rm && !lastLight(); if (dead) { die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); } else if (!played) hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless, lifeTrial: !!opts.lethal }); }
-    if (stage === '대패') { const dead = played ? !!played.dead : P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3) * (afx ? afx.deathMul : 1)) && !lastLight(); if (dead) { die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); } else if (!played) hurtMe(P, opts.lethal ? 3 : P.age < 15 ? 1 : 2, { why: `${n.name}에게 크게 져서`, maim: opts.lethal || P.age >= 15, merciless, lifeTrial: !!opts.lethal }); }
+    if (stage === '대패') { const dead = played ? !!played.dead : P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3) * (afx ? afx.deathMul : 1)) && !lastLight(); if (dead) { die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); } else if (!played) hurtMe(P, opts.lethal ? 3 : P.age < 15 ? 1 : 2, { why: `${n.name}에게 크게 져서`, maim: opts.lethal || P.age >= 15, merciless, lifeTrial: !!opts.lethal });
+      // 쓰러진 사이 칼을 빼앗긴다. 「잃은 칼이 돌아오다」는 이 일을 겪은 사람에게만 온다(2026-12-04 플레이 QA: 잃은 적 없는 칼이 돌아옴)
+      if (!dead && P.alive && !fled && P.weapon === 1 && !P.flags.lostBlade && P.R() < 0.3) { P.flags.lostBlade = { y: P.year, lv: P.weapon, by: n.name }; P.weapon = 0; say(P, `쓰러져 있는 사이 ${J(n.name, '이가')} 내 칼을 집어 들고 가 버렸다.`, 'muted'); } }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
     if (reversal) { P.trigger = 2; addAch(P, '하극상'); }
     // 2026-12-09 사용자: 전쟁에서 나를 꺾은 적이 까닭 없이 그냥 보내 주었다. 전장의 생사결에서 지고도 살았으면 산 까닭을 쓴다(몸을 뺐거나 벗이 막아선 때는 이미 썼다)
@@ -2778,7 +2780,7 @@ function parentTales(P) {
     if (left.length && P.R() < 0.25) {
       const x = left[0]; kn.push(x); const xo = J(x, '을를').slice(x.length);
       go();
-      say(P, pk(P, [`${J(key, '이가')} 젊은 날 이야기를 들려주었다. 「${x}」${xo} 타고났다고 했다.`, `${J(key, '이가')} "나도 너만 할 때는…" 하며 웃었다. ${key}에게 「${x}」${J(x, '이가').slice(x.length)} 있다는 것을 그때 알았다.`, `밤에 ${J(key, '이가')} 제 어린 시절 이야기를 했다. 「${x}」 때문에 겪은 일들이었다.`]), 'bond');
+      say(P, pk(P, [`${J(key, '이가')} 젊은 날 이야기를 들려주었다. ${key} 자신이 「${x}」${xo} 타고나서 겪은 일들이었다.`, `${J(key, '이가')} "나도 너만 할 때는…" 하며 웃었다. ${key}에게 「${x}」${J(x, '이가').slice(x.length)} 있다는 것을 그때 알았다.`, `밤에 ${J(key, '이가')} 제 어린 시절 이야기를 했다. 「${x}」 때문에 겪은 일들이었다.`]), 'bond');
       continue;
     }
     // 부모의 사연(2026-12-04): 태어날 때 늘어놓지 않고 자라며 보고 듣는다. 들은 뒤에야 인연 정보의 사연 칸에 남는다
@@ -3741,11 +3743,17 @@ const SCENE_MON = { '얼음이 풀린': [2, 3], '살구꽃': [3, 4], '보리가 
 const TIME_RE = /새벽|아침|한낮|낮에|오후|저녁|밤|해 질|해가 지|해가 뜨|동이 트/;
 // 본문이 제 날씨·철을 이미 그리면 머리말을 붙이지 않는다(2026-12-16 QA: 「장맛비가 사흘째 내리는 날. 해가 쨍쨍한 날 개울가에…」)
 const WEATHER_RE = /쨍쨍|땡볕|볕이|햇볕|햇살|비가|빗|장마|소나기|눈이|눈발|눈밭|함박눈|더위|무더|한여름|한겨울|추위|꽁꽁|서리|꽃이|꽃잎|단풍|낙엽|바람이 (불|차|매)|날이 (맑|흐|궂|춥|덥)|안개|천둥|번개/;
+// 따뜻한 남쪽(복건·광동·남만·천축)에는 눈·얼음·서리가 없다. 죽음·장례 같은 슬픈 일에는 날씨 머리말을 붙이지 않는다(2026-12-04 플레이 QA: 복건의 고드름, 아버지 죽음에 사공 노래)
+const WARM_REG = new Set(['복건', '광동', '남만', '천축']);
+const COLD_RE = /눈이|눈발|함박눈|꽁꽁|고드름|얼음|서리/;
+const SCENE_WARM_WINTER = ['찬 비가 추적추적 내리는 날', '아침저녁으로 바람이 서늘해진 날', '세밑 장이 선 날', '들에 겨울 채소가 푸른 날'];
+const GRIEF_RE = /세상을 떠|숨을 거두|숨이 끊|죽었|장례|상을 치|상여|무덤|곡소리|피를 토/;
 function sceneOf(P, month, atKey, body, after) {
-  if (P.R() > 0.55 || WEATHER_RE.test(String(body || '').slice(0, 120))) return '';
+  if (P.R() > 0.55 || WEATHER_RE.test(String(body || '').slice(0, 120)) || GRIEF_RE.test(String(body || ''))) return '';
   if (after && /비가|빗[방소줄물]|장맛비|소나기|눈이 (내|쌓|그)|눈발|함박눈|눈밭|땡볕|무더위|추위/.test(after)) return ''; /* 「눈이 발목까지 쌓인 날」 머리말 뒤 결과가 「비가 그친 줄도 모르고 두었다」(2026-12-16 정독). 결과 글이 날씨를 말하면 머리말을 붙이지 않는다 */
   const p = G.PLACES2[P.place], mo = month || P.month || 1, timed = TIME_RE.test(body || '');
-  const cand = SCENE[SEASON(mo)].filter(x => !(timed && TIME_RE.test(x)) && Object.entries(SCENE_MON).every(([k, ms]) => !x.includes(k) || ms.includes(mo)));
+  const warm = !!(p && WARM_REG.has(p.r));
+  const cand = (warm && SEASON(mo) === '겨울' ? SCENE_WARM_WINTER : SCENE[SEASON(mo)]).filter(x => !(warm && COLD_RE.test(x)) && !(timed && TIME_RE.test(x)) && Object.entries(SCENE_MON).every(([k, ms]) => !x.includes(k) || ms.includes(mo)));
   if (!cand.length) return '';
   let s = pk(P, cand) + '. ';
   const ps = p && (PLACE_SCENE[p.t] || (p.t === '섬' ? PLACE_SCENE.물 : p.t === '관문' || p.t === '특수' ? PLACE_SCENE.산 : null));
