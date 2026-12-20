@@ -150,7 +150,9 @@ function addPerson(ctx, f, seat, o = {}) {
   const W = ctx.wg, R = W.R, y = ctx.year, b = band(f, seat);
   const age = o.age != null ? o.age : seat === '장로' ? 50 + Math.floor(R() * 18) : seat === '후계' ? 24 + Math.floor(R() * 14) : 40 + Math.floor(R() * 20);
   const nat0 = natOf(f), nat = o.nat || (R() < 0.6 ? nat0 : pick(R, NAT));
-  const p = { id: 'p' + (W.next++), n: o.n || makeName(R, f, f.cat === '세가' ? f.sur : null), fid: f.id, seat, born: o.born != null ? o.born : y - age,
+  // 지어낸 이름은 살아 있는 사람과 겹치지 않게 다시 뽑는다(정해진 인물의 이름은 그대로)
+  let nm = o.n; if (!nm) { const live = new Set(Object.values(W.people).filter(q => !q.dead && !q.gone).map(q => q.n)); for (let k = 0; k < 8; k++) { nm = makeName(R, f, f.cat === '세가' ? f.sur : null); if (!live.has(nm)) break; } }
+  const p = { id: 'p' + (W.next++), n: nm, fid: f.id, seat, born: o.born != null ? o.born : y - age,
     realm: o.realm != null ? o.realm : b[0] + (R() < 0.35 ? b[1] - b[0] : 0), nat, body: '멀쩡', debt: null, want: null, dead: null, gone: null, fixed: !!o.fixed, stuck: 0, ep: null, since: y };
   W.people[p.id] = p; (W.cast[f.id] = W.cast[f.id] || []).push(p.id);
   return p;
@@ -780,6 +782,9 @@ WG.words = words;
 WG.site = (ctx, id) => ctx && ctx.wg ? ctx.wg.sites.find(s => s.id === id) || null : null;
 WG.sitesAt = (ctx, pid) => ctx && ctx.wg ? ctx.wg.sites.filter(s => s.place === pid) : [];
 WG.ties = (ctx, pid, k) => ctx && ctx.wg ? (pid ? tiesOf(ctx, pid, k) : ctx.wg.ties.slice()) : [];
+// 두 사람 사이의 인연·원한을 끊는다(파혼, 의형제의 결별). 끊은 수를 돌려준다
+WG.cutTie = (ctx, a, b, k) => { const L = ctx && ctx.wg && ctx.wg.ties; if (!L) return 0; let n = 0;
+  for (let i = L.length - 1; i >= 0; i--) { const t = L[i]; if ((!k || t.k === k) && ((t.a === a && t.b === b) || (t.a === b && t.b === a))) { L.splice(i, 1); n++; } } return n; };
 WG.tieBetween = (ctx, a, b, ks) => ctx && ctx.wg ? tieBetween(ctx, ctx.wg.people[a], ctx.wg.people[b], ks) : null;
 WG.addTie = (ctx, a, b, k, why, o) => ctx && ctx.wg ? tie(ctx, a, b, k, why, o) : null;
 WG.calmArc = function (ctx, id, y, how) { const a = WG.arc(ctx, id); if (!a || a.done) return false; const W = ctx.wg; G.__wgR = W.R; G.__wgW = W; calm(ctx, a, y, null, null); if (how) a.how = how; return true; };

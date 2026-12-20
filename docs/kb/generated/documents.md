@@ -39,6 +39,7 @@
 | knowledge | [docs/kb/testing-release.md](../../../docs/kb/testing-release.md) | 검증과 배포 | — |
 | knowledge | [docs/kb/world-and-events.md](../../../docs/kb/world-and-events.md) | 세계와 사건 | — |
 | design-reference | [docs/killstar-research.md](../../../docs/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
+| design-reference | [docs/left-2026-12-17.md](../../../docs/left-2026-12-17.md) | 남은 일 (2026-12-17, 생 정독 루프) | — |
 | design-reference | [docs/life-titles-system.md](../../../docs/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
 | design-reference | [docs/p1-combat.md](../../../docs/p1-combat.md) | 단계 1. 전투력 체계 | — |
 | design-reference | [docs/p10-engine.md](../../../docs/p10-engine.md) | 10단계 — 엔진과 화면 | life |
@@ -115,7 +116,9 @@
 | design-reference | [docs/v2-world-150.md](../../../docs/v2-world-150.md) | ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지 | world |
 | design-reference | [docs/v3-audit.md](../../../docs/v3-audit.md) | v3 게임 전체 감사 (2026-12-15) | — |
 | design-reference | [docs/v3-design.md](../../../docs/v3-design.md) | v3 설계: 자유도와 상호작용 | — |
+| design-reference | [docs/v3-left.md](../../../docs/v3-left.md) | v3 남은 일 | — |
 | design-reference | [docs/v3-progress.md](../../../docs/v3-progress.md) | v3 진행 기록 | — |
+| design-reference | [docs/v3-world-events-left.md](../../../docs/v3-world-events-left.md) | 세계 사건·은원 — 남은 일 | — |
 | design-reference | [docs/v3-world-events.md](../../../docs/v3-world-events.md) | 세계 사건 작성 규칙 | — |
 | design-reference | [docs/v3-world-map-design.md](../../../docs/v3-world-map-design.md) | v3 세력 지도 — 디자인 명세 | — |
 | design-reference | [docs/v3-world-prd.md](../../../docs/v3-world-prd.md) | v3 세계: 시드로 만드는 천하와 세력 지도 — 요구사항(PRD) | — |

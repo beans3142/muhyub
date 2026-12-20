@@ -126,14 +126,20 @@ function contexts(P, evs) {
   }
   // 내 소속 안의 사람(욕심·빚·몸)
   if (P.member) for (const p of WG().people(w, P.member.fid)) {
-    const x = B(); x.on = 'person'; x.p = p; x.pf = w.F[p.fid]; x.k = p.want ? p.want.k : p.debt ? '피값' : p.body !== '멀쩡' ? p.body : '평소';
-    x.debtTo = p.debt ? WG().person(w, p.debt.who) : null;
-    out.push(x);
+    // 한 사람에게 처지가 여럿일 수 있다(벽에 막힌 장로가 다치기도 한다): 처지마다 문맥을 하나씩 낸다
+    const ks = [p.want && p.want.k, p.debt && '피값', p.body && p.body !== '멀쩡' && p.body].filter(Boolean);
+    for (const k of ks.length ? ks : ['평소']) {
+      const x = B(); x.on = 'person'; x.p = p; x.pf = w.F[p.fid]; x.k = k;
+      x.debtTo = p.debt ? WG().person(w, p.debt.who) : null;
+      out.push(x);
+    }
   }
   // 배치물: 내 둘레에서 소문이 났거나, 누가 거두어 간 것
   for (const s of w.wg.sites) {
     if (s.state !== 'rumor' && s.state !== 'taken') continue;
-    if (dist(s.place, P.place) > 70) continue;
+    // 내가 거두었거나 내 소속이 거둔 것은 멀리 있어도 내 일이다
+    const ours = s.state === 'taken' && (s.holder === 'player' || (P.member && s.holder === P.member.fid));
+    if (!ours && dist(s.place, P.place) > 70) continue;
     const x = B(); x.on = 'site'; x.s = s; x.k = s.c; x.state = s.state; x.sitePlace = pn(s.place);
     x.holderF = s.holder && s.holder !== 'player' ? w.F[s.holder] : null; x.byP = s.byP ? WG().person(w, s.byP) : null;
     out.push(x);
@@ -174,6 +180,7 @@ WEV.year = function* (P, evs) {
   // 새 사건: 한 해 하나까지, 가까울수록 자주
   if (P.wgEvY === P.year) return;
   const xs = contexts(P, evs), cand = [];
+  if (WEV.ctxSpy) WEV.ctxSpy(P, xs);
   for (const x of xs) for (const d of DEFS) {
     if (d.on === 'later' || (used[d.id] && !d.again)) continue;
     if (d.again && used[d.id] && P.year - used[d.id] < (d.gap || 6)) continue;
@@ -185,12 +192,19 @@ WEV.year = function* (P, evs) {
   if (WEV.prefer) { const pf = cand.filter(c => !WEV.prefer.has(c[0].id)); if (pf.length) { cand.length = 0; cand.push(...pf); } }
   const gap = P.year - (P.wgLastEv || -99);
   if (!WEV.prefer && P.R() > (gap >= 3 ? 0.7 : gap >= 2 ? 0.45 : 0.2)) return;
-  let tot = cand.reduce((s, c) => s + c[2], 0), r = P.R() * tot, pick = cand[0];
-  for (const c of cand) { r -= c[2]; if (r <= 0) { pick = c; break; } }
+  // 사건 하나를 먼저 고르고 그 사건이 맞는 문맥 가운데 하나를 고른다.
+  // 문맥이 많은 사건(은원·갈등이 여럿)이 후보를 여러 칸 차지해 드문 사건을 밀어내지 않게 한다
+  const byD = new Map(); for (const c of cand) { const g = byD.get(c[0]); if (g) { g.l.push(c); g.w = Math.max(g.w, c[2]); } else byD.set(c[0], { l: [c], w: c[2] }); }
+  if (WEV.seen) WEV.seen(P, [...byD.keys()].map(d => d.id));
+  const gs = [...byD.values()]; let tot = gs.reduce((s, g) => s + g.w, 0), r = P.R() * tot, pg = gs[0];
+  for (const g of gs) { r -= g.w; if (r <= 0) { pg = g; break; } }
+  let t2 = pg.l.reduce((s, c) => s + c[2], 0), r2 = P.R() * t2, pick = pg.l[0];
+  for (const c of pg.l) { r2 -= c[2]; if (r2 <= 0) { pick = c; break; } }
   P.wgEvY = P.year;
   yield* run(P, pick[0], pick[1]);
 };
 
+const w0 = P => P.world;
 function* run(P, d, x) {
   const i = I();
   (P.wgUsed = P.wgUsed || {})[d.id] = P.year; P.wgLastEv = P.year;
@@ -198,14 +212,17 @@ function* run(P, d, x) {
   const text = d.text(x);
   const opts = d.opts.filter(o => { try { return !o.if || o.if(x); } catch (e) { return false; } });
   if (!opts.length) return;
-  const ch = yield { ask: typeof d.ask === 'function' ? d.ask(x) : (d.ask || '세상 일'), text, month: P.month, options: opts.map(o => [typeof o.t === 'function' ? o.t(x) : o.t, (typeof o.hint === 'function' ? o.hint(x) : o.hint) || '']) };
-  const o = opts[Math.max(0, Math.min(opts.length - 1, ch | 0))];
+  // 사건 창의 그림: 사건이 정한 사람(d.who), 없으면 그 사건의 주인공 세계 사람
+  let who = null; try { const wp = d.who ? d.who(x) : (x.p || x.p1 || x.foe || (x.on === 'arc' ? x.pa : null)); if (wp && wp.id != null && w0(P).wg.people[wp.id] === wp) who = LIFE.WGL.look(P, wp.id); } catch (e) { who = null; }
+  const ch = yield { who: who || undefined, ask: typeof d.ask === 'function' ? d.ask(x) : (d.ask || '세상 일'), text, month: P.month, options: opts.map(o => [typeof o.t === 'function' ? o.t(x) : o.t, (typeof o.hint === 'function' ? o.hint(x) : o.hint) || '']) };
+  let c2 = ch; if (WEV.choose) c2 = WEV.choose(P, d, opts.map(o => d.opts.indexOf(o)), ch); // 점검 도구가 갈래를 고루 지나게 한다
+  const o = opts[Math.max(0, Math.min(opts.length - 1, c2 | 0))];
   i.say(P, text, 'world');
   i.say(P, `▸ ${typeof o.t === 'function' ? o.t(x) : o.t}`, 'pick');
   if (WEV.out) { WEV.out(text, d.id); WEV.out(typeof o.t === 'function' ? o.t(x) : o.t, d.id); }
   (P.wgPicks = P.wgPicks || []).push({ id: d.id, y: P.year, o: opts.indexOf(o) });
-  if (WEV.prefer) WEV.prefer.add(d.id);
-  if (WEV.spy) WEV.spy(P, d, x, opts.indexOf(o));
+  if (WEV.prefer && !WEV.choose) WEV.prefer.add(d.id);
+  if (WEV.spy) WEV.spy(P, d, x, d.opts.indexOf(o));
   if (o.go) yield* o.go(x, fx);
 }
 WEV.run = run;
@@ -223,6 +240,7 @@ function makeFx(P, x, d) {
     face: (p, rel) => p ? LIFE.WGL.face(P, pid(p), rel) : null,
     tie: (p, k, why) => p ? addTie(P, pid(p), k, why) : null,
     wtie: (a, b, k, why, o) => WG().addTie(w, pid(a), pid(b), k, why, o),
+    cutWtie: (a, b, k) => WG().cutTie(w, pid(a), pid(b), k),
     // 세계 사람과 싸운다. 경지 차가 너무 크면 그 사람 대신 그 세력의 무사가 나온다
     fight: function* (p, why, o = {}) {
       let n = null;

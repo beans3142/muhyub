@@ -42,12 +42,15 @@ function josaBad(t, names) {
   return out;
 }
 WEV.prefer = args.includes('--natural') ? null : new Set();
-const OUT = [], SAMP = {}, DUMP = args.includes('--dump'); WEV.out = (t, id) => OUT.push([t, id]);
+const ELIG = {}; let eligLife = null; WEV.seen = (P, ids) => { for (const id of ids) { (ELIG[id] = ELIG[id] || new Set()).add(eligLife); } };
+const OUT = [], SAMP = {}, DUMP = args.includes('--dump'); WEV.out = (t, id) => { OUT.push([t, id]); if (COVER && id === CUR.id) { const k = id + ' #' + CUR.o; const b = BR[k] = BR[k] || []; if (b.length < 14) b.push(t); } };
+const COVER = args.includes('--cover'), coverOut = COVER ? args[args.indexOf('--cover') + 1] : null, CUR = { id: null, o: null }, BR = {};
+if (COVER) WEV.choose = (P, d, idx) => { const s = picks[d.id] || new Set(); let c = idx.findIndex(k => !s.has(k)); if (c < 0) c = Math.floor(P.R() * idx.length); CUR.id = d.id; CUR.o = idx[c]; return c; };
 const fired = {}, picks = {}, bad = { num: [], tok: [], josa: [] }, err2 = [];
-WEV.spy = (P, d, x, o) => { if (ONLY && !d.id.startsWith(ONLY)) return; fired[d.id] = (fired[d.id] || 0) + 1; (picks[d.id] = picks[d.id] || new Set()).add(o); };
+WEV.spy = (P, d, x, o) => { if (ONLY && !d.id.startsWith(ONLY)) return; fired[d.id] = (fired[d.id] || 0) + 1; (picks[d.id] = picks[d.id] || new Set()).add(o); if (COVER && WEV.prefer && picks[d.id].size >= d.opts.length) WEV.prefer.add(d.id); };
 const starts = V2.START_IDS;
 for (let k = 0; k < N; k++) {
-  const st = starts[k % starts.length], P = V2.create({ seed: 4242 + k * 7919, start: st }); P.auto = true;
+  eligLife = k; const st = starts[k % starts.length], P = V2.create({ seed: 4242 + k * 7919, start: st }); P.auto = true;
   const g = LIFE.run(P); let r, n = 0, li = 0;
   try { r = g.next(); while (!r.done && n++ < 200000) { const v = r.value; r = g.next(v && v.ask ? (v.input ? null : LIFE.autoPick(P, v.options || [], P.R)) : null); } }
   catch (e) { err2.push(`${st} seed ${4242 + k * 7919}: ${e.stack.split('\n').slice(0, 3).join(' / ')}`); continue; }
@@ -70,6 +73,7 @@ console.log(`세계 사건 ${D.length}종(뒷일 ${laters.length}) · 생 ${N} �
 for (const [k, [a, b]] of Object.entries(byOn)) console.log(`  ${k}: ${b}/${a}`);
 const never = D.filter(d => !fired[d.id]).map(d => d.id);
 console.log(`안 나온 사건 ${never.length}: ${never.slice(0, showN * 3).join(' ')}${never.length > showN * 3 ? ' …' : ''}`);
+if (args.includes('--natural')) console.log('안 나온 사건이 후보에 오른 생 수: ' + never.filter(id => !id.includes('.later.')).map(id => `${id}=${ELIG[id] ? ELIG[id].size : 0}`).join(' '));
 const one = Object.entries(picks).filter(([id, s]) => s.size < 2).length;
 console.log(`선택지를 하나만 지나 본 사건 ${one}`);
 for (const [k, v] of Object.entries(bad)) { console.log(`${k} ${v.length}`); for (const x of v.slice(0, showN)) console.log('   ' + x); }
@@ -81,3 +85,6 @@ console.log(fail ? `실패 ${fail}` : '통과');
 process.exitCode = fail ? 1 : 0;
 if (args.includes('--natural')) { const tot = Object.values(fired).reduce((a, b) => a + b, 0); console.log(`자연 빈도: 생 하나에 세계 사건 ${(tot / N).toFixed(2)}번`); }
 if (DUMP) for (const [id, l] of Object.entries(SAMP)) console.log(`\n[${id}]\n  ` + l.join('\n  '));
+if (COVER && coverOut) { const D2 = WEV.defs(); let n = 0, all = 0; const lines = [];
+  for (const d of D2) { if (ONLY && !d.id.startsWith(ONLY)) continue; lines.push(`\n### ${d.id}`); for (let k = 0; k < d.opts.length; k++) { all++; const b = BR[d.id + ' #' + k]; if (b) { n++; lines.push(`- [${k}] ` + b.join(' / ')); } else lines.push(`- [${k}] (안 지남)`); } }
+  fs.writeFileSync(coverOut, lines.join('\n')); console.log(`갈래 ${n}/${all} 지남 → ${coverOut}`); }

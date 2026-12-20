@@ -77,6 +77,13 @@ WGL.year = function* (P, evs) {
   const i = I(), w = P.world;
   // 세계 층에서 죽거나 사라진 사람은 생의 인물로도 산 사람이 아니다(죽은 원수가 칼을 들고 찾아오지 않게)
   for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) { const p = WG().person(w, n.wp); if (p && (p.dead || p.gone)) { n.alive = false; if (p.dead) n.died = p.dead; } }
+  // 생에서 맺은 사이(정인·배우자·의형제·원수)가 된 세계 사람은 은원 장부에도 오른다. 그래야 세계 사건이 그 사이를 안다
+  if (LIFE.WEV) for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) {
+    const r = n.rels || [], L = P.wgTies || [], has = k => L.some(t => t.pid === n.wp && t.k === k);
+    if ((r.includes('정인') || r.includes('배우자')) && !has('정')) LIFE.WEV.addTie(P, n.wp, '정', '마음을 나눈 사이가 되었다');
+    if (r.includes('의형제') && !has('의형제')) LIFE.WEV.addTie(P, n.wp, '의형제', '의형제를 맺었다');
+    if (r.includes('원수') && !has('원수')) LIFE.WEV.addTie(P, n.wp, '원수', '원수가 되었다');
+  }
   // 태어난 자리의 처지는 철이 들 무렵 그 해의 세상에서 고른다(그 사이 끝난 일을 들려주지 않게)
   if (!P.wgStakeSaid && P.age >= 6 && P.age <= 11 && !P.flags.quiet) {
     P.wgStake = stake(P); if (!P.wgStake) { WG().kindle(w, P.home || P.place, P.year); P.wgStake = stake(P); }
@@ -123,15 +130,24 @@ function* hear(P, evs) {
 // ---------- 얼굴: 세계의 사람을 생의 인물로 ----------
 WGL.face = function (P, pid, rel) {
   const i = I(), w = P.world, p = WG().person(w, pid); if (!p || p.dead) return null;
-  let n = (P.bonds || []).find(x => x.wp === pid);
+  // 사건 창에서 얼굴만 보였던 사람(WGL.look)은 같은 얼굴로 만난다
+  let n = (P.bonds || []).find(x => x.wp === pid) || (P.wgLook && P.wgLook[pid]);
   if (!n) {
     const f = w.F[p.fid], fd = i.facDef(p.fid);
     n = i.makeNpc(P, `${f ? f.n + '의 ' : ''}${WG().disp(w, p).split(' ')[0]}`, [0, 0], Object.assign({ name: p.n, band: [p.realm, p.realm] }, fd ? { fac: fd } : {}));
     n.wp = pid; n.born = p.born; n.age = P.year - p.born;
     if (p.ep) n.epithet = p.ep;
   }
-  if (rel) i.meet(P, n, rel);
+  if (rel) { i.meet(P, n, rel); if (P.wgLook) delete P.wgLook[pid]; }
   return n;
+};
+// 세계 사람의 얼굴만 빌린다(사건 창의 그림). 인연에 올리지 않고, 나중에 만나면 이 얼굴 그대로 만난다
+WGL.look = function (P, pid) {
+  const p = WG().person(P.world, pid); if (!p || p.dead) return null;
+  const n = (P.bonds || []).find(x => x.wp === pid); if (n) return n;
+  P.wgLook = P.wgLook || {};
+  if (!P.wgLook[pid]) { const keys = Object.keys(P.wgLook); if (keys.length > 40) delete P.wgLook[keys[0]]; P.wgLook[pid] = WGL.face(P, pid); }
+  return P.wgLook[pid];
 };
 
 // ---------- 손 ----------
