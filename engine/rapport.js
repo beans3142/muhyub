@@ -201,7 +201,7 @@ RP.afterFight = function (P, n, win, stage, opts = {}) {
 };
 RP.afterTpl = function (P, t, c, stage, npc, passed, ally) {
   // 사건 이름에 붙은 고른 길·돈('형제의 빚: 넉넉히 쥐여 주고… (3냥 440문)')은 떼고, 칼을 든 일이 아니면 '함께 겪은 일'로 남긴다(2026-12-13 QA)
-  if (ally && P.bonds.includes(ally) && alive(ally)) { const tn = String(t.n || '').split(/[:：]/)[0].replace(/\s*\([^)]*\)\s*/g, '').trim(); RP.note(P, ally, c && c.c === '싸움' ? 'together' : 'event', { t: tn, m: P.month }); RP.saw(P, ally); }
+  if (ally && P.bonds.includes(ally) && alive(ally)) { const tn = String(t.n || '').split(/[:：]/)[0].replace(/\s*\([^)]*\)\s*/g, '').trim(); RP.note(P, ally, c && c.c === '싸움' ? 'helped' : 'event', { t: tn, m: P.month }); /* 그 사람 일로 내가 따로 선 상대와 싸웠다. 곁에서 함께 싸운 게 아니므로 「등 맞댔던」이 아니라 「도왔다」(v3-left: 진태천) */ RP.saw(P, ally); }
   if (!npc || !P.bonds.includes(npc) || npc.alive === false) return;
   RP.saw(P, npc);
   if (passed || (c && c.c === '싸움')) return; // 싸움은 afterFight가 남겼다
@@ -615,7 +615,7 @@ function* repay(P) {
   const n = P.bonds.filter(b => alive(b) && (b.owe || 0) > 0 && (b.bond || 0) >= 5 && (b.age || 20) >= 12).sort((a, b) => (b.owe || 0) - (a.owe || 0))[0];
   if (!n || P.R() > 0.4) return false;
   n.owe--; S(P).nRepay++;
-  const ms = (n.mem || []).filter(x => x.k === 'helped' || x.k === 'taught'), e = ms.filter(x => !x.rep).pop() || ms.pop(); if (e) e.rep = 1;
+  const ms = (n.mem || []).filter(x => x.k === 'helped' || x.k === 'taught'), e = ms.filter(x => !x.rep).pop() || ms.pop(); if (!e) return false; e.rep = 1; /* 갚을 일이 기억에 없으면 「그때 진 빚」을 꺼내지 않는다(2026-12-20 출신별 정독: 원수·초면이 빚을 갚으러 왔다) */
   const again = (n.rpRepN = (n.rpRepN || 0) + 1) >= 2; // 두 번째로 갚으러 올 때는 같은 말을 되풀이하지 않는다
   const lead = again ? `${J(named(n), '이가')} 또 찾아왔다. ${quote(P, n, pk(P, [['그 일은 한 번으로 갚을 일이 아니오.', '그 일은 한 번으로 갚을 게 아니지.', '그 일은 한 번으로 갚을 일이 아닙니다.'], ['지난번 것으로는 내 마음이 편치 않소.', '지난번 걸로는 내 마음이 안 편하다.', '지난번 것으로는 제 마음이 편치 않습니다.']]))}` : `${J(named(n), '이가')} 찾아왔다. ${quote(P, n, [`그때 진 빚은 잊지 않았소.`, `그때 진 빚, 잊지 않았다.`, `그때 입은 은혜는 잊지 않았습니다.`])}`; /* 말 속에 사건 제목(「다친 동료」)을 넣지 않는다(2026-12-08 UI QA) */
   const strong = (n.realm || 0) > P.realm, rich = /상인|행수|주인|객주|부자|대행수/.test(n.role || '') || P.R() < 0.3;

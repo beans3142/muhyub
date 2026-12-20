@@ -1954,7 +1954,7 @@ LIFE.sectCall = sectCall; LIFE.sectCallMe = sectCallMe; LIFE.religiousName = rel
 function discName(P) { const m = P.member; if (!m || !m.disc || m.disc === '속가제자') return null; const f = facDef(m.fid); return f && f.lad === 'sect' && m.rank < 4 ? m.disc : null; }
 LIFE.discName = discName;
 function rankName(P) { const m = P.member; if (!m) return null; const f = facDef(m.fid); if (m.instHead && LIFE.ORG) { const x = LIFE.ORG.insts(f).find(y => y.id === m.instHead); if (x) return `${x.n} ${x.head}`; } // 26단계: 기관을 맡으면 그 기관의 수장으로 불린다
- const lad = ladderOf(f); if (m.kind === '속가' || m.disc === '속가제자') return '속가제자'; if (m.kind === '객경') return '객경'; const r = f.lad === 'sect' && m.rank < 4 ? GEN_NAME[genOf(m)] : lad[m.rank]; /* 사다리 1칸 이름이 '직계 자제'라 방계·외성 사람이 그 칸에 오르면 직계로 불리던 것(2026-12-09 사용자: 직계 어쩌구가 반대로 뜬다) */ return f.lad === 'clan' && m.rank <= 1 ? (m.kind === '직계' ? (m.rank ? '직계 자제' : '직계') : m.kind === '고용' ? '외성 무사' : m.rank ? '방계 자제' : '방계') : r; }
+ const lad = ladderOf(f); if (P.age < 15 && !m.rank && (f.lad === 'gang' || f.lad === 'bandit')) return '꼬마'; /* 뒷골목·산채에서 크는 아이를 방도·졸개로 부르지 않는다(v3-left: 「현 흑수방 방도」 칩) */ if (m.kind === '속가' || m.disc === '속가제자') return '속가제자'; if (m.kind === '객경') return '객경'; const r = f.lad === 'sect' && m.rank < 4 ? GEN_NAME[genOf(m)] : lad[m.rank]; /* 사다리 1칸 이름이 '직계 자제'라 방계·외성 사람이 그 칸에 오르면 직계로 불리던 것(2026-12-09 사용자: 직계 어쩌구가 반대로 뜬다) */ return f.lad === 'clan' && m.rank <= 1 ? (m.kind === '직계' ? (m.rank ? '직계 자제' : '직계') : m.kind === '고용' ? '외성 무사' : m.rank ? '방계 자제' : '방계') : r; }
 LIFE.rankName = rankName;
 // 기관 수장 이름 말고 사다리 자리 이름(승급 글·연표용)
 function seatName(P) { const m = P.member; if (!m || !m.instHead) return rankName(P); const ih = m.instHead; m.instHead = null; const r = rankName(P); m.instHead = ih; return r; }
@@ -3418,7 +3418,37 @@ function seasonOfText(s) { const x = SEASON_TXT.find(([re]) => re.test(String(s 
 const SEASON_MON = { lf_child_fall: [6, 8], qy_spring: [12, 2], k_stream: [4, 6], k_kite: [1, 2], k_rain: [5, 8], k_beast: [10, 2], k_monk: [5, 8], c_farm_famine: [5, 9], b_village: [10, 1], m_escort_storm: [11, 2], p_sick_season: [11, 2], r_festival: [1, 1], ob_clan_ancestor_manual: [6, 8], ob_escort_rain_bridge: [6, 8], ob_beggar_rich_kindness: [11, 1], w3_flood_ship: [6, 8], s3_new_year: [1, 1], s3_dragon_boat: [5, 5], s3_mid_autumn: [8, 9], p12_pawn: [10, 12], p12_rice: [5, 9], p13_yang_frost: [12, 2], sc_v_water: [5, 8], sc_t_child: [12, 2], ag_ev_vigor: [5, 5], al_dano: [5, 5], al_flood: [6, 8], lf_parent_death: [3, 5] };
 const KIN_REL = new Set(['아버지', '어머니', '형제자매', '배우자', '자식']); // 한 사람에게 핏줄 관계는 하나뿐
 const ELDER_NO70 = new Set(['놀이', '연애', '표행', '낭인', '생업관문', '약탈']), ELDER_NO85 = new Set(['의뢰', '협행', '무대', '가면', '흑도', '의뢰반전', '강호']);
+// 글의 전제(2026-12-20 출신별 정독): 서술(따옴표 밖)이 내 식구를 전제로 하면 그 식구가 지금 있어야 한다.
+// 혼인한 적 없는 생에 「자식이 초식을 따라 한다」「손주가 태어났다」「옆에서 자던 아내」, 자식이 어린데 「며느리」가 나왔다
+const PREM_CHILD = /애가 뭘 안다고|애가 끼어들|꼬마가 (?:제법|셈|뭘)|꼬마입니다|천자문 다|(?<!내)서당에서 셈|넌 아직 어려|아직 어려서 모르|키가 (?:문고리|탁자)/;
+const PREM_KID = /내 (?:아이|자식|아들|딸)(?![가-힣])|우리 집 (?:자식|아이)|맏아들|맏딸|(?:둘|셋)째 (?:아들|딸)|(?:^|[.!?] )(?:자식|아들|딸)(?:이|가|은|는) /, PREM_GRAND = /(?<![가-힣])(?:손주|손자|손녀)(?:가|를|의|와|는|이|에게|들| )/, PREM_INLAW = /(?<![가-힣])(?:며느리|사위)(?:가|를|의|와|는|에게| )/, PREM_WIFE = /(?:^|[^가-힣의] ?)(?:아내|안사람)(?:가|는|를|와|의|에게)/;
+const PREM_NOT = new Set(['xy_debt', 'rq_find_person', 'ts_mu_rice', 'ob_info_gamble_house', 'sx_sold_daughter', 'ag_last_duel', 'v2o_rich_mans_son', 'f_parent_wish', 'm_old_debt', 'sc_v_escort', 'hb_soup', 'bg_weapon', 'g3_corrupt_magistrate', 'lk_a_a_doctor', 'lk_a_a_mudang', 'lk_b_y_doctor']); // 남의 손녀·며느리·아내가 나오는 장면(직접 확인)
+const PREM_OTHER = /사냥꾼|소작농|늙은 |노인|할머니|할멈|노파|영감|그 집|이 집|저 집|가주|\{who\}|아낙|여인|사내|어미|아비|노마님|촌장|주인|흑도|장정|과부|대감|나리|마님|부인|댁|[가-힣]+의 $/;
+function premHit(n, re) { const g = new RegExp(re.source, 'g'); let m; while ((m = g.exec(n))) { const back = n.slice(Math.max(0, m.index - 16), m.index + 1); if (!PREM_OTHER.test(back)) return true; if (g.lastIndex === m.index) g.lastIndex++; } return false; }
+function premOf(t) {
+  if (t._prem !== undefined) return t._prem;
+  if (PREM_NOT.has(t.id)) return (t._prem = null);
+  const sc = LIFE.SCENES && LIFE.SCENES[t.id], raw = [t.s].concat(sc && sc.s ? [].concat(sc.s) : []).filter(x => typeof x === 'string').join(' ');
+  const n = raw.replace(/"[^"]*"|“[^”]*”|'[^']*'/g, ' ');
+  const pr = { kid: premHit(n, PREM_KID), grand: premHit(n, PREM_GRAND), inlaw: premHit(n, PREM_INLAW), wife: premHit(n, PREM_WIFE) }; // 「남편」은 거의 다 의뢰인의 남편이라 보지 않는다
+  pr.child = PREM_CHILD.test(raw) || !!(sc && sc.ch && PREM_CHILD.test(JSON.stringify(sc.ch))); // 나를 아이로 대하는 대본(정독: 서른여섯·일흔하나에게 「애가 뭘 안다고」「꼬마입니다」)
+  return (t._prem = Object.values(pr).some(Boolean) ? pr : null);
+}
+function premiseOk(P, t) {
+  const pr = premOf(t); if (!pr) return true;
+  const kids = (P.bonds || []).filter(b => b.alive !== false && !b.missing && (b.rels || []).includes('자식'));
+  if (pr.child && (P.age || 0) >= 16) return false;
+  if (pr.kid && !kids.length) return false;
+  if (pr.grand && !kids.some(k => (k.age || 0) >= 18)) return false;
+  if (pr.inlaw && !kids.some(k => (k.age || 0) >= 18 && (k.married || (k.rels || []).length))) return false;
+  const sp = P.spouse && P.spouse.alive !== false ? P.spouse : null;
+  if (pr.wife && !(sp && sp.sex === 'f')) return false;
+  if (pr.husb && !(sp && sp.sex !== 'f')) return false;
+  return true;
+}
+LIFE.premiseOk = premiseOk; LIFE.premOf = premOf;
 function tplOk(P, t) {
+  if (!premiseOk(P, t)) return false;
   if(LIFE.CONT&&!LIFE.CONT.allowed(P,t))return false;
   if (t.need && t.need.start && !t.need.start.includes(P.v2 && P.v2.start)) return false; // 그 출신의 집에서만 일어나는 일(data/homekid.js)
   if (!pastTieOk(P, t)) return false;
@@ -3706,7 +3736,7 @@ function scene(P, facts, npc) {
 }
 LIFE.scene = scene;
 let fillP = null; // 지금 사건을 겪는 사람(내 세력·옛 사문 이름을 채울 때)
-const slotName = (P, k) => k === 'force' ? (P && P.force ? P.force.name : '내 무리') : ((P && P.flags.expelled && facDef(P.flags.expelled)) || (P && P.flags.apostate && facDef(P.flags.apostate.fid)) || { n: '옛 사문' }).n;
+const slotName = (P, k) => k === 'room' ? (P && P.member ? '처소' : P && (P.flags.roam || P.place !== P.home) ? '객방' : '방') /* 내가 묵는 곳: 사문 사람은 처소, 떠도는 사람은 객방, 집에 사는 사람은 방(v3-left: 객잔에 안 묵는데 객방) */ : k === 'force' ? (P && P.force ? P.force.name : '내 무리') : ((P && P.flags.expelled && facDef(P.flags.expelled)) || (P && P.flags.apostate && facDef(P.flags.apostate.fid)) || { n: '옛 사문' }).n;
 // 줄거리: 대사·대사 앞 말머리를 빼고 서술만 세 문장(140자)까지
 function gistOf(s) {
   const xs = String(s || '').replace(/<[^>]+>/g, '').split(/(?<=[.!?…])\s+/).map(x => x.trim()).filter(Boolean), out = [];
@@ -3719,7 +3749,11 @@ function gistOf(s) {
   }
   return out.join(' ');
 }
-function fill(s, who, at) { s = String(s).replace(/\{age\}\s?살/g, fillP?.age ? ageWord(fillP.age) : '몇 살').replace(/\{age\}/g, fillP?.age ? nativeN(fillP.age) : '몇'); /* 숫자 금지: 「10살이에요」가 아니라 「열 살이에요」 */ if (who) { const ww = String(who).split(' '); s = s.replace(/((?:[가-힣]+ ){1,3})\{who\}/g, (m0, pre) => { const pw = pre.trim().split(' '); for (let k = Math.min(pw.length, ww.length - 1); k >= 1; k--) for (let j = 0; j + k < ww.length; j++) if (pw.slice(-k).join(' ') === ww.slice(j, j + k).join(' ')) return pw.slice(0, -k).concat('').join(' ') + '{who}'; return m0; }); } /* 처음 만나는 사람은 '이름표 이름'으로 찍힌다. 글이 '이웃 마을 {who}'이고 이름표가 '이웃 마을 노인'이면 앞의 겹친 낱말을 덜어 '이웃 마을 이웃 마을 노인'이 되지 않게 한다 */ s = s.replace(/\{(force|sect)\}(?:(이|가|은|는|을|를|과|와)(?![가-힣]))?/g, (_, k, p) => { const n = slotName(fillP, k); return p ? J(n, PAIRS[p]) : n; }).replace(/\{([^{}|]+(?:\|[^{}|]+)+)\}/g, (_, x) => { const l = x.split('|'); return l[Math.floor((LIFE._fillR || Math.random)() * l.length)]; }); return s.replace(/\{who\}(?:였|이었)다/g, () => { const w = String(who), c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 ? '이었다' : '였다'); }) /* '호연담이었였다' 겹침 막음(2026-12-04 QA) */.replace(/\{who\}다(?![가-힣])/g, () => J(who, '이다')).replace(/\{who\}(이|가|은|는|을|를|과|와)(?![가-힣])/g, (_, p) => J(who, PAIRS[p])).replace(/\{who\}/g, who).replace(/\{at\}의(?![가-힣])/g, () => String(at).replace(/의 (?=[^의]*$)/, ' ') + '의') /* 「호북 무창의 도박장의 혈랑회」처럼 의가 겹치지 않게 앞의 의를 뺀다(2026-12-15 정독) */.replace(/\{at\}(을|를|이|가|은|는|과|와)(?![가-힣])/g, (_, p) => J(at, PAIRS[p])).replace(/\{at\}(으로|로)(?![가-힣])/g, () => J(at, '으로')).replace(/\{at\}/g, at); }
+// 여자 주인공을 부르는 말(2026-12-20 출신별 정독: 「영감, 칼은 내려놓을 때가 됐소」 「할아버지, 빨리요」 「아저씨는 왜…」가 여자에게).
+// 따옴표 안에서 부르는 자리(뒤에 쉼표·느낌표·물음표·「는/도」)만 바꾼다. 남을 가리키는 말(「저 영감이」)은 건드리지 않는다
+const FEM_VOC = [[/영감(?=[,!?…]|님|은 |도 |이 왜)/g, '할멈'], [/할아버지(?=[,!?…]|는 왜|도 참)/g, '할머니'], [/아저씨(?=[,!?…]|는 왜|도 참)/g, '아주머니'], [/형님(?=[,!?…])/g, '누님']];
+function femVoc(s) { return s.replace(/(["“])([^"”]*)(["”])/g, (m, a, x, z) => a + FEM_VOC.reduce((y, [re, to]) => y.replace(re, to), x) + z); }
+function fill(s, who, at) { s = String(s); if (fillP && fillP.sex === 'f') s = femVoc(s); s = s.replace(/\{age\}\s?살/g, fillP?.age ? ageWord(fillP.age) : '몇 살').replace(/\{age\}/g, fillP?.age ? nativeN(fillP.age) : '몇'); /* 숫자 금지: 「10살이에요」가 아니라 「열 살이에요」 */ if (who) { const ww = String(who).split(' '); s = s.replace(/((?:[가-힣]+ ){1,3})\{who\}/g, (m0, pre) => { const pw = pre.trim().split(' '); for (let k = Math.min(pw.length, ww.length - 1); k >= 1; k--) for (let j = 0; j + k < ww.length; j++) if (pw.slice(-k).join(' ') === ww.slice(j, j + k).join(' ')) return pw.slice(0, -k).concat('').join(' ') + '{who}'; return m0; }); } /* 처음 만나는 사람은 '이름표 이름'으로 찍힌다. 글이 '이웃 마을 {who}'이고 이름표가 '이웃 마을 노인'이면 앞의 겹친 낱말을 덜어 '이웃 마을 이웃 마을 노인'이 되지 않게 한다 */ s = s.replace(/\{(force|sect|room)\}(?:(이|가|은|는|을|를|과|와)(?![가-힣]))?/g, (_, k, p) => { const n = slotName(fillP, k); return p ? J(n, PAIRS[p]) : n; }).replace(/\{([^{}|]+(?:\|[^{}|]+)+)\}/g, (_, x) => { const l = x.split('|'); return l[Math.floor((LIFE._fillR || Math.random)() * l.length)]; }); return s.replace(/\{who\}(?:였|이었)다/g, () => { const w = String(who), c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 ? '이었다' : '였다'); }) /* '호연담이었였다' 겹침 막음(2026-12-04 QA) */.replace(/\{who\}다(?![가-힣])/g, () => J(who, '이다')).replace(/\{who\}(이|가|은|는|을|를|과|와)(?![가-힣])/g, (_, p) => J(who, PAIRS[p])).replace(/\{who\}/g, who).replace(/\{at\}의(?![가-힣])/g, () => String(at).replace(/의 (?=[^의]*$)/, ' ') + '의') /* 「호북 무창의 도박장의 혈랑회」처럼 의가 겹치지 않게 앞의 의를 뺀다(2026-12-15 정독) */.replace(/\{at\}(을|를|이|가|은|는|과|와)(?![가-힣])/g, (_, p) => J(at, PAIRS[p])).replace(/\{at\}(으로|로)(?![가-힣])/g, () => J(at, '으로')).replace(/\{at\}/g, at); }
 // 장면(9-30): 계절·날씨·지형·시대를 한 구절 덧붙여 같은 사건도 매번 다르게 읽히게 한다
 const SEASON = m => m <= 2 || m === 12 ? '겨울' : m <= 5 ? '봄' : m <= 8 ? '여름' : '가을';
 const SCENE = {
@@ -10218,9 +10252,9 @@ LIFE.summary = function (P) {
   if (P.force) s.push(`${J(P.force.name, '을를')} 세워 ${menWord(P.force.men)}을 거느렸다.`);
   else if (P.member) s.push(`${facDef(P.member.fid).n}의 ${J(rankName(P), '으로')} 살았다.`);
   if (P.career && (P.rung > 0 || P.age >= 20)) s.push(`${careerDef(P.career).n} 일로 ${careerDef(P.career).lad[P.rung]}에 이르렀다${(P.dishes || []).length ? `. 「${P.dishes[0]}」 같은 요리를 남겼다` : ''}${(P.forged || []).length ? `. 「${P.forged[0]}」 같은 병기를 벼렸다` : ''}.`);
-  if (P.epithet) s.push(`강호는 그를 ${J('「' + P.epithet + '」', '이라')} 불렀다.`);
+  if (P.epithet) s.push(`강호는 ${P.sex === 'f' ? '그녀를' : '그를'} ${J('「' + P.epithet + '」', '이라')} 불렀다.`);
   { const el = LIFE.EP ? LIFE.EP.endLine(P) : ''; if (el) s.push(el); } // 진영마다 다른 이름, 이어받은 칭호
-  if (P.spouse) s.push(`${J(P.spouse.name, '과와')} 혼인해 ${P.kids ? '자식 ' + menWord(P.kids) + '을 두었다' : '자식 없이 살았다'}.`);
+  if (P.spouse) s.push(`${J(P.spouse.name, '과와')} 혼인해 ${Math.max(P.kids || 0, (P.bonds || []).filter(b => (b.rels || []).includes('자식')).length) ? '자식 ' + menWord(Math.max(P.kids || 0, (P.bonds || []).filter(b => (b.rels || []).includes('자식')).length)) + '을 두었다' : '자식 없이 살았다'}.`);
   if (P.saga && P.saga.end) s.push(`돌아보면 『${P.saga.def.n}』의 삶이었다 — ${P.saga.end.n}.`);
   s.push(`${ageWord(P.age)}에 ${P.cause}.`);
   return numFix(s.join(' ').replace(/(?<!\d)(\d{1,3})세에 /g, (_, a) => ageWord(+a) + '에 '));

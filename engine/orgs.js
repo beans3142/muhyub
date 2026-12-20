@@ -485,7 +485,7 @@ ORG.visitRep = function (P, n, famed) { /* famed: 본문이 이미 '이름난'�
   const h = [...String(n.name || '')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0, pick = a => a[h % a.length];
   const org = n.org || '', kid = P.age < 15, who = kid ? '마을 어른들' : '사람들', r = famed ? Math.max(3, n.realm || 0) : n.realm || 0, age = n.age || 40, job = String(n.role || '').replace(org + '의 ', '');
   const yrs = Math.max(5, Math.min(40, age - 20 - (h % 6)));
-  if (n.epithet) return pick([`「${n.epithet}」라는 별호로 더 알려진 사람이다. ${who}도 별호를 듣고서야 고개를 끄덕였다.`, `${org} 사람 가운데 「${n.epithet}」라고 하면 ${who}이 먼저 안다.`]);
+  if (n.epithet) return pick([`${J("「" + n.epithet + "」", "이라")}는 별호로 더 알려진 사람이다. ${who}도 별호를 듣고서야 고개를 끄덕였다.`, `${org} 사람 가운데 「${n.epithet}」라고 하면 ${who}이 먼저 안다.`]);
   if (r >= 5) return pick([`${org}에서도 손꼽히는 고수라고 한다. 그런 사람이 직접 왔다는 데 ${who}이 놀랐다.`, `이름만 대면 이 근방 무관 관주들이 길을 비킨다는 사람이다.`]);
   if (r >= 3) return pick([`${org}에서 ${yrs}년 넘게 ${job} 일을 맡아 온 사람이라고 ${who}이 수군댔다.`, `근방 고을에는 꽤 알려진 이름이다. 산적 몇을 혼자 쫓아 보냈다는 이야기가 돈다.`, `크게 이름난 사람은 아니어도 ${org}의 옷을 입은 것만으로 ${who}의 말소리가 낮아졌다.`]);
   if (r >= 2) return pick([`사람 이름보다 ${org}라는 이름이 먼저 들렸다. 그 사람 자신은 ${org}에서 ${job} 노릇을 한 지 ${Math.min(yrs, 12)}년쯤 된다고 했다.`, `${who} 말로는 장터에서 왈패 셋을 맨손으로 눕힌 적이 있다고 한다. 이름난 고수까지는 아니다.`, `${org}에서 해마다 이 길로 사람을 보내는데, 올해 온 사람은 처음 보는 얼굴이다.`]);

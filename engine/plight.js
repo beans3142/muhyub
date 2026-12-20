@@ -103,7 +103,7 @@
         { ok: `말없이 ${J(who, '을를')} 내려다보았다. 공기가 무거워졌다. ${J(who, '은는')} 무엇에 눌렸는지도 모른 채 고개를 숙였다.`, bad: `기세를 실었지만 ${J(who, '은는')} 눈치가 없었다. 결국 말로 풀어야 했다.` }), { _src: 'gap' }));
     // 명성: 이름이 난 사람은 이름을 댄다(사문 이름은 BE.ctx가 이름이 덜 났을 때 낸다)
     if (npc && !inside && i.stageOf && i.stageOf(P.fame) >= 2 && hit(ks, ['요구', '위협', '모욕', '거래']) && !/이름/.test(cur)) {
-      const ep = P.epithet ? `「${P.epithet}」라는 별호` : '내 이름';
+      const ep = P.epithet ? `${J("「" + P.epithet + "」", "이라")}는 별호` : '내 이름';
       out.push(Object.assign(CC(P.epithet ? '별호를 댄다' : '내 이름을 댄다', '없음', 0, ['fame+3'], [],
         { ok: `${ep}를 대자 ${J(who, '이가')} 눈을 크게 떴다. 소문으로만 듣던 사람이 앞에 있었다. 더 말이 필요 없었다.` }), { _src: 'fame' }));
     }

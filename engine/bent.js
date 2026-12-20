@@ -41,6 +41,19 @@ B.handOf = function (c) {
   if (/받아들|응한|따른다|수락|맡는다|돕는다|도와|들어준|간다$|나선다$|반긴다|어울려|한 잔만 받/.test(t)) return '받아들임';
   return null;
 };
+// 성향 선택지는 바탕 길의 결과 글을 그대로 쓴다. 그러니 바탕 길이 「무엇을 하는지」가 선택지 글로 드러난 것만 바탕으로 삼는다.
+// 판정 갈래(c.c)·효과(wealth+)·느슨한 끝말(…간다)로 가른 길은 결과가 따로 논다(2026-12-20 출신별 정독: 「대놓고 떠본다」를 골랐는데 「장정들은 사흘 만에 들일로 흩어졌다」,
+// 「내 몫을 먼저 못 박는다」를 골랐는데 「그 집을 찾았을 때 도둑으로 몰았다」, 「앞뒤 없이 받아들인다」를 골랐는데 아이를 끌고 굴러간 결과)
+B.handOfText = function (c) {
+  if (!c || c._src || c.input) return null;
+  const t = String(c.t || ''), k = String(c.c || '');
+  if (/무릎을 꿇|무릎 꿇|가르침을 청|고개를 숙|사과한|엎드|용서를 빈|머리를 조아/.test(t)) return null;
+  if (/^(?:그냥 )?(?:물러난다|피한다|지나친다|돌아선다|자리를 뜬다|거절한다|사양한다|모른 척한다|돌려보낸다|손을 뗀다|관여하지 않는다)/.test(t)) return '물러남';
+  if (k === '싸움' || c.fight) return /숨통|목을 벤|죽인다|끝장/.test(t) ? '모질게' : '칼';
+  if (/^(?:받아들인다|응한다|수락한다|따른다|받는다|맡는다)$/.test(t)) return '받아들임';
+  if (/^(?:달랜다|타이른다|설득한다|말로 푼다|사정을 묻는다|까닭부터 묻는다|따진다|따져 묻는다)$/.test(t)) return '말';
+  return null;
+};
 // ---------- 사건이 열릴 때의 속마음 ----------
 // 판에 놓인 길의 손으로 판의 결을 읽고, 내 성정(가장 짙은 것, 마흔 다섯 넘게)이나 정·사·마 구간에서 먼저 일어나는 것 한 줄.
 // 글이 무거워지지 않게 세 번에 한 번쯤, 같은 줄은 다섯 해 안에 다시 쓰지 않는다.
@@ -74,13 +87,13 @@ function topTemper(P) {
 B.choices = function (P, t, chs, npc) {
   if (!P.alive || P.captivity || P.age < 14 || !G.BENT_VAR) return [];
   const b = B.of(P), seen = P.flags.bentSeen || (P.flags.bentSeen = {});
-  const base = chs.filter(c => !c._src && !c.input && B.handOf(c));
+  const base = chs.filter(c => !c._src && !c.input && B.handOfText(c));
   if (!base.length) return [];
   const out = [], used = new Set(chs.map(c => c.t));
   const tryKey = (key, val, label) => {
     const cand = [];
     const asked = /달라|빌려|구걸|손을 내밀|내놓|빚|값을|돈|은자|냥|청한|부탁/.test(String((t && t.s) || '')); /* 굶고 돌아온 형에게 「보란 듯이 넉넉하게 던져 준다」(2026-12-15 정독): 돈을 주는 갈래 전부가 이 조건을 따른다 */ /* 아무도 달라지 않은 자리(현상범 방문 앞)에 「달라는 대로 내준다」가 붙었다(2026-12-15 정독) */
-    for (const c of base) { const h = B.handOf(c); for (const v of G.BENT_VAR) if (v.h === h && v[key] === val && (asked || (v.h !== '베풂' && !/달라는|내준다|내어 준다|빌려준다|던져 준다/.test(v.t.join(' '))))) cand.push([c, v]); }
+    for (const c of base) { const h = B.handOfText(c); for (const v of G.BENT_VAR) if (v.h === h && v[key] === val && (asked || (v.h !== '베풂' && !/달라는|내준다|내어 준다|빌려준다|던져 준다/.test(v.t.join(' '))))) cand.push([c, v]); }
     if (!cand.length) return;
     cand.sort((x, y) => (seen[x[1].t[0]] || 0) - (seen[y[1].t[0]] || 0) + (P.R() - 0.5) * 0.5);
     const [c, v] = cand[0], txt = fill(v.t[Math.floor(P.R() * v.t.length)], npc);

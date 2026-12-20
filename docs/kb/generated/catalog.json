@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "a0a43bec0610dacb91b2fefd72c0576e5eadfc3f95eab3c2c48b4419b6d14789",
+  "runtimeFingerprint": "d3a934eb21662e9fe3427d2776623816327a6747e92bb20160d799a9f05e6475",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -10,8 +10,8 @@
     "code": 126,
     "configuration": 4,
     "data": 183,
-    "document": 127,
-    "entrypoint": 15,
+    "document": 126,
+    "entrypoint": 19,
     "evidence": 617,
     "skill": 2,
     "tool": 215
@@ -446,7 +446,7 @@
           "target": "data/murimbook4.js"
         },
         {
-          "src": "data/murimbook5.js?v=20261216v7d",
+          "src": "data/murimbook5.js?v=20261220lf2",
           "target": "data/murimbook5.js"
         },
         {
@@ -462,7 +462,7 @@
           "target": "data/orgbook.js"
         },
         {
-          "src": "data/act_clan.js?v=20261215v3l",
+          "src": "data/act_clan.js?v=20261220mo1",
           "target": "data/act_clan.js"
         },
         {
@@ -794,7 +794,7 @@
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261220arc3",
+          "src": "engine/life.js?v=20261220lf2",
           "target": "engine/life.js"
         },
         {
@@ -830,7 +830,7 @@
           "target": "data/wev_site.js"
         },
         {
-          "src": "engine/act.js?v=20261215v4b",
+          "src": "engine/act.js?v=20261220mo1",
           "target": "engine/act.js"
         },
         {
@@ -938,7 +938,7 @@
           "target": "engine/heart.js"
         },
         {
-          "src": "engine/ties.js?v=20261216r7",
+          "src": "engine/ties.js?v=20261220lf2",
           "target": "engine/ties.js"
         },
         {
@@ -958,7 +958,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261216r7",
+          "src": "engine/orgs.js?v=20261220lf2",
           "target": "engine/orgs.js"
         },
         {
@@ -978,7 +978,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261217c1",
+          "src": "engine/rapport.js?v=20261220lf2",
           "target": "engine/rapport.js"
         },
         {
@@ -1102,7 +1102,7 @@
           "target": "data/scenebook6.js"
         },
         {
-          "src": "data/scenebook3.js?v=20261215v3x",
+          "src": "data/scenebook3.js?v=20261220lf2",
           "target": "data/scenebook3.js"
         },
         {
@@ -1122,15 +1122,15 @@
           "target": "data/scenebook4.js"
         },
         {
-          "src": "data/scenebook2x.js?v=20261213evtax1",
+          "src": "data/scenebook2x.js?v=20261220lf2",
           "target": "data/scenebook2x.js"
         },
         {
-          "src": "data/scenebook1.js?v=20261215fix0",
+          "src": "data/scenebook1.js?v=20261220lf2",
           "target": "data/scenebook1.js"
         },
         {
-          "src": "data/scenebook3x.js?v=20261217c1",
+          "src": "data/scenebook3x.js?v=20261220lf2",
           "target": "data/scenebook3x.js"
         },
         {
@@ -1190,7 +1190,7 @@
           "target": "engine/stance.js"
         },
         {
-          "src": "engine/plight.js?v=20261216v6a",
+          "src": "engine/plight.js?v=20261220lf2",
           "target": "engine/plight.js"
         },
         {
@@ -1202,7 +1202,7 @@
           "target": "data/bentevents.js"
         },
         {
-          "src": "engine/bent.js?v=20261217c1",
+          "src": "engine/bent.js?v=20261220lf2",
           "target": "engine/bent.js"
         },
         {
@@ -1210,7 +1210,7 @@
           "target": "engine/growk.js"
         },
         {
-          "src": "engine/choice.js?v=20261216q6",
+          "src": "engine/choice.js?v=20261220lf2",
           "target": "engine/choice.js"
         },
         {
@@ -1487,7 +1487,7 @@
           "target": "data/murimbook4.js"
         },
         {
-          "src": "data/murimbook5.js?v=20261216v7d",
+          "src": "data/murimbook5.js?v=20261220lf2",
           "target": "data/murimbook5.js"
         },
         {
@@ -1503,7 +1503,7 @@
           "target": "data/orgbook.js"
         },
         {
-          "src": "data/act_clan.js?v=20261215v3l",
+          "src": "data/act_clan.js?v=20261220mo1",
           "target": "data/act_clan.js"
         },
         {
@@ -1851,7 +1851,7 @@
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261220show1",
+          "src": "engine/life.js?v=20261220lf2",
           "target": "engine/life.js"
         },
         {
@@ -1887,7 +1887,7 @@
           "target": "data/wev_site.js"
         },
         {
-          "src": "engine/act.js?v=20261215v4b",
+          "src": "engine/act.js?v=20261220mo1",
           "target": "engine/act.js"
         },
         {
@@ -1995,7 +1995,7 @@
           "target": "engine/heart.js"
         },
         {
-          "src": "engine/ties.js?v=20261216r7",
+          "src": "engine/ties.js?v=20261220lf2",
           "target": "engine/ties.js"
         },
         {
@@ -2015,7 +2015,7 @@
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=20261216r7",
+          "src": "engine/orgs.js?v=20261220lf2",
           "target": "engine/orgs.js"
         },
         {
@@ -2035,7 +2035,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261217c1",
+          "src": "engine/rapport.js?v=20261220lf2",
           "target": "engine/rapport.js"
         },
         {
@@ -2163,7 +2163,7 @@
           "target": "data/scenebook6.js"
         },
         {
-          "src": "data/scenebook3.js?v=20261215v3x",
+          "src": "data/scenebook3.js?v=20261220lf2",
           "target": "data/scenebook3.js"
         },
         {
@@ -2183,15 +2183,15 @@
           "target": "data/scenebook4.js"
         },
         {
-          "src": "data/scenebook2x.js?v=20261213evtax1",
+          "src": "data/scenebook2x.js?v=20261220lf2",
           "target": "data/scenebook2x.js"
         },
         {
-          "src": "data/scenebook1.js?v=20261215fix0",
+          "src": "data/scenebook1.js?v=20261220lf2",
           "target": "data/scenebook1.js"
         },
         {
-          "src": "data/scenebook3x.js?v=20261217c1",
+          "src": "data/scenebook3x.js?v=20261220lf2",
           "target": "data/scenebook3x.js"
         },
         {
@@ -2251,7 +2251,7 @@
           "target": "engine/stance.js"
         },
         {
-          "src": "engine/plight.js?v=20261216v6a",
+          "src": "engine/plight.js?v=20261220lf2",
           "target": "engine/plight.js"
         },
         {
@@ -2263,7 +2263,7 @@
           "target": "data/bentevents.js"
         },
         {
-          "src": "engine/bent.js?v=20261217c1",
+          "src": "engine/bent.js?v=20261220lf2",
           "target": "engine/bent.js"
         },
         {
@@ -2271,7 +2271,7 @@
           "target": "engine/growk.js"
         },
         {
-          "src": "engine/choice.js?v=20261216q6",
+          "src": "engine/choice.js?v=20261220lf2",
           "target": "engine/choice.js"
         },
         {
@@ -2496,14 +2496,15 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 283295,
+      "bytes": 285806,
       "domains": [],
-      "sha256": "00f80ae0f0c52c7c71a84dbcd30f8ed1621f8c2083d4ee35182691932d65d2c6",
-      "lines": 1301,
+      "sha256": "3803a19dab27e1ad621ff9887111deb080977fbc0560e61b71d9eededaa4670a",
+      "lines": 1312,
       "title": "인수인계 — 강호 천만 분의 일",
-      "summary": "- 새 파일 `ui/mapmoment.js`(`window.MMAP`). 그림은 `WMAP.render`를 그대로 쓰고 위에 길·번호 핀만 얹는다. 엔진은 건드리지 않았다.",
+      "summary": "- `engine/act.js`에 세 층을 넣었다.",
       "role": "history",
       "headings": [
+        "2026-12-20 · 사건 틀에 속내·나다운 선택지·이어지는 대목(engine/act.js)",
         "2026-12-20 · 지도가 이야기 사이에 끼어든다(v2 화면, 나+다)",
         "2026-12-20 · 갈림길에서 사람 정보 보이기(v2 화면)",
         "2026-12-20 · 흐르는 동안 묶음 요약(v2 화면)",
@@ -2542,8 +2543,7 @@
         "2026-12-04 대사창(모바일 게임식)과 폰 지원",
         "2026-12-06 이어지는 사이(NPC 기억·되풀이 만남·먼저 찾아옴·찾아가기)",
         "2026-12-07 세력전 난이도 조정과 진중의 일(주목도·군사·상부의 지시·탈주)",
-        "2026-12-06 별호 고도화: 여러 별호, 나이 따라 바뀌는 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름",
-        "2026-12-06 무공 데이터의 효과, 기 발현 단계, 회광반조, 극품 영약의 부효과"
+        "2026-12-06 별호 고도화: 여러 별호, 나이 따라 바뀌는 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름"
       ]
     },
     {
@@ -18937,10 +18937,10 @@
     {
       "path": "data/act_clan.js",
       "category": "data",
-      "bytes": 35024,
+      "bytes": 56189,
       "domains": [],
-      "sha256": "630cb1f41af17b211572e7dacb5c808a9bb472e10d051b3258ce67b769af13e6",
-      "lines": 244,
+      "sha256": "2b427f6c6eb5f4a62eb5f649d92659380f1bc9f03585c299f9356e3e5d31dfbb",
+      "lines": 351,
       "summary": "명절 잔치(engine/act.js 형식의 첫 사건, 2026-12-14). 사용자: 방계와 직계가 늘 다툴 필요는 없다(가문마다 다르다). 뼈다귀 말고도 다른 일이 있어야 한다. 대사는 처음부터 그 사람의 말씨로 쓴다: 같은 항렬 사촌끼리는 반말, 어른은 아이에게 해라·어른에게 하게, 나는 어른에게 합쇼, 어머니에게 해",
       "registrations": [],
       "loadedBy": [
@@ -20557,9 +20557,9 @@
     {
       "path": "data/murimbook5.js",
       "category": "data",
-      "bytes": 24111,
+      "bytes": 24125,
       "domains": [],
-      "sha256": "fa790029c408c9cbfe964fa856f12e18bfc7bc753fe3a02b21803082bdfce8f0",
+      "sha256": "7fda77aee8241562258eacb61fd36973a8bd1d3c6692c73ddedb4e1f4801a4da",
       "lines": 71,
       "summary": "가족, 비급, 푼돈과 큰돈, 반복해서 만나는 강호 사람들.",
       "registrations": [],
@@ -21181,7 +21181,7 @@
       "category": "data",
       "bytes": 1064174,
       "domains": [],
-      "sha256": "560b029d1ddf391b8837d24c3c6a735f4822094da02bc7f85613528693548670",
+      "sha256": "132ebde10614b467e79a0abb06ce768a50091582f74cd48e0e2e49503a300b91",
       "lines": 3440,
       "summary": "장면 대본 묶음 1: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21289,7 +21289,7 @@
       "category": "data",
       "bytes": 614116,
       "domains": [],
-      "sha256": "5f3c306f59658368c11deebe06dedc5c2f502c428dbce9e10631499bd3e25fe2",
+      "sha256": "d0ac9aeec53a077da065140387177e60621050482247a79ca56391591882fa6f",
       "lines": 1589,
       "summary": "장면 대본 묶음 2 덧붙임: 같은 사건을 다른 흐름·다른 대사로(LIFE.moreScenes가 기존 갈래 뒤에 이어 붙인다).",
       "registrations": [],
@@ -21309,7 +21309,7 @@
       "category": "data",
       "bytes": 705584,
       "domains": [],
-      "sha256": "d8718a290d70ad7c711ab70d464c62f9b58cf18c816f0ab214d24ed146e36388",
+      "sha256": "74babe08e96825a36d2e201a8f82667308cd1b03dcc2c9e2cbb19fa827ab93d4",
       "lines": 1993,
       "summary": "장면 대본 묶음 3: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21331,7 +21331,7 @@
       "category": "data",
       "bytes": 713418,
       "domains": [],
-      "sha256": "39c35b4165f17f36dfb6910d0c9edbc915fd05e19092f1a14f8997ed99e86cb6",
+      "sha256": "366ad63ef65bb68c9265cbc7fa1c545ff24b5c6145703593b55225f54ecb23a8",
       "lines": 1992,
       "summary": "장면 대본 묶음 3 덧붙임: 같은 사건을 다른 흐름·다른 대사로(LIFE.moreScenes가 기존 갈래 뒤에 이어 붙인다).",
       "registrations": [],
@@ -25318,31 +25318,12 @@
       ]
     },
     {
-      "path": "docs/v3-left.md",
-      "category": "document",
-      "bytes": 3373,
-      "domains": [],
-      "sha256": "ccbe310fce98230536ca58cfce1028a31b3060deb6afac6ef2fab1d64bd1c267",
-      "lines": 25,
-      "title": "v3 남은 일",
-      "summary": "2026-12-17 기준. 끝내지 못했거나 확인하지 못한 것만 적는다. 끝낸 일은 `docs/v3-progress.md`에 있다.",
-      "role": "design-reference",
-      "headings": [
-        "v3 남은 일",
-        "1배로 읽지 못한 출신",
-        "처지와 맞지 않는 작은 글 두 가지",
-        "경지가 실제로 내려가는 두 선택지",
-        "내력 이월을 화면에서 1배로 보지 않았다",
-        "일부러 두고 넘어간 것"
-      ]
-    },
-    {
       "path": "docs/v3-progress.md",
       "category": "document",
-      "bytes": 32541,
+      "bytes": 38085,
       "domains": [],
-      "sha256": "d4763bb66932727beeac16dd00c63bc99270fba758ea89a1f90491563f107695",
-      "lines": 337,
+      "sha256": "170ea4d8fa630b843c20e76438ea6d0ca1e5783c803b59874d6b53f29ca898c0",
+      "lines": 384,
       "title": "v3 진행 기록",
       "summary": "설계는 [v3-design.md](v3-design.md)에 있다. 이 문서는 단계마다 무엇을 했고, 무엇으로 확인했고, 무엇이 남았는지를 적는다. 대화가 끊겨도 이 문서만 보고 이어서 할 수 있게 쓴다.",
       "role": "design-reference",
@@ -25361,7 +25342,10 @@
         "남은 설계 항목 마무리와 1배 QA (2026-12-16)",
         "왼쪽 경지 호칭과 경지 하락 (2026-12-16)",
         "싸움 사이에 이어지는 내력 (2026-12-17)",
-        "결말 시나리오와 회상 웹툰 (2026-12-20)"
+        "결말 시나리오와 회상 웹툰 (2026-12-20)",
+        "출신 열두 생 정독과 글 전제 정리 (2026-12-20)",
+        "측정",
+        "정독에서 나온 갈래와 판정"
       ]
     },
     {
@@ -25740,10 +25724,10 @@
     {
       "path": "engine/act.js",
       "category": "code",
-      "bytes": 10541,
+      "bytes": 14830,
       "domains": [],
-      "sha256": "37624b7e5e43aaaeaeb1247d595df4612b26d1d80560f6ef8449e216bb161db1",
-      "lines": 136,
+      "sha256": "9977dabf9d25fbb4f392e1f0ded52fb8c455f908ec9f4629175afd1bb66317e2",
+      "lines": 188,
       "summary": "장면 실행기(2026-12-14 사용자: 하나의 사건이 사람·처지·지난 일에 따라 수십 수백 사건 노릇을 해야 한다). 예전 장면 대본은 완성된 글 한 덩어리를 뽑고 그 위에 말씨·이름·경지 문구를 글자 단위로 덧칠했다. 그래서 시작과 끝이 다른 판본에서 나오고(연싸움의 겁 많던 아이가 결과에서 낄낄댄다), 대사 주인이 ",
       "registrations": [],
       "loadedBy": [
@@ -25854,10 +25838,10 @@
     {
       "path": "engine/bent.js",
       "category": "code",
-      "bytes": 12118,
+      "bytes": 13618,
       "domains": [],
-      "sha256": "9b6f1436a7a87a7a925ac02119c0c34fabb17d8752af81879bbc665d05aec568",
-      "lines": 149,
+      "sha256": "976269f7334186ab3a4e7bd8c352db3805cb6e03bccde8f781a6f27205a95036",
+      "lines": 162,
       "summary": "성향 층(2026-12-15 사용자: 「플레이어 성격(정사마 혹은 성정)에 선택지 바리에이션 증가 및 이벤트」). 설계: docs/v3-audit.md 성향 층. 측정(120생): 열다섯 이후 장면 중 성정 길이 붙은 것 3.3%, 정사가 여는 길 0.4%. 소속이 있으면 정사를 ±60 흔들어도 선택지가 같았다. 까닭은 ",
       "registrations": [
         "BENT"
@@ -25993,10 +25977,10 @@
     {
       "path": "engine/choice.js",
       "category": "code",
-      "bytes": 60432,
+      "bytes": 61288,
       "domains": [],
-      "sha256": "1fbc107a41279379414d569650cedf2c17743b5e28cf3ab098a8e0d159d6ef3f",
-      "lines": 602,
+      "sha256": "300b83b15de8e6e9ebbacf5d72e5b6ffd2a25988faf3279af89c317ae80e5763",
+      "lines": 610,
       "summary": "선택지 점검(2026-12-09 사용자 요청) 1. 한 화면의 선택지는 넷까지. 넘치면 뜻이 같은 것끼리 묶어 한 단 더 들어가고(「다른 수를 쓴다」 등), 들어간 곳에는 늘 「되돌아간다」가 있다. 2. 처지가 여는 길(무공·특성·사이·빚·처지·외모)은 관련도와 최근에 본 횟수로 셋까지만 남긴다. 같은 「몸을 뺀다」가 싸",
       "registrations": [
         "CHX",
@@ -26614,12 +26598,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1285869,
+      "bytes": 1290804,
       "domains": [
         "life"
       ],
-      "sha256": "62153fa7d8d3dd2264a12933877397947cd64d0344b33b723d7463c82d87e760",
-      "lines": 10370,
+      "sha256": "03ebd024c2d43bd164cde37e8d92792eec90207602780daee2f255978e8055ce",
+      "lines": 10404,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -26800,6 +26784,8 @@
         "plansFor",
         "postTitles",
         "postsYear",
+        "premOf",
+        "premiseOk",
         "proposalBuild",
         "qiText",
         "qiWords",
@@ -27005,11 +26991,11 @@
     {
       "path": "engine/orgs.js",
       "category": "code",
-      "bytes": 73227,
+      "bytes": 73247,
       "domains": [
         "organizations"
       ],
-      "sha256": "2194b7b96c81b16c0bfdbf08e974d0c276b58ad9fc658622f9ee9cbd4471c77c",
+      "sha256": "94c8c6afc84c2e316c9d660fdf30d2c1fb4dedc8d457036c7319634135bf6fc6",
       "lines": 544,
       "summary": "26단계 세력의 체제(docs/p26-orgs.md, data/orgforms.js). LIFE.ORG 소속한 세력에는 형태(대문파·중소 문파·사파 문파·세가·마교·산채·개방·표국…)가 있고, 형태가 기관과 그 수장, 돈벌이, 안에서의 평판, 승진 방식, 다른 세력과의 교류를 정한다. 기관 수장은 이름 있는 사람이고 해가",
       "registrations": [
@@ -27051,9 +27037,9 @@
     {
       "path": "engine/plight.js",
       "category": "code",
-      "bytes": 12128,
+      "bytes": 12148,
       "domains": [],
-      "sha256": "9083ed7df34a2f6ee012b5cc20093d663722790bfe0c4a10f25c3d925a7d3b3b",
+      "sha256": "906f911eaf52c37cfe3520dd558fb151eb157a26b3410693752a96ac50baec8d",
       "lines": 113,
       "summary": "처지 선택지(v3 설계 6장): 장면 종류 × 내 처지 → 선택지. 1. 장면 종류(6.2): 사건마다 열두 종류 가운데 하나 이상. 데이터가 먼저다 — 사건 틀의 kind, 그다음 data/scenekinds.js(tools/scene_kinds.js가 전 사건을 분류해 둔 표). 표에 없는 새 사건만 같은 분류기로 그",
       "registrations": [],
@@ -27119,11 +27105,11 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 128456,
+      "bytes": 128798,
       "domains": [
         "relationships"
       ],
-      "sha256": "bef7209c0bce8070ca5c9d199c6aec5bcebc09f1b5407c9f95281fa30ae14147",
+      "sha256": "519b5d599289d374115d3eb6a62d90f9d2ee8cd567e2f5250909bf4a2b7aaa5d",
       "lines": 1005,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
@@ -27477,11 +27463,11 @@
     {
       "path": "engine/ties.js",
       "category": "code",
-      "bytes": 50382,
+      "bytes": 50646,
       "domains": [
         "relationships"
       ],
-      "sha256": "b6f2671a9df3882809a70774f695f361e78db3e429f26f6a2fa5528fa62363e3",
+      "sha256": "dff92db28242bff8a96794ab6dbdcfacd3530698735423ce900be831d360b3fc",
       "lines": 446,
       "summary": "인연과 처지(2026-12-02). 사람 사이는 처지가 뒤집힐 때 함께 흔들린다. 1. 아는 만큼 보이는 인연 정보(LIFE.npcInfo): 나이·출신·하는 일·성정·좋아하는 것·싫어하는 것·무재·경지·나를 대하는 마음·함께한 일. 함께 보낸 해가 쌓이면 더 알게 된다(know 1~5). 모르는 칸은 \"아직 모른다\"로 ",
       "registrations": [
@@ -27773,11 +27759,31 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 284324,
+      "bytes": 284325,
       "domains": [
         "presentation"
       ],
-      "sha256": "a0a16055df1e854e7950e775409f9dd732d2202e2926913511ed46871b213bb3",
+      "sha256": "a26240a2fa52c98dcd1c68177f7d9156b392930d6d8984c1f99cb08e38d6abe7",
+      "lines": 1975
+    },
+    {
+      "path": "index.html",
+      "category": "entrypoint",
+      "bytes": 284325,
+      "domains": [
+        "presentation"
+      ],
+      "sha256": "a26240a2fa52c98dcd1c68177f7d9156b392930d6d8984c1f99cb08e38d6abe7",
+      "lines": 1975
+    },
+    {
+      "path": "index.html",
+      "category": "entrypoint",
+      "bytes": 284325,
+      "domains": [
+        "presentation"
+      ],
+      "sha256": "a26240a2fa52c98dcd1c68177f7d9156b392930d6d8984c1f99cb08e38d6abe7",
       "lines": 1975
     },
     {
@@ -31001,9 +31007,9 @@
     {
       "path": "v2/combat/draft/5-gan/gan.js",
       "category": "code",
-      "bytes": 35617,
+      "bytes": 36017,
       "domains": [],
-      "sha256": "609b052525ff8f1d48a12ffaefe1449325ffe543d9e69547e0d66c94bd52077d",
+      "sha256": "01532d6d81c58f516dd74095f8ad1b4bd19a6a0f9de825838ef84174ab4461f5",
       "lines": 348,
       "summary": "시안 5 · 간 — 찰나의 빛. 상대가 움직이는 찰나 시간이 멎고, 상대 몸 곳곳에 빛이 맺힌다. 세 선택에서 시작한다. 직접 겪은 실패와 관찰로 대응·공격이 늘어나며 최대 일곱 자리를 쓴다. 시간 제한은 없다. 빛 자리(상대 그림 기준 %)",
       "registrations": []
@@ -31011,9 +31017,9 @@
     {
       "path": "v2/combat/draft/5-gan/index.html",
       "category": "entrypoint",
-      "bytes": 1701,
+      "bytes": 1702,
       "domains": [],
-      "sha256": "0f62ea95b9eb3faaf4cbfc27a11e892350fb65dd238905dc4985f0d7d4e4b5ea",
+      "sha256": "eb2e7b05b9c5d7b54490b629e5b98d21bbc1151372da630627c9dbe98ca4dbd8",
       "lines": 38
     },
     {
@@ -31916,7 +31922,27 @@
       "domains": [
         "presentation"
       ],
-      "sha256": "b4b5d36565397a11808443df6c9be235f7061733794e7ab3c96f7264da8865aa",
+      "sha256": "1cbeeadd06c9202f6db68d2b7ff287741c98b17416e09552bce7fe572525de8b",
+      "lines": 2517
+    },
+    {
+      "path": "v2/index.html",
+      "category": "entrypoint",
+      "bytes": 365361,
+      "domains": [
+        "presentation"
+      ],
+      "sha256": "1cbeeadd06c9202f6db68d2b7ff287741c98b17416e09552bce7fe572525de8b",
+      "lines": 2517
+    },
+    {
+      "path": "v2/index.html",
+      "category": "entrypoint",
+      "bytes": 365361,
+      "domains": [
+        "presentation"
+      ],
+      "sha256": "1cbeeadd06c9202f6db68d2b7ff287741c98b17416e09552bce7fe572525de8b",
       "lines": 2517
     },
     {
@@ -32009,6 +32035,3066 @@
     }
   ],
   "references": [
+    {
+      "source": "index.html",
+      "target": "v2/combat/engine/conditions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/places.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/regions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/names.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/anchors.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traitline.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_k50.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_compat.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_lead.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/arts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/arts_basic.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/arts_named.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/arts_heir.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sglines.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/signature.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/careers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/origins.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/birthbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/origins_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sagabook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sagabook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_story.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/talentbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/heirbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/items.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/eventbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/lifebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/alleybook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/homebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/spiritbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/dutybook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factionbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sectbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/orgbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/act_clan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/act_life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/act_org.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/orgbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/forcebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/warbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/tradebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_med.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_market.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_stage.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_spirit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_hand.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_office.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/hazebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch4a.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch4b.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch4c.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch4d.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sectoutcomes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/genrebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scopebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/localbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/clichebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/looksbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/looksbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/looksbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/bearingbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sapabook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sapabook_dark.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/bangbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/situations.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/agebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traitbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/depthbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/flowbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenekinds.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/tplclass.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/standbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/crossbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/tonebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/latent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/chainbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/chainbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/chainbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/chainbook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/events.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/starts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/canon.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/named.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "art/fac_art.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "art/portrait_meta.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "art/face_graph.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/world.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/worldstory.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/worldgen.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/worldlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/worldevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_arc.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_tie.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_bond.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_house.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_site.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/act.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/train.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/talk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/flow.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/talent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/killstar.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/traitfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/reader.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/foresee.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/scene.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/artfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/fortune.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/edge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/chain.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/stakes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/fit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/sectyear.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/depth.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/arms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/forms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/qi.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/artgate.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/body.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/gauge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/power.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/marks.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/heart.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/ties.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/society.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/bondev.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/sect.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/orgforms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/orgs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/romance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/looks.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/marry.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/circle.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/rapport.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/board.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/kindacts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/endv3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/epithet.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/bearing.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/sapa.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/heirart.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/council.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/offers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/grudge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/peril.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/estate.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/bound.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/forcerun.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/war.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/warlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/madness.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/cult.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/voice2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_tune.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_bout.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook2x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook3x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook6x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook8x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook7x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook10x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook_lk1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook_lk2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook_lk3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebad1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebad2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebad3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/speech.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/stance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/plight.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/bentbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/bentevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/bent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/growk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/choice.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "v2/combat/engine/bout.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/continuity.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/editorial.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/homekid.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/kidpocket_sect.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/kidpocket_clan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/kidpocket_town.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/kidpocket_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/v3core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/relationships.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/foundation.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/epithet-provenance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/tournaments.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/statuses.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "v2/data/kidfit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/account.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/mapgeo.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/worldmap.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/mapui.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/relationships.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/statuses.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/cutscenes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "v2/combat/engine/conditions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/places.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/regions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/names.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/anchors.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traitline.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_k50.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_compat.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_lead.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/arts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/arts_basic.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/arts_named.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/arts_heir.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sglines.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/signature.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/careers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/origins.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/birthbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/origins_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sagabook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sagabook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_story.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/talentbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/heirbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/items.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/eventbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/lifebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/alleybook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/homebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/spiritbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/dutybook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factionbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/murimbook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sectbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/orgbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/act_clan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/act_life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/act_org.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/orgbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/forcebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/warbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/tradebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_med.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_market.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_stage.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_spirit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_hand.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/trade_office.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/hazebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch4a.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch4b.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch4c.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/factpatch4d.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sectoutcomes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/genrebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scopebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/localbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/outcomes_b12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/clichebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/looksbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/looksbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/looksbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/bearingbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sapabook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/sapabook_dark.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/bangbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/situations.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/agebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traitbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/depthbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/flowbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenekinds.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/tplclass.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/standbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/crossbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/tonebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/latent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/chainbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/chainbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/chainbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/chainbook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/foresight_b12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/events.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/starts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/canon.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/named.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "art/fac_art.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "art/portrait_meta.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "art/face_graph.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/world.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/worldstory.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/worldgen.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/worldlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/worldevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_arc.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_tie.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_bond.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_house.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/wev_site.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/act.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/train.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/talk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/flow.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/talent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/killstar.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/traitfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/reader.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/foresee.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/scene.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/artfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/fortune.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/edge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/chain.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/stakes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/fit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/sectyear.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/depth.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/arms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/forms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/qi.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/artgate.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/body.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/gauge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/power.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/marks.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/heart.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/ties.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/society.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/bondev.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/sect.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/orgforms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/orgs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/romance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/looks.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/marry.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/circle.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/rapport.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/board.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/kindacts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/endv3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/epithet.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/bearing.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/sapa.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/heirart.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/council.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/offers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/grudge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/peril.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/estate.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/bound.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/forcerun.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/war.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/warlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/madness.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/cult.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/voice2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_tune.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/traits_bout.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/linebook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook2x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook3x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook6x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook8x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook7x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook10x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook_lk1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook_lk2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebook_lk3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebad1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebad2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/scenebad3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/speech.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/stance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/plight.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/bentbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/bentevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/bent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/growk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/choice.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "v2/combat/engine/bout.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/continuity.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/editorial.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/homekid.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/kidpocket_sect.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/kidpocket_clan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/kidpocket_town.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/kidpocket_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/v3core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/relationships.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/foundation.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/epithet-provenance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/tournaments.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "engine/statuses.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "v2/data/kidfit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/account.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "data/mapgeo.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/worldmap.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/mapui.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/relationships.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/statuses.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "index.html",
+      "target": "ui/cutscenes.js",
+      "kind": "script-src",
+      "exists": true
+    },
     {
       "source": "index.html",
       "target": "v2/combat/engine/conditions.js",
@@ -34154,6 +37240,3366 @@
     {
       "source": "v2/combat/tempo/index.html",
       "target": "v2/combat/tempo/tempo.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/combat/draft/wakefx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/skillfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/combat/engine/conditions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/places.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/regions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/names.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/anchors.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traitline.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_k50.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_compat.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_lead.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arts_basic.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arts_named.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arts_heir.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sglines.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/signature.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/careers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/origins.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/birthbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/origins_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sagabook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sagabook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_story.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/talentbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/heirbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/items.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/eventbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/lifebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/alleybook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/homebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/spiritbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/dutybook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factionbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sectbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/orgbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/act_clan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/act_life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/act_org.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/orgbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/forcebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/warbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/tradebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_med.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_market.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_stage.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_spirit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_hand.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_office.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/hazebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch4a.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch4b.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch4c.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch4d.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sectoutcomes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/genrebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scopebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/localbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/clichebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/looksbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/looksbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/looksbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/bearingbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sapabook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sapabook_dark.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/bangbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/situations.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/agebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traitbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/depthbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/flowbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenekinds.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/tplclass.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/standbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/crossbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/v2book_a.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/v2book_b.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/tonebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/latent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/chainbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/chainbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/chainbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/chainbook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arcbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arcbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/events.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/starts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/canon.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/named.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "art/fac_art.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "art/portrait_meta.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "art/face_graph.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/world.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/worldstory.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/worldgen.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/worldlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/worldevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_arc.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_tie.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_bond.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_house.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_site.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/act.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/train.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/talk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/flow.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/talent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/killstar.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/traitfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/reader.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/foresee.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/scene.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/artfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/fortune.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/edge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/chain.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/stakes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/fit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/sectyear.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/depth.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/arms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/forms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/qi.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/artgate.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/body.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/gauge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/power.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/marks.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/heart.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/ties.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/society.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/bondev.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/sect.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/orgforms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/orgs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/romance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/looks.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/marry.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/circle.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/rapport.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/board.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/kindacts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/endv3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/endarcs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/epithet.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/bearing.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/sapa.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/heirart.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/council.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/offers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/grudge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/peril.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/estate.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/bound.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/forcerun.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/war.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/warlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/madness.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/cult.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/voice2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_tune.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_bout.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook2x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook3x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook6x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook8x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook7x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook10x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook_lk1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook_lk2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook_lk3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebad1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebad2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebad3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/speech.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/stance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/plight.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/bentbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/bentevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/bent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/growk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/choice.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/combat/engine/bout.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/continuity.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/editorial.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/homekid.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/kidpocket_sect.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/kidpocket_clan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/kidpocket_town.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/kidpocket_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/v3core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/relationships.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/foundation.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/epithet-provenance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/tournaments.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/people.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/leads.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/peers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/world.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/relations.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/evfix.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/kidfit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/arcs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/camps.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/evtax.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/v2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/arcs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/evtax.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/ui-pre.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/statuses.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/account.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/mapgeo.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/worldmap.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/mapui.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/mapmoment.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/cast-portraits.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/cast-visuals.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/relationships.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/statuses.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/cutscenes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/recap.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/ui.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/combat/draft/wakefx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/skillfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/combat/engine/conditions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/places.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/regions.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/names.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/anchors.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traitline.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_k50.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_compat.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_lead.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arts_basic.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arts_named.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arts_heir.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sglines.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/signature.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/careers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/origins.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/birthbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/origins_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sagabook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sagabook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_story.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/talentbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/heirbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/items.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/eventbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/lifebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/alleybook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/homebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/spiritbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/dutybook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factionbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/murimbook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sectbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/orgbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/act_clan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/act_life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/act_org.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/orgbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/forcebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/warbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/tradebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_med.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_market.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_stage.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_spirit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_hand.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/trade_office.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/hazebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch4a.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch4b.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch4c.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/factpatch4d.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sectoutcomes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/genrebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scopebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/localbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/outcomes_b12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/clichebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/looksbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/looksbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/looksbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/bearingbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sapabook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/sapabook_dark.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/bangbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/situations.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/agebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traitbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/depthbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/flowbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenekinds.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/tplclass.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/standbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/crossbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/v2book_a.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/v2book_b.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/tonebook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/latent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/chainbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/chainbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/chainbook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/chainbook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arcbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/arcbook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/foresight_b12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/events.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/starts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/canon.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/named.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "art/fac_art.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "art/portrait_meta.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "art/face_graph.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/world.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/worldstory.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/worldgen.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/life.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/worldlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/worldevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_arc.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_tie.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_bond.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_house.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/wev_site.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/act.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/train.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/talk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/flow.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/talent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/killstar.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/traitfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/reader.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/foresee.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/scene.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/artfx.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/fortune.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/edge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/chain.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/stakes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/fit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/sectyear.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/depth.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/arms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/forms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/qi.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/artgate.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/body.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/gauge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/power.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/marks.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/heart.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/ties.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/society.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/bondev.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/sect.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/orgforms.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/orgs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/romance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/looks.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/marry.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/circle.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/rapport.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/board.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/kindacts.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/endv3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/endarcs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/epithet.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/bearing.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/sapa.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/heirart.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/council.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/offers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/grudge.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/peril.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/estate.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/bound.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/forcerun.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/war.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/warlife.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/madness.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/cult.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/voice2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_tune.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/traits_bout.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/linebook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook2x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook3x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook6x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook8x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook7x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook10x.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook_lk1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook_lk2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebook_lk3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebad1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebad2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/scenebad3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/speech.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/stance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/plight.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/bentbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/bentevents.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/bent.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/growk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/choice.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/combat/engine/bout.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/continuity.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/editorial.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/homekid.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/kidpocket_sect.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/kidpocket_clan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/kidpocket_town.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/kidpocket_more.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/v3core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/relationships.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/foundation.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/epithet-provenance.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/tournaments.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/people.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/leads.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/peers.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/world.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/relations.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/evfix.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/kidfit.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/arcs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/camps.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/evtax.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/v2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/arcs.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/evtax.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/ui-pre.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/statuses.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/account.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/core.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/mapgeo.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/worldmap.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/mapui.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/mapmoment.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/cast-portraits.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/cast-visuals.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/relationships.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/statuses.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "ui/cutscenes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/recap.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/ui.js",
       "kind": "script-src",
       "exists": true
     },

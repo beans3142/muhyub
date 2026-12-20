@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `a0a43bec0610dacb91b2fefd72c0576e5eadfc3f95eab3c2c48b4419b6d14789`
+런타임 지문: `d3a934eb21662e9fe3427d2776623816327a6747e92bb20160d799a9f05e6475`
 
 ## 도메인별 핵심 경로
 
@@ -788,18 +788,18 @@ base: `(없음)`
 
 | 경로 | 줄 수 | 직접 로드한 진입점 |
 | --- | --- | --- |
-| [engine/act.js](../../../engine/act.js) | 136 | index.html #138, v2/index.html #144 |
+| [engine/act.js](../../../engine/act.js) | 188 | index.html #138, v2/index.html #144 |
 | [engine/arms.js](../../../engine/arms.js) | 244 | index.html #156, v2/index.html #162 |
 | [engine/artfx.js](../../../engine/artfx.js) | 405 | index.html #148, v2/index.html #154 |
 | [engine/artgate.js](../../../engine/artgate.js) | 127 | index.html #159, v2/index.html #165 |
 | [engine/bearing.js](../../../engine/bearing.js) | 36 | index.html #180, v2/index.html #187 |
-| [engine/bent.js](../../../engine/bent.js) | 149 | index.html #231, v2/index.html #238 |
+| [engine/bent.js](../../../engine/bent.js) | 162 | index.html #231, v2/index.html #238 |
 | [engine/board.js](../../../engine/board.js) | 70 | index.html #176, v2/index.html #182 |
 | [engine/body.js](../../../engine/body.js) | 290 | index.html #160, v2/index.html #166 |
 | [engine/bondev.js](../../../engine/bondev.js) | 865 | index.html #167, v2/index.html #173 |
 | [engine/bound.js](../../../engine/bound.js) | 446 | index.html #188, v2/index.html #195 |
 | [engine/chain.js](../../../engine/chain.js) | 215 | index.html #151, v2/index.html #157 |
-| [engine/choice.js](../../../engine/choice.js) | 602 | index.html #233, v2/index.html #240 |
+| [engine/choice.js](../../../engine/choice.js) | 610 | index.html #233, v2/index.html #240 |
 | [engine/circle.js](../../../engine/circle.js) | 419 | index.html #174, v2/index.html #180 |
 | [engine/continuity.js](../../../engine/continuity.js) | 115 | index.html #235, v2/index.html #242 |
 | [engine/council.js](../../../engine/council.js) | 705 | index.html #183, v2/index.html #190 |
@@ -826,7 +826,7 @@ base: `(없음)`
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | index.html #182, v2/index.html #189 |
 | [engine/killstar.js](../../../engine/killstar.js) | 136 | index.html #143, v2/index.html #149 |
 | [engine/kindacts.js](../../../engine/kindacts.js) | 168 | index.html #177, v2/index.html #183 |
-| [engine/life.js](../../../engine/life.js) | 10370 | index.html #129, v2/index.html #135 |
+| [engine/life.js](../../../engine/life.js) | 10404 | index.html #129, v2/index.html #135 |
 | [engine/looks.js](../../../engine/looks.js) | 111 | index.html #172, v2/index.html #178 |
 | [engine/madness.js](../../../engine/madness.js) | 433 | index.html #192, v2/index.html #199 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | index.html #163, v2/index.html #169 |
@@ -919,7 +919,7 @@ base: `(없음)`
 
 | 경로 | 줄 수 | 직접 로드한 진입점 |
 | --- | --- | --- |
-| [data/act_clan.js](../../../data/act_clan.js) | 244 | index.html #46, v2/index.html #48 |
+| [data/act_clan.js](../../../data/act_clan.js) | 351 | index.html #46, v2/index.html #48 |
 | [data/act_life.js](../../../data/act_life.js) | 221 | index.html #47, v2/index.html #49 |
 | [data/act_org.js](../../../data/act_org.js) | 320 | index.html #48, v2/index.html #50 |
 | [data/agebook.js](../../../data/agebook.js) | 216 | index.html #93, v2/index.html #95 |

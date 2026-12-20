@@ -117,7 +117,6 @@
 | design-reference | [docs/v2-world-150.md](../../../docs/v2-world-150.md) | ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지 | world |
 | design-reference | [docs/v3-audit.md](../../../docs/v3-audit.md) | v3 게임 전체 감사 (2026-12-15) | — |
 | design-reference | [docs/v3-design.md](../../../docs/v3-design.md) | v3 설계: 자유도와 상호작용 | — |
-| design-reference | [docs/v3-left.md](../../../docs/v3-left.md) | v3 남은 일 | — |
 | design-reference | [docs/v3-progress.md](../../../docs/v3-progress.md) | v3 진행 기록 | — |
 | design-reference | [docs/v3-world-events.md](../../../docs/v3-world-events.md) | 세계 사건 작성 규칙 | — |
 | design-reference | [docs/v3-world-map-design.md](../../../docs/v3-world-map-design.md) | v3 세력 지도 — 디자인 명세 | — |

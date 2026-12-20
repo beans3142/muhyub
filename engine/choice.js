@@ -365,7 +365,15 @@ function fixJosa(t, P) {
     if(!t.includes(name))continue;
     const safe=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     t=t.replace(new RegExp('(?<![가-힣])'+safe+'(이|가|을|를|은|는|과|와)(?=[ \u00a0,.!?])','g'),(_,j)=>name+PAIR[j][hasBat(name.at(-1))?0:1]);
+    // 이름 + 「였다/이었다」(2026-12-20 출신별 정독: 당소평였다)
+    if(hasBat(name.at(-1)))t=t.replace(new RegExp('(?<![가-힣])'+safe+'였(다|고|으니|는데|지)','g'),name+'이었$1');
   }
+  // 「X」라는·라고: 받침 있는 말 뒤엔 「이라」(정독: 「화비협」라는, 「쌍진」라고). 낱말 단위만 — 문장을 따온 「…다.」는 건드리지 않는다
+  t = t.replace(/([가-힣])」(라는|라고|라며|라 불|란 )/g, (m, ch, j) => ch + '」' + (hasBat(ch) ? '이' : '') + j)
+    // 받침 있는 단위·낱말 + 였다(정독: 한 냥였다, 백 냥 남짓였다)
+    .replace(/(냥|문|푼|남짓|돈|값|몫|은혜|해|칼|길)였다/g, (m, w) => w + (hasBat(w.at(-1)) ? '이었다' : '였다'))
+    .replace(/아니입니다/g, '아닙니다').replace(/하시십시오/g, '하십시오');
+
   return t
     // 이름(꼬리표) + 조사: 조사는 괄호 앞 글자를 따른다
     .replace(/([가-힣])(\([^()]{1,12}\))(이|가|을|를|은|는|과|와)(?=[ ,.])/g, (m, ch, par, j) => ch + par + PAIR[j][hasBat(ch) ? 0 : 1])

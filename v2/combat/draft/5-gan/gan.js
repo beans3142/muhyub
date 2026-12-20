@@ -174,7 +174,7 @@ if (C || LIVE) {
   let B = null, foeId = 'f1';
   const nmOf = id => id === 'me' ? '나' : B.fighters[id].n;
   const SIDE = { 왼팔: 'l', 오른팔: 'r', 왼다리: 'b', 오른다리: 'b', 몸통: 'b' };
-  function breathNow() { const me = B.fighters.me, n = me.hp > .75 && me.qi > .5 ? 0 : me.hp > .5 ? 1 : me.hp > .25 ? 2 : 3; breathSet(n); const body=BOUT.statusOf(B,'me'); if(body.length) $('#breath').textContent += ' ' + body.slice(0,2).join(' · '); $('#breath').title=body.join(' · '); }
+  function breathNow() { const me = B.fighters.me, n = me.hp > .75 && me.qi > .5 ? 0 : me.hp > .5 ? 1 : me.hp > .25 ? 2 : 3; breathSet(n); if (n <= 1 && me.qi <= .5) { $('#breath').textContent = (me.hp <= .75 ? '피 냄새가 난다. ' : '몸은 멀쩡하다. ') + (me.qi > .2 ? '단전이 반쯤 비었다.' : '단전이 바닥이다.'); $('#breath').classList.toggle('bad', me.qi <= .2); } /* 다치지 않았는데 내력만 모자라면 피 냄새가 아니라 단전을 말한다(앞선 싸움에서 이어진 내력, engine/qi.js) */ const body=BOUT.statusOf(B,'me'); if(body.length) $('#breath').textContent += ' ' + body.slice(0,2).join(' · '); $('#breath').title=body.join(' · '); }
   function bleedAdd(side, v) { bleed[side] = Math.min(.85, bleed[side] + v); const el = $(`#bleed .${side}`); el.style.setProperty('--o', bleed[side]); el.classList.toggle('pulse', false); void el.offsetWidth; el.classList.add('pulse'); }
   const W = { 쾌: '빠른', 강: '무거운', 중: '온몸을 실은', 유: '부드러운', 변: '허초 섞인', 환: '잔상 남는', 평: '' };
   // 상대가 들어오는 찰나: 기척을 보고 막기·흘리기·피하기(읽었으면 되받아치기). 될 듯한 정도는 내 눈으로 본 만큼만
@@ -323,7 +323,7 @@ window.BOUT_AUTO_NOW = autoResolve;
     // 게임이 보낸 키 비율: 상대가 나보다 작으면 작게, 크면 조금 크게 선다
     if (spec.foes[0].hs && spec.me.hs) $('#foe').style.setProperty('--hs', Math.max(.5, Math.min(1.15, spec.foes[0].hs / spec.me.hs)).toFixed(3));
     if (spec.bg) document.body.style.setProperty('--bgimg', `url(${spec.bg})`);
-    breathSet(0); lead(spec.line || `${f.n}와 마주 섰다.`.replace(/([가-힣])와 마주/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와') + ' 마주'));
+    breathNow(); lead(spec.line || `${f.n}와 마주 섰다.`.replace(/([가-힣])와 마주/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와') + ' 마주'));
     setTimeout(loop, 2200 / (window.BOUT_SPEED || 1));
   }
   if (LIVE) {
