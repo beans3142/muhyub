@@ -9018,7 +9018,7 @@ window.PORTRAIT_META = {
   "age": 8,
   "sex": "f",
   "line": "V2_dangseol",
-  "cm": 123,
+  "cm": 115,
   "build": "normal",
   "fh": 0.98
  },
@@ -9042,7 +9042,7 @@ window.PORTRAIT_META = {
   "age": 48,
   "sex": "f",
   "line": "V2_dangseol",
-  "cm": 145,
+  "cm": 147,
   "build": "slim",
   "fh": 0.98
  },
@@ -9050,7 +9050,7 @@ window.PORTRAIT_META = {
   "age": 70,
   "sex": "f",
   "line": "V2_dangseol",
-  "cm": 140,
+  "cm": 147,
   "build": "slim",
   "fh": 0.974
  },
@@ -9196,7 +9196,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi",
   "cm": 128,
   "build": "normal",
-  "fh": 0.967
+  "fh": 0.968
  },
  "V2_dangsomi_s1": {
   "age": 20,
@@ -9204,7 +9204,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi",
   "cm": 162,
   "build": "normal",
-  "fh": 0.965
+  "fh": 0.968
  },
  "V2_dangsomi": {
   "age": 32,
@@ -9220,7 +9220,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi",
   "cm": 165,
   "build": "normal",
-  "fh": 0.981
+  "fh": 0.975
  },
  "V2_dangsomi_s4": {
   "age": 70,
@@ -9228,7 +9228,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi",
   "cm": 160,
   "build": "normal",
-  "fh": 0.98
+  "fh": 0.974
  },
  "V2_seolharin_s0": {
   "age": 8,
@@ -9322,7 +9322,7 @@ window.PORTRAIT_META = {
   "age": 17,
   "sex": "f",
   "line": "V2_gangsoeo",
-  "cm": 167,
+  "cm": 172,
   "build": "sturdy",
   "fh": 0.972
  },
@@ -9330,7 +9330,7 @@ window.PORTRAIT_META = {
   "age": 28,
   "sex": "f",
   "line": "V2_gangsoeo",
-  "cm": 172,
+  "cm": 185,
   "build": "sturdy",
   "fh": 0.981
  },
@@ -9338,7 +9338,7 @@ window.PORTRAIT_META = {
   "age": 48,
   "sex": "f",
   "line": "V2_gangsoeo",
-  "cm": 170,
+  "cm": 190,
   "build": "sturdy",
   "fh": 0.977
  },
@@ -9346,7 +9346,7 @@ window.PORTRAIT_META = {
   "age": 70,
   "sex": "f",
   "line": "V2_gangsoeo",
-  "cm": 165,
+  "cm": 187,
   "build": "sturdy",
   "fh": 0.973
  },
