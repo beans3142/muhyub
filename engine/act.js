@@ -109,6 +109,13 @@ function weighted(P, list) {
   return list.length ? list[list.length - 1][0] : null;
 }
 
+// 싸움 직전의 말: 결과 창은 싸움을 먼저 치르고 그 뒤에 모아 보이므로(ui/core.js), 칼을 뽑기 전에 오간 말이 싸움 뒤에 떴다(2026-12-20 화면 QA: 일대일을 청하는 말이 싸움이 끝난 뒤에 나옴).
+// pre(칼을 뽑는다 같은 한마디)를 단 대목은 그 말을 갈림길 하나로 먼저 보여 주고, 고르면 싸움으로 간다. 기록에 남기는 같은 글은 결과 창이 물음 글과 같다고 보고 거른다
+function* hold(P, ctx, t, h, sp, month, text, label) {
+  const main = ctx.cast[sp.main || h.main || 'cousin'] || null;
+  yield { stake: 2, ask: sp.title || h.title || t.n, text, options: [[ctx.fix ? ctx.fix(slots(ctx, label)) : slots(ctx, label), '']], at: t.at, month, npc: main && { name: main.name, role: main.role }, who: main, keepTalk: true, noVar: true };
+}
+
 // ---------- 한 장면(갈림길 하나) ----------
 // sp = { title, open, opts } 또는 고를 것 없이 이어지는 대목 { open, fx, next }.
 // 결과가 next를 주면 이야기가 거기서 이어진다: 되던진 뼈다귀에 맞은 아이가 상을 넘어오고, 싸움이 나면 어른이 끼어든다
@@ -119,10 +126,14 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   const text = S.render(ctx, sp.open);
   const opts = (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx)));
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
-    if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
+    if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
+    else if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
     if (sp.fx && sp.fx.length) yield* I().applyFx(P, sp.fx, ctx.cast[sp.on || h.main || 'cousin'] || null, t);
     if (sp.mark) Object.assign(ctx.acc, sp.mark);
-    if (sp.next && depth < 5) yield* stage(P, t, month, ctx, h, sp.next, depth + 1);
+    const gv0 = sp.go ? yield* sp.go(ctx, P) : null; // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다
+    if (!P.alive) return;
+    const nx0 = typeof sp.next === 'function' ? sp.next(ctx) : sp.next || gv0;
+    if (nx0 && depth < 5) yield* stage(P, t, month, ctx, h, nx0, depth + 1);
     return;
   }
   const main = ctx.cast[sp.main || h.main || 'cousin'] || null;
@@ -145,13 +156,16 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   const res = o.res(ctx, good, st) || {};
   const body = S.render(ctx, res.beats);
   const cls = res.cls || (good ? 'ok' : 'ng');
-  if (body) { I().say(P, body, cls, month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln && ln.cls === cls) ln.full = true; } // 손으로 짠 결과는 결과 창이 가운데를 접지 않는다(v2 resultSeq)
+  if (body && res.pre) { yield* hold(P, ctx, t, h, sp, month, body, res.pre); I().say(P, body, '', month); }
+  else if (body) { I().say(P, body, cls, month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln && ln.cls === cls) ln.full = true; } // 손으로 짠 결과는 결과 창이 가운데를 접지 않는다(v2 resultSeq)
   const on = ctx.cast[o.on || sp.main || h.main || 'cousin'] || null;
   P.fxWhy = o.c ? `${o.c} 판정 · ${st}` : `「${slots(ctx, o.t)}」를 택해서`;
   yield* I().applyFx(P, res.fx || [], on, t);
   P.fxWhy = null;
   if (res.mark) Object.assign(ctx.acc, res.mark);
-  const nx = typeof res.next === 'function' ? res.next(ctx) : res.next;
+  const gv = res.go ? yield* res.go(ctx, P) : null; // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다
+  if (!P.alive) return;
+  const nx = typeof res.next === 'function' ? res.next(ctx) : res.next || gv;
   if (nx && depth < 5) yield* stage(P, t, month, ctx, h, nx, depth + 1);
 }
 
@@ -173,7 +187,7 @@ S.run = function* (P, t, month) {
     const ws = Object.entries(h.mo).map(([k, f]) => [k, Math.max(0, +(typeof f === 'function' ? f(ctx) : f) || 0)]).filter(x => x[1] > 0);
     const pv = ctx.prev && ctx.prev.mo;
     ctx.mo = pv && ws.some(x => x[0] === pv) && P.R() < 0.6 ? pv : weighted(P, ws);
-    if (P._actMo && ws.some(x => x[0] === P._actMo)) ctx.mo = P._actMo; // 점검 도구용
+    if (P._actMo && P._actMo in h.mo) ctx.mo = P._actMo; // 점검 도구용
   }
   if (h.prep) h.prep(ctx);
   P.used[t.id] = (P.used[t.id] || 0) + 1; P.usedYear[t.id] = P.year;

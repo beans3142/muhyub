@@ -3105,6 +3105,7 @@ function* proposalYear(P, forced = false) {
   if (bigStanding(P)) { P.flags.proposalYear = P.year; yield* bigProposal(P); return; }
   const offer = proposalBuild(P); if (!offer) return;
   P.flags.proposalYear = P.year;
+  if (LIFE.ACT && LIFE.ACT.def('px_offer')) { yield* LIFE.ACT.run(P, { id: 'px_offer', n: '함께 일하자는 제안', arg: { offer, capture, stashBook, proposalClue } }, P.month); return; } // 제안하는 사람의 속·나에게서 나오는 선택지·이어지는 대목(data/act_offer.js, 2026-12-20)
   const { f, n, motive, pay, def, standing } = offer;
   const text = standing === 'senior'
     ? `${J(n.name, '이가')} 예를 갖추고 다가왔다. "선배님께 힘을 빌리고 싶습니다. 사례는 ${money(pay)}을 준비했습니다. 잠시 말씀을 올려도 되겠습니까?"`
@@ -5011,12 +5012,22 @@ function* breakYear(P) {
   }
   const comp = b.comp, cnt = b.cnt, trig = b.trig, h = trainTarget(P, '심법') || heartArt(P);
   const cue0 = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year;
-  let way = P.auto ? null : P.flags.brkWay || null, g = null, asked = false, dev = false;
+  let way = P.auto ? null : P.flags.brkWay || null, g = null, asked = false, dev = false, wallA = null;
   const near = P.flags.brkNear && P.flags.brkNear.r === P.realm ? P.flags.brkNear.v : 0;
   const bodyW = P.realm + 1 <= 3 && (P.qi || 0) < 5; // 기운이 아니라 몸과 초식의 벽
   if (!P.auto && P.age >= 10 && !(P.realm + 1 >= 5 && !cue0) && !(P.flags.brkAskR === P.realm && P.year - P.flags.brkAskY < 3)) {
     P.flags.brkAskR = P.realm; P.flags.brkAskY = P.year; asked = true;
     const gd = brkGuard(P);
+    const lead0 = [cnt.폐관 ? '문을 걸어 잠근 지 여러 달이 지났다.' : '', trig ? '지난 싸움에서 본 것이 아직 손끝에 남아 있었다.' : '', near ? '지난번에 막혔던 자리가 어디인지 이제는 안다.' : ''].filter(Boolean).join(' ');
+    // 벽 앞에 앉은 사람에 따라 선택지가 갈린다(data/act_wall.js, 2026-12-20). 판정은 아래에서 그대로 한다
+    if (LIFE.ACT && LIFE.ACT.def('px_wall')) {
+      wallA = { bodyW, gd, trig, h, lead: lead0, wall: (bodyW ? BODY_WALL : BRK_WALL)[P.realm + 1] };
+      yield* LIFE.ACT.run(P, { id: 'px_wall', n: `${REALMS[P.realm + 1]}의 벽`, arg: wallA }, P.month);
+      if (!P.alive) return;
+      if (wallA.skip) { P.flags.brkNear = { r: P.realm, v: Math.min(12, near + 6) }; return; }
+      way = wallA.way || '고르게';
+      if (way === '호법') g = gd; else if (!wallA.mod && !wallA.dev) P.flags.brkWay = way;
+    } else {
     const opts = bodyW ? [['몸을 고르게 다잡으며 천천히 민다', '오늘 넘지 못해도 다치지는 않을 것 같다', 'fore'], ['단번에 벽을 친다', '넘을 수 있을 것 같다. 몸이 상할 수도 있다', 'fore']] : [['기운을 고르게 다스리며 천천히 민다', '오늘 넘지 못해도 몸은 상하지 않을 것 같다', 'fore'], ['단번에 벽을 친다', '넘을 수 있을 것 같다. 기혈이 뒤집힐 수도 있다', 'fore']];
     if (gd) opts.push(bodyW ? [`${gLb(gd)}께 봐 달라고 청한다`, '곁에서 보아 주면 자세가 엇나가도 바로잡아 줄 것 같다', 'fore'] : [`${gLb(gd)}께 호법을 청한다`, '곁에서 지켜 주면 기운이 엇나가도 붙잡아 줄 것 같다', 'fore']);
     const lead = [cnt.폐관 ? '문을 걸어 잠근 지 여러 달이 지났다.' : '', trig ? '지난 싸움에서 본 것이 아직 손끝에 남아 있었다.' : '', near ? '지난번에 막혔던 자리가 어디인지 이제는 안다.' : ''].filter(Boolean).join(' ');
@@ -5026,8 +5037,9 @@ function* breakYear(P) {
     say(P, text, 'big'); say(P, `▸ ${pick}`, 'pick');
     way = /호법|봐 달라/.test(pick) ? '호법' : /단번/.test(pick) ? '단번' : '고르게';
     if (way === '호법') g = gd; else P.flags.brkWay = way;
+    }
   }
-  const wayB = (way === '단번' ? 12 : way === '고르게' ? -6 : way === '호법' ? 6 : 0) + near;
+  const wayB = (way === '단번' ? 12 : way === '고르게' ? -6 : way === '호법' ? 6 : 0) + near + (wallA ? wallA.mod || 0 : 0);
   if (comp && !P.flags['comp' + P.realm]) { P.flags['comp' + P.realm] = 1; say(P, comp, 'muted'); }
   // 초절정부터는 타고난 그릇이 벽의 높이를 가른다. 상중(75) 아래는 모자란 만큼 벽이 높다. 후천(투자·실전·강호행)이 두터우면 그만큼 민다
   const tal = (P.apt.근골 + P.apt.오성) / 2 + 30 * Math.max(0, ...fxAll(P, 'prodigy').filter(v => typeof v === 'number')), talPen = to >= 5 ? Math.max(0, 75 - tal) * [0, 0, 0, 0, 0, 1.5, 1.8, 2, 2][to] : 0; // 천무지체 같은 재목(fx.prodigy)은 그 자체가 그릇이다
@@ -5044,7 +5056,7 @@ function* breakYear(P) {
   if (big) r.margin -= Math.max(0, P.age - (P.realm + 1 === 6 ? 75 : 60)) * (P.realm + 1 === 6 ? 1.2 : P.realm + 1 === 5 ? 0.6 : 0.25);
   if (big && r.ok && (!cue || r.margin < 0)) { r.ok = false; r.fum = false; if (!cue && !P.flags['cueSay' + P.realm]) { P.flags['cueSay' + P.realm] = 1; say(P, `${REALMS[P.realm + 1]}의 문 앞까지는 왔다. 하지만 이 문은 그냥 두드려서는 열리지 않는다. 무언가 계기가 필요하다.`, 'muted'); } }
   if (r.ok) {
-    if (asked) say(P, (bodyW ? BODY_OK : BRK_OK)[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5;
+    if (asked) say(P, wallA && wallA.okText && !bodyW ? wallA.okText : (bodyW ? BODY_OK : BRK_OK)[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5;
     const path = P.realm === 7 ? transcendState(P).path : null;
     enterRealm(P, P.realm + 1); if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1;
     if (path) { P.flags.transcendedBy = path; say(P, '배웠던 무공의 이치가 한 호흡에 녹아들었다. 초식을 떠올리지 않아도 몸과 기운과 뜻이 함께 움직인다.', 'big'); }
@@ -5079,11 +5091,24 @@ function* breakYear(P) {
     if (P.realm === 3) revealTraits(P, '재능');
   } else if (bodyW && r.fum && way === '단번') {
     say(P, '끝까지 밀어붙이다 몸이 먼저 꺾였다. 어깨에서 뚝 하는 소리가 났다.', 'ng'); hurtMe(P, 1, { kind: '외상', why: '벽을 억지로 밀다' });
-  } else if (!bodyW && ((r.fum && way !== '고르게') || P.R() < (way === '단번' ? 0.06 : 0) + (way === '고르게' || g ? 0.3 : 1) * 0.03 * (mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1) - 1))) {
+  } else if (!bodyW && ((r.fum && way !== '고르게') || P.R() < (way === '단번' ? 0.06 : 0) + (wallA ? wallA.dev || 0 : 0) + (way === '고르게' || g ? 0.3 : 1) * 0.03 * (mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1) - 1))) {
     dev = true;
+    // 뒤집히기 직전: 멈출지, 끝까지 밀지, 사람을 부를지(data/act_wall.js px_wall_dev, 2026-12-20)
+    let dc2 = 0;
+    if (!g && wallA && LIFE.ACT.def('px_wall_dev')) {
+      const hp = P.bonds.filter(b => b.alive && !b.gone && !b.captive && (b.rels.includes('스승') || b.rels.includes('아버지') || b.rels.includes('어머니') || b.rels.includes('의형제')) && (b.realm || 0) > P.realm).sort((x, y) => (y.realm || 0) - (x.realm || 0))[0] || null;
+      const hn = hp ? (hp.rels.includes('스승') ? '사부' : hp.rels.includes('아버지') ? '아버지' : hp.rels.includes('어머니') ? '어머니' : hp.name) : null;
+      const da = { help: hp, helpN: hn, helpO: hn ? J(hn, '을를') : '', helpSay: hp && hp.rels.includes('의형제') ? '숨 쉬어. 천천히. 내가 잡고 있어.' : '숨 쉬어라. 천천히. 내가 잡고 있다.' };
+      yield* LIFE.ACT.run(P, { id: 'px_wall_dev', n: '거꾸로 도는 기운', arg: da }, P.month);
+      if (!P.alive) return;
+      if (da.out === 'stop') { P.qi *= 0.9; P.flags.brkNear = { r: P.realm, v: Math.min(12, near + 2) }; return; }
+      if (da.out === 'crack') { P.qi *= 0.85; P.flags.brkNear = { r: P.realm, v: 12 }; hurtMe(P, 1, { kind: '내상', why: '벽을 끝까지 밀다' }); return; }
+      if (da.out === 'saved') { P.qi *= 0.85; if (hp) { hp.bond = (hp.bond || 0) + 6; } return; }
+      if (da.out === 'dev2') dc2 = 10;
+    }
     if (g && asked) { say(P, `기혈이 뒤집히려는 순간 ${gLb(g)}의 내력이 등을 타고 들어왔다. 엇나간 기운이 한 줄기씩 제자리로 돌아갔다. 눈을 떴을 때 ${gLb(g)}의 얼굴이 하얗게 질려 있었다. "다시는 혼자 이러지 마라."`, 'ng'); P.qi *= 0.9; g.bond = (g.bond || 0) + 8; return; }
     say(P, '돌파하다 기혈이 뒤집혔다. <b>주화입마</b>다!', 'ng'); if (LIFE.MAD) LIFE.MAD.shock(P, 15, '주화입마');
-    const r2 = check(P, '정신력', (60 + P.realm * 5) * Math.sqrt(mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1)), 0, '주화입마');
+    const r2 = check(P, '정신력', dc2 + (60 + P.realm * 5) * Math.sqrt(mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1)), 0, '주화입마');
     if (!r2.ok) { if (P.R() < 0.3) { die(P, '주화입마로 숨이 끊어졌다', 'qi'); return; } if (crippleByQi(P, '돌파하다 뒤집힌 기혈')) return; P.qi *= 0.5; say(P, '내공의 절반을 잃었다.', 'ng'); hurtMe(P, 3, { kind: '내상', why: '주화입마' }); }
     else { say(P, '간신히 기혈을 바로잡았다.'); addAch(P, '주화입마를 넘다'); }
   }
@@ -9127,6 +9152,7 @@ function* threatYear(P) {
     const g = foeGroup(P, `${f.n}의 보복대장`, [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)], 6 + (f.prestige || 1) * 6);
     g.leader.org = f.n; g.leader.fid = f.id;
     const btxt = `${t.who}의 일로 ${f.n}에서 사람을 보냈다. ${menWord(g.men)}이 문 앞에 섰다.`;
+    if (LIFE.ACT && LIFE.ACT.def('px_threat')) { yield* LIFE.ACT.run(P, { id: 'px_threat', n: '뒷배의 보복', arg: { f, g, t } }, P.month); continue; } // 보복하러 온 쪽의 속·나에게서 나오는 선택지(data/act_threat.js, 2026-12-20)
     const ch = yield { ask: '뒷배의 보복', text: btxt, month: P.month, options: [['맞서 싸운다', '무리 싸움'], ['배상금을 낸다', `${money(100 + (f.prestige || 1) * 100)}`], ['자리를 피한다', '다른 고을로 떠난다']] };
     say(P, btxt, 'act'); say(P, `▸ ${['맞서 싸운다', '배상금을 낸다', '자리를 피한다'][ch] || '자리를 피한다'}`, 'pick');
     if (ch === 0) { const r = (P.men || 0) + (P.force ? P.force.men : 0) > 0 ? yield* groupFight(P, g) : yield* fight(P, g.leader, { lethal: true }); if (r.win) { addFame(P, 150); say(P, `${f.n}의 보복을 물리쳤다.`, 'ok'); addAch(P, '뒷배를 꺾다'); } }
