@@ -68,6 +68,7 @@
     heavy: u => (u < 0.1 ? 0.9 + 0.4 * ss(0, 0.1, u) : 1.3 - 0.25 * ss(0.1, 0.5, u)) * (1 - 0.6 * ss(0.75, 1, u)),
     thrust: u => (0.25 + 0.95 * ss(0, 0.85, u)) * (1 - 0.3 * ss(0.95, 1, u)),
     even: u => (u < 0.05 ? 0.7 + 0.3 * ss(0, 0.05, u) : 1) * (1 - 0.7 * ss(0.85, 1, u)),
+    leaf: u => 0.15 + 1.05 * Math.sin(Math.PI * Math.min(1, u * 1.05)) * (1 - 0.35 * ss(0.6, 1, u)), // 난 잎: 가늘게 들어가 가운데서 불룩, 끝은 가늘게
     flick: u => (u < 0.15 ? 0.6 + 0.6 * ss(0, 0.15, u) : 1.2) * (1 - 0.95 * ss(0.3, 1, u)),
   };
   // 획 하나: 털 여러 가닥이 길을 따라 지나간다. press로 굵기, dry로 꼬리가 갈라진다(비백)
@@ -282,7 +283,7 @@
       for (const g of S.glows) { const u = (t - g.t) / g.life; if (u < 0 || u > 1) continue; const a = Math.sin(Math.PI * Math.min(1, u * 1.4)) * 0.8 * k, gr = c.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r); gr.addColorStop(0, `rgba(255,222,150,${a})`); gr.addColorStop(1, 'rgba(255,222,150,0)'); c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = gr; c.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); c.restore(); } // 꽃 뒤에 차오르는 따뜻한 빛
       for (const b of S.blots) drawBlot(c, b, t, k * INKA * (b.end ? 1 - ss(b.end, b.end + 0.3, t) : 1));
       for (const q of S.cracks) { if (t < q.t) continue; const a = Math.min(1, (t - q.t) / 0.08) * (1 - ss(q.end - 0.1, q.end + 0.15, t)) * k; if (a <= 0.01) continue; c.globalAlpha = 0.8 * a; c.strokeStyle = '#ece3cf'; c.lineWidth = q.w; c.beginPath(); q.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); } c.globalAlpha = 1; // 마른 먹의 잔금(새 먹이 덮으면 사라진다)
-      for (const o of S.orbs) { if (t < o.t) continue; const v = cl((t - o.go) / o.dur), e = v * v * (3 - 2 * v); if (v >= 1) continue; const a = Math.min(1, (t - o.t) / 0.2) * k;
+      for (const o of S.orbs) { if (o.drop) { const v = cl((t - o.go) / o.dur); if (t < o.t || v >= 1) continue; const y = o.y1 + (o.y2 - o.y1) * v * v, a = Math.min(1, (t - o.t) / 0.1) * k; c.globalAlpha = 0.9 * a; c.fillStyle = o.col || S.dropCol || INK; c.beginPath(); c.ellipse(o.x, y, o.s * 0.75, o.s * (1 + v * 0.8), 0, 0, TAU); c.fill(); c.globalAlpha = 1; continue; } if (t < o.t) continue; const v = cl((t - o.go) / o.dur), e = v * v * (3 - 2 * v); if (v >= 1) continue; const a = Math.min(1, (t - o.t) / 0.2) * k;
         for (let j = 4; j >= 0; j--) { const ee = Math.max(0, e - j * 0.035), rr = o.r0 * (1 - ee), aa = o.an + ee * 2.2, x = S.cx + Math.cos(aa) * rr, y = S.cy + Math.sin(aa) * rr, sz = o.s * (1 - 0.15 * j) * (1 - 0.4 * e), g = c.createRadialGradient(x, y, 0, x, y, sz);
           g.addColorStop(0, `rgba(21,18,15,${(j ? 0.18 : 0.9) * a})`); g.addColorStop(0.6, `rgba(21,18,15,${(j ? 0.1 : 0.55) * a})`); g.addColorStop(1, 'rgba(21,18,15,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, sz, 0, TAU); c.fill(); if (v <= 0) break; } } // 움직이는 먹 기운(뒤로 옅은 꼬리만)
       if (S.gold != null) { const u = t - S.gold; c.save(); c.fillStyle = '#c9a443'; for (let i = 0; i < 26; i++) { const an = hash(i) * TAU, d = R * (0.08 + 0.3 * hash(i + 7)) * eOut(u / 0.5); c.globalAlpha = 0.85 * k; c.save(); c.translate(S.cx + Math.cos(an) * d, S.cy + Math.sin(an) * d); c.rotate(hash(i + 3) * TAU); const sz = 3 + 6 * hash(i + 5); c.fillRect(-sz / 2, -sz / 2, sz, sz * 0.7); c.restore(); } c.restore(); } // 금박 조각
@@ -335,8 +336,15 @@
       S.ev.push({ at: 0.85, f: () => { S.wash(S.cx, S.cy, R * 0.2, 1); S.shake = 10; } }); },
     demon: S => { const R = S.R; for (let i = 0; i < 6; i++) { const x = S.cx + (i - 2.5) * R * 0.12, h = R * (0.45 + 0.2 * Math.sin(i * 1.7)); S.add(bez([x, S.by], [x + rnd(-R * 0.08, R * 0.08), S.by - (S.by - S.cy) * 0.35], [x + rnd(-R * 0.12, R * 0.12), S.cy + h * 0.2], [x + rnd(-R * 0.05, R * 0.05), S.cy - h * 0.6], 40), { w: R * 0.045, at: 0.15 + i * 0.08, dur: 0.5, dry: 0.9, press: 'flick', col: i % 2 ? S.acc : null }); }
       S.ev.push({ at: 0.9, f: () => { S.blot(S.cx, S.cy - R * 0.1, R * 0.2, S.acc, 0.6, true); S.blot(S.cx, S.cy - R * 0.1, R * 0.09, S.acc, 0.85); S.shake = 12; } }); }, // 가운데 튀김은 사방 가시처럼 보여 번짐만
-    poison: S => { const R = S.R; for (let i = 0; i < 3; i++) { const x = S.cx + (i - 1) * R * 0.22, y0 = S.cy - R * 0.45, y1 = S.cy + R * (0.05 + 0.1 * (i % 2)); S.add([[x, y0], [x, y1]], { w: R * 0.02, at: 0.15 + i * 0.25, dur: 0.35, dry: 0.5, press: 'thrust', wet: false, col: S.acc }); S.ev.push({ at: 0.5 + i * 0.25, f: () => S.blot(x, y1, R * 0.12, S.acc, 0.6) }); } },
+    poison: S => { const R = S.R; for (let i = 0; i < 3; i++) { const x = S.cx + (i - 1) * R * 0.22, y1 = S.cy + R * (0.05 + 0.1 * (i % 2)), at = 0.1 + i * 0.25; // 2026-12-20: 바늘 같은 세로 획 대신 녹묵 방울이 떨어져 번진다
+      S.orbs.push({ drop: 1, col: S.acc, x, y1: S.cy - R * 0.5, y2: y1, t: at, go: at + 0.05, dur: 0.35, s: R * 0.024 }); S.ev.push({ at: at + 0.4, f: () => { S.blot(x, y1, R * 0.12, S.acc, 0.65); S.blot(x, y1, R * 0.2, S.acc, 0.3, true, 0.8); } }); } },
     iron: S => { const R = S.R; S.add(arcPts(S.cx, S.cy, R * 0.3, -1.75, -1.75 + TAU * 0.93, 140), { w: R * 0.14, at: 0.15, dur: 1.1, dry: 0.5, press: 'heavy' }); S.ev.push({ at: 1.3, f: () => { S.gold = S.now; S.shake = 14; S.drops(S.cx, S.cy - R * 0.3, 10, null, null, R * 0.2); } }); }, // 금강불괴: 아주 무겁게 눌러 그은 굵은 원과 금박
+    awaken: S => { const R = S.R, bx = S.cx - R * 0.28, by = S.cy + R * 0.36; // 2026-12-20: 납작한 물결은 눈처럼 읽혔다. 각성 = 사군자의 난: 한 뿌리에서 잎 몇 줄기가 휘며 뻗어 오르고(가늘게-굵게-가늘게), 끝에 꽃 한 송이가 맺힌다
+      const leaf = (an, len, bend, at, w) => { const ex = bx + Math.cos(an) * len, ey = by + Math.sin(an) * len, nx = -Math.sin(an) * bend * len, ny = Math.cos(an) * bend * len;
+        S.add(bez([bx, by], [bx + (ex - bx) * 0.33 + nx, by + (ey - by) * 0.33 + ny], [bx + (ex - bx) * 0.7 + nx * 0.6, by + (ey - by) * 0.7 + ny * 0.6], [ex, ey], 60), { w, at, dur: 0.45, dry: 0.7, press: 'leaf' }); };
+      leaf(-0.85, R * 0.95, -0.32, 0.1, R * 0.03); leaf(-1.3, R * 0.68, 0.3, 0.3, R * 0.026); leaf(-0.4, R * 0.58, -0.22, 0.45, R * 0.022); leaf(-1.95, R * 0.32, 0.18, 0.6, R * 0.018); // 한쪽으로 쏠려 휘는 잎(대칭이면 사람·글자처럼 보인다)
+      S.ev.push({ at: 1.0, f: () => { const x = bx + R * 0.1, y = by - R * 0.24; const ia = S.acc === '#2b2420' ? 0.45 : 1; S.blot(x, y, R * 0.05, S.acc, 0.8 * ia, false, 0.7, -0.4); S.blot(x + R * 0.03, y - R * 0.02, R * 0.04, S.acc, 0.7 * ia, false, 0.6, 0.6); S.blot(x, y, R * 0.012, '#c9a443', 0.95); } });
+      S.glows.push({ x: bx + R * 0.1, y: by - R * 0.24, r: R * 0.3, t: 1.0, life: 1.2 }); },
     gang: S => { S.myo = '강'; PLAN.sword(S); S.add(diag(S, 0.5, S.R * 1.3, 0, -0.08), { w: S.R * 0.1, at: 0.6, dur: 0.22, dry: 0.75, hook: S.impact }); },
   };
   const EMBLEM = { plum: 'sword', taiji: 'staff', bagua: 'staff', buddha: 'staff', lotus: 'staff', snow: 'sword', blood: 'claw', needle: 'hidden', blade: 'saber', thunder: 'sword', cloud: 'palm', smoke: 'palm', sword: 'sword' };
