@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `2f13a2534f945038b5c496a05ae5cd7f07f32480f73a8992d96dbda9db45951c`
+런타임 지문: `f4f01d4be2131b350cb99c49c613e82fc65a2c3f2c92449cd91b3c6bdeb8cfab`
 
 ## 도메인별 핵심 경로
 
@@ -926,6 +926,7 @@ base: `(없음)`
 | [data/alleybook.js](../../../data/alleybook.js) | 132 | index.html #33, v2/index.html #35 |
 | [data/anchors.js](../../../data/anchors.js) | 260 | index.html #7, v2/index.html #9 |
 | [data/arcbook.js](../../../data/arcbook.js) | 307 | v2/index.html #111 |
+| [data/arcbook2.js](../../../data/arcbook2.js) | 406 | v2/index.html #112 |
 | [data/arts.js](../../../data/arts.js) | 11267 | index.html #15, v2/index.html #17 |
 | [data/arts_basic.js](../../../data/arts_basic.js) | 84 | index.html #16, v2/index.html #18 |
 | [data/arts_heir.js](../../../data/arts_heir.js) | 124 | index.html #18, v2/index.html #20 |

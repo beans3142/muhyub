@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "2f13a2534f945038b5c496a05ae5cd7f07f32480f73a8992d96dbda9db45951c",
+  "runtimeFingerprint": "f4f01d4be2131b350cb99c49c613e82fc65a2c3f2c92449cd91b3c6bdeb8cfab",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2123,
     "code": 126,
     "configuration": 4,
-    "data": 182,
+    "data": 183,
     "document": 127,
     "entrypoint": 15,
     "evidence": 617,
@@ -8394,31 +8394,31 @@
     {
       "path": "art/chars/V2_namgungrin.png",
       "category": "asset",
-      "bytes": 425548,
+      "bytes": 704984,
       "domains": []
     },
     {
       "path": "art/chars/V2_namgungrin_s0.png",
       "category": "asset",
-      "bytes": 277327,
+      "bytes": 431918,
       "domains": []
     },
     {
       "path": "art/chars/V2_namgungrin_s1.png",
       "category": "asset",
-      "bytes": 320852,
+      "bytes": 549401,
       "domains": []
     },
     {
       "path": "art/chars/V2_namgungrin_s3.png",
       "category": "asset",
-      "bytes": 426158,
+      "bytes": 715906,
       "domains": []
     },
     {
       "path": "art/chars/V2_namgungrin_s4.png",
       "category": "asset",
-      "bytes": 344863,
+      "bytes": 689653,
       "domains": []
     },
     {
@@ -8484,31 +8484,31 @@
     {
       "path": "art/chars/V2_seolharin.png",
       "category": "asset",
-      "bytes": 465450,
+      "bytes": 423675,
       "domains": []
     },
     {
       "path": "art/chars/V2_seolharin_s0.png",
       "category": "asset",
-      "bytes": 269202,
+      "bytes": 273897,
       "domains": []
     },
     {
       "path": "art/chars/V2_seolharin_s1.png",
       "category": "asset",
-      "bytes": 376027,
+      "bytes": 368350,
       "domains": []
     },
     {
       "path": "art/chars/V2_seolharin_s3.png",
       "category": "asset",
-      "bytes": 548975,
+      "bytes": 703804,
       "domains": []
     },
     {
       "path": "art/chars/V2_seolharin_s4.png",
       "category": "asset",
-      "bytes": 404600,
+      "bytes": 740618,
       "domains": []
     },
     {
@@ -8862,9 +8862,9 @@
     {
       "path": "art/figure_bbox.json",
       "category": "asset",
-      "bytes": 27327,
+      "bytes": 27326,
       "domains": [],
-      "sha256": "8ab305d8271851727d967d502907c3ff718ae6c18157df2bb9c00e759de7fc26",
+      "sha256": "b76233181d1e023035fc61c24e49b8f161ce5d8efb3022761577ace8ad900187",
       "lines": 870
     },
     {
@@ -9152,11 +9152,11 @@
     {
       "path": "art/portrait_meta.js",
       "category": "asset",
-      "bytes": 155372,
+      "bytes": 155371,
       "domains": [
         "presentation"
       ],
-      "sha256": "add6137484f8dc93a2661c147c51efc45c6b2454e044fd0e9bcc74fe88c37ae2",
+      "sha256": "1f7b427e63f64b39d4177efba2b9698b6223a3475d0cb2df18617da81c36e42a",
       "lines": 10535,
       "summary": "tools/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.",
       "registrations": [],
@@ -9345,9 +9345,9 @@
     {
       "path": "art/roster_v2cast.json",
       "category": "asset",
-      "bytes": 29204,
+      "bytes": 29046,
       "domains": [],
-      "sha256": "9a6b0c81070bb01777ca6dd6695b93e327a30dee7bcce6a8db74fd3f45dbbcf6",
+      "sha256": "778625df514711fdd4cc5a8583d626de394ccfe08f9f6a6d8031d2f4104c3e8f",
       "lines": 985
     },
     {
@@ -14653,31 +14653,31 @@
     {
       "path": "art/thumbs/V2_namgungrin.webp",
       "category": "asset",
-      "bytes": 10762,
+      "bytes": 10146,
       "domains": []
     },
     {
       "path": "art/thumbs/V2_namgungrin_s0.webp",
       "category": "asset",
-      "bytes": 14848,
+      "bytes": 14694,
       "domains": []
     },
     {
       "path": "art/thumbs/V2_namgungrin_s1.webp",
       "category": "asset",
-      "bytes": 9078,
+      "bytes": 16664,
       "domains": []
     },
     {
       "path": "art/thumbs/V2_namgungrin_s3.webp",
       "category": "asset",
-      "bytes": 9796,
+      "bytes": 11100,
       "domains": []
     },
     {
       "path": "art/thumbs/V2_namgungrin_s4.webp",
       "category": "asset",
-      "bytes": 8814,
+      "bytes": 11886,
       "domains": []
     },
     {
@@ -14743,31 +14743,31 @@
     {
       "path": "art/thumbs/V2_seolharin.webp",
       "category": "asset",
-      "bytes": 12038,
+      "bytes": 11696,
       "domains": []
     },
     {
       "path": "art/thumbs/V2_seolharin_s0.webp",
       "category": "asset",
-      "bytes": 11802,
+      "bytes": 11552,
       "domains": []
     },
     {
       "path": "art/thumbs/V2_seolharin_s1.webp",
       "category": "asset",
-      "bytes": 11306,
+      "bytes": 10650,
       "domains": []
     },
     {
       "path": "art/thumbs/V2_seolharin_s3.webp",
       "category": "asset",
-      "bytes": 9126,
+      "bytes": 5502,
       "domains": []
     },
     {
       "path": "art/thumbs/V2_seolharin_s4.webp",
       "category": "asset",
-      "bytes": 11464,
+      "bytes": 6478,
       "domains": []
     },
     {
@@ -19067,6 +19067,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 111
+        }
+      ]
+    },
+    {
+      "path": "data/arcbook2.js",
+      "category": "data",
+      "bytes": 42396,
+      "domains": [],
+      "sha256": "8ec7292ac79030c9c2fb0cb311b304c76bc8109e77c7e18b1fe88b3935f354bf",
+      "lines": 406,
+      "summary": "33단계 둘째 묶음(docs/p33-endings.md 8장): 천하제일·복수·마두·은거 시나리오의 단계 장면. 형식은 data/arcbook.js와 같다. 장면이 끝나면 engine/endarcs.js의 LIFE.ARC.stageDone이 S.v.arcOk·arcEnd·arcStop·arcFinal을 읽는다. 숫자는 쓰",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 112
         }
       ]
     },
@@ -29842,7 +29858,7 @@
       "domains": [
         "presentation"
       ],
-      "sha256": "b0c75206f13ec3138a8b427d6457373667f9e5cb56c4cda60b1551a775b4ddf9",
+      "sha256": "cd0ada5b63c72b5bb3b944f59538239fce3fe4cfdc35c7d3c3d81eb196719205",
       "lines": 138,
       "summary": "기존 생성 프롬프트의 명시 나이·성별만 옮긴다. 새 이미지를 만들지 않는다. 그림의 부류(cls)·형편(wb)·우두머리(lead)·원로(elder)·표정(mood). ui/core.js가 사람의 역할·소속·성정과 맞춰 고른다",
       "registrations": []
