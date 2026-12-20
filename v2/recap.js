@@ -35,6 +35,7 @@ function faceAt(P, age, snap) {
   const kid = Object.assign(Object.create(P), { age, _face: null, _lk: null, member: age >= joinAge ? P.member : null });
   try { return portrait(kid); } catch (e) { return portrait(P); }
 }
+const ARC_BG = { seat: '사당 대청 연무장', found: '현판 마당', unify: '깃발 진영 대군', peak: '산 정상 결투 절벽', feud: '밤 골목 객잔 칼', demon: '밤 횃불 포위 산', hermit: '산속 초가 계곡' }; // 시나리오 컷 배경을 고르는 낱말(bgOf가 그 곳의 배경 가운데서 고른다)
 function bgFor(P, text, place) {
   if (typeof bgOf !== 'function') return null;
   const p0 = P.place; if (place) P.place = place;
@@ -131,7 +132,7 @@ function cuts(P, e, v3) {
   for (const a of (e.arcs || []).filter(a => a.st >= 0)) {
     const h = 760;
     out.push({ k: 'arc', h, async draw(g) {
-      paper(g, h); const key = bgFor(P, a.id === 'unify' ? '깃발 진영 대군' : a.id === 'found' ? '현판 마당' : '사당 대청 연무장', a.at && a.at.place); const bg = await loadSrc(key ? `art/bg/${key}.webp` : null);
+      paper(g, h); const key = bgFor(P, ARC_BG[a.id] || '사당 대청 연무장', a.at && a.at.place); const bg = await loadSrc(key ? `art/bg/${key}.webp` : null);
       cover(g, bg, 0, 0, W, h, 0.9, 'sepia(.25) contrast(1.05)');
       g.fillStyle = 'rgba(243,234,219,.18)'; g.fillRect(0, 0, W, h); speed(g, W * 0.62, h * 0.48, h, 'rgba(255,250,240,.16)');
       const me = await body(faceAt(P, a.at ? a.at.age : P.age, a.at)); figure(g, me, W * 0.64, h, h * 0.9);

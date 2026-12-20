@@ -6281,7 +6281,7 @@ LIFE.actions = function (P) {
   add('dojo', P.realm >= 3 ? '이름난 문파에 비무를 청한다' : '도장 깨기', P.age >= 16 && (P.hurt || 0) < 2 && !(P.realm < 3 && heroScale(P) >= 3) && !dCool && !dBeat && !dNone, P.age < 16 ? '열여섯 살부터' : P.realm < 3 && heroScale(P) >= 3 ? '명문의 제자가 동네 무관을 깨면 사문의 얼굴이 깎인다' : (P.hurt || 0) >= 2 ? '몸이 성치 않다' : dCool ? '두 해에 한 번' : dBeat ? '이 고을 무관은 이미 꺾었다. 다른 고을로 가야 한다' : '근처 문파와는 이미 다 겨뤄 보았다', P.realm >= 3 ? '근처 문파·세가의 당주급과 겨룬다' : '이 고을 무관에 비무를 건다');
   // 교도는 홀로 정파 문을 두드리지 않는다(2026-12-09 사용자). 정마의 형세에 따라 까닭을 적는다(engine/cult.js)
   { const cw = LIFE.CULT && LIFE.CULT.dojoWhy(P), d = out[out.length - 1]; if (cw && d && d.id === 'dojo') { d.ok = false; d.why = cw; } }
-  add('champion', '천하제일인에게 도전한다', P.realm >= 6 && stageOf(Math.max(P.fame, P.infamy)) >= 3 && !P.flags.tianxiaWin && !(P.flags.champY > P.year - 5) && (P.hurt || 0) < 2, P.realm < 6 ? '화경 이상' : P.flags.tianxiaWin ? '이미 천하제일인이다' : '명성 3단계 이상, 다섯 해에 한 번', '당대 최강자와의 결투');
+  if (!LIFE.ARC) add('champion', '천하제일인에게 도전한다', P.realm >= 6 && stageOf(Math.max(P.fame, P.infamy)) >= 3 && !P.flags.tianxiaWin && !(P.flags.champY > P.year - 5) && (P.hurt || 0) < 2, P.realm < 6 ? '화경 이상' : P.flags.tianxiaWin ? '이미 천하제일인이다' : '명성 3단계 이상, 다섯 해에 한 번', '당대 최강자와의 결투');
   // 14단계 2-2: 사제의 연은 서른까지 맺는다. 그 뒤로는 고수에게 한 수를 청할 뿐이다
   if (P.age <= 30 && P.realm <= 3) add('master', relPeople(P, ['스승']).length ? '더 높은 스승을 찾는다' : '스승을 찾는다', P.age >= 10 && !settledIn(P) && !relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm), P.age < 10 ? '열 살부터' : settledIn(P) ? '사문에서 배우는 몸이다' : '지금 스승에게 배울 것이 남았다', '시험이 있다');
   else add('askmaster', '고수에게 한 수 청한다', P.realm <= 5 && !(P.flags.askY > P.year - 3), P.realm > 5 ? '청할 만한 윗사람이 없다' : '세 해에 한 번', '스승을 모시지는 않는다. 깨달음의 계기');
@@ -10099,7 +10099,8 @@ LIFE.ending = ending;
 // 표의 줄은 위에서부터 높은 순이므로 갈래마다 처음 맞은 줄이 남는다. 대표 엔딩과 시나리오 결말과 갈래나 이름이 같은 줄은 뺀다
 const END_FAM = [
   [/^(생사경|현경의 경지|화경의 고수|초절정 고수|절정 고수|일류 무사|이류 무사|삼류 무사|무명의 절대고수|우화등선)$/, 'realm'],
-  [/^(명진강호|명동일방|무림지존)$/, 'fame'], [/^(대마두|흉명원양|마도천하)$/, 'infamy'],
+  [/^(명진강호|명동일방|무림지존)$/, 'fame'], [/^(대마두|흉명원양|마도천하|무림공적|광마\(狂魔\))$/, 'infamy'],
+  [/^(복수귀)$/, 'feud'], [/^(은거기인)$/, 'hermit'],
   [/^(개파조사|세력의 주인|작은 세력의 주인|수하를 거느린 자)$/, 'force'], [/^(재상|진사|거인)$/, 'scholar'],
   [/의 (장문인|가주|무림맹주|천마|녹림왕|개방 방주|하오문주|살막주|지휘사|국주|흑막의 수뇌|수장)$|^장로$/, 'seat'],
   [/^(무공의 창시자|무공을 지은 자)$/, 'create'], [/^(천하제일인|천하제일 전설|천하제일 비무의 우승자)$/, 'tianxia'],
@@ -10107,12 +10108,13 @@ const END_FAM = [
   [/^(문파의 제자|산적|표사의 일생|강호의 낭인|범부의 일생)$|의 일생$/, 'life'],
 ];
 const fam = LIFE.endFam = n => { for (const [re, k] of END_FAM) if (re.test(n)) return k; const c = (G.CAREERS || []).find(c => (c.lad || []).includes(n)); return c ? 'career:' + c.id : n; };
-const ARC_FAM = { seat: 'seat', found: 'force', unify: 'unify' };
 LIFE.endingsAll = function (P, e, arcs) {
   e = e || ending(P); const seen = new Set(), names = new Set([e.name, ...(arcs || []).map(a => a.n)]), out = [];
   seen.add(fam(e.name));
-  for (const a of arcs || []) { if (a.id === 'seat' && a.st >= 2) seen.add('seat'); if (a.id === 'found') seen.add('force'); if (a.id === 'unify' && a.reached) seen.add('unify'); }
-  for (const [g, n] of e.rows || []) { const k = fam(n); if (seen.has(k) || names.has(n) || k === 'life') continue; seen.add(k); names.add(n); out.push({ g, n }); }
+  // 시나리오 결말이 덮는 갈래(engine/endarcs.js의 fam·covers): 옛 표의 같은 갈래 줄은 품이 시나리오 결말보다 높지 않을 때만 접는다(대마두가 「마두라 불린 사람」에 묻히지 않게)
+  const rk = LIFE.ARC ? LIFE.ARC.gradeRank : () => 0, cover = {};
+  for (const a of arcs || []) if (a.covers && a.fam) cover[a.fam] = Math.max(cover[a.fam] ?? -1, rk(a.g));
+  for (const [g, n] of e.rows || []) { const k = fam(n); if (seen.has(k) || names.has(n) || k === 'life') continue; if (cover[k] != null && rk(g) <= cover[k]) { seen.add(k); continue; } seen.add(k); names.add(n); out.push({ g, n }); }
   return out;
 };
 LIFE.ENDING_COUNT = 99;
@@ -10188,14 +10190,15 @@ LIFE.run = function* (P) {
   // 시나리오 결말이 대표 엔딩과 같은 품 이상이면 대표 엔딩을 시나리오 쪽 이름으로 바꾼다(장면을 밟아 닿은 결말이 생의 이름이 된다). 같은 갈래에서 대표보다 낮은 시나리오 결말은 접어 둔다(under)
   if (LIFE.ARC) { try {
     const rk = LIFE.ARC.gradeRank; e.arcs = LIFE.ARC.endings(P);
-    const top = e.arcs.slice().sort((a, b) => rk(b.g) - rk(a.g))[0];
-    if (top && rk(top.g) >= rk(e.grade)) { e.was = { grade: e.grade, name: e.name }; e.grade = top.g; e.name = top.n; }
-    for (const a of e.arcs) if (a.n !== e.name && ARC_FAM[a.id] === LIFE.endFam(e.name) && rk(a.g) < rk(e.grade)) a.under = true;
+    const top = e.arcs.slice().sort((a, b) => rk(b.g) - rk(a.g) || (b.reached || b.end ? 1 : 0) - (a.reached || a.end ? 1 : 0))[0];
+    // 같은 품이면 끝까지 갔거나 장면에서 스스로 길을 닫은 결말만 이름이 된다(「강호의 고수로 손꼽힌 사람」처럼 첫 단계에 머문 결말이 「일대종사」를 덮지 않게)
+    if (top && (rk(top.g) > rk(e.grade) || (rk(top.g) === rk(e.grade) && (top.reached || top.end)))) { e.was = { grade: e.grade, name: e.name }; e.grade = top.g; e.name = top.n; }
+    for (const a of e.arcs) if (a.n !== e.name && a.fam === LIFE.endFam(e.name) && rk(a.g) < rk(e.grade)) a.under = true;
   } catch (x) { e.arcs = []; } }
   try {
     e.reached = LIFE.endingsAll(P, e.was ? Object.assign({}, e, { name: e.was.name }) : e, e.arcs);
     const topArc = e.was && (e.arcs || []).find(a => a.n === e.name);
-    if (e.was && !(topArc && ARC_FAM[topArc.id] === LIFE.endFam(e.was.name))) e.reached.unshift({ g: e.was.grade, n: e.was.name }); // 같은 갈래의 낮은 이름은 올라간 결말에 묻힌다
+    if (e.was && !(topArc && topArc.fam === LIFE.endFam(e.was.name))) e.reached.unshift({ g: e.was.grade, n: e.was.name }); // 같은 갈래의 낮은 이름은 올라간 결말에 묻힌다
   } catch (x) { e.reached = []; }
   if (LIFE.END3) { try { e.v3 = P.end3 = LIFE.END3.make(P, e); } catch (x) { /* 새 엔딩을 못 지어도 옛 엔딩은 남는다 */ } } // v3 엔딩(설계 9장): 네 축·덮개·회상
   // 숙명은 살아서는 드러나지 않는다. 끝까지 간 생만 엔딩에서 돌아보며 이름을 붙인다

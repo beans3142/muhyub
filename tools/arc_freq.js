@@ -22,7 +22,7 @@ for (const st of V2.START_IDS) for (let s = S0; s < S0 + N; s++) {
   if (e.was) upg.push(`${st}#${s}: ${e.was.name} → ${e.name}`);
   // 플레이어 글 점검: 시나리오 장면의 글에 숫자·남은 토큰·받침 오류가 있는가
   const lines = P.log.flatMap(c => c.lines.map(l => ({ age: c.age, t: String(l.t || '') })));
-  const arcLines = lines.filter(l => /후계|다음 대|현판|깃발의 뜻|결전|선포|자리를 잇|자리를 지키|강호의 인정/.test(l.t));
+  const arcLines = lines.filter(l => /후계|다음 대|현판|깃발의 뜻|결전|선포|자리를 잇|자리를 지키|강호의 인정|천하제일|결투장|원수|원한|마두|추살|토벌|걸어 둔 칼|전인/.test(l.t));
   for (const l of lines) if (/\{[a-zA-Z]+(:[^}]*)?\}/.test(l.t) || /장문인가 |가문를|문파이 |방회이 /.test(l.t)) bad.push(`${st}#${s} ${l.age}: ${l.t.slice(0, 120)}`);
   if (LINES && (P.arcs && Object.values(P.arcs).some(x => x.st >= 0))) { console.log(`\n=== ${st}#${s} ${e.grade} ${e.name}`); for (const l of arcLines) console.log(`  ${l.age}세 ${l.t.replace(/<[^>]+>/g, '').slice(0, 220)}`); console.log('  결말:', (e.arcs || []).map(a => `${a.n}(${a.g})`).join(' / '), '· 닿은 결말:', (e.reached || []).map(x => x.n).join(', ')); }
 }

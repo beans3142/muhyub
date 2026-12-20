@@ -25,7 +25,7 @@ const alive = n => n && n.alive !== false && !n.gone;
 
 // ---------- 시나리오 1: 장문(남의 문파를 잇는다) ----------
 A.defs.push({
-  id: 'seat', n: '장문',
+  id: 'seat', n: '장문', fam: 'seat', goal: 2, covers: s => s.st >= 2,
   open(P) {
     const m = P.member; if (!m || ['속가', '객경'].includes(m.kind) || m.disc === '속가제자' || P.flags.leader) return null;
     const f = LIFE.facDef(m.fid); if (!f || !SEAT_LAD.has(f.lad) || (LIFE.CULT && LIFE.CULT.cultOf && LIFE.CULT.cultOf(P))) return null;
@@ -66,7 +66,7 @@ A.defs.push({
 // ---------- 시나리오 2: 개파(제 문파를 세운다) ----------
 const forceWord = P => (P.force && P.force.kind) || '문파';
 A.defs.push({
-  id: 'found', n: '개파',
+  id: 'found', n: '개파', fam: 'force', covers: () => true,
   open(P) { if (!P.force || P.force.heirOf || P.force.kind === '상단') return null; return { name: P.force.name, kind: forceWord(P), since: P.force.since || P.year }; },
   watch() { return null; },
   stages: [
@@ -90,7 +90,7 @@ A.defs.push({
 
 // ---------- 시나리오 3: 일통(천하를 한 깃발 아래) ----------
 A.defs.push({
-  id: 'unify', n: '일통',
+  id: 'unify', n: '일통', fam: 'unify', covers: (s, P) => s.st >= 2 || !!P.flags.unified,
   open(P) { const U = P.unify; if (!U || !(U.won || []).length && !(U.allied || []).length || !I().commandOf(P)) return null; return { flag: I().commandOf(P).name }; },
   watch() { return null; },
   stages: [
@@ -108,6 +108,156 @@ A.defs.push({
     return null;
   },
 });
+// ---------- 시나리오 4: 천하제일(당대 최강자의 자리를 다툰다) ----------
+// 천하제일인은 현경이다(사용자 규칙). 화경으로 이긴 생은 「천하제일인을 꺾은 사람」으로 남는다
+const fameSt = P => I().stageOf(Math.max(P.fame || 0, P.infamy || 0));
+A.champOf = (P, s) => s && s.v.champId != null ? (P.bonds || []).find(b => b.id === s.v.champId) : null;
+A.defs.push({
+  id: 'peak', n: '천하제일', fam: 'tianxia', goal: 2, covers: s => s.st >= 2,
+  open(P) { if ((P.realm || 0) < 5 || fameSt(P) < 2) return null; return {}; },
+  watch() { return null; },
+  stages: [
+    { k: '손꼽히다', chain: 'arc_peak_named', near(P) { return [P.realm / 5, fameSt(P) / 2]; } },
+    { k: '벽', chain: 'arc_peak_wall', near(P) { return [P.realm / 6, fameSt(P) / 3]; },
+      hint: ['강호의 이야기 자리에서 천하제일을 두고 내 이름이 함께 오르내린다고 한다.', '내 칼을 보고 간 사람들이 저 위의 사람과 나를 견준다는 말이 들린다.'] },
+    { k: '결전', chain: 'arc_peak_duel', near(P, s) { return [P.realm / 6, fameSt(P) / 3, (P.hurt || 0) < 2 ? 1 : 0, (P.year - (s.v.wallY || P.year)) / 2]; },
+      hint: ['그 사람의 검을 본 날이 자꾸 떠오른다. 그때 보지 못한 것이 조금씩 보인다.'] },
+    { k: '후인', chain: 'arc_peak_heir', near(P, s) { return [P.flags.tianxiaWin ? 1 : 0, (P.year - (s.v.winY || P.year)) / 5]; },
+      hint: ['천하제일이라는 이름을 달고 몇 해, 나를 찾아오는 젊은 눈들이 늘었다.'] },
+  ],
+  missOf(P, s) { return s.st >= 2 ? null : '천하제일인'; },
+  endOf(P, s) {
+    const top = (P.peak || 0) >= 7, k = s.end || s.v.res;
+    const E = {
+      keep: top ? ['천품', '천하제일 전설', '천하제일인이 되고, 뒤를 쫓아온 젊은 칼까지 꺾었다. 그 이름은 끝내 내려오지 않았다.'] : ['극품', '꺾이지 않은 고수', '천하제일인을 꺾고, 뒤를 쫓아온 젊은 칼까지 꺾었다.'],
+      pass: ['극품', '천하제일을 물려준 사람', '천하제일인이 되었고, 훗날 찾아온 젊은 칼에게 그 이름을 넘겼다.'],
+      teach: ['극품', '후인에게 길을 연 천하제일인', '천하제일인이 되었고, 훗날 찾아온 젊은 칼에게 겨루는 대신 길을 일러 주었다.'],
+    };
+    if (s.st >= 3 && E[k]) return E[k];
+    if (s.st >= 2) return top ? ['극품', '천하제일인', `${s.v.champ ? `「${s.v.champEp}」 ${I().J(s.v.champ, '을를')}` : '당대의 천하제일인을'} 꺾고 천하제일인이 되었다.`] : ['극품', '천하제일인을 꺾은 사람', `${s.v.champ ? `「${s.v.champEp}」 ${I().J(s.v.champ, '을를')}` : '당대의 천하제일인을'} 꺾었다. 강호는 그날의 결투를 오래 이야기했다.`];
+    if (s.st >= 1 && s.fails) return ['상품', '천하제일에 도전한 사람', `${s.v.champ ? `「${s.v.champEp}」 ${s.v.champ}` : '당대의 천하제일인'}에게 결투를 청했으나 넘지 못했다.`];
+    if (s.st >= 1) return ['상품', '천하제일의 벽을 본 사람', `${s.v.champ ? `「${s.v.champEp}」 ${s.v.champ}` : '당대의 천하제일인'}의 칼을 가까이서 보았다. 그 벽 앞에서 생이 끝났다.`];
+    if (s.st >= 0) return ['상품', '강호의 고수로 손꼽힌 사람', '강호가 손꼽는 고수의 반열에 이름이 올랐다.'];
+    return null;
+  },
+});
+
+// ---------- 시나리오 5: 복수(피로 진 빚) ----------
+// 사문 안의 앙금으로 생긴 원수는 열지 않는다. 식구를 앗아 간 자, 앞사람이 물려준 원수, 「복수귀」가 된 사람의 원수만
+const isFoe = b => b && b.alive !== false && !b.gone && (b.rels || []).includes('원수');
+A.foeOf = (P, s) => s ? (P.bonds || []).find(b => b.id === s.v.foeId) : null;
+A.defs.push({
+  id: 'feud', n: '복수', fam: 'feud', goal: 2, covers: () => true,
+  open(P) {
+    if (P.age < 16) return null;
+    const B = P.bonds || []; let n = null, why = null;
+    if (P.flags.familyFoe != null) { n = B.find(b => b.id === P.flags.familyFoe); why = 'family'; }
+    if (!isFoe(n)) { n = B.find(b => isFoe(b) && b.heirFoe); why = 'heir'; }
+    if (!isFoe(n) && I().hasTrait(P, '복수귀')) { n = B.filter(isFoe).sort((a, b) => (a.bond || 0) - (b.bond || 0))[0]; why = 'grudge'; }
+    if (!isFoe(n)) return null;
+    return { foeId: n.id, foe: n.name, why };
+  },
+  // 원수가 장면 전에 죽거나(내 손이면 갚은 것), 원수 사이가 풀리면 닫힌다
+  watch(P, s) {
+    if (s.st >= 2) return null;
+    const n = A.foeOf(P, s);
+    if (!n || n.alive === false || n.gone) return n && n.killedBy === 'me' ? 'slain' : 'gone';
+    if (!(n.rels || []).includes('원수')) return 'healed';
+    return null;
+  },
+  stages: [
+    { k: '행방', chain: 'arc_feud_trail', near(P) { return [P.age / 18, (P.realm + 1) / 3]; },
+      hint: ['{foe}의 이름이 들리면 손이 먼저 칼자루로 간다.'] },
+    { k: '그림자', chain: 'arc_feud_shadow', near(P, s) { const n = A.foeOf(P, s); return [(P.realm + 1) / Math.max(1, n ? n.realm || 0 : 1)]; },
+      hint: ['{foe}의 사람들이 요즘 내 뒤를 캐고 다닌다는 말이 들린다.'] },
+    { k: '결착', chain: 'arc_feud_end', near(P, s) { const n = A.foeOf(P, s); return [P.realm / Math.max(1, n ? n.realm || 0 : 1), (P.hurt || 0) < 2 ? 1 : 0]; },
+      hint: ['{foe}의 거처와 드나드는 길을 이제 손금 보듯 안다.'] },
+    { k: '대물림', chain: 'arc_feud_cycle', near(P, s) { const c = s.v.childId != null && (P.bonds || []).find(b => b.id === s.v.childId); return [alive(c) ? 1 : 0, (P.year - (s.v.endY || P.year)) / 6]; } },
+  ],
+  missOf(P, s) { return s.st >= 2 || ['forgive', 'healed'].includes(s.end) ? null : '원수를 갚은 사람'; },
+  endOf(P, s) {
+    const n = s.v.foe, J = I().J, k = s.end || s.v.res;
+    const E = {
+      forgive: [s.st >= 1 ? '상품' : '중품', '원한을 내려놓은 사람', `${n}에게 향하던 칼을 스스로 거두었다.`],
+      healed: ['중품', '원한을 내려놓은 사람', `${J(n, '과와')}의 원한이 다른 길로 풀렸다.`],
+      gone: ['중품', '원수를 잃은 사람', `${n}에게 갚을 날을 기다렸으나 그가 먼저 세상을 떠났다.`],
+      slain: ['중품', '원수를 갚은 사람', `${J(n, '을를')} 끝내 내 손으로 베었다.`],
+      beaten: ['하품', '원수에게 진 사람', `${J(n, '과와')} 마주 섰으나 끝내 넘지 못했다.`],
+      slay: ['중품', '원수를 갚은 사람', `${J(n, '을를')} 베어 오래 품은 원한을 갚았다.`],
+      cripple: ['상품', '원수의 무공을 거둔 사람', `${n}의 무공을 거두고 목숨은 남겨 두었다.`],
+      spare: ['상품', '원수를 살려 보낸 사람', `${J(n, '을를')} 꺾고도 칼을 거두었다.`],
+      break: ['상품', '원한의 사슬을 끊은 사람', `${J(n, '을를')} 벤 뒤 그 자식이 칼을 들고 찾아왔다. 그날 그 원한을 내 대에서 끝냈다.`],
+      chain: ['중품', '피로 피를 씻은 사람', `${J(n, '을를')} 베고, 훗날 찾아온 그 자식까지 베었다.`],
+    };
+    if (k && E[k]) return E[k];
+    if (s.st >= 0) return ['하품', '원한을 품고 간 사람', `${J(n, '을를')} 끝내 마주하지 못하고 생을 마쳤다.`];
+    return null;
+  },
+});
+
+// ---------- 시나리오 6: 마두(강호가 두려워한 이름) ----------
+// 마교 교도는 교의 길(engine/cult.js)을 따른다. 무림공적 선포는 기존 조건(engine/life.js shadeYear)이 정하고, 시나리오는 그 뒤의 추살과 토벌을 장면으로 만든다
+A.defs.push({
+  id: 'demon', n: '마두', fam: 'infamy', goal: 2, covers: s => s.st >= 0,
+  open(P) {
+    if (LIFE.CULT && LIFE.CULT.cultOf && LIFE.CULT.cultOf(P)) return null;
+    if (I().stageOf(P.infamyMax || 0) < 2 || (P.align > -20 && !P.flags.gwangma && !P.flags.gongjeok)) return null;
+    return {};
+  },
+  watch(P, s) { return s.st >= 1 && s.st < 2 && !P.flags.gongjeok && P.flags.pardoned ? 'pardoned' : null; },
+  stages: [
+    { k: '별호', chain: 'arc_demon_name', near(P) { return [I().stageOf(P.infamy || 0) / 2]; } },
+    { k: '추살령', chain: 'arc_demon_hunt', near(P) { return [P.flags.gongjeok ? 1 : 0]; },
+      hint: ['길에서 마주친 정파 사람들이 비켜 가지 않고 멈춰 서서 나를 본다.', '무림맹에서 내 일을 두고 회의가 열렸다는 말이 들린다.'] },
+    { k: '토벌', chain: 'arc_demon_siege', near(P) { return [P.flags.gongjeok ? 1 : 0, (P.year - (P.flags.gongjeok || P.year)) / 3]; },
+      hint: ['고을마다 내 얼굴이 그려진 방이 붙었다. 낯선 무인들이 근처 객잔에 모여든다.'] },
+  ],
+  missOf() { return null; },
+  endOf(P, s) {
+    const k = s.end || s.v.res;
+    const E = {
+      repent: ['상품', '칼을 내려놓은 마두', '악명이 가장 높던 때 스스로 칼을 꺾었다. 남은 날은 지은 죄를 갚으며 살았다.'],
+      surrender: ['상품', '스스로 벌을 받은 마두', '토벌대 앞에 칼을 내려놓고 무림맹의 벌을 받았다.'],
+      pardoned: ['상품', '공적의 이름을 벗은 사람', '무림공적이 되었으나 끝내 그 이름을 벗었다.'],
+      unbowed: ['극품', '토벌대를 꺾은 마두', '무림맹의 토벌대가 에워싼 밤, 그 포위를 칼로 무너뜨렸다. 그 뒤로 나를 치러 오는 깃발은 없었다.'],
+      flee: ['상품', '끝내 잡히지 않은 마두', '무림맹의 토벌대가 에워쌌으나 포위를 뚫고 사라졌다. 추살령은 끝내 나를 잡지 못했다.'],
+    };
+    if (k && E[k]) return E[k];
+    if (s.st >= 1 && s.v.siegeY === P.year && ['combat', 'poison'].includes(P.causeKind)) return ['상품', '토벌대에 쓰러진 마두', '무림맹의 토벌대가 에워싼 밤에 쓰러졌다.'];
+    if (s.st >= 1) return ['상품', '무림공적', '무림맹이 추살령을 내린 이름으로 살았다.'];
+    if (s.st >= 0) return ['중품', '마두라 불린 사람', P.epithet ? `별호 「${P.epithet}」만 들어도 사람들이 문을 걸어 잠갔다.` : '내 이름만 들어도 사람들이 문을 걸어 잠갔다.'];
+    return null;
+  },
+});
+
+// ---------- 시나리오 7: 은거(칼을 걸어 둔 뒤) ----------
+// 금분세수했거나 강호와 연을 끊은 고수. 다시 강호로 나서면 닫힌다
+const hermitNow = P => !!(P.flags.retired || P.flags.quiet || P.flags.hidden);
+A.defs.push({
+  id: 'hermit', n: '은거', fam: 'hermit', covers: () => true,
+  open(P) { if (!hermitNow(P) || (P.peak || 0) < 3 || P.age < 40) return null; return { since: P.year }; },
+  watch(P) { return hermitNow(P) ? null : 'return'; },
+  stages: [
+    { k: '찾아온 사람', chain: 'arc_hermit_visit', near(P, s) { return [(P.year - s.v.since) / 2]; } },
+    { k: '다시 칼을', chain: 'arc_hermit_call', near(P, s) { return [(P.year - s.v.since) / 5]; },
+      hint: ['요즘 고을 어귀에 낯선 칼잡이들이 자주 보인다고 이웃들이 수군거린다.'] },
+    { k: '전인', chain: 'arc_hermit_heir', near(P, s) { return [Math.max(P.age / 60, (P.year - s.v.since) / 8)]; } },
+  ],
+  missOf() { return null; },
+  endOf(P, s) {
+    const k = s.end || s.v.res;
+    const E = {
+      heir: ['상품', '전인을 남긴 고수', '칼을 걸어 둔 뒤 만난 아이에게 평생의 무공을 물려주었다.'],
+      cave: ['상품', '비급을 남긴 고수', '평생의 무공을 글로 적어 아무도 모르는 곳에 남겼다. 언젠가 인연 있는 사람이 찾을 것이다.'],
+      none: ['중품', '흔적 없이 사라진 고수', '평생 익힌 무공을 아무에게도 남기지 않고 떠났다.'],
+      return: ['중품', '다시 강호로 나선 사람', '한때 칼을 걸어 두었으나 다시 강호로 나섰다.'],
+    };
+    if (k && E[k]) return E[k];
+    if (s.st >= 1) return s.v.drew ? ['상품', '다시 칼을 든 은자', '칼을 걸어 둔 몸으로 고을의 난리에 다시 칼을 들었다.'] : ['중품', '끝내 칼을 들지 않은 사람', '칼을 걸어 둔 뒤로는 어떤 난리에도 다시 칼을 들지 않았다.'];
+    if (s.st >= 0) return ['중품', '강호를 떠난 고수', '칼을 걸어 두고 강호의 일에서 물러났다. 찾아온 옛사람도 그 뜻을 꺾지 못했다.'];
+    return null;
+  },
+});
 A.byId = id => A.defs.find(d => d.id === id);
 
 // ---------- 해마다 ----------
@@ -120,6 +270,7 @@ A.year = function* (P) {
   for (const d of A.defs) {
     const s = R[d.id]; if (!s || s.end || s.done) continue;
     const w = d.watch(P, s); if (w) { A.close(P, d.id, w); continue; }
+    if (s.fin) { s.done = true; continue; }
     const stg = d.stages[s.st + 1]; if (!stg) { s.done = true; continue; }
     const parts = stg.near(P, s), near = avg(parts), full = parts.every(x => x >= 1);
     if (full) { s.ripe++; if (s.failY != null && P.year - s.failY < 3) continue; cand.push({ d, s, stg, p: Math.min(0.85, 0.35 + 0.5 * s.ripe / 3) }); }
@@ -135,19 +286,19 @@ A.year = function* (P) {
 // 장면이 끝날 때(engine/chain.js D.onEnd): S.v.arcOk면 단계를 넘고, S.v.arcEnd면 그 까닭으로 닫고, 아니면 실패로 적어 몇 해 뒤 다시 온다
 A.stageDone = function (P, S) {
   const id = S.v.arcId, s = P.arcs && P.arcs[id], d = A.byId(id); if (!s || !d) return;
-  for (const k of ['style', 'ready', 'loyal', 'will']) if (S.v[k] != null) s.v[k] = S.v[k]; // 다음 단계 장면이 읽는 값
+  for (const k of ['style', 'ready', 'loyal', 'will', 'rush', 'drew', 'mercy', 'res', 'champId', 'champ', 'champEp', 'wallY', 'winY', 'childId', 'endY', 'siegeY', 'foster']) if (S.v[k] != null) s.v[k] = S.v[k]; // 다음 단계 장면과 결말이 읽는 값
   if (S.n && S.n.rival) s.v.rival = S.n.rival;
   s.at = { age: P.age, place: P.place, fid: P.member ? P.member.fid : null, kind: P.member ? P.member.kind : null, wealth: P.wealth }; // 회상 웹툰(v2/recap.js)이 이 시나리오의 마지막 장면을 그때의 나이·곳으로 그린다
-  if (S.v.arcEnd) { A.close(P, id, S.v.arcEnd); return; }
+  if (S.v.arcEnd) { A.close(P, id, S.v.arcEnd, true); return; }
   if (S.v.arcOk) {
     s.st = Math.max(s.st, S.v.arcSt); s.ripe = 0; s.failY = null; cnt(A.stats.pass, id + ':' + d.stages[s.st].k);
-    if (s.st >= d.stages.length - 1) { s.done = true; if (S.v.arcFinal) s.end = S.v.arcFinal; }
+    if (s.st >= d.stages.length - 1 || S.v.arcStop) { s.done = true; s.fin = true; if (S.v.arcFinal) s.end = S.v.arcFinal; } // arcStop: 이 단계에서 길이 끝난다(살려 보낸 원수에게는 대물림이 없다)
     return;
   }
   s.fails = (s.fails || 0) + 1; s.failY = P.year; s.ripe = 0; cnt(A.stats.fail, id + ':' + d.stages[s.st + 1].k);
   if (s.fails >= 3) s.done = true; // 같은 문턱에서 세 번 넘어지면 그 자리에서 멈춘다
 };
-A.close = function (P, id, why) { const s = P.arcs && P.arcs[id]; if (!s || s.end) return; if (why === 'left' && s.st < 0) { s.void = true; s.done = true; return; } s.end = why; s.endY = P.year; cnt(A.stats.end, id + ':' + why); }; // 장면 한 번 없이 닫히는 길은 결말을 남기지 않는다
+A.close = function (P, id, why, scene) { const s = P.arcs && P.arcs[id]; if (!s || s.end) return; if (!scene && s.st < 0 && !s.fails) { s.void = true; s.done = true; return; } s.end = why; s.endY = P.year; s.done = true; cnt(A.stats.end, id + ':' + why); }; // 장면 한 번 없이 닫히는 길은 결말을 남기지 않는다
 
 // ---------- 결말 ----------
 // 열린 시나리오마다 결말 하나. reached: 마지막 단계까지 갔는가, near: 마지막 문턱 앞에서 멈췄는가
@@ -156,8 +307,8 @@ A.endings = function (P) {
   for (const d of A.defs) {
     const s = P.arcs && P.arcs[d.id]; if (!s || s.void) continue;
     const e = d.endOf(P, s); if (!e) continue;
-    const last = d.stages.length - 1, reached = s.st >= last || (d.id === 'unify' && !!P.flags.unified);
-    out.push({ id: d.id, arc: d.n, g: e[0], n: e[1], t: LIFE.numFix ? LIFE.numFix(e[2]) : e[2], st: s.st, stage: s.end && s.st + 1 <= last ? d.stages[s.st + 1].k : s.st >= 0 ? d.stages[s.st].k : null, // 닫힌 시나리오는 넘어진 단계, 아니면 마지막으로 넘은 단계 reached, near: !reached && s.st >= last - 1, end: s.end || null, at: s.at || null,
+    const last = d.stages.length - 1, goal = d.goal != null ? d.goal : last, reached = s.st >= goal || !!s.fin || (d.id === 'unify' && !!P.flags.unified);
+    out.push({ id: d.id, arc: d.n, g: e[0], n: e[1], t: LIFE.numFix ? LIFE.numFix(e[2]) : e[2], st: s.st, stage: s.end && !s.fin && s.st + 1 <= last ? d.stages[s.st + 1].k : s.st >= 0 ? d.stages[s.st].k : null, /* 닫힌 시나리오는 넘어진 단계, 아니면 마지막으로 넘은 단계 */ reached, near: !reached && s.st >= goal - 1, end: s.end || null, at: s.at || null, fam: d.fam, covers: !!(d.covers && d.covers(s, P)),
       miss: !reached && s.st >= 0 && !['decline', 'left'].includes(s.end) && d.missOf ? d.missOf(P, s) : null }); // 닿지 못한 결말: 끝내 앉지 못한 자리(생이 끝난 뒤에만 보인다)
   }
   return out;
