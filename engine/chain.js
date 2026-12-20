@@ -41,8 +41,8 @@ function* interrupts(P, S, mo) {
     }
     if (D.camp && S.v && S.v.endK) { yield* end(P, S, { t: '싸움이 멎은 뒤에 크게 다쳤다. 공을 세는 자리에는 들것에 실려 가지 못했다. 함께하던 이들도 저마다 제 자리로 돌아갔다.', quit: true }); return 'stop'; }
     if (D.camp) { S.paused = true; S.pausedAt = now(P); i.say(P, fillS(P, S, D.camp), 'muted', mo); return 'stop'; } // 전장에서 다치면 떠나는 게 아니라 후방 막사로 옮겨진다
-    const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: D.n, text: `몸이 너무 안 좋다. 「${D.n}」의 길을 이어 가기 전에 요양부터 해야 할 것 같다.`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
-    if (ch === 0) { S.paused = true; i.say(P, `「${D.n}」의 길을 잠시 접고 몸을 추스르기로 했다.`, 'muted', mo); return 'stop'; }
+    const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: D.n, text: `몸이 너무 안 좋다. 벌여 둔 일을 이어 가기 전에 요양부터 해야 할 것 같다.`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
+    if (ch === 0) { S.paused = true; i.say(P, '벌여 둔 일은 잠시 미루고 몸을 추스르기로 했다.', 'muted', mo); return 'stop'; }
     i.say(P, '이를 악물고 길을 이었다.', 'muted', mo);
     if (P.R() < 0.3) i.hurtMe(P, P.hurt, { why: '다친 몸으로 무리해서' });
   }
@@ -76,7 +76,7 @@ C.month = function* (P, mo) {
       if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }
       else if (S.until && now(P) > S.until) { /* 앓는 사이 때를 놓쳤다: 다시 오르지 않고 아래에서 끝낸다 */ }
       else if (D.resume) { const go = D.resume(P, S, I()); if (go) S.step = go; }
-      else I().say(P, `몸이 나았다. ${LIFE.agoText ? LIFE.agoText(P, Math.floor(S.since / 12), S.since % 12) : ''} 시작한 「${D.n}」의 길에 다시 올랐다.`, 'recall', mo); }
+      else I().say(P, `몸이 나았다. ${LIFE.agoText ? LIFE.agoText(P, Math.floor(S.since / 12), S.since % 12) : ''} 시작한 일을 다시 이어 갔다.`, 'recall', mo); }
     return;
   }
   if (S.until && now(P) > S.until) { yield* end(P, S, { t: D.late || '너무 늦었다. 누군가 먼저 끝을 보았다는 소식이 들렸다.', quit: !!D.lateQuit }); return; }
@@ -84,10 +84,10 @@ C.month = function* (P, mo) {
   // 풀려날 때까지 기다리고, 반년을 넘기면 그사이 일이 흩어진 것으로 접는다
   if (P.jail || P.captivity) {
     if (S.heldAt == null) S.heldAt = now(P);
-    if (now(P) - S.heldAt >= 6) { yield* end(P, S, { t: `갇혀 지내는 사이 「${D.n}」의 일은 흩어졌다. 돌아갈 자리는 이미 없었다.`, quit: true }); }
+    if (now(P) - S.heldAt >= 6) { yield* end(P, S, { t: '갇혀 지내는 사이 벌여 둔 일은 흩어졌다. 돌아갈 자리는 이미 없었다.', quit: true }); }
     return;
   }
-  if (S.heldAt != null) { S.heldAt = null; S.at = Math.max(S.at, now(P)); I().say(P, `풀려난 몸으로 「${D.n}」의 길에 다시 올랐다.`, 'recall', mo); return; }
+  if (S.heldAt != null) { S.heldAt = null; S.at = Math.max(S.at, now(P)); I().say(P, '풀려난 몸으로 하던 일을 다시 이어 갔다.', 'recall', mo); return; }
   if (P.closed) return; // 문을 건 동안에는 걸음을 떼지 않는다
   if (now(P) < S.at) return;
   if ((yield* interrupts(P, S, mo)) === 'stop') return;
@@ -205,7 +205,7 @@ function* end(P, S, o) {
   const i = I(), D = G.CHAINS[S.id];
   if (o.t && !P._od) i.say(P, fillS(P, S, o.t), o.quit ? 'muted' : 'big'); P._od = 0;
   if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, fillS(P, S, S.v.rank));
-  if (S.v.unit && !o.keepUnit) i.say(P, S.v.oathed ? `나머지 ${LIFE.menWord(S.v.unit)}은 저마다 제 자리로 돌아갔다.` : `「${D.n}」${i.J(D.n, '이가').slice(-1)} 끝나자 함께하던 ${LIFE.menWord(S.v.unit)}도 제 갈 길로 흩어졌다.`, 'muted'); // 따르게 된 이들을 빼고 남은 수라는 것이 읽히게(2026-12-09 QA: 13명 남았는데 5명이 흩어졌다)
+  if (S.v.unit && !o.keepUnit) i.say(P, S.v.oathed ? `나머지 ${LIFE.menWord(S.v.unit)}은 저마다 제 자리로 돌아갔다.` : `일이 끝나자 함께하던 ${LIFE.menWord(S.v.unit)}도 제 갈 길로 흩어졌다.`, 'muted'); // 따르게 된 이들을 빼고 남은 수라는 것이 읽히게(2026-12-09 QA: 13명 남았는데 5명이 흩어졌다)
   if (D.onEnd) D.onEnd(P, S, i, o);
   if (S.v.site && LIFE.WGL) LIFE.WGL.ended(P, S.v.site, S.v.site0, !!o.quit); // 세계에 배치된 영물·영초를 쫓은 이야기였다(engine/worldlife.js)
   if (!o.quit && !D.arc) { i.addAch(P, '이야기의 끝: ' + D.n); P.events.push(`${P.age}세에 「${D.n}」${I().J(D.n, '을를').slice(-1)} 끝까지 갔다`); }
