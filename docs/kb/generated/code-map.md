@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `f4f01d4be2131b350cb99c49c613e82fc65a2c3f2c92449cd91b3c6bdeb8cfab`
+런타임 지문: `a0a43bec0610dacb91b2fefd72c0576e5eadfc3f95eab3c2c48b4419b6d14789`
 
 ## 도메인별 핵심 경로
 
@@ -909,7 +909,7 @@ base: `(없음)`
 | [v2/engine/arcs.js](../../../v2/engine/arcs.js) | 307 | v2/index.html #265 |
 | [v2/engine/evtax.js](../../../v2/engine/evtax.js) | 161 | v2/index.html #266 |
 | [v2/engine/v2.js](../../../v2/engine/v2.js) | 1262 | v2/index.html #264 |
-| [v2/recap.js](../../../v2/recap.js) | 268 | v2/index.html #280 |
+| [v2/recap.js](../../../v2/recap.js) | 364 | v2/index.html #280 |
 | [v2/skillfx.js](../../../v2/skillfx.js) | 350 | v2/index.html #2 |
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #267 |
 | [v2/ui.js](../../../v2/ui.js) | 19 | v2/index.html #281 |

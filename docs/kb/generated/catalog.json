@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "f4f01d4be2131b350cb99c49c613e82fc65a2c3f2c92449cd91b3c6bdeb8cfab",
+  "runtimeFingerprint": "a0a43bec0610dacb91b2fefd72c0576e5eadfc3f95eab3c2c48b4419b6d14789",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -1755,7 +1755,7 @@
           "target": "data/chainbook4.js"
         },
         {
-          "src": "data/arcbook.js?v=20261220arc3",
+          "src": "data/arcbook.js?v=20261220show1",
           "target": "data/arcbook.js"
         },
         {
@@ -1851,7 +1851,7 @@
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261220arc3",
+          "src": "engine/life.js?v=20261220show1",
           "target": "engine/life.js"
         },
         {
@@ -2431,7 +2431,7 @@
           "target": "ui/cutscenes.js"
         },
         {
-          "src": "v2/recap.js?v=20261220arc3",
+          "src": "v2/recap.js?v=20261220show1",
           "target": "v2/recap.js"
         },
         {
@@ -23702,10 +23702,10 @@
     {
       "path": "docs/p33-endings.md",
       "category": "document",
-      "bytes": 18622,
+      "bytes": 21197,
       "domains": [],
-      "sha256": "fdd37baf24a53c9e3b2984f5858fddbf6eeccb14a6640f1d8a4e97651a8ab443",
-      "lines": 204,
+      "sha256": "634594faefacdd1a4e15582201648d67980beb0182d4e0dd19629b51f9d2b6fa",
+      "lines": 233,
       "title": "33단계 — 결말 시나리오와 회상 웹툰",
       "summary": "v3 엔딩은 한 생에 호 하나를 붙인다. 호는 네 축(자리·행적·소속의 끝·곁)의 조합이고, 그 위에 경지나 드문 결말이 덮개로 얹힌다. 회상 화면에는 큰일 서너 줄, 남은 사람들, 업적 도장이 글 목록으로 나온다.",
       "role": "design-reference",
@@ -23731,7 +23731,10 @@
         "8.3 마두 — 강호가 두려워한 이름",
         "8.4 은거 — 칼을 걸어 둔 뒤",
         "8.5 엔진에 더한 것",
-        "8.6 처음 잰 결과 (2026-12-20)"
+        "8.6 처음 잰 결과 (2026-12-20)",
+        "9. 엔딩 돌아보기: 한 박자씩, 끝에 요약 (2026-12-20)",
+        "9.1 결말과 업적",
+        "9.2 돌아보기 순서"
       ]
     },
     {
@@ -25336,10 +25339,10 @@
     {
       "path": "docs/v3-progress.md",
       "category": "document",
-      "bytes": 32259,
+      "bytes": 32541,
       "domains": [],
-      "sha256": "f3b59dd84cc9be4a7212372f36e46110c2772459d550a25502482bb7d0585892",
-      "lines": 336,
+      "sha256": "d4763bb66932727beeac16dd00c63bc99270fba758ea89a1f90491563f107695",
+      "lines": 337,
       "title": "v3 진행 기록",
       "summary": "설계는 [v3-design.md](v3-design.md)에 있다. 이 문서는 단계마다 무엇을 했고, 무엇으로 확인했고, 무엇이 남았는지를 적는다. 대화가 끊겨도 이 문서만 보고 이어서 할 수 있게 쓴다.",
       "role": "design-reference",
@@ -31909,20 +31912,20 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 355567,
+      "bytes": 365361,
       "domains": [
         "presentation"
       ],
-      "sha256": "f0082c0a51a1e3bb14bbd1c59269d9f8b88287817e8fad275bc18700463876b4",
-      "lines": 2446
+      "sha256": "b4b5d36565397a11808443df6c9be235f7061733794e7ab3c96f7264da8865aa",
+      "lines": 2517
     },
     {
       "path": "v2/recap.js",
       "category": "code",
-      "bytes": 22980,
+      "bytes": 32611,
       "domains": [],
-      "sha256": "05b3a6925a7e102f939306307136c83000cca7a10a84a875a283264d83031bbf",
-      "lines": 268,
+      "sha256": "7d75a50bbb4990ed64dd509fedc695ded6ec88cd99516d527cc57856cc0b3f43",
+      "lines": 364,
       "summary": "회상 웹툰(docs/p33-endings.md 5장): 한 생의 끝을 세로로 내려 읽는 컷 띠로 보여 준다. 태어남 → 큰일 서너 컷 → 시나리오 컷 → 가장 큰 싸움 → 마지막 → 호 → 남은 사람들 → 닿은 결말. 컷은 캔버스로 한 번 그린다. 화면에는 그 컷을 띠로 붙이고, 내려받기는 같은 컷을 한 장으로 잇는다(화",
       "registrations": [],
       "loadedBy": [
