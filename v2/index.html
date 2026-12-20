@@ -555,6 +555,18 @@ body{background:var(--bg);color:var(--ink)}
 .digest .dg-f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
 .digest .dg-f span{font:12.5px "Noto Sans KR",sans-serif;color:#a8977a}
 .scene-line.flow-line{font-size:15px;color:#7a6a52}
+/* 사람 쪽지(2026-12-20) */
+.whofacts{font:13px/1.55 "Noto Sans KR",sans-serif;color:#c9b48f;margin:3px 0 2px;cursor:pointer}.whofacts u{text-decoration:none;color:#e0b35a;margin-left:4px;font-size:12px}
+.ask:not(.scene-decision *) .whofacts{color:#6b5a42}
+[data-pcard]{cursor:pointer}.who [data-pcard]{border-bottom:1px dotted currentColor}
+.opts button small.owho{display:block;font:12.5px/1.4 "Noto Sans KR",sans-serif;opacity:.72;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.resb p.learn,.rlines p.learn{font:14px/1.6 "Noto Sans KR",sans-serif;color:#e0b35a;border-left:3px solid #8a6a3a;padding-left:10px}
+#pcard{position:fixed;inset:0;z-index:120;background:#1a140d99;display:none;align-items:center;justify-content:center;padding:16px}#pcard.on{display:flex}
+#pcard .pc-in{width:min(440px,100%);max-height:84vh;overflow:auto;background:#fbf6ea;color:#2b2118;border-radius:12px;padding:18px 20px;box-shadow:0 20px 70px #0006}
+#pcard .pc-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}#pcard .pc-h img{width:56px;height:56px;object-fit:cover;object-position:top;border-radius:50%;background:#e9dfcb}
+#pcard .pc-h b{display:block;font:700 19px "Gowun Batang",serif}#pcard .pc-h small{color:#7a6a52;font-size:13px}
+#pcard dl{display:grid;grid-template-columns:104px 1fr;gap:6px 10px;margin:0;font-size:14px;line-height:1.55}#pcard dt{color:#8a6a3a;font-weight:700;font-size:12.5px;padding-top:2px}#pcard dd{margin:0}
+#pcard .pc-x{margin-top:14px;width:100%;padding:10px;border:1px solid #cdbd99;border-radius:8px;background:#fff;cursor:pointer;font-size:14px}
 .gap.dgmini{flex-direction:column;align-items:flex-start}.gap.dgmini span+span::before{content:none}.gap.dgmini em{font-style:normal;font-weight:700;color:#8a6a3a;margin-right:4px}
 @media(max-width:700px){.digest .dg-r{grid-template-columns:46px 1fr;gap:8px}.digest .dg-r p{font-size:15px}}
 /* 선택지 단추: 글 아래 빈 높이를 없앤다(2026-12-07 사용자: 높이가 너무 많다) */
@@ -1305,9 +1317,9 @@ function story() {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
     const pgs = askPages(q.text, q.options.length, q.stake); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
-    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(askHead(q))}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${esc(who.name)}${whoTail(who)}</div>` : ''}${qp === 0 ? whoNote(q, who) : ''}${qp === 0 ? gapHTML(cur.gap) + miniHTML(cur.mini) + leadHTML(q.lead) : ''}${gistHTML(q, pgs, qp)}${(() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
+    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(askHead(q))}${q.month ? ' · ' + q.month + '월' : ''}</div>${who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}<span data-pcard="${esc(who.name)}">${esc(who.name)}</span>${whoTail(who)}</div>` : ''}${qp === 0 ? whoNote(q, who) + whoFacts(who) : ''}${qp === 0 ? gapHTML(cur.gap) + miniHTML(cur.mini) + leadHTML(q.lead) : ''}${gistHTML(q, pgs, qp)}${(() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
       ${qp < pgs.length - 1 ? '' : q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
-      ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${replyHTML(o, q)}</span></button>`).join('')}</div>`}</div>`;
+      ${qp < pgs.length - 1 ? '' : `<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${replyHTML(o, q)}${optWho(o)}</span></button>`).join('')}</div>`}</div>`;
   } else if (cur && cur.type === 'res' && cur.r._digest) {
     h += digestHTML(cur.r._digest, cur.step);
   } else if (cur && cur.type === 'res') {
@@ -1463,6 +1475,52 @@ function tSum() {
     ${P.ledger ? `<div class="h5">지난해 살림</div><div class="kv"><span>들어온 돈</span><b>${P.ledger.in.map(x => `${esc(x[0])} ${L.money(x[1])}`).join(', ') || '없음'}</b><span>나간 돈</span><b>${P.ledger.out.map(x => `${esc(x[0])} ${L.money(x[1])}`).join(', ') || '없음'}</b></div>` : ''}`;
 }
 // 26단계 누가 누구인지: 이름 뒤에 나와의 관계와 직함을 붙이고, 처음 나온 사람·오랜만에 보는 사람은 한 줄로 소개한다(engine/orgs.js)
+// 사람 쪽지(2026-12-20 사용자: 이벤트 대화에서 정보를 너무 못 얻는다). 인연 탭에만 있던 「아는 만큼의 사람 정보」(L.npcInfo, 앎의 정도에 따라 가린다)를
+// 대화창에서 바로 보인다: 상대 이름 밑 한 줄, 사람을 고르는 선택지 밑 한 줄, 이름을 누르면 아는 것 전부. 새로 알게 된 것은 결과창에 적는다
+function pInfo(n) { const P = P_(); if (n && P && !(P.bonds || []).includes(n)) n = (P.bonds || []).find(b => b.name === n.name && (n.id == null || b.id === n.id)) || (P.bonds || []).find(b => b.name === n.name); /* 사건 쪽이 인연의 사본을 들고 오기도 한다 */ if (!n || !P || !L.npcInfo) return null; const face = faceNow(n); if (face && L.REL && L.REL.see) L.REL.see(P, n); try { return L.npcInfo(P, n).filter(([k, v]) => v && !/^아직 모른다/.test(String(v))).map(([k, v]) => [k, face ? String(v).replace(/^마지막으로 알기로는\s*/, '') : v]); } catch (e) { return null; } }
+// 지금 갈림길에서 마주한 사람(서신·부고로만 닿은 경우는 빼고)은 「마지막으로 알기로는」이 아니라 지금 본 모습이다
+function faceNow(n) { const q = cur && cur.type === 'ask' && cur.q, w = q && (q.who || q.npc); return !!(w && n && w.name === n.name && !/부고|기별|서신|편지|전갈|소식이 (왔|닿)/.test(plain(String(q.text || '')))); }
+const pRow = (rs, k) => { const r = rs && rs.find(x => x[0] === k); return r ? String(r[1]) : ''; };
+function pNews(n) { const P = P_(), xs = (n.log || []).filter(x => /^\d+년 /.test(x)), last = xs[xs.length - 1]; if (!last || !P) return ''; const y = +last.match(/^(\d+)년/)[1]; return P.year - y <= 2 ? last.replace(/^\d+년\s*/, '').replace(/[.。]\s*$/, '') : ''; }
+function pBond(name) { const P = P_(); return P && name ? (P.bonds || []).find(b => b.name === name) : null; }
+function pJob(rs) { const j = pRow(rs, '하는 일'); if (!j) return ''; const segs = j.split(' · '); return (j.length <= 22 ? j : segs.slice(-2).join(' ')).replace(/\(.*?\)/g, ''); }
+function whoFacts(n) {
+  const rs = pInfo(n); if (!rs) return ''; n = pBond(n.name) || n;
+  // 알 만큼만: 사이의 온도, 아는 경지·성정, 요즘 들려온 소식, 없으면 지난번에 함께한 일. 하는 일은 이름 줄(whoTail)에 이미 있다
+  const warm = pRow(rs, '사이').split(' · ')[1] || '', rawRealm = pRow(rs, '경지'), realm = /^마지막으로|무공을 모른다/.test(rawRealm) ? '' : rawRealm, temper = pRow(rs, '성정'), news = pNews(n);
+  const lastDone = (pRow(rs, '함께한 일').split(' / ').map(x => x.replace(/^\d+세\s*·\s*/, '').split(' — ')[0].trim()).filter(x => x && !/^(찾아가|\d)/.test(x) && x.length <= 16).pop() || '');
+  const bits = [warm, realm && !(news && news.includes(realm.split(/[로으 ]/)[0])) ? realm : '', temper, news ? '요즘 ' + news : lastDone ? `지난번 「${lastDone}」` : ''].filter(Boolean);
+  return bits.length ? `<div class="whofacts" data-pcard="${esc(n.name)}">${bits.map(esc).join(' · ')} <u>더 보기</u></div>` : '';
+}
+function optWho(o) { // 사람을 고르는 선택지: 그 사람과의 사이와 요즘 소식(없으면 하는 일)
+  const P = P_(), t = plain(String(o[0] || '')); if (!P) return '';
+  const b = (P.bonds || []).filter(b => b.name && b.name.length >= 2 && t.includes(b.name)).sort((x, y) => y.name.length - x.name.length)[0];
+  const rs = b && pInfo(b); if (!rs) return '';
+  const warm = (pRow(rs, '사이').split(' · ')[1] || ''), news = pNews(b), job = pJob(rs);
+  const bits = [warm, news ? '요즘 ' + news : job].filter(Boolean); return bits.length ? `<small class="owho">${esc(bits.join(' · '))}</small>` : '';
+}
+function pCard(name) {
+  const n = pBond(name), rs = n && pInfo(n); if (!rs) return;
+  let el = $('pcard'); if (!el) { el = document.createElement('div'); el.id = 'pcard'; document.body.append(el); el.onclick = e => { if (e.target === el || e.target.closest('.pc-x')) el.classList.remove('on'); }; }
+  const news = (n.log || []).filter(x => /^\d+년 /.test(x)).slice(-3);
+  el.innerHTML = `<div class="pc-in"><div class="pc-h">${imgTag(npcFace(n, P_()))}<div><b>${esc(n.name)}</b><small>${esc(pRow(rs, '사이'))}</small></div></div><dl>${rs.filter(([k]) => !/^(사이|함께한 일)$/.test(k)).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${news.length ? `<dt>들려온 소식</dt><dd>${news.map(esc).join('<br>')}</dd>` : ''}</dl><button type="button" class="pc-x">닫기</button></div>`;
+  el.classList.add('on');
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pcard]'); if (!t) return; e.stopPropagation(); e.preventDefault(); pCard(t.dataset.pcard); }, true);
+// 이 일에 나오는 사람들의 「아는 것」을 갈림길 때 적어 두었다가, 결과에서 새로 드러난 것만 적는다(찾아가 이야기해도 「별 말은 없었다」로 끝나 알게 되는 것이 없었다)
+let askKnow = null;
+function knowSnap(q) {
+  const P = P_(); if (!P || !q) return null; const t = plain(String(q.text || '')) + ' ' + (q.options || []).map(o => plain(String(o[0] || ''))).join(' '), who0 = q.who || q.npc, who = who0 && (pBond(who0.name) || who0);
+  const ppl = (P.bonds || []).filter(b => b.name && b.alive !== false && (b === who || (b.name.length >= 2 && t.includes(b.name))));
+  return ppl.slice(0, 6).map(b => ({ b, rows: Object.fromEntries(pInfo(b) || []) }));
+}
+const KNOW_KEYS = ['성정', '사연', '좋아하는 것', '싫어하는 것', '경지', '병기술', '출신', '사는 곳'];
+function knowLearned() {
+  if (!askKnow) return []; const out = [];
+  for (const { b, rows } of askKnow) { const now = Object.fromEntries(pInfo(b) || []), got = KNOW_KEYS.filter(k => now[k] && now[k] !== rows[k] && !/^마지막으로 알기로는/.test(now[k]));
+    if (got.length) out.push({ t: `<b>${esc(b.name)}</b>에 대해 새로 안 것 — ${got.slice(0, 3).map(k => `${k}: ${esc(String(now[k]).replace(/\.$/, ''))}`).join(' · ')}`, cls: 'learn' }); }
+  askKnow = null; return out;
+}
 function whoTail(n) { const P = P_(), rel = L.ORG ? L.ORG.relWord(P, n) : '', job = n.title || n.role || ''; const parts = [rel, job && job !== rel && !job.endsWith(rel) ? job : '', n.group ? '「' + n.group + '」' : ''].filter(Boolean); return parts.length ? ' · ' + parts.map(esc).join(' · ') : ''; }
 function whoNote(q, n) { if (!n || !L.ORG) return ''; if (q._note === undefined) { const far = /부고|기별|서신|편지|전갈|소식이 (왔|닿)/.test(plain(String(q.text || ''))), sy = n.seenY; q._note = L.ORG.whoNote(P_(), n) || ''; if (far) { n.seenY = sy; q._note = q._note.replace(/^\d+년 만에 보는 [^.]*\.\s*/, ''); } /* 부고·기별로만 닿은 사람은 「N년 만에 보는」이 아니고, 본 것으로 적지도 않는다(2026-12-16 1배 QA) */ if (/처음 (만났|얽혔)다/.test(plain(String(q.text || '')))) q._note = q._note.replace(/\s*\d+살 때 「[^」]*」 (때|일로) 처음 얽혔다\./, '').replace(/^\d+년 전에 처음 알게 된 /, ''); if (/만에 (보는|만난|다시 보|찾아)/.test(plain(String(q.text || '')))) q._note = q._note.replace(/^\d+년 만에 보는 [^.]*\.\s*/, ''); } /* 본문이 첫 만남을 말하면 머리말에서 뺀다(2026-12-08 QA: 은인에게 안부, 같은 말 두 번) */ return q._note ? `<div class="whonote">${esc(q._note)}</div>` : ''; }
 const BOND_GROUPS = ['집안', '마음', '사문·소속', '내 사람', '강호'];
@@ -2102,10 +2160,10 @@ function showGrow() {
 const hooks = {
   onCombat(spec, gP) { return openBout(spec, gP); },
   onTick(k) { achWatch(); if (k === 'start' || k === 'month' || k === 'year') growTick(k); if (k === 'end') { achQ.length = 0; $('decision').className = 'hide'; return; } if (k === 'month' && ++tick % (Game.speed >= 50 ? 12 : Game.speed >= 3 ? 3 : 1)) return; if (!cur || cur.type !== 'ask') draw(); },
-  onAsk(q, face) { senseOnce(q); return new Promise(res => { const gP = P_(), d = !Game.auto && !(Game.demo && !Game.demo.hit) && !(cur && cur.type === 'res') ? stretchDigest(gP, q.month) : null; const open = () => { cur = { type: 'ask', q, face, gap: null }; if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; stretchStart(P_()); res(v); }; draw(); }; if (d && d.pages.flat().length > 2) openDigest(d, open); else { stretchStart(gP); open(); if (d) { cur.mini = d; draw(); } } }); },
+  onAsk(q, face) { senseOnce(q); return new Promise(res => { const gP = P_(), d = !Game.auto && !(Game.demo && !Game.demo.hit) && !(cur && cur.type === 'res') ? stretchDigest(gP, q.month) : null; const open = () => { { const ks = knowSnap(q) || []; askKnow = (askKnow || []).concat(ks.filter(x => !(askKnow || []).some(y => y.b === x.b))); } cur = { type: 'ask', q, face, gap: null }; /* 이어지는 갈림길(찾아가기→무엇을)에서도 처음 본 때를 기준으로 둔다 */ if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; stretchStart(P_()); res(v); }; draw(); }; if (d && d.pages.flat().length > 2) openDigest(d, open); else { stretchStart(gP); open(); if (d) { cur.mini = d; draw(); } } }); },
   onAutoEnd() { bar(); story(); },
   onAutoResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); },
-  onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); r.at = allLines(P_()).length; seenAt = r.at; stretchStart(P_()); results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; newsMark(); res(); draw(); } }; stick = true; draw(); }); }, /* 결과 대화창에서 읽은 줄은 소식으로 다시 띄우지 않는다 */ // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
+  onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); { const kl = knowLearned(); if (kl.length) r.lines = (r.lines || []).concat(kl); } r.at = allLines(P_()).length; seenAt = r.at; stretchStart(P_()); results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; newsMark(); res(); draw(); } }; stick = true; draw(); }); }, /* 결과 대화창에서 읽은 줄은 소식으로 다시 띄우지 않는다 */ // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
   onDemo(D) { if (D.s) { tab = D.s; layoutTab(); } draw(); },
   onEnd(e, info) {
     const P = P_(), heirs = L.heirs ? L.heirs(P) : [];
