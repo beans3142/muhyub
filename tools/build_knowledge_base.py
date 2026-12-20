@@ -166,6 +166,7 @@ def build():
                 loads = []
                 for src in parser.scripts:
                     target = resolve(p, src, parser.base)
+                    if target and target.startswith('_vercel/'): target = None  # 배포 때 Vercel이 내주는 웹 분석 스크립트: 저장소 밖
                     loads.append({'src': src, 'target': target})
                     if target:
                         edges.append({'source': p, 'target': target, 'kind': 'script-src', 'exists': (ROOT / target).is_file()})

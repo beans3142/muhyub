@@ -951,19 +951,21 @@ E.push({
 });
 
 // 혼약 그 뒤
+// 혼약은 그 사람의 집안 일이다. 세가 사람이면 그 세가가 곧 집안이고, 문파·방파 사람이면 그의 본가다
+const kinOf = x => { const f = x.w.F[x.p.fid]; return f && f.cat === '세가' ? { n: x.fn(x.p.fid), of: `${x.fn(x.p.fid)}의 `, w: '문중' } : { n: '그의 집안', of: '그의 집안 ', w: '집안' }; };
 E.push({
   id: 'tie.later.wedding', on: 'later', age: [16, 95],
   when: x => !!x.p && !x.p.dead,
   ask: x => x.d.run ? '쫓는 사람들' : x.d.ok ? '조건' : '혼례 뒤',
   text: x => x.d.run
-    ? `고개를 넘어 숨어 산 지 한 해, ${x.fn(x.p.fid)} 사람들이 마을 어귀에 나타났다. 앞장선 사람이 ${x.J(x.bare(x.p), '을를')} 불렀다. "집으로 돌아가자. 혼약한 집안에서 우리 문중을 들쑤시고 있다."`
+    ? `고개를 넘어 숨어 산 지 한 해, ${kinOf(x).n} 사람들이 마을 어귀에 나타났다. 앞장선 사람이 ${x.J(x.bare(x.p), '을를')} 불렀다. "집으로 돌아가자. 혼약한 집안에서 우리 ${kinOf(x).w}을 들쑤시고 있다."`
     : x.d.ok
-      ? `${x.fn(x.p.fid)}의 어른이 약속대로 나를 불렀다. "혼인은 허락하지. 다만 자네가 우리 집 사람이 되어야 하네. ${x.P.member ? '지금 몸담은 곳을 떠나' : '떠돌던 걸음을 접고'} 우리 문중에 들어와 살게."`
+      ? `${kinOf(x).of}어른이 약속대로 나를 불렀다. "혼인은 허락하지. 다만 자네가 우리 집 사람이 되어야 하네. ${x.P.member ? '지금 몸담은 곳을 떠나' : '떠돌던 걸음을 접고'} 우리 ${kinOf(x).w}에 들어와 살게."`
       : `${x.J(x.nm(x.p), '이가')} 혼례를 치른 지 한 해가 지났다. 그가 볼일을 핑계로 나를 찾아왔다. 얼굴이 수척했다.`,
   opts: [
     { t: '그를 지킨다', hint: '쫓는 자들과 칼을 섞는다', if: x => !!x.d.run,
       go: function* (x, fx) {
-        const r = yield* fx.fight(npc(fx, `${x.fn(x.p.fid)}의 사람들`, [0, 1], x.p.fid), '마을 어귀');
+        const r = yield* fx.fight(npc(fx, `${kinOf(x).of}사람들`, [0, 1], x.p.fid), '마을 어귀');
         if (!x.P.alive) return;
         if (fx.win(r)) { fx.tie(x.p, '정', '쫓아온 집안 사람들을 막았다'); fx.rep(x.p.fid, -15); fx.say(`그들은 물러났다. 그는 내 소매를 붙잡고 떨었다. "이제 정말 돌아갈 데가 없소." 그 말 끝에 그가 웃었다.`, 'ok'); }
         else { fx.hurt(1, '쫓아온 집안 사람들에게 졌다'); fx.harm(x.p, '다침'); drop(x, x.p, '정'); fx.say(`그들은 그를 끌고 갔다. 마차 창으로 그의 손이 한 번 나왔다 들어갔다.`, 'ng'); }
@@ -974,7 +976,7 @@ E.push({
         else { drop(x, x.p, '정'); fx.say(`어른은 그를 안채로 들여보내고 나를 문밖에 세웠다. 그 문은 다시 열리지 않았다.`, 'ng'); }
       } },
     { t: '조건을 받아들인다', hint: '내 지금 자리를 내려놓는다', if: x => !x.d.run && !!x.d.ok,
-      go: function* (x, fx) { fx.tie(x.p, '정', '그 집 사람이 되기로 했다'); fx.mem('tieMarriedIn'); myRep(x, fx, -10); fx.say(`어른이 처음으로 웃었다. 그날 밤 그는 내 손바닥에 자기 집 문중의 글자를 손가락으로 썼다. "이제 이게 당신 이름 앞에 붙소."`, 'ok'); } },
+      go: function* (x, fx) { fx.tie(x.p, '정', '그 집 사람이 되기로 했다'); fx.mem('tieMarriedIn'); myRep(x, fx, -10); fx.say(`어른이 처음으로 웃었다. 그날 밤 그는 내 손바닥에 자기 집안의 글자를 손가락으로 썼다. "이제 이게 당신 이름 앞에 붙소."`, 'ok'); } },
     { t: '조건만은 거절한다', hint: '', if: x => !x.d.run && !!x.d.ok,
       go: function* (x, fx) {
         if (hot(x.p)) { fx.tie(x.p, '정', '집안 조건을 거절했어도 곁에 남았다'); fx.rep(x.p.fid, -8); fx.say(`어른이 상을 내리쳤다. 그런데 그가 내 옆으로 와서 섰다. "그럼 나도 이 집 사람 안 하겠소." 어른의 얼굴이 하얗게 질렸다.`, 'act'); }

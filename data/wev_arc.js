@@ -21,6 +21,8 @@ const blood = x => { const a = x.a; if (!a) return '지난 일'; if (a.victim &&
 const myIs = (x, f) => !!(x.myF && f && x.myF.id === f.id);
 // 세력의 결에 맞는 낱말(사문·가문·신교·패). 정파 문파 말투를 세가·사파·마교에 그대로 쓰지 않는다
 const HW = f => WG().words(f || {});
+// 다투는 자리: 수장의 다음 자리, 아니면 이름난 세력의 빈 장로 자리
+const seatTxt = x => (x.a && x.a.seat === '장로' ? `빈 ${HW(x.A)[1]} 자리` : x.a && x.a.seat === '후계' ? `${HW(x.A)[2]} 자리` : '다음 자리');
 const kindOf = f => (!f ? 'sect' : f.cat === '세가' ? 'house' : f.t === '마' ? 'cult' : (f.t === '사' || f.t === '암') ? 'gang' : 'sect');
 const LEX = {
   sect: { us: '사문', sr: '사형', jr: '사제', mate: '같은 문하 사제', peer: '같은 문하 사람', bros: '사형제들', grunt: '문도' },
@@ -429,7 +431,7 @@ E.push({
   id: 'arc.heir.pickSide', on: 'arc', k: ['후계'], st: [0, 1], side: 'mine', who: 'member', age: [16, 70],
   when: x => up(x.pa) && up(x.pb),
   ask: '두 사람의 술병',
-  text: x => `다음 자리를 두고 ${x.A.n} 문도들이 둘로 갈렸다. 그날 저녁 ${x.J(x.short(x.pa), '이가')} 술병을 들고 내 방에 왔고, 이튿날 아침에는 ${x.short(x.pb)} 쪽 사형이 찾아와 같은 말을 했다. "어느 쪽에 설지 이제 정해야 하네."`,
+  text: x => `${seatTxt(x)}를 두고 ${x.A.n} 사람들이 둘로 갈렸다. 그날 저녁 ${x.J(x.short(x.pa), '이가')} 술병을 들고 내 방에 왔고, 이튿날 아침에는 ${x.short(x.pb)} 쪽 사형이 찾아와 같은 말을 했다. "어느 쪽에 설지 이제 정해야 하네."`,
   opts: [
     { t: x => `${x.short(x.pa)} 쪽에 선다`, hint: '이기면 자리가, 지면 앙금이 남는다',
       go: function* (x, fx) {
@@ -461,7 +463,7 @@ E.push({
   id: 'arc.heir.poison', on: 'arc', k: ['후계'], st: [1, 2], side: 'near', age: [14, 80],
   when: x => x.near <= 50 && up(x.pa) && up(x.pb) && (hard(x.pa) || hard(x.pb)),
   ask: '약방의 비상',
-  text: x => `${x.A.n}에서 다음 자리를 두고 두 후계가 갈렸다는 말이 고을에 돌았다. 그 무렵 내가 드나드는 약방에 ${x.A.n} 옷을 입은 젊은이가 와서 비상을 달라고 했다. 약방 주인이 고개를 갸웃했다. 쥐를 잡기에는 너무 많은 양이었다.`,
+  text: x => `${x.A.n}에서 ${seatTxt(x)}를 두고 두 후계가 갈렸다는 말이 고을에 돌았다. 그 무렵 내가 드나드는 약방에 ${x.A.n} 옷을 입은 젊은이가 와서 비상을 달라고 했다. 약방 주인이 고개를 갸웃했다. 쥐를 잡기에는 너무 많은 양이었다.`,
   opts: [
     { t: '주인에게 팔지 말라고 귀띔한다', hint: '사러 온 사람이 눈치챌 수 있다',
       go: function* (x, fx) {
@@ -532,11 +534,11 @@ const heirWin = x => (x.pa.seat === '수장' ? x.pa : x.pb);
 const heirLose = x => (heirWin(x) === x.pa ? x.pb : x.pa);
 E.push({
   id: 'arc.heir.newHead', on: 'arc', k: ['후계'], st: [3], age: [14, 80],
-  when: x => x.done && !!x.pa && !!x.pb && [x.pa, x.pb].some(p => up(p) && p.seat === '수장') && (x.side === 'mine' || (x.near <= 50 && !heirLose(x).dead)),
+  when: x => x.done && !x.a.seat && !!x.pa && !!x.pb && [x.pa, x.pb].some(p => up(p) && p.seat === '수장') && (x.side === 'mine' || (x.near <= 50 && !heirLose(x).dead)),
   ask: '새 수장',
   text: x => {
     const wi = heirWin(x), lo = heirLose(x);
-    if (x.side === 'mine') return `${x.A.n}의 새 ${HW(x.A)[0]} 자리에 ${x.J(x.short(wi), '이가')} 올랐다. ${lo.dead ? `${x.J(x.bare(lo), '은는')} 그 자리를 보지 못하고 먼저 갔다. 그의 장례는 조용히 치러졌다.` : `${x.J(x.bare(lo), '은는')} 날이 밝기 전에 짐을 꾸렸다. ${gateOf(x.A)} 아래까지 그를 배웅하는 사람은 드물었다.`}`;
+    if (x.side === 'mine') return `${x.A.n}의 새 ${HW(x.A)[0]} 자리에 ${x.J(x.bare(wi), '이가')} 올랐다. ${lo.dead ? `${x.J(x.bare(lo), '은는')} 그 자리를 보지 못하고 먼저 갔다. 그의 장례는 조용히 치러졌다.` : `${x.J(x.bare(lo), '은는')} 날이 밝기 전에 짐을 꾸렸다. ${gateOf(x.A)} 아래까지 그를 배웅하는 사람은 드물었다.`}`;
     return `${x.A.n}의 새 ${HW(x.A)[0]} 자리에 ${x.J(x.bare(wi), '이가')} 올랐다는 말이 고을에 닿았다. 며칠 뒤 밀려난 ${x.J(x.bare(lo), '이가')} 따르는 몇과 함께 고을을 지나갔다. 해가 저물자 그들이 묵을 곳을 찾아 내 집 앞에 섰다.`;
   },
   opts: [

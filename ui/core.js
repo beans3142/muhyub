@@ -565,6 +565,8 @@ function fitFace(n, P, cand) {
     // (소림 승복 F_shaolin은 다른 절의 승려에게도 쓴다. 승복은 절마다 크게 다르지 않다)
     const own = n.fid && k.startsWith(`F_${n.fid}_`);
     if (/^F_/.test(k) && !own && m.cls !== 'monk') continue;
+    // 키 색 무복(K_sect_…)은 그 색을 가진 정파·도가 문파 사람에게만. 소속이 없거나 절·새외·사파 사람이 입으면 문파 색이 안 칠해져 가슴 표식이 흰 네모로 남는다
+    if (/^K_sect/.test(k)) { const kf = n.fid && L.facDef(n.fid); if (!kf || !KID_SECT(kf)) continue; }
     // 태상장로 그림(흰머리에 젊은 얼굴의 신선형)은 태상장로에게만, 태상장로는 그 그림을 먼저(장로와 섞여 나오던 문제)
     const ts = /^K_sect_ts/.test(k);
     if (ts && !/태상/.test(role)) continue;
@@ -678,7 +680,8 @@ function npcFace(n, P) {
 function npcFaceOnce(n, P) {
   n = kinFid(withFid(roleSex(n), P), P);
   const id0 = npcFace0(n, P); if (!id0 || id0[0] === 'N' || id0[0] === 'M') return id0;
-  const id = fitFace(n, P, id0); if (!id) return null;
+  // 맞는 부류 그림이 키 색 무복뿐이라 걸러졌으면(사파 곡·새외 문파) 역할 규칙이 고른 그림을 그대로 쓴다
+  const id = fitFace(n, P, id0) || (/^K_sect|^F_/.test(id0) ? null : id0); if (!id) return null;
   const wb = personWb(n, P), v = variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, wb, n.name || n.role));
   if (!/^K_sect/.test(v)) return addDirt(keyPal(v, n.name || n.role, wb), n);
   const f = n.fid && L.facDef(n.fid), pal = (f && SECT_PAL[f.id]) || 'jeong', [b, rest] = v.split('~');

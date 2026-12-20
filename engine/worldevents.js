@@ -25,6 +25,8 @@ const pn = id => (G.PLACES2[id] || {}).n || '그 고을';
 // k: 은(그가 내게 진 은혜) · 빚(내가 그에게 진 은혜) · 원(그가 내게 품은 원한) · 원수(내가 그에게 품은 원한) · 의형제 · 정(마음을 준 사이)
 const TIE_K = ['은', '빚', '원', '원수', '의형제', '정'];
 WEV.TIE_K = TIE_K;
+// 은원 → 인연 이름(생의 인연에 쓰는 말). 원수도 악연으로 둔다: 생의 원수는 복수 사건을 부르므로 그쪽 일로 남긴다
+const TIE_REL = { 은: '은혜 입은 이', 빚: '은인', 원: '악연', 원수: '악연', 의형제: '의형제', 정: '정인' };
 function addTie(P, pid, k, why) {
   if (!TIE_K.includes(k)) throw new Error('worldevents: 모르는 은원 ' + k);
   const w = P.world, p = WG().person(w, pid); if (!p) return null;
@@ -36,7 +38,13 @@ function addTie(P, pid, k, why) {
   if (k === '은') { const o = L.find(x => x.pid === pid && x.k === '원'); if (o) o.n = (o.n || 1) - 1; }
   if (k === '원') { const o = L.find(x => x.pid === pid && x.k === '은'); if (o) o.n = (o.n || 1) - 1; }
   P.wgTies = L.filter(x => (x.n || 1) > 0);
-  const n = (P.bonds || []).find(b => b.wp === pid);
+  // 은원이 생긴 세계 사람은 인연에도 오른다(사람 카드에서 찾을 수 있게). 원한은 갈등과 원한 칸으로
+  let n = (P.bonds || []).find(b => b.wp === pid);
+  if (!n && !p.dead && LIFE.WGL) {
+    n = LIFE.WGL.face(P, pid, TIE_REL[k]);
+    if (n && (k === '원' || k === '원수')) n.bond = Math.min(n.bond || 0, -30);
+    else if (n && (k === '의형제' || k === '정')) n.bond = Math.max(n.bond || 0, 40);
+  }
   if (n && LIFE.REL) {
     const d = k === '은' ? { trust: 12, affection: 6 } : k === '빚' ? { respect: 6 } : k === '원' ? { resentment: 20 } : k === '원수' ? { resentment: 8 } : k === '의형제' ? { trust: 20, affection: 15, loyalty: 10 } : { affection: 20, openness: 10 };
     LIFE.REL.record(P, n, 'world', d, why ? `${P.age}세: ${why}` : '');

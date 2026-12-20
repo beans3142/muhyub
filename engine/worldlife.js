@@ -135,6 +135,8 @@ WGL.face = function (P, pid, rel) {
   if (!n) {
     const f = w.F[p.fid], fd = i.facDef(p.fid);
     n = i.makeNpc(P, `${f ? f.n + '의 ' : ''}${WG().disp(w, p).split(' ')[0]}`, [0, 0], Object.assign({ name: p.n, band: [p.realm, p.realm] }, fd ? { fac: fd } : {}));
+    // 소속을 박아 둔다(makeNpc는 fac을 소속으로 쓰지 않는다). 없으면 그림이 엉뚱한 문파 무복으로 나온다
+    if (f) { n.fid = p.fid; n.org = f.n; }
     n.wp = pid; n.born = p.born; n.age = P.year - p.born;
     if (p.ep) n.epithet = p.ep;
   }

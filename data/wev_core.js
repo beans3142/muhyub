@@ -73,7 +73,7 @@ E.push({
     { t: '맞선다', hint: '맞서면 피를 본다',
       go: function* (x, fx) { const r = yield* fx.fight(fx.npc(`${x.fn(x.p.fid)}의 졸개`, [0, 1], x.p.fid), '골목'); if (!x.P.alive) return; if (fx.win(r)) { fx.fame(15); fx.say('둘 다 땅에 눕혔다. 그날 뒤로 그 골목에서는 아무도 나를 막지 않았다.', 'ok'); } else { fx.hurt(1, '골목에서 맞았다'); fx.say('주먹이 번갈아 날아왔다. "다음엔 혀를 뽑는다." 그 뒤로 며칠을 누워 지냈다.', 'ng'); } } },
     { t: '돈을 주고 넘어간다', hint: '', if: x => (x.P.wealth || 0) >= 2, go: function* (x, fx) { fx.money(-2); fx.say('은자를 받은 사내들이 침을 뱉고 돌아섰다.', 'muted'); } },
-    { t: '달아난다', hint: '순발이 받쳐 줘야 한다', go: function* (x, fx) { if (fx.check('순발', 50)) fx.say('담을 넘어 시장 인파 속으로 섞였다.', 'ok'); else { fx.hurt(1, '달아나다 붙잡혀 맞았다'); fx.say('세 걸음도 못 가 뒷덜미를 잡혔다. 담벼락에 몇 번 머리를 찧이고서야 놓여났다.', 'ng'); } } },
+    { t: '달아난다', hint: '순발이 받쳐 줘야 한다', go: function* (x, fx) { if (fx.check('순발', 50)) fx.say('담을 넘어 시장 인파 속으로 섞였다. 골목 끝에서 돌아보니 두 사내는 더 쫓아오지 않았다. 그 뒤로 그 골목 어귀는 돌아서 다녔다.', 'ok'); else { fx.hurt(1, '달아나다 붙잡혀 맞았다'); fx.say('세 걸음도 못 가 뒷덜미를 잡혔다. 담벼락에 몇 번 머리를 찧이고서야 놓여났다.', 'ng'); } } },
   ],
 });
 

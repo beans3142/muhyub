@@ -6,11 +6,13 @@ const WG = () => G.WORLDGEN;
 // ---------- 도우미 ----------
 // 자리 낱말: [수장, 장로, 맏 후계, 둘째 후계] (세력마다 장문인·가주·방주·교주·채주…)
 const HW = x => WG().words(x.myF || x.pf || {});
+// 다투는 자리 낱말: 수장 자리, 아니면 이름난 세력의 빈 장로 자리
+const SW = x => (x.a && x.a.seat === '장로' ? HW(x)[1] : x.a && x.a.seat === '후계' ? HW(x)[2] : HW(x)[0]);
 const folk = x => (x.myF ? WG().people(x.w, x.myF.id) : []);
 const headOf = x => folk(x).find(q => q.seat === '수장') || null;
 const headName = x => { const h = headOf(x); return h ? x.short(h) : HW(x)[0]; };
 const others = (x, seat, p) => folk(x).filter(q => q !== (p || x.p) && q.seat === seat);
-const heirs = x => folk(x).filter(q => q.seat === '후계').sort((a, b) => a.born - b.born || (a.id < b.id ? -1 : 1));
+const heirs = x => folk(x).filter(q => q.seat === '후계').sort((a, b) => (b.crown || 0) - (a.crown || 0) || a.born - b.born || (a.id < b.id ? -1 : 1));
 const rank = x => (x.P.member && x.P.member.rank) || 0;
 const monk = x => !!x.myF && x.myF.rel === '불';
 const base = x => !!x.myF && !(x.P.flags && x.P.flags.leader === x.myF.id);
@@ -647,7 +649,7 @@ E.push({
   id: 'house.arc.heir.pick', on: 'arc', k: ['후계'], st: [1], side: 'mine', who: 'member', age: [15, 70],
   when: x => base(x) && alive(x.pa) && alive(x.pb) && x.pa.fid === x.myF.id && x.pb.fid === x.myF.id,
   ask: '두 갈래 문안길',
-  text: x => `다음 ${HW(x)[0]} 자리를 두고 ${x.J(x.short(x.pa), '과와')} ${x.J(x.short(x.pb), '이가')} 저마다 사람을 모았다. 아침 문안길이 둘로 갈렸다. 내가 어느 쪽 길로 가는지 다들 보고 있었다.`,
+  text: x => `다음 ${SW(x)} 자리를 두고 ${x.J(x.short(x.pa), '과와')} ${x.J(x.short(x.pb), '이가')} 저마다 사람을 모았다. 아침 문안길이 둘로 갈렸다. 내가 어느 쪽 길로 가는지 다들 보고 있었다.`,
   opts: [['pa', 'backA', 'pb'], ['pb', 'backB', 'pa']].map(([me, bk, ot]) => ({
     t: x => `${x.short(x[me])} 쪽 길로 간다`, hint: '한쪽에 힘을 보태고, 다른 쪽은 기억한다',
     go: function* (x, fx) {
@@ -660,7 +662,7 @@ E.push({
     } })).concat([
     { t: '어느 쪽에도 서지 않는다', hint: '양쪽 모두에게 미덥지 못한 사람이 될 수 있다',
       go: function* (x, fx) {
-        if (fx.check('풍모', 55) || fx.check('지략', 60)) { fx.rep(x.myF.id, 3); fx.mem('house.heirNeutral'); fx.say(`아침마다 ${HW(x)[0]}의 처소로 곧장 문안을 갔다. 두 사람 모두 나를 붙잡지 못했지만 탓하지도 않았다. 가운데 선 사람이 하나쯤은 있어야 했다.`, 'ok'); }
+        if (fx.check('풍모', 55) || fx.check('지략', 60)) { fx.rep(x.myF.id, 3); fx.mem('house.heirNeutral'); fx.say(`아침마다 ${SW(x)}의 처소로 곧장 문안을 갔다. 두 사람 모두 나를 붙잡지 못했지만 탓하지도 않았다. 가운데 선 사람이 하나쯤은 있어야 했다.`, 'ok'); }
         else { if (proud(x.pa)) fx.tie(x.pa, '원', '후계 다툼에서 등을 돌렸다'); if (proud(x.pb)) fx.tie(x.pb, '원', '후계 다툼에서 등을 돌렸다'); fx.say(`양쪽 ${feast(x)} 어디에도 내 잔은 없었다. "줏대 없는 놈"이라는 말이 양쪽에서 동시에 나왔다.`, 'ng'); }
       } },
   ]),
@@ -706,21 +708,21 @@ E.push({
   id: 'house.arc.heir.exodus', on: 'arc', k: ['후계'], st: [3], side: 'mine', who: 'member', age: [15, 70],
   when: x => { if (!base(x) || !x.done || !x.pa || !x.pb) return false; const lo = [x.pa, x.pb].find(q => q.gone || q.fid !== x.myF.id); return !!lo && !lo.dead; },
   ask: '떠나는 사람',
-  text: x => { const lo = [x.pa, x.pb].find(q => q.gone || q.fid !== x.myF.id), wi = lo === x.pa ? x.pb : x.pa; const away = lo.fid !== x.myF.id; return `${x.J(x.short(wi), '이가')} 새 ${HW(x)[0]} 자리에 올랐다. 그날 밤 ${x.J(x.bare(lo), '이가')} 짐을 꾸려 ${away ? `${x.J(x.fn(lo.fid), '으로')} 간다고 했다` : '떠난다고 했다'}. 그를 따르던 사람 몇이 ${gate(x)} 앞에서 서성였다. 그가 나를 보고 걸음을 멈추었다.`; },
+  text: x => { const lo = [x.pa, x.pb].find(q => q.gone || q.fid !== x.myF.id), wi = lo === x.pa ? x.pb : x.pa; const away = lo.fid !== x.myF.id; return `${x.J(x.short(wi), '이가')} 새 ${SW(x)} 자리에 올랐다. 그날 밤 ${x.J(x.bare(lo), '이가')} 짐을 꾸려 ${away ? `${x.J(x.fn(lo.fid), '으로')} 간다고 했다` : '떠난다고 했다'}. 그를 따르던 사람 몇이 ${gate(x)} 앞에서 서성였다. 그가 나를 보고 걸음을 멈추었다.`; },
   opts: [
-    { t: x => `${gate(x)} 밖까지 배웅한다`, hint: x => `새 ${HW(x)[0]}의 눈에 띈다`,
+    { t: x => `${gate(x)} 밖까지 배웅한다`, hint: x => `새 ${SW(x)}의 눈에 띈다`,
       go: function* (x, fx) {
         const lo = [x.pa, x.pb].find(q => q.gone || q.fid !== x.myF.id), wi = lo === x.pa ? x.pb : x.pa;
         fx.tie(lo, '은', '떠나는 날 배웅해 주었다');
-        if (proud(wi)) { fx.tie(wi, '원', '떠나는 사람을 배웅했다'); fx.rep(x.myF.id, -4); fx.say(`마지막 고개까지 함께 걸었다. 그는 내 손을 잡고 오래 놓지 않았다. 돌아와 보니 내 이름이 새 ${HW(x)[0]}의 명단에서 한 칸 내려가 있었다.`, 'ng'); }
-        else fx.say(`마지막 고개까지 함께 걸었다. "언젠가 강호에서 만나면 ${drink(x)} 한잔 하자." 돌아오는 길에 새 ${HW(x)[0]}의 사람과 마주쳤지만 그는 아무것도 묻지 않았다.`, 'muted');
+        if (proud(wi)) { fx.tie(wi, '원', '떠나는 사람을 배웅했다'); fx.rep(x.myF.id, -4); fx.say(`마지막 고개까지 함께 걸었다. 그는 내 손을 잡고 오래 놓지 않았다. 돌아와 보니 내 이름이 새 ${SW(x)}의 명단에서 한 칸 내려가 있었다.`, 'ng'); }
+        else fx.say(`마지막 고개까지 함께 걸었다. "언젠가 강호에서 만나면 ${drink(x)} 한잔 하자." 돌아오는 길에 새 ${SW(x)}의 사람과 마주쳤지만 그는 아무것도 묻지 않았다.`, 'muted');
       } },
-    { t: x => `새 ${HW(x)[0]}에게 먼저 절하러 간다`, hint: '떠나는 사람이 본다',
+    { t: x => `새 ${SW(x)}에게 먼저 절하러 간다`, hint: '떠나는 사람이 본다',
       go: function* (x, fx) {
         const lo = [x.pa, x.pb].find(q => q.gone || q.fid !== x.myF.id), wi = lo === x.pa ? x.pb : x.pa;
         fx.tie(wi, '은', '오르던 날 먼저 절을 올렸다'); fx.merit(15);
         if (proud(lo)) fx.tie(lo, '원', '떠나는 날 등을 돌렸다');
-        fx.say(`떠나는 사람의 짐 소리를 뒤로 하고 새 ${HW(x)[0]}의 처소로 갔다. 그는 내 절을 받고 웃었다. 창밖으로 ${x.bare(lo)}의 등이 멀어지는 것이 보였다.`, 'act');
+        fx.say(`떠나는 사람의 짐 소리를 뒤로 하고 새 ${SW(x)}의 처소로 갔다. 그는 내 절을 받고 웃었다. 창밖으로 ${x.bare(lo)}의 등이 멀어지는 것이 보였다.`, 'act');
       } },
     { t: '길에 매복이 있을지 모른다고 귀띔한다', hint: '앞선 쪽이 끝을 보려 할 수도 있다',
       go: function* (x, fx) {
@@ -730,7 +732,7 @@ E.push({
           fx.say('나도 그 길을 함께 나섰다. 골짜기 어귀에서 칼을 든 자들이 기다리고 있었다.', 'act');
           const r = yield* fx.fight(fx.npc('골짜기의 복면', [0, 1], x.myF.id), '떠나는 사람의 길');
           if (!x.P.alive) return;
-          if (fx.win(r)) { fx.fame(15); fx.tie(wi, '원', '떠나는 길의 매복을 깨뜨렸다'); fx.say(`복면들이 흩어졌다. 그가 골짜기를 빠져나가며 손을 들었다. 돌아온 나를 새 ${HW(x)[0]}의 사람들이 말없이 지켜보았다.`, 'ok'); }
+          if (fx.win(r)) { fx.fame(15); fx.tie(wi, '원', '떠나는 길의 매복을 깨뜨렸다'); fx.say(`복면들이 흩어졌다. 그가 골짜기를 빠져나가며 손을 들었다. 돌아온 나를 새 ${SW(x)}의 사람들이 말없이 지켜보았다.`, 'ok'); }
           else { fx.hurt(2, '떠나는 사람의 길을 지키다 크게 다쳤다'); fx.harm(lo, '다침'); fx.say('복면의 칼에 둘 다 쓰러졌다. 그는 업혀서 산을 넘었고, 나는 나뭇꾼 손에 실려 돌아왔다.', 'ng'); }
         } else fx.say(`그는 큰길 대신 산길로 넘어갔다. 기우였는지도 모른다. 그래도 그는 고개 위에서 한 번 뒤돌아보았다.`, 'muted');
       } },
@@ -875,14 +877,19 @@ E.push({
 });
 
 // 내가 곁에 선 후계의 처지: 올랐다(won) · 밀려났다(lost) · 다툼 중(fight) · 아직 기다린다(wait)
-const seatSt = x => { const p = x.p; if (p.seat === '수장' && p.fid === x.myF.id && !p.dead && !p.gone) return 'won'; if (p.dead || p.gone || p.fid !== x.myF.id || p.seat !== '후계') return 'lost'; return x.a && !x.a.done ? 'fight' : 'wait'; };
+const seatSt = x => {
+  const p = x.p, el = x.a && x.a.seat;
+  if (el && x.a.done) return x.a.lead === p.id && (el === '장로' ? p.seat === '장로' : !!p.crown) && p.fid === x.myF.id && !p.dead && !p.gone ? 'won' : 'lost';
+  if (p.seat === '수장' && p.fid === x.myF.id && !p.dead && !p.gone) return 'won';
+  if (p.dead || p.gone || p.fid !== x.myF.id || p.seat !== '후계') return 'lost';
+  return x.a && !x.a.done ? 'fight' : 'wait'; };
 E.push({
   id: 'house.later.heirSeat', on: 'later', who: 'member',
   when: x => !!x.p && !!x.myF && !(x.P.flags && x.P.flags.leader === x.myF.id),
   ask: '자리의 끝',
   text: x => {
     const s = seatSt(x);
-    if (s === 'won') return `${x.J(x.short(x.p), '이가')} 새 ${HW(x)[0]} 자리에 올랐다. 잔치가 끝난 밤 그가 나를 불렀다. ${x.d.sold ? '"그 새벽 일은 이제 아무도 모른다. 너와 나만 빼고."' : x.d.named ? '"그때 어른 앞에서 내 이름을 꼽았다지. 다 들었다."' : '"그 문안길을 기억한다."'}`;
+    if (s === 'won') return `${x.J(x.short(x.p), '이가')} 새 ${SW(x)} 자리에 올랐다. 잔치가 끝난 밤 그가 나를 불렀다. ${x.d.sold ? '"그 새벽 일은 이제 아무도 모른다. 너와 나만 빼고."' : x.d.named ? '"그때 어른 앞에서 내 이름을 꼽았다지. 다 들었다."' : '"그 문안길을 기억한다."'}`;
     if (s === 'lost') return `내가 곁에 섰던 ${x.J(x.bare(x.p), '은는')} ${x.p.dead ? '이제 세상에 없다' : x.p.gone || x.p.fid !== x.myF.id ? `이제 ${x.myF.n}에 없다` : '다음 자리에서 밀려났다'}. 맞은편 사람들이 나를 보는 눈이 달라졌다. 저녁 식당에서 내 앞의 자리가 비었다.`;
     if (s === 'fight') return `다툼은 아직 끝나지 않았다. ${x.J(x.short(x.p), '이가')} 나를 불렀다. "${x.foe && alive(x.foe) ? x.short(x.foe) : '저쪽'} 사람들이 ${HW(x)[1]}들에게 선물을 돌린다. 우리도 손을 써야 한다. 네가 움직여 다오."`;
     return `${x.J(x.short(x.p), '이가')} 나를 불렀다. "${x.d.named ? '어른 앞에서 네가 내 이름을 꼽았다더구나. ' : ''}아직 자리는 멀다. 그사이 ${HW(x)[1]}들 마음을 얻어 두어야 한다. 네가 좀 도와 다오."`;

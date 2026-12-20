@@ -160,14 +160,22 @@ function addPerson(ctx, f, seat, o = {}) {
 const ppl = (ctx, f) => (ctx.wg.cast[f.id] || []).map(id => ctx.wg.people[id]).filter(p => p && !p.dead && !p.gone);
 const seatP = (ctx, f, seat) => ppl(ctx, f).filter(p => p.seat === seat);
 const age = (ctx, p) => ctx.year - p.born;
+const heirOrder = (ctx, f) => seatP(ctx, f, '후계').sort((a, b) => (b.crown || 0) - (a.crown || 0) || a.born - b.born || (a.id < b.id ? -1 : 1));
 const disp = (ctx, p) => {
   const f = ctx.F[p.fid]; if (!f) return p.n;
   const w = words(f);
-  if (p.seat === '후계') { const hs = seatP(ctx, f, '후계').sort((a, b) => a.born - b.born || (a.id < b.id ? -1 : 1)); return `${hs.indexOf(p) > 0 ? w[3] : w[2]} ${p.n}`; }
+  if (p.seat === '후계') {
+    // 지명받은 후계(자리 다툼에서 이긴 쪽)가 맏자리, 나머지는 나이순. 지명에서 밀린 손위 세가 자제는 장공자
+    const hs = heirOrder(ctx, f), cr = hs[0];
+    if (hs.indexOf(p) <= 0) return `${w[2]} ${p.n}`;
+    return `${f.cat === '세가' && cr.crown && p.born < cr.born ? '장공자' : w[3]} ${p.n}`;
+  }
   return `${w[SEAT_I[p.seat]] || ''} ${p.n}`.trim();
 };
 // 정해진 사람들(v2 인물)이 있는 세력: 그 세력의 후계·수장 자리는 층이 건드리지 않는다
 const fixedCast = f => (f.prestige || 1) >= 3 || (G.V2_PEOPLE || []).some(p => p.fid === f.id);
+// 장로 자리를 제자 가운데서 채우는 문파: 수장이 정해진 이름난 문파 가운데 후계를 수석·차석제자로 부르는 곳
+const seatSect = f => fixedCast(f) && words(f)[2] === '수석제자';
 function kill(ctx, p, y) { if (!p || p.dead) return; p.dead = y; }
 
 // 수장: 세계 모의의 수장을 비춘다. 정해지지 않은 수장 자리가 비면 후계가 잇는다
@@ -177,7 +185,7 @@ function syncHead(ctx, f, y) {
   if (cur && cur.n === L.name) return;
   if (cur) { cur.dead = y; } // 세계 모의에서 수장이 바뀌는 것은 죽음이다
   const heirs = seatP(ctx, f, '후계');
-  const arc = W.arcs.find(a => !a.done && a.k === '후계' && a.a === f.id);
+  const arc = W.arcs.find(a => !a.done && a.k === '후계' && !a.seat && a.a === f.id);
   if (L.dies == null && heirs.length && !fixedCast(f)) {
     // 후계 다툼이 살아 있으면 앞선 쪽이, 아니면 나이 많은 쪽이 잇는다
     let h = arc && arc.lead && W.people[arc.lead] && !W.people[arc.lead].dead ? W.people[arc.lead] : heirs.slice().sort((a, b) => a.born - b.born)[0];
@@ -218,7 +226,8 @@ function syncCast(ctx, y) {
     if (el.length < wantEl) {
       const fx = fixedElders(f, y).find(v => !ppl(ctx, f).some(p => p.n === v.name));
       if (fx && !el.some(p => p.fixed)) addPerson(ctx, f, '장로', { n: fx.name, born: fx.born, realm: Math.min(fx.realm, 6), fixed: true, nat: natOf(f) });
-      else if (!W.placed || R() < 0.35) addPerson(ctx, f, '장로');
+      // 수석·차석제자가 있는 이름난 문파의 빈 장로 자리는 바깥 사람이 아니라 제자 가운데서 찬다(아래 장로 자리 다툼)
+      else if (!(W.placed && seatSect(f) && he.filter(h => !h.fixed).length >= 2) && (!W.placed || R() < 0.35)) addPerson(ctx, f, '장로');
     }
     if (he.length < wantHe && (!W.placed || R() < 0.3)) addPerson(ctx, f, '후계');
   }
@@ -426,7 +435,7 @@ function arcCtx(ctx, arc) {
   const prev = arc.b ? W.arcs.filter(x => x !== arc && x.done && x.k === arc.k && ((x.a === arc.a && x.b === arc.b) || (x.a === arc.b && x.b === arc.a)) && x.done <= ctx.year).pop() : null;
   const again = prev ? { how: prev.how, ago: agoWord(ctx, prev.done), wonA: prev.how === '결판' ? (prev.winF ? prev.winF === arc.a : null) : null } : null;
   return scn(ctx, { _p: lead, P: facts(ctx, lead), Q: facts(ctx, pb), H: facts(ctx, hd), backer: null, winA: null, moved: null, again, A: A.n, B: B ? B.n : '', pa: pa ? disp(ctx, pa) : A.n, pb: pb ? disp(ctx, pb) : (B ? B.n : ''), pl: arc.pl ? pn(arc.pl) : pn(A.home), why: arc.whyT || '', th: arc.why || '',
-    HW: words(A)[0], hd: hd ? hd.n : '수장', hdWhy: arc.hdWhy || '늙어 기력이 쇠했다', victim: arc.victim && W.people[arc.victim] ? `${ctx.F[W.people[arc.victim].fid] ? ctx.F[W.people[arc.victim].fid].n + '의 ' : ''}${disp(ctx, W.people[arc.victim])}` : '그 사람', self: arc.victim && arc.victim === arc.pa, foe: arc.foe ? (ctx.F[arc.foe] || {}).n || '이웃' : '이웃' });
+    HW: words(A)[0], SW: arc.seat === '장로' ? words(A)[1] : arc.seat === '후계' ? words(A)[2] : words(A)[0], vac: arc.vac || '', hd: hd ? hd.n : '수장', hdWhy: arc.hdWhy || '늙어 기력이 쇠했다', victim: arc.victim && W.people[arc.victim] ? `${ctx.F[W.people[arc.victim].fid] ? ctx.F[W.people[arc.victim].fid].n + '의 ' : ''}${disp(ctx, W.people[arc.victim])}` : '그 사람', self: arc.victim && arc.victim === arc.pa, foe: arc.foe ? (ctx.F[arc.foe] || {}).n || '이웃' : '이웃' });
 }
 function beat(ctx, arc, y, ln, o = {}) {
   const mo = arc.motive;
@@ -467,8 +476,12 @@ function finishSucc(ctx, arc, h, y, natural) {
   const backer = arc.backer && ctx.F[arc.backer] && live(ctx, ctx.F[arc.backer]) && other && other.id !== h.id ? ctx.F[arc.backer] : null;
   if (backer) c.B = backer.n;
   c.backer = backer ? backer.n : null; c._p = h; c.P = facts(ctx, h); c.Q = facts(ctx, other);
-  const ln = say(T().arc.후계[3], c).t;
+  c.keep = h.id === arc.pa;
+  c.stay = !!(arc.seat && other && !other.dead && !backer && !(other.nat === '유아' || other.nat === '반골'));
+  const ln = say(T().arc[arc.seat === '장로' ? '자리' : arc.seat === '후계' ? '지명' : '후계'][3], c).t;
   beat(ctx, arc, y, { t: ln }, { ppl: [h.id].concat(other ? [other.id] : []) });
+  // 장로 자리: 이긴 쪽이 장로가 되고, 진 쪽은 성정에 따라 남아 삭이거나 떠난다
+  if (arc.seat) { if (arc.seat === '장로') h.seat = '장로'; else h.crown = y; if (other && !other.dead) tie(ctx, other.id, h.id, '원', `${c.SW} 자리`); if (c.stay) return; }
   if (other && !other.dead) { other.gone = y; if (backer) { other.fid = backer.id; other.seat = '장로'; other.gone = null; (W.cast[backer.id] = W.cast[backer.id] || []).push(other.id); W.cast[A.id] = (W.cast[A.id] || []).filter(id => id !== other.id); _.setRel(A, backer, _.rel(ctx, A, backer) - 30); other.debt = other.debt || null; const bh = seatP(ctx, backer, '수장')[0]; if (bh) tie(ctx, other.id, bh.id, '은', '받아 준 일'); tie(ctx, other.id, h.id, '원', '자리'); } }
 }
 // 진 쪽의 근거지 아닌 고을 가운데 이긴 쪽 땅에 가장 가까운 것(맞닿은 고을부터)
@@ -580,13 +593,18 @@ function stepArcs(ctx, y) {
     const rush = (arc.k === '피값' && pb && age(ctx, pb) >= 68 ? 1.6 : 1) * (tieBetween(ctx, pa, pb, ['원']) ? 1.25 : 1);
     const hot = rush * (HOT[pa ? pa.nat : '중용'] || 1) * Math.sqrt(HOT[pb ? pb.nat : '중용'] || 1) * (1 + Math.min(1, (W.ten[r] || 0) * 0.1)) * (arc.nudge > 0 ? 2 : 1) * (1 + (arc.heat || 0) * 0.5);
     // 후계 다툼의 결판은 수장 자리가 비어야 난다(syncHead). 그 전에는 피까지만
-    if (arc.k === '후계' && arc.st >= 2) continue;
-    if (R() >= BASE[arc.k][arc.st] * hot) continue;
+    if (arc.k === '후계' && arc.st >= 2) {
+      if (arc.seat && y > arc.ly && R() < 0.35) { const h = W.people[arc.lead] && !W.people[arc.lead].dead ? W.people[arc.lead] : pa; finishSucc(ctx, arc, h, y, false); }
+      continue;
+    }
+    // 자리 다툼(장로·지명)은 한 세력 안의 일이라 몇 해 안에 판이 난다
+    if (R() >= BASE[arc.k][arc.st] * hot * (arc.seat ? 2 : 1)) continue;
     budget--; arc.st++; arc.nudge = 0;
-    const L = T().arc[arc.k];
+    const L = T().arc[arc.seat === '장로' ? '자리' : arc.seat === '후계' ? '지명' : arc.k];
     const Lst = arc.k === '피값' && arc.victim === arc.pa ? Object.assign({}, L, { 0: L.self0, 1: L.self1 }) : L;
     if (arc.st === 1) {
-      if (arc.k === '후계' && !arc.backer) { const nb = actors(ctx).filter(g => g !== A && _.dist(g.home, A.home) <= 90 && _.rel(ctx, g, A) < -10 && g.state === '정상')[0]; if (nb) { arc.backer = nb.id; arc.backB = 0.3; } }
+      // 바깥 세력이 진 쪽을 받쳐 주는 것은 수장 자리 다툼에서, 결이 같거나 중립인 이웃 가운데 가깝지 않은 곳만. 절과 의원 골짜기는 남의 집 자리 싸움에 사람과 돈을 대지 않는다(정파 후계가 녹림에 몸을 맡기지는 않는다)
+      if (arc.k === '후계' && !arc.seat && !arc.backer) { const nb = actors(ctx).filter(g => g !== A && ((g.t || '정') === (A.t || '정') || g.t === '중') && g.rel !== '불' && g.id !== 'yaowang' && _.dist(g.home, A.home) <= 120 && _.rel(ctx, g, A) < 10 && g.state === '정상').sort((u, v) => _.rel(ctx, u, A) - _.rel(ctx, v, A))[0]; if (nb) { arc.backer = nb.id; arc.backB = 0.3; } }
       beat(ctx, arc, y, say(Lst[1], arcCtx(ctx, arc)), { ppl: [arc.pa, arc.pb].filter(Boolean) });
       if (B) _.setRel(A, B, _.rel(ctx, A, B) - 8);
     } else if (arc.st === 2) {
@@ -662,6 +680,32 @@ function spawnArcs(ctx, y) {
     if (W.arcs.some(x => !x.done && x.k === '후계' && x.a === f.id) || (W.cool[f.id] || 0) > y || R() > 0.05) continue;
     const arc = addArc(ctx, '후계', f.id, null, hs[0].id, hs[1].id, { hdWhy: hurt ? '크게 다쳐 자리에 누웠다' : pick(R, ['늙어 기력이 쇠했다', '해가 갈수록 기침이 잦아졌다', '근래 들어 검을 드는 날이 줄었다', '나이를 이기지 못하고 자주 앓았다', '겨울을 날 때마다 눈에 띄게 야위었다']) });
     if (arc) beat(ctx, arc, y, { t: say(T().arc.후계[0], arcCtx(ctx, arc)).t });
+  }
+  // 장로 자리: 수장이 정해진 이름난 문파에서 장로 자리가 비면 제자 가운데서 찬다.
+  // 결이 다른 후계 둘이 같은 자리를 넘보면 다툼이 되고, 아니면 윗사람들이 나이 든 쪽을 조용히 올린다
+  for (const f of actors(ctx)) {
+    if (!seatSect(f) || W.arcs.some(x => !x.done && x.k === '후계' && x.a === f.id)) continue;
+    const el = seatP(ctx, f, '장로'), hs = seatP(ctx, f, '후계').filter(h => !h.fixed && h.body === '멀쩡').sort((a, b) => a.born - b.born);
+    if (el.length >= (big(f) ? 2 : 1) || hs.length < 2) continue;
+    const gone = (W.cast[f.id] || []).map(id => W.people[id]).filter(q => q && q.seat === '장로' && q.dead && q.dead >= y - 4 && q.dead <= y).sort((a, b) => b.dead - a.dead)[0];
+    const pair = hs.flatMap((h, i) => hs.slice(i + 1).map(k => [h, k])).find(([u, v]) => u.nat !== v.nat && [u, v].some(q => q.nat === '유아' || q.nat === '반골'));
+    if (gone && pair && (W.cool[f.id] || 0) <= y && R() < 0.6) {
+      const arc = addArc(ctx, '후계', f.id, null, pair[0].id, pair[1].id, { seat: '장로', vac: gone.n });
+      if (arc) { beat(ctx, arc, y, { t: say(T().arc.자리[0], arcCtx(ctx, arc)).t }); continue; }
+    }
+    if (R() < 0.35) hs[0].seat = '장로';
+  }
+  // 지명: 수장이 정해진 이름난 세력(문파 제외)에서 수장이 늙거나 다치면, 다음을 이을 맏후계 자리(소가주·소교주·후개…)를 두고
+  // 결이 다른 후계 둘이 다툰다. 정해진 후계가 있는 세력은 건드리지 않는다
+  for (const f of actors(ctx)) {
+    if (!fixedCast(f) || seatSect(f) || W.arcs.some(x => !x.done && x.k === '후계' && x.a === f.id) || (W.cool[f.id] || 0) > y) continue;
+    const all = seatP(ctx, f, '후계'); if (all.some(h => h.fixed || h.crown)) continue;
+    const hd = seatP(ctx, f, '수장')[0], hs = all.filter(h => h.body === '멀쩡').sort((a, b) => a.born - b.born);
+    if (!hd || hs.length < 2 || (age(ctx, hd) < 55 && hd.body === '멀쩡')) continue;
+    const pair = hs.flatMap((h, i) => hs.slice(i + 1).map(k => [h, k])).find(([u, v]) => u.nat !== v.nat && [u, v].some(q => q.nat === '유아' || q.nat === '반골'));
+    if (!pair || R() > 0.12) continue;
+    const arc = addArc(ctx, '후계', f.id, null, pair[0].id, pair[1].id, { seat: '후계', hdWhy: hd.body !== '멀쩡' ? '크게 다쳐 자리에 누웠다' : pick(R, ['뒤를 정할 때가 되었다고 말했다', '해가 갈수록 기침이 잦아졌다', '근래 들어 연무장에 나오는 날이 줄었다']) });
+    if (arc) beat(ctx, arc, y, { t: say(T().arc.지명[0], arcCtx(ctx, arc)).t });
   }
   // 피값: 빚을 진 사람이 갈등을 세운다(쟁탈·경계에서 생긴 빚)
   // 끝난 피값 갈등(화해·흐지부지·사라짐 포함)의 빚은 거둔다. 그러지 않으면 같은 원한이 해마다 처음부터 다시 선다
@@ -806,7 +850,7 @@ WG.goalText = function (ctx, fid) {
     const other = arc.a === fid ? arc.b : arc.a;
     if (arc.k === '경계') return `${JJ(nm(other), '과와')} ${JJ(arc.whyT || '땅 경계', '을를')} 두고 다툰다`;
     if (arc.k === '수탈') return arc.a === fid ? `${pn(arc.pl)} 장터에 손을 뻗친다` : `${nm(arc.a)}의 손길에서 ${JJ(pn(arc.pl), '을를')} 지키려 한다`;
-    if (arc.k === '후계') return `다음 ${words(f)[0]} 자리를 두고 안이 갈렸다`;
+    if (arc.k === '후계') return arc.seat === '장로' ? `빈 ${words(f)[1]} 자리를 두고 안이 갈렸다` : arc.seat === '후계' ? `${words(f)[2]} 자리를 두고 안이 갈렸다` : `다음 ${words(f)[0]} 자리를 두고 안이 갈렸다`;
     if (arc.k === '피값') return arc.a === fid ? `${nm(arc.b)}에게 피값을 받으려 한다` : `${nm(arc.a)}의 앙갚음을 경계한다`;
   }
   const s = W.sites.find(x => x.state === 'rumor' && (x.seek || []).some(k => k.fid === fid));
