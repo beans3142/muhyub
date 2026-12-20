@@ -67,6 +67,7 @@
 | design-reference | [docs/p30-war.md](../../../docs/p30-war.md) | 30단계 — 세력전 고도화: 사기·기세·고수의 대전·전술·장비·보급 (2026-12-06) | combat |
 | design-reference | [docs/p31-epithet.md](../../../docs/p31-epithet.md) | 31단계 별호: 여러 이름, 나이에 따라 바뀌는 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름 | — |
 | design-reference | [docs/p32-rapport.md](../../../docs/p32-rapport.md) | 32단계 이어지는 사이 — 기억, 되풀이되는 만남, 먼저 찾아오는 사람, 찾아가기 | relationships |
+| design-reference | [docs/p33-endings.md](../../../docs/p33-endings.md) | 33단계 — 결말 시나리오와 회상 웹툰 | — |
 | design-reference | [docs/p4-factions.md](../../../docs/p4-factions.md) | 단계 4. 소속과 세력 | — |
 | design-reference | [docs/p5-careers.md](../../../docs/p5-careers.md) | 단계 5. 생업과 신분 | organizations |
 | design-reference | [docs/p6-bonds-fame.md](../../../docs/p6-bonds-fame.md) | 단계 6. 인연, 명성, 한 해의 일정 | — |

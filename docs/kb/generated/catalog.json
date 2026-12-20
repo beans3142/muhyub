@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "5ce4ffa7300aa25726048f835da431ff525ef6b409377e64903f1b669eebb7e0",
+  "runtimeFingerprint": "29f63bd5f9b02711e58b3000258254ed9d1b8f9d5f99cfe13a8836ac0b6f3cbf",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2123,
-    "code": 123,
+    "code": 126,
     "configuration": 4,
-    "data": 181,
-    "document": 126,
+    "data": 182,
+    "document": 127,
     "entrypoint": 15,
     "evidence": 617,
     "skill": 2,
-    "tool": 213
+    "tool": 215
   },
   "domains": [
     {
@@ -794,7 +794,7 @@
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261220b1",
+          "src": "engine/life.js?v=20261220arc1",
           "target": "engine/life.js"
         },
         {
@@ -882,7 +882,7 @@
           "target": "engine/edge.js"
         },
         {
-          "src": "engine/chain.js?v=20261216s2",
+          "src": "engine/chain.js?v=20261220arc1",
           "target": "engine/chain.js"
         },
         {
@@ -1278,7 +1278,7 @@
           "target": "ui/account.js"
         },
         {
-          "src": "ui/core.js?v=20261220we7",
+          "src": "ui/core.js?v=20261220arc1",
           "target": "ui/core.js"
         },
         {
@@ -1755,6 +1755,10 @@
           "target": "data/chainbook4.js"
         },
         {
+          "src": "data/arcbook.js?v=20261220arc1",
+          "target": "data/arcbook.js"
+        },
+        {
           "src": "data/foresight_b1.js?v=20261213evtax1",
           "target": "data/foresight_b1.js"
         },
@@ -1843,7 +1847,7 @@
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261220b1",
+          "src": "engine/life.js?v=20261220arc1",
           "target": "engine/life.js"
         },
         {
@@ -1931,7 +1935,7 @@
           "target": "engine/edge.js"
         },
         {
-          "src": "engine/chain.js?v=20261216s2",
+          "src": "engine/chain.js?v=20261220arc1",
           "target": "engine/chain.js"
         },
         {
@@ -2041,6 +2045,10 @@
         {
           "src": "engine/endv3.js?v=20261216v7d",
           "target": "engine/endv3.js"
+        },
+        {
+          "src": "engine/endarcs.js?v=20261220arc1",
+          "target": "engine/endarcs.js"
         },
         {
           "src": "engine/epithet.js?v=20261217c1",
@@ -2379,7 +2387,7 @@
           "target": "ui/account.js"
         },
         {
-          "src": "ui/core.js?v=20261220we7",
+          "src": "ui/core.js?v=20261220arc1",
           "target": "ui/core.js"
         },
         {
@@ -2393,6 +2401,10 @@
         {
           "src": "ui/mapui.js?v=20261217we2",
           "target": "ui/mapui.js"
+        },
+        {
+          "src": "ui/mapmoment.js?v=20261220mm2",
+          "target": "ui/mapmoment.js"
         },
         {
           "src": "v2/data/cast-portraits.js?v=20261213leads4",
@@ -2413,6 +2425,10 @@
         {
           "src": "ui/cutscenes.js?v=20261214qa1",
           "target": "ui/cutscenes.js"
+        },
+        {
+          "src": "v2/recap.js?v=20261220arc1",
+          "target": "v2/recap.js"
         },
         {
           "src": "v2/ui.js?v=20261215v3c",
@@ -2476,14 +2492,15 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 280917,
+      "bytes": 283295,
       "domains": [],
-      "sha256": "6c7518b16dcf9bd68e3999dd0321bcf6a42860979ccf873b0493678dd72f178c",
-      "lines": 1290,
+      "sha256": "00f80ae0f0c52c7c71a84dbcd30f8ed1621f8c2083d4ee35182691932d65d2c6",
+      "lines": 1301,
       "title": "인수인계 — 강호 천만 분의 일",
-      "summary": "- 인연 탭에만 있던 「아는 만큼의 사람 정보」(`L.npcInfo`, 앎의 정도로 가림)를 갈림길에 붙였다(`v2/index.html`의 `whoFacts`·`optWho`·`pCard`).",
+      "summary": "- 새 파일 `ui/mapmoment.js`(`window.MMAP`). 그림은 `WMAP.render`를 그대로 쓰고 위에 길·번호 핀만 얹는다. 엔진은 건드리지 않았다.",
       "role": "history",
       "headings": [
+        "2026-12-20 · 지도가 이야기 사이에 끼어든다(v2 화면, 나+다)",
         "2026-12-20 · 갈림길에서 사람 정보 보이기(v2 화면)",
         "2026-12-20 · 흐르는 동안 묶음 요약(v2 화면)",
         "2026-12-14 · 문서·코드 지도와 KB",
@@ -2522,8 +2539,7 @@
         "2026-12-06 이어지는 사이(NPC 기억·되풀이 만남·먼저 찾아옴·찾아가기)",
         "2026-12-07 세력전 난이도 조정과 진중의 일(주목도·군사·상부의 지시·탈주)",
         "2026-12-06 별호 고도화: 여러 별호, 나이 따라 바뀌는 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름",
-        "2026-12-06 무공 데이터의 효과, 기 발현 단계, 회광반조, 극품 영약의 부효과",
-        "2026-12-06 세력전 고도화: 원정, 사기·기세, 고수의 대전, 전술 상성, 장비, 보급(군량·철·탄)"
+        "2026-12-06 무공 데이터의 효과, 기 발현 단계, 회광반조, 극품 영약의 부효과"
       ]
     },
     {
@@ -8815,7 +8831,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 127
+          "order": 128
         }
       ]
     },
@@ -8835,7 +8851,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 129
+          "order": 130
         }
       ]
     },
@@ -9147,7 +9163,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 128
+          "order": 129
         }
       ]
     },
@@ -19035,6 +19051,22 @@
       ]
     },
     {
+      "path": "data/arcbook.js",
+      "category": "data",
+      "bytes": 35675,
+      "domains": [],
+      "sha256": "7515f277b11c34b39ae14356cd632850c005a6739ea789e90054c50936a57644",
+      "lines": 307,
+      "summary": "33단계(docs/p33-endings.md): 결말 시나리오의 단계 장면. 형식은 연계 이야기(data/chainbook.js)와 같다. 장면이 끝나면 engine/endarcs.js의 LIFE.ARC.stageDone이 S.v.arcOk(단계를 넘음)·S.v.arcEnd(그 까닭으로 닫음)를 읽는다. 둘 다 없으면 실",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 111
+        }
+      ]
+    },
+    {
       "path": "data/arts.js",
       "category": "data",
       "bytes": 2711828,
@@ -19178,7 +19210,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 233
+          "order": 235
         }
       ]
     },
@@ -19198,7 +19230,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 234
+          "order": 236
         }
       ]
     },
@@ -19238,7 +19270,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 125
+          "order": 126
         }
       ]
     },
@@ -19462,7 +19494,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 123
+          "order": 124
         }
       ]
     },
@@ -19712,7 +19744,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 111
+          "order": 112
         }
       ]
     },
@@ -19732,7 +19764,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 120
+          "order": 121
         }
       ]
     },
@@ -19752,7 +19784,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 121
+          "order": 122
         }
       ]
     },
@@ -19772,7 +19804,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 122
+          "order": 123
         }
       ]
     },
@@ -19792,7 +19824,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 112
+          "order": 113
         }
       ]
     },
@@ -19812,7 +19844,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 113
+          "order": 114
         }
       ]
     },
@@ -19832,7 +19864,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 114
+          "order": 115
         }
       ]
     },
@@ -19852,7 +19884,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 115
+          "order": 116
         }
       ]
     },
@@ -19872,7 +19904,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 116
+          "order": 117
         }
       ]
     },
@@ -19892,7 +19924,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 117
+          "order": 118
         }
       ]
     },
@@ -19912,7 +19944,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 118
+          "order": 119
         }
       ]
     },
@@ -19932,7 +19964,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 119
+          "order": 120
         }
       ]
     },
@@ -20040,7 +20072,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 241
+          "order": 243
         }
       ]
     },
@@ -20080,7 +20112,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 243
+          "order": 245
         }
       ]
     },
@@ -20100,7 +20132,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 245
+          "order": 247
         }
       ]
     },
@@ -20120,7 +20152,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 242
+          "order": 244
         }
       ]
     },
@@ -20140,7 +20172,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 244
+          "order": 246
         }
       ]
     },
@@ -20203,7 +20235,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 201
+          "order": 203
         }
       ]
     },
@@ -20226,7 +20258,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 202
+          "order": 204
         }
       ]
     },
@@ -20249,7 +20281,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 203
+          "order": 205
         }
       ]
     },
@@ -20272,7 +20304,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 204
+          "order": 206
         }
       ]
     },
@@ -20295,7 +20327,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 205
+          "order": 207
         }
       ]
     },
@@ -20318,7 +20350,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 206
+          "order": 208
         }
       ]
     },
@@ -20418,7 +20450,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 268
+          "order": 270
         }
       ]
     },
@@ -20558,7 +20590,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 126
+          "order": 127
         }
       ]
     },
@@ -20640,7 +20672,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 173
+          "order": 174
         }
       ]
     },
@@ -21080,7 +21112,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 227
+          "order": 229
         }
       ]
     },
@@ -21100,7 +21132,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 228
+          "order": 230
         }
       ]
     },
@@ -21120,7 +21152,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 229
+          "order": 231
         }
       ]
     },
@@ -21142,7 +21174,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 216
+          "order": 218
         }
       ]
     },
@@ -21164,7 +21196,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 212
+          "order": 214
         }
       ]
     },
@@ -21184,7 +21216,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 222
+          "order": 224
         }
       ]
     },
@@ -21206,7 +21238,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 213
+          "order": 215
         }
       ]
     },
@@ -21228,7 +21260,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 207
+          "order": 209
         }
       ]
     },
@@ -21248,7 +21280,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 215
+          "order": 217
         }
       ]
     },
@@ -21270,7 +21302,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 210
+          "order": 212
         }
       ]
     },
@@ -21290,7 +21322,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 217
+          "order": 219
         }
       ]
     },
@@ -21312,7 +21344,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 214
+          "order": 216
         }
       ]
     },
@@ -21334,7 +21366,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 218
+          "order": 220
         }
       ]
     },
@@ -21356,7 +21388,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 209
+          "order": 211
         }
       ]
     },
@@ -21376,7 +21408,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 219
+          "order": 221
         }
       ]
     },
@@ -21398,7 +21430,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 211
+          "order": 213
         }
       ]
     },
@@ -21418,7 +21450,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 221
+          "order": 223
         }
       ]
     },
@@ -21440,7 +21472,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 208
+          "order": 210
         }
       ]
     },
@@ -21460,7 +21492,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 220
+          "order": 222
         }
       ]
     },
@@ -21482,7 +21514,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 223
+          "order": 225
         }
       ]
     },
@@ -21504,7 +21536,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 224
+          "order": 226
         }
       ]
     },
@@ -21526,7 +21558,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 225
+          "order": 227
         }
       ]
     },
@@ -21548,7 +21580,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 226
+          "order": 228
         }
       ]
     },
@@ -21748,7 +21780,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 124
+          "order": 125
         }
       ]
     },
@@ -22030,7 +22062,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 200
+          "order": 202
         }
       ]
     },
@@ -22170,7 +22202,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 199
+          "order": 201
         }
       ]
     },
@@ -22246,7 +22278,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 137
+          "order": 138
         }
       ]
     },
@@ -22266,7 +22298,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 139
+          "order": 140
         }
       ]
     },
@@ -22286,7 +22318,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 136
+          "order": 137
         }
       ]
     },
@@ -22306,7 +22338,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 140
+          "order": 141
         }
       ]
     },
@@ -22326,7 +22358,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 141
+          "order": 142
         }
       ]
     },
@@ -22346,7 +22378,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 138
+          "order": 139
         }
       ]
     },
@@ -22366,7 +22398,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 131
+          "order": 132
         }
       ]
     },
@@ -23645,6 +23677,34 @@
         "6. 인연 카드",
         "7. 측정",
         "아직 안 된 것"
+      ]
+    },
+    {
+      "path": "docs/p33-endings.md",
+      "category": "document",
+      "bytes": 11301,
+      "domains": [],
+      "sha256": "57231a3f446a2dc44bd35a2e7aee221d6c88780926f61cccb88f34c7b2165df7",
+      "lines": 124,
+      "title": "33단계 — 결말 시나리오와 회상 웹툰",
+      "summary": "v3 엔딩은 한 생에 호 하나를 붙인다. 호는 네 축(자리·행적·소속의 끝·곁)의 조합이고, 그 위에 경지나 드문 결말이 덮개로 얹힌다. 회상 화면에는 큰일 서너 줄, 남은 사람들, 업적 도장이 글 목록으로 나온다.",
+      "role": "design-reference",
+      "headings": [
+        "33단계 — 결말 시나리오와 회상 웹툰",
+        "1. 지금 무엇이 모자란가",
+        "2. 결말의 세 층",
+        "3. 시나리오 엔진",
+        "3.1 모양",
+        "3.2 가까워지면 잦아진다",
+        "3.3 서로 막는 길",
+        "3.4 기존 경로와의 관계",
+        "4. 첫 묶음 세 시나리오",
+        "4.1 장문 — 대문파의 주인",
+        "4.2 개파 — 제 문파를 세운 사람",
+        "4.3 일통 — 천하를 한 깃발 아래",
+        "5. 회상 웹툰",
+        "6. 확인",
+        "7. 처음 잰 결과 (2026-12-20)"
       ]
     },
     {
@@ -25249,10 +25309,10 @@
     {
       "path": "docs/v3-progress.md",
       "category": "document",
-      "bytes": 30495,
+      "bytes": 31874,
       "domains": [],
-      "sha256": "7cb1fd76000ae06a177c4d443577bafd48c30608964dbbdf439248a3ec77341b",
-      "lines": 319,
+      "sha256": "c121f616de7a3257db0303e92d5a3d8abc70153ee165d68b7d20169316cc798e",
+      "lines": 333,
       "title": "v3 진행 기록",
       "summary": "설계는 [v3-design.md](v3-design.md)에 있다. 이 문서는 단계마다 무엇을 했고, 무엇으로 확인했고, 무엇이 남았는지를 적는다. 대화가 끊겨도 이 문서만 보고 이어서 할 수 있게 쓴다.",
       "role": "design-reference",
@@ -25270,7 +25330,8 @@
         "B 나머지 · D · E · F · G · C(2026-12-16)",
         "남은 설계 항목 마무리와 1배 QA (2026-12-16)",
         "왼쪽 경지 호칭과 경지 하락 (2026-12-16)",
-        "싸움 사이에 이어지는 내력 (2026-12-17)"
+        "싸움 사이에 이어지는 내력 (2026-12-17)",
+        "결말 시나리오와 회상 웹툰 (2026-12-20)"
       ]
     },
     {
@@ -25662,7 +25723,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 142
+          "order": 143
         }
       ]
     },
@@ -25686,7 +25747,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 160
+          "order": 161
         }
       ]
     },
@@ -25710,7 +25771,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 152
+          "order": 153
         }
       ]
     },
@@ -25734,7 +25795,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 163
+          "order": 164
         }
       ]
     },
@@ -25756,7 +25817,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 184
+          "order": 186
         }
       ]
     },
@@ -25778,7 +25839,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 235
+          "order": 237
         }
       ]
     },
@@ -25798,7 +25859,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 180
+          "order": 181
         }
       ]
     },
@@ -25822,7 +25883,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 164
+          "order": 165
         }
       ]
     },
@@ -25847,7 +25908,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 171
+          "order": 172
         }
       ]
     },
@@ -25871,18 +25932,18 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 192
+          "order": 194
         }
       ]
     },
     {
       "path": "engine/chain.js",
       "category": "code",
-      "bytes": 21413,
+      "bytes": 21423,
       "domains": [
         "events"
       ],
-      "sha256": "1069fe87cf1010fb816e83f098a712b233d6d937ecacef426eb9eda2ac729c4a",
+      "sha256": "98eb6742f4b19091d5b37dacb7ada521db444fcd34e9407a6392aa462e6c5c38",
       "lines": 215,
       "summary": "23단계(docs/p23-foresight.md 6장): 연계 이야기 — 한 번 고르고 끝나는 사건이 아니라 여러 달에 걸쳐 이어지는 이야기. 데이터: data/chainbook.js(G.CHAINS). life.js의 한 해(year)가 달마다 LIFE.C.month를 부르고, 이야기가 이어지는 동안에는 다른 사건 대신",
       "registrations": [
@@ -25895,7 +25956,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 155
+          "order": 156
         }
       ]
     },
@@ -25920,7 +25981,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 237
+          "order": 239
         }
       ]
     },
@@ -25944,7 +26005,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 178
+          "order": 179
         }
       ]
     },
@@ -25966,7 +26027,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 239
+          "order": 241
         }
       ]
     },
@@ -25990,7 +26051,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 187
+          "order": 189
         }
       ]
     },
@@ -26014,7 +26075,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 197
+          "order": 199
         }
       ]
     },
@@ -26039,7 +26100,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 159
+          "order": 160
         }
       ]
     },
@@ -26062,7 +26123,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 154
+          "order": 155
         }
       ]
     },
@@ -26084,7 +26145,25 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 240
+          "order": 242
+        }
+      ]
+    },
+    {
+      "path": "engine/endarcs.js",
+      "category": "code",
+      "bytes": 14391,
+      "domains": [],
+      "sha256": "0b9d2d725156cffd682272923769c3e8ff8d11226ab58ef89760f87da31882ec",
+      "lines": 172,
+      "summary": "33단계(docs/p33-endings.md): 결말 시나리오. 큰 결말(대문파의 주인, 개파조사, 천하일통)은 주사위 한 번이 아니라 단계를 밟아 닿는다. 시나리오 하나 = 계기(open) + 단계(stages: 문턱 near와 장면 chain) + 결말(endOf). 장면은 연계 이야기(engine/chain.js, ",
+      "registrations": [
+        "ARC"
+      ],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 184
         }
       ]
     },
@@ -26106,7 +26185,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 182
+          "order": 183
         }
       ]
     },
@@ -26128,7 +26207,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 249
+          "order": 251
         }
       ]
     },
@@ -26152,7 +26231,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 183
+          "order": 185
         }
       ]
     },
@@ -26176,7 +26255,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 191
+          "order": 193
         }
       ]
     },
@@ -26199,7 +26278,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 157
+          "order": 158
         }
       ]
     },
@@ -26224,7 +26303,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 145
+          "order": 146
         }
       ]
     },
@@ -26248,7 +26327,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 193
+          "order": 195
         }
       ]
     },
@@ -26272,7 +26351,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 150
+          "order": 151
         }
       ]
     },
@@ -26296,7 +26375,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 161
+          "order": 162
         }
       ]
     },
@@ -26318,7 +26397,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 153
+          "order": 154
         }
       ]
     },
@@ -26340,7 +26419,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 248
+          "order": 250
         }
       ]
     },
@@ -26364,7 +26443,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 165
+          "order": 166
         }
       ]
     },
@@ -26386,7 +26465,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 236
+          "order": 238
         }
       ]
     },
@@ -26408,7 +26487,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 189
+          "order": 191
         }
       ]
     },
@@ -26432,7 +26511,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 168
+          "order": 169
         }
       ]
     },
@@ -26454,7 +26533,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 186
+          "order": 188
         }
       ]
     },
@@ -26476,7 +26555,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 147
+          "order": 148
         }
       ]
     },
@@ -26498,19 +26577,19 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 181
+          "order": 182
         }
       ]
     },
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1281096,
+      "bytes": 1285198,
       "domains": [
         "life"
       ],
-      "sha256": "6846d0b5717bddc2adc1ecd4167c5803bd4e5d3fc22df94f6b74431e4da6066a",
-      "lines": 10331,
+      "sha256": "f2281e073e36e36b4e99a4c22674f655c352abb03fd7417f0bc97c3b174f6709",
+      "lines": 10367,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -26535,6 +26614,7 @@
         "GRADES",
         "GRADE_C",
         "KNOW",
+        "LADDER_RULE",
         "LOT_NAME",
         "MINOR_IDS",
         "MULT",
@@ -26605,7 +26685,9 @@
         "duelOdds",
         "effQi",
         "effWord",
+        "endFam",
         "ending",
+        "endingsAll",
         "enterRealm",
         "eraOf",
         "expel",
@@ -26770,7 +26852,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 133
+          "order": 134
         }
       ]
     },
@@ -26792,7 +26874,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 176
+          "order": 177
         }
       ]
     },
@@ -26816,7 +26898,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 196
+          "order": 198
         }
       ]
     },
@@ -26840,7 +26922,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 167
+          "order": 168
         }
       ]
     },
@@ -26864,7 +26946,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 177
+          "order": 178
         }
       ]
     },
@@ -26886,7 +26968,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 188
+          "order": 190
         }
       ]
     },
@@ -26910,7 +26992,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 174
+          "order": 175
         }
       ]
     },
@@ -26932,7 +27014,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 190
+          "order": 192
         }
       ]
     },
@@ -26952,7 +27034,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 232
+          "order": 234
         }
       ]
     },
@@ -26976,7 +27058,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 166
+          "order": 167
         }
       ]
     },
@@ -27000,7 +27082,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 162
+          "order": 163
         }
       ]
     },
@@ -27025,7 +27107,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 179
+          "order": 180
         }
       ]
     },
@@ -27047,7 +27129,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 149
+          "order": 150
         }
       ]
     },
@@ -27069,7 +27151,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 247
+          "order": 249
         }
       ]
     },
@@ -27093,7 +27175,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 175
+          "order": 176
         }
       ]
     },
@@ -27116,7 +27198,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 185
+          "order": 187
         }
       ]
     },
@@ -27140,7 +27222,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 151
+          "order": 152
         }
       ]
     },
@@ -27164,7 +27246,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 172
+          "order": 173
         }
       ]
     },
@@ -27186,7 +27268,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 158
+          "order": 159
         }
       ]
     },
@@ -27209,7 +27291,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 170
+          "order": 171
         }
       ]
     },
@@ -27233,7 +27315,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 230
+          "order": 232
         }
       ]
     },
@@ -27257,7 +27339,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 156
+          "order": 157
         }
       ]
     },
@@ -27279,7 +27361,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 231
+          "order": 233
         }
       ]
     },
@@ -27301,7 +27383,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 265
+          "order": 267
         }
       ]
     },
@@ -27325,7 +27407,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 146
+          "order": 147
         }
       ]
     },
@@ -27358,7 +27440,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 144
+          "order": 145
         }
       ]
     },
@@ -27386,7 +27468,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 169
+          "order": 170
         }
       ]
     },
@@ -27408,7 +27490,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 250
+          "order": 252
         }
       ]
     },
@@ -27430,7 +27512,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 143
+          "order": 144
         }
       ]
     },
@@ -27454,7 +27536,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 148
+          "order": 149
         }
       ]
     },
@@ -27474,7 +27556,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 246
+          "order": 248
         }
       ]
     },
@@ -27498,7 +27580,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 198
+          "order": 200
         }
       ]
     },
@@ -27522,7 +27604,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 194
+          "order": 196
         }
       ]
     },
@@ -27544,7 +27626,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 195
+          "order": 197
         }
       ]
     },
@@ -27566,7 +27648,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 130
+          "order": 131
         }
       ]
     },
@@ -27588,7 +27670,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 135
+          "order": 136
         }
       ]
     },
@@ -27608,7 +27690,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 132
+          "order": 133
         }
       ]
     },
@@ -27630,7 +27712,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 134
+          "order": 135
         }
       ]
     },
@@ -27661,11 +27743,11 @@
     {
       "path": "index.html",
       "category": "entrypoint",
-      "bytes": 284319,
+      "bytes": 284324,
       "domains": [
         "presentation"
       ],
-      "sha256": "9f9ddf94f68dfdc0bf490e7f1adcb021a184a998221c3e3f777283ab19dc8f8a",
+      "sha256": "7ae76e5191d03949d6b897d5c0386438c5af0225c72da04531f1183d32965738",
       "lines": 1975
     },
     {
@@ -28319,6 +28401,16 @@
       "registrations": []
     },
     {
+      "path": "tools/arc_freq.js",
+      "category": "tool",
+      "bytes": 3780,
+      "domains": [],
+      "sha256": "23a1858630d962d69518de2024abff1bc61a755a6d93caa74e49150868dd6f6b",
+      "lines": 34,
+      "summary": "결말 시나리오(engine/endarcs.js, docs/p33-endings.md 6장): 출신마다 여러 시드를 자동으로 끝까지 돌려 시나리오가 열린 수, 단계 장면이 뜬 수·넘은 수·넘어진 수, 시나리오 결말과 닿은 결말의 분포를 센다. 쓰기: node tools/arc_freq.js [출신마다 생 수=8] [시작 시",
+      "registrations": []
+    },
+    {
       "path": "tools/art_matte.py",
       "category": "tool",
       "bytes": 1109,
@@ -28935,6 +29027,16 @@
       "registrations": [
         "BOUT_ON"
       ]
+    },
+    {
+      "path": "tools/check_endarcs.js",
+      "category": "tool",
+      "bytes": 3302,
+      "domains": [],
+      "sha256": "a74e73f17ca72bdb30ba00039c9d92d8e023afe30108f8eac11709b735c10270",
+      "lines": 47,
+      "summary": "결말 시나리오(engine/endarcs.js, data/arcbook.js, docs/p33-endings.md) 검사. 1) 시나리오 장면 글과 결말 글에 숫자·받침 없는 자리표시가 없다. 2) 자동으로 끝까지 돈 생에서: 시나리오가 맡은 꼭대기 자리(문파·세가·사파 무리)는 계승 장면을 넘은 생만 앉는다(옛 4% 굴",
+      "registrations": []
     },
     {
       "path": "tools/check_event_branches.js",
@@ -30562,19 +30664,19 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 266
+          "order": 268
         }
       ]
     },
     {
       "path": "ui/core.js",
       "category": "code",
-      "bytes": 160445,
+      "bytes": 160921,
       "domains": [
         "presentation"
       ],
-      "sha256": "5d6a9155dc5ad301cc7c795326678387f3cc7985247644ac1c578d76308619dd",
-      "lines": 1507,
+      "sha256": "7914b417ffc7df49b33ed33be4dddd8c83c92a0e6ac2694deb269a151d39ce1d",
+      "lines": 1510,
       "summary": "화면 버전들이 함께 쓰는 부분(9-56): 기록·해금·그림 고르기·진행. 화면 그리기는 버전마다 따로 한다 기록 역추적(2026-12-15 사용자: 기록만으로 사건이나 능력치를 되짚을 수 있게). 갈림길마다 어느 사건에서 나왔는지, 누가 골랐는지, 그때의 경지·내공·깨달음·명성·소속을 짧게 남긴다.",
       "registrations": [],
       "loadedBy": [
@@ -30584,7 +30686,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 267
+          "order": 269
         }
       ]
     },
@@ -30608,7 +30710,23 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 275
+          "order": 278
+        }
+      ]
+    },
+    {
+      "path": "ui/mapmoment.js",
+      "category": "code",
+      "bytes": 14200,
+      "domains": [],
+      "sha256": "3be2dd1b46e9d861547f556015a5cda6d0e8826496c375d7283cf8ef4009dcd6",
+      "lines": 151,
+      "summary": "지도가 이야기 사이에 끼어드는 자리(2026-12-20 사용자 결정 「나+다」). v2/index.html만 쓴다. 기본 화면은 장면이다. 지도는 (나) 거처를 옮길 때·소문과 세상 일이 자리를 가질 때·땅 주인이 바뀔 때 끼어들고, (다) 「어디로 갈까」처럼 자리를 고르는 갈림길에서는 지도 위에서 고른다. 지도 그림은 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 273
         }
       ]
     },
@@ -30628,7 +30746,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 270
+          "order": 272
         }
       ]
     },
@@ -30650,7 +30768,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 273
+          "order": 276
         }
       ]
     },
@@ -30672,7 +30790,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 274
+          "order": 277
         }
       ]
     },
@@ -30692,7 +30810,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 269
+          "order": 271
         }
       ]
     },
@@ -30718,7 +30836,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 272
+          "order": 275
         }
       ]
     },
@@ -31186,7 +31304,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 238
+          "order": 240
         }
       ]
     },
@@ -31504,7 +31622,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 258
+          "order": 260
         }
       ]
     },
@@ -31522,7 +31640,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 259
+          "order": 261
         }
       ]
     },
@@ -31540,7 +31658,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 271
+          "order": 274
         }
       ]
     },
@@ -31558,7 +31676,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 256
+          "order": 258
         }
       ]
     },
@@ -31576,7 +31694,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 260
+          "order": 262
         }
       ]
     },
@@ -31598,7 +31716,7 @@
         },
         {
           "entrypoint": "v2/index.html",
-          "order": 257
+          "order": 259
         }
       ]
     },
@@ -31616,7 +31734,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 252
+          "order": 254
         }
       ]
     },
@@ -31634,7 +31752,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 253
+          "order": 255
         }
       ]
     },
@@ -31652,7 +31770,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 251
+          "order": 253
         }
       ]
     },
@@ -31670,7 +31788,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 255
+          "order": 257
         }
       ]
     },
@@ -31688,7 +31806,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 254
+          "order": 256
         }
       ]
     },
@@ -31708,7 +31826,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 262
+          "order": 264
         }
       ]
     },
@@ -31729,7 +31847,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 263
+          "order": 265
         }
       ]
     },
@@ -31757,19 +31875,35 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 261
+          "order": 263
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 345953,
+      "bytes": 355512,
       "domains": [
         "presentation"
       ],
-      "sha256": "5e18dbe45a201e0cd95056bbd37a1673edba0b12e0c50d9237ce2e4aee723616",
-      "lines": 2380
+      "sha256": "4838121967d29e312dbf9eb383f9db96b23d0e91f932ecea0b3956f624e5d346",
+      "lines": 2446
+    },
+    {
+      "path": "v2/recap.js",
+      "category": "code",
+      "bytes": 22712,
+      "domains": [],
+      "sha256": "0a6247d0129e6fa8e2cf25aca8731499d417ce03f69c8dbd83a726ee6297b42a",
+      "lines": 267,
+      "summary": "회상 웹툰(docs/p33-endings.md 5장): 한 생의 끝을 세로로 내려 읽는 컷 띠로 보여 준다. 태어남 → 큰일 서너 컷 → 시나리오 컷 → 가장 큰 싸움 → 마지막 → 호 → 남은 사람들 → 닿은 결말. 컷은 캔버스로 한 번 그린다. 화면에는 그 컷을 띠로 붙이고, 내려받기는 같은 컷을 한 장으로 잇는다(화",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 279
+        }
+      ]
     },
     {
       "path": "v2/skillfx.js",
@@ -31803,7 +31937,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 264
+          "order": 266
         }
       ]
     },
@@ -31821,7 +31955,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 276
+          "order": 280
         }
       ]
     },
@@ -34649,6 +34783,12 @@
     },
     {
       "source": "v2/index.html",
+      "target": "data/arcbook.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "data/foresight_b1.js",
       "kind": "script-src",
       "exists": true
@@ -35076,6 +35216,12 @@
     {
       "source": "v2/index.html",
       "target": "engine/endv3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/endarcs.js",
       "kind": "script-src",
       "exists": true
     },
@@ -35609,6 +35755,12 @@
     },
     {
       "source": "v2/index.html",
+      "target": "ui/mapmoment.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "v2/data/cast-portraits.js",
       "kind": "script-src",
       "exists": true
@@ -35634,6 +35786,12 @@
     {
       "source": "v2/index.html",
       "target": "ui/cutscenes.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/recap.js",
       "kind": "script-src",
       "exists": true
     },
