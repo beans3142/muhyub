@@ -41,6 +41,80 @@ function headOf(P) {
   return b ? `가주 ${b.name}` : '가주';
 }
 
+// 명절 잔치 「차별 상」의 이어지는 대목. 앞 대목의 결과가 next로 부른다(engine/act.js stage)
+// c.picks: 지금까지 고른 것, c.ok: 바로 앞 판정, c.iv: 끼어드는 어른(prep에서 정함)
+const S2 = {};
+const fought = c => c.picks.includes('brawl') || c.picks.includes('slip') || c.picks.includes('grab');
+S2.fight = c => ({ title: '명절 잔치 · 멱살', main: 'cousin',
+  open: [c.picks.includes('grab') ? ['cousin', '{cousin|이가} 내 손을 뿌리치려다 저도 내 멱살을 마주 잡았다.', '놔! 방계 주제에!'] : c.picks.includes('face') ? ['cousin', '밀려난 나를 {cousin|이가} 쫓아와 멱살을 잡았다.', '방계 주제에 어디다 대고!'] : ['cousin', '{cousin|이가} 상을 짚고 넘어와 내 멱살을 잡았다.', '방계 주제에 어디다 대고!'], ['nar', c.cast.mom ? '직계 아이들이 우르르 일어났다. {mom|이가} 일어서려다 방계 어른 손에 붙들려 도로 앉았다.' : '직계 아이들이 우르르 일어났다. 방계 상 쪽은 아무도 움직이지 못했다.']],
+  opts: c => [
+    { id: 'brawl', t: '마주 잡고 넘어뜨린다', c: '근력', dc: 50, mod: c => (c.me.big ? 15 : 0) - (c.me.small ? 10 : 0) + (c.me.strong ? 5 : 0) + 10 * ((c.me.realm || 0) - (c.cast.cousin.realm || 0)), res: (c, ok) => ok
+      ? { beats: [['nar', '멱살 잡은 팔을 끌어당기며 다리를 걸었다. {cousin|이가} 대청 바닥에 등부터 떨어졌다. 상이 엎어지고 그릇이 깨졌다.']], next: S2.iv }
+      : { beats: [['nar', '힘에서 밀렸다. 마당까지 끌려 나가 한참을 뒹굴었다. 입술이 터졌다.']], fx: ['hurt:경상'], next: S2.iv } },
+    (c.me.quick || c.me.realm >= 1) && { id: 'slip', t: '잡힌 손목을 비틀어 빠져나온다', c: '순발', dc: 50, mod: c => (c.me.quick ? 10 : 0), res: (c, ok) => ok
+      ? { beats: [['nar', '손목을 비틀자 {cousin}의 손이 풀렸다. 헛손질한 {cousin|이가} 제풀에 상 위로 고꾸라졌다. 직계 상에서 누가 웃음을 참다 기침을 했다.']], next: S2.iv }
+      : { beats: [['nar', '빠져나오려다 옷깃이 쭉 찢어졌다. 명절이라 처음 꺼내 입은 옷이었다.']], next: S2.iv } },
+    { id: 'still', t: c.picks.includes('grab') ? '멱살을 놓고 맞아 준다' : '손을 내리고 맞는다', res: c => ({ beats: [['nar', '손을 내렸다. 뺨이 한 번 돌아갔다.'], ['cousin', '{cousin|이가} 주먹을 든 채 멈췄다.', '…뭐야. 왜 안 쳐?']], next: S2.iv }) },
+  ].filter(Boolean) });
+S2.provoke = c => ({ title: '명절 잔치 · 엎어진 밥', main: 'cousin',
+  open: [['nar', '{cousin|이가} 내 상 앞까지 걸어와 밥그릇을 발로 밀었다. 밥이 바닥에 쏟아졌다.'], ['cousin', '', '주워 먹어. 명절 음식이니까.']],
+  opts: c => [
+    { id: 'endure', t: '쏟아진 밥을 주워 담는다', c: '의지', dc: 50, mod: c => (c.me.cold ? 10 : 0) - (c.me.hot || c.me.proud ? 10 : 0), res: (c, ok) => ok
+      ? { beats: [['nar', '말없이 밥알을 주워 그릇에 담았다. {cousin|이가} 머쓱하게 서 있다 제자리로 돌아갔다.'], ['uncle', '그날 밤 대문을 나서는데 방계 어른 한 분이 내 어깨를 두드렸다.', '잘 참았다. 참는 것도 칼만큼 어렵다.']], fx: ['grow:의지'] }
+      : { beats: [['nar', '밥알을 줍다가 눈앞이 흐려졌다. 바닥에 물방울이 떨어졌다.'], ['nar', '직계 상의 웃음소리가 한참 갔다.']], fx: ['grow:의지', 'bond-3'] } },
+    { id: 'grab', t: '일어나 멱살을 잡는다', res: c => ({ beats: [['nar', '일어나 {cousin}의 멱살을 잡았다.']], next: S2.fight }) },
+    { id: 'walk', t: '빈 그릇을 그 아이 앞에 내려놓고 대청을 나간다', res: c => ({ beats: [['me', '빈 그릇을 {cousin} 앞에 내려놓았다.', '네가 쏟았으니 네가 치워.'], ['nar', '대청을 나왔다. 등 뒤에서 아무도 웃지 않았다.'], c.cast.mom ? ['nar', '부엌 뒤 장독대에 앉아 있으니 {mom|이가} 주먹밥 두 개를 들고 나왔다.'] : null, c.cast.mom ? ['mom', '', '잘했다. 그래도 다음엔 참아라.'] : null].filter(Boolean), fx: ['grow:의지'], mark: { faced: true } }) },
+  ] });
+S2.teaseHit = c => ({ title: '명절 잔치 · 살 붙은 뼈', main: 'cousin',
+  open: [['nar', '{cousin|이가} 이마를 문지르며 고개를 돌렸다. 상 위에는 살이 두툼하게 붙은 뼈가 놓여 있었다.']],
+  opts: c => [
+    { id: 'sorry', t: '미안하다고 한다', res: c => ({ beats: [['me', '', '미안. 놀리는 줄 알았어.'], ['cousin', '{cousin|이가} 고개를 돌린 채 말했다.', '…됐어. 먹기나 해.']], fx: ['bond+4'], mark: { soft: true } }) },
+    { id: 'fair', t: '그래도 먼저 던진 건 너라고 한다', res: c => ({ beats: [['me', '', '그래도 먼저 던진 건 너잖아.'], ['cousin', '', '던진 게 아니라 준 거야!'], ['nar', '이번에는 직계 아이들이 {cousin|을를} 보고 웃었다. {cousin|이가} 씩씩거리다 저도 웃음이 터졌다.']], fx: ['bond+2', 'grow:의지'] }) },
+    { id: 'later', t: '잔치가 끝나고 내 몫의 떡을 들고 찾아간다', res: c => ({ beats: [['nar', '잔치가 파한 밤, 떡 두 개를 들고 직계 처소 담 밑으로 갔다. {cousin|이가} 이마에 젖은 수건을 대고 앉아 있었다.'], ['cousin', '', '…아직 아파.'], ['me', '', '떡 줄게. 하나는 이마에 대.'], ['nar', '{cousin|이가} 피식 웃었다. 그날 밤 담 밑에서 떡을 나눠 먹었다.']], fx: ['bond+6'], mark: { soft: true } }) },
+  ] });
+// 내 뼈다귀가 어른 상을 엎었다. 이번엔 내 잘못이다
+S2.blame = c => ({ title: '명절 잔치 · 엎어진 국', main: 'cousin',
+  open: [c.iv === 'favor' || c.iv === 'father' ? ['cfa', '{cousin}의 아비인 직계 숙부가 소매를 털며 일어섰다.', '방계 것이 어디서 배운 버릇이냐!'] : ['elder', '{elder|이가} 젖은 소매를 내려다보았다.', '누구냐.']],
+  opts: c => [
+    { id: 'beg', t: '엎드려 잘못을 빈다', res: c => ({ beats: [['me', '바닥에 엎드렸다.', '제가 던졌습니다. 잘못했습니다.'], c.iv === 'favor' || c.iv === 'father' ? ['cfa', '', '근본은 못 속인다더니.'] : ['elder', '', '던진 것은 너 하나가 아니다. 둘 다 사당 앞에 가서 꿇어라.'], ['nar', c.iv === 'favor' || c.iv === 'father' ? '그날 밤 사당 앞에 홀로 꿇어앉았다.' : '그날 밤 {cousin|과와} 나란히 사당 앞에 꿇어앉았다. {cousin|은는} 밤새 한마디도 하지 않았다.']], fx: ['merit-3', 'grow:의지'] }) },
+    { id: 'first', t: '먼저 던진 건 저쪽이라고 말한다', c: c.me.tongue ? '지략' : '성품', dc: 55, res: (c, ok) => ok
+      ? { beats: [['me', '', '먼저 던진 것은 {cousin}입니다. 저는 돌려주려다 빗나갔습니다.'], ['elder', '{elder|이가} {cousin|을를} 보았다. {cousin|이가} 고개를 숙였다.', '…그래. 국은 내가 다시 받으면 그만이다. 둘 다 앉아라.']], fx: ['merit-1'], mark: { elderSaw: true } }
+      : { beats: [['me', '', '먼저 던진 것은 {cousin}입니다.'], ['cfa', '직계 숙부가 코웃음을 쳤다.', '어른 상을 엎어 놓고 남 탓이냐.'], ['nar', '아무도 내 편을 들지 않았다. 그날 밤 사당 앞에 홀로 꿇어앉았다.']], fx: ['merit-4'] } },
+    c.cast.mom && { id: 'mom', t: '어머니를 돌아본다', res: c => ({ beats: [['nar', '나도 모르게 어머니를 돌아보았다. {mom|이가} 일어나 어른 상 앞에 무릎을 꿇었다.'], ['mom', '', '아이를 잘못 가르친 제 탓입니다. 소매는 제가 빨아 올리겠습니다.'], ['nar', '어른들이 고개를 돌렸다. 집에 오는 내내 {mom|은는} 아무 말이 없었다. 대문 앞에서 내 손을 한 번 꽉 쥐었을 뿐이다.']], on: 'mom', fx: ['merit-2'] }) },
+  ].filter(Boolean) });
+// 등 떠민 아비: 맞은 아이가 제 아비 소매를 잡는다
+S2.father = c => ({ title: '명절 잔치 · 숙부', main: 'cousin',
+  open: [['cfa', '{cousin}의 아비인 직계 숙부가 상을 밀치고 일어섰다.', '이놈이 감히!'], ['cousin', '{cousin|이가} 제 아비 소매를 붙잡았다.', '아버지, 제가 먼저 던졌어요. 아버지가 던지라고 해서요.'], ['nar', '대청이 조용해졌다. 직계 숙부의 얼굴이 붉어졌다.']],
+  opts: c => [
+    { id: 'quiet', t: '아무 말 없이 기다린다', res: c => ({ beats: [['elder', '{elder|이가} 잔을 내려놓았다.', '아이 입에서 나온 말이 맞느냐. 앉아라. 명절이다.'], ['nar', '직계 숙부가 말없이 앉았다. 잔치가 끝날 때까지 {cousin|은는} 고개를 들지 못했다.'], ['nar', '대문을 나서는데 {cousin|이가} 뒤따라 나와 내 소매를 잡았다. 아무 말도 하지 않았다.']], fx: ['bond+5', 'merit+1'], mark: { soft: true, elderSaw: true } }) },
+    { id: 'cover', t: '{cousin|을를} 감싸 장난이었다고 한다', c: '풍모', dc: 45, res: (c, ok) => ({ beats: [['me', '', '장난이었습니다. 저도 같이 던졌으니 같이 혼나겠습니다.'], ok ? ['elder', '{elder|이가} 나를 한참 보았다.', '…방계에 저런 아이가 있었구나. 됐다. 다들 앉아라.'] : ['cfa', '직계 숙부가 혀를 찼다.', '방계 것이 어른 일에 끼어들긴.'], ['nar', '그날 이후 {cousin|은는} 명절마다 내 옆자리 가까이에 앉았다.']], fx: ok ? ['bond+8', 'merit+3'] : ['bond+8'], mark: { soft: true, elderSaw: ok } }) },
+  ] });
+// 싸움 뒤 끼어드는 어른: 가주의 성정과 집안 서열이 정한다
+S2.iv = c => {
+  const took = c.picks.includes('still'), won = c.ok && fought(c), lost = !c.ok && c.picks.includes('brawl');
+  if (c.iv === 'favor') return { title: '명절 잔치 · 숙부', main: 'cousin',
+    open: [['cfa', '{cousin}의 아비인 직계 숙부가 달려와 나를 떼어 냈다.', took ? '방계 것이 감히 직계 아이와 엉겨 붙어?' : '방계 것이 감히 직계 아이에게 손을 대?'], ['nar', '숙부의 손바닥이 내 뺨에 떨어졌다. 귀가 멍했다.']],
+    opts: c => [
+      { id: 'bow', t: '고개를 숙이고 잘못을 빈다', res: c => ({ beats: [['me', '', '…잘못했습니다.'], ['cfa', '', '근본은 못 속인다더니.'], ['nar', '그날 밤 이불 속에서 뺨이 오래 화끈거렸다.']], fx: ['grow:의지', 'merit-1'] }) },
+      { id: 'say', t: '먼저 던진 건 저쪽이라고 똑바로 말한다', c: c.me.tongue ? '지략' : '성품', dc: 55, res: (c, ok) => ok
+        ? { beats: [['me', '', '먼저 던진 것은 {cousin}입니다. 저는 받은 것을 돌려주었을 뿐입니다.'], ['elder', '{elder|이가} 처음으로 입을 열었다.', '그건 나도 보았다. 아이들 일에 어른이 손찌검이냐. 앉아라.'], ['nar', '직계 숙부가 얼굴을 붉히며 물러났다.']], fx: ['merit+3', 'grow:의지'], mark: { elderSaw: true, faced: true } }
+        : { beats: [['me', '', '먼저 던진 것은 {cousin}입니다.'], ['cfa', '', '어디서 말대꾸냐!'], ['nar', '뺨이 한 번 더 돌아갔다. {elder|은는} 끝까지 잔만 기울였다.']], fx: ['merit-3', 'hurt:경상'] } },
+      c.cast.mom && { id: 'mom', t: '어머니 쪽을 본다', on: 'mom', res: c => ({ beats: [['nar', '{mom|이가} 어느새 내 앞을 막아섰다.'], ['mom', '', '아이들 일입니다. 제가 잘 가르치겠습니다. 손은 거두어 주십시오.'], ['cfa', '', '방계 아낙이 어디서.'], ['nar', '{mom|은는} 허리를 깊이 숙인 채 비키지 않았다. 숙부가 혀를 차고 돌아섰다.'], ['nar', '그날 밤 {mom|이가} 내 터진 입술에 약을 발라 주었다.'], ['mom', '', '잘했다. 그래도 다음엔 참아라. 그래야 내가 안 나선다.']], fx: ['bond+6'] }) },
+    ].filter(Boolean) };
+  if (c.iv === 'spirit') return { open: [
+    ['elder', '{elder|이가} 크게 웃었다. 대청이 조용해졌다.', took ? '맞고도 손을 안 드는 아이라. 그것도 배짱이다.' : won ? '하하, 방계 아이 손이 맵구나. 이름이 뭐냐?' : '지고도 눈은 안 내리깔았구나. 이름이 뭐냐?'],
+    ['me', '', '방계 {me}입니다.'],
+    ['elder', '', '기억해 두마. {cousin}, 너는 네가 던진 뼈다귀부터 주워라.'],
+    ['nar', took ? '{cousin|이가} 뼈다귀를 주우러 가며 나를 흘끔 보았다. 화가 난 얼굴이 아니었다.' : '{cousin|이가} 이를 갈며 뼈다귀를 주웠다. 그날부터 우리는 마당에서 마주칠 때마다 어깨를 부딪쳤다.'],
+  ], fx: took ? ['merit+3', 'bond+4'] : ['merit+3', 'rel:맞수'], mark: { elderSaw: true, noticed: 'brawl' } };
+  return { bad: true, open: [
+    ['elder', '{elder|이가} 잔을 내려놓았다. 대청이 얼어붙었다.', took ? '명절 상에서 손찌검이냐. 뼈다귀를 먼저 던진 놈도, 되던진 놈도 사당 앞에 가서 꿇어라.' : '명절 상에서 주먹질이냐. 둘 다 사당 앞에 가서 꿇어라.'],
+    ['nar', '그날 밤 {cousin|과와} 나란히 사당 앞에 꿇어앉았다. 한참 만에 {cousin|이가} 입을 열었다.'],
+    took ? ['cousin', '', '…왜 안 쳤어.'] : lost ? ['cousin', '', '…너 다음엔 이길 것 같냐?'] : ['cousin', '', '…너 힘 세더라.'],
+    took ? ['me', '', '명절이잖아.'] : ['me', '', '다음엔 네가 먼저 던지지 마.'],
+  ], fx: took ? ['merit-1', 'bond+5'] : ['merit-2', 'rel:맞수'], mark: { elderSaw: true } };
+};
+
 G.ACTS = G.ACTS || {};
 G.ACTS.st_clan_feast = {
   gap: 4, max: 6, // 2026-12-15 감사: 한 생에 아홉 번까지 떴다. 명절은 한 번씩 건너뛰어도 집안 이야기가 이어진다
@@ -53,50 +127,83 @@ G.ACTS.st_clan_feast = {
     const mem = (P.actMem || {}).st_clan_feast || [];
     const soft = mem.some(m => m.soft);
     const c = { age: P.age, kind: P.member.kind, H, show: SHOW[H.show], realm: P.realm || 0, looks: (P.apt && P.apt.풍모) || 50,
-      sharp: (P.st && P.st.수읽기) || 0, married: !!P.spouse, sex: P.sex, merit: P.merit || 0, soft,
+      sharp: G.LIFE.ACT.top(P, '수읽기') ? 60 : ((P.st && P.st.수읽기) || 0), married: !!P.spouse, sex: P.sex, merit: P.merit || 0, soft,
       noticed: (mem.filter(m => m.noticed).pop() || {}).noticed || null, lost: lostB ? ((lostB.rels || []).includes('아버지') ? '아버지' : '어머니') : null,
       cast: { cousin, mom: mom || null, dad: dad || null }, label: {} };
-    c.label = { cousin: cousin.name, elder: headOf(P), mom: '어머니', dad: '아버지', uncle: '방계 어른 한 분', aunt: '숙모', aunt2: '작은숙모', dish: H.dish, vault: H.vault, toast: H.toast, lost: c.lost, house: f.n };
+    c.headB = P.bonds.find(x => isKin(x) && x.fid === P.member.fid && /가주/.test(x.role || '')) || null; c.H = Object.assign({ id: f.id }, H);
+    c.label = { cfa: '직계 숙부', cousin: cousin.name, elder: headOf(P), mom: '어머니', dad: '아버지', uncle: '방계 어른 한 분', aunt: '숙모', aunt2: '작은숙모', dish: H.dish, vault: H.vault, toast: H.toast, lost: c.lost, house: f.n };
     return c;
   },
   happen: [
-    // ── 1. 차별 상: 서열이 센 집안의 방계 아이에게만. 지난 명절에 내가 어떻게 했는지에 따라 이어진다
-    { id: 'split', title: '명절 잔치', main: 'cousin', gist: '직계 상에만 고기가 올랐다. {cousin|이가} 내 상으로 뼈다귀를 던졌다.',
+    // ── 1. 차별 상: 서열이 센 집안의 방계 아이에게만(2026-12-20 다시 씀).
+    // 사용자: 뼈다귀를 던지는 것도 싫어서 괴롭히는 것일 수도, 호감의 표현일 수도 있다. 머리로 되던지거나 무시하고, 싸움이 나면 어른이 끼어든다.
+    // 그래서 던지는 아이의 속내(c.mo)를 먼저 정한다. 깔봄·짓궂은 관심·제 아비에게 등 떠밀림·지난번 앙갚음.
+    // 속내는 글로 밝히지 않는다. 뼈에 살이 붙었는지, 던지기 전에 누구를 돌아봤는지 같은 것만 보이고, 눈 밝은 사람(me.sharp)에게만 뜻이 읽힌다.
+    // 선택지는 내 몸·성정에서 나오고(큰 몸은 상 앞으로 가고, 냉정한 아이는 쳐다보고, 꾀 많은 아이는 신발에 넣는다), 결과는 속내에 따라 갈려 다음 대목으로 이어진다.
+    { id: 'split', again: true, title: '명절 잔치', main: 'cousin', gist: '직계 상에만 고기가 올랐다. {cousin|이가} 내 상으로 뼈다귀를 던졌다.',
       w: c => {
         if (c.kind !== '방계' || c.age < 8 || c.age > 18 || c.H.rank < 2 || c.soft) return 0;
-        const p = c.prev; if (p && p.pick === 'throw' && p.ok) return 0; // 이마에 맞아 본 아이는 다시 던지지 않는다
-        if (c.mem.filter(m => m.h === 'split').length >= 2 && !(p && !p.ok)) return 0; // 한 생에 두 번까지. 지난번에 당하고 끝났으면 한 번 더
+        const n = c.mem.filter(m => m.h === 'split').length, p = c.prev;
+        if (n >= 2) return 0;
+        if (p && (p.faced || p.mo === 'tease' && p.soft)) return 0; // 맞서 본 아이, 속을 안 아이에게는 다시 던지지 않는다
         return c.H.rank >= 3 ? 2.5 : 1.2;
       },
+      mo: {
+        scorn: c => (c.H.rank >= 3 ? 1.8 : 1.1) * (/차갑|허영|욕심|고집|무뚝뚝/.test(c.cast.cousin.temper || '') ? 2 : 1) * ((c.cast.cousin.bond || 0) >= 20 ? 0.3 : 1),
+        tease: c => (/짓궂|쾌활|다정|수줍|당차/.test(c.cast.cousin.temper || '') ? 1.5 : 0.4) + ((c.cast.cousin.bond || 0) >= 15 ? 1.5 : 0),
+        pushed: c => (/수줍|속이 깊|의리|다정/.test(c.cast.cousin.temper || '') ? 1.4 : 0.5),
+        grudge: c => (c.prev && c.prev.hit ? 4 : 0),
+      },
+      prep: c => {
+        // 싸움이 나면 누가 끼어드나: 등 떠민 아비, 직계 편을 드는 숙부, 아니면 가주가 제 성정대로
+        const hd = c.headB, tp = (hd && hd.temper) || '';
+        c.iv = c.mo === 'pushed' ? 'father'
+          : c.H.rank >= 3 && c.P.R() < 0.35 ? 'favor'
+          : /차갑|무뚝뚝|고집|속이 깊/.test(tp) ? 'strict' : /당차|쾌활|짓궂|의리/.test(tp) ? 'spirit'
+          : c.H.id === 'peng' ? 'spirit' : c.P.R() < 0.5 ? 'strict' : 'spirit';
+      },
       open: c => {
-        const p = c.prev, again = !!p;
+        const me = c.me, mo = c.mo, again = !!c.prev;
         const b = [['nar', again ? '올해도 명절 상은 둘이었다. 직계 상에는 {dish|이가}, 방계 상에는 나물과 두부가 놓였다.' : '명절이라 온 집안이 장원 대청에 모였다. 직계 상에는 {dish|이가}, 방계 상에는 나물과 두부가 놓였다.']];
-        // 화면은 갈림길 앞 덩이를 다섯까지만 보인다(v2/index.html ASK_KEEP). 던지는 대목 하나에, 처지에 맞는 곁가지 하나만 붙인다
-        if (p && p.pick === 'throw' && !p.ok) b.push(['cousin', '{cousin|이가} 뼈다귀를 손에 쥐고 흔들었다.', '또 던져 볼래? 지난번처럼 마당에서 굴러 보든가.'], ['nar', '방계 아이들이 내 눈치를 보았다. 지난 명절에 내가 마당에서 나뒹군 것을 다들 기억했다.']);
-        else if (p && p.pick === 'laugh' && !p.ok) b.push(['cousin', '{cousin|이가} 뼈다귀를 내 상으로 던지며 웃었다.', '올해도 웃어 봐. 지난번엔 얼굴이 다 굳던데.']);
-        else b.push(['cousin', '{cousin|이가} 뼈다귀 하나를 집어 내 상으로 던졌다.', '너희 상에도 고기 냄새는 나야지. 명절인데.']);
-        if (c.sharp >= 55) b.push(['nar', '직계 상에서 웃음이 터졌다. {elder|은는} 잔을 든 채 웃지 않았다. 누가 참고 누가 받아치는지 보는 눈이었다.']);
-        else if (c.cast.mom && !(p && p.pick === 'throw')) b.push(['mom', '{mom|이가} 상 밑으로 내 무릎을 지그시 눌렀다.', '얼굴 붉히지 마라. 다들 보고 있다.']);
-        else if (!p) b.push(['nar', '직계 상에서 웃음이 터졌다.']);
+        if (mo === 'tease') b.push(['cousin', '{cousin|이가} 제 상에서 살이 제일 많이 붙은 뼈를 골라 내 상으로 던졌다.', '받아라, 방계. 너희 상엔 이런 거 없잖아.'], ['nar', me.sharp ? '던지고 나서 {cousin|이가} 내 쪽을 힐끔거렸다. 놀리는 얼굴이 아니었다. 받았는지 보는 얼굴이었다.' : '직계 아이들이 킥킥거렸다.']);
+        else if (mo === 'pushed') b.push(['nar', '직계 숙부 하나가 {cousin}에게 뭐라고 귓속말을 했다. {cousin|이가} 머뭇거리다 뼈다귀를 집어 던졌다. 힘이 없어 내 상 앞에 툭 떨어졌다.'], ['cousin', '', '…주워 먹든가.'], ['nar', me.sharp ? '던지기 전에 {cousin|이가} 제 아비 쪽을 한 번 돌아보았다. 말끝이 떨렸다.' : '직계 숙부가 크게 웃었다.']);
+        else if (mo === 'grudge') b.push(['cousin', '{cousin|이가} 이마를 문지르는 시늉을 하며 뼈다귀를 쥐었다.', '지난번 거 갚아야지.'], ['nar', '뼈다귀가 내 밥그릇을 때렸다. 밥알이 상 위로 튀었다. 직계 아이들이 손뼉을 쳤다.']);
+        else b.push(['cousin', '{cousin|이가} 살을 다 발라 먹은 뼈다귀 하나를 내 상으로 던졌다.', '너희 상에도 고기 냄새는 나야지. 명절인데.'], ['nar', me.sharp ? '직계 상에서 웃음이 터졌다. {elder|은는} 잔을 든 채 웃지 않았다. 누가 참고 누가 받아치는지 보는 눈이었다.' : '직계 상에서 웃음이 터졌다.']);
+        // 내 성정이 먼저 몸에 온다
+        b.push(['nar', me.hot ? '목덜미가 확 뜨거워졌다. 젓가락을 쥔 손에 힘이 들어갔다.' : me.timid ? '숟가락을 쥔 손이 굳었다. 얼굴이 먼저 빨개졌다.' : me.cold ? '이상하게 화가 나지 않았다. {cousin}의 얼굴이 또렷하게 보였다.' : me.proud ? '방계 아이들이 나를 보았다. 다들 내가 어떻게 하나 보고 있었다.' : c.cast.mom ? '{mom|이가} 상 밑으로 내 무릎을 지그시 눌렀다.' : '방계 아이들이 일제히 상만 내려다보았다.']);
         return b;
       },
       opts: c => {
-        const p = c.prev, burned = p && p.pick === 'throw' && !p.ok;
-        return [
-          { id: 'laugh', t: '웃어넘긴다', c: '의지', dc: 45, res: (c, ok) => ok
-            ? { beats: [['me', '뼈다귀를 그대로 두고 웃었다.', '명절인데 웃자. 뼈다귀도 명절 음식이지.'], ['cousin', '{cousin|이가} 머쓱하게 앉았다.', '…재미없게.'], ['uncle', '그날 밤 대문을 나서는데 방계 어른 한 분이 내 어깨를 두드렸다.', '잘 참았다. 참는 것도 칼만큼 어렵다.'], ['nar', '이튿날 아침 {cousin|이가} 마당을 지나다 고기 한 점 싼 연잎을 내 손에 밀어 넣고 갔다. 아무 말도 없었다.']], fx: ['grow:의지', 'bond+4'], mark: { soft: true } }
-            : { beats: [['nar', '웃으려 했는데 입꼬리가 떨렸다.'], ['cousin', '', '봐, 웃지도 못하네.'], ['nar', '직계 상의 킥킥거림이 한참 갔다.'], c.cast.mom && ['nar', '집에 오는 내내 {mom|은는} 아무 말도 하지 않았다. 대문 앞에서 내 손을 한 번 꽉 쥐었을 뿐이다.']].filter(Boolean), fx: ['bond-3'] } },
-          { id: 'throw', t: '뼈다귀를 되던진다', if: () => !burned, c: '순발', dc: 50, res: (c, ok) => ok
-            ? { beats: [['nar', '뼈다귀가 {cousin}의 이마에 정통으로 맞았다. 대청이 한순간 조용해졌다.'], ['cousin', '', '너… 너 지금 나한테 던졌어?'], ['me', '', '네가 먼저 던졌잖아. 돌려준 거야.'], ['elder', '{elder|이가} 잔을 내려놓았다.', '둘 다 사당 앞에 가서 꿇어라.'], ['nar', '그날 밤 {cousin|과와} 나란히 사당 앞에 꿇어앉았다. 한참 만에 {cousin|이가} 이마를 문지르며 중얼거렸다.'], ['cousin', '', '…아프더라.']], fx: ['rel:맞수', 'merit-2'], mark: { elderSaw: true } }
-            : { beats: [['nar', '던진 뼈다귀가 빗나가 직계 어른 상의 국그릇을 엎었다.'], ['cousin', '{cousin|이가} 달려들어 내 멱살을 잡았다.', '방계 주제에 어디다 대고!'], ['nar', '마당으로 끌려 나가 한참을 뒹굴었다. 어른들은 아이들 장난이라 했다. {elder|은는} 끝까지 말리지 않았다.']], fx: ['merit-5', 'hurt:경상'], mark: { elderSaw: true } } },
-          { id: 'lift', t: '뼈다귀를 두 손으로 집어 가주 상에 올린다', if: c => c.sharp >= 55, c: '풍모', dc: 50, on: 'cousin', res: (c, ok) => ok
-            ? { beats: [['me', '일어나 뼈다귀를 두 손으로 받쳐 들고 가주 상 앞에 섰다.', '상 위에 떨어진 것이라 돌려드립니다.'], ['elder', '{elder|이가} 한참 나를 내려다보았다.', '…돌려준다라. 이름이 뭐냐?'], ['me', '', '방계 {me}입니다.'], ['elder', '', '기억해 두마. 가서 앉아라.'], ['nar', '자리로 돌아오는 동안 직계 상은 아무도 웃지 않았다. {cousin|은는} 상만 내려다보았다.']], fx: ['merit+6', 'grow:의지'], mark: { elderSaw: true, noticed: 'lift' } }
-            : { beats: [['me', '뼈다귀를 받쳐 들고 가주 상 앞에 섰다.', '상 위에 떨어진 것이라 돌려드립니다.'], ['elder', '{elder|이가} 눈살을 찌푸렸다.', '어린 것이 어른 상 앞에서 재주를 부리느냐. 물러가라.'], ['nar', '그날 밤 사당 앞에 홀로 꿇어앉았다.']], fx: ['merit-3'] } },
-          { id: 'tell', t: '가주께 따로 아뢴다', if: c => !!(c.prev && c.prev.elderSaw), c: '성품', dc: 50, res: (c, ok) => ok
-            ? { beats: [['nar', '잔치가 파한 뒤 가주 처소 앞에서 기다렸다.'], ['elder', '{elder|이가} 나를 보고 걸음을 멈췄다.', '지난번 그 아이로구나. 올해도 그러더냐.'], ['me', '', '올해도 그랬습니다. 저는 되던지지 않았습니다.'], ['elder', '', '…그건 나도 보았다. {cousin}의 아비에게 내가 한마디 하마. 들어가 자라.'], ['nar', '다음 명절 상에서 {cousin|은는} 끝까지 뼈다귀를 만지지 않았다.']], fx: ['merit+4'], mark: { soft: true } }
-            : { beats: [['elder', '{elder|이가} 내 말을 끝까지 듣고 손을 저었다.', '아이들 일에 어른을 끌어들이느냐. 네 일은 네가 풀어라.'], ['nar', '처소 문이 닫혔다.']], fx: ['merit-2'] } },
-          { id: 'leave', t: '뼈다귀를 마당 개에게 던져 주고 자리를 뜬다', res: c => ({ beats: [['nar', '뼈다귀를 마당 개에게 던져 주고 일어섰다.'], ['cousin', '{cousin|이가} 뒤에서 소리쳤다.', '어디 가? 밥도 안 먹고!'], ['me', '', '배불러.'], c.cast.mom ? ['nar', '부엌 뒤 장독대에 앉아 있으니 {mom|이가} 주먹밥 두 개를 들고 나왔다.'] : ['nar', '부엌 뒤 장독대에 앉아 있으니 부엌어멈이 주먹밥 두 개를 들고 나왔다.'], c.cast.mom ? ['mom', '', '먹어라. 배는 안 부르잖니.'] : null].filter(Boolean), fx: ['grow:의지'] }) },
-        ];
+        const me = c.me, mo = c.mo, out = [];
+        out.push({ id: 'head', t: '머리를 노려 되던진다', c: '순발', dc: 50, mod: c => (c.me.quick ? 10 : 0) + (c.me.hot ? 5 : 0) - (c.me.onearm ? 10 : 0), res: (c, ok) => !ok
+          ? { beats: [['nar', '던진 뼈다귀가 빗나가 직계 어른 상의 국그릇을 엎었다. 국물이 어른 소매로 번졌다.'], ['nar', '대청이 조용해졌다. 모두의 눈이 나에게 왔다.']], next: S2.blame }
+          : mo === 'tease' ? { beats: [['nar', '뼈다귀가 {cousin}의 이마에 맞고 상 위로 떨어졌다.'], ['cousin', '{cousin|이가} 이마를 감싸 쥐고 떨어진 뼈를 내려다보았다.', '…살 붙은 거 골라 준 건데.'], ['nar', '직계 아이들 웃음이 멎었다. {cousin}의 귀가 빨개졌다.']], mark: { hit: true }, next: S2.teaseHit }
+          : mo === 'pushed' ? { beats: [['nar', '뼈다귀가 {cousin}의 이마에 맞았다. {cousin|은는} 화를 내지 않았다. 제 아비 쪽부터 보았다.']], mark: { hit: true }, next: S2.father }
+          : { beats: [['nar', '뼈다귀가 {cousin}의 이마에 정통으로 맞았다. 대청이 한순간 조용해졌다.'], ['cousin', '', '너… 너 지금 나한테 던졌어?']], mark: { hit: true }, next: S2.fight } });
+        out.push({ id: 'ignore', t: '못 본 척 밥을 먹는다', c: '의지', dc: 45, mod: c => (c.me.cold ? 10 : 0) - (c.me.hot ? 10 : 0), res: (c, ok) => mo === 'scorn'
+          ? { beats: [['nar', ok ? '뼈다귀가 상 위를 굴렀다. 나는 나물을 집었다.' : '나물을 집는데 젓가락 끝이 떨렸다.'], ['cousin', '', ok ? '뭐야, 귀가 먹었나?' : '봐, 손 떨린다.']], next: S2.provoke }
+          : mo === 'tease' ? { beats: [['nar', '못 본 척하자 {cousin|이가} 시무룩해졌다.'], ['cousin', '', '…안 먹냐.'], ['nar', '잔치가 파하고 신을 신는데 신발 옆에 연잎 꾸러미가 놓여 있었다. 고기 몇 점이 싸여 있었다.'], ['nar', c.me.sharp ? '누가 놓았는지는 묻지 않아도 알았다.' : '누가 놓았는지는 끝내 알 수 없었다.']], fx: ['bond+3'], mark: { soft: c.me.sharp } }
+          : mo === 'pushed' ? { beats: [['nar', '내가 못 본 척하자 {cousin|은는} 오히려 어깨를 내렸다. 직계 숙부가 혀를 찼다.'], ['nar', '대문을 나서는데 {cousin|이가} 뒤따라 나왔다.'], ['cousin', '', '…미안. 아버지가 던지라고 해서.']], fx: ['bond+4', 'grow:의지'], mark: { soft: true } }
+          : { beats: [['cousin', '', '겁먹었네. 지난번 기세는 어디 갔어?'], ['nar', '직계 아이들 웃음이 한참 갔다. 나는 끝까지 그릇을 비웠다.']], fx: ['grow:의지'] } });
+        if (mo === 'tease') out.push({ id: 'eat', t: '뼈에 붙은 살을 발라 먹는다', res: c => ({ beats: [['nar', '뼈를 집어 살을 발라 먹었다. 오랜만의 고기였다.'], ['cousin', '{cousin|이가} 씩 웃었다.', '맛있지? 내 거보다 많이 붙은 걸로 고른 거야.'], ['nar', '직계 아이 하나가 「개처럼 받아먹네」 하고 놀렸다.'], ['cousin', '{cousin|이가} 그 아이 뒤통수를 쳤다.', '시끄러. 내가 준 거야.'], c.me.proud ? ['nar', '자존심이 조금 상했다. 그래도 고기는 맛있었다.'] : null].filter(Boolean), fx: ['bond+6'], mark: { soft: true } }) });
+        if (me.big || me.proud || me.hot || me.strong || me.realm >= 1) out.push({ id: 'face', t: '뼈다귀를 들고 그 상 앞으로 간다', c: '풍모', dc: 50, mod: c => (c.me.big ? 15 : 0) - (c.me.small ? 10 : 0) + c.me.realm * 5, res: (c, ok) =>
+          mo === 'tease' ? { beats: [['nar', '뼈다귀를 들고 직계 상 앞에 섰다.'], ['cousin', '{cousin|이가} 당황해서 손을 내저었다.', '아, 아니, 그거 먹으라고 준 건데!'], ['nar', '이번에는 직계 아이들이 {cousin|을를} 보고 웃었다. {cousin|이가} 얼굴이 빨개져 내 손에서 뼈를 도로 낚아챘다.']], fx: ['bond+2'] }
+          : mo === 'pushed' ? { beats: [['nar', '뼈다귀를 들고 직계 상 앞에 섰다. {cousin|이가} 눈을 피했다.'], ['cfa', '{cousin}의 아비인 직계 숙부가 먼저 일어섰다.', '방계 아이가 어디를 넘어오느냐.']], next: S2.father }
+          : ok ? { beats: [['nar', c.me.big ? '뼈다귀를 들고 직계 상 앞에 섰다. 내가 {cousin}보다 머리 하나는 컸다.' : '뼈다귀를 들고 직계 상 앞에 섰다. 웃음소리가 하나씩 줄었다.'], ['me', '', '떨어뜨렸더라. 돌려줄게.'], ['nar', '뼈다귀를 {cousin}의 밥그릇에 넣었다. {cousin|이가} 입을 열었다 닫았다. 아무도 웃지 않았다.']], fx: ['grow:의지', 'merit-1'], mark: { faced: true } }
+          : { beats: [['nar', '뼈다귀를 들고 직계 상 앞에 섰다.'], ['cousin', '{cousin|이가} 벌떡 일어나 내 가슴을 밀쳤다.', '방계가 어디를 넘어와!']], next: S2.fight } });
+        if (me.sharp && c.age >= 10) out.push({ id: 'lift', t: '뼈다귀를 두 손으로 집어 가주 상에 올린다', c: '풍모', dc: 50, on: 'cousin', res: (c, ok) => ok
+          ? { beats: [['me', '일어나 뼈다귀를 두 손으로 받쳐 들고 가주 상 앞에 섰다.', '상 위에 떨어진 것이라 돌려드립니다.'], ['elder', '{elder|이가} 한참 나를 내려다보았다.', '…돌려준다라. 이름이 뭐냐?'], ['me', '', '방계 {me}입니다.'], ['elder', '', '기억해 두마. 가서 앉아라.'], ['nar', mo === 'tease' ? '자리로 돌아오는 동안 {cousin|이가} 어이없다는 얼굴로 나를 보았다. 살 붙은 뼈를 가주 상에 바친 셈이 되었다.' : '자리로 돌아오는 동안 직계 상은 아무도 웃지 않았다. {cousin|은는} 상만 내려다보았다.']], fx: ['merit+6', 'grow:의지'], mark: { elderSaw: true, noticed: 'lift', faced: mo !== 'tease' } }
+          : { beats: [['me', '뼈다귀를 받쳐 들고 가주 상 앞에 섰다.', '상 위에 떨어진 것이라 돌려드립니다.'], ['elder', '{elder|이가} 눈살을 찌푸렸다.', '어린 것이 어른 상 앞에서 재주를 부리느냐. 물러가라.'], ['nar', '그날 밤 사당 앞에 홀로 꿇어앉았다.']], fx: ['merit-3'] } });
+        if (me.cold || me.grudge) out.push({ id: 'stare', t: '뼈다귀를 쥔 채 그 아이를 오래 쳐다본다', res: c => mo === 'pushed'
+          ? { beats: [['nar', '뼈다귀를 쥐고 {cousin|을를} 쳐다보았다.'], ['nar', '눈이 마주치자 {cousin|이가} 먼저 입술을 달싹였다. 소리는 없었다. 「미안」이었다.']], fx: ['bond+2'], mark: { soft: true } }
+          : mo === 'tease' ? { beats: [['nar', '뼈다귀를 쥐고 {cousin|을를} 쳐다보았다.'], ['cousin', '{cousin|이가} 눈을 피했다.', '…싫으면 말든가.'], ['nar', '그날 {cousin|은는} 다시 이쪽을 보지 않았다.']], fx: ['bond-3'] }
+          : { beats: [['nar', '아무 말 없이 뼈다귀를 쥐고 {cousin|을를} 쳐다보았다. 오래.'], ['cousin', '', '…뭘 봐.'], ['nar', '{cousin|이가} 먼저 고개를 돌렸다. 그 뒤로 그 상에서 뼈다귀가 날아오지 않았다. 직계 아이들은 나를 두고 「눈이 무서운 놈」이라 수군거렸다.']], fx: ['bond-4', 'grow:의지'], mark: { faced: true } } });
+        if (me.sly || me.tongue || me.tr.has('짓궂음') || me.tr.has('손버릇')) out.push({ id: 'prank', t: '웃으며 받아 두고, 밤에 그 아이 신발에 넣어 둔다', res: c => ({ beats: [['nar', '뼈다귀를 받아 들고 고맙다는 듯 웃어 보였다. 잔치가 파하기 전에 슬쩍 마당으로 나갔다.'], ['nar', '이튿날 아침, 직계 처소 쪽에서 비명이 났다. 신발 속 뼈다귀 냄새를 맡은 마당 개가 {cousin|을를} 쫓아다니고 있었다.'], mo === 'tease' ? ['cousin', '{cousin|이가} 개를 피해 담에 매달린 채 나를 보고 웃음을 터뜨렸다.', '너지! 너구나!'] : ['cousin', '{cousin|이가} 신발 한 짝을 들고 소리쳤다.', '누구야! 누가 내 신에!'], ['nar', mo === 'tease' ? '그날 둘이서 개를 겨우 떼어 놓았다.' : '아무도 나를 의심하지 않았다. 나는 방계 아이들 사이에서 웃음을 참느라 혼났다.']], fx: mo === 'tease' ? ['bond+5', 'grow:지략'] : ['grow:지략'] }) });
+        if (c.prev && c.prev.elderSaw) out.push({ id: 'tell', t: '가주께 따로 아뢴다', c: '성품', dc: 50, res: (c, ok) => ok
+          ? { beats: [['nar', '잔치가 파한 뒤 가주 처소 앞에서 기다렸다.'], ['elder', '{elder|이가} 나를 보고 걸음을 멈췄다.', '지난번 그 아이로구나. 올해도 그러더냐.'], ['me', '', '올해도 그랬습니다. 저는 되던지지 않았습니다.'], ['elder', '', '…그건 나도 보았다. {cousin}의 아비에게 내가 한마디 하마. 들어가 자라.']], fx: ['merit+4'], mark: { faced: true } }
+          : { beats: [['elder', '{elder|이가} 내 말을 끝까지 듣고 손을 저었다.', '아이들 일에 어른을 끌어들이느냐. 네 일은 네가 풀어라.'], ['nar', '처소 문이 닫혔다.']], fx: ['merit-2'] } });
+        if (out.length <= 4) out.push({ id: 'leave', t: '뼈다귀를 마당 개에게 던져 주고 자리를 뜬다', res: c => ({ beats: [['nar', '뼈다귀를 마당 개에게 던져 주고 일어섰다.'], ['cousin', '{cousin|이가} 뒤에서 소리쳤다.', mo === 'tease' ? '야, 그거 네 거라니까!' : '어디 가? 밥도 안 먹고!'], c.cast.mom ? ['nar', '부엌 뒤 장독대에 앉아 있으니 {mom|이가} 주먹밥 두 개를 들고 나왔다.'] : ['nar', '부엌 뒤 장독대에 앉아 있으니 부엌어멈이 주먹밥 두 개를 들고 나왔다.'], c.cast.mom ? ['mom', '', '먹어라. 배는 안 부르잖니.'] : null].filter(Boolean), fx: ['grow:의지'] }) });
+        return out;
       } },
 
     // ── 2. 아이들 시연: 어느 집이나. 집안마다 보이는 것이 다르다

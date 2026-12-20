@@ -86,10 +86,73 @@ S.senior = (P, n, b) => (b === 'sect' || b === 'monk') ? (n.age || 0) > P.age : 
 // 정파·불가의 동료 호칭: 위면 사형·사저, 아래면 사제·사매
 S.sibTitle = (P, n, b) => (b === 'sect' || b === 'monk') ? (S.senior(P, n, b) ? (n.sex === 'f' ? '사저' : '사형') : (n.sex === 'f' ? '사매' : '사제')) : '';
 
+// ---------- 나를 읽기: 성정·몸·눈·소속 ----------
+// 선택지는 「누구나 같은 셋」이 아니라 나에게서 나온다. 수치의 절대값은 나이마다 달라(열두 살 수읽기 스물여덟) 문턱을 못 넘으니,
+// 내 능력치 가운데 위쪽 삼분의 일에 드는지로 「그 사람다운 것」을 본다
+S.top = (P, k) => { const v = Object.values(P.st || {}).filter(x => typeof x === 'number').sort((a, b) => b - a); if (!v.length || P.st[k] == null) return false; return P.st[k] >= v[Math.floor(v.length / 3)]; };
+S.me = P => {
+  const tr = new Set((P.traits || []).map(t => t.n)), tm = S.temper(P), b = S.bucket(P);
+  const has = (...l) => l.some(x => tr.has(x));
+  return Object.assign({}, tm, {
+    big: has('장대한 체구', '패왕지체', '금강지체') || (S.top(P, '근력') && S.top(P, '강골') && !has('왜소한 체구')),
+    small: has('왜소한 체구'), quick: has('타고난 속근', '원숭이 팔') || S.top(P, '순발'), frail: has('유리몸') || (P.hurt || 0) >= 2, onearm: has('외팔'),
+    strong: has('장대한 체구', '철골', '무골', '패왕지체') || S.top(P, '근력'),
+    sharp: S.top(P, '수읽기') || has('의심의 눈', '살수의 눈', '늙은 여우'), // 사람 속을 읽는 눈
+    tongue: S.top(P, '지략') || has('능청', '장사꾼의 셈'), fair: ((P.apt && P.apt.풍모) || 0) >= 60,
+    realm: P.realm || 0, bucket: b, jeong: ['sect', 'monk', 'clan'].includes(b), sapa: S.sapa(b), ma: b === 'cult', tr,
+  });
+};
+
 function weighted(P, list) {
   const tot = list.reduce((a, [, w]) => a + w, 0); let r = P.R() * tot;
   for (const [x, w] of list) if ((r -= w) <= 0) return x;
   return list.length ? list[list.length - 1][0] : null;
+}
+
+// ---------- 한 장면(갈림길 하나) ----------
+// sp = { title, open, opts } 또는 고를 것 없이 이어지는 대목 { open, fx, next }.
+// 결과가 next를 주면 이야기가 거기서 이어진다: 되던진 뼈다귀에 맞은 아이가 상을 넘어오고, 싸움이 나면 어른이 끼어든다
+function* stage(P, t, month, ctx, h, sp, depth) {
+  if (!sp) return;
+  if (typeof sp === 'function') sp = sp(ctx);
+  if (!sp) return;
+  const text = S.render(ctx, sp.open);
+  const opts = (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx)));
+  if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
+    if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
+    if (sp.fx && sp.fx.length) yield* I().applyFx(P, sp.fx, ctx.cast[sp.on || h.main || 'cousin'] || null, t);
+    if (sp.mark) Object.assign(ctx.acc, sp.mark);
+    if (sp.next && depth < 5) yield* stage(P, t, month, ctx, h, sp.next, depth + 1);
+    return;
+  }
+  const main = ctx.cast[sp.main || h.main || 'cousin'] || null;
+  const people = [main, ...ctx.spoke.map(k => ctx.cast[k])].filter((n, k, a) => n && n.name && a.indexOf(n) === k).slice(0, 3);
+  let i = 0;
+  if (opts.length > 1) {
+    const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
+    i = yield { stake: 2, ask: title, gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
+      npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true };
+  }
+  if (!Number.isInteger(i) || !opts[i]) i = 0;
+  const o = opts[i];
+  I().say(P, text, '', month);
+  if (opts.length > 1) I().say(P, `▸ ${slots(ctx, o.t)}`, 'pick', month);
+  let st = '성공';
+  if (o.c) { const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); st = r.stage; }
+  const good = st === '대성공' || st === '성공';
+  ctx.picks.push(o.id); if (depth === 0) { ctx.pick = o.id; ctx.ok0 = good; }
+  ctx.ok = good;
+  const res = o.res(ctx, good, st) || {};
+  const body = S.render(ctx, res.beats);
+  const cls = res.cls || (good ? 'ok' : 'ng');
+  if (body) { I().say(P, body, cls, month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln && ln.cls === cls) ln.full = true; } // 손으로 짠 결과는 결과 창이 가운데를 접지 않는다(v2 resultSeq)
+  const on = ctx.cast[o.on || sp.main || h.main || 'cousin'] || null;
+  P.fxWhy = o.c ? `${o.c} 판정 · ${st}` : `「${slots(ctx, o.t)}」를 택해서`;
+  yield* I().applyFx(P, res.fx || [], on, t);
+  P.fxWhy = null;
+  if (res.mark) Object.assign(ctx.acc, res.mark);
+  const nx = typeof res.next === 'function' ? res.next(ctx) : res.next;
+  if (nx && depth < 5) yield* stage(P, t, month, ctx, h, nx, depth + 1);
 }
 
 S.run = function* (P, t, month) {
@@ -97,40 +160,29 @@ S.run = function* (P, t, month) {
   const ctx = D.ctx(P, t);
   if (!ctx) return;
   ctx.P = P; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
-  ctx.label = ctx.label || {};
+  ctx.label = ctx.label || {}; ctx.me = ctx.me || S.me(P); ctx.picks = []; ctx.acc = {};
   ctx.lastOf = hid => { for (let k = ctx.mem.length - 1; k >= 0; k--) if (ctx.mem[k].h === hid) return ctx.mem[k]; return null; };
   const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
   if (P._actForce) { const f = cand.filter(x => x[0].id === P._actForce); if (f.length) cand.splice(0, cand.length, ...f); } // 점검 도구용
   if (!cand.length) return;
   const h = weighted(P, cand);
   ctx.h = h.id; ctx.prev = ctx.lastOf(h.id);
+  // 속내: 같은 일이라도 상대가 왜 그러는지가 갈린다(깔봄·짓궂은 관심·등 떠밀림·앙갚음…). 글보다 먼저 정하고, 시작·선택지·결과가 모두 이것을 따른다.
+  // 플레이어에게는 말하지 않는다. 눈이 밝으면(me.sharp) 시작 글에 단서가 보일 뿐이다. 같은 상대의 마음은 쉽게 바뀌지 않아 지난번 속내를 잘 이어 간다
+  if (h.mo) {
+    const ws = Object.entries(h.mo).map(([k, f]) => [k, Math.max(0, +(typeof f === 'function' ? f(ctx) : f) || 0)]).filter(x => x[1] > 0);
+    const pv = ctx.prev && ctx.prev.mo;
+    ctx.mo = pv && ws.some(x => x[0] === pv) && P.R() < 0.6 ? pv : weighted(P, ws);
+    if (P._actMo && ws.some(x => x[0] === P._actMo)) ctx.mo = P._actMo; // 점검 도구용
+  }
   if (h.prep) h.prep(ctx);
   P.used[t.id] = (P.used[t.id] || 0) + 1; P.usedYear[t.id] = P.year;
-  if (t.n) { (P.titleY = P.titleY || {})[t.n] = P.year; (P.titleN = P.titleN || {})[t.n] = (P.titleN[t.n] || 0) + 1; }
-  const text = S.render(ctx, h.open);
-  const opts = h.opts(ctx).filter(o => !o.if || o.if(ctx));
+  // 제목을 본 해(titleY)는 적지 않는다: 그걸 적으면 「본 제목은 열두 해 동안 뺀다」(engine/life.js 후보 고르기)에 걸려 명절이 한 생에 여덟 살 한 번만 왔다(2026-12-20 측정).
+  // 이 형식의 사건은 제 간격(gap)·횟수(max)를 따르고, 지난번을 기억해 다른 일로 오기 때문에 다시 와도 같은 글이 아니다
+  if (t.n) (P.titleN = P.titleN || {})[t.n] = (P.titleN[t.n] || 0) + 1;
+  yield* stage(P, t, month, ctx, h, { title: h.title, open: h.open, opts: h.opts, main: h.main }, 0);
   const main = ctx.cast[h.main || 'cousin'] || null;
-  const people = [main, ...ctx.spoke.map(k => ctx.cast[k])].filter((n, k, a) => n && n.name && a.indexOf(n) === k).slice(0, 3);
-  let i = 0;
-  if (opts.length > 1) {
-    i = yield { stake: 2, ask: h.title || t.n, gist: ctx.fix ? ctx.fix(slots(ctx, h.gist || '')) : slots(ctx, h.gist || ''), text, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint || '']), at: t.at, month,
-      npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true };
-  }
-  if (!Number.isInteger(i) || !opts[i]) i = 0;
-  const o = opts[i];
-  I().say(P, text, '', month);
-  if (opts.length > 1) I().say(P, `▸ ${slots(ctx, o.t)}`, 'pick', month);
-  let stage = '성공';
-  if (o.c) { const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); stage = r.stage; }
-  const good = stage === '대성공' || stage === '성공';
-  const res = o.res(ctx, good, stage) || {};
-  const body = S.render(ctx, res.beats);
-  if (body) { I().say(P, body, good ? 'ok' : 'ng', month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln && ln.cls === (good ? 'ok' : 'ng')) ln.full = true; } // 손으로 짠 결과는 결과 창이 가운데를 접지 않는다(v2 resultSeq)
-  const on = ctx.cast[o.on || h.main || 'cousin'] || null;
-  P.fxWhy = o.c ? `${o.c} 판정 · ${stage}` : `「${slots(ctx, o.t)}」를 택해서`;
-  yield* I().applyFx(P, res.fx || [], on, t);
-  P.fxWhy = null;
-  ctx.mem.push(Object.assign({ y: P.year, h: h.id, pick: o.id, ok: good, peer: main ? main.name : null }, res.mark || {}));
+  ctx.mem.push(Object.assign({ y: P.year, h: h.id, pick: ctx.pick, ok: ctx.ok0, picks: ctx.picks, mo: ctx.mo || null, peer: main ? main.name : null }, ctx.acc));
   if (ctx.mem.length > 12) ctx.mem.shift();
 };
 })(typeof window !== 'undefined' ? window : globalThis);
