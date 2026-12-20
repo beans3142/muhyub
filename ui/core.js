@@ -1167,6 +1167,9 @@ function recordEnding(P, e) {
   const newA = [...P.ach].filter(a => !rec.achs[a]);
   rec.lives++;
   rec.endings[e.name] = { g: e.grade, c: (rec.endings[e.name] || { c: 0 }).c + 1 };
+  // 33단계: 대표 엔딩 말고도 이 생이 닿은 결말(시나리오 결말·다른 갈래)을 따로 모은다. 처음 닿은 것은 엔딩 화면 도장에 「처음」을 붙인다
+  const R0 = rec.reached = rec.reached || {}, newEnds = [];
+  for (const x of [...(e.arcs || []).filter(a => !a.under), ...(e.reached || [])]) if (x.n !== e.name) { if (!R0[x.n] && !rec.endings[x.n]) newEnds.push(x.n); R0[x.n] = { g: x.g, c: (R0[x.n] || { c: 0 }).c + 1 }; }
   for (const a of P.ach) rec.achs[a] = (rec.achs[a] || 0) + 1;
   if (!rec.origins.includes(P.origin.id)) rec.origins.push(P.origin.id);
   for (const t of P.traits) if (!L.MINOR_IDS.has(t.id) && !L.isHidden(P, t) && !rec.traits.includes(t.id)) rec.traits.push(t.id);
@@ -1175,7 +1178,7 @@ function recordEnding(P, e) {
   // 새로 열린 항목은 켜 둔다(9-59). 단계만 오른 것은 켜고 끈 상태를 그대로 둔다
   const opened = UNLOCKS.filter((u, i) => u.lv() > before[i]); for (const u of opened) if (!before[UNLOCKS.indexOf(u)]) rec.on[u.id] = true;
   save();
-  return { firstEnd, newA, opened, summary: L.summary(P) };
+  return { firstEnd, newA, newEnds, opened, summary: L.summary(P) };
 }
 
 // ---------- 기록 한 줄 목록 ----------

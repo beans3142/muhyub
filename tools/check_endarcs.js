@@ -1,0 +1,47 @@
+// 결말 시나리오(engine/endarcs.js, data/arcbook.js, docs/p33-endings.md) 검사.
+// 1) 시나리오 장면 글과 결말 글에 숫자·받침 없는 자리표시가 없다.
+// 2) 자동으로 끝까지 돈 생에서: 시나리오가 맡은 꼭대기 자리(문파·세가·사파 무리)는 계승 장면을 넘은 생만 앉는다(옛 4% 굴림으로 오르지 않는다).
+// 3) 닿은 결말 목록에 대표 엔딩과 같은 이름·겹치는 이름이 없고, 시나리오 결말과 닿지 못한 결말이 서로 같지 않다.
+// 쓰기: node tools/check_endarcs.js [출신마다 생 수=3]
+global.window = global;
+const fs = require('fs'), path = require('path');
+process.chdir(path.resolve(__dirname, '..'));
+const html = fs.readFileSync('v2/index.html', 'utf8');
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.resolve(m[1]));
+LIFE.init();
+const N = +process.argv[2] || 3, errs = [];
+// 1) 글
+const walk = (o, p) => {
+  if (typeof o === 'string') {
+    if (/\d/.test(o)) errs.push(`숫자: ${p}: ${o.slice(0, 60)}`);
+    const bad = o.match(/\{\w+\}(이|가|을|를|은|는|과|와|로|으로)(?![가-힣])/g); if (bad) errs.push(`받침: ${p}: ${bad.join(',')}`);
+  } else if (Array.isArray(o)) o.forEach((x, i) => walk(x, `${p}[${i}]`));
+  else if (o && typeof o === 'object') for (const k in o) if (!['fx', 'set', 'fight', 'c', 'dc'].includes(k)) walk(o[k], `${p}.${k}`);
+};
+const arcChains = Object.keys(CHAINS).filter(k => k.startsWith('arc_'));
+if (arcChains.length < 10) errs.push(`시나리오 장면이 ${arcChains.length}개뿐이다`);
+for (const k of arcChains) walk(CHAINS[k].steps, k);
+for (const d of LIFE.ARC.defs) for (const st of d.stages) if (!CHAINS[st.chain]) errs.push(`없는 장면: ${d.id}/${st.k} → ${st.chain}`);
+// 2)·3) 생
+let lives = 0, arcs = 0;
+for (const st of V2.START_IDS) for (let s = 1; s <= N; s++) {
+  const P = V2.create({ seed: s * 104729 + 7, start: st }); P.auto = true;
+  const startLeader = P.flags.leader;
+  const g = LIFE.run(P); let r = g.next(), k = 0;
+  while (!r.done && k++ < 400000) r = g.next(0);
+  lives++; const e = P.end, tag = `${st}#${s}`;
+  if (!e) { errs.push(`${tag}: 엔딩 없음`); continue; }
+  if (e.arcs && e.arcs.length) arcs++;
+  const lf = P.flags.leader && LIFE.facDef(P.flags.leader);
+  if (lf && !startLeader && LIFE.ARC.ownsTop(P, lf) && !(P.arcs && P.arcs.seat && P.arcs.seat.v.fid === lf.id && P.arcs.seat.st >= 2)) errs.push(`${tag}: 계승 장면 없이 ${lf.n}의 꼭대기에 앉음`);
+  const names = (e.reached || []).map(x => x.n);
+  if (names.includes(e.name)) errs.push(`${tag}: 닿은 결말에 대표 엔딩(${e.name})이 겹침`);
+  if (new Set(names).size !== names.length) errs.push(`${tag}: 닿은 결말 중복 ${names.join(',')}`);
+  for (const a of e.arcs || []) {
+    if (a.miss && a.miss === a.n) errs.push(`${tag}: 닿지 못한 결말이 닿은 결말과 같음 ${a.n}`);
+    if (/\d/.test(a.n + a.t)) errs.push(`${tag}: 결말 글에 숫자 ${a.n} ${a.t}`);
+  }
+}
+console.log(`생 ${lives} · 시나리오가 붙은 생 ${arcs} · 장면 ${arcChains.length}`);
+if (errs.length) { console.log(errs.slice(0, 40).join('\n')); console.log(`실패 ${errs.length}`); process.exit(1); }
+console.log('통과');

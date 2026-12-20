@@ -5096,7 +5096,7 @@ function rungUp(P) {
   if (c.id === 'scholar' && next === 3) addAch(P, '장원급제');
 }
 // 사다리별 [최소 나이, 필요 경지](0 범인 … 7 현경). p1 6장 위상: 일류 = 대문파 당주·장로, 절정 = 장문인·원로
-const LADDER_RULE = {
+const LADDER_RULE = LIFE.LADDER_RULE = {
   sect: [[0, 0], [12, 1], [15, 1], [18, 2], [24, 2], [28, 3], [32, 3], [36, 3], [45, 3], [55, 4], [65, 4], [45, 4]],
   clan: [[0, 0], [0, 0], [16, 1], [22, 2], [28, 3], [35, 3], [50, 4], [25, 3], [45, 4]],
   league: [[0, 0], [18, 1], [24, 2], [28, 3], [33, 3], [38, 3], [40, 4], [45, 4], [50, 5]],
@@ -5135,6 +5135,7 @@ function promote(P, force) {
     // 자리보다 경지가 두 단계 넘게 높으면 재임 햇수와 판정을 건너뛴다. 그런 고수를 말단에 두지 않는다
     const over = P.realm - needRealm >= 2;
     if (!over && P.year - (m.rankY || m.since || P.year) < stay) return;
+    if (top && LIFE.ARC && LIFE.ARC.ownsTop(P, f)) return; // 33단계: 꼭대기 자리는 결말 시나리오의 계승 장면만 준다(engine/endarcs.js)
     if (top && P.R() > 0.04) return;
     const dc = next * 15 / (lad.length / 8) + f.prestige * 10;
     if (!over && force !== 'merit' && !check(P, null, dc, P.merit / 2 + Math.min(20, stageOf(P.fame) * 5) + (LIFE.ORG ? LIFE.ORG.promoteBonus(P) : 0)).ok) return;
@@ -6384,6 +6385,7 @@ function foundForce(P, kind, name) {
   say(P, `<b>${name}</b>${J(name, '을를').slice(-1)} 세웠다. ${atText(P)}에 ${['산채', '방회', '살막'].includes(kind) ? '깃발이 올랐다' : kind === '상단' ? '간판이 걸렸다' : '현판이 걸렸다'}. 따르는 사람 ${menWord(men)}.`, 'act', P.month);
   P.events.push(`${P.age}세에 ${J(name, '을를')} 세웠다`);
   addAch(P, kind === '문파' ? '개파' : '세력을 세우다');
+  if (LIFE.ARC) LIFE.ARC.onFound(P); // 33단계: 제 깃발을 세우면 남의 문파를 잇는 길은 닫힌다
   if (P.world && G.WORLDSIM.addFaction) { const t = kind === '교단' ? '마' : kind === '산채' ? '사' : kind === '상단' ? '중' : P.align < -20 ? '사' : '정'; P.force.wid = G.WORLDSIM.addFaction(P.world, { n: name, t, at: P.place, prestige: 1, size: men }, P.year); }
   P.force.biz = [((G.FORCE_BIZ || {})[kind] || [{}])[0].id].filter(Boolean);
   P.force.mood = 60;
@@ -9497,6 +9499,7 @@ function* year(P) {
     // 행동(플레이어가 고른 것)
     // 닥치는 연계 이야기(data/chainbook4.js 누명): 해마다 오월에 한 번 굴린다
     if (mo === 5 && !closed && LIFE.C && G.CHAIN_FORCE4) { const id = G.CHAIN_FORCE4(P, LIFE._in); if (id) LIFE.C.start(P, id); }
+    if (mo === 9 && !closed && LIFE.ARC && P.alive) { yield* LIFE.ARC.year(P); if (!P.alive) return; } // 33단계: 결말 시나리오(engine/endarcs.js). 문턱이 찬 단계의 장면을 이 달의 연계 이야기로 띄운다
     if (P.chain && LIFE.C) { yield* LIFE.C.month(P, mo); if (!P.alive) return; }
     if (P.pending && !P.jail && !P.captivity) { const a = P.pending; P.pending = null; yield* doAction(P, a); if (!P.alive) return; } // 갇힌 몸은 골라 둔 일을 하지 못한다(풀려나면 한다)
     else if (P.chain && !P.chain.paused) {}
@@ -10037,7 +10040,7 @@ function ending(P) {
     ['상품', '천하제일 비무의 우승자', P.flags.tianxiaBout || P.flags.tianxiaWin],
     ['극품', '마도천하', f && (f.t === '마' || f.t === '사') && P.infamyMax >= 5e6],
     ['극품', '무림지존', f && f.t === '정' && f.prestige >= 3 && P.fameMax >= 5e6],
-    ['극품', '개파조사', P.force && P.force.kind === '문파' && P.force.men >= 300 && P.fameMax >= 5e5],
+    ['극품', '개파조사', P.force && P.force.kind === '문파' && P.force.men >= 300 && P.fameMax >= 5e5 && (!LIFE.ARC || !!(P.arcs && P.arcs.found && P.arcs.found.st >= 2))], // 33단계: 개파조사는 대를 잇는 장면까지 넘은 생만
     ['극품', '탈마(脫魔)', !!P.flags.talma], // 마기의 고삐를 잡은 마도의 고수(engine/madness.js)
     ['극품', '무명의 절대고수', P.peak >= 6 && P.fameMax < 1000],
     ['극품', '화경의 고수', P.peak >= 6],
@@ -10089,9 +10092,29 @@ function ending(P) {
     ['범품', '범부의 일생', true],
   ];
   const r = rows.find(x => x[2]);
-  return { grade: r[0], name: r[1] };
+  return { grade: r[0], name: r[1], rows: rows.filter(x => x[2]) };
 }
 LIFE.ending = ending;
+// 33단계: 한 생이 닿은 결말을 모두 모은다. 같은 갈래(경지·명성·악명·한 생업의 단·세력·자리)에서는 가장 높은 것만 남긴다.
+// 표의 줄은 위에서부터 높은 순이므로 갈래마다 처음 맞은 줄이 남는다. 대표 엔딩과 시나리오 결말과 갈래나 이름이 같은 줄은 뺀다
+const END_FAM = [
+  [/^(생사경|현경의 경지|화경의 고수|초절정 고수|절정 고수|일류 무사|이류 무사|삼류 무사|무명의 절대고수|우화등선)$/, 'realm'],
+  [/^(명진강호|명동일방|무림지존)$/, 'fame'], [/^(대마두|흉명원양|마도천하)$/, 'infamy'],
+  [/^(개파조사|세력의 주인|작은 세력의 주인|수하를 거느린 자)$/, 'force'], [/^(재상|진사|거인)$/, 'scholar'],
+  [/의 (장문인|가주|무림맹주|천마|녹림왕|개방 방주|하오문주|살막주|지휘사|국주|흑막의 수뇌|수장)$|^장로$/, 'seat'],
+  [/^(무공의 창시자|무공을 지은 자)$/, 'create'], [/^(천하제일인|천하제일 전설|천하제일 비무의 우승자)$/, 'tianxia'],
+  [/^(무림일통의 맹주|천하를 발아래 둔 자)$/, 'unify'],
+  [/^(문파의 제자|산적|표사의 일생|강호의 낭인|범부의 일생)$|의 일생$/, 'life'],
+];
+const fam = LIFE.endFam = n => { for (const [re, k] of END_FAM) if (re.test(n)) return k; const c = (G.CAREERS || []).find(c => (c.lad || []).includes(n)); return c ? 'career:' + c.id : n; };
+const ARC_FAM = { seat: 'seat', found: 'force', unify: 'unify' };
+LIFE.endingsAll = function (P, e, arcs) {
+  e = e || ending(P); const seen = new Set(), names = new Set([e.name, ...(arcs || []).map(a => a.n)]), out = [];
+  seen.add(fam(e.name));
+  for (const a of arcs || []) { if (a.id === 'seat' && a.st >= 2) seen.add('seat'); if (a.id === 'found') seen.add('force'); if (a.id === 'unify' && a.reached) seen.add('unify'); }
+  for (const [g, n] of e.rows || []) { const k = fam(n); if (seen.has(k) || names.has(n) || k === 'life') continue; seen.add(k); names.add(n); out.push({ g, n }); }
+  return out;
+};
 LIFE.ENDING_COUNT = 99;
 const BASE_ACHS = ['겸직', '맹주', '천하일통', '천하제일인', '첫걸음', '벽을 넘다', '늦깎이', '소년고수', '대성', '박학', '신공', '갑자', '둔재의 노력', '약골의 집념', '무공 없이 백 세', '주화입마를 넘다', '입마', '탈마', '피아를 잊다', '광기를 이겨내다',
   '첫 승', '하극상', '백전노장', '숨은 고수를 만나다', '동귀어진', '용봉지회 입상', '용봉지회 우승', '고을 비무대회 입상', '고을 비무대회 우승', '무림대회 입상', '무림대회 우승', '천하제일 비무', '천하제일 비무대회 우승', '혈겁의 생존자',
@@ -10161,6 +10184,19 @@ LIFE.run = function* (P) {
   if (LIFE.BE && LIFE.BE.farewell) LIFE.BE.farewell(P); // 남은 사람들의 말, 가장 오래 함께한 사람, 문파 계보
   finalAchs(P);
   const e = ending(P); P.end = e;
+  // 33단계: 결말 시나리오와 닿은 결말. 시나리오 결말이 대표 엔딩보다 높은 품이면 대표 엔딩을 그 결말로 올린다(등급·해금은 대표 엔딩 하나로 센다)
+  // 시나리오 결말이 대표 엔딩과 같은 품 이상이면 대표 엔딩을 시나리오 쪽 이름으로 바꾼다(장면을 밟아 닿은 결말이 생의 이름이 된다). 같은 갈래에서 대표보다 낮은 시나리오 결말은 접어 둔다(under)
+  if (LIFE.ARC) { try {
+    const rk = LIFE.ARC.gradeRank; e.arcs = LIFE.ARC.endings(P);
+    const top = e.arcs.slice().sort((a, b) => rk(b.g) - rk(a.g))[0];
+    if (top && rk(top.g) >= rk(e.grade)) { e.was = { grade: e.grade, name: e.name }; e.grade = top.g; e.name = top.n; }
+    for (const a of e.arcs) if (a.n !== e.name && ARC_FAM[a.id] === LIFE.endFam(e.name) && rk(a.g) < rk(e.grade)) a.under = true;
+  } catch (x) { e.arcs = []; } }
+  try {
+    e.reached = LIFE.endingsAll(P, e.was ? Object.assign({}, e, { name: e.was.name }) : e, e.arcs);
+    const topArc = e.was && (e.arcs || []).find(a => a.n === e.name);
+    if (e.was && !(topArc && ARC_FAM[topArc.id] === LIFE.endFam(e.was.name))) e.reached.unshift({ g: e.was.grade, n: e.was.name }); // 같은 갈래의 낮은 이름은 올라간 결말에 묻힌다
+  } catch (x) { e.reached = []; }
   if (LIFE.END3) { try { e.v3 = P.end3 = LIFE.END3.make(P, e); } catch (x) { /* 새 엔딩을 못 지어도 옛 엔딩은 남는다 */ } } // v3 엔딩(설계 9장): 네 축·덮개·회상
   // 숙명은 살아서는 드러나지 않는다. 끝까지 간 생만 엔딩에서 돌아보며 이름을 붙인다
   if (P.saga && P.saga.end) e.story = { title: P.saga.def.n, end: P.saga.end.n, text: P.saga.end.s || '' };
