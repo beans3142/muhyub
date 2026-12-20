@@ -548,7 +548,7 @@ function check(P, stat, dc, extra = 0, label = '') {
   if (cx && cx.v && r.n > fumAt && r.n < critAt && !imm && (r.n + mod >= dc) !== (r.n + mod - cx.v >= dc)) say(P, r.ok ? cx.up : cx.down, 'muted', P.month); // 처지가 판을 뒤집었으면 한 줄로 까닭을 남긴다
   // 특성이 판을 뒤집었으면 그 특성의 이름으로 한 줄을 남긴다(2026-12-15 특성 감사: 특성이 결과를 바꾼 순간이 기록에 한 줄도 없었다). 한 해에 두 번까지
   { const tv = trMod.reduce((a, b) => a + b, 0);
-    if (tv && r.n > fumAt && r.n < critAt && !imm && (r.n + mod >= dc) !== (r.n + mod - tv >= dc) && P.age >= 8) {
+    if (tv && label && r.n > fumAt && r.n < critAt && !imm && (r.n + mod >= dc) !== (r.n + mod - tv >= dc) && P.age >= 8) { /* 무엇을 겨룬 판인지 이름이 없는 판(해 끝의 몸 판정 등)에는 「고비」 줄을 남기지 않는다(2026-12-17 정독) */
       const yk = P.flags.trFlipY === P.year ? (P.flags.trFlipN || 0) : 0;
       if (yk < 2) { P.flags.trFlipY = P.year; P.flags.trFlipN = yk + 1;
         const t = (P.traits || []).find(t => t.fx && t.fx.check && Object.entries(t.fx.check).some(([k, v]) => typeof v === 'number' && Math.sign(v) === Math.sign(tv) && ckMatch(P, k, stat, label, ctx)));
@@ -2205,7 +2205,7 @@ function rollTraits(P) {
 }
 function revealTraits(P, cat) {
   const l = P.traits.filter(t => P.hidden.includes(t.id) && !(t.fx || {}).prodigy && (!cat || t.c === cat)); // 천무지체 같은 재목은 본 사람이 알아본다(engine/talent.js prodRevealYear)
-  for (const t of l) { P.hidden = P.hidden.filter(x => x !== t.id); say(P, `타고난 것이 드러났다: <b>${t.n}</b>(${LIFE.traitGrade(t).g}).`, 'big'); if (t.n === '천무지체') addAch(P, '천무지체'); }
+  for (const t of l) { P.hidden = P.hidden.filter(x => x !== t.id); say(P, `타고난 것이 드러났다: <b>${t.n}</b>.`, 'big'); if (t.n === '천무지체') addAch(P, '천무지체'); }
 }
 LIFE.isHidden = (P, t) => P.hidden.includes(t.id);
 
@@ -4169,7 +4169,7 @@ function* regardAfter(P, t, c, stage, npc, eff, said, month) {
   }
   if (!line) return;
   P.flags.regardY = P.year;
-  say(P, fill(line, npc.name, atText(P, t.at)), /^bond\+/.test(fx[0]) ? 'bond' : 'cold', month);
+  { let ln = fill(line, npc.name, atText(P, t.at)); if (LIFE.SP && /"/.test(ln)) ln = LIFE.SP.event(P, npc, ln); /* 대사는 그 사람의 말 단계로(2026-12-17 정독: 허혁이 「꼴이었소」) */ say(P, ln, /^bond\+/.test(fx[0]) ? 'bond' : 'cold', month); }
   P.fxWhy = why; yield* applyFx(P, fx, npc, t); P.fxWhy = null;
   (P.regardLog = P.regardLog || []).push({ y: P.year, k: why, t: t.id });
 }
@@ -5385,7 +5385,7 @@ function mortality(P) {
   const sick = (oa >= 50 && P.realm < 4 ? Math.max(SICK[P.realm], 0.7) : SICK[P.realm]) * (hasTrait(P, '병약') ? 2 : 1) * (LIFE.TF ? LIFE.TF.sickMul(P) : 1), poor = P.wealth < 10 ? 1.4 : P.wealth >= 1000 ? 0.7 : 1;
   // 한 해 앓는 병: 보이게 적고, 그해 죽을 확률을 올린다
   let q = 0.006 * sick * poor;
-  if (P.age >= 10 && P.R() < Math.min(0.7, 0.07 * sick * poor * ageF)) { const ill = pk(P, ILLS); P.illYear = ill; say(P, `${J(ill, '을를')} 앓아 한 철을 누워 지냈다.`, 'ng'); q += Math.min(0.5, 0.05 * poor * ageF); P.flags.illSurvive = 1; }
+  if (P.age >= 10 && P.R() < Math.min(0.7, 0.07 * sick * poor * ageF)) { const ill = pk(P, ILLS); P.illYear = ill; say(P, fresh(P, 'illLine', [`${J(ill, '을를')} 앓아 한 철을 누워 지냈다.`, `${J(ill, '이가')} 찾아왔다. 열에 들떠 며칠을 헛소리를 하다 겨우 일어났다.`, `${ill}에 걸려 한동안 자리보전을 했다. 일어나 보니 계절이 바뀌어 있었다.`, `${J(ill, '을를')} 앓았다. 약값이 들고 일손이 놀았다.`]).replace(/\$\{ill\}/g, ill), 'ng'); /* 한 생에 같은 줄 세 번(2026-12-20) */ q += Math.min(0.5, 0.05 * poor * ageF); P.flags.illSurvive = 1; }
   if (P.age >= 12 && P.age < 25) q *= 0.5; /* 한창때 몸은 병을 잘 이긴다. 조심히 살아도 다섯에 하나가 스물 전에 앓다 죽었다(2026-12-08 QA: 열다섯 고뿔, 해수병) */
   q += 0.012 * Math.exp(0.09 * (oa - 50));
   const wf = Math.sqrt(ageF);
@@ -8782,7 +8782,8 @@ function acqYear(P, sch) {
   if (P.closed) yr1('폐관'); if (sch.cnt.유람 || sch.cnt.탐색) yr1('유람'); if (P.flags.hidden) yr1('은거');
   if (P.career) { c['업:' + P.career] = (c['업:' + P.career] || 0) + ((sch.cnt.생업 || 0) ? 1 : 0); }
   const fedByKin = P.age < 15 && familyOf(P).some(b => b.alive && !b.missing && b.rels.some(r => ['아버지', '어머니'].includes(r)));
-  if (P.wealth < 1 && !P.member && !fedByKin) { yr1('굶주림'); c.배부름 = 0; } else { c.굶주림 = 0; c.배부름 = (c.배부름 || 0) + 1; }
+  if (P.wealth < 1 && !P.member && !fedByKin) { yr1('굶주림'); c.배부름 = 0; /* 굶은 장면 없이 「두 해를 굶주렸다」 특성만 생겼다(2026-12-17 정독). 굶은 해는 한 줄로 남긴다. 해마다 굶는 처지면 처음 두 해와 그 뒤 몇 해에 한 번만 */
+    if (c.굶주림 <= 2 || c.굶주림 % 6 === 0) say(P, P.closed ? fresh(P, 'hungerClosed', ['석실에 들인 쌀이 일찍 떨어졌다. 남은 달은 물과 솔잎으로 버텼다.', '문을 걸기 전에 쌓아 둔 양식이 반도 못 가 바닥났다. 운기로 허기를 눌렀다.', '석실 밖에 놓이던 밥그릇이 어느 날부터 비어 있었다. 줄여 먹고 또 줄여 먹었다.']) : fresh(P, 'hunger', ['주머니가 빈 한 해였다. 하루 한 끼로 버틴 날이 많았다.', '끼니를 건너뛰는 날이 늘었다. 밤이면 배가 고파 잠이 오지 않았다.', '남의 잔칫집 뒷문을 기웃거린 날도 있었다. 배고픔은 부끄러움보다 셌다.', '굶는 것에도 요령이 붙었다. 물을 많이 마시고 일찍 누웠다.', '보리죽 한 그릇을 둘로 나눠 먹는 날이 이어졌다.']), 'muted'); } else { c.굶주림 = 0; c.배부름 = (c.배부름 || 0) + 1; }
   if (P.pur < 60) yr1('탁기'); else if (P.pur >= 80) c.탁기 = 0;
   if (P.fame >= 5e5) yr1('명성'); else c.명성 = 0;
   // 얻기

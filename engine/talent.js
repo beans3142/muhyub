@@ -140,7 +140,7 @@ function hiddenGood(P, cats) {
 T.reveal = function (P, t, lead) {
   if (!t || !P.hidden.includes(t.id)) return false;
   P.hidden = P.hidden.filter(x => x !== t.id);
-  I().say(P, `${lead ? lead + ' ' : ''}타고난 것이 드러났다: <b>${t.n}</b>(${LIFE.traitGrade ? LIFE.traitGrade(t).g : t.tier}).`, 'big');
+  I().say(P, `${lead ? lead + ' ' : ''}타고난 것이 드러났다: <b>${t.n}</b>.`, 'big');
   if (t.n === '천무지체') I().addAch(P, '천무지체');
   (P.revealLog = P.revealLog || []).push({ n: t.n, how: lead ? lead.slice(0, 12) : '', age: P.age });
   return true;
