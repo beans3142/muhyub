@@ -197,7 +197,9 @@ T.nurtureMul = function (P) {
 };
 // 낮은 벽(일류·절정)을 볼 눈: 투자 + 실전 + 깨달음(engine/life.js breakYear)
 // 천무지체 같은 재목(fx.prodigy)은 혼자서도 무공을 다듬어 길을 찾는다(삼류 무공을 배워도 경지가 오른다)
-T.guide = P => { const n = T.nurture(P); return n.inv + 0.5 * n.grit + 0.1 * (P.enl || 0) + 0.6 * best(P, 'prodigy'); };
+// 한 세력에 오래 몸담으면 윗사람·선배가 어깨너머로 길을 보여 준다(2026-12-21 측정: 방회·산채·표국 사람은 투자가 얕아 서른 넘어서도 일류 문턱을 못 봤다). 해마다 조금씩, 위로 막힘
+const yearsIn = P => P.member && !P.flags.ronin ? Math.max(0, P.year - (P.member.since || P.year)) : 0;
+T.guide = P => { const n = T.nurture(P); return n.inv + 0.5 * n.grit + 0.1 * (P.enl || 0) + 0.6 * best(P, 'prodigy') + Math.min(0.3, yearsIn(P) * 0.035); };
 // 영약·내단을 붙드는 몸(fx.pillAbsorb): 같은 약에서 더 많이 남기고 더 많이 녹인다(engine/foundation.js)
 T.pillAbsorb = P => Math.max(1, best(P, 'pillAbsorb'));
 // 해마다 실전·강호행을 쌓는다(engine/life.js trainYear 첫머리, 돌파보다 먼저)

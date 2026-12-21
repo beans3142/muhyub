@@ -5008,7 +5008,9 @@ function trainYear(P, cnt) {
   if (P.arts.length && P.enl < 5) {
     if (LIFE.T && P.age >= 12 && LIFE.T.giftTrig(P) > 0 && P.R() < LIFE.T.giftTrig(P)) P.trigger = Math.max(P.trigger, 1); // 타고난 무재는 수련 중에 깨달음의 계기를 스스로 만난다
     const trig = P.trigger > 0 || cnt.폐관 || (LIFE.T && LIFE.T.enlTrig(P));
-    const p = (trig ? 0.055 : P.enl === 0 ? (P.member ? 0.04 : 0.025) : 0.004) /* 2026-12-14: 첫 깨달음(견리)은 몇 해 착실히 배우면 오는 것. 일류의 조건이라 너무 드물면 일류가 서른을 넘긴다 */ * (0.5 + P.apt.오성 / 90) * (LIFE.T ? LIFE.T.enlMul(P) * LIFE.T.enlDepth(P) * Math.pow(LIFE.T.nurtureMul(P), 0.7) : 1) * emul * Math.pow(0.62, P.enl) * (1 + 0.02 * P.realm) * (cnt.폐관 ? 1.5 : 1); // 깊은 깨달음일수록 오성이 가르고, 겪은 것이 많을수록 잘 온다
+    /* 2026-12-21 측정: 이류에서 첫 깨달음만 기다린 해가 명문 제자에게도 가장 길었다(해마다 같은 확률이라 꼬리가 길다). 이류에 올라 무공을 닦은 해가 쌓일수록 첫 깨달음이 가까워진다 */
+    if (P.enl === 0 && P.realm >= 2 && ((cnt.수련 || 0) + (cnt.사문 || 0) + (cnt.폐관 || 0) + (cnt.운기 || 0)) > 0) P.flags.enl0Y = (P.flags.enl0Y || 0) + 1;
+    const p = (trig ? 0.055 : P.enl === 0 ? (P.member ? 0.04 : 0.025) + Math.min(0.1, (P.flags.enl0Y || 0) * 0.012) : 0.004) /* 2026-12-14: 첫 깨달음(견리)은 몇 해 착실히 배우면 오는 것. 일류의 조건이라 너무 드물면 일류가 서른을 넘긴다 */ * (0.5 + P.apt.오성 / 90) * (LIFE.T ? LIFE.T.enlMul(P) * LIFE.T.enlDepth(P) * Math.pow(LIFE.T.nurtureMul(P), 0.7) : 1) * emul * Math.pow(0.62, P.enl) * (1 + 0.02 * P.realm) * (cnt.폐관 ? 1.5 : 1); // 깊은 깨달음일수록 오성이 가르고, 겪은 것이 많을수록 잘 온다
     if (P.R() < p) { P.enl++; P.flags.gainY = P.year; enlApt(P); enlArt(P); say(P, `${ENL_LINE[P.enl] || ''} 깨달음이 왔다 — <b>${ENL[P.enl]}</b>.`.trim(), 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); }
   }
   // 관문 사건과 돌파(2단계 1-4)
