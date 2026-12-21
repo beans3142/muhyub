@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');global.window=global;const root=path
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');for(const m of html.matchAll(/<script src="([^"?]+)/g)) if(/^(data|engine)\//.test(m[1])) require(path.join(root,m[1]));
 LIFE.init();
 const ORIG=(process.argv[3]||'sect_wudang,huashan_124,demon_188,gang,bandit,farmer_강남,merchant,military').split(',');
-const N=+process.argv[2]||8, AX=['내공','깨달음','주무공','운용','숙련','관문'];
+const N=+process.argv[2]||8, AX=['내공','깨달음','몸','운용','숙련','관문'];
 const C={};const cls=P=>{const m=P.member,f=m&&LIFE._in.facDef(m.fid);if(!f)return '무소속';if(f.lad==='sect'&&m.kind==='정식')return (f.prestige||1)>=2?'명문 정식':'작은 문파 정식';if(f.lad==='demon')return '교';if(f.lad==='clan')return '세가';return '기타 소속';};
 for(const o of ORIG)for(let s=0;s<N;s++){const P=LIFE.create({seed:11300+s*59+o.length*13,custom:{year:[1460,1480,1500,1520][s%4],origin:o}});P.auto=true;
  const g=LIFE.run(P);let r=g.next(),k=0,lastY=null;const first={};let c20=null;const blk={};let yrs2=0;

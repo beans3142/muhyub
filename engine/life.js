@@ -942,21 +942,25 @@ function wuwei(P, state = 1) {
 }
 LIFE.wuwei = wuwei;
 // 경지 다섯 축(시트용)
+// 삼류~일류의 몸 문턱: [외공으로 다진 몸(근력·체력·강골 평균), 또는 몸 안에 기를 돌리는 운용]. docs/v2-realms.md 1절 「몸의 관문」
+const BODY_GATE = [null, [18, 3], [40, 8], [60, 15]];
+const BODY_WORD = [null, '근골을 단련한다', '몸이 장정을 넘어서거나 기가 몸통을 한 바퀴 돈다', '칼날을 몇 번 받아 내는 몸이 되거나 기가 팔다리 끝까지 닿는다'];
 LIFE.nextAxes = function (P) {
   const n = NEXT[P.realm + 1]; if (!n) return null;
-  // 19단계: 주무공 조건은 위력으로 본다. 더 높은 등급은 더 낮은 성으로도 채운다(상승 무공이 이류 경지의 성 상한에 막혀 일류로 못 가던 교착)
-  const need = TECH[n[2]] * Math.pow(n[3] / 12, 1.4), powOf = a => TECH[gIdx(a.def.g)] * Math.pow(s12(a) / 12, 1.4);
-  const m = P.arts.filter(a => !a.lock && (a.def.roles || [a.def.role]).includes('공격') && gIdx(a.def.g) >= n[2]).sort((x, y) => powOf(y) - powOf(x))[0] || gateArt(P, n[2]) || mainArt(P);
+  // 2026-12-21 사용자(여러 번): 주무공과 경지는 별개다. 경지는 내공·깨달음·몸 세 축으로만 본다(docs/v2-realms.md 1절). 무공의 등급과 성은 경지 조건이 아니다.
+  // 셋째 축은 몸이다. 삼류~일류는 외공으로 다진 몸(근력·체력·강골)이나, 몸 안에 기를 돌리는 길(운용: 소주천, 팔다리 끝까지) 가운데 하나가 닿으면 된다. 절정부터 몸의 관문은 아래 관문 축이 맡는다
+  const bodyNeed = BODY_GATE[P.realm + 1], bodyAvg = (['근력', '체력', '강골'].reduce((v, k) => v + (P.st[k] || 0), 0)) / 3;
+  const bodyOk = !bodyNeed || bodyAvg >= bodyNeed[0] || P.flow >= bodyNeed[1], bodyFill = bodyNeed ? Math.min(1, Math.max(bodyAvg / bodyNeed[0], P.flow / bodyNeed[1])) : 1;
   const qn0 = n[0] * (LIFE.T ? LIFE.T.qiReq(P) : 1);
   const p = realmPractice(P), mature = P.realm < 4 || P.stage >= 2;
   const t = P.realm === 7 ? transcendState(P) : null;
-  const ok = [effQi(P) >= qn0, P.enl >= n[1], !!(m && !m.lock && gIdx(m.def.g) >= n[2] && powOf(m) >= need * 0.999), P.flow >= n[4], mature, ...(t ? [!!t.path] : []), !n[5] || !!P.gates[P.realm + 1]];
+  const ok = [effQi(P) >= qn0, P.enl >= n[1], bodyOk, P.flow >= n[4], mature, ...(t ? [!!t.path] : []), !n[5] || !!P.gates[P.realm + 1]];
   return {
     to: REALMS[P.realm + 1], ok,
     rows: [
       ['내공', `${effQi(P).toFixed(1)} / ${+qn0.toFixed(1)}년`, Math.min(1, effQi(P) / qn0)],
       ['깨달음', `${ENL[P.enl]} / ${ENL[n[1]]}`, n[1] ? Math.min(1, P.enl / n[1]) : 1],
-      ['주무공', m ? `${m.def.n} ${m.def.g} ${sungTxt(m)}(12성 환산 ${s12(m).toFixed(1)}) / ${GRADES[n[2]]} ${n[3]}성(12성 환산)의 위력` : `없음 / ${GRADES[n[2]]} 이상 ${n[3]}성`, m && !m.lock && gIdx(m.def.g) >= n[2] ? Math.min(1, powOf(m) / need) : 0],
+      ['몸', bodyNeed ? `${BODY_WORD[P.realm + 1]} / 외공 ${Math.floor(bodyAvg)}·${bodyNeed[0]} 또는 운용 ${Math.floor(P.flow)}·${bodyNeed[1]}` : '관문으로 본다', bodyFill],
       ['운용', `${Math.floor(P.flow)} / ${n[4]}`, n[4] ? Math.min(1, P.flow / n[4]) : 1],
       ['경지 숙련', P.realm < 4 ? '기초 단련' : `${REALMS[P.realm]} ${STAGES[P.stage]} / 극`, P.realm < 4 ? 1 : Math.min(1, p.progress / 100)],
       ...(t ? [['생사 통찰', t.path || '무학 통합·생사 체험 후 성찰·폐관 관조 중 한 길', Math.max(t.unity, t.deathInsight, t.contemplation) / 100]] : []),
@@ -969,6 +973,7 @@ LIFE.nextAxes = function (P) {
 const STALL_KNOW = {
   내공: ['단전이 아직 얕다. 기운을 더 쌓아야 다음 문이 보일 것이다.', '운기를 마칠 때마다 단전 밑바닥이 비어 있는 것이 느껴진다. 내공이 모자라다.'],
   깨달음: ['몸은 따라오는데 머리가 한 걸음 뒤처져 있다. 무언가 하나를 깨쳐야 한다.', '초식은 손에 익었지만 그 뒤에 있는 이치가 보이지 않는다.'],
+  몸: ['초식은 아는데 몸이 버티지 못한다. 외공으로 몸을 다지든지 기운을 몸에 돌려야 한다.', '머리로는 다음 걸음이 보이는데 근골이 따라오지 않는다.', '한 번 펼치고 나면 팔다리가 먼저 지친다. 몸부터 만들어야 한다.'],
   주무공: ['지금 익힌 무공으로는 여기가 끝이다. 더 깊이 파든지 더 높은 무공을 얻어야 한다.', '초식이 손에 덜 익었다. 아직 몸이 먼저 나가지 않는다.', '초식의 순서는 외웠는데 이어지는 데서 자꾸 끊긴다.', '같은 초식을 백 번 펼쳐도 어제와 다르지 않다. 손이 아직 머리를 못 따라온다.'],
   운용: ['기운은 있는데 뜻대로 돌지 않는다. 운용을 더 다듬어야 한다.', '쌓아 둔 내공이 몸 안에서 막혀 흐르지 않는다.'],
   관문: ['넘어야 할 벽 하나가 분명히 보인다. 그 벽만 넘으면 된다.', '모든 것이 갖춰졌는데 마지막 한 겹이 남았다.', '문턱에 발을 올린 채 몇 해째다. 한 걸음이 이렇게 멀다.', '손끝에 닿을 듯한데 잡히지 않는다. 벽은 늘 같은 자리에 있다.'],

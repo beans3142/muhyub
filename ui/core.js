@@ -1466,7 +1466,7 @@ const INV_ICON = { 병기: '劍', 보물: '寶', 약기: '藥', 비급: '書', �
 const BOND_ORDER = ['배우자', '정인', '혼약', '마음에 둔 사람', '스승', '제자', '의형제', '벗', '수하', '맞수', '원수', '은인'];
 function bondList(P) { const rk = b => Math.min(...b.rels.map(r => { const i = BOND_ORDER.indexOf(r); return i < 0 ? 99 : i; })); return P.bonds.filter(b => b.rels.length).sort((a, b) => (b.alive - a.alive) || rk(a) - rk(b)); }
 // 23단계: 모자란 것을 이름으로 대지 않고 몸이 느끼는 말로(가장 모자란 것 하나만)
-const NEXT_FEEL = { 내공: '다음 경지에 필요한 내공이 아직 모자란 것 같다', 깨달음: '무언가 하나를 아직 깨치지 못한 것 같다', 주무공: '손에 익은 무공이 아직 모자란 것 같다', 운용: '기운이 몸 안에서 매끄럽게 돌지 않는 것 같다', '경지 숙련': '지금 경지의 이치를 수련과 실전으로 더 익혀야 한다', '생사 통찰': '무학을 하나로 엮거나, 생사의 경험을 성찰하거나, 폐관하여 깊이 관조할 길이 남아 있다', 관문: '넘어야 할 벽 하나가 앞을 막고 있는 것 같다' };
+const NEXT_FEEL = { 내공: '다음 경지에 필요한 내공이 아직 모자란 것 같다', 깨달음: '무언가 하나를 아직 깨치지 못한 것 같다', 몸: '몸이 아직 그 경지를 버티지 못하는 것 같다', 운용: '기운이 몸 안에서 매끄럽게 돌지 않는 것 같다', '경지 숙련': '지금 경지의 이치를 수련과 실전으로 더 익혀야 한다', '생사 통찰': '무학을 하나로 엮거나, 생사의 경험을 성찰하거나, 폐관하여 깊이 관조할 길이 남아 있다', 관문: '넘어야 할 벽 하나가 앞을 막고 있는 것 같다' };
 const nextText = P => { const ax = L.nextAxes(P); if (!ax) return null; const fill = ax.rows.reduce((a, r) => a + r[2], 0) / ax.rows.length; const lack = ax.rows.filter((r, i) => !ax.ok[i]).sort((x, y) => x[2] - y[2])[0];
   return { to: ax.to, fill, need: !lack ? '문턱에 섰다. 때만 오면 넘을 것 같다' : (fill >= 0.85 ? '거의 다 왔다. ' : fill >= 0.5 ? '' : '아직 멀다. ') + (NEXT_FEEL[lack[0]] || '아직 무언가 모자란 것 같다') }; };
 function realmTrainingView(P) {
