@@ -523,12 +523,163 @@ LIFE.init = function (...a) {
   return r;
 };
 
+// ---------- 5. 성향이 여는 답(2026-12-21 사용자) ----------
+// 「성향별 답변을 준비하라. 내가 상대보다 강하고 잔악하다면 모든 경우에 상대를 죽인다는 선택지가 생길 수 있다」
+// 「장로 기습, 보물 챙겨서 탈주 같은 막장 선택지」 「약간 기행적인 답변이나 특수 답변」.
+// 사건 글이 무엇이든, 그 자리에 상대가 있고 내 성향과 판세(내가 가늠한 힘 차이·상대의 자리·눈앞의 재물)가 맞으면 아래 표의 답이 붙는다.
+// 힘 차이는 내 눈으로 가늠한 값(perceive)이다. 잘못 보면 그대로 대가를 치른다.
+// 고르면 그 일을 치르고, 원래 사건은 물러서는 길로 이어 간다(그 길이 찍는 줄 가운데 어긋나는 것은 걷는다). 한 물음에 둘까지
+const DP_KIN = ['친척', '사촌', '숙부', '고모', '이모', '외숙', '아버지', '어머니', '배우자', '자식', '형제자매', '스승', '사부', '제자', '정인', '혼약', '의형제', '벗', '손주', '마음에 둔 사람', '가족'];
+const DP_TR = {
+  cruel: ['천살성', '살기', '잔혹', '냉혈', '마두화', '피 묻은 이름', '살수의 눈', '살심', '본보기의 공포'],
+  greedy: ['탐욕', '돈을 밝힘', '손버릇', '노욕', '돈 냄새', '돈을 쫓은 칼'],
+  sly: ['의심', '늙은 여우', '장사꾼의 셈', '의심의 눈', '군자의 탈', '능청', '교활'],
+  proud: ['오만', '오만함', '교만', '어린 고수의 오만', '허세', '체면이 목숨'],
+  odd: ['광기', '풍류', '술고래 체질', '술꾼', '술을 좋아함', '취중 고수', '무공 바보', '몽상이 많음', '광증'],
+  charm: ['경국지색', '옥면', '도화살', '사람을 끄는 힘'],
+};
+const DP_UPPER = /장로|당주|향주|방주|부방주|채주|두목|대주|단주|호법|타주|분타주|부채주|집법|교두|윗사람|형님|문주|장문인|가주|사문 어른/;
+const DP_LOOT = /비급|보물|곳간|금고|보고|표물|은자|재물|영약|보검|명병|금서|장부|보따리|꾸러미|패물|상자/;
+const DP_SKIP = /이름을 짓|태어|유언|임종|이번 달 할 일|앞으로 몇 해|올해 찾아갈|세력의 체제|상점|장터|경매|^싸움$|쓰러진 상대|대치|추격|난전|결전|방어전|척후|약방|대장간|헌책방|가게|흑점|폐관|수련|운기/;
+const DP_HOSTILE = /시비|도전|모욕|비웃|깔보|협박|윽박|행패|빚|트집|덤비|대들|괴롭|희롱|앙심|원한|건방|무례|겁박|빼앗|가로채|시샘|흠집|헐뜯|뒷말|소문을 내|이간/;
+const DP_KILLISH = /벤다|베어|베고|죽인|죽여|숨통|목을 |기습|습격|사생결단|생사결/;
+function dpTraits(P) { const has = new Set((P.traits || []).map(t => t.n)), o = {}; for (const [k, l] of Object.entries(DP_TR)) o[k] = l.find(x => has.has(x)) || null; return o; }
+function dpScene(P, q) {
+  const I = LIFE._in; if (!I) return null;
+  const n = q.who && q.who.name ? q.who : q.npc && q.npc.name ? q.npc : null;
+  const ask = plain(q.ask), text = (plain(typeof q.text === 'string' ? q.text : '') + ' ' + ask);
+  const okN = !!n && !/친척|집안 어른|피붙이|혈육/.test(ask + ' ' + (n.role || '')) && n.alive !== false && !n.family && !(n.rels || []).some(r => DP_KIN.includes(r)) && !n.legend && !n.beast && !n.captive && (n.age == null || n.age >= 15);
+  const per = okN && I.perceive ? (() => { try { return I.perceive(P, n); } catch (e) { return null; } })() : null;
+  const est = per && per.know != null ? P.realm - per.know : null; // 내가 가늠한 경지 차. 가늠하지 못하면 null
+  const m = P.member, f = m && I.facDef ? I.facDef(m.fid) : null;
+  const mine = okN && !!f && (n.fid === f.id || n.org === f.n || (n.rels || []).some(r => /윗사람|사문 어른/.test(r)));
+  const upper = mine && (DP_UPPER.test(`${n.role || ''} ${(n.rels || []).join(' ')}`) || (n.rank || 0) > (m.rank || 0));
+  // 성향의 답을 치른 뒤 원래 사건은 물러서는 길로 잇는다. 물러설 길이 없는 물음(비무의 「겨룬다 / 끝을 본다」처럼)에는 붙이지 않는다: 꿇린 뒤에 사생결단이 이어지던 것을 막는다
+  let exitI = -1; for (let i = 0; i < q.options.length; i++) { const l = lab(q.options[i]); if (EXIT.test(l) || /거절|사양|피한|물러|미룬|모른 척|돌아선|선을 긋|마다|흘려|넘긴다|두고 본다|지켜본다/.test(l) && !DP_KILLISH.test(l)) exitI = i; }
+  // 물러설 길이 없으면 죽이거나 달아나는 답만 붙는다. 그때 원래 사건은 가장 덜 엮이는 길로 잇고 그 길이 찍는 줄은 모두 걷는다(dpTidy all)
+  let quiet = false; if (exitI < 0) { quiet = true; exitI = q.options.findIndex(o => !DP_KILLISH.test(lab(o)) && !/받는다|따른다|손을 잡|응한다|나선다|맞선다|겨룬다/.test(lab(o))); if (exitI < 0) exitI = q.options.length - 1; }
+  return { quiet, n: okN ? n : null, per, est, f, mine, upper, text, ask, spar: /비무|대련|겨루|한 수|도장|대회/.test(text), loot: DP_LOOT.test(text), exitI, odds: okN && per ? (I.guessOdds ? I.guessOdds(P, n, per) : '') : '' };
+}
+const estWord = e => e == null ? '' : e >= 2 ? '내 칼을 받아 낼 사람이 아니다' : e === 1 ? '한 수 아래로 보인다' : e === 0 ? '엇비슷해 보인다' : '나보다 위로 보인다';
+// [성향 조건, 판세 조건, 글, 귀띔, 치르기]. 위에서부터 둘까지
+const DISPO = [
+  // 잔악 + 내가 강해 보임: 어느 자리든 죽인다
+  { id: 'kill', when: (P, s, t) => s.n && (t.cruel || (P.align || 0) <= -50) && s.est != null && s.est >= 1 && !s.upper && (s.n.bond || 0) < 40,
+    label: (P, s) => `${LIFE._in.J(s.n.name, '을를')} 죽인다`, hint: (P, s) => `${estWord(s.est)}${s.spar ? '. 겨루는 자리에서 사람을 죽이면 강호가 등을 돌린다' : '. 피를 보면 뒤탈이 따른다'}`, go: (P, s) => goSlay(P, s, '') },
+  // 잔악·탐욕 + 내 소속 윗사람: 기습하고 곳간을 털어 달아난다
+  { id: 'betray', when: (P, s, t) => s.upper && (t.cruel || t.greedy || (P.align || 0) <= -30) && P.age >= 18 && s.est != null && s.est >= 0,
+    label: (P, s) => `밤을 틈타 ${LIFE._in.J(s.n.name, '을를')} 기습하고 곳간을 털어 달아난다`, hint: (P, s) => `${estWord(s.est)}. ${s.f.n}을 버린다. 배신자로 쫓긴다`, go: (P, s) => goBetray(P, s, true) },
+  // 탐욕 + 눈앞의 재물: 챙겨 달아난다
+  { id: 'rob', when: (P, s, t) => s.loot && s.f && (t.greedy || t.cruel || (P.align || 0) <= -30) && P.age >= 18 && !/불|도/.test(s.f.rel || ''),
+    label: () => '눈앞의 재물을 챙겨 그대로 달아난다', hint: (P, s) => `발이 빠르면 빠져나간다. ${s.f.n}을 버린다`, go: (P, s) => goBetray(P, s, false) },
+  // 오만 + 내가 강해 보임: 무릎 꿇리고 사과를 받아 낸다
+  { id: 'kneel', when: (P, s, t) => s.n && t.proud && s.est != null && s.est >= 1 && !s.upper && DP_HOSTILE.test(s.text),
+    label: (P, s) => `${LIFE._in.J(s.n.name, '을를')} 그 자리에 무릎 꿇린다`, hint: (P, s) => `${estWord(s.est)}. 원한을 산다`, go: (P, s) => goKneel(P, s) },
+  // 교활: 그 자리는 웃어넘기고 뒤로 약점을 캔다
+  { id: 'dirt', when: (P, s, t) => s.n && t.sly && !s.spar,
+    label: (P, s) => `웃어넘기고 뒤로 ${s.n.name}의 약점을 캔다`, hint: () => '머리를 쓴다. 들키면 사이가 틀어진다', go: (P, s) => goDirt(P, s) },
+  // 미모: 홀려서 역이용한다
+  { id: 'charm', when: (P, s, t) => s.n && t.charm && s.n.sex && s.n.sex !== P.sex && P.age >= 16 && !s.spar,
+    label: (P, s) => `눈웃음 한 번으로 ${LIFE._in.J(s.n.name, '을를')} 내 편으로 돌린다`, hint: () => '얼굴이 먹힐 것 같다. 뒷말이 남는다', go: (P, s) => goCharm(P, s) },
+  // 기행: 엉뚱한 답
+  { id: 'odd', when: (P, s, t) => t.odd && s.n && !s.spar && !/정혼|혼인|혼담|장례|문상|임종|병상|숨을 거|울었|눈물/.test(s.text) && !(P.flags.oddY > P.year - 3) && P.R() < 0.2,
+    label: (P, s, t) => ODD_L[(P.year + s.ask.length) % ODD_L.length], hint: () => '무슨 일이 날지 모른다', go: (P, s) => goOdd(P, s) },
+];
+const ODD_L = ['대답 대신 술부터 한 동이 청한다', '엉뚱한 노래 한 가락으로 대답한다', '상대 앞에 드러누워 낮잠을 청한다', '상대 얼굴에 대고 크게 하품을 한다'];
+function dpOpts(P, q) {
+  if (P.auto || q.input || q.sub || q.options.length < 2 || P.age < 15 || P.captivity || !P.alive) return [];
+  if (DP_SKIP.test(plain(q.ask)) || q.options.some(o => FIGHT_STYLE.test(lab(o)))) return [];
+  const s = dpScene(P, q); if (!s) return [];
+  const t = dpTraits(P), out = [];
+  const killish = q.options.some(o => DP_KILLISH.test(lab(o)));
+  for (const d of DISPO) {
+    if (out.length >= 2) break;
+    if ((d.id === 'kill' || d.id === 'betray') && killish) continue;
+    if (!d.when(P, s, t)) continue;
+    if (s.quiet && !['kill', 'betray', 'rob'].includes(d.id)) continue;
+    if (d.id !== 'kill' && ((P.flags.dpSeen || {})[d.id] || -9) > P.year - 2) continue; // 같은 막장 답이 해마다 되풀이되지 않게
+    (P.flags.dpSeen || (P.flags.dpSeen = {}))[d.id] = P.year;
+    out.push({ id: d.id, label: d.label(P, s, t), hint: d.hint(P, s, t), base: s.exitI, s, go: P0 => d.go(P0, s) });
+  }
+  return out;
+}
+CHX.dpOpts = dpOpts; CHX.DISPO = DISPO; CHX.dpScene = dpScene; CHX.dpTraits = dpTraits;
+function* dpFight(P, n) {
+  const I = LIFE._in;
+  const r = yield* I.fightAsk(P, n, `${I.J(n.name, '과와')}의 생사결`, { lethal: true, forced: true, slay: true });
+  if (!P.alive) return 'dead';
+  if (r && r.win) { if (n.alive !== false) { n.alive = false; n.died = P.year; n.killedBy = 'me'; P.kills = (P.kills || 0) + 1; } return 'win'; }
+  return r && r.retreat ? 'fled' : 'lost';
+}
+function* goSlay(P, s) {
+  const I = LIFE._in, J = I.J, n = s.n;
+  const res = yield* dpFight(P, n); if (res === 'dead') return;
+  if (res === 'win') {
+    I.say(P, I.pk(P, [`${J(n.name, '이가')} 말을 끝맺기 전에 칼이 먼저 지나갔다. 둘러선 사람들이 숨을 죽였다.`, `${J(n.name, '은는')} 내 앞에서 그런 말을 한 마지막 사람이 되었다.`, `피 묻은 칼날을 ${n.name}의 옷자락에 닦았다. 누구도 입을 열지 않았다.`]), 'ng', P.month);
+    I.addFame(P, 40 + 25 * (n.realm || 0), 'infamy');
+    I.addHook(P, { k: '복수', n, due: P.year + 1 + Math.floor(P.R() * 3), why: `${J(n.name, '을를')} 벤 일` });
+    if (s.mine && LIFE.expel) LIFE.expel(P, `같은 문 사람 ${J(n.name, '을를')} 벴다.`);
+  } else I.say(P, res === 'fled' ? `${J(n.name, '을를')} 베지 못하고 몸을 뺐다. 칼을 먼저 뽑은 것은 나다. 이 일은 끝나지 않았다.` : `${J(n.name, '을를')} 베러 들었다가 도리어 쓰러졌다. 내 눈이 틀렸다. ${J(n.name, '이가')} 칼끝을 내 목에 대었다가 거두었다. "다음은 없다."`, 'ng', P.month);
+}
+function* goBetray(P, s, withKill) {
+  const I = LIFE._in, J = I.J, n = s.n, f = s.f;
+  let got = false;
+  if (withKill) {
+    const res = yield* dpFight(P, n); if (res === 'dead') return;
+    if (res === 'win') { I.say(P, `불 꺼진 처소에서 ${J(n.name, '이가')} 쓰러졌다. 소리 지를 틈도 없었다.`, 'ng', P.month); got = true; }
+    else I.say(P, `${J(n.name, '을를')} 치려던 일은 틀어졌다. 날이 밝기 전에 ${f.n}을 빠져나왔다. 빈손이다.`, 'ng', P.month);
+  } else if (I.check(P, '순발', 50, P.realm * 3).ok) got = true;
+  else I.say(P, '챙긴 것을 들고 담을 넘다가 들켰다. 보따리는 내던지고 몸만 빠져나왔다. 등에 칼자국 하나를 얻었다.', 'ng', P.month);
+  if (got) { const v = Math.round((25 + 35 * (f.prestige || 1)) * (0.7 + P.R() * 0.8)); P.wealth = (P.wealth || 0) + v; I.say(P, `곳간 자물쇠를 비틀어 열고 ${I.money(v)}어치를 챙겼다. 첫닭이 울 무렵에는 이미 고개 하나를 넘어 있었다.`, 'ng', P.month); }
+  if (P.alive && P.member && P.member.fid === f.id && LIFE.expel) LIFE.expel(P, withKill ? '윗사람을 치고 달아났다.' : '재물을 챙겨 달아났다.');
+  P.flags.turncoat = P.year; P.flags.turncoatFrom = f.id;
+  if (I.gainTrait) I.gainTrait(P, '배신자의 이름', `${f.n}에서 나를 쫓는 방이 붙었다.`);
+  I.addFame(P, 60 + 20 * (f.prestige || 1), 'infamy');
+  const to = I.nearPlace && I.nearPlace(P, 220); if (to && I.moveTo) I.moveTo(P, to);
+}
+function* goKneel(P, s) {
+  const I = LIFE._in, J = I.J, n = s.n;
+  if (I.check(P, '위압', 45, Math.max(0, s.est) * 10).ok) {
+    I.say(P, `한 발 다가섰을 뿐인데 ${J(n.name, '이가')} 무릎을 꿇었다. "잘못했소." 목소리가 떨렸다. 일어서는 ${n.name}의 눈에 원한이 고였다.`, 'ok', P.month);
+    I.addFame(P, 15, 'infamy'); n.bond = (n.bond || 0) - 25; n.grudge = (n.grudge || 0) + 1;
+  } else { I.say(P, `${J(n.name, '은는')} 무릎을 꿇지 않았다. 칼을 뽑아야 끝날 일이 되었다.`, 'ng', P.month); yield* dpFight(P, n); }
+}
+function* goDirt(P, s) {
+  const I = LIFE._in, J = I.J, n = s.n;
+  I.say(P, `그 자리에서는 웃으며 고개를 끄덕여 두었다. 그날 밤부터 ${n.name}의 뒤를 밟았다.`, 'muted', P.month);
+  if (I.check(P, '지략', 50).ok) { n.intel = true; n.dirt = P.year; n.bond = (n.bond || 0) - 3; I.say(P, `${n.name}에게는 남에게 말 못 할 일이 있었다. 이제 그것을 아는 사람이 하나 늘었다.`, 'ok', P.month); }
+  else { n.bond = (n.bond || 0) - 15; I.say(P, `뒤를 밟다 ${J(n.name, '과와')} 골목에서 마주쳤다. 서로 아무 말도 하지 않았다. 그것으로 충분했다.`, 'ng', P.month); }
+}
+function* goCharm(P, s) {
+  const I = LIFE._in, J = I.J, n = s.n;
+  if (I.check(P, '풍모', 45).ok) { n.bond = (n.bond || 0) + 15; n.charmed = P.year; I.say(P, `눈을 맞추고 천천히 웃었다. ${J(n.name, '이가')} 하려던 말을 잊었다. 그날 일은 ${n.name} 쪽에서 먼저 없던 일로 했다.`, 'ok', P.month); }
+  else { n.bond = (n.bond || 0) - 5; I.say(P, `웃음을 지어 보였지만 ${J(n.name, '은는')} 눈썹 하나 움직이지 않았다. "그런 수에 넘어갈 줄 알았나."`, 'ng', P.month); }
+  I.addFame(P, 3);
+}
+function* goOdd(P, s) {
+  const I = LIFE._in, J = I.J, n = s.n, r = P.R(); P.flags.oddY = P.year;
+  const ok = [`${J(n.name, '이가')} 어이가 없다는 얼굴로 나를 보다가 끝내 웃음을 터뜨렸다. 하려던 이야기는 그날 끝까지 나오지 않았다.`, `${J(n.name, '은는')} 한참 말이 없다가 고개를 저으며 돌아갔다. 미친 사람과는 셈을 하지 않는 법이다.`];
+  const bad = [`${J(n.name, '이가')} 얼굴을 붉히며 소매를 털고 나갔다. 나를 놀림감으로 여긴 줄 알았던 모양이다.`];
+  if (r < 0.65) { I.say(P, I.pk(P, ok), 'ok', P.month); I.addFame(P, 5); n.bond = (n.bond || 0) + 2; }
+  else { I.say(P, I.pk(P, bad), 'ng', P.month); n.bond = (n.bond || 0) - 8; }
+  (P.flags.oddN = (P.flags.oddN || 0) + 1) === 3 && I.say(P, '사람들이 나를 두고 「저 사람은 무슨 짓을 할지 모른다」고 수군댄다.', 'muted', P.month);
+}
+// 성향의 답을 고른 뒤 원래 사건이 물러서는 길로 이어질 때, 그 길이 찍는 「▸ 거절한다」와 죽은 사람이 멀쩡히 나오는 줄을 걷는다
+function dpTidy(P, mark, baseLabel, n, qt, all) {
+  const L = P.card && P.card.lines; if (!L || mark == null) return;
+  if (all) { for (let k = L.length - 1; k >= mark; k--) if (!['big', 'world', 'path'].includes(L[k].cls)) L.splice(k, 1); return; }
+  const dead = n && n.alive === false, pick = `▸ ${baseLabel}`, q0 = typeof qt === 'string' ? qt.replace(/<[^>]+>/g, '').slice(0, 40) : null;
+  for (let k = L.length - 1; k >= mark; k--) { const x = L[k], t = typeof x.t === 'string' ? x.t : ''; if ((x.cls === 'pick' && t === pick) || (q0 && x.cls !== 'pick' && t.replace(/<[^>]+>/g, '').startsWith(q0)) || (dead && n.name && t.includes(n.name) && !/쓰러졌|숨|칼이 먼저|마지막 사람|옷자락|흙/.test(t))) L.splice(k, 1); }
+}
+
 const run0 = LIFE.run;
 LIFE.run = function* (P) {
   const g = run0(P); let r = g.next();
   while (!r.done) {
     const q = r.value;
     if (!(q && q.ask && Array.isArray(q.options)) || q.input) { const a = yield q; r = g.next(a); continue; }
+    // 성향의 답으로 죽인 사람이 이어지는 물음에 멀쩡히 나오면 묻지 않고 물러서는 길로 넘기고 그 줄을 걷는다
+    { const dd = P._dpDead; if (dd && (q.who === dd || q.npc === dd || (typeof q.text === 'string' && q.text.includes(dd.name)) || plain(q.ask).includes(dd.name))) { const mk = P.card ? P.card.lines.length : null, e = q.options.findIndex(o => EXIT.test(lab(o))); r = g.next(e < 0 ? q.options.length - 1 : e); dpTidy(P, mk, '', dd, null, true); continue; } P._dpDead = null; }
     // 익숙한 일: 묻지 않고 하던 대로(자동 진행은 원래도 묻지 않으니 손대지 않는다)
     const hi = !P.auto && q.options.length > 1 ? habitTry(P, q) : null;
     if (hi != null) {
@@ -536,21 +687,30 @@ LIFE.run = function* (P) {
       P._habitAuto = (P._habitAuto || 0) + 1; P.curPick=lab(q.options[hi]);r = g.next(hi); continue;
     }
     P._chxBoost = null; // 앞 일의 덤은 다음 물음까지
-    const W = withVariants(P, q), q0 = W ? W.q : q;
+    const W = withVariants(P, q), qV = W ? W.q : q;
+    const DP = dpOpts(P, q), q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])) }) : qV; // 성향이 여는 답
     let a, sq = P.auto ? q0 : shapeQ(q0);
     if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(sq.text); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
     if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
     else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
-    if (W && Number.isInteger(a) && a < q.options.length) { const v = W.free.find(x => x.base === a); if (v) v.fx(P); } // 바꿔 보인 선택지: 덤만 얹고 그 길로
+    let dp = null;
+    if (DP.length && Number.isInteger(a) && a >= qV.options.length && DP[a - qV.options.length]) { // 성향의 답: 그 일을 치르고 원래 사건은 물러서는 길로
+      dp = DP[a - qV.options.length]; P.curPick = dp.label;
+      const i = LIFE._in; if (i && i.say) { if (typeof q.text === 'string' && q.text) i.say(P, q.text, 'act', P.month); i.say(P, `▸ ${dp.label}`, 'pick', P.month); }
+      (P.cnt || (P.cnt = {}))['dp_' + dp.id] = ((P.cnt || {})['dp_' + dp.id] || 0) + 1;
+      yield* dp.go(P);
+      dp.mark = P.card ? P.card.lines.length : null; a = dp.base;
+    } else if (W && Number.isInteger(a) && a < q.options.length) { const v = W.free.find(x => x.base === a); if (v) v.fx(P); } // 바꿔 보인 선택지: 덤만 얹고 그 길로
     if (W && Number.isInteger(a) && a >= q.options.length && W.vs[a - q.options.length]) { // 처지가 연 방법: 값을 치르고 원래 길로
       const v = W.vs[a - q.options.length], i = LIFE._in, line = v.fx(P);
       if (i && i.say) i.say(P, `▸ ${v.label}${line ? ' — ' + line : ''}`, 'muted', P.month);
       a = v.base;
     }
-    if(Number.isInteger(a)&&q.options[a])P.curPick=lab(q.options[a]);
+    if(!dp&&Number.isInteger(a)&&q.options[a])P.curPick=lab(q.options[a]);
     r = g.next(a);
+    if (dp) { dpTidy(P, dp.mark, lab(q.options[dp.base]), dp.s.n, q.text, dp.s.quiet); P._dpDead = dp.s.n && dp.s.n.alive === false ? dp.s.n : null; }
   }
   return r.value;
 };
