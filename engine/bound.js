@@ -306,11 +306,12 @@ BD.addLand = function (P, o) {
   if (LIFE.FR?.breakExpansionPledge) LIFE.FR.breakExpansionPledge(P,o.n);
   const it = { id: (f.lSeq = (f.lSeq || 0) + 1), n: o.n, k: o.k || '마을', how: o.how || '보호', inc: Math.max(5, Math.round(o.inc || 30)), y0: P.year, mood: HOW0[o.how || '보호'] || 50, from: o.from || '' };
   Ls.push(it); cnt(BD.stats.land, it.how);
-  say(P, `${J(it.n, '이가')} ${f.name}의 영역이 되었다(${it.how}). 이제 쥔 땅이 ${Ls.filter(x => !x.lost).length}곳이다.`, 'ok');
+  say(P, `${J(it.n, '이가')} ${f.name}의 영역이 되었다(${it.how}). 이제 쥔 땅이 ${landN(Ls.filter(x => !x.lost).length)}이다.`, 'ok');
   P.events.push(`${P.age}세에 ${J(it.n, '을를')} ${it.how === '보호' ? '보호 구역으로 삼았다' : it.how === '점령' ? '차지했다' : '수탈하기 시작했다'}`);
   if (Ls.filter(x => !x.lost).length >= 5) I().addAch(P, '영역의 주인');
   return it;
 };
+const landN = n => (n <= 10 ? ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] + ' 곳' : '여러 곳'); // 기록에 숫자를 적지 않는다
 const liveL = P => ((P.force && P.force.lands) || []).filter(x => !x.lost);
 BD.count = P => liveL(P).length;
 const moodWord = m => m >= 75 ? '민심 두터움' : m >= 50 ? '민심 무난' : m >= 30 ? '민심 싸늘함' : '민심 들끓음';

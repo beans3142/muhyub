@@ -619,6 +619,7 @@ function* duel(P, f) {
     i.say(P, dead ? `${J(n.name, '은는')} 일어나지 못했다. 그의 띠를 풀어 내 허리에 맸다. 아무도 그의 이름을 다시 부르지 않았다.` : `${J(n.name, '이가')} 무릎을 꿇었다. 그의 띠를 풀어 내 허리에 맸다. 그는 내일부터 내 아래다. 그 눈빛을 보니 등을 보이지 말아야겠다.`, 'big', P.month);
     if (dead) { n.alive = false; n.died = P.year; } else { n.bond = -40; }
     i.promote(P, true);
+    if (!P.member) return;
     if (cu.sasuk && (P.member.rank || 0) >= 1) { cu.sasuk = 0; i.say(P, '사석대를 벗어났다. 이제 내가 앞줄을 세우는 쪽이다.', 'big', P.month); }
     if (P.R() < 0.25) yield* mentor(P, f, '자리를 건 결투');
   } else { V.duel.lose++; P.merit = Math.max(0, P.merit - 10); i.say(P, `${J(n.name, '은는')} 쓰러진 나를 내려다보고 침을 뱉었다. "${cu.vol ? '거름이 꽃이 되려 하는군.' : '띠는 목숨 걸고 지키는 거다. 다음엔 목을 가져가마.'}"`, 'ng', P.month); }
@@ -707,7 +708,7 @@ function* mightTakes(P, f) {
 // 장로의 눈: 성적·결투·전공으로 눈에 들면 개인 제자로 거둔다. 진짜 무공과 비호가 오고, 그 장로의 적이 내 적이 된다
 function* mentor(P, f, why) {
   const i = I(), J = i.J, cu = P.cult;
-  if (!cu || cu.master || (P.member.rank || 0) >= 7) return;
+  if (!cu || cu.master || !P.member || (P.member.rank || 0) >= 7) return;
   const e = i.makeNpc(P, `${f.n}의 장로`, [1, 2], { fac: f, band: [4, 5] }); e.org = f.n; e.fid = f.id; e.age = 55 + Math.floor(P.R() * 20);
   const foe = i.makeNpc(P, `${f.n}의 장로`, [1, 2], { fac: f, band: [4, 5] }); foe.org = f.n; foe.fid = f.id; foe.age = 50 + Math.floor(P.R() * 20);
   const text = `${J(why, '을를')} 지켜본 장로 ${J(e.name, '이가')} 나를 불렀다. "내 밑으로 와라. 내 제자가 되면 내 무공을 받고, 내 그늘에서 산다. 대신 내 적이 네 적이 된다. 장로 ${foe.name} 같은 자들 말이다."`;

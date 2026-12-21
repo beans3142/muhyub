@@ -95,6 +95,12 @@ function tree(P, q) {
     // 가게: 물건은 물건끼리, 훔치기는 따로
     const goods = rest.filter(x => !/훔친다/.test(x.label)), steal = rest.filter(x => /훔친다/.test(x.label));
     if (goods.length + steal.length > 3) { const more = goods.slice(2).concat(steal); rest = rest.filter(x => !more.includes(x)); groups.push({ g: 1, label: '다른 물건을 둘러본다', hint: preview(more), kids: more }); }
+  } else if (/^앞으로 몇 해$/.test(plain(q.ask)) && Array.isArray(q.groups)) {
+    // 처지별 갈래(2026-12-21 사용자): 사문의 거취 · 세력 · 무공 · 강호 주유 · 생업과 식구. 길마다 engine/life.js planGroup이 붙인 갈래로 묶는다
+    const hw = LIFE.PP ? LIFE.PP.house(P) : '사문', fn = P.force ? P.force.name : P.member && LIFE._in ? (LIFE._in.facDef(P.member.fid) || {}).n : null;
+    const GL = { house: `${hw}에서의 거취를 정한다`, force: `${fn ? `${LIFE._in.J(fn, '을를')} ` : '세력을 '}이끈다`, arts: '무공을 닦는다', roam: '강호를 주유한다', home: '생업과 식구 곁에서 지낸다' };
+    for (const k of ['house', 'force', 'arts', 'roam', 'home']) take(x => q.groups[x.i] === k, GL[k]);
+    var keepGroups = true; // 갈래 이름과 첫 길이 나란히 서면(「무공을 단련한다 / 무공을 닦는다 …」) 같은 말이 겹쳐 보인다. 묶음은 묶음대로 둔다
   } else if (/^앞으로 몇 해$/.test(plain(q.ask))) {
     // 한 해의 큰 줄기: 무공·강호·생업과 식구, 셋으로 묶는다
     take(x => /무공|폐관|진산제자|수련/.test(x.label), '무공을 닦는다');
@@ -113,6 +119,7 @@ function tree(P, q) {
   let top = rest.concat(groups);
   // 자리가 남으면 묶음의 첫 길을 밖으로 꺼낸다(가장 관련 있는 처지의 길이 한눈에 보이게)
   for (const g of groups) {
+    if (typeof keepGroups !== 'undefined' && keepGroups) break;
     if (top.length + (exitOne ? 1 : 0) >= MAX) break;
     if (g.kids.length >= 2) { const f = g.kids.shift(); top.splice(top.indexOf(g), 0, f); if (g.kids.length === 1) top[top.indexOf(g)] = g.kids[0]; else g.hint = preview(g.kids); }
   }
@@ -669,7 +676,7 @@ function* goSlay(P, s, bury) {
   if (res === 'win' && !bury) {
     I.say(P, I.pk(P, [`${J(n.name, '이가')} 말을 끝맺기 전에 칼이 먼저 지나갔다. 둘러선 사람들이 숨을 죽였다.`, `${J(n.name, '은는')} 내 앞에서 그런 말을 한 마지막 사람이 되었다.`, `피 묻은 칼날을 ${n.name}의 옷자락에 닦았다. 누구도 입을 열지 않았다.`]), 'ng', P.month);
     I.addFame(P, Math.round((40 + 25 * (n.realm || 0)) * (0.4 + 0.2 * so.eyes)), 'infamy'); // 보는 눈이 많을수록 소문이 크다
-    if (s.mine && LIFE.expel) LIFE.expel(P, `같은 문 사람 ${J(n.name, '을를')} 벴다.`);
+    if (s.mine && LIFE.expel && !(P.cult && P.member && (LIFE._in.facDef(P.member.fid) || {}).lad === 'demon')) LIFE.expel(P, `같은 문 사람 ${J(n.name, '을를')} 벴다.`); /* 강자존의 교에서는 띠를 건 결투에서 벤 것이 죄가 아니다(engine/cult.js duel) */
   }
   if (res === 'win') {
     // 씨앗: 핏줄의 복수(보는 눈이 많을수록 누가 했는지 알려진다), 뒷배의 추격(큰 소속일수록). 숨은 뒷배도 똑같이 온다
