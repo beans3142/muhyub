@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `1b2209f86bb9f9a4a70f533c5af53979f1651740c33068f7a0854268c45486a1`
+런타임 지문: `bc23b5b7d957a22ea36a556c2ee35e364aedcb5e4102f2b3b97b4951493d9d60`
 
 ## 도메인별 핵심 경로
 
@@ -846,7 +846,7 @@ base: `(없음)`
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | index.html #189, v2/index.html #196 |
 | [engine/killstar.js](../../../engine/killstar.js) | 136 | index.html #150, v2/index.html #156 |
 | [engine/kindacts.js](../../../engine/kindacts.js) | 168 | index.html #184, v2/index.html #190 |
-| [engine/life.js](../../../engine/life.js) | 10510 | index.html #136, v2/index.html #142 |
+| [engine/life.js](../../../engine/life.js) | 10517 | index.html #136, v2/index.html #142 |
 | [engine/looks.js](../../../engine/looks.js) | 111 | index.html #179, v2/index.html #185 |
 | [engine/madness.js](../../../engine/madness.js) | 433 | index.html #199, v2/index.html #206 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | index.html #170, v2/index.html #176 |
@@ -1339,7 +1339,7 @@ base: `(없음)`
 | [tools/status_paths.cjs](../../../tools/status_paths.cjs) | 181 | 직접 src 목록 없음 |
 | [tools/status_report.py](../../../tools/status_report.py) | 56 | 직접 src 목록 없음 |
 | [tools/tag_tone.js](../../../tools/tag_tone.js) | 71 | 직접 src 목록 없음 |
-| [tools/test_v3.js](../../../tools/test_v3.js) | 649 | 직접 src 목록 없음 |
+| [tools/test_v3.js](../../../tools/test_v3.js) | 657 | 직접 src 목록 없음 |
 | [tools/tournament_report.py](../../../tools/tournament_report.py) | 38 | 직접 src 목록 없음 |
 | [tools/tpl_classify.js](../../../tools/tpl_classify.js) | 36 | 직접 src 목록 없음 |
 | [tools/v2_adjacent.js](../../../tools/v2_adjacent.js) | 43 | 직접 src 목록 없음 |

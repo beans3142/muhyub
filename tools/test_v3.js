@@ -316,6 +316,14 @@ const L = LIFE, V = L.V3;
   for (let i = 0; i < 40; i++) { const P = V2.create({ seed: 300 + i, start: 'tang' }); L._curP = P; L.run(P).next(); P.age = 10; P.month = 9; const t = L._in.pickTpl ? L._in.pickTpl(P, '놀이') : null; if (t) (t.need && t.need.start ? own++ : com++); }
   if (L._in.pickTpl) ok('당가 열 살 놀이 사건은 출신 것이 먼저(' + own + '/' + com + ')', own > 0 && com === 0);
 }
+{ // 1배 QA(2026-12-21): 문파 비무에서 점혈로 이긴 사형은 「죽이지 않고 제압한 일」로 은혜를 갚으러 오지 않는다. 모르는 적은 온다
+  const P = V2.create({ seed: 4411, start: 'jeong' }); L._curP = P; L.run(P).next(); P.age = 20; P.hooks = [];
+  const mk = rel => { const n = L._in.makeNpc(P, rel, [-2, -2]); L._in.meet(P, n, rel); n.realm = 0; return n; };
+  const sib = mk('사형'), foe = mk('원수'); P.realm = 6; const pin = { ab: '점혈', art: (P.arts || [])[0] || { def: { n: '점혈수' }, lv: 12 } };
+  const R0 = P.R; P.R = () => 0.999; let r1, r2; try { r1 = L._in.abilityTry(P, pin, sib); r2 = L._in.abilityTry(P, pin, foe); } catch (e) { r1 = 'err ' + e.message; } P.R = R0;
+  const hk = n => (P.hooks || []).some(h => h.n === n);
+  ok('비무로 이긴 사형에게 은혜 떡밥 없음, 모르는 적에겐 있음 (' + r1 + '/' + r2 + ')', r1 === 'win' && !hk(sib) && (r2 !== 'win' || hk(foe)));
+}
 { // 1배 QA(2026-12-16): 산문 시험을 치른 뒤에는 「너도 곧 시험 보지?」 사건이 오지 않는다
   const P = V2.create({ seed: 4410, start: 'jeong' }); L._curP = P; L.run(P).next(); P.age = 10; P.member = null; const t = L.TPL.find(x => x.id === 'kp_jeong_retry');
   const before = !!t && L._in.tplOk(P, t); P.flags.sectTried = P.year; ok('입문 시험 전에만 우물가 물지게(전 ' + before + ')', before && !L._in.tplOk(P, t));
