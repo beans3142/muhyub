@@ -1375,13 +1375,13 @@ D.yearEnd = function (P, sch) {
     '둔감': -30, '멍청함': -40, '경계선 지능': -30, '천치': -50, '순진함': -15, '세상 물정 모름': -20, '사람을 잘 믿음': -10, '귀가 얇음': -10, '노망기': -30 };
   // 22단계(docs/p22-events.md 4장): 같은 사건도 눈치에 따라 읽히는 것이 다르다.
   // 눈치 60 이상(스물다섯 살의 위 2할쯤)은 짐작으로, 85 이상은 확신으로 말한다. 거짓은 말하지 않는다: 실제로 있는 것만 읽는다
-  D.readScene = function (P, t, npc, per) {
+  D.readScene = function (P, t, npc, per, shown) {
     if (P.age < 10) return '';
     const sh = D.sharp(P), out = [], fight = (t.ch || []).some(c => c.c === '싸움');
     const stranger = npc && !(npc.rels || []).length && !npc.family;
     if (sh < 50) return '';
     // 상대가 어디 사람인지: 문장에 소속이 드러나지 않았을 때만
-    if (stranger && npc.org && !npc.local && !fight && !String(t.s || '').includes(npc.org)) {
+    if (stranger && npc.org && !npc.local && !fight && !String(t.s || '').includes(npc.org) && !String(shown || '').includes(npc.org) && !(P.member && (npc.fid === P.member.fid || (LIFE.facDef && (LIFE.facDef(P.member.fid) || {}).n === npc.org))) && !(npc.fid != null && npc.fid === P.homeFid)) { /* 내 사문 사람에게 「철검문 사람이 틀림없다」를 붙이지 않는다(2026-12-21 정독) */ /* 채워진 본문에 이미 소속이 나왔으면 짐작을 덧붙이지 않는다(2026-12-21 정독: 「석가장의 사냥터지기」 뒤에 「석가장 사람이 틀림없다」) */
       if (sh >= 85) out.push(`${npc.org} 사람이 틀림없다. 손에 밴 굳은살과 말끝의 버릇이 그렇다.`);
       else if (sh >= 60) out.push(`말씨와 차림새로 보아 ${npc.org} 쪽 사람인 것 같다.`);
     }

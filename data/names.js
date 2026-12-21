@@ -35,8 +35,8 @@ G.NAME_STYLE = {
   literati: { m: [M_TWO_A, M_TWO_B], f: [F_TWO_A, F_TWO_B] },
   martial: { m: [M_ONE, M_TWO_A, M_TWO_B], f: [F_ONE, F_TWO_A, F_TWO_B] },
   clan: { gen: 1, m: [M_ONE], f: [F_ONE] },
-  monk: { dharma: S('현 혜 공 원 법 각 정 지 무 담 명 심 도 보 선 연 묘 진'), second: S('공 오 진 각 명 정 심 지 운 해 산 성 혜 원 등 광') },
-  taoist: { dao: S('청 현 운 자 옥 태 진 송 학 허 일 무 양 소'), second: S('허 진 양 송 운 학 명 원 정 소 일 산 도 화'), suf: S('자 진인 도장') },
+  monk: { dharma: S('현 혜 공 원 법 각 정 지 무 담 명 심 도 보 선 연 묘 진'), second: S('공 오 진 각 명 정 심 지 운 해 산 성 혜 원 등 광 안 인 연 우 적 경 종 담 수 철 홍 송') }, // 한 배분에 스무 명 넘게 생겨도 법명이 겹치지 않게(2026-12-21)
+  taoist: { dao: S('청 현 운 자 옥 태 진 송 학 허 일 무 양 소'), second: S('허 진 양 송 운 학 명 원 정 소 일 산 도 화 성 청 경 연 덕 충 영 관 수 심 담 문 하 곡'), suf: S('자 진인 도장') },
   courtesan: { a: S('월 홍 춘 설 옥 향 소 연 매 난 화 금 채 운 취 류'), b: S('향 매 선 련 홍 화 운 아 연 란 교 주 심 소 미') },
   beggar: { nick: S('개똥 쥐눈 곰보 땅딸 외눈 털보 절름 깡마 코흘 버들 꼬마 늙은이 쇠꼬챙이 빈대 진흙 닭발 대머리 왕발 얼룩 땡중') },
 };

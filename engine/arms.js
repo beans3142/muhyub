@@ -198,7 +198,7 @@ W.filterOffers = function (P, pool) { if (!P.flags.quiet) return; for (let i = p
 W.quietYears = P => P.flags.quiet ? P.year - P.flags.quiet : 0;
 W.goQuiet = function (P, why) {
   if (P.flags.quiet) return;
-  P.flags.quiet = P.year; P.plan = '생업'; P.flags.sectAt = null; P.wpnFocus = P.wpnFocus || focusOf(P);
+  P.flags.quiet = P.year; P.plan = '생업'; P.flags.planUntil = Math.max(P.flags.planUntil || 0, P.year + 5); P.flags.sectAt = null; /* 칼을 건 해부터 다섯 해는 「앞으로 몇 해」를 다시 묻지 않는다(2026-12-21: 금분세수 이듬해에 다시 물었다) */ P.wpnFocus = P.wpnFocus || focusOf(P);
   I().say(P, why || '칼을 벽에 걸고 강호 일에서 손을 뗐다. 이제 내 일은 생업과 식구다.', 'big');
   (P.events || []).push(`${P.age}세에 강호와 연을 끊었다`);
 };
