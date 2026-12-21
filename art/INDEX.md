@@ -4,9 +4,9 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 741장 중 430장 있음.
+전체 767장 중 455장 있음.
 
-## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (92/92)
+## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (91/92)
 
 원본 `art/roster.json`
 
@@ -19,7 +19,7 @@
 | A05 | 유년·여·평민 · commoner girl, 6 | 6 | 여 | 있음 |
 | A06 | 유년·여·부귀 · rich little girl, 6 years old | 6 | 여 | 있음 |
 | A07 | 소년·남·빈천 · poor boy, 14 | 14 | 남 | 있음 |
-| A08 | 소년·남·평민 · commoner boy, 14 | 14 | 남 | 있음 |
+| A08 | 소년·남·평민 · commoner boy, 14 | 14 | 남 | 없음 |
 | A09 | 소년·남·부귀 · rich young master, 14 | 14 | 남 | 있음 |
 | A10 | 소년·여·빈천 · poor girl, 14 | 14 | 여 | 있음 |
 | A11 | 소년·여·평민 · commoner girl, 14 | 14 | 여 | 있음 |
@@ -649,7 +649,7 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (132/132)
+## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (158/158)
 
 원본 `art/roster_v2cast.json`
 
@@ -787,6 +787,32 @@
 | V2_macheolgu | 마철구 3_prime ·  | 28 | 남 | 있음 |
 | V2_macheolgu_s3 | 마철구 4_middle ·  | 48 | 남 | 있음 |
 | V2_macheolgu_s4 | 마철구 5_old ·  | 70 | 남 | 있음 |
+| V2_docheongha_s0 | 도청하 1_child ·  | 8 | 남 | 있음 |
+| V2_docheongha_s1 | 도청하 2_rising ·  | 17 | 남 | 있음 |
+| V2_docheongha | 도청하 3_prime ·  | 28 | 남 | 있음 |
+| V2_docheongha_s3 | 도청하 4_middle ·  | 48 | 남 | 있음 |
+| V2_docheongha_s4 | 도청하 5_old ·  | 70 | 남 | 있음 |
+| V2_hyeoksoun | 혁소운 3_prime ·  | 28 | 여 | 있음 |
+| V2_hyeoksoun_s3 | 혁소운 4_middle ·  | 48 | 여 | 있음 |
+| V2_hyeoksoun_s4 | 혁소운 5_old ·  | 70 | 여 | 있음 |
+| V2_maeunhak | 매운학 3_prime ·  | 28 | 남 | 있음 |
+| V2_maeunhak_s3 | 매운학 4_middle ·  | 48 | 남 | 있음 |
+| V2_maeunhak_s4 | 매운학 5_old ·  | 70 | 남 | 있음 |
+| V2_namgungseah_s0 | 남궁세아 1_child ·  | 8 | 여 | 있음 |
+| V2_namgungseah_s1 | 남궁세아 2_rising ·  | 17 | 여 | 있음 |
+| V2_namgungseah | 남궁세아 3_prime ·  | 28 | 여 | 있음 |
+| V2_namgungseah_s3 | 남궁세아 4_middle ·  | 48 | 여 | 있음 |
+| V2_namgungseah_s4 | 남궁세아 5_old ·  | 70 | 여 | 있음 |
+| V2_yayulcho_s0 | 야율초 1_child ·  | 8 | 남 | 있음 |
+| V2_yayulcho_s1 | 야율초 2_rising ·  | 17 | 남 | 있음 |
+| V2_yayulcho | 야율초 3_prime ·  | 28 | 남 | 있음 |
+| V2_yayulcho_s3 | 야율초 4_middle ·  | 48 | 남 | 있음 |
+| V2_yayulcho_s4 | 야율초 5_old ·  | 70 | 남 | 있음 |
+| V2_yeomsohwa_s0 | 염소화 1_child ·  | 8 | 여 | 있음 |
+| V2_yeomsohwa_s1 | 염소화 2_rising ·  | 17 | 여 | 있음 |
+| V2_yeomsohwa | 염소화 3_prime ·  | 28 | 여 | 있음 |
+| V2_yeomsohwa_s3 | 염소화 4_middle ·  | 48 | 여 | 있음 |
+| V2_yeomsohwa_s4 | 염소화 5_old ·  | 70 | 여 | 있음 |
 
 ## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 

@@ -20,7 +20,8 @@
     ['원지', 'lotus', '#49412f', '#dcd3a6'], ['마철구', 'wave', '#293c42', '#b0cbd0'],
     ['염소화', 'flame', '#4b2b38', '#e5b0be'], ['야율초', 'saber', '#3a3036', '#d2b4b3'],
     ['설하린', 'ice', '#304956', '#cfe9ef'], ['곽은설', 'needle', '#2d3a4b', '#bdcce2'],
-    ['강소어', 'wave', '#244b50', '#b9e6de'], ['방소연', 'knot', '#554033', '#efd1a1']
+    ['강소어', 'wave', '#244b50', '#b9e6de'], ['방소연', 'knot', '#554033', '#efd1a1'],
+    ['남궁세아', 'cloud', '#2c4763', '#d6e7f6']
   ];
   const themes = Object.fromEntries(rows.map(([name, motif, bg, ink]) => [name, { motif, bg, ink }]));
   const marks = {

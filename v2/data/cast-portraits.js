@@ -498,6 +498,18 @@ window.V2_CAST_PORTRAITS = {
       [
         1,
         "V2_maeunhak_s1"
+      ],
+      [
+        2,
+        "V2_maeunhak"
+      ],
+      [
+        3,
+        "V2_maeunhak_s3"
+      ],
+      [
+        4,
+        "V2_maeunhak_s4"
       ]
     ]
   },
@@ -513,6 +525,18 @@ window.V2_CAST_PORTRAITS = {
       [
         1,
         "V2_hyeoksoun_s1"
+      ],
+      [
+        2,
+        "V2_hyeoksoun"
+      ],
+      [
+        3,
+        "V2_hyeoksoun_s3"
+      ],
+      [
+        4,
+        "V2_hyeoksoun_s4"
       ]
     ]
   },
@@ -520,7 +544,28 @@ window.V2_CAST_PORTRAITS = {
     "id": "pr_do_cheongha",
     "born": 1491,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_docheongha_s0"
+      ],
+      [
+        1,
+        "V2_docheongha_s1"
+      ],
+      [
+        2,
+        "V2_docheongha"
+      ],
+      [
+        3,
+        "V2_docheongha_s3"
+      ],
+      [
+        4,
+        "V2_docheongha_s4"
+      ]
+    ]
   },
   "연비홍": {
     "id": "pr_yeon_bihong",
@@ -661,13 +706,55 @@ window.V2_CAST_PORTRAITS = {
     "id": "pr_yeom_sohwa",
     "born": 1494,
     "sex": "f",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_yeomsohwa_s0"
+      ],
+      [
+        1,
+        "V2_yeomsohwa_s1"
+      ],
+      [
+        2,
+        "V2_yeomsohwa"
+      ],
+      [
+        3,
+        "V2_yeomsohwa_s3"
+      ],
+      [
+        4,
+        "V2_yeomsohwa_s4"
+      ]
+    ]
   },
   "야율초": {
     "id": "pr_yayul_cho",
     "born": 1489,
     "sex": "m",
-    "stages": []
+    "stages": [
+      [
+        0,
+        "V2_yayulcho_s0"
+      ],
+      [
+        1,
+        "V2_yayulcho_s1"
+      ],
+      [
+        2,
+        "V2_yayulcho"
+      ],
+      [
+        3,
+        "V2_yayulcho_s3"
+      ],
+      [
+        4,
+        "V2_yayulcho_s4"
+      ]
+    ]
   },
   "설하린": {
     "id": "pr_seol_harin",
@@ -774,6 +861,33 @@ window.V2_CAST_PORTRAITS = {
       [
         4,
         "V2_bangsoyeon_s4"
+      ]
+    ]
+  },
+  "남궁세아": {
+    "id": "pr_namgung_seah",
+    "born": 1497,
+    "sex": "f",
+    "stages": [
+      [
+        0,
+        "V2_namgungseah_s0"
+      ],
+      [
+        1,
+        "V2_namgungseah_s1"
+      ],
+      [
+        2,
+        "V2_namgungseah"
+      ],
+      [
+        3,
+        "V2_namgungseah_s3"
+      ],
+      [
+        4,
+        "V2_namgungseah_s4"
       ]
     ]
   }

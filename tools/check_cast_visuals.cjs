@@ -8,8 +8,8 @@ ctx.window = ctx;
 vm.createContext(ctx);
 for (const f of ['v2/data/cast-portraits.js', 'v2/cast-visuals.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
 const ui = ctx.V2_CAST_UI;
-assert.equal(Object.keys(ctx.V2_CAST_PORTRAITS).length, 36);
-assert.equal(Object.keys(ui.themes).length, 36);
+assert.equal(Object.keys(ctx.V2_CAST_PORTRAITS).length, 37);
+assert.equal(Object.keys(ui.themes).length, 37);
 const p = { v2: {}, year: 1513, bonds: [] };
 assert.equal(ctx.npcFace({ name: '당소미', v2id: 'pr_dang_somi' }, p), 'V2_dangsomi_s1');
 assert.equal(ctx.npcFace({ name: '위소청' }, { ...p, year: 1505 }), 'V2_wisocheong_s0');
@@ -41,6 +41,6 @@ for (const [name, c] of Object.entries(ctx.V2_CAST_PORTRAITS)) {
     images++;
   }
 }
-assert.equal(people, 33);
-assert.equal(images, 132);
-console.log(`cast visuals passed: 36 themes, ${people} illustrated leads, ${images} complete image pairs; ages, partial sets, peers, disguises, v1 fallback`);
+assert.equal(people, 37);
+assert.equal(images, 158);
+console.log(`cast visuals passed: 37 themes, ${people} illustrated leads, ${images} complete image pairs; ages, partial sets, peers, disguises, v1 fallback`);
