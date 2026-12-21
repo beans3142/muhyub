@@ -785,6 +785,7 @@ LIFE.run = function* (P) {
       const i = LIFE._in; if (i && i.say) { if (typeof qV.text === 'string' && qV.text) i.say(P, qV.text, 'act', P.month); i.say(P, `▸ ${dp.label}`, 'pick', P.month); }
       (P.cnt || (P.cnt = {}))['dp_' + dp.id] = ((P.cnt || {})['dp_' + dp.id] || 0) + 1;
       yield* dp.go(P);
+      if (P._chxBoostNext) { P._chxBoost = P._chxBoostNext; P._chxBoostNext = null; } // 속내 층의 방법이 그 일의 판정에 얹는 덤(engine/motive.js)
       dp.mark = P.card ? P.card.lines.length : null; a = dp.base;
     } else if (W && Number.isInteger(a) && a < q.options.length) { const v = W.free.find(x => x.base === a); if (v) v.fx(P); } // 바꿔 보인 선택지: 덤만 얹고 그 길로
     if (W && Number.isInteger(a) && a >= q.options.length && W.vs[a - q.options.length]) { // 처지가 연 방법: 값을 치르고 원래 길로
