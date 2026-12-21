@@ -147,7 +147,7 @@ D.fx = function (P, e, npc, t) {
   if (e === 'wanted') { P.wanted = P.year + 3; return true; }
   if (e === 'unwanted') { P.wanted = 0; return true; }
   if (e === 'grand+1') { P.grandkids = (P.grandkids || 0) + 1; return true; }
-  if (e === 'retire') { P.flags.retired = true; return true; }
+  if (e === 'retire') { if (!P.flags.retired) { P.flags.retired = true; P.flags.retireY = P.year; if (LIFE.W && LIFE.W.goQuiet) LIFE.W.goQuiet(P); } return true; } // 금분세수는 조용한 삶으로 이어진다(2026-12-20 정독: 손을 씻고도 구역 다툼·결투가 이어졌다)
   if (e === 'calm') { P.flags.calm = P.year; return true; }
   return false;
 };

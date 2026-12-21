@@ -459,7 +459,22 @@ LIFE.sayBy = sayBy;
 // 같은 철에 들린 소문 여럿을 한 장면으로(v3 설계 4.3). 하나면 그대로, 둘 이상이면 「그 철에 들린 강호 소문」 아래 잇는다
 const newsLine = l => l.length === 1 ? `강호 소문: ${l[0]}` : `그 철에 들린 강호 소문. ${l.map(x => /[.다]$/.test(x) ? x : x + '.').join(' ')}`;
 function staleSay(P) { const s = P._sitNow(), st = P._sayLater.filter(x => x.sit && x.sit !== s); if (!st.length) return; P._sayLater = P._sayLater.filter(x => !st.includes(x)); const mo = P.month || 1; for (const x of st) { x.sit = null; if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, mo); } }
-function say(P, t, cls, m) { if (!P._parkMo && P._sitNow && P._sayLater && P._sayLater.length) staleSay(P); if (P._parkMo && !m && (P.month || 0) > P._parkMo && cls !== 'opts') m = P.month; /* 달을 안 단 줄(상처·결과)도 앞질러 돌던 그달 사건과 함께 미룬다(2026-12-16 정독: 넉 달 뒤 싸움의 「왼팔에 상처」가 정월에 먼저 찍혔다) */ if (P._parkMo && m && m < P._parkMo) m = P._parkMo; if (P._parkMo && m && m > P._parkMo && cls !== 'opts') { const o = cls === 'pick' ? P._optsRec : null; if (o) P._optsRec = null; (P._sayLater = P._sayLater || []).push({ t, cls, m, o, sit: P._sitNow ? P._sitNow() : null }); return; } t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); if (LIFE.V3 && cls !== 'pick' && cls !== 'opts') { t = LIFE.V3.ledger(P, t, cls); if (t == null) return; } /* v3 글 원장: 같은 꼴 문장 되풀이 막기 */ if (cls !== 'pick' && cls !== 'opts') t = sayBy(t); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; /* 「그 철에 있었던 일」(v3 설계 4.3): 나와 이어지지 않은 강호 소문은 한 줄씩 끼어들지 않고, 같은 철에 들린 것끼리 한 장면으로 묶는다 */ if (cls === 'world' && typeof t === 'string' && /^강호 소문: /.test(t) && last && last.cls === 'world' && last.news && Math.ceil((last.m || 1) / 3) === Math.ceil((m || P.month || 1) / 3)) { if (last.news.length < 4 && !last.news.includes(t)) { last.news.push(t.replace(/^강호 소문: /, '')); last.t = newsLine(last.news); } return; } if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'world' && typeof t === 'string' && /^강호 소문: /.test(t)) L[L.length - 1].news = [t.replace(/^강호 소문: /, '')]; if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); if (P._tcard && cls !== 'pick' && cls !== 'opts' && cls !== 'world' && t !== P._tcard) { const c = P._tcard; P._tcard = null; say(P, c, 'bond', m); } }
+// 세계 소식에 내가 아는 죽은 사람이 산 사람으로 나오면 그 소식은 들리지 않은 것으로 한다(2026-12-20 정독: 죽은 두령이 이태 뒤 크게 다쳐 쓰러졌다).
+// 세계 층은 생의 죽음을 해마다 받아 적지만(WGL.syncDead) 이미 짜인 소식 글에는 이름이 박혀 있다. 지난 일을 말하는 소식(몇 해 전·뒤를 이어·잊지 않았다)은 둔다
+const NEWS_PAST = /몇 해 전|오래전|여러 해 전|뒤를 이어|잊지 않았|손자|아들|딸|자식|제자|피값|원수를 갚|죽은|입적|세상을 떠/;
+function deadInNews(P, t) {
+  const x = t.replace(/<[^>]+>/g, '');
+  for (const n of P.bonds || []) { if (n.alive !== false || !n.name || n.name.length < 2 || !x.includes(n.name)) continue; const k = x.indexOf(n.name), nx = x.charAt(k + n.name.length); if (/[가-힣]/.test(nx) && !/[이가은는을를과와의도]/.test(nx)) continue; const seg = x.split(/(?<=[.!?])\s/).filter(z => z.includes(n.name)).join(' '); if (!NEWS_PAST.test(seg)) return true; }
+  return false;
+}
+// 본문에 함께 나온 사람은 그해 마주친 사람이다(2026-12-20 출신별 정독: 늘 곁에 있던 사촌에게 「마흔네 해 만」, 몇 달 전 본 의형제에게 「두 해 만」).
+// 서신·소문·부고로만 이름이 나온 글은 세지 않는다
+const SAW_NOT = /전갈|기별|서신|편지|글월|소문|소식|부고|전해 들|들었다|이름을 들|말이 돌|라고 한다|했다고 한다|떠올랐|생각났|꿈에|무덤|위패/;
+function sawIn(P, t) {
+  const x = t.replace(/<[^>]+>/g, ''); if (SAW_NOT.test(x)) return;
+  for (const n of P.bonds || []) { if (!n.name || n.name.length < 2 || n.alive === false || !x.includes(n.name)) continue; const k = x.indexOf(n.name), nx = x.charAt(k + n.name.length); if (/[가-힣]/.test(nx) && !/[이가은는을를과와의도]/.test(nx)) continue; n.lastPhysical = P.year; if (n.seenY != null) n.seenY = P.year; }
+}
+function say(P, t, cls, m) { if (t === '') return; if (cls === 'world' && typeof t === 'string' && deadInNews(P, t)) return; if (!P._parkMo && P._sitNow && P._sayLater && P._sayLater.length) staleSay(P); if (P._parkMo && !m && (P.month || 0) > P._parkMo && cls !== 'opts') m = P.month; /* 달을 안 단 줄(상처·결과)도 앞질러 돌던 그달 사건과 함께 미룬다(2026-12-16 정독: 넉 달 뒤 싸움의 「왼팔에 상처」가 정월에 먼저 찍혔다) */ if (P._parkMo && m && m < P._parkMo) m = P._parkMo; if (P._parkMo && m && m > P._parkMo && cls !== 'opts') { const o = cls === 'pick' ? P._optsRec : null; if (o) P._optsRec = null; (P._sayLater = P._sayLater || []).push({ t, cls, m, o, sit: P._sitNow ? P._sitNow() : null }); return; } t = archFix(P, t); if (P._talkFix && t === P._talkFix.t) { t = P._talkFix.l; P._talkFix = null; } if (P._talkAdd && t === P._talkAdd.t) { t = t + ' ' + P._talkAdd.l; P._talkAdd = null; } t = senseFix(P, t); if (typeof t === 'string' && LIFE.CHX && LIFE.CHX.tidyText) t = LIFE.CHX.tidyText(t,P); if (LIFE.V3 && cls !== 'pick' && cls !== 'opts') { t = LIFE.V3.ledger(P, t, cls); if (t == null) return; } /* v3 글 원장: 같은 꼴 문장 되풀이 막기 */ if (cls !== 'pick' && cls !== 'opts') t = sayBy(t); const L = card(P).lines, last = L[L.length - 1]; if (last && last.t === t && typeof t === 'string' && cls !== 'pick') return; /* 「그 철에 있었던 일」(v3 설계 4.3): 나와 이어지지 않은 강호 소문은 한 줄씩 끼어들지 않고, 같은 철에 들린 것끼리 한 장면으로 묶는다 */ if (cls === 'world' && typeof t === 'string' && /^강호 소문: /.test(t) && last && last.cls === 'world' && last.news && Math.ceil((last.m || 1) / 3) === Math.ceil((m || P.month || 1) / 3)) { if (last.news.length < 4 && !last.news.includes(t)) { last.news.push(t.replace(/^강호 소문: /, '')); last.t = newsLine(last.news); } return; } if (cls === 'pick' && P._askSeq) { let k = L.length - 1; while (k >= 0 && L[k].cls === 'opts') k--; const pv = L[k]; if (pv && pv.cls === 'pick' && pv.t === t && pv.q === P._askSeq) return; } /* 한 물음에 고른 줄은 한 번만(2026-12-13 QA: 같은 ▸ 줄이 두 번 찍혔다) */ L.push(cls === 'pick' && P._askSeq ? { t, cls, m: m || null, q: P._askSeq } : { t, cls: cls || '', m: m || null }); if (cls === 'world' && typeof t === 'string' && /^강호 소문: /.test(t)) L[L.length - 1].news = [t.replace(/^강호 소문: /, '')]; if (cls === 'pick' && P._optsRec) { const o = P._optsRec; P._optsRec = null; L.push({ t: `고를 수 있던 길: ${o.join(' · ')}`, cls: 'opts', m: m || null }); } if (cls !== 'world' && cls !== 'pick' && typeof t === 'string') facIntro(P, t.replace(/<[^>]+>/g, '')); if (LIFE.TR && cls !== 'pick') LIFE.TR.note(P, t, cls); if (cls !== 'world' && cls !== 'pick' && cls !== 'opts' && typeof t === 'string') sawIn(P, t); if (P._tcard && cls !== 'pick' && cls !== 'opts' && cls !== 'world' && t !== P._tcard) { const c = P._tcard; P._tcard = null; say(P, c, 'bond', m); } }
 const yr = y => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
 
 // ---------- 스탯 ----------
@@ -989,7 +1004,10 @@ function reservedName(nm) {
   return LIFE._resv.has(nm);
 }
 LIFE.reservedName = reservedName;
+// 한 생에서 이미 쓴 이름(살았든 죽었든)은 새 사람에게 주지 않는다(2026-12-20 출신별 정독: 죽은 동료와 같은 이름의 새 동료가 대회에 나가 「죽은 사람이 넷 안에 들었다」로 읽혔다)
+function nameTaken(P, nm) { return (P.bonds || []).some(b => b.name === nm || (nm.length >= 2 && b.name && (b.name.startsWith(nm) || nm.startsWith(b.name)))); }
 function npcName(P, sex, surname) {
+  for (let k = 0; k < 12; k++) { const nm = npcName0(P, sex, surname); if (!reservedName(nm) && !(P && nameTaken(P, nm))) return nm; }
   for (let k = 0; k < 8; k++) { const nm = npcName0(P, sex, surname); if (!reservedName(nm)) return nm; }
   return npcName0(P, sex, surname);
 }
@@ -1907,7 +1925,10 @@ function religiousName(P, f, elder, gen) {
   const second = f.rel === '불' ? NS.monk.second : NS.taoist.second;
   // 배분자가 없을 때 고른 첫 글자와 둘째 글자가 같은 이름(「일일 진인」)은 짓지 않는다(2026-12-15 QA)
   const first = g || pk(P, f.rel === '불' ? NS.monk.dharma : NS.taoist.dao);
-  let s2 = pk(P, second); if (s2 === first) s2 = pk(P, second.filter(c => c !== first));
+  // 같은 배분에서는 이미 쓴 둘째 글자(살았든 죽었든, 내 도호 포함)를 피한다(2026-12-20 출신별 정독: 화산 한 생에 옥운·옥화·옥학이 둘씩 셋씩)
+  const used = new Set((P.bonds || []).map(b => String(b.name || '')).concat(P.dharma ? [P.dharma] : []).filter(x => x.charAt(0) === first).map(x => x.charAt(1)));
+  const free = second.filter(c => c !== first && !used.has(c) && !reservedName(first + c) && !reservedName(first + c + ' 대사'));
+  let s2 = pk(P, free.length ? free : second.filter(c => c !== first));
   if (f.rel === '불') return first + s2 + (elder ? ' 대사' : '');
   if (f.rel === '도') { const b = first + s2; return elder ? b + pk(P, [' 진인', ' 도장', '자']) : b; }
   return null;
@@ -3025,11 +3046,11 @@ const VENTURES = [
 function* bigProposal(P) {
   const rich = P.wealth >= 3000, famed = stageOf(P.fame) >= 3 || isHead(P);
   if (famed && (!rich || P.R() < 0.4)) { yield* mediateOffer(P); return; }
-  if (!rich) return;
+  if (!rich || (P.flags.bigPropY && P.year - P.flags.bigPropY < 8)) return; P.flags.bigPropY = P.year; // 큰 장사 제안은 여덟 해에 한 번(정독: 객잔 별채 손님 다섯 번)
   const v = pk(P, VENTURES), scam = P.R() < 0.35;
   const amt = Math.round(P.wealth * (0.06 + P.R() * 0.09) / 100) * 100;
   const n = makeNpc(P, v.who, [-3, -2]); n.cunning = 40 + Math.floor(P.R() * 51); n.age = 38 + Math.floor(P.R() * 20);
-  const text = [`${atText(P)}의 객잔 별채로 ${J(n.name, '이가')} 찾아왔다. ${J(v.who, '이라')} 했다. 비단옷에 시종 둘을 데리고 왔다.`,
+  const text = [`${P.member || P.place === P.home ? (P.member ? '내 처소로' : '집으로') : `${atText(P)}의 객잔 별채로`} ${J(n.name, '이가')} 찾아왔다. ${J(v.who, '이라')} 했다. 비단옷에 시종 둘을 데리고 왔다.`,
     `"${v.n}입니다. ${v.what}." 탁자 위에 두꺼운 장부를 펼쳐 놓았다.`, `"어르신 몫으로 ${money(amt)}을 받고, 세 해 안에 두 배 넘게 돌려 드리겠습니다."`].join(' ');
   const opts = [['출자한다', money(amt)], ['장부를 꼼꼼히 읽어 본다', '지략. 진짜인지 가려낸다'], ['돌려보낸다', '']];
   const ch = yield { ask: '큰 장사의 제안', text, who: n, month: P.month, options: opts };
@@ -4694,7 +4715,7 @@ function* pathEvents(P) {
     return;
   }
   // 금분세수
-  if (P.age >= 55 && P.member && !P.flags.retire && P.R() < 0.06) {
+  if (P.age >= 55 && P.member && !P.flags.retire && !P.flags.retired && P.R() < 0.06) {
     P.flags.retire = 1;
     const ch = yield { ask: '금분세수', text: '강호에서 손을 씻을 때가 되었는가.', options: [['금분세수한다', '강호를 떠나 조용히 산다'], ['아직이다', '']] };
     if (ch === 0) { P.flags.retired = true; P.plan = '가족과 함께'; say(P, '금분세수했다. 칼을 걸어 두었다.', 'big'); if (LIFE.W) LIFE.W.goQuiet(P, '이제 강호의 일은 내 일이 아니다.'); }
@@ -5264,6 +5285,7 @@ function artFromMerit(P) {
 // ---------- 세계 사건 ----------
 function* worldYear(P) {
   const w = P.world; if (!w) return;
+  if (LIFE.WGL && LIFE.WGL.syncDead) LIFE.WGL.syncDead(P);
   G.WORLDSIM.step(w);
   const evs = w.ev.slice(P.wev); P.wev = w.ev.length;
   const me = P.member && P.member.fid;

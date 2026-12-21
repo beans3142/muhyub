@@ -72,11 +72,23 @@ function stakeLine(P, S) {
 }
 
 // ---------- 한 해 ----------
+// 생에서 죽은 사람을 세계 층에서도 죽인다. 세계가 한 해를 돌기 전에 부른다(같은 해 세계 소식에 죽은 사람이 나오지 않게)
+WGL.syncDead = function (P) {
+  const w = P.world; if (!w) return;
+  // ver 2의 고정 인물을 내 생에서 죽였으면 ver 2 연표에서도 죽는다(정독: 죽은 교주가 스무 해 뒤 소교주를 세웠다)
+  if (w.v2 && G.V2 && G.V2.kill) for (const n of P.bonds || []) if (n.v2id && n.alive === false && !n.missing && !n.v2Synced) { n.v2Synced = 1; G.V2.kill(P, n.v2id, 'life'); }
+  if (!w.wg) return;
+  // 거꾸로, 생에서 죽은 사람은 세계 층에서도 죽는다(2026-12-20 출신별 정독: 내 손에 죽은 의형제가 이태 뒤 두령으로 젊은 제자들을 불렀다)
+  for (const n of P.bonds || []) if (n.wp != null && n.alive === false && !n.missing) { const p = WG().person(w, n.wp); if (p && !p.dead) p.dead = n.died || P.year; }
+  // 세계 층과 이어지지 않은 채 같은 이름으로 만난 사람(세계 사람을 얼굴로 들인 경로가 wp를 남기지 않은 경우)도 이름이 같으면 같은 사람이다
+  if (w.wg && w.wg.people) { const dead = new Set((P.bonds || []).filter(n => n.wp == null && n.alive === false && !n.missing && n.name && n.name.length >= 2).map(n => n.name)); if (dead.size) for (const p of Object.values(w.wg.people)) if (p && !p.dead && dead.has(p.n)) p.dead = P.year; }
+};
 WGL.year = function* (P, evs) {
   if (!WGL.on(P)) return;
   const i = I(), w = P.world;
   // 세계 층에서 죽거나 사라진 사람은 생의 인물로도 산 사람이 아니다(죽은 원수가 칼을 들고 찾아오지 않게)
   for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) { const p = WG().person(w, n.wp); if (p && (p.dead || p.gone)) { n.alive = false; if (p.dead) n.died = p.dead; } }
+  WGL.syncDead(P);
   // 생에서 맺은 사이(정인·배우자·의형제·원수)가 된 세계 사람은 은원 장부에도 오른다. 그래야 세계 사건이 그 사이를 안다
   if (LIFE.WEV) for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) {
     const r = n.rels || [], L = P.wgTies || [], has = k => L.some(t => t.pid === n.wp && t.k === k);

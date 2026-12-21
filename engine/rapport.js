@@ -486,6 +486,7 @@ function flavor(P) {
     const sb = sibs(P), l = sb.concat(elders(P).filter(x => !/방장|장문|태상|원로|가주/.test(x.role || ''))); if (l.length) {
       let n = pk(P, l), e = pickMem(P, n, true);
       if (!e && !sb.includes(n)) { if (!sb.length) return; n = pk(P, sb); e = pickMem(P, n, true); }
+      if (!(e && (P.R() < 0.7 || !sb.includes(n)))) { if (s.gosY && P.year - s.gosY < 3) return; s.gosY = P.year; } /* 기억 없는 잡담(장로님 기분·국숫집)은 세 해에 한 번(2026-12-20 정독: 한 생에 일곱 번) */
       const where = pk(P, ['저녁 공양 자리에서', '물 길러 가는 길에', '연무장 가 그늘에서', '장경각 계단에서']);
       const line = e && (P.R() < 0.7 || !sb.includes(n)) ? (e.r = (e.r || 0) + 1, e.ry = P.year, s.nMem++, ln(P, n, KIND[e.k].q(e))) : ln(P, n, pk(P, [['오늘 집법당 장로님 기분이 안 좋으시오. 조심하시오.', '오늘 집법당 장로님 기분 안 좋으시더라. 조심해.', '오늘 집법당 장로님 기분이 안 좋으십니다.'], ['아랫마을에 새 국숫집이 생겼다더군.', '아랫마을에 국숫집 새로 생겼대.', '아랫마을에 국숫집이 새로 생겼답니다.'], ['요즘 잠이 안 오오. 벽 하나가 안 넘어가서.', '요즘 잠이 안 온다. 벽 하나가 안 넘어가.', '요즘 잠이 안 옵니다. 벽 하나가 안 넘어가서요.'], ['다음 달에 대비무가 있다던데, 들었소?', '다음 달에 대비무 있다던데, 들었냐?', '다음 달에 대비무가 있다던데요.']]));
       say(P, `${where} ${relWord(n) || '동문'} ${J(n.name, '이가')} 말을 걸었다. <i class="say-by" data-by="${n.name}"></i>"${line}"`, 'bond'); /* 「옥학 진인이」처럼 이름에 띄어쓰기가 있으면 대화창이 「진인」만 화자로 잡았다(2026-12-14 사용자 스크린샷). 화자를 숨은 표시로 넘긴다 */ bump(n, 1); RP.saw(P, n); s.nFlavor++;
