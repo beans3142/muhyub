@@ -22,6 +22,9 @@ const SRC_W = { grudge: 3.6, side: 3.4, intel: 2.6, gap: 2.4, fame: 2.2, fac: 4,
 const keyOf = t => plain(t).replace(/「[^」]*」/g, '「」').replace(/\([^)]*\)/g, '').replace(/[0-9,]+/g, '#').replace(/\s+/g, ' ').trim();
 const handOfC = c => { if (!c) return null; if (c._hand) return c._hand; const B = LIFE.BENT; if (!B) return null; const h = B.handOf(Object.assign({}, c, { _src: null })); return h === '모질게' && /숨통|목을 벤|죽인다|죽여|끝장/.test(String(c.t || '')) ? '죽임' : h; };
 CHX.handOf = handOfC;
+// 사건 틀의 바탕 길은 꼬리표 표(data/handtags.js, tools/hand_tags.js가 만들고 글을 읽어 매긴 것)를 먼저 본다. 선택지 글의 {who}는 채워져 오니 틀 글과 견줄 때 비워 둔다
+const tagOf = (t, c) => { const T = G_.HAND_TAGS; if (!T || !t || !t.ch) return null; let k = t.ch.indexOf(c); if (k < 0) { const ct = String(c.t || ''); k = t.ch.findIndex(x => { const xt = String(x.t || ''); if (xt === ct) return true; if (!/\{who\}/.test(xt)) return false; const [a, b] = xt.split('{who}'); return ct.startsWith(a) && ct.endsWith(b.split('{who}')[0] === b ? b : ''); }); } if (k < 0) return null; return (G_.HAND_FIX && G_.HAND_FIX[`${t.id}#${k}`]) || T[`${t.id}#${k}`] || null; };
+const G_ = typeof window !== 'undefined' ? window : globalThis;
 const BENT_PRI = c => c._bent ? 0 : !c._src ? 1 : c._src === 'tmp' || c._src === 'fac' ? 2 : 3;
 // 성정이 막는 손. b: 성정 값(engine/bent.js, 0~100), so: 판세(engine/standoff.js)
 function gateBlock(P, so) {
@@ -51,7 +54,7 @@ CHX.pick = function (P, t, chs, baseN, npc) {
   };
   const so = LIFE.SO ? LIFE.SO.read(P, { who: npc, text: t.s || '', ask: t.n || '' }) : null;
   const block = gateBlock(P, so);
-  const all = chs.map((c, i) => ({ c, i, h: handOfC(c), base: i < baseN, sc: i < baseN ? 99 : score(c) }));
+  const all = chs.map((c, i) => ({ c, i, h: i < baseN ? tagOf(t, c) || handOfC(c) : handOfC(c), base: i < baseN, sc: i < baseN ? 99 : score(c) }));
   let pool = all.filter(x => !x.h || !block.has(x.h));
   if (!pool.some(x => x.base)) pool = all; // 다 막히면 막지 않는다
   // 손마다 하나
@@ -584,7 +587,7 @@ function dpScene(P, q) {
   const ask = plain(q.ask), text = (plain(typeof q.text === 'string' ? q.text : '') + ' ' + ask);
   const okN = !!n && typeof n.realm === 'number' && !!n.role && !/친척|집안 어른|피붙이|혈육/.test(ask + ' ' + (n.role || '')) && n.alive !== false && !n.family && !(n.rels || []).some(r => DP_KIN.includes(r)) && !n.legend && !n.beast && !n.captive && (n.age == null || n.age >= 15);
   const per = okN && I.perceive ? (() => { try { return I.perceive(P, n); } catch (e) { return null; } })() : null;
-  const est = per && per.know != null ? P.realm - per.know : null; // 내가 가늠한 경지 차. 가늠하지 못하면 null
+  const est0 = per && per.know != null ? P.realm - per.know : null; // 내가 가늠한 경지 차. 가늠하지 못하면 null
   const m = P.member, f = m && I.facDef ? I.facDef(m.fid) : null;
   const mine = okN && !!f && (n.fid === f.id || n.org === f.n || (n.rels || []).some(r => /윗사람|사문 어른/.test(r)));
   const upper = mine && (DP_UPPER.test(`${n.role || ''} ${(n.rels || []).join(' ')}`) || (n.rank || 0) > (m.rank || 0));
@@ -593,20 +596,25 @@ function dpScene(P, q) {
   // 물러설 길이 없으면 죽이거나 달아나는 답만 붙는다. 그때 원래 사건은 가장 덜 엮이는 길로 잇고 그 길이 찍는 줄은 모두 걷는다(dpTidy all)
   let quiet = false; if (exitI < 0) { quiet = true; exitI = q.options.findIndex(o => !DP_KILLISH.test(lab(o)) && !/받는다|따른다|손을 잡|응한다|나선다|맞선다|겨룬다/.test(lab(o))); if (exitI < 0) exitI = q.options.length - 1; }
   const so = LIFE.SO ? LIFE.SO.read(P, q) : null;
+  const est = so && so.n === n && so.gap != null ? so.gap : est0; // 성정이 비튼 가늠(오만하면 높게, 겁 많으면 낮게). 잘못 보면 그대로 값을 치른다
   return { so, quiet, n: okN ? n : null, per, est, f, mine, upper, text, ask, spar: /비무|대련|겨루|한 수|도장|대회/.test(text), loot: DP_LOOT.test(text), exitI, odds: okN && per ? (I.guessOdds ? I.guessOdds(P, n, per) : '') : '' };
 }
+// 판세가 여는 말: 보는 눈이 없고 한참 아래인 상대는 흔적 없이 묻을 수 있다. 보이는 뒷배는 귀띔에 적는다(숨은 뒷배는 적지 않는다: 몰랐던 값은 나중에 온다)
+const buryOk = s => !!(s.so && s.so.eyes <= 1 && s.est != null && s.est >= 2 && !s.spar);
+const backWord = s => s.so && s.so.back && s.so.back.seen && s.so.back.lv >= 2 ? `. 뒤에 ${s.so.back.name}${s.so.back.lv >= 3 ? '이라는 큰 그늘' : ''}이 있다` : '';
 const estWord = e => e == null ? '' : e >= 2 ? '내 칼을 받아 낼 사람이 아니다' : e === 1 ? '한 수 아래로 보인다' : e === 0 ? '엇비슷해 보인다' : '나보다 위로 보인다';
 // [성향 조건, 판세 조건, 글, 귀띔, 치르기]. 위에서부터 둘까지
 const DISPO = [
   // 잔악 + 내가 강해 보임: 어느 자리든 죽인다
   // 2026-12-21 사용자: 「죽인다가 좀 자주 떠도 된다」. 잔악하면 엇비슷한 상대에게도, 원수가 아무도 안 보는 곳에서 목숨을 걸고 오면 누구에게나
   { id: 'kill', when: (P, s, t) => s.n && !s.upper && (s.n.bond || 0) < 40 && s.est != null && ((t.cruel && s.est >= 0) || ((P.align || 0) <= -40 && s.est >= 1) || (s.so && s.so.tie <= -2 && s.so.eyes <= 1 && s.est >= 1) || (s.so && s.so.stake >= 4 && s.so.tie <= -1 && s.est >= 1)),
-    label: (P, s) => `${LIFE._in.J(s.n.name, '을를')} 죽인다`, hint: (P, s) => `${estWord(s.est)}${s.spar ? '. 겨루는 자리에서 사람을 죽이면 강호가 등을 돌린다' : '. 피를 보면 뒤탈이 따른다'}`, go: (P, s) => goSlay(P, s, '') },
+    label: (P, s) => buryOk(s) ? `아무도 없는 곳에서 ${LIFE._in.J(s.n.name, '을를')} 흔적 없이 묻어 버린다` : `${LIFE._in.J(s.n.name, '을를')} 죽인다`,
+    hint: (P, s) => `${estWord(s.est)}${backWord(s)}${s.spar ? '. 겨루는 자리에서 사람을 죽이면 강호가 등을 돌린다' : buryOk(s) ? '. 보는 눈이 없다' : s.so && s.so.eyes >= 3 ? '. 보는 눈이 많다. 소문이 크게 난다' : '. 피를 보면 뒤탈이 따른다'}`, go: (P, s) => goSlay(P, s, buryOk(s)) },
   // 잔악·탐욕 + 내 소속 윗사람: 기습하고 곳간을 털어 달아난다
   { id: 'betray', when: (P, s, t) => s.upper && (t.cruel || t.greedy || (P.align || 0) <= -30) && P.age >= 18 && s.est != null && s.est >= 0,
     label: (P, s) => `밤을 틈타 ${LIFE._in.J(s.n.name, '을를')} 기습하고 곳간을 털어 달아난다`, hint: (P, s) => `${estWord(s.est)}. ${s.f.n}을 버린다. 배신자로 쫓긴다`, go: (P, s) => goBetray(P, s, true) },
   // 탐욕 + 눈앞의 재물: 챙겨 달아난다
-  { id: 'rob', when: (P, s, t) => s.loot && s.f && (t.greedy || t.cruel || (P.align || 0) <= -30) && P.age >= 18 && !/불|도/.test(s.f.rel || ''),
+  { id: 'rob', when: (P, s, t) => s.loot && s.f && s.n && !/영약|단약|복용|삼킨|기운을 어떻게/.test(s.text) && (t.greedy || t.cruel || (P.align || 0) <= -30) && P.age >= 18 && !/불|도/.test(s.f.rel || ''),
     label: () => '눈앞의 재물을 챙겨 그대로 달아난다', hint: (P, s) => `발이 빠르면 빠져나간다. ${s.f.n}을 버린다`, go: (P, s) => goBetray(P, s, false) },
   // 오만 + 내가 강해 보임: 무릎 꿇리고 사과를 받아 낸다
   { id: 'kneel', when: (P, s, t) => s.n && t.proud && s.est != null && s.est >= 1 && !s.upper && DP_HOSTILE.test(s.text),
@@ -651,15 +659,28 @@ function* dpFight(P, n) {
   if (r && r.win) { if (n.alive !== false) { n.alive = false; n.died = P.year; n.killedBy = 'me'; P.kills = (P.kills || 0) + 1; } return 'win'; }
   return r && r.retreat ? 'fled' : 'lost';
 }
-function* goSlay(P, s) {
-  const I = LIFE._in, J = I.J, n = s.n;
+function* goSlay(P, s, bury) {
+  const I = LIFE._in, J = I.J, n = s.n, so = s.so || { eyes: 2, back: { lv: 0 } };
   const res = yield* dpFight(P, n); if (res === 'dead') return;
-  if (res === 'win') {
+  if (res === 'win' && bury) {
+    I.say(P, `${J(n.name, '은는')} 그날 이후 아무 데서도 보이지 않았다. 흙을 덮은 자리에 마른 잎을 쓸어 두었다.`, 'ng', P.month);
+    I.addFame(P, Math.round((40 + 25 * (n.realm || 0)) * 0.15), 'infamy');
+  }
+  if (res === 'win' && !bury) {
     I.say(P, I.pk(P, [`${J(n.name, '이가')} 말을 끝맺기 전에 칼이 먼저 지나갔다. 둘러선 사람들이 숨을 죽였다.`, `${J(n.name, '은는')} 내 앞에서 그런 말을 한 마지막 사람이 되었다.`, `피 묻은 칼날을 ${n.name}의 옷자락에 닦았다. 누구도 입을 열지 않았다.`]), 'ng', P.month);
-    I.addFame(P, 40 + 25 * (n.realm || 0), 'infamy');
-    I.addHook(P, { k: '복수', n, due: P.year + 1 + Math.floor(P.R() * 3), why: `${J(n.name, '을를')} 벤 일` });
+    I.addFame(P, Math.round((40 + 25 * (n.realm || 0)) * (0.4 + 0.2 * so.eyes)), 'infamy'); // 보는 눈이 많을수록 소문이 크다
     if (s.mine && LIFE.expel) LIFE.expel(P, `같은 문 사람 ${J(n.name, '을를')} 벴다.`);
-  } else I.say(P, res === 'fled' ? `${J(n.name, '을를')} 베지 못하고 몸을 뺐다. 칼을 먼저 뽑은 것은 나다. 이 일은 끝나지 않았다.` : `${J(n.name, '을를')} 베러 들었다가 도리어 쓰러졌다. 내 눈이 틀렸다. ${J(n.name, '이가')} 칼끝을 내 목에 대었다가 거두었다. "다음은 없다."`, 'ng', P.month);
+  }
+  if (res === 'win') {
+    // 씨앗: 핏줄의 복수(보는 눈이 많을수록 누가 했는지 알려진다), 뒷배의 추격(큰 소속일수록). 숨은 뒷배도 똑같이 온다
+    if (P.R() < (0.12 + 0.07 * so.eyes) * (bury ? 0.4 : 1)) I.addHook(P, { k: '복수', n, due: P.year + 3 + Math.floor(P.R() * 6), why: `${J(n.name, '을를')} 벤 일` });
+    const bk = so.back || { lv: 0 }, f = n.fid != null ? I.facDef(n.fid) : null;
+    if (f && bk.lv >= 2 && I.makeNpc && P.R() < 0.14 * bk.lv * (bury ? 0.5 : 1)) {
+      const h = I.makeNpc(P, `${f.n}의 추격자`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); h.org = f.n; h.fid = f.id;
+      I.addHook(P, { k: '사문의 추격', n: h, due: P.year + 1 + Math.floor(P.R() * 3), why: `${f.n} 사람 ${J(n.name, '을를')} 벤 일`, u: { fid: f.id } });
+      if (I.repAdd) I.repAdd(P, f.id, -30);
+    }
+  } else if (res !== 'win') I.say(P, res === 'fled' ? `${J(n.name, '을를')} 베지 못하고 몸을 뺐다. 칼을 먼저 뽑은 것은 나다. 이 일은 끝나지 않았다.` : `${J(n.name, '을를')} 베러 들었다가 도리어 쓰러졌다. 내 눈이 틀렸다. ${J(n.name, '이가')} 칼끝을 내 목에 대었다가 거두었다. "다음은 없다."`, 'ng', P.month);
 }
 function* goBetray(P, s, withKill) {
   const I = LIFE._in, J = I.J, n = s.n, f = s.f;
@@ -703,6 +724,18 @@ function* goOdd(P, s) {
   if (r < 0.65) { I.say(P, I.pk(P, ok), 'ok', P.month); I.addFame(P, 5); n.bond = (n.bond || 0) + 2; }
   else { I.say(P, I.pk(P, bad), 'ng', P.month); n.bond = (n.bond || 0) - 8; }
   (P.flags.oddN = (P.flags.oddN || 0) + 1) === 3 && I.say(P, '사람들이 나를 두고 「저 사람은 무슨 짓을 할지 모른다」고 수군댄다.', 'muted', P.month);
+}
+// 원한 장부(2026-12-21 판세 계획 「지금과 나중」): 약한데 모욕·위협을 받고 물러서면, 앙심 깊은 사람은 그 얼굴을 기억해 둔다.
+// 선택지를 하나 더 얹지 않고(물러서는 길과 겹친다) 물러선 결과에 한 줄로 붙는다. 그 사람은 원수가 되어, 훗날 내가 강해지면 판세 게이트가 「죽인다」를 연다
+function ledgerAfter(P, q, picked) {
+  if (P.auto || !LIFE.SO || !(EXIT.test(picked) || handOfC({ t: picked }) === '물러남')) return;
+  const so = LIFE.SO.read(P, q), n = so && so.n;
+  if (!n || n.alive === false || so.gap == null || so.gap > -1 || so.tie >= 1 || !DP_HOSTILE.test(so.txt)) return;
+  const b = LIFE.BENT ? LIFE.BENT.of(P) : {}, hasT = x => (P.traits || []).some(y => y.n === x);
+  if (!(b.grudge >= 50 || hasT('집념') || hasT('천살성') || hasT('잔혹') || hasT('냉혈'))) return;
+  if ((n.rels || []).includes('원수')) return;
+  (n.rels || (n.rels = [])).push('원수'); n.myGrudge = P.year; n.bond = Math.min(n.bond || 0, -40);
+  const I = LIFE._in; if (I && I.say) I.say(P, I.pk(P, [`물러서면서 ${n.name}의 얼굴을 눈에 새겼다. 오늘은 내가 약했다. 오늘만이다.`, `고개를 숙였다. 숙인 고개 밑에서 ${n.name}의 이름을 몇 번이고 씹었다.`]), 'muted', P.month);
 }
 // 성향의 답을 고른 뒤 원래 사건이 물러서는 길로 이어질 때, 그 길이 찍는 「▸ 거절한다」와 죽은 사람이 멀쩡히 나오는 줄을 걷는다
 function dpTidy(P, mark, baseLabel, n, qt, all) {
@@ -750,6 +783,7 @@ LIFE.run = function* (P) {
     }
     if(!dp&&Number.isInteger(a)&&q.options[a])P.curPick=lab(q.options[a]);
     r = g.next(a);
+    if (!dp && Number.isInteger(a) && q.options[a]) ledgerAfter(P, q, lab(q.options[a]));
     if (dp) { dpTidy(P, dp.mark, lab(q.options[dp.base]), dp.s.n, q.text, dp.s.quiet); P._dpDead = dp.s.n && dp.s.n.alive === false ? dp.s.n : null; }
   }
   return r.value;

@@ -92,12 +92,21 @@ SO.read = function (P, q) {
   if (per && per.know != null) out.gap = bucket(meP - powOf(per.know, nSeat, nFame, ar.w));
   else if (ar.k === '관') out.gap = bucket(meP - powOf(P.realm || 0, nSeat, nFame, ar.w)); // 관아에서는 무공을 몰라도 자리로 견준다
   out.read = per ? per.level : 'unknown';
+  // 성정이 가늠을 비튼다(2026-12-21 계획 4단계): 오만하면 나를 한 칸 높게, 겁 많으면 한 칸 낮게 본다. 냉정하면 읽은 만큼은 바로 본다
+  const b = LIFE.BENT ? LIFE.BENT.of(P) : {}, hasT = x => (P.traits || []).some(y => y.n === x);
+  out.bias = 0;
+  if (out.gap != null) {
+    if ((b.cold >= 60 || hasT('냉정')) && per && per.know != null) out.gap = out.real;
+    else if (b.proud >= 60 || hasT('오만') || hasT('어린 고수의 오만')) out.bias = 1;
+    else if (b.timid >= 60 || hasT('겁') || hasT('새가슴')) out.bias = -1;
+    out.gap = Math.max(-2, Math.min(2, out.gap + out.bias));
+  }
   out.tie = tieOf(n);
   // 상대 뒤: 소속의 크기. 이름을 드러낸 소속(n.org)은 보이고, 숨긴 뒷배는 학식·눈치가 받쳐야 보인다
   const f = n.fid != null ? i.facDef(n.fid) : null;
   if (f) {
     const lv = Math.min(4, (f.prestige || 1) + (['sect', 'demon'].includes(f.lad) && (f.prestige || 1) >= 3 ? 1 : 0));
-    const seen = !!n.org || !!n.intel || i.baseOf(P, '학식') + i.baseOf(P, '수읽기') >= 220;
+    const seen = !!n.org || !!n.intel || hasT('의심') || b.sly >= 60 || i.baseOf(P, '학식') + i.baseOf(P, '수읽기') >= 220; // 의심 많은 사람은 숨은 뒷배부터 본다
     out.back = { lv, seen, name: f.n };
   } else if (n.org) out.back = { lv: 1, seen: true, name: n.org };
   // 서로 읽기: 상대는 내 명성과 겉모습으로 나를 본다
