@@ -178,6 +178,8 @@ D.seedReturn = function* (P, h, mo) {
     return;
   }
   const grudge = hasTrait(P, '원한은 반드시 갚음');
+  // 찾아온 사람의 속(상처·앙갚음·약점·떠보기)과 나에게서 나오는 선택지(data/act_grudge.js, 2026-12-21)
+  if (G.LIFE.ACT && G.LIFE.ACT.def('px_grudge')) { meet(P, n, '아는 사람'); yield* G.LIFE.ACT.run(P, { id: 'px_grudge', n: '묵은 앙금', arg: { n, who, why: h.why, ago: I().agoText(P, h.y), years: ago, was, grudge } }, mo); return; }
   const lead = `${ago}년 전 ${h.why}. ${J(who, '이가')} 그 일을 기억하고 있었다. 눈빛이 곱지 않다.`;
   const opts = [['그때 일을 사과한다', '성품'], ['보상을 내민다', money(20)], ['모른 척한다', '앙금이 남는다']];
   const ch = yield { ask: '묵은 앙금', text: lead + (grudge ? ' 무엇을 꾸미는지 먼저 알아챘다.' : ''), who: n, month: mo, options: opts };
