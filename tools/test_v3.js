@@ -316,6 +316,12 @@ const L = LIFE, V = L.V3;
   for (let i = 0; i < 40; i++) { const P = V2.create({ seed: 300 + i, start: 'tang' }); L._curP = P; L.run(P).next(); P.age = 10; P.month = 9; const t = L._in.pickTpl ? L._in.pickTpl(P, '놀이') : null; if (t) (t.need && t.need.start ? own++ : com++); }
   if (L._in.pickTpl) ok('당가 열 살 놀이 사건은 출신 것이 먼저(' + own + '/' + com + ')', own > 0 && com === 0);
 }
+{ // 2026-12-21: 사건이 정한 방침은 기한을 갖고, 지금 처지로 못 하는 방침(생업 기술 없는 생업)이면 하던 일을 잇는다
+  const P = V2.create({ seed: 4412, start: 'jeong' }); L._curP = P; L.run(P).next(); P.age = 30; P.career = null; P.plan = '수련'; P.flags.planCtx = 'x'; P.flags.planUntil = P.year + 2;
+  L.planSet(P, '생업'); const keep = P.plan === '수련';
+  L.planSet(P, '강호 유람'); const set = P.plan === '강호 유람' && P.flags.planUntil > P.year && !!P.flags.planCtx;
+  ok('사건 방침: 못 하는 생업은 무시, 유람은 기한과 처지 기록 (' + keep + '/' + set + ')', keep && set);
+}
 { // 1배 QA(2026-12-21): 문파 비무에서 점혈로 이긴 사형은 「죽이지 않고 제압한 일」로 은혜를 갚으러 오지 않는다. 모르는 적은 온다
   const P = V2.create({ seed: 4411, start: 'jeong' }); L._curP = P; L.run(P).next(); P.age = 20; P.hooks = [];
   const mk = rel => { const n = L._in.makeNpc(P, rel, [-2, -2]); L._in.meet(P, n, rel); n.realm = 0; return n; };

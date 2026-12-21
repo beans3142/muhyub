@@ -117,6 +117,7 @@ function hasQuit(D) {
   quitMemo.set(D, v); return v;
 }
 function* runStep(P, S, D, st, mo) {
+  if (S.n && S.n.cmdr && S.n.cmdr.alive === false && S.v && S.v.foeLad && G.WAR_MKCMDR) G.WAR_MKCMDR(P, S, I()); /* 죽은 적장이 다음 장에 다시 칼을 뽑지 않는다(2026-12-21: 숙적 원옥이 죽은 이듬해 같은 전선에서 또 베였다) */
   const i = I();
   // 엔진이 장면을 직접 짜는 걸음(gen): 진중의 일(engine/warlife.js). 끝나면 st.go로 넘어간다
   if (st.gen) {

@@ -297,6 +297,8 @@ function planGroup(P, n) {
   if (['강호 유람', '협행·의뢰', '언저리 활동'].includes(n)) return head && P.force ? 'force' : 'roam';
   return 'home';
 }
+// 사건이 방침을 정해 주면(「칼을 내려놓고 생업으로」) 그 방침의 햇수만큼은 「앞으로 몇 해」를 다시 묻지 않는다(2026-12-21: 사건이 생업으로 돌린 이듬해에 다시 물었다)
+LIFE.planSet = function (P, n) { if (!LIFE.plansFor(P).some(d => d.n === n) && !(P.flags.quiet && n === '생업')) { if (P.flags.planCtx) P.flags.planCtx = planCtx(P); return; } /* 지금 처지로 할 수 없는 방침(생업 기술이 없는 생업)이면 하던 일을 잇는다 */ P.plan = n; const w = planWord(P, n); P.flags.planUntil = P.year + (w[1] || 2); P.flags.planCtx = planCtx(P); };
 const planLive = P => LIFE.plansFor(P).some(d => d.n === P.plan) || (P.flags.quiet && P.plan === '생업'); // 칼을 건 몸의 생업은 고를 수 있는 길에 없어도 이어진다
 const planCtx = P => `${P.member ? P.member.fid : '-'}|${P.force ? 1 : 0}|${P.career || '-'}`;
 LIFE.planNow = function (P) {
@@ -326,6 +328,14 @@ function* commitYear(P) {
   if (P.year < until && P.flags.planCtx === ctx && planLive(P) && !P.flags.boardOpen) return;
   // v3 박자(docs/v3-design.md 4.1): 처지가 그대로이고 하던 일이 오래 하는 일이면 묻지 않고 잇는다. 한 생에 「앞으로 몇 해」가 스무 번 넘게 뜨던 것을 줄인다.
   // 다시 묻는 때: 처음, 처지(소속·세력·생업)가 바뀜, 폐관·유람·요양·협행처럼 끝이 있는 일이 끝남, 나이의 마디(서른·마흔다섯·예순), 내가 화면에서 앞날을 다시 정하겠다고 했을 때
+  /* 요양이 끝났고 처지가 그대로면 묻지 않고 요양 전에 하던 일로 돌아간다. 다친 것은 앞날을 고른 일이 아니다(2026-12-21: 큰 상처마다 「앞으로 몇 해」를 두 번씩 물어 긴 생 한 편에 스물두 번) */
+  { const prev = P.flags.planPrev;
+    const calm = (PLAN_ALIAS[P.plan] || P.plan) === '요양' && P.flags.planCtx === ctx && ![30, 45, 60].includes(P.age) && !P.flags.boardOpen && !P.flags.jinsan; // 쉬는 동안 새로 입은 상처는 쉴 까닭을 더할 뿐이다
+    const sore = (P.hurt || 0) > 0 || (P.wounds || []).some(x => (x.left || 0) > 0);
+    if (calm && sore && LIFE.plansFor(P).some(d => d.n === '요양')) { P.flags.planUntil = P.year + 1; for (const x of P.wounds || []) x.planSeen = true; say(P, '몸이 아직 다 낫지 않았다. 한 해 더 몸을 추스르기로 했다.', 'path'); return; }
+    if (calm && !sore && prev && LIFE.plansFor(P).some(d => d.n === prev)) {
+      const w = planWord(P, prev); P.plan = prev; P.flags.planPrev = null; P.flags.planUntil = P.year + w[1];
+      say(P, `몸이 웬만큼 나았다. 앞으로 ${YN[w[1]] || '몇'} 해, 다시 ${w[2]}`.replace(/([^.])$/, '$1.'), 'path'); return; } }
   { const cur = PLAN_ALIAS[P.plan] || P.plan, w = planWord(P, P.plan);
     const steady = ['수련', '생업', '소속의 일', '세력 운영', '사람과 함께', '언저리 활동', '확장'].includes(cur) /* 2026-12-21: 언저리 활동·확장도 오래 하는 일(새 길을 넣고 긴 생에서 다시 묻는 횟수가 스물을 넘었다) */, mark = [30, 45, 60].includes(P.age);
     const mf0 = P.member && facDef(P.member.fid), jinsanDue = mf0 && mf0.lad === 'sect' && P.member.kind === '정식' && (DISC_LV[P.member.disc] ?? 0) < 3 && P.realm >= 1 && P.age <= 30 && !P.flags.jinsanAsked; // 사문이 진산제자 수련을 권할 수 있는 때는 묻는다
@@ -371,6 +381,7 @@ function* commitYear(P) {
     say(P, `앞으로 ${YN[w2[1]] || w2[1]} 해, ${w2[2]}.`, 'path'); return;
   }
   if (o.quiet) LIFE.W.goQuiet(P); if (o.unquiet) LIFE.W.leaveQuiet(P);
+  P.flags.planPrev = o.n === '요양' ? (P.plan && P.plan !== '요양' ? P.plan : P.flags.planPrev) : null; // 요양 전에 하던 일(요양이 끝나면 그리로 돌아간다)
   P.plan = o.n; P.flags.planUntil = P.year + o.y; P.flags.planCtx = ctx;
   if (o.jin) { P.flags.jinsan = P.year + 5; say(P, '진산제자 수련에 들었다. 다섯 해 동안 산문을 나서지 않기로 했다.', 'path'); }
   else say(P, `앞으로 ${YN[o.y] || o.y} 해, ${o.did}.`, 'path');
@@ -1860,7 +1871,7 @@ function meet(P, n, rel) {
   if (n.age == null) fleshOut(P, n);
   n.log = n.log || [];
   const fresh = !P.bonds.includes(n);
-  if (fresh && n.name && !n.saga && !n.legend && !n.family && P.bonds.some(b => b.alive !== false && b.name === n.name && (b.org || '') === (n.org || ''))) uniqSectName(P, n); /* 같은 곳에 같은 이름 둘(2026-12-09 QA) */
+  if (fresh && n.name && !n.saga && !n.legend && !n.family && !n.v2id && n.wp == null && P.bonds.some(b => b.name === n.name && (b.alive === false || (b.org || '') === (n.org || '')))) uniqSectName(P, n); /* 같은 곳에 같은 이름 둘(2026-12-09 QA). 죽은 사람의 이름은 어디서 온 새 사람에게도 주지 않는다(2026-12-21: 죽은 동료 옥허와 같은 이름의 새 사매 옥허) */
   if (fresh) P.bonds.push(n);
   if (fresh && LIFE.SOC) LIFE.SOC.howMet(P, n, rel); // 어떻게 만났나(engine/society.js)
   if (rel === '스승' && !n.rels.includes('스승')) liftMaster(P, n, fresh);
@@ -2505,6 +2516,11 @@ function storyPerson(P, key) {
 }
 function storyText(P, text) { const t = storyText0(P, text); return P.age < 15 && clanHome(P) ? clanKidWords(t) : t; }
 function storyText0(P, text) {
+  /* 이야기의 사람이 이미 죽었으면, 그 사람이 산 사람으로 나오는 문장은 뺀다. 죽음을 다루는 문장은 둔다(2026-12-21: 부고가 온 동무가 네 해 뒤 수레에서 손을 흔들었다) */
+  if (P.saga && P.saga.cast && /\{/.test(String(text || ''))) {
+    const dead = Object.keys(P.saga.cast).filter(k => P.saga.cast[k] && P.saga.cast[k].alive === false);
+    if (dead.length) { const parts = String(text).split(/(?<=[.!?"」])\s+/); const keep = parts.filter(x => !dead.some(k => x.includes('{' + k + '}') || x.includes('{' + k + ':')) || /무덤|생전|영전|유품|위패|죽은|떠난|제사|넋|부고|숨을 거|원수|복수/.test(x)); if (keep.length && keep.length < parts.length) text = keep.join(' '); }
+  }
   // 조사는 실제 이름의 받침에 맞추고(이/가·을/를…), 가족은 "아버지 아무개"처럼 호칭을 붙인다
   return String(text || '').replace(/\{([^}:]+)(?::([^}]+))?\}(이었다|였다|이|가|은|는|을|를|과|와)?(?![가-힣])/g, (_, key, field, p) => { // '{사형}이었다'도 받침에 맞춘다
     let w;
@@ -2999,7 +3015,7 @@ function* sagaYear(P, now) {
   /* 고른 갈래가 그 사람과의 사이를 정하는 장(castrel)이면, 고르기 전에는 「아는 사람」으로만 만난다(2026-12-16 정독: 짐만 져 주고 돌아섰는데 노인이 스승이 되어 가르쳤다) */
   const decides = (ch.ch || []).some(o => [].concat(o.ok || [], o.bad || []).some(e => typeof e === 'string' && e.startsWith(`castrel:${ch.who}:`)));
   const npc = storyPerson(P, ch.who); if (npc && npc.alive) meet(P, npc, decides && !(npc.rels || []).includes(ch.who) ? '아는 사람' : ch.who);
-  if(LIFE.CONT){ch=LIFE.CONT.beforeSaga(P,ch,npc);options=ch.ch.filter(c=>(!c.need||c.need(P,S))&&(!c.fight||S.alive(c.fight))&&!kinGone(c.t));}
+  if(LIFE.CONT){ch=LIFE.CONT.beforeSaga(P,ch,npc);options=ch.ch.filter(c=>(!c.need||c.need(P,S))&&(!c.fight||S.alive(c.fight))&&!kinGone(c.t)&&!castGone(c.t));}
   if (npc && npc.fid == null && P.member && (S.def.cast[ch.who] || {}).sameSect) { npc.fid = P.member.fid; npc.org = facDef(P.member.fid).n; } /* 같은 사문 사람으로 처음 나올 때 소속을 붙인다 */
   if (npc && !P.member && P.flags.expelled && (S.def.cast[ch.who] || {}).sameSect && !/전 사/.test(npc.role || '')) npc.role = String(npc.role || '').replace(/(사형|사제|사저|사매)/, '전 $1'); /* 파문된 뒤의 사형은 「전 사형」 */
   // 싸움이 걸린 갈림길에서만 상대의 기척을 읽는다. 연모·상거래 장면에 '맞붙어도 밀리지 않겠다'가 붙지 않게

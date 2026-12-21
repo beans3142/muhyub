@@ -136,7 +136,7 @@ function bestCareer(P) {
 }
 F.fx = function (P, e, npc, t) {
   const In = I(); let m;
-  if ((m = e.match(/^plan:(.+)$/))) { P.plan = m[1]; return true; }
+  if ((m = e.match(/^plan:(.+)$/))) { if (LIFE.planSet) LIFE.planSet(P, m[1]); else P.plan = m[1]; return true; }
   if ((m = e.match(/^roam:(\d+)$/))) { P.flags.roamUntil = P.year + +m[1]; return true; }
   if (e === 'leave') { const mm = P.member; if (mm) { const f = In.facDef(mm.fid); const bound = !['속가', '고용', '객경'].includes(mm.kind) && ['sect', 'clan', 'demon', 'league', 'shadow', 'assassin'].includes(f.lad); /* 2026-12-08 매인 몸이 사문을 버리면 배신자로 남는다(join의 등짐과 같게) */ if (bound) { P.flags.apostate = { fid: f.id, y: P.year }; In.repAdd(P, f.id, -60); In.say(P, `${In.J(f.n, '을를')} 등졌다. 사문의 옷을 벗어 산문 앞에 개어 두고 내려왔다. 이제 ${f.n}에서는 나를 배신자라 부른다.`, 'ng'); } else In.say(P, `${In.J(f.n, '을를')} 떠났다.`, 'path'); P.member = null; P.flags.ronin = true; } return true; }
   if ((m = e.match(/^seek:(.+)$/))) { seek(P, m[1]); return true; }

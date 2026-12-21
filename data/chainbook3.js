@@ -25,6 +25,7 @@ function mkCmdr(P, S, i) {
   const wl = top && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].leader; if (wl && wl.name && !wl.dies && wl.name !== S.v.slain) n.name = wl.name;
   S.n.cmdr = n; S.v.cmdrT = t;
 }
+G.WAR_MKCMDR = mkCmdr; // 다른 데서 적장이 죽었으면 연계가 새 적장을 세운다(engine/chain.js runStep)
 // 2026-12-09 사용자: 전쟁에서 적장을 베었는데 논공에서는 그 뒤에 나온 다른 사람(태명도장)을 벤 자로 불렸고, 그 사람이 나중에 가르침을 주었다.
 // 내가 꺾은 적장은 그 자리에서 기록해 두고(S.v.slain), 죽였으면 같은 이름의 인연과 세계의 장문 자리에도 죽음을 남긴다
 function fallen(P, S, c, kill) {
