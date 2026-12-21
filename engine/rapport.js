@@ -265,6 +265,7 @@ function ensureCast(P) {
 // ---------- 고르는 장면의 틀 ----------
 // o: [{ t, h, w(자동 진행 가중), need(P, n), go: function*(P, n) }]
 function* scene(P, title, text, n, opts, kind) {
+  if (n && (n.alive === false || n.gone)) return null; // 고른 뒤 같은 해에 죽은 사람은 장면에 오지 않는다(2026-12-21 회귀: 봄에 부고가 온 의형제가 가을에 술을 들고 찾아왔다)
   if(LIFE.CONT&&n&&LIFE.CONT.contact(P,n)!=='visit')return null;
   if(n){const old=LIFE.CONT?.memory(P,n,'rapport').filter(e=>e.event===title).at(-1);if(old){const d=P.year-old.year;text=`${d<=0?'올해 앞서도':d===1?'지난해에도':LIFE.yearsWord(d)+' 전에도'} 이런 일이 있었다. `+text;}} /* 2026-12-14 사용자: 「곧장 다녀온다 쪽을 택했다. 그 뒤의 안부를 먼저 묻고 나서,」처럼 선택지 글을 그대로 붙인 회상이 어색했다 */
   const l = opts.filter(o => !o.need || o.need(P, n));
