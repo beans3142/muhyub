@@ -30,6 +30,8 @@ const F = (x, p) => x.facts(p || x.p) || {};
 const alive = p => !!p && !p.dead && !p.gone;
 const hard = p => p.nat === '강직' || p.nat === '유아' || p.nat === '반골';
 const proud = p => p.nat === '유아' || p.nat === '반골';
+// 나 읽기(engine/act.js S.me): 같은 자리에서도 성정·눈·말재주로 길이 갈린다(2026-12-21: 「밤의 연무장」「폐관의 문」「가로챈 공」「돌아간 자리」가 누구에게나 같은 세 갈래였다)
+const meOf = x => (G.LIFE && G.LIFE.ACT && G.LIFE.ACT.me) ? G.LIFE.ACT.me(x.P) : {};
 // 내 소속이 바깥과 벌이는 살아 있는 다툼(후계 다툼은 뺀다)
 const outArc = x => x.myF ? WG().liveArcs(x.w, x.myF.id).find(a => !a.blind && a.b && a.k !== '후계') || null : null;
 const otherF = (x, a) => a ? x.w.F[a.a === x.myF.id ? a.b : a.a] || null : null;
@@ -68,6 +70,18 @@ E.push({
         if (fx.check('정교', 55) || fx.check('지략', 60)) { fx.tie(x.p, '은', '밤마다 칼끝을 받아 주었다'); fx.later('house.later.wallTeach', 3, { p: x.p, ok: x.R() < 0.45 }); fx.say(`그가 원하는 자리로 칼을 흘려 주었다. 밤이 거듭될수록 그의 검이 조금씩 빨라졌다. 그는 끝내 내가 무엇을 했는지 묻지 않았다.`, 'ok'); }
         else if (x.p.nat === '강직') { fx.tie(x.p, '원', '비무에서 손속을 두었다'); fx.say(`"지금 나를 봐주는 것이냐." 그가 칼을 거두고 돌아섰다. 그 뒤로 그는 다시 나를 부르지 않았다.`, 'ng'); }
         else fx.say(`엉성하게 물러서는 칼을 그도 알아보았다. 그는 웃기만 하고 그날 비무를 접었다.`, 'muted');
+      } },
+    { t: '칼을 들기 전에 어디서 막히시는지부터 여쭌다', hint: '눈이 밝으면 말로 짚는다', if: x => meOf(x).sharp || meOf(x).cold,
+      go: function* (x, fx) {
+        if (proud(x.p)) { fx.say(`"아랫사람이 내 벽을 논하겠다는 것이냐." 그는 대답 대신 칼끝을 들었다. 그날 밤 나는 한 마디도 더 하지 못하고 몇 합 만에 물러났다.`, 'muted'); return; }
+        if (fx.check('이해', 55)) { fx.tie(x.p, '은', '막힌 곳을 말로 짚어 주었다'); fx.later('house.later.wallTeach', 2, { p: x.p, ok: x.R() < 0.5 }); fx.say(`그가 늘 같은 초식 끝에서 숨을 한 번 더 쉰다는 것을 말했다. 그는 한참 허공에 그 초식을 그려 보았다. "숨이 아니라 마음이 쉬고 있었구나." 그날은 칼을 맞대지 않고 헤어졌다.`, 'ok'); }
+        else fx.say(`짚은 자리가 빗나갔다. 그는 웃으며 고개를 저었다. "거기는 나도 아는 데다." 그래도 다음 달 그는 다시 나를 불렀다.`, 'muted');
+      } },
+    { t: '일부러 비기게 끌고 간다', hint: '수읽기. 어른의 체면도 서고 막힌 곳도 보인다', if: x => meOf(x).sly || meOf(x).tongue,
+      go: function* (x, fx) {
+        if (fx.check('수읽기', 60)) { fx.tie(x.p, '은', '체면을 세우며 칼끝을 보여 주었다'); fx.later('house.later.wallTeach', 2, { p: x.p, ok: x.R() < 0.5 }); fx.say(`백 합 가까이 주고받다 둘이 함께 칼을 거두었다. 그는 숨을 고르며 내 칼이 일부러 비워 둔 자리를 하나하나 되짚었다. 알면서 모른 척했다.`, 'ok'); }
+        else if (x.p.nat === '강직') { fx.tie(x.p, '원', '비무를 비기게 끌었다'); fx.say(`"승부를 손으로 빚느냐." 그가 칼을 거두었다. 강직한 사람에게 꾀는 모욕이었다.`, 'ng'); }
+        else fx.say(`비기게 끌려다 수가 엉켰다. 결국 내 칼이 먼저 떨어졌다. 그는 껄껄 웃었다.`, 'muted');
       } },
     { t: '제 칼로는 보탬이 안 된다며 사양한다', hint: '',
       go: function* (x, fx) {
@@ -113,6 +127,12 @@ E.push({
       go: function* (x, fx) {
         if (fx.check('정신력', 58)) { fx.tie(x.p, '은', '폐관 문을 지켜 주었다'); fx.merit(5); fx.later('house.later.wallTeach', 1, { p: x.p, ok: x.R() < 0.45 }); fx.say(`문 앞에 가부좌를 틀고 숨을 고르며 귀는 안쪽에 열어 두었다. 어느 밤 안에서 기가 엉키는 소리가 나자 나는 곧바로 문을 밀고 들어가 그의 등에 손을 댔다.`, 'ok'); }
         else { fx.harm(x.p, '다침'); fx.tie(x.p, '원', '호법을 서다 딴 데 정신을 팔았다'); fx.say(`내 운기에 빠져 있다가 안에서 그릇 깨지는 소리를 늦게 들었다. 문을 열었을 때 그는 피를 토한 채 엎드려 있었다. "호법이 제 수련을 하다니." 그는 그 말만 했다.`, 'ng'); }
+      } },
+    { t: '문을 닫기 전에 맥부터 짚어 보시라 청한다', hint: '눈이 밝으면 뒤틀림이 먼저 보인다', if: x => meOf(x).sharp || x.P.realm >= x.p.realm,
+      go: function* (x, fx) {
+        if (fx.check('이해', 55)) { fx.tie(x.p, '은', '폐관 전에 뒤틀린 맥을 짚어 주었다'); fx.later('house.later.wallTeach', 3, { p: x.p, ok: x.R() < 0.55 }); fx.say(`손목을 짚자 기가 한쪽으로 쏠려 있었다. 이대로 문을 닫으면 석 달 안에 뒤틀린다. 그는 한참 말이 없다가 폐관을 한 철 미루었다. "서두르다 죽을 뻔했구나."`, 'ok'); }
+        else if (proud(x.p)) { fx.tie(x.p, '원', '폐관 앞에서 맥을 의심했다'); fx.say(`"네가 내 몸을 나보다 더 아느냐." 그는 다른 호법을 불러 문을 닫았다.`, 'ng'); }
+        else fx.say(`맥이 고르다는 것밖에 알 수 없었다. 그는 내 어깨를 두드리고 문을 닫았다. 호법은 다른 사람이 섰다.`, 'muted');
       } },
     { t: '저보다 나은 호법을 고르시라 사양한다', hint: '',
       go: function* (x, fx) {
@@ -225,6 +245,20 @@ E.push({
         fx.tie(x.p, '원', '회의 자리에서 공을 따졌다');
         if (fx.check('풍모', 55) || (x.P.fame || 0) >= 150) { fx.merit(15); fx.rep(x.myF.id, 4); fx.say(`그날 함께 갔던 사람들이 하나둘 내 말에 고개를 끄덕였다. 어른들이 ${x.J(x.short(x.p), '을를')} 바라보았다. 그는 붉어진 얼굴로 끝까지 입을 다물었다.`, 'ok'); }
         else { fx.rep(x.myF.id, -5); fx.say(`"증인이 있느냐." 아무도 나서지 않았다. 후계의 공을 탐내는 아랫사람이라는 말이 내 등에 붙었다.`, 'ng'); }
+      } },
+    { t: '함께 갔던 사람들을 먼저 찾아가 말을 맞춰 둔다', hint: '지략. 증인이 생긴다', if: x => meOf(x).sly || meOf(x).tongue || meOf(x).sharp,
+      go: function* (x, fx) {
+        fx.tie(x.p, '원', '공을 두고 증인을 모았다');
+        if (fx.check('지략', 55)) { fx.merit(15); fx.rep(x.myF.id, 3); fx.say(`다음 회의에서 내가 입을 열기도 전에 그날 함께 갔던 둘이 먼저 일어났다. 누가 앞장섰고 누가 뒤에 섰는지. ${x.J(x.short(x.p), '은는')} 끝까지 나를 보지 않았다.`, 'ok'); }
+        else { fx.rep(x.myF.id, -3); fx.say(`말을 맞추러 다닌다는 소문이 그보다 먼저 회의 자리에 닿았다. "아랫사람이 패를 모은다." 증인은 아무도 일어나지 않았다.`, 'ng'); }
+      } },
+    { t: '그 자리에서 멱살을 잡는다', hint: '후계에게 손을 대는 일이다', if: x => meOf(x).hot && x.P.realm >= x.p.realm,
+      go: function* (x, fx) {
+        fx.tie(x.p, '원', '공을 두고 멱살을 잡았다'); fx.rep(x.myF.id, -6);
+        const r = yield* fx.fight(x.p, '가로챈 공', {});
+        if (!x.P.alive) return;
+        if (fx.win(r)) fx.say(`그가 마당에 나동그라졌다. 공은 끝내 내 것으로 돌아오지 않았지만, 그 뒤로 그는 내 일에 제 이름을 붙이지 않았다. 어른들은 나를 두고 성미가 사납다고 했다.`, 'act');
+        else { fx.hurt(1, '후계와 주먹다짐을 했다'); fx.say(`멱살을 잡은 손이 비틀려 꺾였다. "자리를 알아라." 공도 잃고 체면도 잃었다.`, 'ng'); }
       } },
     { t: '그를 따로 찾아가 몫을 따진다', hint: '그의 성정과 경지 차에 달렸다',
       go: function* (x, fx) {
@@ -633,6 +667,18 @@ E.push({
         fx.tie(x.p, '원', `자리 일을 ${HW(x)[0]}께 따져 올렸다`);
         if (fx.check('풍모', 55) || (x.P.merit || 0) >= 60) { fx.merit(15); fx.rep(x.myF.id, 3); fx.say(`${x.J(headName(x), '이가')} 명단을 다시 펼쳤다. 이튿날 순찰대장 패가 내 허리에 걸렸다. ${x.short(x.p)}의 제자는 짐을 들고 내 방 앞을 지나갔다.`, 'ok'); }
         else { fx.rep(x.myF.id, -5); fx.say(`"${x.J(HW(x)[1], '이가')} 정한 일을 아랫사람이 뒤집으려 하느냐." 나는 한 철 동안 부엌 장작을 팼다.`, 'ng'); }
+      } },
+    { t: '그 제자를 앉힌 까닭부터 알아본다', hint: '눈이 밝으면 속사정이 보인다', if: x => meOf(x).sharp,
+      go: function* (x, fx) {
+        if (x.p.nat === '중용') { fx.tie(x.p, '은', '자리 뒤의 사정을 알고도 입을 다물었다'); fx.merit(5); fx.say(`알아보니 그 제자의 집이 빚에 넘어가기 직전이었다. 순찰대장 녹이 아니면 노모가 거리에 나앉는다. 나는 아무 말도 하지 않았다. 몇 달 뒤 ${x.J(x.short(x.p), '이가')} 지나가며 내 어깨를 한 번 짚었다.`, 'ok'); }
+        else if (x.p.nat === '반골') { fx.mem('house.elderBloc', x.p.id); fx.say(`그가 앉힌 사람은 그 제자 하나가 아니었다. 창고지기도, 문지기도 지난 두 해 사이 그의 제자로 바뀌었다. 자리 하나가 아니라 사람을 모으고 있었다.`, 'act'); }
+        else fx.say(`까닭이랄 것도 없었다. 제 제자라서였다. 그 사실을 아는 사람이 나 말고도 많았지만 아무도 입에 올리지 않았다.`, 'muted');
+      } },
+    { t: '그 제자의 흠을 캐어 명단을 흔든다', hint: '지략. 들키면 끝이다', if: x => meOf(x).sapa || meOf(x).cold || meOf(x).ma,
+      go: function* (x, fx) {
+        fx.tie(x.p, '원', '제자의 흠을 캐어 자리를 빼앗았다');
+        if (fx.check('지략', 58)) { fx.merit(10); fx.say(`그 제자가 순찰 길에서 장사치에게 받은 은자를 적어 둔 사람이 있었다. 그 쪽지가 회의 자리에 닿자 패는 내 허리로 옮겨 왔다. ${x.J(x.short(x.p), '은는')} 누가 쪽지를 올렸는지 알았다.`, 'act'); }
+        else { fx.rep(x.myF.id, -6); fx.say(`흠을 캐고 다닌다는 말이 먼저 퍼졌다. 그 제자는 자리를 지켰고, 나는 뒤에서 사람을 무는 자가 되었다.`, 'ng'); }
       } },
     { t: '그 제자에게 비무를 청한다', hint: '이기면 말이 필요 없다',
       go: function* (x, fx) {

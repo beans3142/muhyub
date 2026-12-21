@@ -2897,6 +2897,7 @@ function* earlyYear(P) {
   if (sa && P.age >= sa.age && !P.member && !P.captivity && P.alive) {
     P.flags.sectAt = null; P.flags.sectTried = P.year; /* 시험을 치른 뒤에는 「곧 시험 보지?」 같은 시험 전 사건이 오지 않는다(2026-12-16 1배 QA) */ const f = facDef(sa.fid);
     if (f && !P.flags.quiet && !P.flags.retired && !P.flags.leftHome && P.place === P.home) {
+      if (!sa.sure && LIFE.ACT && LIFE.ACT.def('px_trial')) { yield* LIFE.ACT.run(P, { id: 'px_trial', n: '산문의 제자 시험', arg: { sa, f, mod: aptMod(P.apt.오성, 4) } }, P.month); return; } // 시험장의 속·나다운 길·떨어진 뒤 무릎 꿇기(data/act_trial.js, 2026-12-21)
       const ch = yield { ask: '산문의 제자 시험', text: `${f.n}에서 입문할 아이들을 받는다는 소식이 왔다. 산문을 넘을지는 내 몫이다.`, options: [['입문을 청한다', '문하에서 무공을 배운다'], ['집에 남는다', '입문하지 않는다']] };
       if (ch !== 0) { say(P, `${f.n}의 입문 길을 사양하고 집에 남았다.`, 'path'); return; }
       const pass = sa.sure || check(P, '자질:근골', 45, aptMod(P.apt.오성, 4)).ok;
@@ -4713,8 +4714,9 @@ function* pathEvents(P) {
     if (P.origin.status !== '천민' && !cultBorn && baseOf(P, '학식') > 10 && !hasTrait(P, '문맹')) { options.push([`${out}과거를 본다`, '글공부로 벼슬길에']); acts.push('exam'); }
     if (!P.member) { options.push(['출가한다', '절이나 도관에 든다']); acts.push('monk'); }
     if (!P.member && P.align < 20) { options.push(['흑도에 든다', '뒷골목 방회']); acts.push('black'); }
-    const ch = yield { ask: '성인식', text: '열다섯, 성인식을 치렀다. 이제 어떤 길을 갈지 정해야 한다.', options };
-    say(P, '열다섯, 성인식을 치렀다. 이제 어떤 길을 갈지 정해야 한다.', 'path'); /* 물음 글과 같은 줄로 적어 기록에 두 번 남지 않게(2026-12-15 정독) */ say(P, `▸ ${options[ch][0]}`, 'pick');
+    const cat = (G.ACTS_TEXT && G.ACTS_TEXT.comingOfAge && G.ACTS_TEXT.comingOfAge(P)) || '열다섯, 성인식을 치렀다. 이제 어떤 길을 갈지 정해야 한다.'; // 누가 머리를 올려 주는지(data/act_trial.js, 2026-12-21)
+    const ch = yield { ask: '성인식', text: cat, options };
+    say(P, cat, 'path'); /* 물음 글과 같은 줄로 적어 기록에 두 번 남지 않게(2026-12-15 정독) */ say(P, `▸ ${options[ch][0]}`, 'pick');
     let act = acts[ch];
     // 교·사문의 무공을 지녔거나 마도 대세력에 매인 몸은 성인식 날이라고 그냥 나가지 못한다(2026-12-16 QA: 천마신교 교도의 딸이 「사부는 붙잡지 않았다」 하고 나와 과거를 보러 갔다)
     if (out && act !== 'stay') { const mf = facDef(P.member.fid); if (!(yield* leaveGate(P, `${mf.n}을 나가 다른 길을 가겠다고`.replace(`${mf.n}을`, J(mf.n, '을를'))))) { act = 'stay'; } else if (!P.member) { P.flags.leftSect = P.flags.leftSect || (P.flags.apostate && P.flags.apostate.fid); } }
@@ -8120,6 +8122,7 @@ function* hookEvent(P, h, mo) {
   if ((P.wounds || []).some(w => w.lv >= 2)) { say(P, `${lead} 이름난 의원을 데려와 상처를 보게 했다.`, 'bond', mo); LIFE.RP?.note(P,n,'helpMe',{t:'살려 보낸 뒤 이름난 의원을 데려와 치료를 도왔다'});treatWound(P, 0.35, '상처가 눈에 띄게 아물었다.'); n.bond += 10; return; }
   if (!relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm) && P.age <= 30) {
     const m = makeNpc(P, pk(P, ['은거한 고수', '산사의 노승', '도관의 도사']), [1, 2], { keep: true }); if (m.realm <= P.realm) m.realm = Math.min(7, P.realm + 1); capRealm(P, m); m.age = 55 + Math.floor(P.R() * 25); fleshOut(P, m);
+    if (LIFE.ACT && LIFE.ACT.def('px_repay')) { yield* LIFE.ACT.run(P, { id: 'px_repay', n: '은혜 갚음', arg: { n, m, lead, per: perceive(P, m).txt } }, mo); return; } // 소개받는 고수의 속(그냥·몸이 다함·쫓기는 몸)과 나다운 길(data/act_repay.js, 2026-12-21)
     const ch = yield { ask: '은혜 갚음', text: `${lead} "제가 아는 분 가운데 제자를 찾는 분이 계십니다. 제 이름을 대면 문은 열어 줄 겁니다." ${m.role} ${m.name}. ${perceive(P, m).txt}.`, who: n, /* 말하는 사람은 찾아온 사람이다. 소개받는 이는 글로만(2026-12-16 QA: 글은 탕미, 이름판은 위대담) */ options: [['소개를 받아 찾아간다', '시험이 있다'], ['마음만 받는다', '']] };
     say(P, lead, 'bond', mo);
     if (ch === 0) { if (check(P, P.R() < 0.5 ? '성품' : '이해', 45).ok) { meet(P, m, '스승'); relHook(P, m, '스승'); m.bond = 20; say(P, `${n.name}의 소개로 ${J(m.name, '을를')} 스승으로 모셨다.`, 'big', mo); } else say(P, `${J(m.name, '이가')} 한참 보더니 "아직 때가 아니다" 하고 돌려보냈다.`, 'ng', mo); }
