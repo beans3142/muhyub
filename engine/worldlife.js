@@ -81,6 +81,10 @@ WGL.syncDead = function (P) {
   // 거꾸로, 생에서 죽은 사람은 세계 층에서도 죽는다(2026-12-20 출신별 정독: 내 손에 죽은 의형제가 이태 뒤 두령으로 젊은 제자들을 불렀다)
   for (const n of P.bonds || []) if (n.wp != null && n.alive === false && !n.missing) { const p = WG().person(w, n.wp); if (p && !p.dead) p.dead = n.died || P.year; }
   // 세계 층과 이어지지 않은 채 같은 이름으로 만난 사람(세계 사람을 얼굴로 들인 경로가 wp를 남기지 않은 경우)도 이름이 같으면 같은 사람이다
+  // 인연 명부 밖에 붙잡힌 사람(설욕·보은 떡밥의 상대)도 세계에서 죽었으면 죽은 것이다(2026-12-21 회귀: 죽은 당주 하청에게 「다시 도전한다」)
+  if (w.wg && w.wg.people) for (const h of P.hooks || []) { const n = h && h.n; const wp = n && n.wp != null ? w.wg.people[n.wp] : null; if (wp && wp.dead && n.alive !== false) { n.alive = false; n.died = wp.dead; } }
+  // 세계 층에서 죽은 사람과 이름이 같은, 고리 없이 만난 인연도 죽은 것이다(2026-12-21 회귀: 세계에서 죽은 당주 하청에게 「다시 도전한다」가 열렸다)
+  if (w.wg && w.wg.people) { const wd = new Map(); for (const p of Object.values(w.wg.people)) if (p && p.dead && p.n && p.dead >= P.year - 1) wd.set(p.n, p.dead); if (wd.size) for (const n of P.bonds || []) if (n.wp == null && n.alive !== false && !n.v2id && wd.has(n.name) && !(n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식', '스승', '제자'].includes(r))) { n.alive = false; n.died = wd.get(n.name); } }
   if (w.wg && w.wg.people) { const dead = new Set((P.bonds || []).filter(n => n.wp == null && n.alive === false && !n.missing && n.name && n.name.length >= 2).map(n => n.name)); if (dead.size) for (const p of Object.values(w.wg.people)) if (p && !p.dead && dead.has(p.n)) p.dead = P.year; }
 };
 WGL.year = function* (P, evs) {
@@ -146,6 +150,7 @@ WGL.face = function (P, pid, rel) {
   let n = (P.bonds || []).find(x => x.wp === pid) || (P.wgLook && P.wgLook[pid]);
   if (!n) {
     const f = w.F[p.fid], fd = i.facDef(p.fid);
+    if ((P.bonds || []).some(x => x.name === p.n && x.wp !== pid && x.alive === false)) return null; // 같은 이름의 죽은 인연이 있으면 이 얼굴로는 만나지 않는다(죽은 사람이 돌아온 것으로 읽힌다)
     n = i.makeNpc(P, `${f ? f.n + '의 ' : ''}${WG().disp(w, p).split(' ')[0]}`, [0, 0], Object.assign({ name: p.n, band: [p.realm, p.realm] }, fd ? { fac: fd } : {}));
     // 소속을 박아 둔다(makeNpc는 fac을 소속으로 쓰지 않는다). 없으면 그림이 엉뚱한 문파 무복으로 나온다
     if (f) { n.fid = p.fid; n.org = f.n; }

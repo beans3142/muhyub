@@ -1641,7 +1641,7 @@ function hurtMe(P, lv, o = {}) {
     return;
   }
   const w = { k, lv, part, left: months, total: months, why, y: P.year };
-  P.wounds = P.wounds || []; P.wounds.push(w); syncHurt(P); P._hurtEv = evKey; P._hurtW = w;
+  P.wounds = P.wounds || []; P.wounds.push(w); syncHurt(P); P._hurtEv = evKey; P._hurtW = w; P._hurtYM = P.year * 12 + (P.month || 0);
   const desc = k === '외상' ? `${part}에 ${['', '상처를 입었다', '깊은 상처를 입었다. 뼈까지 상했다', '살이 찢기고 뼈가 부러졌다'][lv]}`
     : k === '내상' ? ['', '기혈이 흔들렸다', '내상을 입었다. 기를 돌리면 피가 넘어온다', '오장육부가 뒤틀렸다. 숨 쉬는 것도 버겁다'][lv]
     : ['', '몸져누웠다', '크게 앓았다', '사경을 헤맸다'][lv];
@@ -1926,7 +1926,8 @@ function religiousName(P, f, elder, gen) {
   // 배분자가 없을 때 고른 첫 글자와 둘째 글자가 같은 이름(「일일 진인」)은 짓지 않는다(2026-12-15 QA)
   const first = g || pk(P, f.rel === '불' ? NS.monk.dharma : NS.taoist.dao);
   // 같은 배분에서는 이미 쓴 둘째 글자(살았든 죽었든, 내 도호 포함)를 피한다(2026-12-20 출신별 정독: 화산 한 생에 옥운·옥화·옥학이 둘씩 셋씩)
-  const used = new Set((P.bonds || []).map(b => String(b.name || '')).concat(P.dharma ? [P.dharma] : []).filter(x => x.charAt(0) === first).map(x => x.charAt(1)));
+  const wgN = P.world && P.world.wg && P.world.wg.people ? Object.values(P.world.wg.people).map(p => p && p.n).filter(Boolean) : []; // 세계 층 명부의 같은 문파 사람과도 겹치지 않게(2026-12-21 회귀: 죽은 아내 옥일과 같은 이름의 세계 사람 옥일이 칼을 들고 왔다)
+  const used = new Set((P.bonds || []).map(b => String(b.name || '')).concat(P.dharma ? [P.dharma] : [], wgN.map(String)).filter(x => x.charAt(0) === first).map(x => x.charAt(1)));
   const free = second.filter(c => c !== first && !used.has(c) && !reservedName(first + c) && !reservedName(first + c + ' 대사'));
   let s2 = pk(P, free.length ? free : second.filter(c => c !== first));
   if (f.rel === '불') return first + s2 + (elder ? ' 대사' : '');
@@ -4088,8 +4089,9 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplFoughtLos
   if (c.ab) {
     const fc = chs.find(x => x.c === '싸움'), res = abilityTry(P, c, npc);
     if (res === 'away') { if (npc && P.bonds.includes(npc)) npc.met = P.year; return; }
-    if (res === 'win') { c = Object.assign({}, fc, { t: c.t, c: '없음', r: null }); stage = '성공'; }
-    else { abPen = res === 'bad' ? 0.85 : 1; c = fc; }
+    // 싸움 선택지가 없는 장면(강자존의 시험 등)은 무공을 쓴 선택지 그대로 잇는다(2026-12-21: fc가 없어 멈췄다)
+    if (res === 'win') { c = Object.assign({}, fc || c, { t: c.t, c: '없음', r: null }); stage = '성공'; }
+    else { abPen = res === 'bad' ? 0.85 : 1; if (fc) c = fc; }
   }
   const freeC = c.c && !['없음', '싸움'].includes(c.c) && !c.dc && !c.dcf && !(c.bad || []).length && !(c.fum || []).length && !(c.r && typeof c.r === 'object' && (c.r.bad || c.r.fum));
   let allyNpc = null;
@@ -5361,6 +5363,7 @@ function* threadYear(P) {
     if (P.R() >= T.p) continue;
     const step = T.steps[th.step], m = step.match(/^(.*)\((.+)\)$/);
     const txt = m ? m[1] : step, st = m ? m[2] : null;
+    if (st === '싸움' && th.k !== '추격' && P._hurtYM != null && P.year * 12 + (P.month || 0) - P._hurtYM < 4) continue; // 갓 다친 몸(석 달 안)으로는 실마리를 쫓아 칼을 들러 나서지 않는다(2026-12-21 회귀: 화살에 어깨를 다친 바로 뒤 「음모」 싸움)
     let ok = true;
     if (st === '싸움') { const n = threadFoe(P, th); const r = yield* fight(P, n, { lethal: true }); ok = r.win; }
     else if (st) ok = check(P, st, 55).ok;
