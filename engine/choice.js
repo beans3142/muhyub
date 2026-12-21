@@ -12,31 +12,65 @@ const lab = o => plain(Array.isArray(o) ? o[0] : (o && (o.t || o.n)) || o);
 const hint = o => Array.isArray(o) ? plain(o[1] || '') : '';
 
 // ---------- 2. 처지가 여는 길 고르기 ----------
-const SRC_W = { grudge: 3.6, side: 3.4, intel: 2.6, gap: 2.4, fame: 2.2, fac: 4, bent: 3.6, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 }; // fac·tmp: 내 소속의 결·성정이 여는 길(engine/stance.js)이 먼저 보인다
+// 판세 게이트(2026-12-21 사용자 계획: 「같은 계열 선택지는 하나만」「성정에 따라 몇몇 선택지 제거도 가능, 대신 너무 겹치지 않게」).
+// 측정(16생 444장면): 같은 손(engine/bent.js handOf: 칼·모질게·챙김·베풂·말·꾀·윗선·물러남·받아들임)의 답이 한 물음에 둘 이상 뜬 장면이 41%였다.
+// 덧붙는 층들이 저마다 길을 얹고, 이 함수는 점수로 셋을 골랐을 뿐 손을 보지 않았다. 이제 바탕 길과 덧붙는 길을 한 바구니에 넣고
+//  1. 성정이 막는 손을 뺀다(gateBlock). 다 막히면 막지 않는다
+//  2. 손마다 하나만 남긴다. 같은 손이면 성향 층이 내 식으로 다시 그린 길 > 바탕 길 > 성정·소속의 길 > 그 밖. 손을 모르는 길은 저마다 하나로 본다
+//  3. 덧붙는 길은 예전처럼 셋까지(출처 무게·최근에 본 횟수)
+const SRC_W = { grudge: 3.6, side: 3.4, intel: 2.6, gap: 2.4, fame: 2.2, fac: 4, bent: 3.6, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 };
 const keyOf = t => plain(t).replace(/「[^」]*」/g, '「」').replace(/\([^)]*\)/g, '').replace(/[0-9,]+/g, '#').replace(/\s+/g, ' ').trim();
+const handOfC = c => { if (!c) return null; if (c._hand) return c._hand; const B = LIFE.BENT; if (!B) return null; const h = B.handOf(Object.assign({}, c, { _src: null })); return h === '모질게' && /숨통|목을 벤|죽인다|죽여|끝장/.test(String(c.t || '')) ? '죽임' : h; };
+CHX.handOf = handOfC;
+const BENT_PRI = c => c._bent ? 0 : !c._src ? 1 : c._src === 'tmp' || c._src === 'fac' ? 2 : 3;
+// 성정이 막는 손. b: 성정 값(engine/bent.js, 0~100), so: 판세(engine/standoff.js)
+function gateBlock(P, so) {
+  const b = LIFE.BENT ? LIFE.BENT.of(P) : {}, out = new Set(), hasT = n => (P.traits || []).some(x => x.n === n);
+  const eyes = so ? so.eyes : 1, gap = so ? so.gap : null;
+  // 불같은 사람은 보는 눈 앞에서 물러서지 못한다
+  if ((b.hot >= 60 || hasT('불같음')) && eyes >= 2) out.add('물러남');
+  // 겁 많은 사람은 강한 상대에게 칼을 들지 못한다
+  if ((b.timid >= 60 || hasT('겁') || hasT('새가슴')) && gap != null && gap <= -1) { out.add('칼'); out.add('모질게'); out.add('죽임'); }
+  // 오만한 사람은 아랫사람에게 윗선을 찾지 않는다
+  if ((b.proud >= 60 || hasT('오만')) && gap != null && gap >= 1) out.add('윗선');
+  // 냉정한 사람은 앞뒤 없이 받아들이지 않는다
+  if ((b.cold >= 70 || hasT('냉정')) && so && so.stake >= 3) out.add('받아들임');
+  return out;
+}
+CHX.gateBlock = gateBlock;
 CHX.pick = function (P, t, chs, baseN, npc) {
-  const ex = chs.slice(baseN);
   P._exLabels = null;
-  if (!ex.length) return;
   const seen = P._exSeen || (P._exSeen = {}), now = P._exTick = (P._exTick || 0) + 1;
-  // 묶음 우선순위(v3 설계 6.1): 진영 > 원한·곁 > 경지 차·자리 > 그 밖. 같은 단 안에서는 출처 무게와 최근에 본 횟수로 가른다
   const tier = c => LIFE.PL ? LIFE.PL.tierOf(c) : 4;
   const score = c => {
     let s = (SRC_W[c._src] || 2) + (5 - tier(c)) * 1.6;
-    if (c.ab === '기세' || c.ab === '이름') s += 1.2; // 경지 차·명성이 여는 길은 그 사람만의 길이다
+    if (c.ab === '기세' || c.ab === '이름') s += 1.2;
     if (c.ab === '경공') s -= 0.4;
     const h = (seen[keyOf(c.t)] || []).filter(x => now - x <= 12).length;
     return s - 1.3 * h + P.R() * 0.8;
   };
-  const ranked = ex.map(c => [c, score(c)]).sort((a, b) => b[1] - a[1]);
-  // 최근 열두 사건에서 세 번 넘게 본 길은 다른 길이 있으면 이번에는 뺀다
-  const keep = ranked.filter(([c, s], i) => i === 0 || s > -1.5).slice(0, 3).map(x => x[0]);
-  chs.splice(baseN, chs.length - baseN, ...keep);
-  for (const c of keep) { const k = keyOf(c.t); (seen[k] = (seen[k] || []).filter(x => now - x <= 12)).push(now); }
-  // 내 소속의 결·성정이 연 길(engine/stance.js)이 맨 앞이면 첫 장에 그대로 꺼내 둔다(2026-12-09 사용자: 소속·성정 선택지가 안 보인다)
-  const lead = keep.find(c => c._src === 'fac') || keep.find(c => c._src === 'tmp');
-  P._exLabels = { tick: now, set: new Set(keep.map(c => plain(c.t))), lead: lead ? plain(lead.t) : null };
+  const so = LIFE.SO ? LIFE.SO.read(P, { who: npc, text: t.s || '', ask: t.n || '' }) : null;
+  const block = gateBlock(P, so);
+  const all = chs.map((c, i) => ({ c, i, h: handOfC(c), base: i < baseN, sc: i < baseN ? 99 : score(c) }));
+  let pool = all.filter(x => !x.h || !block.has(x.h));
+  if (!pool.some(x => x.base)) pool = all; // 다 막히면 막지 않는다
+  // 손마다 하나
+  const byH = new Map(), free = [];
+  for (const x of pool) { if (!x.h) { free.push(x); continue; } const y = byH.get(x.h); if (!y || BENT_PRI(x.c) < BENT_PRI(y.c) || (BENT_PRI(x.c) === BENT_PRI(y.c) && x.sc > y.sc && !x.base)) byH.set(x.h, x); }
+  const kept = free.concat([...byH.values()]);
+  const baseH = new Set(pool.filter(x => x.base && x.h).map(x => x.h)); // 바탕 길이 있던 손의 승자는 바탕 자리를 잇는다(내 식으로 다시 그린 길)
+  const baseK = kept.filter(x => x.base || (x.h && baseH.has(x.h))).sort((a, b) => a.i - b.i);
+  const exK = kept.filter(x => !baseK.includes(x)).sort((a, b) => b.sc - a.sc).filter((x, i) => i === 0 || x.sc > -1.5).slice(0, 3);
+  // 바탕 길이 하나도 안 남으면(성향 길이 모두 대신했으면) 그대로 둔다. 한 길만 남으면 고를 것이 없으니 원래대로
+  if (baseK.length + exK.length < 2) { chs.splice(baseN, chs.length - baseN, ...chs.slice(baseN).sort((a, b) => score(b) - score(a)).slice(0, 3)); return; }
+  const keep = baseK.concat(exK);
+  chs.splice(0, chs.length, ...keep.map(x => x.c));
+  for (const x of exK) { const k = keyOf(x.c.t); (seen[k] = (seen[k] || []).filter(v => now - v <= 12)).push(now); }
+  P._gate = { y: P.year, drop: all.length - keep.length, block: [...block] };
+  const lead = exK.map(x => x.c).find(c => c._src === 'fac') || exK.map(x => x.c).find(c => c._src === 'tmp');
+  P._exLabels = { tick: now, set: new Set(exK.map(x => plain(x.c.t))), lead: lead ? plain(lead.t) : null };
 };
+const VIOLENT_H = new Set(['칼', '모질게', '죽임']);
 
 // ---------- 1. 넷까지: 묶고 한 단 더 들어간다 ----------
 const EXIT = /^(지나친다|물러난다|물러선다|나간다|하던 대로 지낸다|그대로 있는다|그대로 둔다|응하지 않는다|올해는 혼자 지낸다|사양한다|거절한다|피한다|자리를 피한다|남의 일이다|그만둔다|손을 떼고 돌아선다|모른 척한다|내버려 둔다)/;
@@ -548,7 +582,7 @@ function dpScene(P, q) {
   const I = LIFE._in; if (!I) return null;
   const n = q.who && q.who.name ? q.who : q.npc && q.npc.name ? q.npc : null;
   const ask = plain(q.ask), text = (plain(typeof q.text === 'string' ? q.text : '') + ' ' + ask);
-  const okN = !!n && !/친척|집안 어른|피붙이|혈육/.test(ask + ' ' + (n.role || '')) && n.alive !== false && !n.family && !(n.rels || []).some(r => DP_KIN.includes(r)) && !n.legend && !n.beast && !n.captive && (n.age == null || n.age >= 15);
+  const okN = !!n && typeof n.realm === 'number' && !!n.role && !/친척|집안 어른|피붙이|혈육/.test(ask + ' ' + (n.role || '')) && n.alive !== false && !n.family && !(n.rels || []).some(r => DP_KIN.includes(r)) && !n.legend && !n.beast && !n.captive && (n.age == null || n.age >= 15);
   const per = okN && I.perceive ? (() => { try { return I.perceive(P, n); } catch (e) { return null; } })() : null;
   const est = per && per.know != null ? P.realm - per.know : null; // 내가 가늠한 경지 차. 가늠하지 못하면 null
   const m = P.member, f = m && I.facDef ? I.facDef(m.fid) : null;
@@ -558,13 +592,15 @@ function dpScene(P, q) {
   let exitI = -1; for (let i = 0; i < q.options.length; i++) { const l = lab(q.options[i]); if (EXIT.test(l) || /거절|사양|피한|물러|미룬|모른 척|돌아선|선을 긋|마다|흘려|넘긴다|두고 본다|지켜본다/.test(l) && !DP_KILLISH.test(l)) exitI = i; }
   // 물러설 길이 없으면 죽이거나 달아나는 답만 붙는다. 그때 원래 사건은 가장 덜 엮이는 길로 잇고 그 길이 찍는 줄은 모두 걷는다(dpTidy all)
   let quiet = false; if (exitI < 0) { quiet = true; exitI = q.options.findIndex(o => !DP_KILLISH.test(lab(o)) && !/받는다|따른다|손을 잡|응한다|나선다|맞선다|겨룬다/.test(lab(o))); if (exitI < 0) exitI = q.options.length - 1; }
-  return { quiet, n: okN ? n : null, per, est, f, mine, upper, text, ask, spar: /비무|대련|겨루|한 수|도장|대회/.test(text), loot: DP_LOOT.test(text), exitI, odds: okN && per ? (I.guessOdds ? I.guessOdds(P, n, per) : '') : '' };
+  const so = LIFE.SO ? LIFE.SO.read(P, q) : null;
+  return { so, quiet, n: okN ? n : null, per, est, f, mine, upper, text, ask, spar: /비무|대련|겨루|한 수|도장|대회/.test(text), loot: DP_LOOT.test(text), exitI, odds: okN && per ? (I.guessOdds ? I.guessOdds(P, n, per) : '') : '' };
 }
 const estWord = e => e == null ? '' : e >= 2 ? '내 칼을 받아 낼 사람이 아니다' : e === 1 ? '한 수 아래로 보인다' : e === 0 ? '엇비슷해 보인다' : '나보다 위로 보인다';
 // [성향 조건, 판세 조건, 글, 귀띔, 치르기]. 위에서부터 둘까지
 const DISPO = [
   // 잔악 + 내가 강해 보임: 어느 자리든 죽인다
-  { id: 'kill', when: (P, s, t) => s.n && (t.cruel || (P.align || 0) <= -50) && s.est != null && s.est >= 1 && !s.upper && (s.n.bond || 0) < 40,
+  // 2026-12-21 사용자: 「죽인다가 좀 자주 떠도 된다」. 잔악하면 엇비슷한 상대에게도, 원수가 아무도 안 보는 곳에서 목숨을 걸고 오면 누구에게나
+  { id: 'kill', when: (P, s, t) => s.n && !s.upper && (s.n.bond || 0) < 40 && s.est != null && ((t.cruel && s.est >= 0) || ((P.align || 0) <= -40 && s.est >= 1) || (s.so && s.so.tie <= -2 && s.so.eyes <= 1 && s.est >= 1) || (s.so && s.so.stake >= 4 && s.so.tie <= -1 && s.est >= 1)),
     label: (P, s) => `${LIFE._in.J(s.n.name, '을를')} 죽인다`, hint: (P, s) => `${estWord(s.est)}${s.spar ? '. 겨루는 자리에서 사람을 죽이면 강호가 등을 돌린다' : '. 피를 보면 뒤탈이 따른다'}`, go: (P, s) => goSlay(P, s, '') },
   // 잔악·탐욕 + 내 소속 윗사람: 기습하고 곳간을 털어 달아난다
   { id: 'betray', when: (P, s, t) => s.upper && (t.cruel || t.greedy || (P.align || 0) <= -30) && P.age >= 18 && s.est != null && s.est >= 0,
@@ -592,9 +628,13 @@ function dpOpts(P, q) {
   const s = dpScene(P, q); if (!s) return [];
   const t = dpTraits(P), out = [];
   const killish = q.options.some(o => DP_KILLISH.test(lab(o)));
+  // 같은 손이 이미 있으면 붙이지 않는다(2026-12-21 「안 겹치게」): 꿇리기=모질게, 약점 캐기=꾀, 재물 챙겨 달아나기=챙김
+  const hs = new Set(q.options.map(o => handOfC({ t: lab(o) })).filter(Boolean)), DP_H = { kneel: '모질게', dirt: '꾀', rob: '챙김' }, block = gateBlock(P, s.so);
   for (const d of DISPO) {
     if (out.length >= 2) break;
     if ((d.id === 'kill' || d.id === 'betray') && killish) continue;
+    if (DP_H[d.id] && hs.has(DP_H[d.id])) continue;
+    if ((d.id === 'kill' && block.has('죽임')) || (d.id === 'kneel' && block.has('모질게'))) continue;
     if (!d.when(P, s, t)) continue;
     if (s.quiet && !['kill', 'betray', 'rob'].includes(d.id)) continue;
     if (d.id !== 'kill' && ((P.flags.dpSeen || {})[d.id] || -9) > P.year - 2) continue; // 같은 막장 답이 해마다 되풀이되지 않게
