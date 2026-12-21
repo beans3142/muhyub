@@ -635,7 +635,7 @@ function* challenged(P, f) {
   const c = yield { ask: '강자존: 도전받다', text, who: n, options: [['받는다', '지면 띠를 잃는다'], ['띠를 내놓는다', '자리를 잃고 웃음거리가 된다']] };
   i.say(P, text, 'act', P.month);
   CU.stats.vol.chal = CU.stats.vol.chal || { win: 0, lose: 0, yield: 0 };
-  const drop = () => { P.member.rank = Math.max(0, rk - 1); P.member.rankY = P.year; i.meet(P, n, '원수'); n.bond = -30; };
+  const drop = () => { if (!P.member) return; P.member.rank = Math.max(0, rk - 1); P.member.rankY = P.year; i.meet(P, n, '원수'); n.bond = -30; };
   if (c !== 0) { CU.stats.vol.chal.yield++; drop(); P.merit = Math.max(0, P.merit - 15); i.say(P, `띠를 풀어 ${n.name} 발 앞에 던졌다. 그날부터 아랫것들이 내 밥그릇을 먼저 걷어 갔다.`, 'ng', P.month); return; }
   i.meet(P, n, '아는 사람');
   const res = yield* i.fightAsk(P, n, '띠를 건 결투', { forced: true, why: '강자존' }); if (!P.alive) return;

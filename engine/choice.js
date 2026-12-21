@@ -110,7 +110,7 @@ function tree(P, q) {
     // 싸움: 어떻게 끌지(단기·장기·수하)는 한 묶음
     take(x => FIGHT_STYLE.test(x.label) && !/^먼저 피하며/.test(x.label), '싸움을 어떻게 끌지 정한다');
     // 처지가 여는 길
-    const lead = P._exLabels && P._exLabels.lead;
+    const lead = q._lead || (P._exLabels && P._exLabels.lead); // 속내 층의 나다운 길도 첫 장 셋째 자리에(engine/motive.js)
     if (exSet) take(x => exSet.has(x.label) && x.label !== lead, '다른 수를 쓴다');
     // 소속·성정의 길은 원래 길 둘 다음 자리에 둔다. 넘치는 원래 길은 「다른 길을 생각해 본다」로 들어간다
     const li = lead ? rest.findIndex(x => x.label === lead) : -1;
@@ -734,6 +734,8 @@ function* goOdd(P, s) {
 }
 // 원한 장부(2026-12-21 판세 계획 「지금과 나중」): 약한데 모욕·위협을 받고 물러서면, 앙심 깊은 사람은 그 얼굴을 기억해 둔다.
 // 선택지를 하나 더 얹지 않고(물러서는 길과 겹친다) 물러선 결과에 한 줄로 붙는다. 그 사람은 원수가 되어, 훗날 내가 강해지면 판세 게이트가 「죽인다」를 연다
+// 단서 한 줄은 감각 글(div.sense) 앞에 둔다
+function clueIn(t, clue) { const k = t.indexOf('<div class="sense">'); return k >= 0 ? t.slice(0, k).replace(/\s*$/, ' ') + clue + t.slice(k) : `${t.replace(/\s*$/, '')} ${clue}`; }
 function ledgerAfter(P, q, picked) {
   if (P.auto || !LIFE.SO || !(EXIT.test(picked) || handOfC({ t: picked }) === '물러남')) return;
   const so = LIFE.SO.read(P, q), n = so && so.n;
@@ -749,7 +751,7 @@ function dpTidy(P, mark, baseLabel, n, qt, all) {
   const L = P.card && P.card.lines; if (!L || mark == null) return;
   if (all) { for (let k = L.length - 1; k >= mark; k--) if (!['big', 'world', 'path'].includes(L[k].cls)) L.splice(k, 1); return; }
   const dead = n && n.alive === false, pick = `▸ ${baseLabel}`, q0 = typeof qt === 'string' ? qt.replace(/<[^>]+>/g, '').slice(0, 40) : null;
-  for (let k = L.length - 1; k >= mark; k--) { const x = L[k], t = typeof x.t === 'string' ? x.t : ''; if ((x.cls === 'pick' && t === pick) || (q0 && x.cls !== 'pick' && t.replace(/<[^>]+>/g, '').startsWith(q0)) || (dead && n.name && t.includes(n.name) && !/쓰러졌|숨|칼이 먼저|마지막 사람|옷자락|흙/.test(t))) L.splice(k, 1); }
+  for (let k = L.length - 1; k >= mark; k--) { const x = L[k], t = typeof x.t === 'string' ? x.t : ''; if ((x.cls === 'pick' && t === pick) || (q0 && x.cls !== 'pick' && t.replace(/<[^>]+>/g, '').replace(/^【[^】]*】\s*/, '').startsWith(q0)) || (dead && n.name && t.includes(n.name) && !/쓰러졌|숨|칼이 먼저|마지막 사람|옷자락|흙/.test(t))) L.splice(k, 1); }
 }
 
 const run0 = LIFE.run;
@@ -767,8 +769,10 @@ LIFE.run = function* (P) {
       P._habitAuto = (P._habitAuto || 0) + 1; P.curPick=lab(q.options[hi]);r = g.next(hi); continue;
     }
     P._chxBoost = null; // 앞 일의 덤은 다음 물음까지
-    const W = withVariants(P, q), qV = W ? W.q : q;
-    const DP = dpOpts(P, q), q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])) }) : qV; // 성향이 여는 답
+    // 속내 층(engine/motive.js): 상대의 속·눈 밝은 사람의 단서·누구에게나 하나 열리는 나다운 길. 고르면 성향의 답과 같은 길로 치른다
+    const MVc = !P.auto && LIFE.MV ? LIFE.MV.open(P, q) : null;
+    const W = withVariants(P, q), qV0 = W ? W.q : q, qV = MVc && MVc.clue && typeof qV0.text === 'string' ? Object.assign({}, qV0, { text: clueIn(qV0.text, MVc.clue) }) : qV0;
+    const DP = dpOpts(P, q).concat(MVc && MVc.opt ? [MVc.opt] : []), q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])), _lead: MVc && MVc.opt ? MVc.opt.label : null }) : qV; // 성향이 여는 답
     let a, sq = P.auto ? q0 : shapeQ(q0);
     if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(sq.text); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
@@ -778,7 +782,7 @@ LIFE.run = function* (P) {
     let dp = null;
     if (DP.length && Number.isInteger(a) && a >= qV.options.length && DP[a - qV.options.length]) { // 성향의 답: 그 일을 치르고 원래 사건은 물러서는 길로
       dp = DP[a - qV.options.length]; P.curPick = dp.label;
-      const i = LIFE._in; if (i && i.say) { if (typeof q.text === 'string' && q.text) i.say(P, q.text, 'act', P.month); i.say(P, `▸ ${dp.label}`, 'pick', P.month); }
+      const i = LIFE._in; if (i && i.say) { if (typeof qV.text === 'string' && qV.text) i.say(P, qV.text, 'act', P.month); i.say(P, `▸ ${dp.label}`, 'pick', P.month); }
       (P.cnt || (P.cnt = {}))['dp_' + dp.id] = ((P.cnt || {})['dp_' + dp.id] || 0) + 1;
       yield* dp.go(P);
       dp.mark = P.card ? P.card.lines.length : null; a = dp.base;
@@ -791,6 +795,7 @@ LIFE.run = function* (P) {
     if(!dp&&Number.isInteger(a)&&q.options[a])P.curPick=lab(q.options[a]);
     r = g.next(a);
     if (!dp && Number.isInteger(a) && q.options[a]) ledgerAfter(P, q, lab(q.options[a]));
+    if (!dp && MVc && Number.isInteger(a) && q.options[a] && LIFE.MV) LIFE.MV.after(P, MVc, lab(q.options[a]));
     if (dp) { dpTidy(P, dp.mark, lab(q.options[dp.base]), dp.s.n, q.text, dp.s.quiet); P._dpDead = dp.s.n && dp.s.n.alive === false ? dp.s.n : null; }
   }
   return r.value;
