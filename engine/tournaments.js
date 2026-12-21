@@ -212,7 +212,13 @@
     }
     return r;
   }
+  // 대회가 끝나면 결말 시나리오에 알린다(천하제일무림대회 본선은 천하제일 시나리오의 「벽」 단계가 된다, engine/endarcs.js A.onTour)
   T.run = function* (P, key, opts = {}) {
+    const s = yield* runCore(P, key, opts);
+    if (L.ARC && L.ARC.onTour) L.ARC.onTour(P, s);
+    return s;
+  };
+  const runCore = function* (P, key, opts = {}) {
     const kind = norm(key),
       r = T.rules[kind],
       gate = T.eligibility(P, kind),

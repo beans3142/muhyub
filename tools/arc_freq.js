@@ -1,16 +1,18 @@
 // 결말 시나리오(engine/endarcs.js, docs/p33-endings.md 6장): 출신마다 여러 시드를 자동으로 끝까지 돌려
 // 시나리오가 열린 수, 단계 장면이 뜬 수·넘은 수·넘어진 수, 시나리오 결말과 닿은 결말의 분포를 센다.
 // 쓰기: node tools/arc_freq.js [출신마다 생 수=8] [시작 시드=1] [--lines] (--lines: 시나리오 장면 글을 그대로 찍는다)
+//   --strong: 천무지체에 근골·오성 높은 재목으로만 굴린다(시나리오가 끝 단계까지 가는지 보기 위해)
 global.window = global;
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..'); process.chdir(root);
 const html = fs.readFileSync('v2/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.resolve(m[1]));
 LIFE.init();
-const args = process.argv.slice(2), N = +args[0] || 8, S0 = +args[1] || 1, LINES = args.includes('--lines');
+const args = process.argv.slice(2), N = +args[0] || 8, S0 = +args[1] || 1, LINES = args.includes('--lines'), STRONG = args.includes('--strong');
+const TMJ = [].concat(...Object.keys(global).filter(k => /TRAIT/.test(k) && Array.isArray(global[k])).map(k => global[k])).find(t => t && t.n === '천무지체');
 const A = LIFE.ARC, arcEnd = {}, reached = {}, grade = {}, upg = [], bad = []; let lives = 0, nReached = 0, withArc = 0;
 for (const st of V2.START_IDS) for (let s = S0; s < S0 + N; s++) {
-  const P = V2.create({ seed: s * 7919 + 13, start: st }); P.auto = true;
+  const P = V2.create(Object.assign({ seed: s * 7919 + 13, start: st }, STRONG ? { custom: { traits: [TMJ.id], apt: { 근골: 85, 오성: 85, 심성: 60 } } } : {})); P.auto = true;
   const g = LIFE.run(P); let r = g.next(), k = 0;
   while (!r.done && k++ < 400000) { const v = r.value; r = g.next(v && v.options ? (V2.autoPick ? V2.autoPick(P, v) : 0) : 0); }
   lives++; const e = P.end; if (!e) continue;

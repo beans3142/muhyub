@@ -165,7 +165,7 @@ CH.framed = {
     if (o.quit) return;
     const c = S.n.culprit;
     if (S.v.killed && c) { c.alive = false; c.died = P.year; }
-    else if (!S.v.caught && c && c.alive !== false) i.addHook(P, { k: '설욕적', n: c, due: P.year + 1 + Math.floor(P.R() * 3), why: `${S.v.dead}의 죽음을 내게 덮어씌운 일` });
+    else if (!S.v.caught && c && c.alive !== false) { i.addHook(P, { k: '설욕적', n: c, due: P.year + 1 + Math.floor(P.R() * 3), why: `${S.v.dead}의 죽음을 내게 덮어씌운 일` }); if (!P.flags.framed) P.flags.framed = { y: P.year, id: c.id, n: c.name, dead: S.v.dead }; } // 진범이 잡히지 않은 누명: 마두 시나리오의 계기(engine/endarcs.js)
   },
 };
 

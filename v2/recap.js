@@ -44,7 +44,23 @@ function bgFor(P, text, place) {
 
 // ---------- 그리기 도구 ----------
 // 줄바꿈: 글자 단위로 자르되 마침표·닫는 따옴표로 줄을 시작하지 않는다
-function lines(g, t, w) { const out = []; for (const para of String(t).split('\n')) { let line = ''; for (const ch of para) { const tl = line + ch; if (g.measureText(tl).width > w && line && !/[.,!?…」』"'”’)\]]/.test(ch)) { out.push(line); line = ch; } else line = tl; } out.push(line); } return out; }
+// 한국어는 띄어쓰기 단위로 끊는다(「화 / 산파」처럼 낱말 가운데서 줄이 갈리지 않게). 한 낱말이 한 줄보다 길 때만 글자 단위로 끊는다
+function lines(g, t, w) {
+  const out = [];
+  const hard = word => { const r = []; let line = ''; for (const ch of word) { const tl = line + ch; if (g.measureText(tl).width > w && line && !/[.,!?…」』"'”’)\]]/.test(ch)) { r.push(line); line = ch; } else line = tl; } r.push(line); return r; };
+  for (const para of String(t).split('\n')) {
+    let line = '';
+    for (const word of para.split(/ +/)) {
+      const tl = line ? line + ' ' + word : word;
+      if (g.measureText(tl).width <= w) { line = tl; continue; }
+      if (line) out.push(line);
+      if (g.measureText(word).width <= w) { line = word; continue; }
+      const r = hard(word); out.push(...r.slice(0, -1)); line = r[r.length - 1];
+    }
+    out.push(line);
+  }
+  return out;
+}
 function text(g, t, x, y, w, lh, max = 99) { const ls = lines(g, t, w).slice(0, max); ls.forEach((l, k) => g.fillText(l, x, y + k * lh)); return y + ls.length * lh; }
 function cover(g, im, x, y, w, h, alpha = 1, filter = '') {
   if (!im) return; const s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
