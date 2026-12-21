@@ -211,7 +211,7 @@ function* turnBeat(P, n, opts, m, title) {
     const O = [['포위가 닫히기 전에 몸을 뺀다', '틈을 보면 빠져나갈 수 있을 것 같다. 놓치면 등에 칼을 받는다', 'fore'], [`${i.J(n.name, '을를')}부터 쓰러뜨린다`, '우두머리가 쓰러지면 패거리도 흩어질 것 같다', 'fore']];
     if (ally && ally.k !== 'men' && ally.who) O.push([`${ally.who.name}에게 등을 맡긴다`, '둘이면 버틸 만할 것 같다', 'fore']);
     if ((i.myMen(P) || 0) > 0) O.push(['수하들에게 졸개를 맡긴다', '머릿수로 맞설 수 있을 것 같다', 'fore']);
-    const c = P.auto ? 1 : yield { ask: title, text: head, who: n, npc: n, options: O };
+    const c = P.auto ? 1 : yield { ask: title, text: head, who: n, npc: n, options: O, _menu: 1 }; // 칼을 섞는 중의 수 고르기: 대응 층의 공통 수(차 권하기·이름 묻기)를 붙이지 않는다(4차 검수 p16)
     const pc = (O[c] || O[1])[0]; i.say(P, head, 'act'); i.say(P, `▸ ${pc}`, 'pick');
     if (/몸을 뺀다/.test(pc)) { const r = i.check(P, '순발', 50, P.real / 60); if (r.ok) { i.say(P, '좁혀 오는 칼끝 사이로 빠져나왔다. 뒤에서 욕설이 쏟아졌다.', 'muted'); return { flee: true }; } i.say(P, '빠져나가려다 옆구리에 칼을 받았다.', 'ng'); i.hurtMe(P, 1, { kind: '외상', why: `${n.name}의 패거리에게 에워싸여` }); return { dm: -0.8 }; }
     if (/등을 맡긴다/.test(pc)) { ally.who.bond = (ally.who.bond || 0) + 4; i.say(P, `${i.J(ally.who.name, '과와')} 등을 맞댔다. 졸개들이 쉽게 들어오지 못했다.`, 'ok'); return { dm: -0.1 }; }
@@ -401,7 +401,7 @@ SC.duel = function* (P, n, opts, per) {
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
     const cb = crowd ? crowdBeat(P, n, m, near) : ''; if (cb) i.say(P, cb, m >= 0 ? 'act' : 'ng');
     const head = `${cb ? cb + ' ' : ''}${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}`;
-    const b = yield { ask: title, text: `${head}${mv ? ' ' + mv.txt : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}${LIFE.QC ? LIFE.QC.status(bout) : ''}`, who: n, npc: n, options: B.map(x => x.slice(0, 3)) }; // 칼을 섞는 중에는 곁말(첫인사·자기소개)을 붙이지 않는다
+    const b = yield { ask: title, text: `${head}${mv ? ' ' + mv.txt : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}${LIFE.QC ? LIFE.QC.status(bout) : ''}`, who: n, npc: n, options: B.map(x => x.slice(0, 3)), _menu: 1 }; // 칼을 섞는 중에는 곁말(첫인사·자기소개)을 붙이지 않는다
     const chosen = B[b] || B[0], pb = chosen[0];
     if (mv) i.say(P, mv.txt, 'act');
     i.say(P, `▸ ${pb}`, 'pick');
@@ -424,7 +424,7 @@ SC.duel = function* (P, n, opts, per) {
     if (kp) C.unshift([`절초 「${kp.f.n}」${i.J(kp.f.n, '으로').slice(kp.f.n.length)} 결판낸다`, `${kp.art.def.n} ${kp.f.title} — ${LIFE.FM.formLine(kp.f)}. 빗나가면 크게 열린다`, 'fore']);
     if (P.hurt >= 3 && LIFE.AF && LIFE.AF.canHoegwang(P, Object.assign({}, opts, { lethal }))) C.push(['회광반조', '남은 생을 태운다. 이겨도 수명과 내공을 잃고, 지면 죽는다', 'fore']); // 생에 한 번(engine/artfx.js)
     const txt = m >= 0.5 ? `${jo(n.name, '이', '가')} 숨을 몰아쉬며 자세를 다시 잡았다. 다음 한 수에 모든 것을 걸 눈빛이다.` : m > -0.5 ? `둘 다 피를 흘리며 마주 섰다. 다음 한 수로 갈린다.` : `${jo(n.name, '이', '가')} 마지막 일격을 위해 기운을 모은다. 이 한 수를 넘기지 못하면 끝이다.`;
-    const c = yield { ask: '마지막 한 수', text: txt, who: n, npc: n, options: C.map(x => x.slice(0, 3)) }; // npc를 두면 곁말(anyTalk)이 붙지 않는다
+    const c = yield { ask: '마지막 한 수', text: txt, who: n, npc: n, options: C.map(x => x.slice(0, 3)), _menu: 1 }; // npc를 두면 곁말(anyTalk)이 붙지 않는다
     const pc = (C[c] || C[0])[0]; i.say(P, txt, 'act'); i.say(P, `▸ ${pc}`, 'pick');
     const qc = (C[c] || C[0])[3];
     if (qc) { const dq = LIFE.QC.finalDo(P, n, qc); m += dq; lastOk = dq >= 0.5 ? true : dq <= -0.5 ? false : null; }

@@ -155,7 +155,7 @@ CH.arc_seat_keep = Object.assign({
           bad: { t: '말이 길어질수록 둘 사이가 멀어졌다. 다음 날 {rival:이} 사람들을 모았다. 나는 자리를 내려놓았다.', set: { arcEnd: 'ousted' }, run(P, S, i) { seatLose(P, S, i); } } },
         { t: '칼로 누른다', fight: { use: 'rival' }, h: ['힘으로는 누를 수 있을 것 같다', '이기면 자리는 지키지만 두려워하는 눈이 는다'],
           ok: { t: '{rival:이} 무릎을 꿇었다. 뒤에 섰던 사람들이 칼을 내려놓았다. 다만 그날 뒤로 나를 두려워하는 눈이 늘었다.', set: { arcOk: 1, arcFinal: 'keep' }, fx: ['align-5'] },
-          bad: { t: '내가 먼저 무릎을 꿇었다. 그날로 자리를 내놓았다.', set: { arcEnd: 'ousted' }, run(P, S, i) { seatLose(P, S, i); } } },
+          bad: { t: '{rival}의 칼끝 앞에서 내가 먼저 무릎을 꿇었다. 뒤에 섰던 사람들이 그 모습을 보았다. 칼로 지키려던 자리는 칼로 잃었다. 그날로 자리를 내놓았다.', set: { arcEnd: 'ousted' }, run(P, S, i) { seatLose(P, S, i); } } },
       ] },
     press: {
       s: '{foe}의 사람들이 문 앞에 왔다. 앞장선 {foeHead:이} 문서 한 장을 내밀었다. 산 아래 땅과 길목을 내놓으라는 요구였다. "새 {top:이} 얼마나 단단한지 보러 왔소."',

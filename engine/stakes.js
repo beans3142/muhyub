@@ -81,7 +81,7 @@ CH.k_heist = {
       ch: [
         { t: '{inside}의 길로 간다', ok: { go: 'night', wait: 1 } },
         { t: '{inside:을} 다그쳐 본다', need: (P, S) => P._seen && P._seen.has('trap') && S.v.trap, c: '위압', dc: 50, h: ['겁을 주면 털어놓을 것 같다', '함정이라면 거꾸로 쓸 수 있다'],
-          ok: { t: '{inside}의 멱살을 잡고 물었다. 무릎을 꿇었다. 주인에게 들켜 오늘 밤 일을 다 불었다고 한다. 매복은 정문 쪽이다.', set: { trap: 0, plan: 25 }, go: 'night', wait: 1 },
+          ok: { t: '{inside}의 멱살을 잡고 물었다. {inside:이} 무릎을 꿇었다. 주인에게 들켜 오늘 밤 일을 다 불었다고 한다. 매복은 정문 쪽이다.', set: { trap: 0, plan: 25 }, go: 'night', wait: 1 },
           bad: { t: '{inside:은} 끝까지 아니라고 잡아뗐다. 그날 밤 그는 약속한 자리에 나오지 않았다.', set: { plan: -10 }, go: 'night', wait: 1 } },
         { t: '하수 구멍으로 간다', need: (P, S) => P._seen && P._seen.has('drain'), h: ['아무도 모르는 길이다', '함정이 있어도 비켜 간다'], ok: { t: '{inside:은} 믿지 않기로 했다. 남쪽 담 아래 하수 구멍을 넓혀 두었다.', set: { trap: 0, plan: 30 }, go: 'night', wait: 1 } },
         { t: '그만둔다', ok: { t: '무언가 어긋났다. 손을 떼고 그 고을을 떠났다.', end: { quit: true } } },
@@ -93,10 +93,10 @@ CH.k_heist = {
         { t: '소리 없이 자물쇠를 연다', need: (P, S) => !S.v.trap, c: '정교', dc: (P, S) => 45 + S.v.tier * 12 - (S.v.plan || 0), h: ['손이 빠르면 아무도 모른다', '들키면 {guard:과} 맞붙는다'],
           ok: { t: '자물쇠가 소리 없이 돌아갔다.', go: 'vault', wait: 0 }, bad: { t: '자물쇠 속에서 쇳소리가 났다. 방울이 울렸다.', go: 'guard', wait: 0 } },
         { t: '지키는 자를 먼저 쓰러뜨린다', need: (P, S) => !S.v.trap, fight: { role: '{guard}', d: [0, 1] }, h: ['조용히 끝내면 된다', '이기면 금고가 열린다. 소리가 나면 쫓긴다'],
-          ok: { t: '{guard:이} 소리도 못 내고 쓰러졌다.', go: 'vault', wait: 0 }, bad: { t: '밀렸다. 호각이 울렸다.', go: 'flee', wait: 0 } },
+          ok: { t: '{guard:이} 소리도 못 내고 쓰러졌다.', go: 'vault', wait: 0 }, bad: { t: '{guard}의 칼이 생각보다 무거웠다. 한 걸음 밀려난 사이 호각이 울렸다.', go: 'flee', wait: 0 } },
         { t: '포위를 뚫는다', need: (P, S) => !!S.v.trap, squad: { role: '{guard}', men: (P, S) => 3 + S.v.tier * 2 }, h: ['함정이다. 뚫어야 산다', '뚫으면 빈손으로라도 산다'],
           ok: { t: '포위를 뚫고 담을 넘었다. 빈손이다. 저쪽은 내 얼굴을 보았다.', set: { seen: 1 }, end: { t: '빈손으로 빠져나왔다. 나를 판 {inside}의 얼굴이 떠올랐다.', quit: true } },
-          bad: { t: '뚫지 못했다.', go: 'flee', wait: 0 } },
+          bad: { t: '횃불의 벽은 두꺼웠다. 한쪽을 뚫으면 다른 쪽이 메웠다. 결국 등을 돌려 달아났다.', go: 'flee', wait: 0 } },
       ] },
     flee: {
       title: '쫓기다', s: '! 호각 소리가 사방에서 울린다. 담 밖까지 횃불이 따라붙었다.',
@@ -108,7 +108,7 @@ CH.k_heist = {
     guard: {
       title: '들켰다', s: '{guard:이} 칼을 뽑아 들고 막아섰다.',
       ch: [
-        { t: '베고 간다', fight: { role: '{guard}', d: [0, 1] }, ok: { t: '{guard:을} 쓰러뜨렸다. 아직 시간이 있다.', set: { seen: 1 }, go: 'vault', wait: 0 }, bad: { t: '밀렸다.', go: 'flee', wait: 0 } },
+        { t: '베고 간다', fight: { role: '{guard}', d: [0, 1] }, ok: { t: '{guard:을} 쓰러뜨렸다. 아직 시간이 있다.', set: { seen: 1 }, go: 'vault', wait: 0 }, bad: { t: '칼이 몇 번 부딪치고 내 쪽이 먼저 물러섰다. {guard:이} 호각을 불었다.', go: 'flee', wait: 0 } },
         { t: '물러난다', ok: { t: '담을 넘어 물러났다.', set: { seen: 1 }, end: { t: '빈손으로 돌아섰다.', quit: true } } },
       ] },
     vault: {
@@ -279,7 +279,7 @@ function* auction(P, t) {
   let pay = r.crit ? Math.round(A.price * 0.7) : r.ok ? A.price : Math.round(A.price * 2);
   if (pay > P.wealth) { i.say(P, `${i.J(rv.name, '이가')} 값을 ${i.money(pay)}까지 불렀다. 내 주머니로는 따라갈 수 없었다.`, 'ng', mo); return; }
   P.wealth -= pay;
-  i.say(P, r.ok ? `${i.money(pay)}에 「${A.item}」${i.J(A.item, '을를').slice(-1)} 낙찰받았다. ${i.J(rv.name, '이가')} 입술을 깨물었다.` : `${i.J(rv.name, '이가')} 끝까지 따라붙었다. 값이 두 배가 되고서야 손을 내렸다. ${i.money(pay)}.`, 'ok', mo);
+  i.say(P, r.ok ? `${i.money(pay)}에 「${A.item}」${i.J(A.item, '을를').slice(-1)} 낙찰받았다. ${i.J(rv.name, '이가')} 입술을 깨물었다.` : `${i.J(rv.name, '이가')} 끝까지 따라붙었다. 값이 두 배가 되고서야 손을 내렸다. 치른 값은 ${i.money(pay)}이었다.`, 'ok', mo);
   if (fake) { i.say(P, `집에 돌아와 다시 보니 가짜였다. 경매장 사람들은 이미 자리를 걷은 뒤였다.`, 'ng', mo); return; }
   A.got(P); rv.bond -= 10; i.meet(P, rv, '맞수');
 }

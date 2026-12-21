@@ -179,7 +179,7 @@ E.push({
   id: 'site.herb.fake', on: 'site', k: ['영초'], age: [14, 80],
   when: x => fresh(x, 3),
   ask: '장터의 뿌리',
-  text: x => { const v = ware(x.s.k); return `장터 한구석에서 ${x.sitePlace}에서 ${v.take} ${x.J(x.s.k, '이라')}며 ${x.J(v.thing, '을를')} 파는 자가 있었다. 허리 굽은 노파 하나가 아들 약값으로 모은 돈주머니를 풀고 있었다. 장사치는 ${x.J(v.wrap, '을를')} 비단에 싸며 "오늘만 이 값"이라 했다.`; },
+  text: x => { const v = ware(x.s.k); return `장터 한구석에서 ${x.sitePlace}에서 ${v.take} ${x.J(x.s.k, '이라')}며 ${x.J(v.thing, '을를')} 파는 자가 있었다. 허리 굽은 노파 하나가 아들 약값으로 모은 돈주머니를 풀고 있었다. 장사치가 ${x.J(v.wrap, '을를')} 비단에 싸며 말했다. "오늘만 이 값이오."`; },
   opts: [
     { t: '물건을 손에 들고 살핀다', hint: '보는 눈이 있어야 한다',
       go: function* (x, fx) {

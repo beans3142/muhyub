@@ -168,7 +168,7 @@ D.seedReturn = function* (P, h, mo) {
   const who = wasKid ? `그때의 ${was}, 이제는 ${n.role} ${n.name}` : n.name;
   if (h.k === '연') {
     meet(P, n, '아는 사람'); n.bond = Math.max(n.bond || 0, 30);
-    const lead = `${ago}년 전 ${h.why}. ${J(who, '이가')} 그 일을 잊지 않고 찾아왔다.`;
+    const lead = `${I().agoText(P, h.y)} ${h.why}. ${J(who, '이가')} 그 일을 잊지 않고 찾아왔다.`; // 숫자 대신 말로(4차 검수)
     const r = P.R();
     if (r < 0.3) { say(P, `${lead} 귀한 소식을 귀띔해 주고 갔다.`, 'bond', mo); yield* applyFx(P, ['rumor:any']); }
     else if (r < 0.5 && (P.wounds || []).length) { say(P, `${lead} 구하기 어려운 약을 들고 왔다.`, 'bond', mo); treatWound(P, 0.3, '상처가 한결 나아졌다.'); }
@@ -180,7 +180,7 @@ D.seedReturn = function* (P, h, mo) {
   const grudge = hasTrait(P, '원한은 반드시 갚음');
   // 찾아온 사람의 속(상처·앙갚음·약점·떠보기)과 나에게서 나오는 선택지(data/act_grudge.js, 2026-12-21)
   if (G.LIFE.ACT && G.LIFE.ACT.def('px_grudge')) { meet(P, n, '아는 사람'); yield* G.LIFE.ACT.run(P, { id: 'px_grudge', n: '묵은 앙금', arg: { n, who, why: h.why, ago: I().agoText(P, h.y), years: ago, was, grudge } }, mo); return; }
-  const lead = `${ago}년 전 ${h.why}. ${J(who, '이가')} 그 일을 기억하고 있었다. 눈빛이 곱지 않다.`;
+  const lead = `${I().agoText(P, h.y)} ${h.why}. ${J(who, '이가')} 그 일을 기억하고 있었다. 눈빛이 곱지 않다.`;
   const opts = [['그때 일을 사과한다', '성품'], ['보상을 내민다', money(20)], ['모른 척한다', '앙금이 남는다']];
   const ch = yield { ask: '묵은 앙금', text: lead + (grudge ? ' 무엇을 꾸미는지 먼저 알아챘다.' : ''), who: n, month: mo, options: opts };
   say(P, lead, 'ng', mo); say(P, `▸ ${(opts[ch] || opts[2])[0]}`, 'pick', mo);
@@ -574,7 +574,7 @@ function* forceSlot(P, mo) {
     if (ch === 2) { const ok = check(P, '풍모', 50 + (big ? 10 : 0)).ok; say(P, ok ? '"오늘 밤 이 술을 다 비우기 전엔 아무도 못 나간다." 새벽녘 두 사람이 어깨를 겯고 노래를 불렀다. 다툼은 술과 함께 넘어갔다.' : '술상은 엎어졌다. 둘 다 내가 제 편을 들지 않았다며 등을 돌렸다.', ok ? 'ok' : 'ng', mo); a.bond += ok ? 5 : -8; b.bond += ok ? 5 : -8; return; }
     const win = ch === 0 ? a : b, lose = ch === 0 ? b : a; win.bond += 10; lose.bond -= 15;
     say(P, lay(`${J(win.name, '이가')} 고개를 숙였다.`, `${J(lose.name, '은는')} 아무 말 없이 대청을 나갔다.`, lose.bond < 20 && `그날 밤 ${lose.name}의 방에 늦도록 불이 켜져 있었다. 드나드는 사람이 여럿이었다.`), 'muted', mo);
-    if (lose.bond < 10) { const gone = Math.max(2, Math.round(f.men * 0.08)); f.men = Math.max(1, f.men - gone); lose.rels = lose.rels.filter(x => x !== '수하').concat('원수'); lose.lt = false; say(P, `보름 뒤 ${J(lose.name, '이가')} ${gone}명을 데리고 떠났다. 떠나며 남긴 말은 하나였다. "두고 봅시다."`, 'ng', mo); }
+    if (lose.bond < 10) { const gone = Math.max(2, Math.round(f.men * 0.08)); f.men = Math.max(1, f.men - gone); lose.rels = lose.rels.filter(x => x !== '수하').concat('원수'); lose.lt = false; say(P, `보름 뒤 ${J(lose.name, '이가')} ${gone >= 10 ? '제 사람 여럿' : '가까운 수하 몇'}을 데리고 떠났다. 떠나며 남긴 말은 하나였다. "두고 봅시다."`, 'ng', mo); }
     return;
   }
   if (r < 0.55) { // 흉년: 곳간을 열 것인가
@@ -605,8 +605,8 @@ function* forceSlot(P, mo) {
   say(P, text, 'act', mo);
   if (ch === 1) { const pay = Math.min(P.wealth, 50); P.wealth -= pay; a.bond -= 6; say(P, `${money(pay)}을 내주고 돌려보냈다. 그날 저녁 술자리가 유난히 조용했다.`, 'muted', mo); return; }
   const x = yield* fightAsk(P, foe, '우두머리의 결판', {}); if (!P.alive) return;
-  if (x.win) { const g = Math.max(3, Math.round(f.men * 0.1)); f.men += g; addFame(P, 300); a.bond += 6; b.bond += 6; say(P, `${J(foe.name, '이가')} 무릎을 꿇었다. 그를 따르던 ${g}명이 그날로 ${f.name}의 깃발 아래 섰다. 수하들이 내 이름을 연호했다.`, 'ok', mo); }
-  else if (!x.retreat) { const l = Math.max(2, Math.round(f.men * 0.08)); f.men = Math.max(1, f.men - l); say(P, `졌다. 장터 몫을 내주었고 ${l}명이 떠났다. ${J(a.name, '이가')} 피 묻은 내 팔을 싸매며 말했다. "다음엔 이깁니다. 우리가 있잖습니까."`, 'ng', mo); }
+  if (x.win) { const g = Math.max(3, Math.round(f.men * 0.1)); f.men += g; addFame(P, 300); a.bond += 6; b.bond += 6; say(P, `${J(foe.name, '이가')} 무릎을 꿇었다. 그를 따르던 ${g >= 10 ? '무리가 통째로' : '졸개 몇이'} 그날로 ${f.name}의 깃발 아래 섰다. 수하들이 내 이름을 연호했다.`, 'ok', mo); }
+  else if (!x.retreat) { const l = Math.max(2, Math.round(f.men * 0.08)); f.men = Math.max(1, f.men - l); say(P, `졌다. 장터 몫을 내주었고 ${l >= 10 ? '수하 여럿이' : '수하 몇이'} 떠났다. ${J(a.name, '이가')} 피 묻은 내 팔을 싸매며 말했다. "다음엔 이깁니다. 우리가 있잖습니까."`, 'ng', mo); }
 }
 
 // ---------- 고수의 인연: 절맥·지체·깨진 단전·은거기인(2026-12-02) ----------
@@ -678,7 +678,7 @@ function* veinSlot(P, mo) {
   const { facDef, giveArt, meet, hurtMe } = I();
   const genius = P.age >= 13 && (gift(P) >= 85 || hasTrait(P, '창안의 재능') || hasTrait(P, '천재'));
   const kin = facDef(v.both ? 'wudang' : v.yang ? 'taiyanggong' : 'bingung');
-  const opts = [['신의를 찾아간다', `${money(fee)}. 신의가 받아 줄지는 모른다`, 'fore'], [`${I().J(yangLine, '을를')} 구하러 간다`, '산에서 다른 무리와 다툴 수 있다', 'fore'], ['올해는 버틴다', '', 'fore']]
+  const opts = [['신의를 찾아간다', `${money(fee)}. 신의가 받아 줄지는 모른다`, 'fore'], [`${I().J(yangLine, '을를')} 구하러 간다`, '산에서 다른 무리와 다툴 수 있다', 'fore'], ['올해는 그대로 버틴다', '', 'fore']] // 「그대로」: 덧붙은 수가 끝나면 이 길로 조용히 닫힌다(4차 검수: 마지막 길이 고치러 가는 길이면 덧붙은 수 뒤에 몰래 치료 시도가 돌았다)
     .concat(genius ? [['체질에 맞는 심법을 스스로 짓는다', '이해가 깊어야 한다. 잘못 돌리면 기혈이 뒤집힌다', 'fore']] : [])
     .concat(kin && P.age >= 12 ? [[`${kin.n}의 최고수를 찾아간다`, v.both ? '음양을 함께 다루는 곳이다' : v.yang ? '극양의 기운을 다루는 곳이다' : '극음의 기운을 다루는 곳이다', 'fore']] : []);
   let ch = P.auto ? (genius ? 3 : P.wealth >= fee ? 0 : 1) : yield { ask: '절맥을 고칠 길', month: mo, text, options: opts };
@@ -694,14 +694,14 @@ function* veinSlot(P, mo) {
   if (kin && pick === `${kin.n}의 최고수를 찾아간다`) {
     const top = hiNpc(P, `${kin.n}의 ${v.both ? '태상장로' : '궁주'}`, 6, 6); top.org = kin.n; top.fid = kin.id;
     const r = check(P, '자질:근골', 55, LIFE.aptMod(P.apt.오성, 4) + (v.sev >= 3 ? 10 : 0));
-    if (!r.ok) { say(P, lay(`${kin.n}의 문 앞에서 열흘을 기다렸다.`, `만나 준 것은 집사 한 사람이었다. "궁주께서는 외인을 보지 않으십니다."`), 'ng', mo); return; }
+    if (!r.ok) { say(P, lay(`${kin.n}의 문 앞에서 열흘을 기다렸다.`, `만나 준 것은 집사 한 사람이었다. "${v.both ? '태상장로' : '궁주'}께서는 외인을 보지 않으십니다."`), 'ng', mo); return; }
     meet(P, top, '은인'); top.bond = 40;
     say(P, lay(`${kin.n}의 ${J(top.role.split(' ').pop(), '이가')} 나를 직접 불렀다.`, `"${v.n}이라. 우리 쪽에서는 그걸 병이라 부르지 않는다. 다룰 줄 모르는 그릇이라 부르지."`, P.member && P.member.fid !== kin.id ? '"남의 문하라도 상관없다. 그 몸이 썩는 꼴은 못 보겠구나."' : ''), 'big', mo);
     giveArt(P, '상승', top, `${kin.n}의 심법을 전해 받았다`);
     cureVein(P, v, '석 달 동안 그 문파의 심법으로 막힌 맥에 고인 기운을 하나씩 풀었다.', mo);
     return;
   }
-  ch = pick === '신의를 찾아간다' ? 0 : pick === '올해는 버틴다' ? 2 : 1;
+  ch = pick === '신의를 찾아간다' ? 0 : pick === '올해는 그대로 버틴다' ? 2 : 1;
   if (ch === 2) { say(P, lay('올해도 버텼다.', P.deathWin && P.age >= P.deathWin[0] && '밤마다 가슴이 얼어붙는 꿈을 꾸었다.'), 'muted', mo); return; }
   if (ch === 0) {
     if (P.wealth < fee) { say(P, `${money(fee)}을 마련하지 못했다. 신의의 골짜기 입구에서 발길을 돌렸다.`, 'ng', mo); return; }
@@ -917,7 +917,7 @@ function* guSlot(P, mo) {
         `"너한테 칼을 겨누라는 명이 오면… 그날 나는 죽을 거야. 그러니 그 전에 말해 두는 거다."`, n.bond >= 85 && '떨리는 손으로 소매를 걷어 보였다. 손목에 검은 줄이 팔꿈치까지 올라와 있었다.'), 'bond', mo);
     } else {
       const lost = Math.min(300, Math.round(P.wealth * 0.3)); P.wealth -= lost;
-      say(P, lay(`돌아와 보니 ${n.name}의 짐이 없었다. 내 궤짝도 비어 있었다${lost ? `(${lost}냥)` : ''}.`, '탁자 위에 쪽지 한 장이 남아 있었다. "미안하다. 날짜를 넘기면 안 됐어."',
+      say(P, lay(`돌아와 보니 ${n.name}의 짐이 없었다. 내 궤짝도 비어 있었다.${lost ? ` ${I().money(lost)}이 사라졌다.` : ''}`, '탁자 위에 쪽지 한 장이 남아 있었다. "미안하다. 날짜를 넘기면 안 됐어."',
         g.seen ? '목 옆을 지나가던 그것이 떠올랐다. 도둑질이 아니라 명이었다.' : '처음에는 화가 났다. 그러다 보름마다 하얗던 얼굴이 떠올랐다.'), 'ng', mo);
       n.bond -= 10; g.betrayed = true;
     }
@@ -954,7 +954,7 @@ function* fakeChase(P, mo) {
   const { say, check, pk, J, money, addFame, atText, makeNpc, meet } = I();
   const fc = P.fakeChase; P.fakeChase = null; if (!fc) return;
   const yrs = Math.max(0, P.year - fc.y), where = atText({ place: fc.at });
-  const ch = P.auto ? (P.R() < 0.5 ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '가짜 비급', month: mo, text: `「${fc.art}」에 매달린 ${I().J(yrs ? yrs + '년' : '몇 달', '이가')} 헛것이었다. 책을 내밀며 웃던 ${fc.who}의 얼굴이 떠오른다. ${where}에서 산 책이다.`, options: [['판 사람을 찾아 나선다', yrs >= 3 ? '이미 떠났을지도 모른다' : '아직 그 고을에 있을지도 모른다', 'fore'], ['관아에 고발한다', '포두가 움직여 줄지는 모른다', 'fore'], ['내 눈이 어두웠던 탓이다', '', 'fore']] };
+  const ch = P.auto ? (P.R() < 0.5 ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '가짜 비급', month: mo, text: `「${fc.art}」에 매달린 ${I().J(['몇 달', '한 해', '두 해', '세 해'][yrs] || '여러 해', '이가')} 헛것이었다. 책을 내밀며 웃던 ${fc.who}의 얼굴이 떠오른다. ${where}에서 산 책이다.`, options: [['판 사람을 찾아 나선다', yrs >= 3 ? '이미 떠났을지도 모른다' : '아직 그 고을에 있을지도 모른다', 'fore'], ['관아에 고발한다', '포두가 움직여 줄지는 모른다', 'fore'], ['속은 값으로 치고 넘긴다', '내 눈이 어두웠던 탓이다', 'fore']] };
   if (ch === 0) {
     say(P, `${I().J(where, '으로')} 가 ${fc.who}의 행방을 물었다.`, 'act', mo);
     if (P.R() < Math.min(0.85, 0.2 + yrs * 0.15)) {
@@ -987,7 +987,7 @@ function* bookDoubt(P, mo) {
   if (!saysFake) return; // "괜찮은 책이다"는 일이 되지 않는다
   const who = J(adv.name, '이가'), low = !reads && P.realm >= (adv.realm || 0);
   const text = `${who} 내 「${a.def.n}」 필사본을 몇 장 넘기더니 미간을 좁혔다. "이건 엉터리다. 구결이 앞뒤가 맞지 않아. 이대로 기를 돌리다간 몸 상한다."${low ? ` 그런데 ${J(adv.name, '은는')} 이 책의 윗대목을 읽을 만한 경지가 아니다. 그 말을 다 믿어도 될까.` : ''}`;
-  const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '의심', month: mo, who: adv, text, options: [['책을 불사른다', '그 말을 믿는다', 'fore'], ['그래도 계속 익힌다', '내 몸으로 확인한다', 'fore'], ['더 높은 고수에게 보인다', '수소문과 노잣돈이 든다', 'fore']] };
+  const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '의심', month: mo, who: adv, text, options: [['책을 불사른다', '그 말을 믿는다', 'fore'], ['그 말을 흘려듣고 계속 익힌다', '내 몸으로 확인한다', 'fore'] /* 「흘려」: 덧붙은 수 뒤에 노잣돈 드는 길이 몰래 돌지 않게(4차 검수) */, ['더 높은 고수에게 보인다', '수소문과 노잣돈이 든다', 'fore']] };
   say(P, text, 'act', mo);
   if (ch === 0) {
     P.arts.splice(P.arts.indexOf(a), 1);
@@ -1012,7 +1012,7 @@ D.sparResolve = function* (P, n) {
   if (!n || !(grudge || dark) || P.age < 15) return false;
   if (P.auto) return P.R() < (grudge && dark ? 0.06 : 0.012);
   const mk = P.year * 12 + P.month; if (n._sparAsk && n._sparAsk[0] === mk) return n._sparAsk[1]; /* 한 판 안에서 같은 상대에게 두 번 묻지 않는다(2026-12-08 플레이 QA: 도장 깨기 중간에 또 물음) */
-  const ch = yield { ask: '비무', text: `${I().J(n.name, '과와')} 마주 섰다. ${grudge ? '묵은 감정이 칼끝에 실린다.' : I().pk(P, ['피 냄새가 그리운 손이다.', '칼자루를 쥔 손에 살기가 번진다.', '이번에도 손속에 사정을 둘지 모르겠다.'])}`, who: n, options: [['비무답게 겨룬다', ''], ['사생결단으로 나선다', '비무에서 사람을 죽이면 강호가 용서하지 않을 것 같다']] };
+  const ch = yield { ask: '비무', text: `${I().J(n.name, '과와')} 마주 섰다. ${grudge ? '묵은 감정이 칼끝에 실린다.' : I().pk(P, ['피 냄새가 그리운 손이다.', '칼자루를 쥔 손에 살기가 번진다.', '이번에도 손속에 사정을 둘지 모르겠다.'])}`, who: n, options: [['살기를 흘려보내고 비무답게 겨룬다', '' /* 「흘려」: 덧붙은 수가 끝나면 이 길로 닫힌다. 예전 글이면 덧붙은 수 뒤에 사생결단이 몰래 골라졌다(4차 검수) */], ['사생결단으로 나선다', '비무에서 사람을 죽이면 강호가 용서하지 않을 것 같다']] };
   n._sparAsk = [mk, ch === 1];
   return ch === 1;
 };

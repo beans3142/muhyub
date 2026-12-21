@@ -1269,11 +1269,25 @@ function spkSubject(sent, ctx) {
     if (!g && SPK_SAYV.test(sent)) { const k = ws.findIndex(w => /(며|면서|고|서)$/.test(w)); const lim = k > 0 ? k : ws.length - 1; for (let q = Math.min(lim, 10) - 1; q >= 3 && !g; q--) { const mm = ws[q].match(/^([가-힣]{2,5})(이|가|께서)$/); if (ok(mm)) g = mm; } } if (ok(g)) who = g[1]; }
   return who || null;
 }
+// 문장 가운데 낀 대사(「그가 "왜?" 하고 물었다.」)는 대화창이 대사와 꼬리를 따로 쪼개 「하고 물었다.」만 한 장으로 남았다.
+// 「그가 물었다. "왜?"」로 돌려 꼬리가 이름표가 되게 한다. 꼬리가 다른 일로 이어지면(「하고 흉내 내자 웃었다」) 건드리지 않는다
+function dlgInlineQ(s) {
+  return s.replace(/(?<=^|[.!?…”"]\s)(\s*)([^."“”!?…<>\s][^."“”!?…<>]{0,59}?|)\s*["“]([^"“”<>]{1,140})["”]\s?(하고만|하고|하며|라고|고만|고|라며|며)\s([^."“”!?…<>]{1,40}?다)\./g, (m, pre, a, q, j, v) => {
+    let verb = v.trim();
+    if (/(자|니|면|는데|더니|다가|지만) /.test(verb)) return m;
+    if (/^(고만|하고만)$/.test(j)) verb = /^(했다|말했다)$/.test(verb) ? '한마디만 했다' : `한마디만 하고 ${verb}`;
+    else if (/^(고|라고)$/.test(j)) verb = /^(했다|말했다)$/.test(verb) ? '말했다' : `말하고 ${verb}`;
+    const q2 = /[.!?…~]$/.test(q.trim()) ? q.trim() : q.trim() + '.';
+    if (!a.trim()) return /^(말했다|물었다|되물었다|외쳤다|소리쳤다|대답했다|답했다|한마디만 했다)$/.test(verb) ? `${pre}"${q2}"` : `${pre}"${q2}" 그러고는 ${verb}.`; // 말머리가 없으면 대사가 앞에 선다
+    return `${pre}${a.trim()} ${verb}. "${q2}"`;
+  });
+}
 function dlg(html, ctx) {
   ctx = ctx || {};
   // 말만 전하는 꼬리표(「노인이 말했다.」「내가 물었다.」)는 따로 한 줄을 차지하지 않고 대사 위 이름표가 된다
   return String(html || '').split(/(<[^>]+>)/).map(s => {
     if (s[0] === '<') { const by = /class="say-by" data-by="([^"]+)"/.exec(s); if (by) ctx.by = by[1]; return s; } // 덧붙는 한마디의 화자(engine/choice.js asCue)
+    s = dlgInlineQ(s);
     const toks = s.match(/"[^"<>]{2,}"|“[^”<>]{2,}”|[^"“”]+|["“”]/g) || [];
     let out = '', held = '', prevQ = false;
     toks.forEach((tk, i) => {

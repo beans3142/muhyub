@@ -424,7 +424,7 @@ function* prodigyYear(P) {
     const bound = myF && (houseKid || (P.member && !['속가', '고용', '객경'].includes(P.member.kind))); // 명문에서 난 아이는 아직 입문 전이어도 그 집안의 아이다
     const lead = `${whyHeard(P, pr.t)} 같은 달에 ${A.n}의 ${a.role} ${X.J(name(a), '과와')} ${B.n}의 ${b.role} ${X.J(name(b), '이가')} 찾아왔다. ${T.introOf(P, a)} ${b.introY == null ? (b.introY = P.year, `${X.J(b.name, '은는')} ${B.n}에서 ${X.pk(P, ['제자를 가장 많이 길러 낸', '장문인 다음 자리에 앉는', '바깥일을 도맡는'])} 어른이라 했다.`) : ''} 둘은 마당에서 마주치자 낯빛이 굳었다. ${X.J(a.name, '이가')} 먼저 말했다. "이 아이는 ${A.n}에서 거두겠소. 그 몸을 제대로 길러 낼 곳은 천하에 우리뿐이오." ${X.J(b.name, '이가')} 코웃음을 쳤다. "${A.n}의 무공으로 이 몸을 기르겠다니, 보검으로 장작을 패겠다는 말이군."`
       + (bound ? ` 이 말을 들은 ${myF.n}의 어른들이 나섰다. "이 아이는 이미 ${myF.n}의 사람이오."` : '');
-    const opts = bound ? [['사문에 남는다', `${X.J(myF.n, '이가')} 나를 끌어올린다`], [`${X.J(a.name, '을를')} 기명 사부로 모신다`, '사문은 그대로, 한 분을 더 모신다'], [`${X.J(b.name, '을를')} 기명 사부로 모신다`, '사문은 그대로, 한 분을 더 모신다']]
+    const opts = bound ? [['사문에 그대로 남는다', `${X.J(myF.n, '이가')} 나를 끌어올린다`], [`${X.J(a.name, '을를')} 기명 사부로 모신다`, '사문은 그대로, 한 분을 더 모신다'], [`${X.J(b.name, '을를')} 기명 사부로 모신다`, '사문은 그대로, 한 분을 더 모신다']]
       : [[`${X.J(A.n, '으로')} 간다`, `${a.name}의 친전제자`], [`${X.J(B.n, '으로')} 간다`, `${b.name}의 친전제자`], ['둘 다 사양한다', '어느 쪽에도 매이지 않는다']];
     const ch = P.auto ? (bound ? (P.R() < 0.6 ? 0 : 1 + (P.R() < 0.5 ? 0 : 1)) : (P.R() < 0.9 ? (P.R() < 0.5 ? 0 : 1) : 2)) : yield { ask: '두 문파가 다투다', text: lead, who: a, major: true, options: opts };
     X.say(P, lead, 'big');
@@ -576,13 +576,13 @@ function* scoutYear(P) {
   if (tal) T.reveal(P, tal, `${X.J(a.name, '이가')} 네 손목을 쥐고 오래 놓지 않았다.`);
   const mem = P.member && X.facDef(P.member.fid);
   const asWhat = mem ? '기명제자로(사문은 그대로)' : '제자로';
-  const opts = two ? [[`${X.J(a.name, '을를')} 따른다`, asWhat], [`${X.J(two.name, '을를')} 따른다`, asWhat], ['둘 다 사양한다', '']] : [[`${a.name}의 ${asWhat.replace(/\(.*\)/, '')} 된다`, mem ? '사문은 그대로 둔다' : ''], ['사양한다', '']];
+  const opts = two ? [[`${X.J(a.name, '을를')} 따른다`, asWhat], [`${X.J(two.name, '을를')} 따른다`, asWhat], ['둘 다 사양한다', '']] : [[`${a.name}의 ${mem ? '기명제자가' : '제자가'} 된다`, mem ? '사문은 그대로 둔다' : ''], ['사양한다', '']];
   X.say(P, lead, 'big');
   const ch = P.auto ? (P.R() < 0.85 ? (two && P.R() < 0.5 ? 1 : 0) : opts.length - 1) : yield { ask: '먼저 찾아온 고수', text: lead, who: a, people: two ? [a, two] : undefined, major: true, options: opts };
-  if (ch === opts.length - 1) { X.say(P, '정중히 사양했다. 고수는 "아깝구나" 한마디를 남기고 떠났다.', 'muted'); return; }
+  if (ch === opts.length - 1) { X.say(P, `정중히 사양했다. ${two ? '두 고수는' : '고수는'} "아깝구나" 한마디를 남기고 떠났다.`, 'muted'); return; }
   const m = two && ch === 1 ? two : a;
   X.meet(P, m, '스승'); X.relHook(P, m, '스승'); m.bond = Math.max(m.bond, 30);
-  X.say(P, `${X.J(m.name, '을를')} ${mem ? '기명제자로서' : ''} 스승으로 모셨다.`, 'big'); X.addAch(P, '스승의 부름');
+  X.say(P, `${X.J(m.name, '을를')} ${mem ? '기명 사부로' : '스승으로'} 모셨다.`, 'big'); X.addAch(P, '스승의 부름');
   P.flags.masterLuck = Math.max(P.flags.masterLuck || 0, 2);
   const g = Math.min(4, Math.max(2, (X.COMMON_GRADE[m.realm] || 3)));
   const art = m.fid ? X.factionArt(P, m.fid, g) : null;
@@ -731,7 +731,7 @@ function* sectYear(P, cnt) {
       // 기록 한 줄로 지나가면 배운 줄도 모른다(2026-12-16 사용자). 장로전에 불려 가는 장면으로 보이고, 받을지는 내가 정한다
       const sit = (m.elderEye ? (P.bonds || []).find(b => b.id === m.elderEye && b.alive !== false) : null), sitTxt = sit ? `몇 해 동안 나를 따로 보아 온 장로 ${X.J(sit.name, '이가')} 그 자리에 있었다. ` : '';
       const ch = P.auto ? 0 : yield { ask: '장로전의 부름', major: true, month: P.month, text: `${f.n}의 장로전에서 사람이 왔다. 향이 타는 전각 안에 장로들이 둘러앉아 있었다. ${sitTxt}「${top.n}」의 구결을 내주겠다 한다. ${why} "밖으로 한 글자라도 새면 무공을 거둔다. 맹세하겠느냐."`,
-        options: [['무릎을 꿇고 맹세한다', `「${top.n}」을 받는다`], ['아직 그릇이 못 된다며 물러선다', '사양하면 다음에 다시 부를지는 장로들 마음이다']] };
+        options: [['무릎을 꿇고 맹세한다', `「${top.n}」${X.J(top.n, '을를').slice(top.n.length)} 받는다`], ['아직 그릇이 못 된다며 물러선다', '사양하면 다음에 다시 부를지는 장로들 마음이다']] };
       if (ch === 0) {
         X.say(P, `장로전에서 맹세하고 「${top.n}」의 구결을 받았다.`, 'path');
         X.learn(P, top, '사문의 절학으로 전수받았다'); X.addFame(P, X.gIdx(top.g) >= 4 ? 2000 : 600); X.addAch(P, '사문의 절학');

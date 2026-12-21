@@ -763,15 +763,15 @@ function* civilScene(P, mo, z) {
     const foe = zs[pl.r] === 2 ? '싸움터에서 흩어진 패잔병' : '전란을 틈탄 도적 떼';
     const n = i.makeNpc(P, `${foe}의 우두머리`, [0, 1]);
     const opts = [['식구들과 숨는다', '들키면 다친다'], ['가진 것을 내준다', '재산 절반을 잃는다'], ['맞선다', '칼을 든 자들이다'], ['이참에 마을을 떠난다', '피난길도 험하다']];
-    const ch = P.auto ? (P.realm >= 2 && (P.hurt || 0) < 2 ? 2 : P.R() < 0.5 ? 0 : 1) : yield { ask: '마을에 든 칼', text: `${here}에 ${foe}가 들이닥쳤다. 집집마다 문을 부수며 곡식과 계집과 장정을 찾는다.`, month: mo, who: n, options: opts };
-    i.say(P, `${foe}가 마을에 들이닥쳤다.`, 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
+    const ch = P.auto ? (P.realm >= 2 && (P.hurt || 0) < 2 ? 2 : P.R() < 0.5 ? 0 : 1) : yield { ask: '마을에 든 칼', text: `${here}에 ${i.J(foe, '이가')} 들이닥쳤다. 집집마다 문을 부수며 곡식과 계집과 장정을 찾는다.`, month: mo, who: n, options: opts };
+    i.say(P, `${i.J(foe, '이가')} 마을에 들이닥쳤다.`, 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
     if (ch === 0) { if (P.R() < 0.6) { i.say(P, '헛간 짚더미 밑에서 숨을 죽였다. 놈들은 쌀독만 지고 갔다.', '', mo); lose(P, 0.8); } else { i.say(P, '들켰다. 끌려 나와 몽둥이로 맞았다. 집은 불탔다.', 'ng', mo); i.hurtMe(P, 1, { kind: '외상', why: '패잔병의 몽둥이' }); lose(P, 0.4); } }
     else if (ch === 1) { i.say(P, '모아 둔 것을 다 꺼내 놓았다. 놈들은 그것을 들고 다음 집으로 갔다. 목숨은 남았다.', '', mo); lose(P, 0.5); }
     else if (ch === 2) { const r = yield* i.fight(P, n, { lethal: true }); if (!P.alive) return; if (r && r.win) { i.say(P, '우두머리가 쓰러지자 나머지는 달아났다. 이튿날 마을 사람들이 내 집 앞에 쌀 한 됫박씩을 놓고 갔다.', 'ok', mo); i.addFame(P, 60); } else { i.say(P, '칼을 맞고 쓰러졌다. 깨어나 보니 집은 잿더미였다.', 'ng', mo); lose(P, 0.3); } }
     else civilFlee(P, mo);
   } else if (kind === 'press') {
     const who = P.year < 1515 ? '무림맹과 관아' : '전선의 군막';
-    const opts = [['끌려가 짐을 진다', '한 철 동안 전선 뒤에서 일한다'], ['곡식을 바치고 빠진다', '재산을 잃는다'], ['산으로 숨는다', '들키면 매를 맞는다'], ['아예 이 땅을 떠난다', '']];
+    const opts = [['끌려가 짐을 진다', '한 철 동안 전선 뒤에서 일한다'], ['곡식을 바치고 빠진다', '재산을 잃는다'], ['산으로 달아난다', '들키면 매를 맞는다'], ['아예 이 땅을 떠난다', '']];
     const ch = P.auto ? (P.R() < 0.45 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '징발', text: `${who}에서 사람이 나와 장정과 소와 곡식을 걷는다. 마을 어귀에 이름이 적힌 방이 붙었다. 내 이름도 있다.`, month: mo, options: opts };
     i.say(P, `${who}의 징발이 마을에 닿았다.`, 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
     if (ch === 0) { const t = ['석 달 동안 군량 수레를 끌었다. 돌아오는 길에 같이 간 장정 다섯 가운데 둘이 없었다.', '성벽을 고치는 일에 끌려갔다. 화살이 머리 위로 날았다. 돌을 나르다 손가락 하나가 으스러졌다.', '부상자를 들것에 실어 나르는 일을 했다. 무림인들도 피를 흘리면 우리와 똑같이 울었다.'][Math.floor(P.R() * 3)]; i.say(P, t, '', mo); if (/으스러/.test(t) || P.R() < 0.2) i.hurtMe(P, 1, { kind: '외상', why: '징발된 일터' }); i.addFame(P, 10); i.grow(P, '체력', 0.02); }
@@ -782,7 +782,7 @@ function* civilScene(P, mo, z) {
     const opts = [['아껴 먹으며 버틴다', '병들 수 있다'], ['가진 것을 이웃과 나눈다', '재산을 잃지만 인심을 얻는다'], ['싸움이 없는 땅으로 떠난다', '']];
     const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '전란의 흉년', text: `싸움이 지나간 들에는 거둘 것이 없었다. ${here}의 쌀값이 열 배로 뛰었다. 길가에 쓰러진 사람을 아무도 일으키지 않는다.`, month: mo, options: opts };
     i.say(P, '전란 끝에 흉년이 들었다.', 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
-    if (ch === 0) { if (P.R() < 0.6) i.say(P, '나무껍질을 벗겨 죽을 쑤었다. 겨울을 넘겼다. 거울 속 얼굴이 낯설었다.', '', mo); else { i.say(P, '굶주림 끝에 병이 들었다. 한 달을 누워 있었다.', 'ng', mo); i.hurtMe(P, 1, { kind: '병', why: '전란의 굶주림' }); } lose(P, 0.8); }
+    if (ch === 0) { if (P.R() < 0.6) i.say(P, '나무껍질을 벗겨 죽을 쑤었다. 겨울을 넘겼다. 물동이에 비친 얼굴이 낯설었다.', '', mo); else { i.say(P, '굶주림 끝에 병이 들었다. 한 달을 누워 있었다.', 'ng', mo); i.hurtMe(P, 1, { kind: '병', why: '전란의 굶주림' }); } lose(P, 0.8); }
     else if (ch === 1) { i.say(P, '곳간을 열어 이웃과 나눴다. 우리 몫은 금방 바닥났지만, 그해 우리 골목에서는 굶어 죽은 사람이 없었다.', 'ok', mo); lose(P, 0.5); i.addFame(P, 40); }
     else civilFlee(P, mo);
   } else {
@@ -951,7 +951,7 @@ function* presentScene(P, e, mo) {
     // 천산 토벌의 날 천산 마을에 있었다(마 시작)
     i.say(P, '정파의 깃발이 천산 아래 마을로 들어왔다. 교의 사람만이 아니었다. 그들은 보이는 대로 베었다.', 'big', mo);
     const n = i.makeNpc(P, '정파 토벌대의 무사', [0, 1]);
-    const ch = P.auto ? (P.realm >= 3 ? 0 : 1) : yield { ask: '천산이 불타는 날', text: '마을 어귀에서 토벌대의 칼이 아이들 쪽으로 향했다.', month: mo, who: n, options: [['막아선다', '목숨을 건다'], ['아이들을 데리고 달아난다', '뒷산 동굴로']] };
+    const ch = P.auto ? (P.realm >= 3 ? 0 : 1) : yield { ask: '천산이 불타는 날', text: '마을 어귀에서 토벌대의 칼이 아이들 쪽으로 향했다.', month: mo, who: n, options: [['막아선다', '목숨을 건다'], ['아이들을 데리고 뒷산으로 피한다', '뒷산 동굴로']] };
     if (ch === 0) { const r = yield* i.fight(P, n, { lethal: true }); if (!P.alive) return; i.say(P, r && r.win ? '토벌대 하나를 쓰러뜨렸다. 아이들이 내 등 뒤에서 떨고 있었다.' : '칼을 막다 쓰러졌다. 정신을 차렸을 때 마을은 재가 되어 있었다.', r && r.win ? 'ok' : 'ng', mo); }
     else { i.say(P, '아이들 손을 잡고 뒷산 동굴로 달렸다. 등 뒤에서 마을이 탔다.', 'ng', mo); }
     P.flags.tianshanGrudge = P.year;
@@ -965,9 +965,9 @@ function* ilEntry(P, mo) {
   const gp = BY_NAME['고팔'], gpAlive = gp && X.people[gp.id].diedY == null && !south;
   const who = gpAlive ? '개방 장로 고팔' : south ? '비단 거리를 드나들던 늙은 문객' : '개방의 늙은 거지';
   const where = south ? '비단 거리 뒷골목에서 왈패들과 엉켜 싸운 날' : '장터 뒷골목에서 소매치기 패거리와 엉켜 싸운 날';
-  i.say(P, `${where}, 구경하던 ${who}${south ? '이' : '가'} 내 손목을 잡았다. "칼 잡을 손이다. 장사만 시키기엔 아깝다."`, 'big', mo);
+  i.say(P, `${where}, 구경하던 ${i.J(who, '이가')} 내 손목을 잡았다. "칼 잡을 손이다. 장사만 시키기엔 아깝다."`, 'big', mo);
   const opts = st.entry.map(x => [x[1], x[2]]);
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', text: `${who}${south ? '이' : '가'} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
+  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', _menu: 1, text: `${i.J(who, '이가')} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
   const fid = (st.entry[ch] || st.entry[0])[0];
   i.join(P, fid, `${who}의 소개로 `);
   P.v2.entered = true;

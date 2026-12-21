@@ -217,10 +217,10 @@ G.ACTS.sb_og_hurt_peer = {
             : { beats: [['nar', '발목을 맞추려 비틀었는데 각이 틀렸다. {peer|이가} 비명을 질렀다.'], ['elder', '{elder|이가} 다가와 내 손을 쳐 냈다.', '모르면 손대지 마라. 뼈는 한 번 잘못 붙으면 평생 간다.'], ['nar', '{peer|은는} 결국 들것에 실려 내려갔다.']], fx: ['bond-5', 'merit-1'] } },
         ];
         // 말재주 있는 사람: 윗사람에게 먼저 허락을 받아 낸다
-        if ((me.tongue || me.sly) && c.b !== 'cult') out.push({ id: 'leave', t: `${c.elderAddr}께 데려다 놓고 바로 오겠다고 청한다`, c: '지략', dc: 45, res: (c, ok) => ok
+        if ((me.tongue || me.sly) && c.b !== 'cult') out.push({ id: 'leave', t: `${c.elderAddr}께 동료를 처소에 데려다 놓고 오겠다 청한다`, c: '지략', dc: 45, res: (c, ok) => ok
           ? { beats: [['me', '', `${c.elderAddr}, 저대로 두면 ${c.road.fall} 또 넘어집니다. 처소에 데려다 놓고 바로 오겠습니다.`], ['elder', '{elder|이가} 잠시 나를 보더니 턱짓을 했다.', '반 시진 안에 돌아와라.'], ['nar', c.mo === 'fake' ? '가는 길 중간에서 {peer|이가} 내 귀에 대고 속삭였다. 사실 발목은 멀쩡하다고.' : '{peer|을를} 처소에 내려놓고 반 시진 안에 돌아왔다. 명을 어긴 사람은 아무도 없었다.']], fx: c.mo === 'fake' ? [] : ['bond+12', 'rel:벗', 'merit+1'], next: c.mo === 'fake' ? FAKE : null }
           : { beats: [['me', '', `${c.elderAddr}, 처소에 데려다 놓고 바로 오겠습니다.`], ['elder', '', '안 된다. 다친 놈은 제 발로 간다. 네 칼이나 들어라.']], next: { title: '다친 동료', open: [['nar', '{peer|이가} 절뚝이며 혼자 걸어가기 시작했다.']], opts: c => [
-              { id: 'anyway', t: '그래도 쫓아가 업는다', res: () => ({ beats: [['nar', '칼을 내려놓고 {peer}를 쫓아갔다. 등 뒤에서 {elder}의 혀 차는 소리가 들렸다.']], fx: ['bond+15', 'merit-3', 'rel:벗'], mark: { carried: true } }) },
+              { id: 'anyway', t: '그래도 쫓아가 업는다', res: () => ({ beats: [['nar', '칼을 내려놓고 {peer|을를} 쫓아갔다. 등 뒤에서 {elder}의 혀 차는 소리가 들렸다.']], fx: ['bond+15', 'merit-3', 'rel:벗'], mark: { carried: true } }) },
               { id: 'stay', t: '칼을 다시 든다', res: () => ({ beats: [['nar', '칼을 다시 들었다. 저만치 {peer}의 등이 작아졌다.']], fx: ['merit+2', 'bond-3'] }) },
             ] } } });
         // 눈 밝은 사람만: 엄살을 알아본다

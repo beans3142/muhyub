@@ -88,6 +88,7 @@ function tree(P, q) {
   const exSet = P._exLabels && P._exLabels.set;
   const exit = items.filter(x => EXIT.test(x.label));
   const exitOne = exit.length ? exit[exit.length - 1] : null;
+  if (q._rp && LIFE.RPT) return LIFE.RPT.layout(P, q, items, exitOne); // 대응 층이 붙은 물음: 맞는 수부터, 뉘앙스 묶음으로(engine/repertoire.js)
   let rest = items.filter(x => x !== exitOne);
   const groups = [];
   const take = (pred, label, h) => { const m = rest.filter(pred); if (m.length >= 2) { rest = rest.filter(x => !m.includes(x)); groups.push({ g: 1, label, hint: h || preview(m), kids: m }); } };
@@ -156,6 +157,7 @@ function* menu(P, q) {
     const items = stack.length > 1 && steps < 12 ? top.items.concat([BACK]) : top.items;
     const v = stack.length === 1 ? Object.assign({}, q, { options: items.map(asOpt), _menu: 1 })
       : Object.assign({}, q, { text: `<span class="submenu">${top.g.label}.</span>`, options: items.map(asOpt), lead: undefined, sub: true, _menu: 1, keepTalk: true });
+    if (stack.length === 1 && LIFE._forcePick) { const f = LIFE._forcePick(P, q); if (f != null) return f; } // 재현 도구(tools/rp_review.js)가 이 사건의 한 길을 골라 다시 굴려 볼 때만
     const a = yield v; steps++;
     const x = Number.isInteger(a) ? items[a] : null;
     if (!x && stack.length > 1) { stack.pop(); continue; } // 하위 단에서 답이 없으면 앞으로 되돌아간다
@@ -772,21 +774,29 @@ LIFE.run = function* (P) {
     // 속내 층(engine/motive.js): 상대의 속·눈 밝은 사람의 단서·누구에게나 하나 열리는 나다운 길. 고르면 성향의 답과 같은 길로 치른다
     const MVc = !P.auto && LIFE.MV ? LIFE.MV.open(P, q) : null;
     const W = withVariants(P, q), qV0 = W ? W.q : q, qV = MVc && MVc.clue && typeof qV0.text === 'string' ? Object.assign({}, qV0, { text: clueIn(qV0.text, MVc.clue) }) : qV0;
-    const DP = dpOpts(P, q).concat(MVc && MVc.opt ? [MVc.opt] : []), q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])), _lead: MVc && MVc.opt ? MVc.opt.label : null }) : qV; // 성향이 여는 답
+    const DP0 = dpOpts(P, q).concat(MVc && MVc.opt ? [MVc.opt] : []), DP = DP0.concat(LIFE.RPT ? LIFE.RPT.open(P, qV, DP0.concat(W && W.vs ? W.vs : [])) : []); // 대응 층(engine/repertoire.js): 뉘앙스가 다른 수 여럿
+    const rpMeta = DP.some(x => x.rp) ? Object.fromEntries(DP.filter(x => x.rp).map(x => [x.label, { grp: x.grp, fit: x.fit, special: x.special }])) : null;
+    const q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])), _lead: MVc && MVc.opt ? MVc.opt.label : null, _rp: rpMeta }) : qV; // 성향이 여는 답
     let a, sq = P.auto ? q0 : shapeQ(q0);
     if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(sq.text); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
+    if (!P.auto && LIFE.LV) sq = LIFE.LV.dressQ(P, sq); // 같은 선택지도 처지에 따라 다른 꼴로(engine/labelvar.js). 화면에만
     if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
     else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
     let dp = null;
     if (DP.length && Number.isInteger(a) && a >= qV.options.length && DP[a - qV.options.length]) { // 성향의 답: 그 일을 치르고 원래 사건은 물러서는 길로
       dp = DP[a - qV.options.length]; P.curPick = dp.label;
-      const i = LIFE._in; if (i && i.say) { if (typeof qV.text === 'string' && qV.text) i.say(P, qV.text, 'act', P.month); i.say(P, `▸ ${dp.label}`, 'pick', P.month); }
+      const i = LIFE._in; if (i && i.say) { if (typeof qV.text === 'string' && qV.text) i.say(P, qV.text, 'act', P.month); i.say(P, `▸ ${(sq._dressed && sq._dressed[dp.label]) || dp.label}`, 'pick', P.month); }
       (P.cnt || (P.cnt = {}))['dp_' + dp.id] = ((P.cnt || {})['dp_' + dp.id] || 0) + 1;
       yield* dp.go(P);
       if (P._chxBoostNext) { P._chxBoost = P._chxBoostNext; P._chxBoostNext = null; } // 속내 층의 방법이 그 일의 판정에 얹는 덤(engine/motive.js)
       dp.mark = P.card ? P.card.lines.length : null; a = dp.base;
+      if (dp.reask) { // 그 일을 치른 뒤에도 사건은 끝나지 않았다: 바탕 선택지를 다시 묻는다(engine/repertoire.js reask)
+        const rq = Object.assign({}, q, { text: '', sub: true, noVar: true, _menu: 1, ask: q.ask });
+        a = yield rq; if (!Number.isInteger(a) || !q.options[a]) a = dp.base;
+        dp = null;
+      }
     } else if (W && Number.isInteger(a) && a < q.options.length) { const v = W.free.find(x => x.base === a); if (v) v.fx(P); } // 바꿔 보인 선택지: 덤만 얹고 그 길로
     if (W && Number.isInteger(a) && a >= q.options.length && W.vs[a - q.options.length]) { // 처지가 연 방법: 값을 치르고 원래 길로
       const v = W.vs[a - q.options.length], i = LIFE._in, line = v.fx(P);
@@ -830,7 +840,7 @@ const VOICE = [
 const vh = s => { let x = 7; for (const ch of String(s || '')) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
 CHX.voice = function (P, q, label) {
   if (!P || !q || q.input || q.sub) return '';
-  const l = plain(label).trim(); if (!l || /^["“「]/.test(l)) return '';
+  const l = plain(label).trim().replace(/^\([^)]*\)\s*/, ''); if (!l || /^["“「]/.test(l)) return ''; // 앞에 붙은 형세·각오(engine/labelvar.js)는 떼고 본다
   const row = VOICE.find(v => v[0].test(l)); if (!row) return '';
   const who = q.who && q.who.name ? q.who : null;
   { const kinV = who && /(아버지|어머니|형|누나|오라버니|언니|동생|사부|스승|부인|남편|아내|할아버지|할머니)/.test(`${who.role || ''} ${(who.rels || []).join(' ')}`); /* 내 소속의 결·성정이 정하는 한마디(engine/stance.js). 식구·스승에게는 쓰지 않는다 */

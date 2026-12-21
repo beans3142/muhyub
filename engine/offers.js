@@ -18,7 +18,7 @@ const league = P => { const l = fd('league'); return l && live(P, l) ? l : null;
 const town = f => (f && f.at && G.PLACES2 && G.PLACES2[f.at]) ? G.PLACES2[f.at].n : '고을';
 const ess = w => String(w) + (J(w, '이가').endsWith('이') && J(w, '이가').length > String(w).length && J(w, '이가').slice(String(w).length) === '이' ? '이었' : '였'); // 받침 따라 이었/였
 const lord = d => d && d.id === 'mingjiao' ? '명존' : '천마님'; // 명교는 광명의 명존을, 천마신교는 천마를 받든다
-const ago = (P, d) => { const y = P.year - d.from; return y <= 1 ? '지난해' : `${y}년 전`; };
+const ago = (P, d) => { const y = P.year - d.from; return y <= 1 ? '지난해' : y === 2 ? '두 해 전' : y === 3 ? '세 해 전' : '몇 해 전'; }; // 플레이어 글에 숫자를 쓰지 않는다(2026-12-22: 「3년 전」이 그대로 나왔다)
 
 function st(P) { return P.offer || (P.offer = { cd: 0, n: {}, due: [], log: [] }); }
 // 세력이 이 해에 살아 있나(세계가 없으면 개파·멸문 연도로 본다)
