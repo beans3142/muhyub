@@ -62,7 +62,7 @@ D.traitChoices = function (P, t, chs, npc) {
   const text = [t.n, t.s, t.at].join(' '); // An unchosen extra option is not evidence that its object exists.
   const fightOk = chs.some(c => c.c === '싸움');
   const tradeEv = t.src === '생업' || t.src === '생업관문';
-  const l = (G.TRAIT_CHOICES || []).filter(c => hasTrait(P, c.tr) && (c.tr!=='효심'||I().familyOf(P).some(n=>n.alive!==false&&n.rels.some(r=>['아버지','어머니'].includes(r))&&(!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'))) && !(tradeEv && c.tr === '손버릇' && P.career !== 'thief') /* 내 송아지·볍씨를 팔고 사는 장터에서 슬쩍하기는 길이 아니다(2026-12-04) */ && c.on.test(text) && (c.c !== '싸움' || fightOk) && (!c.need || cond(P, c.need, npc)) && !chs.some(x => x.t === c.t));
+  const l = (G.TRAIT_CHOICES || []).filter(c => hasTrait(P, c.tr) && !(c.off && c.off.test(text)) /* 그 특성 길이 거꾸로 서는 글(물에 빠진 게 나인데 「물속으로 뛰어든다」, 2026-12-21) */ && (c.tr!=='효심'||I().familyOf(P).some(n=>n.alive!==false&&n.rels.some(r=>['아버지','어머니'].includes(r))&&(!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'))) && !(tradeEv && c.tr === '손버릇' && P.career !== 'thief') /* 내 송아지·볍씨를 팔고 사는 장터에서 슬쩍하기는 길이 아니다(2026-12-04) */ && c.on.test(text) && (c.c !== '싸움' || fightOk) && (!c.need || cond(P, c.need, npc)) && !chs.some(x => x.t === c.t));
   if (!l.length) return [];
   const c = I().pk(P, l);
   if(c.tr==='왜소증'){

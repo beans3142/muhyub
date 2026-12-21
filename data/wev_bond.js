@@ -3,6 +3,8 @@
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 const WG = () => G.WORLDGEN;
 const hard = p => !!p && (p.nat === '유아' || p.nat === '반골');
+// 나 읽기(engine/act.js S.me): 성정·눈·말재주·정사마. 같은 사건에 사람마다 다른 길을 연다(2026-12-21)
+const meOf = x => (G.LIFE && G.LIFE.ACT && G.LIFE.ACT.me) ? G.LIFE.ACT.me(x.P) : {};
 const soft = p => !!p && (p.nat === '인선' || p.nat === '중용');
 const ok = p => !!p && !p.dead && !p.gone;
 // 불문 사람: 술·고기·정분이 걸린 장면에서는 빼거나 다르게 쓴다
@@ -532,8 +534,27 @@ E.push({
   id: 'bond.grudge.recruit', on: 'wtie', k: ['원'], age: [15, 80],
   when: x => x.p1.body !== '폐인' && (x.P.realm >= 1 || x.member) && x.p1.fid !== (x.myF && x.myF.id) && x.p2.fid !== (x.myF && x.myF.id),
   ask: '원한의 술값',
-  text: x => `${x.J(x.nm(x.p1), '은는')} ${x.ago(x.t.y)} ${whyIl(x)} ${x.nm(x.p2)}에게 당한 수모를 아직 삭이지 못했다. 그가 내 술값을 치르며 옆에 앉았다. "그자가 요즘 어느 길로 다니고 누구와 어울리는지 알아다 주시오. 값은 넉넉히 치르겠소."`,
+  // 2026-12-21: 누구에게나 같은 세 갈래였다(일곱 생 일곱 번 같은 묶음). 눈 밝은 사람은 그가 칼을 갈고 있는지 억울함을 삭이는 중인지 읽고, 나다운 길(값 흥정·직접 손봐 주기·그날 일 캐묻기)이 열린다
+  text: x => `${x.J(x.nm(x.p1), '은는')} ${x.ago(x.t.y)} ${whyIl(x)} ${x.nm(x.p2)}에게 당한 수모를 아직 삭이지 못했다. 그가 내 술값을 치르며 옆에 앉았다. "그자가 요즘 어느 길로 다니고 누구와 어울리는지 알아다 주시오. 값은 넉넉히 치르겠소."${meOf(x).sharp ? (hard(x.p1) ? ' 잔을 쥔 손마디가 하얗다. 알아다 주면 피를 볼 사람이다.' : ' 말끝이 자꾸 흔들린다. 칼보다 억울함이 큰 사람이다.') : ''}`,
   opts: [
+    { t: '값부터 정하자고 한다', hint: '셈이 밝으면 더 받는다', if: x => meOf(x).sly || meOf(x).sapa,
+      go: function* (x, fx) {
+        if (fx.check('지략', 50)) { fx.money(8); fx.say(`"넉넉히가 얼마요?" 그가 혀를 차더니 은자를 한 줌 더 얹었다. 이레 뒤 그자가 그믐마다 강 건너 기루에 혼자 든다는 것을 알려 주었다.`, 'act'); fx.tie(x.p1, '은', '그의 원수가 다니는 길을 알아다 주었다'); fx.later('bond.later.ambush', 1, { p1: x.p1, p2: x.p2, by: 'me', arc: x.arc && x.arc.id }); }
+        else { fx.tie(x.p1, '원', '원한을 두고 값을 흥정했다'); fx.say(`"남의 원한으로 장사를 하겠다?" 그는 술값을 탁자에 던지고 나갔다.`, 'ng'); }
+      } },
+    { t: '그자를 내가 직접 손봐 주겠다고 한다', hint: '싸움이 된다', if: x => (meOf(x).hot || meOf(x).proud) && x.P.realm >= 2 && !!x.p2 && !x.p2.dead && x.p2.realm <= x.P.realm + 1, // 더 센 사람이면 fx.fight가 그 세력 무사를 대신 세워 글과 어긋난다
+      go: function* (x, fx) {
+        fx.say(`잔을 내려놓았다. "길을 알아다 줄 것 없소. 내가 가서 그때 일을 물어보겠소." ${x.J(x.short(x.p1), '이가')} 놀란 얼굴로 나를 보았다.`, 'act');
+        const r = yield* fx.fight(x.p2, '원한의 술값', { rel: '원수' });
+        if (!x.P.alive) return;
+        if (fx.win(r)) { fx.tie(x.p1, '은', '그의 원수를 대신 꺾어 주었다'); fx.tie(x.p2, '원', '남의 원한을 대신 갚으러 왔다'); fx.say(`${x.J(x.short(x.p2), '은는')} 땅을 짚고 일어나며 누가 보냈는지 물었다. 대답하지 않았다. ${x.short(x.p1)}의 술값은 그날 밤 내가 냈다.`, 'ok'); }
+        else { fx.tie(x.p2, '원', '남의 원한을 대신 갚으러 왔다'); fx.say(`남의 원한에 끼어들었다가 내 몸만 상했다. ${x.J(x.short(x.p1), '은는')} 미안한 얼굴로 약값을 내밀었다.`, 'ng'); }
+      } },
+    { t: '그날 일이 정말 그것뿐이었는지 묻는다', hint: '눈이 밝으면 속이 보인다', if: x => meOf(x).sharp || meOf(x).fair,
+      go: function* (x, fx) {
+        if (hard(x.p1)) { fx.say(`그는 한참 대답하지 않다가 털어놓았다. 먼저 칼을 뽑은 것은 그였다. 졌을 뿐이다. "그래서, 안 하겠다는 거요?" 나는 술값을 내 몫만 치르고 일어섰다.`, 'muted'); fx.tie(x.p1, '원', '원한의 속을 캐물었다'); }
+        else { fx.tie(x.p1, '은', '억울한 사정을 끝까지 들어 주었다'); fx.say(`그는 처음부터 다시 이야기했다. 빼앗긴 것, 남들 앞에서 무릎 꿇은 것, 그 뒤로 아무도 그 이야기를 들어 주지 않았다는 것. 다 듣고 나자 그는 길을 알아다 달라는 말을 다시 하지 않았다.`, 'ok'); if (x.arc && !x.arc.done) fx.nudge(-1, x.arc); }
+      } },
     { t: '알아다 준다', hint: '복수에 손을 보탠다',
       go: function* (x, fx) {
         if (fx.check('수읽기', 50) || fx.check('지략', 55)) { fx.money(3); fx.tie(x.p1, '은', '그의 원수가 다니는 길을 알아다 주었다'); fx.say(`그자는 달마다 그믐이면 강 건너 기루에 혼자 들렀다. 그 말을 듣고 ${x.J(x.short(x.p1), '은는')} 은자를 두고 일어섰다. 잔은 반도 비우지 않았다.`, 'act'); fx.later('bond.later.ambush', 1, { p1: x.p1, p2: x.p2, by: 'me', arc: x.arc && x.arc.id }); }

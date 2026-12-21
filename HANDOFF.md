@@ -8,6 +8,10 @@
 - 이은 곳(한 줄 훅): `engine/life.js` proposalYear·breakYear·threatYear, `engine/depth.js` seedReturn, `engine/orgs.js` incomeEvent(farm·escortShare만), `data/act_org.js` 다친 동료(ankle).
 - 화면 고침: `sayTone`이 말머리 「한참 말이 없다가 입을 열었다」를 「(한참 말이 없며)」로 접었다. 「다가」를 그대로 둔다(index.html·v2/index.html).
 - 확인: 갈래 전수 걷기(제안 120갈래, 벽 16, 다친 동료 196, 보복 66~70, 앙금 157, 소작·표국 58, 모두 깨짐 0, 숫자 검사 포함). 1배 브라우저로 벽·보복(결투 순서)·소작(숨긴 쌀)·앙금(상처, 술 실패)·표국(수상한 짐 → 고함).
+- 둘째 묶음: 「원한의 술값」(data/wev_bond.js: 눈 밝으면 칼을 갈고 있는지 억울함인지 읽힌다, 값 흥정·직접 손봐 주기(이길 만한 상대일 때만)·그날 일 캐묻기), 「앙갚음」·「몰락」(engine/heart.js 색탐: 외상 장부 먼저 손에 넣기·스승께 털어놓기·자리 옮기기 / 장부로 부리기·공금 메우는 조건으로 덮기), 「어린 날의 사고」(data/factpatch2.js: 큰 몸·오만·날랜 몸으로 여는 길).
+- 틀 사건(eventbook·factpatch) 선택지가 나를 읽을 수 있게 `engine/life.js` cond에 `me:키` 토큰을 더했다(S.me의 hot·proud·big·quick·sharp·sapa 등). `need: 'me:big|me:strong'`처럼 쓴다.
+- 특성 선택지가 거꾸로 서는 글을 거르는 `off`(engine/depth.js): 물에 빠진 게 나인데 「헤엄을 잘 침」의 「물속으로 뛰어든다」가 붙던 것.
+- 확인: 원한의 술값 갈래 여섯 다 지남(check_worldevents --cover), 색탐 692번 걷기 깨짐 0, 어린 날의 사고 1260번에 묶음 여덟(전엔 사실상 하나), 1배 브라우저로 어린 날의 사고.
 - 다음: evstat 측정 순서대로 다섯 생 이상 본 제목을 같은 게이트로.
 
 ## 2026-12-20 · 사건 틀에 속내·나다운 선택지·이어지는 대목(engine/act.js)

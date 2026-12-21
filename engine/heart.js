@@ -531,9 +531,27 @@ ARC.색탐 = function* (P, n, s, mo) {
   if (s.st === 1) {
     if (!s.spite) { say(P, `${n.name}의 관심이 다른 사람에게로 옮겨 갔다. 안도했다가, 그 사람이 걱정되었다.`, 'muted', mo); done(P, s, 'faded'); return; }
     const what = pick(P, ['내 일감을 끊었다', '내가 몸을 팔아 자리를 얻었다는 소문을 냈다', '내 벗을 핑계 삼아 문책했다']);
-    const opts = [['참는다', ''], ['다른 피해자를 찾아 함께 고발한다', '지략'], ['따로 불러 담판을 짓는다', '싸움이 날 수 있다']];
+    // 2026-12-21: 누구에게나 같은 세 갈래였다. 나에게서 나오는 길을 덧붙인다(engine/act.js S.me): 셈 밝은 사람은 외상 장부를, 사문에 기댈 곳이 있으면 스승을, 겁 많은 사람은 자리 옮기기를
+    const me = LIFE.ACT && LIFE.ACT.me ? LIFE.ACT.me(P) : {}, tea = P.bonds.find(b => b.alive && b.rels.includes('스승') && b !== n);
+    const opts = [['참는다', ''], ['다른 피해자를 찾아 함께 고발한다', '지략'], ['따로 불러 담판을 짓는다', '싸움이 날 수 있다']], ex = [];
+    if (lv >= 1 && (me.sly || me.tongue || me.sharp)) ex.push(['ledger', ['기루 외상 장부부터 손에 넣는다', '지략. 들키면 더 큰 앙갚음']]);
+    if (tea && P.member && !me.timid) ex.push(['teacher', [`스승 ${tea.name}께 털어놓는다`, '사문의 일이 된다']]);
+    if (me.timid || me.frail) ex.push(['move', ['다른 자리로 옮겨 달라 청한다', '피하는 것도 길이다']]);
+    for (const [, o] of ex.slice(0, 2)) opts.push(o);
     const c = yield ask(P, n, '앙갚음', `${I().J(n.name, '이가')} ${what}.${lv >= 1 ? ` 기루 외상값이 산더미라는 말도 들린다.` : ''}`, opts, mo);
     echo(P, `${I().J(n.name, '이가')} ${what}.`, opts[c][0], mo);
+    const exk = c >= 3 ? ex[c - 3][0] : null;
+    if (exk === 'ledger') {
+      const g = grade(check(P, '지략', 55, lv * 6, '장부'));
+      if (g >= 2) { s.ledger = true; say(P, `기루 셈을 보는 늙은 장궤에게 술을 몇 번 샀다. ${I().J(n.name, '이가')} 그은 외상 장부의 베낀 쪽이 내 품에 들어왔다. 공금에서 나간 날짜와 꼭 맞았다.`, 'ok', mo); next(P, s, 1, 1); return; }
+      say(P, `장궤가 입을 다물었다. 이튿날 ${I().J(n.name, '이가')} 나를 불러 웃으며 말했다. "기루엔 왜 갔느냐." 앙갚음은 더 매서워졌다.`, 'ng', mo); addFame(P, -10); next(P, s, 1, 2); return;
+    }
+    if (exk === 'teacher') {
+      const g = grade(check(P, '성품', 50, (tea.bond || 0) / 10, '사문'));
+      if (g >= 2) { say(P, `${I().J(tea.name, '은는')} 끝까지 듣고 아무 말 없이 일어섰다. 이레 뒤 ${I().J(n.name, '이가')} 다른 곳 일을 맡아 떠났다. 사문 어른들 사이에서 무슨 말이 오갔는지는 모른다.`, 'ok', mo); relSet(n, '원수', ['윗사람']); done(P, s, 'moved'); return; }
+      say(P, `${I().J(tea.name, '은는')} 한숨을 쉬었다. "그분은 장로님들과 가깝다. 조금만 더 참아라." 참으라는 말이 가장 무거웠다.`, 'muted', mo); next(P, s, 1, 2); return;
+    }
+    if (exk === 'move') { say(P, '다른 자리로 옮겨 달라 청했다. 일은 고되고 녹은 박해졌지만, 그 사람의 눈길은 더는 닿지 않았다.', 'muted', mo); if (P.member) repAdd(P, P.member.fid, -3); done(P, s, 'fled'); return; }
     if (c === 1) {
       const g = grade(check(P, '지략', 60, lv * 6, '고발'));
       if (g >= 2) { say(P, `같은 일을 당한 사람이 셋이나 나섰다. ${I().J(n.name, '이가')} ${s.love === '남색' ? '남풍관' : '기루'}에 쏟아부은 돈이 공금이었다는 것까지 드러났다. ${I().J(n.name, '은는')} 자리에서 쫓겨났다.`, 'big', mo); addFame(P, 50); if (P.member) repAdd(P, P.member.fid, 10); relSet(n, '원수', ['윗사람']); done(P, s, 'exposed'); addHook(P, { k: '앙금', n, due: P.year + 3 + Math.floor(P.R() * 5), why: '자리에서 쫓겨난 일' }); return; }
@@ -548,9 +566,15 @@ ARC.색탐 = function* (P, n, s, mo) {
     next(P, s, 1, 2); return;
   }
   // 몰락: 기루 빚에 허덕이는 그가 나를 찾는다
+  const me = LIFE.ACT && LIFE.ACT.me ? LIFE.ACT.me(P) : {};
   const opts = [['덮어 준다', '빚을 하나 지운다'], ['세상에 알린다', ''], ['돈을 받고 입을 다문다', '남몰래 한 일']];
-  const c = yield ask(P, n, '몰락', `${n.name}의 ${s.love === '남색' ? '남풍관' : '기루'} 빚이 터졌다. 공금에 손댄 장부를 내가 쥐게 되었다. ${I().J(n.name, '이가')} 처음으로 내게 고개를 숙였다.`, opts, mo);
+  // 장부를 쥔 사람이 무엇을 하느냐는 그 사람됨을 따른다(2026-12-21): 냉정하거나 사파면 그를 부리고, 공정하면 공금만 메우게 한다
+  if (me.cold || me.sapa || me.ma) opts.push(['장부를 쥐고 그를 부린다', '그가 내 사람이 된다. 원한도 함께']);
+  if (me.fair || (me.jeong && !me.cold)) opts.push(['공금을 메우는 조건으로 덮는다', '언변']);
+  const c = yield ask(P, n, '몰락', `${n.name}의 ${s.love === '남색' ? '남풍관' : '기루'} 빚이 터졌다. 공금에 손댄 장부를 ${s.ledger ? '나는 이미 품에 쥐고 있었다' : '내가 쥐게 되었다'}. ${I().J(n.name, '이가')} 처음으로 내게 고개를 숙였다.`, opts, mo);
   echo(P, `${n.name}의 빚이 터졌다.`, opts[c][0], mo);
+  if (opts[c][0] === '장부를 쥐고 그를 부린다') { say(P, `장부를 덮고 말했다. 앞으로 내 일에 그의 자리를 빌려 쓰겠다고. ${I().J(n.name, '은는')} 고개를 숙인 채 대답했다. "…알겠다." 그 뒤로 그는 내 말을 거스르지 못했다. 웃는 얼굴로.`, 'muted', mo); P.shade = (P.shade || 0) + 1; bump(n, -20); done(P, s, 'leashed'); addHook(P, { k: '앙금', n, due: P.year + 4 + Math.floor(P.R() * 5), why: '장부로 나를 부린 일' }); return; }
+  if (opts[c][0] === '공금을 메우는 조건으로 덮는다') { const g = grade(check(P, '언변', 50, 0, '담판')); if (g >= 2) { say(P, `석 달 안에 공금을 메우면 장부는 불에 넣겠다고 했다. ${I().J(n.name, '은는')} 집을 팔아 기한 안에 메웠다. 장부는 약속대로 태웠다. 그 뒤로 그는 기루에 발을 끊었다.`, 'ok', mo); bump(n, 15); relSet(n, '은혜 입은 이', ['윗사람']); done(P, s, 'mended'); return; } say(P, `${I().J(n.name, '은는')} 기한을 넘겼다. 장부는 결국 윗사람들 손으로 넘어갔고, 그는 끝까지 내가 약속을 어겼다고 믿었다.`, 'ng', mo); relSet(n, '원수', ['윗사람']); done(P, s, 'ruined'); return; }
   if (c === 0) { say(P, `장부를 돌려주었다. "이 빚은 잊지 않겠다." 그 말이 진심인지는 모르겠다.`, 'muted', mo); relSet(n, '은혜 입은 이', ['윗사람']); if (LIFE.V3 && LIFE.V3.debt) LIFE.V3.debt(P, n, 'me', '장부'); bump(n, 30); done(P, s, 'saved'); addHook(P, { k: '보은', n, due: P.year + 2 + Math.floor(P.R() * 4), why: '장부를 덮어 준 일' }); }
   else if (c === 1) { addFame(P, 40); say(P, `장부를 윗사람들 앞에 펼쳤다. 사흘 뒤 ${I().J(n.name, '은는')} 자리에서 내려왔고, 빚쟁이들이 그 집 대문을 두드렸다. 길에서 마주친 ${I().J(n.name, '은는')} 나를 보고도 고개를 들지 않았다. 눈빛만은 꺼지지 않았다.`, 'big', mo); relSet(n, '원수', ['윗사람']); done(P, s, 'ruined'); }
   else { const g = 40 + P.age; P.wealth += g; P.shade = (P.shade || 0) + 1; say(P, `${money(g)}을 받고 장부를 태웠다.`, 'muted', mo); done(P, s, 'faded'); }
