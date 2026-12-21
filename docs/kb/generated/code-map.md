@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d14954eec69f09ceae8a8304fc95111b4e59b34e0edaa0e410eb04da3ac3f0c3`
+런타임 지문: `2f2a6c93d96d4d011beaa0da2995f196ce09332a678dd169aae20801beb2052e`
 
 ## 도메인별 핵심 경로
 
@@ -840,7 +840,7 @@ base: `(없음)`
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | index.html #187, v2/index.html #194 |
 | [engine/killstar.js](../../../engine/killstar.js) | 136 | index.html #148, v2/index.html #154 |
 | [engine/kindacts.js](../../../engine/kindacts.js) | 168 | index.html #182, v2/index.html #188 |
-| [engine/life.js](../../../engine/life.js) | 10463 | index.html #134, v2/index.html #140 |
+| [engine/life.js](../../../engine/life.js) | 10470 | index.html #134, v2/index.html #140 |
 | [engine/looks.js](../../../engine/looks.js) | 111 | index.html #177, v2/index.html #183 |
 | [engine/madness.js](../../../engine/madness.js) | 433 | index.html #197, v2/index.html #204 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | index.html #168, v2/index.html #174 |
@@ -851,7 +851,7 @@ base: `(없음)`
 | [engine/plight.js](../../../engine/plight.js) | 113 | index.html #233, v2/index.html #240 |
 | [engine/power.js](../../../engine/power.js) | 111 | index.html #167, v2/index.html #173 |
 | [engine/qi.js](../../../engine/qi.js) | 416 | index.html #163, v2/index.html #169 |
-| [engine/rapport.js](../../../engine/rapport.js) | 1006 | index.html #180, v2/index.html #186 |
+| [engine/rapport.js](../../../engine/rapport.js) | 1007 | index.html #180, v2/index.html #186 |
 | [engine/reader.js](../../../engine/reader.js) | 379 | index.html #150, v2/index.html #156 |
 | [engine/relationships.js](../../../engine/relationships.js) | 310 | index.html #250, v2/index.html #257 |
 | [engine/romance.js](../../../engine/romance.js) | 455 | index.html #176, v2/index.html #182 |

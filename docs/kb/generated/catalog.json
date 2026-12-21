@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "d14954eec69f09ceae8a8304fc95111b4e59b34e0edaa0e410eb04da3ac3f0c3",
+  "runtimeFingerprint": "2f2a6c93d96d4d011beaa0da2995f196ce09332a678dd169aae20801beb2052e",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -402,7 +402,7 @@
           "target": "data/items.js"
         },
         {
-          "src": "data/eventbook.js?v=20261221dd5",
+          "src": "data/eventbook.js?v=20261221dd6",
           "target": "data/eventbook.js"
         },
         {
@@ -538,7 +538,7 @@
           "target": "data/hazebook.js"
         },
         {
-          "src": "data/factpatch.js?v=20261221dd5",
+          "src": "data/factpatch.js?v=20261221dd6",
           "target": "data/factpatch.js"
         },
         {
@@ -814,11 +814,11 @@
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261221dd5",
+          "src": "engine/life.js?v=20261221dd6",
           "target": "engine/life.js"
         },
         {
-          "src": "engine/worldlife.js?v=20261221dd5",
+          "src": "engine/worldlife.js?v=20261221dd6",
           "target": "engine/worldlife.js"
         },
         {
@@ -910,7 +910,7 @@
           "target": "engine/stakes.js"
         },
         {
-          "src": "engine/fit.js?v=20261221dd5",
+          "src": "engine/fit.js?v=20261221dd6",
           "target": "engine/fit.js"
         },
         {
@@ -918,7 +918,7 @@
           "target": "engine/sectyear.js"
         },
         {
-          "src": "engine/depth.js?v=20261221dd5",
+          "src": "engine/depth.js?v=20261221dd6",
           "target": "engine/depth.js"
         },
         {
@@ -998,7 +998,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261221dd5",
+          "src": "engine/rapport.js?v=20261221dd6",
           "target": "engine/rapport.js"
         },
         {
@@ -1471,7 +1471,7 @@
           "target": "data/items.js"
         },
         {
-          "src": "data/eventbook.js?v=20261221dd5",
+          "src": "data/eventbook.js?v=20261221dd6",
           "target": "data/eventbook.js"
         },
         {
@@ -1607,7 +1607,7 @@
           "target": "data/hazebook.js"
         },
         {
-          "src": "data/factpatch.js?v=20261221dd5",
+          "src": "data/factpatch.js?v=20261221dd6",
           "target": "data/factpatch.js"
         },
         {
@@ -1899,11 +1899,11 @@
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=20261221dd5",
+          "src": "engine/life.js?v=20261221dd6",
           "target": "engine/life.js"
         },
         {
-          "src": "engine/worldlife.js?v=20261221dd5",
+          "src": "engine/worldlife.js?v=20261221dd6",
           "target": "engine/worldlife.js"
         },
         {
@@ -1995,7 +1995,7 @@
           "target": "engine/stakes.js"
         },
         {
-          "src": "engine/fit.js?v=20261221dd5",
+          "src": "engine/fit.js?v=20261221dd6",
           "target": "engine/fit.js"
         },
         {
@@ -2003,7 +2003,7 @@
           "target": "engine/sectyear.js"
         },
         {
-          "src": "engine/depth.js?v=20261221dd5",
+          "src": "engine/depth.js?v=20261221dd6",
           "target": "engine/depth.js"
         },
         {
@@ -2083,7 +2083,7 @@
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=20261221dd5",
+          "src": "engine/rapport.js?v=20261221dd6",
           "target": "engine/rapport.js"
         },
         {
@@ -25812,10 +25812,10 @@
     {
       "path": "docs/v3-progress.md",
       "category": "document",
-      "bytes": 42726,
+      "bytes": 42980,
       "domains": [],
-      "sha256": "8314cafdd7a0d3cf3e1abe970f62758fdda191018270dba6cbee42185d7683c2",
-      "lines": 405,
+      "sha256": "46b160a7b18ecfb242ec55cc365e7eb145bb5499b19c7de0414eefc6a3b92f41",
+      "lines": 406,
       "title": "v3 진행 기록",
       "summary": "설계는 [v3-design.md](v3-design.md)에 있다. 이 문서는 단계마다 무엇을 했고, 무엇으로 확인했고, 무엇이 남았는지를 적는다. 대화가 끊겨도 이 문서만 보고 이어서 할 수 있게 쓴다.",
       "role": "design-reference",
@@ -27091,12 +27091,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1300593,
+      "bytes": 1301444,
       "domains": [
         "life"
       ],
-      "sha256": "afbd46d29f9a273f9422cf07f8417248e5c221308839868727622f31e9c63945",
-      "lines": 10463,
+      "sha256": "e74b69a9a7317a13cf9e8f805b4b16c0bda29a36a916147989099d776ad8d83a",
+      "lines": 10470,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -27598,12 +27598,12 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 129034,
+      "bytes": 129252,
       "domains": [
         "relationships"
       ],
-      "sha256": "696f68c5bc61ea3c1757fe33b5ea3854635f15f12aa85b540c6abe7600d23dcd",
-      "lines": 1006,
+      "sha256": "ad8d7caf51c3fff2e5cea0d0bf226a20c223dc0cb5410d97a2322e85080516a7",
+      "lines": 1007,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
         "RP",
@@ -28278,7 +28278,7 @@
       "domains": [
         "presentation"
       ],
-      "sha256": "30542c29185ecd312e7baa1c4d1c5a8ade85d65fd97b0aeb18c05fb5d020fadc",
+      "sha256": "06c530c77d835b1842dea70d71764b5017d9214aa43697cec1855eea8d68925a",
       "lines": 1975
     },
     {
@@ -32447,7 +32447,7 @@
       "domains": [
         "presentation"
       ],
-      "sha256": "fc90ea66859fb33f3b5d8a727aafc4ef77468ab8316f848ed5225c49c6ff7c48",
+      "sha256": "aeeb403adad7a6284c19c1f85b33ee65bcc10e5dbef995db777f0730d40b5107",
       "lines": 2517
     },
     {
