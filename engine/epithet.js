@@ -444,35 +444,40 @@ function* challenge(P) {
 // 윗줄 고수(스승·경지 높은 인연)가 비무나 가르침 끝에 이름을 지어 준다
 function* masterName(P) {
   const i = I(), J = i.J;
-  if (P.age < 16 || P.age > 50 || P.realm < 2 || list(P).some(e => e.from === '윗줄') || P.R() > 0.09) return false;
-  const l = (P.bonds || []).filter(b => b.alive !== false && !b.captive && (b.realm || 0) >= 2 && (((b.rels || []).some(r => /스승|사부/.test(r)) && (b.bond || 0) >= 10) || ((b.realm || 0) >= Math.max(4, P.realm + 1) && (b.bond || 0) >= 30)));
+  // 2026-12-21 플레이: 이류 제자에게 스승이 「금검객」을 지어 주었다. 「강호에 나서지도 않은 이류에게 이름은 이르다. 사문이 내리는 이름은 최고수의 계승이거나, 강호가 먼저 불러야 한다」.
+  // 그래서 윗줄이 이름을 주는 일은 절정에 올라 이름이 한 지방에 퍼진 뒤, 화경 이상의 윗줄에게서만 온다. 스승이 늙어 제 별호를 넘기면 계승이다
+  if (P.age < 20 || P.age > 55 || P.realm < 4 || stage(P) < 2 || list(P).some(e => e.from === '윗줄' || e.from === '계승') || P.R() > 0.09) return false;
+  const l = (P.bonds || []).filter(b => b.alive !== false && !b.captive && (b.realm || 0) >= Math.max(5, P.realm) && (((b.rels || []).some(r => /스승|사부/.test(r)) && (b.bond || 0) >= 10) || ((b.realm || 0) >= P.realm + 1 && (b.bond || 0) >= 30)));
   { const near = l.filter(b => !LIFE.CONT || LIFE.CONT.contact(P, b) === 'visit'); l.length = 0; l.push(...near); } /* 십이 년 못 본 스승이 「가르침을 마치고」 이름을 지어 주었다(2026-12-16 정독). 곁에 있는 사람만 */
   if (!l.length) return false;
   const n = l.sort((a, b) => (b.realm || 0) - (a.realm || 0))[0], A = artInfo(P), ph = phaseOf(P);
   if (LIFE.RP && LIFE.RP.saw) LIFE.RP.saw(P, n);
-  const nm = gen(P, () => (ph === 'young' ? young(P, A, false) : mature(P, A, 'all', 'fond'))); if (!nm) return false;
   const teacher = (n.rels || []).some(r => /스승|사부/.test(r));
+  const heir = teacher && n.epithet && (n.age || 0) >= 60 && !taken(P, n.epithet) ? n.epithet : null;
+  const nm = heir || gen(P, () => (ph === 'young' ? young(P, A, false) : mature(P, A, 'all', 'fond'))); if (!nm) return false;
   const sense = A.sp === '뇌' ? `네 ${({ 검: '칼끝', 도: '칼끝', 창: '창끝', 봉: '봉끝', 편: '채찍 끝' })[A.W] || '주먹'}에서 우레 소리가 난다` : A.sp === '독' ? '네 손은 닿는 곳마다 시든다' : A.sp === '혈' ? '네 초식에서 피 냄새가 난다' : /빙|한|설/.test(A.S2) ? `네 ${({ 검: '검기', 도: '도기', 창: '창끝', 봉: '봉끝', 편: '채찍' })[A.W] || '권풍'}${({ 검: '가', 도: '가', 창: '이', 봉: '이', 편: '이' })[A.W] || '이'} 지나간 자리에 서리가 앉는다` /* 권을 쓰는 제자에게 「검기」라 했다(2026-12-16 정독) */ : /열|염/.test(A.S2) ? '네 장력이 지나간 자리가 뜨겁다' : `네 ${({ 검: '검', 도: '칼', 창: '창', 봉: '봉', 편: '채찍' })[A.W] || '손'}에 「${A.S2}」의 기운이 있다`;
-  const text = `${teacher ? '스승' : (n.role || '이름난 고수')} ${J(n.name, '이가')} ${teacher ? '가르침을 마치고' : '몇 수를 받아 준 뒤'} 칼을 거두었다. "${sense}. 이름 없이 다니기는 아깝다. 앞으로 ${J('「' + nm + '」', '이라')} 하거라."`;
+  const heard = pk(P, ['밖에서 네 이야기가 여기까지 들리더구나', '강호가 벌써 너를 두고 말이 많다', '네가 다녀간 고을마다 네 얘기가 남았더구나']);
+  const text = heir ? `스승 ${J(n.name, '이가')} 나를 앉혀 놓고 오래 말이 없었다. "${heard}. ${sense}. 나는 이제 칼을 놓을 나이다. ${J('「' + nm + '」', '은는')} 내가 평생 지고 다닌 이름이다. 오늘부터 네가 지고 다녀라."`
+    : `${teacher ? '스승' : (n.role || '이름난 고수')} ${J(n.name, '이가')} ${teacher ? '가르침을 마치고' : '몇 수를 받아 준 뒤'} 칼을 거두었다. "${heard}. ${sense}. 남들이 아무렇게나 부르게 두기는 아깝다. 앞으로 ${J('「' + nm + '」', '이라')} 하거라."`;
   // 2026-12-09 선택지 세분화: 받는다/사양한다 둘뿐이던 것에, 학식이 있으면 이름을 다듬어 청하고, 사문이 있으면 사문의 이름으로 돌린다
   const alt = i.baseOf(P, '학식') >= 60 ? gen(P, () => mature(P, A, 'all', 'fond')) : null;
-  const O = [['고맙게 받는다', `${J('「' + nm + '」', '이가')} 붙는다`], ['아직 이름을 얻을 때가 아니라며 사양한다', `${n.name}의 정 +5`]];
-  if (alt && alt !== nm) O.push([`한 글자를 고쳐 「${alt}」은 어떠냐고 여쭌다`, '학식. 마음에 들어 하면 내가 고른 이름이 붙는다']);
+  const O = heir ? [['무릎을 꿇고 이름을 잇는다', `${J('「' + nm + '」', '을를')} 잇는다`], ['스승의 이름은 스승의 것이라며 사양한다', `${n.name}의 정 +5`]] : [['고맙게 받는다', `${J('「' + nm + '」', '이가')} 붙는다`], ['아직 이름을 얻을 때가 아니라며 사양한다', `${n.name}의 정 +5`]];
+  if (!heir && alt && alt !== nm) O.push([`한 글자를 고쳐 「${alt}」은 어떠냐고 여쭌다`, '학식. 마음에 들어 하면 내가 고른 이름이 붙는다']);
   if (P.member && !teacher) O.push(['사문의 이름에 누가 될까 사문 어른께 먼저 여쭙겠다고 한다', '사문에서 얼굴이 선다. 이름은 늦게 붙는다']);
   const ch = yield* ask(P, '윗줄이 지어 준 이름', text, O, n, [5, 1, 1, 1].slice(0, O.length));
   cnt(P, 'masterAsk');
   if (O[ch] && /한 글자를 고쳐/.test(O[ch][0])) { if (i.check(P, '학식', 50).ok) { n.bond = (n.bond || 0) + 6; add(P, { n: alt, side: 'all', from: '윗줄', who: n.name, fame: 22 + 4 * stage(P), why: `${J(n.name, '과와')} 함께 다듬은 이름이다`, ph, tier: ph === 'old' ? tierOf(P) : null }, { replace: false, line: `${J(n.name, '이가')} 「${alt}」을 입속으로 몇 번 굴려 보더니 무릎을 쳤다. "네 말이 낫다." 그날로 그 이름이 내 것이 되었다.` }); cnt(P, 'master'); return true; } i.say(P, `${J(n.name, '이가')} 눈썹을 찌푸렸다. "이름 받는 자리에서 글자를 따지느냐." 결국 처음 이름이 붙었다.`, 'muted'); }
   else if (O[ch] && /사문 어른께/.test(O[ch][0])) { i.repAdd && i.repAdd(P, P.member.fid, 3); n.bond = (n.bond || 0) + 2; i.say(P, `${J(n.name, '이가')} 고개를 끄덕였다. "법도를 아는구나." 사문 어른들은 그 이야기를 듣고 흡족해했다. 이름은 한 해 뒤에야 강호에 돌았다.`, 'ok'); return true; }
   if (ch === 1) { n.bond = (n.bond || 0) + 5; i.say(P, `${J(n.name, '이가')} 껄껄 웃었다. "그 말이 더 마음에 드는구나."`, 'ok'); return true; }
-  add(P, { n: nm, side: 'all', from: '윗줄', who: n.name, fame: 22 + 4 * stage(P), why: `${J(n.name, '이가')} 지어 준 이름이다`, ph, tier: ph === 'old' ? tierOf(P) : null }, { replace: false, line: `${J(n.name, '이가')} 지어 준 ${J('「' + nm + '」', '이가')} 그날로 내 이름이 되었다. ${pk(P, ['같이 있던 사람들이 그 이름을 객잔에 옮겼다.', '그 이름이 퍼지는 데는 한 철이면 넉넉했다.'])}` });
-  n.bond = (n.bond || 0) + 3; cnt(P, 'master');
+  add(P, { n: nm, side: 'all', from: heir ? '계승' : '윗줄', who: n.name, fame: (heir ? 40 : 22) + 4 * stage(P), why: heir ? `스승 ${J(n.name, '이가')} 평생 쓰던 이름을 물려주었다` : `${J(n.name, '이가')} 지어 준 이름이다`, ph, tier: ph === 'old' ? tierOf(P) : null }, { replace: false, line: heir ? `그날부터 ${J('「' + nm + '」', '은는')} 스승이 아니라 나를 가리키는 이름이 되었다. 스승은 그 뒤로 제 이름 대신 성으로만 불렸다.` : `${J(n.name, '이가')} 지어 준 ${J('「' + nm + '」', '이가')} 그날로 내 이름이 되었다. ${pk(P, ['같이 있던 사람들이 그 이름을 객잔에 옮겼다.', '그 이름이 퍼지는 데는 한 철이면 넉넉했다.'])}` });
+  n.bond = (n.bond || 0) + 3; cnt(P, 'master'); if (heir) { n.epithetGave = n.epithet; n.epithet = null; }
   return true;
 }
 // 사문 장문인이 이름을 내린다
 function* headName(P) {
   const i = I(), J = i.J, m = P.member; if (!m || m.kind === '속가' || m.kind === '객경' || m.kind === '고용') return false;
   const f = i.facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad) || !['정', '중'].includes(f.t)) return false;
-  if (P.realm < 3 || stage(P) < 1 || list(P).some(e => e.from === '장문인') || P.flags.headNameAsked || P.R() > 0.1) return false; /* 사양한 이름을 해마다 다시 내리지 않는다(2026-12-16 정독: 같은 이름을 세 번 내렸다) */
+  if (P.realm < 4 || stage(P) < 2 || list(P).some(e => e.from === '장문인') || P.flags.headNameAsked || P.R() > 0.1) return false; /* 사양한 이름을 해마다 다시 내리지 않는다(2026-12-16 정독: 같은 이름을 세 번 내렸다) */
   const A = artInfo(P), ph = phaseOf(P), mark = LIFE.sectMark ? LIFE.sectMark(f) : [f.n.slice(0, 2), A.W];
   if (!mark[0]) return false;
   const W = A.k ? A.W : mark[1];

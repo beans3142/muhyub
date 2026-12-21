@@ -93,21 +93,25 @@ TF.birth = function (P) {
 // ---------- 조건부 특성(p2 3-11). 스탯은 바탕값(경지 배율을 뺀 값). 문턱은 엔진 스탯 분포에 맞췄다 ----------
 // [이름, 켜기, 끄기]. 높은 쪽은 서른 넘은 고수 백에 한둘(바탕값 140), 낮은 쪽은 다 자란 몸(열여덟)부터 본다
 const COND = [
-  ['천근역사', P => I().baseOf(P, '근력') >= 140, P => I().baseOf(P, '근력') < 130],
-  ['철근', P => I().baseOf(P, '근질') >= 140, P => I().baseOf(P, '근질') < 130],
-  ['질풍', P => I().baseOf(P, '순발') >= 140, P => I().baseOf(P, '순발') < 130],
-  ['천리마', P => I().baseOf(P, '지속') >= 140, P => I().baseOf(P, '지속') < 130],
-  ['신속', P => I().baseOf(P, '반응') >= 140, P => I().baseOf(P, '반응') < 130],
-  ['철인', P => I().baseOf(P, '체력') >= 140, P => I().baseOf(P, '체력') < 130],
-  ['육감', P => I().baseOf(P, '수읽기') >= 140, P => I().baseOf(P, '수읽기') < 130],
-  ['연체', P => I().baseOf(P, '유연') >= 140, P => I().baseOf(P, '유연') < 130],
-  ['박학', P => I().baseOf(P, '학식') >= 140, P => I().baseOf(P, '학식') < 130],
+  ['천근역사', P => P.age >= 12 && I().baseOf(P, '근력') >= 140, P => fell(P, '천근역사', '근력')],
+  ['철근', P => P.age >= 12 && I().baseOf(P, '근질') >= 140, P => fell(P, '철근', '근질')],
+  ['질풍', P => P.age >= 12 && I().baseOf(P, '순발') >= 140, P => fell(P, '질풍', '순발')],
+  ['천리마', P => P.age >= 12 && I().baseOf(P, '지속') >= 140, P => fell(P, '천리마', '지속')],
+  ['신속', P => P.age >= 12 && I().baseOf(P, '반응') >= 140, P => fell(P, '신속', '반응')],
+  ['철인', P => P.age >= 12 && I().baseOf(P, '체력') >= 140, P => fell(P, '철인', '체력')],
+  ['육감', P => P.age >= 12 && I().baseOf(P, '수읽기') >= 140, P => fell(P, '육감', '수읽기')],
+  ['연체', P => P.age >= 12 && I().baseOf(P, '유연') >= 140, P => fell(P, '연체', '유연')],
+  ['박학', P => P.age >= 12 && I().baseOf(P, '학식') >= 140, P => fell(P, '박학', '학식')],
   ['비실', P => P.age >= 18 && I().baseOf(P, '근력') <= 22, P => I().baseOf(P, '근력') > 35],
   ['허약', P => P.age >= 18 && I().baseOf(P, '체력') <= 22, P => I().baseOf(P, '체력') > 35],
   // 문맹: 열세 살까지 글을 못 깨친 아이. 가난한 집(재산 0~1)은 서당을 못 다녀 문턱이 높고, 세가·학자 집안에서는 나오지 않는다
   ['문맹', P => P.age >= 13 && P.age <= 30 && !lettered(P) && I().baseOf(P, '학식') <= (poorKid(P) ? 28 : 15), P => I().baseOf(P, '학식') > 40],
   ['노쇠', P => LIFE.oldAge(P) >= 65 && !I().hasTrait(P, '반로환동'), P => LIFE.oldAge(P) < 60 || I().hasTrait(P, '반로환동')],
 ];
+// 몸·머리의 높은 특성은 실제 스탯이 붙을 때보다 크게 꺾였을 때만 떨어진다(2026-12-21 플레이: 이류에 오르는 해에 바탕값의 나눗수가 커져 「천리마」「천근역사」「신속」「철인」이 한꺼번에 사라졌다가 몇 해 뒤 다시 붙었다).
+// 어린아이는 붙지 않는다(세 살에 「천리마」, 다섯 살에 「천근역사」가 붙었다)
+const COND_ST = { 천근역사: '근력', 철근: '근질', 질풍: '순발', 천리마: '지속', 신속: '반응', 철인: '체력', 육감: '수읽기', 연체: '유연', 박학: '학식' };
+const fell = (P, n, s) => { const at = (P.flags.condAt || {})[n]; return at != null ? (P.st[s] || 0) < at * 0.8 : I().baseOf(P, s) < 130 && P.realm < 2; };
 const lettered = P => { const o = P.origin || {}; return o.career === 'scholar' || (o.wealth || 0) >= 3 || /세가|학자|선비|서원|글방|훈장|관리|역관/.test(o.n || ''); };
 const poorKid = P => (P.origin || {}).wealth <= 1 && !(P.origin || {}).martial;
 const COND_WHY = {
@@ -121,7 +125,7 @@ function condYear(P) {
     const t = (G.TRAITS_COND || []).find(x => x.n === n); if (!t) continue;
     if (!has(n) && on(P)) {
       if (LIFE.traitClash(P.traits, t) || P.year - ((P.flags.lostT || {})[n] ?? -99) < 10) continue; // 사라진 지 열 해 안에는 다시 붙지 않는다
-      P.traits.push(t); if (LIFE.D) LIFE.D.traitOn(P, t);
+      P.traits.push(t); if (LIFE.D) LIFE.D.traitOn(P, t); if (COND_ST[n]) (P.flags.condAt || (P.flags.condAt = {}))[n] = P.st[COND_ST[n]] || 0;
       I().say(P, `${COND_WHY[n] || ''} 「${n}」${I().J(n, '이가').slice(-1)} ${t.good === 0 || ['비실', '허약', '문맹', '노쇠'].includes(n) ? '몸에 붙었다' : '생겼다'}.`, ['비실', '허약', '문맹', '노쇠'].includes(n) ? 'ng' : 'ok');
     } else if (has(n) && off(P)) {
       I().loseTrait(P, n, n === '문맹' ? '글자를 깨쳤다.' : n === '노쇠' ? '몸에 다시 기운이 돌았다.' : ['비실', '허약'].includes(n) ? '몸에 힘이 붙었다.' : P.age >= 45 ? '나이가 들며 몸이 예전 같지 않다.' : '한동안 몸을 놀렸더니 예전만 못하다.');
