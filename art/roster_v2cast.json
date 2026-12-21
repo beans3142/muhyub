@@ -4,392 +4,448 @@
   "ko": "ver 2 주연 위소청 · 어린 시절",
   "age": 11,
   "sex": "male",
-  "src": "_workspace/cast_growth/wisocheong/1_child.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wisocheong_0.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wisocheong_0.png"
  },
  {
   "id": "V2_wisocheong_s1",
   "ko": "ver 2 주연 위소청 · 후기지수",
   "age": 20,
   "sex": "male",
-  "src": "_workspace/cast_growth/wisocheong/2_rising.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wisocheong_1.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wisocheong_1.png"
  },
  {
   "id": "V2_wisocheong",
   "ko": "ver 2 주연 위소청 · 전성기(일대제자)",
   "age": 33,
   "sex": "male",
-  "src": "_workspace/cast_growth/wisocheong/3_prime.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wisocheong_2.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wisocheong_2.png"
  },
  {
   "id": "V2_wisocheong_s3",
   "ko": "ver 2 주연 위소청 · 중년(장로·가주·교주)",
   "age": 50,
   "sex": "male",
-  "src": "_workspace/cast_growth/wisocheong/4_middle.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wisocheong_3.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wisocheong_3.png"
  },
  {
   "id": "V2_wisocheong_s4",
   "ko": "ver 2 주연 위소청 · 노년",
   "age": 68,
   "sex": "male",
-  "src": "_workspace/cast_growth/wisocheong/5_old.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wisocheong_4.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wisocheong_4.png"
  },
  {
   "id": "V2_namgunghyeon_s0",
   "ko": "ver 2 주연 남궁현 · 어린 시절",
   "age": 11,
   "sex": "male",
-  "src": "_workspace/cast_growth/namgunghyeon/1_child.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_0.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_0.png"
  },
  {
   "id": "V2_namgunghyeon_s1",
   "ko": "ver 2 주연 남궁현 · 후기지수",
   "age": 20,
   "sex": "male",
-  "src": "_workspace/cast_growth/namgunghyeon/2_rising.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_1.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_1.png"
  },
  {
   "id": "V2_namgunghyeon",
   "ko": "ver 2 주연 남궁현 · 전성기(일대제자)",
   "age": 33,
   "sex": "male",
-  "src": "_workspace/cast_growth/namgunghyeon/3_prime.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_2.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_2.png"
  },
  {
   "id": "V2_namgunghyeon_s3",
   "ko": "ver 2 주연 남궁현 · 중년(장로·가주·교주)",
   "age": 50,
   "sex": "male",
-  "src": "_workspace/cast_growth/namgunghyeon/4_middle.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_3.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_3.png"
  },
  {
   "id": "V2_namgunghyeon_s4",
   "ko": "ver 2 주연 남궁현 · 노년",
   "age": 68,
   "sex": "male",
-  "src": "_workspace/cast_growth/namgunghyeon/5_old.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_4.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_namgunghyeon_4.png"
  },
  {
   "id": "V2_hyeokcheongi_s0",
   "ko": "ver 2 주연 혁천기 · 어린 시절",
   "age": 11,
   "sex": "male",
-  "src": "_workspace/cast_growth/hyeokcheongi/1_child.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_0.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_0.png"
  },
  {
   "id": "V2_hyeokcheongi_s1",
   "ko": "ver 2 주연 혁천기 · 후기지수",
   "age": 20,
   "sex": "male",
-  "src": "_workspace/cast_growth/hyeokcheongi/2_rising.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_1.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_1.png"
  },
  {
   "id": "V2_hyeokcheongi",
   "ko": "ver 2 주연 혁천기 · 전성기(일대제자)",
   "age": 33,
   "sex": "male",
-  "src": "_workspace/cast_growth/hyeokcheongi/3_prime.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_2.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_2.png"
  },
  {
   "id": "V2_hyeokcheongi_s3",
   "ko": "ver 2 주연 혁천기 · 중년(장로·가주·교주)",
   "age": 50,
   "sex": "male",
-  "src": "_workspace/cast_growth/hyeokcheongi/4_middle.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_3.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_3.png"
  },
  {
   "id": "V2_hyeokcheongi_s4",
   "ko": "ver 2 주연 혁천기 · 노년",
   "age": 68,
   "sex": "male",
-  "src": "_workspace/cast_growth/hyeokcheongi/5_old.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_4.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hyeokcheongi_4.png"
  },
  {
   "id": "V2_galmunyeong_s0",
   "ko": "ver 2 주연 갈문영 · 어린 시절",
   "age": 11,
   "sex": "female",
-  "src": "_workspace/cast_growth/galmunyeong/1_child.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_galmunyeong_0.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_galmunyeong_0.png"
  },
  {
   "id": "V2_galmunyeong_s1",
   "ko": "ver 2 주연 갈문영 · 후기지수",
   "age": 20,
   "sex": "female",
-  "src": "_workspace/cast_growth/galmunyeong/2_rising.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_galmunyeong_1.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_galmunyeong_1.png"
  },
  {
   "id": "V2_galmunyeong",
   "ko": "ver 2 주연 갈문영 · 전성기(일대제자)",
   "age": 33,
   "sex": "female",
-  "src": "_workspace/cast_growth/galmunyeong/3_prime.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_galmunyeong_2.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_galmunyeong_2.png"
  },
  {
   "id": "V2_galmunyeong_s3",
   "ko": "ver 2 주연 갈문영 · 중년(장로·가주·교주)",
   "age": 50,
   "sex": "female",
-  "src": "_workspace/cast_growth/galmunyeong/4_middle.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_galmunyeong_3.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_galmunyeong_3.png"
  },
  {
   "id": "V2_galmunyeong_s4",
   "ko": "ver 2 주연 갈문영 · 노년",
   "age": 68,
   "sex": "female",
-  "src": "_workspace/cast_growth/galmunyeong/5_old.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_galmunyeong_4.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_galmunyeong_4.png"
  },
  {
   "id": "V2_jinmuryang",
   "ko": "ver 2 삼신 진무량(검신) · 노년(현경이라 더 늙지 않는다)",
   "age": 70,
   "sex": "male",
-  "src": "_workspace/cast_growth/samsin/V2_jinmuryang.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_jinmuryang_2.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_jinmuryang_2.png"
  },
  {
   "id": "V2_dokgomu",
   "ko": "ver 2 삼신 독고무(도신) · 노년(현경이라 더 늙지 않는다)",
   "age": 66,
   "sex": "male",
-  "src": "_workspace/cast_growth/samsin/V2_dokgomu.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_dokgomu_2.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_dokgomu_2.png"
  },
  {
   "id": "V2_hyeokmujin",
   "ko": "ver 2 삼신 혁무진(마신) · 노년(현경이라 더 늙지 않는다)",
   "age": 62,
   "sex": "male",
-  "src": "_workspace/cast_growth/samsin/V2_hyeokmujin.png"
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hyeokmujin_2.png",
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hyeokmujin_2.png"
  },
  {
   "id": "V2_seokjin_s3",
   "ko": "석진 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 석진, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seokjin_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seokjin_3.png"
  },
  {
   "id": "V2_seokjin_s4",
   "ko": "석진 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 석진, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seokjin_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seokjin_4.png"
  },
  {
   "id": "V2_jegalyong_s3",
   "ko": "제갈용 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 제갈용, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_jegalyong_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_jegalyong_3.png"
  },
  {
   "id": "V2_jegalyong_s4",
   "ko": "제갈용 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 제갈용, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_jegalyong_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_jegalyong_4.png"
  },
  {
   "id": "V2_sindogyeom_s1",
   "ko": "신도겸 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 신도겸, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_sindogyeom_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_sindogyeom_1.png"
  },
  {
   "id": "V2_sindogyeom",
   "ko": "신도겸 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 신도겸, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_sindogyeom_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_sindogyeom_2.png"
  },
  {
   "id": "V2_sindogyeom_s3",
   "ko": "신도겸 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 신도겸, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_sindogyeom_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_sindogyeom_3.png"
  },
  {
   "id": "V2_sindogyeom_s4",
   "ko": "신도겸 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 신도겸, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_sindogyeom_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_sindogyeom_4.png"
  },
  {
   "id": "V2_seolbinghwa",
   "ko": "설빙화 3_prime",
   "age": 30,
   "sex": "female",
-  "prompt": "Imported completed portrait: 설빙화, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seolbinghwa_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seolbinghwa_2.png"
  },
  {
   "id": "V2_seolbinghwa_s3",
   "ko": "설빙화 4_middle",
   "age": 48,
   "sex": "female",
-  "prompt": "Imported completed portrait: 설빙화, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seolbinghwa_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seolbinghwa_3.png"
  },
  {
   "id": "V2_seolbinghwa_s4",
   "ko": "설빙화 5_old",
   "age": 68,
   "sex": "female",
-  "prompt": "Imported completed portrait: 설빙화, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seolbinghwa_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seolbinghwa_4.png"
  },
  {
   "id": "V2_widam_s0",
   "ko": "위담 1_child",
   "age": 12,
   "sex": "male",
-  "prompt": "Imported completed portrait: 위담, 1_child"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_widam_0.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_widam_0.png"
  },
  {
   "id": "V2_widam_s1",
   "ko": "위담 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 위담, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_widam_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_widam_1.png"
  },
  {
   "id": "V2_widam",
   "ko": "위담 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 위담, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_widam_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_widam_2.png"
  },
  {
   "id": "V2_widam_s3",
   "ko": "위담 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 위담, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_widam_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_widam_3.png"
  },
  {
   "id": "V2_widam_s4",
   "ko": "위담 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 위담, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_widam_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_widam_4.png"
  },
  {
   "id": "V2_seomunho_s1",
   "ko": "서문호 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 서문호, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seomunho_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seomunho_1.png"
  },
  {
   "id": "V2_seomunho",
   "ko": "서문호 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 서문호, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seomunho_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seomunho_2.png"
  },
  {
   "id": "V2_seomunho_s3",
   "ko": "서문호 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 서문호, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seomunho_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seomunho_3.png"
  },
  {
   "id": "V2_seomunho_s4",
   "ko": "서문호 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 서문호, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_seomunho_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_seomunho_4.png"
  },
  {
   "id": "V2_hwangboyeol",
   "ko": "황보열 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 황보열, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hwangboyeol_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hwangboyeol_2.png"
  },
  {
   "id": "V2_hwangboyeol_s3",
   "ko": "황보열 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 황보열, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hwangboyeol_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hwangboyeol_3.png"
  },
  {
   "id": "V2_hwangboyeol_s4",
   "ko": "황보열 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 황보열, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_hwangboyeol_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_hwangboyeol_4.png"
  },
  {
   "id": "V2_gongsoncheok_s0",
   "ko": "공손척 1_child",
   "age": 12,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 1_child"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_0.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_0.png"
  },
  {
   "id": "V2_gongsoncheok_s1",
   "ko": "공손척 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_1.png"
  },
  {
   "id": "V2_gongsoncheok",
   "ko": "공손척 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_2.png"
  },
  {
   "id": "V2_gongsoncheok_s3",
   "ko": "공손척 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_3.png"
  },
  {
   "id": "V2_gongsoncheok_s4",
   "ko": "공손척 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_gongsoncheok_4.png"
  },
  {
   "id": "V2_takbaljeong_s0",
   "ko": "탁발정 1_child",
   "age": 12,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 1_child"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_takbaljeong_0.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_takbaljeong_0.png"
  },
  {
   "id": "V2_takbaljeong_s1",
   "ko": "탁발정 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_takbaljeong_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_takbaljeong_1.png"
  },
  {
   "id": "V2_takbaljeong",
   "ko": "탁발정 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_takbaljeong_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_takbaljeong_2.png"
  },
  {
   "id": "V2_takbaljeong_s3",
   "ko": "탁발정 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_takbaljeong_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_takbaljeong_3.png"
  },
  {
   "id": "V2_takbaljeong_s4",
   "ko": "탁발정 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_takbaljeong_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_takbaljeong_4.png"
  },
  {
   "id": "V2_dangseol_s0",
@@ -436,119 +492,136 @@
   "ko": "뇌천붕 1_child",
   "age": 12,
   "sex": "male",
-  "prompt": "Imported completed portrait: 뇌천붕, 1_child"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_noecheonbung_0.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_noecheonbung_0.png"
  },
  {
   "id": "V2_noecheonbung_s1",
   "ko": "뇌천붕 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 뇌천붕, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_noecheonbung_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_noecheonbung_1.png"
  },
  {
   "id": "V2_noecheonbung",
   "ko": "뇌천붕 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 뇌천붕, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_noecheonbung_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_noecheonbung_2.png"
  },
  {
   "id": "V2_noecheonbung_s3",
   "ko": "뇌천붕 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 뇌천붕, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_noecheonbung_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_noecheonbung_3.png"
  },
  {
   "id": "V2_noecheonbung_s4",
   "ko": "뇌천붕 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 뇌천붕, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_noecheonbung_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_noecheonbung_4.png"
  },
  {
   "id": "V2_guyangcheok_s0",
   "ko": "구양척 1_child",
   "age": 12,
   "sex": "male",
-  "prompt": "Imported completed portrait: 구양척, 1_child"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_guyangcheok_0.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_guyangcheok_0.png"
  },
  {
   "id": "V2_guyangcheok_s1",
   "ko": "구양척 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 구양척, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_guyangcheok_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_guyangcheok_1.png"
  },
  {
   "id": "V2_guyangcheok",
   "ko": "구양척 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 구양척, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_guyangcheok_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_guyangcheok_2.png"
  },
  {
   "id": "V2_guyangcheok_s3",
   "ko": "구양척 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 구양척, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_guyangcheok_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_guyangcheok_3.png"
  },
  {
   "id": "V2_guyangcheok_s4",
   "ko": "구양척 5_old",
   "age": 68,
   "sex": "male",
-  "prompt": "Imported completed portrait: 구양척, 5_old"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_guyangcheok_4.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_guyangcheok_4.png"
  },
  {
   "id": "V2_wongak_s0",
   "ko": "원각 1_child",
   "age": 12,
   "sex": "male",
-  "prompt": "Imported completed portrait: 원각, 1_child"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wongak_0.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wongak_0.png"
  },
  {
   "id": "V2_wongak_s1",
   "ko": "원각 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 원각, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wongak_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wongak_1.png"
  },
  {
   "id": "V2_wongak",
   "ko": "원각 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 원각, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wongak_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wongak_2.png"
  },
  {
   "id": "V2_wongak_s3",
   "ko": "원각 4_middle",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 원각, 4_middle"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_wongak_3.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_wongak_3.png"
  },
  {
   "id": "V2_danmokhwi_s0",
   "ko": "단목휘 1_child",
   "age": 12,
   "sex": "male",
-  "prompt": "Imported completed portrait: 단목휘, 1_child"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_danmokhwi_0.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_danmokhwi_0.png"
  },
  {
   "id": "V2_danmokhwi_s1",
   "ko": "단목휘 2_rising",
   "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 단목휘, 2_rising"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_danmokhwi_1.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_danmokhwi_1.png"
  },
  {
   "id": "V2_danmokhwi",
   "ko": "단목휘 3_prime",
   "age": 30,
   "sex": "male",
-  "prompt": "Imported completed portrait: 단목휘, 3_prime"
+  "prompt": "2026-12-21 redo_1216 round 8 skill version (user: 나머지 20명도 새 그림체로, 진행해). _workspace/cast_growth/redo_1216/cut/s8_danmokhwi_2.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s8_danmokhwi_2.png"
  },
  {
   "id": "V2_dangsomi_s0",
