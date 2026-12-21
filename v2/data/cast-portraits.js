@@ -383,6 +383,10 @@ window.V2_CAST_PORTRAITS = {
       [
         3,
         "V2_wongak_s3"
+      ],
+      [
+        4,
+        "V2_wongak_s4"
       ]
     ]
   },
@@ -456,6 +460,14 @@ window.V2_CAST_PORTRAITS = {
       [
         2,
         "V2_danmokhwi"
+      ],
+      [
+        3,
+        "V2_danmokhwi_s3"
+      ],
+      [
+        4,
+        "V2_danmokhwi_s4"
       ]
     ]
   },

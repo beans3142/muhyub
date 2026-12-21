@@ -9166,6 +9166,14 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.984
  },
+ "V2_wongak_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "V2_wongak",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.943
+ },
  "V2_danmokhwi_s0": {
   "age": 12,
   "sex": "m",
@@ -9189,6 +9197,22 @@ window.PORTRAIT_META = {
   "cm": 183,
   "build": "slim",
   "fh": 0.861
+ },
+ "V2_danmokhwi_s3": {
+  "age": 49,
+  "sex": "m",
+  "line": "V2_danmokhwi",
+  "cm": 183,
+  "build": "slim",
+  "fh": 0.971
+ },
+ "V2_danmokhwi_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "V2_danmokhwi",
+  "cm": 181,
+  "build": "slim",
+  "fh": 0.951
  },
  "V2_dangsomi_s0": {
   "age": 8,

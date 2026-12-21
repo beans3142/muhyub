@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 767장 중 455장 있음.
+전체 770장 중 458장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (91/92)
 
@@ -649,7 +649,7 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (158/158)
+## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (161/161)
 
 원본 `art/roster_v2cast.json`
 
@@ -730,9 +730,12 @@
 | V2_wongak_s1 | 원각 2_rising ·  | 20 | 남 | 있음 |
 | V2_wongak | 원각 3_prime ·  | 30 | 남 | 있음 |
 | V2_wongak_s3 | 원각 4_middle ·  | 48 | 남 | 있음 |
+| V2_wongak_s4 | 원각 5_old ·  | 70 | 남 | 있음 |
 | V2_danmokhwi_s0 | 단목휘 1_child ·  | 12 | 남 | 있음 |
 | V2_danmokhwi_s1 | 단목휘 2_rising ·  | 20 | 남 | 있음 |
 | V2_danmokhwi | 단목휘 3_prime ·  | 30 | 남 | 있음 |
+| V2_danmokhwi_s3 | 단목휘 4_middle ·  | 49 | 남 | 있음 |
+| V2_danmokhwi_s4 | 단목휘 5_old ·  | 69 | 남 | 있음 |
 | V2_dangsomi_s0 | 당소미 1_child ·  | 8 | 여 | 있음 |
 | V2_dangsomi_s1 | 당소미 2_rising ·  | 20 | 여 | 있음 |
 | V2_dangsomi | 당소미 3_prime ·  | 32 | 여 | 있음 |

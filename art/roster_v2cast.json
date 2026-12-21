@@ -530,6 +530,14 @@
   "prompt": "Imported completed portrait: 원각, 4_middle"
  },
  {
+  "id": "V2_wongak_s4",
+  "ko": "원각 5_old",
+  "age": 70,
+  "sex": "male",
+  "prompt": "2026-12-22 redo_1216 round 9 three.js draft, fills a missing age stage (user: 고른 걸로 넣기). _workspace/cast_growth/redo_1216/cut/s9_r9_wongak70_C.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s9_r9_wongak70_C.png"
+ },
+ {
   "id": "V2_danmokhwi_s0",
   "ko": "단목휘 1_child",
   "age": 12,
@@ -549,6 +557,22 @@
   "age": 30,
   "sex": "male",
   "prompt": "Imported completed portrait: 단목휘, 3_prime"
+ },
+ {
+  "id": "V2_danmokhwi_s3",
+  "ko": "단목휘 4_middle",
+  "age": 49,
+  "sex": "male",
+  "prompt": "2026-12-22 redo_1216 round 9 skill version, fills a missing age stage (user: 고른 걸로 넣기). _workspace/cast_growth/redo_1216/cut/s9_r9_danmok49_B.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s9_r9_danmok49_B.png"
+ },
+ {
+  "id": "V2_danmokhwi_s4",
+  "ko": "단목휘 5_old",
+  "age": 69,
+  "sex": "male",
+  "prompt": "2026-12-22 redo_1216 round 9 skill version, fills a missing age stage (user: 고른 걸로 넣기). _workspace/cast_growth/redo_1216/cut/s9_r9_danmok69_B.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/s9_r9_danmok69_B.png"
  },
  {
   "id": "V2_dangsomi_s0",

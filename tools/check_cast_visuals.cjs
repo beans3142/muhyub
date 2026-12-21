@@ -14,7 +14,9 @@ const p = { v2: {}, year: 1513, bonds: [] };
 assert.equal(ctx.npcFace({ name: '당소미', v2id: 'pr_dang_somi' }, p), 'V2_dangsomi_s1');
 assert.equal(ctx.npcFace({ name: '위소청' }, { ...p, year: 1505 }), 'V2_wisocheong_s0');
 assert.equal(ctx.npcFace({ name: '위소청' }, { ...p, year: 1560 }), 'V2_wisocheong_s4');
-assert.equal(ctx.npcFace({ name: '단목휘' }, { ...p, year: 1617 }), 'V2_danmokhwi');
+assert.equal(ctx.npcFace({ name: '단목휘' }, { ...p, year: 1617 }), 'V2_danmokhwi_s4');
+assert.equal(ctx.npcFace({ name: '단목휘' }, { ...p, year: 1597 }), 'V2_danmokhwi_s3');
+assert.equal(ctx.npcFace({ name: '원각' }, { ...p, year: 1570 }), 'V2_wongak_s4');
 assert.equal(ctx.npcFace({ name: '신도겸' }, { ...p, year: 1513 }), 'V2_sindogyeom_s3');
 assert.equal(ctx.npcFace({ name: '아무개' }, p), 'ordinary');
 assert.equal(ctx.npcFace({name:'단목휘',age:8},{...p,year:ctx.V2_CAST_PORTRAITS['단목휘'].born+8}), 'V2_danmokhwi_s0');
@@ -42,5 +44,5 @@ for (const [name, c] of Object.entries(ctx.V2_CAST_PORTRAITS)) {
   }
 }
 assert.equal(people, 37);
-assert.equal(images, 158);
+assert.equal(images, 161);
 console.log(`cast visuals passed: 37 themes, ${people} illustrated leads, ${images} complete image pairs; ages, partial sets, peers, disguises, v1 fallback`);
