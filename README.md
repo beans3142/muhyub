@@ -16,9 +16,9 @@
 python -m http.server 8886 --bind 127.0.0.1
 ```
 
-V2: <http://127.0.0.1:8886/v2/index.html> · V1: <http://127.0.0.1:8886/index.html>
+게임: <http://127.0.0.1:8886/v2/index.html> (루트 `index.html`은 이 화면으로 넘긴다)
 
-실서비스의 명시적 V2 진입 파일은 <https://daehoon.games/muhyub/v2/index.html>이다. `v3.html`은 별도 엔진이 아니라 루트로 보내는 호환 진입점이다.
+2026-12-22부터 v2가 기본 화면이다. <https://daehoon.games/muhyub/>는 <https://daehoon.games/muhyub/v2/index.html>로 넘어간다. v1은 닫았고 원본은 `v1/index.html`에 보관만 한다(어디서도 링크하지 않고 검색 제외). 엔진 검사 도구 일부가 이 파일의 스크립트 목록을 읽는다. `v3.html`은 루트로 보내는 호환 진입점이다. 배포 전 캐시 버전은 `node tools/stamp.js`가 `v2/index.html`에 새로 붙인다.
 
 ## 수정 시작점
 

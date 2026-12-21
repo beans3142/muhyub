@@ -4,7 +4,7 @@
 global.window = global;
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 const RAW = process.argv.includes('--raw');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) { if (m[1] === 'ui/core.js') continue; if (RAW && m[1] === 'engine/choice.js') continue; require(path.join(root, m[1])); }
 LIFE.init();

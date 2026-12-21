@@ -5,7 +5,7 @@
 global.window = global;
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..') + '/';
-const html = fs.readFileSync(R + 'index.html', 'utf8');
+const html = fs.readFileSync(R + 'v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) { if (/tonebook/.test(m[1])) continue; require(R + m[1]); }
 const L = global.LIFE; L.init();
 const KW = {

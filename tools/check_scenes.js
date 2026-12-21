@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(root, m[1]));
 LIFE.init();
 const SP = LIFE.SP, TPL = new Map(LIFE.TPL.map(t => [t.id, t]));

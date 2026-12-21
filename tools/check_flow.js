@@ -3,7 +3,7 @@
 // 실행: node tools/check_flow.js [생 수] [--samples]
 global.window = global;
 const path = require('path');
-const html = require('fs').readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = require('fs').readFileSync(path.join(__dirname, '..', 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', m[1]));
 const LIFE = global.LIFE; LIFE.init();
 const G = global;

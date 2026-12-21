@@ -3,7 +3,7 @@ require('../v2/combat/engine/conditions.js');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cp=require('node:child_process');global.window=global;
 const root=path.join(__dirname,'..'),baseline=process.env.BASELINE==='1';
 const read=file=>baseline?cp.execFileSync('git',['show','HEAD:'+file],{cwd:root,encoding:'utf8',maxBuffer:32*1024*1024}):fs.readFileSync(path.join(root,file),'utf8');
-const html=read('index.html');for(const [,file]of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g))vm.runInThisContext(read(file),{filename:file});
+const html=read('v1/index.html');for(const [,file]of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g))vm.runInThisContext(read(file),{filename:file});
 LIFE.init();const N=+(process.argv[2]||24),rows=[];
 for(let i=0;i<N;i++){
  const P=LIFE.create({seed:4000+i*7919,noWorld:true,custom:{year:1490,origin:'tang_178',apt:{근골:85,오성:85,심성:85,풍모:70,기연:70},traits:['b_0']}});P.auto=true;

@@ -3,7 +3,7 @@
 global.window = global;
 const path = require('path'), fs = require('fs');
 const R = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(R, 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(R, m[1]));
 const S = global.LIFE.SCENES || {};
 const q = t => (String(t).match(/"[^"]{2,}"/g) || []).length;

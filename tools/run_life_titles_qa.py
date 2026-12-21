@@ -3,7 +3,7 @@ import subprocess,concurrent.futures,json,hashlib,time,datetime
 R=Path(__file__).resolve().parent.parent;O=R/'artifacts/qa-life-titles'
 def now():return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def source():
- names=set(subprocess.check_output(['git','ls-files','data','engine','ui','v2','index.html'],cwd=R,text=True).splitlines());names.update(['engine/foundation.js','engine/epithet-provenance.js'])
+ names=set(subprocess.check_output(['git','ls-files','data','engine','ui','v2','index.html','v1/index.html'],cwd=R,text=True).splitlines());names.update(['engine/foundation.js','engine/epithet-provenance.js'])
  files={p:hashlib.sha256((R/p).read_bytes()).hexdigest()for p in sorted(names)if p.endswith(('.js','.html'))}
  return {'sha256':hashlib.sha256(json.dumps(files,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'files':files}
 jobs=[('unit',['node','tools/check_life_titles.cjs']),('depth',['node','tools/check_depth.js']),('progression',['node','tools/check_realm_progression.js']),('realms',['node','tools/check_initial_realms.js']),('statuses',['node','tools/check_statuses.cjs']),('tournaments',['node','tools/check_tournaments.cjs']),('branches',['node','tools/check_event_branches.js']),('gate',['node','tools/v2_gate.js','32']),('absorption',['node','tools/measure_foundation.cjs']),('browser',['node','tools/e2e_life_titles.cjs']),('captures',['node','tools/capture_life_titles.cjs','after'])]

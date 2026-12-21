@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
 global.window = global;
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) { const src = m[1]; if (!/^(data|engine|v2\/data|v2\/engine)\//.test(src) || /scenekinds/.test(src)) continue; require(path.join(root, src)); }
 global.LIFE.init();
 const L = global.LIFE, PL = L.PL, T = L.TPL || [];

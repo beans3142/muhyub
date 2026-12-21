@@ -1,7 +1,7 @@
 // 특성이 얼마나 자주 붙고 사라지는지 센다. 실행: node tools/audit_traits.js [생 수]
 global.window = global;
 const path = require('path'), fs = require('fs');
-const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) /* 화면 스크립트(ui/)는 document가 있어야 돈다 */ require(path.join(root, m[1]));
 const LIFE = global.LIFE; LIFE.init();
 const NEW = new Set([...LIFE.MK.RULES, ...LIFE.MK.MARKS].map(r => r.n).concat(LIFE.MK.SQ.map(x => x[1])));

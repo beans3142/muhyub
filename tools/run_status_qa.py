@@ -4,7 +4,7 @@ import concurrent.futures,subprocess,hashlib,json,time,datetime,os
 ROOT=Path(__file__).resolve().parent.parent;OUT=ROOT/'artifacts/qa-status';OUT.mkdir(exist_ok=True)
 def now():return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec='seconds')
 def fingerprint():
- rows=subprocess.check_output(['git','ls-files','engine','data','ui','v2','index.html'],cwd=ROOT,text=True).splitlines()
+ rows=subprocess.check_output(['git','ls-files','engine','data','ui','v2','index.html','v1/index.html'],cwd=ROOT,text=True).splitlines()
  rows=sorted(set([p for p in rows if p.endswith(('.js','.html'))]+['engine/statuses.js','ui/statuses.js','v2/combat/draft/status-ui.js']))
  files={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in rows}
  return {'sha256':hashlib.sha256(json.dumps(files,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest(),'files':files}

@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, Set, localStorage: { getItem: () => null }, document: {addEventListener(){}}, addEventListener(){}, location: { hostname: 'check', search: '', href: '' } }); // ui/account.js가 location.hostname을 본다
 ctx.window = ctx;
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) if(!/^ui\/(relationships|statuses|cutscenes|account)\.js$/.test(file))vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
 // 옷 바리에이션 필터(~v1~v3 색, ~t1·t2 짙고 옅음, d 때)는 그림 고르기와 따로 검사한다
 const GEN = /[~+](?:v\d|t\d|d|h[ksb]|s[tp]2?)(?=[+]|$)/g;

@@ -3,7 +3,7 @@
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, Set, Map, localStorage: { getItem: () => null, setItem() {} }, document: {} }); ctx.window = ctx;
-for (const [, f] of fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+for (const [, f] of fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const R = s => vm.runInContext(s, ctx), N = +(process.argv[2] || 120), LIFE = ctx.LIFE; LIFE.init && LIFE.init();
 const face = R('npcFace'), facDef = R('L.facDef'), plain = id => String(id || '').split('~')[0];
 const out = { 정: { people: 0, dupPeople: 0, use: {}, roles: {} }, 사: { people: 0, dupPeople: 0, use: {}, roles: {} }, 마: { people: 0, dupPeople: 0, use: {}, roles: {} } };

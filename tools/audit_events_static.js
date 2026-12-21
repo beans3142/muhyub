@@ -3,7 +3,7 @@
 global.window = global;
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (!/^ui\//.test(m[1])) require(path.join(root, m[1])); // 화면 파일은 DOM이 있어야 돈다
 LIFE.init();
 const SHOW = process.argv.includes('--show');

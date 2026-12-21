@@ -5,7 +5,7 @@
 const fs = require('node:fs'), path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine)\//.test(m[1]) && !/handtags/.test(m[1])) require(path.join(root, m[1]));
 LIFE.init();
 const RULES = [

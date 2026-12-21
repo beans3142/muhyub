@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'v1', 'index.html'), 'utf8');
 const guard = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes('location.pathname'));
 assert(guard, 'restore the subpath redirect before loading relative scripts');
 assert(guard.index < html.indexOf('<script src='));

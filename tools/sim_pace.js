@@ -2,7 +2,7 @@
 // 열여덟 살 때의 처지(명문 정식·작은 문파 정식·교·세가·기타 소속·무소속)로 나눠 삼류·이류·일류·절정에 처음 오른 나이(하위 사분·중앙·상위 사분)와, 이류에서 일류로 못 간 해에 막힌 축을 센다.
 // 갈림길은 엔진의 자동 선택을 따르고, 「앞으로 몇 해」에서는 무공·사문 일을 고른다
 const fs=require('fs'),path=require('path');global.window=global;const root=path.join(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');for(const m of html.matchAll(/<script src="([^"?]+)/g)) if(/^(data|engine)\//.test(m[1])) require(path.join(root,m[1]));
+const html=fs.readFileSync(path.join(root, 'v1', 'index.html'),'utf8');for(const m of html.matchAll(/<script src="([^"?]+)/g)) if(/^(data|engine)\//.test(m[1])) require(path.join(root,m[1]));
 LIFE.init();
 const ORIG=(process.argv[3]||'sect_wudang,huashan_124,demon_188,gang,bandit,farmer_강남,merchant,military').split(',');
 const N=+process.argv[2]||8, AX=['내공','깨달음','몸','운용','숙련','관문'];

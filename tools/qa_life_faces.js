@@ -3,7 +3,7 @@
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, Set, Map, localStorage: { getItem: () => null, setItem() {} }, document: {} }); ctx.window = ctx;
-for (const [, f] of fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+for (const [, f] of fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const R = s => vm.runInContext(s, ctx), [T, NN, AGE] = [process.argv[2] || '마', +(process.argv[3] || 4), +(process.argv[4] || 999)], LIFE = ctx.LIFE; LIFE.init && LIFE.init();
 const face = R('npcFace'), age = R('npcAge'), facDef = R('L.facDef'), out = [];
 for (let i = 0; i < 3000 && out.length < NN; i++) {

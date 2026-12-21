@@ -7,7 +7,7 @@ const fs = require('node:fs'), vm = require('node:vm'), path = require('node:pat
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, Set, Map, localStorage: { getItem: () => null, setItem() {} }, document: {} });
 ctx.window = ctx;
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
 const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 60), ROWS = args.includes('--rows');
 // 그림 설명(로스터 ko)

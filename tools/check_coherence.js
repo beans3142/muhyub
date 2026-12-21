@@ -4,7 +4,7 @@
 global.window = global;
 const path = require('path');
 // 화면과 같은 데이터를 쓴다: index.html의 스크립트 목록을 그대로 읽는다
-const html = require('fs').readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = require('fs').readFileSync(path.join(__dirname, '..', 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', m[1]));
 const LIFE = global.LIFE; LIFE.init();
 const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 300), SAMPLES = args.includes('--samples');

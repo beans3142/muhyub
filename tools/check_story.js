@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const match of html.matchAll(/<script src="([^"?]+)/g)) {
   assert(fs.existsSync(path.join(root, match[1])), `missing script ${match[1]}`);
   if (!match[1].startsWith('ui/')) require(path.join(root, match[1]));

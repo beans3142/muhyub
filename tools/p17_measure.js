@@ -3,7 +3,7 @@
 global.window = global;
 const path = require('path'), fs = require('fs');
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(root, m[1]));
 const LIFE = global.LIFE; if (process.env.NOD) LIFE.D = null; if (process.env.DSKIP && LIFE.D) LIFE.D.skip = process.env.DSKIP.split(','); LIFE.init();
 const args = process.argv.slice(2).filter(a => /^\d+$/.test(a)).map(Number);

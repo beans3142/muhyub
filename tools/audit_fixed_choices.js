@@ -4,7 +4,7 @@
 global.window = global;
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) { if (m[1] === 'ui/core.js') continue; require(path.join(root, m[1])); }
 LIFE.init();
 const N = +(process.argv.find(a => /^\d+$/.test(a)) || 40), ALL = process.argv.includes('--all');
