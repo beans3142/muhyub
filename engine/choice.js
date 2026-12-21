@@ -21,7 +21,7 @@ const hint = o => Array.isArray(o) ? plain(o[1] || '') : '';
 const SRC_W = { grudge: 3.6, side: 3.4, intel: 2.6, gap: 2.4, fame: 2.2, fac: 4, bent: 3.6, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 };
 const keyOf = t => plain(t).replace(/「[^」]*」/g, '「」').replace(/\([^)]*\)/g, '').replace(/[0-9,]+/g, '#').replace(/\s+/g, ' ').trim();
 const handOfC = c => { if (!c) return null; if (c._hand) return c._hand; const B = LIFE.BENT; if (!B) return null; const h = B.handOf(Object.assign({}, c, { _src: null })); return h === '모질게' && /숨통|목을 벤|죽인다|죽여|끝장/.test(String(c.t || '')) ? '죽임' : h; };
-CHX.handOf = handOfC;
+CHX.handOf = handOfC; CHX.tagOf = (t, c) => tagOf(t, c);
 // 사건 틀의 바탕 길은 꼬리표 표(data/handtags.js, tools/hand_tags.js가 만들고 글을 읽어 매긴 것)를 먼저 본다. 선택지 글의 {who}는 채워져 오니 틀 글과 견줄 때 비워 둔다
 const tagOf = (t, c) => { const T = G_.HAND_TAGS; if (!T || !t || !t.ch) return null; let k = t.ch.indexOf(c); if (k < 0) { const ct = String(c.t || ''); k = t.ch.findIndex(x => { const xt = String(x.t || ''); if (xt === ct) return true; if (!/\{who\}/.test(xt)) return false; const [a, b] = xt.split('{who}'); return ct.startsWith(a) && ct.endsWith(b.split('{who}')[0] === b ? b : ''); }); } if (k < 0) return null; return (G_.HAND_FIX && G_.HAND_FIX[`${t.id}#${k}`]) || T[`${t.id}#${k}`] || null; };
 const G_ = typeof window !== 'undefined' ? window : globalThis;
