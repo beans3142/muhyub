@@ -9172,7 +9172,7 @@ window.PORTRAIT_META = {
   "line": "V2_wongak",
   "cm": 170,
   "build": "normal",
-  "fh": 0.943
+  "fh": 0.954
  },
  "V2_danmokhwi_s0": {
   "age": 12,
@@ -9212,7 +9212,7 @@ window.PORTRAIT_META = {
   "line": "V2_danmokhwi",
   "cm": 181,
   "build": "slim",
-  "fh": 0.951
+  "fh": 0.96
  },
  "V2_dangsomi_s0": {
   "age": 8,
