@@ -704,9 +704,17 @@ function* sectYear(P, cnt) {
   // 입문 3년째 기초 시험
   if (!m.test1 && P.year - m.since >= 3 && m.rank <= 1) {
     m.test1 = P.year;
-    const r = X.check(P, null, 50 + (f.prestige || 1) * 5, (apt(P, '근골') + apt(P, '오성') - 100) / 4, '입문');
+    // 세가의 핏줄은 가숙에 들기 전부터 집에서 기초를 받는다. 무인인 부모가 살아 있으면 그 몫이 크다(2026-12-22 사용자: 대세가 방계면 가문 지원을 당연히 받아야 한다)
+    const blood = f.lad === 'clan' && ['직계', '방계'].includes(m.kind), home = blood ? X.relPeople(P, ['아버지', '어머니']).find(b => b.alive !== false && !b.gone && (b.realm || 0) >= 2) : null;
+    // 핏줄은 집에서 미리 닦고 들어오니 대개 붙는다. 두 번 떨어진 핏줄은 집안이 끝까지 붙들어 세 번째에는 넘긴다(가문의 아이를 기초에서 내버리지 않는다)
+    const r0 = X.check(P, null, 50 + (f.prestige || 1) * 5, (apt(P, '근골') + apt(P, '오성') - 100) / 4 + (home ? 28 : blood ? 18 : 0), '입문');
+    // 이미 이류 이상인 몸이 기초에서 떨어지는 일은 없다(일류가 된 아이가 기초 시험에 두 번 떨어지던 것을 고침)
+    const r = (blood && (m.t1fail || 0) >= 2) || (P.realm || 0) >= 2 ? Object.assign({}, r0, { ok: true }) : r0;
     X.say(P, `${f.n}의 기초 시험을 ${m.t1fail ? (m.t1fail >= 2 ? '세 번째로 ' : '다시 ') : ''}치렀다.`, 'path');
-    if (r.ok) { X.say(P, `통과했다. ${f.lad === 'clan' ? '사촌들' : '사형들'}의 눈빛이 달라졌다.`, 'ok'); X.promote(P, 'merit'); } else { m.t1fail = (m.t1fail || 0) + 1; if (m.t1fail >= 3) { X.say(P, '세 번째로 떨어졌다. 사형들은 더는 묻지 않는다. 기초는 기초대로 두고 내 길을 가기로 했다.', 'ng'); } else { X.say(P, m.t1fail === 2 ? '또 떨어졌다. 사제들이 먼저 붙어 나가는 것을 보았다.' : '떨어졌다. 한 해를 더 기초로 보내야 한다.', 'ng'); m.test1 = null; m.since = P.year - 2; } }
+    const homeRel = home ? (home.rels.includes('아버지') ? '아버지' : '어머니') : '';
+    if (r.ok && !r0.ok && (P.realm || 0) >= 2) { X.say(P, `통과했다. 교두는 몇 수를 받아 보더니 더 볼 것 없다며 손을 내저었다.`, 'ok'); X.promote(P, 'merit'); }
+    else if (r.ok && !r0.ok) { X.say(P, `세 번째에야 겨우 붙었다. 교두가 고개를 저으면서도 이름을 올려 주었다. ${home ? `${X.J(homeRel, '이가')} 두 해 동안 밤마다 붙들어 준 덕이었다.` : '집안 어른들이 끝까지 내 몫을 챙겨 준 덕이었다.'}`, 'ok'); X.promote(P, 'merit'); }
+    else if (r.ok) { X.say(P, `통과했다. ${f.lad === 'clan' ? '사촌들' : '사형들'}의 눈빛이 달라졌다.`, 'ok'); X.promote(P, 'merit'); } else { m.t1fail = (m.t1fail || 0) + 1; if (m.t1fail >= 3) { X.say(P, `세 번째로 떨어졌다. ${f.lad === 'clan' ? '집안 어른들' : '사형들'}은 더는 묻지 않는다. 기초는 기초대로 두고 내 길을 가기로 했다.`, 'ng'); } else { X.say(P, (m.t1fail === 2 ? `또 떨어졌다. ${f.lad === 'clan' ? '어린 사촌들' : '사제들'}이 먼저 붙어 나가는 것을 보았다.` : '떨어졌다. 한 해를 더 기초로 보내야 한다.') + (home ? (m.t1fail === 2 ? ` ${X.J(homeRel, '은는')} 이번에는 꾸짖지 않았다. 다음 날부터 새벽마다 나를 깨워 뒷마당으로 데려갔다.` : ` 그날 밤 ${X.J(homeRel, '이가')} 마당에 불을 밝히고 내 손목을 다시 잡아 주었다. "가숙 교두가 짚은 데부터 다시 하자."`) : ''), 'ng'); m.test1 = null; m.since = P.year - 2; } }
     return;
   }
   // 사형제 대련: 내문 이후 세 해마다. 다친 제자는 낫기 전까지 대련에 세우지 않는다(2026-12-03 사용자 지적: 내상 입었는데 사문에서 계속 비무)

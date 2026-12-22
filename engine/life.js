@@ -6,7 +6,9 @@
 const LIFE = {};
 
 // ---------- 굴림 ----------
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// 난수의 속 상태를 꺼내고 넣을 수 있다(이어하기가 생을 저장할 때 rngAt으로 읽고, 되살릴 때 rng(0, 상태)로 다시 만든다)
+function rng(seed, at) { let a = at != null ? at | 0 : seed >>> 0; const f = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; Object.defineProperty(f, 'rngAt', { get: () => a, enumerable: false }); return f; }
+LIFE.rng = rng;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function J(w, p) {
   w = String(w); const base = w.replace(/\s*\([^)]*\)$/, '').replace(/[」』"]$/, '').replace(/<[^>]+>/g, ''); const c = base.charCodeAt(base.length - 1), has = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
@@ -2815,10 +2817,12 @@ function birthFamily(P) {
   const hf0 = og.join && og.join[0] && facDef(og.join[0]);
   const house = hf0 && (og.rank || 0) >= 1 && ['sect', 'clan', 'demon', 'shadow', 'beggar'].includes(hf0.lad) ? hf0 : null;
   const hp = house ? Math.min(3, Math.max(1, house.prestige || 1)) + ((og.rank || 0) >= 4 ? 1 : 0) : 0;
-  const famBand = key => !house ? (og.martial ? [1, 3] : [0, 0]) : key === '아버지' ? ((og.rank || 0) >= 4 ? [6, 6] : [Math.min(5, 2 + hp), Math.min(5, 3 + hp)]) : [Math.min(4, hp), Math.min(4, 1 + hp)];
+  // 세가의 방계·서자 집(2026-12-22 사용자: 당가 방계인데 부모가 삼류). 본가만은 못해도 그 집 핏줄로 가문의 과정을 밟은 무인이다. 아버지는 이류~일류, 어머니는 무가에서 온 사람
+  const side = !house && hf0 && hf0.lad === 'clan' && og.martial && /방계|서자/.test(og.n || '') ? hf0 : null;
+  const famBand = key => side ? (key === '아버지' ? ((side.prestige || 1) >= 2 ? [2, 3] : [2, 2]) : [1, 2]) : !house ? (og.martial ? [1, 3] : [0, 0]) : key === '아버지' ? ((og.rank || 0) >= 4 ? [6, 6] : [Math.min(5, 2 + hp), Math.min(5, 3 + hp)]) : [Math.min(4, hp), Math.min(4, 1 + hp)];
   for (const [key, sex] of [['아버지', 'm'], ['어머니', 'f']]) {
     const n = makeNpc(P, key, [0, 0], { sex, surname: key === '아버지' ? P.surname : undefined, martial: !!og.martial || !!house, band: famBand(key) });
-    if (house) { n.fid = house.id; n.org = house.n; n.martial = true; }
+    if (house || side) { n.fid = (house || side).id; n.org = (house || side).n; n.martial = true; }
     n.age = 22 + Math.floor(P.R() * 15); n.home = P.home; n.career = og.career; n.family = true;
     n.married = P.year;
     n.temper = pk(P, G.PARENT_TEMPER); n.backstory = sex === 'm' ? pk(P, G.FATHER_STORY[og.martial ? 'martial' : og.wealth >= 3 ? 'rich' : og.wealth >= 1 ? 'mid' : 'poor']) : pk(P, G.MOTHER_STORY);
@@ -2952,8 +2956,7 @@ function sagaStart(P) {
   if (!forced && P.R() >= Math.min(0.6, 0.28 * ow)) return;
   const def = (P.opts.custom && G.SAGAS.find(s => s.id === P.opts.custom.saga)) || wpick(P, G.SAGAS, s => (SAGA_LOT[s.id] && (P.member || (P.origin.join && P.origin.join.length)) ? 0 : 1) * (s.w || 1) * (s.fit ? s.fit(P) : 1) * ((P.origin.saga || {})[s.id] || 1) * ((P.sagaWeights || {})[s.id] || 1));
   const S = P.saga = { def, cast: {}, flags: {}, chapter: def.ch[0].id, lastAge: 0, history: [], end: null };
-  S.alive = k => !!(storyPerson(P, k) && storyPerson(P, k).alive);
-  S.rel = (k, rel) => !!(storyPerson(P, k) && storyPerson(P, k).rels.includes(rel));
+  sagaBind(P, S);
   for (const [key, c] of Object.entries(def.cast)) {
     const sex = c.opposite ? (P.sex === 'm' ? 'f' : 'm') : c.sex;
     const n = makeNpc(P, c.role, [0, 0], Object.assign({ band: c.band, sex }, (c.mirror || c.peer) && clanHome(P) ? { surname: P.surname } : {}));
@@ -9648,7 +9651,7 @@ function* year(P) {
   const later = []; let loopMo = 1; P._sayLater = [];
   const step = (g, v) => { const pm = P._parkMo; P._parkMo = loopMo; try { const r = g.next(v); if ((P.month || 1) < loopMo) P.month = loopMo; if (r.value && typeof r.value === 'object' && r.value.month && r.value.month < loopMo) r.value.month = loopMo; return r; } finally { P._parkMo = pm; } };
   const flushSay = upto => { const q = P._sayLater; if (!q || !q.length) return; P._sayLater = q.filter(x => x.m > upto); const pm = P._parkMo; P._parkMo = 0; const goneM = parkedGone(P, q.filter(x => x.m <= upto)); for (const x of q.filter(x => x.m <= upto && !goneM.has(x.m)).sort((a, b) => a.m - b.m)) { if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, x.m); } P._parkMo = pm; };
-  const sit = () => [P.member ? P.member.fid + ':' + P.member.kind : '-', !!P.captivity, !!P.jail, P.chain && !P.chain.paused ? P.chain.id || 1 : 0, P.place, !!P.closed].join('|'); P._sitNow = sit;
+  const sit = () => sitOf(P); P._sitNow = sit;
   function* park(g, r0) {
     let r = r0 || step(g);
     while (!r.done) {
@@ -10347,9 +10350,27 @@ function* archAsks(P, g) {
   }
   return r.value;
 }
+// 지금 처지(소속·갇힘·사슬·자리). 달로 미뤄 둔 글이 처지가 바뀐 뒤에 찍히지 않게 견준다
+function sitOf(P) { return [P.member ? P.member.fid + ':' + P.member.kind : '-', !!P.captivity, !!P.jail, P.chain && !P.chain.paused ? P.chain.id || 1 : 0, P.place, !!P.closed].join('|'); }
+function sagaBind(P, S) {
+  S.alive = k => !!(storyPerson(P, k) && storyPerson(P, k).alive);
+  S.rel = (k, rel) => !!(storyPerson(P, k) && storyPerson(P, k).rels.includes(rel));
+}
+// 이어하기: 저장에서 되살린 P에 함수로 된 자리(숙명의 물음·처지 견주기)를 다시 붙인다. 난수는 ui/resume.js가 상태째 되살린다
+LIFE.revive = function (P) {
+  if (P.saga) sagaBind(P, P.saga);
+  P._sitNow = () => sitOf(P);
+  return P;
+};
 LIFE.run = function* (P) {
+  // 이어하기: 되살린 생은 태어남을 건너뛰고 해의 첫머리부터 돈다. LIFE.run을 거쳐야 여러 모듈이 감싼 물음 처리(기록·분류·거르기)가 그대로 붙는다
+  if (P._resume) { P._resume = null; return yield* LIFE.live(P); }
   P.rumorQueue = []; P.seenRumors = new Set(); P.rumorSeen = {}; P.legendsMet = new Set(); P.month = 1;
   yield* birth(P);
+  return yield* LIFE.live(P);
+};
+// 해마다 도는 생의 몸통. 이어하기(ui/resume.js)는 해가 바뀐 자리에서 저장한 P로 이 함수부터 다시 돈다(2026-12-22 사용자: 이어하기)
+LIFE.live = function* (P) {
   while (P.alive && P.age < 400) {
     yield* archAsks(P, year(P));
     if (!P.alive) break;

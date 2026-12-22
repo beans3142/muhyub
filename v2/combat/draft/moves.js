@@ -158,7 +158,7 @@
       }
       const ON = other && (other.n || '상대');
       if (!other || other.mob || !['hit', 'break', 'slip', 'block', 'parry', 'evade', 'miss', 'counter'].includes(e.k)) return '';
-      if (e.k === 'counter') { const nn2 = e.who === 'me' ? noun((me.forms || []).find(x => x.n === e.art) || { n: e.art }) : ''; return e.who === 'me' ? `${J(ON, '이', '가')} 내 수를 읽고 먼저 파고들었다. ${J(nn2, '이', '가')} 닿기도 전에 내 몸이 먼저 맞았다.` : `오는 수를 읽고 먼저 들어갔다. ${J(art, '이', '가')} 닿기 전에 ${ON}의 몸이 먼저 흔들렸다.`; }
+      if (e.k === 'counter') { const nn2 = e.who === 'me' ? noun((me.forms || []).find(x => x.n === e.art) || { n: e.art }) : ''; return e.who === 'me' ? `${J(ON, '이', '가')} 내 수를 읽고 먼저 파고들었다. ${J(nn2, '이', '가')} 닿기도 전에 내 몸이 먼저 맞았다.` : `오는 수를 읽고 먼저 들어갔다. ${J(`「${e.art}」`, '이', '가')} 닿기 전에 ${ON}의 몸이 먼저 흔들렸다.`; } /* 아래 const art보다 먼저 읽혀 ReferenceError가 나고 자동 전투가 그 자리에서 섰다(2026-12-22 사용자: 전투가 자꾸 멈춘다) */
       const art = `「${e.art}」`, deep = e.maim && e.wlv ? Math.min(2, e.wlv - 1) : e.dmg >= .22 ? 2 : e.dmg >= .1 ? 1 : 0;
       const place = x => x.who === 'me' && x._meta && x._meta.part === x.maim && x._meta.spotName ? x._meta.spotName : x.maim;
       const WL = ['', '얕은 상처가 남았다', '상처가 남았다', '깊은 상처가 남았다'];

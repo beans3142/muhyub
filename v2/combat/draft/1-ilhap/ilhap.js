@@ -369,12 +369,22 @@ function prompt() {
 }
 // ---------- 흐름 ----------
 window.BOUT_AUTO_NOW = () => { if (B && !B.over && window.BOUT_COMMAND && BOUT.waiting(B) === 'me') window.BOUT_COMMAND(BOUT.autoChoice(B)); };
+// 한 합에서 예외가 나면 그 합을 건너뛰고 잇는다. 같은 자리에서 계속 막히면 그 판을 끝내 본편으로 돌려보낸다(2026-12-22 사용자: 자동 전투가 자꾸 멈춘다)
 async function loop(joins) {
+  let fails = 0;
   while (!B.over) {
-    const j = joins.find(x => !x.done && B.turn >= x.at); if (j) { j.done = 1; await enter(j); continue; }
-    const id = BOUT.waiting(B); if (!id) break;
-    if (id === 'me' && (window.BOUT_AUTO && window.BOUT_AUTO.on)) { await sleep(600); await mine(BOUT.autoChoice(B)); B.lastWho = 'me'; continue; }
-    if (id === 'me') { await prompt(); B.lastWho = 'me'; continue; }
+    try { await round(joins); fails = 0; }
+    catch (err) { console.error('싸움 한 합이 멈췄다', err); busy = false; if (++fails >= 6) { B.over = true; break; } await sleep(300); }
+    if (B._noWait) break;
+  }
+  await finale();
+}
+async function round(joins) {
+  {
+    const j = joins.find(x => !x.done && B.turn >= x.at); if (j) { j.done = 1; await enter(j); return; }
+    const id = BOUT.waiting(B); if (!id) { B._noWait = true; return; }
+    if (id === 'me' && (window.BOUT_AUTO && window.BOUT_AUTO.on)) { await sleep(600); await mine(BOUT.autoChoice(B)); B.lastWho = 'me'; return; }
+    if (id === 'me') { await prompt(); B.lastWho = 'me'; return; }
     B.lastWho = id;
     const plan = BOUT.intent(B);
     // 나를 치는 이름 있는 상대: 기척을 보이고 받는 법을 묻는다. 무리·동료 쪽 수는 그대로 흐른다
@@ -387,7 +397,6 @@ async function loop(joins) {
       await play(BOUT.step(B, () => g));
     } else await play(BOUT.step(B));
   }
-  await finale();
 }
 async function enter(j) {
   const side = j.side, m = j.m; BOUT.join(B, Object.assign({}, m, { mob: m.mob ? 5 : 0, count: m.mob ? 5 : undefined }), side);

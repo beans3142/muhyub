@@ -6,9 +6,11 @@
 const WS = {};
 const START = -500, END = 1840;
 
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function rng(seed, at) {
+  let a = at != null ? at | 0 : seed >>> 0;
+  const f = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  Object.defineProperty(f, 'rngAt', { get: () => a, enumerable: false }); // 이어하기가 세계의 난수 상태를 저장한다
+  return f;
 }
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // 사파 연합(2026-12-09 사마외도): 정해진 세월 없이 강한 련주가 있을 때만 서고, 련주가 쓰러지면 대개 흩어진다(docs/무협-클리셰-사전.md 9-0).

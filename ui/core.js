@@ -1372,9 +1372,20 @@ const Game = {
   async wait(ms, run = this.run) { let t = this.speed >= 50 ? this.carry || 0 : 0; while (t < ms || this.paused || this.hold) { if (this.run !== run) return; await sleep(40); if (!this.paused && !this.hold) t += 40 * this.speed; } /* hold: 성장 카드가 떠 있는 동안(멈춤 단추와 따로) */ this.carry = t - ms; },
   async start(hooks, opts) {
     this.hooks = hooks; this.paused = false;
+    if (window.MuhyubResume) { MuhyubResume.prime(); MuhyubResume.clear(); } // 새 생을 시작하면 이어하던 생은 버린다
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
     const P = this.P = L.create(settings); P.auto = this.auto; P.quietSkip = !!rec.quietSkip;
-    const gen = L.run(P), run = this.run = (this.run || 0) + 1;
+    return this.drive(hooks, P, L.run(P), opts);
+  },
+  // 이어하기(ui/resume.js): 해가 바뀐 자리에서 담아 둔 생을 그 해 첫머리부터 다시 흘린다
+  async resume(hooks, P) {
+    this.hooks = hooks; this.paused = false; this.P = P;
+    this.auto = !!P.auto; P.quietSkip = !!rec.quietSkip;
+    P._resume = 1; // engine/life.js LIFE.run: 태어남을 건너뛰고 LIFE.live로
+    return this.drive(hooks, P, L.run(P), null);
+  },
+  async drive(hooks, P, gen, opts) {
+    const run = this.run = (this.run || 0) + 1;
     let r = gen.next(), ticks = 0, carry = null;
     hooks.onTick && hooks.onTick('start');
     while (!r.done) {
@@ -1437,7 +1448,7 @@ const Game = {
         else { r = gen.next(ans); continue; }
       }
       if (r.value && r.value.tick === 'month') { ticks++; if (this.auto) autoTick(P, 'month'); this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); await this.wait((P.age < 6 ? 40 : 110) + (!this.auto && hooks.readMs ? hooks.readMs(P) : 0), run); }
-      else if (r.value && r.value.tick === 'year') { if (this.auto) autoTick(P, 'year'); this.autoCheck(P); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
+      else if (r.value && r.value.tick === 'year') { if (this.auto) autoTick(P, 'year'); this.autoCheck(P); if (window.MuhyubResume && !this.demo && P.alive) MuhyubResume.save(P, { auto: this.auto }); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
       r = gen.next(ans);
     }
     if (this.demo && !this.demo.hit && this.demo.tries++ < 40) { this.demo.seed++; seedRandom(this.demo.seed); return this.start(hooks, opts); } // 목표 나이 전에 죽으면 다시
@@ -1446,6 +1457,7 @@ const Game = {
     await this.wait(800, run);
     if (this.run !== run) return;
     const info = recordEnding(P, r.value);
+    if (window.MuhyubResume) MuhyubResume.clear(); // 끝난 생은 이어할 수 없다
     hooks.onEnd && hooks.onEnd(r.value, info);
   },
 };

@@ -152,6 +152,7 @@ AF.year = function (P) {
   if (q > (f.qiSt || 0)) {
     const m = i.mainArt(P), t = toolW(m && m.def.k), from = f.qiSt || 0; f.qiSt = q; tally('qi' + q);
     // 한 해에 여러 단계가 열리면 가장 높은 것만 적는다
+    if (from < 3 && q >= 3 && P.age >= 12) P._qiBurst = 1; // 기 발출 고비(engine/train.js TR.note가 읽는다)
     if (q >= 1 && P.age >= 12) { i.say(P, QI_LINE[q](t, AF.qiName(P, q)), q >= 3 ? 'big' : 'art'); if (q >= 3) P.events.push(`${P.age}세에 ${AF.qiName(P, q).replace(/\(.*\)/, '')}${pj(AF.qiName(P, q).replace(/\(.*\)/, ''), '을를')} 처음 냈다`); }
     if (from < 3 && q >= 3) i.addAch(P, '기 발출');
   }

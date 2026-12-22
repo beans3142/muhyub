@@ -69,7 +69,10 @@ function lore(ctx, y, k, t, o = {}) {
 //  nat: 주인공(c._p)의 성정이 이 가운데 하나일 때만 쓴다. 몰래 손쓰는 글(dark)은 따로 적지 않으면 유아·반골만 쓴다
 //  when(c): 그 사람의 지난 일(c.P·c.Q)이나 장면 사정이 맞을 때만 쓴다
 // 조건이 맞는 글을 먼저 고르고(열에 일곱), 이 세계에서 최근에 쓴 글은 피한다. 같은 시드는 같은 글을 고른다
-const USED = new WeakMap();
+// 최근에 쓴 글의 번호는 세계(W.used)에 적는다. 이어하기(ui/resume.js)로 세계를 담았다 되살려도 같은 글을 고르게(2026-12-22)
+// 글 묶음마다 이름표를 붙인다: 길이와 첫 글의 앞부분. 묶음 객체는 되살리면 바뀌어도 이름표는 같다
+const ARRK = new WeakMap();
+const arrKey = arr => { let k = ARRK.get(arr); if (!k) { const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); }; const a0 = arr[0], s0 = typeof a0 === 'function' ? String(a0) : a0 && a0.t ? String(a0.t) : String(a0); k = arr.length + ':' + h(s0) + ':' + h(String(arr[arr.length - 1] && (arr[arr.length - 1].t || arr[arr.length - 1]))); ARRK.set(arr, k); } return k; };
 function choose(arr, c) {
   const R = G.__wgR, W = G.__wgW, p = c && c._p;
   const ok = x => { if (typeof x === 'function') return true; const nats = x.nat || (x.dark ? ['유아', '반골'] : null); return (!nats || (p && nats.includes(p.nat))) && (!x.when || !!x.when(c)); };
@@ -77,11 +80,12 @@ function choose(arr, c) {
   if (!pool.length) pool = arr.map((x, i) => [x, i]).filter(([x]) => typeof x === 'function' || (!x.nat && !x.when && !x.dark));
   if (!pool.length) pool = arr.map((x, i) => [x, i]);
   let m = null, u = [];
-  if (W) { m = USED.get(W); if (!m) USED.set(W, m = new Map()); u = m.get(arr) || []; }
+  const ak = W ? arrKey(arr) : null;
+  if (W) { m = W.used || (W.used = {}); u = m[ak] || []; }
   const fresh = pool.filter(([, i]) => !u.includes(i)), base = fresh.length ? fresh : pool;
   const spec = base.filter(([x]) => typeof x !== 'function' && (x.nat || x.when));
   const [x, i] = pick(R, spec.length && R() < 0.7 ? spec : base);
-  if (m) m.set(arr, u.concat(i).slice(-Math.max(1, Math.floor(arr.length / 2))));
+  if (m) m[ak] = u.concat(i).slice(-Math.max(1, Math.floor(arr.length / 2)));
   return x;
 }
 const render = (x, c) => typeof x === 'function' ? { t: x(c), tr: null, dark: false } : { t: x.t(c), tr: x.tr ? x.tr(c) : null, dark: !!x.dark };

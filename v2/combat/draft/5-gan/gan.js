@@ -242,8 +242,11 @@ if (C || LIVE) {
   }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
   async function showEv(evs, at, quick) {
-    for (const e of evs) {
-      const line = (MV && MV.say(e)) || BOUT.say(B, e); if (!line || e.k === 'end') continue;
+    for (const e of evs) { try { await showOne(e, at); } catch (err) { console.error('싸움 글 하나를 그리다 멈췄다', e && e.k, err); } } // 사건 하나에서 예외가 나도 싸움이 서지 않는다(2026-12-22 사용자: 자동 전투가 자꾸 멈춘다)
+  }
+  async function showOne(e, at) {
+    {
+      const line = (MV && MV.say(e)) || BOUT.say(B, e); if (!line || e.k === 'end') return;
       beatOf(e);
       const [x, y] = spot(at || 'torso');
       if (e.to && e.to !== 'me' && ['hit', 'break', 'slip'].includes(e.k)) {
@@ -257,7 +260,7 @@ if (C || LIVE) {
       } else if (['block', 'parry', 'evade'].includes(e.k)) { flash('soft', x, y); if (e.to !== 'me') jolt(); }
       if (e.k === 'fall') { $('#foe').classList.toggle('stagger', false); if (e.who !== 'me') $('#foe').classList.add(B.spec.spar ? 'lower' : 'kneel'); else bleedAdd('b', .5); }
       const ins = e.k === 'insight' || e.k === 'dono';
-      if (ins && e.who === 'me' && window.WAKE) await window.WAKE(e); // 깨달음 연출(시간이 멎고 묘리 글자가 맺힌다)
+      if (ins && e.who === 'me' && window.WAKE) await Promise.race([window.WAKE(e), wait(7000)]); // 깨달음 연출(시간이 멎고 묘리 글자가 맺힌다). 연출이 끝을 알리지 못해도 싸움은 이어진다
       breathNow(); say(line, at || 'torso', ins ? 'insight' : e.k === 'grasp' ? 'grasp' : e.k === 'fall' ? 'done' : e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k) ? 'hurt' : e.k === 'hit' ? 'gap' : 'done');
       // 자동 전투도 읽을 시간은 같다(배속 단추로만 빨라진다). 깨달음은 더 오래
       await wait(Math.max(readMs(line), e.k === 'fall' ? 2600 : 0, ins ? 3400 : 0)); if (innerWidth <= 760) hush(); await wait(200);
@@ -291,16 +294,25 @@ window.BOUT_AUTO_NOW = autoResolve;
   const josa = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
   const autoMe = ['내가 먼저 파고든다.', '틈을 보고 칼을 낸다.', '숨을 고르고 다시 들어간다.', '발을 바꿔 옆으로 돈다.'], autoFoe = ['들어온다.', '칼을 돌려 다시 온다.', '거리를 좁힌다.', '빈틈을 노린다.'];
   let autoN = 0;
+  // 한 합에서 예외가 나면 그 합을 건너뛰고 잇는다. 같은 자리에서 계속 막히면 그 판을 거기서 끝내 본편으로 돌려보낸다(화면이 선 채로 남지 않게)
   async function loop() {
+    let fails = 0;
     while (!B.over) {
-      const id = BOUT.waiting(B); if (!id) break;
+      try { const r = await round(); if (r === 'end') break; fails = 0; }
+      catch (err) { console.error('싸움 한 합이 멈췄다', err); busy = false; if (++fails >= 6) { B.over = true; break; } await wait(300); }
+    }
+    await finish();
+  }
+  async function round() {
+    {
+      const id = BOUT.waiting(B); if (!id) return 'end';
       // 자동 전투: 위 줄이 처음 그대로 멈춰 있으면 화면이 멈춘 것처럼 보인다(2026-12-14 사용자). 합마다 누가 들어가는지 위 줄을 바꾸고 기다림을 줄인다
-      if ((window.BOUT_AUTO && window.BOUT_AUTO.on)) { busy = true; const fn = B.fighters[foeId].n; lead(id === 'me' ? autoMe[autoN++ % autoMe.length] : `${fn}${josa(fn, '이', '가')} ${autoFoe[autoN++ % autoFoe.length]}`); await wait(450); await showEv(id === 'me' ? BOUT.act(B, BOUT.autoChoice(B)) : BOUT.step(B), null, true); continue; }
+      if ((window.BOUT_AUTO && window.BOUT_AUTO.on)) { busy = true; const fn = B.fighters[foeId].n; lead(id === 'me' ? autoMe[autoN++ % autoMe.length] : `${fn}${josa(fn, '이', '가')} ${autoFoe[autoN++ % autoFoe.length]}`); await wait(450); await showEv(id === 'me' ? BOUT.act(B, BOUT.autoChoice(B)) : BOUT.step(B), null, true); return; }
       if (id === 'me') {
         const L = await ask(atkStep());
         if (L.choice && L.choice.form) lastForm = L.choice.form;
         busy = true; $('#foe').classList.toggle('stagger', false);
-        if (L.auto) { await showEv(BOUT.act(B, BOUT.autoChoice(B)), null, true); continue; }
+        if (L.auto) { await showEv(BOUT.act(B, BOUT.autoChoice(B)), null, true); return; }
         MV.aim(L.meta); const evs = BOUT.act(B, L.choice); MV.record(L.choice, L.meta, evs);
         await showEv(evs, L.at);
       } else {
@@ -310,6 +322,8 @@ window.BOUT_AUTO_NOW = autoResolve;
         await showEv(L.auto ? BOUT.step(B) : BOUT.step(B, () => L.react), L.at, !!L.auto);
       }
     }
+  }
+  async function finish() {
     const r = BOUT.result(B), word = r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];
     document.body.classList.toggle('defend', false); lead(`싸움이 끝났다. ${word}.`); $('#lead').classList.add('gold');
     window.DONE = true; window.NEXT = null;

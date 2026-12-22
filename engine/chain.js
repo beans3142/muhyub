@@ -138,7 +138,9 @@ function* runStep(P, S, D, st, mo) {
   // 읽는 힘(눈치·경지)만큼 더 보인다
   let read = '';
   if (st.read && LIFE.V) { const lv = (v => v >= 95 ? 3 : v >= 70 ? 2 : v >= 50 ? 1 : 0)(LIFE.V.insight(P, st.readStat || null)); for (let k = Math.min(lv, st.read.length); k >= 1; k--) if (st.read[k - 1]) { read = fillS(P, S, st.read[k - 1]); break; } }
-  const chs = (st.ch || []).filter(c => !c.need || (typeof c.need === 'function' ? c.need(P, S, i) : i.cond(P, c.need)));
+  // 싸울 상대(fight.npc)는 이 걸음의 사본에만 붙인다. 이야기 정의(data/chainbook*.js)에 붙이면 다음 생이나 같은 이야기의 다음 판이
+  // 지난번 상대를 그대로 데려온다(2026-12-22 이어하기 시험에서 정의에 남은 무덤지기를 찾았다)
+  const chs = (st.ch || []).filter(c => !c.need || (typeof c.need === 'function' ? c.need(P, S, i) : i.cond(P, c.need))).map(c => c.fight ? Object.assign({}, c, { fight: Object.assign({}, c.fight) }) : c);
   for (const c of chs) if (c.fight && c.fight.use && S.n && S.n[c.fight.use]) c.fight.npc = S.n[c.fight.use];
   for (const c of chs) if (c.fight && !c.fight.npc) { const f = c.fight; const n = i.makeNpc(P, fillS(P, S, f.role), f.d || [0, 1], f.band ? { band: f.band } : {}); if (f.men) n.men = typeof f.men === 'function' ? f.men(P, S) : f.men; if (f.org) n.org = fillS(P, S, f.org); c.fight.npc = n; }
   let idx = 0;

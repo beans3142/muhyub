@@ -85,10 +85,14 @@
     const s = plain(t); if (!s) return;
     const miles = P.miles = P.miles || [], push = (kind, title, text, art) => { const last = miles[miles.length - 1]; if (last && last.kind === kind && last.title === title && last.y === P.year) return; miles.push({ y: P.year, m: P.month || 1, age: P.age, kind, title, text, art: art || null, key: art ? kindOf((P.arts || []).find(a => a.def && a.def.n === art)) : null }); };
     // 경지: 줄의 글이 아니라 몸의 경지가 오른 것을 본다
-    if ((P.realm || 0) > (P._trRealm ?? P.realm ?? 0)) { push('realm', `${I().REALMS ? I().REALMS[P.realm] : LIFE.REALMS[P.realm]}에 올랐다`, REALM_LINE[P.realm] || ''); miles[miles.length - 1].lv = P.realm; }
+    // 삼류·이류·일류는 강호에서 흔한 문턱이라 고비 연출(대화창·이펙트)을 띄우지 않는다. 기록에만 남는다(2026-12-22 사용자). 절정부터 띄운다
+    if ((P.realm || 0) > (P._trRealm ?? P.realm ?? 0) && (P.realm || 0) >= 4) { push('realm', `${I().REALMS ? I().REALMS[P.realm] : LIFE.REALMS[P.realm]}에 올랐다`, REALM_LINE[P.realm] || ''); miles[miles.length - 1].lv = P.realm; }
     P._trRealm = P.realm || 0;
     // 관문(기 발출·강기·삼화취정·천인합일·생사현관): 경지의 문턱을 넘는 순간
-    { const g = /관문을 넘었다: (.+?)\. (.*)$/.exec(s); if (g) { push('gate', `「${g[1]}」`, g[2]); miles[miles.length - 1].gate = g[1]; } }
+    const gateSeen = n => miles.some(x => x.kind === 'gate' && x.gate === n);
+    { const g = /관문을 넘었다: (.+?)\. (.*)$/.exec(s); if (g && !gateSeen(g[1])) { push('gate', `「${g[1]}」`, g[2]); miles[miles.length - 1].gate = g[1]; } }
+    // 처음으로 기를 몸 밖으로 내보낸 순간(검기·도기·권기…). 관문 「기 발출」과 같은 고비로 연출한다(2026-12-22 사용자: 발기는 연출이 필요하다). 같은 해에 관문을 넘었으면 한 번만 뜬다
+    if (P._qiBurst) { P._qiBurst = null; if (!gateSeen('기 발출')) push('gate', '「기 발출」', s.replace(/\s*—.*$/, '')), miles[miles.length - 1].gate = '기 발출'; }
     // 몸에 새로 생긴 큰 특성(경지의 특성·후천의 큰 몸·지체와 맥). 태어날 때부터 있던 것은 세지 않는다
     { const now = (P.traits || []).map(t => t.n);
       if (P._trTr && (P.age || 0) >= 1) for (const n of now) if (!P._trTr.includes(n) && bigTrait(n) && !(P.hidden || []).includes(((P.traits || []).find(t => t.n === n) || {}).id)) { push('trait', `「${n}」`, TRAIT_LINE[n] || '몸 깊은 곳에서 무언가가 깨어났다.'); miles[miles.length - 1].big = n; }
