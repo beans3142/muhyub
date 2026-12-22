@@ -103,7 +103,9 @@ BD.all = function (P) {
   for (const k of KEYS) { v[k] = b0[k] + (tr[k] || 0); part[k] = { b: b0[k], t: tr[k] || 0, l: 0, s: 0, why: [] }; }
   // 몸 상태: 후유증·특성
   // 타고난 특성의 세부(fx.bd, data/traits_body.js)와 후유증 표(TRAIT). 갈래 이름(힘·속도…)이나 '모두'로 적으면 그 갈래 전부에
-  for (const t of P.traits) for (const m of [TRAIT[t.n], (t.fx || {}).bd]) if (m) for (const [k0, d] of Object.entries(m)) for (const k of (BYK[k0] ? [k0] : k0 === '모두' ? KEYS : KEYS.filter(x => BYK[x][1] === k0))) { v[k] += d; part[k].s += d; part[k].why.push(`${t.n} ${d > 0 ? '+' : ''}${d}`); }
+  for (const t of P.traits) for (const m of [TRAIT[t.n], LIFE.fxOf ? LIFE.fxOf(P, t, 'bd') : (t.fx || {}).bd]) if (m) for (const [k0, d] of Object.entries(m)) for (const k of (BYK[k0] ? [k0] : k0 === '모두' ? KEYS : KEYS.filter(x => BYK[x][1] === k0))) { v[k] += d; part[k].s += d; part[k].why.push(`${t.n} ${d > 0 ? '+' : ''}${d}`); }
+  // 34단계: 특성의 더함·곱함(add·mult{세부|갈래|'세부'}). (바탕 + 단련 + 특성) × 곱함
+  if (LIFE.TG) for (const k of KEYS) { const am = LIFE.TG.bdAM(P, k, BYK[k][1]); if (am.a || am.m !== 1) { const nv = (v[k] + am.a) * am.m, d = nv - v[k]; v[k] = nv; part[k].s += d; part[k].why.push(`특성 ${d > 0 ? '+' : ''}${Math.round(d)}`); } }
   // 상처
   for (const w of P.wounds || []) {
     if (!(w.left > 0)) continue;
@@ -129,13 +131,14 @@ BD.all = function (P) {
 BD.v = (P, k) => BD.all(P)[k] || 50;
 BD.part = (P, k) => (BD.all(P), P._bdC.part[k]);
 // 판정 보정: (값 − 50) ÷ 12, 한 가지에 ±8
-const mod = (P, k) => clamp((BD.v(P, k) - 50) / 12, -8, 8);
+// 34단계: 로그로, 자르지 않는다. 50이 0, 두 배가 +6, 네 배가 +12, 이백 배가 +46
+const mod = (P, k) => 6 * Math.log2(Math.max(1, BD.v(P, k)) / 50);
 BD.mod = mod;
 
 // ---------- 단련(겪을수록 자란다) ----------
 function tcap(P, k) { const a = P.apt || {}, g = BYK[k][1], apt = g === '마음' ? (a.심성 ?? 50) : ['지능', '기술'].includes(g) ? (a.오성 ?? 50) : (a.근골 ?? 50); return 20 + P.realm * 7 + (apt - 50) / 3 + tfx(P, k, 'bdcap', 0, (x, y) => x + y); }
 // 특성이 세부의 단련을 바꾼다: fx.bdg{키|갈래|모두: 배율}(빨리 붙는다), fx.bdcap{키|갈래|모두: 더할 값}(더 높이 오른다)
-function tfx(P, k, key, init, op) { let r = init; for (const t of P.traits || []) { const m = (t.fx || {})[key]; if (!m) continue; const v = m[k] ?? m[BYK[k][1]] ?? m.모두; if (typeof v === 'number') r = op(r, v); } return r; }
+function tfx(P, k, key, init, op) { let r = init; for (const t of P.traits || []) { if (!(t.fx || {})[key]) continue; const m = LIFE.fxOf ? LIFE.fxOf(P, t, key) : t.fx[key]; if (!m) continue; const v = m[k] ?? m[BYK[k][1]] ?? m.모두; if (typeof v === 'number') r = op(r, v); } return r; }
 BD.tfx = tfx;
 BD.gain = function (P, k, amt, why) {
   if (!BYK[k] || !(amt > 0)) return 0;
@@ -175,7 +178,7 @@ function ansKeys(mv, ans) {
 }
 BD.ansKeys = ansKeys;
 // 한 합의 보정(판정에 더한다)과, 그 합의 기록
-BD.ansMod = function (P, mv, ans) { const l = ansKeys(mv, ans); if (!l.length) return 0; return clamp(l.reduce((a, k) => a + mod(P, k), 0) / Math.sqrt(l.length), -10, 10); };
+BD.ansMod = function (P, mv, ans) { const l = ansKeys(mv, ans); if (!l.length) return 0; return clamp(l.reduce((a, k) => a + mod(P, k), 0) / Math.sqrt(l.length), -12, 15); }; // 34단계: 조금 넓힘(예전 ±10)
 // 대응을 고를 때 몸이 말해 주는 것: 크게 받쳐 주거나 크게 발목 잡는 세부만
 BD.ansNote = function (P, mv, ans) {
   const l = ansKeys(mv, ans).map(k => [k, BD.v(P, k)]);
@@ -192,8 +195,9 @@ BD.afterAns = function (P, mv, ans, ok, bout) {
   if (mv && mv.k === '허초') BD.gain(P, '동체시력', 0.3, '허초를 받아 내며');
 };
 // 한 싸움의 숨·내력의 두께에 곱한다
-BD.endMul = P => clamp(1 + (BD.v(P, '지구력') - 50) / 220 + (BD.v(P, '폐활량') - 50) / 400, 0.6, 1.8);
-BD.qiMul = P => clamp(1 + (BD.v(P, '내력 순환') - 50) / 220, 0.6, 1.8);
+// 34단계: 거듭제곱으로, 위는 열림(두 배면 약 ×1.3)
+BD.endMul = P => Math.max(0.4, Math.pow(Math.max(1, BD.v(P, '지구력')) / 50, 0.3) * Math.pow(Math.max(1, BD.v(P, '폐활량')) / 50, 0.15));
+BD.qiMul = P => Math.max(0.4, Math.pow(Math.max(1, BD.v(P, '내력 순환')) / 50, 0.35));
 // 숨이 바닥났을 때의 손해를 덜어 준다(0~1)
 BD.grit = P => clamp((BD.v(P, '투지') + BD.v(P, '통증 내성') - 100) / 160, 0, 0.6);
 // 눈(engine/qi.js eye)에 더한다
@@ -202,7 +206,8 @@ BD.eyeAdd = P => clamp((BD.v(P, '간파') + BD.v(P, '동체시력') - 100) / 200
 // 그 위에 얹힌 것 — 타고난 특성·상처(몸 상태)와 단련의 절반 — 만 센다(연결은 바탕에서 나오니 뺀다). 싸움에 늘 쓰이는 세부 여덟 가지의 그 몫을 더해 승산에 곱한다:
 // 한 가지가 +12면 약 +2%, 여덟 가지가 고루 +20이면 +27%에서 막힌다(−15%~+15%). 수로 고르는 싸움(engine/qi.js)은 합마다 그 수에 쓰이는 세부로 따로 가른다
 const EDGE = ['반사신경', '동체시력', '균형감', '지구력', '체중 이동', '타격력', '내력 순환', '통증 내성'];
-BD.fightEdge = P => { const v = BD.all(P), pt = P._bdC.part; return clamp(EDGE.reduce((a, k) => a + clamp(pt[k].s + pt[k].t * 0.5, -40, 60), 0) / 600, -0.15, 0.15); };
+// 34단계: 여덟 가지 몫의 로그 평균(자르지 않음). 고루 +20이면 약 +12%, 특성으로 고루 두 배면 +41%
+BD.fightEdge = P => { const v = BD.all(P), pt = P._bdC.part; const l = EDGE.map(k => Math.log(Math.max(5, v[k]) / Math.max(5, v[k] - pt[k].s - pt[k].t * 0.5))); return Math.max(-0.5, Math.exp(l.reduce((a, x) => a + x, 0) / l.length * 0.5) - 1); };
 // 살기: 대치에서 상대의 숨을 먼저 깎는다
 BD.dread = P => Math.max(0, (BD.v(P, '살기') - 60) / 4);
 
@@ -276,7 +281,7 @@ BD.year = function (P, cnt, focus) {
 // 화면에는 경지가 몸에 더하는 배율을 곱해 보인다. 스탯 칸(P.st)과 같은 경지 배율(MULT)을 쓴다: 삼류 1 · 이류 1.5 · 일류 2 · 절정 3 · 초절정 5 · 화경 8 · 현경 15.
 // 힘·속도·맷집·기술은 그대로, 기(氣)는 이미 내공을 따라 오르므로 제곱근만, 지능·마음은 경지를 따르지 않는다(깨달음이 가른다)
 const RM_G = { 힘: 1, 속도: 1, 맷집: 1, 기술: 1, 기: 0.5 };
-BD.realmMul = (P, k) => { const e = RM_G[BYK[k] ? BYK[k][1] : '']; return e ? Math.pow((LIFE.MULT || [])[P.realm] || 1, e) : 1; };
+BD.realmMul = (P, k) => { const e = RM_G[BYK[k] ? BYK[k][1] : '']; return e ? Math.pow((LIFE.RV || LIFE.MULT || [])[P.realm] || 1, e) : 1; }; // 34단계: 경지 눈금(LIFE.RV)
 BD.shown = (P, k) => BD.v(P, k) * BD.realmMul(P, k);
 BD.view = function (P) {
   const v = BD.all(P), part = P._bdC.part;
@@ -285,6 +290,6 @@ BD.view = function (P) {
 BD.html = function (P) {
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const sg = x => (x > 0 ? '+' : '') + x;
-  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태${P.realm >= 2 ? `, 경지 ${LIFE.MULT[P.realm]}배` : ''}</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc(`${r.use}\n${r.rm > 1 ? `경지 안의 몸 ${r.raw} × 경지 ${+r.rm.toFixed(1)}배 — ` : ''}바탕 ${r.b} · 단련 ${sg(r.t)} · 연결 ${sg(r.l)}${r.s ? ` · 몸 상태 ${sg(r.s)}` : ''}${r.why.length ? `\n${r.why.join(', ')}` : ''}`)}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${r.v}</b><small>${r.t >= 0.5 ? `단련 ${sg(Math.round(r.t))}` : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
+  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태${P.realm >= 2 ? ', 경지의 몸' : ''}</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc(`${r.use}\n${r.rm > 1 ? `경지 안의 몸 ${r.raw} × 경지 ${+r.rm.toFixed(1)}배 — ` : ''}바탕 ${r.b} · 단련 ${sg(r.t)} · 연결 ${sg(r.l)}${r.s ? ` · 몸 상태 ${sg(r.s)}` : ''}${r.why.length ? `\n${r.why.join(', ')}` : ''}`)}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${r.v}</b><small>${r.t >= 0.5 ? `단련 ${sg(Math.round(r.t))}` : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

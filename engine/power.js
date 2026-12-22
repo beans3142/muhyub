@@ -46,7 +46,7 @@ CP.body = function (P) {
   const f = P.fiber || 0, fast = Math.round(50 + f * 1.2);
   const W = LIFE.W, wp = W ? W.GROUPS.map(g => [g, Math.round(W.val(P, g))]).filter(x => x[1] > 0) : [];
   return {
-    stats: BR.map(([b, l]) => ({ b, l: l.map(s => ({ s, v: Math.round(P.st[s] || 0), base: Math.round(I().baseOf(P, s)) })) })),
+    stats: BR.map(([b, l]) => ({ b, l: l.map(s => ({ s, v: Math.round(LIFE.realStat ? LIFE.realStat(P, s) : P.st[s] || 0), base: Math.round(I().baseOf(P, s)) })) })),
     rows: [
       ['근섬유', `속근 ${fast}% · 지근 ${100 - fast}%`, LIFE.fiberText ? LIFE.fiberText(P) : ''],
       ['단전', `${I().effQi(P).toFixed(1)}년 / 그릇 ${Math.round(P.capa || 0)}년`, `정순도 ${Math.round(P.pur || 0)}%`],

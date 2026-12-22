@@ -106,20 +106,18 @@ D.failCost = function* (P, t, month) {
 };
 
 // ---------- 2-4·2-18 특성 붙고 떨어질 때 ----------
-D.traitOn = function (P, t) {
-  const sv = t.fx && t.fx.stat; if (!sv || !P.apt) return;
-  P.aptFx = P.aptFx || {}; if (P.aptFx[t.n]) return;
-  const d = {}; for (const [k, v] of Object.entries(sv)) if (k in P.apt) { const b = P.apt[k]; P.apt[k] = I().clamp(b + v, 15, 100); d[k] = P.apt[k] - b; }
-  P.aptFx[t.n] = d;
-};
-D.traitOff = function (P, n) { const d = P.aptFx && P.aptFx[n]; if (!d) return; for (const [k, v] of Object.entries(d)) P.apt[k] -= v; delete P.aptFx[n]; };
+// 34단계: 특성이 자질에 얹는 몫은 LIFE.TG.refreshApt가 한곳에서 다시 계산한다(등급·더함·곱함). 예전 기록(P.aptFx)은 처음 한 번 풀어 둔다
+D.traitOn = function (P, t) { if (P.aptFx) { for (const d of Object.values(P.aptFx)) for (const [k, v] of Object.entries(d)) P.apt[k] -= v; delete P.aptFx; } if (LIFE.TG) LIFE.TG.refreshApt(P); };
+D.traitOff = function (P, n) { if (P.aptFx && P.aptFx[n]) { for (const [k, v] of Object.entries(P.aptFx[n])) P.apt[k] -= v; delete P.aptFx[n]; } if (LIFE.TG) setTimeout0(P); };
+// 특성이 빠진 뒤에 다시 계산해야 하므로(호출하는 쪽이 P.traits에서 빼는 것은 traitOff 다음이다) 다음 해 결산 전에 한 번 더 맞춘다
+function setTimeout0(P) { P._aptDirty = 1; }
 function traitDef(n) { for (const k of ['TRAITS', 'TRAITS_MINOR', 'TRAITS_ACQ', 'TRAITS_EVENT', 'TRAITS_LIFE', 'TRAITS_AGE', 'TRAITS_COND']) { const t = (G[k] || []).find(x => x.n === n); if (t) return t; } return null; }
 D.traitDef = traitDef;
 function flipTrait(P, n) {
   const { hasTrait, say, J } = I();
   if (!hasTrait(P, n)) return false;
   const f = (G.TRAIT_FLIPS || {})[n];
-  D.traitOff(P, n); P.traits = P.traits.filter(t => t.n !== n);
+  D.traitOff(P, n); P.traits = P.traits.filter(t => t.n !== n); if (LIFE.TG) LIFE.TG.refreshApt(P);
   say(P, `${f ? f.s + ' ' : ''}「${n}」${J(n, '이가').slice(-1)} 사라졌다.`, 'ok');
   if (f && f.to && !hasTrait(P, f.to)) { const t = traitDef(f.to); if (t) { P.traits.push(t); D.traitOn(P, t); say(P, `<b>「${f.to}」</b>${J(f.to, '이가').slice(-1)} 몸에 붙었다.`, 'big'); } }
   (P.flips = P.flips || []).push(n); P.events.push(`${P.age}세에 ${I().J('「' + n + '」', '을를')} 넘어섰다`);
@@ -1111,48 +1109,56 @@ const T_DEEP_LINE = {
   후천: [['몸에 밴 것이 버릇을 넘어 본성이 되었다.', '이제는 생각하기 전에 그렇게 한다.', '해가 갈수록 그 결이 짙어진다.', '남들이 먼저 그것으로 나를 알아본다.'], ['오래 쌓인 것이 끝내 그 사람이 되었다.', '이제 그것을 빼고는 나를 말할 수 없다.', '평생 쌓은 것이 끝에 닿았다.']],
   _: ['타고난 것이 한 겹 더 깊어졌다.', '타고난 것이 끝에 닿았다.'],
 };
-const FX_KEYS_ST = new Set(['check', 'cap', 'grow', 'train', 'enlight', 'mastery', 'inner', 'outer', 'ng', 'capa', 'resolve', 'real', 'flow', 'career', 'bond', 'stat', 'break']);
+const FX_KEYS_ST = new Set(['check', 'cap', 'grow', 'train', 'enlight', 'mastery', 'inner', 'outer', 'ng', 'capa', 'resolve', 'real', 'flow', 'career', 'bond', 'stat', 'break', 'add', 'mult', 'artPow', 'artTrain', 'bd', 'bdg', 'wpn']);
 function traitXp(P, t, sch, snap) {
   const fx = t.fx || {}; let xp = 0;
   const ck = Object.keys(fx.check || {}), hits = P.ckHit || {};
   const used = ck.reduce((a, k) => a + Math.max(0, (hits[k] || 0) - (snap[k] || 0)), 0);
   if (used) xp += Math.min(3, used);
-  if ((fx.train || fx.grow || fx.mastery || fx.enlight || fx.ng || fx.cap || fx.stat) && (sch.cnt.수련 || sch.cnt.폐관 || sch.cnt.운기)) xp += 1;
+  if ((fx.train || fx.grow || fx.mastery || fx.enlight || fx.ng || fx.cap || fx.stat || fx.add || fx.mult || fx.bd || fx.bdg || fx.artTrain || fx.artPow || fx.wpn) && (sch.cnt.수련 || sch.cnt.폐관 || sch.cnt.운기)) xp += 1;
   if (fx.career && sch.cnt.생업) xp += 1;
   if (fx.bond && (sch.cnt.가족 || sch.cnt.벗 || sch.cnt.연애)) xp += 1;
   if ((fx.resolve || fx.outer || fx.inner) && ((P.cnt || {}).생사결 || 0) > (snap['@생사'] || 0)) xp += 2;
   return xp;
 }
 D.traitStages = function (P, sch) {
+  // 34단계(docs/p34-trait-grades.md): 등급은 하·중·상·극. 자라는 특성(GR 'grow')만 오르고, 타고난 재능(GR 'fixed')은 태어난 등급 그대로다.
+  // 해로운 특성의 등급은 심한 정도다. 버틸수록 한 칸씩 내려가고, 하에서 이겨 내면 사라진다. 몸에 새겨진 것은 하에서 멈추고 몸에 익는다
   const { say, check, J, loseTrait } = I(); if (!P.tst) P.tst = {};
+  const GR = LIFE.TG, NM = GR ? GR.NAMES : ['하', '중', '상', '극'];
   const snap = P.ckSnap || {}, deep = [];
   for (const t of P.traits.slice()) {
     if (!t.fx || !Object.keys(t.fx).some(k => FX_KEYS_ST.has(k))) continue;
     if (['살심', '광증', '이지 상실'].includes(t.n)) continue; // 광기의 단계는 engine/madness.js가 정한다(2026-12-09: 이 표가 「이지 상실」을 지워도 날뛰는 달은 이어졌다)
-    const r = P.tst[t.n] || (P.tst[t.n] = { lv: 1, xp: 0 });
+    if (GR && !GR.graded(t) && t.good !== 0) continue; // 등급 없는 좋은 것은 오르지 않는다. 등급 없는 흠은 예전처럼 이겨 내거나(처지) 몸에 익는다
+    if (t.lvBy) continue; // 등급을 다른 값이 정한다(병기술은 무기술 값, engine/arms.js)
+    const r = P.tst[t.n] || (P.tst[t.n] = { lv: t.good === 0 ? 2 : 1, xp: 0 });
     if (t.good === 0) {
       const xp = traitXp(P, t, sch, snap) + (P.age >= 16 ? 0.5 : 0);
       if (xp > 0.5 && check(P, '의지', 55).ok) r.xp += xp;
-      // 27단계(docs/p27-traits.md): 몸에 새겨진 것(타고난 몸의 결함·후유증)은 사라지지 않고 몸에 익는다. 마음의 버릇은 더 오래 버텨야 이겨 낸다
-      const perm = LIFE.MK && LIFE.MK.perm(t.n);
-      if (r.lv === 1 && r.xp >= (perm ? 10 : 12)) { r.lv = 2; say(P, perm ? (LIFE.MK.soft(t.n) ? `「${t.n}」의 아픔이 조금 무뎌졌다.` : `「${t.n}」의 몸에 조금씩 익어 간다.`) : `「${t.n}」${J(t.n, '이가').slice(-1)} 조금 옅어졌다. 이겨 낼 수 있을 것 같다.`, 'ok'); }
-      else if (r.lv === 2 && r.xp >= (perm ? 26 : 32)) { if (perm) LIFE.MK.adapt(P, t.n); else { r.lv = 3; loseTrait(P, t.n, `여러 해를 버틴 끝에 「${t.n}」${J(t.n, '을를').slice(-1)} 이겨 냈다.`); } }
+      const perm = LIFE.MK && LIFE.MK.perm(t.n), need = (perm ? 10 : 12) * (1 + 0.4 * (r.lv - 1));
+      if (r.xp < need) continue;
+      r.xp = 0;
+      if (r.lv > 1 && (!GR || GR.graded(t))) { r.lv--; P._bdC = null; if (GR) GR.refreshApt(P); say(P, perm ? (LIFE.MK.soft(t.n) ? `「${t.n}」의 아픔이 조금 무뎌졌다.` : `「${t.n}」${J(t.n, '이가').slice(-1)} 몸에 조금 더 익었다.`) : `「${t.n}」${J(t.n, '이가').slice(-1)} 조금 옅어졌다. 이제 <b>${NM[r.lv - 1]}</b>이다.`, 'ok'); }
+      else if (perm) { if (!r.adapted) LIFE.MK.adapt(P, t.n); }
+      else loseTrait(P, t.n, `여러 해를 버틴 끝에 「${t.n}」${J(t.n, '을를').slice(-1)} 이겨 냈다.`);
       continue;
     }
     r.xp += traitXp(P, t, sch, snap) * (t.good === 2 ? 0.7 : 1);
-    const big = !!t.tier && t.tier !== '범품' && t.c !== '후천';
-    if (r.lv === 1 && r.xp >= 10) deep.push([t, r, 2]);
-    else if (r.lv === 2 && r.xp >= 28 && (big || t.c === '후천') && P.age >= 25 && (P.realm >= 3 || ((P.cnt || {}).생사결 || 0) >= 5 || r.xp >= 45)) deep.push([t, r, 3]);
+    if (GR && GR.kind(t) !== 'grow') continue; // 타고난 재능은 오르지 않는다(2026-12-22 사용자: 도재 같은 것은 타고나는 것). 쌓인 경험은 거듭남(상위 특성)에 쓴다
+    const lv = r.lv || 1;
+    if (lv === 1 && r.xp >= 8) deep.push([t, r, 2]);
+    else if (lv === 2 && r.xp >= 22) deep.push([t, r, 3]);
+    else if (lv === 3 && r.xp >= 45 && P.age >= 25 && (P.realm >= 4 || ((P.cnt || {}).생사결 || 0) >= 5 || r.xp >= 70)) deep.push([t, r, 4]);
   }
-  // 한 해에 하나만 깊어진다
+  // 한 해에 하나만 오른다
   if (deep.length) {
-    const [t, r, lv] = deep[0]; r.lv = lv;
-    if (t.fx.stat) for (const [k, v] of Object.entries(t.fx.stat)) if (k in P.apt) P.apt[k] = Math.max(5, P.apt[k] + Math.round(v * (lv === 2 ? 0.6 : 0.8)));
+    const [t, r, lv] = deep[0]; r.lv = lv; P._bdC = null; if (GR) GR.refreshApt(P);
     const L = T_DEEP_LINE[t.c] || T_DEEP_LINE._;
     // 같은 맺음말을 해마다 되풀이하지 않는다(2026-12-03 QA: 한 생에 같은 줄이 서른 번). 깊어짐은 조용히, 극은 크게 적는다
-    const ln = Array.isArray(L[lv - 2]) ? (() => { const pool = L[lv - 2].filter(x => x !== P.flags.deepLast); return pool[Math.floor(P.R() * pool.length)]; })() : L[lv - 2]; P.flags.deepLast = ln;
-    say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv === 2 ? '깊어졌다' : '극에 달했다'}. ${ln}`, lv === 2 ? 'muted' : 'big');
-    P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${lv === 2 ? '깊어졌다' : '극에 달했다'}`);
+    const li = lv >= 4 ? 1 : 0, ln = Array.isArray(L[li]) ? (() => { const pool = L[li].filter(x => x !== P.flags.deepLast); return pool[Math.floor(P.R() * pool.length)]; })() : L[li]; P.flags.deepLast = ln;
+    say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv >= 4 ? '극에 달했다.' : `한층 깊어졌다. 이제 <b>${NM[lv - 1]}</b>이다.`} ${ln}`, lv >= 4 ? 'big' : 'muted');
+    P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${lv >= 4 ? '극에 달했다' : NM[lv - 1] + '에 올랐다'}`);
   }
   P.ckSnap = Object.assign({}, P.ckHit || {}, { '@생사': (P.cnt || {}).생사결 || 0 });
 };
@@ -1196,6 +1202,7 @@ const EVOLVE = {
   똑똑함: ['천재', '막히던 이치가 한꺼번에 풀렸다.'],
   '눈치 빠름': ['꿰뚫어 보는 눈', '말보다 눈빛이 먼저 읽힌다.'],
 };
+const WPN_TAL = { 검재: '검', 도재: '도', 권재: '권', 창재: '창' };
 const any = (P, l) => l.some(n => P.traits.some(t => t.n === n));
 const FUSE = [
   { n: '신검합일', need: [['검재', '검심'], ['싸움 감각', '전장의 감'], ['집념', '꾸준함', '끈기', '한 우물']], rule: P => P.realm >= 4 && ((I().mainArt(P) || {}).def || {}).k === '검', line: '어느 새벽, 검을 휘두르는 내가 없고 검만 있었다.' },
@@ -1223,10 +1230,13 @@ D.evolve = function (P) {
   if (P.year - (P.flags.evoY ?? -99) < 3) return;
   for (const t of P.traits.slice()) {
     const e = EVOLVE[t.n], r = (P.tst || {})[t.n]; if (!e || !r || P.traits.some(x => x.n === e[0])) continue;
-    const minor = !t.tier || t.tier === '범품' || t.c === '소소';
-    if (!((minor && r.lv >= 2 && r.xp >= 24 && P.age >= 16) || (!minor && r.lv >= 3))) continue;
+    // 34단계: 자라는 특성은 극에 닿고 묵은 뒤, 타고난 재능은 등급이 상 이상이고 오래 쓴 뒤(무기 재능은 그 병기술이 상급에 닿은 뒤) 거듭난다
+    const gk = LIFE.TG ? LIFE.TG.kind(t) : 'grow', wg = WPN_TAL[t.n];
+    const ok = gk === 'grow' ? (r.lv >= 4 && r.xp >= 55 && P.age >= 16) : gk === 'fixed' ? (wg ? ((P.wpn || {})[wg] || 0) >= 85 && P.realm >= 3 : r.lv >= 3 && r.xp >= 40 && P.age >= 18) : false;
+    if (!ok) continue;
     P.traits = P.traits.filter(x => x !== t); delete P.tst[t.n];
-    if (!addT(P, e[0])) { P.traits.push(t); continue; }
+    const nt = addT(P, e[0]); if (!nt) { P.traits.push(t); continue; }
+    if (LIFE.TG) LIFE.TG.set(P, nt, Math.max(2, r.lv - 1)); // 34단계: 거듭난 특성은 한 칸 낮은 등급에서 이어 간다(극 → 상)
     P.flags.evoY = P.year;
     say(P, `<b>「${t.n}」${J(t.n, '이가').slice(-1)} 「${e[0]}」${J(e[0], '으로').slice(e[0].length)} 거듭났다.</b> ${e[1]}`, 'big');
     P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${I().J('「' + e[0] + '」', '으로')} 거듭났다`);

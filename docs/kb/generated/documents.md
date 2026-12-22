@@ -68,6 +68,7 @@
 | design-reference | [docs/p31-epithet.md](../../../docs/p31-epithet.md) | 31단계 별호: 여러 이름, 나이에 따라 바뀌는 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름 | — |
 | design-reference | [docs/p32-rapport.md](../../../docs/p32-rapport.md) | 32단계 이어지는 사이 — 기억, 되풀이되는 만남, 먼저 찾아오는 사람, 찾아가기 | relationships |
 | design-reference | [docs/p33-endings.md](../../../docs/p33-endings.md) | 33단계 — 결말 시나리오와 회상 웹툰 | — |
+| design-reference | [docs/p34-trait-grades.md](../../../docs/p34-trait-grades.md) | 34단계: 특성 등급(하·중·상·극), 더함과 곱함, 상한 없는 눈금 | — |
 | design-reference | [docs/p4-factions.md](../../../docs/p4-factions.md) | 단계 4. 소속과 세력 | — |
 | design-reference | [docs/p5-careers.md](../../../docs/p5-careers.md) | 단계 5. 생업과 신분 | organizations |
 | design-reference | [docs/p6-bonds-fame.md](../../../docs/p6-bonds-fame.md) | 단계 6. 인연, 명성, 한 해의 일정 | — |
@@ -118,6 +119,7 @@
 | design-reference | [docs/v3-audit.md](../../../docs/v3-audit.md) | v3 게임 전체 감사 (2026-12-15) | — |
 | design-reference | [docs/v3-design.md](../../../docs/v3-design.md) | v3 설계: 자유도와 상호작용 | — |
 | design-reference | [docs/v3-progress.md](../../../docs/v3-progress.md) | v3 진행 기록 | — |
+| design-reference | [docs/v3-repertoire.md](../../../docs/v3-repertoire.md) | 대응 층: 사건마다 뉘앙스가 다른 수 여럿 | — |
 | design-reference | [docs/v3-world-events.md](../../../docs/v3-world-events.md) | 세계 사건 작성 규칙 | — |
 | design-reference | [docs/v3-world-map-design.md](../../../docs/v3-world-map-design.md) | v3 세력 지도 — 디자인 명세 | — |
 | design-reference | [docs/v3-world-prd.md](../../../docs/v3-world-prd.md) | v3 세계: 시드로 만드는 천하와 세력 지도 — 요구사항(PRD) | — |

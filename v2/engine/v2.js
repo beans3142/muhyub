@@ -667,7 +667,9 @@ function startSetup(P) {
   // 태생이 처음 스탯을 묶는다: 부두와 교도 마을의 아이는 몸이 단단하고, 장터 아이는 눈치가 밝다
   const lim = st.lim || {};
   const fixed = (P.opts && P.opts.custom && P.opts.custom.apt) || {}; // 시작 설정에서 적은 자질은 태생의 테두리를 넘어도 그대로 둔다
-  for (const [k, [lo, hi]] of Object.entries(lim)) if (k in P.apt && !(k in fixed)) P.apt[k] = Math.max(lo, Math.min(hi, P.apt[k] + (lo >= 20 ? 5 : 0)));
+  // 34단계: 테두리는 굴린 값(특성 몫을 뺀 값)에 건다. 체감 값에 걸면 경국지색 같은 특성 몫이 잘려 나갔다
+  for (const [k, [lo, hi]] of Object.entries(lim)) if (k in P.apt && !(k in fixed)) { const raw = LIFE.TG ? LIFE.TG.raw(P, k) : P.apt[k], nr = Math.max(lo, Math.min(hi, raw + (lo >= 20 ? 5 : 0))); P.apt[k] += nr - raw; }
+  if (LIFE.TG) LIFE.TG.refreshApt(P);
   if (P.aptBorn) Object.assign(P.aptBorn, P.apt);
   // 산문 아래 마을의 아이는 열 살에 반드시 그 문을 넘는다
   if (st.sect && P.flags.sectAt) P.flags.sectAt.sure = false;

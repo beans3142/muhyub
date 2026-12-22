@@ -54,7 +54,8 @@ const OLD_TALENT = { 검재: ['검', 1.5], 도재: ['도', 1.5], 권재: ['권',
 const TIER_CHECK = { 하급: 2, 중급: 4, 상급: 6 };
 const LIFE_T = [
   // 하급·중급·상급 ○○술: 무기술 값이 30·60·85를 넘으면 붙고, 윗 단계가 붙으면 아랫 단계는 그 자리를 넘겨준다(group)
-  ...GROUPS.flatMap(g => TIERS.map(([v, t]) => Object.assign(A(`tier_${g}_${t}`, tierName(t, g), `${G_WORD[g]} ${v} 이상. 싸움 판정 +${TIER_CHECK[t]}`, { check: { 싸움: TIER_CHECK[t] } }, `${G_WORD[g]} ${v} 이상`), { group: 'wtier_' + g, good: 1 }))),
+  // 34단계: 하급·중급·상급 ○○술을 「○○술」 하나로 묶는다. 무기술 30·60·85·100에서 하·중·상·극(등급은 무기술 값이 정한다, lvBy)
+  ...GROUPS.map(g => Object.assign(A(`art_${g}`, G_WORD[g], `${G_WORD[g]}의 솜씨. 싸움 판정 +4(중 기준)`, { check: { 싸움: 4 } }, `${G_WORD[g]} 30 이상`), { group: 'wtier_' + g, good: 1, gk: 'grow', lvBy: 'wpn', wg: g })),
   ...GROUPS.map(g => A('mad_' + g, MAD[g], `${G_WORD[g]} 성장 ×1.3`, { wpn: { [g]: 1.3 } }, `${G_WORD[g]} 70 이상으로 수련·폐관에 여덟 해`)),
   A('hundred', '백병에 통함', '무학의 무기술 배율 +0.05', { wpnPlus: 0.05 }, '세 갈래 무기술이 70 이상'),
   A('unity_pole', '창인합일', '창과 몸의 경계가 사라졌다', { mastery: { 창: 2, 봉: 2 }, inner: { mul: 1.12 }, check: { 싸움: 6 } }, '창술 100(입신), 절정 이상, 깨달음 3단계 이상, 창술 외길 또는 창재·창심'),
@@ -69,7 +70,7 @@ for (const t of LIFE_T) if (!G.TRAITS_LIFE.some(x => x.n === t.n)) G.TRAITS_LIFE
 const wp = P => P.wpn || (P.wpn = {});
 const val = (P, g) => (g && wp(P)[g]) || 0;
 W.val = val;
-function traitMul(P, key, g) { let m = 1; for (const t of P.traits || []) { const v = t.fx && t.fx[key]; if (v && v[g]) m *= v[g]; if (key === 'wpn' && OLD_TALENT[t.n] && OLD_TALENT[t.n][0] === g) m *= OLD_TALENT[t.n][1]; } return m; }
+function traitMul(P, key, g) { let m = 1; for (const t of P.traits || []) { const v = t.fx && t.fx[key] && (LIFE.fxOf ? LIFE.fxOf(P, t, key) : t.fx[key]); if (v && v[g]) m *= v[g]; if (key === 'wpn' && OLD_TALENT[t.n] && OLD_TALENT[t.n][0] === g) m *= 1 + (OLD_TALENT[t.n][1] - 1) * (LIFE.TG ? LIFE.TG.factor(P, t) : 1); } return m; } // 34단계: 재능의 등급을 탄다
 function bestGroup(P) { let b = null, bv = -1; for (const g of GROUPS) if (val(P, g) > bv) { bv = val(P, g); b = g; } return bv > 0 ? b : null; }
 W.bestGroup = bestGroup;
 function focusOf(P) {
@@ -84,10 +85,14 @@ function raise(P, g, amt, quietly) {
   if (cur >= cap) return 0;
   const nv = Math.min(cap, cur + amt * Math.max(0.05, Math.pow(Math.max(0, 1 - cur / 110), 1.3)));
   w[g] = nv;
-  for (const [mk, t] of TIERS.slice().reverse()) if (cur < mk && nv >= mk) {
-    const low = (P.traits || []).find(x => x.group === 'wtier_' + g);
-    if (low) I().loseTrait(P, low.n, false);
-    I().gainTrait(P, tierName(t, g), low ? `${G_WORD[g]} 솜씨가 한 단 올라` : `${G_WORD[g]}이 손에 붙어`);
+  // 34단계: 「○○술」 하나의 등급을 무기술 값으로 맞춘다(30 하 · 60 중 · 85 상 · 100 극)
+  const lvOf = x => x >= 100 ? 4 : x >= 85 ? 3 : x >= 60 ? 2 : x >= 30 ? 1 : 0, l0 = lvOf(cur), l1 = lvOf(nv);
+  if (l1 > l0) {
+    const nm = G_WORD[g], has = (P.traits || []).find(x => x.n === nm);
+    for (const x of (P.traits || []).filter(x => x.group === 'wtier_' + g && x.n !== nm)) I().loseTrait(P, x.n, false); // 예전 하급·중급·상급
+    if (!has) I().gainTrait(P, nm, `${nm}이 손에 붙어`);
+    const t = (P.traits || []).find(x => x.n === nm);
+    if (t && LIFE.TG) { LIFE.TG.set(P, t, l1); if (has && !quietly) I().say(P, `${nm} 솜씨가 한 단 올라 <b>${LIFE.TG.NAMES[l1 - 1]}</b>에 닿았다.`, 'ok'); }
   }
   return nv - cur;
 }

@@ -11,7 +11,7 @@ const TF = LIFE.TF = {};
 
 // ---------- 읽기 도우미 ----------
 // mul{이름:×n}: 단계(깊이) 배율 없이 그대로 곱한다
-TF.mul = (P, name) => { let m = 1; for (const t of P.traits) { const o = (t.fx || {}).mul; if (o && typeof o[name] === 'number') m *= o[name]; } return m; };
+TF.mul = (P, name) => { let m = 1; for (const t of P.traits) { const o = (t.fx || {}).mul && (LIFE.fxOf ? LIFE.fxOf(P, t, 'mul') : t.fx.mul); if (o && typeof o[name] === 'number') m *= o[name]; } return m; };
 // check{라벨}을 판정 밖에서 읽는다(라벨이 정확히 같은 것만)
 TF.ck = (P, label) => { let v = 0; for (const c of I().fxAll(P, 'check')) if (typeof c[label] === 'number') { v += c[label]; const h = P.ckHit || (P.ckHit = {}); h[label] = (h[label] || 0) + 1; } return v; };
 // immune[]: 라벨에 그 낱말이 들어 있는 판정은 면제(언제나 넘는다)
@@ -158,7 +158,7 @@ function heartYear(P) {
   let cut = Math.min(15, dk * 3) + Math.min(15, dl * 5);
   if (P.flags.turncoat === P.year) cut += 15;
   if (!cut || !P.st || !('성품' in P.st)) return;
-  P.st.성품 = Math.max(0, P.st.성품 - cut * Math.pow(1.25, P.enl || 0));  // 마음 갈래의 바탕값 1 = 깨달음 배율
+  P.st.성품 = Math.max(0, P.st.성품 - cut);  // 34단계: 스탯은 바탕을 저장한다
   if (cut >= 10 && !c.tfHeartSay) { c.tfHeartSay = 1; I().say(P, '피를 묻힌 손을 씻어도 마음 한쪽이 굳어 가는 것이 느껴졌다.', 'muted'); }
 }
 TF.year = function (P) {

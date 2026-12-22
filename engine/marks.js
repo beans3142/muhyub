@@ -275,8 +275,8 @@ const ADAPT_OF = new Map(); for (const [list, to] of ADAPT) for (const n of list
 MK.adapt = function (P, n, line) {
   const In = I(); if (!P.traits.some(t => t.n === n)) return false;
   const r = (P.tst || (P.tst = {}))[n] || (P.tst[n] = { lv: 1, xp: 0 });
-  if (r.lv >= 3) return false;
-  r.lv = 3;
+  if (r.adapted) return false;
+  r.adapted = 1; r.lv = 1; P._bdC = null; // 34단계: 해로운 것의 등급은 심한 정도다. 몸에 익으면 가장 옅은 하(등급이 없는 몸은 효과가 반, engine/grade.js)
   if (SOFT.has(n)) { In.say(P, line || `세월이 흘러 「${n}」의 아픔이 무뎌졌다. 잊히지는 않는다.`, 'ok'); return true; }
   In.say(P, line || `여러 해를 버틴 끝에 「${n}」의 몸으로 사는 법을 익혔다. 불편은 남았지만 더는 발목을 잡지 않는다.`, 'ok');
   const to = ADAPT_OF.get(n);

@@ -3073,7 +3073,8 @@
     const S0 = P.st || {},
       fb = 100 * MULT[clamp(P.realm | 0, 0, 8)],
       S = new Proxy(S0, {
-        get: (o, k) => (Number.isFinite(o[k]) && o[k] >= 0 ? o[k] : fb),
+        // 34단계: P.st는 바탕이다. 겨루기는 예전 눈금(경지 배율 MULT, 마음 갈래는 깨달음 배율)으로 읽어 상대와 같은 잣대를 쓴다
+        get: (o, k) => (Number.isFinite(o[k]) && o[k] >= 0 ? o[k] * (L.MIND && L.MIND.has && L.MIND.has((L.STAT_BRANCH || {})[k]) ? Math.pow(1.25, P.enl || 0) : MULT[clamp(P.realm | 0, 0, 8)]) : fb),
       }),
       bv = (k) => (L.BS && L.BS.v ? L.BS.v(P, k) : 50),
       sub = (...ks) => clamp(1 + (avg(...ks.map(bv)) - 50) / 600, 0.9, 1.15);
