@@ -29,6 +29,8 @@ const sinceSeen = (P, n) => P.year - (n.seenY ?? n.since ?? P.year);
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return;
   const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => [o.t, o.h || '']) };
+  // 대응 층의 수가 장면의 결말이면(route own) 바탕의 물러서는 길은 걷지 않는다(engine/bondev.js rpOwn, 4차 검수 p14: 숨은 양보·거절이 몰래 치러졌다)
+  if (LIFE.BE && LIFE.BE.rpOwn && LIFE.BE.rpOwn(P, l.map(o => o.t), ch)) { if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`); return; }
   say(P, text); say(P, `▸ ${l[ch].t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
   yield* l[ch].go(P, n);
@@ -144,22 +146,22 @@ function* festival(P) {
   const f = me.f, pa = fam.find(n => has(n, ['어머니', '아버지'])) || fam[0];
   const text = `설을 앞두고 ${f.n}에서 제자들에게 말미를 주었다. 집에 다녀올 사람은 다녀오라고 했다. ${sinceSeen(P, pa) >= 2 ? `${kin(P, pa)}${J(kin(P, pa), '을를').slice(-1)} 못 본 지 ${sinceSeen(P, pa)}년째다.` : ''}`.trim();
   yield* ask(P, '명절 말미', text, pa, [
-    { t: '집에 다녀온다', h: '식구들의 정 +6, 사문 평판 −1', go: function* (P) {
+    { t: '집에 다녀온다', h: '식구들이 반긴다. 산문 어른들 눈엔 덜 찬다', go: function* (P) {
       const news = fam.filter(n => (n.away || []).length);
       say(P, [`보름 길을 걸어 집에 닿았다.`, news.length ? news.map(n => awayText(n)).join('. ') + '.' : '집은 그대로였다.', '돌아가는 날 산문까지 따라오겠다는 걸 겨우 말렸다.'].join(' '), 'ok');
       for (const n of fam) bump(n, 6); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1);
     } },
-    { t: '산에 남아 수련한다', h: '사문 평판 +2, 식구들의 정 −2', go: function* (P) {
+    { t: '산에 남아 수련한다', h: '어른들 눈에 든다. 집은 서운해한다', go: function* (P) {
       say(P, '텅 빈 연무장에서 혼자 수련했다. 밤에는 집에 보낼 서신을 썼다가 지웠다.', 'muted');
       for (const n of fam) bump(n, -2); if (LIFE.ORG) LIFE.ORG.st(P, 2, '말미에도 산을 지킨 일이 어른들 눈에 들었다.');
     } },
     // 2026-12-09 선택지 세분화: 돈이 있으면 선물과 서신을, 사문에 정든 아우가 있으면 데려가는 길이 열린다
-    { t: '선물과 서신만 보내고 산에 남는다', h: '식구들의 정 +3, 사문 평판 +1, 돈이 조금 든다', need: P => (P.wealth || 0) >= 2, go: function* (P) {
+    { t: '선물과 서신만 보내고 산에 남는다', h: '돈이 조금 든다. 양쪽 다 조금씩', need: P => (P.wealth || 0) >= 2, go: function* (P) {
       const c = Math.min(5, Math.round(P.wealth * 0.1 * 10) / 10); P.wealth -= c;
       say(P, `${I().money(c)}어치 비단과 약재를 사서 서신과 함께 부쳤다. 보름 뒤 답장이 왔다. 글씨가 삐뚤빼뚤했다. 몇 번을 다시 읽었다.`, 'bond');
       for (const n of fam) bump(n, 3); if (LIFE.ORG) LIFE.ORG.st(P, 1);
     } },
-    { t: '갈 데 없는 사제를 데리고 집에 다녀온다', h: '식구들의 정 +6, 사제와 가까워진다', need: P => P.bonds.some(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10), go: function* (P) {
+    { t: '갈 데 없는 사제를 데리고 집에 다녀온다', h: '식구들도 사제도 가까워진다', need: P => P.bonds.some(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10), go: function* (P) {
       const sj = P.bonds.find(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10);
       say(P, `명절에도 갈 데가 없다는 ${J(sj.name, '을를')} 데리고 집에 갔다. 어머니가 밥을 두 그릇씩 퍼 주었다. 돌아오는 길에 ${J(sj.name, '이가')} 말없이 내 짐을 대신 졌다.`, 'ok');
       for (const n of fam) bump(n, 6); bump(sj, 8); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1);
@@ -254,7 +256,7 @@ function* daeje(P) {
       const me = (m.st ?? 30) + P.realm * 10 + fs * 5, him = 25 + P.R() * 35 + (rv.realm || 0) * 10;
       if (me >= him) win(P, '장로 회의가 끝나고 장문인이 나를 불렀다.'); else lose(P, '장로 회의는 오래 걸리지 않았다.');
     } },
-    { t: `${rv.name}에게 양보한다`, h: `${rv.name}의 정 +20, 사문 평판 +5`, go: function* (P) {
+    { t: `${rv.name}에게 양보한다`, h: `${J(rv.name, '이가')} 크게 고마워한다. 사문에 말이 난다`, go: function* (P) {
       bump(rv, 20); if (LIFE.ORG) LIFE.ORG.st(P, 5, '자리를 양보한 일이 사문에 알려졌다.');
       lose(P, `"사${rel === '사저' ? '저가' : '형이'} 맡는 게 맞습니다." 어른들 앞에서 그렇게 말했다.`);
     } },
@@ -278,14 +280,14 @@ function* daejeAfter(P) {
     if (P.R() < 0.5) {
       const what = pk(P, ['밤에 몰래 산을 내려가 술을 마시다 저잣거리에서 시비가 붙었다', '연무장에서 동문을 다치게 했다', '장경각 금서 칸에 들어갔다가 들켰다']);
       yield* ask(P, '사제의 잘못', `${rj} ${J(j.name, '이가')} ${what}. 대사형인 나를 먼저 찾아왔다.`.replace('대사형', P.sex === 'f' ? '대사저' : '대사형'), j, [
-        { t: '덮어 준다', h: `${j.name}의 정 +12. 드러나면 평판이 깎인다`, go: function* (P, n) { bump(n, 12); if (P.R() < 0.3) { if (LIFE.ORG) LIFE.ORG.st(P, -6, '감싸 준 일이 어른들 귀에 들어갔다.'); say(P, '결국 들통이 났다. 어른들은 나를 더 나무랐다.', 'ng'); } else say(P, `없던 일로 했다. ${J(n.name, '은는')} 그 뒤로 내 그림자처럼 따랐다.`, 'ok'); } },
-        { t: '어른께 아뢴다', h: '사문 평판 +3', go: function* (P, n) { bump(n, -10); if (LIFE.ORG) LIFE.ORG.st(P, 3); say(P, `${J(n.name, '은는')} 석 달 동안 면벽했다. 나와 눈을 마주치지 않았다.`, 'muted'); } },
+        { t: '덮어 준다', h: `${J(j.name, '이가')} 따른다. 드러나면 내 낯이 깎인다`, go: function* (P, n) { bump(n, 12); if (P.R() < 0.3) { if (LIFE.ORG) LIFE.ORG.st(P, -6, '감싸 준 일이 어른들 귀에 들어갔다.'); say(P, '결국 들통이 났다. 어른들은 나를 더 나무랐다.', 'ng'); } else say(P, `없던 일로 했다. ${J(n.name, '은는')} 그 뒤로 내 그림자처럼 따랐다.`, 'ok'); } },
+        { t: '어른께 아뢴다', h: '어른들은 반기고 사제는 서운해한다', go: function* (P, n) { bump(n, -10); if (LIFE.ORG) LIFE.ORG.st(P, 3); say(P, `${J(n.name, '은는')} 석 달 동안 면벽했다. 나와 눈을 마주치지 않았다.`, 'muted'); } },
         { t: '직접 벌을 준다', h: '내 선에서 끝낸다', go: function* (P, n) { bump(n, -3); if (LIFE.ORG) LIFE.ORG.st(P, 1); say(P, `한 달 동안 새벽마다 물을 길어 오게 했다. ${J(n.name, '은는')} 투덜대면서도 빠지지 않았다.`, 'ok'); } },
       ]);
     } else {
       yield* ask(P, '사제들을 가르치다', `아래 사제들의 수련을 대제자가 봐 주는 것이 ${f.n}의 법이었다. ${rj} ${J(j.name, '이가')} 같은 초식에서 몇 달째 막혀 있었다.`, j, [
-        { t: '기초부터 다시 짚어 준다', h: '사제들의 정, 사문 평판 +2', go: function* (P, n) { bump(n, 8); if (LIFE.ORG) LIFE.ORG.st(P, 2); say(P, `보름을 붙어 있었다. ${J(n.name, '이가')} 초식을 이어 내던 날, 내 쪽이 더 기뻤다.`, 'ok'); } },
-        { t: '내 수련이 먼저다', h: '사문 평판 −1', go: function* (P, n) { bump(n, -3); if (LIFE.ORG) LIFE.ORG.st(P, -1); say(P, '한두 마디 일러 주고 돌아섰다. 등 뒤의 눈길이 따가웠다.', 'muted'); } },
+        { t: '기초부터 다시 짚어 준다', h: '사제가 따르고 어른들 눈에 든다', go: function* (P, n) { bump(n, 8); if (LIFE.ORG) LIFE.ORG.st(P, 2); say(P, `보름을 붙어 있었다. ${J(n.name, '이가')} 초식을 이어 내던 날, 내 쪽이 더 기뻤다.`, 'ok'); } },
+        { t: '내 수련이 먼저다', h: '사제들 눈길이 따갑다', go: function* (P, n) { bump(n, -3); if (LIFE.ORG) LIFE.ORG.st(P, -1); say(P, '한두 마디 일러 주고 돌아섰다. 등 뒤의 눈길이 따가웠다.', 'muted'); } },
       ]);
     }
     return true;
@@ -293,9 +295,12 @@ function* daejeAfter(P) {
   const rv = P.bonds.find(b => b.id === d.id);
   if (!alive(rv) || rv.fid !== f.id) return false;
   const rel = rv.rels.find(r => SIB.includes(r)) || '사형';
-  yield* ask(P, '대제자의 부탁', `대제자 ${rel} ${J(rv.name, '이가')} 나를 따로 불렀다. "${pk(P, ['산 아래 장원과 땅 문제로 시비가 붙었다. 네가 같이 가 주면 좋겠다.', '아래 사제들이 내 말을 잘 듣지 않는다. 네가 좀 다잡아 다오.', '다음 달 다른 문파 사람들이 온다. 비무 상대를 네가 맡아 다오.'])}"`, rv, [
-    { t: '돕는다', h: `${rv.name}의 정 +8, 사문 평판 +2`, go: function* (P, n) { bump(n, 8); if (LIFE.ORG) LIFE.ORG.st(P, 2); say(P, `일이 끝나고 ${J(n.name, '이가')} 말없이 술 한 병을 내밀었다.`, 'ok'); } },
-    { t: '거절한다', h: `${rv.name}의 정 −6`, go: function* (P, n) { bump(n, -6); say(P, (n.daeNo = (n.daeNo || 0) + 1) === 1 ? `"그래, 알았다." ${J(n.name, '은는')} 더 묻지 않았다.` : `${J(n.name, '은는')} 이번엔 대답도 하지 않고 돌아섰다. 다음부터는 나를 부르지 않을 것 같다.`, 'muted'); } },
+  const RQ = ['산 아래 장원과 땅 문제로 시비가 붙었다. 네가 같이 가 주면 좋겠다.', '아래 사제들이 내 말을 잘 듣지 않는다. 네가 좀 다잡아 다오.', '다음 달 다른 문파 사람들이 온다. 비무 상대를 네가 맡아 다오.'], rq = Math.floor(P.R() * RQ.length);
+  // 부탁마다 끝이 다르다(4차 검수 p14: 셋 다 「술 한 병」 한 줄로 끝났다)
+  const DONE = [n => `장원 사람들과 경계 돌을 하나하나 다시 짚었다. 내가 옆에 서 있자 저쪽 목소리가 한 칸 낮아졌다. 돌아오는 길에 ${J(n.name, '이가')} 말없이 술 한 병을 내밀었다.`, n => `사제들 수련에 이레를 붙어 있었다. 대제자 말을 흘려듣던 녀석들이 내 눈치를 보며 줄을 맞췄다. ${J(n.name, '은는')} 연무장 끝에서 그걸 보다가 쓴웃음을 지었다.`, n => `손님 문파의 젊은이와 세 판을 겨뤘다. 두 판을 내가 가져왔다. 그날 저녁 ${J(n.name, '이가')} 손님들 앞에서 내 잔을 먼저 채웠다.`];
+  yield* ask(P, '대제자의 부탁', `대제자 ${rel} ${J(rv.name, '이가')} 나를 따로 불렀다. "${RQ[rq]}"`, rv, [
+    { t: '돕는다', h: `${J(rv.name, '과와')} 가까워진다. 어른들 눈에 든다`, go: function* (P, n) { bump(n, 8); if (LIFE.ORG) LIFE.ORG.st(P, 2); say(P, DONE[rq](n), 'ok'); } },
+    { t: '거절한다', h: `${J(rv.name, '과와')} 멀어진다`, go: function* (P, n) { bump(n, -6); say(P, (n.daeNo = (n.daeNo || 0) + 1) === 1 ? `"그래, 알았다." ${J(n.name, '은는')} 더 묻지 않았다.` : `${J(n.name, '은는')} 이번엔 대답도 하지 않고 돌아섰다. 다음부터는 나를 부르지 않을 것 같다.`, 'muted'); } },
   ]);
   return true;
 }

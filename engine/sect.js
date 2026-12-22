@@ -147,7 +147,7 @@ function* diplomacy(P, o) {
     yield* ask(P, '동맹 제의', `${g.n}의 장로가 찾아왔다. "요즘 산 아래가 시끄럽습니다. 서로 등을 맡기면 어떻겠소." 함께 지키면 든든하지만, 그쪽 싸움에 끌려갈 수도 있다.`, null, [
       { t: '동맹을 맺는다', go: function* (P) { ties[g.id] = 'ally'; (f.allies = f.allies || []).push({ k: '동맹', fid: g.id, n: g.n, y: P.year }); f.men += Math.round(f.men * 0.05); say(P, `${J(g.n, '과와')} 동맹을 맺었다. 동맹의 이름을 보고 찾아온 문도가 몇 늘었다.`, 'ok'); i.addAch(P, '문파 동맹'); } },
       { t: '교류만 하자고 한다', go: function* (P) { ties[g.id] = 'friend'; o.gen[3] += 2; say(P, '해마다 서로의 제자들을 보내 배우게 하기로 했다. 칼은 섞되 운명은 섞지 않는다.', 'ok'); } },
-      { t: '거절한다', go: function* (P) { ties[g.id] = 'cool'; say(P, '정중히 거절했다. 우리 일은 우리가 한다.', 'muted'); } },
+      { t: '거절한다', go: function* (P) { ties[g.id] = 'cool'; say(P, `정중히 거절했다. 장로는 잠시 말이 없다가 포권했다. "그 말씀, 산 아래에 그대로 전하겠소." 그 뒤로 ${g.n}의 사람들은 장날에 마주쳐도 먼저 인사하지 않았다.`, 'muted'); } },
     ]);
   } else if (kind === 'spar') {
     const champ = dirs[0];
@@ -191,7 +191,7 @@ const KNOWN_REL = ['제자', '의형제', '사형', '사제', '사저', '사매'
 function whoIs(P, n) {
   const rel = n.out ? (n.role || '찾아온 무인') : `내 ${KNOWN_REL.find(r => n.rels.includes(r)) || '사람'}`;
   const bond = !n.out && LIFE.BOND_STAGE ? `, ${LIFE.BOND_STAGE(n.bond || 0)}` : '';
-  return `${rel}${bond}. ${n.age ? n.age + '세 ' : ''}${I().REALMS[n.realm || 0]}, ${TEMPER_W[toneOf(n)] || '무던한'} 사람${n.out ? '. 밖에서 모셔 온다(돈이 든다)' : ''}`;
+  return `${rel}${bond}. ${n.age ? LIFE.ageWord(n.age) + ' ' : ''}${I().REALMS[n.realm || 0]}, ${TEMPER_W[toneOf(n)] || '무던한'} 사람${n.out ? '. 밖에서 모셔 온다(돈이 든다)' : ''}`;
 }
 function hallHint(P, hall, n, eye) {
   const v = fitOf(hall, n), f = HALL_FORE[hall] || ['잘 맡을 것 같다', '무난할 것 같다', '자리에 겉돌 것 같다'];
@@ -203,7 +203,7 @@ function* appoint(P, o) {
   const hall = HALLS.find(([h]) => !byId(P, o.halls[h]))[0], desc = HALLS.find(x => x[0] === hall)[1];
   const l = cands(P, o, 3), eye = tsum(P, '용인'), best = l.slice().sort((a, b) => fitOf(hall, b) - fitOf(hall, a))[0];
   const text = `${sectName(P)}의 ${hall}(${desc})이 비어 있다. 맡길 사람을 정해야 한다.${eye >= 25 ? ` 보는 순간 알았다. 이 자리는 ${best.name}의 것이다.` : ''}`;
-  yield* ask(P, `${hall}주 임명`, text, null, l.map(n => ({
+  yield* ask(P, `${hall} · 맡길 사람`, text, null, l.map(n => ({
     t: `${J(n.name, '을를')} 앉힌다`, h: hallHint(P, hall, n, eye), fore: 1,
     go: function* (P) {
       if (n.out) P.wealth = Math.max(0, P.wealth - Math.max(1, (n.realm || 1) * 2));
@@ -217,7 +217,7 @@ const i0 = () => I();
 // ---------- 장로 ----------
 function* elder(P, o) {
   const l = cands(P, o, 2);
-  const text = `문도가 ${P.force.men}명을 넘자 장로원을 열자는 말이 나왔다. 장로는 문파의 무게다. 누구를 장로로 모실까.`;
+  const text = `문도가 ${LIFE.menWord(P.force.men)}을 넘자 장로원을 열자는 말이 나왔다. 장로는 문파의 무게다. 누구를 장로로 모실까.`;
   yield* ask(P, '장로 추대', text, null, l.map(n => ({ t: `${J(n.name, '을를')} 장로로 모신다`, fore: 1, h: `${whoIs(P, n)}. ${(n.realm || 0) >= Math.max(3, P.realm - 1) ? '경지가 높아 문도들이 우러를 것 같다' : (n.realm || 0) < 2 ? '경지가 얕아 장로의 무게가 실리지 않을 것 같다' : '장로원의 자리를 무난히 채울 것 같다'}${toneOf(n) === 'proud' ? '. 자존심이 세 당주들과 부딪칠 것 같다' : toneOf(n) === 'warm' ? '. 아랫사람들을 잘 다독일 것 같다' : toneOf(n) === 'cold' ? '. 문규를 엄히 따질 것 같다' : ''}`,
     go: function* (P) { seat(P, o, n, '장로'); o.elders.push(n.id); n.bond += 6; say(P, `${J(n.name, '이가')} 장로의 자리에 앉았다. ${voice(P, n)}`, 'ok'); } }))
     .concat([{ t: '아직 이르다', go: function* (P) { say(P, '"장로원은 사람이 무르익으면 연다." 말이 잦아들었다.', 'muted'); } }]));
@@ -227,10 +227,10 @@ function* massRecruit(P, o) {
   const i = I(), f = P.force, cost = Math.round(Math.max(1, 2 + f.men * 0.05) * costMul(P) * 100) / 100;
   const base = Math.round((8 + i.stageOf(P.fame) * 6) * (1 + tsum(P, '영입') / 50) * (0.7 + P.R() * 0.6));
   const text = `산문 앞에 방을 붙여 문도를 모으자는 말이 나왔다. 방을 붙이고 사람을 먹이는 데 ${i.money(cost)}이 든다. ${i.stageOf(P.fame) >= 2 ? '이름이 나서 사람이 꽤 몰릴 것이다.' : '아직 이름이 작아 몇이나 올지 모른다.'}`;
-  const add = (n, avg, line) => { f.men += n; o.gen[3] += n; f.avg = Math.max(1, (f.avg || 1) + avg); P.wealth = Math.max(0, P.wealth - cost); say(P, line.replace('{n}', n), 'ok'); };
+  const add = (n, avg, line) => { f.men += n; o.gen[3] += n; f.avg = Math.max(1, (f.avg || 1) + avg); P.wealth = Math.max(0, P.wealth - cost); say(P, line.replace('{n}', LIFE.menWord(n)), 'ok'); };
   yield* ask(P, '문도 모집', text, null, [
-    { t: '오는 대로 받는다', h: `빨리 늘지만 평균이 떨어진다 (${i.money(cost)})`, need: P => P.wealth >= cost, go: function* (P) { add(base, -0.12, `산문 앞에 줄이 섰다. 농사꾼의 아들, 쫓겨난 머슴, 떠돌이 아이까지 {n}명이 삼대제자가 되었다. 수련장이 비좁아졌다.`); } },
-    { t: '입문 시험을 치른다', h: `적게 들지만 평균이 유지된다 (${i.money(cost)})`, need: P => P.wealth >= cost, go: function* (P) { const n = Math.max(2, Math.round(base * 0.45)); add(n, 0, `사흘 동안 시험을 치렀다. 돌계단 천 개를 오르고, 찬물에 반나절을 서 있게 했다. 남은 것은 {n}명이다.`); if (P.R() < 0.35) { o.pendingKid = 1; say(P, '시험장에서 유난히 눈에 띄는 아이가 하나 있었다. 집이 멀어 다음 달에 다시 오겠다고 했다.', 'muted'); } } },
+    { t: '오는 대로 받는다', h: `빨리 늘지만 평균이 떨어진다 (${i.money(cost)})`, need: P => P.wealth >= cost, go: function* (P) { add(base, -0.12, `산문 앞에 줄이 섰다. 농사꾼의 아들, 쫓겨난 머슴, 떠돌이 아이까지 {n}이 삼대제자가 되었다. 수련장이 비좁아졌다.`); } },
+    { t: '입문 시험을 치른다', h: `적게 들지만 평균이 유지된다 (${i.money(cost)})`, need: P => P.wealth >= cost, go: function* (P) { const n = Math.max(2, Math.round(base * 0.45)); add(n, 0, `사흘 동안 시험을 치렀다. 돌계단 천 개를 오르고, 찬물에 반나절을 서 있게 했다. 남은 것은 {n}이다.`); if (P.R() < 0.35) { o.pendingKid = 1; say(P, '시험장에서 유난히 눈에 띄는 아이가 하나 있었다. 집이 멀어 다음 달에 다시 오겠다고 했다.', 'muted'); } } },
     { t: '이번에는 모집하지 않는다', go: function* (P) { say(P, '사람보다 먼저 지금 있는 문도부터 다지기로 했다.', 'muted'); } },
   ]);
 }
@@ -243,7 +243,7 @@ function* directRecruit(P, o) {
   const TAL = ['', '쓸 만한 재목이다', '백 명 가운데 하나 나올 재목이다', '백 년에 하나 나올 재목이다'];
   const rival = kid.tal >= 3 && P.R() < 0.5;
   const masters = people(P, o).filter(n => (n.realm || 0) >= 1).slice(0, 3);
-  const text = `${kid.age}살 아이 ${J(kid.name, '이가')} 산문을 두드렸다. ${eye ? `한눈에 보였다. ${TAL[kid.tal]}. ${toneOf(kid) === 'proud' ? '다만 고집이 세다.' : toneOf(kid) === 'shy' ? '다만 겁이 많다.' : ''}` : kid.tal >= 2 ? '어딘가 남다른 데가 있다. 얼마나 큰 그릇인지는 아직 모르겠다.' : '눈빛만은 단단하다.'}${rival ? ' 다른 문파에서도 이 아이를 데려가려고 사람을 보냈다고 한다.' : ''}`;
+  const text = `${LIFE.ageWord(kid.age)} 아이 ${J(kid.name, '이가')} 산문을 두드렸다. ${eye ? `한눈에 보였다. ${TAL[kid.tal]}. ${toneOf(kid) === 'proud' ? '다만 고집이 세다.' : toneOf(kid) === 'shy' ? '다만 겁이 많다.' : ''}` : kid.tal >= 2 ? '어딘가 남다른 데가 있다. 얼마나 큰 그릇인지는 아직 모르겠다.' : '눈빛만은 단단하다.'}${rival ? ' 다른 문파에서도 이 아이를 데려가려고 사람을 보냈다고 한다.' : ''}`;
   const take = (P, mst, rel, line) => { i.meet(P, kid, rel); kid.bond = 30; kid.mst = mst; kid.byEye = eye && kid.tal >= 2; kid.org = sectName(P); o.direct.push(kid.id); P.force.men++; o.gen[2]++; if (rival) P.wealth = Math.max(0, P.wealth - 2); say(P, line, 'ok'); };
   const reply = m => ({ warm: `"맡겨 주십시오. 제 자식처럼 키우겠습니다."`, cold: `"…가르칠 만한지는 내가 보겠습니다."`, proud: `"제 문하에 들이는 이상 반쯤 하는 건 용납 못 합니다."`, shy: `"제, 제가요? …열심히 하겠습니다."`, tease: `"꼬맹이, 각오해라. 나는 밥보다 매가 많다."`, plain: `"알겠습니다, ${title(P)}."` })[toneOf(m)];
   yield* ask(P, '찾아온 아이', text, kid, [
@@ -262,7 +262,7 @@ function* pills(P, o) {
   const dist = function* (P, kind) {
     const dirs = o.direct.map(id => P.bonds.find(b => b.id === id && b.alive)).filter(Boolean);
     yield* ask(P, '영약 분배', `${kind === 'great' ? '상품 영약 한 알' : '하품 영약 한 솥'}이 나왔다. 누구에게 줄까.`, null, [
-      { t: '일대제자들에게 나눈다', h: '문파 전체의 평균이 오른다', go: function* (P) { const u = Math.floor(o.gen[2] * (kind === 'great' ? 0.04 : 0.08)); o.gen[2] -= u; o.gen[1] += u; P.force.avg = Math.min(P.realm, (P.force.avg || 1) + (kind === 'great' ? 0.15 : 0.1)); say(P, `영약이 일대제자들에게 돌아갔다. 그해 이대에서 ${u}명이 일대로 올랐다.`, 'ok'); } },
+      { t: '일대제자들에게 나눈다', h: '문파 전체의 평균이 오른다', go: function* (P) { const u = Math.floor(o.gen[2] * (kind === 'great' ? 0.04 : 0.08)); o.gen[2] -= u; o.gen[1] += u; P.force.avg = Math.min(P.realm, (P.force.avg || 1) + (kind === 'great' ? 0.15 : 0.1)); say(P, u > 0 ? `영약이 일대제자들에게 돌아갔다. 그해 이대에서 ${LIFE.menWord(u)}이 일대로 올랐다.` : '영약이 일대제자들에게 돌아갔다. 그해 일대로 오른 이는 없었지만 수련장의 기합이 한결 단단해졌다.', 'ok'); } },
       { t: '이름 있는 제자들에게 준다', h: '직접 거둔 제자들의 경지가 오를 수 있다', need: () => dirs.length > 0, go: function* (P) { for (const n of dirs) if (P.R() < (kind === 'great' ? 0.8 : 0.4) && (n.realm || 0) < P.realm) { n.realm = (n.realm || 0) + 1; n.g = I().COMMON_GRADE[n.realm]; n.capR = Math.max(n.capR ?? 0, n.realm); say(P, `${J(n.name, '이가')} 영약을 먹고 ${I().REALMS[n.realm]}에 올랐다.`, 'ok'); } } },
       { t: '내가 먹는다', go: function* (P) { I().givePill(P, kind === 'great' ? '상품' : '하품', null, `${sectName(P)} 약당에서 빚은 영약을 먹었다.`, { fid: P.member && P.member.fid }); if (P.R() < 0.3) say(P, '문도들 사이에 작은 말이 돌았다. 장문인이 영약을 혼자 먹는다고.', 'muted'); } },
       { t: '비축해 둔다', go: function* (P) { if (kind === 'great') o.great++; else o.pills += 10; say(P, '영약을 약당 깊은 곳에 넣어 두었다. 급할 때 쓸 것이다.', 'muted'); } },
@@ -323,7 +323,7 @@ function* betray(P, o) {
   const text = caught ? `${lib ? `장경각주 ${J(lib.name, '이가')}` : '내 눈이'} 먼저 알아챘다. ${n.title || n.name} ${J(n.name, '이가')} 밤마다 장경각에서 비급을 베끼고 있다. 다른 문파와 줄이 닿았다.` : `새벽에 장경각 문이 열려 있었다. ${n.title || n.name} ${J(n.name, '이가')} 비급 몇 권과 함께 사라졌다.`;
   yield* ask(P, '배신', text, n, [
     { t: caught ? '현장을 덮쳐 붙잡는다' : '추격한다', h: '싸움', go: function* (P) { i.addAch(P, '배신당하다'); const r = yield* i.fightAsk(P, n, '배신자', { why: `${sectName(P)}의 비급을 훔친 일` }); if (!P.alive) return; if (r && r.win) { say(P, `비급을 되찾았다. ${J(n.name, '이가')} 무릎을 꿇었다. "…장문인은 늘 다른 사람만 보셨소." 그 말이 오래 남았다.`, 'ok'); } else { say(P, `${J(n.name, '은는')} 비급을 들고 사라졌다. 몇 해 뒤 다른 문파에서 우리 초식을 흉내 낸 칼이 나왔다.`, 'ng'); gain(P, '배신당한 장문인', '장로가 비급을 들고 달아났다.'); } n.rels = n.rels.filter(r => r !== '문도'); if (!n.rels.includes('원수')) n.rels.push('원수'); for (const k of Object.keys(o.halls)) if (o.halls[k] === n.id) delete o.halls[k]; o.elders = o.elders.filter(x => x !== n.id); n.sectPost = null; } },
-    { t: '놓아준다', go: function* (P) { i.addAch(P, '배신당하다'); say(P, `"가거라. 다만 다시는 이 산에 발을 들이지 마라." ${J(n.name, '이가')} 한참 서 있다가 비급을 내려놓고 떠났다.`, 'muted'); n.rels = n.rels.filter(r => r !== '문도'); for (const k of Object.keys(o.halls)) if (o.halls[k] === n.id) delete o.halls[k]; o.elders = o.elders.filter(x => x !== n.id); n.sectPost = null; if (!caught) gain(P, '배신당한 장문인', '믿은 사람이 비급을 들고 달아났다.'); } },
+    { t: '놓아준다', go: function* (P) { i.addAch(P, '배신당하다'); say(P, caught ? `"가거라. 다만 다시는 이 산에 발을 들이지 마라." ${J(n.name, '이가')} 한참 서 있다가 비급을 내려놓고 떠났다.` : `뒤쫓지 않았다. 문도들에게는 그 이름을 다시 입에 올리지 말라 일렀다. 몇 해 뒤 다른 문파에서 우리 초식을 흉내 낸 칼이 나왔다는 말이 들렸다.`, 'muted'); n.rels = n.rels.filter(r => r !== '문도'); for (const k of Object.keys(o.halls)) if (o.halls[k] === n.id) delete o.halls[k]; o.elders = o.elders.filter(x => x !== n.id); n.sectPost = null; if (!caught) gain(P, '배신당한 장문인', '믿은 사람이 비급을 들고 달아났다.'); } },
   ]);
 }
 function* challenge(P, o) {
@@ -340,9 +340,9 @@ function* challenge(P, o) {
 function* anniversary(P, o) {
   const yrs = P.year - o.since, l = people(P, o);
   const lines = l.slice(0, 3).map(n => `${J(n.name, '이가')} 잔을 들었다. ${voice(P, n)}`).join(' ');
-  yield* ask(P, '개파 기념일', `${sectName(P)}을 세운 지 ${yrs}년이 되었다. 문도 ${P.force.men}명이 마당에 모였다. ${lines}`, null, [
+  yield* ask(P, '개파 기념일', `${J(sectName(P), '을를')} 세운 지 ${LIFE.nativeN(yrs)} 해가 되었다. 문도 ${LIFE.menWord(P.force.men)}이 마당에 모였다. ${lines}`, null, [
     { t: '문도들에게 술과 고기를 내린다', h: '돈이 든다', go: function* (P) { P.wealth = Math.max(0, P.wealth - Math.max(1, P.force.men * 0.02)); for (const n of l) n.bond += 4; say(P, '그날 밤 산이 떠나가도록 웃음소리가 났다.', 'ok'); } },
-    { t: '개파조사의 뜻을 짧게 말한다', go: function* (P) { say(P, P.align <= -30 ? `"강한 자는 남고 약한 자는 밟힌다. ${yrs}년 전에도, 앞으로도. 오늘 이 마당에 선 너희는 남은 자들이다." 문도들이 일제히 잔을 비웠다.` : P.align < 15 ? `"이 문은 갈 데 없는 자들이 굶지 않으려고 세웠다. ${yrs}년 전에도, 앞으로도. 내 사람을 건드리는 자는 끝까지 간다." 문도들이 일제히 고개를 숙였다.` : `"칼은 사람을 지키라고 있는 것이다. ${yrs}년 전에도, 앞으로도." 문도들이 일제히 고개를 숙였다.`, 'ok'); for (const n of l) n.bond += 2; } },
+    { t: '개파조사의 뜻을 짧게 말한다', go: function* (P) { say(P, P.align <= -30 ? `"강한 자는 남고 약한 자는 밟힌다. ${LIFE.nativeN(yrs)} 해 전에도, 앞으로도. 오늘 이 마당에 선 너희는 남은 자들이다." 문도들이 일제히 잔을 비웠다.` : P.align < 15 ? `"이 문은 갈 데 없는 자들이 굶지 않으려고 세웠다. ${LIFE.nativeN(yrs)} 해 전에도, 앞으로도. 내 사람을 건드리는 자는 끝까지 간다." 문도들이 일제히 고개를 숙였다.` : `"칼은 사람을 지키라고 있는 것이다. ${LIFE.nativeN(yrs)} 해 전에도, 앞으로도." 문도들이 일제히 고개를 숙였다.`, 'ok'); for (const n of l) n.bond += 2; } },
   ]);
 }
 })();

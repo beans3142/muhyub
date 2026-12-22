@@ -212,8 +212,8 @@ function passTo(P, d, mo) {
 function* chooseHeir(P, mo) {
   const i = I(), J = P.ij, def = defOf(J.art), x = def.ij;
   const ds = disciples(P).sort((a, b) => (b.bond || 0) - (a.bond || 0)).slice(0, 3);
-  const text = lay(`나이가 들었다. ${i_J('「' + def.n + '」', '을를')} 누구에게 넘길지 정할 때가 되었다.`, `「${x.ep}」의 말이 생각났다. 개맥은 평생 한 번이다. 한 사람을 고르면 나머지는 평생 이 무공을 배우지 못한다.`, `곁에 남은 제자는 ${ds.length > 1 ? ds.map(d => d.name).join(', ') + ', ' + ds.length + '명' : ds[0].name + ' 하나'}이다.`);
-  const opts = ds.map(d => [`${d.name}에게 넘긴다`, `${d.realm != null ? (i.REALMS[d.realm] || '') + ', ' : ''}정 ${Math.round(d.bond || 0)}`]).concat([['아직 때가 아니다', '세 해 뒤 다시 생각한다']]);
+  const text = lay(`나이가 들었다. ${i_J('「' + def.n + '」', '을를')} 누구에게 넘길지 정할 때가 되었다.`, `「${x.ep}」의 말이 생각났다. 개맥은 평생 한 번이다. 한 사람을 고르면 나머지는 평생 이 무공을 배우지 못한다.`, `곁에 남은 제자는 ${ds.length > 1 ? ds.map(d => d.name).join(', ') + ', ' + (['', '하나', '둘', '셋'][ds.length] || '여럿') : ds[0].name + ' 하나'}이다.`);
+  const opts = ds.map(d => [`${d.name}에게 넘긴다`, `${d.realm != null ? (i.REALMS[d.realm] || '') + ', ' : ''}${(d.bond || 0) >= 60 ? '정이 깊다' : (d.bond || 0) >= 30 ? '정이 들었다' : '아직 서먹하다'}`]).concat([['아직 때가 아니다', '세 해 뒤 다시 생각한다']]);
   const ch = P.auto ? 0 : yield { ask: '의발', month: mo, text, options: opts };
   i.say(P, text, 'act', mo);
   if (ch >= ds.length) { J.waitY = P.year; i.say(P, '아직은 넘기지 않았다. 사람은 몇 해를 더 보아야 안다.', 'muted', mo); return; }

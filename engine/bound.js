@@ -212,10 +212,10 @@ const VACT = {
     v.bagDone = P.year; const L = v.lead;
     const back = v.bag === 'hunted' ? `${v.n}${J(v.n, '을를').slice(-1)} 쫓던 관군 교위가 ${P.force.name}에 서찰을 보냈다. "도적 떼를 감싸면 너희도 도적이다. ${J(L.name, '을를')} 넘겨라."`
       : v.bag === 'debt' ? `${v.n}${J(v.n, '이가').slice(-1)} 예전에 이웃 상단에서 꾼 돈이 이자에 이자가 붙어 ${P.force.name} 앞으로 청구서가 날아왔다. "하위 세력의 빚은 주인 집 빚이오."`
-      : v.bag === 'kin' || v.bag === 'proud' ? `${L.name}에게는 선대 문주를 해친 원수가 있었다. 그 원수가 ${v.n}${J(v.n, '이가').slice(-1)} ${P.force.name}의 깃발 아래 든 것을 알고 사람을 모은다는 말이 들어왔다.`
+      : v.bag === 'kin' || v.bag === 'proud' ? `${L.name}에게는 ${v.kind === '문하' ? '선대 문주를' : '앞선 두목을'} 해친 원수가 있었다. 그 원수가 ${v.n}${J(v.n, '이가').slice(-1)} ${P.force.name}의 깃발 아래 든 것을 알고 사람을 모은다는 말이 들어왔다.`
       : `${J(L.name, '이가')} 몰래 옛 동료 무리와 줄을 대고 있다는 말이 들어왔다. ${v.n}${J(v.n, '이가').slice(-1)} 깃발을 바꿔 달 셈인지도 모른다.`;
     cnt(BD.stats.vas, 'past:' + v.bag);
-    yield* ask(P, `${v.n}의 사정`, `${v.n}${J(v.n, '을를').slice(-1)} 거둘 때 ${L.bagSeen ? '보였던' : '몰랐던'} 일이 왔다. ${back}`, L, [
+    yield* ask(P, `${v.n} · 거둘 때의 사정`, `${v.n}${J(v.n, '을를').slice(-1)} 거둘 때 ${L.bagSeen ? '보였던' : '몰랐던'} 일이 왔다. ${back}`, L, [
       { t: '하위 세력을 감싼다', h: '싸움', go: function* (P) { if (ok(P, '싸움', 52)) { v.loyal += 25; v.saved = P.year; I().addFame(P, 40); say(P, `${P.force.name}의 칼이 앞에 섰다. 상대는 물러갔다. ${J(L.name, '이가')} 수하들을 데리고 와 절을 올렸다. "이 빚은 대대로 갚겠소."`, 'ok'); } else { v.loyal += 10; I().loseMen(P, 3); yield* fx(P, ['hurt:경상'], L); say(P, '막아 내긴 했지만 사람을 셋 잃었다. 그래도 하위 세력은 내 등을 보았다.', 'ng'); } } },
       { t: '셈으로 풀고 대가를 하위 세력에 지운다', h: '지략', go: function* (P) { if (ok(P, '지략', 50)) { v.loyal -= 5; P.force.treasury = Math.max(0, (P.force.treasury || 0) - 40); say(P, `중간에 사람을 넣어 값을 치르고 일을 덮었다. 그 값은 ${v.n}의 몫에서 다섯 해에 걸쳐 떼기로 했다. ${J(L.name, '은는')} 고개를 숙였지만 입술을 깨물었다.`, 'muted'); } else { v.loyal -= 15; say(P, '셈은 틀어졌다. 일은 덮이지 않았고 하위 세력은 나를 믿지 못하게 되었다.', 'ng'); } } },
       { t: '깃발에서 내친다', go: function* (P) { I().addFame(P, 10); vLeave(P, v, `${J(v.n, '을를')} 깃발 아래에서 내쳤다. ${J(L.name, '은는')} 대전 문을 나서며 침을 뱉었다.`); } },
@@ -225,7 +225,7 @@ const VACT = {
   squeeze: { on: (P, v) => v.kind === '무리' || P.R() < 0.4, go: function* (P, v) {
     const L = v.lead, at = pk(P, ['나루 마을', '장터 골목', '고개 아래 주막거리', '방앗간 마을']);
     cnt(BD.stats.vas, 'squeeze');
-    yield* ask(P, `${v.n}의 자릿세`, `${v.n}${J(v.n, '이가').slice(-1)} ${at}에서 ${P.force.name}의 깃발을 내걸고 따로 자릿세를 걷는다는 원성이 들어왔다. ${J(L.name, '은는')} "수하들 밥값이 모자라서"라고 한다. 상인 하나가 대전 앞에 엎드려 있다.`, L, [
+    yield* ask(P, `${v.n} · 따로 걷는 자릿세`, `${v.n}${J(v.n, '이가').slice(-1)} ${at}에서 ${P.force.name}의 깃발을 내걸고 따로 자릿세를 걷는다는 원성이 들어왔다. ${J(L.name, '은는')} "수하들 밥값이 모자라서"라고 한다. 상인 하나가 대전 앞에 엎드려 있다.`, L, [
       { t: '엄히 다스리고 걷은 것을 돌려준다', go: function* (P) { v.loyal -= 10; P.align = I().clamp(P.align + 3, -100, 100); I().addFame(P, 30); say(P, `${J(L.name, '을를')} 대전에 꿇리고 걷은 은자를 상인들에게 돌려주었다. ${at} 사람들은 ${P.force.name}의 이름을 다르게 부르기 시작했다. ${J(L.name, '은는')} 말없이 물러갔다.`, 'ok'); if (P.R() < 0.5) BD.addLand(P, { n: at, k: /장터|주막/.test(at) ? '장터' : '마을', how: '보호', inc: 25, from: '하위 세력의 자릿세를 돌려준 뒤 제 발로 줄을 댐' }); } },
       { t: '몫을 떼어 받고 눈감는다', go: function* (P) { v.loyal += 8; P.force.treasury = (P.force.treasury || 0) + 40; I().addFame(P, 40, 'infamy'); BD.addLand(P, { n: at, k: /장터|주막/.test(at) ? '장터' : '마을', how: '수탈', inc: 40, from: `${v.n}${J(v.n, '이가').slice(-1)} 걷던 자릿세` }); say(P, `${v.n}의 자릿세 가운데 셋에 하나가 ${P.force.name}의 곳간으로 들어왔다. ${at} 사람들은 두 번 뜯기며 이를 갈았다.`, 'muted'); } },
       { t: '모른 척한다', go: function* (P) { v.dirty = P.year; I().addFame(P, 15, 'infamy'); say(P, '상인을 돌려보냈다. 원성은 그치지 않았다.', 'muted'); } },
@@ -235,7 +235,7 @@ const VACT = {
   grab: { on: () => true, go: function* (P, v) {
     const L = v.lead, at = pk(P, ['고개 너머 마을', '강 건너 나루', '이웃 고을 장터', '산 아래 역참']);
     cnt(BD.stats.vas, 'grab');
-    yield* ask(P, `${v.n}의 땅따먹기`, `${v.n}${J(v.n, '이가').slice(-1)} 묻지도 않고 ${at}의 딴 무리를 몰아내고 그 자리를 차지했다. ${J(L.name, '이가')} 전갈을 보냈다. "${P.force.name}의 이름으로 먹었으니 주인께서 거두십시오." 쫓겨난 무리는 이를 갈고 있다.`, L, [
+    yield* ask(P, `${v.n} · 제멋대로 차지한 땅`, `${v.n}${J(v.n, '이가').slice(-1)} 묻지도 않고 ${at}의 딴 무리를 몰아내고 그 자리를 차지했다. ${J(L.name, '이가')} 전갈을 보냈다. "${P.force.name}의 이름으로 먹었으니 주인께서 거두십시오." 쫓겨난 무리는 이를 갈고 있다.`, L, [
       { t: '받아들이고 뒤를 봐 준다', go: function* (P) { v.loyal += 10; BD.addLand(P, { n: at, k: /장터/.test(at) ? '장터' : /나루/.test(at) ? '나루' : '마을', how: '점령', inc: 45, from: `${v.n}${J(v.n, '이가').slice(-1)} 제멋대로 차지함` }); P.flags.bdFeud = P.year; say(P, `${J(at, '이가')} ${P.force.name}의 영역에 들었다. 쫓겨난 무리가 언젠가 돌아올 것이다.`, 'ok'); } },
       { t: '돌려주고 하위 세력을 꾸짖는다', go: function* (P) { v.loyal -= 8; I().addFame(P, 30); say(P, `${J(at, '을를')} 본래 무리에 돌려주었다. ${J(L.name, '은는')} "주인께서 겁이 많으시군" 하고 뒤에서 웃었다고 한다.`, 'muted'); } },
     ]);
@@ -253,7 +253,7 @@ const VACT = {
   waver: { on: (P, v) => v.loyal < 40, go: function* (P, v) {
     const L = v.lead;
     cnt(BD.stats.vas, 'waver');
-    yield* ask(P, `흔들리는 ${v.n}`, `근방의 큰 세력이 ${v.n}에 은자와 자리를 내밀었다는 말이 들어왔다. ${J(L.name, '이가')} 요즘 대전에 발을 끊었다. ${v.dirty ? '지난번 자릿세 일을 내가 덮어 준 것을 저들은 약함으로 읽었다. ' : ''}`, L, [
+    yield* ask(P, `${v.n} · 흔들리는 하위 세력`, `근방의 큰 세력이 ${v.n}에 은자와 자리를 내밀었다는 말이 들어왔다. ${J(L.name, '이가')} 요즘 대전에 발을 끊었다. ${v.dirty ? '지난번 자릿세 일을 내가 덮어 준 것을 저들은 약함으로 읽었다. ' : ''}`, L, [
       { t: '직접 찾아가 술잔을 나눈다', h: '풍모', go: function* (P) { if (ok(P, '풍모', 50, (L.bond || 0) / 4)) { v.loyal += 30; bump(L, 12); say(P, `${v.n}의 터까지 혼자 찾아갔다. ${J(L.name, '은는')} 놀란 얼굴로 술상을 차렸다. 새벽녘에 ${J(L.name, '이가')} 큰 세력의 서찰을 화로에 넣었다.`, 'ok'); } else vLeave(P, v, `${J(L.name, '은는')} 정중했지만 마음은 이미 떠나 있었다. 이듬해 봄 ${J(v.n, '이가')} 깃발을 바꿔 달았다.`); } },
       { t: '본보기로 친다', h: '싸움', go: function* (P) { if (ok(P, '싸움', 50)) { I().addFame(P, 50, 'infamy'); I().gainMen(P, Math.round(v.men / 2), `무너진 ${v.n}의 사람들 가운데`); v.left = P.year; P.force.subs = (P.force.subs || []).filter(x => x !== v.n); if (L) { L.alive = false; L.died = P.year; } say(P, `${J(v.n, '을를')} 하룻밤에 쳤다. ${J(L.name, '은는')} 칼 아래 쓰러졌다. 다른 하위 세력들이 한동안 숨을 죽였다.`, 'ng'); for (const x of liveV(P)) x.loyal = Math.min(100, x.loyal + 10); } else { I().loseMen(P, 4); vLeave(P, v, `치러 갔다가 되레 사람만 잃었다. ${J(v.n, '은는')} 큰 세력의 품으로 갔다.`); } } },
       { t: '놓아준다', go: function* (P) { vLeave(P, v, `${J(v.n, '을를')} 붙잡지 않았다. ${J(L.name, '이가')} 떠나며 "그동안 신세 졌소" 한마디를 남겼다.`); } },
@@ -263,7 +263,7 @@ const VACT = {
   need: { on: () => true, go: function* (P, v) {
     const L = v.lead, foe = pk(P, ['떠돌이 산적 떼', '이웃 고을 흑도 무리', '관아 사병']);
     cnt(BD.stats.vas, 'need');
-    yield* ask(P, `${v.n}의 구원 요청`, `${v.n}의 터에 ${foe}${J(foe, '이가').slice(-1)} 들이닥쳤다. 피투성이 전령이 달려왔다. "${J(L.name, '이가')} 버티고 있습니다. 사흘이면 무너집니다."`, L, [
+    yield* ask(P, `${v.n} · 구원 요청`, `${v.n}의 터에 ${foe}${J(foe, '이가').slice(-1)} 들이닥쳤다. 피투성이 전령이 달려왔다. "${J(L.name, '이가')} 버티고 있습니다. 사흘이면 무너집니다."`, L, [
       { t: '수하를 이끌고 달려간다', h: '싸움', go: function* (P) { if (ok(P, '싸움', 48)) { v.loyal += 20; v.saved = P.year; I().addFame(P, 40); say(P, `밤길을 달려 새벽에 닿았다. ${foe}${J(foe, '은는').slice(-1)} 앞뒤로 막히자 흩어졌다. ${J(L.name, '이가')} 부서진 문루 아래서 내 손을 잡았다.`, 'ok'); } else { v.loyal += 8; I().loseMen(P, 3); say(P, `늦게 닿았다. ${v.n}의 터는 반이 불탔다. 그래도 온 것을 저들은 보았다.`, 'ng'); } } },
       { t: '은자를 보내 사병을 사게 한다', h: '곳간에서 60냥', need: P => (P.force.treasury || 0) >= 60, go: function* (P) { P.force.treasury -= 60; v.loyal += 5; say(P, `은자를 보냈다. ${v.n}${J(v.n, '은는').slice(-1)} 사병을 사서 버텼다. ${J(L.name, '은는')} "돈은 고맙소만" 하고 말끝을 흐렸다.`, 'muted'); } },
       { t: '스스로 지키라 한다', go: function* (P) { v.loyal -= 25; say(P, `전령은 아무 말 없이 돌아갔다. ${v.n}${J(v.n, '은는').slice(-1)} 혼자 버텼고, 그 일을 잊지 않았다.`, 'ng'); } },
@@ -330,7 +330,7 @@ BD.ledger = function (P, gain) {
 const LEV = {
   revolt: { on: (P, it) => it.mood < 25 && it.how !== '보호', go: function* (P, it) {
     const n = I().makeNpc(P, `${it.n} 장정 우두머리`, [-2, -1], { martial: true });
-    yield* ask(P, `들고일어난 ${it.n}`, `${it.n}${J(it.n, '이가').slice(-1)} 들고일어났다. ${it.how === '수탈' ? '해마다 오른 세에 곳간이 바닥났다.' : '칼로 빼앗은 땅이라 처음부터 마음을 준 적이 없다.'} 걷으러 간 수하 둘이 몽둥이에 맞아 돌아왔다. ${J(n.name, '이가')} 마을 어귀에 목책을 쳤다.`, n, [
+    yield* ask(P, `${it.n} · 들고일어난 영역`, `${it.n}${J(it.n, '이가').slice(-1)} 들고일어났다. ${it.how === '수탈' ? '해마다 오른 세에 곳간이 바닥났다.' : '칼로 빼앗은 땅이라 처음부터 마음을 준 적이 없다.'} 걷으러 간 수하 둘이 몽둥이에 맞아 돌아왔다. ${J(n.name, '이가')} 마을 어귀에 목책을 쳤다.`, n, [
       { t: '목책을 부수고 본보기를 보인다', h: '싸움', go: function* (P) { if (ok(P, '싸움', 45)) { it.mood = 35; it.how = '수탈'; I().addFame(P, 50, 'infamy'); P.align = I().clamp(P.align - 6, -100, 100); say(P, `목책은 반나절 만에 무너졌다. ${J(n.name, '은는')} 느티나무에 묶였다. 그 뒤로 ${it.n}에서 고개를 드는 사람은 없었다. 대신 밤마다 한 집씩 마을을 떠났다.`, 'ng'); it.inc = Math.round(it.inc * 0.85); } else { it.lost = P.year; I().loseMen(P, 3); say(P, `장정들은 생각보다 셌다. 수하 셋을 잃고 물러났다. ${J(it.n, '은는')} 관아 편에 붙었다.`, 'ng'); } } },
       { t: '세를 깎고 목책을 걷게 한다', h: '풍모', go: function* (P) { if (ok(P, '풍모', 45)) { it.mood += 35; it.inc = Math.round(it.inc * 0.7); it.how = '보호'; say(P, `${J(n.name, '과와')} 마주 앉아 셈을 다시 했다. 세는 셋에 하나가 줄었다. 마을은 목책을 걷었다.`, 'ok'); } else { it.mood += 10; it.inc = Math.round(it.inc * 0.7); say(P, '세를 깎았는데도 마을 사람들의 눈빛은 풀리지 않았다.', 'muted'); } } },
       { t: '손을 뗀다', go: function* (P) { it.lost = P.year; I().addFame(P, 10); say(P, `${it.n}에서 수하들을 거두었다. 마을 사람들이 목책 위에서 함성을 질렀다.`, 'muted'); } },
@@ -338,14 +338,14 @@ const LEV = {
   } },
   rival: { on: (P, it) => it.how !== '보호' || P.flags.bdFeud >= P.year - 3, go: function* (P, it) {
     const n = I().makeNpc(P, '딴 무리 두목', [-1, 1], { martial: true });
-    yield* ask(P, `${it.n}을 넘보는 무리`, `${P.flags.bdFeud >= P.year - 3 ? '예전에 쫓겨난 무리가 사람을 모아 돌아왔다. ' : ''}${J(n.name, '이가')} ${it.n}에 들어와 따로 세를 걷기 시작했다. 마을 사람들은 두 번 뜯기며 우리를 원망한다. "지켜 준다더니 이게 뭐요?"`, n, [
+    yield* ask(P, `${it.n} · 영역을 넘보는 무리`, `${P.flags.bdFeud >= P.year - 3 ? '예전에 쫓겨난 무리가 사람을 모아 돌아왔다. ' : ''}${J(n.name, '이가')} ${it.n}에 들어와 따로 세를 걷기 시작했다. 마을 사람들은 두 번 뜯기며 우리를 원망한다. "지켜 준다더니 이게 뭐요?"`, n, [
       { t: `${J(n.name, '을를')} 찾아가 칼로 정리한다`, h: '싸움', go: function* (P) { if (ok(P, '싸움', 50)) { it.mood += 15; I().addFame(P, 40); P.flags.bdFeud = 0; say(P, `${J(n.name, '을를')} 꺾었다. 놈이 걷은 은자를 마을에 되돌려 주자 ${J(it.n, '이가')} 처음으로 우리 편을 들었다.`, 'ok'); } else { it.lost = P.year; yield* fx(P, ['hurt:경상'], n); say(P, `${n.name}의 칼이 더 빨랐다. ${J(it.n, '은는')} 놈들 손에 넘어갔다.`, 'ng'); } } },
       { t: '반씩 나누자고 한다', h: '지략', go: function* (P) { if (ok(P, '지략', 45)) { it.inc = Math.round(it.inc * 0.55); it.mood -= 10; say(P, `${J(it.n, '을를')} 동서로 나눴다. 마을 사람들 짐은 그대로 무거웠다.`, 'muted'); } else { it.lost = P.year; say(P, '나누자 했더니 놈은 우리가 약하다고 읽었다. 한 달 뒤 마을 전체가 놈들 것이 되었다.', 'ng'); } } },
     ]);
   } },
   famine: { on: (P, it) => it.k === '마을' || it.k === '고을', go: function* (P, it) {
     const n = I().makeNpc(P, `${it.n} 늙은 이장`, [-9, -9]);
-    yield* ask(P, `${it.n}의 흉년`, `가뭄에 ${it.n}의 곳간이 반은 비었다. ${J(n.name, '이가')} 마당에 엎드렸다. "올해 다 바치면 아이들이 겨울을 못 넘깁니다." 뒤에서 수하들이 웅성거린다. 수하들도 처자식이 있다.`, n, [
+    yield* ask(P, `${it.n} · 영역의 흉년`, `가뭄에 ${it.n}의 곳간이 반은 비었다. ${J(n.name, '이가')} 마당에 엎드렸다. "올해 다 바치면 아이들이 겨울을 못 넘깁니다." 뒤에서 수하들이 웅성거린다. 수하들도 처자식이 있다.`, n, [
       { t: '올해 세를 면해 준다', go: function* (P) { it.famine = P.year; it.relief = true; it.mood += 25; I().addFame(P, 25); say(P, `올해 ${it.n}의 세는 걷지 않았다. 이듬해 봄 ${it.n} 사람들이 먼저 곡식을 날라 왔다.`, 'ok'); } },
       { t: '반만 걷는다', go: function* (P) { it.famine = P.year; it.mood += 5; say(P, '반만 실었다. 이장이 떠나는 수레 뒤에서 오래 절을 했다.', 'muted'); } },
       { t: '정해진 대로 다 걷는다', go: function* (P) { it.mood -= 25; P.force.treasury = (P.force.treasury || 0) + Math.round(it.inc * 0.5); I().addFame(P, 30, 'infamy'); say(P, `곳간을 털어 수레에 실었다. 그해 겨울 ${it.n}에서 아이 둘이 굶어 죽었다는 말이 올라왔다.`, 'ng'); } },

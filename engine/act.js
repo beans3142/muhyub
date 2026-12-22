@@ -64,7 +64,7 @@ S.sapa = b => b === 'bandit' || b === 'gang';
 // 성정: engine/stance.js의 특성 묶음(hot·cold·sly·loyal·proud·zeal·timid·grudge)
 S.temper = P => { const T = L.ST && L.ST.tempersOf ? L.ST.tempersOf(P) : []; const o = {}; for (const x of T) o[x.g] = x.n; return o; };
 // 대사 속 나이는 우리말로
-S.KN = n => { const T = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔'], O = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉']; return n > 0 && n < 80 ? (T[Math.floor(n / 10)] + O[n % 10]) || '' : String(n); };
+S.KN = n => { const T = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'], O = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉']; return n > 0 && n < 100 ? (T[Math.floor(n / 10)] + O[n % 10]) || '' : n >= 100 ? '백' : ''; };
 S.alive = b => b && b.alive !== false && !b.captive && !b.missing;
 S.kin = (P, rel) => P.bonds.find(b => S.alive(b) && !b.apart && !b.far && (b.rels || []).includes(rel)) || null;
 const FAM = ['아버지', '어머니', '형제자매', '배우자', '자식', '스승', '제자'];

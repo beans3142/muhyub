@@ -148,7 +148,7 @@ B.year = function (P) {
       if (X.gainTrait) X.gainTrait(P, rep[0], rep[1]); b.gave.push(rep[0]); b.gaveY = P.year;
     } else if (b.v[g] < 25 && b.gave.includes(rep[0]) && names.has(rep[0])) {
       P.traits = P.traits.filter(t => t.n !== rep[0]); b.gave = b.gave.filter(n => n !== rep[0]);
-      X.say(P, `${rep[0] === '겁' ? '겁이 많던 마음' : `「${rep[0]}」이라 불리던 성미`}가 어느새 누그러졌다.`, 'muted');
+      X.say(P, `${rep[0] === '겁' ? '겁이 많던 마음이' : `「${rep[0]}」${/[가-힣]$/.test(rep[0]) && (rep[0].charCodeAt(rep[0].length - 1) - 0xac00) % 28 ? '이라' : '라'} 불리던 성미가`} 어느새 누그러졌다.`, 'muted');
     }
   }
 };

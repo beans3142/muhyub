@@ -62,7 +62,7 @@
   // 사람 칸: 사람을 고르면 그 관계의 동사 표가 열린다
   B.personGo = function* (P) {
     const i = I(), ppl = B.people(P); if (!ppl.length) return false;
-    const ch = yield { ask: '찾아갈 사람', text: '누구를 찾아갈까.', month: P.month, options: ppl.map(n => [`${n.name} · ${relOf(n)}`, L.REL && L.REL.attitude ? L.REL.attitude(P, n) : '']).concat([['그만둔다', '']]) };
+    const ch = yield { ask: '찾아갈 사람', _menu: 1, text: '누구를 찾아갈까.', month: P.month, options: ppl.map(n => [`${n.name} · ${relOf(n)}`, L.REL && L.REL.attitude ? L.REL.attitude(P, n) : '']).concat([['그만둔다', '']]) };
     const n = ppl[ch]; if (!n) { i.say(P, '▸ 그만두었다', 'pick', P.month); return true; }
     P.rpWant = n.id; yield* L.RP.visitNow(P);
     return true;

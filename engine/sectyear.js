@@ -10,7 +10,7 @@
   const LIFE = G.LIFE; if (!LIFE) return;
   const I = () => LIFE._in;
   const SY = LIFE.SY = {};
-  const NUM = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열하나', '열둘'];
+  const NUM = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열하나', '열둘', '열셋'];
   const ORD = ['', '첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째', '열한째', '열두째'];
   const PLACE = ['', '맨 앞', '두 번째', '세 번째', '맨 끝'];
   const was_ = w => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '이었다' : '였다');
@@ -75,15 +75,15 @@
     if (first && f.lad === 'sect') say(P, `배분은 연차로 오르지 않는다. 장문인의 제자가 일대, 그 제자가 이대, 또 그 제자가 삼대다. 장문인 자리가 다음 대로 넘어가면 모두의 배분이 한 대씩 오른다. 연차와 실력으로 오르는 것은 사문 안의 신분이다. 입문제자에서 평제자, 내문제자, 진산제자로 오르고, 봄 점검에서 앞서고 공을 쌓아야 오른다.`, 'muted', mo);
     const relOf = n => ['사형', '사저', '사제', '사매'].find(r => (n.rels || []).includes(r)) || '', names = list.map(n => (relOf(n) ? relOf(n) + ' ' : '') + n.name).join(', '); /* 또래 사형제를 「또래」로 뭉뚱그리지 않는다(2026-12-16 정독: 나보다 늦게 들어온 사매를 또래라 불렀다) */
     const opts = [
-      ['배운 그대로 펼친다', '실수 없이. 있는 만큼 보인다', 'fore'],
+      ['배운 그대로 펼쳐 보인다', '실수 없이. 있는 만큼 보인다', 'fore'],
       ['아직 덜 익은 다음 초식까지 꺼내 보인다', '잘 되면 크게 앞서고, 흐트러지면 뒤로 밀린다', 'fore'],
       ['일부러 힘을 빼고 무난히 넘긴다', '눈에 띄지 않는다. 또래들과 척지지 않는다', 'fore'],
     ];
     // 2026-12-16 사용자: 선택지가 늘 같고 가장 센 능력치 기준이다. 깨달음·성정·또래의 처지에 따라 다른 길이 열리고, 그 뒤 반응도 여러 갈래로 이어져야 한다
     const tm = LIFE.ST && LIFE.ST.tempersOf ? LIFE.ST.tempersOf(P).map(x => x.g) : [];
     const weak = list.find(n => n.sk < myScore(P) - 15 && (n.bond || 0) >= 20);
-    if ((P.enl || 0) >= 1) opts.push(['깨달은 뜻대로 초식을 바꿔 펼친다', '배운 모양이 아니라 내가 본 이치대로. 교두가 어떻게 볼지는 모른다', 'enl']);
-    if (weak) opts.push([`떨고 있는 ${weak.name}의 박자에 맞춰 함께 펼친다`, '내 자리는 내려갈 수 있다. 대신 또래 하나가 덜 무너진다', 'pair']);
+    if ((P.enl || 0) >= 1) opts.push(['깨달은 뜻대로 초식을 바꿔 펼쳐 보인다', '배운 모양이 아니라 내가 본 이치대로. 교두가 어떻게 볼지는 모른다', 'enl']);
+    if (weak) opts.push([`떨고 있는 ${weak.name}의 박자에 맞춰 함께 움직인다`, '내 자리는 내려갈 수 있다. 대신 또래 하나가 덜 무너진다', 'pair']);
     if (tm.some(g => g === 'proud' || g === 'hot') && list.length) opts.push([`맨 앞이 될 또래에게 교두 앞에서 한 수 겨루자고 청한다`, '이기면 소문이 나고, 지면 망신이다. 교두가 허락할지도 모른다', 'dare']);
     const kind = i => (opts[i] || opts[0])[2];
     const ch = P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '봄 점검', text: `${teach} 앞에 또래 사형제 ${names}${J(list[list.length - 1].name, '과와').slice(list[list.length - 1].name.length)} 함께 섰다. 지금 내 손에 붙은 것은 ${SY.stepText(P, a)}까지다.`, month: mo, options: opts.map(o => [o[0], o[1], 'fore']) };
@@ -160,17 +160,17 @@
     const h = ok[0] || H.find(x => !m.hallSeen[x.k]) || null;
     if (!h) return;
     const lack = h.need.filter(x => !x[0]).map(x => x[1]);
-    const intro = `가을에 ${J(h.n, '이가')} 사람을 뽑는다. ${J(h.n, '은는')} ${h.what}. ${h.gain}. 올해 자리는 ${NUM[h.seats]}, 청한 사람은 ${NUM[h.many] || '열이 넘는'}이다.`;
+    const intro = `가을에 ${J(h.n, '이가')} 사람을 뽑는다. ${J(h.n, '은는')} ${h.what}. ${h.gain}. 올해 자리는 ${NUM[h.seats]}, 청한 사람은 ${NUM[h.many] || '열 남짓'}이다.`;
     if (lack.length) { m.hallSeen[h.k] = P.year; say(P, `${intro} 나는 아직 청할 수 없다. ${lack.join('. ')}.`, 'act', mo); return; }
     m.hallSeen[h.k] = P.year;
-    const opts = [[`${h.n} 심사에 이름을 올린다`, `자리 ${NUM[h.seats]}에 ${NUM[h.many] || '열이 넘는'} 사람`, 'fore'], ['올해는 청하지 않는다', '한 해 더 다듬는다', 'fore']];
-    const ch = P.auto ? (P.R() < 0.75 ? 0 : 1) : yield { ask: `${h.n} 심사`, text: intro, month: mo, options: opts };
+    const opts = [[`${h.n} 심사에 이름을 올린다`, `자리는 ${NUM[h.seats]}, 청한 사람은 ${NUM[h.many] || '열 남짓'}이다`, 'fore'], ['올해는 청하지 않는다', '한 해 더 다듬는다', 'fore']];
+    const ch = P.auto ? (P.R() < 0.75 ? 0 : 1) : yield { ask: `${h.n} · 가을 심사`, text: intro, month: mo, options: opts };
     say(P, `▸ ${opts[ch] ? opts[ch][0] : opts[0][0]}`, 'pick', mo);
-    if (ch === 1) { say(P, '이름을 올리지 않았다. 가을 내내 연무장에서 같은 초식을 되풀이했다.', 'muted', mo); return; }
+    if (ch === 1) { say(P, `이름을 올리지 않았다. ${h.n} 앞에 줄이 늘어선 날, 나는 빈 연무장에서 같은 초식을 되풀이했다. 비질하던 사람이 왜 안 갔느냐고 물었다. 내년에 간다고 했다.`, 'muted', mo); return; }
     // 경쟁: 내 점수와 공로, 봄 점검 자리. 자리가 적고 청한 사람이 많을수록 어렵다
     const odds = Math.min(0.85, Math.max(0.08, (h.seats / h.many) * 1.6 + (myScore(P) - 45) / 120 + ((P.merit || 0) - 40) / 300 + (m.examPlace === 1 ? 0.15 : 0)));
     const win = P.R() < odds;
-    if (!win) { const rival = (m.mates || []).slice().sort((x, y) => y.sk - x.sk)[0]; say(P, `이름이 불리지 않았다.${rival && rival.sk > myScore(P) ? ` 뽑힌 이름 가운데 ${J(rival.name, '이가')} 있었다.` : ''} 내년 가을에 다시 열린다.`, 'ng', mo); return; }
+    if (!win) { const rival = (m.mates || []).slice().sort((x, y) => y.sk - x.sk)[0]; say(P, `${h.k === 'arch' ? '심사를 맡은 장로가 책 한 줄을 짚으며 뜻을 물었다. 대답이 중간에서 끊겼다.' : '심사장에서 세 사람과 손을 섞었다. 마지막 판에서 발이 한 치 늦었다.'} 이름이 불리지 않았다.${rival && rival.sk > myScore(P) ? ` 뽑힌 이름 가운데 ${J(rival.name, '이가')} 있었다.` : ''} 내년 가을에 다시 열린다.`, 'ng', mo); return; }
     if (h.k === 'arch') { P.flags.libY = P.year; say(P, `${h.n} 출입이 허락되었다.`, 'big', mo); if (LIFE.E && LIFE.E.libraryDuty) yield* LIFE.E.libraryDuty(P, f, LIFE.E.foeOf ? LIFE.E.foeOf(P, f) : null, true); return; }
     m.squad = P.year; P.merit = (P.merit || 0) + 15;
     say(P, `<b>${h.n}</b>에 뽑혔다. 자리 ${NUM[h.seats]} 가운데 하나에 내 이름이 들었다.`, 'big', mo);

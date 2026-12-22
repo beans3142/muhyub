@@ -247,7 +247,7 @@ R.conversation = function* (P,n) {
   if(!remote && t.id==='practice' && P.realm>=(n.realm||0) && P.arts?.length)opts.push({k:'practice',t:'같이 펼쳐 보고 막히는 곳을 찾는다'});
   if(t.id==='family' && (P.wealth||0)>=1&&(P.age>=16||(n.age||0)<16))opts.push({k:'help',t:'감당할 수 있는 만큼 직접 돕는다'});
   opts.push({k:'leave',t:remote?'더 묻지 않고 안부를 전한다':'오늘은 더 묻지 않고 곁에 있어 준다'});
-  const q={ask:remote?`${n.name}에게 보낼 서신`:`${I().J(n.name,'과와')} 나눈 이야기`,text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':sitWith(P,n)} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}${remote?'돌아온 답에는 '+toldThat(t.text)+' 적혀 있었다.':I().J(kinCall(n)||n.name,'이가')+' '+toldThat(t.text)+' 털어놓았다.'}`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
+  const q={ask:remote?`${n.name} · 보낼 서신`:`${n.name} · 나눈 이야기`,/* 4차 검수 p21: 이름 뒤 가운뎃점으로 갈라 사건 전용 항목(data/rp_ev_p21.js)이 붙게 */text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':sitWith(P,n)} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}${remote?'돌아온 답에는 '+toldThat(t.text)+' 적혀 있었다.':I().J(kinCall(n)||n.name,'이가')+' '+toldThat(t.text)+' 털어놓았다.'}`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
   const ix=P.auto?0:yield q;
   const picked=opts[ix]||opts[0];P.curPick=picked.t;const out=R.resolve(P,n,t,picked.k);
   I().say(P,q.text,'bond');I().say(P,'▸ '+picked.t,'pick');I().say(P,remote?'돌아온 답신: '+out.text:out.text,out.success?'ok':'bond');
@@ -262,8 +262,10 @@ R.confide = function* (P,n) {
   options.push('앞으로의 삶을 함께 이야기한다');
   const ix=P.auto?0:yield {ask:'내 이야기를 꺼내다',text:`${n.name} 앞에서 말하기 어려웠던 것을 꺼낼까 생각했다.`,who:n,npc:n,options:options.map(t=>[t,''])};
   const t=options[ix]||options[0], accepted=P.R()<clamp((s.trust+s.affection)/150,.2,.95);
-  I().say(P,t+'.','pick');
-  I().say(P,`${I().J(n.name,'이가')} ${accepted?'말을 끊지 않고 들어 주었다. '+R.voice(P,n,'listen'):'말없이 찻잔을 밀어 주었다. 당장 답을 얻지는 못했다.'}`,'bond');
+  I().say(P,'▸ '+t,'pick');
+  /* 무엇을 털어놓았는지가 글에 없었다(4차 검수 p21). 고른 이야기의 한 줄을 먼저 */
+  const told=/다친 뒤/.test(t)?'다친 자리는 아물었는데 칼끝이 스칠 때마다 몸이 먼저 움츠러든다고 했다.':/싸움 뒤로/.test(t)?'싸움이 끝난 밤이면 쓰러진 얼굴이 하나씩 떠오른다고 했다.':/막힌 대목/.test(t)?'같은 초식이 늘 같은 자리에서 끊겨, 요즘은 그 자리가 오기 전부터 손이 굳는다고 했다.':'어디에 뿌리를 내리고 무엇으로 늙어 갈지 아직 모르겠다고 했다.';
+  I().say(P,`${told} ${I().J(n.name,'이가')} ${accepted?'말을 끊지 않고 들어 주었다. '+R.voice(P,n,'listen'):'말없이 찻잔을 밀어 주었다. 당장 답을 얻지는 못했다.'}`,'bond');
   R.record(P,n,'confide',{trust:accepted?5:1,openness:accepted?6:2},'내 고민을 직접 털어놓고 함께 시간을 보냈다');
   L.RP?.note(P,n,'confide',{me:true});
 };

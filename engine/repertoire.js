@@ -6,7 +6,7 @@
 //  1. 장면 갈래(kind)를 정한다: 시비·부탁·제안·윗사람의 일·털어놓기·겨루기·연정·피붙이·사문·관아·거래·구휼·탐색·소문·전장·가르침·상(喪)·잔치·유혹·길·범죄·아이 시절·그 밖
 //  2. 그 갈래의 수(data/rp_*.js, G.RP_DATA[kind])와 어느 갈래에나 맞는 수(G.RP_DATA.any) 가운데 지금 처지에 맞는 것만 고른다(when)
 //  3. 뉘앙스(fam)마다 셋까지. 바탕 선택지도 손(engine/choice.js handOf)으로 뉘앙스를 매겨 함께 센다
-//  4. 적합도(fit) 순으로 줄 세운다. 화면은 넷씩: 첫 장에 가장 맞는 수 둘(특수 수가 있으면 하나는 특수), 「다른 수를 생각해 본다」 아래에 뉘앙스 묶음(말로·힘으로·꾀로·사람을 움직여·값을 치르고·마음을 써서·받아들이거나 물러서서·특별한 수)
+//  4. 적합도(fit) 순으로 줄 세운다. 화면은 여섯씩: 첫 장에 바탕 길 셋까지와 가장 맞는 수(특수 수가 있으면 하나는 특수), 「다른 수를 생각해 본다」 아래에 뉘앙스 묶음(말로·힘으로·꾀로·사람을 움직여·값을 치르고·마음을 써서·받아들이거나 물러서서·특별한 수)
 //  5. 고르면 그 수의 장면(내 한마디, 판정, 결과 글, 값)을 치르고 바탕 사건의 맞는 길(route)로 잇는다. 장면이 결말이면(route 'own') 바탕 길이 찍는 줄은 걷는다
 // 수 하나의 꼴(data 파일 작성 규칙):
 //  { id, fam, label, hint?, when?(c), fit?(c)|숫자, say?{pl,hao,pol}|fn, check?[능력치, 난이도|fn], ok, no?, fx?, nofx?, route, special? }
@@ -113,7 +113,7 @@ function ctxOf(P, q) {
   c.weaker = c.gap != null && c.gap >= 1; c.stronger = c.gap != null && c.gap <= -1;
   c.lover = c.rel1('정인', '배우자', '혼약', '마음에 둔 사람'); c.foe = c.rel1('원수', '원한', '맞수', '추격자'); c.kin = c.rel1('아버지', '어머니', '자식', '형제자매', '손주', '배우자');
   // 아는 사이(스승·식구·연인·원수, 관계 이름이 붙었거나 정이 쌓임)와 쓰러진 상대: 낯선 무인 대하는 수·앉아 나누는 수를 막는 데 쓴다(4차 검수 p01 보고)
-  c.known = !!n && (c.master || c.lover || c.foe || c.kin || rels.length > 0 || Math.abs(c.bond) >= 15);
+  c.known = !!n && (c.master || c.lover || c.foe || c.kin || rels.length > 0 || Math.abs(c.bond) >= 15 || !!(P.member && n.fid != null && n.fid === P.member.fid)); // 같은 사문 사람에게 이름·출신을 묻지 않는다(4차 검수 p13·p15)
   c.down = !!n && /쓰러[진져졌]|정신을 잃|혼절|의식이 없|숨이 가늘|앓아누|누워 있|사경을|피를 토하고 쓰러|기운이 다 빠져/.test(txt);
   c.W = (pl, hao, pol) => c.reg === 'pl' ? pl : c.reg === 'pol' ? (pol || hao) : (hao || pl);
   c.arts = P.arts || []; c.artHas = re => c.arts.some(a => re.test(`${a.def.n} ${a.def.k || ''} ${a.def.role || ''} ${(a.def.roles || []).join(' ')} ${a.def.el || ''} ${a.def.tag || ''}`));
@@ -123,10 +123,23 @@ function ctxOf(P, q) {
   return c;
 }
 RP.ctxOf = ctxOf; RP.fill = (s, c) => fill(s, c); RP.kindOf = kindOf; RP.KINDS = KINDS;
-function fill(s, c) {
-  const nm = c.nm || (c.n && c.n.name) || '그 사람';
-  return String(s == null ? '' : s).replace(/\{n(?:\|([^}]+))?\}/g, (_, j) => !j ? nm : JP[j] ? I().J(nm, JP[j]) : nm + j).replace(/\{fac\}/g, c.fac || '사문'); // {n|의} {n|도} {n|에게}는 그대로 붙인다
+// 이름 뒤에 굳혀 쓴 조사({n}을, {n}과는, {n}이라)도 받침에 맞춘다
+const JOSA = [['은', '는'], ['이', '가'], ['을', '를'], ['과', '와']];
+function josa(nm, j) {
+  const k = nm.charCodeAt(nm.length - 1), jong = k >= 0xAC00 && k <= 0xD7A3 ? (k - 0xAC00) % 28 : 0;
+  if (j === '으로' || j === '로') return nm + (jong && jong !== 8 ? '으로' : '로');
+  if (j === '이라' || j === '라') return nm + (jong ? '이라' : '라');
+  if (j === '이나' || j === '나') return nm + (jong ? '이나' : '나');
+  const p = JOSA.find(x => x.includes(j)); return p ? nm + (jong ? p[0] : p[1]) : nm + j;
 }
+const JX = '(으로|로|이라|이나|은|는|을|를|과|와|이|가)(?=[\\s,.!?"\'”’」』)…·]|$|는[\\s,]|의 |도 |만 |서 |써 |고 )';
+const JN = new RegExp('\\{n\\}' + JX, 'g'), JF = new RegExp('\\{fac\\}' + JX, 'g');
+function fill(s, c) {
+  const nm = c.nm || (c.n && c.n.name) || '그 사람', fc = c.fac || '사문';
+  return String(s == null ? '' : s).replace(JN, (_, j) => josa(nm, j)).replace(JF, (_, j) => josa(fc, j))
+    .replace(/\{n(?:\|([^}]+))?\}/g, (_, j) => !j ? nm : JP[j] ? I().J(nm, JP[j]) : nm + j).replace(/\{fac\}/g, fc); // {n|의} {n|도} {n|에게}는 그대로 붙인다
+}
+RP.josa = josa; RP.fill = fill;
 const val = (x, c) => typeof x === 'function' ? x(c) : x;
 
 // ---------- 4. 고르기 ----------
@@ -156,7 +169,7 @@ function exitOf(q) {
   // 공통 수(route 'own')가 이어질 바탕 길: 조용히 물러서는 선택지. 없으면 해가 없는 마지막 선택지. 그것도 없으면 -1(공통 수를 내지 않는다)
   // 4차 검수 p07: 물러설 길이 없는 사건에서 맨 끝 선택지(약점으로 쥔다·털어놓는다·못 들은 척·벗을 넘긴다)로 이어져 차 한 잔 권한 것이 갈취·자백·배신이 되던 것
   const ls = q.options.map(labOf), EXIT = /지나친다|물러|나간다|그대로|응하지 않|사양|거절|피한|남의 일|그만둔|손을 떼|돌아선|모른 척|내버려|흘려|웃어넘긴|웃어 넘긴|두고 본다|지켜본다|미룬/;
-  const HARM = /칼을 뽑|탈영|진을 빠져|진영을 빠져|군영을 빠져|달아난다|도망친다|도망간다|쥔다|약점|갈취|털어놓|넘긴다|넘겨|뺏|빼앗|훔친|팔아|판다$|고발|밀고|고한다|일러바|버린다|떠난다|못 들은 척|배신|협박|(?<!숨을 )죽|벤다|숨통|끝을 본다|싸운다|맞선다|덤빈다|(?<![바내나])친다$|불태|부순|끊는다|파문|내쫓/;
+  const HARM = /칼을 뽑|탈영|진을 빠져|진영을 빠져|군영을 빠져|달아난다|도망친다|도망간다|쥔다|약점|갈취|털어놓|(?<!웃어 ?)넘긴다|넘겨|뺏|빼앗|훔친|팔아|판다$|고발|밀고|고한다|일러바|버린다|떠난다|못 들은 척|배신|협박|(?<!숨을 )죽|벤다|숨통|끝을 본다|싸운다|맞선다|덤빈다|(?<![바내나])친다$|불태|부순|끊는다|파문|내쫓/;
   for (let k = ls.length - 1; k >= 0; k--) if (EXIT.test(ls[k]) && !HARM.test(ls[k])) return { i: k, quiet: false };
   // 물러설 길이 없으면 해가 없는 마지막 선택지. 다만 공통 수는 그것이 가벼운 일(살핀다·기다린다·듣는다 …)일 때만 그리로 잇는다:
   // 공통 수를 고르면 그 바탕 길이 몰래 치러지는데, 「스승께 한 수 청한다」 「몰래 베낀다」 같은 일이 숨어서 벌어지던 것(4차 검수 p10)
@@ -165,15 +178,26 @@ function exitOf(q) {
   return { i: -1, quiet: true };
 }
 RP.exitIdx = labs => exitOf({ options: labs }).i; // engine/bondev.js rpOwn 등이 같은 기준을 쓰도록
+// 제목이 같은 다른 사건(연계의 「결승」과 대회의 「결승」, 문파 주인의 「두 제자」와 숙명 장의 「두 제자」 …): 지금 뜬 바탕 선택지와 vary·길(정규식)이 맞는 묶음의 항목만 쓴다.
+// 예전엔 모두 합쳐서 한쪽의 only·deny가 다른 쪽 사건을 비웠다(4차 검수 측정: 선택지 하나둘만 남은 사건들)
+const partHit = (p, ls) => { const bare = ls.map(l => l.replace(/^\([^)]*\)\s*/, '')); return Object.keys(p.vary || {}).some(k => bare.includes(k)) || (p.add || []).some(x => x.route instanceof RegExp && ls.some(l => x.route.test(l))); };
+function pickEV(E, ls) {
+  if (!E || !E.parts || E.parts.length < 2) return E;
+  const hit = E.parts.filter(p => partHit(p, ls)); if (!hit.length || hit.length === E.parts.length) return E;
+  return hit.length === 1 || !G.RP_EV_MERGE ? hit[0] : hit.reduce((a, b) => G.RP_EV_MERGE(a, b));
+}
 RP.open = function (P, q, taken) {
   RP.last = { q, kind: null, base: q && q.options ? q.options.length + (taken || []).length : 0, reg: 0, sp: 0, skip: true }; // 측정용(tools/rp_stat.js)
   if (!P || P.auto || !q || q.input || q.sub || q.noVar || q._menu || !Array.isArray(q.options) || !q.options.length || !P.alive || P.captivity) return [];
-  if (q.options.length < 2) { const a1 = plain(q.ask), E1 = G.RP_EV || {}; if (!(E1[a1] || E1[a1.replace(/^.*· /, '').trim()])) return []; } // 선택지가 하나뿐인 사건은 그 사건 전용 항목이 있을 때만 수를 붙인다(4차 검수 p03·p08)
+  // 등록된 사건(LIFE.TPL)의 물음이면 제목에 「약방」「가게」가 있어도 상점 메뉴가 아니다. 외길 사건도 수를 붙인다(수를 치른 뒤 그 길을 간다)
+  const tplQ = !!(P._scene && P._tplName && plain(q.ask).replace(/^.*· /, '').split(/[:：]/)[0].trim() === P._tplName.replace(/^.*· /, ''));
+  if (q.options.length < 2 && !tplQ) { const a1 = plain(q.ask), E1 = G.RP_EV || {}; if (!(E1[a1] || E1[a1.replace(/^.*· /, '').trim()])) return []; } // 선택지가 하나뿐인 사건은 그 사건 전용 항목이 있을 때만 수를 붙인다(4차 검수 p03·p08)
   const ask = plain(q.ask);
-  if (SKIP.test(ask) || q.options.some(o => FIGHT_OPT.test(labOf(o)))) return [];
+  const EVq = (G.RP_EV || {})[ask] || (G.RP_EV || {})[ask.replace(/^.*· /, '').trim()];
+  if ((SKIP.test(ask) && !tplQ && !(EVq && (EVq.add || []).length)) || q.options.some(o => FIGHT_OPT.test(labOf(o)))) return [];
   const ls = q.options.map(labOf);
   if (ls.filter(l => /다[.!]?$|다\s*\(|다 …$/.test(l)).length < Math.ceil(ls.length / 2)) return []; // 이름 고르기 같은 목록 물음
-  const EVK = ask.replace(/^.*· /, '').trim(), EV = (G.RP_EV || {})[ask] || (G.RP_EV || {})[EVK] || null; // 사건 하나하나에 맞춘 것(아래 pool 설명)
+  const EVK = ask.replace(/^.*· /, '').trim(), EV = pickEV((G.RP_EV || {})[ask] || (G.RP_EV || {})[EVK] || null, ls); // 사건 하나하나에 맞춘 것(아래 pool 설명)
   const D = G.RP_DATA || {}, c = ctxOf(P, q), kind = EV && EV.kind || kindOf(P, q, c.n); c.kind = kind; c.all = `${c.txt} ${ls.join(' ')}`; // kind: 그 사건의 갈래를 바로잡음
   if (kind === 'solo' && /이치|벽|깨달|몇 해|심사|한 줄|바탕|주석|공부|길을 정|갈래/.test(ask + ' ' + ls.join(' '))) return []; // 내 안의 길 고르기: 장면이 아니다
   RP.last = { q, kind, base: ls.length + (taken || []).length, reg: 0, sp: 0, skip: false };
@@ -188,7 +212,7 @@ RP.open = function (P, q, taken) {
   for (const x of taken || []) { const f = HAND_FAM[x.hand] || x.fam; if (f) famN[f] = (famN[f] || 0) + 1; }
   const ex = exitOf(q), seen = P.flags.rpSeen || (P.flags.rpSeen = {});
   const cand = [];
-  for (const x of pool) {
+  const scan = list => { for (const x of list) {
     if (x.kinds && !x.kinds.includes(kind)) continue;
     if (denied(x)) continue;
     if (x.needN && !c.n) continue;
@@ -204,12 +228,15 @@ RP.open = function (P, q, taken) {
     if (c.lover && /^ro_(askheart|later|rival|rumor|u_)/.test(x.id)) continue; // 이미 맺은 사이에 고백 전 수
     const base = x.route === 'own' || x.route === 'exit' ? ex.i : routeIdx(q, x.route || 'own', ex.i);
     if (base < 0) continue;
-    let fit = 1; try { fit = Number(val(x.fit, c)) || 1; } catch (e) { fit = 1; }
+    let fit = 1; try { fit = Number(val(x.fit, c)) || 1; } catch (e) { fit = 1; } if (/^ev_/.test(x.id)) fit += 0.6; // 그 사건을 보고 쓴 수가 갈래 공통 수(scene 가점)에 밀리지 않게(4차 검수 p20)
     // 최근에 본 수는 조금 뒤로(같은 수가 해마다 같은 자리에 서지 않게)
     const age = P.year - (seen[x.id] || -99); if (age < 3) fit -= 0.6;
     fit += (hash(`${x.id}|${P.year}|${P.month || 0}`) % 100) / 400; // 같은 적합도끼리는 해마다 다르게
     cand.push({ x, label, base, fit });
-  }
+  } };
+  scan(pool);
+  // 전용 수만(only)이라 했는데 이 처지에서 거의 열리지 않으면 갈래 공통 수로 메운다(deny는 그대로). 제목만 같은 사건이거나 조건이 좁은 때다
+  if (EV && EV.only && ls.length + cand.filter(k => !k.x.special).length < 8) { const got = new Set(pool); scan((D[kind] || []).filter(x => !got.has(x))); }
   cand.sort((a, b) => b.fit - a.fit);
   const T = targetOf(c, q);
   // 특수 수는 드물어야 특별하다: 사건 절반 남짓에만, 많아야 둘(사용자 하한: 넷 중 하나)
@@ -225,7 +252,9 @@ RP.open = function (P, q, taken) {
   RP.last = { q, kind, base: ls.length + (taken || []).length, reg: out.length, sp: spOut.length, skip: false, fams: famN };
   // reask: 물러설 길도 가벼운 길도 없는 사건에서 공통 수(own)를 고르면, 그 장면을 치른 뒤 바탕 선택지를 다시 묻는다.
   // 예전엔 해가 없는 마지막 선택지(「스승께 한 수 청한다」 「몰래 베낀다」)가 몰래 치러졌다(4차 검수 p10). 사건 전용 수(ev_)는 그 길을 알고 썼으니 그대로
-  return out.concat(spOut).map(k => { const own = (k.x.route || 'own') === 'own' || k.x.route === 'exit', m = mk(c, k.x, k.label, k.base, k.fit, own ? true : ex.quiet && k.base === ex.i); if (own && ex.quiet && !ex.soft && !/^ev_/.test(k.x.id)) m.reask = true; return m; });
+  // 숙명 장(q.story)과 외길 사건은 바탕의 결말이 곧 이야기라 걷지 않는다: 외길은 수를 치른 뒤 그 결말이 이어지고, 숙명 장은 결말을 내가 다시 고른다(4차 검수 p09)
+  const keep = !!q.story || q.options.length === 1;
+  return out.concat(spOut).map(k => { const own = (k.x.route || 'own') === 'own' || k.x.route === 'exit', m = mk(c, k.x, k.label, k.base, k.fit, keep ? false : own ? true : ex.quiet && k.base === ex.i); if (own && q.options.length > 1 && (q.story || ex.quiet && !ex.soft && !/^ev_/.test(k.x.id))) m.reask = true; return m; });
 };
 function mk(c, x, label, base, fit, tidyAll) {
   const { P, n } = c;
@@ -274,17 +303,22 @@ function apply(c, fx, label) {
   }
 }
 
-// ---------- 5. 화면: 넷씩, 맞는 것부터 ----------
+// ---------- 5. 화면: 여섯씩, 맞는 것부터 ----------
 // engine/choice.js tree가 부른다. items: 바탕 길과 덧붙은 길 모두 {i, label}. rpMeta: 라벨 → {grp, fit, special}
+const PAGE = 6;
 RP.layout = function (P, q, items, exitOne) {
   const meta = q._rp || {}, H = LIFE.CHX && LIFE.CHX.handOf ? l => LIFE.CHX.handOf({ t: l }) : () => null;
   const info = x => meta[x.label] || { grp: FAM_GRP[HAND_FAM[H(x.label)]] || '말로', fit: 1.6, base: true };
   const rest = items.filter(x => x !== exitOne);
-  // 첫 장: 바탕 길 가운데 가장 앞의 것 하나(사건이 원래 묻던 것), 그리고 덧붙은 수 가운데 가장 맞는 것(특수 수가 있으면 그것)
-  const baseFirst = rest.find(x => !meta[x.label]);
+  // 첫 장은 여섯까지(PAGE). 바탕 길(사건이 원래 묻던 것)은 셋까지 숨기지 않고, 남는 자리에 특수 수 하나와 가장 맞는 수를 뉘앙스 묶음이 겹치지 않게 세운다
+  // (예전엔 바탕 하나·덧붙은 수 하나만 보여, 열다섯이 열려도 화면에는 셋뿐이었다: 2026-12-22 1배 확인)
+  const room = PAGE - (exitOne ? 1 : 0), fits = rest.length <= room;
+  const bases = rest.filter(x => !meta[x.label]).slice(0, 3);
   const sp = rest.filter(x => (meta[x.label] || {}).special);
-  const best = rest.filter(x => meta[x.label] && !meta[x.label].special).sort((a, b) => meta[b.label].fit - meta[a.label].fit)[0];
-  const top = [baseFirst, sp[0] || best].filter(Boolean);
+  const best = rest.filter(x => meta[x.label] && !meta[x.label].special).sort((a, b) => meta[b.label].fit - meta[a.label].fit);
+  if (fits) return bases.concat(rest.filter(x => !bases.includes(x))).concat(exitOne ? [exitOne] : []);
+  const top = bases.concat(sp.slice(0, 1)), used = new Set(top.map(x => info(x).grp));
+  for (const pass of [1, 2]) for (const x of best) { if (top.length >= room - 1) break; if (top.includes(x) || (pass === 1 && used.has(info(x).grp))) continue; top.push(x); used.add(info(x).grp); }
   const left = rest.filter(x => !top.includes(x));
   const by = {};
   for (const x of left) { const g = info(x).special ? '특별한 수' : info(x).grp; (by[g] || (by[g] = [])).push(x); }
@@ -292,9 +326,11 @@ RP.layout = function (P, q, items, exitOne) {
   for (const g of ['특별한 수'].concat(GRP_ORDER)) {
     const kids = by[g]; if (!kids || !kids.length) continue;
     kids.sort((a, b) => info(b).fit - info(a).fit);
-    groups.push(kids.length === 1 ? kids[0] : { g: 1, label: g === '특별한 수' ? '◆ 특별한 수를 쓴다' : GRP_LABEL[g], hint: kids.slice(0, 3).map(k => k.label.replace(/^◆ /, '')).join(' · ').slice(0, 46), kids });
+    groups.push(kids.length === 1 ? kids[0] : { g: 1, label: g === '특별한 수' ? '◆ 특별한 수를 쓴다' : GRP_LABEL[g], hint: kids.slice(0, 3).map(k => k.label.replace(/^◆ /, '')).join(' · ').slice(0, 46), kids, n: PAGE });
   }
-  const more = groups.length === 1 ? groups[0] : { g: 1, label: '다른 수를 생각해 본다', hint: groups.slice(0, 4).map(x => x.label.replace(/ …$/, '')).join(' · ').slice(0, 46), kids: groups };
+  // 남은 수가 한 장에 다 들어가면 묶지 않고 바로 보인다
+  const kids = left.length <= PAGE - 1 ? left.slice().sort((a, b) => info(b).fit - info(a).fit) : groups;
+  const more = groups.length === 1 && left.length > PAGE - 1 ? groups[0] : left.length === 1 ? left[0] : { g: 1, label: '다른 수를 생각해 본다', hint: kids.slice(0, 4).map(x => x.label.replace(/ …$/, '').replace(/^◆ /, '')).join(' · ').slice(0, 46), kids, n: PAGE };
   return top.concat(groups.length ? [more] : []).concat(exitOne ? [exitOne] : []);
 };
 })(typeof window !== 'undefined' ? window : globalThis);

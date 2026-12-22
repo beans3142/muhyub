@@ -159,7 +159,7 @@ function* absorbEvent(P) {
   if (!good && cause !== 'merge') opts.push({ t: '은자로 우두머리를 사서 거둔다', h: `곳간에서 ${money(men * 8)}`, k: 'buy', need: () => (f.treasury || 0) >= men * 8 });
   opts.push({ t: '돌려보낸다', h: '', k: 'no' });
   const l = opts.filter(o => !o.need || o.need());
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: `${nm0}의 ${lead}`, text: text + warn, who: L, npc: L, month: P.month, options: l.map(o => [o.t, o.h]) };
+  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: `${nm0} · ${lead}`, text: text + warn, who: L, npc: L, month: P.month, options: l.map(o => [o.t, o.h]) };
   FR.stats.ask++;
   const o = l[ch] || l[0]; say(P, text, 'act'); say(P, `▸ ${o.t}`, 'pick');
   if (o.k === 'no') { say(P, `${J(L.name, '은는')} 고개를 숙이고 돌아갔다.`, 'muted'); FR.note(P, `${nm0}의 ${lead}를 물리쳤다`); return true; }
@@ -211,7 +211,7 @@ function* talentEvent(P) {
     if (rival) { i.repAdd(P, rival.id, -20); f.press = (f.press || 0) + 1; addMen(P, 2 + Math.floor(P.R() * 4), '영입'); }
     say(P, `${J(n.name, '이가')} ${f.name}에 들었다.`, 'ok'); FR.note(P, `${n.name}(${i.REALMS[n.realm]})이 ${rival ? `${J(rival.n, '을를')} 등지고` : '찾아와'} 들었다`);
   } else if (ch === 2 && rival) { i.repAdd(P, rival.id, 15); say(P, `밀서를 그대로 ${rival.n}에 보냈다. 그쪽에서 정중한 답례가 왔다. ${n.name}의 소식은 그 뒤로 끊겼다.`, 'muted'); n.alive = false; }
-  else say(P, `${J(n.name, '은는')} 말없이 돌아섰다.`, 'muted');
+  else say(P, rival ? `답서는 쓰지 않았다. 밀서는 화로에 넣었다. ${J(rival.n, '과와')} 칼을 맞댈 까닭을 굳이 만들지 않았다.` : `${J(n.name, '은는')} 말없이 돌아섰다.`, 'muted');
   return true;
 }
 
@@ -231,6 +231,7 @@ function* prodigyEvent(P) {
     FR.stats.ask++; cnt(FR.stats.prodigy, 'appear');
     say(P, text, 'act'); say(P, `▸ ${['직접 제자로 삼는다', '맡은 이에게 그대로 맡긴다', '문도들 앞에서 시험한다'][ch]}`, 'pick');
     i.meet(P, n, ch === 0 ? '제자' : '수하'); d.id = n.id; n.bond = ch === 0 ? 40 : 15; if (ch === 0) { d.fav = true; i.relHook(P, n, '제자'); }
+    if (ch === 1) say(P, `${J(n.name, '을를')} ${ex}에게 그대로 맡겼다. "재목이라는 말은 아이 귀에 들어가지 않게 하라." ${J(n.name, '은는')} 그날도 사형들 틈에서 마당을 쓸었다.`, 'muted');
     if (ch === 2) { d.shown = true; i.addFame(P, 150); say(P, `${J(n.name, '이가')} 연무장 한가운데서 삼 년 차 사형을 쓰러뜨렸다. 박수와 함께 수군거림이 일었다.`, 'ok'); }
     FR.note(P, `제자 가운데 ${n.name}이라는 재목이 났다`);
     return true;
@@ -320,7 +321,7 @@ function* pushback(P) {
     const text = me === '정' ? `무림맹에서 서신이 왔다. 「${f.name}의 기세가 대단하다는 말을 들었습니다. 맹의 형제 문파들이 불안해합니다. 세 해 동안 새 땅을 거두지 말아 주시기를 청합니다.」` : `무림맹에서 서신이 왔다. 「${J(f.name, '이가')} 더 커지면 맹은 손을 놓고 있을 수 없습니다. 세 해 동안 새 땅을 거두지 않겠다고 약조해 주시면 맹도 당장의 압박을 거두겠습니다.」`;
     const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '무림맹의 요구', text, month: P.month, options: [['받아들인다', '세 해 동안 새로 거두지 않는다'], ['사람을 보내 협상한다', '풍모와 이름값'], ['거절한다', '맹과 사이가 틀어진다']] };
     FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${['받아들인다', '사람을 보내 협상한다', '거절한다'][ch]}`, 'pick');
-    if (ch === 0) { f.calmUntil = P.year + 3; f.expansionPledgeUntil = P.year + 3; f.press = 0; i.repAdd(P, 'league', 10); say(P, `세 해 동안 새 땅을 거두지 않겠다는 답서를 보냈다. 맹의 사자가 답서를 받아 돌아갔다. ${P.year + 3}년까지 약조를 지키기로 했다. 당장의 압박은 가라앉았다.`, 'ok'); FR.note(P, '무림맹의 청을 받아들여 세 해 동안 땅을 거두지 않기로 했다'); }
+    if (ch === 0) { f.calmUntil = P.year + 3; f.expansionPledgeUntil = P.year + 3; f.press = 0; i.repAdd(P, 'league', 10); say(P, `세 해 동안 새 땅을 거두지 않겠다는 답서를 보냈다. 맹의 사자가 답서를 받아 돌아갔다. 약조한 세 해 동안은 새 깃발을 꽂지 않기로 했다. 당장의 압박은 가라앉았다.`, 'ok'); FR.note(P, '무림맹의 청을 받아들여 세 해 동안 땅을 거두지 않기로 했다'); }
     else if (ch === 1 && ok(P, '풍모', 55, fs(P) * 6 + P.realm * 2)) { f.calmUntil = P.year + 2; i.repAdd(P, 'league', 5); say(P, '맹의 장로와 교섭한 끝에 경계 분쟁을 두 해 동안 유예하기로 했다. 당장의 견제는 누그러졌다.', 'ok'); FR.note(P, '무림맹과 경계 분쟁을 두 해 동안 유예했다'); }
     else { i.repAdd(P, 'league', -20); f.press = (f.press || 0) + 2; say(P, ch===1 ? '보낸 사신이 빈손으로 돌아왔다. 맹은 조건을 낮추지 않았고, 형제 문파들의 경계는 더 강해졌다.' : '요구를 받아들일 수 없다는 답을 보냈다. 맹의 형제 문파들이 사람을 모은다는 말이 돌았다.', 'ng'); FR.note(P, ch===1?'무림맹과의 교섭이 결렬됐다':'무림맹의 요구를 물리쳤다'); }
     return true;
@@ -329,7 +330,7 @@ function* pushback(P) {
   const text = `관부에서 관원이 왔다. 무리를 이만큼 거느리면 관에 이름을 올리고 해마다 세를 내야 한다고 한다. 올해 몫은 ${money(tax)}. 뒤에 관군 백호 하나가 서 있다.`;
   const ch = P.auto ? Math.floor(P.R() * 2) : yield { ask: '관부의 요구', text, month: P.month, options: [['세를 낸다', `곳간에서 ${money(tax)}`], ['물리친다', '관군이 온다']] };
   FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${['세를 낸다', '물리친다'][ch]}`, 'pick');
-  if (ch === 0) { f.treasury = Math.max(0, (f.treasury || 0) - tax); f.press = Math.max(0, (f.press || 0) - 2); FR.note(P, `관부에 세 ${money(tax)}을 냈다`); }
+  if (ch === 0) { f.treasury = Math.max(0, (f.treasury || 0) - tax); f.press = Math.max(0, (f.press || 0) - 2); say(P, `곳간을 열어 세를 셈해 주었다. 관원이 장부에 ${f.name}의 이름을 적고 돌아갔다. 관군 백호는 끝내 칼자루에서 손을 떼지 않았다.`, 'muted'); FR.note(P, `관부에 세 ${money(tax)}을 냈다`); }
   else {
     const g = i.foeGroup(P, '관군 천호', [3, 5], Math.max(30, Math.round(f.men * 0.6)));
     const r = yield* i.warRun(P, g, { foe: '관군', attack: false, cause: '먼저 칼을 든 쪽은 관이다', kind: 'dread', short: true, prestige: 2, t: '관' });
@@ -364,8 +365,8 @@ function* leagueVisit(P) {
   const text = `무림맹이 칼 대신 서찰을 보냈다. 맹의 ${J(elder.name, '이가')} 손수 쓴 것이다. 「${rank}와 칼을 맞대면 맹의 형제 셋 가운데 하나는 돌아오지 못할 것을 압니다. ${J(f.name, '이가')} 강을 건너지 않으면 맹도 산을 넘지 않겠습니다.」 정중했지만, 맹의 순찰대가 길목마다 늘었다.`;
   const ch = P.auto ? Math.floor(P.R() * 2) : yield { ask: '무림맹의 서신', text, who: elder, npc: elder, month: P.month, options: [['불가침을 받아들인다', '견제가 잦아든다'], ['답하지 않는다', '맹이 경계를 늦추지 않는다']] };
   FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${ch === 0 ? '불가침을 받아들인다' : '답하지 않는다'}`, 'pick');
-  if (ch === 0) { f.press = Math.max(0, (f.press || 0) - 4); i.repAdd(P, 'league', 10); FR.note(P, '무림맹과 서로 건드리지 않기로 했다'); }
-  else { f.press = (f.press || 0) + 1; FR.note(P, '무림맹의 불가침 서신에 답하지 않았다'); }
+  if (ch === 0) { f.press = Math.max(0, (f.press || 0) - 4); i.repAdd(P, 'league', 10); say(P, `답서를 써 ${elder.name}에게 보냈다. 「강을 넘지 않겠소.」 이듬달부터 길목의 순찰대가 하나둘 줄었다.`, 'muted'); FR.note(P, '무림맹과 서로 건드리지 않기로 했다'); }
+  else { f.press = (f.press || 0) + 1; say(P, '서찰은 답 없이 서랍에 들어갔다. 맹의 순찰대는 줄지 않았고, 길목의 등불이 밤새 꺼지지 않았다.', 'muted'); FR.note(P, '무림맹의 불가침 서신에 답하지 않았다'); }
   return true;
 }
 
@@ -437,7 +438,7 @@ FR.report = function (P) {
   const dtW = dt === 0 ? '' : Math.abs(dt) < Math.max(50, tr * 0.05) ? '' : dt > 0 ? '(올해 불었다)' : '(올해 줄었다)';
   const ex = f.lastExam && f.lastExam.y === P.year ? ` 봄 ${f.kind === '교단' ? '입교' : '입문'} 시험은 ${J(f.lastExam.by, '이가')} 맡았다. ${f.lastExam.pass <= 0 ? '붙은 사람이 없었다.' : f.lastExam.pass * 4 <= f.lastExam.apply ? '청한 사람은 많았는데 붙은 사람은 몇 되지 않았다.' : '청한 사람 가운데 꽤 많이 붙었다.'}` : '';
   const line = `<b>${f.name}의 한 해</b> — 직속은 ${menW(f.men)}, ${chgW(d, f.men - d)}${inn.length ? ` (든 사람: ${inn.map(([k]) => k).join(', ')}` : ''}${out.length ? `${inn.length ? ' · ' : ' ('}빠진 사람: ${out.map(([k]) => k).join(', ')}` : ''}${inn.length || out.length ? ')' : ''}`
-    + `${f.expansionPledgeUntil>P.year?`, 맹과의 약조는 ${f.expansionPledgeUntil-P.year}해 남았다`:''}`
+    + `${f.expansionPledgeUntil>P.year?`, 맹과의 약조는 ${KN[f.expansionPledgeUntil-P.year]||'몇'} 해 남았다`:''}`
     + `${V.length ? `, 하위 세력 ${cntW(V.length, '곳')}` : ''}${allies.length ? `, 맹약 ${allies.map(a => a.n).join('·')}` : ''}${lands(P) ? `, 영역 ${cntW(lands(P), '곳')}` : ''}. ${trW}${dtW}, 사기 ${moodWord(f.mood ?? 60)}.`
     + `${posts.length ? ` 자리: ${posts.slice(0, 5).join(', ')}.` : ''}${ex}${y.ev.length ? ` 올해: ${y.ev.slice(0, 4).map(e => e.replace(/[.]$/, '')).join(' / ')}${y.ev.length > 4 ? ' 말고도 몇 가지' : ''}.` : ''}`;
   i.say(P, line, 'muted');

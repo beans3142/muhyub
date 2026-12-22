@@ -241,7 +241,7 @@ function* fit(P, m) {
   if (r.ok) { i.say(P, '손톱이 손바닥을 파고들 때까지 주먹을 쥐었다. 발작이 지나갔다.', 'ok', P.month); m.pts = Math.max(0, m.pts - 3); return; }
   const near = P.bonds.filter(b => b.alive && !b.captive && !b.gone && b.rels.some(r => KIN.includes(r)));
   if (near.length && P.R() < 0.5) { const b = pk(P, near); b.bond = (b.bond || 0) - 25; i.say(P, `정신이 들었을 때 ${J(b.name, '이가')} 피투성이로 쓰러져 있었다. 말리러 왔다가 내 손에 맞았다고 한다.`, 'ng', P.month); }
-  else { P.kills = (P.kills || 0) + (P.R() < 0.4 ? 1 : 0); i.addFame(P, 800 * (1 + P.realm), 'infamy'); i.say(P, '정신이 들었을 때 주막 바닥에 낯선 사내 둘이 쓰러져 있었다. 주인은 벽에 붙어 떨고 있었다.', 'ng', P.month); if (P.R() < 0.3) i.meet(P, i.makeNpc(P, '맞아 죽은 사내의 형', [-1, 0]), '원수'); }
+  else { P.kills = (P.kills || 0) + (P.R() < 0.4 ? 1 : 0); i.addFame(P, 800 * (1 + P.realm), 'infamy'); i.say(P, '정신이 들었을 때 발치에 낯선 사내 둘이 쓰러져 있었다. 둘레 사람들은 벽에 붙어 떨고 있었다. 내 손의 피가 아직 따뜻했다.', 'ng', P.month); if (P.R() < 0.3) i.meet(P, i.makeNpc(P, '맞아 죽은 사내의 형', [-1, 0]), '원수'); }
   m.pts += 4;
 }
 
@@ -274,7 +274,7 @@ function* healAsk(P, m) {
     if (LIFE.plansFor(P).some(d => d.n === '폐관')) P.plan = '폐관';
     const r = i.check(P, '정신력', 50); m.pts = Math.max(0, m.pts - (r.ok ? 15 : 6));
     i.say(P, r.ok ? '석실 문을 걸고 숨만 셌다. 한 호흡, 또 한 호흡. 마음의 물결이 잦아들었다.' : '문을 걸었지만 어둠 속에서 목소리가 더 커졌다. 그래도 사람을 다치게 하지는 않았다.', r.ok ? 'ok' : 'muted');
-  } else if (P.R() < 0.3) { m.pts += 3; }
+  } else { const worse = P.R() < 0.3; if (worse) m.pts += 3; i.say(P, worse ? '아무에게도 말하지 않았다. 밤마다 이를 악물고 아침을 기다렸다. 귓가의 목소리가 조금씩 또렷해졌다.' : '아무에게도 말하지 않았다. 밤마다 이를 악물고 아침을 기다렸다. 그해는 그렇게 넘어갔다.', 'muted'); }
 }
 
 // 정파 무인이 마기를 알아본다
@@ -285,7 +285,7 @@ function* seen(P, m, q) {
   if (!f) return;
   const n = i.makeNpc(P, `${f.n}의 무인`, [0, 1]); n.org = f.n; n.fid = f.id; n.t = '정';
   m.seen++;
-  const c = yield { ask: '마기를 알아본 눈', text: `${f.n}의 무인 ${J(n.name, '이가')} 객잔 문턱에서 걸음을 멈췄다. 내 눈자위를 한참 보더니 칼자루에 손을 얹었다. "마기(魔氣)로군. 어느 마두의 졸개냐."`, options: [['기운을 갈무리하고 모르는 척한다', '정신력'], ['맞선다', '생사결'], ['자리를 피한다', '순발']], who: n };
+  const c = yield { ask: '마기를 짚어 낸 무인', text: `${f.n}의 무인 ${J(n.name, '이가')} 객잔 문턱에서 걸음을 멈췄다. 내 눈자위를 한참 보더니 칼자루에 손을 얹었다. "마기(魔氣)로군. 어느 마두의 졸개냐."`, options: [['기운을 갈무리하고 모르는 척한다', '정신력'], ['맞선다', '생사결'], ['자리를 피한다', '순발']], who: n };
   const brand = () => { if (!P.flags.maBrand) { P.flags.maBrand = P.year; i.say(P, `${f.n}에서 마두가 나타났다는 말이 퍼졌다. 내 얼굴을 그린 종이가 정파 문파마다 돌았다. 이제 정파의 문은 나에게 닫혔다.`, 'big'); P.events.push(`${P.age}세에 정파에 마두로 낙인찍혔다`); } i.repAdd(P, f.id, -20); capReps(P); };
   if (c === 0) { const r = i.check(P, '정신력', 40 + q.ma / 2); if (r.ok) { i.say(P, `숨을 고르고 눈을 내리깔았다. ${J(n.name, '은는')} 한참을 노려보다 지나쳤다.`, 'ok'); return; } i.say(P, '갈무리하려던 기운이 오히려 눈가로 치솟았다.', 'ng'); }
   else if (c === 2) { const r = i.check(P, '순발', 50); if (r.ok) { i.say(P, '뒷문으로 빠져나왔다. 등 뒤에서 「마두다!」 하는 외침이 들렸다.', 'muted'); i.repAdd(P, f.id, -5); return; } }
@@ -305,7 +305,7 @@ function* dokVisit(P, m) {
     return;
   }
   const n = i.makeNpc(P, `${f.n}의 추격자`, [0, 1]); n.org = f.n; n.fid = f.id; n.t = f.t;
-  const c = yield { ask: `${f.n}의 사람`, text: `${J(f.n, '이가')} 사람을 보냈다. ${J(n.name, '은는')} 「${Q.art}」${J(Q.art, '을를').slice(-1)} 어디서 배웠는지 물었다. ${Q.stolen ? '비전을 훔친 자는 살려 두지 않는 것이 그들의 법이다.' : '독문 무공은 문 밖으로 나가지 않는 법이라 했다.'}`, options: [['배운 곳을 사실대로 말한다', '풍모'], ['그 무공을 버리겠다고 맹세한다', `「${Q.art}」${J(Q.art, '을를').slice(-1)} 잃는다`], ['칼로 답한다', '생사결']], who: n };
+  const c = yield { ask: `${f.n} · 독문을 캐묻는 사자`, text: `${J(f.n, '이가')} 사람을 보냈다. ${J(n.name, '은는')} 「${Q.art}」${J(Q.art, '을를').slice(-1)} 어디서 배웠는지 물었다. ${Q.stolen ? '비전을 훔친 자는 살려 두지 않는 것이 그들의 법이다.' : '독문 무공은 문 밖으로 나가지 않는 법이라 했다.'}`, options: [['배운 곳을 사실대로 말한다', '풍모'], ['그 무공을 버리겠다고 맹세한다', `「${Q.art}」${J(Q.art, '을를').slice(-1)} 잃는다`], ['칼로 답한다', '생사결']], who: n };
   const enemy = () => { if (Q.stolen) { P.rep[f.id] = Math.min(P.rep[f.id] || 0, -100); i.say(P, `${J(f.n, '은는')} 나를 원수로 정했다. 비전을 훔친 자를 쫓는 일은 대를 이어서라도 한다.`, 'ng'); P.events.push(`${P.age}세에 ${f.n}의 원수가 되었다`); } else i.repAdd(P, f.id, -40); };
   if (c === 0) { const r = i.check(P, '풍모', Q.stolen ? 75 : 60); if (r.ok) { i.repAdd(P, f.id, -10); i.say(P, `사연을 들은 ${J(n.name, '은는')} 오래 말이 없었다. "다시는 사람 많은 데서 펼치지 마시오." 그 말만 남기고 돌아갔다.`, 'muted'); return; } i.say(P, `${J(n.name, '은는')} 내 말을 다 듣지도 않고 칼을 뽑았다.`, 'ng'); }
   else if (c === 1) { P.arts = P.arts.filter(x => x !== a); if (P.flags.maHeart === a.def.n) P.flags.maHeart = null; i.repAdd(P, f.id, Q.stolen ? -20 : -5); i.say(P, `${J(n.name, '이가')} 내 맥문을 짚고 그 무공이 지나는 혈 몇 곳을 눌러 끊었다. 「${Q.art}」의 길이 몸에서 지워졌다.`, 'ng'); return; }

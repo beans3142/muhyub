@@ -178,6 +178,24 @@
     }
     return draw(P, out.slice(0, 31));
   };
+  // 본선 판 이름과 장면(플레이어 글에 숫자를 쓰지 않는다)
+  T.roundName = (round) => ({ 32: "본선 첫 판", 16: "본선 둘째 판", 8: "본선 셋째 판", 4: "결승 문턱", 2: "결승" })[round] || "본선";
+  const ROUND_WIN = {
+    32: "명부의 이름이 반으로 줄었다.",
+    16: "객잔 주인이 방값을 받지 않겠다고 했다.",
+    8: "이제 이름이 남은 사람은 넷뿐이다.",
+    4: "낙양의 술집마다 내일 결승에 설 두 이름을 두고 내기가 붙었다.",
+  };
+  function roundText(P, n, round) {
+    const J = I().J, who = `${n.org ? n.org + "의 " : ""}${J(n.name, "이가")}`;
+    return {
+      32: `본선 첫날이다. 북이 울리고 ${who} 맞은편 대에 올랐다. 심판이 두 사람의 이름을 부른다.`,
+      16: `어제 이긴 사람끼리 만났다. ${who} 소매를 걷으며 대에 오른다. 관중석에서 내 이름을 아는 목소리가 들린다.`,
+      8: `남은 이름은 여덟이다. ${who} 어제까지 내 판을 앞줄에서 지켜보던 사람이다. 서로의 첫 수를 이미 안다.`,
+      4: `이 판을 이기면 결승이다. ${who} 숨을 길게 고르고 대에 오른다. 관중석이 조용해졌다.`,
+      2: `마지막 판이다. 해가 비무대 위로 똑바로 떴다. ${who} 먼저 올라 나를 기다리고 있다. 심판이 두 이름을 한 번씩, 천천히 부른다.`,
+    }[round];
+  }
   T.record = function (P, kind) {
     P.tournaments = P.tournaments || {};
     return P.tournaments[`${P.year}:${kind}`];
@@ -262,7 +280,7 @@
         P,
         s,
         "출전 접수",
-        `${r.name}의 접수대에 섰다. ${kind === "용봉" ? "열다섯부터 스물아홉까지의 후기지수가 모였다." : "나이와 문파보다 고수로서의 실력을 가리는 자리다."} ${mainRule} ${s.invited ? "초청장을 내밀어도 예선을 건너뛰지는 못한다." : ""} ${r.qualifiers.map((x) => x.name).join(" → ")} → 본선 32강 순서다.`,
+        `${r.name}의 접수대에 섰다. ${kind === "용봉" ? "열다섯부터 스물아홉까지의 후기지수가 모였다." : "나이와 문파보다 고수로서의 실력을 가리는 자리다."} ${mainRule} ${s.invited ? "초청장을 내밀어도 예선을 건너뛰지는 못한다." : ""} ${r.qualifiers.map((x) => x.name).join(" → ")} → 서른두 자리 본선 순서다.`,
         "예선에 접수한다",
         "접수·신원 확인 뒤 네 단계의 비무를 치른다",
       )) !== 0
@@ -313,7 +331,7 @@
         log(
           P,
           s,
-          `${q.name}에서 ${n.name}에게 졌다. 본선 32강에 진출하지 못했다.`,
+          `${I().pk(P, [`${I().J(n.name, '이가')} 마지막에 한 수를 더 숨기고 있었다. ${q.name}에서 졌다.`, `목패를 돌려주고 비무대를 내려왔다. ${q.name}에서 ${n.name}에게 졌다.`, `${q.name}에서 ${n.name}에게 졌다. 구경꾼들은 벌써 다음 판을 보고 있었다.`])} 본선 명부에 이름을 올리지 못했다.`,
           "ng",
         );
         return s;
@@ -321,7 +339,7 @@
       log(
         P,
         s,
-        `${q.name}에서 ${n.name}에게 이겨 다음 단계의 목패를 받았다.`,
+        `${q.name}에서 ${n.name}에게 이겼다. ${I().pk(P, ['심판이 다음 단계의 목패를 건넸다. 나무에서 새 옻 냄새가 났다.', '내려오는 길에 이름을 묻는 사람이 둘 있었다. 손에는 다음 단계의 목패가 쥐여 있었다.', `${I().J(n.name, '이가')} 포권하며 먼저 물러섰다. 다음 단계의 목패를 받아 허리에 찼다.`])}`,
         "ok",
       );
     }
@@ -337,7 +355,7 @@
     log(
       P,
       s,
-      "최종 심사를 통과했다. 내 이름이 처음으로 본선 32강 명부에 올랐다.",
+      "최종 심사를 통과했다. 본선 서른두 자리 명부에 내 이름이 올랐다.",
       "big",
     );
     let field = T.field(
@@ -360,7 +378,7 @@
       if (!health.ok) {
         s.result = "본선 중도 기권";
         s.reason = health.reason;
-        log(P, s, `${s.phase}에 앞서 출전을 멈췄다. ${health.reason}`, "muted");
+        log(P, s, `${T.roundName(round)}에 앞서 출전을 멈췄다. ${health.reason}`, "muted");
         return s;
       }
       // 추첨한 대진을 유지한다. 경기 도중 상대를 교체하거나 승격시키지 않는다.
@@ -371,8 +389,8 @@
         (yield* ask(
           P,
           s,
-          s.phase,
-          `${opponent.org ? opponent.org + "의 " : ""}${opponent.name}이 맞은편 대에 올랐다. 심판이 두 사람의 이름을 부른다.`,
+          T.roundName(round), // 화면 제목은 말로(플레이어 글에 숫자 금지). s.phase는 기록·도구가 쓰는 값이라 그대로 둔다
+          roundText(P, opponent, round),
           "맞선다",
           "대회 규칙에 따라 비무한다",
         )) !== 0
@@ -390,7 +408,7 @@
       });
       if (!bout?.win || !P.alive) {
         s.result = bout?.disqualified ? "실격" : "본선 탈락";
-        log(P, s, `${s.phase}에서 ${opponent.name}에게 졌다.`, "ng");
+        log(P, s, `${T.roundName(round)}에서 ${opponent.name}에게 졌다. ${round === 2 ? '한 걸음 앞에서 멈췄다. 함성은 맞은편으로 쏟아졌다.' : round <= 8 ? `${I().J(opponent.name, '이가')} 손을 내밀어 나를 일으켰다. 관중석에서 내 이름을 부르는 소리도 섞여 있었다.` : '명부에서 내 이름 위로 붉은 줄이 그어졌다.'}`, "ng");
         if (round <= 4 && !bout?.disqualified) {
           I().addAch(
             P,
@@ -401,7 +419,7 @@
         }
         return s;
       }
-      log(P, s, `${s.phase}에서 ${opponent.name}을 꺾었다.`, "ok");
+      log(P, s, `${T.roundName(round)}에서 ${I().J(opponent.name, '을를')} 꺾었다.${round > 2 ? ` ${ROUND_WIN[round]}` : ''}`, "ok");
       field = field.filter((n) => n !== opponent);
       const next = [];
       for (let a = 0; a + 1 < field.length; a += 2) {

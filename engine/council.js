@@ -254,7 +254,7 @@ function* tourney(P, s) {
   const stage = s.kind === 'demon' ? '사도와 마도의 젊은 무인들이 피를 보는 혈투장' : '강호 각파의 젊은 고수들이 겨루는 비무 대회';
   // 흠과 장점은 사람마다 다르다. 지난 대회가 있었으면 그 결과가 먼저 입에 오른다
   const flaw = pk(P, ['지난달 비무에서 사제의 팔을 꺾은 아이요. 이기는 법은 알아도 멈추는 법은 모르오.', '진 상대의 등에 대고 침을 뱉은 아이요. 칼은 빠른데 속이 좁소.', '교습 때 사형을 바닥에 눕혀 놓고 웃던 아이요. 위아래를 모르오.', '이기고 나면 사흘을 술에 절어 사는 아이요. 판이 이어지면 무너지오.']);
-  const virtue = pk(P, ['재주는 한 수 아래지만 칼끝이 반듯합니다.', '진 판에서도 먼저 포권하는 아이요. 이름을 잃을 일은 없소.', '한 번 배운 초식을 백 번 다시 긋는 아이요. 판이 길어질수록 강하오.', '사제들이 다치면 제일 먼저 업고 오는 아이요. 밖에서 문파 얼굴로 세울 만하오.']);
+  const virtue = pk(P, ['재주는 한 수 아래지만 칼끝이 반듯하오.', '진 판에서도 먼저 포권하는 아이요. 이름을 잃을 일은 없소.', '한 번 배운 초식을 백 번 다시 긋는 아이요. 판이 길어질수록 강하오.', '사제들이 다치면 제일 먼저 업고 오는 아이요. 밖에서 문파 얼굴로 세울 만하오.']);
   const tr = st(P, s).tres;
   const memo = !tr ? '' : (() => {
     const y = P.year - tr.y, nm = tr.name;
@@ -393,9 +393,9 @@ function* discipline(P, s) {
     { t: '먼저 피해자를 직접 만나 보겠다 한다', h: '풍모. 양쪽 다 살릴 길을 찾는다', go: function* () {
       const r = I().check(P, '풍모', 58, 0, '피해자를 달랜다');
       if (r.ok) { W.coh(s, 3); W.fame(s, 5); yield* fx(P, ['bond+6'], a); yield* fx(P, ['bond+6'], b); yield* fx(P, ['merit+10', 'align+3'], null);
-        say(P, `${s.T.gate} 앞에 쪼그려 앉아 그들의 말을 끝까지 들었다. 원하는 것은 무공을 거두는 게 아니라 "다시는 우리 마을에 내려오지 않는 것"과 "다친 사람이 다시 걷는 것"이었다. 약당의 의원을 반년 동안 그 집에 붙이고, ${J(kid.name, '은는')} 삼 년 동안 산문 밖 출입을 막았다. 장로회는 그 둘을 그대로 받아들였다. ${J(b.name, '이가')} 문규 책 여백에 "피해자의 뜻을 먼저 묻는다"는 한 줄을 보탰다.`, 'ok'); }
+        say(P, `${s.T.gate} 앞에 쪼그려 앉아 그들의 말을 끝까지 들었다. 원하는 것은 무공을 거두는 게 아니라 "다시는 우리 마을에 내려오지 않는 것"과 "다친 사람이 예전처럼 제 몸을 쓰는 것"이었다. 약당의 의원을 반년 동안 그 집에 붙이고, ${J(kid.name, '은는')} 삼 년 동안 산문 밖 출입을 막았다. 장로회는 그 둘을 그대로 받아들였다. ${J(b.name, '이가')} 문규 책 여백에 "피해자의 뜻을 먼저 묻는다"는 한 줄을 보탰다.`, 'ok'); }
       else { W.coh(s, -2); yield* fx(P, ['bond-5'], b);
-        say(P, `내려가 말을 걸었지만 늙은 아비는 고개를 들지 않았다. "칼 찬 사람들 말은 다 같습디다." 결국 장로회는 면벽과 배상으로 끝냈다. 아비는 은자를 마당에 던지고 갔다.`, 'ng'); }
+        say(P, `내려가 말을 걸었지만 ${J(crime[1].split(' ').pop(), '은는')} 고개를 들지 않았다. "칼 찬 사람들 말은 다 같습디다." 결국 장로회는 면벽과 배상으로 끝냈다. 은자를 받아 든 손이 그것을 마당에 내던지고 돌아섰다.`, 'ng'); }
     } },
   ]);
 }
@@ -415,7 +415,7 @@ function* heir(P, s) {
     const got = win ? n : (n === strong ? kind : strong);
     I().meet(P, got);
     if (!win) say(P, `내 말은 받아들여지지 않았다. ${J(presider(P, s), '이가')} ${J(got.name, '을를')} ${J(what, '으로')} 정했다.`, 'ng');
-    else say(P, `${s.head ? '내가' : presider(P, s) + '이'} ${J(got.name, '을를')} ${J(what, '으로')} 세웠다. 조사전에 향을 올리는 동안 ${J(got.name, '이가')} 세 번 절했다.`, 'ok');
+    else say(P, `${s.head ? '내가' : J(presider(P, s), '이가')} ${J(got.name, '을를')} ${J(what, '으로')} 세웠다. 조사전에 향을 올리는 동안 ${J(got.name, '이가')} 세 번 절했다.`, 'ok');
     if (el) yield* fx(P, win ? ['bond+10'] : ['bond+3'], el);
     for (const o of [a, b]) if (o !== el) yield* fx(P, ['bond-5'], o);
     if (got === mine) { W.coh(s, -6); say(P, `${J(c.name, '이가')} 회의가 끝나고 장로원 문턱에서 혼잣말을 했다. "스승이 장로면 제자는 ${J(what, '으로')}구먼." 그 말은 그날 밤 아래 아이들 방까지 내려갔다.`, 'ng'); yield* fx(P, ['bond+20'], mine); }
@@ -434,7 +434,7 @@ function* heirAfter(P, s, d) {
   const hdr = `${ago(P, d)} ${s.T.hall}에서 ${J(n.name, '을를')} 후계로 세웠다. `;
   if (d.kind === 'strong') { if (P.R() < 0.5) { W.fame(s, 15); W.coh(s, -6); say(P, `${hdr}${J(n.name, '이가')} 강호의 이름난 고수를 꺾어 ${s.f.n}의 이름을 높였다. 그런데 그해 겨울 이대제자 셋이 말도 없이 하산했다. 남긴 쪽지에 "저분 아래서는 숨을 쉴 수가 없습니다"라고 적혀 있었다.`, 'muted'); } else { W.pow(s, 0.04); say(P, `${hdr}${J(n.name, '이가')} 처음으로 아래 아이들과 밥상에 앉았다. 말은 여전히 없었지만 아이들 초식을 하나씩 짚어 주었다. 연무장의 칼소리가 달라졌다.`, 'ok'); } }
   else if (d.kind === 'kind') { if (P.R() < 0.5) { W.coh(s, 8); W.pow(s, 0.03); say(P, `${hdr}${J(n.name, '이가')} 사제들과 함께 산 아래 장원을 돌며 사람을 모았다. 입문을 청하는 아이가 갑절로 늘었다.`, 'ok'); } else { W.fame(s, -8); say(P, `${hdr}${J(n.name, '이가')} 다른 문파의 젊은 고수에게 공개 비무에서 졌다. "${s.f.n}의 후계가 저 정도냐"는 말이 돌았다. 그래도 사제들은 아무도 그를 탓하지 않았다.`, 'muted'); } }
-  else { W.coh(s, P.R() < 0.5 ? 4 : -4); say(P, `${hdr}${J(n.name, '은는')} 스승이 나라는 말을 늘 등에 지고 다녔다. 남보다 두 배로 일했고, 그 덕에 뒷말은 조금씩 잦아들었다. 그래도 ${J(roster(P, s)[2].name, '은는')} 끝내 그를 ${s.kind === 'clan' ? '소가주' : '대제자'}라 부르지 않았다.`, 'muted'); yield* fx(P, ['bond+8'], n); }
+  else { W.coh(s, P.R() < 0.5 ? 4 : -4); say(P, `${hdr}${J(n.name, '은는')} 스승이 나라는 말을 늘 등에 지고 다녔다. 남보다 두 배로 일했고, 그 덕에 뒷말은 조금씩 잦아들었다. 그래도 ${J(roster(P, s)[2].name, '은는')} 끝내 그를 ${s.kind === 'clan' ? '소가주' : s.kind === 'demon' ? '소교주' : '대제자'}라 부르지 않았다.`, 'muted'); yield* fx(P, ['bond+8'], n); }
 }
 
 // ---------- 6 도발 ----------
@@ -538,7 +538,7 @@ function* plot(P, s) {
 function* plotVote(P, s, d) {
   const c = P.bonds.find(x => x.id === d.c); const hn = headName(P, s) || s.T.headT;
   const w = s.wf, odds = 0.35 + (w ? (50 - w.coh) / 100 : 0) + (d.side === 'join' ? 0.15 : 0);
-  const hdr = `${ago(P, d)} ${c ? c.name + '이' : '장로 하나가'} 밤에 찾아와 꺼낸 말이 ${s.T.hall}에 올라왔다. `;
+  const hdr = `${ago(P, d)} ${c ? J(c.name, '이가') : '장로 하나가'} 밤에 찾아와 꺼낸 말이 ${s.T.hall}에 올라왔다. `;
   if (P.R() < odds) {
     if (w) { w.gen = (w.gen || 0) + 1; w.leader = { name: c ? c.name : I().makeNpc(P, '장로', [0, 0]).name, age: c ? c.age : 55, from: P.year, gen: w.gen }; w.coh = clamp(w.coh - 10, 0, 100); }
     if (c) { c.cRole = s.T.headT; st(P, s).ids[2] = null; } // 새 수장은 장로 자리를 비운다
@@ -546,7 +546,7 @@ function* plotVote(P, s, d) {
     if (d.side === 'join') { const m = P.member, lad = s.lad; if (m.rank < lad.length - 2) { m.rank += 1; say(P, `<b>${J(lad[m.rank], '으로')} 올랐다.</b> ${J(c ? c.name : '새 수장', '이가')} 약조를 지켰다.`, 'ok'); } if (c) yield* fx(P, ['bond+10'], c); }
     P.events.push(`${P.age}세에 ${s.T.hall}의 결의로 ${s.f.n}의 수장이 바뀌는 것을 지켜보았다`);
   } else {
-    say(P, `${hdr}표는 모이지 않았다. ${J(hn, '은는')} 회의 끝에 조용히 말했다. "누가 이 일을 꾸몄는지 나는 안다." ${c ? c.name + '은 그달로 자리를 내놓았다.' : ''}`, 'big');
+    say(P, `${hdr}표는 모이지 않았다. ${J(hn, '은는')} 회의 끝에 조용히 말했다. "누가 이 일을 꾸몄는지 나는 안다." ${c ? J(c.name, '은는') + ' 그달로 자리를 내놓았다.' : ''}`, 'big');
     if (c) { c.cRole = `물러난 ${c.cRole}`; st(P, s).ids[2] = null; }
     if (d.side === 'join' && LIFE._expel) LIFE._expel(P, `${J(s.T.headT, '을를')} 끌어내리려는 밀담에 이름을 올렸다.`);
   }

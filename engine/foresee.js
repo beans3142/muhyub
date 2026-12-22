@@ -375,9 +375,15 @@ V.hook = function* (P, h, mo) {
     const text = `${lead} ${n.role} ${i.J(n.name, '이가')} 찾아왔다. 그때 ${u.giver}에게서 받은 ${u.what}${i.J(u.what, '은는').slice(-1)} 훔친 것이었다. ${u.eat ? '이미 먹어 버린 것을 알고 값을 치르라 한다.' : '내놓으라 한다.'}`;
     const per = i.perceive(P, n);
     const C = [
-      { t: u.eat ? '사정을 말하고 값을 치른다' : '돌려주고 사정을 말한다', c: '성품', dc: 45, ok: [`wealth-${Math.round(val * 0.5)}`, 'fame+50'], bad: [`wealth-${val}`] },
-      { t: '잡아뗀다', c: '지략', dc: 60, ok: [], bad: ['infamy+80', `wealth-${val}`] },
-      { t: '힘으로 쫓아낸다', c: '싸움', ok: ['infamy+60', 'rel:원수'], bad: ['hurt:중상', `wealth-${val}`] },
+      { t: u.eat ? '사정을 말하고 값을 치른다' : '돌려주고 사정을 말한다', c: '성품', dc: 45, ok: [`wealth-${Math.round(val * 0.5)}`, 'fame+50'], bad: [`wealth-${val}`],
+        okT: `${i.J(n.name, '이가')} 내 이야기를 끝까지 들었다. "속은 사람을 탓할 수야 없지." ${u.eat ? '값은 반만 받겠다며 손을 내저었다.' : '물건을 싸 들면서도 그동안 찾아다닌 품값만은 받아 갔다.'}`,
+        badT: `${i.J(n.name, '은는')} 사정 이야기를 귓등으로 흘렸다. "훔친 물건을 받은 손도 같은 손이오." 값은 한 푼도 깎이지 않았다.` },
+      { t: '잡아뗀다', c: '지략', dc: 60, ok: [], bad: ['infamy+80', `wealth-${val}`],
+        okT: `"그런 물건은 본 적도 없소." 눈 한 번 깜빡이지 않았다. ${i.J(n.name, '은는')} 한참 내 얼굴을 보다가 바닥에 침을 뱉고 돌아섰다.`,
+        badT: `${i.J(n.name, '이가')} 품에서 종이 한 장을 꺼냈다. 그날 그 물건을 받는 나를 본 사람들의 이름이 적혀 있었다. 둘러선 사람들이 수군거렸고, 결국 값을 다 물었다.` },
+      { t: '힘으로 쫓아낸다', c: '싸움', ok: ['infamy+60', 'rel:원수'], bad: ['hurt:중상', `wealth-${val}`],
+        okT: `${i.J(n.name, '이가')} 피 묻은 입가를 훔치며 물러났다. "장물을 쥐고 칼까지 뽑았다고 강호에 다 퍼질 거요." 그 말이 문간에 오래 남았다.`,
+        badT: `칼을 거두었을 때 바닥에 누운 쪽은 나였다. ${i.J(n.name, '이가')} 내 전낭을 풀어 값을 셈해 가져갔다.` },
     ];
     const ch = yield { ask: '장물의 임자', text, month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
     yield* resolve(P, C[ch] || C[0], n, '장물의 임자', mo, text);
@@ -389,11 +395,16 @@ V.hook = function* (P, h, mo) {
     const text = `${lead} ${subject}${i.J(subject, '이가').slice(subject.length)} 찾아왔다. "그때 받은 ${what}, 어디 있소?" ${u.eat ? '이미 썼다고 하자 값을 치르라 한다.' : '물건의 내력을 대며 돌려 달라 한다.'}`;
     const per = i.perceive(P, n);
     const C = [
-      { t: u.eat ? '사죄하고 값을 치른다' : '내준다', c: '없음', ok: [`wealth-${u.eat ? 20 + P.realm * 30 : 0}`, 'rep+20', 'rel:은혜 입은 이'], fac: f && f.id },
-      { t: '못 준다고 버틴다', c: '싸움', ok: ['fame+200', 'rep-30'], bad: ['hurt:중상', 'rep-20'], fac: f && f.id },
-      { t: '밤을 틈타 달아난다', c: '순발', dc: 55, ok: ['move', 'rep-10'], bad: ['hurt:경상', 'rep-20'] },
+      { t: u.eat ? '사죄하고 값을 치른다' : '내준다', c: '없음', ok: [`wealth-${u.eat ? 20 + P.realm * 30 : 0}`, 'rep+20', 'rel:은혜 입은 이'], fac: f && f.id,
+        okT: `${u.eat ? '값을 치르며 고개를 숙였다.' : `${i.J(what, '을를')} 내주었다.`} ${i.J(n.name, '이가')} 셈을 확인하고 포권했다. "몰랐다는 말은 믿겠소. 이 일은 여기서 닫겠소."` },
+      { t: '못 준다며 맞선다', c: '싸움', ok: ['fame+200', 'rep-30'], bad: ['hurt:중상', 'rep-20'], fac: f && f.id,
+        okT: `${i.J(n.name, '이가')} 칼을 거두며 이를 갈았다. "${f ? f.n : '우리'}의 물건은 언젠가 돌아온다." 일행이 다친 사람을 부축해 물러갔다.`,
+        badT: `무릎이 꺾였다. ${i.J(n.name, '이가')} 칼끝으로 내 턱을 들어 올렸다. "목숨은 두고 가겠소. 오늘 일은 강호가 다 알게 될 거요."` },
+      { t: '밤을 틈타 달아난다', c: '순발', dc: 55, ok: ['move', 'rep-10'], bad: ['hurt:경상', 'rep-20'],
+        okT: '객잔 뒷담을 넘어 밤길을 달렸다. 새벽녘 고개 너머에서 돌아보니 횃불은 따라오지 않았다. 이 고을에는 한동안 돌아오지 못한다.',
+        badT: '담을 넘다 발목을 접질렸다. 뒤에서 날아든 암기가 어깨를 스쳤다. 피를 흘리며 간신히 숲으로 숨어들었다.' },
     ];
-    const title = f ? `${f.n}의 추적자` : '물건의 행방';
+    const title = f ? `${f.n} · 물건을 찾는 사람들` : '물건의 행방';
     const ch = yield { ask: title, text: text + (LIFE.senseScene ? LIFE.senseScene(P, n) : ''), month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
     yield* resolve(P, C[ch] || C[0], n, title, mo, text);
     return;
@@ -403,9 +414,13 @@ V.hook = function* (P, h, mo) {
     const text = `${lead} ${i.J(n.name, '이가')} 찾아왔다. "${u.complaint || `${u.client}가 댄 사연은 거짓이오. 먼저 손해를 본 쪽은 우리였소. 그 일로 우리 집 가장이 아직 자리에서 일어나지 못하오.`}"`.replace(`${u.client}가`, i.J(u.client, '이가'));
     const per = i.perceive(P, n);
     const C = [
-      { t: '잘못을 인정하고 약값을 댄다', c: '없음', ok: [`wealth-${10 + P.realm * 10}`, 'align+5', 'fame+40', 'rel:은혜 입은 이'] },
-      { t: `${u.client}를 찾아가 따진다`.replace(`${u.client}를`, i.J(u.client, '을를')), c: '위압', dc: 50, ok: [`wealth+${10 + P.realm * 10}`, 'align+3', 'fame+60'], bad: ['fame-20'] },
-      { t: '지난 일이라며 돌려보낸다', c: '없음', ok: ['align-5', 'infamy+40', 'rel:원수'] },
+      { t: '잘못을 인정하고 약값을 댄다', c: '없음', ok: [`wealth-${10 + P.realm * 10}`, 'align+5', 'fame+40', 'rel:은혜 입은 이'],
+        okT: `약값을 들고 ${n.name}의 집을 찾아가 고개를 숙였다. 누워 있던 가장이 한참 천장만 보다가 "칼은 잘못이 없소" 하고 눈을 감았다. ${i.J(n.name, '이가')} 문간까지 따라 나와 처음으로 내게 포권했다.` },
+      { t: `${u.client}를 찾아가 따진다`.replace(`${u.client}를`, i.J(u.client, '을를')), c: '위압', dc: 50, ok: [`wealth+${10 + P.realm * 10}`, 'align+3', 'fame+60'], bad: ['fame-20'],
+        okT: `${i.J(u.client, '을를')} 찾아가 문을 두드렸다. 처음엔 큰소리치던 ${i.J(u.client, '이가')} 내 눈을 보고 말끝을 흐렸다. 그날 일로 받은 삯을 내 앞에 고스란히 내놓았다. 그 돈은 그대로 ${n.name}의 집으로 보냈다.`,
+        badT: `${i.J(u.client, '은는')} 문을 걸어 잠그고 하인만 내보냈다. "그런 부탁을 한 적이 없다 하십니다." 돌아서는 등 뒤로 담장 안의 웃음소리가 들렸다.` },
+      { t: '지난 일이라며 돌려보낸다', c: '없음', ok: ['align-5', 'infamy+40', 'rel:원수'],
+        okT: `"지난 일이오." ${i.J(n.name, '은는')} 아무 대꾸도 하지 않았다. 대문을 나서며 한 번 돌아보았는데, 그 눈빛이 오래 마음에 걸렸다.` },
     ];
     const ch = yield { ask: '빌린 칼', text, month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
     const c = C[ch] || C[0];
@@ -417,15 +432,20 @@ V.hook = function* (P, h, mo) {
     const text = `${lead} ${f.n}에서 사람이 왔다. ${i.J(n.name, '이가')} 길을 막고 말했다. "사문의 무공을 두고 가라."`;
     const per = i.perceive(P, n);
     const C = [
-      { t: '맞선다', c: '싸움', ok: ['fame+200', 'rep-20'], bad: ['hurt:중상', 'rep-10'], fac: f.id },
+      { t: '맞선다', c: '싸움', ok: ['fame+200', 'rep-20'], bad: ['hurt:중상', 'rep-10'], fac: f.id,
+        okT: `${i.J(n.name, '이가')} 무릎을 꿇은 채 웃었다. "사문은 사람을 또 보낼 거다." 길에 떨어진 그의 칼자루에 ${f.n}의 표식이 새겨져 있었다.`,
+        badT: `칼이 손에서 튕겨 나갔다. ${i.J(n.name, '이가')} 숨을 고르며 말했다. "오늘은 경고다. 다음엔 사문의 어른이 오신다."` },
       { t: '사문의 무공을 스스로 폐한다', c: '없음', ok: ['rep+30'], seal: 1, fac: f.id },
-      { t: '옛정에 호소한다', c: '성품', dc: 60, ok: ['rep+10'], bad: ['hurt:경상'], fac: f.id },
+      { t: '옛정에 호소한다', c: '성품', dc: 60, ok: ['rep+10'], bad: ['hurt:경상'], fac: f.id,
+        okT: `산문에서 보낸 첫해, 새벽마다 돌계단을 쓸던 이야기를 꺼냈다. ${i.J(n.name, '이가')} 칼끝을 내리고 오래 말이 없었다. "이번엔 못 찾은 것으로 하겠소." 그는 돌아서서 다시 보지 않았다.`,
+        badT: `${i.J(n.name, '은는')} 끝까지 듣지 않았다. "옛정은 사문을 등지던 날 끊겼소." 칼등이 내 어깨를 내리쳤다.` },
     ];
-    const ch = yield { ask: `${f.n}의 추격자`, text: text + (LIFE.senseScene ? LIFE.senseScene(P, n) : ''), month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
+    const title = `${f.n} · 무공을 거두러 온 사람`;
+    const ch = yield { ask: title, text: text + (LIFE.senseScene ? LIFE.senseScene(P, n) : ''), month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
     const c = C[ch] || C[0];
     if (c.seal) { const a = P.arts.find(x => x.def.f === f.id) || i.mainArt(P); i.say(P, text, 'big', mo); i.say(P, `▸ ${c.t}`, 'pick', mo); if (a) { a.sung = Math.max(0, a.sung * 0.3); i.say(P, `스스로 「${a.def.n}」의 혈을 끊었다. 몸에서 무언가가 빠져나갔다. ${i.J(n.name, '이가')} 고개를 끄덕이고 돌아갔다.`, 'ng', mo); } i.repAdd(P, f.id, 30); return; }
     if (P.R() < 0.4) i.addHook(P, Object.assign({}, h, { due: P.year + 2 + Math.floor(P.R() * 4), n: i.makeNpc(P, `${f.n}의 추격자`, [0, 1]) }));
-    yield* resolve(P, c, n, `${f.n}의 추격자`, mo, text);
+    yield* resolve(P, c, n, title, mo, text);
     return;
   }
   if (h.k === '영입의 첫 수') {
@@ -434,10 +454,13 @@ V.hook = function* (P, h, mo) {
     const text = `${lead} ${i.J(n.name, '이가')} 다시 찾아왔다. ${f ? `이제야 자기가 ${f.n} 사람이라고 밝힌다.` : `그때 이야기한 ${u.group || '일'} 이야기를 다시 꺼낸다.`} "그때부터 눈여겨봤소. 함께하지 않겠소?"${canJoin && P.member ? ' 지금 소속을 떠나야 한다.' : ''}`;
     const C = [
       canJoin ? { t: '그 손을 잡는다', c: '없음', ok: [], join: f.id } : null,
-      { t: '뜻만 받고 도울 일이 있으면 돕겠다 한다', c: '성품', dc: 45, ok: ['rep+15', 'bond+10'], bad: ['bond-5'] },
-      { t: '속은 기분이라며 돌려보낸다', c: '없음', ok: ['bond-15', 'rep-5'] },
+      { t: '뜻만 받고 도울 일이 있으면 돕겠다 한다', c: '성품', dc: 45, ok: ['rep+15', 'bond+10'], bad: ['bond-5'],
+        okT: `${i.J(n.name, '이가')} 껄껄 웃었다. "들어오진 않아도 등을 맡길 사람은 생겼군." 헤어질 때 연락할 곳 하나를 일러 주었다.`,
+        badT: `${i.J(n.name, '이가')} 웃음을 거두었다. "반쪽짜리 대답은 대답이 아니오." 찻값만 치르고 먼저 일어섰다.` },
+      { t: '속은 기분이라며 돌려보낸다', c: '없음', ok: ['bond-15', 'rep-5'],
+        okT: `"속을 감추고 다가온 사람과는 손을 잡지 않소." ${i.J(n.name, '은는')} 무어라 하려다 입을 다물었다. 그 뒤로 그쪽에서는 사람이 오지 않았다.` },
     ].filter(Boolean);
-    const title = f ? `${f.n}의 손` : '다시 온 권유';
+    const title = f ? `${f.n} · 다시 온 권유` : '다시 온 권유';
     const ch = yield { ask: title, text, month: mo, who: n, options: C.map(c => opt(P, c.t, c, n, null)) };
     const c = C[ch] || C[C.length - 1];
     i.say(P, text, 'big', mo); i.say(P, `▸ ${c.t}`, 'pick', mo);
@@ -449,8 +472,10 @@ function* resolve(P, c, n, title, mo, text, said) {
   const i = I();
   if (!said && text) { i.say(P, text, 'big', mo); i.say(P, `▸ ${c.t}`, 'pick', mo); }
   let ok = true;
-  if (c.c === '싸움') { const r = yield* i.fightAsk(P, n, title, {}); ok = !!r.win; if (r.retreat) return; }
-  else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, c.dc || 50); ok = r.ok; i.say(P, ok ? '뜻대로 풀렸다.' : '뜻대로 되지 않았다.', ok ? 'ok' : 'ng', mo); }
+  const tell = () => { const t = ok ? c.okT : c.badT; if (t) i.say(P, t, ok ? 'ok' : 'ng', mo); return !!t; }; // 고른 길마다의 뒷이야기(2026-12-22 4차 검수 p22: 「뜻대로 풀렸다」 한 줄뿐이던 것)
+  if (c.c === '싸움') { const r = yield* i.fightAsk(P, n, title, {}); ok = !!r.win; if (r.retreat) return; if (P.alive) tell(); }
+  else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, c.dc || 50); ok = r.ok; if (!tell()) i.say(P, ok ? '뜻대로 풀렸다.' : '뜻대로 되지 않았다.', ok ? 'ok' : 'ng', mo); }
+  else tell();
   if (!P.alive) return;
   const eff = ok ? c.ok || [] : c.bad || [];
   P.fxWhy = `「${title}」에서`;

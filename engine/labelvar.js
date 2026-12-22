@@ -48,7 +48,7 @@
     const add = (w, t) => out.push([w, t]);
     // 사건 하나하나에 맞춘 꼴(data/rp_ev_*.js의 vary): E['제목'].vary = { '선택지 글': [[c => 조건, '꼴'], ...] }. 그 처지면 가장 앞
     { const ask = plain(q.ask), EV = (G.RP_EV || {})[ask] || (G.RP_EV || {})[ask.replace(/^.*· /, '').trim()], V = EV && EV.vary && EV.vary[l];
-      if (V) for (const [w, t] of V) { let ok = false; try { ok = typeof w === 'function' ? !!w(c) : !!w; } catch (e) { ok = false; } if (ok) add(2.8, t); } }
+      if (V) for (let [w, t] of V) { let ok = false; try { ok = typeof w === 'function' ? !!w(c) : !!w; } catch (e) { ok = false; } if (ok && /\{(n|fac)[|}]/.test(t)) { if (/\{n/.test(t) && !c.n) ok = false; else if (LIFE.RPT && LIFE.RPT.fill) t = LIFE.RPT.fill(t, c); } if (ok) add(2.8, t); } } // {n}은 상대 이름으로 채우고, 상대가 없으면 그 꼴은 쓰지 않는다
     if (!fam) return out;
     const d = c.diff, n = c.n, b = c.bond || 0;
     // 몸·나이·상처: 어느 줄에나
@@ -157,17 +157,20 @@
     return label;
   }
   // 보여 줄 물음 전체에 입힌다. 선택지 글을 키로 쓰는 표시 자료(_rp, _lead)도 따라 바꾼다
+  const WEAK = /^\((담담히|곧장|잠시 망설이다|잠시 생각하다가|서둘러|슬그머니|말없이|나직이|조심스레|조심스럽게|찬찬히|꼼꼼히|고개를 저으며|고개를 숙이고|못 본 척|잠자코|숨을 죽이고|표정 없이|단도직입으로)\)/;
   LV.dressQ = function (P, q) {
     if (!P || P.auto || !q || q.input || !Array.isArray(q.options) || q.options.length < 2) return q;
     if (SKIP_ASK.test(plain(q.ask))) return q;
     const c = ctx(P, q), map = {};
-    let decorated = 0; const used = new Set();
+    let decorated = 0, weak = 0; const used = new Set();
     const opts = q.options.map(o => {
       const l = plain(Array.isArray(o) ? o[0] : o);
       if (!l || SKIP_LAB.test(l) || l.length > 26 || /\(/.test(l)) return o;
       let v = pick(P, q, l, c);
       // 한 화면이 괄호투성이가 되지 않게: 괄호 꼴은 선택지 셋 중 하나 남짓
-      if (v !== l && /^\(/.test(v) && decorated >= Math.ceil(q.options.length / 3)) v = l;
+      if (v !== l && /^\(/.test(v) && decorated >= Math.min(3, Math.ceil(q.options.length / 3))) v = l;
+      // 처지가 비치지 않는 말투 꼴(담담히·곧장·잠시 망설이다 …)은 한 물음에 하나만. 첫 장에 셋씩 붙으면 기계가 단 꼬리표로 읽힌다
+      if (v !== l && WEAK.test(v)) { if (weak >= 1) v = l; else weak++; }
       { const pf = /^\([^)]*\)/.exec(v); if (pf && used.has(pf[0])) v = l; else if (pf) used.add(pf[0]); } // 같은 앞머리가 한 화면에 둘이면 어색하다
       if (v === l) return o;
       if (/^\(/.test(v)) decorated++;

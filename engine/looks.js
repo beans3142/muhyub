@@ -47,6 +47,11 @@ const NAME_ASK = [
   (m, n) => `내가 포권하며 물었다. "좋은 칼이었소. 어느 고을 분이시오?" ${J(n, '이가')} 땀을 훔치며 답했다. "강 건너 마을이에요. 그쪽은요?" "떠도는 몸이오. 그래도 이 근처는 자주 지나오." ${J(n, '이가')} 슬쩍 웃었다. "그럼 지날 때 들러요. 다음엔 안 질 거예요."`,
   (m, n) => `"이름이나 압시다. 칼을 섞고 이름도 모르면 서운하잖소." ${J(n, '이가')} 머뭇거리다 이름을 일러 주었다. "외워 둘 거예요?" "벌써 외웠소." ${J(n, '이가')} 고개를 돌렸지만 입꼬리는 올라가 있었다.`,
 ];
+// 몸담은 곳이 있는 사람은 고을이 아니라 그곳을 댄다
+const NAME_ORG = [
+  n => `내가 포권하며 물었다. "좋은 칼이었소. 어느 문하이시오?" ${J(n.name, '이가')} 땀을 훔치며 답했다. "${n.org} 사람이에요. 문 앞에서 제 이름을 대면 막지는 않을 거예요." 말끝에 한마디를 더 붙였다. "겨루러 온 거라면요."`,
+  n => `"이름이나 압시다." ${J(n.name, '이가')} 이름을 일러 주고 ${n.org} 쪽 산길을 가리켰다. "보름마다 저 길로 심부름을 내려와요." 묻지 않은 말이었다. ${J(n.name, '은는')} 말해 놓고 저도 놀란 얼굴이었다.`,
+];
 const REMATCH = [
   (m, n) => `"오늘은 끝났지만 아쉽소. 석 달 뒤에 다시 겨룹시다." ${J(n, '이가')} 칼을 거꾸로 쥐고 내밀었다. "약속이에요. 그때까지 칼 녹슬게 두면 안 돼요." "그쪽이야말로." 둘이 동시에 웃었다.`,
   (m, n) => `내가 말했다. "그 마지막 초식, 다시 보고 싶소." ${J(n, '이가')} 눈을 빛냈다. "다시 보면 깰 수 있을 것 같아요?" "그러려고 청하는 거요." "좋아요. 다음 장날, 같은 자리."`,
@@ -63,10 +68,11 @@ LK.afterSpar = function* (P, n, win, stage) {
   if (!(look >= 62 || P.R() < 0.15) || P.R() > 0.55) return false;
   n._lkSpar = P.year;
   const w = LK.word(P, n), nm = n.name;
-  const text = `${J(nm, '이가')} 칼을 거두고 숨을 골랐다. ${w ? `${w} 얼굴에 땀이 맺혀 있었다. ` : ''}${win ? '진 쪽인데도 눈빛이 꺾이지 않았다.' : '이긴 쪽인데 오히려 나를 오래 보았다.'} 비무는 끝났는데 발이 떨어지지 않는다.`;
+  const text = `${J(nm, '이가')} 칼을 거두고 숨을 골랐다. ${w ? `${w.replace(/ ?얼굴의$/, '')} 얼굴에 땀이 맺혀 있었다. ` : ''}${win ? '진 쪽인데도 눈빛이 꺾이지 않았다.' : '이긴 쪽인데 오히려 나를 오래 보았다.'} 비무는 끝났는데 발이 떨어지지 않는다.`;
   const already = has(n, '마음에 둔 사람');
   const opts = [['마음을 고백한다', '풍모. 상대가 고울수록 어렵다'], ['이름과 사는 곳을 묻는다', ''], ['다시 겨루자고 청한다', ''], ['예를 갖추고 돌아선다', '']];
   const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: '비무가 끝나고', text, month: P.month, who: n, options: opts };
+  if (n.alive === false) return true;
   say(P, text, 'bond'); say(P, `▸ ${opts[ch][0]}`, 'pick');
   (n.log = n.log || []).push(`${P.age}세 · 비무 뒤`);
   const i = I();
@@ -77,7 +83,7 @@ LK.afterSpar = function* (P, n, win, stage) {
       if (already) { i.meet(P, n, '정인'); n.bond = Math.max(n.bond || 0, 50); } else i.meet(P, n, '마음에 둔 사람'); n.sparLove = n.sparLove || P.year; // 비무로 맺은 사이: 그 집안이 뒤에 혼담을 넣는다(engine/bound.js)
       n.bond = (n.bond || 0) + 18; n.heart = Math.max(n.heart || 0, already ? 0.7 : 0.55);
     } else { say(P, pk(P, CONF_BAD)(P, nm), 'ng', n); n.bond = (n.bond || 0) - 4; i.meet(P, n, '아는 사람'); }
-  } else if (ch === 1) { say(P, pk(P, NAME_ASK)(P, nm), 'bond', n); i.meet(P, n, '아는 사람'); n.bond = (n.bond || 0) + 7; n.heart = Math.max(n.heart || 0, 0.3); }
+  } else if (ch === 1) { say(P, n.org ? pk(P, NAME_ORG)(n) : pk(P, NAME_ASK)(P, nm), 'bond', n); i.meet(P, n, '아는 사람'); n.bond = (n.bond || 0) + 7; n.heart = Math.max(n.heart || 0, 0.3); }
   else if (ch === 2) { say(P, pk(P, REMATCH)(P, nm), 'bond', n); i.meet(P, n, '맞수'); n.bond = (n.bond || 0) + 8; }
   else { say(P, pk(P, BOW)(P, nm), 'muted', n); n.bond = (n.bond || 0) + 2; }
   return true;

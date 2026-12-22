@@ -62,7 +62,7 @@ R.any = (R.any || []).concat([
     say: { pl: '너에 대해 이상한 말이 돌던데.', hao: '그대에 대해 묘한 말이 돌던데.', pol: '요즘 묘한 말이 돌더군요.' },
     check: ['수읽기', 45], ok: c => c.pk(['{n|은는} 웃어넘겼다. 그런데 웃기 전에 눈이 한 번 문 쪽을 보았다. 소문이 전부 헛말은 아니었다.', '{n|은는} 정색을 했다. 「누가 그럽디까?」 누가 했는지가 소문 내용보다 더 중요한 사람이었다.']),
     no: '{n|은는} 어깨를 으쓱했다. 들을 만큼 들은 소문이라는 얼굴이었다.', fx: { hook: '앙금', p: 0.15 }, nofx: { bond: -3 }, route: 'own' },
-  { id: 'a_mymaster', stranger: true, notScene: URGENT, fam: '윗선', label: c => `내 스승 ${masterOf(c).name}의 이름을 댄다`, hint: '배운 데를 밝힌다', needN: true, when: c => !!masterOf(c) && masterOf(c) !== c.n && !c.kin && String(masterOf(c).name).length <= 6, fit: c => 0.9 + (masterOf(c) && (masterOf(c).realm || 0) >= 5 ? 0.6 : 0),
+  { id: 'a_mymaster', stranger: true, notScene: URGENT, fam: '윗선', label: c => `내 스승 ${masterOf(c).name}의 이름을 댄다`, hint: '배운 데를 밝힌다', needN: true, when: c => c.nRealm >= 1 && !!masterOf(c) && masterOf(c) !== c.n && !c.kin && String(masterOf(c).name).length <= 6, fit: c => 0.9 + (masterOf(c) && (masterOf(c).realm || 0) >= 5 ? 0.6 : 0),
     ok: c => (masterOf(c).realm || 0) >= 5 ? '스승의 이름이 나오자 {n|의} 자세가 바뀌었다. 허리가 조금 굽었다. 그 이름이 강호에서 무엇인지 그제야 실감했다.' : '{n|은는} 스승의 이름을 듣고 고개를 갸웃했다. 모르는 이름이었다. 「좋은 분이시겠지.」 예의 바른 대답이었다.',
     fx: { bond: 4 }, route: 'own' },
   { id: 'a_cup', scene: CALM, notScene: URGENT, fam: '시범', label: '찻잔을 손끝으로 띄워 {n}에게 건넨다', hint: '말없이 보이는 공력', needN: true, when: c => c.realm >= 4 && c.gap != null && c.gap >= 1 && !c.kin && SITDOWN(c), fit: c => 1 + (c.me.proud ? 0.4 : 0),

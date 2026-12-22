@@ -686,7 +686,7 @@ R.meet = (R.meet || []).concat([
   { id: 'mtx_gamble', notScene: F, special: true, fam: '농', label: '골패 한 판으로 오늘 술값을 정하자 한다', hint: '단서: 노름', when: c => c.kw(/노름|투전|골패|주사위|도박/) && !c.kid, fit: 1.3,
     check: ['수읽기', 50], ok: '세 판을 내리 이겼다. {n|은는} 판을 엎으려다 내 눈을 보고 웃었다. "패를 세는구먼." 그는 술값을 내고, 대신 이 고을 노름판 뒷주인이 누구인지 공짜로 일러 주었다.',
     no: '마지막 판에서 그의 소매에서 패 하나가 나오는 걸 보았다. 하지만 증거를 대기 전에 판은 끝났다. 술값에 노름빚까지 얹혔다.', fx: { bond: 8, money: 0.2 }, nofx: { money: -0.3, hook: '앙금', p: 0.3 }, route: 'own' },
-  { id: 'mtx_flute', special: true, fam: '시범', label: '퉁소 한 가락에 내력을 실어 그를 멈춰 세운다', hint: '무공의 성질: 음공', when: c => c.artHas(/음공|소리|금음|퉁소/), fit: 1.2,
+  { id: 'mtx_flute', special: true, fam: '시범', label: '퉁소 한 가락에 내력을 실어 그를 멈춰 세운다', hint: '무공의 성질: 음공', when: c => !!c.n && c.nRealm >= 1 && c.artHas(/음공|소리|금음|퉁소/), fit: 1.2,
     check: ['정신력', c => 45 + (c.nRealm - c.realm) * 8],
     ok: '가락이 높아지자 {n|의} 걸음이 멈췄다. 그는 귀를 막으려다 말고 끝까지 들었다. 가락이 끝나자 그가 돌아서서 포권을 했다. "음공을 이 정도로 다루는 분을 길에서 뵐 줄은."',
     no: '가락이 흔들렸다. {n|은는} 웃으며 귀를 후볐다. "퉁소는 좋은데 마음이 급하구려." 내력을 실은 줄 알아챘다는 뜻이었다.', fx: { bond: 10, fame: 3 }, nofx: { bond: 2 }, route: 'own' },

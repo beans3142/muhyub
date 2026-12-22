@@ -36,7 +36,7 @@ const K = {
   PLAY: /놀자|놀이|노는|겨뤄|겨루|내기|골목대장|패거리|막대기|씨름|누가 먼저|술래|공이 굴러/,
   TALK: /나눈 이야기|이야기를 꺼|털어놓|속마음|좋아하는 것을/,
   DEAD: /해골|시신|시체|백골|죽은 이|송장/,
-  HOME: /병|기침|앓아|앓는|의원|약초|약방|가난|월사금|끼니|굶주/,
+  HOME: /(?<![술꽃물약초유])병(?![기사법풍조졸])|기침|앓아|앓는|의원|약초|약방|가난|월사금|끼니|굶주/,
   SICK: /병이|병을|병으로|기침|앓아누|앓는|열이|의원|약방|무릎을 붙잡/,
   ELDER: /노인|할아버지|할머니|영감|노파|어르신|바둑|장기|옛이야기|사랑방|취한 노인|술 취한/,
   GAME: /바둑|장기|윷|내기|한 판|수를 두/,
@@ -44,7 +44,7 @@ const K = {
   WRONG: /잘못|꾸중|혼나|혼이|꺾|훔치|훔쳐|들켰|들키|누가 했|누가 꺾|벌을|사죄|용서|마름|집사|서리|말하는 아이|일러바/,
   CARE: /버려진|강아지|누렁이|고양이|새끼 (새|고양|강아)|거지 아이|눈먼|불쌍|다리를 절|목줄|떨고 있/,
   CRY: /울|훌쩍|눈물/,
-  DANGER: /복면|피가 |피를 흘|칼을 뽑|물에 빠|물살|독사|뱀이|뱀 한|물린|불길|습격|비명|담을 넘|산적|던져|떠내려|피투성/,
+  DANGER: /멧돼지|늑대|호랑이|들개|(?<![가-힣])곰(?=[이은을과 ])|복면|피가 |피를 흘|칼을 뽑|물에 빠|물살|독사|뱀이|뱀 한|물린|불길|습격|비명|담을 넘|산적|던져|떠내려|피투성/,
   ASK: /청|허락|구경|가르쳐|배우|들여|끼워|받아 달/,
 };
 const any_ = (...l) => new RegExp(l.map(r => r.source).join('|'));
@@ -83,7 +83,7 @@ R.kid = (R.kid || []).concat([
   { id: 'k_cry', fam: '몸낮춤', label: '그 자리에서 울음을 터뜨린다', hint: '어른들이 달려온다', notScene: K.DANGER, fit: c => 0.8 + (c.me.timid ? 0.6 : 0) + (c.age <= 9 ? 0.4 : 0),
     ok: c => c.age <= 9 ? '목청껏 울자 어른들이 뛰어나왔다. 무슨 일이냐는 말에 다들 서로 얼굴만 보았다. 울음 하나에 일이 멈췄다.' : '울음이 터지자 멈추지 않았다. 다 큰 녀석이 운다고 수군대는 소리가 났지만, 어른 하나가 와서 말없이 등을 두드려 주었다.',
     fx: { bond: 4 }, route: 'own' },
-  { id: 'k_skirt', fam: '물러섬', label: c => kinOf(c, '어머니') ? '어머니 치마폭 뒤로 숨는다' : '가장 가까운 어른 등 뒤로 숨는다', hint: '얼굴만 빼꼼', fit: c => 0.9 + (c.me.timid ? 0.6 : 0) + (c.age <= 8 ? 0.5 : 0) + (K.DANGER.test(c.all || '') ? 0.8 : 0),
+  { id: 'k_skirt', fam: '물러섬', label: c => kinOf(c, '어머니') ? '어머니 치마폭 뒤로 숨는다' : '가장 가까운 어른 등 뒤로 숨는다', hint: '얼굴만 빼꼼', when: c => (c.n && (c.nAge || 0) >= 18) || /어른|아저씨|아주머니|어머니|아버지|할머니|할아버지|스승|사부|노인|훈장/.test(c.all || c.txt || ''), fit: c => 0.9 + (c.me.timid ? 0.6 : 0) + (c.age <= 8 ? 0.5 : 0) + (K.DANGER.test(c.all || '') ? 0.8 : 0),
     ok: c => K.DANGER.test(c.all || '') ? (kinOf(c, '어머니') ? '어머니 치맛자락을 두 손으로 움켜쥐었다. 어머니 손이 내 머리를 꾹 눌러 낮췄다. 그 손이 떨리고 있었다.' : '어른 등 뒤에 바짝 붙었다. 그 어른이 팔을 뒤로 뻗어 나를 감쌌다. 숨소리까지 죽였다.') : (kinOf(c, '어머니') ? '어머니 치마폭에 얼굴을 묻고 한쪽 눈만 내밀었다. 어머니가 내 머리 위로 대신 말을 받아 주었다.' : '어른 등 뒤에 숨어 얼굴만 빼꼼 내밀었다. 그 어른이 웃으며 "부끄럼을 타는구먼" 하고 대신 말을 받아 주었다.'),
     fx: { bond: 3 }, route: 'own' },
   { id: 'k_why', fam: '묻기', label: '{n}에게 왜냐고 끝까지 묻는다', hint: '아이의 끝없는 왜', needN: true, notScene: K.DANGER, fit: c => 1 + (c.me.sharp ? 0.4 : 0) + (c.has('천재', '오성') ? 0.4 : 0),
@@ -360,7 +360,7 @@ R.kid = (R.kid || []).concat([
     ok: ['아무 말도 하지 않고 옆에 앉아 개미 줄을 같이 보았다. 울음소리가 조금씩 잦아들었다.', '한참 뒤 그 아이가 콧물을 닦으며 말했다. "너는 안 웃네." 그날부터 그 아이는 나만 보면 쫓아왔다.'], fx: { bond: 8, hook: '연', p: 0.2 }, route: 'own' },
 
   // 특수
-  { id: 'ks_item', special: true, fam: '선물', label: c => `아끼던 ${c.J(firstItem(c), '을를')} 내민다`, hint: '아이가 가진 가장 귀한 것', scene: any_(K.HOME, K.CARE, K.ELDER, K.PEER), when: c => !!firstItem(c) && String(firstItem(c)).length <= 12, fit: 1.5,
+  { id: 'ks_item', special: true, fam: '선물', label: c => `아끼던 ${c.J(firstItem(c), '을를')} 내민다`, hint: '아이가 가진 가장 귀한 것', scene: any_(K.HOME, K.CARE, K.ELDER, K.PEER), notScene: K.DANGER, when: c => !!firstItem(c) && String(firstItem(c)).length <= 12, fit: 1.5,
     ok: c => ['아이 손에 들린 그것을 보자 어른들의 눈빛이 달라졌다. 누가 그런 걸 아이에게 맡겼느냐는 수군거림이 일었다.', c.n ? '{n|은는} 그것을 받지 않고 내 손을 도로 접어 주었다. "이건 네가 커서 쓸 것이다. 아무에게나 보이지 마라." 그 목소리가 무거웠다.' : '나이 지긋한 어른 하나가 그것을 도로 내 품에 넣어 주며 낮게 일렀다. "아무에게나 보이지 마라."'],
     fx: { bond: 15, hook: '연', p: 0.35 }, route: 'own' },
   { id: 'ks_marry', special: true, fam: '정', label: '{n}에게 커서 혼인하자고 한다', hint: '소꿉 같은 약속', needN: true, scene: K.PEER, notScene: K.DANGER, when: c => isKidN(c) && !c.kin && Math.abs((c.nAge || 0) - c.age) <= 3, fit: 1.4,
@@ -370,9 +370,9 @@ R.kid = (R.kid || []).concat([
   { id: 'ks_roof', special: true, fam: '시범', label: '배운 걸음으로 지붕 위를 달려 앞질러 간다', hint: '아이가 익힌 경신', scene: any_(K.PEER, K.ERR, K.STR, K.WRONG), notScene: K.DANGER, when: c => c.artHas(/경신|보법|신법|경공/), fit: 1.5,
     check: ['순발', 45], ok: '기와 위를 고양이처럼 밟고 건넜다. 골목을 돌아오던 아이들이 하늘을 올려다보며 입을 벌렸다. 그날 저녁 마을에 「지붕 타는 아이」 이야기가 돌았다.',
     no: '두 번째 지붕에서 기와 한 장이 미끄러졌다. 겨우 처마를 붙잡고 매달렸다. 기와는 집에서 물어 줘야 했고, 나는 사흘 동안 밖에 못 나갔다.', fx: { fame: 3 }, route: 'own' },
-  { id: 'ks_heavenkiller', special: true, fam: '위압', label: '아무 말 없이 그 아이를 빤히 본다', hint: '타고난 살기', scene: any_(K.QUAR, K.PEER), when: c => c.has('천살성'), fit: 1.6,
+  { id: 'ks_heavenkiller', special: true, fam: '위압', label: '아무 말 없이 그 아이를 빤히 본다', hint: '타고난 살기', scene: any_(K.QUAR, K.PEER), notScene: K.DANGER, when: c => c.has('천살성'), fit: 1.6,
     ok: ['그저 보았을 뿐인데 상대 아이가 울음을 터뜨리며 도망갔다. 옆에 있던 개가 꼬리를 말았다.', '그 일을 전해 들은 어른 하나가 그날 밤 내 얼굴을 오래 들여다보았다. 다음 날부터 어머니가 나를 혼자 내보내지 않았다.'], fx: { bond: -10, hook: '앙금', p: 0.2 }, route: 'own' },
-  { id: 'ks_beauty', special: true, fam: '농', label: '방긋 웃으며 하나 더 얻어 낸다', hint: '고운 얼굴의 덕', scene: any_(K.ERR, K.ELDER, /장터|장날|떡|가게|집 주인/), when: c => c.has('경국지색') || c.me.fair, fit: 1.3,
+  { id: 'ks_beauty', special: true, fam: '농', label: '방긋 웃으며 하나 더 얻어 낸다', hint: '고운 얼굴의 덕', scene: /장터에서|장날|떡 장수|떡장수|엿장수|엿을|가게|주전부리|과자|곶감|나눠 주/, notScene: K.DANGER, when: c => c.has('경국지색') || c.me.fair, fit: 1.3,
     ok: c => ['상대가 나를 보더니 손을 멈췄다. "아이고, 뉘 집 아이가 이리 고와." 하나가 둘이 되고 둘이 셋이 되었다.', c.has('경국지색') ? '그 뒤로 그 앞을 지나면 꼭 무언가를 얻었다. 어머니는 그게 좋은 일만은 아니라는 얼굴이었다.' : '얻은 것은 동무들과 나눠 먹었다. 동무들은 다음에도 나를 앞세우자고 했다.'],
     fx: { bond: 6 }, route: 'own' },
   { id: 'ks_losegame', special: true, fam: '꾀', label: '몇 수 앞을 내다보고 일부러 져 준다', hint: '어른 체면을 세운다', scene: K.GAME, when: c => c.has('천재', '오성', '늙은 여우') || c.me.sharp, fit: 1.5,

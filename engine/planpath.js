@@ -40,7 +40,7 @@ PP.seek = function* (P) {
   if (!c.length) { i.say(P, `${lead} 나를 받아 줄 만한 곳은 보이지 않았다. ${J(old.n, '으로')} 돌아가 하던 일을 이었다.`, 'muted'); cnt(PP.stats.seek, 'none'); return '소속의 일'; }
   const opts = c.map(f => [`${f.n}의 문을 두드린다`, `${T_WORD[f.t] || ''} ${KIND[f.lad]}. ${(f.prestige || 1) >= 2 ? '이름난 곳이라 문턱이 높다' : '사람을 까다롭게 가려 받는 곳은 아니다'}${bound ? `. ${J(old.n, '을를')} 등지는 일이라 배신자로 쫓긴다` : ''}`.trim()])
     .concat([['알아보기만 하고 마음을 접는다', `${old.n}에 남는다`]]);
-  const ch0 = P.auto ? opts.length - 1 : yield { ask: `다른 ${hw}`, text: lead, options: opts };
+  const ch0 = P.auto ? opts.length - 1 : yield { ask: `다른 ${hw}`, text: lead, options: opts, _menu: 1 }; // 두드릴 문 고르기: 대응 층이 수를 붙이지 않는다
   const ch = Number.isInteger(ch0) && opts[ch0] ? ch0 : opts.length - 1;
   i.say(P, lead, 'act', P.month); i.say(P, `▸ ${opts[ch][0]}`, 'pick', P.month);
   if (ch >= c.length) { i.say(P, `마음을 접었다. ${old.n}에서 하던 일로 돌아갔다.`, 'muted', P.month); cnt(PP.stats.seek, 'stay'); return '소속의 일'; }
@@ -155,7 +155,7 @@ PP.expand = function* (P) {
   const opts = [['수하를 이끌고 칼로 차지한다', `${J(ln, '을를')} 쥔 왈패 우두머리와 맞붙는다. 이기면 온전히 내 땅이 된다`, 'take'], ['보호를 약조하고 들어간다', '그곳 사람들이 받아들여야 한다. 들어오는 것은 적어도 민심이 따른다', 'guard'], ['힘으로 눌러 다달이 뜯어낸다', '많이 들어오지만 원망이 쌓이고 이름이 더러워진다', 'squeeze']];
   if (V.length < 5 && f.men >= 20) opts.push([`이웃의 ${J(vn, '을를')} 꺾어 아래로 거둔다`, '그 무리의 두목과 겨룬다. 이기면 하위 세력이 된다', 'vassal']);
   const text = `${f.name}의 깃발을 더 멀리 꽂을 때다. 수하들이 이웃 땅의 사정을 알아 왔다. ${J(ln, '은는')} 아직 주인이 없다시피 하고, 근처에는 깃발 없는 ${J(vn, '이가')} 있다.`;
-  const ch0 = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: `${f.name}의 깃발`, text, options: opts.map(o => [o[0], o[1]]) };
+  const ch0 = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: `${f.name} · 깃발을 넓힌다`, text, options: opts.map(o => [o[0], o[1]]) };
   const o = opts[Number.isInteger(ch0) && opts[ch0] ? ch0 : 0];
   i.say(P, text, 'act', P.month); i.say(P, `▸ ${o[0]}`, 'pick', P.month); cnt(PP.stats.expand, o[2]);
   const lose = (rate, why) => { const n = Math.max(1, Math.min(f.men - 3, Math.round(f.men * rate))); if (n > 0) { f.men -= n; if (LIFE.FR) LIFE.FR.note(P, null, null, { [why]: n }); } };

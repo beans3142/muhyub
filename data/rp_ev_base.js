@@ -6,7 +6,7 @@
   const raw = G.RP_EV || {};
   const merge = (a, b) => {
     if (!a) return b;
-    if (!b || a === b) return a;
+    if (!b || a === b || (a.parts && a.parts.includes(b))) return a;
     const out = Object.assign({}, a);
     out.kind = a.kind || b.kind;
     out.only = !!(a.only || b.only);
@@ -16,9 +16,11 @@
       out.vary = Object.assign({}, a.vary || {});
       for (const [k, v] of Object.entries(b.vary || {})) { const have = out.vary[k] || []; out.vary[k] = have.concat(v.filter(f => !have.some(h => h[1] === f[1]))); }
     }
-    for (const k of Object.keys(b)) if (!['kind', 'only', 'add', 'deny', 'vary'].includes(k) && out[k] === undefined) out[k] = b[k];
+    out.parts = (a.parts || [a]).concat(b.parts || [b]); // 제목이 같은 다른 사건을 가르는 데 쓴다(RP.pickEV)
+    for (const k of Object.keys(b)) if (!['parts', 'kind', 'only', 'add', 'deny', 'vary'].includes(k) && out[k] === undefined) out[k] = b[k];
     return out;
   };
+  G.RP_EV_MERGE = merge;
   G.RP_EV = new Proxy(raw, {
     get: (t, k) => (k === '__merge' ? true : t[k]),
     set: (t, k, v) => { t[k] = typeof k === 'string' && v && typeof v === 'object' ? merge(t[k], v) : v; return true; },

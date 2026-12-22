@@ -1,4 +1,5 @@
 // 대응 층 자료 점검(data/rp_*.js, engine/repertoire.js 꼴). 실행: node tools/rp_check.js [갈래,갈래...]
+// 나눠 돌리기: for i in 0 1 2 3; do SHARD=$i/4 node tools/rp_check.js & done; wait
 // 여러 생의 여러 나이에서 실제 사람(P)과 인연(n)을 뽑아, 갈래마다 수를 하나하나 열어 본다.
 // 잡는 것: 함수 오류, 숫자 글자, 채워지지 않은 {자리}, 빈 글, 너무 긴 선택지 글(서른 자 넘음), 같은 갈래 안의 같은 글, 모르는 뉘앙스·길, id 겹침
 // 보이는 것: 갈래마다 수의 개수와, 여러 처지에서 열리는 일반 수의 평균(바탕 선택지 셋을 더하면 사건 하나의 선택지 수에 가깝다)
@@ -42,18 +43,20 @@ const x0kinds = () => false;
 const EVD = window.RP_EV || {};
 if (!only.length || only.includes('ev')) for (const [t, e] of Object.entries(EVD)) { if (e.add && e.add.length) D['ev:' + t] = e.add; }
 const kinds = Object.keys(D).filter(k => !only.length || only.includes(k) || (only.includes('ev') && /^ev:/.test(k)));
-for (const kind of kinds) {
+const [SI, SN] = (process.env.SHARD || '0/1').split('/').map(Number); // SHARD=0/4 처럼 나눠 여럿을 나란히 돌린다. id 겹침은 조각마다 전부 훑는다
+for (const [ki, kind] of kinds.entries()) {
   const list = D[kind] || [], st = per[kind] = { n: list.length, sp: list.filter(x => x.special).length, open: [], openSp: [] };
   const labs = new Set();
   for (const x of list) {
     if (!x.id) errs.push(`${kind}: id 없음`);
-    else if (ids.has(x.id)) errs.push(`id 겹침 ${x.id} (${ids.get(x.id)}, ${kind})`); else ids.set(x.id, kind);
+    else if (ids.has(x.id) && ids.get(x.id).x.ok !== x.ok) errs.push(`id 겹침 ${x.id} (${ids.get(x.id).kind}, ${kind})`); else if (!ids.has(x.id)) ids.set(x.id, { kind, x }); // 같은 사건의 다른 제목이 같은 수를 나눠 쓰는 것은 겹침이 아니다
     if (!x.special && !FAMS.has(x.fam)) errs.push(`${x.id} 모르는 뉘앙스 ${x.fam}`);
     if (!(x.route instanceof RegExp) && !ROUTES.has(x.route || 'own')) errs.push(`${x.id} 모르는 길 ${x.route}`);
     if (S(x.label)) { if (labs.has(x.label)) errs.push(`${kind} 같은 글 ${x.label}`); labs.add(x.label); }
   }
   const MIX = ['hostile', 'plea', 'confide', 'contest', 'sect', 'travel', 'trade', 'romance', 'meet', 'kid', 'solo'];
   const LEADS = Object.entries(window.V2_LEADS || {}).filter(([, v]) => v.tier === '주연').map(([id, v], j) => ({ name: /^pr_/.test(id) ? (v.name || id) : id, v2id: id, rels: [['벗', '스승', '정인', '맞수', '사형'][j % 5]], bond: [10, 40, 70, -20][j % 4], realm: 2 + j % 5, age: 20 + (j * 7) % 40, sex: j % 3 ? 'm' : 'f', alive: true, role: '무인' }));
+  if (ki % SN !== SI) continue;
   let mixI = 0;
   for (const { P, ns } of states) for (const n of (kind === 'leads' ? LEADS : ns)) {
     const k2 = ['special', 'any', 'anySolo', 'leads'].includes(kind) || /^ev:/.test(kind) ? MIX[mixI++ % MIX.length] : kind;

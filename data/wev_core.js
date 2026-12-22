@@ -29,7 +29,7 @@ E.push({
 E.push({
   id: 'core.later.suspected', on: 'later', who: 'member',
   when: x => x.member && x.me && !x.me.dead,
-  ask: '의심',
+  ask: '그 밤의 행방',
   text: x => `${x.J(x.short(x.me), '이가')} 나를 따로 불렀다. "지난번 그 밤에 어디를 다녀왔느냐." 탁자 위에 저쪽 문양이 찍힌 등불 덮개가 놓여 있었다.`,
   opts: [
     { t: '있었던 그대로 말한다', hint: '정직은 남지만 벌도 남는다',
@@ -49,7 +49,7 @@ E.push({
 E.push({
   id: 'core.arc.levy.shop', on: 'arc', k: ['수탈'], st: [0, 1, 2], side: 'near', who: 'free', age: [12, 80],
   when: x => x.near <= 40,
-  ask: '보호비',
+  ask: '장터의 몫',
   text: x => `${x.arcPlace} 장터에 ${x.A.n} 사람들이 돌기 시작했다. 내가 드나드는 가게 주인이 문 앞에서 그들에게 붙잡혔다. "이번 달 몫이 모자라는군." 주인의 손이 떨렸다.`,
   opts: [
     { t: '모자란 몫을 대신 내 준다', hint: '돈이 들지만 가게는 무사하다',
@@ -57,11 +57,11 @@ E.push({
       go: function* (x, fx) { fx.money(-3); fx.mem('levyPaid'); fx.say(`돈주머니를 내밀자 그들은 웃으며 받아 갔다. 주인은 그날부터 내 밥값을 받지 않았다. 다음 달에도 그들이 올 것은 둘 다 알았다.`, 'muted'); } },
     { t: '관아나 이 고을 주인 세력에 알린다', hint: '알린 사람이 누구인지 퍼질 수 있다',
       go: function* (x, fx) {
-        if (x.B) { fx.help(0.1, x.B.id); fx.say(`${x.B.n} 쪽 사람이 내 말을 받아 적었다. "알았다. 너는 당분간 그 장터에 가지 마라."`, 'act'); }
-        else fx.say(`관아의 아전은 하품을 하며 들었다. 아무 일도 일어나지 않았다.`, 'muted');
+        if (x.B) { fx.help(0.1, x.B.id); fx.say(`${x.B.n} 쪽 사람이 내 말을 받아 적었다. "${x.age < 20 ? '알았다. 너는 당분간 그 장터에 가지 마라.' : '알겠소. 당분간 그 장터에는 가지 마시오.'}"`, 'act'); }
+        else fx.say(`관아의 아전은 하품을 하며 들었다. 이름을 어떻게 쓰느냐고 묻더니 붓을 들다 말았다. 이튿날도 그들은 장터를 돌았다.`, 'muted');
         if (x.R() < 0.4) fx.later('core.later.informer', 1, { p: x.pa });
       } },
-    { t: '못 본 척 지나간다', hint: '' , go: function* (x, fx) { fx.say(`등 뒤에서 그릇 깨지는 소리가 났다. 돌아보지 않았다.`, 'muted'); } },
+    { t: '못 본 척 지나간다', hint: '' , go: function* (x, fx) { fx.say(`등 뒤에서 그릇 깨지는 소리가 났다. 돌아보지 않았다. 며칠 뒤 그 가게에 들렀을 때 주인은 말없이 밥을 내왔다. 이가 빠진 그릇이었다.`, 'muted'); } },
   ],
 });
 E.push({
@@ -88,6 +88,7 @@ E.push({
       go: function* (x, fx) {
         const r = yield* fx.fight(x.p, '되찾으러 온 칼', { rel: '원수', opts: { lethal: x.p.nat === '유아' || x.p.nat === '반골' } });
         if (!x.P.alive) return;
+        if (fx.win(r) && (x.p.dead || (r.n && r.n.alive === false))) { fx.fame(30); fx.say(`${x.J(x.short(x.p), '은는')} 끝내 일어나지 못했다. 객잔 앞에 모였던 사람들이 하나둘 흩어졌다. 그가 데려온 사람들이 말없이 그를 수레에 실었다.`, 'act'); return; }
         if (fx.win(r)) { fx.fame(30); if (x.p.nat === '강직' || x.p.nat === '중용') { fx.tie(x.p, '은', '다시 겨룬 자리에서 그를 꺾되 욕보이지 않았다'); fx.say(`그는 땅에 꽂힌 칼을 뽑지 않았다. "졌다. 다시는 너를 찾지 않겠다."`, 'ok'); } else { fx.tie(x.p, '원', '다시 찾아온 그를 또 꺾었다'); fx.say(`그는 피 섞인 침을 뱉고 일어섰다. 눈빛이 더 깊어져 있었다.`, 'act'); fx.later('core.later.grudgeDeepens', 3, { p: x.p }); } }
         else { fx.say(`그가 칼을 거두었다. "이제 빚은 없다." 그는 뒤돌아보지 않고 떠났다.`, 'ng'); const t = x.t; t.n = 0; x.P.wgTies = x.P.wgTies.filter(y => y !== t); }
       } },
@@ -135,7 +136,7 @@ E.push({
 E.push({
   id: 'core.later.loveChoice', on: 'later',
   when: x => !!x.p1 && !!x.p2 && !x.p1.dead && !x.p2.dead,
-  ask: '야반도주',
+  ask: '한밤의 보따리',
   text: x => `한밤에 ${x.J(x.short(x.p1), '이가')} 문을 두드렸다. 등에 보따리를 지고 있었다. "${x.J(x.bare(x.p2), '과와')} 오늘 밤 떠나오. 나루까지만 길을 열어 주시오. 서찰을 날라 준 당신밖에 믿을 사람이 없소."`,
   opts: [
     { t: '나루까지 길을 연다', hint: '두 집이 쫓아온다',
@@ -150,7 +151,7 @@ E.push({
         if (fx.check('풍모', 60) && (x.P.fame || 0) > 200) { if (x.a && !x.a.done) fx.calm(x.a); fx.wtie(x.p1, x.p2, '혼인', '야반도주 대신 혼례'); fx.fame(40); fx.say(`두 집 어른이 한자리에 앉았다. 오래 묵은 다툼이 혼례 잔칫상 앞에서 끝났다. 신랑 신부는 상석 옆자리를 내게 비워 두었다.`, 'ok'); }
         else fx.say(`어른들은 내 말을 끝까지 듣지 않았다. "남의 집안일에 끼지 마라." 그날 밤 두 사람은 끝내 떠나지 못했다.`, 'ng');
       } },
-    { t: '문을 닫는다', hint: '', go: function* (x, fx) { fx.tie(x.p1, '원', '마지막 밤에 문을 닫았다'); fx.say('문 너머의 발소리가 오래 머물다 멀어졌다.', 'muted'); } },
+    { t: '문을 닫는다', hint: '', go: function* (x, fx) { fx.tie(x.p1, '원', '마지막 밤에 문을 닫았다'); fx.say(`빗장을 걸었다. 문 너머의 발소리가 오래 머물다 멀어졌다. 날이 밝고 나서야 문을 열었다. 문턱에 물 묻은 발자국 두 켤레가 말라 가고 있었다.`, 'muted'); } },
   ],
 });
 
@@ -177,7 +178,7 @@ E.push({
     { t: '장로의 처소를 찾아간다', hint: '',
       go: function* (x, fx) { if (x.d.ok) { if (!x.p.fixed) x.p.realm = Math.min(x.p.realm + 1, 7); fx.tie(x.p, '은', '벽을 넘는 길을 대 주었다'); fx.say(`그는 손수 차를 따랐다. "언젠가 네가 막힐 때, 내가 아는 것을 다 일러 주마." 그 약속은 말뿐이 아닐 것이다.`, 'ok'); } else { fx.harm(x.p, '다침'); fx.rep(x.myF.id, -6); fx.say(`처소 앞을 지키는 사람이 나를 막았다. "${HW(x.myF)[0]}께서 너를 찾으신다." 그날 나는 해가 질 때까지 대청 바닥에 꿇어앉아 있었다.`, 'ng'); } } },
     { t: '모른 척한다', hint: '', go: function* (x, fx) {
-        if (x.d.ok) fx.say('그 뒤로 그 일은 아무도 입에 올리지 않았다.', 'muted');
+        if (x.d.ok) fx.say(`장로도 나도 그 일을 입에 올리지 않았다. 다만 그해 겨울 내 방 앞에 이름 없는 약첩 하나가 놓여 있었다.`, 'muted');
         else { fx.rep(x.myF.id, -4); fx.say(`${x.J(HW(x.myF)[0], '이가')} 나를 불러 물었다. 아무것도 모른다고 했다. 더 묻지는 않았지만, 그 뒤로 내게 맡기는 일이 눈에 띄게 줄었다.`, 'ng'); }
       } },
   ],

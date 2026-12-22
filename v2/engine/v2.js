@@ -1178,8 +1178,8 @@ LIFE.run = function* (P) {
     const v = r.value;
     // 생의 끝: 죽거나 1639년이 저물면 끝난다(docs/v2-phase1.md). 그 뒤의 세계는 v2가 굴리지 않는다
     if (P.v2 && v && v.tick === 'year' && P.alive && P.year >= V2_LAST + 1) {
-      P.alive = false; P.causeKind = 'era'; P.cause = `${V2_LAST}년이 저물었다. 이 시대의 이야기는 여기서 닫힌다`;
-      I().say(P, `${V2_LAST}년이 저물었다. 삼신과 오존십왕의 시대를 지나 여기까지 살았다.`, 'big');
+      P.alive = false; P.causeKind = 'era'; P.cause = `그해의 마지막 날이 저물었다. 이 시대의 이야기는 여기서 닫힌다`;
+      I().say(P, `그해의 마지막 날이 저물었다. 삼신과 오존십왕의 시대를 지나 여기까지 살았다.`, 'big');
     }
     const auto = P.v2 && v && v.ask ? quietAnswer(P, v) : null;
     if (auto != null) { scrubLog(P); r = g.next(auto); if (P.v2 && P.v2.rumorQuiet) rumorQuietFix(P); continue; }

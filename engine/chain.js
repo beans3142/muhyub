@@ -41,22 +41,22 @@ function* interrupts(P, S, mo) {
     }
     if (D.camp && S.v && S.v.endK) { yield* end(P, S, { t: '싸움이 멎은 뒤에 크게 다쳤다. 공을 세는 자리에는 들것에 실려 가지 못했다. 함께하던 이들도 저마다 제 자리로 돌아갔다.', quit: true }); return 'stop'; }
     if (D.camp) { S.paused = true; S.pausedAt = now(P); i.say(P, fillS(P, S, D.camp), 'muted', mo); return 'stop'; } // 전장에서 다치면 떠나는 게 아니라 후방 막사로 옮겨진다
-    const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: D.n, text: `몸이 너무 안 좋다. 벌여 둔 일을 이어 가기 전에 요양부터 해야 할 것 같다.`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
-    if (ch === 0) { S.paused = true; i.say(P, '벌여 둔 일은 잠시 미루고 몸을 추스르기로 했다.', 'muted', mo); return 'stop'; }
-    i.say(P, '이를 악물고 길을 이었다.', 'muted', mo);
+    const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: `${D.n} · 성치 않은 몸`, text: `${P.hurt >= 3 ? '자리에서 일어나다 눈앞이 하얘졌다. 이 몸으로 길을 나서면 돌아오지 못할지도 모른다.' : '싸맨 자리에서 다시 피가 배어 나왔다. 한 걸음 디딜 때마다 숨이 짧아진다.'} 「${D.n}」의 일은 아직 끝나지 않았다. 요양부터 할까?`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
+    if (ch === 0) { S.paused = true; i.say(P, '짐을 도로 풀었다. 벌여 둔 일은 잠시 미루고 몸을 추스르기로 했다. 누워 있으니 두고 온 길이 자꾸 천장에 떠올랐다.', 'muted', mo); return 'stop'; }
+    i.say(P, P.hurt >= 3 ? '벽을 짚고 문을 나섰다. 몇 걸음마다 쉬어야 했다. 그래도 가던 길을 이었다.' : '싸맨 자리를 한 번 더 조여 매고 길을 이었다. 저녁이면 옷 안쪽이 젖어 있었다.', 'muted', mo);
     if (P.R() < 0.3) i.hurtMe(P, P.hurt, { why: '다친 몸으로 무리해서' });
   }
   const fam = (i.familyOf(P) || []).filter(n => n.alive && !n.captive && n.home && n.home !== P.place);
   if (fam.length && !S.homeAsked && !D.noHome && P.R() < 0.025) {
     S.homeAsked = true; const who = i.pk(P, fam);
-    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '고향에서 온 기별', text: `고향에서 사람이 달려왔다. 본가에 도적이 들었다고 한다. ${who.name}의 소식은 아직 모른다. 되돌아갈까?`, month: mo, major: true, options: [['되돌아간다', `${I().J('「' + D.n + '」', '은는')} 여기서 접는다`, 'fore'], ['믿고 갈 길을 간다', '식구가 걱정된다', 'fore']] };
+    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '본가에 든 도적', text: `고향에서 사람이 달려왔다. 신발 한 짝이 없었다. 본가에 도적이 들었다고 한다. ${who.name}의 소식은 아직 모른다. 되돌아갈까?`, month: mo, major: true, options: [['되돌아간다', `${I().J('「' + D.n + '」', '은는')} 여기서 접는다`, 'fore'], ['믿고 갈 길을 간다', '식구가 걱정된다', 'fore']] };
     if (ch === 0) {
       i.say(P, `${I().J('「' + D.n + '」', '을를')} 접고 고향으로 말을 달렸다.`, 'big', mo); i.moveTo(P, who.home);
       yield* end(P, S, { t: '맡은 일을 다 끝내지 못하고 떠났다.', quit: true });
       if (LIFE._in.localCrisisAt) yield* LIFE._in.localCrisisAt(P, 'raid'); return 'stop';
     }
     if (P.R() < 0.35) { who.alive = false; who.died = P.year; i.say(P, `몇 달 뒤 기별이 왔다. ${i.J(who.name, '은는')} 그날 밤을 넘기지 못했다고 한다.`, 'ng', mo); }
-    else i.say(P, `몇 달 뒤 기별이 왔다. 식구들은 무사하다고 한다.`, 'muted', mo);
+    else i.say(P, `몇 달 뒤 기별이 왔다. 이웃들이 횃불을 들고 몰려와 도적을 쫓았고 식구들은 무사하다고 한다. 편지 끝에 내 안부를 묻는 말이 한 줄 있었다. 왜 오지 않았느냐는 말은 없었다.`, 'muted', mo);
   }
   return null;
 }
