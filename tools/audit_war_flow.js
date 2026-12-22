@@ -6,7 +6,7 @@
 //       5) 전쟁이 끝나자마자 전장의 적에게 '다시 도전한다'가 뜬 횟수  6) 논공에서 벤 자로 불린 이름이 살아 있는 횟수
 //       7) 전쟁 뒤 따르게 된 사람 수(단원 수 대비)
 global.window = global; const ROOT = process.env.MUHYUB_ROOT || require('path').join(__dirname, '..'); // 고치기 전과 견줄 때는 다른 checkout을 가리킨다
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init(); const G = global, i = LIFE._in;
 const N = +(process.argv[2] || 60), SHOW = process.argv.includes('--show');

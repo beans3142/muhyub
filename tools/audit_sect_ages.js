@@ -2,7 +2,7 @@
 // 수동 흉내(선택 무작위)로 생을 돌리며, 인연에 사형·사저·사제·사매가 붙는 순간 나와의 나이 차를 본다.
 // 같은 배분(같은 스승 아래)인데 열다섯 살 넘게 나는 것은 어색하다(2026-12-09 사용자: 스무 살인데 사형이 마흔여섯).
 global.window = global; const ROOT = require('path').join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const N = +(process.argv[2] || 60), AUTO = process.argv.includes('--auto'), SHOW = process.argv.includes('--show');

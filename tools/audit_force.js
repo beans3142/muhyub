@@ -7,7 +7,7 @@
 //   - 한 해 세력 관련 기록 줄(물음 없이 지나간 것)과 물음 수
 //   - 무림맹·정파가 나를 대하는 말
 global.window = global; const ROOT = require('path').join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const argv = process.argv.slice(2), N = +(argv.find((x, i) => /^\d+$/.test(x) && argv[i - 1] !== '--realm') || 20);

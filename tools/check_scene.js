@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const html = fs.readFileSync(require('node:path').join(__dirname,'../v1/index.html'),'utf8');
 const match = html.match(/function sceneState\(P, current\) \{[\s\S]*?\n\}/);
 assert(match, '장면에 표시할 공개된 사건 모델 필요');
 const ctx = vm.createContext({portrait: () => 'A14', npcFace: () => 'A23', nameText: () => '주인공', auraOf: () => ''});

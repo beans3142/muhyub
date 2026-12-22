@@ -2,7 +2,7 @@
 // 1부: 갈래마다 직접 돌려 끝까지 가는지, 상태가 맞게 남는지, 글에 날것 조사·undefined가 없는지 본다.
 // 2부: 자동 생애를 여럿 돌려 연락 상태·귀향·대제자·별호가 얼마나 나오는지 잰다.
 global.window = global; const ROOT = require('path').join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const C = LIFE.CIRCLE, T = C._t, I = LIFE._in; let fail = 0, runs = 0; const texts = [];

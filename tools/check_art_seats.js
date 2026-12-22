@@ -1,6 +1,6 @@
 // 세력마다 자리별로 절세·신공을 받을 수 있는지 표로 본다(2026-12-09). node tools/check_art_seats.js
 global.window = global; const ROOT = require("path").join(__dirname, "..");
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 // 세력마다 가상의 자리를 만들어 절세·신공을 받을 수 있는지 표로 본다

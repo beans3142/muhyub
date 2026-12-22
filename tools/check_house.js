@@ -1,7 +1,7 @@
 // 집안 일(engine/marry.js)의 갈래를 하나씩 직접 돌려 본다. 선택지마다 끝까지 가는지, 상태가 맞게 남는지 본다.
 // node tools/check_house.js
 global.window = global; const ROOT = require('path').join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const T = LIFE.HOUSE._t; let fail = 0, runs = 0; const texts = [];

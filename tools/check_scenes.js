@@ -18,7 +18,7 @@ function lint(id, where, s, t, needQ) {
   if (q % 2) bad.push(`${id} ${where}: 따옴표 짝이 안 맞음`);
   if (/[“”]/.test(s) && /"/.test(s)) warn.push(`${id} ${where}: 곧은·굽은 따옴표 섞임`);
   if (q / 2 < needQ) bad.push(`${id} ${where}: 대사가 ${needQ}마디보다 적음(${q / 2})`);
-  const ph = s.match(/\{[^}]*\}/g) || []; for (const p of ph) if (!/^\{(who|at|age)\}$/.test(p) /* {age}는 engine/life.js fill이 「열 살」처럼 말로 바꾼다 */ && !/^\{[^{}|]+(\|[^{}|]+)+\}$/.test(p)) bad.push(`${id} ${where}: 모르는 자리표 ${p}`);
+  const ph = s.match(/\{[^}]*\}/g) || []; for (const p of ph) if (!/^\{(who|at|age|room|sect|force)\}$/.test(p) /* {age}는 engine/life.js fill이 「열 살」처럼 말로 바꾼다 */ && !/^\{[^{}|]+(\|[^{}|]+)+\}$/.test(p)) bad.push(`${id} ${where}: 모르는 자리표 ${p}`);
   if (/<|>/.test(s)) bad.push(`${id} ${where}: 꺾쇠`);
   if (s.length > 900) warn.push(`${id} ${where}: 너무 김(${s.length}자)`);
   const f = fillT(s, t), npc = { name: '갑동', role: (t.who && t.who.r) || '', rels: [] }, re = /"([^"]+)"/g; let m, last = 0;

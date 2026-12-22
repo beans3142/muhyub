@@ -2,7 +2,7 @@
 // 실행: node tools/check_bonds_view.js [생 수]
 global.window = global;
 const ROOT = require('path').join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const N = +process.argv[2] || 150;

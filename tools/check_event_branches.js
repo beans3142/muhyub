@@ -77,6 +77,7 @@ for (const t of MURIMBOOK6) {
     if (t.need.member) P.member = { fid: FACTIONS.find(f => f.lad === 'sect').id, rank: 1 };
     if (t.need.rel) { P.bonds[0].alive = true; P.bonds[0].rels.push(t.need.rel); }
     if (t.id === 'p13_disband_sect') { P.world = P.world || {}; P.world.F = P.world.F || {}; P.world.F[P.member.fid] = Object.assign(P.world.F[P.member.fid] || {}, { state: '몰락' }); } // 폐문은 사문이 기운 때만(engine/continuity.js)
+    if (LIFE.premOf(t)?.child) P.age = 13; // 대본이 나를 「꼬마」라 부르는 사건은 어릴 때만 온다(engine/life.js premOf)
     assert(test.tplOk(P, t), `${t.id} must have reachable conditions`);
     P.R = () => roll;
     drain(test.runTpl(P, t, 6), i);

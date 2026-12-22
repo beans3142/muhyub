@@ -2,7 +2,7 @@
 // node tools/audit_npc_realm.js [생 수=40] [시작 시드=1]
 global.window = global;
 const path = require('path'), ROOT = process.env.NPC_ROOT || path.join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const N = +(process.argv[2] || 40), S0 = +(process.argv[3] || 1);

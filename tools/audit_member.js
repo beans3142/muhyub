@@ -2,7 +2,7 @@
 // 수동 흉내(P.auto=false, 선택은 무작위)로 생을 돌리며 P.member·P.force·P.career가 바뀔 때마다
 // 그 직전 갈림길(있으면), 바뀌기 전후, 그 세력 사람과 인연이 있었는지, 그 사이 기록 줄을 모은다.
 global.window = global; const ROOT = require('path').join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const N = +(process.argv[2] || 60), AUTO = process.argv.includes('--auto');

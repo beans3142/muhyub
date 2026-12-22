@@ -1,7 +1,7 @@
 // 문파·세가·마교의 절세·신공을 누가 어떤 자리에서 어떤 경로로 받는지 잰다. node tools/audit_top_arts.js [생 수] [--show]
 // 2026-12-09 사용자: 대표 무공은 일대제자부터, 진산 심공은 장문급. 화산만이 아니라 모든 세력에서 맞는지 본다.
 global.window = global; const ROOT = require('path').join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const N = +(process.argv[2] || 120), SHOW = process.argv.includes('--show');

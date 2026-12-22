@@ -8,7 +8,7 @@
 //  2. 그 사람이 짝이 되기 전에 이미 가까웠는지(벗·사형제·동료·맞수·은인 등, 또는 한 해 넘게 알고 정이 30 넘음)
 //  3. 아이가 태어날 때 그 앞 열 달 안에 잉태한 몸(P.preg)이 보였는지
 global.window = global; const ROOT = process.env.ROMANCE_ROOT || require('path').join(__dirname, '..'); // ROMANCE_ROOT: 고치기 전 코드(git archive로 푼 곳)를 같은 자로 잴 때
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const N = +(process.argv[2] || 80), AUTO = process.argv.includes('--auto'), TOP = process.argv.includes('--top'), SHOW = process.argv.includes('--show');

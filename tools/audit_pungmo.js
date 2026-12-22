@@ -2,7 +2,7 @@
 // 풍모 사건 = 조건(need.cond)에 풍모:상/하·st:풍모 가 들어간 사건 + 새 풍모 사건(pm_). 일인전승 사건(ij_)도 함께 센다
 // 풍모 구간(하 <38, 중, 상 >=72)별로 생마다 몇 번 겪었는지 평균을 낸다
 global.window = global; const ROOT = require('path').join(__dirname, '..');
-const html = require('fs').readFileSync(ROOT + '/index.html', 'utf8');
+const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const N = +(process.argv[2] || 60), AUTO = process.argv.includes('--auto'), SEED = +((process.argv.find(a => /^--seed=/.test(a)) || '--seed=9100').slice(7));
