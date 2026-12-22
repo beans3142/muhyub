@@ -413,7 +413,8 @@ async function finale() {
   card.innerHTML = `<b>${word}</b><small>${r.dead ? '상대의 칼이 숨통을 끊었다' : r.hurt.length ? r.hurt.join('·') + '을 다쳤다' : r.conditions.poison?'독이 몸에 남아 있다':r.conditions.internal?'내상이 남아 있다':r.hp > .7 ? '몸은 멀쩡하다' : '숨이 가쁘다'}</small>${gain.length ? `<small class="gain">${gain.join(' · ')}</small>` : ''}<button id="endGo">${LIVE ? '돌아간다' : '처음부터 다시'}</button>`;
   document.body.appendChild(card); requestAnimationFrame(() => card.classList.add('in'));
   window.DONE = true; window.NEXT = null;
-  await new Promise(res => { $('#endGo').onclick = res; if (!LIVE) setTimeout(res, 3200 / (window.BOUT_SPEED || 1)); });
+  // 자동 전투 중이면 끝 카드를 잠시 보여 주고 본편으로 돌아간다(간 화면과 같게). 단추를 기다리면 자동 전투가 멈춘 것처럼 보였다(2026-12-23 배포본 시험)
+  await new Promise(res => { $('#endGo').onclick = res; if (!LIVE || (window.BOUT_AUTO && window.BOUT_AUTO.on)) setTimeout(res, 3200 / (window.BOUT_SPEED || 1)); });
   if (LIVE) parent.postMessage({ type: 'bout-result', result: Object.assign({}, r, { log: window.BOUT_LOG.slice() }) }, '*'); else location.reload();
 }
 // ---------- 시작 ----------
