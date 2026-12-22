@@ -121,17 +121,19 @@
 
   // ---------- 이어하기 ----------
   const R = root.MuhyubResume = {};
-  let lastAt = 0, busy = null;
-  // 해가 바뀐 자리에서 부른다. 너무 잦으면 화면이 끊기므로 몇 초에 한 번만 담는다(force면 바로)
+  let lastAt = 0, busy = null, writing = false;
+  // 해가 바뀐 자리마다 담는다(담는 데 수십 밀리초). 앞서 담던 것이 아직 쓰이는 중이면 그 해는 건너뛴다(force면 바로)
+  // 몇 초에 한 번만 담던 때는 빠르게 넘기면 아홉 해나 뒤처졌다(2026-12-22 배포본 시험)
   R.save = function (P, extra, force) {
     try {
       if (!P || !P.alive) return;
-      const now = Date.now(); if (!force && now - lastAt < 8000) return; lastAt = now;
+      const now = Date.now(); if (!force && writing) return; lastAt = now;
       const t0 = performance.now(), pack = encode(P);
       let nm = ''; try { nm = R.nameOf ? R.nameOf(P) : P.name || ''; } catch (e) { }
       const meta = { v: VERSION, at: now, name: nm, age: P.age, year: P.year, origin: P.origin && P.origin.n, place: P.place, auto: !!(extra && extra.auto), ms: Math.round(performance.now() - t0) };
       const data = { meta, pack, tables: tablesNow() };
-      busy = kvPut('life', data).catch(e => console.warn('이어하기 저장 실패', e));
+      writing = true;
+      busy = kvPut('life', data).catch(e => console.warn('이어하기 저장 실패', e)).then(() => { writing = false; });
       return meta;
     } catch (e) { console.warn('이어하기 저장 실패', e); }
   };
