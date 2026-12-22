@@ -574,6 +574,11 @@ body{background:var(--bg);color:var(--ink)}
   #decision.scene-decision .opts button{min-height:44px!important;padding:8px 12px!important;gap:2px 8px!important;font-size:14.5px!important;line-height:1.45}
   #decision.scene-decision .opts button em{font-size:11.5px!important;line-height:1.35}
 }
+/* 선택지가 여섯이면 폰에서 창보다 길어진다: 창 안에서 스크롤되게(넘친 선택지가 조작줄 뒤에 숨어 고를 수 없던 것, 2026-12-23) */
+@media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  #decision.scene-decision:has(.opts){overflow-y:auto!important;overscroll-behavior:contain;max-height:86%!important}
+  #decision.scene-decision:has(.opts) .ask{overflow:visible!important}
+}
 .moreCue{position:sticky;bottom:0;margin-top:-34px;height:34px;pointer-events:none;background:linear-gradient(180deg,#f4ecdc00,#f4ecdcf2 70%);display:flex;align-items:flex-end;justify-content:center;font:700 12px/1 "Noto Sans KR",sans-serif;color:#8f2a1d;padding-bottom:5px;letter-spacing:.08em;z-index:3}
 #end:not(.hide) ~ .achfx{display:none}
 
