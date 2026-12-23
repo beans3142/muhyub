@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `50de43eb9a3674e1d696444292dac7366154aa198eac9b2161b43dc2cbe3c9d6`
+런타임 지문: `905f863c2a54d21f21861689621dd30ae95e190ee3f7981a2a802c7722c4c5c0`
 
 ## 도메인별 핵심 경로
 
@@ -971,7 +971,7 @@ base: `(없음)`
 | [data/traits_bout.js](../../../data/traits_bout.js) | 28 | v2/index.html #210 |
 | [data/traits_compat.js](../../../data/traits_compat.js) | 52 | v2/index.html #14 |
 | [data/traits_grade.js](../../../data/traits_grade.js) | 152 | v2/index.html #211 |
-| [data/traits_k50.js](../../../data/traits_k50.js) | 534 | v2/index.html #12 |
+| [data/traits_k50.js](../../../data/traits_k50.js) | 541 | v2/index.html #12 |
 | [data/traits_lead.js](../../../data/traits_lead.js) | 71 | v2/index.html #16 |
 | [data/traits_life.js](../../../data/traits_life.js) | 83 | v2/index.html #13 |
 | [data/traits_more.js](../../../data/traits_more.js) | 134 | v2/index.html #15 |

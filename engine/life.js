@@ -636,10 +636,10 @@ function check(P, stat, dc, extra = 0, label = '') {
   let r = roll();
   if (!r.ok && P.flags.reroll > 0) { P.flags.reroll--; r = roll(); }
   r.margin = r.n + mod - dc; // 문턱을 얼마나 넘었나(결과를 여러 결로 나눌 때 쓴다)
-  if (cx && cx.v && r.n > fumAt && r.n < critAt && !imm && (r.n + mod >= dc) !== (r.n + mod - cx.v >= dc)) say(P, r.ok ? cx.up : cx.down, 'muted', P.month); // 처지가 판을 뒤집었으면 한 줄로 까닭을 남긴다
+  if (cx && cx.v && !P._quietCk && r.n > fumAt && r.n < critAt && !imm && (r.n + mod >= dc) !== (r.n + mod - cx.v >= dc)) say(P, r.ok ? cx.up : cx.down, 'muted', P.month); // 처지가 판을 뒤집었으면 한 줄로 까닭을 남긴다
   // 특성이 판을 뒤집었으면 그 특성의 이름으로 한 줄을 남긴다(2026-12-15 특성 감사: 특성이 결과를 바꾼 순간이 기록에 한 줄도 없었다). 한 해에 두 번까지
   { const tv = trMod.reduce((a, b) => a + b, 0);
-    if (tv && label && r.n > fumAt && r.n < critAt && !imm && (r.n + mod >= dc) !== (r.n + mod - tv >= dc) && P.age >= 8) { /* 무엇을 겨룬 판인지 이름이 없는 판(해 끝의 몸 판정 등)에는 「고비」 줄을 남기지 않는다(2026-12-17 정독) */
+    if (tv && label && !P._quietCk && r.n > fumAt && r.n < critAt && !imm && (r.n + mod >= dc) !== (r.n + mod - tv >= dc) && P.age >= 8) { /* 무엇을 겨룬 판인지 이름이 없는 판(해 끝의 몸 판정 등)에는 「고비」 줄을 남기지 않는다(2026-12-17 정독) */
       const yk = P.flags.trFlipY === P.year ? (P.flags.trFlipN || 0) : 0;
       if (yk < 2) { P.flags.trFlipY = P.year; P.flags.trFlipN = yk + 1;
         const t = (P.traits || []).find(t => t.fx && t.fx.check && Object.entries(t.fx.check).some(([k, v]) => typeof v === 'number' && Math.sign(v) === Math.sign(tv) && ckMatch(P, k, stat, label, ctx)));

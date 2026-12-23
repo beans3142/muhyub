@@ -220,6 +220,13 @@ const TRAITS_K50 = [
 ];
 const K = "((mainArt(P)||{def:{}}).def.k)";
 const TRAITS_G50 = [
+  // 2026-12-24: 승진 판정에 닿는 특성이 타고나는 것뿐이라 드물었다. 한 문파·세력에 오래 몸담고 공을 쌓은 사람에게 붙는다(공로 백스물은 서른다섯 살 소속원의 위쪽 사분위)
+  { id:'g_k51', n:'윗전의 신임', c:'후천', tier:'후천', good:1, p:0.2,
+    when:{ hook:'P.member, P.member.since, P.merit', rule:`!!P.member && (P.year-(P.member.since||P.year))>=8 && (P.merit||0)>=120 && !T('낙인')`,
+      text:'한 문파나 세력에 여덟 해 넘게 몸담았고 공을 많이 쌓았다' },
+    e:'맡긴 일을 해내 온 세월을 윗전이 기억한다.', fx:{ check:{승진:12, 처신:6} },
+    line:'자리를 올려 받기 쉽고 처신이 무난하다',
+    why:'맡은 일을 여러 해 어긋남 없이 해냈다. 윗전이 이름을 기억하고 일을 먼저 맡긴다.' },
   { id:'g_k01', n:'검귀', c:'후천', tier:'후천', good:2, p:0.25,
     when:{ hook:'mainArt().def.k, P.cnt.원한년, P.kills', rule:`${K}==='검' && (c.원한년||0)>=6 && (P.kills||0)>=30`,
       text:'검이 주무공이고, 원한을 품은 해가 여섯 해를 넘었고, 서른 명 넘게 베었다' },
