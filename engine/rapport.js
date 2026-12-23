@@ -836,6 +836,7 @@ RP.visitNow = function* (P) {
   LIFE._curP = P;
   const id = P.rpWant; P.rpWant = null;
   const n = P.bonds.find(b => b.id === id), foe = n && RP.canFace(P, n); if (!n || !(foe || RP.canVisit(P, n)) || !RP.visitsLeft(P)) return;
+  if (LIFE.LV && (yield* LIFE.LV.visit(P, n))) { S(P).nVisit++; return; } // 주연이면 그 사람의 장면이 먼저 열린다(v2/engine/leadev.js)
   const l = (foe ? FOE_ACTS : ACTS).filter(a => a.need(P, n)), lead = foe ? null : RP.lead(P, n, '', null, true);
   const text = foe ? `${n.name}. 풀리지 않은 원한이 있다. 어떻게 할까.` : `${J(named(n), '을를')} 찾아가기로 했다. ${(n.home && n.home !== P.place) ? `${I().placeName(n.home)}까지 길을 나섰다. ` : ''}${lead ? lead.pre : ''}무엇을 하러 갈까. (올해 ${adn(RP.visitsLeft(P))} 번 남았다)`;
   let ch = 0;

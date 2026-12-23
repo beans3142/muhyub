@@ -1400,6 +1400,13 @@ const Game = {
         if (this.run !== run) return;
         r = gen.next(res); continue;
       }
+      // 주연과 마주 앉는 장면(v2/leadtalk.js): 고를 것이 있으면 고른 번호를 돌려준다. 자동·빨리 감기면 엔진이 고른다
+      if (r.value && r.value.talk) {
+        let res = null;
+        if (!this.auto && hooks.onTalk && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await hooks.onTalk(r.value.talk, P); }
+        if (this.run !== run) return;
+        r = gen.next(res); continue;
+      }
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
         const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = new Set(P.log.flatMap(c=>c.lines||[]));

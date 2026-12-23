@@ -348,7 +348,7 @@ function initManaged(ctx) {
 }
 
 // ---------- 한 해 ----------
-function alive(X, name) { const p = BY_NAME[name]; if (!p) return false; const q = X.people[p.id]; return !!q && q.diedY == null && p.born <= X.year; }
+function alive(X, name) { const p = BY_NAME[name]; if (!p) return false; const q = X.people[p.id]; return !!q && q.diedY == null && !q.turned && p.born <= X.year; } // turned: 주인공 쪽으로 넘어간 사람은 옛 자리의 일을 하지 않는다(v2/engine/leadev.js)
 function condFail(ctx, e) {
   const X = ctx.v2, n = e.need || {};
   for (const nm of n.alive || []) if (!alive(X, nm)) return `${nm} 없음`;
@@ -617,6 +617,7 @@ function v2PlayerYear(P, put, closed) {
   }
   P.month = mo0;
   peerIntro(P, X);
+  if (LIFE.LV) LIFE.LV.year(P); // 주연 사건(v2/engine/leadev.js)
   if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
   if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
@@ -645,6 +646,7 @@ function leadsOfHouse(P) {
   const done = P.v2.leadMet = P.v2.leadMet || {};
   const i = I(), f = i.facDef(m.fid), my = P.start.y;
   for (const p of LEADS.filter(p => p.fid === m.fid && Math.abs(p.born - my) <= 12 && P.year-p.born>=12 && P.age>=12 && leadAlive(P, p) && !done[m.fid+':'+p.id]).slice(0, 3)) {
+    if (LIFE.LV && !(P.bonds || []).some(b => b.v2id === p.id) && LIFE.LV.firstHome(P, p.id)) { P.flags.guDone = true; continue; } // 첫 만남 장면이 있으면 한 줄 소개로 끝내지 않는다
     const older = p.born < my, w = p.sex === 'f';
     const rel = f && f.lad === 'sect' ? (older ? (w ? '사저' : '사형') : (w ? '사매' : '사제')) : '동료';
     const n = meetV2(P, p, rel); if (!n) continue; done[m.fid+':'+p.id]=P.year; n.bond = Math.max(n.bond || 0, 30); n.v2lead = true;
@@ -678,7 +680,7 @@ function startSetup(P) {
 }
 const warOn = X => (X.firedSet.war1 != null || X.firedSet.war1_alt != null) && X.firedSet.luoyang_truce == null && X.firedSet.truce_alt == null && (X.firedSet.war2 == null);
 const yongbongYear = y => y >= 1490 && (y - 1490) % 3 === 0 && y <= 1604;
-function yongbongOk(P) { return !!LIFE.TOURNAMENT?.eligibility(P, '용봉').ok; }
+function yongbongOk(P) { return !!(G.YB && G.YB.standing && G.YB.standing(P)); }
 
 // 달의 칸: 명, 그 자리, 일반 출신의 문, 용봉지회
 // 연계 이야기(전선 등) 도중에도 오는 칸: 그 해 잡힌 큰 서브 스토리(rank 4 이상)만
@@ -709,6 +711,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'tianxia') yield* tianxia(P, mo);
   else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
   else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
+  else if (q.k === 'lead' && LIFE.LV) yield* LIFE.LV.scene(P, q, mo);
   P.v2.scenes++;
 }
 // 전란의 땅: 어느 사건이 일어났느냐에 따라 싸움이 번진 지역. 2는 싸움터 한가운데, 1은 그 언저리다
@@ -1035,7 +1038,9 @@ function tournamentPool(P, kind) {
   return out;
 }
 function* yongbong(P, mo) {
-  P.month=mo;const s=yield*LIFE.TOURNAMENT.run(P,'용봉',{pool:()=>tournamentPool(P,'용봉')});
+  P.month=mo;
+  const s=yield*G.YB.run(P); // v2/engine/yongbong.js
+  if(LIFE.ARC&&LIFE.ARC.onTour)LIFE.ARC.onTour(P,s);
   const X=P.world.v2;X.yongbong=X.yongbong||{};X.yongbong[P.year]=s.result==='우승'?P.name:'개최';return s;
 }
 function* tianxia(P, mo) { P.month=mo;return yield*LIFE.TOURNAMENT.run(P,'천하',{pool:()=>tournamentPool(P,'천하')}); }
@@ -1085,7 +1090,7 @@ function meetPeer(P, q, rel) {
   i.meet(P, b, rel);
   return b;
 }
-V2.meetPeer = meetPeer;
+V2.meetPeer = meetPeer; V2.peerRealm = peerRealm; V2.realmAt = realmAt;
 
 // ---------- ver 1에 끼우기 ----------
 LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) i.say(P, x.t, 'world', hi); P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
