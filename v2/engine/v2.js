@@ -219,6 +219,7 @@ function hwaYear(p) { for (const l of p.life || []) { const m = l.match(/(1\d\d\
 for (const p of PEOPLE) { p.hwa = hwaYear(p); }
 // 초기 배치는 문서의 1490년 경지·숙련을 우선한다. 나이는 상한이며 깨달음을 지급하지 않는다.
 function realmAt(p, y) {
+  const lb = LIFE.BORN && LIFE.BORN.realm(p.id, y); if (lb) return lb.realm; // 주연의 경지는 설정표(leads.js arts.realms)가 정한다
   const age = y - p.born; if (age < 6) return 0;
   const curve = age < 10 ? 1 : age < 15 ? 2 : age < 22 ? 3 : age < 35 ? 4 : 5;
   if (['진무량', '독고무', '혁무진'].includes(p.name)) {
@@ -231,6 +232,7 @@ function realmAt(p, y) {
   return Math.min(p.realm || 5, curve);
 }
 function stageAt(p, y) {
+  const lb = LIFE.BORN && LIFE.BORN.realm(p.id, y); if (lb) return lb.stage;
   const r = realmAt(p, y); if (r < 4) return 0;
   // 1490년 기록 이후에 단지 나이가 들었다는 이유로 다음 숙련을 주지 않는다.
   if (p.realm1490 === r && y >= 1490 && p.stage1490 != null) return p.stage1490;
@@ -592,7 +594,7 @@ function v2PlayerYear(P, put, closed) {
     }
     else if (q.diedY != null && b.alive !== false) { b.alive = false; b.died = q.diedY; }
     const p = BY_ID[b.v2id]; if (p && b.alive !== false) { applyNamedRank(b,p,P.year); b.age = P.year - p.born; }
-    const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { b.realm = Math.max(b.realm || 0, peerRealm(pq, P.year)); b.age = P.year - pq.born; }
+    const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { const r0 = b.realm || 0, rq = peerRealm(pq, P.year), lb = LIFE.BORN && LIFE.BORN.realm(pq.id, P.year); b.realm = Math.max(r0, rq); if (lb && rq >= r0) b.stage = rq > r0 ? lb.stage : Math.max(b.stage || 0, lb.stage); b.age = P.year - pq.born; }
   }
   for (const n of P.v2.fought || []) if (n.alive === false && n.v2id) { const q = X.people[n.v2id]; if (q && q.diedY == null && killP(w, n.v2id, P.year, 'player')) X.broken.push({ y: P.year, k: 'kill', pid: n.v2id }); }
   P.v2.fought = [];
@@ -1001,6 +1003,7 @@ function meetV2(P, p, rel) {
   const n = i.makeNpc(P, seatAt(p, P.year, '고수'), [0, 0], { name: p.name, sex: p.sex, band: [Math.max(0, realmAt(p, P.year)), Math.max(0, realmAt(p, P.year))] });
   n.v2id = p.id; n.age = P.year - p.born; n.epithet = epAt(p, P.year); n.fid = p.fid; n.org = (FDEF[p.fid] || {}).n; n.realm = realmAt(p, P.year); n.stage = stageAt(p,P.year); n.capR = n.realm;
   if (p.want) n.want = p.want; if (p.voice) n.voice = p.voice; if (p.personality) { n.persona=p.personality; n.temper=p.personality; }
+  if (LIFE.BORN) LIFE.BORN.seat(P, n);
   i.meet(P, n, rel);
   return n;
 }
@@ -1046,7 +1049,7 @@ function* yongbong(P, mo) {
 function* tianxia(P, mo) { P.month=mo;return yield*LIFE.TOURNAMENT.run(P,'천하',{pool:()=>tournamentPool(P,'천하')}); }
 V2.tournaments={yongbong,tianxia,pool:tournamentPool};
 // 또래의 경지: 열셋 전에는 범인, 그 뒤 재능과 나이로 오른다(초절정까지. 화경은 세계가 따로 정한다)
-function peerRealm(q, y) { const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(5, Math.round(((q.talent || 60) - 40) / 20 + (age - 14) / 6))); }
+function peerRealm(q, y) { const lb = LIFE.BORN && LIFE.BORN.realm(q.id, y); if (lb) return lb.realm; const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(5, Math.round(((q.talent || 60) - 40) / 20 + (age - 14) / 6))); }
 // 또래를 생에 들인다: 어릴 적 동네(시작점)와, 사문에 든 뒤 같은 문하
 const CHILD_PEERS = {
   jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494, shaolin: q => q.fid === 'shaolin', namgung: q => q.fid === 'namgung', tang: q => q.fid === 'tang',
@@ -1087,6 +1090,7 @@ function meetPeer(P, q, rel) {
     b.v2id = q.id; b.v2peer = true; b.age = y - q.born; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n; b.peer = true;
     if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
   }
+  if (LIFE.BORN && LIFE.BORN.is(b)) { b.stage = LIFE.BORN.realm(q.id, P.year).stage; LIFE.BORN.seat(P, b); }
   i.meet(P, b, rel);
   return b;
 }

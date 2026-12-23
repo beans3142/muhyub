@@ -1351,7 +1351,7 @@ function kidPow(g, age, real) { return Math.pow(Math.max(10, g) / 50, 2.2) * Mat
 function npcWuwei(n, state = 1) {
   if (n.realm === 0) return 6 + n.qiK * 4;
   const mu = TECH[n.g] * Math.pow(n.sung / 12, 1.4) * (n.sung >= 12 ? 1.15 : 1);
-  return BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (LIFE.EG ? LIFE.EG.mulN(n) : 1) * npcSeason(n) * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/arms.js)
+  return BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (LIFE.EG ? LIFE.EG.mulN(n) : 1) * (LIFE.BORN ? LIFE.BORN.pow(LIFE._curP, n) : 1) * npcSeason(n) * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/arms.js)
 }
 // 절정 위의 NPC가 쌓은 묘리(2026-12-15 감사: 같은 경지 싸움에서 절정 100%·초절정 97%를 이겼다. 나는 묘리·경지 밖의 힘으로 두 배 반을 더 받는데
 // NPC에게는 그 몫이 없었다). 경지가 높고 나이가 들수록 그 경지에서 오래 버틴 사람이다. 고유한 강함(edge)은 그 위에 따로 곱한다
@@ -10449,6 +10449,7 @@ LIFE.revive = function (P) {
   return P;
 };
 LIFE.run = function* (P) {
+  LIFE._curP = P; // 사람의 힘이 자리(더운 땅, 물가)를 타는 셈(v2/engine/leadborn.js)이 지금 생을 본다
   // 이어하기: 되살린 생은 태어남을 건너뛰고 해의 첫머리부터 돈다. LIFE.run을 거쳐야 여러 모듈이 감싼 물음 처리(기록·분류·거르기)가 그대로 붙는다
   if (P._resume) { P._resume = null; return yield* LIFE.live(P); }
   P.rumorQueue = []; P.seenRumors = new Set(); P.rumorSeen = {}; P.legendsMet = new Set(); P.month = 1;

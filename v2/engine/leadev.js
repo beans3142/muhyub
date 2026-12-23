@@ -237,7 +237,7 @@ function* apply(P, c, o) {
   const i = I(), n = c.n;
   if (o.out) c.out = o.out;
   if (o.meet) for (const [nm, v] of o.meet) { const q = Object.values(PERSON).find(x => x.name === nm); if (!q) throw Error('대본의 사람: ' + nm); const b = bondOf(P, q.id) || (isPeer(q.id) ? V2.meetPeer(P, q, '아는 사람') : V2.meetV2(P, q, '아는 사람')); if (b) b.bond = Math.max(-100, Math.min(100, (b.bond || 0) + v)); }
-  if (o.bond && n) { n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + o.bond)); c.bond = n.bond; c.dBond += o.bond; }
+  if (o.bond && n) { n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + (o.bond > 0 && LIFE.BORN ? Math.max(1, Math.round(o.bond * LIFE.BORN.warm(P, n))) : o.bond))); c.bond = n.bond; c.dBond += o.bond; }
   if (o.unrel) n.rels = (n.rels || []).filter(r => !o.unrel.includes(r));
   if (o.rel) {
     if (o.rel === '맞수') n.drawnY = n.drawnY || P.year;
@@ -308,7 +308,7 @@ function* run(P, c, src, { id, ev, title, bg = null }) {
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); log('▸ ' + fill(c, o.t), 'pick');
-      k = jump(o.ck && !i.check(P, o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
+      k = jump(o.ck && !i.check(P, o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
     }
   }
   if (!P.auto) yield seg(null, true);
