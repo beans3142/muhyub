@@ -1322,6 +1322,7 @@ function dlg(html, ctx) {
       if (!who && !consec && ctx.carry) who = ctx.carry; // 「그녀가 은자를 깨물었다. 이빨 자국이 남았다. "가짜다."」
       if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
       if (who && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
+      if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || null; // 남의 말 표식(engine/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
       (ctx.seq = ctx.seq || []).push(who);
       if (held) { out += held; held = ''; } // 「노인이 말했다.」 같은 꼬리표도 글로 남긴다(소설체)
       out = out.replace(/\s+$/, '');

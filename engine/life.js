@@ -4164,7 +4164,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplFoughtLos
   const opts = chs.map(c => LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']);
   const introR = [LIFE.V ? LIFE.V.intro(P, t) : '', LIFE.BENT && LIFE.BENT.intro ? LIFE.BENT.intro(P, t, chs) : ''].filter(Boolean).join(' '), faceR = npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : '', readAll = senseDedupe(String(text || ''), [introR, uTxt, faceR].filter(Boolean).join(' '));
   const textQ = readAll ? text + `<div class="sense">${readAll}</div>` : text;
-  let i = 0;
+  let i = 0; P._dpOwn = false;
   if (chs.length > 1 || t.inspect) {
     /* 선택지 칸만 보고도 무엇을 고르는지 알게, 이 일의 줄거리를 짧게 붙인다(2026-12-09 사용자: 선택지 뜨는 칸은 건너뛰어도 핵심을 바로 이해할 수 있게) */
     // 대본이 원문을 갈아 끼웠으면 줄거리도 대본에서 뽑는다. 원문과 대본은 서로 다른 이야기일 수 있다(2026-12-15 정독: 장면은 「구경꾼은 몇 없었다」, 선택지 칸은 「사람들이 둥글게 모인 한가운데서」)
@@ -4181,7 +4181,10 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplFoughtLos
     }
   }
   if (!Number.isInteger(i) || !chs[i]) i = 0;
-  let c = chs[i]; P.curPick = c.t;
+  let c = chs[i];
+  // 대응 층의 수로 끝낸 장면이면 바탕 길의 판정·상처·돈·관계는 치르지 않는다. 겪어서 느는 것만 남긴다(engine/repertoire.js _dpOwn, 2026-12-24)
+  if (P._dpOwn) { P._dpOwn = false; c = Object.assign({}, c, { c: '없음', dc: 0, ok: (c.ok || []).filter(e => typeof e === 'string' && /^(skill\+|grow:|fame\+|merit\+|real\+|bond\+)/.test(e)), bad: [], crit: [], fum: [], r: null, ab: null, _rpLine: null }); }
+  else P.curPick = c.t;
   if (LIFE.CHX) { P._ckNpc = { n: npc, y: P.year, m: P.month }; c = LIFE.CHX.vary(P, t, c, npc) || c; } // 2026-12-09: 처지(명성·외모·경지 차·악명)가 판정과 결과의 크기를 바꾼다(engine/choice.js)
   say(P, `${text}`, t.src === '큰' || t.src === '기연' ? 'big' : '', month);
   if (npc && npc.local) localIntro(P, localById(P, npc.local));

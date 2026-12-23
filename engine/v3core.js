@@ -154,6 +154,7 @@
     const t = String(body || '').replace(/<[^>]+>/g, '');
     if (!t || !n) return true;
     if (DISTRESS_RE.test(t)) return false;
+    if (/소문이 (돈다|돌았다|퍼졌다)|기별이 (왔다|닿았다)/.test(t)) return false; // 말로만 들은 사람은 앞에 없다(「절대고수의 후인」 소문에 본인이 말을 걸었다, 2026-12-24)
     const at = n.name ? t.indexOf(n.name) : -1, near = at >= 0 ? t.slice(Math.max(0, at - 40), at + n.name.length + 40) : t;
     return !KNOWN_RE.test(near);
   };

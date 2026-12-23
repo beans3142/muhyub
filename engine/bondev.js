@@ -136,15 +136,7 @@ LIFE.bondTalk = function (P, n) {
 // 대응 층(engine/repertoire.js)의 수 가운데 장면이 곧 결말인 것(route own·exit)은 바탕의 물러서는 길(없으면 해가 없는 마지막 길)에 얹힌다.
 // 그 길의 결과·값까지 몰래 치르면 고른 수와 어긋난다(4차 검수 p10: 술자리의 수가 숨은 비무를, 비급 수가 숨은 도둑질을, 다툼 수가 숨은 가출을 치렀다).
 // 그래서 대응 층의 수를 골랐고(choice.js가 P.curPick에 그 수의 글을 둔다) 이어진 길이 그 자리면 바탕 길은 걷지 않는다. 물러서는 길 판정은 repertoire.js exitOf와 같다
-const RP_EXIT = /지나친다|물러|나간다|그대로|응하지 않|사양|거절|피한|남의 일|그만둔|손을 떼|돌아선|모른 척|내버려|흘려|웃어넘긴|웃어 넘긴|두고 본다|지켜본다|미룬/;
-const RP_HARM = /달아난다|도망친다|도망간다|쥔다|약점|갈취|털어놓|넘긴다|넘겨|뺏|빼앗|훔친|팔아|판다$|고발|밀고|고한다|일러바|버린다|떠난다|못 들은 척|배신|협박|죽|벤다|숨통|끝을 본다|싸운다|맞선다|덤빈다|친다$|불태|부순|끊는다|파문|내쫓/;
-function rpOwn(P, labs, ch) {
-  if (P.auto || !P.curPick || labs.includes(P.curPick)) return false;
-  if (LIFE.RPT && LIFE.RPT.exitIdx) return ch === LIFE.RPT.exitIdx(labs); // 판정은 repertoire.js exitOf 하나로
-  let ex = -1; for (let k = labs.length - 1; k >= 0 && ex < 0; k--) if (RP_EXIT.test(labs[k]) && !RP_HARM.test(labs[k])) ex = k;
-  for (let k = labs.length - 1; k >= 0 && ex < 0; k--) if (!RP_HARM.test(labs[k])) ex = k;
-  return ch === ex;
-}
+function rpOwn(P, labs, ch) { return !P.auto && !!P._dpOwn; } // 고른 것이 이 장면으로 끝나는 수인가. engine/choice.js가 그 답을 넘기는 동안만 켠다(예전엔 남아 있는 P.curPick 글로 짐작해, 묻지 않은 자리에서도 걸렸다. 2026-12-24)
 BE.rpOwn = rpOwn;
 function* ask(P, title, text, n, opts) {
   if(n?.storyOnly)return;

@@ -169,7 +169,7 @@ function exitOf(q) {
   // 공통 수(route 'own')가 이어질 바탕 길: 조용히 물러서는 선택지. 없으면 해가 없는 마지막 선택지. 그것도 없으면 -1(공통 수를 내지 않는다)
   // 4차 검수 p07: 물러설 길이 없는 사건에서 맨 끝 선택지(약점으로 쥔다·털어놓는다·못 들은 척·벗을 넘긴다)로 이어져 차 한 잔 권한 것이 갈취·자백·배신이 되던 것
   const ls = q.options.map(labOf), EXIT = /지나친다|물러|나간다|그대로|응하지 않|사양|거절|피한|남의 일|그만둔|손을 떼|돌아선|모른 척|내버려|흘려|웃어넘긴|웃어 넘긴|두고 본다|지켜본다|미룬/;
-  const HARM = /칼을 뽑|탈영|진을 빠져|진영을 빠져|군영을 빠져|달아난다|도망친다|도망간다|쥔다|약점|갈취|털어놓|(?<!웃어 ?)넘긴다|넘겨|뺏|빼앗|훔친|팔아|판다$|고발|밀고|고한다|일러바|버린다|떠난다|못 들은 척|배신|협박|(?<!숨을 )죽|벤다|숨통|끝을 본다|싸운다|맞선다|덤빈다|(?<![바내나])친다$|불태|부순|끊는다|파문|내쫓/;
+  const HARM = /칼을 뽑|탈영|진을 빠져|진영을 빠져|군영을 빠져|달아난다|도망친다|도망간다|쥔다|약점|갈취|털어놓|(?<!웃어 ?)넘긴다|넘겨|뺏|빼앗|훔친|팔아|판다$|고발|밀고|고한다|일러바|버린다|떠난다|못 들은 척|배신|협박|(?<!숨을 )죽(?!을? )|벤다|숨통|끝을 본다|싸운다|맞선다|덤빈다|(?<![바내나르])친다$|불태|부순|끊는다|파문|내쫓/;
   for (let k = ls.length - 1; k >= 0; k--) if (EXIT.test(ls[k]) && !HARM.test(ls[k])) return { i: k, quiet: false };
   // 물러설 길이 없으면 해가 없는 마지막 선택지. 다만 공통 수는 그것이 가벼운 일(살핀다·기다린다·듣는다 …)일 때만 그리로 잇는다:
   // 공통 수를 고르면 그 바탕 길이 몰래 치러지는데, 「스승께 한 수 청한다」 「몰래 베낀다」 같은 일이 숨어서 벌어지던 것(4차 검수 p10)
@@ -177,7 +177,7 @@ function exitOf(q) {
   for (let k = ls.length - 1; k >= 0; k--) if (!HARM.test(ls[k])) return { i: k, quiet: true, soft: SOFT.test(ls[k]) };
   return { i: -1, quiet: true };
 }
-RP.exitIdx = labs => exitOf({ options: labs }).i; // engine/bondev.js rpOwn 등이 같은 기준을 쓰도록
+RP.exitOf = labs => exitOf({ options: labs.map(l => [l, '']) }); RP.exitIdx = labs => RP.exitOf(labs).i; /* 글자 그대로 넘기면 labOf가 빈 글로 읽어 늘 맨 끝 선택지를 답했다(2026-12-24) */ // engine/bondev.js rpOwn 등이 같은 기준을 쓰도록
 // 제목이 같은 다른 사건(연계의 「결승」과 대회의 「결승」, 문파 주인의 「두 제자」와 숙명 장의 「두 제자」 …): 지금 뜬 바탕 선택지와 vary·길(정규식)이 맞는 묶음의 항목만 쓴다.
 // 예전엔 모두 합쳐서 한쪽의 only·deny가 다른 쪽 사건을 비웠다(4차 검수 측정: 선택지 하나둘만 남은 사건들)
 const partHit = (p, ls) => { const bare = ls.map(l => l.replace(/^\([^)]*\)\s*/, '')); if (p.fill) return bare.includes(p.fill); /* 후보를 더 얹는 묶음(data/rp_ev_f*.js): fill에 적은 바탕 선택지가 있는 사건에만 */ return Object.keys(p.vary || {}).some(k => bare.includes(k)) || (p.add || []).some(x => x.route instanceof RegExp && ls.some(l => x.route.test(l))); };
@@ -196,7 +196,7 @@ RP.open = function (P, q, taken) {
   const EVq = (G.RP_EV || {})[ask] || (G.RP_EV || {})[ask.replace(/^.*· /, '').trim()];
   if ((SKIP.test(ask) && !tplQ && !(EVq && (EVq.add || []).length)) || !(tplQ && EVq && (EVq.add || []).length) && q.options.some(o => FIGHT_OPT.test(labOf(o)))) return []; // 등록 사건의 「숨을 고른다」「먼저 친다」는 싸움 손이 아니다
   const ls = q.options.map(labOf);
-  if (ls.filter(l => /^["“]|다[.!]?$|다\s*\(|다 …$/.test(l)).length < Math.ceil(ls.length / 2)) return []; // 이름 고르기 같은 목록 물음
+  if (!(tplQ && EVq && (EVq.add || []).length) && ls.filter(l => /^["“]|다[.!]?$|다\s*\(|다 …$/.test(l)).length < Math.ceil(ls.length / 2)) return []; // 이름 고르기 같은 목록 물음
   const EVK = ask.replace(/^.*· /, '').trim(), EV = pickEV((G.RP_EV || {})[ask] || (G.RP_EV || {})[EVK] || null, ls); // 사건 하나하나에 맞춘 것(아래 pool 설명)
   const D = G.RP_DATA || {}, c = ctxOf(P, q), kind = EV && EV.kind || kindOf(P, q, c.n); c.kind = kind; c.all = `${c.txt} ${ls.join(' ')}`; // kind: 그 사건의 갈래를 바로잡음
   if (kind === 'solo' && !(EV && (EV.add || []).length) && /이치|벽|깨달|몇 해|심사|한 줄|바탕|주석|공부|길을 정|갈래/.test(ask + ' ' + ls.join(' '))) return []; // 내 안의 길 고르기: 장면이 아니다
@@ -227,7 +227,8 @@ RP.open = function (P, q, taken) {
     if (!label || have.has(label)) continue;
     if (c.known && /^(mt|mtx|mk|mf|md|mo|mg|ms)_/.test(x.id) && !x.knownOk) continue; // 처음 만난 사람에게 하는 수(4차 검수 p10)
     if (c.lover && /^ro_(askheart|later|rival|rumor|u_)/.test(x.id)) continue; // 이미 맺은 사이에 고백 전 수
-    const base = x.route === 'own' || x.route === 'exit' ? ex.i : routeIdx(q, x.route || 'own', ex.i);
+    let base = x.route === 'own' || x.route === 'exit' ? ex.i : routeIdx(q, x.route || 'own', ex.i);
+    if (base < 0 && tplQ && /^ev_/.test(x.id) && (x.route || 'own') === 'own') base = ls.length - 1; // 바탕 길이 다 거칠어도 그 사건을 보고 쓴 수는 선다. 바탕 값은 치르지 않는다(_dpOwn)
     if (base < 0) continue;
     let fit = 1; try { fit = Number(val(x.fit, c)) || 1; } catch (e) { fit = 1; } if (/^ev_/.test(x.id)) fit += 0.6; // 그 사건을 보고 쓴 수가 갈래 공통 수(scene 가점)에 밀리지 않게(4차 검수 p20)
     // 최근에 본 수는 조금 뒤로(같은 수가 해마다 같은 자리에 서지 않게)
@@ -255,8 +256,16 @@ RP.open = function (P, q, taken) {
   // 예전엔 해가 없는 마지막 선택지(「스승께 한 수 청한다」 「몰래 베낀다」)가 몰래 치러졌다(4차 검수 p10). 사건 전용 수(ev_)는 그 길을 알고 썼으니 그대로
   // 숙명 장(q.story)과 외길 사건은 바탕의 결말이 곧 이야기라 걷지 않는다: 외길은 수를 치른 뒤 그 결말이 이어지고, 숙명 장은 결말을 내가 다시 고른다(4차 검수 p09)
   const keep = !!q.story || q.options.length === 1;
-  return out.concat(spOut).map(k => { const own = (k.x.route || 'own') === 'own' || k.x.route === 'exit', m = mk(c, k.x, k.label, k.base, k.fit, keep ? false : own ? true : ex.quiet && k.base === ex.i); if (own && q.options.length > 1 && (q.story || ex.quiet && !ex.soft && !/^ev_/.test(k.x.id))) m.reask = true; return m; });
+  // 등록 사건에서 물러설 길이 없는데 캐묻기만 했거나, 바탕 길이 다음 이야기·자리·무공을 정하는 사건이면 그 일을 치른 뒤 바탕을 다시 묻는다.
+  // 나머지는 고른 수로 끝낸다. 예전엔 해가 없어 보이는 바탕 길의 판정·돈·상처·관계가 글도 없이 치러졌다(2026-12-24, engine/life.js _dpOwn)
+  const TP = tplQ && P._scene ? (LIFE.TPL || []).find(t => t.id === P._scene.id) : null, hinge = !!TP && ex.quiet && hingeOf(TP), ASKF = /^(묻기|캐묻기|떠보기|뒷조사)$/;
+  return out.concat(spOut).map(k => { const own = (k.x.route || 'own') === 'own' || k.x.route === 'exit', m = mk(c, k.x, k.label, k.base, k.fit, keep ? false : own ? true : ex.quiet && k.base === ex.i); if (own && q.options.length > 1 && (q.story || ex.quiet && !ex.soft && !/^ev_/.test(k.x.id))) m.reask = true; if (own && !keep) { if (TP && ex.quiet && (hinge || ASKF.test(k.x.fam || ''))) m.reask = true; m.own = true; } return m; });
 };
+const HINGE = /^(next|hook|rungup|rungdown|rung|rank|bg|move|art|manual|title|jail|trait|death):?/;
+function hingeOf(t) { // 바탕 선택지 가운데 하나라도 다음 이야기·자리·무공을 정하는가
+  if (t._hinge === undefined) t._hinge = (t.ch || []).some(c => { const all = [].concat(c.ok || [], c.crit || []); if (c.r && typeof c.r === 'object') for (const r of Object.values(c.r)) for (const x of [].concat(r || [])) if (x && typeof x === 'object') all.push(...[].concat(x.fx || [], x.plus || [])); return all.some(e => typeof e === 'string' && HINGE.test(e)); });
+  return t._hinge;
+}
 function mk(c, x, label, base, fit, tidyAll) {
   const { P, n } = c;
   let hint = ''; try { hint = fill(val(x.hint, c) || '', c); } catch (e) { hint = ''; }

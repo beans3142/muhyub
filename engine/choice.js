@@ -812,7 +812,7 @@ LIFE.run = function* (P) {
       a = v.base;
     }
     if(!dp&&Number.isInteger(a)&&q.options[a])P.curPick=lab(q.options[a]);
-    r = g.next(a);
+    P._dpOwn = !!(dp && dp.own); r = g.next(a); P._dpOwn = false;
     if (!dp && Number.isInteger(a) && q.options[a]) ledgerAfter(P, q, lab(q.options[a]));
     if (!dp && MVc && Number.isInteger(a) && q.options[a] && LIFE.MV) LIFE.MV.after(P, MVc, lab(q.options[a]));
     if (dp) { dpTidy(P, dp.mark, lab(q.options[dp.base]), dp.s.n, q.text, dp.s.quiet); P._dpDead = dp.s.n && dp.s.n.alive === false ? dp.s.n : null; }
