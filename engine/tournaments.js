@@ -107,7 +107,8 @@
     const f = P.member && I().facDef(P.member.fid),
       side = f?.t || I().sideOf(P),
       allowed = G.FLOW_SYS?.[kind]?.side || ["정", "중", "관", "사", "암"];
-    if (!allowed.includes(side) || (L.F?.outlaw && L.F.outlaw(P)))
+    // 사파는 초대받지 않아도 스스로 찾아온 손님으로 설 수 있다. 공적으로 몰린 사람과 마교는 서지 못한다
+    if (!allowed.concat(G.FLOW_SYS?.[kind]?.guest || []).includes(side) || (L.F?.outlaw && L.F.outlaw(P)))
       return { ok: false, reason: "주최 측의 출전 규정에 맞지 않는다." };
     const realm = stage === "main" ? r.mainRealm : r.entryRealm;
     if (P.realm < 3 || !T.equivalent(P, realm))
