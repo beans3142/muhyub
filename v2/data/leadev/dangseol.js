@@ -664,7 +664,7 @@ E['당설'] = [
 -> 끝
 ` }] },
 
-{ id: 'anapeum', t: '안 아픔', kind: '문', at: 'home', if: '동문', y: [1507, 1511], bg: 'manor_night',
+{ id: 'anapeum', t: '안 아픔', kind: '문', bond: [-15, 999], at: 'home', if: '동문', y: [1507, 1511], bg: 'manor_night',
   card: '아프다는 말을 하지 않고 넘어가고 싶다 / 제가 못 견디면 언니가 대신 불려 온다고 믿는다 / 처음으로 아프다고 적는다',
   play: `
 '당설. 안 아픔.'
@@ -715,7 +715,7 @@ E['당설'] = [
 -> 끝
 ` },
 
-{ id: 'ireumkan', t: '이름 칸', kind: '문', y: [1517, 1520], after: 'luoyang_truce', bg: 'manor2',
+{ id: 'ireumkan', t: '이름 칸', kind: '문', bond: [-15, 999], y: [1517, 1520], after: 'luoyang_truce', bg: 'manor2',
   card: '해독법이 문밖으로 나가게 하고 싶다 / 그 값으로 제 이름을 내주었다 / 이름이 남거나, 덮이거나, 빼앗긴다',
   cases: [
   { if: '동문', play: `
@@ -1206,7 +1206,7 @@ E['당설'] = [
 ` }] },
 
 // ==================== 싸움 ====================
-{ id: 'umul', t: '잔 돌리기', kind: '싸움', y: [1515, 1516], war: true, bg: 'village_war', ok: c => c.aliveP('하연'),
+{ id: 'umul', t: '잔 돌리기', kind: '싸움', bond: [-15, 999], y: [1515, 1516], war: true, bg: 'village_war', ok: c => c.aliveP('하연'),
   card: '우물을 되찾고 싶다 / 제 몸은 독을 느끼지 못해 이 내기에 불리하다는 것을 숨긴다 / 내 몸이 그의 혀가 된다',
   cases: [
   { if: '마교', play: `
@@ -1320,7 +1320,7 @@ E['당설'] = [
 -> 끝
 ` }] },
 
-{ id: 'yaseup', t: '야습', kind: '싸움', y: [1515, 1517], war: true, bg: 'river_war', before: 'luoyang_truce',
+{ id: 'yaseup', t: '야습', kind: '싸움', bond: [-15, 999], y: [1515, 1517], war: true, bg: 'river_war', before: 'luoyang_truce',
   card: '약탕과 누운 사람들을 지키고 싶다 / 사람에게 검은 실을 써 본 적이 없다 / 어둠 속에서도 가릴 수 있게 실에 매듭이 생긴다',
   cases: [
   { if: '마교', play: `
@@ -1480,7 +1480,7 @@ E['당설'] = [
 -> 끝
 ` }] },
 
-{ id: 'dokbong', t: '구경석은 저쪽', kind: '싸움', yb: 'before', y: [1517, 1518], bg: 'town', notSide: ['마'],
+{ id: 'dokbong', t: '구경석은 저쪽', kind: '싸움', bond: [-15, 999], yb: 'before', y: [1517, 1518], bg: 'town', notSide: ['마'],
   card: '제 이름으로 대회에 서고 싶다 / 아이로 보이는 것이 정말로 분하다 / 접수대의 명부에 이름이 오른다',
   play: `
 접수관: 아가, 구경석은 저쪽이다. 어른하고 같이 왔니?
@@ -1899,7 +1899,8 @@ E['당설'] = [
 ` }] },
 
 // ==================== 일 ====================
-{ id: 'bulryeo', t: '불려 온 아이', kind: '일', first: true, at: 'away', y: [1508, 1511], notSide: ['마', '새외'], bg: 'inn_night',
+// 첫 만남이 이것 하나로 몰리지 않게 지방을 나눈다. 그 밖의 지방에서 자란 사람은 막사(셋째 자리)나 장터(약 사는 아이)에서 처음 만난다
+{ id: 'bulryeo', t: '불려 온 아이', kind: '일', first: true, at: 'away', reg: ['하남', '강남', '강북', '호북', '사천'], y: [1508, 1511], notSide: ['마', '새외'], bg: 'inn_night',
   card: '어른들 앞에서 실수하지 않고 맞히고 싶다 / 손이 떨리는 것을 숨긴다 / 그것을 본 사람이 하나 생긴다',
   cases: [
   { if: '사파', bg: 'inn2_night', play: `
