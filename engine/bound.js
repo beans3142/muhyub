@@ -390,14 +390,15 @@ function* sparMatch(P) {
   const text = `${yrs}년 전 비무에서 칼을 맞댄 ${n.name}. 그날 뒤로 ${J(n.name, '이가')} 내 이야기만 한다며 ${elder.role} ${J(elder.name, '이가')} 중매인을 앞세워 찾아왔다. "칼끝으로 맺은 인연이라니 흔치 않지. ${P.realm >= 2 ? '그날 그 아이를 꺾은 솜씨도 보았네. ' : ''}혼사를 이야기해 보세."`;
   yield* ask(P, '비무가 맺은 혼담', text, n, [
     { t: '받아들인다', go: function* (P) { bump(n, 15); say(P, `${J(n.name, '이가')} 문 뒤에서 얼굴을 붉히고 서 있었다.`, 'love'); yield* I().wed(P, n); } },
-    { t: '시간을 두고 더 만나 보겠다 한다', go: function* (P) { bump(n, 8); if (has(n, '마음에 둔 사람')) { n.rels = n.rels.filter(r => r !== '마음에 둔 사람').concat('정인'); } say(P, `${J(elder.name, '은는')} "젊은 것들이란" 하며 웃었다. ${J(n.name, '과와')}는 그 뒤로 달마다 만났다.`, 'love'); } },
-    { t: '정중히 사양한다', go: function* (P) { bump(n, -25); n.rels = n.rels.filter(r => !['마음에 둔 사람', '정인'].includes(r)); if (!n.rels.length) n.rels.push('아는 사람'); n.spurn = P.year; say(P, `${J(elder.name, '은는')} 말없이 일어섰다. 며칠 뒤 ${J(n.name, '이가')} 다시 비무를 청해 왔다는 말을 들었다. 이번에는 진심으로 이기겠다고.`, 'muted'); I().addHook(P, { k: '설욕', n, due: P.year + 1, y: P.year, why: `${n.name}의 혼담을 물린 일` }); } },
+    { t: '시간을 두고 더 만나 보겠다 한다', go: function* (P) { bump(n, 4); say(P, `${J(elder.name, '은는')} "젊은 것들이란" 하며 웃고 중매인을 물렸다. 혼사 이야기는 둘이 정하기 전에는 꺼내지 않기로 했다.`, 'love'); } },
+    { t: '정중히 사양한다', go: function* (P) { bump(n, -25); n.rels = n.rels.filter(r => !['마음에 둔 사람', '정인'].includes(r)); if (!n.rels.length) n.rels.push('아는 사람'); n.spurn = P.year; say(P, `${J(elder.name, '은는')} 말없이 일어섰다. 그 집에서는 다시 사람을 보내지 않았다.`, 'muted'); } },
   ]);
   return true;
 }
 function* gazeMatch(P) {
   if (P.apt.풍모 < 72 || married(P) || noWed(P) || P.age < 17 || P.age > 32) return false;
   if (P.bonds.some(b => alive(b) && has(b, ['마음에 둔 사람', '정인', '혼약']))) return false;
+  if (LIFE.CN && !LIFE.CN.open(P)) return false;
   if ((P.flags.bdGaze || -9) > P.year - 5 || P.R() > 0.06 + (P.apt.풍모 - 72) / 300) return false;
   P.flags.bdGaze = P.year; cnt(BD.stats.looks, 'gaze');
   const sexW = P.sex === 'm' ? 'f' : 'm', rich = P.R() < 0.5;
@@ -414,7 +415,7 @@ function* gazeMatch(P) {
 }
 // 거절한 뒤: 한 번은 그 사람이 직접 온다
 function* gazeAfter(P) {
-  const n = P._bdGazeN; if (!n || !n.gazeSpurn || P.year - n.gazeSpurn < 1 || married(P)) return false;
+  const n = P._bdGazeN; if (!n || !n.gazeSpurn || P.year - n.gazeSpurn < 1 || married(P) || !P.auto) return false;
   P._bdGazeN = null; cnt(BD.stats.looks, 'gazeAfter');
   yield* ask(P, '거절한 혼담의 그 사람', `지난해 혼담을 물린 ${J(n.name, '이가')} 혼자 찾아왔다. 손에 직접 지은 옷 한 벌이 들려 있다. "집안이 시킨 게 아니에요. 그냥, 얼굴 보고 거절당하고 싶었어요."`, n, [
     { t: '차 한 잔을 내고 이야기를 듣는다', go: function* (P) { I().meet(P, n, '마음에 둔 사람'); n.bond = 30; n.heart = Math.max(n.heart || 0, 0.55); say(P, `차가 식을 때까지 이야기했다. ${J(n.name, '은는')} 돌아가며 다음 장날에 또 오겠다고 했다.`, 'love'); } },

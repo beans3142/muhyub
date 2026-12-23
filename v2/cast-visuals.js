@@ -57,7 +57,8 @@
     // 이름만 든 대사 조각도 현재 연도와 생년으로 성장판을 고른다. 고인의 기록은 사망 당시 나이.
     const age = n.alive === false && Number.isFinite(n.age) ? n.age : Number.isFinite(P.year) ? P.year - c.born : n.age;
     if (!Number.isFinite(age) || age < 6) return originalFace(n,P);
-    const stage = age < 16 ? 0 : age < 25 ? 1 : age < 40 ? 2 : age < 60 ? 3 : 4;
+    // 그림의 나이는 여덟·열일곱·스물여덟·마흔여덟·일흔. 지금 나이와 가장 가까운 판(열다섯이 여덟 살 그림으로 나오던 문제)
+    const stage = age < 13 ? 0 : age < 23 ? 1 : age < 38 ? 2 : age < 59 ? 3 : 4;
     // 미완성 단계는 직전 완성 초상. 어린 시절 그림이 없으면 첫 완성 초상을 쓴다.
     const ready = c.stages.filter(([k]) => k <= stage);
     return (ready.length ? ready[ready.length - 1] : c.stages[0])[1];

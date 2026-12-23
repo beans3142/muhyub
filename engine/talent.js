@@ -580,7 +580,7 @@ function* scoutYear(P) {
   const opts = two ? [[`${X.J(a.name, '을를')} 따른다`, asWhat], [`${X.J(two.name, '을를')} 따른다`, asWhat], ['둘 다 사양한다', '']] : [[`${a.name}의 ${mem ? '기명제자가' : '제자가'} 된다`, mem ? '사문은 그대로 둔다' : ''], ['사양한다', '']];
   X.say(P, lead, 'big');
   const ch = P.auto ? (P.R() < 0.85 ? (two && P.R() < 0.5 ? 1 : 0) : opts.length - 1) : yield { ask: '먼저 찾아온 고수', text: lead, who: a, people: two ? [a, two] : undefined, major: true, options: opts };
-  if (ch === opts.length - 1) { X.say(P, `정중히 사양했다. ${two ? '두 고수는' : '고수는'} "아깝구나" 한마디를 남기고 떠났다.`, 'muted'); return; }
+  if (ch === opts.length - 1) { X.say(P, `정중히 사양했다. ${two ? '두 고수는' : '고수는'} "아깝구나" 한마디를 남기고 떠났다. 그 뒤로 나를 거두겠다고 먼 길을 오는 사람은 없었다.`, 'muted'); if (!P.auto) P.flags.scoutN = 9; return; }
   const m = two && ch === 1 ? two : a;
   X.meet(P, m, '스승'); X.relHook(P, m, '스승'); m.bond = Math.max(m.bond, 30);
   X.say(P, `${X.J(m.name, '을를')} ${mem ? '기명 사부로' : '스승으로'} 모셨다.`, 'big'); X.addAch(P, '스승의 부름');

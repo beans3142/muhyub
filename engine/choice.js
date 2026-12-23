@@ -772,6 +772,8 @@ LIFE.run = function* (P) {
     if (!(q && q.ask && Array.isArray(q.options)) || q.input) { const a = yield q; r = g.next(a); continue; }
     // 성향의 답으로 죽인 사람이 이어지는 물음에 멀쩡히 나오면 묻지 않고 물러서는 길로 넘기고 그 줄을 걷는다
     { const dd = P._dpDead; if (dd && (q.who === dd || q.npc === dd || (typeof q.text === 'string' && q.text.includes(dd.name)) || plain(q.ask).includes(dd.name))) { const mk = P.card ? P.card.lines.length : null, e = q.options.findIndex(o => EXIT.test(lab(o))); r = g.next(e < 0 ? q.options.length - 1 : e); dpTidy(P, mk, '', dd, null, true); continue; } P._dpDead = null; }
+    // 내가 물리친 사람·뜻이 없다고 한 혼담은 다시 묻지 않는다(engine/consent.js)
+    { const k = LIFE.CN ? LIFE.CN.skip(P, q) : null; if (k != null) { const mk = P.card ? P.card.lines.length : null; r = g.next(k); dpTidy(P, mk, '', null, null, true); continue; } }
     // 익숙한 일: 묻지 않고 하던 대로(자동 진행은 원래도 묻지 않으니 손대지 않는다)
     const hi = !P.auto && q.options.length > 1 ? habitTry(P, q) : null;
     if (hi != null) {
@@ -801,7 +803,7 @@ LIFE.run = function* (P) {
       if (P._chxBoostNext) { P._chxBoost = P._chxBoostNext; P._chxBoostNext = null; } // 속내 층의 방법이 그 일의 판정에 얹는 덤(engine/motive.js)
       dp.mark = P.card ? P.card.lines.length : null; a = dp.base;
       if (dp.reask) { // 그 일을 치른 뒤에도 사건은 끝나지 않았다: 바탕 선택지를 다시 묻는다(engine/repertoire.js reask)
-        const rq = Object.assign({}, q, { text: '', sub: true, noVar: true, _menu: 1, ask: q.ask });
+        const rq = Object.assign({}, q, { text: /["“]/.test(String(q.text || '')) ? i.pk(P, ['아직 대답은 하지 않았다.', '들을 것은 들었다. 이제 내 차례다.', '상대는 아직 내 답을 기다린다.']) : i.pk(P, ['그렇게 해 두고 나니, 이제 정할 차례다.', '손을 써 두었다. 남은 것은 결정이다.']), sub: true, noVar: true, _menu: 1, ask: q.ask });
         a = rq.options.length > MAX ? yield* menu(P, rq) : yield rq; if (!Number.isInteger(a) || !q.options[a]) a = dp.base;
         dp = null;
       }

@@ -274,8 +274,9 @@ function* scene(P, title, text, n, opts, kind) {
   if (kind === 'approach') s.nApproach++; else if (kind === 'visit') s.nVisit++; else if (kind === 'repay') s.nRepay++; else s.nScene++;
   let ch;
   if (P.auto) { const w = l.map(o => o.w == null ? 1 : o.w); let r = P.R() * w.reduce((a, b) => a + b, 0); ch = 0; for (let k = 0; k < w.length; k++) if ((r -= w[k]) <= 0) { ch = k; break; } }
-  else ch = yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P, n) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) }; // npc를 두면 곁말(anyTalk)이 겹쳐 붙지 않는다
+  else ch = yield { ask: title, text, month: P.month, who: n, npc: n, _own: 1, options: l.map(o => { const h = (typeof o.h === 'function' ? o.h(P, n) : o.h) || ''; return [o.t, LIFE.READ ? LIFE.READ.soft(P, h, n) : h]; }) }; // npc를 두면 곁말(anyTalk)이 겹쳐 붙지 않는다
   if (!Number.isInteger(ch) || !l[ch]) ch = 0;
+  if (!P.auto && P._dpOwn) { const pk0 = P.curPick; if (n && typeof n === 'object') { (n.log = n.log || []).push(`${P.age}세 · ${title}`); RP.saw(P, n); } LIFE.CONT?.shared(P,n,'rapport',title,{event:title,choice:pk0}); return pk0; } // 고른 수가 그 자리의 끝이면 바탕 길은 걷지 않는다
   P.curPick=l[ch].t;
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   LIFE.CONT?.shared(P,n,'rapport',title,{event:title,choice:l[ch].t});
@@ -287,7 +288,7 @@ function* scene(P, title, text, n, opts, kind) {
 // 같은 사람에게 같은 장면은 몇 해에 한 번
 const cool = (P, n, k, yrs) => !((n.rpK || {})[k] > P.year - yrs);
 const used = (P, n, k) => { (n.rpK = n.rpK || {})[k] = P.year; };
-const quote = (P, n, pair) => `"${ln(P, n, pair)}"`;
+const quote = (P, n, pair) => `"${ln(P, n, pair)}"`; RP.quote = quote;
 // 다시 만날 때 이 사람이 하는 첫마디(기억이 있으면 기억으로)
 function opener(P, n) { const e = pickMem(P, n, true); if (e && P.R() < 0.8) { e.r = (e.r || 0) + 1; e.ry = P.year; S(P).nMem++; return `${J(n.name, '이가')} 말했다. "${ln(P, n, KIND[e.k].q(e))}"`; } return ''; }
 
@@ -582,7 +583,7 @@ app('confess', 0.25, P => P.age < 15 ? [] : warm(P, 25).filter(n => has(n, ['사
     { t: '웃어넘긴다', w: 0.6, go: function* (P, n) { say(P, `"다 지난 일이다." 웃어 주었다. ${J(n.name, '이가')} 멍하니 나를 보다가 따라 웃었다.`, 'bond'); yield* fx(P, ['bond+3'], n); } },
   ], 'approach');
 });
-app('match', 0.5, P => { if (P.age < 18 || P.age > 34 || (P.spouse && P.spouse.alive !== false) || P.bonds.some(b => alive(b) && has(b, ['정인', '정혼자', '마음에 둔 사람'])) || (S(P).matchY > P.year - 4) || (LIFE.SOC && LIFE.SOC.mourning && LIFE.SOC.mourning(P))) return []; return warm(P, 30).filter(n => (n.age || 30) >= P.age + 8 || has(n, ['어머니', '아버지', '스승', '벗'])); }, function* (P, n) {
+app('match', 0.5, P => { if (P.age < 18 || P.age > 34 || (LIFE.CN && !LIFE.CN.open(P)) || (P.spouse && P.spouse.alive !== false) || P.bonds.some(b => alive(b) && has(b, ['정인', '정혼자', '마음에 둔 사람'])) || (S(P).matchY > P.year - 4) || (LIFE.SOC && LIFE.SOC.mourning && LIFE.SOC.mourning(P))) return []; return warm(P, 30).filter(n => (n.age || 30) >= P.age + 8 || has(n, ['어머니', '아버지', '스승', '벗'])); }, function* (P, n) {
   S(P).matchY = P.year; const i = I();
   const who = P.sex === 'f' ? pk(P, ['이웃 고을 의원 댁 둘째 아들', '표국 표두의 아들', '서당 훈장의 맏아들']) : pk(P, ['이웃 고을 의원 댁 셋째 딸', '포목점 주인의 딸', '표국 국주의 조카딸']);
   const text = `${J(named(n), '이가')} 은근히 말을 꺼냈다. ${quote(P, n, [`${who}이 참하다더군. 한번 만나 보지 않겠소?`, `${who}이 참하다더라. 한번 만나 볼래?`, `${who}이 참하답니다. 한번 만나 보시겠습니까?`])}`;
@@ -658,6 +659,8 @@ const ACTS = [
   { k: 'lesson', t: '제자를 붙잡고 가르친다', need: (P, n) => has(n, ['제자']) && P.realm > (n.realm || 0) && P.arts.length > 0 },
   { k: 'test', t: '제자의 실력을 시험한다', need: (P, n) => has(n, ['제자']) && (n.realm || 0) >= 1 && (P.hurt || 0) < 2 },
   { k: 'home', t: '집안일을 의논한다', need: (P, n) => has(n, ['배우자']) },
+  { k: 'woo', t: '마음을 전한다', need: (P, n) => !!LIFE.CN && LIFE.CN.canWoo(P, n) },
+  { k: 'cutoff', t: '더는 찾아오지 말라고 한다', need: (P, n) => !!LIFE.CN && LIFE.CN.canCut(P, n) },
   { k: 'date', t: '만나러 간다', need: (P, n) => has(n, ['정인', '마음에 둔 사람', '혼약']) && P.age >= 15 && !!I().loveStep && n.dateY !== P.year },
 ];
 // 원수에게만 있는 동사. 원수는 「찾아가 이야기」를 하지 않는다(canVisit이 막는다). 대신 이 셋만 있다
@@ -780,6 +783,8 @@ const REL_ACT = {
     say(P, `${kid ? `${J(n.name, '과와')} ${kid.name}의 앞날을 두고 밤늦도록 이야기했다. ${pk(P, ['서당에 보낼지, 칼을 쥐여 줄지 둘의 생각이 달랐다.', '어디서 누구에게 배우게 할지 하나씩 따져 보았다.'])}` : `${J(n.name, '과와')} 살림을 두고 의논했다. ${pk(P, ['지붕부터 고치자는 말에 고개를 끄덕였다.', '모아 둔 돈을 어디에 쓸지 정했다.', '이웃과의 다툼을 두고 내가 한 발 물러섰다.'])}`}`, 'bond');
     RP.note(P, n, 'talk', { t: '집안일을 의논했다' }); yield* fx(P, ['bond+4'], n);
   },
+  woo: function* (P, n) { yield* LIFE.CN.woo(P, n); },
+  cutoff: function* (P, n) { yield* LIFE.CN.cutVisit(P, n); },
   date: function* (P, n, open) {
     const w = P._forceDate; P._forceDate = n; try { yield* I().loveStep(P, { cnt: { 연애: 9 } }); } finally { P._forceDate = w; } n.dateY = P.year;
   },
@@ -872,7 +877,7 @@ function* visitAsk(P) {
 // ---------- 한 해 ----------
 function pickFrom(P, list) {
   const pool = [];
-  for (const x of list) { let c; try { c = x.find(P) || []; } catch (e) { c = []; } c = c.filter(n => n && alive(n)&&(list!==REG||!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit')); if (c.length) pool.push({ x, n: pk(P, c), w: x.w }); }
+  for (const x of list) { let c; try { c = x.find(P) || []; } catch (e) { c = []; } c = c.filter(n => n && alive(n)&&!n.shun&&(list!==REG||!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit')); if (c.length) pool.push({ x, n: pk(P, c), w: x.w }); }
   return pool.length ? I().wpick(P, pool, q => q.w) : null;
 }
 // ---------- 7. 기억이 사건을 가른다(2026-12-08, N18) ----------

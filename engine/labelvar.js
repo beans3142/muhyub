@@ -158,19 +158,27 @@
   }
   // 보여 줄 물음 전체에 입힌다. 선택지 글을 키로 쓰는 표시 자료(_rp, _lead)도 따라 바꾼다
   const WEAK = /^\((담담히|곧장|잠시 망설이다|잠시 생각하다가|서둘러|슬그머니|말없이|나직이|조심스레|조심스럽게|찬찬히|꼼꼼히|고개를 저으며|고개를 숙이고|못 본 척|잠자코|숨을 죽이고|표정 없이|단도직입으로)\)/;
+  // 말뜻이 흐린 선택지는 무엇을 하는 것인지 보이게 바꿔 보인다(2026-12-24 사용자: 의미를 도저히 못 알아먹겠다). 엔진의 글은 그대로다
+  const CLEAR = {
+    '빠름을 붙든다': '남보다 먼저 베는 법만 판다', '무거움을 붙든다': '한 칼에 눌러 버리는 힘을 기른다', '변화를 붙든다': '같은 초식에서 매번 다른 끝을 낸다',
+    '지킴을 붙든다': '받아 내고 버티는 법을 몸에 새긴다', '읽기를 붙든다': '상대가 칠 자리를 먼저 읽는 눈을 기른다',
+    '몸을 고르게 다잡으며 천천히 민다': '서두르지 않고 조금씩 벽을 민다', '기운을 고르게 다스리며 천천히 민다': '서두르지 않고 기운을 조금씩 벽에 댄다',
+    '단번에 벽을 친다': '몸이 상하더라도 오늘 단번에 뚫는다', '눈을 질끈 감고 단번에 벽을 친다': '겁이 나지만 오늘 단번에 뚫는다',
+    '스승의 가르침 한 마디를 되새긴다': '스승이 싸울 때 하라던 대로 숨부터 고른다', '지난 싸움의 그 한 수를 따라 민다': '지난 싸움에서 본 상대의 한 수를 흉내 내며 벽을 민다',
+  };
   LV.dressQ = function (P, q) {
     if (!P || P.auto || !q || q.input || !Array.isArray(q.options) || q.options.length < 2) return q;
     if (SKIP_ASK.test(plain(q.ask))) return q;
     const c = ctx(P, q), map = {};
-    let decorated = 0, weak = 0; const used = new Set();
+    let decorated = 0; const used = new Set();
     const opts = q.options.map(o => {
       const l = plain(Array.isArray(o) ? o[0] : o);
       if (!l || SKIP_LAB.test(l) || l.length > 26 || /\(/.test(l)) return o;
-      let v = pick(P, q, l, c);
+      let v = CLEAR[l] || pick(P, q, l, c);
       // 한 화면이 괄호투성이가 되지 않게: 괄호 꼴은 선택지 셋 중 하나 남짓
       if (v !== l && /^\(/.test(v) && decorated >= Math.min(3, Math.ceil(q.options.length / 3))) v = l;
       // 처지가 비치지 않는 말투 꼴(담담히·곧장·잠시 망설이다 …)은 한 물음에 하나만. 첫 장에 셋씩 붙으면 기계가 단 꼬리표로 읽힌다
-      if (v !== l && WEAK.test(v)) { if (weak >= 1) v = l; else weak++; }
+      if (v !== l && WEAK.test(v)) v = l; // 2026-12-24 사용자: 뜻을 못 알아먹겠다. 처지가 비치지 않는 꼬리표는 달지 않는다
       { const pf = /^\([^)]*\)/.exec(v); if (pf && used.has(pf[0])) v = l; else if (pf) used.add(pf[0]); } // 같은 앞머리가 한 화면에 둘이면 어색하다
       if (v === l) return o;
       if (/^\(/.test(v)) decorated++;

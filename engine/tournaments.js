@@ -233,11 +233,12 @@
       ],
     };
   }
-  function* contestFight(P, n, s) {
+  function* contestFight(P, n, s, brief) {
     const kills = P.deeds?.비무살인 || 0;
     const r = yield* I().fight(P, n, {
       spar: true,
       noGap: true,
+      noBout: !!brief,
       tournament: s.kind,
     });
     if ((P.deeds?.비무살인 || 0) > kills || n.alive === false) {
@@ -320,22 +321,11 @@
         );
         return s;
       }
-      if (
-        (yield* ask(
-          P,
-          s,
-          q.name,
-          q.text,
-          "비무대에 오른다",
-          "지거나 기권하면 다음 단계에 오르지 못한다",
-        )) !== 0
-      ) {
-        s.result = "예선 기권";
-        return s;
-      }
+      // 접수할 때 나서기로 정했으니 예선 판마다 다시 묻지 않는다(2026-12-24 사용자: 한 사건에 열일곱 번을 눌렀다). 예선은 글로 지나가고 손으로 겨루는 판은 본선에서 연다
+      if (q.text) log(P, s, q.text, "act");
       const n = generated(P, kind, q.band, `${q.name} 상대`);
       I().meet(P, n, "비무 상대");
-      const bout = yield* contestFight(P, n, s);
+      const bout = yield* contestFight(P, n, s, true);
       s.qualifiers.push({
         stage: q.name,
         opponent: n.name,
@@ -401,7 +391,11 @@
       const opponent = field[0];
       // 부족한 고수는 본선 명부에 올리기 전에 생성하므로 경기 중 선수 교체는 하지 않는다.
       if (!opponent) throw Error("대회 대진에 상대가 없다");
-      if (
+      // 아는 얼굴과 만났거나 결승이면 묻고 손으로 겨룬다. 그 밖의 앞쪽 판은 이어서 치른다
+      const known = (P.bonds || []).includes(opponent) && (opponent.rels || []).some((x) => !/^(비무 상대|맞수|아는 사람)$/.test(x));
+      const stop = round === 2 || known;
+      if (!stop) log(P, s, roundText(P, opponent, round), "act");
+      else if (
         (yield* ask(
           P,
           s,
@@ -415,7 +409,7 @@
         return s;
       }
       I().meet(P, opponent, "맞수");
-      const bout = yield* contestFight(P, opponent, s);
+      const bout = yield* contestFight(P, opponent, s, !stop && round > 8);
       s.matches.push({
         round,
         opponent: opponent.name,

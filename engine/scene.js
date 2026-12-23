@@ -208,7 +208,7 @@ function* turnBeat(P, n, opts, m, title) {
   if (m > 0.3 && ((backed && P.R() < 0.3) || (grudge && P.R() < 0.12))) {
     const k = 2 + Math.floor(P.R() * 4), useG = grudge && (!backed || P.R() < 0.4);
     const head = useG ? `구경꾼 틈에서 낯익은 얼굴이 걸어 나왔다. ${(grudge.rels || []).includes('원수') ? '원수' : '악연'} ${i.J(grudge.name, '이가')} ${n.name} 옆에 섰다. "${i.pk(P, ['네가 지치기를 오래 기다렸다.', '혼자 상대하기엔 아깝지.', '빚은 오늘 함께 받아 가마.'])}"` : `${i.pk(P, ['날카로운 휘파람 소리가 났다.', `${i.J(n.name, '이가')} 품에서 호각을 꺼내 불었다.`, '골목 양쪽에서 발소리가 몰려왔다.'])} ${n.name}의 패거리 ${LIFE.menWord(k)}이 뛰어들어 나를 에워쌌다.`;
-    const O = [['포위가 닫히기 전에 몸을 뺀다', '틈을 보면 빠져나갈 수 있을 것 같다. 놓치면 등에 칼을 받는다', 'fore'], [`${i.J(n.name, '을를')}부터 쓰러뜨린다`, '우두머리가 쓰러지면 패거리도 흩어질 것 같다', 'fore']];
+    const O = [['포위가 닫히기 전에 몸을 뺀다', '틈을 보면 빠져나갈 수 있을 것 같다. 놓치면 등에 칼을 받는다', 'fore'], [`${n.name}부터 쓰러뜨린다`, '우두머리가 쓰러지면 패거리도 흩어질 것 같다', 'fore']];
     if (ally && ally.k !== 'men' && ally.who) O.push([`${ally.who.name}에게 등을 맡긴다`, '둘이면 버틸 만할 것 같다', 'fore']);
     if ((i.myMen(P) || 0) > 0) O.push(['수하들에게 졸개를 맡긴다', '머릿수로 맞설 수 있을 것 같다', 'fore']);
     const c = P.auto ? 1 : yield { ask: title, text: head, who: n, npc: n, options: O, _menu: 1 }; // 칼을 섞는 중의 수 고르기: 대응 층의 공통 수(차 권하기·이름 묻기)를 붙이지 않는다(4차 검수 p16)

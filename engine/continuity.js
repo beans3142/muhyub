@@ -76,7 +76,7 @@ C.orgDuty=function(P,c,e){
 C.dutyRecall=(t,p)=>{const y=p.lastYear,ch=p.choice||'',out=/빠진다|핑계/.test(ch);
  if(t==='야간 경계'){const did={'소리를 내어 알린다':'소리를 내어 사람들을 깨웠다','혼자 다가가 확인한다':'혼자 다가가 확인했다','기척을 죽이고 나무 위에서 지켜본다':'나무 위에서 숨죽여 지켜보았다','돌을 던져 떠본다':'돌을 던져 떠보았다','동료와 구간을 나누고 지난 흔적과 대조한다':'동료와 구간을 나눠 흔적을 대조했다'}[ch];return `지난번에도 이 담을 지켰다. ${did?`그때는 ${did}. `:''}그때 확인한 곳과 비워 두었던 곳부터 다시 살폈다. `;}
  if(t==='호위 차출')return out?`지난번에는 수련을 핑계로 빠졌다. `:`전에 한 번 호위를 다녀왔다. `;
- return out?`지난번에는 이 일에서 빠졌다. `:/수련|대련|점검|마보|강론/.test(t)?`전에도 같은 수련을 했다. `:`전에도 이 일을 맡은 적이 있다. `;};
+ return out?`지난번에는 이 일에서 빠졌다. `:/수련|대련|점검|마보|강론/.test(t)?`전에도 같은 수련을 했다. `:/차출|당번|순찰|경계|호송|심부름|쓰는 일|말리기|모으기|장부|심문|경비|수금|사절|사신|징발|운반|망/.test(t)?`전에도 이 일을 맡은 적이 있다. `:``;};
 C.civilAddress=(P,n)=>P.career==='military'&&C.military(P).rank===0?'동무':null;
 
 C.sagaAllowed=function(P,ch){return !(P.career==='military'&&C.military(P).onDuty&&/산채|도주|길을 떠/.test(ch.s))&&!P.captivity&&!P.jail&&!(P.hurt>=2&&/산채|도주|길을 떠|관아.*달아|정면/.test(ch.s));};
