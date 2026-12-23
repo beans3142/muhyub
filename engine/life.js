@@ -1626,7 +1626,7 @@ function* fight(P, n, opts = {}) {
   // 23단계: 용모. 이성과 비무로 겨루다 보면 눈이 맞기도 한다(내 풍모와 상대의 용모, 서로 혼인하지 않았을 때)
   if (opts.spar && P.alive && LIFE.LK && (yield* LIFE.LK.afterSpar(P, n, win, stage))) { /* 내가 고른 길(고백·이름·재대결)로 갔다 */ }
   else if (opts.spar && P.alive && n.sex && (n.sex !== P.sex || P.R() < 0.25) && P.age >= 16 && P.age <= 40 && (n.age || 25) >= 16 && (n.age || 25) <= 45 && !(P.spouse && P.spouse.alive) && !(n.rels || []).some(r => ['원수', '배우자', '스승', '제자', '가족', '어머니', '아버지', '형제자매'].includes(r))) {
-    if (n.looks == null) n.looks = 30 + Math.floor(P.R() * 60);
+    if (typeof n.looks !== 'number') n.looks = 30 + Math.floor(P.R() * 60);
     const look = (P.apt.풍모 + n.looks) / 2, pr = 0.03 + Math.max(0, look - 50) / 250 + (win && stage !== '대승' ? 0.03 : 0);
     if (P.R() < pr) { meet(P, n, '마음에 둔 사람'); n.bond = (n.bond || 0) + 15; n.heart = Math.max(n.heart || 0, 0.45); n.sparLove = P.year; /* 그 집안이 뒤에 혼담을 넣는다(engine/bound.js) */
       say(P, pk(P, [`칼끝이 엇갈리는 사이 ${J(n.name, '과와')} 눈이 마주쳤다. 비무가 끝나고도 그 얼굴이 떠올랐다.`, `${J(n.name, '이가')} 칼을 거두며 웃었다. 그 웃음이 이상하게 오래 남았다.`, `비무가 끝나자 ${J(n.name, '이가')} 먼저 이름을 물었다. 귀끝이 붉었다.`]), 'bond'); }

@@ -12,7 +12,7 @@ const has = (n, r) => (n.rels || []).includes(r);
 const NO_REL = ['원수', '배우자', '스승', '사부', '제자', '가족', '어머니', '아버지', '형제자매', '자식', '정혼', '혼약'];
 
 LK.ensure = function (P, n) {
-  if (n.looks == null) { const r = P.R(); n.looks = r < 0.08 ? 85 + Math.floor(P.R() * 12) : r < 0.16 ? 15 + Math.floor(P.R() * 15) : 32 + Math.floor(P.R() * 50); }
+  if (typeof n.looks !== 'number') { if (n.looks && !n.lookTxt) n.lookTxt = n.looks; /* 예전 저장본은 생김새 글이 숫자 자리에 들어 있다 */ const r = P.R(); n.looks = r < 0.08 ? 85 + Math.floor(P.R() * 12) : r < 0.16 ? 15 + Math.floor(P.R() * 15) : 32 + Math.floor(P.R() * 50); }
   return n.looks;
 };
 // 생김새를 말로(숫자 대신 느낌)
