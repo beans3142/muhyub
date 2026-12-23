@@ -6,7 +6,7 @@
 //  1. 장면 갈래(kind)를 정한다: 시비·부탁·제안·윗사람의 일·털어놓기·겨루기·연정·피붙이·사문·관아·거래·구휼·탐색·소문·전장·가르침·상(喪)·잔치·유혹·길·범죄·아이 시절·그 밖
 //  2. 그 갈래의 수(data/rp_*.js, G.RP_DATA[kind])와 어느 갈래에나 맞는 수(G.RP_DATA.any) 가운데 지금 처지에 맞는 것만 고른다(when)
 //  3. 뉘앙스(fam)마다 셋까지. 바탕 선택지도 손(engine/choice.js handOf)으로 뉘앙스를 매겨 함께 센다
-//  4. 적합도(fit) 순으로 줄 세운다. 화면은 여섯씩: 첫 장에 바탕 길 셋까지와 가장 맞는 수(특수 수가 있으면 하나는 특수), 「다른 수를 생각해 본다」 아래에 뉘앙스 묶음(말로·힘으로·꾀로·사람을 움직여·값을 치르고·마음을 써서·받아들이거나 물러서서·특별한 수)
+//  4. 적합도(fit) 순으로 줄 세운 후보에서 화면에는 넷만 세운다(아래 5, RP.four). 더 보기는 없다
 //  5. 고르면 그 수의 장면(내 한마디, 판정, 결과 글, 값)을 치르고 바탕 사건의 맞는 길(route)로 잇는다. 장면이 결말이면(route 'own') 바탕 길이 찍는 줄은 걷는다
 // 수 하나의 꼴(data 파일 작성 규칙):
 //  { id, fam, label, hint?, when?(c), fit?(c)|숫자, say?{pl,hao,pol}|fn, check?[능력치, 난이도|fn], ok, no?, fx?, nofx?, route, special? }
@@ -303,34 +303,35 @@ function apply(c, fx, label) {
   }
 }
 
-// ---------- 5. 화면: 여섯씩, 맞는 것부터 ----------
-// engine/choice.js tree가 부른다. items: 바탕 길과 덧붙은 길 모두 {i, label}. rpMeta: 라벨 → {grp, fit, special}
-const PAGE = 6;
-RP.layout = function (P, q, items, exitOne) {
-  const meta = q._rp || {}, H = LIFE.CHX && LIFE.CHX.handOf ? l => LIFE.CHX.handOf({ t: l }) : () => null;
-  const info = x => meta[x.label] || { grp: FAM_GRP[HAND_FAM[H(x.label)]] || '말로', fit: 1.6, base: true };
-  const rest = items.filter(x => x !== exitOne);
-  // 첫 장은 여섯까지(PAGE). 바탕 길(사건이 원래 묻던 것)은 셋까지 숨기지 않고, 남는 자리에 특수 수 하나와 가장 맞는 수를 뉘앙스 묶음이 겹치지 않게 세운다
-  // (예전엔 바탕 하나·덧붙은 수 하나만 보여, 열다섯이 열려도 화면에는 셋뿐이었다: 2026-12-22 1배 확인)
-  const room = PAGE - (exitOne ? 1 : 0), fits = rest.length <= room;
-  const bases = rest.filter(x => !meta[x.label]).slice(0, 3);
-  const sp = rest.filter(x => (meta[x.label] || {}).special);
-  const best = rest.filter(x => meta[x.label] && !meta[x.label].special).sort((a, b) => meta[b.label].fit - meta[a.label].fit);
-  if (fits) return bases.concat(rest.filter(x => !bases.includes(x))).concat(exitOne ? [exitOne] : []);
-  const top = bases.concat(sp.slice(0, 1)), used = new Set(top.map(x => info(x).grp));
-  for (const pass of [1, 2]) for (const x of best) { if (top.length >= room - 1) break; if (top.includes(x) || (pass === 1 && used.has(info(x).grp))) continue; top.push(x); used.add(info(x).grp); }
-  const left = rest.filter(x => !top.includes(x));
-  const by = {};
-  for (const x of left) { const g = info(x).special ? '특별한 수' : info(x).grp; (by[g] || (by[g] = [])).push(x); }
-  const groups = [];
-  for (const g of ['특별한 수'].concat(GRP_ORDER)) {
-    const kids = by[g]; if (!kids || !kids.length) continue;
-    kids.sort((a, b) => info(b).fit - info(a).fit);
-    groups.push(kids.length === 1 ? kids[0] : { g: 1, label: g === '특별한 수' ? '◆ 특별한 수를 쓴다' : GRP_LABEL[g], hint: kids.slice(0, 3).map(k => k.label.replace(/^◆ /, '')).join(' · ').slice(0, 46), kids, n: PAGE });
+// ---------- 5. 화면: 사건은 넷만 ----------
+// 2026-12-23 사용자: 「선택지는 최대 네 개만. 여러 해 계획이나 상점 같은 곳만 다른 항목 보기·되돌아가기」.
+// 그래서 열린 수(열다섯 안팎)는 후보이고, 화면에는 이 처지에 맞는 넷만 선다. 더 보기는 없다. engine/choice.js menu가 부른다.
+//  - 바탕 길 둘: 물러서는 길이 있으면 그것 하나와, 나머지 가운데 하나(해마다·생마다 다르게). 숙명 장·큰 갈림(story·major)과 덧붙은 수가 없는 물음은 바탕 길을 셋까지
+//  - 남는 자리: 특수 수 하나, 나다운 길(engine/motive.js), 가장 맞는 수. 이미 선 것과 뉘앙스 묶음이 겹치지 않게
+//  - 요즘 보인 수는 뒤로 물린다(P.flags.rpShown): 같은 수가 사건마다 서지 않게
+// 목록 물음: 여러 해·한 달 계획, 상점, 사람·곳·무공을 고르는 자리. 상점 낱말은 이름이 그것뿐일 때만(「사문 약방의 장부」 같은 이야기는 사건이다)
+const LIST_ASK = /^(이번 달 할 일|앞으로 몇 해|올해 찾아갈|맡은 일을 바꾼다|무공을 다시 세운다|입문할 곳|일할 곳|성인식)|세력의 체제|무엇을 배울|어느 무공|고른다$|^(무공|수련|장터|상점|경매|약방|대장간|헌책방|큰 가게|골동품점|흑점|가게)$/;
+RP.LISTY = q => { const ask = plain(q.ask), ls = (q.options || []).map(labOf); return LIST_ASK.test(ask) || ls.filter(l => /다[.!?"”]*$|다\s*\(|다 …$/.test(l)).length < Math.ceil(ls.length / 2); };
+RP.four = function (P, q, items, isExit) {
+  const MAXV = 4; if (items.length <= MAXV) return items;
+  const meta = q._rp || {}, bn = q._bn == null ? items.length : q._bn, H = LIFE.CHX && LIFE.CHX.handOf ? l => LIFE.CHX.handOf({ t: l }) : () => null;
+  const grp = x => (meta[x.label] || {}).grp || FAM_GRP[HAND_FAM[H(x.label)]] || x.label, roll = x => hash(`${plain(q.ask)}|${x.i}|${P.year}|${P.name || ''}|${String(q.text || '').slice(-24)}`) % 1000 / 1000;
+  const orig = items.filter(x => x.i < bn), extra = items.filter(x => x.i >= bn), out = orig.filter(x => isExit(x.label)), exitOne = out.length ? out[out.length - 1] : null;
+  const shown = P.flags.rpShown || (P.flags.rpShown = {});
+  const nb = orig.length <= 2 ? orig.length : Math.max(q.story || q.major ? 3 : 2, MAXV - extra.length);
+  const main = orig.filter(x => x !== exitOne);
+  const base = main.length + (exitOne ? 1 : 0) <= nb ? main : q.story || q.major ? main.slice(0, nb - (exitOne ? 1 : 0)) : main.slice().sort((a, b) => roll(b) - roll(a)).slice(0, nb - (exitOne ? 1 : 0)).sort((a, b) => a.i - b.i);
+  const score = x => { const m = meta[x.label]; let f = m ? m.fit + (m.special ? 1 : 0) : x.label === q._lead ? 2.6 : 2; const id = m && m.id; if (id && P.year - (shown[id] == null ? -99 : shown[id]) < 4) f -= 0.8; return f + roll(x) * 0.5; };
+  const ranked = extra.filter(x => !(exitOne && isExit(x.label))).sort((a, b) => score(b) - score(a)), add = [], used = new Set(base.map(grp));
+  let sp = 0; const room = MAXV - base.length - (exitOne ? 1 : 0);
+  for (const pass of [1, 2]) for (const x of ranked) {
+    if (add.length >= room) break; if (add.includes(x)) continue;
+    if ((meta[x.label] || {}).special && sp >= 1) continue;
+    if (pass === 1 && used.has(grp(x))) continue;
+    add.push(x); used.add(grp(x)); if ((meta[x.label] || {}).special) sp++;
   }
-  // 남은 수가 한 장에 다 들어가면 묶지 않고 바로 보인다
-  const kids = left.length <= PAGE - 1 ? left.slice().sort((a, b) => info(b).fit - info(a).fit) : groups;
-  const more = groups.length === 1 && left.length > PAGE - 1 ? groups[0] : left.length === 1 ? left[0] : { g: 1, label: '다른 수를 생각해 본다', hint: kids.slice(0, 4).map(x => x.label.replace(/ …$/, '').replace(/^◆ /, '')).join(' · ').slice(0, 46), kids, n: PAGE };
-  return top.concat(groups.length ? [more] : []).concat(exitOne ? [exitOne] : []);
+  for (const x of add) { const id = (meta[x.label] || {}).id; if (id) shown[id] = P.year; }
+  { const ks = Object.keys(shown); if (ks.length > 160) for (const k of ks) if (P.year - shown[k] >= 4) delete shown[k]; }
+  return base.concat(add, exitOne ? [exitOne] : []);
 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,5 +1,5 @@
 // 선택지 점검(2026-12-09 사용자 요청)
-// 1. 한 화면의 선택지는 넷까지(대응 층이 붙은 사건 물음은 여섯까지). 넘치면 뜻이 같은 것끼리 묶어 한 단 더 들어가고(「다른 수를 쓴다」 등), 들어간 곳에는 늘 「되돌아간다」가 있다.
+// 1. 한 화면의 선택지는 넷까지. 사건은 처지에 맞는 넷만 보이고 더 보기가 없다(2026-12-23, repertoire.js RP.four). 여러 해 계획·이번 달 할 일·상점·고르는 목록만 아래처럼 나눠 보인다: 넘치면 뜻이 같은 것끼리 묶어 한 단 더 들어가고(「다른 수를 쓴다」 등), 들어간 곳에는 늘 「되돌아간다」가 있다.
 // 2. 처지가 여는 길(무공·특성·사이·빚·처지·외모)은 관련도와 최근에 본 횟수로 셋까지만 남긴다. 같은 「몸을 뺀다」가 싸움마다 붙던 고정감을 줄인다.
 // 3. 같은 일을 같은 자리에서 여러 번 같은 쪽으로 골랐으면 그다음부터는 묻지 않고 하던 대로 한다(익숙한 일의 자동 처리).
 // 모든 질문은 LIFE.run을 지나므로 맨 바깥에서 한 번 감싼다. 이 파일은 엔진 파일 가운데 마지막에 읽는다.
@@ -88,7 +88,7 @@ function tree(P, q) {
   const exSet = P._exLabels && P._exLabels.set;
   const exit = items.filter(x => EXIT.test(x.label));
   const exitOne = exit.length ? exit[exit.length - 1] : null;
-  if (q._rp && LIFE.RPT) return LIFE.RPT.layout(P, q, items, exitOne); // 대응 층이 붙은 물음: 맞는 수부터, 뉘앙스 묶음으로(engine/repertoire.js)
+  if (LIFE.RPT && !LIFE.RPT.LISTY(q)) return LIFE.RPT.four(P, q, items, l => EXIT.test(l)); // 사건: 넷만
   let rest = items.filter(x => x !== exitOne);
   const groups = [];
   const take = (pred, label, h) => { const m = rest.filter(pred); if (m.length >= 2) { rest = rest.filter(x => !m.includes(x)); groups.push({ g: 1, label, hint: h || preview(m), kids: m }); } };
@@ -135,20 +135,25 @@ function pack(items, exitOne, n, more) {
     let tail = items.slice(room - 1);
     // 넘친 길과 묶음이 함께 들어가면, 셋 안에 들어갈 때는 묶음을 풀어 한 단에서 끝낸다
     for (const g of tail.filter(x => x.g)) { const flat = tail.flatMap(x => x === g ? g.kids : [x]); if (flat.length <= n - 1) tail = flat; }
-    const sub = tail.length === 1 ? tail[0] : { g: 1, label: more || '다른 길을 생각해 본다', hint: preview(tail), kids: tail, n: n > MAX ? n + 1 : undefined };
+    const sub = tail.length === 1 ? tail[0] : { g: 1, label: more || '다른 길을 생각해 본다', hint: preview(tail), kids: tail };
     page = head.concat([sub]);
   }
   return exitOne ? page.concat([exitOne]) : page;
 }
 function subPage(g) {
   // 들어간 곳에는 되돌아가기가 한 자리를 먹는다
-  const n = (g.n || MAX) - 1; // 대응 층의 묶음은 한 장에 여섯(repertoire.js PAGE)
-  const kids = g.kids.length > n ? pack(g.kids, null, n, /물건/.test(g.label) ? '더 둘러본다' : /싸움/.test(g.label) ? '다른 싸움법' : '그 밖의 길') : g.kids;
+  const kids = g.kids.length > MAX - 1 ? pack(g.kids, null, MAX - 1, /물건/.test(g.label) ? '더 둘러본다' : /싸움/.test(g.label) ? '다른 싸움법' : '그 밖의 길') : g.kids;
   return kids;
 }
 const BACK = { back: 1, label: '← 앞의 선택지로 되돌아간다' };
 const asOpt = x => x.back ? [x.label, ''] : x.g ? [x.label + ' …', x.hint || ''] : x.o;
 
+// 고른 수가 이어 부르는 물음(생사결·난전·이어지는 장면)도 한 화면에 넷까지
+function* capped(P, g) {
+  let r = g.next();
+  while (!r.done) { const v = r.value; r = g.next(!P.auto && v && v.ask && !v.input && Array.isArray(v.options) && v.options.length > MAX ? yield* menu(P, v) : yield v); }
+  return r.value;
+}
 function* menu(P, q) {
   const root = tree(P, q);
   const stack = [{ items: root, g: null }];
@@ -776,8 +781,8 @@ LIFE.run = function* (P) {
     const MVc = !P.auto && LIFE.MV ? LIFE.MV.open(P, q) : null;
     const W = withVariants(P, q), qV0 = W ? W.q : q, qV = MVc && MVc.clue && typeof qV0.text === 'string' ? Object.assign({}, qV0, { text: clueIn(qV0.text, MVc.clue) }) : qV0;
     const DP0 = dpOpts(P, q).concat(MVc && MVc.opt ? [MVc.opt] : []), DP = DP0.concat(LIFE.RPT ? LIFE.RPT.open(P, qV, DP0.concat(W && W.vs ? W.vs : [])) : []); // 대응 층(engine/repertoire.js): 뉘앙스가 다른 수 여럿
-    const rpMeta = DP.some(x => x.rp) ? Object.fromEntries(DP.filter(x => x.rp).map(x => [x.label, { grp: x.grp, fit: x.fit, special: x.special }])) : null;
-    const q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])), _lead: MVc && MVc.opt ? MVc.opt.label : null, _rp: rpMeta }) : qV; // 성향이 여는 답
+    const rpMeta = DP.some(x => x.rp) ? Object.fromEntries(DP.filter(x => x.rp).map(x => [x.label, { id: x.id, grp: x.grp, fit: x.fit, special: x.special }])) : null;
+    const q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])), _lead: MVc && MVc.opt ? MVc.opt.label : null, _rp: rpMeta, _bn: q.options.length }) : qV !== q ? Object.assign({}, qV, { _bn: q.options.length }) : qV; // 성향이 여는 답
     let a, sq = P.auto ? q0 : shapeQ(q0);
     if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(sq.text); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
@@ -790,12 +795,12 @@ LIFE.run = function* (P) {
       dp = DP[a - qV.options.length]; P.curPick = dp.label;
       const i = LIFE._in; if (i && i.say) { if (typeof qV.text === 'string' && qV.text) i.say(P, qV.text, 'act', P.month); i.say(P, `▸ ${(sq._dressed && sq._dressed[dp.label]) || dp.label}`, 'pick', P.month); }
       (P.cnt || (P.cnt = {}))['dp_' + dp.id] = ((P.cnt || {})['dp_' + dp.id] || 0) + 1;
-      yield* dp.go(P);
+      yield* capped(P, dp.go(P));
       if (P._chxBoostNext) { P._chxBoost = P._chxBoostNext; P._chxBoostNext = null; } // 속내 층의 방법이 그 일의 판정에 얹는 덤(engine/motive.js)
       dp.mark = P.card ? P.card.lines.length : null; a = dp.base;
       if (dp.reask) { // 그 일을 치른 뒤에도 사건은 끝나지 않았다: 바탕 선택지를 다시 묻는다(engine/repertoire.js reask)
         const rq = Object.assign({}, q, { text: '', sub: true, noVar: true, _menu: 1, ask: q.ask });
-        a = yield rq; if (!Number.isInteger(a) || !q.options[a]) a = dp.base;
+        a = rq.options.length > MAX ? yield* menu(P, rq) : yield rq; if (!Number.isInteger(a) || !q.options[a]) a = dp.base;
         dp = null;
       }
     } else if (W && Number.isInteger(a) && a < q.options.length) { const v = W.free.find(x => x.base === a); if (v) v.fx(P); } // 바꿔 보인 선택지: 덤만 얹고 그 길로
