@@ -1176,10 +1176,16 @@ base: `(없음)`
 | [tools/play_origins_qa.cjs](../../../tools/play_origins_qa.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/play_tang_qa.cjs](../../../tools/play_tang_qa.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/preview_cast_visuals.cjs](../../../tools/preview_cast_visuals.cjs) | 16 | 직접 src 목록 없음 |
+| [tools/qa_auto_lives.cjs](../../../tools/qa_auto_lives.cjs) | 43 | 직접 src 목록 없음 |
+| [tools/qa_blind_audit.cjs](../../../tools/qa_blind_audit.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/qa_life_faces.js](../../../tools/qa_life_faces.js) | 20 | 직접 src 목록 없음 |
 | [tools/qa_life_sheet.py](../../../tools/qa_life_sheet.py) | 17 | 직접 src 목록 없음 |
+| [tools/qa_play.cjs](../../../tools/qa_play.cjs) | 41 | 직접 src 목록 없음 |
+| [tools/qa_play_server.cjs](../../../tools/qa_play_server.cjs) | 118 | 직접 src 목록 없음 |
 | [tools/qa_realms.cjs](../../../tools/qa_realms.cjs) | 8 | 직접 src 목록 없음 |
+| [tools/qa_tally.cjs](../../../tools/qa_tally.cjs) | 38 | 직접 src 목록 없음 |
 | [tools/qa_tang_lives.cjs](../../../tools/qa_tang_lives.cjs) | 7 | 직접 src 목록 없음 |
+| [tools/qa_tiers.cjs](../../../tools/qa_tiers.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/regress.js](../../../tools/regress.js) | 36 | 직접 src 목록 없음 |
 | [tools/regress_baseline.json](../../../tools/regress_baseline.json) | 43 | 직접 src 목록 없음 |
 | [tools/regress_times.json](../../../tools/regress_times.json) | 26 | 직접 src 목록 없음 |

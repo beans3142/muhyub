@@ -10,11 +10,11 @@
     "code": 133,
     "configuration": 4,
     "data": 252,
-    "document": 128,
+    "document": 129,
     "entrypoint": 16,
-    "evidence": 620,
-    "skill": 2,
-    "tool": 224
+    "evidence": 760,
+    "skill": 3,
+    "tool": 230
   },
   "domains": [
     {
@@ -15310,6 +15310,390 @@
       "domains": []
     },
     {
+      "path": "artifacts/qa-auto/2026-12-22/groups.json",
+      "category": "evidence",
+      "bytes": 1,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/lives/summary.json",
+      "category": "evidence",
+      "bytes": 19013,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/01a_jeong_기본.md",
+      "category": "evidence",
+      "bytes": 21412,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/01b_jeong_하.md",
+      "category": "evidence",
+      "bytes": 22494,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/01c_jeong_중.md",
+      "category": "evidence",
+      "bytes": 20015,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/01d_jeong_상.md",
+      "category": "evidence",
+      "bytes": 18539,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/01e_jeong_극.md",
+      "category": "evidence",
+      "bytes": 23611,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/02a_sa_기본.md",
+      "category": "evidence",
+      "bytes": 24453,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/02b_sa_하.md",
+      "category": "evidence",
+      "bytes": 19611,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/02c_sa_중.md",
+      "category": "evidence",
+      "bytes": 20632,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/02d_sa_상.md",
+      "category": "evidence",
+      "bytes": 18646,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/02e_sa_극.md",
+      "category": "evidence",
+      "bytes": 16018,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/03a_ma_기본.md",
+      "category": "evidence",
+      "bytes": 20548,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/03b_ma_하.md",
+      "category": "evidence",
+      "bytes": 14954,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/03c_ma_중.md",
+      "category": "evidence",
+      "bytes": 17439,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/03d_ma_상.md",
+      "category": "evidence",
+      "bytes": 20076,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/03e_ma_극.md",
+      "category": "evidence",
+      "bytes": 21055,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/04a_il_기본.md",
+      "category": "evidence",
+      "bytes": 18951,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/04b_il_하.md",
+      "category": "evidence",
+      "bytes": 27314,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/04c_il_중.md",
+      "category": "evidence",
+      "bytes": 19927,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/04d_il_상.md",
+      "category": "evidence",
+      "bytes": 27395,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/04e_il_극.md",
+      "category": "evidence",
+      "bytes": 21537,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/05a_shaolin_기본.md",
+      "category": "evidence",
+      "bytes": 21508,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/05b_shaolin_하.md",
+      "category": "evidence",
+      "bytes": 13471,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/05c_shaolin_중.md",
+      "category": "evidence",
+      "bytes": 19597,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/05d_shaolin_상.md",
+      "category": "evidence",
+      "bytes": 14843,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/05e_shaolin_극.md",
+      "category": "evidence",
+      "bytes": 24888,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/06a_namgung_기본.md",
+      "category": "evidence",
+      "bytes": 15797,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/06b_namgung_하.md",
+      "category": "evidence",
+      "bytes": 22925,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/06c_namgung_중.md",
+      "category": "evidence",
+      "bytes": 17719,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/06d_namgung_상.md",
+      "category": "evidence",
+      "bytes": 22512,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/06e_namgung_극.md",
+      "category": "evidence",
+      "bytes": 19748,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/07a_tang_기본.md",
+      "category": "evidence",
+      "bytes": 21920,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/07b_tang_하.md",
+      "category": "evidence",
+      "bytes": 20839,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/07c_tang_중.md",
+      "category": "evidence",
+      "bytes": 26504,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/07d_tang_상.md",
+      "category": "evidence",
+      "bytes": 22551,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/07e_tang_극.md",
+      "category": "evidence",
+      "bytes": 19223,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/08a_nokrim_기본.md",
+      "category": "evidence",
+      "bytes": 19318,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/08b_nokrim_하.md",
+      "category": "evidence",
+      "bytes": 24181,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/08c_nokrim_중.md",
+      "category": "evidence",
+      "bytes": 22857,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/08d_nokrim_상.md",
+      "category": "evidence",
+      "bytes": 22802,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/08e_nokrim_극.md",
+      "category": "evidence",
+      "bytes": 19524,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/09a_river_기본.md",
+      "category": "evidence",
+      "bytes": 28016,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/09b_river_하.md",
+      "category": "evidence",
+      "bytes": 23297,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/09c_river_중.md",
+      "category": "evidence",
+      "bytes": 21663,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/09d_river_상.md",
+      "category": "evidence",
+      "bytes": 17135,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/09e_river_극.md",
+      "category": "evidence",
+      "bytes": 22231,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/10a_bingung_기본.md",
+      "category": "evidence",
+      "bytes": 14859,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/10b_bingung_하.md",
+      "category": "evidence",
+      "bytes": 25148,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/10c_bingung_중.md",
+      "category": "evidence",
+      "bytes": 22365,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/10d_bingung_상.md",
+      "category": "evidence",
+      "bytes": 17282,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/10e_bingung_극.md",
+      "category": "evidence",
+      "bytes": 23345,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/11a_guan_기본.md",
+      "category": "evidence",
+      "bytes": 16069,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/11b_guan_하.md",
+      "category": "evidence",
+      "bytes": 13615,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/11c_guan_중.md",
+      "category": "evidence",
+      "bytes": 19991,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/11d_guan_상.md",
+      "category": "evidence",
+      "bytes": 13197,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/11e_guan_극.md",
+      "category": "evidence",
+      "bytes": 19785,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/12a_il_s_기본.md",
+      "category": "evidence",
+      "bytes": 13979,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/12b_il_s_하.md",
+      "category": "evidence",
+      "bytes": 23802,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/12c_il_s_중.md",
+      "category": "evidence",
+      "bytes": 20383,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/12d_il_s_상.md",
+      "category": "evidence",
+      "bytes": 20027,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/reviews/12e_il_s_극.md",
+      "category": "evidence",
+      "bytes": 20275,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/summary.md",
+      "category": "evidence",
+      "bytes": 34034,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-auto/2026-12-22/units.json",
+      "category": "evidence",
+      "bytes": 221338,
+      "domains": []
+    },
+    {
       "path": "artifacts/qa-check-labels/report.html",
       "category": "evidence",
       "bytes": 119748,
@@ -16663,6 +17047,462 @@
       "path": "artifacts/qa-current/v2-combat-return.png",
       "category": "evidence",
       "bytes": 230628,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d01a_jeong_기본.md",
+      "category": "evidence",
+      "bytes": 128431,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d01b_jeong_흠.md",
+      "category": "evidence",
+      "bytes": 60102,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d01c_jeong_상.md",
+      "category": "evidence",
+      "bytes": 67369,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d02a_sa_기본.md",
+      "category": "evidence",
+      "bytes": 55824,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d02b_sa_흠.md",
+      "category": "evidence",
+      "bytes": 84033,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d02c_sa_극.md",
+      "category": "evidence",
+      "bytes": 44132,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d03a_ma_기본.md",
+      "category": "evidence",
+      "bytes": 42856,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d03b2_ma_흠.md",
+      "category": "evidence",
+      "bytes": 113073,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d03b_ma_흠.md",
+      "category": "evidence",
+      "bytes": 82702,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d03c_ma_상.md",
+      "category": "evidence",
+      "bytes": 155319,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d04a_il_기본.md",
+      "category": "evidence",
+      "bytes": 107845,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d04b_il_흠.md",
+      "category": "evidence",
+      "bytes": 64373,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d04c_il_극.md",
+      "category": "evidence",
+      "bytes": 89812,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d05a_shaolin_기본.md",
+      "category": "evidence",
+      "bytes": 62941,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d05b_shaolin_흠.md",
+      "category": "evidence",
+      "bytes": 76257,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d05c_shaolin_상.md",
+      "category": "evidence",
+      "bytes": 43135,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d06a_namgung_기본.md",
+      "category": "evidence",
+      "bytes": 117966,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d06b_namgung_흠.md",
+      "category": "evidence",
+      "bytes": 66469,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d06c_namgung_극.md",
+      "category": "evidence",
+      "bytes": 34647,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d07a_tang_기본.md",
+      "category": "evidence",
+      "bytes": 86273,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d07b_tang_흠.md",
+      "category": "evidence",
+      "bytes": 45879,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d07c_tang_상.md",
+      "category": "evidence",
+      "bytes": 120562,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d08a_nokrim_기본.md",
+      "category": "evidence",
+      "bytes": 103074,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d08b_nokrim_흠.md",
+      "category": "evidence",
+      "bytes": 53136,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d08c_nokrim_극.md",
+      "category": "evidence",
+      "bytes": 96598,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d09a_river_기본.md",
+      "category": "evidence",
+      "bytes": 62298,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d09b_river_흠.md",
+      "category": "evidence",
+      "bytes": 93148,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d09c_river_상.md",
+      "category": "evidence",
+      "bytes": 75884,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d10a_bingung_기본.md",
+      "category": "evidence",
+      "bytes": 38560,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d10b_bingung_흠.md",
+      "category": "evidence",
+      "bytes": 63595,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d10c_bingung_극.md",
+      "category": "evidence",
+      "bytes": 101846,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d11a_guan_기본.md",
+      "category": "evidence",
+      "bytes": 50443,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d11b_guan_흠.md",
+      "category": "evidence",
+      "bytes": 59526,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d11c_guan_상.md",
+      "category": "evidence",
+      "bytes": 75636,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d12a_il_s_기본.md",
+      "category": "evidence",
+      "bytes": 73704,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d12b_il_s_흠.md",
+      "category": "evidence",
+      "bytes": 69130,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/lives/d12c_il_s_극.md",
+      "category": "evidence",
+      "bytes": 183043,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d01a.json",
+      "category": "evidence",
+      "bytes": 24942,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d01b.json",
+      "category": "evidence",
+      "bytes": 7198,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d01c.json",
+      "category": "evidence",
+      "bytes": 10094,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d02a.json",
+      "category": "evidence",
+      "bytes": 4568,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d02b.json",
+      "category": "evidence",
+      "bytes": 19011,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d02c.json",
+      "category": "evidence",
+      "bytes": 3162,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d03a.json",
+      "category": "evidence",
+      "bytes": 2475,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d03b.json",
+      "category": "evidence",
+      "bytes": 11092,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d03b2.json",
+      "category": "evidence",
+      "bytes": 22617,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d03c.json",
+      "category": "evidence",
+      "bytes": 32609,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d04a.json",
+      "category": "evidence",
+      "bytes": 14424,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d04b.json",
+      "category": "evidence",
+      "bytes": 5404,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d04c.json",
+      "category": "evidence",
+      "bytes": 12526,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d05a.json",
+      "category": "evidence",
+      "bytes": 4638,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d05b.json",
+      "category": "evidence",
+      "bytes": 8496,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d05c.json",
+      "category": "evidence",
+      "bytes": 2722,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d06a.json",
+      "category": "evidence",
+      "bytes": 23959,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d06b.json",
+      "category": "evidence",
+      "bytes": 22724,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d06c.json",
+      "category": "evidence",
+      "bytes": 2488,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d07a.json",
+      "category": "evidence",
+      "bytes": 9851,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d07b.json",
+      "category": "evidence",
+      "bytes": 3794,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d07c.json",
+      "category": "evidence",
+      "bytes": 23666,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d08a.json",
+      "category": "evidence",
+      "bytes": 23023,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d08b.json",
+      "category": "evidence",
+      "bytes": 3067,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d08c.json",
+      "category": "evidence",
+      "bytes": 21356,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d09a.json",
+      "category": "evidence",
+      "bytes": 6505,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d09b.json",
+      "category": "evidence",
+      "bytes": 18878,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d09c.json",
+      "category": "evidence",
+      "bytes": 6445,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d10a.json",
+      "category": "evidence",
+      "bytes": 2594,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d10b.json",
+      "category": "evidence",
+      "bytes": 7071,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d10c.json",
+      "category": "evidence",
+      "bytes": 22918,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d11a.json",
+      "category": "evidence",
+      "bytes": 3020,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d11b.json",
+      "category": "evidence",
+      "bytes": 5893,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d11c.json",
+      "category": "evidence",
+      "bytes": 14814,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d12a.json",
+      "category": "evidence",
+      "bytes": 7881,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d12b.json",
+      "category": "evidence",
+      "bytes": 8262,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/picks/d12c.json",
+      "category": "evidence",
+      "bytes": 31739,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/summary.md",
+      "category": "evidence",
+      "bytes": 45869,
+      "domains": []
+    },
+    {
+      "path": "artifacts/qa-direct/2026-12-22/units.json",
+      "category": "evidence",
+      "bytes": 132135,
       "domains": []
     },
     {
@@ -24179,6 +25019,59 @@
       ]
     },
     {
+      "path": "docs/qa/ledger.md",
+      "category": "document",
+      "bytes": 147358,
+      "domains": [],
+      "sha256": "b6861a952791cc92d4f9291cde0e4be7e4e5a75233789c2361565fb9ca615f06",
+      "lines": 1008,
+      "title": "QA 발견 누적 목록 (겹침 판정 원장)",
+      "summary": "이 문서는 지금까지 플레이 기록·감사·사용자 지적으로 **이미 기록된** QA 발견을 한곳에 모은 목록이다. 새 QA가 찾은 어색함과 개선점이 예전에 적힌 것과 같은 꼴인지 가리는 기준으로 쓴다. 새 QA는 이 목록과 겹치는 항목이 전체의 30%를 넘지 않아야 한다. 겹침은 글자가 아니라 **꼴**로 판정한다. 이를테면 이름과 장소만 바뀐 「죽은 사람이 다",
+      "role": "design-reference",
+      "headings": [
+        "QA 발견 누적 목록 (겹침 판정 원장)",
+        "읽은 출처",
+        "어색함·오류",
+        "반복",
+        "선택지",
+        "시간·나이",
+        "관계·호칭",
+        "성별",
+        "처지 무시",
+        "전지적 서술",
+        "결과 서술",
+        "죽은 사람·상태 모순",
+        "가족·가문 클리셰",
+        "세력 성격",
+        "경지·강함",
+        "무공·비급",
+        "특성",
+        "숫자·시스템 노출",
+        "문법·조사",
+        "이름",
+        "장소·거리",
+        "인연 후속",
+        "사건 연결",
+        "경제",
+        "전투",
+        "화면·UI",
+        "초상·그림",
+        "개선점",
+        "이야기 구조",
+        "처지와 자유도",
+        "인연",
+        "사문과 세력",
+        "경지·강함·특성",
+        "결과와 서술",
+        "수련·화면·엔딩·전투",
+        "자주 겹치는 갈래",
+        "어색함·오류 (235항목)",
+        "개선점 (68항목)",
+        "겹침이 잦은 꼴",
+        "2026-12-22 삶 QA 회차에서 더한 항목"
+      ]
+    },
+    {
       "path": "docs/realm-baseline.md",
       "category": "document",
       "bytes": 2819,
@@ -27798,6 +28691,37 @@
       ]
     },
     {
+      "path": "skills/muhyub-life-qa/SKILL.md",
+      "category": "skill",
+      "bytes": 13963,
+      "domains": [],
+      "sha256": "8213e566acafb59238651277da5d262ba5a3304ac6df02485b464fa23f552704",
+      "lines": 161,
+      "title": "Muhyub 삶 QA: 자동 QA와 직접 QA",
+      "summary": "2026-12-22 사용자 지시로 정한 절차다. QA 보고의 일반 규칙은 [QA 보고서 작성 규칙](../../docs/qa-report-workflow.md)을 따르고, 이 문서는 삶 단위 QA의 표본·읽는 법·기록 꼴을 정한다. 이 스킬을 불렀다고 고치기·푸시가 허용되지는 않는다. 사용자가 요청한 범위만 한다.",
+      "role": "procedure",
+      "headings": [
+        "Muhyub 삶 QA: 자동 QA와 직접 QA",
+        "0. 공통",
+        "0-1. 작업 위치",
+        "0-2. 출신과 특성 단계",
+        "0-3. 발견의 두 갈래와 기록 꼴",
+        "0-4. 겹침 규칙",
+        "1. 자동 QA (60생)",
+        "1-1. 돌리기",
+        "1-2. 정독",
+        "1-3. 산출",
+        "2. 직접 QA (36생)",
+        "2-1. 실제 화면 서버",
+        "2-2. 방침부터 정한다",
+        "2-3. 사건 단위 일지",
+        "2-4. 화면 캡처와 인물 이상",
+        "2-5. 클리셰 점검",
+        "2-6. 산출",
+        "3. 회차 마무리"
+      ]
+    },
+    {
       "path": "sources/backup/factions_before_anchors.js",
       "category": "archive",
       "bytes": 68356,
@@ -30199,6 +31123,26 @@
       "registrations": []
     },
     {
+      "path": "tools/qa_auto_lives.cjs",
+      "category": "tool",
+      "bytes": 5233,
+      "domains": [],
+      "sha256": "2e815e65aa7f544082b44dd3cf257df25097cc4bb19ec2485a240a623e1de13c",
+      "lines": 43,
+      "summary": "자동 QA 표본: 열두 출신 × 특성 단계 다섯(기본·하·중·상·극) = 예순 생을 끝까지 돌려 사람이 읽을 기록을 남긴다. 절차: skills/muhyub-life-qa/SKILL.md. 자동 진행(LIFE.autoPick)이므로 사람 플레이 감상이 아니다. 기록은 정독용 원문이다. 실행: node tools/qa_au",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa_blind_audit.cjs",
+      "category": "tool",
+      "bytes": 2273,
+      "domains": [],
+      "sha256": "421494165064c488f69ef7eeb91b41ff4bfcec1aa3b7f303c612afae6b2caa35",
+      "lines": 27,
+      "summary": "사용: node tools/qa_blind_audit.cjs <하위 에이전트 기록 폴더(.jsonl)> [생 id: 그 생의 전체 목록] 직접 QA 담당 기록에서, 한 명령 안에 pick을 여러 번 묶어 보낸 곳을 찾는다. 묶음의 둘째 이후 pick이 누른 갈림길(바로 앞 pick의 출력 끝에 보인 갈림길)이 「이번 달 ",
+      "registrations": []
+    },
+    {
       "path": "tools/qa_life_faces.js",
       "category": "tool",
       "bytes": 2253,
@@ -30219,6 +31163,28 @@
       "registrations": []
     },
     {
+      "path": "tools/qa_play.cjs",
+      "category": "tool",
+      "bytes": 4092,
+      "domains": [],
+      "sha256": "ebc63ea1eacc3205f7c0241140cb75279cd7111e8682e7761d2c68e1966908f4",
+      "lines": 41,
+      "summary": "직접 QA 조작기(tools/qa_play_server.cjs에 붙는다). 사람이 읽기 좋은 글로 상태를 보여 준다. node tools/qa_play.cjs new <id> <출신> <시드> [단계]     새 생(단계: 기본·하·중·상·극·흠, tools/qa_tiers.cjs) node tools/qa_play.cj",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa_play_server.cjs",
+      "category": "tool",
+      "bytes": 11199,
+      "domains": [],
+      "sha256": "a67e86e955e525f0ac7af6b3c1dad597b2fb0b285f2a65315a7309d5503e8b56",
+      "lines": 118,
+      "summary": "직접 QA용 실제 화면 서버(skills/muhyub-life-qa). 실제 v2 화면을 브라우저로 띄우고, 갈림길마다 사람이 고른 번호를 실제 선택 단추(choose)로 넣는다. 결과 대화창·지난 몇 해 묶음은 끝까지 넘기고(resNext), 그 사이 기록에 쌓인 글을 모두 돌려준다. 그림은 요청할 때 실제 화면을 찍는",
+      "registrations": [
+        "BOUT_ON"
+      ]
+    },
+    {
       "path": "tools/qa_realms.cjs",
       "category": "tool",
       "bytes": 3001,
@@ -30229,6 +31195,16 @@
       "registrations": []
     },
     {
+      "path": "tools/qa_tally.cjs",
+      "category": "tool",
+      "bytes": 3642,
+      "domains": [],
+      "sha256": "a98d6a1e3c03379630de8ab2ced9896020adb4254ff13e28e21dcde2a4c94aee",
+      "lines": 38,
+      "summary": "삶 QA 회차 집계(skills/muhyub-life-qa 0-4, 3장). 생마다 어색함·개선점의 새것·겹침 수와 비율, 자주 겹치는 갈래·이전 발견 번호를 센다. 실행: node tools/qa_tally.cjs <폴더>...   (예: artifacts/qa-auto/2026-12-22/reviews artifact",
+      "registrations": []
+    },
+    {
       "path": "tools/qa_tang_lives.cjs",
       "category": "tool",
       "bytes": 3022,
@@ -30236,6 +31212,16 @@
       "sha256": "207ade75773ff08d38957350a311ac0237985b4e3a2c4290f1bbd46b0b236ec1",
       "lines": 7,
       "summary": "Five complete engine playthroughs: choices are yielded (P.auto=false), policy-weighted, no forced survival.",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa_tiers.cjs",
+      "category": "tool",
+      "bytes": 5457,
+      "domains": [],
+      "sha256": "3bcfcebddb4ebecdd080fe47fd74e1a601773cc8ae44e65ffee9505860e07824",
+      "lines": 45,
+      "summary": "QA 표본의 특성 단계(skills/muhyub-life-qa). 2026-12-22 사용자: 출신마다 특성을 기본·하·중·상·극으로 차등해 QA한다. 특성 등급(하·중·상·극, docs/p34-trait-grades.md)은 아직 엔진에 없으므로, 단계는 특성의 품(하품·중품·상품·극품·천품)으로 나눈다. 기본 = 타고",
       "registrations": []
     },
     {
@@ -32198,6 +33184,18 @@
     {
       "source": "tools/p7_sim.js",
       "target": "data/eventbook.js",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/qa_auto_lives.cjs",
+      "target": "tools/qa_tiers.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/qa_play_server.cjs",
+      "target": "tools/qa_tiers.cjs",
       "kind": "literal-require",
       "exists": true
     },
