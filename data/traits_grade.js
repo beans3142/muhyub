@@ -11,27 +11,34 @@ const each = (n, f) => { for (const t of all()) if (t.n === n) f(t); };
 const fx = (n, o, drop) => each(n, t => { t.fx = Object.assign({}, t.fx || {}); for (const k of drop || []) delete t.fx[k]; Object.assign(t.fx, o); });
 
 // ---------- 1. 갈래 재능: 타고남, 등급별 (중 기준) ----------
-// 2026-12-22 사용자 예: 도재(하) = 도 무공 숙련 ×1.05 · 위력 ×1.05. 중 기준 ×1.15면 하 ×1.05 · 상 ×1.3 · 극 ×1.53
+// 2026-12-23 사용자: 다 똑같이 하지 말고, 치명적인 값은 조금만 움직여도 크니 작게, 같은 계열도 저마다 다르게.
+// 측정(docs/p34 10절, 서른 살 열 명): 주무공 위력 ×1.1 → 무위 +9% / 근골 ×1.1 → +3.7% / 오성 +2.8% / 갈래(힘·속도·맷집·기술) +0.9~1.8% / 세부는 무위 0, 판정만.
+//  그래서 위력(artPow)은 중 기준 ×1.2~1.3에서 멈추고, 갈래 배율은 그 몇 배를 줘야 같은 크기로 드러난다.
+//  병기마다 결이 다르다: 검은 익히는 눈(수련 빠름·기술), 도는 한 칼의 무게(위력·힘), 권은 몸이 무기(맷집), 창은 거리(거리감), 암기는 손과 눈(명중·속도),
+//  지법은 내력을 쏘는 손가락(기의 세부), 조법은 쥐는 힘. 진법·독공·음공은 무공 밖의 쓰임도 있다
 const TAL = {
-  검재: ['검', { bd: { '검로 정확': 6, 절삭력: 4 } }],
-  도재: ['도', { bd: { 절삭력: 6, 완력: 4 } }],
-  권재: ['권·장·각', { bd: { 타격력: 6, 골강도: 4 } }],
-  창재: ['창·봉', { bd: { 거리감: 6, 하체력: 4 } }],
-  '암기의 재능': ['암기', { check: { 명중: 10 }, bd: { '손끝 감각': 6, 초동: 4 } }],
-  '외가의 재능': ['외공', {}],
-  '진법의 재능': ['진법', {}],
-  '독공의 재능': ['독공', {}],
-  절대음감: ['음공', {}],
+  검재: ['검', 1.22, 1.35, { mult: { 기술: 1.08 }, bd: { '검로 정확': 8, '손끝 감각': 4 } }],
+  도재: ['도', 1.3, 1.2, { mult: { 힘: 1.08 }, bd: { 절삭력: 8, 완력: 5 } }],
+  권재: ['권·장·각', 1.24, 1.25, { mult: { 맷집: 1.08 }, bd: { 타격력: 8, 골강도: 5 } }],
+  창재: ['창·봉', 1.25, 1.22, { mult: { 기술: 1.04, 힘: 1.04 }, bd: { 거리감: 9, 하체력: 4 } }],
+  '암기의 재능': ['암기', 1.2, 1.32, { check: { 명중: 8 }, mult: { 속도: 1.06 }, bd: { '손끝 감각': 8, 초동: 5 } }],
+  '진법의 재능': ['진법', 1.25, 1.25, { check: { '진법·전술': 6 } }],
+  '독공의 재능': ['독공', 1.24, 1.3, { bd: { '독 내성': 14, '손끝 감각': 4 } }],
+  절대음감: ['음공', 1.2, 1.32, { bd: { 간파: 6, 반사신경: 4 } }],
 };
-for (const [n, [k, extra]] of Object.entries(TAL)) fx(n, Object.assign({ artTrain: [{ k, mul: 1.15 }], artPow: { [k]: 1.15 }, mastery: { [k]: 1 } }, extra));
-fx('경공의 재능', { artTrain: [{ k: '경공·신법·보법', mul: 1.15 }] });
-fx('내가의 재능', { artTrain: [{ k: '심법', mul: 1.15 }] });
+for (const [n, [k, pow, tr, extra]] of Object.entries(TAL)) fx(n, Object.assign({ artTrain: [{ k, mul: tr }], artPow: { [k]: pow }, mastery: { [k]: 1 } }, extra));
+// 외가의 재능(양날): 몸이 빨리 단련되고 외공이 세지나 내공은 느리다(예전 그대로) + 외공 위력
+fx('외가의 재능', { artPow: { 외공: 1.3 }, artTrain: [{ k: '외공', mul: 1.25 }] });
+// 경공의 재능: 몸이 가벼운 대신 힘이 조금 덜 실린다
+fx('경공의 재능', { artTrain: [{ k: '경공·신법·보법', mul: 1.35 }], mult: { 속도: 1.1, 힘: 0.97 }, check: { 도주: 12 } });
+// 내가의 재능: 내공이 쌓이는 빠르기(경지를 미는 축이라 계열 곡선이 완만하다)
+fx('내가의 재능', { ng: { 모두: { mul: 1.35 } }, artTrain: [{ k: '심법', mul: 1.25 }] });
 // 빠져 있던 갈래(무공 수가 많은데 재능이 없던 것): 지법·조법. 편(채찍)처럼 무공이 몇 없는 갈래는 만들지 않는다
 const NEWTAL = [
-  { id: 'b_zhital', n: '지재', k: '지', e: '손가락 끝으로 기운을 쏘고 혈을 찍는 지법을 남보다 빨리 익히고 강하게 펼친다', bd: { '손끝 감각': 6, '방출 제어': 4 } },
-  { id: 'b_zhuatal', n: '조재', k: '조', e: '잡고 꺾고 비트는 금나·조법을 남보다 빨리 익히고 강하게 펼친다', bd: { 악력: 6, '손끝 감각': 4 } },
+  { id: 'b_zhital', n: '지재', k: '지', pow: 1.28, tr: 1.22, e: '손가락 끝으로 기운을 쏘고 혈을 찍는 지법을 남보다 빨리 익히고 강하게 펼친다', mult: { '세부:기': 1.08 }, bd: { '손끝 감각': 8, '방출 제어': 5 } },
+  { id: 'b_zhuatal', n: '조재', k: '조', pow: 1.22, tr: 1.28, e: '잡고 꺾고 비트는 금나·조법을 남보다 빨리 익히고 강하게 펼친다', mult: { 힘: 1.05 }, bd: { 악력: 9, '손끝 감각': 4 } },
 ];
-for (const d of NEWTAL) if (G.TRAITS && !G.TRAITS.some(t => t.n === d.n)) G.TRAITS.push({ id: d.id, n: d.n, c: '재능', tier: '중품', good: 1, p: 10000, e: d.e, fx: { artTrain: [{ k: d.k, mul: 1.15 }], artPow: { [d.k]: 1.15 }, mastery: { [d.k]: 1 }, bd: d.bd } });
+for (const d of NEWTAL) if (G.TRAITS && !G.TRAITS.some(t => t.n === d.n)) G.TRAITS.push({ id: d.id, n: d.n, c: '재능', tier: '중품', good: 1, p: 10000, e: d.e, fx: { artTrain: [{ k: d.k, mul: d.tr }], artPow: { [d.k]: d.pow }, mastery: { [d.k]: 1 }, mult: d.mult, bd: d.bd } });
 // 「○○술 소질」은 같은 갈래 재능의 낮은 등급으로 합친다(2026-12-22 사용자: 특성이 너무 많고 너무 쉽게 붙는다). 재능이 조금 흔해지고 대부분 하로 난다
 const KNACK = { '검술 소질': '검재', '도술 소질': '도재', '창술 소질': '창재', '권술 소질': '권재', '각법 소질': '권재', '암기술 소질': '암기의 재능' };
 if (G.TRAITS_MINOR) for (let i = G.TRAITS_MINOR.length - 1; i >= 0; i--) if (KNACK[G.TRAITS_MINOR[i].n]) G.TRAITS_MINOR.splice(i, 1);
@@ -81,9 +88,19 @@ const ONE = {
 };
 for (const [n, o] of Object.entries(ONE)) fx(n, o, o.add ? ['stat'] : []); // 예전 자질 더하기(stat)는 add로 옮겼다
 // 등급이 있는 몸: 중 기준(옥면 하 +5 · 극 +52 ×1.5)
-fx('옥면', { add: { 풍모: 15 }, mult: { 풍모: 1.15 } }, ['stat']);
-fx('천생신력', { add: { 근골: 5 }, mult: { 힘: 1.3 } }, ['stat']);
-fx('철골', { mult: { 맷집: 1.25 } });
+fx('옥면', { add: { 풍모: 12 }, mult: { 풍모: 1.2 } }, ['stat']);
+// 몸의 결은 얻는 것과 드는 것이 같이 온다(2026-12-23 사용자 예: 강대한 기골이면 근력은 오르고 속도는 조금 내려도 된다). 드는 몫은 등급이 올라도 절반 빠르기로만 커진다(engine/life.js fxOne)
+fx('천생신력', { add: { 근골: 5 }, mult: { 힘: 1.35, 속도: 0.95 } }, ['stat']);
+fx('철골', { mult: { 맷집: 1.3, 유연: 0.94 } });
+fx('연골', { mult: { 유연: 1.2, 강골: 0.95 } });
+fx('무골', { add: { 근골: 8 }, mult: { 근골: 1.06 } }, ['stat']);
+fx('똑똑함', { add: { 오성: 4 }, mult: { 오성: 1.05 } }, ['stat']);
+fx('매의 눈', { mult: { 수읽기: 1.12 } });
+fx('빠른 회복', { mult: { 회복: 1.2 } });
+fx('장대한 체구', { mult: { 힘: 1.15, 맷집: 1.1, 속도: 0.94 } });
+fx('왜소한 체구', { mult: { 속도: 1.12, 유연: 1.08, 힘: 0.9 } });
+fx('타고난 속근', { mult: { 속도: 1.15, 맷집: 0.96 } });
+fx('천재', { add: { 오성: 12 }, mult: { 오성: 1.08 } }, ['stat']);
 
 // ---------- 3. 종류 ----------
 const ONE_POOL = new Set(['TRAITS_EVENT', 'TRAITS_COND', 'TRAITS_REALM']);
@@ -99,6 +116,24 @@ for (const pk of POOLS) for (const t of G[pk] || []) {
   else if (pk === 'TRAITS' || pk === 'TRAITS_MINOR') t.gk = CLASSIFY.grow.has(t.c) ? 'grow' : 'fixed';
   else t.gk = STATE_RX.test(t.n) ? 'state' : 'grow'; // 살면서 붙는 것: 몸에 밴 솜씨·버릇은 자라고, 처지는 등급이 없다
 }
+
+// 등급 곡선의 계열(engine/grade.js GR.CURVE). 그 특성의 무게가 실린 효과 열쇠로 가른다. 앞의 것이 먼저다
+//  흠 → 경지 축을 미는 것(내공 배율이 1보다 큼·내력·깨달음) → 무공 갈래를 가리키는 것 → 수련 속도(1보다 클 때) → 성정·마음 → 몸·얼굴 → 그 밖의 자람은 버릇 → 판정·생업
+const upQi = f => Object.values(f.ng || {}).some(v => (v && v.mul || 1) > 1);
+const up = v => (v && typeof v === 'object' ? v.mul || (v.gain && v.gain.mul) || 1 : 1) > 1;
+const family = t => {
+  const f = t.fx || {};
+  if (t.good === 0) return 'flaw';
+  if (upQi(f) || f.flow || f.flowMul || f.enlight) return 'axis';
+  if (t.lvBy === 'wpn' || f.artPow || (f.artTrain || []).some(a => a.k)) return 'art';
+  if (up(f.train) || f.curve || (f.artTrain || []).some(a => a.mul > 1) || up(f.real)) return 'axis';
+  if (CLASSIFY.grow.has(t.c)) return 'temper';
+  if (f.add || f.mult || f.bd || f.bdg || f.cap || f.bdcap || f.grow || f.stat) return 'body';
+  if (t.gk === 'grow') return 'temper';
+  return 'knack';
+};
+for (const pk of POOLS) for (const t of G[pk] || []) if (!t.gc && (t.gk === 'fixed' || t.gk === 'grow')) t.gc = family(t);
+G.TRAIT_FAMILY = family;
 
 // ---------- 4. 등급별 설명(중 기준 글 대신 등급마다 다른 한 줄) ----------
 const DEG = (what, how) => [`${what} 남보다 미세하게 빨리 익히고 조금 더 강하게 ${how}.`, `${what} 남보다 빨리 익히고 더 강하게 ${how}.`, `${what} 남보다 눈에 띄게 빨리 익히고 훨씬 강하게 ${how}.`, `${what} 남들이 따라올 수 없을 만큼 빨리 익히고 압도적으로 ${how}.`];

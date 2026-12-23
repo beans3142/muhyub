@@ -91,7 +91,8 @@ S.sibTitle = (P, n, b) => (b === 'sect' || b === 'monk') ? (S.senior(P, n, b) ? 
 // 내 능력치 가운데 위쪽 삼분의 일에 드는지로 「그 사람다운 것」을 본다
 S.top = (P, k) => { const v = Object.values(P.st || {}).filter(x => typeof x === 'number').sort((a, b) => b - a); if (!v.length || P.st[k] == null) return false; return P.st[k] >= v[Math.floor(v.length / 3)]; };
 S.me = P => {
-  const tr = new Set((P.traits || []).map(t => t.n)), tm = S.temper(P), b = S.bucket(P);
+  // 34단계: 등급이 있는 특성은 하(얕음)면 남 눈에 그런 사람으로 보이지 않는다. 중 이상이거나 등급 없는 몸만 센다
+  const tr = new Set((P.traits || []).filter(t => !LIFE.TG || (LIFE.TG.lv(P, t) || 2) >= 2).map(t => t.n)), tm = S.temper(P), b = S.bucket(P);
   const has = (...l) => l.some(x => tr.has(x));
   return Object.assign({}, tm, {
     big: has('장대한 체구', '패왕지체', '금강지체') || (S.top(P, '근력') && S.top(P, '강골') && !has('왜소한 체구')),

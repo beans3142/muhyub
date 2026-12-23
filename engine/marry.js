@@ -16,7 +16,9 @@ const I = () => LIFE._in;
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
 const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
-const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;
+const ok = (P, k, dc, b, label) => I().check(P, k, dc, b || 0, label || '').ok;
+// 처가 일 판정에는 라벨을 붙인다: 데릴사위·집안을 이은 사위의 check{처가}가 여기서만 읽힌다(2026-12-23 감사: 라벨이 없어 한 번도 걸리지 않던 것)
+const okH = (P, k, dc, b) => ok(P, k, dc, b, '처가 일');
 const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
 const has = (n, r) => (n.rels || []).includes(r);
 const alive = n => n && n.alive !== false && !n.missing && !n.captive;
@@ -160,12 +162,12 @@ const UX_EV = [
   { t: '처가의 눈칫밥', need: (P, h) => P.year - h.y <= 4, pre: P => ({ c: npc(P, pk(P, ['처남', '처가의 사촌 처남', '처가 종친 어른']), 'm', { band: [-1, 1] }) }),
     s: (P, sp, c, h) => `${h.house}의 잔칫날. ${c.c.role} ${J(c.c.name, '이가')} 술잔을 들고 모두 들으라는 듯 말했다. "밥값은 하시는가, 우리 집 데릴사위께서는." 몇이 웃었다. ${J(sp.name, '이가')} 고개를 숙였다.`,
     o: [{ t: '웃어넘긴다', go: function* (P, sp, c, h) { bump(sp, 6); h.face -= 2; say(P, '웃으며 술잔을 받았다. 그날 밤 아내가 내 손을 오래 잡고 있었다.', 'muted'); } },
-      { t: '솜씨로 대답한다', h: '생업·무공 판정. 붙으면 처가 체면이 크게 오른다', go: function* (P, sp, c, h) { const k = P.realm >= 2 ? '무공' : '생업'; if (ok(P, k, 55)) { h.face += 15; bump(sp, 8); say(P, k === '무공' ? '마당에 나가 잔칫상 촛불을 손바람으로 하나씩 껐다. 웃음소리가 뚝 그쳤다.' : '그해 처가 장부를 맡아 빠진 돈을 찾아냈다. 잔칫날 웃던 이들이 이듬해에는 먼저 인사를 했다.', 'ok'); } else { h.face -= 8; say(P, '보여 주려다 망신만 샀다. 웃음소리가 더 커졌다.', 'ng'); } } },
+      { t: '솜씨로 대답한다', h: '생업·무공 판정. 붙으면 처가 체면이 크게 오른다', go: function* (P, sp, c, h) { const k = P.realm >= 2 ? '무공' : '생업'; if (okH(P, k, 55)) { h.face += 15; bump(sp, 8); say(P, k === '무공' ? '마당에 나가 잔칫상 촛불을 손바람으로 하나씩 껐다. 웃음소리가 뚝 그쳤다.' : '그해 처가 장부를 맡아 빠진 돈을 찾아냈다. 잔칫날 웃던 이들이 이듬해에는 먼저 인사를 했다.', 'ok'); } else { h.face -= 8; say(P, '보여 주려다 망신만 샀다. 웃음소리가 더 커졌다.', 'ng'); } } },
       { t: '맞받아친다', go: function* (P, sp, c, h) { I().meet(P, c.c, '처가 사람'); c.c.grudge = (c.c.grudge || 0) + 1; bump(sp, -4); h.face -= 4; say(P, `"그 밥, 처남 몫까지 내가 벌었소." ${J(c.c.name, '이가')} 얼굴이 붉어져 자리를 떴다. 처가에서는 버릇없다는 말이 돌았다.`, 'muted'); } }] },
   { t: '장인의 시험', need: (P, h) => !!byId(P, h.fa) && alive(byId(P, h.fa)), pre: P => ({ job: pk(P, ['소작료를 떼먹은 마름', '물건값을 미루는 거래처', '처가 땅의 경계를 넘보는 이웃']) }),
     s: (P, sp, c, h) => `장인 ${J(byId(P, h.fa).name, '이가')} 나를 불렀다. "${c.job} 일을 자네가 맡아 보게." 처가 사람들이 지켜보고 있다.`,
-    o: [{ t: '셈을 따져 바르게 처리한다', h: '지략', go: function* (P, sp, c, h) { const fa = byId(P, h.fa); if (ok(P, '지략', 50)) { h.face += 12; bump(fa, 10); say(P, '장부를 맞추고 증인을 세웠다. 장인이 처음으로 "됐네" 하고 말했다.', 'ok'); } else { h.face -= 6; say(P, '서툴렀다. 일은 끝났지만 처가 몫이 줄었다.', 'ng'); } } },
-      { t: '처가 몫을 늘리려 수를 쓴다', h: '성향이 기운다', go: function* (P, sp, c, h) { yield* I().applyFx(P, ['align-5']); if (ok(P, '눈치', 50)) { h.face += 16; P.wealth += 2; say(P, '상대를 몰아붙여 받을 것보다 더 받아 냈다. 장인은 흡족해했고, 고을에는 처가 사위가 독하다는 말이 났다.', 'ok'); } else { h.face -= 10; say(P, '수가 들통났다. 처가 이름에 먹칠을 했다.', 'ng'); } } },
+    o: [{ t: '셈을 따져 바르게 처리한다', h: '지략', go: function* (P, sp, c, h) { const fa = byId(P, h.fa); if (okH(P, '지략', 50)) { h.face += 12; bump(fa, 10); say(P, '장부를 맞추고 증인을 세웠다. 장인이 처음으로 "됐네" 하고 말했다.', 'ok'); } else { h.face -= 6; say(P, '서툴렀다. 일은 끝났지만 처가 몫이 줄었다.', 'ng'); } } },
+      { t: '처가 몫을 늘리려 수를 쓴다', h: '성향이 기운다', go: function* (P, sp, c, h) { yield* I().applyFx(P, ['align-5']); if (okH(P, '눈치', 50)) { h.face += 16; P.wealth += 2; say(P, '상대를 몰아붙여 받을 것보다 더 받아 냈다. 장인은 흡족해했고, 고을에는 처가 사위가 독하다는 말이 났다.', 'ok'); } else { h.face -= 10; say(P, '수가 들통났다. 처가 이름에 먹칠을 했다.', 'ng'); } } },
       { t: '사정을 들어 보고 너그럽게 마무리한다', go: function* (P, sp, c, h) { yield* I().applyFx(P, ['align+4']); h.face += 3; bump(sp, 5); say(P, '상대 사정을 듣고 나눠 갚게 했다. 장인은 혀를 찼지만, 아내는 잘했다고 했다.', 'muted'); } }] },
   { t: '처가를 나올까', need: (P, h) => h.face < 20 && P.year - h.y >= 3,
     s: (P, sp, c, h) => `처가에서 지낸 지 ${P.year - h.y}년. 밥상머리에서도 마당에서도 내 자리는 늘 끝이다. ${J(sp.name, '이가')} 먼저 말을 꺼냈다. "우리, 나가서 살까요."`,
@@ -199,7 +201,7 @@ function* uxYear(P) {
     }
     yield* ask(P, '장인의 임종', `장인 ${J(fa.name, '이가')} 세상을 떠났다. 상을 치르자마자 ${rival.role} ${J(rival.name, '이가')} 종친들을 끌고 와 말했다. "데릴사위가 무슨 상속인가. 이 집은 ${ux.sur}씨 핏줄이 잇는다."`, rival, [
       { t: '아내 몫만 받고 물러난다', go: function* (P) { h.ux = null; P.wealth += 4; bump(sp, 4); say(P, '아내 몫의 논 몇 마지기와 패물을 받아 처가를 나왔다. 처가살이가 그렇게 끝났다.', 'muted'); } },
-      { t: '종친들 앞에서 따진다', h: '언변. 처가 체면이 높을수록 유리하다', go: function* (P) { if (ok(P, '언변', 60, (ux.face - 40) / 3)) { h.ux = null; P.wealth += 12; gain(P, '집안을 이은 사위', '종친들 앞에서 처가를 지켜 냈다'); say(P, `그동안 처가 살림을 일으킨 장부를 펼쳐 보였다. 종친 어른 하나가 "장인이 사람은 제대로 봤군" 하고 일어섰다. ${J(rival.name, '은는')} 말없이 나갔다.`, 'ok'); I().meet(P, rival, '처가 사람'); rival.grudge = 1; } else { h.ux = null; P.wealth += 1; bump(sp, -5); I().meet(P, rival, '처가 사람'); rival.grudge = 1; say(P, '말이 통하지 않았다. 종친들은 등을 돌렸고, 빈손이나 다름없이 처가를 나왔다.', 'ng'); } } },
+      { t: '종친들 앞에서 따진다', h: '언변. 처가 체면이 높을수록 유리하다', go: function* (P) { if (okH(P, '언변', 60, (ux.face - 40) / 3)) { h.ux = null; P.wealth += 12; gain(P, '집안을 이은 사위', '종친들 앞에서 처가를 지켜 냈다'); say(P, `그동안 처가 살림을 일으킨 장부를 펼쳐 보였다. 종친 어른 하나가 "장인이 사람은 제대로 봤군" 하고 일어섰다. ${J(rival.name, '은는')} 말없이 나갔다.`, 'ok'); I().meet(P, rival, '처가 사람'); rival.grudge = 1; } else { h.ux = null; P.wealth += 1; bump(sp, -5); I().meet(P, rival, '처가 사람'); rival.grudge = 1; say(P, '말이 통하지 않았다. 종친들은 등을 돌렸고, 빈손이나 다름없이 처가를 나왔다.', 'ng'); } } },
       { t: '아내에게 맡긴다', go: function* (P) { if ((sp.bond || 0) >= 55) { h.ux = null; P.wealth += 9; bump(sp, 10); say(P, `${J(sp.name, '이가')} 상복 차림으로 종친들 앞에 섰다. "아버지 뜻은 제가 압니다." 그 말에 아무도 대들지 못했다.`, 'ok'); } else { h.ux = null; P.wealth += 3; say(P, `${J(sp.name, '은는')} 종친들 앞에서 말을 잇지 못했다. 몫은 반으로 줄었다.`, 'muted'); } } },
     ]);
     return true;

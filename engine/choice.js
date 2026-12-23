@@ -28,16 +28,18 @@ const G_ = typeof window !== 'undefined' ? window : globalThis;
 const BENT_PRI = c => c._bent ? 0 : !c._src ? 1 : c._src === 'tmp' || c._src === 'fac' ? 2 : 3;
 // 성정이 막는 손. b: 성정 값(engine/bent.js, 0~100), so: 판세(engine/standoff.js)
 function gateBlock(P, so) {
-  const b = LIFE.BENT ? LIFE.BENT.of(P) : {}, out = new Set(), hasT = n => (P.traits || []).some(x => x.n === n);
+  const b = LIFE.BENT ? LIFE.BENT.of(P) : {}, out = new Set();
+  // 34단계: 성정 특성은 깊이(하·중·상·극)만큼 손을 막는다. 하는 크게 몰릴 때만, 극은 웬만하면 늘. 없으면 0, 등급 없는 것은 중으로 본다
+  const lvT = (...ns) => { let v = 0; for (const n of ns) { const t = (P.traits || []).find(x => x.n === n); if (t) v = Math.max(v, LIFE.TG ? LIFE.TG.lv(P, t) || 2 : 2); } return v; };
   const eyes = so ? so.eyes : 1, gap = so ? so.gap : null;
-  // 불같은 사람은 보는 눈 앞에서 물러서지 못한다
-  if ((b.hot >= 60 || hasT('불같음')) && eyes >= 2) out.add('물러남');
-  // 겁 많은 사람은 강한 상대에게 칼을 들지 못한다
-  if ((b.timid >= 60 || hasT('겁') || hasT('새가슴')) && gap != null && gap <= -1) { out.add('칼'); out.add('모질게'); out.add('죽임'); }
-  // 오만한 사람은 아랫사람에게 윗선을 찾지 않는다
-  if ((b.proud >= 60 || hasT('오만')) && gap != null && gap >= 1) out.add('윗선');
-  // 냉정한 사람은 앞뒤 없이 받아들이지 않는다
-  if ((b.cold >= 70 || hasT('냉정')) && so && so.stake >= 3) out.add('받아들임');
+  // 불같은 사람은 보는 눈 앞에서 물러서지 못한다: 하 셋 이상 · 중 둘 · 상 이상 한 사람만 봐도
+  const hot = lvT('불같음'); if ((b.hot >= 60 && eyes >= 2) || (hot && eyes >= [0, 3, 2, 1, 1][hot])) out.add('물러남');
+  // 겁 많은 사람은 강한 상대에게 칼을 들지 못한다: 하 두 칸 위 · 중 한 칸 위 · 상 이상은 비슷한 상대에게도
+  const tim = lvT('겁', '새가슴'); if (gap != null && ((b.timid >= 60 && gap <= -1) || (tim && gap <= [0, -2, -1, 0, 0][tim]))) { out.add('칼'); out.add('모질게'); out.add('죽임'); }
+  // 오만한 사람은 아랫사람에게 윗선을 찾지 않는다: 하 두 칸 아래 · 중 한 칸 아래 · 상 이상은 비슷한 사람에게도
+  const pr = lvT('오만'); if (gap != null && ((b.proud >= 60 && gap >= 1) || (pr && gap >= [0, 2, 1, 0, 0][pr]))) out.add('윗선');
+  // 냉정한 사람은 앞뒤 없이 받아들이지 않는다: 하 큰 판 · 중 걸린 게 있으면 · 극은 작은 일에도
+  const co = lvT('냉정'); if (so && ((b.cold >= 70 && so.stake >= 3) || (co && so.stake >= [0, 4, 3, 2, 1][co]))) out.add('받아들임');
   return out;
 }
 CHX.gateBlock = gateBlock;

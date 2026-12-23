@@ -37,11 +37,17 @@ D.fightSit = function (P, opts) {
   const words = (opts.sit || []).join(' ') + (opts.lethal ? ' 생사결 첫 합' : '') + (opts.spar ? ' 대회·비무 지켜보는 눈이 많은' : '');
   const m = mainArt(P), ak = m && m.def.k;
   let v = 0;
-  for (const c of fxAll(P, 'check')) for (const [k, w] of Object.entries(c)) {
-    if (typeof w !== 'number' || k === '싸움' || k === '비무') continue;
-    const parts = k.split(/[·:, ]/);
-    const hit = (words && parts.some(z => z.length >= 2 && words.includes(z))) || (ak && k.includes('·') && parts.includes(ak));
-    if (hit) { v += w / 2; const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
+  // 2026-12-23 특성 감사: 무공 종류 열쇠(암기·기습 회피 같은)는 싸움(life.js kindCk)이 이미 더한다. 여기서 다시 반을 더해 신속이 +22.5%가 됐다. 여기서는 싸움 자리의 낱말만 읽고,
+  // 한 특성 안에서는 같은 쪽으로 가장 큰 것 하나만 센다(check와 같은 규칙)
+  for (const c of fxAll(P, 'check')) {
+    let up = 0, dn = 0, ku = null, kd = null;
+    for (const [k, w] of Object.entries(c)) {
+      if (typeof w !== 'number' || !w || k === '싸움' || k === '비무') continue;
+      const parts = k.split(/[·:, ]/);
+      if (!(words && parts.some(z => z.length >= 2 && z !== ak && words.includes(z)))) continue;
+      if (w > up) { up = w; ku = k; } else if (w < dn) { dn = w; kd = k; }
+    }
+    for (const [k, w] of [[ku, up], [kd, dn]]) if (k) { v += w / 2; const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
   }
   return v;
 };
@@ -64,7 +70,12 @@ D.traitChoices = function (P, t, chs, npc) {
   const tradeEv = t.src === '생업' || t.src === '생업관문';
   const l = (G.TRAIT_CHOICES || []).filter(c => hasTrait(P, c.tr) && !(c.off && c.off.test(text)) /* 그 특성 길이 거꾸로 서는 글(물에 빠진 게 나인데 「물속으로 뛰어든다」, 2026-12-21) */ && (c.tr!=='효심'||I().familyOf(P).some(n=>n.alive!==false&&n.rels.some(r=>['아버지','어머니'].includes(r))&&(!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'))) && !(tradeEv && c.tr === '손버릇' && P.career !== 'thief') /* 내 송아지·볍씨를 팔고 사는 장터에서 슬쩍하기는 길이 아니다(2026-12-04) */ && c.on.test(text) && (c.c !== '싸움' || fightOk) && (!c.need || cond(P, c.need, npc)) && !chs.some(x => x.t === c.t));
   if (!l.length) return [];
-  const c = I().pk(P, l);
+  // 34단계(2026-12-23 사용자: 판정 기준·선택지 등장 기준도 등급을 따라야): 그 특성이 얕으면(하) 길이 잘 떠오르지 않고, 깊을수록 늘 떠오르며 판정도 쉽다
+  //  하 열에 넷 남짓 · 중 열에 여덟 · 상·극·등급 없는 몸은 늘. 난이도는 한 등급에 6씩(하 +6 · 중 0 · 상 −6 · 극 −12)
+  const GR = LIFE.TG, lvOf = c => { const t0 = P.traits.find(x => x.n === c.tr) || P.traits.find(x => hasTrait({ traits: [x] }, c.tr)); return !GR || !t0 ? 2 : GR.lv(P, t0) || 3; };
+  const l2 = l.filter(c => { const v = lvOf(c); return v >= 3 || P.R() < (v === 2 ? 0.8 : 0.45); });
+  if (!l2.length) return [];
+  const c0 = I().pk(P, l2), lvC = lvOf(c0), c = c0.dc ? Object.assign({}, c0, { dc: Math.max(5, c0.dc - 6 * (lvC - 2)) }) : c0;
   if(c.tr==='왜소증'){
     const target=chs.find(x=>/기어|잠입|빠져나|몰래 들어|숨어 들어|틈으로/.test(x.t));
     if(!target)return [];
@@ -1381,7 +1392,7 @@ D.yearEnd = function (P, sch) {
     '낭인으로 강호를 떠돈다': '혼자 떠돌게 될 것 같다', '글공부로 벼슬길에': '붓으로 길을 찾게 될 것 같다', '절이나 도관에 든다': '속세와 멀어질 것 같다', '뒷골목 방회': '뒷골목에 발을 들일 것 같다',
   };
   const SUFFIX = [[/깎인다$/, '깎일 것 같다'], [/깨진다$/, '깨질 것 같다'], [/늘어난다$/, '늘어날 것 같다'], [/가까워진다$/, '가까워질 것 같다'], [/흔들린다$/, '흔들릴 것 같다'], [/틀어진다$/, '틀어질 것 같다'], [/된다$/, '될 것 같다'], [/진다$/, '질 것 같다'], [/있다$/, '있을 것 같다'], [/없다$/, '없을 것 같다']];
-  const SHARP = { '눈치 빠름': 35, '눈치 빠른 아이': 25, '늙은 여우': 40, '노강호': 30, '강호 견문': 20, '전략가의 머리': 30, '육감': 20, '의심': 10, '의심의 눈': 10, '천하를 본 눈': 15, '똑똑함': 20, '천재': 25, '열린 귀': 20,
+  const SHARP = { '눈치 빠름': 35, '꿰뚫어 보는 눈': 40, /* 눈치 빠름이 거듭난 것(2026-12-23 감사: 거듭나면 +35가 0이 되던 것) */ '눈치 빠른 아이': 25, '늙은 여우': 40, '노강호': 30, '강호 견문': 20, '전략가의 머리': 30, '육감': 20, '의심': 10, '의심의 눈': 10, '천하를 본 눈': 15, '똑똑함': 20, '천재': 25, '열린 귀': 20,
     '둔감': -30, '멍청함': -40, '경계선 지능': -30, '천치': -50, '순진함': -15, '세상 물정 모름': -20, '사람을 잘 믿음': -10, '귀가 얇음': -10, '노망기': -30 };
   // 22단계(docs/p22-events.md 4장): 같은 사건도 눈치에 따라 읽히는 것이 다르다.
   // 눈치 60 이상(스물다섯 살의 위 2할쯤)은 짐작으로, 85 이상은 확신으로 말한다. 거짓은 말하지 않는다: 실제로 있는 것만 읽는다

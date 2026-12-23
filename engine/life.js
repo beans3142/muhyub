@@ -430,15 +430,18 @@ const FX_SCALE_KEYS = new Set(['check', 'cap', 'grow', 'train', 'enlight', 'mast
 // 값 자체가 배율인 표(34단계): 등급은 1을 넘는(모자라는) 몫에 곱한다
 const FX_MULMAP = new Set(['mult', 'artPow', 'bdg', 'wpn', 'mul', 'eventRate']);
 const fxMemo = new Map();
-function scaleFx(v, k) {
-  if (k === 1 || v == null) return v;
-  if (typeof v === 'number') return v * k;
-  if (Array.isArray(v)) return v.map(x => scaleFx(x, k));
-  if (typeof v === 'object') { const o = {}; for (const [a, b] of Object.entries(v)) o[a] = a === 'mul' || a === 'rate' ? (typeof b === 'number' ? 1 + (b - 1) * k : b) : scaleFx(b, k); return o; }
+// kn: 좋은 특성의 드는 값(근력을 올리고 속도를 조금 깎는 몸 같은 것, 2026-12-23 사용자)은 등급이 오를 때 얻는 몫의 절반 빠르기로만 커진다. 해로운 특성·양날은 그대로
+const FX_SOFT = new Set(['add', 'mult', 'artPow', 'bd', 'bdg', 'bdcap', 'check', 'cap', 'grow', 'stat', 'career']);
+const softK = k => (k <= 1 ? k : 1 + (k - 1) * 0.5);
+function scaleFx(v, k, kn = k) {
+  if ((k === 1 && kn === 1) || v == null) return v;
+  if (typeof v === 'number') return v * (v < 0 ? kn : k);
+  if (Array.isArray(v)) return v.map(x => scaleFx(x, k, kn));
+  if (typeof v === 'object') { const o = {}; for (const [a, b] of Object.entries(v)) o[a] = a === 'mul' || a === 'rate' ? (typeof b === 'number' ? Math.max(0.05, 1 + (b - 1) * (b < 1 ? kn : k)) : b) : scaleFx(b, k, kn); return o; } // 배율은 0.05 아래로 내려가지 않는다(늦된 아이 수련 ×0.5가 극에서 음수가 되던 것, 2026-12-23 감사)
   return v;
 }
-function scaleMulMap(v, k) { if (typeof v === 'number') return Math.max(0.05, 1 + (v - 1) * k); if (v && typeof v === 'object') { const o = {}; for (const [a, b] of Object.entries(v)) o[a] = scaleMulMap(b, k); return o; } return v; }
-function fxOne(P, t, key, v, tag) { const k = tMult(P, t); if (k === 1 || !FX_SCALE_KEYS.has(key)) return v; const mk = t.n + '|' + k + '|' + key + tag; let r = fxMemo.get(mk); if (r === undefined) { r = FX_MULMAP.has(key) ? scaleMulMap(v, k) : scaleFx(v, k); fxMemo.set(mk, r); } return r; }
+function scaleMulMap(v, k, kn = k) { if (typeof v === 'number') return Math.max(0.05, 1 + (v - 1) * (v < 1 ? kn : k)); if (v && typeof v === 'object') { const o = {}; for (const [a, b] of Object.entries(v)) o[a] = scaleMulMap(b, k, kn); return o; } return v; }
+function fxOne(P, t, key, v, tag) { const k = Math.round(tMult(P, t) * 1000) / 1000; if (k === 1 || !FX_SCALE_KEYS.has(key)) return v; const mk = t.n + '|' + k + '|' + key + tag; let r = fxMemo.get(mk); if (r === undefined) { const kn = t.good === 1 && FX_SOFT.has(key) ? softK(k) : k; r = FX_MULMAP.has(key) ? scaleMulMap(v, k, kn) : scaleFx(v, k, kn); if (fxMemo.size > 200000) fxMemo.clear(); fxMemo.set(mk, r); } return r; }
 LIFE.fxOf = (P, t, key) => { const v = (t.fx || {})[key]; return v == null ? v : fxOne(P, t, key, v, ''); }; // 특성 하나의 효과(등급을 거친 값)
 // 나이 구간 효과(fx.age = [{from, to, 키: 값}], 2026-12-06): 소년등과 20세까지 train ×2·40세부터 ×0.6, 늦된 아이 15세까지 ×0.5 등은 그 나이에만 켠다
 const fxAll = (P, key) => { const out = []; for (const t of P.traits) { const fx = t.fx || {}; if (fx[key] != null) out.push(fxOne(P, t, key, fx[key], '')); if (fx.age) for (let i = 0; i < fx.age.length; i++) { const w = fx.age[i]; if (w[key] != null && (w.from == null || P.age >= w.from) && (w.to == null || P.age <= w.to)) out.push(fxOne(P, t, key, w[key], '@' + i)); } } return out; };
@@ -581,7 +584,7 @@ function statMod(P, stat) {
 LIFE.statMod = statMod;
 // T60(2026-12-08): 특성 check{열쇠}가 판정에 닿는 규칙. 예전에는 두 글자 이상 낱말만 라벨에서 찾아서 「밤」「길」「독」이 끝내 걸리지 않았고,
 // 「위협」「통솔」「교습」처럼 판정 쪽 이름(위압·이끌·가르)과 다른 열쇠도 걸리지 않았다. 한 글자 열쇠는 라벨의 꼬리표 낱말과 통째로 맞춘다.
-const CK_ALIAS = { 위협: /위압|겁을|으름장|기세로/, 통솔: /이끌|지휘|수하/, 용인: /이끌|맡긴다|자리에 앉/, 교습: /가르/, 관상: /간파|속내|얼굴을 살핀/, 제약: /영약|약을 짓|제작/, 잠입: /잠입|숨어든/, 야행: /야행|밤길/ };
+const CK_ALIAS = { 위협: /위압|겁을|으름장|기세로/, 통솔: /이끌|지휘|수하/, 용인: /이끌|맡긴다|자리에 앉/, 교습: /가르/, 관상: /속임수 간파|배신 간파|속내|얼굴을 살핀/, 제약: /영약|약을 짓|단약|제약/, 잠입: /잠입|숨어든/, 야행: /야행|밤길/ };
 const ART_KEYS = new Set(['검', '도', '창', '봉', '권', '장', '각', '지법', '암기', '편', '곤']);
 // 2026-12-15 특성 감사: 낱말 일부만 맞아도 걸려서 선골의 「등선 사건 +25」가 「사건」 꼬리표가 붙은 모든 판정에, 낙인의 「평판 상한 −50」이 「상한 음식」 판정에 붙었다.
 // 이제 열쇠 전체가 라벨에 있거나, 흔한 낱말(사건·간파·상대·관문·무공…)을 뺀 열쇠 낱말이 라벨의 낱말과 통째로 같을 때만 건다
@@ -612,7 +615,13 @@ function check(P, stat, dc, extra = 0, label = '') {
   const ctx = `${stat || ''} ${label || ''}`; P._lastCk = ctx;
   // 특성마다 판정에 보탠 값을 따로 모은다(결과를 뒤집었으면 아래에서 한 줄을 남긴다)
   const trMod = [];
-  for (const c of fxAll(P, 'check')) for (const [k, v] of Object.entries(c)) if (typeof v === 'number' && ckMatch(P, k, stat, label, ctx)) { mod += v; trMod.push(v); const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
+  // 2026-12-23 특성 감사: 사건 꼬리표는 묶음으로 붙어(기습·매복·암습…) 한 특성의 열쇠 여럿이 한 판정에 겹쳐 걸렸다(야맹증 −10이 −30, 승부사 +10이 +20).
+  // 한 특성 안에서는 같은 쪽(더함·뺌)으로 가장 큰 것 하나씩만 센다. 다른 특성끼리는 그대로 더한다
+  for (const c of fxAll(P, 'check')) {
+    let up = 0, dn = 0, ku = null, kd = null;
+    for (const [k, v] of Object.entries(c)) if (typeof v === 'number' && v && ckMatch(P, k, stat, label, ctx)) { if (v > up) { up = v; ku = k; } else if (v < dn) { dn = v; kd = k; } }
+    for (const [k, v] of [[ku, up], [kd, dn]]) if (k) { mod += v; trMod.push(v); const h = P.ckHit || (P.ckHit = {}); h[k] = (h[k] || 0) + 1; }
+  }
   if (LIFE.TF) { const TFx = LIFE.TF; if (/정보/.test(ctx) && TFx.special(P, '정보 +5')) mod += 5; if (/비밀 유지/.test(ctx) && TFx.special(P, '비밀 누설')) mod -= 10; if (/영물/.test(ctx) && TFx.special(P, '영물과 말이 통함')) mod += 20; if (/훔쳐 배우기|한 번 본 초식/.test(ctx) && TFx.special(P, '본 무공을')) mod += 30; if (/취기/.test(ctx)) mod -= 10 * (1 - TFx.mul(P, '주독 문턱')); }
   if (P.hurt) mod -= [0, 5, 10, 20][P.hurt];
   if (P.wounds && P.wounds.length) mod -= woundPartCk(P, ctx); // 다친 자리가 쓰이는 판정은 더 어렵다(팔: 병기·손재주, 다리: 경공·도주, 몸통: 운기, 얼굴: 사람을 대할 때)
@@ -1442,7 +1451,11 @@ function* fight(P, n, opts = {}) {
   const [m, tilt] = RESOLVE[res];
   // 특성(9-26): inner는 무위 배율, outer는 상황 배율(평균으로 절반만), resolve는 생사결에서 기세, check의 싸움·비무
   // outer{when}: 조건이 맞는 싸움에서만 곱한다(2026-12-15 특성 감사: 조건을 버리고 모든 싸움에 곱해 「궁지의 쥐」가 늘 강했다)
-  const OUTER_WHEN = { '첫 합 결판': o => !!o.lethal, '도주할 수 없을 때': o => !!o.forced, '긴 싸움': o => (o.men || 0) >= 3 || !!o.war, '동료가 다치면': o => !!(o.ally || o.squad), '남을 지키는 싸움에서': o => !!o.guard || /지키|호위|막아/.test((o.sit || []).join(' ')) };
+  // 2026-12-23 특성 감사: men·war·ally·squad·guard를 넘기는 싸움 호출이 없어 아래 셋이 한 번도 켜지지 않았다. 사건 꼬리표(data/situations.js)로도 읽는다
+  const sitHas = (o, w) => (o.sit || []).includes(w);
+  // 긴 싸움: 상대가 무리를 끌고 왔거나(n.men) 전장. 동료가 다치면: 곁에 길동무가 있거나(engine/depth.js compOf) 판에 같이 선 사람이 있을 때
+  const withComp = () => { const c = LIFE.D && LIFE.D.compOf ? LIFE.D.compOf(P) : null; return !!(c && c.id !== n.id && c.alive !== false); };
+  const OUTER_WHEN = { '첫 합 결판': o => !!o.lethal, '도주할 수 없을 때': o => !!o.forced, '긴 싸움': o => (o.men || 0) >= 3 || (n.men || 0) >= 3 || !!o.war || !!o.battle || sitHas(o, '여럿을 상대'), '동료가 다치면': o => !o.spar && (!!(o.ally || o.squad || o.boutAlly) || sitHas(o, '동료와 함께면') || withComp()), '남을 지키는 싸움에서': o => !!o.guard || sitHas(o, '지키는 싸움') };
   const outer = fxAll(P, 'outer').flat().reduce((x, o) => x * (o && o.when && !(OUTER_WHEN[o.when] && OUTER_WHEN[o.when](opts)) ? 1 : (o && o.mul) || 1), 1);
   const rsv = (opts.lethal ? fxAll(P, 'resolve').reduce((x, v) => x + (typeof v === 'number' ? v : 0), 0) : 0) * (P.hurt >= 2 && LIFE.TF ? LIFE.TF.mul(P, '중상·위중이거나 승률 30% 미만일 때 결단배율') : 1); // 위기에 강함
   const mk0 = (mainArt(P) || { def: {} }).def.k, kindCk = c => Object.entries(c).reduce((x, [k, v]) => x + (typeof v === 'number' && k !== '싸움' && k !== '비무' && mk0 && k.split('·').includes(mk0) ? v : 0), 0); // 손이 큼(권·장)처럼 무공 종류로 적은 것
@@ -1939,7 +1952,7 @@ const EVENT_RE = {
   '원수': /원수|복수|설욕/, '귀인': /귀인|은인|뜻밖의 도움/,
   '작은 불행': /소매치기|도둑|잃어버|넘어져|발목을 삐/, '출생의 비밀': /출생|친부|친모|혈통|핏줄의 비밀/,
   '귀신': /귀신|원혼|흉가|도깨비/, '배신 유혹': /배신|매수|뇌물|밀고|돌아서라는/,
-  '무리한 결투': /결투|도전장|생사결|비무를 청/, '위험한 탐색': /폐허|금지된|흉가|동굴|옛 무덤|고분/,
+  '무리한 결투': /결투|도전장|생사결|비무를 청/, '노름': /노름|도박|투전|주사위|판돈/, '위험한 탐색': /폐허|금지된|흉가|동굴|옛 무덤|고분/,
 };
 const CAREER_ALIAS = { 기예: ['artist', 'troupe'], 학자: ['scholar'], 표행: ['merchant', 'hunter', 'herb'] };
 LIFE.EVENT_RE = EVENT_RE; LIFE.careerIs = (k, c) => careerIs(k, c);
@@ -2382,7 +2395,7 @@ function* birth(P) {
   if (o.aptFavor && o.aptFavor in P.apt) { const again = (d6(P) + d6(P) + d6(P)) * 5; if (again > P.apt[o.aptFavor]) P.apt[o.aptFavor] = Math.round(again); }
   for (const id of (o.buyTraits || []).filter(() => P.R() < 0.35)) { const t = (G.TRAITS || []).find(x => x.id === id); if (t && !P.traits.some(x => x.n === t.n)) { P.traits.push(t); P.boughtTraits = (P.boughtTraits || []).concat(t.n); } }
   fixTraitClash(P, (o.custom && o.custom.traits) || []);
-  if (LIFE.TG) { LIFE.TG.birth(P, (o.custom || {}).tg); LIFE.TG.refreshApt(P); } else for (const st of fxAll(P, 'stat')) for (const [k, v] of Object.entries(st)) if (k in P.apt) P.apt[k] = Math.max(15, P.apt[k] + v);
+  if (LIFE.TG) { LIFE.TG.birth(P, (o.custom || {}).tg, (o.custom || {}).tq); LIFE.TG.refreshApt(P); } else for (const st of fxAll(P, 'stat')) for (const [k, v] of Object.entries(st)) if (k in P.apt) P.apt[k] = Math.max(15, P.apt[k] + v);
   perkCap(P);
   looksFit(P, true);
   P.aptBorn = Object.assign({}, P.apt); // 타고난 자질(aptRoom의 바닥)
@@ -2706,12 +2719,14 @@ LIFE.traitProse = function (t, P) {
 // 특성 설명은 한 줄만(2026-12-08 사용자: "도재 → 도(刀)류 무공의 성취가 빨라진다." 같은 식. 짐작하는 말은 넣지 않는다)
 // 특성의 보이는 등급(data/traits_more.js TRAIT_GRADE): { g: 이름, i: 사다리 칸, bad: 흠인가, mix: 양날인가 }. 후천 특성은 「후천」
 const TIER_TO8 = { 범품: '범품', 하품: '하품', 중품: '중품', 상품: '상품', 극품: '극품', 천품: '신품' }, TIER_TOFLAW = { 범품: '가벼운 흠', 하품: '가벼운 흠', 중품: '무거운 흠', 상품: '무거운 흠', 극품: '천형', 천품: '천형' };
-LIFE.traitGrade = function (t) {
-  if (!t) return { g: '범품', i: 0, bad: false, mix: false };
-  const bad = t.good === 0, mix = t.good === 2, G8 = G.GRADE8 || [], F3 = G.FLAW3 || [];
-  if (t.c === '후천' && !(G.TRAIT_GRADE || {})[t.n]) return { g: '후천', i: bad ? 1 : 2, bad, mix, acq: true };
-  const g = (G.TRAIT_GRADE || {})[t.n] || (bad ? TIER_TOFLAW : TIER_TO8)[t.tier || '범품'] || (bad ? '가벼운 흠' : '범품');
-  return { g, i: bad ? F3.indexOf(g) : G8.indexOf(g), bad, mix };
+// 34단계(2026-12-23 사용자): 보이는 품은 일반·최하·하·중하·중·중상·상·최상·극상·천상 열 칸. 좋은 것·흠·양날 모두 같은 사다리이고,
+// 그 사람에게 붙은 실제 효과(등급 × 결)로 매긴다(engine/grade.js GR.pum). P가 없으면(시작 설정 목록) 중 등급·보통 결로 본다.
+// i: 0~9 칸, c: 칩 꾸밈 칸(좋은 것 gr8-0~7, 흠 fl3-0~2)
+const PUM_CSS = [0, 0, 1, 2, 2, 3, 4, 5, 6, 7], PUM_FL = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2];
+LIFE.traitGrade = function (t, P) {
+  const bad = !!t && t.good === 0, mix = !!t && t.good === 2;
+  const i = t && LIFE.TG ? LIFE.TG.pum(P || null, t) : 0, g = LIFE.TG ? LIFE.TG.pumWord(i) : '일반';
+  return { g, i, bad, mix, c: bad ? PUM_FL[i] : PUM_CSS[i] };
 };
 LIFE.traitLine = function (t, P) {
   const gl = P && LIFE.TG && LIFE.TG.line(P, t); if (gl) return gl; // 34단계: 등급마다 다른 한 줄
@@ -3421,6 +3436,7 @@ function cond(P, s, npc) {
     if ((m = tok.match(/^since:(\w+)>=(\d+)$/))) { const f = P.flags[m[1]]; return !f || P.year - (f.y ?? P.year) >= +m[2]; } // 표시(mark)가 붙은 지 몇 해
     if ((m = tok.match(/^latey>=(\d+)$/))) return !P.flags.lateCareer || P.year - P.flags.lateCareer.y >= +m[1]; // 다 커서 생업을 바꾼 지 몇 해
     if ((m = tok.match(/^(근골|오성|심성|풍모|기연):(상|중|하)$/))) return aptLv(P, m[1]) === LV_WORD[m[2]];
+    if ((m = tok.match(/^trait:(.+?)(>=|<=)(하|중|상|극)$/))) { const t = P.traits.find(x => x.n === m[1]) || P.traits.find(x => hasTrait({ traits: [x] }, m[1])); if (!t) return false; const lv = LIFE.TG ? LIFE.TG.lv(P, t) || 3 : 2, w = '하중상극'.indexOf(m[3]) + 1; return m[2] === '>=' ? lv >= w : lv <= w; } // 34단계: 등급까지 본다('trait:담력>=상')
     if ((m = tok.match(/^trait:(.+)$/))) return P.traits.some(x => x.n === m[1]) || hasTrait(P, m[1]); // 합쳐진 이름(오만함→오만)도 읽는다
     if ((m = tok.match(/^kin:(직계|방계)$/))) return !!P.member && P.member.kind === m[1];
     if ((m = tok.match(/^ft:(.)$/))) return !!P.member && facDef(P.member.fid).t === m[1];
