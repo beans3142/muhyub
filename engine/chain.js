@@ -120,7 +120,7 @@ function* runStep(P, S, D, st, mo) {
   if (S.n && S.n.cmdr && S.n.cmdr.alive === false && S.v && S.v.foeLad && G.WAR_MKCMDR) G.WAR_MKCMDR(P, S, I()); /* 죽은 적장이 다음 장에 다시 칼을 뽑지 않는다(2026-12-21: 숙적 원옥이 죽은 이듬해 같은 전선에서 또 베였다) */
   const i = I();
   // 엔진이 장면을 직접 짜는 걸음(gen): 진중의 일(engine/warlife.js). 끝나면 st.go로 넘어간다
-  if (st.gen) {
+  if (st.gen && (!st.genIf || st.genIf(P, S))) {
     const r = (yield* st.gen(P, S, i, mo)) || {};
     if (!P.alive) { P.chain = null; return; }
     if (P.chain !== S) return;
@@ -145,7 +145,7 @@ function* runStep(P, S, D, st, mo) {
   for (const c of chs) if (c.fight && !c.fight.npc) { const f = c.fight; const n = i.makeNpc(P, fillS(P, S, f.role), f.d || [0, 1], f.band ? { band: f.band } : {}); if (f.men) n.men = typeof f.men === 'function' ? f.men(P, S) : f.men; if (f.org) n.org = fillS(P, S, f.org); c.fight.npc = n; }
   let idx = 0;
   if (chs.length > 1 || st.ask) {
-    const q = { ask: D.n + (st.title ? ' · ' + fillS(P, S, st.title) : ''), text: text + (read ? `<div class="sense">${read}</div>` : '') + (D.status ? D.status(P, S) : ''), month: mo, major: !!st.major, options: chs.map(c => [fillS(P, S, c.t), hintOf(P, S, c), 'fore']) };
+    const q = { ask: D.n + (st.title ? ' · ' + fillS(P, S, st.title) : ''), text: text + (read ? `<div class="sense">${read}</div>` : '') + (D.status ? D.status(P, S) : ''), month: mo, major: !!st.major, noVar: D.plain || undefined, keepTalk: D.plain || undefined, options: chs.map(c => [fillS(P, S, c.t), hintOf(P, S, c), 'fore']) };
     // 2026-12-08: 소문을 쫓는 이야기(영물·무덤·현상금·영초·신병·비급)에는 도중에 손을 뗄 길이 없었다. 급하지 않은 갈림길에서 위험한 선택이 걸려 있으면
     // '손을 떼고 돌아선다'를 덧붙인다. 전장(진중)처럼 빠질 수 없는 이야기, 이미 접는 선택을 따로 적어 둔 이야기, 급한 장면·큰 고비에는 붙이지 않는다
     const canQuit = !P.auto && !D.camp && !D.noQuit && !hasQuit(D) && !st.major && !/^!/.test(String(typeof st.s === 'string' ? st.s : Array.isArray(st.s) ? st.s[0] : '')) && chs.some(c => c.fight || c.squad || (c.c && c.c !== '없음'));
@@ -196,7 +196,7 @@ function* chainFx(P, S, e) {
     // 공(적장·전과), 이기고 진 것, 풍모가 몫을 정한다. 직책 없는 문파 제자의 단원은 사문의 제자들이라 사사로이 따르는 이는 몇 안 된다
     if (S.id === 'war') {
       const base = Math.min(u, S.v.unit0 || u), post = (LIFE.unitSize && LIFE.unitSize(P) > 0) || i.isHead(P);
-      let fr = 0.12 + (S.v.hero ? 0.1 : 0) + Math.min(6, Math.max(0, S.v.score || 0)) * 0.02 + LIFE.aptMod(P.apt.풍모, 200) + (/돌린다/.test(P.curPick || '') ? 0.08 : 0);
+      let fr = 0.12 + (S.v.hero ? 0.1 : 0) + Math.min(6, Math.max(0, S.v.score || 0)) * 0.02 + LIFE.aptMod(P.apt.풍모, 200) + (S.v.oathMore ? 0.08 : 0);
       if (S.v.endK === 'lost') fr *= 0.6; if (S.v.sworn && !post) fr *= 0.5;
       k = Math.max(1, Math.round(base * Math.max(0.04, fr) * (0.8 + P.R() * 0.4)));
     }

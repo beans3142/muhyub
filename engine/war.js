@@ -505,7 +505,6 @@ function J(w, p) { return I().J(w, p); }
 const BIG_STEP = new Set(['cmdr', 'challenge', 'vanguard']);
 W.chainBeat = function (P, S, c, ok) {
   const v = S.v; if (v.mom == null) { v.mom = 0; v.mor = 60; }
-  if (S.step === 'reward' && c && /^공을 받고/.test(c.t || '')) v.tookCredit = 1; // 공을 받았으면 하사가 따른다(engine/estate.js)
   v.mom *= 0.85;
   if (W.L && ok && P) W.L.heatAdd(P, c && c.fight && BIG_STEP.has(S.step) ? 10 : c && c.squad ? 2 : 0); // 적장을 베고 무리를 꺾을수록 저쪽이 나를 주목한다
   if (c && c.fight) { if (BIG_STEP.has(S.step)) { v.mom += ok ? 30 : -15; v.mor += ok ? 10 : -6; } else { v.mom += ok ? 10 : -10; v.mor += ok ? 3 : -4; } }
