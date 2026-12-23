@@ -318,15 +318,18 @@ RP.four = function (P, q, items, isExit) {
   const grp = x => (meta[x.label] || {}).grp || FAM_GRP[HAND_FAM[H(x.label)]] || x.label, roll = x => hash(`${plain(q.ask)}|${x.i}|${P.year}|${P.name || ''}|${String(q.text || '').slice(-24)}`) % 1000 / 1000;
   const orig = items.filter(x => x.i < bn), extra = items.filter(x => x.i >= bn), out = orig.filter(x => isExit(x.label)), exitOne = out.length ? out[out.length - 1] : null;
   const shown = P.flags.rpShown || (P.flags.rpShown = {});
-  const nb = orig.length <= 2 ? orig.length : Math.max(q.story || q.major ? 3 : 2, MAXV - extra.length);
+  // 장면을 위해 쓴 수(전용 수 ev_, 나다운 길)가 둘 이상이면 바탕 길은 둘, 모자라면 그만큼 바탕 길이 더 선다. 어디에나 붙는 공통 수가 바탕 길을 밀어내지 않게(채주 자리 다툼에 「스승 안부를 묻는다」가 서던 것)
+  const mine = x => x.label === q._lead || /^rp_ev_/.test((meta[x.label] || {}).id || ''), nMine = Math.min(2, extra.filter(mine).length);
+  const nb = orig.length <= 2 ? orig.length : Math.max(q.story || q.major ? 3 : 2, MAXV - Math.max(1, nMine), MAXV - extra.length);
   const main = orig.filter(x => x !== exitOne);
   const base = main.length + (exitOne ? 1 : 0) <= nb ? main : q.story || q.major ? main.slice(0, nb - (exitOne ? 1 : 0)) : main.slice().sort((a, b) => roll(b) - roll(a)).slice(0, nb - (exitOne ? 1 : 0)).sort((a, b) => a.i - b.i);
-  const score = x => { const m = meta[x.label]; let f = m ? m.fit + (m.special ? 1 : 0) : x.label === q._lead ? 2.6 : 2; const id = m && m.id; if (id && P.year - (shown[id] == null ? -99 : shown[id]) < 4) f -= 0.8; return f + roll(x) * 0.5; };
+  const score = x => { const m = meta[x.label]; let f = m ? m.fit + (m.special ? 1 : 0) : x.label === q._lead ? 2.6 : 2; const id = m && m.id; if (id && P.year - (shown[id] == null ? -99 : shown[id]) < 4) f -= 0.8; if (!mine(x)) f -= 1.2; return f + roll(x) * 0.9; };
   const ranked = extra.filter(x => !(exitOne && isExit(x.label))).sort((a, b) => score(b) - score(a)), add = [], used = new Set(base.map(grp));
   let sp = 0; const room = MAXV - base.length - (exitOne ? 1 : 0);
   for (const pass of [1, 2]) for (const x of ranked) {
     if (add.length >= room) break; if (add.includes(x)) continue;
     if ((meta[x.label] || {}).special && sp >= 1) continue;
+    if (!mine(x) && add.some(y => !mine(y)) && base.length + add.length + (exitOne ? 1 : 0) >= 3) continue; // 공통 수는 하나까지. 넷을 억지로 채우지 않는다
     if (pass === 1 && used.has(grp(x))) continue;
     add.push(x); used.add(grp(x)); if ((meta[x.label] || {}).special) sp++;
   }
