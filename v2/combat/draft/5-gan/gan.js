@@ -177,23 +177,39 @@ if (C || LIVE) {
   function breathNow() { const me = B.fighters.me, n = me.hp > .75 && me.qi > .5 ? 0 : me.hp > .5 ? 1 : me.hp > .25 ? 2 : 3; breathSet(n); if (n <= 1 && me.qi <= .5) { $('#breath').textContent = (me.hp <= .75 ? '피 냄새가 난다. ' : '몸은 멀쩡하다. ') + (me.qi > .2 ? '단전이 반쯤 비었다.' : '단전이 바닥이다.'); $('#breath').classList.toggle('bad', me.qi <= .2); } /* 다치지 않았는데 내력만 모자라면 피 냄새가 아니라 단전을 말한다(앞선 싸움에서 이어진 내력, engine/qi.js) */ const body=BOUT.statusOf(B,'me'); if(body.length) $('#breath').textContent += ' ' + body.slice(0,2).join(' · '); $('#breath').title=body.join(' · '); }
   function bleedAdd(side, v) { bleed[side] = Math.min(.85, bleed[side] + v); const el = $(`#bleed .${side}`); el.style.setProperty('--o', bleed[side]); el.classList.toggle('pulse', false); void el.offsetWidth; el.classList.add('pulse'); }
   const W = { 쾌: '빠른', 강: '무거운', 중: '온몸을 실은', 유: '부드러운', 변: '허초 섞인', 환: '잔상 남는', 평: '' };
-  // 상대가 들어오는 찰나: 기척을 보고 막기·흘리기·피하기(읽었으면 되받아치기). 될 듯한 정도는 내 눈으로 본 만큼만
-  // 받는 법의 이름은 상대가 보인 기척(묘리)에 따라 달라진다. 같은 막기라도 빠른 칼과 무거운 칼은 받는 손이 다르다(2026-12-12 사용자: 1:1에서 같은 선택지만 나온다)
-  const DEF = {
-    막기: { 쾌: ['칼끝을 쳐 낸다', '빠른 칼이라 손이 먼저 가야 한다'], 강: ['칼등으로 버틴다', '무거운 칼이다. 팔이 울린다'], 중: ['두 손으로 받친다', '몸무게가 실렸다. 받아도 숨이 깎인다'], 유: ['칼을 맞대어 붙든다', '감겨 오는 칼을 멈춰 세운다'], 변: ['가운데만 지킨다', '허초에 손이 끌려가기 쉽다'], 환: ['칼 하나만 보고 막는다', '잔상이 여럿이다'], 평: ['칼끝을 받는다', '힘으로 받아 낸다'] },
-    흘리기: { 쾌: ['칼날을 미끄러뜨린다', '빨라서 흘릴 틈이 좁다'], 강: ['힘을 비껴 흘린다', '흘려 내면 상대가 크게 쏠린다'], 중: ['무게를 옆으로 넘긴다', '흘려 내면 상대가 무너진다'], 유: ['흐름을 따라 돌린다', '부드러운 칼끼리는 오래 얽힌다'], 변: ['손목을 흘린다', '허초인지 가려야 한다'], 환: ['잔상째 흘려 본다', '진짜 칼을 놓치면 깊다'], 평: ['손목을 흘린다', '흘려 내면 상대가 앞으로 쏠린다'] },
-    피하기: { 쾌: ['한 박자 먼저 비킨다', '빠르기 싸움이다'], 강: ['크게 물러난다', '느린 칼이라 거리가 산다'], 중: ['옆으로 굴러 빠진다', '무거운 칼은 돌아오는 데 오래 걸린다'], 유: ['발을 바꿔 돈다', '따라붙는 칼이다'], 변: ['몸을 낮춘다', '어디로 올지 모른다'], 환: ['뒤로 훌쩍 뛴다', '잔상 사이로 거리를 벌린다'], 평: ['옆으로 비킨다', '빠르기 싸움이다'] },
-    되받아치기: { 쾌: ['칼 사이로 찔러 든다', '빠른 칼끼리 먼저 닿는 쪽이 이긴다'], 강: ['빈 가슴을 친다', '내려치는 사이가 비었다'], 중: ['들어 올리는 틈을 친다', '무게를 싣는 사이가 길다'], 유: ['감기기 전에 끊는다', '감기면 늦다'], 변: ['허초를 무시하고 친다', '읽은 수가 맞아야 한다'], 환: ['잔상 너머 몸을 친다', '진짜를 보았다면'], 평: ['먼저 들어간다', '읽은 수를 먼저 친다'] },
+  // 상대가 들어오는 찰나: 막기·흘리기·피하기(읽었으면 되받아치기).
+  // 2026-12-24 사용자: 선택지가 뭐가 뭔지 모르겠다. 맨손인데 「칼등으로 버틴다」가 나왔고, 아랫줄이 상대 설명·지난 기록·체계 설명으로 제각각이었다.
+  // 윗줄 = 내 병기로 무엇을 하는가, 아랫줄 = 그 받는 법의 얻는 것·잃는 것(판정기 strike의 실제 결과) + 지금 오는 수와의 상성(guardChance의 묘리 보정)
+  const GOUT = {
+    막기: '가장 무난하다. 막아도 조금은 다친다.',
+    흘리기: '잘 흘리면 틈이 생긴다. 놓치면 더 깊이 맞는다.',
+    피하기: '잘 피하면 다치지 않는다. 놓치면 그대로 맞는다.',
+    되받아치기: '잘 되면 내 수가 먼저 닿는다. 놓치면 가장 깊이 맞는다.',
   };
+  const FAST = ['쾌', '환'], HEAVY = ['강', '중'], TRICK = ['변', '환'];
+  const SPNAME = new Proxy({}, { get: (o, id) => f => BOUT.specialName(id, f) });
+  const fit = (g, sh) => g === '막기' ? (FAST.includes(sh) ? '빠른 수는 막기 좋다.' : HEAVY.includes(sh) ? '무거운 수라 막기 버겁다.' : '')
+    : g === '흘리기' ? (HEAVY.includes(sh) ? '무거운 수라 흘려 내기 좋다.' : sh === '쾌' ? '빠른 수라 흘릴 틈이 좁다.' : TRICK.includes(sh) ? '허초에 손이 끌려가기 쉽다.' : '')
+    : g === '피하기' ? (HEAVY.includes(sh) ? '느린 수라 피하기 좋다.' : TRICK.includes(sh) ? '어디로 올지 몰라 피하기 어렵다.' : '')
+    : g === '되받아치기' ? (HEAVY.includes(sh) ? '크게 휘두르는 사이가 빈다.' : sh === '쾌' ? '빠른 수라 먼저 닿기 어렵다.' : '') : '';
+  function guardName(g, sh) {
+    const me = B.fighters.me, bare = MV ? MV.bare(me) : false, ro = MOVES.RO(MV ? MV.guardNoun(me) : '칼');
+    if (g === '막기') return bare ? '팔을 세워 막는다' : `${ro} 막아 선다`;
+    if (g === '흘리기') return bare ? '손바닥으로 흘려 낸다' : `${ro} 비껴 흘린다`;
+    if (g === '피하기') return FAST.includes(sh) ? '한발 먼저 비킨다' : HEAVY.includes(sh) ? '크게 물러나 피한다' : sh === '변' ? '몸을 낮춰 빠진다' : sh === '유' ? '발을 바꿔 돈다' : '몸을 빼 피한다';
+    return HEAVY.includes(sh) ? '휘두르는 틈에 먼저 친다' : '받지 않고 먼저 친다';
+  }
   const GAT = { 막기: ['blade', 'wrist'], 흘리기: ['wrist', 'flank'], 피하기: ['legs', 'flank'], 되받아치기: ['face', 'torso'] };
   let lastAt = {};
   function defStep(plan) {
-    const f = B.fighters[plan.who], sh = plan.shown || plan.myo, c = g => BOUT.chance(B, plan, g), key = DEF.막기[sh] ? sh : '평';
+    const f = B.fighters[plan.who], sh = plan.shown || plan.myo, c = g => BOUT.chance(B, plan, g);
     const gs = ['막기', '흘리기', '피하기']; if (!c('되받아치기').no) gs.push('되받아치기');
-    const used = new Set(), L = gs.map(g => { const [nm, why] = DEF[g][key], opts = GAT[g].filter(x => !used.has(x)), at = opts[(lastAt[g] === opts[0] && opts[1]) ? 1 : 0] || opts[0]; used.add(at); lastAt[g] = at; return { at, name: nm, sub: `${why}.${g === '되받아치기' ? ' 놓치면 깊다.' : ''}${MV && MV.guardNote(sh, g) ? ' ' + MV.guardNote(sh, g) : ''}`, react: g }; });
-    const learned=BOUT.defenseChoices(B,plan), spots=['face','neck','torso','wrist','blade','flank','legs'];
-    for(const t of learned.slice(0,Math.max(0,7-L.length))){const at=spots.find(x=>!used.has(x));used.add(at);L.push({at,name:t.name,sub:t.tip,react:{guard:t.guard,strategy:t.strategy}});}
-    const aimTxt = plan.aim ? ` ${plan.aim} 쪽이다.` : '';
+    // 겪어서 고친 받는 법은 같은 갈래의 기본 받는 법 자리를 대신한다(선택지는 넷까지)
+    const learned = BOUT.defenseChoices(B, plan), lg = g => learned.find(t => t.guard === g);
+    const used = new Set(), L = gs.map(g => { const opts = GAT[g].filter(x => !used.has(x)), at = opts[(lastAt[g] === opts[0] && opts[1]) ? 1 : 0] || opts[0]; used.add(at); lastAt[g] = at;
+      const t = lg(g), note = MV && MV.guardNote(sh, g);
+      if (t) return { at, name: t.name, sub: `${t.tip} ${fit(g, sh)}`.trim(), react: { guard: t.guard, strategy: t.strategy } };
+      return { at, name: guardName(g, sh), sub: [GOUT[g], fit(g, sh), note].filter(Boolean).join(' '), react: g }; });
     return { def: 1, lead: MV ? MV.foeLead(plan) : `${f.n} — ${plan.tell}. 「${plan.art}」`, lights: L };
   }
   // 내 찰나(2026-12-14 사용자: 미래를 알면 안 된다): 「결이 맞는다」 같은 예고 없이, 어디를 어떤 수법으로 왜 치는지 장면으로 적는다.
@@ -213,26 +229,38 @@ if (C || LIVE) {
     const deepPool = fresh(byPow.slice(Math.floor(byPow.length / 2))).filter(x => x !== light);
     const deep = deepPool.length ? rnd(deepPool) : byPow[byPow.length - 1];
     const end = foe.hp < .3, low = me.sta < .35, thought = MV.begin(), taken = new Set();
-    const atk = (form, k, at, x = {}) => { const l = MV.line(form, k, at, x); taken.add(l.at); return { at: l.at, name: l.name, art: M(k).g, sub: l.sub, meta: l, choice: { kind: 'atk', form, myo: k, target: foeId, aim: x.aim || undefined, spot: l.part || undefined } }; };
+    const atk = (form, k, at, x = {}) => { const l = MV.line(form, k, at, x); taken.add(l.at); return { at: l.at, name: l.name, art: form.n, sub: l.sub, meta: l, choice: { kind: 'atk', form, myo: k, target: foeId, aim: x.aim || undefined, spot: l.part || undefined } }; };
     const L = [atk(light, fast, MV.pickAt(G[fast], taken))];
     L.push(atk(deep, heavy, MV.pickAt(G[heavy], taken, end)));
-    // 앞의 실패를 딛고 다시 여는 길(막힌 지 두 수가 지난 뒤)
-    for (const r of MV.reopens(has, light, deep, taken)) { taken.add(r.at); L.push({ at: r.at, name: r.name, art: M(r.myo).g, sub: r.sub, meta: r, choice: { kind: 'atk', form: r.form, myo: r.myo, target: foeId, spot: r.part || undefined } }); }
-    // 상황 수 후보: 내 눈으로 확인한 상처, 겪어 본 뒤의 허초
-    const extra = [];
+    // 셋째 자리 하나(선택지는 넷까지, 2026-12-24): 확인한 상처 > 막혔던 길을 다시 여는 수 > 겪어서 얻은 수 > 다른 묘리. 몸이 많이 상했으면 약이 먼저다
     const weak = (foe.info && [...foe.info.seen].filter(s => s.startsWith('hurt:')).map(s => s.slice(5)).filter(p => foe.hurt && foe.hurt[p]).sort((a, b) => foe.hurt[b] - foe.hurt[a])[0]) || null;
     const free = (want, g) => want && !taken.has(want) ? want : MV.pickAt(g, taken);
-    if (weak) { const f2 = rnd(fs.filter(x => x !== light && x !== deep).concat([light])); extra.push(() => atk(f2, fast, free(PAT[weak], G[fast]), { part: weak, aim: weak, intent: '상처를 다시 벌린다' })); }
-    const trick = ['변', '환', '유'].find(k => has(k) && k !== fast);
-    if (trick) { const f3 = rnd(fs.filter(x => x !== light && x !== deep).length ? fs.filter(x => x !== light && x !== deep) : fs); extra.push(() => atk(f3, trick, MV.pickAt(G[trick], taken))); }
-    if (heavyK[1] && heavyK[1] !== heavy) extra.push(() => atk(deep, heavyK[1], MV.pickAt(G[heavyK[1]], taken)));
-    if (fastK[1] && fastK[1] !== fast && fastK[1] !== trick) extra.push(() => atk(light, fastK[1], MV.pickAt(G[fastK[1]], taken)));
-    const back = { at: 'legs', name: low ? '숨부터 고른다' : rnd(['반 걸음 물러선다', '칼을 거두고 자리를 잡는다', '거리를 벌려 숨을 고른다']), sub: `숨을 고르고 받을 자리를 잡는다.${low ? ' 숨이 턱에 찼다.' : ''}`, choice: { kind: 'stance' } };
-    if (weak) L.push(extra.shift()()); else if (extra.length && BOUT.adaptation(me, foe).exchanges >= 2) L.push(rnd(extra)());
-    const aid = BOUT.aidFor(B), room = 7 - L.length - 1 - (aid ? 1 : 0);
-    for (const t of BOUT.attackTactics(B, foeId).slice(0, Math.max(0, Math.min(2, room)))) L.push({ at: 'wrist', name: t.name, sub: t.tip, choice: { kind: 'atk', form: t.form, myo: t.myo, target: foeId, aim: t.aim, tactic: t.tactic } });
-    L.push(back);
-    if (aid) L.push({ at: 'wrist', name: aid + '을 쓴다', sub: '품속의 약을 쓴다. 그사이 상대가 움직인다.', choice: { kind: 'item', item: aid } });
+    const aid = BOUT.aidFor(B), aidOpt = aid && { at: 'wrist', name: MOVES.J(aid, '을', '를') + ' 쓴다', sub: `${({ 해독단: '독을 누른다.', 금창약: '상처를 싸맨다.', 호심단: '내상을 가라앉힌다.' })[aid] || '몸을 추스른다.'} 그사이 상대가 움직인다.`, choice: { kind: 'item', item: aid } };
+    // 나만의 수(특성·경지, bout.js SPECIAL): 다급할 때 여는 수(상처·분노·도주)는 앞자리, 늘 쓰는 수는 한 수 걸러 한 번
+    const sps = BOUT.specialMoves ? BOUT.specialMoves(B, foeId) : [], urgent = sps.filter(x => x.when && x.id !== 'qiblade' && x.id !== 'aura'), usual = sps.filter(x => !urgent.includes(x) && x.id !== 'calm');
+    const spOpt = sp => {
+      if (sp.flee) return { at: 'legs', name: SPNAME.flee() + '.', sub: sp.tip, choice: { kind: 'flee' } };
+      const heavyMy = ['강', '중'].includes(sp.myo), form = heavyMy ? deep : light; const nm = (SPNAME[sp.id] || (() => sp.id))(form) + '.';
+      return { at: MV.pickAt(heavyMy ? 'heavy' : 'fast', taken) || 'torso', name: nm, art: form.n, sub: sp.tip, choice: { kind: 'atk', form, myo: sp.myo, target: foeId, special: sp.id } };
+    };
+    let third = null;
+    if (aidOpt && (me.hp < .45 || aid === '해독단')) third = aidOpt;
+    else if (urgent.length) third = spOpt(urgent[0]);
+    else if (usual.length && MV.turn % 2 === 1) third = spOpt(usual[Math.floor(MV.turn / 2) % usual.length]);
+    else if (weak) { const f2 = rnd(fs.filter(x => x !== light && x !== deep).concat([light])); third = atk(f2, fast, free(PAT[weak], G[fast]), { part: weak, aim: weak, intent: '상처를 다시 벌린다' }); }
+    if (!third) { const r = MV.reopens(has, light, deep, taken)[0]; if (r) { taken.add(r.at); third = { at: r.at, name: r.name, art: r.form.n, sub: r.sub, meta: r, choice: { kind: 'atk', form: r.form, myo: r.myo, target: foeId, spot: r.part || undefined } }; } }
+    if (!third) { const t = BOUT.attackTactics(B, foeId)[0]; if (t) third = { at: 'wrist', name: t.name, art: t.form && t.form.n, sub: t.tip, choice: { kind: 'atk', form: t.form, myo: t.myo, target: foeId, aim: t.aim, tactic: t.tactic } }; }
+    if (!third && BOUT.adaptation(me, foe).exchanges >= 2) {
+      const trick = ['변', '환', '유'].find(k => has(k) && k !== fast), others = fs.filter(x => x !== light && x !== deep);
+      if (trick) third = atk(others.length ? rnd(others) : rnd(fs), trick, MV.pickAt(G[trick], taken));
+      else if (heavyK[1] && heavyK[1] !== heavy) third = atk(deep, heavyK[1], MV.pickAt(G[heavyK[1]], taken));
+      else if (fastK[1] && fastK[1] !== fast) third = atk(light, fastK[1], MV.pickAt(G[fastK[1]], taken));
+    }
+    if (!third && aidOpt) third = aidOpt;
+    if (third) L.push(third);
+    const calm = sps.find(x => x.id === 'calm');
+    if (calm) L.push({ at: 'legs', name: SPNAME.calm() + '.', sub: calm.tip, choice: { kind: 'stance', special: 'calm' } });
+    else L.push({ at: 'legs', name: low ? '숨부터 고른다' : rnd(['반 걸음 물러선다', '거리를 벌려 숨을 고른다', '자세를 낮추고 숨을 고른다']), sub: `치지 않고 숨을 고른다. 다음 수를 받기가 쉬워진다.${low ? ' 숨이 턱에 찼다.' : ''}`, choice: { kind: 'stance' } });
     // 같은 자리에 빛이 겹치지 않게(장면으로 적은 수는 제자리, 나머지가 비킨다)
     const seen = new Set(L.filter(l => l.meta).map(l => l.at)), spots = ['flank', 'torso', 'face', 'wrist', 'legs', 'neck', 'blade'];
     for (const l of L) { if (l.meta) continue; if (seen.has(l.at)) l.at = spots.find(x => !seen.has(x)); seen.add(l.at); }

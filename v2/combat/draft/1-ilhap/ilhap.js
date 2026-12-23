@@ -8,6 +8,10 @@ const scene = $('#scene'), call = $('#call');
 const BEATS = { 柔: '剛', 剛: '幻', 幻: '快', 快: '柔' };   // 앞이 뒤를 이긴다(게임과 같은 순환: 유>강>변>쾌>유)
 const KO = { 快: '쾌', 剛: '강', 幻: '환', 柔: '유' };
 const CLS = { 快: 's-q', 剛: 's-g', 幻: 's-h', 柔: 's-y', 重: 's-g', 變: 's-h', 平: 's-p' };
+// 2026-12-24 사용자: 싸움 선택지가 뭐가 뭔지 모르겠다. 한자 인장(快·剛…)과 「묘리」라는 말을 화면에서 걷고 우리말로 적는다(안쪽 열쇠는 그대로)
+const SW = { 快: '빠름', 剛: '힘', 幻: '잔상', 柔: '흐름', 重: '무게', 變: '허초', 平: '보통' };
+const MYW = { 평: '고르게', 쾌: '빠르게', 강: '힘으로', 중: '무게를 실어', 유: '흘리며', 변: '허초로', 환: '잔상으로' };
+const MYT = { 평: '크게 얻지도 잃지도 않는다', 쾌: '얕지만 내 차례가 빨리 돌아온다', 강: '막혀도 상대의 숨을 깎는다 · 다음 차례가 늦다', 중: '맞으면 상대가 굳는다 · 다음 차례가 늦다', 유: '얕다 · 치고 나면 흘려 내기 좋은 자세가 된다', 변: '상대가 막거나 흘려 내기 어렵다', 환: '얕다 · 맞으면 상대의 다음 수가 빗나가기 쉽다' };
 const FAM_G = { 쾌: '快', 강: '剛', 유: '柔', 변: '幻' };
 const FORMS = {
   atk: [
@@ -72,20 +76,20 @@ function setHp(id, v) {
   const i = p.querySelector('.ln i'); i.style.setProperty('--v', ST[id]); i.classList.toggle('low', ST[id] <= .35);
   const st = p.querySelector('.st'); st.textContent = WORD(ST[id]); st.classList.toggle('bad', ST[id] <= .6);
 }
-function setSeal(id, my, cls) { const p = plate(id); if (!p) return; const s = p.querySelector('.seal'); s.textContent = my; s.className = 'seal ' + (cls || CLS[my] || 's-p'); }
+function setSeal(id, my, cls) { const p = plate(id); if (!p) return; const s = p.querySelector('.seal'); s.textContent = SW[my] || my; s.dataset.g = my; s.className = 'seal ' + (cls || CLS[my] || 's-p'); }
 function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 function flash(kind) { const f = $('#flash'); f.className = 'flash'; void f.offsetWidth; f.classList.add(kind); }
-function stamp(id, my) { const r = fig(id).getBoundingClientRect(), s = document.createElement('div'); s.className = 'stamp ' + CLS[my]; s.textContent = my; s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height * .3) + 'px'; scene.appendChild(s); setTimeout(() => s.remove(), 1300); }
+function stamp(id, my) { const r = fig(id).getBoundingClientRect(), s = document.createElement('div'); s.className = 'stamp ' + CLS[my]; s.textContent = SW[my] || my; s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height * .3) + 'px'; scene.appendChild(s); setTimeout(() => s.remove(), 1300); }
 async function splash(t) { $('#splashText').textContent = t; replay($('#splash'), 'on'); await sleep(900); }
 
 // ---------- 패 ----------
 $$('.tab').forEach(b => b.addEventListener('click', () => {
   if (busy) return; const k = b.dataset.k;
   if (k === 'atk' || k === 'bag') return openFan(k, b);
-  if (k === 'stance') return mine({ kind: 'stance' });
+  if (k === 'stance') return mine({ kind: 'stance', special: (BOUT.specialMoves ? BOUT.specialMoves(B) : []).some(x => x.id === 'calm') ? 'calm' : undefined });
   if (k === 'flee') return mine({ kind: 'flee' });
 }));
-$$('.tab').forEach(b => { b.addEventListener('mouseenter', () => { if (!busy && B && b.dataset.k === 'stance') ctShow(BOUT.peekX(B, 'stance', marked), '숨을 고르면'); }); b.addEventListener('mouseleave', () => { if (!busy && B) ctShow(BOUT.peekX(B, selMyo, marked), selMyo ? `${BOUT.MYO[selMyo].name}이라면` : ''); }); });
+$$('.tab').forEach(b => { b.addEventListener('mouseenter', () => { if (!busy && B && b.dataset.k === 'stance') ctShow(BOUT.peekX(B, 'stance', marked), '숨을 고르면'); }); b.addEventListener('mouseleave', () => { if (!busy && B) ctShow(BOUT.peekX(B, selMyo, marked), selMyo ? `${MYW[selMyo]} 치면` : ''); }); });
 $('#cancel').addEventListener('click', closeAll);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 
@@ -105,11 +109,11 @@ function openFan(k, btn) {
   const fan = $('#fan'); fan.innerHTML = ''; fan.hidden = false; fan.classList.remove('open', 'pick');
   const list = FORMS[k], mobile = innerWidth <= 760, n = list.length;
   // 아래 축을 중심으로 부채처럼 편다. 패 수가 적으면 간격을 좁힌다.
-  const step = mobile ? 9 : 10, R = mobile ? 430 : 700;
+  const step = Math.min(mobile ? 9 : 10, (mobile ? 45 : 50) / Math.max(1, n - 1)), R = mobile ? 430 : 700; // 나만의 수가 붙어 패가 일곱 장을 넘으면 부채 폭을 그대로 두고 간격을 좁힌다
   fan.style.setProperty('--cx', mobile ? '50%' : '65.5%');
   list.forEach((f, i) => {
     const b = document.createElement('button'); b.className = 'form' + (f.no ? ' no' : '');
-    b.innerHTML = `<span class="sl ${CLS[f.my]}">${f.my}</span><b>${f.n}</b>`;
+    b.innerHTML = `<span class="sl ${CLS[f.my]}">${SW[f.my] || f.my}</span><b>${f.n}</b>`;
     b.setAttribute('aria-label', `${f.n} · ${f.dt}`);
     const a = (i - (n - 1) / 2) * step;
     b.style.setProperty('--a', a + 'deg'); b.style.setProperty('--a0', (a * .2) + 'deg'); b.style.setProperty('--R', R + 'px');
@@ -128,7 +132,7 @@ function openFan(k, btn) {
 function hint(f) {
   if (fanAsk) say(f ? `<em>${f.n}</em> — ${f.dt}` : fanAsk);
   for (const el of $$('.plates-foe .plate')) {
-    const id = el.dataset.id, sl = el.querySelector('.seal'); if (!sl) continue; const my = sl.textContent;
+    const id = el.dataset.id, sl = el.querySelector('.seal'); if (!sl) continue; const my = sl.dataset.g || sl.textContent;
     fig(id).classList.toggle('weak', !!f && BEATS[f.my] === my);
     plate(id).classList.toggle('on', !!f && BEATS[f.my] === my);
   }
@@ -145,7 +149,7 @@ function choose(f, btn, k) {
   const fan = $('#fan'); btn.classList.add('chosen'); fan.classList.add('pick');
   setTimeout(() => { fan.hidden = true; fan.innerHTML = ''; }, 460);
   if (k !== 'atk') return run(f, null);
-  const go = tg => mine({ kind: 'atk', form: f.src, myo: selMyo, target: tg, aim: aimOf(tg) }, f);
+  const go = tg => mine({ kind: 'atk', form: f.src, myo: f.sp ? f.spMyo : selMyo, target: tg, aim: aimOf(tg), special: f.sp }, f);
   const live = BOUT.options(B).targets;
   if (marked && BOUT.alive(B, marked)) return go(marked);
   if (live.length === 1) return go(live[0]);
@@ -165,14 +169,14 @@ const famCls = k => CLS[(BOUT.MYO[k] || {}).g] || 's-p';
 function myoRow() {
   const o = BOUT.options(B), box = $('#myos'), me = B.fighters.me;
   if (!selMyo || !o.myos.some(m => m.k === selMyo)) selMyo = bestMyo();
-  box.innerHTML = '<span class="lab">묘리</span>' + o.myos.map(m => `<button class="my-b${m.k === selMyo ? ' on' : ''}" data-k="${m.k}" aria-label="${m.name} · ${m.tip}"><i class="seal ${famCls(m.k)}">${m.g}</i><b>${m.k}</b><span class="pip">${'<i></i>'.repeat(Math.min(5, m.lv))}</span></button>`).join('')
+  box.innerHTML = '<span class="lab">어떻게</span>' + o.myos.map(m => `<button class="my-b${m.k === selMyo ? ' on' : ''}" data-k="${m.k}" aria-label="${MYW[m.k]} · ${MYT[m.k]}"><b>${MYW[m.k] || m.k}</b><span class="pip">${'<i></i>'.repeat(Math.min(5, m.lv))}</span></button>`).join('')
     + `<span class="breath">숨 ${me.sta > .7 ? '고르다' : me.sta > .4 ? '거칠다' : me.sta > .2 ? '턱에 찼다' : '바닥났다'}</span>`;
   box.hidden = false; box.classList.remove('gone');
   box.querySelectorAll('.my-b').forEach(b => {
     const m = o.myos.find(x => x.k === b.dataset.k);
-    b.onmouseenter = () => { if (busy) return; ctShow(BOUT.peekX(B, m.k, marked), `${m.name}이라면`); say(`<em>${m.name}</em> — ${m.tip}${m.lv ? ` · ${m.lv}단` : ''}`); hintMyo(m.k); };
-    b.onmouseleave = () => { if (busy) return; ctShow(BOUT.peekX(B, selMyo, marked), `${BOUT.MYO[selMyo].name}이라면`); hintMyo(selMyo); };
-    b.onclick = () => { if (busy) return; selMyo = m.k; refreshForms(); box.querySelectorAll('.my-b').forEach(x => x.classList.toggle('on', x === b)); ctShow(BOUT.peekX(B, selMyo, marked), `${m.name}이라면`); setSeal('me', m.g, famCls(m.k)); say(`<em>${m.name}</em>으로 간다 · 공격을 고르면 이 묘리로 친다`); };
+    b.onmouseenter = () => { if (busy) return; ctShow(BOUT.peekX(B, m.k, marked), `${MYW[m.k]} 치면`); say(`<em>${MYW[m.k]}</em> — ${MYT[m.k]}`); hintMyo(m.k); };
+    b.onmouseleave = () => { if (busy) return; ctShow(BOUT.peekX(B, selMyo, marked), `${MYW[selMyo]} 치면`); hintMyo(selMyo); };
+    b.onclick = () => { if (busy) return; selMyo = m.k; refreshForms(); box.querySelectorAll('.my-b').forEach(x => x.classList.toggle('on', x === b)); ctShow(BOUT.peekX(B, selMyo, marked), `${MYW[m.k]} 치면`); setSeal('me', m.g, famCls(m.k)); say(`<em>${MYW[m.k]}</em> 친다 · 공격을 고르면 이렇게 친다`); };
   });
   hintMyo(selMyo);
 }
@@ -189,7 +193,7 @@ function hintMyo(k) {
 }
 
 // ---------- 받기: 상대가 들어올 때 기척을 보고 받는 법을 고른다 ----------
-const GNOTE = { 막기: '힘으로 받아 낸다', 흘리기: '기술로 흘린다 · 흘려 내면 상대가 늦어진다', 피하기: '빠르기로 비킨다', 되받아치기: '읽은 수를 먼저 친다 · 놓치면 크게 맞는다' };
+const GNOTE = { 막기: '가장 무난하다 · 막아도 조금은 다친다', 흘리기: '잘 흘리면 틈이 생긴다 · 놓치면 더 깊이 맞는다', 피하기: '잘 피하면 다치지 않는다 · 놓치면 그대로 맞는다', 되받아치기: '잘 되면 내 수가 먼저 닿는다 · 놓치면 가장 깊이 맞는다' };
 function askGuard(plan) {
   return new Promise(res => {
     const box = $('#weights'); box.innerHTML = ''; box.hidden = false; box.classList.remove('done', 'open');
@@ -220,12 +224,14 @@ function figHTML(m, side, s) {
 }
 function plateHTML(m, side, s, seal) {
   const me = m.id === 'me';
-  return `<div class="plate${me ? ' me' : ''}" data-id="${m.id}"${side === 'foe' ? ` style="--px:${s.x}%"` : ''}><div class="nm"><b>${m.n}</b><i class="seal ${CLS[seal]}">${seal}</i></div><span class="rk">${m.rk || ''}${m.rk ? ' · ' : ''}<span class="st">${m.mob ? '두텁다' : '멀쩡하다'}</span></span>${me ? '<span class="qi">내공 넉넉</span>' : side === 'ally' ? `<button class="pol" title="방침 바꾸기">${m.mob ? '방진을 지킨다' : '나를 지킨다'}</button>` : ''}<span class="ln"><i style="--v:1"></i></span></div>`;
+  return `<div class="plate${me ? ' me' : ''}" data-id="${m.id}"${side === 'foe' ? ` style="--px:${s.x}%"` : ''}><div class="nm"><b>${m.n}</b><i class="seal ${CLS[seal]}" data-g="${seal}">${SW[seal] || seal}</i></div><span class="rk">${m.rk || ''}${m.rk ? ' · ' : ''}<span class="st">${m.mob ? '두텁다' : '멀쩡하다'}</span></span>${me ? '<span class="qi">내공 넉넉</span>' : side === 'ally' ? `<button class="pol" title="방침 바꾸기">${m.mob ? '방진을 지킨다' : '나를 지킨다'}</button>` : ''}<span class="ln"><i style="--v:1"></i></span></div>`;
 }
 function slots(side, list) {
   const named = list.filter(m => !m.mob && m.id !== 'me'), mob = list.find(m => m.mob), out = {};
   if (side === 'ally') {
-    out.me = { h: 112, x: 12, y: 118 };
+    // 2026-12-24 사용자(1920×911 화면): 내 인물이 화면 밖으로 벗어난다. 예전엔 키 112vh·발끝 118%로 다리와 왼쪽을 잘라 냈다.
+    // 이제 온몸이 화면 안에 들게 한다: 발끝은 바닥 위, 머리는 위 띠 아래, 왼쪽 끝은 이름판(왼쪽 위 약 260px)을 피해 머리가 그 오른쪽에 온다
+    { const h = 86, wpx = 0.47 * h / 100 * innerHeight; out.me = { h, x: Math.max(15, (Math.max(wpx / 2 + 12, 260 + wpx * 0.16)) / innerWidth * 100), y: 97 }; }
     const A = named.length === 1 ? [{ h: 64, x: 31, y: 79 }] : [{ h: 60, x: 29, y: 80 }, { h: 52, x: 41, y: 74 }];
     named.forEach((m, i) => out[m.id] = A[i]);
     if (mob) out[mob.id] = { h: 34, x: named.length ? 43 : 32, y: 66 };
@@ -278,12 +284,12 @@ function sync() {
     const f = B.fighters[id], p = plate(id); if (!p) continue;
     if (f.mob) { ST[id] = f.count / 5; p.querySelector('.st').textContent = MOBW(f.count); const i = p.querySelector('.ln i'); i.style.setProperty('--v', Math.max(.05, ST[id])); }
     else {setHp(id, f.hp);if(f.hp>.75 && BOUT.statusOf(B,id).length)p.querySelector('.st').textContent='기색이 좋지 않다';}
-    if (f.side === 'foe' && f.info) { const sv = BOUT.seenOf(B, id), g = BOUT.GLYPH[sv.sty]; const sl = p.querySelector('.seal'); sl.textContent = g; sl.className = 'seal ' + CLS[g] + (sv.styK ? '' : ' guess'); sl.title = sv.styK ? '결(확정)' : '결(어림)';
+    if (f.side === 'foe' && f.info) { const sv = BOUT.seenOf(B, id), g = BOUT.GLYPH[sv.sty]; const sl = p.querySelector('.seal'); sl.textContent = SW[g] || g; sl.dataset.g = g; sl.className = 'seal ' + CLS[g] + (sv.styK ? '' : ' guess'); sl.title = sv.styK ? '이렇게 싸우는 사람이다' : '그런 것 같다(아직 모른다)';
       let kn = p.querySelector('.kn'); if (!kn) { kn = document.createElement('span'); kn.className = 'kn'; p.querySelector('.rk').after(kn); }
       const visible = [...BOUT.statusOf(B,id), ...sv.sure.filter(t=>!BOUT.statusOf(B,id).includes(t))];
       kn.title = visible.concat(sv.guess).join(' · '); kn.innerHTML = [...visible.slice(0,2).map(t => `<i>${t}</i>`), ...sv.guess.slice(0,1).map(t => `<i class="q">${t}</i>`)].join(''); }
     else if (id === 'me') { /* 내 인장은 고른 묘리 */ }
-    else { p.querySelector('.seal').textContent = BOUT.GLYPH[f.sty]; p.querySelector('.seal').className = 'seal ' + CLS[BOUT.GLYPH[f.sty]]; }
+    else { p.querySelector('.seal').textContent = SW[BOUT.GLYPH[f.sty]] || BOUT.GLYPH[f.sty]; p.querySelector('.seal').dataset.g = BOUT.GLYPH[f.sty]; p.querySelector('.seal').className = 'seal ' + CLS[BOUT.GLYPH[f.sty]]; }
     // 상처: 나와 동료는 부위·단계를 다 안다(얕은 상처 · 상처 · 깊은 상처). 상대는 본 것만 이름판의 앎 줄에
     if (f.side !== 'foe' && !f.mob) { let wd = p.querySelector('.wd'); const hs = BOUT.PART.filter(pt => f.hurt[pt]); if (!wd) { wd = document.createElement('span'); wd.className = 'wd'; p.querySelector('.ln').before(wd); } wd.title = hs.map(pt=>BOUT.hurtTxt(pt,f.hurt[pt])).concat(BOUT.statusOf(B,id)).join(' · '); wd.innerHTML = hs.slice(0,2).map(pt => `<i class="w${f.hurt[pt]}" title="${BOUT.WNAME[f.hurt[pt]]}">${BOUT.hurtTxt(pt, f.hurt[pt])}</i>`).join('') + BOUT.statusOf(B,id).slice(0,2).map(t=>`<span>${t}</span>`).join(' · '); }
     if (id === 'me') { const q = p.querySelector('.qi'); if (q) q.textContent = f.qi > .7 ? '내공 넉넉' : f.qi > .4 ? '내공 절반' : f.qi > .15 ? '내공 바닥이 보인다' : '내공이 말랐다'; }
@@ -334,7 +340,11 @@ async function play(evs) { for (const e of evs) await show(e); sync(); ctShow(nu
 // ---------- 내 차례 ----------
 function forms() {
   const o = BOUT.options(B);
-  return o.forms.map(f => ({ n: f.n, my: (BOUT.MYO[selMyo] || {}).g || BOUT.GLYPH[f.sty], cls: famCls(selMyo), src: f, dt: `${(BOUT.MYO[selMyo] || {}).name || ''}의 묘리로 · ${f.pow >= 0.6 ? '깊게 든다' : f.pow >= 0.48 ? '고르게 든다' : '가볍다'}${f.t === '살' ? ' · 절초 · 내공 소모 큼' : ''}` }));
+  const base = o.forms.map(f => ({ n: f.n, my: (BOUT.MYO[selMyo] || {}).g || BOUT.GLYPH[f.sty], cls: famCls(selMyo), src: f, dt: `${MYW[selMyo] || ''} 친다 · ${f.pow >= 0.6 ? '깊게 든다' : f.pow >= 0.48 ? '고르게 든다' : '가볍다'}${f.t === '살' ? ' · 절초 · 내공 소모 큼' : ''}` }));;
+  // 나만의 수(특성·경지, bout.js SPECIAL): 가장 센 초식으로 낸다. 숨 고르기(calm)와 달아나기(flee)는 아래 단추가 맡는다
+  const strong = o.forms.filter(f => !f.no).slice().sort((a, b) => b.pow - a.pow)[0];
+  const sps = strong && BOUT.specialMoves ? BOUT.specialMoves(B, marked || B.main).filter(x => x.id !== 'calm' && !x.flee) : [];
+  return base.concat(sps.map(sp => ({ n: BOUT.specialName(sp.id, strong, true), my: (BOUT.MYO[sp.myo] || BOUT.MYO.평).g, cls: famCls(sp.myo || '평'), src: strong, sp: sp.id, spMyo: sp.myo, dt: sp.tip })))
 }
 function refreshForms() {
   FORMS.atk = forms();
@@ -354,9 +364,9 @@ function prompt() {
   window.BOUT_COMMAND=c=>{if(!busy&&BOUT.waiting(B)==='me')mine(c);};
   if (marked && !BOUT.alive(B, marked)) mark(marked);
   busy = false; $('#tablets').classList.remove('gone');
-  selMyo = bestMyo(); myoRow(); refreshForms(); ctShow(BOUT.peekX(B, selMyo, marked), `${BOUT.MYO[selMyo].name}이라면`);
+  selMyo = bestMyo(); myoRow(); refreshForms(); ctShow(BOUT.peekX(B, selMyo, marked), `${MYW[selMyo]} 치면`);
   const q = BOUT.queue(B, 3), again = q[0] === 'me' && B.lastWho === 'me';
-  say(again ? `<em>한 번 더</em> — 상대보다 먼저 움직인다 · 묘리를 고르고 할 일을 고른다` : marked ? `<em>${nameOf(marked)}</em>을 노린다 · 묘리를 고르고 할 일을 고른다` : '묘리를 고르고 할 일을 고른다');
+  say(again ? `<em>한 번 더</em> — 상대보다 먼저 움직인다 · 어떻게 칠지 고르고 할 일을 고른다` : marked ? `<em>${nameOf(marked)}</em>을 노린다 · 어떻게 칠지 고르고 할 일을 고른다` : '어떻게 칠지 고르고 할 일을 고른다');
   // 녹화 도구가 따라 누를 순서: 묘리 몇 개를 가리켜 순서 띠를 보고, 고른 묘리로 초식을 펼친다. 숨이 바닥이면 숨을 고른다
   const tg = marked || B.main && BOUT.alive(B, B.main) && B.main || BOUT.options(B).targets[0];
   const ms = BOUT.options(B).myos, si = Math.max(0, ms.findIndex(m => m.k === selMyo));
@@ -409,7 +419,7 @@ async function finale() {
   const r = BOUT.result(B), word = r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage] || '';
   say(`싸움이 끝났다 — <em>${word}</em>`); $('#tablets').classList.add('gone'); $('#myos').classList.add('gone'); $('#order').hidden = true;
   const card = document.createElement('div'); card.className = 'endcard';
-  const gain = (r.insights || []).map(x => x.myo === 'read' ? '수읽기가 깊어졌다' : `${BOUT.MYO[x.myo].name}의 묘리를 ${x.unlock ? '깨쳤다' : '더 깊이 알았다'}`).concat(r.dono ? ['돈오'] : []);
+  const gain = (r.insights || []).map(x => x.myo === 'read' ? '수읽기가 깊어졌다' : `${({ 평: '고르게 치는 법', 쾌: '빠르게 치는 법', 강: '힘으로 치는 법', 중: '무게를 싣는 법', 유: '흘리며 치는 법', 변: '허초를 쓰는 법', 환: '잔상을 남기는 법' })[x.myo] || '싸우는 법'}을 ${x.unlock ? '깨쳤다' : '더 깊이 알았다'}`).concat(r.dono ? ['돈오'] : []);
   card.innerHTML = `<b>${word}</b><small>${r.dead ? '상대의 칼이 숨통을 끊었다' : r.hurt.length ? r.hurt.join('·') + '을 다쳤다' : r.conditions.poison?'독이 몸에 남아 있다':r.conditions.internal?'내상이 남아 있다':r.hp > .7 ? '몸은 멀쩡하다' : '숨이 가쁘다'}</small>${gain.length ? `<small class="gain">${gain.join(' · ')}</small>` : ''}<button id="endGo">${LIVE ? '돌아간다' : '처음부터 다시'}</button>`;
   document.body.appendChild(card); requestAnimationFrame(() => card.classList.add('in'));
   window.DONE = true; window.NEXT = null;

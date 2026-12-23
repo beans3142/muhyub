@@ -35,16 +35,30 @@
     암기: ['비수를', '날려', '힘껏 던져'], 음공: ['소리를', '쏘아', '내질러'], 독공: ['독 묻힌 손을', '뻗어', '밀어 넣어'],
   };
   const armOf = form => ARM[form.weapon] || ARM[(String(form.weapon || '').match(/검|도|창|봉|편|권|장|지|조|암기|비수|침/) || [])[0]] || (/비수|침/.test(form.weapon || '') ? ARM.암기 : ['주먹을', '날려', '내질러']);
-  const GRP = { 쾌: 'fast', 환: 'fast', 강: 'heavy', 중: 'heavy', 변: 'trick', 유: 'trick', 평: 'plain' };
-  // 묘리가 문장에 들어가는 자리: 앞(허초와 함께 …) 또는 안(… 빠르게 비수를)
-  const HOW = { 쾌: ['', '빠르게 '], 강: ['', '힘을 실어 '], 중: ['온몸을 실어 ', ''], 유: ['', '흘리듯 '], 변: ['허초와 함께 ', ''], 환: ['잔상을 남기며 ', ''], 평: ['', ''] };
-  const AFF = { fast: ['wrist', 'flank', 'face', 'legs'], heavy: ['torso', 'legs', 'blade', 'flank'], trick: ['face', 'legs', 'wrist', 'flank'], plain: ['flank', 'torso', 'wrist', 'legs'] };
-  const INTENT = {
-    wrist: ['움직임을 묶는다', '병기 쥔 손을 늦춘다'], legs: ['발을 묶어 거리를 못 좁히게 한다', '디딤발을 무너뜨린다'],
-    flank: ['숨통을 조여 둔다', '허리를 비틀게 만든다'], torso: ['가슴을 울려 숨을 흩는다', '자세를 밀어 무너뜨린다'],
-    neck: ['단번에 끝을 낸다'], face: ['눈을 가려 다음 수를 흐린다', '고개를 젖히게 해 틈을 만든다'], blade: ['병기를 쳐 내 길을 연다'],
+  // 내 수의 동사(빠른 수, 무거운 수). 맨손은 권·장·지·조·각
+  const VERB = {
+    검: ['찌른다', '내리벤다'], 도: ['끊어 친다', '내리찍는다'], 부: ['찍는다', '내리찍는다'], 창: ['찌른다', '후려친다'], 봉: ['찌른다', '후려친다'], 편: ['튕겨 친다', '휘감는다'],
+    권: ['꽂는다', '내지른다'], 장: ['밀어 친다', '쳐 넣는다'], 지: ['찍는다', '꿰뚫는다'], 조: ['낚아챈다', '움켜쥔다'], 각: ['차올린다', '내리찍는다'], 퇴: ['차올린다', '내리찍는다'],
+    암기: ['비수를 날린다', '비수를 힘껏 던진다'], 음공: ['소리를 쏘아 보낸다', '소리를 내지른다'], 독공: ['독 묻은 손으로 스친다', '독 묻은 손을 밀어 넣는다'],
   };
-  const REACT = { blocked: ['막혔', '칼에 막혔다'], parried: ['흘려졌', '상대가 흘려 냈다'], evaded: ['피했', '상대가 몸을 비켰다'], countered: ['읽혔', '상대가 수를 읽고 먼저 들어왔다'], missed: ['빗나갔', '잔상만 쳤다'] };
+  const THROW = new Set(['암기', '음공']);
+  const wpnKey = form => { const w = String((form && form.weapon) || ''); return Object.keys(VERB).find(k => w.includes(k)) || (/비수|침/.test(w) ? '암기' : w ? '검' : '권'); };
+  const ADV = { 쾌: '빠르게 ', 강: '힘껏 ', 중: '온몸을 실어 ', 유: '흘리듯 ', 변: '허초를 섞어 ', 환: '잔상을 남기며 ', 평: '' };
+  // 그 수로 얻는 것과 잃는 것(bout.js MYO: pow·wait·sta와 받는 쪽의 상성)
+  const TRADE = {
+    평: '크게 얻지도 잃지도 않는다.',
+    쾌: '얕지만 내 차례가 빨리 돌아온다.',
+    강: '막혀도 상대의 숨을 깎는다. 다음 차례가 늦다.',
+    중: '맞으면 상대가 굳는다. 다음 차례가 늦다.',
+    유: '얕다. 치고 나면 흘려 내기 좋은 자세가 된다.',
+    변: '상대가 막거나 흘려 내기 어렵다.',
+    환: '얕다. 맞으면 상대의 다음 수가 빗나가기 쉽다.',
+  };
+  // 맞은 자리가 상대에게 남기는 것(bout.js 상처: 칼 쥔 팔은 힘·기술, 다리는 빠르기·피하기)
+  const SPOTFX = { wrist: '손목에 맞으면 병기가 무뎌진다.', blade: '손에 맞으면 병기가 무뎌진다.', legs: '다리에 맞으면 발이 느려진다.' };
+  const GRP = { 쾌: 'fast', 환: 'fast', 강: 'heavy', 중: 'heavy', 변: 'trick', 유: 'trick', 평: 'plain' };
+  const AFF = { fast: ['wrist', 'flank', 'face', 'legs'], heavy: ['torso', 'legs', 'blade', 'flank'], trick: ['face', 'legs', 'wrist', 'flank'], plain: ['flank', 'torso', 'wrist', 'legs'] };
+  const REACT = { blocked: ['막혔', '막혔다'], parried: ['흘려졌', '상대가 흘려 냈다'], evaded: ['피했', '상대가 몸을 비켰다'], countered: ['읽혔', '상대가 수를 읽고 먼저 들어왔다'], missed: ['빗나갔', '잔상만 쳤다'] };
   const outOf = k => ({ hit: 'in', break: 'in', slip: 'in', block: 'blocked', parry: 'parried', evade: 'evaded', counter: 'countered', miss: 'missed' })[k];
   const PARTSPOT = { 왼팔: 'wrist', 오른팔: 'wrist', 왼다리: 'legs', 오른다리: 'legs', 몸통: 'flank' };
 
@@ -62,15 +76,15 @@
       return { name: { flank: '옆구리', torso: '명치', neck: '목', face: '얼굴' }[at], part: '몸통' };
     }
     const deadFor = (at, grp) => M.tries.some(t => t.at === at && t.grp === grp && t.fail && !t.reopened);
-    // 이 수를 한 문장으로. first: 처음 꺼내는 초식이면 무엇인지 덧붙인다
+    // 이 수를 한 문장으로(2026-12-24 사용자: 선택지가 뭐가 뭔지 모르겠고 AI가 쓴 말투 같다).
+    // 윗줄은 무엇을 하는지만 짧게(「온몸을 실어 명치를 쳐 넣는다」), 아랫줄은 그 수로 얻는 것과 잃는 것만(판정기 MYO의 실제 성질).
+    // 예전에는 부위+수법+노리는 효과를 이어 붙여 길고 딱딱했고, 아랫줄이 초식 풀이·첫 사용 같은 기록 정보였다
     function line(form, myo, at, o = {}) {
-      const sp = spotOf(at, o.part), [obj, fast, heavy] = armOf(form), grp = GRP[myo] || 'plain', [pre, mid] = HOW[myo] || HOW.평;
-      const conn = grp === 'heavy' ? heavy : fast, it = o.intent || (INTENT[at] || INTENT.flank)[(M.turn + form.n.length) % (INTENT[at] || INTENT.flank).length];
-      const name = o.reopen
-        ? `${o.reopen}${RO(sp.name)} ${obj} ${conn} 본다`
-        : `${pre}상대의 ${RO(sp.name)} ${mid}${obj} ${conn} ${it}`;
+      const sp = spotOf(at, o.part), grp = GRP[myo] || 'plain', w = wpnKey(form), vb = (VERB[w] || VERB.권)[grp === 'heavy' ? 1 : 0];
+      const adv = ADV[myo] || '', hit = THROW.has(w) ? `${sp.name} 쪽으로 ${vb}` : `${J(sp.name, '을', '를')} ${vb}`;
+      const name = o.intent === '상처를 다시 벌린다' ? `벌어진 ${sp.name} 상처를 다시 노린다` : o.reopen ? `${o.reopen}${hit}` : `${adv}${hit}`;
       const first = !M.used.has(form.n);
-      const sub = `「${form.n}」${first ? ` — 처음 꺼낸다. ${whatOf(form)}.` : ''}${o.note ? ' ' + o.note : ''}`;
+      const sub = [TRADE[myo] || TRADE.평, SPOTFX[at] && !o.reopen && !o.part ? SPOTFX[at] : '', o.note || ''].filter(Boolean).join(' ');
       return { at, part: sp.part, custom: !!o.part, spotName: sp.name, name: name.replace(/\s+/g, ' ').trim() + '.', sub, grp, first };
     }
     // 이 무게의 수가 칠 자리: 막힌 자리는 빼고, 이미 쓴 빛 자리도 뺀다
@@ -93,16 +107,16 @@
       t.reopened = true;
       const ago = Math.min(6, M.turn - t.turn), note = `${NUM[ago] || '몇'} 수 전 ${J(t.spot, '을', '를')} 노렸을 때 ${REACT[t.out][1]}`;
       const heavyK = ['강', '중'].find(owned), fastK = ['쾌', '환'].find(owned), form = ({ n: t.form, ...(t.formObj || {}) });
-      if (t.grp !== 'heavy' && heavyK) out.push(Object.assign(line(deep || form, heavyK, t.at, { part: t.part0, reopen: `아까는 ${REACT[t.out][0]}지만 이번엔 무겁게 ` }), { myo: heavyK, form: deep || form, note }));
-      if (t.grp === 'heavy' && fastK) out.push(Object.assign(line(light || form, fastK, t.at, { part: t.part0, reopen: `아까는 ${REACT[t.out][0]}지만 이번엔 가볍고 빠르게 ` }), { myo: fastK, form: light || form, note }));
+      if (t.grp !== 'heavy' && heavyK) out.push(Object.assign(line(deep || form, heavyK, t.at, { part: t.part0, reopen: '이번엔 무겁게 ' }), { myo: heavyK, form: deep || form, note }));
+      if (t.grp === 'heavy' && fastK) out.push(Object.assign(line(light || form, fastK, t.at, { part: t.part0, reopen: '이번엔 가볍고 빠르게 ' }), { myo: fastK, form: light || form, note }));
       const same = t.myo && owned(t.myo) ? t.myo : null;
-      if (same) out.push(Object.assign(line(t.formObj || form, same, t.at, { part: t.part0, reopen: `그대로 ${((HOW[same] || HOW.평).join('').trim() + ' ').trimStart()}한 번 더 ` }), { myo: same, form: t.formObj || form, note }));
+      if (same) out.push(Object.assign(line(t.formObj || form, same, t.at, { part: t.part0, reopen: `한 번 더 ${ADV[same] || ''}` }), { myo: same, form: t.formObj || form, note }));
       const trickK = ['변', '유'].find(k => owned(k) && k !== t.myo);
-      if (t.grp !== 'trick' && trickK && out.length < 2) out.push(Object.assign(line(t.formObj || form, trickK, t.at, { part: t.part0, reopen: `아까는 ${REACT[t.out][0]}지만 이번엔 ${trickK === '변' ? '허초를 섞어' : '흐름을 비틀어'} ` }), { myo: trickK, form: t.formObj || form, note }));
+      if (t.grp !== 'trick' && trickK && out.length < 2) out.push(Object.assign(line(t.formObj || form, trickK, t.at, { part: t.part0, reopen: `이번엔 ${trickK === '변' ? '허초를 섞어' : '흐름을 비틀어'} ` }), { myo: trickK, form: t.formObj || form, note }));
       // 같은 자리에 빛 둘이 겹치지 않게: 두 번째 갈래는 바로 곁 자리에 맺힌다(글은 처음 노린 자리를 그대로 부른다)
       const ALT = { wrist: 'blade', blade: 'wrist', torso: 'flank', flank: 'torso', face: 'neck', neck: 'face' };
       if (out[1]) { const alt = ALT[t.at]; if (alt && !taken.has(alt)) out[1].at = alt; else out.length = 1; }
-      for (const r of out) { r.sub = `「${r.form.n}」 · ${note}`; r.home = t.at; }
+      for (const r of out) { r.sub = `${note}. ${TRADE[r.myo] || TRADE.평}`; r.home = t.at; }
       return out;
     }
     // 내가 친 뒤: 판정기가 돌려준 사건에서 상대가 어떻게 받았는지만 읽는다
@@ -186,7 +200,7 @@
       const where = e.maim ? `${e.maim}${bat(e.maim) ? '을' : '를'}` : (fa ? fa + (bat(fa) ? '을' : '를') : rot('body', BODY));
       return `${pre}${J(art, '이', '가')} ${where} ${rot('v' + deep, (/^(권|장|지|조|각|퇴|봉)$/.test(wpnOf(other)) ? [['스쳤다', '스치고 지나갔다'], ['꽂혔다', '틀어박혔다'], ['묵직하게 꽂혔다', '뼈에 울리도록 박혔다']] : [['스쳤다', '훑고 지나갔다'], ['파고들었다', '베어 들었다'], ['깊이 베고 지나갔다', '깊숙이 꿰뚫었다']])[deep])}.${e.crit ? ' 급소다.' : ''}${e.stag ? ' 무게에 눌려 몸이 굳었다.' : ''}${wound(e)}`.replace(/\s+/g, ' ').trim();
     }
-    return Object.assign(M, { line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf, foeLead, aim, say });
+    return Object.assign(M, { guardNoun: f => GUARD[wpnOf(f)] || '칼', bare: f => /^(권|장|지|조|각|퇴)$/.test(wpnOf(f)), line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf, foeLead, aim, say });
   }
-  window.MOVES = { mem, whatOf, armOf, GRP, PARTSPOT, J };
+  window.MOVES = { mem, whatOf, armOf, GRP, PARTSPOT, J, RO, wpnKey };
 })();
