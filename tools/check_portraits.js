@@ -42,7 +42,7 @@ for (const sex of ['m','f']) for (const age of [6,12,16,25,35,45,55,70]) {
     const id = run('portrait(testP)'), m = meta.get(id.split('~')[0]);
     assert(m, `${id} 메타데이터 필요`);
     assert.equal(m.sex, sex, `${id} 성별`);
-    assert.equal(stage(m.age), age < 10 && /_1_sect~/.test(id) ? 1 : age >= 16 && /^F_|^C03/.test(id) && Math.abs(m.age - age) <= 18 ? stage(m.age) : stage(age), `${age}세에게 ${id} (${m.age}세)`); // 열 살 아래 문파 아이는 열두 살 무복 그림(그 나이 무복 그림이 없다)
+    assert.equal(stage(m.age), age >= 16 && /^F_|^C03/.test(id) && Math.abs(m.age - age) <= 18 ? stage(m.age) : stage(age), `${age}세에게 ${id} (${m.age}세)`);
     assert(run(`hasArt(${JSON.stringify(id)})`), `${id} 파일 존재`);
     assert(fs.existsSync(path.join(root, 'art', 'chars', id.split('~')[0] + '.png')), `${id} 그림 파일`);
   }
@@ -293,6 +293,7 @@ console.log('background checks passed');
     if ((own[f.id] || []).includes(b)) return;
     if (!/^P_/.test(b) && !wear(f, b)) bad.add(`${f.id} ${who} ${age}: 색을 못 바꾸는 옷 ${id}`);
     else if (!/_x_leader_/.test(b) && !PAL[pal] && !BAND[pal]) bad.add(`${f.id} ${who} ${age}: 세력 색이 없음 ${id}`);
+    if (m && age < 10 && m.age >= 10) bad.add(`${f.id} ${who} ${age}: 열 살 아래에게 ${m.age}세 그림 ${id}`);
     if (m && age >= 16 && !/^P_/.test(b) && Math.abs(m.age - age) > 20) bad.add(`${f.id} ${who} ${age}: 그림 나이 ${m.age} ${id}`);
   };
   // 무복을 입을 부류인데 색이 정해지지 않은 세력이 없어야 한다. v2 세계에만 있는 세력도 본다(2026-12-24: 열여섯 곳이 빠져 도사 옷·세가 비단옷이 나왔다)
