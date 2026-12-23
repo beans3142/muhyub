@@ -387,7 +387,7 @@ W.campaign = function* (P, o) {
     opts.push(['응하지 않는다', '진문을 닫는다. 기세가 꺾인다', 'no']);
     const auto = (() => { let best = 0, bp = pSelf; pSub.forEach((p, k) => { if (p > bp + 0.05) { bp = p; best = k + 1; } }); const li = opts.findIndex(x => x[2] === 'lead'); if (li >= 0 && pL >= 0.7) return li; if (bp < 0.35) return opts.length - 1; return best; })();
     const call = pick(P, ['"이름 있는 자는 나와 칼을 섞자!"', '"숨어서 머릿수로 싸우는 게 그쪽의 무공이냐?"', '"내 칼을 받을 자가 그쪽엔 없는가!"']);
-    const ch = yield* ask('진 앞의 겨룸', `해가 오르자 저쪽 진에서 ${J(champ.name, '이가')} 걸어 나왔다. ${per.txt}. 양쪽 진 한가운데 서서 외쳤다. ${call}`, opts, auto);
+    const ch = yield* ask('진 앞의 겨룸', `해가 오르자 저쪽 진에서 ${J(champ.name, '이가')} 걸어 나왔다. ${per.see ? per.see + ' ' : ''}양쪽 진 한가운데 서서 외쳤다. ${call}`, opts, auto);
     const k = opts[ch][2];
     const won = () => { st.duelWin++; B.mom += 15; me.mor += 5; foe.mor -= 8; champ.alive = false; foe.champs = foe.champs.filter(x => x !== champ); };
     const lost = () => { B.mom -= 25; me.mor -= 8; foe.mor += 5; };

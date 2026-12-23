@@ -487,7 +487,7 @@ function* elderGrandson(P) {
   i.say(P, `영약 상자가 장로 처소로 줄지어 들어갔다. 곁의 사형 하나가 침을 뱉었다. "저 약값이면 외문 제자 쉰 명이 한 해를 먹는다."`, 'muted');
   i.say(P, `몇 달 뒤, 사문 대표로 나갈 비무 자리 하나에 당주가 내 이름을 올렸다. 다음 날 명단에는 ${rv.name}의 이름이 나란히 적혀 있었다. "자리는 하나다. 겨뤄서 가리지." ${rv.name}${ps(rv.name, '이가')} 턱을 들었다. "너 따위와 겨루는 것만으로도 할아버님 체면이 깎이지만."`, 'act');
   const per = i.perceive(P, rv);
-  const ch = yield { ask: '대표 선발', text: `${per.txt}. ${i.guessOdds(P, rv, per)}. 구경꾼들 틈에 ${elder.name} 장로가 팔짱을 끼고 서 있다.`, who: rv, options: [['겨룬다', '장로의 눈 밖에 날 것 같다'], ['자리를 내준다', '다투지 않으면 장로와 척지지는 않을 것 같다']] };
+  const ch = yield { ask: '대표 선발', text: `${LIFE.foeLine(per)} ${i.guessOdds(P, rv, per)}. 구경꾼들 틈에 ${elder.name} 장로가 팔짱을 끼고 서 있다.`, who: rv, options: [['겨룬다', '장로의 눈 밖에 날 것 같다'], ['자리를 내준다', '다투지 않으면 장로와 척지지는 않을 것 같다']] };
   if (ch === 1) {
     i.say(P, `▸ 자리를 내준다`, 'pick');
     i.say(P, `명단에서 내 이름을 지웠다. ${rv.name}${ps(rv.name, '이가')} 코웃음을 쳤다. "주제를 아는군." 당주가 말없이 내 어깨를 두드렸다.`, 'muted');

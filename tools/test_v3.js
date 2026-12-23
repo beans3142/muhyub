@@ -58,12 +58,12 @@ const L = LIFE, V = L.V3;
   ok('canCast 죽은 사람 거름', V.castWhy(P, { alive: false }) === '죽은 사람');
   ok('canCast 산 사람 통과', V.canCast(P, { alive: true, rels: ['벗'] }, { rel: '벗' }));
 }
-{ // 값을 치르지 않는 처지 방법은 원래 선택지를 바꿔 보인다(쌍둥이 선택지 금지)
+{ // 처지에 따라 선택지 앞에 말을 붙이지 않는다. 「힘껏 장대를 붙잡고 버틴다」처럼 뜻이 같은 길을 새로 만들지 않는다(docs/scene-craft.md)
   const P = V2.create({ seed: 9, start: 'sa' }); P.age = 8; P.apt = Object.assign({}, P.apt, { 근골: 90, 오성: 40 }); P.auto = false;
-  const W = L.CHX.withVariants(P, { ask: '물놀이', text: '', options: [['장대를 붙잡고 버틴다', ''], ['돌아서서 달아난다', '']] });
-  const labs = W ? W.q.options.map(o => o[0]) : [];
+  const W = L.LV.dressQ(P, { ask: '물놀이', text: '', options: [['장대를 붙잡고 버틴다', ''], ['돌아서서 달아난다', '']] });
+  const labs = W.options.map(o => o[0]);
   ok('처지 방법: 쌍둥이 없음', !labs.some((l, i) => labs.some((m, j) => i !== j && (l.endsWith(m) || m.endsWith(l)))), labs.join(' / '));
-  ok('처지 방법: 힘껏이 원래 자리에', !!W && labs[0].startsWith('힘껏 ') && labs.length === 2, labs.join(' / '));
+  ok('처지 방법: 덧말 없음', labs.length === 2 && labs[0] === '장대를 붙잡고 버틴다', labs.join(' / '));
 }
 { // 사실 층: 죽은 아버지·없는 스승이 움직이는 글은 막고, 따옴표 안·남의 식구는 둔다
   const P = { bonds: [{ alive: false, rels: ['아버지'] }, { alive: true, rels: ['어머니'] }] };
