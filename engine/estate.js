@@ -172,6 +172,7 @@ ES.ledger = function (P, gain, spend) {
     if (s.skim) mul *= 0.45; // 장궤가 빼돌리는 해
     if (s.cut) mul *= s.cut; // 경계를 잃었거나 소작인이 떠났다
     if (s.famine === P.year) mul *= s.relief ? 0 : 0.5;
+    if ((it.k === 'shop' || it.k === 'tavern') && LIFE.ECON) mul *= LIFE.ECON.trade(P, it.r); // 물길이 막히면 점포에 놓을 것이 없다
     if (it.inc) gain(it.inc * mul, `${KN[it.k]}(${short(it)}) 수입`);
     if (s.fee) spend(s.fee, `${KN[it.k]} 자릿세`);
     if (it.up) spend(it.up, `${KN[it.k]} 먹이고 입히는 값`);

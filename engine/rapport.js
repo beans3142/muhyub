@@ -641,7 +641,7 @@ const ACTS = [
   { k: 'guide', t: '함께 수련하며 내가 아는 것을 가르친다', need: (P,n) => P.arts.length>0 && P.realm>=(n.realm||0) && P.age>=12 && P.hurt<2 },
   { k: 'teach', t: '가르침을 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.arts.length > 0 },
   { k: 'spar', t: '비무를 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.realm >= 1 && P.age >= 12 && (P.hurt || 0) < 2 && !has(n, ['아버지', '어머니', '배우자']) },
-  { k: 'gift', t: '선물을 건넨다', need: P => P.wealth >= 0.8 },
+  { k: 'gift', t: '선물을 건넨다', need: P => LIFE.ECON.canGift(P) },
   { k: 'ask', t: '부탁을 한다', need: (P, n) => (n.bond || 0) >= 30 },
   { k: 'confide', t: '속을 털어놓는다', need: (P, n) => (n.bond || 0) >= 25 && P.age >= 14 },
   // 관계마다 다른 동사(v3 설계 5.1). 그 관계가 있을 때만 보인다.
@@ -818,11 +818,7 @@ function* doAct(P, n, k, lead0) {
   } else if (k === 'spar') {
     say(P, `${open}비무를 청했다.`, 'bond'); yield* spar(P, n, '찾아가 청한 비무'); if (P.alive) yield* fx(P, ['bond+2'], n);
   } else if (k === 'gift') {
-    const c = Math.max(0.5, Math.round(P.wealth * 0.05 * 100) / 100), lk = n.likes;
-    const item = lk && P.R() < 0.6 ? lk : pk(P, ['좋은 술 한 병', '이름난 차 한 봉', '비단 한 필', '손수 고른 단도', '약재 한 꾸러미']), hit = lk && item === lk;
-    P.wealth -= c; RP.note(P, n, 'gift', { item: item.replace(/ 한 .+$/, '') });
-    say(P, `${open}${J(item, '을를')} 건넸다. ${hit ? `${J(n.name, '이가')} 눈을 크게 떴다. ${quote(P, n, ['내가 이걸 좋아하는 걸 어찌 알았소?', '내가 이거 좋아하는 거 어떻게 알았냐?', '제가 이걸 좋아하는 걸 어찌 아셨습니까?'])}` : `${J(n.name, '이가')} 웃으며 받았다.`}`, hit ? 'ok' : 'bond');
-    yield* fx(P, [hit ? 'bond+10' : 'bond+5'], n); if (hit) know(n);
+    yield* LIFE.ECON.gift(P, n, open);
   } else if (k === 'ask') {
     const rich = /상인|행수|주인|객주|대행수/.test(n.role || '') || (n.wealth || 0) > P.wealth;
     if (rich && P.R() < 0.6) { const v = Math.max(1, Math.round(1 + P.wealth * 0.1)); P.wealth += v; n.iowe = (n.iowe || 0) + 1; RP.note(P, n, 'helpMe', { t: '찾아가 한 부탁' }); say(P, `${open}어렵게 돈 이야기를 꺼냈다. ${J(n.name, '이가')} 말없이 ${i.money(v)}을 내주었다. "갚을 생각은 천천히 해라."`, 'ok'); }

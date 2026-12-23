@@ -1706,7 +1706,7 @@ function hurtMe(P, lv, o = {}) {
     maimRoll(P, o, part, k, lv, o.why); faceScar(P, part, lv, o.why);
     return;
   }
-  if (P.flags.armor && lv > 1 && P.R() < 0.4) lv--;
+  if (P.flags.armor && lv > 1 && P.R() < (P.flags.armorK || 0.4)) lv--;
   if (LIFE.AF && lv > 0) lv = LIFE.AF.hurtLv(P, lv, o); // 호신·금강불괴신공·기 발현 차이(engine/artfx.js)
   if (lv <= 0) return;
   if (o.lifeTrial && lv >= 3) rememberLifeTrial(P);
@@ -4600,6 +4600,7 @@ function stashBook(P, def, dc, from) {
   P.books.push({ def, dc, tries: 0, from, year: P.year });
   say(P, `『${def.n}』(${def.g} ${def.k}) 비급을 품에 넣었다. 지금은 해독하지 못했지만 버리지 않았다.`, 'art');
 }
+LIFE.stashBook = stashBook;
 function bookYear(P, cnt) {
   const study = (cnt.글공부 || 0) + (cnt.수련 || 0) + (cnt.폐관 || 0) + (cnt.운기 || 0);
   if (!P.books || !P.books.length || !study) return;
@@ -4753,7 +4754,7 @@ function* pillStashYear(P) {
   const ch = yield { ask: '간직한 영약', text, month: P.month, options: opts };
   const pick = (opts[ch] || opts[opts.length - 1])[0]; say(P, text, 'act'); say(P, `▸ ${pick}`, 'pick');
   if (pick === '더 간직한다') P.flags.pillKeep = { r: P.realm, y: P.year, n: P.flags.pillKeep && P.flags.pillKeep.r === P.realm ? (P.flags.pillKeep.n || 1) + 1 : 1 };
-  if (pick === '먹는다') { P.pills.splice(P.pills.indexOf(x), 1); yield* eatPill(P, x.g, { name: x.n, fromStash: true }); }
+  if (pick === '먹는다') { if (LIFE.BAG) { const it = LIFE.BAG.list(P).find(y => y.pill === x); yield* LIFE.BAG.use(P, it.id); } else { P.pills.splice(P.pills.indexOf(x), 1); yield* eatPill(P, x.g, { name: x.n, fromStash: true }); } }
   else if (kid && pick.startsWith('제자')) {
     P.pills.splice(P.pills.indexOf(x), 1); kid.bond += 12;
     const o2 = pillOver(kid.realm || 0, x.g), ok = o2 <= 0 || P.R() < 0.5;
@@ -6529,7 +6530,7 @@ LIFE.actions = function (P) {
   { const lock = P.member && (facDef(P.member.fid).rules || []).some(r => /무단 전수|유출 금지/.test(r)); /* 사문이 비전 전수를 막으면 미리 알린다(사문 밖 제자는 규율에 걸릴 수 있다) */ add('disciple', '제자를 들인다', P.age >= 25 && P.arts.length > 0, P.age < 25 ? '스물다섯 살부터' : '가르칠 무공이 있어야 한다', [P.realm >= 3 || P.force ? '' : '이름 없는 스승에게는 재목이 잘 오지 않는다', lock ? `사문 밖 사람을 들이면 ${facDef(P.member.fid).n}의 비전 전수 금지에 걸릴 수 있다` : ''].filter(Boolean).join(' · '), P.realm >= 4 || P.force); }
   add('seclude', P.flags.hidden ? '세상으로 돌아온다' : '은거한다', P.age >= 25 || P.flags.hidden, '스물다섯 살부터', '명성이 멈추고 수련이 깊어진다');
   add('intel', '소문을 수소문한다', P.age >= 15 && P.wealth >= 5, P.age < 15 ? '열다섯 살부터' : '은자 5냥이 필요하다', (c => `${c.t ? `${J(c.name, '을를')} 만난다. ${c.fee}냥 남짓` : `${c.name}에게 엽전을 쥐여 준다`}. 내 돈과 이름만큼의 사람이 나온다`)(contactOf(P, 'info')));
-  const shops = shopsHere(P); add('shop', '가게에 들른다', P.age >= 10 && shops.length, '성·진에 있을 때', shops.join(' · ') || '');
+  if (LIFE.ECON) { const shops = LIFE.ECON.names(P); add('shop', '가게에 들른다', P.age >= 10 && shops.length, '가까운 고을이 없다', shops.length ? LIFE.ECON.whyGo(P) : ''); }
   const c = P.career;
   if (c === 'cook') { add('dish', '새 요리를 궁리한다', true, '', `이름난 요리 ${(P.dishes || []).length}가지`); add('branch', '분점을 낸다', P.wealth >= 300 * (1 + (P.biz || 0)), `재산 ${money(300 * (1 + (P.biz || 0)))}`, `가게 ${1 + (P.biz || 0)}곳`); }
   if (c === 'merchant') { add('caravan', '상단을 꾸린다', P.wealth >= 200 * (1 + (P.biz || 0)), `재산 ${money(200 * (1 + (P.biz || 0)))}`, `상단 ${P.biz || 0}개`); add('trade', '먼 교역을 떠난다', P.age >= 16, '', '활동 범위 안 두 고을'); }
@@ -6636,6 +6637,7 @@ function foundForce(P, kind, name) {
 }
 function* doAction(P, id) {
   if (LIFE.STA && String(id).startsWith('toxicology')) { yield* LIFE.STA.manage(P,id); return; }
+  if (LIFE.BAG && String(id).startsWith('bag:')) { yield* LIFE.BAG.use(P, id.slice(4)); return; }
   const sayA = t => say(P, t, 'act', P.month);
   if(LIFE.CONT&&!LIFE.CONT.canDepart(P)&&['travel','escort','mercenary','raid','explore'].includes(id)){sayA(P.hurt>=2?'장거리 길을 나서기에는 상처가 깊다. 먼저 치료와 가벼운 수련에 힘쓰기로 했다.':'지금 맡은 자리에서 마음대로 길을 떠날 수 없다.');return;}
   const action = LIFE.actions(P).find(a => a.id === id);
@@ -6809,7 +6811,7 @@ function economyYear(P, cnt) {
   const tier = (G.WEALTH.slice().reverse().find(w => P.wealth >= w.min) || G.WEALTH[0]);
   const m = P.member, f = m && facDef(m.fid);
   // 수입
-  if (P.career) { const c = careerDef(P.career), fr = careerFrame(c), e = slotEff(cnt.생업 || 0); gain(((fr.income || [])[P.rung] || 2) * (0.3 + 0.7 * e) * (LIFE.SOC ? LIFE.SOC.careerMul(P) : 1), `${c.n} 일`); } // 지역 생업 배율
+  if (P.career) { const c = careerDef(P.career), fr = careerFrame(c), e = slotEff(cnt.생업 || 0); gain(((fr.income || [])[P.rung] || 2) * (0.3 + 0.7 * e) * (LIFE.SOC ? LIFE.SOC.careerMul(P) : 1) * (P.career === 'merchant' && LIFE.ECON ? LIFE.ECON.trade(P) : 1), `${c.n} 일`); } // 지역 생업 배율
   if (m && f) {
     const pres = 0.5 + (f.prestige || 1) * 0.5;
     if (m.kind === '객경') gain((30 + P.realm * 25) * pres, '객경 녹봉');
@@ -6831,7 +6833,7 @@ function economyYear(P, cnt) {
     if (v >= 1 && P.age >= 18) gain(v * (0.7 + P.R() * 0.6), P.flags.hidden ? '숨어 사는 와중에도 찾아온 이들의 사례' : stageOf(P.infamy) > stageOf(P.fame) ? '이름을 두려워하는 이들이 바친 것' : '이름을 듣고 찾아온 이들의 예물과 사례'); }
   const pupils = P.bonds.filter(b => b.alive && b.rels.includes('제자') && !(m && f && b.org === f.n));
   if (pupils.length) gain(pupils.length * (2 + stageOf(P.fame) * 4), `제자 ${menWord(pupils.length)}의 사례`);
-  if (P.biz) gain(P.biz * (P.rung + 1) * 20, '가게 수입');
+  if (P.biz) gain(P.biz * (P.rung + 1) * 20 * (LIFE.ECON ? LIFE.ECON.trade(P) : 1), '가게 수입');
   if (P.force) { const F = P.force; let all = F.men * (F.kind === '상단' ? 3 : F.kind === '산채' ? 2.2 : F.kind === '문파' ? 1.4 : 1.2) * FORCE_INCOME_MUL[forceTierOf(F)]; F.treasury = Math.round((F.treasury || 0) + all * 0.75 - F.men * 0.8); if (F.treasury < 0) { const d = Math.min(F.men - 3, Math.ceil(-F.treasury / 5)); F.men -= Math.max(0, d); F.treasury = 0; if (d > 0) say(P, `${F.name}의 곳간이 비어 ${menWord(d)}이 떠났다.`, 'ng'); } { const BZ = (G.FORCE_BIZ || {})[F.kind] || []; const bi = (F.biz || []).reduce((a, id) => a + ((BZ.find(b => b.id === id) || {}).inc || 0), 0) * FORCE_INCOME_MUL[forceTierOf(F)]; if (bi) { F.treasury += Math.round(bi * 0.75); all += bi; } } F.inc = Math.round(all); gain(all * 0.25, `${F.name}에서 받는 몫`); }
   if (LIFE.ES) LIFE.ES.ledger(P, gain, spend); // 하사받은 재산의 수입과 유지비(engine/estate.js)
   if (LIFE.BD) LIFE.BD.ledger(P, gain); // 내 세력이 쥔 영역의 세(engine/bound.js)
@@ -6897,39 +6899,8 @@ function sackForce(P, name, men, avgRealm) {
   if (pills.length) say(P, `약함을 열자 쓴 약재 냄새가 퍼졌다. 영약 ${pills.length}알을 따로 챙겼다.`, 'ok');
 }
 function giveWeapon(P, g) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[g] || 1; if (lv > (P.weapon || 0)) { P.weapon = lv; say(P, `${J(g, '을를')} 손에 넣었다.`, 'ok'); } else P.wealth += [0, 24, 800, 20000][lv]; }
-// ---------- 상점(10단계 9-13) ----------
-// 값의 눈금(p5 3장 표): 1냥 ≈ 쌀 한 섬, 농가 한 해 10냥, 표사 한 번 표행 몫 몇 냥
-const PRICE = { 하품: 5, 중품: 80, 상품: 1500, 극품: 30000 };
-const WPRICE = [0, 30, 1500, 30000], MPRICE = [8, 60, 600, 6000];
-const GENERAL = /약방|의원|표국|도가 문파|기루/;
-function shopsHere(P) { return shopsHere2(P); }
-LIFE.shopsHere = shopsHere;
-function shopStock(P, shop) {
-  const rr = rng((P.year * 131 + (G.PLACES2[P.place] ? G.PLACES2[P.place].x * 7 : 0) + shop.length * 977) >>> 0);
-  const price = (base) => Math.round(base * ((G.REGIONS[P.region] || {}).price || 1) * (0.7 + rr() * 0.6));
-  const mine = P.member && P.member.fid, fName = mine && facDef(mine).n;
-  const pills = q => G.PILLS.filter(x => x.q === q && (GENERAL.test(x.src) || shop === '흑점' || shop === '경매' || (fName && x.src.includes(fName.slice(0, 2)))));
-  const herbs = q => (G.HERBS || []).flatMap(h => (h.ages || []).filter(a => a[2] === q).map(a => ({ id: h.id, n: a[1], q, qi: a[3], spMul: LIFE.SOC ? LIFE.SOC.spMul(P, h.id) : 1 }))); // 특산 약재: 본고장 0.7배, 다른 곳 1.3배
-  const it = [];
-  const addPill = (x, q) => it.push({ k: 'pill', n: x.n, q, qi: x.qi || 0, side: x.side, price: Math.round(price(PRICE[q]) * (x.spMul || 1)), big: !!x.big });
-  const pick = (a, n) => a.slice().sort(() => rr() - 0.5).slice(0, n);
-  if (shop === '장터') { pick(pills('하품'), 3).forEach(x => addPill(x, '하품')); pick(herbs('하품'), 1).forEach(x => addPill(x, '하품')); if (rr() < 0.3) it.push({ k: 'weapon', n: '쓸 만한 칼(명병)', lv: 1, price: price(WPRICE[1]) }); it.push({ k: 'manual', n: '삼류 비급', g: 0, price: price(MPRICE[0]) }); }
-  if (shop === '큰 가게') { pick(pills('중품').concat(herbs('중품')), 3).forEach(x => addPill(x, '중품')); it.push({ k: 'weapon', n: '명병', lv: 1, price: price(WPRICE[1]) }); it.push({ k: 'manual', n: '이류 비급', g: 1, price: price(MPRICE[1]) }); if (rr() < 0.4) it.push({ k: 'manual', n: '일류 비급', g: 2, price: price(MPRICE[2]) }); }
-  if (shop === '흑점') { pick(pills('상품').concat(herbs('상품')), 3).forEach(x => addPill(x, '상품')); if (rr() < 0.6) it.push({ k: 'weapon', n: '보검', lv: 2, price: price(WPRICE[2]) }); it.push({ k: 'manual', n: '일류 비급', g: 2, price: price(MPRICE[2]) }); if (rr() < 0.4) it.push({ k: 'manual', n: '상승 비급', g: 3, price: price(MPRICE[3]) }); const t = pick((G.TREASURES || []).filter(x => ['renpi', 'bidu', 'yemingzhu'].includes(x.id)), 1)[0]; if (t) it.push({ k: 'treasure', n: t.n, id: t.id, price: price(t.q === '상품' ? 4000 : 800) }); }
-  if (shop === '경매') { pick(herbs('극품'), 2).forEach(x => addPill(x, '극품')); if (rr() < 0.5) it.push({ k: 'weapon', n: '신병이기', lv: 3, price: price(WPRICE[3]) }); it.push({ k: 'manual', n: '상승 비급', g: 3, price: price(MPRICE[3]) }); const t = pick((G.TREASURES || []).filter(x => ['tiancansi', 'lengyu'].includes(x.id)), 1)[0]; if (t) it.push({ k: 'treasure', n: t.n, id: t.id, price: price(20000) }); }
-  shopStock2(P, shop, it, rr, price, pills, herbs, addPill, pick);
-  if (shop === '흑점') { const ct = contactTier(P); if (ct === 0) { for (let i = it.length - 1; i >= 0; i--) if (it[i].price > price(PRICE['중품']) * 1.5) it.splice(i, 1); } else if (ct >= 3) { pick(herbs('극품'), 1).forEach(x => addPill(x, '극품')); } }
-  // 내 경지에 한참 못 미치는 물건은 늘어놓지 않는다(2026-12-09 QA: 화경 고수가 헌책방에서 '헌 이류 비급'을 사고, 4만 냥 가진 현경이 이류 비급을 훔쳤다)
-  const gNow = COMMON_GRADE[P.realm] ?? 0;
-  const fits = x => x.k === 'manual' ? !(x.g < gNow - 1) : x.k === 'weapon' ? !(x.lv < (P.weapon || 0)) : x.k === 'pill' && x.qi && !(x.side && Object.keys(x.side).length) ? pillWorth(P, x.q, x.n).gap < 2 : true;
-  return it.filter(x => !(P.bought || {})[shop + x.n + P.year] && fits(x));
-}
-// 가게 물건이 무엇에 쓰는지 한마디(9-60)
-const SIDE_HINT = { aging: '늙음을 늦춘다', life: '수명이 는다', stat: '몸이 좋아진다', cure: '병을 다스린다' };
-function itemHint(x) {
-  if (x.k === 'pill') { const sd = Object.keys(x.side || {}).map(k => SIDE_HINT[k]).filter(Boolean); return [x.qi ? `원기 ${pillQiWord(x.qi)}` : '몸을 보한다'].concat(sd).join(', '); }
-  return ({ cure: '상처를 치료한다', cure2: '독을 푼다', weapon: '싸울 때 무위가 오른다', sharpen: '지닌 병기의 날을 다시 세운다. 한동안 손에 잘 붙고 쉽게 부러지지 않는다', manual: '무공을 익힌다', treasure: '귀한 물건' }[x.k] || '') + (x.fake ? ' · 가짜일 수 있다' : '');
-}
+// ---------- 상점 ----------
+// 가게·시세·흥정·되팔기는 v2/engine/economy.js(LIFE.ECON), 산 물건은 v2/engine/bag.js(LIFE.BAG). 설계: docs/v2-economy.md
 // 만나는 상대의 격(2026-12-02, H5): 흑점·하오문 같은 곳도 내 돈·이름·자리만큼의 사람이 나온다.
 // 푼돈 든 낭인은 좌판 장물아비와 심부름꾼 꼬마를, 이름난 고수나 세력의 우두머리는 대행수와 분타주를 만난다
 const CONTACT = {
@@ -6939,86 +6910,11 @@ const CONTACT = {
 function contactTier(P) { const sd = standing(P); return Math.min(4, Math.max(sd.stake, Math.max(stageOf(P.fame), stageOf(P.infamy)) - 1, isHead(P) ? 3 : 0)); }
 function contactOf(P, k) { const l = CONTACT[k], t = contactTier(P); return { name: l[t][0], fee: l[t][1], t }; }
 LIFE.contactOf = contactOf;
-function* doShop(P) {
-  const shops = shopsHere(P); if (!shops.length) { say(P, '이 근처에는 가게가 없다.', 'muted', P.month); return; }
-  const si = shops.length > 1 ? yield { ask: '가게', text: `${atText(P)}. 어느 가게에 갈까?`, options: shops.map(s => [s, SHOP_DESC[s] || '']) } : 0;
-  const shop = shops[si];
-  for (let n = 0; n < 30; n++) { // 23단계: 나간다를 고를 때까지 살 수 있는 만큼 산다
-    const st = shopStock(P, shop);
-    if (!st.length) { say(P, '살 만한 것이 더 없다.', 'muted', P.month); return; }
-    const greet = shop === '흑점' && n === 0 ? (c => ` ${c.t >= 2 ? `${J(c.name, '이가')} 직접 나와 안쪽 방으로 모셨다. "이런 분이 손수 오실 줄은."` : c.t === 1 ? `${J(c.name, '이가')} 위아래로 훑더니 휘장을 걷었다.` : `${J(c.name, '이가')} 좌판 아래 물건만 보여 준다. 안쪽 휘장은 걷지 않는다.`}`)(contactOf(P, 'black')) : '';
-    const ch = yield { ask: shop, text: `${atText(P)}의 ${shop}.${greet} 가진 돈 ${money(P.wealth)}.`, options: st.map(x => [x.n + (x.q ? ` (${x.q})` : ''), `${money(x.price)} · ${itemSense(P, x) || itemHint(x)}${x.price > P.wealth ? ' — 돈이 모자라다' : ''}`]).concat([['슬쩍 훔친다', '정교·순발. 걸리면 큰일'], ['나간다', '']]) };
-    if (ch > st.length) return;
-    let x = st[ch];
-    // 훔치기(9-52): 걸리면 가게 호위와 싸우거나 관아에 끌려간다. 흑점·경매에서 걸리면 목숨이 걸린다
-    if (ch === st.length) {
-      x = st.slice().sort((a, b) => b.price - a.price)[Math.floor(P.R() * Math.min(2, st.length))];
-      const hard = { 흑점: 80, 경매: 90, 골동품점: 65, '큰 가게': 60, '서역 상인': 60 }[shop] || 50;
-      const r = check(P, '정교', hard, (baseOf(P, '순발') - 100) / 6 + (P.career === 'thief' ? 20 : 0));
-      if (r.ok) { say(P, `${shop}에서 ${J(x.n, '을를')} 슬쩍했다.`, 'act', P.month); x = Object.assign({}, x, { price: 0, stolen: true }); addFame(P, 15, 'infamy'); P.align = clamp(P.align - 3, -100, 100); addAch(P, '손버릇'); P.deeds.도둑질 = (P.deeds.도둑질 || 0) + 1; }
-      else { say(P, `${x.n}에 손을 대다 들켰다.`, 'ng', P.month); if (shop === '흑점' || shop === '경매') { const g = makeNpc(P, shop === '흑점' ? '흑점의 칼잡이' : '경매장 호위대장', [0, 1]); yield* fight(P, g, { lethal: shop === '흑점' }); } else if (P.R() < 0.5) { const g = makeNpc(P, '가게 호위', [-1, 0]); yield* fight(P, g); } else { const fine = Math.min(P.wealth, x.price); P.wealth -= fine; addFame(P, 30, 'infamy'); say(P, `관아에 끌려가 ${money(fine)}을 물었다.`, 'ng', P.month); } return; }
-    }
-    if (x.price > P.wealth) { say(P, `${J(x.n, '을를')} 사기엔 돈이 모자랐다.`, 'muted', P.month); continue; }
-    // 가짜는 사기 전에 알아보거나, 사 두었다가 나중에 드러난다(그 자리에서 "가짜였다"로 끝나지 않는다)
-    const isFake = !!x.fake && x.price > 0 && P.R() < x.fake;
-    if (isFake && seeFake(P, x.k === 'manual' ? x.g : x.k === 'weapon' ? x.lv : 3)) { say(P, pk(P, [`${J(x.n, '을를')} 살펴보니 앞뒤가 맞지 않았다. 가짜다. 값을 치르지 않고 내려놓았다.`, `${J(x.n, '을를')} 손에 들자마자 이상했다. 그럴듯하게 꾸민 가짜다. 주인이 눈길을 피했다.`]), 'ok', P.month); continue; }
-    P.wealth -= x.price; P.bought = P.bought || {}; P.bought[shop + x.n + P.year] = 1;
-    if (!x.stolen) addAch(P, '돈으로 산 강함');
-    const got = x.stolen ? `슬쩍한 ${J(x.n, '을를')} 품에 넣었다.` : `${shop}에서 ${J(x.n, '을를')} 샀다.`; // 훔친 물건을 '샀다'고 다시 적지 않는다(2026-12-09 QA)
-    if (x.k === 'cure') { treatWound(P, 0.6); say(P, `${shop}에서 상처를 치료받았다. 낫는 기간이 조금 줄었다.`, 'act', P.month); continue; }
-    if (x.k === 'cure2') { P.poison = 0; say(P, `${shop}에서 해독 탕약을 마셨다.`, 'act', P.month); continue; }
-    if (x.k === 'sharpen') { P.wealth += 0; P.flags.sharp = P.year; say(P, '칼날이 다시 섰다. 한동안 손에 착 붙는다.', 'act', P.month); continue; }
-    if (isFake && x.k === 'manual') { say(P, `${shop}에서 ${J(x.n, '을를')} 샀다.`, 'act', P.month); if (LIFE.D) LIFE.D.fakeBook(P, [x.n, x.g, x.price], shop); continue; }
-    if (isFake && x.k === 'weapon') { say(P, `${shop}에서 ${J(x.n, '을를')} 샀다. 몇 번 휘두르지 않아 날이 이가 빠졌다. 겉만 번지르르하게 벼린 칼이었다.`, 'ng', P.month); continue; }
-    if (isFake) { say(P, `${shop}에서 ${J(x.n, '을를')} 샀다. 얼마 뒤 골동에 밝은 사람에게 보이니 고개를 저었다. 옛것을 흉내 낸 가짜라 했다.`, 'ng', P.month); continue; }
-    if (x.k === 'pill') {
-      let sq = 0; if (x.qi) { const w = pillWorth(P, x.q, x.n); pillMark(P, x.n); absorbPill(P, w.qi, 0.25, null, pillHelp(P, x.q, null, { name: x.n, calm: true })); sq = pillGot(P); x._note = pillNote(w); }
-      if (x.side && x.side.heal) treatWound(P, 0.5);
-      if (x.side && x.side.cure) P.poison = 0;
-      // 깨진 단전은 공청석유 같은 것으로만 다시 붙는다. 그 전에는 먹은 약 기운이 고이지 않는다
-      if (P.flags.crippled && x.side && /단전/.test(x.side.cure || '')) { P.flags.crippled = false; for (const k of ['단전 파괴', '폐공']) loseTrait(P, k); say(P, `「${x.n}」의 기운이 깨진 단전 자리로 스며들었다. 사흘 밤낮을 앓고 나서야 아랫배에 아주 작은 온기가 다시 고였다. 처음부터 다시 쌓아야 한다.`, 'big', P.month); }
-      else if (P.flags.crippled && x.qi) { say(P, `${J('「' + x.n + '」', '을를')} 먹었지만 기운이 고일 자리가 없었다. 약 기운이 깨진 단전을 그대로 빠져나갔다.`, 'ng', P.month); }
-      if (x.big || x.q === '극품') LIFE.aptBump(P, '근골', 5, 100);
-      say(P, `${x.stolen ? `슬쩍한 「${x.n}」${J(x.n, '을를').slice(-1)} 먹었다.` : `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} ${money(x.price)}에 사서 먹었다.`}${x.qi ? ` ${pillNature(P, x.q || '중품').t}${x._note || ''} ${pillAmount(sq)}.` : ''}`, 'act', P.month);
-      if (LIFE.AF) LIFE.AF.pillSide(P, x.n); // 대환단·만년삼왕·공청석유 등의 부효과
-    } else if (x.k === 'weapon') { if (x.lv > P.weapon) P.weapon = x.lv; if (!x.stolen) say(P, got, 'act', P.month); }
-    else if (x.k === 'manual') { if (!x.stolen) say(P, got, 'act', P.month); const def = pickArtDef(P, x.g), dc = 45 + x.g * 8; if (def && !artReq(P, def) && check(P, '학식', dc).ok) learn(P, def, '산 비급으로 익히기 시작했다'); else stashBook(P, def, dc, shop); }
-    else if (x.k === 'treasure') { P.treasures = (P.treasures || []).concat(x.n); if (x.id === 'tiancansi') P.flags.armor = true; if (x.id === 'lengyu') P.flags.jadeSeat = true; if (!x.stolen) say(P, `${shop}에서 「${x.n}」${J(x.n, '을를').slice(-1)} 손에 넣었다.`, 'act', P.month); }
-  }
-}
-
-// ---------- 가게 종류(9-47) ----------
-// 고을마다 서는 가게가 다르다. 흑점은 장물과 금지된 물건을 다루는 곳이라 흑도에 줄이 있거나 이름난 사람만 들어간다
-const SHOP_DESC = { 장터: '흔한 물건', 약방: '탕약과 영약, 상처 치료', 대장간: '병기를 사고 벼린다', 헌책방: '낡은 책 사이에 비급이 섞였다', 행상: '떠도는 장사꾼, 무엇이 나올지 모른다', '큰 가게': '중품 영약·명병', 골동품점: '옛 보물, 진짜인지는 모른다', '서역 상인': '먼 곳의 진귀한 물건', 흑점: '장물과 금지된 물건, 출처는 묻지 않는다', 경매: '천하의 보물' };
-function shopsHere2(P) {
-  const p = G.PLACES2[P.place]; if (!p || !['성', '진', '관문'].includes(p.t)) return [];
-  const fs = Math.max(stageOf(P.fame), stageOf(P.infamy)), lad = ladOf(P);
-  const rr = rng((P.year * 977 + (p.x || 0) * 31 + (p.y || 0)) >>> 0);
-  const out = ['장터'];
-  if (p.t !== '관문') out.push('약방');
-  if (p.t === '성' || rr() < 0.5) out.push('대장간');
-  if (p.t === '성' && rr() < 0.7) out.push('헌책방');
-  if (rr() < 0.35) out.push('행상');
-  if (p.t === '성' && rangeLevel(P) >= 1) out.push('큰 가게');
-  if (p.t === '성' && rr() < 0.4) out.push('골동품점');
-  if ((p.t === '성' || p.t === '관문') && ['서역', '감숙', '섬서', '새외', '대막'].some(k => (p.r || '').includes(k) || (G.REGIONS[p.r] || {}).zone !== '중원') && rr() < 0.6) out.push('서역 상인');
-  if (p.t === '성' && (lad === 'bandit' || lad === 'info' || lad === 'assassin' || P.align <= -20 || fs >= 2 || (P.knownBackers || []).length)) out.push('흑점');
-  if (LIFE.BIG.has(P.place) && (stageOf(P.fame) >= 3 || P.wealth >= 20000)) out.push('경매');
-  return out;
-}
-function shopStock2(P, shop, it, rr, price, pills, herbs, addPill, pick) {
-  if (shop === '약방') { pick(pills('하품').concat(herbs('하품')), 2).forEach(x => addPill(x, '하품')); if (rr() < 0.5) pick(pills('중품'), 1).forEach(x => addPill(x, '중품')); it.push({ k: 'cure', n: '상처 치료', price: price(2) }); it.push({ k: 'cure2', n: '해독 탕약', price: price(4) }); }
-  if (shop === '대장간') { it.push({ k: 'weapon', n: '쓸 만한 칼(명병)', lv: 1, price: price(WPRICE[1]) }); if (rr() < 0.25) it.push({ k: 'weapon', n: '잘 벼린 보검', lv: 2, price: price(WPRICE[2] * 1.2) }); if (P.weapon >= 1) it.push({ k: 'sharpen', n: '칼을 다시 벼린다', price: price(3) }); }
-  if (shop === '헌책방') { it.push({ k: 'manual', n: '기초 무공 필사본', g: 0, price: price(MPRICE[0] * 0.6), fake: 0.05 }); if (rr() < 0.12) it.push({ k: 'manual', n: '헌 이류 비급', g: 1, price: price(MPRICE[1] * 0.7), fake: 0.5 }); /* 25단계: 저잣거리 헌책방의 진짜 비급은 드물다 */ if (rr() < 0.08) it.push({ k: 'manual', n: '먼지 쌓인 이상한 책', g: 3, price: price(20), fake: 0.6 }); }
-  if (shop === '행상') { const r = rr(); if (r < 0.4) pick(herbs('하품').concat(herbs('중품')), 1).forEach(x => addPill(x, x.q)); else if (r < 0.7) it.push({ k: 'manual', n: '행상이 파는 비급', g: rr() < 0.8 ? 0 : 1, price: price(6), fake: 0.45 }); else it.push({ k: 'weapon', n: '행상의 칼', lv: 1, price: price(WPRICE[1] * 0.5), fake: 0.5 }); if (rr() < 0.15) { const t = pk(P, G.TREASURES || []); if (t) it.push({ k: 'treasure', id: t.id, n: t.n, price: price(500), fake: 0.5 }); } }
-  if (shop === '골동품점') { for (const t of pick(G.TREASURES || [], 2)) it.push({ k: 'treasure', id: t.id, n: t.n, price: price(1500 + rr() * 3000), fake: 0.35 }); if (rr() < 0.3) it.push({ k: 'weapon', n: '옛 명장의 칼', lv: 2, price: price(WPRICE[2] * 0.8), fake: 0.35 }); }
-  if (shop === '서역 상인') { pick(pills('중품').concat(pills('상품')), 2).forEach(x => addPill(x, x.q)); if (rr() < 0.4) it.push({ k: 'manual', n: '서역 무공의 경전', g: 2, price: price(MPRICE[2] * 1.3), fake: 0.15 }); const t = pk(P, G.TREASURES || []); if (t) it.push({ k: 'treasure', id: t.id, n: t.n, price: price(2500) }); }
-}
+function* doShop(P) { yield* LIFE.ECON.visit(P); }
 // 비급을 구한다(9-47): 파는 사람이 고을과 처지에 따라 다르다
 function* buyManual(P) {
   const p = G.PLACES2[P.place], lad = ladOf(P);
-  const sellers = [['헌책방 주인', [['기초 무공 필사본', 0, 6, 0.05], ['헌 이류 비급', 1, 50, 0.5]], p && p.t === '성' ? 3 : 1], ['떠돌이 책장수', [['기초 무공 필사본', 0, 4, 0.3], ['이류 비급이라는 책', 1, 20, 0.8], ['일류 비급이라는 책', 2, 120, 0.95]], 2]]; // 25단계: 저잣거리 비급은 대개 가짜다
-  if (p && p.t === '성' && (lad === 'bandit' || lad === 'info' || lad === 'assassin' || P.align <= -20 || P.realm >= 3 || (P.knownBackers || []).length)) sellers.push([contactTier(P) >= 2 ? contactOf(P, 'black').name : '흑점 주인', [['일류 비급', 2, 800, 0.2], ['상승 비급', 3, 6000, contactTier(P) >= 2 ? 0.1 : 0.25]], 2]);
+  const sellers = [['헌책방 주인', [['기초 무공 필사본', 0, 6, 0.05], ['헌 이류 비급', 1, 50, 0.5]], p && p.t === '성' ? 3 : 1], ['떠돌이 책장수', [['기초 무공 필사본', 0, 4, 0.3], ['이류 비급이라는 책', 1, 20, 0.8]], 2]]; // 25단계: 저잣거리 비급은 대개 가짜다
   if (P.member && ['sect', 'clan'].includes(lad)) sellers.push(['사문 장경각의 필사승', [['사문의 필사본', Math.min(3, accessGrade(P)), 5 + P.member.rank * 10, 0]], 2]);
   const [who, tiers0] = wpick(P, sellers, s => s[2]);
   const tiers = tiers0.filter(t => !(t[1] < (COMMON_GRADE[P.realm] ?? 0) - 1)); // 내 경지에 한참 못 미치는 책은 펼쳐 보지도 않는다(2026-12-09 QA)
@@ -8511,7 +8407,7 @@ function* opportunity(P, withTravel) {
   if (P.age < 10 || P.plan === '폐관') return; // 문을 걸어 잠근 해에는 바깥일을 고르지 않는다
   if (LIFE.CULT && LIFE.CULT.inGwan && LIFE.CULT.inGwan(P)) return; // 마도관 관생은 담 밖의 일을 고르지 않는다. 다섯 해 동안 죽을 자리는 시험이다(2026-12-10)
   P.actUsed = P.actUsed || {};
-  const acts = LIFE.actions(P).filter(a => a.ok && a.ready !== false && !OPP_SKIP.has(a.id) && !(P.member && (a.id === 'found' || a.id === 'found2')) && a.id !== 'master' && a.id !== 'askmaster' && !(a.id === 'shop' && (P.wealth < 100 || P.R() < 0.6)) && !(a.id === 'manual' && P.R() < 0.6) && !(P.actUsed[a.id] >= P.year - 2) && !petty(P, a.id)).map(a => ({ n: a.n, hint: a.desc, go: function* () { P.actUsed[a.id] = P.year; yield* doAction(P, a.id); } }));
+  const acts = LIFE.actions(P).filter(a => a.ok && a.ready !== false && !OPP_SKIP.has(a.id) && !(P.member && (a.id === 'found' || a.id === 'found2')) && a.id !== 'master' && a.id !== 'askmaster' && !(a.id === 'shop' && !LIFE.ECON.wants(P)) && !(a.id === 'manual' && P.R() < 0.6) && !(P.actUsed[a.id] >= P.year - 2) && !petty(P, a.id)).map(a => ({ n: a.n, hint: a.desc, go: function* () { P.actUsed[a.id] = P.year; yield* doAction(P, a.id); } }));
   // 옮긴 지 두 해가 안 됐으면 떠날 곳은 덜 나온다
   // 이동(12단계 보강): 한 해에 한 번만, 한 갈래만 권한다. 소문·쫓는 일·인연·난리 같은 까닭이 있거나 오래 머문 뒤에만 나온다
   const recs = recruitOffers(P);
@@ -9608,15 +9504,16 @@ function* travelStep(P) {
 LIFE.inventory = function (P) {
   const out = [];
   if (P.saga && P.saga.def.id === 'legacy' && P.saga.flags.book && !P.saga.flags.complete) out.push({ k: '비급', n: P.saga.flags.identified ? '풀이가 덜 된 반쪽 비급' : '이름 모를 반쪽 책', d: '기름종이에 싸 둔 잔본. 남은 구결을 찾아야 한다' });
-  if (P.weapon) out.push({ k: '병기', n: ['', '명병', '보검', '신병이기'][P.weapon], d: itemSense(P, { k: 'weapon', lv: P.weapon }) });
+  const bag = LIFE.BAG ? LIFE.BAG.rows(P) : null; if (bag) for (const x of bag) out.push(x);
+  if (P.weapon && !bag) out.push({ k: '병기', n: ['', '명병', '보검', '신병이기'][P.weapon], d: itemSense(P, { k: 'weapon', lv: P.weapon }) });
   for (const b of P.books || []) out.push({ k: '비급', n: b.def.n, d: `해독 ${b.tries}회 · ${(artReq(P, b.def) || ['천천히 읽어 가고 있다']).join(', ')}` });
-  for (const t of P.treasures || []) out.push({ k: '보물', n: t, d: '' });
+  if (!bag) for (const t of P.treasures || []) out.push({ k: '보물', n: t, d: '' });
   if (P.pqi > 1) out.push({ k: '남은 기운', n: P.pqi >= 40 ? '아직 녹이지 못한 기운이 넘친다' : P.pqi >= 10 ? '녹이지 못한 기운이 남아 있다' : '녹이지 못한 기운이 조금 남았다', d: '해마다 다스려 내공으로 녹인다' });
   for (const a of P.arts.filter(a => /비급|책|필사본|서고|무덤/.test(a.from || ''))) out.push({ k: '비급', n: a.def.n, d: a.from });
   if (P.biz) out.push({ k: '가게', n: `가게 ${P.biz}곳`, d: '해마다 수입' });
   if (P.flags.manor) out.push({ k: '장원', n: '내 장원', d: '' });
   for (const v of P.invests || []) out.push({ k: '투자', n: v.n, d: `${money(v.amt)} · ${v.due}년에 결판` });
-  for (const x of P.pills || []) out.push({ k: '영약', n: x.n ? `「${x.n}」(${pillGN(x.g)})` : `${pillGN(x.g)} 영약`, d: `${x.from}에서 나왔다${pillOver(P.realm, x.g) >= 1 ? ' · 지금 내 그릇에는 세다' : ''}` });
+  if (!bag) for (const x of P.pills || []) out.push({ k: '영약', n: x.n ? `「${x.n}」(${pillGN(x.g)})` : `${pillGN(x.g)} 영약`, d: `${x.from}에서 나왔다${pillOver(P.realm, x.g) >= 1 ? ' · 지금 내 그릇에는 세다' : ''}` });
   for (const x of P.dishes || []) out.push({ k: '요리', n: x, d: '이름난 요리' });
   for (const x of P.forged || []) out.push({ k: '벼린 칼', n: x, d: '' });
   return out;
@@ -9762,6 +9659,7 @@ function* year(P) {
     if (mo === 9 && !closed && LIFE.ARC && P.alive) { yield* LIFE.ARC.year(P); if (!P.alive) return; } // 33단계: 결말 시나리오(engine/endarcs.js). 문턱이 찬 단계의 장면을 이 달의 연계 이야기로 띄운다
     if (P.chain && LIFE.C) { yield* LIFE.C.month(P, mo); if (!P.alive) return; }
     if (P.pending && !P.jail && !P.captivity) { const a = P.pending; P.pending = null; yield* doAction(P, a); if (!P.alive) return; } // 갇힌 몸은 골라 둔 일을 하지 못한다(풀려나면 한다)
+    if (LIFE.ECON) { yield* LIFE.ECON.month(P, mo); if (!P.alive) return; } // 맡긴 물건·외상·물길 소식·약재 길 이야기(v2/engine/economy.js)
     else if (P.chain && !P.chain.paused) {}
     // 기회는 넉 달마다(3·7·11월), 이동은 해마다 7월에 한 번 + 다른 달에 가끔 섞인다(9-16, 9-18)
     else if (!shut() && !P.jail && !P.captivity && (mo === 3 || mo === 7 || mo === 11) && !(mo !== 7 && LIFE.TR && LIFE.TR.on(P)) /* 2026-12-14 사용자: 무공을 배우는 동안은 「이번 달 할 일」을 한 해 한 번만 묻고 나머지 달은 수련으로 흐른다 */ && !(mo === 11 && P._askN && P._askN.y === P.year && P._askN.n >= YEAR_ASK_CAP * 1.5) && !(mo === 3 && P.age === 15)) { /* 성인식·앞날을 정하는 해의 봄에는 따로 할 일을 묻지 않는다 */ yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
