@@ -602,6 +602,8 @@ function ckMatch(P, k, stat, label, ctx) {
     return false;
   });
 }
+// 2026-12-24 판정 정리: 라벨 없이 부르던 판정(인연·수하·혼담의 선택, 실마리)에 사건 글과 그 꼬리표(data/situations.js)를 라벨로 준다. 라벨이 없으면 특성은 스탯 이름 열쇠로만 닿았다
+LIFE.ctxLabel = s => s ? s + (LIFE.D && LIFE.D.tagsOf ? ' ' + LIFE.D.tagsOf(s).join(' ') : '') : '';
 LIFE.ckMatch = (P, k, stat, label) => ckMatch(P, k, stat, label || '', `${stat || ''} ${label || ''}`);
 function check(P, stat, dc, extra = 0, label = '') {
   let mod = extra + (LIFE.CONT?LIFE.CONT.practiceBonus(P,stat,label):0);
@@ -1573,11 +1575,11 @@ function* fight(P, n, opts = {}) {
   if (win) { P.wins++; if (n.realm > P.realm) { P.upsets++; addAch(P, '하극상'); } if (!opts.spar) addAch(P, '첫 승'); if (res === '동귀어진') addAch(P, '동귀어진'); if (n.realm > n.shown) addAch(P, '숨은 고수를 만나다'); }
   if (!opts.spar) {
     const hit = !played && ((stage === '신승' && P.R() < 0.5) || (stage === '승' && P.R() < 0.15)); /* 무난히 이긴 싸움에서 자꾸 스치지 않게(2026-12-04) */
-    if (hit && check(P, '강골', 70).ok) { if (!opts.quiet && P.R() < 0.5) say(P, '칼이 몸에 닿았지만 뼈가 받아냈다. 멍만 들었다.', 'muted'); }
+    if (hit && check(P, '강골', 70, 0, '칼을 몸으로 받는다 · 부상').ok) { if (!opts.quiet && P.R() < 0.5) say(P, '칼이 몸에 닿았지만 뼈가 받아냈다. 멍만 들었다.', 'muted'); }
     else if (hit) hurtMe(P, 1, { kind: '외상', why: stage === '신승' ? `${J(n.name, '을를')} 간신히 이기며 칼을 맞았다` : `${J(n.name, '과와')} 싸우다 스쳤다` });
     if (res === '동귀어진' && win && !opts.subdued) { hurtMe(P, 2, { why: '동귀어진의 수로 이긴 대가', maim: true }); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
     // 지면 달아날 틈을 본다(1단계 6-4 도주). 경지가 낮을수록 어렵다
-    const fled = !!(played && played.fled) || (!played && !win && P.realm >= n.realm - 1 && check(P, '순발', 55, P.real / 50 + (P.realm - n.realm) * 15 + (afx ? afx.flee : 0)).ok);
+    const fled = !!(played && played.fled) || (!played && !win && P.realm >= n.realm - 1 && check(P, '순발', 55, P.real / 50 + (P.realm - n.realm) * 15 + (afx ? afx.flee : 0), '진 자리에서 몸을 뺀다 · 도주 · 도망').ok);
     if (fled) say(P, LIFE.D ? LIFE.D.vary(P, '빠짐', '틈을 보아 몸을 뺐다.') : '틈을 보아 몸을 뺐다.', 'muted');
     const ally = !win && !fled && opts.lethal && !(played && played.dead) && relPeople(P, ['의형제', '벗']).find(b => (b.rels.includes('의형제') || b.bond >= 50) && P.R() < 0.25);
     if (ally) { say(P, `쓰러지려는 찰나 ${J(ally.name, '이가')} 달려와 막아섰다.`, 'big'); ally.bond += 10; addAch(P, '생사지교'); }
@@ -4957,7 +4959,7 @@ const WT_GROW = { 다리: ['근력', '유연'], 팔: ['순발', '반응'], 몸�
 function woundedTrainRoll(P, w, art) {
   const pt = WT_PART(w), lv = w.lv, an = art ? `「${art.def.n}」` : '초식';
   const rash = ['성급함', '성급한 버릇', '겁 없는 객기'].filter(t => hasTrait(P, t)).length, calm = ['끈기', '인내심', '느긋함', '느린 머리의 끈기', '뒤의 신중'].some(t => hasTrait(P, t));
-  const tough = check(P, '의지', 45 + lv * 10).ok || (w.k === '외상' && check(P, '강골', 55 + lv * 10).ok);
+  const tough = check(P, '의지', 45 + lv * 10, 0, '다친 몸으로 수련을 버틴다 · 통증').ok || (w.k === '외상' && check(P, '강골', 55 + lv * 10, 0, '다친 몸으로 수련을 버틴다 · 통증').ok);
   const wit = Math.max(0, (P.apt.오성 || 50) - 50) / 600;
   const W = [
     ['open', (0.04 + 0.09 * lv) * (1 + 0.6 * rash) * (calm ? 0.6 : 1) * (hasTrait(P, '몸을 돌보지 않는 사람') ? 1.3 : 1)],
@@ -5332,7 +5334,7 @@ function promote(P, force) {
     if (top && LIFE.ARC && LIFE.ARC.ownsTop(P, f)) return; // 33단계: 꼭대기 자리는 결말 시나리오의 계승 장면만 준다(engine/endarcs.js)
     if (top && P.R() > 0.04) return;
     const dc = next * 15 / (lad.length / 8) + f.prestige * 10;
-    if (!over && force !== 'merit' && !check(P, null, dc, P.merit / 2 + Math.min(20, stageOf(P.fame) * 5) + (LIFE.ORG ? LIFE.ORG.promoteBonus(P) : 0)).ok) return;
+    if (!over && force !== 'merit' && !check(P, null, dc, P.merit / 2 + Math.min(20, stageOf(P.fame) * 5) + (LIFE.ORG ? LIFE.ORG.promoteBonus(P) : 0), '자리를 올려 받는다 · 승진 · 처신').ok) return;
   }
   m.rank = next; m.rankY = P.year; let same = false;
   if (f.lad === 'sect' && next >= 4) m.disc = m.disc === '속가제자' ? m.disc : null;
@@ -5477,7 +5479,7 @@ function* threadYear(P) {
     if (st === '싸움' && th.k !== '추격' && P._hurtYM != null && P.year * 12 + (P.month || 0) - P._hurtYM < 4) continue; // 갓 다친 몸(석 달 안)으로는 실마리를 쫓아 칼을 들러 나서지 않는다(2026-12-21 회귀: 화살에 어깨를 다친 바로 뒤 「음모」 싸움)
     let ok = true;
     if (st === '싸움') { const n = threadFoe(P, th); const r = yield* fight(P, n, { lethal: true }); ok = r.win; }
-    else if (st) ok = check(P, st, 55).ok;
+    else if (st) ok = check(P, st, 55, 0, LIFE.ctxLabel(txt)).ok;
     const lead = th.from && !th.told ? `${agoText(P, th.y, th.m)} 「${th.from}」에서 생긴 실마리를 쫓았다. ` : ''; th.told = true;
     if (!ok) th.fails = (th.fails || 0) + 1;
     say(P, ok ? `${lead}「${th.k}」의 일로 ${threadPast(txt)}.` : `${lead}「${th.k}」의 일로 나섰지만 ${th.fails >= 2 ? pk(P, ['이번에도 헛걸음이었다', '찾던 사람은 이미 자리를 떴다', '말해 줄 사람들이 입을 닫았다', '흔적은 비에 씻겨 있었다']) : pk(P, ['뜻대로 되지 않았다', '한 발 늦었다', '쥔 것 없이 돌아왔다'])}.`, 'thread');
@@ -7254,7 +7256,7 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   /* 같은 나들이를 같은 사람과 네 번 했다(2026-12-16 정독: 「함께 장을 보며 흥정을 했다」). 이미 한 것은 다 돌고 나서 다시 */
   const du = n.dateUsed || (n.dateUsed = []), dl = DATE.filter(d => !du.includes(d[0])); if (!dl.length) du.length = 0;
   const [txt, st, mem] = pk(P, dl.length ? dl : DATE); du.push(txt);
-  const r = check(P, st, 45);
+  const r = check(P, st, 45, 0, `${txt} · 연정`);
   n.bond += r.crit ? 15 : r.ok ? 9 : r.fum ? -5 : 2;
   if (r.ok) { know(P, n); if (LIFE.LOVE) LIFE.LOVE.mark(P, n, mem); }
   const deep = n.rels.some(x => ['정인', '혼약'].includes(x));
@@ -9238,7 +9240,7 @@ function afterBeatBacked(P, n) {
   const mark = f.lad === 'bandit' ? `${f.n}의 표식을 새긴 철패` : f.lad === 'info' ? '암호처럼 적힌 쪽지 한 장' : f.t === '관' ? '관인이 찍힌 통행증' : f.t === '사' || f.t === '마' ? '핏빛 인장이 찍힌 서찰' : `${f.n}의 문장이 수놓인 추천서`;
   if (n.backerKnown && (n.backerShown || n.intel)) { say(P, `${J(n.name, '이가')} ${f.n}의 줄을 탄 자라는 것은 싸우기 전부터 알았다. 이제 ${f.n}${J(f.n, '이가').slice(-1)} 나를 기억할 것이다.`, 'ng'); return; }
   n.backerKnown = false;
-  const alive = n.alive !== false, sharp = check(P, '수읽기', 50).ok;
+  const alive = n.alive !== false, sharp = check(P, '수읽기', 50, 0, '뒤에 선 세력을 짚는다 · 정보').ok;
   // 독단(docs/무협-클리셰-사전.md 1-5): 마교·혈교·살수 조직원은 붙잡히면 어금니의 독단을 깨문다. 막아야 신문이 열린다
   const sworn = !/낭인/.test(n.role || '') && (f.t === '마' || ['demon', 'shadow'].includes(f.lad) || /살수|자객|세작|첩자/.test(n.role || ''));
   if (alive && sworn) {

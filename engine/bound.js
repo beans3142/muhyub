@@ -15,7 +15,7 @@ const I = () => LIFE._in;
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
 const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
-const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;
+const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0, P._ckCtx || '').ok; // 고른 길의 글이 판정 라벨이 된다(2026-12-24)
 const fx = function* (P, list, n) { yield* I().applyFx(P, list, n); };
 const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
 const has = (n, l) => (n.rels || []).some(r => (Array.isArray(l) ? l : [l]).includes(r));
@@ -29,7 +29,8 @@ function* ask(P, title, text, n, opts) {
   const o = l[ch] || l[0];
   say(P, text, 'act'); say(P, `▸ ${o.t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
-  yield* o.go(P, n);
+  const pc = P._ckCtx; P._ckCtx = LIFE.ctxLabel(`${title} · ${o.t}`);
+  try { yield* o.go(P, n); } finally { P._ckCtx = pc; }
   return opts.indexOf(o);
 }
 const unbind = (P, n, rel) => { n.rels = (n.rels || []).filter(r => r !== (rel || '수하')); if (!n.rels.length) n.rels.push('아는 사람'); };

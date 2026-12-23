@@ -21,7 +21,7 @@ const S = P => P.rp || (P.rp = { nApproach: 0, nVisit: 0, nScene: 0, nFlavor: 0,
 RP.st = S;
 const bump = (n, v) => { n.bond = (n.bond || 0) + v; };
 const know = n => { n.know = Math.min(5, (n.know || 1) + 1); };
-const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;
+const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0, P._ckCtx || '').ok; // 고른 길의 글이 판정 라벨이 된다(2026-12-24)
 const fx = function* (P, list, n) { yield* I().applyFx(P, list, n); };
 for (const a of ['숙명의 맞수', '은혜는 돌아온다', '단골', '사부의 숨은 수', '앙금을 잇다', '먼저 찾아온 사람들']) if (LIFE.ACHS && !LIFE.ACHS.includes(a)) LIFE.ACHS.push(a);
 
@@ -280,7 +280,7 @@ function* scene(P, title, text, n, opts, kind) {
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   LIFE.CONT?.shared(P,n,'rapport',title,{event:title,choice:l[ch].t});
   if (n && typeof n === 'object') { (n.log = n.log || []).push(`${P.age}세 · ${title} — ${String(l[ch].t).replace(/[".]/g, '').slice(0, 14)}`); }
-  yield* l[ch].go(P, n);
+  { const pc = P._ckCtx; P._ckCtx = LIFE.ctxLabel(`${title} · ${l[ch].t}`); try { yield* l[ch].go(P, n); } finally { P._ckCtx = pc; } }
   if (n && typeof n === 'object') RP.saw(P, n);
   return l[ch].t;
 }

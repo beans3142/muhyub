@@ -10,6 +10,7 @@ function fresh(P, key, list) { const u = st(P).used || (st(P).used = {}); const 
 
 // ---------- 2-1 상황 태그 ----------
 function tagsOf(text) { const out = new Set(); for (const [re, tags] of G.SIT_RULES || []) if (re.test(text)) for (const t of tags) out.add(t); return [...out]; }
+D.tagsOf = tagsOf;
 D.init = function (TPL) {
   for (const t of TPL) {
     const base = [t.n, t.s, t.at].join(' ');

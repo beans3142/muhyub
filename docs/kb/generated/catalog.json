@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "1149e4e2e3418ba2afeab9aee460b4d1cdd3f9950c23d7f7838ffb8209684ca0",
+  "runtimeFingerprint": "aae68a8b03ca1650adcc0ec7dd1e557570e5fae5143ec3253d995c30b9d3e140",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2181,
     "code": 133,
     "configuration": 4,
-    "data": 249,
+    "data": 252,
     "document": 128,
     "entrypoint": 16,
-    "evidence": 618,
+    "evidence": 620,
     "skill": 2,
-    "tool": 223
+    "tool": 224
   },
   "domains": [
     {
@@ -290,11 +290,11 @@
       "base": "../",
       "scripts": [
         {
-          "src": "v2/combat/draft/wakefx.js?v=mxz67g3y",
+          "src": "v2/combat/draft/wakefx.js?v=my0eubdz",
           "target": "v2/combat/draft/wakefx.js"
         },
         {
-          "src": "v2/skillfx.js?v=mxz67g3y",
+          "src": "v2/skillfx.js?v=my0eubdz",
           "target": "v2/skillfx.js"
         },
         {
@@ -302,1411 +302,1419 @@
           "target": null
         },
         {
-          "src": "v2/combat/engine/conditions.js?v=mxz67g3y",
+          "src": "v2/combat/engine/conditions.js?v=my0eubdz",
           "target": "v2/combat/engine/conditions.js"
         },
         {
-          "src": "data/factions.js?v=mxz67g3y",
+          "src": "data/factions.js?v=my0eubdz",
           "target": "data/factions.js"
         },
         {
-          "src": "data/places.js?v=mxz67g3y",
+          "src": "data/places.js?v=my0eubdz",
           "target": "data/places.js"
         },
         {
-          "src": "data/regions.js?v=mxz67g3y",
+          "src": "data/regions.js?v=my0eubdz",
           "target": "data/regions.js"
         },
         {
-          "src": "data/names.js?v=mxz67g3y",
+          "src": "data/names.js?v=my0eubdz",
           "target": "data/names.js"
         },
         {
-          "src": "data/anchors.js?v=mxz67g3y",
+          "src": "data/anchors.js?v=my0eubdz",
           "target": "data/anchors.js"
         },
         {
-          "src": "data/traits.js?v=mxz67g3y",
+          "src": "data/traits.js?v=my0eubdz",
           "target": "data/traits.js"
         },
         {
-          "src": "data/traitline.js?v=mxz67g3y",
+          "src": "data/traitline.js?v=my0eubdz",
           "target": "data/traitline.js"
         },
         {
-          "src": "data/traits_k50.js?v=mxz67g3y",
+          "src": "data/traits_k50.js?v=my0eubdz",
           "target": "data/traits_k50.js"
         },
         {
-          "src": "data/traits_life.js?v=mxz67g3y",
+          "src": "data/traits_life.js?v=my0eubdz",
           "target": "data/traits_life.js"
         },
         {
-          "src": "data/traits_compat.js?v=mxz67g3y",
+          "src": "data/traits_compat.js?v=my0eubdz",
           "target": "data/traits_compat.js"
         },
         {
-          "src": "data/traits_more.js?v=mxz67g3y",
+          "src": "data/traits_more.js?v=my0eubdz",
           "target": "data/traits_more.js"
         },
         {
-          "src": "data/traits_lead.js?v=mxz67g3y",
+          "src": "data/traits_lead.js?v=my0eubdz",
           "target": "data/traits_lead.js"
         },
         {
-          "src": "data/arts.js?v=mxz67g3y",
+          "src": "data/arts.js?v=my0eubdz",
           "target": "data/arts.js"
         },
         {
-          "src": "data/arts_basic.js?v=mxz67g3y",
+          "src": "data/arts_basic.js?v=my0eubdz",
           "target": "data/arts_basic.js"
         },
         {
-          "src": "data/arts_named.js?v=mxz67g3y",
+          "src": "data/arts_named.js?v=my0eubdz",
           "target": "data/arts_named.js"
         },
         {
-          "src": "data/arts_heir.js?v=mxz67g3y",
+          "src": "data/arts_heir.js?v=my0eubdz",
           "target": "data/arts_heir.js"
         },
         {
-          "src": "data/sglines.js?v=mxz67g3y",
+          "src": "data/sglines.js?v=my0eubdz",
           "target": "data/sglines.js"
         },
         {
-          "src": "data/signature.js?v=mxz67g3y",
+          "src": "data/signature.js?v=my0eubdz",
           "target": "data/signature.js"
         },
         {
-          "src": "data/careers.js?v=mxz67g3y",
+          "src": "data/careers.js?v=my0eubdz",
           "target": "data/careers.js"
         },
         {
-          "src": "data/origins.js?v=mxz67g3y",
+          "src": "data/origins.js?v=my0eubdz",
           "target": "data/origins.js"
         },
         {
-          "src": "data/birthbook.js?v=mxz67g3y",
+          "src": "data/birthbook.js?v=my0eubdz",
           "target": "data/birthbook.js"
         },
         {
-          "src": "data/origins_more.js?v=mxz67g3y",
+          "src": "data/origins_more.js?v=my0eubdz",
           "target": "data/origins_more.js"
         },
         {
-          "src": "data/sagabook.js?v=mxz67g3y",
+          "src": "data/sagabook.js?v=my0eubdz",
           "target": "data/sagabook.js"
         },
         {
-          "src": "data/sagabook2.js?v=mxz67g3y",
+          "src": "data/sagabook2.js?v=my0eubdz",
           "target": "data/sagabook2.js"
         },
         {
-          "src": "data/traits_story.js?v=mxz67g3y",
+          "src": "data/traits_story.js?v=my0eubdz",
           "target": "data/traits_story.js"
         },
         {
-          "src": "data/talentbook.js?v=mxz67g3y",
+          "src": "data/talentbook.js?v=my0eubdz",
           "target": "data/talentbook.js"
         },
         {
-          "src": "data/heirbook.js?v=mxz67g3y",
+          "src": "data/heirbook.js?v=my0eubdz",
           "target": "data/heirbook.js"
         },
         {
-          "src": "data/items.js?v=mxz67g3y",
+          "src": "data/items.js?v=my0eubdz",
           "target": "data/items.js"
         },
         {
-          "src": "data/eventbook.js?v=mxz67g3y",
+          "src": "data/eventbook.js?v=my0eubdz",
           "target": "data/eventbook.js"
         },
         {
-          "src": "data/lifebook.js?v=mxz67g3y",
+          "src": "data/lifebook.js?v=my0eubdz",
           "target": "data/lifebook.js"
         },
         {
-          "src": "data/alleybook.js?v=mxz67g3y",
+          "src": "data/alleybook.js?v=my0eubdz",
           "target": "data/alleybook.js"
         },
         {
-          "src": "data/homebook.js?v=mxz67g3y",
+          "src": "data/homebook.js?v=my0eubdz",
           "target": "data/homebook.js"
         },
         {
-          "src": "data/spiritbook.js?v=mxz67g3y",
+          "src": "data/spiritbook.js?v=my0eubdz",
           "target": "data/spiritbook.js"
         },
         {
-          "src": "data/dutybook.js?v=mxz67g3y",
+          "src": "data/dutybook.js?v=my0eubdz",
           "target": "data/dutybook.js"
         },
         {
-          "src": "data/murimbook.js?v=mxz67g3y",
+          "src": "data/murimbook.js?v=my0eubdz",
           "target": "data/murimbook.js"
         },
         {
-          "src": "data/murimbook2.js?v=mxz67g3y",
+          "src": "data/murimbook2.js?v=my0eubdz",
           "target": "data/murimbook2.js"
         },
         {
-          "src": "data/factionbook.js?v=mxz67g3y",
+          "src": "data/factionbook.js?v=my0eubdz",
           "target": "data/factionbook.js"
         },
         {
-          "src": "data/murimbook3.js?v=mxz67g3y",
+          "src": "data/murimbook3.js?v=my0eubdz",
           "target": "data/murimbook3.js"
         },
         {
-          "src": "data/murimbook4.js?v=mxz67g3y",
+          "src": "data/murimbook4.js?v=my0eubdz",
           "target": "data/murimbook4.js"
         },
         {
-          "src": "data/murimbook5.js?v=mxz67g3y",
+          "src": "data/murimbook5.js?v=my0eubdz",
           "target": "data/murimbook5.js"
         },
         {
-          "src": "data/murimbook6.js?v=mxz67g3y",
+          "src": "data/murimbook6.js?v=my0eubdz",
           "target": "data/murimbook6.js"
         },
         {
-          "src": "data/sectbook.js?v=mxz67g3y",
+          "src": "data/sectbook.js?v=my0eubdz",
           "target": "data/sectbook.js"
         },
         {
-          "src": "data/orgbook.js?v=mxz67g3y",
+          "src": "data/orgbook.js?v=my0eubdz",
           "target": "data/orgbook.js"
         },
         {
-          "src": "data/act_clan.js?v=mxz67g3y",
+          "src": "data/act_clan.js?v=my0eubdz",
           "target": "data/act_clan.js"
         },
         {
-          "src": "data/act_offer.js?v=mxz67g3y",
+          "src": "data/act_offer.js?v=my0eubdz",
           "target": "data/act_offer.js"
         },
         {
-          "src": "data/act_wall.js?v=mxz67g3y",
+          "src": "data/act_wall.js?v=my0eubdz",
           "target": "data/act_wall.js"
         },
         {
-          "src": "data/act_threat.js?v=mxz67g3y",
+          "src": "data/act_threat.js?v=my0eubdz",
           "target": "data/act_threat.js"
         },
         {
-          "src": "data/act_grudge.js?v=mxz67g3y",
+          "src": "data/act_grudge.js?v=my0eubdz",
           "target": "data/act_grudge.js"
         },
         {
-          "src": "data/act_income.js?v=mxz67g3y",
+          "src": "data/act_income.js?v=my0eubdz",
           "target": "data/act_income.js"
         },
         {
-          "src": "data/act_repay.js?v=mxz67g3y",
+          "src": "data/act_repay.js?v=my0eubdz",
           "target": "data/act_repay.js"
         },
         {
-          "src": "data/act_trial.js?v=mxz67g3y",
+          "src": "data/act_trial.js?v=my0eubdz",
           "target": "data/act_trial.js"
         },
         {
-          "src": "data/act_life.js?v=mxz67g3y",
+          "src": "data/act_life.js?v=my0eubdz",
           "target": "data/act_life.js"
         },
         {
-          "src": "data/act_org.js?v=mxz67g3y",
+          "src": "data/act_org.js?v=my0eubdz",
           "target": "data/act_org.js"
         },
         {
-          "src": "data/orgbook2.js?v=mxz67g3y",
+          "src": "data/orgbook2.js?v=my0eubdz",
           "target": "data/orgbook2.js"
         },
         {
-          "src": "data/forcebook.js?v=mxz67g3y",
+          "src": "data/forcebook.js?v=my0eubdz",
           "target": "data/forcebook.js"
         },
         {
-          "src": "data/warbook.js?v=mxz67g3y",
+          "src": "data/warbook.js?v=my0eubdz",
           "target": "data/warbook.js"
         },
         {
-          "src": "data/tradebook.js?v=mxz67g3y",
+          "src": "data/tradebook.js?v=my0eubdz",
           "target": "data/tradebook.js"
         },
         {
-          "src": "data/trade_med.js?v=mxz67g3y",
+          "src": "data/trade_med.js?v=my0eubdz",
           "target": "data/trade_med.js"
         },
         {
-          "src": "data/trade_market.js?v=mxz67g3y",
+          "src": "data/trade_market.js?v=my0eubdz",
           "target": "data/trade_market.js"
         },
         {
-          "src": "data/trade_stage.js?v=mxz67g3y",
+          "src": "data/trade_stage.js?v=my0eubdz",
           "target": "data/trade_stage.js"
         },
         {
-          "src": "data/trade_spirit.js?v=mxz67g3y",
+          "src": "data/trade_spirit.js?v=my0eubdz",
           "target": "data/trade_spirit.js"
         },
         {
-          "src": "data/trade_hand.js?v=mxz67g3y",
+          "src": "data/trade_hand.js?v=my0eubdz",
           "target": "data/trade_hand.js"
         },
         {
-          "src": "data/trade_office.js?v=mxz67g3y",
+          "src": "data/trade_office.js?v=my0eubdz",
           "target": "data/trade_office.js"
         },
         {
-          "src": "data/hazebook.js?v=mxz67g3y",
+          "src": "data/hazebook.js?v=my0eubdz",
           "target": "data/hazebook.js"
         },
         {
-          "src": "data/factpatch.js?v=mxz67g3y",
+          "src": "data/factpatch.js?v=my0eubdz",
           "target": "data/factpatch.js"
         },
         {
-          "src": "data/factpatch2.js?v=mxz67g3y",
+          "src": "data/factpatch2.js?v=my0eubdz",
           "target": "data/factpatch2.js"
         },
         {
-          "src": "data/factpatch3.js?v=mxz67g3y",
+          "src": "data/factpatch3.js?v=my0eubdz",
           "target": "data/factpatch3.js"
         },
         {
-          "src": "data/factpatch4a.js?v=mxz67g3y",
+          "src": "data/factpatch4a.js?v=my0eubdz",
           "target": "data/factpatch4a.js"
         },
         {
-          "src": "data/factpatch4b.js?v=mxz67g3y",
+          "src": "data/factpatch4b.js?v=my0eubdz",
           "target": "data/factpatch4b.js"
         },
         {
-          "src": "data/factpatch4c.js?v=mxz67g3y",
+          "src": "data/factpatch4c.js?v=my0eubdz",
           "target": "data/factpatch4c.js"
         },
         {
-          "src": "data/factpatch4d.js?v=mxz67g3y",
+          "src": "data/factpatch4d.js?v=my0eubdz",
           "target": "data/factpatch4d.js"
         },
         {
-          "src": "data/sectoutcomes.js?v=mxz67g3y",
+          "src": "data/sectoutcomes.js?v=my0eubdz",
           "target": "data/sectoutcomes.js"
         },
         {
-          "src": "data/genrebook.js?v=mxz67g3y",
+          "src": "data/genrebook.js?v=my0eubdz",
           "target": "data/genrebook.js"
         },
         {
-          "src": "data/scopebook.js?v=mxz67g3y",
+          "src": "data/scopebook.js?v=my0eubdz",
           "target": "data/scopebook.js"
         },
         {
-          "src": "data/localbook.js?v=mxz67g3y",
+          "src": "data/localbook.js?v=my0eubdz",
           "target": "data/localbook.js"
         },
         {
-          "src": "data/outcomes.js?v=mxz67g3y",
+          "src": "data/outcomes.js?v=my0eubdz",
           "target": "data/outcomes.js"
         },
         {
-          "src": "data/outcomes_b1.js?v=mxz67g3y",
+          "src": "data/outcomes_b1.js?v=my0eubdz",
           "target": "data/outcomes_b1.js"
         },
         {
-          "src": "data/outcomes_b2.js?v=mxz67g3y",
+          "src": "data/outcomes_b2.js?v=my0eubdz",
           "target": "data/outcomes_b2.js"
         },
         {
-          "src": "data/outcomes_b3.js?v=mxz67g3y",
+          "src": "data/outcomes_b3.js?v=my0eubdz",
           "target": "data/outcomes_b3.js"
         },
         {
-          "src": "data/outcomes_b4.js?v=mxz67g3y",
+          "src": "data/outcomes_b4.js?v=my0eubdz",
           "target": "data/outcomes_b4.js"
         },
         {
-          "src": "data/outcomes_b5.js?v=mxz67g3y",
+          "src": "data/outcomes_b5.js?v=my0eubdz",
           "target": "data/outcomes_b5.js"
         },
         {
-          "src": "data/outcomes_b6.js?v=mxz67g3y",
+          "src": "data/outcomes_b6.js?v=my0eubdz",
           "target": "data/outcomes_b6.js"
         },
         {
-          "src": "data/outcomes_b7.js?v=mxz67g3y",
+          "src": "data/outcomes_b7.js?v=my0eubdz",
           "target": "data/outcomes_b7.js"
         },
         {
-          "src": "data/outcomes_b8.js?v=mxz67g3y",
+          "src": "data/outcomes_b8.js?v=my0eubdz",
           "target": "data/outcomes_b8.js"
         },
         {
-          "src": "data/outcomes_b9.js?v=mxz67g3y",
+          "src": "data/outcomes_b9.js?v=my0eubdz",
           "target": "data/outcomes_b9.js"
         },
         {
-          "src": "data/outcomes_b10.js?v=mxz67g3y",
+          "src": "data/outcomes_b10.js?v=my0eubdz",
           "target": "data/outcomes_b10.js"
         },
         {
-          "src": "data/outcomes_b11.js?v=mxz67g3y",
+          "src": "data/outcomes_b11.js?v=my0eubdz",
           "target": "data/outcomes_b11.js"
         },
         {
-          "src": "data/outcomes_b12.js?v=mxz67g3y",
+          "src": "data/outcomes_b12.js?v=my0eubdz",
           "target": "data/outcomes_b12.js"
         },
         {
-          "src": "data/clichebook.js?v=mxz67g3y",
+          "src": "data/clichebook.js?v=my0eubdz",
           "target": "data/clichebook.js"
         },
         {
-          "src": "data/looksbook.js?v=mxz67g3y",
+          "src": "data/looksbook.js?v=my0eubdz",
           "target": "data/looksbook.js"
         },
         {
-          "src": "data/looksbook2.js?v=mxz67g3y",
+          "src": "data/looksbook2.js?v=my0eubdz",
           "target": "data/looksbook2.js"
         },
         {
-          "src": "data/looksbook3.js?v=mxz67g3y",
+          "src": "data/looksbook3.js?v=my0eubdz",
           "target": "data/looksbook3.js"
         },
         {
-          "src": "data/bearingbook.js?v=mxz67g3y",
+          "src": "data/bearingbook.js?v=my0eubdz",
           "target": "data/bearingbook.js"
         },
         {
-          "src": "data/sapabook.js?v=mxz67g3y",
+          "src": "data/sapabook.js?v=my0eubdz",
           "target": "data/sapabook.js"
         },
         {
-          "src": "data/sapabook_dark.js?v=mxz67g3y",
+          "src": "data/sapabook_dark.js?v=my0eubdz",
           "target": "data/sapabook_dark.js"
         },
         {
-          "src": "data/bangbook.js?v=mxz67g3y",
+          "src": "data/bangbook.js?v=my0eubdz",
           "target": "data/bangbook.js"
         },
         {
-          "src": "data/situations.js?v=mxz67g3y",
+          "src": "data/situations.js?v=my0eubdz",
           "target": "data/situations.js"
         },
         {
-          "src": "data/agebook.js?v=mxz67g3y",
+          "src": "data/agebook.js?v=my0eubdz",
           "target": "data/agebook.js"
         },
         {
-          "src": "data/traitbook.js?v=mxz67g3y",
+          "src": "data/traitbook.js?v=my0eubdz",
           "target": "data/traitbook.js"
         },
         {
-          "src": "data/depthbook.js?v=mxz67g3y",
+          "src": "data/depthbook.js?v=my0eubdz",
           "target": "data/depthbook.js"
         },
         {
-          "src": "data/flowbook.js?v=mxz67g3y",
+          "src": "data/flowbook.js?v=my0eubdz",
           "target": "data/flowbook.js"
         },
         {
-          "src": "data/scenekinds.js?v=mxz67g3y",
+          "src": "data/scenekinds.js?v=my0eubdz",
           "target": "data/scenekinds.js"
         },
         {
-          "src": "data/tplclass.js?v=mxz67g3y",
+          "src": "data/tplclass.js?v=my0eubdz",
           "target": "data/tplclass.js"
         },
         {
-          "src": "data/standbook.js?v=mxz67g3y",
+          "src": "data/standbook.js?v=my0eubdz",
           "target": "data/standbook.js"
         },
         {
-          "src": "data/crossbook.js?v=mxz67g3y",
+          "src": "data/crossbook.js?v=my0eubdz",
           "target": "data/crossbook.js"
         },
         {
-          "src": "data/v2book_a.js?v=mxz67g3y",
+          "src": "data/v2book_a.js?v=my0eubdz",
           "target": "data/v2book_a.js"
         },
         {
-          "src": "data/v2book_b.js?v=mxz67g3y",
+          "src": "data/v2book_b.js?v=my0eubdz",
           "target": "data/v2book_b.js"
         },
         {
-          "src": "data/tonebook.js?v=mxz67g3y",
+          "src": "data/tonebook.js?v=my0eubdz",
           "target": "data/tonebook.js"
         },
         {
-          "src": "data/latent.js?v=mxz67g3y",
+          "src": "data/latent.js?v=my0eubdz",
           "target": "data/latent.js"
         },
         {
-          "src": "data/chainbook.js?v=mxz67g3y",
+          "src": "data/chainbook.js?v=my0eubdz",
           "target": "data/chainbook.js"
         },
         {
-          "src": "data/chainbook2.js?v=mxz67g3y",
+          "src": "data/chainbook2.js?v=my0eubdz",
           "target": "data/chainbook2.js"
         },
         {
-          "src": "data/chainbook3.js?v=mxz67g3y",
+          "src": "data/chainbook3.js?v=my0eubdz",
           "target": "data/chainbook3.js"
         },
         {
-          "src": "data/chainbook4.js?v=mxz67g3y",
+          "src": "data/chainbook4.js?v=my0eubdz",
           "target": "data/chainbook4.js"
         },
         {
-          "src": "data/arcbook.js?v=mxz67g3y",
+          "src": "data/arcbook.js?v=my0eubdz",
           "target": "data/arcbook.js"
         },
         {
-          "src": "data/arcbook2.js?v=mxz67g3y",
+          "src": "data/arcbook2.js?v=my0eubdz",
           "target": "data/arcbook2.js"
         },
         {
-          "src": "data/foresight_b1.js?v=mxz67g3y",
+          "src": "data/foresight_b1.js?v=my0eubdz",
           "target": "data/foresight_b1.js"
         },
         {
-          "src": "data/foresight_b2.js?v=mxz67g3y",
+          "src": "data/foresight_b2.js?v=my0eubdz",
           "target": "data/foresight_b2.js"
         },
         {
-          "src": "data/foresight_b3.js?v=mxz67g3y",
+          "src": "data/foresight_b3.js?v=my0eubdz",
           "target": "data/foresight_b3.js"
         },
         {
-          "src": "data/foresight_b4.js?v=mxz67g3y",
+          "src": "data/foresight_b4.js?v=my0eubdz",
           "target": "data/foresight_b4.js"
         },
         {
-          "src": "data/foresight_b5.js?v=mxz67g3y",
+          "src": "data/foresight_b5.js?v=my0eubdz",
           "target": "data/foresight_b5.js"
         },
         {
-          "src": "data/foresight_b6.js?v=mxz67g3y",
+          "src": "data/foresight_b6.js?v=my0eubdz",
           "target": "data/foresight_b6.js"
         },
         {
-          "src": "data/foresight_b7.js?v=mxz67g3y",
+          "src": "data/foresight_b7.js?v=my0eubdz",
           "target": "data/foresight_b7.js"
         },
         {
-          "src": "data/foresight_b8.js?v=mxz67g3y",
+          "src": "data/foresight_b8.js?v=my0eubdz",
           "target": "data/foresight_b8.js"
         },
         {
-          "src": "data/foresight_b9.js?v=mxz67g3y",
+          "src": "data/foresight_b9.js?v=my0eubdz",
           "target": "data/foresight_b9.js"
         },
         {
-          "src": "data/foresight_b10.js?v=mxz67g3y",
+          "src": "data/foresight_b10.js?v=my0eubdz",
           "target": "data/foresight_b10.js"
         },
         {
-          "src": "data/foresight_b11.js?v=mxz67g3y",
+          "src": "data/foresight_b11.js?v=my0eubdz",
           "target": "data/foresight_b11.js"
         },
         {
-          "src": "data/foresight_b12.js?v=mxz67g3y",
+          "src": "data/foresight_b12.js?v=my0eubdz",
           "target": "data/foresight_b12.js"
         },
         {
-          "src": "data/events.js?v=mxz67g3y",
+          "src": "data/events.js?v=my0eubdz",
           "target": "data/events.js"
         },
         {
-          "src": "data/starts.js?v=mxz67g3y",
+          "src": "data/starts.js?v=my0eubdz",
           "target": "data/starts.js"
         },
         {
-          "src": "data/canon.js?v=mxz67g3y",
+          "src": "data/canon.js?v=my0eubdz",
           "target": "data/canon.js"
         },
         {
-          "src": "data/named.js?v=mxz67g3y",
+          "src": "data/named.js?v=my0eubdz",
           "target": "data/named.js"
         },
         {
-          "src": "art/fac_art.js?v=mxz67g3y",
+          "src": "art/fac_art.js?v=my0eubdz",
           "target": "art/fac_art.js"
         },
         {
-          "src": "art/portrait_meta.js?v=mxz67g3y",
+          "src": "art/portrait_meta.js?v=my0eubdz",
           "target": "art/portrait_meta.js"
         },
         {
-          "src": "art/face_graph.js?v=mxz67g3y",
+          "src": "art/face_graph.js?v=my0eubdz",
           "target": "art/face_graph.js"
         },
         {
-          "src": "engine/world.js?v=mxz67g3y",
+          "src": "engine/world.js?v=my0eubdz",
           "target": "engine/world.js"
         },
         {
-          "src": "data/worldstory.js?v=mxz67g3y",
+          "src": "data/worldstory.js?v=my0eubdz",
           "target": "data/worldstory.js"
         },
         {
-          "src": "engine/worldgen.js?v=mxz67g3y",
+          "src": "engine/worldgen.js?v=my0eubdz",
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=mxz67g3y",
+          "src": "engine/life.js?v=my0eubdz",
           "target": "engine/life.js"
         },
         {
-          "src": "engine/worldlife.js?v=mxz67g3y",
+          "src": "engine/worldlife.js?v=my0eubdz",
           "target": "engine/worldlife.js"
         },
         {
-          "src": "engine/worldevents.js?v=mxz67g3y",
+          "src": "engine/worldevents.js?v=my0eubdz",
           "target": "engine/worldevents.js"
         },
         {
-          "src": "data/wev_core.js?v=mxz67g3y",
+          "src": "data/wev_core.js?v=my0eubdz",
           "target": "data/wev_core.js"
         },
         {
-          "src": "data/wev_arc.js?v=mxz67g3y",
+          "src": "data/wev_arc.js?v=my0eubdz",
           "target": "data/wev_arc.js"
         },
         {
-          "src": "data/wev_tie.js?v=mxz67g3y",
+          "src": "data/wev_tie.js?v=my0eubdz",
           "target": "data/wev_tie.js"
         },
         {
-          "src": "data/wev_bond.js?v=mxz67g3y",
+          "src": "data/wev_bond.js?v=my0eubdz",
           "target": "data/wev_bond.js"
         },
         {
-          "src": "data/wev_house.js?v=mxz67g3y",
+          "src": "data/wev_house.js?v=my0eubdz",
           "target": "data/wev_house.js"
         },
         {
-          "src": "data/wev_site.js?v=mxz67g3y",
+          "src": "data/wev_site.js?v=my0eubdz",
           "target": "data/wev_site.js"
         },
         {
-          "src": "engine/act.js?v=mxz67g3y",
+          "src": "engine/act.js?v=my0eubdz",
           "target": "engine/act.js"
         },
         {
-          "src": "engine/train.js?v=mxz67g3y",
+          "src": "engine/train.js?v=my0eubdz",
           "target": "engine/train.js"
         },
         {
-          "src": "engine/talk.js?v=mxz67g3y",
+          "src": "engine/talk.js?v=my0eubdz",
           "target": "engine/talk.js"
         },
         {
-          "src": "engine/flow.js?v=mxz67g3y",
+          "src": "engine/flow.js?v=my0eubdz",
           "target": "engine/flow.js"
         },
         {
-          "src": "engine/talent.js?v=mxz67g3y",
+          "src": "engine/talent.js?v=my0eubdz",
           "target": "engine/talent.js"
         },
         {
-          "src": "engine/killstar.js?v=mxz67g3y",
+          "src": "engine/killstar.js?v=my0eubdz",
           "target": "engine/killstar.js"
         },
         {
-          "src": "engine/traitfx.js?v=mxz67g3y",
+          "src": "engine/traitfx.js?v=my0eubdz",
           "target": "engine/traitfx.js"
         },
         {
-          "src": "engine/reader.js?v=mxz67g3y",
+          "src": "engine/reader.js?v=my0eubdz",
           "target": "engine/reader.js"
         },
         {
-          "src": "engine/foresee.js?v=mxz67g3y",
+          "src": "engine/foresee.js?v=my0eubdz",
           "target": "engine/foresee.js"
         },
         {
-          "src": "engine/scene.js?v=mxz67g3y",
+          "src": "engine/scene.js?v=my0eubdz",
           "target": "engine/scene.js"
         },
         {
-          "src": "engine/artfx.js?v=mxz67g3y",
+          "src": "engine/artfx.js?v=my0eubdz",
           "target": "engine/artfx.js"
         },
         {
-          "src": "engine/fortune.js?v=mxz67g3y",
+          "src": "engine/fortune.js?v=my0eubdz",
           "target": "engine/fortune.js"
         },
         {
-          "src": "engine/edge.js?v=mxz67g3y",
+          "src": "engine/edge.js?v=my0eubdz",
           "target": "engine/edge.js"
         },
         {
-          "src": "engine/chain.js?v=mxz67g3y",
+          "src": "engine/chain.js?v=my0eubdz",
           "target": "engine/chain.js"
         },
         {
-          "src": "engine/stakes.js?v=mxz67g3y",
+          "src": "engine/stakes.js?v=my0eubdz",
           "target": "engine/stakes.js"
         },
         {
-          "src": "engine/fit.js?v=mxz67g3y",
+          "src": "engine/fit.js?v=my0eubdz",
           "target": "engine/fit.js"
         },
         {
-          "src": "engine/sectyear.js?v=mxz67g3y",
+          "src": "engine/sectyear.js?v=my0eubdz",
           "target": "engine/sectyear.js"
         },
         {
-          "src": "engine/depth.js?v=mxz67g3y",
+          "src": "engine/depth.js?v=my0eubdz",
           "target": "engine/depth.js"
         },
         {
-          "src": "engine/arms.js?v=mxz67g3y",
+          "src": "engine/arms.js?v=my0eubdz",
           "target": "engine/arms.js"
         },
         {
-          "src": "engine/forms.js?v=mxz67g3y",
+          "src": "engine/forms.js?v=my0eubdz",
           "target": "engine/forms.js"
         },
         {
-          "src": "engine/qi.js?v=mxz67g3y",
+          "src": "engine/qi.js?v=my0eubdz",
           "target": "engine/qi.js"
         },
         {
-          "src": "engine/artgate.js?v=mxz67g3y",
+          "src": "engine/artgate.js?v=my0eubdz",
           "target": "engine/artgate.js"
         },
         {
-          "src": "engine/body.js?v=mxz67g3y",
+          "src": "engine/body.js?v=my0eubdz",
           "target": "engine/body.js"
         },
         {
-          "src": "engine/gauge.js?v=mxz67g3y",
+          "src": "engine/gauge.js?v=my0eubdz",
           "target": "engine/gauge.js"
         },
         {
-          "src": "engine/power.js?v=mxz67g3y",
+          "src": "engine/power.js?v=my0eubdz",
           "target": "engine/power.js"
         },
         {
-          "src": "engine/marks.js?v=mxz67g3y",
+          "src": "engine/marks.js?v=my0eubdz",
           "target": "engine/marks.js"
         },
         {
-          "src": "engine/heart.js?v=mxz67g3y",
+          "src": "engine/heart.js?v=my0eubdz",
           "target": "engine/heart.js"
         },
         {
-          "src": "engine/ties.js?v=mxz67g3y",
+          "src": "engine/ties.js?v=my0eubdz",
           "target": "engine/ties.js"
         },
         {
-          "src": "engine/society.js?v=mxz67g3y",
+          "src": "engine/society.js?v=my0eubdz",
           "target": "engine/society.js"
         },
         {
-          "src": "engine/bondev.js?v=mxz67g3y",
+          "src": "engine/bondev.js?v=my0eubdz",
           "target": "engine/bondev.js"
         },
         {
-          "src": "engine/sect.js?v=mxz67g3y",
+          "src": "engine/sect.js?v=my0eubdz",
           "target": "engine/sect.js"
         },
         {
-          "src": "data/orgforms.js?v=mxz67g3y",
+          "src": "data/orgforms.js?v=my0eubdz",
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=mxz67g3y",
+          "src": "engine/orgs.js?v=my0eubdz",
           "target": "engine/orgs.js"
         },
         {
-          "src": "engine/romance.js?v=mxz67g3y",
+          "src": "engine/romance.js?v=my0eubdz",
           "target": "engine/romance.js"
         },
         {
-          "src": "engine/looks.js?v=mxz67g3y",
+          "src": "engine/looks.js?v=my0eubdz",
           "target": "engine/looks.js"
         },
         {
-          "src": "engine/marry.js?v=mxz67g3y",
+          "src": "engine/marry.js?v=my0eubdz",
           "target": "engine/marry.js"
         },
         {
-          "src": "engine/circle.js?v=mxz67g3y",
+          "src": "engine/circle.js?v=my0eubdz",
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/rapport.js?v=mxz67g3y",
+          "src": "engine/rapport.js?v=my0eubdz",
           "target": "engine/rapport.js"
         },
         {
-          "src": "engine/board.js?v=mxz67g3y",
+          "src": "engine/board.js?v=my0eubdz",
           "target": "engine/board.js"
         },
         {
-          "src": "engine/kindacts.js?v=mxz67g3y",
+          "src": "engine/kindacts.js?v=my0eubdz",
           "target": "engine/kindacts.js"
         },
         {
-          "src": "engine/endv3.js?v=mxz67g3y",
+          "src": "engine/endv3.js?v=my0eubdz",
           "target": "engine/endv3.js"
         },
         {
-          "src": "engine/endarcs.js?v=mxz67g3y",
+          "src": "engine/endarcs.js?v=my0eubdz",
           "target": "engine/endarcs.js"
         },
         {
-          "src": "engine/epithet.js?v=mxz67g3y",
+          "src": "engine/epithet.js?v=my0eubdz",
           "target": "engine/epithet.js"
         },
         {
-          "src": "engine/bearing.js?v=mxz67g3y",
+          "src": "engine/bearing.js?v=my0eubdz",
           "target": "engine/bearing.js"
         },
         {
-          "src": "engine/sapa.js?v=mxz67g3y",
+          "src": "engine/sapa.js?v=my0eubdz",
           "target": "engine/sapa.js"
         },
         {
-          "src": "engine/heirart.js?v=mxz67g3y",
+          "src": "engine/heirart.js?v=my0eubdz",
           "target": "engine/heirart.js"
         },
         {
-          "src": "engine/council.js?v=mxz67g3y",
+          "src": "engine/council.js?v=my0eubdz",
           "target": "engine/council.js"
         },
         {
-          "src": "engine/offers.js?v=mxz67g3y",
+          "src": "engine/offers.js?v=my0eubdz",
           "target": "engine/offers.js"
         },
         {
-          "src": "engine/grudge.js?v=mxz67g3y",
+          "src": "engine/grudge.js?v=my0eubdz",
           "target": "engine/grudge.js"
         },
         {
-          "src": "engine/peril.js?v=mxz67g3y",
+          "src": "engine/peril.js?v=my0eubdz",
           "target": "engine/peril.js"
         },
         {
-          "src": "engine/estate.js?v=mxz67g3y",
+          "src": "engine/estate.js?v=my0eubdz",
           "target": "engine/estate.js"
         },
         {
-          "src": "engine/bound.js?v=mxz67g3y",
+          "src": "engine/bound.js?v=my0eubdz",
           "target": "engine/bound.js"
         },
         {
-          "src": "engine/forcerun.js?v=mxz67g3y",
+          "src": "engine/forcerun.js?v=my0eubdz",
           "target": "engine/forcerun.js"
         },
         {
-          "src": "engine/war.js?v=mxz67g3y",
+          "src": "engine/war.js?v=my0eubdz",
           "target": "engine/war.js"
         },
         {
-          "src": "engine/warlife.js?v=mxz67g3y",
+          "src": "engine/warlife.js?v=my0eubdz",
           "target": "engine/warlife.js"
         },
         {
-          "src": "engine/madness.js?v=mxz67g3y",
+          "src": "engine/madness.js?v=my0eubdz",
           "target": "engine/madness.js"
         },
         {
-          "src": "engine/cult.js?v=mxz67g3y",
+          "src": "engine/cult.js?v=my0eubdz",
           "target": "engine/cult.js"
         },
         {
-          "src": "engine/voice2.js?v=mxz67g3y",
+          "src": "engine/voice2.js?v=my0eubdz",
           "target": "engine/voice2.js"
         },
         {
-          "src": "data/traits_tune.js?v=mxz67g3y",
+          "src": "data/traits_tune.js?v=my0eubdz",
           "target": "data/traits_tune.js"
         },
         {
-          "src": "data/traits_bout.js?v=mxz67g3y",
+          "src": "data/traits_bout.js?v=my0eubdz",
           "target": "data/traits_bout.js"
         },
         {
-          "src": "data/traits_grade.js?v=mxz67g3y",
+          "src": "data/traits_grade.js?v=my0eubdz",
           "target": "data/traits_grade.js"
         },
         {
-          "src": "data/traits_audit.js?v=mxz67g3y",
+          "src": "data/traits_audit.js?v=my0eubdz",
           "target": "data/traits_audit.js"
         },
         {
-          "src": "engine/grade.js?v=mxz67g3y",
+          "src": "engine/grade.js?v=my0eubdz",
           "target": "engine/grade.js"
         },
         {
-          "src": "data/linebook1.js?v=mxz67g3y",
+          "src": "data/linebook1.js?v=my0eubdz",
           "target": "data/linebook1.js"
         },
         {
-          "src": "data/linebook2.js?v=mxz67g3y",
+          "src": "data/linebook2.js?v=my0eubdz",
           "target": "data/linebook2.js"
         },
         {
-          "src": "data/linebook3.js?v=mxz67g3y",
+          "src": "data/linebook3.js?v=my0eubdz",
           "target": "data/linebook3.js"
         },
         {
-          "src": "data/linebook4.js?v=mxz67g3y",
+          "src": "data/linebook4.js?v=my0eubdz",
           "target": "data/linebook4.js"
         },
         {
-          "src": "data/linebook5.js?v=mxz67g3y",
+          "src": "data/linebook5.js?v=my0eubdz",
           "target": "data/linebook5.js"
         },
         {
-          "src": "data/linebook6.js?v=mxz67g3y",
+          "src": "data/linebook6.js?v=my0eubdz",
           "target": "data/linebook6.js"
         },
         {
-          "src": "data/scenebook2.js?v=mxz67g3y",
+          "src": "data/scenebook2.js?v=my0eubdz",
           "target": "data/scenebook2.js"
         },
         {
-          "src": "data/scenebook8.js?v=mxz67g3y",
+          "src": "data/scenebook8.js?v=my0eubdz",
           "target": "data/scenebook8.js"
         },
         {
-          "src": "data/scenebook6.js?v=mxz67g3y",
+          "src": "data/scenebook6.js?v=my0eubdz",
           "target": "data/scenebook6.js"
         },
         {
-          "src": "data/scenebook3.js?v=mxz67g3y",
+          "src": "data/scenebook3.js?v=my0eubdz",
           "target": "data/scenebook3.js"
         },
         {
-          "src": "data/scenebook7.js?v=mxz67g3y",
+          "src": "data/scenebook7.js?v=my0eubdz",
           "target": "data/scenebook7.js"
         },
         {
-          "src": "data/scenebook10.js?v=mxz67g3y",
+          "src": "data/scenebook10.js?v=my0eubdz",
           "target": "data/scenebook10.js"
         },
         {
-          "src": "data/scenebook11.js?v=mxz67g3y",
+          "src": "data/scenebook11.js?v=my0eubdz",
           "target": "data/scenebook11.js"
         },
         {
-          "src": "data/scenebook4.js?v=mxz67g3y",
+          "src": "data/scenebook4.js?v=my0eubdz",
           "target": "data/scenebook4.js"
         },
         {
-          "src": "data/scenebook2x.js?v=mxz67g3y",
+          "src": "data/scenebook2x.js?v=my0eubdz",
           "target": "data/scenebook2x.js"
         },
         {
-          "src": "data/scenebook1.js?v=mxz67g3y",
+          "src": "data/scenebook1.js?v=my0eubdz",
           "target": "data/scenebook1.js"
         },
         {
-          "src": "data/scenebook3x.js?v=mxz67g3y",
+          "src": "data/scenebook3x.js?v=my0eubdz",
           "target": "data/scenebook3x.js"
         },
         {
-          "src": "data/scenebook5.js?v=mxz67g3y",
+          "src": "data/scenebook5.js?v=my0eubdz",
           "target": "data/scenebook5.js"
         },
         {
-          "src": "data/scenebook6x.js?v=mxz67g3y",
+          "src": "data/scenebook6x.js?v=my0eubdz",
           "target": "data/scenebook6x.js"
         },
         {
-          "src": "data/scenebook8x.js?v=mxz67g3y",
+          "src": "data/scenebook8x.js?v=my0eubdz",
           "target": "data/scenebook8x.js"
         },
         {
-          "src": "data/scenebook7x.js?v=mxz67g3y",
+          "src": "data/scenebook7x.js?v=my0eubdz",
           "target": "data/scenebook7x.js"
         },
         {
-          "src": "data/scenebook10x.js?v=mxz67g3y",
+          "src": "data/scenebook10x.js?v=my0eubdz",
           "target": "data/scenebook10x.js"
         },
         {
-          "src": "data/scenebook9.js?v=mxz67g3y",
+          "src": "data/scenebook9.js?v=my0eubdz",
           "target": "data/scenebook9.js"
         },
         {
-          "src": "data/scenebook_lk1.js?v=mxz67g3y",
+          "src": "data/scenebook_lk1.js?v=my0eubdz",
           "target": "data/scenebook_lk1.js"
         },
         {
-          "src": "data/scenebook_lk2.js?v=mxz67g3y",
+          "src": "data/scenebook_lk2.js?v=my0eubdz",
           "target": "data/scenebook_lk2.js"
         },
         {
-          "src": "data/scenebook_lk3.js?v=mxz67g3y",
+          "src": "data/scenebook_lk3.js?v=my0eubdz",
           "target": "data/scenebook_lk3.js"
         },
         {
-          "src": "data/scenebad1.js?v=mxz67g3y",
+          "src": "data/scenebad1.js?v=my0eubdz",
           "target": "data/scenebad1.js"
         },
         {
-          "src": "data/scenebad2.js?v=mxz67g3y",
+          "src": "data/scenebad2.js?v=my0eubdz",
           "target": "data/scenebad2.js"
         },
         {
-          "src": "data/scenebad3.js?v=mxz67g3y",
+          "src": "data/scenebad3.js?v=my0eubdz",
           "target": "data/scenebad3.js"
         },
         {
-          "src": "engine/speech.js?v=mxz67g3y",
+          "src": "engine/speech.js?v=my0eubdz",
           "target": "engine/speech.js"
         },
         {
-          "src": "engine/stance.js?v=mxz67g3y",
+          "src": "engine/stance.js?v=my0eubdz",
           "target": "engine/stance.js"
         },
         {
-          "src": "engine/plight.js?v=mxz67g3y",
+          "src": "engine/plight.js?v=my0eubdz",
           "target": "engine/plight.js"
         },
         {
-          "src": "data/bentbook.js?v=mxz67g3y",
+          "src": "data/bentbook.js?v=my0eubdz",
           "target": "data/bentbook.js"
         },
         {
-          "src": "data/bentevents.js?v=mxz67g3y",
+          "src": "data/bentevents.js?v=my0eubdz",
           "target": "data/bentevents.js"
         },
         {
-          "src": "engine/bent.js?v=mxz67g3y",
+          "src": "engine/bent.js?v=my0eubdz",
           "target": "engine/bent.js"
         },
         {
-          "src": "engine/growk.js?v=mxz67g3y",
+          "src": "engine/growk.js?v=my0eubdz",
           "target": "engine/growk.js"
         },
         {
-          "src": "data/handtags.js?v=mxz67g3y",
+          "src": "data/handtags.js?v=my0eubdz",
           "target": "data/handtags.js"
         },
         {
-          "src": "engine/planpath.js?v=mxz67g3y",
+          "src": "engine/planpath.js?v=my0eubdz",
           "target": "engine/planpath.js"
         },
         {
-          "src": "engine/standoff.js?v=mxz67g3y",
+          "src": "engine/standoff.js?v=my0eubdz",
           "target": "engine/standoff.js"
         },
         {
-          "src": "engine/motive.js?v=mxz67g3y",
+          "src": "engine/motive.js?v=my0eubdz",
           "target": "engine/motive.js"
         },
         {
-          "src": "data/rp_hostile.js?v=mxz67g3y",
+          "src": "data/rp_hostile.js?v=my0eubdz",
           "target": "data/rp_hostile.js"
         },
         {
-          "src": "data/rp_social.js?v=mxz67g3y",
+          "src": "data/rp_social.js?v=my0eubdz",
           "target": "data/rp_social.js"
         },
         {
-          "src": "data/rp_bond.js?v=mxz67g3y",
+          "src": "data/rp_bond.js?v=my0eubdz",
           "target": "data/rp_bond.js"
         },
         {
-          "src": "data/rp_sect.js?v=mxz67g3y",
+          "src": "data/rp_sect.js?v=my0eubdz",
           "target": "data/rp_sect.js"
         },
         {
-          "src": "data/rp_world.js?v=mxz67g3y",
+          "src": "data/rp_world.js?v=my0eubdz",
           "target": "data/rp_world.js"
         },
         {
-          "src": "data/rp_road.js?v=mxz67g3y",
+          "src": "data/rp_road.js?v=my0eubdz",
           "target": "data/rp_road.js"
         },
         {
-          "src": "data/rp_life.js?v=mxz67g3y",
+          "src": "data/rp_life.js?v=my0eubdz",
           "target": "data/rp_life.js"
         },
         {
-          "src": "data/rp_any.js?v=mxz67g3y",
+          "src": "data/rp_any.js?v=my0eubdz",
           "target": "data/rp_any.js"
         },
         {
-          "src": "data/rp_special.js?v=mxz67g3y",
+          "src": "data/rp_special.js?v=my0eubdz",
           "target": "data/rp_special.js"
         },
         {
-          "src": "data/rp_leads.js?v=mxz67g3y",
+          "src": "data/rp_leads.js?v=my0eubdz",
           "target": "data/rp_leads.js"
         },
         {
-          "src": "data/rp_ev_base.js?v=mxz67g3y",
+          "src": "data/rp_ev_base.js?v=my0eubdz",
           "target": "data/rp_ev_base.js"
         },
         {
-          "src": "data/rp_ev_p01.js?v=mxz67g3y",
+          "src": "data/rp_ev_p01.js?v=my0eubdz",
           "target": "data/rp_ev_p01.js"
         },
         {
-          "src": "data/rp_ev_p02.js?v=mxz67g3y",
+          "src": "data/rp_ev_p02.js?v=my0eubdz",
           "target": "data/rp_ev_p02.js"
         },
         {
-          "src": "data/rp_ev_p03.js?v=mxz67g3y",
+          "src": "data/rp_ev_p03.js?v=my0eubdz",
           "target": "data/rp_ev_p03.js"
         },
         {
-          "src": "data/rp_ev_p04.js?v=mxz67g3y",
+          "src": "data/rp_ev_p04.js?v=my0eubdz",
           "target": "data/rp_ev_p04.js"
         },
         {
-          "src": "data/rp_ev_p05.js?v=mxz67g3y",
+          "src": "data/rp_ev_p05.js?v=my0eubdz",
           "target": "data/rp_ev_p05.js"
         },
         {
-          "src": "data/rp_ev_p06.js?v=mxz67g3y",
+          "src": "data/rp_ev_p06.js?v=my0eubdz",
           "target": "data/rp_ev_p06.js"
         },
         {
-          "src": "data/rp_ev_p07.js?v=mxz67g3y",
+          "src": "data/rp_ev_p07.js?v=my0eubdz",
           "target": "data/rp_ev_p07.js"
         },
         {
-          "src": "data/rp_ev_p08.js?v=mxz67g3y",
+          "src": "data/rp_ev_p08.js?v=my0eubdz",
           "target": "data/rp_ev_p08.js"
         },
         {
-          "src": "data/rp_ev_p09.js?v=mxz67g3y",
+          "src": "data/rp_ev_p09.js?v=my0eubdz",
           "target": "data/rp_ev_p09.js"
         },
         {
-          "src": "data/rp_ev_p10.js?v=mxz67g3y",
+          "src": "data/rp_ev_p10.js?v=my0eubdz",
           "target": "data/rp_ev_p10.js"
         },
         {
-          "src": "data/rp_ev_p11.js?v=mxz67g3y",
+          "src": "data/rp_ev_p11.js?v=my0eubdz",
           "target": "data/rp_ev_p11.js"
         },
         {
-          "src": "data/rp_ev_p12.js?v=mxz67g3y",
+          "src": "data/rp_ev_p12.js?v=my0eubdz",
           "target": "data/rp_ev_p12.js"
         },
         {
-          "src": "data/rp_ev_p13.js?v=mxz67g3y",
+          "src": "data/rp_ev_p13.js?v=my0eubdz",
           "target": "data/rp_ev_p13.js"
         },
         {
-          "src": "data/rp_ev_p14.js?v=mxz67g3y",
+          "src": "data/rp_ev_p14.js?v=my0eubdz",
           "target": "data/rp_ev_p14.js"
         },
         {
-          "src": "data/rp_ev_p15.js?v=mxz67g3y",
+          "src": "data/rp_ev_p15.js?v=my0eubdz",
           "target": "data/rp_ev_p15.js"
         },
         {
-          "src": "data/rp_ev_p16.js?v=mxz67g3y",
+          "src": "data/rp_ev_p16.js?v=my0eubdz",
           "target": "data/rp_ev_p16.js"
         },
         {
-          "src": "data/rp_ev_p17.js?v=mxz67g3y",
+          "src": "data/rp_ev_p17.js?v=my0eubdz",
           "target": "data/rp_ev_p17.js"
         },
         {
-          "src": "data/rp_ev_p18.js?v=mxz67g3y",
+          "src": "data/rp_ev_p18.js?v=my0eubdz",
           "target": "data/rp_ev_p18.js"
         },
         {
-          "src": "data/rp_ev_p19.js?v=mxz67g3y",
+          "src": "data/rp_ev_p19.js?v=my0eubdz",
           "target": "data/rp_ev_p19.js"
         },
         {
-          "src": "data/rp_ev_p20.js?v=mxz67g3y",
+          "src": "data/rp_ev_p20.js?v=my0eubdz",
           "target": "data/rp_ev_p20.js"
         },
         {
-          "src": "data/rp_ev_p21.js?v=mxz67g3y",
+          "src": "data/rp_ev_p21.js?v=my0eubdz",
           "target": "data/rp_ev_p21.js"
         },
         {
-          "src": "data/rp_ev_p22.js?v=mxz67g3y",
+          "src": "data/rp_ev_p22.js?v=my0eubdz",
           "target": "data/rp_ev_p22.js"
         },
         {
-          "src": "data/rp_ev_p23.js?v=mxz67g3y",
+          "src": "data/rp_ev_p23.js?v=my0eubdz",
           "target": "data/rp_ev_p23.js"
         },
         {
-          "src": "data/rp_ev_p24.js?v=mxz67g3y",
+          "src": "data/rp_ev_p24.js?v=my0eubdz",
           "target": "data/rp_ev_p24.js"
         },
         {
-          "src": "data/rp_ev_p25.js?v=mxz67g3y",
+          "src": "data/rp_ev_p25.js?v=my0eubdz",
           "target": "data/rp_ev_p25.js"
         },
         {
-          "src": "data/rp_ev_p26.js?v=mxz67g3y",
+          "src": "data/rp_ev_p26.js?v=my0eubdz",
           "target": "data/rp_ev_p26.js"
         },
         {
-          "src": "data/rp_ev_p27.js?v=mxz67g3y",
+          "src": "data/rp_ev_p27.js?v=my0eubdz",
           "target": "data/rp_ev_p27.js"
         },
         {
-          "src": "data/rp_ev_p28.js?v=mxz67g3y",
+          "src": "data/rp_ev_p28.js?v=my0eubdz",
           "target": "data/rp_ev_p28.js"
         },
         {
-          "src": "data/rp_ev_p29.js?v=mxz67g3y",
+          "src": "data/rp_ev_p29.js?v=my0eubdz",
           "target": "data/rp_ev_p29.js"
         },
         {
-          "src": "data/rp_ev_p30.js?v=mxz67g3y",
+          "src": "data/rp_ev_p30.js?v=my0eubdz",
           "target": "data/rp_ev_p30.js"
         },
         {
-          "src": "data/rp_ev_p31.js?v=mxz67g3y",
+          "src": "data/rp_ev_p31.js?v=my0eubdz",
           "target": "data/rp_ev_p31.js"
         },
         {
-          "src": "data/rp_ev_p32.js?v=mxz67g3y",
+          "src": "data/rp_ev_p32.js?v=my0eubdz",
           "target": "data/rp_ev_p32.js"
         },
         {
-          "src": "data/rp_ev_p33.js?v=mxz67g3y",
+          "src": "data/rp_ev_p33.js?v=my0eubdz",
           "target": "data/rp_ev_p33.js"
         },
         {
-          "src": "data/rp_ev_p34.js?v=mxz67g3y",
+          "src": "data/rp_ev_p34.js?v=my0eubdz",
           "target": "data/rp_ev_p34.js"
         },
         {
-          "src": "data/rp_ev_p35.js?v=mxz67g3y",
+          "src": "data/rp_ev_p35.js?v=my0eubdz",
           "target": "data/rp_ev_p35.js"
         },
         {
-          "src": "data/rp_ev_p36.js?v=mxz67g3y",
+          "src": "data/rp_ev_p36.js?v=my0eubdz",
           "target": "data/rp_ev_p36.js"
         },
         {
-          "src": "data/rp_ev_p37.js?v=mxz67g3y",
+          "src": "data/rp_ev_p37.js?v=my0eubdz",
           "target": "data/rp_ev_p37.js"
         },
         {
-          "src": "data/rp_ev_p38.js?v=mxz67g3y",
+          "src": "data/rp_ev_p38.js?v=my0eubdz",
           "target": "data/rp_ev_p38.js"
         },
         {
-          "src": "data/rp_ev_p39.js?v=mxz67g3y",
+          "src": "data/rp_ev_p39.js?v=my0eubdz",
           "target": "data/rp_ev_p39.js"
         },
         {
-          "src": "data/rp_ev_p40.js?v=mxz67g3y",
+          "src": "data/rp_ev_p40.js?v=my0eubdz",
           "target": "data/rp_ev_p40.js"
         },
         {
-          "src": "data/rp_ev_p41.js?v=mxz67g3y",
+          "src": "data/rp_ev_p41.js?v=my0eubdz",
           "target": "data/rp_ev_p41.js"
         },
         {
-          "src": "data/rp_ev_p42.js?v=mxz67g3y",
+          "src": "data/rp_ev_p42.js?v=my0eubdz",
           "target": "data/rp_ev_p42.js"
         },
         {
-          "src": "data/rp_ev_p43.js?v=mxz67g3y",
+          "src": "data/rp_ev_p43.js?v=my0eubdz",
           "target": "data/rp_ev_p43.js"
         },
         {
-          "src": "data/rp_ev_p44.js?v=mxz67g3y",
+          "src": "data/rp_ev_p44.js?v=my0eubdz",
           "target": "data/rp_ev_p44.js"
         },
         {
-          "src": "data/rp_ev_p45.js?v=mxz67g3y",
+          "src": "data/rp_ev_p45.js?v=my0eubdz",
           "target": "data/rp_ev_p45.js"
         },
         {
-          "src": "data/rp_ev_p46.js?v=mxz67g3y",
+          "src": "data/rp_ev_p46.js?v=my0eubdz",
           "target": "data/rp_ev_p46.js"
         },
         {
-          "src": "engine/repertoire.js?v=mxz67g3y",
+          "src": "data/rp_ev_f1.js?v=my0eubdz",
+          "target": "data/rp_ev_f1.js"
+        },
+        {
+          "src": "data/rp_ev_f2.js?v=my0eubdz",
+          "target": "data/rp_ev_f2.js"
+        },
+        {
+          "src": "engine/repertoire.js?v=my0eubdz",
           "target": "engine/repertoire.js"
         },
         {
-          "src": "engine/labelvar.js?v=mxz67g3y",
+          "src": "engine/labelvar.js?v=my0eubdz",
           "target": "engine/labelvar.js"
         },
         {
-          "src": "engine/choice.js?v=mxz67g3y",
+          "src": "engine/choice.js?v=my0eubdz",
           "target": "engine/choice.js"
         },
         {
-          "src": "v2/combat/engine/bout.js?v=mxz67g3y",
+          "src": "v2/combat/engine/bout.js?v=my0eubdz",
           "target": "v2/combat/engine/bout.js"
         },
         {
-          "src": "engine/continuity.js?v=mxz67g3y",
+          "src": "engine/continuity.js?v=my0eubdz",
           "target": "engine/continuity.js"
         },
         {
-          "src": "engine/editorial.js?v=mxz67g3y",
+          "src": "engine/editorial.js?v=my0eubdz",
           "target": "engine/editorial.js"
         },
         {
-          "src": "data/homekid.js?v=mxz67g3y",
+          "src": "data/homekid.js?v=my0eubdz",
           "target": "data/homekid.js"
         },
         {
-          "src": "data/kidpocket_sect.js?v=mxz67g3y",
+          "src": "data/kidpocket_sect.js?v=my0eubdz",
           "target": "data/kidpocket_sect.js"
         },
         {
-          "src": "data/kidpocket_clan.js?v=mxz67g3y",
+          "src": "data/kidpocket_clan.js?v=my0eubdz",
           "target": "data/kidpocket_clan.js"
         },
         {
-          "src": "data/kidpocket_town.js?v=mxz67g3y",
+          "src": "data/kidpocket_town.js?v=my0eubdz",
           "target": "data/kidpocket_town.js"
         },
         {
-          "src": "data/kidpocket_more.js?v=mxz67g3y",
+          "src": "data/kidpocket_more.js?v=my0eubdz",
           "target": "data/kidpocket_more.js"
         },
         {
-          "src": "engine/v3core.js?v=mxz67g3y",
+          "src": "engine/v3core.js?v=my0eubdz",
           "target": "engine/v3core.js"
         },
         {
-          "src": "engine/relationships.js?v=mxz67g3y",
+          "src": "engine/relationships.js?v=my0eubdz",
           "target": "engine/relationships.js"
         },
         {
-          "src": "engine/foundation.js?v=mxz67g3y",
+          "src": "engine/foundation.js?v=my0eubdz",
           "target": "engine/foundation.js"
         },
         {
-          "src": "engine/epithet-provenance.js?v=mxz67g3y",
+          "src": "engine/epithet-provenance.js?v=my0eubdz",
           "target": "engine/epithet-provenance.js"
         },
         {
-          "src": "engine/tournaments.js?v=mxz67g3y",
+          "src": "engine/tournaments.js?v=my0eubdz",
           "target": "engine/tournaments.js"
         },
         {
-          "src": "v2/data/people.js?v=mxz67g3y",
+          "src": "v2/data/people.js?v=my0eubdz",
           "target": "v2/data/people.js"
         },
         {
-          "src": "v2/data/leads.js?v=mxz67g3y",
+          "src": "v2/data/leads.js?v=my0eubdz",
           "target": "v2/data/leads.js"
         },
         {
-          "src": "v2/data/peers.js?v=mxz67g3y",
+          "src": "v2/data/peers.js?v=my0eubdz",
           "target": "v2/data/peers.js"
         },
         {
-          "src": "v2/data/world.js?v=mxz67g3y",
+          "src": "v2/data/world.js?v=my0eubdz",
           "target": "v2/data/world.js"
         },
         {
-          "src": "v2/data/relations.js?v=mxz67g3y",
+          "src": "v2/data/relations.js?v=my0eubdz",
           "target": "v2/data/relations.js"
         },
         {
-          "src": "v2/data/evfix.js?v=mxz67g3y",
+          "src": "v2/data/evfix.js?v=my0eubdz",
           "target": "v2/data/evfix.js"
         },
         {
-          "src": "v2/data/kidfit.js?v=mxz67g3y",
+          "src": "v2/data/kidfit.js?v=my0eubdz",
           "target": "v2/data/kidfit.js"
         },
         {
-          "src": "v2/data/arcs.js?v=mxz67g3y",
+          "src": "v2/data/arcs.js?v=my0eubdz",
           "target": "v2/data/arcs.js"
         },
         {
-          "src": "v2/data/camps.js?v=mxz67g3y",
+          "src": "v2/data/camps.js?v=my0eubdz",
           "target": "v2/data/camps.js"
         },
         {
-          "src": "v2/data/evtax.js?v=mxz67g3y",
+          "src": "v2/data/evtax.js?v=my0eubdz",
           "target": "v2/data/evtax.js"
         },
         {
-          "src": "v2/engine/v2.js?v=mxz67g3y",
+          "src": "v2/engine/v2.js?v=my0eubdz",
           "target": "v2/engine/v2.js"
         },
         {
-          "src": "v2/engine/arcs.js?v=mxz67g3y",
+          "src": "v2/engine/arcs.js?v=my0eubdz",
           "target": "v2/engine/arcs.js"
         },
         {
-          "src": "v2/engine/evtax.js?v=mxz67g3y",
+          "src": "v2/engine/evtax.js?v=my0eubdz",
           "target": "v2/engine/evtax.js"
         },
         {
-          "src": "v2/ui-pre.js?v=mxz67g3y",
+          "src": "v2/ui-pre.js?v=my0eubdz",
           "target": "v2/ui-pre.js"
         },
         {
-          "src": "engine/statuses.js?v=mxz67g3y",
+          "src": "engine/statuses.js?v=my0eubdz",
           "target": "engine/statuses.js"
         },
         {
-          "src": "ui/account.js?v=mxz67g3y",
+          "src": "ui/account.js?v=my0eubdz",
           "target": "ui/account.js"
         },
         {
-          "src": "ui/core.js?v=mxz67g3y",
+          "src": "ui/core.js?v=my0eubdz",
           "target": "ui/core.js"
         },
         {
-          "src": "data/mapgeo.js?v=mxz67g3y",
+          "src": "data/mapgeo.js?v=my0eubdz",
           "target": "data/mapgeo.js"
         },
         {
-          "src": "ui/worldmap.js?v=mxz67g3y",
+          "src": "ui/worldmap.js?v=my0eubdz",
           "target": "ui/worldmap.js"
         },
         {
-          "src": "ui/mapui.js?v=mxz67g3y",
+          "src": "ui/mapui.js?v=my0eubdz",
           "target": "ui/mapui.js"
         },
         {
-          "src": "ui/mapmoment.js?v=mxz67g3y",
+          "src": "ui/mapmoment.js?v=my0eubdz",
           "target": "ui/mapmoment.js"
         },
         {
-          "src": "v2/data/cast-portraits.js?v=mxz67g3y",
+          "src": "v2/data/cast-portraits.js?v=my0eubdz",
           "target": "v2/data/cast-portraits.js"
         },
         {
-          "src": "v2/cast-visuals.js?v=mxz67g3y",
+          "src": "v2/cast-visuals.js?v=my0eubdz",
           "target": "v2/cast-visuals.js"
         },
         {
-          "src": "ui/relationships.js?v=mxz67g3y",
+          "src": "ui/relationships.js?v=my0eubdz",
           "target": "ui/relationships.js"
         },
         {
-          "src": "ui/statuses.js?v=mxz67g3y",
+          "src": "ui/statuses.js?v=my0eubdz",
           "target": "ui/statuses.js"
         },
         {
-          "src": "ui/cutscenes.js?v=mxz67g3y",
+          "src": "ui/cutscenes.js?v=my0eubdz",
           "target": "ui/cutscenes.js"
         },
         {
-          "src": "ui/resume.js?v=mxz67g3y",
+          "src": "ui/resume.js?v=my0eubdz",
           "target": "ui/resume.js"
         },
         {
-          "src": "v2/recap.js?v=mxz67g3y",
+          "src": "v2/recap.js?v=my0eubdz",
           "target": "v2/recap.js"
         },
         {
-          "src": "v2/ui.js?v=mxz67g3y",
+          "src": "v2/ui.js?v=my0eubdz",
           "target": "v2/ui.js"
         }
       ]
@@ -1767,14 +1775,15 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 297324,
+      "bytes": 298668,
       "domains": [],
-      "sha256": "b15c8e67f76dfb13d90a0e732fa338228e744b61a26f5ecff35b75e76320ebc9",
-      "lines": 1347,
+      "sha256": "2a0ffc835d4061f848cbda1f0d862fdb5cfdb6e06f95bfdcf1f6776e7160ee6b",
+      "lines": 1356,
       "title": "인수인계 — 강호 천만 분의 일",
-      "summary": "- 틀 사건(eventbook·factpatch) 선택지가 나를 읽을 수 있게 `engine/life.js` cond에 `me:키` 토큰을 더했다(S.me의 hot·proud·big·quick·sharp·sapa 등). `need: 'me:big|me:strong'`처럼 쓴다.",
+      "summary": "- `rpOwn`(engine/bondev.js)은 이제 `_dpOwn`만 본다. 남아 있는 `P.curPick` 글로 짐작하지 않는다.",
       "role": "history",
       "headings": [
+        "2026-12-24 · 모든 사건의 선택지 재검수, 화면에는 넷만",
         "2026-12-21 · 고정 선택지 사건 일곱 개를 속내·나다운 선택지·이어지는 대목으로(engine/act.js 형식)",
         "2026-12-20 · 사건 틀에 속내·나다운 선택지·이어지는 대목(engine/act.js)",
         "2026-12-20 · 지도가 이야기 사이에 끼어든다(v2 화면, 나+다)",
@@ -1813,8 +1822,7 @@
         "2026-12-07 출신 세분화·균형, 고급 태생, 조사 기반 기본공",
         "2026-12-06 폰: 아래 탭 줄(시트 대신)",
         "2026-12-04 대사창(모바일 게임식)과 폰 지원",
-        "2026-12-06 이어지는 사이(NPC 기억·되풀이 만남·먼저 찾아옴·찾아가기)",
-        "2026-12-07 세력전 난이도 조정과 진중의 일(주목도·군사·상부의 지시·탈주)"
+        "2026-12-06 이어지는 사이(NPC 기억·되풀이 만남·먼저 찾아옴·찾아가기)"
       ]
     },
     {
@@ -15302,6 +15310,12 @@
       "domains": []
     },
     {
+      "path": "artifacts/qa-check-labels/report.html",
+      "category": "evidence",
+      "bytes": 117608,
+      "domains": []
+    },
+    {
       "path": "artifacts/qa-combat-moves/after-mobile-02-atk.jpg",
       "category": "evidence",
       "bytes": 95326,
@@ -18476,6 +18490,12 @@
       "domains": []
     },
     {
+      "path": "artifacts/qa-trait-audit/report.html",
+      "category": "evidence",
+      "bytes": 234063,
+      "domains": []
+    },
+    {
       "path": "artifacts/qa-trait-grades/report.html",
       "category": "evidence",
       "bytes": 830045,
@@ -18552,7 +18572,7 @@
       "category": "data",
       "bytes": 56189,
       "domains": [],
-      "sha256": "2b427f6c6eb5f4a62eb5f649d92659380f1bc9f03585c299f9356e3e5d31dfbb",
+      "sha256": "65e00d8e785526cdc140629f5fd454dab5daff1fbf954d07bf23f308feb2cddd",
       "lines": 351,
       "summary": "명절 잔치(engine/act.js 형식의 첫 사건, 2026-12-14). 사용자: 방계와 직계가 늘 다툴 필요는 없다(가문마다 다르다). 뼈다귀 말고도 다른 일이 있어야 한다. 대사는 처음부터 그 사람의 말씨로 쓴다: 같은 항렬 사촌끼리는 반말, 어른은 아이에게 해라·어른에게 하게, 나는 어른에게 합쇼, 어머니에게 해",
       "registrations": [],
@@ -18728,7 +18748,7 @@
       "category": "data",
       "bytes": 21167,
       "domains": [],
-      "sha256": "d248d7ff8b1faa808f7a9006279e676ce44022a2fbae8df5bcdfba25ee09073f",
+      "sha256": "2737f23dd0e483c70fb077c38fb2c1601f8cd97f5e0a082cd43d95680d57210b",
       "lines": 132,
       "summary": "골목과 동네(2026-12-03 피드백): 활동 범위가 넓어지기 전, 어린 날은 동네 안의 아이·어른과 얽히며 지나간다. 같은 사람이 다시 나온다. 첫 만남 사건이 사람을 만들고(k:'new' + rel), 뒤 사건은 그 사람을 역할로 다시 부른다(k:'known' + r). 등장인물: 옆집 아이(동무), 대장간 영감, ",
       "registrations": [],
@@ -18862,9 +18882,9 @@
     {
       "path": "data/bangbook.js",
       "category": "data",
-      "bytes": 26076,
+      "bytes": 27214,
       "domains": [],
-      "sha256": "28b3273f27aa5918831de40ab8c786d131297e5df9870e0a2a9d6c7407ff41b3",
+      "sha256": "3a83ff3ccfdd50cd3a46bd83f0ee7da0042d0ccee16eee0cffd62571c36626da",
       "lines": 93,
       "summary": "방(幇)의 사건(2026-12-09 사용자: 「방같은거 패도방 뭐 이런 사파 군소 강소 세력들도 다 구현해야할듯」). 장르 공통 구조(둘 이상 작품): 고을 하나를 쥔 군소 방회(수십 명, 방주는 이류~일류)와 고을 여럿·강줄기 하나를 쥔 강소 방(수백 명, 방주는 절정~초절정, 부방주·당주·향주). 부두·거리를 놓고 칼",
       "registrations": [],
@@ -19108,7 +19128,7 @@
       "domains": [
         "events"
       ],
-      "sha256": "b293acb30f4e939a9ee985713cb35f5064bd47b68acfc5336d8575c8e7954bdf",
+      "sha256": "c0056b62c963c21f19f8234ec98eb5c907953eccfc866bd256012a21235d897a",
       "lines": 359,
       "summary": "사건 틀(7단계). 정본 docs/p7-events.md. 엔진이 이 표를 읽어 칸·생애·상태·관문·세계·큰 사건·기연 사건을 굴린다. 틀 하나 = { id, n 제목, src 생기는 길, w 가중치, need 조건, who 인물 칸, at 자리, s 상황 문장, ch 갈림길, tw 반전 꼬리표 } src: 칸 사건은 6",
       "registrations": [],
@@ -19138,9 +19158,9 @@
     {
       "path": "data/factionbook.js",
       "category": "data",
-      "bytes": 19976,
+      "bytes": 19973,
       "domains": [],
-      "sha256": "5b6cc546b8218450d0321aac75f1dbf3e71c5a7c4f8dfaeb5f967849ad9dee9e",
+      "sha256": "1d4cc31d41f4ebfcfd655c24073ef566365d80701be205cbe2136a1a06dd9c8f",
       "lines": 113,
       "summary": "문파별 고유 사건(docs/p10-engine.md 9-29). need.fid: 그 세력 소속일 때만, need.fcat: 그 갈래(구파일방·세가·사교 등) 소속일 때만. 갈래는 사문 칸(의뢰)과 상태로 온다. 이름은 장르에서 흔히 쓰는 문파 고유 장치(나한진·매화검수·타구봉 등)를 빌렸다.",
       "registrations": [],
@@ -19170,11 +19190,11 @@
     {
       "path": "data/factpatch.js",
       "category": "data",
-      "bytes": 810806,
+      "bytes": 824856,
       "domains": [
         "events"
       ],
-      "sha256": "39a079896510e2f716574bb2271d55a4c8759195cb29713bf1e9c7fac0b50efb",
+      "sha256": "9b53b0daae2cead56c545b442ed8d595a786a8b97cbcefdafed44620cf5cac28",
       "lines": 3939,
       "summary": "자주 뜨는 사건에 사실 조각(S1·S2·H9)을 덧붙인다. 2026-12-03, docs/사용자-요구-점검표.md 보는 힘(by 갈래 + 눈치 + 경지)에 따라 같은 장면에서 보이는 것이 다르고, 깊이 본 사람에게만 선택지가 하나 더 열린다. LIFE.init이 id로 찾아 facts를 이어 붙이고 add 선택지를 더한다",
       "registrations": [],
@@ -19308,9 +19328,9 @@
     {
       "path": "data/forcebook.js",
       "category": "data",
-      "bytes": 24590,
+      "bytes": 25133,
       "domains": [],
-      "sha256": "9e3ed2d2aa7c6634ffa12e5a1918fc39db54028311d3bc88860cced4657d53ab",
+      "sha256": "10b5e9ea9c014d9584244b3856893e76066fc7681b0a6131c2ba7e835847eb2c",
       "lines": 89,
       "summary": "세력의 돈줄(2026-12-03). 문파·세가·마교·산채·표국·개방이 무엇으로 먹고사는지, 그 돈줄에서 생기는 일. 1) G.FORCEBOOK: 소속에 몸담은 사람에게 오는 사건('sect' 칸, src '문파'). 사문 약방·전답·속가 월사금, 세가 전장, 마교 헌금, 산채 장물, 표국 흥정, 개방 동냥 구역. 2) G",
       "registrations": [],
@@ -19502,7 +19522,7 @@
       "category": "data",
       "bytes": 21357,
       "domains": [],
-      "sha256": "8557b989233f976e6d8224d9365574c89570cb40b5fbd3f639b0d6c1b20d82da",
+      "sha256": "8b351fbfb05f1e70ca205a33d4b23f8b5fdde22927f57f0946b1b1f817ebc1f9",
       "lines": 120,
       "summary": "23단계 예견 문장 9묶음. 형식은 foresight_b1.js 머리말.",
       "registrations": [],
@@ -19518,7 +19538,7 @@
       "category": "data",
       "bytes": 36333,
       "domains": [],
-      "sha256": "89d48d9fbcd7ce95e1fceec0e81b8edcf54e575dc9ed57ecde93f7ff8b4d691c",
+      "sha256": "1312e4e805c12e780ea4808c74e77ddc73cae56294e3ea3362e0110400199875",
       "lines": 1280,
       "summary": "tools/gen_genre_prompts.js가 data/genrelinks.json에서 생성한다.",
       "registrations": [],
@@ -19572,9 +19592,9 @@
     {
       "path": "data/heirbook.js",
       "category": "data",
-      "bytes": 10603,
+      "bytes": 11198,
       "domains": [],
-      "sha256": "d8a978ed0f0c3c626131b5b8413cb676515ac9a759a3b8aa0574a5f67460fd83",
+      "sha256": "6964e76ea691f4d4ed8bcb90c5ca14c0131c7a3ade0567764d031e48daa1d33c",
       "lines": 57,
       "summary": "19단계: 명문의 자제(장로의 손주·가주의 자식·마교 교주의 혈통 등). src '명문', need.heir(engine/talent.js의 isHeir). 집안이 영약을 먹여 키우고, 어른이 직접 가르치고, 후계를 다투고, 귀한 몸이라 노림을 받는다.",
       "registrations": [],
@@ -19588,9 +19608,9 @@
     {
       "path": "data/homebook.js",
       "category": "data",
-      "bytes": 45877,
+      "bytes": 48552,
       "domains": [],
-      "sha256": "b56dd8039810bf1c2f4e480c99a739ba8b32c68baacbe9aa15beb09acb850e57",
+      "sha256": "c087d965f553d0160a1111d2d4ff299012744e4cff76991253984b9db37754bc",
       "lines": 241,
       "summary": "집안일과 배움터(2026-12-03 피드백): 어린 날은 놀이만이 아니다. 농가 아이는 모를 내고 소를 몰고, 가게 집 아이는 주판을 튕기고, 살림이 되는 집 아이는 서당이나 동네 무관에 다닌다. 다니면 다니는 동안의 일이 이어진다(훈장의 회초리, 밀린 월사금, 동문, 고을 시험). 조건 토큰: home:가업(농가는 소작",
       "registrations": [],
@@ -19613,7 +19633,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 317
+          "order": 319
         }
       ]
     },
@@ -19645,7 +19665,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 319
+          "order": 321
         }
       ]
     },
@@ -19661,7 +19681,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 321
+          "order": 323
         }
       ]
     },
@@ -19677,7 +19697,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 318
+          "order": 320
         }
       ]
     },
@@ -19693,7 +19713,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 320
+          "order": 322
         }
       ]
     },
@@ -19919,7 +19939,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 344
+          "order": 346
         }
       ]
     },
@@ -19990,9 +20010,9 @@
     {
       "path": "data/murimbook5.js",
       "category": "data",
-      "bytes": 24237,
+      "bytes": 24253,
       "domains": [],
-      "sha256": "821c4a00e43f891f4329b825610132061742210875c2b71f85927636126d3d8d",
+      "sha256": "14fe72cbc10d72f6acba43fefbbd210663b83be148a53b7be03ba12e814f5e3b",
       "lines": 71,
       "summary": "가족, 비급, 푼돈과 큰돈, 반복해서 만나는 강호 사람들.",
       "registrations": [],
@@ -20006,9 +20026,9 @@
     {
       "path": "data/murimbook6.js",
       "category": "data",
-      "bytes": 22392,
+      "bytes": 22423,
       "domains": [],
-      "sha256": "5f5bc30ed32bb9d4eb069d5221a6b9189fd97ce014d6d5e741cfc9ba5309fa65",
+      "sha256": "5a006860fe076acefd4305cceb4c42201db965214fa97598e7449fe67fb60953",
       "lines": 58,
       "summary": "암살, 특성이 여는 갈림길, 강호의 금기와 은원.",
       "registrations": [],
@@ -20054,9 +20074,9 @@
     {
       "path": "data/orgbook.js",
       "category": "data",
-      "bytes": 97373,
+      "bytes": 100795,
       "domains": [],
-      "sha256": "7a6cc2a51233f60cba997da26a0fb61e68a4dd018ca24614f14153c8286078ce",
+      "sha256": "9b9fd8c569bb69a8b5c5eb3eb884ae1235d0d3cd4bafc89a0f33bc4d29fdd008",
       "lines": 504,
       "summary": "소속의 일(2026-12-02, docs/사용자-요구-점검표.md Q1). 문파 말고도 세가·마교·산채·표국·정보 조직·관부·살수·개방·암중 세력에 사는 사람에게 그 소속의 하루가 돌아가야 한다. 산문 안 사건(sectbook)과 같은 칸('sect' 칸, src '문파')으로 뜬다. 원칙: 누가 왜 나를 부르는지부터 적",
       "registrations": [],
@@ -20070,9 +20090,9 @@
     {
       "path": "data/orgbook2.js",
       "category": "data",
-      "bytes": 32801,
+      "bytes": 33424,
       "domains": [],
-      "sha256": "9ed0bc55955a534fc6390b45f83c487840fa970db806af54dcbaeda75aee1aab",
+      "sha256": "93b417a9baf9c0f89259b7e2a04ee99fd370611a9631ed9fb0dd90fc7e2b516e",
       "lines": 193,
       "summary": "소속의 일 둘째 묶음(2026-12-02, docs/사용자-요구-점검표.md Q1 최소치). 규칙은 data/orgbook.js와 같다.",
       "registrations": [],
@@ -20136,9 +20156,9 @@
     {
       "path": "data/outcomes.js",
       "category": "data",
-      "bytes": 45405,
+      "bytes": 47638,
       "domains": [],
-      "sha256": "b8441033278a3036ac251405c37cf73ac6ca1bd0bf995409bcac56aedfc06ea9",
+      "sha256": "39f2252e5741208c3463cba0a3ea40bc8baf3bbab7379b17c5baca3849f0d123",
       "lines": 363,
       "summary": "결과 이야기(12단계 보강, 2026-12-01): 자주 보는 사건부터 선택마다 끝맺는 이야기를 붙인다. 사건 id → { ch: [선택마다 {ok, bad, crit, fum, base}], add: [새 선택] } ok/bad/crit/fum: 문자열 또는 변주 배열. 변주 {w: 조건, t: 문장, fx: 효과를 바",
       "registrations": [],
@@ -20170,7 +20190,7 @@
       "category": "data",
       "bytes": 15024,
       "domains": [],
-      "sha256": "bca97320bcd121cfb3eb8314d481b0ea269e833c574b21fee326e512733f7e2f",
+      "sha256": "0c8dcd6651bb4b587fb9977a041415db2937bead11aa7a05279f922141ac947b",
       "lines": 112,
       "summary": "결과 이야기 10차분(p13_ 뒤쪽 25개: 쉼·벗·사문·협행·비급 사건). 형식은 data/outcomes.js와 같다.",
       "registrations": [],
@@ -20216,9 +20236,9 @@
     {
       "path": "data/outcomes_b2.js",
       "category": "data",
-      "bytes": 27086,
+      "bytes": 27819,
       "domains": [],
-      "sha256": "712cd0dfa31203210139d69b1d533f30f24714a568d8d2724e1285d1733f05d1",
+      "sha256": "9012581e590987344afe249ca12afb5fb76f876d56898f3db24135d797c34783",
       "lines": 202,
       "summary": "결과 이야기 2차분(생애 말년·상태·관문·세계·큰 사건·기연·어린 날·생업·약탈·강호). 형식은 data/outcomes.js와 같다.",
       "registrations": [],
@@ -20232,9 +20252,9 @@
     {
       "path": "data/outcomes_b3.js",
       "category": "data",
-      "bytes": 29506,
+      "bytes": 32923,
       "domains": [],
-      "sha256": "58e82436ba6620e30852daa1a83d5753a4486cad8d4002b373e962cccfa0ec9c",
+      "sha256": "84a7e74e612289a35862bbb674d221eea045a1543a8cdae61f997a00f243df33",
       "lines": 246,
       "summary": "결과 이야기 3차분(강호·낭인·유람·협행·의뢰·상태·기연 일부). 형식은 data/outcomes.js와 같다.",
       "registrations": [],
@@ -20248,9 +20268,9 @@
     {
       "path": "data/outcomes_b4.js",
       "category": "data",
-      "bytes": 26354,
+      "bytes": 32243,
       "domains": [],
-      "sha256": "115c2216ede30b172c937c16f377a4202924ea3084c0b8069793c582331772ed",
+      "sha256": "57a37442759440d2dc97915cf6bc422fa8c6330c7d838bbbda1bc2286647f666",
       "lines": 268,
       "summary": "결과 이야기 4차분(기연·스승·벗·연애·가족·세력·생업·사문·약탈·관부·말년·쉼). 형식은 data/outcomes.js와 같다.",
       "registrations": [],
@@ -20264,9 +20284,9 @@
     {
       "path": "data/outcomes_b5.js",
       "category": "data",
-      "bytes": 25420,
+      "bytes": 36349,
       "domains": [],
-      "sha256": "03b2bf293945a19126ae9f955716319e51dc4148eafd3e908c03ae472b2eeed5",
+      "sha256": "587875721f2927a2e90bbf10da24499be1f0a6b327d3d2a3ce8815f47f5c4d7f",
       "lines": 284,
       "summary": "결과 이야기 5차분(연애·가족·스승·제자·쉼·숨기·낭인·세력·사문·생업·말년·문파별 수련). 형식은 data/outcomes.js와 같다.",
       "registrations": [],
@@ -20280,9 +20300,9 @@
     {
       "path": "data/outcomes_b6.js",
       "category": "data",
-      "bytes": 26079,
+      "bytes": 33707,
       "domains": [],
-      "sha256": "a25a58291ec943da41fdcd8aa2736fb699f7b19bd579facbf88a0f61736431f5",
+      "sha256": "5eee8ecf5114e0e5ddaec3036591dfef1ef7750a5ddfd564cd318275bca9896a",
       "lines": 300,
       "summary": "결과 이야기 6차분(세가·마교·흑도·녹림·살수·관부·나이·명절·괴담·재해·생업). 형식은 data/outcomes.js와 같다.",
       "registrations": [],
@@ -20296,9 +20316,9 @@
     {
       "path": "data/outcomes_b7.js",
       "category": "data",
-      "bytes": 33204,
+      "bytes": 38717,
       "domains": [],
-      "sha256": "92700f051f5f83204d394f6bf7b5d21d4ceae975b166c1c1cc91b1da1bae1758",
+      "sha256": "1dc88d3218c2c9898fdb1f1c9a394e15f3a377b76e48a5cbc2a380e0223c903c",
       "lines": 307,
       "summary": "결과 이야기 7차분(생업 후반·상태·쉼·유람·가족·돈·책). 형식은 data/outcomes.js와 같다.",
       "registrations": [],
@@ -20394,7 +20414,7 @@
       "category": "data",
       "bytes": 193635,
       "domains": [],
-      "sha256": "4ff6dcbd9a3e43d72faaa929c16df86d413267111dd40be9e293f74c3b07d838",
+      "sha256": "dd005ab5a95f49e35470c2ab2ac39552ba0da0835d6fb0671a38e1fed33c9e9c",
       "lines": 979,
       "summary": "대응 층 자료(engine/repertoire.js 꼴): 사이의 장면 넷 confide 털어놓기·밤에 찾아옴·술자리·마주 앉은 담소 / romance 연정·혼담·정인 / kin 피붙이·집안·가문 / meet 길·객잔에서 마주침 사용자 지적(2026-12-21): 「고민상담 / 그냥 듣기」 같은 껍데기 금지. 실제 화제와",
       "registrations": [],
@@ -20418,6 +20438,38 @@
         {
           "entrypoint": "v2/index.html",
           "order": 264
+        }
+      ]
+    },
+    {
+      "path": "data/rp_ev_f1.js",
+      "category": "data",
+      "bytes": 118604,
+      "domains": [],
+      "sha256": "09b835623e8055bab2fea6646faa80753f2d84816f1761520c24f38d0445cc63",
+      "lines": 520,
+      "summary": "후보가 여덟이 안 되던 사건에 더 얹는 전용 수. fill: 그 사건의 바탕 선택지 글 하나(제목만 같은 다른 사건에 붙지 않게) fill이 null이면 바탕 선택지마다 이름이 들어가 글로 못 맞추는 사건이다. 정규식 길로 맞춘다 한 줄: [id, 뉘앙스(앞에 *가 붙으면 특수 수), 이어질 바탕 길, 선택지 글, 귀띔,",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 311
+        }
+      ]
+    },
+    {
+      "path": "data/rp_ev_f2.js",
+      "category": "data",
+      "bytes": 146628,
+      "domains": [],
+      "sha256": "f9421e6e9b0867eccb571fc02f2fcdf8e79978e66c67856a7c4c05b884a1d2cc",
+      "lines": 449,
+      "summary": "후보가 여덟이 안 되던 사건에 더 얹는 전용 수. fill: 그 사건의 바탕 선택지 글 하나(제목만 같은 다른 사건에 붙지 않게) A(id, 뉘앙스, 선택지 글, 귀띔, 결과 글, 이어지는 바탕 길(정규식, 없으면 이 장면이 결말), 덧붙임). S는 특수 수",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 312
         }
       ]
     },
@@ -20456,9 +20508,9 @@
     {
       "path": "data/rp_ev_p03.js",
       "category": "data",
-      "bytes": 231409,
+      "bytes": 231418,
       "domains": [],
-      "sha256": "7f3cdb19a097eb98d1baaaf07125b213db04e1fb6965ae9c898ddfbed48d0246",
+      "sha256": "146d0298c2bcc81636e1b5fa8a4e6f9c24291f7f25fe89e65735098073fc6ab2",
       "lines": 1993,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p03: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: engine/life.js의 큰 판 제안·사기·중재·일 제안·포로·고향 재난·습격·식구 구하기, data/scopebook.js(무",
       "registrations": [],
@@ -20536,9 +20588,9 @@
     {
       "path": "data/rp_ev_p08.js",
       "category": "data",
-      "bytes": 241368,
+      "bytes": 241437,
       "domains": [],
-      "sha256": "ebed0129518781bc2e9cafe52de59cb3a26bb31a1c652e0ca61dbe40d6b818fc",
+      "sha256": "559faf681a092611e41538e2dbb56a6143f39ccef6042eb0c3281f5460e15b26",
       "lines": 2342,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p08: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 원본: engine/depth.js(동행·세력·절맥·단전·은거기인·고독·가짜 비급·비무의 물음), data/eventbook.js(사건 ",
       "registrations": [],
@@ -20568,9 +20620,9 @@
     {
       "path": "data/rp_ev_p10.js",
       "category": "data",
-      "bytes": 189090,
+      "bytes": 189093,
       "domains": [],
-      "sha256": "47c554ad64d696ded0301ff5869823ae3423812198c1adbe577297958853980c",
+      "sha256": "6afa591a06a0f561f5886ae6e0d5daa4e7162daabc123c8ec16568fb2ce62e09",
       "lines": 1842,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p10: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: engine/bondev.js(스승·연인·동료·수하·제자·사형제·인연끼리·재회·귓속말·동행의 장면), engine/orgs.js(기",
       "registrations": [],
@@ -20584,9 +20636,9 @@
     {
       "path": "data/rp_ev_p11.js",
       "category": "data",
-      "bytes": 210336,
+      "bytes": 210333,
       "domains": [],
-      "sha256": "f473f21b4c5036597ffc0512613c959878ced645cd1a750d5ab108f3400cd513",
+      "sha256": "e13e0b6bc42e4f9c153129f2eb3cc3507a1c5ff7dcb8146a1f3e4aabc646005b",
       "lines": 1911,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p11: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: engine/rapport.js(되풀이되는 사이·먼저 다가오는 사람), v2/data/camps.js(원정 묶음) 찾아가기·올해 찾",
       "registrations": [],
@@ -20600,9 +20652,9 @@
     {
       "path": "data/rp_ev_p12.js",
       "category": "data",
-      "bytes": 88210,
+      "bytes": 88213,
       "domains": [],
-      "sha256": "926267b1ae0cd74df2afd14daa6def388cd99a6b790e2b31d4d8fa2569540f88",
+      "sha256": "2b3261cc7ea24b103ddfbec6774818d80fdf8b13df721861f6256853ea705848",
       "lines": 520,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p12: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: v2/engine/v2.js 전란과 전쟁의 장면(마을에 든 칼 · 징발 · 전란의 흉년 · 피난민 행렬 · 수레가 습격당했다 · 초",
       "registrations": [],
@@ -20634,7 +20686,7 @@
       "category": "data",
       "bytes": 389784,
       "domains": [],
-      "sha256": "29350e15f13d1f5d32d5fe6aacdcf5cdaf1e6aa291e67a5c9445eb8d07bf77ba",
+      "sha256": "b4ef3508dfca042ef288afc40b119fa1a03094a2cb0b601bbb7d6ea2bb5cbdc0",
       "lines": 2259,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p14: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: engine/cult.js(마교의 일), engine/circle.js(식구·벗·사형제), data/wev_bond.js(세상 사람",
       "registrations": [],
@@ -20648,9 +20700,9 @@
     {
       "path": "data/rp_ev_p15.js",
       "category": "data",
-      "bytes": 376470,
+      "bytes": 376473,
       "domains": [],
-      "sha256": "eaa48e5c0e8574b46d1cd0bb1a52a3172142e4c51e2cc750c29f03405870ea3c",
+      "sha256": "9915919d18c2e90750555f6047485f0469a8bdad9258c3ceec45ed07fa7c254f",
       "lines": 2863,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p15: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: data/wev_arc.js(세계 갈등 사건) · engine/council.js(장로회) · data/kidpocket_clan.",
       "registrations": [],
@@ -20730,7 +20782,7 @@
       "category": "data",
       "bytes": 390392,
       "domains": [],
-      "sha256": "08fce13e5042f67775dac2590fcbf161b8085a50c27cdd59ff08d9e3f0a30bcf",
+      "sha256": "8dd81f5a0852a80370f1ec26a05e8b144c2519b1d1d652eea46ee813af3b67c7",
       "lines": 3584,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p20: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: engine/bound.js(거둔 사람·하위 세력·영역·용모의 인연) · engine/ties.js(옛사람·추살령·수배·손윗사람의 ",
       "registrations": [],
@@ -20776,9 +20828,9 @@
     {
       "path": "data/rp_ev_p23.js",
       "category": "data",
-      "bytes": 164041,
+      "bytes": 164044,
       "domains": [],
-      "sha256": "ca12dacca567161852b4de8e207e355f3ee0b4dbc9fecb2599ae7018c79d99ae",
+      "sha256": "47c54ff063d9bd41034c52a1edd7947559c22619233f77ffd3717d2440e1ab2e",
       "lines": 854,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p23: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: engine/worldlife.js(세계 갈등에 손을 보탬: 시비·피·아는 것), data/chainbook4.js(사문의 임무·천",
       "registrations": [],
@@ -20840,10 +20892,10 @@
     {
       "path": "data/rp_ev_p27.js",
       "category": "data",
-      "bytes": 202593,
+      "bytes": 366058,
       "domains": [],
-      "sha256": "1455c5c910d50e56762618bf0370946fa7c38e97ff95c2080615f585de3c85cd",
-      "lines": 813,
+      "sha256": "e3588474c176219bda755f0bddb7f40500a0015709087e52160c96f8ee601523",
+      "lines": 1445,
       "summary": "4차 검수 p27: 등록 사건(LIFE.TPL)마다의 전용 수·꼴 B(제목, 바탕 선택지, 빼는 공통 수, 바탕 선택지마다의 꼴, [길, id, 뉘앙스, 선택지, 귀띔, 글, 더할 것]). 길: 숫자면 그 바탕 선택지로 이어지고, 'o'면 여기서 끝난다. 뉘앙스 앞의 *는 특수 수",
       "registrations": [],
       "loadedBy": [
@@ -20856,10 +20908,10 @@
     {
       "path": "data/rp_ev_p28.js",
       "category": "data",
-      "bytes": 213162,
+      "bytes": 387844,
       "domains": [],
-      "sha256": "d1230386af9925544535ed0e4527a18c6d05725904ba0a70e9c9a55e56a8ae12",
-      "lines": 819,
+      "sha256": "24d85ed3b15ffc01059dcf58acfe43c646378a5926d4b0b279352813969aefac",
+      "lines": 1447,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p28: 5차 등록 사건 검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: data/depthbook.js(요양·강호 소식·피붙이·쫓기는 몸·옥살이·병기·의뢰), data/dutybook.js(군문), ",
       "registrations": [],
       "loadedBy": [
@@ -20872,10 +20924,10 @@
     {
       "path": "data/rp_ev_p29.js",
       "category": "data",
-      "bytes": 129456,
+      "bytes": 331671,
       "domains": [],
-      "sha256": "112791b0d2c7114f161251ceee6cb7919efd54f1a4754ea4152550f3b71ba20a",
-      "lines": 532,
+      "sha256": "b323013a07448e5be4710ebc7ea087053b877ddddf6c3274e5419774e156dd6c",
+      "lines": 1350,
       "summary": "4차 검수 p29: 등록 사건(LIFE.TPL)마다의 전용 수·꼴 맡은 곳: factionbook(x_*)·flowbook(fl_*)·forcebook(fb_*)·genrebook(genre_*)·hazebook(hz_, mc_)·heirbook(hr_*)·homebook(hs_ hd_ hf_ hm_ hfi_ hh_ hs",
       "registrations": [],
       "loadedBy": [
@@ -20888,10 +20940,10 @@
     {
       "path": "data/rp_ev_p30.js",
       "category": "data",
-      "bytes": 155279,
+      "bytes": 426655,
       "domains": [],
-      "sha256": "80b86c275c2e2e6b4603e0f399b72f99f0bd5f9ec077e81c36ab121bc539d93a",
-      "lines": 641,
+      "sha256": "314d37c358b1138d2dbfdf60b3ab88215ec09bd06cfacabd8ab6991a887fa1c1",
+      "lines": 1703,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p30: 5차 검수, 등록 사건 LIFE.TPL). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: data/lifebook.js(아이 시절 k_, 생업 c_, 표국 e_, 산채 b_, 세력 f_, 강호 w_·",
       "registrations": [],
       "loadedBy": [
@@ -20904,10 +20956,10 @@
     {
       "path": "data/rp_ev_p31.js",
       "category": "data",
-      "bytes": 136547,
+      "bytes": 384995,
       "domains": [],
-      "sha256": "8de071969036d6ec3422fc05fe68a68e2b5e85c68d4a71778cfedd32f8d6c956",
-      "lines": 790,
+      "sha256": "62c69d5e7a8133cf3e964450617b292c27b55aae9735960e6751511b2e233069",
+      "lines": 2128,
       "summary": "4차 검수 p31: 등록 사건(LIFE.TPL)마다의 전용 수·꼴 길(route) 메모: 정규식 길은 내 장면이 머리말이 되고 바탕 결과가 이어진다. 'own'은 내 장면이 결말이고, 바탕은 물러서는 길(없으면 해가 없는 마지막 길)로 조용히 닫힌다. 마지막 길이 싸움·정인처럼 무거운 사건에서는 'own'을 쓰지 않고 정",
       "registrations": [],
       "loadedBy": [
@@ -20920,10 +20972,10 @@
     {
       "path": "data/rp_ev_p32.js",
       "category": "data",
-      "bytes": 156618,
+      "bytes": 423908,
       "domains": [],
-      "sha256": "9937b7936e1805a74c3a383414aafed33964ee8c7d062d58866a93dfe306f25d",
-      "lines": 646,
+      "sha256": "372c4d91b46f876f0da3cc2f381556a05e840893b871cf5f65cec87be50e446d",
+      "lines": 1542,
       "summary": "4차 검수 p32: 등록 사건(LIFE.TPL)마다의 전용 수·꼴 길(route) 메모: 물러서는 바탕 길이 없는 사건은 'own'이 해 없는 마지막 선택지로 몰래 이어진다. 그런 곳은 바탕 선택지를 글(정규식)로 가리켜 잇는다 X 누구나 · A 열다섯 넘어서만 · S 특수 수(열다섯 넘어서) · SK 아이도 되는 특수 ",
       "registrations": [],
       "loadedBy": [
@@ -20936,10 +20988,10 @@
     {
       "path": "data/rp_ev_p33.js",
       "category": "data",
-      "bytes": 133689,
+      "bytes": 333069,
       "domains": [],
-      "sha256": "722fdd0679e50cbca78a502c8a5e413c3e85ee1cae8170bf80c2ff0004112294",
-      "lines": 560,
+      "sha256": "5bd6413a48084330fdaa8ad8b38792d674cc8f380dff16f7788b3da3a050ccbb",
+      "lines": 1354,
       "summary": "사건 하나하나에 맞춘 수·꼴(묶음 p33: 등록 사건 LIFE.TPL 아흔여덟). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다 맡은 곳: data/murimbook3.js · wfam3 · 생업(j4_) · 숙명(s4_) · 집안(p12_) 등. 대본",
       "registrations": [],
       "loadedBy": [
@@ -20952,10 +21004,10 @@
     {
       "path": "data/rp_ev_p34.js",
       "category": "data",
-      "bytes": 121777,
+      "bytes": 344447,
       "domains": [],
-      "sha256": "17c8789088a993a73fed918d9c66bfb91b0a98e1972310337eafaca9db7bb055",
-      "lines": 580,
+      "sha256": "86298dc78b5554f1d8a9c79ef4442be9d452bece750e93bb909c5fb3d6dce008",
+      "lines": 1542,
       "summary": "4차 검수 p34: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/murimbook5.js · murimbook6.js · orgbook.js) O: 사건마다의 바탕 선택지 글(순서 그대로). 수의 길은 색인으로, 꼴도 색인으로 적고 아래 ev()가 글로 바꾼다. - 길 색인 k: 그 바탕 선택지로 잇는다(없는 ",
       "registrations": [],
       "loadedBy": [
@@ -20968,11 +21020,11 @@
     {
       "path": "data/rp_ev_p35.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 338323,
       "domains": [],
-      "sha256": "9d0e71f9933e648ba02edf7145ace8ca6e1f300dc81999eadd66dd9f58a83dea",
-      "lines": 4,
-      "summary": "4차 검수 p35: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "6b64daf3df1aa0e44176ca6b97b5324806259fa09918f1ab3dbd11e5ed88353d",
+      "lines": 1362,
+      "summary": "4차 검수 p35: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/orgbook.js · orgbook2.js: 세가·마교·산채·표국·정보·관부·살수·개방·음지·맹) O: 사건마다의 바탕 선택지 글(순서 그대로). 수의 길(route)과 꼴(v)은 색인으로 적고 ev()가 글로 바꾼다. 색인이 없으면 'own' ",
       "registrations": [],
       "loadedBy": [
         {
@@ -20984,11 +21036,11 @@
     {
       "path": "data/rp_ev_p36.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 386636,
       "domains": [],
-      "sha256": "f390274deffc665ba6aa51a2c53b58628b9e71da82e0c60805c033d86cff61d3",
-      "lines": 4,
-      "summary": "4차 검수 p36: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "13c65e3d2bc818e3c1528725e8ead50a0decd2daaefd7fc89aeb4753431cd298",
+      "lines": 1879,
+      "summary": "4차 검수 p36: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/orgbook2.js · sapabook.js · sectbook.js) O: 사건마다의 바탕 선택지 글(순서 그대로). 수의 길도 꼴도 색인으로 적고 ev()가 글로 바꾼다. - 길 색인 k: 그 바탕 선택지로 잇는다. 바탕의 결과 글이 뒤따르므",
       "registrations": [],
       "loadedBy": [
         {
@@ -21000,11 +21052,11 @@
     {
       "path": "data/rp_ev_p37.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 371738,
       "domains": [],
-      "sha256": "7ee8aea854e5cad42518a7d7611edb417de50a7217563afb07a3786616283e75",
-      "lines": 4,
-      "summary": "4차 검수 p37: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "ff4ce940620ca7dacd2cb1303e0686920a03496ce81a65642e09b90ba6056cf4",
+      "lines": 1842,
+      "summary": "4차 검수 p37: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/sectbook.js · spiritbook.js · standbook.js · trade_hand.js) O: 사건마다의 바탕 선택지 글(순서 그대로). 수의 길은 색인으로, 꼴도 색인으로 적고 아래 ev()가 글로 바꾼다. - 길 색인 k: 그",
       "registrations": [],
       "loadedBy": [
         {
@@ -21016,11 +21068,11 @@
     {
       "path": "data/rp_ev_p38.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 344620,
       "domains": [],
-      "sha256": "a08042e02df6eec834a7823fa67844e37e38c7008ba6ce79cfbf22a01273d988",
-      "lines": 4,
-      "summary": "4차 검수 p38: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "e9d040e9f49cbda38d342e951e25dd6df303a5af0b33c056be4e7e565b8b084d",
+      "lines": 1626,
+      "summary": "4차 검수 p38: 등록 사건(LIFE.TPL)마다의 전용 수·꼴 O: 사건 제목 → [사건 id, 바탕 선택지 글 …]. ev()의 수는 [뉘앙스, 선택지, 귀띔, 결과, 길, 덤] 차례로 적는다 - 길: 숫자면 그 차례의 바탕 선택지로 잇는다(내 장면이 머리말이 되고 바탕 결과가 이어진다). 'own'이면 내 장면이 ",
       "registrations": [],
       "loadedBy": [
         {
@@ -21032,11 +21084,11 @@
     {
       "path": "data/rp_ev_p39.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 420275,
       "domains": [],
-      "sha256": "56ab1099041d0fa34c6490a0e094cf597a8fa708e394cc9c3945278e8786ae66",
-      "lines": 4,
-      "summary": "4차 검수 p39: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "8c39beb8a3e3e532f2214430dea84dec5248820f4435e20a4688716c3a2e6771",
+      "lines": 2132,
+      "summary": "4차 검수 p39: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/trade_hand.js 어부·사냥꾼 · data/trade_market.js 장사·주방) O: 사건마다의 바탕 선택지 글(순서 그대로). 수의 길은 색인으로, 꼴도 색인으로 적고 아래 ev()가 글로 바꾼다. 길이 null이면 이 수의 장면이 결",
       "registrations": [],
       "loadedBy": [
         {
@@ -21048,11 +21100,11 @@
     {
       "path": "data/rp_ev_p40.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 375499,
       "domains": [],
-      "sha256": "707a86ba91676dbecc844a5bf0e337f911ee53a77c26d2ce722d1f399a539fc1",
-      "lines": 4,
-      "summary": "4차 검수 p40: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "67bbd0909b3343ca4c58ee2ba35c42bcd948bbb255a1159ec0f1f2a84dac5add",
+      "lines": 1630,
+      "summary": "4차 검수 p40: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(주방·장사·그 밖의 생업과 강호 사건) O: 사건마다의 [이름표, 바탕 선택지 글(순서 그대로)]. 수의 길은 색인으로, 꼴도 색인으로 적고 아래 ev()가 글로 바꾼다. 길이 null이면 이 수의 장면이 결말('own') {who}가 든 선택지는 화면에서",
       "registrations": [],
       "loadedBy": [
         {
@@ -21064,11 +21116,11 @@
     {
       "path": "data/rp_ev_p41.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 357923,
       "domains": [],
-      "sha256": "79f72fc01100e87d867414e4d1cd9badcedb6d2e097382523db6f019bd451bc1",
-      "lines": 4,
-      "summary": "4차 검수 p41: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "f11e28aea4b232e687a1fa2dfb7ce3f522a3f3ae3b50f9fb12a70927e8a149c2",
+      "lines": 1976,
+      "summary": "4차 검수 p41: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/trade_med.js 의원·약초꾼·독 · data/trade_office.js 군문) O: 사건마다의 바탕 선택지 글(순서 그대로). 수의 길은 색인으로, 꼴도 색인으로 적고 아래 ev()가 글로 바꾼다. 길이 null이면 이 수의 장면이 결말(",
       "registrations": [],
       "loadedBy": [
         {
@@ -21080,11 +21132,11 @@
     {
       "path": "data/rp_ev_p42.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 336546,
       "domains": [],
-      "sha256": "107abde4318613a01459f87362d7c549bcbc1cc4458dc8867caef556d1d5d451",
-      "lines": 4,
-      "summary": "4차 검수 p42: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "2f54a3cd20d154e1356362c939ec8290bbfae9ae6d21954d85cb3cdf594850d6",
+      "lines": 1856,
+      "summary": "4차 검수 p42: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/trade_office.js 군문·환관·과거·관직) O: 사건마다의 나이 결('a' 어른도 아이도 뜨는 사건, 'k' 아이 사건, '' 어른 사건)과 바탕 선택지 글(순서 그대로) 수 한 줄: id | 뉘앙스 | 선택지 글 | 귀띔 | 결과 글 |",
       "registrations": [],
       "loadedBy": [
         {
@@ -21096,11 +21148,11 @@
     {
       "path": "data/rp_ev_p43.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 533597,
       "domains": [],
-      "sha256": "09f94457e439636fc3ae2a2d1cf53bd30d5535aecf82e49d1ec482d6dbb26fa5",
-      "lines": 4,
-      "summary": "4차 검수 p43: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "0f908d0db7c461bd43966ca9461326660a40a17e9aaaa1349c2be4b6a5f550c5",
+      "lines": 2533,
+      "summary": "4차 검수 p43: 등록 사건(LIFE.TPL)마다의 전용 수·꼴 O: 사건마다의 [id 앞말, 나이 결('a' 아이도 뜰 수 있는 사건, 'k' 아이 사건, '' 어른 사건), 바탕 선택지 글(순서 그대로)] 수 한 줄: 뉘앙스 | 선택지 글 | 귀띔 | 결과 글 | 이어지는 바탕 길(1부터, 비면 이 장면이 결말) |",
       "registrations": [],
       "loadedBy": [
         {
@@ -21112,11 +21164,11 @@
     {
       "path": "data/rp_ev_p44.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 398043,
       "domains": [],
-      "sha256": "b574b9f53e22dd8aec6c0d7067cdb8143485d37ceef957afa40dc34d18825435",
-      "lines": 4,
-      "summary": "4차 검수 p44: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "868bbdeb2eda3f80f1d10bb1fbaaf7aa88104bf36e69c9682c9b42cf472f005a",
+      "lines": 2056,
+      "summary": "4차 검수 p44: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/trade_spirit.js 무당·부적·지관·술사, data/trade_stage.js 악사·기녀·놀이패) O: 사건마다의 나이 결('a' 어른도 아이도 뜨는 사건, 'k' 아이 사건, '' 어른 사건)과 바탕 선택지 글(순서 그대로) 수 한 줄:",
       "registrations": [],
       "loadedBy": [
         {
@@ -21128,11 +21180,11 @@
     {
       "path": "data/rp_ev_p45.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 415925,
       "domains": [],
-      "sha256": "fa3b4ab207d9ba6bea86bdb0baee2ac794f252bdbd1042a37fc02ac3861839d9",
-      "lines": 4,
-      "summary": "4차 검수 p45: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "24038d995715944792777703915fc2e90fad193b8d2304a9102f144fd5d5e322",
+      "lines": 1904,
+      "summary": "4차 검수 p45: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/trade_stage.js 놀이패·기예인, data/tradebook.js 생업, data/traitbook.js 특성) O: 사건마다의 나이 결('a' 어른도 아이도 뜨는 사건, 'k' 아이 사건, '' 어른 사건)과 바탕 선택지 글(순서 그대로",
       "registrations": [],
       "loadedBy": [
         {
@@ -21144,11 +21196,11 @@
     {
       "path": "data/rp_ev_p46.js",
       "category": "data",
-      "bytes": 177,
+      "bytes": 312608,
       "domains": [],
-      "sha256": "7c9d3b9c3ea91ebd79c04542e27049d11854d91808f71de5e57af2210890c7e1",
-      "lines": 4,
-      "summary": "4차 검수 p46: 등록 사건(LIFE.TPL)마다의 전용 수·꼴",
+      "sha256": "2e4885659887f242581c2e0f03b07c965415d1a7177e5b332b979e1f0450d436",
+      "lines": 1680,
+      "summary": "4차 검수 p46: 등록 사건(LIFE.TPL)마다의 전용 수·꼴(data/traitbook.js 특성 기연, data/v2book_b.js 얼굴·자리·보따리, data/warbook.js 세력, v2/data/kidfit.js 아이) O: 사건마다의 나이 결('a' 어른도 아이도 뜨는 사건, 'k' 아이 사건, '' 어",
       "registrations": [],
       "loadedBy": [
         {
@@ -21176,9 +21228,9 @@
     {
       "path": "data/rp_leads.js",
       "category": "data",
-      "bytes": 118916,
+      "bytes": 118919,
       "domains": [],
-      "sha256": "4fa68017c29c1d866e6827467f45dc2b54df3184d2c919af759244fd3f2d55a3",
+      "sha256": "3be53440a74fed0b5f7f5e60dbfaab5877286e8571bf6fceda1a30ad660874b5",
       "lines": 767,
       "summary": "대응 층 자료(engine/repertoire.js 꼴): leads — 상대가 주연(v2/data/leads.js tier '주연')일 때만 붙는 그 사람만의 수 사람마다 일반 수 셋 이상(좋아하는 것·싫어하는 것·믿음을 건드리는 실제 화제와 행동)과 특수 수 하나 이상(숨긴 일·약점·숙원, 또는 그 사람다운 막장). ",
       "registrations": [],
@@ -21208,9 +21260,9 @@
     {
       "path": "data/rp_road.js",
       "category": "data",
-      "bytes": 167757,
+      "bytes": 167766,
       "domains": [],
-      "sha256": "862d41a6ab6befcb2a7d45005589b3651c953931336bcb75f58d9b9ae2e04c53",
+      "sha256": "3246da31dea74c9b3c5999fab4c98f9d265f8be78892f4b3bef41cf21493e487",
       "lines": 883,
       "summary": "대응 층 자료(engine/repertoire.js 꼴): 길·탐색·소문·구휼·전장 대부분 상대가 없는 장면이다. {n}을 쓰는 수는 needN. 같은 뉘앙스(fam)는 경지·직책·처지로만 갈린다. 숫자 글자 금지 ===================== 길: 산길·나루·객잔·노숙·길 잃음·궂은 날씨 ============",
       "registrations": [],
@@ -21274,7 +21326,7 @@
       "category": "data",
       "bytes": 156501,
       "domains": [],
-      "sha256": "f6588c502cacd5e50a6990f4afbfa924d3b3fd7e7ec0166cfe42dfcbd37ae2d0",
+      "sha256": "b8eacfa2df1c06dc900a99dc09302923821ebdc3b2cd745200e06e4448d8b633",
       "lines": 734,
       "summary": "대응 층 자료(engine/repertoire.js 꼴): 세상살이 넷 — 관아(official) · 거래(trade) · 범죄(crime) · 유혹(temptation) 상대가 있을 수도 없을 수도 있다. {n}을 쓰는 수는 needN. 같은 뉘앙스는 경지·직책·처지로만 갈린다. 숫자 글자 금지 강호와 관의 거리: 정파",
       "registrations": [],
@@ -21320,9 +21372,9 @@
     {
       "path": "data/sapabook.js",
       "category": "data",
-      "bytes": 72390,
+      "bytes": 72384,
       "domains": [],
-      "sha256": "da8f771e59cda19a1883e8821366f04b5af5f58cfd7ea1871a173aa7c3588bd5",
+      "sha256": "5cf51d0597fc3a794dfcb1325f509a12f8b86b1b850bdca3af74bae34c97a382",
       "lines": 247,
       "summary": "사마외도의 사건(2026-12-09 사용자: 「사마외도에 대해 좀 더 학습하고 적합한 이벤트와 생태 구축」). 고르는 칸과 상납 장부는 engine/sapa.js. 장르 공통 구조(둘 이상 작품에서 되풀이되는 것만, docs/무협-클리셰-사전.md 9-0·9-3·9-4·9-6·13-6): 상납 피라미드(아래를 빨아 위로)",
       "registrations": [],
@@ -21384,9 +21436,9 @@
     {
       "path": "data/scenebad3.js",
       "category": "data",
-      "bytes": 29341,
+      "bytes": 29330,
       "domains": [],
-      "sha256": "28816ac7e488659498fde87f64d5185b43994a3a294c40e58bf069f23ee8a6eb",
+      "sha256": "169f0ff287c82f4134d33b68881e515d0645edf628436c17034f9e3e9d87a873",
       "lines": 179,
       "summary": "장면 대본 덧붙임: 판정에 실패했을 때의 장면(2026-12-15). 실패 글이 없어 「…하려 했지만 일이 꼬였다」 한 줄로 끝나던 선택지에 그 자리의 장면을 붙인다(LIFE.moreScenes).",
       "registrations": [],
@@ -21400,9 +21452,9 @@
     {
       "path": "data/scenebook1.js",
       "category": "data",
-      "bytes": 1064174,
+      "bytes": 1064149,
       "domains": [],
-      "sha256": "132ebde10614b467e79a0abb06ce768a50091582f74cd48e0e2e49503a300b91",
+      "sha256": "95d33845fd15256ea2a5ad6144eaf7e78bbb5cacba29816b3e7db9165e98a24e",
       "lines": 3440,
       "summary": "장면 대본 묶음 1: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21418,9 +21470,9 @@
     {
       "path": "data/scenebook10.js",
       "category": "data",
-      "bytes": 441490,
+      "bytes": 441110,
       "domains": [],
-      "sha256": "d37805db03b1468b70509e54118b9054f60c3f031e5ee127ad5c9f81ce37bff9",
+      "sha256": "7c77dfec4ca22a310dcf02174407d4904fab2cd7e3c2576dba6d63b8eeb7a4c3",
       "lines": 1365,
       "summary": "장면 대본 묶음 10: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21436,9 +21488,9 @@
     {
       "path": "data/scenebook10x.js",
       "category": "data",
-      "bytes": 611319,
+      "bytes": 611246,
       "domains": [],
-      "sha256": "e1b7cb0bbc264bcc1187bfca743afa57ec55242a2938f357283766a7c7e0e8a4",
+      "sha256": "ea86ab71948398222bb2790c3e8c75e43396145ab4193476004dbfe5f73e33d1",
       "lines": 1514,
       "summary": "장면 대본 묶음 10 덧붙임: 같은 사건을 다른 흐름·다른 대사로(LIFE.moreScenes가 기존 갈래 뒤에 이어 붙인다).",
       "registrations": [],
@@ -21470,9 +21522,9 @@
     {
       "path": "data/scenebook2.js",
       "category": "data",
-      "bytes": 508463,
+      "bytes": 508466,
       "domains": [],
-      "sha256": "652f4233a2212b9c1bd833bd68f024b292c5c8fe44aacbc54ba62901bdad6c36",
+      "sha256": "bebc85c66c23110915790bc00f8def9d6212003bf84f63e29160be06a1d50357",
       "lines": 1569,
       "summary": "장면 대본 묶음 2: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21488,9 +21540,9 @@
     {
       "path": "data/scenebook2x.js",
       "category": "data",
-      "bytes": 614116,
+      "bytes": 613996,
       "domains": [],
-      "sha256": "d0ac9aeec53a077da065140387177e60621050482247a79ca56391591882fa6f",
+      "sha256": "f5156ffc6d56a93d8e49b0daebdc4b6a1844c0c933a5b2744085ed04ab39e646",
       "lines": 1589,
       "summary": "장면 대본 묶음 2 덧붙임: 같은 사건을 다른 흐름·다른 대사로(LIFE.moreScenes가 기존 갈래 뒤에 이어 붙인다).",
       "registrations": [],
@@ -21504,9 +21556,9 @@
     {
       "path": "data/scenebook3.js",
       "category": "data",
-      "bytes": 705595,
+      "bytes": 705641,
       "domains": [],
-      "sha256": "833c0d9cd5c873e3a58271e7240f399ff3adc9196ce5cdeddd0ee156da71ddde",
+      "sha256": "c3841f04aa9d7997d81b32185710b74ef3935523ae458fd05246955e5ded468d",
       "lines": 1993,
       "summary": "장면 대본 묶음 3: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21522,9 +21574,9 @@
     {
       "path": "data/scenebook3x.js",
       "category": "data",
-      "bytes": 713410,
+      "bytes": 713416,
       "domains": [],
-      "sha256": "a2c46f1a2cf7aabf7e16735abdcdfca9504bf696a52c5f76335ea0a4234026ed",
+      "sha256": "9dcafa26c6f51de8e61782a073fcb079c6fb7e6fdf7c71ee2f8f1bb64d1fbb6e",
       "lines": 1992,
       "summary": "장면 대본 묶음 3 덧붙임: 같은 사건을 다른 흐름·다른 대사로(LIFE.moreScenes가 기존 갈래 뒤에 이어 붙인다).",
       "registrations": [],
@@ -21538,9 +21590,9 @@
     {
       "path": "data/scenebook4.js",
       "category": "data",
-      "bytes": 944406,
+      "bytes": 944234,
       "domains": [],
-      "sha256": "d56b7d145f4bbb42cb7af9f5e34b64306f0d03f62117d6549016ebb99adc44ae",
+      "sha256": "37f61cb855f6d31e6e31a8e64750fb902d948e0263079453096e4518bbd87d4b",
       "lines": 3421,
       "summary": "장면 대본 묶음 4: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21558,7 +21610,7 @@
       "category": "data",
       "bytes": 845226,
       "domains": [],
-      "sha256": "de3700f80c095c87389811429470914cfc762d19b2035cce9506519f2a54a006",
+      "sha256": "c86720d03756eeb3714903f0555b993072fc6f489b62f37e8306f962a000f91d",
       "lines": 3616,
       "summary": "장면 대본 묶음 5: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21574,9 +21626,9 @@
     {
       "path": "data/scenebook6.js",
       "category": "data",
-      "bytes": 478059,
+      "bytes": 478072,
       "domains": [],
-      "sha256": "0c9df7dd1149ccf31e4e08038a8898d5b91c7e541bb6a2fbc4dc7402d4cf44d4",
+      "sha256": "d1d01f06d52ff042db9c3bf7da600c8c1c4bdce3035753de94341e19e4cfab30",
       "lines": 1734,
       "summary": "장면 대본 묶음 6: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21592,9 +21644,9 @@
     {
       "path": "data/scenebook6x.js",
       "category": "data",
-      "bytes": 424273,
+      "bytes": 424343,
       "domains": [],
-      "sha256": "1162ecc5a353aaa59d8fb7674ee360f35797716caac292b6cac2de9e8f9f6005",
+      "sha256": "1c3d1c276e1f93fe0f41b171dbfc1d7b920b3d2d49221963e3748876e4c7a278",
       "lines": 1756,
       "summary": "장면 대본 묶음 6 덧붙임: 같은 사건을 다른 흐름·다른 대사로(LIFE.moreScenes가 기존 갈래 뒤에 이어 붙인다).",
       "registrations": [],
@@ -21608,9 +21660,9 @@
     {
       "path": "data/scenebook7.js",
       "category": "data",
-      "bytes": 244767,
+      "bytes": 244797,
       "domains": [],
-      "sha256": "2645faa84751384df5483ec03d91dfb6e3aae20c456f069e3c425b7836e8174d",
+      "sha256": "98acb8e083fe2ebf0ccda4d02c5c03c16926f1ec6294f54fb660091a258bd2f6",
       "lines": 1385,
       "summary": "장면 대본 묶음 7: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21626,9 +21678,9 @@
     {
       "path": "data/scenebook7x.js",
       "category": "data",
-      "bytes": 334863,
+      "bytes": 334928,
       "domains": [],
-      "sha256": "5c5fd9fd242d37d8d9045bcd59bc2e5284f07a1207dd4047e5f5e755930dbf59",
+      "sha256": "3947ace7251341d0c369bb9a05053c0aad395744d1fb10f30bfd8bc8a8113a6a",
       "lines": 1386,
       "summary": "장면 대본 묶음 7 덧붙임: 같은 사건을 다른 흐름·다른 대사로(LIFE.moreScenes가 기존 갈래 뒤에 이어 붙인다).",
       "registrations": [],
@@ -21642,9 +21694,9 @@
     {
       "path": "data/scenebook8.js",
       "category": "data",
-      "bytes": 273287,
+      "bytes": 273268,
       "domains": [],
-      "sha256": "99aab91e13bedfcd06b20782bc5a5ea9895779ef58dc407f34f0b4c5498addcb",
+      "sha256": "6995fd683fc47b3e75c13e1fb1ce936add764ed51f1940d92422ca95a6e6af43",
       "lines": 1745,
       "summary": "장면 대본 묶음 8: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21660,9 +21712,9 @@
     {
       "path": "data/scenebook8x.js",
       "category": "data",
-      "bytes": 346369,
+      "bytes": 346122,
       "domains": [],
-      "sha256": "073229b9a6b638e4bbf66e07cde249cc8ebf492289baf3c12a2997031eb9b538",
+      "sha256": "9747581d43376fe7dd78588ab62aa0851eb9e36de1f8db9244a14746afb3ea6d",
       "lines": 1956,
       "summary": "장면 대본 묶음 8 덧붙임: 같은 사건을 다른 흐름·다른 대사로(LIFE.moreScenes가 기존 갈래 뒤에 이어 붙인다).",
       "registrations": [],
@@ -21676,9 +21728,9 @@
     {
       "path": "data/scenebook9.js",
       "category": "data",
-      "bytes": 675299,
+      "bytes": 675248,
       "domains": [],
-      "sha256": "9cdcddf9990c074112a383018bf91793d889319f4ebae07a2867787c27823ce6",
+      "sha256": "4e755581697d626ddb46139b5c8a339723e019838f31d01e52ec57e284d5de8a",
       "lines": 3878,
       "summary": "장면 대본 묶음 9: 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene).",
       "registrations": [
@@ -21712,9 +21764,9 @@
     {
       "path": "data/scenebook_lk2.js",
       "category": "data",
-      "bytes": 274308,
+      "bytes": 274306,
       "domains": [],
-      "sha256": "e391e81d118e0cfa2178a8af0e2f8a17043ad9096105558c29f678474a6361ca",
+      "sha256": "f9bb81552786d9db60912f824e7a90a0e5c7650c7fedac6e3f3619fff72797b6",
       "lines": 966,
       "summary": "장면 대본: 풍모 사건 둘째 묶음(data/looksbook2.js, lk_a_ 30종). 사건마다 본문 3갈래, 결과 종류마다 2갈래.",
       "registrations": [
@@ -21732,7 +21784,7 @@
       "category": "data",
       "bytes": 235858,
       "domains": [],
-      "sha256": "23461208ec0cd5c24033bed31b096d9a000bc0adcb37d94e9d05e520d1c87c94",
+      "sha256": "2a7beb30d26534bf94988accd5c30b4797d54c7bca6abe4b6a7ca90a79b49ba8",
       "lines": 907,
       "summary": "장면 대본: 풍모가 못난 사람의 사건(data/looksbook3.js, lk_b_ 접두어 29종). 사건 본문과 결과를 대사가 오가는 장면으로(engine/life.js withScene). ═════ 아이(7~14) ═════",
       "registrations": [
@@ -21796,9 +21848,9 @@
     {
       "path": "data/sectoutcomes.js",
       "category": "data",
-      "bytes": 15495,
+      "bytes": 15766,
       "domains": [],
-      "sha256": "4c5761f5a4db9bbebb51ac21697a74b6e6573dfb2f89a240c2a3cb378c06fecb",
+      "sha256": "da2445ea7062dbf609cf6039c333c015c24508b40666fbd51fdecb4c4c220241",
       "lines": 110,
       "summary": "사문 일과 사건(sb_)의 비어 있던 결과 이야기. 2026-12-03 QA: \"잘 풀렸다\", \"마음먹은 대로 되었다\" 한 줄로 끝나던 선택마다 장면을 채운다. LIFE.init이 G.FACTPATCH와 함께 읽어 선택지 번호(원래 순서)마다 r을 붙인다.",
       "registrations": [],
@@ -21844,10 +21896,10 @@
     {
       "path": "data/situations.js",
       "category": "data",
-      "bytes": 31966,
+      "bytes": 32231,
       "domains": [],
-      "sha256": "287b573b28596a6f663ba191f61ebf314215c301ac0a71181533d65f7616ad7f",
-      "lines": 253,
+      "sha256": "8c449a867a7b7e1241a6d83fe1a174a97672e0d2afec2e6786e788599566d340",
+      "lines": 255,
       "summary": "17단계(docs/p17-depth2.md): 특성이 일하게 만드는 표들. SIT_RULES      사건 글(제목·상황·자리·선택)을 훑어 상황 태그를 붙인다. 태그 낱말이 판정 라벨에 붙어 특성 check 키가 맞는다(2-1) TRAIT_CHOICES  특성과 사건 글이 맞으면 선택지 하나가 더 붙는다(2-2). on",
       "registrations": [],
       "loadedBy": [
@@ -21860,9 +21912,9 @@
     {
       "path": "data/spiritbook.js",
       "category": "data",
-      "bytes": 31873,
+      "bytes": 31876,
       "domains": [],
-      "sha256": "cb84916e32a00202935392c0aff5fa3e403033629e407df1ffc918a319be117b",
+      "sha256": "1e1bf814bac3aabc5a879b7b50168c357c419b90dc5543acdaf2cc2007e9ec93",
       "lines": 188,
       "summary": "방사·무녀 갈래(2026-12-03): 부적·연단·퇴마를 하는 방사(fangshi)와 굿·넋건지기를 하는 무당·무녀(mudang). 어린 날은 집안일(부적 먹 갈기, 굿판 심부름), 젊은 날은 일을 배우고(장터 부적, 신병), 한창때는 마을·관아·도관·사교와 얽히고, 늘그막에는 신제자를 들이거나 권세가의 장생 욕심에 휘말",
       "registrations": [],
@@ -21876,9 +21928,9 @@
     {
       "path": "data/standbook.js",
       "category": "data",
-      "bytes": 35039,
+      "bytes": 35819,
       "domains": [],
-      "sha256": "9ae789ab2e08396187be88fa9033102ea303b6aaa83ab83aa87997462fc4b57a",
+      "sha256": "f131839d0002e37748ac6578d750be5ec2c363794459fafd72a73cc96c8841f6",
       "lines": 118,
       "summary": "처지별로 생기는 일(점검표 T12, docs/처지별-사건표.md). 200·800생 시뮬레이션에서 그 처지에서만 주로 뜨는 사건을 세어 보니 고을의 고수·지역 명숙·천하 고수 칸이 비어 있었다. 고을의 고수: 일류. 고을에서 이름이 돌고, 고을 사람이 일을 들고 찾아온다 지역 명숙: 절정. 한 성(省)의 시비를 가리고, ",
       "registrations": [],
@@ -21956,9 +22008,9 @@
     {
       "path": "data/trade_hand.js",
       "category": "data",
-      "bytes": 375433,
+      "bytes": 387726,
       "domains": [],
-      "sha256": "8c84ae2e4a511d1f6410d7900484d821b39c6a60a9ef1d423b6b65de2588fbd7",
+      "sha256": "9a8eeea7139a27a41c963e5c371024a05b9e5b1652327b499dd80ccb58163387",
       "lines": 2257,
       "summary": "생업 사건 책: 대장장이·장인·농부·어부·사냥꾼. 설계는 docs/trade-events.md. 다른 세션과 겹치지 않게 이 파일만 고친다. 생업마다 같은 뼈대: 가업 거들기(10~14) → 일을 배우는 몸(단 0~1, 관문) → 제 대장간·공방·땅·배(제 몫을 하는 단, biz+1) → 한창때 갈래(mark:tr_<생업",
       "registrations": [],
@@ -21972,9 +22024,9 @@
     {
       "path": "data/trade_market.js",
       "category": "data",
-      "bytes": 254765,
+      "bytes": 264232,
       "domains": [],
-      "sha256": "d2ed0878a3bf6d13e5fb17ce17cb18421b8084413589df0dbc83d4a0d09efd45",
+      "sha256": "a88fb2f654d0d3d8740886d267a1228f75b634b754da9630686fdcc939ed836d",
       "lines": 1344,
       "summary": "생업 사건 책: 상인·숙수·도둑. 설계는 docs/trade-events.md. 다른 세션과 겹치지 않게 이 파일만 고친다. 축: 단(경지)마다 6, 관문 단마다 2, 나이대마다 4, 명성 6, 악명 2, 고점 8, 저점 8, 재기 3, 갈래 3×뒷일 3, 사람 6, 무림 4, 무공 2. 저점 표시는 tr_<생업>_fal",
       "registrations": [],
@@ -21988,9 +22040,9 @@
     {
       "path": "data/trade_med.js",
       "category": "data",
-      "bytes": 202164,
+      "bytes": 210715,
       "domains": [],
-      "sha256": "0bad85690ee9a5c797f2daeb8da4e86295bedb861ea555ab4d87107c3c6432cb",
+      "sha256": "6d12c25358984bdb02bf931955814e474059b2a3063b518bbaef05ab6aa5b188",
       "lines": 1090,
       "summary": "생업 사건 책: 의원·약초꾼·독. 설계는 docs/trade-events.md. 다른 세션과 겹치지 않게 이 파일만 고친다. 의원(doctor, 6단: 약방 심부름꾼 → 약방 조수 → 의원 → 명의 → 신의 → 의성)과 약초꾼(herb, 5단: 나물꾼 → 약초꾼 → 채약인 → 심마니 → 약산의 주인). 단마다 그 단의 사",
       "registrations": [],
@@ -22004,9 +22056,9 @@
     {
       "path": "data/trade_office.js",
       "category": "data",
-      "bytes": 261346,
+      "bytes": 269782,
       "domains": [],
-      "sha256": "aacf55f4126be955b295f91cae1afdf6ce8b2a208fc28028a8670d34c8341921",
+      "sha256": "c4b560bc7490262aa7d32871b62a112799a8611abc6dee3ad324ebf058d1aa62",
       "lines": 1421,
       "summary": "생업 사건 책: 무관·환관·학자관료. 설계는 docs/trade-events.md. 다른 세션과 겹치지 않게 이 파일만 고친다. 무관: 군졸 → 소기(열 명) → 총기(쉰 명) → 백호(백 명) → 천호 → 도독. 변방 전쟁, 병란, 군법 회의, 감군과의 다툼. 환관: 어린 내시 → 내시 → 소태감 → 태감 → 병필태감 ",
       "registrations": [],
@@ -22020,9 +22072,9 @@
     {
       "path": "data/trade_spirit.js",
       "category": "data",
-      "bytes": 213287,
+      "bytes": 214041,
       "domains": [],
-      "sha256": "b12f5a23b2d091ac93f6c7217a0ca410bd3e45352f7ffcd2b9f07c0fbfcb31b3",
+      "sha256": "5f0863469f545011b0f0d02a4bbbcf2203d13dea7fa2779856360ce80fe36eb9",
       "lines": 1170,
       "summary": "생업 사건 책: 무당·방사·풍수가와 방술·식신·도술의 길(2026-12-03). 설계는 docs/trade-events.md. 다른 세션과 겹치지 않게 이 파일만 고친다. 이미 있는 사건(data/tradebook.js의 무당·방사 첫 묶음, data/spiritbook.js, 풍수가 6개)은 그대로 두고, 같은 장면을 ",
       "registrations": [],
@@ -22036,9 +22088,9 @@
     {
       "path": "data/trade_stage.js",
       "category": "data",
-      "bytes": 187007,
+      "bytes": 189916,
       "domains": [],
-      "sha256": "1c07f9a358ff0eb03f176f12c0decbc0745875576ccab0c5fd2d68b5035b9c48",
+      "sha256": "f3f7ddf7cbd21ef967315658fd184b4b75908b890e03a0ded5ecee48461136c8",
       "lines": 1026,
       "summary": "생업 사건 책: 기예인·광대·색공. 설계는 docs/trade-events.md. 다른 세션과 겹치지 않게 이 파일만 고친다. 기예인(artist) 사다리: 견습 / 악사·가기 / 이름난 가기 / 명창·화괴 / 국수 / 천하제일 명인 광대(troupe) 사다리: 재주꾼 / 광대 / 놀이패 두목 / 명배우 / 천하 명배우 ",
       "registrations": [],
@@ -22052,9 +22104,9 @@
     {
       "path": "data/tradebook.js",
       "category": "data",
-      "bytes": 80216,
+      "bytes": 87341,
       "domains": [],
-      "sha256": "9d639651fd1b48cbc870cc601bc79df835287d5c8ad0521b958ac8748e612a17",
+      "sha256": "265f6031f87a41526ccd3e5a5aa99800abf6c8320328324bc2967823b120856f",
       "lines": 449,
       "summary": "생업의 길(2026-12-03 사용자 요청: 무공이 아닌 일에도 스승 찾기·개업·경지·갈래가 있어야 한다). 생업마다 같은 뼈대를 둔다. 1) 사부를 찾아 일을 배운다(rel:사부, 무공 스승과 섞이지 않는다) 2) 숙련이 차서 관문이 열리면 그 단의 관문 사건이 온다(src '생업관문', need.to = 오를 단). ",
       "registrations": [],
@@ -22068,9 +22120,9 @@
     {
       "path": "data/traitbook.js",
       "category": "data",
-      "bytes": 40956,
+      "bytes": 41374,
       "domains": [],
-      "sha256": "5de6d399232268b59654d4fc46d3b118ecb77d2ea6d8c2f4b99bbf72dd29088b",
+      "sha256": "b44a77a7e68b8223d3e7ee9a0efc6eff12edc8b12b0e4e77dc781ac8a475f549",
       "lines": 208,
       "summary": "17단계 2-3 특성이 부르는 사건과 특성 기연(docs/p17-depth2.md). src '특성': 그 특성이 있어야만 나온다(해마다 18%로 칸이 열린다). src '기연' + tk: 특성 기연(탐색 칸의 기연과 특성 칸 양쪽에서 뽑힌다) 형식은 data/clichebook.js와 같다. 새 효과: flip:특성(뒤",
       "registrations": [],
@@ -22112,6 +22164,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 10
+        }
+      ]
+    },
+    {
+      "path": "data/traits_audit.js",
+      "category": "data",
+      "bytes": 35885,
+      "domains": [],
+      "sha256": "cb1dade7df88b6881db4416ddc77965991ed82c67a45fd89a0271e91267c0ba2",
+      "lines": 314,
+      "summary": "2026-12-23 특성 감사(docs/p34-trait-grades.md 11절): 특성 1021개를 하나씩 보고, 뜻과 붙은 효과가 맞는지, 그 효과를 엔진이 실제로 읽는지, 실제로 읽히는 값 가운데 뜻에 맞게 더할 것이 있는지 따졌다. 여기 적힌 열쇠는 통째로 바꾸고(set), 뒤의 목록은 지운다(drop). 자주 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 212
         }
       ]
     },
@@ -22166,10 +22234,10 @@
     {
       "path": "data/traits_k50.js",
       "category": "data",
-      "bytes": 45510,
+      "bytes": 46637,
       "domains": [],
-      "sha256": "a7e47f317053694b32535158fd8d3cd0384a487163731274e27a54dbf9d8fe36",
-      "lines": 521,
+      "sha256": "5aef5e4e4d12542a6b25ca563ca0478d32d73f5fa680e421f3389b8d370d1758",
+      "lines": 534,
       "summary": "무협 클리셰 특성 백 가지(2026-12-15 사용자: 「천살성도 서치하고 무협 클리셰에 따른 특성 추가 50종」 「성장 + 클리셰 신규 동일」). 조사와 출처: docs/traits-k50.md. 두 작품 넘게 겹치는 구조만 썼다. TRAITS_K50: 타고나는 특성 쉰 가지. 범품은 소소한 특성(TRAITS_MINOR",
       "registrations": [],
       "loadedBy": [
@@ -22266,7 +22334,7 @@
       "domains": [
         "events"
       ],
-      "sha256": "5087f5bced316a8d8ec1c23259ff494e241bb69a3597648fdf62492aa7151714",
+      "sha256": "f01d4b25f8a2ebfde9a385a27e051b3b59883f5ee77f60a9290cd60555d9f8ec",
       "lines": 84,
       "summary": "ver 2 전쟁·지방 사건(2026-12-14). 전쟁 연표와 현재 지방에 매인 일만 나온다. 장르 공통 재료: 전란의 군량·피란·전공 다툼, 대상로·수로·표국의 이해관계. 각 행은 장면, 서로 다른 힘으로 읽는 두 단서, 행동과 그 결과를 함께 보관한다.",
       "registrations": [],
@@ -22280,11 +22348,11 @@
     {
       "path": "data/v2book_b.js",
       "category": "data",
-      "bytes": 124685,
+      "bytes": 124676,
       "domains": [
         "events"
       ],
-      "sha256": "761fa043817bea6adc62fe0278e3fd0e7984e2bc1a43a93a92fd861cfd57737c",
+      "sha256": "5d4ad2f9639c47122221440273fcbe804d03debb1372f7aad1dd6e7f07dafcdb",
       "lines": 492,
       "summary": "ver 2 사건 책 B: 풍모·소속 안의 자리·속사정 있는 제안(2026-12-13). 풍모(pm·pmMax)와 자리(seat: low·mid·high)가 엔진 조건으로 들어왔는데, 그 조건으로 뜨는 사건이 없었다. 잘난 얼굴은 눈길·혼담·질투·오해, 못난 얼굴은 무시·믿음·엿듣기로 갈리고, 같은 소속도 말단·중간·윗자리",
       "registrations": [],
@@ -22298,9 +22366,9 @@
     {
       "path": "data/warbook.js",
       "category": "data",
-      "bytes": 39371,
+      "bytes": 39368,
       "domains": [],
-      "sha256": "6bfc6181f5bbdb4451899bac96d8aa4f2bccb09eabea29ab4624e1bb2fab2c03",
+      "sha256": "e6b7d2722369371175329954b273b7f5b165f44b9587eba4f15594583575fdf0",
       "lines": 148,
       "summary": "문파를 나온 뒤의 길과 세력 다툼(2026-12-03 사용자 요청: 문파 나가서 문파 창설이나 정복 전쟁 이야기, 복수와 인연 이야기가 더 있었으면). 1) 낭인(src '낭인'): 사문을 나온 몸에 사람이 붙고, 터가 생기고, 현판을 걸 때가 온다. found: 효과로 세력이 선다(engine/life.js foundF",
       "registrations": [],
@@ -23745,10 +23813,10 @@
     {
       "path": "docs/p34-trait-grades.md",
       "category": "document",
-      "bytes": 32612,
+      "bytes": 35491,
       "domains": [],
-      "sha256": "dc90594a5798f00cc01b6152178038a51cbf7f33b8452d0a1e122cb3dc4bd14b",
-      "lines": 299,
+      "sha256": "168a58bda96091c3190bf8621865fd8a8de8b30bfcf2f95aaa0e843d9a19ac2f",
+      "lines": 322,
       "title": "34단계: 특성 등급(하·중·상·극), 더함과 곱함, 상한 없는 눈금",
       "summary": "2026-12-22. 사용자 요구는 다섯 갈래다.",
       "role": "design-reference",
@@ -23782,7 +23850,8 @@
         "11. 특성 하나씩 감사 (2026-12-23 3차)",
         "11-1. 엔진에서 고친 것(특성 여럿에 걸친 구멍)",
         "11-2. 특성별로 고친 것(284종, `data/traits_audit.js`)",
-        "11-3. 남은 것"
+        "11-3. 남은 것",
+        "12. 판정 정리: 이름 없는 판정 (2026-12-24)"
       ]
     },
     {
@@ -25315,9 +25384,9 @@
     {
       "path": "docs/v3-design.md",
       "category": "document",
-      "bytes": 56293,
+      "bytes": 56424,
       "domains": [],
-      "sha256": "91e9606fa66a2812831b6554da14e0e5b5007fb52d8c0c820e3fc53b4ea5ba0d",
+      "sha256": "4623918861d88e25931623735353977453268cc693bc7cc1cc5a413dbee6a686",
       "lines": 834,
       "title": "v3 설계: 자유도와 상호작용",
       "summary": "- 12개 출신 × 짧은 생·긴 생 기록 24편 정독(2026-12-15)",
@@ -25400,10 +25469,10 @@
     {
       "path": "docs/v3-repertoire.md",
       "category": "document",
-      "bytes": 6530,
+      "bytes": 8264,
       "domains": [],
-      "sha256": "c85f73e2a5e38dc9d085f1f271b39ef7f72b266c99b4fa2691450d5fb331067f",
-      "lines": 87,
+      "sha256": "59798ffea5b79731f939c387c45ce24d840964f00401a1ffb666c9666d9c495a",
+      "lines": 109,
       "title": "대응 층: 사건마다 뉘앙스가 다른 수 여럿",
       "summary": "- 사건 하나에 일반 선택지 평균 열다섯(적으면 여섯, 많으면 서른).",
       "role": "design-reference",
@@ -25412,10 +25481,11 @@
         "짜임",
         "1. 장면 갈래",
         "2. 고르기",
-        "3. 화면(한 장에 넷)",
+        "3. 화면(사건은 넷만)",
         "4. 치르기",
         "5. 같은 선택지, 다른 꼴 (engine/labelvar.js)",
         "6. 문장 가운데 낀 대사 (ui/core.js dlgInlineQ)",
+        "사건 전용 수 (data/rp_ev_*.js)",
         "측정"
       ]
     },
@@ -25923,11 +25993,11 @@
     {
       "path": "engine/body.js",
       "category": "code",
-      "bytes": 30013,
+      "bytes": 30108,
       "domains": [
         "cultivation"
       ],
-      "sha256": "440c1a16345c1b27917f5af7245940053c7f6d50da945834e2af14093f9bc000",
+      "sha256": "7cf3d615b77dcf1341dea46b511e128437f01e1edea4ffe1d3562dbc9ebd08c9",
       "lines": 295,
       "summary": "세부 능력치(2026-12-07 사용자: 세부 스탯을 극한으로 살리고 싶다. 「게임 속 바바리안으로 살아남기」처럼 다양하고 유기적으로). 이름·설정은 가져오지 않고 생각만 빌린다: 큰 스탯(근력·체력…) 아래에 한 가지 일만 하는 세부 능력치가 수십 개 있고, ① 바탕   — 큰 스탯 몇 개에서 나온다(근력이 세면 완력도",
       "registrations": [
@@ -25943,12 +26013,12 @@
     {
       "path": "engine/bondev.js",
       "category": "code",
-      "bytes": 154549,
+      "bytes": 154119,
       "domains": [
         "relationships"
       ],
-      "sha256": "3e92599b07809eb6ee2d8e30fd2d5323b02fb4e63d2f27ecb82f9ef38ebd7c0c",
-      "lines": 881,
+      "sha256": "880557bb86c0c18b83ce5d596aa096c9bc8e671dbde5bf86fb8ae9bb7a2e9093",
+      "lines": 873,
       "summary": "인연 사건과 말투(2026-12-03 피드백): 호감도·나이 차이에 따른 말, 스승·연인·동료·수하·제자와의 사건, 그리고 내 처지(재산·경지·명성·소속·의술·수하·정사)가 사건 안에서 여는 선택지. 선택지는 이야기의 당위가 있을 때만 붙는다. 장면에 돈 이야기가 있어야 돈으로 풀고, 다친 사람이 있어야 의술을 쓴다.",
       "registrations": [
         "BE",
@@ -25964,12 +26034,12 @@
     {
       "path": "engine/bound.js",
       "category": "code",
-      "bytes": 54000,
+      "bytes": 54182,
       "domains": [
         "organizations"
       ],
-      "sha256": "10bbbe5a9712611ad121b33a6f0b6690e68164485e3675756d6ca7887288cb96",
-      "lines": 447,
+      "sha256": "e2642ada7f94cb5fb329d27d2c971a2028c3be863708a19b66c67bba3b735ac2",
+      "lines": 448,
       "summary": "거둔 사람·하위 세력·영역·용모가 맺는 인연(T39~T43·T46, 2026-12-08). LIFE.BD 1. 뒤탈(T41): 수하로 들이기 전에 그 사람의 사정이 말 한 줄로 보인다. 관상(특성)이나 수읽기가 밝으면 또렷하게, 아니면 흐릿하게. 사정은 들일 때 정해지고(n.bag) 몇 해 뒤 그대로 돌아온다: 쫓기는 몸",
       "registrations": [
         "BD"
@@ -26004,11 +26074,11 @@
     {
       "path": "engine/choice.js",
       "category": "code",
-      "bytes": 92041,
+      "bytes": 92562,
       "domains": [],
-      "sha256": "4e96bed6bad9f56a241ac580cad211270ad72c1f659951acf4d0f624dd25d8ac",
-      "lines": 870,
-      "summary": "선택지 점검(2026-12-09 사용자 요청) 1. 한 화면의 선택지는 넷까지(대응 층이 붙은 사건 물음은 여섯까지). 넘치면 뜻이 같은 것끼리 묶어 한 단 더 들어가고(「다른 수를 쓴다」 등), 들어간 곳에는 늘 「되돌아간다」가 있다. 2. 처지가 여는 길(무공·특성·사이·빚·처지·외모)은 관련도와 최근에 본 횟수로 셋",
+      "sha256": "ef8f8caad36a87100421a1736a769b8486dbe6cc50b6bf6d940de21012f76204",
+      "lines": 875,
+      "summary": "선택지 점검(2026-12-09 사용자 요청) 1. 한 화면의 선택지는 넷까지. 사건은 처지에 맞는 넷만 보이고 더 보기가 없다(2026-12-23, repertoire.js RP.four). 여러 해 계획·이번 달 할 일·상점·고르는 목록만 아래처럼 나눠 보인다: 넘치면 뜻이 같은 것끼리 묶어 한 단 더 들어가고(「다른",
       "registrations": [
         "CHX",
         "asCue",
@@ -26018,7 +26088,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 313
+          "order": 315
         }
       ]
     },
@@ -26056,7 +26126,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 315
+          "order": 317
         }
       ]
     },
@@ -26103,12 +26173,12 @@
     {
       "path": "engine/depth.js",
       "category": "code",
-      "bytes": 166089,
+      "bytes": 166108,
       "domains": [
         "life"
       ],
-      "sha256": "7c826315690ad4b46c07cfb1991bd6b58c1764bd6986c5fbb0063cad591c32f6",
-      "lines": 1517,
+      "sha256": "2b25fbb2726a5d61f7e68b158bb8b3ac9ed53bd4014e9717b8466d002fe6e6b1",
+      "lines": 1518,
       "summary": "17단계 깊이 2(docs/p17-depth2.md). life.js가 LIFE.D의 함수를 연결 지점에서 부른다. 데이터: data/situations.js(표), data/traitbook.js(특성 사건), data/agebook.js(나이 특성·사건), data/depthbook.js(요양·소문·가족·관부·병기·의",
       "registrations": [
         "D",
@@ -26154,7 +26224,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 316
+          "order": 318
         }
       ]
     },
@@ -26208,7 +26278,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 325
+          "order": 327
         }
       ]
     },
@@ -26255,9 +26325,9 @@
     {
       "path": "engine/fit.js",
       "category": "code",
-      "bytes": 79143,
+      "bytes": 79146,
       "domains": [],
-      "sha256": "cb6d8e75077dd9bd04d560a4515db7f647fe2af8caf1761a45faa1c351dfec1c",
+      "sha256": "51d2e66097e35fb13b728b00bb25572b175affe10a7bd45c0f9dae027ece389f",
       "lines": 603,
       "summary": "20단계 맞춤 사건(docs/p20-fit.md). life.js가 LIFE.E의 함수를 연결 지점에서 부른다. 1 떠날 곳에 까닭을 붙인다  2 다친 몸의 일  3 소속에 맞는 일(낮은 직위)  4 사문과 이웃 세력의 사이  5 맺은 인연의 첫 후속 한 생 안에서 같은 문장을 되도록 다시 쓰지 않는다",
       "registrations": [
@@ -26384,7 +26454,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 324
+          "order": 326
         }
       ]
     },
@@ -26551,19 +26621,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 312
+          "order": 314
         }
       ]
     },
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1333665,
+      "bytes": 1334842,
       "domains": [
         "life"
       ],
-      "sha256": "64aa5acf8a5a7dfdc199396a39791935cebff72bcab53173809bd33a81f6a82f",
-      "lines": 10603,
+      "sha256": "15231003482d8a03ac9be12d43c1b600d7ab3f44b667d5120ab61aa9e8390c29",
+      "lines": 10608,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -26656,6 +26726,7 @@
         "contactOf",
         "create",
         "crippleByQi",
+        "ctxLabel",
         "diff",
         "discName",
         "dreadOf",
@@ -26841,9 +26912,9 @@
     {
       "path": "engine/looks.js",
       "category": "code",
-      "bytes": 12982,
+      "bytes": 13162,
       "domains": [],
-      "sha256": "54ff7d44b0220d6a04bab8076ec0a68b4afb3c43829191aae76e27414286c14f",
+      "sha256": "176b363fa85903f9804c3a2b0f9aebc889dd75d8f308a37037914f65d6641e70",
       "lines": 117,
       "summary": "상대의 생김새가 여는 내 쪽 선택지(2026-12-04 사용자: \"내 쪽에서 나오는 선택지 추가도 있어야 함. 상대와 비무하고 고백하거나 그런 거, 상대 외모 기준으로\"). 1) 비무가 끝난 뒤: 상대가 이성이고 눈에 띄게 고우면 고백·이름 묻기·다시 겨루자 청하기·예를 갖추고 돌아서기 중에서 고른다. 2) 여느 사건 중",
       "registrations": [
@@ -27067,11 +27138,11 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 129802,
+      "bytes": 129990,
       "domains": [
         "relationships"
       ],
-      "sha256": "c20f2b323b8a0cf8747a2c22fce55890a758d6ef21b6f1033495d01c3ef34933",
+      "sha256": "0260f151feb5ec43f62552f4a8b5b80c7434a86f0912c4396ab56584c9b61d96",
       "lines": 1008,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
@@ -27117,17 +27188,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 323
+          "order": 325
         }
       ]
     },
     {
       "path": "engine/repertoire.js",
       "category": "code",
-      "bytes": 34937,
+      "bytes": 38532,
       "domains": [],
-      "sha256": "1873ec403c1400746a0de48009598f625cdfde2196b7dff4770e0ab29c5e1cf4",
-      "lines": 336,
+      "sha256": "7e460beb26722b55862f11e9546c8e5c4ce888ecc615ad30bfa6f85574f0d0bf",
+      "lines": 350,
       "summary": "대응 층(2026-12-21 사용자: 「이벤트 당 평균 열다섯 개의 선택지. 자가복제 금지, 같은 전개 금지, 같은 뉘앙스는 셋까지(직책·경지로 갈리는 것만)」 「적은 것 여섯, 많은 것 서른」「막장·재미 선택지, 단서·키워드, 가진 물건을 넘기기, 특별한 무공·무공의 성질 같은 특수 조건은 special로 따로, 평균에",
       "registrations": [
         "RPT"
@@ -27135,7 +27206,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 311
+          "order": 313
         }
       ]
     },
@@ -27345,7 +27416,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 341
+          "order": 343
         }
       ]
     },
@@ -27436,7 +27507,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 326
+          "order": 328
         }
       ]
     },
@@ -27461,11 +27532,11 @@
     {
       "path": "engine/traitfx.js",
       "category": "code",
-      "bytes": 13828,
+      "bytes": 13857,
       "domains": [
         "traits"
       ],
-      "sha256": "5e1ccf658fbd55beceea1781d2b965856d7216d46bb922901229a25c54803396",
+      "sha256": "2299037c4d31b34e60648b8a9a33d3346f78d334946805773f8dfddf6a54ed6a",
       "lines": 171,
       "summary": "특성 효과 보강(2026-12-06, docs/p2-traits-realms.md 2-5·3장, docs/stats.md). 나이 구간(fx.age)은 life.js fxAll이, 종류 한정 수련(fx.artTrain)은 engine/talent.js T.artMul이 읽는다. 여기서는 그 밖의 것을 맡는다. - 해마다(",
       "registrations": [
@@ -27481,16 +27552,16 @@
     {
       "path": "engine/v3core.js",
       "category": "code",
-      "bytes": 29597,
+      "bytes": 29821,
       "domains": [],
-      "sha256": "ea7def53f351f906b3e72fb2cce410e34d1c34da816327790db68cffce1f49c5",
-      "lines": 337,
+      "sha256": "ffc4348e8185e3c87d5cb4db9f3b9aafce0fcbb2a4fb88e12c09d8175e6dbdf9",
+      "lines": 338,
       "summary": "v3 기반 어댑터(docs/v3-design.md 3장, 12장 A′). 기존 구조 위에 얹어, 같은 사실을 묻는 길을 한 곳으로 모은다. - kindOf(f): 세력 종류 열하나(문파·불문·세가·방회·녹림·수채·교·관·표국·방·상단, 그리고 연합·암) - sideOf(P|n|f): 정·사·마·관·중 - LEX: 종류마다",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 322
+          "order": 324
         }
       ]
     },
@@ -28923,11 +28994,11 @@
     {
       "path": "tools/check_editorial.cjs",
       "category": "tool",
-      "bytes": 16176,
+      "bytes": 16307,
       "domains": [
         "relationships"
       ],
-      "sha256": "1158b4ad8dbafc8c073c184b08806d09dae8ee2fc3a56698cd4f6d23bc2f8daa",
+      "sha256": "03034f11335e2c9c391fb532308ef693c9ecaea7a76cc56658336170abcf0ce2",
       "lines": 59,
       "summary": "",
       "registrations": [
@@ -30233,6 +30304,16 @@
       "registrations": []
     },
     {
+      "path": "tools/rp_four.js",
+      "category": "tool",
+      "bytes": 2697,
+      "domains": [],
+      "sha256": "c8b7de184a6901e794a3d861b2f7409fa0332743334d022bdd18e91d34ffbbfe",
+      "lines": 15,
+      "summary": "등록 사건마다 처지 둘에서 화면에 설 넷과 후보 수를 적는다. 나눠 돌린다(하나에 일 분 안쪽): for i in 0 1 2 3; do SH=$i/4 node tools/rp_four.js <내보낼 폴더> & done; wait 줄 꼴: [후보 수] 바탕 / +전용 수 / +공)공통 수 / +◆ 특수 수",
+      "registrations": []
+    },
+    {
       "path": "tools/rp_probe.js",
       "category": "tool",
       "bytes": 2951,
@@ -30648,25 +30729,25 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 342
+          "order": 344
         }
       ]
     },
     {
       "path": "ui/core.js",
       "category": "code",
-      "bytes": 163113,
+      "bytes": 163393,
       "domains": [
         "presentation"
       ],
-      "sha256": "287efd1ab2bfe906c2db6146b08493587ca8ef188dadfbff84c28b8e6ba2f2fb",
-      "lines": 1536,
+      "sha256": "5b66318e0ba25493b943fa4a530f1d091f53a6b8d02adf3228788fe79b90ee24",
+      "lines": 1537,
       "summary": "화면 버전들이 함께 쓰는 부분(9-56): 기록·해금·그림 고르기·진행. 화면 그리기는 버전마다 따로 한다 기록 역추적(2026-12-15 사용자: 기록만으로 사건이나 능력치를 되짚을 수 있게). 갈림길마다 어느 사건에서 나왔는지, 누가 골랐는지, 그때의 경지·내공·깨달음·명성·소속을 짧게 남긴다.",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 343
+          "order": 345
         }
       ]
     },
@@ -30686,7 +30767,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 352
+          "order": 354
         }
       ]
     },
@@ -30702,7 +30783,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 347
+          "order": 349
         }
       ]
     },
@@ -30718,7 +30799,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 346
+          "order": 348
         }
       ]
     },
@@ -30736,7 +30817,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 350
+          "order": 352
         }
       ]
     },
@@ -30752,7 +30833,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 353
+          "order": 355
         }
       ]
     },
@@ -30770,7 +30851,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 351
+          "order": 353
         }
       ]
     },
@@ -30786,7 +30867,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 345
+          "order": 347
         }
       ]
     },
@@ -30820,7 +30901,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 349
+          "order": 351
         }
       ]
     },
@@ -30909,7 +30990,7 @@
       "category": "entrypoint",
       "bytes": 4278,
       "domains": [],
-      "sha256": "405cdb70ea5365b649073a36f9ccb444f3fbb7f60fb55ef0ae6c6df23e37ce75",
+      "sha256": "4ab090a18bd622b0b3627648bbc9381ff8bfb6ce1b0a9ab81a5bbd639b9f619f",
       "lines": 76
     },
     {
@@ -30917,7 +30998,7 @@
       "category": "entrypoint",
       "bytes": 1177,
       "domains": [],
-      "sha256": "9330825cb386301e295b8c709c3986f04ef4d0eb835105be6edbeaf0042cb3c9",
+      "sha256": "f6dcdff1b23935c3f51ac5119aeadad7745a5f074b67a1d598bb2648a066e9de",
       "lines": 23
     },
     {
@@ -30933,7 +31014,7 @@
       "category": "entrypoint",
       "bytes": 1189,
       "domains": [],
-      "sha256": "08fde98259eb9e104e095cbd9eb521fe664bd95d0f3fb21ef980df0dcc882ba0",
+      "sha256": "b38f531893be25e53a7e9e5c48ea7e84a988c7de505d34228fd932be5790d2d2",
       "lines": 23
     },
     {
@@ -30941,7 +31022,7 @@
       "category": "entrypoint",
       "bytes": 1180,
       "domains": [],
-      "sha256": "a36330c3a24b86bd5e51d4d830df555a00be52f2f8d294e8aec7cf3c215fa8bc",
+      "sha256": "bc4e29bbcd77b528370510183034a57807ed05e41911d064b35fbd633d090c76",
       "lines": 23
     },
     {
@@ -30967,7 +31048,7 @@
       "category": "entrypoint",
       "bytes": 1684,
       "domains": [],
-      "sha256": "e9a981fe089ba0bd045093634301683c32dcdc45742721a667b305b4e3898229",
+      "sha256": "57847fdb17eeb6d51b4a0319eb924c22e4ec17448571272904bd3678d8c524f9",
       "lines": 38
     },
     {
@@ -31284,7 +31365,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 314
+          "order": 316
         }
       ]
     },
@@ -31598,7 +31679,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 334
+          "order": 336
         }
       ]
     },
@@ -31616,7 +31697,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 335
+          "order": 337
         }
       ]
     },
@@ -31634,16 +31715,16 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 348
+          "order": 350
         }
       ]
     },
     {
       "path": "v2/data/evfix.js",
       "category": "data",
-      "bytes": 61030,
+      "bytes": 63812,
       "domains": [],
-      "sha256": "7b9eb9ba62c2b5db838711013136e59dee99861fd931dd129278f1b77e2996e5",
+      "sha256": "8c14b97b034c80595ced65c11f1afbc8341a2e515ed5bb947f34cee017693039",
       "lines": 365,
       "summary": "ver 2가 쓰는 ver 1 사건 손질(2026-12-10 사용자: 자주 나오는 사건 중 선택지가 몇 가지 없어 제한적이거나 무의미한 것을 고친다). ver 1 파일(data/*.js)은 다른 세션의 것이라 그대로 두고, ver 2 화면에서 불러온 뒤 메모리에서만 고친다. 1) 자주 나오는데 조건 없이 보이는 선택지가 둘",
       "registrations": [
@@ -31652,7 +31733,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 332
+          "order": 334
         }
       ]
     },
@@ -31670,7 +31751,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 336
+          "order": 338
         }
       ]
     },
@@ -31688,25 +31769,25 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 333
+          "order": 335
         }
       ]
     },
     {
       "path": "v2/data/leads.js",
       "category": "data",
-      "bytes": 702445,
+      "bytes": 702448,
       "domains": [
         "world"
       ],
-      "sha256": "232f737558528abaa383011e20a719233828e20c8d896d1f5160cd944f37914b",
+      "sha256": "710eb6554566c8991a5b3319f860fc5815c0162514f63cbe8b494e137e8d276b",
       "lines": 9632,
       "summary": "ver 2 주연·조연·단역 128명의 상세 설계(등급, 성격, 외형, 특성, 고정 사실, 기본 흐름, 갈림 조건, 주인공과의 엮임, 무공, 관계). 사람이 읽는 판은 docs/v2-leads.md. id는 v2/data/people.js의 G.V2_PEOPLE id와 같다. traits의 이름은 v1 data/traits",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 328
+          "order": 330
         }
       ]
     },
@@ -31724,7 +31805,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 329
+          "order": 331
         }
       ]
     },
@@ -31742,7 +31823,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 327
+          "order": 329
         }
       ]
     },
@@ -31760,7 +31841,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 331
+          "order": 333
         }
       ]
     },
@@ -31778,7 +31859,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 330
+          "order": 332
         }
       ]
     },
@@ -31798,7 +31879,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 338
+          "order": 340
         }
       ]
     },
@@ -31819,18 +31900,18 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 339
+          "order": 341
         }
       ]
     },
     {
       "path": "v2/engine/v2.js",
       "category": "code",
-      "bytes": 113388,
+      "bytes": 113696,
       "domains": [
         "world"
       ],
-      "sha256": "df581815a03fbe61b0863d9fec6118cc910298f0787b836237bfdc810113698c",
+      "sha256": "641246e262b2822fa87ad8bc2e42ab1ea3f5a3b332cf6a9077e7ba85fe65267b",
       "lines": 1264,
       "summary": "ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/v2-phase1.md, 검사: docs/v2-gates.md ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIFE.D.plan/slot)에 ",
       "registrations": [
@@ -31847,19 +31928,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 337
+          "order": 339
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 385681,
+      "bytes": 386496,
       "domains": [
         "presentation"
       ],
-      "sha256": "9e7cedfab09fec0122ad90ab4ff5166e6d075816427450d2fa86d8da640e72e5",
-      "lines": 2688
+      "sha256": "d6b1917b05df5fc5e19d8bb6a016d39a9d0a0ec2b4715f2dbd46d70619c21bcb",
+      "lines": 2691
     },
     {
       "path": "v2/recap.js",
@@ -31873,7 +31954,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 354
+          "order": 356
         }
       ]
     },
@@ -31909,7 +31990,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 340
+          "order": 342
         }
       ]
     },
@@ -31927,7 +32008,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 355
+          "order": 357
         }
       ]
     },
@@ -36034,6 +36115,18 @@
     {
       "source": "v2/index.html",
       "target": "data/rp_ev_p46.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/rp_ev_f1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/rp_ev_f2.js",
       "kind": "script-src",
       "exists": true
     },

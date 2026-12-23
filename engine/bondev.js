@@ -150,11 +150,11 @@ function* ask(P, title, text, n, opts) {
   if (rpPick) return rpPick;
   P.curPick=l[ch].t;
   const b0 = n && typeof n === 'object' ? (n.bond || 0) : 0, w0 = P.wealth || 0, foe0 = n && (n.rels || []).includes('원수');
-  yield* l[ch].go(P, n);
+  { const pc = P._ckCtx; P._ckCtx = LIFE.ctxLabel(`${title} · ${l[ch].t}`); try { yield* l[ch].go(P, n); } finally { P._ckCtx = pc; } }
   if (LIFE.RP && n && typeof n === 'object' && P.alive) { const bd = (n.bond || 0) - b0; LIFE.RP.noteEvent(P, n, title, l[ch].t, true, { bond: bd, gave: (P.wealth || 0) < w0 && bd > 0, enemy: !foe0 && (n.rels || []).includes('원수') }); LIFE.RP.saw(P, n); }
   return l[ch].t;
 }
-const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;
+const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0, P._ckCtx || '').ok; // 고른 길의 글이 판정 라벨이 된다(2026-12-24)
 const tsum = (P, k) => I().fxAll(P, 'check').reduce((x, c) => x + ((c && c[k]) || 0), 0); // 특성의 새 판정 키(합격·유람·관상·통솔…)
 const fx = function* (P, list, n) { yield* I().applyFx(P, list, n); };
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
@@ -450,7 +450,7 @@ function* between(P) {
   i.say(P, text, 'bond', P.month); i.say(P, `▸ ${opts[ch].t.replace('연인', x.a.name)}`, 'pick', P.month);
   for (const n of [x.a, x.b]) (n.log = n.log || []).push(`${P.age}세 · ${E.title}`);
   if (rpOwn(P, opts.map(o => o.t.replace('연인', x.a.name)), ch)) return true; // 대응 층의 수가 결말이면 바탕 길은 걷지 않는다
-  yield* opts[ch].go(P, x.a, x.b);
+  { const pc = P._ckCtx; P._ckCtx = LIFE.ctxLabel(`${E.title} · ${opts[ch].t}`); try { yield* opts[ch].go(P, x.a, x.b); } finally { P._ckCtx = pc; } }
   return true;
 }
 BE.between = between; BE.BETWEEN = BETWEEN; // QA에서 갈래를 직접 띄워 본다
