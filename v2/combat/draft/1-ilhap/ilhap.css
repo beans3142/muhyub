@@ -415,3 +415,10 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
 
 /* 작은 이해: 깨달음보다 조용하게 */
 #ilog .il.grasp .tx { color: #e9d9a8; }
+
+/* 2026-12-24: 인장에 한자 대신 우리말(빠름·힘·흐름…)을 쓴다. 두 글자가 들어가게 폭을 글에 맞춘다 */
+.seal { width: auto; min-width: 26px; padding: 0 5px; font: 600 12px/1 'Noto Serif KR', serif; }
+@media (max-width: 760px) { .seal { min-width: 20px; padding: 0 4px; font-size: 11px; } }
+.stamp { font-size: 36px; width: auto; min-width: 104px; padding: 0 10px; }
+.form .sl { width: auto; min-width: 40px; padding: 0 6px; font-size: 15px; transform: translateX(-50%); margin-left: 0; }
+@media (max-width: 760px) { .stamp { font-size: 28px; min-width: 84px; } .form .sl { min-width: 30px; font-size: 12px; margin-left: 0; } }

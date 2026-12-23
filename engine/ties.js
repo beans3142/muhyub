@@ -159,7 +159,7 @@ function* cutYear(P) {
     const n = pk(P, foe), r = P.R();
     if (r < 0.4 && (P.flags.gongjeok || P.flags.apostate || P.wanted > P.year)) {
       i.say(P, `${J(label(P, n), '이가')} 내 거처를 ${P.flags.gongjeok ? '무림맹' : P.flags.apostate ? '옛 사문' : '관아'}에 알렸다. 밤중에 문밖이 소란해졌다.`, 'ng'); i.addAch(P, '배신당하다');
-      const h = i.makeNpc(P, P.flags.gongjeok ? '무림맹 추살대주' : P.flags.apostate ? '사문의 추격자' : '관군 장수', [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); h.men = 3 + Math.floor(P.R() * 8);
+      const h = i.makeNpc(P, P.flags.gongjeok ? '무림맹 추살대주' : P.flags.apostate ? '사문의 추격자' : '관군 장수', [0, 1], P.flags.apostate && !P.flags.gongjeok && i.facDef(P.flags.apostate.fid) ? { fac: i.facDef(P.flags.apostate.fid) } : {}); h.men = 3 + Math.floor(P.R() * 8);
       const res = yield* i.fightAsk(P, h, '밀고', { lethal: true, forced: true }); if (!P.alive) return;
       if (res && res.win) i.say(P, `달아나며 ${n.name}의 얼굴을 떠올렸다. 그 이름은 잊지 않을 것이다.`, 'muted');
     } else if (r < 0.7) {
@@ -209,12 +209,12 @@ function* outlawYear(P) {
     i.say(P, text, 'ng'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
     if (ch === 0) {
       if (i.check(P, '지략', 50 + yrs * 3).ok) { P.wealth = Math.round(P.wealth * 0.8); i.say(P, pk(P, ['헛간 다락에서 한 철을 났다. 아래서 추격대가 지나가는 발소리를 몇 번이나 들었다.', '이름을 바꾸고 얼굴에 숯을 칠했다. 장꾼들 사이에 섞여 한 해를 버텼다.', '산속 숯막에 숨어 지냈다. 사람 목소리를 들은 것이 몇 달 만이었다.']), 'muted'); }
-      else { i.say(P, '숨은 곳이 들켰다. 누군가 현상금에 눈이 멀었다.', 'ng'); const h = i.makeNpc(P, '무림맹 추살대주', [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); h.t = '정'; h.men = 4 + yrs * 2; yield* i.fightAsk(P, h, '추살대', { lethal: true, forced: true }); }
+      else { i.say(P, '숨은 곳이 들켰다. 누군가 현상금에 눈이 멀었다.', 'ng'); const h = i.makeNpc(P, '무림맹 추살대주', [0, 1], {}); h.t = '정'; h.men = 4 + yrs * 2; yield* i.fightAsk(P, h, '추살대', { lethal: true, forced: true }); }
     } else if (ch === 1) {
       const far = i.nearPlace(P, 260); if (far) i.moveTo(P, far); P.wealth = Math.round(P.wealth * 0.7);
       i.say(P, `${J(i.atText(P), '으로')} 흘러들었다. 정파의 이름이 잘 들리지 않는 곳이다. 대신 아는 얼굴도 없다.`, 'muted');
     } else {
-      const h = i.makeNpc(P, '무림맹 추살대주', [0, 2], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1 + (yrs >= 4 ? 1 : 0))] }); h.t = '정'; h.men = 6 + yrs * 3;
+      const h = i.makeNpc(P, yrs >= 4 ? '무림맹 집법장로' : '무림맹 추살대주', [0, 2], {}); /* 오래 숨을수록 맹이 더 윗사람을 보낸다 */ h.t = '정'; h.men = 6 + yrs * 3;
       const r = yield* i.fightAsk(P, h, '추살대', { lethal: true, forced: true }); if (!P.alive) return;
       if (r && r.win) { i.addFame(P, 200, 'infamy'); i.say(P, '추살대를 베고 걸어 나왔다. 그 소문이 다음 추살대를 더 크게 만들 것이다.', 'ng'); }
     }
@@ -241,7 +241,7 @@ function* wantedYear(P) {
   if (ch === 0) { if (i.check(P, '지략', 50).ok) i.say(P, '뒷골목 노파 집 아궁이 뒤에서 이레를 숨었다. 방은 비바람에 찢겨 나갔다.', 'muted'); else { i.say(P, '포졸이 문을 박차고 들어왔다. 오랏줄이 손목을 감았다.', 'ng'); yield* i.applyFx(P, [`jail:${1 + Math.floor(P.R() * 2)}`]); } }
   else if (ch === 1) { if (P.wealth >= bribe) { P.wealth -= bribe; i.say(P, `포졸이 은자를 소매에 넣고 딴 데를 보았다. "이 얼굴은 못 봤소." ${P.R() < 0.4 ? '다음 달 그 포졸이 또 찾아왔다.' : ''}`, 'muted'); } else { i.say(P, '쥐여 줄 돈이 모자랐다. 포졸이 코웃음을 치며 오랏줄을 꺼냈다.', 'ng'); yield* i.applyFx(P, ['jail:1']); } }
   else if (ch === 2) { const far = i.nearPlace(P, 200); if (far) i.moveTo(P, far); i.say(P, `밤을 틈타 ${i.atText(P)}까지 내려갔다. 이곳 관아는 아직 내 얼굴을 모른다.`, 'muted'); }
-  else { const g = i.makeNpc(P, '관군 장수', [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); g.men = 8 + Math.floor(P.R() * 12); const r = yield* i.fightAsk(P, g, '관군', { lethal: true, forced: true }); if (!P.alive) return; P.wanted = Math.max(P.wanted || 0, P.year + 3); if (r && r.win) { i.addFame(P, 80, 'infamy'); i.say(P, '관군을 흩어 놓았다. 방에 적힌 현상금이 두 배가 되었다.', 'ng'); } }
+  else { const g = i.makeNpc(P, '관군 장수', [0, 1], {}); g.men = 8 + Math.floor(P.R() * 12); const r = yield* i.fightAsk(P, g, '관군', { lethal: true, forced: true }); if (!P.alive) return; P.wanted = Math.max(P.wanted || 0, P.year + 3); if (r && r.win) { i.addFame(P, 80, 'infamy'); i.say(P, '관군을 흩어 놓았다. 방에 적힌 현상금이 두 배가 되었다.', 'ng'); } }
 }
 
 // ---------- 나보다 약한 스승·사형이 나를 지적할 때 ----------
@@ -398,7 +398,7 @@ function* heatYear(P) {
 function* huntScene(P, f, h, kind) {
   const i = I(), J = i.J, cost = Math.round(40 * h.lv * (1 + (f.prestige || 1)));
   const role = HUNTER[kind] || `${f.n}이 보낸 사람`;
-  const n = i.makeNpc(P, `${f.n}의 ${role.replace(/^[^ ]+(가|이) 보낸 /, '')}`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + (h.lv >= 3 ? 1 : 0))] }); n.org = f.n; n.fid = f.id; n.hostile = P.year;
+  const n = i.makeNpc(P, `${f.n}의 ${role.replace(/^[^ ]+(가|이) 보낸 /, '')}`, [0, 1], { fac: f }); n.org = f.n; n.fid = f.id; n.hostile = P.year;
   h.n = (h.n || 0) + 1; /* 같은 추격 글이 네 번, 이겨도 끝이 없었다(2026-12-16 정독) */
   const lead0 = pk(P, [`객잔 문을 여는데 낯익은 차림이 보였다. ${f.n}의 사람이다. 나를 보고도 놀라지 않았다. 찾아온 것이다.`, `골목 끝에 ${f.n}의 표식을 단 사내가 섰다. 뒤를 돌아보니 그쪽에도 하나가 있었다.`, `밤길에 누가 따라온다는 것을 알았다. 걸음을 멈추자 그쪽도 멈췄다. ${f.n}에서 보낸 ${role.replace(/^.* /, '')}였다.`]);
   const lead = h.n === 1 ? lead0 : (h.lastLead = pk(P, [`또 ${f.n}의 사람이다. 이번엔 얼굴을 가리지도 않았다.`, `${f.n}에서 다시 사람을 보냈다. 지난번 일을 들었는지 처음부터 거리를 두고 섰다.`, `객잔 주인이 눈짓을 했다. 뒷문 쪽에 ${f.n}의 차림이 어른거렸다.`, `장터 사람들 틈에서 ${f.n}의 눈 하나가 나를 놓치지 않고 따라왔다.`].filter(x => x !== h.lastLead)));

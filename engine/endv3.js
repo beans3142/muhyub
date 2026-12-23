@@ -133,6 +133,7 @@ const DEATH = [
 E3.deathLine = function (P) {
   const k = P.causeKind || '', c = P.cause || '';
   if (/처형|참수|사약|목이 베/.test(c)) return '마지막에는 형장에 섰다.';
+  if (/덧나|도져|아물지/.test(c)) return '마지막에는 아물지 못한 상처가 덧났다. 칼은 이미 오래전에 지나간 뒤였다.'; // 상처가 덧나 죽은 생에 「생사결이었다」가 붙던 것(2026-12-24 고유선 기록)
   for (const [re, t] of DEATH) if (re.test(k)) return t;
   return '마지막에는 늙어 잠들 듯 갔다.';
 };
@@ -243,8 +244,19 @@ E3.make = function (P, old) {
     .sort((a, b) => ((b.rels.includes('자식') || b.rels.includes('제자')) - (a.rels.includes('자식') || a.rels.includes('제자'))) || (b.realm || 0) - (a.realm || 0))[0];
   const h = heir ? { name: heir.name, rel: heir.rels.includes('자식') ? '자식' : heir.rels.includes('제자') ? '제자' : '배우자' } : null;
   let [title, p1] = S1[ax.seat][ax.deed];
-  { const lf = (P.flags.leader && LIFE.facDef(P.flags.leader)) || (P.member && LIFE.facDef(P.member.fid)) || ((P._exFac || P.flags.memLast) && LIFE.facDef(P._exFac || P.flags.memLast)); if (lf && lf.t === '마') { title = title.replace('흑도', '마도'); p1 = p1.replace('흑도', '마도'); } } // 마교 사람은 흑도가 아니라 마도다
-  const para = [p1, S2[ax.end][ax.deed], S3[ax.side][ax.seat >= 2 ? 1 : 0]].map(s => fill(P, s, h)).join(' ');
+  { const lf = (P.flags.leader && LIFE.facDef(P.flags.leader)) || (P.member && LIFE.facDef(P.member.fid)) || ((P._exFac || P.flags.memLast) && LIFE.facDef(P._exFac || P.flags.memLast)); if (lf && lf.t === '마') { title = title.replace('흑도', '마도'); p1 = p1.replace('흑도', '마도'); }
+    // 산채·수채 사람에게 「뒷골목」은 맞지 않는다(2026-12-24 고유선 기록: 수적 처녀가 「뒷골목의 그림자」)
+    if (lf && lf.lad === 'bandit' && title === '뒷골목의 그림자') { const water = /수로|수채|해사|수적|십팔채|강/.test(lf.n || '') || /water|river|pier/.test(lf.kind || ''); title = water ? '물길의 그림자' : '산길의 그림자'; p1 = water ? '이름은 남지 않았지만, 그 물길을 오가던 뱃사람들은 이 사람의 얼굴을 기억했다.' : '이름은 남지 않았지만, 그 고갯길을 넘던 장사꾼들은 이 사람의 얼굴을 기억했다.'; } } // 마교 사람은 흑도가 아니라 마도다
+  // 뒤를 이을 사람이 없어도 부모·스승·연인·벗이 살아 있으면 「혼자 와서 혼자 갔다」고 쓰지 않는다(2026-12-24 고유선·방소 기록)
+  let s3 = S3[ax.side][ax.seat >= 2 ? 1 : 0];
+  if (ax.side === 1) {
+    const CLOSE = ['어머니', '아버지', '스승', '연인', '의형제', '형제자매', '벗', '오랜 벗'];
+    const rk = x => { const k = CLOSE.findIndex(r => (x.rels || []).includes(r)); return k < 0 ? 99 : k; };
+    const near = (P.bonds || []).filter(b => b.alive !== false && !b.gone && ((b.rels || []).some(r => CLOSE.includes(r)) || (b.bond || 0) >= 60))
+      .sort((a, b) => rk(a) - rk(b))[0];
+    if (near) { const rel = LIFE.relLabel ? String(LIFE.relLabel(P, near) || '').split(/[·,]/)[0] : ''; s3 = `뒤를 이을 사람은 남기지 못했다. 그래도 ${rel ? rel + ' ' : ''}${J(near.name, '이가')} 그 소식을 듣고 오래 말이 없었다.`; }
+  }
+  const para = [p1, S2[ax.end][ax.deed], s3].map(s => fill(P, s, h)).join(' ');
   const cover = E3.cover(P), death = E3.deathLine(P);
   const oldK = old && old.name ? E3.fromOld(old.name) : null;
   const sub = old && old.name && !['life', 'death'].includes(oldK) && !(cover && oldK === 'cover') ? old.name : null;

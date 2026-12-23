@@ -182,6 +182,7 @@ D.seedReturn = function* (P, h, mo) {
     const r = P.R();
     if (r < 0.3) { say(P, `${lead} 귀한 소식을 귀띔해 주고 갔다.`, 'bond', mo); yield* applyFx(P, ['rumor:any']); }
     else if (r < 0.5 && (P.wounds || []).length) { say(P, `${lead} 구하기 어려운 약을 들고 왔다.`, 'bond', mo); treatWound(P, 0.3, '상처가 한결 나아졌다.'); }
+    else if (r < 0.75 && h.owe === 'me') { say(P, `${lead} "그때 그 아이가 이렇게 컸구나." 한참 내 얼굴을 보다가 갔다. 은혜를 갚을 길은 아직 찾지 못했다.`, 'bond', mo); n.bond = (n.bond || 0) + 5; } // 살려 준 사람이 고맙다며 돈을 두고 가던 것(2026-12-24 옥청 기록)
     else if (r < 0.75) { const w = 10 + Math.floor(P.R() * 30); P.wealth += w; say(P, `${lead} "그때 받은 것에 비하면 작습니다." ${money(w)}을 놓고 갔다.`, 'bond', mo); }
     else { say(P, `${lead} 이 고을 일이라면 자기가 길을 열어 주겠다 한다.`, 'bond', mo); if (!n.rels.includes('벗')) n.rels.push('벗'); }
     addAch(P, '돌아온 인연'); n.log.push(`${P.age}세 · 은혜를 갚으러 옴`);
@@ -341,7 +342,7 @@ D.nearDeath = function (P, kind) {
   meet(P, n, '은인');
   say(P, scene, 'big');
   if (tr === '죽다 살아난 몸') gainTrait(P, tr, '죽음의 문턱에서 돌아왔다.'); else gainTrait(P, tr, '살아났지만 몸이 약해졌다.');
-  addHook(P, { k: '연', n, due: P.year + 10 + Math.floor(P.R() * 8), why: '어린 날 목숨을 건져 준 일' });
+  addHook(P, { k: '연', n, due: P.year + 10 + Math.floor(P.R() * 8), why: '어린 날 목숨을 건져 준 일', owe: 'me' }); // 은혜를 입은 쪽은 나다
   P.events.push(`${P.age}세에 죽을 고비를 넘겼다`); st(P).src.사경 = (st(P).src.사경 || 0) + 1;
   return true;
 };
@@ -935,7 +936,7 @@ function* guSlot(P, mo) {
   }
   if (g.stage !== 2) return;
   // 3막: 어미 고를 쥔 자
-  const holder = makeNpc(P, `${g.by}의 고주`, [0, 1], { band: [Math.max(2, P.realm), Math.min(6, P.realm + 1)] });
+  const holder = makeNpc(P, `${g.by}의 고주`, [0, 1], {});
   const opts = [['어미 고를 쥔 자를 찾아간다', `${I().J(n.name, '을를')} 살리는 길은 그것뿐일 것 같다`, 'fore'], ...(knowsGu(P) ? [['고를 꾀어낸다', '내력과 손이 버텨야 한다', 'fore']] : []), ['손을 뗀다', `${n.name}의 일이다`, 'fore']];
   const text = lay(`${n.name}의 손목에 오른 검은 줄이 어깨까지 닿았다.`, g.betrayed ? `소식을 수소문했다. ${J(n.name, '이가')} ${g.by}의 거처 근처에서 보였다고 했다.` : `"다음 보름이 마지막일 거야." ${J(n.name, '이가')} 담담하게 말했다.`);
   const ch = yield { ask: '어미 고', text, who: n, month: mo, options: opts };
@@ -1032,6 +1033,7 @@ function sparKill(P, n, win, opts) {
   // 이름 없는 자들끼리의 일이면 무림맹까지 움직이지 않는다: 일류 이상이 끼었거나 한 지방에 이름이 난 뒤라야 공적이 된다
   const big = P.realm >= 3 || (n.realm || 0) >= 3 || I().stageOf(Math.max(P.fame, P.infamy)) >= 2;
   n.alive = false; n.died = P.year; P.kills = (P.kills || 0) + 1; P.deeds.비무살인 = (P.deeds.비무살인 || 0) + 1;
+  if (LIFE.KS && LIFE.KS.onKill) LIFE.KS.onKill(P, n); // 비무에서 죽인 사람도 살성의 셈에 든다
   const lost = Math.round(P.fame * 0.6); P.fame -= lost; P.fameMax = Math.min(P.fameMax, Math.max(P.fame * 1.5, 1000));
   addFame(P, 2000 + 1500 * (n.realm || 0), 'infamy'); P.align = Math.max(-100, P.align - 15);
   say(P, `비무였다. 그런데도 ${n.name}의 숨통을 끊었다. 지켜보던 사람들이 얼어붙었다. 그날 이후 ${P.epithet ? `「${P.epithet}」${I().J(P.epithet, '이가').slice(-1) === '이' ? '이라는' : '라는'} 이름` : '내 이름'}은 다른 뜻으로 불리기 시작했다.`, 'big');

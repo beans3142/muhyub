@@ -118,7 +118,7 @@ const FAIL = c => ({ title: '닫힌 산문', open: [['nar', '해가 지자 산�
 // 길 고르기(남는다·가업·생업·과거·출가…)는 엔진 그대로다. 전에는 누구에게나 「열다섯, 성인식을 치렀다」 한 줄이었다.
 G.ACTS_TEXT = G.ACTS_TEXT || {};
 G.ACTS_TEXT.comingOfAge = P => {
-  const i = I(), girl = P.sex === '여', fam = i.familyOf ? i.familyOf(P) : [];
+  const i = I(), girl = P.sex === 'f' || P.sex === '여', /* 성별은 'f'·'m'으로 저장된다. '여'만 보던 탓에 여자 주인공에게 「상투를 틀어 주었다」(2026-12-24) */ fam = i.familyOf ? i.familyOf(P) : [];
   const alive = r => fam.find(n => n.alive && (n.rels || []).includes(r));
   const dad = alive('아버지'), mom = alive('어머니'), tea = (i.relPeople(P, ['스승']) || []).find(b => b.alive);
   const f = P.member && i.facDef(P.member.fid), home = P.flags.homeCareer && (G.CAREERS || []).find(c => c.id === P.flags.homeCareer);

@@ -245,7 +245,7 @@ function ensureCast(P) {
   if (l.length < 2 && P.R() < 0.7) {
     const older = P.R() < 0.55, fem = P.R() < 0.35;
     const rel = older ? (fem ? '사저' : '사형') : (fem ? '사매' : '사제');
-    const n = i.makeNpc(P, rel, older ? [0, 1] : [-1, 0], { band: [Math.max(0, P.realm - 1), Math.min(5, P.realm + 1)], martial: true });
+    const n = i.makeNpc(P, rel, older ? [0, 1] : [-1, 0], { martial: true });
     n.org = f.n; n.fid = f.id; n.sex = fem ? 'f' : 'm'; n.age = Math.max(9, P.age + (older ? 1 + Math.floor(P.R() * 4) : -1 - Math.floor(P.R() * 3)));
     i.meet(P, n, rel); n.bond = Math.max(n.bond || 0, 12); n.rpCast = P.year;
     say(P, `${f.n}에서 날마다 마주치는 얼굴이 하나 생겼다. ${rel} ${J(n.name, '이다')}. ${older ? pk(P, ['나보다 몇 해 먼저 산문에 들었다.', '밥을 늘 빨리 먹고 먼저 연무장에 나간다.', '말수는 적지만 남의 칼을 오래 지켜본다.']) : pk(P, ['나보다 늦게 들어와 아직 목검이 손에 붙지 않았다.', '눈치가 빠르고 말이 많다.', '내 뒤를 졸졸 따라다닌다.'])}`, 'bond');
@@ -932,7 +932,7 @@ function ensureCrew(P) {
   if (!crewLife(P) || P.age < 15 || P.captivity || P.flags.roamUntil > P.year || crew(P).length || P.R() >= 0.6) return;
   const f = myFac(P), i = I(), w = CREW_W[f.lad] || ['문하', '함께 수련하는 속가 동기다.', '집이 같은 고을이라 자주 마주친다.', '배운 날이 나와 같다.'];
   const fem = P.R() < (f.lad === 'bandit' ? 0.12 : 0.3);
-  const n = i.makeNpc(P, '같은 패', [-2, 4], { band: [Math.max(0, P.realm - 1), Math.min(5, P.realm + 1)], martial: true, sex: fem ? 'f' : 'm' });
+  const n = i.makeNpc(P, '같은 패', [-2, 4], { fac: f, age: Math.max(15, P.age - 3 + Math.floor(P.R() * 9)), martial: true, sex: fem ? 'f' : 'm' });
   n.org = f.n; n.fid = f.id; n.age = Math.max(15, P.age - 3 + Math.floor(P.R() * 9));
   i.meet(P, n, '같은 패'); n.bond = Math.max(n.bond || 0, 10); n.rpCast = P.year; n.rpCrew = 1;
   say(P, `${f.n}에서 자주 같이 일을 맡는 얼굴이 생겼다. ${J(n.name, '이다')}. ${pk(P, w.slice(1))}`, 'bond');

@@ -117,7 +117,7 @@ function* ask(P, title, text, n, opts) {
 function cands(P, o, k) {
   const i = I(), used = new Set([...Object.values(o.halls), ...o.elders]);
   const l = P.bonds.filter(b => b.alive && !b.captive && !used.has(b.id) && (b.age || 20) >= 18 && b.rels.some(r => ['제자', '수하', '벗', '의형제', '사형', '사제', '사저', '사매', '동료', '문도', '옛 동문'].includes(r))).sort((a, b) => (b.realm - a.realm) || (b.bond - a.bond)).slice(0, 2);
-  while (l.length < k) { const n = i.makeNpc(P, pk(P, ['찾아온 무인', '떠돌던 검객', '은퇴한 표두', '몰락한 세가의 무인']), [-2, 0], { martial: true, band: [Math.max(1, P.realm - 2), Math.max(1, P.realm - 1)] }); n.age = Math.max(n.age || 30, 26); n.out = 1; l.push(n); }
+  while (l.length < k) { const n = i.makeNpc(P, pk(P, ['찾아온 무인', '떠돌던 검객', '은퇴한 표두', '몰락한 세가의 무인']), [-2, 0], { martial: true }); n.age = Math.max(n.age || 30, 26); n.out = 1; l.push(n); }
   return l;
 }
 function seat(P, o, n, post) {

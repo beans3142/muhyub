@@ -63,7 +63,7 @@ function* redeemOffer(P) {
 // 자수: 무림맹 앞에 선다. 맹의 장로들이 벌을 정한다(단전을 내주거나, 옥에 갇히거나). 거절당하면 칼부림이 난다
 function* surrender(P) {
   const i = I(), J = i.J, f = P.flags;
-  const elder = i.makeNpc(P, '무림맹 집법장로', [0, 2], { band: [Math.max(2, P.realm - 1), Math.min(7, P.realm + 1)] }); elder.t = '정'; elder.org = '무림맹';
+  const elder = i.makeNpc(P, '무림맹 집법장로', [0, 2], {}); elder.t = '정'; elder.org = '무림맹';
   i.say(P, `무림맹 총단 앞에서 칼을 풀어 내려놓았다. 문지기들이 칼을 겨눈 채 나를 에워쌌다. 한나절 뒤 ${J(elder.role, '이가')} 나왔다.`, 'act');
   const r = i.check(P, '성품', 55, (P.align + 20) / 4 - (P.kills || 0) * 2, '자수');
   if (!r.ok && P.R() < 0.5) {
@@ -88,7 +88,7 @@ function* deedStep(P) {
   const ch = yield* ask(P, '공을 세울 자리', text, opts);
   i.say(P, text, 'act'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
   if (ch === 1) return;
-  const n = i.makeNpc(P, foeR, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] }); n.t = /마교|혈교/.test(foeR) ? '마' : '사'; n.men = 5 + Math.floor(P.R() * 15);
+  const n = i.makeNpc(P, foeR, [0, 1], {}); n.t = /마교|혈교/.test(foeR) ? '마' : '사'; n.men = 5 + Math.floor(P.R() * 15);
   const x = yield* i.fightAsk(P, n, '공적의 칼', { lethal: true }); if (!P.alive) return;
   if (x && x.win) { rd.n++; i.addFame(P, 400); i.say(P, `${J(n.role, '을를')} 꺾었다. 정파 사람들이 칼을 든 채 나를 멀거니 보았다. 누군가 "공적이 우리를 살렸다"고 중얼거렸다.`, 'ok'); cnt(P, 'deed'); }
   else i.say(P, '막아서지 못했다. 살아 나온 것만도 다행이었다.', 'ng');
@@ -117,7 +117,7 @@ function* culpritStep(P) {
     else i.say(P, '헛걸음이었다. 입을 열 사람이 겁을 먹고 달아났다.', 'muted');
     return;
   }
-  const n = i.makeNpc(P, pk(P, ['내 이름을 판 흑도 두목', '내 칼을 흉내 낸 살수', '죄를 덮어씌운 정파의 위선자']), [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(7, P.realm + 1)] });
+  const n = i.makeNpc(P, pk(P, ['내 이름을 판 흑도 두목', '내 칼을 흉내 낸 살수', '죄를 덮어씌운 정파의 위선자']), [0, 1], {});
   const text = `${J(n.role, '이가')} 머무는 곳을 찾았다. 그를 산 채로 무림맹에 데려가야 내 이름이 선다. 죽이면 또 하나의 살인일 뿐이다.`;
   const opts = [['산 채로 사로잡는다', '싸움. 이기면 맹 앞에 세운다'], ['증인부터 데려간다', '지략. 진범이 달아날 수 있다']];
   const ch = yield* ask(P, '진범', text, opts, n);

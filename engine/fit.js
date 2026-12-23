@@ -583,7 +583,7 @@ E.jobOnce = function* (P) { if (P.plan === '폐관') return; // 한 해 중간�
     const to = (placesInRange(P, ['성', '진']).sort(() => P.R() - 0.5)[0] || [P.place])[0];
     const head = `${f.n}의 표기를 꽂고 ${atText({ place: to })}까지 ${J(CARGO[Math.floor(P.R() * CARGO.length)], '을를')} ${rank >= 3 ? '실은 표행을 이끌었다' : '지켜 날랐다'}.`;
     if (r < 0.45) {
-      const g = foeGroup(P, pk2(P, ['녹림 산적 두목', '수적 두목', '흑도 패거리 두목', '복면 강도']), [Math.max(1, P.realm - 1), P.realm + 1], 5 + Math.floor(P.R() * 10));
+      const g = foeGroup(P, pk2(P, ['녹림 산적 두목', '수적 두목', '흑도 패거리 두목', '복면 강도']), null, 5 + Math.floor(P.R() * 10));
       say(P, `${head} 길목에서 ${J(g.leader.role, '이가')} ${LIFE.menWord(g.men)}을 이끌고 앞을 막았다.`, 'act', P.month);
       const res = yield* squadFight(P, rank >= 3 ? squadOf(P) : 3, g); if (!P.alive) return;
       if (res.win) { const w = 25 + rank * 15; P.wealth += w; P.merit += 10; addFame(P, 40); say(P, `표물을 지켜 냈다. 품삯에 웃돈이 얹혀 ${money(w)}을 받았다.`, 'ok', P.month); }

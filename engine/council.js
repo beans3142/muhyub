@@ -241,8 +241,8 @@ function sway(P, s, stat, dc, el) {
 const later = (P, s, k, yrs, u) => st(P, s).due.push(Object.assign({ k, y: P.year + yrs, from: P.year }, u || {}));
 const ago = (P, d) => { const y = P.year - d.from; return y <= 1 ? '지난해' : `${y}년 전`; };
 function kidOf(P, s, el, role, d) {
-  const n = I().makeNpc(P, role, d || [-2, -1], { martial: true, band: [1, Math.max(2, Math.min(5, P.realm - 1))] });
-  n.age = 18 + Math.floor(P.R() * 9); n.org = s.f.n; n.fid = s.fid; if (el) n.mst = el.id;
+  const n = I().makeNpc(P, role, d || [-2, -1], { martial: true, fac: s.f, age: 18 + Math.floor(P.R() * 9) });
+  n.org = s.f.n; n.fid = s.fid; if (el) n.mst = el.id;
   return n;
 }
 
@@ -608,7 +608,7 @@ function* leak(P, s) {
 // ---------- 11 객경 청 ----------
 function* guest(P, s) {
   const [a, b, c] = roster(P, s);
-  const g = I().makeNpc(P, '떠도는 고수', [0, 1], { martial: true, band: [Math.max(4, P.realm), Math.min(7, P.realm + 1)] }); g.age = 50 + Math.floor(P.R() * 15);
+  const g = I().makeNpc(P, '떠도는 고수', [0, 1], { martial: true, age: 50 + Math.floor(P.R() * 15) });
   const text = `강호에 이름이 알려진 ${J(g.name, '이가')} ${s.T.gate}에 찾아왔다. 사문이 망해 홀로 떠돈 지 이십 년이라 했다. "늙어 몸 둘 곳을 찾소. ${s.f.n}의 객경이 되어 아이들 칼을 봐 주겠소. 대신 해마다 은자 백 냥과, ${s.T.lib} 위층을 한 번 보게 해 주시오." ` +
     `${J(c.name, '이가')} 눈을 빛냈다. "저만한 고수가 우리 편에 서면 이웃이 함부로 못 하오." ${J(a.name, '이가')} 고개를 저었다. "조사님의 비급을 외인에게 보이는 건 문을 열어 주는 것이오."`;
   yield* ask(P, '객경 청', text, g, [

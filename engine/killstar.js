@@ -28,7 +28,7 @@ KS.onKill = function (P, n) {
   s.kills++; s.sal = Math.min(20, s.sal + (n && (n.realm || 0) >= P.realm ? 2 : 1));
   P.trigger = Math.max(P.trigger || 0, 2);
   P.real = (P.real || 0) + 120 + 60 * Math.max(0, (n && n.realm || 0) - P.realm + 1);
-  if (s.kills === 1) {
+  if (s.kills === 1 && (P.kills || 0) <= 1) { // 앞서 비무 등에서 이미 사람을 죽였으면 「첫 피」가 아니다(2026-12-24 방소 기록)
     X.say(P, '첫 피를 보았다. 손이 떨리지 않았다. 오히려 몸속 어딘가가 오래 기다린 것처럼 깨어났다.', 'big');
     reveal(P, '그날 내 눈을 본 사람이 낮게 중얼거렸다:');
   } else if (s.kills % 4 === 0) X.say(P, X.pk(P, ['칼을 거두고도 한참 살기가 가라앉지 않았다. 몸이 한 겹 더 단단해졌다.', '베고 나니 머리가 맑았다. 다음 수가 먼저 보였다.', '피 냄새가 가시지 않는 밤이었다. 그래도 기운은 어제보다 깊었다.']), 'muted');
@@ -116,7 +116,7 @@ KS.year = function* (P) {
   const pool = (G.FACTIONS || []).filter(f => !(P.member && P.member.fid === f.id) /* 내 사문이 나를 베러 사람을 보내거나 처음 보듯 영패를 내밀지 않는다 */ && (!X.factionAlive || X.factionAlive(P, f.id)) && (f.prestige || 1) >= 2 && (side === '마' ? f.t === '정' : P.R() < 0.5 ? f.t === '정' : f.t === '마'));
   const f = pool.length ? X.pk(P, pool) : null; if (!f) return;
   if (f.t === '정') {
-    const n = X.makeNpc(P, '장로', [0, 0], { band: [Math.max(1, P.realm), Math.max(2, P.realm + (s.sal >= 8 ? 1 : 0))], keep: true }); n.fid = f.id; n.org = f.n; if (X.fleshOut) X.fleshOut(P, n); // 살기가 짙을수록 더 센 사람이 온다(전에는 뒤의 일이 주석에 먹혀 온 사람에게 소속이 없었다)
+    const n = X.makeNpc(P, s.sal >= 8 ? '호법' : '장로', [0, 0], { fac: f, keep: true }); n.fid = f.id; n.org = f.n; if (X.fleshOut) X.fleshOut(P, n); // 살기가 짙을수록 더 센 사람이 온다(전에는 뒤의 일이 주석에 먹혀 온 사람에게 소속이 없었다)
     const text = `${X.J(f.n, '이가')} ${X.J(n.name, '을를')} 보냈다. 천살성이 자라면 강호에 피바람이 분다는 것이다. ${X.J(n.name, '은는')} 칼을 뽑기 전에 말했다. "네 죄가 아니다. 하늘의 탓이다. 그래도 베어야 한다."`;
     const opts = [['맞선다', '목숨을 건 싸움이 된다'], ['살기를 누르겠다고 맹세한다', '살기를 크게 덜어 내고 감시를 받는다. 받아들여지지 않을 수도 있다']];
     if (P.member && X.facDef(P.member.fid) && X.facDef(P.member.fid).t === '정') opts.push(['사문의 이름을 건다', '사문이 나를 맡겠다고 하면 물러간다. 사문에는 빚이 된다']);
@@ -133,7 +133,7 @@ KS.year = function* (P) {
     return;
   }
   // 마도의 포섭
-  const n = X.makeNpc(P, '호법', [0, 0], { band: [Math.max(2, P.realm), Math.max(3, P.realm + 1)], keep: true }); n.fid = f.id; n.org = f.n; if (X.fleshOut) X.fleshOut(P, n);
+  const n = X.makeNpc(P, '호법', [0, 0], { fac: f, keep: true }); n.fid = f.id; n.org = f.n; if (X.fleshOut) X.fleshOut(P, n);
   const text = `${f.n}의 ${X.J(n.name, '이가')} 밤길에 나타났다. "정파는 너를 베려 한다. 우리는 너를 쓴다. 살성은 살성답게 살아야 하지 않겠나." 그가 내민 것은 붉은 영패였다.`;
   const opts = [['물리친다', '그쪽의 원한을 산다'], ['영패를 받는다', '그쪽과 줄이 닿는다. 정파의 눈이 더 매서워진다']];
   const ch = P.auto ? (P.align <= -30 ? 1 : 0) : yield { ask: '살성을 탐내는 사람', text, who: n, options: opts };

@@ -309,7 +309,7 @@ function* pushback(P) {
     // 맹약의 무리가 먼저 친다. 힘 차이가 크면 한 줄로 끝난다(engine/war.js 압도)
     if (P.R() < 0.5) {
       const men = Math.max(10, Math.round(f.men * (0.5 + P.R() * 0.5)));
-      const g = i.foeGroup(P, `${who.split('·')[0]}의 당주`, [Math.max(1, P.realm - 2), Math.max(2, P.realm - 1)], men);
+      const g = i.foeGroup(P, `${who.split('·')[0]}의 당주`, null, men);
       const r = yield* i.warRun(P, g, { foe: `${who} 맹약`, attack: false, cause: '먼저 칼을 든 쪽은 저들이다', kind: 'dread', short: true, prestige: 1 });
       if (!P.alive) return true;
       FR.note(P, r && r.win ? `맹약의 무리가 쳐들어왔다가 물러갔다` : `맹약의 무리에게 밀렸다`);
@@ -399,7 +399,7 @@ function maYear(P) {
 function* cultHunt(P) {
   const i = I(), f = P.force, fid = f.huntedBy; if (!fid || !i.factionAlive(P, fid) || P.R() > 0.3) return false;
   const cf = i.facDef(fid);
-  const n = i.makeNpc(P, `${cf.n}의 추살대주`, [0, 1], { band: [Math.max(2, P.realm - 1), Math.min(7, P.realm + 1)] }); n.org = cf.n; n.fid = fid; n.t = '마'; n.men = 10 + Math.floor(P.R() * 20);
+  const n = i.makeNpc(P, `${cf.n}의 추살대주`, [0, 1], { fac: cf }); n.org = cf.n; n.fid = fid; n.t = '마'; n.men = 10 + Math.floor(P.R() * 20);
   const hn = f.huntN = (f.huntN || 0) + 1; /* 해마다 같은 글로 추살대가 왔고 끝이 없었다(2026-12-16 정독) */
   say(P, hn === 1 ? `${cf.n}에서 추살대가 왔다. 교를 버린 자가 세운 깃발은 꺾어야 한다는 교주의 명이다.` : hn === 2 ? `${cf.n}의 추살대가 다시 왔다. 지난번보다 머릿수가 많고, 앞선 자의 눈빛이 다르다.` : `또 ${cf.n}의 검은 옷들이다. 이제 수하들도 놀라지 않는다. 묵묵히 병장기를 챙길 뿐이다.`, 'ng');
   const r = yield* i.fightAsk(P, n, `${cf.n}의 추살대`, { lethal: true, forced: true }); if (!P.alive) return true;

@@ -154,11 +154,19 @@
       keep: true,
       legendary: band[1] >= 7,
     });
+    // 용봉지회의 나이는 열다섯~스물아홉이다. 내 나이를 따라가지 않는다. 본선에 오는 사람은 대개 이십대 중후반이다
     n.age =
       kind === "용봉"
-        ? Math.min(29, Math.max(15, P.age + Math.floor(P.R() * 7) - 3))
+        ? Math.min(29, Math.max(15, (band[0] >= 4 ? 21 : 16) + Math.floor(P.R() * (band[0] >= 4 ? 9 : 12))))
         : Math.max(25, n.age || 40);
     return n;
+  }
+  // 용봉지회 본선 서른두 자리(docs/v2-scale.md 4절): 대부분 절정, 몇은 절정에 맞서는 일류 극, 서른 전에 초절정에 닿은 사람은 한 세대에 한둘뿐이라 드물게 하나
+  function youthSeat(P, i) {
+    if (i < 4) return [3, 2];
+    if (i === 30 && P.R() < 0.35) return [5, 0];
+    const u = P.R();
+    return [4, u < 0.55 ? 0 : u < 0.88 ? 1 : 2];
   }
   T.field = function (P, key, pool = []) {
     const kind = norm(key),
@@ -173,6 +181,14 @@
         out.push(n);
       }
     while (out.length < 31) {
+      if (kind === "용봉") {
+        const [lv, sg] = youthSeat(P, out.length),
+          n = generated(P, kind, [lv, lv], "본선 진출 후기지수");
+        n.stage = sg;
+        if (lv >= 5) n.prodigy = true; // 나이 끝(realmCap)을 넘는 한 세대의 천재
+        out.push(n);
+        continue;
+      }
       const level = r.mainRealm + (out.length < 20 ? 0 : 1);
       out.push(generated(P, kind, [level, level], "본선 진출 고수"));
     }

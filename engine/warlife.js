@@ -115,7 +115,7 @@ WL.afterScout = function* (P, X) {
       X.champ = c; X.foe.champs = [X.L, c]; X.log(`저쪽 진에 낯선 깃발이 하나 더 섰다. 내 이름을 듣고 ${X.o.foe}이 따로 불러온 ${J(c.name, '이다')}. 나를 노리고 왔다.`, 'ng');
     } else {
       const r = i.check(P, '수읽기', 50 + X.heat / 4, (X.strat ? 8 : 0) + (P.real || 0) / 80, '자객');
-      const n = i.makeNpc(P, '자객', [-1, 0], { band: [Math.max(1, P.realm - 2), Math.max(1, P.realm)] });
+      const n = i.makeNpc(P, '자객', [-1, 0], {});
       if (r.ok) {
         X.log('삼경에 막사 휘장이 소리 없이 갈라졌다. 깨어 있었다. 칼을 쥐고 일어났다.', 'ng');
         const f = yield* i.fight(P, n, { title: '진중의 자객', noGap: true });
@@ -272,7 +272,7 @@ function* desert(P, S, mo) {
   i.addFame(P, 1000 + (P.realm || 0) * 500, 'infamy');
   const bounty = Math.round(50 + Math.pow(3, Math.min(7, P.realm || 1)) * 5);
   say(P, `보름 뒤 저잣거리마다 방이 붙었다. 「${v.hq}의 탈영자 ${P.name}. 목을 가져오는 자에게 ${(LIFE.moneyWord || i.money)(bounty)}.」`, 'ng', mo);
-  if (i.addHook && fid) { const n = i.makeNpc(P, `${i.facDef(fid).n}의 추격자`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); n.org = i.facDef(fid).n; n.fid = fid; i.addHook(P, { k: '사문의 추격', n, due: P.year + 1 + Math.floor(P.R() * 2), why: '진을 버리고 달아난 일', u: { fid } }); }
+  if (i.addHook && fid) { const n = i.makeNpc(P, `${i.facDef(fid).n}의 추격자`, [0, 1], { fac: i.facDef(fid) }); n.org = i.facDef(fid).n; n.fid = fid; i.addHook(P, { k: '사문의 추격', n, due: P.year + 1 + Math.floor(P.R() * 2), why: '진을 버리고 달아난 일', u: { fid } }); }
   // 다른 길
   const sa = (G.FACTIONS || []).filter(f => f.t === '사' && ['sect', 'shadow', 'gang', 'fort'].includes(f.lad) && i.factionAlive(P, f.id) && !(P.flags.shut || []).includes(f.id));
   const opts = [];
@@ -305,11 +305,11 @@ WL.marked = function* (P, S, mo) {
   }
   if (k === 'assassin') {
     const r = i.check(P, '수읽기', 50 + h / 4, (P.real || 0) / 80, '자객');
-    if (r.ok) { const n = i.makeNpc(P, '자객', [-1, 0], { band: [Math.max(1, P.realm - 2), Math.max(1, P.realm)] }); say(P, '밤중에 막사 휘장이 소리 없이 갈렸다. 깨어 있었다.', 'ng', mo); const f = yield* i.fight(P, n, { title: '진중의 자객', noGap: true }); if (!P.alive) return { ok: false }; say(P, f.win ? `자객의 품에서 ${v.foe}의 패가 나왔다.` : '자객은 어둠 속으로 사라졌다.', f.win ? 'ok' : 'ng', mo); if (!f.win) i.hurtMe(P, 1, { why: '진중의 자객에게' }); return { ok: !!f.win }; }
+    if (r.ok) { const n = i.makeNpc(P, '자객', [-1, 0], {}); say(P, '밤중에 막사 휘장이 소리 없이 갈렸다. 깨어 있었다.', 'ng', mo); const f = yield* i.fight(P, n, { title: '진중의 자객', noGap: true }); if (!P.alive) return { ok: false }; say(P, f.win ? `자객의 품에서 ${v.foe}의 패가 나왔다.` : '자객은 어둠 속으로 사라졌다.', f.win ? 'ok' : 'ng', mo); if (!f.win) i.hurtMe(P, 1, { why: '진중의 자객에게' }); return { ok: !!f.win }; }
     say(P, `밤중에 스며든 자객의 칼이 어깨를 갈랐다. ${heatWord(h)}.`, 'ng', mo); i.hurtMe(P, 2, { why: '진중의 자객에게' }); return { ok: false };
   }
   // 매복: 순찰 길에서 나를 노린 무리
-  const g = i.foeGroup(P, `${v.foe}의 매복조`, [Math.max(1, P.realm - 1), P.realm], Math.max(4, Math.round((v.unit || 8) * 0.7)));
+  const g = i.foeGroup(P, `${v.foe}의 매복조`, null, Math.max(4, Math.round((v.unit || 8) * 0.7)));
   say(P, `순찰 길 갈대밭에서 화살이 날아왔다. 내 깃발을 노린 ${v.foe}의 매복이다. ${heatWord(h)}.`, 'ng', mo);
   P._squadAvg = v.unitAvg != null ? v.unitAvg : null; let r; try { r = yield* i.squadFight(P, Math.max(1, v.unit || 1), g); } finally { P._squadAvg = null; }
   if (!P.alive) return { ok: false };

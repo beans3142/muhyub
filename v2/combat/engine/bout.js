@@ -110,6 +110,70 @@
   };
   const MYO_KEYS = Object.keys(MYO);
   const GUARDS = ["막기", "흘리기", "피하기", "되받아치기"];
+  // ---------- 나만의 수(2026-12-24 사용자: 특성 대개편이 경지·전투와 따로 논다) ----------
+  // 특성과 경지가 싸움에서 숫자로만 닿던 것을, 그 사람만 고를 수 있는 수로 드러낸다. 효과는 특성 등급(하·중·상·극)을 따라 커진다(K).
+  // foeGuard: 상대가 받을 확률을 깎는다, dmg: 위력 배율, expose: 내 다음 받기가 어려워진다, pierce: 내력이 같거나 높으면 병기로 막을 수 없다,
+  // stag: 맞으면 상대가 굳는다, calm: 다음 받기가 쉬워진다(숨 고르기 대신), eye: 처음부터 되받아칠 수 있다, flee: 몸을 빼기 쉽다
+  const EYE_REF = 3, EYE_G = 0.4; // 눈이 보통 고수(셋)를 넘으면 눌러 읽는다
+  const eyeIn = (e) => (e <= EYE_REF ? e : EYE_REF * Math.pow(e / EYE_REF, EYE_G));
+  const AX_GAMMA = 0.3; // 바탕 스탯을 싸움 축으로 읽을 때의 눌림(specFromGame)
+  const SP_K = [0, 0.7, 1, 1.3, 1.7];
+  const SPECIAL = [
+    { id: "force", tr: ["천생신력", "패왕지체", "마왕지체", "태양지체", "무골", "장대한 체구", "묵직한 손", "거인증", "통뼈"], myo: "강", foeGuard: 0.15, dmg: 1.1, sta: 0.06, tip: "막아도 밀려난다. 숨이 많이 든다." },
+    { id: "quick", tr: ["타고난 속근", "날랜 몸", "바람의 걸음", "그림자 같은 몸놀림", "가벼운 발", "뇌령지체", "발이 먼저 나감", "빠른 손목", "첫 수에 강함"], myo: "쾌", foeGuard: 0.1, wait: -1, tip: "상대가 자세를 잡기 전에 닿는다. 얕다." },
+    { id: "grit", tr: ["아픔을 모름", "고통에 익숙함", "불굴의 몸", "털고 일어남", "금강지체", "철골", "도검불침", "상처투성이 몸"], when: (me) => me.hp < 0.6, myo: "중", dmg: 1.25, expose: 0.08, tip: "다친 몸을 아끼지 않는다. 받을 틈은 줄어든다." },
+    { id: "rage", tr: ["광기", "분노하면 강해짐", "분노의 폭주", "불같음", "광검", "검귀", "궁지의 쥐", "위기에 강함", "뒷심"], when: (me) => me.hp < 0.5, myo: "강", dmg: 1.3, expose: 0.12, tip: "크게 들어간다. 대신 내 몸이 빈다." },
+    { id: "calm", tr: ["냉정", "흔들리지 않는 심지", "기다릴 줄 앎", "강심장", "얼음 같은 칼", "담력", "정정지체"], calm: 0.1, tip: "숨을 고르며 상대를 끝까지 본다. 다음 수를 받기가 훨씬 쉬워진다." },
+    { id: "dirty", tr: ["능청", "늙은 여우", "의심의 눈", "교활"], myo: "평", blur: 0.35, dmg: 0.6, tip: "눈을 흐려 상대의 다음 수가 빗나가게 한다. 떳떳한 수는 아니다." },
+    { id: "eye", tr: ["매의 눈", "눈썰미", "관찰안", "이목총명", "매서운 눈", "겹눈동자", "노강호", "실전형"], passive: 1 },
+    { id: "flee", tr: ["도망은 빠름", "겁", "도망친 아이"], when: (me) => me.hp < 0.4, flee: 0.15, tip: "등을 보이고 뛴다. 체면은 남지 않는다." },
+    { id: "qiblade", realm: 4, when: (me) => me.qi > 0.3, myo: "강", dmg: 1.3, qi: 0.15, pierce: 1, tip: "내력을 밖으로 뿜는다. 내공이 크게 든다." },
+    { id: "aura", realm: 6, when: (me, foe) => foe && foe.realm < me.realm, myo: "평", foeGuard: 0.3, dmg: 0.5, stag: 1, qi: 0.1, tip: "기세만으로 상대의 발을 묶는다. 위력은 약하다." },
+  ];
+  const SPECIAL_BY = Object.fromEntries(SPECIAL.map((x) => [x.id, x]));
+  // 나만의 수의 이름: 그 수를 내는 초식의 병기에 맞춘다(간·일합이 같이 쓴다)
+  const wKey = (form) => { const w = String((form && form.weapon) || ""); return ["검", "도", "창", "봉", "부", "편", "권", "장", "지", "조", "각", "퇴"].find((k) => w.includes(k)) || (w ? "검" : "권"); };
+  function specialName(id, form, short) {
+    const w = wKey(form), bare = /^(권|장|지|조|각|퇴)$/.test(w);
+    // 일합의 패는 세로로 짧게 쓴다
+    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: ({ 검: "검기", 도: "도기", 권: "권풍", 장: "장풍", 지: "지풍" })[w] || "내력뿜기", aura: "기세", calm: "지켜보기", flee: "달아나기" })[id] || "";
+    return ({
+      force: bare ? "막는 팔째 힘으로 밀어붙인다" : `${({ 검: "칼", 도: "칼", 창: "창대", 봉: "봉", 부: "도끼", 편: "채찍" })[w] || "병기"}째 힘으로 밀어붙인다`,
+      quick: "상대가 자세를 잡기 전에 파고든다",
+      grit: "상처를 무시하고 그대로 들어간다",
+      rage: "피를 보고 미친 듯이 몰아친다",
+      calm: "숨을 죽이고 끝까지 지켜본다",
+      dirty: "흙을 차올려 눈을 가린다",
+      flee: "등을 돌려 달아난다",
+      qiblade: ({ 검: "검기를 뿜어 벤다", 도: "도기를 실어 내리찍는다", 권: "권풍을 쏘아 보낸다", 장: "장풍을 쏘아 보낸다", 지: "지풍을 쏘아 보낸다" })[w] || "내력을 실어 뿜어낸다",
+      aura: "기세만으로 짓누른다",
+    })[id] || "";
+  }
+  // 게임 인물에게 열린 나만의 수(특성 이름과 등급, 경지)
+  function specialsOf(L, P) {
+    const out = [],
+      names = (P.traits || []).map((t) => (typeof t === "string" ? { n: t } : t));
+    for (const sp of SPECIAL) {
+      if (sp.realm != null) {
+        if ((P.realm || 0) >= sp.realm) out.push({ id: sp.id, k: 1 });
+        continue;
+      }
+      const t = names.find((x) => sp.tr.includes(x.n));
+      if (!t) continue;
+      const lv = L.TG && L.TG.lv && t.fx ? L.TG.lv(P, t) || 3 : 3;
+      out.push({ id: sp.id, k: SP_K[clamp(lv | 0, 1, 4)] });
+    }
+    return out;
+  }
+  const spOf = (f, id) => (f.specials || []).find((x) => x.id === id);
+  // 지금 고를 수 있는 나만의 수(화면이 묻는다). 이름은 화면이 병기에 맞춰 붙인다
+  function specialMoves(B, target = B.main) {
+    const me = B.fighters.me,
+      foe = B.fighters[target];
+    return (me.specials || [])
+      .map((x) => Object.assign({}, SPECIAL_BY[x.id], { k: x.k }))
+      .filter((sp) => sp && !sp.passive && (!sp.when || sp.when(me, foe)) && (!sp.flee || B.spec.canFlee) && (!sp.qi || me.qi >= sp.qi));
+  }
   // 예전 화면의 무게 이름을 묘리로 읽는다
   const W2M = { 속공: "쾌", 보통: "평", 강공: "강" };
   const MULT = [1, 1, 1.5, 2, 3, 5, 8, 15, 30],
@@ -707,7 +771,7 @@
           clamp(0.5 + 0.5 * lg(A.tec / d.ax.tec), 0.2, 1.5)
         : 0;
     const early = B.turn < 4 ? trSum(a, "early") : 0,
-      set = d.stance === "set" ? 0.08 : 0;
+      set = (d.stance === "set" ? 0.08 : 0) + (d.calm || 0) - (d.exposed || 0);
     let p;
     switch (guard) {
       case "막기":
@@ -773,7 +837,7 @@
     );
   }
   const canCounter = (B, d, a) =>
-    (d.readLv || 0) >= 1 || !!(viewOf(B, d, a) || {}).habitK;
+    (d.readLv || 0) >= 1 || !!(viewOf(B, d, a) || {}).habitK || !!spOf(d, "eye");
   const chanceWord = (p) =>
     p >= 0.8
       ? "거의 확실하다"
@@ -923,11 +987,23 @@
       note = "";
     a.open = 0;
     if (aim && lvOf(d, aim)) dmg *= 1 + 0.08 * lvOf(d, aim);
-    const p = guard
+    let p = guard
       ? Math.min(0.95, guardChance(B, a, d, mk, guard) + (learned ? 0.05 : 0))
       : a.mob
         ? Math.max(0.02, 0.08 - trSum(d, "mobHit"))
         : 0.08;
+    // 나만의 수: 받을 확률·위력·드러남(바로 앞 act에서 a.currentSpecial로 건넨다). 받는 쪽의 준비(calm)와 빈 몸(exposed)은 이 한 번으로 끝난다
+    const sp = a.currentSpecial;
+    a.currentSpecial = null;
+    d.calm = 0;
+    d.exposed = 0;
+    if (sp) {
+      if (guard) p = clamp(p - (sp.foeGuard || 0) * sp.k, 0.02, 0.95);
+      if (sp.pierce && guard === "막기" && a.qiLv >= d.qiLv) p = Math.min(p, 0.1);
+      if (sp.dmg) dmg *= sp.dmg > 1 ? 1 + (sp.dmg - 1) * sp.k : sp.dmg;
+      if (sp.expose) a.exposed = sp.expose * sp.k;
+      if (sp.blur && !hasTr(d, "맹인")) d.blur = clamp(sp.blur * sp.k, 0.05, 0.6);
+    }
     const ok = B.R() < p;
     const tactic = a.currentTactic;
     if (tactic) {
@@ -1030,7 +1106,7 @@
     }
     // 묘리의 남는 효과: 중은 상대를 굳힌다, 환은 상대의 눈을 홀린다
     if (dmg > 0) {
-      const s = stagger(a, d, mk);
+      const s = Math.max(stagger(a, d, mk) || 0, sp && sp.stag ? 1 : 0);
       if (s) e.stag = CON.stagger(d, s);
       if (mk === "환" && !hasTr(d, "맹인"))
         d.blur = clamp(
@@ -1087,20 +1163,20 @@
       [
         "막기",
         "완충",
-        "칼을 비스듬히 세우고 힘을 나누어 받는다",
-        "실패했던 정면 받기를 고쳤다. 충격을 줄이지만 숨을 더 쓴다",
+        "비스듬히 받아 힘을 나눈다",
+        "정면으로 받다 밀린 것을 고쳤다. 덜 다치지만 숨이 더 든다.",
       ],
       [
         "흘리기",
         "기다림",
-        "손이 먼저 나가지 않게 끝까지 기다려 흘린다",
-        "칼에 끌려갔던 경험을 살린다. 조금 늦게 움직인다",
+        "끝까지 기다렸다 흘린다",
+        "손이 먼저 나가 끌려간 것을 고쳤다. 대신 한 박자 늦다.",
       ],
       [
         "피하기",
         "사선",
-        "전에 물러난 쪽을 바꿔 사선으로 빠진다",
-        "같은 길로 물러나 따라잡힌 경험을 고쳤다",
+        "이번엔 사선으로 빠진다",
+        "같은 쪽으로 물러나다 따라잡힌 것을 고쳤다.",
       ],
     ];
     for (const [guard, strategy, name, tip] of defs) {
@@ -1132,9 +1208,9 @@
       list.push({
         name:
           most[0] === "막기"
-            ? "칼을 붙잡게 한 뒤 빈 쪽으로 바꿔 친다"
-            : "방금 받아 낸 장단을 바꾸어 친다",
-        tip: "상대가 두 번 이상 보인 대응을 이용한다. 상대도 이 변화를 다시 읽을 수 있다",
+            ? "막는 손을 끌어낸 뒤 빈 쪽을 친다"
+            : "받아 내던 장단을 바꿔 친다",
+        tip: "상대가 같은 식으로 여러 번 받았다. 그 버릇을 노린다.",
         tactic: "change",
         myo: owned(f, "변") ? "변" : "유",
         form,
@@ -1142,8 +1218,8 @@
     const repeated = Object.entries(mem.attacks).find(([, v]) => v >= 2);
     if (repeated)
       list.push({
-        name: "되풀이된 수가 끝나는 순간을 노린다",
-        tip: "직접 두 번 이상 본 수의 끝을 기다린다. 다음 차례가 조금 늦어진다",
+        name: "되풀이하는 수가 끝나는 틈을 노린다",
+        tip: "같은 수를 여러 번 봤다. 조금 기다렸다 친다.",
         tactic: "timing",
         myo: "평",
         form,
@@ -1154,8 +1230,8 @@
       );
     if (weak)
       list.push({
-        name: "상처 난 " + weak + " 쪽으로 움직임을 몰아간다",
-        tip: "확인한 상처 때문에 불편해진 움직임을 이용한다",
+        name: "상처 난 " + weak + " 쪽으로 몰아붙인다",
+        tip: "상처 때문에 굳은 움직임을 노린다.",
         tactic: "pressure",
         myo: owned(f, "쾌") ? "쾌" : "평",
         form,
@@ -1815,6 +1891,14 @@
         me.sta = clamp(me.sta - 0.03, 0, 1);
         if (tactic.tactic === "timing") wait += 1;
       }
+      const sp = choice.special && specialMoves(B, to).find((x) => x.id === choice.special);
+      if (sp) {
+        me.currentSpecial = sp;
+        if (sp.myo && owned(me, sp.myo)) mk = sp.myo;
+        me.sta = clamp(me.sta - (sp.sta || 0), 0, 1);
+        me.qi = clamp(me.qi - (sp.qi || 0), 0, 1);
+        wait += sp.wait || 0;
+      }
       spend(me, mk, form);
       const d = B.fighters[to];
       const guard = d ? decideGuard(B, d, me, mk) : null;
@@ -1831,6 +1915,8 @@
     ) {
       // 숨을 고르며 받을 자리를 잡는다: 숨이 돌아오고, 다음 받기가 조금 쉬워지고, 차례가 조금 빨리 돈다. 그사이 상대를 본다
       me.stance = choice.guard === "흘리기" && owned(me, "유") ? "유" : "set";
+      const cs = choice.special === "calm" && spOf(me, "calm");
+      if (cs) me.calm = SPECIAL_BY.calm.calm * cs.k;
       me.sta = clamp(me.sta + 0.22 * me.endur, 0, 1);
       me.chain = 0;
       wait -= 2;
@@ -1868,9 +1954,10 @@
       ev.push({ k: "item", who: "me", item: choice.item });
     } else if (choice.kind === "flee" && B.spec.canFlee) {
       const fast = Math.max(...foesOf(B, me).map((f) => f.ax.spd));
+      const fl = spOf(me, "flee");
       const ok =
         B.R() <
-        clamp(0.4 + 0.35 * lg((me.ax.spd * legF(me)) / fast), 0.08, 0.85);
+        clamp(0.4 + 0.35 * lg((me.ax.spd * legF(me)) / fast) + (fl ? SPECIAL_BY.flee.flee * fl.k : 0), 0.08, 0.9);
       ev.push({ k: ok ? "flee" : "stuck", who: "me" });
       if (ok) {
         B.over = { stage: "패", fled: true };
@@ -3074,7 +3161,9 @@
       fb = 100 * MULT[clamp(P.realm | 0, 0, 8)],
       S = new Proxy(S0, {
         // 34단계: P.st는 바탕이다. 겨루기는 예전 눈금(경지 배율 MULT, 마음 갈래는 깨달음 배율)으로 읽어 상대와 같은 잣대를 쓴다
-        get: (o, k) => (Number.isFinite(o[k]) && o[k] >= 0 ? o[k] * (L.MIND && L.MIND.has && L.MIND.has((L.STAT_BRANCH || {})[k]) ? Math.pow(1.25, P.enl || 0) : MULT[clamp(P.realm | 0, 0, 8)]) : fb),
+        // 2026-12-24 사용자: 특성 대개편이 경지와 따로 논다. 바탕 스탯을 그대로 곱하면 극 특성 하나가 한 축을 세 배 넘게 키워 한 경지 위를 이겼다(천무지체는 한 경지 위에게 열에 열).
+        // 굴림 싸움(engine/life.js wuwei)처럼 바탕은 거듭제곱으로 눌러 읽는다: 보통 사람(바탕 100)은 그대로, 세 배는 한 경지 걸음(1.5~1.7배) 안쪽. 경지 배율은 그대로 곱한다
+        get: (o, k) => (Number.isFinite(o[k]) && o[k] >= 0 ? 100 * Math.pow(Math.max(1, o[k]) / 100, AX_GAMMA) * (L.MIND && L.MIND.has && L.MIND.has((L.STAT_BRANCH || {})[k]) ? Math.pow(1.25, P.enl || 0) : MULT[clamp(P.realm | 0, 0, 8)]) : fb),
       }),
       bv = (k) => (L.BS && L.BS.v ? L.BS.v(P, k) : 50),
       sub = (...ks) => clamp(1 + (avg(...ks.map(bv)) - 50) / 600, 0.9, 1.15);
@@ -3175,11 +3264,13 @@
       forms,
       ax,
       traits,
+      specials: specialsOf(L, P),
       hurt,
       oldHurt,
       qiLv: L.QC && L.QC.lv ? L.QC.lv(P) : realmQi(P.realm),
       myos: myosOf(L, P),
-      eye: L.QC && L.QC.eye ? L.QC.eye(P) : 1,
+      // 눈(읽기 속도)도 바탕 스탯처럼 눌러 읽는다: 오성·근골이 끝없이 오르면서 눈이 열 배가 되어 한 경지 위 상대의 버릇을 몇 합 만에 읽었다(2026-12-24)
+      eye: eyeIn(L.QC && L.QC.eye ? L.QC.eye(P) : 1),
       wit: clamp(((P.apt || {}).오성 || 50) / 100, 0.2, 1.2),
       readLv: my.독 || 0,
       endur: L.BS && L.BS.endMul ? L.BS.endMul(P) : 1,
@@ -3722,6 +3813,9 @@
     seenOf,
     canCounter,
     specFromGame,
+    specialMoves,
+    specialName,
+    SPECIAL,
     applyResult,
     npcBody,
     myosOf,

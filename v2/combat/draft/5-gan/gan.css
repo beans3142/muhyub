@@ -10,7 +10,7 @@ body.paused * { animation-play-state: paused !important; }
 
 /* ---------- 상대 ---------- */
 .stage { position: fixed; inset: 0; }
-.foe { position: absolute; left: 50%; bottom: -2vh; height: calc(98vh * var(--hs, 1)); aspect-ratio: 531 / 1100; transform: translateX(-50%); transform-origin: 50% 100%; transition: transform .5s var(--ease), filter .6s; }
+.foe { position: absolute; left: 50%; bottom: 1vh; height: min(calc(92vh * var(--hs, 1)), 97vh);  /* 머리부터 발끝까지 화면 안(2026-12-24 사용자 화면에서 이탈, 예전 -2vh·98vh는 발이, 키 큰 상대는 머리까지 잘렸다). 나보다 아주 큰 상대만 화면 높이에서 멈춘다 */ aspect-ratio: 531 / 1100; transform: translateX(-50%); transform-origin: 50% 100%; transition: transform .5s var(--ease), filter .6s; }
 .foe img { width: 100%; height: 100%; display: block; filter: brightness(.42) contrast(1.15) drop-shadow(0 0 1px rgba(205, 215, 240, .55)) drop-shadow(14px -6px 22px rgba(150, 165, 200, .12)); animation: breathe 5s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes breathe { 50% { transform: scale(1.006, 1.012); } }
 .foe.near img { filter: brightness(.6) contrast(1.15) drop-shadow(0 0 2px rgba(225, 230, 250, .8)); }
@@ -178,7 +178,7 @@ body.frozen .lead { opacity: .8; }
 .label.box.to-l { text-align: left; }
 .label.box b { font-size: 17px; line-height: 1.45; }
 .label.box small { font-size: 12.5px; line-height: 1.45; margin-top: 4px; }
-.label.box em { position: absolute; right: 10px; top: 8px; margin: 0; font-size: 12px; letter-spacing: 0; }
+.label.box em { position: static; display: block; margin: 0 0 2px; font-size: 11.5px; letter-spacing: .04em; opacity: .85; } /* 초식 이름을 제목 위 한 줄로(예전엔 묘리 한 글자를 오른쪽 위에 겹쳐 두었다) */
 .label.box.hot { border-color: rgba(240, 215, 154, .7); background: rgba(22, 19, 15, .94); }
 #leads { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9; }
 #leads path { fill: none; stroke: rgba(232, 225, 210, .32); stroke-width: 1; opacity: 0; animation: label-in .45s var(--d) var(--ease) forwards; transition: stroke .2s, opacity .2s; }
