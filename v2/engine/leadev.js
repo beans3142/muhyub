@@ -127,11 +127,34 @@ LV.scene = function* (P, q, mo) {
   if (!ok(P, q.id, e, e.dead ? 'dead' : 'year', bondOf(P, q.id))) return;
   yield* LV.play(P, q.id, e, mo);
 };
-// 찾아가기: 그 사람의 장면이 남아 있으면 먼저 그 장면이 열린다. 한 해에 한 사람 한 번
+// 찾아가기. 차례: 만나 주는가(문턱) → 무거운 말감 → 남은 장면 → 가벼운 말감. 셋 다 없으면 false를 돌려주어 보통의 찾아가기 차림이 이어진다(engine/rapport.js visitNow)
+// 말감은 한 생에 한 번씩만 꺼낸다. 최근의 큰 일이 먼저 나오도록 무게(w)로 고른다
+const HEAVY = 5;
+const first = (c, l) => (l || []).find(x => !x.if || test(c, x.if)) || null;
+LV.door = function (P, n) { const id = n && n.v2id; return id ? first(ctx(P, id, n), (G.LEAD_DOOR || {})[id]) : null; };
+LV.topic = function (P, n) {
+  const id = n && n.v2id, s = st(P), c = ctx(P, id, n);
+  return ((G.LEAD_TOPIC || {})[id] || []).filter(t => s.done[`${id}:말감:${t.id}`] == null && (!t.if || test(c, t.if))).sort((a, b) => (b.w || 1) - (a.w || 1))[0] || null;
+};
+LV.side = function* (P, n, e, t, opt = {}) { // 사건이 아닌 짧은 자리(문턱·말감·선물). 돌려주는 값은 대본이 남긴 결말(~ out:낱말)
+  const c = ctx(P, n.v2id, n); Object.assign(c, { e: Object.assign({ t }, e), vars: opt.vars || {}, tags: new Set(opt.tags || []), dBond: 0 });
+  yield* run(P, c, e, { id: n.v2id, ev: e.id || t, title: t, bg: e.bg }); return c.out || null;
+};
 LV.visit = function* (P, n) {
-  const id = n && n.v2id; if (!id || !EV[id] || !P.v2 || st(P).yr[id] === P.year) return false;
-  const l = LV.list(P, id, 'visit'); if (!l.length) return false;
+  const id = n && n.v2id; if (!id || !P.v2 || !PERSON[id]) return false;
+  const s = st(P), d = LV.door(P, n);
+  if (d) { yield* LV.side(P, n, d, n.name); return true; }
+  const t = LV.topic(P, n), l = s.yr[id] === P.year ? [] : LV.list(P, id, 'visit');
+  if (t && ((t.w || 1) >= HEAVY || !l.length)) { s.done[`${id}:말감:${t.id}`] = P.year; yield* LV.side(P, n, t, n.name); return true; }
+  if (!l.length) return false;
   yield* LV.play(P, id, pickOne(P, l, spec), P.month); return true;
+};
+// 선물. 물건은 { n: 이름, tags: [낱말] }(v2/engine/bag.js). 주연의 대본이 없으면 null을 돌려주어 보통 반응이 이어진다
+LV.gift = function* (P, n, item) {
+  const id = n && n.v2id, l = (G.LEAD_GIFT || {})[id]; if (!l || !item) return null;
+  const c = ctx(P, id, n); c.tags = new Set(item.tags || []);
+  const g = first(c, l); if (!g) return null;
+  return (yield* LV.side(P, n, g, n.name, { vars: { gift: item.n }, tags: item.tags })) === '거절' ? '거절' : '받음';
 };
 // 용봉지회 앞뒤: 대회장에 온 주연 하나를 만난다. at 'before' | 'after'
 LV.tour = function* (P, when) {
@@ -229,7 +252,7 @@ function fill(c, t) {
   const V = { me: myName(c.P), call: callOf(c), fac: c.fac, force: c.force }; Object.assign(V, c.vars);
   return String(t).replace(/\{([a-z]+)(?::([가-힣]+))?\}/g, (m, k, j) => { if (V[k] == null) throw Error('대본의 이름 자리: ' + m); return j ? J(V[k], j) : V[k]; }).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.fem ? b : a));
 }
-LV.fill = fill;
+LV.fill = fill; LV.PERSON = PERSON; LV.callOf = callOf;
 
 // ---------- 결과 ----------
 function setFlag(P, id, k) { const s = st(P); (s.flag[id] = s.flag[id] || {})[k] = P.year; }
