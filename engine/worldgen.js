@@ -139,7 +139,10 @@ function words(f) {
 const SEAT_I = { 수장: 0, 장로: 1, 후계: 2 };
 // 경지(REALMS 번호: 2 이류, 3 일류, 4 절정, 5 초절정, 6 화경). 세력 위상과 자리가 정한다(메모리: 적 경지는 세력·직책으로)
 const BAND = { 3: { 수장: [5, 6], 장로: [5, 5], 후계: [4, 4] }, 2: { 수장: [4, 5], 장로: [4, 5], 후계: [3, 4] }, 1: { 수장: [3, 4], 장로: [3, 3], 후계: [2, 3] } };
-const band = (f, seat) => BAND[Math.min(3, Math.max(1, f.prestige || 1))][seat];
+// 대문파(2026-12-24 사용자): 장문인은 최소 화경, 장로는 60~80%가 초절정이고 나머지는 화경. 값은 [경지, 장로가 화경일 비율]이고 자리표(data/seat_realms.js)와 같다
+const GREAT = { nineTop: 0.4, nine: 0.3, clan5: 0.3, big: 0.2, demon: 0.38 };
+const greatOf = f => (G.SEAT_REALMS && GREAT[G.SEAT_REALMS.tierOf(f.def || f)]) || 0;
+const band = (f, seat) => { const b = BAND[Math.min(3, Math.max(1, f.prestige || 1))][seat]; return greatOf(f) && seat !== '후계' ? (seat === '수장' ? [6, 6] : [5, 6]) : b; };
 function makeName(R, f, sur) {
   const NS = G.NAME_STYLE, pk = a => a[Math.floor(R() * a.length)];
   if (!NS) return '무명';
@@ -157,7 +160,7 @@ function addPerson(ctx, f, seat, o = {}) {
   // 지어낸 이름은 살아 있는 사람과 겹치지 않게 다시 뽑는다(정해진 인물의 이름은 그대로)
   let nm = o.n; if (!nm) { const live = new Set(Object.values(W.people).filter(q => !q.dead && !q.gone).map(q => q.n)); for (let k = 0; k < 8; k++) { nm = makeName(R, f, f.cat === '세가' ? f.sur : null); if (!live.has(nm)) break; } }
   const p = { id: 'p' + (W.next++), n: nm, fid: f.id, seat, born: o.born != null ? o.born : y - age,
-    realm: o.realm != null ? o.realm : b[0] + (R() < 0.35 ? b[1] - b[0] : 0), nat, body: '멀쩡', debt: null, want: null, dead: null, gone: null, fixed: !!o.fixed, stuck: 0, ep: null, since: y };
+    realm: o.realm != null ? o.realm : b[0] + (R() < (seat === '장로' && greatOf(f) || 0.35) ? b[1] - b[0] : 0), nat, body: '멀쩡', debt: null, want: null, dead: null, gone: null, fixed: !!o.fixed, stuck: 0, ep: null, since: y };
   W.people[p.id] = p; (W.cast[f.id] = W.cast[f.id] || []).push(p.id);
   return p;
 }
@@ -193,13 +196,17 @@ function syncHead(ctx, f, y) {
   if (L.dies == null && heirs.length && !fixedCast(f)) {
     // 후계 다툼이 살아 있으면 앞선 쪽이, 아니면 나이 많은 쪽이 잇는다
     let h = arc && arc.lead && W.people[arc.lead] && !W.people[arc.lead].dead ? W.people[arc.lead] : heirs.slice().sort((a, b) => a.born - b.born)[0];
-    if (arc && h) finishSucc(ctx, arc, h, y, true);
+    // 대문파의 장문은 화경이라야 앉는다. 후계가 아직이면 화경인 장로가 자리를 맡고, 그런 장로도 없으면 물러나 있던 어른이 나온다
+    if (greatOf(f) && h.realm < 6) h = seatP(ctx, f, '장로').find(p => p.realm >= 6) || null;
+    if (h) {
+    if (arc && h.seat === '후계') finishSucc(ctx, arc, h, y, true); else if (arc) { arc.done = y; arc.how = '흐지부지'; }
     const old = L.name;
     h.seat = '수장'; L.name = h.n; L.age = y - h.born;
     const ls = ctx.leaders[f.id]; if (ls && ls.length) ls[ls.length - 1].name = h.n;
     // 세계 모의가 그해 새 수장 이름으로 남긴 글을 실제로 이은 사람으로 고친다
     for (const e of ctx.ev) if (e.y === y && e.f === f.id && e.t && e.t.includes(old)) e.t = e.t.split(old).join(h.n);
     return;
+    }
   }
   const b = band(f, '수장');
   addPerson(ctx, f, '수장', { n: L.name, born: y - (L.age || 50), fixed: L.dies != null, realm: b[1] });

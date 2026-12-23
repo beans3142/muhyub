@@ -30,14 +30,15 @@ PT.why = function (P, n) {
   const f = I().facDef(n.fid) || facOf(P) || {}, lad = f.lad || 'sect', house = ['sect', 'clan'].includes(lad), age = n.age || 0, c = cellOf(n), g = n.gr || {}, dis = has(n, ['제자']);
   const stuck = P.year - (g.up || n.since || P.year), tal = n.tal == null ? 0.74 : n.tal, heart = n.apt ? n.apt.심성 : 35 + tal * 32 + (strH(`${P.seed}|${n.id}|${n.name}심성`) + strH(`${P.seed}|${n.id}|심성${n.name}`) - 1) * 17, monk = f.rel === '불', w = {};
   if (age < 17) return w;
+  const boss = !!P.force || !!(P.member && P.flags && P.flags.leader === P.member.fid); // 내가 그 문의 주인이면 내보내고 내쫓는 일은 남이 정하지 않는다
   if (g.maim && g.hurt > 0) w.hurt = 6;                                                            // 크게 다친 몸
   if (house && age >= 27 && age <= 50 && c >= 7 && c <= 14 && stuck >= 4) w.dojo = 0.7 + stuck * 0.12;                     // 벽 앞에서 여러 해
   if (house && age >= 32 && age <= 56 && c >= 11 && c <= 16 && !monk) w.secular = 0.7 + (c - 11) * 0.25 + (stuck >= 4 ? 0.4 : 0);    // 한 자리 할 만큼 자랐는데 위에 자리가 없다
   if (age <= 38 && c <= 10 && !monk && !['demon'].includes(lad)) w.trade = 0.5 + Math.max(0, 0.8 - tal) * 2 + (stuck >= 3 ? 0.4 : 0);     // 집안의 일
   if (!monk && !n.married && age >= 19 && age <= 34) w.wed = lad === 'clan' && n.sex !== 'f' ? 0.25 : 0.8;                  // 세가의 아들은 집에 남는다
   if (monk && !dis && age >= 18 && age <= 42) w.laic = 0.9 + (heart < 52 ? 0.6 : 0);                                              // 계를 지키지 못하는 마음
-  if (!dis && age >= 25 && age <= 52 && c >= 9) w.post = 0.45 + (heart >= 58 ? 0.4 : 0);                                              // 믿고 내보낼 만한 사람
-  if (house && !dis && age >= 18 && age <= 42 && heart < 56) w.expel = 0.35 + (56 - heart) * 0.05 + (g.slump ? 0.5 : 0);               // 참지 못하는 성미
+  if (!boss && !dis && age >= 25 && age <= 52 && c >= 9) w.post = 0.45 + (heart >= 58 ? 0.4 : 0);                                              // 믿고 내보낼 만한 사람
+  if (!boss && house && !dis && age >= 18 && age <= 42 && heart < 56) w.expel = 0.35 + (56 - heart) * 0.05 + (g.slump ? 0.5 : 0);               // 참지 못하는 성미
   const done = st(P).log.map(x => x.k); for (const k in w) { const m = done.filter(x => x === k).length; if (m) w[k] *= [1, 0.15, 0.03][Math.min(2, m)]; } // 한 생에 같은 이별이 되풀이되지 않는다
   return w;
 };
@@ -92,7 +93,7 @@ function plan(P, n, k) {
 function varsOf(P, n, k) {
   const p = plan(P, n, k), f = I().facDef(n.parted ? n.parted.from : n.fid) || facOf(P) || {}, clan = f.lad === 'clan', me = P.dharma || P.name, rel = n.parted ? n.parted.rel : (n.rels || []).find(r => UP.concat(DOWN, SAME, ['제자']).includes(r)), fem = P.sex === 'f';
   const given = me.length >= 3 ? me.slice(me.length >= 4 ? 2 : 1) : me, call = UP.includes(rel) ? (fem ? '사매' : '사제') : DOWN.includes(rel) ? (fem ? '사저' : '사형') : rel === '제자' ? '스승님' : given;
-  return { name: n.name, call, title: UP.includes(rel) ? rel : n.name, at: p.an, org: p.org || '', job: p.job, kin: p.kin, gate: clan ? '대문' : '산문', main: clan ? '본가' : f.lad === 'sect' ? '본산' : '총단', house: clan ? '본가' : '사문', teacher: clan ? '교두님' : '사부님', kids: clan ? '아이들' : '동자들',
+  return { name: n.name, call, title: UP.includes(rel) ? rel : n.name, at: p.an, org: p.org || '', job: p.job, kin: p.kin, gate: clan ? '대문' : '산문', main: clan ? '본가' : f.lad === 'sect' ? '본산' : '총단', house: clan ? '본가' : '사문', teacher: rel === '제자' ? '연무장 교두님' : clan ? '교두님' : '사부님', kids: clan ? '아이들' : '동자들',
     inlaw: n.sex === 'f' ? '시댁' : '처가', ride: n.sex === 'f' ? '가마' : '말', thief: n.sex === 'f' ? '아주머니' : '아저씨', hair: n.sex === 'f' ? '쪽' : '상투' };
 }
 const FORT = ['기욺', '버팀', '번창'];

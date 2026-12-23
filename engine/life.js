@@ -7694,7 +7694,9 @@ function trainRise(P, n, sameHouse, quiet) {
 LIFE.riseNews = (P, n) => { n.shown = Math.max(n.shown || 0, n.realm); newsOf(P, n, LIFE.GROW.news(P, n)); };
 LIFE.realmCapOf = realmCap;
 // 화경의 빈자리: 그 시대에 함께 설 수 있는 만큼만(topSeats). 서른 전에는 오르지 못한다
-LIFE.hwaOpen = (P, n) => (n.age || 0) >= 40 && (P.realm >= 6 ? 1 : 0) + P.bonds.filter(x => x !== n && x.alive && x.realm >= 6).length < topSeats(P)[6];
+// 대문파의 쉰 넘은 어른은 그 문파의 자리에 앉는 것이라 이 수에 걸리지 않는다. 장로 셋 가운데 하나쯤이 화경이라는 비율은 성장 규칙이 지킨다(2026-12-24 사용자, docs/v2-growth.md)
+const GREAT_TIER = ['nineTop', 'nine', 'clan5', 'big', 'demon', 'league'];
+LIFE.hwaOpen = (P, n) => (n.age || 0) >= 50 && !!n.fid && !!G.SEAT_REALMS && GREAT_TIER.includes(G.SEAT_REALMS.tierOf(facDef(n.fid))) || (n.age || 0) >= 40 && (P.realm >= 6 ? 1 : 0) + P.bonds.filter(x => x !== n && x.alive && x.realm >= 6).length < topSeats(P)[6];
 function npcLife(P, n) {
   if (n.saga || n.captive) return;
   capRealm(P, n);

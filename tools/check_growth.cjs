@@ -17,7 +17,7 @@ const share = (l, f) => l.length ? l.filter(f).length / l.length : 0;
 function raise(fid, size, seed, o = {}) {
   const P = { seed, year: 1400, age: 30, realm: 0, stage: 0, R: LIFE.rng(seed), bonds: [], flags: {}, log: [], alive: true }, hist = {}, open = LIFE.hwaOpen; LIFE.hwaOpen = () => true;
   for (let i = 0; i < size; i++) P.bonds.push({ id: `g${seed}_${i}`, name: `사람${i}`, role: '제자', rels: ['옛 동문'], fid, age: 10, realm: 0, stage: 0, martial: true, alive: true, seat: o.seat, tal: o.tal });
-  for (let y = 0; y < 66; y++) {
+  for (let y = 0; y < 71; y++) {
     P.year++; for (const n of P.bonds) { n.age++; if (o.fights && n.age >= 18 && n.age <= 50 && y % o.fights === 0) GR.fought(P, n, { win: (y / o.fights) % 3 !== 0, gap: 0, real: true, me: false }); }
     GR.year(P); for (const n of P.bonds) if (n.gr.hwa) { delete n.gr.hwa; n.realm = 6; n.stage = 0; n.seatLv = 6; } // 게임에서는 life.js의 seatUp이 자리와 함께 올린다
     hist[10 + y + 1] = P.bonds.map(n => n.gr.c);
@@ -39,8 +39,22 @@ if (PART === 1) {
   near(g.gen3, 5, 1.5, '구파 삼대제자'); need(share(g.gen3, c => c >= 9) <= 0.12, '구파 삼대제자의 일류는 드물다');
   near(g.gen2, 10, 1, '구파 이대제자'); need(share(g.gen2, c => c >= 12) >= 0.03 && share(g.gen2, c => c >= 12) <= 0.25, `구파 이대제자의 절정은 열에 하나쯤 (${pct(share(g.gen2, c => c >= 12))})`);
   near(g.gen1, 13, 1, '구파 일대제자'); need(share(g.gen1, c => c >= 9 && c < 12) >= 0.05 && share(g.gen1, c => c >= 9 && c < 12) <= 0.35, `구파 일대제자의 일류는 다섯에 하나쯤 (${pct(share(g.gen1, c => c >= 9 && c < 12))})`);
-  near(g.elder, 16, 1, '구파 장로'); need(share(g.elder, c => c >= 18) <= 0.25, `장로의 화경은 한둘이다 (${pct(share(g.elder, c => c >= 18))})`);
-  need(med(g.head) >= 17 && med(g.head) <= 19, `구파 수장: 가운데 ${nm(med(g.head))} (문서 초절정 극~화경 완숙)`);
+  need(share(g.elder, c => c >= 15) === 1, '구파 장로는 모두 초절정 이상');
+  // 대문파의 어른(2026-12-24 사용자): 장로는 화경이 20~40%이고 나머지는 초절정, 태상장로는 화경이 60~80%이고 나머지는 초절정 극, 장문인은 최소 화경.
+  // 이백마흔 가운데 쉰여덟에 가장 높던 스물을 장로로 보고, 그 스물이 일흔을 넘긴 모습을 태상장로로 본다. 장문인은 예순 무렵 으뜸이다. 씨앗 셋을 합친다
+  console.log(' 대문파의 어른'); const big1 = FACTIONS.find(d => SEAT_REALMS.tierOf(d) === 'big').id, all = { e: [], t: [], h: [] };
+  for (const [k, fid] of [['천하 대종', 'shaolin'], ['구파', 'huashan'], ['세가', 'namgung'], ['대형 문파', big1]]) {
+    const e = [], t = [], h = []; for (const sd of [71, 72, 73]) { const { hist: x } = raise(fid, 240, sd), who = x[58].map((v, n) => [v, n]).sort((a, b) => b[0] - a[0]).slice(0, 20).map(v => v[1]); for (const a of [52, 58, 64, 70]) e.push(...seatOf(x, [a], 20 / 240)); for (const a of [72, 76, 80]) t.push(...who.map(n => x[a][n])); h.push(...[56, 60, 64].map(a => Math.max(...x[a]))); }
+    line(`${k} 장로`, e); line(`${k} 태상장로`, t); line(`${k} 장문인`, h); all.e.push(...e); all.t.push(...t); all.h.push(...h);
+    need(share(e, c => c >= 18) >= 0.1 && share(e, c => c >= 18) <= 0.45 && share(t, c => c >= 18) >= 0.5 && share(t, c => c >= 18) <= 0.9, `${k}: 장로의 화경 ${pct(share(e, c => c >= 18))}, 태상장로의 화경 ${pct(share(t, c => c >= 18))} (한 곳만 보면 폭을 조금 넓게)`);
+  }
+  need(share(all.e, c => c >= 18) >= 0.2 && share(all.e, c => c >= 18) <= 0.4, `대문파 장로의 화경 ${pct(share(all.e, c => c >= 18))} (기준 20~40%)`);
+  need(share(all.t, c => c >= 18) >= 0.6 && share(all.t, c => c >= 18) <= 0.8 && share(all.t, c => c < 17) <= 0.05, `태상장로의 화경 ${pct(share(all.t, c => c >= 18))} (기준 60~80%), 초절정 극 아래 ${pct(share(all.t, c => c < 17))}`);
+  need(share(all.h, c => c >= 18) >= 0.9, `대문파에서 예순 무렵 으뜸인 사람이 화경 ${pct(share(all.h, c => c >= 18))} (자리에 앉는 것은 화경이 된 뒤다)`);
+  // 자리표에서 뽑은 사람도 같은 비율이어야 한다
+  const rs = LIFE.rng(3), dr = (fid, role, a) => Array.from({ length: 1500 }, () => SEAT_REALMS.draw(SEAT_REALMS.band(FACTIONS.find(d => d.id === fid), role, a), rs));
+  for (const fid of ['shaolin', 'huashan', 'namgung', big1]) { const clan = fid === 'namgung', e = dr(fid, '장로', 60), t = dr(fid, clan ? '태상가주' : '태상장로', 78), h = dr(fid, clan ? '가주' : '장문인', 58), y = l => share(l, c => c >= 18);
+    need(y(e) >= 0.18 && y(e) <= 0.42 && e.every(c => c >= 15) && y(t) >= 0.58 && y(t) <= 0.82 && t.every(c => c >= 17) && y(h) === 1, `자리표 ${fid}: 장로 화경 ${pct(y(e))}, 태상 화경 ${pct(y(t))}, 수장 화경 ${pct(y(h))}`); }
   need(Math.max(...g.u30) <= 15, `서른 전 가장 높은 사람 ${nm(Math.max(...g.u30))} (문서 초절정 초입)`);
   // 장로 수: 삼대제자 삼백(열다섯~스물하나)인 구파라면 한 해에 마흔셋이 들고, 일대제자 마흔(서른~쉰)이면 한 해 치에서 둘이 남는다(docs/v2-faction-table.md 화산 정원). 쉰을 넘겨 살아 있는 절반 가운데 초절정에 닿은 사람을 센다
   const stay = raise('huashan', 240, 71).hist[60].sort((x, y) => y - x).slice(0, Math.round(240 * 2 / 43)), eld = stay.filter(c => c >= 15).length / 240 * 43 * 20 * 0.5;
@@ -72,12 +86,12 @@ for (let i = PART - 1; i < N; i += OF) {
   for (const q of V2_PEERS) { const s = ctx.v2.people[q.id]; if (s && s.gr && s.gr.c != null && s.diedY == null && !/^없음/.test(q.art || '')) { const c = s.gr.c, f = (s.gr.log || []).length; diff[f >= 2 ? '겪음' : '안겪음'].push(c); if (c >= 18) own++; } }
 }
 for (const b of ['스물 전', '이십대', '서른~마흔넷', '마흔다섯~쉰아홉', '예순 이상']) if (age[b]) line(b, age[b]);
-console.log(`  표가 있는 사람이 설계에서 벗어난 폭: 가장 뒤 ${Math.min(...dev).toFixed(1)}칸, 가장 앞 ${Math.max(...dev).toFixed(1)}칸, 한 칸 넘게 벗어난 사람 ${pct(share(dev, d => Math.abs(d) >= 1))}`);
+console.log(`  표가 있는 사람이 설계에서 벗어난 폭: 가장 뒤 ${Math.min(...dev).toFixed(1)}칸, 가장 앞 ${Math.max(...dev).toFixed(1)}칸, 한 칸 넘게 벗어난 사람 ${pct(share(dev, d => Math.abs(d) >= 1))}, 반 칸 넘게 ${pct(share(dev, d => Math.abs(d) >= 0.5))} (${dev.length}명)`);
 if (elders.length) line('세계의 장로', elders);
 for (const k of ['겪음', '안겪음']) if (diff[k].length) line(`또래 1560 ${k}`, diff[k]);
 need(badH === 0, `설계에 없는 현경 ${badH}명`); need(own === 0, `표 없는 또래의 화경 ${own}명`);
 need(share(age.이십대 || [0], c => c >= 16) === 0, `이십대의 초절정 완숙 이상 ${pct(share(age.이십대 || [0], c => c >= 16))}`);
-need(share(dev, d => Math.abs(d) >= 1) > 0.02 && share(dev, d => Math.abs(d) >= 2.5) < 0.1, '설계의 기울기는 지키되 생마다 앞서고 뒤처진다');
+need(share(dev, d => Math.abs(d) >= 0.5) > 0.05 && share(dev, d => Math.abs(d) >= 2.5) < 0.1, '설계의 기울기는 지키되 생마다 앞서고 뒤처진다');
 need(rises > 0, `목숨을 건 싸움의 기록이 있는 인연 ${rises}/${people}`);
 need(true, `⑤ 성장 기록을 지운 옛 저장으로 이어 간 생 ${Math.ceil(lives / 4)}판이 멈추지 않았다`);
 if (fail.length) { console.log(`실패 ${fail.length}건`); process.exit(1); } console.log('검사 통과');

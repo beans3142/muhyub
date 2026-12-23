@@ -22,16 +22,16 @@ const HWA = 18, HYEON = 21, JEOL = 12;
 
 // ---------- 걸음 ----------
 // 보통 재질(60)의 사람이 구파의 가르침을 받으며 한창때 한 해에 딛는 걸음. 높을수록 좁다. 화경의 벽(17 위)은 세월만으로는 거의 움직이지 않는다
-const STEP = [[3, 0.72], [6, 0.62], [9, 0.46], [12, 0.31], [15, 0.2], [17, 0.1], [18, 0.1], [21, 0.03]];
+const STEP = [[3, 0.72], [6, 0.62], [9, 0.46], [12, 0.31], [15, 0.2], [17, 0.1], [18, 0.15], [21, 0.03]];
 const stepOf = l => { for (const [top, v] of STEP) if (l < top) return v; return 0; };
 // 나이. 스물 안팎이 가장 빠르고 쉰을 넘으면 더디다. 내공은 늙어도 쌓인다. 몸은 예순다섯부터 내려앉는다(화경에 든 몸은 늙음이 더디다)
 const AGE = a => a < 8 ? 0.35 : a < 12 ? 0.75 : a < 28 ? 1.05 : a < 36 ? 0.95 : a < 46 ? 0.78 : a < 56 ? 0.58 : a < 66 ? 0.4 : 0.22;
 // 어디서 배우는가. 구파의 정식 제자를 1로 본다
-const PLACE = { nineTop: 1.05, nine: 1, clan5: 1, league: 0.97, demon: 1.14, cult: 0.98, union: 0.84, big: 0.94, assassin: 0.84, gangBig: 0.78, mid: 0.84, midClan: 0.86, guard: 0.74, small: 0.68, escort: 0.66, hao: 0.62, gang: 0.62, dojo: 0.6, bandit: 0.58 };
+const PLACE = { nineTop: 1.025, nine: 1, clan5: 1, league: 0.97, demon: 1.14, cult: 0.98, union: 0.84, big: 0.98, assassin: 0.84, gangBig: 0.78, mid: 0.84, midClan: 0.86, guard: 0.74, small: 0.68, escort: 0.66, hao: 0.62, gang: 0.62, dojo: 0.6, bandit: 0.58 };
 const SEAT = { direct: 1.1, lay: 0.74, member: 0.8, bottom: 0.55, kid: 0.9 };
 const FREE = 0.46;
 // 이끌어 줄 사람이 있는 높이(칸). 스승보다 높은 데는 혼자 더듬어 오른다. 작은 문파의 천재가 초절정 앞에서 멈추는 까닭이다
-const GUIDE = { nineTop: 18, nine: 18, clan5: 18, league: 18, demon: 18, cult: 15, union: 15, big: 16, assassin: 14, gangBig: 14, mid: 14, midClan: 14, guard: 14, small: 11, escort: 12, hao: 11, gang: 11, dojo: 9, bandit: 9 };
+const GUIDE = { nineTop: 18, nine: 18, clan5: 18, league: 18, demon: 18, cult: 15, union: 15, big: 18, assassin: 14, gangBig: 14, mid: 14, midClan: 14, guard: 14, small: 11, escort: 12, hao: 11, gang: 11, dojo: 9, bandit: 9 };
 const GUIDE_FREE = 8, ALONE = 0.42;
 // 바탕. 60이 보통 재질이다. 축마다 보는 것이 다르다: 몸은 근골, 깨달음은 오성, 내공은 심성과 심법의 격
 const apF = v => Math.pow(clamp(v, 20, 110) / 60, 1.35);
@@ -44,6 +44,8 @@ const isLate = n => (n.traits || []).some(t => (typeof t === 'string' ? t : t &&
 
 // 경지의 문턱. 한 칸짜리 벽 앞에서는 걸음이 반으로 준다. 실전과 가르침만은 벽 앞에서도 그대로 든다
 const wall = l => l >= 11 && (l % 3) >= 2 ? 0.6 : 1;
+// 화경의 벽은 사람마다 두께가 다르다. 세월만으로 넘는 사람도 있고 끝내 못 넘고 초절정 극에 머무는 사람도 있다. 못 넘던 벽을 넘기는 것은 실전과 가르침이다
+const breakOf = (u, apt) => (u < 0.3 ? 0.08 : 0.25 + 2 * Math.pow((u - 0.3) / 0.7, 1.5)) * clamp(apt / 62, 0.7, 1.4);
 // 세 축이 함께 닿은 곳. 절정 아래에서는 내공이 막지 않는다
 const joint = g => { const eb = Math.min(g.e, g.b); return eb < JEOL ? eb : Math.min(eb, Math.max(g.q, JEOL - 0.01)); };
 const lowest = g => { const j = joint(g); return g.e <= j + 1e-9 ? 'e' : g.b <= j + 1e-9 ? 'b' : 'q'; };
@@ -53,7 +55,7 @@ function yearOf(g, o) {
   const a = o.age, ag = o.late ? clamp(AGE(a) * (a < 30 ? 0.75 : a < 60 ? 1.6 : 1.4), 0, 1.2) : AGE(a);
   const hurt = g.hurt > 0 ? 0.45 : 1, slump = g.slump > 0 ? 0.6 : 1, drive = g.drive > 0 ? 1.35 : 1;
   const low = lowest(g), tr = o.tr || [1, 1, 1], lk = 0.65 + 0.7 * o.u('해');
-  const one = (k, v, f) => { const l = g[k]; if (l >= o.cap) return; g[k] = Math.min(o.cap, l + stepOf(l) * wall(l) * (l >= (o.guide == null ? 17 : o.guide) ? ALONE : 1) * ag * o.nur * f * v * lk * hurt * slump * drive * (k === low ? 1.2 : 1) * (0.85 + 0.3 * o.u(k))); };
+  const one = (k, v, f) => { const l = g[k]; if (l >= o.cap) return; g[k] = Math.min(o.cap, l + stepOf(l) * wall(l) * (l >= (o.guide == null ? 17 : o.guide) ? ALONE : 1) * (l >= 17 ? (o.brk == null ? 1 : o.brk) * (a >= 66 ? 0.9 : 1) : 1) * ag * o.nur * f * v * lk * hurt * slump * drive * (k === low ? 1.2 : 1) * (0.85 + 0.3 * o.u(k))); };
   one('e', tr[1], apF(o.apt[1]));
   one('b', tr[2], apF(o.apt[0]));
   one('q', tr[0], apF(o.apt[2] * 0.6 + o.apt[1] * 0.25 + o.apt[0] * 0.15) * artF(o.g) * (a >= 46 ? 1.5 : 1));
@@ -179,7 +181,7 @@ function note(g, y, k, win, w) { (g.log = g.log || []).push([y, k, win ? 1 : 0, 
 
 // ---------- 아는 사람의 한 해 ----------
 const TRAINS = n => n.martial === true || (n.martial == null && (n.realm || 0) > 0) || rels(n, ['제자']);
-const envOf = (P, n, y) => ({ age: n.age == null ? 30 : n.age, nur: nurture(P, n), guide: guideOf(P, n), apt: aptOf(P, n), g: n.g, tr: traitF(n), late: isLate(n), cap: capOf(P, n), u: rnd(P, n, y) });
+const envOf = (P, n, y) => ({ brk: breakOf(strH(`${P.seed}|${n.id != null ? n.id : n.name}|화경의 벽`), aptOf(P, n)[1]), age: n.age == null ? 30 : n.age, nur: nurture(P, n), guide: guideOf(P, n), apt: aptOf(P, n), g: n.g, tr: traitF(n), late: isLate(n), cap: capOf(P, n), u: rnd(P, n, y) });
 // 한 사람의 한 해. 경지가 올랐으면 true
 GR.step = function (P, n, o = {}) {
   if (!n || n.alive === false || n.beast || n.legend) return false;

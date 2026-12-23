@@ -10,13 +10,17 @@ const RN = ['범인', '삼류', '이류', '일류', '절정', '초절정', '화�
 // '절정 완숙' → 13, '절정' → 그 경지의 가운데(13)
 const at = s => { const [r, t] = String(s).split(' '); const ri = RN.indexOf(r); if (ri < 0) throw new Error('자리표 경지: ' + s); return ri === 0 ? 0 : ri * 3 + (t == null ? 1 : SN.indexOf(t)); };
 const row = (lo, mode, hi, age) => ({ lo: at(lo), mode: at(mode), hi: at(hi), age });
+// 칸마다 비율을 정해 둔 자리. w는 { '초절정 완숙': 35, … }(합은 상관없다). 가장 흔한 칸이 mode가 된다
+const mix = (w, age) => { const l = Object.entries(w).map(([k, v]) => [at(k), v]).sort((a, b) => a[0] - b[0]); return { lo: l[0][0], mode: l.reduce((a, b) => b[1] > a[1] ? b : a)[0], hi: l[l.length - 1][0], age, w: l }; };
 
 // ---------- 집단의 층 ----------
+// 대문파의 어른(2026-12-24 사용자): 장로는 60~80%가 초절정이고 나머지는 화경, 태상장로는 20~40%가 초절정 극이고 나머지는 화경, 장문인은 최소 화경이다.
+// 대문파는 구파일방, 오대세가, 대형 문파다(v2-scale 4절). 강한 곳일수록 화경이 많다: 천하 대종 60, 구파와 세가 70, 대형 문파 80
 // 구파일방(정본). 다른 층은 여기서 반 칸(한두 단계)씩 내려가거나, 문서가 따로 정한 자리는 따로 적는다
 const NINE = {
-  head: row('초절정 극', '화경 초입', '화경 완숙', [50, 66]),        // 수장: 구파의 절반쯤이 화경
-  retired: row('초절정 극', '화경 초입', '화경 극', [70, 88]),       // 태상장로·원로
-  elder: row('초절정 초입', '초절정 완숙', '화경 초입', [50, 72]),   // 장로: 대부분 초절정 완숙, 가장 센 한둘이 화경 초입
+  head: mix({ '화경 초입': 60, '화경 완숙': 40 }, [50, 66]),         // 수장: 최소 화경
+  retired: mix({ '초절정 극': 30, '화경 초입': 37, '화경 완숙': 25, '화경 극': 8 }, [70, 88]), // 태상장로·원로
+  elder: mix({ '초절정 초입': 15, '초절정 완숙': 35, '초절정 극': 20, '화경 초입': 24, '화경 완숙': 6 }, [50, 72]), // 장로
   officer: row('초절정 초입', '초절정 초입', '초절정 완숙', [45, 60]), // 전주·당주·원주·분타주
   gen1: row('일류 극', '절정 초입', '초절정 완숙', [30, 50]),        // 일대제자: 대부분 절정, 다섯에 하나 일류 극, 맨 위 초절정 완숙
   gen2: row('이류 극', '일류 초입', '절정 완숙', [20, 32]),          // 이대제자: 대부분 일류, 열에 하나 절정(용봉지회 본선)
@@ -34,15 +38,21 @@ const T = {};
 T.nine = NINE;
 // 소림·무당: 천하 대종이라 같은 자리가 조금 위다(2026-12-09 사용자). 끝은 그대로 두고 가장 흔한 칸만 한 단계 올린다(끝까지 올리면 이대제자 셋에 하나가 절정이 된다)
 const lift = (base, k, keep = []) => { const o = {}; for (const [s, r] of Object.entries(base)) o[s] = keep.includes(s) ? r : { lo: r.lo, mode: Math.min(r.hi, r.mode + k), hi: r.hi, age: r.age }; return o; };
-T.nineTop = lift(NINE, 1, ['head', 'retired']);
+T.nineTop = Object.assign(lift(NINE, 1), {
+  head: mix({ '화경 초입': 45, '화경 완숙': 55 }, [50, 66]), retired: mix({ '초절정 극': 20, '화경 초입': 38, '화경 완숙': 31, '화경 극': 11 }, [70, 88]),
+  elder: mix({ '초절정 초입': 10, '초절정 완숙': 29, '초절정 극': 21, '화경 초입': 31, '화경 완숙': 9 }, [50, 72]),
+});
 // 오대세가(v2-jeongpa 2절 「오대세가」): 직계는 같은 나이 문파 제자보다 반 칸 위, 가솔 무사는 반 칸 아래
 T.clan5 = Object.assign({}, NINE, {
-  head: row('초절정 극', '화경 초입', '화경 완숙', [48, 66]), elder: row('초절정 초입', '초절정 완숙', '화경 초입', [50, 72]),
+  head: Object.assign({}, NINE.head, { age: [48, 66] }),
   officer: row('초절정 초입', '초절정 초입', '초절정 완숙', [40, 58]), unit: row('절정 초입', '절정 완숙', '절정 극', [32, 50]),
   member: row('삼류 완숙', '이류 극', '일류 극', [18, 45]), // 가솔 무사
 });
-// 대형 문파(새외 대문파 포함): 구파보다 반 칸쯤 낮다. 수장은 초절정 극이 많다
-T.big = shift(NINE, 1, { head: row('초절정 완숙', '초절정 극', '화경 초입', [50, 66]) });
+// 대형 문파(새외 대문파 포함): 구파보다 반 칸쯤 낮다. 수장은 화경 초입이 많다
+T.big = shift(NINE, 1, {
+  head: mix({ '화경 초입': 80, '화경 완숙': 20 }, [50, 66]), retired: mix({ '초절정 극': 40, '화경 초입': 40, '화경 완숙': 20 }, [70, 88]),
+  elder: mix({ '초절정 초입': 25, '초절정 완숙': 37, '초절정 극': 18, '화경 초입': 20 }, [50, 72]),
+});
 // 중형 문파(v2-scale 7절): 문주 초절정 초입~완숙, 장로·사형제 절정 극~초절정 초입, 당주 절정 완숙~극, 대주 절정 초입~완숙, 조장 일류 완숙~극, 제자 삼류~일류
 T.mid = {
   head: row('초절정 초입', '초절정 초입', '초절정 완숙', [48, 66]), retired: row('절정 극', '초절정 초입', '초절정 완숙', [68, 85]),
@@ -77,7 +87,7 @@ T.league = {
 // 천마신교(v2-world-150 4절 「교의 짜임」). 마공으로 한 칸쯤 빨리 오른다
 T.demon = {
   head: row('화경 완숙', '화경 극', '화경 극', [50, 75]), second: row('화경 극', '화경 극', '화경 극', [50, 75]), // 좌우사·대호법(교주는 세계 인물)
-  retired: row('화경 초입', '화경 초입', '화경 완숙', [65, 88]), elder: row('초절정 극', '초절정 극', '화경 초입', [48, 72]), // 장로·궁주
+  retired: mix({ '초절정 극': 20, '화경 초입': 48, '화경 완숙': 32 }, [65, 88]), elder: mix({ '초절정 극': 62, '화경 초입': 38 }, [48, 72]), // 장로·궁주
   hall: row('초절정 극', '초절정 극', '초절정 극', [45, 62]), // 각주
   officer: row('초절정 초입', '초절정 초입', '초절정 완숙', [40, 58]), // 당주·단주
   guard: row('초절정 완숙', '초절정 극', '화경 초입', [40, 60]), // 천마호위
@@ -234,7 +244,7 @@ function band(f, role, age) {
   const tier = tierOf(f), r = String(role || '');
   if (tier) {
     let seat = seatOf(r, tier, age), tb = T[tier];
-    if (seat === 'direct') { const b = tb[genOfAge(age)] || tb.gen2; return { lo: b.lo + 1, mode: b.mode + 1, hi: b.hi + 2, age: b.age, tier, seat }; } // 세가 직계: 같은 나이 제자보다 반 칸 위
+    if (seat === 'direct' && genOfAge(age) !== 'elder') { const b = tb[genOfAge(age)] || tb.gen2; return { lo: b.lo + 1, mode: b.mode + 1, hi: b.hi + 2, age: b.age, tier, seat }; } if (seat === 'direct') seat = 'elder'; // 쉰을 넘긴 직계는 원로회의 어른이다. 세가 직계: 같은 나이 제자보다 반 칸 위
     if (seat && !tb[seat]) seat = { second: 'elder', hall: 'officer', elite: 'unit', branch: 'officer', retired: 'elder', lay: 'member' }[seat] || null;
     if (seat && tb[seat]) {
       let b = tb[seat];
@@ -250,6 +260,7 @@ function band(f, role, age) {
 // 가장 흔한 칸에 몰리고 끝으로 갈수록 드문 뽑기(삼각 분포). R은 0~1 난수 함수
 function draw(b, R) {
   const { lo, mode, hi } = b; if (hi <= lo) return lo;
+  if (b.w) { let u = R() * b.w.reduce((a, x) => a + x[1], 0); for (const [c, v] of b.w) if ((u -= v) < 0) return c; return hi; } // 비율을 정해 둔 자리
   const u = R(), c = (mode - lo) / (hi - lo);
   const x = u < c ? lo + Math.sqrt(u * (hi - lo) * (mode - lo)) : hi - Math.sqrt((1 - u) * (hi - lo) * (hi - mode));
   return Math.max(lo, Math.min(hi, Math.round(x)));
