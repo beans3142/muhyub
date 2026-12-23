@@ -180,7 +180,7 @@ function exitOf(q) {
 RP.exitIdx = labs => exitOf({ options: labs }).i; // engine/bondev.js rpOwn 등이 같은 기준을 쓰도록
 // 제목이 같은 다른 사건(연계의 「결승」과 대회의 「결승」, 문파 주인의 「두 제자」와 숙명 장의 「두 제자」 …): 지금 뜬 바탕 선택지와 vary·길(정규식)이 맞는 묶음의 항목만 쓴다.
 // 예전엔 모두 합쳐서 한쪽의 only·deny가 다른 쪽 사건을 비웠다(4차 검수 측정: 선택지 하나둘만 남은 사건들)
-const partHit = (p, ls) => { const bare = ls.map(l => l.replace(/^\([^)]*\)\s*/, '')); return Object.keys(p.vary || {}).some(k => bare.includes(k)) || (p.add || []).some(x => x.route instanceof RegExp && ls.some(l => x.route.test(l))); };
+const partHit = (p, ls) => { const bare = ls.map(l => l.replace(/^\([^)]*\)\s*/, '')); if (p.fill) return bare.includes(p.fill); /* 후보를 더 얹는 묶음(data/rp_ev_f*.js): fill에 적은 바탕 선택지가 있는 사건에만 */ return Object.keys(p.vary || {}).some(k => bare.includes(k)) || (p.add || []).some(x => x.route instanceof RegExp && ls.some(l => x.route.test(l))); };
 function pickEV(E, ls) {
   if (!E || !E.parts || E.parts.length < 2) return E;
   const hit = E.parts.filter(p => partHit(p, ls)); if (!hit.length || hit.length === E.parts.length) return E;
@@ -194,16 +194,17 @@ RP.open = function (P, q, taken) {
   if (q.options.length < 2 && !tplQ) { const a1 = plain(q.ask), E1 = G.RP_EV || {}; if (!(E1[a1] || E1[a1.replace(/^.*· /, '').trim()])) return []; } // 선택지가 하나뿐인 사건은 그 사건 전용 항목이 있을 때만 수를 붙인다(4차 검수 p03·p08)
   const ask = plain(q.ask);
   const EVq = (G.RP_EV || {})[ask] || (G.RP_EV || {})[ask.replace(/^.*· /, '').trim()];
-  if ((SKIP.test(ask) && !tplQ && !(EVq && (EVq.add || []).length)) || q.options.some(o => FIGHT_OPT.test(labOf(o)))) return [];
+  if ((SKIP.test(ask) && !tplQ && !(EVq && (EVq.add || []).length)) || !(tplQ && EVq && (EVq.add || []).length) && q.options.some(o => FIGHT_OPT.test(labOf(o)))) return []; // 등록 사건의 「숨을 고른다」「먼저 친다」는 싸움 손이 아니다
   const ls = q.options.map(labOf);
-  if (ls.filter(l => /다[.!]?$|다\s*\(|다 …$/.test(l)).length < Math.ceil(ls.length / 2)) return []; // 이름 고르기 같은 목록 물음
+  if (ls.filter(l => /^["“]|다[.!]?$|다\s*\(|다 …$/.test(l)).length < Math.ceil(ls.length / 2)) return []; // 이름 고르기 같은 목록 물음
   const EVK = ask.replace(/^.*· /, '').trim(), EV = pickEV((G.RP_EV || {})[ask] || (G.RP_EV || {})[EVK] || null, ls); // 사건 하나하나에 맞춘 것(아래 pool 설명)
   const D = G.RP_DATA || {}, c = ctxOf(P, q), kind = EV && EV.kind || kindOf(P, q, c.n); c.kind = kind; c.all = `${c.txt} ${ls.join(' ')}`; // kind: 그 사건의 갈래를 바로잡음
-  if (kind === 'solo' && /이치|벽|깨달|몇 해|심사|한 줄|바탕|주석|공부|길을 정|갈래/.test(ask + ' ' + ls.join(' '))) return []; // 내 안의 길 고르기: 장면이 아니다
+  if (kind === 'solo' && !(EV && (EV.add || []).length) && /이치|벽|깨달|몇 해|심사|한 줄|바탕|주석|공부|길을 정|갈래/.test(ask + ' ' + ls.join(' '))) return []; // 내 안의 길 고르기: 장면이 아니다
   RP.last = { q, kind, base: ls.length + (taken || []).length, reg: 0, sp: 0, skip: false };
   const SOLO = new Set(!c.n && !c.kid ? D.anySolo || [] : []); // 홀로 공통 수는 사건마다 둘까지(장면과 상관없는 딴짓이 메우지 않게)
   // 사건 하나하나에 맞춘 것(data/rp_ev_*.js, G.RP_EV['사건 제목'] = { kind, add: [수], deny: ['id', /정규식/], only: true }): kind는 갈래를 바로잡고, add는 그 사건 전용 수, deny는 그 사건에서 빼는 수, only면 갈래 공통 수를 쓰지 않는다
-  const denied = x => EV && EV.deny && EV.deny.some(d => d instanceof RegExp ? d.test(x.id) : d === x.id);
+  const mineX = new Set(EV && EV.add || []); // deny는 공통 수를 빼는 것이다. /./로 다 막은 사건에서 그 사건을 보고 쓴 수까지 사라지던 것(2026-12-23)
+  const denied = x => EV && EV.deny && !mineX.has(x) && EV.deny.some(d => d instanceof RegExp ? d.test(x.id) : d === x.id);
   const pool = [].concat(EV && EV.add ? EV.add : [], EV && EV.only ? [] : D[kind] || [], c.n && !c.kid ? D.any || [] : [], [...SOLO], c.lead ? D.leads || [] : [], D.special || []); // leads: 주연마다의 수(data/rp_leads.js), 상대가 그 주연일 때만
   if (!pool.length) return [];
   const H = LIFE.CHX && LIFE.CHX.handOf ? l => LIFE.CHX.handOf({ t: l }) : () => null;
