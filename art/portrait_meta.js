@@ -414,7 +414,7 @@ window.PORTRAIT_META = {
   "fh": 0.987
  },
  "B11": {
-  "age": 30,
+  "age": 38,
   "sex": "m",
   "line": "B11",
   "cls": "merchant",
@@ -514,7 +514,7 @@ window.PORTRAIT_META = {
   "pose": 0.94
  },
  "B21": {
-  "age": 60,
+  "age": 50,
   "sex": "m",
   "line": "B21",
   "cls": "geo",
@@ -571,12 +571,12 @@ window.PORTRAIT_META = {
   "fh": 0.949
  },
  "B27": {
-  "age": 44,
+  "age": 56,
   "sex": "m",
   "line": "B27",
   "cls": "med",
   "mood": "sly",
-  "cm": 169,
+  "cm": 167,
   "build": "normal",
   "fh": 0.987
  },
@@ -1116,7 +1116,7 @@ window.PORTRAIT_META = {
   "fh": 0.988
  },
  "C19f": {
-  "age": 30,
+  "age": 38,
   "sex": "f",
   "line": "C19f",
   "cls": "gov",
@@ -3550,11 +3550,11 @@ window.PORTRAIT_META = {
   "fh": 0.98
  },
  "K_sect_g1f": {
-  "age": 32,
+  "age": 50,
   "sex": "f",
   "line": "K_sect_g1f",
   "cls": "sect",
-  "cm": 157,
+  "cm": 155,
   "build": "sturdy",
   "fh": 0.968
  },
@@ -3630,7 +3630,7 @@ window.PORTRAIT_META = {
   "fh": 0.966
  },
  "K_sect_dgf": {
-  "age": 49,
+  "age": 52,
   "sex": "f",
   "line": "K_sect_dgf",
   "cls": "sect",
@@ -3683,12 +3683,13 @@ window.PORTRAIT_META = {
   "fh": 0.968
  },
  "K_sect_elf_2": {
-  "age": 28,
+  "age": 50,
   "sex": "f",
   "line": "K_sect_elf_2",
   "cls": "sect",
+  "elder": true,
   "mood": "cold",
-  "cm": 156,
+  "cm": 154,
   "build": "slim",
   "fh": 0.971
  },
@@ -3788,7 +3789,7 @@ window.PORTRAIT_META = {
   "fh": 0.961
  },
  "K_sect_g1m_3": {
-  "age": 47,
+  "age": 60,
   "sex": "m",
   "line": "K_sect_g1m_3",
   "cls": "sect",
@@ -3836,7 +3837,7 @@ window.PORTRAIT_META = {
   "fh": 0.981
  },
  "K_sect_g1f_2": {
-  "age": 27,
+  "age": 44,
   "sex": "f",
   "line": "K_sect_g1f_2",
   "cls": "sect",
@@ -3950,7 +3951,7 @@ window.PORTRAIT_META = {
   "fh": 0.968
  },
  "K_sect_dgf_3": {
-  "age": 54,
+  "age": 57,
   "sex": "f",
   "line": "K_sect_dgf_3",
   "cls": "sect",
@@ -4020,7 +4021,7 @@ window.PORTRAIT_META = {
   "pose": 0.97
  },
  "E01": {
-  "age": 46,
+  "age": 58,
   "sex": "m",
   "line": "E01",
   "cls": "village",
@@ -4868,7 +4869,7 @@ window.PORTRAIT_META = {
   "fh": 0.989
  },
  "B13_n6": {
-  "age": 46,
+  "age": 58,
   "sex": "m",
   "line": "B13_n6",
   "cls": "inn",
@@ -4877,7 +4878,7 @@ window.PORTRAIT_META = {
   "fh": 0.98
  },
  "B13_n7": {
-  "age": 48,
+  "age": 56,
   "sex": "m",
   "line": "B13_n7",
   "cls": "inn",
@@ -4966,7 +4967,7 @@ window.PORTRAIT_META = {
   "fh": 0.982
  },
  "C29f_n1": {
-  "age": 30,
+  "age": 42,
   "sex": "f",
   "line": "C29f_n1",
   "cls": "escort",
@@ -5256,11 +5257,11 @@ window.PORTRAIT_META = {
   "fh": 0.976
  },
  "B03_n1": {
-  "age": 30,
+  "age": 45,
   "sex": "m",
   "line": "B03_n1",
   "cls": "fish",
-  "cm": 167,
+  "cm": 165,
   "build": "normal",
   "fh": 0.933
  },
@@ -5656,7 +5657,7 @@ window.PORTRAIT_META = {
   "fh": 0.974
  },
  "B24_n3": {
-  "age": 62,
+  "age": 52,
   "sex": "m",
   "line": "B24_n3",
   "cls": "gov",
@@ -5799,7 +5800,7 @@ window.PORTRAIT_META = {
   "fh": 0.984
  },
  "B09_n4": {
-  "age": 50,
+  "age": 58,
   "sex": "m",
   "line": "B09_n4",
   "cls": "smith",
@@ -5888,12 +5889,12 @@ window.PORTRAIT_META = {
   "fh": 0.955
  },
  "B02_n4": {
-  "age": 50,
+  "age": 66,
   "sex": "f",
   "line": "B02_n4",
   "pal": "civ",
   "cls": "farm",
-  "cm": 159,
+  "cm": 155,
   "build": "normal",
   "fh": 0.977
  },
@@ -6575,7 +6576,7 @@ window.PORTRAIT_META = {
   "fh": 0.976
  },
  "D12_n2": {
-  "age": 46,
+  "age": 57,
   "sex": "m",
   "line": "D12_n2",
   "cls": "shady",
@@ -6742,14 +6743,14 @@ window.PORTRAIT_META = {
   "fh": 0.969
  },
  "A04_2": {
-  "age": 7,
+  "age": 11,
   "sex": "f",
   "line": "A04_2",
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
   "mood": "cold",
-  "cm": 119,
+  "cm": 139,
   "build": "normal",
   "fh": 0.978
  },
@@ -7152,13 +7153,13 @@ window.PORTRAIT_META = {
   "fh": 0.969
  },
  "K_sect_hdf_n1": {
-  "age": 48,
+  "age": 40,
   "sex": "f",
   "line": "K_sect_hdf_n1",
   "cls": "sect",
   "lead": true,
   "mood": "cold",
-  "cm": 154,
+  "cm": 156,
   "build": "slim",
   "fh": 0.971
  },
@@ -7974,13 +7975,12 @@ window.PORTRAIT_META = {
   "fh": 0.984
  },
  "G27": {
-  "age": 50,
+  "age": 28,
   "sex": "f",
   "line": "G27",
   "cls": "artist",
-  "elder": true,
   "mood": "sly",
-  "cm": 156,
+  "cm": 158,
   "build": "sturdy",
   "fh": 0.983
  },
@@ -10240,12 +10240,12 @@ window.PORTRAIT_META = {
   "fh": 0.983
  },
  "C23_3": {
-  "age": 25,
+  "age": 36,
   "sex": "m",
   "line": "C23_3",
   "cls": "monk",
   "mood": "warm",
-  "cm": 171,
+  "cm": 172,
   "build": "slim",
   "fh": 0.979
  },
