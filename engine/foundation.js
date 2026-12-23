@@ -78,7 +78,7 @@
       apt = P.apt || {},
       dan = F.hasDan(P);
     const body = clamp(((apt.근골 ?? 50) + (apt.심성 ?? 50)) / 200, 0.1, 1),
-      fit = L.TF && nat ? clamp(L.TF.pillMul(P, nat), 0.5, 1.35) : 1;
+      fit = L.TF && nat ? Math.max(0.3, L.TF.pillMul(P, nat)) : 1; // 2026-12-24: 1.35에서 잘라 약기를 잘 받는 몸 극이 상과 같았다. 흡수율의 천장(0.93)이 이미 끝을 막는다
     const absorbK = L.T && L.T.pillAbsorb ? L.T.pillAbsorb(P) : 1; // 천무지체: 약기를 남김없이 붙든다
     const retention = clamp(
       absorbK * (0.18 +
