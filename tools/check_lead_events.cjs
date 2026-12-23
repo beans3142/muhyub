@@ -8,7 +8,9 @@ for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchA
 LIFE.init();
 const args = process.argv.slice(2), draft = args.includes('--draft'), one = args.find(a => a[0] !== '-');
 const LEV = LIFE.LEV, bad = [], note = [], NAMES = new Set(Object.values(LEV.PERSON).map(p => p.name)), WANT = { 정: 6, 문: 6, 싸움: 6, 일: 10 };
-const P0 = V2.create({ seed: 5, start: V2.START_IDS[0] }), stats = new Set(Object.keys(P0.st).concat(Object.keys(P0.apt || {}))), sayLine = b => b.k === 'say' || b.k === 'nar';
+// 능력치는 태어난 뒤에 채워지므로 몇 해를 살린 사람으로 본다
+const live = (seed, start, sex) => { for (let t = 0; t < 6; t++) { const P = V2.create({ seed: seed + t * 1009, start, sex }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.age < 8 && k++ < 3000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && !r.done) return P; } throw Error('살아 있는 사람을 만들지 못했다'); };
+const P0 = live(5, V2.START_IDS[0]), stats = new Set(Object.keys(P0.st).concat(Object.keys(P0.apt || {}))), sayLine = b => b.k === 'say' || b.k === 'nar';
 const lines = new Map(), opens = new Map(), ends = new Map(), seen = (m, k, at) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(at); };
 function script(id, src, at) {
   let r; try { r = LEV.parse(src); } catch (e) { bad.push(`${at}: ${e.message}`); return; }
@@ -51,8 +53,8 @@ for (const id of ids) {
   for (const [k, n] of Object.entries(WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
   console.log(`${nm}: ${evs.length}편 ${JSON.stringify(kinds)}, 대사 ${T.say} 서술 ${T.nar} 고르는 자리 ${T.ask}`);
   // 실제 엔진으로 돌린다: 대본마다 여덟 번, 처지를 바꿔 가며
-  let runs = 0; for (const e of evs) for (let v = 0; v < 8; v++) {
-    const P = V2.create({ seed: 77 + v * 31, start: V2.START_IDS[v % 12], sex: v % 2 ? 'f' : 'm' }), a = e.age || [20, 40]; P.auto = false; P.age = Math.min(a[1] || 60, (a[0] || 20) + v); P.year = 1490 + P.age; P.month = 5; LIFE._curP = P; P.card = P.card || { lines: [] };
+  let runs = 0; const body = v => live(77 + v * 31 + runs * 7, V2.START_IDS[v % 12], v % 2 ? 'f' : 'm'); for (const e of evs) for (let v = 0; v < 8; v++) {
+    const P = body(v), a = e.age || [20, 40]; P.auto = false; P.age = Math.min(a[1] || 60, (a[0] || 20) + v); P.year = 1490 + P.age; P.month = 5; LIFE._curP = P; P.card = P.card || { lines: [] };
     try { const g = LEV.play(P, id, e, 5); let r = g.next(), k = 0; while (!r.done && k++ < 400) { const q = r.value, os = q && (q.talk ? q.talk.opts : q.options); r = g.next(os && os.length ? (v + k) % os.length : null); } runs++; } catch (x) { bad.push(`${nm} ${e.id} 돌리기: ${x.message}`); break; }
   }
   if (runs) console.log(`  엔진으로 ${runs}번 돌림`);
