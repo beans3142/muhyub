@@ -54,7 +54,7 @@ E.push({
   id: 'house.person.wall.spar', on: 'person', k: ['마지막 벽'], who: 'member', age: [18, 70],
   when: x => base(x) && x.p.seat === '장로' && x.p.body === '멀쩡' && x.P.realm >= 2 && x.P.realm >= x.p.realm - 2,
   ask: '밤의 연무장',
-  text: x => `해가 진 뒤 ${x.J(x.short(x.p), '이가')} 나를 빈 연무장으로 불렀다. 여러 해째 같은 자리를 맴도는 사람이었다. "손속을 두지 말고 들어오너라. 막힌 곳은 남의 칼끝에서 보일 때가 있다."`,
+  text: x => `두고 온 겉옷을 가지러 밤에 연무장에 들렀다. ${x.J(x.short(x.p), '이가')} 등불 하나를 켜 놓고 같은 초식을 되풀이하고 있었다. 늘 셋째 걸음에서 멈췄다. 바닥의 그 자리만 움푹 패어 있었다. 그가 돌아보지 않고 말했다. "겉옷은 거기 있다. 온 김에 칼도 들어라. 손속을 두지 말고 들어오너라. 막힌 곳은 남의 칼끝에서 보일 때가 있다."`,
   opts: [
     { t: '온 힘으로 들어간다', hint: '이기면 어른의 체면이 상할 수 있다',
       go: function* (x, fx) {
@@ -603,10 +603,10 @@ E.push({
   id: 'house.person.junior.mistake', on: 'person', who: 'member', age: [17, 60],
   when: x => base(x) && x.p.seat !== '수장' && x.p.body === '멀쩡' && (rank(x) >= 1 || x.P.age >= 22),
   ask: '아랫사람의 실수',
-  text: x => `${x.J(x.short(x.p), '이가')} 장터에 보낸 약재 값 꾸러미가 비어 돌아왔다. 짐을 지고 내려간 ${x.J(kid(x), '이가')} 노름판에서 털린 것이었다. 아이가 내 소매를 잡고 울었다. "${x.short(x.p)}께서 아시면 저는 쫓겨납니다."`,
+  text: x => `장작더미 뒤에서 훌쩍이는 소리가 났다. 돌아가 보니 ${x.J(kid(x), '이가')} 빈 돈 꾸러미를 뒤집어 털고 있었다. ${x.J(x.short(x.p), '이가')} 약재를 사 오라고 맡긴 돈이었다. 장터 노름판을 구경만 하려고 했다고 한다. 아이가 내 소매를 잡았다. "${x.short(x.p)}께서 아시면 저는 쫓겨납니다."`,
   opts: [
     { t: '내 돈으로 메워 준다', hint: '아이는 무사하다. 버릇은 남는다', if: x => (x.P.wealth || 0) >= 2,
-      go: function* (x, fx) { fx.money(-2); fx.mem('house.coveredJunior'); fx.later('house.later.juniorDebt', 3, { p: x.p, ok: x.R() < 0.6 }); fx.say(`주머니를 털어 꾸러미를 채워 주었다. 아이는 이마를 땅에 찧으며 절했다. "이 은혜는 죽어도 잊지 않겠습니다."`, 'muted'); } },
+      go: function* (x, fx) { fx.money(-2); fx.mem('house.coveredJunior'); fx.later('house.later.juniorDebt', 3, { p: x.p, ok: x.R() < 0.6 }); fx.say(`주머니를 털어 꾸러미를 채워 주었다. 아이는 돈을 세 번 세고 끈을 꼭 묶더니 도로 풀어 한 닢을 내게 내밀었다. "한 닢 많습니다." 넣어 두라고 했다. 그날 밤 내 방 앞에 장작이 한 아름 쌓여 있었다.`, 'muted'); } },
     { t: '아이를 데리고 가서 함께 고한다', hint: '그의 성정에 달렸다',
       go: function* (x, fx) {
         if (x.p.nat === '인선' || x.p.nat === '중용') { fx.tie(x.p, '은', '아랫사람의 잘못을 데리고 와서 고했다'); fx.rep(x.myF.id, 3); fx.say(`${x.J(x.short(x.p), '은는')} 한숨을 쉬었다. "숨기지 않고 왔으니 됐다. 값은 너희 둘이 한 철 동안 잡일로 갚아라." 아이가 내 뒤에서 소리 죽여 울었다.`, 'ok'); }

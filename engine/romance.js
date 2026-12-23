@@ -22,6 +22,11 @@ function* ask(P, title, text, n, opts) {
   if (n && MEM[title] && ['마음에 둔 사람', '정인', '혼약'].some(r => has(n, r))) LOVE.mark(P, n, MEM[title]); // 함께 겪은 일로 쌓는다(2026-12-09)
   yield* l[ch].go(P, n);
 }
+// 손으로 짠 장면(data/act_kin.js). 함께 겪은 일로 쌓는 것은 ask와 같다
+function* scene(P, e, n) {
+  const love = ['마음에 둔 사람', '정인', '혼약'].some(r => has(n, r)); // 장면 안에서 사이가 바뀔 수 있어 먼저 본다
+  if ((yield* LIFE.BE.act(P, e.act, e.t, n, e.arg ? e.arg(P, n) : {})) && love && MEM[e.t]) LOVE.mark(P, n, MEM[e.t]);
+}
 const lovers = P => P.bonds.filter(b => alive(b) && (has(b, '정인') || has(b, '혼약')));
 const crushes = P => P.bonds.filter(b => alive(b) && has(b, '마음에 둔 사람'));
 const spouseOf = P => (P.spouse && alive(P.spouse) && has(P.spouse, '배우자')) ? P.spouse : null;
@@ -30,31 +35,22 @@ const rival = (P, n) => { const i = I(), r = i.makeNpc(P, pk(P, n.sex === 'f' ? 
 
 // ---------- 마음에 둔 사람 ----------
 const CRUSH = [
-  { t: '같은 길', s: (P, n) => `${pk(P, ['장 보러 가는 길', '우물가', '나루터', '산문 아래 돌계단'])}에서 ${J(n.name, '과와')} 또 마주쳤다. 이번이 세 번째다. 우연인지 아닌지 모르겠다.`,
-    o: [{ t: '말을 건다', h: '풍모', go: function* (P, n) { if (ok(P, '풍모', 45, (n.bond || 0) / 5)) { bump(n, 8); say(P, `${J(n.name, '이가')} 웃었다. 별말 아닌 이야기가 길어졌다.`); } else { bump(n, 2); say(P, '입을 뗐는데 엉뚱한 말이 나왔다. 그래도 대답은 들었다.', 'muted'); } } },
-      { t: '눈인사만 하고 지나간다', go: function* (P, n) { bump(n, 3); say(P, `고개를 까딱하고 지나쳤다. 등 뒤에서 ${J(n.name, '이가')} 잠깐 멈춰 선 것 같았다.`, 'muted'); } }] },
-  { t: '감싸 주기', s: (P, n) => `${J(n.name, '이가')} 저잣거리에서 ${pk(P, ['술 취한 왈패', '셈을 속이는 장사치', '무례한 도령'])}에게 시달리고 있다.`,
-    o: [{ t: '나서서 막아선다', go: function* (P, n) { bump(n, 12); I().addFame(P, 5); say(P, P.realm >= 1 ? '한 걸음 나서자 상대가 슬그머니 물러갔다.' : '어깨를 펴고 막아섰다. 다행히 상대가 먼저 물러났다.', 'ok'); say(P, `${J(n.name, '이가')} 고맙다며 소매를 붙잡았다가 얼른 놓았다.`); } },
-      { t: '사람을 불러 온다', go: function* (P, n) { bump(n, 5); say(P, '포쾌를 불러 왔다. 일은 끝났지만 영웅은 포쾌였다.', 'muted'); } }] },
-  { t: '선물', s: (P, n) => `${J(n.name, '이가')} 머지않아 생일이라는 말을 들었다.`,
-    o: [{ t: '직접 만든 것을 건넨다', h: '정교', go: function* (P, n) { if (ok(P, '정교', 40)) { bump(n, 10); const hk = n.handN = (n.handN || 0) + 1; say(P, ['서툴게 깎은 나무 빗을 건넸다. 그 빗이 다음 날 그 머리에 꽂혀 있었다.', '밤마다 조금씩 엮은 매듭 장식을 건넸다. 그 뒤로 허리춤에서 흔들리는 것이 자주 보였다.', '조약돌을 갈아 구멍을 뚫고 끈을 꿴 것을 건넸다. 받는 사람이 한참 손바닥 위에서 굴려 보았다.', '지난 일을 몇 줄 적어 접은 종이를 건넸다. 그 자리에서 펴 보지 않고 품에 넣었다.'][(hk - 1) % 4]); /* 같은 빗이 해마다(2026-12-20) */ } else { bump(n, 4); say(P, '모양이 엉망이었다. 그래도 받아 주었다.', 'muted'); } } },
-      { t: '장터에서 좋은 것을 산다', h: P => `${I().money(2)}`, need: P => P.wealth >= 2, go: function* (P, n) { P.wealth -= 2; bump(n, 7); const gk = n.giftN = (n.giftN || 0) + 1; say(P, ['비단 손수건을 건넸다. 고운 것이었다. 받는 손이 조금 떨렸다.', '향낭 하나를 건넸다. 그 뒤로 곁을 지날 때마다 같은 향이 났다.', n.sex === 'm' ? '옥 장식을 단 허리띠를 건넸다. 이튿날 바로 매고 나왔다.' : '옥 노리개를 건넸다. 이튿날 그 노리개가 치마끈에서 흔들렸다.', '좋은 붓 한 자루와 먹을 건넸다. "이걸로 무얼 쓰라고요." 웃었지만 품에 넣었다.'][(gk - 1) % 4]); } }, /* 생일마다 같은 비단 손수건(2026-12-16 정독) */
-      { t: '모른 척한다', go: function* (P, n) { say(P, pk(P, ['마음만 먹고 말았다. 생일날 저녁, 그 집 담 너머로 웃음소리가 넘어왔다.', `마음만 먹고 말았다. 며칠 뒤 ${J(n.name, '이가')} 처음 보는 머리끈을 매고 지나갔다. 누가 준 것인지 묻지 못했다.`]), 'muted'); } }] },
+  { t: '같은 길', act: 'love_road', arg: (P, n) => ({ go: { talk: function* () { bump(n, 8); }, slip: function* () { bump(n, 2); }, pass: function* () { bump(n, 3); } } }) },
+  { t: '감싸 주기', act: 'love_shield' },
+  { t: '선물', act: 'love_gift', arg: (P, n) => ({ k: (n.handN || 0) + (n.giftN || 0), hk: n.handN || 0, gk: n.giftN || 0, go: {
+    hand: function* () { n.handN = (n.handN || 0) + 1; bump(n, 10); }, poor: function* () { bump(n, 4); }, buy: function* () { P.wealth -= 2; n.giftN = (n.giftN || 0) + 1; bump(n, 7); } } }) }, /* 같은 빗·같은 손수건이 해마다 나오지 않게 몇 번째인지 넘긴다 */
 ];
 // ---------- 정인 ----------
 const LOVER = [
-  { t: '연적', s: (P, n, c) => `${n.name} 곁에 요즘 ${c.r.role} ${J(c.r.name, '이가')} 자꾸 맴돈다. ${c.r.name}의 집안이 혼담을 넣었다는 말까지 들린다.`, pre: (P, n) => ({ r: rival(P, n) }),
-    o: [{ t: `${'정인'}을 믿고 지켜본다`, go: function* (P, n, c) { if ((n.bond || 0) + (n.heart || 0) * 30 >= 55) { bump(n, 10); say(P, `${J(n.name, '이가')} 혼담을 물렸다고 했다. "기다린 사람이 있다고 했어요."`); } else { bump(n, -12); say(P, `${J(n.name, '이가')} 요즘 말수가 줄었다. 혼담은 아직 살아 있다.`, 'ng'); } I().meet(P, c.r, '아는 사람'); } },
-      { t: `${'상대'}를 찾아가 담판한다`, h: '언변', go: function* (P, n, c) { I().meet(P, c.r, '맞수'); if (ok(P, '언변', 50)) { say(P, `${J(c.r.name, '이가')} 한참 나를 보더니 술잔을 비웠다. "졌소. 그 사람 눈이 당신만 보더군." 혼담은 거두어졌다.`, 'ok'); bump(n, 6); } else { say(P, `말이 엇나갔다. ${J(c.r.name, '이가')} "누가 고를지는 그 사람이 정할 일"이라며 일어섰다.`, 'ng'); } } },
-      { t: '청혼을 서두른다', need: P => !(P.spouse && P.spouse.alive), go: function* (P, n) { bump(n, 8); n.bond = Math.max(n.bond, 60); say(P, '연적이 생긴 김에 마음을 굳혔다. 다음 달에 정식으로 청하기로 했다.', 'ok'); } }] },
+  { t: '연적', act: 'love_rival', arg: (P, n) => { const r = rival(P, n); return { cast: { r }, label: { r: r.name, role: r.role }, calm: (n.bond || 0) + (n.heart || 0) * 30 >= 55, free: !(P.spouse && P.spouse.alive), go: {
+    trust: function* () { bump(n, 10); I().meet(P, r, '아는 사람'); }, doubt: function* () { bump(n, -12); I().meet(P, r, '아는 사람'); },
+    talk: function* () { I().meet(P, r, '맞수'); bump(n, 6); }, lose: function* () { I().meet(P, r, '맞수'); },
+    ask: function* () { bump(n, 8); n.bond = Math.max(n.bond, 60); },
+  } }; } },
   // 집안의 반대는 누가 반대하는지(내 집안인지 그 사람 집안인지)와 내 힘에 따라 LOVE.barAsk가 짓는다(2026-12-09 사용자 불만: 천하제일인에게 "칼 쓰는 떠돌이에게 줄 수 없다")
   { t: '집안의 반대', need: (P, n) => P.age >= 16 && !(n && ((n.rels || []).includes('혼약') || n.blessed)), bar: true },
-  { t: '밀회', s: (P, n) => `${pk(P, ['보름달이 뜬 밤', '첫눈 오는 저녁', '등불 축제 날'])}, ${J(n.name, '과와')} 남몰래 만났다.`,
-    o: [{ t: '앞날을 이야기한다', go: function* (P, n) { bump(n, 7); say(P, pk(P, [`${J(n.name, '이가')} 아이 이름을 벌써 생각해 두었다며 웃었다.`, `둘이 살 집 이야기를 했다. ${J(n.name, '은는')} 마당에 감나무 한 그루만 있으면 된다고 했다.`, `${J(n.name, '이가')} 늙으면 무얼 하고 살지 물었다. 대답을 하다 보니 둘 다 하얗게 센 머리가 그려져 웃음이 났다.`])); } },
-      { t: '말없이 곁에 앉아 있는다', go: function* (P, n) { bump(n, 5); say(P, pk(P, ['아무 말도 하지 않았다. 그래도 됐다.', `${J(n.name, '이가')} 내 어깨에 머리를 기댔다. 해가 질 때까지 그대로 있었다.`, '곁에 앉아 같은 쪽을 바라보았다. 말은 필요 없었다.'])); } }] },
-  { t: '떠나는 날의 정표', need: P => P.member || P.realm >= 2, s: (P, n) => `강호의 일로 먼 길을 떠나야 한다. ${J(n.name, '이가')} 마을 어귀까지 따라 나왔다.`,
-    o: [{ t: '정표를 건네고 돌아오겠다 약속한다', go: function* (P, n) { bump(n, 8); n.token = P.year; say(P, `${J(n.name, '이가')} 정표를 두 손으로 받아 품에 넣었다. "몸만 성히 돌아와요."`); } },
-      { t: '기다리지 말라 하고 떠난다', go: function* (P, n) { bump(n, -15); say(P, `${J(n.name, '이가')} 아무 말 없이 돌아섰다.`, 'ng'); } }] },
+  { t: '밀회', act: 'love_moon', arg: (P, n) => ({ go: { talk: function* () { bump(n, 7); }, quiet: function* () { bump(n, 5); } } }) },
+  { t: '떠나는 날의 정표', need: P => P.member || P.realm >= 2, act: 'love_token', arg: (P, n) => ({ go: { give: function* () { bump(n, 8); n.token = P.year; }, cold: function* () { bump(n, -15); } } }) },
 ];
 // ---------- 혼인 생활 ----------
 function inlaw(P, sp) {
@@ -64,19 +60,17 @@ function inlaw(P, sp) {
   sp.inlaw = n; return n;
 }
 const MARRIED = [
-  { t: '처가의 부탁', s: (P, sp, c) => `${sp.name}의 집안에서 사람이 왔다. ${sp.name}의 아버지 ${J(c.ln.name, '이가')} ${pk(P, ['빚에 몰렸다', '땅 문제로 이웃과 송사가 붙었다', '병이 깊다'])}고 한다. ${J(sp.name, '이가')} 말은 못 하고 나만 본다.`, pre: P => ({ ln: inlaw(P, P.spouse) }),
-    o: [{ t: '내 일처럼 나선다', h: P => `${I().money(5)}`, need: P => P.wealth >= 5, go: function* (P, sp, c) { P.wealth -= 5; bump(sp, 12); I().meet(P, c.ln, '은혜 입은 이'); say(P, `${sp.name}의 집안 일을 매듭지었다. ${J(c.ln.name, '이가')} 처음으로 내 손을 잡았다.`, 'ok'); } },
-      { t: '할 수 있는 만큼만 돕는다', go: function* (P, sp) { bump(sp, 5); say(P, '가진 만큼 보냈다. 모자랐지만 성의는 닿았다.', 'muted'); } },
-      { t: '거절한다', go: function* (P, sp) { bump(sp, -12); say(P, (sp.inlawNo = (sp.inlawNo || 0) + 1) === 1 ? `${J(sp.name, '이가')} 그날 밤 등을 돌리고 누웠다.` : sp.inlawNo === 2 ? `${J(sp.name, '은는')} 이번엔 아무 말도 하지 않았다. 다음 날 혼자 ${sp.sex === 'm' ? '본가' : '친정'}에 다녀왔다.` : `${J(sp.name, '이가')} 쓴웃음을 지었다. "당신한테 기대한 내가 잘못이지요." 그 뒤로 ${sp.sex === 'm' ? '본가' : '친정'} 일은 내게 묻지 않았다.`, 'ng'); } }] }, /* 처가 부탁을 세 번 거절하고 세 번 같은 글(2026-12-16 정독) */
-  { t: '오래 비운 집', need: P => P.member || P.force || P.realm >= 2, s: (P, sp) => `반년 만에 집에 돌아왔다. ${J(sp.name, '이가')} 마당을 쓸다 빗자루를 떨어뜨렸다. ${kids(P).some(k => (k.age || 0) <= 5) ? `아이가 낯선 사람을 보듯 ${sp.sex === 'm' ? '아비 등 뒤로' : '어미 치마 뒤로'} 숨는다.` : '집이 조용하다.'}`,
-    o: [{ t: '한 철을 그대로 집에 머문다', go: function* (P, sp) { bump(sp, 12); for (const k of kids(P)) bump(k, 6); say(P, kids(P).length ? '칼을 걸어 두고 한 철을 집에서 보냈다. 아이가 다시 내 무릎에 올라왔다.' : `칼을 걸어 두고 한 철을 집에서 보냈다. 무너진 담을 고치고 지붕을 새로 이었다. ${J(sp.name, '이가')} 처마 밑에서 그걸 보며 웃었다.`); } },
-      { t: '며칠 쉬고 다시 떠난다', go: function* (P, sp) { bump(sp, -6); say(P, `${J(sp.name, '이가')} 짐을 싸 주며 아무 말도 하지 않았다.`, 'muted'); } },
-      // 2026-12-09 선택지 세분화: 아이가 있으면 데리고 나서는 길, 살림이 넉넉하면 집을 옮겨 곁에 두는 길
-      { t: '아이를 데리고 가까운 길만 함께 다닌다', need: P => kids(P).some(k => (k.age || 0) >= 6 && (k.age || 0) <= 14), go: function* (P, sp) { bump(sp, 4); for (const k of kids(P)) bump(k, 10); say(P, `아이를 데리고 이웃 고을까지만 다녀왔다. 아이가 길에서 본 것을 밤마다 ${sp.sex === 'm' ? '아비' : '어미'}에게 늘어놓았다.`, 'bond'); } },
-      { t: '식구를 일터 가까운 곳으로 옮긴다', need: P => (P.wealth || 0) >= 50, go: function* (P, sp) { P.wealth -= Math.min(50, P.wealth * 0.15); bump(sp, 8); say(P, `일터에서 반나절 거리에 집을 얻었다. ${J(sp.name, '이가')} 낯선 동네를 둘러보며 "여기도 사람 사는 데네" 했다.`, 'ok'); } }] },
-  { t: '부부 싸움', s: (P, sp) => `${J(sp.name, '과와')} 다퉜다. 사소한 일이었다. ${pk(P, ['저녁 반찬', '내가 잊은 약속', '돈 씀씀이'])} 이야기로 시작해 언성이 높아졌다.`,
-    o: [{ t: '먼저 사과한다', go: function* (P, sp) { bump(sp, 6); const k = sp.sorryN = (sp.sorryN || 0) + 1; /* 다섯 번 사과하고 다섯 번 같은 반찬(2026-12-16 정독) */ say(P, ['먼저 고개를 숙였다. 이튿날 아침상에 좋아하는 반찬이 올라왔다.', `먼저 미안하다고 했다. ${J(sp.name, '이가')} 한참 등을 돌리고 있다가 "…알면 됐어요" 하고 돌아누웠다.`, `이번에도 내가 먼저 졌다. ${J(sp.name, '이가')} 웃음을 참다 결국 터뜨렸다. "당신은 싸움을 못 해서 탈이에요."`, '말없이 물을 길어다 독을 채워 두었다. 저녁상에서 먼저 말을 건 것은 저쪽이었다.'][(k - 1) % 4]); } },
-      { t: '나가서 머리를 식힌다', go: function* (P, sp) { bump(sp, -2); say(P, pk(P, ['밤늦게 들어왔다. 상이 덮여 있었다.', '강가를 한참 걷다 돌아왔다. 방에 불이 꺼져 있었다.', '주막에서 혼자 한 병을 비우고 들어왔다. 이불이 따로 깔려 있었다.']), 'muted'); } }] },
+  { t: '처가의 부탁', act: 'love_inlaw', arg: (P, sp) => { const ln = inlaw(P, sp); return { cast: { ln }, label: { ln: ln.name, home: sp.sex === 'm' ? '본가' : '친정' }, nth: (sp.inlawNo || 0) + 1, go: {
+    all: function* () { P.wealth -= 5; bump(sp, 12); I().meet(P, ln, '은혜 입은 이'); },
+    part: function* () { bump(sp, 5); },
+    no: function* () { sp.inlawNo = (sp.inlawNo || 0) + 1; bump(sp, -12); },
+  } }; } }, /* 거절을 거듭하면 대답이 달라진다(nth, 2026-12-16 정독) */
+  { t: '오래 비운 집', need: P => P.member || P.force || P.realm >= 2, act: 'home_back', arg: (P, sp) => { const ks = kids(P), small = ks.find(k => (k.age || 0) >= 3 && (k.age || 0) <= 5), big = ks.find(k => (k.age || 0) >= 6 && (k.age || 0) <= 14);
+    return { small, big, cast: Object.assign({}, small && { small }, big && { big }), label: Object.assign({}, small && { small: small.name }, big && { big: big.name }), go: {
+      stay: function* () { bump(sp, 12); for (const k of ks) bump(k, 6); }, leave: function* () { bump(sp, -6); },
+      trip: function* () { bump(sp, 4); for (const k of ks) bump(k, 10); }, move: function* () { P.wealth -= Math.min(50, P.wealth * 0.15); bump(sp, 8); },
+    } }; } },
+  { t: '부부 싸움', act: 'home_row', arg: (P, sp) => ({ go: { sorry: function* () { sp.sorryN = (sp.sorryN || 0) + 1; bump(sp, 6); }, ask: function* () { bump(sp, 3); }, out: function* () { bump(sp, -2); } } }) },
 ];
 // 유혹: 혼인했거나 정인이 있는 사람에게. 바람은 이야기가 되지만 끝장은 아니다
 function tempter(P) {
@@ -125,18 +119,12 @@ function* doubt(P, sp) {
 // ---------- 자식 ----------
 const KID = [
   { at: [1, 1], t: '돌잡이', s: (P, k) => `${k.name}의 첫돌이다. 상 위에 붓, 실타래, 엽전, 목검을 늘어놓았다. 아이가 기어간다.`, go: function* (P, k) { const g = pk(P, ['붓', '실타래', '엽전', '목검']); k.doljabi = g; bump(k, 5); say(P, `${J(k.name, '이가')} 「${g}」${J(g, '을를').slice(-1)} 쥐었다. ${{ 붓: '글을 할 아이라고 다들 웃었다.', 실타래: '오래 살 아이라고 할머니가 좋아했다.', 엽전: '재물 복이 있다고 했다.', 목검: '칼을 쥘 팔자라고 누군가 혀를 찼다.' }[g]}`, 'bond'); if (g === '목검') k.martial = true; } },
-  { at: [2, 6], t: '열병', s: (P, k) => `${J(k.name, '이가')} 사흘째 열이 내리지 않는다. 의원은 고개를 젓는다.`, o: [
-    { t: '밤새 곁을 지키며 몸을 닦는다', go: function* (P, k) { bump(k, 10); say(P, P.R() < 0.85 ? '나흘째 새벽 열이 내렸다. 아이가 눈을 뜨고 배고프다고 했다.' : '열은 내렸지만 아이는 한쪽 귀가 어두워졌다.', 'bond'); } },
-    { t: '내공으로 열을 다스린다', need: P => P.realm >= 2, go: function* (P, k) { bump(k, 12); P.qi = (P.qi || 0) * 0.97; say(P, '등에 손을 대고 밤새 기를 흘려 넣었다. 새벽에 열이 꺾였다.', 'ok'); } },
-    { t: '먼 고을의 명의를 모셔 온다', h: P => `${I().money(8)}`, need: P => P.wealth >= 8, go: function* (P, k) { P.wealth -= 8; bump(k, 8); say(P, '명의가 침 세 대를 놓았다. 아이는 그날 밤 땀을 흘리고 나았다.', 'ok'); } }] },
-  { at: [13, 16], t: '반항', s: (P, k) => `${J(k.name, '이가')} 요즘 말을 듣지 않는다. ${pk(P, ['밤늦게 들어온다', '서당을 빼먹는다', '왈패들과 어울린다는 말이 들린다'])}. "${P.sex === 'f' ? '어머니' : '아버지'}처럼 살기 싫어요."`, o: [
-    { t: '호되게 꾸짖는다', go: function* (P, k) { bump(k, -10); say(P, '아이는 대꾸하지 않고 방문을 닫았다. 문 너머가 조용했다.', 'ng'); } },
-    { t: '데리고 나가 하루를 함께 보낸다', go: function* (P, k) { bump(k, 12); say(P, '산에 올라 둘이서 해를 보았다. 아이가 처음으로 속을 털어놓았다.', 'bond'); } },
-    { t: '스스로 깨칠 때까지 둔다', go: function* (P, k) { say(P, P.R() < 0.5 ? '한 해쯤 지나 아이가 먼저 돌아왔다.' : '아이는 더 멀어졌다.', 'muted'); } }] },
-  { at: [17, 28], t: '자식의 정인', need: (P, k) => !k.married, s: (P, k) => `${J(k.name, '이가')} 데려온 사람을 소개한다. ${pk(P, ['가난한 집 사람이다', '이름난 집안 사람이다', '강호에서 칼 쓰는 사람이다'])}. 아이의 얼굴이 굳어 있다. 내 대답을 기다린다.`, o: [
-    { t: '아이의 뜻을 따른다', go: function* (P, k) { bump(k, 15); k.married = P.year; say(P, `${k.name}의 혼례를 올렸다. 아이가 절을 올리며 울었다.`, 'big'); P.events.push(`${P.age}세에 ${kin(P, k) || '자식'} ${k.name}의 혼례를 치렀다`); } },
-    { t: '반대한다', go: function* (P, k) { bump(k, -20); if (P.R() < 0.4) { k.married = P.year; k.home = null; say(P, `${J(k.name, '이가')} 그 사람과 함께 집을 나갔다.`, 'ng'); } else say(P, '아이는 고개를 숙였다. 그날부터 웃지 않는다.', 'ng'); } },
-    { t: '한 해만 지켜보자 한다', go: function* (P, k) { bump(k, 3); say(P, '한 해 뒤에 다시 이야기하기로 했다.', 'muted'); } }] },
+  { at: [3, 6], t: '열병', act: 'kid_fever', arg: (P, k) => ({ go: { watch: function* () { bump(k, 10); }, qi: function* () { bump(k, 12); P.qi = (P.qi || 0) * 0.97; }, doc: function* () { P.wealth -= 8; bump(k, 8); } } }) },
+  { at: [13, 16], t: '반항', act: 'kid_rebel', arg: (P, k) => ({ label: { pa: P.sex === 'f' ? '어머니' : '아버지' }, go: { scold: function* () { bump(k, -10); }, day: function* () { bump(k, 12); } } }) },
+  { at: [17, 28], t: '자식의 정인', need: (P, k) => !k.married, act: 'kid_match', arg: (P, k) => ({ kind: P._mateK = pk(P, ['poor', 'house', 'blade'].filter(k => k !== P._mateK)), go: {
+    yes: function* () { bump(k, 15); k.married = P.year; P.events.push(`${P.age}세에 ${kin(P, k) || '자식'} ${k.name}의 혼례를 치렀다`); },
+    gone: function* () { bump(k, -20); k.married = P.year; k.home = null; }, cry: function* () { bump(k, -20); }, wait: function* () { bump(k, 3); },
+  } }) },
 ];
 function* kidYear(P) {
   const ks = kids(P).filter(k => !k.cut);
@@ -146,6 +134,7 @@ function* kidYear(P) {
     if (!e || (e.t === '열병' && P.R() > 0.3) || (e.t === '반항' && P.R() > 0.5)) continue;
     done[e.t] = P.year;
     if (e.go) { const t = e.s(P, k); say(P, t, 'bond'); yield* e.go(P, k); }
+    else if (e.act) yield* scene(P, e, k);
     else yield* ask(P, e.t, e.s(P, k), k, e.o);
     return true;
   }
@@ -173,21 +162,20 @@ LOVE.year = function* (P) {
   if (sp) {
     if (r < 0.08 * (P.traits.some(t => t.n === '정 없는 혼인') ? 2.5 : 1) * (P.traits.some(t => t.n === '지킬 것이 있는 몸') && (sp.bond || 0) >= 40 ? 0.6 : 1) && P.age >= 22 && !P.flags.affair && (P.year - (P.flags.tempY || 0)) >= 6) { P.flags.tempY = P.year; yield* temptation(P, sp); return; }
     if (r < 0.14 && (sp.bond || 0) < 45 && !sp.cheat) { yield* doubt(P, sp); return; }
-    if (r < 0.4) { const sy = P.mEvY = P.mEvY || {}, ml = MARRIED.filter(e => (!e.need || e.need(P)) && !(P.year - (sy[e.t] ?? -99) < 5)); if (!ml.length) return; const e = pk(P, ml); sy[e.t] = P.year; /* 같은 집안일이 해마다 되풀이되지 않게 다섯 해 쉰다(2026-12-08 QA: 처가의 부탁 세 번) */ const c = e.pre ? e.pre(P, sp) : {}; yield* ask(P, e.t, e.s(P, sp, c), sp, e.o.map(o => Object.assign({}, o, { go: function* (P2) { yield* o.go(P2, sp, c); } }))); }
+    if (r < 0.4) { const sy = P.mEvY = P.mEvY || {}, ml = MARRIED.filter(e => (!e.need || e.need(P)) && !(P.year - (sy[e.t] ?? -99) < 5)); if (!ml.length) return; const e = pk(P, ml); sy[e.t] = P.year; /* 같은 집안일이 해마다 되풀이되지 않게 다섯 해 쉰다(2026-12-08 QA: 처가의 부탁 세 번) */ yield* scene(P, e, sp); }
     return;
   }
   const lv = lovers(P)[0];
   if (lv && r < 0.45) {
     const l = LOVER.filter(e => !e.need || e.need(P, lv)); const e = pk(P, l);
     if (e.bar) { yield* LOVE.barAsk(P, lv, function* (P2, n) { n.blessed = P2.year; }); return; }
-    const c = e.pre ? e.pre(P, lv) : {};
-    yield* ask(P, e.t, e.s(P, lv, c), lv, e.o.map(o => Object.assign({}, o, { t: o.t.replace(/정인(을)?/, (a, p) => p ? J(lv.name, '을를') : lv.name).replace(/상대(를)?/, (a, p) => c.r ? (p ? J(c.r.name, '을를') : c.r.name) : a), go: function* (P2) { yield* o.go(P2, lv, c); } })));
+    yield* scene(P, e, lv);
     return;
   }
   const cr = crushes(P)[0];
   // 같은 사건을 해마다 되풀이하지 않는다. '같은 길'(우연히 세 번째 마주침)은 아직 서먹할 때 한 번뿐(2026-12-04 QA: '이번이 세 번째다' 네 번)
   const used = cr && (cr.crushEv || (cr.crushEv = {})), pool = cr ? CRUSH.filter(e => (!e.need || e.need(P)) && !(used[e.t] > P.year - 3) && !(e.t === '같은 길' && (used[e.t] || (cr.bond || 0) >= 40)) && !(e.t === '감싸 주기' && used[e.t]) /* 같은 사람이 세 해마다 저잣거리에서 시달렸다(2026-12-16 정독) */) : [];
-  if (cr && r < 0.4 && pool.length) { const e = pk(P, pool); used[e.t] = P.year; yield* ask(P, e.t, e.s(P, cr), cr, e.o); return; }
+  if (cr && r < 0.4 && pool.length) { const e = pk(P, pool); used[e.t] = P.year; yield* scene(P, e, cr); return; }
   // 혼담: 세가 교류에서 오간 혼처
   if (P.matchOffer && !sp && P.age >= 16 && P.age <= 40 && r < 0.6) { const o = P.matchOffer; P.matchOffer = null; yield* matchAsk(P, o); }
 };
@@ -198,14 +186,15 @@ function* matchAsk(P, o) {
   let mate = hi ? LOVE.fitMate(P, { fid: o.fid }) : null;
   if (!mate) { mate = i.makeNpc(P, P.sex === 'm' ? `${o.n}의 규수` : `${o.n}의 공자`, [-2, 0], { sex: P.sex === 'm' ? 'f' : 'm' }); mate.org = o.n; mate.fid = o.fid; mate.age = Math.max(16, P.age + Math.floor(P.R() * 7) - 4); }
   const lv = lovers(P)[0];
-  const text = hi ? `지난번 ${o.n}에 다녀온 일 끝에 혼담이 들어왔다. ${mate.matchWhy}. 상대는 ${LOVE.mateLine(mate)}. 두 집안 어른들은 이미 마음이 기울었다.${lv ? ` 그런데 내게는 ${J(lv.name, '이가')} 있다.` : ''}`
-    : `지난번 ${o.n}에 다녀온 일 끝에 혼담이 들어왔다. 상대는 ${o.n}의 ${mate.name}, ${LIFE.ageWord(mate.age)}. 두 집안 어른들은 이미 마음이 기울었다.${lv ? ` 그런데 내게는 ${J(lv.name, '이가')} 있다.` : ''}`;
-  yield* ask(P, '혼담', text, mate, [
-    { t: '혼담을 받아들인다', go: function* (P) { if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); say(P, `${J(lv.name, '은는')} 소식을 듣고 찾아오지 않았다.`, 'ng'); } i.meet(P, mate, '아는 사람'); if (i.wed) yield* i.wed(P, mate); else i.meet(P, mate, '배우자'); i.repAdd && i.repAdd(P, o.fid, 15); say(P, `${o.n}${J(o.n, '과와').slice(-1)} 사돈이 되었다.`, 'big'); } },
-    { t: '먼저 만나 보고 정하겠다고 한다', need: () => !lv, h: '선을 본다. 마음이 가면 그때 정한다', go: function* (P) { i.meet(P, mate, '마음에 둔 사람'); mate.bond = Math.max(mate.bond || 0, 18); LOVE.mark(P, mate, '선을 보던 날'); say(P, `${o.n}의 후원 정자에서 ${J(mate.name, '과와')} 마주 앉았다. 처음에는 둘 다 찻잔만 보았다. ${mate.realm >= 3 ? '무공 이야기가 나오자 말이 풀렸다.' : '날씨 이야기 끝에 겨우 웃음이 나왔다.'} 혼인은 서두르지 않기로 했다.`, 'love'); } },
-    { t: '혼인 없이 맹약만 맺자고 한다', need: () => pw.high, h: '두 집안이 바라는 것은 결국 손을 잡는 일이다. 언변에 내 이름이 무게를 더한다', go: function* (P) { if (ok(P, '언변', 50, pw.top ? 25 : 10)) { i.repAdd && i.repAdd(P, o.fid, 10); say(P, `${o.n}의 어른 앞에서 말했다. "두 집안이 손을 잡는 데 혼례가 꼭 필요하겠습니까. 귀 문에 일이 생기면 제가 직접 가겠습니다." 어른은 한참 수염을 쓸다가 웃었다. "그 한마디가 혼서보다 무겁소." 혼담 대신 맹약의 술잔이 돌았다.`, 'ok'); } else { i.repAdd && i.repAdd(P, o.fid, -6); say(P, `${o.n} 쪽에서는 혼인 없는 약조를 가볍게 여겼다. "그럼 없던 일로 하지요." 서운한 말이 돌았다.`, 'muted'); } } },
-    { t: '정중히 거절한다', go: function* (P) { i.repAdd && i.repAdd(P, o.fid, -8); say(P, `${o.n} 쪽에서 서운하다는 말이 돌았다.`, 'muted'); } },
-  ]);
+  // 장면은 data/act_kin.js의 love_match
+  yield* LIFE.BE.act(P, 'love_match', '혼담', mate, { hi, why: mate.matchWhy, top: pw.top, power: pw.high, label: Object.assign({ org: o.n }, lv && { lv: lv.name }),
+    line: hi ? `${J(mate.name, '은는')} ${mate.epithet ? `강호에서 「${mate.epithet}」${J(mate.epithet, '이라')} 부르는 사람이었다` : `벌써 ${I().REALMS[mate.realm || 0]}에 이른 사람이었다`}.` : `후원에서 스쳐 지나며 길을 비켜 주던 이가 ${J(mate.name, '이다')}.`,
+    go: {
+      yes: function* () { if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); } i.meet(P, mate, '아는 사람'); if (i.wed) yield* i.wed(P, mate); else i.meet(P, mate, '배우자'); i.repAdd && i.repAdd(P, o.fid, 15); },
+      see: function* () { i.meet(P, mate, '마음에 둔 사람'); mate.bond = Math.max(mate.bond || 0, 18); LOVE.mark(P, mate, '선을 보던 날'); },
+      pact: function* (win) { i.repAdd && i.repAdd(P, o.fid, win ? 10 : -6); },
+      no: function* () { i.repAdd && i.repAdd(P, o.fid, -8); },
+    } });
 }
 // ---------- 처지(2026-12-09) ----------
 // 사용자 불만(2026-12-09): 천하제일인에 명문정파 직계인 여자 주인공에게 아무 칼잡이가 짝으로 붙고, 본가는 이름이나 얻어 오라 하고,

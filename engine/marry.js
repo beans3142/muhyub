@@ -44,6 +44,8 @@ function* ask(P, title, text, n, opts) {
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
   yield* l[ch].go(P, n);
 }
+// 손으로 짠 장면(data/act_kin.js). 이름에 「처가 일」을 넣어 데릴사위 특성의 check{처가}가 그대로 걸리게 한다
+function* scene(P, id, title, n, arg) { yield* LIFE.BE.act(P, id, title, n, arg, /^kin_(scorn|trial)$/.test(id) ? `처가 일 · ${title}` : title); }
 // 처지(2026-12-09 사용자 불만: 천하제일인·명문 직계에게 집안이 한참 아래 사람을 짝으로 들이민다). engine/romance.js LOVE.stand·fitMate·pow
 const LV = () => LIFE.LOVE;
 const hiHouse = P => { const L = LV(); return L && L.high(P) ? L.house(P) : null; };
@@ -104,29 +106,26 @@ function uxOffer(P) {
 function* uxAsk(P) {
   const h = st(P), i = I(), o = uxOffer(P), lv = lovers(P)[0], fa = father(P);
   h.uxAsked = P.year;
-  const text = `${o.why}. 그 집 어른 ${J(o.fa.name, '이가')} 중매인을 보내왔다. 외동딸 ${o.bride.name}(${o.bride.age}살)의 짝으로 나를 데릴사위로 들이고 싶다 한다. 처가에 들어가 살고, 첫아들은 처가의 성을 잇는다는 조건이다.${lv ? ` 내게는 ${J(lv.name, '이가')} 있다.` : ''}${fa ? ` ${J(kin(P, fa), '은는')} 아직 모르신다.` : ''}`;
-  yield* ask(P, '데릴사위 혼담', text, o.bride, [
-    { t: '받아들인다', h: '처가에 들어가 산다. 살림은 넉넉해지지만 처가에서 내 말은 가볍다', go: function* (P) {
-      if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); say(P, `${J(lv.name, '은는')} 그 소식을 남에게서 들었다. 다시는 찾아오지 않았다.`, 'ng'); }
-      i.meet(P, o.fa, '장인어른'); o.fa.bond = 20;
-      if (!(yield* marry(P, o.bride, '데릴사위'))) return;
-      o.bride.bond = Math.max(o.bride.bond || 0, 25); o.bride.uxHome = true;
-      h.ux = { y: P.year, sur: o.sur, house: o.house, fid: o.f ? o.f.id : null, fa: o.fa.id, face: 30, clause: true };
-      P.wealth += 3; if (o.f) i.repAdd(P, o.f.id, 10);
-      gain(P, '데릴사위', `${o.house}에 데릴사위로 들어갔다`);
-      if (fa) { bump(fa, -10); say(P, `${J(kin(P, fa), '은는')} 혼례 내내 말이 없었다. 돌아가는 길에 "제 성도 못 물려줄 자식을 키웠구나" 한마디를 남겼다.`, 'muted'); }
-    } },
-    { t: '첫아들은 내 성을 잇게 해 달라고 청한다', h: '언변. 붙으면 약조 없이 들어간다. 지면 혼담이 깨진다', go: function* (P) {
-      if (ok(P, '언변', 55, o.f ? -5 : 0)) {
-        i.meet(P, o.fa, '장인어른'); o.fa.bond = 10;
-        if (!(yield* marry(P, o.bride, '데릴사위'))) return;
-        h.ux = { y: P.year, sur: o.sur, house: o.house, fid: o.f ? o.f.id : null, fa: o.fa.id, face: 20, clause: false };
-        P.wealth += 2; gain(P, '데릴사위', `${o.house}에 데릴사위로 들어갔다`);
-        say(P, `${J(o.fa.name, '이가')} 한참 수염을 쓸다가 고개를 끄덕였다. "배짱은 있구먼." 처가 사람들은 그 말을 오래 곱씹었다.`, 'ok');
-      } else say(P, `${J(o.fa.name, '이가')} 중매인을 불러들였다. "사위가 조건을 다는 집은 없네." 혼담은 거기서 끝났다.`, 'muted');
-    } },
-    { t: '거절한다', go: function* (P) { if (fa) bump(fa, 3); say(P, pk(P, ['사내가 처가살이를 할 수는 없다고 했다. 중매인은 혀를 차며 돌아갔다.', '좋은 자리라는 것은 알았다. 그래도 내 이름으로 살고 싶었다.']), 'muted'); } },
-  ]);
+  // 장면은 data/act_kin.js의 kin_ux
+  const enter = function* (P, clause) {
+    i.meet(P, o.fa, '장인어른'); o.fa.bond = clause ? 20 : 10;
+    if (!(yield* marry(P, o.bride, '데릴사위'))) return false;
+    if (clause) { o.bride.bond = Math.max(o.bride.bond || 0, 25); o.bride.uxHome = true; }
+    h.ux = { y: P.year, sur: o.sur, house: o.house, fid: o.f ? o.f.id : null, fa: o.fa.id, face: clause ? 30 : 20, clause };
+    P.wealth += clause ? 3 : 2; if (clause && o.f) i.repAdd(P, o.f.id, 10);
+    gain(P, '데릴사위', `${o.house}에 데릴사위로 들어갔다`);
+    return true;
+  };
+  yield* scene(P, 'kin_ux', '데릴사위 혼담', o.bride, { sur: o.sur, big: !!o.f, cast: { fa: o.fa }, label: Object.assign({ fa: o.fa.name }, lv && { lv: lv.name }, fa && { mine: kin(P, fa) }), go: {
+    yes: function* () {
+      if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); }
+      if (!(yield* enter(P, true))) return false;
+      if (fa) bump(fa, -10);
+      return true;
+    },
+    ask: function* () { yield* enter(P, false); },
+    no: function* () { if (fa) bump(fa, 3); },
+  } });
 }
 // 여자 주인공: 아들 없는 내 집이 사위를 들이려 한다
 function* inMateAsk(P) {
@@ -159,16 +158,22 @@ function* inMateAsk(P) {
 }
 // 처가살이 해마다
 const UX_EV = [
-  { t: '처가의 눈칫밥', need: (P, h) => P.year - h.y <= 4, pre: P => ({ c: npc(P, pk(P, ['처남', '처가의 사촌 처남', '처가 종친 어른']), 'm', { band: [-1, 1] }) }),
-    s: (P, sp, c, h) => `${h.house}의 잔칫날. ${c.c.role} ${J(c.c.name, '이가')} 술잔을 들고 모두 들으라는 듯 말했다. "밥값은 하시는가, 우리 집 데릴사위께서는." 몇이 웃었다. ${J(sp.name, '이가')} 고개를 숙였다.`,
-    o: [{ t: '웃어넘긴다', go: function* (P, sp, c, h) { bump(sp, 6); h.face -= 2; say(P, '웃으며 술잔을 받았다. 그날 밤 아내가 내 손을 오래 잡고 있었다.', 'muted'); } },
-      { t: '솜씨로 대답한다', h: '생업·무공 판정. 붙으면 처가 체면이 크게 오른다', go: function* (P, sp, c, h) { const k = P.realm >= 2 ? '무공' : '생업'; if (okH(P, k, 55)) { h.face += 15; bump(sp, 8); say(P, k === '무공' ? '마당에 나가 잔칫상 촛불을 손바람으로 하나씩 껐다. 웃음소리가 뚝 그쳤다.' : '그해 처가 장부를 맡아 빠진 돈을 찾아냈다. 잔칫날 웃던 이들이 이듬해에는 먼저 인사를 했다.', 'ok'); } else { h.face -= 8; say(P, '보여 주려다 망신만 샀다. 웃음소리가 더 커졌다.', 'ng'); } } },
-      { t: '맞받아친다', go: function* (P, sp, c, h) { I().meet(P, c.c, '처가 사람'); c.c.grudge = (c.c.grudge || 0) + 1; bump(sp, -4); h.face -= 4; say(P, `"그 밥, 처남 몫까지 내가 벌었소." ${J(c.c.name, '이가')} 얼굴이 붉어져 자리를 떴다. 처가에서는 버릇없다는 말이 돌았다.`, 'muted'); } }] },
-  { t: '장인의 시험', need: (P, h) => !!byId(P, h.fa) && alive(byId(P, h.fa)), pre: P => ({ job: pk(P, ['소작료를 떼먹은 마름', '물건값을 미루는 거래처', '처가 땅의 경계를 넘보는 이웃']) }),
-    s: (P, sp, c, h) => `장인 ${J(byId(P, h.fa).name, '이가')} 나를 불렀다. "${c.job} 일을 자네가 맡아 보게." 처가 사람들이 지켜보고 있다.`,
-    o: [{ t: '셈을 따져 바르게 처리한다', h: '지략', go: function* (P, sp, c, h) { const fa = byId(P, h.fa); if (okH(P, '지략', 50)) { h.face += 12; bump(fa, 10); say(P, '장부를 맞추고 증인을 세웠다. 장인이 처음으로 "됐네" 하고 말했다.', 'ok'); } else { h.face -= 6; say(P, '서툴렀다. 일은 끝났지만 처가 몫이 줄었다.', 'ng'); } } },
-      { t: '처가 몫을 늘리려 수를 쓴다', h: '성향이 기운다', go: function* (P, sp, c, h) { yield* I().applyFx(P, ['align-5']); if (okH(P, '눈치', 50)) { h.face += 16; P.wealth += 2; say(P, '상대를 몰아붙여 받을 것보다 더 받아 냈다. 장인은 흡족해했고, 고을에는 처가 사위가 독하다는 말이 났다.', 'ok'); } else { h.face -= 10; say(P, '수가 들통났다. 처가 이름에 먹칠을 했다.', 'ng'); } } },
-      { t: '사정을 들어 보고 너그럽게 마무리한다', go: function* (P, sp, c, h) { yield* I().applyFx(P, ['align+4']); h.face += 3; bump(sp, 5); say(P, '상대 사정을 듣고 나눠 갚게 했다. 장인은 혀를 찼지만, 아내는 잘했다고 했다.', 'muted'); } }] },
+  { t: '처가의 눈칫밥', act: 'kin_scorn', need: (P, h) => P.year - h.y <= 4, arg: (P, sp, h) => {
+    const b = npc(P, pk(P, ['처남', '처가의 사촌 처남', '처가 종친 어른']), 'm', { band: [-1, 1] });
+    return { cast: { b }, label: { b: b.name, br: b.role }, k: P.realm >= 2 ? '무공' : '생업', go: {
+      laugh: function* () { bump(sp, 6); h.face -= 2; },
+      show: function* (win) { if (win) { h.face += 15; bump(sp, 8); } else h.face -= 8; },
+      hit: function* () { I().meet(P, b, '처가 사람'); b.grudge = (b.grudge || 0) + 1; bump(sp, -4); h.face -= 4; },
+    } };
+  } },
+  { t: '장인의 시험', act: 'kin_trial', need: (P, h) => !!byId(P, h.fa) && alive(byId(P, h.fa)), arg: (P, sp, h) => {
+    const fa = byId(P, h.fa);
+    return { cast: { fa }, label: { fa: fa.name }, go: {
+      fair: function* (win) { if (win) { h.face += 12; bump(fa, 10); } else h.face -= 6; },
+      squeeze: function* (win) { yield* I().applyFx(P, ['align-5']); if (win) { h.face += 16; P.wealth += 2; } else h.face -= 10; },
+      kind: function* () { yield* I().applyFx(P, ['align+4']); h.face += 3; bump(sp, 5); },
+    } };
+  } },
   { t: '처가를 나올까', need: (P, h) => h.face < 20 && P.year - h.y >= 3,
     s: (P, sp, c, h) => `처가에서 지낸 지 ${P.year - h.y}년. 밥상머리에서도 마당에서도 내 자리는 늘 끝이다. ${J(sp.name, '이가')} 먼저 말을 꺼냈다. "우리, 나가서 살까요."`,
     o: [{ t: '아내와 함께 처가를 나온다', h: '살림은 줄고 처가와 멀어진다', go: function* (P, sp, c, h) { const fa = byId(P, h.fa); if ((sp.bond || 0) >= 45) { bump(sp, 12); if (fa) bump(fa, -20); P.wealth = Math.max(0, P.wealth - 2); h.ux = null; sp.uxHome = false; say(P, '보따리 둘을 지고 처가 대문을 나섰다. 아내는 한 번도 돌아보지 않았다. 셋방이었지만 처음으로 내 집이었다.', 'big'); } else { say(P, `${J(sp.name, '이가')} 문턱에서 걸음을 멈췄다. "…부모님을 두고는 못 가겠어요." 결국 둘 다 남았다.`, 'muted'); h.face += 2; } } },
@@ -209,6 +214,7 @@ function* uxYear(P) {
   if (P.R() >= 0.45) return false;
   const sy = ux.evY = ux.evY || {}, l = UX_EV.filter(e => (!e.need || e.need(P, ux)) && !(P.year - (sy[e.t] ?? -99) < 4)); if (!l.length) return false;
   const e = pk(P, l), c = e.pre ? e.pre(P) : {}; sy[e.t] = P.year; /* 장인의 시험이 해마다 같은 글로 오지 않게 */
+  if (e.act) { yield* scene(P, e.act, e.t, sp, e.arg(P, sp, ux)); ux.face = Math.max(0, Math.min(100, ux.face)); return true; }
   yield* ask(P, e.t, e.s(P, sp, c, ux), sp, e.o.map(o => Object.assign({}, o, { go: function* (P2) { yield* o.go(P2, sp, c, ux); ux.face = Math.max(0, Math.min(100, ux.face)); } })));
   return true;
 }
@@ -406,11 +412,11 @@ function* kinYear(P) {
     old.alive = false; old.died = P.year;
     const side = parents(P).find(p => has(p, old.kinOf) && alive(p));
     if (old.heard || P.age < 12) { say(P, `${old.kinOf === '어머니' ? '외가' : '친가'}에서 부고가 왔다. ${old.role} ${J(old.name, '이가')} 세상을 떠났다.${old.heard ? ' 끝내 얼굴을 뵙지 못했다.' : ''}${side ? ` ${J(kin(P, side), '은는')} 사흘을 앓았다.` : ''}`, 'muted'); return false; }
-    yield* ask(P, '부고', `${old.kinOf === '어머니' ? '외가' : '친가'}에서 부고가 왔다. ${old.role} ${J(old.name, '이가')} 세상을 떠났다.`, old, [
-      { t: '달려가 상을 치른다', need: P => !P.captivity&&!P.jail&&P.hurt<2&&!(P.career==='military'&&P.military?.onDuty), go: function* (P) { if (side) bump(side, 8); P.wealth = Math.max(0, P.wealth - 1); say(P, `상복을 입고 사흘 밤을 새웠다. 처음 보는 친척들이 내 손을 잡고 "${old.kinOf === '어머니' ? '네 어미' : '네 아비'} 어릴 적을 쏙 빼닮았다"고 했다.`, 'bond'); if (old.role === '할아버지' && rel.some(b => b.role === '큰아버지' && alive(b)) && father(P)) st(P).estate = P.year; } },
-      { t: '부조만 보낸다', h: P => i.money(1), go: function* (P) { P.wealth = Math.max(0, P.wealth - 1); if (side) bump(side, -2); say(P, '부조와 함께 짧은 글월을 보냈다.', 'muted'); } },
-      { t: '갈 수 없다', go: function* (P) { if (side) bump(side, -6); say(P, '갈 수 없었다. 그해 제삿날에야 향을 피웠다.', 'muted'); } },
-    ]);
+    yield* scene(P, 'kin_death', '부고', old, { mater: old.kinOf === '어머니', can: !P.captivity && !P.jail && P.hurt < 2 && !(P.career === 'military' && P.military?.onDuty), label: Object.assign({ old: old.role }, side && { side: kin(P, side) }), go: {
+      go: function* () { if (side) bump(side, 8); P.wealth = Math.max(0, P.wealth - 1); if (old.role === '할아버지' && rel.some(b => b.role === '큰아버지' && alive(b)) && father(P)) st(P).estate = P.year; },
+      money: function* () { P.wealth = Math.max(0, P.wealth - 1); if (side) bump(side, -2); },
+      no: function* () { if (side) bump(side, -6); },
+    } });
     return true;
   }
   // 할아버지가 남긴 땅: 큰아버지와 아버지
@@ -427,11 +433,11 @@ function* kinYear(P) {
   const poor = rel.find(b => alive(b) && !b.heard && !b.loanY && !/할/.test(b.role));
   if (poor && P.age >= 22 && P.wealth >= 6 && P.R() < 0.12) {
     poor.loanY = P.year;
-    yield* ask(P, '찾아온 친척', `${poor.role} ${J(poor.name, '이가')} 해 질 녘에 찾아왔다. ${pk(P, ['장사가 망해 빚쟁이에게 쫓긴다', '아들이 관아에 잡혀 속전이 필요하다', '흉년에 씨앗 살 돈이 없다'])}며 말끝을 흐렸다.`, poor, [
-      { t: '꾸어 준다', h: P => i.money(4), go: function* (P) { P.wealth -= 4; bump(poor, 15); poor.owe = P.year; say(P, '돈을 쥐여 주었다. 친척은 몇 번이고 고개를 숙였다.', 'bond'); } },
-      { t: '조금만 보탠다', h: P => i.money(1), go: function* (P) { P.wealth -= 1; bump(poor, 3); say(P, '가진 만큼만 보탰다. 친척은 웃었지만 눈은 웃지 않았다.', 'muted'); } },
-      { t: '거절한다', go: function* (P) { bump(poor, -12); const s = parents(P).find(p => has(p, poor.kinOf) && alive(p)); if (s) bump(s, -3); say(P, '돌려보냈다. 그 일은 금세 친척들 사이에 퍼졌다.', 'muted'); } },
-    ]);
+    yield* scene(P, 'kin_loan', '찾아온 친척', poor, { label: { role: poor.role }, go: {
+      lend: function* () { P.wealth -= 4; bump(poor, 15); poor.owe = P.year; },
+      bit: function* () { P.wealth -= 1; bump(poor, 3); },
+      no: function* () { bump(poor, -12); const s = parents(P).find(p => has(p, poor.kinOf) && alive(p)); if (s) bump(s, -3); },
+    } });
     return true;
   }
   // 꾸어 준 돈: 몇 해 뒤 갚거나 끝내 갚지 못한다
@@ -441,11 +447,12 @@ function* kinYear(P) {
   const sick = parents(P).find(p => alive(p) && (p.age || 0) >= 58 && !p.sickY && P.age >= 18 && p.contact !== 'lost'); /* 28단계: 소식이 끊긴 집의 병은 들려오지 않는다 */
   if (sick && P.R() < 0.15) {
     sick.sickY = P.year; const away = P.place !== sick.home;
-    yield* ask(P, '앓는 부모', `${away ? '고향에서 기별이 왔다. ' : ''}${J(kin(P, sick), '이가')} 자리에 누운 지 한 달째다. 의원은 겨울을 넘기기 어렵다고 했다.${P.member ? ' 사문의 일이 밀려 있다.' : ''}`, sick, [
-      { t: '곁에 머물며 모신다', h: '한 해 동안 수련과 일이 밀린다', go: function* (P) { sick.careY = P.year; bump(sick, 15); P.flags.careYear = P.year; if (P.member && LIFE.ORG) LIFE.ORG.st(P, -3, '부모를 모시느라 사문을 비웠다'); say(P, `${away ? '짐을 싸서 고향으로 내려갔다. ' : ''}밤마다 약을 달였다. ${J(kin(P, sick), '이가')} 어느 밤 내 손을 잡고 내 어릴 적 이야기를 오래 했다.`, 'bond'); if (P.R() < 0.4) { sick.alive = false; sick.died = P.year; say(P, `그해 겨울 ${J(kin(P, sick), '이가')} 내 품에서 눈을 감았다.`, 'big'); } } },
-      { t: '약값을 보낸다', h: P => i.money(3), need: P => P.wealth >= 3, go: function* (P) { P.wealth -= 3; bump(sick, 5); say(P, '좋은 약재를 사서 보냈다. 몸은 가지 못했다.', 'muted'); } },
-      { t: '갈 수 없다', go: function* (P) { sick.leftY = P.year; bump(sick, -8); say(P, '갈 수 없었다. 할 일이 있다고 스스로를 달랬다.', 'muted'); if (P.R() < 0.35) { sick.alive = false; sick.died = P.year; say(P, `석 달 뒤 부고가 왔다. ${J(kin(P, sick), '은는')} 끝까지 내 이름을 불렀다고 한다.`, 'ng'); } } },
-    ]);
+    yield* scene(P, 'kin_sick', '앓는 부모', sick, { away, member: !!P.member, label: { k: kin(P, sick) }, go: {
+      care: function* () { sick.careY = P.year; bump(sick, 15); P.flags.careYear = P.year; if (P.member && LIFE.ORG) LIFE.ORG.st(P, -3, '부모를 모시느라 사문을 비웠다'); },
+      money: function* () { P.wealth -= 3; bump(sick, 5); },
+      left: function* () { sick.leftY = P.year; bump(sick, -8); },
+      die: function* () { sick.alive = false; sick.died = P.year; },
+    } });
     return true;
   }
   return false;

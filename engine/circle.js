@@ -144,29 +144,15 @@ function* festival(P) {
   if (P.year - (P.flags.leaveY ?? P.member.since ?? P.year) < gap || P.R() >= 0.3) return false;
   P.flags.leaveY = P.year;
   const f = me.f, pa = fam.find(n => has(n, ['어머니', '아버지'])) || fam[0];
-  const text = `설을 앞두고 ${f.n}에서 제자들에게 말미를 주었다. 집에 다녀올 사람은 다녀오라고 했다. ${sinceSeen(P, pa) >= 2 ? `${kin(P, pa)}${J(kin(P, pa), '을를').slice(-1)} 못 본 지 ${sinceSeen(P, pa)}년째다.` : ''}`.trim();
-  yield* ask(P, '명절 말미', text, pa, [
-    { t: '집에 다녀온다', h: '식구들이 반긴다. 산문 어른들 눈엔 덜 찬다', go: function* (P) {
-      const news = fam.filter(n => (n.away || []).length);
-      say(P, [`보름 길을 걸어 집에 닿았다.`, news.length ? news.map(n => awayText(n)).join('. ') + '.' : '집은 그대로였다.', '돌아가는 날 산문까지 따라오겠다는 걸 겨우 말렸다.'].join(' '), 'ok');
-      for (const n of fam) bump(n, 6); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1);
-    } },
-    { t: '산에 남아 수련한다', h: '어른들 눈에 든다. 집은 서운해한다', go: function* (P) {
-      say(P, '텅 빈 연무장에서 혼자 수련했다. 밤에는 집에 보낼 서신을 썼다가 지웠다.', 'muted');
-      for (const n of fam) bump(n, -2); if (LIFE.ORG) LIFE.ORG.st(P, 2, '말미에도 산을 지킨 일이 어른들 눈에 들었다.');
-    } },
-    // 2026-12-09 선택지 세분화: 돈이 있으면 선물과 서신을, 사문에 정든 아우가 있으면 데려가는 길이 열린다
-    { t: '선물과 서신만 보내고 산에 남는다', h: '돈이 조금 든다. 양쪽 다 조금씩', need: P => (P.wealth || 0) >= 2, go: function* (P) {
-      const c = Math.min(5, Math.round(P.wealth * 0.1 * 10) / 10); P.wealth -= c;
-      say(P, `${I().money(c)}어치 비단과 약재를 사서 서신과 함께 부쳤다. 보름 뒤 답장이 왔다. 글씨가 삐뚤빼뚤했다. 몇 번을 다시 읽었다.`, 'bond');
-      for (const n of fam) bump(n, 3); if (LIFE.ORG) LIFE.ORG.st(P, 1);
-    } },
-    { t: '갈 데 없는 사제를 데리고 집에 다녀온다', h: '식구들도 사제도 가까워진다', need: P => P.bonds.some(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10), go: function* (P) {
-      const sj = P.bonds.find(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10);
-      say(P, `명절에도 갈 데가 없다는 ${J(sj.name, '을를')} 데리고 집에 갔다. 어머니가 밥을 두 그릇씩 퍼 주었다. 돌아오는 길에 ${J(sj.name, '이가')} 말없이 내 짐을 대신 졌다.`, 'ok');
-      for (const n of fam) bump(n, 6); bump(sj, 8); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1);
-    } },
-  ]);
+  // 장면은 data/act_kin.js의 kin_leave
+  const sj = P.bonds.find(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10);
+  const cost = Math.min(5, Math.round((P.wealth || 0) * 0.1 * 10) / 10), news = fam.filter(n => (n.away || []).length).map(n => awayText(n) + '.').join(' ');
+  yield* LIFE.BE.act(P, 'kin_leave', '명절 말미', pa, { years: sinceSeen(P, pa), cost, news, cast: sj ? { sj } : {}, label: Object.assign({ k: kin(P, pa), sect: f.n }, sj && { sj: sj.name }), go: {
+    home: function* () { for (const n of fam) bump(n, 6); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1); },
+    stay: function* () { for (const n of fam) bump(n, -2); if (LIFE.ORG) LIFE.ORG.st(P, 2, '말미에도 산을 지킨 일이 어른들 눈에 들었다.'); },
+    gift: function* () { P.wealth -= cost; for (const n of fam) bump(n, 3); if (LIFE.ORG) LIFE.ORG.st(P, 1); },
+    with: function* () { for (const n of fam) bump(n, 6); bump(sj, 8); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1); },
+  } });
   return true;
 }
 function* oldFriend(P) {
