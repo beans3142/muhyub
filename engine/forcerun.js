@@ -237,7 +237,7 @@ function* prodigyEvent(P) {
     return true;
   }
   // 자란다
-  if (P.year - (d.growY ?? d.y) >= 2 && n.realm < Math.max(2, P.realm - 1) && P.R() < 0.7) { n.realm++; d.growY = P.year; FR.note(P, `${J(n.name, '이가')} ${i.REALMS[n.realm]}에 올랐다`); }
+  if (P.year - (d.growY ?? d.y) >= 2 && LIFE.GROW && (d.growY = P.year, LIFE.GROW.teach(P, n, 0.7))) { FR.note(P, `${J(n.name, '이가')} ${i.REALMS[n.realm]}에 올랐다`); }
   if (P.year - (d.stepY ?? d.y) < 2) return false;
   d.stepY = P.year;
   const steps = [];

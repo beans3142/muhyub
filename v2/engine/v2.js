@@ -218,7 +218,8 @@ function isHeadSeat(s) { if (!s || /태상|부방주|부문주|전대|물러/.te
 function hwaYear(p) { for (const l of p.life || []) { const m = l.match(/(1\d\d\d)년[^.]*?화경(?:의 [가-힣]+)?에 (?:이른다|오른다|든다|닿는다|이르|오르)/); if (m) return +m[1]; } return null; }
 for (const p of PEOPLE) { p.hwa = hwaYear(p); }
 // 초기 배치는 문서의 1490년 경지·숙련을 우선한다. 나이는 상한이며 깨달음을 지급하지 않는다.
-function realmAt(p, y) {
+// 설계가 정한 경지. 이 생에서 실제로 겪은 일을 더한 지금의 경지는 아래 realmAt이 돌려준다(v2/engine/growth.js)
+function designRealm(p, y) {
   const lb = LIFE.BORN && LIFE.BORN.realm(p.id, y); if (lb) return lb.realm; // 주연의 경지는 설정표(leads.js arts.realms)가 정한다
   const age = y - p.born; if (age < 6) return 0;
   const curve = age < 10 ? 1 : age < 15 ? 2 : age < 22 ? 3 : age < 35 ? 4 : 5;
@@ -231,20 +232,28 @@ function realmAt(p, y) {
   if (p.realm && y >= 1490 && p.born < 1475) return Math.min(6, p.realm);
   return Math.min(p.realm || 5, curve);
 }
-function stageAt(p, y) {
+function designStage(p, y) {
   const lb = LIFE.BORN && LIFE.BORN.realm(p.id, y); if (lb) return lb.stage;
-  const r = realmAt(p, y); if (r < 4) return 0;
+  const r = designRealm(p, y); if (r < 4) return 0;
   // 1490년 기록 이후에 단지 나이가 들었다는 이유로 다음 숙련을 주지 않는다.
   if (p.realm1490 === r && y >= 1490 && p.stage1490 != null) return p.stage1490;
-  // 확정된 돌파 해에는 언제나 초입. 이후 숙련은 사건·수련이 누적시킨다.
+  // 문서의 인물표가 1490년의 단계를 적어 둔 사람(v2/data/stage1490.js)
+  if (r === p.realm && r < 7 && !p.hwa && y >= 1490 && p.born < 1475) return (G.V2_STAGE1490 || {})[p.id] || 0;
+  // 확정된 돌파 해에는 언제나 초입. 이후 숙련은 사건·수련이 누적시킨다(growth.js의 d).
   return 0;
 }
+const designAt = (p, y) => designRealm(p, y) * 3 + designStage(p, y);
+// 지금 도는 생의 올해라면 그 생에서 겪은 몫까지 본다. 다른 해를 물으면 설계만 답한다
+const liveCell = (p, y) => { const P = LIFE._curP; return LIFE.GROW && P && P.v2 && P.year === y && P.world && P.world.v2 && P.world.v2.year === y ? LIFE.GROW.cellOf(P, p.id, y) : null; };
+function realmAt(p, y) { const c = liveCell(p, y); return c == null ? designRealm(p, y) : Math.floor(c / 3); }
+function stageAt(p, y) { const c = liveCell(p, y); return c == null ? designStage(p, y) : c % 3; }
 function applyNamedRank(n, p, y) {
+  if (LIFE.GROW && LIFE._curP && LIFE._curP.year === y) { LIFE.GROW.sync(LIFE._curP, n); return; }
   const realm = realmAt(p, y), stage = stageAt(p, y);
   if ((n.realm || 0) < realm) { n.realm = realm; n.stage = stage; n.capR = Math.max(n.capR || 0,realm); }
   else if (n.realm === realm) n.stage = Math.max(n.stage || 0, stage);
 }
-V2.stageAt = stageAt;
+V2.stageAt = stageAt; V2.designAt = designAt;
 V2._nameIn = nameIn;
 V2.realmAt = realmAt;
 
@@ -297,6 +306,7 @@ V2WS.step = function (ctx) {
   try { V1WS.step(ctx); } finally { ctx.list = all.concat(ctx.list.filter(f => !all.includes(f))); G.ANCHORS = keepA; }
   scrubNames(ctx, y);
   v2Year(ctx, y);
+  if (LIFE.GROW) LIFE.GROW.world(ctx, y); // 세계의 사람도 한 해를 산다(v2/engine/growth.js)
 };
 for (const k of ['snapshot', 'addFaction', 'subjugate', 'crush', 'hero']) V2WS[k] = function (ctx, ...a) { return V1WS[k](ctx, ...a); };
 V2WS.START = V1WS.START; V2WS.END = V1WS.END;
@@ -594,7 +604,7 @@ function v2PlayerYear(P, put, closed) {
     }
     else if (q.diedY != null && b.alive !== false) { b.alive = false; b.died = q.diedY; }
     const p = BY_ID[b.v2id]; if (p && b.alive !== false) { applyNamedRank(b,p,P.year); b.age = P.year - p.born; }
-    const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { const r0 = b.realm || 0, rq = peerRealm(pq, P.year), lb = LIFE.BORN && LIFE.BORN.realm(pq.id, P.year); b.realm = Math.max(r0, rq); if (lb && rq >= r0) b.stage = rq > r0 ? lb.stage : Math.max(b.stage || 0, lb.stage); b.age = P.year - pq.born; }
+    const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { LIFE.GROW.sync(P, b); b.age = P.year - pq.born; }
   }
   for (const n of P.v2.fought || []) if (n.alive === false && n.v2id) { const q = X.people[n.v2id]; if (q && q.diedY == null && killP(w, n.v2id, P.year, 'player')) X.broken.push({ y: P.year, k: 'kill', pid: n.v2id }); }
   P.v2.fought = [];
@@ -620,6 +630,7 @@ function v2PlayerYear(P, put, closed) {
   P.month = mo0;
   peerIntro(P, X);
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/leadev.js)
+  if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/partings.js)
   if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
   if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
@@ -714,6 +725,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
   else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
   else if (q.k === 'lead' && LIFE.LEV) yield* LIFE.LEV.scene(P, q, mo);
+  else if (q.k === 'part' && LIFE.PART) yield* LIFE.PART.scene(P, q, mo); // 길이 갈리는 일과 재회(v2/engine/partings.js)
   P.v2.scenes++;
 }
 // 전란의 땅: 어느 사건이 일어났느냐에 따라 싸움이 번진 지역. 2는 싸움터 한가운데, 1은 그 언저리다
@@ -1049,7 +1061,9 @@ function* yongbong(P, mo) {
 function* tianxia(P, mo) { P.month=mo;return yield*LIFE.TOURNAMENT.run(P,'천하',{pool:()=>tournamentPool(P,'천하')}); }
 V2.tournaments={yongbong,tianxia,pool:tournamentPool};
 // 또래의 경지: 열셋 전에는 범인, 그 뒤 재능과 나이로 오른다(초절정까지. 화경은 세계가 따로 정한다)
-function peerRealm(q, y) { const lb = LIFE.BORN && LIFE.BORN.realm(q.id, y); if (lb) return lb.realm; const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(5, Math.round(((q.talent || 60) - 40) / 20 + (age - 14) / 6))); }
+// 표가 없는 또래는 규칙으로 자란다(v2/engine/growth.js GR.world). 아래 어림셈은 지금 생의 올해가 아닌 해를 물을 때만 쓴다
+function peerDesign(q, y) { const lb = LIFE.BORN && LIFE.BORN.realm(q.id, y); if (lb) return lb.realm * 3 + lb.stage; const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(17, Math.round(((q.talent || 60) - 40) / 8 + (age - 14) / 2.6))); }
+function peerRealm(q, y) { const c = liveCell(q, y); return Math.floor((c == null ? peerDesign(q, y) : c) / 3); }
 // 또래를 생에 들인다: 어릴 적 동네(시작점)와, 사문에 든 뒤 같은 문하
 const CHILD_PEERS = {
   jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494, shaolin: q => q.fid === 'shaolin', namgung: q => q.fid === 'namgung', tang: q => q.fid === 'tang',
@@ -1090,11 +1104,12 @@ function meetPeer(P, q, rel) {
     b.v2id = q.id; b.v2peer = true; b.age = y - q.born; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n; b.peer = true;
     if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
   }
-  if (LIFE.BORN && LIFE.BORN.is(b)) { b.stage = LIFE.BORN.realm(q.id, P.year).stage; LIFE.BORN.seat(P, b); }
+  if (LIFE.GROW) LIFE.GROW.sync(P, b);
+  if (LIFE.BORN && LIFE.BORN.is(b)) LIFE.BORN.seat(P, b);
   i.meet(P, b, rel);
   return b;
 }
-V2.meetPeer = meetPeer; V2.peerRealm = peerRealm; V2.realmAt = realmAt;
+V2.meetPeer = meetPeer; V2.peerDesign = peerDesign; V2.peerRealm = peerRealm; V2.realmAt = realmAt;
 
 // ---------- ver 1에 끼우기 ----------
 LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) i.say(P, x.t, 'world', hi); P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };

@@ -389,7 +389,7 @@ function* defend(P) {
   // 진 도전자가 다시 오는 것은 두 번까지, 진 지 열다섯 해 안에만(2026-12-09 143년 로그: 같은 사람이 일흔 해 뒤까지, 바뀐 사람이 번갈아 왔다)
   const rv = t.rival, rvOk = rv && rv.alive !== false && !rv.captive && (rv.epBack || 0) < 2 && P.year - (t.rivalY || t.since) <= 15 && (rv.age || 30) <= 70;
   let n = rvOk && P.R() < 0.5 ? rv : null, back = !!n;
-  if (n) { n.epBack = (n.epBack || 0) + 1; if (P.R() < 0.35 && n.realm < 7) n.realm++; n.shown = n.realm; }
+  if (n) { n.epBack = (n.epBack || 0) + 1; if (LIFE.GROW) LIFE.GROW.hone(P, n, P.year - (t.rivalY || P.year)); n.shown = n.realm; }
   else { const r = Math.max(t.grand ? 4 : 2, P.realm - (P.R() < 0.5 ? 1 : 0)); n = holderNpc(P, r, P.R() < 0.5 ? '후기지수' : '도전자', pk(P, ['정', '중', '사'])); if (n.role === '후기지수') n.age = 20 + Math.floor(P.R() * 10); }
   i.meet(P, n);
   const deadly = n.t === '사' && P.R() < 0.35;

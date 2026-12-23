@@ -150,9 +150,8 @@ R.influence = function(P,n,kind,strength=1) {
   if (kind==='practice') {
     n.prof=Math.min(100,(n.prof||0)+strength*2); n.real=(n.real||0)+strength*5;
     v.last=`내가 짚어 준 버릇을 함께 고쳤다. 함께 익힌 초식이 전보다 안정되었다`;
-    const cap=n.cap || (n.v2id ? n.realm : Math.min(P.realm,5));
-    if(v.practice>=8 && (n.realm||0)<cap && P.realm>(n.realm||0)) {
-      n.realm++; n.stage=0; v.practice=0; v.last=`내게 배운 것을 꾸준히 닦은 뒤 ${I().REALMS[n.realm]}의 실력을 보여 주었다`;
+    if(P.realm>(n.realm||0) && LIFE.GROW && LIFE.GROW.teach(P,n,0.15*strength)) {
+      v.practice=0; v.last=`내게 배운 것을 꾸준히 닦은 뒤 ${I().REALMS[n.realm]}의 실력을 보여 주었다`;
     }
   } else if(kind==='resolve') v.last='내 조언을 듣고 미뤄 두었던 일을 직접 해 보겠다고 했다';
   else v.last='감당할 수 있는 몫을 보탰다. 다음에 만나 그 뒤의 사정을 듣기로 했다';

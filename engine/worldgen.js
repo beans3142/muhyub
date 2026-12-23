@@ -223,7 +223,7 @@ function syncCast(ctx, y) {
       if (p.body === '다침' && R() < 0.15) p.body = '멀쩡';
       // 예순이 넘도록 자리를 잇지 못한 후계는 장로로 물러앉는다(다툼 중이면 끝날 때까지 둔다)
       if (p.seat === '후계' && a >= 60 && !W.arcs.some(x => !x.done && x.k === '후계' && (x.pa === p.id || x.pb === p.id))) { p.seat = '장로'; continue; }
-      if (p.seat === '후계' && p.realm < band(f, '후계')[1] + 1 && R() < 0.04) { p.realm++; p.stuck = 0; } else p.stuck++;
+      if (p.seat === '후계' && G.LIFE && G.LIFE.GROW && G.LIFE.GROW.cast(ctx, f, p, y, band(f, '후계')[1] + 1)) p.stuck = 0; else p.stuck++; // 후계도 규칙으로 자란다(v2/engine/growth.js)
     }
     const el = seatP(ctx, f, '장로'), he = seatP(ctx, f, '후계');
     const wantEl = big(f) ? 2 : 1, wantHe = big(f) ? 2 : (W.R() < 0.5 ? 2 : 1);

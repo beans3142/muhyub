@@ -308,8 +308,6 @@ function* spar(P, n, title) {
   const tl = tally(P, n); if (tl) say(P, `${J(n.name, '이가')} ${J(LIFE.QC ? LIFE.QC.foeW(P, n) : '칼', '을를')} 거두며 말했다. ${tl}`, r.win ? 'ok' : 'muted');
   const t = n.rpSpar || [0, 0];
   if (t[0] + t[1] >= 6 && has(n, ['맞수'])) i.addAch(P, '숙명의 맞수');
-  // 맞수는 나를 따라 자란다
-  if (P.realm > (n.realm || 0) && P.R() < 0.35 && has(n, ['맞수', '사형', '사저', '사제', '사매'])) { n.realm = (n.realm || 0) + 1; n.rpUp = P.year; }
   return r;
 }
 
@@ -383,7 +381,7 @@ reg('jealous', 0.5, P => sectLife(P) && P.age >= 13 ? sibs(P).filter(n => cool(P
 reg('junior', 0.6, P => sectLife(P) && P.realm >= 1 && P.age >= 14 ? sibs(P).filter(n => has(n, ['사제', '사매']) && cool(P, n, 'junior', 2) && (n.realm || 0) <= P.realm) : [], function* (P, n) {
   const text = `${relWord(n)} ${J(n.name, '이가')} 연무장 구석에서 초식 하나를 붙들고 쩔쩔맨다. 몇 번째 같은 자리에서 칼이 꺾인다. 나를 보자 얼른 목검을 감추었다. ${opener(P, n)}`.trim();
   yield* scene(P, '후배의 막힌 초식', text, n, [
-    { t: '해 질 때까지 붙잡고 가르친다', h: '하루를 쓴다', w: 1.3, go: function* (P, n) { const up = (n.realm || 0) < P.realm - 1 && P.R() < 0.18; if (up) n.realm = (n.realm || 0) + 1; say(P, `발 디딜 자리를 바닥에 그어 주고, 손목을 잡아 같은 동작을 백 번 시켰다. 해가 질 무렵 ${n.name}의 칼이 처음으로 꺾이지 않았다. ${quote(P, n, ['고맙소.', '고마워.', `고맙습니다, ${myCall(P, n) || '선배'}.`])}${up ? ` 그해 가을 ${J(n.name, '이가')} 한 단계 올라섰다.` : ''}`, 'ok'); RP.note(P, n, 'taught'); n.owe = (n.owe || 0) + 1; yield* fx(P, ['bond+8'], n); } },
+    { t: '해 질 때까지 붙잡고 가르친다', h: '하루를 쓴다', w: 1.3, go: function* (P, n) { const up = (n.realm || 0) < P.realm && !!LIFE.GROW && LIFE.GROW.teach(P, n, 0.5); say(P, `발 디딜 자리를 바닥에 그어 주고, 손목을 잡아 같은 동작을 백 번 시켰다. 해가 질 무렵 ${n.name}의 칼이 처음으로 꺾이지 않았다. ${quote(P, n, ['고맙소.', '고마워.', `고맙습니다, ${myCall(P, n) || '선배'}.`])}${up ? ` 그해 가을 ${J(n.name, '이가')} 한 단계 올라섰다.` : ''}`, 'ok'); RP.note(P, n, 'taught'); n.owe = (n.owe || 0) + 1; yield* fx(P, ['bond+8'], n); } },
     { t: '요령만 일러 주고 간다', w: 0.8, go: function* (P, n) { say(P, `"거기서 숨을 먼저 뱉어라." 한마디만 하고 지나갔다. 뒤에서 ${J(n.name, '이가')} 몇 번이고 숨을 뱉는 소리가 들렸다.`, 'bond'); RP.note(P, n, 'taught'); yield* fx(P, ['bond+3'], n); } },
     { t: '스스로 깨치게 둔다', w: 0.4, go: function* (P, n) { const got = P.R() < 0.2; say(P, got ? `사흘 뒤 ${J(n.name, '이가')} 혼자 그 대목을 넘었다. 나를 보더니 괜히 으쓱했다.` : '지나쳤다. 그날 밤에도 연무장 구석에서 목검 소리가 났다.', 'muted'); yield* fx(P, [got ? 'bond+1' : 'bond-1'], n); } },
   ]);
@@ -772,7 +770,7 @@ const REL_ACT = {
   },
   lesson: function* (P, n, open) {
     const good = ok(P, '이해', 40); n.trainPts = (n.trainPts || 0) + (good ? 2 : 1);
-    if (n.trainPts >= 6 && (n.realm || 0) < P.realm - 1) { n.realm = (n.realm || 0) + 1; n.trainPts = 0; say(P, `${open}같은 초식을 해가 질 때까지 시켰다. 그날 ${J(n.name, '이가')} 벽 하나를 넘었다. 땀에 젖은 채 절을 올렸다.`, 'ok'); RP.note(P, n, 'taught'); yield* fx(P, ['bond+6'], n); return; }
+    if ((n.realm || 0) < P.realm && LIFE.GROW && LIFE.GROW.teach(P, n, good ? 0.5 : 0.25)) { n.trainPts = 0; say(P, `${open}같은 초식을 해가 질 때까지 시켰다. 그날 ${J(n.name, '이가')} 벽 하나를 넘었다. 땀에 젖은 채 절을 올렸다.`, 'ok'); RP.note(P, n, 'taught'); yield* fx(P, ['bond+6'], n); return; }
     say(P, `${open}${good ? `${n.name}의 발끝을 고쳐 주고 같은 초식을 백 번 시켰다. 해 질 무렵에야 모양이 잡혔다.` : `초식을 보여 주었지만 내 설명이 서툴렀다. 둘 다 지쳐서 끝냈다.`}`, good ? 'bond' : 'muted'); RP.note(P, n, 'taught'); yield* fx(P, [good ? 'bond+4' : 'bond+2'], n);
   },
   test: function* (P, n, open) {
@@ -841,9 +839,11 @@ RP.visitNow = function* (P) {
   LIFE._curP = P;
   const id = P.rpWant; P.rpWant = null;
   const n = P.bonds.find(b => b.id === id), foe = n && RP.canFace(P, n); if (!n || !(foe || RP.canVisit(P, n)) || !RP.visitsLeft(P)) return;
+  if (LIFE.PART && (yield* LIFE.PART.visit(P, n))) { S(P).nVisit++; return; } // 산을 내려간 사람을 찾아간 날(v2/engine/partings.js)
   if (LIFE.LEV && (yield* LIFE.LEV.visit(P, n))) { S(P).nVisit++; return; } // 주연이면 그 사람의 장면이 먼저 열린다(v2/engine/leadev.js)
   const l = (foe ? FOE_ACTS : ACTS).filter(a => a.need(P, n)), lead = foe ? null : RP.lead(P, n, '', null, true);
-  const text = foe ? `${n.name}. 풀리지 않은 원한이 있다. 어떻게 할까.` : `${J(named(n), '을를')} 찾아가기로 했다. ${(n.home && n.home !== P.place) ? `${I().placeName(n.home)}까지 길을 나섰다. ` : ''}${lead ? lead.pre : ''}무엇을 하러 갈까. (올해 ${adn(RP.visitsLeft(P))} 번 남았다)`;
+  const grew = LIFE.GROW ? LIFE.GROW.seen(P, n) : ''; // 오랜만에 본 사람이 어떻게 달라졌는가(v2/engine/growth.js)
+  const text = foe ? `${n.name}. 풀리지 않은 원한이 있다. 어떻게 할까.` : `${J(named(n), '을를')} 찾아가기로 했다. ${(n.home && n.home !== P.place) ? `${I().placeName(n.home)}까지 길을 나섰다. ` : ''}${grew ? grew + ' ' : ''}${lead ? lead.pre : ''}무엇을 하러 갈까. (올해 ${adn(RP.visitsLeft(P))} 번 남았다)`;
   let ch = 0;
   if (P.auto) { const k = foe ? (P.realm > (n.realm || 0) ? 'duel' : 'dig') : natural(P, n); ch = Math.max(0, l.findIndex(a => a.k === k)); }
   else ch = yield { ask: '찾아가기', _menu: 1, text, month: P.month, who: n, npc: n, options: l.map(a => [a.t, a.k === 'spar' ? '비무' : a.k === 'gift' ? '재산 조금' : a.k === 'ask' ? '들어주면 빚이 생긴다' : '']) };
