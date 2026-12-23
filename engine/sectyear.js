@@ -86,7 +86,10 @@
     if (weak) opts.push([`떨고 있는 ${weak.name}의 박자에 맞춰 함께 움직인다`, '내 자리는 내려갈 수 있다. 대신 또래 하나가 덜 무너진다', 'pair']);
     if (tm.some(g => g === 'proud' || g === 'hot') && list.length) opts.push([`맨 앞이 될 또래에게 교두 앞에서 한 수 겨루자고 청한다`, '이기면 소문이 나고, 지면 망신이다. 교두가 허락할지도 모른다', 'dare']);
     const kind = i => (opts[i] || opts[0])[2];
-    const ch = P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '봄 점검', text: `${teach} 앞에 또래 사형제 ${names}${J(list[list.length - 1].name, '과와').slice(list[list.length - 1].name.length)} 함께 섰다. 지금 내 손에 붙은 것은 ${SY.stepText(P, a)}까지다.`, month: mo, options: opts.map(o => [o[0], o[1], 'fore']) };
+    // 해마다 같은 물음을 되풀이하지 않는다: 처음과, 새로 열린 길이 있는 해에만 두 해 넘게 띄워 묻는다. 나머지 해에는 배운 대로 펼친다(2026-12-24)
+    const key = opts.slice(3).map(o => o[2]).join(), quiet = !P.auto && !first && !(key && (key !== m.examKey || P.year - (m.examAsk || 0) >= 4) && P.year - (m.examAsk || 0) >= 2);
+    if (!quiet && !P.auto) { m.examAsk = P.year; m.examKey = key; }
+    const ch = quiet ? 0 : P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '봄 점검', text: `${teach} 앞에 또래 사형제 ${names}${J(list[list.length - 1].name, '과와').slice(list[list.length - 1].name.length)} 함께 섰다. 지금 내 손에 붙은 것은 ${SY.stepText(P, a)}까지다.`, month: mo, options: opts.map(o => [o[0], o[1], 'fore']) };
     const pick = (opts[ch] || opts[0])[0]; say(P, `▸ ${pick}`, 'pick', mo);
     let me = myScore(P) + (P.R() - 0.5) * 10, bold = false;
     if (ch === 1) { bold = true; me += X.check(P, '이해', 55).ok ? 14 : -16; }

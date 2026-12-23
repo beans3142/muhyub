@@ -15,7 +15,8 @@ const alive = n => n && n.alive !== false && !n.missing && !n.captive;
 const kin = (P, n) => (LIFE.kinWord ? LIFE.kinWord(P, n) : '');
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return;
-  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => [o.t, o.h || '']) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, _own: 1, options: l.map(o => [o.t, o.h || '']) };
+  if (!P.auto && P._dpOwn) { if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`); return; } // 고른 수가 그 자리의 끝이면 바탕 길은 걷지 않는다
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
   if (n && MEM[title] && ['마음에 둔 사람', '정인', '혼약'].some(r => has(n, r))) LOVE.mark(P, n, MEM[title]); // 함께 겪은 일로 쌓는다(2026-12-09)
@@ -291,6 +292,7 @@ const MOMENT = [
   (P, n) => [`술자리에서 ${J(n.name, '이가')} 취해 잠든 얼굴을 오래 보았다. 오래 알던 얼굴인데 처음 보는 것 같았다.`, '취해 잠든 얼굴을 보던 밤'],
 ];
 LOVE.nearScene = function* (P, n) {
+  if (n.loveShut) return; // 내가 접은 마음은 저절로 다시 일지 않는다
   const r = (n.rels || []).find(x => NEAR_R.includes(x)), yrs = Math.max(1, P.year - (n.met ?? P.year)), [past, line] = PAST(r, n), [mo, mem] = pk(P, MOMENT)(P, n);
   const text = `${J(n.name, '과와')} 알고 지낸 지 ${I().nativeN(yrs)} 해다. ${line} ${mo}`;
   yield* ask(P, '기우는 마음', text, n, [

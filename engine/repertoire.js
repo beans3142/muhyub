@@ -165,6 +165,7 @@ function routeIdx(q, route, sExit) {
   if (route === 'talk') { const k = byHand(['말', '살핌', '꾀']); return k >= 0 ? k : sExit; }
   return sExit;
 }
+const acceptIdx = q => { const H = LIFE.CHX && LIFE.CHX.handOf; return !!H && q.options.map(labOf).some(l => ['받아들임', '베풂', '챙김'].includes(H({ t: l }))); };
 function exitOf(q) {
   // 공통 수(route 'own')가 이어질 바탕 길: 조용히 물러서는 선택지. 없으면 해가 없는 마지막 선택지. 그것도 없으면 -1(공통 수를 내지 않는다)
   // 4차 검수 p07: 물러설 길이 없는 사건에서 맨 끝 선택지(약점으로 쥔다·털어놓는다·못 들은 척·벗을 넘긴다)로 이어져 차 한 잔 권한 것이 갈취·자백·배신이 되던 것
@@ -192,6 +193,7 @@ RP.open = function (P, q, taken) {
   // 등록된 사건(LIFE.TPL)의 물음이면 제목에 「약방」「가게」가 있어도 상점 메뉴가 아니다. 외길 사건도 수를 붙인다(수를 치른 뒤 그 길을 간다)
   const tplQ = !!(P._scene && P._tplName && plain(q.ask).replace(/^.*· /, '').split(/[:：]/)[0].trim() === P._tplName.replace(/^.*· /, ''));
   if (q.options.length < 2 && !tplQ) { const a1 = plain(q.ask), E1 = G.RP_EV || {}; if (!(E1[a1] || E1[a1.replace(/^.*· /, '').trim()])) return []; } // 선택지가 하나뿐인 사건은 그 사건 전용 항목이 있을 때만 수를 붙인다(4차 검수 p03·p08)
+  if (q.options.some(o => /정면으로 맞선다$/.test(labOf(o))) && q.options.some(o => /(먼저 피하며 수를 읽는다|단기결전으로 몰아붙인다|힘을 아끼며 장기전으로 끈다|수하를 불러 함께 친다)$/.test(labOf(o)))) return []; // 이미 칼을 맞댄 자리다. 그 사건의 다른 수(흥정·짐 숨기기)는 앞 물음에서 끝났다
   const ask = plain(q.ask);
   const EVq = (G.RP_EV || {})[ask] || (G.RP_EV || {})[ask.replace(/^.*· /, '').trim()];
   if ((SKIP.test(ask) && !tplQ && !(EVq && (EVq.add || []).length)) || !(tplQ && EVq && (EVq.add || []).length) && q.options.some(o => FIGHT_OPT.test(labOf(o)))) return []; // 등록 사건의 「숨을 고른다」「먼저 친다」는 싸움 손이 아니다
@@ -213,7 +215,7 @@ RP.open = function (P, q, taken) {
   for (const x of taken || []) { const f = HAND_FAM[x.hand] || x.fam; if (f) famN[f] = (famN[f] || 0) + 1; }
   const ex = exitOf(q), seen = P.flags.rpSeen || (P.flags.rpSeen = {});
   const cand = [];
-  const scan = list => { for (const x of list) {
+  const scan = list => { for (let x of list) {
     if (x.kinds && !x.kinds.includes(kind)) continue;
     if (denied(x)) continue;
     if (x.needN && !c.n) continue;
@@ -227,9 +229,11 @@ RP.open = function (P, q, taken) {
     if (!label || have.has(label)) continue;
     if (c.known && /^(mt|mtx|mk|mf|md|mo|mg|ms)_/.test(x.id) && !x.knownOk) continue; // 처음 만난 사람에게 하는 수(4차 검수 p10)
     if (c.lover && /^ro_(askheart|later|rival|rumor|u_)/.test(x.id)) continue; // 이미 맺은 사이에 고백 전 수
-    let base = x.route === 'own' || x.route === 'exit' ? ex.i : routeIdx(q, x.route || 'own', ex.i);
+    // 공통 수의 「받아들이는 길」은 바탕에 정말 받아들이는 선택지가 있을 때만 그리로 잇는다. 예전엔 싸움이 아닌 첫 길로 이어져, 묻기만 했는데 혼례가 치러졌다(2026-12-24)
+    let x1 = x; if (x.route === 'accept' && !/^ev_/.test(x.id) && !acceptIdx(q)) x1 = Object.assign({}, x, { route: 'own' });
+    let base = x1.route === 'own' || x1.route === 'exit' ? ex.i : routeIdx(q, x1.route || 'own', ex.i);
     if (base < 0 && tplQ && /^ev_/.test(x.id) && (x.route || 'own') === 'own') base = ls.length - 1; // 바탕 길이 다 거칠어도 그 사건을 보고 쓴 수는 선다. 바탕 값은 치르지 않는다(_dpOwn)
-    if (base < 0) continue;
+    if (base < 0) continue; if (x1 !== x) { if (SOLO.has(x)) SOLO.add(x1); x = x1; }
     let fit = 1; try { fit = Number(val(x.fit, c)) || 1; } catch (e) { fit = 1; } if (/^ev_/.test(x.id)) fit += 0.6; // 그 사건을 보고 쓴 수가 갈래 공통 수(scene 가점)에 밀리지 않게(4차 검수 p20)
     // 최근에 본 수는 조금 뒤로(같은 수가 해마다 같은 자리에 서지 않게)
     const age = P.year - (seen[x.id] || -99); if (age < 3) fit -= 0.6;
@@ -259,7 +263,12 @@ RP.open = function (P, q, taken) {
   // 등록 사건에서 물러설 길이 없는데 캐묻기만 했거나, 바탕 길이 다음 이야기·자리·무공을 정하는 사건이면 그 일을 치른 뒤 바탕을 다시 묻는다.
   // 나머지는 고른 수로 끝낸다. 예전엔 해가 없어 보이는 바탕 길의 판정·돈·상처·관계가 글도 없이 치러졌다(2026-12-24, engine/life.js _dpOwn)
   const TP = tplQ && P._scene ? (LIFE.TPL || []).find(t => t.id === P._scene.id) : null, hinge = !!TP && ex.quiet && hingeOf(TP), ASKF = /^(묻기|캐묻기|떠보기|뒷조사)$/;
-  return out.concat(spOut).map(k => { const own = (k.x.route || 'own') === 'own' || k.x.route === 'exit', m = mk(c, k.x, k.label, k.base, k.fit, keep ? false : own ? true : ex.quiet && k.base === ex.i); if (own && q.options.length > 1 && (q.story || ex.quiet && !ex.soft && !/^ev_/.test(k.x.id))) m.reask = true; if (own && !keep) { if (TP && ex.quiet && (hinge || ASKF.test(k.x.fam || ''))) m.reask = true; m.own = true; } return m; });
+  // 고른 수와 바탕 길은 다른 일이다(2026-12-24 사용자 기록: 살림을 따져 봤을 뿐인데 혼례를 올렸고, 책을 맡아 두었는데 도로 넣었다).
+  // 바탕 길을 글로 가리킨 수(정규식·accept·talk)라도 같은 손(받아들임-받아들임, 말-말)일 때만 그 길의 결과로 잇는다.
+  // 다르면: 등록 사건은 고른 수로 끝내고, 알아보기만 했거나 다음 이야기가 걸린 물음이면 바탕을 다시 묻는다. 싸움으로 잇는 길은 그대로
+  const HO = LIFE.CHX && LIFE.CHX.handOf ? l => LIFE.CHX.handOf({ t: String(l).replace(/^◆\s*|^\([^)]*\)\s*/g, '') }) : () => null, INFO = /(묻는다|물어본다|캐묻는다|여쭙는다|여쭌다|알아본다|살핀다|살펴본다|엿본다|떠본다|지켜본다|들여다본다|따져 본다|뜯어본다|듣는다|들어 본다|본다|편지를 보낸다|기다린다)$/;
+  const off = k => { const rt = k.x.route || 'own'; if (rt === 'own' || rt === 'exit' || rt === 'fight' || q.options.length < 2) return 0; const a = HO(k.label), b = HO(ls[k.base]), info = INFO.test(k.label); if (!info && (a ? a === b : k.label === ls[k.base])) return 0; if (/^싸움|맞선다|싸운다|겨룬다/.test(ls[k.base]) && /맞|싸|칼|검|주먹|겨루|친다|덤/.test(k.label)) return 0; return info || !TP || hingeOf(TP) || keep ? 2 : 1; };
+  return out.concat(spOut).map(k => { const of = off(k); if (of) { const m = mk(c, k.x, k.label, k.base, k.fit, true); if (of === 2) m.reask = true; m.own = true; return m; } const own = (k.x.route || 'own') === 'own' || k.x.route === 'exit', m = mk(c, k.x, k.label, k.base, k.fit, keep ? false : own ? true : ex.quiet && k.base === ex.i); if (own && q.options.length > 1 && (q.story || ex.quiet && !ex.soft && !/^ev_/.test(k.x.id))) m.reask = true; if (own && q.options.length > 1 && !TP && !q._own && ex.quiet) m.reask = true; /* 물러설 길이 없는 물음에서 묻기만 했다면 아직 정한 것이 아니다: 바탕을 다시 묻는다 */ if (own && !keep) { if (TP && ex.quiet && (hinge || ASKF.test(k.x.fam || ''))) m.reask = true; m.own = true; } return m; });
 };
 const HINGE = /^(next|hook|rungup|rungdown|rung|rank|bg|move|art|manual|title|jail|trait|death):?/;
 function hingeOf(t) { // 바탕 선택지 가운데 하나라도 다음 이야기·자리·무공을 정하는가
@@ -322,7 +331,9 @@ function apply(c, fx, label) {
 // 목록 물음: 여러 해·한 달 계획, 상점, 사람·곳·무공을 고르는 자리. 상점 낱말은 이름이 그것뿐일 때만(「사문 약방의 장부」 같은 이야기는 사건이다)
 const LIST_ASK = /^(이번 달 할 일|앞으로 몇 해|올해 찾아갈|맡은 일을 바꾼다|무공을 다시 세운다|입문할 곳|일할 곳|성인식)|세력의 체제|무엇을 배울|어느 무공|고른다$|^(무공|수련|장터|상점|경매|약방|대장간|헌책방|큰 가게|골동품점|흑점|가게)$/;
 RP.LISTY = q => { const ask = plain(q.ask), ls = (q.options || []).map(labOf); return LIST_ASK.test(ask) || ls.filter(l => /다[.!?"”]*$|다\s*\(|다 …$/.test(l)).length < Math.ceil(ls.length / 2); };
-RP.four = function (P, q, items, isExit) {
+RP.four = function (P, q, items, isExit0) {
+  // 물러서는 길은 앞에 붙은 꼴(「(미안하지만) 거절한다」)과 상관없이 알아보고, 마음·혼인을 묻는 자리에서는 싫다고 할 길이 늘 넷 안에 선다(2026-12-24)
+  const love = LIFE.CN && LIFE.CN.isLoveAsk(q.ask), isExit = l0 => { const l = l0.replace(/^\([^)]*\)\s*/, ''); return isExit0(l) || (love && (LIFE.CN.isNo(l) || /집을 나간다|돌아가지 않는다|내려가지 않는다/.test(l))); };
   const MAXV = 4; if (items.length <= MAXV) return items;
   const meta = q._rp || {}, bn = q._bn == null ? items.length : q._bn, H = LIFE.CHX && LIFE.CHX.handOf ? l => LIFE.CHX.handOf({ t: l }) : () => null;
   const grp = x => (meta[x.label] || {}).grp || FAM_GRP[HAND_FAM[H(x.label)]] || x.label, roll = x => hash(`${plain(q.ask)}|${x.i}|${P.year}|${P.name || ''}|${String(q.text || '').slice(-24)}`) % 1000 / 1000;

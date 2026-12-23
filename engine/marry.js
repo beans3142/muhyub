@@ -39,7 +39,7 @@ const gain = (P, n, w) => I().gainTrait(P, n, dot(w));
 const lose = (P, n, w) => I().loseTrait(P, n, dot(w));
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return;
-  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => [o.t, typeof o.h === 'function' ? o.h(P) : (o.h || '')]) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, npc: /^정혼/.test(title) ? n : undefined /* 그 자리에 없는 사람이다. 곁말을 붙이지 않는다 */, options: l.map(o => [o.t, typeof o.h === 'function' ? o.h(P) : (o.h || '')]) };
   say(P, text); say(P, `▸ ${l[ch].t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
   yield* l[ch].go(P, n);
@@ -217,6 +217,7 @@ function* uxYear(P) {
 // 부모의 정혼: 까닭이 먼저 선다(목숨 빚·집안끼리의 오랜 약조·빚)
 function* betrothAsk(P, again) {
   const h = st(P), i = I(), fa = father(P) || mother(P), lv = lovers(P)[0];
+  if (!again && LIFE.CN && !LIFE.CN.open(P)) return; // 혼인할 뜻이 없다고 여러 번 물리친 사람에게는 집에서도 한동안 꺼내지 않는다
   if (!fa) { if (again) h.betroth = null; return; } // 혼처를 정해 줄 부모가 없다(고아·제물로 바쳐진 아이 등)
   let b = again ? byId(P, h.betroth.id) : null;
   const hf = hiHouse(P), pw = powOf(P);
@@ -247,6 +248,7 @@ function* betrothAsk(P, again) {
       h.betroth = null; bump(fa, 10); if (B.k === '빚' && P.house) P.house.w += 5;
       if (lv || P.R() < 0.5) { b.forced = true; b.bond = Math.min(b.bond, 15); gain(P, '정 없는 혼인', '부모가 정한 사람과 혼인했다'); }
     } },
+    { t: '혼인할 뜻이 없다고 버틴다', h: '집에는 남는다. 부모가 크게 서운해한다', go: function* (P) { h.betroth = null; b.rels = (b.rels || []).filter(r => r !== '정혼자'); if (!b.rels.length) b.rels.push('아는 사람'); bump(fa, -10); if (LIFE.CN) LIFE.CN.shut(P, b); say(P, `"못 하겠습니다. 싫은 것이 아니라, 제 일이 아닙니다." ${J(kin(P, fa), '이가')} ${inSect || away ? '보낸 답장은 석 줄이었다. 두 줄은 꾸지람이었고 마지막 줄은 밥은 먹느냐는 말이었다' : '한 시진을 꾸짖었다. 나는 한 시진을 꿇어앉아 있었다. 날이 저물 무렵 먼저 일어선 것은 그쪽이었다'}. 혼서는 되돌아갔다.`, 'ng'); } },
     ...(again ? [] : [{ t: '한 해만 말미를 달라고 한다', go: function* (P) { B.until = P.year + 1; bump(fa, -3); bump(b, 3); say(P, `${J(kin(P, fa), '이가')} 한숨을 쉬었다. "한 해다." 그사이 ${J(b.name, '이가')} 명절에 인사를 왔다. 수줍게 웃는 얼굴이었다.`, 'muted'); } }]),
     { t: '정인이 있다고 털어놓는다', need: () => !!lv, h: '의지. 부모가 받아들이면 정혼이 깨진다', go: function* (P) {
       if (ok(P, '의지', 55 + (B.k === '목숨' ? 10 : 0), ((fa.bond || 0) - 50) / 6)) { h.betroth = null; b.rels = ['아는 사람']; bump(fa, -6); bump(lv, 10); say(P, `${J(kin(P, fa), '은는')} 오래 말이 없다가 일어섰다. "그 집에는 내가 가서 엎드리마." 이튿날 ${kin(P, fa)}의 이마에 멍이 들어 있었다.`, 'ok'); }

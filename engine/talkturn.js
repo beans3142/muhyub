@@ -1,0 +1,68 @@
+// 말 주고받기(2026-12-24 사용자: 나와 대화하는 느낌이 없고 정해진 대사만 나온다. 누를 것이 너무 많다)
+// 대본의 시작 글은 상대의 말과 「내가 말했다. "…"」가 끝까지 이어져, 고르기도 전에 내가 할 말을 다 해 버렸다.
+// 여기서 내 말 앞에서 글을 끊는다. 상대의 첫 말까지만 보이고, 내 말은 선택지 한 자리가 된다. 고르면 상대가 그 말에 답하고 다시 묻는다.
+// 바로 움직이는 길은 처음부터 함께 서므로 말을 건네지 않고 끝내도 된다. 아직 나오지 않은 것을 가리키는 길은 그 이야기가 나온 뒤에 선다.
+(function (G) {
+  const LIFE = G.LIFE; if (!LIFE) return;
+  const TT = LIFE.TT = {};
+  const plain = t => String(t == null ? '' : t).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const lab = o => plain(Array.isArray(o) ? o[0] : o);
+  const ME = /^(그래서 |그러자 |결국 |잠시 뒤 |마침내 )?(내가|나는|나도|내 쪽에서)(?=\s)/;
+  const OTHER = /[가-힣]+(자|니|는데|더니|며|고),? [^.]*[가-힣}](이|가|은|는) [^.]*(말|물|답|외치|외쳤|소리|웃|중얼|속삭|덧붙|이었)/; // 「내가 문을 열자 노인이 말했다.」는 노인의 말이다
+  const MUTTER = /혼잣말|중얼|속으로|생각했다|혼자 말/;
+  const ALONE = /혼잣말로|속으로|생각했다/;
+  // 글을 [처음 글, {me, reply}, …]로 나눈다. 나눌 것이 없으면 null
+  TT.split = function (text) {
+    const main = String(text || ''); if ((main.match(/"/g) || []).length % 2) return null;
+    const tok = main.match(/"[^"]*"|“[^”]*”|[^"“”]+/g) || [], isQ = t => /^["“]/.test(t);
+    const segs = [{ t: '' }]; let cur = segs[0];
+    for (let i = 0; i < tok.length; i++) {
+      const t = tok[i], n = tok[i + 1];
+      if (!isQ(t) && n && isQ(n)) {
+        const xs = t.split(/(?<=[.!?…])\s+/).filter(x => x.trim()), last = (xs[xs.length - 1] || '').trim();
+        if (ME.test(last) && /[.…]$/.test(last) && !OTHER.test(last) && !/^[가-힣]/.test(tok[i + 2] || '')) {
+          const head = xs.slice(0, -1).join(' '); cur.t = (cur.t + ' ' + head).trim();
+          if (cur === segs[0] && plain(cur.t).length < 40) { cur.t = `${cur.t} ${last} ${n}`.trim(); i++; continue; } // 첫머리에 바로 하는 말은 글에 둔다
+          cur = { me: n, by: last, alone: ALONE.test(last), t: '' }; segs.push(cur); i++; continue;
+        }
+      }
+      cur.t += (cur.t && !/\s$/.test(cur.t) ? ' ' : '') + t.trim();
+    }
+    // 답이 없는 말·혼잣말은 선택지로 세우지 않는다
+    for (let i = segs.length - 1; i >= 1; i--) { const s = segs[i], p = segs[i - 1]; if (!plain(s.t) || (s.alone && !/["“]/.test(s.t))) { p.t = (p.t + ' ' + s.t).trim(); segs.splice(i, 1); } }
+    return segs.length > 1 ? segs : null;
+  };
+  const JOSA = /(에게서|에게|에서|으로|까지|부터|이라고|라고|이라|하고|처럼|보다|을|를|이|가|은|는|의|에|로|와|과|도|만)$/;
+  const stems = s => s.replace(/[^가-힣 ]/g, ' ').split(/\s+/).map(x => x.replace(JOSA, '')).filter(x => x.length >= 2);
+  const ASKS = /[?]["”]|(주게|주시오|다오|주십시오|주세요|하세|합시다|하자|어라|아라|거라|해라|내놔|나와)[.!]?["”]/;
+  const EXIT = /지나친|물러|거절|사양|모른 척|떠난다|자리를 (피|뜬)|돌아선|그만둔|피한다|흘려|웃어넘/;
+  // 이 길이 몇 번째 글부터 말이 되는가
+  function needAt(o, segs, tailAsk) {
+    const l = lab(o); let k = 0;
+    for (const w of stems(l)) { const i = segs.findIndex(s => s.t.includes(w)); if (i > k) k = i; }
+    if (tailAsk && !EXIT.test(l)) k = segs.length - 1; // 마지막에 상대가 묻는 말에 답하는 길들
+    return k;
+  }
+  const clip = q => { const x = q.slice(1, -1).trim(); if (x.length <= 64) return `"${x}"`; const ss = x.split(/(?<=[.!?…])\s+/); let r = ss[0]; for (let i = 1; i < ss.length && (r + ' ' + ss[i]).length <= 64; i++) r += ' ' + ss[i]; return `"${r}"`; };
+  // 물음 하나를 말 주고받기로 치른다. 돌려주는 값은 처음 물음의 선택지 자리
+  TT.ask = function* (P, v, note) {
+    if (P.auto || v.input || v.notice || v.sub === true || v.noVar || v._act || v.options.some(o => /…$|^←/.test(lab(o))) || typeof v.text !== 'string' || v.options.length < 2) return { a: yield v, v };
+    const si = v.text.search(/<div class="sense">/), main = si >= 0 ? v.text.slice(0, si) : v.text, sense = si >= 0 ? v.text.slice(si) : '';
+    if (/<(?!\/?b\b)[a-z]/i.test(main)) return { a: yield v, v };
+    const segs = TT.split(main); if (!segs) return { a: yield v, v };
+    const tail = segs[segs.length - 1].t.trim(), tailAsk = /[?]["”]\s*$/.test(tail) && !ASKS.test(segs[0].t);
+    const at = v.options.map(o => needAt(o, segs, tailAsk));
+    let k = 0, text = segs[0].t;
+    for (;;) {
+      const left = k < segs.length - 1; let ix = v.options.map((o, i) => i).filter(i => at[i] <= k);
+      if (left && !ix.length) { const s = segs[++k]; text = `${text} ${s.by} ${s.me} ${s.t}`; continue; } // 아직 움직일 길이 없으면 이야기가 더 흐른다
+      if (left && ix.length > 3) { const drop = ix.filter(i => !EXIT.test(lab(v.options[i]))).pop(); ix = ix.filter(i => i !== (drop == null ? ix[ix.length - 1] : drop)); }
+      const say = left ? clip(segs[k + 1].me) : '', q = Object.assign({}, v, { text: k === 0 || !left && text === '' ? text + sense : text, options: ix.map(i => v.options[i]).concat(left ? [[say, '']] : []), _tt: k, _ttFull: main }, k ? { gist: '', lead: undefined } : {});
+      if (!left && k === 0) q.text = text + sense;
+      const a = yield q;
+      if (!Number.isInteger(a) || a < ix.length) return { a: Number.isInteger(a) ? ix[a] : a, v: q, staged: true };
+      if (note) note(q, a);
+      const s = segs[++k]; text = s.t;
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

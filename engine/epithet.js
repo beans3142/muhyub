@@ -308,7 +308,7 @@ EP.tick = function (P) {
   else if (ph === 'old' && st >= 1 && P.epAddY !== P.year && l.some(x => live(x) && x.ph === 'young') && !l.some(x => live(x) && x.ph === 'old' && x.side === 'all') && P.R() < 0.45) {
     const yo = l.filter(x => live(x) && x.ph === 'young').sort((a, b) => b.fame - a.fame)[0];
     const n = gen(P, () => mature(P, artInfo(P), 'all', evil(P) ? 'hate' : 'fond'));
-    if (n) { add(P, { n, side: 'all', from: '소문', fame: 18 + 8 * st, tier: tierOf(P), ph: 'old' }, { replace: false, line: `나이가 들자 사람들은 나를 더는 ${I().J('「' + yo.n + '」', '이라')} 부르지 않았다. 손이 무거워진 뒤로 붙은 이름은 ${I().J('「' + n + '」', '이다')}.` }); cnt(P, 'grow'); }
+    if (n) { add(P, { n, side: 'all', from: '소문', fame: 18 + 8 * st, tier: tierOf(P), ph: 'old' }, { replace: false, line: `${P.age < 25 ? '손이 여물자' : '나이가 들자'} 사람들은 나를 더는 ${I().J('「' + yo.n + '」', '이라')} 부르지 않았다. 손이 무거워진 뒤로 붙은 이름은 ${I().J('「' + n + '」', '이다')}.` }); cnt(P, 'grow'); }
   }
   // 진영마다 부르는 이름(한 해에 하나까지)
   if (st >= 2 && (P.age >= 22 || P.realm >= 4) && P.epAddY !== P.year) {

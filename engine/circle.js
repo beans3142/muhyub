@@ -28,7 +28,7 @@ const metAge = (P, n) => (n.since ?? P.year) - (P.year - P.age);
 const sinceSeen = (P, n) => P.year - (n.seenY ?? n.since ?? P.year);
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return;
-  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, options: l.map(o => [o.t, o.h || '']) };
+  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, _own: 1, options: l.map(o => [o.t, o.h || '']) };
   // 대응 층의 수가 장면의 결말이면(route own) 바탕의 물러서는 길은 걷지 않는다(engine/bondev.js rpOwn, 4차 검수 p14: 숨은 양보·거절이 몰래 치러졌다)
   if (LIFE.BE && LIFE.BE.rpOwn && LIFE.BE.rpOwn(P, l.map(o => o.t), ch)) { if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`); return; }
   say(P, text); say(P, `▸ ${l[ch].t}`, 'pick');

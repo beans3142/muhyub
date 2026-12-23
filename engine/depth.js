@@ -1466,6 +1466,8 @@ D.yearEnd = function (P, sch) {
     const card = P.log[P.log.length - 1];
     return { card, at: card ? card.lines.length : 0, last: card ? card.lines[card.lines.length - 1] : null, m: P.month || null, opts: Array.isArray(v.options) ? v.options.map(o => plainT(o[0])) : [], optsH: Array.isArray(v.options) ? v.options.map(D.optRec) : [] };
   };
+  // 고를 수 있던 길 줄: 묶음을 열고 들어갔으면 그 걸음도 차례로 적는다
+  const optLines = (rec, m) => (rec.trail || []).map(s => ({ t: `고를 수 있던 길: ${s.opts.join(' · ')} (연 것: ${s.pick})`, cls: 'opts', m })).concat([{ t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m }]);
   D.recPick = function (P, v, a, rec) {
     const card = rec.card; if (!card) return;
     const added = card.lines.slice(rec.at), add = [];
@@ -1475,13 +1477,13 @@ D.yearEnd = function (P, sch) {
       const pick = typeof a === 'string' ? a : rec.opts[a];
       if (pick || a != null) {
         add.push({ t: `▸ ${pick || a}`, cls: 'pick', m: rec.m || P.month || null, q: P._askSeq });
-        if (rec.opts.length > 1) add.push({ t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: rec.m || P.month || null });
+        if (rec.opts.length > 1) add.push(...optLines(rec, rec.m || P.month || null));
         P._optsRec = null;
       }
     }
     else if (rec.opts.length > 1) { // 엔진이 고른 줄만 남기고 선택지를 안 남겼으면 그 줄 바로 뒤에
       const k = added.findIndex(l => l.cls === 'pick'), nx = added[k + 1];
-      if (k >= 0 && !(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, { t: `고를 수 있던 길: ${(rec.optsH || rec.opts).join(' · ')}`, cls: 'opts', m: added[k].m || null });
+      if (k >= 0 && !(nx && nx.cls === 'opts')) card.lines.splice(rec.at + k + 1, 0, ...optLines(rec, added[k].m || null));
     }
     // 엔진이 질문 본문을 고른 뒤에야 남겼으면(찾아온 고수 둘, 탁발 노승 등) 고른 줄이 본문보다 먼저 찍혔다. 본문 줄 바로 뒤로 옮긴다(2026-12-09 QA)
     // 물은 자리: 그 사이 줄이 지워지거나 끼어들어 번호가 밀렸으면 물을 때 마지막 줄을 찾아 그 뒤에 둔다(2026-12-09 143세 생: 3월에 숨을 끊은 상대를 묻는 【쓰러진 상대】가 6월 줄 뒤에 찍혀 죽은 사람이 다시 나온 것처럼 보였다)
@@ -1511,7 +1513,10 @@ D.yearEnd = function (P, sch) {
       // QA(2026-12-09 사용자: 이벤트의 선택·대화가 기록에 전부 나와야 한다): 질문 본문과 고른 것을 엔진이 안 남겼으면 여기서 남긴다
       const rec = v && v.ask && !v.notice ? D.recAsk(P, v) : null;
       if (rec) P._askSeq = (P._askSeq || 0) + 1;
-      const a = yield v; r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
+      P._shown = null; P._shownTrail = null;
+      const a = yield v;
+      if (rec && P._shown) { rec.optsH = P._shown; rec.trail = P._shownTrail; } P._shown = null; P._shownTrail = null; // 실제로 뜬 목록(engine/record.js)
+      r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
       if (rec) D.recPick(P, v, a, rec);
       P._optsRec = null; // 이 물음의 「고를 수 있던 길」은 이 물음의 답 사이에서만 쓴다. 남은 것이 다음 물음의 ▸ 뒤에 붙지 않게(2026-12-15 감사)
     }

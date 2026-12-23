@@ -143,7 +143,7 @@ test("중상·구금·포로·공적·은거는 접수 및 본선 재심사에 �
     assert(!T.eligibility(P, "용봉").ok);
   }
 });
-test("접수 사양·예선 기권·본선 기권은 구분", () => {
+test("접수 사양·본선 기권은 구분, 예선 판마다 되묻지 않음", () => {
   const P = hero();
   P.auto = false;
   let g = T.run(P, "용봉"),
@@ -153,12 +153,23 @@ test("접수 사양·예선 기권·본선 기권은 구분", () => {
   assert(r.done && r.value.result === "불참");
   const Q = hero();
   Q.auto = false;
-  g = T.run(Q, "용봉");
-  g.next();
-  r = g.next(0);
-  assert(r.value.ask.includes("고을 선발전"));
-  r = g.next(1);
-  assert(r.done && r.value.result === "예선 기권");
+  // 접수하고 나면 예선과 앞쪽 판에서는 다시 묻지 않고, 결승(또는 아는 얼굴과의 판)에서만 묻는다(2026-12-24)
+  const old = LIFE._in.fight;
+  try {
+    LIFE._in.fight = function* () {
+      return { win: true };
+    };
+    g = T.run(Q, "용봉");
+    g.next();
+    r = g.next(0);
+    assert(!r.done && r.value.ask.includes("결승"), r.value && r.value.ask);
+    assert(!/선발전|예선/.test(r.value.ask));
+    r = g.next(1);
+    assert(r.done && r.value.result === "본선 기권");
+    assert.equal(r.value.qualifiers.length, 4);
+  } finally {
+    LIFE._in.fight = old;
+  }
 });
 test("예선 한 번 패배하면 즉시 탈락하고 본선 기록·보상 없음", () => {
   const P = hero(),
@@ -206,7 +217,7 @@ test("초청도 예선을 건너뛰지 않고 재접수로 보상을 중복 지�
     LIFE._in.fight = old;
   }
 });
-test("NPC도 같은 본선 자격을 따르고 무명 31명은 절정 이상 후기지수", () => {
+test("NPC도 같은 본선 자격을 따르고 무명 31명은 절정 이상이거나 절정에 맞서는 일류 극 넷까지", () => {
   const P = hero(),
     bad = { id: "weak", name: "삼류", realm: 1, age: 24, alive: true };
   assert(!T.npcEligible(bad, "용봉"));
@@ -214,9 +225,10 @@ test("NPC도 같은 본선 자격을 따르고 무명 31명은 절정 이상 후
   assert.equal(field.length, 31);
   assert(!field.includes(bad));
   for (const n of field) {
-    assert(n.realm >= 4);
+    assert(n.realm >= 4 || (n.realm === 3 && n.stage === 2)); // docs/v2-scale.md 4절
     assert(n.age >= 15 && n.age <= 29);
   }
+  assert(field.filter((n) => n.realm === 3).length <= 4);
   assert(!field.some((n) => (n.realm || 0) > 5));
 });
 test("천하 무명 출전자를 임의의 현경으로 생성하지 않음", () => {
