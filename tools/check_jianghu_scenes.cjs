@@ -7,7 +7,7 @@ for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/
 LIFE.init();
 const pre = process.argv[2] || 'j', show = process.argv[3], bad = [], plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/⁠/g, '').replace(/\s+/g, ' ').trim();
 const FIDS = ['wudang', 'huashan', 'shaolin', 'namgung', 'tang', 'zhuge', 'demon', 'nokrim', 'river', 'heishui', 'bingung', 'jinyiwei', 'escortunion'];
-const ids = Object.keys(ACTS).filter(k => /^(jw_|jd|jx)/.test(k) && k.startsWith(pre)), seenScene = new Set(), base = new Map();
+const ids = Object.keys(ACTS).filter(k => (/^(jw_|jd|jx)/.test(k) && k.startsWith(pre)) || (pre === 'j' && ['k_herb', 'lf_child_fall', 'du_drill', 'sc_v_beast'].includes(k))), seenScene = new Set(), base = new Map();
 const mk = (fid, age, seed) => { const P = V2.create({ seed, start: 'jeong' }); P.auto = false; P.age = age; P.year = P.born ? P.born + age : 1512; P.realm = age >= 20 ? 2 : 1; P.wealth = 100; const f = LIFE._in.facDef(fid); P.member = { fid, rank: 1, kind: '제자', y: P.year - 5, inst: null, st: 40 }; P.name = P.name || '한도윤'; if (!(P.arts || []).length) P.arts = [{ n: '시험', def: { n: '시험' } }]; P.actMem = {}; P.month = 3; P.hurt = 0; return P; };
 let runs = 0;
 for (const id of ids) for (const h of ACTS[id].happen) {
@@ -16,7 +16,12 @@ for (const id of ids) for (const h of ACTS[id].happen) {
     const P = mk(fid, k % 2 ? 24 : 16, 77 + k * 131 + fid.length), i = LIFE._in, f = i.facDef(fid); let arg;
     if (id === 'jd') { const l = LIFE.ORG.insts(f); arg = null; for (const x of l.length ? l : [{ id: 'x', n: '무사대', head: '대주', kind: 'guard' }]) { const c = { f, x, h: LIFE.ORG.head ? LIFE.ORG.head(P, f, x) : i.makeNpc(P, x.head, [2, 3]) }; const cx = ACTS.jd.ctx(P, { arg: c }); cx.P = P; if (h.w(cx) > 0) { arg = c; break; } } if (!arg) continue; }
     else if (id.startsWith('jw_')) arg = { S: { id: 'war', step: id.slice(3), n: {}, at: 0, v: { hq: f.n, foe: '천마신교', foeUnit: '혈랑대', foeFid: 'demon', front: k > 1 ? '장강 무창 나루' : '감숙 난주 성 밖', ally: '옆 단주', unit: 14, unit0: 14, unitAvg: 1.5, foeMen: 12, junior: k % 2 ? 0 : 1, score: 0, mor: 60, mom: 0, sworn: 1, lead: '하현강', leadT: '장로', gave: '오삼', gaveRice: /face/.test(h.id) ? 1 : 0, txt: '저쪽이 칼을 들었다.' } } };
-    else arg = {};
+    else { // 엔진이 건네는 손을 흉내 낸다
+      const mk1 = (r, sk) => Object.assign(i.makeNpc(P, r, [0, 0]), { sk }), l = [mk1('사형', 50), mk1('사제', 30)], fight = function* () { return { win: P.R() < 0.5 }; }, no = () => {};
+      if (id === 'jx_exam') { arg = { teach: '연무장 교두', list: l, first: k === 0, step: '셋째 초식', open: k % 2 === 0, weak: l[1], hot: true, out: { me: 0 } }; P.enl = 1; }
+      else if (id === 'jx_feud') arg = { st: k % 2 + 1, line: '두 집의 땅 다툼이 커졌다.', k: '경계', myN: '장로 하현강', foeN: '장로 심겸', mine: f.n, other: '종남파', hurtN: '백도윤', nudge: no, help: no, tie: no, fight, beat: no, save: no, lose: no };
+      else arg = { foe: '전란을 틈탄 도적 떼', npc: mk1('우두머리', 0), here: '마을', lose: no, flee: no, fight };
+    }
     const keep = ACTS[id].happen; ACTS[id].happen = [h];
     try {
       const probe = ACTS[id].ctx(P, { arg }); probe.P = P; probe.me = {}; if (!(h.w(probe) > 0)) continue;
