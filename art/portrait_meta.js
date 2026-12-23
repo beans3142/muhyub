@@ -7677,6 +7677,91 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.984
  },
+ "K_sect_kf_n3": {
+  "age": 11,
+  "sex": "f",
+  "line": "K_sect_kf_n3",
+  "cls": "sect",
+  "mood": "proud",
+  "cm": 141,
+  "build": "slim",
+  "fh": 0.981
+ },
+ "K_sect_km_n3": {
+  "age": 10,
+  "sex": "m",
+  "line": "K_sect_km_n3",
+  "cls": "sect",
+  "mood": "cold",
+  "cm": 130,
+  "build": "sturdy",
+  "fh": 0.971
+ },
+ "K_sect_g1f_n4": {
+  "age": 36,
+  "sex": "f",
+  "line": "K_sect_g1f_n4",
+  "cls": "sect",
+  "mood": "proud",
+  "cm": 163,
+  "build": "sturdy",
+  "fh": 0.985
+ },
+ "K_sect_elf_n1": {
+  "age": 60,
+  "sex": "f",
+  "line": "K_sect_elf_n1",
+  "cls": "sect",
+  "elder": true,
+  "mood": "calm",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.978
+ },
+ "K_sect_dgf_n1": {
+  "age": 38,
+  "sex": "f",
+  "line": "K_sect_dgf_n1",
+  "cls": "sect",
+  "officer": true,
+  "mood": "sly",
+  "cm": 159,
+  "build": "heavy",
+  "fh": 0.99
+ },
+ "K_sect_hdf_n3": {
+  "age": 45,
+  "sex": "f",
+  "line": "K_sect_hdf_n3",
+  "cls": "sect",
+  "lead": true,
+  "mood": "calm",
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.977
+ },
+ "K_sect_tsf_n1": {
+  "age": 80,
+  "sex": "f",
+  "line": "K_sect_tsf_n1",
+  "cls": "sect",
+  "elder": true,
+  "mood": "calm",
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.964
+ },
+ "K_sect_tsm_n1": {
+  "age": 80,
+  "sex": "m",
+  "line": "K_sect_tsm_n1",
+  "cls": "sect",
+  "elder": true,
+  "mood": "warm",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.959
+ },
  "G01": {
   "age": 50,
   "sex": "f",

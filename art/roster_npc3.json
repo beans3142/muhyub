@@ -3161,5 +3161,69 @@
   "age": 12,
   "sex": "female",
   "prompt": "a girl of the demonic cult, 12: thick single braid, freckles, intense unblinking stare; black tunic with red trim, red ribbon wrapped around her forearm, a short wooden sword. Child, eerie calm. Demonic cult look: black and deep blood-red clothing, dark iron, a small red flame emblem."
+ },
+ {
+  "id": "K_sect_kf_n3",
+  "ko": "정파 문파 어린 제자 여, 말총머리 · 키 색 무복(문파 색으로 칠함)",
+  "age": 11,
+  "sex": "female",
+  "tier": "k",
+  "prompt": "Character (a girl): a girl, 11, child disciple of an orthodox martial sect: tall for her age and skinny, a long face with a sharp little chin, big bright almond eyes, a high ponytail tied with a cloth strip; proud confident grin, holding a wooden practice sword point-down in front of her with both hands. Outfit: a short plain training tunic with crossed collar, cloth sash, trousers tied at the ankle, cloth shoes. Two-color rule for recoloring: every robe and tunic flat steel blue (#4A78A8), sash, wrist wraps, hair ribbon and trousers flat green (#4AA85A)."
+ },
+ {
+  "id": "K_sect_km_n3",
+  "ko": "정파 문파 어린 제자 남, 양쪽 머리 뭉치 · 키 색 무복(문파 색으로 칠함)",
+  "age": 10,
+  "sex": "male",
+  "tier": "k",
+  "prompt": "Character (a boy): a boy, 10, child disciple of an orthodox martial sect: small and sturdy, round cheeks, thick straight eyebrows, two small tufts of hair tied up on top, serious face trying to look grown-up, a wooden practice sword tucked under one arm, the other fist clenched at his side. Outfit: a short plain training tunic with crossed collar, cloth sash, trousers tied at the ankle, cloth shoes. Two-color rule for recoloring: every robe and tunic flat steel blue (#4A78A8), sash, wrist wraps, hair ribbon and trousers flat green (#4AA85A)."
+ },
+ {
+  "id": "K_sect_g1f_n4",
+  "ko": "정파 문파 일대제자·교두 여, 긴 땋은 머리 · 키 색 무복(문파 색으로 칠함)",
+  "age": 36,
+  "sex": "female",
+  "tier": "g1",
+  "prompt": "Character (a woman): a woman, 38: tall, athletic and broad-shouldered, a handsome strong face with a straight nose and firm jaw, sharp double-lidded eyes, short side-swept bangs, hair in a long tight braid down her back; cool confident half-smile, one hand resting on the sword hilt, the other on her hip. Outfit: a calf-length outer robe worn open over a fitted training uniform, a broad sash, wrist guards, trousers tucked into boots, a sword with a long tassel. Two-color rule for recoloring: every robe and tunic flat steel blue (#4A78A8), sash, wrist wraps, hair ribbon and trousers flat green (#4AA85A)."
+ },
+ {
+  "id": "K_sect_elf_n1",
+  "ko": "정파 문파 장로 여, 은발 쪽머리와 세워 든 칼 · 키 색 무복(문파 색으로 칠함)",
+  "age": 60,
+  "sex": "female",
+  "tier": "el",
+  "prompt": "Character (a woman): a woman, 62, senior elder of an orthodox sect: slender and very upright, a refined oval face with fine wrinkles, silver hair in an elegant high bun with a plain wooden hairpin, calm deep eyes; both hands resting on a sheathed sword held vertically in front of her. Outfit: an ankle-length layered robe with wide sleeves and a standing collar, a knee-length sleeveless outer coat, tonal cloud embroidery in a lighter blue, a broad sash with a small jade token, cloth boots. Two-color rule for recoloring: every robe and tunic flat steel blue (#4A78A8), sash, wrist wraps, hair ribbon and trousers flat green (#4AA85A)."
+ },
+ {
+  "id": "K_sect_dgf_n1",
+  "ko": "정파 문파 당주·각주 여, 장부와 붓 · 키 색 무복(문파 색으로 칠함)",
+  "age": 38,
+  "sex": "female",
+  "tier": "dg",
+  "prompt": "Character (a woman): a woman, 45: plump and pear-shaped, a round soft face, small sharp eyes, thin arched eyebrows, hair in a neat low bun with a plain pin; shrewd brisk look, holding an open account ledger in one hand and a writing brush in the other. Outfit: a formal ankle-length robe with a square crane rank badge on the chest in a slightly lighter blue, a broad sash, trousers and boots, a short sword at the hip. Two-color rule for recoloring: every robe and tunic flat steel blue (#4A78A8), sash, wrist wraps, hair ribbon and trousers flat green (#4AA85A)."
+ },
+ {
+  "id": "K_sect_hdf_n3",
+  "ko": "정파 문파 장문인 여, 흰머리 한 가닥 · 키 색 무복(문파 색으로 칠함)",
+  "age": 45,
+  "sex": "female",
+  "tier": "hd",
+  "prompt": "Character (a woman): a woman, 53, head of an orthodox sect: tall and statuesque, a striking mature face with high cheekbones and strong dark brows, a grey streak in black hair gathered under a small metal hair crown, steady commanding eyes; one hand raised at chest height in a calm open-palm gesture, the other behind the back. Outfit: a grand layered ankle-length robe with very wide sleeves and a high collar, a broad sash with one thin gold ornament, a fine sword at the hip. Two-color rule for recoloring: every robe and tunic flat steel blue (#4A78A8), sash, wrist wraps, hair ribbon and trousers flat green (#4AA85A)."
+ },
+ {
+  "id": "K_sect_tsf_n1",
+  "ko": "정파 문파 태상장로 여, 소매에 두 손 · 키 색 무복(문파 색으로 칠함)",
+  "age": 80,
+  "sex": "female",
+  "tier": "ts",
+  "prompt": "Character (a woman): a woman: grand elder of an orthodox sect, a transcendent great master; tall with a strong straight back, a calm young face with long narrow eyes and a firm mouth, long straight pure-white hair falling to the waist; serene unreadable expression, hands folded inside the long sleeves. Outfit: the finest ceremonial martial robe: a layered robe with very wide sleeves and a high crossed collar, a long open outer mantle, silver-white cloud patterns on the hems, a broad sash with a white jade token, a small white jade crown. Two-color rule for recoloring: every robe and tunic flat steel blue (#4A78A8), sash, wrist wraps, hair ribbon and trousers flat green (#4AA85A)."
+ },
+ {
+  "id": "K_sect_tsm_n1",
+  "ko": "정파 문파 태상장로 남, 큰 체구에 짧은 흰 수염 · 키 색 무복(문파 색으로 칠함)",
+  "age": 80,
+  "sex": "male",
+  "tier": "ts",
+  "prompt": "Character (a man): a man: grand elder of an orthodox sect, a transcendent great master; huge and broad-chested like a general, a strong square young face with thick straight white eyebrows, a short neat pure-white beard, white hair under the crown; faint amused smile, arms folded across the chest. Outfit: the finest ceremonial martial robe: a layered robe with very wide sleeves and a high crossed collar, a long open outer mantle, silver-white cloud patterns on the hems, a broad sash with a white jade token, a small white jade crown. Two-color rule for recoloring: every robe and tunic flat steel blue (#4A78A8), sash, wrist wraps, hair ribbon and trousers flat green (#4AA85A)."
  }
 ]
