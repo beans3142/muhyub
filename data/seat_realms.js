@@ -14,9 +14,9 @@ const row = (lo, mode, hi, age) => ({ lo: at(lo), mode: at(mode), hi: at(hi), ag
 // ---------- 집단의 층 ----------
 // 구파일방(정본). 다른 층은 여기서 반 칸(한두 단계)씩 내려가거나, 문서가 따로 정한 자리는 따로 적는다
 const NINE = {
-  head: row('초절정 극', '화경 초입', '화경 완숙', [50, 66]),        // 수장: 구파의 절반쯤이 화경
+  head: row('화경 초입', '화경 초입', '화경 완숙', [50, 66]),        // 수장: 대문파 장문인은 화경이다(2026-12-24 사용자)
   retired: row('초절정 극', '화경 초입', '화경 극', [70, 88]),       // 태상장로·원로
-  elder: row('초절정 초입', '초절정 완숙', '화경 초입', [50, 72]),   // 장로: 대부분 초절정 완숙, 가장 센 한둘이 화경 초입
+  elder: Object.assign(row('초절정 초입', '초절정 완숙', '화경 초입', [50, 72]), { top: 0.12 }),   // 장로: 대부분 초절정 완숙, 가장 센 한둘이 화경 초입
   officer: row('초절정 초입', '초절정 초입', '초절정 완숙', [45, 60]), // 전주·당주·원주·분타주
   gen1: row('일류 극', '절정 초입', '초절정 완숙', [30, 50]),        // 일대제자: 대부분 절정, 다섯에 하나 일류 극, 맨 위 초절정 완숙
   gen2: row('이류 극', '일류 초입', '절정 완숙', [20, 32]),          // 이대제자: 대부분 일류, 열에 하나 절정(용봉지회 본선)
@@ -37,7 +37,7 @@ const lift = (base, k, keep = []) => { const o = {}; for (const [s, r] of Object
 T.nineTop = lift(NINE, 1, ['head', 'retired']);
 // 오대세가(v2-jeongpa 2절 「오대세가」): 직계는 같은 나이 문파 제자보다 반 칸 위, 가솔 무사는 반 칸 아래
 T.clan5 = Object.assign({}, NINE, {
-  head: row('초절정 극', '화경 초입', '화경 완숙', [48, 66]), elder: row('초절정 초입', '초절정 완숙', '화경 초입', [50, 72]),
+  head: row('화경 초입', '화경 초입', '화경 완숙', [48, 66]), elder: Object.assign(row('초절정 초입', '초절정 완숙', '화경 초입', [50, 72]), { top: 0.12 }),
   officer: row('초절정 초입', '초절정 초입', '초절정 완숙', [40, 58]), unit: row('절정 초입', '절정 완숙', '절정 극', [32, 50]),
   member: row('삼류 완숙', '이류 극', '일류 극', [18, 45]), // 가솔 무사
 });
@@ -250,6 +250,7 @@ function band(f, role, age) {
 // 가장 흔한 칸에 몰리고 끝으로 갈수록 드문 뽑기(삼각 분포). R은 0~1 난수 함수
 function draw(b, R) {
   const { lo, mode, hi } = b; if (hi <= lo) return lo;
+  if (b.top && R() < b.top) return hi; // 대문파 장로: 여덟에 한둘은 화경이다(v2-scale 4절). 삼각 분포만으로는 스물다섯에 하나였다
   const u = R(), c = (mode - lo) / (hi - lo);
   const x = u < c ? lo + Math.sqrt(u * (hi - lo) * (mode - lo)) : hi - Math.sqrt((1 - u) * (hi - lo) * (hi - mode));
   return Math.max(lo, Math.min(hi, Math.round(x)));
