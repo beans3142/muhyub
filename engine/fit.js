@@ -221,7 +221,7 @@ function* libraryDuty(P, f, foe, earned) {
       giveArt(P, '견식'); a.sung = Math.min(X.artMax(a.def), a.sung + X.artMax(a.def) / 24);
     } else {
       (P.libNotes = P.libNotes || []).push({ art: a.def.n, line, y: P.year, realm: P.realm });
-      say(P, '무슨 뜻인지는 알 수 없었다. 버리기엔 아까워 내 수첩에 옮겨 적어 두었다.', 'muted', P.month);
+      say(P, '무슨 뜻인지는 알 수 없었다. 버리기엔 아까워 내 치부첩에 옮겨 적어 두었다.', 'muted', P.month);
     }
     return;
   }

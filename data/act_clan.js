@@ -8,7 +8,7 @@ const I = () => G.LIFE._in;
 
 // 가문 기질. rank: 직계·방계 서열이 얼마나 센가(1 느슨 · 2 보통 · 3 셈)
 const HOUSE = {
-  tang:    { rank: 2, dish: '고추기름에 졸인 돼지고기', show: 'needle', vault: '약재 창고', toast: '독에 쓰러진 식구 하나 없이 한 해를 넘겼다' },
+  tang:    { rank: 2, dish: '산초기름에 졸인 돼지고기', show: 'needle', vault: '약재 창고', toast: '독에 쓰러진 식구 하나 없이 한 해를 넘겼다' },
   namgung: { rank: 3, dish: '통째로 구운 오리', show: 'sword', vault: '검각 수장고', toast: '검을 놓은 식구 하나 없이 한 해를 넘겼다' },
   peng:    { rank: 1, dish: '큼직하게 썬 수육', show: 'blade', vault: '무기고', toast: '잔은 비우라고 있는 거다', drink: true },
   zhuge:   { rank: 1, dish: '정갈한 소채와 생선찜', show: 'rods', vault: '서고', toast: '올해도 서고에 불 한 번 안 났다' },
