@@ -8552,6 +8552,130 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.974
  },
+ "F_gaibang_1m_tmp1": {
+  "age": 46,
+  "sex": "m",
+  "line": "F_gaibang_1m_tmp1",
+  "cls": "beggar",
+  "mood": "sly",
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.963
+ },
+ "F_gaibang_1f_tmp1": {
+  "age": 47,
+  "sex": "f",
+  "line": "F_gaibang_1f_tmp1",
+  "cls": "beggar",
+  "mood": "warm",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.968
+ },
+ "F_gaibang_1m_tmp2": {
+  "age": 58,
+  "sex": "m",
+  "line": "F_gaibang_1m_tmp2",
+  "cls": "beggar",
+  "mood": "calm",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.971
+ },
+ "F_gaibang_2m_tmp1": {
+  "age": 78,
+  "sex": "m",
+  "line": "F_gaibang_2m_tmp1",
+  "cls": "beggar",
+  "elder": true,
+  "mood": "warm",
+  "cm": 166,
+  "build": "slim",
+  "fh": 0.961,
+  "pose": 0.97
+ },
+ "C16f_tmp1": {
+  "age": 46,
+  "sex": "f",
+  "line": "C16f_tmp1",
+  "cls": "shadow",
+  "mood": "cold",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.975
+ },
+ "C16f_tmp2": {
+  "age": 72,
+  "sex": "f",
+  "line": "C16f_tmp2",
+  "cls": "shadow",
+  "mood": "warm",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.98,
+  "pose": 0.97
+ },
+ "C17m_tmp1": {
+  "age": 76,
+  "sex": "m",
+  "line": "C17m_tmp1",
+  "cls": "shadow",
+  "mood": "cold",
+  "cm": 162,
+  "build": "slim",
+  "fh": 0.98
+ },
+ "B17_tmp1": {
+  "age": 52,
+  "sex": "m",
+  "line": "B17_tmp1",
+  "cls": "artist",
+  "mood": "warm",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.978
+ },
+ "B18_tmp1": {
+  "age": 56,
+  "sex": "f",
+  "line": "B18_tmp1",
+  "cls": "artist",
+  "mood": "warm",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.972
+ },
+ "C13_tmp1": {
+  "age": 76,
+  "sex": "m",
+  "line": "C13_tmp1",
+  "cls": "black",
+  "mood": "sly",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.972,
+  "pose": 0.95
+ },
+ "C13f_tmp1": {
+  "age": 72,
+  "sex": "f",
+  "line": "C13f_tmp1",
+  "cls": "black",
+  "mood": "cold",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.981
+ },
+ "C29f_tmp1": {
+  "age": 66,
+  "sex": "f",
+  "line": "C29f_tmp1",
+  "cls": "escort",
+  "mood": "calm",
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.969
+ },
  "V2_wisocheong_s0": {
   "age": 11,
   "sex": "m",
