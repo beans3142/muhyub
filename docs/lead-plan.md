@@ -45,6 +45,28 @@
 | 8 | 전체 검사와 배포 | 회귀 통과, 실제 화면 확인, `main` 반영 | 대기 |
 | 9 | 나머지 주연 33명 | 세 사람에서 고친 틀로 같은 분량 | 대기 |
 
+## 동시에 진행하는 갈래
+
+2026-12-24 사용자 결정: 병렬로 한다. 한 번에 대충 때우지 않는 것이 가장 중요하다. 갈래마다 맡은 파일이 다르고, 남의 파일은 고치지 않는다. 합치기와 검사와 배포는 한곳에서 한다.
+
+| 갈래 | 할 일 | 맡은 파일 |
+|---|---|---|
+| 장면 흐름 | 엔진이 사건 앞뒤와 선택지에 덧붙이는 층을 정리한다 | `engine/choice.js` `labelvar.js` `talkturn.js` `repertoire.js` `scene.js`, `engine/rapport.js`의 `RP.lead`, `engine/life.js`의 `recallLine` |
+| 사건 다시 쓰기: 사람 | 벗·연정·집안·원한 사건 | `engine/bondev.js` `romance.js` `marry.js` `ties.js` `circle.js`, `data/wev_bond.js` `wev_tie.js` `wev_house.js` `act_*.js` |
+| 사건 다시 쓰기: 강호 | 어린 시절·소속·의뢰·전쟁 사건 | `data/events*.js` `chainbook*.js` `kidpocket*.js` `homekid.js` `orgforms.js` `wev_site.js` `wev_arc.js` `wev_core.js`, `engine/orgs.js` `sectyear.js` `worldlife.js`, `v2/data/arcs.js` `camps.js` |
+| NPC 성장 | 싸움·재능·무공으로 자라기, 길이 갈리는 일 | 새 파일 `v2/engine/growth.js` `partings.js`, `engine/life.js`의 `trainRise`·`npcLife` |
+| 경제 | 상회·철방·약방·흑점·잡화, 시세와 물길, 가방, 선물 고르기 | 새 파일 `v2/data/goods.js` `v2/engine/economy.js` `bag.js` `v2/market.js`, `engine/life.js`의 상점 대목 |
+| 위소청 / 당소미 / 당설 | 설정 심화와 스물여덟 편, 문턱·말감·선물 | `docs/leads/<id>.md` `v2/data/leadev/<id>.js` |
+| 틀과 용봉지회(본 갈래) | 대본 실행기, 대화 화면, 검사기, 용봉지회, 합치기 | `v2/engine/leadev.js` `yongbong.js` `v2/leadtalk.js` `v2/index.html` `tools/check_lead_events.cjs` |
+
+맞물리는 자리의 약속:
+
+- 가방 `LIFE.BAG`: `add(P, 물건)` `list(P, 낱말)` `take(P, id)` `use(P, id)`. 물건 한 개는 `{ id, g, n, tags, q, y, from }`이고 `g`는 `G.GOODS`의 열쇠, `tags`는 [주연 이야기 작법](lead-events.md)의 선물 낱말이다.
+- 선물 `LIFE.LEV.gift(P, n, 물건)`: 주연이면 그 사람의 대본을 돌리고 `'받음'` 또는 `'거절'`을 돌려준다. 주연이 아니면 `null`이고 경제 갈래의 보통 반응을 쓴다.
+- 성장 `LIFE.GROW`: `cell(P, n)`(지금 경지 칸) `year(P)`(한 해) `fought(P, n, { win, gap, real })`(싸움이 남긴 것).
+- `engine/life.js`는 여러 갈래가 닿는다. 새 일은 새 파일에 쓰고 `life.js`에는 부르는 한 줄만 둔다. 줄바꿈과 서식은 건드리지 않는다.
+- `v2/index.html`에 스크립트를 더할 때는 한 줄만 더한다. 나머지는 합칠 때 정리한다.
+
 ## 조사한 방식을 어디에 적용하는가
 
 읽고 끝내지 않는다. 적용된 자리가 없으면 그 조사는 끝난 것이 아니다.

@@ -6,7 +6,7 @@
 'use strict';
 const LIFE = G.LIFE, V2 = G.V2, I = () => LIFE._in;
 if (!LIFE || !V2) return;
-const LV = LIFE.LV = {}, EV = G.LEAD_EV = G.LEAD_EV || {};
+const LV = LIFE.LEV = {}, EV = G.LEAD_EV = G.LEAD_EV || {};
 const PERSON = {}; for (const p of (G.V2_PEOPLE || []).concat(G.V2_PEERS || [])) if (!PERSON[p.id]) PERSON[p.id] = p;
 const isPeer = id => (G.V2_PEERS || []).some(p => p.id === id);
 const LOVE_R = ['마음에 둔 사람', '정인', '혼약', '배우자'], KIN_R = ['아버지', '어머니', '형제자매', '자식', '손주', '스승', '제자'];

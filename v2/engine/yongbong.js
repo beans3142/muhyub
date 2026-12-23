@@ -3,7 +3,7 @@
 // 비무로 맞붙는 판은 둘에서 셋이다. 기록(P.tournaments)의 모양은 engine/tournaments.js와 같다.
 (function (G) {
 'use strict';
-const LIFE = G.LIFE, V2 = G.V2, LV = LIFE && LIFE.LV, I = () => LIFE._in;
+const LIFE = G.LIFE, V2 = G.V2, LV = LIFE && LIFE.LEV, I = () => LIFE._in;
 if (!LV || !G.YB) return;
 const Y = G.YB, T = LIFE.TOURNAMENT;
 const PEERS = G.V2_PEERS || [], PEOPLE = G.V2_PEOPLE || [];

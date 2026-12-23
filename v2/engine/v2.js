@@ -619,7 +619,7 @@ function v2PlayerYear(P, put, closed) {
   }
   P.month = mo0;
   peerIntro(P, X);
-  if (LIFE.LV) LIFE.LV.year(P); // 주연 사건(v2/engine/leadev.js)
+  if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/leadev.js)
   if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
   if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
@@ -648,7 +648,7 @@ function leadsOfHouse(P) {
   const done = P.v2.leadMet = P.v2.leadMet || {};
   const i = I(), f = i.facDef(m.fid), my = P.start.y;
   for (const p of LEADS.filter(p => p.fid === m.fid && Math.abs(p.born - my) <= 12 && P.year-p.born>=12 && P.age>=12 && leadAlive(P, p) && !done[m.fid+':'+p.id]).slice(0, 3)) {
-    if (LIFE.LV && !(P.bonds || []).some(b => b.v2id === p.id) && LIFE.LV.firstHome(P, p.id)) { P.flags.guDone = true; continue; } // 첫 만남 장면이 있으면 한 줄 소개로 끝내지 않는다
+    if (LIFE.LEV && !(P.bonds || []).some(b => b.v2id === p.id) && LIFE.LEV.firstHome(P, p.id)) { P.flags.guDone = true; continue; } // 첫 만남 장면이 있으면 한 줄 소개로 끝내지 않는다
     const older = p.born < my, w = p.sex === 'f';
     const rel = f && f.lad === 'sect' ? (older ? (w ? '사저' : '사형') : (w ? '사매' : '사제')) : '동료';
     const n = meetV2(P, p, rel); if (!n) continue; done[m.fid+':'+p.id]=P.year; n.bond = Math.max(n.bond || 0, 30); n.v2lead = true;
@@ -713,7 +713,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'tianxia') yield* tianxia(P, mo);
   else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
   else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
-  else if (q.k === 'lead' && LIFE.LV) yield* LIFE.LV.scene(P, q, mo);
+  else if (q.k === 'lead' && LIFE.LEV) yield* LIFE.LEV.scene(P, q, mo);
   P.v2.scenes++;
 }
 // 전란의 땅: 어느 사건이 일어났느냐에 따라 싸움이 번진 지역. 2는 싸움터 한가운데, 1은 그 언저리다
