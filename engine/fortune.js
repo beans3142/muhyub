@@ -86,8 +86,8 @@ STORY.cave = function* (P) {
 
 // ---------- 2. 쫓기는 노고수: 숨겨 줌 → 독 → 내공 전수 ----------
 STORY.master = function* (P) {
-  const i = I(), old = i.makeNpc(P, '은거 고수', [2, 3], { band: [Math.min(7, P.realm + 2), Math.min(7, P.realm + 3)] });
-  const foe = i.makeNpc(P, '추살대 우두머리', [0, 1], { band: [Math.max(1, P.realm), Math.min(7, P.realm + 1)] });
+  const i = I(), old = i.makeNpc(P, '은거 고수', [2, 3], {});
+  const foe = i.makeNpc(P, '추살대 우두머리', [0, 1], {});
   const t0 = `밤길이었다. 길가 수풀에서 신음이 들렸다. 백발의 노인 하나가 피투성이로 쓰러져 있었다. 입술이 검었다. 독이었다. 멀리 산등성이를 따라 횃불 여남은 개가 이쪽으로 내려오고 있었다. 노인이 내 소매를 붙잡았다. "저놈들에게… 넘기지 말게."`;
   const A = [['노인을 업고 숨긴다', '들키지 않으면 싸우지 않아도 될 것 같다'], ['노인 앞을 막고 선다', '우두머리를 꺾으면 물러날 것 같다'], ['못 본 척 지나간다', '남의 원한에 끼지 않는다']];
   const a = yield ask('밤길의 노인', t0, A, old); const pa = pickOf(A, a);

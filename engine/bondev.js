@@ -367,7 +367,7 @@ BE.farewell = function (P) {
     const rel = (long.rels || []).find(r => CLOSE.includes(r));
     const dead = long.alive === false, dy = endY(long);
     let t = `가장 오래 함께한 사람, ${long.name}. ${rel ? I().J(rel, '으로') + ' ' : ''}${I().J(span(yrsOf(long)), '을를')} 곁에 두었다.`;
-    if (ts.length >= 2) t += ` 「${ts[0]}」에서 시작해 「${ts[ts.length - 1]}」까지 함께 겪었다.`;
+    if (ts.length >= 2) t += ' 좋은 날도 궂은 날도 함께 넘겼다.'; // 사건 제목(「산문 밤 순찰」)을 글에 내지 않는다(2026-12-24 고유선 기록)
     if (dead && dy != null && P.start && P.start.y != null) t += ` 내가 ${ageW(dy - P.start.y)}에 먼저 떠났다.`;
     say(P, t, 'bond');
   }

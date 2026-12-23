@@ -145,7 +145,7 @@ KA.heatOffers = function (P) {
     const foes = (G.FACTIONS || []).filter(x => x.id !== fid && x.t !== f.t && (!i.factionAlive || i.factionAlive(P, x.id)) && ['sect', 'clan', 'demon', 'bandit', 'gang'].includes(x.lad));
     if (foes.length && P.realm >= 2) { const o = i.pk(P, foes);
       out.push({ n: `${f.n}의 적을 쳐서 사면을 청한다`, hint: `목숨을 건 싸움이다. 이기면 ${J(W, '이가')} 크게 내린다${cult ? '. 교가 다시 받아 주는 길이다' : ''}`, go: function* () { yield* mark(function* () {
-        const n = i.makeNpc(P, `${o.n}의 고수`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); n.org = o.n; n.fid = o.id;
+        const n = i.makeNpc(P, `${o.n}의 고수`, [0, 1], { fac: o }); n.org = o.n; n.fid = o.id;
         say(`${J(f.n, '과와')} 오래 원한을 진 ${o.n}의 ${J(n.name, '을를')} 찾아갔다. 이 사람의 목이면 ${f.n}의 장부가 바뀐다.`, 'act');
         const res = yield* i.fightAsk(P, n, `${f.n}에 바칠 공`, { lethal: true, forced: true }); if (!P.alive) return;
         if (res && res.win) { const clear = down(2, true); if (clear) i.addAch(P, '피로 산 사면'); i.addFame(P, 30, 'infamy'); say(clear ? `그 소식이 ${f.n}에 닿았다. 얼마 뒤 사람이 와서 전했다. "${cult ? '교주께서 네 피를 받아들이셨다. 돌아와도 좋다.' : '지난 일은 묻지 않겠다고 하셨소.'}"` : `${J(f.n, '은는')} 공을 받았다. 그래도 내 이름을 다 지우지는 않았다.`, 'ok'); }

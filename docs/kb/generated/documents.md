@@ -80,6 +80,7 @@
 | design-reference | [docs/player-life-review.md](../../../docs/player-life-review.md) | 두순 0~20세: 플레이어 관점의 전개 점검 | relationships |
 | design-reference | [docs/qa-origins-editorial.md](../../../docs/qa-origins-editorial.md) | V2 모든 출신 QA — 2026-12-13 | — |
 | contract | [docs/qa-report-workflow.md](../../../docs/qa-report-workflow.md) | QA 보고서 작성 규칙 | — |
+| design-reference | [docs/qa/2026-12-22-삶-QA.md](../../../docs/qa/2026-12-22-%EC%82%B6-QA.md) | 2026-12-22 삶 QA 회차 | — |
 | design-reference | [docs/qa/ledger.md](../../../docs/qa/ledger.md) | QA 발견 누적 목록 (겹침 판정 원장) | — |
 | design-reference | [docs/realm-baseline.md](../../../docs/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
 | design-reference | [docs/research-community.md](../../../docs/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |

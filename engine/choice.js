@@ -693,7 +693,7 @@ function* goSlay(P, s, bury) {
     if (P.R() < (0.12 + 0.07 * so.eyes) * (bury ? 0.4 : 1)) I.addHook(P, { k: '복수', n, due: P.year + 3 + Math.floor(P.R() * 6), why: `${J(n.name, '을를')} 벤 일` });
     const bk = so.back || { lv: 0 }, f = n.fid != null ? I.facDef(n.fid) : null;
     if (f && bk.lv >= 2 && I.makeNpc && P.R() < 0.14 * bk.lv * (bury ? 0.5 : 1)) {
-      const h = I.makeNpc(P, `${f.n}의 추격자`, [0, 1], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)] }); h.org = f.n; h.fid = f.id;
+      const h = I.makeNpc(P, `${f.n}의 추격자`, [0, 1], { fac: f }); h.org = f.n; h.fid = f.id;
       I.addHook(P, { k: '사문의 추격', n: h, due: P.year + 1 + Math.floor(P.R() * 3), why: `${f.n} 사람 ${J(n.name, '을를')} 벤 일`, u: { fid: f.id } });
       if (I.repAdd) I.repAdd(P, f.id, -30);
     }

@@ -173,7 +173,7 @@ function* foeStep(P, mo) {
   const i = I(), J = P.ij, def = defOf(J.art), x = def.ij, ms = J.ms; J.foeDone = true;
   if (ms && alive(ms)) { ms.alive = false; ms.died = P.year; }
   i.say(P, `기별이 왔다. ${i_J('「' + x.ep + '」', '이가')} 옛 원수와 겨루다 죽었다고 했다. 끝까지 손을 거두지 않았다고.`, 'rumor', mo);
-  const foe = i.makeNpc(P, x.foe.role, [0, 1], { band: [Math.max(3, Math.min(P.realm, 5)), Math.min(6, P.realm + 1)], keep: true, sex: 'm' }); foe.martial = true;
+  const foe = i.makeNpc(P, x.foe.role, [0, 1], { keep: true, sex: 'm' }); foe.martial = true;
   const text = lay(`석 달 뒤 한 사내가 찾아왔다. ${x.foe.role}, ${i_J(foe.name, '이라')} 했다.`, x.foe.why, `"${i_J('「' + x.ep + '」', '은는')} 숨이 넘어가면서 웃더군. 제 것은 이미 넘어갔다고. 그게 너로구나."`);
   const ch = P.auto ? 0 : yield { ask: '옛 원수', month: mo, who: foe, text, options: [['맞선다', '싸움'], ['그 셈은 스승과 끝났다고 말로 꺾는다', '풍모'], ['몸을 피한다', '지략']] };
   i.say(P, text, 'act', mo);

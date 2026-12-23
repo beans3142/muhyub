@@ -20,7 +20,7 @@ const FOE_LADS = { sect: ['단주', '검주', '각주', '장로', '원로', '태
 function myTier(P, i) { if (i.isHead(P)) return 3; const r = P.member ? P.member.rank || 0 : 0; if (r >= 7 || P.realm >= 6) return 2; if (r >= 4 || P.realm >= 4) return 1; return 0; }
 function mkCmdr(P, S, i) {
   const lv = S.v.foeLv, lad = S.v.foeLad, t = lad[lv], top = lv >= lad.length - 1;
-  const n = i.makeNpc(P, `${S.v.foe} ${t}`, [0, 1], { band: [Math.max(1, P.realm - 1 + (lv >= 4 ? 1 : 0)), Math.min(8, P.realm + 1 + (lv >= 5 ? 1 : 0))] });
+  const n = i.makeNpc(P, `${S.v.foe} ${t}`, [0, 1], S.v.foeFid && i.facDef ? { fac: i.facDef(S.v.foeFid) } : {});
   n.org = S.v.foe; n.role = `${S.v.foe} ${t}`; if (S.v.foeFid) n.fid = S.v.foeFid;
   const wl = top && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].leader; if (wl && wl.name && !wl.dies && wl.name !== S.v.slain) n.name = wl.name;
   S.n.cmdr = n; S.v.cmdrT = t;
@@ -209,7 +209,7 @@ CH.war = {
     if (S.v.tier >= 2) S.v.foeUnit = pick(P, ['정예대', '친위대', '장로원 무사들']);
     mkCmdr(P, S, i); void foeT;
     // 우리 쪽 진을 누가 맡는가(2026-12-09 사용자: 양쪽 누가 이끄는지가 보이지 않는다). 수장이면 내가 맡는다
-    if (i.isHead(P) || S.v.tier >= 3) { S.v.lead = P.name; S.v.leadT = ''; } else { const ld = i.makeNpc(P, `${S.v.hq} 장로`, [1, 2], { band: [Math.max(3, P.realm), Math.min(7, P.realm + 2)] }); if (f && f.lad === 'sect' && ['불', '도'].includes(f.rel) && G.LIFE.religiousName) ld.name = G.LIFE.religiousName(P, f, true, 1); S.v.lead = ld.name; S.v.leadT = side === '마' && !mem ? '호법' : '장로'; }
+    if (i.isHead(P) || S.v.tier >= 3) { S.v.lead = P.name; S.v.leadT = ''; } else { const ld = i.makeNpc(P, `${S.v.hq} 장로`, [1, 2], P.member && i.facDef ? { fac: i.facDef(P.member.fid) } : {}); if (f && f.lad === 'sect' && ['불', '도'].includes(f.rel) && G.LIFE.religiousName) ld.name = G.LIFE.religiousName(P, f, true, 1); S.v.lead = ld.name; S.v.leadT = side === '마' && !mem ? '호법' : '장로'; }
     S.v.ally = i.makeNpc(P, '옆 단 단주', [-1, 0]).name;
     // ver 2: 사람을 거느리는 자리(조장·대주·단주·장로)가 없는 젊은 제자는 단을 이끌지 않고 사형이 이끄는 단의 뒷줄에 선다
     S.v.junior = P.v2 && S.v.sworn && S.v.tier === 0 && !hasPost(P, i) && (mem.rank || 0) < 4 ? 1 : 0;

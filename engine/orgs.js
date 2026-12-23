@@ -250,7 +250,10 @@ function* exchangeEvent(P, c) {
   const i = I(), o = c.o, k = c.ex, en = (G.ORG_EXCH || {})[k] || '교류';
   // 2026-12-09 QA: 내 자리(직급)와 나이에 따라 맞는 손님과 내 몫이 다르다. 장로가 시중을 들고, 열 살 아이에게 나이 비슷한 손님이 오던 것을 고친다
   const lad = i.ladderOf(c.f), rk = (P.member && P.member.rank) || 0, top = rk >= Math.max(2, lad.length - 3), mid = !top && (rk >= 2 || P.age >= 30);
-  const guest = i.makeNpc(P, top ? pk(P, ['장로', '사절']) : pk(P, ['제자', '사절', '젊은 무인']), [0, 1], { band: top ? [Math.max(0, P.realm - 1), P.realm + 1] : [Math.max(0, P.realm - 1), P.realm + 1], martial: true }); guest.org = o.n; guest.fid = o.id; guest.age = top ? Math.max(30, P.age + Math.floor(P.R() * 15) - 7) : Math.max(P.age < 15 ? 10 : 15, P.age + Math.floor(P.R() * 9) - 4);
+  // 2026-12-24 사용자(열다섯 살 교류 비무 상대가 「화경으로 보이지만」): 손님의 경지는 내 경지가 아니라 그쪽 세력의 그 나이 배분 자리가 정한다
+  const gAge = top ? Math.max(30, P.age + Math.floor(P.R() * 15) - 7) : Math.max(P.age < 15 ? 10 : 15, P.age + Math.floor(P.R() * 9) - 4);
+  // 경지는 자리표(data/seat_realms.js)가 그쪽 세력과 손님의 자리·나이로 정한다
+  const guest = i.makeNpc(P, top ? pk(P, ['장로', '사절']) : pk(P, ['제자', '사절', '젊은 무인']), [0, 0], { fac: o, age: gAge, keep: true, martial: true }); guest.org = o.n; guest.fid = o.id;
   const gap = guest.age - P.age, ageL = Math.abs(gap) <= 3 ? `${J(guest.name, '이가')} 나와 나이가 비슷하다` : gap > 0 ? `${J(guest.name, '은는')} 나보다 ${LIFE.nativeN ? LIFE.nativeN(gap) : '몇'} 살 위다` : `${J(guest.name, '은는')} 나보다 ${LIFE.nativeN ? LIFE.nativeN(-gap) : '몇'} 살 아래다`;
   const T = {
     spar: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${o.n}의 ${en}가 열렸다. 명단에 내 이름이 있다. 상대는 ${o.n}의 ${guest.name}.`, [['예를 갖춰 겨룬다', '이기든 지든 얼굴을 익힌다'], ['사문의 체면을 위해 반드시 이긴다', '이기면 평판이 크게 오른다']]],

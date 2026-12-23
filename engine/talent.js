@@ -411,10 +411,11 @@ function* prodigyYear(P) {
   const F = P.flags, side = X.sideOf(P), houseKid = (F.prod || {}).how === 'house' && !P.member && P.age < 16, myF = (P.member && X.facDef(P.member.fid)) || (houseKid ? T.houseOf(P) : null);
   const alive = f => f && (!X.factionAlive || X.factionAlive(P, f.id));
   const name = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
-  const elder = (f, band) => { const n = X.makeNpc(P, f.lad === 'clan' ? '원로' : f.lad === 'demon' ? '호법' : f.lad === 'league' ? '장로' : '장로', [0, 0], { band, keep: true }); n.fid = f.id; n.org = f.n; n.age = 55 + Math.floor(P.R() * 25); X.fleshOut(P, n); return n; };
+  const elder = (f, band) => { const n = X.makeNpc(P, f.lad === 'clan' ? '원로' : f.lad === 'demon' ? '호법' : f.lad === 'league' ? '장로' : '장로', [0, 0], { fac: f, age: 55 + Math.floor(P.R() * 25), keep: true }); n.fid = f.id; n.org = f.n; X.fleshOut(P, n); return n; };
   if (F.prodY > P.year - 2) return; // 한 해에 하나, 사이를 둔다
   // 쟁탈: 열여덟 아래, 한 번
-  if (!F.vie && P.age >= 7 && P.age <= ((F.prod || {}).how === 'deed' ? 26 : 18) && P.year - F.prodPub >= 1 && P.R() < 0.35 * pr.w) {
+  // 이미 이름을 이룬 고수(초절정 이상)를 아이 거두듯 데려가겠다는 쟁탈은 없다(2026-12-24 옥청 기록: 현경이 된 화산 진산제자를 「거두겠네」)
+  if (!F.vie && P.age >= 7 && P.realm <= 4 && P.age <= ((F.prod || {}).how === 'deed' ? 26 : 18) && P.year - F.prodPub >= 1 && P.R() < 0.35 * pr.w) {
     const mine = side === '마' || side === '암' ? ['demon', 'shadow'] : side === '사' ? ['bandit', 'clan', 'sect'] : ['sect', 'clan'];
     const fs = G.FACTIONS.filter(f => alive(f) && mine.includes(f.lad) && (side === '사' ? f.t === '사' : side === '마' || side === '암' ? ['마', '암'].includes(f.t) : f.t === '정') && (f.prestige || 1) >= 2 && (!myF || f.id !== myF.id));
     if (fs.length < 2) { F.vie = { y: P.year, none: true }; return; }
@@ -459,7 +460,7 @@ function* prodigyYear(P) {
   // 데려가지 못한 문파의 후기지수가 겨뤄 본다: 쟁탈 두 해 뒤부터, 스물다섯 아래
   if (F.vie && F.vieLost && F.vieLost.length && !F.vieDuel && P.year - F.vie.y >= 2 && P.age >= 13 && P.age <= 25 && P.R() < 0.1) {
     const f = X.facDef(X.pk(P, F.vieLost)); if (!alive(f)) { F.vieDuel = -1; return; }
-    const n = X.makeNpc(P, `${f.n}의 후기지수`, [0, 0], { band: [Math.max(1, P.realm - 1), Math.min(6, P.realm + 1)], keep: true }); n.fid = f.id; n.org = f.n; n.age = P.age + 1 + Math.floor(P.R() * 4); X.fleshOut(P, n);
+    const n = X.makeNpc(P, `${f.n}의 후기지수`, [0, 0], { fac: f, age: P.age + 1 + Math.floor(P.R() * 4), keep: true }); n.fid = f.id; n.org = f.n; X.fleshOut(P, n);
     F.vieDuel = P.year; F.prodY = P.year;
     const lead = `${f.n}에서 ${X.J(n.name, '이가')} 찾아왔다. ${f.n}에서 그 또래 가운데 으뜸으로 꼽히는 제자라 했다. "우리 어른께서 아직도 너를 두고 아쉬워하신다. 소문만큼인지 내 눈으로 보고 오라 하셨다." 뒤에 ${f.n}의 사람 여럿이 팔짱을 끼고 서 있었다.`;
     const ch = P.auto ? 0 : yield { ask: '소문을 확인하러 온 후기지수', text: lead, who: n, major: true, options: [['비무에 응한다', '지면 소문이 꺾인다'], ['응하지 않는다', '겁먹었다는 말이 돈다']] };
@@ -526,7 +527,7 @@ function* prodigyYear(P) {
     }
     // 둘째: 자라기 전에 꺾으러 온다. 스승이나 사문이 막아 주기도 한다
     const guard = X.relPeople(P, ['스승']).find(t => t.alive !== false && t.realm >= Math.min(6, P.realm + 1) && t.realm >= 4);
-    const kill = X.makeNpc(P, f.t === '정' ? `${f.n}의 고수` : f.lad === 'assassin' ? `${f.n}의 살수` : `${f.n}의 고수`, [0, 0], { band: [Math.max(2, Math.min(6, P.realm)), Math.max(2, Math.min(6, P.realm + 1))], keep: true });
+    const kill = X.makeNpc(P, f.t === '정' ? `${f.n}의 고수` : f.lad === 'assassin' ? `${f.n}의 살수` : `${f.n}의 고수`, [0, 0], { fac: f, keep: true });
     kill.fid = f.id; kill.org = f.n; X.fleshOut(P, kill); kill.men = 2 + Math.floor(P.R() * 4);
     const why = f.t === '정' ? '"그 몸이 다 자라면 무림이 피를 본다. 지금 싹을 자르는 것이 협이다."' : f.lad === 'demon' ? '"교의 앞길에 그런 몸이 서 있게 둘 수는 없다. 다 자라기 전에 거둔다."' : '"그 몸이 정파 늙은이들 손에서 다 자라면 우리가 설 자리가 없다. 다 자라기 전에 거둔다."';
     const lead = `${F.chkLate ? '답을 미룬 지 몇 해가 지났다. ' : ''}해 질 녘, 길목 양쪽에서 ${f.n}의 사람들이 나왔다. 앞에 선 ${X.J(kill.name, '이가')} 말했다. ${why}`;
@@ -720,7 +721,7 @@ function* sectYear(P, cnt) {
   // 사형제 대련: 내문 이후 세 해마다. 다친 제자는 낫기 전까지 대련에 세우지 않는다(2026-12-03 사용자 지적: 내상 입었는데 사문에서 계속 비무)
   if (m.rank >= 2 && !(P.flags.roamUntil > P.year) && !(P.hurt > 0) && P.age >= 14 && P.age <= 35 && P.year - (m.sparY || m.since) >= 3 && P.R() < 0.5) {
     m.sparY = P.year;
-    const n = X.makeNpc(P, P.R() < 0.5 ? '사형' : '사제', [0, 0], { band: [Math.max(0, P.realm - 1), P.realm + 1] }); n.org = f.n; n.fid = f.id;
+    const n = X.makeNpc(P, P.R() < 0.5 ? '사형' : '사제', [0, 0], { fac: f }); n.org = f.n; n.fid = f.id;
     X.say(P, `${f.n}의 사형제 대련 날이다. 상대는 ${n.name}.`, 'path');
     const r = yield* X.fight(P, n, { spar: true, draw: true });
     if (r.win) { P.merit += 10; X.addFame(P, 60); m.sparWin = (m.sparWin || 0) + 1; } else P.merit += r.draw ? 6 : 3;

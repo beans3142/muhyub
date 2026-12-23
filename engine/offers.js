@@ -32,7 +32,7 @@ function bound(P) { const m = P.member; return !!(m && !['속가', '고용', '�
 const SECT = ['sect', 'clan'], DARK = ['bandit', 'info'];
 const later = (P, k, u) => st(P).due.push(Object.assign({ k, y: P.year + 1 + Math.floor(P.R() * 3), from: P.year }, u));
 function envoy(P, role, x, up) {
-  const n = I().makeNpc(P, role, [0, 1], { martial: true, band: [Math.max(2, P.realm - 1), Math.min(6, P.realm + (up || 0))] });
+  const n = I().makeNpc(P, role, [0, 1], { martial: true, fac: x });
   n.org = x.n; n.fid = x.id; n.age = Math.max(n.age || 0, 35 + Math.floor(P.R() * 20));
   return n;
 }

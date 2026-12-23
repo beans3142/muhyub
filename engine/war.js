@@ -266,7 +266,7 @@ W.campaign = function* (P, o) {
   const me = { men: men0, avg: myAvg, eq: h.eq, mor: clamp(45 + Math.min(15, P.realm * 2) + i.stageOf(P.fame) * 2 + (o.cause ? 8 : o.attack ? -10 - K.noCause : 5) - (good ? infam * 4 : 0), 25, 85), used: {}, lost: 0 };
   // 큰 세력은 내 급에 맞는 고수(태상장로·호법)를 진 앞에 세운다
   const big = (o.attack && (o.prestige || 1) >= 2) || o.kind === 'dread', cLo = Math.max(1, L.realm - 1, big ? P.realm - K.champGap : 0);
-  const foeChamp = i.makeNpc(P, `${o.foe}의 고수`, [-1, 0], { band: [cLo, Math.max(cLo, L.realm, big ? P.realm - K.champGap + 1 : 0)] }); foeChamp.org = o.foe; if (o.fid) foeChamp.fid = o.fid;
+  const foeChamp = i.makeNpc(P, `${o.foe}의 고수`, [-1, 0], o.fid && i.facDef(o.fid) ? { fac: i.facDef(o.fid) } : { band: [cLo, Math.max(cLo, L.realm)] }); /* 저쪽 고수는 저쪽 세력의 장로급이다(내 경지를 따르지 않는다) */ foeChamp.org = o.foe; if (o.fid) foeChamp.fid = o.fid;
   // 본산이 위태로우면 속가 제자와 이웃 동맹이 몰려온다(위상 2: 내 병력의 0.65배, 위상 3: 0.8배까지)
   const coalK = o.coal ? K.coal : 1;
   const rally = o.attack && (o.prestige || 1) >= 2 ? Math.round(men0 * (K.rally + K.rallyP * o.prestige) * coalK * (0.85 + P.R() * 0.3)) : !o.attack && o.kind === 'dread' ? Math.round(men0 * K.dreadFloor * coalK * (0.85 + P.R() * 0.3)) : 0;

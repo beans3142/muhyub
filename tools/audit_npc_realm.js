@@ -7,7 +7,7 @@ for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) requir
 const LIFE = global.LIFE; LIFE.init();
 const N = +(process.argv[2] || 40), S0 = +(process.argv[3] || 1);
 const rows = [];
-LIFE.npcTap = (P, n) => rows.push({ me: P.realm, r: n.realm, role: n.role || '', seat: !!(LIFE.seatBand && LIFE.seatBand(P, n.role || '')) });
+LIFE.npcTap = (P, n) => rows.push({ me: P.realm, r: n.realm, role: n.role || '', seat: !!n.seat || !!(LIFE.seatBand && LIFE.seatBand(P, n.role || '')) });
 let deaths40 = 0;
 for (let s = S0; s < S0 + N; s++) {
   let seed = s * 7919 + 1; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
