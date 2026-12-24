@@ -7862,7 +7862,7 @@ function npcLife(P, n) {
   if (!n.married && n.age >= 20 && n.age <= 40 && !n.rels.some(r => r === '정인' || r === '배우자' || r === '마음에 둔 사람') && P.R() < 0.07) { n.married = P.year; if (n.bond >= 30) newsOf(P, n, '혼례를 올렸다. 청첩장이 왔다.'); }
   // 곤경: 가까운 사람이면 도움을 청한다(bondOffers)
   if (!n.trouble && P.age >= 15 && (n.age || 20) >= 15 && n.bond >= 25 && n.rels.some(r => ['벗', '의형제', '제자', '스승', '은인'].includes(r)) && P.R() < 0.04) n.trouble = { y: P.year, k: pk(P, ['원수에게 쫓긴다', '빚에 몰렸다', '누명을 썼다', '문파에서 쫓겨날 처지다', '식솔이 납치되었다']) };
-  if (n.trouble && P.year - n.trouble.y > 2) { if (P.R() < 0.4) { n.alive = false; say(P, `${J(n.name, '이가')} 끝내 화를 면치 못하고 세상을 떠났다는 소식이 들렸다.`, 'ng'); } n.trouble = null; n.bond -= 10; }
+  if (n.trouble && P.year - n.trouble.y > 2) { if (P.R() < 0.4) { n.alive = false; say(P, troubleEnd(n), 'ng'); } n.trouble = null; n.bond -= 10; }
   // 원수의 원한은 대를 잇는다
   if (n.rels.includes('원수') && !n.alive) n.heir = true;
 }
@@ -7977,6 +7977,17 @@ function visitReason(P, n) {
   if (since >= 8 && P.age >= 18 && (['아버지', '어머니'].some(r => rel.includes(r)) || rel.includes('스승') || rel.includes('의형제'))) return { k: 'long', t: `${since}년째 얼굴을 못 봤다` };
   return null;
 }
+// 벗이 끝내 화를 면치 못했을 때, 무슨 화였는지 그 일로 말한다(원장 L-A091)
+const TROUBLE_END = {
+  '원수에게 쫓긴다': n => `${J(n.name, '을를')} 쫓던 원수가 끝내 따라잡았다고 한다. 객잔 뒤 골목에서 찾았는데, 칼을 뽑은 채였다는 말이 들렸다.`,
+  '빚에 몰렸다': n => `빚을 갚지 못한 ${J(n.name, '이가')} 빚쟁이들에게 끌려간 뒤로 돌아오지 못했다는 소식이 들렸다. 강에서 건졌다고 했다.`,
+  '누명을 썼다': n => `누명을 벗지 못한 ${J(n.name, '이가')} 옥에서 매를 견디지 못했다는 소식이 들렸다.`,
+  '문파에서 쫓겨날 처지다': n => `사문에서 쫓겨난 ${J(n.name, '이가')} 홀로 떠돌다 산길에서 쓰러졌다는 소식이 들렸다. 거둔 사람이 없었다고 했다.`,
+  '식솔이 납치되었다': n => `납치된 식솔을 찾으러 혼자 산채에 올라간 ${J(n.name, '이가')} 내려오지 못했다는 소식이 들렸다.`,
+  '사문의 일로 사람을 찾는다': n => `사문의 일로 사람을 찾아 나섰던 ${J(n.name, '이가')} 그 사람 손에 당했다는 소식이 들렸다.`,
+  '옛 원수가 움직인다는 말을 들었다': n => `옛 원수가 끝내 ${J(n.name, '을를')} 찾아냈다고 한다. 집 앞에서 쓰러져 있었다는 말이 들렸다.`,
+};
+function troubleEnd(n) { const f = n.trouble && TROUBLE_END[n.trouble.k]; return f ? f(n) : `${J(n.name, '이가')} 끝내 화를 면치 못하고 세상을 떠났다는 소식이 들렸다.`; }
 function* visitGo(P, n, why) {
   n.visited = P.year; know(P, n);
   // 한집에 사는 식구는 한 번에 본다
