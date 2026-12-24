@@ -7074,7 +7074,7 @@ function* leadStep(P) {
     else if (L.k === 'master') { say(P, '수소문 끝에 은거한 고수가 머무는 곳을 알아냈다.', 'path', P.month); P.flags.masterLuck = Math.max(P.flags.masterLuck || 0, 1); yield* seekMaster(P); }
     else if (L.k === 'foe') { const f = relPeople(P, ['원수'])[0]; if (!f) continue; say(P, `${J(f.name, '이가')} 어디 머무는지 알아냈다. 먼저 칠 수 있다.`, 'path', P.month); f.intel = true; know(P, f, 3); const r = yield* fightAsk(P, f, '원수를 먼저 친다', { lethal: true, pMul: 1.15 }); if (r.win) { f.rels = f.rels.filter(x => x !== '원수'); addAch(P, '원한을 끊다'); } }
     else if (['kin', 'elixir', 'backer', 'local', 'love'].includes(L.k)) yield* leadAnswer(P, L);
-    else if (L.k === 'manual') { say(P, '진짜 비급을 파는 사람을 찾았다.', 'path', P.month); const g = Math.min(3, (mainArt(P) ? gIdx(mainArt(P).def.g) : 0) + (L.crit ? 1 : 0)); const c = MPRICE[g]; const ch = yield { ask: '수소문의 끝', text: head + ' ' + `${GRADES[g]} 비급이다. 진본이라는 보증이 붙었다. ${money(c)}.`, month: P.month, options: [['산다', `${money(c)}`], ['그만둔다', '']] }; if (ch === 0 && P.wealth >= c) { P.wealth -= c; giveArt(P, GRADES[g], null, '수소문 끝에 구한 진본으로 익히기 시작했다'); } else if (ch === 0) say(P, '값을 치를 돈이 모자랐다.', 'muted', P.month); }
+    else if (L.k === 'manual') { say(P, '진짜 비급을 파는 사람을 찾았다.', 'path', P.month); const g = Math.min(3, (mainArt(P) ? gIdx(mainArt(P).def.g) : 0) + (L.crit ? 1 : 0)); const c = [50, 200, 1000, 5000][g]; /* 비급 값은 책방의 등급 값과 같다 */ const ch = yield { ask: '수소문의 끝', text: head + ' ' + `${GRADES[g]} 비급이다. 진본이라는 보증이 붙었다. ${money(c)}.`, month: P.month, options: [['산다', `${money(c)}`], ['그만둔다', '']] }; if (ch === 0 && P.wealth >= c) { P.wealth -= c; giveArt(P, GRADES[g], null, '수소문 끝에 구한 진본으로 익히기 시작했다'); } else if (ch === 0) say(P, '값을 치를 돈이 모자랐다.', 'muted', P.month); }
     else if (L.k === 'job') { const w = 40 + Math.floor(P.R() * 80) + P.realm * 30; const ch = yield { ask: '수소문의 끝', text: head + ' ' + pk(P, [`부잣집 호위 자리가 났다. 석 달에 ${money(w)}.`, `표국에서 한 철 표사를 구한다. ${money(w)}.`, `관아에서 도적 잡는 일에 현상금을 걸었다. ${money(w)}.`]), month: P.month, options: [['맡는다', ''], ['그만둔다', '']] }; if (ch === 0) { const n = makeNpc(P, pk(P, ['산적 두목', '흉적', '도둑 떼 우두머리']), [-1, 1]); const r = yield* fight(P, n); if (r.win) { P.wealth += w; say(P, `일을 끝내고 ${money(w)}을 받았다.`, 'ok', P.month); } } }
     else if (L.k === 'past') { const b = P.bonds.find(b => b.alive && !b.captive && b.secret && !b.secret.shown && b.bond >= 15); if (!b) continue; know(P, b, 2); yield* secretEvent(P, b); }
   }
@@ -8047,16 +8047,16 @@ function* spareAsk(P, n, fo = {}) {
   else { // 장면은 data/act_deep.js의 px_spare. 고른 길의 셈은 아래 settle이 맡는다
     let dead = false;
     const done = (k, cold) => {
-      if (k !== 'hide') { dead = spareSettle(P, n, { kill: 0, spare: 1, kneel: 2 }[k], { cold }); return dead; }
+      if (k !== 'hide') { dead = spareSettle(P, n, { kill: 0, spare: 1, kneel: 2 }[k], { cold }, fo); return dead; }
       const r = check(P, '지략', 50, P.realm * 4); dead = true; n.alive = false; n.died = P.year; P._killCtx = r.ok ? { secret: true } : { tried: true }; return r.ok;
     };
     yield* LIFE.ACT.run(P, { id: 'px_spare', n: '쓰러진 상대', arg: { cast: { n }, seen, men: (n.men || 0) > 1, foe: (n.rels || []).includes('원수'), g: temperOf(P, n), can: { kneel, hide: noKill && !seen }, hint: { kill: killHint, kneel: kneelHint, hide: '들키면 숨기려 한 죄까지 더해진다' }, done } }, P.month);
     return dead;
   }
-  return spareSettle(P, n, ch);
+  return spareSettle(P, n, ch, null, fo);
 }
 // 쓰러진 상대를 고른 대로 셈한다: 0 죽임, 1 살림, 2 무릎 꿇림. told면 장면이 이미 글을 냈다
-function spareSettle(P, n, ch, told) {
+function spareSettle(P, n, ch, told, fo = {}) {
   if (ch === 0) {
     n.alive = false; n.died = P.year; if (!told) say(P, `${n.name}의 숨통을 끊었다.`, 'ng', P.month);
     if (n.t !== '사' && n.t !== '마') addFame(P, 30, 'infamy');
