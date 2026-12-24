@@ -5,9 +5,10 @@ global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'u
 for (const f of [...read('v2/index.html').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => /^(data|engine|v2\/data|v2\/engine)\//.test(f))) vm.runInThisContext(read(f), { filename: f });
 LIFE.init();
 const show = process.argv[2], bad = new Set(), I = LIFE._in, MT = LIFE.MT, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
-const P = V2.create({ seed: 4001, start: V2.START_IDS[0] }); P.auto = true;
-{ const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } }
-if (!P.alive) throw new Error('검사할 사람이 죽었다. 씨앗을 바꾼다');
+let P; for (let seed = 4001; seed < 4040; seed++) { // 스물네 살까지 산 사람을 하나 찾는다
+  P = V2.create({ seed, start: V2.START_IDS[0] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0;
+  while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && P.age >= 24) break; }
+const member0 = P.member; LIFE.gateIn = () => false;
 P.auto = false; P.wealth = 500; P.realm = 4; P.stage = 0; P.hurt = 0; P.wounds = [];
 LIFE.CONT.contact = () => 'visit'; LIFE.V3.canCast = () => true;
 const TEMPER = { 밝음: '짓궂다', 거침: '고집이 세다', 무뚝뚝: '무뚝뚝하다', 차가움: '차갑다', 여림: '수줍음이 많다', 욕심: '욕심이 많다' };
@@ -18,13 +19,13 @@ const base = P.bonds.slice(), rel0 = LIFE.SP.rel, relMe0 = LIFE.SP.relMe, fa0 = 
 I.fightAsk = function* (p, n, t) { text('fight', String(t)); return { win }; };
 LIFE.GROW.fought = () => 0;
 // 갈래마다 그 처지를 만드는 법. go는 엔진의 실제 부르는 길이다
-const CASES = MT.CASES(mk, P);
+const CASES = MT.CASES(mk, P).filter(c => !show || c.id === show);
 for (const c of CASES) for (const tone of Object.keys(TEMPER)) for (const reg of ['hae', 'hao', 'hapsyo']) {
   LIFE.SP.rel = (p, n, x) => Object.assign({}, rel0(p, n, x), { reg }); LIFE.SP.relMe = (p, n) => Object.assign({}, relMe0(p, n), { reg });
   const paths = [[]]; let guard = 0;
   while (paths.length && guard++ < 200) {
     const want = paths.pop(); win = guard % 2 === 0;
-    P.bonds = base.slice(); P.mt = null; P.actMem = c.mem ? JSON.parse(JSON.stringify(c.mem)) : {}; P.hurt = 0; P.wounds = []; P.wealth = 500; P.pills = []; P.alive = true; P.realm = 4; P._actForce = c.h || null; P._askN = null; P.flags.pillAskY = null;
+    P.bonds = base.slice(); base.forEach(n => { delete n.mt; }); P.mt = null; P.actMem = c.mem ? JSON.parse(JSON.stringify(c.mem)) : {}; P.hurt = 0; P.wounds = []; P.wealth = 500; P.pills = []; P.alive = true; P.member = member0; P.captivity = null; P.realm = 4; P._actForce = c.h || null; P._askN = null; if (LIFE.NV) LIFE.NV.st(P).heard = {}; P.flags.pillAskY = null;
     const at = `${c.id}/${c.h || ''} ${tone}/${reg} ${want.join('.')}`;
     try {
       const g = c.go(tone); let r = g.next(), k = 0; const lines0 = P.log.flatMap(l => l.lines || []).length, picks = []; if (r.done) { bad.add(`${at}: 장면이 뜨지 않는다`); break; }
@@ -40,6 +41,6 @@ for (const c of CASES) for (const tone of Object.keys(TEMPER)) for (const reg of
     } catch (e) { bad.add(`${at}: ${e.stack.split('\n').slice(0, 3).join(' ')}`); }
   }
 }
-for (const id of Object.keys(ACTS).filter(k => /^mt_/.test(k))) for (const h of ACTS[id].happen) if (!CASES.some(c => c.id === id && (!c.h || c.h === h.id))) bad.add(`${id}/${h.id}: 검사할 처지가 없다`);
+if (!show) for (const id of Object.keys(ACTS).filter(k => /^mt_/.test(k))) for (const h of ACTS[id].happen) if (!CASES.some(c => c.id === id && (!c.h || c.h === h.id))) bad.add(`${id}/${h.id}: 검사할 처지가 없다`);
 console.log(`장면 ${Object.keys(seen).length}편, ${total}번 돌림, 걸린 것 ${bad.size}`); for (const b of [...bad].slice(0, 40)) console.log(' ', b);
 process.exitCode = bad.size ? 1 : 0;

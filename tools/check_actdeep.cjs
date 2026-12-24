@@ -5,8 +5,8 @@ global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'u
 for (const f of files) vm.runInThisContext(read(f), { filename: f });
 LIFE.init();
 const show = process.argv[2], bad = new Set(), I = LIFE._in, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
-const P = V2.create({ seed: 4001, start: V2.START_IDS[0] }); P.auto = true;
-{ const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } }
+let P; for (let seed = 4001; seed < 4040; seed++) { // 사건이 늘면 주사위가 밀려 같은 씨앗의 사람이 일찍 죽기도 한다. 스물네 살까지 산 사람을 찾는다
+  P = V2.create({ seed, start: V2.START_IDS[0] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && P.age >= 24) break; }
 if (!P.alive) throw new Error('검사할 사람이 죽었다. 씨앗을 바꾼다');
 P.auto = false; P.wealth = 500;
 const mk = (role, o = {}) => { const n = I.makeNpc(P, role, [0, 0], Object.assign({ martial: true }, o)); n.age = o.age || 30; return n; };
