@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "930873bb099cdc295258a6291dbfc78adbe0cd70fe55fa245b2b799836fa9223",
+  "runtimeFingerprint": "45093df6dc58188f791a9cd6a5f8d27f6a0da2c002a6a9968f1046f6ecfe712a",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -33437,9 +33437,9 @@
     {
       "path": "v2/engine/economy.js",
       "category": "code",
-      "bytes": 73950,
+      "bytes": 74062,
       "domains": [],
-      "sha256": "4bd1ee00187d3f94ee9dff9bbce1c1819f32bd788ec1a570bae779eb9ed44605",
+      "sha256": "3c1d196c7a739c58bf28fe7d287b3b0fbfd9021d8d807eaee3c0427862f42990",
       "lines": 450,
       "summary": "강호의 경제(LIFE.ECON): 물길과 시세, 가게마다 다른 일, 사람이 남기는 기억. 설계와 근거: docs/v2-economy.md. 자료: v2/data/goods.js, 이야기 대본: v2/data/econ_story.js 화면에는 { market: 상태 }를 내고 고른 행동 { a, i, … }을 돌려받는다(u",
       "registrations": [

@@ -54,7 +54,7 @@ ECON.keeper = function (P, place, k, o = {}) {
     const age = /할멈/.test(role) ? 62 : 32 + Math.floor(r() * 24); let name = pick(r, SUR) + pick(r, GIV[sex]);
     const h = k === '창고' && facOf(P); if (h && h.rel === '불') name = pick(r, ['각원', '혜정', '도안', '공현', '법진']);
     if (o.who) name = o.who[0];
-    x = e.keep[key] = { name, sex: o.who ? o.who[1] : h && h.rel === '불' ? 'm' : sex, fid: h ? h.id : null, role: k === '흑점' ? (LIFE.contactOf ? LIFE.contactOf(P, 'black').name : role) : role, born: P.year - (o.who ? o.who[2] : age), deal: 0, trust: old ? Math.min(1, old.trust) : 0, no: old ? old.no + 1 : 0, heir: !!old, died: P.year + 30 + Math.floor(r() * 14) - (o.who ? 10 : 0) - (age > 55 ? 14 : 0) }; }
+    x = e.keep[key] = { name, sex: o.who ? o.who[1] : h && h.rel === '불' ? 'm' : sex, fid: h ? h.id : null, role: k === '흑점' ? (LIFE.contactOf ? LIFE.contactOf(P, 'black').name : role) : h ? ({ 불: '약왕원 승려', 도: '단방 도사' }[h.rel] || (h.lad === 'clan' ? '가문 총관' : role)) : role, born: P.year - (o.who ? o.who[2] : age), deal: 0, trust: old ? Math.min(1, old.trust) : 0, no: old ? old.no + 1 : 0, heir: !!old, died: P.year + 30 + Math.floor(r() * 14) - (o.who ? 10 : 0) - (age > 55 ? 14 : 0) }; }
   return x;
 };
 const known = P => Math.max(LIFE._in.stageOf(P.fame), 0), bad = P => LIFE._in.stageOf(P.infamy) > LIFE._in.stageOf(P.fame) ? LIFE._in.stageOf(P.infamy) : 0;
