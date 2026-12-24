@@ -56,6 +56,7 @@ E.lines = (c, b) => {
   }
   const out = []; let at = 0;
   b = String(b).replace(/〔([a-zA-Z]+);([^〕]*)〕/g, (z, k, s) => byTone(c, k, s));
+  b = b.replace(/"([^"\u2060][^"]*)"/g, '"\u2060$1"'); // 서술에 섞인 따옴표 말도 남의 말이다. 내 말은 ['me', …]로 적는다
   for (const m of b.matchAll(/『([a-zA-Z]+);([^;』]*);([^』]*)』/g)) { const t = b.slice(at, m.index).trim(); if (t) out.push(t); out.push([m[1], m[2], byTone(c, m[1], m[3])]); at = m.index + m[0].length; }
   const t = b.slice(at).trim(); if (t) out.push(t);
   return out;
