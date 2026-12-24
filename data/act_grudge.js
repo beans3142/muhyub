@@ -20,7 +20,10 @@ const MO = {
   leverage: c => (c.lever ? 3.5 : 0.3),
   test: c => (c.a.years >= 8 ? 2.5 : 0.6),
 };
-const as = (mo, id, share) => c => c.after ? 0 : seen(c, id, MO[mo](c) * share);
+// 성격대로 벌어지는 갈래(data/act_tone3.js)가 아직 남아 있으면 그쪽에 몫의 일곱 할을 넘긴다. 까닭끼리의 비율은 그대로다
+const TONED = [], own = (mo, c) => TONED.some(x => x.mo === mo && !c.lastOf(x.id) && x.tones.includes(G.LIFE.EVL.tone(c.n)));
+const as = (mo, id, share) => c => c.after ? 0 : seen(c, id, MO[mo](c) * share * (own(mo, c) ? 0.3 : 1));
+const as3 = (mo, id, tones) => c => c.after || c.lastOf(id) || !tones.includes(G.LIFE.EVL.tone(c.n)) ? 0 : MO[mo](c) * 0.7;
 
 // ---------- 뒤탈: 그 사람이 온 까닭을 따른다 ----------
 const shun = { cls: 'muted', go: function* (c) { c.n.bond = Math.min(c.n.bond || 0, -10); } };
@@ -137,6 +140,7 @@ const HAP = [
 function PLACE(c) { return { cls: 'bond', fx: ['bond+16'], beats: [['nar', '나란히 걸었다. 그 자리에는 담이 새로 서 있었고 나무 한 그루가 베이고 없었다. {n|은는} 그루터기에 앉아 보고 도로 일어났다.'], ['n', '', U(c, '이렇게 좁은 데였소? 꿈에서는 훨씬 넓었는데.', '이렇게 좁은 데였나? 꿈에서는 훨씬 넓었는데.', '이렇게 좁은 데였습니까? 꿈에서는 훨씬 넓었는데요.')], ['nar', '돌아오는 길은 {n|이가} 앞장섰다. 지름길을 안다고 했다. 더 먼 길이었다.']] }; }
 function PAY(c) { return { cls: 'ng', fx: ['wealth-50'], go: function* (c, P) { P.flags.leverY = P.year; if (I().addHook) I().addHook(P, { k: '앙금', n: c.n, due: P.year + 1 + Math.floor(P.R() * 2), why: '입막음 값을 치른 일' }); }, beats: [['nar', '쉰 냥을 건넸다. {n|은는} 세어 보지도 않고 품에 넣었다. 세지 않는 것이 더 마음에 걸렸다.'], ['n', '', U(c, '셈이 바른 분이라 다행이오. 또 뵙지요.', '셈이 발라서 다행이다. 또 보자.', '셈이 바르셔서 다행입니다. 또 뵙겠습니다.')]] }; }
 
+G.ACTU.grudge = { as3, reg: (mo, id, tones) => TONED.push({ mo, id, tones }), leak, brawl, sorryWin, shun, PLACE, PAY, hits };
 G.ACTS = G.ACTS || {};
 G.ACTS.px_grudge = {
   gap: 0, max: null,
