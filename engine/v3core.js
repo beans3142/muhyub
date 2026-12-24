@@ -156,6 +156,8 @@
     if (DISTRESS_RE.test(t)) return false;
     if (/소문이 (돈다|돌았다|퍼졌다)|기별이 (왔다|닿았다)|편지가 (왔다|닿았다)|서신이|전갈이|인편에/.test(t)) return false; // 편지·전갈로만 오간 사람도 앞에 없다(원장 L-A252) // 말로만 들은 사람은 앞에 없다(「절대고수의 후인」 소문에 본인이 말을 걸었다, 2026-12-24)
     const at = n.name ? t.indexOf(n.name) : -1, near = at >= 0 ? t.slice(Math.max(0, at - 40), at + n.name.length + 40) : t;
+    const rk = String(n.role || '').split(' ').pop(), ra = at < 0 && rk.length >= 2 ? t.indexOf(rk) : -1, near2 = ra >= 0 ? t.slice(Math.max(0, ra - 40), ra + rk.length + 40) : '';
+    if ((at >= 0 ? near : near2) && /없었다|보이지 않|자취를 감추|사라졌|사라지고|떠나고 없|비어 있/.test(at >= 0 ? near : near2)) return false; // 장면 글이 그 사람이 그 자리에 없다고 쓴 뒤에는 인사를 붙이지 않는다(원장 L-A428: 숙소에 없던 졸개가 고개를 까딱)
     return !KNOWN_RE.test(near);
   };
   // 메뉴 머리말의 개수(「해 볼 만한 일이 세 가지 있다」)는 선택지를 줄이는 감싸개가 여럿이라(특성 막힘·매인 몸의 수소문 빼기) 맨 마지막에 다시 센다
