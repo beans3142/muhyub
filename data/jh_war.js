@@ -27,8 +27,8 @@ function folk(P, S) {
       if (!n.mate) { const m = n.mate = i.makeNpc(P, '같은 해에 든 동기', [0, 0]); m.age = P.age; m.born = P.year - P.age; m.fid = (P.member || {}).fid; m.org = v.hq; m.home = P.home; i.meet(P, m, '아는 사람'); }
     }
   } else {
-    if (!alive(n.sec)) { const s = n.sec = i.makeNpc(P, '부단주', [-1, 0], { sex: 'm' }); s.age = Math.max(38, P.age + 6); s.org = v.hq; }
-    if (!alive(n.kid)) { const k = n.kid = i.makeNpc(P, '단의 막내', [-3, -2], { sex: 'm' }); k.age = 14; k.realm = 0; k.org = v.hq; }
+    if (!alive(n.sec)) { const s = n.sec = i.makeNpc(P, '부단주', [-1, 0], { sex: 'm' }); s.age = Math.max(38, P.age + 6); s.org = v.hq; G.LIFE.ACT.join(P, s); }
+    if (!alive(n.kid)) { const k = n.kid = i.makeNpc(P, '단의 막내', [-3, -2], { sex: 'm' }); k.age = 14; k.realm = 0; k.org = v.hq; G.LIFE.ACT.join(P, k); }
   }
   if (!alive(n.cart)) { const c = n.cart = i.makeNpc(P, '수레꾼 노인', [-9, -8], { sex: 'm' }); c.age = 63; c.realm = 0; c.martial = false; c.org = null; }
   return n;
@@ -49,7 +49,7 @@ function ctx(P, t) {
 }
 // 다른 사람을 이 장면에 잠깐 세운다
 function guest(c, key, role, o = {}) {
-  const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org;
+  const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; G.LIFE.ACT.join(c.P, n);
   c.cast[key] = n; c.label[key] = o.named === false ? role : n.name; return n;
 }
 // 전황: 저울 하나가 전쟁의 끝을 정한다

@@ -5,7 +5,7 @@
 'use strict';
 const I = () => G.LIFE._in, A = () => G.LIFE.ACT, X = G.ACTS = G.ACTS || {};
 function who(c, key, role, o = {}) {
-  const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org;
+  const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; G.LIFE.ACT.join(c.P, n);
   c.cast[key] = n; c.label[key] = o.named === false ? role : n.name; return n;
 }
 const cap = c => { const w = A().elderWord(c.b), n = who(c, 'cap', w, { d: [1, 2], age: c.P.age + 18, org: c.a.f.n }); c.label.cap = `${w} ${n.name}`; };

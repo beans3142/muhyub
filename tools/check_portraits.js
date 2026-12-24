@@ -228,6 +228,23 @@ console.log('background checks passed');
   for (let i = 0; i < 60; i++) got.add(String(nf({ name: '갑' + i, role: '빨래하는 아이', sex: 'f', age: 15, realm: 0 }, { age: 30, sex: 'm', year: 1500, seed: i, flags: {}, bonds: [], traits: [], arts: [], place: 'fushun', origin: { wealth: 1 }, apt: {}, log: [] })).split('~')[0]);
   assert.ok(got.has('A11_n1'), '빨래하는 아이 그림: ' + [...got]);
 }
+{ // 이름칸의 말로 얼굴을 지어내지 않는다(2026-12-25 사용자: 비무 상대가 톱 든 목수, 사부가 약초꾼으로 나왔다)
+  const g = k => vm.runInContext(k, ctx), dlg = g('dlg'), sp = g('speakerPerson'), face = g('speakerFace'), dao = g('daoText'), LF = g('LIFE');
+  const P = { age: 20, sex: 'f', year: 1505, seed: 5, flags: {}, traits: [], arts: [], place: 'huashan', origin: { wealth: 1 }, apt: {}, log: [], member: { fid: 'huashan', kind: '정식', gen: 3 },
+    bonds: [{ name: '학일자', role: '화산파 전공원 원주', sex: 'm', age: 61, realm: 5, rels: ['스승'], fid: 'huashan', org: '화산파', alive: true }] };
+  dlg.person = null; dlg.text = '';
+  assert.equal(sp(P, '사부', []).name, '학일자', '사부라는 말은 내 스승을 가리킨다');
+  for (const w of ['상대', '사람들', '담평', '목소리', '제자']) assert.equal(face(P, sp(P, w, [])), null, `누구인지 모르는 「${w}」에게 얼굴을 지어내지 않는다`);
+  const sib = { name: '옥산', secular: '손영명', role: '함께 배우는 이', sex: 'm', age: 23, realm: 0, fid: 'huashan', org: '화산파' };
+  assert.equal(sp(P, '상대', [sib]), sib, '「상대」는 이 일의 그 사람');
+  assert.match(face(P, sib), /^K_sect_.*~huashan/, '같은 문파에서 배우는 이는 그 문파 옷');
+  assert.equal(dao(sib), '도호 옥산 · 손영명');
+  const old = LF.SAID; LF.SAID = [{ t: '봐주지 마라. 부탁이다.', who: '옥산', n: sib }];
+  const c = { names: [], cnt: { n: 0 }, seq: [] }; dlg('상대는 옥산, 나보다 먼저 들어온 사람이었다. 그는 편한 얼굴이었다. 들릴 듯 말 듯 그가 말했다. "\u2060봐주지 마라. 부탁이다."', c); LF.SAID = old;
+  assert.deepEqual([...c.seq], ['옥산'], '대본이 알려 준 화자를 쓴다'); assert.equal(c.person['옥산'], sib);
+  const tool = g('TOOL_PIC'), nf = g('npcFace');
+  for (let i = 0; i < 150; i++) for (const role of ['맞수', '동료', '길동무', '옛 친구']) { const k = String(nf({ name: '갑' + i, role, sex: i % 2 ? 'f' : 'm', age: 20 + i % 45, realm: 0 }, { ...P, bonds: [], member: null })).split('~')[0]; assert.ok(!tool.has(k), `${role}에게 생업 도구를 든 그림 ${k}`); }
+}
 console.log('scene word and item picture checks passed');
 
 // 한 사람은 한 생 동안 같은 그림이다(2026-12-04, 대화 중에 NPC 그림이 바뀌던 문제). 엔진은 사건 줄마다 이름·역할만 든 조각을 넘기기도 한다.

@@ -21,7 +21,7 @@ function ctx(P, t) {
 // 동료의 말: 아랫사람이면 높인다
 const T = (c, ban, jon) => c.low ? jon : ban;
 function guest(c, key, role, o = {}) {
-  const n = I().makeNpc(c.P, role, o.d || [-3, -2], Object.assign({}, o.sex ? { sex: o.sex } : {}, o.surname ? { surname: o.surname } : {})); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org;
+  const n = I().makeNpc(c.P, role, o.d || [-3, -2], Object.assign({}, o.sex ? { sex: o.sex } : {}, o.surname ? { surname: o.surname } : {})); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; G.LIFE.ACT.join(c.P, n);
   c.cast[key] = n; c.label[key] = o.named === false ? role : n.name; return n;
 }
 const st = (c, k) => G.LIFE.ORG.st(c.P, k), bump = (c, k) => { const h = c.a.h; h.bond = Math.max(-100, Math.min(100, (h.bond || 0) + k)); };

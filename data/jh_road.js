@@ -6,7 +6,7 @@
 const I = () => G.LIFE._in, A = () => G.LIFE.ACT, X = G.ACTS = G.ACTS || {};
 const base = (P, t) => ({ a: t.arg || {}, kid: P.age <= 12, b: P.member ? A().bucket(P) : null, cast: {}, label: {} });
 function who(c, key, role, o = {}) {
-  const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org;
+  const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; G.LIFE.ACT.join(c.P, n);
   c.cast[key] = n; c.label[key] = o.named === false ? role : n.name; return n;
 }
 

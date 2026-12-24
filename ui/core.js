@@ -415,7 +415,7 @@ const varyTag = (id, salt, age, tone) => {
   return add(tone);
 };
 const variant = (id, salt, age, tone) => varyTag(variant0(id, salt), salt, age, tone);
-const variant0 = (id, salt) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && Math.abs(PORTRAIT_META[v].age - PORTRAIT_META[id].age) <= 8 && !PORTRAIT_META[v].elder === !PORTRAIT_META[id].elder && !PORTRAIT_META[v].officer === !PORTRAIT_META[id].officer && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
+const variant0 = (id, salt) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && Math.abs(PORTRAIT_META[v].age - PORTRAIT_META[id].age) <= 8 && !RETIRED.has(v) && !PORTRAIT_META[v].elder === !PORTRAIT_META[id].elder && !PORTRAIT_META[v].officer === !PORTRAIT_META[id].officer && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
 const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
 // 경지가 높으면 늙는 속도가 느려진다(2026-12-09 사용자): 그림의 나이 단계를 넘기는 데 드는 햇수가 초절정 1.2배, 화경 2배, 현경부터는 늙지 않는다.
 // 그해의 경지로 한 해씩 쌓아 가므로, 화경에 오른 뒤의 세월만 느리게 간다. 반로환동하면 서른 살 얼굴로 돌아간다
@@ -478,7 +478,7 @@ const roleSex = n => { const r = ((n && n.role) || '').replace(/장물아비$/, 
 const TAO_ELDER = /(진인|도장|도사)$/;
 // 소속 칸은 비었는데 역할이 「사천당가의 고수」처럼 세력 이름과 자리를 말하면 그 세력 사람이다(하인·소작인 같은 말은 빼고)
 const roleFid = role => { const m = /^(\S+?)의 .*(?:고수|제자|무사|무인|검객|도객|장로|원로|당주|각주|단주|대주|향주|총관|호법|가주|장문인|방주|문주|공자|소저|규수|후계자|사형|사제|사저|사매|교두)$/.exec(role || ''), f = m && FACTIONS.find(x => x.n === m[1]); return f ? f.id : null; };
-const withFid = (n, P) => { if (n && !n.fid && !n.disguise) { const r = roleFid(n.role); if (r) return Object.assign({}, n, { fid: r }); } if (!n || n.fid || !P || !P.member || !P.member.fid) return n; const f = L.facDef(P.member.fid); return PEER_ROLE.test(n.role || '') || (f && f.rel === '도' && (TAO_ELDER.test(n.role || '') || TAO_ELDER.test(n.name || ''))) ? Object.assign({}, n, { fid: P.member.fid }) : n; };
+const withFid = (n, P) => { if (n && !n.fid && !n.disguise) { const r = roleFid(n.role) || (n.org && !n.family && (FACTIONS.find(x => x.n === n.org) || {}).id); if (r) return Object.assign({}, n, { fid: r }); } if (!n || n.fid || !P || !P.member || !P.member.fid) return n; const f = L.facDef(P.member.fid); return PEER_ROLE.test(n.role || '') || (f && f.rel === '도' && (TAO_ELDER.test(n.role || '') || TAO_ELDER.test(n.name || ''))) ? Object.assign({}, n, { fid: P.member.fid }) : n; };
 // 문파 NPC 키 색 무복(K_sect_…)은 얼굴·머리·피부를 고른 뒤 맨 앞에 그 문파 색 팔레트를 붙인다(SECT_PAL, 없으면 흰 옷에 남색)
 // 키 색으로 그린 직업 그림(PORTRAIT_META.pal: civ 평민 옷, monk 승복)은 사람마다 옷 색을 골라 칠한다. 같은 그림이 여러 색으로 나온다
 const KEY_PALS = { civ: ['c_hemp', 'c_brown', 'c_indigo', 'c_slate', 'c_olive', 'c_rust', 'c_teal', 'e_civ', 'e_poor'], monk: ['m_grey', 'm_ochre', 'm_brown'] };
@@ -581,7 +581,7 @@ function npcClasses(n, P, age) {
   for (const [re, cs] of ROLE_CLS) if (re.test(role)) for (const c in cs) put(c, cs[c]);
   if (w.clan && w.civ) w.civ = 5; // 「명문 세가의 공자」는 부호의 아들이 아니라 세가 사람이다
   const martialRole = Object.keys(w).some(c => MARTIAL_CLS.has(c));
-  const f = n.fid && L.facDef(n.fid), own = f && ((LADDERS[f.lad] || []).some(x => x === role || x.split(/[\/·]/).includes(role)) || KID_SECT(f) && ofFac(f, n.role)), fc = (!n.family || n.kinFac) && f && (own || PEER_ROLE.test(role) || martialRole || n.realm >= 1) ? FAC_CLS(f) : null; // own: 그 세력 직위 이름 그대로인 사람(세가 직계 자제·방계·가솔, 방파 방도)은 무공을 익히기 전이라도 세력 사람이다
+  const f = n.fid && L.facDef(n.fid), own = f && ((LADDERS[f.lad] || []).some(x => x === role || x.split(/[\/·]/).includes(role)) || KID_SECT(f) && ofFac(f, n.role) || f.lad === 'sect' && !n.family && n.org === f.n && !/하인|머슴|일꾼|부엌|숙수|소작|마부|수레|청지기|의원|상인|행수|임자|손님|노비|시종|품꾼/.test(role)), fc = (!n.family || n.kinFac) && f && (own || PEER_ROLE.test(role) || martialRole || n.realm >= 1) ? FAC_CLS(f) : null; // own: 그 세력 직위 이름 그대로인 사람(세가 직계 자제·방계·가솔, 방파 방도)은 무공을 익히기 전이라도 세력 사람이다
   // 소속이 있으면 소속의 부류가 먼저다: 소림 사형은 정파 무복(sect)이 아니라 승복, 흑도 사형은 흑도 차림
   if (fc) { for (const c of MARTIAL_CLS) if (c !== fc && w[c]) w[c] = c === 'mart' && !['monk', 'tao', 'gov', 'med', 'foreign', 'demon'].includes(fc) ? Math.min(w[c], 8) : 0; put(fc, 40); if (OWN_ART[f.id]) put('foreign', 40); if (KID_SECT(f)) { put('sect', f.rel !== '불' ? 30 : n.sex === 'f' ? 39 : 34); /* 비구니 그림은 나이마다 한 장이라 절의 여자는 머리 기른 속가제자와 섞는다 */ put('mart', 12); if (f.lad === 'gang') put('black', 38); if (MED_FAC.has(f.id)) put('med', 42); }
     if (['shady', 'merchant', 'smith'].includes(fc)) { put('merchant', 14); put('inn', 12); put('civ', 10); w.mart = 0; } } // 하오문·상단 사람은 저잣거리 차림이지 무림맹 여협 차림이 아니다
@@ -623,10 +623,15 @@ const CIVIL_GOV_ROLE = /지현|현령|탐관|나리|관리|관원|어사|대신|
 const LAND_PIC = { C27: ['beast', /남만|묘강|야수/], C27f: ['beast', /남만|묘강|야수/], C26m_n4: ['beast', /남만|묘강|야수/], C25f_n2: ['bingung', /북해|빙궁/], M12: ['', /파사|색목/], M21: ['', /라마|포달랍/] };
 const landOk = (k, n) => { const l = LAND_PIC[k]; return !l || n.fid === l[0] || l[1].test(n.role || ''); };
 // 맞는 그림이 다 나와서 남은 것이 남의 일감을 든 그림뿐이면, 나이가 가까운 수수한 평민 차림에서 사람마다 하나
-const plainPic = (n, P) => { const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', l = [...PLAIN_PIC].filter(k => hasArt(k) && PORTRAIT_META[k].sex === sex && faceStage(PORTRAIT_META[k].age) === faceStage(age)); return l.length ? l[hashStr((n.name || n.role) + '|plain') % l.length] : null; };
-const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && hasArt(k)));
+const plainPic = (n, P) => { const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', l = [...PLAIN_PIC].filter(k => hasArt(k) && toolOk(k, n) && PORTRAIT_META[k].sex === sex && faceStage(PORTRAIT_META[k].age) === faceStage(age)); return l.length ? l[hashStr((n.name || n.role) + '|plain') % l.length] : null; };
+// 도구가 먼저 눈에 드는 생업 그림. 하는 일을 모르는 사람에게는 마을 사람일 때만 쓴다(비무 상대가 톱을, 사부가 약초 바구니를 들고 나오던 것, 2026-12-25)
+const TOOL_PIC = new Set('B01 B01_s2 E02_s2 E02_n1 E02_n2 B15 B15_s2 B07 B07_s2 B11 C18 B02_n1 B02_s2 B02_n2 B02_n3 B02_s4 B02_n4 B12_s2 B12_n1 B16 B28'.split(' '));
+const toolOk = (k, n) => !TOOL_PIC.has(k) || /이웃|동네|마을|고을|촌|농|장터/.test(n.role || '');
+// 흰 도복 차림이라 어느 자리에도 안 맞는 그림(2026-12-25 사용자)
+const RETIRED = new Set(['B32_2', 'B32_3']);
+const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && hasArt(k) && !RETIRED.has(k)));
 const fitCache = new Map();
-let FIT_AVOID = null;
+let FIT_AVOID = null, FIT_WIDE = 10; // FIT_WIDE: 다른 그림을 찾을 때 봐주는 점수 폭
 // 이 사람이 전에 쓰던 그림(나이 단계가 바뀌어 다시 고를 때만). 맞는 그림 여럿 중 성장 그래프(art/face_graph.js)에서 그 얼굴과 가장 닮은 것을 고른다
 let FIT_PREV = null;
 const graphScore = (prev, k, age) => { const g = window.FACE_GRAPH && FACE_GRAPH[prev], m = PORTRAIT_META[k], l = g && m && g[faceStage(age)] && g[faceStage(age)][m.cls]; if (!l) return 0; for (let i = 0; i < l.length; i += 2) if (l[i] === k) return l[i + 1]; return 0; };
@@ -674,7 +679,7 @@ function fitFace0(n, P, cand, leadOk) {
     if (keyed && !facWear(worn, k)) continue;
     // 무림맹 수장 옷(C09)은 무림맹 사람에게만
     if (/^C09f?$/.test(k) && n.fid && n.fid !== 'league') continue;
-    if (m.sex !== sex || faceStage(m.age) !== stA || !(w[m.cls] > 0 || folk && PLAIN_PIC.has(k) && ageNear(m))) continue;
+    if (m.sex !== sex || faceStage(m.age) !== stA || !(w[m.cls] > 0 || folk && PLAIN_PIC.has(k) && toolOk(k, n) && ageNear(m))) continue;
     if (fightish(n) && propArt(k)) continue;
     const off = keyed ? 0 : jobOff(k, n, age); if (off >= 99 || !landOk(k, n)) continue;
     // 다른 세력 전용 그림(F_소속_…)은 그 소속 사람에게만
@@ -692,7 +697,7 @@ function fitFace0(n, P, cand, leadOk) {
     if (ts && (!/태상/.test(role) || age < 66 || keyed && worn.rel === '불')) continue; // 여든 안팎의 얼굴이라 예순여섯부터
     // 같은 나이 단계 안에서도 그림의 나이가 멀수록 뒤로(열일곱에게 서른한 살 얼굴, 쉰여섯에게 여든 얼굴이 가던 문제, 2026-12-24)
     const far = Math.max(0, Math.abs(m.age - age) - (age < 16 ? 2 : age < 35 ? 4 : 6)), ks = /^K_sect/.test(k) && age >= 35 && age < 55; // 서른여섯 당주에게 쉰 넘은 당주 얼굴보다 또래 무복이 낫다
-    const plain = folk && PLAIN_PIC.has(k) && ageNear(m), job = !keyed && jobHit(k, n) && wb !== 2 && m.cls === 'civ' && age >= 13; // job: 제 일을 하는 사람(어부의 그물, 나무꾼의 도끼)
+    const plain = folk && PLAIN_PIC.has(k) && toolOk(k, n) && ageNear(m), job = !keyed && jobHit(k, n) && wb !== 2 && m.cls === 'civ' && age >= 13; // job: 제 일을 하는 사람(어부의 그물, 나무꾼의 도끼)
     let s = (job ? Math.max(base(m), Math.min(maxW, 25)) : plain ? Math.max(base(m), w.civ) : base(m)) - off + (ts ? 40 : 0) - (stA === faceStage(age) ? Math.min(ks ? 45 : 14, far * (ks ? 5 : age < 16 ? 2 : 1.2)) : 0);
     // 역할 규칙이 고른 그림은 그 부류가 이 사람에게 으뜸 부류일 때만 덤을 받는다(평민 덤으로 흑도·표사를 이기던 문제)
     // 같은 부류·같은 나이·같은 우두머리 여부의 그림(동무 그림)도 같은 덤을 받아 사람마다 고루 나온다(새로 들인 그림이 묻히지 않게)
@@ -730,7 +735,7 @@ function fitFace0(n, P, cand, leadOk) {
   // 다른 사람이 쓰는 그림을 피해 넓게 찾을 때도 형편이 다른 그림(부잣집 아내에게 누더기 노파)은 넣지 않는다
   // 넓게 찾을 때 자리 그림(우두머리·원로·간부)을 졸개 그림으로 내리지 않는다. 장로 둘이 한 생에 나오면 둘째 장로가 일대제자 무복(K_sect_g1m)을 입었다(2026-12-09)
   const tier = k => { const m = PORTRAIT_META[k]; return m.lead ? 3 : m.elder ? 2 : m.officer ? 1 : 0; }, top = list.length ? Math.min(1, Math.max(...list.filter(x => x[1] === best).map(x => tier(x[0])))) : 0;
-  const near = list.filter(x => x[1] >= best - 2).map(x => x[0]), free = FIT_AVOID && list.filter(x => x[1] >= best - 10 && !FIT_AVOID.has(x[0]) && tier(x[0]) >= top && (PORTRAIT_META[x[0]].wb == null || PORTRAIT_META[x[0]].wb === wb)).map(x => x[0]);
+  const near = list.filter(x => x[1] >= best - 2).map(x => x[0]), free = FIT_AVOID && list.filter(x => x[1] >= best - FIT_WIDE && !FIT_AVOID.has(x[0]) && tier(x[0]) >= top && (PORTRAIT_META[x[0]].wb == null || PORTRAIT_META[x[0]].wb === wb)).map(x => x[0]);
   list = (free && free.length && near.some(k => FIT_AVOID.has(k)) ? free : near).sort();
   // 역할 규칙이 고른 그림이 맞으면 그것(같은 그림의 얼굴 판 고르기는 variant가 한다)
   // FNV 해시의 낮은 비트는 이름 글자에 묶여 있어(아이 형편 %2와 같이 움직임) 섞은 뒤 고른다. 안 섞으면 동무 그림 일부가 전혀 안 나왔다
@@ -802,12 +807,18 @@ function npcFace(n, P) {
   if (aged && wornBy && KID_SECT(wornBy)) id = facPaint(wornBy, id);
   if (!aged) { FIT_PREV = old ? artFile(m.id) : null; try { id = npcFaceOnce(n, P); } finally { FIT_PREV = null; } }
   // 한 생에서 이미 다른 사람이 쓰는 그림이면 다른 그림을 찾는다. 형제 둘, 손님 둘이 같은 얼굴로 나오던 문제(2026-12-08). 맞는 그림이 그것뿐이면 그대로
-  const taken = new Set([...memo].filter(([k, v]) => k !== n.name && v.id).map(([, v]) => artFile(v.id)));
+  const taken = new Set([...memo].filter(([k, v]) => k !== n.name && v.id).map(([, v]) => artFile(v.id))); if (P._face && P._face.id) taken.add(artFile(P._face.id)); /* 내 얼굴과 같은 그림도 피한다 */
   if (!aged && id && !legendArt(id) && !/^P_/.test(id) && taken.has(artFile(id))) {
     FIT_AVOID = taken;
     try {
       for (let k = 0; k <= 8 && taken.has(artFile(id)); k++) { const alt = npcFaceOnce(k ? Object.assign({}, n, { name: n.name + '#' + k }) : n, P); if (alt && !taken.has(artFile(alt))) id = alt; }
     } finally { FIT_AVOID = null; }
+  }
+  // 맞는 그림이 바닥나 내 얼굴과 같은 그림만 남으면, 나이가 조금 멀어도 다른 얼굴을 쓴다(마주 선 둘이 같은 사람으로 보이지 않게)
+  const mine = P._face && P._face.id && artFile(P._face.id);
+  if (!aged && id && mine && artFile(id) === mine && !legendArt(id)) {
+    FIT_AVOID = new Set([mine]); FIT_WIDE = 45;
+    try { const alt = npcFaceOnce(n, P); if (alt && artFile(alt) !== mine) id = alt; } finally { FIT_AVOID = null; FIT_WIDE = 10; }
   }
   memo.set(n.name, { id, sex, st, dis, weak: !whole });
   return id;
@@ -1420,6 +1431,7 @@ function spkWho(w, ctx) {
   if (st === '그') return spkHe(ctx, false);
   if (st === '그녀') return spkHe(ctx, true);
   if (st === '누군' || st === '사람' || st === '누' || st === '누구') return '누군가';
+  if (st === '상대' || st === '상대방') return ctx.first || undefined; // 「상대는 옥운이었다」의 「상대」는 이름이 아니다. 이 일의 그 사람이다
   if (st === '목소리') return '목소리'; // 모습 없이 들리는 말(마공의 속삭임)
   if (/^(그쪽|그이|그분)$/.test(st)) return spkHe(ctx, false);
   if (spkIsRole(st, ctx) || (ctx.hist || []).includes(st)) return st; // 앞에서 말한 사람(「빚쟁이」)은 다시 주어로 나와도 사람이다
@@ -1464,8 +1476,15 @@ function dlgInlineQ(s) {
     return `${pre}${a.trim()} ${verb}. "${q2}"`;
   });
 }
+// 장면 대본이 알려 준 화자(engine/act.js L.SAID). 긴 대사를 나눈 앞 장도 첫머리로 찾는다
+function saidBy(tk) {
+  const l = typeof LIFE !== 'undefined' && LIFE.SAID; if (!l || !l.length) return null;
+  const t = String(tk).replace(/^["“]|["”]$/g, '').replace(/[\u2060\u2063]/g, '').trim(); if (!t) return null;
+  for (let i = l.length - 1; i >= 0; i--) if (t.length >= 6 ? l[i].t.trim().startsWith(t) : l[i].t.trim() === t) return l[i];
+  return null;
+}
 function dlg(html, ctx) {
-  ctx = ctx || {};
+  ctx = ctx || {}; if (html) dlg.text = ctx.text = ((ctx.text || '') + ' ' + String(html).replace(/<[^>]+>/g, '')).slice(-1500);
   // 말만 전하는 꼬리표(「노인이 말했다.」「내가 물었다.」)는 따로 한 줄을 차지하지 않고 대사 위 이름표가 된다
   return String(html || '').split(/(<[^>]+>)/).map(s => {
     if (s[0] === '<') { const by = /class="say-by" data-by="([^"]+)"/.exec(s); if (by) ctx.by = by[1]; return s; } // 덧붙는 한마디의 화자(engine/choice.js asCue)
@@ -1493,17 +1512,19 @@ function dlg(html, ctx) {
       // 바로 앞이 대사였으면(서술 없이 말이 이어지면) 주고받는 말로 본다: 앞앞 사람이 받는다
       // 긴 대사를 나눈 뒤 장(첫머리 U+2063)은 앞 장과 같은 사람이 이어 말한다
       if (tk.charAt(1) === '\u2063') { const w = ctx.lastSpk || null; (ctx.seq = ctx.seq || []).push(w); if (held) { if (!w) out += held; held = ''; } out = out.replace(/\s+$/, ''); ctx.tag = null; ctx.subj = null; ctx.sm = null; ctx.carry = null; ctx.afterQ = true; prevQ = true; out += `<span class="dq${w === '나' ? ' me' : ''}"${w ? ` data-spk="${w}"` : ''}>${w ? `<i class="spk">${w}</i>` : ''}<span class="dqt">${tk.replace('\u2063', '')}</span></span>`; return; }
-      const consec = prevQ || ctx.afterQ;
+      const consec = prevQ || ctx.afterQ, told = ctx.by ? null : saidBy(tk);
+      if (told) { ctx.by = told.who; if (told.n) (ctx.person || (ctx.person = {}))[told.who] = told.n; }
       // 서술 없이 말이 이어지면 주고받는 말이다: 앞앞 사람이 받고, 처음 주고받는 자리면 나와 그 사람이 주고받는다
       // 2026-12-08 사용자: 이름표·색 막대 대화창이 쓰레기 같다 → 소설처럼. 앞 서술(꼬리표·주어)로 누가 말하는지 드러나면 이름을 따로 달지 않고, 짐작해 붙인 화자만 작게(cue)
       const named = !ctx.by && !!(ctx.tag || (!consec && ctx.subj));
       let who = ctx.by || ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
       // 글이 대사로 바로 시작하면(「"긴말 필요 없다."」) 이 일의 상대가 먼저 입을 연 것이다
       // 「곽위와 마주 섰다.」처럼 주어 없이 한 사람만 마주한 장면 뒤의 말은 그 사람 말이다
-      if (!who && !consec && ctx.sm) who = ctx.sm;
+      if (!who && !consec && ctx.sm && !/^(제자|사람|상대|손님|무인|아들|딸)$/.test(ctx.sm)) who = ctx.sm;
       if (!who && !consec && ctx.carry) who = ctx.carry; // 「그녀가 은자를 깨물었다. 이빨 자국이 남았다. "가짜다."」
       if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
-      if (who && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
+      dlg.person = ctx.person || null;
+      if (who && !told && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
       if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || null; // 남의 말 표식(engine/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
       (ctx.seq = ctx.seq || []).push(who);
       if (held) { out += held; held = ''; } // 「노인이 말했다.」 같은 꼬리표도 글로 남긴다(소설체)
@@ -1520,6 +1541,54 @@ function dlg(html, ctx) {
     return out;
   }).join('');
 }
+function dlgCtx(names, first, pool) {
+  const alias = {};
+  // 이 일에 나오는 사람의 호칭(「약방 할아버지」의 할아버지)은 그 사람 이름으로 읽는다. 한 호칭이 둘에게 걸리면 쓰지 않는다
+  for (const n of pool || []) { if (!n || !n.name) continue; const rw = `${n.role || ''} ${n.title || ''}`; for (const r of SPK_ROLES) if (r.length >= 2 && rw.includes(r)) alias[r] = alias[r] && alias[r] !== n.name ? '' : n.name; }
+  // 「노인」「할머니」「아저씨」 같은 두루 부르는 말은 이 일에 그 나이·성별인 사람이 하나뿐일 때 그 사람으로 읽는다
+  const Pn = P_(), GEN = [[/^(노인|영감|할아버지|노인장|할아범|늙은이|노옹)$/, 'm', 50], [/^(노파|할머니|할멈)$/, 'f', 50], [/^(아저씨|사내)$/, 'm', 20], [/^(아주머니|아낙|여인)$/, 'f', 20], [/^(아이|꼬마|동무|녀석)$/, '*', -15], [/^(소년|사내아이)$/, 'm', -15], [/^(소녀|계집아이)$/, 'f', -15]];
+  for (const w of SPK_ROLES) for (const g of GEN) { if (alias[w] !== undefined || !g[0].test(w)) continue;
+    const fit = (pool || []).filter(n => { try { const a = npcAge(n, Pn) || 0; return n && n.name && (g[1] === '*' || (roleSex(n).sex === 'f' ? 'f' : 'm') === g[1]) && (g[2] < 0 ? (n.age != null ? n.age > 0 && n.age <= -g[2] : /(아이|꼬마|동무|소년|소녀|또래|도령|동자)$/.test(n.role || '') && !/사범|교두|관주|사부|스승|훈장|주인|장로|어른/.test(n.role || '')) : a >= g[2]); } /* 나이를 안 정한 어른(무관 사범)은 어린 주인공 곁에서 열다섯으로 어림된다. 그 어른을 '아이'로 읽지 않는다(2026-12-08 UI QA: 옆 무관 아이들의 놀림이 사범 이름표로) */ catch (e) { return false; } }); if (fit.length === 1) alias[w] = fit[0].name; }
+  return { names: names.concat([first], (pool || []).map(n => n && n.name)).filter(Boolean), /* 이 일의 상대 이름도 사람으로 읽는다(2026-12-08 QA: 「마옥란이 … 그가」의 그를 앞의 「아이」로 읽음) */ last: first || null, first: first || null, cnt: { n: 0 }, alias, seq: [] };
+}
+// 이름칸의 말(이름·호칭)이 가리키는 사람. 이 장면의 사람 → 아는 사람 → 줄거리의 사람 순으로 찾는다.
+// 못 찾으면 얼굴을 지어내지 않는다(nopic). 「상대」「담평」 같은 말로 새 사람을 만들어 톱 든 목수, 약초꾼을 세우던 것(2026-12-25 사용자)
+const SAY_REL = { 사부: ['스승'], 사부님: ['스승'], 스승: ['스승'], 스승님: ['스승'], 아버지: ['아버지'], 아버님: ['아버지'], 아빠: ['아버지'], 어머니: ['어머니'], 어머님: ['어머니'], 엄마: ['어머니'], 아내: ['배우자'], 남편: ['배우자'], 부인: ['배우자'], 할아버지: ['조부모'], 할머니: ['조부모'],
+  형: ['형제자매'], 형님: ['형제자매', '의형제'], 누나: ['형제자매'], 누이: ['형제자매'], 언니: ['형제자매'], 오빠: ['형제자매'], 오라버니: ['형제자매'], 아우: ['형제자매', '의형제'], 동생: ['형제자매'], 아들: ['자식'], 딸: ['자식'], 제자: ['제자'], 사형: ['사형'], 사저: ['사저'], 사제: ['사제'], 사매: ['사매'], 사숙: ['사숙'], 사백: ['사백'], 사고: ['사고'] };
+const SAY_F = /(어머니|어머님|엄마|어미|아내|부인|할머니|할멈|할미|노파|누나|누이|언니|딸|딸아이|사저|사매|사고|여자|여인|소녀|처녀|새댁|아낙|아낙네|아주머니|과부|아씨|아가씨|주모|여두목|여승|비구니)$/, SAY_M = /^(아버지|아버님|아빠|남편|할아버지|형|오빠|오라버니|아들|사형|사제)$/;
+// 여럿이거나 모습이 없는 말: 얼굴을 세우지 않는다
+const SAY_NOBODY = /(들|목소리|소리|편지|쪽지|방문|소문)$|^(상대|상대방|누군가|사람|모두|다들|무리|일행|이쪽|저쪽|저편|하나|수련|아래|위|주사위|그자|자|놈|녀석|막내|주인|제자)$/;
+// 나이·성별만 말하는 말: 수수한 마을 사람이면 된다
+const SAY_FOLK = /(노인|영감|노파|할멈|할미|할머니|할아버지|아이|꼬마|소년|소녀|사내|사내아이|여인|여자|아낙|아낙네|아주머니|아저씨|아재|처녀|총각|새댁|청년|젊은이|동무|이웃|과부|아비|어미)$/;
+const SAY_SECT = /(장로|장문인|사형|사저|사제|사매|사숙|사백|사고|사조|교두|사범|당주|각주|대주|단주|향주|호법|조장|동문|가주|교주|방주|부교주)$/;
+function speakerPerson(P, s, pool, person) {
+  s = String(s || ''); pool = (pool || []).filter(Boolean); const bs = (P && P.bonds) || [], live = b => b.alive !== false;
+  const told = (person || dlg.person || {})[s]; if (told) return told;
+  const nm = pool.find(n => n.name === s) || bs.find(b => b.name === s && live(b)) || bs.find(b => b.name === s); if (nm) return nm;
+  if (/^(상대|상대방)$/.test(s)) return pool[0] || { role: s, _cap: s, nopic: true };
+  // 줄거리(전쟁·연쇄 사건)에만 있는 사람
+  for (const c of [P && P.chain].concat((P && P.chains) || [])) { const l = c && c.n && typeof c.n === 'object' ? Object.values(c.n) : [], x = l.find(n => n && n.name === s); if (x) return x; }
+  const rel = SAY_REL[s]; if (rel) { const x = pool.concat(bs).find(b => live(b) && (b.rels || []).some(r => rel.includes(r)) && !(SAY_F.test(s) && b.sex === 'm') && !(SAY_M.test(s) && b.sex === 'f')); if (x) return x; }
+  if (s.length >= 2) { const x = pool.find(n => `${n.role || ''} ${n.title || ''}`.includes(s)) || bs.find(b => live(b) && (b.rels || []).includes(s)); if (x) return x; }
+  const none = { role: s, _cap: s, nopic: true }; if (!s || SAY_NOBODY.test(s)) return none;
+  const f = P && P.member && L.facDef(P.member.fid);
+  // 문파의 자리 이름(「장로」「가주 남궁위」): 글이 「청성파의 장문인」처럼 어느 문파인지 말하면 그 문파 사람, 다른 세력 이름이 섞여 있어 알 수 없으면 얼굴을 세우지 않는다
+  const seat = s.replace(/ [가-힣]{2,4}$/, '');
+  if (SAY_SECT.test(seat)) {
+    const t = String(dlg.text || ''), hit = FACTIONS.filter(x => t.includes(x.n)), by = hit.find(x => new RegExp(x.n + '의 (?:[가-힣]+ )?' + seat.replace(/[^가-힣 ]/g, '')).test(t)), g = by || (f && hit.every(x => x.id === f.id) && !/저쪽|이쪽|맹우|이웃 문파/.test(t) ? f : null);
+    return g ? { role: seat, fid: g.id, sex: SAY_F.test(seat) ? 'f' : 'm', realm: 1, _cap: s } : none;
+  }
+  if (SAY_FOLK.test(s)) return { role: s, sex: SAY_F.test(s) ? 'f' : 'm', age: /(할멈|할미|할머니|노파|노인|영감|할아버지)$/.test(s) ? 68 : undefined, _cap: s };
+  const w = npcClasses({ role: s }, P, 30), top = Math.max(...Object.values(w)), k = Object.keys(w).find(c => w[c] === top);
+  return top >= 20 && k !== 'civ' ? { role: s, sex: SAY_F.test(s) ? 'f' : 'm', _cap: s } : none; // 의원·포졸·대장장이처럼 하는 일이 또렷한 말만 그 일의 그림을 쓴다
+}
+const speakerFace = (P, n) => !n || n.nopic ? null : npcFace(n._cap ? { role: n.role, fid: n.fid, sex: n.sex, age: n.age, realm: n.realm } : n, P);
+// 도가·불가 사람의 이름표: 「도호 옥운 · 이강」(2026-12-25 사용자). 본이름을 모르면 도호만
+function daoText(n) {
+  if (!n || !n.name) return ''; const f = n.fid && L.facDef(n.fid), k = f && (f.rel === '불' ? '법명' : f.rel === '도' ? '도호' : ''), sec = n.secular && n.secular !== n.name ? n.secular : '';
+  return k && !n.v2id && (sec || / (진인|도장|대사|사태)$/.test(n.name)) ? `${k} ${n.name}${sec ? ' · ' + sec : ''}` : n.name;
+}
+const daoMe = P => { const f = P.dharma && P.member && L.facDef(P.member.fid), k = f && (f.rel === '불' ? '법명' : f.rel === '도' ? '도호' : ''); return P.dharma ? `${k ? k + ' ' : ''}${P.dharma}${P.name && P.name !== P.dharma ? ' · ' + P.name : ''}` : P.name || ''; };
 function hiText(html) {
   const m = new Map(hiTerms());
   for (const n of hiNames) m.set(n, 'n');

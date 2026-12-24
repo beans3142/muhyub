@@ -150,7 +150,7 @@ const SHE = {
 const she = (id, text) => (SHE[id] || []).reduce((x, [a, b]) => x.split(a).join(b), text);
 X.base = (P, t) => { if (HOME.has(t.id)) kinOpts(t.id); const o = t.from || t, S = AC(), c = { f: o.id, a: t.arg || {}, b: P.member ? S.bucket(P) : null, kid: P.age <= 12, mom: S.kin(P, '어머니'), dad: S.kin(P, '아버지'), cast: {}, label: { at: o.at || '길가' }, fresh: {} }; const nm = intro(c), f = P.sex === 'f' && SHE[t.id]; c.fix = x => { if (f) x = she(t.id, x); return nm(HOME.has(t.id) ? kin(c, x) : x); }; return c; };
 // 새 사람. named:false면 이름 대신 하는 일로 부른다(점소이, 의원)
-X.who = (c, key, role, o = {}) => { const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) { n.age = Math.max(4, Math.round(o.age)); n.born = c.P.year - n.age; } if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; c.cast[key] = n; c.label[key] = o.named === false ? (o.call || role) : n.name; if (o.named !== false && c.fresh && o.intro !== false) c.fresh[key] = o.intro || role; return n; };
+X.who = (c, key, role, o = {}) => { const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) { n.age = Math.max(4, Math.round(o.age)); n.born = c.P.year - n.age; } if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; G.LIFE.ACT.join(c.P, n); c.cast[key] = n; c.label[key] = o.named === false ? (o.call || role) : n.name; if (o.named !== false && c.fresh && o.intro !== false) c.fresh[key] = o.intro || role; return n; };
 // 제 삶이 따로 적힌 이름난 인물(V2_LEADS). 칼을 전당포에 맡긴 벗, 달아나자는 정인 같은 남의 사연을 씌우지 않는다
 X.lead = b => !!(b.v2id && (G.V2_LEADS || {})[b.v2id]);
 // 아는 사람. test가 맞는 산 사람을 찾고, 없으면 만들어 채운다
