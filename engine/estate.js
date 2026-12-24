@@ -156,8 +156,9 @@ function* grant(P, d) {
 function reclaim(P) {
   for (const it of P.estate || []) {
     if (it.lost) continue;
-    // 소속의 하사: 쫓겨나거나 다른 소속으로 옮기면 거둔다. 물러나 쉬는 것은 거두지 않는다
-    if (it.src === 'fac' && (P.flags.expelled === it.fid || (P.member && P.member.fid !== it.fid))) { lose(P, it, P.flags.expelled === it.fid ? `${J(it.from, '이가')} 나를 내치며 ${short(it)}도 거두어 갔다. 문서는 사람을 보내 받아 갔다.` : `${J(it.from, '을를')} 떠나 다른 곳에 몸을 두자 ${short(it)}도 ${J(it.from, '으로')} 돌아갔다. 받은 것은 그곳 사람에게 준 것이었다.`); continue; }
+    // 소속의 하사: 쫓겨나거나 떠나면 거둔다. 다른 곳에 들 때가 아니라 떠난 날 거둔다(원장 L-A270). 물러나 쉬는 것과 소속이 무너진 것은 거두지 않는다
+    const leftFac = it.src === 'fac' && (P.member ? P.member.fid !== it.fid : !P.flags.retired && I().factionAlive(P, it.fid));
+    if (it.src === 'fac' && (P.flags.expelled === it.fid || leftFac)) { lose(P, it, P.flags.expelled === it.fid ? `${J(it.from, '이가')} 나를 내치며 ${short(it)}도 거두어 갔다. 문서는 사람을 보내 받아 갔다.` : `${J(it.from, '을를')} 떠나${P.member ? ' 다른 곳에 몸을 두' : ''}자 ${short(it)}도 ${J(it.from, '으로')} 돌아갔다. 받은 것은 그곳 사람에게 준 것이었다.`); continue; }
     if (it.src === 'court' && barred(P) && barred(P) !== '몸') { lose(P, it, `관아에서 사람이 나와 ${short(it)}의 문서를 거두어 갔다. 쫓기는 몸에게 조정이 내린 것을 둘 수는 없다고 했다.`); continue; }
   }
 }
@@ -330,7 +331,7 @@ function* follow(P, it) {
   if (k === 'leave') {
     const n = Math.min(it.men, 1 + Math.floor(P.R() * 2));
     it.men -= n; i.loseMen(P, n); s.loyal = 0;
-    i.say(P, `어느 아침 가신 ${n}명의 자리가 비어 있었다. 부탁을 거절당한 일을 두고두고 곱씹었다고 한다. 남은 이들은 말이 없었다.`, 'ng', P.month);
+    i.say(P, `어느 아침 가신 ${n === 1 ? '하나' : '둘'}의 자리가 비어 있었다. 부탁을 거절당한 일을 두고두고 곱씹었다고 한다. 남은 이들은 말이 없었다.`, 'ng', P.month);
     if (it.men <= 0) { it.lost = P.year; i.say(P, '그렇게 받은 가신이 모두 떠났다.', 'muted', P.month); }
   }
 }

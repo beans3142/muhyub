@@ -157,9 +157,10 @@ function giftPlan(P, n) {
   const threat = (P.hooks || []).find(h => ['복수', '설욕적', '배신', '뒤탈', '보복'].includes(h.k) && h.n && h.n !== n && h.n.alive !== false && !h.warned);
   if ((P.hurt || 0) >= 2 || (P.wounds || []).some(w => w.lv >= 2)) return { k: 'pill', why: `내가 크게 다쳤다는 말을 듣고`, what: '영약 한 알', fxs: [`pill:${(n.realm || 0) >= 4 ? '상품' : '중품'}`] };
   if (threat && P.R() < 0.7) return { k: 'news', why: `${threat.n.name}의 움직임을 먼저 듣고`, what: '귀띔', threat };
-  if ((master || senior) && (n.realm || 0) > P.realm && P.age >= 14 && P.R() < 0.6) { const m = i.mainArt(P), gi = m ? i.gIdx(m.def.g) : 0; return { k: 'manual', why: master ? '내가 벽에 막혔다는 말을 듣고' : '내가 벽에 막힌 것을 보고', what: master ? '손수 적은 비결' : '손수 베껴 둔 수련 기록', fxs: [`manual:${i.GRADES[Math.min(4, gi + (master ? 1 : 0))]}`] }; }
+  if ((master || senior) && (n.realm || 0) > P.realm && P.age >= 14 && P.R() < 0.6) { const m = i.mainArt(P), gi = m ? i.gIdx(m.def.g) : 0; return { k: 'manual', why: master ? '내가 벽에 막혔다는 말을 듣고' : '내가 벽에 막힌 것을 보고', what: master ? '손수 적은 비결' : '손수 베껴 둔 수련 기록', g: i.GRADES[Math.min(4, gi + (master ? 1 : 0))], hand: true, fxs: [`manual:${i.GRADES[Math.min(4, gi + (master ? 1 : 0))]}`] }; }
   if ((P.weapon || 0) < 1 && P.realm >= 2 && has(n, ['의형제', '벗', '수하']) && (/대장|장인|철|상인|부호|세가/.test(n.role || '') || (n.bond || 0) >= 60)) return { k: 'weapon', why: '내가 이름 없는 칼을 쓰는 것을 보고', what: '잘 벼린 칼 한 자루', fxs: ['weapon:명병'] };
-  if ((P.force || i.myMen(P) >= 3) && has(n, ['의형제', '벗', '수하']) && P.R() < 0.45) return { k: 'people', why: P.flags.warTreasLost ? '싸움에서 사람을 잃었다는 말을 듣고' : '내 무리가 커 간다는 말을 듣고', what: '쓸 만한 사람' };
+  // 수하는 내 사람이다. 바깥 후원자처럼 서신으로 사람을 보내오지 않는다(원장 L-A355)
+  if ((P.force || i.myMen(P) >= 3) && has(n, ['의형제', '벗']) && P.R() < 0.45) return { k: 'people', why: P.flags.warTreasLost ? '싸움에서 사람을 잃었다는 말을 듣고' : '내 무리가 커 간다는 말을 듣고', what: '쓸 만한 사람' };
   if (has(n, ['의형제', '벗', '사형', '사저', '사제', '사매', '수하'])) return { k: 'news', why: '강호를 돌다 들은 것이 있어', what: '소식' };
   return null;
 }
@@ -169,7 +170,7 @@ function* giftYear(P) {
   if (!c.length) return false;
   const n = pk(P, c), g = giftPlan(P, n); if (!g) return false;
   P.flags.bdGiftY = P.year; n.giftY = P.year; cnt(BD.stats.gift, g.k);
-  const why = n.saved && P.year - n.saved <= 6 ? `${P.year - n.saved || 1}년 전 내가 지켜 준 일을 잊지 않았다며, ` : '';
+  const why = n.saved && P.year - n.saved <= 6 ? `${P.year - n.saved <= 1 ? '지난해' : '몇 해 전'} 내가 지켜 준 일을 잊지 않았다며, ` : ''; // 플레이어 글에 햇수 숫자를 쓰지 않는다
   const head = `${J(n.name, '이가')} ${why}${g.why} ${g.what}${J(g.what, '을를').slice(-1)} 보내왔다.`;
   if (g.k === 'news') {
     const body = g.threat ? `${head} "${g.threat.n.name}${J(g.threat.n.name, '이가').slice(-1)} 당신 이름을 입에 올리며 사람을 모으고 있소. 길을 다닐 때 뒤를 보시오."` : `${head} 서신 끝에는 요즘 강호 길이 어수선하니 귀를 열어 두라는 당부가 붙어 있었다.`;
@@ -178,7 +179,8 @@ function* giftYear(P) {
   if (g.k === 'people') {
     const m = I().makeNpc(P, `${n.name}${J(n.name, '이가').slice(-1)} 보낸 장정`, [-1, 1], { martial: true }); I().fleshOut(P, m);
     BD.bagOf(P, m); m.bagSeen = 2; const b = BAG[m.bag];
-    const text = `${head} 서신 끝에 한 줄이 더 있었다. "다만 이 사람은 ${b.tell}. 알고 쓰시오." ${J(m.name, '이가')} 문 앞에서 절을 했다.`;
+    // 숨긴 것이 없는 사람에게 「다만 …알고 쓰시오」를 붙이면 뜻이 뒤집힌다(원장 L-A355)
+    const text = `${head} ${m.bag === 'none' ? '' : `서신 끝에 한 줄이 더 있었다. "다만 이 사람은 ${b.tell}. 알고 쓰시오." `}${J(m.name, '이가')} 문 앞에서 절을 했다.`;
     yield* ask(P, '보내온 사람', text, m, [
       { t: '받아들인다', h: `사정: ${b.n}`, go: function* (P) { I().meet(P, m, '수하'); m.bond = 25; BD.take(P, m, '천거'); I().gainMen(P, 1); bump(n, 6); say(P, `${J(m.name, '이가')} 내 사람이 되었다. ${n.name}에게 고맙다는 답장을 보냈다.`, 'ok'); } },
       { t: '마음만 받고 돌려보낸다', go: function* (P) { bump(n, 2); say(P, `노자를 쥐여 ${J(m.name, '을를')} 돌려보냈다. ${J(n.name, '은는')} "자네답군" 하는 답장을 보냈다.`, 'muted'); } },
@@ -186,7 +188,10 @@ function* giftYear(P) {
     return true;
   }
   say(P, `${head} ${g.k === 'manual' ? '"돌려줄 생각은 마라. 다 익히면 태워라."' : g.k === 'pill' ? '"아끼지 말고 먹게. 사람이 먼저야."' : '"칼이 사람을 못 따라가면 쓰나."'}`, 'bond');
-  bump(n, 6); yield* fx(P, g.fxs, n);
+  bump(n, 6);
+  // 스승·사형이 손수 적어 준 비결은 적은 사람이 내게 맞춰 뜻을 풀어 쓴 것이라 학식 판정 없이 읽힌다. 글을 모르면 그대로 판정한다(원장 L-A482)
+  if (g.k === 'manual' && g.hand && (!LIFE.CONT || LIFE.CONT.canRead(P))) I().giveArt(P, g.g, n, `${n.name}에게 받은 비결로 익히기 시작했다`);
+  else yield* fx(P, g.fxs, n);
   return true;
 }
 
@@ -387,7 +392,8 @@ function* sparMatch(P) {
   const n = pk(P, c); n.sparAsk = P.year; cnt(BD.stats.looks, 'spar');
   const elder = I().makeNpc(P, n.org ? `${n.org}의 장로` : `${n.name}의 ${pk(P, ['아버지', '큰오라비', '어머니'])}`, [0, 1]);
   const yrs = P.year - n.sparLove;
-  const text = `${yrs}년 전 비무에서 칼을 맞댄 ${n.name}. 그날 뒤로 ${J(n.name, '이가')} 내 이야기만 한다며 ${elder.role} ${J(elder.name, '이가')} 중매인을 앞세워 찾아왔다. "칼끝으로 맺은 인연이라니 흔치 않지. ${P.realm >= 2 ? '그날 그 아이를 꺾은 솜씨도 보았네. ' : ''}혼사를 이야기해 보세."`;
+  // 햇수는 말로, 「꺾은 솜씨」는 그 비무에서 이겼을 때만(원장 L-A306)
+  const text = `${yrs <= 1 ? '지난해' : '몇 해 전'} 비무에서 칼을 맞댄 ${n.name}. 그날 뒤로 ${J(n.name, '이가')} 내 이야기만 한다며 ${elder.role} ${J(elder.name, '이가')} 중매인을 앞세워 찾아왔다. "칼끝으로 맺은 인연이라니 흔치 않지. ${P.realm >= 2 && n.sparWon === true ? '그날 그 아이를 꺾은 솜씨도 보았네. ' : ''}혼사를 이야기해 보세."`;
   yield* ask(P, '비무가 맺은 혼담', text, n, [
     { t: '받아들인다', go: function* (P) { bump(n, 15); say(P, `${J(n.name, '이가')} 문 뒤에서 얼굴을 붉히고 서 있었다.`, 'love'); yield* I().wed(P, n); } },
     { t: '시간을 두고 더 만나 보겠다 한다', go: function* (P) { bump(n, 4); say(P, `${J(elder.name, '은는')} "젊은 것들이란" 하며 웃고 중매인을 물렸다. 혼사 이야기는 둘이 정하기 전에는 꺼내지 않기로 했다.`, 'love'); } },

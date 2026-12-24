@@ -1036,7 +1036,7 @@ const BODY_HINT = {
   순발: '첫걸음이 빨라졌다. 거리를 먼저 좁힐 수 있을 것 같다.', 지속: '숨이 덜 찬다. 긴 싸움에서도 버틸 수 있을 것 같다.', 반응: '눈에 들어온 것에 몸이 먼저 움직인다. 먼저 칠 수 있을 것 같다.',
   체력: '하루 종일 움직여도 쓰러지지 않는다.', 강골: '부딪쳐도 뼈가 버틴다. 맞아도 덜 다칠 것 같다.', 회복: '다친 데가 전보다 빨리 아문다.',
   정교: '칼끝이 노린 데로 간다.', 유연: '몸이 부드러워졌다. 피하고 흘리는 것이 쉬워질 것 같다.', 수읽기: '상대의 어깨만 봐도 다음 수가 보이기 시작한다.',
-  이해: '전에는 안 들리던 구결의 뜻이 들린다. 내게 무엇이 모자란지도 보일 것 같다.', 지략: '셈이 빨라졌다.', 학식: '배운 말과 글의 뜻이 조금씩 연결된다.',
+  이해: '전에는 안 들리던 구결의 뜻이 들린다. 내게 무엇이 모자란지도 보일 것 같다.', 지략: '셈이 빨라졌다.', 학식: '배운 말과 이치가 조금씩 이어진다.', /* 학식은 글을 아는지와 따로다. 문맹에게 「글의 뜻」이라 하지 않는다(원장 L-A170) */
   정신력: '마음이 흔들리지 않는다. 벽 앞에서도 덜 무너질 것 같다.', 의지: '물러서지 않는 마음이 생겼다.', 성품: '사람들이 전보다 나를 편하게 대한다.',
 };
 // 문을 건 해에 혼자 겪는 몸의 변화(2026-12-16 정독: 폐관 중에 「넘어지는 아이를 보고 손이 먼저 나갔다」)
@@ -1657,7 +1657,7 @@ function* fight(P, n, opts = {}) {
   else if (opts.spar && P.alive && n.alive !== false && !n.loveShut && !n.shun && (!LIFE.CN || LIFE.CN.open(P)) && n.sex && (n.sex !== P.sex || P.R() < 0.25) && P.age >= 16 && P.age <= 40 && (n.age || 25) >= 16 && (n.age || 25) <= 45 && !(P.spouse && P.spouse.alive) && !(n.rels || []).some(r => ['원수', '배우자', '스승', '제자', '가족', '어머니', '아버지', '형제자매'].includes(r))) {
     if (typeof n.looks !== 'number') n.looks = 30 + Math.floor(P.R() * 60);
     const look = (P.apt.풍모 + n.looks) / 2, pr = 0.03 + Math.max(0, look - 50) / 250 + (win && stage !== '대승' ? 0.03 : 0);
-    if (P.R() < pr) { meet(P, n, '마음에 둔 사람'); n.bond = (n.bond || 0) + 15; n.heart = Math.max(n.heart || 0, 0.45); n.sparLove = P.year; /* 그 집안이 뒤에 혼담을 넣는다(engine/bound.js) */
+    if (P.R() < pr) { meet(P, n, '마음에 둔 사람'); n.bond = (n.bond || 0) + 15; n.heart = Math.max(n.heart || 0, 0.45); n.sparLove = P.year; n.sparWon = !!win; /* 그 집안이 뒤에 혼담을 넣는다(engine/bound.js). 이겼는지도 적어 둔다(원장 L-A306) */
       say(P, pk(P, [`칼끝이 엇갈리는 사이 ${J(n.name, '과와')} 눈이 마주쳤다. ${J(n.name, '이가')} 먼저 눈을 돌렸다. 칼을 거두고도 이쪽을 몇 번 돌아보았다.`, `${J(n.name, '이가')} 칼을 거두며 웃었다. 무슨 말을 하려다 말고 포권만 했다.`, `비무가 끝나자 ${J(n.name, '이가')} 먼저 이름을 물었다. 귀끝이 붉었다.`]), 'bond'); }
   }
   if (P.alive && LIFE.V) LIFE.V.latent(P, P.hurt >= 2 ? ['fight', 'crisis'] : opts.spar && /대회|비무대/.test(opts.title || '') ? ['fight', 'crowd'] : ['fight']);
@@ -7446,7 +7446,7 @@ function* bondStep(P, sch) { if (P.plan === '폐관'||P.captivity||P.jail) retur
   if (F.length && P.R() < ((c.벗 || 0) ? 0.3 : 0.02)) {
     const f = pk(P, F); f.met = P.year; f.bond += 3 + Math.floor(P.R() * 5); know(P, f);
     if (f.lineY !== P.year) { f.lineY = P.year; const ft = LIFE.friendTalk && P.R() < 0.55 ? LIFE.friendTalk(P, f) : ''; /* 같은 벗과 한 해에 한 장면만 */ say(P, `${(l => { let c = l.filter(x => !(f.lnSeen || []).includes(x)); if (!c.length) { f.lnSeen = []; c = l; } const t = pk(P, c); (f.lnSeen = f.lnSeen || []).push(t); return t; })(P.age < 15 && f.age != null && f.age >= 18 ? [`${J(f.name, '이가')} 찾아와 강호 이야기를 들려주었다`, `${f.name}에게 초식 하나만 보여 달라고 졸랐다`, `${J(f.name, '이가')} 장에서 엿을 사 들고 왔다`] : P.age < 15 || (f.age??28)<15 ? [`${J(f.name, '과와')} 해 질 때까지 냇가에서 놀았다`, `${J(f.name, '과와')} 뒷산에 올라 산딸기를 땄다`, `${J(f.name, '이가')} 몰래 찾아와 곶감을 나눠 먹었다`, `${J(f.name, '과와')} 공터에서 막대기로 칼싸움을 했다`] : [`${J(f.name, '과와')} 술잔을 기울였다`, `${J(f.name, '과와')} 함께 산을 올랐다`, `${J(f.name, '이가')} 찾아와 밤새 이야기를 나눴다`, `${J(f.name, '과와')} 비무로 손을 섞었다`])}.${ft ? ' ' + ft : ''}`, 'bond', P.month); }
-    if (f.rels.includes('벗') && !f.rels.includes('의형제') && f.bond >= 60 && !(f.swornAskY > P.year - 2 * 2 ** Math.min(3, (f.swornAskN || 1) - 1))) { // '벗으로 남는다'면 두 해·네 해·여덟 해 뒤에야 다시 묻는다(2026-12-04 QA: 석 달 내리 물음)
+    if (f.rels.includes('벗') && !f.rels.includes('의형제') && f.bond >= 60 && (!LIFE.CONT || LIFE.CONT.memory(P, f).length || f.trips || f.saved) /* 함께 겪은 일이 있어야 결의를 말한다(원장 L-A198) */ && !(f.swornAskY > P.year - 2 * 2 ** Math.min(3, (f.swornAskN || 1) - 1))) { // '벗으로 남는다'면 두 해·네 해·여덟 해 뒤에야 다시 묻는다(2026-12-04 QA: 석 달 내리 물음)
       f.swornAskY = P.year;
       // 2026-12-09 QA: 「의형제를 맺을까?」 한 줄과 두 갈래뿐이었다. 그 사람이 먼저 말을 꺼내는 장면으로, 살림·다른 의형제·나이 차에 따라 길이 갈린다
       const sworn = relPeople(P, ['의형제']).filter(x => x !== f && x.alive), older = (f.age || P.age) - P.age;

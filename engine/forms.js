@@ -52,10 +52,19 @@ F.needAt = function (def, s) {
   return out;
 };
 const haveOf = (P, n) => n.k === '내공' ? I().effQi(P) : n.wg ? (LIFE.W ? LIFE.W.val(P, n.wg) : 0) : I().baseOf(P, n.k);
+// 갈래 재능(검재 등 artTrain)은 그 갈래 무공의 몸 문턱을, 오성 천재(enlight)는 이해 문턱을 낮춘다. 재능이 수련 속도에만 실리고
+// 성 문턱에서는 「이해가 받쳐 주지 않아」로 막히던 것을 바로잡는다(원장 L-A370). 내공 햇수는 재능으로 메우지 못한다
+const talentOf = (P, a, n) => {
+  if (n.k === '내공') return 1;
+  let m = 1;
+  for (const list of I().fxAll(P, 'artTrain')) for (const it of [].concat(list)) if (it && (it.all || (it.k && it.k.split('·').includes(a.def.k)) || (it.nm && new RegExp(it.nm).test(a.def.n)))) m *= it.mul || 1;
+  if (n.k === '이해') for (const e of I().fxAll(P, 'enlight')) m *= Math.sqrt((e && e.mul) || 1);
+  return m;
+};
 // 다음 성의 문턱: 모자란 것 목록
 F.missing = function (P, a) {
   const s = Math.floor(a.sung) + 1; if (s > maxOf(a.def)) return [];
-  return F.needAt(a.def, s).filter(n => haveOf(P, n) < n.v).map(n => Object.assign({ have: haveOf(P, n) }, n));
+  return F.needAt(a.def, s).filter(n => haveOf(P, n) * talentOf(P, a, n) < n.v).map(n => Object.assign({ have: haveOf(P, n) }, n));
 };
 // 성 오름 배율: 하나 모자라면 0.4, 둘이면 0.25, 셋 이상 0.15. 처음 막힌 성에서 한 번 알린다
 F.slow = function (P, a) {
@@ -107,6 +116,7 @@ function rootOf(n) { let r = String(n).replace(/\s.*$/, '').replace(/^(십이로
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const NUM = ['일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십', '십일', '십이'];
 const FX_LINE = { 일격: '첫 수에 모든 힘을 싣는다', 연환: '쉬지 않고 이어 친다', 선수: '상대보다 반 박자 먼저 나간다', 파갑: '막는 손과 병기를 부순다', 환영: '그림자가 여럿으로 갈린다', 회피: '몸을 비켜 흘린다', 둔화: '상대의 발을 무겁게 한다', 마비: '혈을 짚어 손발을 굳힌다', 반탄: '받은 힘을 되돌린다', 호신: '기운으로 몸을 두른다', 중독: '독기를 스며들게 한다', 화상: '열기로 살을 태운다', 출혈: '깊이 베어 피를 쏟게 한다', 위압: '기세로 짓누른다', 탈혼: '정신을 흔든다', 흡기: '상대의 기운을 빨아들인다' };
+const GUARD_W = /호신|철벽|철피|철골|철갑|강체|불동|금강|불괴|반탄|반진/; // 막고 버티는 뜻의 뒷말
 const KIND_LINE = { 공: '정면으로 파고드는 공세', 수: '받아 흘리며 틈을 만드는 수비', 변: '허초로 속이고 실초로 찌르는 변초', 살: '모든 것을 싣는 절초' };
 // 무공의 초식 목록(한 번 만들면 def에 붙여 둔다)
 F.forms = function (def) {
@@ -124,8 +134,9 @@ F.forms = function (def) {
   const order = words.slice(0, -4).filter(ok).sort((x, y) => hash(def.n + x) - hash(def.n + y)).concat(words.slice(-4).filter(w => ok(w) && w !== finW));
   const out = [];
   for (let i = 0; i < n; i++) {
-    const last = i === n - 1 && n >= 5, s0 = seq[Math.floor(i * (seq.length - 2) / Math.max(1, n - 1))], t = last ? '살' : s0 === '살' ? '공' : s0;
+    const last = i === n - 1 && n >= 5, s0 = seq[Math.floor(i * (seq.length - 2) / Math.max(1, n - 1))]; let t = last ? '살' : s0 === '살' ? '공' : s0;
     const w = known ? null : last ? finW : (order[i % Math.max(1, order.length)] || words[i % words.length] || '식');
+    if (!last && w && GUARD_W.test(w)) t = '수'; // 이름이 막고 버티는 말(호신·철벽·금강 …)이면 공세가 아니라 수비 초식이다(원장 L-A399)
     const nm = (known && known[i]) || `${root || def.n}${w}`;
     const at = Math.max(1, Math.round((i + 1) * mx / n));
     const fx = (def.fx || [])[i % Math.max(1, (def.fx || []).length)] || null;

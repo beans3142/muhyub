@@ -1714,7 +1714,7 @@ function whoFacts(n) {
 }
 function optWho(o) { // 사람을 고르는 선택지: 그 사람과의 사이와 요즘 소식(없으면 하는 일)
   const P = P_(), t = plain(String(o[0] || '')); if (!P) return '';
-  const b = (P.bonds || []).filter(b => b.name && b.name.length >= 2 && t.includes(b.name)).sort((x, y) => y.name.length - x.name.length)[0];
+  const b = (P.bonds || []).filter(b => b.name && b.name.length >= 2 && new RegExp('(^|[^가-힣])' + b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^가-힣]|(이|가|은|는|을|를|과|와|의|에|도|만|께|한테|랑|이랑)(?![가-힣])|에게)').test(t)).sort((x, y) => y.name.length - x.name.length)[0]; // 이름 뒤가 조사·띄어쓰기일 때만 그 사람으로 본다. 「정한다」의 「정한」에 걸리지 않게(원장 L-A457)
   const rs = b && pInfo(b); if (!rs) return '';
   const warm = (pRow(rs, '사이').split(' · ')[1] || ''), news = pNews(b), job = pJob(rs);
   const bits = [warm, news ? '요즘 ' + news : job].filter(Boolean); return bits.length ? `<small class="owho">${esc(bits.join(' · '))}</small>` : '';
@@ -2498,7 +2498,7 @@ function fullLogText(P) {
     if (P.end.story) out.push(`숙명 「${P.end.story.title}」 — ${P.end.story.end}. ${strip(P.end.story.text)}`);
     try { const sm = L.summary(P); out.push(...(Array.isArray(sm) ? sm : [sm]).map(strip).filter(Boolean)); } catch (e) { /* 일대기를 못 만들어도 기록은 낸다 */ }
   }
-  return out.join('\n');
+  return out.join('\n').replace(/\u2060/g, ''); // 남의 말 표식(보이지 않는 문자)은 내보내는 글에서 지운다(원장 L-A184)
 }
 window.QA_LOG = () => fullLogText(P_());
 // 자동 진행을 켤 때: 성향 다섯 가지와 몇 해 동안 맡길지(2026-12-09 사용자)

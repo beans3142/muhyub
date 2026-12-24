@@ -3124,10 +3124,17 @@
       ].forEach(([nn, pw]) =>
         forms.push({ n: nn, my: "剛", sty: "강", pow: pw, t: "공" }),
       );
-    const second = (P.arts || []).filter(
-      (a) =>
-        a !== main && !a.lock && (a.def.roles || [a.def.role]).includes("공격"),
-    )[0];
+    // 둘째 수는 익힌 갈래 가운데 독·암기를 먼저 꺼낸다. 당가 사람이 맨손 수만 고르던 것(원장 L-A474)
+    const second = (P.arts || [])
+      .filter(
+        (a) =>
+          a !== main && !a.lock && (a.def.roles || [a.def.role]).includes("공격"),
+      )
+      .sort(
+        (x, y) =>
+          (["암기", "독공"].includes(y.def.k) ? 1 : 0) -
+          (["암기", "독공"].includes(x.def.k) ? 1 : 0),
+      )[0];
     if (second && L.FM) {
       const f2 = (
         L.FM.unlocked ? L.FM.unlocked(second) : L.FM.forms(second.def)
