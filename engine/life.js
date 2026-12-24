@@ -198,6 +198,11 @@ function boundWhy(P) {
   return P.age < 20 ? `${GEN_NAME[genOf(m)]}는 사문의 명 없이 산문 밖으로 나가지 못한다` : null;
 }
 LIFE.boundWhy = boundWhy; LIFE.orgBound = P => orgBound(P);
+// 지금 산문 안에 있는 몸: 산문을 못 나서는 동안이거나, 산문에 살면서 바깥으로 나서는 방침(강호 유람·협행·의뢰)을 고르지 않은 해.
+// 이런 해에는 산문 밖 자리의 일(주막의 청탁, 장터의 협행, 바깥 사람끼리의 은원)이 나를 찾아오지 않는다. 바깥 일은 방침을 바꿔 나서거나 사문이 내보낼 때 겪는다(2026-12-25 사용자: 산문 안에 있는데 산문 밖 일이 너무 자주 들어온다)
+const OUT_PLANS = ['강호 유람', '협행·의뢰'];
+function gateIn(P) { return !!boundWhy(P) || (settledIn(P) && !OUT_PLANS.includes(P.plan)); }
+LIFE.gateIn = gateIn;
 // 소속에 몸이 묶인 사람: 정식으로 들어간 문파·세가·마교·방회의 사람. 객경·고용·속가제자·낭인, 명을 받아 나가 있는 동안은 아니다
 // 산채·살막·마교에 몸을 둔 사람(고용 포함): 남의 표행 호위·용병단·천하 유람을 다니지 않는다
 function lairBound(P) { const m = P.member, f = m && facDef(m.fid); return !!f && ['bandit', 'assassin', 'shadow', 'demon'].includes(f.lad) && !P.captivity; }
@@ -3311,7 +3316,7 @@ function* mediateOffer(P) {
 }
 function* proposalYear(P, forced = false) {
   yield* ventureYear(P); if (!P.alive) return;
-  if (boundWhy(P)) return; // 산문 안의 아이에게 바깥 사람이 일을 제안하러 올 수 없다
+  if (gateIn(P)) return; // 산문 안에 있는 사람에게 바깥 사람이 일을 제안하러 올 수 없다(전에는 스무 살 아래만 막았다)
   if (P.age < 15 || P.captivity || (P.lot && P.lot.k !== '채주') || P.plan === '폐관' || (!forced && (P.year - (P.flags.proposalYear ?? -999) < 3 || P.R() >= 0.10))) return;
   // 큰 재산·큰 이름을 가진 사람에게 길 가던 무인이 푼돈 일을 권하지 않는다. 그 사람의 판에 맞는 사람이 맞는 일을 들고 온다(2026-12-02)
   if (bigStanding(P)) { P.flags.proposalYear = P.year; yield* bigProposal(P); return; }
@@ -3729,7 +3734,11 @@ function tplOk(P, t) {
   if (orgBound(P) && t.src === '생업') return false;
   // 묶인 몸에게 먼 길을 떠나는 선택지가 든 사건(편지를 들고 천 리를 간다 등)은 오지 않는다(O2)
   if (orgBound(P) && t.ch && t.ch.some(c => (c.ok || []).includes('move'))) return false;
-  if (boundWhy(P) && !(n.member || n.fid || n.lad || n.fcat) && (OUT_SRC.has(t.src) || OUT_AT.test(t.at || ''))) return false;
+  // 산문 안에 있는 몸에게 산문 밖 자리의 일은 오지 않는다. 전에는 스무 살 아래만 막고(그것도 객잔·장터 같은 몇 자리만) 그 뒤로는 덜 뜨게만 해서, 화산의 제자에게 산채의 납치·관도의 표행·주루의 망나니 일이 해마다 왔다(2026-12-25)
+  if (!(n.member || n.fid || n.lad || n.fcat) && gateIn(P)) {
+    const to = evk !== t.id ? LIFE.TPL.find(x => x.id === evk) : null; // 사건 정리 대장이 이 사건을 다른 장면으로 합쳤으면 그 장면의 자리로 본다(고향 귀향이 장터의 옛 동무 장면으로 뜨던 것)
+    if (OUT_SRC.has(t.src) || (t.at && !IN_AT.test(t.at)) || (to && (OUT_SRC.has(to.src) || (to.at && !IN_AT.test(to.at))))) return false;
+  }
   // 산문에 사는 아이에게 집·고향에서 벌어지는 일(부모가 일 나간 사이 동생, 어머니의 병, 아버지가 깎아 준 칼)은 오지 않는다. 집안 소식은 편지와 명절 귀성으로 온다(2026-12-03 QA)
   if (settledIn(P) && !(n.member || n.fid || n.lad || n.fcat) && (HOME_AT.has(t.at) || HOME_TPL.has(t.id))) return false;
   if (!t.who && /동생/.test(t.s || '') && !familyOf(P).some(x => x.alive && x.rels.includes('형제자매') && (x.age || 0) < P.age)) return false; /* 막내에게 동생 돌보는 일은 없다 */
@@ -3843,6 +3852,8 @@ const LOW_OK_SRC = new Set(['가족', '가족2', '벗', '연애', '스승', '제
 const LOW_SRC = new Set(['표행', '의뢰', '낭인', '약탈']);
 const SECT_SPAR = new Set(['s_sparring_brother', 'j4_sect_disciple_duel', 'p12_junior_test', 'sb_inner_bout']);
 const HURT_SKIP = new Set(['무대', '표행', '낭인', '의뢰', '의뢰반전', '유람', '협행', '가면', '관문', '강호']);
+// 산문 안이나 산문이 선 산자락에서 벌어질 수 있는 자리. 나머지 자리는 산문 밖이다
+const IN_AT = /^(산|깊은 산|산중|산정|뒷산|산자락|산문|산문 계단|연무장|수련장|외원 수련장|수련실|폐관 동굴|동굴|절벽 아래 동굴|절벽|석실|대전|본당|단방|연단실|문파|장경각|처소|숙소|뒷방|주방|서재|비고|숲|숲속|깊은 계곡|냇가|절|산사|도관|어디든)$/;
 const HOME_AT = new Set(['집', '사당', '고향', '서당', '집 앞', '부엌', '안방', '마당']);
 const HOME_TPL = new Set(['k_herb', 'cl_monk_woodcut', 'k_melon', 'k_kite']);
 const OUT_SRC = new Set(['무대', '표행', '낭인', '의뢰반전', '유람', '강호', '협행', '관부', '가면', '빚', '관문', '옥중']);

@@ -166,7 +166,17 @@ function fits(P, d, x) {
   if (d.age && (P.age < d.age[0] || P.age > d.age[1])) return false;
   if (d.realm && (P.realm < d.realm[0] || P.realm > (d.realm[1] ?? 99))) return false;
   if (d.when) { try { if (!d.when(x)) return false; } catch (err) { return false; } }
+  // 산문 안에 있는 몸에게는 내 소속의 일만 온다. 바깥 사람끼리의 은원·내게 원한 진 바깥 사람·바깥 배치물 소문은 산문을 넘어오지 않는다(2026-12-25 사용자: 화산 제자에게 종남 수석제자가 주막에서 원수의 길을 알아봐 달라고 했다).
+  // 지난 선택의 뒷일(later)은 따로 온다
+  if (x.on !== 'later' && LIFE.gateIn && LIFE.gateIn(P) && !ourCtx(P, d, x)) return false;
   return true;
+}
+function ourCtx(P, d, x) {
+  if (d.who === 'member' || x.side === 'mine' || x.on === 'person') return true;
+  const fid = P.member && P.member.fid;
+  if (x.on === 'tie') return !!(x.p && x.p.fid === fid);
+  if (x.on === 'site') return !!(x.s && x.s.state === 'taken' && x.s.holder === fid);
+  return false;
 }
 const busy = P => P.captivity || P.jail || P.closed || (P.chain && !P.chain.paused);
 
