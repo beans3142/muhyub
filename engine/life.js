@@ -459,7 +459,7 @@ function card(P) {
 // 귀머거리에게는 소리가 들리지 않는다: 서술의 '소리가 들렸다·귀를 기울였다'를 보이는 것·몸으로 느끼는 것으로 바꾼다(2026-12-03 특성 모순 스캔)
 function senseFix(P, t) {
   if (typeof t !== 'string' || !P.traits) return t;
-  if (P.traits.some(x => x.n === '귀머거리')) t = t.replace(/(이)?라는 소리가 들렸다/g, '$1라고 했다는 것을 나중에 알았다').replace(/(묻는|말하는|속삭이는|부르는|외치는|떠드는|소곤거리는|수군대는) 소리가 들렸다/g, '$1 입 모양이 보였다').replace(/(발)?소리가 들렸다/g, '기척이 느껴졌다').replace(/목소리가 들렸다/g, '기척이 느껴졌다').replace(/소리가 들린다/g, '기척이 느껴진다').replace(/소리에 귀를 기울였다/g, '울림을 살갗으로 느꼈다').replace(/귀를 기울였다/g, '눈을 떼지 않았다').replace(/소리를 들었다/g, '기척을 느꼈다');
+  if (P.traits.some(x => x.n === '귀머거리')) t = t.replace(/(이)?라는 소리가 들렸다/g, '$1라고 했다는 것을 나중에 알았다').replace(/(묻는|말하는|속삭이는|부르는|외치는|떠드는|소곤거리는|수군대는) 소리가 들렸다/g, '$1 입 모양이 보였다').replace(/(^|[^가-힣]|발)소리가 들렸다/g, (m, p) => (p === '발' ? '' : p) + '기척이 느껴졌다').replace(/([가-힣]+)소리가 들렸다/g, (m, w) => /목$/.test(w) ? m : w + '소리가 났지만 내 귀에는 닿지 않았다') /* 노랫소리·빗소리를 「노랫기척」으로 만들지 않는다(2026-12-22 QA) */.replace(/목소리가 들렸다/g, '기척이 느껴졌다').replace(/소리가 들린다/g, '기척이 느껴진다').replace(/소리에 귀를 기울였다/g, '울림을 살갗으로 느꼈다').replace(/귀를 기울였다/g, '눈을 떼지 않았다').replace(/소리를 들었다/g, '기척을 느꼈다');
   // 맹인은 눈을 맞추지 못한다: 기척으로 마주 선다
   // 여자 주인공을 동생이 형님이라 부르지 않는다
   if (P.sex === 'f') t = t.replace(/형님(이|께서)? (오시|얼굴|들르)/g, '누님$1 $2').replace('"형님이 나서면 다들', '"누님이 나서면 다들').replace('"형님 술판에', '"두목 술판에').replace('동무들은 장가를 들거나', '동무들은 시집을 가거나').replace('"도련님 인정에', '"아가씨 인정에').replace(/형아/g, '누나'); /* 골목 꼬마가 여자아이를 형아라 부르던 것(2026-12-04 플레이 QA) */
@@ -1848,7 +1848,7 @@ function crippleByQi(P, why) {
   return true;
 }
 LIFE.crippleByQi = crippleByQi;
-function die(P, cause, kind) { if (!P.alive) return; if (LIFE.AF && LIFE.AF.save(P, kind, cause)) return; /* 대환단·간직한 공청석유 */ if (LIFE.T && LIFE.T.save(P, kind, cause)) { if (['combat', 'sick', 'disaster'].includes(kind)) rememberLifeTrial(P); return; } P.alive = false; P.cause = cause; P.causeKind = kind || ''; }
+function die(P, cause, kind) { if (!P.alive) return; if (LIFE.AF && LIFE.AF.save(P, kind, cause)) return; /* 대환단·간직한 공청석유 */ if (LIFE.T && LIFE.T.save(P, kind, cause)) { if (['combat', 'sick', 'disaster'].includes(kind)) rememberLifeTrial(P); return; } P.alive = false; P.cause = cause; P.causeKind = kind || ''; if (kind === 'combat') { const id = (LIFE.srcOf(P).slice().reverse().find(x => /^tplb?:/.test(x)) || '').replace(/^tplb?:/, ''), t = id && LIFE.TPL.find(x => x.id === id); if (t && t.src === '협행') P.flags.diedChiv = t.n; } /* 남을 구하려다 쓰러진 죽음(2026-12-22 QA 06c: 인신매매 수레를 막다 죽었는데 「비명횡사」) */ }
 
 // ---------- 명성 ----------
 function addFame(P, base, kind = 'fame') {
@@ -6377,7 +6377,7 @@ function* singleYear(P) {
       meet(P, ms, '스승'); relHook(P, ms, '스승'); ms.bond = 40;
       giveArt(P, P.R() < 0.2 ? '절세' : '상승', ms, `「${ms.epithet}」의 후인으로 이어받았다`);
       say(P, `「${ms.epithet}」 ${ms.name}의 후인이 되었다.`, 'big', P.month); addAch(P, '절대고수의 후인'); P.events.push(`${P.age}세에 「${ms.epithet}」의 후인이 되었다`);
-      if (P.R() < 0.5) { P.qi = Math.min(P.capa * 1.5, P.qi + 20); P.capa = Math.max(P.capa, P.qi); say(P, '노인이 마지막 공력을 내게 넘겨주었다.', 'big', P.month); }
+      if (P.R() < 0.5) { P.qi = Math.min(P.capa * 1.5, P.qi + 20); P.capa = Math.max(P.capa, P.qi); say(P, '노인이 마지막 공력을 내게 넘겨주었다.', 'big', P.month); ms.alive = false; ms.died = P.year; say(P, '공력을 다 내준 몸은 그해를 넘기지 못했다. 노인이 앉았던 자리에 지팡이만 남았다.', 'bond', P.month); /* 마지막 공력을 넘긴 노인이 그 뒤에도 해마다 가르쳤다(2026-12-22 QA 10b) */ }
     }
   }
 }
@@ -7725,7 +7725,7 @@ function npcLife(P, n) {
   if (trains && n.realm >= 3) n.fame = (n.fame || 0) + n.realm * n.realm * (0.5 + P.R());
   if (tl && n.age >= 28 && (!n.title || (n.titleLv || 0) < Math.min(5, n.realm)) && P.R() < 0.08) {
     const SELF = /관주|국주|채주|장문인/, ok = tl.filter(x => !SELF.test(x) || (n.fame || 0) >= 60 + 20 * Math.min(5, n.realm));
-    if (ok.length) { const tt = pk(P, ok); n.title = tt; n.titleLv = Math.min(5, n.realm); newsOf(P, n, SELF.test(tt) ? `쌓인 이름을 보고 사람이 모여 ${J(tt, '이가')} 되었다.` : `${J(tt, '이가')} 되었다.`); }
+    if (ok.length) { const tt = pk(P, ok); n.title = tt; n.titleLv = Math.min(5, n.realm); newsOf(P, n, LIFE.NEWSLINE ? LIFE.NEWSLINE.title(P, n, tt) : `${J(tt, '이가')} 되었다.`); }
   }
   // 화경·현경 돌파(2026-12-02): 아무나 오르지 못한다. 초절정에서 타고난 재주가 빼어난 사람만, 시대의 기세만큼, 남은 자리만큼 오른다.
   // 오르면 자리가 바뀐다: 화경은 한 문파·가문의 주인(장문인·가주·태상장로), 현경은 천하제일인급. 명성도 그만큼 붙는다
@@ -8237,7 +8237,7 @@ function* hookEvent(P, h, mo) {
   }
   // 보은: 지금 내게 모자란 것으로 갚는다. 새 은혜가 아니라 내가 베푼 빚을 갚는 것이다(원장에서 한 줄을 지운다)
   meet(P, n); if (!(LIFE.V3 && LIFE.V3.repay && LIFE.V3.repay(P, n, 'me')) && !n.rels.includes('은인')) n.rels.push('은인');
-  const lead = `${J(h.why, '을를')} 잊지 않았다며 ${J(n.name, '이가')} 찾아왔다(${ago}년 만).`;
+  const lead = `${J(h.why, '을를')} 잊지 않았다며 ${J(n.name, '이가')} ${yearsWord(ago)} 만에 찾아왔다.`;
   if ((P.wounds || []).some(w => w.lv >= 2)) { say(P, `${lead} 이름난 의원을 데려와 상처를 보게 했다.`, 'bond', mo); LIFE.RP?.note(P,n,'helpMe',{t:'살려 보낸 뒤 이름난 의원을 데려와 치료를 도왔다'});treatWound(P, 0.35, '상처가 눈에 띄게 아물었다.'); n.bond += 10; return; }
   if (!relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm) && P.age <= 30) {
     const m = makeNpc(P, pk(P, ['은거한 고수', '산사의 노승', '도관의 도사']), [1, 2], { keep: true }); if (m.realm <= P.realm) m.realm = Math.min(7, P.realm + 1); capRealm(P, m); m.age = 55 + Math.floor(P.R() * 25); fleshOut(P, m);
@@ -8249,7 +8249,7 @@ function* hookEvent(P, h, mo) {
   }
   if ((P.force || (P.member && P.member.rank >= 3)) && P.R() < 0.6) { meet(P, n, '수하'); n.bond += 15; if (LIFE.BD) { n.bag = n.bag || 'none'; LIFE.BD.take(P, n, '보은'); } say(P, `${lead} "그날 받은 목숨, 이제 대인 곁에서 쓰겠습니다." 수하가 되었다.`, 'bond', mo); return; }
   if (P.wealth < 30) { const w = 20 + Math.floor(P.R() * 40); P.wealth += w; say(P, `${lead} 살림이 어렵다는 말을 듣고 ${money(w)}을 놓고 갔다.`, 'bond', mo); return; }
-  say(P, `${J(n.name, '이가')} 술 한 동이와 귀한 소식을 들고 찾아왔다(${ago}년 만). ${J(h.why, '을를')} 잊지 않았다고 했다.`, 'bond', mo); /* 지난 일 요약에서 앞 문장이 잘려 주어 없는 말이 남았다(2026-12-08 QA) */ yield* applyFx(P, ['rumor:any']); n.bond += 10;
+  say(P, `${J(n.name, '이가')} ${yearsWord(ago)} 만에 술 한 동이와 귀한 소식을 들고 찾아왔다. ${J(h.why, '을를')} 잊지 않았다고 했다.`, 'bond', mo); /* 지난 일 요약에서 앞 문장이 잘려 주어 없는 말이 남았다(2026-12-08 QA) */ yield* applyFx(P, ['rumor:any']); n.bond += 10;
 }
 // ---------- 능력이 여는 선택지(15단계 2-3) ----------
 function abilityChoices(P, n, per) {
@@ -10346,13 +10346,14 @@ function ending(P) {
     ['중품', '복수귀', P.ach.has('원수를 갚다')],
     ['중품', '보물 사냥꾼', [...P.ach].filter(a => a.startsWith('소문의 끝')).length >= 4],
     ['중품', '거인', rungTop('scholar') >= 4],
-    ['중품', '은거기인', P.peak >= 3 && P.fameMax < 1000],
+    ['중품', '은거기인', P.peak >= 3 && P.fameMax < 1000 && P.ach.has('은거')], /* 은거한 적 없는 생에 붙지 않게(2026-12-22 QA 04b) */
     ...careers.filter(c => careerFrame(c).rungs === 6).map(c => ['중품', c.lad[3], rungTop(c.id) >= 3]),
     ...careers.filter(c => careerFrame(c).rungs === 5).map(c => ['중품', c.lad[3], rungTop(c.id) >= 3]),
     ['하품', '일류 무사', P.peak >= 3],
     ['하품', '백세 장수', P.age >= 100],
     ['하품', '주화입마', P.causeKind === 'qi'],
     ['하품', '요절', P.age < 20],
+    ['중품', '의로 쓰러진 칼', P.causeKind === 'combat' && !!P.flags.diedChiv],
     ['하품', '비명횡사', P.causeKind === 'combat' || P.causeKind === 'poison'],
     ['하품', '산적', P.member && facDef(P.member.fid).lad === 'bandit'],
     ['하품', '표사의 일생', P.member && facDef(P.member.fid).lad === 'escort'],
@@ -10640,7 +10641,7 @@ const RISKY = /어렵|안 될|무서|위험|크게 열린|끝이다|죽|다칠|�
 LIFE.AUTO_STYLES = [
   { k: '과감하게', d: '맞서고 쫓고 뛰어든다', pos: /싸운|싸우|맞서|맞선|맞받|덤빈|달려|들이친|전력|사생결단|정면|쫓|뒤를 밟|뛰어든|나선다|도전|받는다|몰아붙|단기결전|건다|깊은 산|들어간다|들어가서|올라|결판|절초|필살/, neg: /물러|지나친|돌아선|돌아간|하던 대로|피한|모른 척|숨어|숨는|거절|사양|그대로|남는다|안 간다|나서지 않/, risk: 0.5 },
   { k: '안전하게', d: '물러설 줄 알고 몸을 아낀다', pos: /물러|지나친|돌아선|돌아간|하던 대로|피한|모른 척|숨어|거절|사양|그대로|남는다|기다린|어른|사람을 불러|알린다|의원|요양|안 간다|나서지 않|장기전|버틴다/, neg: /사생결단|전력|덤빈|들이친|뛰어든|절초|필살|단기결전|건다|훔/, risk: -0.7 },
-  { k: '의롭게', d: '약한 이를 돕고 약속을 지킨다', pos: /돕|도와|구한|구하러|살린|나눠|지킨|베푼|간병|일으켜|데려와|돌본|공양|용서|풀어 준|함께|갚|맺어|들어준|사정을 말|사과|바친다/, neg: /지나친|모른 척|빼앗|훔|베고 목|버린|혼자 집|내 몫만|도망친|팔아넘/, risk: 0 },
+  { k: '의롭게', d: '약한 이를 돕고 약속을 지킨다', pos: /돕|도와|구한|구하러|살린|나눠|지킨|베푼|간병|일으켜|데려와|돌본|공양|용서|풀어 준|함께|갚|맺어|들어준|사정을 말|사과|바친다|메운다|찢어|숨겨 준|감싸|까닭을 묻|보여 준다/, neg: /지나친|모른 척|빼앗|훔|베고 목|버린|혼자 집|내 몫만|도망친|팔아넘|팔고|끌고 간|노역|숨통|짓밟|매질|협박|겁을 준|목을 친|목을 벤/, risk: 0 },
   { k: '실리를 좇아', d: '돈과 이득이 되는 쪽을 고른다', pos: /돈|값|흥정|사 온|장사|생업|보수|챙긴|거래|깎|살림|품삯|가져간|이문|일을 맡|호송|표행|가업|받아 둔|산다$/, neg: /나눠|공짜|베푼|사양|거절|공양|버린/, risk: 0 },
   { k: '무공에 매진', d: '수련과 깨달음을 먼저 둔다', pos: /수련|무공|초식|폐관|비무|연무|배운|익힌|막힌 대목|구결|산에 남아|전수|비급|깨달|다시 펼친|무림인|맞수|도전을 받/, neg: /집에 다녀|술|놀|노름|생업|장사|혼인|가업|과거를|출가/, risk: 0.2 },
 ];

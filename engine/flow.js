@@ -49,9 +49,11 @@ const fired = (P, k) => !!st(P).fired[k];
 const TRIGGER = {
   expelled: P => { const id = P.flags.expelled; if (!id || P.member || fired(P, 'ex' + id)) return null; return ['ex' + id, { sect: (I().facDef(id) || {}).n || '사문' }]; },
   maimed: P => {
+    /* 타고난 흠을 새로 다친 듯 알리지 않는다(2026-12-22 QA 10c: 타고난 절름발이가 열여섯에 「예전처럼 싸우지 못한다」). 갈림목을 처음 보는 해(열네 살)에 지닌 흠은 몸에 익은 것으로 본다 */
+    const s0 = st(P); if (!s0.young) s0.young = P.traits.map(t => t.n);
     if (P.age < 16 || P.realm < 1) return null;
     if (fired(P, 'maimed')) return null;
-    const names = maimNames(), n = P.traits.find(t => names.has(t.n)); if (!n) return null;
+    const names = maimNames(), n = P.traits.find(t => names.has(t.n) && !s0.young.includes(t.n)); if (!n) return null;
     st(P).maimName = n.n;
     return ['maimed', { maim: `「${n.n}」${n.d ? ' — ' + String(n.d).replace(/\.$/, '') : ''}` }];
   },
