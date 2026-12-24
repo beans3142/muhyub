@@ -61,7 +61,7 @@
     if (at0) { const T = yield* TT.ask(P, Object.assign({}, v, { options: at0.map(i => v.options[i]), _here: 1 }), note); return Object.assign(T, { a: Number.isInteger(T.a) && at0[T.a] != null ? at0[T.a] : T.a }); }
     // 고른 수의 결과 끝에 답 없이 매달린 내 말은 내가 고른 말이 아니다. 그 말만 빼고 묻는다
     if (!P.auto && v._after && typeof v.text === 'string' && !/<div/.test(v.text)) { const g = TT.split(v.text); if (g && g.length === 1 && plain(g[0].t).length >= 8) return { a: yield Object.assign({}, v, { text: g[0].t }), v }; }
-    if (P.auto || v.input || v.notice || v.sub === true || v.noVar || v._act || v.options.some(o => /…$|^←/.test(lab(o))) || typeof v.text !== 'string' || v.options.length < 2) return { a: yield v, v };
+    if (P.auto || v.input || v.notice || v.sub === true || v.noVar || v._act || v.options.some(o => /…$|^←/.test(lab(o))) || typeof v.text !== 'string' || !v.options.length) return { a: yield v, v };
     const si = v.text.search(/<div class="sense">/), main = si >= 0 ? v.text.slice(0, si) : v.text, sense = si >= 0 ? v.text.slice(si) : '';
     if (/<(?!\/?b\b)[a-z]/i.test(main)) return { a: yield v, v };
     const segs = TT.split(main); if (!segs) return { a: yield v, v };
