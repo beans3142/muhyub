@@ -219,6 +219,7 @@ V2.arcScene = function* (P, q, mo) {
     const shown = opts.map(o => [txt(o.t, P, c), txt(o.h, P, c) || '']);
     ch = P.auto ? (a.autoPick ? a.autoPick(P, c) : LIFE.autoPick(P, shown, P.R)) : yield { ask: a.title, text, month: mo, who: c.n, options: shown, cat: a.cls, sub: [cp && cp.n, a.sub, a.form].filter(Boolean).join(' · '), why: whyOf(P, a), where: whereOf(P, a), of: a.of, arc: a.id, form: a.form, rank: a.rank || 3, phase: a.sub || '평시', whoAx: Object.keys(a.who || {}), major: !!a.major };
     if (ch == null || ch < 0 || ch >= opts.length) ch = 0;
+    if (P.auto && text) i.say(P, `【${a.title}】 ${text}`, 'qtext', mo); // 자동 진행이면 물음 본문이 기록에 남지 않아 고른 줄만 보였다(원장 L-A311). 손으로 고를 때는 record.js가 남긴다
     i.say(P, '▸ ' + shown[ch][0], 'pick', mo);
   } else if (text) i.say(P, text, '', mo);
   const o = opts[ch] || {};

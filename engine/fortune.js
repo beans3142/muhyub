@@ -70,7 +70,10 @@ STORY.cave = function* (P) {
     const r = i.check(P, '이해', 60, LIFE.aptMod(P.apt.오성, 2));
     i.say(P, r.ok ? '석벽의 그림을 따라 몸을 움직였다. 한 달이 지나자 그림 속 사람의 호흡이 내 호흡이 되었다. 다만 마지막 몇 줄은 유골의 등 뒤에 가려 읽을 수 없었다.' : '석벽의 글은 어려웠다. 한 달 내내 들여다보아 겨우 앞의 몇 초식만 몸에 익혔다. 나머지는 손이 따라가지 않았다.', r.ok ? 'ok' : 'muted');
     i.surge(P, r.ok ? part(P) : { prog: 30, qiAdd: (i.REQQI[Math.min(8, P.realm + 1)] || 20) * 0.15 });
-    i.giveArt(P, '견식');
+    // 주무공이 없으면 견식은 아무 데도 남지 않는다. 석벽에서 익힌 무공을 이름째 남긴다(원장 L-I118)
+    // 이름 모를 고수의 벽이니 내 사문의 무공이 아니라 떠도는 무공에서 고른다
+    const wallArt = i.mainArt(P) ? null : i.pk(P, (LIFE.ARTS_BY_G[1] || []).filter(x => x.f === 'free' && !P.arts.some(b => b.def.n === x.n)));
+    if (wallArt) i.learn(P, wallArt, '석실 벽에 새겨진 그림을 따라 익히기 시작했다'); else i.giveArt(P, '견식');
     return { got: true, title: '벼랑 아래 석실', ev: '벼랑 아래 석실에서 이름 모를 고수의 석벽 무공을 익혔다', close: `석벽의 앞부분을 몸에 새기고 벼랑을 올랐다. ${r.ok ? realmWord(P) + '. ' : ''}끝까지 읽지 못한 마지막 몇 줄이 자꾸 떠올랐다. 유골을 거두지 않은 것이 마음에 걸렸다.` };
   }
   // 유골을 묻는다

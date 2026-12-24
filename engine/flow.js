@@ -64,6 +64,7 @@ const TRIGGER = {
   masterDied: P => { const m = P.bonds.find(b => b.rels.includes('스승') && b.died != null && P.year - b.died <= 2 && !b.saga && !fired(P, 'ms' + b.id)); return !m || P.age < 14 ? null : ['ms' + m.id, { master: `스승 ${m.name}` }]; },
   loveAcross: P => {
     const n = lover(P), f = memberF(P); if (!n || !f || fired(P, 'love')) return null;
+    if (I().hasTrait(P, '데릴사위')) return null; // 처가에 들어가 사는 데릴사위에게 「둘이 강호를 떠난다」 갈림목을 같이 걸지 않는다(원장 L-A265)
     const nt = (n.t && n.t !== '중' ? n.t : null) || (n.fid && (I().facDef(n.fid) || {}).t) || (/정파|명문/.test(n.role || '') ? '정' : /마교/.test(n.role || '') ? '마' : null); if (!nt) return null;
     const me = f.t, cross = (me === '정' && ['사', '마'].includes(nt)) || (['사', '마'].includes(me) && nt === '정'); if (!cross) return null;
     st(P).loverT = nt; return ['love', { lover: n.name, loverSide: MY_SIDE_T[nt] || '다른 편' }];
