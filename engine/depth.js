@@ -606,7 +606,7 @@ const VEIN = { 단음절맥: 1, 삼음절맥: 2, 구음절맥: 3, 구양절맥: 
 function veinOf(P) { const t = P.traits.find(t => VEIN[t.n]); return t ? { n: t.n, sev: VEIN[t.n], yang: t.n === '구양절맥', both: t.n === '음양절맥' } : null; }
 const RARE_TIER = { 천품: 6, 극품: 4 };
 function rareBody(P) { return P.traits.filter(t => ['지체', '맥', '골'].includes(t.c) && RARE_TIER[t.tier] && !/절맥|사맥|기형/.test(t.n)).sort((a, b) => RARE_TIER[b.tier] - RARE_TIER[a.tier])[0] || null; }
-const gift = P => (P.apt.근골 + P.apt.오성) / 2;
+const gift = P => LIFE.BR ? LIFE.BR.gift(P, (P.apt.근골 + P.apt.오성) / 2) : (P.apt.근골 + P.apt.오성) / 2; // 타고난 뼈·오성 특성을 은거기인도 알아본다(engine/bodylog.js)
 function hiNpc(P, role, lo, hi) { return I().makeNpc(P, role, [lo - P.realm, hi - P.realm], { band: [lo, hi], keep: true }); }
 function parentsOf(P) { return P.bonds.filter(b => b.alive && !b.apart && (b.rels.includes('아버지') || b.rels.includes('어머니'))); }
 const clanKid = P => P.member && P.member.kind !== '객경' && P.member.kind !== '고용' && P.age < 18;

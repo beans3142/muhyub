@@ -12,6 +12,16 @@ const shown = l => !/^\[(trace|opts)\]/.test(l) && !/^== /.test(l) && !/^# /.tes
 // 사용자가 괜찮다고 한 숫자: 「N성」 구결, 「N년 만에」 (2026-12-15)
 const OKNUM = /\d+(?:성|층)|\d+년 만(?:에|이|일|입)|^\d{4}년, /g; // 구결 단계, 「N년 만에」 말, 엔딩 첫 줄의 연대는 정해진 예외다
 
+
+// K11·K01 검사가 쓰는 표(engine/body·life의 갈래와 같게)
+const partKey = p => /팔|어깨|손/.test(p || '') ? '팔' : /다리|무릎|발|정강이|종아리|허벅지/.test(p || '') ? '다리' : /얼굴|이마|뺨/.test(p || '') ? '얼굴' : '몸통';
+const FEEL = [[/칼을 쥘 때 욱신|무얼 쥘 때 욱신|병기를 휘두르면 손끝|팔에 힘을 주면 손끝|팔을 들어 올리는 것조차/, '팔'], [/걸을 때 절뚝|경공을 펼치면 발이|혼자서는 서지도/, '다리'], [/숨을 깊이 쉬면 결린다|기를 끌어올리면 다친 자리가|돌아눕는 것조차/, '몸통'], [/얼굴이 부어|얼굴에 붕대|얼굴을 알아보기/, '얼굴']];
+const TORSO = /(등|옆구리|갈비|배|가슴|허리)(?:에|을|를|이|가)?[^.!?"]{0,14}(칼이 박|칼을 맞|칼에 찔|베였|찔렸|찔려|화살이 박|화살을 맞|꿰뚫|창이 박|창에 찔)/;
+const MAIM_TXT = [['외팔', /(?:내가|나는|나도) [^."]{0,12}(?:두 손을|두 손으로|양손으로|두 팔을)/], ['절름발이', /(?:산|계단|고개|언덕)(?:을|를) 뛰어올랐|나란히 산을 뛰어|단숨에 올랐다/], ['외다리', /뛰어올랐|달려갔다|단숨에 올랐다/], ['애꾸눈', /(?:내가|나는) [^."]{0,12}두 눈(?:을|으로)/]];
+const HEAVY_PICK = /원정|앞장|선봉|출정|출전|토벌|쳐들어|산채 문|접수처|용봉지회|비무|도전한다|겨룬다|맞붙|칼을 뽑(?!지 않)|먼 길|길을 떠난다|따라나선다|추격한다|뒤쫓는다/;
+const BONE_T = ['무골', '통뼈', '철골', '금강지체', '천무지체', '패왕지체', '검골지체', '마왕지체', '수행지체'];
+const WIT_T = ['똑똑함', '오성 비범', '천재', '오성 천재', '일문지십', '천무지체'];
+
 const CHECKS = {
   '숫자 노출': (L, ctx) => L.filter(x => shown(x.l) && x.i > 3).map(x => body(x.l)).filter(t => /\d/.test(t.replace(OKNUM, ''))),
   '시스템 말·판정 사유': (L) => L.filter(x => shown(x.l)).map(x => body(x.l)).filter(t => !/심판|판정한다|판정했다|판정은 판정|판정에 스미|판정이 공정/.test(t) && /면역력|\((?:하품|중품|상품|극품)\)|\([^)]{0,8}(?:이|가) 모자라서\)|판정|능력치/.test(t)),
@@ -27,6 +37,29 @@ const CHECKS = {
   '「사람을 베지 않는 무인」과 살인': (L) => { const has = L.findIndex(x => /「사람을 베지 않는 무인」/.test(x.l)); if (has < 0) return []; return L.slice(has).map(x => body(x.l)).filter(t => /숨통을 끊|청부를 마쳤|목을 베었|베어 죽였|원수를 베었/.test(t)); },
   '원한을 내려놓은 뒤 복수귀': (L) => { const let_ = L.findIndex(x => /^(?:\d+월 )?\[(pick|act)\].*원한을 내려놓/.test(x.l)); if (let_ < 0) return []; return L.slice(let_).map(x => body(x.l)).filter(t => /「복수귀」/.test(t) && /얻었|붙었|원수만 생각/.test(t)); },
   '엔딩 「가장 오래 함께한 사람」이 피붙이': (L) => L.map(x => body(x.l)).filter(t => /가장 오래 함께한 사람.*(?:형제자매|아버지|어머니|아들|딸)로/.test(t)),
+
+  // ── K11 몸 상태 기록(2026-12-25 더함) ──
+  // 상처 줄의 자리와 아픈 곳이 다른 갈래(손목 상처에 「숨을 깊이 쉬면 결린다」)
+  '상처 자리와 아픈 곳이 어긋남': (L) => L.map(x => body(x.l)).filter(t => { const m = /^(\S+?)에 (?:깊은 )?상처를 입었다/.exec(t); if (!m) return false; const k = partKey(m[1]); const f = FEEL.find(([re]) => re.test(t)); return f && f[1] !== k; }),
+  // 장면 글은 등·옆구리를 찔렸다는데 몸 기록은 병으로 적음(06d 「등에 칼이 박혔지만」 → 「몸져누웠다」)
+  '찔린 상처를 병으로 적음': (L) => L.filter((x, k) => /^(?:\d+월 )?\[ng\] (?:몸져누웠다|크게 앓았다|사경을 헤맸다)/.test(x.l) && L.slice(Math.max(0, k - 2), k).some(y => TORSO.test(body(y.l)))).map(x => body(x.l)),
+  // 영구 흠을 얻은 뒤 결과 글이 멀쩡한 몸을 씀(07d 외팔 「내가 두 손을 내보였다」, 10c 절름발이 「산을 뛰어올랐는데」)
+  '영구 흠을 결과 글이 잊음': (L, ctx) => { const out = []; for (const [n, re] of MAIM_TXT) { const born = (ctx.traits0 || '').split('·').includes(n) && !L.slice(4).some(x => x.l.includes(`「${n}」`)); const at = born ? 4 : L.findIndex((x, i) => i > 3 && x.l.includes(`「${n}」`)); if (at < 0) continue; L.slice(at + 1).filter(x => shown(x.l) && !/^\[opts\]/.test(x.l)).map(x => body(x.l)).forEach(t => { if (re.test(t)) out.push(t); }); } return out; },
+  // 회복·출혈 특성을 지녔는데 상처 줄 어디에도 그 몸이 드러나지 않음(09c 빠른 회복, 11b 피가 잘 멎지 않음): 그런 생의 상처 줄 가운데 특성 글이 붙은 줄이 하나도 없으면 상처 줄 수를 센다
+  '회복·출혈 특성이 상처 글에 없음': (L, ctx) => { const tr = (ctx.traits0 || '').split('·').filter(n => /^(빠른 회복|피가 잘 멎지 않음)$/.test(n)); if (!tr.length) return []; const w = L.map(x => body(x.l)).filter(t => /에 (?:깊은 )?상처를 입었다|상처가 남았다/.test(t)); if (!w.length || w.some(t => /빨리 아|아무는 게 남보다|딱지가 남보다|피가 좀처럼 멎지|피가 잘 멎지 않는/.test(t))) return []; return w; },
+  // 주화입마로 내공을 잃거나 단전이 깨진 뒤 그 일이 글에서 사라짐: 잃은 일이 그 뒤 한 번도 말해지지 않으면 센다
+  '주화입마·깨진 단전이 상태로 안 남음': (L) => { const at = L.findIndex(x => /^(?:\d+월 )?\[ng\] .*(?:내공의 절반을 잃었다|단전 한가운데서 부딪쳐 터졌다|단전을 깨뜨렸다)/.test(x.l)); if (at < 0) return []; const after = L.slice(at + 1).map(x => body(x.l)); if (after.some(t => /되찾았다|흩어진 기운|깨진 단전|단전이 깨진|잃은 내공|경지도 그날로 무너졌다/.test(t)) || /경지도 그날로 무너졌다|몇 해는 걸리겠다/.test(L[at].l)) return []; return [body(L[at].l)]; },
+  // 배가 부른 달(다섯 달째부터)에 원정·싸움·대회 길을 고름
+  '만삭에 원정·싸움을 고름': (L) => { const out = []; let carry = null; L.forEach(x => { const t = body(x.l);
+      if (/경하드립니다\. 석 달이 채 안 되었습니다|이번에는 몸이 먼저 알았다/.test(t)) carry = { heavy: false };
+      if (/진통이 왔다|아이가 먼저 나오려|배 속의 아이를 잃었다/.test(t)) carry = null;
+      if (carry && carry.heavy && /^\[opts\] /.test(x.l) && !/고를 수 있던 길/.test(x.l)) { const p = (x.l.match(/▸([^·]+)/) || [])[1] || ''; if (HEAVY_PICK.test(p)) out.push(p); }
+      if (carry && /배가 무거워 먼 길은|배가 눈에 띄게 불렀다|배가 불러 오자/.test(t)) carry.heavy = true; });
+    return out; },
+  // ── K01 재능을 평하는 장면이 거꾸로 판정함 ──
+  '재능을 거꾸로 평함': (L, ctx) => { const tr = (ctx.traits0 || '').split('·'), bone = tr.some(n => BONE_T.includes(n)), wit = tr.some(n => WIT_T.includes(n)); return L.map(x => body(x.l)).filter(t => (bone && /네 뼈로는 고생만|뼈는 평범하다|뼈가 아직 덜 여물|중턱에서 다리가 풀려 주저앉았다/.test(t)) || (wit && /남보다 늦다고 조급해하지|세 번을 보고도 손발이 따로|몇 번을 다시 해도 감이 오지 않았다/.test(t))); },
+  // ── K01 단계로 더한 특성이 해 끝 줄·얻은 줄 말고는 글에 안 나옴(6절 「없음」) ──
+  '더한 특성이 글에 안 보임': (L, ctx) => { const add = (ctx.added || '').split('·').filter(n => n && n !== '없음'); if (!add.length) return []; const t = L.filter(x => shown(x.l) && !/^\[(opts|ask)\]/.test(x.l)).map(x => body(x.l)).filter(t => !/깊어졌다|극에 달했다|을 얻었다|를 얻었다|타고났다|있다는 것을 그때 알았다|드러났다/.test(t) && !/^\d{4}년, /.test(t)); return add.every(n => !t.some(l => l.includes(`「${n}」`))) ? [add.join('·')] : []; },
 };
 
 const tot = {};
@@ -34,7 +67,7 @@ for (const dir of dirs) {
   const res = {}, ex = {};
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.txt')).sort()) {
     const raw = fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/), L = raw.map((l, i) => ({ l, i }));
-    const ctx = { style: ((raw[0] || '').match(/성향 (\S+)/) || [])[1], traits0: ((raw[2] || '').match(/^특성=(.*)/) || [])[1] };
+    const ctx = { style: ((raw[0] || '').match(/성향 (\S+)/) || [])[1], traits0: ((raw[2] || '').match(/^특성=(.*)/) || [])[1], added: ((raw[0] || '').match(/더한 특성 (.+?) · 성향/) || [])[1] };
     for (const [k, fn] of Object.entries(CHECKS)) {
       const hits = fn(L, ctx); if (!hits.length) continue;
       res[k] = res[k] || { lives: 0, lines: 0 }; res[k].lives++; res[k].lines += hits.length;
