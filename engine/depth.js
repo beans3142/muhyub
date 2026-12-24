@@ -517,6 +517,14 @@ function* compSlot(P, mo) {
       isLove(rel) ? `새벽녘 ${J(c.name, '이가')} 눈을 뜨고 내 얼굴을 만졌다. "꼴이 말이 아니네."` : `${J(c.name, '이가')} 열에 들떠 고향 이야기를 했다. 처음 듣는 이야기였다.`), 'bond', mo);
     if (rich) P.wealth -= 30; c.hurtY = null; c.bond += 6; know(P, c); return;
   }
+  const whySword = P => {
+    const rl = (b, r) => (b.rels || []).includes(r), foe = P.bonds.find(b => b.alive !== false && rl(b, '원수')), tch = P.bonds.find(b => rl(b, '스승') || rl(b, '옛 스승')), f = P.member && (I().facDef(P.member.fid) || {}).n;
+    const q = '"사부는 왜 칼을 잡으셨습니까?" 제자가 물었다. ';
+    if (foe) return q + `"갚을 사람이 있다. ${foe.name}. 처음에는 그 이름 하나 때문에 잡았다." 제자는 더 묻지 않았다.`;
+    if (tch) return q + `"${tch.alive === false ? '돌아가신 ' : ''}${tch.name} 어른이 쥐여 주셨다. 그때는 무거운 줄만 알았다. 왜 잡았는지는 그 뒤에 알게 되더라."`;
+    if (f) return q + `"${f}에 들던 해에 다들 목검을 받았다. 나도 받았다. 까닭은 쥐고 나서 생겼다."`;
+    return q + '"먹고살려고 잡았다. 지금은 그것만은 아니다." 제자가 그럼 무엇이냐고 물었다. 대답 대신 불에 장작을 넣었다.';
+  };
   const askOk = P.year - (c.askY ?? -99) >= 4 && G.ACT_LEFT(P, 'px_compask', { cast: { n: c } });
   if (r < 0.5 || (r < 0.75 && !askOk)) { // 모닥불 이야기: 그 사람의 지난날이 드러난다
     know(P, c);
@@ -526,7 +534,7 @@ function* compSlot(P, mo) {
     say(P, lay(`${nightPlace} ${J(c.name, '과와')} 늦도록 이야기했다.`,
       tell ? `${J(c.name, '이가')} 한참 불만 보다가 입을 열었다. "아무한테도 안 한 이야기야. ${c.secret.t}"` : c.backstory ? `${J(c.name, '이가')} 제 지난날을 꺼냈다. ${c.backstory}.` : (c.fireN || 0) === 0 ? `${J(c.name, '이가')} 어릴 적 이야기를 했다. 처음 듣는 이야기였다.` : pk(P, [`${J(c.name, '과와')} 지나온 길에서 만난 사람들 이야기를 주고받았다. 웃다가 한 사람 이름에서 둘 다 말이 없어졌다.`, `${J(c.name, '이가')} 늙으면 어디서 살고 싶은지 물었다. 대답을 못 했다.`, `${nightPlace.includes('비 내리는')?'처마 끝에서 떨어지는 빗소리가 늦도록 이어졌다.':'별이 많은 밤이었다.'} ${J(c.name, '이가')} 먼저 잠들었고, 나는 불이 꺼지지 않게 나뭇가지를 넣었다.`]),
       !tell && c.secret && !c.secret.shown && c.bond >= 60 && '말하다 말고 입을 다물었다. 아직 꺼내지 못한 무언가가 있는 얼굴이었다.',
-      rel === '제자' && '"사부는 왜 칼을 잡으셨습니까?" 그 물음에 한참 불만 보았다.',
+      rel === '제자' && whySword(P), // 제자의 물음에 내 지난 일(원수·스승·사문)로 답한다(원장 L-I080)
       isLove(rel) && '불빛에 비친 옆얼굴을 오래 보다 들켜서 둘이 같이 웃었다.',
       P.align <= -30 && `"자네 손에 너무 쉽게 피가 묻는 것 같아." ${J(c.name, '이가')} 조심스레 말했다.`,
       P.align >= 40 && '"자네 같은 사람이 있어서 강호가 아직 살 만한 거지." 쑥스러운 말을 불쑥 했다.'), 'bond', mo);

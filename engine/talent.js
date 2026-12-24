@@ -408,6 +408,16 @@ const whyFirst = (P, t) => { const d = P.flags.prod || {}, hf = T.houseOf(P);
   return `${d.by || '누군가'}의 입에서 「${t.n}」라는 말이 나온 뒤로 소문이 돌았다.`; };
 const X0 = () => I();
 const SIDE_FOE = { 정: ['마', '암'], 중: ['마', '암'], 관: ['마', '암'], 사: ['정'], 마: ['정'], 암: ['정'] };
+// 기명·객원 사부를 들일 때 먼저 모신 스승이 한마디 한다. 정이 깊으면 보내 주고, 얕으면 서운해한다(원장 L-A344)
+function mainReact(P, m) {
+  const X = I(), t = P.bonds.find(b => b !== m && b.alive !== false && (b.rels || []).includes('스승'));
+  if (!t) return;
+  const b = t.bond || 0, nm = `${t.name} 사부`;
+  if (b >= 60) X.say(P, `그 말을 전하자 ${J2(X, nm, '이가')} 찻잔을 내려놓았다. "${m.name} 어른이라면 내가 못 가르치는 것을 가르칠 게다. 배워 와서 나한테도 보여 다오."`, 'bond');
+  else if (b >= 20) X.say(P, `${J2(X, nm, '은는')} 한동안 말이 없다가 입을 열었다. "가르치는 사람이 둘이면 듣는 귀도 둘이어야 한다. 새것을 배우되 내 것을 버리지는 마라."`, 'bond');
+  else { t.bond = b - 5; X.say(P, `${J2(X, nm, '은는')} 내 쪽을 보지 않고 말했다. "그래, 내 칼이 모자랐던 게지." 그날 저녁 연무장에 사부의 자리가 비어 있었다.`, 'muted'); }
+}
+const J2 = (X, w, p) => X.J(w, p);
 function* prodigyYear(P) {
   const X = I(), pr = prodOf(P); if (!pr) return;
   if (P.captivity || P.jail || P.closed || !heardOf(P, pr.t)) return;
@@ -442,7 +452,7 @@ function* prodigyYear(P) {
       } else {
         const m = ch === 1 ? a : b, other = ch === 1 ? B : A;
         X.meet(P, m, '스승'); X.relHook(P, m, '스승'); m.bond = Math.max(m.bond || 0, 25);
-        X.say(P, `사문의 허락을 받아 ${X.J(m.name, '을를')} 기명 사부로 모셨다. ${X.J(m.name, '은는')} 해마다 한 철씩 와서 손수 가르치기로 했다.`, 'big');
+        X.say(P, `사문의 허락을 받아 ${X.J(m.name, '을를')} 기명 사부로 모셨다. ${X.J(m.name, '은는')} 해마다 한 철씩 와서 손수 가르치기로 했다.`, 'big'); mainReact(P, m);
         X.giveArt(P, X.GRADES[Math.min(3, Math.max(2, X.COMMON_GRADE[m.realm] || 2))], m, `${m.name}에게서 배웠다`);
         F.vieLost = [other.id];
       }
@@ -588,7 +598,7 @@ function* scoutYear(P) {
   if (ch === opts.length - 1) { X.say(P, `정중히 사양했다. ${two ? '두 고수는' : '고수는'} "아깝구나" 한마디를 남기고 떠났다. 그 뒤로 나를 거두겠다고 먼 길을 오는 사람은 없었다.`, 'muted'); if (!P.auto) P.flags.scoutN = 9; return; }
   const m = two && ch === 1 ? two : a;
   X.meet(P, m, '스승'); X.relHook(P, m, '스승'); m.bond = Math.max(m.bond, 30);
-  X.say(P, `${X.J(m.name, '을를')} ${mem ? '기명 사부로' : '스승으로'} 모셨다.`, 'big'); X.addAch(P, '스승의 부름');
+  X.say(P, `${X.J(m.name, '을를')} ${mem ? '기명 사부로' : '스승으로'} 모셨다.`, 'big'); mainReact(P, m); X.addAch(P, '스승의 부름');
   P.flags.masterLuck = Math.max(P.flags.masterLuck || 0, 2);
   const g = Math.min(4, Math.max(2, (X.COMMON_GRADE[m.realm] || 3)));
   const art = m.fid ? X.factionArt(P, m.fid, g) : null;

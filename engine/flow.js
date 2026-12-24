@@ -77,9 +77,13 @@ const TRIGGER = {
   // 처음 큰 대회에서 우승한 다음 해: 이름이 났을 때 무엇을 할 것인가
   firstWin: P => { const w = ['무림대회 우승', '용봉지회 우승', '천하제일 비무대회 우승'].find(a => P.ach.has(a)); if (!w || fired(P, 'win') || P.age < 16) return null; return ['win', { win: w.replace(/ 우승$/, '') }]; },
   driftDark: P => { const f = memberF(P); return !f || f.t !== '정' || P.align > -20 || fired(P, 'dark') ? null : ['dark', { sect: f.n }]; },
-  driftLight: P => { const f = memberF(P); return !f || !['사', '마', '암'].includes(f.t) || P.align < 20 || fired(P, 'light') ? null : ['light', { sect: f.n }]; },
+  driftLight: P => { const f = memberF(P); return !f || !['사', '마', '암'].includes(f.t) || P.align < 20 || fired(P, 'light') ? null : ['light', { sect: f.n, deed: deedLine(P) }]; },
 };
 const FX_P = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로' };
+// 흑도에 몸담은 내가 실제로 한 궂은일 한 줄(engine/orgs.js가 「시키는 대로」를 고른 해에 적는다). 없으면 지어내지 않는다(원장 L-I137)
+const DEED = [[/아낙과 아이/, '상단을 털던 날 수레 밑에 숨어 있던 아이의 눈이 아직도 떠오른다. '], [/약재/, '역병 도는 고을로 가던 약재 수레를 털던 날, 마부가 땅에 이마를 찧으며 빌던 소리가 아직 들린다. '], [/혼수/, '혼수 행렬을 털던 날, 늙은 부부가 딸의 비녀 하나만은 두고 가 달라고 빌었다. 나는 그 비녀까지 자루에 넣었다. '],
+  [/은비녀/, '병든 신도가 마지막 은비녀를 내밀던 손이 떠오른다. 나는 그것을 받았다. '], [/밥을 판 엽전/, '제 밥을 판 엽전을 내밀던 아이의 떨리는 손이 떠오른다. 나는 그것을 받았다. '], [/장례/, '아들 장례 치를 돈을 내놓던 늙은 신도의 얼굴이 떠오른다. 나는 그 주머니를 받았다. ']];
+const deedLine = P => { const d = P.flags.dirtyDeed; if (!d || P.year - d.y > 6) return ''; const m = DEED.find(([re]) => re.test(d.t || '')); return m ? m[1] : '시키는 대로 다 털어 온 날들이 떠오른다. '; };
 const fillX = (s, v) => s.replace(/\{(\w+)\}(으로|로|이|가|은|는|을|를|과|와)?(?![가-힣])/g, (_, k, p) => { const w = v[k] != null ? String(v[k]) : k; return p ? I().J(w, FX_P[p]) : w; }).replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : k); // '{lover}는'도 받침에 맞춘다
 // 해마다 1월: 선 갈림목 가운데 하나만 묻는다. 나머지는 다음 해에 다시 선다
 F.year = function* (P) {

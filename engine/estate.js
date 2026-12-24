@@ -300,8 +300,12 @@ function* follow(P, it) {
     return;
   }
   if (k === 'famine') {
-    const ten = i.makeNpc(P, '소작인 대표', [-3, -1]);
-    const ch = yield* ask(P, `${nm}의 흉년`, `올해 ${nm}에 가뭄이 들었다. 소작인 대표가 마름 ${J(it.mgr.name, '과와')} 함께 와서 엎드렸다. 소작료를 올해만 면해 달라고 한다. 이대로 다 내면 겨울을 못 넘긴다고 한다.`, [
+    // 고향 땅이면 어릴 적 동무가 대표로 올 수 있고, 소작 집에서 자란 나는 그 손을 알아본다(원장 L-I069)
+    const kid = P.place === P.home && P.bonds.find(b => b.alive !== false && !b.martial && !b.fid && (b.rels || []).some(r => /벗|동무/.test(r)) && b.home === P.home && (b.since == null || b.since <= P.year - P.age + 14));
+    const ten = kid || i.makeNpc(P, '소작인 대표', [-3, -1]);
+    const tenant = /소작|빈농/.test((P.origin || {}).n || '');
+    const meetL = kid ? ` 엎드린 사람이 고개를 들었을 때에야 알았다. ${kid.name}${J(kid.name, '이가').endsWith('이') ? '이었다' : '였다'}. 어릴 적 같이 개울에서 가재를 잡던 아이가 소작인들을 대신해 내 앞에 엎드려 있었다. "...이렇게 뵐 줄은 몰랐소."` : tenant ? ' 대표의 손을 보았다. 마디가 굵고 손톱 밑이 까맸다. 어릴 적 우리 아버지 손이 꼭 저랬다.' : '';
+    const ch = yield* ask(P, `${nm}의 흉년`, `올해 ${nm}에 가뭄이 들었다. 소작인 대표가 마름 ${J(it.mgr.name, '과와')} 함께 와서 엎드렸다. 소작료를 올해만 면해 달라고 한다. 이대로 다 내면 겨울을 못 넘긴다고 한다.${meetL}`, [
       ['올해 소작료를 면해 준다', '올해 이 땅에서 들어오는 돈은 없다'],
       ['반만 받는다', ''],
       ['정한 대로 받는다', '소작인들이 떠날지도 모른다'],
