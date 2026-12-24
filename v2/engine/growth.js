@@ -198,7 +198,7 @@ GR.step = function (P, n, o = {}) {
   if (!TRAINS(n) || n.quitArt) { g.y = P.year; return false; }
   const yrs = clamp(P.year - g.y, 1, 6), c0 = g.c; g.y = P.year; let up = false; // 건너뛴 해가 있으면(폐관·옛 저장) 그만큼 자란다
   for (let k = yrs - 1; k >= 0; k--) {
-    const e = envOf(P, n, P.year - k); e.age -= k; e.aw = afterWar(P.world && P.world.v2, g, P.year - k); if (o.nur) e.nur *= o.nur; if (o.cap != null) e.cap = Math.min(e.cap, o.cap);
+    const e = envOf(P, n, P.year - k); e.age -= k; e.aw = afterWar(P.world && P.world.v2, g, P.year - k); if (o.nur) e.nur *= o.nur; if (o.guide) e.guide = Math.max(e.guide || 0, o.guide); if (o.cap != null) e.cap = Math.min(e.cap, o.cap);
     yearOf(g, e); lived(P, n, g, P.year - k, e);
   }
   up = settle(P, n, g, joint(g) < c0); return up;

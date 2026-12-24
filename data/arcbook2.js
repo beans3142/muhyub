@@ -23,7 +23,7 @@ function champ(P, S, i) {
   if (!live(n)) { const t = A.top(P); if (t) n = A.npcOf(P, t); }
   if (!live(n)) {
     n = i.makeNpc(P, '천하제일인', [0, 1], { band: [6, 7], keep: true });
-    n.realm = Math.max(7, n.realm); n.stage = Math.max(1, n.stage || 0); n.g = Math.max(n.g || 0, 4); n.sung = 12; n.real = Math.max(n.real || 0, 800);
+    n.realm = P.v2 ? 6 : Math.max(7, n.realm); n.stage = P.v2 ? 2 : Math.max(1, n.stage || 0); n.g = Math.max(n.g || 0, 4); n.sung = 12; n.real = Math.max(n.real || 0, 800);
     if (!n.epithet) n.epithet = pick(P, ['무적', '검성', '권왕', '도존', '천외']) + pick(P, ['신군', '대협', '노조', '존자']);
     i.meet(P, n);
   }
@@ -281,7 +281,7 @@ CH.arc_feud_cycle = Object.assign({
   init(P, S, i) {
     const s = P.arcs.feud; S.v.foe = s.v.foe; S.v.foster = s.v.foster || 0;
     const c = (P.bonds || []).find(b => b.id === s.v.childId);
-    if (c) { c.age = Math.max(c.age || 0, 18); c.realm = Math.max(c.realm || 0, Math.max(1, P.realm - 1)); S.n.child = c; }
+    if (c) { c.age = Math.max(c.age || 0, 18); const top = Math.min(4, Math.max(1, P.realm - 1)); /* 원한만 보고 자란 아이. 젊은 나이의 끝은 절정이다 */ while ((c.realm || 0) < top && G.WORLDGEN.wall(c, P.year)); S.n.child = c; }
   },
   steps: {
     start: {

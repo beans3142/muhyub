@@ -840,6 +840,10 @@ WG.site = (ctx, id) => ctx && ctx.wg ? ctx.wg.sites.find(s => s.id === id) || nu
 WG.sitesAt = (ctx, pid) => ctx && ctx.wg ? ctx.wg.sites.filter(s => s.place === pid) : [];
 // 사건이 누군가의 벽을 넘겨 준다. 성장 기록이 있으면 거기에 남기고(v2/engine/growth.js castWall), 없는 ver 1에서는 한 경지만 올린다. 어느 쪽도 현경은 주지 않는다
 WG.wall = (p, y) => { const g = G.LIFE && G.LIFE.GROW; if (g) return g.castWall(p, y); if (!p || p.fixed || (p.realm || 0) >= 6) return false; p.realm = (p.realm || 0) + 1; return true; };
+// 가르침이나 큰일로 자란 몫을 성장 기록에 쌓는다. 경지가 올랐으면 true. ver 1에는 기록이 없어 odds의 확률로 한 경지를 올린다
+WG.nurture = (P, n, amt, src, odds = 0.5) => { const g = G.LIFE && G.LIFE.GROW; if (!n || n.alive === false) return false; return g ? g.teach(P, n, amt, src) : P.R() < odds && WG.wall(n, P.year); };
+// 처음 무공에 든다(범인에서 삼류로). 그 위로 오를 때는 쓰지 않는다
+WG.enter = (P, n) => (n.realm || 0) < 1 && WG.wall(n, P.year);
 WG.ties = (ctx, pid, k) => ctx && ctx.wg ? (pid ? tiesOf(ctx, pid, k) : ctx.wg.ties.slice()) : [];
 // 두 사람 사이의 인연·원한을 끊는다(파혼, 의형제의 결별). 끊은 수를 돌려준다
 WG.cutTie = (ctx, a, b, k) => { const L = ctx && ctx.wg && ctx.wg.ties; if (!L) return 0; let n = 0;
