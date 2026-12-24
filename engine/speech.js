@@ -311,6 +311,7 @@ function parse(w, q, prevW) {
   if ((m = w.match(/^(.+)자$/)) && !NOUN_END.test(w)) return A(m[1], 'prop', 'haera', true);
   if (w === '달라' || w === '다오') return A('주', 'imp', 'haera', true); // '쫓아 달라'는 '쫓아 줘'다(2026-12-08 UI QA: 쫓아 달라요·다르오)
   if ((m = w.match(/^(.+?)(으)?마$/)) && !/^[…·.,"'\s]*(아|이|어|엄|아줌|할|치|장|고구|설|잠|파|마|부디|제발|애|녀)$/.test(m[1])) /* '엄마,'·'설마'는 '하마'가 아니다(2026-12-04 QA: '엄을게요') */ return A(m[1], 'prom', 'haera', true);
+  if (/[가-힣]지$/.test(w) && w.length >= 2 && Tof(w.slice(0, -1)) === T_N) return null; // 「몇 겹인지」「갔는지」는 묻는 이음꼴이다. 「-지」 말끝으로 읽으면 「겹인소」가 된다(원장 L-A185)
   if ((m = w.match(/^(.+)지$/)) && !/(가|버|바|처|아버|할아버)$/.test(m[1]) && !NOUN_END.test(w)) return A(m[1], 'soft', 'hae', false);
   if ((m = w.match(/^(.+)다$/))) {
     const p = m[1];

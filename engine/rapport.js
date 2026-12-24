@@ -219,6 +219,7 @@ RP.noteEvent = function (P, n, title, pick, good, d = {}) {
 // ---------- 6. 멀어지는 사이 ----------
 function drift(P) {
   for (const n of P.bonds) {
+    if (n.jail && P.year >= n.jail && alive(n)) { n.jail = 0; if (has(n, ['원수'])) say(P, `${J(n.name, '이가')} 옥에서 풀려났다는 말이 들렸다.`, 'muted'); } // 옥에 넣은 원수는 풀려난 소식이 먼저 온다(원장 L-A464)
     if (!alive(n) || !(n.rels || []).length) continue;
     (n.rpH = n.rpH || []).push(Math.round(n.bond || 0)); if (n.rpH.length > 4) n.rpH.shift();
     if (DAILY(P, n) || (P.member && n.fid === P.member.fid) || has(n, ['자식', '원수', '수하'])) continue;
@@ -450,7 +451,8 @@ reg('faction', 0.3, P => { if (!sectLife(P) || P.age < 15) return []; const l = 
 // 인연끼리: 벗과 정인
 reg('pair', 0.3, P => { const f = P.bonds.find(b => alive(b) && has(b, ['벗', '의형제'])), l = P.bonds.find(b => alive(b) && has(b, ['정인', '배우자'])); return f && l && cool(P, f, 'pair', 6) && !(f.links || {})[l.id] ? [f] : []; }, function* (P, f) {
   const l = P.bonds.find(b => alive(b) && has(b, ['정인', '배우자']));
-  const text = `${J(f.name, '과와')} ${J(l.name, '이가')} 처음으로 한자리에 앉았다. ${J(f.name, '이가')} 내 어릴 적 실수담을 꺼내자 ${J(l.name, '이가')} ${P.R() < 0.5 ? '웃음을 참지 못했다' : '나를 흘깃 보았다'}.`;
+  // 어릴 적을 모르는 벗이 어릴 적 얘기를 꺼내지 않는다(원장 L-A043)
+  const text = `${J(f.name, '과와')} ${J(l.name, '이가')} 처음으로 한자리에 앉았다. ${J(f.name, '이가')} ${f.since != null && f.since - (P.year - P.age) < 15 ? '내 어릴 적' : '나와 처음 만났을 적'} 실수담을 꺼내자 ${J(l.name, '이가')} ${P.R() < 0.5 ? '웃음을 참지 못했다' : '나를 흘깃 보았다'}.`;
   yield* scene(P, '벗과 내 사람', text, f, [
     { t: '셋이 밤늦도록 술잔을 나눈다', w: 1, go: function* (P, f) { const g = P.R() < 0.6; link(f, l, g ? 'friend' : 'cold'); say(P, g ? `헤어질 때 ${J(l.name, '이가')} ${f.name}에게 다음에 또 오라고 했다. ${J(f.name, '이가')} 나에게만 들리게 말했다. "좋은 사람 만났다."` : `${J(l.name, '은는')} 끝까지 예의만 지켰다. 돌아오는 길에 한마디 했다. "저 사람이랑 다니면 당신이 다칠 것 같아요."`, g ? 'ok' : 'muted'); RP.note(P, f, 'drink'); yield* fx(P, ['bond+4'], f); } },
     { t: '각자 따로 만난다', w: 0.6, go: function* (P, f) { say(P, '굳이 엮지 않았다. 벗은 벗대로, 내 사람은 내 사람대로였다.', 'muted'); } },

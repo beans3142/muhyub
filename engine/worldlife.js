@@ -84,14 +84,22 @@ WGL.syncDead = function (P) {
   // 인연 명부 밖에 붙잡힌 사람(설욕·보은 떡밥의 상대)도 세계에서 죽었으면 죽은 것이다(2026-12-21 회귀: 죽은 당주 하청에게 「다시 도전한다」)
   if (w.wg && w.wg.people) for (const h of P.hooks || []) { const n = h && h.n; const wp = n && n.wp != null ? w.wg.people[n.wp] : null; if (wp && wp.dead && n.alive !== false) { n.alive = false; n.died = wp.dead; } }
   // 세계 층에서 죽은 사람과 이름이 같은, 고리 없이 만난 인연도 죽은 것이다(2026-12-21 회귀: 세계에서 죽은 당주 하청에게 「다시 도전한다」가 열렸다)
-  if (w.wg && w.wg.people) { const wd = new Map(); for (const p of Object.values(w.wg.people)) if (p && p.dead && p.n && p.dead >= P.year - 1) wd.set(p.n, p.dead); if (wd.size) for (const n of P.bonds || []) if (n.wp == null && n.alive !== false && !n.v2id && wd.has(n.name) && !(n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식', '스승', '제자'].includes(r))) { n.alive = false; n.died = wd.get(n.name); } }
+  if (w.wg && w.wg.people) { const wd = new Map(); for (const p of Object.values(w.wg.people)) if (p && p.dead && p.n && p.dead >= P.year - 1) wd.set(p.n, p.dead); if (wd.size) for (const n of P.bonds || []) if (n.wp == null && n.alive !== false && !n.v2id && wd.has(n.name) && !(n.rels || []).some(r => ['아버지', '어머니', '형제자매', '배우자', '자식', '스승', '제자'].includes(r))) { n.alive = false; n.died = wd.get(n.name); worldDeathNews(P, n); } }
   if (w.wg && w.wg.people) { const dead = new Set((P.bonds || []).filter(n => n.wp == null && n.alive === false && !n.missing && n.name && n.name.length >= 2).map(n => n.name)); if (dead.size) for (const p of Object.values(w.wg.people)) if (p && !p.dead && dead.has(p.n)) p.dead = P.year; }
 };
+// 세계 층에서 죽은 사람이 내 가까운 사이면 소식이 내게 닿는다. 말없이 죽은 사람으로만 바꾸지 않는다(원장 L-I037, 처리 문서 K19)
+const NEWS_RELS = ['배우자', '정인', '의형제', '벗', '스승', '제자', '원수', '맞수', '은인', '은혜 입은 이', '사형', '사저', '사제', '사매', '아버지', '어머니', '형제자매', '자식'];
+function worldDeathNews(P, n) {
+  if (n.deathKnown || P.flags.quiet || !(n.rels || []).some(r => NEWS_RELS.includes(r))) return;
+  n.deathKnown = 1; n.newsY = P.year;
+  const i = I(), foe = (n.rels || []).includes('원수');
+  i.say(P, foe ? `원수 ${i.J(n.name, '이가')} 내 손이 닿기 전에 죽었다는 소식이 들려왔다.` : `${i.J(n.name, '이가')} 세상을 떠났다는 소식이 들려왔다.`, foe ? 'muted' : 'bond');
+}
 WGL.year = function* (P, evs) {
   if (!WGL.on(P)) return;
   const i = I(), w = P.world;
   // 세계 층에서 죽거나 사라진 사람은 생의 인물로도 산 사람이 아니다(죽은 원수가 칼을 들고 찾아오지 않게)
-  for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) { const p = WG().person(w, n.wp); if (p && (p.dead || p.gone)) { n.alive = false; if (p.dead) n.died = p.dead; } }
+  for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) { const p = WG().person(w, n.wp); if (p && (p.dead || p.gone)) { n.alive = false; if (p.dead) { n.died = p.dead; worldDeathNews(P, n); } } }
   WGL.syncDead(P);
   // 생에서 맺은 사이(정인·배우자·의형제·원수)가 된 세계 사람은 은원 장부에도 오른다. 그래야 세계 사건이 그 사이를 안다
   if (LIFE.WEV) for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) {
@@ -214,8 +222,14 @@ function* truth(P, evs) {
     const ch = P.auto ? autoCh(P) : yield { ask: '아는 것', text, month: P.month, options: [[`${A.n}에 알린다`, '피값이 제자리를 찾는다'], ['값을 받고 판다', '돈이 되지만 누군가 기억한다'], ['묻어 둔다', '']] };
     i.say(P, text, 'world');
     if (ch === 0) { i.say(P, `▸ ${A.n}에 알린다`, 'pick'); WG().reveal(w, a.id, P.year, P.name); i.addFame(P, 20); i.say(P, `${A.n} 사람들이 내 말을 받아 적었다. 그날부터 ${culprit ? WG().disp(w, culprit) + '의' : '그 사람의'} 이름이 그쪽 산문에서 오르내렸다.`, 'ok'); if (culprit) { WGL.face(P, culprit.id, '원수'); if (LIFE.WEV) LIFE.WEV.addTie(P, culprit.id, '원', '가려 둔 일을 내가 드러냈다'); } }
-    else if (ch === 1) { i.say(P, '▸ 값을 받고 판다', 'pick'); P.wealth = (P.wealth || 0) + 20; WG().reveal(w, a.id, P.year, null); i.say(P, `하오문 사람이 은자를 세어 주었다. 말은 내 손을 떠났다. ${B.n}에서도 누가 팔았는지 곧 알게 될 것이다.`, 'muted'); P.wgFoes = (P.wgFoes || []).concat([{ fid: B.id, n: B.n, k: '판 말', y: P.year, place: P.place }]); }
+    else if (ch === 1) { i.say(P, '▸ 값을 받고 판다', 'pick'); P.wealth = (P.wealth || 0) + 20; WG().reveal(w, a.id, P.year, null); i.say(P, `하오문 사람이 은자를 세어 주었다. 말은 내 손을 떠났다. ${B.n}에서도 누가 팔았는지 곧 알게 될 것이다.`, 'muted'); if (!(P.member && B.id === P.member.fid)) P.wgFoes = (P.wgFoes || []).concat([{ fid: B.id, n: B.n, k: '판 말', y: P.year, place: P.place }]); } // 내 소속이면 바깥 원수가 아니라 안의 색출로 간다(원장 L-A418)
     else i.say(P, '▸ 묻어 둔다', 'pick');
+    // 내 소속 사람이 한 일을 남의 세력에 알리거나 팔았으면 소속 안에서 말이 샌 곳을 캔다(원장 L-A418)
+    if (ch !== 2 && P.member && culprit && culprit.fid === P.member.fid && A.id !== P.member.fid) {
+      P.merit = Math.max(0, (P.merit || 0) - 10); P.flags.leaker = P.year;
+      if (LIFE.ORG && LIFE.ORG.st) LIFE.ORG.st(P, -12);
+      i.say(P, `얼마 뒤 ${i.J((w.F[P.member.fid] || {}).n || '우리 쪽', '이가')} 안에서 말이 샌 곳을 캐기 시작했다. 윗사람들이 나를 부르는 일이 잦아졌다.`, 'ng');
+    }
     return;
   }
 }

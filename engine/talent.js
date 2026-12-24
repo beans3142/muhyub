@@ -540,7 +540,7 @@ function* prodigyYear(P) {
       guard.bond = Math.min(Math.max(100, guard.bond || 0), (guard.bond || 0) + 10); X.meet(P, kill, '원수');
       return;
     }
-    const r = yield* X.fightAsk(P, kill, `${f.n}의 견제`, { lethal: true, forced: true, why: `자라기 전에 꺾겠다는 ${f.n}` });
+    const r = yield* X.fightAsk(P, kill, `${f.n}의 견제`, { lethal: true, forced: true, why: `자라기 전에 꺾겠다는 ${f.n}의 뜻` }); // 「싸울 까닭은 …이다」에 이름씨로 들어간다(원장 L-A185)
     if (!P.alive) return;
     if (r && r.win) { X.addFame(P, 150); X.repAdd(P, f.id, -20); X.say(P, `${X.J(kill.name, '이가')} 쓰러지자 남은 자들이 그를 들쳐 메고 달아났다. ${X.J(f.n, '이가')} 나를 꺾으려다 되레 꺾였다는 이야기가 강호에 돌았다.`, 'ok'); X.meet(P, kill, '원수'); }
     else { X.hurtMe(P, 3, { kind: '외상', why: `${f.n}의 습격` }); X.say(P, `쓰러진 나를 두고 그들은 확인도 하지 않고 떠났다. 죽은 줄 안 것이다. 지나던 약초꾼이 나를 업어 갔다. 몸을 추스르며 ${f.n}의 이름을 가슴에 새겼다.`, 'ng'); X.meet(P, kill, '원수'); }

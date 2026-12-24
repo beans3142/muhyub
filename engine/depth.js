@@ -649,7 +649,7 @@ function* veinSlot(P, mo) {
   const master = P.bonds.filter(b => b.alive && !b.captive && (b.realm || 0) >= 5 && b.bond >= 50).sort((a, b) => b.realm - a.realm)[0];
   if (master) {
     say(P, lay(`${J(master.name, '이가')} 내 맥을 짚어 보고 한숨을 쉬었다. "왜 진작 말하지 않았느냐."`, '그 밤 문을 걸어 잠그고 등 뒤에 앉았다.', '막힌 혈을 남의 내력으로 밀어 뚫는 일이었다. 시뻘겋게 달군 쇠꼬챙이로 온몸을 쑤시는 것 같았다.', v.sev >= 3 && `새벽녘 ${master.name}의 얼굴이 잿빛이었다. 반 갑자의 공력을 쏟았다고 했다.`), 'act', mo);
-    master.bond += 15; cureVein(P, v, '열흘을 앓고 일어났다.', mo); return;
+    master.bond += 15; I().hurtMe(P, 1, { kind: '내상', why: '막힌 혈을 남의 내력으로 뚫어서' }); /* 추궁과혈은 몸에 대가를 남긴다(원장 L-A472) */ cureVein(P, v, '열흘을 앓고 일어났다.', mo); return;
   }
   const fee = v.sev * 120, seek = P.age >= 14 ? '내가' : dad ? `${J(dad.name, '이가')}` : mom ? `${J(mom.name, '이가')}` : null;
   const yangLine = v.yang ? '극음의 빙정' : '극양의 화리 내단';
@@ -720,7 +720,8 @@ function* seenSlot(P, mo) {
   if (!clanKid(P)) { const X = I(), to = X.nearPlace(P, 200); P.flags.roamUntil = P.year + 3; P.flags.roamBack = P.plan; P.flags.roamWith = n.id; if (to && to !== P.place) X.moveTo(P, to); } // 스승을 따라 떠났으면 몇 해 동안 집을 떠나 길에 있다(원장 L-I096)
   say(P, lay(clanKid(P) ? '가주는 해마다 몇 달씩만 보낸다는 조건으로 허락했다.' : `${J(n.name, '을를')} 따라 길을 나섰다.`, gift(P) >= 85 && `첫날 보여 준 걸음을 이튿날 그대로 밟자 ${J(n.name, '이가')} 웃음을 터뜨렸다. "십 년을 기다린 보람이 있구나."`), 'ok', mo);
   giveArt(P, gift(P) >= 85 && P.R() < 0.3 ? '절세' : '상승', n, `${n.name}에게서 배웠다`);
-  if (v && v.sev >= 2) cureVein(P, v, `${J(n.name, '이가')} 내 등 뒤에 앉아 막힌 맥을 하나씩 밀어 뚫었다. "이걸 풀어야 네 몸이 제 값을 한다."`, mo);
+  // 알아본 사람이 그 자리에서 절맥을 지우지 않는다. 곁에서 정이 쌓이면 절맥 길(veinSlot)의 추궁과혈로, 대가를 치르며 푼다(원장 L-A472)
+  if (v && v.sev >= 2) say(P, `${J(n.name, '이가')} 내 맥을 다시 짚었다. "막힌 맥은 네 몸이 버틸 만해지면 풀자. 서두르면 둘 다 죽는다."`, 'muted', mo);
 }
 
 // 아이의 몸 먼저: 열 살 전에는 초식보다 다리와 숨이다(2026-12-04 사용자: 일반인 기준으로 그냥 운동한다 정도는 괜찮다)

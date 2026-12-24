@@ -4685,7 +4685,7 @@ function* applyFx(P, list, npc, t) {
     else if ((m = e.match(/^found:(.+)$/)) && !P.force) { const kind = m[1] === 'auto' ? (P.align <= -20 ? (P.flags.expelled || P.realm >= 3 ? '방회' : '산채') : '문파') : m[1]; const nm = forceName(P, kind); if (!P.member || (yield* leaveGate(P, `${J(kind, '을를')} 세우러 산문을 나가겠다고`))) foundForce(P, kind, P.epithet ? nm[2] : nm[1]); }
     else if ((m = e.match(/^men([+-])(\d+)$/))) { if (m[1] === '+') gainMen(P, +m[2], '사람들 가운데'); else loseMen(P, +m[2]); }
     else if (e === 'biz+1') { P.biz = (P.biz || 0) + 1; say(P, '가진 것이 하나 늘었다.', 'ok'); }
-    else if (e === 'biz-1') { if (P.biz) { P.biz--; say(P, P.biz ? `가게 하나를 잃었다. 남은 것이 ${P.biz}곳이다.` : '가게를 잃었다.', 'ng'); } } // 생업의 저점: 불이 나거나 빚에 넘어가거나
+    else if (e === 'biz-1') { if (P.biz) { P.biz--; say(P, P.biz ? `가게 하나를 잃었다. 남은 것이 ${['', '한', '두', '세', '네', '다섯'][P.biz] || '여럿'} 곳이다.` : '가게를 잃었다.', 'ng'); } } /* 숫자 대신 말로(원장 L-A435) */ // 생업의 저점: 불이 나거나 빚에 넘어가거나
     else if (e === 'rungdown') { const c = careerDef(P.career); if (c && P.rung > 0) { P.rung--; P.flags['rung_' + c.id] = P.rung; P.skill[c.id] = Math.min(P.skill[c.id] || 0, careerFrame(c).th[P.rung + 1] - 1); say(P, `${c.n} 일에서 자리를 잃었다: <b>${c.lad[P.rung]}</b>${J(c.lad[P.rung], '으로').slice(c.lad[P.rung].length)} 내려앉았다.`, 'ng'); } } // 송사·추문·큰 실수로 이름과 자리를 잃는다
     else if ((m = e.match(/^career:(\w+)$/))) { if (P.career !== m[1]) { setCareer(P, m[1], P.career ? '하던 일을 접고 ' : ''); P.flags.lateCareer = { c: m[1], y: P.year }; if (!P.arts.length) P.plan = '생업'; } } // 다 커서 새 생업에 들어선다(놀이패를 따라가거나 내림굿을 받거나)
     else if ((m = e.match(/^unmark:(\w+)$/))) delete P.flags[m[1]]; // 이어지던 일이 끝났다(재기에 성공하는 등)
@@ -4704,7 +4704,7 @@ function relHook(P, npc, rel) {
   if (rel === '스승') { addAch(P, '사부님'); P.teacher = npc; if (LIFE.T) LIFE.T.teacherEye(P, npc, true); }
   if (rel === '의형제') addAch(P, '결의형제');
   if (rel === '배우자' && P.spouse && P.spouse !== npc && P.spouse.alive !== false && (P.spouse.rels || []).includes('배우자')) { npc.rels = npc.rels.filter(r => r !== '배우자').concat('정인'); rel = '정인'; } // 26단계: 산 배우자가 있으면 둘째 배우자가 되지 않는다
-  if (rel === '배우자') { P.spouse = npc; P.married = P.year; ruleBreak(P, '혼인'); }
+  if (rel === '배우자') { P.spouse = npc; P.married = P.year; if (P.firstWed == null) P.firstWed = P.year; ruleBreak(P, '혼인'); }
   if (rel === '제자') { npc.martial = true; P.disciples++; addAch(P, '사제의 연'); if (P.member && npc.org !== facDef(P.member.fid).n && npc.fid !== P.member.fid && !(!npc.org && /교도|교단|교의/.test(npc.role || '') && (facDef(P.member.fid) || {}).t === '마') && P.arts.some(a => a.def.f === P.member.fid && !a.def.basic) && P.R() < 0.35) ruleBreak(P, '전수', '사문 밖 사람에게 사문의 무공을 가르쳤다'); } // 같은 교의 고아나 사문 무공이 없는 몸이 가르친 기초는 규율 위반이 아니다(원장 L-A266)
 }
 function giveArt(P, g, npc, how) {
@@ -5932,7 +5932,7 @@ function* sectSortie(P, org, boss) {
   const g = foeGroup(P, `${org}의 산적 두목`, [Math.max(1, (boss.realm || 1)), Math.max(1, (boss.realm || 1) + 1)], men);
   P._squadLead = lead.name; let res; try { res = yield* squadFight(P, k, g); } finally { P._squadLead = null; }
   if (!P.alive) return;
-  if (res.win) { P.merit += 10; addFame(P, 60); P.align = clamp(P.align + 3, -100, 100); lead.bond = (lead.bond || 0) + 6; say(P, `${J(lead.name, '이가')} 두목을 꺾는 사이 졸개들이 흩어졌다. 돌아오는 길에 ${lead.name}이 내 어깨를 한 번 쳤다. 산문에서 그날 나간 이름들이 장부에 올랐다.`, 'ok', P.month); }
+  if (res.win) { P.merit += 10; addFame(P, 60); P.align = clamp(P.align + 3, -100, 100); lead.bond = (lead.bond || 0) + 6; say(P, `${J(lead.name, '이가')} 두목을 꺾는 사이 졸개들이 흩어졌다. 돌아오는 길에 ${J(lead.name, '이가')} 내 어깨를 한 번 쳤다. 산문에서 그날 나간 이름들이 장부에 올랐다.`, 'ok', P.month); } // 이름 뒤 조사는 받침을 따른다(원장 L-A185)
   else say(P, `${org}의 무리가 생각보다 많았다. ${J(lead.name, '이가')} 물러나라 외쳤고, 다친 사제를 업고 산으로 돌아왔다. 이튿날 장로들이 더 큰 무리를 꾸려 내려갔다.`, 'ng', P.month);
 }
 // 습격 사건: 산적·마교·난리(10단계 6-1). 무공을 모르는 사람도 겪는다
@@ -7452,7 +7452,7 @@ function* wed(P, n) {
   if (!P.bonds.includes(n)) meet(P, n); // 혼담으로 온 사람이 인연 목록에 없이 배우자가 되던 것(2026-12-09)
   n.rels = n.rels.filter(x => !['정인', '혼약', '마음에 둔 사람'].includes(x)).concat('배우자', '가족');
   n.family = true; n.home = P.place;
-  P.spouse = n; P.married = P.year; know(P, n, 5); ruleBreak(P, '혼인');
+  P.spouse = n; P.married = P.year; if (P.firstWed == null) P.firstWed = P.year; /* 처음 혼인한 해(원장 L-A366) */ know(P, n, 5); ruleBreak(P, '혼인');
   // 혼례의 자리: 살아 있는 부모·스승·벗이 앉고, 없으면 빈자리가 보인다
   const kin = familyOf(P).filter(b => b.alive && !b.apart && (b.rels.includes('아버지') || b.rels.includes('어머니')));
   const mas = relPeople(P, ['스승']).find(b => b.alive), fr = P.bonds.find(b => b.alive && b.rels.some(r => ['벗', '의형제'].includes(r)));
@@ -9272,7 +9272,7 @@ function acqYear(P, sch) {
   if (ld === 'info' && c['소속:info'] >= 5) gainTrait(P, '열린 귀', '다섯 해를 남의 말 속에서 살았다.');
   if ((ld === 'demon' || ld === 'shadow') && (c['소속:' + ld] || 0) >= 3) gainTrait(P, '교의 낙인', '교의 표식이 몸과 이름에 남았다.');
   if (T('교의 낙인') && (c['소속:demon:밖'] || 0) >= 10 && (c['소속:shadow:밖'] || 0) >= 10) loseTrait(P, '교의 낙인', '교를 떠난 지 십 년, 낙인이 흐려졌다.');
-  if ((ld === 'demon' || ld === 'shadow') && P.align <= -40 && P.age >= 12) gainTrait(P, '광신', '교의 가르침이 피가 되었다.'); /* 갓난아기에게 광신은 없다(2026-12-16 1배 QA: 0세에 「교의 가르침이 피가 되었다」) */
+  if ((ld === 'demon' || ld === 'shadow') && P.align <= -40 && P.age >= 12 && (c['소속:' + ld] || 0) >= 3) gainTrait(P, '광신', /* 교에서 세 해는 지나야 가르침이 피가 된다(원장 L-A366) */ '교의 가르침이 피가 되었다.'); /* 갓난아기에게 광신은 없다(2026-12-16 1배 QA: 0세에 「교의 가르침이 피가 되었다」) */
   if (T('광신') && ld !== 'demon' && ld !== 'shadow') loseTrait(P, '광신', '교를 떠나자 열기가 식었다.');
   if ((P.deeds.표행 || 0) >= 20) gainTrait(P, '표사의 어깨', '스무 번 표물을 지고 길을 걸었다.');
   if (ld === 'beggar' && c['소속:beggar'] >= 5) gainTrait(P, '거지의 넉살', '다섯 해를 거지들과 섞여 살았다.');
@@ -9297,7 +9297,7 @@ function acqYear(P, sch) {
   if ((P.deeds.술 || 0) >= 3) gainTrait(P, '술꾼', '술 없이는 잠이 오지 않는다.');
   if (relPeople(P, ['의형제']).length >= 2) gainTrait(P, P.sex === 'f' ? '의리의 여걸' : '의리의 사나이', P.sex === 'f' ? '의자매·의남매가 둘이 되었다.' : '의형제가 둘이 되었다.');
   if (T('원한')) { yrs('원한년'); if (c.원한년 >= 10) gainTrait(P, '복수귀', '십 년을 원수만 생각하며 살았다.'); } else { c.원한년 = 0; if (T('복수귀')) loseTrait(P, '복수귀', '원수가 사라지자 살아갈 까닭이 흐려졌다.'); } // 원한이 풀리면 햇수도 처음부터(2026-12-03 QA: 새 원수 한 해 만에 '십 년을 원수만')
-  if (P.region !== regionOf(P.home)) { yrs('타향'); if (c.타향 >= 15) gainTrait(P, '고향을 등진 자', '고향을 떠난 지 열다섯 해다.'); } else { c.타향 = 0; if (T('고향을 등진 자') && (!LIFE.MK || LIFE.MK.homeYears(P, true) >= 3)) loseTrait(P, '고향을 등진 자', '고향에서 세 해를 다시 살았다.'); }
+  if (P.region !== regionOf(P.home)) { yrs('타향'); if (LIFE.MK && T('고향을 등진 자')) LIFE.MK.homeYears(P, false); /* 고향에 다녀간 해를 띄엄띄엄 모아 풀지 않는다. 이어서 세 해를 살아야 풀린다(원장 L-A366) */ if (c.타향 >= 15) gainTrait(P, '고향을 등진 자', '고향을 떠난 지 열다섯 해다.'); } else { c.타향 = 0; if (T('고향을 등진 자') && (!LIFE.MK || LIFE.MK.homeYears(P, true) >= 3)) loseTrait(P, '고향을 등진 자', '고향에서 세 해를 다시 살았다.'); }
   if (P.closed && !P.captivity && !P.jail && P.age >= 50) { yrs('노폐관'); if (c.노폐관 >= 5) gainTrait(P, '은자의 마음', '늘그막에 다섯 해를 문 닫고 보냈다.'); }
   if (P.ach.has('용병') || P.ach.has('정마대전')) gainTrait(P, '전장의 감', '전장의 피비린내를 안다.');
   if ((P.kiyon || 0) >= 3) gainTrait(P, '기연의 아이', '하늘이 세 번 손을 내밀었다.');
@@ -9313,7 +9313,8 @@ function acqYear(P, sch) {
   if (T('홀로 남은 사람') && P.spouse && P.spouse.alive) loseTrait(P, '홀로 남은 사람', '다시 짝을 만났다.');
   if (P.age >= 40 && P.kids >= 1) gainTrait(P, '아비·어미의 이름', '자식이 커 가는 것을 본다.');
   if (c.사경 && P.hurt < 3) { c.사경 = 0; if (P.R() < 0.4) gainTrait(P, '죽다 살아난 몸', '사경을 헤매다 돌아왔다.'); }
-  if (!P.member && P.flags.ronin) { yrs('낭인'); if (c.낭인 >= 10) gainTrait(P, '떠돌이 검', '열 해를 칼 한 자루로 떠돌았다.'); } else if (P.member) { yrs('매임2'); if (c.매임2 >= 5 && T('떠돌이 검')) loseTrait(P, '떠돌이 검', '한곳에 몸을 묶었다.'); }
+  if (!P.member && P.flags.ronin && (P.force || (P.biz || 0) > 0 || P.flags.manor)) { c.낭인 = 0; if (T('떠돌이 검')) loseTrait(P, '떠돌이 검', '한곳에 뿌리를 내렸다.'); } // 세력을 세우거나 가게·장원을 가진 해는 떠돈 해가 아니다(원장 L-A366)
+  else if (!P.member && P.flags.ronin) { yrs('낭인'); if (c.낭인 >= 10) gainTrait(P, '떠돌이 검', '열 해를 칼 한 자루로 떠돌았다.'); } else if (P.member) { yrs('매임2'); if (c.매임2 >= 5 && T('떠돌이 검')) loseTrait(P, '떠돌이 검', '한곳에 몸을 묶었다.'); }
   if (baseOf(P, '학식') >= 130 && P.realm >= 3) gainTrait(P, '문무겸전', '글과 칼을 함께 닦았다.');
   // 잃기(해결)
   if (has('피에 익숙함') && c.lastKill != null && P.year - c.lastKill >= 10) { loseTrait(P, '피에 익숙함', '십 년 동안 칼에 피를 묻히지 않았다.'); c.killBase = P.kills || 0; } // 다시 붙으려면 그 뒤로 다섯 번

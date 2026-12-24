@@ -184,6 +184,7 @@ function applyFx(P, o, c) {
   if (o.grow) for (const [s, r] of Object.entries(o.grow)) i.grow(P, s, r);
   if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1] || '외상', why: o.hurt[2] || c.a.title });
   if (o.flag) for (const k of [].concat(o.flag)) setFlag(P, k);
+  if (o.promote && P.member && i.promote) i.promote(P, o.promote); // 자리를 넘겨받는 결과는 실제 자리를 올린다(원장 L-A337)
   if (o.bond && c.n) c.n.bond = (c.n.bond || 0) + o.bond;
   if (o.rel && c.n) i.meet(P, c.n, o.rel);
   if (o.meet) { const p = PEOPLE[o.meet[0]]; if (p && alive(c.X, o.meet[0])) V2.meetV2(P, p, o.meet[1] || '아는 사람'); }
@@ -210,6 +211,7 @@ V2.arcScene = function* (P, q, mo) {
   const c = { a, i, X, J, P, flag: k => flag(P, k), realm: realmOf(P), job: P.career || null, trait: ns => hasTrait(P, [].concat(ns)), fac: (P.member && (i.facDef(P.member.fid) || {}).n) || '', place: (G.PLACES2[P.place] || {}).n || '', camp: cp, role: roleOf(P, cp), seat: seatOf(P), rank: (P.member && LIFE.rankName && LIFE.rankName(P)) || '' };
   c.n = npcFor(P, a, c);
   if (a.npc && a.npc.keep && a.npc.only && !c.n) return drop('nokeep');
+  if (a.on) a.on(P, c); // 장면이 세상 일을 내 처지(식구·집)에 먼저 내린다(원장 L-A260)
   const opts = (a.opts || []).filter(o => !o.if || o.if(P, c));
   const lead = lines(a.lead, P, c);
   for (const l of lead) i.say(P, l, 'big', mo);

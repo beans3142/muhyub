@@ -26,7 +26,8 @@
   const step = (P, a) => { if (!a || !a.def) return 0; const mx = I().artMax(a.def) || 12; return Math.max(1, Math.min(STEPS, Math.floor((a.sung || 0) / mx * STEPS + 0.0001) || 1)); };
   SY.stepText = (P, a) => a && a.def ? `「${a.def.n}」 ${ORD[step(P, a)]} 초식` : '';
   // 점검하는 무공: 아직 익히는 중인 공격 무공 가운데 등급이 가장 높은 것. 다 익혔으면 주무공
-  const examArt = P => { const X = I(), l = (P.arts || []).filter(a => a.def && !a.lock && (a.def.roles || [a.def.role]).includes('공격') && (a.sung || 0) < (X.artMax(a.def) || 12) - 0.01).sort((x, y) => X.gIdx(y.def.g) - X.gIdx(x.def.g) || (y.sung || 0) - (x.sung || 0)); return l[0] || X.mainArt(P); };
+  // 막 받은 무공(올해·지난해)은 아직 잣대로 삼지 않는다. 오래 익혀 온 것이 있으면 그것으로 견준다(원장 L-A374)
+  const examArt = P => { const X = I(), l0 = (P.arts || []).filter(a => a.def && !a.lock && (a.def.roles || [a.def.role]).includes('공격') && (a.sung || 0) < (X.artMax(a.def) || 12) - 0.01), old = l0.filter(a => a.year == null || a.year < P.year - 1), l = (old.length ? old : l0).sort((x, y) => X.gIdx(y.def.g) - X.gIdx(x.def.g) || (y.sung || 0) - (x.sung || 0)); return l[0] || X.mainArt(P); };
   const myScore = P => { const X = I(), a = examArt(P), mx = a ? X.artMax(a.def) || 12 : 12; return (a ? (a.sung || 0) / mx * 60 : 0) + (P.realm || 0) * 22 + (X.baseOf(P, '근골') + X.baseOf(P, '이해')) / 12 + Math.min(10, (P.age - 9) * 0.6); };
 
   // 고정 또래 셋: 같은 해에 들어온(또는 같은 또래의) 사형제. 점검 때마다 함께 견준다
@@ -91,7 +92,7 @@
     const top = order[0].me ? null : order[0].n;
     // 또래들의 자리(말로). 누가 앞질렀는지
     // 또래의 초식 단계는 내 단계에서 점수 차만큼 앞뒤로(같은 잣대로 견준다)
-    const meNow = myScore(P), myStep = step(P, a), mateStep = n => { let v = Math.max(1, Math.min(STEPS, Math.round(myStep + (n.sk - meNow) / 60 * STEPS))); if ((n.realm || 0) > (P.realm || 0)) v = Math.max(v, myStep); if (n.stpA === a.def.n) v = Math.max(v, n.stp || 1); n.stpA = a.def.n; return (n.stp = v); }; /* 또래의 초식은 뒤로 가지 않고, 나보다 경지가 높으면 나보다 뒤에 있지 않다(2026-12-16 정독: 일류에 오른 사제가 첫째 초식) */
+    const meNow = myScore(P), myStep = step(P, a), mateStep = n => { let v = Math.max(1, Math.min(STEPS, Math.round(myStep + (n.sk - meNow) / 60 * STEPS))); if ((n.realm || 0) > (P.realm || 0)) v = Math.max(v, myStep); if (n.stpA === a.def.n) v = Math.max(v, Math.min(STEPS, (n.stp || 1) + (n._d >= 5 && n.stpY !== P.year ? 1 : 0))); /* 또래도 제 속도로 한 해에 한 초식씩 나아간다. 내가 크게 앞서도 해마다 같은 줄이 되풀이되지 않게(원장 L-A297) */ if (n.sk < meNow && (n.realm || 0) <= (P.realm || 0)) v = Math.min(v, myStep); n.stpA = a.def.n; n.stpY = P.year; return (n.stp = v); }; /* 또래의 초식은 뒤로 가지 않고, 나보다 경지가 높으면 나보다 뒤에 있지 않다(2026-12-16 정독: 일류에 오른 사제가 첫째 초식) */
     const mateLine = list.map(n => `${J(n.name, '은는')} ${ORD[mateStep(n)]}`).join(', ');
     const passed = m.lastMe == null ? [] : list.filter(n => n.sk > meNow && (n.sk - n._d) <= m.lastMe).map(n => n.name);
     m.lastMe = meNow;

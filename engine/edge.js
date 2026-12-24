@@ -375,7 +375,7 @@ EG.forge = function* (P) {
     let c = P.auto ? 0 : yield { ask: '실전이 고친 무공', text, options: opts };
     i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
     if (opts[c] && /스승 .*께 보이고/.test(opts[c][0])) {
-      if (i.check(P, '이해', 55, (T.realm || 0) * 3).ok) { T.bond += 6; a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12); i.say(P, `${J0(T.name, '이가')} 내 손을 한참 보더니 말했다. "버린 수는 버린 대로 두고, 줄인 수는 줄인 대로 써라. 다만 셋째 초식은 다시 넣어라. 그건 살려고 있는 수다." 스승이 짚어 준 대로 고쳤다. 「${old}」${ps(old, '이가')} 내 몸에 더 붙었다.`, 'ok'); P.events.push(`${P.age}세에 스승 ${T.name}과 함께 「${old}」${ps(old, '을를')} 다시 세웠다`); return; }
+      if (i.check(P, '이해', 55, (T.realm || 0) * 3).ok) { T.bond += 6; a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12); i.say(P, `${J0(T.name, '이가')} 내 손을 한참 보더니 말했다. "버린 수는 버린 대로 두고, 줄인 수는 줄인 대로 써라. 다만 셋째 초식은 다시 넣어라. 그건 살려고 있는 수다." 스승이 짚어 준 대로 고쳤다. 「${old}」${ps(old, '이가')} 내 몸에 더 붙었다.`, 'ok'); P.events.push(`${P.age}세에 스승 ${T.name}${ps(T.name, '과와')} 함께 「${old}」${ps(old, '을를')} 다시 세웠다`); return; } // 이름 뒤 조사는 받침을 따른다(원장 L-A185)
       T.bond -= 3; i.say(P, `"누가 책을 네 멋대로 고치라 했느냐." ${J0(T.name, '이가')} 목검으로 내 손등을 쳤다. 결국 책대로 다시 다듬었다.`, 'muted'); c = 1;
     } else if (opts[c] && /책 여백에/.test(opts[c][0])) { a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12 * 0.8); i.say(P, `책 여백이 내 글씨로 까맣게 찼다. 책의 수와 싸움의 수를 번갈아 펼쳤다. 어느 쪽이 맞는지는 다음 싸움이 알려 줄 것이다.`, 'ok'); return; }
     if (c === 0) {
