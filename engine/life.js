@@ -9911,8 +9911,9 @@ function* year(P) {
   const flushSay = upto => { const q = P._sayLater; if (!q || !q.length) return; P._sayLater = q.filter(x => x.m > upto); const pm = P._parkMo; P._parkMo = 0; const goneM = parkedGone(P, q.filter(x => x.m <= upto)); for (const x of q.filter(x => x.m <= upto && !goneM.has(x.m)).sort((a, b) => a.m - b.m)) { if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, x.m); } P._parkMo = pm; };
   const sit = () => sitOf(P); P._sitNow = sit;
   function* park(g, r0) {
-    let r = r0 || step(g);
+    let r = r0 || step(g); const L0 = card(P).lines.length;
     while (!r.done) {
+      { const v0 = r.value; if (P.alive && loopMo < 12 && (P.month || 1) <= loopMo && v0 && v0.ask && Array.isArray(v0.options) && v0.options.length > 1 && P._askM && P._askM.k === P.year * 13 + loopMo && P._askM.n >= 3 && card(P).lines.length === L0) { later.push({ g, q: v0, mo: loopMo + 1, own: [], sit: sit() }); P.month = loopMo; return; } } // 한 달에 갈림길이 셋 찼으면, 아직 말을 꺼내지 않은 해의 일은 다음 달로 넘긴다(v2_gate G5a)
       if (P.alive && (P.month || 1) > loopMo) { const mo1 = P.month, q = P._sayLater || [], own = q.filter(x => x.m === mo1); P._sayLater = q.filter(x => x.m !== mo1); later.push({ g, q: r.value, mo: mo1, own, sit: sit() }); P.month = loopMo; return; }
       const v = yield r.value; r = step(g, v);
     }
