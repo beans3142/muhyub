@@ -90,7 +90,7 @@ function accepted(c) {
   if (mo === 'manual') return { open: [['nar', '{who|이가} 부탁한 것은 낡은 구결 한 권을 함께 풀어 보는 일이었다. 사흘 밤을 등잔 아래서 보냈다.']], go: function* (c) { c.eng.stashBook(P, o.def, 55, `${o.n.name}의 의뢰`); o.n.bond += 10; reveal(c); finish(c); } };
   if (mo === 'fakebook') return { open: [['nar', '{who|이가} 보따리를 풀었다. 「전대 고수가 남긴 구결」이라며 책 한 권을 내밀었다. 값은 {pay}이라 했다.']], go: function* (c) {
     const i = I(), ok = i.check(P, '학식', 55, P.realm * 3 + (c.see ? 10 : 0)).ok;
-    if (ok) i.say(P, A().render(c, [['nar', '셋째 장에서 기를 거꾸로 돌리라는 대목이 나왔다. 그대로 돌리면 단전이 상한다.'], ['me', '', M(c, '이 대목대로 돌리면 사람이 죽네.', '이 대목대로 돌리면 사람이 죽소.', '이 대목대로 돌리면 사람이 죽습니다.')], ['nar', '{who|은는} 책을 낚아채 보따리에 넣더니 뒤도 안 보고 나갔다.']]), 'ok');
+    if (ok) i.say(P, A().render(c, [['nar', '셋째 장에서 기를 거꾸로 돌리라는 대목이 나왔다. 그대로 돌리면 단전이 상한다. 그 대목을 손톱으로 눌러 {who}의 코앞에 돌려놓았다.'], ['nar', '{who|은는} 읽지도 않고 책을 낚아채 보따리에 넣더니 뒤도 안 보고 나갔다.']]), 'ok');
     else { const cost = Math.min(P.wealth, o.pay); P.wealth -= cost; i.say(P, A().render(c, [['nar', `책값으로 ${i.money(cost)}을 치렀다.`], ['nar', '석 달 뒤 셋째 장의 대목을 돌리다 단전이 저려 왔다. 그제야 종이를 다시 보았다. 일부러 낡게 만든 종이였다.']]), 'ng'); }
     reveal(c); finish(c);
   } };
