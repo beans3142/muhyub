@@ -32,7 +32,7 @@ const ctx = (P, t) => {
 const put = (c, key, s) => { c.label[key] = s; c.label[key + 'Y'] = s + ((s.charCodeAt(s.length - 1) - 0xac00) % 28 ? '이었다' : '였다'); };
 function who(c, key, role, o = {}) {
   const q = {}; if (o.sex) q.sex = o.sex; if (o.name) q.name = o.name;
-  const n = I().makeNpc(c.P, role, o.d || [-2, 0], q); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org;
+  const n = I().makeNpc(c.P, role, o.d || [-2, 0], q); if (o.age) n.age = o.age; if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; G.LIFE.ACT.join(c.P, n);
   c.cast[key] = n; put(c, key, o.named === false ? role : n.name); return n;
 }
 // 앞 이야기에 나온 그 사람을 다시 앉힌다. 모르면 같은 자리의 새 사람이다

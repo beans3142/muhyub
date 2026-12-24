@@ -252,7 +252,7 @@ function ensureCast(P) {
   if (T && !elders(P).length && P.R() < 0.5 && P.age >= 11) {
     const fem = P.R() < 0.3, n = i.makeNpc(P, fem ? '사고' : '사숙', [0, 2], { band: [Math.max(1, (T.realm || 2) - 1), Math.min(6, (T.realm || 2))], martial: true, keep: true, sex: fem ? 'f' : 'm' });
     n.org = f.n; n.fid = f.id; n.sex = fem ? 'f' : 'm'; n.age = Math.max(36, (T.age || 50) - 2 - Math.floor(P.R() * 8));
-    if (f.lad === 'sect' && f.rel === '도' && /[진인도장자]$/.test(T.name || '')) n.name = LIFE.religiousName(P, f, true, LIFE.kinGen(P, f, Math.max(0, (P.member.gen || 3) - 1))); /* 사부가 도호로 불리는 문파면 사숙도 도호로(2026-12-09) */
+    if (f.lad === 'sect' && f.rel === '도' && /[진인도장자]$/.test(T.name || '')) n.secular = n.secular || n.name, n.name = LIFE.religiousName(P, f, true, LIFE.kinGen(P, f, Math.max(0, (P.member.gen || 3) - 1))); /* 사부가 도호로 불리는 문파면 사숙도 도호로(2026-12-09) */
     const call = LIFE.sectCall(P, n, 1); n.role = call; /* 사부의 사제는 사숙, 사매는 사고(2026-12-09 사용자: 사고·사저 같은 말도 있다) */
     i.meet(P, n, '사문 어른'); n.bond = Math.max(n.bond || 0, 8); n.rpCast = P.year;
     say(P, `사부 ${T.name}의 ${fem ? '사매' : '사제'}, ${call} ${J(n.name, '이가')} 산문에 돌아왔다. 연무장을 한 바퀴 돌며 아이들 칼을 하나하나 보았다. 내 앞에서는 한참 서 있다 갔다.`, 'bond');

@@ -23,6 +23,23 @@ function slots(ctx, s) {
     return p ? J(v, p) : v;
   });
 }
+// 대사마다 말한 사람을 화면에 알려 준다. 화면(ui/core.js dlg)은 문장에서 화자를 짐작하기 전에 여기를 먼저 본다.
+// 짐작에만 기대서 「상대는 옥운이었다」의 「상대」가 사람 이름이 되고, 그 이름의 엉뚱한 얼굴이 섰다(2026-12-25)
+L.SAID = [];
+function noteSaid(ctx, who, t) {
+  let label = '나', n = null;
+  if (who !== 'me') {
+    n = (ctx.cast && ctx.cast[who]) || null;
+    const d = Object.getOwnPropertyDescriptor(ctx.label, who), v = d && !d.get ? ctx.label[who] : null; // 처음 한 번만 이름을 붙이는 호칭(get)은 읽으면 글이 바뀌므로 이름을 쓴다
+    label = v || (n && n.name) || (d && d.get ? null : v); if (!label) return;
+  }
+  L.SAID.push({ t: ctx.fix ? ctx.fix(t) : t, who: String(label), n }); if (L.SAID.length > 300) L.SAID.splice(0, 100);
+}
+// 우리 문파 사람으로 세운 손님 역에게 소속과 도호·법명을 준다(이름을 글에 쓰기 전에 부른다)
+S.join = (P, n) => {
+  const f = P.member && I().facDef(P.member.fid); if (!f || !n || n.fid || n.org !== f.n) return n;
+  n.fid = f.id; if (L.sectKinName) L.sectKinName(P, n, n.role); return n;
+};
 function beat(ctx, b, st) {
   if (typeof b === 'function') b = b(ctx);
   if (!b) return '';
@@ -41,6 +58,7 @@ function beat(ctx, b, st) {
     head = who === 'me' ? (ask ? '내가 물었다. ' : '내가 말했다. ') : ctx.label[who] ? `${I().J(ctx.label[who], '이가')} ${ask ? '물었다' : '말했다'}. ` : '';
   }
   st.prev = who; st.seen.add(who); st.talk = st.talk.filter(x => x !== who).concat(who).slice(-2);
+  noteSaid(ctx, who, slots(ctx, t));
   // 남의 말에는 보이지 않는 표식(U+2060)을 붙여 화면이 내 말과 남의 말을 가른다
   return `${head}"${who === 'me' ? '' : '\u2060'}${slots(ctx, t)}"`;
 }
@@ -192,6 +210,8 @@ S.run = function* (P, t, month) {
     if (P._actMo && P._actMo in h.mo) ctx.mo = P._actMo; // 점검 도구용
   }
   if (h.prep) h.prep(ctx);
+  // 「저쪽 스승」은 이 장면에 나온 다른 문파 제자와 같은 문파 사람이다
+  { const l = Object.values(ctx.cast || {}).filter(Boolean), o = l.find(n => n._other); if (o) for (const n of l) if (!n.fid && !n.org && /^(저쪽|그의 사부|이웃 문파|상대 문파)/.test(n.role || '')) { n.fid = o.fid; n.org = o.org; } }
   P.used[t.id] = (P.used[t.id] || 0) + 1; P.usedYear[t.id] = P.year;
   // 제목을 본 해(titleY)는 적지 않는다: 그걸 적으면 「본 제목은 열두 해 동안 뺀다」(engine/life.js 후보 고르기)에 걸려 명절이 한 생에 여덟 살 한 번만 왔다(2026-12-20 측정).
   // 이 형식의 사건은 제 간격(gap)·횟수(max)를 따르고, 지난번을 기억해 다른 일로 오기 때문에 다시 와도 같은 글이 아니다
