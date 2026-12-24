@@ -91,6 +91,7 @@ const homeKin = (P, n) => !n.apart && !n.missing && n.home && n.home === P.place
 /* after: 일을 함께 치른 끝에 붙는 말. 만날 때 하는 인사(「오랜만이네」「어, 왔냐」)는 뺀다(2026-12-17 정독: 석 달 빚을 함께 갚은 끝에 「오랜만이네.」) */
 const GREET = /왔냐|오랜만|왔어\?|오셨습니까|다녀오셨|일어났느냐|또 너냐|무슨 일이십니까|왜 왔어|할 말 (없으면|있으면)|얼굴 보기 힘들|아는 척하지|어찌 지내나|별일 없지|평안하셨|^"…뭐야|^"…예\."|피곤하다|물 좀 길어|어디 갔다 왔느냐|손 씻고|늦었잖아|밥은\?|이번엔 오래 있어|수련은 하고 있느냐|손 내밀어 봐라|무엇을 익히느냐|무엇을 배웁니까|뭘 합니까/;
 function voice(P, n, after) {
+  if (after && LIFE.NV && (n.bond || 0) >= 20) { const w = LIFE.NV.word(P, n, '옛_정'); if (w) return w; } /* 함께 일을 치른 끝의 한마디는 그 사람의 성격대로(data/say/old.js) */
   if (after) { const v = voice(P, n); if (!GREET.test(v)) return v; const v2 = voice(P, n); return GREET.test(v2) ? '' : v2; }
   const s = stage(n); let pool;
   if (homeKin(P, n)) { const pool = HOME_VOICE[has(n, ['형제자매']) ? 'sib' : 'parent'][s], c = has(n, ['형제자매']) ? '' : (s >= 2 ? P.name : ''); const l = pk(P, pool.filter(l => c || !l.includes('{c}'))); return c ? l.replace(/\{c\}/g, c) : l; }
