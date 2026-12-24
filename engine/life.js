@@ -1065,7 +1065,7 @@ function bodyNote(P) {
   for (const b of Object.keys(BRANCH)) for (const [st] of BRANCH[b]) {
     const lv = lvOf(baseOf(P, st));
     if (bw[st] == null) { bw[st] = lv; continue; }
-    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + BODY_HINT[st], 'muted'); } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, ((P.plan === '폐관' || P.closed) && /아이|사람|건달|장터|물동이/.test(BODY_FELT[st] || '') ? BODY_FELT_SOLO[st] : BODY_FELT[st]) || '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
+    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + BODY_HINT[st], 'muted'); } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, (P.captivity || P.jail ? '' : (P.plan === '폐관' || P.closed) && /아이|사람|건달|장터|물동이/.test(BODY_FELT[st] || '') ? BODY_FELT_SOLO[st] : BODY_FELT[st]) || '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
   }
 }
 // ---------- 인물(상대) ----------
@@ -1250,6 +1250,7 @@ function clanSurOf(role, opts) {
 LIFE.clanSurOf = clanSurOf;
 function makeNpc(P, role, d, opts = {}) {
   { const fk = Object.keys(FOREIGN_NAME).find(k => (role || '').includes(k) || (opts.fac && opts.fac.n === k)); if (fk && !opts.name) { const sx = opts.sex || (P.R() < 0.85 ? 'm' : 'f'); opts = Object.assign({}, opts, { sex: sx, name: pk(P, FOREIGN_NAME[fk][sx]) }); } }
+  if (!opts.sex && /(?:^| )(?:사제|형님)$/.test(role || '')) opts = { ...opts, sex: 'm' }; else if (opts.sex) role = sibBySex(role, opts.sex); // 「사제 옥화」가 여자였다
   if(!opts.sex&&/하녀|시녀|기녀|누이|아가씨|규수|처녀/.test(role||''))opts={...opts,sex:'f'};
   // 초절정 이상인 내 맞수는 그 경지의 자리에 앉은 사람으로 만든다(rivalSeat). 경지는 그 자리 폭이 정하고, 현경은 천하제일을 다투는 셋만
   if (!opts.band && !opts.seated && RIVAL_ROLE.test(role || '') && P.realm >= 5) {
@@ -1941,7 +1942,11 @@ function makeEpithet(P, src) {
 // 특성의 bond: rate는 호감이 쌓이는 속도, start는 처음 만날 때 호감(9-26)
 // 2026-12-15 특성 감사: bond{when}의 조건을 버려 오만(적대 인연 ×2)이 모든 사람과 두 배 빨리 친해졌다. 조건이 붙은 것은 그 자리에서만 쓴다
 function bondRate(P, when) { return fxAll(P, 'bond').reduce((x, b) => x * ((b.when || null) === (when || null) ? (b.rate || 1) : 1), 1); }
+// 사형제의 호칭은 그 사람의 성별을 따른다
+const SIB_M = { 사저: '사형', 사매: '사제' }, SIB_F = { 사형: '사저', 사제: '사매' };
+function sibBySex(r, sex) { return typeof r === 'string' ? r.replace(/(^| )(사형|사저|사제|사매)$/, (m, sp, k) => sp + ((sex === 'f' ? SIB_F[k] : sex === 'm' ? SIB_M[k] : null) || k)) : r; } // 「같은 반 사제」처럼 앞말이 붙어도 맞춘다
 function meet(P, n, rel) {
+  rel = sibBySex(rel, n.sex); n.role = sibBySex(n.role, n.sex);
   // 맞수는 처음 붙어서 승부가 나지 않은 사람이다(2026-12-09 사용자: 지금은 대충 맞수인가). 크게 이기거나 진 상대, 겨뤄 보지도 않은 사람은 아는 사람으로 남는다
   if (LIFE.CN) rel = LIFE.CN.rel(P, n, rel); // 사귐은 내가 고른 때에만(engine/consent.js)
   if(rel==='맞수'&&n.rels?.some(r=>['수하','제자'].includes(r)))rel='아는 사람';
@@ -4023,7 +4028,7 @@ function compactScene(base, scene, again) {
   return String(scene || base || '');
 }
 // 글 속 철이 이 달과 맞는가(2026-12-09 143세 생: 7월·9월에 눈 위 발자국, 7월에 복숭아꽃이 한창, 6~7월에 겨울 보급)
-const SN_WIN = /눈 위에|눈이 (발목|무릎|쌓|내리|펑펑|녹지)|눈밭|고드름|함박눈|첫눈|눈보라|겨울 보급|겨우내|섣달/, SN_SPR = /복숭아꽃|살구꽃|벚꽃|꽃이 한창|매화가 (피|핀)/, SN_RAIN = /장맛비|장마/;
+const SN_WIN = /눈 위에|눈이 (발목|무릎|쌓|내리|펑펑|녹지)|눈밭|고드름|함박눈|첫눈|눈보라|한겨울|눈 속에|겨울 보급|겨우내|섣달/, SN_SPR = /복숭아꽃|살구꽃|벚꽃|꽃이 한창|매화가 (피|핀)/, SN_RAIN = /장맛비|장마|매미/;
 function seasonOk(P, txt) {
   const m = P.month; if (!m || typeof txt !== 'string') return true;
   if (SN_WIN.test(txt) && m >= 4 && m <= 10) return false;
@@ -4952,6 +4957,8 @@ function scheduleOf(P) {
   const cnt = {}; for (const a of out) cnt[a] = (cnt[a] || 0) + 1;
   if (!P.arts.length) { cnt.생업 = (cnt.생업 || 0) + (cnt.수련 || 0) + (cnt.운기 || 0) + (cnt.폐관 || 0); delete cnt.수련; delete cnt.운기; delete cnt.폐관; if (P.age < 15) { cnt.놀이 = (cnt.놀이 || 0) + (cnt.생업 || 0); delete cnt.생업; } }
   if (!P.force) delete cnt.세력;
+  // 팔려 가거나 붙잡히거나 옥에 갇힌 해에는 바깥일이 없다. 수련과 운기만 밤에 남고 나머지는 시키는 일이다. 매인 해에 「봇짐 하나로 한 해를 떠돌았다」「떠돌다 보니 태산에 머물게 되었다」가 나왔다
+  if (P.captivity || P.jail) { const keep = a => ['수련', '운기'].includes(a) && cnt[a], c2 = {}; for (const a of out) { const k = keep(a) ? a : '노역'; c2[k] = (c2[k] || 0) + 1; } return { cnt: c2, list: out.map(a => keep(a) ? a : '노역') }; }
   return { cnt, list: out };
 }
 // ---------- 내공의 성질(12단계 5장) ----------
@@ -9093,10 +9100,10 @@ function acqYear(P, sch) {
   const c = P.cnt || (P.cnt = {}), has = n => P.traits.some(t => t.n === n);
   if (!P.deeds) P.deeds = {};
   const yr1 = k => (c[k] = (c[k] || 0) + 1);
-  if (P.closed) yr1('폐관'); if (sch.cnt.유람 || sch.cnt.탐색) yr1('유람'); if (P.flags.hidden) yr1('은거');
+  if (P.closed && !P.captivity && !P.jail) yr1('폐관'); if (sch.cnt.유람 || sch.cnt.탐색) yr1('유람'); if (P.flags.hidden) yr1('은거');
   if (P.career) { c['업:' + P.career] = (c['업:' + P.career] || 0) + ((sch.cnt.생업 || 0) ? 1 : 0); }
   const fedByKin = P.age < 15 && familyOf(P).some(b => b.alive && !b.missing && b.rels.some(r => ['아버지', '어머니'].includes(r)));
-  if (P.wealth < 1 && !P.member && !fedByKin) { yr1('굶주림'); c.배부름 = 0; /* 굶은 장면 없이 「두 해를 굶주렸다」 특성만 생겼다(2026-12-17 정독). 굶은 해는 한 줄로 남긴다. 해마다 굶는 처지면 처음 두 해와 그 뒤 몇 해에 한 번만 */
+  if (P.wealth < 1 && !P.member && !fedByKin && !P.captivity && !P.jail) { yr1('굶주림'); c.배부름 = 0; /* 굶은 장면 없이 「두 해를 굶주렸다」 특성만 생겼다(2026-12-17 정독). 굶은 해는 한 줄로 남긴다. 해마다 굶는 처지면 처음 두 해와 그 뒤 몇 해에 한 번만 */
     if (c.굶주림 <= 2 || c.굶주림 % 6 === 0) say(P, P.closed ? fresh(P, 'hungerClosed', ['석실에 들인 쌀이 일찍 떨어졌다. 남은 달은 물과 솔잎으로 버텼다.', '문을 걸기 전에 쌓아 둔 양식이 반도 못 가 바닥났다. 운기로 허기를 눌렀다.', '석실 밖에 놓이던 밥그릇이 어느 날부터 비어 있었다. 줄여 먹고 또 줄여 먹었다.']) : fresh(P, 'hunger', ['주머니가 빈 한 해였다. 하루 한 끼로 버틴 날이 많았다.', '끼니를 건너뛰는 날이 늘었다. 밤이면 배가 고파 잠이 오지 않았다.', '남의 잔칫집 뒷문을 기웃거린 날도 있었다. 배고픔은 부끄러움보다 셌다.', '굶는 것에도 요령이 붙었다. 물을 많이 마시고 일찍 누웠다.', '보리죽 한 그릇을 둘로 나눠 먹는 날이 이어졌다.']), 'muted'); } else { c.굶주림 = 0; c.배부름 = (c.배부름 || 0) + 1; }
   if (P.pur < 60) yr1('탁기'); else if (P.pur >= 80) c.탁기 = 0;
   if (P.fame >= 5e5) yr1('명성'); else c.명성 = 0;
@@ -9204,7 +9211,7 @@ function acqYear(P, sch) {
   if (relPeople(P, ['의형제']).length >= 2) gainTrait(P, P.sex === 'f' ? '의리의 여걸' : '의리의 사나이', P.sex === 'f' ? '의자매·의남매가 둘이 되었다.' : '의형제가 둘이 되었다.');
   if (T('원한')) { yrs('원한년'); if (c.원한년 >= 10) gainTrait(P, '복수귀', '십 년을 원수만 생각하며 살았다.'); } else { c.원한년 = 0; if (T('복수귀')) loseTrait(P, '복수귀', '원수가 사라지자 살아갈 까닭이 흐려졌다.'); } // 원한이 풀리면 햇수도 처음부터(2026-12-03 QA: 새 원수 한 해 만에 '십 년을 원수만')
   if (P.region !== regionOf(P.home)) { yrs('타향'); if (c.타향 >= 15) gainTrait(P, '고향을 등진 자', '고향을 떠난 지 열다섯 해다.'); } else { c.타향 = 0; if (T('고향을 등진 자') && (!LIFE.MK || LIFE.MK.homeYears(P, true) >= 3)) loseTrait(P, '고향을 등진 자', '고향에서 세 해를 다시 살았다.'); }
-  if (P.closed && P.age >= 50) { yrs('노폐관'); if (c.노폐관 >= 5) gainTrait(P, '은자의 마음', '늘그막에 다섯 해를 문 닫고 보냈다.'); }
+  if (P.closed && !P.captivity && !P.jail && P.age >= 50) { yrs('노폐관'); if (c.노폐관 >= 5) gainTrait(P, '은자의 마음', '늘그막에 다섯 해를 문 닫고 보냈다.'); }
   if (P.ach.has('용병') || P.ach.has('정마대전')) gainTrait(P, '전장의 감', '전장의 피비린내를 안다.');
   if ((P.kiyon || 0) >= 3) gainTrait(P, '기연의 아이', '하늘이 세 번 손을 내밀었다.');
   if ((c.영약 || 0) >= 3) gainTrait(P, '영약이 밴 몸', '영약 세 알이 몸에 배었다.');
@@ -9735,7 +9742,7 @@ function* year(P) {
   // 폐관(9-20): 생로병사와 세계의 큰일 말고는 사건이 오지 않는다
   // 이어지던 연계 이야기가 있으면 그 이야기를 매듭지은 뒤에 문을 건다(2026-12-08: 폐관 중에 현상금 사냥·비급 쟁탈이 계속 돌았다)
   const closed = P.closed = !!P.captivity || !!P.jail || (P.plan === '폐관' && !!sch.cnt.폐관 && !inChain);
-  if (closed && !P.jail) { P.closedYears = (P.closedYears || 0) + 1; if (P.closedYears >= 3) addAch(P, '폐관 수련'); } else P.closedYears = 0;
+  if (closed && !P.jail && !P.captivity) { P.closedYears = (P.closedYears || 0) + 1; if (P.closedYears >= 3) addAch(P, '폐관 수련'); } else P.closedYears = 0;
   // 그해의 큰 일들을 달에 나눠 놓는다
   const plan = {}; const put = (m, f) => { if (!closed && !(P.chain && !P.chain.paused)) (plan[m] = plan[m] || []).push(f); };
   const closedTpl = {}; const put0 = (m, t) => { closedTpl[m] = t; };
@@ -9993,7 +10000,7 @@ function yearLine(P, sch) {
   if (P.lastYearLine === key && P.year - (P.lastYearLineY || 0) < 5) return null;
   P.lastYearLine = key; P.lastYearLineY = P.year;
   const m = mainArt(P), c = P.career && careerDef(P.career);
-  const t = { 수련: m ? `이해에는 「${m.def.n}」 수련에 매달렸다.` : pk(P, ['이해에는 몸을 단련했다.', '새벽마다 돌을 지고 산길을 오르내렸다.', '이해에는 맨손으로 기둥을 치며 몸을 다졌다.', '무공은 없어도 몸은 놀리지 않았다. 해마다 힘이 붙는다.']), 운기: '이해에는 운기조식으로 기를 다스렸다.', 폐관: '문을 걸어 잠그고 폐관했다.', 생업: c ? pk(P, [`이해에는 ${c.n} 일에 힘썼다.`, `${c.n} 일로 한 해가 갔다.`, `이해에도 ${c.n} 일을 놓지 않았다.`, `손에 익은 ${c.n} 일로 한 해를 났다.`].filter(x => x !== P.flags.workLine)) : null, /* 같은 줄 되풀이 막기(2026-12-16 정독: 「이해에는 도둑 일에 힘썼다」 여섯 번) */ 유람: '이해에는 강호를 떠돌았다.', 협행: '이해에는 어려운 사람들을 도우며 다녔다.', 의뢰: '이해에는 의뢰를 맡아 길 위에서 보냈다.', 글공부: hasTrait(P,'문맹')?'이해에는 글자를 듣고 따라 쓰며 공부했다.':'이해에는 글을 읽고 썼다.', 가족: P.age < 15 ? null : '이해에는 가족과 함께 지냈다.', 놀이: null, 세력: P.force ? `이해에는 ${J(P.force.name, '을를')} 돌보았다.` : null }[top[0]];
+  const t = { 수련: m ? `이해에는 「${m.def.n}」 수련에 매달렸다.` : pk(P, ['이해에는 몸을 단련했다.', '새벽마다 돌을 지고 산길을 오르내렸다.', '이해에는 맨손으로 기둥을 치며 몸을 다졌다.'].concat(P.arts.length ? [] : ['무공은 없어도 몸은 놀리지 않았다. 해마다 힘이 붙는다.'])), 운기: '이해에는 운기조식으로 기를 다스렸다.', 폐관: '문을 걸어 잠그고 폐관했다.', 생업: c ? pk(P, [`이해에는 ${c.n} 일에 힘썼다.`, `${c.n} 일로 한 해가 갔다.`, `이해에도 ${c.n} 일을 놓지 않았다.`, `손에 익은 ${c.n} 일로 한 해를 났다.`].filter(x => x !== P.flags.workLine)) : null, /* 같은 줄 되풀이 막기(2026-12-16 정독: 「이해에는 도둑 일에 힘썼다」 여섯 번) */ 유람: '이해에는 강호를 떠돌았다.', 협행: '이해에는 어려운 사람들을 도우며 다녔다.', 의뢰: '이해에는 의뢰를 맡아 길 위에서 보냈다.', 글공부: hasTrait(P,'문맹')?'이해에는 글자를 듣고 따라 쓰며 공부했다.':'이해에는 글을 읽고 썼다.', 가족: P.age < 15 ? null : '이해에는 가족과 함께 지냈다.', 놀이: null, 세력: P.force ? `이해에는 ${J(P.force.name, '을를')} 돌보았다.` : null }[top[0]];
   if (t && top[0] === '생업') P.flags.workLine = t;
   return t ? (LIFE.D ? LIFE.D.vary(P, top[0], t) : t) : null;
 }

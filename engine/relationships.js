@@ -162,7 +162,7 @@ R.influence = function(P,n,kind,strength=1) {
 const TOPICS=[
  {id:'practice',text:'초식 하나가 늘 같은 곳에서 끊긴다',need:(P,n)=>(n.realm||0)>0},
  {id:'place',text:'맡은 자리와 하고 싶은 공부 사이에서 망설인다',need:(P,n)=>!!n.fid},
- {id:'family',text:'집안에 부칠 돈이 모자라 걱정이다',need:(P,n)=>!n.v2id&&!/장문|가주|교주|원로|장로|총관/.test(n.role||'')&&(n.seatLv||0)<4&&(n.wealth||0)<100},
+ {id:'family',text:'집안에 부칠 돈이 모자라 걱정이다',need:(P,n)=>!n.v2id&&(n.age||20)>=16&&!/장문|가주|교주|원로|장로|총관/.test(n.role||'')&&(n.seatLv||0)<4&&(n.wealth||0)<100},
  {id:'choice',text:'앞으로 어떤 길을 걸어야 할지 망설인다',need:()=>true},
  {id:'past',text:'지난 실수를 누구에게도 말하지 못했다',need:(P,n)=>R.state(P,n).trust>=35}
 ];

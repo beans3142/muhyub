@@ -259,6 +259,7 @@ RP.open = function (P, q, taken) {
     if (!ok) continue;
     let label; try { label = fill(val(x.label, c), c); } catch (e) { continue; }
     if (!label || have.has(label)) continue;
+    if (!c.member && /(?:^|[( ]|내 |우리 )사문(?:에 |을 |의 | 어른| 일| 몰래| 허락| 이름| 체면| 녹봉)|사형제들/.test(label) && !/(?:네|그|그대|당신|남의|옛|떠난|나온) 사문/.test(label) && !/사문/.test(c.txt)) continue; // 사문 없는 몸이 사문에 글을 보내고 사형제들에게 물었다
     if (/닭|깃털|강아지|고양이|제자(에게|를|가)|첫 판 상대/.test(label) && !new RegExp((label.match(/닭|깃털|강아지|고양이|제자|첫 판 상대/) || [''])[0].replace('깃털', '깃털|닭|새').replace('첫 판 상대', '제자')).test(c.txt)) continue; // 다른 글로 바뀐 사건에 그 글에 없는 짐승이나 제자를 끌어들이지 않는다
     if (c.known && /^(mt|mtx|mk|mf|md|mo|mg|ms)_/.test(x.id) && !x.knownOk) continue; // 처음 만난 사람에게 하는 수(4차 검수 p10)
     if (c.lover && /^ro_(askheart|later|rival|rumor|u_)/.test(x.id)) continue; // 이미 맺은 사이에 고백 전 수

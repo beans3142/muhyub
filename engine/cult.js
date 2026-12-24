@@ -283,7 +283,7 @@ function* gwanYear(P, f) {
   gwanGrow(P, g);
   // 배움: 한 해에 하나쯤, 시험과는 따로
   if (P.R() < 0.6) {
-    const left = GWAN.filter(x => !(g.seen || []).includes(x[0])), e = left.length ? left[0] : pk(P, GWAN); (g.seen = g.seen || []).push(e[0]);
+    const fit = GWAN.filter(x => !LIFE.seasonOk || LIFE.seasonOk(P, x[2])), left = fit.filter(x => !(g.seen || []).includes(x[0])), e = left.length ? left[0] : pk(P, fit); /* 한여름에 한겨울 설산 행군이 왔다 */ (g.seen = g.seen || []).push(e[0]);
     const p = gwanPeer(P, f), fill = s => s.replace(/\{p\}(가|이|는|은|를|을|와|과|다)?(?![가-힣])/g, (_, j) => j ? I().J(p.name, { 가: '이가', 이: '이가', 는: '은는', 은: '은는', 를: '을를', 을: '을를', 와: '과와', 과: '과와', 다: '이다' }[j]) : p.name).replace(/\{p\}/g, p.name); // 조사 아닌 말이 붙은 {p}(보다 등)도 이름으로 채운다 // 받침 따라 조사(2026-12-13 QA: 「형운가 눈 속에」)
     const c = yield { ask: '마도관의 배움', text: fill(e[2]), who: p, options: e[3].map(o => [fill(o[0]), o[1]]) };
     const own = rpOwn(P, e[3].map(o => fill(o[0])), c);

@@ -80,7 +80,7 @@ S.peer = (P, o = {}) => {
   return n;
 };
 // 수련을 맡은 윗사람: 소속에 따라 부르는 말이 다르다
-S.elderWord = b => ({ sect: '사숙', monk: '사숙', clan: '교두', cult: '향주', bandit: '두령', gang: '형님', gov: '교관', merc: '표두' })[b] || '어른';
+S.elderWord = (b, sex, me) => ({ sect: sex === 'f' ? '사고' : '사숙', monk: sex === 'f' ? '사고' : '사숙', clan: '교두', cult: '향주', bandit: '두령', gang: sex === 'f' ? (me === 'f' ? '언니' : '누님') : me === 'f' ? '오라버니' : '형님', gov: '교관', merc: '표두' })[b] || '어른';
 // 같은 소속 동료끼리 말씨: 정파·불가는 배분(먼저 든 사람이 위), 나머지는 나이로. 다섯 살 넘게 위면 윗사람
 S.senior = (P, n, b) => (b === 'sect' || b === 'monk') ? (n.age || 0) > P.age : (n.age || 0) - P.age >= 5;
 // 정파·불가의 동료 호칭: 위면 사형·사저, 아래면 사제·사매

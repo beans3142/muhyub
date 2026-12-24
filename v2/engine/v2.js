@@ -64,7 +64,7 @@ function freshName(P, old) {
   return null;
 }
 // v1이 지은 사문 동료와 어릴 적 동무 자리에 설계한 또래를 앉힌다(성별과 이름 끝 받침이 같은 사람으로, 조사가 어긋나지 않게)
-const MATE_ROLE = /^(동료|같은 항렬 동문|같은 반 사제|사제|사형|사저|사매|이대 사형|동기|동문)$/, KID_ROLE = /^(동무|어릴 적 동무|어릴 적 골목대장|골목대장)$/;
+const MATE_ROLE = /^(동료|같은 항렬 동문|같은 반 (?:사제|사매|사형|사저)|사제|사형|사저|사매|이대 사형|동기|동문)$/, KID_ROLE = /^(동무|어릴 적 동무|어릴 적 골목대장|골목대장)$/;
 function castPeer(P, X, b) {
   b._v2cast = true;
   const rc = P.v2.castY || (P.v2.castY = {}); const used = new Set((P.bonds || []).filter(x => x.v2id).map(x => x.v2id).concat(Object.keys(rc).filter(k => rc[k] >= P.year - 1))), by = P.year - P.age;

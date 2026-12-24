@@ -242,6 +242,7 @@
     if (!n) return '없는 사람';
     if (!V.alive(n)) return '죽은 사람';
     if (n.missing) return '행방불명';
+    if (n.captiveWith && n.home !== P.place) return '그곳에 매인 사람'; // 산동 기루에 두고 온 사람이 섬서의 기루에서 귓속말을 했다
     if (n.storyOnly) return '이야기 속 사람';
     if (o.speak !== false && n.beast) return '짐승';
     if (o.rel && !(n.rels || []).includes(o.rel)) return `${o.rel} 기록 없음`;

@@ -655,7 +655,7 @@ const ACTS = [
   { k: 'test', t: '제자의 실력을 시험한다', need: (P, n) => has(n, ['제자']) && (n.realm || 0) >= 1 && (P.hurt || 0) < 2 },
   { k: 'home', t: '집안일을 의논한다', need: (P, n) => has(n, ['배우자']) },
   { k: 'woo', t: '마음을 전한다', need: (P, n) => !!LIFE.CN && LIFE.CN.canWoo(P, n) },
-  { k: 'cutoff', t: '더는 찾아오지 말라고 한다', need: (P, n) => !!LIFE.CN && LIFE.CN.canCut(P, n) },
+  { k: 'cutoff', t: '이제 서로 발길을 끊자고 말한다', need: (P, n) => !!LIFE.CN && LIFE.CN.canCut(P, n) },
   { k: 'date', t: '만나러 간다', need: (P, n) => has(n, ['정인', '마음에 둔 사람', '혼약']) && P.age >= 15 && !!I().loveStep && n.dateY !== P.year },
 ];
 // 원수에게만 있는 동사. 원수는 「찾아가 이야기」를 하지 않는다(canVisit이 막는다). 대신 이 셋만 있다
