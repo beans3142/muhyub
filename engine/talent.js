@@ -336,7 +336,7 @@ function* prodRevealYear(P) {
   // 명문: 집안 어른이 짚어 본다
   if (!F.prod && hf && P.age >= 3 && P.age <= 8 && P.R() < 0.45) {
     const e = houseElder(P, hf), who = e.kinWord ? `${e.kinWord} ${e.name}` : nm(e);
-    const lead = `${P.age}살 되던 해, ${hf.n}의 ${e.houseRole || e.role || '어른'}인 ${X.J(who, '이가')} 마당에서 뛰노는 나를 불러 세웠다. 내 손목과 어깨, 등뼈 마디를 하나하나 짚어 내려가던 손이 허리께에서 멈췄다. 한참 말이 없더니 문을 닫고 집안 어른들을 불러 모았다. "…하늘이 무(武)를 위해 낸 몸이다. 내 눈이 틀렸기를 바랄 정도다."`;
+    const lead = `${LIFE.ageWord(P.age)} 되던 해, ${hf.n}의 ${e.houseRole || e.role || '어른'}인 ${X.J(who, '이가')} 마당에서 뛰노는 나를 불러 세웠다. 내 손목과 어깨, 등뼈 마디를 하나하나 짚어 내려가던 손이 허리께에서 멈췄다. 한참 말이 없더니 문을 닫고 집안 어른들을 불러 모았다. "…하늘이 무(武)를 위해 낸 몸이다. 내 눈이 틀렸기를 바랄 정도다."`;
     const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '집안의 결정', text: lead, who: e, major: true, options: [['숨긴다', '집안 어른 몇만 알고 바깥에는 평범한 아이로 키운다. 들키면 시끄럽다'], ['알린다', '집안의 이름이 오르지만, 경쟁 문파와 맞선 편이 일찍 움직인다']] };
     X.say(P, lead, 'big');
     nameIt(P, t, `${X.J(who, '이가')} 내 몸을 이렇게 불렀다:`);
@@ -352,7 +352,7 @@ function* prodRevealYear(P) {
     if (P.age < 10 || F.prodHideY > P.year - 4) return;
     const young = P.realm >= 3 && P.age <= 20, famed = (P.fameMax || 0) >= 1500;
     if (P.R() >= 0.04 + (young ? 0.25 : 0) + (famed ? 0.3 : 0)) return;
-    const why = young ? `${P.age}살에 ${X.REALMS[P.realm]}에 오른 아이를 두고 비무장 구경꾼들이 수군거렸다. 내게 진 상대의 사부가 내 손목을 덥석 잡아 보고는 낯빛이 하얘졌다.`
+    const why = young ? `${LIFE.ageWord(P.age)}에 ${X.REALMS[P.realm]}에 오른 아이를 두고 비무장 구경꾼들이 수군거렸다. 내게 진 상대의 사부가 내 손목을 덥석 잡아 보고는 낯빛이 하얘졌다.`
       : famed ? '이름이 나자 내 지난 일을 캐는 사람이 늘었다. 어려서부터 집안 어른이 나만 따로 가르쳤다는 말이 새어 나갔다.'
       : '집안 하인 하나가 술자리에서 입을 잘못 놀렸다. 우리 집 아이 몸이 보통이 아니라 어른들이 쉬쉬한다는 말이었다.';
     const rivals = G.FACTIONS.filter(f => f.id !== (hf || {}).id && f.t === (hf || {}).t && (f.prestige || 1) >= 2 && (!X.factionAlive || X.factionAlive(P, f.id)));
@@ -366,15 +366,16 @@ function* prodRevealYear(P) {
     return;
   }
   // 보통 집(또는 명문인데 어려서 못 알아본 아이): 성취가 남달라야 본 사람이 안다
+  if (F.lvAt !== P.realm) { F.lvAt = P.realm; F.lvY = P.year; } // 지금 경지에 언제 올랐는지. 몇 해 전에 이룬 경지를 처음처럼 말하지 않는다(원장 L-A151)
   if (!F.prod && (!hf || P.age > 8) && P.age >= 8) {
     const lv = P.realm, odd = (lv >= 2 && P.age <= 16) || (lv >= 3 && P.age <= 21) || (lv >= 4 && P.age <= 28);
-    if (!odd || P.R() >= 0.5) return;
+    if (!odd || P.year - F.lvY > 1 || P.R() >= 0.5) return;
     const tch = X.relPeople(P, ['스승']).filter(n => n.alive !== false && n.realm >= 3).sort((a, b) => b.realm - a.realm)[0];
-    const brag = `${P.age}살에 ${X.REALMS[lv]}. ${lv <= 2 ? '같이 시작한 아이들이 아직 기초 심법을 붙들고 있을 때였다.' : lv === 3 ? '나보다 열 살 많은 사형들도 아직 오르지 못한 자리였다.' : '사람들이 내 나이를 두 번씩 물었다.'}`;
+    const brag = `${LIFE.ageWord(P.age)}에 ${X.REALMS[lv]}. ${lv <= 2 ? '같이 시작한 아이들이 아직 기초 심법을 붙들고 있을 때였다.' : lv === 3 ? '나보다 열 살 많은 사형들도 아직 오르지 못한 자리였다.' : '사람들이 내 나이를 두 번씩 물었다.'}`;
     if (tch) {
       const lead = `${brag} ${X.J(nm(tch), '이가')} 수련을 마친 나를 불러 앉혔다. 내 손목을 쥐고 뼈마디와 맥을 하나하나 짚더니 오래 말이 없었다. "…내 눈이 어두웠구나. 처음부터 이상하다 했다. 가르친 것보다 늘 한 걸음 앞서 있었지." 스승이 목소리를 낮췄다. "당분간 아무에게도 말하지 마라."`;
       X.say(P, lead, 'big'); nameIt(P, t, '스승이 내 몸을 이렇게 불렀다:');
-      F.prod = { how: 'deed', y: P.year, age: P.age, by: tch.name, pubDue: P.year + 2 + Math.floor(P.R() * 3) };
+      F.prod = { how: 'deed', y: P.year, age: P.age, by: tch.name, pubDue: P.year + 2 + Math.floor(P.R() * 3), hush: true }; // 스승이 입을 막았다. 말은 스승이 아니라 본 사람들에게서 샌다
       tch.bond = Math.min(100, (tch.bond || 0) + 10);
       return;
     }
@@ -392,9 +393,9 @@ function* prodRevealYear(P) {
     return;
   }
   // 알아본 사람의 입에서 세상으로
-  if (F.prod && F.prod.how === 'deed' && F.prodPub == null && (P.year >= F.prod.pubDue || (P.fameMax || 0) >= 800)) {
+  if (F.prod && F.prod.how === 'deed' && F.prodPub == null && (P.year >= F.prod.pubDue || ((P.fameMax || 0) >= 800 && P.year > F.prod.y))) { // 「아무에게도 말하지 마라」 한 그해에 소문이 돌지 않는다(원장 L-A151)
     F.prodPub = P.year;
-    X.say(P, `${F.prod.by}의 입에서 시작된 말이 돌고 돌았다. 어느새 강호에 "${P.age}살 ${X.REALMS[P.realm]} 하나가 ${t.n}라더라"는 소문이 퍼져 있었다. 낯선 사람들이 내 얼굴을 보러 오기 시작했다.`, 'big');
+    X.say(P, `${F.prod.hush ? '나를 겨뤄 본 사람들 입에서' : F.prod.by + '의 입에서'} 시작된 말이 돌고 돌았다. 어느새 강호에 "${LIFE.ageWord(P.age)} ${X.REALMS[P.realm]} 하나가 ${t.n}라더라"는 소문이 퍼져 있었다. 낯선 사람들이 내 얼굴을 보러 오기 시작했다.`, 'big');
     X.addFame(P, 100);
   }
 }

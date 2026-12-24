@@ -30,7 +30,7 @@ function callMe0(P, n) {
   if (P.force && n.mst != null && n.mst !== 'me' && n.org === P.force.name) return LIFE.forceTitle ? LIFE.forceTitle(P) : '문주'; // 문파의 문도·당주·장로는 직함으로 부른다
   if (P.force && n.sectPost && n.org === P.force.name) return LIFE.forceTitle ? LIFE.forceTitle(P) : '문주';
   if (has(n, ['제자'])) return '사부님';
-  if (has(n, ['수하'])) return '대장'; // 거느린 사람이 여자라고 「아가씨」라 부르지 않는다(2026-12-24 옥청 기록)
+  if (has(n, ['수하']) && !(P.career === 'military' && !P.force && (P.rung || 0) < 1)) return '대장'; // 계급이 오르지 않은 군졸은 「대장」으로 불리지 않는다(원장 L-A066). 거느린 사람이 여자라고 「아가씨」라 부르지 않는다(2026-12-24 옥청 기록)
   if (has(n, ['스승', '옛 스승'])) return b >= 60 ? '이 녀석아' : '얘야';
   if (has(n, ['사제', '사매'])) return me === 'm' ? '사형' : '사저'; // 문파 항렬이 나이보다 먼저다
   if (has(n, ['사형', '사저'])) return me === 'm' ? '사제' : '사매';

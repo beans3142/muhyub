@@ -184,7 +184,7 @@ function* matchAsk(P, o) {
   const lv = lovers(P)[0];
   // 장면은 data/act_kin.js의 love_match
   yield* LIFE.BE.act(P, 'love_match', '혼담', mate, { hi, why: mate.matchWhy, top: pw.top, power: pw.high, label: Object.assign({ org: o.n }, lv && { lv: lv.name }),
-    line: hi ? `${J(mate.name, '은는')} ${mate.epithet ? `강호에서 「${mate.epithet}」${J(mate.epithet, '이라')} 부르는 사람이었다` : `벌써 ${I().REALMS[mate.realm || 0]}에 이른 사람이었다`}.` : `후원에서 스쳐 지나며 길을 비켜 주던 이가 ${J(mate.name, '이다')}.`,
+    line: hi ? `${J(mate.name, '은는')} ${mate.epithet ? `강호에서 「${mate.epithet}」${J(mate.epithet, '이라').slice(String(mate.epithet).length)} 부르는 사람이었다` /* 조사만 붙인다. 「X」X이라로 이름이 두 번 찍혔다(원장 L-A002) */ : `벌써 ${I().REALMS[mate.realm || 0]}에 이른 사람이었다`}.` : `후원에서 스쳐 지나며 길을 비켜 주던 이가 ${J(mate.name, '이다')}.`,
     go: {
       yes: function* () { if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); } i.meet(P, mate, '아는 사람'); if (i.wed) yield* i.wed(P, mate); else i.meet(P, mate, '배우자'); i.repAdd && i.repAdd(P, o.fid, 15); },
       see: function* () { i.meet(P, mate, '마음에 둔 사람'); mate.bond = Math.max(mate.bond || 0, 18); LOVE.mark(P, mate, '선을 보던 날'); },
@@ -243,7 +243,7 @@ LOVE.lift = function (P, n) {
   for (const k of ['name', 'surname', 'realm', 'stage', 'g', 'real', 'org', 'fid', 'home', 'epithet', 'age', 'sex', 'matchWhy', 'fitted']) n[k] = f[k];
   n.martial = true; return n;
 };
-LOVE.mateLine = n => `${n.org ? n.org + '의 ' : ''}${n.name}${n.epithet ? `, 「${n.epithet}」` : ''}. ${n.age}살에 ${I().REALMS[n.realm || 0]}에 이른 사람이다`;
+LOVE.mateLine = n => `${n.org ? n.org + '의 ' : ''}${n.name}${n.epithet ? `, 「${n.epithet}」` : ''}. ${LIFE.ageWord(n.age)}에 ${I().REALMS[n.realm || 0]}에 이른 사람이다`; // 나이는 우리말로(플레이어 글에 숫자 금지)
 
 // ---------- 함께 지난 일(2026-12-09) ----------
 // 사용자 불만: 연인이 감정선 없이 나타나 진척된다. 마음에 둔 뒤로 함께 겪은 일(court.h)이 쌓여야 고백하고, 정인으로 한 해는 지나야 청혼한다.
