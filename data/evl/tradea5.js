@@ -2,7 +2,7 @@
 // 끝까지 가는 줄: 책방 주인의 외상 장부, 급제하지 못하고 고을 훈장이 된 맞수의 편지, 그리고 글에 적히지 않는 사람들
 (function (G) {
 'use strict';
-const { act, o, ck, log } = G.LIFE.EVL.K;
+const { act, o, ck, tn, log } = G.LIFE.EVL.K;
 const SC = { elder: '글 가르친 어른' }, up = m => Object.assign({ marks: m }, SC);
 const RIV = ['같은 서당의 맞수', { tk: 'sc_rival', dy: [-1, 2], sex: 'm' }], BK = ['책방 주인', { tk: 'sc_book', as: '책방 주인', dy: [14, 22], sex: 'f' }];
 const CLK = ['늙은 아전', { as: '늙은 아전', age: [54, 64], sex: 'm' }], PUP = ['빈손으로 온 서생', { tk: 'sc_pupil', dy: [-24, -16] }];

@@ -2,7 +2,7 @@
 // 끝까지 가는 줄: 늙은 내시가 쥐여 준 데운 돌, 고향에서 부르던 이름, 찻잔을 깬 동무, 담장 밑에서 울던 궁녀
 (function (G) {
 'use strict';
-const { act, o, ck, log } = G.LIFE.EVL.K;
+const { act, o, ck, tn, log } = G.LIFE.EVL.K;
 const EU = { elder: '이름 준 태감' }, up = m => Object.assign({ marks: m }, EU);
 const CUP = ['같은 해에 든 동무', { tk: 'eu_cup', dy: [-1, 1], sex: 'm' }], MAID = ['같은 해에 든 궁녀', { tk: 'eu_maid', dy: [-2, 1], sex: 'f' }];
 const STONE = ['비질하는 늙은 내시', { tk: 'eu_stone', as: '늙은 내시', age: [46, 52], sex: 'm' }];

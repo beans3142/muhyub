@@ -2,7 +2,7 @@
 // 규칙은 tradea.js 머리말과 같다(직업마다 이어지는 사람 몇과 줄기 하나, 장면은 한 생에 한 번)
 (function (G) {
 'use strict';
-const { act, o, ck, log } = G.LIFE.EVL.K;
+const { act, o, ck, tn, log } = G.LIFE.EVL.K;
 
 // ═════════ 사냥꾼 ═════════
 // 몰이꾼 / 제 덫터를 가진 사냥꾼 / 이름난 뒤. 앞발 발가락이 셋인 범이 평생 산 어딘가에 있다

@@ -2,7 +2,7 @@
 // 의원의 역병·독·약초 산지·권세가 환자는 생업 묶음 b(trade_med)가 맡는다. 여기서는 스승 한 사람과 그 약방만 다룬다
 (function (G) {
 'use strict';
-const { act, o, ck, log } = G.LIFE.EVL.K;
+const { act, o, ck, tn, log } = G.LIFE.EVL.K;
 
 // ═════════ 의원 ═════════ 성미 고약한 늙은 의원, 「못 고친 사람」의 공책
 const DO = { elder: '약방 어른' };
