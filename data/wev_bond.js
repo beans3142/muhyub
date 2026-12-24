@@ -255,7 +255,7 @@ E.push({
           fx.tie(x.p1, '은', '밀회가 들킬 뻔한 것을 일러 주었다'); fx.tie(x.p2, '은', '밀회가 들킬 뻔한 것을 일러 주었다');
           if (hard(x.p1)) fx.say(`${x.J(x.short(x.p1), '은는')} 칼자루에 손을 얹고 나를 오래 보았다. "본 것을 잊는다면 그 말은 고맙게 받겠소." 둘은 다음 날 다른 곳으로 옮겼다.`, 'ok');
           else fx.say(`${x.J(x.short(x.p2), '이가')} 낮게 고맙다고 했다. "우리가 이렇게 숨는 것도 오래는 못 가겠지." 둘은 그 밤 안에 객잔을 떠났다.`, 'ok');
-          fx.later('bond.later.loveFlee', 2, { p1: x.p1, p2: x.p2, arc: x.arc && x.arc.id });
+          x.p1.loveFleeY = x.p2.loveFleeY = x.year; fx.later('bond.later.loveFlee', 2, { p1: x.p1, p2: x.p2, arc: x.arc && x.arc.id });
         } else { x.t.hidden = false; if (x.arc) fx.nudge(1, x.arc); fx.say('문가에서 귓속말을 하는 것을 점소이가 엿들었다. 그 말은 하루 만에 두 집 모두에 닿았다.', 'ng'); }
       } },
   ],
@@ -293,7 +293,7 @@ E.push({
         const { lov, riv } = x._rv;
         fx.tie(lov, '은', '미행이 붙은 것을 알려 주었다'); fx.tie(riv, '원', '미행을 거절하고 일러바쳤다');
         fx.say(`${x.J(x.short(lov), '은는')} 얼굴이 굳었다가 이내 고개를 숙였다. "그 사람이 먼저 알아챘다면, 이제 시간이 없겠군요."`, 'act');
-        fx.later('bond.later.loveFlee', 1, { p1: x.p1, p2: x.p2, arc: x.arc && x.arc.id });
+        x.p1.loveFleeY = x.p2.loveFleeY = x.year; fx.later('bond.later.loveFlee', 1, { p1: x.p1, p2: x.p2, arc: x.arc && x.arc.id });
       } },
   ],
 });
@@ -316,7 +316,7 @@ E.push({
         }
       } },
     { t: '차라리 함께 떠나라고 권한다', hint: '두 집은 서로를 탓할 것이다',
-      go: function* (x, fx) { fx.tie(x.p1, '은', '함께 떠날 길을 일러 주었다'); fx.say(`그는 오래 말이 없었다. "어른들이 끝내 듣지 않으면 그렇게 하겠습니다." 그가 나간 뒤 문밖에서 빗소리가 굵어졌다.`, 'muted'); fx.later('bond.later.loveFlee', 1, { p1: x.p1, p2: x.p2, arc: x.arc.id }); } },
+      go: function* (x, fx) { fx.tie(x.p1, '은', '함께 떠날 길을 일러 주었다'); fx.say(`그는 오래 말이 없었다. "어른들이 끝내 듣지 않으면 그렇게 하겠습니다." 그가 나간 뒤 문밖에서 빗소리가 굵어졌다.`, 'muted'); x.p1.loveFleeY = x.p2.loveFleeY = x.year; fx.later('bond.later.loveFlee', 1, { p1: x.p1, p2: x.p2, arc: x.arc.id }); } },
     { t: '남의 집 피에는 끼지 않는다', hint: '',
       go: function* (x, fx) { if (rpOwn(x, '남의 집 피에는 끼지 않는다')) return;
         if (x.p1.nat === '강직' || x.p1.nat === '반골') { x.t.hidden = false; fx.harm(x.p1, '다침'); fx.say(`며칠 뒤 그가 홀로 ${x.F2.n}의 문 앞에 무릎을 꿇었다가 매를 맞고 돌아왔다는 말이 들렸다. 두 사람의 일이 그렇게 세상에 나왔다.`, 'ng'); }
@@ -329,6 +329,7 @@ E.push({
   id: 'bond.love.elder', on: 'wtie', k: ['연모'], age: [16, 80],
   when: x => {
     if (monk(x, x.p1) || monk(x, x.p2) || !x.t.hidden) return false;
+    if (x.p1.loveFleeY || x.p2.loveFleeY || x.p1.gone || x.p2.gone) return false; // 서찰을 날라 준 야반도주 줄이 이미 있으면 붙잡으러 가는 줄은 열지 않는다(원장 L-A339)
     const my = mineOf(x); if (!my && x.P.realm < 1) return false;
     for (const ml of my ? [my] : [x.p1, x.p2]) {
       const ps = WG().people(x.w, ml.fid), el = ps.find(p => p !== ml && p.seat === '장로') || ps.find(p => p !== ml && p.seat === '수장');
@@ -346,7 +347,7 @@ E.push({
         if (!x.P.alive) return;
         x.t.hidden = false; if (x.arc) fx.nudge(1, x.arc);
         if (fx.win(r)) {
-          fx.harm(ol, hard(el) ? '폐인' : '다침'); if (x._el.my) fx.merit(20); else fx.money(4); fx.tie(el, '은', '집안의 밀회를 끊어 주었다'); fx.tie(ml, '원', hard(el) ? '정인을 베었다' : '정인을 붙잡아 갔다'); fx.tie(ol, '원', '사당 뒤뜰에서 쓰러뜨렸다'); fx.wtie(ml, el, '원', hard(el) ? '정인을 베게 했다' : '정인을 붙잡아 오게 했다');
+          fx.harm(ol, hard(el) ? '폐인' : '다침'); if (x._el.my) fx.merit(20); else fx.money(4); fx.tie(el, '은', '집안의 밀회를 끊어 주었다'); fx.tie(ml, '원', hard(el) ? '정인을 베었다' : '정인을 붙잡아 갔다'); fx.tie(ol, '원', '사당 뒤뜰에서 쓰러뜨렸다'); ml.loveCaught = ol.loveCaught = x.year; fx.wtie(ml, el, '원', hard(el) ? '정인을 베게 했다' : '정인을 붙잡아 오게 했다');
           fx.say(`${x.J(x.short(ol), '이가')} 쓰러지자 ${x.J(x.short(ml), '이가')} 그 위에 엎드렸다. 그는 나를 보지 않았다. 어른은 잘했다고 했지만, 그 말이 그날만큼 차갑게 들린 적은 없었다.`, 'act');
         } else { fx.hurt(1, '사당 뒤뜰에서 졌다'); fx.say(`저쪽의 칼이 더 빨랐다. 내가 땅에 쓰러진 사이 두 사람은 어둠 속으로 사라졌다. 어른은 내 상처를 보고도 아무 말이 없었다.`, 'ng'); }
       } },
@@ -356,7 +357,7 @@ E.push({
         fx.tie(ml, '은', '어른의 명을 미리 알려 주었다'); fx.tie(ol, '은', '어른의 명을 미리 알려 주었다'); fx.mem('loveKept');
         if (!fx.check('지략', 50)) { if (x._el.my) fx.rep(x.myF.id, -5); fx.tie(el, '원', '명을 받고 두 사람에게 흘렸다'); }
         fx.say(`${x.J(x.short(ml), '은는')} 손수건 이야기를 듣고 입술을 깨물었다. "그럼 더는 미룰 수 없겠군." 그날 밤 그의 방에 늦게까지 불이 켜져 있었다.`, 'act');
-        fx.later('bond.later.loveFlee', 1, { p1: x.p1, p2: x.p2, arc: x.arc && x.arc.id });
+        x.p1.loveFleeY = x.p2.loveFleeY = x.year; fx.later('bond.later.loveFlee', 1, { p1: x.p1, p2: x.p2, arc: x.arc && x.arc.id });
       } },
     { t: '두 집이 혼인으로 풀 길을 아뢴다', hint: '어른의 성정에 달렸다',
       go: function* (x, fx) { if (rpOwn(x, '두 집이 혼인으로 풀 길을 아뢴다')) return;
@@ -474,7 +475,8 @@ E.push({
 // =====================================================================
 E.push({
   id: 'bond.grudge.recruit', on: 'wtie', k: ['원'], age: [15, 80],
-  when: x => x.p1.body !== '폐인' && !monk(x, x.p1) && (x.P.realm >= 1 || x.member) && x.p1.fid !== (x.myF && x.myF.id) && x.p2.fid !== (x.myF && x.myF.id),
+  when: x => x.p1.body !== '폐인' && !monk(x, x.p1) && (x.P.realm >= 1 || x.member) && x.p1.fid !== (x.myF && x.myF.id) && x.p2.fid !== (x.myF && x.myF.id)
+    && !(x.member && x.myF && x.myF.t === '정' && ['사', '마'].includes((x.w.F[x.p1.fid] || {}).t)), // 사파·마교 사람이 정파 문하·세가 자제에게 길목 정탐·습격을 청하지 않는다. 가문이 모르는 채 끼는 일이 없게(원장 L-A417)
   ask: '원한의 술값', act: 'w_tab',
   arg: x => { const fx = x.fx, amb = () => fx.later('bond.later.ambush', 1, { p1: x.p1, p2: x.p2, by: 'me', arc: x.arc && x.arc.id }); return { can: x.P.realm >= 2 && x.p2.realm <= x.P.realm + 1, label: { ago: x.ago(x.t.y), whyIl: whyIl(x) }, go: { // 더 센 사람이면 fx.fight가 그 세력 무사를 대신 세워 글과 어긋난다
     find: function* (c, P, ok) { if (ok) { fx.money(3); fx.tie(x.p1, '은', '그의 원수가 다니는 길을 알아다 주었다'); amb(); } else fx.tie(x.p2, '원', '뒤를 캐고 다녔다'); },
@@ -692,7 +694,7 @@ E.push({
 
 E.push({
   id: 'bond.later.loveFlee', on: 'later',
-  when: x => ok(x.p1) && ok(x.p2) && pairHas(x, x.p1, x.p2, '연모'),
+  when: x => ok(x.p1) && ok(x.p2) && pairHas(x, x.p1, x.p2, '연모') && !x.p1.loveCaught && !x.p2.loveCaught, // 그사이 붙잡혀 간 둘은 함께 사라질 수 없다(원장 L-A339)
   ask: '쫓는 이들의 물음', // 「추격」은 싸움 물음으로 걸러져 대응 층이 열리지 않았다
   text: x => `${x.J(x.short(x.p1), '과와')} ${x.J(x.short(x.p2), '이가')} 함께 사라진 지 여러 날이 지났다. 두 집의 추격꾼들이 고을을 뒤지다 내 문을 두드렸다. 두 사람과 마지막으로 이야기한 사람이 나라는 말을 들었다고 했다.`,
   opts: [

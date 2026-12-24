@@ -384,7 +384,7 @@ BD.fxVassal = function (P, s, npc) {
 };
 
 // ---------- 6. 용모가 맺는 인연 ----------
-const noWed = P => { const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).includes('혼인 금지')); };
+const noWed = P => { const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).some(r => r === '혼인 금지' || (/^혼인 금지\(출가/.test(r) && LIFE.ordained(P)))) || LIFE.ordained(P); }; // 출가한 몸에게 혼담이 오지 않게(원장 L-A238)
 const married = P => !!(P.spouse && P.spouse.alive !== false && has(P.spouse, '배우자'));
 function* sparMatch(P) {
   const c = P.bonds.filter(n => alive(n) && n.sparLove && P.year - n.sparLove >= 1 && P.year - n.sparLove <= 6 && has(n, ['마음에 둔 사람', '정인']) && !n.sparAsk && !!n.sex);

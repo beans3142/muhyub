@@ -555,7 +555,7 @@ E.push({
 
 E.push({
   id: 'house.person.head.askHeirs', on: 'person', who: 'member', age: [18, 80],
-  when: x => base(x) && x.p.seat === '수장' && heirs(x).length >= 2 && (rank(x) >= 2 || x.P.age >= 30 || x.P.realm >= 3),
+  when: x => base(x) && x.p.seat === '수장' && heirs(x).length >= 2 && (rank(x) >= 2 || x.P.realm >= 3 || x.tieTo(x.p.id, '은') || x.tieTo(x.p.id, '빚')), // 나이만 찼다고 하급 무사에게 후계를 묻지 않는다. 자리가 있거나 강하거나 수장과 은원이 있을 때만(원장 L-I136)
   ask: x => `${HW(x)[0]}의 물음`,
   text: x => { const [a, b] = heirs(x); return `${x.J(x.short(x.p), '이가')} 차를 따르다 불쑥 물었다. "${x.J(x.short(a), '과와')} ${x.short(b)}. 네 눈에는 누가 더 낫더냐." 닫힌 문 밖에 누가 서 있는지는 알 수 없었다.`; },
   opts: [0, 1].map(i => ({

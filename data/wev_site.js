@@ -791,7 +791,7 @@ E.push({
 // ---------- 거두어 간 뒤: 양보한 쪽의 앙금 ----------
 E.push({
   id: 'site.yield.grudge', on: 'site', age: [16, 70],
-  when: x => { const l = lost(x); return x.state === 'taken' && fresh(x, 4) && !!l && alive(l.p) && !l.dark && x.holderF && x.holderF.alive && !isMine(x, l.f) && !held(x); },
+  when: x => { const l = lost(x); return x.state === 'taken' && fresh(x, 4) && !!l && alive(l.p) && !l.dark && x.holderF && x.holderF.alive && !isMine(x, l.f) && !held(x) && ((x.P.wgTies || []).some(t => t.pid === l.p.id) || (!!l.f && dist(l.f.home, x.P.place) <= 70)); }, // 처음 보는 먼 세력 사람이 곳간 털이를 청하지 않는다. 아는 사이거나 그 세력이 내 둘레에 있을 때만(원장 L-A436)
   ask: '물러선 사람의 술',
   text: x => { const l = lost(x), yd = (l.p.past || []).some(r => r.k === '양보' && r.th === x.s.k); return `${x.sitePlace}의 ${x.J(x.s.k, '을를')} ${x.holderF.n}에 내준 ${x.J(x.nm(l.p), '이가')} 그 뒤로 술을 끊지 못했다. 그가 객잔에서 나를 붙들었다. "${yd ? '물러선 건 어른들 뜻이었지 내 뜻이 아니었소.' : '칼에 밀려 내려왔지만 그게 끝은 아니오.'} 그 집 곳간 자물쇠를 아는 사람을 하나 아오."`; },
   opts: [

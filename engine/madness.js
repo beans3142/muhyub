@@ -214,7 +214,7 @@ function* rampage(P, m) {
   if (near.length && P.R() < 0.35) {
     const b = pk(P, near); b.bond = (b.bond || 0) - 40;
     if ((b.realm || 0) < P.realm && P.R() < 0.25) { b.alive = false; b.died = P.year; i.say(P, `정신이 들었을 때 ${J(b.name, '이가')} 내 발밑에 쓰러져 있었다. 나를 붙잡으려다 내 손에 숨이 끊어졌다고 한다.`, 'ng', P.month); P.events.push(`${P.age}세에 광기에 휩쓸려 ${J(b.name, '을를')} 죽였다`); m.pts += 10; }
-    else { const again = (b.madHit || 0) >= 1; i.say(P, `${J(b.name, '이가')} 나를 말리러 왔다가 내 손에 크게 다쳤다. ${again ? struck(P, b) : `${J(b.name, '은는')} 그 뒤로 나를 똑바로 보지 않았다.`}`, 'ng', P.month); if (!again) b.madHit = 1; if (!b.rels.some(r => FAMILY.includes(r)) && b.bond < -30) i.meet(P, b, '원수'); }
+    else { const again = (b.madHit || 0) >= 1; i.say(P, `${J(b.name, '이가')} 나를 말리러 왔다가 내 손에 크게 다쳤다. ${again ? struck(P, b) : `${J(b.name, '은는')} 그 뒤로 나를 똑바로 보지 않았다.`}`, 'ng', P.month); if (!again) { b.madHit = 1; b.hurtY = P.year; } if (!b.rels.some(r => FAMILY.includes(r)) && b.bond < -30) i.meet(P, b, '원수'); }
     return;
   }
   const where = i.placeName ? i.placeName(P.place) : '길가 마을';
@@ -236,7 +236,7 @@ function* rampage(P, m) {
 // 같은 사람을 두 번 치면 식구가 아닌 이는 떠난다(관계가 끊긴다). 돌려주는 글은 한 문장이다
 const FAMILY = ['배우자', '자식', '아들', '딸', '형제자매'];
 function struck(P, b) {
-  const i = I(), J = i.J, fam = b.rels.some(r => FAMILY.includes(r)); b.madHit = (b.madHit || 0) + 1;
+  const i = I(), J = i.J, fam = b.rels.some(r => FAMILY.includes(r)); b.madHit = (b.madHit || 0) + 1; b.hurtY = P.year; // 맞은 사람에게 상처가 남는다(원장 L-A279)
   if (b.madHit >= 2 && !fam) {
     b.cut = { k: 'mad', y: P.year, m: b.bond < -30 ? 'hostile' : 'cold' }; if (P.comp === b) P.comp = null;
     if (b.bond < -30) i.meet(P, b, '원수');
