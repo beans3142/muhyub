@@ -361,7 +361,7 @@ SC.duel = function* (P, n, opts, per) {
   if (bout && !opts.quiet && LIFE.QC.qiNote(bout.qi / 100)) i.say(P, LIFE.QC.qiNote(bout.qi / 100), 'muted'); // 앞선 싸움에 쓴 내력(2026-12-17)
   if (bout && !routine) A.push(...LIFE.QC.planOpts(P, n, bout));
   if (!opts.spar) A.push(['물러난다', TIP('retreat', '몸을 빼면 체면이 깎일 것 같다'), 'fore']);
-  const a = ambush ? 0 : yield { ask: title, text: `${LIFE._in.J(metNow ? n.name : per.who, opts.spar ? '과와' : '이가')}${opts.spar ? ' 마주 섰다.' : unaware ? ' 저만치 보였다.' : ' 앞을 막았다.'}${per.see && !(metNow && seenT.includes(per.see)) ? ' ' + per.see : ''}${opts.hurtNote ? ' 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.' : ''}${place ? ' ' + flat(place) : ''}${(s => s ? ' ' + s : '')(senseOf(crowd))}${by}${opts.fore ? ' ' + flat(opts.fore) : ''}${unaware ? ' 아직 나를 보지 못했다.' : ''}${LIFE.talk && !opts.scene /* 주연 대본의 싸움: 그 사람 말은 대본에만 있다 */ && !unaware ? ' ' + LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : ''}`, who: n, options: A }; // fore: 엔진 사건(원수·설욕)의 낌새 한 줄(T15)
+  const a = ambush ? 0 : yield { ask: title, text: `${LIFE._in.J(metNow ? n.name : per.who, opts.spar ? '과와' : '이가')}${opts.spar ? ' 마주 섰다.' : unaware ? ' 저만치 보였다.' : ' 앞을 막았다.'}${per.see && !(metNow && seenT.includes(per.see)) ? ' ' + per.see : ''}${opts.hurtNote ? ' 몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.' : ''}${place ? ' ' + flat(place) : ''}${(s => s ? ' ' + s : '')(senseOf(crowd))}${by}${opts.fore ? ' ' + flat(opts.fore) : ''}${unaware ? ' 아직 나를 보지 못했다.' : ''}${unaware ? '' : muteEntry(P, n)}${LIFE.talk && !opts.scene /* 주연 대본의 싸움: 그 사람 말은 대본에만 있다 */ && !unaware ? ' ' + LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : ''}`, who: n, options: A }; // fore: 엔진 사건(원수·설욕)의 낌새 한 줄(T15)
   const pick = ambush ? '받아친다' : (A[a] || A[0])[0]; if (place && ambush) i.say(P, place.trim(), 'act'); if (!ambush && P.auto) { const lc = P.log[P.log.length - 1], ll = lc && lc.lines && lc.lines[lc.lines.length - 1]; if ((!ll || ll.t !== `▸ ${pick}`) && !foeShown(P, per)) { i.say(P, LIFE.foeLine(per), 'act'); i.say(P, `▸ ${pick}`, 'pick'); } } /* 상대 소개도 기록에 남긴다. 손으로 고른 물음은 engine/record.js가 본 글 그대로 적는다 */ /* 숙명의 '정면으로 맞선다' 바로 뒤에 같은 줄이 두 번 찍히지 않게 */
   const fg = i.fleeGap(P, n, opts); // 자비 없는 상대는 경지가 위일수록 놓아주지 않고, 빠져나와도 등에 칼이 온다(2026-12-04)
   if (pick === '물러난다') { const r = i.check(P, '순발', 50, P.real / 60 - fg * 15); if (r.ok) { i.say(P, LIFE.D ? LIFE.D.vary(P, '빠짐', '틈을 보아 몸을 뺐다.') : '틈을 보아 몸을 뺐다.', 'muted'); i.fleeCut(P, n, fg); return { win: false, retreat: true, outcome: '실패' }; } i.say(P, i.pk(P, ['물러나려 했지만 상대가 놓아주지 않았다.', '물러서는 발보다 상대의 발이 빨랐다.', '빠져나갈 길을 찾는 사이 상대가 거리를 다시 좁혔다.']), 'ng'); m -= 0.5; }
@@ -458,6 +458,13 @@ SC.duel = function* (P, n, opts, per) {
 };
 
 // 바로 앞(다친 몸으로 맞설지 묻는 자리 등)에서 같은 상대를 이미 소개했으면 다시 찍지 않는다(2026-12-03 QA)
+// 말하지 않는 상대는 짓으로 보인다. 다친 데가 있으면 그쪽부터 노린다(docs/rules/combat.md F1)
+function muteEntry(P, n) {
+  if (!LIFE.mute || !LIFE.mute(n)) return '';
+  const w = (P.wounds || []).filter(x => x.part).sort((x, y) => y.lv - x.lv)[0];
+  if (w && (P.hurt || 0) >= 1) return ` 말은 없었다. 칼끝이 아직 아물지 않은 ${w.part} 쪽을 먼저 겨눴다.`;
+  return ' ' + LIFE._in.pk(P, ['누가 보냈느냐고 물었지만 대답이 없었다. 칼이 먼저 뽑혔다.', '내 얼굴을 한 번 확인하더니 말없이 칼을 뽑았다.', '보는 사람이 없는지 둘레를 훑고는 아무 말 없이 거리를 좁혔다.']);
+}
 function foeShown(P, per) { const lc = P.log[P.log.length - 1], head = LIFE._in.J(per.who, '이가'); return !!(lc && lc.lines && lc.lines.slice(-4).some(l => String(l.t).replace(/<[^>]+>/g, '').startsWith(head))); }
 // ---------- 무리 싸움 ----------
 SC.melee = function* (P, enemy, core) {

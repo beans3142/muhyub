@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `ae76d157facd30b5c4d2bb7014cdf04b15ad340612dc8f5edcca439ba60745f6`
+런타임 지문: `64114018fffc12447a5e11c0558842db9f0717d8acccbca93f7198e8bff3b352`
 
 ## 도메인별 핵심 경로
 
@@ -725,7 +725,7 @@ base: `(없음)`
 
 | 경로 | 줄 수 | 직접 로드한 진입점 |
 | --- | --- | --- |
-| [engine/act.js](../../../engine/act.js) | 204 | v2/index.html #167 |
+| [engine/act.js](../../../engine/act.js) | 224 | v2/index.html #167 |
 | [engine/arms.js](../../../engine/arms.js) | 253 | v2/index.html #234 |
 | [engine/artfx.js](../../../engine/artfx.js) | 406 | v2/index.html #226 |
 | [engine/artgate.js](../../../engine/artgate.js) | 127 | v2/index.html #237 |
@@ -767,7 +767,7 @@ base: `(없음)`
 | [engine/killstar.js](../../../engine/killstar.js) | 145 | v2/index.html #221 |
 | [engine/kindacts.js](../../../engine/kindacts.js) | 173 | v2/index.html #258 |
 | [engine/labelvar.js](../../../engine/labelvar.js) | 80 | v2/index.html #382 |
-| [engine/life.js](../../../engine/life.js) | 10741 | v2/index.html #157 |
+| [engine/life.js](../../../engine/life.js) | 10761 | v2/index.html #157 |
 | [engine/looks.js](../../../engine/looks.js) | 117 | v2/index.html #253 |
 | [engine/madness.js](../../../engine/madness.js) | 449 | v2/index.html #274 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | v2/index.html #241 |
@@ -791,7 +791,7 @@ base: `(없음)`
 | [engine/repertoire.js](../../../engine/repertoire.js) | 423 | v2/index.html #381 |
 | [engine/romance.js](../../../engine/romance.js) | 434 | v2/index.html #252 |
 | [engine/sapa.js](../../../engine/sapa.js) | 235 | v2/index.html #263 |
-| [engine/scene.js](../../../engine/scene.js) | 563 | v2/index.html #225 |
+| [engine/scene.js](../../../engine/scene.js) | 570 | v2/index.html #225 |
 | [engine/seatlife.js](../../../engine/seatlife.js) | 235 | v2/index.html #244 |
 | [engine/sect.js](../../../engine/sect.js) | 348 | v2/index.html #249 |
 | [engine/sectyear.js](../../../engine/sectyear.js) | 152 | v2/index.html #232 |
@@ -802,7 +802,7 @@ base: `(없음)`
 | [engine/standoff.js](../../../engine/standoff.js) | 119 | v2/index.html #320 |
 | [engine/statuses.js](../../../engine/statuses.js) | 1113 | v2/index.html #433 |
 | [engine/talent.js](../../../engine/talent.js) | 795 | v2/index.html #220 |
-| [engine/talk.js](../../../engine/talk.js) | 333 | v2/index.html #218 |
+| [engine/talk.js](../../../engine/talk.js) | 336 | v2/index.html #218 |
 | [engine/talkturn.js](../../../engine/talkturn.js) | 86 | v2/index.html #430 |
 | [engine/ties.js](../../../engine/ties.js) | 424 | v2/index.html #243 |
 | [engine/tournaments.js](../../../engine/tournaments.js) | 470 | v2/index.html #396 |
@@ -813,11 +813,11 @@ base: `(없음)`
 | [engine/war.js](../../../engine/war.js) | 540 | v2/index.html #272 |
 | [engine/warlife.js](../../../engine/warlife.js) | 381 | v2/index.html #273 |
 | [engine/world.js](../../../engine/world.js) | 576 | v2/index.html #154 |
-| [engine/worldevents.js](../../../engine/worldevents.js) | 301 | v2/index.html #160 |
+| [engine/worldevents.js](../../../engine/worldevents.js) | 311 | v2/index.html #160 |
 | [engine/worldgen.js](../../../engine/worldgen.js) | 940 | v2/index.html #156 |
 | [engine/worldlife.js](../../../engine/worldlife.js) | 298 | v2/index.html #159 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #434 |
-| [ui/core.js](../../../ui/core.js) | 1728 | v2/index.html #435 |
+| [ui/core.js](../../../ui/core.js) | 1797 | v2/index.html #435 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #471 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 151 | v2/index.html #439 |
 | [ui/mapui.js](../../../ui/mapui.js) | 133 | v2/index.html #438 |
@@ -886,7 +886,7 @@ base: `(없음)`
 | [data/act_bond.js](../../../data/act_bond.js) | 441 | v2/index.html #51 |
 | [data/act_circle.js](../../../data/act_circle.js) | 338 | v2/index.html #58 |
 | [data/act_clan.js](../../../data/act_clan.js) | 351 | v2/index.html #49 |
-| [data/act_deep.js](../../../data/act_deep.js) | 502 | v2/index.html #192 |
+| [data/act_deep.js](../../../data/act_deep.js) | 510 | v2/index.html #192 |
 | [data/act_gate.js](../../../data/act_gate.js) | 227 | v2/index.html #55 |
 | [data/act_grudge.js](../../../data/act_grudge.js) | 156 | v2/index.html #63 |
 | [data/act_heart.js](../../../data/act_heart.js) | 325 | v2/index.html #54 |
@@ -905,7 +905,7 @@ base: `(없음)`
 | [data/act_trial.js](../../../data/act_trial.js) | 141 | v2/index.html #66 |
 | [data/act_vow.js](../../../data/act_vow.js) | 254 | v2/index.html #56 |
 | [data/act_wall.js](../../../data/act_wall.js) | 78 | v2/index.html #61 |
-| [data/act_world.js](../../../data/act_world.js) | 250 | v2/index.html #59 |
+| [data/act_world.js](../../../data/act_world.js) | 253 | v2/index.html #59 |
 | [data/act_world2.js](../../../data/act_world2.js) | 158 | v2/index.html #60 |
 | [data/agebook.js](../../../data/agebook.js) | 216 | v2/index.html #113 |
 | [data/alleybook.js](../../../data/alleybook.js) | 132 | v2/index.html #36 |
@@ -1205,7 +1205,7 @@ base: `(없음)`
 | [data/v2book_b.js](../../../data/v2book_b.js) | 492 | v2/index.html #122 |
 | [data/warbook.js](../../../data/warbook.js) | 148 | v2/index.html #71 |
 | [data/wev_arc.js](../../../data/wev_arc.js) | 970 | v2/index.html #162 |
-| [data/wev_bond.js](../../../data/wev_bond.js) | 792 | v2/index.html #164 |
+| [data/wev_bond.js](../../../data/wev_bond.js) | 791 | v2/index.html #164 |
 | [data/wev_core.js](../../../data/wev_core.js) | 197 | v2/index.html #161 |
 | [data/wev_house.js](../../../data/wev_house.js) | 870 | v2/index.html #165 |
 | [data/wev_site.js](../../../data/wev_site.js) | 817 | v2/index.html #166 |
@@ -1329,7 +1329,7 @@ base: `(없음)`
 | [tools/check_partings.cjs](../../../tools/check_partings.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/check_peril.js](../../../tools/check_peril.js) | 54 | 직접 src 목록 없음 |
 | [tools/check_pill_absorb.js](../../../tools/check_pill_absorb.js) | 42 | 직접 src 목록 없음 |
-| [tools/check_portraits.js](../../../tools/check_portraits.js) | 352 | 직접 src 목록 없음 |
+| [tools/check_portraits.js](../../../tools/check_portraits.js) | 369 | 직접 src 목록 없음 |
 | [tools/check_realm_progression.js](../../../tools/check_realm_progression.js) | 151 | 직접 src 목록 없음 |
 | [tools/check_scene.js](../../../tools/check_scene.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_scene_flow.cjs](../../../tools/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |

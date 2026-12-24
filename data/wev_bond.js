@@ -474,15 +474,14 @@ E.push({
 // =====================================================================
 E.push({
   id: 'bond.grudge.recruit', on: 'wtie', k: ['원'], age: [15, 80],
-  when: x => x.p1.body !== '폐인' && !monk(x, x.p1) && (x.P.realm >= 1 || x.member) && x.p1.fid !== (x.myF && x.myF.id) && x.p2.fid !== (x.myF && x.myF.id),
-  ask: '원한의 술값', act: 'w_tab',
+  when: x => x.p1.body !== '폐인' && !monk(x, x.p1) && x.p1.fid !== x.p2.fid /* 한집안 사람의 길을 남에게 묻지 않는다 */ && (x.P.realm >= 1 || x.member) && x.p1.fid !== (x.myF && x.myF.id) && x.p2.fid !== (x.myF && x.myF.id),
+  ask: '복수를 돕는 값', act: 'w_tab',
   arg: x => { const fx = x.fx, amb = () => fx.later('bond.later.ambush', 1, { p1: x.p1, p2: x.p2, by: 'me', arc: x.arc && x.arc.id }); return { can: x.P.realm >= 2 && x.p2.realm <= x.P.realm + 1, label: { ago: x.ago(x.t.y), whyIl: whyIl(x) }, go: { // 더 센 사람이면 fx.fight가 그 세력 무사를 대신 세워 글과 어긋난다
     find: function* (c, P, ok) { if (ok) { fx.money(3); fx.tie(x.p1, '은', '그의 원수가 다니는 길을 알아다 주었다'); amb(); } else fx.tie(x.p2, '원', '뒤를 캐고 다녔다'); },
     that: function* () { if (hard(x.p1)) { fx.tie(x.p1, '원', '원한의 속을 캐물었다'); return; } fx.tie(x.p1, '은', '억울한 사정을 끝까지 들어 주었다'); if (x.arc && !x.arc.done) fx.nudge(-1, x.arc); },
-    fight: function* () { return fx.win(yield* fx.fight(x.p2, '원한의 술값', { rel: '원수' })); },
+    fight: function* () { return fx.win(yield* fx.fight(x.p2, '복수를 돕는 값', { rel: '원수' })); },
     won: function* () { fx.tie(x.p1, '은', '그의 원수를 대신 꺾어 주었다'); fx.tie(x.p2, '원', '남의 원한을 대신 갚으러 왔다'); },
     lost: function* () { fx.tie(x.p2, '원', '남의 원한을 대신 갚으러 왔다'); },
-    price: function* (c, P, ok) { if (ok) { fx.money(8); fx.tie(x.p1, '은', '그의 원수가 다니는 길을 알아다 주었다'); amb(); } else fx.tie(x.p1, '원', '원한을 두고 값을 흥정했다'); },
     warn: function* () { fx.tie(x.p2, '은', '그의 원수가 뒤를 캔다고 알려 주었다'); fx.tie(x.p1, '원', '복수를 저쪽에 흘렸다'); if (x.arc && !x.arc.done) fx.nudge(1, x.arc); if (hard(x.p2)) fx.harm(x.p1, '다침'); },
   } }; },
 });
