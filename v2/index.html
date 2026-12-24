@@ -2094,24 +2094,25 @@ function pBond(name) { const P = P_(); return P && name ? (P.bonds || []).find(b
 function pJob(rs) { const j = pRow(rs, '하는 일'); if (!j) return ''; const segs = j.split(' · '); return (j.length <= 22 ? j : segs.slice(-2).join(' ')).replace(/\(.*?\)/g, ''); }
 // 처음 보는 사람(2026-12-20 사용자: 평판 보이기). 인연이 아니면 내가 아는 것은 눈에 보이는 것과 세상에 도는 이름뿐이다.
 // 이름값(명성·악명 단계), 이름이 났으면 별호, 내 눈에 읽히는 기척(본문이 이미 말했으면 뺀다). 이름 없는 사람은 덧붙이지 않는다
-const REP_W = ['', '근방에서는 이름이 좀 알려졌다', '한 지방에 이름이 났다', '강호에 이름이 났다', '천하가 아는 이름이다'];
-const BAD_W = ['', '근방에서 질이 나쁘기로 알려졌다', '한 지방에 악명이 퍼졌다', '강호에 악명이 자자하다', '천하가 이름만 들어도 꺼린다'];
+// 등급표처럼 적지 않고 사람들이 하는 말로 적는다: 어디에서 무엇으로 불리는지, 세간에 어떤 고수로 알려졌는지, 내 눈에는 어떻게 보이는지(2026-12-25 사용자)
+const repWhere = (P, n, lv) => { if (lv >= 3) return lv >= 4 ? '천하' : '강호'; const f = n.fid && (window.FACTIONS || []).find(x => x.id === n.fid), p = window.PLACES2 && PLACES2[(f && f.at) || P.place]; return p ? (lv >= 2 ? p.r : p.n + ' 근방') : '이 근방'; };
 function pubRep(n, q) {
   const P = P_(); if (!P || !n || !n.name) return null;
   const st = v => (v || 0) < 10000 ? 0 : (L.stageOf ? L.stageOf(v || 0) : 0), /* 이름값 수천은 평범한 무인의 기본치다. 만이 넘어야 근방에서 이름이 돈다 */ fs = st(n.fame), is = st(n.infamy), bad = is > fs;
-  const lv = bad ? is : fs, kid = P.age < 15, out = [];
-  if (lv >= 1) out.push((kid && lv <= 2 ? '어른들 말로는 ' : '') + (bad ? BAD_W : REP_W)[Math.min(4, lv)]);
-  if (n.epithet && lv >= 2 && !(n.intel || n.fame >= 500000 || n.legend)) out.push(`「${n.epithet}」${/[가-힣]/.test(n.epithet.slice(-1)) && (n.epithet.charCodeAt(n.epithet.length - 1) - 0xAC00) % 28 ? '이라' : '라'} 불린다`); /* 오십만 넘으면 이름 줄에 이미 별호가 붙는다 */
+  const lv = Math.min(4, bad ? is : fs), kid = P.age < 15, out = [], R = L.REALMS || [], at = repWhere(P, n, lv);
+  const epi = n.epithet && lv >= 2 && !(n.intel || n.fame >= 500000 || n.legend) ? `「${n.epithet}」${/[가-힣]/.test(n.epithet.slice(-1)) && (n.epithet.charCodeAt(n.epithet.length - 1) - 0xAC00) % 28 ? '이라고' : '라고'} 불린다` : ''; /* 오십만 넘으면 이름 줄에 이미 별호가 붙는다 */
+  if (lv >= 1) out.push((kid && lv <= 2 ? '어른들 말로는 ' : '') + (epi ? `${at}에서 ${bad ? epi.replace(/불린다$/, '불리며 악명이 높다') : epi}` : bad ? (lv >= 4 ? '이름만 들어도 사람들이 피한다' : lv >= 2 ? `${at}에서 악명이 높다` : `${at}에서 평판이 나쁘다`) : lv >= 4 ? '강호에 이름을 모르는 사람이 없다' : lv >= 2 ? `${at}에서 이름난 사람이다` : `${at}에서는 알아보는 사람이 있다`));
   // 내 눈에 읽히는 기척: perceive의 판정(level·know)만 쓰고 글은 여기서 짓는다(perceive의 글은 이름·자리를 품는다)
   let sight = '';
-  try { const per = L.perceive && (n.martial || n.org) ? L.perceive(P, n) : null, R = L.REALMS || [], ST = L.STAGES || [];
-    if (per) { const k = per.know;
-      if ((per.level === 'exact' || per.level === 'realm') && k >= 1) sight = `${R[k]}${k >= 4 && ST[n.stage] ? ' ' + ST[n.stage] : ''}의 기척이다`;
-      else if (per.level === 'shown' && n.shown >= 1) sight = `${dgJ(R[n.shown], '으로')} 보인다`;
-      else if (per.level === 'odd') sight = n.shown >= 1 ? `${dgJ(R[n.shown], '으로')} 보이지만 기척이 묘하다` : '평범해 보이지만 기척이 묘하다';
-      else if (per.level === 'unknown' && !kid) sight = '기척을 가늠할 수 없다'; } } catch (e) {}
+  try { const per = L.perceive && (n.martial || n.org) ? L.perceive(P, n) : null;
+    if (per) { const gap = P.realm - (per.know == null ? P.realm : per.know);
+      if (per.level === 'unknown') sight = kid ? '' : '얼마나 강한지 가늠할 수 없다';
+      else if (per.level === 'odd') sight = '몸에 묘한 기가 감돈다';
+      else sight = gap <= 0 ? '나와 비슷해 보인다' : gap === 1 ? '나보다 한 수 아래로 보인다' : '나보다 한참 아래로 보인다';
+      // 이름이 강호에 난 고수는 눈으로 못 읽어도 소문으로 경지를 안다
+      if (lv >= 3 && n.realm >= 4 && /unknown|odd/.test(per.level)) out.splice(epi || bad ? out.length : 0, epi || bad ? 0 : 1, `세간에 ${R[n.realm]} 고수로 알려져 있다`); } } catch (e) {}
   const body = plain(String(q && q.text || ''));
-  if (sight && !/기척이다|보이는|보이지만|가늠할 수 없는/.test(body)) out.unshift(sight); /* 본문이 이미 기척을 말했으면 되풀이하지 않는다 */
+  if (sight && !/비슷해 보|아래로 보|묘한 기|기척이 (묘|잡히)|가늠|숨소리가 들리지|내공이 얕|한 수 아래|내공이라 할|어디에나 있을 법한|걸리는 데가 하나도/.test(body)) out.unshift(sight); /* 본문이 이미 기척을 말했으면 되풀이하지 않는다 */
   return out;
 }
 function whoFacts(n) {
