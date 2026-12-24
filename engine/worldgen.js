@@ -140,13 +140,15 @@ const SEAT_I = { 수장: 0, 장로: 1, 후계: 2 };
 // 경지(REALMS 번호: 2 이류, 3 일류, 4 절정, 5 초절정, 6 화경). 세력 위상과 자리가 정한다(메모리: 적 경지는 세력·직책으로)
 const BAND = { 3: { 수장: [5, 6], 장로: [5, 5], 후계: [4, 4] }, 2: { 수장: [4, 5], 장로: [4, 5], 후계: [3, 4] }, 1: { 수장: [3, 4], 장로: [3, 3], 후계: [2, 3] } };
 const band = (f, seat) => BAND[Math.min(3, Math.max(1, f.prestige || 1))][seat];
+// 세가 성씨(남궁·모용·하후…)는 그 세가 사람에게만 붙인다. 세력 없는 이름 짓기에서는 뺀 성씨 목록을 쓴다(원장 L-A277)
+const plainSurs = k => { const c = (G.LIFE && G.LIFE.CLAN_SUR) || new Set((G.FACTIONS || []).filter(f => f.sur).map(f => f.sur)), a = G[k] || []; const o = a.filter(s => !c.has(s)); return o.length ? o : a; };
 function makeName(R, f, sur) {
   const NS = G.NAME_STYLE, pk = a => a[Math.floor(R() * a.length)];
   if (!NS) return '무명';
   const two = (a, b) => { const x = pk(a); let y = pk(b); for (let i = 0; i < 6 && y === x; i++) y = pk(b); return x + y; };
   if (f.rel === '불') return two(NS.monk.dharma, NS.monk.second) + ' 대사';
   if (f.rel === '도') return two(NS.taoist.dao, NS.taoist.second) + pk(NS.taoist.suf);
-  const s = sur || f.sur || (R() < 0.15 ? pk(G.SURNAME_RARE) : pk(G.SURNAME_COMMON));
+  const s = sur || f.sur || (R() < 0.15 ? pk(plainSurs('SURNAME_RARE')) : pk(plainSurs('SURNAME_COMMON')));
   const m = NS.martial.m;
   return s + (R() < 0.4 ? pk(m[0]) : pk(m[1]) + pk(m[2]));
 }

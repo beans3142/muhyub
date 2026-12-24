@@ -103,11 +103,15 @@ PP.rebuild = function* (P) {
 // ---------- 사문 언저리에서 활동한다 ----------
 const GEN_BANDIT = ['흑풍채', '청랑채', '적호채', '철우채', '야묘채', '독사채'];
 const GEN_SMALL = ['송학무관', '청하검관', '운림문', '석천무관', '남악문', '취죽검관'];
+// 치러 갈 곳은 내 고장 언저리에서만 고른다. 지도 절반 거리(300)에서 천 리 밖 문파를 뽑던 것을 고장 범위로 줄인다(원장 L-A406)
+const NEAR_D = 140;
+// 정보 조직(하오문)은 무리를 이끌고 남의 문을 치지 않는다(원장 L-A406)
+PP.localOk = P => { const f = P.member && I().facDef(P.member.fid); return !!f && f.lad !== 'info'; };
 PP.local = function* (P) {
-  const i = I(), side = PP.side(P), f = P.member && i.facDef(P.member.fid); if (!f || P.flags.lcY === P.year) return; P.flags.lcY = P.year;
+  const i = I(), side = PP.side(P), f = P.member && i.facDef(P.member.fid); if (!f || !PP.localOk(P) || P.flags.lcY === P.year) return; P.flags.lcY = P.year;
   const mates = f.lad === 'sect' ? '사형제들' : '같은 편 사람들';
-  const tg = side === '정' ? one(P, i.nearFactions(P, x => x.lad === 'bandit' && x.t !== '정' && (x.prestige || 1) <= 1 && /채$/.test(x.n), 300)) /* 「녹림」 같은 큰 이름은 한 문파가 칠 상대가 아니다 */
-    : one(P, i.nearFactions(P, x => x.id !== f.id && ['정', '중'].includes(x.t) && ['sect', 'gang', 'escort'].includes(x.lad) && (x.prestige || 1) <= 1 && /(무관|검관|문|파|방|표국)$/.test(x.n), 300));
+  const tg = side === '정' ? one(P, i.nearFactions(P, x => x.lad === 'bandit' && x.t !== '정' && (x.prestige || 1) <= 1 && /채$/.test(x.n), NEAR_D)) /* 「녹림」 같은 큰 이름은 한 문파가 칠 상대가 아니다 */
+    : one(P, i.nearFactions(P, x => x.id !== f.id && ['정', '중'].includes(x.t) && ['sect', 'gang', 'escort'].includes(x.lad) && (x.prestige || 1) <= 1 && /(무관|검관|문|파|방|표국)$/.test(x.n), NEAR_D));
   const tn = tg ? tg.n : i.pk(P, side === '정' ? GEN_BANDIT : GEN_SMALL);
   const boss = side === '정' ? '채주' : /관$/.test(tn) ? '관주' : '문주';
   const text = side === '정'

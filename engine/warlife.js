@@ -145,6 +145,9 @@ const zhi = P => I().baseOf ? I().baseOf(P, '지략') : 50;
 const pung = P => (P.apt && P.apt.풍모) || 50;
 function boss(P, S) {
   if (S.n.boss && S.n.boss.alive !== false) return S.n.boss;
+  // 본진 윗사람은 내가 아는 내 세력 어른을 먼저 세운다. 처음 보는 이름만 나오던 것을 막는다(원장 L-I088)
+  const kn = S.v.sworn && (P.bonds || []).find(n => n.alive !== false && !n.captive && (S.v.fid != null ? n.fid === S.v.fid : n.org === S.v.hq) && /장로|총군사|부맹주|도독|당주|호법|사백|사숙/.test(n.role || '') && (n.realm || 0) > (P.realm || 0));
+  if (kn) return (S.n.boss = kn);
   const i = I(), b = i.makeNpc(P, S.v.sworn ? `${S.v.hq}의 ${pk(P, ['총군사', '장로', '전군 도독'])}` : `${S.v.hq}의 ${pk(P, ['총군사', '부맹주', '전군 도독'])}`, [1, 2], {}); /* 본진의 윗사람은 그 세력의 자리 폭(2026-12-09) */
   b.org = S.v.hq; return (S.n.boss = b);
 }
@@ -322,7 +325,9 @@ WL.marked = function* (P, S, mo) {
 WL.turn = function* (P, S, mo) {
   const i = I(), v = S.v; v.turns = (v.turns || 0) + 1;
   const ks = ['defect', 'snitch', 'captive', 'credit'].filter(k => !(v.turnSeen || []).includes(k));
-  if (S.n.cmdr && S.n.cmdr.alive !== false && !(v.turnSeen || []).includes('feud')) ks.push('feud');
+  // 적장이 「그대 이름을 들었다」며 겨룸을 청하는 것은 이름이 났거나 이 싸움에서 공을 세운 사람에게만(원장 L-A390)
+  const named = v.mercy || v.hero || (i.stageOf && i.stageOf(Math.max(P.fame || 0, P.infamy || 0)) >= 2);
+  if (named && S.n.cmdr && S.n.cmdr.alive !== false && !(v.turnSeen || []).includes('feud')) ks.push('feud');
   const k = pk(P, ks); (v.turnSeen = v.turnSeen || []).push(k); WL.stats.turn[k] = (WL.stats.turn[k] || 0) + 1;
   if (k === 'defect') {
     const ch = yield* ask(P, '밀사', `밤에 ${v.foe}의 밀사가 찾아왔다. "그대 같은 무인이 남의 사석 노릇이나 하다 죽기엔 아깝소. 우리 쪽으로 오면 단 하나를 통째로 맡기겠소."`, [['밀사를 내쫓는다', '의리'], ['받아들이는 척하며 저쪽 사정을 캔다', '지략. 들키면 내 쪽에서 의심받는다'], ['넘어간다', '배신. 지금 진을 버리고 저쪽에 선다']], zhi(P) >= 60 ? 1 : 0, mo);
