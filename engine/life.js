@@ -3609,6 +3609,7 @@ function premiseOk(P, t) {
 }
 LIFE.premiseOk = premiseOk; LIFE.premOf = premOf;
 function tplOk(P, t) {
+  const evk = LIFE.EVL ? LIFE.EVL.key(t.id) : t.id; if (LIFE.EVL && LIFE.EVL.cut(t.id)) return false; // 사건 정리 대장(engine/evledger.js)
   if (!premiseOk(P, t)) return false;
   if(LIFE.CONT&&!LIFE.CONT.allowed(P,t))return false;
   if (t.need && t.need.start && !t.need.start.includes(P.v2 && P.v2.start)) return false; // 그 출신의 집에서만 일어나는 일(data/homekid.js)
@@ -3687,10 +3688,10 @@ function tplOk(P, t) {
   // 사문이 정해 세우는 대련·비무는 다친 제자를 내보내지 않는다. 마교의 힘겨루기와 괴롭힘은 처지를 가리지 않는다(2026-12-03 사용자 지적)
   if ((P.hurt || 0) >= 1 && SECT_SPAR.has(t.id)) return false;
   if (!fitsStanding(P, t)) return false;
-  const used = P.used[t.id] || 0;
+  const used = P.used[evk] || 0;
   // 새 장면 형식(engine/act.js)으로 옮긴 사건은 제 횟수·간격만 따른다. 같은 제목 5년·한 생 두 번 제한은 받지 않는다(지난번을 기억하고 다르게 뜨므로)
-  const actD = G.ACTS && G.ACTS[t.id];
-  if (actD) return (actD.max == null || used < actD.max) && !(P.usedYear[t.id] && P.year - P.usedYear[t.id] < (actD.gap || 2));
+  const actD = G.ACTS && G.ACTS[evk];
+  if (actD) return (actD.max == null || used < actD.max) && !(P.usedYear[evk] && P.year - P.usedYear[evk] < (actD.gap || 2));
   if (t.max != null && used >= t.max) return false;
   if (n.max != null && used >= n.max) return false;
   if (P.usedYear[t.id] && P.year - P.usedYear[t.id] < GRADE_GAP[gradeOf(t)]) return false;
@@ -4076,7 +4077,7 @@ function* runTpl(P, t, month, extra = {}) {
   yield { ask: t.n || '지난 일', notice: true, month, text: lines.join(' ') + (fx.length ? `<div class="sense">${fx.join('<br>')}</div>` : ''), options: [['계속', '']] };
   return r.value;
 }
-function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplFoughtLost = false; P._tplAt = t.at || null;
+function* runTplBody(P, t, month, extra = {}) { if (LIFE.EVL) t = LIFE.EVL.to(t); P._oathN = null; P._tplFoughtLost = false; P._tplAt = t.at || null;
   if (LIFE.ACT && LIFE.ACT.def(t.id)) { fillP = P; return yield* LIFE.ACT.run(P, t, month, extra); } // 새 장면 형식(engine/act.js)
   fillP = P;
   if (LIFE.onTpl) LIFE.onTpl(P, t);
