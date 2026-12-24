@@ -423,16 +423,17 @@ SC.duel = function* (P, n, opts, per) {
     const qo = LIFE.QC ? LIFE.QC.finalOpts(P, n) : []; for (const q of qo) C.splice(1, 0, q);
     if (kp) C.unshift([`절초 「${kp.f.n}」${i.J(kp.f.n, '으로').slice(kp.f.n.length)} 결판낸다`, `${kp.art.def.n} ${kp.f.title} — ${LIFE.FM.formLine(kp.f)}. 빗나가면 크게 열린다`, 'fore']);
     if (P.hurt >= 3 && LIFE.AF && LIFE.AF.canHoegwang(P, Object.assign({}, opts, { lethal }))) C.push(['회광반조', '남은 생을 태운다. 이겨도 수명과 내공을 잃고, 지면 죽는다', 'fore']); // 생에 한 번(engine/artfx.js)
-    const txt = m >= 0.5 ? `${jo(n.name, '이', '가')} 숨을 몰아쉬며 자세를 다시 잡았다. 다음 한 수에 모든 것을 걸 눈빛이다.` : m > -0.5 ? `둘 다 피를 흘리며 마주 섰다. 다음 한 수로 갈린다.` : `${jo(n.name, '이', '가')} 마지막 일격을 위해 기운을 모은다. 이 한 수를 넘기지 못하면 끝이다.`;
+    const LM = k => { const f = LIFE.QC ? ga0(LIFE.QC.foeW(P, n)) : '상대의 손끝이'; return i.pk(P, G.LASTMOVE[k]).replace(/\{n(?:\|([^}]+))?\}/g, (_, x) => x ? i.J(n.name, x) : n.name).replace('{foe}', f); }; // 글은 data/act_deep.js
+    const txt = LM(m >= 0.5 ? 'up' : m > -0.5 ? 'even' : 'dn');
     const c = yield { ask: '마지막 한 수', text: txt, who: n, npc: n, options: C.map(x => x.slice(0, 3)), _menu: 1 }; // npc를 두면 곁말(anyTalk)이 붙지 않는다
     const pc = (C[c] || C[0])[0]; i.say(P, txt, 'act'); i.say(P, `▸ ${pc}`, 'pick');
     const qc = (C[c] || C[0])[3];
     if (qc) { const dq = LIFE.QC.finalDo(P, n, qc); m += dq; lastOk = dq >= 0.5 ? true : dq <= -0.5 ? false : null; }
     else if (kp && pc.startsWith('절초')) { const u = LIFE.FM.use(P, kp, n, { m, bout }); m += u.ok ? 1.3 + u.d * 0.3 : -1.1; lastOk = !!u.ok; if (!u.ok && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 절초가 빗나가` }); }
-    else if (/필살/.test(pc)) { const hit = P.R() < Math.min(0.85, Math.max(0.15, p0 + 0.1 + m * 0.1)); m += hit ? 1.3 : -1.1; lastOk = hit; i.say(P, hit ? '모든 것을 실은 한 수가 상대의 방어를 꿰뚫었다.' : '한 수가 허공을 갈랐다. 열린 옆구리로 상대의 수가 들어왔다.', hit ? 'big' : 'ng'); if (!hit && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 필살의 한 수를 걸었다가 빗나가` }); if (!hit && !/사생결단|동귀어진/.test(res)) res = '사생결단'; }
-    else if (pc === '회광반조') { res = '회광반조'; m += 0.8; i.say(P, '꺼져 가던 몸에 남은 생을 한꺼번에 불살랐다. 눈앞이 하얗게 타올랐다.', 'big'); }
-    else if (/받아 흘린다/.test(pc)) { const r = i.check(P, '수읽기', 55, P.real / 50); m += r.ok ? 0.8 : -0.4; lastOk = r.ok; i.say(P, r.ok ? '상대의 수를 반 치 차이로 흘려보냈다. 그 반 치가 빈틈이 되었다.' : `읽은 수가 한 박자 늦었다. ${ga0(LIFE.QC ? LIFE.QC.foeW(P, n) : '칼끝')} 어깨를 스쳤다.`, r.ok ? 'ok' : 'ng'); }
-    else { const r = i.check(P, '의지', 50, (i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1) - 1) * 20); m += r.ok ? 0.7 : 0.1; if (r.ok) lastOk = true; i.say(P, r.ok ? '단전의 기운을 한꺼번에 끌어올렸다. 맞부딪친 기운에 상대의 손목이 떨렸다.' : '기운을 끌어올렸지만 상대도 물러서지 않았다. 팔이 저릿했다.', r.ok ? 'ok' : 'muted'); }
+    else if (/필살/.test(pc)) { const hit = P.R() < Math.min(0.85, Math.max(0.15, p0 + 0.1 + m * 0.1)); m += hit ? 1.3 : -1.1; lastOk = hit; i.say(P, LM(hit ? 'all1' : 'all0'), hit ? 'big' : 'ng'); if (!hit && P.R() < 0.4) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 필살의 한 수를 걸었다가 빗나가` }); if (!hit && !/사생결단|동귀어진/.test(res)) res = '사생결단'; }
+    else if (pc === '회광반조') { res = '회광반조'; m += 0.8; i.say(P, LM('burn'), 'big'); }
+    else if (/받아 흘린다/.test(pc)) { const r = i.check(P, '수읽기', 55, P.real / 50); m += r.ok ? 0.8 : -0.4; lastOk = r.ok; i.say(P, LM(r.ok ? 'parry1' : 'parry0'), r.ok ? 'ok' : 'ng'); }
+    else { const r = i.check(P, '의지', 50, (i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1) - 1) * 20); m += r.ok ? 0.7 : 0.1; if (r.ok) lastOk = true; i.say(P, LM(r.ok ? 'qi1' : 'qi0'), r.ok ? 'ok' : 'muted'); }
   }
   // 3. 끝 — 바탕 판정에 기세를 싣는다. 팔을 끊긴 상대는 끝까지 버티지 못한다
   if (bout && bout.foeArm) m += 0.4;

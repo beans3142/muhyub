@@ -48,7 +48,8 @@ Y.run = function* (P) {
 
   if (st === '수행') { // 짐을 들고 따라간다
     yield* nights(P, all, here, done, 1, tags);
-    yield* LV.script(P, Y.home.find(h => h.if === '수행'), { vars: { elder }, tags });
+    const nf = P.flags.ybFollow = (P.flags.ybFollow || 0) + 1, fk = nf === 1 ? '수행' : '수행' + Math.min(3, nf); // 다시 따라가면 다른 장면
+    yield* LV.script(P, Y.home.find(h => h.if === fk), { vars: { elder }, tags });
     s.result = '수행'; s.phase = '종료'; return s;
   }
   // 참가할지는 내가 정한다

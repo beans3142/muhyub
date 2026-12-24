@@ -6047,12 +6047,15 @@ function* rumorHear(P, r) {
   if (P.age < 15) { say(P, text + ' 어른들이 하는 그 말에 귀가 쫑긋했다.', 'rumor', r.month); return; }
   // 사문에 묶인 몸(진산제자 등)은 소문을 좇아 산문을 나서지 못한다(O2)
   if (orgBound(P)) { say(P, text + ' 산문 안에서 듣기만 했다.', 'rumor', r.month); return; }
-  const ch = yield { ask: '소문', text, month: r.month, options: [['쫓는다', `${R0.steps.length <= 2 ? '길지 않은' : R0.steps.length <= 4 ? '몇 고비를 넘는' : '긴'} 길, 위험이 따른다`], ['흘려듣는다', '']] };
-  say(P, text, 'rumor', r.month); say(P, `▸ ${ch ? '흘려듣는다' : '쫓는다'}`, 'pick', r.month);
-  const RUMOR_CHAIN = { 영물: 'beast', '신투의 무덤': 'thief_tomb', '흉적 현상금': 'bounty', '천년 영초': 'herb', 신병이기: 'weapon', '비급 출세': 'manual', '전설 고수의 무덤': 'legend_tomb' };
-  if (ch === 0 && LIFE.C && RUMOR_CHAIN[r.kind] && !P.chain && LIFE.C.start(P, RUMOR_CHAIN[r.kind], { placeId: r.place, place: (G.PLACES2[r.place] || {}).n || '그곳', legend: r.legend })) { P.chain.until = r.until; addAch(P, '소문을 쫓다'); }
-  else if (ch === 0) { P.threads.push({ k: '소문:' + r.kind, kind: r.kind, place: r.place, legend: r.legend, step: 0, until: r.until }); addAch(P, '소문을 쫓다'); }
-  if (ch === 0 && r.site && LIFE.WGL) LIFE.WGL.started(P, r);
+  const chase = () => {
+    const RUMOR_CHAIN = { 영물: 'beast', '신투의 무덤': 'thief_tomb', '흉적 현상금': 'bounty', '천년 영초': 'herb', 신병이기: 'weapon', '비급 출세': 'manual', '전설 고수의 무덤': 'legend_tomb' };
+    if (LIFE.C && RUMOR_CHAIN[r.kind] && !P.chain && LIFE.C.start(P, RUMOR_CHAIN[r.kind], { placeId: r.place, place: (G.PLACES2[r.place] || {}).n || '그곳', legend: r.legend })) P.chain.until = r.until;
+    else P.threads.push({ k: '소문:' + r.kind, kind: r.kind, place: r.place, legend: r.legend, step: 0, until: r.until });
+    addAch(P, '소문을 쫓다'); if (r.site && LIFE.WGL) LIFE.WGL.started(P, r);
+  };
+  const L = r.legend; // 장면은 data/act_deep.js의 px_rumor
+  yield* LIFE.ACT.run(P, { id: 'px_rumor', n: '소문', arg: { cast: {}, kind: r.kind, site: r.kind !== '전설 고수의 무덤' && r.siteK, old: L && P.year - L.died > 60, hint: `${R0.steps.length <= 2 ? '길지 않은' : R0.steps.length <= 4 ? '몇 고비를 넘는' : '긴'} 길, 위험이 따른다`,
+    label: { place: atText({ place: r.place }), site: r.siteK || '', leg: L ? `${L.ep ? `「${L.ep}」 ` : ''}${L.name}` : '이름난 옛 고수' }, done: k => { if (k === 'go') chase(); } } }, r.month);
 }
 function* rumorStep(P, th) {
   const R0 = G.RUMORS[th.kind], step = R0.steps[th.step], m = step.match(/^(.*)\((.+)\)$/);
@@ -8051,25 +8054,29 @@ function* spareAsk(P, n, fo = {}) {
   const kneel = !sworn && ((n.men || 0) > 1 || temperOf(P, n) === '의');
   // 살생 금지 사문의 예외는 정해진 것뿐이다: 정파 사문이 마도를 칠 때(2026-12-09 사용자: 불살이 기본이고 예외는 규칙으로만)
   const myRuleF = P.member && facDef(P.member.fid), banKill = !!myRuleF && (myRuleF.rules || []).includes('살생 금지'), demonX = banKill && myRuleF.t === '정' && (n.t === '마' || /마교|마두|혈교|마인/.test(`${n.role || ''}${n.org || ''}`));
-  const opts = [['숨통을 끊는다', fo.battle ? '' : banKill && !demonX ? '사문의 살생 금지를 어긴다' : demonX ? '마도는 살생 금지의 예외다' : n.t === '사' || n.t === '마' ? '' : '악명'], ['살려 보낸다', '은혜로 갚을지 원한으로 갚을지는 그 사람에게 달렸다']];
-  if (kneel) opts.push(['무릎 꿇린다', ((n.men || 0) > 1 ? `무리 ${menWord(n.men)}과 함께 수하로` : '수하로 삼는다') + (LIFE.BD ? '. ' + LIFE.BD.hint(P, n) : '')]); // 들이기 전에 뒤탈이 말로 보인다(T41)
+  const killHint = fo.battle ? '' : banKill && !demonX ? '사문의 살생 금지를 어긴다' : demonX ? '마도는 살생 금지의 예외다' : n.t === '사' || n.t === '마' ? '' : '악명';
+  const kneelHint = ((n.men || 0) > 1 ? `무리 ${menWord(n.men)}과 함께 수하로` : '수하로 삼는다') + (LIFE.BD ? '. ' + LIFE.BD.hint(P, n) : ''); // 들이기 전에 뒤탈이 말로 보인다(T41)
   let ch;
   const noKill = !fo.battle && banKill && !demonX;
-  const hideI = noKill && !seen ? opts.push(['외진 곳으로 끌고 가 아무도 모르게 끝낸다', '들키면 숨기려 한 죄까지 더해진다']) - 1 : -1;
   if (P.auto && noKill) ch = kneel && P.R() < 0.3 ? 2 : 1;
   else if (P.auto) { const r = P.R(); ch = P.align >= 20 ? (r < 0.7 ? 1 : kneel && r < 0.85 ? 2 : 0) : P.align <= -20 ? (r < 0.6 ? 0 : kneel && r < 0.8 ? 2 : 1) : kneel && r < 0.25 ? 2 : r < 0.6 ? 1 : 0; }
   /* 두 경지 넘게 아래인 이름 없는 상대는 묻지 않고 내 성향대로 넘긴다(2026-12-04 QA: 졸개를 이길 때마다 「쓰러진 상대」를 물어 한 해 스무 번 넘게 묻는 해가 생겼다) */
   else if ((n.realm || 0) <= P.realm - 2 && !n.saga && !n.legend && !(n.men > 1) && !(n.rels || []).some(r => ['원수', '맞수', '스승', '벗', '의형제', '정인', '배우자'].includes(r))) ch = !noKill && P.align <= -30 ? 0 : 1;
-  else ch = yield { ask: '쓰러진 상대', text: `${J(n.name, '이가')} 무릎을 꿇고 피를 토한다.${n.temper ? ` 눈빛을 보니 ${temperWord(n)} 자다.` : ''}${seen ? ' 보는 눈이 많다.' : noKill ? ' 둘러보니 지켜보는 사람은 없다.' : ''}`, who: n, options: opts };
-  if (ch === hideI && hideI >= 0) {
-    const r = check(P, '지략', 50, P.realm * 4);
-    n.alive = false; n.died = P.year;
-    if (r.ok) { P._killCtx = { secret: true }; say(P, `${J(n.name, '을를')} 숲 안쪽 골짜기로 끌고 갔다. 일을 끝내고 흙을 덮었다. 칼을 개울에 씻고 돌아섰다. 길에는 아무도 없었다.`, 'ng', P.month); }
-    else { P._killCtx = { tried: true }; say(P, `${J(n.name, '을를')} 골짜기로 끌고 가 끝냈다. 돌아서는데 나뭇짐을 진 사내가 능선에서 이쪽을 보고 있었다. 눈이 마주치자 사내는 짐을 버리고 달아났다.`, 'ng', P.month); }
-    return true;
+  else { // 장면은 data/act_deep.js의 px_spare. 고른 길의 셈은 아래 settle이 맡는다
+    let dead = false;
+    const done = (k, cold) => {
+      if (k !== 'hide') { dead = spareSettle(P, n, { kill: 0, spare: 1, kneel: 2 }[k], { cold }); return dead; }
+      const r = check(P, '지략', 50, P.realm * 4); dead = true; n.alive = false; n.died = P.year; P._killCtx = r.ok ? { secret: true } : { tried: true }; return r.ok;
+    };
+    yield* LIFE.ACT.run(P, { id: 'px_spare', n: '쓰러진 상대', arg: { cast: { n }, seen, men: (n.men || 0) > 1, foe: (n.rels || []).includes('원수'), g: temperOf(P, n), can: { kneel, hide: noKill && !seen }, hint: { kill: killHint, kneel: kneelHint, hide: '들키면 숨기려 한 죄까지 더해진다' }, done } }, P.month);
+    return dead;
   }
+  return spareSettle(P, n, ch);
+}
+// 쓰러진 상대를 고른 대로 셈한다: 0 죽임, 1 살림, 2 무릎 꿇림. told면 장면이 이미 글을 냈다
+function spareSettle(P, n, ch, told) {
   if (ch === 0) {
-    n.alive = false; n.died = P.year; say(P, `${n.name}의 숨통을 끊었다.`, 'ng', P.month);
+    n.alive = false; n.died = P.year; if (!told) say(P, `${n.name}의 숨통을 끊었다.`, 'ng', P.month);
     if (n.t !== '사' && n.t !== '마') addFame(P, 30, 'infamy');
     if (P.R() < 0.25) addHook(P, { k: '복수', n, due: P.year + 3 + Math.floor(P.R() * 6), why: `${J(n.name, '을를')} 벤 일` });
     return true;
@@ -8078,14 +8085,15 @@ function* spareAsk(P, n, fo = {}) {
     meet(P, n, '수하'); n.bond = Math.max(n.bond, 10); n.kneelY = P.year;
     // 무릎 꿇은 우두머리도 머릿수에 든다
     gainMen(P, 1 + ((n.men || 0) > 1 ? Math.min(n.men, 3 + Math.floor(n.men / 3)) : 0), (n.men || 0) > 1 ? `${J(n.name, '과와')} 그 무리` : null);
-    say(P, `${J(n.name, '이가')} 머리를 땅에 찧었다. 오늘부터 네 사람이 되겠다 한다.`, 'bond', P.month);
+    if (!told) say(P, `${J(n.name, '이가')} 머리를 땅에 찧었다. 오늘부터 네 사람이 되겠다 한다.`, 'bond', P.month);
     if (LIFE.BD) LIFE.BD.take(P, n, '굴복');
     if (LIFE.BD ? n.bag === 'turn' : (temperOf(P, n) !== '의' && P.R() < 0.35)) addHook(P, { k: '배신', n, due: P.year + 1 + Math.floor(P.R() * 4), why: `무릎 꿇린 ${n.name}` }); // 딴마음이 보였던 자가 등을 친다(engine/bound.js 뒤탈)
     return false;
   }
   if ((n.rels || []).includes('원수')) { const cc = P.cnt || (P.cnt = {}); cc.용서 = (cc.용서 || 0) + 1; } // 원수를 살려 보냈다(engine/growk.js 「원수를 놓아준 손」)
   n.spared = P.year; n.bond += 5; meet(P, n, '아는 사람');
-  { const sp = ['{o} 살려 보냈다. 비틀거리며 사라지는 등을 오래 보았다.', '손을 거두고 길을 비켜 주었다. {a} 한동안 나를 노려보다 돌아섰다.', '"다시 내 앞에 서지 마라." {a} 피 묻은 소매로 입가를 훔치며 물러갔다.', '{o} 그냥 보냈다. 목숨 하나 거두지 않은 것이 이상하게 마음을 가볍게 했다.', '쓰러진 {o} 일으켜 세워 보냈다. 고맙다는 말은 끝내 없었다.'], u = P._spareT || (P._spareT = []), l = sp.filter(x => !u.includes(x)), t = pk(P, l.length ? l : sp); u.push(t); n.spareCold = /노려보|서지 마라|끝내 없었/.test(t) ? P.year : null; /* 노려보다 돌아선 자, 내가 '다시 서지 마라' 한 자는 그 길로 돌아와 무릎 꿇지 않는다(2026-12-09 감사) */ say(P, t.replace('{o}', J(n.name, '을를')).replace('{a}', J(n.name, '이가')), 'muted', P.month); } /* 살려 보낸 장면이 판박이로 되풀이되지 않게 */
+  if (told) n.spareCold = told.cold ? P.year : null;
+  else { const sp = ['{o} 살려 보냈다. 비틀거리며 사라지는 등을 오래 보았다.', '손을 거두고 길을 비켜 주었다. {a} 한동안 나를 노려보다 돌아섰다.', '"다시 내 앞에 서지 마라." {a} 피 묻은 소매로 입가를 훔치며 물러갔다.', '{o} 그냥 보냈다. 목숨 하나 거두지 않은 것이 이상하게 마음을 가볍게 했다.', '쓰러진 {o} 일으켜 세워 보냈다. 고맙다는 말은 끝내 없었다.'], u = P._spareT || (P._spareT = []), l = sp.filter(x => !u.includes(x)), t = pk(P, l.length ? l : sp); u.push(t); n.spareCold = /노려보|서지 마라|끝내 없었/.test(t) ? P.year : null; /* 노려보다 돌아선 자, 내가 '다시 서지 마라' 한 자는 그 길로 돌아와 무릎 꿇지 않는다(2026-12-09 감사) */ say(P, t.replace('{o}', J(n.name, '을를')).replace('{a}', J(n.name, '이가')), 'muted', P.month); } /* 살려 보낸 장면이 판박이로 되풀이되지 않게 */
   const g = temperOf(P, n);
   if (g === '의' || (g === '담담' && P.R() < 0.5)) addHook(P, { k: '보은', n, due: P.year + 2 + Math.floor(P.R() * 5), why: `${J(n.name, '을를')} 살려 보낸 일` });
   else if ((g === '오만' || g === '탐') && (n.spareN = (n.spareN || 0) + 1) >= 3) { /* 같은 자를 다섯 번 살려 보냈고 다섯 번 설욕하러 왔다(2026-12-16 정독). 세 번째에는 끝난다 */
@@ -10132,52 +10140,25 @@ function giveStory(P, n) {
   if (sp.length && P.R() < 0.4) { const s = pk(P, sp); n.secret = { k: s.k, t: fl(s.t), f: f.id }; }
 }
 // 숨은 사정이 드러난다(호감 30 이상, 해마다 8%, 한 해에 한 사람)
-function* secretEvent(P, n) {
-  const s = n.secret; s.shown = P.year; P16(P).secrets++;
-  const head = `${J(n.name, '이가')} 털어놓았다. ${s.t}`;
-  const opts = {
-    '쫓기는 몸': [['숨겨 준다', '쫓는 자들과 부딪칠 수 있다'], ['넘긴다', '사례가 걸려 있다']],
-    파문: [['감싸 준다', ''], ['가지고 나온 것을 돌려주러 함께 간다', '그 문파의 평판'], ['비급을 나눠 달라 한다', '사이가 멀어진다']],
-    '숨은 고수': [['가르침을 청한다', ''], ['모른 척한다', '']],
-    끄나풀: [['감싸 준다', ''], ['넘긴다', '정파에 알린다'], ['거꾸로 이용한다', '남몰래 한 일']],
-    '세가 자제': [['집으로 돌려보낸다', '사례가 올 것이다'], ['곁에 붙잡는다', '그 세가와 틀어진다']],
-    빚: [['대신 갚아 준다', '큰돈'], ['빚쟁이를 친다', '싸움'], ['모른 척한다', '']],
-    병: [['약을 구하러 다닌다', '돈과 학식'], ['곁을 지킨다', '']],
-    '잃은 아이': [['함께 찾아 나선다', '수읽기'], ['위로만 한다', '']],
-  }[s.k] || [['감싸 준다', ''], ['모른 척한다', '']];
-  const ch = yield { ask: '털어놓은 사정', text: head, who: n, month: P.month, options: opts };
-  say(P, head, 'bond', P.month); say(P, `▸ ${(opts[ch] || opts[0])[0]}`, 'pick', P.month);
-  const c = Number.isInteger(ch) && opts[ch] ? ch : 0;
-  if (s.k === '쫓기는 몸') {
-    if (c === 0) { const h = makeNpc(P, '쫓아온 추격자', [0, 1]); say(P, `며칠 뒤 ${J(n.name, '을를')} 쫓는 자들이 문을 두드렸다.`, 'act', P.month); const r = yield* fightAsk(P, h, '추격자', { lethal: true }); if (P.alive && r.win) { n.bond += 20; say(P, `${J(n.name, '이가')} 처음으로 본명을 말해 주었다.`, 'ok', P.month); } }
-    else { n.bond -= 50; n.rels = n.rels.filter(r => !PAST_RELS.includes(r)).concat('원수'); P.wealth += 40; say(P, `${J(n.name, '을를')} 넘기고 사례 ${money(40)}을 받았다. 끌려가는 눈이 나를 보았다.`, 'ng', P.month); }
-  } else if (s.k === '파문') {
-    if (c === 0) { n.bond += 15; say(P, '지난 일은 묻지 않기로 했다.', 'ok', P.month); }
-    else if (c === 1) { const f = facDef(s.f); n.bond -= 5; addFame(P, 80); if (f) repAdd(P, f.id, 10); say(P, `${f ? f.n : '그 문파'}의 산문에 가져간 것을 돌려주었다. ${J(n.name, '은는')} 끝내 산문 안으로 들어가지 못했다.`, 'muted', P.month); }
-    else { n.bond -= 15; giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${J(n.name, '이가')} 가지고 나온 비급으로 익혔다`); say(P, `${J(n.name, '이가')} 마지못해 비급을 펼쳐 보였다. 그 뒤로 말수가 줄었다.`, 'muted', P.month); }
-  } else if (s.k === '숨은 고수') {
-    n.realm = Math.min(7, n.realm + 2); n.shown = n.realm; n.g = COMMON_GRADE[n.realm]; capRealm(P, n);
-    if (c === 0 && n.realm > P.realm) { P.trigger = Math.max(P.trigger || 0, 1); giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${n.name}에게서 배웠다`); n.bond += 10; say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 몇 수를 짚어 주었다.`, 'ok', P.month); }
-    else if (c === 0) { n.bond += 10; say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 가르침을 청하자 ${J(n.name, '이가')} 웃으며 손을 저었다. "그대가 나보다 한 걸음 위요. 배울 사람은 나요." 그 밤은 서로의 손을 짚어 보며 새웠다.`, 'ok', P.month); }
-    else say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 그 뒤로도 둘 사이는 전과 같았다.`, 'muted', P.month);
-  } else if (s.k === '끄나풀') {
-    if (c === 0) { n.bond += 10; say(P, '모른 척하기로 했다. 그 일을 아는 사람은 둘뿐이다.', 'muted', P.month); }
-    else if (c === 1) { n.alive = false; n.died = P.year; addFame(P, 150); say(P, sideOf(P) === '마' ? `${J(n.name, '을를')} 교의 형당에 넘겼다. 정에 흔들린 끄나풀을 교는 살려 두지 않았다. 다시는 볼 수 없었다.` : `${J(n.name, '을를')} 정파에 넘겼다. 다시는 볼 수 없었다.`, 'ng', P.month); }
-    else { P.fxWhy = `${J(n.name, '을를')} 거꾸로 이용해서`; yield* applyFx(P, ['shade+15', 'rumor:any'], n, { n: '끄나풀을 이중 첩자로' }); P.fxWhy = null; say(P, `${J(n.name, '을를')} 통해 마교 쪽에 거짓 소식을 흘리기 시작했다.`, 'muted', P.month); }
-  } else if (s.k === '세가 자제') {
-    if (c === 0) { P.wealth += 100; n.home = nearPlace(P, 140); say(P, `${J(n.name, '은는')} 집으로 돌아갔다. 얼마 뒤 그 세가에서 사례 ${money(100)}이 왔다.`, 'ok', P.month); }
-    else { n.bond += 20; const cl = nearBigFac(P, P.place, f => f.lad === 'clan'); if (cl) repAdd(P, cl.id, -20); say(P, `${J(n.name, '을를')} 곁에 두었다. ${cl ? cl.n : '그 세가'}에서 사람을 풀어 찾는다는 말이 들렸다.`, 'muted', P.month); }
-  } else if (s.k === '빚') {
-    if (c === 0) { const need = 60 + Math.floor(P.R() * 120), amt = Math.min(P.wealth, need); P.wealth -= amt; n.bond += amt >= need ? 25 : 12; say(P, amt >= need ? `${money(amt)}을 내 빚을 막았다. ${J(n.name, '이가')} 아무 말 못 하고 울었다.` : amt >= 1 ? `가진 것을 다 털어 ${money(amt)}을 보탰다. 빚을 다 막지는 못했다. ${J(n.name, '이가')} 그 돈을 꼭 쥐고 고개를 숙였다.` : `갚아 주겠다고 했지만 내 전대도 비어 있었다. ${J(n.name, '이가')} 쓴웃음을 지었다. "마음만 받겠소."`, 'ok', P.month); }
-    else if (c === 1) { const h = makeNpc(P, '빚쟁이 패거리 두목', [-1, 0]); const r = yield* fightAsk(P, h, '빚쟁이', {}); if (P.alive && r.win) { n.bond += 15; say(P, '빚쟁이들이 장부를 찢고 물러갔다.', 'ok', P.month); } }
-    else { n.bond -= 20; say(P, '모른 척했다. 그 뒤로 둘 사이가 서먹해졌다.', 'muted', P.month); }
-  } else if (s.k === '병') {
-    if (c === 0) { const cost = Math.min(P.wealth, 50); P.wealth -= cost; if (check(P, '학식', 50).ok) { n.bond += 20; n.dieBy = null; say(P, `약을 구해 와 달였다. ${J(n.name, '이가')} 다시 일어났다.`, 'ok', P.month); } else { n.bond += 10; n.dieBy = P.year + 1 + Math.floor(P.R() * 3); say(P, '약을 구했지만 병을 이기지는 못할 것 같았다.', 'muted', P.month); } }
-    else { n.bond += 20; n.dieBy = P.year + 1 + Math.floor(P.R() * 3); say(P, `남은 해를 ${J(n.name, '과와')} 함께 보내기로 했다.`, 'bond', P.month); }
-  } else if (s.k === '잃은 아이') {
-    if (c === 0 && check(P, '수읽기', 55).ok) { n.bond += 25; addFame(P, 30); say(P, `세 고을을 뒤진 끝에 그 아이를 찾았다. ${J(n.name, '이가')} 아이를 끌어안고 오래 울었다.`, 'big', P.month); }
-    else { n.bond += 10; say(P, c === 0 ? '함께 찾아다녔지만 흔적이 끊겼다.' : '아무 말 없이 곁에 앉아 있었다.', 'muted', P.month); }
-  }
+function* secretEvent(P, n) { // 장면은 data/act_deep.js의 px_secret, 고른 길의 셈은 여기
+  const s = n.secret, f = facDef(s.f); s.shown = P.year; P16(P).secrets++;
+  if (s.k === '숨은 고수') { n.realm = Math.min(7, n.realm + 2); n.shown = n.realm; n.g = COMMON_GRADE[n.realm]; capRealm(P, n); }
+  const above = n.realm > P.realm, need = s.k === '빚' ? 60 + Math.floor(P.R() * 120) : 0;
+  const DO = {
+    hide: function* () { const h = makeNpc(P, '쫓아온 추격자', [0, 1]), r = yield* fightAsk(P, h, '추격자', { lethal: true }); if (P.alive && r.win) { n.bond += 20; return { open: ['{n|이가} 다락에서 내려와 부서진 문짝을 같이 들었다. 문을 다 달고 나서 이름을 말했다. 장터에서 들은 그 이름이었다. 불러 보라고 해서 불렀다.'] }; } },
+    sell: () => { if (s.k === '끄나풀') { n.alive = false; n.died = P.year; addFame(P, 150); return; } n.bond -= 50; n.rels = n.rels.filter(r => !PAST_RELS.includes(r)).concat('원수'); P.wealth += 40; },
+    cover: () => { n.bond += s.k === '파문' ? 15 : 10; },
+    return: () => { n.bond -= 5; addFame(P, 80); if (f) repAdd(P, f.id, 10); },
+    read: () => { n.bond -= 15; giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${J(n.name, '이가')} 가지고 나온 비급으로 익혔다`); },
+    learn: () => { n.bond += 10; if (above) { P.trigger = Math.max(P.trigger || 0, 1); giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${n.name}에게서 배웠다`); } },
+    use: function* () { P.fxWhy = `${J(n.name, '을를')} 거꾸로 이용해서`; yield* applyFx(P, ['shade+15', 'rumor:any'], n, { n: '끄나풀을 이중 첩자로' }); P.fxWhy = null; },
+    home: () => { P.wealth += 100; n.home = nearPlace(P, 140); },
+    keep: () => { n.bond += 20; const cl = nearBigFac(P, P.place, f => f.lad === 'clan'); if (cl) repAdd(P, cl.id, -20); },
+    pay: () => { const amt = Math.min(P.wealth, need); P.wealth -= amt; n.bond += amt >= need ? 25 : 12; },
+    fight: function* () { const h = makeNpc(P, '빚쟁이 패거리 두목', [-1, 0]), r = yield* fightAsk(P, h, '빚쟁이', {}); if (P.alive && r.win) { n.bond += 15; return { open: ['두목이 장부를 직접 찢었다. {n|은는} 도마 위의 칼을 집어 들고 나왔다. 무엇에 쓰려느냐고 하니 무를 썰겠다고 했다.'] }; } },
+    cure: () => { P.wealth -= Math.min(P.wealth, 50); n.dieBy = null; }, fail: () => { P.wealth -= Math.min(P.wealth, 50); n.dieBy = P.year + 1 + Math.floor(P.R() * 3); }, stay: () => { n.dieBy = P.year + 1 + Math.floor(P.R() * 3); },
+  };
+  yield* LIFE.ACT.run(P, { id: 'px_secret', n: '털어놓은 사정', arg: { cast: { n }, k: s.k, above, enough: P.wealth >= need, label: { f: f ? f.n : '이름난 문파' }, done: k => DO[k] && DO[k]() } }, P.month);
 }
 // 해마다 1월 인물 쪽: 사연 붙이기, 숨은 사정 드러남, 병으로 정해진 해
 function* storyYear(P) {

@@ -10,7 +10,7 @@ const beats = (c, l) => l.flatMap(b => val(b, c)).filter(Boolean).map(bt);
 // 결과: R 좋게, N 나쁘게, M 덤덤하게. .to(다음 대목) .fight(상대, 옵션, 이김, 짐, 물러섬) .on(누구의 정이 움직이나)
 class Res {
   constructor(cls, fx, l) { this.cls = cls; this.fx = fx ? fx.split(';') : []; this.l = l; }
-  to(s) { this.nx = s; return this; } on(k) { this.who = k; return this; }
+  to(s) { this.nx = s; return this; } on(k) { this.who = k; return this; } run(f) { this.g = f; return this; }
   fight(k, o, win, lose, back) { this.f = [k, o || {}, win, lose, back]; return this; }
 }
 const R = (fx, ...l) => new Res('ok', fx, l), N = (fx, ...l) => new Res('ng', fx, l), M = (fx, ...l) => new Res('muted', fx, l);
@@ -23,6 +23,7 @@ function out(c, r) {
     const w = val(v && v.win ? win : v && v.retreat ? back : lose, x); if (!w) return null; // 물러선 싸움은 엔진의 한 줄로 끝난다. 뒤가 있으면 back에 적는다
     const s = { open: beats(x, w.l), fx: w.fx, bad: w.cls === 'ng', on: w.who || k };
     return w.nx ? Object.assign(stg(w.nx, x), { open: s.open.concat(stg(w.nx, x).open) }) : s; }; }
+  if (r.g) q.go = function* (x, P) { const v = r.g(x, P), w = v && typeof v.next === 'function' ? yield* v : v; return w && w.open ? Object.assign({}, w, { open: beats(x, w.open) }) : null; };
   if (r.nx) q.next = x => stg(val(r.nx, x), x);
   return q;
 }
@@ -50,6 +51,7 @@ function H(id, title, g, cast, open, os) {
 const ctxOf = (P, t) => ({ t, src: (t.from || t).id, a: t.arg || {}, b: P.member ? A().bucket(P) : null, cast: {}, label: {} });
 // seat: 지금 처지에 뜰 갈래가 하나라도 있나. 없으면 사건을 뽑지 않는다(뽑아 놓고 조용히 지나가면 그 달이 빈다)
 const seat = id => (P, t) => { const c = Object.assign(ctxOf(P, t), { P, me: A().me(P) }), mem = (P.actMem && P.actMem[id]) || []; return X[id].happen.some(h => (h.again || !mem.some(m => m.h === h.id)) && h.w(c) > 0); };
+G.EVB = { R, N, M, o, opts, beats }; // data/act_deep.js도 같은 틀로 적는다
 const S = (id, happen, x) => { X[id] = Object.assign({ gap: 3, max: happen.length, ctx: ctxOf, seat: seat(id), happen }, x || {}); };
 const sib = c => c.b === 'sect' || c.b === 'monk' ? '사제' : '후배'; // 아래 배분을 부르는 말
 

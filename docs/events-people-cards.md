@@ -94,3 +94,15 @@
 ## 장면은 다시 썼으나 카드를 적지 않은 사건
 
 원한의 술값, 피를 떨군 잔, 향 세 대, 피 묻은 손님, 늙은 원한, 밤의 연무장, 묵은 앙금, 돌잡이, 손주, 해산과 `data/act_world.js` `act_world2.js`의 사건들이다.
+
+## 엔진에서 옮긴 사건(2026-12-24, data/act_deep.js)
+
+벗·식구 118개 판정은 `data/evl/bonds.js` 끝의 대장에 있다. 엔진 함수에 글이 박혀 있던 사건은 `data/act_deep.js`로 옮겼고, 고른 뒤의 셈은 엔진의 `done`이 맡는다. 검사는 `node tools/check_actdeep.cjs [장면 id]`.
+
+- 함께 가겠다는 사람 `px_comp`, 동행의 부탁 `px_compask` (engine/depth.js)
+- 쓰러진 상대 `px_spare`, 소문 `px_rumor`, 털어놓은 사정 `px_secret` (engine/life.js)
+- 영약의 차례 `px_elixir` (engine/fit.js), 마지막 한 수 `LASTMOVE` (engine/scene.js가 글만 가져간다)
+- 사부의 처소 `px_master`, 찾아온 부탁 `px_favor`, 같은 패의 일 `px_crew`, 뒤늦은 고백 `px_confess`, 찾아간 자리 `px_visit` (engine/rapport.js)
+- 짐을 든 사람: 다시 따라가면 `h_follow2`, `h_follow3` (v2/data/yongbong.js)
+
+소문과 쓰러진 상대는 위의 장면을 다 본 뒤에 짧은 갈래가 온다. 아직 엔진에 남은 것: depth.js의 수하들의 다툼, 고을의 흉년, 바깥의 손.

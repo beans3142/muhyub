@@ -494,21 +494,13 @@ function* compSlot(P, mo) {
   let c = compOf(P);
   if (!c) { // 함께 가겠다고 나선다
     c = compCand(P); if (!c) return; const rel = relOf(c);
-    const low = rel === '제자' || rel === '수하', prev = c.compLast;
-    const again = prev === 'stay' ? (low ? '"지난번엔 남아서 문을 지켰습니다. 이번만은 곁에 서게 해 주십시오."' : rel === '배우자' ? '"지난번엔 집을 지켰어요. 이번엔 같이 가요."' : '"지난번엔 남았지. 이번엔 나도 가겠네."')
-      : prev === 'no' ? (low ? '"지난번에도 혼자 가셨습니다. 이번에는 말리셔도 따라가겠습니다."' : rel === '배우자' ? '"또 혼자 가려고요? 이번엔 안 돼요."' : '"또 혼자 갈 생각인가? 이번엔 못 보내네."')
-      : prev === 'with' ? (low ? '"이번에도 제가 뒤를 맡겠습니다. 지난번처럼."' : rel === '배우자' ? '"이번에도 같이 가요. 지난번처럼."' : '"이번에도 같이 가지. 지난번 길이 나쁘지 않았네."') : '';
-    const text = lay(rel === '배우자' ? `${J(c.name, '이가')} 짐을 꾸리는 내 곁에 제 짐을 내려놓았다.` : `${J(c.name, '이가')} ${prev ? '또 ' : ''}찾아왔다.`,
-      again ? again : rel === '제자' ? ((c.realm || 0) >= 4 ? '"사부, 이번 길은 제가 뒤를 맡겠습니다."' : '"사부, 이번 길에는 저도 데려가 주십시오. 산속에서 초식만 외우는 건 이제 지겹습니다."') : rel === '수하' ? '"어디를 가시든 앞장서겠습니다."' : isLove(rel) ? '"혼자 보내 놓고 밤마다 문밖을 내다보는 건 이제 못 하겠어."' : rel === '의형제' ? '"형제가 혼자 강호를 떠도는 꼴을 어찌 보고만 있겠나."' : '"혼자 다니는 꼴을 더는 못 보겠네. 나도 가지."',
-      c.bond >= 80 && '대답을 기다리지도 않는 얼굴이었다.', (c.realm || 0) < P.realm - 1 && '실력이 나보다 한참 아래라는 걸 본인도 알았다. 그래도 눈빛은 흔들리지 않았다.');
-    // 2026-12-09 선택지 세분화: 식구·제자·수하에게는 「남아서 맡아 달라」는 길이 있다(서운함 대신 믿음)
-    const stay = ['배우자', '제자', '수하'].includes(rel) ? [['남아서 집을 맡아 달라고 한다', '서운해하지 않을 것 같다', 'fore']] : [];
-    const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '함께 가겠다는 사람', month: mo, who: c, text, options: [['함께 간다', '싸움에서 등을 맡긴다. 위험도 함께 진다', 'fore'], ['이번에는 혼자 간다', '서운해할 것이다', 'fore']].concat(stay) };
-    say(P, text, 'bond', mo);
-    c.compAskY = P.year; c.compLast = ch === 0 ? 'with' : ch === 2 && stay.length ? 'stay' : 'no'; if (c.compLast === 'stay') c.compStay = (c.compStay || 0) + 1; if (c.compLast === 'no') c.compNo = (c.compNo || 0) + 1;
-    if (ch === 2 && stay.length) { c.bond += 2; say(P, (c.compStay >= 2 ? `이번에도 ${c.name}에게 ${rel === '제자' ? '문을' : '집을'} 맡겼다. ${J(c.name, '은는')} 더 조르지 않았다. 내가 없는 동안 지킬 자리가 제 자리라는 것을 받아들인 얼굴이었다.` : `${c.name}에게 ${rel === '제자' ? '문을' : '집을'} 맡겼다. "돌아올 때까지 여기는 ${low || rel === '배우자' ? '네' : '자네'} 몫이다." ${J(c.name, '이가')} 등을 펴고 고개를 끄덕였다.`), 'bond', mo); return; }
-    if (ch === 0) { P.comp = c.id; say(P, `${J(c.name, '과와')} 길을 함께 나섰다.`, 'ok', mo); }
-    else { c.bond -= 3; say(P, c.compNo >= 2 ? `이번에도 혼자 가겠다고 했다. ${J(c.name, '은는')} 한참 나를 보다가 돌아섰다. 다시는 따라나서겠다는 말을 꺼내지 않았다.` : `이번에는 혼자 가겠다고 했다. ${J(c.name, '은는')} 고개를 끄덕였지만 서운한 기색을 감추지 못했다.`, 'muted', mo); }
+    const canStay = ['배우자', '제자', '수하'].includes(rel), kind = rel === '제자' ? 'pupil' : rel === '수하' ? 'men' : isLove(rel) ? 'love' : 'peer';
+    const done = k => { // 장면은 data/act_deep.js의 px_comp
+      c.compAskY = P.year; c.compLast = k; if (k === 'stay') c.compStay = (c.compStay || 0) + 1; if (k === 'no') c.compNo = (c.compNo || 0) + 1;
+      if (k === 'with') P.comp = c.id; else c.bond += k === 'stay' ? 2 : -3;
+    };
+    if (P.auto) { done(P.R() < 0.7 ? 'with' : 'no'); return; }
+    yield* LIFE.ACT.run(P, { id: 'px_comp', n: '함께 가겠다는 사람', arg: { cast: { n: c }, kind, prev: c.compLast, canStay, weak: (c.realm || 0) < P.realm - 1, done } }, mo);
     return;
   }
   const rel = relOf(c), r = P.R();
@@ -519,7 +511,7 @@ function* compSlot(P, mo) {
       isLove(rel) ? `새벽녘 ${J(c.name, '이가')} 눈을 뜨고 내 얼굴을 만졌다. "꼴이 말이 아니네."` : `${J(c.name, '이가')} 열에 들떠 고향 이야기를 했다. 처음 듣는 이야기였다.`), 'bond', mo);
     if (rich) P.wealth -= 30; c.hurtY = null; c.bond += 6; know(P, c); return;
   }
-  const askOk = P.year - (c.askY ?? -99) >= 4;
+  const askOk = P.year - (c.askY ?? -99) >= 4 && G.ACT_LEFT(P, 'px_compask', { cast: { n: c } });
   if (r < 0.5 || (r < 0.75 && !askOk)) { // 모닥불 이야기: 그 사람의 지난날이 드러난다
     know(P, c);
     const tell = c.secret && !c.secret.shown && c.bond >= 75 && P.R() < 0.5;
@@ -536,16 +528,8 @@ function* compSlot(P, mo) {
   }
   if (r < 0.75) { // 동행의 부탁: 그 사람 자신의 일(같은 사람의 부탁은 몇 해에 한 번)
     c.askY = P.year;
-    const home = c.home && c.home !== P.place ? atText({ place: c.home }) : '고향';
-    const text = lay(`${J(c.name, '이가')} 망설이다 입을 열었다. "${home}에 ${pk(P, ['늙은 어머니가 혼자 계시네', '돌봐야 할 어린 동생이 있어', '내가 갚아야 할 빚이 하나 남아 있어'])}. 요즘 산적들이 그 길목을 막고 있다는데…"`, c.bond >= 80 && '부탁한다는 말은 끝내 하지 않았다. 그래서 더 알 수 있었다.');
-    const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '동행의 부탁', month: mo, who: c, text, options: [['함께 가서 길을 뚫는다', '산적과 싸운다', 'fore'], ['지금은 어렵다', '정이 식는다', 'fore']] };
-    say(P, text, 'bond', mo);
-    if (ch === 1) { c.bond -= 8; say(P, `${J(c.name, '은는')} "그래, 자네 사정도 있지" 하고 웃었다. 그 밤 혼자 떠났다가 보름 뒤 지친 얼굴로 돌아왔다.`, 'muted', mo); return; }
-    const n = makeNpc(P, '길목을 막은 산적 두목', [-1, 1]);
-    const x = yield* fightAsk(P, n, '동행의 부탁', {});
-    if (!P.alive) return;
-    if (x.win) { c.bond += 15; addFame(P, 60); P.align = Math.min(100, P.align + 4); say(P, lay('길이 뚫렸다.', `${home}에 닿자 ${J(c.name, '이가')} 먼저 달려 들어갔다.`, '그날 저녁 그 집 밥상에 나도 앉았다. 주인 노인이 내 그릇에만 고기를 얹었다.', `"이 은혜는…" ${J(c.name, '이가')} 말을 잇지 못했다. "갚을 생각 마. 우리 사이에."`), 'ok', mo); }
-    else if (!x.retreat) { c.bond += 5; say(P, `길을 뚫지 못했다. ${J(c.name, '이가')} 다친 내 팔을 싸매 주며 말했다. "됐네. 자네가 나서 준 것만으로 됐어."`, 'ng', mo); }
+    if (P.auto && P.R() >= 0.7) { c.bond -= 8; return; }
+    yield* LIFE.ACT.run(P, { id: 'px_compask', n: '동행의 부탁', arg: { cast: { n: c, b: makeNpc(P, '길목을 막은 산적 두목', [-1, 1]) } } }, mo); // 장면은 data/act_deep.js
     return;
   }
   // 갈림길: 오래 함께한 동행도 제 길이 있다
