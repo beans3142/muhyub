@@ -188,6 +188,7 @@ D.seedReturn = function* (P, h, mo) {
     addAch(P, '돌아온 인연'); n.log.push(`${P.age}세 · 은혜를 갚으러 옴`);
     return;
   }
+  if (n.reconY != null) return; // 사과를 받아 앙금을 턴 사람은 같은 앙금으로 다시 찾아오지 않는다(원장 L-A412)
   const grudge = hasTrait(P, '원한은 반드시 갚음');
   // 찾아온 사람의 속(상처·앙갚음·약점·떠보기)과 나에게서 나오는 선택지(data/act_grudge.js, 2026-12-21)
   if (G.LIFE.ACT && G.LIFE.ACT.def('px_grudge')) { meet(P, n, '아는 사람'); yield* G.LIFE.ACT.run(P, { id: 'px_grudge', n: '묵은 앙금', arg: { n, who, why: h.why, ago: I().agoText(P, h.y), years: ago, was, grudge } }, mo); return; }

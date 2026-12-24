@@ -122,14 +122,14 @@ E.push({
 // ---------- 세계 사람끼리: 다투는 두 집의 젊은이가 몰래 정을 나눈다 ----------
 E.push({
   id: 'core.wtie.love.letter', on: 'wtie', k: ['연모'], age: [14, 60],
-  when: x => x.t.hidden,
+  when: x => x.t.hidden && !x.p1.loveFleeY && !x.p2.loveFleeY, // 한 쌍의 야반도주 줄은 하나만(원장 L-A339)
   ask: '맡겨진 서찰',
   text: x => `${x.J(x.nm(x.p1), '이가')} 나를 사람 없는 곳으로 불러 봉한 서찰 하나를 내밀었다. 겉봉에는 아무 이름도 없었다. "${x.F2.n} 쪽에 전해 줄 수 있겠소? 누구에게 가는지는 묻지 마시오." 두 집이 ${x.arc && x.arc.whyT ? x.arc.whyT : '땅'} 일로 칼을 겨누는 중이었다.`,
   opts: [
     { t: '말없이 전해 준다', hint: '두 사람에게 은혜가 되지만 들키면 화가 된다',
       go: function* (x, fx) {
         fx.tie(x.p1, '은', '서찰을 전해 주었다');
-        if (fx.check('순발', 45) || fx.check('지략', 50)) { fx.tie(x.p2, '은', '서찰을 전해 주었다'); fx.mem('loveCourier'); fx.say(`${x.F2.n}의 문 앞에서 서찰을 받은 사람은 ${x.J(x.short(x.p2), '이었')}다. 그의 얼굴이 순식간에 붉어졌다. 그제야 무슨 서찰인지 알았다.`, 'ok'); fx.later('core.later.loveChoice', 2, { p1: x.p1, p2: x.p2, arc: x.arc && x.arc.id }); }
+        if (fx.check('순발', 45) || fx.check('지략', 50)) { fx.tie(x.p2, '은', '서찰을 전해 주었다'); fx.mem('loveCourier'); fx.say(`${x.F2.n}의 문 앞에서 서찰을 받은 사람은 ${x.J(x.short(x.p2), '이었')}다. 그의 얼굴이 순식간에 붉어졌다. 그제야 무슨 서찰인지 알았다.`, 'ok'); x.p1.loveFleeY = x.p2.loveFleeY = x.year; fx.later('core.later.loveChoice', 2, { p1: x.p1, p2: x.p2, arc: x.arc && x.arc.id }); }
         else { fx.harm(x.p1, '다침'); fx.say(`${x.F2.n}의 문 앞에서 순찰에게 붙잡혔다. 서찰은 빼앗겼고 나는 매질을 당한 뒤 풀려났다. 며칠 뒤 ${x.J(x.nm(x.p1), '이가')} 집안에서 크게 맞았다는 말이 들렸다.`, 'ng'); fx.hurt(1, '서찰을 나르다 맞았다'); }
       } },
     { t: '서찰을 열어 본다', hint: '안다는 것은 쓸모도 위험도 된다',
@@ -140,7 +140,7 @@ E.push({
 });
 E.push({
   id: 'core.later.loveChoice', on: 'later',
-  when: x => !!x.p1 && !!x.p2 && !x.p1.dead && !x.p2.dead,
+  when: x => !!x.p1 && !!x.p2 && !x.p1.dead && !x.p2.dead && !x.p1.gone && !x.p2.gone && !x.p1.loveCaught && !x.p2.loveCaught, // 그사이 끌려갔거나 이미 떠난 둘은 다시 오지 않는다(원장 L-A339)
   ask: '한밤의 보따리',
   text: x => `한밤에 ${x.J(x.short(x.p1), '이가')} 문을 두드렸다. 등에 보따리를 지고 있었다. "${x.J(x.bare(x.p2), '과와')} 오늘 밤 떠나오. 나루까지만 길을 열어 주시오. 서찰을 날라 준 당신밖에 믿을 사람이 없소."`,
   opts: [

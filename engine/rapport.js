@@ -323,11 +323,11 @@ reg('sib_spar', 1.2, P => sectLife(P) && P.age >= 11 && !(P.hurt > 0) ? sibs(P).
   ]);
 });
 // 사부에게 가르침을 청한다(초식 교정 → 성취, 숨은 수는 여러 해에 걸쳐 조금씩)
-reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P, T, 'master', 1) && G.ACT_LEFT(P, 'px_master', { cast: { n: T }, away: P.member && T.fid != null && T.fid !== P.member.fid }) ? [T] : []; }, function* (P, T) {
+reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P, T, 'master', 1) && !(P.member && T.fid != null && T.fid !== P.member.fid && LIFE.orgBound(P) && (T.rpAway || 0) >= 2) /* 사문에 매인 몸이 남의 문파 사람에게 해마다 배우러 다니지 않는다. 두 번까지(원장 L-A473) */ && G.ACT_LEFT(P, 'px_master', { cast: { n: T }, away: P.member && T.fid != null && T.fid !== P.member.fid }) ? [T] : []; }, function* (P, T) {
   const i = I(), m = i.mainArt(P), away = P.member && T.fid != null && T.fid !== P.member.fid;
   // 장면은 data/act_deep.js의 px_master
   if (LIFE.CONT && LIFE.CONT.contact(P, T) !== 'visit') return;
-  S(P).nScene++; T.rpVisit = (T.rpVisit || 0) + 1;
+  S(P).nScene++; T.rpVisit = (T.rpVisit || 0) + 1; if (away && LIFE.orgBound(P)) T.rpAway = (T.rpAway || 0) + 1;
   yield* LIFE.ACT.run(P, { id: 'px_master', n: away ? '옛 스승을 찾아서' : '사부의 처소', arg: { cast: { n: T }, art: m && m.def.n, away, secret: (T.bond || 0) >= 50 && (T.realm || 0) >= P.realm && (T.rpSecret || 0) < 3 && !away, sn: T.rpSecret || 0, label: { art: m ? m.def.n : '' }, done: k => {
     if (k === 'ask') { const ls = LIFE.lesson ? LIFE.lesson(P, T) : null; if (m && (T.realm || 0) >= P.realm) { const cap = i.sungCap(P, m) / 12 * i.artMax(m.def); m.sung = Math.min(Math.max(cap, m.sung), m.sung + i.artMax(m.def) / 30); } RP.note(P, T, 'teach', { art: m ? m.def.n : '' }); return ls; }
     if (k === 'secret') { T.rpSecret = (T.rpSecret || 0) + 1; RP.note(P, T, 'secret', { n: T.rpSecret }); if (T.rpSecret >= 3) { i.giveArt(P, '다음 등급', T, `사부 ${J(T.name, '이가')} 여러 해에 걸쳐 한 마디씩 풀어 준 숨은 수`); i.addAch(P, '사부의 숨은 수'); T.taught2 = 1; } }

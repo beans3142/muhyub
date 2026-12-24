@@ -31,7 +31,7 @@ const sinceSeen = (P, n) => P.year - (n.seenY ?? n.since ?? P.year);
 // 내 처지: 산문에 매였는가(어떤 꼴의 사문인가), 떠도는가, 그 밖인가
 function myPlace(P) {
   if (P.flags.roamUntil > P.year) return { k: 'roam' };
-  if (I().settledIn(P)) { const f = fac(P), key = LIFE.ORG ? LIFE.ORG.formKey(f) : 'mid'; return { k: 'sect', f, key, monk: f.rel === '불' }; }
+  if (I().settledIn(P)) { const f = fac(P), key = LIFE.ORG ? LIFE.ORG.formKey(f) : 'mid'; return { k: 'sect', f, key, monk: f.rel === '불' && LIFE.ordained(P) }; } // 혼인한 몸에는 출가 줄을 붙이지 않는다(원장 L-A238)
   return { k: 'free' };
 }
 // 집과의 연락: 사문의 꼴이 정한다(출가·마교·사파는 끊고, 큰 산문은 서신, 산채는 드문 서신)

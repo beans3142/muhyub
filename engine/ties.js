@@ -121,10 +121,13 @@ TI.fallout = function (P, kind, fid) {
     const tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain', deep = n.bond || 0, rels = n.rels || [];
     let t = deep < 10 ? 0 : 0.05 + deep / 140 + ((n.heart ?? 0.5) - 0.5) * 0.3 + (tone === 'warm' ? 0.1 : tone === 'proud' ? -0.08 : 0)
       + (rels.includes('의형제') ? 0.25 : 0) + (rels.some(r => ['배우자', '정인'].includes(r)) ? 0.3 : 0) - (kind === 'outlaw' ? 0.15 : 0) - (P.flags.bigExposed ? 0.15 : 0) - (P.shade > 30 ? 0.1 : 0);
+    // 함께 겪은 일을 읽는다: 나를 감싸 주고 가르치고 함께 싸운 사람은 쉽게 등 돌리지 않는다(원장 L-A324: 감싸 준 사부까지 「원수처럼」)
+    { const MW = { helpMe: 0.15, helped: 0.1, together: 0.08, teach: 0.06, secret: 0.08, confide: 0.05, reconcile: 0.05, betray: -0.2, quarrel: -0.06, refused: -0.04 }; let mb = 0; for (const e of (n.mem || [])) mb += MW[e.k] || 0; t += Math.max(-0.3, Math.min(0.35, mb)) + (rels.includes('스승') ? 0.15 : 0); if (deep >= 0 && mb >= 0.15) t = Math.max(t, 0.25); }
     t = Math.max(0, Math.min(0.85, t)); // 아무리 깊어도 다 믿어 주지는 않는다
     const r = P.R();
     if (r < t) { n.cut = { k: kind, y: P.year, m: 'trust' }; n.bond = (n.bond || 0) - 5; trust.push(n); }
     else if (r < t + 0.5 || deep >= 40) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); }
+    else if ((n.mem || []).some(e => ['helpMe', 'teach', 'secret'].includes(e.k)) || rels.includes('스승')) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); } // 나를 감싸고 가르친 사람은 원수까지 되지는 않는다(원장 L-A324)
     else { n.cut = { k: kind, y: P.year, m: 'hostile' }; n.bond = Math.min(deep - 45, -25); n.hostile = P.year; turn.push(n); } /* 원수 딱지는 등 돌린 이름을 다 부른 뒤에 붙인다(사형이 '원수 아무개'로 불리던 것, 2026-12-04 QA) */
     // 끊긴 스승은 더 가르치지 않는다
     if (n.cut.m !== 'trust' && rels.includes('스승')) { n.rels = rels.filter(x => x !== '스승').concat('옛 스승'); }

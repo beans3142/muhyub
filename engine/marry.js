@@ -31,9 +31,9 @@ const parents = P => P.bonds.filter(b => (has(b, '아버지') || has(b, '어머�
 const father = P => parents(P).find(b => has(b, '아버지') && alive(b));
 const mother = P => parents(P).find(b => has(b, '어머니') && alive(b));
 const byId = (P, id) => id == null ? null : P.bonds.find(b => b.id === id);
-const monk = P => { const f = P.member && I().facDef(P.member.fid); return !!(f && f.rel === '불'); };
+const monk = P => LIFE.ordained(P); // 출가 여부는 한 곳(life.js LIFE.ordained)에서 본다. 불문 소속만 보던 것(원장 L-A238)
 // 혼인을 금하는 사문(객경은 예외): 새 혼담을 들이지 않는다. 사문에 매인 몸에게 부모가 정혼을 들이밀지 않는다
-const noWed = P => { const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).includes('혼인 금지')); };
+const noWed = P => { const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).some(r => r === '혼인 금지' || (/^혼인 금지\(출가/.test(r) && LIFE.ordained(P)))); }; // 「혼인 금지(출가자)」 규칙도 읽는다(원장 L-A238)
 const dot = w => (w && !/[.!?]$/.test(w) ? w + '.' : w);
 const gain = (P, n, w) => I().gainTrait(P, n, dot(w));
 const lose = (P, n, w) => I().loseTrait(P, n, dot(w));
@@ -237,6 +237,7 @@ function* betrothAsk(P, again) {
         if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -35); }
         b.rels = b.rels.filter(r => r !== '정혼자');
         if (!(yield* marry(P, b, '정혼'))) return false;
+        if (B.k === '맹약') b.allyWed = b.fid || true; // 두 집이 맹약으로 맺은 혼인(원장 L-A362)
         h.betroth = null; bump(fa, 10); if (B.k === '빚' && P.house) P.house.w += 5;
         if (lv || P.R() < 0.5) { b.forced = true; b.bond = Math.min(b.bond, 15); gain(P, '정 없는 혼인', '부모가 정한 사람과 혼인했다'); }
         return true;
@@ -313,6 +314,7 @@ function* lordRevenge(P) {
   if (!lord || !alive(lord)) { P.flags.lordFoe = null; return false; }
   if (P.year - lf.y < 1 || P.R() >= 0.5) return false;
   P.flags.lordFoe = null;
+  { const hf = P.member && i.facDef(P.member.fid); if (hf && hf.lad === 'clan' && ['직계', '방계'].includes(P.member.kind)) return false; } // 고을 토호가 세가의 핏줄(직계·방계)에게 누명을 씌워 식구를 끌고 가지 못한다. 세가가 가만있지 않는다(원장 L-A416)
   yield* scene(P, 'vow_lord', '토호의 앙갚음', lord, { raid: lf.why === 'raid' || !lf.why, rich: P.wealth >= 6, price: i.money(6), blade: P.realm >= 3, label: { who: father(P) ? kin(P, father(P)) : mother(P) ? kin(P, mother(P)) : '식구' }, go: {
     stand: function* (c, P2, w) { if (w) { lord.alive = false; lord.died = P.year; i.addFame(P, 10); } else P.wealth = Math.max(0, P.wealth - 5); },
     coin: function* () { P.wealth -= 6; lord.grudge = (lord.grudge || 0) + 1; },
@@ -335,6 +337,7 @@ function* sectMatch(P) {
     yes: function* () {
       if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); }
       if (!(yield* marry(P, mate, '정략'))) return false;
+      mate.allyWed = o.id; // 두 문이 손잡은 징표로 맺은 혼인(원장 L-A362: 뒤에 「다른 편의 사람」 갈림이 이 짝에게 붙었다)
       i.repAdd(P, o.id, 15); so(10, '사문이 정한 혼인을 받아들였다');
       if (lv || P.R() < 0.5) { mate.forced = true; mate.bond = Math.min(mate.bond || 0, 12); gain(P, '정 없는 혼인', '사문이 정한 혼인을 했다'); }
       return true;
@@ -395,7 +398,7 @@ function* kinYear(P) {
   if (old) {
     old.alive = false; old.died = P.year;
     const side = parents(P).find(p => has(p, old.kinOf) && alive(p));
-    if (old.heard || P.age < 12) { say(P, `${old.kinOf === '어머니' ? '외가' : '친가'}에서 부고가 왔다. ${old.role} ${J(old.name, '이가')} 세상을 떠났다.${old.heard ? ' 끝내 얼굴을 뵙지 못했다.' : ''}${side ? ` ${J(kin(P, side), '은는')} 사흘을 앓았다.` : ''}`, 'muted'); return false; }
+    if (old.heard || P.age < 12) { say(P, `${old.kinOf === '어머니' ? '외가' : '친가'}에서 부고가 왔다. ${old.role} ${J(old.name, '이가')} 세상을 떠났다.${old.heard && old.lastPhysical == null /* 장면에서 한 번이라도 마주쳤으면 「뵙지 못했다」가 아니다(원장 L-A365) */ ? ' 끝내 얼굴을 뵙지 못했다.' : ''}${side ? ` ${J(kin(P, side), '은는')} 사흘을 앓았다.` : ''}`, 'muted'); return false; }
     yield* scene(P, 'kin_death', '부고', old, { mater: old.kinOf === '어머니', can: !P.captivity && !P.jail && P.hurt < 2 && !(P.career === 'military' && P.military?.onDuty), label: Object.assign({ old: old.role }, side && { side: kin(P, side) }), go: {
       go: function* () { if (side) bump(side, 8); P.wealth = Math.max(0, P.wealth - 1); if (old.role === '할아버지' && rel.some(b => b.role === '큰아버지' && alive(b)) && father(P)) st(P).estate = P.year; },
       money: function* () { P.wealth = Math.max(0, P.wealth - 1); if (side) bump(side, -2); },

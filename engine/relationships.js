@@ -169,6 +169,12 @@ const TOPICS=[
  {id:'choice',text:'앞으로 어떤 길을 걸어야 할지 망설인다',need:()=>true},
  {id:'past',text:'지난 실수를 누구에게도 말하지 못했다',need:(P,n)=>R.state(P,n).trust>=35}
 ];
+// 다시 만나 듣기로 하고 열어 둔 고민이 있는 채로 그 사람이 죽으면 부고가 그 이야기를 짚는다(원장 L-A328)
+R.unfinished = function(P,n) {
+  const t=n&&n.relation&&Object.values(n.relation.topics||{}).find(t=>t.status==='open'&&t.shown&&t.attempts>0);
+  if(!t)return ''; t.status='closed';
+  return `${I().J(n.name,'이가')} 털어놓던 고민, 「${t.text}」의 뒤는 끝내 듣지 못했다.`;
+};
 R.topic = function(P,n) {
   const s=R.state(P,n), pending=Object.values(s.topics).find(t=>t.status==='open');
   if(pending) return pending;

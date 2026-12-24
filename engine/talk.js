@@ -275,7 +275,7 @@ LIFE.lesson = function (P, n) {
 // ---------- 벗과의 말: 얼마 만인지, 얼마나 깊은지 ----------
 LIFE.friendTalk = function (P, f) {
   if (!f || !f.name) return '';
-  const m = mem(f), tone = toneOf(f), gap = m.seenY != null ? P.year - m.seenY : 0, deep = (f.bond || 0) >= 60;
+  const m = mem(f), tone = toneOf(f), seen = Math.max(m.seenY ?? -Infinity, f.lastPhysical ?? -Infinity, f.seenY ?? -Infinity), gap = seen > -Infinity ? P.year - seen : 0, deep = (f.bond || 0) >= 60; // 벗과의 말 밖에서 마주친 해(lastPhysical·seenY)도 본 해로 센다(원장 L-A039)
   m.seenY = P.year; m.c.friend = (m.c.friend || 0) + 1;
   const pool = [];
   // 아이끼리는 아이의 말로(2026-12-03 QA: 열세 살 동무가 "밥은 먹고 다니냐")
