@@ -299,7 +299,7 @@ A.ag_ev_retired = { max: 2, gap: 5, ctx: base, happen: [
 
 // ═════════ 옛사람 ═════════
 A.ag_old_flame = { max: 3, gap: 4, ctx: base, happen: [
-{ id: 'letter', title: '돌아온 편지', main: 'm', w: c => c.f === 'ag_old_flame' && c.P.bonds.some(b => b.alive && (rel('정인')(b) || rel('헤어진 사람')(b))) ? 2 : 0, prep: c => { const l = c.P.bonds.filter(b => b.alive && (rel('정인')(b) || rel('헤어진 사람')(b))); c.cast.m = l[0]; c.label.m = l[0].name; },
+{ id: 'letter', title: '돌아온 편지', main: 'm', w: c => c.f === 'ag_old_flame' && c.P.bonds.some(b => b.alive && !X.lead(b) && (rel('정인')(b) || rel('헤어진 사람')(b))) ? 2 : 0, prep: c => { const l = c.P.bonds.filter(b => b.alive && !X.lead(b) && (rel('정인')(b) || rel('헤어진 사람')(b))); c.cast.m = l[0]; c.label.m = l[0].name; },
   open: ['소금 장수가 {m}의 소식을 가져왔다. 살아 있다고 했다. 마을 이름을 말하다가 말고 내 얼굴을 보았다. 혼자 산다고 했다. 오래되었다고.', '궤짝 바닥에 편지가 있다. 젊어서 보낸 것인데 되돌아왔다. 「받을 사람 없음」. 그때는 그 말을 {m}의 대답이라고 여겼다. 소금 장수가 말한 마을은 편지 겉봉에 적힌 마을과 한 글자가 달랐다. 내가 잘못 적은 것이다.'],
   opts: () => [
     go('letter', '뜯지 않은 편지를 들고 찾아간다', ['{m|은는} 콩을 고르고 있었다. 나를 보고 콩을 마저 골랐다. 편지를 내밀자 겉봉을 오래 보았다. 글자를 손가락으로 짚더니 웃기 시작했다. 웃다가 콩이 다 쏟아졌다.', '편지는 뜯지 않았다. 둘 다 무엇이라고 적혀 있을지 안다고 했다. 나는 모른다고 했다. 정말로 잊었다. {m|이가} 그럼 더 뜯지 말자고 했다. 편지는 문설주 위에 얹어 놓았다. 봄가을로 가서 본다. 아직 거기 있다.', { fx: ['bond+35', 'grow:성품:0.02'] }]),
