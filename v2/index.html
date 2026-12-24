@@ -2569,7 +2569,7 @@ function showCustom() {
   const pool = [...window.TRAITS_MINOR, ...window.TRAITS];
   const option = (id, name, value) => `<option value="${esc(id)}" ${value === id ? 'selected' : ''}>${esc(name)}</option>`;
   customDialog.innerHTML = `<form id="customForm"><header><div><small>새로운 생</small><h2>시작 설정</h2></div><button type="button" id="customClose" aria-label="닫기">×</button></header>
-    <div class="cs-fixed">ver 2의 주인공은 <b>1490년</b>에 태어난다. 어디서 태어나는지만 고른다.</div>
+    <div class="cs-fixed">주인공이 태어나는 해는 정해져 있다. 어디서 태어나는지만 고른다.</div><!-- 시작 창에 연도 숫자를 드러내지 않는다(원장 L-A178) -->
     <div class="cs-preset"><b>프리셋</b><select id="csPreset" aria-label="저장된 프리셋"></select><button type="button" id="csLoad">불러오기</button><button type="button" id="csDel">지우기</button><input id="csPName" maxlength="24" placeholder="새 프리셋 이름" aria-label="프리셋 이름"><button type="button" id="csSave">지금 설정 저장</button><small>시작점·성별·이름·재산·자질·특성·등급을 저장한다. 시드는 넣지 않는다</small></div>
     <h3>시작점 <small id="csStartNow"></small></h3><div class="cs-starts">${V2.START_IDS.map(id => { const st = V2.STARTS[id]; return `<label class="cs-st"><input type="radio" name="start" value="${id}" ${id === window.V2_START ? 'checked' : ''}><b>${esc(st.n)} · ${esc(st.title)}</b><small>${esc(st.d)}</small>${st.lim ? `<em>태생 테두리 · ${Object.entries(st.lim).map(([k, [lo, hi]]) => `${esc(L.aptName(k))} ${lo}~${hi}`).join(' · ')}</em>` : ''}</label>`; }).join('')}</div>
     <h3>사람</h3><div class="custom-grid"><label>시드<span class="cs-seed"><input name="seed" type="number" value="${selected.seed ?? Math.floor(Math.random() * 1e9)}" min="0" max="4294967295"><button type="button" id="csDice" title="새 시드" aria-label="새 시드">⟳</button></span></label>

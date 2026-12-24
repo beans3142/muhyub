@@ -1068,7 +1068,7 @@ function peerIntro(P, X) {
     if (pick.length) {
       for (const q of pick) { const n = meetPeer(P, q, '동료'); if (n) n.peerNote = `${q.personality} ${q.want ? '바라는 것은 ' + q.want + '.' : ''}`; }
       const f = i.facDef(fid);
-      i.say(P, `${f ? f.n + '의 ' : ''}같은 항렬 또래들을 알게 되었다. ${pick.map(q => `${q.name}(${q.looks.split(/[,.]/)[0]})`).join(', ')}.`, '', P.month || 3);
+      i.say(P, `${f ? f.n + '의 ' : ''}같은 항렬 또래들을 알게 되었다. ${pick.map(q => q.name).join(', ')}.`, '', P.month || 3); // 겉모습 칸 첫 구절을 괄호로 드러내지 않는다(원장 L-A349)
     }
   }
 }
