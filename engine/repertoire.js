@@ -361,7 +361,7 @@ const say1 = (P, t, cls) => { const i = I(); i.say(P, t, cls || '', P.month); co
 function apply(c, fx, label) {
   if (typeof fx === 'function') { try { fx = fx(c); } catch (e) { fx = null; } } // 값도 처지에 따라(fx: c => ({...}))
   if (!fx) return; const { P, n, q } = c, i = I();
-  if (n && fx.bond) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + fx.bond));
+  if (n && fx.bond) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + fx.bond));
   if (fx.fame && i.addFame) i.addFame(P, fx.fame, 'fame');
   if (fx.infamy && i.addFame) i.addFame(P, fx.infamy, 'infamy');
   if (fx.money) {

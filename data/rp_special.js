@@ -137,7 +137,7 @@ R.special = (R.special || []).concat([
       : `소매가 한 번 흔들렸다. ${c.n ? '{n|의}' : '앞선 사내의'} 갓끈이 툭 끊어져 발치에 떨어졌다. 뒤쪽 기둥에 바늘 하나가 꼬리까지 박혀 있었다.`,
     fx: { fame: 5 }, route: 'own' },
   { id: 'sp_psn_taste', special: true, scene: /독|수상|의심|낯선|노리|해치|원한|몽혼/,  fam: '캐묻기', kinds: ['festival', 'offer', 'confide', 'temptation', 'meet', 'kin', 'official', 'trade'],
-    label: '잔에 든 것을 혀끝으로 먼저 가려낸다', hint: '독을 아는 혀', when: c => c.age >= 16 && (poisonArt(c) || c.has('만독불침', '절대미각', '독 내성')) && c.kw(/술|잔|차|음식|상을|밥|연회|잔치/), fit: 1.3,
+    label: '잔에 든 것을 혀끝으로 먼저 가려낸다', hint: '독을 아는 혀', when: c => c.age >= 16 && (poisonArt(c) || c.has('만독불침', '절대미각', '독 내성', '독에 익은 몸')) && c.kw(/술|잔|차|음식|상을|밥|연회|잔치/), fit: 1.3, // 독 시험·중독으로 얻은 「독에 익은 몸」도 혀로 가린다(원장 L-I128)
     ok: c => c.pk(['혀끝에 닿자마자 아릿한 맛이 남았다. 잔을 내려놓고 술을 따른 사람을 오래 보았다. 그의 손이 탁자 밑으로 사라졌다. 오늘 이 자리의 셈은 이제 내가 쥐었다.', '깨끗한 술이었다. 그런데 잔을 굴리며 맛을 가리는 나를 본 주인의 얼굴이 굳었다. 의심을 받은 집주인은 그날 밤 내내 말수가 적었다.']),
     fx: c => c.pk([{ fame: 3 }, { bond: -10 }]), route: 'own' },
   { id: 'sp_psn_drink', special: true, scene: /독을 탄|독이 든|독주|몽혼|약을 탄|독/,  fam: '위압', kinds: ['festival', 'offer', 'hostile', 'temptation', 'crime', 'confide'],

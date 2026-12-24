@@ -111,19 +111,27 @@
   }
 
   // ── 가을 각·당 심사 ──
+  // 자격은 한 곳에서: 심사 글과 다른 길(공적 열람·선발 사건)이 같은 줄을 읽는다(원장 L-A236)
+  const needOf = P => { const m = P.member; return {
+    arch: [[(m.rank || 0) >= 1, '평제자 이상이어야 한다'], [P.age >= 15, '열다섯이 넘어야 한다'], [(P.merit || 0) >= 40, '사문에 쌓은 공이 모자라다'], [(m.examTop || 0) >= 1, '봄 점검에서 한 번은 맨 앞에 서야 한다']],
+    squad: [[(P.realm || 0) >= 2, '이류에 이르러야 한다'], [P.age >= 17, '열일곱이 넘어야 한다'], [(m.examPlace || 9) <= 2 && m.examY === P.year, '올봄 점검에서 두 번째 안에 들어야 한다']] }; };
   function halls(P, f) {
     const X = I(), m = P.member, arch = f.lad === 'clan' ? '가문 서고' : LIFE.archOf(f);
     return [
       { k: 'arch', n: arch, what: f.lad === 'clan' ? '집안 대대로 내려온 비급과 옛 주석을 두는 곳이다' : `${f.n}의 비급과 조사들의 옛 주석을 두는 서각이다`, gain: '한 달 동안 들어가 사문 무공의 요결을 읽는다',
-        need: [[(m.rank || 0) >= 1, '평제자 이상이어야 한다'], [P.age >= 15, '열다섯이 넘어야 한다'], [(P.merit || 0) >= 40, '사문에 쌓은 공이 모자라다'], [(m.examTop || 0) >= 1, '봄 점검에서 한 번은 맨 앞에 서야 한다']],
+        need: needOf(P).arch,
         seats: 1 + (P.R() < 0.4 ? 1 : 0), many: 4 + Math.floor(P.R() * 4), gap: P.year - (P.flags.libY ?? -99) >= 3 },
       { k: 'squad', n: squadOf(f), what: f.lad === 'clan' ? '집안의 정예 무사다. 큰일에 먼저 나간다' : `${f.n}의 정예다. 큰일에 먼저 나간다`, gain: '정예로 뽑히면 상승 무공 하나를 전수받는다',
-        need: [[(P.realm || 0) >= 2, '이류에 이르러야 한다'], [P.age >= 17, '열일곱이 넘어야 한다'], [(m.examPlace || 9) <= 2 && m.examY === P.year, '올봄 점검에서 두 번째 안에 들어야 한다']],
+        need: needOf(P).squad,
         seats: 2 + Math.floor(P.R() * 3), many: 8 + Math.floor(P.R() * 6), gap: !m.squad },
     ];
   }
+  // 서각·정예대의 자격을 다른 길(공적 열람·선발 사건)도 같이 읽는다(원장 L-A236)
+  SY.archOk = P => !facOf(P) || needOf(P).arch.every(x => x[0]);
+  SY.squadOk = P => !!facOf(P) && !P.member.squad && !P.flags.squadWon && needOf(P).squad.every(x => x[0]);
   function* hall(P, f, mo) {
     const X = I(), { say, J } = X, m = P.member;
+    if (P.flags.squadWon && !m.squad) m.squad = P.flags.squadWon.y || P.year; // 선발 사건에서 이겨 이미 정예가 된 몸(원장 L-A236)
     const H = halls(P, f).filter(h => h.gap);
     if (!H.length) return;
     // 올해 볼 곳: 조건을 다 채운 곳이 있으면 그곳, 없으면 아직 소개받지 못한 곳(무엇이고 무엇이 모자란지 알려 준다)

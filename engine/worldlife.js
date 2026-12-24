@@ -224,17 +224,18 @@ function* truth(P, evs) {
 WGL.started = function (P, r) {
   if (!WGL.on(P) || !r.site) return;
   WG().chase(P.world, r.site, P.year);
-  const snap = { pills: (P.pills || []).length, weapon: P.weapon || 0, books: (P.books || []).length, arts: P.arts.length, treasures: (P.treasures || []).length };
+  const snap = { pills: (P.pills || []).length, ate: (P.cnt || {}).영약 || 0, weapon: P.weapon || 0, books: (P.books || []).length, arts: P.arts.length, treasures: (P.treasures || []).length };
   const S = P.chain; const s = WG().site(P.world, r.site);
   if (S && (S.v.placeId === r.place)) {
     S.v.site = r.site; S.v.site0 = snap;
     if (s && s.c === '영물' && S.n.beast) S.n.beast.name = s.k; // 소문의 영물과 마주치는 영물이 같은 짐승이게
   } else { const th = (P.threads || []).find(t => t.place === r.place && t.kind === r.kind && !t.site); if (th) { th.site = r.site; th.site0 = snap; } }
 };
-const gotSince = (P, a) => !!a && ((P.pills || []).length > a.pills || (P.weapon || 0) > a.weapon || (P.books || []).length > a.books || P.arts.length > a.arts || (P.treasures || []).length > a.treasures);
-WGL.ended = function (P, site, snap, quit) {
+// 그 자리에서 먹은 영약도 거둔 것으로 센다(P.cnt.영약은 먹은·받은 영약 수). 안 세면 내가 먹은 영초를 세상 소식이 남에게 넘겼다(원장 L-A475)
+const gotSince = (P, a) => !!a && ((P.pills || []).length > a.pills || (a.ate != null && ((P.cnt || {}).영약 || 0) > a.ate) || (P.weapon || 0) > a.weapon || (P.books || []).length > a.books || P.arts.length > a.arts || (P.treasures || []).length > a.treasures);
+WGL.ended = function (P, site, snap, quit, won) {
   if (!WGL.on(P) || !site) return;
-  const got = !quit && gotSince(P, snap);
+  const got = !quit && (won || gotSince(P, snap)); // won: 소문을 끝까지 쫓아 끝에 닿았다(먹었든 팔았든 내 손을 거쳤다, 원장 L-A475)
   const losers = WG().playerResult(P.world, site, P.year, got, P.epithet ? `「${P.epithet}」 ${P.name}` : `이름 없던 ${P.name}`) || [];
   const s = WG().site(P.world, site);
   const foes = losers.filter(f => f.t === '사' || f.t === '마');

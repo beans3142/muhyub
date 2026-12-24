@@ -177,6 +177,7 @@ ES.ledger = function (P, gain, spend) {
     if ((it.k === 'shop' || it.k === 'tavern') && LIFE.ECON) mul *= LIFE.ECON.trade(P, it.r); // 물길이 막히면 점포에 놓을 것이 없다
     if (it.inc) gain(it.inc * mul, `${KN[it.k]}(${short(it)}) 수입`);
     if (s.fee) spend(s.fee, `${KN[it.k]} 자릿세`);
+    if (it.k === 'men' && it.up && (P.wealth || 0) < it.up) { s.unfed = P.year; s.loyal = (s.loyal || 0) - 1; } // 먹일 돈이 모자란 해는 가신의 마음이 돌아선다. 전에는 돈이 잘려도 뒤탈이 없었다(원장 L-I135)
     if (it.up) spend(it.up, `${KN[it.k]} 먹이고 입히는 값`);
   }
 };
@@ -333,7 +334,7 @@ function* follow(P, it) {
   if (k === 'leave') {
     const n = Math.min(it.men, 1 + Math.floor(P.R() * 2));
     it.men -= n; i.loseMen(P, n); s.loyal = 0;
-    i.say(P, `어느 아침 가신 ${n === 1 ? '하나' : '둘'}의 자리가 비어 있었다. 부탁을 거절당한 일을 두고두고 곱씹었다고 한다. 남은 이들은 말이 없었다.`, 'ng', P.month);
+    i.say(P, `어느 아침 가신 ${n === 1 ? '하나' : '둘'}의 자리가 비어 있었다. ${s.unfed >= P.year - 1 ? '먹이고 입히는 값이 밀린 해를 견디지 못했다고 한다' : '부탁을 거절당한 일을 두고두고 곱씹었다고 한다'}. 남은 이들은 말이 없었다.`, 'ng', P.month);
     if (it.men <= 0) { it.lost = P.year; i.say(P, '그렇게 받은 가신이 모두 떠났다.', 'muted', P.month); }
   }
 }

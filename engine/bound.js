@@ -17,7 +17,7 @@ const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
 const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0, P._ckCtx || '').ok; // 고른 길의 글이 판정 라벨이 된다(2026-12-24)
 const fx = function* (P, list, n) { yield* I().applyFx(P, list, n); };
-const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
+const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + d)); }; // 백을 넘긴 값을 건드릴 때 백으로 깎지 않는다(원장 L-A468, circle·marry·romance·repertoire 같음)
 const has = (n, l) => (n.rels || []).some(r => (Array.isArray(l) ? l : [l]).includes(r));
 const alive = n => n && n.alive !== false && !n.missing && !n.captive && !n.gone;
 const tsum = (P, k) => I().fxAll(P, 'check').reduce((a, c) => a + ((c && c[k]) || 0), 0);

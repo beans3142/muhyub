@@ -19,7 +19,7 @@ const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
 const ok = (P, k, dc, b, label) => I().check(P, k, dc, b || 0, label || '').ok;
 // 처가 일 판정에는 라벨을 붙인다: 데릴사위·집안을 이은 사위의 check{처가}가 여기서만 읽힌다(2026-12-23 감사: 라벨이 없어 한 번도 걸리지 않던 것)
 const okH = (P, k, dc, b) => ok(P, k, dc, b, '처가 일');
-const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
+const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + d)); };
 const has = (n, r) => (n.rels || []).includes(r);
 const alive = n => n && n.alive !== false && !n.missing && !n.captive;
 const hasT = (P, n) => P.traits.some(t => t.n === n);

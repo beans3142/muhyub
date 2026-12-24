@@ -376,7 +376,7 @@ function* prodRevealYear(P) {
       const lead = `${brag} ${X.J(nm(tch), '이가')} 수련을 마친 나를 불러 앉혔다. 내 손목을 쥐고 뼈마디와 맥을 하나하나 짚더니 오래 말이 없었다. "…내 눈이 어두웠구나. 처음부터 이상하다 했다. 가르친 것보다 늘 한 걸음 앞서 있었지." 스승이 목소리를 낮췄다. "당분간 아무에게도 말하지 마라."`;
       X.say(P, lead, 'big'); nameIt(P, t, '스승이 내 몸을 이렇게 불렀다:');
       F.prod = { how: 'deed', y: P.year, age: P.age, by: tch.name, pubDue: P.year + 2 + Math.floor(P.R() * 3), hush: true }; // 스승이 입을 막았다. 말은 스승이 아니라 본 사람들에게서 샌다
-      tch.bond = Math.min(100, (tch.bond || 0) + 10);
+      tch.bond = Math.min(Math.max(100, tch.bond || 0), (tch.bond || 0) + 10);
       return;
     }
     const sd = X.sideOf(P), sides = sd === '마' || sd === '암' ? ['마', '암'] : sd === '사' ? ['사'] : ['정'];
@@ -537,7 +537,7 @@ function* prodigyYear(P) {
     X.say(P, lead, 'big');
     if (guard && P.R() < 0.5) {
       X.say(P, `칼이 뽑히기도 전에 뒤에서 낯익은 목소리가 났다. "내 제자에게 손을 대려면 나부터 넘어야 할 게다." ${X.J(name(guard), '이가')} 걸어 나오자 ${f.n}의 사람들이 서로 눈치를 보다 물러갔다. 스승은 한동안 나를 혼자 다니지 못하게 했다.`, 'ok');
-      guard.bond = Math.min(100, (guard.bond || 0) + 10); X.meet(P, kill, '원수');
+      guard.bond = Math.min(Math.max(100, guard.bond || 0), (guard.bond || 0) + 10); X.meet(P, kill, '원수');
       return;
     }
     const r = yield* X.fightAsk(P, kill, `${f.n}의 견제`, { lethal: true, forced: true, why: `자라기 전에 꺾겠다는 ${f.n}` });
@@ -635,8 +635,8 @@ function* sectCommons(P, f, m, cls, pr) {
     m.giftMerit = P.merit; m.giftY = P.year;
     const kind = pkx(['pill', 'pill', 'manual', 'arms']);
     if (kind === 'pill' && P.year - (P.flags.sectPillY || -99) >= 5) { P.flags.sectPillY=P.year; X.say(P, `공적 장부에 이름이 쌓였다. ${f.n}의 ${bud ? '약왕원' : tao ? '단방' : '약당'}에서 ${m.rank >= 3 ? '내문 제자 몫의' : '공을 세운 제자 몫의'} 영약 한 알을 내렸다.`, 'ok'); X.givePill(P, pr >= 3 && m.rank >= 3 ? '중품' : '하품', null, null, { fid: f.id }); return; }
-    if (kind === 'manual') { const next = currOf(P, f).map(n => G.ARTS.find(a => a.n === n)).find(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= X.accessGrade(P) + 1 && T.artSeat(P, f, d));
-      if (next) { m.cy = P.year; X.learn(P, next, `공적이 쌓여 ${archOf0(f)} 열람이 한 철 허락되었다. 차례를 앞당겨 익혔다`); return; } }
+    if (kind === 'manual' && (m.rank || 0) >= 1 && P.age >= 15 && !(LIFE.SY && LIFE.SY.on(P) && !LIFE.SY.archOk(P))) { const next = currOf(P, f).map(n => G.ARTS.find(a => a.n === n)).find(d => d && !P.arts.some(a => a.def.n === d.n) && X.gIdx(d.g) <= X.accessGrade(P) + 1 && T.artSeat(P, f, d));
+      if (next) { m.cy = P.year; X.learn(P, next, `공적이 쌓여 ${archOf0(f)} 열람이 한 철 허락되었다. 차례를 앞당겨 익혔다`); return; } } // 서각 열람은 가을 심사와 같은 자격(평제자·열다섯·심사 조건)을 읽는다(원장 L-A236)
     /* 병기는 한 번만 내린다. 쇠심 박은 봉을 다섯 번 받았다(2026-12-16 정독). 그 뒤의 공은 다른 것으로 갚는다 */
     m.armsN = (m.armsN || 0) + 1;
     if (m.armsN === 1) { X.say(P, `공적 장부에 이름이 쌓였다. ${f.rel === '불' ? '나한당에서 쇠심 박은 봉을' : '병기고에서 손에 맞게 다시 벼린 병기를'} 내주었다.`, 'ok'); P.weapon = Math.max(P.weapon || 0, 1); return; }
