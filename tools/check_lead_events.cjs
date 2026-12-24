@@ -26,7 +26,7 @@ function script(id, src, at) {
     if (b.k === 'ask') { if (b.opts.length < 2 || b.opts.filter(o => !o.cond).length > 4) bad.push(`${at}: 고르는 자리의 길이 ${b.opts.length}개`); if (!b.opts.some(o => !o.cond)) bad.push(`${at}: 조건 없는 길이 하나도 없는 고르는 자리`);
       for (const o of b.opts) { check(o.to); if (o.no) check(o.no); if (o.ck && !stats.has(o.ck[0]) && !/^[가-힣]+:/.test(o.ck[0])) bad.push(`${at}: 없는 능력치 「${o.ck[0]}」`); if (o.ck && !o.no) bad.push(`${at}: 판정에 실패 갈래가 없다 「${o.t}」`); if (/\d/.test(o.t)) bad.push(`${at}: 선택지에 숫자 「${o.t}」`); if (/^\(/.test(o.t)) bad.push(`${at}: 선택지 앞의 괄호 「${o.t}」`);
         if (/^(받아들인다|거절한다|사양한다|승낙한다|수락한다)$/.test(o.t)) bad.push(`${at}: 빈 선택지 「${o.t}」`); } }
-    if (b.k === 'go') check(b.to); if (b.k === 'fight') { check(b.to); check(b.no); }
+    if (b.k === 'go') check(b.to); if (b.k === 'fight') { check(b.to); check(b.no); if (b.die) check(b.die); if (b.real && !b.die) note.push(`${at}: 생사결에 그 사람이 숨졌을 때의 갈래가 없다(짧은 맺음 한 줄로 끝난다)`); }
     if (b.k === 'fx' && b.fx.grow) for (const s of Object.keys(b.fx.grow)) if (!stats.has(s)) bad.push(`${at}: 없는 능력치 grow:${s}`);
   }
   for (const n of Object.keys(label)) if (!used.has(n)) bad.push(`${at}: 아무도 가지 않는 갈래 「${n}」`);
@@ -37,7 +37,7 @@ function script(id, src, at) {
     if (b.k === 'ask') { const by = {}; for (const o of b.opts) { const f = lead(o.to)[0] || ''; if (!f && o.to !== '끝') note.push(`${at}: 「${o.t}」을 고른 뒤 할 말이 없다`); if (f && by[f] && by[f] !== o.to) bad.push(`${at}: 「${o.t}」의 첫 대꾸가 다른 길과 같다`); by[f] = o.to; if (o.no && !lead(o.no).length) bad.push(`${at}: 「${o.t}」에 실패한 쪽에 이야기가 없다`); if (o.to === '끝') note.push(`${at}: 「${o.t}」은 고르자마자 끝난다`); } }
   });
   // 모든 갈래 걷기: 도는 갈래와 서술만 이어지는 자리
-  const vis = new Set(); (function walk(k, nar) { for (;;) { if (k == null || k >= out.length) return; const key = k + '/' + Math.min(nar, 5); if (vis.has(key)) return; vis.add(key); const b = out[k]; if (b.k === 'nar' && !b.cond) { if (++nar === 5) note.push(`${at}: 서술이 다섯 줄 이어진다 「${b.t.slice(0, 24)}」`); } if (b.k === 'say' || b.k === 'ask') nar = 0; if (b.k === 'go') { if (b.cond) walk(to(b.to), nar); else { k = to(b.to); continue; } } if (b.k === 'fight') { walk(to(b.to), 0); return walk(to(b.no), 0); } if (b.k === 'ask') { for (const o of b.opts) { walk(to(o.to), 0); if (o.no) walk(to(o.no), 0); } return; } k++; } })(0, 0);
+  const vis = new Set(); (function walk(k, nar) { for (;;) { if (k == null || k >= out.length) return; const key = k + '/' + Math.min(nar, 5); if (vis.has(key)) return; vis.add(key); const b = out[k]; if (b.k === 'nar' && !b.cond) { if (++nar === 5) note.push(`${at}: 서술이 다섯 줄 이어진다 「${b.t.slice(0, 24)}」`); } if (b.k === 'say' || b.k === 'ask') nar = 0; if (b.k === 'go') { if (b.cond) walk(to(b.to), nar); else { k = to(b.to); continue; } } if (b.k === 'fight') { walk(to(b.to), 0); if (b.die) walk(to(b.die), 0); return walk(to(b.no), 0); } if (b.k === 'ask') { for (const o of b.opts) { walk(to(o.to), 0); if (o.no) walk(to(o.no), 0); } return; } k++; } })(0, 0);
   const reach = new Set([...vis].map(v => +v.split('/')[0])); for (const [n, k] of Object.entries(label)) if (used.has(n) && !reach.has(k)) bad.push(`${at}: 닿지 않는 갈래 「${n}」`);
   if (text.length) { seen(opens, text[0].slice(0, 16), at); seen(ends, text[text.length - 1], at); }
   return { say: out.filter(b => b.k === 'say').length, nar: out.filter(b => b.k === 'nar').length, ask: out.filter(b => b.k === 'ask').length };
