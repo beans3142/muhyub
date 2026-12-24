@@ -19,7 +19,7 @@ const same = {}; for (const t of all) { const k = JSON.stringify(sorted(t.fx || 
 const nums = (o, p, f) => { if (typeof o === 'number') f(p, o); else if (o && typeof o === 'object') for (const k in o) nums(o[k], p.concat(k), f); };
 const tiny = t => { let any = false, big = false; nums(t.fx || {}, [], (p, v) => { any = true; const mul = p[p.length - 1] === 'mul' || p[0] === 'mult' || p[0] === 'mul'; if (mul ? Math.abs(v - 1) > 0.051 : ['check', 'bd', 'add', 'stat'].includes(p[0]) ? Math.abs(v) > 5 : true) big = true; }); return any && !big && !(t.fx || {}).event; };
 const wide = t => !['극품', '천품'].includes(t.tier) && /"모두"|"모든 판정"/.test(JSON.stringify(t.fx || {}));
-const now = { T2: Object.values(same).filter(l => l.length > 1).flat().sort(), T3: all.filter(wide).map(t => t.n).sort(), T4: all.filter(tiny).map(t => t.n).sort() };
+const now = { T2: Object.values(same).filter(l => l.length > 1 && l.join() !== '의리의 사나이,의리의 여걸' /* 같은 특성의 남녀 이름 */).flat().sort(), T3: all.filter(wide).map(t => t.n).sort(), T4: all.filter(tiny).map(t => t.n).sort() };
 if (process.argv.includes('--save')) fs.writeFileSync(BASE, JSON.stringify(now, null, 1) + '\n');
 const old = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : { T2: [], T3: [], T4: [] };
 console.log(`특성 ${all.length}개`);
@@ -31,7 +31,7 @@ for (const [k, n] of [['T2', '효과가 똑같은 특성'], ['T3', '극품이 �
 // ---------- 뜬 물음: E9 통성명, E10 선택지, C8 숫자, F1 살수의 말 ----------
 const plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, ''), label = o => plain(Array.isArray(o) ? o[0] : o && (o.t || o.n) || o);
 const VAGUE = /^(받아들인다|거절한다|사양한다|그냥 둔다|그만둔다|따른다|돕는다|무시한다|지나친다|응한다|수락한다)$/;
-const R = { E9: {}, E10: {}, E10n: {}, C8: {}, F1: {} }, ex = {}; let asks = 0, first = 0;
+const R = { E9: {}, E9p: {}, E10: {}, E10n: {}, C8: {}, F1: {} }, ex = {}; let asks = 0, first = 0;
 const hit = (k, q, s) => { R[k][plain(q.ask)] = (R[k][plain(q.ask)] || 0) + 1; ex[k + plain(q.ask)] = ex[k + plain(q.ask)] || s; };
 // 이름을 알려 주는 글: 말 안에 나오거나, 알아보거나, 적혀 있거나, 소개받은 것
 const TOLD = nm => new RegExp(`"[^"]*${nm}[^"]*"|${nm}(이?라[고는]|이?란 |이?라 (했|하|불)|이?래)|(이름은|이름이) ${nm}|「[^」]*」 ${nm}`);
@@ -49,7 +49,7 @@ for (let s = FROM; s < FROM + LIVES; s++) {
         if (P.member && n.fid === P.member.fid || P.log.some(c => c.lines.some(l => plain(l.t).includes(n.name)))) continue; // 한솥밥 먹는 사람, 앞서 이름이 나온 사람
         if (/옆집|이웃|동무|동료|한방|마을|골목대장|우물지기|우리 /.test(n.role || '')) continue; // 한동네·한방 사람은 아는 얼굴이다(E9)
         const nm = n.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), i = t.search(new RegExp(nm)); if (i < 0) continue;
-        first++; if (!(n.known || TOLD(nm).test(t))) hit('E9', q, t.slice(Math.max(0, i - 20), i + 30));
+        first++; if (!(n.known || TOLD(nm).test(t) || LIFE.KN && LIFE.KN.isKnown(P, n))) hit(n === (q.who || q.npc) ? 'E9' : 'E9p', q, t.slice(Math.max(0, i - 20), i + 30));
       }
       if (q.who && /살수|자객/.test(q.who.role || '') && /"[^"]+"/.test(t)) hit('F1', q, (t.match(/"[^"]+"/) || [''])[0].slice(0, 50));
     }
@@ -59,7 +59,7 @@ for (let s = FROM; s < FROM + LIVES; s++) {
 if (LIVES) {
   const sum = x => Object.values(x).reduce((a, b) => a + b, 0);
   console.log(`물음 ${asks}개(${LIVES}생, 마흔다섯까지, 아무거나 고름)`);
-  for (const [k, n] of [['E9', `밝히지 않은 이름이 먼저 나온다(이름이 나온 첫 만남 ${first}번 가운데)`], ['E10n', '선택지가 넷을 넘는다'], ['E10', '행동이 안 보이는 선택지'], ['C8', '숫자'], ['F1', '살수가 말을 한다']]) {
+  for (const [k, n] of [['E9', `밝히지 않은 이름이 먼저 나온다(이름이 나온 첫 만남 ${first}번 가운데)`], ['E9p', '곁에 선 사람의 이름이 소개 없이 나온다'], ['E10n', '선택지가 넷을 넘는다'], ['E10', '행동이 안 보이는 선택지'], ['C8', '숫자'], ['F1', '살수가 말을 한다']]) {
     console.log(`  ${k} ${n}: ${sum(R[k])}`);
     for (const [a, c] of Object.entries(R[k]).sort((x, y) => y[1] - x[1]).slice(0, arg('--show', 5))) console.log(`      ${c} ${a} — ${ex[k + a]}`);
   }

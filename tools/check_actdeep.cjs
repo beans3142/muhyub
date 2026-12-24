@@ -5,7 +5,7 @@ global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'u
 for (const f of files) vm.runInThisContext(read(f), { filename: f });
 LIFE.init();
 const show = process.argv[2], bad = new Set(), I = LIFE._in, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
-const P = V2.create({ seed: 4000, start: V2.START_IDS[0] }); P.auto = true;
+const P = V2.create({ seed: 4001, start: V2.START_IDS[0] }); P.auto = true;
 { const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } }
 if (!P.alive) throw new Error('검사할 사람이 죽었다. 씨앗을 바꾼다');
 P.auto = false; P.wealth = 500;

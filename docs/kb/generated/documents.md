@@ -95,6 +95,11 @@
 | design-reference | [docs/qa/ledger.md](../../../docs/qa/ledger.md) | QA 발견 누적 목록 (겹침 판정 원장) | — |
 | design-reference | [docs/realm-baseline.md](../../../docs/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
 | design-reference | [docs/research-community.md](../../../docs/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |
+| design-reference | [docs/rules/README.md](../../../docs/rules/README.md) | 제작 규칙 | — |
+| design-reference | [docs/rules/combat.md](../../../docs/rules/combat.md) | 전투 규칙 | — |
+| design-reference | [docs/rules/dialogue.md](../../../docs/rules/dialogue.md) | 대사 규칙 | — |
+| design-reference | [docs/rules/events.md](../../../docs/rules/events.md) | 사건 규칙 | — |
+| design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/status-system.md](../../../docs/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "64114018fffc12447a5e11c0558842db9f0717d8acccbca93f7198e8bff3b352",
+  "runtimeFingerprint": "fa1195974dad80c4ef2286426aa43b83aae9532e372e0ac8d3dc1e2ceff9cf27",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -10,11 +10,11 @@
     "code": 153,
     "configuration": 12,
     "data": 349,
-    "document": 147,
+    "document": 152,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 251
+    "tool": 253
   },
   "domains": [
     {
@@ -2012,6 +2012,14 @@
         {
           "src": "engine/record.js?v=my22pr82",
           "target": "engine/record.js"
+        },
+        {
+          "src": "engine/small.js?v=my22pr82",
+          "target": "engine/small.js"
+        },
+        {
+          "src": "engine/known.js?v=my22pr82",
+          "target": "engine/known.js"
         },
         {
           "src": "v2/ui-pre.js?v=my22pr82",
@@ -20013,10 +20021,10 @@
     {
       "path": "data/act_income.js",
       "category": "data",
-      "bytes": 21033,
+      "bytes": 22885,
       "domains": [],
-      "sha256": "2bef0b11395f48852c2417acacf649e67c10e2e74e5df367d6a398f995d3582e",
-      "lines": 147,
+      "sha256": "1ff00774df47bec42c3eee24562a5eab84d92525fe39dacb9677d894060eaaec",
+      "lines": 153,
       "summary": "세력의 밥줄 일 둘 — 「전답 소작」·「표국 지분」(engine/act.js 형식, 2026-12-21). 전에는 소작료를 걷으러 가면 누구든 「절반만 받고 미룬다 · 정해진 만큼 받는다」 둘이었고(24생 측정 8생 11번 같은 묶음), 표행에 따라가면 「성실히 한다 · 요령 있게 빨리 끝낸다 · 돈 셈을 따로 챙긴다」 ",
       "registrations": [],
       "loadedBy": [
@@ -22262,7 +22270,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 436
+          "order": 438
         }
       ]
     },
@@ -23736,7 +23744,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 444
+          "order": 446
         }
       ]
     },
@@ -23752,7 +23760,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 445
+          "order": 447
         }
       ]
     },
@@ -23768,7 +23776,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 446
+          "order": 448
         }
       ]
     },
@@ -23784,7 +23792,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 447
+          "order": 449
         }
       ]
     },
@@ -23800,7 +23808,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 448
+          "order": 450
         }
       ]
     },
@@ -23816,7 +23824,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 449
+          "order": 451
         }
       ]
     },
@@ -23832,7 +23840,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 450
+          "order": 452
         }
       ]
     },
@@ -23848,7 +23856,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 451
+          "order": 453
         }
       ]
     },
@@ -23864,7 +23872,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 452
+          "order": 454
         }
       ]
     },
@@ -23880,7 +23888,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 453
+          "order": 455
         }
       ]
     },
@@ -23896,7 +23904,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 454
+          "order": 456
         }
       ]
     },
@@ -23912,7 +23920,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 455
+          "order": 457
         }
       ]
     },
@@ -23928,7 +23936,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 456
+          "order": 458
         }
       ]
     },
@@ -23944,7 +23952,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 457
+          "order": 459
         }
       ]
     },
@@ -23960,7 +23968,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 459
+          "order": 461
         }
       ]
     },
@@ -23976,7 +23984,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 458
+          "order": 460
         }
       ]
     },
@@ -23992,7 +24000,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 460
+          "order": 462
         }
       ]
     },
@@ -24008,7 +24016,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 461
+          "order": 463
         }
       ]
     },
@@ -24024,7 +24032,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 462
+          "order": 464
         }
       ]
     },
@@ -24040,7 +24048,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 463
+          "order": 465
         }
       ]
     },
@@ -24056,7 +24064,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 464
+          "order": 466
         }
       ]
     },
@@ -24072,7 +24080,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 465
+          "order": 467
         }
       ]
     },
@@ -24088,7 +24096,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 466
+          "order": 468
         }
       ]
     },
@@ -24893,10 +24901,10 @@
     {
       "path": "data/traits_audit.js",
       "category": "data",
-      "bytes": 35873,
+      "bytes": 45941,
       "domains": [],
-      "sha256": "a09070d8e4d2dd8445b1c20afa3a08e6ac4f1a7045a46f5297544f350fe598ae",
-      "lines": 313,
+      "sha256": "c3bd5a77c9fc0790d403ea8c108d197d14275c30982ba97ed06bbb75bd1559da",
+      "lines": 384,
       "summary": "2026-12-23 특성 감사(docs/p34-trait-grades.md 11절): 특성 1021개를 하나씩 보고, 뜻과 붙은 효과가 맞는지, 그 효과를 엔진이 실제로 읽는지, 실제로 읽히는 값 가운데 뜻에 맞게 더할 것이 있는지 따졌다. 여기 적힌 열쇠는 통째로 바꾸고(set), 뒤의 목록은 지운다(drop). 자주 ",
       "registrations": [],
       "loadedBy": [
@@ -27349,6 +27357,98 @@
         "7-5. 커뮤니티가 꼽는 시스템 키워드 [28]",
         "8. 확인하지 못한 것과 확인 방법",
         "출처 (직접 연 페이지)"
+      ]
+    },
+    {
+      "path": "docs/rules/README.md",
+      "category": "document",
+      "bytes": 4021,
+      "domains": [],
+      "sha256": "100efb87db447427bfb7b4f47fa5ae12f7a2c9b537eff4fdaa9adf9ce7d06e66",
+      "lines": 54,
+      "title": "제작 규칙",
+      "summary": "사건, 대사, 특성, 전투를 새로 만들거나 고칠 때 따르는 규칙이다. 규칙마다 번호가 있다. 작업을 넘길 때 어느 규칙을 지켰고 어느 규칙을 못 지켰는지 번호로 적는다.",
+      "role": "design-reference",
+      "headings": [
+        "제작 규칙",
+        "모두에게 걸리는 규칙",
+        "지금 게임이 어긴 것",
+        "끝났다고 말하기 전에"
+      ]
+    },
+    {
+      "path": "docs/rules/combat.md",
+      "category": "document",
+      "bytes": 6374,
+      "domains": [],
+      "sha256": "02a9df18e65746220839b9262ee8d539256997f03f24f66ba28f430daf9d7beb",
+      "lines": 65,
+      "title": "전투 규칙",
+      "summary": "싸움마다 여섯을 읽는다. 여섯을 모두 늘어놓지 않는다. 그 싸움에서 가장 두드러진 둘을 골라 보인다. 늘 있는 값(맑은 날, 멀쩡한 몸)은 두드러진 것이 아니다.",
+      "role": "design-reference",
+      "headings": [
+        "전투 규칙",
+        "무엇을 바탕으로 쓰는가",
+        "상대에 따라",
+        "내 처지에 따라",
+        "싸움의 셈",
+        "보기"
+      ]
+    },
+    {
+      "path": "docs/rules/dialogue.md",
+      "category": "document",
+      "bytes": 7723,
+      "domains": [],
+      "sha256": "f87c9063bddc430da6a2111104c09dc54e62fd93122ecf175b76446c0de1bda5",
+      "lines": 102,
+      "title": "대사 규칙",
+      "summary": "대사는 여섯 가지를 바탕으로 뽑는다. 앞의 것이 뒤의 것을 이긴다. 다친 사람은 수다스러워도 말이 짧고, 원수 앞에서는 다정한 사람도 다정하지 않다.",
+      "role": "design-reference",
+      "headings": [
+        "대사 규칙",
+        "무엇을 바탕으로 뽑는가",
+        "뽑는 차례",
+        "역할극에 주는 글",
+        "쓰는 규칙",
+        "이미 있는 조합형 대사",
+        "보기",
+        "역할극에서 골라낸 보기"
+      ]
+    },
+    {
+      "path": "docs/rules/events.md",
+      "category": "document",
+      "bytes": 6678,
+      "domains": [],
+      "sha256": "9476c254c0403acb2ebc21abcc4596275876839e6a7203644e31ab1c31f7c7e6",
+      "lines": 77,
+      "title": "사건 규칙",
+      "summary": "사건은 떠오른 장면에서 시작하지 않는다. 아래 여섯을 먼저 적고, 거기서 일이 나오게 한다.",
+      "role": "design-reference",
+      "headings": [
+        "사건 규칙",
+        "무엇을 바탕으로 쓰는가",
+        "큰 사건과 작은 일",
+        "쓰는 규칙",
+        "보기"
+      ]
+    },
+    {
+      "path": "docs/rules/traits.md",
+      "category": "document",
+      "bytes": 6837,
+      "domains": [],
+      "sha256": "6c548d246c13b74d8864d01e6f727980ae3dc8997bfe6c2d8ac98458eba8cce3",
+      "lines": 93,
+      "title": "특성 규칙",
+      "summary": "이름의 뜻에서 시작한다. 그 이름을 가진 사람이 무엇을 남보다 잘하고 무엇을 못하는지를 먼저 쓰고, 그것을 스탯으로 옮긴다. 배율부터 정하지 않는다.",
+      "role": "design-reference",
+      "headings": [
+        "특성 규칙",
+        "무엇을 바탕으로 만드는가",
+        "규칙",
+        "보기"
       ]
     },
     {
@@ -29970,12 +30070,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1375364,
+      "bytes": 1377899,
       "domains": [
         "life"
       ],
-      "sha256": "9aea81c64118f6d7216433225f20789e1cac75aabbb26e8bed8bb0f71bec7aeb",
-      "lines": 10761,
+      "sha256": "6cede3e6739310d5d20f6318fa7d75d8827b46daf995d0c87ba5bc059c2d781f",
+      "lines": 10779,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -30067,6 +30167,7 @@
         "cond",
         "conquestOffers",
         "contactOf",
+        "counterpart",
         "create",
         "crippleByQi",
         "ctxLabel",
@@ -30384,7 +30485,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 467
+          "order": 469
         }
       ]
     },
@@ -30400,7 +30501,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 468
+          "order": 470
         }
       ]
     },
@@ -30425,11 +30526,11 @@
     {
       "path": "engine/orgs.js",
       "category": "code",
-      "bytes": 55307,
+      "bytes": 55355,
       "domains": [
         "organizations"
       ],
-      "sha256": "81933b43ea89829f95ac775a27798120e199be27abd8dd5b558f9dcabd519428",
+      "sha256": "a779b46a429d79b55c533d0d3121dc2bed920063c4f71099feba2205bcf27086",
       "lines": 468,
       "summary": "26단계 세력의 체제(docs/p26-orgs.md, data/orgforms.js). LIFE.ORG 소속한 세력에는 형태(대문파·중소 문파·사파 문파·세가·마교·산채·개방·표국…)가 있고, 형태가 기관과 그 수장, 돈벌이, 안에서의 평판, 승진 방식, 다른 세력과의 교류를 정한다. 기관 수장은 이름 있는 사람이고 해가",
       "registrations": [
@@ -30867,19 +30968,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 433
+          "order": 435
         }
       ]
     },
     {
       "path": "engine/talent.js",
       "category": "code",
-      "bytes": 89826,
+      "bytes": 91838,
       "domains": [
         "cultivation"
       ],
-      "sha256": "c75daf436aba57a7538e57b2fc510dd7f5c558c419c0fac27bd0c399aabb0baa",
-      "lines": 795,
+      "sha256": "ab3cb94022dcf1d603e100b10e8a90890779e2f6db5480d218e822aba1c3a2d0",
+      "lines": 808,
       "summary": "19단계: 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성(docs/p19-talent.md). life.js가 LIFE.T의 함수를 연결 지점에서 부른다. 데이터: data/talentbook.js(새 재능·체질 보강), data/signature.js(사문 과정) ---------- 2-1 재능의 그릇: 자질이 ",
       "registrations": [
         "T"
@@ -32385,7 +32486,7 @@
       "category": "tool",
       "bytes": 8953,
       "domains": [],
-      "sha256": "47cd75b8af57e5eaf4d851d5ebe31d7c8cff7191a05c2f223d1514e82f242f1c",
+      "sha256": "4405a64c6bc6916bdc0aeb4b905c86a7aa8ad193e2832ec9afc9eb196e8a66d2",
       "lines": 55,
       "summary": "엔진에서 옮긴 장면(data/act_deep.js) 검사. node tools/check_actdeep.cjs [장면 id: 그 글을 모두 보인다] 모든 갈래의 모든 선택지를 됨·안 됨 둘 다 끝까지 가 보고, 빈칸·숫자·선택지 수·멈춤과 done이 엔진이 아는 이름으로 불렸는지 본다",
       "registrations": []
@@ -32879,6 +32980,16 @@
       "registrations": [
         "testGrowth"
       ]
+    },
+    {
+      "path": "tools/check_rules.cjs",
+      "category": "tool",
+      "bytes": 6666,
+      "domains": [],
+      "sha256": "11a077e60fadd7fa7f5d87ce79c338a9737f183a06039bbca28709d92200e39a",
+      "lines": 67,
+      "summary": "제작 규칙(docs/rules/) 가운데 기계로 볼 수 있는 것을 본다. node tools/check_rules.cjs              특성(규칙 도입 전 목록과 견주어 새 위반만 실패) + 생 네 번의 물음 node tools/check_rules.cjs --lives 0    특성만 node tools/che",
+      "registrations": []
     },
     {
       "path": "tools/check_scene.js",
@@ -34118,6 +34229,14 @@
       "registrations": []
     },
     {
+      "path": "tools/rules-baseline.json",
+      "category": "tool",
+      "bytes": 4459,
+      "domains": [],
+      "sha256": "74cb90630312f8a848ae8bb115599be77a3102270e1996ab1ee5c0a5a18743fe",
+      "lines": 194
+    },
+    {
       "path": "tools/run_life_titles_qa.py",
       "category": "tool",
       "bytes": 2846,
@@ -34511,7 +34630,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 434
+          "order": 436
         }
       ]
     },
@@ -34529,7 +34648,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 435
+          "order": 437
         }
       ]
     },
@@ -34549,7 +34668,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 471
+          "order": 473
         }
       ]
     },
@@ -34565,7 +34684,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 439
+          "order": 441
         }
       ]
     },
@@ -34581,7 +34700,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 438
+          "order": 440
         }
       ]
     },
@@ -34599,7 +34718,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 469
+          "order": 471
         }
       ]
     },
@@ -34615,7 +34734,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 472
+          "order": 474
         }
       ]
     },
@@ -34633,7 +34752,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 470
+          "order": 472
         }
       ]
     },
@@ -34649,7 +34768,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 437
+          "order": 439
         }
       ]
     },
@@ -34683,7 +34802,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 441
+          "order": 443
         }
       ]
     },
@@ -35497,7 +35616,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 440
+          "order": 442
         }
       ]
     },
@@ -35654,10 +35773,10 @@
     {
       "path": "v2/data/leadev/wisocheong.js",
       "category": "data",
-      "bytes": 203849,
+      "bytes": 204753,
       "domains": [],
-      "sha256": "b44e173b9b8d5b72e1e762d3163448ab4988bf80f2a188a2c834e29f4add6deb",
-      "lines": 3152,
+      "sha256": "3c3c1e2b0184397f9a9cc9ad250527b009b3ed47c795c2c5b6ae8f154681b1cf",
+      "lines": 3163,
       "summary": "위소청 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/wisocheong.md 물음: 늦은 것은 틀린 것인가. 「다시」의 뜻이 나이마다 바뀐다. 말버릇: 틀리게 말한 것을 그 자리에서 고쳐 말한다. 세어 본다. 칭찬이 진단처럼 나온",
       "registrations": [],
       "loadedBy": [
@@ -36035,12 +36154,12 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 395945,
+      "bytes": 396850,
       "domains": [
         "presentation"
       ],
-      "sha256": "5148d3a7267684fa2c3ed755a1d95bc466174cb02a6b50aa269991e00747e21c",
-      "lines": 3111
+      "sha256": "05e7eda26919c39cba5ecf8ba04cab06d752acfd993493e4968b96d2a5ba8a1c",
+      "lines": 3119
     },
     {
       "path": "v2/leadtalk.js",
@@ -36054,7 +36173,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 442
+          "order": 444
         }
       ]
     },
@@ -36070,7 +36189,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 443
+          "order": 445
         }
       ]
     },
@@ -36086,7 +36205,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 473
+          "order": 475
         }
       ]
     },
@@ -36122,7 +36241,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 432
+          "order": 434
         }
       ]
     },
@@ -36140,7 +36259,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 474
+          "order": 476
         }
       ]
     },
@@ -41381,6 +41500,18 @@
     {
       "source": "v2/index.html",
       "target": "engine/record.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/small.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/known.js",
       "kind": "script-src",
       "exists": true
     },

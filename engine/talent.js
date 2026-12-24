@@ -321,12 +321,16 @@ function nameIt(P, t, lead) {
   // 이야기 글에 품 꼬리표(「(극품)」)를 붙이지 않는다. 품은 특성 칩에서만 보인다(원장 L-A180)
   if (!T.reveal(P, t, lead)) { I().say(P, `${lead} 「${t.n}」. 그 이름을 남의 입으로 처음 들었다.`, 'big'); if (t.n === '천무지체') I().addAch(P, '천무지체'); }
 }
+// 재목을 알아볼 자격(2026-12-25 사용자: 아무나 찾아와 알아보는 것이 말이 안 된다). 몸을 짚어 이름까지 아는 사람은 화경 이상이거나,
+// 절정 이상이면서 여러 해 곁에서 지켜본 사람(집안 어른, 세 해 넘게 가르친 스승)뿐이다. 그 밖의 사람은 이상하다고만 여긴다
+const canSee = (P, n, near) => !!n && (n.realm >= 6 || (n.realm >= 4 && (near || P.year - (n.met || P.year) >= 3)));
+T.canSee = canSee;
 function houseElder(P, f) {
   const X = I();
-  const kin = X.relPeople(P, ['아버지', '어머니', '조부모', '친척']).filter(n => n.alive !== false && n.realm >= 4).sort((a, b) => b.realm - a.realm)[0];
+  const kin = X.relPeople(P, ['아버지', '어머니', '조부모', '친척']).filter(n => n.alive !== false && canSee(P, n, true)).sort((a, b) => b.realm - a.realm)[0];
   if (kin) return kin;
   const role = f.lad === 'clan' ? '가문의 원로' : f.lad === 'demon' ? '교의 장로' : '장로';
-  const n = X.makeNpc(P, role, [0, 0], { band: [4, 6], keep: true }); n.fid = f.id; n.org = f.n; n.age = 60 + Math.floor(P.R() * 20); X.fleshOut(P, n);
+  const n = X.makeNpc(P, role, [0, 0], { fac: f, band: (f.prestige || 1) >= 2 ? [6, 6] : [4, 4], keep: true }); /* 큰 집은 화경 어른이, 작은 집은 태어날 때부터 나를 보아 온 절정 어른이 안다 */ n.fid = f.id; n.org = f.n; n.age = 60 + Math.floor(P.R() * 20); X.fleshOut(P, n);
   X.meet(P, n, '친척'); n.kinWord = /손주|손녀/.test((P.origin || {}).n || '') ? '할아버지' : '집안 어른'; n.houseRole = role;
   return n;
 }
@@ -352,7 +356,7 @@ function* prodRevealYear(P) {
     if (P.age < 10 || F.prodHideY > P.year - 4) return;
     const young = P.realm >= 3 && P.age <= 20, famed = (P.fameMax || 0) >= 1500;
     if (P.R() >= 0.04 + (young ? 0.25 : 0) + (famed ? 0.3 : 0)) return;
-    const why = young ? `${P.age}살에 ${X.REALMS[P.realm]}에 오른 아이를 두고 비무장 구경꾼들이 수군거렸다. 내게 진 상대의 사부가 내 손목을 덥석 잡아 보고는 낯빛이 하얘졌다.`
+    const why = young ? `${P.age}살에 ${X.REALMS[P.realm]}에 오른 아이를 두고 비무장 구경꾼들이 수군거렸다. 다른 문파의 태상장로가 비무를 보러 와 있었다. 화경에 오른 지 오래된 사람이었다. 그가 내 손목을 잡아 보고는 우리 집안 어른에게 왜 숨겼느냐고 물었다.`
       : famed ? '이름이 나자 내 지난 일을 캐는 사람이 늘었다. 어려서부터 집안 어른이 나만 따로 가르쳤다는 말이 새어 나갔다.'
       : '집안 하인 하나가 술자리에서 입을 잘못 놀렸다. 우리 집 아이 몸이 보통이 아니라 어른들이 쉬쉬한다는 말이었다.';
     const rivals = G.FACTIONS.filter(f => f.id !== (hf || {}).id && f.t === (hf || {}).t && (f.prestige || 1) >= 2 && (!X.factionAlive || X.factionAlive(P, f.id)));
@@ -371,7 +375,13 @@ function* prodRevealYear(P) {
     if (!odd || P.R() >= 0.5) return;
     const tch = X.relPeople(P, ['스승']).filter(n => n.alive !== false && n.realm >= 3).sort((a, b) => b.realm - a.realm)[0];
     const brag = `${P.age}살에 ${X.REALMS[lv]}. ${lv <= 2 ? '같이 시작한 아이들이 아직 기초 심법을 붙들고 있을 때였다.' : lv === 3 ? '나보다 열 살 많은 사형들도 아직 오르지 못한 자리였다.' : '사람들이 내 나이를 두 번씩 물었다.'}`;
-    if (tch) {
+    // 스승이 못 알아보면 이상하다고만 여기고, 볼 줄 아는 사람에게 편지를 쓴다. 그 사람이 다음 해에 온다
+    if (tch && !canSee(P, tch) && !F.prodOdd) {
+      F.prodOdd = { y: P.year, by: tch.name };
+      X.say(P, `${brag} ${X.J(nm(tch), '이가')} 수련을 마친 나를 한참 보았다. "가르치지 않은 것까지 네가 먼저 해낸다. 까닭을 나는 모르겠구나. 이런 몸을 볼 줄 아는 분께 편지를 써 보마."`, 'big');
+      return;
+    }
+    if (tch && canSee(P, tch)) {
       const lead = `${brag} ${X.J(nm(tch), '이가')} 수련을 마친 나를 불러 앉혔다. 내 손목을 쥐고 뼈마디와 맥을 하나하나 짚더니 오래 말이 없었다. "…내 눈이 어두웠구나. 처음부터 이상하다 했다. 가르친 것보다 늘 한 걸음 앞서 있었지." 스승이 목소리를 낮췄다. "당분간 아무에게도 말하지 마라."`;
       X.say(P, lead, 'big'); nameIt(P, t, '스승이 내 몸을 이렇게 불렀다:');
       F.prod = { how: 'deed', y: P.year, age: P.age, by: tch.name, pubDue: P.year + 2 + Math.floor(P.R() * 3) };
@@ -379,10 +389,11 @@ function* prodRevealYear(P) {
       return;
     }
     const sd = X.sideOf(P), sides = sd === '마' || sd === '암' ? ['마', '암'] : sd === '사' ? ['사'] : ['정'];
-    const fs = G.FACTIONS.filter(f => sides.includes(f.t) && ['sect', 'clan', 'demon', 'beggar', 'bandit'].includes(f.lad) && (!X.factionAlive || X.factionAlive(P, f.id)));
+    const fs = G.FACTIONS.filter(f => sides.includes(f.t) && ['sect', 'clan', 'demon', 'beggar', 'bandit'].includes(f.lad) && (f.prestige || 1) >= 2 && (!X.factionAlive || X.factionAlive(P, f.id))); // 화경 장로가 있는 큰 곳
     const f = fs.length ? X.pk(P, fs) : null;
-    const n = X.makeNpc(P, f ? '장로' : '떠돌이 노고수', [0, 0], { band: [4, 5], keep: true }); if (f) { n.fid = f.id; n.org = f.n; } n.age = 55 + Math.floor(P.R() * 25); X.fleshOut(P, n);
-    const lead = `${brag} 장터 공터에서 나보다 너덧 살 많은 무관 제자를 세 합 만에 눕힌 날이었다. 구경꾼 틈에서 ${X.J(nm(n), '이가')} 걸어 나와 내 손목을 잡았다. ${T.introOf(P, n)} 그는 내 어깨와 등뼈를 차례로 짚어 보더니 웃음을 거두었다. "누구한테 배웠느냐. …아니, 누구한테 배웠든 상관없겠구나. 이 몸이면."`;
+    const n = X.makeNpc(P, f ? '태상장로' : '떠돌이 노고수', [0, 0], { band: [6, 6], keep: true }); if (f) { n.fid = f.id; n.org = f.n; } n.age = 55 + Math.floor(P.R() * 25); X.fleshOut(P, n);
+    const letter = F.prodOdd && F.prodOdd.by;
+    const lead = `${letter ? `스승이 편지를 보낸 지 한 해쯤 지나 노인 한 사람이 찾아왔다. ${T.introOf(P, n)} 노인은 내가 수련하는 것을 하루 종일 지켜본 뒤에 내 손목을 잡았다.` : `${brag} 장터 공터에서 나보다 나이 많은 무관 제자와 겨루어 이긴 날이었다. 지나던 노인이 끝까지 지켜보다가 다가와 내 손목을 잡았다. ${T.introOf(P, n)}`} 그는 내 어깨와 등뼈를 차례로 짚어 보더니 웃음을 거두었다. "누구한테 배웠느냐. …아니, 누구한테 배웠든 상관없겠구나. 이 몸이면."`;
     const free = !P.member || ['속가', '고용', '객경'].includes(P.member.kind);
     const ch = P.auto ? (free && f && P.R() < 0.7 ? 0 : 1) : yield { ask: '나를 알아본 사람', text: lead, who: n, major: true, options: free && f ? [[`${X.J(n.name, '을를')} 따라 ${f.n}에 든다`, '그의 친전제자'], ['사양한다', '그는 본 것을 오래 담아 두지 않을 것이다']] : [['고개를 숙인다', '']] };
     X.say(P, lead, 'big'); nameIt(P, t, `${X.J(n.name, '이가')} 내 몸을 이렇게 불렀다:`);
@@ -564,7 +575,7 @@ function* scoutYear(P) {
     const fac = (tal && tal.fx.scoutFac) || (yy && YY_FAC[yy]);
     if (fac) {
       const f = X.pk(P, fac.map(X.facDef).filter(x => x && sideFit(x.id)));
-      if (f) { const n = X.makeNpc(P, `${f.n}의 장로`, [0, 0], { band: [4, 5], keep: true }); n.fid = f.id; n.org = f.n; n.age = 55 + Math.floor(P.R() * 30); X.fleshOut(P, n); return n; }
+      if (f) { const n = X.makeNpc(P, `${f.n}의 장로`, [0, 0], { fac: f, band: isProd(tal) ? [6, 6] : [5, 6], keep: true }); n.fid = f.id; n.org = f.n; n.age = 55 + Math.floor(P.R() * 30); X.fleshOut(P, n); return n; }
     }
     const lg = P.R() < 0.5 && X.legendNpc ? X.legendNpc(P) : null;
     if (lg && lg.realm >= 5 && sideFit(lg.fid)) { lg.age = lg.age || 60 + Math.floor(P.R() * 25); X.fleshOut(P, lg); return lg; }
@@ -577,7 +588,9 @@ function* scoutYear(P) {
   if (two && (two === a || two.name === a.name)) two = null; // 같은 고수가 둘로 찾아오지 않는다(2026-12-03 사용자 지적)
   const name = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
   // 찾아온 사람이 누군지, 무엇으로 이름났는지 밝힌다(2026-12-09 사용자: 누가 찾아오든 그 사람이 누군지·뭐로 알려졌는지 자기소개든 내가 알아보든 있어야)
-  const lead = (two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 ${heard ? `「${tal.n}」 소문을 듣고 내 얼굴을 보러 왔다고 한다` : '먼 곳에서 내 기운을 느끼고 왔다고 한다'}.` : `${X.J(name(a), '이가')} 찾아왔다. ${heard ? `「${tal.n}」 소문을 듣고 왔다고 한다.` : '먼 곳에서 내 기운을 느끼고 왔다고 한다.'} ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`) + ' ' + [a, two].filter(Boolean).map(n => T.introOf(P, n)).join(' ');
+  // 어떻게 알고 왔는지는 눈으로 본 것이나 들은 말로 적는다. 기운을 멀리서 느끼고 왔다는 말은 쓰지 않는다(docs/rules/traits.md T7)
+  const how = X.pk(P, ['며칠 전 고갯길에서 내가 혼자 수련하는 것을 보고 사는 곳을 물어 찾아왔다고 한다', '마을 의원에게서 맥이 남다른 아이가 있다는 말을 듣고 왔다고 한다', '장날에 내가 또래와 겨루는 것을 보았다고 한다']);
+  const lead = (two ? `${X.J(name(a), '과와')} ${X.J(name(two), '이가')} 같은 해에 찾아왔다. 둘 다 ${heard ? `「${tal.n}」 소문을 듣고 내 얼굴을 보러 왔다고 한다` : how}.` : `${X.J(name(a), '이가')} 찾아왔다. ${heard ? `「${tal.n}」 소문을 듣고 왔다고 한다.` : how + '.'} ${X.perceive ? X.perceive(P, a).txt + '.' : ''}`) + ' ' + [a, two].filter(Boolean).map(n => T.introOf(P, n)).join(' ');
   if (tal) T.reveal(P, tal, `${X.J(a.name, '이가')} 네 손목을 쥐고 오래 놓지 않았다.`);
   const mem = P.member && X.facDef(P.member.fid);
   const asWhat = mem ? '기명제자로(사문은 그대로)' : '제자로';
