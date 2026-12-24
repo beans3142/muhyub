@@ -153,19 +153,6 @@ w: …네가 치웠느냐?
 그러고 보니 그는 한 번도 칼을 놓은 적이 없었다. 내가 손을 내밀자 한참 망설이다 칼자루를 넘겨주었다.
 무거웠다. 깨고 나서도 하루 종일 팔이 저렸다. 저린 데를 따라 팔을 움직였더니 모르는 초식이 하나 나왔다.`, 'trait:꿈속의 스승,art:견식')],
     ] },
-  { id: 'name', title: '다른 이름으로 불리던 밤', w: is('tk_dream_past'), who: { w: ['꿈에서 본 여인', [3, 4], { sex: 'f', age: 40 }] },
-    open: `꿈에서 나는 다른 이름으로 불렸다. 손등에 없는 흉터가 있었고 허리가 자주 아팠다. 여인 하나가 내 옷을 꿰매며 잔소리를 했다.
-w: 그 초식은 쓰지 말라니까요. 쓸 때마다 허리가 나가면서.
-나는 웃으면서 이번이 마지막이라고 했다. 그 말을 여러 번 한 것 같았다. 문밖에서 말이 울었다.
-잠에서 깨도 손에 칼 쥔 느낌이 남아 있었다. 내 칼보다 손가락 하나만큼 긴 칼이었다.`,
-    opts: [
-      ['허리가 나간다는 그 초식을 떠올려 본다', '이해:50', R(`몸이 먼저 알았다. 한 번 크게 틀고, 멈추지 않고, 한 번 더 틀었다. 마당의 장대가 세 토막이 났다. 그리고 허리가 나갔다.
-사흘을 엎드려 지냈다. 누워서 생각하니 둘째 틀기를 반만 하면 될 것 같았다. 그 사람은 왜 그 생각을 못 했을까. 못 한 것이 아니라 바빴던 것 같다.`, 'art:일류,enlight'), R(`허리만 나갔다. 초식은 나오지 않았다. 엎드려서 그 여인의 말이 맞았다고 생각했다.`, 'hurt:경상,art:견식')],
-      ['다시 잠들어 그 여인에게 이름을 묻는다', '정신력:50', R(`문밖의 말이 아직 울고 있었다. 나는 나가지 않고 그녀 앞에 앉았다.
-me: 이름이 뭐였지요?
-w: …이제 와서요?
-그녀는 화를 내다가 바늘에 손을 찔렸다. 대답은 들었다. 깨면서 잊었다. 대신 꿰매던 옷이 생각났다. 옷 안쪽에 실로 놓은 무늬가 전부 검로였다. 나는 그것을 입고 다녔으면서 한 번도 뒤집어 보지 않았던 모양이다.`, 'art:일류,men+1'), R(`같은 꿈은 다시 오지 않았다. 다른 꿈을 꾸었다. 빈 마당에 옷 한 벌이 널려 있었다.`, 'grow:정신력:0.02')],
-    ] },
 ]);
 
 S('tk_water_cave', { max: 1 }, [
@@ -349,7 +336,7 @@ b: …담을 높여야겠군.`, opts: [
     ] },
 ]);
 K.led('tk_wine tk_music tk_monk tk_taoist tk_dream_master tk_water_cave tk_herb tk_mural tk_spirit_beast tk_watcher', {
-  tk_wine: 'tk_wine2', tk_music: 'tk_music2', tk_monk: 'tk_monk2', tk_taoist: 'tk_taoist2', tk_dream_master: 'tk_dream_past', tk_water_cave: 'tk_water_cave2', tk_herb: 'tk_herb2', tk_mural: 'tk_mural2', tk_spirit_beast: 'tk_spirit_beast2', tk_watcher: 'tk_memory',
+  tk_wine: 'tk_wine2', tk_music: 'tk_music2', tk_monk: 'tk_monk2', tk_taoist: 'tk_taoist2', tk_water_cave: 'tk_water_cave2', tk_herb: 'tk_herb2', tk_mural: 'tk_mural2', tk_spirit_beast: 'tk_spirit_beast2', tk_watcher: 'tk_memory',
 });
 
 // ══════════ 아는 재주로 여는 문 ══════════

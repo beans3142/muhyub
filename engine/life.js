@@ -3763,7 +3763,7 @@ function tplOk(P, t) {
   const used = P.used[evk] || 0;
   // 새 장면 형식(engine/act.js)으로 옮긴 사건은 제 횟수·간격만 따른다. 같은 제목 5년·한 생 두 번 제한은 받지 않는다(지난번을 기억하고 다르게 뜨므로)
   const actD = G.ACTS && G.ACTS[evk];
-  if (actD) return (actD.max == null || used < actD.max) && !(P.usedYear[evk] && P.year - P.usedYear[evk] < (actD.gap || 2)) && (!actD.seat || actD.seat(P, t)); // seat: 지금 처지에 뜰 갈래가 있을 때만(data/evl/bonds.js)
+  if (actD) return (actD.max == null || used < actD.max) && !(P.usedYear[evk] && P.year - P.usedYear[evk] < (actD.gap || 2)) && (!actD.seat || actD.seat(P, t)) && (!LIFE.ACT || !LIFE.ACT.can || LIFE.ACT.can(P, LIFE.EVL ? LIFE.EVL.to(t) : t)); // 지금 열릴 갈래가 없으면 고르지 않는다(빈손으로 지나가던 칸) // seat: 지금 처지에 뜰 갈래가 있을 때만(data/evl/bonds.js)
   if (t.max != null && used >= t.max) return false;
   if (n.max != null && used >= n.max) return false;
   if (P.usedYear[t.id] && P.year - P.usedYear[t.id] < GRADE_GAP[gradeOf(t)]) return false;
@@ -9765,7 +9765,7 @@ LIFE.diff = function (P, a) {
 
 // ---------- 한 해(달 단위, 10단계 9-1) ----------
 const HUNT_HOOKS = ['복수', '설욕적', '배신']; // 처지와 상관없이 찾아오는 인연의 칼
-const YEAR_ASK_CAP = 8, YEAR_SIDE = new Set(['life', 'state', 'scope', 'career', 'mask', 'meet', 'match', 'heir', 'incident', 'single', 'fitJob', 'fitBond', 'sect']);
+const YEAR_ASK_CAP = 8, MONTH_SIDE_CAP = 2, YEAR_SIDE = new Set(['life', 'state', 'scope', 'career', 'mask', 'meet', 'match', 'heir', 'incident', 'single', 'fitJob', 'fitBond', 'sect']);
 function* year(P) {
   // 어린 날의 기초 단련: 사문이나 스승 밑에서 여섯~열여덟 살에 몸을 다지면 근골이 조금씩 붙는다
   if (P.age >= 6 && P.age <= 18 && (settledIn(P) || (P.teacher && P.teacher.alive)) && P.R() < 0.5) aptUp(P, '근골', 1);
@@ -9912,6 +9912,7 @@ function* year(P) {
           const pass = held ? (P.jail && f === 'd:jail') : (hostile || (f === 'd:v2' && LIFE.V2ONCHAIN && LIFE.V2ONCHAIN(P))); // 내 땅·내 문파가 겪는 큰 서브 스토리는 싸움터에 나가 있어도 온다(2026-12-13 QA: 빙궁 아래 마을 장면이 전선에 나간 해에 버려졌다)
           if (!pass) { if (typeof f === 'string' && f.startsWith('follow:') && fuOf[f.slice(7)]) P.followUps = (P.followUps || []).concat(fuOf[f.slice(7)]); continue; }
         } }
+      if (typeof f === 'string' && YEAR_SIDE.has(f) && P._askM && P._askM.k === P.year * 13 + mo && P._askM.n >= MONTH_SIDE_CAP) { if (mo < 12) (plan[mo + 1] = plan[mo + 1] || []).push(f); continue; } /* 한 달에 갈림길이 몰리면 곁가지 칸은 다음 달로 미룬다(v2_gate G5a: 한 달 셋 이하) */
       if (typeof f === 'string' && YEAR_SIDE.has(f) && P._askN && P._askN.y === P.year && (LIFE.EVX ? LIFE.EVX.slotSkip(P, f, (LIFE.TR && LIFE.TR.cap(P)) || YEAR_ASK_CAP) : P._askN.n >= ((LIFE.TR && LIFE.TR.cap(P)) || YEAR_ASK_CAP))) continue; /* 수련 중에는 곁가지 갈림길을 한 해 세 번까지만(2026-12-14) */ // 이미 고를 일이 많았던 해에는 곁가지 사건을 건너뛴다(피로)
       if (!closed && P.plan === '폐관' && f !== 'path' && !(f === 'd:v2' && LIFE.V2ORDER && LIFE.V2ORDER(P)) && !(typeof f === 'string' && f.startsWith('follow:')) && !(f && typeof f === 'object' && f.k)) continue; // 이어지던 일(후속·인연의 떡밥)은 문을 걸기 전에 마저 치른다 // 한 해 중간에 문을 걸었으면 남은 달의 바깥일은 오지 않는다
       if (f && typeof f === 'object' && f.k) { P.hooks = P.hooks.filter(x => x !== f); yield* hookEvent(P, f, mo); if (!P.alive) return; continue; }

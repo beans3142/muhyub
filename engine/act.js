@@ -189,6 +189,18 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (nx && depth < 5) yield* stage(P, t, month, ctx, h, nx, depth + 1);
 }
 
+// 이 사건을 지금 돌리면 장면이 하나라도 열리는가. 사건을 고를 때(engine/life.js tplOk) 본다.
+// 전에는 고른 뒤에야 갈래가 하나도 맞지 않는 것을 알아 그 칸이 빈손으로 지나갔다(2026-12-25 측정: 새 형식 장면의 열에 하나 남짓).
+// 사건 정리 대장이 합친 옛 사건(나이·경지 폭이 다른 것)이 특히 그랬다. 확인은 run의 갈래 고르기와 같은 셈이고, 사람을 세우거나 기억을 남기지 않는다
+S.can = (P, t) => {
+  const D = S.def(t.id); if (!D) return true;
+  let ctx; try { ctx = D.ctx(P, t); } catch (e) { return true; }
+  if (!ctx) return false;
+  const mem = (P.actMem && P.actMem[t.id]) || [];
+  Object.assign(ctx, { P, mem, last: mem[mem.length - 1] || null, label: ctx.label || {}, me: ctx.me || S.me(P), picks: [], acc: {} });
+  ctx.lastOf = hid => { for (let k = mem.length - 1; k >= 0; k--) if (mem[k].h === hid) return mem[k]; return null; };
+  try { return D.happen.some(h => { const w = h.w(ctx) || 0; return w > 0 && (h.again || !mem.some(m => m.h === h.id)); }); } catch (e) { return true; }
+};
 S.run = function* (P, t, month) {
   const D = S.def(t.id); if (!D) return;
   const ctx = D.ctx(P, t);
