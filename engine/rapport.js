@@ -810,7 +810,7 @@ function* doAct(P, n, k, lead0) {
     else { say(P, `${open}가르침을 청하러 갔지만 몇 수 나누다 보니 오히려 ${J(n.name, '이가')} 내 칼을 보며 배웠다. ${quote(P, n, ['…이젠 내가 배울 차례인가 보오.', '…이젠 내가 배울 차례구나.', '…이젠 제가 배워야겠습니다.'])}`, 'bond'); if (LIFE.talk && n.tk) n.tk.yielded = n.tk.yielded || 'taught'; RP.note(P, n, 'taught'); yield* fx(P, ['bond+4'], n); }
   } else if (k === 'spar') {
     say(P, `${open}비무를 청했다.`, 'bond'); yield* spar(P, n, '찾아가 청한 비무'); if (P.alive) yield* fx(P, ['bond+2'], n);
-  } else if (k === 'gift') {
+  } else if (k === 'gift' && LIFE.ECON) {
     yield* LIFE.ECON.gift(P, n, open);
   } else if (k === 'ask') {
     const rich = /상인|행수|주인|객주|대행수/.test(n.role || '') || (n.wealth || 0) > P.wealth;
