@@ -34,7 +34,7 @@ C.allowed=function(P,t){
 };
 C.before=function(P,t){
  t=L.ED?L.ED.template(P,t):t;let x=t;const prev=C.state(P).events[t.id];
- if(prev&&prev.lastYear<P.year&&P.year-prev.lastYear<6){x={...x,s:`지난번에는 「${String(prev.choice).replace(/\s*「[^」]*」\s*$/,'').replace(/\s*\([^)]*\)\s*$/,'')}」라고 마음먹고 움직였다. ${prev.success?'그 일은 마무리됐지만':'뜻대로 되지 않아'} 이번에는 그 뒤의 사정부터 살폈다. `+x.s};}
+ if(prev&&prev.lastYear<P.year&&P.year-prev.lastYear<6){x={...x,s:`지난번에는 「${String(prev.choice).replace(/\s*「[^」]*」\s*$/,'').replace(/\s*\([^)]*\)\s*$/,'')}」라고 마음먹고 움직였다. ${prev.success?'그 일은 마무리됐지만':'뜻대로 되지 않아'} 이번에는 그 뒤의 사정부터 살폈다. `+x.s};if(!prev.success&&Array.isArray(x.ch)&&x.ch.length>2&&x.ch.some(c=>plain(c.t)===prev.choice))x={...x,ch:x.ch.filter(c=>plain(c.t)!==prev.choice)};}// 지난번에 해 보고 안 된 길은 다시 세우지 않는다(원장 L-A005)
  if(t.id==='s_army_raid'&&P.career==='military'){
   const m=C.military(P);if(m.rank===0)x={...x,s:'산채를 치라는 명이 내려왔다. 나는 창을 든 군졸로 대열에 섰다. 지휘관이 지도를 짚고 경로를 정했다. 내게 맡긴 것은 앞길의 흔적과 퇴로를 살피는 일이었다. 고참이 낮게 물었다. "우리 조는 어디로 가면 좋겠나? 본 게 있으면 조장께 알려 드리게."',ch:x.ch.map(c=>({...c,t:c.t.replace('명한다','조장에게 건의한다').replace('이끈다','조와 함께 따른다'),r:{ok:['조장이 내 건의를 듣고 대열의 역할을 나눴다. 나는 맡은 길을 지켰다. 돌아온 뒤 내 이름과 맡았던 일이 군공 장부에 적혔다.'],bad:['맡은 길에서 적의 저항에 밀렸다. 고참의 신호에 맞춰 물러나 부상자를 진 안으로 옮겼다. 지휘관이 실패한 지점부터 다시 물었다.']}}))};
  }

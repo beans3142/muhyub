@@ -96,8 +96,9 @@ function awayYear(P) {
     } else if (has(n, ['아버지', '어머니']) && isFam(n)) {
       if (!n.aged && a >= 60 && P.R() < 0.3) { n.aged = P.year; t = `${kin(P, n)}의 ${pk(P, ['허리가 굽고 머리가 하얗게 셌다', '눈이 어두워져 서신을 남이 대신 읽어 준다', '걸음이 느려져 장에도 잘 못 나간다'])}`; }
     } else if (has(n, FRIEND)) {
-      if (!n.wed && a >= 18 && a <= 35 && P.R() < 0.10) { n.wed = P.year; t = `${J(n.name, '이가')} 장가를 들었다`.replace('장가를 들었다', n.sex === 'f' ? '시집을 갔다' : '장가를 들었다'); }
-      else if (P.R() < 0.08) { const to = i.nearPlace(P, 200); if (to && to !== n.home) { n.home = to; t = `${J(n.name, '이가')} ${J(i.placeName(to), '으로')} 떠났다`; } }
+      const vow = /스님|대사|선사|비구니|사태|도사|진인|도장|노승|승려/.test(n.role || ''), tied = !!n.fid; // 출가한 벗은 혼인하지 않고, 문파·세가·세력에 몸담은 벗은 까닭 없이 고장을 떠나지 않는다(원장 L-A310)
+      if (!n.wed && !vow && a >= 18 && a <= 35 && P.R() < 0.10) { n.wed = P.year; t = `${J(n.name, '이가')} 장가를 들었다`.replace('장가를 들었다', n.sex === 'f' ? '시집을 갔다' : '장가를 들었다'); }
+      else if (!tied && P.R() < 0.08) { const to = i.nearPlace(P, 200); if (to && to !== n.home) { n.home = to; t = `${J(n.name, '이가')} ${J(i.placeName(to), '으로')} 떠났다`; } }
     }
     if (!t) continue;
     if (n.contact === 'letter' && P.R() < letterRate(me)) say(P, `서신이 왔다. ${t}.`, 'muted');

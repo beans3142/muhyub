@@ -22,7 +22,7 @@
       const v = T.staged ? Object.assign({}, v0, { text: T.v.text }) : v0, shown = shownOf(T.v), a = T.a;
       if (steps.length && c) put(c, at, last, steps);
       const i = Number.isInteger(a) && v.options[a] ? a : -1, many = v.options.length > 1;
-      const step = v._menu && i >= 0 && /(…$|^←)/.test(raw(v.options[i])); // 묶음을 열거나 되돌아가는 걸음
+      const step = v._menu && i >= 0 && /( …$|^←)/.test(raw(v.options[i])); // 묶음을 열거나 되돌아가는 걸음. 묶음은 「이름 …」 꼴이다. 「목숨만은…」처럼 말끝이 흐린 길은 고른 길로 적는다(원장 L-A465)
       if (step) (P._shownTrail = P._shownTrail || []).push({ opts: shown, pick: raw(v.options[i]) });
       if (many) { P._shown = shown; P._optsRec = shown; }
       if (LIFE.CN && many && !step) { const l0 = typeof a === 'string' ? a : i >= 0 ? raw(v.options[i]) : ''; if (l0 && l0 !== '계속') { LIFE.CN.settle(); LIFE.CN.picked(P, v, l0); } }

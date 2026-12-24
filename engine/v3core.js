@@ -67,10 +67,10 @@
   // 문파 낱말 바꾸기: 같은 문장에 다른 세력 이름이 없을 때만(「모산파의 장문인」은 남의 집 이야기다). 따옴표 안 남의 말도 남의 집일 수 있어 건드리지 않는다
   let FNAMES = null;
   const names = () => FNAMES || (FNAMES = new RegExp((G.FACTIONS || []).flatMap(f => [f.n, String(f.n || '').replace(/(사|파|세가|가|문|궁|곡|방)$/, '')]).filter(n => n && n.length >= 2).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + '|[가-힣]{2,4}파(?=의|에서|에|은|는|이|가| )'));
-  const SELF = [['장문인', 'head'], ['산문', 'gate'], ['문규', 'rule'], ['사문', 'org']];
+  const SELF = [['장문인', 'head'], ['산문', 'gate'], ['문규', 'rule'], ['사문', 'org'], ['사형(?![제님])', 'sib']]; // 방회·산채 사람에게 「사형」은 없다. 제 집의 손윗사람 말로(원장 L-A053)
   V.selfWords = function (P, s) {
     const k = myKind(P);
-    if (typeof s !== 'string' || !k || k === '문파' || k === '불문' || !/장문인|산문|문규|사문/.test(s)) return s;
+    if (typeof s !== 'string' || !k || k === '문파' || k === '불문' || !/장문인|산문|문규|사문|사형/.test(s)) return s;
     return s.split(/("[^"]*")/).map(seg => seg.startsWith('"') ? seg : seg.split(/(?<=[.!?])\s+/).map(sen => {
       if (names().test(sen) || /강호 소문|소문:/.test(sen)) return sen;
       let out = sen;

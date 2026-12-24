@@ -492,9 +492,9 @@ function senseFix(P, t) {
 LIFE.senseFix = senseFix;
 // 도가·불가 어른의 이름은 「옥학 진인」「현공 대사」처럼 띄어 쓴다. 대화창은 낱말 하나만 화자로 잡아 이름이 「진인」만 남았다(2026-12-14 사용자 스크린샷).
 // 따옴표 바로 앞 문장의 주어가 그런 이름이면 화자를 숨은 표시(say-by, engine/choice.js asCue와 같은 것)로 넘긴다
-const SPACED_SPK = /([가-힣]{2} (?:진인|도장|대사))(?:이|가|은|는|께서)(?:\s|$)/;
+const SPACED_SPK = /([가-힣]{2} (?:진인|도장|대사|사태))(?:이|가|은|는|께서)(?:\s|$)/; // 비구니 어른 「사태」도(원장 L-A053)
 function sayBy(t) {
-  if (typeof t !== 'string' || !t.includes('"') || !/ (?:진인|도장|대사)(?:이|가|은|는|께서)/.test(t)) return t;
+  if (typeof t !== 'string' || !t.includes('"') || !/ (?:진인|도장|대사|사태)(?:이|가|은|는|께서)/.test(t)) return t;
   let out = '', from = 0, open = true;
   // 2026-12-15: 두 번 거치면 이미 넣은 표시의 속성 따옴표를 대사로 읽어 표시 안에 표시를 넣었다(소림 기록의 「say-by" data-by=」). 태그 안 따옴표는 건너뛴다
   const inTag = k => { const lt = t.lastIndexOf('<', k), gt = t.lastIndexOf('>', k); return lt > gt; };
@@ -2104,7 +2104,7 @@ function religiousName(P, f, elder, gen) {
   const used = new Set((P.bonds || []).map(b => String(b.name || '')).concat(P.dharma ? [P.dharma] : [], wgN.map(String)).filter(x => x.charAt(0) === first).map(x => x.charAt(1)));
   const free = second.filter(c => c !== first && !used.has(c) && !reservedName(first + c) && !reservedName(first + c + ' 대사'));
   let s2 = pk(P, free.length ? free : second.filter(c => c !== first));
-  if (f.rel === '불') return first + s2 + (elder ? ' 대사' : '');
+  if (f.rel === '불') return first + s2 + (elder ? (f.entry && f.entry.sex === 'f' ? ' 사태' : ' 대사') : ''); // 비구니 문파(항산 등) 어른은 「사태」다(원장 L-A053)
   if (f.rel === '도') { const b = first + s2; return elder ? b + pk(P, [' 진인', ' 도장', '자']) : b; }
   return null;
 }
@@ -2229,6 +2229,7 @@ function join(P, fid, how, rank = 0, disc, kind) {
   P._betray = false;
   /* 소림사는 여자를, 아미파는 남자를 산문 안 제자로 들이지 않는다. 그 몸으로 받아들여지면 속가제자다(2026-12-16 정독: 여자아이가 소림사 삼대제자로 들어가 십팔나한 심사까지) */
   if ((!kind || kind === '정식') && ((fid === 'shaolin' && P.sex === 'f') || (fid === 'emei' && P.sex !== 'f'))) { kind = '속가'; disc = '속가제자'; } // 산문 아래 시험은 「정식」으로 불러 이 벽을 건너뛰었다(원장 L-A423)
+  if (!kind && P.realm >= 6 && P.age >= 18 && !(P.member && P.member.fid === fid)) kind = '객경'; // 화경 이상인 사람은 늦게 들어도 말단 교도·무사가 아니라 손님 어른으로 든다. 사부도 입문 무공도 없다(원장 L-A154)
   if (LIFE.SEATS && !rank && !kind && !(P.member && P.member.fid === fid)) rank = LIFE.SEATS.joinRank(P, f); // 늦게 든 사람은 데려온 손과 나이에 맞는 자리부터(engine/seatlife.js)
   P.member = { fid, rank, disc: disc || (f.lad === 'sect' ? (rank >= 3 ? '진산제자' : rank >= 2 ? '내문제자' : '입문제자') : null), since: P.year, gen: f.lad === 'sect' ? 3 : undefined, kind: kind || (f.lad === 'sect' ? '정식' : f.lad === 'clan' && P.origin && P.origin.f === fid ? '방계' : '고용') }; /* 남의 세가에는 피가 다르니 방계가 아니라 외성 무사로 든다(2026-12-03) */
   if (f.at && G.PLACES2[f.at]) moveTo(P, f.at);
@@ -2265,7 +2266,7 @@ function join(P, fid, how, rank = 0, disc, kind) {
   }
   const rough = roughTeacher(P, f);
   // 입문하면 그 자리의 무공 하나(심법 먼저)
-  const a = factionArt(P, fid, accessGrade(P)); if (a) learn(P, a, '입문하며 전수받았다');
+  const a = P.member.kind === '객경' && P.realm >= 6 ? null : factionArt(P, fid, accessGrade(P)); if (a) learn(P, a, '입문하며 전수받았다');
   else if (rough && !P.arts.some(x => (x.def.roles || [x.def.role]).includes('공격'))) roughBasic(P, f);
   if (P.plan !== '무학 정진' && P.age < 40) P.plan = '무학 정진';
 }
@@ -6637,7 +6638,7 @@ function* tourneyYear(P) {
   // 큰 대회는 초청·명성과 관계없이 공통 자격 심사와 단계별 예선을 치른다.
   if (y % 4 === 0 && seated(P) && P.age >= 35 && !P.flags.quiet && (P.force || (P.member && (facDef(P.member.fid).prestige || 0) >= 2)) && P.R() < 0.5 && (!LIFE.F || LIFE.F.ok(P,'용봉'))) yield* sponsorTourney(P, '용봉');
   if (y % 4 === 0 && !seated(P) && LIFE.TOURNAMENT?.eligibility(P,'용봉').ok && (!LIFE.F || LIFE.F.ok(P,'용봉'))) yield* LIFE.TOURNAMENT.run(P,'용봉');
-  if (y % 10 === 5 && LIFE.TOURNAMENT?.eligibility(P,'천하').ok && (!LIFE.F || LIFE.F.ok(P,'천하'))) yield* LIFE.TOURNAMENT.run(P,'천하');
+  if (y % 10 === 5 && !seated(P) && LIFE.TOURNAMENT?.eligibility(P,'천하').ok && (!LIFE.F || LIFE.F.ok(P,'천하'))) yield* LIFE.TOURNAMENT.run(P,'천하'); // 장문인·장로 자리에 앉은 몸은 대회에 직접 나서지 않는다(원장 L-A160)
 
 }
 
@@ -7672,7 +7673,7 @@ function worldNews(P) {
 // ---------- 인연 인물의 삶(9-27): 아는 사람들도 해마다 자라고, 자리에 오르고, 혼인하고, 곤경에 빠진다 ----------
 const CLOSE = ['가족', '아버지', '어머니', '형제자매', '스승', '벗', '의형제', '제자', '정인', '배우자', '맞수', '원수', '수하', '은인'];
 const DARK_TITLES = { 3: ['흑도 방회의 두목', '산채의 두목'], 4: ['산채의 채주', '흑도 방회의 방주'], 5: ['사도련의 당주', '녹림의 대채주'] };
-const TITLES = { 3: ['표국의 표두', '무관의 관주', '세가의 무사장'], 4: ['표국의 국주', '산채의 채주', '세가의 총관', '작은 문파의 장문인'], 5: ['문파의 장로', '문파의 당주', '세가의 장로', '무림맹의 호법'] };
+const TITLES = { 3: ['표국의 표두', '무관의 관주', '세가의 무사장'], 4: ['표국의 국주', '세가의 총관', '작은 문파의 장문인'], /* 산채 채주는 흑도 쪽 자리다. 정파 어른이 채주가 되지 않는다(원장 L-A310) */ 5: ['문파의 장로', '문파의 당주', '세가의 장로', '무림맹의 호법'] };
 // 형제자매를 부르는 말(언니·누나·오빠·형·동생)
 function kinWord(P, n) {
   const KIN = ['아버지', '어머니', '형제자매', '배우자', '자식'], r = n.rels.find(x => KIN.includes(x)) || n.rels[0] || ''; if (r !== '형제자매') return r;
@@ -7804,7 +7805,7 @@ function npcLife(P, n) {
   // 맞수는 스스로 닦아 오른다. 위 끝은 자리의 천장(realmCap)뿐이고, 내 경지를 따라 끌어올리지 않는다(2026-12-09 사용자: 맞수의 제한은 없어도 되는데 억지 끌어올리기는 안 된다)
   trainRise(P, n, sameHouse, false);
   // 자리
-  const tl = trains && !(nf && ['sect', 'clan'].includes(nf.lad) && n.rels.some(r => SIB.includes(r))) && !/대사|스님|선사|도사|진인|교두|장로|장문|가주|방주|문주/.test(n.role || '') && (/두목|흑도|왈패|건달|산적|도적|녹림|수적|자객|살수|마두|장물|사파/.test(n.role || '') ? DARK_TITLES : TITLES)[Math.min(5, n.realm)]; /* 흑도 사람은 세가 무사장이 아니라 흑도의 자리로 오른다(2026-12-08 QA: 흑도 두목 장세명이 '세가의 무사장'). 문파의 교두·스님은 표국 표두로 옮겨 가지 않는다(2026-12-08 UI QA: 숭산파 교두 각각 대사가 표두가 됨) */
+  const tl = trains && !(nf && ['sect', 'clan'].includes(nf.lad) && n.rels.some(r => SIB.includes(r))) && !(nf && ['sect', 'clan', 'demon', 'guard', 'assassin', 'info'].includes(nf.lad)) /* 문파·세가·마교·관에 몸담은 사람은 바깥 세가의 총관·장로로 옮겨 앉지 않는다(원장 L-A402) */ && !/대사|스님|선사|도사|진인|교두|장로|장문|가주|방주|문주|당주/.test(n.role || '') && (/두목|흑도|왈패|건달|산적|도적|녹림|수적|자객|살수|마두|장물|사파/.test(n.role || '') || (nf && nf.lad === 'bandit') ? DARK_TITLES : TITLES)[Math.min(5, n.realm)]; /* 흑도 사람은 세가 무사장이 아니라 흑도의 자리로 오른다(2026-12-08 QA: 흑도 두목 장세명이 '세가의 무사장'). 문파의 교두·스님은 표국 표두로 옮겨 가지 않는다(2026-12-08 UI QA: 숭산파 교두 각각 대사가 표두가 됨) */
   // 이름은 해마다 조금씩 쌓인다(경지가 높을수록 빨리). 홀로 일어서는 자리(관주·국주·채주·장문인)는 이름이 쌓여야 오른다(W4)
   if (trains && n.realm >= 3) n.fame = (n.fame || 0) + n.realm * n.realm * (0.5 + P.R());
   if (tl && n.age >= 28 && (!n.title || (n.titleLv || 0) < Math.min(5, n.realm)) && P.R() < 0.08) {
@@ -7859,7 +7860,7 @@ function peerRise(P, n) {
 function uniqSectName(P, n) {
   const clash = () => n.name === P.dharma || P.bonds.some(b => b !== n && b.name === n.name); // 죽은 사형과 같은 도호를 새 사제에게 주지 않는다(2026-12-15: 죽은 옥학 뒤에 새 옥학) // 내 도호와 같은 이름도 겹친 것이다
   for (let k = 0; k < 12 && clash(); k++) {
-    const m = String(n.name).match(/^(.)(.)( 진인| 도장| 대사|자)?$/);
+    const m = String(n.name).match(/^(.)(.)( 진인| 도장| 대사| 사태|자)?$/);
     if (m && (n.fid && ['불', '도'].includes((facDef(n.fid) || {}).rel))) { const pool = (facDef(n.fid).rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).filter(c => c !== m[1]); n.name = m[1] + pk(P, pool) + (m[3] || ''); }
     else {const old=n.name;n.name=npcName(P,n.sex);if((n.rels||[]).includes('사촌')&&P.surname)n.name=P.surname+n.name.slice(n.name.length>=3?-2:-1);}
   }
@@ -8333,7 +8334,7 @@ function* hookEvent(P, h, mo) {
     return;
   }
   // 보은: 지금 내게 모자란 것으로 갚는다. 새 은혜가 아니라 내가 베푼 빚을 갚는 것이다(원장에서 한 줄을 지운다)
-  meet(P, n); if (!(LIFE.V3 && LIFE.V3.repay && LIFE.V3.repay(P, n, 'me')) && !n.rels.includes('은인')) n.rels.push('은인');
+  meet(P, n); if (!(LIFE.V3 && LIFE.V3.repay && LIFE.V3.repay(P, n, 'me')) && !n.rels.includes('은혜 입은 이')) n.rels.push('은혜 입은 이'); // 갚으러 온 이는 내게 은혜 입은 사람이다. 「은인」은 거꾸로다(원장 L-A115)
   const lead = `${J(h.why, '을를')} 잊지 않았다며 ${J(n.name, '이가')} ${yearsWord(ago)} 만에 찾아왔다.`;
   if ((P.wounds || []).some(w => w.lv >= 2)) { say(P, `${lead} 이름난 의원을 데려와 상처를 보게 했다.`, 'bond', mo); LIFE.RP?.note(P,n,'helpMe',{t:'살려 보낸 뒤 이름난 의원을 데려와 치료를 도왔다'});treatWound(P, 0.35, '상처가 눈에 띄게 아물었다.'); n.bond += 10; return; }
   if (!relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm) && P.age <= 30) {
@@ -10358,7 +10359,7 @@ function* realmReaction(P, r) {
   if (P.age < 18 && (r === 3 || r === 4)) {
     const L = r === 3 ? pk(P, localsOf(P).filter(x => x.alive)) : null, home = P.member && !['객경', '고용'].includes(P.member.kind) ? facDef(P.member.fid) : null;
     if (L && home) { const ld = leadOf(P, L); localIntro(P, L); know(P, ld); say(P, `${L.n}에서 ${home.n}에 예물을 올려 보냈다. 사문 어른들께 드리는 인사라 했지만, 예물 목록 끝에 내 이름이 따로 적혀 있었다고 사형들이 수군댔다.`, 'muted'); }
-    else if (L) { const ld = leadOf(P, L); localIntro(P, L); know(P, ld); say(P, `${L.n}의 ${ld.role} ${J(ld.name, '이가')} 부모님을 찾아와 차를 마시고 갔다. 내 이야기를 오래 물었다고 한다.`, 'muted'); }
+    else if (L && relPeople(P, ['아버지', '어머니']).length) { const ld = leadOf(P, L); localIntro(P, L); know(P, ld); say(P, `${L.n}의 ${ld.role} ${J(ld.name, '이가')} 부모님을 찾아와 차를 마시고 갔다. 내 이야기를 오래 물었다고 한다.`, 'muted'); } // 부모가 살아 곁에 있을 때만 부모를 찾아온다(원장 L-A106)
     else say(P, r === 4 ? '가까운 세력들이 나를 두고 수군댄다는 말이 들려왔다. 어른들은 그 말을 내 앞에서 꺼내지 않았다.' : '고을 어른들이 나를 보는 눈이 달라졌다.', 'muted');
     return;
   }

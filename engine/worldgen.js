@@ -149,7 +149,7 @@ function makeName(R, f, sur) {
   const NS = G.NAME_STYLE, pk = a => a[Math.floor(R() * a.length)];
   if (!NS) return '무명';
   const two = (a, b) => { const x = pk(a); let y = pk(b); for (let i = 0; i < 6 && y === x; i++) y = pk(b); return x + y; };
-  if (f.rel === '불') return two(NS.monk.dharma, NS.monk.second) + ' 대사';
+  if (f.rel === '불') return two(NS.monk.dharma, NS.monk.second) + (f.entry && f.entry.sex === 'f' ? ' 사태' : ' 대사'); // 비구니 문파 어른은 「사태」(원장 L-A053)
   if (f.rel === '도') return two(NS.taoist.dao, NS.taoist.second) + pk(NS.taoist.suf);
   const s = sur || f.sur || (R() < 0.15 ? pk(plainSurs('SURNAME_RARE')) : pk(plainSurs('SURNAME_COMMON')));
   const m = NS.martial.m;
