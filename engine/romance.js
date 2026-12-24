@@ -115,7 +115,7 @@ function* doubt(P, sp) {
 }
 // ---------- 자식 ----------
 const KID = [
-  { at: [1, 1], t: '돌잡이', s: (P, k) => `${k.name}의 첫돌이다. 상 위에 붓, 실타래, 엽전, 목검을 늘어놓았다. 아이가 기어간다.`, go: function* (P, k) { const g = pk(P, ['붓', '실타래', '엽전', '목검']); k.doljabi = g; bump(k, 5); say(P, `${J(k.name, '이가')} 「${g}」${J(g, '을를').slice(-1)} 쥐었다. ${{ 붓: '글을 할 아이라고 다들 웃었다.', 실타래: '오래 살 아이라고 할머니가 좋아했다.', 엽전: '재물 복이 있다고 했다.', 목검: '칼을 쥘 팔자라고 누군가 혀를 찼다.' }[g]}`, 'bond'); if (g === '목검') k.martial = true; } },
+  { at: [1, 1], t: '돌잡이', act: 'kid_dol', arg: (P, k) => ({ label: { side: (spouseOf(P) || {}).name || '옆집 할머니' }, go: { take: function* (g) { k.doljabi = g; bump(k, 5); if (g === '목검') k.martial = true; } } }) },
   { at: [3, 6], t: '열병', act: 'kid_fever', arg: (P, k) => ({ go: { watch: function* () { bump(k, 10); }, qi: function* () { bump(k, 12); P.qi = (P.qi || 0) * 0.97; }, doc: function* () { P.wealth -= 8; bump(k, 8); } } }) },
   { at: [13, 16], t: '반항', act: 'kid_rebel', arg: (P, k) => ({ label: { pa: P.sex === 'f' ? '어머니' : '아버지' }, go: { scold: function* () { bump(k, -10); }, day: function* () { bump(k, 12); } } }) },
   { at: [17, 28], t: '자식의 정인', need: (P, k) => !k.married, act: 'kid_match', arg: (P, k) => ({ kind: P._mateK = pk(P, ['poor', 'house', 'blade'].filter(k => k !== P._mateK)), go: {
@@ -130,8 +130,7 @@ function* kidYear(P) {
     const e = KID.find(x => !done[x.t] && (k.age || 0) >= x.at[0] && (k.age || 0) <= x.at[1] && (!x.need || x.need(P, k)));
     if (!e || (e.t === '열병' && P.R() > 0.3) || (e.t === '반항' && P.R() > 0.5)) continue;
     done[e.t] = P.year;
-    if (e.go) { const t = e.s(P, k); say(P, t, 'bond'); yield* e.go(P, k); }
-    else if (e.act) yield* scene(P, e, k);
+    if (e.act) yield* scene(P, e, k);
     else yield* ask(P, e.t, e.s(P, k), k, e.o);
     return true;
   }
@@ -140,7 +139,7 @@ function* kidYear(P) {
   if (m) {
     const i = I(), g = i.makeNpc(P, '손주', [0, 0], { band: [0, 0], martial: false, sex: P.R() < 0.5 ? 'f' : 'm', surname: m.surname }); g.age = 0; g.family = true; g.home = m.home || P.place; g.bond = 50;
     i.meet(P, g, '손주'); g.rels.push('가족'); m.grand = P.year; bump(m, 6);
-    say(P, `${kin(P, m) || '자식'} ${J(m.name, '이가')} 아이를 낳았다. 손주 ${J(g.name, '이가')} 내 손가락을 꼭 쥐었다.`, 'big'); I().addAch && I().addAch(P, '손주를 보다');
+    yield* LIFE.BE.act(P, 'kid_grand', '손주', m, { far: !m.home || (m.bond || 0) < 0, label: { g: g.name } }); I().addAch && I().addAch(P, '손주를 보다');
     return true;
   }
   return false;
@@ -416,15 +415,18 @@ LOVE.birth = function* (P, g, mo) {
   const child = i.makeNpc(P, '자식', [0, 0], { band: [0, 0], sex: P.R() < 0.5 ? 'f' : 'm', martial: false, surname: sur });
   child.age = 0; child.family = true; child.home = (mate && mate.home) || P.place; child.bond = 55; i.meet(P, child, '자식'); child.rels.push('가족');
   const sx = child.sex === 'f' ? '딸' : '아들', hard = me ? !i.check(P, '의지', 40, g.midwife ? 15 : 0).ok : P.R() < (g.midwife ? 0.1 : 0.25);
+  const first = P.kids === 1, m = mate && mate.name, c = child.name, pa = P.sex === 'f' ? '어머니' : '아버지', out = t => t.filter(Boolean).join(' ');
   if (me) {
     i.loseTrait(P, '홀몸이 아닌 몸', false);
-    say(P, `${mo}월, 진통이 왔다. ${hard ? '하루 밤낮을 꼬박 앓았다. 산파가 몇 번이나 고개를 저었고, 나는 이를 악물고 버텼다.' : '반나절을 앓았다.'} 새벽녘 문틈으로 첫 울음소리가 새어 나갔다. ${sx}이다. ${mate ? `문밖을 서성이던 ${J(mate.name, '이가')} 들어와 아이를 받아 안고는 어쩔 줄을 몰랐다.` : ''} 아이 이름은 ${child.name}. ${hard ? '해산 뒤 한 달을 자리에서 일어나지 못했다.' : ''}`.replace(/\s+/g, ' ').trim(), 'big');
+    say(P, hard ? out([first ? '빨래를 널다가 진통이 왔다. 하루 밤낮을 앓았다. 산파가 들보에 매어 준 끈을 쥐고 버텼는데 새벽에 그 끈이 끊어졌다.' : '두 번째는 수월하다던 산파의 말은 틀렸다. 하루 밤낮을 앓았다. 산파도 나중에는 말이 없었다.', `끊어질 듯하던 울음소리가 났다. ${sx}이었다. 이름은 ${c}.`, m && `${J(m, '이가')} 들어와 아이를 받았는데, 안은 팔이 아니라 턱이 떨렸다.`, '나는 한 달을 자리에서 일어나지 못했다. 아이 울음으로 때를 알았다.'])
+      : out([first ? '솥에 불을 넣다가 진통이 왔다. 산파가 닿기 전에 아이가 먼저 나오려고 했다.' : '이번에는 반나절이었다. 산파가 손을 씻을 물이 다 데워지지도 않았다.', `${sx}이었다. 이름은 ${c}.`, m && (first ? `문밖에 있던 ${J(m, '이가')} 들어와 아이를 안고는 앉지도 서지도 못했다. 앉아도 된다고 내가 말해 주었다.` : `${J(m, '은는')} 이제 제법 익숙하게 아이를 받았다. 강보는 거꾸로 싸 놓았다.`), first ? '솥은 다 타서 버렸다.' : '낮에는 내 손으로 국을 떠먹었다.']), 'big');
   } else if (away) {
     if (mate) bump(mate, -6); P.flags.missedBirth = P.year;
-    say(P, `해산 기별은 먼 데서 받았다. ${mate ? `${J(mate.name, '이가')} ` : ''}${sx}을 낳았다고 한다. 이름은 ${child.name}. 돌아가 보니 아이가 내 얼굴을 보고 울었다.${mate ? ` ${J(mate.name, '이가')} 아이를 받아 안으며, 이 사람이 ${P.sex === 'f' ? '어머니' : '아버지'}라고 귀에 대고 일러 주었다.` : ''}`.replace(/\s+/g, ' ').trim(), 'bond');
+    say(P, out([`먼 데서 기별을 받았다. ${sx}을 낳았고 이름은 ${J(c, '이라')} 지었다고 했다.`, `편지는 달포나 묵은 것이었다.`, first ? `돌아가 보니 ${J(c, '이가')} 내 얼굴을 보고 울었다.` : `돌아가 보니 ${J(c, '은는')} 벌써 목을 가누고 있었다.`, m && (first ? `${J(m, '이가')} 아이를 받아 안고 귀에다 말했다. "이 사람이 네 ${pa}야." 나한테는 아무 말도 하지 않았다.` : `${J(m, '이가')} 아이를 건네주고 나가서 해 질 때까지 들어오지 않았다. 밀린 잠을 잤다고 했다.`)]), 'bond');
   } else {
-    if (mate) bump(mate, 8);
-    say(P, `${mo}월, ${mate ? J(mate.name, '이가') : '짝이'} 진통을 시작했다. ${hard ? '하루 밤낮을 문밖에서 서성였다. 안에서 비명이 그칠 때마다 숨이 멎었다.' : '반나절을 문밖에서 서성였다.'} 마침내 울음소리가 들렸다. ${sx}이다. 이름은 ${child.name}. 땀에 젖은 ${mate ? mate.name : '짝'}의 손을 오래 잡고 있었다.`, 'big');
+    if (mate) bump(mate, 8); const w = m || '아이 어미';
+    say(P, hard ? out([`${J(w, '이가')} 하루 밤낮을 앓았다. 나는 문밖에서 물을 데웠다. 데운 물이 식으면 또 데웠다.`, first ? '안에서 소리가 그칠 때가 더 무서웠다.' : '산파가 문을 열고 물을 더 달라고 할 때마다 얼굴부터 보았다.', `새벽에 울음소리가 났다. ${sx}이었다. 이름은 ${c}.`, `${J(w, '이가')} 내 손을 잡았는데 힘이 하나도 없었다. 내 손은 물에 불어 쭈글쭈글했다.`])
+      : out([first ? `저녁상을 물리는데 ${J(w, '이가')} 상다리를 붙잡았다. 산파를 업고 뛰었다. 업힌 산파가 천천히 가도 된다고 했다.` : `${J(w, '이가')} 산파를 부르라고 했다. 뛰지 말고 걸어서 다녀오라고 했다. 뛰었다.`, `자정이 되기 전에 ${sx}이 태어났다. 이름은 ${c}.`, first ? `${J(w, '이가')} 아이를 내 품에 놓아 주며 숨은 쉬라고 했다. 참고 있는 줄 몰랐다.` : `${J(w, '은는')} 아이를 안은 채 미역국이 싱겁다고 했다. 다시 끓였다.`]), 'big');
   }
   P.events.push(`${P.age}세에 ${sx} ${J(child.name, '을를')} 얻었다`);
   if (P.kids >= 5) i.addAch(P, '다복');

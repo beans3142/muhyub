@@ -400,7 +400,7 @@ E.push({
   id: 'bond.ally.gift', on: 'wtie', k: ['맹우'], who: 'free', age: [13, 75],
   when: x => !x.t.hidden,
   ask: '선물 짐의 봉투',
-  text: x => `${x.J(x.nm(x.p1), '이가')} 맹우에게 보내는 선물 짐을 나를 짐꾼을 구했고, 그 일이 내게 왔다. 산길에서 짐을 고쳐 묶다가 비단 상자 밑에 붙은 얇은 봉투를 보았다. 겉에는 받을 사람의 이름이 없었다.`,
+  text: x => `${x.J(x.nm(x.p1), '이가')} 맹우에게 보낼 선물 짐의 호송을 내게 맡겼다. 산길에서 짐을 고쳐 묶다가 비단 상자 밑에 붙은 얇은 봉투를 보았다. 겉에는 받을 사람의 이름이 없었다.`,
   opts: [
     { t: '그대로 전한다', hint: '',
       go: function* (x, fx) { if (rpOwn(x, '그대로 전한다')) return;
@@ -429,30 +429,14 @@ E.push({
     for (const mh of my ? [my] : [x.p1, x.p2]) { const oh = otherOf(x, mh), a = arcsOf(x, oh.fid, mh.fid)[0]; if (a) { x._ad = { mh, oh, a, my: !!my }; return true; } }
     return false;
   },
-  ask: '맹우의 구원 요청',
-  text: x => `맹우인 ${x.J(x.nm(x._ad.oh), '이가')} ${x.J(x.fn(foeFid(x._ad.a, x._ad.oh.fid)), '과와')}의 다툼에 몰렸다는 전갈이 왔다. ${x.J(x.short(x._ad.mh), '은는')} 사람을 보내기로 했다. ${x._ad.my ? '그 가운데 내 이름이 있었다. 떠나기 전날 사형 하나가 "남의 싸움에 피 흘리지 마라" 하고 내 어깨를 쳤다.' : '제 집 사람만으로는 모자라 둘레의 이름 있는 칼을 모았는데, 그 청이 내게도 왔다.'}`,
-  opts: [
-    { t: '앞줄에 서서 싸운다', hint: '맹우의 신의가 깊어진다',
-      go: function* (x, fx) {
-        const { mh, oh, a } = x._ad, ff = foeFid(a, oh.fid);
-        const r = yield* fx.fight(fx.npc(`${x.fn(ff)}의 무사`, [Math.max(0, x.P.realm - 1), x.P.realm + 1], ff), '맹우의 싸움터');
-        if (!x.P.alive) return;
-        if (fx.win(r)) { fx.help(0.15, oh.fid, a); fx.fame(25); fx.tie(oh, '은', '구원하러 와서 앞줄에 섰다'); fx.wtie(mh, oh, '맹우', '구원 요청에 사람을 보냈다'); fx.say(`저쪽 앞줄이 무너지자 ${x.J(x.short(oh), '이가')} 직접 나와 내 손을 잡았다. "${x.J(x.fn(mh.fid), '이가')} 사람을 제대로 보냈군."`, 'ok'); }
-        else { fx.hurt(1, '맹우의 싸움터에서 다쳤다'); fx.tie(oh, '은', '구원하러 와서 피를 흘렸다'); fx.say('첫 싸움에서 칼을 맞고 물러났다. 그쪽 의원이 상처를 꿰매며, 그래도 와 준 것이 어디냐고 했다.', 'ng'); }
-      } },
-    { t: '길을 늦추며 형세를 본다', hint: '수읽기가 받쳐야 들키지 않는다',
-      go: function* (x, fx) {
-        const { mh, oh } = x._ad;
-        if (fx.check('수읽기', 55)) { fx.say('하루씩 늦게 닿도록 길을 골랐다. 도착했을 때는 큰 싸움이 끝나 있었다. 맹우 쪽 사람들은 우리를 고생했다며 맞았지만, 몇몇은 웃지 않았다.', 'muted'); }
-        else { fx.wtie(oh, mh, '원', '구원이 늦었다'); if (x.myF) fx.rep(x.myF.id, -4); fx.say(`일부러 늦춘 걸음이 맹우 쪽 눈에 걸렸다. "${x.fn(mh.fid)}의 구원은 싸움이 끝난 뒤에 오는군." ${x._ad.my ? '그 말이 그대로 우리 산문에 돌아왔다.' : '그 말에 내 이름도 묻어 돌았다.'}`, 'ng'); }
-      } },
-    { t: '두 집 사이에 화해를 권한다', hint: '풍모나 이름이 있어야 한다',
-      go: function* (x, fx) { if (rpOwn(x, '두 집 사이에 화해를 권한다')) return;
-        const { oh, a } = x._ad;
-        if (fx.check('풍모', 60) || (x.P.fame || 0) >= 200) { fx.calm(a); fx.fame(30); fx.tie(oh, '은', '다툼을 화해로 이끌었다'); fx.say('칼을 든 채로 양쪽 어른을 한 천막에 앉혔다. 피를 본 날 밤에 화해 술이 돌았다.', 'ok'); }
-        else { fx.merit(-5); fx.say(`"구원 온 사람이 왜 저쪽 말을 하나." 맹우 쪽 장로가 내 말을 끊었다. 나는 뒷줄로 밀려났다.`, 'ng'); }
-      } },
-  ],
+  ask: '맹우의 구원 요청', act: 'w_aid',
+  arg: x => { const fx = x.fx, { mh, oh, a, my } = x._ad, ff = foeFid(a, oh.fid); return { my, famed: (x.P.fame || 0) >= 200, label: { n: x.bare(oh), nm: x.nm(oh), nb: x.bare(oh), F: x.fn(oh.fid), foe: x.fn(ff), ally: x.fn(mh.fid), m: x.short(mh) }, go: {
+    fight: function* () { return fx.win(yield* fx.fight(fx.npc(`${x.fn(ff)}의 무사`, [Math.max(0, x.P.realm - 1), x.P.realm + 1], ff), '맹우의 싸움터')); },
+    won: function* () { fx.help(0.15, oh.fid, a); fx.fame(25); fx.tie(oh, '은', '구원하러 와서 앞줄에 섰다'); fx.wtie(mh, oh, '맹우', '구원 요청에 사람을 보냈다'); },
+    lost: function* () { fx.hurt(1, '맹우의 싸움터에서 다쳤다'); fx.tie(oh, '은', '구원하러 와서 피를 흘렸다'); },
+    late: function* () { fx.wtie(oh, mh, '원', '구원이 늦었다'); if (x.myF) fx.rep(x.myF.id, -4); },
+    peace: function* (c, P, ok) { if (ok) { fx.calm(a); fx.fame(30); fx.tie(oh, '은', '다툼을 화해로 이끌었다'); } else fx.merit(-5); },
+  } }; },
 });
 
 E.push({
