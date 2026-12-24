@@ -3691,7 +3691,7 @@ function tplOk(P, t) {
   const used = P.used[evk] || 0;
   // 새 장면 형식(engine/act.js)으로 옮긴 사건은 제 횟수·간격만 따른다. 같은 제목 5년·한 생 두 번 제한은 받지 않는다(지난번을 기억하고 다르게 뜨므로)
   const actD = G.ACTS && G.ACTS[evk];
-  if (actD) return (actD.max == null || used < actD.max) && !(P.usedYear[evk] && P.year - P.usedYear[evk] < (actD.gap || 2));
+  if (actD) return (actD.max == null || used < actD.max) && !(P.usedYear[evk] && P.year - P.usedYear[evk] < (actD.gap || 2)) && (!actD.seat || actD.seat(P, t)); // seat: 지금 처지에 뜰 갈래가 있을 때만(data/evl/bonds.js)
   if (t.max != null && used >= t.max) return false;
   if (n.max != null && used >= n.max) return false;
   if (P.usedYear[t.id] && P.year - P.usedYear[t.id] < GRADE_GAP[gradeOf(t)]) return false;
