@@ -3471,6 +3471,7 @@ function engOpt(P, label, o, old) { return LIFE.V && LIFE.V.eng ? [label, LIFE.V
 function engSense(P, l2, l3) { return LIFE.V && LIFE.V.sense ? LIFE.V.sense(P, l2, l3) : ''; }
 function* localCrisis(P, forced) {
   if (P.age < 6 || P.captivity) return;
+  if (!forced && LIFE.indoors && LIFE.indoors(P)) return; // 고을의 물난리·돌림병은 산문 안에 사는 몸이 겪는 일이 아니다
   const dz = P.era && P.era.dz || {}, risk = 0.018 + Math.min(0.055, 0.012 * ((dz.bandit || 0) + (dz.war || 0) + (dz.demon || 0)));
   if (!forced && (P.year - (P.flags.lastCrisis ?? -999) < 7 || P.R() >= risk)) return;
   const raiders = localRaiders(P), kind = forced || pk(P, raiders.length ? ['raid', 'war', 'flood', 'fire', 'plague'] : ['flood', 'fire', 'plague']);
@@ -10000,7 +10001,7 @@ function* year(P) {
         if ((src === '유람' || src === '협행' || src === '놀이') && P.R() < 0.04 * Math.min(3, LIFE.T ? LIFE.T.cur(P.apt.기연) : 1)) s = '기연'; // 기연 자질이 실제로 만나는 횟수를 가른다(예전에는 자질 30과 90의 차이가 1.6배뿐)
         if (src === '생업' && P.career && P.R() < 0.6) s = '생업';
         // 큰 기연(engine/fortune.js): 기연 자질이 높을수록, 평범한 기연 대신 여러 단계짜리 큰 기연이 온다
-        const big = s === '기연' && LIFE.KY && LIFE.KY.want(P);
+        const big = s === '기연' && LIFE.KY && !(LIFE.indoors && LIFE.indoors(P)) && LIFE.KY.want(P);
         if (big) { got++; yield* LIFE.KY.run(P, mo); if (!P.alive) return; }
         const t = big ? null : pickTpl(P, s) || pickTpl(P, src);
         if (t) { got++; if (src === '협행') P.deeds.협행 = (P.deeds.협행 || 0) + 1; if (s === '표행') P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (s === '약탈') P.deeds.약탈 = (P.deeds.약탈 || 0) + 1; yield* runTpl(P, t, mo); if (!P.alive) return; }
