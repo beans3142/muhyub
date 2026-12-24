@@ -1959,6 +1959,7 @@ function meet(P, n, rel) {
   if (n.id == null && n._seatKey) { (P.seatHold = P.seatHold || {})[n._seatKey] = (P.nidSeq || 0) + 1; }
   if (n.id == null) { n.id = (P.nidSeq = (P.nidSeq || 0) + 1); n.bond = (n.bond || 0) + fxAll(P, 'bond').reduce((x, b) => x + (b.start || 0), 0); }
   if (n.age == null) fleshOut(P, n);
+  if (LIFE.PS) LIFE.PS.fill(n); // 나이가 먼저 정해진 사람도 성정이 비지 않는다
   n.log = n.log || [];
   const fresh = !P.bonds.includes(n);
   if (fresh && n.name && !n.saga && !n.legend && !n.family && !n.v2id && n.wp == null && P.bonds.some(b => b.name === n.name && (b.alive === false || (b.org || '') === (n.org || '')))) uniqSectName(P, n); /* 같은 곳에 같은 이름 둘(2026-12-09 QA). 죽은 사람의 이름은 어디서 온 새 사람에게도 주지 않는다(2026-12-21: 죽은 동료 옥허와 같은 이름의 새 사매 옥허) */
@@ -7184,7 +7185,7 @@ function fleshOut(P, n) {
   if (/촌장|이장|지현|현령|지부|태수|상서|대감|원로|장로|신어미|큰무당|터줏대감|훈장|주지|도독|장군|태감|교두|총숙수|향교|장인태감|병필|도목수/.test(role)) n.age = Math.max(n.age, 42 + Math.floor(P.R() * 16));
   else if (/주인|행수|거상|지주|두목|채주|고참|백호|천호|국주|표두|스승|사부|마름|집사|청지기|아전|포두|상관|단골|홀아비|과부|어미|아비|아낙|객주|선주|꼭두쇠/.test(role)) n.age = Math.max(n.age, 28 + Math.floor(P.R() * 14));
   n.from = og ? og.n : '평범한 집';
-  n.temper = pk(P, TEMPER);
+  { const r = P.R(); if (!n.temper) n.temper = LIFE.PS ? LIFE.PS.draw(n, r) : TEMPER[Math.floor(r * TEMPER.length)]; } // 몸담은 곳과 하는 일에 기운다(engine/persona.js)
   n.job = og && og.career ? careerDef(og.career).n : og && (og.join || og.f) ? (facDef((og.join || [og.f])[0]) || {}).n || '무가' : '집안일';
   n.heart = P.R(); n.know = n.know || 1; n.home = n.home || P.place;
   return n;
@@ -8057,7 +8058,7 @@ function* npcYear(P) {
 }
 // ---------- 인연의 떡밥(15단계 2-2): 싸움과 도움이 사람을 남기고, 그 사람이 성정대로 돌아온다 ----------
 const T_HONOR = ['의리가 있다', '속이 깊다', '다정하다', '당차다'], T_PROUD = ['고집이 세다', '허영심이 있다', '차갑다'], T_GREED = ['욕심이 많다', '짓궂다'];
-function temperOf(P, n) { if (!n.temper) n.temper = pk(P, TEMPER); return T_HONOR.includes(n.temper) ? '의' : T_PROUD.includes(n.temper) ? '오만' : T_GREED.includes(n.temper) ? '탐' : '담담'; }
+function temperOf(P, n) { if (!n.temper) { if (LIFE.PS) LIFE.PS.fill(n); else n.temper = pk(P, TEMPER); } return T_HONOR.includes(n.temper) ? '의' : T_PROUD.includes(n.temper) ? '오만' : T_GREED.includes(n.temper) ? '탐' : '담담'; }
 const NPC_HOOKS = ['보은', '설욕적', '복수', '배신', '따름', '협박', '앙금', '연', '장물', '찾는 물건', '영입의 첫 수', '사문의 추격', '뒤탈', '빌린 칼'];
 LIFE.temperOf = temperOf;
 // 성정을 꾸밈말로: '허영심이 있다' → '허영심이 있는'

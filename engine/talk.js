@@ -60,14 +60,13 @@ const FOE = {
   bad: ['쳐라!', '오늘 네 제삿날이다.', '하나도 놓치지 마라!', '순순히 내놓으면 목숨은 붙여 주마.'],
 };
 // 성정에 따라 덧붙는 첫마디
-const TONE = t => /다정|쾌활|속이 깊|의리/.test(t || '') ? 'warm' : /무뚝뚝|차갑/.test(t || '') ? 'cold' : /허영|욕심|고집|당차/.test(t || '') ? 'proud' : /수줍/.test(t || '') ? 'shy' : /짓궂/.test(t || '') ? 'tease' : 'plain';
+const TONE = t => (t ? LIFE.PS.tone(t) : 'plain');
 const TONE_LEAD = {
   spar: { warm: [['좋은 승부가 되겠구려.', '재밌겠다.']], cold: [['…시작하지.', '…와라.']], proud: [['내 칼을 받아 낼 수 있겠소?', '내 칼, 받아 낼 수 있겠냐?']], shy: [['저, 저도 잘 부탁하오.', '자, 잘 부탁해.']], tease: [['울면서 돌아가지나 마시오.', '울면서 돌아가지나 마라.']] },
   foe: { cold: [['말은 필요 없소.', '말은 필요 없다.']], proud: [['감히 내 앞을 막아?', '감히 내 앞을 막아?']], tease: [['오늘 운이 나쁘구려.', '오늘 운이 나쁘구나.']] },
 };
-const TONES = ['warm', 'cold', 'proud', 'shy', 'tease', 'plain'];
-// 성정을 모르는 사람(길에서 만난 상대)도 이름에 따라 늘 같은 성정으로 말한다
-function toneOf(n) { if (n.temper) return TONE(n.temper); let x = 7; for (const c of String(n.name || '')) x = (x * 31 + c.charCodeAt(0)) >>> 0; return TONES[x % 6]; }
+// 성정은 engine/persona.js에서 읽는다. 모르는 사람(길에서 만난 상대)도 이름에 따라 늘 같은 성정으로 말한다
+function toneOf(n) { return LIFE.PS.tone(n); }
 function facOf(n) { const i = I(); return n.fid != null ? i.facDef(n.fid) : null; }
 function sideN(n) { const f = facOf(n); return f ? f.t : (n.t || '중'); }
 function sideP(P) { return P.flags.gongjeok ? '공적' : (I().sideOf(P) || '중'); }

@@ -522,7 +522,7 @@ const ROUGH_R = /낭인|무뢰|왈패|건달|흑도|녹림|산채|수채|채주|
 // 사이: 말단계·호칭·낮춤(나→저)·높임(-시-). ctx가 싸움(foe·after·spar)이면 신분 높임이 아니라 싸움의 말씨로
 SP.rel = function (P, n, ctx) {
   const na = ageOf(n, P), d = na - P.age, rels = n.rels || [], role = (n.role || '') + ' ' + (n.title || '');
-  const temper = n.temper || '', bond = n.bond || 0, h = hash(n.name);
+  const temper = LIFE.PS ? LIFE.PS.word(n) : n.temper || '', bond = n.bond || 0, h = hash(n.name);
   const fame = I().stageOf(P.fame || 0), kidMe = P.age < 15, kidN = na < 15;
   const fem = n.sex === 'f', pos = posOf(n), gap = (n.realm || 0) - P.realm;
   const R = (reg, kind, ext) => Object.assign({ reg, kind, pos, humble: POLITE.has(reg), hon: POLITE.has(reg) }, ext || {});
@@ -633,7 +633,7 @@ function stutter(s) {
 }
 // 장면: greet·first·bond·friend는 평소 장면, spar는 겨루는 자리. 슬픔·싸움·임종에는 말버릇을 얹지 않는다(더듬음·말 줄임만)
 function voice(P, n, s, r, ctx) {
-  const v = VOICE[n.temper]; if (!v || !s) return s;
+  const v = VOICE[LIFE.PS ? LIFE.PS.word(n) : n.temper]; if (!v || !s) return s;
   const reg = r.reg, calm = /^(greet|bond|first|friend|mate)$/.test(ctx || ''), spar = ctx === 'spar', x = P.R();
   if (v.trim && s.length > 24) { const m = s.match(/^[^.?!…]+[.?!…]+/); if (m && m[0].length >= 4 && x < 0.6) s = m[0]; }
   if (v.flat) s = s.replace(/!/g, '.');

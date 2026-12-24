@@ -7,21 +7,8 @@
   const I = () => L._in;
   const has = (n, rs) => (n.rels || []).some(r => rs.includes(r));
 
-  // 성품 다섯(설계 3.1): 기질(temper) 열둘을 강직·인선·중용·반골·유아로 묶는다
-  const NAT = { '고집이 세다': '강직', '무뚝뚝하다': '강직', '의리가 있다': '강직', '다정하다': '인선', '수줍음이 많다': '인선', '속이 깊다': '인선', '쾌활하다': '중용', '짓궂다': '반골', '당차다': '반골', '욕심이 많다': '유아', '허영심이 있다': '유아', '차갑다': '유아' };
-  // 기질을 모르는 사람은 몸담은 세력의 기본 성품(설계 3.1: 소림 인선, 화산 강직, 흑수방 중용·반골, 마교 유아)에서, 그것도 없으면 이름으로 고르게 나눈다
-  const FAC_NAT = { shaolin: '인선', potala: '인선', emei: '인선', huashan: '강직', wudang: '강직', namgung: '강직', tang: '중용', heishui: ['중용', '반골'], demon: '유아' };
-  const KIND_NAT = { 불문: '인선', 문파: '강직', 세가: '중용', 방회: ['중용', '반골'], 녹림: '반골', 수채: '반골', 교: '유아', 관: '중용', 표국: '강직', 방: '중용', 상단: '중용', 연합: '중용', 암: '유아' };
-  const NATS = ['강직', '인선', '중용', '반골', '유아'];
-  const hashN = n => [...String((n && (n.name || n.id)) || '')].reduce((x, c) => x + c.charCodeAt(0), 0);
-  B.nature = n => {
-    if (!n) return '중용';
-    if (NAT[n.temper]) return NAT[n.temper];
-    const V = L.V3, fid = n.fid || (n.org && ((G.FACTIONS || []).find(f => f.n === n.org) || {}).id) || null;
-    let d = fid && FAC_NAT[fid]; if (!d && fid && V) d = KIND_NAT[V.kindOf(fid)];
-    if (Array.isArray(d)) d = d[hashN(n) % d.length];
-    return d || NATS[hashN(n) % 5];
-  };
+  // 성품 다섯(설계 3.1: 강직·인선·중용·반골·유아)은 성격의 바탕에서 읽는다(engine/persona.js)
+  B.nature = n => (n ? L.PS.nature(n) : '중용');
 
   // 관계 단계(설계 3.2): 정(bond)으로 읽는다. 원수는 늘 냉담
   B.stage = n => { if (has(n, ['원수', '숙적'])) return '냉담'; const b = n.bond || 0; return b >= 70 ? '지기' : b >= 40 ? '가까움' : b >= 10 ? '아는 사이' : b > -20 ? '서먹함' : '냉담'; };
