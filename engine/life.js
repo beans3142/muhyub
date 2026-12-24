@@ -297,6 +297,7 @@ const HEAD_WORD = {
   '소속의 일': P => [`${headOf(P)}의 대소사를 직접 챙긴다`, 3, `${headOf(P)}의 대소사를 직접 챙기기로 했다`, '문도들의 일과 바깥 세력과의 일을 손수 처리한다. 공적과 위신이 쌓인다'],
 };
 function planWord(P, n) {
+  if (n === '사람과 함께' && LIFE.AB) return LIFE.AB.peopleWord(P, isHead(P) ? HEAD_WORD[n](P) : PLAN_WORD[n]); // 함께 사는 식구가 없으면 「식구와 벗」이라 부르지 않는다(engine/abode.js)
   if (isHead(P) && HEAD_WORD[n]) return HEAD_WORD[n](P);
   if (n === '확장') return HEAD_WORD.확장(P);
   if (n === '언저리 활동' && LIFE.PP) { const w = LIFE.PP.localWord(P); return [w[0], 3, w[1], w[2]]; }
@@ -3495,7 +3496,7 @@ function* localCrisis(P, forced) {
   const text = kind === 'war' ? `${J(f.n, '과와')} ${J(f2.n, '이가')} 이권을 두고 전쟁을 벌인다. 패잔병과 추격대가 민가를 덮쳤다.` : `${f.n}의 습격대가 ${placeName(P.place)}에 들이닥쳤다. 재물과 사람을 쓸어 간다.`, boss = P.age >= 15 ? ` ${J(foe.name, '이가')} 그 앞에서 무리를 부렸다.` : ''; // 누구를 보고 한 말인지 먼저 세운다(「쓸어 간다. 나와 비슷해 보였다」)
   // 실패하면: 열에 하나 죽고, 절반 가까이 붙잡혀 가고, 나머지는 식구가 끌려가고 크게 다친다(아래 셈)
   const per = perceive(P, foe), gp = P.age >= 15 ? guessP(P, foe, per) : null, LOSE = '나나 식구가 끌려갈';
-  /* 식구가 없거나 함께 살지 않으면 혼자 피한다(원장 L-A248) */ const kinH = relPeople(P, ['가족']).some(n => !n.apart && !n.captive && (n.home == null || n.home === P.place));
+  /* 식구가 없거나 함께 살지 않으면 혼자 피한다(원장 L-A248) */ const kinH = LIFE.AB ? LIFE.AB.together(P).length > 0 : relPeople(P, ['가족']).some(n => !n.apart && !n.captive && (n.home == null || n.home === P.place));
   const opts = [engOpt(P, kinH ? '식구를 데리고 뒷길로 피한다' : '뒷길로 몸을 피한다', { st: '지략', dc: 50, lose: LOSE, worst: '목숨을 잃을' }, '지략·도주 실패 시 추격'), engOpt(P, '재물을 내고 목숨을 구한다', { st: '풍모', dc: P.wealth < 5 ? 85 : 60, lose: LOSE, note: '가진 재물 태반을 내줘야 한다' }, '협상 실패 가능'), engOpt(P, '맞서 싸운다', { foe, per, lose: LOSE, worst: '목숨을 잃을' }, '패배하면 죽음·나포')];
   if (P.age < 15) { opts[2] = engOpt(P, '어른들 뒤에 숨어 기회를 본다', { st: '반응', dc: 50, lose: LOSE }, '반응 판정'); opts[0][0] = '식구 손을 꼭 잡고 뒷길로 달아난다'; opts[1][0] = '재물을 내주자고 어른들께 매달린다'; } // 아이가 식구를 이끌고 몸값을 흥정하지는 않는다(2026-12-22 4차 재검수)
   const rs = P.age < 15 ? ['습격대는 사람을 끌고 간다. 눈에 띄지 않는 게 먼저인 것 같다.', '습격대는 사람을 끌고 간다. 눈에 띄면 끌려간다.']
@@ -6030,7 +6031,7 @@ function* turfClash(P, org, boss, T, thug) {
 function* havocAtHome(P) {
   const why = `${P.era.label || ''} ${P.era.why || ''}`;
   const foe = /몽골|원나라|기병|오랑캐|금나라|요나라|흉노|돌궐/.test(why) ? ['오랑캐 기병', '말발굽 소리가 먼저 왔다'] : /반란|민란|봉기|황건/.test(why) ? ['반란군', '굶주린 얼굴들이 창을 들고 몰려왔다'] : /마교|혈교|정마/.test(why) ? ['마교의 무리', '붉은 옷을 입은 자들이 고을 어귀에 깃발을 꽂았다'] : ['패잔병 무리', '흩어진 군졸들이 약탈을 하며 내려왔다'];
-  const home = atText(P), fam = familyOf(P).filter(b => b.alive && !b.missing && b.home === P.home), mom = fam.find(b => b.rels.includes('어머니')), dad = fam.find(b => b.rels.includes('아버지'));
+  const home = atText(P), fam = LIFE.AB ? LIFE.AB.together(P) : familyOf(P).filter(b => b.alive && !b.missing && b.home === P.home), mom = fam.find(b => b.rels.includes('어머니')), dad = fam.find(b => b.rels.includes('아버지'));
   const kin = fam.filter(b => b.rels.includes('형제자매'))[0];
   const elder = dad || mom;
   const text = `${P.era.why ? P.era.why + ' ' : ''}그 난리가 끝내 ${home}까지 닿았다. ${foe[1]}. ${J(foe[0], '이가')} 고을로 들이닥친다는 말에 집집마다 짐을 쌌다.`;
@@ -9311,7 +9312,7 @@ function acqYear(P, sch) {
   if ((P.deeds.술 || 0) >= 3) gainTrait(P, '술꾼', '술 없이는 잠이 오지 않는다.');
   if (relPeople(P, ['의형제']).length >= 2) gainTrait(P, P.sex === 'f' ? '의리의 여걸' : '의리의 사나이', P.sex === 'f' ? '의자매·의남매가 둘이 되었다.' : '의형제가 둘이 되었다.');
   if (T('원한')) { yrs('원한년'); if (c.원한년 >= 10) gainTrait(P, '복수귀', '십 년을 원수만 생각하며 살았다.'); } else { c.원한년 = 0; if (T('복수귀')) loseTrait(P, '복수귀', '원수가 사라지자 살아갈 까닭이 흐려졌다.'); } // 원한이 풀리면 햇수도 처음부터(2026-12-03 QA: 새 원수 한 해 만에 '십 년을 원수만')
-  if (P.region !== regionOf(P.home)) { yrs('타향'); if (LIFE.MK && T('고향을 등진 자')) LIFE.MK.homeYears(P, false); /* 고향에 다녀간 해를 띄엄띄엄 모아 풀지 않는다. 이어서 세 해를 살아야 풀린다(원장 L-A366) */ if (c.타향 >= 15) gainTrait(P, '고향을 등진 자', '고향을 떠난 지 열다섯 해다.'); } else { c.타향 = 0; if (T('고향을 등진 자') && (!LIFE.MK || LIFE.MK.homeYears(P, true) >= 3)) loseTrait(P, '고향을 등진 자', '고향에서 세 해를 다시 살았다.'); }
+  if (LIFE.AB ? !LIFE.AB.atHome(P) : P.region !== regionOf(P.home)) { yrs('타향'); if (LIFE.MK && T('고향을 등진 자')) LIFE.MK.homeYears(P, false); /* 고향에 다녀간 해를 띄엄띄엄 모아 풀지 않는다. 이어서 세 해를 살아야 풀린다(원장 L-A366) */ if (c.타향 >= 15) gainTrait(P, '고향을 등진 자', '고향을 떠난 지 열다섯 해다.'); } else { c.타향 = 0; if (T('고향을 등진 자') && (!LIFE.MK || LIFE.MK.homeYears(P, true) >= 3)) loseTrait(P, '고향을 등진 자', '고향에서 세 해를 다시 살았다.'); }
   if (P.closed && !P.captivity && !P.jail && P.age >= 50) { yrs('노폐관'); if (c.노폐관 >= 5) gainTrait(P, '은자의 마음', '늘그막에 다섯 해를 문 닫고 보냈다.'); }
   if (P.ach.has('용병') || P.ach.has('정마대전')) gainTrait(P, '전장의 감', '전장의 피비린내를 안다.');
   if ((P.kiyon || 0) >= 3) gainTrait(P, '기연의 아이', '하늘이 세 번 손을 내밀었다.');
@@ -10107,6 +10108,7 @@ function* year(P) {
   if (P.teacher && P.realm > (P.teacher.realm || 0) && P.realm >= 3) addAch(P, '청출어람');
   if (P.age >= 100) addAch(P, P.realm === 0 ? '무공 없이 백 세' : '백세');
   if (LIFE.D) LIFE.D.yearEnd(P, sch);
+  if (LIFE.AB) LIFE.AB.year(P); // 내 거처 칸(engine/abode.js)
   if (LIFE.V) LIFE.V.titles(P);
   // 이해의 한 줄(이야기의 이음새)
   const yl = yearLine(P, sch); if (yl) say(P, yl, 'muted');

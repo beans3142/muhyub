@@ -29,6 +29,37 @@ const CHECKS = {
   '엔딩 「가장 오래 함께한 사람」이 피붙이': (L) => L.map(x => body(x.l)).filter(t => /가장 오래 함께한 사람.*(?:형제자매|아버지|어머니|아들|딸)로/.test(t)),
 };
 
+// K04·K09·K17: 문구를 그해 실제 거처·식구 상태와 맞댄다. 상태는 qa_auto_lives.cjs가 해마다 남기는 `[trace] 상태=` 줄이다(2026-12-25)
+// 줄마다 { l, st(그해 상태), left(그때까지 난 고을을 떠난 적), prev(지난해 고을) }를 붙여 준다
+const withState = L => { let st = null, prev = null, left = false, year = null, yEnd = null; return L.map(x => {
+  const y = /^== \d+세 \((\d+)\)/.exec(x.l); if (y) year = +y[1];
+  // 「상태=」는 그해 끝, 「상태@=」는 갈림길을 묻던 때의 상태다. 지난해 고을(prev)은 해 끝 상태로만 넘긴다
+  const m = /^\[trace\] 상태(@?)=(.*)$/.exec(x.l);
+  if (m) { if (!m[1]) prev = yEnd ? yEnd.place : null; try { st = JSON.parse(m[2]); st.year = year; } catch (e) { st = null; } if (!m[1]) yEnd = st; if (st && st.birth && st.place !== st.birth) left = true; }
+  return { ...x, st, left, prev, yEnd }; }); };
+const KIN_REL = ['아버지', '어머니', '형제자매', '배우자', '자식'];
+// 나와 한 고을에 사는 산 식구. 배우자·자식은 집 칸(home)이 옛 고을로 남는 일이 많아 떨어져 산다는 표시(apart)만 본다
+const together = st => (st && st.kin || []).filter(k => k.alive && !k.cap && !k.apart && KIN_REL.includes(k.r) && (['배우자', '자식'].includes(k.r) ? (k.st ? k.st === '한집' : true) : (k.home == null || k.home === st.place)));
+const parentAlive = (st, r) => (st && st.kin || []).some(k => k.r === r && k.alive);
+const ask1 = x => /^\[ask\]/.test(x.l) || (shown(x.l) && !/\[opts\] 고를 수 있던 길|\[pick\]/.test(x.l));
+const optLine = x => /^\[opts\]/.test(x.l);
+const KIN_STATE = {
+  'K04 고향 판정이 고을을 안 봄': (L) => withState(L).filter(x => x.st && shown(x.l) && ((/고향에서 세 해를 다시 살았다/.test(x.l) && x.st.place !== x.st.birth) || (/고향을 떠난 지 열다섯 해/.test(x.l) && x.st.place === x.st.birth))).map(x => body(x.l)),
+  'K04 떠난 적 없는데 귀향 문구': (L) => withState(L).filter(x => x.st && ask1(x) && !x.left && /고향 마을은 많이 변해|오랜만에 고향|몇 해 만에 (?:고향|집)|고향 땅을 다시 밟|알아보지 못하는 고향|수십 년 만에 (?:고향|돌아)|고향에 돌아오니|고향 집 문을 다시/.test(x.l)).map(x => body(x.l)),
+  'K04 한곳에 사는데 떠돌이 문구': (L) => withState(L).filter(x => x.st && ask1(x) && (x.st.jail || x.st.cap || (!x.left && x.prev === x.st.place)) && /혼자 다니는 꼴|발 닿는 대로 걸었다|객잔에서 객잔으로 옮겨 다녔다|봇짐 하나로 한 해를 떠돌았다|이해에는 강호를 떠돌았다|한 해를 길 위에서 보냈다/.test(x.l)).map(x => body(x.l)),
+  // 한 해 끝에 붙는 살림 줄이라 그해 끝 상태(yEnd)와 맞댄다
+  'K09 함께 사는 식구가 있는데 없다고 함': (L) => withState(L).filter(x => x.yEnd && shown(x.l) && /곁에 함께 사는 식구는 없었다|기다리는 식구 없이/.test(x.l) && together(x.yEnd).length).map(x => body(x.l)),
+  'K09 함께 사는 식구 없이 식구를 전제': (L) => withState(L).filter(x => x.st && (optLine(x) || ask1(x)) && /식구를 데리고|가족을 데리고|식구부터 숨긴|식구들 얼굴을 하나하나|식구와 벗 곁에서|식구들을 깨워/.test(x.l) && !together(x.st).length).map(x => body(x.l)),
+  'K09 남은 부모가 사는 집에 「빈 안방」': (L) => withState(L).filter(x => x.st && /^\[ask\].*「빈 안방」/.test(x.l) && (() => { const dead = /(아버지|어머니) /.exec(x.l.split('」')[1] || ''); const other = dead && (dead[1] === '아버지' ? '어머니' : '아버지'); const d = dead && x.st.kin.find(k => k.r === dead[1]); return other && x.st.kin.some(k => k.r === other && k.alive && !k.cap && !k.apart && (!d || k.home === d.home)); })()).map(x => body(x.l)),
+  'K09 형제가 없는데 「형제들이 해마다」': (L) => withState(L).filter(x => x.st && shown(x.l) && /형제들이 해마다 한자리에/.test(x.l) && x.st.kin.filter(k => k.r === '형제자매' && k.alive).length < 2).map(x => body(x.l)),
+  'K17 산 부모에게 무덤·기일·꿈': (L) => withState(L).filter(x => x.st && ask1(x) && (() => { const t = x.l.replace(/^\[ask\] \d+월 /, ''); const hit = (re, r) => re.test(t) && (r === '부모' ? parentAlive(x.st, '아버지') && parentAlive(x.st, '어머니') : parentAlive(x.st, r));
+    // 남의 부모(「제 어머니」「그의 아버지」「네 아버지」)는 빼고, 어른이 나를 두고 하는 「네 아비」「네 어미」는 센다
+    return hit(/「부모의 무덤」|(?<![제그저네] ?)부모님?의? ?(?:무덤|산소|기일)/, '부모') || hit(/네 아비 ?(?:무덤|산소|기일|가? ?꿈에)|(?<![제그저네의] ?)(?:아버지|아버님)의? ?(?:무덤|산소|기일)|(?<![제그저네의] ?)아버지가 꿈에/, '아버지') || hit(/네 어미 ?(?:무덤|산소|기일|가? ?꿈에)|(?<![제그저네의] ?)(?:어머니|어머님|엄마)의? ?(?:무덤|산소|기일)|엄마는 꿈에도|(?<![제그저네의] ?)어머니가 꿈에/, '어머니'); })() && /무덤|산소|기일|꿈에/.test(x.l)).map(x => body(x.l)),
+  'K17 첫 기일 전에 「해마다」': (L) => withState(L).filter(x => x.st && ask1(x) && /해마다[^.。]{0,30}(?:기일|무덤|오시더이다)|(?:기일|무덤)[^.。]{0,30}해마다/.test(x.l) && (x.st.kin || []).filter(k => !k.alive && k.died != null && ['아버지', '어머니'].includes(k.r)).every(k => k.died >= (x.st.year || 0) - 1) && (x.st.kin || []).some(k => !k.alive && ['아버지', '어머니'].includes(k.r))).map(x => body(x.l)),
+  'K17 산 짝을 「먼저 보냈다」': (L) => withState(L).filter(x => x.st && shown(x.l) && /짝을 먼저 보냈다|짝을 잃었다/.test(x.l) && (x.st.kin || []).some(k => k.r === '배우자' && k.alive)).map(x => body(x.l)),
+};
+Object.assign(CHECKS, KIN_STATE);
+
 const tot = {};
 for (const dir of dirs) {
   const res = {}, ex = {};
@@ -38,12 +69,12 @@ for (const dir of dirs) {
     for (const [k, fn] of Object.entries(CHECKS)) {
       const hits = fn(L, ctx); if (!hits.length) continue;
       res[k] = res[k] || { lives: 0, lines: 0 }; res[k].lives++; res[k].lines += hits.length;
-      (ex[k] = ex[k] || []).push(`${f.slice(0, 3)} ${hits[0].slice(0, 110)}`);
+      (ex[k] = ex[k] || []).push(...(process.env.ALL ? hits : hits.slice(0, 1)).map(h => `${f.slice(0, 3)} ${h.slice(0, process.env.ALL ? 260 : 110)}`));
     }
   }
   tot[dir] = { res, ex };
 }
 for (const k of Object.keys(CHECKS)) {
   console.log(`## ${k}`);
-  for (const dir of dirs) { const r = tot[dir].res[k] || { lives: 0, lines: 0 }; console.log(`  ${path.basename(path.dirname(dir))}/${path.basename(dir)}: ${r.lives}생 ${r.lines}줄`); for (const e of (tot[dir].ex[k] || []).slice(0, 3)) console.log('    · ' + e); }
+  for (const dir of dirs) { const r = tot[dir].res[k] || { lives: 0, lines: 0 }; console.log(`  ${path.basename(path.dirname(dir))}/${path.basename(dir)}: ${r.lives}생 ${r.lines}줄`); for (const e of (tot[dir].ex[k] || []).slice(0, process.env.ALL ? 99 : 3)) console.log('    · ' + e); }
 }
