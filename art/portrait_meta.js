@@ -218,7 +218,6 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "A21",
   "cls": "gov",
-  "wb": 2,
   "mood": "cold",
   "cm": 167,
   "build": "normal",
@@ -641,7 +640,6 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C02",
   "cls": "tao",
-  "elder": true,
   "mood": "calm",
   "cm": 166,
   "build": "slim",
@@ -803,9 +801,7 @@ window.PORTRAIT_META = {
   "age": 48,
   "sex": "m",
   "line": "C18",
-  "cls": "shadow",
-  "lead": true,
-  "officer": true,
+  "cls": "merchant",
   "mood": "warm",
   "cm": 170,
   "build": "normal",
@@ -835,7 +831,7 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C21",
   "cls": "gov",
-  "lead": true,
+  "officer": true,
   "cm": 169,
   "build": "heavy",
   "fh": 0.956
@@ -865,7 +861,7 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C24",
   "cls": "tao",
-  "lead": true,
+  "elder": true,
   "mood": "warm",
   "cm": 154,
   "build": "slim",
@@ -1108,8 +1104,7 @@ window.PORTRAIT_META = {
   "age": 55,
   "sex": "f",
   "line": "C18f",
-  "cls": "shadow",
-  "lead": true,
+  "cls": "merchant",
   "mood": "warm",
   "cm": 159,
   "build": "sturdy",
@@ -1139,7 +1134,7 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C21f",
   "cls": "gov",
-  "lead": true,
+  "officer": true,
   "cm": 159,
   "build": "heavy",
   "fh": 0.955
@@ -1169,7 +1164,7 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C24m",
   "cls": "tao",
-  "lead": true,
+  "elder": true,
   "mood": "warm",
   "cm": 164,
   "build": "slim",
@@ -2892,6 +2887,8 @@ window.PORTRAIT_META = {
  "N02": {
   "age": 35,
   "sex": "m",
+  "cls": "steward",
+  "mood": "cold",
   "cm": 171,
   "build": "slim",
   "fh": 0.96
@@ -2899,6 +2896,7 @@ window.PORTRAIT_META = {
  "N03": {
   "age": 55,
   "sex": "m",
+  "cls": "geo",
   "cm": 171,
   "build": "sturdy",
   "fh": 0.941
@@ -2906,6 +2904,9 @@ window.PORTRAIT_META = {
  "N04": {
   "age": 70,
   "sex": "m",
+  "cls": "tao",
+  "elder": true,
+  "mood": "calm",
   "cm": 168,
   "build": "slim",
   "fh": 0.961,
@@ -2914,6 +2915,9 @@ window.PORTRAIT_META = {
  "N05": {
   "age": 60,
   "sex": "m",
+  "cls": "monk",
+  "elder": true,
+  "mood": "calm",
   "cm": 168,
   "build": "slim",
   "fh": 0.963
@@ -2928,6 +2932,8 @@ window.PORTRAIT_META = {
  "N07": {
   "age": 45,
   "sex": "m",
+  "cls": "monk",
+  "mood": "warm",
   "cm": 170,
   "build": "slim",
   "fh": 0.981
@@ -2935,6 +2941,9 @@ window.PORTRAIT_META = {
  "N08": {
   "age": 35,
   "sex": "m",
+  "cls": "gov",
+  "officer": true,
+  "mood": "cold",
   "cm": 172,
   "build": "sturdy",
   "fh": 0.957
@@ -2942,6 +2951,8 @@ window.PORTRAIT_META = {
  "N09": {
   "age": 55,
   "sex": "m",
+  "cls": "tao",
+  "mood": "warm",
   "cm": 165,
   "build": "slim",
   "fh": 0.983
@@ -2957,6 +2968,8 @@ window.PORTRAIT_META = {
  "N11": {
   "age": 40,
   "sex": "m",
+  "cls": "gov",
+  "officer": true,
   "cm": 175,
   "build": "heavy",
   "fh": 0.994
@@ -2964,6 +2977,8 @@ window.PORTRAIT_META = {
  "N12": {
   "age": 35,
   "sex": "m",
+  "cls": "gov",
+  "officer": true,
   "cm": 171,
   "build": "heavy",
   "fh": 0.955
@@ -2971,6 +2986,7 @@ window.PORTRAIT_META = {
  "N13": {
   "age": 25,
   "sex": "f",
+  "cls": "shadow",
   "cm": 156,
   "build": "slim",
   "fh": 0.986
@@ -2978,6 +2994,7 @@ window.PORTRAIT_META = {
  "M01": {
   "age": 50,
   "sex": "m",
+  "cls": "mart",
   "cm": 169,
   "build": "slim",
   "fh": 0.962
@@ -2985,6 +3002,9 @@ window.PORTRAIT_META = {
  "M02": {
   "age": 40,
   "sex": "m",
+  "cls": "black",
+  "officer": true,
+  "mood": "warm",
   "cm": 175,
   "build": "heavy",
   "fh": 0.987
@@ -2992,6 +3012,8 @@ window.PORTRAIT_META = {
  "M03": {
   "age": 24,
   "sex": "f",
+  "cls": "shadow",
+  "mood": "cold",
   "cm": 153,
   "build": "slim",
   "fh": 0.974
@@ -2999,6 +3021,8 @@ window.PORTRAIT_META = {
  "M04": {
   "age": 45,
   "sex": "m",
+  "cls": "mart",
+  "mood": "warm",
   "cm": 170,
   "build": "sturdy",
   "fh": 0.97
@@ -3006,6 +3030,8 @@ window.PORTRAIT_META = {
  "M05": {
   "age": 35,
   "sex": "f",
+  "cls": "black",
+  "officer": true,
   "cm": 161,
   "build": "sturdy",
   "fh": 0.991
@@ -3020,6 +3046,8 @@ window.PORTRAIT_META = {
  "M07": {
   "age": 55,
   "sex": "m",
+  "cls": "monk",
+  "mood": "calm",
   "cm": 171,
   "build": "sturdy",
   "fh": 0.988
@@ -3034,6 +3062,8 @@ window.PORTRAIT_META = {
  "M09": {
   "age": 40,
   "sex": "m",
+  "cls": "foreign",
+  "mood": "cold",
   "cm": 178,
   "build": "heavy",
   "fh": 0.986
@@ -3041,6 +3071,9 @@ window.PORTRAIT_META = {
  "M10": {
   "age": 65,
   "sex": "m",
+  "cls": "beggar",
+  "officer": true,
+  "mood": "warm",
   "cm": 166,
   "build": "heavy",
   "fh": 0.986,
@@ -3049,6 +3082,8 @@ window.PORTRAIT_META = {
  "M11": {
   "age": 40,
   "sex": "f",
+  "cls": "shadow",
+  "officer": true,
   "cm": 161,
   "build": "slim",
   "fh": 0.948
@@ -3056,6 +3091,7 @@ window.PORTRAIT_META = {
  "M12": {
   "age": 50,
   "sex": "m",
+  "cls": "foreign",
   "cm": 168,
   "build": "sturdy",
   "fh": 0.99
@@ -3070,6 +3106,9 @@ window.PORTRAIT_META = {
  "M14": {
   "age": 45,
   "sex": "m",
+  "cls": "clan",
+  "lead": true,
+  "mood": "proud",
   "cm": 168,
   "build": "sturdy",
   "fh": 0.931
@@ -3077,6 +3116,8 @@ window.PORTRAIT_META = {
  "M15": {
   "age": 45,
   "sex": "f",
+  "cls": "shadow",
+  "officer": true,
   "cm": 158,
   "build": "slim",
   "fh": 0.98
@@ -3084,6 +3125,7 @@ window.PORTRAIT_META = {
  "M16": {
   "age": 35,
   "sex": "m",
+  "cls": "mart",
   "cm": 167,
   "build": "sturdy",
   "fh": 0.975
@@ -3091,6 +3133,9 @@ window.PORTRAIT_META = {
  "M17": {
   "age": 60,
   "sex": "f",
+  "cls": "monk",
+  "elder": true,
+  "mood": "cold",
   "cm": 155,
   "build": "slim",
   "fh": 0.984
@@ -3098,6 +3143,9 @@ window.PORTRAIT_META = {
  "M18": {
   "age": 50,
   "sex": "m",
+  "cls": "demon",
+  "officer": true,
+  "mood": "cold",
   "cm": 168,
   "build": "slim",
   "fh": 0.941
@@ -3105,6 +3153,8 @@ window.PORTRAIT_META = {
  "M19": {
   "age": 30,
   "sex": "f",
+  "cls": "mart",
+  "mood": "calm",
   "cm": 160,
   "build": "slim",
   "fh": 0.975
@@ -3112,6 +3162,8 @@ window.PORTRAIT_META = {
  "M20": {
   "age": 45,
   "sex": "m",
+  "cls": "demon",
+  "officer": true,
   "cm": 170,
   "build": "sturdy",
   "fh": 0.982
@@ -3119,6 +3171,8 @@ window.PORTRAIT_META = {
  "M21": {
   "age": 55,
   "sex": "m",
+  "cls": "foreign",
+  "mood": "cold",
   "cm": 162,
   "build": "heavy",
   "fh": 0.984
@@ -3126,6 +3180,7 @@ window.PORTRAIT_META = {
  "M22": {
   "age": 45,
   "sex": "f",
+  "cls": "mart",
   "cm": 153,
   "build": "slim",
   "fh": 0.982
@@ -3133,6 +3188,8 @@ window.PORTRAIT_META = {
  "M23": {
   "age": 50,
   "sex": "m",
+  "cls": "demon",
+  "officer": true,
   "cm": 175,
   "build": "heavy",
   "fh": 0.974
@@ -3140,6 +3197,9 @@ window.PORTRAIT_META = {
  "M24": {
   "age": 40,
   "sex": "f",
+  "cls": "clan",
+  "lead": true,
+  "mood": "warm",
   "cm": 159,
   "build": "slim",
   "fh": 0.982
@@ -3147,6 +3207,9 @@ window.PORTRAIT_META = {
  "M25": {
   "age": 45,
   "sex": "m",
+  "cls": "demon",
+  "officer": true,
+  "mood": "cold",
   "cm": 167,
   "build": "slim",
   "fh": 0.969
@@ -3154,6 +3217,8 @@ window.PORTRAIT_META = {
  "M26": {
   "age": 50,
   "sex": "m",
+  "cls": "geo",
+  "mood": "warm",
   "cm": 166,
   "build": "slim",
   "fh": 0.955
@@ -3167,6 +3232,7 @@ window.PORTRAIT_META = {
  "M28": {
   "age": 45,
   "sex": "m",
+  "cls": "mart",
   "cm": 170,
   "build": "slim",
   "fh": 0.973
@@ -3174,6 +3240,8 @@ window.PORTRAIT_META = {
  "M29": {
   "age": 35,
   "sex": "m",
+  "cls": "mart",
+  "mood": "cold",
   "cm": 170,
   "build": "sturdy",
   "fh": 0.967
@@ -4083,7 +4151,7 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C21",
   "cls": "gov",
-  "lead": true,
+  "officer": true,
   "mood": "proud",
   "cm": 171,
   "build": "slim",
@@ -5629,8 +5697,7 @@ window.PORTRAIT_META = {
   "age": 30,
   "sex": "f",
   "line": "E05_n3",
-  "cls": "shady",
-  "elder": true,
+  "cls": "inn",
   "mood": "sly",
   "cm": 160,
   "build": "normal",
@@ -7241,15 +7308,6 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.971
  },
- "K_sect_km_2_s2": {
-  "age": 19,
-  "sex": "m",
-  "line": "K_sect_km_2",
-  "cls": "sect",
-  "cm": 163,
-  "build": "sturdy",
-  "fh": 0.973
- },
  "K_sect_km_3_s2": {
   "age": 18,
   "sex": "m",
@@ -7677,6 +7735,91 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.984
  },
+ "K_sect_kf_n3": {
+  "age": 11,
+  "sex": "f",
+  "line": "K_sect_kf_n3",
+  "cls": "sect",
+  "mood": "proud",
+  "cm": 141,
+  "build": "slim",
+  "fh": 0.981
+ },
+ "K_sect_km_n3": {
+  "age": 10,
+  "sex": "m",
+  "line": "K_sect_km_n3",
+  "cls": "sect",
+  "mood": "cold",
+  "cm": 130,
+  "build": "sturdy",
+  "fh": 0.971
+ },
+ "K_sect_g1f_n4": {
+  "age": 36,
+  "sex": "f",
+  "line": "K_sect_g1f_n4",
+  "cls": "sect",
+  "mood": "proud",
+  "cm": 163,
+  "build": "sturdy",
+  "fh": 0.985
+ },
+ "K_sect_elf_n1": {
+  "age": 60,
+  "sex": "f",
+  "line": "K_sect_elf_n1",
+  "cls": "sect",
+  "elder": true,
+  "mood": "calm",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.978
+ },
+ "K_sect_dgf_n1": {
+  "age": 38,
+  "sex": "f",
+  "line": "K_sect_dgf_n1",
+  "cls": "sect",
+  "officer": true,
+  "mood": "sly",
+  "cm": 159,
+  "build": "heavy",
+  "fh": 0.99
+ },
+ "K_sect_hdf_n3": {
+  "age": 45,
+  "sex": "f",
+  "line": "K_sect_hdf_n3",
+  "cls": "sect",
+  "lead": true,
+  "mood": "calm",
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.977
+ },
+ "K_sect_tsf_n1": {
+  "age": 80,
+  "sex": "f",
+  "line": "K_sect_tsf_n1",
+  "cls": "sect",
+  "elder": true,
+  "mood": "calm",
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.964
+ },
+ "K_sect_tsm_n1": {
+  "age": 80,
+  "sex": "m",
+  "line": "K_sect_tsm_n1",
+  "cls": "sect",
+  "elder": true,
+  "mood": "warm",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.959
+ },
  "G01": {
   "age": 50,
   "sex": "f",
@@ -7893,8 +8036,6 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "G19",
   "cls": "tao",
-  "lead": true,
-  "elder": true,
   "mood": "calm",
   "cm": 160,
   "build": "sturdy",
@@ -8551,6 +8692,130 @@ window.PORTRAIT_META = {
   "cm": 167,
   "build": "normal",
   "fh": 0.974
+ },
+ "F_gaibang_1m_tmp1": {
+  "age": 46,
+  "sex": "m",
+  "line": "F_gaibang_1m_tmp1",
+  "cls": "beggar",
+  "mood": "sly",
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.963
+ },
+ "F_gaibang_1f_tmp1": {
+  "age": 47,
+  "sex": "f",
+  "line": "F_gaibang_1f_tmp1",
+  "cls": "beggar",
+  "mood": "warm",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.968
+ },
+ "F_gaibang_1m_tmp2": {
+  "age": 58,
+  "sex": "m",
+  "line": "F_gaibang_1m_tmp2",
+  "cls": "beggar",
+  "mood": "calm",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.971
+ },
+ "F_gaibang_2m_tmp1": {
+  "age": 78,
+  "sex": "m",
+  "line": "F_gaibang_2m_tmp1",
+  "cls": "beggar",
+  "elder": true,
+  "mood": "warm",
+  "cm": 166,
+  "build": "slim",
+  "fh": 0.961,
+  "pose": 0.97
+ },
+ "C16f_tmp1": {
+  "age": 46,
+  "sex": "f",
+  "line": "C16f_tmp1",
+  "cls": "shadow",
+  "mood": "cold",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.975
+ },
+ "C16f_tmp2": {
+  "age": 72,
+  "sex": "f",
+  "line": "C16f_tmp2",
+  "cls": "shadow",
+  "mood": "warm",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.98,
+  "pose": 0.97
+ },
+ "C17m_tmp1": {
+  "age": 76,
+  "sex": "m",
+  "line": "C17m_tmp1",
+  "cls": "shadow",
+  "mood": "cold",
+  "cm": 162,
+  "build": "slim",
+  "fh": 0.98
+ },
+ "B17_tmp1": {
+  "age": 52,
+  "sex": "m",
+  "line": "B17_tmp1",
+  "cls": "artist",
+  "mood": "warm",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.978
+ },
+ "B18_tmp1": {
+  "age": 56,
+  "sex": "f",
+  "line": "B18_tmp1",
+  "cls": "artist",
+  "mood": "warm",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.972
+ },
+ "C13_tmp1": {
+  "age": 76,
+  "sex": "m",
+  "line": "C13_tmp1",
+  "cls": "black",
+  "mood": "sly",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.972,
+  "pose": 0.95
+ },
+ "C13f_tmp1": {
+  "age": 72,
+  "sex": "f",
+  "line": "C13f_tmp1",
+  "cls": "black",
+  "mood": "cold",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.981
+ },
+ "C29f_tmp1": {
+  "age": 66,
+  "sex": "f",
+  "line": "C29f_tmp1",
+  "cls": "escort",
+  "mood": "calm",
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.969
  },
  "V2_wisocheong_s0": {
   "age": 11,

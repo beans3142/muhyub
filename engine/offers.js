@@ -283,6 +283,7 @@ function* demonAfter(P, dd) {
   const n = (P.bonds || []).find(b => b.id === dd.n && b.alive);
   if (dd.k === 'demonA') {
     if (!P.member || P.member.fid !== d.id) return false;
+    if (P.year - (P.member.since || P.year) > 3 || (P.member.rank || 0) >= 3) return false; // 「새로 든 자」의 시험은 갓 든 사람에게만(2026-12-22 QA 05e: 고참에게 옴)
     const judge = envoy(P, `${d.n}의 형당 장로`, d, 1);
     const text = `${ago(P, dd)} 입교한 뒤로 아무도 나를 믿지 않았다. 오늘 형당 장로 ${J(judge.name, '이가')} 나를 불렀다. "새로 든 자는 피로 증명한다. 네가 떠나온 쪽 사람 하나를 베어 오너라. 누구든 좋다." 곁에 선 교도들이 웃었다. 지난달 같은 말을 거절한 자는 형당 마당에 사흘 매달렸다.`;
     yield* ask(P, '피의 증명', text, judge, [

@@ -18,6 +18,14 @@ const young = `{ age:16, sex:'m', member:{fid:'yaowang',rank:0}, realm:1, flags:
   assert(ym && /^P_m2_2_sect~f_herb$/.test(yid), `16세 약왕곡 입문제자는 약왕곡 색 무복: ${yid}`);
   assert.equal(run(`portrait(Object.assign(${young}, {_face:{key:'2|0',id:'B27'}}))`), yid, '이전 저장 캐시의 노년 초상도 교정'); }
 assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martial:false,realm:2,age:43,sex:'f'}, {origin:{wealth:1},age:16})`), 'A23', '중년 일반집안 어머니는 중년 평민 여성');
+// 2026-12-24 그림 전수 정리: 만두 찜기 든 사내는 객잔·주막 사람만, 주판·낚싯대 든 그림은 그 일을 하는 사람 먼저, 「길에서 만난 무인」은 무인 그림
+{ const M = runRaw('PORTRAIT_META'), pic = o => String(run(`npcFaceOnce(${JSON.stringify(o)}, null)`)).split('~')[0], seen = new Set(), bad = [];
+  for (const role of ['동무', '마음에 둔 사람', '동갑내기 맞수', '마을 사람', '이웃 총각', '벗의 사촌', '굶주린 소년', '세도가 자제']) for (const age of [10, 12, 20, 28, 42, 50]) for (let i = 0; i < 12; i++) {
+    const id = pic({ name: `소${i}`, role, sex: 'm', age, realm: 0 }); if (/^A08_2/.test(id)) bad.push(`${role} ${age}: ${id}`); if (role === '마을 사람' && age === 42) seen.add(id); }
+  assert(!bad.length, `객잔 사람이 아닌데 만두 찜기를 든 그림: ${bad.join(', ')}`);
+  assert(seen.size >= 5 && !seen.has('A20'), `중년 평민 사내가 한 얼굴로 몰리지 않는다: ${[...seen]}`);
+  for (let i = 0; i < 12; i++) for (const age of [20, 40, 60]) { const id = pic({ name: `무${i}`, role: '길에서 만난 무인', disguise: true, sex: i % 2 ? 'f' : 'm', age, realm: 2 }); assert.equal(M[id].cls, 'mart', `길에서 만난 무인이 무인 그림: ${id}`); }
+  for (const [role, re] of [['어부', /^(A07_3|A08_n1|A13_n1|E07|B04)/], ['서역 고수', /^(C2[56]|M09|M12)/], ['고을 지현', /^(C21|A21|N12)/]]) for (let i = 0; i < 6; i++) { const id = pic({ name: `역${i}`, role, sex: 'm', age: 42, realm: 1 }); assert(re.test(id) || M[id].cls === (role === '어부' ? 'fish' : '-'), `${role} 그림: ${id}`); } }
 // art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
 { const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
   assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/gen_art_index.js 를 다시 돌릴 것'); }
@@ -42,7 +50,7 @@ for (const sex of ['m','f']) for (const age of [6,12,16,25,35,45,55,70]) {
     const id = run('portrait(testP)'), m = meta.get(id.split('~')[0]);
     assert(m, `${id} 메타데이터 필요`);
     assert.equal(m.sex, sex, `${id} 성별`);
-    assert.equal(stage(m.age), age < 10 && /_1_sect~/.test(id) ? 1 : age >= 16 && /^F_|^C03/.test(id) && Math.abs(m.age - age) <= 18 ? stage(m.age) : stage(age), `${age}세에게 ${id} (${m.age}세)`); // 열 살 아래 문파 아이는 열두 살 무복 그림(그 나이 무복 그림이 없다)
+    assert.equal(stage(m.age), age >= 16 && /^F_|^C03/.test(id) && Math.abs(m.age - age) <= 18 ? stage(m.age) : stage(age), `${age}세에게 ${id} (${m.age}세)`);
     assert(run(`hasArt(${JSON.stringify(id)})`), `${id} 파일 존재`);
     assert(fs.existsSync(path.join(root, 'art', 'chars', id.split('~')[0] + '.png')), `${id} 그림 파일`);
   }
@@ -293,6 +301,7 @@ console.log('background checks passed');
     if ((own[f.id] || []).includes(b)) return;
     if (!/^P_/.test(b) && !wear(f, b)) bad.add(`${f.id} ${who} ${age}: 색을 못 바꾸는 옷 ${id}`);
     else if (!/_x_leader_/.test(b) && !PAL[pal] && !BAND[pal]) bad.add(`${f.id} ${who} ${age}: 세력 색이 없음 ${id}`);
+    if (m && age < 10 && m.age >= 10) bad.add(`${f.id} ${who} ${age}: 열 살 아래에게 ${m.age}세 그림 ${id}`);
     if (m && age >= 16 && !/^P_/.test(b) && Math.abs(m.age - age) > 20) bad.add(`${f.id} ${who} ${age}: 그림 나이 ${m.age} ${id}`);
   };
   // 무복을 입을 부류인데 색이 정해지지 않은 세력이 없어야 한다. v2 세계에만 있는 세력도 본다(2026-12-24: 열여섯 곳이 빠져 도사 옷·세가 비단옷이 나왔다)
