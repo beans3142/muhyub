@@ -329,7 +329,7 @@ function* discYear(P) {
     else if (ch === 1) {
       if (stolen) { { i.repAdd(P, maF.id, -25); i.say(P, `${maF.n}의 무공이 내 문하로 흘러갔다는 말이 ${J(maF.n, '으로')} 들어갈 것이다.`, 'ng'); P.flags.artLeak = { fid: maF.id, y: P.year }; } }
       const hi = m && i.gIdx(m.def.g) >= 4;
-      if (deep && good) { n.realm = Math.max(n.realm || 0, 1); i.say(P, hi ? `「${m.def.n}」의 첫 초식 자세부터 잡아 주었다. 발 하나 손목 하나가 한 해 내내 틀렸다. 한 해가 다 가서야 겨우 초식 이름을 붙일 만한 꼴이 나왔다.` : `${m ? '「' + m.def.n + '」의 ' : ''}첫 초식을 손에 쥐여 주었다. 석 달 만에 흉내를 냈고, 한 해가 지나자 칼끝이 흔들리지 않았다.`, 'ok'); } else i.say(P, '내 초식을 그대로 옮겨 주려 했지만 아이 손에서 자꾸 흩어졌다. 가르치는 나부터 덜 익었다는 것을 알았다.', 'muted'); }
+      if (deep && good) { G.WORLDGEN.enter(P, n); i.say(P, hi ? `「${m.def.n}」의 첫 초식 자세부터 잡아 주었다. 발 하나 손목 하나가 한 해 내내 틀렸다. 한 해가 다 가서야 겨우 초식 이름을 붙일 만한 꼴이 나왔다.` : `${m ? '「' + m.def.n + '」의 ' : ''}첫 초식을 손에 쥐여 주었다. 석 달 만에 흉내를 냈고, 한 해가 지나자 칼끝이 흔들리지 않았다.`, 'ok'); } else i.say(P, '내 초식을 그대로 옮겨 주려 했지만 아이 손에서 자꾸 흩어졌다. 가르치는 나부터 덜 익었다는 것을 알았다.', 'muted'); }
     else { n.real = (n.real || 0) + 20; i.say(P, `${J(n.name, '을를')} 표행 길에 딸려 보냈다. 돌아온 얼굴에 생채기와 함께 눈빛이 섰다.`, 'bond'); }
     n.bond = (n.bond || 0) + 5;
   } else if (st === 2) {
@@ -337,7 +337,7 @@ function* discYear(P) {
     const win = P.R() < p * (tal >= 1 ? 1.2 : 1);
     const foe = pk(P, ['장터 왈패', '다른 무관의 제자', '산길의 좀도둑', '시비 거는 낭인']);
     i.say(P, `${J(n.name, '이가')} 처음으로 칼을 섞었다. 상대는 ${foe}${J(foe, '이가').endsWith('이') ? '이었다' : '였다'}.`, 'act');
-    if (win) { n.realm = Math.max(n.realm || 0, 1); n.real = (n.real || 0) + 15; n.bond = (n.bond || 0) + 8; i.say(P, `${J(n.name, '이가')} 이겼다. 돌아와서는 내 앞에서 몇 번이고 그 합을 다시 펼쳐 보였다. ${n.teach === '기초' ? '다져 둔 하체가 끝까지 버텼다.' : ''}`, 'ok'); }
+    if (win) { G.WORLDGEN.enter(P, n); n.real = (n.real || 0) + 15; n.bond = (n.bond || 0) + 8; i.say(P, `${J(n.name, '이가')} 이겼다. 돌아와서는 내 앞에서 몇 번이고 그 합을 다시 펼쳐 보였다. ${n.teach === '기초' ? '다져 둔 하체가 끝까지 버텼다.' : ''}`, 'ok'); }
     else { n.bond = (n.bond || 0) + 3; i.say(P, `${J(n.name, '이가')} 졌다. 팔에 붕대를 감고 돌아와 고개를 들지 못했다. ${n.teach === '실전' ? '너무 일찍 내보냈나 싶었다.' : '그날 밤 혼자 연무장에 나가 있었다.'}`, 'ng'); }
   } else if (st === 3) {
     const text = `${J(n.name, '이가')} 이제 제법 한 사람 몫을 한다. 밖에서 부르는 곳도 생겼다. 산을 내려보낼지, 곁에 더 둘지 정해야 한다.`;

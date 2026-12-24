@@ -326,7 +326,7 @@ LOVE.barAsk = function* (P, n, wedNow) {
     } },
     { t: `${J(n.name, '이가')} 제 이름을 세울 자리를 마련한다`, h: '가문의 연무장에 세운다. 버텨 내면 어른들이 받아들인다', go: function* (P2) {
       const win = P2.R() < 0.25 + (n.realm || 0) * 0.08 + (n.bond || 0) / 400;
-      if (win) { n.realm = Math.max(n.realm || 0, 3); i.addFame(P2, 10); yield* yieldW(P2, `${J(n.name, '이가')} 가문 연무장에서 고수 셋을 차례로 받아 냈다. 셋째 판에 쓰러질 듯 비틀거리면서도 물러서지 않았다. 가주가 손을 들었다. "됐다. 저만하면 우리 집 사위로 부끄럽지 않다."`.replace('사위', P2.sex === 'f' ? '사위' : '며느리')); }
+      if (win) { WORLDGEN.enter(P2, n); WORLDGEN.nurture(P2, n, 1.6, '시험', 0.6); i.addFame(P2, 10); yield* yieldW(P2, `${J(n.name, '이가')} 가문 연무장에서 고수 셋을 차례로 받아 냈다. 셋째 판에 쓰러질 듯 비틀거리면서도 물러서지 않았다. 가주가 손을 들었다. "됐다. 저만하면 우리 집 사위로 부끄럽지 않다."`.replace('사위', P2.sex === 'f' ? '사위' : '며느리')); }
       else { bump(n, -6); LOVE.mark(P2, n, '연무장에서 무릎 꿇던 날'); say(P2, `${J(n.name, '이가')} 둘째 판에서 무릎을 꿇었다. 어른들은 "보아라" 한마디만 했다. 그날 밤 ${J(n.name, '이가')} 내 앞에서 처음 울었다. "다음에는 버틸게요."`, 'ng'); }
     } },
     { t: '가문을 떠나서라도 혼례를 올린다', h: '어른들과 크게 틀어지고 가문 평판이 깎인다', go: function* (P2) { for (const p of P2.bonds.filter(b => alive(b) && has(b, '가족') && (has(b, '아버지') || has(b, '어머니')))) bump(p, -25); if (hf) i.repAdd(P2, hf.id, -20); P2.flags.leftHouse = P2.year; yield* yieldW(P2, `가문의 축복 없이 ${J(n.name, '과와')} 작은 사당에서 맞절을 했다. 하객은 몇 되지 않았다. ${hf.n}에서는 아무도 오지 않았다.`, true); } },

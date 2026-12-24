@@ -139,7 +139,10 @@ function words(f) {
 const SEAT_I = { 수장: 0, 장로: 1, 후계: 2 };
 // 경지(REALMS 번호: 2 이류, 3 일류, 4 절정, 5 초절정, 6 화경). 세력 위상과 자리가 정한다(메모리: 적 경지는 세력·직책으로)
 const BAND = { 3: { 수장: [5, 6], 장로: [5, 5], 후계: [4, 4] }, 2: { 수장: [4, 5], 장로: [4, 5], 후계: [3, 4] }, 1: { 수장: [3, 4], 장로: [3, 3], 후계: [2, 3] } };
-const band = (f, seat) => BAND[Math.min(3, Math.max(1, f.prestige || 1))][seat];
+// 대문파(2026-12-24 사용자): 장문인은 최소 화경, 장로는 60~80%가 초절정이고 나머지는 화경. 값은 [경지, 장로가 화경일 비율]이고 자리표(data/seat_realms.js)와 같다
+const GREAT = { nineTop: 0.4, nine: 0.3, clan5: 0.3, big: 0.2, demon: 0.38 };
+const greatOf = f => (G.SEAT_REALMS && GREAT[G.SEAT_REALMS.tierOf(f.def || f)]) || 0;
+const band = (f, seat) => { const b = BAND[Math.min(3, Math.max(1, f.prestige || 1))][seat]; return greatOf(f) && seat !== '후계' ? (seat === '수장' ? [6, 6] : [5, 6]) : b; };
 function makeName(R, f, sur) {
   const NS = G.NAME_STYLE, pk = a => a[Math.floor(R() * a.length)];
   if (!NS) return '무명';
@@ -157,7 +160,7 @@ function addPerson(ctx, f, seat, o = {}) {
   // 지어낸 이름은 살아 있는 사람과 겹치지 않게 다시 뽑는다(정해진 인물의 이름은 그대로)
   let nm = o.n; if (!nm) { const live = new Set(Object.values(W.people).filter(q => !q.dead && !q.gone).map(q => q.n)); for (let k = 0; k < 8; k++) { nm = makeName(R, f, f.cat === '세가' ? f.sur : null); if (!live.has(nm)) break; } }
   const p = { id: 'p' + (W.next++), n: nm, fid: f.id, seat, born: o.born != null ? o.born : y - age,
-    realm: o.realm != null ? o.realm : b[0] + (R() < 0.35 ? b[1] - b[0] : 0), nat, body: '멀쩡', debt: null, want: null, dead: null, gone: null, fixed: !!o.fixed, stuck: 0, ep: null, since: y };
+    realm: o.realm != null ? o.realm : b[0] + (R() < (seat === '장로' && greatOf(f) || 0.35) ? b[1] - b[0] : 0), nat, body: '멀쩡', debt: null, want: null, dead: null, gone: null, fixed: !!o.fixed, stuck: 0, ep: null, since: y };
   W.people[p.id] = p; (W.cast[f.id] = W.cast[f.id] || []).push(p.id);
   return p;
 }
@@ -187,19 +190,25 @@ function syncHead(ctx, f, y) {
   const W = ctx.wg, L = f.leader; if (!L || !L.name) return;
   const cur = seatP(ctx, f, '수장')[0];
   if (cur && cur.n === L.name) return;
-  if (cur) { cur.dead = y; } // 세계 모의에서 수장이 바뀌는 것은 죽음이다
+  // 세계 모의에서 수장이 바뀌는 것은 죽음이다. 자리를 지키던 어른이 살아서 넘겼으면 장로로 물러앉는다(v2/engine/v2.js seats)
+  if (cur) { if (ctx.v2 && ctx.v2.handed && ctx.v2.handed[f.id] === y) cur.seat = '장로'; else cur.dead = y; }
+  const own = ppl(ctx, f).find(p => p.n === L.name && !p.dead); if (own && (!greatOf(f) || own.realm >= 6)) { own.seat = '수장'; return; }
   const heirs = seatP(ctx, f, '후계');
   const arc = W.arcs.find(a => !a.done && a.k === '후계' && !a.seat && a.a === f.id);
   if (L.dies == null && heirs.length && !fixedCast(f)) {
     // 후계 다툼이 살아 있으면 앞선 쪽이, 아니면 나이 많은 쪽이 잇는다
     let h = arc && arc.lead && W.people[arc.lead] && !W.people[arc.lead].dead ? W.people[arc.lead] : heirs.slice().sort((a, b) => a.born - b.born)[0];
-    if (arc && h) finishSucc(ctx, arc, h, y, true);
+    // 대문파의 장문은 화경이라야 앉는다. 후계가 아직이면 화경인 장로가 자리를 맡고, 그런 장로도 없으면 물러나 있던 어른이 나온다
+    if (greatOf(f) && h.realm < 6) h = seatP(ctx, f, '장로').find(p => p.realm >= 6) || null;
+    if (h) {
+    if (arc && h.seat === '후계') finishSucc(ctx, arc, h, y, true); else if (arc) { arc.done = y; arc.how = '흐지부지'; }
     const old = L.name;
     h.seat = '수장'; L.name = h.n; L.age = y - h.born;
     const ls = ctx.leaders[f.id]; if (ls && ls.length) ls[ls.length - 1].name = h.n;
     // 세계 모의가 그해 새 수장 이름으로 남긴 글을 실제로 이은 사람으로 고친다
     for (const e of ctx.ev) if (e.y === y && e.f === f.id && e.t && e.t.includes(old)) e.t = e.t.split(old).join(h.n);
     return;
+    }
   }
   const b = band(f, '수장');
   addPerson(ctx, f, '수장', { n: L.name, born: y - (L.age || 50), fixed: L.dies != null, realm: b[1] });
@@ -223,7 +232,7 @@ function syncCast(ctx, y) {
       if (p.body === '다침' && R() < 0.15) p.body = '멀쩡';
       // 예순이 넘도록 자리를 잇지 못한 후계는 장로로 물러앉는다(다툼 중이면 끝날 때까지 둔다)
       if (p.seat === '후계' && a >= 60 && !W.arcs.some(x => !x.done && x.k === '후계' && (x.pa === p.id || x.pb === p.id))) { p.seat = '장로'; continue; }
-      if (p.seat === '후계' && p.realm < band(f, '후계')[1] + 1 && R() < 0.04) { p.realm++; p.stuck = 0; } else p.stuck++;
+      if (p.seat === '후계' && G.LIFE && G.LIFE.GROW && G.LIFE.GROW.cast(ctx, f, p, y, band(f, '후계')[1] + 1)) p.stuck = 0; else p.stuck++; // 후계도 규칙으로 자란다(v2/engine/growth.js)
     }
     const el = seatP(ctx, f, '장로'), he = seatP(ctx, f, '후계');
     const wantEl = big(f) ? 2 : 1, wantHe = big(f) ? 2 : (W.R() < 0.5 ? 2 : 1);
@@ -298,7 +307,7 @@ function applyUse(ctx, s, sk, y) {
   const K = KINDS.find(k => k.k === s.k) || {};
   let want = sk.want, e = null;
   if (s.c === '기연' && want !== '마지막 벽') want = '무덤';
-  if (want === '마지막 벽') { p.realm = Math.min(6, p.realm + 1); p.stuck = 0; f.pow *= 1.02; }
+  if (want === '마지막 벽') { WG.wall(p, y); p.stuck = 0; f.pow *= 1.02; }
   else if (want === '목숨') { const pt = W.people[sk.sick]; if (pt) { pt.body = '멀쩡'; if (pt.seat === '수장' && f.leader && f.leader.dies == null) pt.born += 4; } }
   else if (want === '이름') { p.ep = pick(R, T().ep); f.fame += 10; }
   else if (want === '곡간') { W.purse[f.id] = Math.min(1, (W.purse[f.id] || 0) + 0.6); }
@@ -829,6 +838,12 @@ WG.KINDS = KINDS;
 WG.words = words;
 WG.site = (ctx, id) => ctx && ctx.wg ? ctx.wg.sites.find(s => s.id === id) || null : null;
 WG.sitesAt = (ctx, pid) => ctx && ctx.wg ? ctx.wg.sites.filter(s => s.place === pid) : [];
+// 사건이 누군가의 벽을 넘겨 준다. 성장 기록이 있으면 거기에 남기고(v2/engine/growth.js castWall), 없는 ver 1에서는 한 경지만 올린다. 어느 쪽도 현경은 주지 않는다
+WG.wall = (p, y) => { const g = G.LIFE && G.LIFE.GROW; if (g) return g.castWall(p, y); if (!p || p.fixed || (p.realm || 0) >= 6) return false; p.realm = (p.realm || 0) + 1; return true; };
+// 가르침이나 큰일로 자란 몫을 성장 기록에 쌓는다. 경지가 올랐으면 true. ver 1에는 기록이 없어 odds의 확률로 한 경지를 올린다
+WG.nurture = (P, n, amt, src, odds = 0.5) => { const g = G.LIFE && G.LIFE.GROW; if (!n || n.alive === false) return false; return g ? g.teach(P, n, amt, src) : P.R() < odds && WG.wall(n, P.year); };
+// 처음 무공에 든다(범인에서 삼류로). 그 위로 오를 때는 쓰지 않는다
+WG.enter = (P, n) => (n.realm || 0) < 1 && WG.wall(n, P.year);
 WG.ties = (ctx, pid, k) => ctx && ctx.wg ? (pid ? tiesOf(ctx, pid, k) : ctx.wg.ties.slice()) : [];
 // 두 사람 사이의 인연·원한을 끊는다(파혼, 의형제의 결별). 끊은 수를 돌려준다
 WG.cutTie = (ctx, a, b, k) => { const L = ctx && ctx.wg && ctx.wg.ties; if (!L) return 0; let n = 0;

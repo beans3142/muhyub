@@ -1692,6 +1692,7 @@ function* fight(P, n, opts = {}) {
     say(P, `겨루는 사이 손에서 「${secA.def.n}」의 기운이 새어 나왔다. 구경하던 사람 가운데 그것을 알아본 눈이 있었다.`, 'ng');
     if (f0) { P.merit = Math.max(0, (P.merit || 0) - 15); say(P, `${f0.n}의 장로회가 열렸다. 경지도 안 되는 아이에게 구결을 내준 사람이 누구냐는 물음이 나왔다. 구결을 내준 어른은 벌로 석 달 동안 문밖에 나오지 못했다. 나를 후계로 미는 이들의 목소리가 한동안 작아졌다.`, 'ng'); }
   }
+  if (LIFE.GROW && P.alive) LIFE.GROW.onFight(P, n, win, stage === '무승부', opts); // 나와 싸운 사람에게도 남는 것이 있다(v2/engine/growth.js)
   if (LIFE.fightSpy) LIFE.fightSpy(P, n, opts, stage, p, reversal); // 점검 도구가 경지 차이별 승패를 센다
   if(LIFE.CONT&&!opts.quiet){const ally=P.bonds.find(b=>b.id===P.comp);if(ally&&LIFE.CONT.contact(P,ally)==='visit')LIFE.CONT.shared(P,ally,'combat',`${n.name}과의 싸움에서 ${win?'이겼다':'물러났다'}`,{event:'fight:'+n.id,success:win});}
   return { stage, win, draw: stage === '무승부', outcome: stage === '대승' ? '대성공' : win ? '성공' : stage === '대패' ? '대실패' : stage === '무승부' ? '실패' : '실패', per, res };
@@ -1986,7 +1987,7 @@ function meet(P, n, rel) {
 function liftMaster(P, n, fresh) {
   if (!fresh || n.family) return;
   const g = (P.apt.근골 + P.apt.오성) / 2, tal = g >= 85 ? 2 : g >= 72 ? 1 : 0;
-  const band = roleBand(n.role), cap = Math.min(7, (band ? band[1] : 7) + tal);
+  const band = roleBand(n.role), cap = Math.min(P.v2 ? 6 : 7, (band ? band[1] : 7) + tal);
   const want = Math.min(cap, P.realm + 1 + tal);
   if ((n.realm || 0) < want) n.realm = want;
 }
@@ -3076,7 +3077,7 @@ function* storyFx(P, list, npc) {
     else if (cmd === 'teach' && n && n.alive && P.age < 10 && !P.member && LIFE.D && LIFE.D.kidBody) { meet(P, n); if (!P.flags.artLater) P.flags.artLater = { g: arg, id: n.id }; say(P, `${J(n.name, '은는')} 내 손목을 쥐어 보고 웃었다. "아직 뼈가 무르다. 초식은 열 살 넘어서다. 그때까지 뛰고 버텨라."`, 'muted'); LIFE.D.kidBody(P, 0.06); }
     else if (cmd === 'teach' && n && n.alive) { meet(P, n); giveArt(P, arg, n, `${n.name}에게 전수받았다`); }
     else if (cmd === 'book') stashBook(P, pickArtDef(P, Math.max(0, gIdx(key))), 50 + Math.max(0, gIdx(key)) * 8, '유산');
-    else if (cmd === 'castup' && n && n.alive) { n.realm = Math.min(6, n.realm + 1); n.g = COMMON_GRADE[n.realm]; capRealm(P, n); }
+    else if (cmd === 'castup' && n && n.alive) { if (G.WORLDGEN.wall(n, P.year)) { n.stage = 0; n.g = COMMON_GRADE[n.realm]; capRealm(P, n); } }
     else if (cmd === 'joinfac' && n && n.fid) join(P, n.fid, '운명이 이끌어 ');
     else if (cmd === 'career') setCareer(P, key);
     else if (cmd === 'wed' && n && n.alive) yield* wed(P, n);
@@ -3092,8 +3093,8 @@ function* sagaYear(P, now) {
   if (!now) for (const [key, n] of Object.entries(S.cast)) {
     const c = S.def.cast[key];
     if (!P.bonds.includes(n)) n.age++;
-    if (n.alive && c.grow && n.realm < (c.cap || 5) && P.R() < c.grow) { n.realm++; n.g = COMMON_GRADE[n.realm]; }
-    if (n.alive && c.mirror) { n.realm = P.realm; n.g = COMMON_GRADE[P.realm]; n.sung = 7 + P.R() * 4; }
+    if (n.alive && c.grow && LIFE.GROW) LIFE.GROW.step(P, n, { nur: 1 + c.grow * 3, cap: (c.cap || 5) * 3 + 2.99 }); // 줄거리의 사람도 같은 이치로 자란다. grow는 얼마나 매달리는가다
+    if (n.alive && c.mirror) { if (LIFE.GROW) { if (n.age >= 7) n.martial = true; n.tal = Math.max(n.tal || 0, 1.35); LIFE.GROW.step(P, n, { nur: 3, guide: 20, cap: 20.99 }); } else { n.realm = P.realm; n.g = COMMON_GRADE[P.realm]; } n.sung = 7 + P.R() * 4; } // 숙적도 제 몫으로 자란다. 내 경지를 따라오지 않는다
   }
   let ch = S.def.ch.find(c => c.id === S.chapter); if (!ch) return;
   { const st = ch.stop && ch.stop(P, S); if (st) { S.end = st; say(P, st.s, 'muted'); return; } } // 이야기가 전제한 처지가 이미 깨졌으면 그 장을 열지 않고 접는다(2026-12-17 정독: 다른 사람과 혼례를 올린 뒤에 「혼례가 사흘 남았다」)
@@ -4821,7 +4822,7 @@ function* pillStashYear(P) {
     kid.pillGot = (kid.pillGot || 0) + 1;
     if (kid.pillGot > 1) say(P, ok ? pk(P, [`${J(kid.name, '이가')} 이번에는 말없이 받아 품에 넣었다. 그달 운기하는 숨소리가 길어졌다.`, `"또 주십니까." ${J(kid.name, '이가')} 머뭇거리다 받았다. 이듬해 봄 ${kid.name}의 손이 한결 묵직해졌다.`]) : `${J(kid.name, '이가')} 약 기운을 다 담지 못하고 이레를 앓았다.`, ok ? 'ok' : 'ng'); else
     say(P, [`${J(kid.name, '이가')} 무릎을 꿇고 두 손으로 받았다.`, ok ? `석 달 뒤 ${kid.name}의 기도가 달라져 있었다.` : `${J(kid.name, '이가')} 사흘을 앓았다. 깨어나서 먼저 사죄했다. "사부님 것을 헛되이 했습니다."`].join(' '), ok ? 'ok' : 'ng');
-    if (ok && (kid.realm || 0) < 5 && P.R() < 0.6) { kid.realm = (kid.realm || 0) + 1; kid.g = Math.max(kid.g || 0, COMMON_GRADE[kid.realm]); kid.shown = Math.max(kid.shown || 0, kid.realm); say(P, `${J(kid.name, '이가')} ${REALMS[kid.realm]}에 올랐다.`, 'ok'); }
+    if (ok && LIFE.GROW && LIFE.GROW.pill(P, kid, gIdx(x.g))) { kid.shown = Math.max(kid.shown || 0, kid.realm); say(P, `${J(kid.name, '이가')} ${REALMS[kid.realm]}에 올랐다.`, 'ok'); }
   }
 }
 function givePill(P, g, nat0, how, o = {}) { P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; if (LIFE.V) LIFE.V.latent(P, ['pill'], true);
@@ -6192,7 +6193,7 @@ function realmCap(P, n) {
   // 호출이 많아(band: P.realm±1) 내가 일찍 높아지면 또래도 따라 올라갔다. 싸움 직전 한 곳에서 나이의 천장을 씌운다:
   // 자리표의 나이 끝(data/seat_realms.js ageTop): 열여섯까지 일류, 서른 전 절정(그 나이 최고 인재·용봉지회 본선급), 마흔 전 초절정. 자리·줄거리로 정한 사람(seatLv·전설·세계 고정 인물)은 빼고
   if (n.age != null && !n.seatLv && !n.contender && !n.prodigy && !n.v2id && !n._v2cast) c = Math.min(c, G.SEAT_REALMS ? Math.min(8, Math.floor(G.SEAT_REALMS.ageTop(n.age) / 3)) : n.age < 12 ? 2 : n.age < 17 ? 3 : n.age < 30 ? 4 : n.age < 40 ? 5 : 8);
-  return Math.min(c, 7);
+  return Math.min(c, P.v2 && !n.v2id ? 6 : 7); // 현경은 설계된 절대고수뿐이다(docs/v2-growth.md 3절)
 }
 // 한 번 정해진 경지는 뒤에 자리를 잃었다고 내려가지 않는다. 새로 오른 몫만 자리 수에 맞춰 깎는다(2026-12-03 사용자 지적: 화경이던 사람이 수하가 되자 초절정)
 function capRealm(P, n) { if (!n) return; const c = Math.max(realmCap(P, n), Math.min(n.realm, n.capR ?? -1)); if (n.realm > c) { n.realm = c; n.g = COMMON_GRADE[c]; if (n.shown > c) n.shown = c; } n.capR = n.realm; }
@@ -6776,7 +6777,7 @@ function* doAction(P, id) {
     if (ch < tiers.length) { P.wealth -= tiers[ch][2]; if (check(P, '학식', 45 + tiers[ch][1] * 8).ok) giveArt(P, GRADES[tiers[ch][1]], null, '흑점에서 산 비급으로 익히기 시작했다'); else sayA('산 비급이 가짜였다. 아니면 해독하지 못했다.'); }
   } else if (id === 'champion') {
     P.flags.champY = P.year;
-    const n = makeNpc(P, '천하제일인', [0, 1], { band: [6, 7], keep: true }); n.realm = Math.max(7, n.realm); n.stage = Math.max(1, n.stage); n.g = Math.max(n.g, 4); n.sung = 12; n.real = Math.max(n.real, 800); if (!n.epithet) n.epithet = pk(P, ['무적', '검성', '권왕', '도존', '천외']) + pk(P, ['신군', '대협', '노조', '존자']);
+    const n = makeNpc(P, '천하제일인', [0, 1], { band: [6, 7], keep: true }); n.realm = P.v2 ? 6 : Math.max(7, n.realm); n.stage = P.v2 ? 2 : Math.max(1, n.stage); n.g = Math.max(n.g, 4); n.sung = 12; n.real = Math.max(n.real, 800); if (!n.epithet) n.epithet = pk(P, ['무적', '검성', '권왕', '도존', '천외']) + pk(P, ['신군', '대협', '노조', '존자']);
     meet(P, n); n.intel = true;
     sayA(`당대 천하제일인이라 불리는 「${n.epithet}」 ${n.name}에게 결투장을 보냈다. 소문이 먼저 강호를 돌았다.`);
     const r = yield* fightAsk(P, n, '천하제일인과의 결투', { forced: true });
@@ -7434,7 +7435,7 @@ function* bondStep(P, sch) { if (P.plan === '폐관'||P.captivity||P.jail) retur
   const D = relPeople(P, ['제자']);
   if (D.length && P.R() < ((c.제자 || 0) ? 0.35 : 0.05)) {
     const d = pk(P, D); d.met = P.year; d.bond += 6; know(P, d);
-    if (P.realm > d.realm && d.realm < realmCap(P, d) && P.R() < 0.25) { d.realm++; say(P, `제자 ${J(d.name, '이가')} ${REALMS[d.realm]}에 올랐다.`, 'ok', P.month); if (d.realm >= 3) addFame(P, 300 * d.realm); }
+    if (P.realm > d.realm && LIFE.GROW && LIFE.GROW.teach(P, d, 0.3)) { say(P, `제자 ${J(d.name, '이가')} ${REALMS[d.realm]}에 올랐다.`, 'ok', P.month); if (d.realm >= 3) addFame(P, 300 * d.realm); }
     else { /* 해마다 같은 「무공을 가르쳤다」 한 줄이 열한 번 나왔다(2026-12-16 정독). 무엇을 했는지로 나누고 바로 앞 줄은 피한다 */
       const DL = [`제자 ${d.name}에게 무공을 가르쳤다.`, `제자 ${J(d.name, '이가')} 펼치는 초식을 하나하나 바로잡아 주었다.`, `제자 ${d.name}에게 다음 구결을 풀어 주었다.`, `새벽마다 제자 ${J(d.name, '과와')} 대련했다. 손이 닿을 때마다 버릇 하나씩을 짚었다.`, `막힌 대목을 들고 온 제자 ${J(d.name, '과와')} 한나절을 마주 앉았다.`, `제자 ${J(d.name, '이가')} 혼자 하는 수련을 멀찍이서 지켜보았다. 오늘은 한마디만 했다.`];
       if (d.teachY == null || P.year - d.teachY >= 4) { d.teachY = P.year; d.teachN = (d.teachN || 0) + 1; /* 제자를 가르친 줄이 한 생에 서른 번(2026-12-17 정독). 네 해에 한 번만 적고, 제자가 자랄수록 짚어 줄 것이 준다 */
@@ -7647,23 +7648,32 @@ function kidPath(P, n) {
   n.pathSet = true;
   const kin = n.rels.some(r => ['형제자매', '자식'].includes(r)), home = kin && ((P.origin && P.origin.martial) || P.member);
   if (n.rels.includes('제자') || (home && P.R() < 0.7) || ((n.tal || 0.7) >= 1 && P.R() < 0.35)) {
-    n.martial = true; n.realm = 1; n.g = COMMON_GRADE[1];
+    n.martial = true; G.WORLDGEN.enter(P, n); n.g = COMMON_GRADE[1];
     const rough = home && !(P.origin && P.origin.martial) && P.member && ['gang', 'bandit'].includes((facDef(P.member.fid) || {}).lad);
     if (n.bond >= 15 || kin) newsOf(P, n, rough ? '방의 형님들 틈에서 주먹 쥐는 법을 배우기 시작했다. 창고 뒤에서 기합 소리가 난다고 한다.' : home ? '집안 무공을 배우기 시작했다. 새벽마다 마당에서 기합 소리가 난다고 한다.' : '무관에 들어갔다. 첫날부터 사범에게 혼이 났다고 한다.');
   } else n.martial = false;
 }
 // 무공을 닦는 사람은 해마다 재능·나이·경지만큼 오른다. 가까운 사람은 소식으로 듣고, 멀어진 사람(아는 사람·옛 동문 등)은 조용히 오른다
 // (2026-12-09: 가깝지 않은 사람은 수련 성장 자체를 건너뛰어 평생 처음 만난 경지 그대로였다)
+// 얼마나 자라는가는 v2/engine/growth.js(LIFE.GROW)가 셈한다. 여기서는 오른 사람을 알리기만 한다
 function trainRise(P, n, sameHouse, quiet) {
-  const trains = n.martial === true || (n.martial == null && n.realm > 0) || n.rels.includes('제자');
-  const rival = n.rels.includes('맞수');
-  if (trains && n.age >= 12 && n.age < 60 && n.realm < Math.min(Math.max(5, n.seatLv || 0), realmCap(P, n)) && P.R() < (0.015 + 0.05 * (n.tal ?? 0.6)) * (n.realm < 3 ? 1 : n.realm < 5 ? 0.45 : n.realm < 6 ? 0.12 : 0.03) * (rival ? 1.5 : 1) * (n.rels.includes('제자') && LIFE.T ? LIFE.T.teach(P) : 1) * (sameHouse ? 1.5 : 1) * (n.age >= 45 ? 0.3 : n.age >= 35 ? 0.55 : 1)) { if (rival) n.roseY = P.year; n.realm++; n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); if (quiet) return; n.shown = Math.max(n.shown || 0, n.realm); if (sameHouse) peerRise(P, n); else newsOf(P, n, `${REALMS[n.realm]}에 올랐다고 한다.`); }
+  if (!LIFE.GROW || !LIFE.GROW.step(P, n)) return;
+  if (n.gr && n.gr.hwa) { delete n.gr.hwa; seatUp(P, n, 6); return; } // 화경은 자리와 함께 온다
+  if (n.rels.includes('맞수')) n.roseY = P.year;
+  if (quiet) return;
+  n.shown = Math.max(n.shown || 0, n.realm); if (sameHouse) peerRise(P, n); else LIFE.riseNews(P, n);
 }
+LIFE.riseNews = (P, n) => { n.shown = Math.max(n.shown || 0, n.realm); newsOf(P, n, LIFE.GROW.news(P, n)); };
+LIFE.realmCapOf = realmCap;
+// 화경의 빈자리: 그 시대에 함께 설 수 있는 만큼만(topSeats). 서른 전에는 오르지 못한다
+// 대문파의 쉰 넘은 어른은 그 문파의 자리에 앉는 것이라 이 수에 걸리지 않는다. 장로 셋 가운데 하나쯤이 화경이라는 비율은 성장 규칙이 지킨다(2026-12-24 사용자, docs/v2-growth.md)
+const GREAT_TIER = ['nineTop', 'nine', 'clan5', 'big', 'demon', 'league'];
+LIFE.hwaOpen = (P, n) => (n.age || 0) >= 50 && !!n.fid && !!G.SEAT_REALMS && GREAT_TIER.includes(G.SEAT_REALMS.tierOf(facDef(n.fid))) || (n.age || 0) >= 40 && (P.realm >= 6 ? 1 : 0) + P.bonds.filter(x => x !== n && x.alive && x.realm >= 6).length < topSeats(P)[6];
 function npcLife(P, n) {
   if (n.saga || n.captive) return;
   capRealm(P, n);
-  if (!n.rels.some(r => CLOSE.includes(r) || SIB.includes(r))) { if (n.realm > 0 || n.martial) { if (n.tal == null) n.tal = 0.3 + P.R() * 0.9; trainRise(P, n, false, true); } return; }
-  if (n.tal == null) n.tal = (0.3 + P.R() * 0.9) * (0.85 + 0.15 * vigorOf(P)); // 쇠퇴기에는 사람들의 재주도 평균이 낮다
+  if (!n.rels.some(r => CLOSE.includes(r) || SIB.includes(r))) { if (n.realm > 0 || n.martial) { trainRise(P, n, false, true); } return; }
+  if (n.tal == null) n.tal = LIFE.GROW ? LIFE.GROW.tal(P, n) : (0.3 + P.R() * 0.9) * (0.85 + 0.15 * vigorOf(P)); // 재질은 지금 경지와 나이에 맞게 짐작한다
   kidPath(P, n); npcJob(P, n);
   const nf = n.fid && facDef(n.fid);
   const sameHouse = n.rels.some(r => SIB.includes(r)) && P.member && n.fid === P.member.fid;
@@ -7672,8 +7682,6 @@ function npcLife(P, n) {
   if (nf && (['sect', 'clan'].includes(nf.lad) || houseKin) && n.martial && (houseKin || n.rels.some(r => SIB.includes(r)))) {
     const gen = GEN_OF_AGE(n.age || 0), elder = gen === 'elder' && n.realm >= 5;
     const t = !['sect', 'clan'].includes(nf.lad) ? null : nf.lad === 'clan' ? (elder ? `${nf.n}의 장로` : null) : elder ? `${nf.n} 장로` : gen === 'elder' ? `${nf.n} 일대제자` : `${nf.n} ${{ kid: '어린 제자', gen3: '삼대제자', gen2: '이대제자', gen1: '일대제자' }[gen]}`;
-    const gb = sectBand(nf, gen === 'elder' ? 'gen1' : gen);
-    if (gb && n.realm < gb[0] && (n.age || 0) < 60 && n.realm < realmCap(P, n) && P.R() < 0.4) { n.realm++; n.g = Math.max(n.g || 0, COMMON_GRADE[n.realm]); n.shown = Math.max(n.shown || 0, n.realm); if (sameHouse) peerRise(P, n); }
     if (t && n.title !== t) { const was = n.title; n.title = t; if (elder && was) newsOf(P, n, `${nf.n}의 장로가 되었다.`); }
     // 룡·봉은 용봉지회에서 사문을 대표해 순위에 든 후기지수의 이름이다. 절정에 올랐다고 저절로 붙지 않는다
     if ((nf.prestige || 1) >= 2 && n.realm >= 4 && !n.sectEp && !n.yb && (n.age || 0) <= 30) {
@@ -7694,12 +7702,10 @@ function npcLife(P, n) {
     const SELF = /관주|국주|채주|장문인/, ok = tl.filter(x => !SELF.test(x) || (n.fame || 0) >= 60 + 20 * Math.min(5, n.realm));
     if (ok.length) { const tt = pk(P, ok); n.title = tt; n.titleLv = Math.min(5, n.realm); newsOf(P, n, LIFE.NEWSLINE ? LIFE.NEWSLINE.title(P, n, tt) : `${J(tt, '이가')} 되었다.`); }
   }
-  // 화경·현경 돌파(2026-12-02): 아무나 오르지 못한다. 초절정에서 타고난 재주가 빼어난 사람만, 시대의 기세만큼, 남은 자리만큼 오른다.
+  // 화경 돌파(2026-12-02): 아무나 오르지 못한다. 초절정에서 타고난 재주가 빼어난 사람만, 시대의 기세만큼, 남은 자리만큼 오른다.
   // 오르면 자리가 바뀐다: 화경은 한 문파·가문의 주인(장문인·가주·태상장로), 현경은 천하제일인급. 명성도 그만큼 붙는다
   if (trains && n.alive && n.age >= 30 && n.age < 75) {
-    const lim = topSeats(P), v = vigorOf(P), alive = r => (P.realm >= r ? 1 : 0) + P.bonds.filter(x => x !== n && x.alive && x.realm >= r).length;
-    if (n.realm === 5 && n.tal >= 1.05 && alive(6) < lim[6] && P.R() < 0.02 * v) seatUp(P, n, 6);
-    else if (n.realm === 6 && n.tal >= 1.15 && n.age >= 45 && alive(7) < lim[7] && !(P.v2 && P.year < 1518) && P.R() < 0.01 * v) seatUp(P, n, 7); // ver 2: 1차 무림대전이 끝날 때까지 현경은 삼신 셋뿐이다(2026-12-14 사용자)
+    if (n.realm === 5 && n.gr && n.gr.hwa) { delete n.gr.hwa; seatUp(P, n, 6); } // 싸움이나 가르침으로 벽을 넘은 사람도 자리와 함께 화경이 된다. 현경은 설계된 절대고수뿐이다
   }
   // 큰 싸움의 시대에는 고수끼리 맞부딪쳐 함께 쓰러지기도 한다(동귀어진). 그렇게 고수의 수가 다시 줄어든다
   if (n.alive && n.realm >= 6 && P.era && Math.max(P.era.dz.war || 0, P.era.dz.demon || 0) >= 0.5 && P.R() < 0.06) {
@@ -7871,7 +7877,8 @@ function* visitGo(P, n, why) {
     return;
   }
   if (rel.includes('제자')) {
-    if (n.realm < P.realm - 1 && n.realm < realmCap(P, n) && P.R() < 0.5) { n.realm++; say(P, `${J(n.name, '이가')} 그동안 익힌 것을 펼쳐 보였다. 손을 봐 주니 한 고비를 넘었다(${REALMS[n.realm]}).`, 'ok', P.month); }
+    if (n.realm < P.realm && LIFE.GROW && LIFE.GROW.teach(P, n, 0.6)) say(P, `${J(n.name, '이가')} 그동안 익힌 것을 펼쳐 보였다. 손을 봐 주니 한 고비를 넘었다(${REALMS[n.realm]}).`, 'ok', P.month);
+    else if (n.realm < P.realm && P.R() < 0.5) { n.bond += 3; say(P, `${J(n.name, '이가')} 그동안 익힌 것을 펼쳐 보였다. 두 군데를 고쳐 주고, 한 군데는 고치지 않고 물어보았다. ${J(n.name, '은는')} 돌아가는 길을 배웅하면서야 답을 찾아왔다.`, 'bond', P.month); }
     else { n.trouble = { y: P.year, k: '원수에게 쫓긴다' }; say(P, `${J(n.name, '이가')} 밖에서 시비가 붙어 쫓기고 있다는 것을 알았다.`, 'ng', P.month); }
     return;
   }
@@ -8184,7 +8191,7 @@ function* hookEvent(P, h, mo) {
     if (n.beast) { P.hooks = (P.hooks || []).filter(x => x !== h); return; } // 짐승은 설욕하러 오지 않는다
     if ((n.rels || []).some(r => ['수하', '벗', '의형제', '배우자', '제자', '정인'].includes(r))) return; // 그사이 충성을 맹세한 수하는 설욕하러 오지 않는다(2026-12-04 UI QA)
     if (yield* gateGuard(P, h, n, mo)) return;
-    const r0 = n.realm; if (P.year - (n.spared || n.met || P.year) >= 3 && (n.age || 30) < 55 && P.R() < 0.25 + 0.4 * (n.tal ?? 0.5)) { n.realm = Math.min(7, n.realm + 1); n.g = COMMON_GRADE[n.realm]; n.shown = n.realm; capRealm(P, n); } // 설욕하러 온 자는 세월과 재능만큼만 올랐다(억지로 나를 따라오지 않는다)
+    const r0 = n.realm; if (LIFE.GROW && LIFE.GROW.hone(P, n, P.year - (n.spared || n.met || P.year))) { n.shown = n.realm; capRealm(P, n); } // 설욕하러 온 자는 세월과 재능만큼만 올랐다(억지로 나를 따라오지 않는다)
     const ss = n.realm > r0 ? ['살려 보낸 그때와 기척이 다르다. 그사이 한 고비를 넘은 것 같다.', '그때보다 한 경지 위다. 이번에는 목숨을 걸고 왔다.'] : ['그때보다 눈빛이 독해졌다. 이번에는 목숨을 걸고 온 것 같다.', '이번에는 목숨을 걸고 왔다. 살려 보낸 값을 받으러 온 것이다.'];
     say(P, (n.revN = (n.revN || 0) + 1) === 1 ? `${ago}년 전 살려 보낸 ${J(n.name, '이가')} 다시 나타났다. 그사이 무언가를 얻은 눈빛이다.` : pk(P, [`${J(n.name, '이가')} 또 왔다. 이번이 몇 번째인지 이제 세기도 싫다.`, `${ago}년 만에 ${J(n.name, '이가')} 다시 길을 막았다. 지난번 내가 남긴 흉터가 얼굴에 그대로다.`, `또 그자다. ${J(n.name, '이가')} 이번엔 칼을 바꿔 들고 왔다.`]), 'big', mo);
     meet(P, n, '원수');
@@ -8609,7 +8616,7 @@ function memberOffers(P) {
     }, r >= 2);
   } else if (lad === 'assassin') {
     add('contract', '청부를 받는다', `표적은 ${['삼류', '이류', '일류', '절정'][Math.min(3, r)]} 언저리. 값은 표적에 따라`, function* () {
-      const n = makeNpc(P, '표적', [0, 1]); n.realm = clamp(Math.max(P.realm - 1, Math.min(r + 1, P.realm + 1)), 0, 7);
+      const n = makeNpc(P, '표적', [0, 1]); n.realm = clamp(Math.max(P.realm - 1, Math.min(r + 1, P.realm + 1)), 0, 6);
       const x = yield* fightAsk(P, n, '청부', { lethal: true }); if (!P.alive) return;
       if (x.win) { const w = [3, 10, 30, 80, 200, 500, 1500, 5000][Math.min(7, n.realm)]; P.wealth += w; addFame(P, 40, 'infamy'); P.merit += 8; P.deeds.청부 = (P.deeds.청부 || 0) + 1; say(P, `일을 끝냈다. ${money(w)}.`, 'ok', P.month); }
     });
@@ -9418,7 +9425,7 @@ const PROJECTS = {
   decode: { n: '잔결 비급 해독', yrs: 4, ok: P => P.arts.length && P.realm >= 2, step: P => check(P, '이해', 60, P.enl * 4).ok, done: P => { giveArt(P, '상승', null, '여러 해 끝에 해독한 비급으로 익히기 시작했다'); addFame(P, 200); }, lines: ['잔결 비급의 한 쪽을 더 풀었다.', '막힌 구절 앞에서 한 해를 보냈다.', '빠진 장을 다른 무공의 이치로 메웠다.'] },
   manor: { n: '장원을 짓는다', yrs: 3, ok: P => P.wealth >= 800 && P.age >= 25, cost: 250, step: P => true, done: P => { P.biz = (P.biz || 0) + 1; addFame(P, 300); P.flags.manor = 1; addAch(P, '장원의 주인'); }, lines: ['주춧돌을 놓았다.', '기와를 올렸다. 일꾼들이 늘었다.', '담장을 두르고 현판을 걸 날을 받았다.'] },
   revenge: { n: '원수를 쫓는 길', yrs: 5, ok: P => relPeople(P, ['원수']).length && P.realm >= 1, step: P => check(P, '수읽기', 55).ok, done: function* (P) { const f = relPeople(P, ['원수'])[0]; if (!f) return; say(P, `다섯 해를 쫓은 끝에 ${J(f.name, '을를')} 막다른 곳으로 몰았다.`, 'big'); const r = yield* fight(P, f, { lethal: true, pMul: 1.2 }); if (r.win) { f.rels = f.rels.filter(x => x !== '원수'); f.alive = false; addAch(P, '원수를 갚다'); } }, lines: ['원수가 머물던 객잔을 찾았다. 사흘 늦었다.', '원수의 옛 동료를 만나 행방을 들었다.', '원수의 그림자를 쫓아 강을 건넜다.', '원수가 남긴 흔적이 짙어진다.'] },
-  pupil: { n: '아이 하나를 길러 낸다', yrs: 8, ok: P => P.realm >= 3 && P.age >= 30 && P.age <= 80, step: P => true, start: P => { const d = makeNpc(P, '거둔 아이', [-9, -9]); d.realm = 0; d.age = 8; d.tal = 0.8 + P.R() * 0.7; meet(P, d, '제자'); d.bond = 40; P.projectPupil = d.id; say(P, `${J(d.name, '을를')} 거두어 직접 기르기로 했다.`, 'bond'); }, each: P => { const d = P.bonds.find(b => b.id === P.projectPupil); if (d && d.alive && d.realm < P.realm - 1 && P.R() < 0.4) { d.realm++; say(P, `기르는 아이 ${J(d.name, '이가')} ${REALMS[d.realm]}에 올랐다.`, 'bond'); } }, done: P => { const d = P.bonds.find(b => b.id === P.projectPupil); if (d && d.alive) { d.realm = Math.max(d.realm, P.realm - 1); d.bond += 30; addFame(P, 500); say(P, `${J(d.name, '이가')} ${REALMS[d.realm]}의 무인으로 자라 큰절을 올렸다.`, 'big'); addAch(P, '청출어람(제자)'); } }, lines: ['아이에게 마보를 세웠다.', '아이가 처음으로 초식을 이어 펼쳤다.', '아이가 열병을 앓아 밤을 새웠다.', '아이가 사형제들과 비무를 했다.'] },
+  pupil: { n: '아이 하나를 길러 낸다', yrs: 8, ok: P => P.realm >= 3 && P.age >= 30 && P.age <= 80, step: P => true, start: P => { const d = makeNpc(P, '거둔 아이', [-9, -9]); d.realm = 0; d.age = 8; d.tal = 0.8 + P.R() * 0.7; meet(P, d, '제자'); d.bond = 40; P.projectPupil = d.id; say(P, `${J(d.name, '을를')} 거두어 직접 기르기로 했다.`, 'bond'); }, each: P => { const d = P.bonds.find(b => b.id === P.projectPupil); if (d && d.alive && d.realm < P.realm - 1 && (d.age >= 10 && G.WORLDGEN.enter(P, d) || G.WORLDGEN.nurture(P, d, 1.1, '가르침', 0.4))) { say(P, `기르는 아이 ${J(d.name, '이가')} ${REALMS[d.realm]}에 올랐다.`, 'bond'); } }, done: P => { const d = P.bonds.find(b => b.id === P.projectPupil); if (d && d.alive) { G.WORLDGEN.enter(P, d); d.bond += 30; addFame(P, 500); say(P, `${J(d.name, '이가')} ${REALMS[d.realm]}의 무인으로 자라 큰절을 올렸다.`, 'big'); addAch(P, '청출어람(제자)'); } }, lines: ['아이에게 마보를 세웠다.', '아이가 처음으로 초식을 이어 펼쳤다.', '아이가 열병을 앓아 밤을 새웠다.', '아이가 사형제들과 비무를 했다.'] },
   journey: { n: '천하를 한 바퀴 돈다', yrs: 5, ok: P => P.age >= 18 && P.realm >= 1 && !orgBound(P) && !lairBound(P), step: P => { moveTo(P, nearPlace(P, 300)); return true; }, done: P => { addFame(P, 400); addAch(P, '천하를 돌다'); P.real = Math.min(1000, P.real + 100); }, lines: ['새 고을에 닿았다. 말도 음식도 다르다.', '사막을 건넜다.', '바다를 처음 보았다.', '이름 모를 고수와 하룻밤 술을 나눴다.'] },
   create: { n: '평생의 무공을 짓는다', yrs: 6, ok: P => P.realm >= 4 && P.enl >= 2 && mainArt(P), step: P => check(P, '이해', 65, P.enl * 5).ok, done: P => { const m = mainArt(P); const gi = Math.min(5, gIdx(m.def.g) + 1);
     /* 평생의 무공은 남의 문파 무공을 집어 오는 것이 아니라 내 이름으로 짓는 것이다(2026-12-09 QA: 여섯 해를 바쳐 지었더니 무당파 태극신공이 나왔다) */
@@ -9450,7 +9457,7 @@ function masterOffers(P) {
     say(P, `밤에 ${J(b.name, '을를')} 따로 불렀다. 구결은 입으로만 전했다. 종이에 적지 말라 했다.`, 'act', P.month);
     say(P, `"${b.name}, 오늘부터 네가 내 무공을 잇는다. 받았다고 다 네 것이 되지는 않는다. 평생을 걸어야 네 것이 된다."`, 'bond', P.month);
     const up = (b.realm || 0) < P.realm - 2 && check(P, '이해', 60).ok;
-    if (up) { b.realm = (b.realm || 0) + 1; say(P, `${J(b.name, '이가')} 그해 겨울 ${REALMS[b.realm]}의 문턱을 넘었다. 구결 몇 줄이 막힌 데를 틔워 준 것이다.`, 'bond', P.month); }
+    if (up && LIFE.GROW && LIFE.GROW.teach(P, b, 1.6)) { say(P, `${J(b.name, '이가')} 그해 겨울 ${REALMS[b.realm]}의 문턱을 넘었다. 구결 몇 줄이 막힌 데를 틔워 준 것이다.`, 'bond', P.month); }
     for (const o of kids) if (o !== b) o.bond = (o.bond || 0) - 6;
     if (kids.length > 1) say(P, `다른 제자들은 말이 없었다. 몇은 그날부터 연무장에 더 일찍 나왔고, 몇은 눈을 피했다.`, 'cold', P.month);
     P.events.push(`${P.age}세에 ${J(b.name, '을를')} 진전 제자로 삼았다`);
@@ -10132,7 +10139,7 @@ function* secretEvent(P, n) {
     else if (c === 1) { const f = facDef(s.f); n.bond -= 5; addFame(P, 80); if (f) repAdd(P, f.id, 10); say(P, `${f ? f.n : '그 문파'}의 산문에 가져간 것을 돌려주었다. ${J(n.name, '은는')} 끝내 산문 안으로 들어가지 못했다.`, 'muted', P.month); }
     else { n.bond -= 15; giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${J(n.name, '이가')} 가지고 나온 비급으로 익혔다`); say(P, `${J(n.name, '이가')} 마지못해 비급을 펼쳐 보였다. 그 뒤로 말수가 줄었다.`, 'muted', P.month); }
   } else if (s.k === '숨은 고수') {
-    n.realm = Math.min(7, n.realm + 2); n.shown = n.realm; n.g = COMMON_GRADE[n.realm]; capRealm(P, n);
+    n.realm = Math.max(n.realm, Math.min(6, n.realm + 2)); n.shown = n.realm; n.g = COMMON_GRADE[n.realm]; capRealm(P, n);
     if (c === 0 && n.realm > P.realm) { P.trigger = Math.max(P.trigger || 0, 1); giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${n.name}에게서 배웠다`); n.bond += 10; say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 몇 수를 짚어 주었다.`, 'ok', P.month); }
     else if (c === 0) { n.bond += 10; say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 가르침을 청하자 ${J(n.name, '이가')} 웃으며 손을 저었다. "그대가 나보다 한 걸음 위요. 배울 사람은 나요." 그 밤은 서로의 손을 짚어 보며 새웠다.`, 'ok', P.month); }
     else say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 그 뒤로도 둘 사이는 전과 같았다.`, 'muted', P.month);

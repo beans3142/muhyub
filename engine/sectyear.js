@@ -47,7 +47,7 @@
     return m.mates;
   }
   // 또래도 해마다 자란다(재능에 따라). 앞지르고 뒤처지는 것이 점검 때 보인다
-  function growMates(P, list) { for (const n of list) { const was = n.sk; n.sk += (4.5 + P.R() * 3) * n.gift; n.realm = Math.max(n.realm || 0, n.sk > 70 ? 2 : n.sk > 35 ? 1 : 0); n._d = n.sk - was; } }
+  function growMates(P, list) { for (const n of list) { const was = n.sk; n.sk += (4.5 + P.R() * 3) * n.gift; while ((n.realm || 0) < (n.sk > 70 ? 2 : n.sk > 35 ? 1 : 0) && G.WORLDGEN.wall(n, P.year)); n._d = n.sk - was; } }
 
   SY.plan = function (P, put) {
     if (!SY.on(P)) return false;

@@ -874,20 +874,20 @@ E.push({
   opts: [
     { t: x => x.d.ok ? '그의 가르침을 받는다' : '곁을 지킨다', hint: '',
       go: function* (x, fx) {
-        if (x.d.ok) { if (!x.p.fixed) { x.p.realm = Math.min(x.p.realm + 1, 7); x.p.stuck = 0; (x.p.past = x.p.past || []).push({ k: '벽', y: x.year }); } fx.tie(x.p, '빚', '그가 벽을 넘은 뒤 가르침을 주었다'); fx.mem('house.wallTaught'); fx.merit(10); fx.say(`그는 넘던 날의 숨을 내 손바닥에 그려 주었다. "네가 그 밤에 없었으면 나는 아직 그 자리다. 이건 빚 갚는 거다."`, 'ok'); return; }
+        if (x.d.ok) { if (!x.p.fixed) { G.WORLDGEN.wall(x.p, x.year); x.p.stuck = 0; (x.p.past = x.p.past || []).push({ k: '벽', y: x.year }); } fx.tie(x.p, '빚', '그가 벽을 넘은 뒤 가르침을 주었다'); fx.mem('house.wallTaught'); fx.merit(10); fx.say(`그는 넘던 날의 숨을 내 손바닥에 그려 주었다. "네가 그 밤에 없었으면 나는 아직 그 자리다. 이건 빚 갚는 거다."`, 'ok'); return; }
         fx.harm(x.p, x.d.vault ? '폐인' : '다침'); fx.tie(x.p, '은', '쓰러진 날 곁을 지켰다');
         fx.say(x.d.vault ? `단전이 무너졌다고 했다. 그는 천장을 보며 웃었다. "끝까지 너만 알았구나. 이제 아무도 모르게 해 다오."` : `그는 이불을 걷어 내려다가 그만두었다. "한 번 더 해 보마. 다음엔 네가 문 앞에 있어 다오."`, 'muted');
       } },
     { t: x => x.d.ok ? '가르침 대신 내 앞길을 부탁한다' : x.d.vault ? `${HW(x)[0]}께 사실대로 알린다` : `${HW(x)[0]}께 그를 쉬게 해 달라 아뢴다`, hint: x => x.d.ok ? '자리를 얻는다' : x.d.vault ? '규율은 서지만 그는 무너진다' : '몸은 지키지만 그의 자존심이 상한다',
       go: function* (x, fx) {
-        if (x.d.ok) { if (!x.p.fixed) { x.p.realm = Math.min(x.p.realm + 1, 7); x.p.stuck = 0; (x.p.past = x.p.past || []).push({ k: '벽', y: x.year }); } fx.merit(20); fx.rep(x.myF.id, 4); fx.tie(x.p, '빚', '그가 벽을 넘은 뒤 앞길을 열어 주었다'); fx.say(`그는 웃었다. "실리를 아는구나." 다음 회의에서 그가 내 이름을 먼저 꺼냈다. 그의 말은 이제 무게가 달랐다.`, 'ok'); return; }
+        if (x.d.ok) { if (!x.p.fixed) { G.WORLDGEN.wall(x.p, x.year); x.p.stuck = 0; (x.p.past = x.p.past || []).push({ k: '벽', y: x.year }); } fx.merit(20); fx.rep(x.myF.id, 4); fx.tie(x.p, '빚', '그가 벽을 넘은 뒤 앞길을 열어 주었다'); fx.say(`그는 웃었다. "실리를 아는구나." 다음 회의에서 그가 내 이름을 먼저 꺼냈다. 그의 말은 이제 무게가 달랐다.`, 'ok'); return; }
         if (!x.d.vault) { fx.harm(x.p, '다침'); fx.merit(5); fx.tie(x.p, '원', `${HW(x)[0]}께 아뢰어 연무장에서 물러나게 했다`); fx.say(`${x.J(headName(x), '은는')} 그에게 한 해 동안 연무장에 나오지 말라 일렀다. "쉬는 것도 수련이다." 그 말을 전해 들은 그가 나를 오래 쳐다보았다.`, 'muted'); return; }
         fx.harm(x.p, '폐인'); fx.merit(15); fx.tie(x.p, '원', `쓰러진 까닭을 ${HW(x)[0]}께 알렸다`);
         fx.say(`${x.J(headName(x), '은는')} 그의 거처를 뒤져 책을 찾아냈다. 그는 자리를 내놓고 뒤채로 옮겨졌다. 옮겨 가는 날 그는 나를 보지 않았다.`, 'ng');
       } },
     { t: '조용히 물러난다', hint: '',
       go: function* (x, fx) {
-        if (x.d.ok && !x.p.fixed) { x.p.realm = Math.min(x.p.realm + 1, 7); x.p.stuck = 0; (x.p.past = x.p.past || []).push({ k: '벽', y: x.year }); }
+        if (x.d.ok && !x.p.fixed) { G.WORLDGEN.wall(x.p, x.year); x.p.stuck = 0; (x.p.past = x.p.past || []).push({ k: '벽', y: x.year }); }
         if (!x.d.ok) fx.harm(x.p, x.d.vault ? '폐인' : '다침');
         fx.say(x.d.ok ? `인사만 하고 나왔다. 그는 서운한 눈치였지만 붙잡지 않았다. 다음 날 연무장에서 그의 검을 보고 그 벽이 얼마나 높았는지 알았다.` : x.d.vault ? `문 앞에서 고개만 숙이고 돌아섰다. 며칠 뒤 그의 단전이 무너졌다는 말이 돌았다. 그는 끝내 나를 부르지 않았다.` : `문 앞에서 고개만 숙이고 돌아섰다. 그는 다시 일어났지만 예전처럼 나를 부르지 않았다.`, 'muted');
       } },

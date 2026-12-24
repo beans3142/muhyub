@@ -648,8 +648,13 @@ BE.forteOf = forteOf;
 // 함께 보낸 시간만큼 동료도 자란다. 내 경지보다 한 단계 위까지
 function growTogether(P, c, p) {
   const i = I();
-  if ((c.realm || 0) <= P.realm && (c.realm || 0) < 6 && P.R() < p) { const old = c.realm || 0; c.realm = old + 1; c.g = i.COMMON_GRADE[c.realm]; c.capR = Math.max(c.capR ?? 0, c.realm); if (c.shown != null) c.shown = Math.max(c.shown, c.realm); return old; }
-  return null;
+  if ((c.realm || 0) > P.realm || (c.realm || 0) >= 6) return null;
+  // 가르침으로 성장 기록에 쌓는다. 잘 맞은 날은 크게 남고, 벽에 닿아 있던 사람만 이때 경지를 넘는다(v2/engine/growth.js)
+  const old = c.realm || 0, amt = P.R() < p ? 0.7 + 1.3 * p : 0.4 * p;
+  if (LIFE.GROW) { if (!LIFE.GROW.teach(P, c, amt, '함께')) return null; }
+  else { if (amt < 0.7) return null; c.realm = old + 1; c.capR = Math.max(c.capR ?? 0, c.realm); } // ver 1에는 성장 기록이 없다
+  c.g = Math.max(c.g || 0, i.COMMON_GRADE[c.realm] || 0); if (c.shown != null) c.shown = Math.max(c.shown, c.realm);
+  return old;
 }
 const sideC = c => (LIFE.talkSideN ? LIFE.talkSideN(c) : '중');
 const TRAVEL = [
