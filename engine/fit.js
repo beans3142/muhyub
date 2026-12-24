@@ -406,6 +406,7 @@ const ELIXIR_GAP = { sect: 5, clan: 5, demon: 5 };
 E.elixirDay = function* (P) {
   const f = myOrg(P); if (!f || !(LIFE.orgBound && LIFE.orgBound(P)) || P.age < 10) return;
   if (P.realm >= 6 || P.year - (P.flags.sectPillY || -99) < 5) return;
+  if (P.age > 35 || (P.flags.elixirN || 0) >= 4) return; // 영약 차례는 젊은 배분의 일이고 한 생에 몇 번뿐이다(원장 L-A013: 【영약의 차례】 여덟 번)
   const gap = ELIXIR_GAP[f.lad]; if (!gap || (P.year + [...f.id].length) % gap) return;
   const { J, say, check, makeNpc, pk } = I(), m = P.member, mo = 12;
   const sect = f.lad === 'sect', clan = f.lad === 'clan', demon = f.lad === 'demon';
