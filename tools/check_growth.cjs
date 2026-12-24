@@ -17,7 +17,7 @@ const share = (l, f) => l.length ? l.filter(f).length / l.length : 0;
 function raise(fid, size, seed, o = {}) {
   const P = { seed, year: 1400, age: 30, realm: 0, stage: 0, R: LIFE.rng(seed), bonds: [], flags: {}, log: [], alive: true }, hist = {}, open = LIFE.hwaOpen; LIFE.hwaOpen = () => true;
   for (let i = 0; i < size; i++) P.bonds.push({ id: `g${seed}_${i}`, name: `사람${i}`, role: '제자', rels: ['옛 동문'], fid, age: 10, realm: 0, stage: 0, martial: true, alive: true, seat: o.seat, tal: o.tal });
-  for (let y = 0; y < 71; y++) {
+  for (let y = 0; y < (o.years || 71); y++) {
     P.year++; for (const n of P.bonds) { n.age++; if (o.fights && n.age >= 18 && n.age <= 50 && y % o.fights === 0) GR.fought(P, n, { win: (y / o.fights) % 3 !== 0, gap: 0, real: true, me: false }); }
     GR.year(P); for (const n of P.bonds) if (n.gr.hwa) { delete n.gr.hwa; n.realm = 6; n.stage = 0; n.seatLv = 6; } // 게임에서는 life.js의 seatUp이 자리와 함께 올린다
     hist[10 + y + 1] = P.bonds.map(n => n.gr.c);
@@ -66,25 +66,39 @@ if (PART === 1) {
   const dd = avg(war.hist[45]) - avg(calm.hist[45]); need(dd >= 0.5 && dd <= 3, `싸움을 겪은 사람이 앞선다 (+${dd.toFixed(1)}칸)`);
   const hurt = war.P.bonds.filter(n => n.gr.maim).length; need(hurt > 0 && hurt < 160, `그 가운데 몸을 크게 다친 사람 ${hurt}/200`);
   console.log('③ 재질'); const R = [0.45, 0.74, 1.05, 1.3].map(t => [t, raise('huashan', 80, 9, { tal: t }).hist]); for (const [t, h] of R) console.log(`  재질 ${t}: ${[20, 30, 45, 60].map(a => `${a}살 ${nm(med(h[a]))}`).join(' · ')}`);
+  // 전쟁에서 살아 돌아온 화경과 평시의 화경이 십 년 뒤 어디에 있는가(LIFE.AW)
+  const after = vet => { const { P } = raise('shaolin', 240, 71, { years: 48 }), l = P.bonds.filter(n => n.gr.c >= 18), a = l.map(n => { n.gr.wy = vet ? P.year : null; return [n, Math.min(n.gr.e, n.gr.b, n.gr.q)]; }); for (let y = 0; y < 10; y++) { P.year++; for (const n of P.bonds) n.age++; GR.year(P); } const c = a.map(([n]) => n.gr.c); return { n: l.length, up: avg(a.map(([n, v]) => Math.min(n.gr.e, n.gr.b, n.gr.q) - v)), c, hy: c.filter(x => x >= 21).length }; };
+  const pc = after(false), wr = after(true); console.log('③-2 전쟁 뒤 십 년'); line(`평시 화경 ${pc.n}`, pc.c); line(`참전 화경 ${wr.n}`, wr.c);
+  need(wr.up > pc.up * 2.5 && wr.hy === 0 && pc.hy === 0, `참전한 화경은 십 년에 ${wr.up.toFixed(2)}칸, 평시는 ${pc.up.toFixed(2)}칸. 현경 0`);
   need(R.every((x, i) => !i || avg(x[1][45]) > avg(R[i - 1][1][45]) + 0.6), '재질이 좋을수록 앞선다');
 }
 
 console.log(`④ 실제 생 ${N}판${OF > 1 ? ` (${PART}/${OF})` : ''}`);
-const age = {}, dev = [], hyeon = new Set(), diff = { 겪음: [], 안겪음: [] }; let lives = 0, own = 0, badH = 0, elders = [], rises = 0, people = 0; const HY = new Set();
+const age = {}, dev = [], hyeon = new Set(), diff = { 겪음: [], 안겪음: [] }; const MARK = [1490, 1511, 1515, 1525, 1538], SNAP = Object.fromEntries(MARK.map(y => [y, { n: 0, side: {}, seat: {}, el: {}, hy: 0, who: {} }]));
+const snap = (P, y) => { const s = SNAP[y], X = P.world.v2; if (!s || s.done === P) return; s.done = P; s.n++; LIFE._curP = P;
+  for (const p of V2_PEOPLE) { const r = X.people[p.id]; if (!r || r.diedY != null || p.born > y - 15) continue; const c = GR.cellOf(P, p.id, y), f = LIFE.facDef(p.fid), sd = p.side || (f && f.t) || '없음', se = String(p.seat || ''); if (c < 18) continue; if (c >= 21) { s.hy++; continue; }
+    const q = s.side[sd] = s.side[sd] || [0, 0, 0]; q[c - 18]++; const cur = X.seat[p.fid] && X.seat[p.fid].pid === p.id, k = cur ? '수장' : /태상|원로|전대/.test(se) ? '태상·원로' : /장로/.test(se) ? '장로' : /당주|단주|각주|전주|궁주|호법|좌사|우사/.test(se) ? '당주·단주' : '그 밖';
+    if (c === 20 && sd === '정') s.seat[k] = (s.seat[k] || 0) + 1; if (c === 20) s.who[p.name] = (s.who[p.name] || 0) + 1;
+    const t = f && SEAT_REALMS.tierOf(f); if (k === '장로' && ['nine', 'nineTop', 'clan5', 'big'].includes(t)) s.el[f.n] = (s.el[f.n] || 0) + 1; } };
+let lives = 0, own = 0, badH = 0, elders = [], rises = 0, people = 0; const HY = new Set();
 const cells = (ctx, y) => { for (const p of V2_PEOPLE) { const r = ctx.v2.people[p.id]; if (!r || r.diedY != null || p.born > y - 15) continue; const D = V2.designAt(p, y), c = Math.floor(D + ((r.gr || {}).d || 0)); dev.push(((r.gr || {}).d || 0)); if (D >= 21) hyeon.add(`${p.name}`); } };
 for (let i = PART - 1; i < N; i += OF) {
   const P = V2.create({ seed: 4100 + i * 7919, start: V2.START_IDS[i % 12] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0, old = false;
   while (!r.done && k++ < 80000) { const v = r.value; let a = null; if (v && v.ask && !v.input) a = LIFE.autoPick(P, v.options || [], P.R);
     if (!old && P.age === 20 && i % 4 === 0) { old = true; for (const n of P.bonds) delete n.gr; for (const id in P.world.v2.people) delete P.world.v2.people[id].gr; } // ⑤ 옛 저장
+    if (SNAP[P.year] && P.alive) snap(P, P.year);
     r = g.next(a); }
   lives++; LIFE._curP = P;
   for (const n of P.bonds) { if (n.beast || n.legend || !(n.realm > 0)) continue; people++; const b = n.age < 20 ? '스물 전' : n.age < 30 ? '이십대' : n.age < 45 ? '서른~마흔넷' : n.age < 60 ? '마흔다섯~쉰아홉' : '예순 이상'; if (!n.v2id) (age[b] = age[b] || []).push(n.realm * 3 + (n.stage || 0)); if (process.env.WHO && n.age < 30 && n.realm >= 4) console.log(`  ${n.name} ${n.age} ${nm(n.realm * 3 + (n.stage || 0))} ${n.v2id || ''} ${n.role} ${n.fid || ''} 재질 ${n.tal} 오른 해 ${n.gr && n.gr.up} 만난 해 ${n.met} 올해 ${P.year} 까닭 ${n.gr && n.gr.why || ''}`); if (n.gr && n.gr.log && n.gr.log.length) rises++;
     if (n.realm >= 7) { const p = n.v2id && V2.person(n.v2id); if (!p || V2.designAt(p, P.year) < 21) { badH++; console.log(`  설계에 없는 현경: ${n.name} ${n.role} ${n.title || ''} 생 ${i} ${P.year}`); } } }
   if (P.world.v2 && P.year <= 1560) for (const p of V2_PEOPLE) { const x = P.world.v2.people[p.id]; if (/장로/.test(p.seat || '') && x && x.diedY == null && P.year - p.born >= 48 && P.year - p.born <= 75) elders.push(V2.realmAt(p, P.year) * 3 + V2.stageAt(p, P.year)); }
   // 세계만 더 굴린다: 주인공이 없어도 세계의 사람은 자란다
-  const ctx = P.world; while (ctx.year < 1560) { ctx.year++; WORLDSIM.step(ctx); } P.year = ctx.year; cells(ctx, ctx.year);
+  const ctx = P.world; while (ctx.year < 1560) { ctx.year++; WORLDSIM.step(ctx); P.year = ctx.year; snap(P, P.year); } P.year = ctx.year; cells(ctx, ctx.year);
   for (const q of V2_PEERS) { const s = ctx.v2.people[q.id]; if (s && s.gr && s.gr.c != null && s.diedY == null && !/^없음/.test(q.art || '')) { const c = s.gr.c, f = (s.gr.log || []).length; diff[f >= 2 ? '겪음' : '안겪음'].push(c); if (c >= 18) own++; } }
 }
+console.log('⑥ 세계의 화경(이름난 사람, 한 생 평균. 초입/완숙/극)');
+for (const y of MARK) { const s = SNAP[y], v = x => (x / s.n).toFixed(1); if (!s.n) continue; const sm = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, x]) => `${k} ${v(x)}`).join(' '); console.log(`  ${y} (${s.n}생) ${['정', '사', '마'].map(k => `${k}파 ${(s.side[k] || [0, 0, 0]).map(v).join('/')}`).join(' · ')} · 현경 ${v(s.hy)}\n    정파의 극: ${sm(s.seat) || '없음'}\n    화경 장로: ${sm(s.el) || '없음'}`); }
+need(MARK.every(y => SNAP[y].hy <= 3 * SNAP[y].n), '현경은 한 해에 셋을 넘지 않는다');
 for (const b of ['스물 전', '이십대', '서른~마흔넷', '마흔다섯~쉰아홉', '예순 이상']) if (age[b]) line(b, age[b]);
 console.log(`  표가 있는 사람이 설계에서 벗어난 폭: 가장 뒤 ${Math.min(...dev).toFixed(1)}칸, 가장 앞 ${Math.max(...dev).toFixed(1)}칸, 한 칸 넘게 벗어난 사람 ${pct(share(dev, d => Math.abs(d) >= 1))}, 반 칸 넘게 ${pct(share(dev, d => Math.abs(d) >= 0.5))} (${dev.length}명)`);
 if (elders.length) line('세계의 장로', elders);

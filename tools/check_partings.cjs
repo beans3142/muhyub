@@ -11,6 +11,7 @@ if (PART === 1) {
   const warn = console.warn; console.warn = () => {}; const base = V2.create({ seed: 11, start: 'jeong' }); base.auto = false; LIFE.run(base).next(); console.warn = warn; LIFE._curP = base;
   let plays = 0, runs = 0; const bad = new Set(), long = new Set();
   for (const [k, d] of Object.entries(PARTINGS)) for (const [where, o] of [['이별', d], ['재회', d.back]]) for (const side of ['up', 'down']) {
+    { const head = o[side].split('\n'), i = head.findIndex(l => /^(?:\[[^\]]*\]\s*)*\*/.test(l)); for (const l of head.slice(0, i < 0 ? head.length : i)) if (/^(?:\[[^\]]*\]\s*)*나(?:\(|:)/.test(l)) bad.add(`${k}_${where}_${side} 첫 고르기 앞에 내 말: ${l}`); } // 내 말은 내가 고른 때에만 나온다(docs/lead-events.md 8절)
     plays++; const all = LIFE.LEV.parse({ id: k, play: o[side] }).label, seen = new Set(['끝']), src = { id: `${k}_${where}_${side}`, t: o.t, play: o[side] };
     // 가능한 고르기를 모두 밟는다
     const marks = [...new Set([...d.up.matchAll(/out:([가-힣]+)/g), ...d.down.matchAll(/out:([가-힣]+)/g)].map(m => m[1]))].filter(m => m !== '남음');

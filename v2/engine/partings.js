@@ -122,7 +122,7 @@ function fare(P, n) {
   const up = Math.max(0.03, 0.11 + sk + help - war), dn = Math.max(0.03, 0.1 - sk * 0.7 - help + war), f0 = p.fort;
   if (u < up) p.fort = Math.min(2, p.fort + 1); else if (u > 1 - dn) p.fort = Math.max(0, p.fort - 1);
   if (p.fort === f0) return; p.log.push([P.year, p.fort]);
-  const ln = D[p.k].news[p.fort]; if (ln && (n.bond || 0) >= 15 && !(p.told || {})[p.fort] && P.year - p.y >= 2) { (p.told = p.told || {})[p.fort] = P.year; I().say(P, LIFE.LEV.fill({ P, id: null, fem: P.sex === 'f', vars: varsOf(P, n, p.k), fac: '', force: '' }, ln[0]), 'bond', 4); }
+  const ln = D[p.k].news[p.fort]; if (ln && (n.bond || 0) >= 15 && !(p.told || {})[p.fort] && P.year - p.y >= 2) { (p.told = p.told || {})[p.fort] = P.year; I().say(P, LIFE.LEV.fill({ P, id: null, fem: P.sex === 'f', vars: varsOf(P, n, p.k), fac: '', force: '' }, ln[0]), 'bond', P.month || 1); }
 }
 
 // ---------- 장면 ----------
