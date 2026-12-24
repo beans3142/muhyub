@@ -395,8 +395,14 @@ add({ id: 'sd_blades', camp: 'sado', of: 'sado_war', sub: '전조', rank: 3, tit
   opts: [
     { t: '소금을 덮어 자루를 도로 꿰매고 싣는다', h: '', fx: { merit: 3 }, out: ['밤마다 자루를 날랐다. 관의 세관 배가 지나갈 때면 소금 냄새만 났다.'] },
     { t: '자루 몇을 빼돌려 판다', h: '들키면 련의 법이 무섭다', fx: { gold: 5, flag: 'sd_skimmed' },
-      out: P => P.R() < 0.6 ? ['칼 열 자루를 산채 쪽에 팔았다. 장부는 소금 무게로 맞췄다.'] : ['창고지기가 무게를 다시 쟀다. 그날 밤 나는 부두 기둥에 묶였다. 련은 한 번은 손가락으로 끝낸다.'] },
+      // 들키면 판 돈을 빼앗기고 손가락을 잃고 공이 깎인다. 풀려난 경위까지 적는다(원장 L-A299)
+      out: P => { if (P.R() < 0.6) return ['칼 열 자루를 산채 쪽에 팔았다. 장부는 소금 무게로 맞췄다.']; const i = G.LIFE._in; P.wealth = Math.max(0, (P.wealth || 0) - 5); if (P.member) P.merit = Math.max(0, (P.merit || 0) - 5); i.hurtMe(P, 1, { kind: '외상', why: '련의 법' }); return ['창고지기가 무게를 다시 쟀다. 그날 밤 나는 부두 기둥에 묶였다. 련은 한 번은 손가락으로 끝낸다.', '사흘 뒤 풀려났을 때 왼손 새끼손가락 한 마디가 없었다. 판 돈은 련이 거둬 갔다.']; } },
+    // 칼끝이 겨누는 정파에 의형제·벗·정인이 있으면 알릴지 고를 수 있다(원장 L-A469)
+    { t: (P, c) => `${sdKin(P).name}에게 몰래 알린다`, h: '련을 판다. 들키면 끝이다', if: P => !!sdKin(P), fx: { align: 4, flag: 'sd_warned' }, out: P => { const n = sdKin(P); n.bond = (n.bond || 0) + 10; return [`밤에 ${n.name}에게 짧은 글을 보냈다. 장강 쪽 배를 조심하라고만 적었다.`]; } },
   ] });
+// 사도련이 칠 정파 쪽에 있는 내 사람(의형제·벗·정인)(원장 L-A469)
+const SD_DEF = ['wudang', 'namgung', 'emei', 'tang', 'v2_shuanglong'];
+function sdKin(P) { return (P.bonds || []).find(n => n.alive !== false && !n.missing && SD_DEF.includes(n.fid) && (n.rels || []).some(r => ['의형제', '벗', '정인'].includes(r))) || null; }
 add({ id: 'sd_upriver', camp: 'sado', of: 'sado_war', sub: '행군', rank: 4, title: '장강을 거스르는 배', y: [1515, 1516], after: 'sado_war', before: 'sado_truce', age: [15, 70], who: { role: ['att'] }, mo: 5,
   npc: { keep: 'sd_mate', role: '사도련의 칼잡이', rel: '동료' },
   lead: '배 백여 척이 장강을 거슬러 올랐다. 강가 마을들이 배를 보고 문을 닫았다.',

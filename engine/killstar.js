@@ -129,7 +129,7 @@ KS.year = function* (P) {
       if (ok) { s.sal = Math.max(0, s.sal - 4); s.held++; X.say(P, `${X.J(n.name, '은는')} 내 눈을 한참 들여다보았다. "${s.held > s.fed ? '참아 온 눈이구나. ' : ''}그 맹세를 어기면 다시 온다." 칼이 칼집으로 돌아가는 소리가 났다. 그 뒤로 철이 바뀔 때마다 고을 어귀에 낯선 사람이 하나씩 묵고 갔다.`, 'muted'); return; }
       X.say(P, `"눈이 거짓말을 못 하는구나." ${X.J(n.name, '이가')} 칼을 뽑았다.`, 'ng');
     }
-    yield* X.fightAsk(P, n, '살성을 꺾으러 온 사람', { lethal: true, forced: true, why: '천살성을 자라기 전에 꺾겠다는' });
+    yield* X.fightAsk(P, n, '살성을 꺾으러 온 사람', { lethal: true, forced: true, why: '천살성을 자라기 전에 꺾겠다는 뜻' }); // 「싸울 까닭은 …이다」에 이름씨로 들어간다(원장 L-A185)
     return;
   }
   // 마도의 포섭

@@ -359,7 +359,7 @@ const LEV = {
   } },
   youth: { on: (P, it) => it.mood >= 70, go: function* (P, it) {
     const k = 2 + Math.floor(P.R() * 3);
-    say(P, `${it.n}의 장정 ${k}명이 ${P.force.name}을 찾아왔다. "도적 걱정 없이 농사지은 게 몇 해 만인지 모릅니다. 우리도 칼을 배우겠습니다."`, 'bond');
+    say(P, `${it.n}의 장정 ${k}명이 ${J(P.force.name, '을를')} 찾아왔다. "도적 걱정 없이 농사지은 게 몇 해 만인지 모릅니다. 우리도 칼을 배우겠습니다."`, 'bond'); // 세력 이름 뒤 조사는 받침을 따른다(원장 L-A185)
     I().gainMen(P, k, `${it.n}에서 온 장정 가운데`); it.mood -= 5;
   } },
 };

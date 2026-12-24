@@ -682,7 +682,7 @@ function leadsOfHouse(P) {
     const rel = f && f.lad === 'sect' ? (older ? (w ? '사저' : '사형') : (w ? '사매' : '사제')) : '동료';
     const n = meetV2(P, p, rel); if (!n) continue; done[m.fid+':'+p.id]=P.year; n.bond = Math.max(n.bond || 0, 30); n.v2lead = true;
     P.flags.guDone = true; // 고독(모자고) 사슬은 가까운 이를 배신자로 만든다. 일생이 정해진 주연이 그 대상이 되지 않게 이 생에서는 열지 않는다
-    i.say(P, `${f ? f.n : '같은 곳'}에는 ${older ? '먼저 들어온' : '뒤따라 들어온'} ${p.name}이 있었다. 같은 밥을 먹고 같은 연무장에 서는 ${rel}이다.`, 'bond');
+    i.say(P, `${f ? f.n : '같은 곳'}에는 ${older ? '먼저 들어온' : '뒤따라 들어온'} ${J(p.name, '이가')} 있었다. 같은 밥을 먹고 같은 연무장에 서는 ${rel}이다.`, 'bond'); // 이름 뒤 조사는 받침을 따른다(원장 L-A185)
   }
 }
 function frontLead(P, e) {
@@ -692,7 +692,7 @@ function frontLead(P, e) {
   if (!cand.length) return;
   const p = cand[Math.floor(P.R() * cand.length)]; seen[p.id] = P.year;
   meetV2(P, p, '아는 사람');
-  I().say(P, `그 싸움터에서 ${epAt(p, P.year) ? '「' + epAt(p, P.year) + '」 ' : ''}${p.name}을 가까이서 보았다. 그 사람이 앞에 서자 흩어지던 전열이 다시 섰다.`, 'big');
+  I().say(P, `그 싸움터에서 ${epAt(p, P.year) ? '「' + epAt(p, P.year) + '」 ' : ''}${J(p.name, '을를')} 가까이서 보았다. 그 사람이 앞에 서자 흩어지던 전열이 다시 섰다.`, 'big'); // 이름 뒤 조사는 받침을 따른다(원장 L-A185)
 }
 function startSetup(P) {
   P.v2.setup = true;
