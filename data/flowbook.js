@@ -12,7 +12,7 @@ G.FLOW_GATES = {
 };
 // 판에 박힌 행사(엔진 안의 초청·습격)의 문턱. 값: 허락하는 편, outlaw(무림공적·현상범)면 막음
 G.FLOW_SYS = {
-  용봉: { side: JEONG, outlaw: false },
+  용봉: { side: JEONG, guest: ['사'], outlaw: false },
   천하: { side: ['정', '중', '관', '사', '암'], outlaw: false },
   지역대회: { outlaw: false },
   마교습격: { side: NOT_MA },

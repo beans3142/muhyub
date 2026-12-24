@@ -18,6 +18,8 @@ function script(id, src, at) {
   const check = t => { used.add(t); if (t !== '끝' && label[t] == null) bad.push(`${at}: 갈래 「${t}」가 없다`); };
   const c = { id, P: P0, n: null, vars: { gift: '물건', elder: '장로', rep: '대표', foe: '상대' }, fac: '문파', force: '세력', fem: false };
   const text = [];
+  // 내 말은 내가 고른 때에만 나온다(2026-12-24 사용자). 첫 고르기 앞에서 주인공이 먼저 말하면 걸린다
+  { const first = out.findIndex(b => b.k === 'ask'), pre = out.slice(0, first < 0 ? out.length : first).filter(b => b.k === 'say' && b.who === '나'); if (pre.length) bad.push(`${at}: 고르기 전에 내가 말한다 「${pre[0].t.slice(0, 30)}」${pre.length > 1 ? ` 말고 ${pre.length - 1}줄` : ''}`); }
   for (const b of out) {
     if (b.k === 'say' && !(b.who === '나' || /^\{/.test(b.who) || NAMES.has(b.who))) { const w = b.who; if (!/(주인|노인|아이|사내|아낙|제자|장로|스님|도사|무사|상인|의원|총관|사형|사저|사제|사매|문지기|하인|두목|졸개|병사|사범|할머니|할아버지|어머니|아버지|언니|누이|집사|점소이|환자|장수|서생|기녀|악공|포졸|표사|표두)$/.test(w)) note.push(`${at}: 말하는 사람 「${w}」을 확인할 것`); }
     if (sayLine(b)) for (const fem of [false, true]) { c.fem = fem; let t; try { t = LEV.fill(c, b.t); } catch (e) { bad.push(`${at}: ${e.message}`); continue; } if (fem) continue; text.push(t); if (/\d/.test(t)) bad.push(`${at}: 숫자 「${t.slice(0, 40)}」`); if (t.length >= 14) seen(lines, t, at); }
