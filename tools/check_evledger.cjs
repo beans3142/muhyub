@@ -22,7 +22,7 @@ const optOf = k => a.includes(k) ? a[a.indexOf(k) + 1] : null, [pi, pn] = (optOf
 if (pn > 1 || job || only) { const keep = want.filter(([id, h], i) => (!only || only.includes(id + '/' + h.id) || only.includes(id)) && (!job || (ACTS[id].trade || ACTS[id].home) === job) && i % pn === pi - 1); want.length = 0; want.push(...keep); for (const k of Object.keys(runs)) if (!want.some(([id, h]) => id + '/' + h.id === k)) delete runs[k]; }
 const from = {}; for (const [id] of rows) { const k = LIFE.EVL.key(id); if (mine.has(k)) (from[k] = from[k] || []).push(id); }
 const tpl = new Map(LIFE.TPL.map(t => [t.id, t])), t0 = Date.now(), late = () => Date.now() - t0 > sec * 1000; let total = 0;
-const text = (at, s, ui) => { if (/\{[a-zA-Z]+(\|[^}]*)?\}|undefined|NaN|\[object/.test(s)) bad.add(`${at}: 빈칸 ${s.slice(0, 90)}`); if (ui && /\d/.test(s)) bad.add(`${at}: 숫자 ${s.slice(0, 70)}`); };
+const text = (at, s, ui) => { if (/\{[a-zA-Z]+(\|[^}]*)?\}|[{}|]|undefined|NaN|\[object/.test(s)) bad.add(`${at}: 빈칸 ${s.slice(0, 90)}`); if (ui && /\d/.test(s)) bad.add(`${at}: 숫자 ${s.slice(0, 70)}`); };
 const KEEP = ['career', 'rung', 'biz', 'fame', 'infamy', 'wealth', 'member', 'captivity', 'jail', 'plan'];
 function dress(P, D, h, t) { // 생업 옷을 입히고, 벗기는 함수를 돌려준다
   if (!D.trade && !D.home) return () => {};
@@ -52,7 +52,7 @@ function play(P, id, h, src) {
   } catch (e) { bad.add(`${at}: ${e.stack.split('\n').slice(0, 3).join(' ')}`); } finally { P.actMem = mem; }
 }
 for (let i = 0; i < 400 && want.length && !late() && want.some(([id, h]) => runs[id + '/' + h.id] < 3); i++) {
-  const P = V2.create({ seed: 4000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0, y = P.age, end = only ? 90 : 14 + (i * 13) % 60;
+  const P = V2.create({ seed: 4000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0, y = P.age, end = only || Date.now() - t0 > sec * 400 ? 90 : 14 + (i * 13) % 60;
   while (!r.done && P.alive && P.age < end && k++ < 20000 && !late()) { if (P.age !== y) { y = P.age; if (!P.alive) break; for (const [id, h] of want) if (runs[id + '/' + h.id] < 3 && P.alive && P.R() < 0.5) one(P, id, h); }
     if (!P.alive) break; const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } }
 const none = Object.keys(runs).filter(k => !runs[k]); if (none.length) console.log(`  실제 생에서 자리를 못 찾은 장면 ${none.length}: ${none.slice(0, 20).join(', ')}`);
