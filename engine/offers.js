@@ -81,7 +81,7 @@ function demonCause(P) {
   if (fl.gongjeok) return { k: 'gongjeok', s: '"무림공적이라. 온 중원이 네 목을 노리는데 혼자서 몇 해를 버티겠나."' };
   if (foe) return { k: 'foe', foe, s: `"${foe.name}. 네가 이길 수 없는 사람이지. 네 사문의 무공으로는 평생이 걸려도 못 이긴다. 우리 무공이면 삼 년이다."` };
   if (P.mad && P.mad.lv >= 1) return { k: 'mad', s: '"이미 마기가 몸에 돌고 있다. 정파 놈들은 그걸 병이라 부르지만, 우리는 길이라 부른다."' };
-  if (P.align <= -30) return { k: 'blood', s: '"네 손에 묻은 피 냄새는 우리 쪽 냄새다. 정파 흉내를 내며 살 까닭이 없다."' };
+  if (P.align <= -30 && (P.kills || 0) > 0) return { k: 'blood', s: '"네 손에 묻은 피 냄새는 우리 쪽 냄새다. 정파 흉내를 내며 살 까닭이 없다."' };
   return null;
 }
 function demonGate(P) {

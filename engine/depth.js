@@ -903,7 +903,7 @@ function* hermitSlot(P, mo) {
 // 3막: 어미 고를 쥔 자를 찾아 꺾거나, 고를 꾀어내거나, 놓친다. 해독약 한 첩으로 풀리지 않는다
 const GU_REL = ['벗', '의형제', '수하', '동행', '사형', '사저', '사제', '사매', '정인'];
 function guRisk(P) { const dz = (P.era && P.era.dz) || {}; return (dz.demon || 0) >= 0.3 || /묘강|남만|운남/.test(I().atText(P)) || (P.bonds || []).some(b => b.alive && /오독|혈교|마교/.test(b.org || '')); }
-function guTarget(P) { if (P.flags.guDone || !guRisk(P)) return null; return (P.bonds || []).find(b => b.alive && !b.captive && b.bond >= 25 && GU_REL.some(r => b.rels.includes(r)) && !b.family) || null; }
+function guTarget(P) { if (P.flags.guDone || (P.bonds || []).some(b => b.gu) || !guRisk(P)) return null; /* 고를 품은 사람이 죽어도 같은 고를 새 사람에게 다시 붙이지 않는다(원장 L-I104) */ return (P.bonds || []).find(b => b.alive && !b.captive && b.bond >= 25 && GU_REL.some(r => b.rels.includes(r)) && !b.family) || null; }
 function guHeld(P) { return (P.bonds || []).find(b => b.alive && b.gu && b.gu.stage < 3) || null; }
 const knowsGu = P => ['의원의 손', '독공의 재능', '만독불침', '독을 아는 혀'].some(t => P.traits.some(x => x.n === t)) || P.career === 'doctor' || (P.arts || []).some(a => /독|고/.test(a.def.sp || '') || /오독|독/.test(a.def.n));
 function* guSlot(P, mo) {

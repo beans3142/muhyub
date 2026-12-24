@@ -244,7 +244,7 @@
           : I().ladOf?.(P) === "bandit"
             ? "호"
             : s === "사" || s === "암"
-              ? "랑"
+              ? (P.sex === "f" ? "녀" : "랑") /* 여자에게 사내 별호 「랑」을 붙이지 않는다(원장 L-A058) */
               : "객";
     return o.distinct
       ? distinct(P, stem, W, suffix === "객" ? "" : suffix)

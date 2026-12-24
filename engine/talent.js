@@ -228,6 +228,7 @@ T.year = function (P, cnt) {
         P.flags.ideaArtY = P.year;
         const nm = pk(P, SYL) + pk(P, SYL) + (m.def.k === '검' ? '검법' : m.def.k === '도' ? '도법' : m.def.k === '심법' ? '신공' : (/법$/.test(m.def.k) ? m.def.k : m.def.k + '법'));
         const def = Object.assign({}, m.def, { n: nm, g: GRADES[gi], f: 'own', o: 'own', nx: null, uq: null, tech: [1, 1.5, 2.2, 4, 8, 15][gi] });
+        delete def._forms; // 옛 무공의 초식 이름 캐시를 물려받지 않는다(원장 L-A308)
         learn(P, def, '머릿속에 떠오른 대로 지어 익히기 시작했다');
         P.created = (P.created || []).concat(nm); addAch(P, '무공 창안'); addFame(P, 1000 * (gi + 1));
         P.events.push(`${P.age}세에 머릿속에 떠오른 무공 ${I().J('「' + nm + '」', '을를')} 지었다`);

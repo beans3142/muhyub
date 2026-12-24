@@ -218,7 +218,7 @@ function* rampage(P, m) {
     return;
   }
   const where = i.placeName ? i.placeName(P.place) : '길가 마을';
-  const k = 2 + Math.floor(P.R() * 5); P.kills = (P.kills || 0) + k;
+  const k = 2 + Math.floor(P.R() * 5); P.kills = (P.kills || 0) + k; (P.cnt || (P.cnt = {})).lastKill = P.year; // 광증으로 벤 것도 마지막 살생이다(원장 L-I074)
   i.say(P, pk(P, [`${where}의 객잔 하나가 하룻밤 사이에 피바다가 되었다. 살아남은 사람들은 붉은 눈을 한 자가 웃으며 칼을 휘둘렀다고 했다. 그게 나였다.`, `길에서 마주친 행상 일행 ${k}명이 쓰러졌다. 왜 그랬는지 나도 모른다.`, `${where} 장터에 피바람이 불었다. 사람들이 「광마(狂魔)」라는 이름을 입에 올리기 시작했다.`]), 'ng', P.month);
   i.addFame(P, 3000 * (1 + P.realm), 'infamy');
   const sv = i.makeNpc(P, pk(P, ['식구를 잃은 무인', '살아남은 표국 무사', '아비를 잃은 젊은 검객']), [-1, 1]); i.meet(P, sv, '원수');

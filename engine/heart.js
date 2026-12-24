@@ -522,10 +522,12 @@ ARC.색탐 = function* (P, n, s, mo) {
   const tgt = s.target || (s.target = 'me');
   if (s.st === 0) {
     const sense = lv >= 2 ? ` ${I().J(n.name, '이가')} 전에도 아랫사람을 그렇게 곁에 두었다가 내쳤다는 소문을 들었다. ${s.love}에 미친 사람이다.` : lv >= 1 ? ` ${n.name}의 눈길이 오래 머문다. 좋은 뜻만은 아닌 것 같다.` : '';
-    const opts = [['단호히 거절한다', '앙심을 품을 수 있다'], ['웃으며 피한다', '성품'], ['호의는 받되 선을 긋는다', '얻는 것도 있다. 위태롭다']];
+    // 셋 다 피하는 길이었다(원장 L-A019). 맞서는 길을 하나 둔다
+    const opts = [['단호히 거절한다', '앙심을 품을 수 있다'], ['웃으며 피한다', '성품'], ['호의는 받되 선을 긋는다', '얻는 것도 있다. 위태롭다'], ['좌중이 다 듣게 손을 걷어 낸다', '체면을 꺾는다. 원한이 깊어진다']];
     const c = yield ask(P, n, '술자리의 손길', `${n.role} ${I().J(n.name, '이가')} 술자리마다 나를 옆자리로 부른다. 잔을 채워 주며 손이 어깨에 머문다. "내 곁에 있으면 앞길은 걱정 마라."${sense}`, opts, mo);
     echo(P, `${I().J(n.name, '이가')} 나를 곁에 두려 했다.`, opts[c][0], mo);
     if (c === 0) { s.spite = 2; say(P, `잔을 내려놓고 일어섰다. ${n.name}의 얼굴에서 웃음이 지워졌다.`, 'muted', mo); }
+    else if (c === 3) { s.spite = 2; s.shamed = true; addFame(P, 15); say(P, `어깨에 얹힌 손을 걷어 내고 좌중이 다 듣게 말했다. "잔은 받겠습니다. 손은 거두십시오." 술자리가 조용해졌다. ${n.name}의 귀가 붉게 달아올랐다. 다음 날부터 사람들이 나를 다르게 보았다. ${J(n.name, '은는')} 나를 보지 않았다.`, 'ok', mo); }
     else if (c === 1) { const g = grade(check(P, '성품', 55, lv * 5, '처신')); s.spite = g >= 2 ? 0 : 1; say(P, g >= 2 ? '농으로 받아넘기고 자리를 빠져나왔다. 한동안은 이렇게 버틸 수 있을 것 같다.' : '피하려 할수록 더 집요해졌다.', g >= 2 ? 'ok' : 'muted', mo); }
     else { const g = grade(check(P, '지략', 60, lv * 5, '처신')); if (g >= 2) { const gain = 20 + P.age; P.wealth += gain; addFame(P, 20); say(P, `${n.name}의 호의로 좋은 일감과 ${money(gain)}이 들어왔다. 선은 넘지 않았다. 아직은.`, 'ok', mo); s.spite = 1; } else { say(P, `호의를 받은 값을 치르라는 말이 돌아왔다. 주변에서는 벌써 수군거린다.`, 'ng', mo); addFame(P, -20); s.spite = 2; } }
     next(P, s, 1, 1); return;
@@ -539,7 +541,7 @@ ARC.색탐 = function* (P, n, s, mo) {
     if (lv >= 1 && (me.sly || me.tongue || me.sharp)) ex.push(['ledger', ['기루 외상 장부부터 손에 넣는다', '지략. 들키면 더 큰 앙갚음']]);
     if (tea && P.member && !me.timid) ex.push(['teacher', [`스승 ${tea.name}께 털어놓는다`, '사문의 일이 된다']]);
     if (me.timid || me.frail) ex.push(['move', ['다른 자리로 옮겨 달라 청한다', '피하는 것도 길이다']]);
-    for (const [, o] of ex.slice(0, 2)) opts.push(o);
+    for (const [, o] of ex.slice(0, 1)) opts.push(o); // 선택지는 넷까지
     const c = yield ask(P, n, '앙갚음', `${I().J(n.name, '이가')} ${what}.${lv >= 1 ? ` 기루 외상값이 산더미라는 말도 들린다.` : ''}`, opts, mo);
     echo(P, `${I().J(n.name, '이가')} ${what}.`, opts[c][0], mo);
     const exk = c >= 3 ? ex[c - 3][0] : null;
@@ -647,9 +649,12 @@ H.prefight = function (P, n, opts) {
     const vice = n.sok && n.sok.k === '색탐' ? ' 색을 밝힌다는 말도 있다.' : n.sok && n.sok.k === '노름' ? ' 노름빚이 많다고 한다.' : '';
     const bits = [ns ? `${ns} 무공을 쓴다` : '', n.temper ? `성미는 ${n.temper.replace(/다$/, '다고 한다')}` : ''].filter(Boolean);
     if (!bits.length && !vice) bits.push(n.org ? `${n.org} 사람이라 한다` : '만만한 사람은 아니라 한다');
-    say(P, `${src} ${J(n.name, '은는')} ${bits.join('. ')}.${vice}`, 'muted');
+    // 싸울 때마다 「○○ 무공을 쓴다. 성미는…」 같은 틀이었다(원장 L-A004). 무공과 성미를 둘 다 알 때는 말꼴을 바꿔 쓴다
+    const tw = n.temper && /다$/.test(n.temper) ? n.temper.replace(/다$/, '') : '';
+    const forms = ns && tw ? [`${src} ${J(n.name, '은는')} ${bits.join('. ')}.`, `${src} ${ns} 무공을 익힌 사람이다. ${J(n.name, '을를')} 아는 이들은 ${tw}다고들 했다.`, `${src} ${J(n.name, '은는')} ${tw}다는 평을 듣는 사람이다. 손에 익은 것은 ${ns} 무공이라 한다.`] : [`${src} ${J(n.name, '은는')} ${bits.join('. ')}.`];
+    say(P, `${pick(P, forms)}${vice}`, 'muted');
     if (eye >= 90) (P.studied = P.studied || {})[n.id || n.name] = Math.max((P.studied || {})[n.id || n.name] || 1, 1.05);
-  } else say(P, `손목과 발 디딤을 보니 ${ns ? ns + ' 무공을 쓰는 사람이다' : '만만한 상대는 아니다'}.`, 'muted');
+  } else say(P, `${pick(P, ['손목과 발 디딤을 보니', '칼을 쥔 손과 서는 자세를 보니', '걸음새와 어깨를 보니'])} ${ns ? ns + ' 무공을 쓰는 사람이다' : '만만한 상대는 아니다'}.`, 'muted');
   return true;
 };
 })(typeof window !== 'undefined' ? window : globalThis);
