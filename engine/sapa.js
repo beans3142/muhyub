@@ -83,7 +83,8 @@ const TOK = /\{(fac|boss|top|union|rfac|rival|owe|gunso|over|by|chae|chaeju|turf
 function names(P) {
   const m = P.member, f = m && fdef(m.fid), lad = f ? ladN(f) : [], r = m ? m.rank || 0 : 0, u = unionDef(P), s = st(P);
   const near = sapaNear(P), other = near.all.filter(x => !m || x.id !== m.fid);
-  const rf = s.offerFid && fdef(s.offerFid) || near.near[0] || near.all[0];
+  const notMine = x => !m || x.id !== m.fid; // 「가까운 사파 세력」에 내 방·내 산채를 남처럼 세우지 않는다(원장 L-A405)
+  const rf = s.offerFid && (!m || s.offerFid !== m.fid) && fdef(s.offerFid) || near.near.filter(notMine)[0] || near.all.filter(notMine)[0];
   const rv = s.rivalFid && fdef(s.rivalFid) && I().factionAlive(P, s.rivalFid) ? fdef(s.rivalFid) : null;
   const gs = gunsoOf(P), ov = gs ? overOf(P, gs) : null, by = s.myFell && s.myFell.by && fdef(s.myFell.by);
   return { gunso: gs ? gs.n : '이 고을 방회', over: ov ? ov.n : (u ? u.n : '고을 토호'), by: by ? by.n : '더 큰 방', fac: f ? f.n : (rf ? rf.n : '흑도'), boss: f ? lad[Math.min(lad.length - 1, r + 1)] : '두목', top: f ? lad[lad.length - 1] : '총채주', union: u ? u.n : '사파 련', rfac: rf ? rf.n : '흑도 방회', rival: rv ? rv.n : (other[0] ? other[0].n : '이웃 산채'), owe: (LIFE.moneyWord || I().money)(s.short || DUE(Math.max(1, r))), chae: !f || f.lad === 'bandit' ? '채' : '방', chaeju: !f || f.lad === 'bandit' ? '채주' : '방주', turf: !f || f.lad === 'bandit' ? '길목' : '구역' };
@@ -97,7 +98,7 @@ LIFE.onTpl = function (P, t) {
   // 고른 세력은 이 사건이 끝날 때까지 같다(모병·영역 다툼의 상대)
   const s = st(P);
   if (/\{rival\}/.test(JSON.stringify(t._spRaw)) && !(s.rivalFid && I().factionAlive(P, s.rivalFid))) { const o = sapaNear(P).all.filter(x => !P.member || x.id !== P.member.fid); s.rivalFid = o.length ? I().pk(P, o).id : null; }
-  if (/\{rfac\}/.test(JSON.stringify(t._spRaw)) && (t.src !== '후속' || !(s.offerFid && I().factionAlive(P, s.offerFid)))) { /* 이어지는 일은 처음 일의 세력 그대로 */ const nr = sapaNear(P); const pool = t.spPool === 'bang' ? nr.adj.filter(f => f.cat === '방') : t.spPool === 'adjinfo' ? nr.adj.filter(f => f.lad === 'info') : t.spPool === 'adj' ? nr.adj : nr.near.length ? nr.near : nr.all; /* 근처에 실제로 있는 세력만 사건을 일으킨다 */ s.offerFid = pool.length ? I().pk(P, pool).id : null; }
+  if (/\{rfac\}/.test(JSON.stringify(t._spRaw)) && (t.src !== '후속' || !(s.offerFid && I().factionAlive(P, s.offerFid)))) { /* 이어지는 일은 처음 일의 세력 그대로 */ const nr0 = sapaNear(P), mine = f => !P.member || f.id !== P.member.fid, nr = { near: nr0.near.filter(mine), adj: nr0.adj.filter(mine), all: nr0.all.filter(mine) }; /* 내 세력은 뺀다(원장 L-A405) */ const pool = t.spPool === 'bang' ? nr.adj.filter(f => f.cat === '방') : t.spPool === 'adjinfo' ? nr.adj.filter(f => f.lad === 'info') : t.spPool === 'adj' ? nr.adj : nr.near.length ? nr.near : nr.all; /* 근처에 실제로 있는 세력만 사건을 일으킨다 */ s.offerFid = pool.length ? I().pk(P, pool).id : null; }
   if (t.spKeep) { s.keep = s.keep || {}; if (t.src === '후속' && s.keep[t.spKeep] && I().factionAlive(P, s.keep[t.spKeep])) s.offerFid = s.keep[t.spKeep]; else if (t.src !== '후속' && s.offerFid) s.keep[t.spKeep] = s.offerFid; }
   const nm = names(P), x = sub(t._spRaw, nm);
   t.n = x.n; t.s = x.s; t.who = x.who; t.ch = x.ch; if (x.facts) t.facts = x.facts; if (x.variants) t.variants = x.variants;

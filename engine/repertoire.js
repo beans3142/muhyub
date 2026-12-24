@@ -115,6 +115,8 @@ function ctxOf(P, q) {
   // 아는 사이(스승·식구·연인·원수, 관계 이름이 붙었거나 정이 쌓임)와 쓰러진 상대: 낯선 무인 대하는 수·앉아 나누는 수를 막는 데 쓴다(4차 검수 p01 보고)
   c.known = !!n && (c.master || c.lover || c.foe || c.kin || rels.length > 0 || Math.abs(c.bond) >= 15 || !!(P.member && n.fid != null && n.fid === P.member.fid)); // 같은 사문 사람에게 이름·출신을 묻지 않는다(4차 검수 p13·p15)
   c.down = !!n && /쓰러[진져졌]|정신을 잃|혼절|의식이 없|숨이 가늘|앓아누|누워 있|사경을|피를 토하고 쓰러|기운이 다 빠져/.test(txt);
+  // 상대 자신이 다치거나 앓는가: 장면 어딘가에 부상 낱말이 있다고 상대를 업고 뛰는 수를 세우지 않는다(정찰 장면에서 멀쩡한 동료를 업고 의원을 찾던 것, 원장 L-A454)
+  c.nHurt = !!n && (c.down || (n.hurt || 0) > 0 || !!n.ill || txt.split(/[.!?。]/).some(z => z.includes(n.name) && /다친|다쳐|부상|쓰러|피를|앓|기절|중독|독에|열이|위독|상처/.test(z)));
   c.W = (pl, hao, pol) => c.reg === 'pl' ? pl : c.reg === 'pol' ? (pol || hao) : (hao || pl);
   c.arts = P.arts || []; c.artHas = re => c.arts.some(a => re.test(`${a.def.n} ${a.def.k || ''} ${a.def.role || ''} ${(a.def.roles || []).join(' ')} ${a.def.el || ''} ${a.def.tag || ''}`));
   // 가진 물건: 이름 목록. pills[{g 등급, n 이름}] · books[{def}] 비급 · treasures[이름] · weapon 병기 등급(0 보통, 1 명병, 2 보검, 3 신병이기) · forged 내가 벼린 병기
@@ -249,6 +251,7 @@ RP.open = function (P, q, taken) {
     if (x.kinds && !x.kinds.includes(kind)) continue;
     if (denied(x)) continue;
     if (x.needN && !c.n) continue;
+    if (x.hurtN && !c.nHurt) continue; // 상대를 돌보는 수는 그 상대가 다친 장면에서만(원장 L-A454)
     if (x.stranger && c.known) continue; // 낯선 사람에게만(이름·출신 묻기, 스승 안부, 굳은살 살피기 …)
     if (c.down && !x.downOk && !/^(ca_|k_bind|ev_)/.test(x.id) && /^(묻기|소문|설득|미룸|몸낮춤|공경|윗선|베풂|정|진심|관망|뒷조사|농|흥정|떠보기)$/.test(x.fam || '')) continue; // 쓰러진 상대와 차 마시고 소문 나누는 수는 열지 않는다
     if (!x.scene && LOOSE.has(x)) continue; // 어느 장면에나 붙던 수(스승 안부·지난 이야기 떠올리기·일기)는 장면을 가리키는 낱말이 있을 때만

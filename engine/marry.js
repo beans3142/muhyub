@@ -221,7 +221,7 @@ function* betrothAsk(P, again) {
     if (fit) { b = fit; i.meet(P, b, '정혼자'); b.rels = b.rels.filter(r => r !== '아는 사람'); b.bond = 8; b.why = '맹약'; h.betroth = { id: b.id, y: P.year, why: `${b.matchWhy}. 두 집안이 손을 잡는 혼사라고 한다`, k: '맹약', fid: b.fid }; }
   }
   if (!b) {
-    const why = pk(P, [['목숨', '젊어서 목숨을 빚진 벗과 아이들을 맺어 주자고 약조했다고 한다'], ['오랜 약조', '두 집안이 할아버지 대부터 정해 둔 혼처라고 한다'], ['빚', '그 집에 진 빚이 있는데, 혼인하면 빚을 덮어 주겠다고 했다고 한다']]);
+    const why = hasT(P, '어려서 맺은 정혼') ? ['오랜 약조', '어려서 두 집안이 맺어 둔 정혼이다. 이제 혼례를 올릴 나이가 되었다고 한다'] /* 타고난 정혼이 이 혼처다(원장 L-A361) */ : pk(P, [['목숨', '젊어서 목숨을 빚진 벗과 아이들을 맺어 주자고 약조했다고 한다'], ['오랜 약조', '두 집안이 할아버지 대부터 정해 둔 혼처라고 한다'], ['빚', '그 집에 진 빚이 있는데, 혼인하면 빚을 덮어 주겠다고 했다고 한다']]);
     b = npc(P, '정혼자', P.sex === 'm' ? 'f' : 'm', { age: P.age + (P.sex === 'm' ? -2 : 3) + Math.floor(P.R() * 3), band: [-1, 0] });
     i.meet(P, b, '정혼자'); b.rels = b.rels.filter(r => r !== '아는 사람'); b.bond = 5; b.why = why[0];
     h.betroth = { id: b.id, y: P.year, why: why[1], k: why[0] };
@@ -460,6 +460,10 @@ H.year = function* (P) {
   // 새로 들어오는 혼사: 처지마다 까닭이 있는 것만
   const r = P.R(), fa = father(P), poorHouse = P.house && P.house.lv === 0;
   const noSon = !P.bonds.some(b => alive(b) && has(b, '형제자매') && b.sex === 'm');
+  // 「어려서 맺은 정혼」을 타고났으면 그 정혼이 먼저 온다. 정혼이 걸려 있는 동안 데릴사위·사문의 혼담은 들이지 않는다(원장 L-A361)
+  const kidVow = hasT(P, '어려서 맺은 정혼');
+  if (kidVow && (fa || mother(P)) && P.age >= 15 && P.age <= 20 && !h.betroth && !h.betrothDone && r < 0.35) { h.betrothDone = true; yield* betrothAsk(P, false); return upkeep(P); }
+  if (h.betroth && (h.betroth.until || P.year - (h.betroth.y || 0) <= 3)) return;
   if (P.sex === 'f' && fa && noSon && P.age >= 16 && P.age <= 24 && !h.uxAsked && r < 0.08) { yield* inMateAsk(P); return upkeep(P); }
   if (P.sex === 'm' && P.age >= 18 && P.age <= 32 && !h.uxAsked && (P.wealth <= 3 || I().stageOf(P.fame) <= 1) && r < 0.05) { yield* uxAsk(P); return upkeep(P); }
   if ((fa || mother(P)) && P.age >= 15 && P.age <= 20 && !h.betroth && !h.betrothDone && r < 0.07) { h.betrothDone = true; yield* betrothAsk(P, false); return upkeep(P); }
