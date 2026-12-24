@@ -68,7 +68,7 @@
     const X = I(), { say, J, pk } = X, m = P.member, list = mates(P, f), a = examArt(P); for (const n of list) { n.lastPhysical = P.year; }
     if (!a) return;
     growMates(P, list);
-    const teach = f.lad === 'clan' ? '가문 교두' : f.rel === '불' ? '나한당 교두승' : '연무장 교두';
+    let teach = f.lad === 'clan' ? '가문 교두' : f.rel === '불' ? '나한당 교두승' : '연무장 교두';
     const first = !m.exams;
     if (first) say(P, `삼월이면 ${f.lad === 'clan' ? '가문' : '사문'}의 어린 제자들이 연무장에 줄지어 선다. 한 해 동안 익힌 초식을 ${teach} 앞에서 펼쳐 보이는 날이다. 앞선 사람은 다음 초식을 받고, 가을 각·당 심사에 이름이 오른다.`, 'act', mo);
     // 2026-12-14 사용자: 삼대제자가 언제 이대제자가 되는지, 언제까지 삼대제자인지 모르겠다 → 처음 점검 때 한 번 일러 준다
@@ -82,6 +82,7 @@
       const arg = { teach, list, first, step: SY.stepText(P, a), open: m.teachMood === 'open', weak: list.find(n => n.sk < myScore(P) - 8) || null, hot: tm.some(g => g === 'proud' || g === 'hot'), out: { me: 0 } }, n0 = (S => S ? S.length : 0)((P.actMem || {}).jx_exam);
       yield* LIFE.ACT.run(P, { id: 'jx_exam', n: '봄 점검', arg }, mo); if (!P.alive) return;
       if (((P.actMem || {}).jx_exam || []).length > n0) m.examAsk = P.year;
+      if (arg.out.by) teach = arg.out.by; // 그해 점검을 본 사람이 끝까지 본다
       me += arg.out.me; if (arg.out.eye && !m.noticed) m.noticed = P.year;
     }
     const order = list.map(n => ({ n, s: n.sk + (P.R() - 0.5) * 10 })).concat([{ me: true, s: me }]).sort((x, y) => y.s - x.s);

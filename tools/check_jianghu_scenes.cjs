@@ -19,7 +19,8 @@ for (const id of ids) for (const h of ACTS[id].happen) {
     else { // 엔진이 건네는 손을 흉내 낸다
       const mk1 = (r, sk) => Object.assign(i.makeNpc(P, r, [0, 0]), { sk }), l = [mk1('사형', 50), mk1('사제', 30)], fight = function* () { return { win: P.R() < 0.5 }; }, no = () => {};
       if (id === 'jx_exam') { arg = { teach: '연무장 교두', list: l, first: k === 0, step: '셋째 초식', open: k % 2 === 0, weak: l[1], hot: true, out: { me: 0 } }; P.enl = 1; }
-      else if (id === 'jx_feud') arg = { st: k % 2 + 1, line: '두 집의 땅 다툼이 커졌다.', k: '경계', myN: '장로 하현강', foeN: '장로 심겸', mine: f.n, other: '종남파', hurtN: '백도윤', nudge: no, help: no, tie: no, fight, beat: no, save: no, lose: no };
+      else if (id === 'jx_feud') arg = { inner: k > 1, st: k % 2 + 1, line: k > 1 ? '비무를 핑계로 맞섰다. 복면한 자들도 나왔다.' : '두 집의 땅 다툼이 커졌다.', k: '경계', myN: '장로 하현강', foeN: '장로 심겸', mine: f.n, other: '종남파', hurtN: '백도윤', nudge: no, help: no, tie: no, fight, beat: no, save: no, lose: no };
+      else if (id === 'jx_bandit') { const bk = LIFE.ACT.bucket(P), dark = ['bandit', 'gang', 'cult'].includes(bk); P.realm = [1, 2, 3, 5][k]; arg = { side: dark ? '사' : '정', f, tn: '흑풍채', bt: dark ? '관주' : '채주', boss: mk1('채주', 0), tier: ['low', 'mid', 'lead', 'high'][k], seat: k > 1, water: k < 3 && fid.length % 2 === 1, raider: { n: mk1('젊은 고수', 0), fn: '화산파' }, done: k2 => { if (!['win', 'lose', 'talk', 'back', 'loot', 'tribute'].includes(k2)) throw new Error('모르는 갈래 ' + k2); }, fight }; }
       else arg = { foe: '전란을 틈탄 도적 떼', npc: mk1('우두머리', 0), here: '마을', lose: no, flee: no, fight };
     }
     const keep = ACTS[id].happen; ACTS[id].happen = [h];
