@@ -429,6 +429,8 @@ V.hook = function* (P, h, mo) {
   }
   if (h.k === '사문의 추격') {
     const f = i.facDef(u.fid); if (!f || !i.factionAlive(P, f.id)) return;
+    // 등진 뒤 처음 오는 추격에 옛 스승이 살아 있으면 스승이 혼자 온다(원장 L-A326, data/act_after.js)
+    { const m = LIFE.masterHunter && LIFE.masterHunter(P, f); if (m) { (P.flags.masterHunted = P.flags.masterHunted || {})[f.id] = P.year; yield* LIFE.ACT.run(P, { id: 'px_master_hunt', n: '옛 스승', arg: { m, f } }, mo); return; } }
     const text = `${lead} ${f.n}에서 사람이 왔다. ${i.J(n.name, '이가')} 길을 막고 말했다. "사문의 무공을 두고 가라."`;
     const per = i.perceive(P, n);
     const C = [
