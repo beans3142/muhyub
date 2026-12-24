@@ -2,12 +2,13 @@
 // 사람마다 장부(n.mt)를 두고 지도 비무·나눔·보살핌·돌아옴이 모두 그것을 읽고 쓴다. 장부에 없는 일은 돌아오지 않는다.
 //   n.mt  { ok 고친 버릇들, cur 지금 버릇, miss { k, p, y, way } 어긋난 지도, way soft|hard|show, tale { y, k, good, way } 아직 못 들은 소식, no 내가 거절한 해, got 약을 받은 해, over 못 받은 해 }
 //   P.mt  { n 일마다 센 수, y 일마다 마지막 해, seen 이 생에 쓴 토막글 }
-// 밖에서 부르는 것: year(P) 해마다 · act(P, n, k) 찾아가서 고른 일 · share(P) 간직한 약을 꺼낼 때 · note(P, n) 인연 카드의 한 줄
+// 밖에서 부르는 것: year(P) 해마다 · act(P, n, k) 찾아가서 고른 일 · note(P, n) 인연 카드의 한 줄
 // 자라는 셈은 GROW.teach·GROW.pill만 쓴다. 사람을 고르는 난수는 씨앗에서 뽑아 다른 사건의 주사위를 덜 흔든다.
 (function (G) {
 'use strict';
 const LIFE = G.LIFE; if (!LIFE) return;
 const MT = LIFE.MT = {}, I = () => LIFE._in, J = (w, p) => I().J(w, p);
+MT.hash = s => hash(s);
 const has = (n, l) => (n.rels || []).some(r => l.includes(r));
 const hash = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.codePointAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 const S = MT.st = P => P.mt || (P.mt = { n: { guide: 0, give: 0, care: 0, back: 0 }, y: {}, seen: {} });
@@ -50,7 +51,7 @@ MT.once = (P, k, t) => { const s = S(P).seen; if (s[k]) return ''; s[k] = P.year
 const run = MT.run = function* (P, id, n, title, arg) {
   const a = Object.assign({ cast: { n } }, arg); a.label = Object.assign({ call: callOf(P, n), yard: yardOf(P) }, arg && arg.label);
   const g = LIFE.ACT.run(P, { id, n: title, arg: a }, P.month); let r = g.next();
-  while (!r.done) { if (r.value) r.value._mt = id; r = g.next(yield r.value); }
+  while (!r.done) { if (r.value) { r.value._mt = id; r.value.major = true; if (id === 'gv_give') r.value.sub = '주는 자리'; /* 성향 층이 이 물음에 「묻어 버린다」 같은 답을 끼우지 않게 한다 */ } /* 세 번 같은 쪽을 고르면 묻지 않는 규칙(engine/choice.js habitTry, v2/engine/v2.js quietAnswer)에서 뺀다. 묻지 않고 내 물건을 내주면 안 된다 */ r = g.next(yield r.value); }
   if (LIFE.RP && LIFE.RP.saw && n.alive !== false) LIFE.RP.saw(P, n); n.met = P.year;
 };
 const left = (P, id, n, arg) => G.ACT_LEFT(P, id, Object.assign({ cast: { n } }, arg));
@@ -103,32 +104,10 @@ function* tale(P, n) {
   yield* run(P, 'mt_tale', n, x.good ? '제자의 싸움' : '지고 돌아온 사람', arg); return true;
 }
 
-// ---------- 간직한 약(engine/life.js pillStashYear가 먼저 부른다) ----------
-// 아랫사람뿐 아니라 사형제·벗·스승·식구까지 본다. 까닭이 있는 사람만, 까닭이 무거운 차례로
-const TAKER = ['제자', '사제', '사매', '자식', '벗', '의형제', '스승', '사부', '사형', '사저', '배우자'];
-const reason = (P, n) => { const m = n.mt || {}, g = n.gr || {};
-  if (m.word) return ['word', 9]; if (g.hurt > 0 || n.hurt > 0) return ['hurt', 7]; if (m.over != null && !(m.got > m.over)) return ['over', 6]; if ((n.iowe || 0) > 0) return ['owe', 5];
-  if (has(n, ['스승', '사부']) && (n.age || 0) >= 58) return ['old', 4]; if (has(n, PUPIL) && (n.realm || 0) <= 1 && (n.realm || 0) > 0) return ['young', 3]; if (g.up && P.year - g.up >= 5 && (n.realm || 0) < 5) return ['stuck', 3]; return (n.bond || 0) >= 40 ? ['close', 1] : null; };
-MT.relWord = n => { const r = TAKER.find(x => has(n, [x])) || '벗'; return r === '자식' ? (n.sex === 'f' ? '내 딸' : '내 아들') : `내 ${r}`; };
-const sectPill = (P, x) => { const f = P.member && I().facDef(P.member.fid); return !!f && String(x.n || '').startsWith(f.n.slice(0, 2)); };
-MT.takers = (P, x) => { const used = new Set(), l = [];
-  for (const n of (P.bonds || []).filter(n => near(P, n) && has(n, TAKER) && ((n.realm || 0) > 0 || n.martial) && (n.realm || 0) < 6 && (n.age || 0) >= 10 && (n.bond || 0) >= 10 && (!sectPill(P, x) || sameFac(P, n)))
-    .map(n => ({ n, r: reason(P, n) })).filter(q => q.r).sort((a, b) => b.r[1] - a.r[1] || (b.n.bond || 0) - (a.n.bond || 0))) if (!used.has(n.r[0])) { used.add(n.r[0]); l.push({ n: n.n, why: n.r[0], rel: LIFE.MT.relWord(n.n), over: LIFE.pillOver(n.n.realm || 0, x.g) >= 1 }); } // 같은 까닭을 두 사람에게 적지 않는다
-  return l; };
-MT.share = function* (P, o) {
-  const x = o.x, me = !o.weak, L = MT.takers(P, x).slice(0, me ? 2 : 3); if (!L.length || P.auto) return false;
-  const sig = L.map(q => q.n.id + q.why).join() + P.realm; if (x.mtSig === sig && P.year - (x.mtY || 0) < 6) return true; x.mtSig = sig; x.mtY = P.year; // 처지가 그대로면 같은 약을 다시 꺼내지 않는다
-  const cast = {}, KS = ['a', 'b', 'd']; L.forEach((q, i) => { cast[KS[i]] = q.n; });
-  const intro = `${x.from && x.from !== '전에 얻은 것' && String(x.from).length <= 16 ? `${x.from}에서 얻은 ` : '싸 두었던 '}「${x.n}」${J(x.n, '을를').slice(x.n.length)} 꺼냈다. 하나뿐이다. ${me ? o.note : '이제 내가 먹어서는 별 효과가 없다.'}`.trim();
-  const arg = { cast, cands: L, me, warn: o.warn, intro, eat: o.eat, done: (what, i) => {
-    if (what === 'keep' || what === 'back') return null;
-    const n = L[i].n, m = M(n); P.pills.splice(P.pills.indexOf(x), 1); count(P, 'give'); m.got = P.year; m.word = null; n.pillGot = (n.pillGot || 0) + 1;
-    remember(P, n, 'gift', { item: x.n }); if (!has(n, ['제자', '자식', '배우자'])) { if ((n.iowe || 0) > 0) n.iowe--; else n.owe = (n.owe || 0) + 1; }
-    const ill = L[i].over && P.R() < 0.5, up = !ill && LIFE.GROW.pill(P, n, I().gIdx(x.g)); if (up) n.shown = Math.max(n.shown || 0, n.realm);
-    const o2 = L.map(q => q.n).filter(b => b !== n && has(b, PUPIL)), envy = o2.find(b => M(b).word) || o2[0] || null, broke = !!(envy && M(envy).word); // 보고 있던 아랫사람. 스승과 벗은 다투지 않는다
-    if (envy) { const e = M(envy); e.over = P.year; e.overBy = n.id; e.overN = (e.overN || 0) + 1; envy.bond = (envy.bond || 0) - (broke ? 15 : 4); e.word = null; if (broke) remember(P, envy, 'wronged', { t: '약을 주겠다는 약속을 내가 어겼다' }); }
-    return { ill, up: up ? I().REALMS[n.realm] : '', envy, broke }; } };
-  arg.label = {}; yield* run(P, 'mt_give', L[0].n, '간직한 영약', arg); return true;
+// ---------- 약을 받은 사람 옆에서 보기만 한 아랫사람(v2/engine/giving.js가 부른다) ----------
+MT.envy = function (P, n) {
+  const o = (P.bonds || []).filter(b => b !== n && near(P, b) && has(b, ['제자', '사제', '사매']) && (b.realm || 0) >= 1), e = o.find(b => M(b).word) || (has(n, PUPIL) ? o[0] : null); if (!e || !has(n, PUPIL)) return;
+  const m = M(e), broke = !!m.word; m.over = P.year; m.overBy = n.id; m.overN = (m.overN || 0) + 1; m.word = null; e.bond = (e.bond || 0) - (broke ? 12 : 2); if (broke) { remember(P, e, 'wronged', { t: '약을 주겠다는 약속을 내가 어겼다' }); m.sore = (m.sore || 0) + 1; }
 };
 function* missed(P, n) {
   const m = M(n), w = P.bonds.find(b => b.id === m.overBy); m.overSaid = m.over; if (!w || w.alive === false) return false;
@@ -151,7 +130,7 @@ const foeOf = P => (P.bonds || []).find(n => n.alive !== false && !n.gone && !n.
 function* back(P, late) { // 장부에 적힌 사람만 돌아온다
   const s = S(P), l = (P.bonds || []).filter(n => n.mt && near(P, n)), taught = l.filter(n => n.mt.ok.length && !n.mt.no && (n.bond || 0) >= 20).sort((a, b) => b.mt.ok.length - a.mt.ok.length || (b.bond || 0) - (a.bond || 0)), L = [], foe = foeOf(P);
   if (P.hurt >= 2) {
-    const g = taught.find(n => (n.realm || 0) >= 1 && (n.age || 0) >= 15); if (g && foe && !LIFE.gateIn(P)) L.push(['guard', g]);
+    const g = l.concat((P.bonds || []).filter(n => n.gv && n.gv.vow && !n.mt && near(P, n))).find(n => n.gv && n.gv.vow && (n.realm || 0) >= 1) || taught.find(n => (n.realm || 0) >= 1 && (n.age || 0) >= 15); if (g && foe && !LIFE.gateIn(P)) L.push(['guard', g]);
     const h = l.find(n => n.mt.got && P.year - n.mt.got >= 2 && (n.age || 0) >= 16 && (n.bond || 0) >= 25 && !has(n, ['스승', '사부'])); if (h) L.push(['herb', h]);
   } else if (late) {
     const t = l.find(n => n.mt.over != null && has(n, ['제자', '사제', '사매']) && ((n.mt.sore || 0) >= 1 || (n.mt.overN || 0) >= 2 || ['거침', '욕심'].includes(LIFE.PS.tone6(n))) && P.year > n.mt.over + 1 && n.mt.overSaid === n.mt.over && (P.pills || []).length && P.bonds.some(b => b.id === n.mt.overBy && b.alive !== false)); if (t) L.push(['thief', t]);
@@ -159,10 +138,10 @@ function* back(P, late) { // 장부에 적힌 사람만 돌아온다
     const c = taught.find(n => has(n, ['제자', '사제', '사매']) && n.mt.y0 && P.year - n.mt.y0 >= 7 && (n.age || 0) >= 24); if (c) L.push(['child', c]);
   }
   for (const [kind, n] of L) {
-    const m = n.mt, x = kind === 'thief' ? P.pills[0] : null, w = kind === 'thief' ? P.bonds.find(b => b.id === m.overBy) : null, mine = myHabit(P, '되짚음'), cost = Math.max(0.5, Math.round(P.wealth * 0.04 * 10) / 10);
-    const arg = { cast: w ? { n, w } : { n }, kind, way: m.way || 'soft', ok: m.ok[m.ok.length - 1], mine, cost, price: I().money(cost), can: kind === 'thief' ? MT.canGuide(P, n) : P.wealth >= cost, label: { foe: foe ? foe.name : '', pill: x ? x.n : '' }, done: what => {
+    const m = M(n), x = kind === 'thief' ? P.pills[0] : null, w = kind === 'thief' ? P.bonds.find(b => b.id === m.overBy) : null, mine = myHabit(P, '되짚음'), cost = Math.max(0.5, Math.round(P.wealth * 0.04 * 10) / 10);
+    const arg = { cast: w ? { n, w } : { n }, kind, way: m.way || 'soft', ok: m.ok[m.ok.length - 1], vow: !!(n.gv && n.gv.vow), mine, cost, price: I().money(cost), can: kind === 'thief' ? MT.canGuide(P, n) : P.wealth >= cost, label: { foe: foe ? foe.name : '', pill: x ? x.n : '' }, done: what => {
       count(P, 'back'); if (kind === 'equal') s.seen['mine' + mine] = P.year; if (kind === 'child' && what === 'other' && m.way === 'hard') m.way = 'soft';
-      if (kind === 'guard') { remember(P, n, 'helpMe', { t: '다친 나를 지켜 문 앞을 막아 주었다' }); if (what === 'voice') { const win = hash(`${P.seed}|${n.id}|${P.year}|문앞`) < 0.55 + 0.08 * (n.realm || 0) + 0.05 * m.ok.length; if (!win && n.gr) n.gr.hurt = Math.max(n.gr.hurt || 0, 1); return { win }; } }
+      if (kind === 'guard') { if (n.gv) n.gv.vow = null; remember(P, n, 'helpMe', { t: '다친 나를 지켜 문 앞을 막아 주었다' }); if (what === 'voice') { const win = hash(`${P.seed}|${n.id}|${P.year}|문앞`) < 0.55 + 0.08 * (n.realm || 0) + 0.05 * m.ok.length; if (!win && n.gr) n.gr.hurt = Math.max(n.gr.hurt || 0, 1); return { win }; } }
       if (kind === 'herb') { m.got = null; if (what !== 'no') remember(P, n, 'repaid', { t: '의원을 데려와 나를 치료해 주었다' }); if (what === 'take') n.owe = Math.max(0, (n.owe || 0) - 1); }
       if (kind === 'thief') { m.over = null; m.overN = 0; m.sore = 0;
         if (what === 'give') { P.pills.splice(P.pills.indexOf(x), 1); m.got = P.year; count(P, 'give'); remember(P, n, 'gift', { item: x.n }); const up = LIFE.GROW.pill(P, n, I().gIdx(x.g)); return { up: up ? I().REALMS[n.realm] : '' }; }
@@ -183,10 +162,9 @@ MT.act = function* (P, n, k) {
 // ---------- 인연 카드의 한 줄 ----------
 const FIXED = { foot: '늦던 뒷발', breath: '참던 숨', eyes: '손끝만 보던 눈', form: '외운 차례로만 치던 것', fear: '먼저 물러나던 것', rush: '먼저 덤비던 것' };
 MT.note = function (P, n) {
-  const m = n.mt; if (!m) return ''; const out = [];
+  const m = n.mt || { ok: [] }, out = []; if (LIFE.GV) { const t = LIFE.GV.note(P, n); if (t) out.push(t); }
   if (m.ok.length) out.push(`${J(m.ok.map(k => FIXED[k]).join(', '), '을를')} 내가 고쳐 주었다.`);
   if (m.miss) out.push('지난번에 짚어 준 것은 아직 효과가 없다.');
-  if (m.got) out.push('귀한 약을 나누어 주었다.');
   if (m.word) out.push('다음에 약이 생기면 주기로 약속했다.'); else if (m.over != null) out.push('다른 사람이 약을 받는 것을 옆에서 보았다.');
   if (m.no != null) out.push('봐 달라는 부탁을 내가 거절했다.');
   return out.join(' ');
@@ -205,6 +183,7 @@ MT.year = function* (P) {
     const o = known.find(n => n.mt.over != null && P.year > n.mt.over && n.mt.overSaid !== n.mt.over); if (o && u < 0.8 && (yield* missed(P, o))) return;
     if (u < 0.45 && !(s.y.back > P.year - 2) && (yield* back(P, true))) return;
     if (u < 0.7 && !(s.y.care > P.year - 3) && (yield* care(P))) return;
+    if (LIFE.GV && (yield* LIFE.GV.year(P, hash(`${P.seed}|${P.year}|준것`)))) return;
     if (P.age >= 16 && !(s.y.guide > P.year - 2) && u < 0.6) { const n = MT.juniors(P).find(x => !(M(x).no != null) && !x.mt.miss && !x.mt.tale && !(x.mt.askY > P.year - 3)); if (n) { n.mt.askY = P.year; if (yield* MT.guide(P, n, 'n')) return; } }
   } finally { if (P.alive) P.month = mo0; }
 };
@@ -217,8 +196,6 @@ MT.CASES = (mk, P) => {
     for (const h of ['come', 'dawn']) L.push({ id: 'mt_again', h, go: t => { mk('스승', '밝음', 60, 5); return again(P, set('제자', t, 16, { miss: { k, p, y: P.year - 1, way: 'soft' } })); } });
     for (const way of ['soft', 'hard', 'show']) L.push({ id: 'mt_tale', h: { soft: 'win' }[way] || way, go: t => tale(P, set('제자', t, 17, { way, tale: { y: P.year - 1, k, good: true, way } })) });
     L.push({ id: 'mt_tale', h: 'lose', go: t => tale(P, set('사매', t, 14, { tale: { y: P.year - 1, k, good: false, way: 'soft' } })) }); }
-  const pill = (g, o) => { const x = { g, n: '소환단', from: '약방', y: P.year }; P.pills = [x]; return MT.share(P, Object.assign({ x, weak: false, note: '지금 먹으면 탈 없이 받아들일 수 있을 것 같다.', warn: '', eat: function* () {} }, o)); };
-  L.push({ id: 'mt_give', h: 'box', go: t => { set('제자', t, 16, { over: P.year - 2 }); set('사제', t, 20, { word: P.year - 1 }); mk('벗', t, 25, 2); return pill('중품'); } }, { id: 'mt_give', h: 'box', go: t => { mk('스승', t, 64, 4); set('제자', t, 16, {}); return pill('중품', { weak: true }); } }, { id: 'mt_give', h: 'box', go: t => { const a = mk('벗', t, 25, 2); a.iowe = 1; const b = mk('배우자', t, 25, 1); b.bond = 80; return pill('하품', { weak: true }); } });
   L.push({ id: 'mt_miss', go: t => { const w = set('제자', '밝음', 18, {}); return missed(P, set('제자', t, 16, { over: P.year - 1, overBy: w.id })); } });
   const eld = (r, t) => mk(r, t, r === '스승' ? 60 : 34, 5), C = f => { P.wounds = []; while (!P.wounds.length) I().hurtMe(P, 2, { kind: '외상' }); P.wounds[0].lv = 2; P.hurt = 2; return f(); };
   L.push({ id: 'mt_care', h: 'door', go: t => C(() => { eld('스승', t); return care(P); }) }, { id: 'mt_care', h: 'share', go: t => C(() => { const e = eld('사형', t); if (P.member) e.fid = P.member.fid; else { P.member = { fid: e.fid = Object.keys(G.FACTIONS || {})[0] || 'hwasan' }; } return care(P); }) });
@@ -227,6 +204,6 @@ MT.CASES = (mk, P) => {
   L.push({ id: 'mt_back', h: 'herb', go: t => C(() => { set('벗', t, 30, { got: P.year - 4 }); return back(P); }) });
   for (const way of ['soft', 'hard', 'show']) L.push({ id: 'mt_back', h: 'child', go: t => back(P, (set('제자', t, 30, { ok: ['foot'], way, y0: P.year - 9 }), true)) });
   L.push({ id: 'mt_back', h: 'thief', go: t => { const w = set('제자', '밝음', 18, {}); set('사제', t, 20, { over: P.year - 3, overSaid: P.year - 3, overBy: w.id, sore: 1 }); P.pills = [{ g: '중품', n: '소환단', from: '약방', y: P.year }]; return back(P, true); } });
-  return L;
+  return LIFE.GV ? L.concat(LIFE.GV.CASES(mk, P)) : L;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

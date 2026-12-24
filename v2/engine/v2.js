@@ -1141,7 +1141,7 @@ function quietAnswer(P, v) {
   if (/^이번 달 할 일/.test(k) && !v.due && !/ · /.test(k)) P.v2.todoY = P.year;
   // 영약을 못 받은 해에 맞수가 호법을 청하는 갈림길은 처음 한 번만 묻는다. 그 뒤로는 앞서 고른 대로 한다(같은 물음의 되풀이)
   // 같은 물음이 같은 선택지로 세 번째 오면 묻지 않고 앞서 고른 대로 한다(2026-12-10 사용자: 무의미한 선택지의 반복이 없어야 한다)
-  if (!/^(이번 달 할 일|앞으로 몇 해|올해 찾아갈 사람|싸움|결단)/.test(k) && !v.notice && !v.input && opts.length >= 2) {
+  if (!/^(이번 달 할 일|앞으로 몇 해|올해 찾아갈 사람|싸움|결단)/.test(k) && !v.notice && !v.input && !v._mt /* 가진 것을 내주거나 사람을 가르치는 물음은 늘 묻는다 */ && opts.length >= 2) {
     const key = k + '|' + opts.map(label).join('|'), m = P.v2.sameAsk = P.v2.sameAsk || {};
     const e = m[key] = m[key] || { n: 0, pick: null }; e.n++;
     if (e.n > 2 && e.pick != null && e.pick < opts.length) { P.v2.lastAskKey = null; return e.pick; }

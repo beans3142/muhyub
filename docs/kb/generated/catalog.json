@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "2c4dfa332ea683acae800f27093a227795271073ca45058b804ac71ed5cdb101",
+  "runtimeFingerprint": "a640999b39cca8f778fdd75a9984001b2ba05c0e9a1259b1f8cb1d2877941b77",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2172,
-    "code": 155,
+    "code": 156,
     "configuration": 12,
-    "data": 349,
-    "document": 158,
+    "data": 350,
+    "document": 159,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 253
+    "tool": 255
   },
   "domains": [
     {
@@ -1940,6 +1940,22 @@
         {
           "src": "v2/engine/growth.js?v=my22pr82",
           "target": "v2/engine/growth.js"
+        },
+        {
+          "src": "v2/data/act_mentor.js?v=my22pr82",
+          "target": "v2/data/act_mentor.js"
+        },
+        {
+          "src": "v2/engine/mentor.js?v=my22pr82",
+          "target": "v2/engine/mentor.js"
+        },
+        {
+          "src": "v2/data/act_giving.js?v=my22pr82",
+          "target": "v2/data/act_giving.js"
+        },
+        {
+          "src": "v2/engine/giving.js?v=my22pr82",
+          "target": "v2/engine/giving.js"
         },
         {
           "src": "v2/data/leadev/wisocheong.js?v=my22pr82",
@@ -22270,7 +22286,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 438
+          "order": 442
         }
       ]
     },
@@ -23744,7 +23760,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 446
+          "order": 450
         }
       ]
     },
@@ -23760,7 +23776,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 447
+          "order": 451
         }
       ]
     },
@@ -23776,7 +23792,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 448
+          "order": 452
         }
       ]
     },
@@ -23792,7 +23808,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 449
+          "order": 453
         }
       ]
     },
@@ -23808,7 +23824,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 450
+          "order": 454
         }
       ]
     },
@@ -23824,7 +23840,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 451
+          "order": 455
         }
       ]
     },
@@ -23840,7 +23856,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 452
+          "order": 456
         }
       ]
     },
@@ -23856,7 +23872,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 453
+          "order": 457
         }
       ]
     },
@@ -23872,7 +23888,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 454
+          "order": 458
         }
       ]
     },
@@ -23888,7 +23904,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 455
+          "order": 459
         }
       ]
     },
@@ -23904,7 +23920,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 456
+          "order": 460
         }
       ]
     },
@@ -23920,7 +23936,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 457
+          "order": 461
         }
       ]
     },
@@ -23936,7 +23952,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 458
+          "order": 462
         }
       ]
     },
@@ -23952,7 +23968,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 459
+          "order": 463
         }
       ]
     },
@@ -23968,7 +23984,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 461
+          "order": 465
         }
       ]
     },
@@ -23984,7 +24000,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 460
+          "order": 464
         }
       ]
     },
@@ -24000,7 +24016,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 462
+          "order": 466
         }
       ]
     },
@@ -24016,7 +24032,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 463
+          "order": 467
         }
       ]
     },
@@ -24032,7 +24048,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 464
+          "order": 468
         }
       ]
     },
@@ -24048,7 +24064,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 465
+          "order": 469
         }
       ]
     },
@@ -24064,7 +24080,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 466
+          "order": 470
         }
       ]
     },
@@ -24080,7 +24096,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 467
+          "order": 471
         }
       ]
     },
@@ -24096,7 +24112,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 468
+          "order": 472
         }
       ]
     },
@@ -25482,49 +25498,49 @@
     {
       "path": "docs/ev-ledger/bonds.tsv",
       "category": "configuration",
-      "bytes": 38122,
+      "bytes": 38241,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/child.tsv",
       "category": "configuration",
-      "bytes": 117766,
+      "bytes": 118094,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/road.tsv",
       "category": "configuration",
-      "bytes": 158625,
+      "bytes": 159014,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/sapa.tsv",
       "category": "configuration",
-      "bytes": 112256,
+      "bytes": 112498,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/sect.tsv",
       "category": "configuration",
-      "bytes": 98283,
+      "bytes": 98548,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/self.tsv",
       "category": "configuration",
-      "bytes": 111792,
+      "bytes": 112080,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/tradea.tsv",
       "category": "configuration",
-      "bytes": 281042,
+      "bytes": 281662,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/tradeb.tsv",
       "category": "configuration",
-      "bytes": 340741,
+      "bytes": 341457,
       "domains": []
     },
     {
@@ -25971,6 +25987,36 @@
         "별호의 근거",
         "지역 제일과 대표 표시",
         "검증 범위"
+      ]
+    },
+    {
+      "path": "docs/mentor.md",
+      "category": "document",
+      "bytes": 17389,
+      "domains": [],
+      "sha256": "4df7005e8303285ca6b85bb7e3d22e081a2fbbec9f96acb7a838c8a6488b356f",
+      "lines": 161,
+      "title": "후진 양성과 도움 주고받기",
+      "summary": "내가 아랫사람을 가르치고, 가진 것을 내주며 마음을 얻고, 윗사람에게 보살핌을 받고, 그것이 몇 해 뒤 돌아오는 일을 다룬다. 가르침과 보살핌은 `v2/engine/mentor.js`(`LIFE.MT`)와 `v2/data/act_mentor.js`에, 내주는 일은 `v2/engine/giving.js`(`LIFE.GV`)와 `v2/data/act_givin",
+      "role": "design-reference",
+      "headings": [
+        "후진 양성과 도움 주고받기",
+        "1. 만들기 전에 있던 것",
+        "2. 조사",
+        "게임",
+        "소설",
+        "확인하지 못한 것",
+        "3. 방안",
+        "4. 네 가지 일",
+        "지도 비무",
+        "내주기",
+        "보살핌",
+        "돌아옴",
+        "5. 장부",
+        "6. 크기",
+        "7. 사건 카드",
+        "8. 만든 뒤",
+        "9. 확인한 것과 남은 것"
       ]
     },
     {
@@ -29615,7 +29661,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 429
+          "order": 433
         }
       ]
     },
@@ -30147,7 +30193,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 433
+          "order": 437
         }
       ]
     },
@@ -30172,11 +30218,11 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1378070,
+      "bytes": 1378336,
       "domains": [
         "life"
       ],
-      "sha256": "f5bbb519384c388d0c78982d27f227c84a77cf77d17cc7bbe899cec50089eecb",
+      "sha256": "80e8850020521989f0ac9382e4e14c0b37e228bec16c472d3444bc11cefad3fb",
       "lines": 10780,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
@@ -30587,7 +30633,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 469
+          "order": 473
         }
       ]
     },
@@ -30603,7 +30649,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 470
+          "order": 474
         }
       ]
     },
@@ -30756,12 +30802,12 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 126505,
+      "bytes": 127023,
       "domains": [
         "relationships"
       ],
-      "sha256": "3694aabc656829935a8bb45dd222934051e898a849d073c5fe30d3cca57878a8",
-      "lines": 1004,
+      "sha256": "2bfb4d9e0b2e56f1e8ff1d21cdb5e9d53fff88da81b91d825a06a2adbe186dd2",
+      "lines": 1006,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
         "RP",
@@ -30806,7 +30852,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 431
+          "order": 435
         }
       ]
     },
@@ -30977,7 +31023,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 432
+          "order": 436
         }
       ]
     },
@@ -31090,7 +31136,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 435
+          "order": 439
         }
       ]
     },
@@ -31158,7 +31204,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 430
+          "order": 434
         }
       ]
     },
@@ -32606,9 +32652,9 @@
     {
       "path": "tools/check_actdeep.cjs",
       "category": "tool",
-      "bytes": 8953,
+      "bytes": 9164,
       "domains": [],
-      "sha256": "4405a64c6bc6916bdc0aeb4b905c86a7aa8ad193e2832ec9afc9eb196e8a66d2",
+      "sha256": "f92a966def398b128bedc07f5095c0d0c596d60d91f480ea5e3551cc4d5a1b24",
       "lines": 55,
       "summary": "엔진에서 옮긴 장면(data/act_deep.js) 검사. node tools/check_actdeep.cjs [장면 id: 그 글을 모두 보인다] 모든 갈래의 모든 선택지를 됨·안 됨 둘 다 끝까지 가 보고, 빈칸·숫자·선택지 수·멈춤과 done이 엔진이 아는 이름으로 불렸는지 본다",
       "registrations": []
@@ -33004,6 +33050,18 @@
       "lines": 60,
       "summary": "마공·사공·광증(engine/madness.js, docs/p29-madness.md) 회귀 검사. 실행: node tools/check_madness.js",
       "registrations": []
+    },
+    {
+      "path": "tools/check_mentor.cjs",
+      "category": "tool",
+      "bytes": 6414,
+      "domains": [],
+      "sha256": "dcc8dd3d3c7a6235273385ec71448c86ab19ccb77f0fe409697f0c6f693c36e5",
+      "lines": 48,
+      "summary": "후진 양성 장면(v2/data/act_mentor.js) 검사. node tools/check_mentor.cjs [장면 id: 그 글을 모두 보인다] 갈래마다 성격 여섯·말씨 셋으로 모든 선택지를 끝까지 가 보고 빈칸·숫자·선택지 수·고르기 전의 내 말·되풀이를 본다. 셈은 실제 엔진(LIFE.MT)이 넘긴 것을 쓴다.",
+      "registrations": [
+        "gateIn"
+      ]
     },
     {
       "path": "tools/check_named.js",
@@ -33937,6 +33995,16 @@
       "registrations": []
     },
     {
+      "path": "tools/measure_mentor.cjs",
+      "category": "tool",
+      "bytes": 6483,
+      "domains": [],
+      "sha256": "54eb299e25472dc5bffe6f2ae0f59e00e45bb248b17d83d5e1491c318ff7b7ef",
+      "lines": 48,
+      "summary": "후진 양성과 도움 주고받기가 한 생에 몇 번 나오고 무엇을 바꾸는지 잰다(docs/mentor.md). 실행: node tools/measure_mentor.cjs [출신마다 생 수=4] [시드 바탕=5100] [--jobs 나눌 수=8]   P.auto를 끄고 LIFE.autoPick으로 답한다(P.auto에서는 막힌 ",
+      "registrations": []
+    },
+    {
       "path": "tools/measure_npc_talk.cjs",
       "category": "tool",
       "bytes": 2406,
@@ -34752,7 +34820,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 436
+          "order": 440
         }
       ]
     },
@@ -34770,7 +34838,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 437
+          "order": 441
         }
       ]
     },
@@ -34790,7 +34858,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 473
+          "order": 477
         }
       ]
     },
@@ -34806,7 +34874,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 441
+          "order": 445
         }
       ]
     },
@@ -34822,7 +34890,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 440
+          "order": 444
         }
       ]
     },
@@ -34840,7 +34908,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 471
+          "order": 475
         }
       ]
     },
@@ -34856,7 +34924,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 474
+          "order": 478
         }
       ]
     },
@@ -34874,7 +34942,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 472
+          "order": 476
         }
       ]
     },
@@ -34890,7 +34958,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 439
+          "order": 443
         }
       ]
     },
@@ -34924,7 +34992,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 443
+          "order": 447
         }
       ]
     },
@@ -35689,6 +35757,22 @@
       "registrations": []
     },
     {
+      "path": "v2/data/act_mentor.js",
+      "category": "data",
+      "bytes": 58395,
+      "domains": [],
+      "sha256": "3a8f31b13d6db381208f74bd7409a73fa097632105090d81184a4446e07f463d",
+      "lines": 252,
+      "summary": "후진 양성과 도움 주고받기의 장면(engine/act.js 형식). 카드와 까닭은 docs/mentor.md, 부르는 때와 셈은 v2/engine/mentor.js mt_guide 지도 비무 · mt_again 고치지 못한 버릇 · mt_tale 배운 것이 드러난 싸움 · mt_miss 받지 못한 약 · mt_care 나",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 414
+        }
+      ]
+    },
+    {
       "path": "v2/data/arcs.js",
       "category": "data",
       "bytes": 92202,
@@ -35738,7 +35822,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 442
+          "order": 446
         }
       ]
     },
@@ -35754,7 +35838,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 420
+          "order": 424
         }
       ]
     },
@@ -35806,7 +35890,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 419
+          "order": 423
         }
       ]
     },
@@ -35872,7 +35956,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 417
+          "order": 421
         }
       ]
     },
@@ -35888,7 +35972,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 416
+          "order": 420
         }
       ]
     },
@@ -35904,7 +35988,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 414
+          "order": 418
         }
       ]
     },
@@ -35920,7 +36004,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 415
+          "order": 419
         }
       ]
     },
@@ -35954,7 +36038,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 424
+          "order": 428
         }
       ]
     },
@@ -36042,7 +36126,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 426
+          "order": 430
         }
       ]
     },
@@ -36098,17 +36182,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 421
+          "order": 425
         }
       ]
     },
     {
       "path": "v2/engine/economy.js",
       "category": "code",
-      "bytes": 74062,
+      "bytes": 74625,
       "domains": [],
-      "sha256": "3c1d196c7a739c58bf28fe7d287b3b0fbfd9021d8d807eaee3c0427862f42990",
-      "lines": 450,
+      "sha256": "73da777994cc44945ebfb0a2c2b4baa6434ae2b83f23544268886c9174ab1e59",
+      "lines": 452,
       "summary": "강호의 경제(LIFE.ECON): 물길과 시세, 가게마다 다른 일, 사람이 남기는 기억. 설계와 근거: docs/v2-economy.md. 자료: v2/data/goods.js, 이야기 대본: v2/data/econ_story.js 화면에는 { market: 상태 }를 내고 고른 행동 { a, i, … }을 돌려받는다(u",
       "registrations": [
         "ECON"
@@ -36116,7 +36200,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 422
+          "order": 426
         }
       ]
     },
@@ -36132,7 +36216,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 423
+          "order": 427
         }
       ]
     },
@@ -36153,7 +36237,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 428
+          "order": 432
         }
       ]
     },
@@ -36207,7 +36291,25 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 418
+          "order": 422
+        }
+      ]
+    },
+    {
+      "path": "v2/engine/mentor.js",
+      "category": "code",
+      "bytes": 22711,
+      "domains": [],
+      "sha256": "292c52fde5d3f4002e93c4df596fd0402e754ce547bd4f499e9a6defaafe276f",
+      "lines": 209,
+      "summary": "후진 양성과 도움 주고받기(LIFE.MT). 설계: docs/mentor.md. 글: v2/data/act_mentor.js. 검사: tools/check_mentor.cjs 사람마다 장부(n.mt)를 두고 지도 비무·나눔·보살핌·돌아옴이 모두 그것을 읽고 쓴다. 장부에 없는 일은 돌아오지 않는다. n.mt  { ok 고",
+      "registrations": [
+        "MT"
+      ],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 415
         }
       ]
     },
@@ -36225,18 +36327,18 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 425
+          "order": 429
         }
       ]
     },
     {
       "path": "v2/engine/v2.js",
       "category": "code",
-      "bytes": 117797,
+      "bytes": 117887,
       "domains": [
         "world"
       ],
-      "sha256": "a2ca19c4260a311cecf8d8bfd65686a801a900c445aa5ffc34574661e5da3c47",
+      "sha256": "43059b93b7a7af55ae766ec65aadc114eef25aa9f763785f44199d29bc41d94f",
       "lines": 1298,
       "summary": "ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/v2-phase1.md, 검사: docs/v2-gates.md ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIFE.D.plan/slot)에 ",
       "registrations": [
@@ -36269,19 +36371,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 427
+          "order": 431
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 397643,
+      "bytes": 397867,
       "domains": [
         "presentation"
       ],
-      "sha256": "ee253d93971ccda602d9a99cef20834b4c422ed7f456689d8e8e135038387022",
-      "lines": 3120
+      "sha256": "e913444758794219815613258ba5991a49ef7b030fc2b244e4abd4359ac445cb",
+      "lines": 3124
     },
     {
       "path": "v2/leadtalk.js",
@@ -36295,23 +36397,23 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 444
+          "order": 448
         }
       ]
     },
     {
       "path": "v2/market.js",
       "category": "code",
-      "bytes": 19904,
+      "bytes": 20018,
       "domains": [],
-      "sha256": "175bf1e630630137b9f0c70425a84ec64015174791914c96afbb3d47a9a101bf",
+      "sha256": "e035fa6b6c47030d52c802a17216dab04b87121a07e22fdf294d89f53802126d",
       "lines": 129,
       "summary": "가게와 선물 화면. 상태는 v2/engine/economy.js가 { market } 조각으로 넘기고, 고른 행동 { a, i, … }을 돌려준다. 값과 되고 안 되고는 엔진이 정하고 여기서는 보이기만 한다. 왼쪽에 주인과 그 사람의 말, 오른쪽에 진열. 가게마다 물건을 놓는 자리가 다르다: 장터 멍석, 약방 약장, 철방",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 445
+          "order": 449
         }
       ]
     },
@@ -36327,7 +36429,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 475
+          "order": 479
         }
       ]
     },
@@ -36363,7 +36465,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 434
+          "order": 438
         }
       ]
     },
@@ -36381,7 +36483,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 476
+          "order": 480
         }
       ]
     },
@@ -41514,6 +41616,30 @@
     {
       "source": "v2/index.html",
       "target": "v2/engine/growth.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/act_mentor.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/mentor.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/act_giving.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/giving.js",
       "kind": "script-src",
       "exists": true
     },

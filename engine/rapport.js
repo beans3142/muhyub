@@ -623,7 +623,7 @@ const ACTS = [
   { k: 'guide', t: '함께 수련하며 내가 아는 것을 가르친다', need: (P,n) => P.arts.length>0 && P.realm>=(n.realm||0) && P.age>=12 && P.hurt<2 },
   { k: 'teach', t: '가르침을 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.arts.length > 0 },
   { k: 'spar', t: '비무를 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.realm >= 1 && P.age >= 12 && (P.hurt || 0) < 2 && !has(n, ['아버지', '어머니', '배우자']) },
-  { k: 'gift', t: '선물을 건넨다', need: P => !!LIFE.ECON && LIFE.ECON.canGift(P) },
+  { k: 'gift', t: '가진 것을 내준다', need: (P, n) => !!LIFE.ECON && (LIFE.ECON.canGift(P) || !!(LIFE.GV && LIFE.GV.can(P, n))) }, // 가벼운 선물부터 병장기·땅·돈·영약·무공까지(v2/engine/giving.js)
   { k: 'ask', t: '부탁을 한다', need: (P, n) => (n.bond || 0) >= 30 },
   { k: 'confide', t: '속을 털어놓는다', need: (P, n) => (n.bond || 0) >= 25 && P.age >= 14 },
   // 관계마다 다른 동사(v3 설계 5.1). 그 관계가 있을 때만 보인다.
@@ -633,7 +633,7 @@ const ACTS = [
   { k: 'job', t: '함께 일거리를 찾아 나선다', need: (P, n) => has(n, ['벗', '의형제']) && P.age >= 16 && P.realm >= 1 && (n.realm || 0) >= 1 && (P.hurt || 0) < 2 },
   { k: 'repay', t: '진 빚을 갚으러 간다', need: (P, n) => (n.iowe || 0) > 0 && P.wealth >= 0.6 },
   { k: 'forgive', t: '내게 진 빚은 잊으라 한다', need: (P, n) => (n.owe || 0) > 0 },
-  { k: 'reward', t: '수고에 상을 내린다', need: (P, n) => has(n, ['수하', '제자']) && P.wealth >= 0.6 },
+  { k: 'reward', t: '수고에 상을 내린다', need: (P, n) => !LIFE.GV && has(n, ['수하', '제자']) && P.wealth >= 0.6 },
   { k: 'probe', t: '넌지시 속을 떠본다', need: (P, n) => has(n, ['수하', '제자']) && P.age >= 16 },
   { k: 'greet', t: '문안을 드린다', need: (P, n) => has(n, ['아버지', '어머니', '할아버지', '할머니', '의부', '의모']) },
   { k: 'support', t: '집에 돈을 보탠다', need: (P, n) => has(n, ['아버지', '어머니']) && P.age >= 15 && P.wealth >= 1 },
@@ -812,7 +812,7 @@ function* doAct(P, n, k, lead0) {
   } else if (k === 'spar') {
     say(P, `${open}비무를 청했다.`, 'bond'); yield* spar(P, n, '찾아가 청한 비무'); if (P.alive) yield* fx(P, ['bond+2'], n);
   } else if (k === 'gift' && LIFE.ECON) {
-    yield* LIFE.ECON.gift(P, n, open);
+    if (LIFE.GV && !P.auto && LIFE.GV.can(P, n)) yield* LIFE.GV.act(P, n, open); else yield* LIFE.ECON.gift(P, n, open);
   } else if (k === 'ask') {
     const rich = /상인|행수|주인|객주|대행수/.test(n.role || '') || (n.wealth || 0) > P.wealth;
     if (rich && P.R() < 0.6) { const v = Math.max(1, Math.round(1 + P.wealth * 0.1)); P.wealth += v; n.iowe = (n.iowe || 0) + 1; RP.note(P, n, 'helpMe', { t: '찾아가 한 부탁' }); say(P, `${open}어렵게 돈 이야기를 꺼냈다. ${J(n.name, '이가')} 말없이 ${i.money(v)}을 내주었다. "갚을 생각은 천천히 해라."`, 'ok'); }
@@ -839,7 +839,7 @@ RP.visitNow = function* (P) {
   if (hi) { say(P, hi, 'bond'); const l = (P.log[P.log.length - 1] || {}).lines; if (l && l.length) l[l.length - 1]._tt = 1; } // 물음에서 이미 읽은 첫마디는 결과 창에 다시 띄우지 않는다
   let ch = 0;
   if (P.auto) { const k = foe ? (P.realm > (n.realm || 0) ? 'duel' : 'dig') : natural(P, n); ch = Math.max(0, l.findIndex(a => a.k === k)); }
-  else ch = yield { ask: '찾아가기', _menu: 1, text, month: P.month, who: n, npc: n, options: l.map(a => [a.t, a.k === 'spar' ? '비무' : a.k === 'gift' ? '재산 조금' : a.k === 'ask' ? '들어주면 빚이 생긴다' : '']) };
+  else ch = yield { ask: '찾아가기', _menu: 1, text, month: P.month, who: n, npc: n, options: l.map(a => [a.t, a.k === 'spar' ? '비무' : a.k === 'gift' ? '무엇을 줄지는 가서 고른다' : a.k === 'ask' ? '들어주면 빚이 생긴다' : '']) };
   if (!l[ch]) ch = 0;
   S(P).nVisit++; say(P, `▸ ${l[ch].t}`, 'pick');
   (n.log = n.log || []).push(`${P.age}세 · 찾아가다 — ${l[ch].t.slice(0, 12)}`);

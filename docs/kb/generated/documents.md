@@ -50,6 +50,7 @@
 | design-reference | [docs/leads/wisocheong.md](../../../docs/leads/wisocheong.md) | 위소청 바탕 | — |
 | design-reference | [docs/left-2026-12-17.md](../../../docs/left-2026-12-17.md) | 남은 일 (2026-12-17, 생 정독 루프) | — |
 | design-reference | [docs/life-titles-system.md](../../../docs/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
+| design-reference | [docs/mentor.md](../../../docs/mentor.md) | 후진 양성과 도움 주고받기 | — |
 | design-reference | [docs/npc-voice.md](../../../docs/npc-voice.md) | 사람들의 성격과 말 | — |
 | design-reference | [docs/p1-combat.md](../../../docs/p1-combat.md) | 단계 1. 전투력 체계 | — |
 | design-reference | [docs/p10-engine.md](../../../docs/p10-engine.md) | 10단계 — 엔진과 화면 | life |
