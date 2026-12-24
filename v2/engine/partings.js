@@ -91,7 +91,7 @@ PT.year = function (P) {
   const x = go.sort((a, b) => (b.n.bond || 0) - (a.n.bond || 0))[0]; let r = rnd(P, x.n, '갈래') * x.t, k = null; for (const j in x.w) { k = j; r -= x.w[j]; if (r <= 0) break; }
   s.last = P.year;
   if ((x.n.bond || 0) >= 5) q.push({ k: 'part', id: x.n.id, w: k, y: P.year, mo: 2 + Math.floor(rnd(P, x.n, '달') * 10) });
-  else { PT.leave(P, x.n, k); I().say(P, LEFT[k](varsOf(P, x.n, k)), 'bond', 3); }
+  else { PT.leave(P, x.n, k); const t = LEFT[k](varsOf(P, x.n, k)); if ((P.month || 1) >= 3 || !P.v2 || !P.v2.newsQ) I().say(P, t, 'bond', 3); else P.v2.newsQ.push({ y: P.year, mo: 3, t, cls: 'bond' }); } // 해 머리에 굴린 삼월 소식은 삼월에 적는다. 정월 사건보다 먼저 찍혀 달이 거꾸로 갔다(원장 L-A036)
 };
 const J = (w, p) => I().J(w, p);
 // 데면데면하던 사람이 떠난 것은 빈자리로 안다

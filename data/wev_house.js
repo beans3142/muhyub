@@ -66,7 +66,7 @@ E.push({
 
 E.push({
   id: 'house.person.wall.forbidden', on: 'person', k: ['마지막 벽'], who: 'member', age: [15, 60],
-  when: x => base(x) && x.p.seat === '장로' && x.p.body === '멀쩡' && x.p.nat !== '인선' && x.p.nat !== '강직',
+  when: x => base(x) && ['sect', 'clan', 'demon'].includes((x.myF || {}).lad) /* 서각을 둔 세력만. 서책이 없는 방회·산채에 금서각이 나왔다(원장 L-A114) */ && x.p.seat === '장로' && x.p.body === '멀쩡' && x.p.nat !== '인선' && x.p.nat !== '강직',
   ask: x => `${vault(x)}의 불빛`,
   text: x => `밤 순찰을 돌다 ${vault(x)} 창에 등불이 어른거리는 것을 보았다. 안에는 ${x.J(x.short(x.p), '이가')} 있었다. 아무도 열지 말라던 서가 앞에서, 오래 막혀 있던 사람이 낡은 책장을 넘기고 있었다.`,
   opts: [

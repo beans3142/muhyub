@@ -778,7 +778,7 @@ function civilFlee(P, mo) {
   if (!to.length) { i.say(P, '떠날 곳이 없었다. 어디로 가도 같은 소문이 먼저 와 있었다.', 'muted', mo); return; }
   const id = to[Math.floor(P.R() * to.length)], pl = G.PLACES2[id];
   i.say(P, `보따리 하나를 지고 피난민 행렬에 섞였다. 한 달을 걸어 ${pl.r} ${pl.n}에 닿았다. 길에서 노인 둘이 쓰러졌고 다시 일어나지 못했다.`, '', mo);
-  i.moveTo(P, id); if (typeof P.home === 'string') P.home = id; P.v2.fled = (P.v2.fled || 0) + 1;
+  (i.relocate || i.moveTo)(P, id); if (typeof P.home === 'string') P.home = id; P.v2.fled = (P.v2.fled || 0) + 1; // 식구도 함께 짐을 쌌다. 나만 옮기면 식구가 옛 고을에 남았다(원장 L-A075)
   P.wealth = (P.wealth || 0) * 0.6;
 }
 const lose = (P, k) => { P.wealth = (P.wealth || 0) * k; };
@@ -1128,7 +1128,7 @@ function meetPeer(P, q, rel) {
 V2.meetPeer = meetPeer; V2.peerDesign = peerDesign; V2.peerRealm = peerRealm; V2.realmAt = realmAt;
 
 // ---------- ver 1에 끼우기 ----------
-LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) i.say(P, x.t, 'world', hi); P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
+LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) i.say(P, x.t, x.cls || 'world', hi); P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
 const D = LIFE.D, oPlan = D.plan, oSlot = D.slot;
 D.plan = function (P, put, closed, sch) {
   oPlan.call(this, P, put, closed, sch);

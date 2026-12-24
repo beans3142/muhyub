@@ -773,7 +773,7 @@ function npcFace(n, P) {
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
   // 성장판이 있는 이름난 사람은 만날 때마다 지금 나이의 판(같은 나이 단계 안에서도 스무 살과 서른 살이 다르다)
   { const nm = (window.NAMED || []).find(x => (x.name === n.name || x.name === n.secular) && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }
-  let memo = FACE_MEMO.get(P); if (!memo) FACE_MEMO.set(P, memo = new Map());
+  let memo = FACE_MEMO.get(P) || (P.faceMemo instanceof Map ? P.faceMemo : null); if (!memo) memo = new Map(); FACE_MEMO.set(P, memo); P.faceMemo = memo; // 고른 얼굴을 P에 담아 이어하기 뒤에도 같은 얼굴이다(ui/resume.js가 Map째 담는다, 원장 L-A233)
   // 이미 본 사람의 조각이면 본 그림 그대로(같은 이름의 다른 인연으로 채우지 않는다)
   n = npcResolve(n, P);
   // 붙들고 있던 그림이 지금 소속의 옷이 아니면 다시 고르고, 옷은 맞는데 색만 전 소속 것이면 색만 바꾼다
