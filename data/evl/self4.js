@@ -405,4 +405,5 @@ b: 반대할 놈 있나.
 나는 들었지만 아무 말도 하지 않았다. 노자는 넉넉했다.`, 'infamy+30,wealth+10,align-6'), R(`마을 사람들이 먼저 알고 지붕에서 돌을 던졌다. 누가 알려 주었는지 뻔했다. 채주도 알았다. 북쪽으로 가는 길에 {w}의 자리가 비어 있었다.`, 'infamy+20,hurt:중상')],
     ], prep: c => { const n = LIFE._in.makeNpc(c.P, '군관', [0, 0], { sex: 'm' }); c.cast.x = n; c.label.x = '군관'; } },
 ]);
+K.led('v2s_rotten_rice v2s_woodpile v2s_birthday_purse v2s_succession_tea v2s_stolen_merit v2s_village_levy v2s_cave_duel v2s_east_depot_spy v2s_branch_spar v2s_junior_brawl v2s_horse_feed_ledger v2s_neighbor_banquet v2s_loot_share v2s_sacred_flame_witness v2s_wrong_report v2s_salt_marriage v2s_war_roster v2s_tea_field_sale v2s_flame_succession v2s_troops_below', { v2s_rotten_rice: 'cb_mil_corrupt' });
 })(typeof window !== 'undefined' ? window : globalThis);
