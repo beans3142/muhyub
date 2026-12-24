@@ -4111,7 +4111,7 @@ function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplFoughtLos
     npc = known || sibOf || sameCousin || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, Object.assign(civilTpl(t) ? { band: [0, 0] } : {}, t.who.r === '형제'||cousin||(clanKid && CLAN_KID_ROLE.test(t.who.r || '') && P.R() < 0.85) ? { surname: P.surname } : {})));
     if (pastK && PAST_TIE[t.id].dies) P._pastDie = pastK; // 부고: 장면이 끝나면 그 사람은 세상을 떠난 것으로 적는다
     /* 아이들 틈의 일(숙소 그릇 다툼)에 새로 나오는 「힘센 교도」는 몇 살 위 아이다. 어른으로 만들면 「어른 일에 끼어들었다가 밀려났다」로 끝났다(2026-12-16 1배 QA) */
-    if (npc && !known && !cousin && P.age < 15 && t.who.k === 'new' && /아이들|또래|녀석/.test([].concat(t.s || [], ((LIFE.SCENES || {})[t.id] || {}).s || []).join(' ')) && !/어른|장로|교관|교두|감독|사부|아저씨|아주머니|노인|할|주인|관원|포졸|무사|대주|당주/.test(t.who.r || '')) { npc.age = P.age + 1 + Math.floor(P.R() * 3); npc.born = P.year - npc.age; }
+    if (npc && !known && !cousin && P.age < 15 && t.who.k === 'new' && /아이들|또래|녀석/.test([].concat(t.s || [], ((LIFE.SCENES || {})[t.id] || {}).s || []).join(' ')) && !/어른|장로|교관|교두|감독|사부|사범|훈장|영감|이야기꾼|설서|장수|의원|촌장|이장|대장장이|이웃 사내$|어멈|아낙|스님|도사|상인|행수|악사|무당|호위|표사|서리|아저씨|아주머니|노인|할|주인|관원|포졸|무사|대주|당주/.test(t.who.r || '')) { npc.age = P.age + 1 + Math.floor(P.R() * 3); npc.born = P.year - npc.age; }
     if(cousin&&npc&&!sameCousin){npc.age=P.age+2;npc.born=P.year-npc.age;npc.fid=P.member?.fid;npc.org=facDef(npc.fid)?.n;npc.home=P.home;npc.t='정';}
     // 어린 날 옆집 아이는 커서 만나면 어릴 적 동무다
     if (npc && npc.role === '옆집 아이' && P.age >= 15) npc.role = '어릴 적 동무';

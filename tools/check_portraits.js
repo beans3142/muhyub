@@ -18,6 +18,14 @@ const young = `{ age:16, sex:'m', member:{fid:'yaowang',rank:0}, realm:1, flags:
   assert(ym && /^P_m2_2_sect~f_herb$/.test(yid), `16세 약왕곡 입문제자는 약왕곡 색 무복: ${yid}`);
   assert.equal(run(`portrait(Object.assign(${young}, {_face:{key:'2|0',id:'B27'}}))`), yid, '이전 저장 캐시의 노년 초상도 교정'); }
 assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martial:false,realm:2,age:43,sex:'f'}, {origin:{wealth:1},age:16})`), 'A23', '중년 일반집안 어머니는 중년 평민 여성');
+// 2026-12-24 그림 전수 정리: 만두 찜기 든 사내는 객잔·주막 사람만, 주판·낚싯대 든 그림은 그 일을 하는 사람 먼저, 「길에서 만난 무인」은 무인 그림
+{ const M = runRaw('PORTRAIT_META'), pic = o => String(run(`npcFaceOnce(${JSON.stringify(o)}, null)`)).split('~')[0], seen = new Set(), bad = [];
+  for (const role of ['동무', '마음에 둔 사람', '동갑내기 맞수', '마을 사람', '이웃 총각', '벗의 사촌', '굶주린 소년', '세도가 자제']) for (const age of [10, 12, 20, 28, 42, 50]) for (let i = 0; i < 12; i++) {
+    const id = pic({ name: `소${i}`, role, sex: 'm', age, realm: 0 }); if (/^A08_2/.test(id)) bad.push(`${role} ${age}: ${id}`); if (role === '마을 사람' && age === 42) seen.add(id); }
+  assert(!bad.length, `객잔 사람이 아닌데 만두 찜기를 든 그림: ${bad.join(', ')}`);
+  assert(seen.size >= 5 && !seen.has('A20'), `중년 평민 사내가 한 얼굴로 몰리지 않는다: ${[...seen]}`);
+  for (let i = 0; i < 12; i++) for (const age of [20, 40, 60]) { const id = pic({ name: `무${i}`, role: '길에서 만난 무인', disguise: true, sex: i % 2 ? 'f' : 'm', age, realm: 2 }); assert.equal(M[id].cls, 'mart', `길에서 만난 무인이 무인 그림: ${id}`); }
+  for (const [role, re] of [['어부', /^(A07_3|A08_n1|A13_n1|E07|B04)/], ['서역 고수', /^(C2[56]|M09|M12)/], ['고을 지현', /^(C21|A21|N12)/]]) for (let i = 0; i < 6; i++) { const id = pic({ name: `역${i}`, role, sex: 'm', age: 42, realm: 1 }); assert(re.test(id) || M[id].cls === (role === '어부' ? 'fish' : '-'), `${role} 그림: ${id}`); } }
 // art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
 { const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
   assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/gen_art_index.js 를 다시 돌릴 것'); }

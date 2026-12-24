@@ -15,7 +15,7 @@ const BEAUTY_NPC = { G01: ['geo'], G02: ['geo'], G03: ['civ', 2], G04: ['merchan
   // 경국지색으로 버린 기녀 그림(2026-12-08): G14·G15는 젊은 판과 _s3 중년 판이 같은 얼굴, G16은 젊은 판만
   G14: ['artist'], G15: ['artist'], G16: ['artist'],
   // 사용자가 고른 버린 경국지색 그림 11장(2026-12-09, _workspace/beauty_inventory/NPC_제안.md)
-  G17: ['demon'], G18: ['demon', null, false, true], G19: ['tao', null, true, true], G20: ['civ', 0], G21: ['inn'], G22: ['merchant'],
+  G17: ['demon'], G18: ['demon', null, false, true], G19: ['tao'], G20: ['civ', 0], G21: ['inn'], G22: ['merchant'],
   G23: ['artist'], G24: ['artist'], G25: ['artist'], G26: ['artist', null, true], G27: ['artist'] };
 // 따로 정한 그림: 거지 아이는 개방 무인이 아니라 가난한 평민 아이(ui/core.js에서 그냥 거지는 평민 부류)
 // E07·E08(마을 노인·노파)은 수수한 평민 옷이다. 형편 표시가 없어 부잣집 부모·부호에게도 감점 없이 나왔다(2026-12-09)
@@ -24,10 +24,12 @@ const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 }, 
   C29_n7: { cls: 'escort', lead: true },
   // 2026-12-09 전수 눈 검사: 그림의 사람 종류가 부류 표시와 다르다
   A12_3: { cls: 'artist' }, // 비파 든 성숙한 악기(樂妓). 부잣집 소녀로 적혀 세가 수업 장면에 나왔다
-  A21: { cls: 'gov', wb: 2 }, // 사모(烏紗帽)에 학 무늬 관복: 관리
+  A21: { cls: 'gov' }, // 사모(烏紗帽)에 학 무늬 관복: 관리
   B29_n2: { cls: 'scholar' }, // 깨끗한 연청 유생 옷, 왈패 기색이 없다
   C08: { cls: 'mart', officer: true }, // 갑옷에 안대를 한 장수. 세가 교두 같은 평범한 무인 자리에 나오지 않게 간부로만
-  C18: { cls: 'shadow', lead: true, officer: true }, // 주판·장부를 든 정보 조직 우두머리
+  C18: { cls: 'merchant' }, C18f: { cls: 'merchant' }, // 주판·장부를 든 장사꾼 차림. 살수 우두머리로 적혀 한 번도 안 나왔다(2026-12-24)
+  // 지현·탐관 그림인데 우두머리 표시 때문에 지현에게 안 나오고 포두 옷이 나왔다. 흰 도포의 늙은 도인도 도관 도사에게 돌린다(2026-12-24)
+  C21: { cls: 'gov', officer: true }, C21f: { cls: 'gov', officer: true }, C21_s2: { cls: 'gov', officer: true }, C02: { cls: 'tao' }, E05_n3: { cls: 'inn' }, C24: { cls: 'tao', elder: true }, C24m: { cls: 'tao', elder: true },
   C05_s2: { cls: 'clan' }, // 서른 살 세가 무인: 바탕 C05의 원로 표시를 물려받지 않는다
   E05_n2: { cls: 'shady' } };
 // 그림에 보이는 나이가 프롬프트 나이와 크게 다른 그림(2026-12-08 얼굴판 전수 검사). 프롬프트 나이를 쓰면 마흔 무인에게 열여섯 얼굴이,
@@ -45,7 +47,12 @@ const AGE_FIX = { B32_2: 18, B32_3: 22, C02f: 38, C20: 28, B26: 28, C28: 14, C18
 // ui/core.js는 아는 사람이 나이 단계를 넘거나 길이 바뀌면 같은 line에서 지금 나이·직책에 맞는 마디를 고른다(2026-12-09 사용자 요청: 인물별 성장 그래프, 역변 방지)
 const GROW_LINK = { B07_s3: 'B07' };
 const lineOf = id => GROW_LINK[id] || id.replace(/_s\d(_[a-z]+)?$/, '');
+// 옛 전설 인물(ver 1)의 그림. ver 2에는 그 사람들이 없어 마흔 장이 놀고 있었다. 한 사람만 떠오르는 것(달마 N06·장삼봉 N10·꽃잎 흩날리는 M13·부적 불 M06·법복 M08)만 빼고 부류를 붙여 쓴다(2026-12-24)
+const LEGEND_NPC = { M01: ['mart'], M02: ['black', 'officer'], M03: ['shadow'], M04: ['mart'], M05: ['black', 'officer'], M07: ['monk'], M09: ['foreign'], M10: ['beggar', 'officer'], M11: ['shadow', 'officer'], M12: ['foreign'],
+  M14: ['clan', 'lead'], M15: ['shadow', 'officer'], M16: ['mart'], M17: ['monk', 'elder'], M18: ['demon', 'officer'], M19: ['mart'], M20: ['demon', 'officer'], M21: ['foreign'], M22: ['mart'], M23: ['demon', 'officer'], M24: ['clan', 'lead'],
+  M25: ['demon', 'officer'], M26: ['geo'], M28: ['mart'], M29: ['mart'], N02: ['steward'], N03: ['geo'], N04: ['tao', 'elder'], N05: ['monk', 'elder'], N07: ['monk'], N08: ['gov', 'officer'], N09: ['tao'], N11: ['gov', 'officer'], N12: ['gov', 'officer'], N13: ['shadow'] };
 function clsOf(id) {
+  if (LEGEND_NPC[id]) { const [cls, seat] = LEGEND_NPC[id]; return { cls, ...(seat ? { [seat]: true } : {}) }; }
   if (CLS_FIX[id]) return CLS_FIX[id];
   const base = id.replace(/(_s\d)?(_\d)?$/, '').replace(/_s\d$/, '');
   let m;
@@ -70,7 +77,9 @@ const MOOD = [['sly', /sly|shrewd|cunning|smirk|mischievous|calculating/i], ['co
   ['proud', /arrogant|haughty|proud|confident|sneer/i], ['shy', /\bshy|nervous|timid|wary/i], ['warm', /cheerful|smil|grin|kind|gentle|friendly|laugh|bright/i], ['calm', /calm|serene|tired|bored/i]];
 // 그만 쓰는 그림(2026-12-09 사용자: 「위 캐릭터 이미지 그만쓰자 어색함, 이런 캐릭터 더 있는지 점검」). 그림체가 혼자 우스꽝스러운 아이 그림:
 // 이 빠진 채 히죽대거나 일그러진 얼굴. 파일은 art/chars/_<id>.png로 옮겨 두어 목록(gen_art_index)에서도 빠진다
-const RETIRED = new Set(['E04_n2', 'A01_2', 'A02_3', 'A07_2', 'K_sect_km', 'K_sect_km_2']);
+const RETIRED = new Set(['E04_n2', 'A01_2', 'A02_3', 'A07_2', 'K_sect_km', 'K_sect_km_2',
+  // 2026-12-24 사용자: 만두 든 그림 정리. 문파 무복 차림이라 싸우는 사람에게만 가는 옷인데 만두를 먹고 있어 아무에게도 못 준다
+  'K_sect_km_2_s2']);
 // ── 키(cm)·체형(build)·그림 속 사람 높이(fh)·자세(pose) (2026-12-14 사용자: 그림마다 키를 정하고 화면은 그 키대로 그린다) ──
 // cm: 그림 속 사람이 똑바로 섰을 때의 키. 주연(V2_)은 _workspace/cast_growth/heights*.md 표를 그대로 옮겼다(다시 계산하지 않는다).
 // 나머지는 성인 평균(남 170·여 158) ± 사람마다 차이(성장 줄기 단위로 같게) × 나이별 성장 비율 G × 노화 계수, 그리고 그림을 눈으로 보고 고친 값(CM_EYE).
