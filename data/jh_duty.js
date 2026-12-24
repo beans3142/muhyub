@@ -8,7 +8,7 @@ G.ACTS = G.ACTS || {};
 const JD = G.JHDUTY = {};
 const RIGHT = ['sect', 'monk', 'clan'], DARK = ['cult', 'bandit', 'gang'];
 // 처음 한 번만 이름을 붙여 부르는 말(「당주 하현강」 다음부터는 「당주」)
-function once(label, k, word, name) { let named = false; Object.defineProperty(label, k, { enumerable: true, configurable: true, get: () => named ? word : (named = true, `${word} ${name}`) }); }
+function once(label, k, word, name) { let named = false; Object.defineProperty(label, k, { enumerable: true, configurable: true, get: () => named ? word : (named = true, `${word} ${name}`), set: v => Object.defineProperty(label, k, { enumerable: true, configurable: true, writable: true, value: v }) }); }
 function ctx(P, t) {
   const Ah = A(), a = t.arg, b = Ah.bucket(P) || 'sect', sect = b === 'sect' || b === 'monk';
   const peer = Ah.peer(P, { span: 3 }), up = Ah.senior(P, peer, b), title = Ah.sibTitle(P, peer, b);

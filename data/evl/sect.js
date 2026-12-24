@@ -7,7 +7,7 @@ const I = () => G.LIFE._in, Ah = () => G.LIFE.ACT;
 const E = G.SECTEV = {};
 
 // 처음 한 번만 직함을 붙여 부른다(「사제 옥심」 다음부터는 「옥심」)
-E.once = (label, k, first, rest) => { let done = false; Object.defineProperty(label, k, { enumerable: true, configurable: true, get: () => done ? rest : (done = true, first) }); };
+E.once = (label, k, first, rest) => { let done = false; Object.defineProperty(label, k, { enumerable: true, configurable: true, get: () => done ? rest : (done = true, first), set: v => Object.defineProperty(label, k, { enumerable: true, configurable: true, writable: true, value: v }) }); };
 // 장면에 서는 새 사람. named:false면 이름을 모르는 사람이라 하는 일로 부른다
 E.who = (c, key, role, o = {}) => {
   const n = I().makeNpc(c.P, role, o.d || [-9, -9], Object.assign({}, o.sex ? { sex: o.sex } : {}, o.surname ? { surname: o.surname } : {}, o.age ? { age: o.age } : {}));

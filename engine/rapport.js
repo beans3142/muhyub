@@ -623,7 +623,7 @@ const ACTS = [
   { k: 'guide', t: '함께 수련하며 내가 아는 것을 가르친다', need: (P,n) => P.arts.length>0 && P.realm>=(n.realm||0) && P.age>=12 && P.hurt<2 },
   { k: 'teach', t: '가르침을 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.arts.length > 0 },
   { k: 'spar', t: '비무를 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.realm >= 1 && P.age >= 12 && (P.hurt || 0) < 2 && !has(n, ['아버지', '어머니', '배우자']) },
-  { k: 'gift', t: '선물을 건넨다', need: P => LIFE.ECON.canGift(P) },
+  { k: 'gift', t: '선물을 건넨다', need: P => !!LIFE.ECON && LIFE.ECON.canGift(P) },
   { k: 'ask', t: '부탁을 한다', need: (P, n) => (n.bond || 0) >= 30 },
   { k: 'confide', t: '속을 털어놓는다', need: (P, n) => (n.bond || 0) >= 25 && P.age >= 14 },
   // 관계마다 다른 동사(v3 설계 5.1). 그 관계가 있을 때만 보인다.
