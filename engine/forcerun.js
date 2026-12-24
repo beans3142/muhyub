@@ -140,7 +140,8 @@ function* absorbEvent(P) {
   if (f.men < 25 || liveV(P).length >= 5 || P.year - (f.absorbY ?? -9) < 3) return false;
   const causes = [];
   if (lands(P) >= 1 || f.men >= 80) causes.push('surrender');
-  if ((f.allies || []).some(a => a.k === '동맹' && i.factionAlive(P, a.fid) && ((i.facDef(a.fid) || {}).prestige || 1) <= 1)) causes.push('merge');
+  const mergeOk = a => a.k === '동맹' && i.factionAlive(P, a.fid) && ((i.facDef(a.fid) || {}).prestige || 1) <= 1 && (i.facDef(a.fid) || {}).cat !== '연합'; // 무림맹·사도련 같은 연합은 합칠 맹우가 아니다(원장 L-A420)
+  if ((f.allies || []).some(mergeOk)) causes.push('merge');
   causes.push('shelter');
   const cause = pk(P, causes); f.absorbY = P.year; cnt(FR.stats.absorb, cause);
   const nm0 = pk(P, good ? ['송학', '청하', '운림', '석천', '남악', '취죽'] : ['흑풍', '적호', '청랑', '혈랑', '철우', '야묘']) + pk(P, good ? ['무관', '검관', '문'] : ['채', '방', '패']);
@@ -149,7 +150,7 @@ function* absorbEvent(P) {
   const L = i.makeNpc(P, `${nm0}의 ${/채|방|패/.test(nm0) ? '두목' : '문주'}`, [-2, -1], { martial: true }); L.org = nm0; L.t = gangSide;
   let text, lead;
   if (cause === 'surrender') { lead = '투항'; text = `${J(nm0, '이가')} 사람을 보내왔다. ${f.name}의 영역이 넓어지자 길목마다 막혀 굶게 되었다고 한다. ${J(L.name, '이가')} 무리 ${LIFE.menWord(men)}을 이끌고 산 아래에 와서 칼을 내려놓고 기다린다.`; }
-  else if (cause === 'merge') { const a = pk(P, f.allies.filter(a => a.k === '동맹' && i.factionAlive(P, a.fid))); lead = '합병'; text = `맹우 ${a.n}의 수장이 병으로 죽었다. 뒤를 이을 사람이 없어 남은 이들이 ${f.name}에 합치기를 청한다. 무리 ${LIFE.menWord(men)}, 앞장선 이는 ${L.name}. "선대의 뜻을 이을 깃발은 ${f.name}뿐이오."`; L.t = nSide({ fid: a.fid }); }
+  else if (cause === 'merge') { const a = pk(P, f.allies.filter(mergeOk)); lead = '합병'; text = `맹우 ${a.n}의 수장이 병으로 죽었다. 뒤를 이을 사람이 없어 남은 이들이 ${f.name}에 합치기를 청한다. 무리 ${LIFE.menWord(men)}, 앞장선 이는 ${L.name}. "선대의 뜻을 이을 깃발은 ${f.name}뿐이오."`; L.t = nSide({ fid: a.fid }); }
   else { const big = pk(P, i.nearFactions(P, x => (x.prestige || 0) >= 2 && x.t !== '관', 400).concat([{ n: '이웃 고을의 큰 방회' }])); lead = '비호'; text = `${J(nm0, '이가')} 비호를 청한다. ${big.n}에 땅을 빼앗기고 쫓기는 중이다. ${J(L.name, '이가')} 무리 ${LIFE.menWord(men)}을 데리고 왔다. 받아 주면 ${big.n}의 눈 밖에 날 것이다.`; L.chaser = big.n; }
   const warn = FR.vetHint(P, L);
   const opts = [

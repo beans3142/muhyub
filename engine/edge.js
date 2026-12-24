@@ -105,7 +105,9 @@ function npcLine(P, n, e, win, spar) {
 }
 function myLine(P, n, e) {
   const gap = n.realm - P.realm, deep = deepOf(P.flags.axIns, e.k), dn = AX_INS_NAME[DEEP_OF[e.k]];
-  const pre = (deep ? `${dn}${ps(dn, '을를')} 깨친 뒤로 처음 맞는 ${gap > 0 ? '윗 경지의 ' : ''}상대였다. ` : '') + (gap > 0 && !deep ? '경지는 아래였지만, ' : '');
+  // 「깨친 뒤로 처음 맞는」은 깨친 뒤 그 갈래로 처음 풀어 쓸 때 한 번만(원장 L-A377: 수십 번 싸운 뒤에도 「처음」)
+  const df = P.flags.deepFirst || (P.flags.deepFirst = {}), first = !!deep && !df[e.k]; if (first) df[e.k] = P.year;
+  const pre = (first ? `${dn}${ps(dn, '을를')} 깨친 뒤로 처음 맞는 ${gap > 0 ? '윗 경지의 ' : ''}상대였다. ` : '') + (gap > 0 && !first ? '경지는 아래였지만, ' : '');
   return {
     외공: `${pre}${n.name}의 칼이 내 몸에 닿고도 박히지 않았다. 외공이 극에 달해 있었다. ${n.name}의 눈이 흔들렸다.`,
     내공: `${pre}경지의 바닥을 한참 넘어 쌓은 내공이 손바닥에 실렸다. 맞부딪칠 때마다 ${n.name}의 몸이 밀려났다.`,
