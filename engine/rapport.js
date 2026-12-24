@@ -11,6 +11,7 @@
 // 7. 인연 카드: 함께 겪은 일 연대기와 「요즘 사이」 한 줄(RP.cardHtml).
 (function () {
 const RP = LIFE.RP = {};
+const G = typeof window !== 'undefined' ? window : globalThis;
 const I = () => LIFE._in;
 const pk = (P, l) => l[Math.floor(P.R() * l.length)];
 const J = (w, p) => I().J(w, p);
