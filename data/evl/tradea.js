@@ -47,29 +47,32 @@ K.ctx = (job, o) => (P, t) => {
 K.act = (job, id, o, list) => {
   A[id] = {
     trade: o.kid || o.any ? null : job, home: o.kid ? job : null, marks: o.marks || [], gap: o.gap == null ? 2 : o.gap, max: o.max || list.length, ctx: K.ctx(job, o),
-    happen: list.map(h => Object.assign({}, h, {
-      main: h.main || 'who',
-      w: c => {
-        if (h.after && !c.did(h.after) && c.P._actForce !== h.id) return 0;
-        const cs = Object.values(h.cast || {}); if (cs.includes('elder') && !c.E) return 0;
-        if (cs.includes('kid') && !c.kidB || cs.includes('mate') && !c.mate || cs.includes('appr') && !c.appr) return 0;
-        if (h.age && (c.age < h.age[0] || c.age > h.age[1])) return 0;
-        if (h.rung && (c.rung < h.rung[0] || c.rung > h.rung[1])) return 0;
-        if (h.if && !h.if(c)) return 0;
-        if (c.F('ev_rest') && REST[job] && !h.rest) return 0; // 그만두고 나온 뒤에는 자리에 있어야 겪는 일이 오지 않는다
-        return (h.from || []).includes(c.from) ? 8 : h.only ? 0.01 : 1;
-      },
-      prep: c => {
-        for (const [k, v] of Object.entries(h.cast || {})) {
-          if (v === 'elder') { const [b, w] = c.E; c.cast[k] = typeof b === 'function' ? b() : b; c.label[k] = w; }
-          else if (v === 'kid' || v === 'mate' || v === 'appr') { c.cast[k] = v === 'kid' ? c.kidB : v === 'mate' ? c.mate : c.appr; c.label[k] = c.cast[k].name; }
-          else { const [role, q = {}] = v, n = q.tk ? K.who(c.P, q.tk, role, q) : K.make(c.P, role, q); c.cast[k] = n; c.label[k] = q.as || (q.tk ? n.name : role); }
-        }
-        if (h.prep) h.prep(c);
-      },
-    })),
+    happen: list.map(K.hap(job)),
   };
 };
+// 이미 있는 묶음에 장면을 더한다(tradea8~10)
+K.add = (job, id, list) => { const a = A[id]; a.happen.push(...list.map(K.hap(job))); a.max += list.length; };
+K.hap = job => h => Object.assign({}, h, {
+  main: h.main || 'who',
+  w: c => {
+    if (h.after && !c.did(h.after) && c.P._actForce !== h.id) return 0;
+    const cs = Object.values(h.cast || {}); if (cs.includes('elder') && !c.E) return 0;
+    if (cs.includes('kid') && !c.kidB || cs.includes('mate') && !c.mate || cs.includes('appr') && !c.appr) return 0;
+    if (h.age && (c.age < h.age[0] || c.age > h.age[1])) return 0;
+    if (h.rung && (c.rung < h.rung[0] || c.rung > h.rung[1])) return 0;
+    if (h.if && !h.if(c)) return 0;
+    if (c.F('ev_rest') && REST[job] && !h.rest) return 0; // 그만두고 나온 뒤에는 자리에 있어야 겪는 일이 오지 않는다
+    return (h.from || []).includes(c.from) ? 8 : h.only ? 0.01 : 1;
+  },
+  prep: c => {
+    for (const [k, v] of Object.entries(h.cast || {})) {
+      if (v === 'elder') { const [b, w] = c.E; c.cast[k] = typeof b === 'function' ? b() : b; c.label[k] = w; }
+      else if (v === 'kid' || v === 'mate' || v === 'appr') { c.cast[k] = v === 'kid' ? c.kidB : v === 'mate' ? c.mate : c.appr; c.label[k] = c.cast[k].name; }
+      else { const [role, q = {}] = v, n = q.tk ? K.who(c.P, q.tk, role, q) : K.make(c.P, role, q); c.cast[k] = n; c.label[k] = q.as || (q.tk ? n.name : role); }
+    }
+    if (h.prep) h.prep(c);
+  },
+});
 // 선택지: o 그대로 일어난다 · ck 판정으로 갈린다. 결과의 fx는 원래 사건의 ok·bad 크기를 따른다
 const pack = (c, x) => typeof x === 'function' ? pack(c, x(c)) : Array.isArray(x) ? { beats: x[0], fx: x[1] || [], next: x[2] } : x;
 K.o = (id, t, res, x) => Object.assign({ id, t, res: c => pack(c, res) }, x);
@@ -124,7 +127,7 @@ const MASTER2 = { title: '빈 불', main: 'who', open: ['노인은 재를 헤집
   ] };
 
 act('smith', 'tr_sm_r0_senior', SM, [
-  { id: 'senior', title: '붉은빛을 묻는 선배', from: ['tr_sm_r0_senior', 'tr_sm_r0_wage'], rung: [0, 1], age: [15, 30], cast: { elder: 'elder', who: ['선배 대장장이', { tk: 'sm_senior', age: [24, 31], sex: 'm' }] },
+  { id: 'senior', title: '붉은빛을 묻는 선배', from: ['tr_sm_r0_senior'], rung: [0, 1], age: [15, 30], cast: { elder: 'elder', who: ['선배 대장장이', { tk: 'sm_senior', age: [24, 31], sex: 'm' }] },
     open: ['장에 나갔던 낫 두 자루가 되돌아왔다. 벼 한 마지기를 못 베고 날이 말렸다고 했다. {elder|이가} 두 자루를 모루 위에 나란히 놓았다.', ['elder', '', '누가 쳤느냐.'], '나보다 세 해 먼저 들어온 {who|이가} 치는 것을 나는 숯을 나르며 보았다. 쇠가 아직 감빛인데 꺼내 두드렸다. {who|은는} 바닥만 내려다보고 있었다.'],
     opts: c => [
       o('truth', '선배가 쳤다고 말한다', [['{elder|은는} 고개를 끄덕이고 낫을 불에 도로 넣었다. {who|은는} 그날 말없이 숯을 날랐다.', '밤에 바닥에 누웠는데 {who|이가} 벽을 보고 말했다.', ['who', '', '불을 오래 봐서 그런가. 붉은 게 다 같은 붉은색이야. 이제 아셨으니 나가라 하시겠지.']], ['skill+10'], { title: '벽 쪽의 목소리', main: 'who', open: ['대장장이가 쇠 빛을 못 가리면 화로 앞에 설 수 없다. {who|은는} 등을 돌린 채 숨소리만 냈다.'], opts: c => [
@@ -284,7 +287,7 @@ act('smith', 'tr_sm_g4a', SM, [
 ]);
 
 act('smith', 'tr_sm_r1_neighbor', SM, [
-  { id: 'half', title: '반값 낫', from: ['tr_sm_r1_neighbor', 'tr_sm_a25_rush', 'tr_sm_hi_harvest'], rung: [1, 3], cast: { who: RIV },
+  { id: 'half', title: '반값 낫', from: ['tr_sm_r1_neighbor'], rung: [1, 3], cast: { who: RIV },
     open: c => [c.from === 'tr_sm_hi_harvest' ? '비가 때맞춰 온 해였다. 추수를 앞두고 낫이 날개 돋친 듯 나갔다. 그런데 셋째 장날부터 내 좌판 앞이 비었다.' : '장날인데 내 좌판 앞이 비었다.', '건너편에서 {who|이가} 낫을 반값에 팔고 있었다. 한 자루 사 와서 날을 손톱으로 긁어 보았다. 무른 쇠다. 가을걷이도 못 넘긴다.', '고개를 드니 {who|이가} 이쪽을 보고 있었다. 소매가 숯검정이 아니라 누런 흙으로 더러웠다. 숯 대신 토탄을 때는 집 소매다.'],
     opts: c => [
       ck('show', '두 낫으로 장작을 패 보인다', '근력', 48,
@@ -315,7 +318,7 @@ act('smith', 'tr_sm_r1_neighbor', SM, [
       o('trap', '창 말고 덫을 쳐 주겠다고 한다', [[['who', '영감의 웃음이 걷혔다.', '덫은 기다리는 놈이 쓰는 거야. 난 쫓는 놈이고.'], '그래도 덫 다섯 개를 쳐서 지게에 얹어 주었다. 영감은 돌아보지 않고 눈길로 올라갔다.', '이듬해 첫눈에 영감이 다시 왔다. 지게에 여우 가죽이 넷 있었다.', ['who', '', '하나 더 쳐 주게. 이번엔 큰 걸로.']], ['skill+12', 'wealth+8', 'rel:단골']]),
       o('old', '이제 산에 그만 가시라고 한다', [[['who', '', '산에 안 가면 내가 뭘 하나.'], '대답할 말이 없었다. 부탁한 창을 그대로 쳐 주었다. 영감은 그 창을 메고 갔다.', '봄에 사냥꾼들이 눈 녹은 골짜기에서 그 창을 찾아왔다. 창만 찾았다고 했다. 대장간 벽에 걸어 두었다.'], ['skill+10', 'grow:정신력:0.02']]),
     ] },
-  { id: 'iron', title: '쇠가 없는 달', from: ['tr_sm_lo_iron', 'tr_sm_lo_debt', 'tr_sm_r2_partner', 'tr_sm_mu_toll'], rung: [1, 3], age: [20, 62], cast: { who: ['쇠 장수', { tk: 'sm_iron', age: [40, 52], sex: 'm' }] },
+  { id: 'iron', title: '쇠가 없는 달', from: ['tr_sm_lo_iron'], rung: [1, 3], age: [20, 62], cast: { who: ['쇠 장수', { tk: 'sm_iron', age: [40, 52], sex: 'm' }] },
     open: c => ['관에서 쇠를 사사로이 팔지 못하게 막았다. 철방 앞에 줄을 섰다가 빈손으로 돌아온 것이 세 번이다. 줄 앞쪽 사람들은 소매에서 무언가를 꺼내 서리에게 건넸다.', '그날 밤 쇠 장수 {who|이가} 뒷문을 두드렸다. 수레는 거적으로 덮여 있었다.', ['who', '', '값은 예전대로 받겠소. 어디서 났는지만 묻지 마시오.'], c.poor ? '숯값 외상이 밀려 있었다. 이달에 일을 못 하면 모루를 내주어야 한다.' : '맡아 둔 주문이 한 줄이다. 화로는 열흘째 식어 있었다.'],
     opts: c => [
       ck('look', '거적을 들춰 쇠부터 본다', '수읽기', 50,
@@ -396,7 +399,7 @@ act('smith', 'tr_sm_lo_hand', SM, [
       c.appr && o('appr', '도제에게 망치를 맡기고 말로 시킨다', [['말로 하자니 내가 무엇을 하던 사람인지 나도 몰랐다. 거기, 아니, 조금 더, 하다가 소리를 질렀다. {appr|이가} 망치를 내려놓고 말했다.', ['appr', '', '사부는 언제 치는지 안 말하고 치라고만 하세요.'], '그날부터 속으로 세던 박자를 입으로 세었다. 다섯 자루가 다 나갔을 때 손도 거의 붙어 있었다.'], ['hurt:경상', 'skill+20', 'bond+15'] ], { on: 'appr' }),
     ].filter(Boolean),
     prep: c => { c.cast.appr = c.appr; if (c.appr) c.label.appr = c.appr.name; } },
-  { id: 'eyes', title: '감빛과 앵두빛', from: ['tr_sm_a40_eyes', 'tr_sm_lo_cough'], rung: [1, 5], age: [42, 68], cast: {},
+  { id: 'eyes', title: '감빛과 앵두빛', from: ['tr_sm_a40_eyes'], rung: [1, 5], age: [42, 68], cast: {},
     open: c => [c.F('tr_sm_twohand') ? '젊어서 빛을 못 가리던 선배가 있었다. 요즘 그 등이 자꾸 떠오른다.' : '달군 쇠를 꺼내 놓고 망치를 못 내렸다.', '쇠가 감빛인지 앵두빛인지 알 수 없었다. 화로 옆에 등잔을 걸면 더 헷갈렸다. 이달에 담금질을 두 번 늦었다. 손님은 아직 모른다. 겨울이면 쇳가루 섞인 가래도 나온다.', '문밖에 찾으러 온 손님이 앉아 있었다. 날에 손을 대 보니 무르다. 겉으로는 티가 나지 않는다.'],
     opts: c => [
       ck('ear', '손님을 돌려보내고 눈을 감은 채 쇠 소리를 듣는다', '수읽기', 52,
@@ -416,7 +419,7 @@ act('smith', 'tr_sm_re1', Object.assign({ marks: ['tr_smith_fall'], gap: 1 }, SM
         [['화로가 끝내 고르게 달지 않았다. 반을 헐고 다시 쌓는 동안 쌀이 떨어졌다. 노인이 말없이 제 쌀독에서 한 되씩 퍼다 놓았다.', '낫 하나를 팔 때까지 반년이 걸렸다. 그래도 문은 열었다.'], ['biz+1', 'wealth-30', 'skill+10', 'unmark:tr_smith_fall', 'bond+10']]),
       o('both', '세 대신 둘이 같이 하자고 한다', [[['who', '노인이 제 떨리는 손을 내려다보았다.', '이걸로 뭘 하나.'], ['me', '', '쇠를 고르십시오. 불은 제가 보겠습니다.'], '노인은 쇠를 두드려 듣고, 나는 쳤다. 노인의 옛 손님과 내 옛 손님이 한 문으로 들어왔다. 겨울이 되자 노인은 떨리는 손으로 숯값을 깎는 일까지 맡았다. 나보다 잘했다.'], ['biz+1', 'rel:동업자', 'unmark:tr_smith_fall', 'skill+8']]),
     ] },
-  { id: 'son', title: '부러지지 않은 칼', from: ['tr_sm_re2', 'tr_sm_re1'], if: c => c.F('tr_smith_fall') && c.rung >= 1, cast: { who: ['옛 손님', { age: [46, 58], sex: 'm', d: [1, 2] }] },
+  { id: 'son', title: '부러지지 않은 칼', from: ['tr_sm_re2'], if: c => c.F('tr_smith_fall') && c.rung >= 1, cast: { who: ['옛 손님', { age: [46, 58], sex: 'm', d: [1, 2] }] },
     open: ['손님이 끊긴 지 한 해가 넘었다. 망치에 녹이 슬지 않게 기름만 먹이고 있었다. 머리가 희끗한 사내가 들어와 칼 한 자루를 내밀었다.', '내가 젊어서 친 칼이었다. 접은 수도 모자라고 등도 비뚤었다. 부끄러워 눈을 돌렸다.', ['who', '', '열여섯 해를 찼소. 이가 네 번 나가고 한 번도 안 부러졌소. 내 아들 것도 당신이 쳐 주시오. 남들이 뭐라든.']],
     opts: c => [
       ck('soul', '그 자리에서 불을 피운다', '정교', 52,
@@ -535,7 +538,7 @@ act('smith', 'tr_sm_ar1', Object.assign({ marks: ['tr_smith_army'] }, SM), [
 ]);
 
 act('smith', 'tr_sm_hi_general', SM, [
-  { id: 'general', title: '장군의 굳은살', from: ['tr_sm_hi_general', 'tr_sm_hi_wedding'], rung: [3, 5], if: c => c.fame >= 1, cast: { who: ['장군의 부관', { as: '부관', age: [32, 44], sex: 'm', d: [2, 3] }], gen: ['장군', { age: [56, 64], sex: 'm', d: [3, 4] }] },
+  { id: 'general', title: '장군의 굳은살', from: ['tr_sm_hi_general'], rung: [3, 5], if: c => c.fame >= 1, cast: { who: ['장군의 부관', { as: '부관', age: [32, 44], sex: 'm', d: [2, 3] }], gen: ['장군', { age: [56, 64], sex: 'm', d: [3, 4] }] },
     open: ['장군의 부관이 금붙이 상자를 열어 보였다. 말 위에서 쓰실 무거운 칼을 석 달 안에 치라고 했다.', ['who', '', '무거울수록 좋소. 장군께서는 젊어서부터 남들이 못 드는 칼을 쓰셨소.'], '장군은 예순이 가깝다고 들었다. 무거운 칼을 바라는 것이 장군인지 부관인지 알 수 없었다.'],
     opts: c => [
       ck('hand', '장군의 손을 직접 보고 치겠다고 한다', '위압', 58,
@@ -563,7 +566,7 @@ act('smith', 'tr_sm_hi_general', SM, [
 ]);
 
 act('smith', 'tr_sm_mu_sect', SM, [
-  { id: 'sect', title: '한쪽 편의 칼', from: ['tr_sm_mu_sect', 'tr_sm_fa_clan'], rung: [3, 5], cast: { who: ['문파 장로', { as: '장로', age: [55, 66], sex: 'm', d: [3, 4] }], boy: ['젊은 검수', { as: '검수', age: [19, 25], sex: 'm', d: [1, 2] }] },
+  { id: 'sect', title: '한쪽 편의 칼', from: ['tr_sm_mu_sect'], rung: [3, 5], cast: { who: ['문파 장로', { as: '장로', age: [55, 66], sex: 'm', d: [3, 4] }], boy: ['젊은 검수', { as: '검수', age: [19, 25], sex: 'm', d: [1, 2] }] },
     open: ['산 위 문파의 장로가 쌀 백 섬 문서를 내놓았다. 해마다 대겠으니 병기고를 맡아 달라고 했다.', ['who', '', '다만 우리와 원수진 집에는 칼을 대지 마시오. 그것뿐이오.'], '문밖 평상에는 바로 그 원수 문파의 검수가 앉아 있었다. 맡긴 칼을 찾으러 온 참이다. 장로의 제자들이 그를 알아보고 칼자루에 손을 얹었다.'],
     opts: c => [
       ck('both', '검수의 칼부터 내주고 문서는 도로 민다', '의지', 56,
@@ -574,7 +577,7 @@ act('smith', 'tr_sm_mu_sect', SM, [
         [['한 합이었다. 제자의 검이 미끄러지며 옆으로 흘렀다. 장로가 눈을 가늘게 떴다.', ['who', '', '저 칼이 저 문파 검로에 맞춘 것이 아니군.'], ['me', '', '쓰는 사람 손에 맞췄습니다. 문파는 묻지 않습니다.'], '조건 없는 문서를 새로 썼다. 검수는 칼을 찾아 다른 길로 돌아갔다.'], ['wealth+250', 'fame+200']],
         [['손목이 저려 칼을 놓쳤다. 제자들이 웃었다. 장로는 웃지 않고 문서를 거두었다. 검수가 떨어진 칼을 주워 말없이 닦아 갔다.'], ['fame-30', 'skill+10']]),
     ].filter(Boolean) },
-  { id: 'duel', title: '비무 칼 두 자루', from: ['tr_sm_mu_duel', 'tr_sm_fa_crowd'], rung: [2, 5], cast: { who: ['세가 공자', { as: '공자', age: [20, 27], sex: 'm', d: [2, 3] }], sv: ['건넛집 하인', { as: '하인', age: [35, 48], sex: 'm' }] },
+  { id: 'duel', title: '비무 칼 두 자루', from: ['tr_sm_mu_duel'], rung: [2, 5], cast: { who: ['세가 공자', { as: '공자', age: [20, 27], sex: 'm', d: [2, 3] }], sv: ['건넛집 하인', { as: '하인', age: [35, 48], sex: 'm' }] },
     open: ['고을 두 집안이 보름 뒤 비무를 한다. 동쪽 집 공자가 와서 칼을 맞췄다. 이튿날 서쪽 집 하인이 와서 제 주인 것도 맞췄다. 그러고는 은자 주머니를 하나 더 밀었다.', ['sv', '', '저쪽 칼에 실금 하나만, 딱 하나만 남겨 주십시오. 저도 이런 말 하기 싫습니다. 저 도련님도 좋은 분이세요. 저한테 떡도 주셨어요. 그런데 우리 도련님은 지시면 안 됩니다. 지시면 제가, 정말로요.'], '하인의 귀밑에 맞은 자국이 있었다. 시킨 사람이 도련님은 아닌 듯했다.'],
     opts: c => [
       ck('same', '주머니를 돌려주고 두 칼을 똑같이 친다', '정교', 55,
@@ -586,7 +589,7 @@ act('smith', 'tr_sm_mu_sect', SM, [
 ]);
 
 act('smith', 'tr_sm_mu_wounded', SM, [
-  { id: 'chain', title: '쇠사슬을 찬 사람', from: ['tr_sm_mu_wounded', 'tr_sm_in_watch'], rung: [1, 5], cast: { who: ['쇠사슬을 찬 사내', { as: '사내', age: [28, 45], sex: 'm', d: [1, 3] }] },
+  { id: 'chain', title: '쇠사슬을 찬 사람', from: ['tr_sm_mu_wounded'], rung: [1, 5], cast: { who: ['쇠사슬을 찬 사내', { as: '사내', age: [28, 45], sex: 'm', d: [1, 3] }] },
     open: ['한밤에 문틈으로 쇳소리가 들어왔다. 두 손이 사슬에 묶인 사내가 문에 기대어 있었다. 옷이 피에 젖었다.', ['who', '', '이걸 끊어 주시오. 말은 나중에 하겠소.'], '사슬 고리에 관아 낙인이 있었다. 고리를 손으로 굴려 보았다. 낙인이 얕다. 관아 쇠는 불에 달궈 찍는데 이건 정으로 쪼았다.'],
     opts: c => [
       ck('cut', '모루에 손을 올리게 하고 사슬을 끊는다', '근력', 50,
@@ -650,7 +653,7 @@ act('smith', 'tr_sm_old_master', SM, [
 ]);
 
 act('smith', 'tr_sm_ar_test', SM, [
-  { id: 'grip', title: '세 번째 초식에서 떨리는 칼', from: ['tr_sm_ar_test', 'tr_sm_ar_qi'], rung: [2, 5], if: c => c.arts, cast: {},
+  { id: 'grip', title: '세 번째 초식에서 떨리는 칼', from: ['tr_sm_ar_test'], rung: [2, 5], if: c => c.arts, cast: {},
     open: ['다 친 칼을 들고 뒷마당에 나가 배운 초식을 그어 보았다. 무공을 익힌 뒤로 생긴 버릇이다. 세 번째 초식에서 칼끝이 떨렸다. 전에는 손이 서툴러 그런 줄 알았다. 오늘은 칼이 떠는 것이 느껴졌다.', '떨림을 따라 손을 올리니 날밑에서 한 뼘 위였다. 거기 쇠가 조금 뭉쳐 있다. 겉으로는 아무 표도 없다.'],
     opts: c => [
       ck('file', '뭉친 자리를 갈아 내고 다시 긋는다', '정교', 52,
