@@ -437,6 +437,10 @@ function verbStem(label) {
   if (/는$/.test(w) && w.length >= 2) w = w.slice(0, -1); // 받는다 → 받
   else { const l = syl(w.slice(-1)); if (!l || l.jong !== 4) return null; w = w.slice(0, -1) + mk(l.cho, l.jung, 0); } // 구한다 → 구하
   if (!w || /(있|없|이|드|노)$/.test(w)) return null; // 든다(들다)·논다(놀다)는 ㄹ이 빠진 꼴이라 줄기를 못 찾는다
+  // 한 글자 줄기의 ㄹ 탈락은 되살린다. 연다→열, 운다→울(원장 L-A289: 「연다」가 「여려 했지만」으로 깨졌다). 갈피를 못 잡는 꼴(산다·안다·신다·판다)은 쓰지 않는다
+  const LD = { 여: '열', 우: '울', 미: '밀', 무: '물', 거: '걸', 떠: '떨', 부: '불', 비: '빌' };
+  if (LD[w]) w = LD[w]; else if (/^(사|아|시|파)$/.test(w)) return null;
+  else if (/다$/.test(w)) w = w.slice(0, -1) + '달'; // 매단다→매달
   return { head: m[1], st: w };
 }
 function pastOf(v) {
