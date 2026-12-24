@@ -42,7 +42,8 @@ const near = b => b.alive !== false && !b.gone && !b.captive && !b.missing;
 const TREL = new Set(['사부', '도제', '맞수', '동업자', '단골']);
 const known = (P, rel) => { const l = (P.bonds || []).filter(b => near(b) && (b.rels || []).includes(rel) && !(TREL.has(rel) && b.trade && b.trade !== P.career && b.trade !== 1)); return rel === '자식' ? l.filter(b => (b.age || 0) >= 14).sort((a, b) => (b.age || 0) - (a.age || 0))[0] || l[0] || null : l.length ? l[Math.floor(P.R() * l.length)] : null; };
 function S(id, d) {
-  const sc = d.sc || [d], all = new Set([id].concat(d.from || [], ...sc.map(x => x.src || [])));
+  const up = {}; for (const k of ['call', 'who', 'ex', 'kn', 'role', 'w']) if (d.sc && d[k] !== undefined) up[k] = d[k]; // 묶음에 적은 상대는 장면이 물려받는다
+  const sc = d.sc ? d.sc.map(x => Object.assign({}, up, x)) : [d], all = new Set([id].concat(d.from || [], ...sc.map(x => x.src || [])));
   L[id] = ['새로']; for (const x of all) if (x !== id) L[x] = ['합침', id];
   const kid = d.kid || /_k\d?_|^hk_|^dk_(pulse|night|ledger|fake)/.test(id); A[id] = { trade: kid || d.any ? null : G.TRB.job, home: kid ? G.TRB.job : null, marks: d.marks || [], max: d.max || sc.length, gap: d.gap || 2,
     ctx(P, t) {
