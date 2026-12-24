@@ -91,6 +91,7 @@ const homeKin = (P, n) => !n.apart && !n.missing && n.home && n.home === P.place
 /* after: 일을 함께 치른 끝에 붙는 말. 만날 때 하는 인사(「오랜만이네」「어, 왔냐」)는 뺀다(2026-12-17 정독: 석 달 빚을 함께 갚은 끝에 「오랜만이네.」) */
 const GREET = /왔냐|오랜만|왔어\?|오셨습니까|다녀오셨|일어났느냐|또 너냐|무슨 일이십니까|왜 왔어|할 말 (없으면|있으면)|얼굴 보기 힘들|아는 척하지|어찌 지내나|별일 없지|평안하셨|^"…뭐야|^"…예\."|피곤하다|물 좀 길어|어디 갔다 왔느냐|손 씻고|늦었잖아|밥은\?|이번엔 오래 있어|수련은 하고 있느냐|손 내밀어 봐라|무엇을 익히느냐|무엇을 배웁니까|뭘 합니까/;
 function voice(P, n, after) {
+  if (after && LIFE.NV && (n.bond || 0) >= 20) { const w = LIFE.NV.word(P, n, '옛_정'); if (w) return w; } /* 함께 일을 치른 끝의 한마디는 그 사람의 성격대로(data/say/old.js) */
   if (after) { const v = voice(P, n); if (!GREET.test(v)) return v; const v2 = voice(P, n); return GREET.test(v2) ? '' : v2; }
   const s = stage(n); let pool;
   if (homeKin(P, n)) { const pool = HOME_VOICE[has(n, ['형제자매']) ? 'sib' : 'parent'][s], c = has(n, ['형제자매']) ? '' : (s >= 2 ? P.name : ''); const l = pk(P, pool.filter(l => c || !l.includes('{c}'))); return c ? l.replace(/\{c\}/g, c) : l; }
@@ -684,7 +685,7 @@ const TRAVEL = [
     s: (P, c) => `비를 피해 들어간 동굴 안쪽에 백골 하나와 기름 먹인 비급 한 권이 있었다. 초식 하나뿐인 얇은 책이다. ${c.name}의 눈이 빛났다.`,
     o: [
       { t: '둘이 함께 익힌다', h: '이해', go: function* (P, c) { if (ok(P, '이해', 50)) { say(P, '한 달 동안 동굴에 머물며 둘이 함께 구결을 풀었다. 한 사람이 막히면 다른 사람이 뚫었다. 마지막 날 둘이 같은 초식을 동시에 펼쳤다.', 'ok'); const g = growTogether(P, c, 0.5); if (g != null) say(P, `${J(c.name, '이가')} ${I().REALMS[c.realm]}에 올랐다. "네 덕이다."`, 'ok'); yield* fx(P, ['grow:이해', 'bond+12', 'real+5'], c); } else { say(P, '구결이 어려웠다. 둘이 머리를 싸매다 결국 책을 덮었다. 그래도 그 한 달은 즐거웠다.', 'muted'); yield* fx(P, ['bond+8'], c); } } },
-      { t: '동료에게 양보한다', go: function* (P, c) { say(P, `"네가 가져라. 네 칼에 더 맞다." ${J(c.name, '이가')} 한참 책을 쥐고 있다가 고개를 숙였다. ${voice(P, c)}`); const g = growTogether(P, c, 0.6); if (g != null) say(P, `반년 뒤 ${J(c.name, '이가')} ${I().REALMS[c.realm]}에 올랐다.`, 'ok'); yield* fx(P, ['bond+15'], c); } },
+      { t: '동료에게 양보한다', go: function* (P, c) { say(P, `"네가 가져라. 네 칼에 더 맞다." ${J(c.name, '이가')} 한참 책을 쥐고 있다가 고개를 숙였다. ${voice(P, c, 1)}`); const g = growTogether(P, c, 0.6); if (g != null) say(P, `반년 뒤 ${J(c.name, '이가')} ${I().REALMS[c.realm]}에 올랐다.`, 'ok'); yield* fx(P, ['bond+15'], c); } },
       { t: '내가 갖겠다고 한다', go: function* (P, c) { const s = sideC(c); if ((s === '사' || s === '마') && (c.bond || 0) < 60 && !has(c, LOVE.concat(['제자', '자식'])) && P.R() < 0.5) { say(P, `${J(c.name, '이가')} 웃으며 고개를 끄덕였다. 이튿날 새벽, 그와 비급이 함께 사라졌다.`, 'ng'); I().gainTrait(P, '배신의 상처', `${J(c.name, '이가')} 비급을 들고 사라졌다.`); P.comp = null; c.rels = c.rels.filter(r => !PEER.includes(r)); yield* fx(P, ['bond-40', 'rel:원수'], c); } else { say(P, `${J(c.name, '이가')} 입을 삐죽였다. "그래, 네가 먼저 봤으니까." 며칠 동안 말이 줄었다.`, 'muted'); yield* fx(P, ['bond-6', 'real+5'], c); } } },
     ] },
   { k: 'fame', title: '나뉜 이름',
@@ -763,7 +764,7 @@ function reveal(P, c) {
 }
 function* stayAsk(P, c) {
   const t = c.trust || 0;
-  const text = `${J(c.name, '과와')} 함께 넘긴 일이 벌써 ${LIFE.timesWord(c.trips)}이다. ${t >= 40 ? '이제 등을 맡기는 데 생각이 필요 없다.' : t >= 20 ? '조금씩 서로를 알 것 같다.' : '아직 서로 모르는 것이 많다.'} 갈림길에서 ${J(c.name, '이가')} 물었다. ${voice(P, c)} ${(m => m === '사부님' || m === '대장' || m === '아가씨' || /주$|장문인|문주/.test(m) ? `"…앞으로도 모시고 다녀도 되겠습니까?"` : (c.age || P.age) - P.age >= 12 ? `"…그래서, 계속 같이 가겠느냐?"` : `"…그래서, 계속 같이 갈 거야?"`)(callMe(P, c))}`;
+  const text = `${J(c.name, '과와')} 함께 넘긴 일이 벌써 ${LIFE.timesWord(c.trips)}이다. ${t >= 40 ? '이제 등을 맡기는 데 생각이 필요 없다.' : t >= 20 ? '조금씩 서로를 알 것 같다.' : '아직 서로 모르는 것이 많다.'} 갈림길에서 ${J(c.name, '이가')} 물었다. ${(m => m === '사부님' || m === '대장' || m === '아가씨' || /주$|장문인|문주/.test(m) ? `"…앞으로도 모시고 다녀도 되겠습니까?"` : (c.age || P.age) - P.age >= 12 ? `"…그래서, 계속 같이 가겠느냐?"` : `"…그래서, 계속 같이 갈 거야?"`)(callMe(P, c))}`;
   yield* ask(P, '동행', text, c, [
     { t: '계속 함께 간다', h: '신뢰와 정이 쌓이고, 함께 겪는 일이 이어진다', go: function* (P, c) { say(P, `"당연하지." ${J(c.name, '이가')} 피식 웃고 앞서 걸었다.`); yield* fx(P, ['bond+5'], c); c.trust += 5; } },
     // 2026-12-09 선택지 세분화: 같이 간다/헤어진다 둘뿐이던 갈림길에 믿음·살림·내 처지로 열리는 길
