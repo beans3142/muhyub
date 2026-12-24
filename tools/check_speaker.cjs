@@ -7,6 +7,7 @@ const fs = require('node:fs'), vm = require('node:vm'), path = require('node:pat
 process.chdir(path.join(__dirname, '..'));
 const target = path.resolve(process.argv[2] || 'tools/check_tone.cjs'); process.argv.splice(1, 2, target);
 function hook() {
+const L = fs.readFileSync('ui/core.js', 'utf8').split(/\r?\n/);
 const a=L.findIndex(x=>x.startsWith('const SPK_ROLES')),b=L.findIndex((x,i)=>i>a&&x.startsWith('function dlg('));let e=b;while(L[e]!=='}')e++;
 const spk=vm.runInNewContext('(()=>{'+L.slice(a,e+1).join('\n')+';return dlg;})()',{});
 const S=LIFE.ACT,r0=S.render,bad=new Map();let N=0,miss=0;
