@@ -646,6 +646,13 @@ function v2PlayerYear(P, put, closed) {
     if (mo <= (mo0 || 1)) i.say(P, newsLine(P, e, how), 'world', mo); else P.v2.newsQ.push({ y: P.year, mo, t: newsLine(P, e, how) }); // 아직 오지 않은 달의 소식은 그달에 적는다
   }
   P.month = mo0;
+  // 「천기를 읽음」은 이듬해 큰 사건의 기미를 한 해 먼저 읽는다. 무엇이 일어날지는 말하지 않고 어느 땅인지만 짚는다(원장 L-A387)
+  if (P.age >= 10 && i.hasTrait && i.hasTrait(P, '천기를 읽음') && P.v2.omenY !== P.year) {
+    P.v2.omenY = P.year;
+    const sd = mySide(P), nx = BIG.find(e => e.y === P.year + 1 && X.firedSet[e.id] == null && !X.skipped[e.id] && !condFail(w, e) && ((e.to || []).includes('all') || (sd && (e.to || []).includes(sd)) || (e.to || []).includes(P.region)));
+    const pl = nx && G.PLACES2[nx.at];
+    if (pl) i.say(P, pl.r === P.region ? '별자리가 어지럽게 기울었다. 이듬해 내가 사는 이 땅에 큰일이 닥칠 것 같다.' : `별자리가 ${pl.r} 쪽으로 어지럽게 기울었다. 이듬해 그쪽에 큰일이 일 것 같다.`, 'world', mo0 || 1);
+  }
   peerIntro(P, X);
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/leadev.js)
   if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/partings.js)

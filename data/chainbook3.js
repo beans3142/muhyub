@@ -109,7 +109,6 @@ CH.war = {
     S.v.foe = S.v.foe || (side === '마' ? '무림맹' : '마교');
     S.v.txt = S.v.txt || '';
     S.v.front = pick(P, ['구강 나루', '형산 아래 들판', '무한 남쪽 고개', '신양 관도', '장사 외곽의 갈대밭', '양양 성 밖']);
-    S.v.foeUnit = side === '마' ? pick(P, ['검대', '순찰대', '선봉대']) : pick(P, ['혈랑대', '흑귀대', '선봉대']);
     S.v.rankTxt = mem && G.LIFE.rankName ? `${f.n} ${G.LIFE.rankName(P)}인` : '';
     S.v.unit = Math.max(8, i.squadOf(P) + Math.floor(P.R() * 8));
     S.v.unit0 = S.v.unit;
@@ -119,7 +118,11 @@ CH.war = {
     S.v.score = 0;
     const foeT = side === '마' ? '정파' : '마교';
     const ff = (G.FACTIONS || []).find(f => f.n === S.v.foe);
-    if (ff && ff.t === '정' && /혈랑|흑귀/.test(S.v.foeUnit)) S.v.foeUnit = pick(P, ['검대', '순찰대', '선봉대']); // 정파끼리 붙은 전쟁에서 저쪽 정파 무리가 혈랑대로 나왔다(2026-12-09)
+    // 저쪽 부대 이름은 저쪽 세력의 결을 따른다: 정파는 검대·순찰대, 마교는 혈랑대·마검대, 사도련·사파는 흑귀대·흑살대. 마교와 사도련이 한 표를 쓰지 않는다(원장 L-A408. 2026-12-09: 정파끼리 붙은 전쟁에서 저쪽이 혈랑대)
+    const foeT0 = ff ? ff.t : side === '마' ? '정' : '마';
+    S.v.foeUnit = pick(P, foeT0 === '마' ? ['혈랑대', '마검대', '선봉대'] : foeT0 === '사' || foeT0 === '암' ? ['흑귀대', '흑살대', '선봉대'] : ['검대', '순찰대', '선봉대']);
+    // 정파와 마교가 맞붙은 큰 싸움의 화의는 한 문파가 아니라 우리 편의 맹·교가 받는다(원장 L-A439)
+    S.v.truceBy = /정마대전/.test(S.v.txt) || !ff || ['league', 'demon'].includes(ff.lad) ? ({ 정: '무림맹', 마: '교', 사: '사도련' })[side] || null : null;
     S.v.foeFid = ff ? ff.id : null; S.v.foeBig = !ff || ['league', 'demon'].includes(ff.lad) || (ff.prestige || 1) >= 3;
     S.v.foeLad = FOE_LADS[ff ? ff.lad : (side === '마' ? 'league' : 'demon')] || FOE_LADS.sect;
     S.v.tier = myTier(P, i); S.v.foeLv = [0, 1, 3, 4][S.v.tier];
@@ -246,7 +249,8 @@ CH.war = {
     },
     heldOff: {
       title: '전쟁의 끝',
-      s: '본대는 끝내 산문을 넘지 못했다. 들것이 줄지어 내려왔다. {hq}에서 화의를 받기로 했다. 저쪽 깃발은 본산 위에 그대로 있었고, 그 밑에서 누가 이쪽을 내려다보고 있었다. 서로 욕을 하기에는 너무 멀었다.',
+      // 저쪽 본산의 문을 「산문」이라 쓰면 내 소속 말씨로 바뀌어(세가면 「본가 대문」) 남의 본산에 붙는다. 큰 전쟁의 화의는 내 문파가 아니라 우리 편의 맹·교·련이 받는다(원장 L-A439)
+      s: (P, S) => `본대는 끝내 {foe}의 본산 문턱을 넘지 못했다. 들것이 줄지어 내려왔다. ${S.v.truceBy || '{hq}'}에서 화의를 받기로 했다. 저쪽 깃발은 본산 위에 그대로 있었고, 그 밑에서 누가 이쪽을 내려다보고 있었다. 서로 욕을 하기에는 너무 멀었다.`,
       ch: [{ t: '진을 거둔다', ok: { set: { endK: 'won' }, go: 'reward', wait: 0 } }],
     },
     siege: {
