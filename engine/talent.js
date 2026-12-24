@@ -557,14 +557,16 @@ function* scoutYear(P) {
   const tal = cands.sort((a, b) => (b.fx.scout || 0) - (a.fx.scout || 0))[0];
   const heard = isProd(tal);
   const yy = tal && tal.fx.scoutYY;
+  // 내 편과 칼을 맞대는 세력의 사람은 사부로 찾아오지 않는다(마교 아이를 금의위 도지휘사가 공공연히 거두던 것, 원장 L-A424)
+  const sideFit = fid => !fid || !X.sideOk || X.sideOk(P, X.facDef(fid));
   const mk = () => {
     const fac = (tal && tal.fx.scoutFac) || (yy && YY_FAC[yy]);
     if (fac) {
-      const f = X.pk(P, fac.map(X.facDef).filter(Boolean));
+      const f = X.pk(P, fac.map(X.facDef).filter(x => x && sideFit(x.id)));
       if (f) { const n = X.makeNpc(P, `${f.n}의 장로`, [0, 0], { band: [4, 5], keep: true }); n.fid = f.id; n.org = f.n; n.age = 55 + Math.floor(P.R() * 30); X.fleshOut(P, n); return n; }
     }
     const lg = P.R() < 0.5 && X.legendNpc ? X.legendNpc(P) : null;
-    if (lg && lg.realm >= 5) { lg.age = lg.age || 60 + Math.floor(P.R() * 25); X.fleshOut(P, lg); return lg; }
+    if (lg && lg.realm >= 5 && sideFit(lg.fid)) { lg.age = lg.age || 60 + Math.floor(P.R() * 25); X.fleshOut(P, lg); return lg; }
     const n = X.makeNpc(P, X.pk(P, ['은거기인', '천하에 이름난 고수', '산중의 노고수']), [0, 0], { band: [5, 6], keep: true });
     n.age = 60 + Math.floor(P.R() * 30); X.fleshOut(P, n);
     n.epithet = n.epithet || X.pk(P, ['검성', '권왕', '천수', '일검', '무영', '청운']) + X.pk(P, ['노인', '거사', '진인', '선생']);
@@ -669,7 +671,9 @@ function* sectYear(P, cnt) {
   if (P.age >= 8 && P.age <= 35 && cls !== '병' && P.year - (P.flags.sectPillY || -99) >= 5 && P.year - (m.pillY || m.since || P.year) >= (cls === '갑' ? 5 : 7) && P.merit - (m.pillMerit || 0) >= 35) {
     m.pillY = P.year; P.flags.sectPillY = P.year; m.pillMerit = P.merit;
     const g = cls === '갑' ? (pr >= 3 ? (P.age >= 16 ? '상품' : '중품') : pr >= 2 ? '중품' : '하품') : (P.age >= 18 || (m.rank || 0) >= 2 ? (pr >= 3 ? '중품' : '하품') : pr >= 3 ? '하품' : '최하품');
-    X.say(P, `${f.n}에서 ${cls === '갑' ? '장로의 친전제자에게' : P.age >= 18 || (m.rank || 0) >= 2 ? '공을 쌓은 제자에게' : '삼대제자 가운데 눈에 띈 아이에게'} 내리는 영약을 받았다.`, 'muted');
+    // 세가는 친전제자·삼대제자가 아니라 본가·방계 자제로 부른다(방계 아이에게 「장로의 친전제자에게」가 붙던 것, 원장 L-A239)
+    const who = f.lad === 'clan' ? `${m.kind === '직계' ? '본가' : '방계'} 자제 가운데 ${cls === '갑' ? '어른들 눈에 든 이에게' : P.age >= 18 || (m.rank || 0) >= 2 ? '공을 쌓은 이에게' : '눈에 띈 아이에게'}` : cls === '갑' ? '장로의 친전제자에게' : P.age >= 18 || (m.rank || 0) >= 2 ? '공을 쌓은 제자에게' : '삼대제자 가운데 눈에 띈 아이에게';
+    X.say(P, `${f.n}에서 ${who} 내리는 영약을 받았다.`, 'muted');
     X.givePill(P, g, null, null, { fid: f.id });
   }
   // 반에 따른 병기: 갑은 열다섯에 사문의 병기, 을은 내문 이상이 되면
@@ -677,7 +681,8 @@ function* sectYear(P, cnt) {
     m.weaponGiven = P.year;
     yield* X.applyFx(P, [cls === '갑' && pr >= 3 ? 'weapon:보검' : 'weapon:명병']);
     { const wk = LIFE.ORG ? LIFE.ORG.weaponOf(f) : '검', good = cls === '갑' && pr >= 3; /* 사문이 쓰는 병기로(2026-12-09 사용자: 소림은 권·봉이다) */
-      const what = f.rel === '불' ? (good ? '대대로 내려온 철봉과 쇠 권갑을' : '손때 묻은 철봉 한 자루를') : wk === '검' ? (good ? '이름 있는 보검을' : '잘 벼린 검을') : wk === '도' ? (good ? '이름 있는 보도를' : '잘 벼린 도를') : wk === '창' ? (good ? '이름 있는 창을' : '잘 벼린 창을') : wk === '봉' ? (good ? '쇠심을 박은 봉을' : '단단한 봉을') : (good ? '쇠 권갑과 사문의 호신 패를' : '쇠 권갑 한 벌을');
+      // 외팔에게 양손 병기·권갑 한 벌을 내주지 않는다. 한 손에 맞춘 것을 내준다(원장 L-I120)
+      const what = P.traits.some(t => t.n === '외팔') ? (wk === '도' ? (good ? '한 손에 맞춰 벼린 보도를' : '한 손에 맞춰 벼린 도를') : (good ? '한 손에 맞춰 벼린 보검을' : '한 손에 맞춰 벼린 검을')) : f.rel === '불' ? (good ? '대대로 내려온 철봉과 쇠 권갑을' : '손때 묻은 철봉 한 자루를') : wk === '검' ? (good ? '이름 있는 보검을' : '잘 벼린 검을') : wk === '도' ? (good ? '이름 있는 보도를' : '잘 벼린 도를') : wk === '창' ? (good ? '이름 있는 창을' : '잘 벼린 창을') : wk === '봉' ? (good ? '쇠심을 박은 봉을' : '단단한 봉을') : (good ? '쇠 권갑과 사문의 호신 패를' : '쇠 권갑 한 벌을');
       X.say(P, `${f.n}의 ${f.rel === '불' ? '나한당' : '병기고'}에서 ${what} 내주었다. 사문의 이름을 걸고 쓰라는 뜻이다.`, 'muted'); }
   }
   // 반이 오른다: 병 → 을(기초 시험 통과·삼류), 을 → 갑(스물둘 전에 일류, 또는 대련 두 번 승리)

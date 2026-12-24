@@ -114,7 +114,8 @@ function* grant(P, d) {
   const same = (P.estate || []).find(x => !x.lost && x.n === o.n); // 같은 것을 또 내리면 몫을 늘린다
   const envoy = i.makeNpc(P, d.src === 'court' ? '조정의 사신' : `${from}의 집사`, [-2, 0]);
   if (d.src === 'fac') { envoy.org = from; envoy.fid = d.fid; }
-  const kindLine = o.k === 'men' ? `${J(o.n, '이가')} 내 밑으로 온다. 먹이고 입히는 값은 내가 진다.` : o.k === 'land' ? `${o.n}. 마름이 소작을 거두어 해마다 몫을 보낸다.` : `${o.n}. 장궤가 가게를 꾸리고 해마다 이문을 보낸다.`;
+  // 이미 거느린 무리에 더 붙일 때는 문서에 새 머릿수를 적지 않는다. 「가신 여섯」이라 하고 셋만 오던 것(원장 L-A287)
+  const kindLine = o.k === 'men' ? (same && same.men ? `이미 거느린 ${short(same)}에 사람을 더 붙인다. 먹이고 입히는 값은 내가 진다.` : `${J(o.n, '이가')} 내 밑으로 온다. 먹이고 입히는 값은 내가 진다.`) : o.k === 'land' ? `${o.n}. 마름이 소작을 거두어 해마다 몫을 보낸다.` : `${o.n}. 장궤가 가게를 꾸리고 해마다 이문을 보낸다.`;
   const head = d.src === 'court'
     ? `${J(d.why, '을를')} 조정이 기억했다. 사신이 교지를 펴 들고 읽었다. "그 공을 가상히 여겨 내린다." ${kindLine}`
     : `${J(from, '은는')} 내가 ${J(d.why, '을를')} 그냥 넘기지 않았다. 집사가 문서 한 장을 내밀었다. ${kindLine}`;

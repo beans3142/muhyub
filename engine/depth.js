@@ -294,7 +294,7 @@ D.slot = function* (P, k, mo) {
 // 조건 문법 토큰
 D.cond = function (P, tok, npc) {
   const { hasTrait, relPeople } = I();
-  if (tok === 'blade') return !!P.blade && !P.blade.lost;
+  if (tok === 'blade') return !!P.blade && !P.blade.lost && !P.blade.broken; // 부러진 칼에 이름을 붙이거나 제자에게 물려주지 않는다. 부러진 칼은 bladeBroken이 맡는다(원장 L-I121)
   if (tok === 'idleBlade') return !!P.blade && !P.blade.lost && P.year - (P.fightY ?? -99) >= 3;
   if (tok === 'bladeBroken') return !!(P.blade && P.blade.broken);
   if (tok === 'bladeNamed') return !!(P.blade && P.blade.name && !P.blade.broken && !P.blade.lost);
@@ -519,7 +519,9 @@ function* compSlot(P, mo) {
       isLove(rel) ? `새벽녘 ${J(c.name, '이가')} 눈을 뜨고 내 얼굴을 만졌다. "꼴이 말이 아니네."` : `${J(c.name, '이가')} 열에 들떠 고향 이야기를 했다. 처음 듣는 이야기였다.`), 'bond', mo);
     if (rich) P.wealth -= 30; c.hurtY = null; c.bond += 6; know(P, c); return;
   }
-  const askOk = P.year - (c.askY ?? -99) >= 4;
+  // 같은 사람이 같은 부탁을 글자째 되풀이하지 않는다. 세 가지를 다 꺼냈으면 더 부탁하지 않고 모닥불 이야기로 간다(원장 L-A442)
+  const ASKS = ['늙은 어머니가 혼자 계시네', '돌봐야 할 어린 동생이 있어', '내가 갚아야 할 빚이 하나 남아 있어'], askLeft = ASKS.filter(t => !(c.askUsed || []).includes(t));
+  const askOk = P.year - (c.askY ?? -99) >= 4 && askLeft.length > 0;
   if (r < 0.5 || (r < 0.75 && !askOk)) { // 모닥불 이야기: 그 사람의 지난날이 드러난다
     know(P, c);
     const tell = c.secret && !c.secret.shown && c.bond >= 75 && P.R() < 0.5;
@@ -536,8 +538,8 @@ function* compSlot(P, mo) {
   }
   if (r < 0.75) { // 동행의 부탁: 그 사람 자신의 일(같은 사람의 부탁은 몇 해에 한 번)
     c.askY = P.year;
-    const home = c.home && c.home !== P.place ? atText({ place: c.home }) : '고향';
-    const text = lay(`${J(c.name, '이가')} 망설이다 입을 열었다. "${home}에 ${pk(P, ['늙은 어머니가 혼자 계시네', '돌봐야 할 어린 동생이 있어', '내가 갚아야 할 빚이 하나 남아 있어'])}. 요즘 산적들이 그 길목을 막고 있다는데…"`, c.bond >= 80 && '부탁한다는 말은 끝내 하지 않았다. 그래서 더 알 수 있었다.');
+    const home = c.home && c.home !== P.place ? atText({ place: c.home }) : '고향', why = pk(P, askLeft); (c.askUsed || (c.askUsed = [])).push(why);
+    const text = lay(`${J(c.name, '이가')} 망설이다 입을 열었다. "${home}에 ${why}. 요즘 산적들이 그 길목을 막고 있다는데…"`, c.bond >= 80 && '부탁한다는 말은 끝내 하지 않았다. 그래서 더 알 수 있었다.');
     const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '동행의 부탁', month: mo, who: c, text, options: [['함께 가서 길을 뚫는다', '산적과 싸운다', 'fore'], ['지금은 어렵다', '정이 식는다', 'fore']] };
     say(P, text, 'bond', mo);
     if (ch === 1) { c.bond -= 8; say(P, `${J(c.name, '은는')} "그래, 자네 사정도 있지" 하고 웃었다. 그 밤 혼자 떠났다가 보름 뒤 지친 얼굴로 돌아왔다.`, 'muted', mo); return; }
@@ -891,6 +893,7 @@ function* hermitSlot(P, mo) {
   ms.alive = false; ms.died = P.year;
   if (ms.grudge) {
     const foe = hiNpc(P, '은거기인의 원수', Math.max(3, ms.realm - 2), ms.realm - 1); meet(P, foe, '원수'); foe.bond = -40;
+    foe.age = Math.max(foe.age || 0, Math.min((ms.age || 90) - 5, 62 + Math.floor(P.R() * 18))); // 사십 년도 더 전에 노인의 사부를 독살한 사람이다. 젊은 원수를 세우지 않는다(원장 L-I147)
     say(P, lay(`숨이 끊어지기 전 노인이 한 이름을 말했다. 「${foe.name}」.`, '"내 사부를 독살하고 문파를 삼킨 놈이다. 내가 못 한 일이다…"', '노인을 동굴 앞 소나무 아래 묻었다. 무덤 앞에 그 이름을 새긴 돌을 하나 더 놓았다.'), 'big', mo);
   } else say(P, lay('"내 무공이 세상에서 끊기지 않게만 해 다오." 그것이 마지막 말이었다.', '노인을 동굴 앞 소나무 아래 묻었다.'), 'big', mo);
   P.events.push(`${P.age}세에 「${ms.epithet}」의 마지막 제자가 되었다`);

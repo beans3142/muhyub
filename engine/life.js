@@ -1066,7 +1066,7 @@ function bodyNote(P) {
   for (const b of Object.keys(BRANCH)) for (const [st] of BRANCH[b]) {
     const lv = lvOf(baseOf(P, st));
     if (bw[st] == null) { bw[st] = lv; continue; }
-    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + BODY_HINT[st], 'muted'); } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, ((P.plan === '폐관' || P.closed) && /아이|사람|건달|장터|물동이/.test(BODY_FELT[st] || '') ? BODY_FELT_SOLO[st] : BODY_FELT[st]) || '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
+    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + (st === '발경' && LIFE.FOUNDATION && !LIFE.FOUNDATION.hasDan(P) ? BODY_HINT[st].replace('내공을 실은 ', '') : BODY_HINT[st]), 'muted'); /* 단전 없이 「내공을 실은 주먹」이라 하지 않는다(원장 L-A168) */ } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, ((P.plan === '폐관' || P.closed) && /아이|사람|건달|장터|물동이/.test(BODY_FELT[st] || '') ? BODY_FELT_SOLO[st] : BODY_FELT[st]) || '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
   }
 }
 // ---------- 인물(상대) ----------
@@ -4639,7 +4639,7 @@ function pillName(P, g, fid) {
   const ate = P.pillAte || {}, f = fid && facDef(fid); let l = [];
   if (f && ['sect', 'clan', 'demon', 'beggar'].includes(f.lad)) { const key = f.n.slice(0, 2); l = G.PILLS.filter(x => x.qi && x.q === g && x.src.includes(key)).map(x => x.n).concat((SECT_SUF[g] || []).map(t => key + t)); }
   if (!l.length) l = PILL_POOL[g] || ['환약'];
-  const fresh = l.filter(n => !ate[n]); return pk(P, fresh.length ? fresh : l);
+  const fresh = l.filter(n => !ate[n]), pool = !fresh.length && f ? (PILL_POOL[g] || []).filter(n => !ate[n]) : []; return pk(P, fresh.length ? fresh : pool.length ? pool : l); /* 사문 약을 다 먹었으면 같은 등급의 다른 약을 내준다(원장 L-A391) */
 }
 // 영약 계열(2026-12-14 사용자 확정): 같은 계열(백년설삼·천년설삼처럼 같은 풀, 같은 문파 단약)은 이름이 달라도 몸이 알아 두 번째부터 크게 덜 받는다.
 // 최상급 영약은 평생 한 번만 듣는다. 같은 것을 다시 먹으면 약효가 없다
@@ -4874,9 +4874,9 @@ function* pathEvents(P) {
 // 명성 초청(10단계 6장)
 function* invitations(P) {
   const fs = stageOf(P.fame);
-  if (fs >= 2 && !P.member && !isHead(P) && P.realm >= 3 && P.R() < 0.06) {
+  if (fs >= 2 && !P.member && !isHead(P) && P.realm >= 3 && P.flags.shownY >= P.year - 1 && !(P.flags.inviteY > P.year - 5) && P.R() < 0.06) { /* 누가 왜 청하는지(지난번 비무 등) 까닭이 있을 때만 서신이 온다(원장 L-A203·L-I005) */
     const l = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.cat === '연합' || f.cat === '세가') && sideOk(P, f) && f.t !== '중' && P.realm >= guestRealm(f));
-    if (l.length) { const f = pk(P, l); const ch = yield { ask: '객경 초빙', text: `${f.n}에서 객경으로 모시겠다는 서신이 왔다.`, options: [['받아들인다', ''], ['사양한다', '']] }; if (ch === 0) join(P, f.id, '객경으로 ', Math.min(3, ladderOf(f).length - 2), null, '객경'); else say(P, `정중한 답서를 써 보냈다. ${J(f.n, '은는')} 더 청하지 않고 예물 한 상자만 보내왔다.`, 'muted'); }
+    if (l.length) { const f = pk(P, l); P.flags.inviteY = P.year; const ch = yield { ask: '객경 초빙', text: `${J(P.flags.shownWhat || '지난번 비무', '을를')} 본 ${f.n}에서 객경으로 모시겠다는 서신이 왔다.`, options: [['받아들인다', ''], ['사양한다', '']] }; if (ch === 0) join(P, f.id, '객경으로 ', Math.min(3, ladderOf(f).length - 2), null, '객경'); else say(P, `정중한 답서를 써 보냈다. ${J(f.n, '은는')} 더 청하지 않고 예물 한 상자만 보내왔다.`, 'muted'); }
     return;
   }
   if (stageOf(P.infamy) >= 2 && P.R() < stageOf(P.infamy) * 0.025) {

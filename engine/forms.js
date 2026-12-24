@@ -48,7 +48,7 @@ F.needAt = function (def, s) {
   if (s <= 1) return out; // 1성은 누구나 시작한다
   for (const [st, w] of famOf(def).need) out.push({ k: st, v: Math.round(100 * (NORM[st] || 0.9) * GM[g] * Math.pow(t, 1.1) * w) });
   const qn = +(QN[g] * Math.pow(t, 1.2) * (isHeart(def) ? 0.8 : 1)).toFixed(1); if (qn >= 1) out.push({ k: '내공', v: qn, unit: '년' });
-  const wg = LIFE.W && LIFE.W.grp(def.k); if (wg && t > 0.25) out.push({ k: ({ 검: '검술', 도: '도술', 창: '창술', 권: '권술', 각: '각법', 암기: '암기술' })[wg] || wg, wg, v: Math.round(WPN[g] * t) });
+  const wg = LIFE.W && LIFE.W.grp(def.k); if (wg && t > 0.25) out.push({ k: ({ 검: '검술', 도: '도술', 창: '창술', 권: '권술', 각: '각법', 암기: '암기술', 편: '편술' })[wg] || wg, wg, v: Math.round(WPN[g] * t) });
   return out;
 };
 const haveOf = (P, n) => n.k === '내공' ? I().effQi(P) : n.wg ? (LIFE.W ? LIFE.W.val(P, n.wg) : 0) : I().baseOf(P, n.k);
