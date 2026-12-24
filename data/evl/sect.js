@@ -41,7 +41,34 @@ E.ctx = (P, t) => {
   return c;
 };
 // 사건 하나를 새로 적는다. o.from은 이 이야기에 합친 사건, o.gap은 다시 올 때까지의 해, o.max는 한 생의 횟수
-E.reg = (id, o, happen) => { L[id] = ['새로']; for (const x of o.from || []) L[x] = ['합침', id]; A[id] = { gap: o.gap || 3, max: o.max === undefined ? happen.length : o.max, ctx: E.ctx, happen: happen.map(h => Object.assign({ w: () => 10, main: 'man' }, h, { opts: c => h.opts(c).map(x => { if (typeof x.t === 'function') x.t = x.t(c); const f = x.res; x.res = (...z) => { const r = f(...z) || {}; if (typeof r.fx === 'function') r.fx = r.fx(c); return r; }; return x; }) })) }; };
+E.reg = (id, o, happen) => { L[id] = ['새로']; for (const x of o.from || []) L[x] = ['합침', id]; A[id] = { gap: o.gap || 3, max: o.max === undefined ? happen.length : o.max, ctx: E.ctx, happen: happen.map(h => Object.assign({ w: () => 10, main: 'man' }, h, { open: c => E.lines(c, h.open), opts: c => E.picks(c, h.opts) })) }; };
+// 글 안에 적는 대사와 성격별 갈래
+//   『man;말머리;말』          그 사람이 직접 하는 말. 말은 「밝음=…/거침=…/_=…」로 성격에 따라 가를 수 있다(LIFE.EVL.say의 여섯 결, _는 나머지)
+//   〔man;밝음=…/거침=…/_=…〕  말만이 아니라 벌어지는 일까지 성격에 따라 다를 때. 안에 『』를 넣을 수 있다
+const byTone = (c, k, s) => { if (!/^(밝음|거침|무뚝뚝|차가움|여림|욕심|_)=/.test(s)) return s; const m = {}; for (const x of s.split('/')) { const e = x.indexOf('='); m[x.slice(0, e)] = x.slice(e + 1); } m['기본'] = m._; return G.LIFE.EVL.say(c.cast[k], m) || ''; };
+E.lines = (c, b) => {
+  if (typeof b === 'function') b = b(c);
+  if (b == null || b === '') return [];
+  if (Array.isArray(b)) {
+    if (typeof b[0] !== 'string' || !/^[a-zA-Z]+$/.test(b[0])) return b.flatMap(x => E.lines(c, x));
+    const said = typeof b[2] === 'function' ? b[2](c) : b[2];
+    return [said ? [b[0], b[1], byTone(c, b[0], said)] : b];
+  }
+  const out = []; let at = 0;
+  b = String(b).replace(/〔([a-zA-Z]+);([^〕]*)〕/g, (z, k, s) => byTone(c, k, s));
+  for (const m of b.matchAll(/『([a-zA-Z]+);([^;』]*);([^』]*)』/g)) { const t = b.slice(at, m.index).trim(); if (t) out.push(t); out.push([m[1], m[2], byTone(c, m[1], m[3])]); at = m.index + m[0].length; }
+  const t = b.slice(at).trim(); if (t) out.push(t);
+  return out;
+};
+E.picks = (c, opts) => ((typeof opts === 'function' ? opts(c) : opts) || []).filter(Boolean).map(x => {
+  if (typeof x.t === 'function') x.t = x.t(c);
+  const f = x.res;
+  x.res = (...z) => { const r = f(...z) || {}; if (typeof r.fx === 'function') r.fx = r.fx(c); if (r.beats && r.beats.next) { r.next = r.beats.next; r.beats = r.beats.b; } r.beats = E.lines(c, r.beats); if (r.next) r.next = E.scene(r.next); return r; };
+  return x;
+});
+// 이어지는 대목(둘째 고르기). E.then(글, 대목)을 결과 글 자리에 넣으면 그 결과에서만 이어진다
+E.then = (b, next) => ({ b, next });
+E.scene = sp => c => { const s = typeof sp === 'function' ? sp(c) : sp; if (!s) return null; const r = Object.assign({}, s, { open: E.lines(c, s.open) }); if (typeof r.fx === 'function') r.fx = r.fx(c); if (s.opts) r.opts = c2 => E.picks(c2, s.opts); if (s.next) r.next = E.scene(s.next); return r; };
 E.cut = o => { for (const k in o) L[k] = ['뺌', o[k]]; };
 E.keep = o => { for (const k in o) L[k] = ['둠', o[k]]; };
 // 같은 사문의 윗사람·아랫사람·어른. 아는 사람 가운데 있으면 그 사람을 다시 세운다
@@ -64,7 +91,7 @@ const who2 = (c, role, o) => { const n = E.who(c, '_', role, Object.assign({ own
 // 선택지: 고르면 그대로 되는 것(o), 솜씨가 가르는 것(q), 겨루는 것(d)
 E.o = (id, t, beats, fx, x) => Object.assign({ id, t, res: () => Object.assign({ beats, fx: fx || [] }, x && x.res) }, x && x.opt);
 E.q = (id, t, k, dc, good, gfx, badb, bfx, x) => Object.assign({ id, t, c: k, dc, res: (c, ok) => Object.assign(ok ? { beats: good, fx: gfx || [] } : { beats: badb, fx: bfx || [], cls: 'ng' }, x && x.res) }, x && x.opt);
-E.duel = (key, title, o, win, wfx, lose, lfx) => function* (c, P) { const r = yield* I().fightAsk(P, c.cast[key], title, Object.assign({}, o)); if (!P.alive) return null; const v = x => (typeof x === 'function' ? x(c) : x) || []; return r && r.win ? { open: win, fx: v(wfx) } : { open: lose, fx: v(lfx), bad: true }; };
+E.duel = (key, title, o, win, wfx, lose, lfx) => function* (c, P) { const r = yield* I().fightAsk(P, c.cast[key], title, Object.assign({}, o)); if (!P.alive) return null; const v = x => (typeof x === 'function' ? x(c) : x) || []; return r && r.win ? { open: E.lines(c, win), fx: v(wfx) } : { open: E.lines(c, lose), fx: v(lfx), bad: true }; };
 // 다시 오는 장면은 전에 본 모습으로는 오지 않는다. 다 보았으면 더 오지 않는다
 E.fresh = (hid, ks) => { const seen = (c, k) => (c.mem || []).some(m => m.h === hid && m.mo === k); return { mo: Object.fromEntries(ks.map(k => [k, c => seen(c, k) ? 0 : 3])), left: c => ks.some(k => !seen(c, k)) }; };
 E.d = (id, t, key, o, pre, win, wfx, lose, lfx, x) => Object.assign({ id, t, res: () => ({ beats: pre, pre: o.label || '칼을 뽑는다', go: E.duel(key, o.title || t.replace(/["“”.!?]/g, ''), o, win, wfx, lose, lfx) }) }, x && x.opt);
