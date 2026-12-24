@@ -48,7 +48,7 @@ Y.run = function* (P) {
 
   if (st === '수행') { // 짐을 들고 따라간다
     yield* nights(P, all, here, done, 1, tags);
-    yield* LV.script(P, Y.home.find(h => h.if === '수행'), { vars: { elder }, tags });
+    yield* LV.script(P, use(done.h_follow ? Y.home.filter(h => h.if === '수행' && h.id !== 'h_follow') : Y.home.filter(h => h.id === 'h_follow')), { vars: { elder }, tags });
     s.result = '수행'; s.phase = '종료'; return s;
   }
   // 참가할지는 내가 정한다

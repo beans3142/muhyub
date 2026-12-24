@@ -763,8 +763,9 @@ function* civilScene(P, mo, z) {
     if (z === 2 && P.R() < 0.35) { i.say(P, '봄이 오기 전에 식구들은 짐을 쌌다. 여기서는 더 살 수 없다고 했다.', 'muted', mo); civilFlee(P, mo); }
     return;
   }
-  const kinds = ['loot', 'famine', 'refugee'].concat(P.age >= 15 ? ['press', 'press'] : []);
-  const kind = kinds[Math.floor(P.R() * kinds.length)];
+  // 같은 고생을 두 해 안에 또 묻지 않는다
+  const kinds0 = ['loot', 'famine', 'refugee'].concat(P.age >= 15 ? ['press', 'press'] : []), seenK = P.v2.civSeen || (P.v2.civSeen = {}), kinds = kinds0.filter(k => !(P.year - seenK[k] < 2)); if (!kinds.length) return;
+  const kind = kinds[Math.floor(P.R() * kinds.length)]; seenK[kind] = P.year;
   const lab = o => o.map(x => x[0]);
   if (kind === 'loot') {
     const foe = zs[pl.r] === 2 ? '싸움터에서 흩어진 패잔병' : '전란을 틈탄 도적 떼';
@@ -892,6 +893,7 @@ function supportScene(P, e, mo) {
 function* inviteScene(P, e, mo) {
   if (P.flags.quiet || P.flags.retired) return;
   const i = I(); if (!e || !P.alive) return;
+  if (P.v2.invNo === P.year) return; // 올해 사양한 사람에게 같은 해에 또 사자를 보내지 않는다
   const side = mySide(P) || '정';
   const who = side === '마' ? '교의 전령이' : side === '사' ? '사도련의 사자가' : '무림맹의 사람이';
   const txt = orderTxt(e, side);
@@ -899,7 +901,7 @@ function* inviteScene(P, e, mo) {
   if (P.chain) { i.say(P, P.chain.id === 'war' ? '이미 싸움터에 나와 있었다. 그대로 그 줄에 섰다.' : '맡은 일에 매여 있다고 답했다. 사자는 다음을 기약하고 돌아갔다.', 'muted', mo); return; }
   const why = (P.realm || 0) >= 3 ? '내 칼 솜씨를 들었다고 했다.' : '내 이름을 들었다고 했다.';
   const ch = P.auto ? ((P.hurt || 0) < 2 && P.R() < 0.7 ? 0 : 1) : yield { ask: '초빙', text: `${why} 삯과 자리를 내걸고 함께 가자고 한다.`, month: mo, options: [['간다', '전장에 나선다'], ['사양한다', '이 싸움은 내 싸움이 아니다']] };
-  if (ch !== 0) { i.say(P, '정중히 사양했다. 사자는 더 붙잡지 않았다.', 'muted', mo); return; }
+  if (ch !== 0) { P.v2.invNo = P.year; i.say(P, '정중히 사양했다. 사자는 더 붙잡지 않았다.', 'muted', mo); return; }
   P.v2.orders.push({ id: e.id, y: P.year, invite: true });
   if (!frontOk(P, e)) { supportScene(P, e, mo); return; }
   if (e.gods) { yield* dancheonFront(P, e, mo); return; }
