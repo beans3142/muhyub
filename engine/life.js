@@ -3050,7 +3050,7 @@ function* storyFx(P, list, npc) {
     else if (cmd === 'teach' && n && n.alive && P.age < 10 && !P.member && LIFE.D && LIFE.D.kidBody) { meet(P, n); if (!P.flags.artLater) P.flags.artLater = { g: arg, id: n.id }; say(P, `${J(n.name, '은는')} 내 손목을 쥐어 보고 웃었다. "아직 뼈가 무르다. 초식은 열 살 넘어서다. 그때까지 뛰고 버텨라."`, 'muted'); LIFE.D.kidBody(P, 0.06); }
     else if (cmd === 'teach' && n && n.alive) { meet(P, n); giveArt(P, arg, n, `${n.name}에게 전수받았다`); }
     else if (cmd === 'book') stashBook(P, pickArtDef(P, Math.max(0, gIdx(key))), 50 + Math.max(0, gIdx(key)) * 8, '유산');
-    else if (cmd === 'castup' && n && n.alive) { n.realm = Math.min(6, n.realm + 1); n.g = COMMON_GRADE[n.realm]; capRealm(P, n); }
+    else if (cmd === 'castup' && n && n.alive) { if (G.WORLDGEN.wall(n, P.year)) { n.stage = 0; n.g = COMMON_GRADE[n.realm]; capRealm(P, n); } }
     else if (cmd === 'joinfac' && n && n.fid) join(P, n.fid, '운명이 이끌어 ');
     else if (cmd === 'career') setCareer(P, key);
     else if (cmd === 'wed' && n && n.alive) yield* wed(P, n);
@@ -10162,7 +10162,7 @@ function* secretEvent(P, n) {
     else if (c === 1) { const f = facDef(s.f); n.bond -= 5; addFame(P, 80); if (f) repAdd(P, f.id, 10); say(P, `${f ? f.n : '그 문파'}의 산문에 가져간 것을 돌려주었다. ${J(n.name, '은는')} 끝내 산문 안으로 들어가지 못했다.`, 'muted', P.month); }
     else { n.bond -= 15; giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${J(n.name, '이가')} 가지고 나온 비급으로 익혔다`); say(P, `${J(n.name, '이가')} 마지못해 비급을 펼쳐 보였다. 그 뒤로 말수가 줄었다.`, 'muted', P.month); }
   } else if (s.k === '숨은 고수') {
-    n.realm = Math.min(7, n.realm + 2); n.shown = n.realm; n.g = COMMON_GRADE[n.realm]; capRealm(P, n);
+    n.realm = Math.max(n.realm, Math.min(6, n.realm + 2)); n.shown = n.realm; n.g = COMMON_GRADE[n.realm]; capRealm(P, n);
     if (c === 0 && n.realm > P.realm) { P.trigger = Math.max(P.trigger || 0, 1); giveArt(P, P.arts.length ? '다음 등급' : '삼류', n, `${n.name}에게서 배웠다`); n.bond += 10; say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 몇 수를 짚어 주었다.`, 'ok', P.month); }
     else if (c === 0) { n.bond += 10; say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 가르침을 청하자 ${J(n.name, '이가')} 웃으며 손을 저었다. "그대가 나보다 한 걸음 위요. 배울 사람은 나요." 그 밤은 서로의 손을 짚어 보며 새웠다.`, 'ok', P.month); }
     else say(P, `${J(n.name, '은는')} ${n.realm >= 4 ? REALMS[n.realm] + '의 고수' : REALMS[n.realm] + ' 솜씨'}였다. 그 뒤로도 둘 사이는 전과 같았다.`, 'muted', P.month);

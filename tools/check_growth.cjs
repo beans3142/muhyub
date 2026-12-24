@@ -70,6 +70,16 @@ if (PART === 1) {
   const after = vet => { const { P } = raise('shaolin', 240, 71, { years: 48 }), l = P.bonds.filter(n => n.gr.c >= 18), a = l.map(n => { n.gr.wy = vet ? P.year : null; return [n, Math.min(n.gr.e, n.gr.b, n.gr.q)]; }); for (let y = 0; y < 10; y++) { P.year++; for (const n of P.bonds) n.age++; GR.year(P); } const c = a.map(([n]) => n.gr.c); return { n: l.length, up: avg(a.map(([n, v]) => Math.min(n.gr.e, n.gr.b, n.gr.q) - v)), c, hy: c.filter(x => x >= 21).length }; };
   const pc = after(false), wr = after(true); console.log('③-2 전쟁 뒤 십 년'); line(`평시 화경 ${pc.n}`, pc.c); line(`참전 화경 ${wr.n}`, wr.c);
   need(wr.up > pc.up * 2.5 && wr.hy === 0 && pc.hy === 0, `참전한 화경은 십 년에 ${wr.up.toFixed(2)}칸, 평시는 ${pc.up.toFixed(2)}칸. 현경 0`);
+  // 대문파의 수장은 전쟁 뒤에도, 줄거리가 끝난 뒤에도 화경이다(2026-12-24 사용자). 피로 잇는 북해빙궁과 열사궁은 뺀다(V2.hwaHead). 세계만 1650년까지 굴려 해마다 본다
+  const low = new Map(), late = []; let seen = 0;
+  for (const sd of [5, 77]) {
+    const P = V2.create({ seed: sd, start: 'tang' }); LIFE.run(P).next(); const c = P.world; LIFE._curP = P;
+    while (c.year < 1650) { WORLDSIM.step(c); P.year = c.year; const y = c.year;
+      for (const p of V2_PEOPLE) if (p.hwaY === y && c.v2.people[p.id] && c.v2.people[p.id].diedY == null && GR.cellOf(P, p.id, y) < 18) late.push(`${p.name} ${y}`);
+      for (const id in c.F) { const f = c.F[id]; if (!f.alive || !V2.hwaHead(id)) continue; const s = c.v2.seat[id]; let r = null, who = ''; if (s && s.pid) { r = Math.floor(GR.cellOf(P, s.pid, y) / 3); who = V2.person(s.pid).name; } else { const p = (c.wg.cast[id] || []).map(i => c.wg.people[i]).find(q => q && !q.dead && !q.gone && q.seat === '수장'); if (p) { r = p.realm; who = p.name; } }
+        if (r == null) continue; seen++; if (r < 6) low.set(`${f.n} ${who}`, (low.get(`${f.n} ${who}`) || []).concat(y)); } } }
+  for (const [k, l] of low) console.log(`  화경이 아닌 수장: ${k} ${l[0]}~${l.at(-1)}`);
+  need(seen > 3000 && !low.size, `대문파의 수장은 1490년부터 1650년까지 해마다 화경 이상 (${seen}해치)`); need(!late.length, `다음 세대의 고수가 정한 해에 화경에 든다 ${late.join(', ')}`);
   need(R.every((x, i) => !i || avg(x[1][45]) > avg(R[i - 1][1][45]) + 0.6), '재질이 좋을수록 앞선다');
 }
 
@@ -93,7 +103,7 @@ for (let i = PART - 1; i < N; i += OF) {
     if (n.realm >= 7) { const p = n.v2id && V2.person(n.v2id); if (!p || V2.designAt(p, P.year) < 21) { badH++; console.log(`  설계에 없는 현경: ${n.name} ${n.role} ${n.title || ''} 생 ${i} ${P.year}`); } } }
   if (P.world.v2 && P.year <= 1560) for (const p of V2_PEOPLE) { const x = P.world.v2.people[p.id]; if (/장로/.test(p.seat || '') && x && x.diedY == null && P.year - p.born >= 48 && P.year - p.born <= 75) elders.push(V2.realmAt(p, P.year) * 3 + V2.stageAt(p, P.year)); }
   // 세계만 더 굴린다: 주인공이 없어도 세계의 사람은 자란다
-  const ctx = P.world; while (ctx.year < 1560) { ctx.year++; WORLDSIM.step(ctx); P.year = ctx.year; snap(P, P.year); } P.year = ctx.year; cells(ctx, ctx.year);
+  const ctx = P.world; while (ctx.year < 1560) { WORLDSIM.step(ctx); P.year = ctx.year; snap(P, P.year); } P.year = ctx.year; cells(ctx, ctx.year);
   for (const q of V2_PEERS) { const s = ctx.v2.people[q.id]; if (s && s.gr && s.gr.c != null && s.diedY == null && !/^없음/.test(q.art || '')) { const c = s.gr.c, f = (s.gr.log || []).length; diff[f >= 2 ? '겪음' : '안겪음'].push(c); if (c >= 18) own++; } }
 }
 console.log('⑥ 세계의 화경(이름난 사람, 한 생 평균. 초입/완숙/극)');

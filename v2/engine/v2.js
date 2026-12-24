@@ -215,8 +215,8 @@ const PEER_NAME = {}; for (const q of PEERS) PEER_NAME[q.name] = q;
 const HEAD_WORD = /^(장문인|방장|방주|가주|문주|궁주|곡주|장주|총표파자|총채주|련주|맹주|도지휘사|제독|총교두|법왕)(?![가-힣])/;
 function isHeadSeat(s) { if (!s || /태상|부방주|부문주|전대|물러/.test(s)) return false; return HEAD_WORD.test(s.trim()) || /, (장문인|가주|방주|궁주|문주)(?![가-힣])/.test(s); }
 // 경지: 문서의 일생에 "N년 … 화경에 이른다"가 있으면 그 해부터 화경, 1490년 경지가 있으면 그 경지
-function hwaYear(p) { for (const l of p.life || []) { const m = l.match(/(1\d\d\d)년[^.]*?화경(?:의 [가-힣]+)?에 (?:이른다|오른다|든다|닿는다|이르|오르)/); if (m) return +m[1]; } return null; }
-for (const p of PEOPLE) { p.hwa = hwaYear(p); }
+function hwaYear(p) { for (const l of p.life || []) { const m = l.match(/(1\d\d\d)년(?:(?!1\d\d\d년)[^.])*?화경(?:의 [가-힣]+)?에 (?:이른다|오른다|든다|닿는다|이르|오르)/); if (m) return +m[1]; } return null; }
+for (const p of PEOPLE) { p.hwa = hwaYear(p); } // 글에 해가 둘이면 화경에 가까운 해를 읽는다. 글에 해가 없는 사람은 v2/data/hwa_stages.js가 채운다
 // 초기 배치는 문서의 1490년 경지·숙련을 우선한다. 나이는 상한이며 깨달음을 지급하지 않는다.
 // 설계가 정한 경지. 이 생에서 실제로 겪은 일을 더한 지금의 경지는 아래 realmAt이 돌려준다(v2/engine/growth.js)
 function designRealm(p, y) {
@@ -342,7 +342,9 @@ function peerYear(ctx, y) {
   for (const q of PEERS) {
     const r = X.people[q.id]; if (!r || r.diedY != null || q.born > y) continue;
     const age = y - q.born, side = q.side === '일반' ? (q.fid && (FDEF[q.fid] || {}).t === '정' ? '정' : null) : q.side;
-    let risk = age >= 60 ? (age - 55) * 0.012 : age >= 45 ? 0.006 : 0.003;
+    // 경지가 높으면 늦게 늙는다. 화경에 든 도청하가 예순여섯에 늙어 죽으면 문서의 장문 자리가 빈다
+    const cell = LIFE.GROW ? LIFE.GROW.cellAt(X, q.id, y) : 0, late = cell >= 18 ? 16 : cell >= 15 ? 8 : 0;
+    let risk = age >= 60 + late ? (age - late - 55) * 0.012 : age >= 45 ? 0.006 : 0.003;
     // 열다섯이 넘으면 이대제자도 전선에 선다(2026-12-13 사용자). 직책 없는 젊은 축은 뒷줄에 서서 덜 죽는다
     for (const [id, sd, a0, p] of WAR_RISK) if (now.has(id) && sd === side && (side === '마' ? age >= 15 : age >= (a0 === 20 ? 15 : a0))) risk += p * (side !== '마' && age < 30 ? 0.5 : 1);
     if (hfrac(X.seed, y, strHash(q.id)) < risk) { r.diedY = y; r.cause = [...now].find(id => WAR_RISK.some(w => w[0] === id && w[1] === side)) || (age >= 60 ? 'old' : 'sick'); }
@@ -442,15 +444,23 @@ function v2Year(ctx, y) {
 // 수장: 문서의 계승을 따르되 사람이 먼저 죽으면 다음 사람이 앞당겨 잇고, 문서가 비우면 그 세력의 가장 강한 사람이 앉는다
 function seatFor(ctx, fid, y, taken) {
   const X = ctx.v2, list = W.SEATS[fid], cur = X.seat[fid];
-  const ok = (nm, minAge = 18) => nm && alive(X, nm) && y - BY_NAME[nm].born >= minAge && !taken.has(BY_NAME[nm].id);
+  // 대문파의 수장은 화경이라야 앉는다(docs/v2-scale.md 8절). 후계가 아직이면 화경인 어른이 자리를 지키다가 그가 화경에 오르는 해에 넘긴다
+  const great = y >= 1490 && hwaHead(fid), able = p => !great || LIFE.GROW.cellAt(X, p.id, y) >= 18;
+  const ok = (nm, minAge = 18) => nm && alive(X, nm) && y - BY_NAME[nm].born >= minAge && !taken.has(BY_NAME[nm].id) && able(BY_NAME[nm]);
+  if (cur && cur.peer && (X.people[cur.peer] || {}).diedY != null) cur.until = y;
   if (list) {
     const idx = list.findIndex(([, a, b]) => a <= y && y < b);
     const e = idx >= 0 ? list[idx] : null;
     if (e && e[0] === null && !(cur && cur.pid && alive(X, cur.name) && cur.byDoc && list.findIndex(x => x[0] === cur.name) >= 0 && X.people[cur.pid].diedY == null && fid !== 'demon')) return null;
     if (e && ok(e[0])) return { name: e[0], pid: BY_NAME[e[0]].id, byDoc: true };
+    // 인물표가 아니라 또래표(peers.js)에 있는 사람도 문서가 정한 해에 앉는다
+    const pr = e && !BY_NAME[e[0]] && PEER_NAME[e[0]];
+    if (pr && cur && cur.peer === pr.id && cur.until > y) return cur;
+    if (pr && X.people[pr.id] && X.people[pr.id].diedY == null && able(pr) && !(cur && cur.pid && alive(X, cur.name))) return { name: pr.name, pid: null, peer: pr.id, age: y - pr.born, until: e[2] };
     // 문서의 앞사람이 아직 살아 있으면 죽을 때까지 지킨다(교주는 강자존이라 다음 사람이 빼앗는다)
     if (cur && cur.pid && alive(X, cur.name) && fid !== 'demon' && !taken.has(cur.pid)) return cur;
-    for (let i = Math.max(0, idx); i < list.length; i++) if (list[i][1] <= y + 25 && ok(list[i][0], 22)) return { name: list[i][0], pid: BY_NAME[list[i][0]].id, byDoc: true };
+    for (let i = Math.max(0, idx); i < list.length; i++) if (BY_NAME[list[i][0]] && list[i][1] <= y + 25 && (list[i][2] > y || !great) && ok(list[i][0], 22)) return { name: list[i][0], pid: BY_NAME[list[i][0]].id, byDoc: true };
+    if (great && cur && !cur.pid && cur.until > y) return cur; // 자리를 지키는 어른
   } else if (cur && cur.pid && alive(X, cur.name) && !taken.has(cur.pid)) return cur;
   else if (cur && !cur.pid && cur.until > y) return cur;
   // 그 세력의 사람 가운데 가장 강하고 나이 든 사람
@@ -458,12 +468,15 @@ function seatFor(ctx, fid, y, taken) {
   for (const p of PEOPLE) {
     if (p.fid !== fid || !alive(X, p.name) || taken.has(p.id) || y - p.born < 25) continue;
     if (y === 1489 && !isHeadSeat(p.seat)) continue;
+    if (!able(p)) continue;
     const s = realmAt(p, y) * 100 + Math.min(60, y - p.born) + (isHeadSeat(p.seat) ? 1000 : 0);
     if (s > bs) { bs = s; best = p; }
   }
   if (best) return { name: best.name, pid: best.id };
   // 문서에 사람이 없으면 시드로 지은 이름(그 세력의 성을 쓴다)
   const f = ctx.F[fid]; if (!f) return null;
+  // 그 문파에 이미 있는 화경 장로가 먼저 맡는다
+  if (great && ctx.wg) { const el = ((ctx.wg.cast || {})[fid] || []).map(i => typeof i === 'object' ? i : ctx.wg.people[i]).find(p => p && !p.dead && !p.gone && !p.fixed && p.seat === '장로' && p.realm >= 6); if (el) return { name: el.n, pid: null, age: y - el.born, until: Math.max(y + 6, el.born + 84 + Math.floor(hfrac(X.seed, el.born, strHash(el.n)) * 14)) }; }
   const k = (X.dyn[fid] = (X.dyn[fid] || 0) + 1), R = () => hfrac(X.seed, y * 7 + k, strHash(fid));
   const NS = G.NAME_STYLE, pick = a => a[Math.floor(R() * a.length)];
   let name;
@@ -471,8 +484,12 @@ function seatFor(ctx, fid, y, taken) {
   if (f.rel === '불') name = two(NS.monk.dharma, NS.monk.second);
   else if (f.rel === '도') name = two(NS.taoist.dao, NS.taoist.second) + pick(NS.taoist.suf);
   else name = (f.sur || pick(G.SURNAME_COMMON)) + (R() < 0.4 ? pick(NS.martial.m[0]) : pick(NS.martial.m[1]) + pick(NS.martial.m[2]));
-  return { name, pid: null, age: 45 + Math.floor(R() * 20), until: y + 12 + Math.floor(R() * 20) };
+  return { name, pid: null, age: (great ? 60 : 45) + Math.floor(R() * (great ? 12 : 20)), until: y + 12 + Math.floor(R() * 20) };
 }
+// 피로 잇는 왕의 자리(북해빙궁, 열사궁)는 이 무렵 교에 눌려 있어 화경이 아니어도 앉는다. 무너져 숨은 교와 련은 대문파의 틀 밖이다
+const BLOOD = new Set(['bingung', 'v2_yeolsa']), HEAD_TIER = new Set(['nine', 'nineTop', 'clan5', 'big']);
+function hwaHead(fid) { const d = FDEF[fid]; return !!(d && G.SEAT_REALMS && !BLOOD.has(fid) && HEAD_TIER.has(G.SEAT_REALMS.tierOf(d))); }
+V2.hwaHead = hwaHead;
 function seats(ctx, y) {
   const X = ctx.v2, taken = new Set(), log = X.seatLog[y] = {};
   const order = ['league', 'demon', 'sado'].concat([...MANAGED].filter(id => !['league', 'demon', 'sado'].includes(id)));
@@ -483,7 +500,7 @@ function seats(ctx, y) {
     if (s && s.pid && W.SHARE_OK.some(([a, b]) => b === fid && X.seat[a] && X.seat[a].pid === s.pid)) {}
     const prev = X.seat[fid];
     if (s && s.pid) { if (!W.SHARE_OK.some(([a]) => a === fid)) taken.add(s.pid); }
-    if (s && (!prev || prev.name !== s.name)) { s = Object.assign({}, s, { from: y }); }
+    if (s && (!prev || prev.name !== s.name)) { s = Object.assign({}, s, { from: y }); if (prev && (prev.pid ? X.people[prev.pid] && X.people[prev.pid].diedY == null : prev.until > y)) (X.handed = X.handed || {})[fid] = y; } // 앞사람이 살아서 넘겼다
     X.seat[fid] = s || null;
     const age = s ? (s.pid ? y - BY_ID[s.pid].born : s.age + (y - (s.from || y))) : null;
     log[fid] = s ? { name: s.name, pid: s.pid, age } : null;

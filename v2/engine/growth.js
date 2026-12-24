@@ -279,13 +279,16 @@ GR.world = function (ctx, y) {
 };
 // 그해의 칸. 지금 생의 지금 해가 아니면 설계만 본다
 GR.cellOf = function (P, id, y) {
-  const p = row(id); if (!p) return 0; const D = design(id, y), q = P && P.world && P.world.v2 && P.year === y ? (P.world.v2.people[id] || {}).gr : null;
+  return GR.cellAt(P && P.world && P.world.v2 && P.year === y ? P.world.v2 : null, id, y);
+};
+GR.cellAt = function (X, id, y) {
+  const p = row(id); if (!p) return 0; const D = design(id, y), q = X ? (X.people[id] || {}).gr : null;
   if (ruled(id)) return q && q.c != null ? q.c : Math.min(17, D);
   if (!q || !q.d) return D;
   if (D >= HYEON) return Math.max(HYEON, Math.floor(D + q.d)); // 절대고수는 자리에서 내려오지 않는다
   if (D < 3) return D;
   const top = designTop(id), cap = top >= HWA ? HYEON - 1 : HWA - 1; // 설계에서 화경에 닿지 않는 사람은 초절정까지, 현경은 설계된 해에만
-  return clamp(Math.floor(D + q.d + 1e-9), Math.max(1, D - 3), cap);
+  return clamp(Math.floor(D + q.d + 1e-9), D >= HWA ? HWA : Math.max(1, D - 3), cap); // 넘은 벽은 뒤로 물러나지 않는다. 화경은 다쳐도 숙련만 내려간다
 };
 GR.cell = (P, n) => { if (!n) return 0; const id = n.v2id || (n.born != null && n.id); if (id && row(id)) return n.v2id ? Math.max(GR.cellOf(P, id, P.year), 0) : GR.cellOf(P, id, P.year); return curCell(n); };
 // 내가 아는 세계 인물의 경지를 세계와 맞춘다. 경지가 올랐으면 true
@@ -322,6 +325,14 @@ GR.cast = function (ctx, f, p, y, topRealm) {
   yearOf(g, e); if (f.war && u('전') < 0.6) battle(g, Object.assign({}, e, { win: u('승') < 0.6, gap: Math.round((u('차') - 0.5) * 5), real: true, war: true }));
   const c = Math.floor(joint(g)); if (c > g.c) { g.c = c; const r = Math.floor(c / 3); if (r > p.realm && r < 6) { p.realm = r; return true; } }
   return false;
+};
+
+// 사건이 벽을 넘겨 준 사람. 다음 경지의 첫 칸까지 성장 기록에 적는다. 화경까지이고, 현경은 설계된 절대고수뿐이다
+GR.castWall = function (p, y) {
+  if (!p || p.fixed || (p.realm || 0) >= 6) return false;
+  const r = (p.realm || 0) + 1, u = t => strH(`${p.id}|${y}|벽${t}`), g = p.gr = p.gr || seed({ up: y }, (p.realm || 0) * 3, u, false);
+  for (const k of ['e', 'b', 'q']) g[k] = Math.max(g[k] || 0, r * 3 + 0.05 + u(k) * 0.4);
+  g.c = Math.max(g.c || 0, r * 3); g.up = y; g.src = g.src || {}; g.src.사건 = (g.src.사건 || 0) + 1; p.realm = r; return true;
 };
 
 // ---------- 눈에 보이는 것 ----------

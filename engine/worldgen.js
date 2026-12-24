@@ -190,7 +190,9 @@ function syncHead(ctx, f, y) {
   const W = ctx.wg, L = f.leader; if (!L || !L.name) return;
   const cur = seatP(ctx, f, '수장')[0];
   if (cur && cur.n === L.name) return;
-  if (cur) { cur.dead = y; } // 세계 모의에서 수장이 바뀌는 것은 죽음이다
+  // 세계 모의에서 수장이 바뀌는 것은 죽음이다. 자리를 지키던 어른이 살아서 넘겼으면 장로로 물러앉는다(v2/engine/v2.js seats)
+  if (cur) { if (ctx.v2 && ctx.v2.handed && ctx.v2.handed[f.id] === y) cur.seat = '장로'; else cur.dead = y; }
+  const own = ppl(ctx, f).find(p => p.n === L.name && !p.dead); if (own && (!greatOf(f) || own.realm >= 6)) { own.seat = '수장'; return; }
   const heirs = seatP(ctx, f, '후계');
   const arc = W.arcs.find(a => !a.done && a.k === '후계' && !a.seat && a.a === f.id);
   if (L.dies == null && heirs.length && !fixedCast(f)) {
@@ -305,7 +307,7 @@ function applyUse(ctx, s, sk, y) {
   const K = KINDS.find(k => k.k === s.k) || {};
   let want = sk.want, e = null;
   if (s.c === '기연' && want !== '마지막 벽') want = '무덤';
-  if (want === '마지막 벽') { p.realm = Math.min(6, p.realm + 1); p.stuck = 0; f.pow *= 1.02; }
+  if (want === '마지막 벽') { WG.wall(p, y); p.stuck = 0; f.pow *= 1.02; }
   else if (want === '목숨') { const pt = W.people[sk.sick]; if (pt) { pt.body = '멀쩡'; if (pt.seat === '수장' && f.leader && f.leader.dies == null) pt.born += 4; } }
   else if (want === '이름') { p.ep = pick(R, T().ep); f.fame += 10; }
   else if (want === '곡간') { W.purse[f.id] = Math.min(1, (W.purse[f.id] || 0) + 0.6); }
@@ -836,6 +838,8 @@ WG.KINDS = KINDS;
 WG.words = words;
 WG.site = (ctx, id) => ctx && ctx.wg ? ctx.wg.sites.find(s => s.id === id) || null : null;
 WG.sitesAt = (ctx, pid) => ctx && ctx.wg ? ctx.wg.sites.filter(s => s.place === pid) : [];
+// 사건이 누군가의 벽을 넘겨 준다. 성장 기록이 있으면 거기에 남기고(v2/engine/growth.js castWall), 없는 ver 1에서는 한 경지만 올린다. 어느 쪽도 현경은 주지 않는다
+WG.wall = (p, y) => { const g = G.LIFE && G.LIFE.GROW; if (g) return g.castWall(p, y); if (!p || p.fixed || (p.realm || 0) >= 6) return false; p.realm = (p.realm || 0) + 1; return true; };
 WG.ties = (ctx, pid, k) => ctx && ctx.wg ? (pid ? tiesOf(ctx, pid, k) : ctx.wg.ties.slice()) : [];
 // 두 사람 사이의 인연·원한을 끊는다(파혼, 의형제의 결별). 끊은 수를 돌려준다
 WG.cutTie = (ctx, a, b, k) => { const L = ctx && ctx.wg && ctx.wg.ties; if (!L) return 0; let n = 0;
