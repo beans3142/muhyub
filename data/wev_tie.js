@@ -250,7 +250,7 @@ E.push({
     lost: function* () { fx.hurt(2, '청부 자객에게 당했다'); },
     move: function* (c, P, ok) { if (ok) fx.mem('tieDodgedKillers'); else fx.hurt(1, '달아나다 자객에게 베였다'); },
     deny: function* () { fx.tie(x.p, '원', '자객 일을 들고 찾아가 따졌다'); },
-    pay: function* () { arg.res = yield* duel(x, fx, x.p, '돈 낸 사람', { rel: '원수' }); return fx.win(c.a.res); },
+    pay: function* () { arg.res = yield* duel(x, fx, x.p, '돈 낸 사람', { rel: '원수' }); return fx.win(arg.res); },
     payWon: function* () { fx.fame(20); fx.tie(x.p, '원수', '자객을 사서 나를 죽이려 했다'); if (arg.res.self) fx.harm(x.p, '다침'); },
     payLost: function* () { fx.hurt(1, '청부한 자를 치러 갔다가 다쳤다'); },
   } }; arg.told = fx.check('수읽기', 50); return arg; },
@@ -277,7 +277,7 @@ E.push({
   id: 'tie.grudge.seat', on: 'tie', k: ['원'], who: 'member', age: [16, 80],
   when: x => !sameF(x) && (x.p.seat === '수장' || x.p.seat === '장로') && gap(x) >= 1 && x.p.body === '멀쩡',
   ask: '막힌 길',
-  text: x => `${x.myF.n} 사람들이 ${x.pf.n} 땅을 지날 때마다 트집을 잡혀 돌아왔다. ${x.pf.n}에서 말이 서는 자리에 오른 ${x.J(x.short(x.p), '이가')} 길을 막는다고 했다. ${why(x)} 장로가 나를 불러 길게 한숨을 쉬었다.`,
+  text: x => `사흘 전에 떠난 ${x.myF.n}의 짐수레 두 대가 짐을 그대로 싣고 돌아왔다. 수레꾼이 모자를 벗어 쥐고 말했다. ${x.pf.n} 땅 어귀에서 막혔는데, 다른 집 수레는 다 지나가더란다. 막으라고 한 사람은 ${x.short(x.p)}, 이제 그곳에서 ${x.p.seat === '수장' ? '맨 윗자리' : '장로 자리'}에 앉은 사람이다. ${why(x)} 장로가 수레꾼을 내보내고 문을 닫았다. "그 사람, 자네와 아는 사이라지."`,
   opts: [
     { t: '그를 찾아가 머리를 숙인다', hint: '풍모가 있어야 문이 열린다',
       go: function* (x, fx) {
@@ -505,7 +505,7 @@ E.push({
   id: 'tie.bro.side', on: 'tie', k: ['의형제'], age: [15, 75],
   when: x => (x.pArcs || []).some(a => opp(x, a)),
   ask: '형제의 부름',
-  text: x => { const a = myArc(x) || (x.pArcs || []).find(a => opp(x, a)), mine = x.P.member && opp(x, a) === x.P.member.fid; return `의형제 ${x.J(x.nm(x.p), '이가')} 급히 사람을 보냈다. ${x.J(x.pf.n, '이가')} ${x.J(foeN(x, a), '과와')} ${a.whyT || '땅'} 일로 맞붙게 되었다고 했다.${mine ? ' 맞은편이 바로 내가 몸담은 곳이었다.' : ''} ${sib(x) ? '"아우, 이번엔 내 곁에 서 주게."' : '"형님, 이번엔 제 곁에 서 주십시오."'}`; },
+  text: x => { const a = myArc(x) || (x.pArcs || []).find(a => opp(x, a)), mine = x.P.member && opp(x, a) === x.P.member.fid; return `밤에 대문이 울려 나가 보니 젊은이 하나가 말고삐를 쥐고 서 있었다. 말도 사람도 땀에 젖어 있었다. ${x.pf.n}에서 왔다며 품에서 접은 종이를 꺼냈다. 의형제 ${x.nm(x.p)}의 글씨였다. ${x.J(foeN(x, a), '과와')} ${a.whyT || '땅'} 일로 곧 맞붙는다고 적혀 있었다.${mine ? ' 맞은편 이름을 두 번 읽었다. 내가 몸담은 곳이었다. 젊은이도 그것을 아는지 내 옷을 보지 않으려고 했다.' : ''} 맨 끝 줄만 먹이 짙었다. ${sib(x) ? '"아우, 이번엔 내 곁에 서 주게."' : '"형님, 이번엔 제 곁에 서 주십시오."'} 젊은이는 말에게 물을 먹이면서 내 대답을 기다렸다.`; },
   opts: [
     { t: '그의 곁에 선다', hint: '맞은편이 내 사문이면 배신이 된다',
       go: function* (x, fx) {

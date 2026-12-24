@@ -563,11 +563,12 @@ app('challenge', 0.7, P => P.realm >= 1 && P.age >= 15 ? P.bonds.filter(n => ali
     { t: '다친 데가 나을 때까지 목검으로만 하자고 한다', w: 0.3, need: P => (P.hurt || 0) > 0, go: function* (P, n) { say(P, `${J(n.name, '이가')} 내 붕대를 보고 웃었다. "그럼 나도 왼손만 쓰지." 목검 끝이 몇 번 오가고 둘 다 웃으며 내려놓았다.`, 'bond'); yield* fx(P, ['bond+3'], n); } },
   ], 'approach');
 });
-app('apology', 1.2, P => !LIFE.BE.left(P, 'sorry_come') ? [] : P.bonds.filter(n => alive(n) && (n.age || 20) >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자']) && !(n.cut && n.cut.m === 'hostile') && cool(P, n, 'apology', 4) && ((n.bond || 0) < 0 || (n.mem || []).some(e => e.k === 'quarrel' && P.year - e.y <= 3))), function* (P, n) {
+app('apology', 1.2, P => !LIFE.BE.left(P, 'sorry_come') || S(P).sorryY > P.year - 3 ? [] /* 해마다 누가 사과하러 오지 않게 세 해는 띄운다 */ : P.bonds.filter(n => alive(n) && (n.age || 20) >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자']) && !(n.cut && n.cut.m === 'hostile') && cool(P, n, 'apology', 4) && ((n.bond || 0) < 0 || (n.mem || []).some(e => e.k === 'quarrel' && P.year - e.y <= 3))), function* (P, n) {
   // 사파·마교 안에서는 사과에도 까닭이 붙는다(2026-12-14 사용자: 사파 마교가 다들 너무 착하다). 사파는 셈, 마교는 강자존
   const same = sameSect(P, n), dk = (f => f && same && (f.t === '사' || f.t === '마') ? f.t : null)(myFac(P));
   if (LIFE.CONT && LIFE.CONT.contact(P, n) !== 'visit') return;
   S(P).nApproach++;
+  S(P).sorryY = P.year;
   const heal = (lo, d) => { n.bond = Math.max(n.bond || 0, lo) + d; RP.note(P, n, 'reconcile'); };
   // 장면은 data/act_circle.js의 sorry_come
   yield* LIFE.BE.act(P, 'sorry_come', '사과하러 온 사람', n, { dk, same, kin: has(n, ['가족', '형제자매', '사촌']), foe: has(n, ['악연']), elder: has(n, ['스승', '사백', '사숙', '아버지', '어머니', '장인', '장모', '시아버지', '시어머니']) || (n.age || 0) >= P.age + 15,
