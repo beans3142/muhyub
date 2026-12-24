@@ -1,5 +1,5 @@
 // 어린 날·집·나이 묶음의 사건 정리 대장과 새 장면. 규칙은 docs/ev-ledger/README.md, 원래 사건 목록은 docs/ev-ledger/child.tsv
-// 이 파일: 대장 전체와 어린 날(놀이·골목·서당·무관·가업·아이의 얼굴). 어른이 된 뒤의 일은 child2.js, 늙은 뒤와 얼굴로 겪는 일은 child3.js
+// 이 파일: 대장 전체와 어린 날(놀이·골목·서당·무관·가업·아이의 얼굴). 어른이 된 뒤의 일은 child2.js, 생업·집안·연분·사문·기연은 child3.js, 늙은 날은 child4.js, 얼굴로 겪는 일은 child5.js
 (function (G) {
 'use strict';
 const L = G.EV_LEDGER = G.EV_LEDGER || {}, A = G.ACTS = G.ACTS || {};
@@ -45,7 +45,64 @@ Object.assign(L, {
   e_inside: ['새로'], e_hidden: ['새로'], r_ronin: ['새로'], w_mediate: ['새로'], w_league: ['새로'], w_demon_chase: ['새로'],
   b_caravan: ['새로'], b_village: ['새로'], b_army: ['새로'], b_duel: ['새로'],
   f_guest: ['새로'], f_land: ['새로'], f_recruit: ['새로'], f_split: ['새로'], f_rival: ['새로'], f_court: ['새로'],
-//LEDGER
+  // 생업과 큰 거래
+  cr_bandit_tax: ['새로'], cr_big_customer: ['새로'], cr_rival_shop: ['새로'], cr_secret_recipe: ['새로'], cr_sword_order: ['새로'], c_smith_order: ['합침', 'cr_sword_order'], c_smith_divine: ['합침', 'cr_sword_order'], cr_wuxia_patient: ['새로'], c_doctor_wound: ['합침', 'cr_wuxia_patient'],
+  c_cook_guest: ['새로'], c_cook_contest: ['새로'], c_cook_poison: ['새로'], c_merchant_deal: ['새로'], c_scholar_poem: ['새로'], c_thief_big: ['새로'], c_thief_chase: ['새로'], c_troupe_tour: ['새로'], c_troupe_noble: ['새로'], c_farm_famine: ['새로'], c_geo_tomb: ['새로'], c_military_border: ['새로'], c_eunuch_court: ['새로'],
+  // 집안과 연분
+  fm_spouse_quarrel: ['새로'], fm_ancestral: ['새로'], fm_parent_sick: ['새로'], lf_parent_death: ['새로'], fm_sibling_trouble: ['새로'], fm_child_talent: ['새로'], lv_meet: ['새로'], lv_proposal: ['새로'], lv_rival: ['새로'], lv_elope: ['새로'],
+  // 사문과 고비
+  ms_teach: ['새로'], ms_library: ['새로'], ms_jealous: ['새로'], ms_master_dies: ['새로'], lf_midlife: ['새로'], lf_retire: ['새로'],
+  st_revenge: ['새로'], st_pursuit: ['새로'], st_betrayal: ['새로'], st_meridian: ['새로'], st_deviation: ['새로'], st_disciple_ask: ['새로'], hd_exposed: ['새로'],
+  // 기연
+  qy_spring: ['새로'], qy_dying_master: ['새로'], qy_cliff: ['새로'], qy_cave_art: ['새로'], qy_hermit: ['새로'], qy_beast_core: ['새로'], qy_herb: ['새로'], qy_misread: ['새로'],
+  // 빼는 것
+  gt_breakthrough: ['뺌', '경지의 벽은 px_wall 장면이 맡는다. 관문 갈래는 아무도 뽑지 않아 한 번도 뜨지 않는다'],
+  gt_entrance: ['뺌', '입문 시험은 px_trial 장면이 맡는다. 관문 갈래는 뽑히지 않는다'],
+  gt_exam: ['뺌', '과거는 생업의 과거 길이 치른다. 관문 갈래는 뽑히지 않는다'],
+  gt_promotion: ['뺌', '직급이 오르는 일은 사문의 승급이 맡는다. 관문 갈래는 뽑히지 않는다'],
+  cr_contest: ['뺌', '장인의 겨루기는 숙수의 경연과 가게 다툼이 맡는다. 관문 갈래는 뽑히지 않는다'],
+  bg_yongbong: ['뺌', '용봉지회는 대회 엔진(tournaments.js)이 치른다. 까닭 없이 끼어드는 옛 틀이다'],
+  bg_tomb: ['뺌', '무덤 소문은 r_rumor와 c_geo_tomb에서 이어진다. 큰 갈래는 뽑히지 않는다'],
+  bg_tournament: ['뺌', '비무 대회는 대회 엔진(tournaments.js)이 치른다. 큰 갈래는 뽑히지 않는다'],
+  bg_manual: ['뺌', '비급 쟁탈은 까닭도 임자도 없이 벌어졌다. 비급은 기연과 스승에게서만 온다'],
+  bg_weapon: ['뺌', '신병 쟁탈은 까닭 없이 벌어졌다. 이름난 칼은 rm_strange_sword가 맡는다'],
+  bg_annihilate: ['뺌', '문파 멸문은 세계 층의 전쟁이 실제 세력으로 치른다. 큰 갈래는 뽑히지 않는다'],
+  bg_bloodfeast: ['뺌', '피의 잔치는 누가 왜 불렀는지가 없다. 큰 갈래는 뽑히지 않는다'],
+  wd_war_draft: ['뺌', '징집은 세계 층의 전쟁과 c_military_border가 맡는다. 세계 갈래는 뽑히지 않는다'],
+  wd_zhengmo: ['뺌', '정마 전쟁은 무림대전 엔진이 치른다. 세계 갈래는 뽑히지 않는다'],
+  wd_famine: ['뺌', '흉년은 c_farm_famine과 rm_refugees에서 겪는다. 세계 갈래는 뽑히지 않는다'],
+  wd_plague: ['뺌', '역병은 xy_plague_help에서 겪는다. 세계 갈래는 뽑히지 않는다'],
+  wd_dynasty: ['뺌', '왕조가 흔들리는 일은 나라의 연표가 맡는다. 고른 것이 아무것도 바꾸지 않았다'],
+  lf_coming_of_age: ['뺌', '성인식은 data/act_trial.js가 치른다. 이 틀은 무게가 없어 뜨지 않는다'],
+  fm_child_born: ['뺌', '아이가 태어나는 일은 집안 엔진(romance.js)이 직접 보여 준다'],
+  ms_errand: ['뺌', '고를 것이 하나뿐이었다. 스승의 심부름은 사문 임무가 까닭과 함께 준다'],
+  rs_dream: ['뺌', '꿈의 까닭이 없고 무엇을 골라도 달라지는 것이 없었다'],
+  ep_named: ['뺌', '별호는 makeEpithet이 지난 일에서 뽑아 붙인다. 이 틀은 무게가 없어 뜨지 않는다'],
+  ep_big: ['뺌', '별호는 makeEpithet이 지난 일에서 뽑아 붙인다. 이 틀은 무게가 없어 뜨지 않는다'],
+  // 늙은 날
+  st_challenger: ['새로'], ag_young_challenger: ['합침', 'st_challenger'], ag_ev_white: ['합침', 'st_challenger'], ag_ev_ripe: ['합침', 'st_challenger'], ag_ev_round: ['합침', 'st_challenger'],
+  lf_old_age: ['새로'], ag_ev_joint: ['합침', 'lf_old_age'], ag_ev_breath: ['합침', 'lf_old_age'], ag_ev_stroke: ['합침', 'lf_old_age'], ag_ev_scatter: ['합침', 'lf_old_age'],
+  ag_ev_eyes: ['새로'], ag_ev_ears: ['합침', 'ag_ev_eyes'], ag_ev_teeth: ['합침', 'ag_ev_eyes'], ag_ev_scar: ['새로'], ag_ev_dotage: ['새로'],
+  ag_disciple_leaves: ['새로'], ag_last_lesson: ['새로'], ag_will_book: ['합침', 'ag_last_lesson'], ag_ev_hands: ['합침', 'ag_last_lesson'], ag_ev_stubborn: ['새로'], ag_split: ['새로'], ag_ev_greed: ['합침', 'ag_split'],
+  ag_teach_grand: ['새로'], lk_b_o_grandkid: ['합침', 'ag_teach_grand'], ag_ev_grand: ['새로'],
+  ag_ev_lonely: ['새로'], ag_advice: ['새로'], ag_ev_retired: ['새로'], ag_old_flame: ['새로'], lk_a_o_oldlove: ['합침', 'ag_old_flame'], lk_b_o_old_flame: ['합침', 'ag_old_flame'], ag_homecoming: ['새로'],
+  ag_enemy_son: ['새로'], lk_a_o_grudge: ['합침', 'ag_enemy_son'], ag_ev_regret: ['새로'], ag_last_duel: ['새로'], ag_obituary: ['새로'], ag_old_blade: ['새로'], ag_ev_edge: ['새로'], ag_ev_accept: ['새로'], ag_ev_glory: ['새로'],
+  ag_village_elder: ['새로'], ag_ev_vigor: ['새로'], ag_ev_flame: ['새로'],
+  // 얼굴로 겪는 일
+  lk_f_abduct: ['새로'], lk_f_bandit: ['합침', 'lk_f_abduct'], lk_a_y_cult: ['합침', 'lk_f_abduct'], lk_m_bossam: ['합침', 'lk_f_abduct'],
+  lk_f_suitors: ['새로'], lk_f_concubine: ['합침', 'lk_f_suitors'], lk_a_y_broken: ['합침', 'lk_f_suitors'], lk_a_o_flatter: ['합침', 'lk_f_suitors'],
+  lk_match_refused: ['새로'], lk_b_y_inlaw: ['합침', 'lk_match_refused'], lk_b_o_daughter: ['합침', 'lk_match_refused'], lk_a_o_inlaw: ['합침', 'lk_match_refused'],
+  lk_f_leer: ['새로'], lk_a_y_shop: ['합침', 'lk_f_leer'], lk_stalker: ['합침', 'lk_f_leer'],
+  lk_jealous: ['새로'], lk_a_y_well: ['합침', 'lk_jealous'], lk_a_a_troupe: ['합침', 'lk_jealous'], lk_a_a_rumor: ['합침', 'lk_jealous'],
+  lk_m_widow: ['새로'], lk_m_courtesan: ['합침', 'lk_m_widow'], lk_honeytrap: ['합침', 'lk_m_widow'], lk_a_y_thief: ['합침', 'lk_m_widow'],
+  lk_a_y_banquet: ['새로'], lk_a_y_tanhwa: ['합침', 'lk_a_y_banquet'], lk_a_y_banner: ['합침', 'lk_a_y_banquet'], lk_a_a_feast: ['합침', 'lk_a_y_banquet'],
+  lk_a_a_deal: ['새로'], lk_a_o_geomancer: ['합침', 'lk_a_a_deal'], lk_a_o_herb: ['합침', 'lk_a_a_deal'], lk_a_a_cook: ['합침', 'lk_a_a_deal'], lk_a_a_mudang: ['합침', 'lk_a_a_deal'],
+  lk_a_a_doctor: ['새로'], lk_a_a_eunuch: ['합침', 'lk_a_a_doctor'], lk_painter: ['새로'], lk_a_y_sect: ['새로'], lk_a_a_magistrate: ['새로'],
+  lk_looked_down: ['새로'], lk_b_a_parade: ['합침', 'lk_looked_down'],
+  lk_b_y_tavern_job: ['새로'], lk_b_a_merchant: ['합침', 'lk_b_y_tavern_job'], lk_b_a_cook: ['합침', 'lk_b_y_tavern_job'], lk_b_a_smith: ['합침', 'lk_b_y_tavern_job'], lk_b_o_geomancer: ['합침', 'lk_b_y_tavern_job'], lk_b_y_clown: ['합침', 'lk_b_y_tavern_job'],
+  lk_b_a_framed: ['새로'], lk_b_y_wanted: ['합침', 'lk_b_a_framed'], lk_b_a_ghost: ['합침', 'lk_b_a_framed'],
+  lk_b_a_collect: ['새로'], lk_b_y_escort: ['합침', 'lk_b_a_collect'], lk_b_y_overheard: ['새로'], lk_b_o_eunuch: ['합침', 'lk_b_y_overheard'], lk_b_o_herb_sapa: ['합침', 'lk_b_y_overheard'],
+  lk_b_y_doctor: ['새로'], lk_b_a_mudang: ['합침', 'lk_b_y_doctor'], lk_b_a_blind_suitor: ['새로'], lk_b_y_mask: ['합침', 'lk_b_a_blind_suitor'],
 });
 
 // ───────── 이 묶음의 장면들이 함께 쓰는 손 ─────────
