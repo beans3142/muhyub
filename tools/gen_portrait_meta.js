@@ -110,6 +110,8 @@ const buildOf = id => BUILD_OF[id] || (/^P_m1_/.test(id) ? 'sturdy' : 'normal');
 // 그림 속 사람 높이(fh) = (발끝 - 머리끝) ÷ 캔버스 높이. art/figure_bbox.json(tools/measure_figures.py)의 머리끝은 머리카락·상투까지 넣고
 // 머리 위로 든 가는 물건(창·지팡이)은 뺀다. TOP_EYE: 머리 위로 든 넓은 물건(칼·접시·우산)을 눈으로 보고 머리끝을 다시 잡은 것(그림 높이 대비 비율)
 // HAT_EYE: 갓·삿갓·사모처럼 머리 위로 높이 솟은 모자. 모자 꼭대기가 아니라 머리끝을 키로 친다(그림 높이의 3.5%)
+// 얼굴이 그림 한가운데에서 벗어난 그림의 얼굴 가로 자리(tools/measure_heads.py). 폰 장면이 이 값으로 얼굴을 칸 가운데에 맞춘다
+const HEAD_X = JSON.parse(fs.readFileSync(path.join(dir, 'head_x.json'), 'utf8'));
 const BOX = JSON.parse(fs.readFileSync(path.join(dir, 'figure_bbox.json'), 'utf8'));
 function figOf(id) {
   const b = BOX[id]; if (!b) return null;
@@ -142,6 +144,7 @@ for (const [id, m] of Object.entries(meta)) {
   m.cm = cmOf(id, m.age, m.sex, m.line); m.build = buildOf(id);
   const fh = figOf(id); if (fh) m.fh = fh;
   if (POSE_EYE[id]) m.pose = POSE_EYE[id];
+  if (HEAD_X[id]) m.hx = HEAD_X[id];
 }
 for (const id of Object.keys(BOX)) if (!meta[id]) console.warn('picture without metadata:', id);
 fs.writeFileSync(path.join(dir, 'portrait_meta.js'), '// tools/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.\nwindow.PORTRAIT_META = ' + JSON.stringify(meta, null, 1) + ';\n');
