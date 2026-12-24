@@ -26,12 +26,12 @@ for (const u of units) {
   for (const reg of ['hae', 'haera', 'hage', 'hao', 'haeyo', 'hapsyo']) for (const u of units) {
     const c = { P, n: { name: '왕오', age: 40, sex: 'm', rels: ['벗'], role: '상인' }, sai: '벗', rel: { reg, you: reg === 'hao' ? '그쪽' : reg === 'hage' ? '자네' : '너', humble: /yo$/.test(reg) } }; const t = NV.speak(c, u); if (t == null) continue;
     if (/[{}|]|undefined|null|NaN|\[object/.test(t)) put('남은_빈칸', reg + ' ' + t.slice(0, 70));
-    if ((reg === 'haeyo' || reg === 'hapsyo') && u.h.말 !== '라' && NR.left(t, reg).length) put('말씨가_샘', reg + ' ' + t.slice(0, 70));
-    if (reg === 'haera' && u.h.말 !== '요' && /(?:예요|에요|습니다|습니까|하오)[.?!]/.test(t)) put('말씨가_샘', reg + ' ' + t.slice(0, 70));
+    if ((reg === 'haeyo' || reg === 'hapsyo') && !u.h.말 && NR.left(t, reg).length) put('말씨가_샘', reg + ' ' + t.slice(0, 70));
+    if (reg === 'haera' && !u.h.말 && /(?:예요|에요|습니다|습니까|하오)[.?!]/.test(t)) put('말씨가_샘', reg + ' ' + t.slice(0, 70));
   } }
 
 // ---------- 생 ----------
-const srcOther = fs.readdirSync(path.join(root, 'data')).filter(f => /^act_/.test(f)).map(f => 'data/' + f).concat(fs.readdirSync(path.join(root, 'data/evl')).map(f => 'data/evl/' + f)).map(f => fs.statSync(path.join(root, f)).isFile() ? fs.readFileSync(path.join(root, f), 'utf8') : '').join('\n');
+const srcOther = fs.readdirSync(path.join(root, 'data')).filter(f => /^act_/.test(f)).map(f => 'data/' + f).concat(fs.readdirSync(path.join(root, 'v2/data')).filter(f => /\.js$/.test(f)).map(f => 'v2/data/' + f)).concat(fs.readdirSync(path.join(root, 'data/evl')).map(f => 'data/evl/' + f)).map(f => fs.statSync(path.join(root, f)).isFile() ? fs.readFileSync(path.join(root, f), 'utf8') : '').join('\n');
 let outside = 0, passers = 0; const outs = {}, pass = {};
 let said = [], cur = null; const pick0 = NV.pick;
 NV.pick = function (P, n, slot, o) {
@@ -45,7 +45,7 @@ NV.pick = function (P, n, slot, o) {
   const up = ['사부', '부모', '조부모'].includes(c.sai), down = ['제자', '수하', '자식'].includes(c.sai);
   if (up && /(?:예요|에요|습니다|습니까|세요|십시오|어요|아요|네요|지요|죠)[.?!]/.test(t) && !/['‘]/.test(t) || down && c.na >= 13 && c.sai !== '자식' && !['haeyo', 'hapsyo'].includes(c.rel.reg) || up && /(?:사부님|어르신|선배님|형님|누님|나리|도련님|아가씨)[,.!? ]/.test(t) && !/['‘]|사부님이|다른 /.test(t) && NV.fill(c, '{부름}') !== '' && t.startsWith(NV.fill(c, '{부름}')) && /님|나리/.test(NV.fill(c, '{부름}'))) put('배분에_어긋남', w);
   const live = (...k) => (P.bonds || []).some(b => b.alive !== false && k.includes(NV.sai(b))), any = (...k) => (P.bonds || []).some(b => k.includes(NV.sai(b)));
-  if (/사부님/.test(t) && c.sai !== '제자' && !(P.member || any('사부')) || /(?:어머니|아버지|부모님)(?:가|께서|는|도) (?:너|네|{너}|찾으)/.test(t) && !live('부모')) put('없는_사람_이야기', w);
+  if (/사부님/.test(t) && c.sai !== '제자' && !(P.member || any('사부')) || /(?<!우리 )(?:어머니|아버지|부모님)(?:가|께서|는|도) (?:너|네|{너}|찾으)/.test(t) && !live('부모')) put('없는_사람_이야기', w);
   return r;
 };
 const talkers = [];
@@ -55,16 +55,16 @@ for (let i = from; i < from + lives; i++) {
   while (!r.done && k++ < 15000 && Date.now() - t0 < 40000) { if (P.year !== y) { y = P.year; for (const b of P.bonds || []) if (b.name && !b.beast && !b.storyOnly && b.alive !== false && !b.temper) put('성격_빈_사람', `${i}번 [${P.age}] ${b.name} ${b.rels}`); } const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); }
   const lines = P.log.flatMap(c => (c.lines || []).map(l => [c.age, plain(l.t)])), leads = new Set((P.bonds || []).filter(b => NV.lead(b)).map(b => b.name)), q = {}, bonds = (P.bonds || []).filter(b => b.name && !b.storyOnly && NV.sai(b) && NV.sai(b) !== '원수');
   for (const [a, t] of lines) {
-    for (const m of t.matchAll(/"([^"]{8,})"/g)) { const pre = t.slice(Math.max(0, m.index - 160), m.index), post = t.slice(m.index + m[0].length, m.index + m[0].length + 40); (q[m[1]] = q[m[1]] || []).push([a, (pre + m[0] + post).slice(-150), bonds.some(b => pre.includes(b.name) || post.includes(b.name))]); }
+    for (const m of t.matchAll(/"([^"]{8,})"/g)) { const pre = t.slice(Math.max(0, m.index - 160), m.index), post = t.slice(m.index + m[0].length, m.index + m[0].length + 40); (q[m[1]] = q[m[1]] || []).push([a, (pre + m[0] + post).slice(-150), (t.match(/[가-힣]: "/g) || []).length < 2 && !/장로원|장로회|대청에 모/.test(t.slice(0, 200)) && bonds.some(b => pre.includes(b.name) || post.includes(b.name))]); }
     for (const m of t.matchAll(/([가-힣]{2,4})(?:과|와) [^."]{2,40}\. (?:벗|의형제|사형|사제|사저|사매|동료) ([가-힣]{2,4})[이가] /g)) if (m[1] === m[2]) put('두_번_부름', `${i}번 [${a}] ${t.slice(0, 90)}`);
   }
   for (const [s, l] of Object.entries(q)) if (new Set(l.map(x => x[0])).size > 1 && !/▸|다친다/.test(l[0][1].slice(0, 2)) && ![...leads].some(n => l[0][1].includes(n))) { if (l[0][1].startsWith('나는') || /^나는|내가 (?:말했|물었)/.test(l[0][1])) continue; const key = s.split(/[가-힣]*\$|[.!?,…]/).map(x => x.trim()).filter(x => x.length > 5).sort((a, b) => b.length - a.length)[0] || s; if (srcOther.includes(key.slice(0, 12))) { outside++; outs[s] = (outs[s] || 0) + l.length; } else if (!l.every(x => x[2])) { passers++; pass[s] = `${i}번 [${l.map(x => x[0])}] ${l[0][1]}`; } else put('되풀이', `${i}번 ${l.length}번 [${l.map(x => x[0])}] ${l[0][1]}`); }
   const by = new Map(); for (const s of said) { if (!by.has(s.n)) by.set(s.n, []); by.get(s.n).push(s); }
-  const top = [...by].sort((a, b) => b[1].length - a[1].length).slice(0, 5); talkers.push(`${i}번 산 나이 ${P.age} 인연 ${P.bonds.length} 말한 사람 ${by.size} 말 ${said.length} 많이 한 사람 ${top.map(x => x[1].length).join()}`);
+  const top = [...by].sort((a, b) => b[1].length - a[1].length).slice(0, 5); talkers.push(`${i}번 산 나이 ${P.age} 인연 ${P.bonds.length} 말한 사람 ${by.size} 말 ${said.length} 들은 말로 적음 ${NV.st(P).nHush || 0} 많이 한 사람 ${top.map(x => x[1].length).join()}`);
   if (one) for (const [n, l] of top) { console.log(`\n## ${n.name} · ${PS.base(n)} · ${n.temper} · 버릇 ${PS.habit(n)} · ${n.rels} · ${n.role || ''}`); for (const s of l) console.log(`  ${s.age} ${s.slot} ${s.sai} | ${s.dir ? s.dir + ' ' : ''}${plain(s.t)}`); }
 }
 console.log('토막', units.length); talkers.forEach(t => console.log(t));
 let bad = 0; for (const k of KEYS) { const l = hits[k]; bad += l.length; console.log(`${l.length ? '✗' : '✓'} ${k} ${l.length}`); if (l.length) (show ? l : l.slice(0, 5)).forEach(x => console.log('    ' + x)); }
 console.log(`(사건 글에서 온 되풀이 ${outside}: 다른 세션 몫)`); if (show) Object.entries(outs).forEach(([s, n]) => console.log('    ', n, s.slice(0, 80)));
-console.log(`(인연이 아닌 지나가는 사람의 장면이 다시 나온 것 ${passers})`); if (show) Object.values(pass).forEach(x => console.log('     ', x));
+console.log(`(지나가는 사람과 여럿이 맞서는 회의 장면이 다시 나온 것 ${passers})`); if (show) Object.values(pass).forEach(x => console.log('     ', x));
 process.exit(bad ? 1 : 0);

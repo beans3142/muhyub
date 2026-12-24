@@ -290,10 +290,9 @@ function opener(P, n) { const e = pickMem(P, n, true); if (e && P.R() < 0.8) { e
 // ---------- 비무: 승패 누적 ----------
 function tally(P, n) {
   const t = n.rpSpar || [0, 0], tot = t[0] + t[1];
-  if (tot < 2) return '';
-  const sc = `${card(t[0])} 대 ${card(t[1])}`;
-  return quote(P, n, [`이번이 ${ord(tot)} 번째요. ${t[0] === t[1] ? `${sc}, 아직 승부는 안 났소.` : `${sc}. ${t[0] > t[1] ? '아직은 그쪽이 앞서는군.' : '아직은 내가 앞서오.'}`}`,
-    `이번이 ${ord(tot)} 번째다. ${t[0] === t[1] ? `${sc}, 아직 승부는 안 났다.` : `${sc}. ${t[0] > t[1] ? '아직은 네가 앞선다.' : '아직은 내가 앞선다.'}`}`]);
+  if (tot < 2 || n.rpTot === tot) return ''; n.rpTot = tot; // 판수가 그대로면 같은 셈을 다시 말하지 않는다
+  if (LIFE.NV) return LIFE.NV.tally(P, n, t); // 셈을 말하는 투는 성격마다 다르다(engine/npcsay.js)
+  return '';
 }
 function* spar(P, n, title) {
   const i = I();
@@ -314,7 +313,7 @@ const askSpar = (P, n, old) => LIFE.NV ? LIFE.NV.or(P, n, '비무청', () => quo
 const REG = [];
 const reg = (k, w, find, run) => REG.push({ k, w, find, run });
 // 사형제와 대련
-reg('sib_spar', 1.2, P => sectLife(P) && P.age >= 11 ? sibs(P).filter(n => cool(P, n, 'sib_spar', 1)) : [], function* (P, n) {
+reg('sib_spar', 1.2, P => sectLife(P) && P.age >= 11 && !(P.hurt > 0) ? sibs(P).filter(n => !(n.hurt > 0) && cool(P, n, 'sib_spar', 1)) : [], function* (P, n) {
   const rel = relWord(n), op = opener(P, n);
   const ranged=/암기|독/.test(I().mainArt(P)?.def.k||'');
   const text = ranged?`새벽 연무장. ${rel} ${J(n.name,'이가')} 나무 표적과 끝을 무디게 한 연습침을 준비했다. 서로 던지는 손과 발의 위치를 보고, 실제 독은 바르지 않기로 했다.`:`새벽 연무장. ${rel} ${J(n.name, '이가')} 목검 두 자루를 들고 왔다. ${op || askSpar(P, n, ['한 판 합시다.', '한 판 하자. 오늘은 안 봐준다.', '한 수 부탁드립니다.'])}${n.rpUp === P.year - 1 ? ` 지난해보다 기세가 달라져 있었다.` : ''}`;
@@ -357,7 +356,8 @@ reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P
 /* 2026-12-14 사용자: 방계 아이가 가주를 너무 쉽게 만나 잡일을 받는다. 가주·장문인·교주 같은 수장은 심부름을 시키지 않는다 */
 const headSeat = n => /가주|장문인|교주|방주|맹주|채주|국주|태상/.test(`${n.role || ''} ${n.title || ''}`);
 reg('errand', 0.6, P => sectLife(P) && P.age >= 10 ? elders(P).filter(n => cool(P, n, 'errand', 2) && !headSeat(n)) : [], function* (P, E) {
-  const what = pk(P, ['산 아래 약방에 맡겨 둔 약재를 찾아오너라', '이 서신을 아랫마을 촌장에게 전하고 답을 받아 오너라', '장경각 뒤 창고를 정리해라. 책 한 권이 없어졌다', '이 낡은 비수를 대장간에 맡기고 오너라. 날과 자루를 살펴보아라']);
+  const WHAT = ['산 아래 약방에 맡겨 둔 약재를 찾아오너라', '이 서신을 아랫마을 촌장에게 전하고 답을 받아 오너라', '장경각 뒤 창고를 정리해라. 책 한 권이 없어졌다', '이 낡은 비수를 대장간에 맡기고 오너라. 날과 자루를 살펴보아라', '뒷산 샘에 누가 돌을 던져 넣었다. 건져 내고 물이 맑아지는 것까지 보고 오너라', '아랫마을 다리가 흔들린다더라. 몇 사람이 붙어야 고칠지 세어 오너라', '손님방 창호지가 다 뜯겼다. 새로 바르되 구멍 낸 놈이 누구인지는 묻지 마라', '산문 앞 돌계단을 세어 오너라. 어제 온 손님이 나와 다른 수를 대더구나', '고개 너머 암자에 쌀을 져다 드려라. 돌아올 때 빈 지게로 오지 말고', '창고 쥐가 약재에 손을 댔다. 고양이를 빌려 오든 네가 고양이가 되든 해라', '묵은 장부를 볕에 말려라. 바람에 한 장이라도 날리면 네가 다시 써야 한다', '장터에서 먹 한 자루 사 오너라. 냄새를 맡아 보고, 비린 것은 도로 물려라'], used = P.flags.errW || (P.flags.errW = []); /* 한 생에 같은 심부름을 두 번 시키지 않는다 */
+  let left = WHAT.filter((w, k) => !used.includes(k)); if (!left.length) { used.length = 0; left = WHAT; } const what = pk(P, left); used.push(WHAT.indexOf(what));
   const text = `${relWord(E) === '사문 어른' ? (E.role || '사문 어른') : relWord(E)} ${J(E.name, '이가')} 나를 불러 세웠다. "${what}."`.replace(/  +/g, ' ');
   const sib = sibs(P)[0];
   yield* scene(P, '어른의 심부름', text, E, [
@@ -546,7 +546,7 @@ app('borrow', 0.6, P => P.wealth >= 3 && P.age >= 16 ? warm(P, 15).filter(n => c
     { t: '돈 거래는 하지 않는다', w: 0.6, go: function* (P, n) { RP.note(P, n, 'refused', { t: '돈 부탁' }); say(P, `"돈이 끼면 사람을 잃는다." ${J(n.name, '이가')} 쓴웃음을 지었다.`, 'muted'); yield* fx(P, ['bond-6'], n); } },
   ], 'approach');
 });
-app('challenge', 0.7, P => P.realm >= 1 && P.age >= 15 ? P.bonds.filter(n => alive(n) && (n.realm || 0) >= 1 && Math.abs((n.realm || 0) - P.realm) <= 1 && has(n, ['맞수', '사형', '사저', '사제', '사매', '벗', '동문']) && cool(P, n, 'challenge', 2) && !has(n, ['원수'])) : [], function* (P, n) {
+app('challenge', 0.7, P => P.realm >= 1 && P.age >= 15 && !(P.hurt > 0) ? P.bonds.filter(n => alive(n) && !(n.hurt > 0) && (n.realm || 0) >= 1 && Math.abs((n.realm || 0) - P.realm) <= 1 && has(n, ['맞수', '사형', '사저', '사제', '사매', '벗', '동문']) && cool(P, n, 'challenge', 2) && !has(n, ['원수'])) : [], function* (P, n) {
   const op = opener(P, n);
   const text = `${J(named(n), '이가')} 연무장으로 나를 찾아왔다. ${op || ''} ${askSpar(P, n, ['한 수 청하오. 요즘 손이 근질거려서.', '한판 붙자. 요즘 손이 근질근질하다.', '한 수 가르침을 청합니다.'])}`.replace(/  +/g, ' ');
   yield* scene(P, '비무 신청', text, n, [
