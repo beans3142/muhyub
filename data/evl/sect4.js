@@ -4,7 +4,7 @@
 const E = G.SECTEV, { who, known, peer, senior, junior, elderOf, T, M, reg, o, q, d } = E;
 const by = (c, t) => t[c.fid] || t._;
 const other = c => (c.P.sex === 'f' ? 'm' : 'f');
-const cousin = (c, key, word, x = {}) => who(c, key, word, Object.assign({ own: true, sex: c.P.R() < 0.6 ? 'm' : 'f', age: Math.max(10, c.age + 1), d: [0, 1], named: true, word }, x));
+const cousin = (c, key, word, x = {}) => who(c, key, word, Object.assign({ own: true, sex: c.P.R() < 0.6 ? 'm' : 'f', age: Math.max(10, c.age + 1), surname: (c.f && c.f.lad === 'clan' && c.f.sur) || undefined, d: [0, 1], named: true, word }, x));
 
 reg('ob_clan_marriage_talk', { from: ['hr_marriage', 'ob_clan_trial_marriage'], gap: 2, max: 3 }, [
 { id: 'wall', title: '담을 넘어온 혼담', main: 'bri', w: c => c.is('ob_clan_marriage_talk', 'hr_marriage') ? 10 : 0,
