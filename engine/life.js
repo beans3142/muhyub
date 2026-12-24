@@ -7404,7 +7404,7 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
       const gift = proposeGift(P); say(P, `${J(gift, '을를')} 품에 넣고 ${J(n.name, '을를')} 찾아갔다.${mem ? ` ${J(mem, '을를')} 이야기하다 말이 끊겼다.` : ''} 내가 물었다. "평생을 함께해 주겠느냐." 내민 손이 떨렸다.`, 'love', P.month);
       if (mine) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 작게 덧붙였다. "${LIFE.LOVE.house(P).n}의 어른들이 나를 받아 주실까요." 혼약은 맺었지만 가문 어른들의 눈이 곱지 않다.`, 'big', P.month); }
       else if (gap) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 웃다가 이내 얼굴이 흐려졌다. "그런데 우리 집에서는…" 혼약은 맺었지만 집안의 반대가 거세다.`, 'big', P.month); }
-      else { say(P, `${J(n.name, '은는')} 대답 대신 ${J(gift, '을를')} 받아 들고 오래 들여다보았다. "이거, 평생 하고 다닐 거예요."`, 'big', P.month); yield* wed(P, n); }
+      else { say(P, `${J(n.name, '은는')} 대답 대신 ${J(gift.split(' ').pop(), '을를')} 받아 들고 오래 들여다보았다. "이거, 평생 하고 다닐 거예요."`, 'big', P.month); yield* wed(P, n); } // 청혼 줄에 찍은 긴 선물 이름을 다시 찍지 않고 짧게 받는다(원장 L-I113)
     }
   } else if (n.rels.includes('혼약')) { // 혼약 뒤의 벽은 의지 판정 한 번이 아니라 내가 고르는 길로 넘는다. 누가 반대하는지도 처지를 따른다(engine/romance.js LOVE.barAsk, 2026-12-09)
     if (LIFE.LOVE) yield* LIFE.LOVE.barAsk(P, n, wed);
@@ -7428,6 +7428,7 @@ function* wed(P, n) {
   if (mas && (P.flags.expelled || P.flags.gongjeok)) seats.push(`사부의 자리는 비워 두었다. ${P.flags.gongjeok ? '공적으로 쫓기는 제자의 혼례에 올 수 없는 분이다' : '파문당한 제자의 혼례에 올 수 없는 분이다'}`);
   else if (mas) seats.push(`사부 ${J(mas.name, '이가')} 축사 대신 술잔을 들어 이놈을 잘 부탁한다는 한마디만 했다`);
   if (fr) seats.push(`${J(fr.name, '은는')} 취해서 밤새 노래를 불렀다`);
+  if ((P.used || {}).kp_ils_shuttle && !P.flags.firstCloth) { P.flags.firstCloth = P.year; seats.push('열 살 봄에 짜서 누에 신 앞에 올려 두었던 첫 한 자가 혼수에 들어갔다'); } // 「첫 북」에서 혼인할 때 들려 보낸다던 첫 한 자를 여기서 꺼낸다(원장 L-I113)
   say(P, `${J(n.name, '과와')} 혼례를 올렸다. ${seats.join('. ')}. 붉은 초가 새벽까지 탔다.`, 'big', P.month);
   P.events.push(`${P.age}세에 ${J(n.name, '과와')} 혼인했다`);
   /* 혼례를 올린 다음 달에 다른 정인과 장을 보고, 이듬해 그 정인과 야반도주(2026-12-17 정독). 혼례로 다른 정인과의 사이는 끝난다 */

@@ -620,7 +620,7 @@ R.special = (R.special || []).concat([
   { id: 'sp_mourn_vigil', special: true, scene: /빈소|장례|상여|관|문상|부고|무덤/,  fam: '정', kinds: ['mourning'],
     label: '빈소를 사흘 밤낮 홀로 지킨다', hint: '떠나지 않는다', when: c => !c.kid && (!!c.me.loyal || c.me.jeong || c.bond >= 30), fit: 1.2,
     ok: '조문객이 다 돌아간 밤에도 향을 꺼뜨리지 않았다. 사흘째 새벽, 상주가 죽 한 그릇을 들고 와 말없이 내 앞에 놓았다. 그 죽을 다 비울 때까지 그는 곁을 떠나지 않았다.', fx: { fame: 2 }, route: 'own' },
-  { id: 'sp_care_run', special: true, scene: /다친|부상|쓰러|피를|숨이|앓|기절|중독|독에|열이|위독/,  needN: true, fam: '몸', kinds: ['care', 'travel', 'war'],
+  { id: 'sp_care_run', special: true, scene: /다친|부상|쓰러|피를|숨이|앓|기절|중독|독에|열이|위독/,  needN: true, hurtN: true /* 업는 사람이 다친 사람일 때만(원장 L-A454) */, fam: '몸', kinds: ['care', 'travel', 'war'],
     label: '{n|을를} 업고 밤새 의원을 찾아 달린다', hint: '발로 살린다', when: c => !c.kid && (c.realm >= 1 || !!c.me.strong), fit: 1.2,
     check: ['체력', 45], ok: '등에 업힌 숨이 점점 가늘어졌다. 고개를 두 번 넘어 의원의 문을 두드렸을 때 닭이 울었다. 의원은 조금만 늦었어도 어려웠다고 했다.',
     no: '두 번째 고개에서 다리가 풀렸다. 길가에 {n|을를} 내려놓고 숨을 고르는 동안 동이 텄다. 지나가던 수레를 얻어 탔지만 많이 늦었다.', fx: { bond: 30, fame: 2 }, nofx: { bond: 15 }, route: 'own' },

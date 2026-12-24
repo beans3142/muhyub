@@ -179,7 +179,8 @@ const PUN_T = {
 };
 WL.edict = function* (P, S, mo) {
   const i = I(), st = WL.stats, v = S.v; v.edicts = (v.edicts || 0) + 1; st.edict++;
-  const B = boss(P, S), od = pk(P, ORDERS.filter(o => !(v.orderSeen || []).includes(o.k)));
+  const B = boss(P, S), odL = ORDERS.filter(o => !(v.orderSeen || []).includes(o.k) && !(o.k === 'leave' && (v.fallen || !v.ally))), od = odL.length ? pk(P, odL) : null; // 옆 단주가 이미 죽어 그 단을 거뒀거나 잃었으면 그 단이 또 에워싸이지 않는다(원장 L-A413)
+  if (!od) return null;
   (v.orderSeen = v.orderSeen || []).push(od.k); if (!od.just) st.unjust++;
   v.boss = B.name; v.cap = Math.max(3, Math.round((v.unit || 10) * 0.4)); v.enemy = i.makeNpc(P, `${v.foe}의 고수`, [0, 0], { band: [6, 6] }).name; v.enemyR = '(화경)';
   const fill = t => LIFE.C.fill(P, S, t);

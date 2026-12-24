@@ -87,7 +87,7 @@
     }
     const order = list.map(n => ({ n, s: n.sk + (P.R() - 0.5) * 10 })).concat([{ me: true, s: me }]).sort((x, y) => y.s - x.s);
     const place = order.findIndex(x => x.me) + 1;
-    m.exams = (m.exams || 0) + 1; m.examPlace = place; m.examY = P.year;
+    m.exams = (m.exams || 0) + 1; m.examPlace = place; m.examY = P.year; m.examN = order.length; // 몇 사람 가운데의 자리인지 남긴다. 꼴찌를 사문 대표로 세우지 않는다(원장 L-A290)
     const top = order[0].me ? null : order[0].n;
     // 또래들의 자리(말로). 누가 앞질렀는지
     // 또래의 초식 단계는 내 단계에서 점수 차만큼 앞뒤로(같은 잣대로 견준다)
