@@ -6,7 +6,7 @@ const { act, o, ck, log } = G.LIFE.EVL.K;
 // ═════════ 농부 ═════════
 // 소작: 남의 땅에서 되와 물과 소를 배운다 / 제 땅: 윗논과 물을 나눈다 / 이름난 뒤: 내가 지주가 되어 젊은 날의 나를 마주한다
 const FA = { elder: '농사 가르친 어른' };
-const UP = ['윗논 주인', { tk: 'fa_upper', age: [34, 48], sex: 'm' }], MAR = ['지주 집 마름', { tk: 'fa_steward', age: [36, 48], sex: 'm' }], LEND = ['고리대 영감', { tk: 'fa_lender', as: '고리대 영감', age: [58, 68], sex: 'm' }];
+const UP = ['윗논 주인', { tk: 'fa_upper', dy: [2, 10], age: [34, 48], sex: 'm' }], MAR = ['지주 집 마름', { tk: 'fa_steward', age: [36, 48], sex: 'm' }], LEND = ['고리대 영감', { tk: 'fa_lender', as: '고리대 영감', age: [58, 68], sex: 'm' }];
 
 act('farm', 'hf2_bird', { kid: true }, [
   { id: 'bird', title: '새 쫓는 막대', from: ['hf2_bird'], cast: { dad: 'elder', who: ['이웃 논 아이', { as: '이웃 논 아이', age: [10, 13] }] },
@@ -479,7 +479,7 @@ log({
 // ═════════ 어부 ═════════
 // 뱃일꾼: 남의 배에서 멀미와 몫 / 제 배: 돌아오지 않은 사람의 배를 물려받는다 / 이름난 뒤: 물목을 혼자 쥘 것인가. 「곧 오마」라는 배 이름이 평생을 따라다닌다
 const FI = { elder: '배 가르친 어른' };
-const WID = ['배를 판 홀어미', { tk: 'fi_widow', age: [34, 46], sex: 'f' }], FRV = ['이웃 어부', { tk: 'fi_rival', age: [24, 36], sex: 'm' }], OWN = ['배 주인', { tk: 'fi_owner', age: [42, 54], sex: 'm' }], FMT = ['젊은 뱃사람', { tk: 'fi_mate', age: [19, 26], sex: 'm' }];
+const WID = ['배를 판 홀어미', { tk: 'fi_widow', age: [34, 46], sex: 'f' }], FRV = ['이웃 어부', { tk: 'fi_rival', dy: [-3, 6], age: [24, 36], sex: 'm' }], OWN = ['배 주인', { tk: 'fi_owner', age: [42, 54], sex: 'm' }], FMT = ['젊은 뱃사람', { tk: 'fi_mate', dy: [-4, 1], age: [19, 26], sex: 'm' }];
 
 act('fisher', 'hfi2_mend', { kid: true }, [
   { id: 'mend', title: '그물코 하나', from: ['hfi2_mend'], cast: { dad: 'elder', who: ['옆 배 아저씨', { as: '옆 배 아저씨', age: [30, 42], sex: 'm' }] },

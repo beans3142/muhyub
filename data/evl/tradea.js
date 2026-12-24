@@ -13,7 +13,9 @@ K.find = (P, tk) => P.bonds.find(b => b.tk === tk && live(b)) || null;
 K.dead = (P, tk) => P.bonds.some(b => b.tk === tk && b.alive === false);
 K.make = (P, role, o = {}) => {
   const n = I().makeNpc(P, role, o.d || [-9, -9], o.sex ? { sex: o.sex } : {});
-  if (o.age) { n.age = o.age[0] + Math.floor(P.R() * (o.age[1] - o.age[0] + 1)); n.born = P.year - n.age; }
+  // dy: 나와의 나이 차(함께 늙는 동무·맞수)
+  if (o.dy) { n.age = Math.max(12, P.age + o.dy[0] + Math.floor(P.R() * (o.dy[1] - o.dy[0] + 1))); n.born = P.year - n.age; }
+  else if (o.age) { n.age = o.age[0] + Math.floor(P.R() * (o.age[1] - o.age[0] + 1)); n.born = P.year - n.age; }
   n.home = n.home || P.home; return n;
 };
 K.who = (P, tk, role, o = {}) => { const f = K.find(P, tk); if (f) return f; const n = K.make(P, role, o); n.tk = tk; I().meet(P, n, '아는 사람'); if (o.rel) I().meet(P, n, o.rel); n.trade = P.career || 1; return n; };
@@ -77,7 +79,7 @@ const { act, o, ck, log } = K;
 // ═════════ 대장장이 ═════════
 // 견습: 불을 지키고 쇠 빛을 배운다 / 제 몫: 제 화로, 무른 쇠와 갈라진 칼 / 이름난 뒤: 칼이 나 없는 데서 하는 일을 감당한다
 const SM = { elder: '대장간 어른' };
-const RIV = ['대장장이', { tk: 'sm_rival', age: [32, 48], sex: 'm' }], HUN = ['사냥꾼', { tk: 'sm_hunter', age: [56, 66], sex: 'm' }];
+const RIV = ['대장장이', { tk: 'sm_rival', dy: [-3, 6], age: [32, 48], sex: 'm' }], HUN = ['사냥꾼', { tk: 'sm_hunter', age: [56, 66], sex: 'm' }];
 
 act('smith', 'hsm2_sickle', { kid: true }, [
   { id: 'left', from: ['hsm2_sickle'], title: '왼손잡이의 낫', cast: { dad: 'elder', who: ['이웃 마을 노인', { as: '노인', age: [62, 72], sex: 'm' }] },

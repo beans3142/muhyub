@@ -1,4 +1,4 @@
-// 사건 정리 대장과 새 장면 검사. node tools/check_evledger.cjs <묶음> [장면 id: 그 장면의 글을 보인다] [--seconds 60]
+// 사건 정리 대장과 새 장면 검사. node tools/check_evledger.cjs <묶음> [장면 id: 그 장면의 글을 보인다] [--seconds 60] [--part 1/2: 장면을 나눠 나란히 돌린다] [--job military: 그 생업 장면만]
 // 1) 묶음의 모든 사건을 대장에 적었는가, 합친 곳이 있는가, 뺀 사건을 다른 코드가 부르는가
 // 생업 장면(ACTS[id].trade·home·marks, data/evl/tradea.js의 K.act)은 그 생업과 단, 표시, 도제와 자식을 잠깐 입혀서 돌리고 벗긴다
 // 2) 묶음의 새 장면을 실제로 산 사람에게 억지로 띄워 끝까지 가 본다: 멈춤, 빈칸, 숫자, 선택지 수, 괄호, 고르기 전의 내 말, 한 번도 못 뜨는 장면
@@ -6,7 +6,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'utf8'), files = [...read('v2/index.html').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => /^(data|engine|v2\/data|v2\/engine)\//.test(f));
 for (const f of files) vm.runInThisContext(read(f), { filename: f });
 LIFE.init();
-const a = process.argv.slice(2), sec = a.includes('--seconds') ? +a[a.indexOf('--seconds') + 1] : 60, [b, show] = a.filter((x, i) => !/^--/.test(x) && a[i - 1] !== '--seconds'), bad = new Set(), plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/[⁠]/g, '').replace(/\s+/g, ' ').trim();
+const a = process.argv.slice(2), sec = a.includes('--seconds') ? +a[a.indexOf('--seconds') + 1] : 60, [b, show] = a.filter((x, i) => !/^--/.test(x) && !/^--(seconds|part|job)$/.test(a[i - 1] || '')), bad = new Set(), plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/[⁠]/g, '').replace(/\s+/g, ' ').trim();
 const rows = read(`docs/ev-ledger/${b}.tsv`).trim().split('\n').slice(1).map(l => l.split('\t')), L = EV_LEDGER, KIND = ['새로', '합침', '뺌', '둠'], n = {}, todo = [], cuts = [], mine = new Set();
 for (const [id, t] of rows) { const e = L[id]; if (!e) { todo.push(`${id} ${t}`); continue; } n[e[0]] = (n[e[0]] || 0) + 1;
   if (!KIND.includes(e[0])) bad.add(`${id}: 모르는 처리 「${e[0]}」`);
@@ -18,6 +18,8 @@ const code = files.filter(f => /engine\//.test(f) && !/evledger/.test(f)).map(f 
 for (const id of cuts) for (const [f, s] of code) if (new RegExp(`['"\`]${id}['"\`]`).test(s)) console.log(`  볼 것: 뺀 ${id}을(를) ${f}가 이름으로 부른다`);
 console.log(`${b}: 전체 ${rows.length}, ${KIND.map(k => `${k} ${n[k] || 0}`).join(', ')}, 아직 ${todo.length}`); if (todo.length) console.log('  아직:', todo.slice(0, 12).join(', '));
 const runs = {}, want = []; for (const id of mine) if (ACTS[id]) for (const h of ACTS[id].happen) { runs[id + '/' + h.id] = 0; want.push([id, h]); }
+const optOf = k => a.includes(k) ? a[a.indexOf(k) + 1] : null, [pi, pn] = (optOf('--part') || '1/1').split('/').map(Number), job = optOf('--job');
+if (pn > 1 || job) { const keep = want.filter(([id], i) => (!job || (ACTS[id].trade || ACTS[id].home) === job) && i % pn === pi - 1); want.length = 0; want.push(...keep); for (const k of Object.keys(runs)) if (!want.some(([id, h]) => id + '/' + h.id === k)) delete runs[k]; }
 const from = {}; for (const [id] of rows) { const k = LIFE.EVL.key(id); if (mine.has(k)) (from[k] = from[k] || []).push(id); }
 const tpl = new Map(LIFE.TPL.map(t => [t.id, t])), t0 = Date.now(), late = () => Date.now() - t0 > sec * 1000; let total = 0;
 const text = (at, s, ui) => { if (/\{[a-zA-Z]+(\|[^}]*)?\}|undefined|NaN|\[object/.test(s)) bad.add(`${at}: 빈칸 ${s.slice(0, 90)}`); if (ui && /\d/.test(s)) bad.add(`${at}: 숫자 ${s.slice(0, 70)}`); };
@@ -39,11 +41,11 @@ function one(P, id, h) { const D = ACTS[id], l = from[id] || [id]; if (D.home ? 
 function play(P, id, h, src) {
   const t = LIFE.EVL.to(tpl.get(src) || { id, n: h.title || id, ch: [] }), at = `${id}/${h.id}`, D = ACTS[id];
   try { const c = D.ctx(P, t); if (!c) return; c.P = P; c.me = c.me || LIFE.ACT.me(P); c.mem = []; c.last = null; c.picks = []; c.acc = {}; c.label = c.label || {}; c.lastOf = () => null; if (!(h.w(c) > 0)) return; } catch (e) { bad.add(`${at}: 조건 ${e.message}`); return; }
-  const mem = P.actMem; P.actMem = {}; const say = show === h.id || show === id;
+  const mem = P.actMem; P.actMem = {}; const say = show === h.id || show === id || (show === 'all' && !runs[at]);
   try { const g = LIFE.ACT.run(P, t, P.month || 3); let r = g.next(), k = 0, first = true; runs[at]++; total++;
     while (!r.done && k++ < 120) { const v = r.value, os = (v && v.options || []).map(o => plain(Array.isArray(o) ? o[0] : o && (o.t || o.n) || o));
       if (v && v.ask && v.stake) { const s = plain(v.text); text(at, s, true); os.forEach(o => { text(at, o, true); if (/^\(/.test(o)) bad.add(`${at}: 선택지 앞의 괄호 「${o}」`); if (/^(받아들인다|거절한다|사양한다|승낙한다|수락한다)$/.test(o)) bad.add(`${at}: 빈 선택지 「${o}」`); }); if (os.length > 4) bad.add(`${at}: 선택지 ${os.length}개`);
-        if (first && /내가 (물었다|말했다|답했다|대답했다|되물었다)|(^|[.”"] )나: /.test(s)) bad.add(`${at}: 고르기 전에 내가 말한다`); first = false; }
+        if (first && /(^|[^가-힣])내가 (물었다|말했다|답했다|대답했다|되물었다)|(^|[.”"] )나: /.test(s)) bad.add(`${at}: 고르기 전에 내가 말한다`); first = false; }
       const i = os.length ? Math.floor(P.R() * os.length) : 0; if (say && v && v.ask) console.log(`\n[${P.age}] ■ ${plain(v.ask)}\n  ${plain(v.text)}\n${os.map((o, j) => `   ${j === i ? '▶' : '·'} ${o}`).join('\n')}`); r = g.next(v && v.options ? i : null); }
     if (k >= 120) bad.add(`${at}: 끝나지 않는다`);
     const ls = (P.log || []).slice(-1).flatMap(c => c.lines || []).map(l => plain(l.t)); ls.slice(-8).forEach(s => text(at, s)); if (say) console.log('   = ' + ls.slice(-3).join('\n     '));
