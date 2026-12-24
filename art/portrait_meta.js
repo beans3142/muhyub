@@ -9,7 +9,8 @@ window.PORTRAIT_META = {
   "mood": "shy",
   "cm": 116,
   "build": "normal",
-  "fh": 0.969
+  "fh": 0.969,
+  "hx": 0.359
  },
  "A02": {
   "age": 6,
@@ -114,7 +115,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 150,
   "build": "normal",
-  "fh": 0.986
+  "fh": 0.986,
+  "hx": 0.373
  },
  "A12": {
   "age": 14,
@@ -200,7 +202,8 @@ window.PORTRAIT_META = {
   "cm": 168,
   "build": "normal",
   "fh": 0.967,
-  "pose": 0.95
+  "pose": 0.95,
+  "hx": 0.662
  },
  "A20": {
   "age": 42,
@@ -264,7 +267,8 @@ window.PORTRAIT_META = {
   "cm": 168,
   "build": "normal",
   "fh": 0.982,
-  "pose": 0.94
+  "pose": 0.94,
+  "hx": 0.677
  },
  "A26": {
   "age": 68,
@@ -285,7 +289,8 @@ window.PORTRAIT_META = {
   "wb": 2,
   "cm": 165,
   "build": "heavy",
-  "fh": 0.988
+  "fh": 0.988,
+  "hx": 0.341
  },
  "A28": {
   "age": 68,
@@ -296,7 +301,8 @@ window.PORTRAIT_META = {
   "cm": 153,
   "build": "slim",
   "fh": 0.985,
-  "pose": 0.93
+  "pose": 0.93,
+  "hx": 0.789
  },
  "A29": {
   "age": 68,
@@ -362,7 +368,8 @@ window.PORTRAIT_META = {
   "cls": "hunt",
   "cm": 171,
   "build": "normal",
-  "fh": 0.979
+  "fh": 0.979,
+  "hx": 0.385
  },
  "B06": {
   "age": 26,
@@ -391,7 +398,8 @@ window.PORTRAIT_META = {
   "cls": "herb",
   "cm": 153,
   "build": "normal",
-  "fh": 0.991
+  "fh": 0.991,
+  "hx": 0.667
  },
  "B09": {
   "age": 38,
@@ -410,7 +418,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 155,
   "build": "normal",
-  "fh": 0.987
+  "fh": 0.987,
+  "hx": 0.335
  },
  "B11": {
   "age": 38,
@@ -440,7 +449,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 168,
   "build": "heavy",
-  "fh": 0.971
+  "fh": 0.971,
+  "hx": 0.395
  },
  "B14": {
   "age": 35,
@@ -654,7 +664,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 171,
   "build": "heavy",
-  "fh": 0.97
+  "fh": 0.97,
+  "hx": 0.632
  },
  "C04": {
   "age": 18,
@@ -715,7 +726,8 @@ window.PORTRAIT_META = {
   "mood": "calm",
   "cm": 165,
   "build": "sturdy",
-  "fh": 0.962
+  "fh": 0.962,
+  "hx": 0.594
  },
  "C10": {
   "age": 22,
@@ -894,7 +906,8 @@ window.PORTRAIT_META = {
   "lead": true,
   "cm": 173,
   "build": "sturdy",
-  "fh": 0.955
+  "fh": 0.955,
+  "hx": 0.388
  },
  "C28": {
   "age": 14,
@@ -904,7 +917,8 @@ window.PORTRAIT_META = {
   "mood": "shy",
   "cm": 154,
   "build": "normal",
-  "fh": 0.941
+  "fh": 0.941,
+  "hx": 0.378
  },
  "C29": {
   "age": 45,
@@ -1088,7 +1102,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 156,
   "build": "slim",
-  "fh": 0.98
+  "fh": 0.98,
+  "hx": 0.391
  },
  "C17m": {
   "age": 30,
@@ -1187,7 +1202,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 170,
   "build": "slim",
-  "fh": 0.994
+  "fh": 0.994,
+  "hx": 0.401
  },
  "C27f": {
   "age": 50,
@@ -1288,7 +1304,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 159,
   "build": "sturdy",
-  "fh": 0.983
+  "fh": 0.983,
+  "hx": 0.593
  },
  "F_gaibang_0f": {
   "age": 17,
@@ -2723,7 +2740,8 @@ window.PORTRAIT_META = {
   "cls": "mart",
   "cm": 171,
   "build": "slim",
-  "fh": 0.979
+  "fh": 0.979,
+  "hx": 0.36
  },
  "D04": {
   "age": 70,
@@ -2734,7 +2752,8 @@ window.PORTRAIT_META = {
   "cm": 149,
   "build": "slim",
   "fh": 0.973,
-  "pose": 0.93
+  "pose": 0.93,
+  "hx": 0.379
  },
  "D05": {
   "age": 19,
@@ -2744,7 +2763,8 @@ window.PORTRAIT_META = {
   "mood": "proud",
   "cm": 163,
   "build": "slim",
-  "fh": 0.973
+  "fh": 0.973,
+  "hx": 0.619
  },
  "D06": {
   "age": 19,
@@ -2802,7 +2822,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 168,
   "build": "slim",
-  "fh": 0.966
+  "fh": 0.966,
+  "hx": 0.287
  },
  "D13": {
   "age": 45,
@@ -2811,7 +2832,8 @@ window.PORTRAIT_META = {
   "cls": "story",
   "cm": 163,
   "build": "slim",
-  "fh": 0.986
+  "fh": 0.986,
+  "hx": 0.598
  },
  "D14": {
   "age": 38,
@@ -3086,7 +3108,8 @@ window.PORTRAIT_META = {
   "officer": true,
   "cm": 161,
   "build": "slim",
-  "fh": 0.948
+  "fh": 0.948,
+  "hx": 0.602
  },
  "M12": {
   "age": 50,
@@ -3094,7 +3117,8 @@ window.PORTRAIT_META = {
   "cls": "foreign",
   "cm": 168,
   "build": "sturdy",
-  "fh": 0.99
+  "fh": 0.99,
+  "hx": 0.351
  },
  "M13": {
   "age": 60,
@@ -3128,7 +3152,8 @@ window.PORTRAIT_META = {
   "cls": "mart",
   "cm": 167,
   "build": "sturdy",
-  "fh": 0.975
+  "fh": 0.975,
+  "hx": 0.592
  },
  "M17": {
   "age": 60,
@@ -3183,7 +3208,8 @@ window.PORTRAIT_META = {
   "cls": "mart",
   "cm": 153,
   "build": "slim",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.621
  },
  "M23": {
   "age": 50,
@@ -3235,7 +3261,8 @@ window.PORTRAIT_META = {
   "cls": "mart",
   "cm": 170,
   "build": "slim",
-  "fh": 0.973
+  "fh": 0.973,
+  "hx": 0.687
  },
  "M29": {
   "age": 35,
@@ -3295,7 +3322,8 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "cm": 146,
   "build": "sturdy",
-  "fh": 0.969
+  "fh": 0.969,
+  "hx": 0.623
  },
  "K_sect_0m": {
   "age": 20,
@@ -3624,7 +3652,8 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "cm": 155,
   "build": "sturdy",
-  "fh": 0.968
+  "fh": 0.968,
+  "hx": 0.591
  },
  "K_sect_elf": {
   "age": 67,
@@ -3665,7 +3694,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 169,
   "build": "slim",
-  "fh": 0.941
+  "fh": 0.941,
+  "hx": 0.395
  },
  "K_sect_g3m_3": {
   "age": 20,
@@ -3972,7 +4002,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 150,
   "build": "slim",
-  "fh": 0.974
+  "fh": 0.974,
+  "hx": 0.4
  },
  "K_sect_km_4": {
   "age": 10,
@@ -4086,7 +4117,8 @@ window.PORTRAIT_META = {
   "cm": 167,
   "build": "sturdy",
   "fh": 0.986,
-  "pose": 0.97
+  "pose": 0.97,
+  "hx": 0.685
  },
  "E01": {
   "age": 58,
@@ -4106,7 +4138,8 @@ window.PORTRAIT_META = {
   "cm": 166,
   "build": "slim",
   "fh": 0.955,
-  "pose": 0.95
+  "pose": 0.95,
+  "hx": 0.208
  },
  "E03": {
   "age": 48,
@@ -4185,7 +4218,8 @@ window.PORTRAIT_META = {
   "cm": 170,
   "build": "slim",
   "fh": 0.984,
-  "pose": 0.97
+  "pose": 0.97,
+  "hx": 0.754
  },
  "E06": {
   "age": 31,
@@ -4194,7 +4228,8 @@ window.PORTRAIT_META = {
   "cls": "gov",
   "cm": 170,
   "build": "slim",
-  "fh": 0.956
+  "fh": 0.956,
+  "hx": 0.618
  },
  "E06_s3": {
   "age": 46,
@@ -4213,7 +4248,8 @@ window.PORTRAIT_META = {
   "cls": "farm",
   "cm": 165,
   "build": "normal",
-  "fh": 0.971
+  "fh": 0.971,
+  "hx": 0.397
  },
  "B07_s3": {
   "age": 24,
@@ -4329,7 +4365,8 @@ window.PORTRAIT_META = {
   "cm": 168,
   "build": "slim",
   "fh": 0.974,
-  "pose": 0.95
+  "pose": 0.95,
+  "hx": 0.601
  },
  "B22_s4": {
   "age": 68,
@@ -4443,7 +4480,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 164,
   "build": "normal",
-  "fh": 0.946
+  "fh": 0.946,
+  "hx": 0.381
  },
  "B11_s4": {
   "age": 66,
@@ -4476,7 +4514,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 145,
   "build": "slim",
-  "fh": 0.969
+  "fh": 0.969,
+  "hx": 0.605
  },
  "D14_s1": {
   "age": 12,
@@ -4690,7 +4729,8 @@ window.PORTRAIT_META = {
   "mood": "proud",
   "cm": 130,
   "build": "normal",
-  "fh": 0.959
+  "fh": 0.959,
+  "hx": 0.611
  },
  "E04_n1": {
   "age": 13,
@@ -4764,7 +4804,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 154,
   "build": "normal",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.608
  },
  "B13_n1": {
   "age": 23,
@@ -4786,7 +4827,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 155,
   "build": "normal",
-  "fh": 0.98
+  "fh": 0.98,
+  "hx": 0.622
  },
  "B02_n1": {
   "age": 19,
@@ -4797,7 +4839,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 155,
   "build": "normal",
-  "fh": 0.986
+  "fh": 0.986,
+  "hx": 0.364
  },
  "B12_n1": {
   "age": 38,
@@ -5168,7 +5211,8 @@ window.PORTRAIT_META = {
   "wb": 0,
   "cm": 170,
   "build": "normal",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.392
  },
  "D02_n1": {
   "age": 64,
@@ -5209,7 +5253,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 152,
   "build": "normal",
-  "fh": 0.961
+  "fh": 0.961,
+  "hx": 0.408
  },
  "A07_n1": {
   "age": 13,
@@ -5248,7 +5293,8 @@ window.PORTRAIT_META = {
   "cls": "escort",
   "cm": 166,
   "build": "slim",
-  "fh": 0.978
+  "fh": 0.978,
+  "hx": 0.617
  },
  "C29_n5": {
   "age": 46,
@@ -5292,7 +5338,8 @@ window.PORTRAIT_META = {
   "wb": 0,
   "cm": 154,
   "build": "normal",
-  "fh": 0.989
+  "fh": 0.989,
+  "hx": 0.621
  },
  "B11_n4": {
   "age": 62,
@@ -5473,7 +5520,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 173,
   "build": "slim",
-  "fh": 0.973
+  "fh": 0.973,
+  "hx": 0.702
  },
  "E05_o1": {
   "age": 50,
@@ -5517,7 +5565,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 166,
   "build": "heavy",
-  "fh": 0.97
+  "fh": 0.97,
+  "hx": 0.343
  },
  "C06_n1": {
   "age": 32,
@@ -5547,7 +5596,8 @@ window.PORTRAIT_META = {
   "officer": true,
   "cm": 166,
   "build": "sturdy",
-  "fh": 0.965
+  "fh": 0.965,
+  "hx": 0.605
  },
  "C08_o1": {
   "age": 42,
@@ -5653,7 +5703,8 @@ window.PORTRAIT_META = {
   "cls": "shadow",
   "cm": 165,
   "build": "normal",
-  "fh": 0.975
+  "fh": 0.975,
+  "hx": 0.598
  },
  "C16f_n1": {
   "age": 30,
@@ -5662,7 +5713,8 @@ window.PORTRAIT_META = {
   "cls": "shadow",
   "cm": 157,
   "build": "slim",
-  "fh": 0.974
+  "fh": 0.974,
+  "hx": 0.593
  },
  "B27_n4": {
   "age": 62,
@@ -5778,7 +5830,8 @@ window.PORTRAIT_META = {
   "cls": "black",
   "cm": 172,
   "build": "heavy",
-  "fh": 0.983
+  "fh": 0.983,
+  "hx": 0.609
  },
  "A13_n1": {
   "age": 23,
@@ -5801,7 +5854,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 165,
   "build": "normal",
-  "fh": 0.965
+  "fh": 0.965,
+  "hx": 0.623
  },
  "A25_n2": {
   "age": 70,
@@ -5854,7 +5908,8 @@ window.PORTRAIT_META = {
   "cm": 167,
   "build": "normal",
   "fh": 0.975,
-  "pose": 0.96
+  "pose": 0.96,
+  "hx": 0.659
  },
  "C29_n3": {
   "age": 64,
@@ -5963,7 +6018,8 @@ window.PORTRAIT_META = {
   "cls": "farm",
   "cm": 155,
   "build": "normal",
-  "fh": 0.977
+  "fh": 0.977,
+  "hx": 0.636
  },
  "C28_n4": {
   "age": 13,
@@ -5972,7 +6028,8 @@ window.PORTRAIT_META = {
   "cls": "escort",
   "cm": 147,
   "build": "normal",
-  "fh": 0.972
+  "fh": 0.972,
+  "hx": 0.622
  },
  "C16_n2": {
   "age": 14,
@@ -6119,7 +6176,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 165,
   "build": "sturdy",
-  "fh": 0.988
+  "fh": 0.988,
+  "hx": 0.384
  },
  "D12_n3": {
   "age": 62,
@@ -6252,7 +6310,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 155,
   "build": "slim",
-  "fh": 0.988
+  "fh": 0.988,
+  "hx": 0.607
  },
  "B14_n1": {
   "age": 45,
@@ -6511,7 +6570,8 @@ window.PORTRAIT_META = {
   "cls": "herb",
   "cm": 164,
   "build": "slim",
-  "fh": 0.97
+  "fh": 0.97,
+  "hx": 0.64
  },
  "B09_n1": {
   "age": 61,
@@ -6531,7 +6591,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 163,
   "build": "normal",
-  "fh": 0.974
+  "fh": 0.974,
+  "hx": 0.389
  },
  "D12_n1": {
   "age": 50,
@@ -6712,7 +6773,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 156,
   "build": "sturdy",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.65
  },
  "B18_n1": {
   "age": 24,
@@ -6773,7 +6835,8 @@ window.PORTRAIT_META = {
   "wb": 0,
   "cm": 109,
   "build": "slim",
-  "fh": 0.86
+  "fh": 0.86,
+  "hx": 0.331
  },
  "A02_2": {
   "age": 6,
@@ -6807,7 +6870,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 108,
   "build": "heavy",
-  "fh": 0.969
+  "fh": 0.969,
+  "hx": 0.632
  },
  "A04_2": {
   "age": 11,
@@ -6830,7 +6894,8 @@ window.PORTRAIT_META = {
   "wb": 0,
   "cm": 102,
   "build": "normal",
-  "fh": 0.97
+  "fh": 0.97,
+  "hx": 0.615
  },
  "A05_2": {
   "age": 6,
@@ -6876,7 +6941,8 @@ window.PORTRAIT_META = {
   "wb": 0,
   "cm": 162,
   "build": "normal",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.62
  },
  "A08_2": {
   "age": 11,
@@ -6944,7 +7010,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 150,
   "build": "normal",
-  "fh": 0.977
+  "fh": 0.977,
+  "hx": 0.407
  },
  "A11_2": {
   "age": 11,
@@ -7012,7 +7079,8 @@ window.PORTRAIT_META = {
   "wb": 1,
   "cm": 159,
   "build": "normal",
-  "fh": 0.98
+  "fh": 0.98,
+  "hx": 0.608
  },
  "A08_s2": {
   "age": 21,
@@ -7063,7 +7131,8 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "cm": 166,
   "build": "slim",
-  "fh": 0.978
+  "fh": 0.978,
+  "hx": 0.609
  },
  "C10_n2": {
   "age": 19,
@@ -7073,7 +7142,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 162,
   "build": "slim",
-  "fh": 0.958
+  "fh": 0.958,
+  "hx": 0.333
  },
  "C10_n3": {
   "age": 27,
@@ -7152,7 +7222,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 168,
   "build": "sturdy",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.65
  },
  "C10f_o1": {
   "age": 36,
@@ -7306,7 +7377,8 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "cm": 152,
   "build": "normal",
-  "fh": 0.971
+  "fh": 0.971,
+  "hx": 0.597
  },
  "K_sect_km_3_s2": {
   "age": 18,
@@ -7355,7 +7427,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 164,
   "build": "heavy",
-  "fh": 0.983
+  "fh": 0.983,
+  "hx": 0.403
  },
  "C13_n13": {
   "age": 58,
@@ -7394,7 +7467,8 @@ window.PORTRAIT_META = {
   "cls": "shadow",
   "cm": 153,
   "build": "slim",
-  "fh": 0.988
+  "fh": 0.988,
+  "hx": 0.592
  },
  "C16f_n3": {
   "age": 38,
@@ -7414,7 +7488,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 135,
   "build": "slim",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.633
  },
  "C10_n8": {
   "age": 14,
@@ -7453,7 +7528,8 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 117,
   "build": "slim",
-  "fh": 0.965
+  "fh": 0.965,
+  "hx": 0.609
  },
  "C10f_n7": {
   "age": 15,
@@ -7473,7 +7549,8 @@ window.PORTRAIT_META = {
   "cm": 172,
   "build": "normal",
   "fh": 0.965,
-  "pose": 0.95
+  "pose": 0.95,
+  "hx": 0.398
  },
  "C10f_n8": {
   "age": 28,
@@ -7523,7 +7600,8 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "cm": 164,
   "build": "heavy",
-  "fh": 0.97
+  "fh": 0.97,
+  "hx": 0.377
  },
  "C10_n13": {
   "age": 67,
@@ -7589,7 +7667,8 @@ window.PORTRAIT_META = {
   "cm": 151,
   "build": "heavy",
   "fh": 0.978,
-  "pose": 0.9
+  "pose": 0.9,
+  "hx": 0.651
  },
  "K_sect_g1m_n2": {
   "age": 61,
@@ -7652,7 +7731,8 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "cm": 141,
   "build": "normal",
-  "fh": 0.965
+  "fh": 0.965,
+  "hx": 0.404
  },
  "K_sect_kf_n2": {
   "age": 14,
@@ -7661,7 +7741,8 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "cm": 151,
   "build": "slim",
-  "fh": 0.983
+  "fh": 0.983,
+  "hx": 0.667
  },
  "C10_n17": {
   "age": 8,
@@ -7670,7 +7751,8 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "cm": 126,
   "build": "normal",
-  "fh": 0.942
+  "fh": 0.942,
+  "hx": 0.382
  },
  "C10f_n12": {
   "age": 7,
@@ -7706,7 +7788,8 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "cm": 156,
   "build": "normal",
-  "fh": 0.969
+  "fh": 0.969,
+  "hx": 0.686
  },
  "C10f_n14": {
   "age": 15,
@@ -7818,7 +7901,201 @@ window.PORTRAIT_META = {
   "mood": "warm",
   "cm": 170,
   "build": "sturdy",
-  "fh": 0.959
+  "fh": 0.959,
+  "hx": 0.618
+ },
+ "B27_n8": {
+  "age": 26,
+  "sex": "m",
+  "line": "B27_n8",
+  "cls": "med",
+  "mood": "warm",
+  "cm": 172,
+  "build": "normal",
+  "fh": 0.972
+ },
+ "B12_n2": {
+  "age": 45,
+  "sex": "m",
+  "line": "B12_n2",
+  "cls": "merchant",
+  "mood": "warm",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.983,
+  "hx": 0.387
+ },
+ "B12_n3": {
+  "age": 60,
+  "sex": "m",
+  "line": "B12_n3",
+  "cls": "merchant",
+  "wb": 2,
+  "lead": true,
+  "mood": "cold",
+  "cm": 166,
+  "build": "heavy",
+  "fh": 0.984
+ },
+ "C10_o3": {
+  "age": 45,
+  "sex": "m",
+  "line": "C10_o3",
+  "cls": "demon",
+  "officer": true,
+  "mood": "cold",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.987
+ },
+ "A11_n1": {
+  "age": 15,
+  "sex": "f",
+  "line": "A11_n1",
+  "cls": "civ",
+  "wb": 0,
+  "mood": "cold",
+  "cm": 152,
+  "build": "slim",
+  "fh": 0.984,
+  "hx": 0.634
+ },
+ "B09_n5": {
+  "age": 57,
+  "sex": "m",
+  "line": "B09_n5",
+  "cls": "smith",
+  "mood": "cold",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.993
+ },
+ "D12_n5": {
+  "age": 60,
+  "sex": "m",
+  "line": "D12_n5",
+  "cls": "shady",
+  "mood": "sly",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.992
+ },
+ "E03_n3": {
+  "age": 42,
+  "sex": "f",
+  "line": "E03_n3",
+  "pal": "civ",
+  "cls": "village",
+  "mood": "warm",
+  "cm": 160,
+  "build": "heavy",
+  "fh": 0.987,
+  "hx": 0.614
+ },
+ "E06_n3": {
+  "age": 42,
+  "sex": "m",
+  "line": "E06_n3",
+  "cls": "gov",
+  "mood": "cold",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.92
+ },
+ "E06_n4": {
+  "age": 26,
+  "sex": "m",
+  "line": "E06_n4",
+  "cls": "gov",
+  "mood": "cold",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.99
+ },
+ "A09_n1": {
+  "age": 15,
+  "sex": "m",
+  "line": "A09_n1",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "proud",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.985
+ },
+ "A11_n2": {
+  "age": 19,
+  "sex": "f",
+  "line": "A11_n2",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.979
+ },
+ "A02_n2": {
+  "age": 6,
+  "sex": "f",
+  "line": "A02_n2",
+  "cls": "civ",
+  "wb": 1,
+  "cm": 112,
+  "build": "normal",
+  "fh": 0.967,
+  "hx": 0.767
+ },
+ "F_shaolin_3m_n1": {
+  "age": 75,
+  "sex": "m",
+  "line": "F_shaolin_3m_n1",
+  "cls": "monk",
+  "lead": true,
+  "mood": "calm",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.986
+ },
+ "C20_n1": {
+  "age": 44,
+  "sex": "m",
+  "line": "C20_n1",
+  "cls": "gov",
+  "officer": true,
+  "mood": "cold",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.98
+ },
+ "C16f_n4": {
+  "age": 22,
+  "sex": "f",
+  "line": "C16f_n4",
+  "cls": "shadow",
+  "mood": "cold",
+  "cm": 157,
+  "build": "slim",
+  "fh": 0.977
+ },
+ "C08_n1": {
+  "age": 25,
+  "sex": "m",
+  "line": "C08_n1",
+  "cls": "mart",
+  "mood": "cold",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.977
+ },
+ "C13f_n6": {
+  "age": 22,
+  "sex": "f",
+  "line": "C13f_n6",
+  "cls": "black",
+  "mood": "sly",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.99
  },
  "G01": {
   "age": 50,
@@ -7870,7 +8147,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 156,
   "build": "slim",
-  "fh": 0.985
+  "fh": 0.985,
+  "hx": 0.391
  },
  "G06": {
   "age": 40,
@@ -8018,7 +8296,8 @@ window.PORTRAIT_META = {
   "cm": 157,
   "build": "slim",
   "fh": 0.988,
-  "pose": 0.9
+  "pose": 0.9,
+  "hx": 0.655
  },
  "G18": {
   "age": 50,
@@ -8082,7 +8361,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 152,
   "build": "slim",
-  "fh": 0.986
+  "fh": 0.986,
+  "hx": 0.624
  },
  "G24": {
   "age": 22,
@@ -8186,7 +8466,8 @@ window.PORTRAIT_META = {
   "sex": "f",
   "cm": 156,
   "build": "normal",
-  "fh": 0.985
+  "fh": 0.985,
+  "hx": 0.62
  },
  "P_fbE_3_civ": {
   "age": 45,
@@ -8200,7 +8481,8 @@ window.PORTRAIT_META = {
   "sex": "f",
   "cm": 156,
   "build": "normal",
-  "fh": 0.927
+  "fh": 0.927,
+  "hx": 0.4
  },
  "P_fbE_2_civ": {
   "age": 24,
@@ -8214,7 +8496,8 @@ window.PORTRAIT_META = {
   "sex": "f",
   "cm": 156,
   "build": "normal",
-  "fh": 0.986
+  "fh": 0.986,
+  "hx": 0.596
  },
  "P_fbF_3_gisaeng": {
   "age": 45,
@@ -8327,7 +8610,8 @@ window.PORTRAIT_META = {
   "sex": "f",
   "cm": 144,
   "build": "normal",
-  "fh": 0.98
+  "fh": 0.98,
+  "hx": 0.636
  },
  "P_f2_2_civ": {
   "age": 22,
@@ -8453,7 +8737,8 @@ window.PORTRAIT_META = {
   "sex": "f",
   "cm": 155,
   "build": "normal",
-  "fh": 0.985
+  "fh": 0.985,
+  "hx": 0.62
  },
  "P_f3_2_namgung": {
   "age": 22,
@@ -8551,14 +8836,16 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cm": 143,
   "build": "normal",
-  "fh": 0.979
+  "fh": 0.979,
+  "hx": 0.648
  },
  "P_m2_2_civ": {
   "age": 22,
   "sex": "m",
   "cm": 167,
   "build": "normal",
-  "fh": 0.967
+  "fh": 0.967,
+  "hx": 0.678
  },
  "P_m2_2_huashan": {
   "age": 22,
@@ -8754,7 +9041,8 @@ window.PORTRAIT_META = {
   "cm": 154,
   "build": "normal",
   "fh": 0.98,
-  "pose": 0.97
+  "pose": 0.97,
+  "hx": 0.655
  },
  "C17m_tmp1": {
   "age": 76,
@@ -8815,7 +9103,8 @@ window.PORTRAIT_META = {
   "mood": "calm",
   "cm": 155,
   "build": "sturdy",
-  "fh": 0.969
+  "fh": 0.969,
+  "hx": 0.604
  },
  "V2_wisocheong_s0": {
   "age": 11,
@@ -9034,7 +9323,8 @@ window.PORTRAIT_META = {
   "cm": 178,
   "build": "slim",
   "fh": 0.997,
-  "pose": 0.95
+  "pose": 0.95,
+  "hx": 0.597
  },
  "V2_jegalyong_s4": {
   "age": 68,
@@ -9107,7 +9397,8 @@ window.PORTRAIT_META = {
   "line": "V2_widam",
   "cm": 143,
   "build": "normal",
-  "fh": 0.961
+  "fh": 0.961,
+  "hx": 0.61
  },
  "V2_widam_s1": {
   "age": 20,
@@ -9140,7 +9431,8 @@ window.PORTRAIT_META = {
   "line": "V2_widam",
   "cm": 165,
   "build": "normal",
-  "fh": 0.988
+  "fh": 0.988,
+  "hx": 0.66
  },
  "V2_seomunho_s1": {
   "age": 20,
@@ -9149,7 +9441,8 @@ window.PORTRAIT_META = {
   "cm": 169,
   "build": "slim",
   "fh": 0.97,
-  "pose": 0.78
+  "pose": 0.78,
+  "hx": 0.683
  },
  "V2_seomunho": {
   "age": 30,
@@ -9165,7 +9458,8 @@ window.PORTRAIT_META = {
   "line": "V2_seomunho",
   "cm": 172,
   "build": "normal",
-  "fh": 0.951
+  "fh": 0.951,
+  "hx": 0.615
  },
  "V2_seomunho_s4": {
   "age": 68,
@@ -9237,7 +9531,8 @@ window.PORTRAIT_META = {
   "line": "V2_gongsoncheok",
   "cm": 165,
   "build": "normal",
-  "fh": 0.981
+  "fh": 0.981,
+  "hx": 0.4
  },
  "V2_takbaljeong_s0": {
   "age": 12,
@@ -9453,7 +9748,8 @@ window.PORTRAIT_META = {
   "line": "V2_danmokhwi",
   "cm": 178,
   "build": "slim",
-  "fh": 0.988
+  "fh": 0.988,
+  "hx": 0.65
  },
  "V2_danmokhwi": {
   "age": 30,
@@ -9589,7 +9885,8 @@ window.PORTRAIT_META = {
   "line": "V2_gwakeunseol",
   "cm": 160,
   "build": "normal",
-  "fh": 0.973
+  "fh": 0.973,
+  "hx": 0.608
  },
  "V2_gwakeunseol_s4": {
   "age": 70,
@@ -9605,7 +9902,8 @@ window.PORTRAIT_META = {
   "line": "V2_gangsoeo",
   "cm": 134,
   "build": "normal",
-  "fh": 0.91
+  "fh": 0.91,
+  "hx": 0.6
  },
  "V2_gangsoeo_s1": {
   "age": 17,
@@ -9629,7 +9927,8 @@ window.PORTRAIT_META = {
   "line": "V2_gangsoeo",
   "cm": 190,
   "build": "sturdy",
-  "fh": 0.977
+  "fh": 0.977,
+  "hx": 0.37
  },
  "V2_gangsoeo_s4": {
   "age": 70,
@@ -9709,7 +10008,8 @@ window.PORTRAIT_META = {
   "line": "V2_yeonseojin",
   "cm": 171,
   "build": "normal",
-  "fh": 0.943
+  "fh": 0.943,
+  "hx": 0.407
  },
  "V2_yeonseojin_s4": {
   "age": 70,
@@ -9717,7 +10017,8 @@ window.PORTRAIT_META = {
   "line": "V2_yeonseojin",
   "cm": 167,
   "build": "normal",
-  "fh": 0.939
+  "fh": 0.939,
+  "hx": 0.407
  },
  "V2_maeunhak_s0": {
   "age": 8,
@@ -9845,7 +10146,8 @@ window.PORTRAIT_META = {
   "line": "V2_namgungrin",
   "cm": 162,
   "build": "slim",
-  "fh": 0.969
+  "fh": 0.969,
+  "hx": 0.603
  },
  "V2_namgungrin": {
   "age": 28,
@@ -10188,7 +10490,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 168,
   "build": "normal",
-  "fh": 0.975
+  "fh": 0.975,
+  "hx": 0.67
  },
  "A13_3": {
   "age": 22,
@@ -10210,7 +10513,8 @@ window.PORTRAIT_META = {
   "mood": "shy",
   "cm": 166,
   "build": "normal",
-  "fh": 0.98
+  "fh": 0.98,
+  "hx": 0.601
  },
  "A14_3": {
   "age": 22,
@@ -10273,7 +10577,8 @@ window.PORTRAIT_META = {
   "mood": "cold",
   "cm": 170,
   "build": "normal",
-  "fh": 0.984
+  "fh": 0.984,
+  "hx": 0.65
  },
  "A16_2": {
   "age": 22,
@@ -10295,7 +10600,8 @@ window.PORTRAIT_META = {
   "mood": "calm",
   "cm": 154,
   "build": "sturdy",
-  "fh": 0.976
+  "fh": 0.976,
+  "hx": 0.748
  },
  "A17_2": {
   "age": 22,
@@ -10306,7 +10612,8 @@ window.PORTRAIT_META = {
   "mood": "sly",
   "cm": 155,
   "build": "normal",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.82
  },
  "A17_3": {
   "age": 22,
@@ -10338,7 +10645,8 @@ window.PORTRAIT_META = {
   "mood": "shy",
   "cm": 158,
   "build": "normal",
-  "fh": 0.986
+  "fh": 0.986,
+  "hx": 0.594
  },
  "A18_3": {
   "age": 38,
@@ -10454,7 +10762,8 @@ window.PORTRAIT_META = {
   "mood": "shy",
   "cm": 168,
   "build": "slim",
-  "fh": 0.982
+  "fh": 0.982,
+  "hx": 0.624
  },
  "C13_3": {
   "age": 28,

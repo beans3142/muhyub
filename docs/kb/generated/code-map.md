@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `52c696e265a724da695d514a1d9d02d3ecbbff328abaff49bf0fee336b424010`
+런타임 지문: `b1c1a3dafff00932b8fcb1b94ad1687ab59387e6c4255aefeaba446f951d6680`
 
 ## 도메인별 핵심 경로
 
@@ -817,7 +817,7 @@ base: `(없음)`
 | [engine/worldgen.js](../../../engine/worldgen.js) | 938 | v2/index.html #156 |
 | [engine/worldlife.js](../../../engine/worldlife.js) | 298 | v2/index.html #159 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #434 |
-| [ui/core.js](../../../ui/core.js) | 1698 | v2/index.html #435 |
+| [ui/core.js](../../../ui/core.js) | 1728 | v2/index.html #435 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #471 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 151 | v2/index.html #439 |
 | [ui/mapui.js](../../../ui/mapui.js) | 133 | v2/index.html #438 |
@@ -1329,7 +1329,7 @@ base: `(없음)`
 | [tools/check_partings.cjs](../../../tools/check_partings.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/check_peril.js](../../../tools/check_peril.js) | 54 | 직접 src 목록 없음 |
 | [tools/check_pill_absorb.js](../../../tools/check_pill_absorb.js) | 42 | 직접 src 목록 없음 |
-| [tools/check_portraits.js](../../../tools/check_portraits.js) | 333 | 직접 src 목록 없음 |
+| [tools/check_portraits.js](../../../tools/check_portraits.js) | 352 | 직접 src 목록 없음 |
 | [tools/check_realm_progression.js](../../../tools/check_realm_progression.js) | 151 | 직접 src 목록 없음 |
 | [tools/check_scene.js](../../../tools/check_scene.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_scene_flow.cjs](../../../tools/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |
@@ -1387,7 +1387,7 @@ base: `(없음)`
 | [tools/gen_npc3.py](../../../tools/gen_npc3.py) | 489 | 직접 src 목록 없음 |
 | [tools/gen_origins.js](../../../tools/gen_origins.js) | 123 | 직접 src 목록 없음 |
 | [tools/gen_places.js](../../../tools/gen_places.js) | 358 | 직접 src 목록 없음 |
-| [tools/gen_portrait_meta.js](../../../tools/gen_portrait_meta.js) | 149 | 직접 src 목록 없음 |
+| [tools/gen_portrait_meta.js](../../../tools/gen_portrait_meta.js) | 154 | 직접 src 목록 없음 |
 | [tools/gen_traits.js](../../../tools/gen_traits.js) | 233 | 직접 src 목록 없음 |
 | [tools/gen_v2_cast_prompts.py](../../../tools/gen_v2_cast_prompts.py) | 363 | 직접 src 목록 없음 |
 | [tools/gen_variant_prompts.py](../../../tools/gen_variant_prompts.py) | 70 | 직접 src 목록 없음 |
@@ -1408,6 +1408,7 @@ base: `(없음)`
 | [tools/measure_evledger.cjs](../../../tools/measure_evledger.cjs) | 12 | 직접 src 목록 없음 |
 | [tools/measure_figures.py](../../../tools/measure_figures.py) | 39 | 직접 src 목록 없음 |
 | [tools/measure_foundation.cjs](../../../tools/measure_foundation.cjs) | 3 | 직접 src 목록 없음 |
+| [tools/measure_heads.py](../../../tools/measure_heads.py) | 58 | 직접 src 목록 없음 |
 | [tools/measure_npc_talk.cjs](../../../tools/measure_npc_talk.cjs) | 7 | 직접 src 목록 없음 |
 | [tools/measure_traits.js](../../../tools/measure_traits.js) | 43 | 직접 src 목록 없음 |
 | [tools/med_anchors.py](../../../tools/med_anchors.py) | 43 | 직접 src 목록 없음 |
@@ -1472,6 +1473,7 @@ base: `(없음)`
 | [tools/test_v3.js](../../../tools/test_v3.js) | 663 | 직접 src 목록 없음 |
 | [tools/tournament_report.py](../../../tools/tournament_report.py) | 38 | 직접 src 목록 없음 |
 | [tools/tpl_classify.js](../../../tools/tpl_classify.js) | 36 | 직접 src 목록 없음 |
+| [tools/train_clean.py](../../../tools/train_clean.py) | 24 | 직접 src 목록 없음 |
 | [tools/v2_adjacent.js](../../../tools/v2_adjacent.js) | 43 | 직접 src 목록 없음 |
 | [tools/v2_build_people.py](../../../tools/v2_build_people.py) | 190 | 직접 src 목록 없음 |
 | [tools/v2_events.js](../../../tools/v2_events.js) | 36 | 직접 src 목록 없음 |
