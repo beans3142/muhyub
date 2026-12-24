@@ -336,7 +336,7 @@ TI.why = function (P, n, opts) {
   const m = n.tk || (n.tk = { c: {}, top: null }); if (m.whyY === P.year) return null;
   const i = I(), J = i.J; let t = null;
   if (opts && opts.why) { const ws = P._whySaid || (P._whySaid = {}); if (ws[opts.why] > P.year - 5) return null; ws[opts.why] = P.year; t = `싸울 까닭은 ${J(opts.why, '이다')}.`; } /* 같은 까닭(「강자존」)을 싸울 때마다 되뇌지 않는다(2026-12-16 정독: 한 생에 열 번) */ // 받침 따라 '이다/다'(2026-12-09 QA: '마을 아이이다')
-  else if (n.rels && n.rels.includes('원수') && n.feud && n.feud.t) t = `${J(n.name, '과와')}는 「${n.feud.t}」 때 얽힌 원한이 있다. 오늘 그 셈을 하러 왔다.`;
+  else if (n.rels && n.rels.includes('원수') && n.feud && n.feud.y != null) t = P.year > n.feud.y + 1 ? `${J(n.name, '과와')}는 ${P.year - n.feud.y}년 만에 다시 칼을 사이에 두고 섰다. 그해에 못다 한 셈이 남아 있었다.` : `${J(n.name, '과와')}는 갈라선 지 얼마 되지 않았다. 그날의 분이 아직 식지 않은 얼굴이었다.`;
   else if (n.cut && n.cut.m === 'hostile') t = `${J(n.name, '과와')}는 ${({ expel: '내가 파문당한', apostate: '내가 사문을 버린', turncoat: '내가 등을 돌린', outlaw: '내가 공적이 된' })[n.cut.k] || '그'} 일 뒤로 ${(n.cut.met = (n.cut.met || 0) + 1) > 1 ? '또 마주쳤다. 이번에도 눈에 옛정은 없었다. "아직도 낯을 들고 다니는군."' : `처음 마주쳤다. ${P.year - n.cut.y > 1 ? `${P.year - n.cut.y}년 만에 ` : ''}마주한 눈에 옛정은 없었다. "이제 와서 무슨 낯으로."`}` /* 「처음 마주쳤다」는 한 번만(2026-12-20 출신별 정독: 같은 사람과 열 번 넘게 처음) */;
   else if (n.rels && n.rels.includes('원수')) t = `${J(n.name, '은는')} ${['내 원수다. 마주친 이상 그냥 지나칠 수 없다.', '내 원수다. 피할 길이 없다면 끝을 볼 뿐이다.', '오랜 원수다. 눈이 마주친 순간 둘 다 칼자루를 쥐었다.'][Math.floor(P.R() * 3)]}`;
   else if (P.flags.gongjeok && LIFE.talkSideN && LIFE.talkSideN(n) === '정') t = ['내 목에 걸린 추살령 때문이다. 정파의 칼은 공적을 보면 묻지 않는다.', '무림공적에게 까닭은 따로 없다. 내 목에 현상금이 걸려 있다.', '추살령이 붙은 몸이다. 저쪽은 나를 베는 것을 협의라 부른다.'][Math.floor(P.R() * 3)];
@@ -362,7 +362,7 @@ TI.bondChoices = function (P, t, chs, n) {
     return [CH(`${J(why, '을를')} 들어 칼을 거두자 한다`, '언변', Math.max(25, 60 - Math.round(b / 3)), ['bond+5'], ['bond-8'], { ok: `"${why === '벗' ? '우리가 칼을 맞댈 사이냐' : why === '같은 문하' ? '한 스승 밑에서 밥 먹은 사이다' : why === '은혜' ? '그날 일을 잊었느냐' : '우리 사이에 이럴 것까지 있나'}." ${J(n.name, '이가')} 한참 나를 보다 칼끝을 내렸다. ${pk(SPARE[tone] || SPARE.plain)}`, bad: `옛정을 꺼냈지만 ${J(n.name, '은는')} 고개를 저었다. ${NOSPARE[tone] || NOSPARE.plain} 사이가 한층 서먹해졌다.` })];
   }
   if (foe && !fightIn && P.realm >= 1 && P.age >= 15) {
-    const why = n.feud && n.feud.t ? `「${n.feud.t}」 때의 일` : n.cut ? '등을 돌린 일' : '지난 원한';
+    const why = n.feud && n.feud.y != null ? (P.year > n.feud.y + 1 ? `${LIFE.nativeN ? LIFE.nativeN(P.year - n.feud.y) : '몇'} 해 전의 일` : '지난번 일') : n.cut ? '등을 돌린 일' : '지난 원한';
     return [CH(`${why}부터 따진다`, '싸움', 0, ['fame+10', 'merit+3', 'chance:50:trait:원한을 잊지 않는 자'], ['hurt:경상', 'fame-5'], { ok: `"${why}, 잊은 줄 알았나." ${J(n.name, '이가')} 낯빛이 굳었다. 몇 합 만에 그가 물러섰다. 셈은 아직 다 끝나지 않았다.`, bad: `${J(why, '을를')} 따지며 덤볐지만 ${J(n.name, '이가')} 먼저 칼을 들었다. 원한만 하나 더 늘었다.` })];
   }
   if (!fightIn && !foe && b >= 45 && rels.some(r => ['벗', '연인', '배우자', '의형제', '의자매', '사형', '사저', '사매', '사제'].includes(r)) && !rels.includes('맞수') && P.R() < 0.6) {

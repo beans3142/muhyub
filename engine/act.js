@@ -80,7 +80,7 @@ S.peer = (P, o = {}) => {
   return n;
 };
 // 수련을 맡은 윗사람: 소속에 따라 부르는 말이 다르다
-S.elderWord = b => ({ sect: '사숙', monk: '사숙', clan: '교두', cult: '향주', bandit: '두령', gang: '형님', gov: '교관', merc: '표두' })[b] || '어른';
+S.elderWord = (b, sex, me) => ({ sect: sex === 'f' ? '사고' : '사숙', monk: sex === 'f' ? '사고' : '사숙', clan: '교두', cult: '향주', bandit: '두령', gang: sex === 'f' ? (me === 'f' ? '언니' : '누님') : me === 'f' ? '오라버니' : '형님', gov: '교관', merc: '표두' })[b] || '어른';
 // 같은 소속 동료끼리 말씨: 정파·불가는 배분(먼저 든 사람이 위), 나머지는 나이로. 다섯 살 넘게 위면 윗사람
 S.senior = (P, n, b) => (b === 'sect' || b === 'monk') ? (n.age || 0) > P.age : (n.age || 0) - P.age >= 5;
 // 정파·불가의 동료 호칭: 위면 사형·사저, 아래면 사제·사매
@@ -124,7 +124,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (!sp) return;
   if (typeof sp === 'function') sp = sp(ctx);
   if (!sp) return;
-  const text = S.render(ctx, sp.open);
+  const text = S.render(ctx, sp.open), shown = text || (depth ? ctx._tail || '' : ''); // 시작 글이 없는 갈림길은 방금 본 것을 붙들고 묻는다(빈 글에 선택지만 서던 것)
   const opts = (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx)));
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
@@ -142,12 +142,12 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   let i = 0;
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
-    i = yield { stake: 2, ask: title, gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
+    i = yield { stake: 2, ask: title, gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
       npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;
   const o = opts[i];
-  I().say(P, text, '', month);
+  if (text) I().say(P, text, '', month);
   if (opts.length > 1) I().say(P, `▸ ${slots(ctx, o.t)}`, 'pick', month);
   let st = '성공';
   if (o.c) { const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); st = r.stage; }
@@ -157,6 +157,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   const res = o.res(ctx, good, st) || {};
   const body = S.render(ctx, res.beats);
   const cls = res.cls || (good ? 'ok' : 'ng');
+  ctx._tail = body;
   if (body && res.pre) { yield* hold(P, ctx, t, h, sp, month, body, res.pre); I().say(P, body, '', month); }
   else if (body) { I().say(P, body, cls, month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln && ln.cls === cls) ln.full = true; } // 손으로 짠 결과는 결과 창이 가운데를 접지 않는다(v2 resultSeq)
   const on = ctx.cast[o.on || sp.main || h.main || 'cousin'] || null;

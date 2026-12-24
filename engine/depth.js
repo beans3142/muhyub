@@ -66,10 +66,10 @@ D.fightMul = function (P, opts) {
 D.traitChoices = function (P, t, chs, npc) {
   if (D.skip && D.skip.includes('tc')) return [];
   const { hasTrait, cond } = I();
-  const text = [t.n, t.s, t.at].join(' '); // An unchosen extra option is not evidence that its object exists.
+  const text = [t.n, t.s, t.at].join(' ').replace(/(입|기|무|의|사|마|도|상|검|암|예|미|역|환|신)술/g, ''); /* 「입술」의 술로 여덟 살이 술을 겨루던 것 */ // An unchosen extra option is not evidence that its object exists.
   const fightOk = chs.some(c => c.c === '싸움');
   const tradeEv = t.src === '생업' || t.src === '생업관문';
-  const l = (G.TRAIT_CHOICES || []).filter(c => hasTrait(P, c.tr) && !(c.off && c.off.test(text)) /* 그 특성 길이 거꾸로 서는 글(물에 빠진 게 나인데 「물속으로 뛰어든다」, 2026-12-21) */ && (c.tr!=='효심'||I().familyOf(P).some(n=>n.alive!==false&&n.rels.some(r=>['아버지','어머니'].includes(r))&&(!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'))) && !(tradeEv && c.tr === '손버릇' && P.career !== 'thief') /* 내 송아지·볍씨를 팔고 사는 장터에서 슬쩍하기는 길이 아니다(2026-12-04) */ && c.on.test(text) && (c.c !== '싸움' || fightOk) && (!c.need || cond(P, c.need, npc)) && !chs.some(x => x.t === c.t));
+  const l = (G.TRAIT_CHOICES || []).filter(c => hasTrait(P, c.tr) && !(P.age < 15 && c.tr === '술고래 체질') && !(c.off && c.off.test(text)) /* 그 특성 길이 거꾸로 서는 글(물에 빠진 게 나인데 「물속으로 뛰어든다」, 2026-12-21) */ && (c.tr!=='효심'||I().familyOf(P).some(n=>n.alive!==false&&n.rels.some(r=>['아버지','어머니'].includes(r))&&(!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'))) && !(tradeEv && c.tr === '손버릇' && P.career !== 'thief') /* 내 송아지·볍씨를 팔고 사는 장터에서 슬쩍하기는 길이 아니다(2026-12-04) */ && c.on.test(text) && (c.c !== '싸움' || fightOk) && (!c.need || cond(P, c.need, npc)) && !chs.some(x => x.t === c.t));
   if (!l.length) return [];
   // 34단계(2026-12-23 사용자: 판정 기준·선택지 등장 기준도 등급을 따라야): 그 특성이 얕으면(하) 길이 잘 떠오르지 않고, 깊을수록 늘 떠오르며 판정도 쉽다
   //  하 열에 넷 남짓 · 중 열에 여덟 · 상·극·등급 없는 몸은 늘. 난이도는 한 등급에 6씩(하 +6 · 중 0 · 상 −6 · 극 −12)

@@ -63,7 +63,9 @@ C.personTopic=function(P,n,id,text){
  const trusted=L.REL.state(P,n).trust>=40;
  if(n.name==='당소미')return id==='practice'?'흩뿌린 바늘 가운데 진짜 한 침의 끝이 자꾸 흔들린다':id==='choice'?'당가의 이름 뒤에 숨지 않고 내 바늘로 이름을 얻고 싶다':id==='past'&&trusted?'사람을 쓰러뜨리는 수와 더는 던지지 말아야 할 때를 자꾸 생각한다':text;
  if(n.name==='당설')return id==='practice'?'같은 약을 써도 사람마다 맥이 다르게 반응하는 까닭을 끝까지 풀고 싶다':id==='choice'?'독을 다룬다는 이유만으로 살린 사람까지 의심받는 것이 답답하다':id==='past'&&trusted?'사람을 살린 공보다 해독법이 제대로 전해지는 일이 중요하지만 서운함까지 없어지지는 않는다':text;
- const mem=C.memory(P,n).filter(e=>!/제\d+장|(?<![가-힣])제[일이삼사오육칠팔구십]+장(?![가-힣])/.test(e.text||'')).at(-1);return mem&&id==='past'?`지난 「${mem.text}」 일을 내 입으로 다시 이야기하고 싶다`:text;
+ const mem=C.memory(P,n).filter(e=>!/제\d+장|(?<![가-힣])제[일이삼사오육칠팔구십]+장(?![가-힣])/.test(e.text||'')).at(-1);if(mem&&id==='past')return '지난 일을 내 입으로 다시 이야기하고 싶다';
+ const pool=G.REL_COMMON?.[id];if(!pool||n.v2id)return text;
+ const f=P.flags,rot=f.relTalk||(f.relTalk={});const l=[[text]].concat(pool),k=rot[id]??Math.floor(P.R()*l.length);rot[id]=k+1;return l[k%l.length][0];
 };
 C.canDepart=P=>!P.captivity&&!P.jail&&!(P.hurt>=2)&&!(P.career==='military'&&C.military(P).onDuty);
 C.orgDuty=function(P,c,e){
@@ -76,7 +78,7 @@ C.orgDuty=function(P,c,e){
 C.dutyRecall=(t,p)=>{const y=p.lastYear,ch=p.choice||'',out=/빠진다|핑계/.test(ch);
  if(t==='야간 경계'){const did={'소리를 내어 알린다':'소리를 내어 사람들을 깨웠다','혼자 다가가 확인한다':'혼자 다가가 확인했다','기척을 죽이고 나무 위에서 지켜본다':'나무 위에서 숨죽여 지켜보았다','돌을 던져 떠본다':'돌을 던져 떠보았다','동료와 구간을 나누고 지난 흔적과 대조한다':'동료와 구간을 나눠 흔적을 대조했다'}[ch];return `지난번에도 이 담을 지켰다. ${did?`그때는 ${did}. `:''}그때 확인한 곳과 비워 두었던 곳부터 다시 살폈다. `;}
  if(t==='호위 차출')return out?`지난번에는 수련을 핑계로 빠졌다. `:`전에 한 번 호위를 다녀왔다. `;
- return out?`지난번에는 이 일에서 빠졌다. `:/수련|대련|점검|마보|강론/.test(t)?`전에도 같은 수련을 했다. `:/차출|당번|순찰|경계|호송|심부름|쓰는 일|말리기|모으기|장부|심문|경비|수금|사절|사신|징발|운반|망/.test(t)?`전에도 이 일을 맡은 적이 있다. `:``;};
+ return out?`지난번에는 이 일에서 빠졌다. `:``;}; // 「전에도 같은 수련을 했다」「전에도 이 일을 맡은 적이 있다」는 지금 물음에 보태는 것이 없어 뺐다(docs/scene-craft.md 4절)
 C.civilAddress=(P,n)=>P.career==='military'&&C.military(P).rank===0?'동무':null;
 
 C.sagaAllowed=function(P,ch){return !(P.career==='military'&&C.military(P).onDuty&&/산채|도주|길을 떠/.test(ch.s))&&!P.captivity&&!P.jail&&!(P.hurt>=2&&/산채|도주|길을 떠|관아.*달아|정면/.test(ch.s));};

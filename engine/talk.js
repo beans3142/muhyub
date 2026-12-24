@@ -117,7 +117,7 @@ function againClause(P, n, kind, plain) {
     if (t >= 3) return pickV(P, ['이게 몇 번째요. 이제 손버릇까지 다 알겠소.', '몇 번째냐. 이제 네 손버릇은 눈 감고도 안다.'], plain);
     if (last === 'me') return pickV(P, pk(P, [['지난번 빚, 오늘 갚겠소.', '지난번 빚, 오늘 갚는다.'], ['지난번엔 내가 방심했소. 오늘은 다를 거요.', '지난번엔 방심했다. 오늘은 다르다.']]), plain);
     if (last === 'them') return pickV(P, pk(P, [['또 왔소? 지난번처럼 끝나진 않길 바라오.', '또 왔냐. 지난번 꼴 기억하지?'], ['한 번 졌으면 됐지, 또 지러 왔소?', '한 번 졌으면 됐지, 또 지러 왔냐?']]), plain);
-    return pickV(P, ['또 만났구려.', '또 너냐.'], plain);
+    return ''; // 아직 승부를 낸 적이 없으면 다시 만난 사람이 아니다. 방금 겨룬 자리에서 「또 만났군요」가 나오던 것
   }
   if (kind === 'greet') {
     if ((n.bond || 0) >= 30) return pickV(P, ['오랜만이오. 그간 무탈했소?', '오랜만이다. 살아 있었구나.'], plain);
@@ -133,7 +133,7 @@ function nameFill(line, nm) {
 // kind: 'greet' 처음 마주침, 'spar' 비무, 'foe' 칼을 겨눔. 부를 때마다 그 사람의 기억에 남는다
 LIFE.talk = function (P, n, kind = 'greet') {
   if (!n || !n.name || (LIFE.V3 ? LIFE.V3.castWhy(P, n) : n.beast)) return ''; // 배역 관문: 죽은 사람·짐승·행방불명·이야기 속 사람은 말하지 않는다
-  const reg = regOf(P, n), m = mem(n);
+  const m = mem(n); let reg = regOf(P, n); if (reg === 'grudge' && !/앙금|원수|원한/.test(n.role || '') && !m.last && !(P.year > (n.met ?? P.year))) reg = 'peer'; // 오늘 처음 만난 맞수가 「이번엔 끝까지 간다」고 하지 않는다
   const k2 = kind === 'foe' && reg === 'grudge' ? 'grudge' : kind;
   // 쫓기는 흉적은 강도처럼 '내놓으면 살려 주마' 하지 않는다(2026-12-04 QA: 현상금 사냥에서 흉적이 강도 말)
   const hunted = kind === 'foe' && reg === 'bad' && /수배|쫓기는|현상/.test(n.role || '');

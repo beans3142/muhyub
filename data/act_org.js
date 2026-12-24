@@ -40,19 +40,19 @@ function orgCtx(P, o = {}) {
   const mem = o.id ? Ah.mem(P, o.id) : [], last = mem[mem.length - 1];
   const again = last && last.peer && P.bonds.find(x => Ah.alive(x) && x.name === last.peer && x.fid === P.member.fid && !/수련을 맡은/.test(x.role || ''));
   const peer = o.peer || again || Ah.peer(P, o.peerOpt || {});
-  const word = Ah.elderWord(b);
-  let elder = P.bonds.find(x => Ah.alive(x) && x.fid === P.member.fid && x.role === `수련을 맡은 ${word}`);
+  const words = ['m', 'f'].map(s => Ah.elderWord(b, s, P.sex));
+  let elder = P.bonds.find(x => Ah.alive(x) && x.fid === P.member.fid && words.some(w => x.role === `수련을 맡은 ${w}`));
   if (!elder) {
-    elder = i.makeNpc(P, `수련을 맡은 ${word}`, [1, 2], { sex: P.R() < 0.8 ? 'm' : 'f' });
+    const sex = P.R() < 0.8 ? 'm' : 'f'; elder = i.makeNpc(P, `수련을 맡은 ${words[sex === 'f' ? 1 : 0]}`, [1, 2], { sex }); // 여자 어른을 「형님 서유련」이라 불렀다
     elder.age = 40 + Math.floor(P.R() * 15); elder.born = P.year - elder.age; elder.fid = P.member.fid; elder.org = (i.facDef(P.member.fid) || {}).n; elder.home = P.home;
     i.meet(P, elder, '아는 사람');
   }
-  const up = Ah.senior(P, peer, b), title = Ah.sibTitle(P, peer, b);
+  const word = Ah.elderWord(b, elder.sex, P.sex), up = Ah.senior(P, peer, b), title = Ah.sibTitle(P, peer, b);
   const c = { age: P.age, sex: P.sex, b, T: Ah.temper(P), realm: P.realm || 0, sharp: st(P, '수읽기'), F: FORM[b] || FORM.sect,
     up, sect: b === 'sect' || b === 'monk', cast: { peer, elder }, label: {} };
   // 내가 동료를 부르는 말 · 동료가 나를 부르는 말
   c.addr = title || peer.name; c.meAddr = c.sect ? (up ? P.name : (P.sex === 'f' ? '사저' : '사형')) : P.name;
-  c.elderAddr = { sect: '사숙', monk: '사숙', clan: '교두님', cult: '향주님', bandit: '두령', gang: '형님', gov: '교관님', merc: '표두님' }[b] || '어르신';
+  c.elderAddr = { sect: word, monk: word, clan: '교두님', cult: '향주님', bandit: '두령', gang: word, gov: '교관님', merc: '표두님' }[b] || '어르신';
   c.label = { peer: peer.name, elder: `${word} ${elder.name}`, form: c.F.n, addr: c.addr };
   c.samePeer = !!again;
   c.road = b === 'bandit' && P.member.fid === 'river' ? ROAD.water : ['sect', 'monk', 'cult', 'bandit'].includes(b) ? ROAD.hill : ROAD.town;

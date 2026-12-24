@@ -17,7 +17,7 @@ const hint = o => Array.isArray(o) ? plain(o[1] || '') : '';
 // 덧붙는 층들이 저마다 길을 얹고, 이 함수는 점수로 셋을 골랐을 뿐 손을 보지 않았다. 이제 바탕 길과 덧붙는 길을 한 바구니에 넣고
 //  1. 성정이 막는 손을 뺀다(gateBlock). 다 막히면 막지 않는다
 //  2. 손마다 하나만 남긴다. 같은 손이면 성향 층이 내 식으로 다시 그린 길 > 바탕 길 > 성정·소속의 길 > 그 밖. 손을 모르는 길은 저마다 하나로 본다
-//  3. 덧붙는 길은 예전처럼 셋까지(출처 무게·최근에 본 횟수)
+//  3. 덧붙는 길은 둘까지, 바탕 길이 셋이면 하나만(출처 무게·최근에 본 횟수)
 const SRC_W = { grudge: 3.6, side: 3.4, intel: 2.6, gap: 2.4, fame: 2.2, fac: 4, bent: 3.6, tmp: 3.4, debt: 3.5, tie: 3, trait: 3, looks: 2.5, ctx: 2, ab: 1.5 };
 const keyOf = t => plain(t).replace(/「[^」]*」/g, '「」').replace(/\([^)]*\)/g, '').replace(/[0-9,]+/g, '#').replace(/\s+/g, ' ').trim();
 const handOfC = c => { if (!c) return null; if (c._hand) return c._hand; const B = LIFE.BENT; if (!B) return null; const h = B.handOf(Object.assign({}, c, { _src: null })); return h === '모질게' && /숨통|목을 벤|죽인다|죽여|끝장/.test(String(c.t || '')) ? '죽임' : h; };
@@ -43,7 +43,7 @@ function gateBlock(P, so) {
   return out;
 }
 CHX.gateBlock = gateBlock;
-CHX.pick = function (P, t, chs, baseN, npc) {
+CHX.pick = function (P, t, chs, baseN, npc, body, base0) {
   P._exLabels = null;
   const seen = P._exSeen || (P._exSeen = {}), now = P._exTick = (P._exTick || 0) + 1;
   const tier = c => LIFE.PL ? LIFE.PL.tierOf(c) : 4;
@@ -54,6 +54,15 @@ CHX.pick = function (P, t, chs, baseN, npc) {
     const h = (seen[keyOf(c.t)] || []).filter(x => now - x <= 12).length;
     return s - 1.3 * h + P.R() * 0.8;
   };
+  // 처지가 연 길은 이 장면의 글에서 말이 되는 것만 남긴다(2026-12-24 docs/scene-craft.md): 글에 없는 사람을 가리키는 길, 맞설 상대가 없는데 맞서는 길, 이미 선 길과 뜻이 같은 길은 뺀다
+  if (body != null && base0) {
+    const FIGHTW = /맞선|맞서|싸[우운]|칼을 뽑|벤다|덤빈|덤벼|친다$|겨룬|겨루|꺾|주먹|막아선|받아친|쳐든|쓰러뜨/, all0 = `${plain(body)} ${base0.map(c => c.t).join(' ')}`, names = (P.bonds || []).filter(b => b && b.name && b !== npc && !all0.includes(b.name)).map(b => b.name);
+    for (let i = 0; i < base0.length; i++) if (chs[i] !== base0[i] && chs[i]._bent && !FIGHTW.test(base0[i].t)) chs[i] = base0[i]; // 「남편을 찾으러 간다」를 「떨리는 손을 감추고 맞선다」로 바꿔 그리던 것
+    const mine = /졸개|수하|식구|가족|아이|마을|동료|사제|사매|제자|단원|형제|노인|행렬|일행|백성|여인/.test(plain(body));
+    for (let i = chs.length - 1; i >= 0; i--) { const c = chs[i]; if (c._bent && !mine && /등 뒤의 사람들|내 사람은/.test(c.t)) { if (i < base0.length && chs[i] !== base0[i]) chs[i] = base0[i]; else if (i >= base0.length) chs.splice(i, 1); } } // 지킬 사람이 장면에 없는데 등 뒤를 물리던 것
+    for (let i = chs.length - 1; i >= base0.length; i--) { const c = chs[i], tx = plain(c.t);
+      if (names.some(n => tx.includes(n)) || (c._bent && FIGHTW.test(tx) && !base0.some(b => FIGHTW.test(b.t))) || (LIFE.RPT && chs.slice(0, i).some(b => b._src !== c._src && LIFE.RPT.same(b.t, c.t) && !c._bent))) chs.splice(i, 1); }
+  }
   const so = LIFE.SO ? LIFE.SO.read(P, { who: npc, text: t.s || '', ask: t.n || '' }) : null;
   const block = gateBlock(P, so);
   const all = chs.map((c, i) => ({ c, i, h: i < baseN ? tagOf(t, c) || handOfC(c) : handOfC(c), base: i < baseN, sc: i < baseN ? 99 : score(c) }));
@@ -65,9 +74,9 @@ CHX.pick = function (P, t, chs, baseN, npc) {
   const kept = free.concat([...byH.values()]);
   const baseH = new Set(pool.filter(x => x.base && x.h).map(x => x.h)); // 바탕 길이 있던 손의 승자는 바탕 자리를 잇는다(내 식으로 다시 그린 길)
   const baseK = kept.filter(x => x.base || (x.h && baseH.has(x.h))).sort((a, b) => a.i - b.i);
-  const exK = kept.filter(x => !baseK.includes(x)).sort((a, b) => b.sc - a.sc).filter((x, i) => i === 0 || x.sc > -1.5).slice(0, 3);
+  const exK = kept.filter(x => !baseK.includes(x)).sort((a, b) => b.sc - a.sc).filter((x, i) => i === 0 || x.sc > -1.5).slice(0, baseK.length >= 3 ? 1 : 2);
   // 바탕 길이 하나도 안 남으면(성향 길이 모두 대신했으면) 그대로 둔다. 한 길만 남으면 고를 것이 없으니 원래대로
-  if (baseK.length + exK.length < 2) { chs.splice(baseN, chs.length - baseN, ...chs.slice(baseN).sort((a, b) => score(b) - score(a)).slice(0, 3)); return; }
+  if (baseK.length + exK.length < 2) { chs.splice(baseN, chs.length - baseN, ...chs.slice(baseN).sort((a, b) => score(b) - score(a)).slice(0, 2)); return; }
   const keep = baseK.concat(exK);
   chs.splice(0, chs.length, ...keep.map(x => x.c));
   for (const x of exK) { const k = keyOf(x.c.t); (seen[k] = (seen[k] || []).filter(v => now - v <= 12)).push(now); }
@@ -177,9 +186,8 @@ function* menu(P, q) {
 }
 
 // ---------- 덧붙는 한마디: 「누가 말했다. "한 줄"」 대신 그 사람이 바로 말한다 ----------
-// 장면 끝에 붙던 「상금운이 나를 보자마자 말했다. "8년 만인가."」를 「(나를 보자마자) "8년 만인가."」로. 누가 말했는지는 숨은 표시(say-by)로 대화창에 넘긴다.
+// 몸짓이 없으면 말만 남기고 누가 말했는지는 숨은 표시(say-by)로 대화창에 넘긴다. 몸짓이 있으면 글 그대로 둔다(「(나를 보자마자) "8년 만인가."」 같은 괄호 지문은 쓰지 않는다. 2026-12-24)
 // 장면 글이 이미 긴 사건(420자 넘게)에는 덧붙이지 않는다: 길이만 늘린다
-const VERB_TONE = { 물었다: '묻듯', 웃었다: '웃으며', 외쳤다: '소리 높여', 소리쳤다: '소리 높여', 속삭였다: '속삭이듯', 중얼거렸다: '혼잣말처럼', 덧붙였다: '덧붙이듯', 귓속말했다: '귓속말로' };
 LIFE.asCue = function (P, n, line, ctxText) {
   const s = String(line || '').trim();
   if (!s || !n || !n.name) return line;
@@ -188,12 +196,10 @@ LIFE.asCue = function (P, n, line, ctxText) {
   const rest = s.slice(n.name.length).replace(/^(이|가|께서)\s+/, '');
   const m = rest.match(/^(.*?)\s*(말했다|입을 열었다|입을 뗐다|말을 꺼냈다|물었다|웃었다|외쳤다|소리쳤다|속삭였다|중얼거렸다|덧붙였다|귓속말했다)\.\s*((?:["“][^"”]+["”]\s*)+)$/s);
   if (!m) return line;
-  let tone = m[1].trim().replace(/\s*(먼저|대뜸)$/, x => x).replace(/[,.]$/, '');
-  if (tone === '먼저') tone = '먼저 말을 꺼내며';
-  if (!tone) tone = VERB_TONE[m[2]] || ['불쑥', '대뜸', '문득'][Math.floor(P.R() * 3)];
-  if (/[다]$/.test(tone)) return line; // 「…했다 말했다」처럼 결이 문장이면 그대로 둔다
+  if (m[1].trim()) return line;
+  if (m[2] !== '말했다') return line; // 물었다·웃었다·속삭였다는 말투를 알려 준다
   const by = n.name.replace(/"/g, '');
-  return `<i class="say-by" data-by="${by}"></i>(${tone}) ${m[3].trim()}`;
+  return `<i class="say-by" data-by="${by}"></i>${m[3].trim()}`;
 };
 
 // ---------- 4. 처지가 판정과 결과를 바꾼다 ----------
@@ -323,59 +329,7 @@ function shapeQ(q) {
   return Object.assign({}, q, { options: q.options.map(o => Array.isArray(o) && o[1] ? [o[0], shapeHint(o[1])].concat(o.slice(2)) : o) });
 }
 
-// ---------- 처지가 여는 다른 방법(2026-12-09 사용자: 한 사건이 늘 같은 한두 개 선택지뿐) ----------
-// 선택지가 둘·셋뿐인 갈림길에, 내 처지(돈·이름·기세·얼굴·머리·타고난 몸)가 여는 방법을 둘까지 덧붙인다.
-// 고르면 원래 길(base)로 이어 가되, 값(돈·악명·사이)을 바로 치르고, 그 일의 다음 판정에 덤(_chxBoost)을 얹는다. 덤은 다음 물음이 오면 사라진다.
-// 싸움을 여는 선택지·대사형 선택지·글을 적는 물음·큰일(major)·한 갈래 알림에는 붙이지 않는다
-const FIGHTY = /싸운다|맞선다|칼을 뽑|칼로|벤다|죽인다|겨룬다|결판|친다$|사생결단|생사결|비무답게|전력을 다/;
-// 값을 치르지 않는 방법(타고난 몸·머리·얼굴로 같은 일을 더 잘함)은 따로 줄을 세우지 않고 원래 선택지를 그 방법으로 바꿔 보인다.
-// 나란히 두면 「장대를 붙잡고 버틴다 · 힘껏 장대를 붙잡고 버틴다」처럼 고를 까닭이 없는 쌍둥이가 된다(2026-12-15 1배 QA)
-const FREE_VAR = /^(힘껏 |꾀를 내어 |웃는 낯으로 |먼저 사정을 살핀 뒤 )/;
-const VAR_SKIP = /이름을 짓|태어|유언|임종|마지막|결단|^싸움|^비무$|난전|추살|대회$|이번 달 할 일|앞으로 몇 해|올해 찾아갈|세력의 체제|상점|장터|경매/;
-function variants(P, q) {
-  const I = LIFE._in; if (!I) return [];
-  const os = q.options.map(o => plain(Array.isArray(o) ? o[0] : o));
-  // 덧붙이기 좋은 단순한 행동만(「피곤하다며 돌려보낸다」「울지 않고 고개를 끄덕인다」처럼 이미 방식이 붙은 말에는 또 붙이지 않는다)
-  const base = re => os.findIndex(l => l.length <= 16 && !/^["“「(]/.test(l) && !FIGHTY.test(l) && !/(며 |다며|않고|하고 |지 않|품으로)/.test(l) && re.test(l));
-  const n = q.npc || q.who || null, fs = I.stageOf(P.fame || 0), is = I.stageOf(P.infamy || 0), b = x => (I.baseOf ? I.baseOf(P, x) : 100), apt = P.apt || {};
-  const out = [], add = (w, i, label, hint, fx) => { if (i >= 0) { const l = label(os[i]); out.push({ w: w + P.R() * 0.8, base: i, label: l, hint, fx, free: FREE_VAR.test(l) }); } };
-  const adult = P.age >= 15;
-  // 돈: 살림의 한 줌을 써서 일을 쉽게
-  const cost = Math.max(0.5, Math.min(20, Math.round((P.wealth || 0) * 0.04 * 10) / 10)); // 한 줌: 살림의 4%, 스무 냥까지
-  if (adult && (P.wealth || 0) >= 3 * cost && cost >= 0.5) { const i0 = base(/(들어준다|구하러|구한다|모셔|공양|화평|사과한다|도와|고친다|맺어 준다|갚는다|찾아간다|치른다)/), oi = i0 >= 0 ? q.options[i0] : null, i = oi && /냥|돈|푼|은자|선물/.test(String(Array.isArray(oi) ? oi.join(' ') : oi)) ? -1 : i0; /* 이미 돈이 드는 길(선물을 들고 찾아간다)에 「돈을 써서」를 또 붙이지 않는다(2026-12-15 정독) */
-    add(2.2, i, x => `${I.money(cost)}을 써서 ${x}`, `${I.money(cost)}이 든다. 일이 한결 수월할 것 같다`, () => { P.wealth -= cost; P._chxBoost = { v: 10, up: '돈을 쓴 보람이 있었다.' }; if (n && typeof n.bond === 'number') n.bond += 3; return `${I.money(cost)}을 썼다.`; }); }
-  // 이름: 이름값을 걸면 말이 먹히지만, 일이 틀어지면 이름이 깎인다
-  if (fs >= 1) { const i = base(/(중재|들어준다|따진다|고한다|달랜다|화평|막아선다|맡는다|나선다)/);
-    add(1.6 + fs * 0.4, i, x => `내 이름을 걸고 ${x}`, '말이 잘 먹힐 것 같다. 틀어지면 이름이 깎일 것이다', () => { P._chxBoost = { v: 6 + 3 * Math.min(4, fs), up: '내 이름을 들은 상대의 태도가 달라졌다.', fail: () => { P.fame = Math.max(0, P.fame * 0.96); return '일이 틀어져 이름에 흠이 갔다.'; } }; return ''; }); }
-  // 기세: 경지나 악명으로 누른다. 상대와 사이가 벌어지고 악명이 조금 붙는다
-  const gap = P.realm - ((n && n.realm) || 0);
-  if (adult && (P.realm >= 2 && gap >= 1 || is >= 1)) { const i = base(/(따진다|막아선다|물리친다|쫓는다|쫓아낸다|돌려보낸다|내쫓는다|몰아낸다)/);
-    add(1.5 + Math.min(3, gap) * 0.4 + is * 0.4, i, x => `기세를 드러내며 ${x}`, '상대가 움츠러들 것 같다. 원망을 살 수 있다', () => { P._chxBoost = { v: 8 + Math.max(0, Math.min(4, gap)) * 3 + 2 * Math.min(3, is), up: '내 기세에 상대가 먼저 눈을 내리깔았다.' }; if (n && typeof n.bond === 'number') n.bond -= 5; I.addFame(P, 1, 'infamy'); return ''; }); }
-  // 얼굴: 이성의 어른에게 웃는 낯으로
-  if (adult && (apt.풍모 || 50) >= 70 && n && n.sex && n.sex !== P.sex && (n.age == null || n.age >= 15)) { const i = base(/(말을 건|달랜다|부탁|사과한다|말로|청한다|묻는다)/);
-    add(1.8, i, x => `웃는 낯으로 ${x}`, '상대의 마음이 누그러질 것 같다', () => { P._chxBoost = { v: Math.round(((apt.풍모 || 50) - 55) / 4), up: '상대의 눈길이 내 얼굴에 머물렀다.' }; if (typeof n.bond === 'number') n.bond += 2; return ''; }); }
-  // 머리: 먼저 살피고 움직인다
-  if (b('지략') >= 70 || b('수읽기') >= 75) { const i = base(/(쫓는다|알아본다|고한다|따진다|중재|막아선다|사람을 불러|찾아간다|나선다|캐묻는다)/);
-    add(1.4 + (Math.max(b('지략'), b('수읽기')) - 110) / 40, i, x => `먼저 사정을 살핀 뒤 ${x.replace(/^먼저 /, '')}`, '서두르지 않으면 실수가 줄 것 같다', () => { P._chxBoost = { v: 8, up: '먼저 살펴 둔 것이 맞아떨어졌다.' }; return ''; }); }
-  // 아이: 타고난 머리나 몸으로
-  if (!adult) {
-    if ((apt.오성 || 50) >= 68) { const i0 = base(/(골라|잡아|쫓|구한|찾|숨|피한|빼|훔|끊|감아|알아|달랜|데려|고친|돌려준|몰|끌어)/), i = i0 >= 0 && /(뛰어들|달려|헤엄|매달|업고|짊어)/.test(os[i0]) ? -1 : i0; /* 몸으로 하는 일에 「꾀를 내어」를 붙이지 않는다(2026-12-15 정독: 「꾀를 내어 강에 뛰어들어 짐을 쫓는다」) */ add(1.5, i, x => `꾀를 내어 ${x}`, '머리를 쓰면 될 것 같다', () => { P._chxBoost = { v: 8, up: '꾀가 먹혔다.' }; return ''; }); }
-    if ((apt.근골 || 50) >= 68) { const i = base(/(쫓|나른|휘두|버틴|끌어|달려|밟는|매달려|들어 올|패는|짊어)/); add(1.4, i, x => `힘껏 ${x}`, '몸이 버텨 줄 것 같다', () => { P._chxBoost = { v: 8, up: '타고난 몸이 버텨 주었다.' }; return ''; }); }
-  }
-  const seen = new Set(os), pick = [];
-  for (const v of out.sort((x, y) => y.w - x.w)) { if (seen.has(v.label) || pick.some(x => x.base === v.base) /* 한 행동에 방식 하나만. 「쫓는다·꾀를 내어 쫓는다·먼저 사정을 살핀 뒤 쫓는다」가 나란히 떴다(2026-12-14 사용자 화면) */) continue; seen.add(v.label); pick.push(v); if (pick.length >= Math.min(2, MAX - os.length)) break; }
-  return pick;
-}
-CHX.variants = variants; CHX.tree = tree; CHX.withVariants = (P, q) => withVariants(P, q); // 측정용(tools/sim_opts.js): 첫 장에 무엇이 보이는지
-function withVariants(P, q) {
-  if (P.auto || q.input || q.sub || q.major || q.noVar /* 장면 형식(engine/act.js)은 처지별 선택지를 손으로 짠다 */ || q.stake === '!' || q.options.length < 2 || q.options.length > 3) return null;
-  const os = q.options.map(o => plain(Array.isArray(o) ? o[0] : o));
-  if (VAR_SKIP.test(plain(q.ask)) || os.some(l => FIGHTY.test(l) || /^["“]/.test(l))) return null;
-  const vs = variants(P, q); if (!vs.length) return null;
-  const free = vs.filter(v => v.free), trade = vs.filter(v => !v.free), opts = q.options.slice();
-  for (const v of free) { const o = opts[v.base]; opts[v.base] = Array.isArray(o) ? [v.label, v.hint].concat(o.slice(2)) : [v.label, v.hint]; }
-  return { vs: trade, free, q: Object.assign({}, q, { options: opts.concat(trade.map(v => [v.label, v.hint])) }) };
-}
+CHX.tree = tree;
 
 // ---------- 본문 다듬기(2026-12-09 플레이 점검) ----------
 // 「섰다.내가」처럼 붙은 문장을 띄우고, 「노인 하나가 혀를 찼다. 노인이 말했다. "…"」의 둘째 말머리를 지운다(말하는 사람이 바로 앞 문장의 주어)
@@ -397,10 +351,17 @@ function dedupQuotes(t) {
   }
   return t;
 }
+// 「나를 보는 눈이 곱지 않다. 기척이 묘한 천마신교의 당주」: 겉본 솜씨가 문장이 되지 못한 채 글 끝에 매달리면 눈에 들어온 것을 적은 문장으로 바꾼다
+function seeFor(P, q) {
+  const w = q.who, X = LIFE._in; if (!w || !w.role || !X || !X.perceive) return q.text;
+  const p = X.perceive(P, w); if (!p || !p.txt || !p.see) return q.text;
+  const at = q.text.indexOf(p.txt); if (at < 1 || !/[.!?"]\s*$/.test(q.text.slice(0, at)) || !/^\s*(\.|<|$)/.test(q.text.slice(at + p.txt.length))) return q.text;
+  return q.text.slice(0, at) + p.see + q.text.slice(at + p.txt.length).replace(/^\s*\./, '');
+}
 function tidyText(t, P) {
   if (typeof t !== 'string' || !t) return t;
   t = t.replace(/다\.(?=[가-힣])/g, '다. ').replace(/([^ ])  +(?=[^ ])/g, '$1 ')
-    .replace(/(([가-힣]+)(?: 하나| 한 명| 하나가)?(?:이|가) [^."<>]{2,40}?다\.) (?:\2|그|그녀)(?:이|가) (?:말했다|입을 열었다)\. (?=")/g, '$1 ')
+    .replace(/(([가-힣]+)(?: 하나| 한 명| 하나가)?(?:이|가) [^."<>]{2,40}?다\.) (?:\2|그|그녀)(?:이|가) (?:말했다|입을 열었다)\. (?=")/g, (all, pre, subj) => /^(내|나|우리)$/.test(subj) ? all : pre + ' ') // 「내가 고개를 끄덕였다. 그가 말했다. "…"」에서 말머리를 지우면 남의 말이 내 말이 된다
     // 「할머니가 고개를 저었다. 그녀가 말했다. "…"」: 앞 문장이 한 사람(나 아닌)의 몸짓이면 대명사 말머리를 지운다
     .replace(/((?:^|[.?!"] )([가-힣]{1,6})(?:이|가) [^."<>]{2,40}?(?:보았다|저었다|끄덕였다|웃었다|떴다|쳤다|돌렸다|숙였다|들었다|내밀었다|훔쳤다|섰다|앉았다|멈췄다|숨겼다)\.) (?:그|그녀|노인|영감|사내|여인|스님|노파|할멈)(?:이|가) (?:말했다|입을 열었다)\. (?=")/g, (all, pre, subj) => /^(내|나|우리|아이들|사람들|다들)$/.test(subj) || /들$/.test(subj) ? all : pre + ' ');
   // 「한 해 전 「X」, 그 뒤의 일이다. 6세 때 「X」 일로 얽혔던 Y이다.」: 같은 지난 일을 두 번 꺼내지 않는다
@@ -593,7 +554,7 @@ const DP_TR = {
   charm: ['경국지색', '옥면', '도화살', '사람을 끄는 힘'],
 };
 const DP_UPPER = /장로|당주|향주|방주|부방주|채주|두목|대주|단주|호법|타주|분타주|부채주|집법|교두|윗사람|형님|문주|장문인|가주|사문 어른/;
-const DP_LOOT = /비급|보물|곳간|금고|보고|표물|은자|재물|영약|보검|명병|금서|장부|보따리|꾸러미|패물|상자/;
+const DP_LOOT = /비급|보물|곳간|금고|비고|표물|은자|재물|영약|보검|명병|금서|장부|보따리|꾸러미|패물|상자/;
 const DP_SKIP = /이름을 짓|태어|유언|임종|이번 달 할 일|앞으로 몇 해|올해 찾아갈|세력의 체제|상점|장터|경매|^싸움$|쓰러진 상대|대치|추격|난전|결전|방어전|척후|약방|대장간|헌책방|가게|흑점|폐관|수련|운기/;
 const DP_HOSTILE = /시비|도전|모욕|비웃|깔보|협박|윽박|행패|빚|트집|덤비|대들|괴롭|희롱|앙심|원한|건방|무례|겁박|빼앗|가로채|시샘|흠집|헐뜯|뒷말|소문을 내|이간/;
 const DP_KILLISH = /벤다|베어|베고|죽인|죽여|숨통|목을 |기습|습격|사생결단|생사결/;
@@ -744,8 +705,30 @@ function* goOdd(P, s) {
 }
 // 원한 장부(2026-12-21 판세 계획 「지금과 나중」): 약한데 모욕·위협을 받고 물러서면, 앙심 깊은 사람은 그 얼굴을 기억해 둔다.
 // 선택지를 하나 더 얹지 않고(물러서는 길과 겹친다) 물러선 결과에 한 줄로 붙는다. 그 사람은 원수가 되어, 훗날 내가 강해지면 판세 게이트가 「죽인다」를 연다
-// 단서 한 줄은 감각 글(div.sense) 앞에 둔다
-function clueIn(t, clue) { const k = t.indexOf('<div class="sense">'); return k >= 0 ? t.slice(0, k).replace(/\s*$/, ' ') + clue + t.slice(k) : `${t.replace(/\s*$/, '')} ${clue}`; }
+// 살핀 것은 물음 바로 앞이 아니라 그 앞에 둔다(2026-12-24 docs/scene-craft.md). 마지막에 남는 것은 상대의 말이나 눈앞의 일이어야 선택지가 그 말에 대한 답이 된다.
+// 끝 덩이: 마지막 문장, 따옴표로 끝나면 그 말과 말머리까지. 글이 한 덩이뿐이면 뒤에 붙인다
+const beatsIn = s => (String(s).match(/(?:"[^"]*"|“[^”]*”|(?:[^"“”.!?…]|[.!?…](?![\s"“.!?…]|$))+[.!?…]*|[.!?…]+)\s*/g) || []); // 「지나가니…」처럼 묶음표 안에 있는 말줄임은 문장 끝이 아니다. 여기서 글이 흩어져 단서가 물음 맨 끝에 붙었다
+CHX.slipIn = function (text, add) {
+  const extra = String(add || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!extra) return text;
+  const k = String(text).indexOf('<div class="sense">'), main = (k >= 0 ? text.slice(0, k) : String(text)).trimEnd(), rest = k >= 0 ? text.slice(k) : '';
+  if (/<(?!\/?(b|i)\b)[a-z]/i.test(main)) return `${main} ${extra}${rest}`;
+  const bs = beatsIn(main); if (bs.join('') !== main || bs.length < 2) return `${main} ${extra}${rest}`;
+  const isQ = b => /^["“]/.test(b); let i = bs.length - 1;
+  if (isQ(bs[i])) { while (i > 0 && isQ(bs[i - 1])) i--; if (i > 0) i--; } else if (i > 0 && isQ(bs[i - 1]) && /^(하고|라고|이라고|라며|하며|라는|라 )/.test(bs[i].trim())) i = Math.max(0, i - 2);
+  if (i > 2 && isQ(bs[i - 1]) && /^(그래서 |그러자 |결국 |잠시 뒤 |마침내 )?(내가|나는|나도|내 쪽에서) /.test(bs[i - 2].trim())) i -= 2; // 내 말과 그 답 사이에 끼면 묻고 답하는 사이가 벌어진다
+  while (i > 1 && isQ(bs[i + 1] || '') && /^(그래서 |그러자 |결국 |잠시 뒤 |마침내 )?(내가|나는|나도|내 쪽에서) /.test(bs[i].trim())) { i--; while (i > 0 && isQ(bs[i])) i--; } // 내 말 바로 앞에 두면 말 주고받기(engine/talkturn.js)에서 그 단서로 끝나는 물음이 된다. 그 앞 사람의 말 앞으로 더 올린다
+  if (/^<i|^\(/.test(bs[i].trim()) && i > 0 && !/[.!?…]\s*$/.test(bs[i - 1])) i--;
+  return i <= 0 ? `${main} ${extra}${rest}` : `${bs.slice(0, i).join('').trimEnd()} ${extra} ${bs.slice(i).join('')}${rest}`;
+};
+// 그 사람이 처음 나온 문장 바로 뒤에 한 줄을 넣는다(재회의 말, 겉으로 본 솜씨)
+CHX.afterName = function (text, name, add) {
+  if (!add) return text; const s = String(text), k = name ? s.indexOf(name) : -1; if (k < 0) return CHX.slipIn(s, add);
+  const m = /[.!?](?=\s|$)/.exec(s.slice(k)); if (!m) return `${s.trimEnd()} ${add}`;
+  let e = k + m.index + 1; const q = /^(\s*("[^"]*"|“[^”]*”))+/.exec(s.slice(e)); if (q) { e += q[0].length; if (!s.slice(e).trim()) return s; } // 말머리와 그 사람의 말 사이에는 끼우지 않는다
+  if ((s.slice(0, e).match(/"/g) || []).length % 2) return CHX.slipIn(s, add);
+  return `${s.slice(0, e)} ${add}${s.slice(e)}`;
+};
+function clueIn(q, clue) { const t = q._slip ? q.text.replace(q._slip + ' ', '').replace(' ' + q._slip, '') : q.text; return CHX.slipIn(t, clue); } // 살핀 것은 한 장면에 하나. 속내를 읽은 단서가 있으면 그것을 남긴다
 function ledgerAfter(P, q, picked) {
   if (P.auto || !LIFE.SO || !(EXIT.test(picked) || handOfC({ t: picked }) === '물러남')) return;
   const so = LIFE.SO.read(P, q), n = so && so.n;
@@ -769,6 +752,7 @@ LIFE.run = function* (P) {
   const g = run0(P); let r = g.next();
   while (!r.done) {
     const q = r.value;
+    if (q && q.ask && typeof q.text === 'string') { const l = LIFE._seenAsk; LIFE._seenAsk = { P, y: P.year, m: P.month, t: l && l.P === P && l.y === P.year && l.a === q.ask ? `${l.t} ${plain(q.text)}`.slice(-1500) : plain(q.text), a: q.ask }; } // 방금 본 장면. 곧이어 싸움이 붙으면 그 자리의 땅·이미 본 솜씨를 여기에 맞춘다(engine/scene.js)
     if (!(q && q.ask && Array.isArray(q.options)) || q.input) { const a = yield q; r = g.next(a); continue; }
     // 성향의 답으로 죽인 사람이 이어지는 물음에 멀쩡히 나오면 묻지 않고 물러서는 길로 넘기고 그 줄을 걷는다
     { const dd = P._dpDead; if (dd && (q.who === dd || q.npc === dd || (typeof q.text === 'string' && q.text.includes(dd.name)) || plain(q.ask).includes(dd.name))) { const mk = P.card ? P.card.lines.length : null, e = q.options.findIndex(o => EXIT.test(lab(o))); r = g.next(e < 0 ? q.options.length - 1 : e); dpTidy(P, mk, '', dd, null, true); continue; } P._dpDead = null; }
@@ -783,40 +767,43 @@ LIFE.run = function* (P) {
     P._chxBoost = null; // 앞 일의 덤은 다음 물음까지
     // 속내 층(engine/motive.js): 상대의 속·눈 밝은 사람의 단서·누구에게나 하나 열리는 나다운 길. 고르면 성향의 답과 같은 길로 치른다
     const MVc = !P.auto && LIFE.MV ? LIFE.MV.open(P, q) : null;
-    const W = withVariants(P, q), qV0 = W ? W.q : q, qV = MVc && MVc.clue && typeof qV0.text === 'string' ? Object.assign({}, qV0, { text: clueIn(qV0.text, MVc.clue) }) : qV0;
-    const DP0 = dpOpts(P, q).concat(MVc && MVc.opt ? [MVc.opt] : []), DP = DP0.concat(LIFE.RPT ? LIFE.RPT.open(P, qV, DP0.concat(W && W.vs ? W.vs : [])) : []); // 대응 층(engine/repertoire.js): 뉘앙스가 다른 수 여럿
+    const qV = MVc && MVc.clue && typeof q.text === 'string' ? Object.assign({}, q, { text: clueIn(q, MVc.clue) }) : q;
+    const DP0 = dpOpts(P, q).concat(MVc && MVc.opt ? [MVc.opt] : []), DP = DP0.concat(LIFE.RPT ? LIFE.RPT.open(P, qV, DP0) : []); // 대응 층(engine/repertoire.js): 뉘앙스가 다른 수 여럿
     const rpMeta = DP.some(x => x.rp) ? Object.fromEntries(DP.filter(x => x.rp).map(x => [x.label, { id: x.id, grp: x.grp, fit: x.fit, special: x.special }])) : null;
     const q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])), _lead: MVc && MVc.opt ? MVc.opt.label : null, _rp: rpMeta, _bn: q.options.length }) : qV !== q ? Object.assign({}, qV, { _bn: q.options.length }) : qV; // 성향이 여는 답
     let a, sq = P.auto ? q0 : shapeQ(q0);
-    if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(sq.text); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
+    if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(seeFor(P, sq)); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
     if (!P.auto && LIFE.LV) sq = LIFE.LV.dressQ(P, sq); // 같은 선택지도 처지에 따라 다른 꼴로(engine/labelvar.js). 화면에만
     if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
     else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
-    let dp = null;
+    let dp = null, askMark = null;
     if (DP.length && Number.isInteger(a) && a >= qV.options.length && DP[a - qV.options.length]) { // 성향의 답: 그 일을 치르고 원래 사건은 물러서는 길로
       dp = DP[a - qV.options.length]; P.curPick = dp.label;
       const i = LIFE._in; if (i && i.say) { if (typeof qV.text === 'string' && qV.text) i.say(P, qV.text, 'act', P.month); i.say(P, `▸ ${(sq._dressed && sq._dressed[dp.label]) || dp.label}`, 'pick', P.month); }
       (P.cnt || (P.cnt = {}))['dp_' + dp.id] = ((P.cnt || {})['dp_' + dp.id] || 0) + 1;
-      yield* capped(P, dp.go(P));
+      const hold = dp.mode === 'ask' ? [] : null;
+      yield* capped(P, dp.go(P, hold));
       if (P._chxBoostNext) { P._chxBoost = P._chxBoostNext; P._chxBoostNext = null; } // 속내 층의 방법이 그 일의 판정에 얹는 덤(engine/motive.js)
       dp.mark = P.card ? P.card.lines.length : null; a = dp.base;
-      if (dp.reask) { // 그 일을 치른 뒤에도 사건은 끝나지 않았다: 바탕 선택지를 다시 묻는다(engine/repertoire.js reask)
-        const rq = Object.assign({}, q, { text: /["“]/.test(String(q.text || '')) ? i.pk(P, ['아직 대답은 하지 않았다.', '들을 것은 들었다. 이제 내 차례다.', '상대는 아직 내 답을 기다린다.']) : i.pk(P, ['그렇게 해 두고 나니, 이제 정할 차례다.', '손을 써 두었다. 남은 것은 결정이다.']), sub: true, noVar: true, _menu: 1, ask: q.ask });
-        a = rq.options.length > MAX ? yield* menu(P, rq) : yield rq; if (!Number.isInteger(a) || !q.options[a]) a = dp.base;
-        dp = null;
+      if (hold && dp.soft && LIFE.RPT.closed(hold.join(' '))) { for (const t of hold) LIFE._in.say(P, t, 'act', P.month); dp.own = true; dp.s.quiet = true; dp.mark = P.card ? P.card.lines.length : null; } // 알아본 것으로 매듭지어졌다
+      else if (hold) { // 알아보기: 상대의 반응이 곧 다음 물음이다. 남은 길이 하나면 묻지 않고 그 길로 간다(engine/repertoire.js modeOf)
+        const left = LIFE.RPT.left(q, dp.label), said = hold.join(' '), went = LIFE.RPT.went(q, left, said);
+        if (went >= 0) a = left[went];
+        else if (left.length > 1 && said) {
+          let rq = Object.assign({}, q, { text: said, options: left.map(k => q.options[k]), sub: true, noVar: true, _menu: 1, _after: dp.label, gist: '' }); if (!P.auto && LIFE.LV) rq = LIFE.LV.dressQ(P, rq);
+          const k = rq.options.length > MAX ? yield* menu(P, rq) : yield rq; a = Number.isInteger(k) && left[k] != null ? left[k] : left[left.length - 1];
+        } else a = left.length ? left[0] : dp.base;
+        for (const t of hold) i.say(P, t, 'act', P.month);
+        askMark = P.card ? P.card.lines.length : null; dp = null;
       }
-    } else if (W && Number.isInteger(a) && a < q.options.length) { const v = W.free.find(x => x.base === a); if (v) v.fx(P); } // 바꿔 보인 선택지: 덤만 얹고 그 길로
-    if (W && Number.isInteger(a) && a >= q.options.length && W.vs[a - q.options.length]) { // 처지가 연 방법: 값을 치르고 원래 길로
-      const v = W.vs[a - q.options.length], i = LIFE._in, line = v.fx(P);
-      if (i && i.say) i.say(P, `▸ ${v.label}${line ? ' — ' + line : ''}`, 'muted', P.month);
-      a = v.base;
     }
     if(!dp&&Number.isInteger(a)&&q.options[a])P.curPick=lab(q.options[a]);
-    P._dpOwn = !!(dp && dp.own); r = g.next(a); P._dpOwn = false;
+    P._dpOwn = !!(dp && dp.own); P._dpTold = dp && !dp.own && dp.told || null; r = g.next(a); P._dpOwn = false; P._dpTold = null;
     if (!dp && Number.isInteger(a) && q.options[a]) ledgerAfter(P, q, lab(q.options[a]));
     if (!dp && MVc && Number.isInteger(a) && q.options[a] && LIFE.MV) LIFE.MV.after(P, MVc, lab(q.options[a]));
+    if (askMark != null) dpTidy(P, askMark, '', null, q.text); // 이미 읽은 사건 글을 되풀이하지 않는다
     if (dp) { dpTidy(P, dp.mark, lab(q.options[dp.base]), dp.s.n, q.text, dp.s.quiet); P._dpDead = dp.s.n && dp.s.n.alive === false ? dp.s.n : null; }
   }
   return r.value;

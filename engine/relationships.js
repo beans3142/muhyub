@@ -162,7 +162,7 @@ R.influence = function(P,n,kind,strength=1) {
 const TOPICS=[
  {id:'practice',text:'초식 하나가 늘 같은 곳에서 끊긴다',need:(P,n)=>(n.realm||0)>0},
  {id:'place',text:'맡은 자리와 하고 싶은 공부 사이에서 망설인다',need:(P,n)=>!!n.fid},
- {id:'family',text:'집안에 부칠 돈이 모자라 걱정이다',need:(P,n)=>!n.v2id&&!/장문|가주|교주|원로|장로|총관/.test(n.role||'')&&(n.seatLv||0)<4&&(n.wealth||0)<100},
+ {id:'family',text:'집안에 부칠 돈이 모자라 걱정이다',need:(P,n)=>!n.v2id&&(n.age||20)>=16&&!/장문|가주|교주|원로|장로|총관/.test(n.role||'')&&(n.seatLv||0)<4&&(n.wealth||0)<100},
  {id:'choice',text:'앞으로 어떤 길을 걸어야 할지 망설인다',need:()=>true},
  {id:'past',text:'지난 실수를 누구에게도 말하지 못했다',need:(P,n)=>R.state(P,n).trust>=35}
 ];
@@ -183,7 +183,7 @@ R.resolve = function(P,n,t,choice) {
   const chance=clamp((score+(choice==='listen'?18:choice==='help'?25:choice==='practice'?c.gap*5:0))/100,.12,.92);
   let success=P.R()<chance;const strong=success && score>=65;
   t.attempts++; t.shown=true;
-  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},L.CONT?.contact(P,n)==='letter'?'오늘은 더 묻지 않고 글월로 안부를 전했다':'오늘은 더 묻지 않고 곁에 있어 주었다'); const lv=['오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.','캐묻지 않고 차만 따랐다. 말하고 싶을 때 말하겠지.','고개만 끄덕이고 자리를 떴다. 그 얼굴이 조금 풀려 있었다.'],lt=lv.filter(x=>x!==P.flags.relLeave)[Math.floor(P.R()*2)];P.flags.relLeave=lt;return {success:false,text:lt};}
+  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},L.CONT?.contact(P,n)==='letter'?'오늘은 더 묻지 않고 글월로 안부를 전했다':'오늘은 더 묻지 않고 곁에 있어 주었다'); const lv=['오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.','캐묻지 않았다. 말하고 싶을 때 말하겠지.','고개만 끄덕이고 자리를 떴다. 그 얼굴이 조금 풀려 있었다.'],lt=lv.filter(x=>x!==P.flags.relLeave)[Math.floor(P.R()*2)];P.flags.relLeave=lt;return {success:false,text:lt};}
   if(choice==='help') {
     var aidCost=Math.max(1,Math.min(10,Math.round((P.wealth||0)*.03))); const cost=aidCost;
     if((P.wealth||0)<cost) return {success:false,text:'도울 마음은 있었지만 지금은 내 살림도 여의치 않았다.'};

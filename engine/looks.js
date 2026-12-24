@@ -63,10 +63,10 @@ const BOW = [
 
 // ---------- 1) 비무가 끝난 뒤 ----------
 LK.afterSpar = function* (P, n, win, stage) {
-  if (!LK.eligible(P, n) || n._lkSpar) return false;
+  if (!LK.eligible(P, n) || n._lkSpar || P._lkSparY === P.year) return false; // 대회에서 판마다 이 장면이 서면 한 대회에 열 번 넘게 누른다. 한 해에 한 사람만
   const look = LK.ensure(P, n);
   if (!(look >= 62 || P.R() < 0.15) || P.R() > 0.55) return false;
-  n._lkSpar = P.year;
+  n._lkSpar = P._lkSparY = P.year;
   const w = LK.word(P, n), nm = n.name;
   const text = `${J(nm, '이가')} 칼을 거두고 숨을 골랐다. ${w ? `${w.replace(/ ?얼굴의$/, '')} 얼굴에 땀이 맺혀 있었다. ` : ''}${win ? '진 쪽인데도 눈빛이 꺾이지 않았다.' : '이긴 쪽인데 오히려 나를 오래 보았다.'} 비무는 끝났는데 발이 떨어지지 않는다.`;
   const already = has(n, '마음에 둔 사람');

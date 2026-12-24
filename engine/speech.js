@@ -699,7 +699,8 @@ function facVoice(P, n, s, r, ctx, rate) {
     return (/^…/.test(l) || /…$/.test(l) ? l + ' ' : fit(l, r.reg, opt) + ' ') + s;
   }
   if (sent >= 3 || rate != null && rate < 0.4 || /정파|천마|산에선|셈/.test(s)) return s; // 사건 대본 안(낮은 확률)에서는 말머리만: 남의 말에 꼬리가 붙지 않게
-  const t = v.tail[side][Math.floor(P.R() * v.tail[side].length)];
+  const tl = v.tail[side].filter(x => !/^정파 나리/.test(x) || I().sideOf(P) === '정'); // 흑도인 나에게 정파 나리라 하지 않는다
+  const t = tl[Math.floor(P.R() * tl.length)];
   return s + ' ' + fit(t, r.reg, opt);
 }
 SP.facVoice = facVoice;

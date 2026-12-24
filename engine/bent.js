@@ -96,7 +96,7 @@ B.choices = function (P, t, chs, npc) {
     for (const c of base) { const h = B.handOfText(c); for (const v of G.BENT_VAR) if (v.h === h && v[key] === val && (asked || (v.h !== '베풂' && !/달라는|내준다|내어 준다|빌려준다|던져 준다/.test(v.t.join(' '))))) cand.push([c, v]); }
     if (!cand.length) return;
     cand.sort((x, y) => (seen[x[1].t[0]] || 0) - (seen[y[1].t[0]] || 0) + (P.R() - 0.5) * 0.5);
-    const [c, v] = cand[0], txt = fill(v.t[Math.floor(P.R() * v.t.length)], npc);
+    const [c, v] = cand[0]; if (/네가 부탁하니/.test(v.t[0]) && !asker) return; const txt = fill(v.t[Math.floor(P.R() * v.t.length)], npc);
     if (used.has(txt)) return;
     seen[v.t[0]] = (seen[v.t[0]] || 0) + 1;
     const a = Object.assign({}, c, { t: `${txt} 「${label}」`, ok: (c.ok || []).concat(v.ok || []), bad: (c.bad || []).concat(v.bad || []), r: tailOn(c.r, fill(v.tail || '', npc)), _bent: key === 'g' ? val : 'band:' + val, _hand: v.h, traitCh: true });
@@ -107,7 +107,7 @@ B.choices = function (P, t, chs, npc) {
     if (VIOLENT.has(v.h)) { const k = chs.indexOf(c); if (k >= 0) { a._src = 'bent'; a.tagged = true; chs[k] = a; return; } }
     out.push(a);
   };
-  const g = topTemper(P);
+  const g = topTemper(P), asker = !!npc && !/가주|장문|교주|방주|채주|맹주|장로|원로/.test(npc.role || '') && !(npc.rels || []).some(r => /스승|아버지|어머니|어른|윗사람/.test(r)) && /부탁/.test(String((t && t.s) || ''));
   // stance가 이미 같은 성정의 길을 냈으면 겹치지 않게 그 성정은 건너뛴다
   if (g && !chs.some(c => c._src === 'tmp')) {
     const has = (LIFE.ST && LIFE.ST.tempersOf ? LIFE.ST.tempersOf(P) : []).find(x => x.g === g);

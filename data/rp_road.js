@@ -708,7 +708,7 @@ add('war', [
   { id: 'rdw_flush', fam: '맞섬', scene: ESCORT, label: '숲에 먼저 불화살을 쏘아 매복을 들춘다', hint: '숨은 자를 끌어낸다', when: c => c.realm >= 1 && !c.kid, fit: c => 0.8 + (c.me.hot ? 0.5 : 0),
     ok: '불화살 몇 대가 마른 덤불에 꽂히자 연기 사이로 사람들이 튀어나왔다. 숨을 곳을 잃은 매복은 매복이 아니었다. 칼을 뽑아 든 단원들이 먼저 달려 나갔다.', fx: { fame: 3 }, route: 'own' },
   // 적장 앞
-  { id: 'rdw_salute', fam: '공경', scene: CHAMP, label: '먼저 이름과 사문을 밝히고 예를 갖춘다', hint: '칼 앞에서도 예', fit: c => 0.8 + (c.side === '정' ? 0.5 : 0),
+  { id: 'rdw_salute', fam: '공경', scene: CHAMP, label: '먼저 이름과 사문을 밝히고 예를 갖춘다', hint: '칼 앞에서도 예', when: c => c.member, fit: c => 0.8 + (c.side === '정' ? 0.5 : 0),
     say: { pl: '내 이름을 알고 싸워라.', hao: '내 이름을 알고 겨룹시다.', pol: '이름을 밝히고 겨루겠습니다.' },
     ok: '이름과 사문을 밝히자 상대도 칼끝을 잠시 내리고 제 이름을 댔다. 양쪽 진에서 웅성거림이 멎었다. 어느 쪽이 쓰러지든 이름은 남게 되었다.', fx: { fame: 2 }, route: 'fight' },
   { id: 'rdw_mock', fam: '농', scene: CHAMP, label: '적장의 칼끝 떨림을 짚어 큰 소리로 놀린다', hint: '기세를 흔든다', when: c => c.realm >= 2, fit: c => 0.7 + (c.me.sly || c.me.hot ? 0.6 : 0),

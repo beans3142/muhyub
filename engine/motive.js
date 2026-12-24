@@ -533,7 +533,7 @@ function soloOpen(P, q) {
     // 소림 사람에게는 불살의 길이 먼저(engine/act.js bucket)
     const order = me.bucket === 'monk' ? ['monk'].concat(keys) : keys;
     for (const key of order) {
-      const row = S.rows[key]; if (!row || (row[6] && !row[6].test(t))) continue;
+      const row = S.rows[key]; if (!row || (!P.member && /사문의/.test(row[0])) || (row[6] && !row[6].test(t))) continue;
       const base = bi[row[1]] >= 0 ? bi[row[1]] : -1; if (base < 0 || seen.has(row[0])) continue;
       return { cls: 'solo.' + k, mot: { id: key }, clue: null, solo: true, opt: soloOpt(P, q, k, key, row, base) };
     }

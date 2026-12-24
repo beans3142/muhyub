@@ -387,7 +387,7 @@ W.campaign = function* (P, o) {
     opts.push(['응하지 않는다', '진문을 닫는다. 기세가 꺾인다', 'no']);
     const auto = (() => { let best = 0, bp = pSelf; pSub.forEach((p, k) => { if (p > bp + 0.05) { bp = p; best = k + 1; } }); const li = opts.findIndex(x => x[2] === 'lead'); if (li >= 0 && pL >= 0.7) return li; if (bp < 0.35) return opts.length - 1; return best; })();
     const call = pick(P, ['"이름 있는 자는 나와 칼을 섞자!"', '"숨어서 머릿수로 싸우는 게 그쪽의 무공이냐?"', '"내 칼을 받을 자가 그쪽엔 없는가!"']);
-    const ch = yield* ask('진 앞의 겨룸', `해가 오르자 저쪽 진에서 ${J(champ.name, '이가')} 걸어 나왔다. ${per.txt}. 양쪽 진 한가운데 서서 외쳤다. ${call}`, opts, auto);
+    const ch = yield* ask('진 앞의 겨룸', `해가 오르자 저쪽 진에서 ${J(champ.name, '이가')} 걸어 나왔다. ${per.see ? per.see + ' ' : ''}양쪽 진 한가운데 서서 외쳤다. ${call}`, opts, auto);
     const k = opts[ch][2];
     const won = () => { st.duelWin++; B.mom += 15; me.mor += 5; foe.mor -= 8; champ.alive = false; foe.champs = foe.champs.filter(x => x !== champ); };
     const lost = () => { B.mom -= 25; me.mor -= 8; foe.mor += 5; };
@@ -518,7 +518,11 @@ W.chainBeat = function (P, S, c, ok) {
 };
 W.chainEdge = S => S.v.mom == null ? 0 : Math.round(S.v.mom / 35) + (S.v.mor >= 75 ? 1 : S.v.mor < 30 ? -1 : 0);
 W.chainMul = S => S.v.mom == null ? 1 : (1 + S.v.mom / 250) * (0.75 + S.v.mor / 200);
-W.chainStatus = S => S.v.mom == null ? '' : `<div class="sense">우리 단 ${LIFE.menWord(S.v.unit || 0)} · 진의 사기가 ${mor2(S.v.mor)} · ${mom2(S.v.mom)}</div>`;
+// 전쟁 물음 끝에 붙는 진의 모습. 사람 수와 사기를 표로 읊지 않고 눈에 보이는 것으로 적는다
+const CAMP_MOR = v => v >= 75 ? '밥 짓는 데서 노랫소리가 났다' : v >= 55 ? '다들 말없이 제 칼을 갈고 있었다' : v >= 35 ? '밥을 남기는 사람이 늘었다' : '밤마다 빈 잠자리가 하나씩 생겼다';
+const CAMP_MOM = v => v >= 50 ? '저쪽 진의 불빛은 하루가 다르게 줄었다.' : v >= 15 ? '저쪽 진이 조금씩 물러나 있었다.' : v > -15 ? '두 진 사이의 들에는 아직 아무도 발을 들이지 못했다.' : v > -50 ? '저쪽 깃발이 어제보다 가까웠다.' : '저쪽 북소리가 사방에서 들렸다.';
+// 달라진 것이 있을 때만 적는다. 물음마다 같은 줄을 달지 않는다
+W.chainStatus = S => { if (S.v.mom == null) return ''; const now = [LIFE.menWord(S.v.unit || 0), CAMP_MOR(S.v.mor), CAMP_MOM(S.v.mom)].join('|'); if (S.v.seen === now) return ''; S.v.seen = now; return `<div class="sense">${(S.v.unit || 0) > 0 ? `내 곁에는 ${LIFE.menWord(S.v.unit)}이 있었다. ` : ''}${CAMP_MOR(S.v.mor)}. ${CAMP_MOM(S.v.mom)}</div>`; };
 W.chainEnd = function (P, S) {
   // 세계: 내가 싸운 전쟁의 결과가 판도에 남는다. 이긴 전쟁에서 적장을 벤 공이 크면 배율이 크다
   const v = S.v; P.flags.warEndY = P.year; /* 휴전이 지켜지는 동안 전장의 설욕은 꺼내지 않는다(life.js hookOffers, 2026-12-09) */ if (LIFE.ES) LIFE.ES.onWar(P, S); if (!P.world || !G.WORLDSIM.hero || !['won', 'lost'].includes(v.endK)) return;
