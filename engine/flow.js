@@ -91,7 +91,7 @@ F.year = function* (P) {
 };
 function* crossroad(P, x, v) {
   const { say, cond } = I();
-  const chs = x.ch.filter(c => !c.need || cond(P, c.need));
+  const chs = x.ch.filter(c => !c.need || (typeof c.need === 'function' ? c.need(P) : cond(P, c.need))); // need는 조건 글이나 함수(원장 L-A276)
   let text = fillX(x.s, v);
   if(x.when==='masterDied'){const other=P.bonds.find(n=>n.alive!==false&&n.rels.includes('스승')&&v.master!==`스승 ${n.name}`);if(other)text=text.replace('이제 누가 내 칼을 고쳐 줄 것인가.',`${other.name}에게 아직 배울 수 있어도, 떠난 이가 짚어 주던 자리는 그대로 비어 있었다.`).replace('이제 누가 내 주먹을 고쳐 줄 것인가.',`${other.name}에게 아직 배울 수 있어도, 떠난 이가 짚어 주던 자리는 그대로 비어 있었다.`);}
   // 22단계: 이미 혼인한 사람에게 '사위로 삼겠다'는 손님은 오지 않는다

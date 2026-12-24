@@ -146,7 +146,7 @@ W.year = function (P, cnt) {
   if (g && dr > 0) raise(P, g, dr / 40, true);
   // 특성
   const yrs = P.wpnYrs || (P.wpnYrs = {});
-  if (g && val(P, g) >= 70 && slots >= 2.5) { yrs[g] = (yrs[g] || 0) + 1; if (yrs[g] >= 8 && !hasTrait(P, MAD[g])) gainTrait(P, MAD[g], `${G_WORD[g]}에만 매달린 여덟 해 끝에`); }
+  if (g && val(P, g) >= 70 && slots >= 2.5) { yrs[g] = (yrs[g] || 0) + 1; if (yrs[g] >= 8 && !hasTrait(P, MAD[g]) && !hasTrait(P, '두 가지 병기') && !hasTrait(P, '백병에 통함') /* 두 갈래 이상을 쓰는 몸에 「외길」이 다시 붙지 않는다(원장 L-A173) */) gainTrait(P, MAD[g], `${G_WORD[g]}에만 매달린 여덟 해 끝에`); }
   if (GROUPS.filter(x => val(P, x) >= 70).length >= 3 && !hasTrait(P, '백병에 통함')) gainTrait(P, '백병에 통함', '여러 병기를 두루 손에 익힌 끝에');
   for (const ug of Object.keys(UNITY)) if (val(P, ug) >= 100 && P.realm >= 4 && (P.enl || 0) >= 3 && !hasTrait(P, UNITY[ug]) && (hasTrait(P, MAD[ug]) || (P.traits || []).some(t => OLD_TALENT[t.n] && OLD_TALENT[t.n][0] === ug))) {
     if (gainTrait(P, UNITY[ug], '')) { say(P, `${UNITY_E[ug]} 사람들은 이것을 ${I().J('「' + UNITY[ug] + '」', '이라')} 부른다.`, 'big'); (P.events || []).push(`${P.age}세에 ${UNITY[ug]}에 이르렀다`); }

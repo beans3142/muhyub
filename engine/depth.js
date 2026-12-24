@@ -295,6 +295,11 @@ D.slot = function* (P, k, mo) {
 D.cond = function (P, tok, npc) {
   const { hasTrait, relPeople } = I();
   if (tok === 'blade') return !!P.blade && !P.blade.lost && !P.blade.broken; // 부러진 칼에 이름을 붙이거나 제자에게 물려주지 않는다. 부러진 칼은 bladeBroken이 맡는다(원장 L-I121)
+  if (tok === 'frail') return P.age >= 70 || (P.hurt || 0) >= 2 || (P.wounds || []).some(w => w.k === '내상' && w.lv >= 2) || ['짧아진 숨', '굳은 관절', '중풍의 기미', '흩어지는 내공'].some(n => hasTrait(P, n)); // 몸이 기우는 까닭이 있다(원장 L-A323)
+  if (tok === 'noFight3') return P.year - (P.fightY ?? -99) >= 3; // 세 해 넘게 칼을 쓰지 않았다(원장 L-A444)
+  if (tok === 'edge') return !!P.blade && /^[검도]$/.test(P.blade.kind || ''); // 지닌 병기가 칼(검·도)이다. 「칼」 글이 봉·창에 붙지 않게(원장 L-A284)
+  if (tok === 'arts2') return (P.arts || []).filter(a => a.def && !/심법|경공|보법|진법|잡술|외공/.test((a.def.k || '') + (a.def.role || ''))).length >= 2; // 싸우는 무공이 둘 이상(원장 L-A395)
+  if (tok === 'comp') return !!compOf(P); // 곁에 동행이 있다(원장 L-A276: 함께 싸운 이가 없는데 「그날 싸움을 함께한 이」를 부름)
   if (tok === 'idleBlade') return !!P.blade && !P.blade.lost && P.year - (P.fightY ?? -99) >= 3;
   if (tok === 'bladeBroken') return !!(P.blade && P.blade.broken);
   if (tok === 'bladeNamed') return !!(P.blade && P.blade.name && !P.blade.broken && !P.blade.lost);

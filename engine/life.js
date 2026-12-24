@@ -2323,8 +2323,8 @@ function famFits(P, t, b) {
 }
 function atText(P, seat) {
   const p = G.PLACES2[P.place]; if (!p) return seat || '';
-  const reg = p.r, nm = p.n;
-  const prefix = p.t === '특수' ? '' : (nm.startsWith(reg) ? '' : reg + ' ');
+  const reg = p.r, nm = p.say || p.n; // 조직 이름인 자리(흑점)는 글에서 땅 이름으로 부른다(원장 L-A404: 「칠월, 흑점」)
+  const prefix = p.t === '특수' || p.say ? '' : (nm.startsWith(reg) ? '' : reg + ' ');
   if (/^(도시|대도시|성|성안|고을|마을)$/.test(seat || '')) seat = ''; /* 「호북 무창의 도시 관아 앞」처럼 자리 갈래 이름이 글에 새지 않게(2026-12-15 정독) */
   return seat ? `${prefix}${nm}의 ${seat}` : `${prefix}${nm}`;
 }
@@ -3523,6 +3523,8 @@ function cond(P, s, npc) {
     if ((m = tok.match(/^og:(.+)$/))) return new RegExp(m[1]).test(P.origin.n);
     if ((m = tok.match(/^house(>=|<)(\d)$/))) { const v = (P.house && P.house.lv) || 0; return m[1] === '>=' ? v >= +m[2] : v < +m[2]; }
     if ((m = tok.match(/^flag:(\w+)$/))) return !!P.flags[m[1]];
+    if (tok === 'demonland') { const w = P.world, o = w && w.owner && w.F && w.F[w.owner[P.place]]; return !!(o && o.alive !== false && (o.t || (facDef(o.id) || {}).t) === '마'); } // 지금 고을을 마교가 쥐었다(관아 방이 붙지 않는 땅, 원장 L-A429)
+    if (tok === 'sectnear') return (G.FACTIONS || []).some(x => x.lad === 'sect' && x.t === '정' && !/개방/.test(x.n) && regionOf(x.at) === P.region && (!P.world || !P.world.F || (P.world.F[x.id] && P.world.F[x.id].alive && P.world.F[x.id].state !== '멸문'))); // 내 지방에 살아 있는 정파 문파가 있다(원장 L-A476: 빙궁 땅에 공동파 사범)
     if ((m = tok.match(/^did:(.+)$/))) return (P.used[m[1]] || 0) > 0; // 앞 사건을 겪었을 때만(이어지는 이야기의 순서)
     if ((m = tok.match(/^seen:(.+)$/))) return !!((P._seen && P._seen.has(m[1])) || (P.chain && P.chain.v && P.chain.v['seen_' + m[1]]));
     if ((m = tok.match(/^tier>=(\d)$/))) return standing(P).cap >= +m[1];
