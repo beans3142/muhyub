@@ -160,9 +160,9 @@ T.bodyExam = function (P, f) {
   const t = hiddenGood(P, ['지체', '맥'])[0]; if (!t) return;
   T.reveal(P, t, `${f.n} 입문 때 체질을 살피던 장로가 손을 멈췄다.`);
 };
-T.kiyonReveal = function (P) {
+T.kiyonReveal = function (P, cats) { // cats: 깨울 수 있는 특성 갈래(기연 사건은 몸·맥·재능만, 원장 L-A389)
   if (P.R() >= 0.5) return;
-  const t = hiddenGood(P)[0]; if (!t) return;
+  const t = hiddenGood(P, cats)[0]; if (!t) return;
   T.reveal(P, t, '기연 속에서 몸 깊은 곳의 무언가가 깨어났다.');
 };
 

@@ -472,7 +472,7 @@ const TRAITS_G50 = [
     line:'가르치는 판정과 함께 싸우는 판정이 오른다',
     why:'사제들이 일이 생기면 나부터 찾는다.' },
   { id:'g_k42', n:'숨긴 마공', c:'후천', tier:'후천', good:2, p:0.4,
-    when:{ hook:'LIFE.TF.side(mainArt().def), sideOf(P), P.member.kind', rule:`!!mainArt(P) && LIFE.TF.side(mainArt(P).def)==='마' && P.member && P.member.kind==='정식' && sideOf(P)==='정'`,
+    when:{ hook:'LIFE.TF.side(mainArt().def), sideOf(P), P.member.kind', rule:`!!mainArt(P) && LIFE.TF.side(mainArt(P).def)==='마' && P.member && P.member.kind==='정식' && sideOf(P)==='정' && !P.flags.capSaid`, /* 정파가 이미 마공을 알아본 뒤에는 「숨긴」 마공이 아니다(원장 L-A385) */
       text:'정파 정식 제자인데 주무공이 마공이다' },
     e:'사문 몰래 마공을 익힌다.', fx:{ artRisk:{마:{mul:0.9}}, check:{'비밀 유지':8}, align:-1 },
     line:'마공 수련 위험이 조금 줄어든다, 비밀 유지 판정이 오른다, 해마다 조금씩 사도로 기운다',
