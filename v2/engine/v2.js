@@ -33,7 +33,8 @@ const ORIG_N = {}; // 사건이 바꾸는 이름을 되돌릴 때 쓴다
   // ver 2 세계에 없는 세력은 목록에서 고를 수 없게 한다. id로 찾는 것(find)은 남겨 v1 코드가 멈추지 않게 한다.
   for (const id of W.DROP) if (FDEF[id]) FDEF[id].v2drop = true;
   const A = Array.prototype, live = f => !(f && f.v2drop);
-  for (const m of ['filter', 'map', 'forEach', 'some', 'every', 'reduce', 'flatMap']) {
+  // slice도 거른다: 세력 소개 목록(LIFE.FAC_BY_LEN)이 slice로 떠서 떨어진 v1 세력(오독문)의 본거지·종류로 바뀐 이름(만사곡)을 소개했다(원장 L-A415)
+  for (const m of ['filter', 'map', 'forEach', 'some', 'every', 'reduce', 'flatMap', 'slice']) {
     Object.defineProperty(G.FACTIONS, m, { configurable: true, writable: true, value: function (...a) { return A[m].apply(A.filter.call(this, live), a); } });
   }
   G.FACTIONS[Symbol.iterator] = function () { return A.filter.call(this, live)[Symbol.iterator](); };

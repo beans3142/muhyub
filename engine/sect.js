@@ -99,7 +99,7 @@ S.year = function* (P) {
   const odd = HALLS.map(([h]) => [h, byId(P, o.halls[h])]).filter(([h, n]) => n && fitOf(h, n) < 0);
   if (odd.length) l.push([function* (P, o) { yield* misfit(P, o, odd); }, 1.2]);
   if (['일대', '전체'].includes(o.share) && people(P, o).some(n => (n.bond || 0) < 40) && !o.seen.betray) l.push([betray, Math.max(0.15, 0.5 - lawF * 0.1)]);
-  l.push([challenge, 0.7]);
+  if (P.year - o.since < 10) l.push([challenge, 0.7]); // 「새로 생긴 문파」 텃세는 개파 뒤 열 해까지만(원장 L-A421)
   if (P.year - o.since >= 3) l.push([diplomacy, 0.9]); // 이웃 문파와의 외교
   if ((P.year - o.since) % 10 === 0 && P.year > o.since) l.push([anniversary, 4]);
   const pick = i.wpick(P, l, x => x[1]);

@@ -128,6 +128,9 @@ R.lesson = function(P,n,passive=false) {
   if (!m || m.lock || n.lessonYear===P.year) return null;
   const compatible = (n.realm||0)>=P.realm || has(n,['스승','사부']) && (n.g||0)>=I().gIdx(m.def.g);
   if (!compatible) return null;
+  // 짚어 줄 수 있는 무공만 짚는다: 남의 문파 무공(숭산 권사가 하오문 암기를)·혼자 익힌 비급·심법은 스승이 아니면 손대지 않는다(원장 L-A376)
+  const tch=has(n,['스승','사부']), src=String((m.learnedFrom||{}).source||m.from||'');
+  if (!tch && ((m.def.f && n.fid && m.def.f!==n.fid) || (!m.def.f && /비급|동굴|벽화|기연|홀로|혼자/.test(src)) || m.def.k==='심법')) return null;
   n.lessonYear=P.year;
   const cap=I().sungCap(P,m)/12*I().artMax(m.def), before=m.sung, before12=I().s12(m);
   const effort=passive ? .55 : 1, gain=I().artMax(m.def)/12 * effort * (.6+Math.min(100,s.trust)/150);
@@ -140,7 +143,8 @@ R.lesson = function(P,n,passive=false) {
   const changed=m.sung>before;
   /* 가르친 장면(CONT.lesson)이 이미 무엇을 고쳤는지 말한다. 같은 덧말(「손목과 발의 위치를 고쳐 주었다」)과 같은 한마디(「한 번만 천천히 해 보아라」)를 해마다 붙이지 않는다(2026-12-16 정독: 한 생에 아홉 번) */
   const ct=L.CONT?L.CONT.lesson(P,n,m):'',k=(n.lessonTrack||{}).count||1;
-  const text=(ct?ct+' ':`${I().J(n.name,'이가')} 내 초식을 천천히 따라 시킨 뒤 손목과 발의 위치를 고쳐 주었다. `)+`${k<=2||!ct?R.voice(P,n,'lesson')+' ':''}${changed ? `다시 펼친 「${m.def.n}」이 전보다 이어졌다 (${I().sungTxt(m)}).` : `초식의 성취는 그대로였지만, 「${m.def.n}」을 펼칠 때 손이 덜 흔들렸다.`}`;
+  const qi=m.def.k==='심법'; /* 심법 수업에 손목·발 자리 교정을 붙이지 않는다(원장 L-A376) */
+  const text=(ct&&!qi?ct+' ':qi?`${I().J(n.name,'이가')} 내 숨이 걸리는 자리를 짚고 기운 돌리는 순서를 다시 일러 주었다. `:`${I().J(n.name,'이가')} 내 초식을 천천히 따라 시킨 뒤 손목과 발의 위치를 고쳐 주었다. `)+`${!qi&&(k<=2||!ct)?R.voice(P,n,'lesson')+' ':''}${changed ? `다시 펼친 「${m.def.n}」이 전보다 이어졌다 (${I().sungTxt(m)}).` : `초식의 성취는 그대로였지만, 「${m.def.n}」을 펼칠 때 손이 덜 흔들렸다.`}`;
   I().say(P,text,'art',P.month);
   return {art:m.def.n,gain:m.sung-before,proficiency:effort};
 };
@@ -183,7 +187,7 @@ R.resolve = function(P,n,t,choice) {
   const chance=clamp((score+(choice==='listen'?18:choice==='help'?25:choice==='practice'?c.gap*5:0))/100,.12,.92);
   let success=P.R()<chance;const strong=success && score>=65;
   t.attempts++; t.shown=true;
-  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},L.CONT?.contact(P,n)==='letter'?'오늘은 더 묻지 않고 글월로 안부를 전했다':'오늘은 더 묻지 않고 곁에 있어 주었다'); const lv=['오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.','캐묻지 않고 차만 따랐다. 말하고 싶을 때 말하겠지.','고개만 끄덕이고 자리를 떴다. 그 얼굴이 조금 풀려 있었다.'],lt=lv.filter(x=>x!==P.flags.relLeave)[Math.floor(P.R()*2)];P.flags.relLeave=lt;return {success:false,text:lt};}
+  if(choice==='leave') {R.record(P,n,'distance',{openness:-2},L.CONT?.contact(P,n)==='letter'?'오늘은 더 묻지 않고 글월로 안부를 전했다':'오늘은 더 묻지 않고 곁에 있어 주었다'); const lv=['오늘은 더 묻지 않았다. 다음에 이야기할 여지를 남겼다.','캐묻지 않고 차만 따랐다. 말하고 싶을 때 말하겠지.','고개만 끄덕이고 자리를 떴다. 그 얼굴이 조금 풀려 있었다.'],lt=lv.filter(x=>x!==P.flags.relLeave)[Math.floor(P.R()*2)];P.flags.relLeave=lt;if(L.CONT?.contact(P,n)==='letter')return {success:false,text:'더 캐묻지 않고 안부만 적어 보냈다.'};/* 글월에는 차·자리 뜨기 틀을 쓰지 않는다(원장 L-A253) */return {success:false,text:lt};}
   if(choice==='help') {
     var aidCost=Math.max(1,Math.min(10,Math.round((P.wealth||0)*.03))); const cost=aidCost;
     if((P.wealth||0)<cost) return {success:false,text:'도울 마음은 있었지만 지금은 내 살림도 여의치 않았다.'};
@@ -202,6 +206,8 @@ R.resolve = function(P,n,t,choice) {
   }
   if(t.attempts>=2)t.status='closed';
   R.record(P,n,'reserved',{openness:choice==='listen'?1:-2},'더 묻자 말을 아꼈다. 아직 내게 다 말할 사이는 아닌 듯했다');
+  // 글월로 오간 자리에는 마주 앉은 틀(「잠시 생각하다」)을 쓰지 않는다(원장 L-A253)
+  if(L.CONT?.contact(P,n)==='letter')return {success:false,text:`${I().J(n.name,'은는')} 답신에서 그 일만은 말을 아꼈다. ${R.voice(P,n,'reserved')}`};
   return {success:false,text:`${I().J(n.name,'이가')} 잠시 생각하다 말을 아꼈다. ${R.voice(P,n,'reserved')} 오늘은 여기까지 듣기로 했다.`};
 };
 // 누가 누구에게 속을 터놓는가(2026-12-14 사용자: 무사대 대주라는 어른이 열네 살 아이에게 「맡은 자리와 하고 싶은 공부 사이에서 망설인다」고 털어놓았다).
@@ -232,7 +238,7 @@ R.conversation = function* (P,n) {
   if(!alive(n))return;
   if(!R.confides(P,n)){
     if(L.CONT&&L.CONT.contact(P,n)!=='visit')return;
-    { const fam=(n.rels||[]).some(r=>['아버지','어머니','할아버지','할머니','외할아버지','외할머니'].includes(r)), FL=[x=>`${I().J(x.name,'이가')} 하던 일손을 멈추고 내 얼굴을 한참 보았다. "그새 또 컸구나."`, x=>`${I().J(x.name,'과와')} 마루에 나란히 앉아 저녁 해를 보았다. 별 말은 없었다.`, x=>`${I().J(x.name,'이가')} 해진 소매를 기워 주며 요즘 무얼 하고 지내는지 물었다.`]; /* 한집에 사는 어머니를 「지나가다 걸음을 멈추고 안부를 묻는」 어른처럼 썼다(2026-12-16 정독) */
+    { const fam=(n.rels||[]).some(r=>['아버지','어머니','할아버지','할머니','외할아버지','외할머니'].includes(r)), FL=[x=>`${I().J(kinCall(x)||x.name,'이가')} 하던 일손을 멈추고 내 얼굴을 한참 보았다. "그새 또 컸구나."`, x=>`${I().J(kinCall(x)||x.name,'과와')} 마루에 나란히 앉아 저녁 해를 보았다. 별 말은 없었다.`, x=>`${I().J(kinCall(x)||x.name,'이가')} 해진 소매를 기워 주며 요즘 무얼 하고 지내는지 물었다.`]; /* 한집에 사는 어머니를 「지나가다 걸음을 멈추고 안부를 묻는」 어른처럼 썼다(2026-12-16 정독). 부모는 이름 대신 어머니·아버지로 부른다(원장 L-A047) */
     I().say(P,(fam?FL:ELDER_TALK)[(hash(n.v2id||n.name)+P.year)%(fam?FL:ELDER_TALK).length](n),'bond'); }R.record(P,n,'greet',{respect:1},'짧게 안부를 묻고 일렀다');return;
   }
   const mode=L.CONT?L.CONT.contact(P,n):'visit';
@@ -240,14 +246,14 @@ R.conversation = function* (P,n) {
   const remote=mode==='letter';
   const t=R.topic(P,n), s=R.state(P,n);
   if(t){const follow=L.ED?.followup(P,n,t,remote);if(follow)I().say(P,(remote?'돌아온 글월에 지난 대화의 뒷이야기가 있었다. ':'')+follow,'bond');}
-  if(!t){I().say(P,`${remote?n.name+'에게 글월로 안부를 전했다.':I().J(n.name,'과와')+' 차를 마시며 그동안의 안부를 나눴다.'} 이미 매듭지은 고민을 다시 캐묻지는 않았다.`,'bond');return;}
+  if(!t){I().say(P,`${remote?n.name+'에게 글월로 안부를 전했다.':I().J(kinCall(n)||n.name,'과와')+' 차를 마시며 그동안의 안부를 나눴다.'} 이미 매듭지은 고민을 다시 캐묻지는 않았다.`,'bond');return;}
   t.shown=true;
   const opts=[{k:'listen',t:'판단을 서두르지 않고 끝까지 듣는다'}];
   if(s.trust>=25 || R.knowledge(P,n)>=3)opts.push({k:'advice',t:'내가 겪은 일에 비추어 조언한다'});
   if(!remote && t.id==='practice' && P.realm>=(n.realm||0) && P.arts?.length)opts.push({k:'practice',t:'같이 펼쳐 보고 막히는 곳을 찾는다'});
   if(t.id==='family' && (P.wealth||0)>=1&&(P.age>=16||(n.age||0)<16))opts.push({k:'help',t:'감당할 수 있는 만큼 직접 돕는다'});
   opts.push({k:'leave',t:remote?'더 묻지 않고 안부를 전한다':'오늘은 더 묻지 않고 곁에 있어 준다'});
-  const q={ask:remote?`${n.name} · 보낼 서신`:`${n.name} · 나눈 이야기`,/* 4차 검수 p21: 이름 뒤 가운뎃점으로 갈라 사건 전용 항목(data/rp_ev_p21.js)이 붙게 */text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다.':'믿을 만한 사람에게 대필을 부탁했다. 며칠 뒤 전해 온 답을 함께 읽었다.':sitWith(P,n)} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}${remote?'돌아온 답에는 '+toldThat(t.text)+' 적혀 있었다.':I().J(kinCall(n)||n.name,'이가')+' '+toldThat(t.text)+' 털어놓았다.'}`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
+  const q={ask:remote?`${n.name} · 보낼 서신`:`${n.name} · 나눈 이야기`,/* 4차 검수 p21: 이름 뒤 가운뎃점으로 갈라 사건 전용 항목(data/rp_ev_p21.js)이 붙게 */text:`${remote?L.CONT.canRead(P)?n.name+'에게 글월을 보냈다.':n.name+'에게 보낼 글월을 믿을 만한 사람에게 대필시켰다. 며칠 뒤 온 답신은 그 사람이 읽어 주었다.'/* 대필 편지에 받는 사람·읽어 준 사람을 적는다(원장 L-A253) */:sitWith(P,n)} ${t.attempts?'지난번에 하던 이야기를 다시 꺼냈다. ':''}${remote?'돌아온 답에는 '+toldThat(t.text)+' 적혀 있었다.':I().J(kinCall(n)||n.name,'이가')+' '+toldThat(t.text)+' 털어놓았다.'}`,who:remote?null:n,npc:remote?null:n,options:opts.map(o=>[o.t,''])};
   const ix=P.auto?0:yield q;
   const picked=opts[ix]||opts[0];P.curPick=picked.t;const out=R.resolve(P,n,t,picked.k);
   I().say(P,q.text,'bond');I().say(P,'▸ '+picked.t,'pick');I().say(P,remote?'돌아온 답신: '+out.text:out.text,out.success?'ok':'bond');

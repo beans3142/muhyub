@@ -156,7 +156,7 @@ RP.saw = function (P, n) {
   if (LIFE.BE) n.seenMe = { y: P.year, r: P.realm, f: I().stageOf(P.fame || 0), inf: I().stageOf(P.infamy || 0) }; // bondev의 '그새 한 단계 넘었구나'와 겹치지 않게
 };
 const SAD = /숨을 거두|숨이 끊|임종|위독|세상을 떠|상여|장례|빈소|조문|시신|주검|부고|피를 토|혼절|습격|복면|칼을 뽑|끌려가|잡혀가|불이 났|물에 빠|목숨을|살려 줘|쓰러/;
-const DAILY = (P, n) => (P.age < 18 && has(n, ['아버지', '어머니', '형제자매', '조부모'])) || has(n, ['배우자']) || (P.comp && P.comp === n.id) || (P.member && n.fid === P.member.fid && P.plan !== '폐관' && LIFE.orgBound && LIFE.orgBound(P) && has(n, ['사형', '사저', '사제', '사매', '스승', '사부', '동료'])); /* 한 산문에서 사는 사형제·사부를 「몇 해 만」으로 맞지 않는다(2026-12-16 정독: 봄 점검에 함께 선 사제가 「사 년 만이에요」) */
+const DAILY = (P, n) => (P.age < 18 && has(n, ['아버지', '어머니', '형제자매', '조부모']) && !n.far && (!n.home || n.home === P.place) && !(I().settledIn && I().settledIn(P))) /* 집을 나와 산문에 든 열다섯~열일곱에게 부모·형제는 날마다 보는 사람이 아니다(원장 L-A458) */ || has(n, ['배우자']) || (P.comp && P.comp === n.id) || (P.member && n.fid === P.member.fid && P.plan !== '폐관' && LIFE.orgBound && LIFE.orgBound(P) && has(n, ['사형', '사저', '사제', '사매', '스승', '사부', '동료'])); /* 한 산문에서 사는 사형제·사부를 「몇 해 만」으로 맞지 않는다(2026-12-16 정독: 봄 점검에 함께 선 사제가 「사 년 만이에요」) */
 // 다시 나온 사람의 첫 줄. { pre: 본문 앞에 붙일 글, q: 따옴표 대사를 썼는가 }
 RP.lead = function (P, n, body, t, visit) {
   LIFE._curP = P;
@@ -332,11 +332,13 @@ reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P
   const i = I(), m = i.mainArt(P), op = opener(P, T), away = P.member && T.fid != null && T.fid !== P.member.fid;
   /* 해마다 같은 두 문장이 되풀이되지 않게 찾아간 횟수로 장면을 바꾼다(2026-12-08 QA: 「사부의 처소」가 세 해 내리 같은 글) */
   const vn = T.rpVisit = (T.rpVisit || 0) + 1, back = T.rpBack === P.year - 1;
-  const head = away ? `옛 스승 ${J(T.name, '을를')} 찾아갔다. ` : [`저녁 무렵 사부 ${T.name}의 처소에 불이 켜져 있었다. `, `사부 ${J(T.name, '이가')} 마당에서 혼자 검을 닦고 있었다. `, `새벽 수련이 끝나고 사부 ${J(T.name, '이가')} 나를 따로 불러 세웠다. `, `비 오는 날, 사부 ${T.name}의 방에 찻물 끓는 소리가 났다. `][(vn - 1) % 4];
+  // 「옛 스승」은 내가 그 사문을 떠났을 때만. 다른 문파에 있어도 지금 가르치는 스승은 사부라 부른다(원장 L-A346)
+  const old = away && !!P.flags && [P.flags.leftSect, P.flags.expelled].includes(T.fid);
+  const head = old ? `옛 스승 ${J(T.name, '을를')} 찾아갔다. ` : away ? `${T.org ? T.org + '에 있는 ' : ''}사부 ${J(T.name, '을를')} 찾아갔다. ` : [`저녁 무렵 사부 ${T.name}의 처소에 불이 켜져 있었다. `, `사부 ${J(T.name, '이가')} 마당에서 혼자 검을 닦고 있었다. `, `새벽 수련이 끝나고 사부 ${J(T.name, '이가')} 나를 따로 불러 세웠다. `, `비 오는 날, 사부 ${T.name}의 방에 찻물 끓는 소리가 났다. `][(vn - 1) % 4];
   const ask0 = m ? [`「${m.def.n}」의 한 대목이 몇 달째 막혀 있다.`, `「${m.def.n}」${(c => c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '을' : '를')(m.def.n.charCodeAt(m.def.n.length - 1))} 펼칠 때마다 같은 자리에서 손이 멈춘다.`, `「${m.def.n}」${(c => c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '이' : '가')(m.def.n.charCodeAt(m.def.n.length - 1))} 손에는 붙었는데 왜 그렇게 하는지는 아직 모른다.`, `「${m.def.n}」의 다음 마디가 보일 듯 말 듯 하다.`][(vn - 1) % 4] : '물을 것이 쌓여 있다.';
   const text = `${head}${back ? '지난해에는 문 앞에서 돌아섰다. ' : ''}${op || ask0}`;
   const secretOk = (P, T) => (T.bond || 0) >= 50 && (T.realm || 0) >= P.realm && (T.rpSecret || 0) < 3 && !away;
-  yield* scene(P, away ? '옛 스승을 찾아서' : '사부의 처소', text, T, [
+  yield* scene(P, old ? '옛 스승을 찾아서' : away ? '사부를 찾아서' : '사부의 처소', text, T, [
     { t: m ? `「${m.def.n}」의 막힌 대목을 묻는다` : '기초부터 다시 묻는다', h: '성취가 오른다', w: 1.3, go: function* (P, T) {
       const ls = LIFE.lesson ? LIFE.lesson(P, T) : null;
       if (m && (T.realm || 0) >= P.realm) { const cap = i.sungCap(P, m) / 12 * i.artMax(m.def); m.sung = Math.min(Math.max(cap, m.sung), m.sung + i.artMax(m.def) / 30); }
@@ -855,9 +857,11 @@ RP.visitNow = function* (P) {
 function* visitAsk(P) {
   if (!RP.visitsLeft(P)) return false;
   const loose = n => (n.rels || []).every(r => ['아는 사람', '제안자', '습격자', '가족', '친척', '단골'].includes(r));
-  const pool = P.bonds.filter(n => RP.canVisit(P, n) && !DAILY(P, n) && !has(n, ['자식', '수하']) && (!loose(n) || (n.bond || 0) >= 40));
+  // 찾아갈 사람은 겪은 일이 있는 사람: 식구·스승·벗 같은 사이가 아니면 정이 조금이라도 쌓인 사람만. 처음 본 장로가 식구보다 앞서던 것을 막는다(원장 L-A458)
+  const KIN = ['아버지', '어머니', '형제자매', '조부모', '스승', '사부', '맞수', '은인', '의형제', '벗', '정인', '배우자'];
+  const pool = P.bonds.filter(n => RP.canVisit(P, n) && !DAILY(P, n) && !has(n, ['자식', '수하']) && (!loose(n) || (n.bond || 0) >= 40) && (has(n, KIN) || (n.bond || 0) >= 10));
   if (!pool.length) return false;
-  const w = n => Math.abs(n.bond || 0) + (has(n, ['스승', '사부', '맞수', '은인', '의형제']) ? 30 : 0) + (n.far ? 20 : 0) + ((n.owe || 0) + (n.iowe || 0)) * 8;
+  const w = n => Math.abs(n.bond || 0) + (has(n, ['스승', '사부', '맞수', '은인', '의형제', '아버지', '어머니', '형제자매', '조부모']) ? 30 : 0) + (n.far ? 20 : 0) + ((n.owe || 0) + (n.iowe || 0)) * 8;
   const top = pool.sort((a, b) => w(b) - w(a)).slice(0, 4);
   const opts = top.map(n => { const k = natural(P, n); return { n, k, t: `${named(n)} — ${ACT_T[k]}` }; });
   const fl = top.filter(n => n.far).map(n => n.name).slice(0, 2);

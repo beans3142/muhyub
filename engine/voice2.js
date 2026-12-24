@@ -304,7 +304,9 @@ LIFE.anyTalk = function (P, n, ask, text) {
   if (/둘 다 내 사람|서로는 처음 본다/.test(text || '') || new RegExp(n.name + '[이가]? (나를 )?찾아왔다').test(text || '')) return '';
   if (P.R() < 0.05) return ''; // 가끔은 말없이 지나가는 장면도 있다(예전 12%, 2026-12-08 C16에서 줄였다)
   const rels = n.rels || [], tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain';
-  if ((/다시 찾아|설욕|재대결|비무|겨루|대련|도전/.test(ask || '') || DUEL.test(text || '') || /도전자|맞수|원수/.test(n.role || '')) && LIFE.talk) return LIFE.talk(P, n, /비무|대련/.test(ask || '') ? 'spar' : 'foe'); // 겨루는 자리는 겨루는 말로(지난번 승패를 기억한다)
+  // 「다시 찾아」만으로는 겨루러 온 자리가 아니다(가르침을 청하러 간 자리에 결투 선언이 붙었다). 연인·벗·스승에게는 겨루는 말을 붙이지 않는다(원장 L-A314)
+  const close = rels.some(r => /^(연인|정인|배우자|의형제|벗|지기|스승|사부|제자)$/.test(r));
+  if (!close && (/설욕|재대결|비무|겨루|대련|도전/.test(ask || '') || DUEL.test(text || '') || /도전자|맞수|원수/.test(n.role || '')) && LIFE.talk) return LIFE.talk(P, n, /비무|대련/.test(ask || '') ? 'spar' : 'foe'); // 겨루는 자리는 겨루는 말로(지난번 승패를 기억한다)
   const T = /빚쟁이|도적|산적|자객|흉적|패거리|두목|마두|살수/.test(n.role || '') ? null : TAILOR.find(([re]) => re.test(ask || ''));
   if (T) { const pool = T[1][tone] || T[1].plain; return `${I().J(n.name, '이가')} ${pk(P, ['말했다.', '먼저 입을 열었다.', '낮게 말했다.'])} ${pk(P, pool)}`; }
   if (ACTED.test(String(text || '').slice(-40))) return ''; // 방금 그 사람이 말하거나 움직였으면 덧붙이지 않는다

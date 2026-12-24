@@ -285,7 +285,8 @@
     if (!gate.ok) {
       s.result = "접수 불가";
       s.reason = gate.reason;
-      log(P, s, gate.reason, "muted");
+      // 까닭만 한 줄로 찍으면 무슨 출전인지 모른다. 대회 이름을 앞에 둔다(원장 L-A445)
+      log(P, s, `올해 ${r.name}에는 나서지 못했다. ${gate.reason}`, "muted");
       return s;
     }
     const mainRule =
