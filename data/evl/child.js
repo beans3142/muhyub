@@ -30,6 +30,21 @@ Object.assign(L, {
   lk_b_kid_hen: ['새로'], lk_a_k_slander: ['합침', 'lk_b_kid_hen'], lk_b_kid_blind: ['새로'],
   lk_kid_lure: ['새로'], lk_a_k_troupe: ['합침', 'lk_kid_lure'], lk_a_k_palace: ['합침', 'lk_kid_lure'], lk_a_k_minmyeo: ['합침', 'lk_kid_lure'],
   lk_a_k_shrine: ['새로'], lk_a_k_ricecake: ['합침', 'lk_a_k_shrine'],
+  // 소문·벗·의뢰
+  r_rumor: ['새로'], fr_rumor: ['합침', 'r_rumor'], rm_rumor_tomb: ['합침', 'r_rumor'],
+  fr_oath: ['새로'], fr_drinking: ['새로'], fr_spar: ['새로'],
+  rq_bounty: ['새로'], w_bounty: ['합침', 'rq_bounty'], rq_hit: ['새로'], rq_guard_lord: ['새로'], rq_find_person: ['새로'], rq_escort: ['새로'], rq_medicine: ['합침', 'rq_escort'],
+  // 길과 협행
+  rm_bandit_road: ['새로'], e_ambush: ['합침', 'rm_bandit_road'], c_merchant_raid: ['합침', 'rm_bandit_road'],
+  rm_ferry: ['새로'], e_river: ['합침', 'rm_ferry'], c_fisher_pirate: ['합침', 'rm_ferry'],
+  rm_inn_brawl: ['새로'], rm_masked: ['새로'], rm_courier: ['새로'], rm_old_beggar: ['새로'], rm_gamble: ['새로'], rm_lost_child: ['새로'], rm_poisoned_well: ['새로'], rm_strange_sword: ['새로'], rm_temple_night: ['새로'], rm_wanted: ['새로'], rm_scholar_debate: ['새로'], rm_refugees: ['새로'], rm_beast_track: ['새로'],
+  xy_tyrant_son: ['새로'], xy_abduction: ['새로'], xy_debt: ['새로'], xy_bully: ['새로'], xy_corrupt: ['새로'], c_scholar_corrupt: ['합침', 'xy_corrupt'], xy_plague_help: ['새로'], c_doctor_plague: ['합침', 'xy_plague_help'], xy_flood: ['새로'],
+  w_duel_watch: ['새로'], rm_duel_watch: ['합침', 'w_duel_watch'], rm_martial_hall: ['새로'], w_sect_exam: ['합침', 'rm_martial_hall'],
+  c_hunter_beast: ['새로'], c_herb_old: ['새로'],
+  // 표국·산채·내 세력·강호의 큰 자리
+  e_inside: ['새로'], e_hidden: ['새로'], r_ronin: ['새로'], w_mediate: ['새로'], w_league: ['새로'], w_demon_chase: ['새로'],
+  b_caravan: ['새로'], b_village: ['새로'], b_army: ['새로'], b_duel: ['새로'],
+  f_guest: ['새로'], f_land: ['새로'], f_recruit: ['새로'], f_split: ['새로'], f_rival: ['새로'], f_court: ['새로'],
 //LEDGER
 });
 
@@ -44,10 +59,12 @@ X.old = (c, key, test, role, o = {}) => { const S = AC(), l = c.P.bonds.filter(b
 X.rel = r => b => (b.rels || []).includes(r);
 X.role = re => b => re.test(b.role || '');
 X.W = (...ids) => c => ids.includes(c.f) ? 1 : 0;
-const cut = l => { const x = l && l.length && typeof l[l.length - 1] === 'object' && !Array.isArray(l[l.length - 1]) ? l[l.length - 1] : null; return Object.assign({ beats: x ? l.slice(0, -1) : l || [] }, x || {}); };
+const cut = l => { const x = l && l.length && typeof l[l.length - 1] === 'object' && !Array.isArray(l[l.length - 1]) ? l[l.length - 1] : null; const o = Object.assign({ beats: x ? l.slice(0, -1) : l || [] }, x || {}); return o; };
+// 결과의 { on }: 그 결과만 다른 사람에게 닿는다. 엔진은 선택지의 on만 보므로 보상을 이어지는 빈 대목으로 옮긴다
+const aim = o => { if (o.on && o.fx && !o.go && !o.next) { o.next = { open: [], fx: o.fx, on: o.on }; delete o.fx; } return o; };
 // ck: 판정이 있는 길, go: 판정이 없는 길. 글 묶음의 마지막 칸에 { fx, next, go, cls }를 단다
-X.ck = (id, t, c, ok, ng, x) => { const m = c.match(/^(\D+)(\d+)$/); return Object.assign({ id, t, c: m[1], dc: +m[2], res: (_c, good) => { const l = good ? ok : ng; return cut(typeof l === 'function' ? l(_c) : l); } }, x); };
-X.go = (id, t, l, x) => Object.assign({ id, t, res: _c => Object.assign({ cls: 'ok' }, cut(typeof l === 'function' ? l(_c) : l)) }, x);
+X.ck = (id, t, c, ok, ng, x) => { const m = c.match(/^(\D+)(\d+)$/); return Object.assign({ id, t, c: m[1], dc: +m[2], res: (_c, good) => { const l = good ? ok : ng; return aim(cut(typeof l === 'function' ? l(_c) : l)); } }, x); };
+X.go = (id, t, l, x) => Object.assign({ id, t, res: _c => aim(Object.assign({ cls: 'ok' }, cut(typeof l === 'function' ? l(_c) : l))) }, x);
 // F: 칼을 맞대는 길. 이기고 지는 데 따라 이어질 글이 갈린다. 상대가 죽었으면 dead 글을 쓴다
 X.F = (key, title, o, win, lose, dead) => function* (c, P) { const n = c.cast[key], r = yield* I().fightAsk(P, n, title, o || {}); if (!P.alive) return null; const w = r && r.win, l = w ? (n.alive === false && dead ? dead : win) : lose, y = cut(typeof l === 'function' ? l(c, r) : l); return { open: y.beats, fx: y.fx, next: y.next, go: y.go, bad: !w, cls: w ? 'ok' : 'ng', on: y.on || key }; };
 const { base, who, old, rel, role, W, ck, go, F } = X;
