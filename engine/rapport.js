@@ -791,6 +791,7 @@ function* doAct(P, n, k, lead0) {
   const g = !lead && !hi && LIFE.BOARD && !(window.LEAD_SAY || {})[n.v2id] ? LIFE.BOARD.greet(P, n, has(n, FAMW) ? callN(n) : n.name) + ' ' : ''; // 첫인사: 관계 단계 × 성품(v3 설계 5.2)
   const open = hi ? '' : `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : g}`;
   if (FOE_DO[k]) { yield* FOE_DO[k](P, n); RP.saw(P, n); return; }
+  if (LIFE.MT && (yield* LIFE.MT.act(P, n, k))) return; // 아랫사람을 가르치는 일은 지도 비무가 된다(v2/engine/mentor.js)
   { const V = VISIT[k], arg = { cast: { n }, k, label: { n: has(n, FAMW) ? callN(n) : n.name } }; // 처음 몇 번은 장면으로, 다 본 뒤에는 아래 한 줄로(data/act_deep.js px_visit)
     if (V && !P.auto && G.ACT_LEFT(P, 'px_visit', arg)) { arg.done = d => V(P, n, d); if (lead) say(P, open.trim(), 'bond'); yield* LIFE.ACT.run(P, { id: 'px_visit', n: '찾아간 자리', arg }, P.month); RP.saw(P, n); return; } }
   if (REL_ACT[k]) { yield* REL_ACT[k](P, n, open); RP.saw(P, n); return; }
@@ -997,6 +998,7 @@ RP.cardHtml = function (P, n, esc) {
   const ch = RP.chronicle(P, n), la = RP.lately(P, n);
   let h = LIFE.REL ? LIFE.REL.cardHtml(P,n,esc) : '';
   if (la) h += `<p class="rplate"><b>요즘 사이</b> ${esc(la)}</p>`;
+  { const mt = LIFE.MT ? LIFE.MT.note(P, n) : ''; if (mt) h += `<p class="rplate"><b>주고받은 것</b> ${esc(mt)}</p>`; }
   if (ch.length) h += `<div class="rpchron"><b>함께 겪은 일</b><ol>${ch.slice(-10).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
   if (RP.canVisit(P, n)) { const left = RP.visitsLeft(P); h += P.rpWant === n.id ? '<p class="rpvis mut">곧 찾아갈 생각이다.</p>' : left ? `<button class="rpvis" data-visit="${n.id}">찾아간다 <small>올해 ${adn(left)} 번 남음</small></button>` : '<p class="rpvis mut">올해는 더 찾아갈 틈이 없다.</p>'; }
   return h;
