@@ -6047,6 +6047,8 @@ function* rumorHear(P, r) {
   if (P.age < 15) { say(P, text + ' 어른들이 하는 그 말에 귀가 쫑긋했다.', 'rumor', r.month); return; }
   // 사문에 묶인 몸(진산제자 등)은 소문을 좇아 산문을 나서지 못한다(O2)
   if (orgBound(P)) { say(P, text + ' 산문 안에서 듣기만 했다.', 'rumor', r.month); return; }
+  // 흘려들은 갈래의 소문은 여덟 해 동안 다시 묻지 않고 들리기만 한다(2026-12-25 열두 생 읽기: 한 생에 같은 물음이 열아홉 번)
+  const RP0 = P.flags.ruPass = P.flags.ruPass || {}; if (RP0[r.kind] > P.year - 8) { say(P, text, 'rumor', r.month); return; }
   const chase = () => {
     const RUMOR_CHAIN = { 영물: 'beast', '신투의 무덤': 'thief_tomb', '흉적 현상금': 'bounty', '천년 영초': 'herb', 신병이기: 'weapon', '비급 출세': 'manual', '전설 고수의 무덤': 'legend_tomb' };
     if (LIFE.C && RUMOR_CHAIN[r.kind] && !P.chain && LIFE.C.start(P, RUMOR_CHAIN[r.kind], { placeId: r.place, place: (G.PLACES2[r.place] || {}).n || '그곳', legend: r.legend })) P.chain.until = r.until;
@@ -6055,7 +6057,7 @@ function* rumorHear(P, r) {
   };
   const L = r.legend; // 장면은 data/act_deep.js의 px_rumor
   yield* LIFE.ACT.run(P, { id: 'px_rumor', n: '소문', arg: { cast: {}, kind: r.kind, site: r.kind !== '전설 고수의 무덤' && r.siteK, old: L && P.year - L.died > 60, hint: `${R0.steps.length <= 2 ? '길지 않은' : R0.steps.length <= 4 ? '몇 고비를 넘는' : '긴'} 길, 위험이 따른다`,
-    label: { place: atText({ place: r.place }), site: r.siteK || '', leg: L ? `${L.ep ? `「${L.ep}」 ` : ''}${L.name}` : '이름난 옛 고수' }, done: k => { if (k === 'go') chase(); } } }, r.month);
+    label: { place: atText({ place: r.place }), site: r.siteK || '', leg: L ? `${L.ep ? `「${L.ep}」 ` : ''}${L.name}` : '이름난 옛 고수' }, done: k => { if (k === 'go') chase(); else if (k === 'pass') RP0[r.kind] = P.year; } } }, r.month);
 }
 function* rumorStep(P, th) {
   const R0 = G.RUMORS[th.kind], step = R0.steps[th.step], m = step.match(/^(.*)\((.+)\)$/);

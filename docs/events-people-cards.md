@@ -105,4 +105,25 @@
 - 사부의 처소 `px_master`, 찾아온 부탁 `px_favor`, 같은 패의 일 `px_crew`, 뒤늦은 고백 `px_confess`, 찾아간 자리 `px_visit` (engine/rapport.js)
 - 짐을 든 사람: 다시 따라가면 `h_follow2`, `h_follow3` (v2/data/yongbong.js)
 
-소문과 쓰러진 상대는 위의 장면을 다 본 뒤에 짧은 갈래가 온다. 아직 엔진에 남은 것: depth.js의 수하들의 다툼, 고을의 흉년, 바깥의 손.
+소문과 쓰러진 상대는 위의 장면을 다 본 뒤에 짧은 갈래가 온다. 소문은 흘려들은 갈래를 여덟 해 동안 다시 묻지 않고 들리기만 한다.
+
+- 내가 세운 세력의 일 `px_force`: 수하들의 다툼(share·blade·book), 고을의 흉년(gate·seed·line), 수하의 경조사(wed·rice), 바깥의 손(half·three·toll) (engine/depth.js forceSlot). 두 팔(a·b)은 성격대로 말한다
+
+## 성격이 일을 가르는 장면(2026-12-25)
+
+같은 사건이라도 상대의 결(`LIFE.EVL.tone`: 밝음·거침·무뚝뚝·차가움·여림·욕심)에 따라 처음부터 다른 일이 벌어진다. 맞는 결의 장면이 먼저 오고, 다 보면 원래 장면으로 돌아간다. 값의 크기와 부르는 때는 그대로다. 검사는 `node tools/check_tone.cjs [장면 id]`(여섯 결, 말씨 셋, 모든 선택지).
+
+| 사건 | 밝음 | 거침 | 무뚝뚝 | 차가움 | 여림 | 욕심 |
+|---|---|---|---|---|---|---|
+| 동료의 빚 `bd_debt` | 제 살림을 장터에서 판다(sale) | 빚쟁이를 도리어 쫓는다(fist) | 원래 장면 | 원래 장면 | 내 다락에 숨었다(attic) | 거위로 곱절을 만들겠다(twice) |
+| 쓰러진 동료 `bd_hurt` | 웃는데 피가 떨어진다(smile) | 도로 싸우러 간다(again) | 사흘 만에 들켰다(three) | three | 이불에 피 묻는다고 바닥에 눕는다(sorry) | 전대부터 센다(purse) |
+| 가로챈 공 `bd_credit` | 내 일을 떠벌인다(tiger) | 제가 한 줄 정말로 믿는다(shout) | 잠을 못 잔다(sleep) | 책에 먼저 적었다(ledger) | sleep | ledger |
+| 한 자리 `bd_seat` | 젓가락 제비를 속인다(lot) | 종채를 맞잡았다(both) | both | 원래 장면 | 제 이름을 지운다(erase) | lot |
+| 스승과의 술자리 `bd_drink` | 내 흉을 본다(song) | 업힌 채 꾸짖는다(scold) | 제자에게 술 사 주는 법을 모른다(quiet) | quiet | quiet | 쉰 술이 아깝다(cost) |
+| 스승의 병 `bd_ill` | 원래 장면 | 의원을 내쫓는다(chase) | 원래 장면 | 원래 장면 | 원래 장면 | chase |
+| 묵은 앙금 `px_grudge` | 이야기판의 못된 놈(stage), 안 뽑히는 칼(wait), 꼬이는 협박(fumble) | stage, fumble, 빠진 두레박(well) | 못 부친 서신(letter), well | letter, well | letter, wait, fumble | stage, wait, well |
+| 각방 `vow_cold` | 벽을 두드린다(knock) | 내 방문을 떼었다(door) | 원래 장면 | 원래 장면 | 문 앞까지 왔다 간다(line2) | knock |
+
+같은 길·밀회·정표·다툼·부부 싸움·다가오는 마음은 `data/act_tone.js`, 위의 것은 `data/act_tone2.js` `data/act_tone3.js`에 있다. 앙금은 찾아온 까닭 넷의 비율(`act_grudge.js` MO)을 지키고, 그 안에서 성격 장면이 일곱 할을 맡는다.
+
+장면을 따로 두지 않은 혼사·집안의 일은 뼈대 말만 성격으로 갈랐다: 앓는 부모, 찾아온 친척, 명절 말미, 감싸 주기, 처가의 부탁(`data/act_kin.js`), 집에 들일 사위, 처가를 나올까, 정혼, 끝내 남남(`data/act_vow.js`), 같은 길·밀회·정표(`data/act_love.js`), 다툼·노려지는 사람·기우는 마음·들킨 마음·의심(`data/act_heart.js`), 스승의 기침과 술상(`data/act_bond.js`), 사부의 처소(`data/act_deep.js`).

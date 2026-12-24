@@ -10,7 +10,7 @@ const P = V2.create({ seed: 4000, start: V2.START_IDS[0] }); P.auto = true;
 if (!P.alive) throw new Error('검사할 사람이 죽었다. 씨앗을 바꾼다');
 P.auto = false; P.wealth = 500;
 const mk = (role, o = {}) => { const n = I.makeNpc(P, role, [0, 0], Object.assign({ martial: true }, o)); n.age = o.age || 30; return n; };
-const KEYS = { px_comp: ['with', 'no', 'stay'], px_compask: [], px_spare: ['kill', 'spare', 'kneel', 'hide'], px_rumor: ['go', 'pass'], px_secret: ['hide', 'talk', 'sell', 'cover', 'return', 'read', 'learn', 'pass', 'use', 'keep', 'home', 'pay', 'fight', 'cure', 'fail', 'stay', 'found', 'miss'], px_elixir: ['guard', 'alone', 'keep', 'self'], px_master: ['ask', 'secret', 'wait', 'past', 'back'], px_favor: ['helped', 'tried', 'no'], px_crew: ['go', 'no'], px_confess: ['forgive', 'cut', 'laugh'], px_visit: ['note', 'paid'] };
+const KEYS = { px_comp: ['with', 'no', 'stay'], px_compask: [], px_spare: ['kill', 'spare', 'kneel', 'hide'], px_rumor: ['go', 'pass'], px_secret: ['hide', 'talk', 'sell', 'cover', 'return', 'read', 'learn', 'pass', 'use', 'keep', 'home', 'pay', 'fight', 'cure', 'fail', 'stay', 'found', 'miss'], px_elixir: ['guard', 'alone', 'keep', 'self'], px_master: ['ask', 'secret', 'wait', 'past', 'back'], px_favor: ['helped', 'tried', 'no'], px_crew: ['go', 'no'], px_confess: ['forgive', 'cut', 'laugh'], px_visit: ['note', 'paid'], px_force: ['a', 'b', 'both', 'none', 'open', 'shut', 'land', 'rich', 'alone', 'dam', 'rite', 'pay', 'eat', 'fight'] };
 const TONE = [['해', 'hae'], ['하오', 'hao'], ['합쇼', 'hapsyo']], rel0 = LIFE.SP.rel;
 const args = (id, h, tone) => { const n = mk(id === 'px_master' ? '스승' : '벗', { age: 20 + tone * 20 }), base = { cast: { n }, k: null };
   if (id === 'px_comp') return ['pupil', 'men', 'love', 'peer'].flatMap(kind => [null, 'with', 'no', 'stay'].map(prev => Object.assign({}, base, { kind, prev, canStay: kind !== 'peer', weak: tone > 0 })));
@@ -23,6 +23,7 @@ const args = (id, h, tone) => { const n = mk(id === 'px_master' ? '스승' : '�
   if (id === 'px_favor') return [Object.assign({}, base, { can: true, costT: '은자 몇 냥' })];
   if (id === 'px_crew') return ['bandit', 'assassin', 'escort', 'guard', 'info', 'lay'].map(lad => Object.assign({}, base, { lad }));
   if (id === 'px_visit') return ['errand', 'past', 'drink', 'job', 'greet', 'home', 'support', 'repay'].map(k => Object.assign({}, base, { k }));
+  if (id === 'px_force') return ['row', 'famine', 'rite', 'foe'].flatMap(k => [true, false].flatMap(z => ['짓궂다', '고집이 세다', '무뚝뚝하다', '차갑다', '수줍음이 많다', '욕심이 많다'].map(t => { const a = mk('총관'), b = mk('책사'); a.temper = b.temper = t; a.persona = b.persona = ''; return { k, cast: { a, b, foe: mk('흑도 두목'), rich: mk('고을 부호') }, big: z, bad: z, full: !z, wed: z, need: '은자 몇 냥', wage: '은자 몇 냥', name: 0, label: { ra: '총관', rb: '책사', fr: '이웃 고을 흑도 두목', where: '악양', rich: '셋째 집 주인' } }; })));
   return [base]; };
 const G_RUMORS = RUMORS, snap = () => ({ hurt: P.hurt, wealth: P.wealth, alive: P.alive, bonds: P.bonds.slice(), log: P.log.length });
 const text = (at, s) => { if (/\{|\}|undefined|NaN|\[object|\|/.test(s)) bad.add(`${at}: 빈칸 ${s.slice(0, 90)}`); if (/\d/.test(s) && !/구결을/.test(s) /* 무공 층수를 알리는 엔진의 줄 */) bad.add(`${at}: 숫자 ${s.slice(0, 70)}`); };
