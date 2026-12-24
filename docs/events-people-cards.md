@@ -126,4 +126,4 @@
 
 같은 길·밀회·정표·다툼·부부 싸움·다가오는 마음은 `data/act_tone.js`, 위의 것은 `data/act_tone2.js` `data/act_tone3.js`에 있다. 앙금은 찾아온 까닭 넷의 비율(`act_grudge.js` MO)을 지키고, 그 안에서 성격 장면이 일곱 할을 맡는다.
 
-장면을 따로 두지 않은 혼사·집안의 일은 뼈대 말만 성격으로 갈랐다: 앓는 부모, 찾아온 친척, 명절 말미, 감싸 주기, 처가의 부탁(`data/act_kin.js`), 집에 들일 사위, 처가를 나올까, 정혼, 끝내 남남(`data/act_vow.js`), 같은 길·밀회·정표(`data/act_love.js`), 다툼·노려지는 사람·기우는 마음·들킨 마음·의심(`data/act_heart.js`), 스승의 기침과 술상(`data/act_bond.js`), 사부의 처소(`data/act_deep.js`).
+장면을 따로 두지 않은 혼사·집안의 일은 뼈대 말만 성격으로 갈랐다: 앓는 부모, 찾아온 친척, 명절 말미, 감싸 주기, 처가의 부탁(`data/act_kin.js`), 집에 들일 사위, 처가를 나올까, 정혼, 끝내 남남, 눈독 들인 집(`data/act_vow.js`), 같은 길·밀회·정표(`data/act_love.js`), 다툼·노려지는 사람·기우는 마음·들킨 마음·의심(`data/act_heart.js`), 스승의 기침·술상·옛 원수(`data/act_bond.js`), 사부의 처소(`data/act_deep.js`).
