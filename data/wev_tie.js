@@ -78,71 +78,34 @@ E.push({
 // 은혜를 원하지 않던 방식으로 갚는다
 E.push({
   id: 'tie.owe.unwanted', on: 'tie', k: ['은'], age: [14, 80],
-  when: x => gap(x) >= 1 && x.p.body === '멀쩡' && (hot(x.p) || ['사', '마', '암'].includes(x.pf.t)),
-  ask: '갚는 방식',
-  text: x => `${x.J(x.nm(x.p), '은는')} 내 일을 제 일처럼 여긴다고 했다. ${why(x)} 오늘 아침, 지난달 장터에서 내게 시비를 걸던 왈짜가 다리가 꺾인 채 개울가에서 발견되었다. 곁에 ${x.pf.n}의 표식을 새긴 비수가 꽂혀 있었다.`,
-  opts: [
-    { t: '찾아가 고맙다고 한다', hint: '갚음을 받으면 셈이 끝난다',
-      go: function* (x, fx) {
-        drop(x, x.p, '은'); fx.infamy(10);
-        if (x.p.nat === '유아') fx.say(`그는 비수를 닦으며 웃었다. "다리로 끝난 건 그놈 운이오. 다음엔 목을 가져다드리지." 돌아오는 길에 장터 사람들이 내 앞에서 길을 비켰다.`, 'act');
-        else fx.say(`${x.J(x.short(x.p), '은는')} 술잔을 내밀었다. "그럼 이걸로 셈은 끝난 거요." 그날부터 장터 사람들이 나를 보면 목소리를 낮췄다.`, 'muted');
-      } },
-    { t: '이런 식으로 갚지 말라고 따진다', hint: '성정에 따라 받아들이는 말이 다르다',
-      go: function* (x, fx) {
-        if (x.p.nat === '유아') { drop(x, x.p, '은'); fx.tie(x.p, '원', '갚은 은혜를 두고 그를 나무랐다'); fx.say(`그의 얼굴에서 웃음이 지워졌다. "빚을 갚았더니 훈계가 돌아오는군." 그는 비수를 거두어 갔고, 다시는 내 일을 묻지 않았다.`, 'ng'); }
-        else if (x.p.nat === '강직') { fx.tie(x.p, '은', '갚는 법을 바로잡아 주었다'); fx.say(`그는 한참 바닥을 보았다. "내가 짧았소." 이튿날 그가 왈짜의 집에 약값을 두고 갔다는 말이 들렸다.`, 'ok'); }
-        else fx.say(`그는 어깨를 으쓱했다. "까다로운 은인이로군. 그럼 다음엔 당신 방식대로 하리다." 그가 내게 진 빚은 그대로인 듯했다.`, 'muted');
-      } },
-    { t: '다친 왈짜에게 의원을 붙여 준다', hint: '돈이 든다', if: x => (x.P.wealth || 0) >= 2,
-      go: function* (x, fx) {
-        fx.money(-2);
-        if (fx.check('성품', 50)) { fx.fame(10); fx.say(`왈짜의 늙은 어미가 문밖까지 따라 나와 절을 했다. 왈짜는 끝내 고개를 들지 않았지만, 그 뒤로 장터에서 나를 피해 다녔다.`, 'ok'); }
-        else fx.say(`왈짜는 약 사발을 엎었다. "네가 시킨 일 아니냐." 의원은 약값만 받고 돌아갔다.`, 'ng');
-      } },
-  ],
+  when: x => gap(x) >= 1 && x.p.body === '멀쩡' && x.pf.rel !== '불' && (hot(x.p) || ['사', '마', '암'].includes(x.pf.t)),
+  ask: '갚는 방식', act: 'w_repay',
+  arg: x => { const fx = x.fx; return { label: { why: why(x) }, go: {
+    even: function* () { drop(x, x.p, '은'); fx.infamy(10); },
+    scold: function* () { drop(x, x.p, '은'); fx.tie(x.p, '원', '갚은 은혜를 두고 그를 나무랐다'); },
+    learn: function* () { fx.tie(x.p, '은', '갚는 법을 바로잡아 주었다'); },
+    heal: function* (c, P, ok) { fx.money(-2); if (ok) fx.fame(10); },
+  } }; },
 });
 
 // 은혜 입은 사람이 쫓기다 나를 찾아왔다
 E.push({
   id: 'tie.owe.shelter', on: 'tie', k: ['은'], age: [15, 85],
   when: x => gap(x) >= 1 && (x.p.body !== '멀쩡' || (x.pArcs || []).some(a => a.st >= 2)),
-  ask: '피 묻은 손님',
-  text: x => { const a = hotArc(x); return `개가 짖다가 뚝 그쳤다. 등잔을 들고 나가 보니 ${x.J(x.nm(x.p), '이가')} 문설주에 기대서 개의 입을 손으로 감싸 쥐고 있었다. ${x.p.body !== '멀쩡' ? '옷이 피에 젖어 있었다.' : '머리가 풀어지고 신이 한 짝뿐이었다.'} ${why(x)} "${a ? `${foeN(x, a)} 사람들이 나를 쫓고 있소.` : '나를 쫓는 자들이 있소.'} 기댈 데가 여기밖에 없었소."`; },
-  opts: [
-    { t: '들여서 숨긴다', hint: '들키면 쫓는 자들과 칼을 섞는다',
-      go: function* (x, fx) {
-        const a = hotArc(x), f = a ? opp(x, a) : null;
-        if (f && x.P.member && f === x.P.member.fid) myRep(x, fx, -10);
-        if (fx.check('지략', 50) || fx.check('순발', 50)) {
-          if (x.p.body === '다침') fx.heal(x.p);
-          if (x.p.nat === '강직' || x.p.nat === '인선') { drop(x, x.p, '은'); fx.tie(x.p, '의형제', '쫓기던 그를 숨겨 주었다'); fx.say(`쫓는 자들은 마당만 둘러보고 갔다. 새벽에 ${x.J(x.short(x.p), '은는')} 내 손을 잡았다. "은혜를 두 번 입었으면 은인이 아니라 형제요."`, 'ok'); }
-          else { fx.tie(x.p, '은', '쫓기던 그를 숨겨 주었다'); fx.say(`쫓는 자들은 마당만 둘러보고 갔다. ${x.J(x.short(x.p), '은는')} 날이 밝기 전에 떠나며 한마디만 남겼다. "이건 꼭 갚겠소."`, 'ok'); }
-          fx.later('tie.later.repaid', 2, { p: x.p });
-        } else {
-          fx.say('횃불이 담장을 넘어왔다. 숨긴 자리가 들킨 것이다.', 'act');
-          const r = yield* fx.fight(npc(fx, `${f ? x.fn(f) + '의 ' : ''}추격대`, [0, 1], f), '숨긴 사람을 지키는 밤', { opts: { lethal: true } });
-          if (!x.P.alive) return;
-          if (fx.win(r)) { fx.fame(15); fx.tie(x.p, '은', '쫓는 자들을 막아 주었다'); fx.later('tie.later.repaid', 2, { p: x.p }); fx.say(`추격대가 물러났다. ${x.J(x.short(x.p), '은는')} 부서진 문짝 너머로 고개를 숙이고 어둠 속으로 사라졌다.`, 'ok'); }
-          else { fx.harm(x.p, '다침'); fx.hurt(1, '숨긴 사람을 지키다 다쳤다'); fx.say(`추격대가 그를 끌고 나갔다. 끌려가면서도 그는 나를 돌아보며 고개를 저었다. 나를 탓하지 말라는 뜻 같았다.`, 'ng'); }
-        }
-      } },
-    { t: '약과 노잣돈만 쥐여 보낸다', hint: '',
-      go: function* (x, fx) {
-        fx.money(-1);
-        if (x.p.nat === '반골' || x.p.nat === '유아') fx.say(`그는 돈주머니를 받아 쥐고 피식 웃었다. "은인이 이 정도면 됐지." 문을 나서는 걸음이 빨랐다.`, 'muted');
-        else fx.say(`그는 고맙다는 말만 되풀이하고 떠났다. 새벽 안개 속으로 ${x.p.body !== '멀쩡' ? '절뚝이는' : '서두르는'} 발소리가 오래 들렸다.`, 'muted');
-      } },
-    { t: '쫓는 자들에게 넘긴다', hint: '그쪽 세력엔 면이 서지만 원한이 남는다',
-      go: function* (x, fx) {
-        const a = hotArc(x), f = a ? opp(x, a) : null;
-        drop(x, x.p, '은'); fx.tie(x.p, '원', '쫓기던 그를 쫓는 자들에게 넘겼다');
-        if (f) fx.rep(f, 8);
-        const cult = f && (x.w.F[f] || {}).t === '마';
-        fx.harm(x.p, cult ? '폐인' : '다침');
-        fx.say(`${f ? x.fn(f) + ' 사람들' : '쫓는 자들'}이 그를 묶어 데려갔다. ${cult ? '그들은 그 자리에서 그의 단전을 쳤다. 약한 자는 살 자격이 없다고 했다.' : '그는 끌려가면서 한 번도 나를 보지 않았다.'}`, 'ng');
-      } },
-  ],
+  ask: '피 묻은 손님', act: 'w_shelter',
+  arg: x => { const fx = x.fx, a = hotArc(x), f = a ? opp(x, a) : null, kept = w => { if (x.p.body === '다침') fx.heal(x.p); fx.tie(x.p, '은', w); fx.later('tie.later.repaid', 2, { p: x.p }); }, side = () => { if (f && x.P.member && f === x.P.member.fid) myRep(x, fx, -10); };
+    return { foe: !!f, mine: !!(f && x.P.member && f === x.P.member.fid), blood: x.p.body !== '멀쩡', cult: !!(f && (x.w.F[f] || {}).t === '마'),
+      label: { why: why(x), foe: f ? x.fn(f) : '쫓는', look: x.p.body !== '멀쩡' ? '옷이 피에 젖어 있었다.' : '머리가 풀어지고 신이 두 짝 다 없었다.' }, go: {
+      hide: function* () { side(); },
+      send: function* () { fx.money(-1); },
+      give: function* () { drop(x, x.p, '은'); fx.tie(x.p, '원', '쫓기던 그를 쫓는 자들에게 넘겼다'); if (f) fx.rep(f, 8); fx.harm(x.p, f && (x.w.F[f] || {}).t === '마' ? '폐인' : '다침'); },
+      safe: function* () { kept('쫓기던 그를 숨겨 주었다'); },
+      cut: function* () { fx.hurt(1, '의심을 풀려고 제 팔을 그었다'); if (x.P.alive) kept('제 팔을 그어 가며 숨겨 주었다'); },
+      open: function* () {},
+      fight: function* () { return fx.win(yield* fx.fight(npc(fx, `${f ? x.fn(f) + '의 ' : ''}추격대`, [0, 1], f), '숨긴 사람을 지키는 밤', { opts: { lethal: true } })); },
+      won: function* () { fx.fame(15); fx.tie(x.p, '은', '쫓는 자들을 막아 주었다'); fx.later('tie.later.repaid', 2, { p: x.p }); },
+      lost: function* () { fx.harm(x.p, '다침'); fx.hurt(1, '숨긴 사람을 지키다 다쳤다'); },
+    } }; },
 });
 
 // 은인에게 마음이 간다
@@ -176,29 +139,13 @@ E.push({
 // 은혜를 갚을 길이 없으니 형제를 맺자 한다
 E.push({
   id: 'tie.owe.oath', on: 'tie', k: ['은'], age: [16, 75],
-  when: x => gap(x) >= 2 && x.p.body === '멀쩡' && Math.abs(x.p.realm - x.P.realm) <= 2 && !x.tieTo(x.p.id, '의형제'),
-  ask: '향 세 대',
-  text: x => `마당을 쓸고 있는데 담 너머로 술동이가 먼저 넘어왔다. 그다음에 ${x.J(x.nm(x.p), '이가')} 삶은 닭을 들고 문으로 들어왔다. 소매에서 향 세 대가 나왔다. ${why(x)} "갚을 길이 보이지 않으니 차라리 형제가 됩시다. 형제끼리는 갚고 말고가 없지 않소."${myArc(x) ? ` 두 집이 서로 칼끝을 겨누는 때였다.` : ''}`,
-  opts: [
-    { t: '향을 피우고 절을 올린다', hint: '',
-      go: function* (x, fx) {
-        drop(x, x.p, '은'); fx.tie(x.p, '의형제', '향을 피우고 형제를 맺었다'); fx.face(x.p, '의형제');
-        if (myArc(x)) myRep(x, fx, -6);
-        if (x.p.nat === '유아') fx.say(`그는 칼끝으로 손바닥을 긋고 피를 술에 떨궜다. "이제 배신하면 서로의 칼에 죽는 거요." 그가 먼저 잔을 비웠다.`, 'act');
-        else fx.say(`향 연기가 처마 밑으로 올라갔다. ${x.J(x.short(x.p), '이가')} ${sib(x) ? '"아우"' : '"형님"'} 하고 불렀다. 낯선 말인데 이상하게 귀에 붙었다.${myArc(x) ? ' 며칠 뒤 장로가 그 일을 물었다.' : ''}`, 'ok');
-      } },
-    { t: '형제는 사양하고 술만 받는다', hint: '',
-      go: function* (x, fx) {
-        if (x.p.nat === '유아') { drop(x, x.p, '은'); fx.tie(x.p, '원', '내민 형제의 손을 물렸다'); fx.say(`그는 닭다리를 뜯다 말고 상을 밀었다. "사람 손을 이렇게 무안하게 하는군." 술동이는 그가 도로 들고 갔다.`, 'ng'); }
-        else fx.say(`그는 잠깐 서운한 얼굴을 했다가 이내 웃었다. "그럼 은인으로 모시지요. 그것도 나쁘지 않소." 술동이가 바닥날 때까지 둘이 마셨다.`, 'muted');
-      } },
-    { t: '조건을 건다: 내 사문에는 칼을 들지 말 것', hint: '성정에 따라 받기도 하고 성내기도 한다',
-      if: x => !!x.P.member && !sameF(x),
-      go: function* (x, fx) {
-        if (hot(x.p)) fx.say(`"형제에게 조건이라니." 그는 향을 꺾어 버렸다. 은혜는 그대로 남았지만 그 자리의 술맛은 다 사라졌다.`, 'ng');
-        else { drop(x, x.p, '은'); fx.tie(x.p, '의형제', '사문에 칼을 들지 않기로 하고 형제를 맺었다'); fx.mem('tieOathNoBlade'); fx.face(x.p, '의형제'); fx.say(`${x.J(x.short(x.p), '은는')} 망설이지 않았다. "${x.myF.n} 사람에게 내가 칼을 뽑는 날은 없을 거요." 그 말을 하고 나서야 그는 향에 불을 붙였다.`, 'ok'); }
-      } },
-  ],
+  when: x => gap(x) >= 2 && x.p.body === '멀쩡' && Math.abs(x.p.realm - x.P.realm) <= 2 && !x.tieTo(x.p.id, '의형제') && x.pf.rel !== '불', // 술과 닭을 들고 오는 자리
+  ask: '향 세 대', act: 'w_incense',
+  arg: x => { const fx = x.fx; return { label: { why: why(x) }, elder: sib(x), war: !!myArc(x), terms: !!x.P.member && !sameF(x), go: {
+    swear: function* () { drop(x, x.p, '은'); fx.tie(x.p, '의형제', '향을 피우고 형제를 맺었다'); fx.face(x.p, '의형제'); if (myArc(x)) myRep(x, fx, -6); },
+    pact: function* () { drop(x, x.p, '은'); fx.tie(x.p, '의형제', '서로에게 칼을 들지 않기로 하고 형제를 맺었다'); fx.mem('tieOathNoBlade'); fx.face(x.p, '의형제'); },
+    spurn: function* () { drop(x, x.p, '은'); fx.tie(x.p, '원', '내민 형제의 손을 물렸다'); },
+  } }; },
 });
 
 // ================= 빚: 내가 그에게 진 은혜 =================
@@ -369,35 +316,14 @@ E.push({
 E.push({
   id: 'tie.grudge.student', on: 'tie', k: ['원'], age: [16, 80],
   when: x => gap(x) >= 2 && (ageOf(x) >= 50 || x.p.body !== '멀쩡' || x.p.seat !== '후계'),
-  ask: '대신 온 칼',
-  text: x => `젊은 무인 하나가 길을 막고 포권했다. ${x.J(x.nm(x.p), '이가')} 키운 제자라 했다. ${why(x, '그 사부는')} "${x.p.body !== '멀쩡' ? '사부께서는 이제 칼을 쥐실 수 없습니다.' : '사부께서는 직접 나서실 자리가 아니라 하셨습니다.'} 대신 제가 왔습니다."`,
-  opts: [
-    { t: '제대로 상대해 준다', hint: '',
-      go: function* (x, fx) {
-        const r = yield* fx.fight(npc(fx, `${x.fn(x.p.fid)}의 젊은 제자`, [0, 1], x.p.fid), '사부 대신 온 칼');
-        if (!x.P.alive) return;
-        if (fx.win(r)) {
-          if (x.p.nat === '강직' || x.p.nat === '중용') { drop(x, x.p, '원'); fx.tie(x.p, '은', '보낸 제자를 상하지 않게 돌려보냈다'); fx.say(`제자는 무릎을 털고 일어나 다시 포권했다. 보름 뒤 그의 사부에게서 짧은 서신이 왔다. "아이를 성히 돌려보내 주어 고맙네. 이 일은 여기까지 하세."`, 'ok'); }
-          else { fx.tie(x.p, '원', '보낸 제자까지 꺾었다'); fx.say(`제자는 입술을 깨물며 물러갔다. 얼마 뒤 그 사부가 제자에게 매를 들고, 다음엔 둘을 보내겠다고 했다는 말이 들렸다.`, 'act'); }
-        } else { fx.hurt(1, '대신 온 제자에게 졌다'); drop(x, x.p, '원'); fx.say(`제자의 칼등이 내 어깨를 쳤다. 그는 칼을 거두고 고개를 숙였다. "사부께 이것으로 됐다고 전하겠습니다."`, 'ng'); }
-      } },
-    { t: '져 주고 보낸다', hint: '정교하지 못하면 들킨다',
-      go: function* (x, fx) {
-        if (fx.check('정교', 55)) { drop(x, x.p, '원'); fx.infamy(5); fx.say(`세 합째에 일부러 발을 헛디뎠다. 제자는 상기된 얼굴로 돌아갔다. 그 사부가 그날 오래 웃었다는 말이 들려왔다.`, 'muted'); }
-        else { fx.tie(x.p, '원', '보낸 제자를 봐주며 업신여겼다'); fx.say(`제자가 칼을 멈췄다. "지금 봐주시는 겁니까?" 그의 얼굴이 붉게 달아올랐다. 그는 인사도 없이 돌아갔다.`, 'ng'); }
-      } },
-    { t: '사부께 직접 전할 말을 들려 보낸다', hint: '말이 통하는 사람이라야 한다',
-      go: function* (x, fx) {
-        if (soft(x.p) && fx.check('풍모', 50)) { drop(x, x.p, '원'); fx.say(`"그때 일은 나도 마음에 걸린다고 전해 주시오." 제자는 고개를 갸웃하며 돌아갔다. 한 달 뒤 술 한 병이 아무 글도 없이 내 앞으로 왔다.`, 'ok'); }
-        else {
-          fx.say(`제자는 말을 끝까지 듣지 않았다. "사부께서는 말을 받아 오라 하지 않으셨습니다." 그가 칼을 뽑았다.`, 'act');
-          const r = yield* fx.fight(npc(fx, `${x.fn(x.p.fid)}의 젊은 제자`, [0, 1], x.p.fid), '사부 대신 온 칼');
-          if (!x.P.alive) return;
-          if (fx.win(r)) fx.say('제자를 돌려보냈다. 말은 끝내 전해지지 않았다.', 'muted');
-          else { fx.hurt(1, '대신 온 제자에게 졌다'); fx.say(`제자의 칼끝이 내 소매를 갈랐다. 그는 칼을 거두고 말없이 돌아섰다. 전하려던 말은 끝내 입 밖에 내지 못했다.`, 'ng'); }
-        }
-      } },
-  ],
+  ask: '대신 온 칼', act: 'w_proxy',
+  arg: x => { const fx = x.fx; return { weak: x.p.body !== '멀쩡', label: { why: why(x, '그 사부는') }, go: {
+    fight: function* () { return fx.win(yield* fx.fight(npc(fx, `${x.fn(x.p.fid)}의 젊은 제자`, [0, 1], x.p.fid), '사부 대신 온 칼')); },
+    won: function* () { if (x.p.nat === '강직' || x.p.nat === '중용') { drop(x, x.p, '원'); fx.tie(x.p, '은', '보낸 제자를 상하지 않게 돌려보냈다'); } else fx.tie(x.p, '원', '보낸 제자까지 꺾었다'); },
+    lost: function* () { fx.hurt(1, '대신 온 제자에게 졌다'); drop(x, x.p, '원'); },
+    throw: function* (c, P, ok) { if (ok) { drop(x, x.p, '원'); fx.infamy(5); } else fx.tie(x.p, '원', '보낸 제자를 봐주며 업신여겼다'); },
+    word: function* () { drop(x, x.p, '원'); },
+  } }; },
 });
 
 // 비무 자리에서 내 이름을 부른다
@@ -429,33 +355,17 @@ E.push({
 E.push({
   id: 'tie.grudge.hired', on: 'tie', k: ['원'], age: [16, 80],
   when: x => gap(x) >= 1 && (hot(x.p) || ['사', '마', '암'].includes(x.pf.t)) && (x.p.realm <= x.P.realm || x.p.body !== '멀쩡'),
-  ask: '방을 묻는 손님',
-  text: x => `객잔 주인이 그릇을 치우며 낮게 말했다. "낯선 손님 둘이 어제부터 손님 방을 묻고 다닙니다." 요즘 ${x.J(x.nm(x.p), '이가')} 은자를 풀어 사람을 산다는 말이 돌던 참이었다. ${why(x)}`,
-  opts: [
-    { t: '불을 끄고 기다린다', hint: '목숨을 건 밤이 된다',
-      go: function* (x, fx) {
-        const r = yield* fx.fight(npc(fx, '청부 자객', [0, 1]), '불 꺼진 방', { opts: { lethal: true } });
-        if (!x.P.alive) return;
-        if (!fx.win(r)) { fx.hurt(2, '청부 자객에게 당했다'); fx.say(`창문으로 뛰어내려 겨우 목숨을 건졌다. 방에 남겨 둔 짐은 다 찢겨 있었다.`, 'ng'); return; }
-        fx.fame(15);
-        if (fx.check('수읽기', 50)) { fx.tie(x.p, '원수', '자객을 사서 나를 죽이려 했다'); fx.say(`붙잡은 자객이 날이 밝을 무렵 입을 열었다. 은자를 건넨 사람의 생김새가 ${x.J(x.short(x.p), '과와')} 꼭 같았다.`, 'act'); }
-        else fx.say(`붙잡은 자객은 혀 밑에 숨긴 독을 깨물었다. 누가 보냈는지는 짐작만 남았다.`, 'muted');
-      } },
-    { t: '밤에 다른 객잔으로 옮겨 피한다', hint: '순발이 받쳐 줘야 한다',
-      go: function* (x, fx) {
-        if (fx.check('순발', 45)) { fx.mem('tieDodgedKillers'); fx.say(`해가 지자마자 뒷문으로 짐을 옮겼다. 이튿날 들으니 그 방 문짝이 부서져 있었다고 했다.`, 'ok'); }
-        else { fx.hurt(1, '달아나다 자객에게 베였다'); fx.say(`골목 모퉁이에서 그들이 먼저 기다리고 있었다. 팔뚝을 베이고 겨우 장터 인파 속으로 섞였다.`, 'ng'); }
-      } },
-    { t: '곧장 그를 찾아간다', hint: '돈 낸 사람을 먼저 친다',
-      go: function* (x, fx) {
-        if (x.p.nat === '반골') { fx.tie(x.p, '원', '자객 일을 들고 찾아가 따졌다'); fx.say(`그는 눈 하나 깜짝하지 않았다. "자객이라니, 무슨 소리요." 다만 그날 밤 객잔의 낯선 손님들은 짐을 싸서 떠났다.`, 'muted'); return; }
-        fx.say(`문을 걷어차고 들어가자 ${x.J(x.short(x.p), '이가')} 술잔을 내려놓았다. "직접 올 줄은 몰랐군."`, 'act');
-        const r = yield* duel(x, fx, x.p, '돈 낸 사람', { rel: '원수' });
-        if (!x.P.alive) return;
-        if (fx.win(r)) { fx.fame(20); fx.tie(x.p, '원수', '자객을 사서 나를 죽이려 했다'); if (r.self) fx.harm(x.p, '다침'); fx.say(`${r.self ? '그가 바닥에 엎어진 채' : '무사가 쓰러지자 그가'} 손을 들었다. "자객은 물리겠다." ${r.self ? '나는 그의 손목을 밟고 돌아섰다.' : '나는 대꾸 없이 돌아섰다.'}`, 'ok'); }
-        else { fx.hurt(1, '청부한 자를 치러 갔다가 다쳤다'); fx.say(`그의 수하들이 문간을 막았다. 피를 흘리며 물러났다. 자객 이야기는 그 뒤로 더 오래 이어졌다.`, 'ng'); }
-      } },
-  ],
+  ask: '방을 묻는 손님', act: 'w_guests',
+  arg: x => { const fx = x.fx, arg = { tea: x.pf.rel === '불', label: { why: why(x) }, go: {
+    fight: function* () { return fx.win(yield* fx.fight(npc(fx, '청부 자객', [0, 1]), '불 꺼진 방', { opts: { lethal: true } })); },
+    won: function* () { fx.fame(15); if (arg.told) fx.tie(x.p, '원수', '자객을 사서 나를 죽이려 했다'); },
+    lost: function* () { fx.hurt(2, '청부 자객에게 당했다'); },
+    move: function* (c, P, ok) { if (ok) fx.mem('tieDodgedKillers'); else fx.hurt(1, '달아나다 자객에게 베였다'); },
+    deny: function* () { fx.tie(x.p, '원', '자객 일을 들고 찾아가 따졌다'); },
+    pay: function* () { arg.res = yield* duel(x, fx, x.p, '돈 낸 사람', { rel: '원수' }); return fx.win(arg.res); },
+    payWon: function* () { fx.fame(20); fx.tie(x.p, '원수', '자객을 사서 나를 죽이려 했다'); if (arg.res.self) fx.harm(x.p, '다침'); },
+    payLost: function* () { fx.hurt(1, '청부한 자를 치러 갔다가 다쳤다'); },
+  } }; arg.told = fx.check('수읽기', 50); return arg; },
 });
 
 // 원한을 품은 사람이 늙거나 다쳤다
@@ -706,24 +616,12 @@ E.push({
 E.push({
   id: 'tie.venge.witness', on: 'tie', k: ['원수'], age: [16, 90],
   when: x => gap(x) >= 1,
-  ask: '늙은 하인',
-  text: x => `낯선 노인이 나를 찾아왔다. 예전에 ${x.nm(x.p)} 밑에서 일했다는 사람이었다. ${why(x)} "그 일에 대해 아는 것이 있어서 왔소. 들어 보시겠소?"`,
-  opts: [
-    { t: '끝까지 듣는다', hint: '말의 참거짓은 수읽기가 가린다',
-      go: function* (x, fx) {
-        if (hot(x.p)) { fx.tie(x.p, '원수', '그 일을 하고 돌아와 웃었다'); fx.say(`노인은 목소리를 낮췄다. "그분은 그날 돌아와서 술을 마시며 웃었소. 오래 마음에 걸려 이제야 말하오." 주먹을 쥔 손바닥에 손톱이 박혔다.`, 'act'); return; }
-        if (fx.check('수읽기', 50)) { drop(x, x.p, '원수'); fx.mem('tieVengeShifted'); fx.say(`노인의 말로는 ${x.J(x.short(x.p), '은는')} ${x.p.nat === '인선' ? '그 일을 말리다 끝내 따랐다' : '윗사람의 명을 받아 그 일을 했다'}고 했다. 말끝이 흔들리지 않았다. 원한이 그 사람에게서 그 위의 누군가로 옮겨 가는 것을 느꼈다.`, 'ok'); }
-        else fx.say(`노인은 그가 시켜서 한 일일 뿐이라고 했다. 믿어야 할지 알 수 없었다. 노인을 보낸 것이 누구인지도 알 수 없었다.`, 'muted');
-      } },
-    { t: '돈을 주고 증좌를 산다', hint: '세상에 드러내면 그가 이름을 잃는다', if: x => (x.P.wealth || 0) >= 3,
-      go: function* (x, fx) {
-        fx.money(-3);
-        if (hot(x.p) || x.p.nat === '중용') { fx.fame(15); fx.rep(x.p.fid, -5); fx.tie(x.p, '원', '지난 일을 세상에 드러냈다'); fx.lore(`${x.J(x.nm(x.p), '이가')} 오래전에 저지른 일이 증좌와 함께 드러났다.`); fx.say(`노인이 내놓은 것은 그의 손으로 쓴 서찰이었다. 서찰을 장터 방문에 붙였다. 사흘 만에 그의 이름 앞에 붙는 말이 바뀌었다.`, 'act'); }
-        else fx.say(`노인이 내놓은 서찰에는 그의 이름이 아니라 그 윗사람의 도장이 찍혀 있었다. 돈은 아깝지 않았다. 다만 누구를 미워해야 할지 다시 따져야 했다.`, 'muted');
-      } },
-    { t: '들을 것 없다고 돌려보낸다', hint: '',
-      go: function* (x, fx) { fx.say(`노인은 한숨을 쉬고 돌아갔다. 무슨 말을 들고 왔는지 끝내 모른 채, 원한은 그 모양 그대로 남았다.`, 'muted'); } },
-  ],
+  ask: '늙은 하인', act: 'w_servant',
+  arg: x => { const fx = x.fx; return { tea: x.pf.rel === '불', label: { why: why(x) }, go: {
+    worse: function* () { fx.tie(x.p, '원수', '그 일을 하고 돌아와 웃었다'); },
+    ease: function* () { drop(x, x.p, '원수'); fx.mem('tieVengeShifted'); },
+    show: function* (c, P, out) { fx.money(-3); if (!out) return; fx.fame(15); fx.rep(x.p.fid, -5); fx.tie(x.p, '원', '지난 일을 세상에 드러냈다'); fx.lore(`${x.J(x.nm(x.p), '이가')} 오래전에 저지른 일이 증좌와 함께 드러났다.`); },
+  } }; },
 });
 
 // ================= 의형제 =================
@@ -850,20 +748,12 @@ E.push({
 E.push({
   id: 'tie.later.slanderRoot', on: 'later', age: [15, 95],
   when: x => !!x.p && !x.p.dead && !!x.tieTo(x.p.id, '원'),
-  ask: '어른의 물음',
-  text: x => x.P.member ? `${x.myF.n}의 장로가 나를 불렀다. 탁자 위에 바깥에서 들어온 서찰 몇 통이 놓여 있었다. 모두 내 이름이 들어간 이야기였고, 처음을 따라가면 ${x.nm(x.p)} 쪽 사람이 있었다.` : `단골 객잔 주인이 미안한 얼굴로 다른 데서 묵어 달라고 했다. 손님들이 내가 묵는 걸 꺼린다고 했다. 그 말의 처음을 따라가면 ${x.nm(x.p)} 쪽 사람이 있었다.`,
-  opts: [
-    { t: '말의 처음을 찾아 들이민다', hint: '수읽기나 지략이 필요하다',
-      go: function* (x, fx) {
-        if (fx.check('수읽기', 55) || fx.check('지략', 60)) { fx.fame(10); myRep(x, fx, 5); fx.tie(x.p, '원', '퍼뜨린 말을 되짚어 들춰냈다'); fx.say(`말을 옮긴 떠돌이 약장수를 찾아냈다. 그는 은자 몇 냥을 받았다고 털어놓았다. 그 자리에 증인을 세우자 소문이 방향을 틀었다. ${x.J(x.short(x.p), '은는')} 그 뒤로 한동안 바깥출입을 삼갔다.`, 'ok'); }
-        else { fx.infamy(10); myRep(x, fx, -5); fx.say(`찾아다닐수록 내가 뭔가 숨기는 사람처럼 보였다. 말은 내 발보다 빨랐다.`, 'ng'); }
-      } },
-    { t: '머리를 숙이고 몸가짐으로 답한다', hint: '오래 걸린다',
-      go: function* (x, fx) {
-        if (fx.check('성품', 50)) { myRep(x, fx, 3); fx.say(x.P.member ? `장로는 서찰을 화로에 넣었다. "한 해 동안 네가 어떻게 지내는지 보겠다." 한 해가 지나고 그 서찰 이야기는 다시 나오지 않았다.` : `다른 객잔으로 옮겨 조용히 지냈다. 한 철이 지나자 옛 객잔 주인이 먼저 찾아와 다시 오라고 했다.`, 'ok'); }
-        else { myRep(x, fx, -6); fx.merit(-10); fx.tie(x.p, '원수', '없는 말로 내 이름에 먹칠을 했다'); fx.say(x.P.member ? `장로는 고개를 저었다. "말이 이만큼 돌면 아니 땐 굴뚝은 아니겠지." 맡던 일이 다른 사람에게 넘어갔다.` : `조용히 지낼수록 사람들은 찔리는 데가 있어서라고 여겼다.`, 'ng'); }
-      } },
-  ],
+  ask: '어른의 물음', act: 'w_letters',
+  arg: x => { const fx = x.fx, mem = !!x.P.member; return { member: mem, label: { house: x.myF ? x.myF.n : '', gos: x.myF && ['사', '마', '암'].includes(x.myF.t) ? '내가 뒤로 관아에 줄을 댄다는 말이었다.' : '내가 사파와 은자를 주고받는다는 말이었다.' }, go: {
+    trace: function* (c, P, ok) { if (ok) { fx.fame(10); myRep(x, fx, 5); fx.tie(x.p, '원', '퍼뜨린 말을 되짚어 들춰냈다'); } else { fx.infamy(10); myRep(x, fx, -5); } },
+    face: function* (c, P, ok) { if (ok) { fx.fame(10); myRep(x, fx, 5); } else { fx.infamy(10); myRep(x, fx, -5); } },
+    wait: function* (c, P, ok) { if (ok) { myRep(x, fx, 3); return; } myRep(x, fx, -6); fx.merit(-10); fx.tie(x.p, '원수', '없는 말로 내 이름에 먹칠을 했다'); },
+  } }; },
 });
 
 // 그 사람의 뒤를 이은 자가 빚이나 원한을 물려받았다
@@ -929,25 +819,13 @@ const repFoe = x => { for (const t of x.P.wgTies || []) { if (t.k !== '원' || t
 E.push({
   id: 'tie.later.repaid', on: 'later', age: [15, 95],
   when: x => !!x.p && !x.p.dead && !x.p.gone,
-  ask: '갚으러 온 사람',
-  text: x => { const q = repFoe(x).q; return `${x.J(x.nm(x.p), '이가')} 찾아왔다. 그날 일을 잊지 않았다고 했다. ${q ? `"${x.J(x.nm(q), '이가')} 당신을 노린다는 말을 들었소. 그 일은 내가 맡겠소."` : '"갚을 것을 가지고 왔소. 받아 주시오."'}`; },
-  opts: [
-    { t: x => repFoe(x).q ? '맡긴다' : '받는다', hint: x => repFoe(x).q ? '내 손 대신 남의 손을 빌린다' : '',
-      go: function* (x, fx) {
-        const { foe, q } = repFoe(x);
-        drop(x, x.p, '은');
-        if (q) {
-          if (hot(x.p)) { fx.harm(q, '다침'); fx.infamy(5); fx.say(`한 달 뒤 ${x.J(x.short(q), '이가')} 밤길에서 습격을 당해 누웠다는 말이 들렸다. ${x.J(x.short(x.p), '은는')} 내게 아무 말도 전하지 않았다. 할 필요가 없었다.`, 'act'); }
-          else { x.P.wgTies = x.P.wgTies.filter(t => t !== foe); fx.say(`그는 ${x.J(x.short(q), '을를')} 찾아가 사흘 밤을 술로 지새웠다고 했다. 무슨 말이 오갔는지는 모른다. 그 뒤로 그쪽에서 내 이름이 들리지 않았다.`, 'ok'); }
-        } else { fx.money(6); fx.say(`그는 묵직한 돈주머니를 내려놓았다. "이걸로 다 갚았다고는 안 하겠소. 다만 마음이 조금 가벼워지는군."`, 'ok'); }
-      } },
-    { t: '갚을 것 없다고 돌려보낸다', hint: '',
-      go: function* (x, fx) {
-        if (x.p.nat === '반골' || x.p.nat === '유아') fx.say(`그는 혀를 찼다. "갚을 기회도 안 주는군. 좋소, 그럼 평생 빚진 채로 살지." 그 말이 싫지 않게 들렸다.`, 'muted');
-        else if (x.tieTo(x.p.id, '의형제')) { drop(x, x.p, '은'); fx.say(`그는 한참 나를 보다 웃었다. "그렇지. 형제끼리 갚고 말고가 어디 있겠나." 그는 가져온 것을 도로 싸서 술 한 동이와 바꾸어 왔다.`, 'ok'); }
-        else { fx.tie(x.p, '의형제', '갚으러 왔다가 형제가 되었다'); drop(x, x.p, '은'); fx.say(`그는 한참 나를 보다 웃었다. "그럼 갚지 않아도 되는 사이가 됩시다." 그날 밤 우리는 향을 피웠다.`, 'ok'); }
-      } },
-  ],
+  ask: '갚으러 온 사람', act: 'w_paid',
+  arg: x => { const fx = x.fx, { foe, q } = repFoe(x); return { foe: !!q, bro: !!x.tieTo(x.p.id, '의형제'), label: q ? { q: x.short(q) } : {}, go: {
+    coin: function* () { drop(x, x.p, '은'); fx.money(6); },
+    handle: function* () { drop(x, x.p, '은'); if (hot(x.p)) { fx.harm(q, '다침'); fx.infamy(5); } else x.P.wgTies = x.P.wgTies.filter(t => t !== foe); },
+    // 갚지 말라 했을 뿐이다. 형제가 되는 일은 향을 피우자는 물음(향 세 대)에서 내가 고른다
+    friend: function* () { drop(x, x.p, '은'); const n = (x.P.bonds || []).find(b => b.wp === x.p.id) || fx.face(x.p, '아는 사람'); if (n) n.bond = Math.min(100, Math.max(n.bond || 0, 0) + 15); },
+  } }; },
 });
 
 // 혼약 그 뒤
