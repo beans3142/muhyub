@@ -899,7 +899,7 @@ function enterRealm(P, to) {
 const REALM_EFFORT = [1, 0.25, 0.4, 0.65, 2.5, 10, 22, 30, 60]; // 2026-12-14: 초절정·화경을 몸에 익히는 데 더 오래 걸린다(장로 나이에 초절정 완숙). 예전 6·14 // 상위 이치를 몸에 익히는 노력은 단계마다 증가한다
 function practiceYear(P, cnt) {
   const p = realmPractice(P), freshFights = Math.min(3, Math.max(0, (P.fights || 0) - p.fights));
-  p.fights = P.fights || 0;
+  p.fights = P.fights || 0; const aw = LIFE.AW ? LIFE.AW.year(P) : 1; // 큰 전쟁에서 살아 돌아온 뒤 몇 해(v2/engine/afterwar.js)
   if (!P.realm || P.stage >= 2 || P.flags.crippled || !P.arts.length) return;
   const work = Math.min(1.6, ((cnt.수련 || 0) + (cnt.사문 || 0) * 0.5 + (cnt.운기 || 0) * 0.5 + (cnt.폐관 || 0) * 1.6) / 4);
   if (!work && !freshFights) return;
@@ -907,11 +907,12 @@ function practiceYear(P, cnt) {
   const talent = clamp(0.65 + P.apt.오성 / 140, 0.7, 1.8);
   const foundation = (0.7 + body * 0.3) * clamp(effQi(P) / REQQI[P.realm], 0.7, 1.25) * (0.75 + (m ? Math.min(1, s12(m) / 12) : 0) * 0.25);
   const nm = LIFE.T ? LIFE.T.nurtureMul(P) : 1;
-  const gain = Math.min(45 * Math.max(1, Math.sqrt(nm)), (40 * work + 6 * freshFights) * talent * foundation * Math.sqrt(mulOf(P, 'train')) * woundTrain(P) * nm / REALM_EFFORT[P.realm]); // 후천(이끌어 준 사람·투자·실전·강호행)이 익히는 빠르기를 가른다
+  const gain = Math.min(45 * Math.max(1, Math.sqrt(nm)), (40 * work + 6 * freshFights) * talent * foundation * Math.sqrt(mulOf(P, 'train')) * woundTrain(P) * nm * aw / REALM_EFFORT[P.realm]); // 후천(이끌어 준 사람·투자·실전·강호행)이 익히는 빠르기를 가른다
   p.progress = Math.min(100, (P.stage + (nm >= 3 ? 2 : 1)) * 50, p.progress + gain); // 후천이 겹친 천재는 한 해에 두 단계를 건너기도 한다
   while (P.stage < 2 && p.progress >= (P.stage + 1) * 50) {
     P.stage++;
     if (P.realm < 4) return;
+    if (aw > 1) say(P, P.stage === 1 ? '전장에서는 생각할 틈 없이 몸이 먼저 나갔다. 돌아와 그 순간들을 하나씩 천천히 되짚었다. 그때 왜 살았는지 알 것 같은 밤이 늘었다.' : '이제는 전장의 꿈을 꾸어도 땀이 나지 않았다. 꿈속의 칼이 어디로 오는지 다 보였다. 깨어 마당에 나가 그대로 한 번 펼쳐 보았다. 막히는 데가 없었다.', 'path');
     say(P, P.stage === 1 ? `${REALMS[P.realm]}에서 얻은 이치가 몸에 익었다. 힘을 거두고 펼치는 데 막힘이 줄었다 — <b>완숙</b>.` : `${REALMS[P.realm]}의 이치를 자유롭게 펼치게 되었다. 익숙한 길 끝에 다음 벽이 어렴풋하다 — <b>극</b>.`, 'realm');
   }
 }
@@ -3627,6 +3628,7 @@ function premiseOk(P, t) {
 }
 LIFE.premiseOk = premiseOk; LIFE.premOf = premOf;
 function tplOk(P, t) {
+  const evk = LIFE.EVL ? LIFE.EVL.key(t.id) : t.id; if (LIFE.EVL && LIFE.EVL.cut(t.id)) return false; // 사건 정리 대장(engine/evledger.js)
   if (!premiseOk(P, t)) return false;
   if(LIFE.CONT&&!LIFE.CONT.allowed(P,t))return false;
   if (t.need && t.need.start && !t.need.start.includes(P.v2 && P.v2.start)) return false; // 그 출신의 집에서만 일어나는 일(data/homekid.js)
@@ -3705,10 +3707,10 @@ function tplOk(P, t) {
   // 사문이 정해 세우는 대련·비무는 다친 제자를 내보내지 않는다. 마교의 힘겨루기와 괴롭힘은 처지를 가리지 않는다(2026-12-03 사용자 지적)
   if ((P.hurt || 0) >= 1 && SECT_SPAR.has(t.id)) return false;
   if (!fitsStanding(P, t)) return false;
-  const used = P.used[t.id] || 0;
+  const used = P.used[evk] || 0;
   // 새 장면 형식(engine/act.js)으로 옮긴 사건은 제 횟수·간격만 따른다. 같은 제목 5년·한 생 두 번 제한은 받지 않는다(지난번을 기억하고 다르게 뜨므로)
-  const actD = G.ACTS && G.ACTS[t.id];
-  if (actD) return (actD.max == null || used < actD.max) && !(P.usedYear[t.id] && P.year - P.usedYear[t.id] < (actD.gap || 2));
+  const actD = G.ACTS && G.ACTS[evk];
+  if (actD) return (actD.max == null || used < actD.max) && !(P.usedYear[evk] && P.year - P.usedYear[evk] < (actD.gap || 2));
   if (t.max != null && used >= t.max) return false;
   if (n.max != null && used >= n.max) return false;
   if (P.usedYear[t.id] && P.year - P.usedYear[t.id] < GRADE_GAP[gradeOf(t)]) return false;
@@ -4101,7 +4103,7 @@ function* runTpl(P, t, month, extra = {}) {
   yield { ask: t.n || '지난 일', notice: true, month, text: lines.join(' ') + (fx.length ? `<div class="sense">${fx.join('<br>')}</div>` : ''), options: [['계속', '']] };
   return r.value;
 }
-function* runTplBody(P, t, month, extra = {}) { P._oathN = null; P._tplFoughtLost = false; P._tplAt = t.at || null;
+function* runTplBody(P, t, month, extra = {}) { if (LIFE.EVL) t = LIFE.EVL.to(t); P._oathN = null; P._tplFoughtLost = false; P._tplAt = t.at || null;
   if (LIFE.ACT && LIFE.ACT.def(t.id)) { fillP = P; return yield* LIFE.ACT.run(P, t, month, extra); } // 새 장면 형식(engine/act.js)
   fillP = P;
   if (LIFE.onTpl) LIFE.onTpl(P, t);
