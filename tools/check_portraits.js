@@ -223,6 +223,11 @@ console.log('background checks passed');
   for (const t of ['백호가 병사들을 물렸다', '영호운비가 웃었다', '모용백원이 잔을 들었다', '교룡창술을 펼쳤다', '혈망독대법에 당했다', '금설련이 다가왔다', '소현철이 칼을 뽑았다']) assert.equal(it(t), null, '사람·관직·무공 이름에 물건 그림이 붙는다: ' + t);
   for (const [t, id] of [['천년설련을 캤다', 'xuelian'], ['영지 한 뿌리를 얻었다', 'lingzhi'], ['이무기의 눈이 번뜩였다', 'jiao'], ['만년화리', 'huoli'], ['현철 한 덩이를 얻었다', 'wanniantie'], ['백 년 묵은 백호가 나타났다', 'baihu']]) assert.equal(it(t), id, t);
 }
+{ // 빨래 바구니를 든 아이는 빨래하는 아이에게 간다(열여섯 아래라 한 번도 안 나오던 문제)
+  const nf = vm.runInContext('npcFace', ctx), got = new Set();
+  for (let i = 0; i < 60; i++) got.add(String(nf({ name: '갑' + i, role: '빨래하는 아이', sex: 'f', age: 15, realm: 0 }, { age: 30, sex: 'm', year: 1500, seed: i, flags: {}, bonds: [], traits: [], arts: [], place: 'fushun', origin: { wealth: 1 }, apt: {}, log: [] })).split('~')[0]);
+  assert.ok(got.has('A11_n1'), '빨래하는 아이 그림: ' + [...got]);
+}
 console.log('scene word and item picture checks passed');
 
 // 한 사람은 한 생 동안 같은 그림이다(2026-12-04, 대화 중에 NPC 그림이 바뀌던 문제). 엔진은 사건 줄마다 이름·역할만 든 조각을 넘기기도 한다.
