@@ -22,7 +22,7 @@ const HWA = 18, HYEON = 21, JEOL = 12;
 
 // ---------- 걸음 ----------
 // 보통 재질(60)의 사람이 구파의 가르침을 받으며 한창때 한 해에 딛는 걸음. 높을수록 좁다. 화경의 벽(17 위)은 세월만으로는 거의 움직이지 않는다
-const STEP = [[3, 0.72], [6, 0.62], [9, 0.46], [12, 0.31], [15, 0.2], [17, 0.1], [18, 0.15], [21, 0.03]];
+const STEP = [[3, 0.72], [6, 0.62], [9, 0.46], [12, 0.31], [15, 0.2], [17, 0.1], [18, 0.15], [21, 0.05]];
 const stepOf = l => { for (const [top, v] of STEP) if (l < top) return v; return 0; };
 // 나이. 스물 안팎이 가장 빠르고 쉰을 넘으면 더디다. 내공은 늙어도 쌓인다. 몸은 예순다섯부터 내려앉는다(화경에 든 몸은 늙음이 더디다)
 const AGE = a => a < 8 ? 0.35 : a < 12 ? 0.75 : a < 28 ? 1.05 : a < 36 ? 0.95 : a < 46 ? 0.78 : a < 56 ? 0.58 : a < 66 ? 0.4 : 0.22;
@@ -50,12 +50,20 @@ const breakOf = (u, apt) => (u < 0.3 ? 0.08 : 0.25 + 2 * Math.pow((u - 0.3) / 0.
 const joint = g => { const eb = Math.min(g.e, g.b); return eb < JEOL ? eb : Math.min(eb, Math.max(g.q, JEOL - 0.01)); };
 const lowest = g => { const j = joint(g); return g.e <= j + 1e-9 ? 'e' : g.b <= j + 1e-9 ? 'b' : 'q'; };
 
+// 이끌어 줄 사람이 없는 높이, 화경의 벽, 화경 안. 화경 안에서는 모두가 혼자이니 그 더딤은 걸음(STEP)에 들어 있다
+// 큰 전쟁에서 살아 돌아온 사람은 몇 해 동안 화경 안의 걸음이 빠르다(LIFE.AW, v2/engine/afterwar.js). 화경에 드는 벽과 현경에 드는 벽에는 걸지 않는다
+function aloft(l, o, a) {
+  if (l >= HWA) return l < HYEON - 1 ? o.aw || 1 : 1;
+  return (l >= (o.guide == null ? 17 : o.guide) ? ALONE : 1) * (l >= 17 ? (o.brk == null ? 1 : o.brk) * (a >= 66 ? 0.9 : 1) : 1);
+}
+// 전장에 섰던 해(wy)로부터 몇 해 안인가. 전쟁이 아직 끝나지 않았으면 아니다
+const afterWar = (X, g, y) => LIFE.AW && g && g.wy != null && y > g.wy && y - g.wy <= LIFE.AW.YEARS && !LIFE.AW.on(X) ? LIFE.AW.K : 1;
 // 한 해. o: { age, nur 가르침, apt, g 무공의 격, tr 특성 배율, late, cap, u 난수(tag) }
 function yearOf(g, o) {
   const a = o.age, ag = o.late ? clamp(AGE(a) * (a < 30 ? 0.75 : a < 60 ? 1.6 : 1.4), 0, 1.2) : AGE(a);
   const hurt = g.hurt > 0 ? 0.45 : 1, slump = g.slump > 0 ? 0.6 : 1, drive = g.drive > 0 ? 1.35 : 1;
   const low = lowest(g), tr = o.tr || [1, 1, 1], lk = 0.65 + 0.7 * o.u('해');
-  const one = (k, v, f) => { const l = g[k]; if (l >= o.cap) return; g[k] = Math.min(o.cap, l + stepOf(l) * wall(l) * (l >= (o.guide == null ? 17 : o.guide) ? ALONE : 1) * (l >= 17 ? (o.brk == null ? 1 : o.brk) * (a >= 66 ? 0.9 : 1) : 1) * ag * o.nur * f * v * lk * hurt * slump * drive * (k === low ? 1.2 : 1) * (0.85 + 0.3 * o.u(k))); };
+  const one = (k, v, f) => { const l = g[k]; if (l >= o.cap) return; g[k] = Math.min(o.cap, l + stepOf(l) * wall(l) * aloft(l, o, a) * ag * o.nur * f * v * lk * hurt * slump * drive * (k === low ? 1.2 : 1) * (0.85 + 0.3 * o.u(k))); };
   one('e', tr[1], apF(o.apt[1]));
   one('b', tr[2], apF(o.apt[0]));
   one('q', tr[0], apF(o.apt[2] * 0.6 + o.apt[1] * 0.25 + o.apt[0] * 0.15) * artF(o.g) * (a >= 46 ? 1.5 : 1));
@@ -177,7 +185,7 @@ function lived(P, n, g, y, o) {
   }
   if (!real && n.martial !== false && u('비무') < (f ? 0.45 : 0.16)) battle(g, Object.assign({}, o, { win: u('비승') < 0.5, gap: Math.round((u('비차') - 0.5) * 5), real: false }));
 }
-function note(g, y, k, win, w) { (g.log = g.log || []).push([y, k, win ? 1 : 0, w || 0]); if (g.log.length > 8) g.log.shift(); }
+function note(g, y, k, win, w) { if (k === '전쟁') g.wy = y; (g.log = g.log || []).push([y, k, win ? 1 : 0, w || 0]); if (g.log.length > 8) g.log.shift(); }
 
 // ---------- 아는 사람의 한 해 ----------
 const TRAINS = n => n.martial === true || (n.martial == null && (n.realm || 0) > 0) || rels(n, ['제자']);
@@ -190,7 +198,7 @@ GR.step = function (P, n, o = {}) {
   if (!TRAINS(n) || n.quitArt) { g.y = P.year; return false; }
   const yrs = clamp(P.year - g.y, 1, 6), c0 = g.c; g.y = P.year; let up = false; // 건너뛴 해가 있으면(폐관·옛 저장) 그만큼 자란다
   for (let k = yrs - 1; k >= 0; k--) {
-    const e = envOf(P, n, P.year - k); e.age -= k; if (o.nur) e.nur *= o.nur; if (o.cap != null) e.cap = Math.min(e.cap, o.cap);
+    const e = envOf(P, n, P.year - k); e.age -= k; e.aw = afterWar(P.world && P.world.v2, g, P.year - k); if (o.nur) e.nur *= o.nur; if (o.cap != null) e.cap = Math.min(e.cap, o.cap);
     yearOf(g, e); lived(P, n, g, P.year - k, e);
   }
   up = settle(P, n, g, joint(g) < c0); return up;

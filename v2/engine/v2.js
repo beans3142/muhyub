@@ -235,10 +235,10 @@ function designRealm(p, y) {
 function designStage(p, y) {
   const lb = LIFE.BORN && LIFE.BORN.realm(p.id, y); if (lb) return lb.stage;
   const r = designRealm(p, y); if (r < 4) return 0;
+  // 화경의 숙련은 명부와 연표가 정한다(v2/data/hwa_stages.js)
+  if (r === 6 && p.stages) { let g = 0; for (const [at, v] of p.stages) if (y >= at || at === 1490) g = v; return g; }
   // 1490년 기록 이후에 단지 나이가 들었다는 이유로 다음 숙련을 주지 않는다.
   if (p.realm1490 === r && y >= 1490 && p.stage1490 != null) return p.stage1490;
-  // 문서의 인물표가 1490년의 단계를 적어 둔 사람(v2/data/stage1490.js)
-  if (r === p.realm && r < 7 && !p.hwa && y >= 1490 && p.born < 1475) return (G.V2_STAGE1490 || {})[p.id] || 0;
   // 확정된 돌파 해에는 언제나 초입. 이후 숙련은 사건·수련이 누적시킨다(growth.js의 d).
   return 0;
 }
