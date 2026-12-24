@@ -64,7 +64,9 @@ const who2 = (c, role, o) => { const n = E.who(c, '_', role, Object.assign({ own
 // 선택지: 고르면 그대로 되는 것(o), 솜씨가 가르는 것(q), 겨루는 것(d)
 E.o = (id, t, beats, fx, x) => Object.assign({ id, t, res: () => Object.assign({ beats, fx: fx || [] }, x && x.res) }, x && x.opt);
 E.q = (id, t, k, dc, good, gfx, badb, bfx, x) => Object.assign({ id, t, c: k, dc, res: (c, ok) => Object.assign(ok ? { beats: good, fx: gfx || [] } : { beats: badb, fx: bfx || [], cls: 'ng' }, x && x.res) }, x && x.opt);
-E.duel = (key, title, o, win, wfx, lose, lfx) => function* (c, P) { const r = yield* I().fightAsk(P, c.cast[key], title, Object.assign({}, o)); if (!P.alive) return null; return r && r.win ? { open: win, fx: wfx || [] } : { open: lose, fx: lfx || [], bad: true }; };
+E.duel = (key, title, o, win, wfx, lose, lfx) => function* (c, P) { const r = yield* I().fightAsk(P, c.cast[key], title, Object.assign({}, o)); if (!P.alive) return null; const v = x => (typeof x === 'function' ? x(c) : x) || []; return r && r.win ? { open: win, fx: v(wfx) } : { open: lose, fx: v(lfx), bad: true }; };
+// 다시 오는 장면은 전에 본 모습으로는 오지 않는다. 다 보았으면 더 오지 않는다
+E.fresh = (hid, ks) => { const seen = (c, k) => (c.mem || []).some(m => m.h === hid && m.mo === k); return { mo: Object.fromEntries(ks.map(k => [k, c => seen(c, k) ? 0 : 3])), left: c => ks.some(k => !seen(c, k)) }; };
 E.d = (id, t, key, o, pre, win, wfx, lose, lfx, x) => Object.assign({ id, t, res: () => ({ beats: pre, pre: o.label || '칼을 뽑는다', go: E.duel(key, o.title || t.replace(/["“”.!?]/g, ''), o, win, wfx, lose, lfx) }) }, x && x.opt);
 E.hurtWhy = P => { const w = (P.wounds || []).slice().sort((a, b) => (b.lv || 0) - (a.lv || 0))[0]; return w || null; };
 
@@ -382,7 +384,7 @@ reg('lw_bounty_hunter', { gap: 2, max: 4 }, [
     ['man', '', '코를 이렇게 그려 놓으니 여태 못 잡지. 값은 꽤 되더군. 그런데 이 고을하고 옆 고을 값이 달라. 옆 고을이 갑절이야.'],
     '그는 수저를 집어 내 국밥을 한 술 떠먹었다. 다른 손은 상 밑에 있었다.', ['man', '', '옆 고을까지 얌전히 걸어 주면 묶지는 않겠소.']],
   opts: c => [
-    E.d('fight', '상을 걷어찬다', 'man', { title: '현상금 사냥꾼', lethal: true, label: '국그릇이 날아간다' }, ['상 밑의 손에는 쇠사슬이 쥐여 있었다. 뜨거운 국물이 방을 적셨다. 내 얼굴이 먼저 번졌다.'],
+    E.d('fight', '상을 걷어찬다', 'man', { title: '현상금 사냥꾼', lethal: true, label: '사슬이 풀리기 전에 달려든다' }, ['상 밑의 손에는 쇠사슬이 쥐여 있었다. 뜨거운 국물이 방을 적셨다. 내 얼굴이 먼저 번졌다.'],
       ['사냥꾼은 사슬에 제 발이 감긴 채 벽에 기대 숨을 골랐다.', ['man', '', '그 값에 할 일이 아니었군.'], '주인에게 상값을 물어 주고 나왔다. 값은 사냥꾼의 주머니에서 냈다.'], ['fame+30', 'infamy+30'],
       ['깨어나 보니 수레 위였다. 사냥꾼은 앞에서 노래를 흥얼거렸다. 옆 고을 관아에서 그가 은자를 세는 소리를 들으며 옥으로 들어갔다.'], ['jail:2', 'hurt:중상']),
     o('buy', '방에 적힌 값만큼 상 위에 세어 놓는다', ['그는 이 고을 값인지 옆 고을 값인지를 두고 잠깐 고민했다. 가운데쯤에서 맞췄다.', '그가 방을 접어 품에 넣으며 충고를 했다. 코를 그대로 그리게 놔두라는 것이었다. 고쳐 그리는 순간 끝이라고.'], ['wealth-40']),
@@ -408,7 +410,7 @@ reg('lw_bounty_hunter', { gap: 2, max: 4 }, [
     q('field', '"무슨 밭을 사려 하오."', '풍모', 50, ['그는 매달린 나를 앞에 두고 한참 밭 이야기를 했다. 콩을 심을 것이고, 우물이 가깝고, 죽은 아내의 고향이라고 했다. 이야기하는 동안 목소리가 점점 작아졌다.', ['man', '', '…심어 봐야 거둘 때까지 못 살겠지.'], '도르래가 풀렸다. 그가 마지막으로 가르쳐 준 것은 네 번째 덫을 놓는 자리였다. 그 자리를 알고 나니 산길이 달리 보였다.'], ['bond+10', 'art:견식', 'grow:수읽기:0.02'], ['그는 웃고 대답하지 않았다. 이야기로 시간을 끄는 놈을 서른 해 동안 많이 보았다고 했다.', '새벽에 관군이 왔을 때 그는 은자를 받아 세 번 세고, 나를 보지 않고 산을 내려갔다.'], ['jail:2']),
     o('deal', '"그 밭값, 내가 내겠소. 지금."', ['그는 곰방대를 털고 값을 말했다. 방에 적힌 것보다 쌌다. 밭값만 있으면 된다는 것이었다.', '이듬해 봄에 그 근처를 지났다. 우물 옆 밭에 콩이 무성했다. 김을 매는 것은 모르는 젊은이였다. 묻지 않고 지나갔다.'], ['wealth-30', 'align+2']),
   ] },
-{ id: 'again', title: '다시 온 사람', main: 'man', again: true, w: c => 2,
+{ id: 'again', title: '다시 온 사람', main: 'man', w: c => 2,
   prep: c => who(c, 'man', '방을 든 사냥꾼', { sex: 'm', age: 33, d: [0, 1] }),
   open: c => [Ah().mem(c.P, 'lw_bounty_hunter').length ? '새벽에 묵던 방의 문풍지가 젖어 있었다. 손가락에 침을 묻혀 뚫은 구멍이었다. 이제는 그런 것부터 눈에 들어온다.' : '묵던 방의 문풍지에 침으로 뚫은 구멍이 있었다. 어제저녁에는 없던 것이었다.',
     '마당으로 나가는 길은 하나뿐이다. 문밖에서 누가 소리를 죽이느라 숨을 참고 있었다. 오래 참아서 곧 터질 숨이었다.'],
@@ -423,7 +425,7 @@ reg('lw_bounty_hunter', { gap: 2, max: 4 }, [
 reg('lw_wanted', { gap: 4, max: 2 }, [
 { id: 'inn', title: '계단을 오르는 발소리', main: 'off', w: () => 10,
   prep: c => { who(c, 'off', '포두', { sex: 'm', age: 44, d: [0, 1] }); who(c, 'host', '객잔 주인', { sex: 'f', age: 50 }); },
-  open: ['물을 얻으러 아래층에 내려갔다가 기둥에 붙은 방을 보았다. 풀이 아직 젖어 있었다. 그린 솜씨가 나빠도 눈매는 나였다. 그날 벤 사람의 이름이 밑에 적혀 있었다.',
+  open: ['물을 얻으러 아래층에 내려갔다가 기둥에 붙은 방을 보았다. 풀이 아직 젖어 있었다. 그린 솜씨가 나빠도 눈매는 나였다. 그날 죽은 사람의 이름이 밑에 적혀 있었다.',
     '방으로 돌아와 짐을 싸는데 마당이 소란해졌다.', ['off', '계단 아래에서 {off|이가} 외쳤다.', '방마다 문 열어라! 창가에 붙어 서는 놈은 쏜다!'],
     '객잔 주인이 숯 자루를 들고 복도를 뛰어오다 내 방 앞에서 멈췄다. 자루를 내려놓고 뒤 계단 쪽으로 턱짓을 했다.'],
   opts: c => [
