@@ -105,10 +105,13 @@ function ok(P, n) {
   // 텃세·신고식은 말단으로 갓 든 사람에게. 늦게 들어 조장 위 자리를 받은 사람, 마흔 넘은 사람, 고참보다 한참 센 사람에게는 하지 못한다(2026-12-24 측정: 쉰 살 상급 무사에게 신고식)
   if (s.k === '텃세') return !!P.member && P.member.fid === s.fid && P.age < 40 && !(LIFE.SEATS && (LIFE.SEATS.postAtLeast(P, 'captain') || LIFE.SEATS.gap(P) === 'over'));
   // 아랫사람을 탐하는 윗사람: 그 사람이 지금도 내 윗사람일 때만. 소속을 떠났거나, 내가 그 자리를 넘어섰거나, 매인 일이 없는 몸이면 일감·문책으로 나를 누를 수 없다(2026-12-22 QA 09a·10c)
-  if (s.k === '색탐') return P.age >= 18 && (n.fid ? !!P.member && P.member.fid === n.fid && !(LIFE.SEATS && LIFE.SEATS.postAtLeast(P, 'officer')) : !!(P.career || P.member));
+  // 소속 없는 윗사람은 내 생업의 윗자리일 때만(서생·무소속에게 행수·나리가 윗사람으로 붙던 것을 막는다(원장 L-A246))
+  if (s.k === '색탐') return P.age >= 18 && (n.fid ? !!P.member && P.member.fid === n.fid && !(LIFE.SEATS && LIFE.SEATS.postAtLeast(P, 'officer')) : !!s.car && P.career === s.car && (P.rung || 0) <= (BOSS_OF[s.car] || [0, -1])[1]);
   if (s.k === '기루') return P.age >= 18;
   return true;
 }
+// 생업마다 나를 부릴 수 있는 윗사람과, 그 윗사람 아래에 있는 단계(이 단계까지만 일감·문책으로 누를 수 있다)
+const BOSS_OF = { merchant: ['상단의 행수', 2], cook: ['객잔 주인', 2], doctor: ['약방 주인', 1], smith: ['대장간 주인', 1], craft: ['대목', 1], artist: ['기방 주인', 2], troupe: ['놀이패 두목', 1], military: ['상관', 3], eunuch: ['태감', 2], farm: ['지주', 0], fisher: ['선주', 0] };
 function okAfter(P, n) { return P.age >= 20 && !P.captivity && n.alive; }
 // 시기는 제자가 따라붙을 때 깨어난다. 텃세는 새 소속에 들 때, 색탐·기루는 어른이 된 뒤에
 H.spawn = function (P) {
@@ -133,12 +136,14 @@ H.spawn = function (P) {
     const friend = P.bonds.find(b => b.alive && !b.sok && b.rels.some(r => ['벗', '의형제'].includes(r)) && (b.age || 30) >= 18);
     if (friend && P.R() < 0.45) { friend.sok = { k: '기루', st: 0, due: P.year, guile: 5, debt: 0, love: (friend.sex || 'm') === 'm' ? (P.R() < 0.8 ? '여색' : '남색') : (P.R() < 0.8 ? '남색' : '여색') }; }
     else {
-      const f = P.member ? facDef(P.member.fid) : null;
-      const role = f ? pick(P, f.t === '관' ? ['천호', '지휘첨사의 아들', '상관', '진무'] : ['당주', '집사', '총관', '장로의 아들']) : /* 금의위에 장로는 없다(2026-12-15 관 출신 정독) */ pick(P, ['상단의 행수', '관아의 나리', '객잔 주인', '표국의 국주']);
+      const f = P.member ? facDef(P.member.fid) : null, boss = !f && P.career && BOSS_OF[P.career] && (P.rung || 0) <= BOSS_OF[P.career][1] ? BOSS_OF[P.career][0] : null;
+      // 매인 데 없는 사람은 생업의 윗사람만 탐할 수 있다. 윗사람이 없는 몸이면 이 줄기는 없다(원장 L-A246)
+      if (!f && !boss) return;
+      const role = f ? pick(P, f.t === '관' ? ['천호', '지휘첨사의 아들', '상관', '진무'] : ['당주', '집사', '총관', '장로의 아들']) : /* 금의위에 장로는 없다(2026-12-15 관 출신 정독) */ boss;
       const n = makeNpc(P, role, [0, 1]); fleshOut(P, n); n.age = Math.max(n.age, P.age + 8); if (f) { n.org = f.n; n.fid = f.id; }
       n.sex = P.R() < 0.75 ? (P.sex === 'm' ? 'f' : 'm') : P.sex; // 넷에 하나는 같은 성을 탐한다
       meet(P, n, '윗사람');
-      n.sok = { k: '색탐', st: 0, due: P.year, guile: 20, love: P.sex === 'f' ? '여색' : '남색' };
+      n.sok = { k: '색탐', st: 0, due: P.year, guile: 20, love: P.sex === 'f' ? '여색' : '남색', car: f ? null : P.career };
     }
   }
 };
@@ -529,7 +534,7 @@ ARC.색탐 = function* (P, n, s, mo) {
     if (c === 0) { s.spite = 2; say(P, `잔을 내려놓고 일어섰다. ${n.name}의 얼굴에서 웃음이 지워졌다.`, 'muted', mo); }
     else if (c === 3) { s.spite = 2; s.shamed = true; addFame(P, 15); say(P, `어깨에 얹힌 손을 걷어 내고 좌중이 다 듣게 말했다. "잔은 받겠습니다. 손은 거두십시오." 술자리가 조용해졌다. ${n.name}의 귀가 붉게 달아올랐다. 다음 날부터 사람들이 나를 다르게 보았다. ${J(n.name, '은는')} 나를 보지 않았다.`, 'ok', mo); }
     else if (c === 1) { const g = grade(check(P, '성품', 55, lv * 5, '처신')); s.spite = g >= 2 ? 0 : 1; say(P, g >= 2 ? '농으로 받아넘기고 자리를 빠져나왔다. 한동안은 이렇게 버틸 수 있을 것 같다.' : '피하려 할수록 더 집요해졌다.', g >= 2 ? 'ok' : 'muted', mo); }
-    else { const g = grade(check(P, '지략', 60, lv * 5, '처신')); if (g >= 2) { const gain = 20 + P.age; P.wealth += gain; addFame(P, 20); say(P, `${n.name}의 호의로 좋은 일감과 ${money(gain)}이 들어왔다. 선은 넘지 않았다. 아직은.`, 'ok', mo); s.spite = 1; } else { say(P, `호의를 받은 값을 치르라는 말이 돌아왔다. 주변에서는 벌써 수군거린다.`, 'ng', mo); addFame(P, -20); s.spite = 2; } }
+    else { const g = grade(check(P, '지략', 60, lv * 5, '처신')); if (g >= 2) { const gain = 20 + P.age; P.wealth += gain; addFame(P, 20); say(P, `${n.name}의 호의로 좋은 일감과 ${money(gain)}이 들어왔다. 선은 넘지 않았다.`, 'ok', mo); s.spite = 0; /* 선을 지켜 냈으면 앙갚음이 오지 않는다(원장 L-A285) */ } else { say(P, `호의를 받은 값을 치르라는 말이 돌아왔다. 주변에서는 벌써 수군거린다.`, 'ng', mo); addFame(P, -20); s.spite = 2; } }
     next(P, s, 1, 1); return;
   }
   if (s.st === 1) {
