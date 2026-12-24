@@ -34,12 +34,15 @@
   };
   const JOSA = /(에게서|에게|에서|으로|까지|부터|이라고|라고|이라|하고|처럼|보다|을|를|이|가|은|는|의|에|로|와|과|도|만)$/;
   const stems = s => s.replace(/[^가-힣 ]/g, ' ').split(/\s+/).map(x => x.replace(JOSA, '')).filter(x => x.length >= 2);
+  // 한 글자 이름(닭·소·술…)도 그것이 나온 뒤에야 가리킬 수 있다. 「소」가 「소리」에 걸리지 않게 앞뒤를 본다
+  const ONE = '(닭|소|개|말|범|곰|뱀|쥐|술|약|돈|배|꽃|책|불|끈|실)', TAIL = '(을|를|이|가|은|는|의|에|로|와|과|도|만|인지|에게)', ones = s => [...s.matchAll(new RegExp(`(?:^|[^가-힣])${ONE}(?=${TAIL}(?:[^가-힣]|$))`, 'g'))].map(m => m[1]);
   const ASKS = /[?]["”]|(주게|주시오|다오|주십시오|주세요|하세|합시다|하자|어라|아라|거라|해라|내놔|나와)[.!]?["”]/;
   const EXIT = /지나친|물러|거절|사양|모른 척|떠난다|자리를 (피|뜬)|돌아선|그만둔|피한다|흘려|웃어넘/;
   // 이 길이 몇 번째 글부터 말이 되는가
   function needAt(o, segs, tailAsk) {
     const l = lab(o); let k = 0;
     for (const w of stems(l)) { const i = segs.findIndex(s => s.t.includes(w)); if (i > k) k = i; }
+    for (const w of ones(l)) { const re = new RegExp(`(^|[^가-힣])${w}([^가-힣]|${TAIL}|까지|발목|한 )`), i = segs.findIndex(s => re.test(s.t)); if (i > k) k = i; }
     if (tailAsk && !EXIT.test(l)) k = segs.length - 1; // 마지막에 상대가 묻는 말에 답하는 길들
     return k;
   }
