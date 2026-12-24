@@ -44,7 +44,7 @@ const known = (P, rel) => { const l = (P.bonds || []).filter(b => near(b) && (b.
 function S(id, d) {
   const sc = d.sc || [d], all = new Set([id].concat(d.from || [], ...sc.map(x => x.src || [])));
   L[id] = ['새로']; for (const x of all) if (x !== id) L[x] = ['합침', id];
-  const kid = /_k\d?_/.test(id); A[id] = { trade: kid || d.any ? null : G.TRB.job, home: kid ? G.TRB.job : null, marks: d.marks || [], max: d.max || sc.length, gap: d.gap || 2,
+  const kid = d.kid || /_k\d?_|^hk_|^dk_(pulse|night|ledger|fake)/.test(id); A[id] = { trade: kid || d.any ? null : G.TRB.job, home: kid ? G.TRB.job : null, marks: d.marks || [], max: d.max || sc.length, gap: d.gap || 2,
     ctx(P, t) {
       const i = I(), from = t.from || t, src = from.id, c = { src, cast: {}, label: {}, picks: [], P };
       c.make = h => { // 장면이 정해진 뒤에 사람을 세운다
