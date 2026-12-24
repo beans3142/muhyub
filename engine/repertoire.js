@@ -182,6 +182,7 @@ RP.exitOf = labs => exitOf({ options: labs.map(l => [l, '']) }); RP.exitIdx = la
 // 제목이 같은 다른 사건(연계의 「결승」과 대회의 「결승」, 문파 주인의 「두 제자」와 숙명 장의 「두 제자」 …): 지금 뜬 바탕 선택지와 vary·길(정규식)이 맞는 묶음의 항목만 쓴다.
 // 예전엔 모두 합쳐서 한쪽의 only·deny가 다른 쪽 사건을 비웠다(4차 검수 측정: 선택지 하나둘만 남은 사건들)
 const partHit = (p, ls) => { const bare = ls.map(l => l.replace(/^\([^)]*\)\s*/, '')); if (p.fill) return bare.includes(p.fill); /* 후보를 더 얹는 묶음(data/rp_ev_f*.js): fill에 적은 바탕 선택지가 있는 사건에만 */ return Object.keys(p.vary || {}).some(k => bare.includes(k)) || (p.add || []).some(x => x.route instanceof RegExp && ls.some(l => x.route.test(l))); };
+const byTitle = (E, ask, txt) => E && ask === '용봉지회' && !/제자/.test(txt) ? null : E; // 스승으로 제자를 보내는 「용봉지회」의 길이 내가 부름을 받은 「용봉지회」에 서던 것
 function pickEV(E, ls) {
   if (!E || !E.parts || E.parts.length < 2) return E;
   const hit = E.parts.filter(p => partHit(p, ls)); if (!hit.length || hit.length === E.parts.length) return E;
@@ -193,13 +194,14 @@ const INFO = /(묻는다|물어본다|캐묻는다|되묻는다|여쭙는다|여
 // 알아보는 수 가운데 이름에 묻는 말이 없는 것. 물음에 답이 될 것을 얻는 길이다
 const LOOK = /(읽는다|읽어 본다|맞대 본다|맞춰 본다|견주어 본다|대조한다|맡아 본다|비춰 본다|캔다|뒤진다)$/;
 // 알아본 글이 그 자리의 끝까지 적었는가: 내가 정했거나 때가 흘렀거나 자리를 떴다. 그러면 다시 묻지 않는다
-const CLOSED = /이튿날|다음 날|그날 밤|며칠|그 뒤로|그 뒤 |한 달|석 달|사양했|거절했|알렸다|알려 주었다|건네자|전했다|돌아섰다|돌아왔다|집에 돌아와|나왔다|떠났다|보냈다|물러섰다|물러났다|도로 막았다|나중에(야)? |헤어졌다|일어섰다|끝까지 (서|앉아) 있었다|사흘 뒤|이레 뒤|열흘 뒤|이듬해|그날부터|그날은|해가 지고|새벽까지|돌아오는 길|기로 했다|미뤘다|접었다|대답하지 않았다|답하지 않았다|내려갔다|걸어갔다|가져갔다|샀다|팔았다|끝났다|쥐여 주었다|내주었다|둘(이|은|다| 다) [^.]*웃었다|둘(이|은|다| 다) [^.]*말이 없었다/;
+const CLOSED = /이튿날|다음 날|그날 밤|며칠|그 뒤로|그 뒤 |한 달|석 달|사양했|거절했|알렸다|알려 주었다|건네자|전했다|돌아섰다|돌아왔다|집에 돌아와|나왔다|떠났다|보냈다|물러섰다|물러났다|도로 막았다|나중에(야)? |헤어졌다|일어섰다|끝까지 (서|앉아) 있었다|사흘 뒤|이레 뒤|열흘 뒤|이듬해|해결해 달라는 게 아니었다|뒤로 감췄다|그날부터|그날은|해가 지고|새벽까지|돌아오는 길|기로 했다|미뤘다|접었다|대답하지 않았다|답하지 않았다|내려갔다|걸어갔다|가져갔다|샀다|팔았다|끝났다|쥐여 주었다|내주었다|둘(이|은|다| 다) [^.]*웃었다|둘(이|은|다| 다) [^.]*말이 없었다/;
 RP.closed = t => CLOSED.test(plain(t).replace(/["“][^"”]*["”]/g, ' '));
+const FIRST = /(들|사람|손님|아이|식구)부터 /, EXITISH = /물러|지나친|거절|사양|피한|떠난/, LETDOWN = /해결해 달라는 게 아니었/;
 const NOPE = /거절|사양|마다한|물리친|싫다|않겠|돌려보|돌려준|고개를 젓|미룬|물러|빠진다|빠지겠|손을 떼|모른 척|돌아선|돌아간다|안 (한|간|받|갈|할)|못 (한|간|받)다|그만둔/, YEP = /받아들|맡는다|맡겠|받는다|들어준|들어 준|함께 (간|가|한|나)|따라간|따라나|따른다|혼인|혼례|허락|응한|승낙|손을 잡|하겠다|가겠다/;
 const opposed = (a, b) => (NOPE.test(a) && YEP.test(b) && !NOPE.test(b)) || (YEP.test(a) && NOPE.test(b) && !NOPE.test(a));
 RP.bare = bare; RP.isInfo = l => INFO.test(bare(l));
 // 두 길이 같은 뜻인가: 같은 일을 가리키는 갈래에 함께 들거나, 알맹이 낱말이 절반 넘게 겹치면 같다
-const SENSE = [/(끝까지|말없이|가만히|묵묵히|잠자코).{0,10}(듣|들어)|들어만 준|듣기만/, /흘려|신경 쓰지|적어만 두고|못 들은 척|귀담아/, /거절|사양한|마다한|고개를 젓/, /미룬다|다음에 다시|나중에|생각해 보겠|말미를|의논/, /(받아들인|따라간|따라나선|응한|손을 잡는)다$|^(그대로 |선뜻 |얼른 )?(맡는|받는)다$/, /맞선다$|맞서 싸운다$|칼을 뽑는다$/, /지나친다$|모른 척|못 본 척|내버려/, /물러난다$|물러선다$|자리를 (피|뜬|떠)|돌아선다$/, /말을 보태지 않|말없이 .{0,8}(어깨|곁)|곁에 있어/];
+const SENSE = [/동작을 .{0,12}보인다$/, /(끝까지|말없이|가만히|묵묵히|잠자코).{0,10}(듣|들어)|들어만 준|듣기만/, /흘려|신경 쓰지|적어만 두고|못 들은 척|귀담아/, /거절|사양한|마다한|고개를 젓/, /미룬다|다음에 다시|나중에|생각해 보겠|말미를|의논/, /(받아들인|따라간|따라나선|응한|손을 잡는)다$|^(그대로 |선뜻 |얼른 )?(맡는|받는)다$/, /맞선다$|맞서 싸운다$|칼을 뽑는다$/, /지나친다$|모른 척|못 본 척|내버려/, /물러난다$|물러선다$|자리를 (피|뜬|떠)|돌아선다$/, /말을 보태지 않|말없이 .{0,8}(어깨|곁)|곁에 있어/];
 const STOP = new Set(['나는', '내가', '그대로', '먼저', '한다', '준다', '있는', '없는', '하고', '그냥', '조용히', '에게', '사람']);
 const stem = l => new Set(bare(l).replace(/[^가-힣 ]/g, ' ').split(/\s+/).map(w => w.length > 2 ? w.replace(/(에게서|에게|에서|으로|까지|부터|라고|이라|하고|처럼|보다|을|를|이|가|은|는|의|에|로|와|과|도|만)$/, '') : w).filter(w => w.length >= 2 && !STOP.has(w)).map(w => w.slice(0, 2)));
 RP.same = function (a, b) {
@@ -226,7 +228,7 @@ RP.open = function (P, q, taken) {
   if ((SKIP.test(ask) && !tplQ && !(EVq && (EVq.add || []).length)) || !(tplQ && EVq && (EVq.add || []).length) && q.options.some(o => FIGHT_OPT.test(labOf(o)))) return []; // 등록 사건의 「숨을 고른다」「먼저 친다」는 싸움 손이 아니다
   const ls = q.options.map(labOf);
   if (!(tplQ && EVq && (EVq.add || []).length) && ls.filter(l => /^["“]|다[.!]?$|다\s*\(|다 …$/.test(l)).length < Math.ceil(ls.length / 2)) return []; // 이름 고르기 같은 목록 물음
-  const EVK = ask.replace(/^.*· /, '').trim(), EV = pickEV((G.RP_EV || {})[ask] || (G.RP_EV || {})[EVK] || null, ls); // 사건 하나하나에 맞춘 것(아래 pool 설명)
+  const EVK = ask.replace(/^.*· /, '').trim(), EV = byTitle(pickEV((G.RP_EV || {})[ask] || (G.RP_EV || {})[EVK] || null, ls), ask, String(q.text || '')); // 사건 하나하나에 맞춘 것(아래 pool 설명)
   const D = G.RP_DATA || {}, c = ctxOf(P, q), kind = EV && EV.kind || kindOf(P, q, c.n); c.kind = kind; c.all = `${c.txt} ${ls.join(' ')}`; // kind: 그 사건의 갈래를 바로잡음
   if (kind === 'solo' && !(EV && (EV.add || []).length) && /이치|벽|깨달|몇 해|심사|한 줄|바탕|주석|공부|길을 정|갈래/.test(ask + ' ' + ls.join(' '))) return []; // 내 안의 길 고르기: 장면이 아니다
   RP.last = { q, kind, base: ls.length + (taken || []).length, reg: 0, sp: 0, skip: false };
@@ -252,14 +254,19 @@ RP.open = function (P, q, taken) {
     if (!x.scene && LOOSE.has(x)) continue; // 어느 장면에나 붙던 수(스승 안부·지난 이야기 떠올리기·일기)는 장면을 가리키는 낱말이 있을 때만
     if (x.scene && !x.scene.test(c.all)) continue; // 그 장면일 때만 말이 되는 수: 사건 글·선택지에 그 낱말이 있어야
     if (x.notScene && x.notScene.test(c.all)) continue;
+    if (/^k_(higher|fix)$/.test(x.id) && !(x.id === 'k_fix' ? /꺾(었|인|은|고 |어)/ : /마름|집사|지주|꾸중|혼나|혼이|들켰|들키|훔|누가 (했|꺾)|벌을|일러바/).test(c.txt.replace(/(손목|팔|무릎|허리|관절|상대|기세)\S* ?꺾\S*/g, ''))) continue; // 「손목만 꺾지 말고」 한마디로 무공을 배우는 자리에 서던 것. k_fix는 꺾인 가지를 고치는 글이다
     let ok = false; try { ok = !x.when || !!x.when(c); } catch (e) { ok = false; }
     if (!ok) continue;
     let label; try { label = fill(val(x.label, c), c); } catch (e) { continue; }
     if (!label || have.has(label)) continue;
+    if (/닭|깃털|강아지|고양이|제자(에게|를|가)|첫 판 상대/.test(label) && !new RegExp((label.match(/닭|깃털|강아지|고양이|제자|첫 판 상대/) || [''])[0].replace('깃털', '깃털|닭|새').replace('첫 판 상대', '제자')).test(c.txt)) continue; // 다른 글로 바뀐 사건에 그 글에 없는 짐승이나 제자를 끌어들이지 않는다
     if (c.known && /^(mt|mtx|mk|mf|md|mo|mg|ms)_/.test(x.id) && !x.knownOk) continue; // 처음 만난 사람에게 하는 수(4차 검수 p10)
     if (c.lover && /^ro_(askheart|later|rival|rumor|u_)/.test(x.id)) continue; // 이미 맺은 사이에 고백 전 수
     // 공통 수의 「받아들이는 길」은 바탕에 정말 받아들이는 선택지가 있을 때만 그리로 잇는다. 예전엔 싸움이 아닌 첫 길로 이어져, 묻기만 했는데 혼례가 치러졌다(2026-12-24)
-    let x1 = x; if (x.route === 'accept' && !/^ev_/.test(x.id) && !acceptIdx(q)) x1 = Object.assign({}, x, { route: 'own' });
+    if (x.route === 'accept' && /나설 몸이 아니다/.test(c.txt)) continue; // 다쳐서 못 나가는 대회에 나갈 채비를 하지 않는다
+    if (/차를 (새로 )?(끓|내|우)|찻물/.test(label) && /담 모퉁이|돌무더기|산길|고갯|길가|우물가|지붕|강가|돌을 던지|나루|들판|장작을/.test(c.txt)) continue; // 화로도 찻잔도 없는 바깥이다
+    let x1 = x; if (x.route === 'accept' && FIRST.test(label) && !acceptIdx(q)) { const g = ls.findIndex(l => /러 간다$|나선다$|맡는다$/.test(l)); if (g >= 0) x1 = Object.assign({}, x, { route: new RegExp(`^${bare(ls[g]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }); }
+    if (x1 === x && x.route === 'accept' && !/^ev_/.test(x.id) && !acceptIdx(q)) x1 = Object.assign({}, x, { route: 'own' });
     let base = x1.route === 'own' || x1.route === 'exit' ? ex.i : routeIdx(q, x1.route || 'own', ex.i);
     if (base < 0 && tplQ && /^ev_/.test(x.id) && (x.route || 'own') === 'own') base = ls.length - 1; // 바탕 길이 다 거칠어도 그 사건을 보고 쓴 수는 선다. 바탕 값은 치르지 않는다(_dpOwn)
     if (base < 0) continue; if (x1 !== x) { if (SOLO.has(x)) SOLO.add(x1); x = x1; }
@@ -295,6 +302,8 @@ RP.open = function (P, q, taken) {
   // 알아본 글을 미리 읽는다. 그 글에서 일이 끝나는데 바탕이 끝낼 수 없는 물음이면 세우지 않는다(「둘 다 칼을 든 채 서로를 보고 웃었다」 뒤에 같은 물음이 다시 섰다)
   const shut = k => { try { return RP.closed([].concat(val(k.x.ok, c) || '').join(' ')); } catch (e) { return false; } };
   const modeOf = k => {
+    if (k.x.route !== 'own' && k.x.route !== 'exit' && k.x.route && FIRST.test(k.label) && !EXITISH.test(bare(ls[k.base]))) return 'via'; // 「손님들부터 내보낸다」는 채비다. 그다음 일로 이어진다
+    if (!TP && !pinned && !ex.quiet && ex.i >= 0 && shut(k) && !/^ev_/.test(k.x.id) && ls.length < 9 && LETDOWN.test([].concat(val(k.x.ok, c) || '').join(' '))) return 'end';
     const rt = k.x.route || 'own', own = rt === 'own' || rt === 'exit', l = bare(k.label), b = bare(ls[k.base]);
     if (one) return 'via';
     if (/끝나고|끝난 뒤|이기고 나서|겨루고 나서|^(이튿날|다음 날|날이 밝자|아침이 되자)/.test(l)) return pinned ? null : 'end'; // 일이 끝난 뒤의 수다. 다시 「정면으로 부딪쳐 본다」를 물을 수 없다

@@ -186,9 +186,8 @@ function* menu(P, q) {
 }
 
 // ---------- 덧붙는 한마디: 「누가 말했다. "한 줄"」 대신 그 사람이 바로 말한다 ----------
-// 장면 끝에 붙던 「상금운이 나를 보자마자 말했다. "8년 만인가."」를 「(나를 보자마자) "8년 만인가."」로. 누가 말했는지는 숨은 표시(say-by)로 대화창에 넘긴다.
+// 몸짓이 없으면 말만 남기고 누가 말했는지는 숨은 표시(say-by)로 대화창에 넘긴다. 몸짓이 있으면 글 그대로 둔다(「(나를 보자마자) "8년 만인가."」 같은 괄호 지문은 쓰지 않는다. 2026-12-24)
 // 장면 글이 이미 긴 사건(420자 넘게)에는 덧붙이지 않는다: 길이만 늘린다
-const VERB_TONE = { 물었다: '묻듯', 웃었다: '웃으며', 외쳤다: '소리 높여', 소리쳤다: '소리 높여', 속삭였다: '속삭이듯', 중얼거렸다: '혼잣말처럼', 덧붙였다: '덧붙이듯', 귓속말했다: '귓속말로' };
 LIFE.asCue = function (P, n, line, ctxText) {
   const s = String(line || '').trim();
   if (!s || !n || !n.name) return line;
@@ -197,12 +196,10 @@ LIFE.asCue = function (P, n, line, ctxText) {
   const rest = s.slice(n.name.length).replace(/^(이|가|께서)\s+/, '');
   const m = rest.match(/^(.*?)\s*(말했다|입을 열었다|입을 뗐다|말을 꺼냈다|물었다|웃었다|외쳤다|소리쳤다|속삭였다|중얼거렸다|덧붙였다|귓속말했다)\.\s*((?:["“][^"”]+["”]\s*)+)$/s);
   if (!m) return line;
-  let tone = m[1].trim().replace(/\s*(먼저|대뜸)$/, x => x).replace(/[,.]$/, '');
-  if (tone === '먼저') tone = '먼저 말을 꺼내며';
-  if (!tone) tone = VERB_TONE[m[2]] || ['불쑥', '대뜸', '문득'][Math.floor(P.R() * 3)];
-  if (/[다]$/.test(tone)) return line; // 「…했다 말했다」처럼 결이 문장이면 그대로 둔다
+  if (m[1].trim()) return line;
+  if (m[2] !== '말했다') return line; // 물었다·웃었다·속삭였다는 말투를 알려 준다
   const by = n.name.replace(/"/g, '');
-  return `<i class="say-by" data-by="${by}"></i>(${tone}) ${m[3].trim()}`;
+  return `<i class="say-by" data-by="${by}"></i>${m[3].trim()}`;
 };
 
 // ---------- 4. 처지가 판정과 결과를 바꾼다 ----------
@@ -354,10 +351,17 @@ function dedupQuotes(t) {
   }
   return t;
 }
+// 「나를 보는 눈이 곱지 않다. 기척이 묘한 천마신교의 당주」: 겉본 솜씨가 문장이 되지 못한 채 글 끝에 매달리면 눈에 들어온 것을 적은 문장으로 바꾼다
+function seeFor(P, q) {
+  const w = q.who, X = LIFE._in; if (!w || !w.role || !X || !X.perceive) return q.text;
+  const p = X.perceive(P, w); if (!p || !p.txt || !p.see) return q.text;
+  const at = q.text.indexOf(p.txt); if (at < 1 || !/[.!?"]\s*$/.test(q.text.slice(0, at)) || !/^\s*(\.|<|$)/.test(q.text.slice(at + p.txt.length))) return q.text;
+  return q.text.slice(0, at) + p.see + q.text.slice(at + p.txt.length).replace(/^\s*\./, '');
+}
 function tidyText(t, P) {
   if (typeof t !== 'string' || !t) return t;
   t = t.replace(/다\.(?=[가-힣])/g, '다. ').replace(/([^ ])  +(?=[^ ])/g, '$1 ')
-    .replace(/(([가-힣]+)(?: 하나| 한 명| 하나가)?(?:이|가) [^."<>]{2,40}?다\.) (?:\2|그|그녀)(?:이|가) (?:말했다|입을 열었다)\. (?=")/g, '$1 ')
+    .replace(/(([가-힣]+)(?: 하나| 한 명| 하나가)?(?:이|가) [^."<>]{2,40}?다\.) (?:\2|그|그녀)(?:이|가) (?:말했다|입을 열었다)\. (?=")/g, (all, pre, subj) => /^(내|나|우리)$/.test(subj) ? all : pre + ' ') // 「내가 고개를 끄덕였다. 그가 말했다. "…"」에서 말머리를 지우면 남의 말이 내 말이 된다
     // 「할머니가 고개를 저었다. 그녀가 말했다. "…"」: 앞 문장이 한 사람(나 아닌)의 몸짓이면 대명사 말머리를 지운다
     .replace(/((?:^|[.?!"] )([가-힣]{1,6})(?:이|가) [^."<>]{2,40}?(?:보았다|저었다|끄덕였다|웃었다|떴다|쳤다|돌렸다|숙였다|들었다|내밀었다|훔쳤다|섰다|앉았다|멈췄다|숨겼다)\.) (?:그|그녀|노인|영감|사내|여인|스님|노파|할멈)(?:이|가) (?:말했다|입을 열었다)\. (?=")/g, (all, pre, subj) => /^(내|나|우리|아이들|사람들|다들)$/.test(subj) || /들$/.test(subj) ? all : pre + ' ');
   // 「한 해 전 「X」, 그 뒤의 일이다. 6세 때 「X」 일로 얽혔던 Y이다.」: 같은 지난 일을 두 번 꺼내지 않는다
@@ -703,7 +707,7 @@ function* goOdd(P, s) {
 // 선택지를 하나 더 얹지 않고(물러서는 길과 겹친다) 물러선 결과에 한 줄로 붙는다. 그 사람은 원수가 되어, 훗날 내가 강해지면 판세 게이트가 「죽인다」를 연다
 // 살핀 것은 물음 바로 앞이 아니라 그 앞에 둔다(2026-12-24 docs/scene-craft.md). 마지막에 남는 것은 상대의 말이나 눈앞의 일이어야 선택지가 그 말에 대한 답이 된다.
 // 끝 덩이: 마지막 문장, 따옴표로 끝나면 그 말과 말머리까지. 글이 한 덩이뿐이면 뒤에 붙인다
-const beatsIn = s => (String(s).match(/(?:"[^"]*"|“[^”]*”|[^"“”.!?…]+(?:[.!?…]+(?=\s|$|["“])|(?=["“])|$)|[.!?…]+)\s*/g) || []);
+const beatsIn = s => (String(s).match(/(?:"[^"]*"|“[^”]*”|(?:[^"“”.!?…]|[.!?…](?![\s"“.!?…]|$))+[.!?…]*|[.!?…]+)\s*/g) || []); // 「지나가니…」처럼 묶음표 안에 있는 말줄임은 문장 끝이 아니다. 여기서 글이 흩어져 단서가 물음 맨 끝에 붙었다
 CHX.slipIn = function (text, add) {
   const extra = String(add || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!extra) return text;
   const k = String(text).indexOf('<div class="sense">'), main = (k >= 0 ? text.slice(0, k) : String(text)).trimEnd(), rest = k >= 0 ? text.slice(k) : '';
@@ -711,6 +715,7 @@ CHX.slipIn = function (text, add) {
   const bs = beatsIn(main); if (bs.join('') !== main || bs.length < 2) return `${main} ${extra}${rest}`;
   const isQ = b => /^["“]/.test(b); let i = bs.length - 1;
   if (isQ(bs[i])) { while (i > 0 && isQ(bs[i - 1])) i--; if (i > 0) i--; } else if (i > 0 && isQ(bs[i - 1]) && /^(하고|라고|이라고|라며|하며|라는|라 )/.test(bs[i].trim())) i = Math.max(0, i - 2);
+  if (i > 2 && isQ(bs[i - 1]) && /^(그래서 |그러자 |결국 |잠시 뒤 |마침내 )?(내가|나는|나도|내 쪽에서) /.test(bs[i - 2].trim())) i -= 2; // 내 말과 그 답 사이에 끼면 묻고 답하는 사이가 벌어진다
   while (i > 1 && isQ(bs[i + 1] || '') && /^(그래서 |그러자 |결국 |잠시 뒤 |마침내 )?(내가|나는|나도|내 쪽에서) /.test(bs[i].trim())) { i--; while (i > 0 && isQ(bs[i])) i--; } // 내 말 바로 앞에 두면 말 주고받기(engine/talkturn.js)에서 그 단서로 끝나는 물음이 된다. 그 앞 사람의 말 앞으로 더 올린다
   if (/^<i|^\(/.test(bs[i].trim()) && i > 0 && !/[.!?…]\s*$/.test(bs[i - 1])) i--;
   return i <= 0 ? `${main} ${extra}${rest}` : `${bs.slice(0, i).join('').trimEnd()} ${extra} ${bs.slice(i).join('')}${rest}`;
@@ -767,7 +772,7 @@ LIFE.run = function* (P) {
     const rpMeta = DP.some(x => x.rp) ? Object.fromEntries(DP.filter(x => x.rp).map(x => [x.label, { id: x.id, grp: x.grp, fit: x.fit, special: x.special }])) : null;
     const q0 = DP.length ? Object.assign({}, qV, { options: qV.options.concat(DP.map(x => [x.label, x.hint])), _lead: MVc && MVc.opt ? MVc.opt.label : null, _rp: rpMeta, _bn: q.options.length }) : qV !== q ? Object.assign({}, qV, { _bn: q.options.length }) : qV; // 성향이 여는 답
     let a, sq = P.auto ? q0 : shapeQ(q0);
-    if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(sq.text); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
+    if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(seeFor(P, sq)); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
     if (!P.auto && LIFE.LV) sq = LIFE.LV.dressQ(P, sq); // 같은 선택지도 처지에 따라 다른 꼴로(engine/labelvar.js). 화면에만
     if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);

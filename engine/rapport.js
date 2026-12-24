@@ -554,12 +554,12 @@ app('challenge', 0.7, P => P.realm >= 1 && P.age >= 15 ? P.bonds.filter(n => ali
     { t: '다친 데가 나을 때까지 목검으로만 하자고 한다', w: 0.3, need: P => (P.hurt || 0) > 0, go: function* (P, n) { say(P, `${J(n.name, '이가')} 내 붕대를 보고 웃었다. "그럼 나도 왼손만 쓰지." 목검 끝이 몇 번 오가고 둘 다 웃으며 내려놓았다.`, 'bond'); yield* fx(P, ['bond+3'], n); } },
   ], 'approach');
 });
-app('apology', 1.2, P => P.bonds.filter(n => alive(n) && (n.rels || []).length && !has(n, ['원수', '습격자']) && !(n.cut && n.cut.m === 'hostile') && cool(P, n, 'apology', 4) && ((n.bond || 0) < 0 || (n.mem || []).some(e => e.k === 'quarrel' && P.year - e.y <= 3))), function* (P, n) {
+app('apology', 1.2, P => P.bonds.filter(n => alive(n) && (n.rels || []).length && !has(n, ['원수', '습격자']) && !(n.cut && n.cut.m === 'hostile') && cool(P, n, 'apology', 4) && ((n.bond || 0) < 0 || (n.mem || []).some(e => e.k === 'quarrel' && !/떠넘긴/.test(e.t || '') && P.year - e.y <= 3))), function* (P, n) {
   const e = (n.mem || []).filter(x => x.k === 'quarrel').pop();
   // 사파·마교 안에서는 사과에도 까닭이 붙는다(2026-12-14 사용자: 사파 마교가 다들 너무 착하다). 사파는 셈, 마교는 강자존
   const dk = (f => f && sameSect(P, n) && (f.t === '사' || f.t === '마') ? f.t : null)(myFac(P));
   const why = dk === '사' ? ' 손에 은자 몇 닢이 들려 있었다. 이 바닥에서 사과는 말로 하지 않는다. 셈으로 한다.' : dk === '마' ? ' 교에서는 먼저 고개를 숙인 쪽이 아래가 된다. 그는 그 자리를 오래 두지 않을 사람이다.' : '';
-  const text = `${J(named(n), '이가')} 문 앞에 서 있었다. 한참 망설이다가 고개를 숙였다. ${quote(P, n, [`${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 내가 잘못했소.`, `${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 내가 잘못했다.`, `${e && e.t ? `그날 「${e.t}」 일은` : '지난번 일은'} 제가 잘못했습니다.`])}${why}`;
+  const text = `${J(named(n), '이가')} 문 앞에 서 있었다. 한참 망설이다가 고개를 숙였다. ${quote(P, n, [`지난번 일은 내가 잘못했소.`, `지난번 일은 내가 잘못했다.`, `지난번 일은 제가 잘못했습니다.`])}${why}`;
   yield* scene(P, '사과하러 온 사람', text, n, [
     { t: '받아들인다', w: 1.4, go: function* (P, n) { n.bond = Math.max(n.bond || 0, 5) + 6; RP.note(P, n, 'reconcile'); say(P, dk ? `받아 두었다. ${J(n.name, '은는')} 돌아가며 문간에서 한 번 돌아보았다. 웃는 얼굴은 아니었다. 밑에 숙인 고개는 내가 밀리는 날 다시 든다.` : `"나도 말이 심했다." 둘이 동시에 웃었다. 묵은 체기가 내려간 것 같았다.`, 'ok'); } },
     { t: '아직은 마음이 풀리지 않는다', w: 0.4, go: function* (P, n) { say(P, `대답하지 않았다. ${J(n.name, '은는')} 한참 서 있다 돌아갔다.`, 'muted'); yield* fx(P, ['bond-4'], n); } },
@@ -570,7 +570,7 @@ app('apology', 1.2, P => P.bonds.filter(n => alive(n) && (n.rels || []).length &
 app('confess', 0.25, P => P.age < 15 ? [] : warm(P, 25).filter(n => has(n, ['사형', '사저', '사제', '사매', '벗', '동문']) && !n.rpConfess), function* (P, n) {
   n.rpConfess = P.year;
   const e = (n.mem || []).find(x => x.k === 'event' || x.k === 'refused' || x.k === 'quarrel');
-  const w = e && e.t ? `그해 「${e.t}」 일, 뒤에서 말을 흘린 게 나였` : pk(P, ['그해 벌을 받은 일, 사부께 일러바친 게 나였', '몫이 줄었던 그 일, 장로께 먼저 말을 넣은 게 나였', '앞길을 막은 그 소문, 처음 퍼뜨린 게 나였']);
+  const w = pk(P, ['그해 벌을 받은 일, 사부께 일러바친 게 나였', '몫이 줄었던 그 일, 장로께 먼저 말을 넣은 게 나였', '앞길을 막은 그 소문, 처음 퍼뜨린 게 나였']);
   const text = `${J(named(n), '이가')} 술에 취해 찾아왔다. 눈을 피한 채 말했다. ${quote(P, n, [`…${w}소. 몇 해를 품고 살았소.`, `…${w}다. 몇 해를 품고 살았다.`, `…${w}습니다. 몇 해를 품고 살았습니다.`])}`;
   yield* scene(P, '뒤늦은 고백', text, n, [
     { t: '털어놓은 것을 용서한다', w: 1, go: function* (P, n) { n.owe = (n.owe || 0) + 1; RP.note(P, n, 'reconcile'); say(P, `한참을 말없이 앉아 있었다. "…말해 줘서 고맙다." ${J(n.name, '이가')} 고개를 묻고 울었다.`, 'ok'); yield* fx(P, ['bond+6'], n); } },
@@ -688,7 +688,7 @@ const FOE_DO = {
 // 행동판(engine/board.js)이 고른 사람과 그 관계의 장면을 바로 연다. 그 장면이 이 사람을 배역으로 받을 수 있을 때만
 RP.runScene = function* (P, k, n) { const e = REG.find(x => x.k === k); if (!e) return false; let c = []; try { c = e.find(P) || []; } catch (er) { c = []; } if (!c.includes(n)) return false; used(P, n, k); yield* e.run(P, n); return true; };
 RP.sparWith = function* (P, n, title) { return yield* spar(P, n, title); };
-RP.canVisit = (P, n) => !!(P && n && alive(n) && P.alive && P.age >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자', '추적자']) && !(n.cut && n.cut.m === 'hostile') && !n.beast && (n.age == null || n.age >= 6) && !P.jail && !P.captivity && (!LIFE.V3 || LIFE.V3.canGo(P) || (['진산', '관생'].includes(LIFE.V3.stayWhy(P)) && P.member && n.fid === P.member.fid && !n.far)) && (!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'));
+RP.canVisit = (P, n) => !!(P && n && alive(n) && !(n.shun != null && P.year - n.shun < 3) && /* 찾아오지 말라고 한 그해에 다시 웃으며 찾아갔다 */ P.alive && P.age >= 10 && (n.rels || []).length && !has(n, ['원수', '습격자', '추적자']) && !(n.cut && n.cut.m === 'hostile') && !n.beast && (n.age == null || n.age >= 6) && !P.jail && !P.captivity && (!LIFE.V3 || LIFE.V3.canGo(P) || (['진산', '관생'].includes(LIFE.V3.stayWhy(P)) && P.member && n.fid === P.member.fid && !n.far)) && (!LIFE.CONT||LIFE.CONT.contact(P,n)==='visit'));
 RP.visitsLeft = P => { const s = S(P); return s.vY === P.year ? Math.max(0, VISIT_CAP - s.vN) : VISIT_CAP; };
 RP.want = function (P, id) { const n = P.bonds.find(b => b.id === +id); if (!n || !(RP.canVisit(P, n) || RP.canFace(P, n)) || !RP.visitsLeft(P)) return false; P.rpWant = n.id; return true; };
 function useVisit(P) { const s = S(P); if (s.vY !== P.year) { s.vY = P.year; s.vN = 0; } s.vN++; }

@@ -1388,6 +1388,7 @@ function perceive(P, n) {
 }
 // 겉으로 본 솜씨 한 문장. 말로 읊는 경지표가 아니라 그 자리에서 눈에 들어온 것
 function seeLine(P, n, level, know, martial) {
+  if (/(아이|꼬마|소년|소녀)$/.test(n.role || '')) return ''; // 골목 아이의 솜씨를 재지 않는다
   if (P.age < 14 && (n.age == null || n.age < 18)) return (n.realm || 0) > P.realm ? '나보다 머리 하나는 컸다.' : '';
   if (!martial && (n.realm || 0) <= 2) return '';
   const R = know > 0 ? REALMS[know] : null, was = R ? R + (J(R, '이가').endsWith('이') ? '이었다' : '였다') : '', k = String(n.name || n.role || '').length + (P.year || 0) + (n.age || 0), one = l => l[k % l.length];
@@ -1702,7 +1703,7 @@ function syncHurt(P) { P.hurt = Math.max(0, ...(P.wounds || []).map(w => w.lv));
 const MON_W = ['', '한', '두', '석', '넉', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'];
 function spanText(m) { m = Math.max(1, Math.round(m)); return m < 3 ? '한두 달이면 아문다' : m < 12 ? `${MON_W[m]} 달쯤 요양해야 한다` : m < 18 ? '한 해 가까이 요양해야 한다' : `${['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][Math.min(10, Math.round(m / 12))]} 해 가까이 요양해야 한다`; }
 // 상처 줄 끝의 까닭(2026-12-24 사용자 기록: 「(풍모가 모자라서)」 몸져누움, 「(「일부러 져 준다」를 택해서)」). 능력치 판정 사유와 고른 선택지 이름은 보이지 않는다
-function shownWhy(why) { const w = String(why || ''); return !w || /판정|받쳐 줘서|모자라서|빛을 발해서|택해서$/.test(w) ? null : w; }
+function shownWhy(why) { const w = String(why || ''); return !w || /판정|받쳐 줘서|모자라서|빛을 발해서|택해서$|[가-힣]다$/.test(w) || /^「[^」]*」에서$/.test(w) ? null : w; } // 고른 선택지 이름과 사건 제목은 상처 줄에 괄호로 달지 않는다
 function hurtMe(P, lv, o = {}) {
   if (o.fromBout) {
     // 2026-12-15 사용자: 전투에 더한 상처가 생에 제대로 이어지지 않는다. 판에서 다친 자리도 요양 기간·후유증·얼굴 흉을 그대로 거친다
@@ -3441,7 +3442,7 @@ function* localCrisis(P, forced) {
   if (i === 2 && P.age >= 15) { const r = yield* fight(P, foe, { lethal: true }); if (!P.alive) return; safe = r.win; }
   else { const r = check(P, i === 1 ? '풍모' : i === 2 ? '반응' : '지략', i === 1 && P.wealth < 5 ? 85 : i === 1 ? 60 : 50, 0, i === 0 ? '도주' : '협상'); safe = r.ok; if (i === 1) P.wealth *= 0.3; }
   if (safe) { say(P, i === 2 && P.age >= 15 ? '우두머리가 쓰러지자 습격대는 끌고 가던 사람들을 버리고 흩어졌다. 숨어 있던 이웃들이 하나둘 나와 내 옷자락의 피를 보았다.' : i === 1 ? (P.age < 15 ? '어른들이 집 안의 돈궤를 통째로 내놓았다. 우두머리가 궤짝을 발로 차 열어 보더니 턱짓을 했다. 무리는 우리 집을 지나쳐 갔다.' : '돈궤를 통째로 내밀었다. 우두머리가 궤짝을 발로 차 열어 보더니 턱짓을 했다. 무리는 우리 식구를 지나쳐 갔다. 살림은 셋에 하나도 채 남지 않았다.') : i === 2 ? '어른들 등 뒤 짚더미에 몸을 묻었다. 횃불이 몇 번 스쳐 갔다. 새벽에야 식구들이 나를 찾아냈다.' : '골목과 담장 틈으로만 걸었다. 추격자의 횃불이 멀어졌다. 식구들 얼굴을 하나하나 세어 보았다. 다 있었다.', 'ok'); /* 값을 치르고 산 목숨과 숨어서 산 목숨이 같은 글이던 것을 고침(2026-12-22 4차 재검수) */ if (i !== 2) moveTo(P, nearPlace(P, 110)); return; }
-  say(P, '길목이 막혔다. 흩어진 식구를 찾아 돌아서는 사이 추격대가 따라붙었다.', 'ng');
+  say(P, i === 1 ? (P.age < 15 ? '어른들이 돈궤를 내놓았지만 우두머리는 궤짝만 실으라 하고 턱으로 사람들을 가리켰다. 돈으로 끝날 일이 아니었다.' : '돈궤를 내밀었다. 우두머리는 궤짝을 수레에 싣게 하고도 칼을 거두지 않았다. 값을 치르고도 길은 열리지 않았다.') : i === 2 && P.age >= 15 ? '우두머리를 꺾지 못했다. 막는 사람이 없어지자 무리가 골목마다 들이닥쳤다.' : '길목이 막혔다. 흩어진 식구를 찾아 돌아서는 사이 추격대가 따라붙었다.', 'ng');
   if (P.R() < 0.3) loseFamily(P, `${f.n}의 칼에`, foe);
   const roll = P.R();
   if (roll < 0.10) { die(P, `${f.n}의 습격을 피하다 목숨을 잃었다`, 'combat'); return; }
@@ -3895,16 +3896,23 @@ LIFE.reveal = reveal;
 const LVN = v => v >= 95 ? 3 : v >= 70 ? 2 : v >= 50 ? 1 : 0;
 // 아이·우둔한 사람은 어른의 속사정까지 꿰뚫어 보지 못한다(2026-12-03): 열 살 아래와 경계선 지능·천치는 짐작까지, 열네 살 아래는 눈치까지
 function factCap(P) { if (P.age < 10 || (P.traits || []).some(t => /^(경계선 지능|천치|멍청함|노망기)$/.test(t.n))) return 1; return P.age < 14 ? 2 : 3; }
+// 깊은 단계 글이 앞 단계에서 본 것을 받아 말하는가: 「향에 쇳내가 섞였다」 다음의 「쇳내는 독초 씨를 볶을 때 나는 냄새다」, 「손바닥 굳은살이 …」 다음의 「쟁기 자루에 박이는 굳은살이다」. 앞 단계 없이는 무엇을 보았는지 알 수 없다
+function leans(a, b) {
+  const s = String(b).split(/(?<=[.!?…])\s+/)[0], top = s.match(/^([가-힣]{2,})(은|는)\s/), end = s.match(/([가-힣]{2,})이다\.$/);
+  return [top, end].some(m => m && String(a).includes(m[1]));
+}
 function scene(P, facts, npc) {
-  const seen = P._seen = new Set(), out = [];
+  const seen = P._seen = new Set(), out = [], clue = [];
   for (const f of facts || []) {
     if (typeof f === 'string') { out.push(f); continue; }
     if (f.k && !cond(P, f.k, npc)) continue;
     let t = f.t;
-    if (f.lv) { let lv = LIFE.V ? LVN(LIFE.V.insight(P, f.by || null)) : 0; lv = Math.min(lv, factCap(P)); const raw = lv; if(!f.witnessed&&!P.knownFacts?.[f.open])lv=Math.min(lv,2); const could3 = lv >= 3 && !!f.lv[3]; if (could3 && P.R() >= 0.35) lv = 2; /* 확신 단계(속사정·정답)는 눈이 밝아도 늘 보이지 않는다. 대개는 눈치 단계에서 멈추고 나머지는 대사와 고르기로 알게 한다(2026-12-09 143세 생: 현경이 되자 장면마다 끝에 「셋째 잔을 먼저 채워 주면 안다」「서신을 둔 사람은 따로 있다」가 답처럼 붙었다) */ const S3 = LIFE._f3 = LIFE._f3 || { n: 0, top: 0 }; if (could3) { S3.n++; if (lv >= 3) S3.top++; } t = null; for (let k = lv; k >= 0; k--) if (f.lv[k]) { t = f.lv[k]; { let j = k; while (j > 1 && f.lv[j - 1] && /^그(?:[ 의는가이를도]|것|게|건|놈|때)/.test(f.lv[j])) j--; if (j < k) t = f.lv.slice(j, k + 1).filter(Boolean).join(" "); } /* 깊은 단계 글이 「그 ~」로 앞 단계를 받으면 앞 단계부터 이어 보인다(2026-12-13: 103줄이 가리킬 말 없이 떴다) */ if (f.open && (k >= (f.at || 1) || (k >= 2 && raw >= (f.at || 1)))) seen.add(f.open); break; } } /* 확신 글은 가려도(숨은 동기를 단정하지 않는다) 눈이 그만큼 밝으면 그 단서로 해 볼 선택지는 열린다. 2026-12-13: 확신 단계 가림 뒤로 셋째 단계에 걸린 선택지 120개가 한 번도 열리지 않았다 */
+    if (f.lv) { let lv = LIFE.V ? LVN(LIFE.V.insight(P, f.by || null)) : 0; lv = Math.min(lv, factCap(P)); const raw = lv; if(!f.witnessed&&!P.knownFacts?.[f.open])lv=Math.min(lv,2); const could3 = lv >= 3 && !!f.lv[3]; if (could3 && P.R() >= 0.35) lv = 2; /* 확신 단계(속사정·정답)는 눈이 밝아도 늘 보이지 않는다. 대개는 눈치 단계에서 멈추고 나머지는 대사와 고르기로 알게 한다(2026-12-09 143세 생: 현경이 되자 장면마다 끝에 「셋째 잔을 먼저 채워 주면 안다」「서신을 둔 사람은 따로 있다」가 답처럼 붙었다) */ const S3 = LIFE._f3 = LIFE._f3 || { n: 0, top: 0 }; if (could3) { S3.n++; if (lv >= 3) S3.top++; } t = null; for (let k = lv; k >= 0; k--) if (f.lv[k]) { t = f.lv[k]; { let j = k; while (j > 1 && f.lv[j - 1] && (/^그(?:[ 의는가이를도]|것|게|건|놈|때)/.test(f.lv[j]) || leans(f.lv[j - 1], f.lv[j]))) j--; if (j < k) t = f.lv.slice(j, k + 1).filter(Boolean).join(" "); } /* 깊은 단계 글이 「그 ~」로 앞 단계를 받으면 앞 단계부터 이어 보인다(2026-12-13: 103줄이 가리킬 말 없이 떴다) */ if (f.open && (k >= (f.at || 1) || (k >= 2 && raw >= (f.at || 1)))) seen.add(f.open); break; } } /* 확신 글은 가려도(숨은 동기를 단정하지 않는다) 눈이 그만큼 밝으면 그 단서로 해 볼 선택지는 열린다. 2026-12-13: 확신 단계 가림 뒤로 셋째 단계에 걸린 선택지 120개가 한 번도 열리지 않았다 */
     else if (f.open) seen.add(f.open);
-    if (t) out.push(t);
+    if (t) { out.push(t); if (f.lv) clue.push({ t, open: f.open }); }
   }
+  // 한자리에서 눈에 들어오는 것은 둘까지. 셋 넷이 한꺼번에 서면 장면이 아니라 조사 기록이 된다. 길을 여는 단서를 먼저 남긴다
+  if (clue.length > 2) for (const c of clue.slice().sort((a, b) => !!b.open - !!a.open).slice(2)) { out.splice(out.indexOf(c.t), 1); if (c.open) seen.delete(c.open); }
   return out.join(' ');
 }
 LIFE.scene = scene;
@@ -6202,7 +6210,7 @@ function* realmGap(P, n, title, opts, per) {
     const ch = P.auto ? (P.R() < 0.6 ? 0 : P.R() < 0.75 ? 1 : 2) : yield { ask: title, text: txt + (opts.fore || ''), options: [n.beast ? ['숨을 죽이고 뒷걸음친다', '짐승이 비켜 줄지도 모른다'] : ['고개를 숙인다', merciless ? '가진 것을 내주어야 할 수도 있다' : '명성이 조금 깎인다'], engOpt(P, '틈을 봐 달아난다', { st: '순발', dc: 50, extra: (gap + 2) * 10 + P.real / 50 + (home ? 10 : 0), lose: '길이 막혀 맞서게 될' }, '순발'), ['그래도 맞선다', '승산이 거의 없다']], who: n };
     if (ch === 0) {
       if (!merciless || P.R() < 0.55) {
-        if (merciless) { const t = Math.round(P.wealth * 0.4); P.wealth -= t; say(P, `무릎을 꿇고 가진 것을 내밀었다${t ? `(${money(t)})` : ''}. ${J(who, '이가')} 코웃음 치며 지나갔다.`, 'ng'); }
+        if (merciless) { const t = Math.round(P.wealth * 0.4); P.wealth -= t; say(P, `무릎을 꿇고 가진 ${t ? J(money(t), '을를') : '것을'} 내밀었다. ${J(who, '이가')} 코웃음 치며 지나갔다.`, 'ng'); }
         else if (n.beast) { say(P, `눈을 내리깔고 한 걸음씩 물러났다. ${J(who, '이가')} 낮게 울더니 몸을 돌렸다.`, 'muted'); return { win: false, retreat: true, outcome: '실패', per }; } /* 짐승 앞에서 물러난 일로 이름이 깎이지 않는다 */
         else say(P, pk(P, [`고개를 숙이고 길을 비켰다. ${J(who, '은는')} 눈길 한 번 주지 않고 지나갔다.`, `포권하고 물러섰다. ${J(who, '이가')} 가볍게 고개를 끄덕였다.`]), 'muted');
         if (home) say(P, '식구 딸린 몸이 물러선 것을 두고 흉보는 사람은 없었다.', 'muted'); else addFame(P, -3); return { win: false, retreat: true, outcome: '실패', per };
@@ -6248,10 +6256,10 @@ function* fightAsk(P, n, title, opts = {}) {
   }
   if (P.hurt >= 2 && !opts.forced && opts.spar) {
     const w = (P.wounds || []).slice().sort((x, y) => y.lv - x.lv)[0];
-    const wt = w ? `${w.part ? w.part + ' ' : ''}${w.k}·${WOUND_LV[w.lv]}, 낫기까지 ${spanText(w.left).replace(/ 요양해야 한다| 아문다/, '').replace(/이면$/, '')}` : '부상';
-    const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `${foeLine(per)} 몸이 성치 않다(${wt}). 지금 싸우면 힘을 다 쓰지 못한다.`, options: [['그래도 맞선다', guessOdds(P, n, per)], ['몸을 사리고 물러선다', '명성이 조금 깎인다']], who: n };
-    if (!P.auto) { say(P, `${foeLine(per)} 몸이 성치 않다(${wt}).`, 'act'); say(P, `▸ ${ch === 1 ? '몸을 사리고 물러선다' : '그래도 맞선다'}`, 'pick'); }
-    if (ch === 1) { addFame(P, -5); say(P, `상처(${wt})가 낫지 않아 싸움을 피했다.`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
+    const wt = w && w.part ? `${w.part}에 입은 상처가 아직 아물지 않았다` : '몸이 아직 성치 않다'; // 괄호로 적은 상태 줄이 아니라 내가 느끼는 말로
+    const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `${foeLine(per)} ${wt}. 지금 싸우면 힘을 다 쓰지 못한다.`, options: [['그래도 맞선다', guessOdds(P, n, per)], ['몸을 사리고 물러선다', '명성이 조금 깎인다']], who: n };
+    if (!P.auto) { say(P, `${foeLine(per)} ${wt}.`, 'act'); say(P, `▸ ${ch === 1 ? '몸을 사리고 물러선다' : '그래도 맞선다'}`, 'pick'); }
+    if (ch === 1) { addFame(P, -5); say(P, `${wt}. 싸움을 피했다.`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   }
   if (!P.auto && P.age >= 12 && !n.intel && (n.realm >= P.realm || n.epithet || n.men) && P.wealth >= 1 && !LIFE.SC) { // 25단계: 장면 싸움이 읽기를 대신한다
     // 23단계: 알아보기는 쓸모가 있어야 한다. 눈썰미로 보거나(돈 안 듦) 근처 사람에게 몇 푼 쥐여 주고 묻는다. 진짜 경지·쓰는 무공·성미·버릇을 알면 이번 싸움이 한결 낫다
@@ -7484,8 +7492,8 @@ function* bondStep(P, sch) { if (P.plan === '폐관'||P.captivity||P.jail) retur
   if (F.length && P.R() < ((c.벗 || 0) ? 0.3 : 0.02)) {
     const f = pk(P, F); f.met = P.year; f.bond += 3 + Math.floor(P.R() * 5); know(P, f);
     if (f.lineY !== P.year) { f.lineY = P.year; const ft = LIFE.friendTalk && P.R() < 0.55 ? LIFE.friendTalk(P, f) : ''; /* 같은 벗과 한 해에 한 장면만 */ say(P, `${(l => { let c = l.filter(x => !(f.lnSeen || []).includes(x)); if (!c.length) { f.lnSeen = []; c = l; } const t = pk(P, c); (f.lnSeen = f.lnSeen || []).push(t); return t; })(P.age < 15 && f.age != null && f.age >= 18 ? [`${J(f.name, '이가')} 찾아와 강호 이야기를 들려주었다`, `${f.name}에게 초식 하나만 보여 달라고 졸랐다`, `${J(f.name, '이가')} 장에서 엿을 사 들고 왔다`] : P.age < 15 || (f.age??28)<15 ? [`${J(f.name, '과와')} 해 질 때까지 냇가에서 놀았다`, `${J(f.name, '과와')} 뒷산에 올라 산딸기를 땄다`, `${J(f.name, '이가')} 몰래 찾아와 곶감을 나눠 먹었다`, `${J(f.name, '과와')} 공터에서 막대기로 칼싸움을 했다`] : [`${J(f.name, '과와')} 술잔을 기울였다`, `${J(f.name, '과와')} 함께 산을 올랐다`, `${J(f.name, '이가')} 찾아와 밤새 이야기를 나눴다`, `${J(f.name, '과와')} 비무로 손을 섞었다`])}.${ft ? ' ' + ft : ''}`, 'bond', P.month); }
-    if (f.rels.includes('벗') && !f.rels.includes('의형제') && f.bond >= 60 && !(f.swornAskY > P.year - 2 * 2 ** Math.min(3, (f.swornAskN || 1) - 1))) { // '벗으로 남는다'면 두 해·네 해·여덟 해 뒤에야 다시 묻는다(2026-12-04 QA: 석 달 내리 물음)
-      f.swornAskY = P.year;
+    if (P.flags.swornY !== P.year && f.rels.includes('벗') && !f.rels.includes('의형제') && f.bond >= 60 && !(f.swornAskY > P.year - 2 * 2 ** Math.min(3, (f.swornAskN || 1) - 1))) { // '벗으로 남는다'면 두 해·네 해·여덟 해 뒤에야 다시 묻는다(2026-12-04 QA: 석 달 내리 물음)
+      f.swornAskY = P.flags.swornY = P.year; // 한 해에 한 사람만 이 말을 꺼낸다
       // 2026-12-09 QA: 「의형제를 맺을까?」 한 줄과 두 갈래뿐이었다. 그 사람이 먼저 말을 꺼내는 장면으로, 살림·다른 의형제·나이 차에 따라 길이 갈린다
       const sworn = relPeople(P, ['의형제']).filter(x => x !== f && x.alive), older = (f.age || P.age) - P.age;
       const lead = pk(P, [`${J(f.name, '이가')} 술잔을 내려놓고 한참 나를 보았다. "우리 사이에 벗이라는 말은 좀 가볍지 않나."`, `밤길을 함께 걷다 ${J(f.name, '이가')} 걸음을 멈췄다. "오래 알고 지내며 마음이 쌓였군. 앞으로도 등을 맡길 사이가 되고 싶다. 형제로 지내자."`, `${J(f.name, '이가')} 낡은 칼집을 풀어 내밀었다. "이걸 너한테 맡기고 싶다. 형제끼리라면."`]);
@@ -7499,7 +7507,7 @@ function* bondStep(P, sch) { if (P.plan === '폐관'||P.captivity||P.jail) retur
       else if (/사당에 술상/.test(pick)) { const cost = Math.min(30, Math.max(1, Math.round(P.wealth * 0.05))); P.wealth -= cost; f.rels.push('의형제'); f.bond += 8; addFame(P, 15); say(P, `사당 앞에 술상을 차리고 향을 피웠다. "한날한시에 나지 못했으나 한날한시에 죽기를 바란다." 구경하던 장꾼들이 그 이야기를 장터에 옮겼다.`, 'big', P.month); addAch(P, '결의형제'); }
       else if (/셋이 함께/.test(pick)) { f.rels.push('의형제'); f.bond += 4; sworn[0].bond += 6; say(P, `${J(sworn[0].name, '이가')} 달려와 셋이 한자리에서 잔을 나눴다. "형제가 하나 늘었구나."`, 'big', P.month); addAch(P, '결의형제'); }
       else if (/형님으로만|아우로/.test(pick)) { f.bond += 5; if (!f.rels.includes('의형제')) f.rels.push('의형제'); say(P, older > 0 ? `${J(f.name, '이가')} 껄껄 웃었다. "형님이든 형제든 같은 말이다." 그날부터 형님이라 불렀다.` : `${J(f.name, '이가')} 머리를 긁적였다. "아우라도 좋소." 그날부터 아우가 하나 생겼다.`, 'big', P.month); }
-      else f.swornAskN = (f.swornAskN || 0) + 1;
+      else { f.swornAskN = (f.swornAskN || 0) + 1; say(P, `지금 이대로도 등을 맡길 수 있다고 했다. ${J(f.name, '은는')} 더 권하지 않았다.`, '', P.month); }
     }
   }
   // 제자
@@ -8012,7 +8020,7 @@ function* npcYear(P) {
   // 원수는 느닷없이 칼을 들고 오지 않는다(2026-12-02): 왜 원수인지, 그가 나를 찾고 있다는 기척이 먼저 온다. 한 해 넘게 지나서 나타난다
   if (foe && P.age >= 15 && !foe.hunting && P.R() < 0.06) {
     foe.hunting = P.year; const fd = foe.feud;
-    say(P, `${fd && fd.t ? `${P.year - fd.y > 0 ? P.year - fd.y + '년 전' : '올해'} 「${fd.t}」 일로 등을 돌린 ` : ''}${J(foe.name, '이가')} 나를 찾아다닌다는 말이 들렸다. ${pk(P, ['객잔 주인이 내 생김새를 묻는 사람이 다녀갔다고 귀띔했다.', '묵는 곳 문설주에 칼끝으로 그은 자국이 하나 생겼다.', '그가 칼을 새로 벼렸다는 소문이 대장간에서 흘러나왔다.'])}`, 'ng');
+    say(P, `${fd && fd.t ? `${P.year - fd.y > 1 ? '몇 해 전' : P.year - fd.y ? '지난해' : '올해'} 나와 척을 진 ` : ''}${J(foe.name, '이가')} 나를 찾아다닌다는 말이 들렸다. ${pk(P, ['객잔 주인이 내 생김새를 묻는 사람이 다녀갔다고 귀띔했다.', '묵는 곳 문설주에 칼끝으로 그은 자국이 하나 생겼다.', '그가 칼을 새로 벼렸다는 소문이 대장간에서 흘러나왔다.'])}`, 'ng');
     return;
   }
   if (foe && P.age >= 15 && foe.hunting && P.year - foe.hunting >= 1 && P.R() < 0.25) {

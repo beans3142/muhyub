@@ -372,7 +372,7 @@ V.hook = function* (P, h, mo) {
   const i = I(), n = h.n, u = h.u || {}, lead = i.recallLine(P, { y: h.y, m: null, from: u.t, pick: null });
   if (h.k === '장물') {
     const val = Math.max(10, Math.round(30 + P.realm * P.realm * 15));
-    const text = `${lead} ${n.role} ${i.J(n.name, '이가')} 찾아왔다. 그때 ${u.giver}에게서 받은 ${u.what}${i.J(u.what, '은는').slice(-1)} 훔친 것이었다. ${u.eat ? '이미 먹어 버린 것을 알고 값을 치르라 한다.' : '내놓으라 한다.'}`;
+    const text = `${lead} ${n.role} ${i.J(n.name, '이가')} 찾아왔다. 그때 ${u.giver}${/^[가-힣]{2,4}$/.test(u.giver) ? '에게서 받은' : '에서 얻은'} ${u.what}${i.J(u.what, '은는').slice(-1)} 훔친 것이었다. ${u.eat ? '이미 먹어 버린 것을 알고 값을 치르라 한다.' : '내놓으라 한다.'}`;
     const per = i.perceive(P, n);
     const C = [
       { t: u.eat ? '사정을 말하고 값을 치른다' : '돌려주고 사정을 말한다', c: '성품', dc: 45, ok: [`wealth-${Math.round(val * 0.5)}`, 'fame+50'], bad: [`wealth-${val}`],

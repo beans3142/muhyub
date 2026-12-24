@@ -240,14 +240,18 @@ const TERRAIN = [
 ];
 const YARD = '사람들이 물러서며 둥글게 자리가 비었다. 숨을 데도 핑계 댈 데도 없다.';
 // 싸움 바로 앞 장면이 말한 자리. 객잔 앞에서 불려 나갔는데 산비탈이고, 뜰에서 목검을 받았는데 골목이던 것을 막는다(2026-12-24 docs/scene-craft.md)
-const SPOT = [[/산길|고개|비탈|벼랑|산문 앞|숲/, ['비탈', '숲', '해', '비', '눈']], [/강가|나루|부두|물가|뱃전|개울/, ['강가', '해', '비']], [/골목/, ['골목', '비']], [/객잔 안|주막 안|술청|탁자/, ['객잔']], [/뜰|마당|연무장|장터|저잣거리|비무대|(?:대|단) 위|(?:문|객잔|집) 앞|들판|길을 막/, ['해', '비', '눈']], [/방 안|대청|동굴|창고|감방|신궁|처소|구덩이/, []]];
+const SPOT = [[/소나무 아래|솔밭/, ['해', '비', '눈']], [/뒷담|담을 넘|지붕/, ['비', '눈']], [/산길|고개|비탈|벼랑|산문 앞|숲/, ['비탈', '숲', '해', '비', '눈']], [/강가|나루|부두|물가|뱃전|개울/, ['강가', '해', '비']], [/골목/, ['골목', '비']], [/객잔 안|주막 안|술청|탁자/, ['객잔']], [/뜰|마당|연무장|장터|저잣거리|비무대|투기장|(?:대|단) 위|(?:문|객잔|집) 앞|들판|길을 막/, ['해', '비', '눈']], [/방 안|대청|동굴|창고|감방|신궁|처소|구덩이/, []]];
 function justSeen(P) { const l = LIFE._seenAsk; return l && l.P === P && l.y === P.year && l.m === P.month ? l.t : ''; }
-function spotOf(P) { const t = justSeen(P).replace(/"[^"]*"/g, ''), hit = SPOT.filter(([re]) => re.test(t)); return hit.length ? new Set(hit.flatMap(h => h[1])) : null; }
+// 물음과 싸움 사이에 적힌 두 줄(「사흘째 밤, 지붕 위에서 기와 밟는 소리가 났다」)도 함께 본다
+function ground(P) { const L = P.card && P.card.lines || []; return `${justSeen(P)} ${L.slice(-2).map(x => typeof x.t === 'string' ? x.t.replace(/<[^>]+>/g, ' ') : '').join(' ')}`.replace(/"[^"]*"/g, ''); }
+const NIGHT = /한밤|밤중|깊은 밤|[ ]밤[,이에 ]|새벽|횃불|달빛|등불|자정|삼경/;
+function spotOf(P) { const t = ground(P), hit = SPOT.filter(([re]) => re.test(t)); return hit.length ? new Set(hit.flatMap(h => h[1])) : null; }
 function terrainOf(P, n, opts) {
   if (opts.spar || opts.indoor || n.beast && P.R() < 0.5) return null; // 철창·방 안 싸움에는 하늘도 비탈도 없다(opts.indoor)
   const pl = (G.PLACES2 || {})[P.place] || {}, i = I(), me = (i.mainArt(P) || { def: { k: '권' } }).def.k, fl = n.wk || (n.arts && n.arts[0]) || (/검|도|창|칼/.test(n.role || '') ? '검' : '도');
   const spot = spotOf(P);
-  const l = TERRAIN.filter(t => (spot ? spot.has(t.k) : !t.t || t.t.test(pl.t || '')) && (!t.when || t.when(P)) && (!t.need || t.need(me, fl)) && !(t.k === '객잔' && !opts.inn && P._tplAt !== '객잔' && !spot) && !(opts.battle && ['골목', '해'].includes(t.k))); // 객잔은 객잔에서 벌어진 싸움에만(opts.inn). 장터·장원·산채 난전에 '객잔 안이다'가 붙었다. 사문 외원을 지키는 밤 싸움은 골목도 해 질 녘도 아니다(2026-12-13 QA)
+  const night = NIGHT.test(ground(P));
+  const l = TERRAIN.filter(t => !(night && t.k === '해') && (spot ? spot.has(t.k) : !t.t || t.t.test(pl.t || '')) && (!t.when || t.when(P)) && (!t.need || t.need(me, fl)) && !(t.k === '객잔' && !opts.inn && P._tplAt !== '객잔' && !spot) && !(opts.battle && ['골목', '해'].includes(t.k))); // 객잔은 객잔에서 벌어진 싸움에만(opts.inn). 장터·장원·산채 난전에 '객잔 안이다'가 붙었다. 사문 외원을 지키는 밤 싸움은 골목도 해 질 녘도 아니다(2026-12-13 QA)
   return l.length ? l[Math.floor(P.R() * l.length)] : null;
 }
 // 곁의 사람이 같은 사문 사형제인가

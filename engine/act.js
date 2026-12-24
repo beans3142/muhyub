@@ -124,7 +124,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (!sp) return;
   if (typeof sp === 'function') sp = sp(ctx);
   if (!sp) return;
-  const text = S.render(ctx, sp.open);
+  const text = S.render(ctx, sp.open), shown = text || (depth ? ctx._tail || '' : ''); // 시작 글이 없는 갈림길은 방금 본 것을 붙들고 묻는다(빈 글에 선택지만 서던 것)
   const opts = (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx)));
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
@@ -142,12 +142,12 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   let i = 0;
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
-    i = yield { stake: 2, ask: title, gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
+    i = yield { stake: 2, ask: title, gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
       npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;
   const o = opts[i];
-  I().say(P, text, '', month);
+  if (text) I().say(P, text, '', month);
   if (opts.length > 1) I().say(P, `▸ ${slots(ctx, o.t)}`, 'pick', month);
   let st = '성공';
   if (o.c) { const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); st = r.stage; }
@@ -157,6 +157,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   const res = o.res(ctx, good, st) || {};
   const body = S.render(ctx, res.beats);
   const cls = res.cls || (good ? 'ok' : 'ng');
+  ctx._tail = body;
   if (body && res.pre) { yield* hold(P, ctx, t, h, sp, month, body, res.pre); I().say(P, body, '', month); }
   else if (body) { I().say(P, body, cls, month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln && ln.cls === cls) ln.full = true; } // 손으로 짠 결과는 결과 창이 가운데를 접지 않는다(v2 resultSeq)
   const on = ctx.cast[o.on || sp.main || h.main || 'cousin'] || null;
