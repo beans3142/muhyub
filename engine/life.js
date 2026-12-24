@@ -9933,7 +9933,8 @@ function* year(P) {
         if (LIFE.F) { yield* park(LIFE.F.year(P)); if (!P.alive) return; }
         for (let rr = 2; rr <= P.realm; rr++) if (P.flags['react' + rr] && P.flags['react' + rr] !== true && P.year >= P.flags['react' + rr]) { P.flags['react' + rr] = true; yield* realmReaction(P, rr); if (!P.alive) return; } } }
     if (closedTpl[mo]) { yield* runTpl(P, closedTpl[mo], mo); if (!P.alive) return; }
-    const moList = plan[mo] || [];
+    const moList = (plan[mo] || []).slice().sort((a, b) => (a === 'd:v2') - (b === 'd:v2')); /* 큰 사건 장면은 그 달의 맨 끝에 온다. 장면 뒤에 다른 갈림길이 겹치지 않게(v2_gate G5b) */
+    const v2Mo = () => !!(P.v2 && P.v2.sceneMo === P.year + '-' + mo) || !!(P._askM && P._askM.k === P.year * 13 + mo && P._askM.n >= 3); // 큰 장면이 왔거나 갈림길이 셋 찬 달
     for (let fi = 0; fi < moList.length; fi++) {
       const f = moList[fi];
       if (fi > 0) { const Ls = card(P).lines; let hi = 0; for (let q = Ls.length - 1; q >= 0 && q >= Ls.length - 40; q--) if (Ls[q].m && Ls[q].cls !== 'world' && Ls[q].m > hi) hi = Ls[q].m; if (hi > mo && hi <= 12) { plan[hi] = (plan[hi] || []).concat(moList.slice(fi)); break; } } // 앞 일이 다음 달로 넘어갔으면 남은 일은 그 달로
@@ -9945,7 +9946,7 @@ function* year(P) {
           const pass = held ? (P.jail && f === 'd:jail') : (hostile || (f === 'd:v2' && LIFE.V2ONCHAIN && LIFE.V2ONCHAIN(P))); // 내 땅·내 문파가 겪는 큰 서브 스토리는 싸움터에 나가 있어도 온다(2026-12-13 QA: 빙궁 아래 마을 장면이 전선에 나간 해에 버려졌다)
           if (!pass) { if (typeof f === 'string' && f.startsWith('follow:') && fuOf[f.slice(7)]) P.followUps = (P.followUps || []).concat(fuOf[f.slice(7)]); continue; }
         } }
-      if (typeof f === 'string' && YEAR_SIDE.has(f) && ((P._askM && P._askM.k === P.year * 13 + mo && P._askM.n >= MONTH_SIDE_CAP) || (P.v2 && P.v2.sceneMo === P.year + '-' + mo))) { if (mo < 12) (plan[mo + 1] = plan[mo + 1] || []).push(f); continue; } /* 한 달에 갈림길이 몰리거나 큰 사건 장면이 이미 온 달이면 곁가지 칸은 다음 달로 미룬다(v2_gate G5a·G5b) */
+      if (mo < 12 && f !== 'd:v2' && f !== 'fitFac' && !(f && typeof f === 'object' && HUNT_HOOKS.includes(f.k)) && ((typeof f === 'string' && YEAR_SIDE.has(f) && P._askM && P._askM.k === P.year * 13 + mo && P._askM.n >= MONTH_SIDE_CAP) || v2Mo())) { (plan[mo + 1] = plan[mo + 1] || []).push(f); continue; } /* 곁가지 칸은 그달에 이미 두 번 물었으면, 다른 일(찾아오는 칼·사문 습격·큰 장면은 빼고)은 큰 장면이 왔거나 세 번 물은 달이면 다음 달로 미룬다(v2_gate G5a·G5b) */
       if (typeof f === 'string' && YEAR_SIDE.has(f) && P._askN && P._askN.y === P.year && (LIFE.EVX ? LIFE.EVX.slotSkip(P, f, (LIFE.TR && LIFE.TR.cap(P)) || YEAR_ASK_CAP) : P._askN.n >= ((LIFE.TR && LIFE.TR.cap(P)) || YEAR_ASK_CAP))) continue; /* 수련 중에는 곁가지 갈림길을 한 해 세 번까지만(2026-12-14) */ // 이미 고를 일이 많았던 해에는 곁가지 사건을 건너뛴다(피로)
       if (!closed && P.plan === '폐관' && f !== 'path' && !(f === 'd:v2' && LIFE.V2ORDER && LIFE.V2ORDER(P)) && !(typeof f === 'string' && f.startsWith('follow:')) && !(f && typeof f === 'object' && f.k)) continue; // 이어지던 일(후속·인연의 떡밥)은 문을 걸기 전에 마저 치른다 // 한 해 중간에 문을 걸었으면 남은 달의 바깥일은 오지 않는다
       if (f && typeof f === 'object' && f.k) { P.hooks = P.hooks.filter(x => x !== f); yield* hookEvent(P, f, mo); if (!P.alive) return; continue; }
@@ -9981,6 +9982,7 @@ function* year(P) {
     if (!shut() && !away) { yield* leadStep(P); if (!P.alive) return; }
     // 소문. 붐비는 해의 소문은 미뤄 둔다(아직 살아 있으면 이듬해 같은 달에 닿는다)
     if (P.rumorQueue.length) P.rumorQueue = P.rumorQueue.filter(x => !(x.until < P.year * 12 + mo)); // 철 지난 소문은 버린다
+    if (v2Mo() && mo < 12) for (const r of P.rumorQueue) if (r.month === mo) r.month = mo + 1; // 큰 사건 장면이 왔거나 갈림길이 찬 달에 들은 소문은 다음 달로
     for (const r of shut() || (P.chain && !P.chain.paused) || (P._askN && P._askN.y === P.year && P._askN.n >= YEAR_ASK_CAP) ? [] : P.rumorQueue.filter(x => x.month === mo)) { P.rumorQueue.splice(P.rumorQueue.indexOf(r), 1); yield* rumorHear(P, r); if (!P.alive) return; }
     // 사슬·소문 쫓기(달마다 조금씩)
     for (const th of shut() || away ? [] : P.threads.slice()) {
@@ -9990,8 +9992,8 @@ function* year(P) {
     recover(P, 1);
     if (P.preg && LIFE.LOVE) { yield* LIFE.LOVE.pregMonth(P, mo); if (!P.alive) return; } // 잉태·해산은 폐관·연계·옥중에도 달마다 흐른다(2026-12-09)
     const busy = shut() || !!(P.chain && !P.chain.paused) || !!P.captivity || !!P.jail; // 23단계: 연계 이야기 동안에는 달의 잔일도 쉰다. 한 해 중간에 갇혀도 마찬가지
-    if (P.age >= 16 && !busy) { yield* loveStep(P, sch); if (!P.alive) return; }
-    if (P.age >= 8 && !busy) { yield* bondStep(P, sch); if (!P.alive) return; }
+    if (P.age >= 16 && !busy && !v2Mo()) { yield* loveStep(P, sch); if (!P.alive) return; }
+    if (P.age >= 8 && !busy && !v2Mo()) { yield* bondStep(P, sch); if (!P.alive) return; }
     if (P.rpWant && LIFE.RP && !busy && !P.captivity && !P.jail) { yield* LIFE.RP.visitNow(P); if (!P.alive) return; } // 인연 탭에서 고른 「찾아간다」(engine/rapport.js)
     // 달의 칸 사건
     const spilt = (() => { const Ls = card(P).lines; for (let q = Ls.length - 1; q >= 0 && q >= Ls.length - 40; q--) if (Ls[q].m && Ls[q].cls !== 'world' && Ls[q].m > mo) return true; return false; })(); // 이 달의 일이 다음 달까지 이어졌으면 이 달 몫의 일은 더 고르지 않는다
