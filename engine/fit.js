@@ -89,6 +89,8 @@ E.woundOffers = function (P) {
     if (k === 'task') { treatWound(P, 0.45, `${J(name, '이가')} 고쳐 주는 값으로 돈 대신 부탁을 걸었다. "다 나으면 내 약초밭을 노리는 자들을 쫓아 주게." 손이 빨랐다.`); const n = I().makeNpc(P, name, [-9, -9]); n.realm = 0; I().meet(P, n, '은인'); I().addHook(P, { k: '연', n, due: P.year + 1 + Math.floor(P.R() * 3), why: `${name}에게 진 치료의 빚` }); return; }
     treatWound(P, 0.35, `${J(name, '이가')} 상처를 고치다 말고 혀를 찼다. "몸이 오래 막혀 있었군." 상처와 함께 묵은 혈까지 풀어 주었다. 일어서니 몸이 다치기 전보다 가벼웠다.`); I().grow(P, '회복', 0.06); I().grow(P, '체력', 0.03);
   }
+  // 짐에 든 금창약·호심단(v2/engine/bag.js)
+  if (LIFE.BAG && ok1('bag')) { const m = LIFE.BAG.list(P).find(x => x.g === (w.k === '내상' ? 'hosim' : 'geumchang')); if (m) out.push({ n: `지니고 있던 ${J(m.n, '을를')} 쓴다`, hint: '돈도 걸음도 들지 않는다', go: function* () { mark('bag'); yield* LIFE.BAG.use(P, m.id); } }); }
   // 소속에 묶인 몸이면 바깥 의원을 찾아 나서지 않는다. 소속 안의 의료 처소에 몸을 맡긴다. 처소 이름은 소속마다 다르다(2026-12-02)
   const og = LIFE.orgBound && LIFE.orgBound(P) && I().facDef(P.member.fid);
   if (og && ok1('doc')) { const hall = medHall(og), doc0 = medDoc(og); out.push({ n: `${hall}에 몸을 맡긴다`, hint: big ? `${I().J(doc0, '이가')} 돌본다. 이 정도 상처를 다룰 수 있을지는 모르겠다` : `${I().J(doc0, '이가')} 돌본다. 돈은 들지 않는다`, go: function* () {

@@ -39,6 +39,8 @@
 | knowledge | [docs/kb/testing-release.md](../../../docs/kb/testing-release.md) | 검증과 배포 | — |
 | knowledge | [docs/kb/world-and-events.md](../../../docs/kb/world-and-events.md) | 세계와 사건 | — |
 | design-reference | [docs/killstar-research.md](../../../docs/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
+| design-reference | [docs/lead-events.md](../../../docs/lead-events.md) | 주연 이야기 작법과 대본 형식 | — |
+| design-reference | [docs/lead-plan.md](../../../docs/lead-plan.md) | 주연 개편 작업 순서 | — |
 | design-reference | [docs/left-2026-12-17.md](../../../docs/left-2026-12-17.md) | 남은 일 (2026-12-17, 생 정독 루프) | — |
 | design-reference | [docs/life-titles-system.md](../../../docs/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
 | design-reference | [docs/p1-combat.md](../../../docs/p1-combat.md) | 단계 1. 전투력 체계 | — |
@@ -84,6 +86,7 @@
 | design-reference | [docs/qa/ledger.md](../../../docs/qa/ledger.md) | QA 발견 누적 목록 (겹침 판정 원장) | — |
 | design-reference | [docs/realm-baseline.md](../../../docs/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
 | design-reference | [docs/research-community.md](../../../docs/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |
+| design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/status-system.md](../../../docs/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |
 | historical-plan | [docs/superpowers/plans/2026-12-03-realm-mastery.md](../../../docs/superpowers/plans/2026-12-03-realm-mastery.md) | 경지 숙련과 생사경 구현 계획 | — |
@@ -99,6 +102,7 @@
 | design-reference | [docs/v2-cast-150.md](../../../docs/v2-cast-150.md) | ver 2 주요 등장인물: 1490~1639년 | world |
 | design-reference | [docs/v2-clans.md](../../../docs/v2-clans.md) | ver 2 세가: 오대세가 밖의 집안들 | world |
 | design-reference | [docs/v2-depth-rebalance.md](../../../docs/v2-depth-rebalance.md) | v2 경험·관계·성장 개편 | — |
+| design-reference | [docs/v2-economy.md](../../../docs/v2-economy.md) | 강호의 경제 | — |
 | design-reference | [docs/v2-elixirs-beasts.md](../../../docs/v2-elixirs-beasts.md) | ver 2 영약, 영물, 방술 | cultivation |
 | contract | [docs/v2-event-types.md](../../../docs/v2-event-types.md) | ver 2 사건 분류와 원정 묶음 | events |
 | design-reference | [docs/v2-forces.md](../../../docs/v2-forces.md) | ver 2 세력의 짜임과 땅 (1490년 기준) | world |

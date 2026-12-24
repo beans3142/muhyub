@@ -417,7 +417,7 @@ reg('benefactor', 0.6, P => P.age >= 16 ? P.bonds.filter(n => alive(n) && (has(n
   const repayment=(n.mem||[]).filter(e=>e.k==='helpMe').at(-1);
   const text = `${n.name}. ${how ? `${how.replace(/「[^」]+」 일로 /, '').replace(/\.?$/, '.')} ` : ''}${repayment ? '그때 받은 도움을 아직 제대로 갚지 못했다.' : (n.iowe || 0) > 0 ? '그 사람에게 진 빚이 아직 남아 있다.' : '은혜를 입은 뒤로 제대로 찾아뵌 적이 없다.'}`;
   yield* scene(P, '은인에게 안부', text, n, [
-    { t: '선물을 들고 직접 찾아간다', h: () => i.money(c), w: 1, need: P => P.wealth >= c + 0.3, go: function* (P, n) { P.wealth -= c; const item = pk(P, ['좋은 술 한 병', '이름난 차 한 봉', '약재 한 꾸러미', '비단 한 필']); say(P, `${J(item, '을를')} 들고 찾아갔다. ${J(n.name, '이가')} 문밖까지 나와 맞았다. ${quote(P, n, ['이런 걸 왜 들고 왔소. …앉으시오.', '이런 걸 왜 들고 와. …앉아라.', '이런 걸 다… 앉으십시오.'])}`, 'ok'); if ((n.iowe || 0) > 0) n.iowe--; RP.note(P, n, 'gift', { item: item.replace(/ 한 .+$/, '') }); yield* fx(P, ['bond+8'], n); } },
+    { t: '선물을 들고 직접 찾아간다', h: () => LIFE.ECON ? '' : i.money(c), w: 1, need: P => LIFE.ECON ? LIFE.ECON.canGift(P) : P.wealth >= c + 0.3, go: function* (P, n) { if (LIFE.ECON) { /* 짐에 든 것이나 가는 길에 산 것을 건넨다. 받았을 때만 빚을 던다 */ if ((yield* LIFE.ECON.gift(P, n, `${J(n.name, '이가')} 문밖까지 나와 맞았다. `)) && (n.iowe || 0) > 0) n.iowe--; yield* fx(P, ['bond+3'], n); return; } P.wealth -= c; const item = pk(P, ['좋은 술 한 병', '이름난 차 한 봉', '약재 한 꾸러미', '비단 한 필']); say(P, `${J(item, '을를')} 들고 찾아갔다. ${J(n.name, '이가')} 문밖까지 나와 맞았다. ${quote(P, n, ['이런 걸 왜 들고 왔소. …앉으시오.', '이런 걸 왜 들고 와. …앉아라.', '이런 걸 다… 앉으십시오.'])}`, 'ok'); if ((n.iowe || 0) > 0) n.iowe--; RP.note(P, n, 'gift', { item: item.replace(/ 한 .+$/, '') }); yield* fx(P, ['bond+8'], n); } },
     { t: '안부 서신을 보낸다', w: 0.8, go: function* (P, n) { { const up = (n.age || 30) >= P.age + 8, dn = (n.age || 30) <= P.age - 8, k = n.letN = (n.letN || 0) + 1; /* 아랫사람에게서도 「몸 아껴라」가 여섯 번 같은 글로 왔다(2026-12-16 정독) */
       const L = up ? ['"잘 지내니 됐다. 몸 아껴라."', '"네 글씨가 많이 늘었구나. 걱정은 접어 두마."', '"나는 그럭저럭 지낸다. 너나 끼니 거르지 마라."'] : dn ? ['"보내 주신 글, 몇 번이고 읽었습니다."', '"덕분에 잘 지냅니다. 한번 찾아뵙겠습니다."', '"요즘 배운 것을 적어 올립니다. 틀린 데가 있으면 짚어 주십시오."'] : ['"그쪽도 무탈하다니 다행이다. 언제 술이나 하자."', '"바쁘다더니 서신은 보내네. 반갑다."', '"여긴 별일 없다. 너도 별일 없기를."'];
       say(P, `${k === 1 ? '서신 한 장을 보냈다. 한 달 뒤 짧은 답이 왔다.' : pk(P, ['또 서신을 띄웠다. 답이 왔다.', '인편에 안부를 실어 보냈다. 돌아온 글은 짧았다.', '서신을 주고받은 지도 여러 해다. 이번 답은 이랬다.'])} ${L[(k - 1) % L.length]}`, 'bond'); } yield* fx(P, ['bond+2'], n); } },
@@ -636,7 +636,7 @@ const ACTS = [
   { k: 'guide', t: '함께 수련하며 내가 아는 것을 가르친다', need: (P,n) => P.arts.length>0 && P.realm>=(n.realm||0) && P.age>=12 && P.hurt<2 },
   { k: 'teach', t: '가르침을 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.arts.length > 0 },
   { k: 'spar', t: '비무를 청한다', need: (P, n) => (n.realm || 0) >= 1 && P.realm >= 1 && P.age >= 12 && (P.hurt || 0) < 2 && !has(n, ['아버지', '어머니', '배우자']) },
-  { k: 'gift', t: '선물을 건넨다', need: P => P.wealth >= 0.8 },
+  { k: 'gift', t: '선물을 건넨다', need: P => LIFE.ECON.canGift(P) },
   { k: 'ask', t: '부탁을 한다', need: (P, n) => (n.bond || 0) >= 30 },
   { k: 'confide', t: '속을 털어놓는다', need: (P, n) => (n.bond || 0) >= 25 && P.age >= 14 },
   // 관계마다 다른 동사(v3 설계 5.1). 그 관계가 있을 때만 보인다.
@@ -813,11 +813,7 @@ function* doAct(P, n, k, lead0) {
   } else if (k === 'spar') {
     say(P, `${open}비무를 청했다.`, 'bond'); yield* spar(P, n, '찾아가 청한 비무'); if (P.alive) yield* fx(P, ['bond+2'], n);
   } else if (k === 'gift') {
-    const c = Math.max(0.5, Math.round(P.wealth * 0.05 * 100) / 100), lk = n.likes;
-    const item = lk && P.R() < 0.6 ? lk : pk(P, ['좋은 술 한 병', '이름난 차 한 봉', '비단 한 필', '손수 고른 단도', '약재 한 꾸러미']), hit = lk && item === lk;
-    P.wealth -= c; RP.note(P, n, 'gift', { item: item.replace(/ 한 .+$/, '') });
-    say(P, `${open}${J(item, '을를')} 건넸다. ${hit ? `${J(n.name, '이가')} 눈을 크게 떴다. ${quote(P, n, ['내가 이걸 좋아하는 걸 어찌 알았소?', '내가 이거 좋아하는 거 어떻게 알았냐?', '제가 이걸 좋아하는 걸 어찌 아셨습니까?'])}` : `${J(n.name, '이가')} 웃으며 받았다.`}`, hit ? 'ok' : 'bond');
-    yield* fx(P, [hit ? 'bond+10' : 'bond+5'], n); if (hit) know(n);
+    yield* LIFE.ECON.gift(P, n, open);
   } else if (k === 'ask') {
     const rich = /상인|행수|주인|객주|대행수/.test(n.role || '') || (n.wealth || 0) > P.wealth;
     if (rich && P.R() < 0.6) { const v = Math.max(1, Math.round(1 + P.wealth * 0.1)); P.wealth += v; n.iowe = (n.iowe || 0) + 1; RP.note(P, n, 'helpMe', { t: '찾아가 한 부탁' }); say(P, `${open}어렵게 돈 이야기를 꺼냈다. ${J(n.name, '이가')} 말없이 ${i.money(v)}을 내주었다. "갚을 생각은 천천히 해라."`, 'ok'); }

@@ -1559,6 +1559,8 @@ const Game = {
         if (this.run !== run) return;
         r = gen.next(res); continue;
       }
+      // 가게와 선물(v2/market.js): 진열을 보여 주고 고른 행동을 돌려준다. 자동·빨리 감기면 엔진이 고른다
+      if (r.value && r.value.market) { let res = null; if (!this.auto && window.Market && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Market.show(r.value.market, P); } if (this.run !== run) return; r = gen.next(res); continue; }
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
         const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = new Set(P.log.flatMap(c=>c.lines||[]));
