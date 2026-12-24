@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `b1c1a3dafff00932b8fcb1b94ad1687ab59387e6c4255aefeaba446f951d6680`
+런타임 지문: `15a9c754924f155df709cc6d48d75c1260a15df3cdb2139d8259f4b702bee19c`
 
 ## 도메인별 핵심 경로
 
@@ -966,13 +966,13 @@ base: `(없음)`
 | [data/evl/tradeb.js](../../../data/evl/tradeb.js) | 65 | v2/index.html #203 |
 | [data/evl/tradeb_artist.js](../../../data/evl/tradeb_artist.js) | 1433 | v2/index.html #214 |
 | [data/evl/tradeb_cook.js](../../../data/evl/tradeb_cook.js) | 1316 | v2/index.html #205 |
-| [data/evl/tradeb_cult.js](../../../data/evl/tradeb_cult.js) | 1 | v2/index.html #216 |
+| [data/evl/tradeb_cult.js](../../../data/evl/tradeb_cult.js) | 417 | v2/index.html #216 |
 | [data/evl/tradeb_doctor.js](../../../data/evl/tradeb_doctor.js) | 1347 | v2/index.html #207 |
 | [data/evl/tradeb_fangshi.js](../../../data/evl/tradeb_fangshi.js) | 1005 | v2/index.html #211 |
-| [data/evl/tradeb_geomancer.js](../../../data/evl/tradeb_geomancer.js) | 1011 | v2/index.html #212 |
+| [data/evl/tradeb_geomancer.js](../../../data/evl/tradeb_geomancer.js) | 1235 | v2/index.html #212 |
 | [data/evl/tradeb_herb.js](../../../data/evl/tradeb_herb.js) | 1126 | v2/index.html #208 |
 | [data/evl/tradeb_merchant.js](../../../data/evl/tradeb_merchant.js) | 1539 | v2/index.html #204 |
-| [data/evl/tradeb_mudang.js](../../../data/evl/tradeb_mudang.js) | 1108 | v2/index.html #210 |
+| [data/evl/tradeb_mudang.js](../../../data/evl/tradeb_mudang.js) | 1266 | v2/index.html #210 |
 | [data/evl/tradeb_poison.js](../../../data/evl/tradeb_poison.js) | 385 | v2/index.html #209 |
 | [data/evl/tradeb_sorc.js](../../../data/evl/tradeb_sorc.js) | 317 | v2/index.html #213 |
 | [data/evl/tradeb_thief.js](../../../data/evl/tradeb_thief.js) | 1217 | v2/index.html #206 |
@@ -1335,6 +1335,7 @@ base: `(없음)`
 | [tools/check_scene_flow.cjs](../../../tools/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |
 | [tools/check_scene_lines.js](../../../tools/check_scene_lines.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_scenes.js](../../../tools/check_scenes.js) | 47 | 직접 src 목록 없음 |
+| [tools/check_speaker.cjs](../../../tools/check_speaker.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/check_speech.js](../../../tools/check_speech.js) | 51 | 직접 src 목록 없음 |
 | [tools/check_startup.js](../../../tools/check_startup.js) | 28 | 직접 src 목록 없음 |
 | [tools/check_status_report.cjs](../../../tools/check_status_report.cjs) | 3 | 직접 src 목록 없음 |
