@@ -9912,7 +9912,7 @@ function* year(P) {
           const pass = held ? (P.jail && f === 'd:jail') : (hostile || (f === 'd:v2' && LIFE.V2ONCHAIN && LIFE.V2ONCHAIN(P))); // 내 땅·내 문파가 겪는 큰 서브 스토리는 싸움터에 나가 있어도 온다(2026-12-13 QA: 빙궁 아래 마을 장면이 전선에 나간 해에 버려졌다)
           if (!pass) { if (typeof f === 'string' && f.startsWith('follow:') && fuOf[f.slice(7)]) P.followUps = (P.followUps || []).concat(fuOf[f.slice(7)]); continue; }
         } }
-      if (typeof f === 'string' && YEAR_SIDE.has(f) && P._askM && P._askM.k === P.year * 13 + mo && P._askM.n >= MONTH_SIDE_CAP) { if (mo < 12) (plan[mo + 1] = plan[mo + 1] || []).push(f); continue; } /* 한 달에 갈림길이 몰리면 곁가지 칸은 다음 달로 미룬다(v2_gate G5a: 한 달 셋 이하) */
+      if (typeof f === 'string' && YEAR_SIDE.has(f) && ((P._askM && P._askM.k === P.year * 13 + mo && P._askM.n >= MONTH_SIDE_CAP) || (P.v2 && P.v2.sceneMo === P.year + '-' + mo))) { if (mo < 12) (plan[mo + 1] = plan[mo + 1] || []).push(f); continue; } /* 한 달에 갈림길이 몰리거나 큰 사건 장면이 이미 온 달이면 곁가지 칸은 다음 달로 미룬다(v2_gate G5a·G5b) */
       if (typeof f === 'string' && YEAR_SIDE.has(f) && P._askN && P._askN.y === P.year && (LIFE.EVX ? LIFE.EVX.slotSkip(P, f, (LIFE.TR && LIFE.TR.cap(P)) || YEAR_ASK_CAP) : P._askN.n >= ((LIFE.TR && LIFE.TR.cap(P)) || YEAR_ASK_CAP))) continue; /* 수련 중에는 곁가지 갈림길을 한 해 세 번까지만(2026-12-14) */ // 이미 고를 일이 많았던 해에는 곁가지 사건을 건너뛴다(피로)
       if (!closed && P.plan === '폐관' && f !== 'path' && !(f === 'd:v2' && LIFE.V2ORDER && LIFE.V2ORDER(P)) && !(typeof f === 'string' && f.startsWith('follow:')) && !(f && typeof f === 'object' && f.k)) continue; // 이어지던 일(후속·인연의 떡밥)은 문을 걸기 전에 마저 치른다 // 한 해 중간에 문을 걸었으면 남은 달의 바깥일은 오지 않는다
       if (f && typeof f === 'object' && f.k) { P.hooks = P.hooks.filter(x => x !== f); yield* hookEvent(P, f, mo); if (!P.alive) return; continue; }
