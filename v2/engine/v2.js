@@ -78,7 +78,7 @@ function castPeer(P, X, b) {
   rc[q.id] = P.year;
   b.name = q.name; b.v2id = q.id; b.v2peer = true; b.peer = true; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n;
   if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
-  for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(q.name);
+  for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && typeof l.t === 'string' && l.t.includes(old)) l.t = swapName(l.t, old, q.name);
 }
 // 도가·불가 문파의 고정 인물 사형제도 그 산에서는 도호·법명으로 부른다(2026-12-15 사용자). 속명은 b.secular에 두고 그림은 속명으로 찾는다.
 // 이름 끝 받침이 속명과 같은 도호를 골라 조사가 어긋나지 않게 하고, 그 뒤 글에 나오는 속명은 도호로 바꿔 쓴다(P.v2.dharmaOf)
@@ -92,7 +92,7 @@ function peerDharma(P) {
     for (let i = 0; i < 12; i++) { const t = { name: b.name, sex: b.sex, fid: b.fid }; LIFE.sectKinName(P, t, b.role || '같은 반 사형'); if (t.name === b.name) break; const free = t.name !== P.dharma && !(P.bonds || []).some(x => x !== b && x.name === t.name); /* 내 도호와 같은 이름은 주지 않는다(2026-12-15 QA: 도청하가 내 도호 「옥화」를 받았다) */ if (!free) continue; if (!best) best = t; if (hasJong(t.name.slice(-1)) === hasJong(b.name.slice(-1))) { best = t; break; } }
     if (!best) continue;
     const old = b.name; b.secular = old; b.name = best.name; if (best.dharmaGen != null) b.dharmaGen = best.dharmaGen; map[old] = best.name;
-    for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(best.name);
+    for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = swapName(l.t, old, best.name);
   }
 }
 // 어릴 적 동무·사문 동료 자리는 만들어지는 그때 고정 인물로 앉힌다. 물음에 「갈비천」으로 나온 동무가 해가 바뀐 뒤 기록에서 「나한웅」으로 바뀌었다(2026-12-15 정독)
@@ -108,7 +108,7 @@ function fixNames(P) {
     const taken = x => !x || x === P.dharma || (P.bonds || []).some(o => o !== b && o.name === x);
     let nm = null; for (let k = 0; k < 8 && taken(nm); k++) nm = freshDharma(P, b) || freshName(P, b.name); if (taken(nm)) continue;
     alias[b.name] = nm; const old = b.name; b.name = nm;
-    for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = l.t.split(old).join(nm);
+    for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && l.cls !== 'world' && typeof l.t === 'string' && l.t.includes(old)) l.t = swapName(l.t, old, nm);
   }
 }
 // 한 생에 같은 문장이 거듭 나오면 말을 바꾸고, 너무 잦으면 줄인다(v1 요약 줄이 백 년 동안 그대로 되풀이되지 않게)
@@ -140,6 +140,8 @@ function nameIn(t, n) {
   const re = NAME_RE[n] = NAME_RE[n] || new RegExp(`(?<![가-힣])${n}(?:이|가|은|는|을|를|과|와|의|에게|도|만|께|에서|이다|이었다|이라|이여|아|야|으로|로|에|께서|처럼|하고|이나|나|부터|까지|조차|마저|뿐|보다|한테|이란|란|이며|며|이고|고)?(?![가-힣])`);
   return re.test(t);
 }
+// 이름은 낱말째로만 바꾼다. 글자째 바꾸면 더 긴 이름 속의 같은 글자까지 바뀌어 「남궁명평」이 「남소영평」이 되었다(원장 L-A111)
+function swapName(t, old, nm) { nameIn('', old); return t.replace(new RegExp(NAME_RE[old].source, 'g'), m => nm + m.slice(old.length)); }
 function deadNamesake(P, l) {
   const X = P.world && P.world.v2; if (!X || l.cls === 'world' || MEMORY.test(l.t)) return;
   const alias = P.v2.alias = P.v2.alias || {};
@@ -193,7 +195,7 @@ function scrubLog(P) {
       const l = ls[k]; if (!l || typeof l.t !== 'string') continue;
       l.t = scrubText(l.t);
       if (P.v2) deadNamesake(P, l);
-      if (P.v2 && P.v2.dharmaOf && l.cls !== 'world') for (const o in P.v2.dharmaOf) if (l.t.includes(o)) l.t = l.t.split(o).join(P.v2.dharmaOf[o]);
+      if (P.v2 && P.v2.dharmaOf && l.cls !== 'world') for (const o in P.v2.dharmaOf) if (l.t.includes(o)) l.t = swapName(l.t, o, P.v2.dharmaOf[o]);
       if (P.v2 && (!varyLine(P, l) || offCanon(l.t) || dupQ(ls, k))) { ls.splice(k, 1); k--; continue; }
       // 한 생에 같은 문장이 두 번 찍히지 않는다(2026-12-10 사용자: 무의미한 반복이 없어야 한다). 선택 표시와 짧은 줄은 그대로 둔다
       if (P.v2 && l.t.length >= 25 && !/^(▸|고를 수 있던 길|\d+년|【)/.test(l.t)) { const sl = P.v2.seenLine = P.v2.seenLine || {}; const key = l.t.replace(/<[^>]+>/g, '').slice(0, 90); if (sl[key]) { ls.splice(k, 1); k--; continue; } sl[key] = 1; }

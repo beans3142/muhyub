@@ -436,7 +436,7 @@ E.elixirDay = function* (P) {
     const done = function* (k, v) { // 장면은 data/act_deep.js의 px_elixir
       if (k === 'keep') { LIFE.keepPill(P, g, f.n, '', f.id); return; }
       if (k === 'guard') { cast[v].bond += 10; P.flags.guarded = P.year; } else if (!v) I().hurtMe(P, 1, { kind: '내상', why: '호법 없이 영약을 녹이다' });
-      yield* I().eatPill(P, g, { fid: f.id, alone: k !== 'guard' });
+      yield* I().eatPill(P, g, { fid: f.id, alone: k !== 'guard', by: k === 'guard' ? cast[v] : null }); // 고른 호법이 곁을 지킨다(원장 L-A083)
     };
     yield* LIFE.ACT.run(P, { id: 'px_elixir', n: '영약의 차례', arg: { cast, me: true, done } }, mo);
     return;
