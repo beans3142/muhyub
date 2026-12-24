@@ -36,17 +36,19 @@ const BLOOD = ['짝', '부모', '형제', '자식', '조부모'];
 NV.st = P => P.nv || (P.nv = { v: 1, said: {}, old: {}, cast: [], n: {} });
 const rnd = P => { const s = NV.st(P); s.k = (s.k || 0) + 1; return PS.hash(`${P.seed || P.name}:${P.year}:${s.k}`, 97) / 4294967296; };
 const newsOf = P => (P.log || []).slice(-1).flatMap(c => c.lines || []).map(l => String(l.t || '')).join(' ');
+// 사부와 부모는 평생 한 말씨로 나를 「너」라 부른다. 해마다 자네와 너, 해체와 해라체를 오가면 한 사람으로 들리지 않는다
+const relOf = (P, n, sai) => { const r = SP().rel(P, n); return ['사부', '부모', '조부모'].includes(sai) && ['hae', 'hage'].includes(r.reg) ? Object.assign({}, r, { reg: 'haera', you: '너' }) : r; };
 function ctx(P, n, o = {}) {
   const sai = NV.sai(n), na = n.age == null ? 30 : n.age, d = na - P.age, sp = n.rpSpar || [0, 0], mo = o.month || P.month || 5, mem = n.mem || [];
   const home = !n.apart && !n.far && (sai === '짝' || BLOOD.includes(sai) && n.home === P.place) && !P.captivity;
   const sameSect = !!(P.member && n.fid != null && n.fid === P.member.fid);
-  return { P, n, o, sai, na, d, mo, sp, mem, home, sameSect, bond: n.bond || 0, gap: (P.realm || 0) - (n.realm || 0), 결: PS.base(n), 버릇: PS.habit(n), 눈: PS.eye(P, n), 일: PS.work(n), monk: PS.monk(n), rel: SP().rel(P, n) };
+  return { P, n, o, sai, na, d, mo, sp, mem, home, sameSect, bond: n.bond || 0, gap: (P.realm || 0) - (n.realm || 0), 결: PS.base(n), 버릇: PS.habit(n), 눈: PS.eye(P, n), 일: PS.work(n), monk: PS.monk(n), rel: relOf(P, n, sai) };
 }
 NV.ctx = ctx;
 const wed = P => P.spouse && P.spouse.alive !== false;
 const COND = NV.COND = {
   데면: c => c.bond >= 0 && c.bond < 25, 가까움: c => c.bond >= 25, 깊음: c => c.bond >= 60, 틀어짐: c => c.bond < 0,
-  강함: c => c.gap >= 1, 약함: c => c.gap <= -1, 비등: c => c.gap === 0, 무인: c => (c.n.realm || 0) >= 1, 나무인: c => (c.P.realm || 0) >= 1,
+  식구: c => BLOOD.includes(c.sai), 강함: c => c.gap >= 1, 약함: c => c.gap <= -1, 비등: c => c.gap === 0, 무인: c => (c.n.realm || 0) >= 1, 나무인: c => (c.P.realm || 0) >= 1,
   윗분: c => ['사부', '부모', '조부모', '어른'].includes(c.sai),
   손위: c => c.d >= 4, 손아래: c => c.d <= -4, 또래: c => Math.abs(c.d) <= 8, 늙음: c => c.na >= 55, 젊음: c => c.na < 35, 그남: c => c.n.sex !== 'f', 그여: c => c.n.sex === 'f', 남: c => c.P.sex !== 'f', 여: c => c.P.sex === 'f',
   다침: c => (c.P.hurt || 0) >= 1, 크게다침: c => (c.P.hurt || 0) >= 2, 그다침: c => (c.n.hurt || 0) >= 1, 전쟁: c => !!(c.P.chain && c.P.chain.id === 'war'), 유부: c => !!wed(c.P), 홀몸: c => !wed(c.P), 그유부: c => c.n === c.P.spouse || !!c.n.spouse || has(c.n, '아버지', '어머니'),
@@ -70,21 +72,21 @@ NV.guard = (c, t) => !(DRINK.test(t) && (c.P.age < 16 || c.na < 16 || c.monk || 
 const POL = r => r === 'haeyo' || r === 'hapsyo';
 function fits(c, u, slot) {
   const h = u.h; if (slot && !(h.자리 || ['마주침']).includes(slot)) return false;
-  if (h.결 && !h.결.includes(c.결) || h.버릇 && !h.버릇.includes(c.버릇) || h.눈 && !h.눈.includes(c.눈) || h.일 && !h.일.includes(c.일)) return false;
+  if (h.결 && !h.결.includes(c.결) || h.버릇 && (!h.버릇.includes(c.버릇) || !h.결 && (c.결 === '뚝뚝' || c.결 === '냉')) || h.눈 && !h.눈.includes(c.눈) || h.일 && !h.일.includes(c.일)) return false;
   if (h.사이 ? !h.사이.includes(c.sai) : c.sai === '원수' && !/^옛_/.test(slot || '')) return false;
   if (!h.사이 && (slot === '상' && BLOOD.includes(c.sai) || slot === '혼인' && (c.sai === '짝' || c.sai === '연인'))) return false; // 같이 상을 당한 식구, 혼인한 당사자는 남의 인사를 하지 않는다
   if (h.말 === '그' ? false : h.말 === '요' ? !POL(c.rel.reg) : h.말 === '라' ? !['haera', 'hage', 'hae'].includes(c.rel.reg) : false) return false;
-  const kid = c.na < 13; if (kid !== !!(h.나이대 && h.나이대.includes('아이'))) return false; // 아이는 아이의 말만 한다
+  const kid = c.na < 13 && !['사부', '부모', '조부모', '어른', '짝'].includes(c.sai); if (kid !== !!(h.나이대 && h.나이대.includes('아이'))) return false; // 아이는 아이의 말만 한다
   return u.c.every(t => test(c, t)) && NV.guard(c, u.dir + ' ' + u.t);
 }
-const weigh = u => (KIND(u) ? 6 : 1) * (u.h.결 ? 2.5 : 1) * (u.h.사이 ? 2.4 : 1) * (u.h.버릇 ? 1.6 : 1) * (u.h.눈 ? 2 : 1) * (u.h.일 ? 1.5 : 1) * (1 + 0.7 * u.c.filter(x => x[0] !== '!').length);
+const weigh = u => (KIND(u) ? 6 : 1) * (u.h.결 ? 2.5 : 1) * (u.h.사이 ? 3.4 : 1) * (u.h.버릇 ? 1.6 : 1) * (u.h.눈 ? 2 : 1) * (u.h.일 ? 1.5 : 1) * (1 + 0.7 * u.c.filter(x => x[0] !== '!').length);
 
 // ---------- 말씨 ----------
 const bat = w => { const k = String(w).charCodeAt(String(w).length - 1) - 0xac00; return k >= 0 && k < 11172 && k % 28 > 0; }, josa = (w, p) => (p === '이랑' ? w + (bat(w) ? '이랑' : '랑') : I().J(w, p)), NEO = { 는: '너는', 가: '네가', 를: '너를', 의: '네', 한테: '너한테', 도: '너도', 랑: '너랑', 만: '너만', 보다: '너보다', 처럼: '너처럼' };
 const JP = { 는: '은는', 가: '이가', 를: '을를', 랑: '이랑' };
 function call(c) { const cm = L.BE && L.BE.callMe ? L.BE.callMe(c.P, c.n) : null; if (cm && !/^(?:야|어이|이봐)$/.test(cm) && !(c.sai === '사부' && /얘야|녀석/.test(cm) && c.P.age >= 25)) return cm; if (POL(c.rel.reg) || c.rel.kind === 'sibY') return SP().addr(c.P, c.n); const nm = String(c.P.dharma || c.P.name || ''), g = !c.P.dharma && nm.length >= 3 ? nm.slice(-2) : nm; return josa(g, '아야'); }
 function you(c) { const r = c.rel; if (r.kind === 'spouseF' || r.kind === 'loverF' || r.kind === 'spouseM') return '당신'; if (r.reg === 'hage') return '자네'; if (r.reg === 'hao') return r.you && r.you !== '너' ? r.you : '그쪽'; if (POL(r.reg)) return SP().addr(c.P, c.n); return null; }
-NV.fill = (c, t) => t.replace(/\{너\} (?!없|닮|보|오|올|있|만나|때문|말고|찾|죽|기다|울|놀|준|좋|괴|나은|들어온|넘어|모시|이기|안 |주|는)/g, '{너:의} ').replace(/\{너(?::(.+?))?\}/g, (m, p) => { const y = you(c); if (!y) return p ? NEO[p] || '너' + (p === '이야' ? '야' : p === '이라고' ? '라고' : p === '이다' ? '다' : p) : '너'; if (!p) return y; if (p === '의') return POL(c.rel.reg) && !/당신/.test(y) ? y + ' ' : y; return JP[p] ? josa(y, JP[p]) : y + p; })
+NV.fill = (c, t) => t.replace(/\{너\} (?!어떤|있는|같은|혼자|나한테|요즘|우는|되게|때렸|취해|맞수라|볼 |말 많|말 듣|없|닮|보|오|올|있|만나|때문|말고|찾|죽|기다|울|놀|준|좋|괴|나은|들어온|넘어|모시|이기|안 |주|는)/g, '{너:의} ').replace(/\{너(?::(.+?))?\}/g, (m, p) => { const y = you(c); if (!y) return p ? NEO[p] || '너' + (p === '이야' ? '야' : p === '이라고' ? '라고' : p === '이다' ? '다' : p) : '너'; if (!p) return y; if (p === '의') return POL(c.rel.reg) && !/당신/.test(y) ? y + ' ' : y; return JP[p] ? josa(y, JP[p]) : y + p; })
   .replace(/\{부름(?::(.+?))?\}/g, (m, p) => { const w = call(c); return p ? (JP[p] ? josa(w, JP[p]) : w + p) : w; }).replace(/\{나\}/g, () => c.P.dharma || c.P.name).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.P.sex === 'f' ? b : a)).replace(/  +/g, ' ');
 NV.speak = (c, u) => { // 그 사이의 말씨로 바꾸지 못하는 토막은 null
   const r = c.rel, t = NV.fill(c, u.t); if (u.h.말) return t;

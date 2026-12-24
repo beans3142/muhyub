@@ -7100,7 +7100,7 @@ function fleshOut(P, n) {
     : 20+Math.floor(P.R()*36);
   // 자리나 처지가 나이를 말하는 이름표는 그 나이 아래로 내려가지 않는다(2026-12-03). 열여섯 살 주인공 앞에 열다섯 살 촌장·지현·신어미가 나오던 문제
   if (/촌장|이장|지현|현령|지부|태수|상서|대감|원로|장로|신어미|큰무당|터줏대감|훈장|주지|도독|장군|태감|교두|총숙수|향교|장인태감|병필|도목수/.test(role)) n.age = Math.max(n.age, 42 + Math.floor(P.R() * 16));
-  else if (/주인|행수|거상|지주|두목|채주|고참|백호|천호|국주|표두|스승|사부|마름|집사|청지기|아전|포두|상관|단골|홀아비|과부|어미|아비|아낙|객주|선주|꼭두쇠/.test(role)) n.age = Math.max(n.age, 28 + Math.floor(P.R() * 14));
+  else if (/주인|행수|거상|지주|두목|채주|고참|백호|천호|국주|표두|스승|사부|사범|관주|마름|집사|청지기|아전|포두|상관|단골|홀아비|과부|어미|아비|아낙|객주|선주|꼭두쇠/.test(role)) n.age = Math.max(n.age, 28 + Math.floor(P.R() * 14));
   n.from = og ? og.n : '평범한 집';
   { const r = P.R(); if (!n.temper) n.temper = LIFE.PS ? LIFE.PS.draw(n, r) : TEMPER[Math.floor(r * TEMPER.length)]; } // 몸담은 곳과 하는 일에 기운다(engine/persona.js)
   n.job = og && og.career ? careerDef(og.career).n : og && (og.join || og.f) ? (facDef((og.join || [og.f])[0]) || {}).n || '무가' : '집안일';
