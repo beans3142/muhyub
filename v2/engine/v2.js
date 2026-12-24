@@ -234,6 +234,8 @@ function realmAt(p, y) {
 function stageAt(p, y) {
   const lb = LIFE.BORN && LIFE.BORN.realm(p.id, y); if (lb) return lb.stage;
   const r = realmAt(p, y); if (r < 4) return 0;
+  // 화경의 숙련은 명부와 연표가 정한다(v2/data/hwa_stages.js)
+  if (r === 6 && p.stages) { let g = 0; for (const [at, v] of p.stages) if (y >= at || at === 1490) g = v; return g; }
   // 1490년 기록 이후에 단지 나이가 들었다는 이유로 다음 숙련을 주지 않는다.
   if (p.realm1490 === r && y >= 1490 && p.stage1490 != null) return p.stage1490;
   // 확정된 돌파 해에는 언제나 초입. 이후 숙련은 사건·수련이 누적시킨다.
