@@ -47,7 +47,7 @@ W.offers = function (P) {
   if (!C || P.flags.stratId != null || P.year - (P.flags.stratAskY ?? -9) < 3) return out;
   const c = stratCands(P).sort((a, b) => zhiOf(P, b) - zhiOf(P, a))[0]; if (!c) return out;
   out.push({ n: `${J(c.name, '을를')} 군사(軍師)로 앉힌다`, hint: `${c.zhi >= 70 ? '꾀가 깊은 사람이다' : c.zhi >= 55 ? '셈이 밝은 사람이다' : '꾀는 보통이다'}. 원정에서 척후에 계책이 하나 늘고 적의 수를 더 잘 읽는다`, go: function* () {
-    P.flags.stratAskY = P.year; P.flags.stratId = c.id; c.bond = Math.min(100, (c.bond || 0) + 6); if (!(c.rels || []).includes('군사')) (c.rels = c.rels || []).push('군사');
+    P.flags.stratAskY = P.year; P.flags.stratId = c.id; c.bond = Math.min(Math.max(100, c.bond || 0), (c.bond || 0) + 6); if (!(c.rels || []).includes('군사')) (c.rels = c.rels || []).push('군사');
     WL.stats.strat++; i.say(P, `${J(c.name, '을를')} 불러 ${C.name}의 군사로 앉혔다. ${J(c.name, '은는')} 한참 말이 없다가 지도를 펴 달라고 했다.`, 'ok', P.month);
   } });
   return out;

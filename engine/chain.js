@@ -212,7 +212,7 @@ function* end(P, S, o) {
   if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, fillS(P, S, S.v.rank));
   if (S.v.unit && !o.keepUnit) i.say(P, S.v.oathed ? `나머지 ${LIFE.menWord(S.v.unit)}은 저마다 제 자리로 돌아갔다.` : `일이 끝나자 함께하던 ${LIFE.menWord(S.v.unit)}도 제 갈 길로 흩어졌다.`, 'muted'); // 따르게 된 이들을 빼고 남은 수라는 것이 읽히게(2026-12-09 QA: 13명 남았는데 5명이 흩어졌다)
   if (D.onEnd) D.onEnd(P, S, i, o);
-  if (S.v.site && LIFE.WGL) LIFE.WGL.ended(P, S.v.site, S.v.site0, !!o.quit); // 세계에 배치된 영물·영초를 쫓은 이야기였다(engine/worldlife.js)
+  if (S.v.site && LIFE.WGL) LIFE.WGL.ended(P, S.v.site, S.v.site0, !!o.quit, !!(D.prize && (S.step === D.prize || (S.log || []).includes(D.prize)))); // 물건을 손에 쥔 단계(D.prize)까지 갔으면 먹었든 팔았든 드렸든 내가 거둔 것이다(원장 L-A475) // 세계에 배치된 영물·영초를 쫓은 이야기였다(engine/worldlife.js)
   if (!o.quit && !D.arc) { i.addAch(P, '이야기의 끝: ' + D.n); P.events.push(`${P.age}세에 「${D.n}」${I().J(D.n, '을를').slice(-1)} 끝까지 갔다`); }
   P.chain = null;
 }

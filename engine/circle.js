@@ -13,7 +13,7 @@ const I = () => LIFE._in;
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
 const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
-const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
+const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + d)); };
 const has = (n, r) => (n.rels || []).some(x => (Array.isArray(r) ? r : [r]).includes(x));
 const alive = n => n && n.alive !== false && !n.missing && !n.captive && !n.gone;
 const fac = P => P.member ? I().facDef(P.member.fid) : null;

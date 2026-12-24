@@ -398,7 +398,7 @@ W.campaign = function* (P, o) {
       else { lost(); log(`${J(champ.name, '이가')} 칼을 거두며 웃었다. 저쪽 진에서 북이 울렸다. 우리 쪽 사람들이 고개를 떨궜다.`, 'ng'); }
     } else if (k === 'sub') {
       const b = opts[ch][3], p = i.winP(P, i.npcWuwei(b), i.npcWuwei(champ), 1, 1, Math.max(b.realm, champ.realm));
-      if (P.R() < p) { won(); b.bond = Math.min(100, (b.bond || 0) + 8); log(`${J(b.name, '이가')} 말없이 나섰다. 스무 합 만에 ${champ.name}의 칼이 땅에 떨어졌다. ${J(b.name, '이가')} 돌아와 내 앞에 고개를 숙였다.`, 'big'); }
+      if (P.R() < p) { won(); b.bond = Math.min(Math.max(100, b.bond || 0), (b.bond || 0) + 8); log(`${J(b.name, '이가')} 말없이 나섰다. 스무 합 만에 ${champ.name}의 칼이 땅에 떨어졌다. ${J(b.name, '이가')} 돌아와 내 앞에 고개를 숙였다.`, 'big'); }
       else { lost(); if (P.R() < 0.35) { b.alive = false; b.died = P.year; log(`${J(b.name, '이가')} 나섰다. ${champ.name}의 칼이 그의 가슴을 꿰뚫었다. 시신을 거두러 나간 이들이 울었다.`, 'ng'); } else log(`${J(b.name, '이가')} 피투성이가 되어 돌아왔다. 목숨은 건졌다.`, 'ng'); }
     } else if (k === 'lead' && P.R() < (foe.cunning ? K.leadAcc[0] : K.leadAcc[1])) {
       // 영리한 적장은 생사결에 잘 응하지 않는다. 저쪽 고수를 대신 받는다

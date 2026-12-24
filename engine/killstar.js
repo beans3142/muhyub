@@ -73,7 +73,7 @@ KS.year = function* (P) {
       if (near.length && P.R() < 0.4) {
         const n = X.pk(P, near);
         if (LIFE.MAD && LIFE.MAD.st) { const m = LIFE.MAD.st(P); m.pts = Math.max(0, (m.pts || 0) - 10); }
-        n.bond = Math.min(100, (n.bond || 0) + 5);
+        n.bond = Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + 5);
         X.say(P, `그날 밤 ${X.J(n.name, '이가')} 말없이 칼을 쥔 내 손목을 잡았다. 뿌리칠 수 있었다. 뿌리치지 않았다.`, 'bond');
       }
     } else {

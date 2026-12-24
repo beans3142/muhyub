@@ -286,7 +286,7 @@ E.memberOffers = function (P) {
   // 서고(장경각)는 아무나 드나드는 곳이 아니다(2026-12-09 사용자: 정파에도 맨날 장경각이 뜬다).
   // 윗자리는 몇 해에 한 번 서고를 돌볼 까닭이 생기고, 아랫사람은 공을 쌓아(공적 LIB_MERIT 이상) 출입을 허락받아야 한다. 경고를 받은 몸이면 들이지 않는다
   { const room = f.lad === 'clan' ? '가문 서고' : LIFE.archOf(f), senior = seniorOf(P), libGap = P.year - (P.flags.libY ?? -99);
-    const earned = !senior && (m.rank || 0) >= 1 && P.age >= 15 && P.merit >= LIB_MERIT && !(m.warn > 0);
+    const earned = !senior && (m.rank || 0) >= 1 && P.age >= 15 && P.merit >= LIB_MERIT && !(m.warn > 0) && !(LIFE.SY && LIFE.SY.on(P) && !LIFE.SY.archOk(P)); // 배우는 해에는 가을 심사의 서각 자격을 그대로(원장 L-A236)
     const n0 = out.length;
     if ((senior || earned) && libGap >= 5 && P.R() < 0.5) add('library', senior ? `${room}의 옛 주석을 살핀다` : `공을 인정받아 ${room} 출입을 청한다`, senior ? '학식. 몇 해 만에 서고를 돌아본다' : '학식. 쌓은 공로를 쓴다. 사문 무공의 옛 주석을 읽는다', function* () {
       yield* libraryDuty(P, f, foe, earned);

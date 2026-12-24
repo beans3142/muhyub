@@ -9,7 +9,7 @@ const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'love', P.month);
 const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;
 const fx = function* (P, list, n) { yield* I().applyFx(P, list, n); };
-const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
+const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + d)); };
 const has = (n, r) => (n.rels || []).includes(r);
 const alive = n => n && n.alive !== false && !n.missing && !n.captive;
 const kin = (P, n) => (LIFE.kinWord ? LIFE.kinWord(P, n) : '');

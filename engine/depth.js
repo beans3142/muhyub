@@ -716,6 +716,7 @@ function* seenSlot(P, mo) {
   say(P, text, 'big', mo);
   if (ch === 1) { meet(P, n, '아는 사람'); n.bond = 25; P.flags.seenBy = n.id; say(P, lay(`${J(n.name, '은는')} 아쉬운 얼굴로 패 하나를 내 손에 쥐여 주었다.`, '"마음이 바뀌면 이걸 들고 찾아오너라."'), 'muted', mo); return; }
   meet(P, n, '스승'); relHook(P, n, '스승'); n.bond = 45; P.flags.seenBy = n.id;
+  if (!clanKid(P)) { const X = I(), to = X.nearPlace(P, 200); P.flags.roamUntil = P.year + 3; P.flags.roamBack = P.plan; P.flags.roamWith = n.id; if (to && to !== P.place) X.moveTo(P, to); } // 스승을 따라 떠났으면 몇 해 동안 집을 떠나 길에 있다(원장 L-I096)
   say(P, lay(clanKid(P) ? '가주는 해마다 몇 달씩만 보낸다는 조건으로 허락했다.' : `${J(n.name, '을를')} 따라 길을 나섰다.`, gift(P) >= 85 && `첫날 보여 준 걸음을 이튿날 그대로 밟자 ${J(n.name, '이가')} 웃음을 터뜨렸다. "십 년을 기다린 보람이 있구나."`), 'ok', mo);
   giveArt(P, gift(P) >= 85 && P.R() < 0.3 ? '절세' : '상승', n, `${n.name}에게서 배웠다`);
   if (v && v.sev >= 2) cureVein(P, v, `${J(n.name, '이가')} 내 등 뒤에 앉아 막힌 맥을 하나씩 밀어 뚫었다. "이걸 풀어야 네 몸이 제 값을 한다."`, mo);
