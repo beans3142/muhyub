@@ -498,6 +498,7 @@ function kinAddr(P, n) {
 // 나를 부르는 호칭
 function addrFor(P, n, r) {
   const f = P.sex === 'f', fame = I().stageOf(P.fame || 0), age = P.age;
+  if ((n.rels || []).includes('자식')) return f ? '어머니' : '아버지'; // 자식은 나이가 가까워도(들인 자식) 형님이라 하지 않는다
   const cm = LIFE.BE && LIFE.BE.callMe ? LIFE.BE.callMe(P, n) : null;
   if (cm && !/얘야|젊은이|녀석|여보|사제|사매/.test(cm) && r.kind !== 'kid') return cm;
   if (r.kind === 'disciple') return '사부님';
