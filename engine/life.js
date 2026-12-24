@@ -230,7 +230,7 @@ function yearFix(P, s) {
     return w + (p === '께' ? '쯤' : d === 0 && p === '에' ? '' : p);
   });
 }
-function archFix(P, s) { s = numFix(yearFix(P, waterFix(P, houseFix(P, armFix(P, s))))); if (LIFE.V3 && typeof s === 'string') s = LIFE.V3.selfWords(P, LIFE.V3.tok(P, s)); /* v3 낱말 사전(engine/v3core.js) */ if (typeof s === 'string' && P.member && /계율당/.test(s)) { const f0 = facDef(P.member.fid), w = f0 && RULE_HALL[f0.lad]; if (w) s = s.replace(/계율당/g, w); } if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
+function archFix(P, s) { s = numFix(yearFix(P, waterFix(P, houseFix(P, armFix(P, s))))); if (LIFE.V3 && typeof s === 'string') s = LIFE.V3.selfWords(P, LIFE.V3.tok(P, s)); /* v3 낱말 사전(engine/v3core.js) */ if (typeof s === 'string' && P.member && /계율당/.test(s)) { const f0 = facDef(P.member.fid), w = f0 && RULE_HALL[f0.lad]; if (w) s = s.replace(/계율당/g, w); } if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; if (/손님으로 묵|남의 (?:장경각|비급각|문파|사문)|다른 문파의|이웃 문파의/.test(s)) return s; /* 남의 서각 이야기에 내 서각 이름을 넣지 않는다(「남의 천마각」, 2026-12-24) */ return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
 // 내 병기 낱말(2026-12-09 사용자: 소림 제자인데 다 칼이다). 주무공이 칼·검이 아니면 「내 칼」을 내 병기로, 첫머리의 「칼을 뽑아」를 자세로 바꾼다.
 // 주먹·발·손바닥·봉·창은 모두 받침으로 끝나 뒤의 조사를 그대로 쓴다
 function armFix(P, s) {
@@ -353,7 +353,7 @@ function* commitYear(P) {
   const opts = [];
   // 사문이 먼저 권하는 길: 진산제자 수련
   const f = P.member && facDef(P.member.fid);
-  const jinsan = f && f.lad === 'sect' && P.member.kind === '정식' && (DISC_LV[P.member.disc] ?? 0) < 3 && P.realm >= 1 && P.age <= 30 && !P.flags.jinsanAsked && P.R() < 0.5;
+  const jinsan = f && f.lad === 'sect' && P.member.kind === '정식' && (DISC_LV[P.member.disc] ?? 0) < 3 && (P.member.rank || 0) < 3 && !(LIFE.SEATS && !LIFE.SEATS.postIn(P, 'low')) /* 직책에 오른 사람에게 진산제자 시험을 권하지 않는다(2026-12-22 QA 01e) */ && P.realm >= 1 && P.age <= 30 && !P.flags.jinsanAsked && P.R() < 0.5;
   if (jinsan) { P.flags.jinsanAsked = true; opts.push({ n: '수련', t: '진산제자 수련에 든다', h: '다섯 해 동안 산문을 떠나지 못한다', y: 5, jin: true, g: 'arts' }); }
   for (const d of l) { const w = planWord(P, d.n), now = LIFE.PP && LIFE.PP.ACT.has(d.n); opts.push({ n: d.n, t: w[0], h: now ? w[3] : `${YN[w[1]] || w[1]} 해. ${w[3] || d.desc}`, y: w[1], did: w[2], g: planGroup(P, d.n) }); }
   // 25단계: 강호와 연을 끊고 생업에 몰두한다 / 다섯 해가 지나면 다시 나설 수 있다
@@ -1926,6 +1926,7 @@ function bondRate(P, when) { return fxAll(P, 'bond').reduce((x, b) => x * ((b.wh
 function meet(P, n, rel) {
   // 맞수는 처음 붙어서 승부가 나지 않은 사람이다(2026-12-09 사용자: 지금은 대충 맞수인가). 크게 이기거나 진 상대, 겨뤄 보지도 않은 사람은 아는 사람으로 남는다
   if (LIFE.CN) rel = LIFE.CN.rel(P, n, rel); // 사귐은 내가 고른 때에만(engine/consent.js)
+  if (LIFE.SEATS) rel = LIFE.SEATS.relFix(P, n, rel); // 소속을 잃은 뒤 옛 사문 사람을 다시 「사형」「스승」으로 들이지 않는다(engine/seatlife.js)
   if(rel==='맞수'&&n.rels?.some(r=>['수하','제자'].includes(r)))rel='아는 사람';
   if (rel === '맞수' && !n.drawnY && !(n.rels || []).includes('맞수')) rel = '아는 사람';
   if (n.since == null) n.since = P.year;
@@ -2176,6 +2177,7 @@ function join(P, fid, how, rank = 0, disc, kind) {
   P._betray = false;
   /* 소림사는 여자를, 아미파는 남자를 산문 안 제자로 들이지 않는다. 그 몸으로 받아들여지면 속가제자다(2026-12-16 정독: 여자아이가 소림사 삼대제자로 들어가 십팔나한 심사까지) */
   if (!kind && ((fid === 'shaolin' && P.sex === 'f') || (fid === 'emei' && P.sex !== 'f'))) { kind = '속가'; disc = '속가제자'; }
+  if (LIFE.SEATS && !rank && !kind && !(P.member && P.member.fid === fid)) rank = LIFE.SEATS.joinRank(P, f); // 늦게 든 사람은 데려온 손과 나이에 맞는 자리부터(engine/seatlife.js)
   P.member = { fid, rank, disc: disc || (f.lad === 'sect' ? (rank >= 3 ? '진산제자' : rank >= 2 ? '내문제자' : '입문제자') : null), since: P.year, gen: f.lad === 'sect' ? 3 : undefined, kind: kind || (f.lad === 'sect' ? '정식' : f.lad === 'clan' && P.origin && P.origin.f === fid ? '방계' : '고용') }; /* 남의 세가에는 피가 다르니 방계가 아니라 외성 무사로 든다(2026-12-03) */
   if (f.at && G.PLACES2[f.at]) moveTo(P, f.at);
   say(P, `${how || ''}<b>${f.n}</b>의 ${J(rankName(P), '이가')} 되었다.`, 'big');
@@ -3630,6 +3632,7 @@ function tplOk(P, t) {
   if (t.id === 'lf_coming_of_age' && (P.flags.path || P.sex === 'f' || P.sex === '여')) return false; // 상투·갓 글이다. 여자 주인공의 성인식은 data/act_trial.js가 치른다
   if (t.id === 'fm_child_born' && LIFE.LOVE) return false; // 2026-12-09 QA: 아이는 회임·해산(engine/romance.js)이 낳는다. 이 틀은 배우자에게 '자식'을 붙여 67세 배우자가 「자식의 길」에 짐을 쌌다
   if (LIFE.TI && !LIFE.TI.tplSideOk(P, t)) return false;
+  if (LIFE.SEATS && !LIFE.SEATS.tplOk(P, t)) return false; // 내 자리·몸담은 햇수(engine/seatlife.js): 자리 묶음 사건, 신참의 일
   if (LIFE.W && !LIFE.W.tplOk(P, t)) return false; // 25단계: 강호와 연을 끊은 사람·평범한 사람에게 무인의 일은 오지 않는다 // 마두·공적이 정파와 비무를 즐기는 사건은 거른다 // 열다섯 성인식(진로)을 이미 치렀으면 관례를 또 치르지 않는다
   if (t.need && t.need.traitsAny && !P.traits.some(x => t.need.traitsAny.includes(x.n))) return false;
   if (t.need && (t.need.bent || t.need.alignBand) && !(LIFE.BENT && LIFE.BENT.ok(P, t.need))) return false; // 성향 사건(engine/bent.js)
@@ -5331,7 +5334,7 @@ const LADDER_RULE = LIFE.LADDER_RULE = {
   league: [[0, 0], [18, 1], [24, 2], [28, 3], [33, 3], [38, 3], [40, 4], [45, 4], [50, 5]],
   demon: [[0, 0], [16, 1], [20, 2], [24, 2], [28, 3], [32, 3], [36, 3], [40, 4], [48, 4], [50, 5], [50, 5]],
   bandit: [[0, 0], [16, 0], [20, 1], [24, 1], [28, 2], [32, 2], [36, 3], [45, 4]],
-  beggar: [[0, 0], [12, 0], [16, 1], [20, 1], [26, 2], [35, 3], [45, 3], [50, 4]],
+  beggar: [[0, 0], [12, 0], [16, 1], [20, 1], [26, 2], [32, 3], [38, 3], [45, 4], [50, 4]],
   info: [[0, 0], [15, 0], [20, 1], [25, 1], [30, 2], [38, 2], [45, 3], [50, 3]],
   assassin: [[0, 0], [17, 1], [21, 2], [26, 2], [32, 3], [38, 3], [45, 4]],
   shadow: [[0, 0], [17, 1], [22, 1], [28, 2], [36, 3], [42, 3], [48, 4]],
@@ -5357,10 +5360,11 @@ function promote(P, force) {
   const rule = (LADDER_RULE[f.lad] || [])[next] || [Math.round(16 + next * 3), Math.min(6, Math.floor(1 + 4 * next / (lad.length - 1)))];
   const [minAge, needRealm] = rule, stay = 2 + Math.floor(next / 2);
   // 'merit'(사건의 공): 판정과 재임 햇수는 건너뛰되 나이(3년 여유)·경지 조건은 지킨다
-  if (force === 'merit') { if (P.age < minAge - 3 || P.realm < Math.max(0, needRealm - ((f.prestige || 0) <= 1 ? 1 : 0)) || top) { P.merit += 15; say(P, '공을 세웠지만 아직 그 자리에 오를 나이·경지가 아니다. 공적으로 쌓였다.', 'muted'); return; } }
+  if (force === 'merit') { if (P.age < minAge - 3 || P.realm < Math.max(0, needRealm - ((f.prestige || 0) <= 1 ? 1 : 0)) || (LIFE.SEATS && !LIFE.SEATS.strongEnough(P, f, next)) || top) { P.merit += 15; say(P, '공을 세웠지만 아직 그 자리에 오를 나이·경지가 아니다. 공적으로 쌓였다.', 'muted'); return; } }
   else if (!force) {
     if (P.age < minAge) return;
     if (P.realm < Math.max(0, needRealm - ((f.prestige || 0) <= 1 ? 1 : 0))) return;
+    if (LIFE.SEATS && !LIFE.SEATS.strongEnough(P, f, next)) return; // 그 자리에 앉은 사람들만큼 세야 앉는다(engine/seatlife.js)
     // 자리보다 경지가 두 단계 넘게 높으면 재임 햇수와 판정을 건너뛴다. 그런 고수를 말단에 두지 않는다
     const over = P.realm - needRealm >= 2;
     if (!over && P.year - (m.rankY || m.since || P.year) < stay) return;
@@ -5390,7 +5394,8 @@ function seatNeed(P, f, k) {
   const lad = ladderOf(f); if (!lad[k]) return 9;
   const b = !['sect', 'clan'].includes(f.lad) ? facBand(P, `${f.n}의 ${String(lad[k]).split('·')[0]}`, { fac: f }) : null;
   if (b) return b[0];
-  const rule = (LADDER_RULE[f.lad] || [])[k]; return rule ? rule[1] : Math.min(6, Math.floor(1 + 4 * k / (lad.length - 1)));
+  const rule = (LADDER_RULE[f.lad] || [])[k], base = rule ? rule[1] : Math.min(6, Math.floor(1 + 4 * k / (lad.length - 1)));
+  const sn = LIFE.SEATS && LIFE.SEATS.needRealm(f, k); return sn == null ? base : Math.max(base, sn);
 }
 function overSeat(P) {
   const m = P.member; if (!m || ['속가', '객경'].includes(m.kind) || isHead(P) || P.age < 18) return 0;
@@ -5932,7 +5937,7 @@ function placesInRange(P, types, wider = 0) {
 }
 
 // ---------- 수하와 무리(10단계 9-5) ----------
-const UNIT = { 집사: 0, 부당주: 30, 당주: 50, 각주: 80, '직계 자제': 0, 무사대원: 0, '무사대 조장': 10, 무사대주: 50, 소가주: 50, 조원: 0, 행동대원: 0, 소두목: 15, 부분타주: 15, '일급 살수': 0, 부막주: 50, 부수뇌: 150, 부천호: 500, 지휘첨사: 1500, '선임 표사': 0, 총표두: 40, 조장: 10, 대주: 50, 단주: 100, '단주·향주': 100, 백호: 100, 천호: 1000, 총기: 50, 소기: 10, 두목: 30, 부채주: 60, 채주: 150, 총채주: 500, '각주·당주': 50, 호법: 200, 군사: 300, 부맹주: 500, 맹주: 1000, 부교주: 1000, 교주: 3000, 표두: 20, 부국주: 50, 국주: 100, 분타주: 30, 총관: 100, 문주: 300, 장로: 100, 태상장로: 50, 장문인: 500, 가주: 200, 원로: 30, '6결(장로)': 100, '7결(후계)': 200, '8결(방주)': 1000, 살주: 30, 막주: 100, 간부: 30, 수뇌: 300 };
+const UNIT = { 집사: 0, 부당주: 30, 당주: 50, 각주: 80, '직계 자제': 0, 무사대원: 0, '무사대 조장': 10, 무사대주: 50, 소가주: 50, 조원: 0, 행동대원: 0, 소두목: 15, 부분타주: 15, '일급 살수': 0, 부막주: 50, 부수뇌: 150, 부천호: 500, 지휘첨사: 1500, '선임 표사': 0, 총표두: 40, 조장: 10, 대주: 50, 단주: 100, '단주·향주': 100, 백호: 100, 천호: 1000, 총기: 50, 소기: 10, 두목: 30, 부채주: 60, 채주: 150, 총채주: 500, '각주·당주': 50, 호법: 200, 군사: 300, 부맹주: 500, 맹주: 1000, 부교주: 1000, 교주: 3000, 표두: 20, 부국주: 50, 국주: 100, 분타주: 30, 총관: 100, 문주: 300, 장로: 100, 태상장로: 50, 장문인: 500, 가주: 200, 원로: 30, '육결 지타주': 30, '칠결 분타주': 100, '팔결 장로': 200, 살주: 30, 막주: 100, 간부: 30, 수뇌: 300 };
 function unitSize(P) { const r = rankName(P); return (r && UNIT[r]) || 0; }
 function myMen(P) { return (P.men || 0) + unitSize(P) + (P.force ? P.force.men : 0) + (P.flags.leadMen || 0); }
 LIFE.myMen = myMen; LIFE.unitSize = unitSize;
@@ -9750,6 +9755,7 @@ function* year(P) {
     /* 앞 달의 일이 길게 이어져 기록이 이미 이 달 뒤까지 적혔으면(길을 떠나 시험을 보고 돌아옴), 이 달에 잡아 둔 일은 그 달로 미룬다(2026-12-16 정독: 7월까지 적힌 뒤 5월 일이 나왔다) */
     { const Ls = card(P).lines; let hi = 0; for (let q = Ls.length - 1; q >= 0 && q >= Ls.length - 40; q--) if (Ls[q].m && Ls[q].cls !== 'world' && Ls[q].m > hi) hi = Ls[q].m; if (hi > mo && hi <= 12 && plan[mo] && plan[mo].length) { plan[hi] = (plan[hi] || []).concat(plan[mo]); plan[mo] = []; } }
     loopMo = mo; P.month = mo;
+    if (LIFE.SEATS) LIFE.SEATS.watch(P); // 소속을 잃었으면 그 소속 사람과의 사제·동문을 정리한다(engine/seatlife.js)
     flushSay(mo);
     for (const pk0 of later.filter(x => x.mo <= mo)) { later.splice(later.indexOf(pk0), 1); if (!P.alive) break; if (pk0.sit !== sit()) { try { pk0.g.return(); } catch (e) {} /* 받아 둔 일이 처지가 바뀌어(폐관·붙잡힘·떠남) 사라질 때 아무 말 없이 지나가지 않는다(2026-12-16 정독: 함께 일하자는 제안을 받아들이고는 그대로 폐관) */ if (pk0.q && pk0.q.ask) say(P, `${P.closed ? '문을 걸기 전에 받아 두었던' : P.captivity || P.jail ? '붙잡히기 전에 받아 두었던' : '하려던'} 「${String(pk0.q.ask).split(' · ')[0]}」${/일$/.test(String(pk0.q.ask).split(' · ')[0]) ? '은' : ' 일은'} 끝내 매듭짓지 못했다.`, 'muted', Math.max(loopMo, pk0.mo)); continue; } P.month = pk0.mo; for (const x of pk0.own) { if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, Math.max(x.m, pk0.mo)); } const v = yield pk0.q; P.month = pk0.mo; yield* park(pk0.g, step(pk0.g, v)); P.month = mo; if (!P.alive) return; flushSay(mo); }
     if (LIFE.V2NEWS) LIFE.V2NEWS(P, mo); // 큰 사건 소식은 그 일이 난 달에 듣는다
@@ -10535,7 +10541,7 @@ LIFE.init = function () {
   LIFE.FAC_BY_LEN = (G.FACTIONS || []).slice().sort((a, b) => b.n.length - a.n.length);
   LIFE.MINOR_IDS = new Set((G.TRAITS_MINOR || []).map(t => t.id));
   LIFE.TPL_KIN_DONE = false;
-  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], ...Object.keys(G).filter(k => /^TRADE_[A-Z]+$/.test(k)).sort().flatMap(k => G[k] || []), /* 생업별 사건 책(data/trade_*.js) */ G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.BENTBOOK || [] /* 성향 사건(data/bentevents.js) */, G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || [], G.STANDBOOK || [] /* 처지별 사건(T12) */, G.CROSSBOOK || [] /* 생업이 강호·관부와 얽히는 사건(T52) */, G.V2BOOK || [] /* ver 2 사건 책(data/v2book_*.js) */);
+  LIFE.TPL = (G.EVENT_TEMPLATES || []).concat(G.LIFEBOOK || [], G.ALLEYBOOK || [], G.HOMEBOOK || [], G.SPIRITBOOK || [], G.DUTYBOOK || [], G.WARBOOK || [], G.TRADEBOOK || [], ...Object.keys(G).filter(k => /^TRADE_[A-Z]+$/.test(k)).sort().flatMap(k => G[k] || []), /* 생업별 사건 책(data/trade_*.js) */ G.MURIMBOOK || [], G.MURIMBOOK2 || [], G.FACTIONBOOK || [], G.SECTBOOK || [], G.ORGBOOK || [], G.ORGBOOK2 || [], G.FORCEBOOK || [], G.HAZEBOOK || [], G.MURIMBOOK3 || [], G.MURIMBOOK4 || [], G.MURIMBOOK5 || [], G.STORYBOOK || [], G.CLICHEBOOK || [], G.MURIMBOOK6 || [], G.GENREBOOK || [], G.SCOPEBOOK || [], G.CAREERBOOK || [], G.HEIRBOOK || [], G.FACEBOOK || [], G.QIBOOK || [], G.TRAITBOOK || [], G.BENTBOOK || [] /* 성향 사건(data/bentevents.js) */, G.AGEBOOK || [], G.DEPTHBOOK || [], G.FLOWBOOK || [], G.STANDBOOK || [] /* 처지별 사건(T12) */, G.SEATBOOK || [] /* 자리별 사건(data/seatbook.js) */, G.CROSSBOOK || [] /* 생업이 강호·관부와 얽히는 사건(T52) */, G.V2BOOK || [] /* ver 2 사건 책(data/v2book_*.js) */);
   // 이야기의 결(T61): 데이터에 tone이 없으면 data/tonebook.js 표에서 붙인다(처절·아름·잔혹·통쾌·일상)
   for (const t of LIFE.TPL) if (t && t.id && !t.tone && G.EVENT_TONE && G.EVENT_TONE[t.id]) t.tone = G.EVENT_TONE[t.id];
   // 여러 사건이 같은 선택지 객체를 나눠 쓴다(예: 공용 '지나친다'). 결과 이야기가 서로 덮이지 않게 사건마다 복사한다

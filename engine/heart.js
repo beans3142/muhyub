@@ -102,8 +102,10 @@ function ok(P, n) {
   if (s.k === '노름' || s.k === '주벽' || s.k === '편애') return s.k === '편애' ? P.age >= 6 && (s.st === 0 ? P.age <= 14 : s.st === 1 ? P.age >= 15 : P.age >= 28) : P.age >= 5 && P.age <= 15 && !P.member && !P.flags.sectAt && (n.home == null || n.home === P.place);
   // 떠도는 해에는 스승 곁에 없다. 돌아온 뒤로 미룬다
   if (s.k === '시기') { const mf = P.member && I().facDef(P.member.fid); if (!P.member && P.flags.expelled) return false; if ((n.fid && (!P.member || P.member.fid !== n.fid)) || (!n.fid && n.org && (!mf || mf.n !== n.org))) return false; /* 파문·이적 뒤에는 옛 사문 스승과의 일이 이어지지 않는다 */ return !!(P.member || n.rels.includes('스승')) && P.plan !== '강호 유람'; }
-  if (s.k === '텃세') return !!P.member && P.member.fid === s.fid;
-  if (s.k === '색탐') return P.age >= 18;
+  // 텃세·신고식은 말단으로 갓 든 사람에게. 늦게 들어 조장 위 자리를 받은 사람, 마흔 넘은 사람, 고참보다 한참 센 사람에게는 하지 못한다(2026-12-24 측정: 쉰 살 상급 무사에게 신고식)
+  if (s.k === '텃세') return !!P.member && P.member.fid === s.fid && P.age < 40 && !(LIFE.SEATS && (LIFE.SEATS.postAtLeast(P, 'captain') || LIFE.SEATS.gap(P) === 'over'));
+  // 아랫사람을 탐하는 윗사람: 그 사람이 지금도 내 윗사람일 때만. 소속을 떠났거나, 내가 그 자리를 넘어섰거나, 매인 일이 없는 몸이면 일감·문책으로 나를 누를 수 없다(2026-12-22 QA 09a·10c)
+  if (s.k === '색탐') return P.age >= 18 && (n.fid ? !!P.member && P.member.fid === n.fid && !(LIFE.SEATS && LIFE.SEATS.postAtLeast(P, 'officer')) : !!(P.career || P.member));
   if (s.k === '기루') return P.age >= 18;
   return true;
 }

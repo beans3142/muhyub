@@ -38,8 +38,9 @@ for (const t of LIFE.TPL) for (const f of t.facts || []) if (f.open && f.at === 
   LIFE.V.insight = () => 100; P.age = 9; LIFE.scene(P, [f], null); assert(!P._seen.has(f.open), t.id + ' child unlocked deep clue'); P.age = 40;
   deep++;
 }
+// 124: 자리 사건(data/seatbook.js)의 깊은 단서 여섯(곳간 장부·장문인의 후계·담장 밖 소작인·아래에서 올라오는 칼·부두 국숫집 자릿세·총채의 사자)이 더해졌다(2026-12-24)
 // 118: ob_clan_branch_meal(방계 밥상)이 data/stage_clan.js의 장면 형식 명절 잔치로 옮겨 가며 빠졌다(2026-12-14)
-assert.equal(deep, 118, 'all remaining legacy level-3 choice clues, including the repaired shoulder clue');
+assert.equal(deep, 124, 'all remaining legacy level-3 choice clues, including the repaired shoulder clue');
 LIFE.V.insight = oldInsight;
 const ok = (need, p = P) => LIFE.EVX.tplOk(p, { need });
 P.place = 'luoyang'; P.year = 1511;
