@@ -46,7 +46,7 @@ function gainOf(e) {
   if (/^wealth%\+/.test(e)) return '큰돈';
   if ((m = e.match(/^fame\+(\d+)$/))) return +m[1] >= 1000 ? '큰 이름' : +m[1] >= 100 ? '이름' : null;
   if (/^art:/.test(e)) return '새 무공'; if (/^manual:/.test(e)) return '비급';
-  if ((m = e.match(/^pill:(.+)$/))) return `영약(내공 약 ${PILL_YEARS[m[1]] || 10}년)`;
+  if ((m = e.match(/^pill:([^:]+)/))) return `영약(내공 약 ${PILL_YEARS[m[1]] || 10}년)`;
   if ((m = e.match(/^qi\+(\d+)$/))) return `내공 ${m[1]}년`;
   if ((m = e.match(/^weapon:(.+)$/))) return m[1];
   if ((m = e.match(/^trait:([^-].*)$/))) { const t = (G.TRAITS_ALL_BY_N || {})[m[1]]; return t && t.good === false ? null : `「${m[1]}」`; }
