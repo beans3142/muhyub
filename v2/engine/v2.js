@@ -1221,7 +1221,7 @@ LIFE.run = function* (P) {
     if (v && v.ask && P.v2) {
       const k = P.year + '-' + (P.month || 0); const m = P.v2.askMo = P.v2.askMo || {};
       if (P.v2.sceneMo && P.v2.sceneMo !== k) P.v2.sceneMo = null;
-      if (P.v2.sceneMo === k && m[k] && !m[k + 's']) { P.v2.clash = (P.v2.clash || 0) + 1; m[k + 's'] = 1; }
+      if (P.v2.sceneMo === k && m[k] && !v.step /* 한 장면 안에서 이어 고르는 물음은 겹침이 아니다 */ && !m[k + 's']) { P.v2.clash = (P.v2.clash || 0) + 1; m[k + 's'] = 1; }
       m[k] = (m[k] || 0) + 1;
       if (P.v2.sceneMo === k) m[k + 's'] = m[k + 's'] || 0;
     }
