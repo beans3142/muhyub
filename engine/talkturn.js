@@ -52,7 +52,7 @@
   function here(P, v) {
     if (v._here || v.stake !== 2 || v.options.length < 3) return null; // 여러 층으로 쓴 사건(engine/act.js)
     const s = plain(v.text), seen = LIFE._seenAsk && LIFE._seenAsk.P === P && LIFE._seenAsk.a === v.ask ? LIFE._seenAsk.t : '';
-    const gone = l => (P.bonds || []).some(b => b && b.name && b.name.length >= 2 && b !== v.who && b !== v.npc && !s.includes(b.name) && !seen.includes(b.name) && new RegExp(`(^|[ "“])${b.name}(이|가|은|는|을|를|과|와|에게|의)[ ,]`).test(l));
+    const gone = l => (P.bonds || []).some(b => b && b.name && b.name.length >= 2 && b.name !== v._call /* 사람을 보내 부르거나 찾아가는 길(engine/means.js) */ && b !== v.who && b !== v.npc && !s.includes(b.name) && !seen.includes(b.name) && new RegExp(`(^|[ "“])${b.name}(이|가|은|는|을|를|과|와|에게|의)[ ,]`).test(l));
     const ix = v.options.map((o, i) => i).filter(i => !gone(lab(v.options[i]))).filter((i, k, l) => !LIFE.RPT || !l.slice(0, k).some(j => LIFE.RPT.same(lab(v.options[i]), lab(v.options[j])))); // 같은 뜻의 길도 하나만
     return ix.length >= 2 && ix.length < v.options.length ? ix : null;
   }
