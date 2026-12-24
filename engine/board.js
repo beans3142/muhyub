@@ -45,6 +45,9 @@
   };
   // 스승 카드(설계 5.4): 스승을 처음 모실 때 한 번, 경지는 말로, 자리·병기·성미를 한 문단으로 보여 준다
   const REALM_W = ['무공을 막 익혔다', '삼류의 손을 가졌다', '이류의 칼을 쓴다', '일류의 끝에 섰다', '검기를 다룬다', '초절정의 경지에 들었다', '화경에 닿았다', '천하를 다투는 경지다', '생사의 경계를 넘었다'];
+  // 그 사람이 손에 익힌 무공 갈래(스승 카드의 병기 낱말과 같은 셈). 스승이 전하는 무공의 갈래를 맞추는 데 쓴다(engine/life.js teachFit, 원장 L-A379)
+  const HAND_RK = [[/음공|금객|퉁소/, '음공'], [/권승|권사|주먹|장법|권법/, '권'], [/창/, '창'], [/검객|검사|검파|검문/, '검'], [/도객|도법/, '도'], [/암기|당가/, '암기'], [/독/, '독공'], [/곤|봉/, '봉']];
+  B.handKind = function (P, n) { const rk = HAND_RK.find(([re]) => re.test(`${n.role || ''} ${n.org || ''}`)); if (rk) return rk[1]; if (L.QC && L.QC.foeW) { L.QC.foeW(P, n); return n.qtool || null; } return null; };
   B.teacherCard = function (P, n) {
     const i = I(), r = Math.max(0, Math.min(8, n.realm || 0)), role = n.role || '사람', seat = n.org && !role.includes(n.org) ? `${n.org}의 ${role}` : (n.role || '떠돌이 무인');
     const bat = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; }, cop = w => w + (bat(w) ? '이다' : '다');
