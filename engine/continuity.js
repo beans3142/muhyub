@@ -68,17 +68,6 @@ C.personTopic=function(P,n,id,text){
  const f=P.flags,rot=f.relTalk||(f.relTalk={});const l=[[text]].concat(pool),k=rot[id]??Math.floor(P.R()*l.length);rot[id]=k+1;return l[k%l.length][0];
 };
 C.canDepart=P=>!P.captivity&&!P.jail&&!(P.hurt>=2)&&!(P.career==='military'&&C.military(P).onDuty);
-C.orgDuty=function(P,c,e){
- const id='org:'+c.f.id+':'+e.t,previous=C.state(P).events[id];
- const text=(previous?C.dutyRecall(e.t,previous):'')+e.s(P,c),opts=e.o.filter(o=>!o.need||o.need(P,c));
- if(previous&&e.t==='야간 경계')opts.push({t:'동료와 구간을 나누고 지난 흔적과 대조한다',h:'지난 당번의 경험을 쓴다',go:function*(P){const r=I().check(P,'수읽기',45,Math.min(10,previous.count*2),'경계 흔적 대조');if(r.ok){P.merit=(P.merit||0)+4;I().say(P,'지난번의 발자국 자리와 새로 눌린 풀을 대조했다. 동료와 확인한 구간을 나눠 보고하고 빈 곳에는 순찰을 더 붙였다.','ok');}else I().say(P,'남은 흔적만으로는 사람인지 짐승인지 가리지 못했다. 추측을 사실처럼 보고하지 않고, 동료와 번갈아 새벽까지 지켰다.','muted');}});
- return {text,opts,record(choice){C.state(P).events[id]={count:(previous?.count||0)+1,lastYear:P.year,choice};}};
-};
-/* 2026-12-14 사용자: 「나선다」 방법을 썼다·확인한 곳을 다시 살폈다는 야간 경계 말이 호위 차출에도 붙어 어색했다. 일마다 지난번을 다르게 떠올린다 */
-C.dutyRecall=(t,p)=>{const y=p.lastYear,ch=p.choice||'',out=/빠진다|핑계/.test(ch);
- if(t==='야간 경계'){const did={'소리를 내어 알린다':'소리를 내어 사람들을 깨웠다','혼자 다가가 확인한다':'혼자 다가가 확인했다','기척을 죽이고 나무 위에서 지켜본다':'나무 위에서 숨죽여 지켜보았다','돌을 던져 떠본다':'돌을 던져 떠보았다','동료와 구간을 나누고 지난 흔적과 대조한다':'동료와 구간을 나눠 흔적을 대조했다'}[ch];return `지난번에도 이 담을 지켰다. ${did?`그때는 ${did}. `:''}그때 확인한 곳과 비워 두었던 곳부터 다시 살폈다. `;}
- if(t==='호위 차출')return out?`지난번에는 수련을 핑계로 빠졌다. `:`전에 한 번 호위를 다녀왔다. `;
- return out?`지난번에는 이 일에서 빠졌다. `:``;}; // 「전에도 같은 수련을 했다」「전에도 이 일을 맡은 적이 있다」는 지금 물음에 보태는 것이 없어 뺐다(docs/scene-craft.md 4절)
 C.civilAddress=(P,n)=>P.career==='military'&&C.military(P).rank===0?'동무':null;
 
 C.sagaAllowed=function(P,ch){return !(P.career==='military'&&C.military(P).onDuty&&/산채|도주|길을 떠/.test(ch.s))&&!P.captivity&&!P.jail&&!(P.hurt>=2&&/산채|도주|길을 떠|관아.*달아|정면/.test(ch.s));};

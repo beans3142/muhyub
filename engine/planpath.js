@@ -106,43 +106,40 @@ const GEN_SMALL = ['송학무관', '청하검관', '운림문', '석천무관', 
 PP.local = function* (P) {
   const i = I(), side = PP.side(P), f = P.member && i.facDef(P.member.fid); if (!f || P.flags.lcY === P.year) return; P.flags.lcY = P.year;
   const mates = f.lad === 'sect' ? '사형제들' : '같은 편 사람들';
-  const tg = side === '정' ? one(P, i.nearFactions(P, x => x.lad === 'bandit' && x.t !== '정' && (x.prestige || 1) <= 1 && /채$/.test(x.n), 300)) /* 「녹림」 같은 큰 이름은 한 문파가 칠 상대가 아니다 */
+  const near0 = side === '정' ? one(P, i.nearFactions(P, x => x.lad === 'bandit' && x.t !== '정' && (x.prestige || 1) <= 1 && /채$/.test(x.n), 300)) /* 「녹림」 같은 큰 이름은 한 문파가 칠 상대가 아니다 */
     : one(P, i.nearFactions(P, x => x.id !== f.id && ['정', '중'].includes(x.t) && ['sect', 'gang', 'escort'].includes(x.lad) && (x.prestige || 1) <= 1 && /(무관|검관|문|파|방|표국)$/.test(x.n), 300));
-  const tn = tg ? tg.n : i.pk(P, side === '정' ? GEN_BANDIT : GEN_SMALL);
+  // 정파 쪽은 가까운 산채가 늘 장강수로채 하나뿐이라 해마다 같은 물길만 쳤다. 바로 앞에 친 곳은 피하고, 이름 없는 산채도 섞는다(2026-12-24)
+  const tg = side === '정' && near0 && (P.flags.lcTn === near0.n || P.R() < 0.6) ? null : near0;
+  const tn = tg ? tg.n : i.pk(P, (side === '정' ? GEN_BANDIT : GEN_SMALL).filter(x => x !== P.flags.lcTn)); P.flags.lcTn = tn;
   const boss = side === '정' ? '채주' : /관$/.test(tn) ? '관주' : '문주';
-  const text = side === '정'
-    ? `${J(f.n, '이가')} ${J(tn, '을를')} 치기로 했다. 산길을 막고 오가는 상인을 털던 무리다. ${mates}과 함께 산채 아래에 닿았다.`
-    : `${f.n}에서 ${J(tn, '을를')} 치기로 했다. 땅과 돈줄을 넘기라는 말을 끝내 듣지 않은 곳이다. ${mates}과 함께 그 문 앞에 섰다.`;
-  // 해마다 같은 물음을 되풀이하지 않는다(2026-12-24): 처음 묻고, 그 뒤로는 세 해가 지나야 다시 묻는다. 사이 해에는 뒤를 받치고 돌아온다
-  if (!P.auto) { if (P.flags.lcAsk != null && P.year - P.flags.lcAsk < 3) { P.merit = (P.merit || 0) + 8; i.say(P, i.pk(P, side === '정' ? [`${mates}과 ${tn}의 산길을 막았다. 큰 칼부림 없이 졸개 몇을 관아에 넘기고 돌아왔다.`, `${tn} 토벌에 끼어 하루를 산 아래에서 샜다. 산채는 우리가 닿기 전에 비어 있었다.`] : [`${J(tn, '으로')} 가는 길에 따라나섰다. 저쪽이 먼저 문을 열어 칼 뽑을 일은 없었다.`, `${mates}과 ${tn}의 문 앞에 섰다. 한 식경 만에 말로 끝났다.`]), 'muted', P.month); return; } P.flags.lcAsk = P.year; }
-  const opts = side === '정'
-    ? [['앞장서 산채 문을 깬다', `${boss}와 맞붙는다. 공은 크고 칼날도 가깝다`, 'front'], ['산길 아래를 막아 달아나는 자를 잡는다', '뒤를 받친다. 다칠 일은 적고 공도 적다', 'back'], [`${boss}에게 칼을 거두라 권한다`, '말이 먹히면 피가 덜 흐른다. 안 먹히면 결국 칼이다', 'talk']]
-    : [['앞장서 문을 부순다', `${boss}와 맞붙는다. 이기면 그곳이 통째로 넘어온다`, 'front'], ['곳간만 털고 빠진다', '싸움은 짧게, 챙길 것만 챙긴다', 'loot'], ['다달이 바칠 돈을 정해 주고 돌아선다', '겁을 주어 보호비를 받는다. 원한은 남는다', 'tribute']];
-  const ch0 = P.auto ? Math.floor(P.R() * 2) : yield { ask: side === '정' ? '녹림 소탕' : '이웃 문파를 친다', text, options: opts.map(o => [o[0], o[1]]) };
-  const o = opts[Number.isInteger(ch0) && opts[ch0] ? ch0 : 0];
-  i.say(P, text, 'act', P.month); i.say(P, `▸ ${o[0]}`, 'pick', P.month); cnt(PP.stats.local, side + o[2]);
   const L = i.makeNpc(P, `${tn}의 ${boss}`, [0, 1], { band: [2, 3], martial: true }); L.org = tn; if (tg) L.fid = tg.id;
-  const fightIt = function* () { const r = yield* i.fightAsk(P, L, side === '정' ? `${tn} 토벌` : `${tn}을 친다`, {}); return !!(r && r.win); };
-  let win = null;
-  if (o[2] === 'front') win = yield* fightIt();
-  else if (o[2] === 'talk') {
-    if (i.check(P, '풍모', 50, P.realm * 6, '항복 권유').ok) { win = true; i.say(P, `${J(L.name, '이가')} 한참 내 눈을 보다가 칼을 내려놓았다. 산채는 그날로 흩어졌다.`, 'ok', P.month); i.addFame(P, 30); P.merit = (P.merit || 0) + 15; return; }
-    i.say(P, `${J(L.name, '은는')} 침을 뱉었다. 말로 끝날 일이 아니었다.`, 'muted', P.month); win = yield* fightIt();
-  }
+  // 공과 이름의 크기(예전 값 그대로). quiet: 원한이 남지 않게 끝난 일
+  const done = (k, o = {}) => {
+    cnt(PP.stats.local, side + k); const hate = (rate, lo, w, why) => { if (!o.quiet && P.R() < rate) { i.meet(P, L, '원한'); i.addHook(P, { k: '설욕적', n: L, due: P.year + lo + Math.floor(P.R() * w), why }); } };
+    if (k === 'lose') i.hurtMe(P, 1, { kind: '외상', why: `${J(tn, '을를')} 치다가` });
+    else if (k === 'talk') { i.addFame(P, 30); P.merit = (P.merit || 0) + 15; }
+    else if (k === 'loot') { P.wealth += 40; P.merit = (P.merit || 0) + 10; i.addFame(P, 15, 'infamy'); if (tg) i.repAdd(P, tg.id, -15); }
+    else if (k === 'tribute') { P.wealth += 30; i.addFame(P, 20, 'infamy'); if (tg) i.repAdd(P, tg.id, -20); hate(0.3, 2, 4, `${J(tn, '을를')} 겁준 일`); }
+    else if (k === 'back') { P.merit = (P.merit || 0) + 10; if (side === '정') { i.addFame(P, 10); P.deeds.협행 = (P.deeds.협행 || 0) + 1; } }
+    else if (k === 'win') {
+      P.merit = (P.merit || 0) + 25;
+      if (side === '정') { i.addFame(P, 40); i.repAdd(P, f.id, 6); P.deeds.협행 = (P.deeds.협행 || 0) + 1; }
+      else { i.addFame(P, 35, 'infamy'); P.wealth += 60; if (tg) i.repAdd(P, tg.id, -30); hate(0.35, 3, 5, `${J(tn, '을를')} 친 일`); }
+    }
+  };
+  // 맡는 일은 강함과 자리가 정한다(2026-12-24 사용자: 산적 소탕도 내가 약하거나 강하거나 직책이 높거나 산적일 때가 다 달라야 한다). 대본: data/jh_bandit.js
+  const rk = P.member.rank || 0, tier = P.realm >= 4 ? 'high' : P.realm >= 3 || (P.realm >= 2 && rk >= 3) ? 'lead' : P.realm >= 2 ? 'mid' : 'low';
+  const near = side === '사' && f.lad === 'bandit' ? one(P, i.nearFactions(P, x => x.t === '정' && ['sect', 'clan'].includes(x.lad), 400)) : null;
+  let raider = null; if (near) { const n = i.makeNpc(P, `${near.n}의 젊은 고수`, [0, 0], { fac: near }); n.age = Math.max(18, P.age + 1); n.org = near.n; n.fid = near.id; raider = { n, fn: near.n }; }
+  const arg = { side, f, tn, bt: boss, boss: L, tier, seat: rk >= 3, water: side === '정' && /수로|수채|水/.test(tn), raider, done,
+    fight: function* (n) { return yield* i.fightAsk(P, n || L, n ? '산채를 지키는 밤' : side === '정' ? `${tn} 토벌` : `${J(tn, '을를')} 친다`, {}); } };
+  const len = () => ((P.actMem || {}).jx_bandit || []).length, n0 = len();
+  if (LIFE.ACT && (P.flags.lcAsk == null || P.year - P.flags.lcAsk >= 2)) yield* LIFE.ACT.run(P, { id: 'jx_bandit', n: side === '정' ? '녹림 소탕' : '이웃 문파를 친다', arg }, P.month);
   if (!P.alive) return;
-  if (o[2] === 'back') { P.merit = (P.merit || 0) + 10; i.addFame(P, 10); i.say(P, `산길 아래에서 달아나던 졸개 몇을 붙잡았다. ${mates}이 산채를 깨는 소리가 위에서 들렸다.`, 'ok', P.month); P.deeds.협행 = (P.deeds.협행 || 0) + 1; return; }
-  if (o[2] === 'loot') { P.wealth += 40; P.merit = (P.merit || 0) + 10; i.addFame(P, 15, 'infamy'); if (tg) i.repAdd(P, tg.id, -15); i.say(P, `${tn}의 곳간 문을 따고 실어 낼 만큼 실었다. 뒤쫓는 사람은 없었다.`, 'ok', P.month); return; }
-  if (o[2] === 'tribute') {
-    P.wealth += 30; i.addFame(P, 20, 'infamy'); if (tg) i.repAdd(P, tg.id, -20);
-    i.say(P, `${J(L.name, '이가')} 이를 갈며 다달이 바칠 돈을 받아 적었다. 그 눈빛은 오래 남을 것이다.`, 'ok', P.month);
-    if (P.R() < 0.3) { i.meet(P, L, '원한'); i.addHook(P, { k: '설욕적', n: L, due: P.year + 2 + Math.floor(P.R() * 4), why: `${J(tn, '을를')} 겁준 일` }); }
-    return;
-  }
-  if (win) {
-    P.merit = (P.merit || 0) + 25;
-    if (side === '정') { i.addFame(P, 40); i.repAdd(P, f.id, 6); P.deeds.협행 = (P.deeds.협행 || 0) + 1; i.say(P, `${J(L.name, '이가')} 무릎을 꿇었다. 산채는 그날로 흩어졌고, 산길에 다시 장꾼들이 오갔다.`, 'ok', P.month); }
-    else { i.addFame(P, 35, 'infamy'); P.wealth += 60; if (tg) i.repAdd(P, tg.id, -30); i.say(P, `${tn}의 현판이 떨어졌다. 그곳의 땅과 돈줄이 ${f.n} 손에 들어왔다.`, 'ok', P.month); if (P.R() < 0.35) { i.meet(P, L, '원한'); i.addHook(P, { k: '설욕적', n: L, due: P.year + 3 + Math.floor(P.R() * 5), why: `${J(tn, '을를')} 친 일` }); } }
-  } else if (win === false) { i.hurtMe(P, 1, { kind: '외상', why: `${J(tn, '을를')} 치다가` }); i.say(P, `${mates}이 물러나며 나를 끌어냈다. 이번에는 ${J(tn, '이가')} 버텼다.`, 'ng', P.month); }
+  if (len() > n0 || len() >= 12) { P.flags.lcAsk = P.year; if (len() > n0) return; }
+  // 겪을 이야기가 없는 해: 묻지 않고 지나간다
+  P.merit = (P.merit || 0) + 8;
+  i.say(P, i.pk(P, side === '정' ? [`${mates}과 ${tn}의 길목을 막았다. 큰 칼부림 없이 졸개 몇을 관아에 넘기고 돌아왔다.`, `${J(tn, '을를')} 치는 일에 끼어 하루를 산 아래에서 샜다. 우리가 닿기 전에 저쪽은 자리를 비웠다.`] : [`${J(tn, '으로')} 가는 길에 따라나섰다. 저쪽이 먼저 문을 열어 칼 뽑을 일은 없었다.`, `${mates}과 ${tn}의 문 앞에 섰다. 해가 지기 전에 말로 끝났다.`]), 'muted', P.month);
 };
 
 // ---------- 공격적으로 뻗어나간다 ----------

@@ -792,20 +792,14 @@ function* civilScene(P, mo, z) {
     if (z === 2 && P.R() < 0.35) { i.say(P, '봄이 오기 전에 식구들은 짐을 쌌다. 여기서는 더 살 수 없다고 했다.', 'muted', mo); civilFlee(P, mo); }
     return;
   }
-  // 같은 고생을 두 해 안에 또 묻지 않는다
-  const kinds0 = ['loot', 'famine', 'refugee'].concat(P.age >= 15 ? ['press', 'press'] : []), seenK = P.v2.civSeen || (P.v2.civSeen = {}), kinds = kinds0.filter(k => !(P.year - seenK[k] < 2)); if (!kinds.length) return;
+  // 같은 고생을 두 해 안에 또 묻지 않는다. 겪을 만큼 겪은 장면도 뺀다
+  const seen = (id, n) => ((P.actMem || {})[id] || []).length >= n, kinds0 = ['famine'].concat(seen('jx_loot', 2) ? [] : ['loot'], seen('jx_refugee', 2) ? [] : ['refugee'], P.age >= 15 ? ['press', 'press'] : []), seenK = P.v2.civSeen || (P.v2.civSeen = {}), kinds = kinds0.filter(k => !(P.year - seenK[k] < 2)); if (!kinds.length) return;
   const kind = kinds[Math.floor(P.R() * kinds.length)]; seenK[kind] = P.year;
   const lab = o => o.map(x => x[0]);
   if (kind === 'loot') {
     const foe = zs[pl.r] === 2 ? '싸움터에서 흩어진 패잔병' : '전란을 틈탄 도적 떼';
     const n = i.makeNpc(P, `${foe}의 우두머리`, [0, 1]);
-    const opts = [['식구들과 숨는다', '들키면 다친다'], ['가진 것을 내준다', '재산 절반을 잃는다'], ['맞선다', '칼을 든 자들이다'], ['이참에 마을을 떠난다', '피난길도 험하다']];
-    const ch = P.auto ? (P.realm >= 2 && (P.hurt || 0) < 2 ? 2 : P.R() < 0.5 ? 0 : 1) : yield { ask: '마을에 든 칼', text: `${here}에 ${i.J(foe, '이가')} 들이닥쳤다. 집집마다 문을 부수며 곡식과 계집과 장정을 찾는다.`, month: mo, who: n, options: opts };
-    i.say(P, `${i.J(foe, '이가')} 마을에 들이닥쳤다.`, 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
-    if (ch === 0) { if (P.R() < 0.6) { i.say(P, '헛간 짚더미 밑에서 숨을 죽였다. 놈들은 쌀독만 지고 갔다.', '', mo); lose(P, 0.8); } else { i.say(P, '들켰다. 끌려 나와 몽둥이로 맞았다. 집은 불탔다.', 'ng', mo); i.hurtMe(P, 1, { kind: '외상', why: '패잔병의 몽둥이' }); lose(P, 0.4); } }
-    else if (ch === 1) { i.say(P, '모아 둔 것을 다 꺼내 놓았다. 놈들은 그것을 들고 다음 집으로 갔다. 목숨은 남았다.', '', mo); lose(P, 0.5); }
-    else if (ch === 2) { const r = yield* i.fight(P, n, { lethal: true }); if (!P.alive) return; if (r && r.win) { i.say(P, '우두머리가 쓰러지자 나머지는 달아났다. 이튿날 마을 사람들이 내 집 앞에 쌀 한 됫박씩을 놓고 갔다.', 'ok', mo); i.addFame(P, 60); } else { i.say(P, '칼을 맞고 쓰러졌다. 깨어나 보니 집은 잿더미였다.', 'ng', mo); lose(P, 0.3); } }
-    else civilFlee(P, mo);
+    yield* LIFE.ACT.run(P, { id: 'jx_loot', n: '마을에 든 칼', arg: { foe, npc: n, here, lose: k => lose(P, k), flee: () => civilFlee(P, mo), fight: () => i.fight(P, n, { lethal: true }) } }, mo); // 대본 data/jh_road.js
   } else if (kind === 'press') {
     const who = P.year < 1515 ? '무림맹과 관아' : '전선의 군막';
     const opts = [['끌려가 짐을 진다', '한 철 동안 전선 뒤에서 일한다'], ['곡식을 바치고 빠진다', '재산을 잃는다'], ['산으로 달아난다', '들키면 매를 맞는다'], ['아예 이 땅을 떠난다', '']];
@@ -823,12 +817,7 @@ function* civilScene(P, mo, z) {
     else if (ch === 1) { i.say(P, '곳간을 열어 이웃과 나눴다. 우리 몫은 금방 바닥났지만, 그해 우리 골목에서는 굶어 죽은 사람이 없었다.', 'ok', mo); lose(P, 0.5); i.addFame(P, 40); }
     else civilFlee(P, mo);
   } else {
-    const opts = [['집에 들여 재워 준다', '먹을 것이 줄어든다'], ['길과 우물만 일러 준다', ''], ['그들 틈에 섞여 함께 떠난다', '']];
-    const ch = P.auto ? (P.R() < 0.4 ? 0 : 1) : yield { ask: '피난민 행렬', text: `서쪽에서 피난민이 줄지어 왔다. 다들 싸움터 쪽 마을에서 왔다고 했다. 어떤 이는 마교가, 어떤 이는 정파가 마을을 불태웠다고 했다.`, month: mo, options: opts };
-    i.say(P, '피난민 행렬이 마을을 지나갔다.', 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
-    if (ch === 0) { i.say(P, '한 집안 다섯 식구가 열흘을 묵었다. 떠나며 노인이 낡은 책 한 권을 두고 갔다. 글을 몰라 쓸 데가 없다고 했다.', 'ok', mo); lose(P, 0.85); i.grow(P, '학식', 0.02); P.align = (P.align || 0) + 2; }
-    else if (ch === 1) i.say(P, '우물 자리를 일러 주었다. 그들이 지나간 뒤 길가에 무덤 셋이 새로 생겼다.', '', mo);
-    else civilFlee(P, mo);
+    yield* LIFE.ACT.run(P, { id: 'jx_refugee', n: '피난민 행렬', arg: { here, lose: k => lose(P, k), flee: () => civilFlee(P, mo) } }, mo); // 대본 data/jh_road.js
   }
 }
 const HAULING = ['war1', 'sado_war'];

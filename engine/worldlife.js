@@ -182,51 +182,21 @@ function* hands(P, evs) {
     const mineF = w.F[m.fid], other = w.F[a.a === m.fid ? a.b : a.a];
     const myP = WG().person(w, a.a === m.fid ? a.pa : a.pb), foeP = WG().person(w, a.a === m.fid ? a.pb : a.pa);
     const myN = myP ? WG().disp(w, myP) : '장로', foeN = foeP ? `${other ? other.n + '의 ' : ''}${WG().disp(w, foeP)}` : (other ? other.n : '저쪽');
-    if (e.st === 1) {
-      const text = `${e.t} ${i.J(myN, '이가')} 젊은 제자들을 불렀다. 저쪽에 말을 전하러 갈 사람과, 칼을 차고 따라갈 사람이 필요했다.`;
-      const ch = P.auto ? autoCh(P) : yield { ask: '시비', text, month: P.month, options: [['말을 전하러 간다', '화해 쪽으로 기울 수 있다'], ['칼을 차고 따라간다', '피를 볼 수도 있다'], ['나서지 않는다', '']] };
-      i.say(P, text, 'world');
-      if (ch === 0) {
-        const ok = i.check(P, '풍모', 55).ok || i.check(P, '지략', 55).ok;
-        i.say(P, `▸ 말을 전하러 간다`, 'pick');
-        if (ok) { WG().nudge(w, a.id, -1); i.say(P, `${i.J(foeN, '이가')} 끝까지 들었다. 대답은 없었지만 칼에 손을 올리지도 않았다. 돌아오는 길이 가벼웠다.`, 'ok'); if (foeP) { WGL.face(P, foeP.id, '아는 사람'); if (LIFE.WEV) LIFE.WEV.addTie(P, foeP.id, '은', '칼 대신 말을 들고 왔다'); } P.merit = (P.merit || 0) + 10; }
-        else { WG().nudge(w, a.id, 1); i.say(P, `말이 꼬였다. ${i.J(foeN, '은는')} 내 말을 사문의 협박으로 들었다. 등 뒤에서 칼 뽑는 소리가 났다.`, 'ng'); }
-      } else if (ch === 1) {
-        i.say(P, `▸ 칼을 차고 따라간다`, 'pick');
-        WG().nudge(w, a.id, 1); WG().help(w, a.id, m.fid, 0.15);
-        if (myP) WGL.face(P, myP.id, '아는 사람');
-        i.say(P, `${myN} 뒤에 섰다. 저쪽 사람들의 눈이 내 칼집에 머물렀다. 오늘은 칼이 나오지 않았지만, 다음엔 나올 것이다.`, 'act');
-      } else i.say(P, `▸ 나서지 않는다`, 'pick');
-      return;
-    }
-    // 피 단계: 이미 칼이 오갔다. 다음 결판에 나설지
-    const text = `${e.t} ${mineF.n}에서 결판을 낼 사람을 모은다.`;
-    const ch = P.auto ? autoCh(P) : yield { ask: '피', text, month: P.month, options: [['따라나선다', '칼을 섞게 된다'], ['다친 사람 곁을 지킨다', '저쪽이 마무리하러 올지 모른다'], ['나서지 않는다', '']] };
-    i.say(P, text, 'world');
-    if (ch === 2) { i.say(P, '▸ 나서지 않는다', 'pick'); return; }
-    if (ch === 0) {
-      i.say(P, '▸ 따라나선다', 'pick');
-      const foe = foeP ? WGL.face(P, foeP.id) : null;
-      const n = foe && foe.realm <= P.realm + 1 ? foe : i.makeNpc(P, `${other ? other.n + '의 ' : ''}무사`, [0, 1], other && i.facDef(other.id) ? { fac: i.facDef(other.id) } : {});
-      if (n === foe) i.say(P, `맞은편 맨 앞에 ${i.J(foeN, '이가')} 서 있었다.`, 'act');
-      const r = yield* i.fightAsk(P, n, a.whyT || '결판', { lethal: true });
-      if (!P.alive) return;
-      if (r && r.win) { WG().help(w, a.id, m.fid, 0.4); P.merit = (P.merit || 0) + 30; i.addFame(P, 40); i.say(P, `길을 텄다. ${i.J(myN, '이가')} 내 어깨를 한 번 쳤다.`, 'ok'); if (n === foe) { i.meet(P, foe, '원수'); if (LIFE.WEV) LIFE.WEV.addTie(P, foeP.id, '원', `${a.whyT || '결판'}에서 나에게 졌다`); } }
-      else i.say(P, '밀려났다. 결판은 어른들 손으로 넘어갔다.', 'muted');
-    } else {
-      i.say(P, '▸ 다친 사람 곁을 지킨다', 'pick');
-      const hurtP = (e.ppl || []).map(id => WG().person(w, id)).find(p => p && p.fid === m.fid && p.body !== '멀쩡' && !p.dead);
-      if (!hurtP) { i.say(P, '다친 사람은 이미 의원 손에 있었다. 밤새 문 앞을 지켰지만 아무도 오지 않았다.', 'muted'); return; }
-      const n = WGL.face(P, hurtP.id, '아는 사람');
-      if (P.R() < 0.45) {
-        const k = i.makeNpc(P, `${other ? other.n + '의 ' : ''}자객`, [0, 1], other && i.facDef(other.id) ? { fac: i.facDef(other.id) } : {});
-        i.say(P, `사흘째 밤, 지붕 위에서 기와 밟는 소리가 났다. 저쪽이 마무리하러 온 것이다.`, 'act');
-        const r = yield* i.fightAsk(P, k, '지키는 밤', { lethal: true });
-        if (!P.alive) return;
-        if (r && r.win) { if (n) { n.bond = (n.bond || 0) + 35; i.meet(P, n, '은인'); } if (LIFE.WEV) LIFE.WEV.addTie(P, hurtP.id, '은', '자객이 든 밤에 곁을 지켰다'); hurtP.saved = P.year; i.say(P, `물리쳤다. ${i.J(WG().disp(w, hurtP), '이가')} 누운 채로 내 이름을 물었다.`, 'ok'); }
-        else { hurtP.dead = P.year; i.say(P, `막지 못했다. 아침에 보니 ${i.J(WG().disp(w, hurtP), '은는')} 이미 숨이 없었다.`, 'ng'); }
-      } else { if (n) n.bond = (n.bond || 0) + 15; i.say(P, `아무 일 없이 열흘이 지났다. ${i.J(WG().disp(w, hurtP), '이가')} 자리에서 일어나 앉으며 고개를 끄덕였다.`, 'ok'); }
-    }
+    // 대본은 data/jh_road.js jx_feud. 겪을 이야기가 남아 있을 때만 묻고, 다툼 자체는 세계 층이 이어 간다(2026-12-24)
+    if (!LIFE.ACT || !LIFE.ACT.def('jx_feud')) return;
+    const hurtP = e.st === 2 ? (e.ppl || []).map(id => WG().person(w, id)).find(p => p && p.fid === m.fid && p.body !== '멀쩡' && !p.dead) : null, of = other && i.facDef(other.id) ? { fac: i.facDef(other.id) } : {};
+    if (myP) WGL.face(P, myP.id, '아는 사람');
+    const arg = { st: e.st, inner: !other, low: P.age <= 35 && (m.rank || 0) < 3, /* 허드렛일이 돌아오는 자리인가 */ myDead: !!(myP && myP.dead), foeDead: !!(foeP && foeP.dead), line: e.t, k: a.k, myN, foeN: foeP ? WG().disp(w, foeP) : '저쪽 어른', mine: mineF.n, other: other ? other.n : '저쪽', hurtN: hurtP ? WG().disp(w, hurtP) : null, foeFace: null,
+      nudge: d => { if (d) WG().nudge(w, a.id, d); }, help: v => WG().help(w, a.id, m.fid, v),
+      tie: (kind, why) => { if (foeP) { WGL.face(P, foeP.id, '아는 사람'); if (LIFE.WEV) LIFE.WEV.addTie(P, foeP.id, kind, why); } },
+      fight: function* (n, title) {
+        if (!n) { const foe = foeP && !foeP.dead ? WGL.face(P, foeP.id) : null; n = foe && foe.realm <= P.realm + 1 ? foe : i.makeNpc(P, `${other ? other.n + '의 ' : ''}무사`, [0, 1], of); arg.foeFace = n === foe ? foe : null; }
+        return yield* i.fightAsk(P, n, title || a.whyT || '결판', { lethal: true });
+      },
+      beat: () => { if (arg.foeFace) { i.meet(P, arg.foeFace, '원수'); if (LIFE.WEV) LIFE.WEV.addTie(P, foeP.id, '원', `${a.whyT || '결판'}에서 나에게 졌다`); } },
+      save: v => { const n = WGL.face(P, hurtP.id, '아는 사람'); if (n) { n.bond = (n.bond || 0) + v; if (v >= 30) i.meet(P, n, '은인'); } if (v >= 30 && LIFE.WEV) LIFE.WEV.addTie(P, hurtP.id, '은', '자객이 든 밤에 곁을 지켰다'); hurtP.saved = P.year; },
+      lose: () => { hurtP.dead = P.year; } };
+    yield* LIFE.ACT.run(P, { id: 'jx_feud', n: e.st === 1 ? '시비' : '피', arg }, P.month);
     return;
   }
 }
