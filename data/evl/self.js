@@ -48,7 +48,7 @@ function cast(c, k, v) {
   const P = c.P; if (typeof v === 'function') v = v(c, P); if (!v) return;
   if (!Array.isArray(v)) { c.cast[k] = v; c.label[k] = v.name; return; }
   const o = v[2] || {}, old = o.tag && K.known(P, o.tag);
-  const n = old || I().makeNpc(P, v[0], v[1] || [-9, -9], Object.assign({}, o.sex ? { sex: o.sex } : {}, o.band ? { band: o.band } : {}));
+  const n = old || I().makeNpc(P, v[0], v[1] || [-9, -9], Object.assign({}, o.sex ? { sex: typeof o.sex === 'function' ? o.sex(c.P) : o.sex } : {}, o.band ? { band: o.band } : {}));
   if (!old && o.age) { n.age = typeof o.age === 'function' ? o.age(P) : o.age; n.born = P.year - n.age; }
   c.cast[k] = n; c.label[k] = o.label || (k === 'w' || o.named ? n.name : v[0]); // 곁사람은 하는 일로 부른다(이름을 들은 적 없는 사람이 이름으로 말하면 누구인지 모른다)
 }
