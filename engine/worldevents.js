@@ -217,6 +217,15 @@ function* run(P, d, x) {
   const i = I();
   (P.wgUsed = P.wgUsed || {})[d.id] = P.year; P.wgLastEv = P.year;
   const fx = makeFx(P, x, d);
+  if (d.act) { // 글은 장면 형식(data/act_world.js)이 짓고, 여기 정의는 때·사람·값만 정한다
+    x.fx = fx;
+    const at = () => { const l = P.log[P.log.length - 1]; return l ? l.lines : []; }, L0 = at(), n0 = L0.length;
+    if (WEV.prefer) WEV.prefer.add(d.id);
+    yield* LIFE.ACT.run(P, { id: d.act, n: d.ask, arg: Object.assign({ x }, d.arg(x)) }, P.month);
+    if (WEV.out) for (const l of at() === L0 ? L0.slice(n0) : at()) WEV.out(l.t || l.text || '', d.id);
+    if (WEV.spy) WEV.spy(P, d, x, 0);
+    return;
+  }
   const text = d.text(x);
   const opts = d.opts.filter(o => { try { return !o.if || o.if(x); } catch (e) { return false; } });
   if (!opts.length) return;
