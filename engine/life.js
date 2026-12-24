@@ -2703,6 +2703,7 @@ function birthFx(P, fx = {}) {
   if (fx.wealth) P.wealth *= fx.wealth;
   P.sagaWeights = P.sagaWeights || {};
   for (const [k, v] of Object.entries(fx.saga || {})) P.sagaWeights[k] = (P.sagaWeights[k] || 1) * v;
+  if (fx.flag) P.flags[fx.flag] = true; // 어린 날 본 것을 뒤 장면이 읽는다(원장 L-I111)
   if (fx.fatherDies) { const n = storyPerson(P, '아버지'); if (n) n.alive = false; }
   if (fx.motherDies) { const n = storyPerson(P, '어머니'); if (n) n.alive = false; }
   for (const name0 of fx.traits || []) {
