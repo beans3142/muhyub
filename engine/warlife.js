@@ -218,7 +218,7 @@ function* obey(P, S, od, mo) {
   }
   // 부당한 명을 따른 값: 성향·악명·인연
   v.score += 1; P.merit = (P.merit || 0) + 6;
-  i.addFame(P, 300 + (P.realm || 0) * 200, 'infamy');
+  P._byOrder = 1; i.addFame(P, 300 + (P.realm || 0) * 200, 'infamy'); P._byOrder = 0; // 위에서 내린 명을 따른 악명은 내 가문 명예를 어긴 일로 치지 않는다(원장 L-A425)
   if (good(P)) P.align = clamp((P.align || 0) - (od.k === 'leave' ? 6 : 10), -100, 100);
   for (const b of (P.bonds || []).filter(b => b.alive !== false && !b.family && (b.align == null || b.align >= 0))) b.bond = Math.max(0, (b.bond || 0) - 4);
   if (od.k === 'burn') say(P, '마을에 불을 놓았다. 아이 우는 소리가 새벽까지 들렸다. 단원들은 그날 밤 서로 눈을 마주치지 않았다.', 'ng', mo);

@@ -1317,7 +1317,7 @@ D.acq = function (P, sch) {
     if (hasTrait(P, n) || !f(P, oa)) continue;
     const pr = typeof p === 'function' ? p(P) : p;
     if (P.R() >= pr) continue;
-    const why = pk(P, (G.AGE_SCENES || {})[n] || ['나이가 들었다.']);
+    const why = (oa - P.age >= 5 && hasTrait(P, '단명 집안') ? '단명한 집안의 내림이 몸에 일찍 찾아왔다. ' : '') /* 이른 노화를 집안 내림과 잇는다(원장 L-A386) */ + pk(P, (G.AGE_SCENES || {})[n] || ['나이가 들었다.']);
     if (gainTrait(P, n, why)) { st(P).ageGain = (st(P).ageGain || 0) + 1; break; }
   }
   // 나이 특성이 떨어지는 조건
