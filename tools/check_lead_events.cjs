@@ -52,6 +52,11 @@ for (const id of ids) {
     (e.cases || [e]).forEach((k, i) => { const r = script(id, k, `${nm} ${e.id}${e.cases ? `#${i + 1}` : ''}`); if (r) for (const x in T) T[x] += r[x]; });
   }
   for (const [k, l] of [['문턱', 'LEAD_DOOR'], ['말감', 'LEAD_TOPIC'], ['선물', 'LEAD_GIFT']]) ((global[l] || {})[id] || []).forEach((x, i) => script(id, x, `${nm} ${k} ${x.id || i + 1}`));
+  // 평소 말(LEAD_SAY): 모양, 조건 낱말, 숫자, 내 말 금지, 같은 토막
+  { const S = LEV.says && LEV.says(id), n0 = {}, all = new Set(); if (!S) note.push(`${nm}: 평소 말이 없다`); else for (const kind in S) { if (!['찾아감', '마주침', '비무앞', '비무짐', '비무이김', '원수앞', '원수짐', '원수이김'].includes(kind)) bad.push(`${nm} 평소 말: 없는 자리 「${kind}」`); n0[kind] = S[kind].length;
+    for (const x of S[kind]) { const at = `${nm} 평소 말 ${kind}#${x.k + 1}`; if (all.has(x.play)) bad.push(`${at}: 같은 토막`); all.add(x.play); if (/^나:|\n나:/.test(x.play)) bad.push(`${at}: 고르지 않은 내 말`); if (kind === '찾아감') script(id, x, at); else { if (/\n/.test(x.play)) bad.push(`${at}: 한 줄이 아니다`); try { if (/\d/.test(LEV.fill({ id, P: P0, n: null, fac: '문파', force: '세력', fem: false }, x.play))) bad.push(`${at}: 숫자`); } catch (e) { bad.push(`${at}: ${e.message}`); } }
+      for (const t of `${x.if}&${x.own}`.split(/[&,]/).map(t => t.trim().replace(/^!/, '')).filter(Boolean)) if (!LEV.COND[t] && !/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정):/.test(t)) bad.push(`${at}: 없는 조건 「${t}」`); } }
+    if (S) console.log(`${nm} 평소 말 ${JSON.stringify(n0)}, 문턱 ${((global.LEAD_DOOR || {})[id] || []).length}`); }
   for (const [k, n] of Object.entries(WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
   console.log(`${nm}: ${evs.length}편 ${JSON.stringify(kinds)}, 대사 ${T.say} 서술 ${T.nar} 고르는 자리 ${T.ask}`);
   // 실제 엔진으로 돌린다: 대본마다 여덟 번, 처지를 바꿔 가며

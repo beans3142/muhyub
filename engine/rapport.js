@@ -288,7 +288,7 @@ function* scene(P, title, text, n, opts, kind) {
 // 같은 사람에게 같은 장면은 몇 해에 한 번
 const cool = (P, n, k, yrs) => !((n.rpK || {})[k] > P.year - yrs);
 const used = (P, n, k) => { (n.rpK = n.rpK || {})[k] = P.year; };
-const quote = (P, n, pair) => `"${ln(P, n, pair)}"`; RP.quote = quote;
+const quote = (P, n, pair) => { const t = ln(P, n, pair), f = n && n.v2id && (window.LEAD_REG || {})[n.v2id]; return `"${f && LIFE.SP ? LIFE.SP.fit(t, f(P, n)) : t}"`; }; RP.quote = quote;
 // 다시 만날 때 이 사람이 하는 첫마디(기억이 있으면 기억으로)
 function opener(P, n) { const e = pickMem(P, n, true); if (e && P.R() < 0.8) { e.r = (e.r || 0) + 1; e.ry = P.year; S(P).nMem++; return `${J(n.name, '이가')} 말했다. "${ln(P, n, KIND[e.k].q(e))}"`; } return ''; }
 
@@ -305,7 +305,7 @@ function* spar(P, n, title) {
   if ((P.hurt || 0) >= 2) { say(P, '몸이 성치 않아 칼을 들지 않았다. 다음을 기약했다.', 'muted'); return null; }
   const r = yield* i.fightAsk(P, n, title, { spar: true, quiet: true });
   if (!P.alive || !r || r.retreat) return r;
-  const tl = tally(P, n); if (tl) say(P, `${J(n.name, '이가')} ${J(LIFE.QC ? LIFE.QC.foeW(P, n) : '칼', '을를')} 거두며 말했다. ${tl}`, r.win ? 'ok' : 'muted');
+  const own = LIFE.LEV && LIFE.LEV.line ? LIFE.LEV.line(P, n, r.win ? '비무짐' : '비무이김') : null, tl = own ? `"${own}"` : tally(P, n); if (tl) say(P, `${J(n.name, '이가')} ${J(LIFE.QC ? LIFE.QC.foeW(P, n) : '칼', '을를')} 거두며 말했다. ${tl}`, r.win ? 'ok' : 'muted');
   const t = n.rpSpar || [0, 0];
   if (t[0] + t[1] >= 6 && has(n, ['맞수'])) i.addAch(P, '숙명의 맞수');
   // 맞수는 나를 따라 자란다
@@ -797,7 +797,7 @@ const REL_ACT = {
 function* doAct(P, n, k, lead0) {
   const i = I(); useVisit(P);
   const gap = P.year - (n.met ?? n.since ?? P.year), lead = lead0 !== undefined ? lead0 : RP.lead(P, n, '', null, true);
-  const g = !lead && LIFE.BOARD ? LIFE.BOARD.greet(P, n, has(n, FAMW) ? callN(n) : n.name) + ' ' : ''; // 첫인사: 관계 단계 × 성품(v3 설계 5.2)
+  const g = !lead && LIFE.BOARD && !(window.LEAD_SAY || {})[n.v2id] ? LIFE.BOARD.greet(P, n, has(n, FAMW) ? callN(n) : n.name) + ' ' : ''; // 첫인사: 관계 단계 × 성품(v3 설계 5.2)
   const open = `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : g}`;
   if (FOE_DO[k]) { yield* FOE_DO[k](P, n); RP.saw(P, n); return; }
   if (REL_ACT[k]) { yield* REL_ACT[k](P, n, open); RP.saw(P, n); return; }
@@ -850,6 +850,7 @@ RP.visitNow = function* (P) {
   if (!l[ch]) ch = 0;
   S(P).nVisit++; say(P, `▸ ${l[ch].t}`, 'pick');
   (n.log = n.log || []).push(`${P.age}세 · 찾아가다 — ${l[ch].t.slice(0, 12)}`);
+  if (LIFE.LEV) yield* LIFE.LEV.hello(P, n); // 주연은 제 말로 맞는다
   yield* doAct(P, n, l[ch].k, lead || null);
 };
 // 해마다 한 번 묻는 자리: 올해 누구를 찾아갈까
@@ -870,6 +871,7 @@ function* visitAsk(P) {
   if (!opts[ch]) { say(P, '▸ 올해는 혼자 지낸다', 'pick'); return true; }
   say(P, `▸ ${opts[ch].t}`, 'pick'); S(P).nVisit++;
   (opts[ch].n.log = opts[ch].n.log || []).push(`${P.age}세 · 찾아가다 — ${ACT_T[opts[ch].k].slice(0, 12)}`);
+  if (LIFE.LEV) yield* LIFE.LEV.hello(P, opts[ch].n);
   yield* doAct(P, opts[ch].n, opts[ch].k);
   return true;
 }

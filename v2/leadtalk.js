@@ -70,7 +70,7 @@ function you0() { q('.lt-you').classList.add('away'); }
 // 한 조각을 보이고, 고를 것이 있으면 고른 번호를, 없으면 null을 돌려준다
 function play(seg, P) {
   ensure(); const L0 = seg;
-  if (seg.first) { if (seg.npc) put('.lt-you', npcFace(seg.npc, P)); else { put('.lt-you', ''); you0(); } put('.lt-me', portrait(P)); setBg(P, seg.bg); if (!q('.lt-title')) { const t = document.createElement('div'); t.className = 'lt-title'; t.textContent = seg.title; el.append(t); setTimeout(() => t.remove(), 3100); } }
+  if (seg.first) { if (seg.npc) { put('.lt-you', npcFace(seg.npc, P)); if (seg.here) q('.lt-you').classList.remove('away'); } else { put('.lt-you', ''); you0(); } put('.lt-me', portrait(P)); setBg(P, seg.bg); if (!q('.lt-title')) { const t = document.createElement('div'); t.className = 'lt-title'; t.textContent = seg.title; el.append(t); setTimeout(() => t.remove(), 3100); } }
   if (seg.bond) { const w = document.createElement('div'); w.className = seg.bond > 0 ? 'warm' : 'cold'; el.append(w); setTimeout(() => w.remove(), 1600); }
   return new Promise(res => {
     let i = -1, asking = false, t0 = Date.now();

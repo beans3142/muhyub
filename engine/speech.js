@@ -608,6 +608,8 @@ SP.rel = function (P, n, ctx) {
   if (/쾌활|짓궂/.test(temper) && na <= 35 && P.age <= 35 && !fight) return R('hae', 'peerCasual');
   return R('hao', 'peer', { rough: ROUGH_T.test(temper) || ROUGH_R.test(role) });
 };
+// 주연은 정해진 말씨가 있다(LEAD_REG)
+{ const rel0 = SP.rel; SP.rel = function (P, n, ctx) { const r = rel0(P, n, ctx), f = r && n && n.v2id && (window.LEAD_REG || {})[n.v2id]; return f ? Object.assign({}, r, { reg: f(P, n), humble: false, rough: false }) : r; }; }
 SP.addr = (P, n) => addrFor(P, n, SP.rel(P, n));
 
 // ---------- 성정 12가지의 말버릇 ----------
@@ -852,6 +854,7 @@ SP._hits = 0;
 function wrap(obj, key, ctx) {
   const f = obj && obj[key]; if (typeof f !== 'function' || f._sp) return;
   const g = function (...args) {
+    if (LIFE.LEV && LIFE.LEV.speak) { const t = LIFE.LEV.speak(key, args); if (t != null) { SP._hits++; return t; } } // 주연은 제 대사가 있으면 그것만 쓴다(v2/engine/leadev.js)
     const before = SP._hits, out = f.apply(this, args);
     if (SP._hits !== before || typeof out !== 'string' || !out) return out;
     const P = args[0], n = args[1];

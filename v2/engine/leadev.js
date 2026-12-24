@@ -134,17 +134,60 @@ LV.scene = function* (P, q, mo) {
 const HEAVY = 5;
 const first = (c, l) => (l || []).find(x => !x.if || test(c, x.if)) || null;
 LV.door = function (P, n) { const id = n && n.v2id; return id ? first(ctx(P, id, n), (G.LEAD_DOOR || {})[id]) : null; };
+// 같은 조건의 문턱이 여러 벌이면 올 때마다 다른 것
+function doorPick(P, n) { const d = LV.door(P, n); if (!d) return null; const l = G.LEAD_DOOR[n.v2id], same = l.filter(x => x.if === d.if); return fresh(P, n.v2id, '문턱', same.map(x => ({ k: l.indexOf(x), x }))).x; }
+// ---------- 평소 말(LEAD_SAY) ----------
+// 한 생에서 나온 토막은 남은 것이 다 나올 때까지 다시 나오지 않는다. 다 나왔으면 가장 오래전에 나온 것부터
+function fresh(P, id, kind, l) {
+  const s = st(P), m = s.said = s.said || {}, seen = (m[id] = m[id] || {})[kind] = m[id][kind] || [];
+  const left = l.filter(o => !seen.includes(o.k));
+  const o = left.length ? pickOne(P, left, z => z.w || 1) : l.reduce((a, b) => seen.indexOf(a.k) <= seen.indexOf(b.k) ? a : b);
+  const at = seen.indexOf(o.k); if (at >= 0) seen.splice(at, 1); seen.push(o.k); return o;
+}
+const SAYS = {}, PLAIN = /^(데면|가까움|깊음|!전쟁|)$/;
+LV.says = function (id) { // 「=== 자리」 아래 「== 조건」, 빈 줄마다 한 토막
+  if (SAYS[id] || !(G.LEAD_SAY || {})[id]) return SAYS[id] || null;
+  const r = {}; let kind = null, cond = '', cur = null;
+  for (const raw of G.LEAD_SAY[id].split('\n')) {
+    const l = raw.trim();
+    if (!l) { cur = null; continue; }
+    if (l.startsWith('===')) { kind = l.slice(3).trim(); r[kind] = r[kind] || []; cond = ''; cur = null; continue; }
+    if (l.startsWith('==')) { cond = l.slice(2).trim(); cur = null; continue; }
+    if (!cur) r[kind].push(cur = { k: r[kind].length, if: cond, own: '', play: '', w: cond.split('&').every(t => PLAIN.test(t)) ? 1 : 2.5 }); // 처지에 꼭 맞는 말이 먼저 나온다
+    if (l[0] === '?') cur.own = l.slice(1).trim(); else cur.play += (cur.play ? '\n' : '') + l;
+  }
+  return SAYS[id] = r;
+};
+LV.say = function (P, n, kind) {
+  const id = n && n.v2id, S = id && P.v2 && PERSON[id] && LV.says(id), c = S && ctx(P, id, n); if (!c || c.la < 12) return null;
+  const l = (S[kind] || []).filter(x => test(c, x.if) && test(c, x.own)); return l.length ? { c, x: fresh(P, id, kind, l) } : null;
+};
+LV.hello = function* (P, n) { // 찾아가서 할 일을 고르기 앞의 첫머리
+  if (!n || LV.door(P, n)) return false;
+  const o = LV.say(P, n, '찾아감'); if (!o) return false;
+  n._hi = P.year * 12 + (P.month || 0); const home = (G.LEAD_HOME || {})[n.v2id]; yield* LV.side(P, n, { play: o.x.play, bg: home ? home(o.c, COND) : null }, n.name, { here: true }); return true;
+};
+LV.line = (P, n, kind) => { const o = LV.say(P, n, kind); return o ? fill(o.c, o.x.play) : null; };
+// 게임 곳곳의 공용 대사 자리(engine/speech.js가 감싼 함수)에서 이 사람이면 제 말을 한다. null이면 공용 대사로 간다
+LV.speak = function (key, [P, n, a, b]) {
+  if (!n || typeof n !== 'object' || !P || !(G.LEAD_SAY || {})[n.v2id]) return null;
+  const foe = has(n, '원수'), q = k => { const t = LV.line(P, n, k); return t == null ? null : `"${LIFE.SP && LIFE.SP.MARK || ''}${t}"`; };
+  if (key === 'talk') return a === 'spar' ? q('비무앞') : foe ? q('원수앞') : a === 'foe' ? null : q('마주침');
+  if (key === 'talkAfter') return b && b.spar ? q(a ? '비무짐' : '비무이김') : foe ? q(a ? '원수짐' : '원수이김') : null;
+  if (key === 'bondTalk') { if (foe || (n.bond || 0) < 0 || n._hi === P.year * 12 + (P.month || 0)) return ''; const t = q('마주침'); return t && `${J(n.name, '이가')} 나를 보고 말했다. ${t}`; }
+  return null;
+};
 LV.topic = function (P, n) {
   const id = n && n.v2id, s = st(P), c = ctx(P, id, n);
   return ((G.LEAD_TOPIC || {})[id] || []).filter(t => s.done[`${id}:말감:${t.id}`] == null && (!t.if || test(c, t.if))).sort((a, b) => (b.w || 1) - (a.w || 1))[0] || null;
 };
 LV.side = function* (P, n, e, t, opt = {}) { // 사건이 아닌 짧은 자리(문턱·말감·선물). 돌려주는 값은 대본이 남긴 결말(~ out:낱말)
   const c = ctx(P, n.v2id, n); Object.assign(c, { e: Object.assign({ t }, e), vars: opt.vars || {}, tags: new Set(opt.tags || []), dBond: 0 });
-  yield* run(P, c, e, { id: n.v2id, ev: e.id || t, title: t, bg: e.bg }); return c.out || null;
+  yield* run(P, c, e, { id: n.v2id, ev: e.id || t, title: t, bg: e.bg, here: !!opt.here }); return c.out || null;
 };
 LV.visit = function* (P, n) {
   const id = n && n.v2id; if (!id || !P.v2 || !PERSON[id]) return false;
-  const s = st(P), d = LV.door(P, n);
+  const s = st(P), d = doorPick(P, n);
   if (d) { yield* LV.side(P, n, d, n.name); return true; }
   const t = LV.topic(P, n), l = s.yr[id] === P.year ? [] : LV.list(P, id, 'visit');
   if (t && ((t.w || 1) >= HEAVY || !l.length)) { s.done[`${id}:말감:${t.id}`] = P.year; yield* LV.side(P, n, t, n.name); return true; }
@@ -195,6 +238,7 @@ const COND = {
   유부: c => !!(c.P.spouse && c.P.spouse.alive !== false && c.P.spouse !== c.n), 사별: c => !!(c.P.spouse && c.P.spouse.alive === false), 자식: c => (c.P.bonds || []).some(b => b.alive !== false && has(b, '자식')), 악명: c => (c.P.infamy || 0) > (c.P.fame || 0) && (c.P.infamy || 0) > 500, 이름남: c => (c.P.fame || 0) >= 5000,
   윗배분: c => c.dGen > 0, 아랫배분: c => c.dGen < 0, 같은배분: c => c.dGen === 0, 높은자리: c => c.rank >= 4 || c.head, 말단: c => c.rank <= 1 && !c.head, 훨강: c => c.gap >= 2, 훨약: c => c.gap <= -2,
   녹림: c => c.lad === 'bandit', 문파: c => c.lad === 'sect', 세가: c => c.lad === 'clan', 넘어옴: c => c.turned, 데면: c => c.bond >= 0 && c.bond < 25, 틀어짐: c => c.bond < 0,
+  봄: c => [3, 4, 5].includes(c.P.month), 여름: c => [6, 7, 8].includes(c.P.month), 가을: c => [9, 10, 11].includes(c.P.month), 겨울: c => [12, 1, 2].includes(c.P.month),
   협: c => (c.P.align || 0) >= 25, 악: c => (c.P.align || 0) <= -25, 술꾼: c => c.has('주당', '술고래'), 글앎: c => !c.has('문맹'),
 };
 function test(c, src) {
@@ -253,9 +297,11 @@ function fxOf(s) {
 LV.parse = parse;
 const myName = P => P.dharma || P.name;
 const callOf = c => { const f = (G.LEAD_CALL || {})[c.id]; return f ? f(c) : myName(c.P); };
+// 소리마디에 받침이 없으면 「이」가 줄어드는 말끝(이랑·이고·이네·이에요)까지
+const JX = (w, j) => { const m = /^이(랑|고|고요|네|네요|에요|죠)$/.exec(j); if (!m) { if (!JOSA[j]) throw Error('대본의 조사: ' + j); return J(w, j); } const open = J(w, '이가').endsWith('가'); return w + (open ? (m[1] === '에요' ? '예요' : m[1]) : j); };
 function fill(c, t) {
   const V = { me: myName(c.P), call: callOf(c), fac: c.fac, force: c.force }; Object.assign(V, c.vars);
-  return String(t).replace(/\{([a-z]+)(?::([가-힣]+))?\}/g, (m, k, j) => { if (V[k] == null) throw Error('대본의 이름 자리: ' + m); return j ? J(V[k], j) : V[k]; }).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.fem ? b : a));
+  return String(t).replace(/\{([a-z]+)(?::([가-힣]+))?\}/g, (m, k, j) => { if (V[k] == null) throw Error('대본의 이름 자리: ' + m); return j ? JX(V[k], j) : V[k]; }).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.fem ? b : a));
 }
 LV.fill = fill; LV.PERSON = PERSON; LV.callOf = callOf;
 
@@ -314,11 +360,11 @@ LV.play = function* (P, id, e, mo) {
   s.log.push({ id, ev: e.id, y: P.year, picks });
 };
 // 대본 한 편을 돌린다. c.n은 마주 선 사람(없으면 여럿이 있는 자리). 고른 번호들을 돌려준다
-function* run(P, c, src, { id, ev, title, bg = null }) {
+function* run(P, c, src, { id, ev, title, bg = null, here = false }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
   const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => i.say(P, i.OWN + t, k || 'bond', P.month); // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
   log(title, 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
-  const seg = (opts, end) => { const q = { id, ev, title, npc: n, first, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
+  const seg = (opts, end) => { const q = { id, ev, title, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
   while (k < out.length && guard++ < 900) {
     const x = out[k++];
