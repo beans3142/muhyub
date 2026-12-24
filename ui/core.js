@@ -608,7 +608,7 @@ const JOB_PIC = [
   { ids: 'A07_3 A08_n1 A08_n1_s2 A13_n1 E07', re: /어부|사공|뱃|나루|낚시|수채|어촌|부두/, car: /fisher/, off: 10 },
   { ids: 'A07 A10_2 A08_3_s2', re: /나무꾼|짐꾼|약초|산골|산길|땔감/, car: /hunter|herb|farm/, off: 8 },
   { ids: 'A11 A11_3 A28_n1 A28_n2 A28 A19', re: /농부|소작|채소|나물|약초|밭|촌/, car: /farm|herb/, off: 8 },
-  { ids: 'A22 A22_n1 A10_3 A16', re: /빨래|하녀|염색|어멈|물지게|물 긷/, car: /farm/, home: true, off: 6 },
+  { ids: 'A22 A22_n1 A10_3 A16 A11_n1', re: /빨래|하녀|염색|어멈|물지게|물 긷/, car: /farm/, home: true, off: 6 },
   { ids: 'A20 A26_n2', re: /상인|행수|객주|상단|가게|점원|장사|전주|거래|빚|장수$/, car: /merchant/, off: 12 },
 ];
 const JOB_OF = new Map(JOB_PIC.flatMap(j => j.ids.split(' ').map(id => [id, j])));
@@ -1142,15 +1142,18 @@ const A_BAND = { riyue: 'a_purple', bailian: 'a_navy', mijiao: 'a_navy', baijiao
 const seedBand = (P, list) => { const i = (P.seed || 0) % (list.length + 1); return i ? '~' + list[i - 1] : ''; };
 // ---------- 물건 그림(art/items/<id>.webp, tools/item_sheet.py) ----------
 // 이름으로 그림을 고른다. 위에서부터 먼저 맞는 것: 기보 → 병기 → 영약(품) → 천재지보 → 영물
+// 영물·약재는 홑낱말일 때만(앞이 한글이 아니고 뒤가 조사). 「교룡창술」「혈망독대법」 같은 무공, 「영호성」「초백원」「금설련」 같은 사람,
+// 군관 백호(百戶)에 이무기·원숭이·흰 호랑이 그림이 붙던 것을 막는다(2026-12-24)
+const IT = w => new RegExp(`(?<![가-힣])(?:[오백천만]+년 ?)?${w}(?=(?:이|가|을|를|은|는|의|에|과|와|도|로|으로|까지|이다|다|였다|이었다)?(?![가-힣]))`);
 const ITEM_ART = [
   [/천잠보의|천잠사/, 'tiancansi'], [/야명주/, 'yemingzhu'], [/인피면구/, 'renpi'], [/피독주/, 'bidu'],
-  [/만년한철|현철|묵철|운철/, 'wanniantie'], [/진천뢰/, 'zhentianlei'],
+  [/만년한철|(?<![가-힣])(?:현철|묵철|운철)/, 'wanniantie'], [/진천뢰/, 'zhentianlei'],
   [/신병이기/, 'w_shenbing'], [/보검/, 'w_baojian'], [/명병|쓸 만한 칼/, 'w_mingbing'],
   [/극품 영약|대환단/, 'pill_4'], [/상품 영약|자소단|태청신단|구천신단|설련단|혈혼단|세수단/, 'pill_3'],
-  [/중품 영약|소환단|매화단|소청단|금정단|주안단|(?<!해)독단/, 'pill_2'], [/하품 영약|금창약|호심단|해독단|벽곡단/, 'pill_1'],
-  [/내단/, 'naedan'], [/공청석유/, 'kongqing'], [/설련/, 'xuelian'], [/영지/, 'lingzhi'], [/[백천만]년(?:설|화)?삼|인형(?:설)?삼|산삼/, 'shanshen'],
-  [/화리/, 'huoli'], [/빙잠/, 'bingcan'], [/혈망/, 'xuemang'], [/금섬/, 'jinchan'], [/금구/, 'jingui'], [/백호|은호/, 'baihu'],
-  [/이무기|교룡/, 'jiao'], [/영호|구미호/, 'huli'], [/백원|통비원/, 'baiyuan'],
+  [/중품 영약|소환단|매화단|소청단|금정단|주안단|당가 독단/, 'pill_2'], [/하품 영약|금창약|호심단|해독단|벽곡단/, 'pill_1'],
+  [/내단/, 'naedan'], [/공청석유/, 'kongqing'], [IT('설련'), 'xuelian'], [IT('영지'), 'lingzhi'], [/[백천만]년(?:설|화)?삼|인형(?:설)?삼|산삼/, 'shanshen'],
+  [IT('화리'), 'huoli'], [IT('빙잠'), 'bingcan'], [IT('(?:묵린)?혈망'), 'xuemang'], [IT('금섬'), 'jinchan'], [IT('금구'), 'jingui'], [IT('은호'), 'baihu'], [/년 묵은 백호|백호의? 내단/, 'baihu'],
+  [IT('(?:이무기(?!가 수놓)|교룡)'), 'jiao'], [IT('구미호'), 'huli'], [IT('(?:백원|통비원)'), 'baiyuan'],
 ];
 const ITEM_BEAST = new Set(['huoli', 'bingcan', 'xuemang', 'jinchan', 'jingui', 'baihu', 'jiao', 'huli', 'baiyuan']);
 const itemArt = t => { if (!t || !window.ITEM_FILES) return null; for (const [re, id] of ITEM_ART) if (re.test(t) && ITEM_FILES.has(id)) return id; return null; };
@@ -1168,20 +1171,28 @@ const BG_OUT = { 대막: 'desert', 서역: 'desert', 북해: 'snow', 남만: 'ju
 const BG_NIGHT = /밤|달빛|달이 |야음|자정|한밤|어둠 속|횃불|등불 아래|별빛|야습|밤길/;
 const BG_WAR = /전쟁|전란|습격|불타|불길|약탈|공성|난리|피란|패잔병|불탄|잿더미/;
 // 장면 글이 가리키는 자리(실내·특정 장소)가 있으면 있는 곳보다 먼저 쓴다. 위에서부터 처음 맞는 것
-// 사건이 장소(q.at)를 알려 주면 글의 낱말보다 먼저 쓴다. 표에 없는 장소(대장간·약방·신당·서원 등)는 있는 곳 배경 그대로
+// 사건이 장소(q.at)를 알려 주면 글의 낱말보다 먼저 쓴다. 표에 없는 장소(신당 등)는 있는 곳 배경 그대로
+// 앞쪽 규칙이 이긴다. 「절벽」이 /^절/에 걸려 절 그림이 나오던 것처럼 앞 글자만 보는 규칙은 뒤에 둔다(2026-12-24 등장 위치 전수 확인)
 const BG_AT = [
-  ['yamen', /^관아/], ['inn', /^(객잔|주루|주막|주방)/], ['gibang', /^기루/], ['manor', /^장원/], ['market', /^(장터|저잣거리|가게)/],
-  ['palace', /^(도성|궁|어전|사례감|동궁|내각|후궁|내탕고|궁성)/], ['daoguan', /^(도관|단방)/], ['temple', /^절/], ['grave', /^무덤/],
-  ['mountain', /^(산|깊은 산|산중)/], ['river', /^(나루|포구)/], ['pass', /^(군영|위소|변방|관문)/], ['sect', /^(연무장|산문|문파)/],
+  ['prison', /옥$|뇌옥|감옥/], ['gorge', /절벽|벼랑|낭떠러지|협곡/], ['cave', /동굴|바위굴|석굴|석실|폐관/],
+  ['grave', /무덤|선산|묘지|산소/], ['forest', /숲/],
+  ['yamen', /^관아/], ['inn', /객잔|주루|주막|주방|찻집|객점|도박장|노름판/], ['gibang', /기루/], ['temple', /^절|폐사|불당/],
+  ['daoguan', /^(도관|단방)/], ['palace', /^(도성|궁|어전|사례감|동궁|내각|후궁|내탕고|궁성)/],
+  ['sect', /연무장|수련장|수련실|산문|^문파|사문|대회장|장경각|형당|^분타|^대전|본당/],
+  ['manor', /장원|본가|방계 집|부호 집|서당|서원|사당|대청|객청|표국|무관/],
+  ['market', /장터|저잣거리|가게|좌판|대장간|약방|의원|직조방|대서방|상가|전장/],
+  ['river', /나루|포구|부두|선착장|고깃배|물길|냇가|물가|갈대밭|운하|수채/],
+  ['mountain', /^(산|깊은 산|산중|산채|산길|뒷산|고개)/], ['pass', /^(군영|위소|변방|관문)/],
+  ['town', /골목|^성$|저자/], ['home', /^집|^마을|^고향|^처소|^숙소|우물|어귀|^논|^들판|방앗간|^공터|^마당|^문 앞/],
 ];
 const BG_SCENE = [
-  ['prison', /감옥|뇌옥|옥에 갇|옥사에|투옥|하옥|옥졸/],
-  ['yamen', /관아|현청|포청|현령|지현|포쾌|송사|재판/],
+  ['prison', /감옥|뇌옥|옥 안|옥 창살|옥방|옥에 갇|옥사에|투옥|하옥|옥졸/],
+  ['yamen', /관아(?!의 나리)|현청|포청|송사|재판/],
   ['palace', /황궁|궁궐|대궐|어전|입궐/],
   ['gibang', /기루|기방|청루|홍루|기녀/],
   ['inn', /객잔|주루|객점|주막|점소이/],
-  ['cave', /동굴|석굴|폐관/],
-  ['daoguan', /도관|삼청전|도교 사원/],
+  ['cave', /동굴|(?<!용문)석굴|석실|폐관(?!에 들어 보낸|에 든다고|에서 나)/],
+  ['daoguan', /(?<!마)도관|삼청전|도교 사원/],
   ['temple', /사찰|법당|대웅전|불당|산사|(?<![계시])절에/],
   ['grave', /무덤|묘지|산소|장례|묘소|성묘/],
   ['manor', /저택|대갓집|안채|장원(?!급제)/],
@@ -1190,36 +1201,55 @@ const BG_SCENE = [
   ['river', /부두|선창|나루터|포구|뱃전|짐배|짐꾼들이 배/],
   ['sect', /연무장|산문|사문|본산|장문인/],
   // 전장(錢莊)은 돈집이기도 하다. 금고·주인·어음·맡긴 돈·망했다 같은 돈 말이 붙으면 싸움터로 치지 않는다
-  ['battlefield', /전장(?!\s*(?:금고|주인|어음|표|이 망|에 맡|에서 빌|돈|의 돈))|싸움터|대군이|진영/],
+  ['battlefield', /(?<![가-힣])전장(?!\s*(?:집사|의 집사|의 빚|이다|[가-힣]+의 밥줄|금고|주인|어음|표|이 망|에 맡|에서 빌|돈|의 돈))|싸움터|대군이|진영/],
   ['forest', /숲길|숲속|숲 속|산길|오솔길/],
 ];
+// 그 고장에 꼭 맞는 판이 있는 곳. 전에는 이름 글자 합으로 골라 용문석굴에 산 그림이, 카라코룸에 사막이 나왔다
+const BG_PLACE = {
+  longmen: ['temple3'], jianzhong: ['cave', 'cave2'], heidian: ['market_night'], guihun: ['gorge'], fengdu: ['gorge'], duogu: ['jungle'], wushan: ['gorge2'], duanchang: ['gorge2'], sanxia: ['river2', 'gorge2'],
+  menggu: ['steppe'], helin: ['steppe'], hulun: ['steppe2'], mobei: ['desert3'], dunhuang: ['desert2'], hami: ['desert2'], turfan: ['desert2'], kashi: ['desert2'], bosi: ['desert2'], huoyan: ['desert'], liusha: ['desert3'], yumen: ['desert3'],
+  qinghai: ['plateau2'], xizang: ['plateau2'], lasa: ['plateau'], xueshan: ['snow2'], beihai: ['snow'], heilong: ['snow2'], nanman: ['jungle'], miaojiang: ['jungle'], jiaozhi: ['jungle2'], tianzhu: ['jungle2'],
+  quanzhou: ['coast2'], guangzhou: ['coast2'], hainan: ['coast2'], macau: ['coast2'], yuegang: ['coast2'], chaozhou: ['coast2'], ningbo: ['coast3'], fuzhou: ['coast3'], zhangzhou: ['coast3'], dengzhou: ['coast3'], jinmen: ['coast'], putuo: ['coast'],
+  hanyang: ['coast3'], haidong: ['coast'], dongying: ['coast3'], duima: ['coast'], jingdu: ['town'],
+  taihu: ['river3'], xihu: ['river3'], dongting: ['river3'], guilin: ['river3'], chongqing: ['river2'], wanxian: ['river2'], yichang: ['river2'], shanhai: ['pass3'], juyong: ['pass3'], yanmen: ['pass2'], jiayu: ['pass2'],
+  yanan: ['village3'], yulin: ['village3'], wudang: ['mountain2'], huashan: ['mountain3'], huangshan: ['mountain3'], beijing: ['town3'], changan: ['town3'], luoyang: ['town2'], hangzhou: ['town2'], suzhou: ['town2', 'market3'], yangzhou: ['town2'] };
+// 글이 말하는 자리. 「~에서·~ 앞·~ 안」처럼 지금 서 있는 곳을 말할 때만 배경을 바꾼다(「기루에 드나든다」, 「도전장」 속의 전장은 자리가 아니다).
+// 전에는 표의 차례대로 골라, 장터 이야기에 「석굴에서 받은 약」이 한마디 나오면 동굴이 됐다
+const BG_HERE = /^\s*$|^[가-힣]{0,3}\s?(?:「|에 흙|에서(?! (?:받|온|나온|가져|왔))|에 (?:들|앉|서|갇|이르|모|끌려|나서|나섰|닿|도착)|앞|안(?:에|의|은|이)|마당|한구석|구석|창살|문간|뒷문|처마)/;
+function bgScene(txt) {
+  let best = null;
+  for (const [key, re] of BG_SCENE) {
+    if (!BG_FILES.has(key)) continue;
+    for (const m of txt.matchAll(new RegExp(re.source, 'g'))) if (BG_HERE.test(txt.slice(m.index + m[0].length)) && (!best || m.index < best[1])) best = [key, m.index];
+  }
+  return best;
+}
 function bgOf(P, cur) {
   if (!window.BG_FILES || !BG_FILES.size) return null;
-  const p = window.PLACES2 && PLACES2[P.place];
-  let k = 'village';
-  if (p) {
-    if ((p.t === '성' || p.t === '진') && BG_OUT[p.r] === 'desert') k = 'desert'; // 돈황 같은 서역 오아시스 성은 중원 성시 그림이 아니다(2026-12-13 QA)
-    else if (p.t === '성') k = 'town';
-    else if (p.t === '산') k = 'mountain';
-    else if (p.t === '물') k = 'river';
-    else if (p.t === '관문') k = 'pass';
-    else if (p.t === '섬') k = 'coast';
-    else if (p.t === '특수') k = 'gorge';
-    else if (p.t === '새외') k = P.place === 'menggu' ? 'steppe' : BG_OUT[p.r] || 'village';
-    else k = BG_SOUTH.has(p.r) ? 'village_s' : 'village';
-  }
-  // 아직 없는 그림은 가까운 곳으로: 물가 마을은 마을, 초원은 사막, 눈벌판·고원·귀곡·밀림은 산
-  const NEAR = { village_s: 'village', steppe: 'desert', snow: 'mountain', plateau: 'mountain', gorge: 'mountain', jungle: 'mountain', coast: 'river', desert: 'pass' };
-  if (!BG_FILES.has(k) && NEAR[k]) k = NEAR[k];
+  const p = window.PLACES2 && PLACES2[P.place], pick = l => l[[...String(P.place || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % l.length];
+  const out = p && (p.t === '새외' || BG_OUT[p.r] && p.t !== '산'), home = p && BG_SOUTH.has(p.r) ? 'village_s' : 'village';
+  let k = home;
+  if (p) k = p.t === '성' || p.t === '진' ? out ? BG_OUT[p.r] : p.t === '성' ? 'town' : home
+    : { 산: 'mountain', 물: 'river', 관문: 'pass', 섬: 'coast', 특수: 'gorge' }[p.t] || (p.t === '새외' ? BG_OUT[p.r] || home : home);
+  // 그 고장에 정해 둔 판이 있으면 그것(vs0), 없으면 같은 종류의 판 가운데 곳마다 하나
+  let vs0 = p && (BG_PLACE[P.place] || []).filter(x => BG_FILES.has(x)); if (vs0 && vs0.length) k = pick(vs0).replace(/\d?(_night)?$/, ''); else vs0 = null;
   if (!BG_FILES.has(k)) k = 'village';
-  const q = cur && (cur.q || cur.r), txt = q ? plain([q.ask, q.text, q.title, ...((q.lines || []).map(l => l.t))].filter(Boolean).join(' ')) : '';
-  const at = q && (typeof q.at === 'string' ? q.at : q.spot), sc = at ? BG_AT.find(([key, re]) => BG_FILES.has(key) && re.test(at)) : BG_SCENE.find(([key, re]) => BG_FILES.has(key) && re.test(txt));
-  if (sc) k = sc[0];
+  const q = cur && (cur.q || cur.r), txt = q ? plain([q.ask, q.text, ...((q.lines || []).map(l => l.t))].filter(Boolean).join(' ')) : '';
+  const at = q && (typeof q.at === 'string' ? q.at : q.spot);
+  let sc = at ? BG_AT.find(([key, re]) => (key === 'home' || BG_FILES.has(key)) && re.test(at)) : bgScene(txt);
+  sc = sc && sc[0];
+  // 집·마을: 중원은 그 지방 마을, 성 안의 집은 넉넉하면 저택이고 아니면 거리. 새외는 그 땅 그림 그대로
+  if (sc === 'home') sc = out ? null : p && p.t === '성' && !/마을|논|들판|우물|방앗간/.test(at) ? (/^집|^처소|^마당|^문 앞/.test(at) && P._wb >= 2 ? 'manor' : 'town') : home;
+  // 천산·새외의 교단 자리는 중원 문파 마당이 아니다. 그 땅 그림을 둔다
+  if (sc === 'sect' && out) sc = null;
+  // 마을 대장간·약방은 마을 안에 있다. 산이나 물가에서만 장터 그림을 빌린다
+  if (sc === 'market' && /대장간|약방|의원/.test(at || '') && /^village/.test(k)) sc = null;
+  if (sc && sc !== k) { k = sc; vs0 = null; }
   const war = (P.chain && P.chain.id === 'war') || BG_WAR.test(txt), night = BG_NIGHT.test(txt);
   if (war && BG_FILES.has(k + '_war')) return k + '_war';
-  if (war && !sc && BG_FILES.has('battlefield')) k = 'battlefield';
+  if (war && !sc && BG_FILES.has('battlefield')) { k = 'battlefield'; vs0 = null; }
   // 같은 종류의 곳도 고을마다 달라 보이게: 다른 판(<곳>2, <곳>3)이 있으면 곳 이름 글자 합으로 그중 하나를 고정해서 쓴다
-  const vs = [k, k + '2', k + '3'].filter(x => BG_FILES.has(x)), v = vs.length ? vs[[...String(P.place || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % vs.length] : k;
+  const v = pick(vs0 || [k, k + '2', k + '3'].filter(x => BG_FILES.has(x)));
   if (night && BG_FILES.has(v + '_night')) return v + '_night';
   if (night && BG_FILES.has(k + '_night')) return k + '_night';
   return BG_FILES.has(v) ? v : BG_FILES.has(k) ? k : null;
