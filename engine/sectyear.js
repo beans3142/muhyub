@@ -79,7 +79,7 @@
     m.teachMood = m.teachMood || (P.R() < 0.5 ? 'open' : 'strict'); // 교두는 사람마다 다르다. 처음 점검 때 정해 두고 해마다 같은 교두가 본다
     let me = myScore(P) + (P.R() - 0.5) * 10;
     if (LIFE.ACT && LIFE.ACT.def('jx_exam') && (first || P.year - (m.examAsk || 0) >= 2)) {
-      const arg = { teach, list, first, step: SY.stepText(P, a), open: m.teachMood === 'open', weak: list.find(n => n.sk < myScore(P) - 8) || null, hot: tm.some(g => g === 'proud' || g === 'hot'), out: { me: 0 } }, n0 = (S => S ? S.length : 0)((P.actMem || {}).jx_exam);
+      const arg = { teach, list, first, step: SY.stepText(P, a), open: m.teachMood === 'open', weak: list.find(n => n.sk < myScore(P) - 8) || null, hot: tm.some(g => g === 'proud' || g === 'hot'), bare: !!a && ['권', '장', '각', '지법', '암기'].includes(a.def.k), out: { me: 0 } }, n0 = (S => S ? S.length : 0)((P.actMem || {}).jx_exam);
       yield* LIFE.ACT.run(P, { id: 'jx_exam', n: '봄 점검', arg }, mo); if (!P.alive) return;
       if (((P.actMem || {}).jx_exam || []).length > n0) m.examAsk = P.year;
       if (arg.out.by) teach = arg.out.by; // 그해 점검을 본 사람이 끝까지 본다

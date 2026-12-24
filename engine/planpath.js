@@ -106,9 +106,11 @@ const GEN_SMALL = ['송학무관', '청하검관', '운림문', '석천무관', 
 PP.local = function* (P) {
   const i = I(), side = PP.side(P), f = P.member && i.facDef(P.member.fid); if (!f || P.flags.lcY === P.year) return; P.flags.lcY = P.year;
   const mates = f.lad === 'sect' ? '사형제들' : '같은 편 사람들';
-  const tg = side === '정' ? one(P, i.nearFactions(P, x => x.lad === 'bandit' && x.t !== '정' && (x.prestige || 1) <= 1 && /채$/.test(x.n), 300)) /* 「녹림」 같은 큰 이름은 한 문파가 칠 상대가 아니다 */
+  const near0 = side === '정' ? one(P, i.nearFactions(P, x => x.lad === 'bandit' && x.t !== '정' && (x.prestige || 1) <= 1 && /채$/.test(x.n), 300)) /* 「녹림」 같은 큰 이름은 한 문파가 칠 상대가 아니다 */
     : one(P, i.nearFactions(P, x => x.id !== f.id && ['정', '중'].includes(x.t) && ['sect', 'gang', 'escort'].includes(x.lad) && (x.prestige || 1) <= 1 && /(무관|검관|문|파|방|표국)$/.test(x.n), 300));
-  const tn = tg ? tg.n : i.pk(P, side === '정' ? GEN_BANDIT : GEN_SMALL);
+  // 정파 쪽은 가까운 산채가 늘 장강수로채 하나뿐이라 해마다 같은 물길만 쳤다. 바로 앞에 친 곳은 피하고, 이름 없는 산채도 섞는다(2026-12-24)
+  const tg = side === '정' && near0 && (P.flags.lcTn === near0.n || P.R() < 0.6) ? null : near0;
+  const tn = tg ? tg.n : i.pk(P, (side === '정' ? GEN_BANDIT : GEN_SMALL).filter(x => x !== P.flags.lcTn)); P.flags.lcTn = tn;
   const boss = side === '정' ? '채주' : /관$/.test(tn) ? '관주' : '문주';
   const L = i.makeNpc(P, `${tn}의 ${boss}`, [0, 1], { band: [2, 3], martial: true }); L.org = tn; if (tg) L.fid = tg.id;
   // 공과 이름의 크기(예전 값 그대로). quiet: 원한이 남지 않게 끝난 일

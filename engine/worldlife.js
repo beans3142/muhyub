@@ -186,7 +186,7 @@ function* hands(P, evs) {
     if (!LIFE.ACT || !LIFE.ACT.def('jx_feud')) return;
     const hurtP = e.st === 2 ? (e.ppl || []).map(id => WG().person(w, id)).find(p => p && p.fid === m.fid && p.body !== '멀쩡' && !p.dead) : null, of = other && i.facDef(other.id) ? { fac: i.facDef(other.id) } : {};
     if (myP) WGL.face(P, myP.id, '아는 사람');
-    const arg = { st: e.st, inner: !other, myDead: !!(myP && myP.dead), foeDead: !!(foeP && foeP.dead), line: e.t, k: a.k, myN, foeN: foeP ? WG().disp(w, foeP) : '저쪽 어른', mine: mineF.n, other: other ? other.n : '저쪽', hurtN: hurtP ? WG().disp(w, hurtP) : null, foeFace: null,
+    const arg = { st: e.st, inner: !other, low: P.age <= 35 && (m.rank || 0) < 3, /* 허드렛일이 돌아오는 자리인가 */ myDead: !!(myP && myP.dead), foeDead: !!(foeP && foeP.dead), line: e.t, k: a.k, myN, foeN: foeP ? WG().disp(w, foeP) : '저쪽 어른', mine: mineF.n, other: other ? other.n : '저쪽', hurtN: hurtP ? WG().disp(w, hurtP) : null, foeFace: null,
       nudge: d => { if (d) WG().nudge(w, a.id, d); }, help: v => WG().help(w, a.id, m.fid, v),
       tie: (kind, why) => { if (foeP) { WGL.face(P, foeP.id, '아는 사람'); if (LIFE.WEV) LIFE.WEV.addTie(P, foeP.id, kind, why); } },
       fight: function* (n, title) {
