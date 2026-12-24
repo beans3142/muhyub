@@ -1630,7 +1630,7 @@ function* fight(P, n, opts = {}) {
   // 손으로 겨룬 판의 상처·깨달음은 승패 줄 다음에 적는다(2026-12-15 정독: 「왼다리에 상처가 남았다」가 승패보다 먼저 나왔다)
   if (played && LIFE.BOUT.applyResult) LIFE.BOUT.applyResult(LIFE, P, n, played, boutSpec);
   if (afx) LIFE.AF.post(P, n, stage, afx, opts);
-  if (LIFE.EG) LIFE.EG.after(P, n, /승/.test(stage), opts, stage); // 무엇이 승부를 갈랐나(신공의 기세·칼이 박히지 않는 외공 등)
+  if (LIFE.EG) LIFE.EG.after(P, n, stage === '대승' || stage === '승' || stage === '신승', opts, stage); /* 무승부는 이긴 판이 아니다(원장 L-A094) */ // 무엇이 승부를 갈랐나(신공의 기세·칼이 박히지 않는 외공 등)
   if (!opts.quiet && P.bodyEdge && P.R() < 0.4) { const w0 = stage === '대승' || stage === '승' || stage === '신승'; const tl = { 반응: w0 ? ['상대의 손이 움직이기 전에 내 몸이 먼저 나갔다.', '상대의 어깨가 들썩이는 것을 보고 피했는데, 칼은 그 뒤에야 왔다.', '눈으로 쫓기 전에 발이 먼저 옆으로 비켜 있었다.'] : [], 굼뜸: w0 ? [] : ['한 박자 늦었다. 보고 나서 움직이면 이미 늦다.', '피했다고 생각한 순간 옷자락이 찢겼다. 몸이 눈을 따라가지 못한다.', '막을 자리는 보였는데 손이 반 뼘 모자랐다.'], 지속: w0 ? ['오래 끈 싸움이었다. 먼저 숨이 무너진 쪽은 상대였다.', '상대의 칼이 점점 느려졌다. 내 숨은 아직 고르다.', '백 합이 넘어가자 상대가 먼저 칼끝을 내렸다.'] : [], 지침: w0 ? [] : ['싸움이 길어지자 팔이 무거워졌다.', '숨이 턱까지 차올라 칼끝이 자꾸 아래로 처졌다.', '오십 합을 넘기자 다리가 내 것 같지 않았다.'] }[P.bodyEdge] || []; const t = tl.length ? tl[(P.flags.edgeN = (P.flags.edgeN || 0) + 1) % tl.length] : ''; const es = P.flags.edgeSay || (P.flags.edgeSay = {}), ek = P.bodyEdge + (w0 ? 1 : 0); if (t && !(es[ek] > P.year - 3)) { es[ek] = P.year; say(P, t, 'muted'); } }
   if (!opts.spar && (n.fid || n.org)) repAdd(P, n.fid || facIdByName(P, n.org), -8);
   const win = stage === '대승' || stage === '승' || stage === '신승';
@@ -1776,7 +1776,7 @@ function hurtMe(P, lv, o = {}) {
   const bw = P.lastBout && P.lastBout.wound && P.lastBout.y === P.year && !P.lastBout.used ? P.lastBout.wound : null;
   if (bw) { P.lastBout.used = true; if (bw.lv >= 3 && lv < 2) lv = 2; }
   const bpart = bw && bw.part ? (bw.part === '몸통' ? pk(P, ['옆구리', '갈비뼈']) : bw.part) : null;
-  const part = k === '외상' ? (o.part || bpart || LIFE.ED?.wound(P,P._injuryText) || hint || pk(P, WOUND_PART)) : null;
+  const part = k === '외상' ? (o.part || bpart || LIFE.ED?.wound(P,P._injuryText) || hint || pk(P, WOUND_PART.filter(x => x !== '얼굴'))) : null; /* 글이 얼굴을 말하지 않았으면 아무 데나 고르다 얼굴 흉터로 만들지 않는다(원장 L-A103: 마음·머리 판정 실패가 얼굴 흉터) */
   const [a, b] = WOUND_MONTHS[k][lv]; const months = Math.max(a, Math.round((a + Math.floor(P.R() * (b - a + 1))) * (LIFE.BS ? LIFE.BS.healMul(P, k) : 1)));
   if (LIFE.MK) LIFE.MK.hurt(P, k, lv, part, months);
   const why = (o.why || P.fxWhy || null) && String(o.why || P.fxWhy).replace(/의 싸움에서 이겨서$/, '의 싸움에서'); /* 이기고 다친 상처에 「이겨서」라 붙었다(2026-12-16 정독) */
@@ -4558,7 +4558,7 @@ function gradeBonus(P, t, c, stage, eff, npc) {
   if (!target || eff.reduce((a, e) => a + fxWorth(e), 0) >= target) return [];
   const lv = P.realm, k = g === '드묾' ? 1 : g === '희귀' ? 3 : 8, st = (c.c || '').replace(/^자질:/, '');
   const out = [];
-  const friend = npc && !npc.family && !FOE_ROLE.test(npc.role || '') && !(npc.rels || []).some(r => ['원수', '맞수'].includes(r)) && !(c.ok || []).concat(c.bad || []).some(e => /mark:payoff/.test(e)) && t.src !== '흑도'; /* 돈으로 물린 일·사파 바깥 사람의 칸(흑도)은 은혜가 아니다 */
+  const friend = npc && !npc.family && !FOE_ROLE.test(npc.role || '') && !(npc.rels || []).some(r => ['원수', '맞수'].includes(r)) && !(c.ok || []).concat(c.bad || []).some(e => /mark:payoff/.test(e)) && t.src !== '흑도' /* 돈으로 물린 일·사파 바깥 사람의 칸(흑도)은 은혜가 아니다 */ && !REGARD_AGAINST.test(String(c.t || '')) && !/비무|대련|겨룸|겨루|겨뤄|시합|승부|점혈|제압|쓰러뜨|꺾/.test(`${c.t || ''} ${t.n || ''}`); // 맞서거나 겨뤄 이긴 사람은 은혜 입은 이가 아니다(원장 L-A101: 점혈로 이긴 사형이 은혜를 갚으러 온다)
   if (c.c === '싸움') out.push(`fame+${Math.round(150 * k * (1 + lv * 0.6))}`, `real+${15 * k}`);
   else if (['정신력', '의지', '이해', '심성', '오성'].includes(st)) out.push(`qi+${2 * k + lv}`, `chance:${20 * k}:enlight`);
   else if (['성품', '풍모'].includes(st) && friend) out.push('bond+15', 'rel:은혜 입은 이');
@@ -4814,12 +4814,14 @@ const pillMark = (P, name) => { if (!name || name === '내단') return; const A 
 const pillYY = nat => /극양|양기/.test(nat && nat.k || '') ? '양' : /한기|음기/.test(nat && nat.k || '') ? '음' : null;
 function pillHelp(P, g, nat, o = {}) {
   const tier = PILL_TIER[g] ?? 2, near = n => !n.far && n.contact !== 'far';
-  const m = o.alone ? null : relPeople(P, ['스승']).filter(n => near(n) && (n.realm || 0) > P.realm).sort((a, b) => (b.realm || 0) - (a.realm || 0))[0] || null;
-  const mate = m || o.alone ? null : relPeople(P, ['호법', '의형제', '벗', '사형', '사저', '사제', '사매', '동문', '수하', '제자']).find(n => near(n) && (n.realm || 0) >= Math.max(1, P.realm - 1));
+  // 장면에서 호법을 고른 사람(o.by)이 있으면 그 사람이 곁을 지킨다. 다른 스승·벗을 또 세우지 않고, 장면이 이미 쓴 호법 줄도 되풀이하지 않는다(원장 L-A083)
+  const byM = o.by && (o.by.rels || []).includes('스승') && (o.by.realm || 0) > P.realm ? o.by : null; // 고른 호법이 윗 경지의 스승이면 진기로 길을 열어 주는 것도 그 사람이다
+  const m = o.alone ? null : o.by ? byM : relPeople(P, ['스승']).filter(n => near(n) && (n.realm || 0) > P.realm).sort((a, b) => (b.realm || 0) - (a.realm || 0))[0] || null;
+  const mate = m || o.alone ? null : o.by || relPeople(P, ['호법', '의형제', '벗', '사형', '사저', '사제', '사매', '동문', '수하', '제자']).find(n => near(n) && (n.realm || 0) >= Math.max(1, P.realm - 1));
   const inSect = !!sectKind(P), guard = !!(m || mate || inSect || o.calm), place = !!P.flags.jadeSeat, lines = [];
-  if (m) lines.push(`${J(m.name, '이가')} 등 뒤에 앉아 진기로 막힌 길을 열어 주었다.`);
-  else if (mate) lines.push(pk(P, [`${J(mate.name, '이가')} 문 앞을 지켰다.`, `${J(mate.name, '이가')} 밤새 등잔을 꺼뜨리지 않았다.`, `${J(mate.name, '이가')} 물을 데우며 문밖을 서성였다.`, `${J(mate.name, '이가')} 내 손을 놓지 않았다.`]));
-  else if (inSect) lines.push('산문 안의 조용한 정실을 얻어 운기했다.');
+  if (m && !o.by) lines.push(`${J(m.name, '이가')} 등 뒤에 앉아 진기로 막힌 길을 열어 주었다.`);
+  else if (mate && !o.by) lines.push(pk(P, [`${J(mate.name, '이가')} 문 앞을 지켰다.`, `${J(mate.name, '이가')} 밤새 등잔을 꺼뜨리지 않았다.`, `${J(mate.name, '이가')} 물을 데우며 문밖을 서성였다.`, `${J(mate.name, '이가')} 내 손을 놓지 않았다.`]));
+  else if (inSect && !o.by) lines.push('산문 안의 조용한 정실을 얻어 운기했다.');
   if (place && tier >= 2) lines.push('옥 침상 위에서 운기하니 기운이 고르게 가라앉았다.');
   let disturbed = false;
   if (!guard && tier >= 3 && P.R() < 0.25) {
@@ -4861,7 +4863,7 @@ function* eatPill(P, g, o = {}) {
   say(P, `▸ ${pick}`, 'pick', P.month);
   if(pick==='보관한다'){keepPill(P,g,'간직한 약','약을 다시 싸서 품에 넣었다.');P.pills[P.pills.length-1].n=name;return;}
   P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; P.pillYear = P.year; if (LIFE.V) LIFE.V.latent(P, ['pill'], true); pillMark(P, name);
-  const pur = pillPur(g, name), H = /상처/.test(pick) ? { pur } : pillHelp(P, g, nat, { name, alone: o.alone });
+  const pur = pillPur(g, name), H = /상처/.test(pick) ? { pur } : pillHelp(P, g, nat, { name, alone: o.alone, by: o.by });
   for (const t of H.lines || []) say(P, t, 'act', P.month);
   if (pick === '받아들인다') { absorbPill(P, w.qi, 0.25, nat, H); const got = pillGot(P), lost = w.qi > 0 && got / w.qi < 0.35; const qq = qn(P); qq.jeong = Math.min(100, qq.jeong + 3); say(P, `${lost ? '그릇에 다 담지 못한 기운은 억지로 붙들지 않고 흘려보냈다. ' : ''}${pillAmount(got)}.`, 'ok', P.month); }
   else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.', { deep: true }); if (P.wounds) for (const x of P.wounds) x.left = Math.max(0, x.left * 0.5); absorbPill(P, w.qi * 0.25, 0, nat, H); }

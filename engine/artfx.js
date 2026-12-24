@@ -256,7 +256,7 @@ AF.sceneMul = function (P, n) {
 // 결과가 나온 뒤: 효과 한 줄, 병기 파괴, 반탄
 AF.post = function (P, n, stage, ctx, opts) {
   if (!ctx || AF.off) return;
-  const i = I(), win = /승/.test(stage), q = !opts.quiet;
+  const i = I(), win = /승/.test(stage) && stage !== '무승부', q = !opts.quiet; // 무승부를 이긴 판으로 셈하지 않는다(원장 L-A094)
   const line = (t, k, cls) => { if (!q || ctx.said) return; ctx.said = true; i.say(P, t, cls || 'muted'); if (k) tally('line:' + k); };
   // 내가 기운으로 한참 앞서면 상대 칼이 부러진다(병기 파괴), 절정부터는 범병을 부순다
   const brk = P.arts.reduce((x, a) => x + (uqK(a).breakWeapon || 0), 0) + (ctx.landed.some(x => x.f === '파갑') ? 0.2 : 0);

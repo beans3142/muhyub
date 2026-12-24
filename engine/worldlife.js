@@ -89,17 +89,28 @@ WGL.syncDead = function (P) {
 };
 // 세계 층에서 죽은 사람이 내 가까운 사이면 소식이 내게 닿는다. 말없이 죽은 사람으로만 바꾸지 않는다(원장 L-I037, 처리 문서 K19)
 const NEWS_RELS = ['배우자', '정인', '의형제', '벗', '스승', '제자', '원수', '맞수', '은인', '은혜 입은 이', '사형', '사저', '사제', '사매', '아버지', '어머니', '형제자매', '자식'];
-function worldDeathNews(P, n) {
+// 죽음에는 까닭이 붙는다(원장 L-A092: 「X가 세상을 떠났다」 한 줄). 세계 층이 남긴 다친 기록·독·나이에서 고른다
+function worldDeathWhy(P, n, p) {
+  const d = p && (p.past || []).slice().reverse().find(e => e && e.k === '죽음');
+  const age = p && p.born != null ? (p.dead || P.year) - p.born : (n.age || 0);
+  if (d) return d.by ? `${d.by}의 손에 쓰러져` : '싸움 끝에';
+  if (p && p.body === '중독') return '몸에 든 독을 끝내 이기지 못하고';
+  if (age >= 66) return '노환으로';
+  if ((n.realm || 0) >= 1 || n.martial) return '강호의 일에 휘말려';
+  return '병을 앓다가';
+}
+function worldDeathNews(P, n, p) {
   if (n.deathKnown || P.flags.quiet || !(n.rels || []).some(r => NEWS_RELS.includes(r))) return;
   n.deathKnown = 1; n.newsY = P.year;
-  const i = I(), foe = (n.rels || []).includes('원수');
-  i.say(P, foe ? `원수 ${i.J(n.name, '이가')} 내 손이 닿기 전에 죽었다는 소식이 들려왔다.` : `${i.J(n.name, '이가')} 세상을 떠났다는 소식이 들려왔다.`, foe ? 'muted' : 'bond');
+  const i = I(), foe = (n.rels || []).includes('원수'), why = worldDeathWhy(P, n, p);
+  if (!n.cause) n.cause = why;
+  i.say(P, foe ? `원수 ${i.J(n.name, '이가')} 내 손이 닿기 전에 죽었다는 소식이 들려왔다.` : `${i.J(n.name, '이가')} ${why} 세상을 떠났다는 소식이 들려왔다.`, foe ? 'muted' : 'bond');
 }
 WGL.year = function* (P, evs) {
   if (!WGL.on(P)) return;
   const i = I(), w = P.world;
   // 세계 층에서 죽거나 사라진 사람은 생의 인물로도 산 사람이 아니다(죽은 원수가 칼을 들고 찾아오지 않게)
-  for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) { const p = WG().person(w, n.wp); if (p && (p.dead || p.gone)) { n.alive = false; if (p.dead) { n.died = p.dead; worldDeathNews(P, n); } } }
+  for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) { const p = WG().person(w, n.wp); if (p && (p.dead || p.gone)) { n.alive = false; if (p.dead) { n.died = p.dead; worldDeathNews(P, n, p); } } }
   WGL.syncDead(P);
   // 생에서 맺은 사이(정인·배우자·의형제·원수)가 된 세계 사람은 은원 장부에도 오른다. 그래야 세계 사건이 그 사이를 안다
   if (LIFE.WEV) for (const n of P.bonds || []) if (n.wp != null && n.alive !== false) {
