@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "10a79eac3f7e23b17a6d0773cfe8be7a12bd13eb43c775c81ad7f97c89e96420",
+  "runtimeFingerprint": "2c4dfa332ea683acae800f27093a227795271073ca45058b804ac71ed5cdb101",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -10,7 +10,7 @@
     "code": 155,
     "configuration": 12,
     "data": 349,
-    "document": 152,
+    "document": 158,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
@@ -2222,10 +2222,10 @@
     {
       "path": "AGENTS.md",
       "category": "document",
-      "bytes": 3587,
+      "bytes": 4256,
       "domains": [],
-      "sha256": "8370649df968d938a79bc728159b97d49f57ca4f2f12533c04049974ec4406f2",
-      "lines": 31,
+      "sha256": "226d4cc2e90dae4a1ab1bfd62f80bd0c4b067ed876848b04c435e935597a4695",
+      "lines": 37,
       "title": "프로젝트 공통 지침",
       "summary": "- 구조를 파악할 때 [README.md](README.md)와 [KB](docs/kb/index.md)에서 시작한다. 현재 구현·설계·과거 기록을 구분한다.",
       "role": "guidance",
@@ -2238,9 +2238,9 @@
     {
       "path": "CLAUDE.md",
       "category": "document",
-      "bytes": 903,
+      "bytes": 901,
       "domains": [],
-      "sha256": "866610ca9a309199348bac069003f4c2cc9abc209e86f3a03105e23d9a62c605",
+      "sha256": "5a42ef0fe8fd5d5e040b563fb23563adca32e0c042bad54a69e261fdbb378934",
       "lines": 7,
       "title": "프로젝트 안내",
       "summary": "공통 지침은 [AGENTS.md](AGENTS.md)를 먼저 읽고 따른다. 구조를 파악할 때는 [README.md](README.md)와 [지식 베이스](docs/kb/index.md)에서 시작한다.",
@@ -27362,10 +27362,10 @@
     {
       "path": "docs/rules/README.md",
       "category": "document",
-      "bytes": 4021,
+      "bytes": 4547,
       "domains": [],
-      "sha256": "100efb87db447427bfb7b4f47fa5ae12f7a2c9b537eff4fdaa9adf9ce7d06e66",
-      "lines": 54,
+      "sha256": "fb3e60a48930e1f45773b6e58a972758ea8129dfec8d482b2c2236321a5e989c",
+      "lines": 62,
       "title": "제작 규칙",
       "summary": "사건, 대사, 특성, 전투를 새로 만들거나 고칠 때 따르는 규칙이다. 규칙마다 번호가 있다. 작업을 넘길 때 어느 규칙을 지켰고 어느 규칙을 못 지켰는지 번호로 적는다.",
       "role": "design-reference",
@@ -27377,11 +27377,39 @@
       ]
     },
     {
+      "path": "docs/rules/cast.md",
+      "category": "document",
+      "bytes": 1595,
+      "domains": [],
+      "sha256": "2e4ce6ee0d89dad29d4eeb436bc4e03e68b35e22276e0af924639265289650fc",
+      "lines": 18,
+      "title": "상대 규칙",
+      "summary": "그 사건에 누가 나올지 정한다.",
+      "role": "design-reference",
+      "headings": [
+        "상대 규칙"
+      ]
+    },
+    {
+      "path": "docs/rules/choices.md",
+      "category": "document",
+      "bytes": 769,
+      "domains": [],
+      "sha256": "aef2c33a8645629baf742436f0ce0f4579a875baa08219f17bd9b589b93b3169",
+      "lines": 11,
+      "title": "선택지 규칙",
+      "summary": "**O1. 선택지.** 할 행동을 쓰고, 누가 손해 보는지가 드러나게 한다. 「받아들인다」, 「그냥 둔다」만 쓰지 않는다. 둘이면 충분한 자리에 넷을 채우지 않는다. 고른 것이 문장 그대로 일어난다.",
+      "role": "design-reference",
+      "headings": [
+        "선택지 규칙"
+      ]
+    },
+    {
       "path": "docs/rules/combat.md",
       "category": "document",
-      "bytes": 6374,
+      "bytes": 5976,
       "domains": [],
-      "sha256": "02a9df18e65746220839b9262ee8d539256997f03f24f66ba28f430daf9d7beb",
+      "sha256": "745744fc470525eac0bf3dc6b95004843a565574ee333f060384f3cb29196784",
       "lines": 65,
       "title": "전투 규칙",
       "summary": "싸움마다 여섯을 읽는다. 여섯을 모두 늘어놓지 않는다. 그 싸움에서 가장 두드러진 둘을 골라 보인다. 늘 있는 값(맑은 날, 멀쩡한 몸)은 두드러진 것이 아니다.",
@@ -27419,19 +27447,74 @@
     {
       "path": "docs/rules/events.md",
       "category": "document",
-      "bytes": 6678,
+      "bytes": 4468,
       "domains": [],
-      "sha256": "9476c254c0403acb2ebc21abcc4596275876839e6a7203644e31ab1c31f7c7e6",
-      "lines": 77,
+      "sha256": "72599a9d8026347b43fbae670c5fa68d56f4b9724431cb58dd528fa724b8972a",
+      "lines": 61,
       "title": "사건 규칙",
-      "summary": "사건은 떠오른 장면에서 시작하지 않는다. 아래 여섯을 먼저 적고, 거기서 일이 나오게 한다.",
+      "summary": "사건의 뼈대만 다룬다. 곳은 [장소](place.md), 나오는 사람은 [상대](cast.md), 첫인사는 [소개](intro.md), 고르는 말은 [선택지](choices.md), 끝맺음은 [결과](results.md), 묻지 않고 넘기는 일은 [작은 일](small.md)에 있다.",
       "role": "design-reference",
       "headings": [
         "사건 규칙",
         "무엇을 바탕으로 쓰는가",
-        "큰 사건과 작은 일",
-        "쓰는 규칙",
+        "규칙",
         "보기"
+      ]
+    },
+    {
+      "path": "docs/rules/intro.md",
+      "category": "document",
+      "bytes": 1844,
+      "domains": [],
+      "sha256": "5ccc7c22388acded8aaa0f1a1e116982aa189abb743fb375a1bc044d13fb7192",
+      "lines": 11,
+      "title": "소개 규칙",
+      "summary": "처음 본 사람을 어떻게 부르고 무엇을 알려 줄지 정한다. 이름 위아래 줄과 첫 문장에 모두 쓴다.",
+      "role": "design-reference",
+      "headings": [
+        "소개 규칙"
+      ]
+    },
+    {
+      "path": "docs/rules/place.md",
+      "category": "document",
+      "bytes": 1083,
+      "domains": [],
+      "sha256": "b8a35daa7af10c432b26c0b88ffbf2227a7bf68f42147bc8b14a1e0e663caf15",
+      "lines": 15,
+      "title": "장소 규칙",
+      "summary": "사건이 지금 내가 있는 곳에서 벌어질 수 있는지 정한다.",
+      "role": "design-reference",
+      "headings": [
+        "장소 규칙"
+      ]
+    },
+    {
+      "path": "docs/rules/results.md",
+      "category": "document",
+      "bytes": 576,
+      "domains": [],
+      "sha256": "4f681f7da7b8373421a14491383902475f29276e5047917864752f20f3471ca9",
+      "lines": 9,
+      "title": "결과 규칙",
+      "summary": "**R1. 결과.** 무엇이 끝났고 무엇이 남았는지 쓴다. 「그 일은 그렇게 끝났다」로 닫지 않는다.",
+      "role": "design-reference",
+      "headings": [
+        "결과 규칙"
+      ]
+    },
+    {
+      "path": "docs/rules/small.md",
+      "category": "document",
+      "bytes": 1041,
+      "domains": [],
+      "sha256": "e7774869587243c5ac58f91c684de39fae1785eb0eea05411bcb59dc11a10068",
+      "lines": 9,
+      "title": "작은 일 규칙",
+      "summary": "묻지 않고 넘기는 일을 정한다. 큰 사건인지 아닌지는 [사건 규칙](events.md)의 E1로 가른다.",
+      "role": "design-reference",
+      "headings": [
+        "작은 일 규칙"
       ]
     },
     {
@@ -30089,12 +30172,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1377899,
+      "bytes": 1378070,
       "domains": [
         "life"
       ],
-      "sha256": "6cede3e6739310d5d20f6318fa7d75d8827b46daf995d0c87ba5bc059c2d781f",
-      "lines": 10779,
+      "sha256": "f5bbb519384c388d0c78982d27f227c84a77cf77d17cc7bbe899cec50089eecb",
+      "lines": 10780,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -33023,9 +33106,9 @@
     {
       "path": "tools/check_rules.cjs",
       "category": "tool",
-      "bytes": 6666,
+      "bytes": 6659,
       "domains": [],
-      "sha256": "11a077e60fadd7fa7f5d87ce79c338a9737f183a06039bbca28709d92200e39a",
+      "sha256": "126626b45ad7b64f00181f012fe4197aaea43dc23db08d6dada5e79c944ccd50",
       "lines": 67,
       "summary": "제작 규칙(docs/rules/) 가운데 기계로 볼 수 있는 것을 본다. node tools/check_rules.cjs              특성(규칙 도입 전 목록과 견주어 새 위반만 실패) + 생 네 번의 물음 node tools/check_rules.cjs --lives 0    특성만 node tools/che",
       "registrations": []
@@ -36193,12 +36276,12 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 396850,
+      "bytes": 397643,
       "domains": [
         "presentation"
       ],
-      "sha256": "05e7eda26919c39cba5ecf8ba04cab06d752acfd993493e4968b96d2a5ba8a1c",
-      "lines": 3119
+      "sha256": "ee253d93971ccda602d9a99cef20834b4c422ed7f456689d8e8e135038387022",
+      "lines": 3120
     },
     {
       "path": "v2/leadtalk.js",

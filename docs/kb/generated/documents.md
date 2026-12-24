@@ -96,9 +96,15 @@
 | design-reference | [docs/realm-baseline.md](../../../docs/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
 | design-reference | [docs/research-community.md](../../../docs/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |
 | design-reference | [docs/rules/README.md](../../../docs/rules/README.md) | 제작 규칙 | — |
+| design-reference | [docs/rules/cast.md](../../../docs/rules/cast.md) | 상대 규칙 | — |
+| design-reference | [docs/rules/choices.md](../../../docs/rules/choices.md) | 선택지 규칙 | — |
 | design-reference | [docs/rules/combat.md](../../../docs/rules/combat.md) | 전투 규칙 | — |
 | design-reference | [docs/rules/dialogue.md](../../../docs/rules/dialogue.md) | 대사 규칙 | — |
 | design-reference | [docs/rules/events.md](../../../docs/rules/events.md) | 사건 규칙 | — |
+| design-reference | [docs/rules/intro.md](../../../docs/rules/intro.md) | 소개 규칙 | — |
+| design-reference | [docs/rules/place.md](../../../docs/rules/place.md) | 장소 규칙 | — |
+| design-reference | [docs/rules/results.md](../../../docs/rules/results.md) | 결과 규칙 | — |
+| design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
 | design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
