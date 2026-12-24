@@ -52,8 +52,9 @@ ECON.keeper = function (P, place, k, o = {}) {
   if (x && x.died && x.died <= P.year) x = null;
   if (!x) { const r = rngOf(P.seed + key + ((e.keep[key] || {}).no || 0)), role = pick(r, ROLE[k] || ['가게 주인']), sex = /할멈/.test(role) ? 'f' : k === '흑점' || k === '철방' ? (r() < 0.12 ? 'f' : 'm') : r() < 0.35 ? 'f' : 'm', old = e.keep[key];
     const age = /할멈/.test(role) ? 62 : 32 + Math.floor(r() * 24); let name = pick(r, SUR) + pick(r, GIV[sex]);
+    const h = k === '창고' && facOf(P); if (h && h.rel === '불') name = pick(r, ['각원', '혜정', '도안', '공현', '법진']);
     if (o.who) name = o.who[0];
-    x = e.keep[key] = { name, sex: o.who ? o.who[1] : sex, role: k === '흑점' ? (LIFE.contactOf ? LIFE.contactOf(P, 'black').name : role) : role, born: P.year - (o.who ? o.who[2] : age), deal: 0, trust: old ? Math.min(1, old.trust) : 0, no: old ? old.no + 1 : 0, heir: !!old, died: P.year + 30 + Math.floor(r() * 14) - (o.who ? 10 : 0) - (age > 55 ? 14 : 0) }; }
+    x = e.keep[key] = { name, sex: o.who ? o.who[1] : h && h.rel === '불' ? 'm' : sex, fid: h ? h.id : null, role: k === '흑점' ? (LIFE.contactOf ? LIFE.contactOf(P, 'black').name : role) : role, born: P.year - (o.who ? o.who[2] : age), deal: 0, trust: old ? Math.min(1, old.trust) : 0, no: old ? old.no + 1 : 0, heir: !!old, died: P.year + 30 + Math.floor(r() * 14) - (o.who ? 10 : 0) - (age > 55 ? 14 : 0) }; }
   return x;
 };
 const known = P => Math.max(LIFE._in.stageOf(P.fame), 0), bad = P => LIFE._in.stageOf(P.infamy) > LIFE._in.stageOf(P.fame) ? LIFE._in.stageOf(P.infamy) : 0;
@@ -68,7 +69,7 @@ const FAC_STORE = { sect: f => f.rel === '불' ? '약왕원과 병기고' : f.re
 function shops(P) {
   const e = st(P), i = I(), at = ECON.town(P), out = [], f = facOf(P), lad = f && f.lad;
   if (f && FAC_STORE[lad] && !['객경', '고용'].includes(P.member.kind) && !(P.flags.expelled === f.id)) out.push({ k: '창고', n: FAC_STORE[lad](f), key: 'fac:' + f.id, who: ECON.keeper(P, 'fac:' + f.id, '창고'), sign: '값 대신 공적 장부를 편다.', open: true });
-  if (!at) return { at, r: P.region, list: out };
+  if (!at || ECON.inHouse(P)) return { at: null, r: P.region, list: out };
   const p = G.PLACES2[at], r = p.r, rr = rngOf(P.seed + ':' + at + ':' + P.year), add = (k, n, sign, o = {}) => out.push(Object.assign({ k, n, sign, key: at + ':' + k, open: true }, o, { who: ECON.keeper(P, at, k, o) }));
   add('장터', p.t === '관문' ? '관문 앞 난전' : `${p.n} 장터`, '볕이 드는 쪽부터 좌판이 깔렸다.');
   if (p.t !== '관문') add('약방', `${pick(rr, SUR)}가 약방`, '약 달이는 김이 문틈으로 샌다.');
@@ -83,6 +84,7 @@ function shops(P) {
   return { at, r, list: out };
 }
 ECON.shops = shops;
+ECON.inHouse = P => !!(LIFE.boundWhy && LIFE.boundWhy(P)); // 산문을 못 나서는 동안에는 문파 안의 창고만 연다
 ECON.names = P => shops(P).list.map(s => s.k === '창고' ? s.n : s.k);
 
 // ---------- 진열 ----------
@@ -223,13 +225,13 @@ function gain(P, sh, x, o = {}) {
 function buyBook(P, sh, x) { const i = I(), dc = 45 + x.book * 8; if (x.fake) { if (LIFE.D) LIFE.D.fakeBook(P, [x.n, x.book, x.price], sh.n); return; } const def = i.pickArtDef(P, x.book); if (def && !i.artReq(P, def) && i.check(P, '학식', dc).ok) i.learn(P, def, '산 책으로 익히기 시작했다'); else if (def) LIFE.stashBook(P, def, dc, sh.n); }
 
 // 화면에 줄 것. 순수한 자료만 넣는다
-const whoOf = (P, w) => ({ name: w.name, role: w.role, sex: w.sex, age: P.year - w.born, rels: [], keeper: true });
+const whoOf = (P, w) => ({ name: w.name, role: w.role, sex: w.sex, age: P.year - w.born, rels: [], keeper: true, fid: w.fid || undefined });
 function view(P, V, sh, stk, line, sel) {
   const e = st(P), hk = P.year + '|' + sh.key;
-  return { view: 'shop', k: sh.k, n: sh.n, sign: sh.sign, who: whoOf(P, sh.who), line, sel: sel == null ? null : sel, purse: money(P.wealth), town: G.PLACES2[V.at] ? G.PLACES2[V.at].n : '', lane: V.r, inner: sh.k === '상회' ? inner(P, sh) : null, mad: e.mad === hk, creditOk: sh.k === '상회' && creditMax(P, sh) > 0,
-    items: stk.map(x => { const g = x.g ? GD[x.g] : x, n = x.n || B.name(P, g); return { i: x.i, n, d: x.d || g.d, art: x.art || g.art || null, ch: x.ch || g.ch || null, tag: x.merit != null ? meritWord(x.merit) : money(x.price), can: x.merit != null ? x.left > 0 && x.merit <= (P.merit || 0) : x.price <= P.wealth, credit: sh.k === '상회' && x.price > P.wealth && x.price <= creditMax(P, sh), empty: !!x.empty, room: !!x.room, hag: !!x.hag, cut: !!x.cut, looked: x.looked || '', note: x.note || priceNote(P, V, x), merit: x.merit != null, tags: (g.tags || []).slice(0, 2), use: useWord(P, g), order: sh.k === '상회' && x.empty && !e.order.length }; }),
+  return { view: 'shop', solo: V.list.length === 1, k: sh.k, n: sh.n, sign: sh.sign, who: whoOf(P, sh.who), line, sel: sel == null ? null : sel, purse: money(P.wealth), town: G.PLACES2[V.at] ? G.PLACES2[V.at].n : '', lane: V.r, inner: sh.k === '상회' ? inner(P, sh) : null, mad: e.mad === hk, creditOk: sh.k === '상회' && creditMax(P, sh) > 0,
+    items: stk.map(x => { const g = x.g ? GD[x.g] : x, n = x.n || B.name(P, g); return { i: x.i, n, d: x.d || g.d, ...(x.art ? { art: x.art, ch: null } : B.pic(n, g)), tag: x.merit != null ? meritWord(x.merit) : money(x.price), can: x.merit != null ? x.left > 0 && x.merit <= (P.merit || 0) : x.price <= P.wealth, credit: sh.k === '상회' && x.price > P.wealth && x.price <= creditMax(P, sh), empty: !!x.empty, room: !!x.room, hag: !!x.hag, cut: !!x.cut, looked: x.looked || '', note: x.note || priceNote(P, V, x), merit: x.merit != null, tags: (g.tags || []).slice(0, 2), use: useWord(P, g), order: sh.k === '상회' && x.empty && !e.order.length }; }),
     svc: services(P, V, sh).map(s => ({ id: s.id, n: s.n, d: s.d, tag: s.tag, can: s.can })),
-    bag: B.list(P).map(it => ({ it, o: ECON.offer(P, V, sh, it) })).filter(x => x.o).map(({ it, o }) => ({ id: it.id, n: it.n, art: B.def(it).art || null, ch: B.def(it).ch || null, tag: o.v > 0 ? money(o.v) : '받지 않는다', can: o.v > 0 })) };
+    bag: B.list(P).map(it => ({ it, o: ECON.offer(P, V, sh, it) })).filter(x => x.o).map(({ it, o }) => ({ id: it.id, n: it.n, ...B.pic(it.n, B.def(it)), tag: o.v > 0 ? money(o.v) : '받지 않는다', can: o.v > 0 })) };
 }
 const useWord = (P, g) => ({ pill: '간직했다가 먹는다', heal: '다쳤을 때 쓴다', cure: '독에 당했을 때 쓴다', mend: '몸을 추스를 때 달인다', arm: g.lv > (P.weapon || 0) ? '지금 쓰는 것보다 낫다' : g.lv === (P.weapon || 0) ? '지금 쓰는 것과 비슷하다' : '지금 쓰는 것만 못하다', mail: P.flags.armor ? '속갑은 이미 입고 있다' : '칼을 덜 깊이 맞는다', read: '읽을 거리다', hone: '병기의 날을 세운다', side: '늙음을 늦춘다고 한다' }[g.use] || (g.ore ? '좋은 철방에 맡길 쇠다' : '남에게 건네기 좋다'));
 function creditMax(P, sh) { const e = st(P); if (e.due.length || P.age < 16) return 0; const m = P.member; return sh.who.trust * 60 + (m ? 20 + (m.rank || 0) * 40 : 0) + known(P) * 120 - bad(P) * 80; }
@@ -243,7 +245,8 @@ ECON.visit = function* (P) {
   for (const k of Object.keys(e.got)) if (+k.split('|')[0] < P.year - 1) delete e.got[k]; for (const k of Object.keys(e.sold)) if (+k.split('|')[0] < P.year - 1) delete e.sold[k];
   while (guard++ < 200 && P.alive) {
     if (!cur) {
-      if (!P.auto) res = yield { market: { view: 'street', town: p ? p.n : '', r: V.r, purse: money(P.wealth), first, note: line, list: l.map((s, i) => ({ i, k: s.k, n: s.n, sign: s.sign, open: s.open, why: s.why || '', known: s.who.deal > 0 })) } };
+      if (!P.auto && l.length === 1 && l[0].open) { if (!first) return; res = { a: 'go', i: 0 }; } // 갈 곳이 하나면 거리를 거치지 않는다
+      else if (!P.auto) res = yield { market: { view: 'street', town: p ? p.n : '', r: V.r, purse: money(P.wealth), first, note: line, list: l.map((s, i) => ({ i, k: s.k, n: s.n, sign: s.sign, open: s.open, why: s.why || '', known: s.who.deal > 0 })) } };
       if (P.auto || !res) { if (first) yield* auto(P, V, l); return; }
       first = false; line = '';
       if (res.a !== 'go') return;
@@ -418,7 +421,7 @@ ECON.gift = function* (P, n, open = '') {
   const e = st(P), i = I(), nat = LIFE.BOARD ? LIFE.BOARD.nature(n) : '중용', mine = B.list(P, x => !x.job && !x.worn), way = onTheWay(P); let c = null;
   const seen = new Set(), road = way.filter(w => !seen.has(w.x.g) && seen.add(w.x.g)).filter((w, k, a) => k < 4 || k >= a.length - 4);
   if (!mine.length && !road.length) { say(P, `${open}빈손으로 온 것이 마음에 걸렸지만 줄 만한 것이 없었다.`, 'muted'); return; }
-  if (!P.auto) c = yield { market: { view: 'gift', who: n, purse: money(P.wealth), hint: (LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 && n.likes ? n.likes : null, bag: mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', art: d.art || null, ch: d.ch || null, tag: it.from && it.from !== '전에 얻은 것' ? it.from : '' }; }), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, art: g.art || null, ch: g.ch || null, tag: money(w.x.price), from: w.sh.n }; }) } };
+  if (!P.auto) c = yield { market: { view: 'gift', who: n, purse: money(P.wealth), hint: (LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 && n.likes ? n.likes : null, bag: mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '' }; }), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
   if (c && c.a === 'leave') { say(P, `${open}선물은 도로 짐에 넣고 안부만 묻고 왔다.`, 'bond'); return; }
   let it = null;
   if (c && c.a === 'bag') it = B.get(P, c.id); else if (c && c.a === 'road' && road[c.i]) it = yield* wayBuy(P, road[c.i]);
@@ -426,7 +429,7 @@ ECON.gift = function* (P, n, open = '') {
   if (!it) return;
   // 주연이면 그 사람의 대본이 먼저다(v2/engine/leadev.js). 대본이 없으면 null이 온다
   const item = { id: it.id, g: it.g, n: it.n, tags: it.tags, q: it.q, y: it.y, from: it.from };
-  if (LIFE.LEV && LIFE.LEV.gift) { say(P, `${open}${J(it.n, '을를')} 꺼냈다.`, 'bond'); let r = LIFE.LEV.gift(P, n, item); if (r && r.next) r = yield* r; if (r) { if (r !== '거절') { B.take(P, it.id); note(P, n, it); } return; } open = ''; }
+  if (LIFE.LEV && LIFE.LEV.gift) { say(P, `${open}${J(it.n, '을를')} 꺼냈다.`, 'bond'); let r = LIFE.LEV.gift(P, n, item); if (r && r.next) r = yield* r; if (r) { if (r !== '거절') { B.take(P, it.id); note(P, n, it); } return r !== '거절'; } open = ''; }
   const f = ECON.giftFit(P, n, it), last = e.gift[n.id], again = last && last.y === P.year, same = last && last.g === it.g && P.year - last.y <= 3; const give = t => say(P, `${open}${J(it.n, '을를')} 건넸다. ${t}`, 'bond');
   if (f.heavy && REFUSE[nat] && f.k !== 'like') { n.bond = Math.max(-100, (n.bond || 0) - (nat === '강직' ? 1 : 0)); e.gift[n.id] = { y: P.year, g: it.g }; say(P, `${open}${J(it.n, '을를')} 내밀었다. ${fillN(n, said(P, n, REFUSE[nat]))}`, 'muted'); return; }
   B.take(P, it.id); note(P, n, it); const hot = it.hot && (n.realm || 0) >= 1 && nat === '강직';
@@ -440,6 +443,7 @@ ECON.gift = function* (P, n, open = '') {
   if (it.pill && (n.rels || []).includes('제자') && LIFE.pillOver(n.realm || 0, it.q) <= 0 && !it.fake && ['중품', '상품', '극품'].includes(it.q) && !n.pillGot && (n.realm || 0) < Math.min(5, P.realm)) { n.pillGot = 1; n.realm = (n.realm || 0) + 1; say(P, `이듬해 봄, ${n.name}의 숨소리가 달라졌다. 문을 두드리지 않아도 마당에 와 있는 줄 알게 되었다.`, 'ok'); }
   // 받은 만큼 돌려주는 사람들
   if (!again && f.d.p >= 2 && (n.age || 30) >= 16 && !(n.rels || []).includes('제자') && P.R() < ({ 강직: 0.6, 인선: 0.5, 중용: 0.4, 반골: 0.25, 유아: 0.1 }[nat] || 0.3)) { const cheap = f.d.p < 8 ? ['gotgam', 'danggui', 'baekju', 'sijip', 'hyangnang', 'geumchang'] : ['yongjeong', 'boi', 'bidan', 'dando', 'hwimuk', 'byeongseo']; e.back.push({ id: n.id, y: P.year + 1 + Math.floor(P.R() * 2), g: cheap[Math.floor(P.R() * cheap.length)] }); }
+  return true;
 };
 function* wayBuy(P, w) { const b4 = new Set(B.list(P).map(x => x.id)); yield* act(P, w.V, w.sh, [w.x], w.x, { a: 'buy' }); return B.list(P).find(x => !b4.has(x.id)) || null; }
 const note = (P, n, it) => { if (LIFE.RP && LIFE.RP.note) LIFE.RP.note(P, n, 'gift', { item: it.n }); };

@@ -900,7 +900,7 @@ function enterRealm(P, to) {
 const REALM_EFFORT = [1, 0.25, 0.4, 0.65, 2.5, 10, 22, 30, 60]; // 2026-12-14: 초절정·화경을 몸에 익히는 데 더 오래 걸린다(장로 나이에 초절정 완숙). 예전 6·14 // 상위 이치를 몸에 익히는 노력은 단계마다 증가한다
 function practiceYear(P, cnt) {
   const p = realmPractice(P), freshFights = Math.min(3, Math.max(0, (P.fights || 0) - p.fights));
-  p.fights = P.fights || 0;
+  p.fights = P.fights || 0; const aw = LIFE.AW ? LIFE.AW.year(P) : 1; // 큰 전쟁에서 살아 돌아온 뒤 몇 해(v2/engine/afterwar.js)
   if (!P.realm || P.stage >= 2 || P.flags.crippled || !P.arts.length) return;
   const work = Math.min(1.6, ((cnt.수련 || 0) + (cnt.사문 || 0) * 0.5 + (cnt.운기 || 0) * 0.5 + (cnt.폐관 || 0) * 1.6) / 4);
   if (!work && !freshFights) return;
@@ -908,11 +908,12 @@ function practiceYear(P, cnt) {
   const talent = clamp(0.65 + P.apt.오성 / 140, 0.7, 1.8);
   const foundation = (0.7 + body * 0.3) * clamp(effQi(P) / REQQI[P.realm], 0.7, 1.25) * (0.75 + (m ? Math.min(1, s12(m) / 12) : 0) * 0.25);
   const nm = LIFE.T ? LIFE.T.nurtureMul(P) : 1;
-  const gain = Math.min(45 * Math.max(1, Math.sqrt(nm)), (40 * work + 6 * freshFights) * talent * foundation * Math.sqrt(mulOf(P, 'train')) * woundTrain(P) * nm / REALM_EFFORT[P.realm]); // 후천(이끌어 준 사람·투자·실전·강호행)이 익히는 빠르기를 가른다
+  const gain = Math.min(45 * Math.max(1, Math.sqrt(nm)), (40 * work + 6 * freshFights) * talent * foundation * Math.sqrt(mulOf(P, 'train')) * woundTrain(P) * nm * aw / REALM_EFFORT[P.realm]); // 후천(이끌어 준 사람·투자·실전·강호행)이 익히는 빠르기를 가른다
   p.progress = Math.min(100, (P.stage + (nm >= 3 ? 2 : 1)) * 50, p.progress + gain); // 후천이 겹친 천재는 한 해에 두 단계를 건너기도 한다
   while (P.stage < 2 && p.progress >= (P.stage + 1) * 50) {
     P.stage++;
     if (P.realm < 4) return;
+    if (aw > 1) say(P, P.stage === 1 ? '전장에서는 생각할 틈 없이 몸이 먼저 나갔다. 돌아와 그 순간들을 하나씩 천천히 되짚었다. 그때 왜 살았는지 알 것 같은 밤이 늘었다.' : '이제는 전장의 꿈을 꾸어도 땀이 나지 않았다. 꿈속의 칼이 어디로 오는지 다 보였다. 깨어 마당에 나가 그대로 한 번 펼쳐 보았다. 막히는 데가 없었다.', 'path');
     say(P, P.stage === 1 ? `${REALMS[P.realm]}에서 얻은 이치가 몸에 익었다. 힘을 거두고 펼치는 데 막힘이 줄었다 — <b>완숙</b>.` : `${REALMS[P.realm]}의 이치를 자유롭게 펼치게 되었다. 익숙한 길 끝에 다음 벽이 어렴풋하다 — <b>극</b>.`, 'realm');
   }
 }
@@ -6530,7 +6531,7 @@ LIFE.actions = function (P) {
   { const lock = P.member && (facDef(P.member.fid).rules || []).some(r => /무단 전수|유출 금지/.test(r)); /* 사문이 비전 전수를 막으면 미리 알린다(사문 밖 제자는 규율에 걸릴 수 있다) */ add('disciple', '제자를 들인다', P.age >= 25 && P.arts.length > 0, P.age < 25 ? '스물다섯 살부터' : '가르칠 무공이 있어야 한다', [P.realm >= 3 || P.force ? '' : '이름 없는 스승에게는 재목이 잘 오지 않는다', lock ? `사문 밖 사람을 들이면 ${facDef(P.member.fid).n}의 비전 전수 금지에 걸릴 수 있다` : ''].filter(Boolean).join(' · '), P.realm >= 4 || P.force); }
   add('seclude', P.flags.hidden ? '세상으로 돌아온다' : '은거한다', P.age >= 25 || P.flags.hidden, '스물다섯 살부터', '명성이 멈추고 수련이 깊어진다');
   add('intel', '소문을 수소문한다', P.age >= 15 && P.wealth >= 5, P.age < 15 ? '열다섯 살부터' : '은자 5냥이 필요하다', (c => `${c.t ? `${J(c.name, '을를')} 만난다. ${c.fee}냥 남짓` : `${c.name}에게 엽전을 쥐여 준다`}. 내 돈과 이름만큼의 사람이 나온다`)(contactOf(P, 'info')));
-  if (LIFE.ECON) { const shops = LIFE.ECON.names(P); add('shop', '가게에 들른다', P.age >= 10 && shops.length, '가까운 고을이 없다', shops.length ? LIFE.ECON.whyGo(P) : ''); }
+  if (LIFE.ECON) { const shops = LIFE.ECON.names(P); add('shop', '가게에 들른다', P.age >= 10 && shops.length, boundWhy(P) || '가까운 고을이 없다', shops.length ? LIFE.ECON.whyGo(P) : ''); }
   const c = P.career;
   if (c === 'cook') { add('dish', '새 요리를 궁리한다', true, '', `이름난 요리 ${(P.dishes || []).length}가지`); add('branch', '분점을 낸다', P.wealth >= 300 * (1 + (P.biz || 0)), `재산 ${money(300 * (1 + (P.biz || 0)))}`, `가게 ${1 + (P.biz || 0)}곳`); }
   if (c === 'merchant') { add('caravan', '상단을 꾸린다', P.wealth >= 200 * (1 + (P.biz || 0)), `재산 ${money(200 * (1 + (P.biz || 0)))}`, `상단 ${P.biz || 0}개`); add('trade', '먼 교역을 떠난다', P.age >= 16, '', '활동 범위 안 두 고을'); }
@@ -6545,7 +6546,7 @@ LIFE.actions = function (P) {
   if (c === 'mudang') add('rite', '굿을 맡는다', true, '', '마을의 속사정');
   // 산문을 못 나서는 동안에는 바깥에서 하는 일을 할 수 없다(2026-12-02)
   const bw = boundWhy(P);
-  if (bw) for (const a of out) if (['dojo', 'heist', 'deep', 'trade', 'caravan', 'visit', 'found', 'found2', 'intel', 'shop', 'seclude', 'land', 'site', 'rite', 'branch', 'exam'].includes(a.id) && a.ok) { a.ok = false; a.why = bw; }
+  if (bw) for (const a of out) if (['dojo', 'heist', 'deep', 'trade', 'caravan', 'visit', 'found', 'found2', 'intel', 'seclude', 'land', 'site', 'rite', 'branch', 'exam'].includes(a.id) && a.ok) { a.ok = false; a.why = bw; }
   // 2026-12-08 영역 점검: 산문·세가·교에 매인 몸은 예전 생업의 일(분점·상단·교역·큰 털이·땅·신메뉴·병기 벼리기·왕진·과거·깊은 산·명당·굿)을 벌이지 않는다. 생업 사건(tplOk)과 같은 기준
   if (orgBound(P)) for (const a of out) if (['branch', 'caravan', 'trade', 'heist', 'land', 'dish', 'forge', 'visit', 'exam', 'deep', 'site', 'rite'].includes(a.id) && a.ok) { a.ok = false; a.why = '소속에 매인 몸이라 예전 생업의 일을 벌일 수 없다'; }
   // 20단계 2: 크게 다친 몸으로는 제 발로 나서는 일을 할 수 없다
@@ -6807,6 +6808,7 @@ function forceYear(P) {
 const STIPEND = [0, 0, 2, 4, 8, 15, 25, 40, 60, 90, 130, 200];
 function economyYear(P, cnt) {
   const wIn = LIFE.TF ? LIFE.TF.mul(P, '재산 증가') : 1, wOut = LIFE.TF ? LIFE.TF.mul(P, '재산 감소') : 1; // 박복 ×0.5·재복 ×1.5, 씀씀이가 큼 ×1.2·구두쇠 ×0.8
+  let back = 0; // 받은 예물에 딸려 나가는 돈
   const led = { in: [], out: [] }, gain = (n, why) => { n = Math.round(n * wIn); if (n > 0) { P.wealth += n; led.in.push([why, n]); } }, spend = (n, why) => { n = Math.min(P.wealth, Math.round(n * wOut * 1000) / 1000); if (n > 0) { P.wealth -= n; led.out.push([why, n]); } };
   const tier = (G.WEALTH.slice().reverse().find(w => P.wealth >= w.min) || G.WEALTH[0]);
   const m = P.member, f = m && facDef(m.fid);
@@ -6830,7 +6832,10 @@ function economyYear(P, cnt) {
   // 24단계: 이름값. 높은 경지·큰 이름에는 가르침을 청하는 사례, 세가·상단의 예물, 일을 맡기는 값이 따른다(절정 수십 냥 → 현경 수천~만 냥)
   { const fs = Math.max(stageOf(P.fame), Math.floor(stageOf(P.infamy) * 0.7)), byRealm = [0, 0, 0, 5, 40, 250, 1500, 8000, 40000][P.realm] || 0, byFame = [0, 5, 40, 300, 2000][fs] || 0;
     const v = Math.max(byRealm, byFame) * (0.6 + 0.25 * fs) * (P.flags.tianxiaWin ? 2 : P.flags.tianxiaBout ? 1.4 : 1) * (P.flags.hidden ? 0.2 : 1);
-    if (v >= 1 && P.age >= 18) gain(v * (0.7 + P.R() * 0.6), P.flags.hidden ? '숨어 사는 와중에도 찾아온 이들의 사례' : stageOf(P.infamy) > stageOf(P.fame) ? '이름을 두려워하는 이들이 바친 것' : '이름을 듣고 찾아온 이들의 예물과 사례'); }
+    // 사문에 매인 사람에게 온 예물은 사문 곳간으로 들어가고 몫만 남는다. 들인 만큼은 공적 장부에 적힌다(docs/v2-economy.md 1절)
+    const house = m && f && ['sect', 'demon'].includes(f.lad) && !['객경', '속가'].includes(m.kind) && !P.flags.hidden, gift = v >= 1 && P.age >= 18 ? v * (0.7 + P.R() * 0.6) : 0;
+    if (gift && house) { gain(gift * 0.3, f.lad === 'demon' ? '교에 바치고 남은 예물' : '사문 곳간에 들이고 남은 예물'); P.merit = (P.merit || 0) + Math.min(6, Math.floor(gift / 40)); }
+    else if (gift) { back = P.flags.hidden ? 0 : gift * 0.45; gain(gift, P.flags.hidden ? '숨어 사는 와중에도 찾아온 이들의 사례' : stageOf(P.infamy) > stageOf(P.fame) ? '이름을 두려워하는 이들이 바친 것' : '이름을 듣고 찾아온 이들의 예물과 사례'); } }
   const pupils = P.bonds.filter(b => b.alive && b.rels.includes('제자') && !(m && f && b.org === f.n));
   if (pupils.length) gain(pupils.length * (2 + stageOf(P.fame) * 4), `제자 ${menWord(pupils.length)}의 사례`);
   if (P.biz) gain(P.biz * (P.rung + 1) * 20 * (LIFE.ECON ? LIFE.ECON.trade(P) : 1), '가게 수입');
@@ -6845,6 +6850,10 @@ function economyYear(P, cnt) {
   if (atHome && P.age >= 10 && P.house.lv >= 2 && !(m && f && f.lad === 'clan') && !P.flags.disowned) gain(Math.min(P.house.w * 0.004, 1500), '집에서 주는 용돈');
   const fed = atHome ? 0 : m && m.kind !== '속가' && m.disc !== '속가제자' && !(f && f.lad === 'bandit' && m.rank >= 3) ? 0.2 : 1;
   spend(tier.living * 0.6 * fed, '먹고 자는 데');
+  // 자리가 높은 문도는 받은 녹봉에서 제 처소와 아랫사람을 건사한다
+  if (m && f && ['sect', 'demon'].includes(f.lad) && !['객경', '속가'].includes(m.kind) && m.rank >= 5) spend(STIPEND[Math.min(STIPEND.length - 1, m.rank)] * (0.5 + (f.prestige || 1) * 0.5) * 0.4, '처소와 아랫사람');
+  if (m && m.kind === '객경') spend((30 + P.realm * 25) * (0.5 + ((f && f.prestige) || 1) * 0.5) * 0.35, '시종과 처소'); // 객경은 제 사람을 제가 먹인다
+  if (back >= 1) spend(back, '답례와 손님 치르는 값');
   if (P.spouse && P.spouse.alive) spend(tier.living * 0.4, '식솔');
   if (P.kids) spend(tier.living * 0.15 * Math.min(P.kids, 6), '자식들');
   if (P.hurt >= 2 || P.illYear || P.poison) spend(P.hurt >= 3 ? 40 : 15, '약값');

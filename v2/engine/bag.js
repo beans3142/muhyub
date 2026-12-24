@@ -14,6 +14,9 @@ const WORD = [[/검/, '검'], [/도/, '도'], [/창|극/, '창'], [/봉|곤/, '�
 // 내 손에 맞는 병기 이름: 주무공의 갈래를 따른다
 BAG.arm = P => { const m = (I().mainArt && I().mainArt(P)) || (P.arts || []).find(a => a.def && a.def.role === '공격'), k = m && m.def && m.def.role !== '심법' ? m.def.k || '' : ''; const r = WORD.find(x => x[0].test(k)); return r ? r[1] : '검'; };
 BAG.name = (P, g) => { const x = typeof g === 'string' ? GD()[g] : g; const n = x.n.replace('{w}', BAG.arm(P)); return x.id === 'myeong' ? `이름난 장인의 ${BAG.arm(P)}` : n; };
+// 병기 그림은 검뿐이다. 다른 병기는 나무패에 글자로 보인다
+const CH = [[/수투|권|장갑/, '拳'], [/도$/, '刀'], [/창$/, '槍'], [/봉$|곤$/, '棍'], [/궁$|활$/, '弓'], [/편$|채찍/, '鞭']];
+BAG.pic = (n, d) => { if (d.use !== 'arm' || /검$/.test(n)) return { art: d.art || null, ch: d.ch || null }; const c = CH.find(x => x[0].test(n)); return { art: null, ch: c ? c[1] : '兵' }; };
 const PILLT = ['영약'];
 const pillView = (P, x) => { if (!x.id) x.id = newId(P); if (!x.n) x.n = LIFE.pillName(P, x.g); const d = byName(x.n); return { id: x.id, g: d ? d.id : 'pill', n: x.n, tags: d ? d.tags : PILLT.concat(['상품', '극품', '내단'].includes(x.g) ? ['귀함'] : []), q: x.g, y: x.y, from: x.from, hot: x.hot, sect: x.sect, paid: x.paid, pill: x }; };
 // 옛 이름만 있는 보물과 병기의 뜻풀이
@@ -108,6 +111,6 @@ BAG.use = function* (P, id) {
   return false;
 };
 // 소지품 화면에 보일 줄
-BAG.rows = P => BAG.list(P).map(it => { const d = BAG.def(it), v = BAG.verb(P, it); return { id: it.id, it, k: it.pill ? '영약' : it.lv != null || d.ore ? '병기' : d.use === 'mail' ? '갑옷' : (it.tags || []).find(t => !['귀함', '흔함'].includes(t)) || '물건', n: it.n, verb: v, art: d.art || null, ch: d.ch || null,
+BAG.rows = P => BAG.list(P).map(it => { const d = BAG.def(it), v = BAG.verb(P, it); return { id: it.id, it, k: it.pill ? '영약' : it.lv != null || d.ore ? '병기' : d.use === 'mail' ? '갑옷' : (it.tags || []).find(t => !['귀함', '흔함'].includes(t)) || '물건', n: it.n, verb: v, ...BAG.pic(it.n, d),
   d: [it.job ? `${it.job.toN} ${it.job.shop}에 전할 짐` : '', it.broken ? (d.use === 'mail' ? '해졌다' : '부러졌다') : '', it.worn ? '몸에 지니고 있다' : '', it.pill && LIFE.pillOver(P.realm, it.q) >= 1 ? '지금 내 그릇에는 세다' : '', d.d || (it.from && it.from !== '전에 얻은 것' ? `${it.from}에서 얻었다` : '')].filter(Boolean).join('. ') }; });
 })(typeof window !== 'undefined' ? window : globalThis);

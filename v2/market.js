@@ -48,7 +48,7 @@ const css = `
 #market .mk-act button{padding:11px 18px;border:1px solid #a78b5d;border-radius:3px;background:#33271b;font-size:16px;white-space:nowrap}
 #market .mk-act button.mk-do{background:#8f2f22;border-color:#c9694f}#market button:disabled{opacity:.42;cursor:default}
 #market .mk-foot{display:flex;gap:10px;justify-content:flex-end}
-#market .mk-list{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:10px}
+#market .mk-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#8b7450 #0000;padding-bottom:2px;display:grid;align-content:start;gap:10px}
 #market .mk-list button{display:flex;align-items:center;gap:20px;padding:16px 22px;border:1px solid #8b7450;border-radius:3px;background:#1d1712ed;text-align:left;animation:mkIn .3s both}
 #market .mk-list b{font-size:19px;white-space:nowrap}#market .mk-list em{font-style:normal;font-size:16px;color:#cdbb97;word-break:keep-all}#market .mk-list span{margin-left:auto;font-size:16px;color:#e4c98f;white-space:nowrap}
 #market.street .mk-shade{background:linear-gradient(#14100d4d,#14100d8c)}#market.street .mk-list{flex:none;max-height:66vh}
@@ -96,7 +96,7 @@ function shop(P, m, send) {
   else if (tab === 'bag') { const x = m.bag.find(y => y.id === picked); body = `<div class="mk-shelf">${m.bag.map((y, k) => shelfItem(y, y === x, k)).join('')}</div>`; det = x ? `<div class="mk-det"><div><h3>${esc(x.n)}</h3><p>${x.can ? `${esc(x.tag)}을 쳐주겠다고 한다.`.replace(/(반|개|푼어치)을 /, '$1를 ').replace('반를', '반을') : '이 집에서는 받지 않는다.'}</p></div><div class="mk-act"><button class="mk-do" data-sell ${x.can ? '' : 'disabled'}>넘긴다</button></div></div>` : ''; }
   else { const x = m.items.find(y => y.i === m.sel); body = `<div class="mk-shelf">${m.items.length ? m.items.map((y, k) => shelfItem(y, y === x, k)).join('') : '<div class="mk-lab">남은 물건이 없다.</div>'}</div>`;
     if (x) det = `<div class="mk-det"><div><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>${x.looked ? `<p>${esc(x.looked)}</p>` : x.empty ? '' : `<p>${esc(x.use)}</p>`}</div><div class="mk-act">${x.empty ? (x.order ? '<button class="mk-do" data-a="order">구해 달라고 맡긴다</button>' : '') : `${x.can || !x.credit ? `<button class="mk-do" data-a="buy" ${x.can ? '' : 'disabled'}>${x.merit ? '받는다' : '산다'}</button>` : ''}${x.credit ? '<button class="mk-do" data-a="credit">외상으로 가져간다</button>' : ''}${x.merit ? '' : `<button data-a="haggle" ${x.hag || m.mad ? 'disabled' : ''}>${x.cut ? '깎았다' : '흥정한다'}</button><button data-a="eye" ${x.looked ? 'disabled' : ''}>꼼꼼히 살핀다</button>`}`}</div></div>`; }
-  q('.mk-main').innerHTML = head(m.n, m) + `<div class="mk-tabs">${tabs.length > 1 ? tabs.map(t => `<button data-tab="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</button>`).join('') : ''}</div>` + body + det + '<div class="mk-foot"><button data-back>다른 가게로</button><button data-leave>돌아간다</button></div>';
+  q('.mk-main').innerHTML = head(m.n, m) + `<div class="mk-tabs">${tabs.length > 1 ? tabs.map(t => `<button data-tab="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</button>`).join('') : ''}</div>` + body + det + '<div class="mk-foot">' + (m.solo ? '' : '<button data-back>다른 가게로</button>') + '<button data-leave>돌아간다</button></div>';
   if (again) q('.mk-main').querySelectorAll('.mk-it,.mk-list button').forEach(b => b.style.animation = 'none');
   if (q('.mk-shelf')) q('.mk-shelf').scrollTop = keep;
   const re = () => shop(P, m, send);
@@ -105,7 +105,7 @@ function shop(P, m, send) {
   q('.mk-main').querySelectorAll('[data-svc]').forEach(b => b.onclick = () => send({ a: 'svc', id: b.dataset.svc }));
   q('.mk-main').querySelectorAll('[data-a]').forEach(b => b.onclick = () => send(b.dataset.a === 'credit' ? { a: 'buy', i: m.sel, credit: true } : { a: b.dataset.a, i: m.sel }));
   const s = q('[data-sell]'); if (s) s.onclick = () => { const id = picked; picked = null; send({ a: 'sell', id }); };
-  q('[data-back]').onclick = () => send({ a: 'back' }); q('[data-leave]').onclick = () => send({ a: 'leave' });
+  if (!m.solo) q('[data-back]').onclick = () => send({ a: 'back' }); q('[data-leave]').onclick = () => send({ a: 'leave' });
 }
 function gift(P, m, send) {
   el.className = 'on'; el.dataset.k = '선물'; setBg(P, null); person(P, m.who, m.hint ? `${m.who.name}, ${m.hint}. 그 말을 할 때 눈빛이 달랐던 것을 기억한다.` : '');
