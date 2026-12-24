@@ -157,10 +157,11 @@ E.woundYear = function* (P) {
   const r = P.R();
   if (r < 0.35 && P.member && !['고용', '객경'].includes(P.member.kind) && ['sect', 'clan'].includes((I().facDef(P.member.fid) || {}).lad)) { say(P, freshQ(P, 'wmem', ['누워 있는 동안 사형제들이 번갈아 약을 달여 왔다.', '사문 어른이 사람을 보내 몸을 먼저 돌보라 일렀다. 맡은 일은 다른 제자가 대신한다.', '앓아누운 사이 사문의 소식이 한 박자씩 늦게 닿았다.']), 'muted', P.month); return; }
   // 다친 틈을 노리는 자는 나에게 앙심을 품은 사람이어야 한다(2026-12-02). 원한이 없으면 아무도 찾아오지 않는다
-  const grudge = r < 0.6 && P.realm <= 3 ? I().relPeople(P, ['원수', '맞수']).find(b => b.alive && !b.captive && !/노파|노인|할머니|할아버지|아낙|과부|어미|아비|농부|소작농|점원|하녀|약재상|부탁한|딸을 찾는|아들을 찾는|서생|선비|훈장/.test(b.role || '')) : null;
+  // 수장 자리에 앉은 사람이나 경지가 한참 위인 사람은 다친 삼류를 몸소 찾아오지 않는다(파문한 화경 장문인이 열다섯을 찾아오던 것, 원장 L-A396)
+  const grudge = r < 0.6 && P.realm <= 3 ? I().relPeople(P, ['원수', '맞수']).find(b => b.alive && !b.captive && (b.realm || 0) <= P.realm + 2 && !/장문인|가주|교주|방주|맹주|채주|문주|국주|방장/.test(b.role || '') && !/노파|노인|할머니|할아버지|아낙|과부|어미|아비|농부|소작농|점원|하녀|약재상|부탁한|딸을 찾는|아들을 찾는|서생|선비|훈장/.test(b.role || '')) : null;
   if (grudge) {
     const n = grudge, fd = n.feud;
-    say(P, `${fd && fd.t ? '앙심을 품어 온 ' : ''}${J(n.name, '이가')} ${fresh(P, 'wfoe', [`내가 누워 있다는 말을 들었다. 사흘 뒤 밤, 묵는 곳 담 너머로 그의 목소리가 들렸다. "몸은 좀 어떠냐."`, `내가 다쳤다는 소문을 들은 모양이다. 약을 사러 나간 길목에 그가 서 있었다.`, `사람을 풀어 내 거처를 알아냈다. 새벽녘 문고리가 조용히 돌아갔다.`, `"이번엔 일어설 수 있겠느냐." 해 질 녘 마당 끝에 그가 칼을 짚고 서 있었다.`])}`, 'ng', P.month); /* 같은 사람이 다칠 때마다 같은 글로 찾아왔다(2026-12-16 정독: 다섯 번) */
+    say(P, `${fd && fd.t ? '앙심을 품어 온 ' : ''}${J(n.name, '이가')} ${fresh(P, 'wfoe', [`내가 누워 있다는 말을 들었다. 사흘 뒤 밤, 묵는 곳 담 너머로 그의 목소리가 들렸다. "몸은 좀 어떠냐."`, `내가 다쳤다는 소문을 들은 모양이다. 약을 사러 나간 길목에 그가 서 있었다.`, `사람을 풀어 내 거처를 알아냈다. 새벽녘 문고리가 조용히 돌아갔다.`, `해 질 녘 마당 끝에 칼을 짚고 서서 물었다. "이번엔 일어설 수 있겠느냐."`])}` /* 이름 뒤에 말하는 동사 없이 대사가 붙던 것(원장 L-A396) */, 'ng', P.month); /* 같은 사람이 다칠 때마다 같은 글로 찾아왔다(2026-12-16 정독: 다섯 번) */
     const x = yield* fightAsk(P, n, '다친 틈을 노린 자', { forced: true });
     if (P.alive && x.win) { addFame(P, 30); say(P, freshQ(P, 'hurtWin', ['다친 몸으로도 물리쳤다. 소문이 오히려 이름을 올렸다.', '한쪽 팔로 버텨 끝내 이겼다. 「다친 몸으로도 이긴 사람」이라는 말이 붙었다.', '상처가 벌어지는 줄도 모르고 싸웠다. 이기고 나서야 피가 신발까지 젖은 것을 알았다.']), 'ok', P.month); }
     return;
@@ -316,6 +317,8 @@ function elderOf(P, f) { const { relPeople } = I(); const t = relPeople(P, ['스
 // 윗자리(직위 셋째 단 이상·절정 이상·마흔 이상)는 배우는 일과가 아니라 돌보는 일과다
 const seniorOf = P => (P.member && (P.member.rank || 0) >= 3) || P.realm >= 4 || P.age >= 40;
 E.routineName = function (P) { const f = LIFE.orgBound && LIFE.orgBound(P) && myOrg(P); if (f && seniorOf(P)) return [`${f.lad === 'sect' ? '사문' : f.n}의 일을 돌본다`, '아랫사람을 살피고 안살림을 본다']; return f ? [`${f.lad === 'sect' ? '사문' : f.n}의 일과를 따른다`, f.lad === 'sect' ? '가르침을 받고 사형제와 부대낀다' : '윗사람에게 배우고 동료와 부대낀다'] : null; };
+// 오성이 밝은 사람(사문 반 나누기의 「빠른 아이」 기준과 같다)이나 깨침을 타고난 사람
+function quickWit(P) { return ((P.apt && P.apt.오성) ?? 50) >= 72 || !!(LIFE.T && LIFE.T.insight && LIFE.T.insight(P) > 1); }
 function myOrg(P) { const m = P.member; if (!m || ['객경', '고용'].includes(m.kind)) return null; return I().facDef(m.fid) || null; }
 E.routine = function* (P) {
   const f = myOrg(P); if (!f) return;
@@ -339,14 +342,14 @@ E.routine = function* (P) {
       `${J(e.name, '이가')} 연무장을 돌다 내 앞에 섰다. "${art}의 둘째 초식, 다시." 열 번을 펼치자 손목을 탁 쳤다. "칼이 아니라 허리가 먼저다."`,
       `새벽 강습. ${J(e.name, '이가')} 반 아이들 앞에서 내 자세를 본보기로 세웠다. 잘해서가 아니라 틀린 곳이 많아서였다. "이것이 다리가 먼저 나간 칼이다."`,
       `${J(e.name, '이가')} 찻잔 하나를 내 정수리에 얹었다. "물이 흔들리지 않게 보법을 밟아라." 첫날은 잔을 일곱 번 깼다.`,
-      `${J(e.name, '이가')} 구결 한 대목을 외게 했다. 뜻을 물으니 "몸이 먼저 알면 입은 나중에 안다"고만 했다.`]) + (r.ok ? ' 저녁 무렵 무엇을 말한 것인지 알 것 같았다.' : ' 몇 번을 다시 해도 감이 오지 않았다.'), r.ok ? 'ok' : 'act', mo);
+      `${J(e.name, '이가')} 구결 한 대목을 외게 했다. 뜻을 물으니 "몸이 먼저 알면 입은 나중에 안다"고만 했다.`]) + (r.ok ? ' 저녁 무렵 무엇을 말한 것인지 알 것 같았다.' : quickWit(P) ? ' 뜻은 알겠는데 몸이 아직 따라가지 않았다.' : ' 몇 번을 다시 해도 감이 오지 않았다.'), r.ok ? 'ok' : 'act', mo); /* 오성이 밝은 아이에게 「감이 오지 않았다」가 붙던 것(원장 L-A371) */
     bump(r.ok ? 1 / 30 : 1 / 80); if (e.t) e.t.bond += 2;
   } else if (k === 'spar') {
     const n = peerOf(P, f, true), r = check(P, '싸움', 50, (P.realm - (n.realm || 0)) * 10);
     say(P, freshQ(P, 'r_spar', [
       `${/암기|독/.test(I().mainArt(P)?.def.k||'')?J(n.name,'이가')+' 표적과 무딘 연습침을 가져왔다. 실제 독은 쓰지 않았다.':J(n.name,'이가')+' 목검 두 자루를 들고 왔다.'} "한 판. 지는 쪽이 저녁 설거지." ${r.ok ? '몇 차례 겨룬 뒤 그쪽이 먼저 빈틈을 보였다. 그는 투덜대며 소매를 걷었다.' : '다섯 합을 못 버텼다. 그날 밤 손이 퉁퉁 붇도록 그릇을 씻었다.'}`,
       `${J(n.name, '이가')} 대련 짝으로 나왔다. ${r.ok ? '빈틈을 하나 찾아 찔렀다. "언제 그걸 배웠냐." 그가 웃으며 이마를 훔쳤다.' : '그는 일부러 늘 같은 자리를 비워 두었다. 세 번을 걸려들고서야 미끼라는 것을 알았다.'}`,
-      `${J(n.name, '과와')} 둘이 남아 해가 질 때까지 초식을 맞췄다. ${r.ok ? '마지막에는 말없이도 서로의 칼이 어디로 올지 알았다.' : '그의 칼은 늘 반 박자 먼저 와 있었다. "내일 또 하자." 그가 말했다.'}`]), r.ok ? 'ok' : 'act', mo);
+      `${J(n.name, '과와')} 둘이 남아 해가 질 때까지 초식을 맞췄다. ${r.ok ? '마지막에는 말없이도 서로의 칼이 어디로 올지 알았다.' : (n.realm || 0) >= P.realm ? '그의 칼은 늘 반 박자 먼저 와 있었다. "내일 또 하자." 그가 말했다.' : '손발이 자꾸 어긋나 끝내 합이 맞지 않았다. "내일 또 하자." 그가 말했다.'}`]), r.ok ? 'ok' : 'act', mo); /* 나보다 뒤진 짝을 「반 박자 먼저」라 하지 않는다(원장 L-A397) */
     n.bond += 4; bump(1 / 60); if (I().grow) I().grow(P, '반응', 0.03);
   } else if (k === 'junior') {
     const n = peerOf(P, f, false);
@@ -383,7 +386,10 @@ E.care = function (P) {
       `내 몫의 일과는 ${J(who, '이가')} 말없이 대신 섰다. 고맙다고 하자 "나도 그때 그렇게 받았다"고만 했다.`]), 'bond', mo);
     if (n.bond != null) n.bond += 6; treatWound(P, 0.6); return;
   }
-  if (m && s12(m) < 6 && P.age <= 24 && P.R() < 0.5) {
+  // 「남보다 늦다」는 정말 더딘 아이에게만. 오성이 밝거나 깨침을 타고난 아이는 늦은 게 아니다(원장 L-A371)
+  // 출정·포위 중에는 연무장에 남아 짚어 주는 일도, 산 아래 심부름 이야기도 없다(원장 L-A244)
+  const war = !!(LIFE.V3 && LIFE.V3.sit && LIFE.V3.sit(P).has('전장'));
+  if (!war && m && s12(m) < 6 && P.age <= 24 && !quickWit(P) && P.R() < 0.5) {
     const n = peerOf(P, f, true);
     say(P, freshQ(P, 'c_slow', [
       `「${m.def.n}」이 영 늘지 않자 ${J(n.name, '이가')} 저녁마다 연무장에 남았다. "나도 이 대목에서 석 달을 막혔다. 발을 반 치만 당겨 봐라."`,
@@ -391,7 +397,7 @@ E.care = function (P) {
       `${J(e.name, '이가')} 따로 불렀다. "남보다 늦다고 조급해하지 마라. 늦게 익힌 것이 오래 간다." 그날부터 한 초식씩 짚어 주었다.`]), 'bond', mo);
     if (n.bond != null) n.bond += 5; m.sung = Math.min(artMax(m.def), m.sung + artMax(m.def) / 12); return;
   }
-  if (P.R() < 0.3 && P.age <= 30 && !P.closed) { // 바깥 이야기·건량은 막 들어온 젊은 제자 몫이다
+  if (!war && P.R() < 0.3 && P.age <= 30 && !P.closed) { // 바깥 이야기·건량은 막 들어온 젊은 제자 몫이다
     const n = peerOf(P, f, true);
     say(P, freshQ(P, 'c_share', [
       `강호에 나갔다 돌아온 ${J(n.name, '이가')} 밤새 바깥 이야기를 해 주었다. 객잔에서 누구를 조심해야 하는지, 칼을 뽑기 전에 무엇을 보는지.`,
@@ -408,6 +414,7 @@ const ELIXIR_GAP = { sect: 5, clan: 5, demon: 5 };
 E.elixirDay = function* (P) {
   const f = myOrg(P); if (!f || !(LIFE.orgBound && LIFE.orgBound(P)) || P.age < 10) return;
   if (P.realm >= 6 || P.year - (P.flags.sectPillY || -99) < 5) return;
+  if (P.age > 35 || (P.flags.elixirN || 0) >= 4) return; // 영약 차례는 젊은 배분의 일이고 한 생에 몇 번뿐이다(원장 L-A013: 【영약의 차례】 여덟 번)
   const gap = ELIXIR_GAP[f.lad]; if (!gap || (P.year + [...f.id].length) % gap) return;
   const { J, say, check, makeNpc, pk } = I(), m = P.member, mo = 12;
   const sect = f.lad === 'sect', clan = f.lad === 'clan', demon = f.lad === 'demon';

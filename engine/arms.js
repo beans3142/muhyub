@@ -7,8 +7,9 @@ const W = LIFE.W = {};
 
 // ---------- 갈래 ----------
 // 2026-12-03 사용자: 이름을 매번 짓지 않게 「하급·중급·상급 + 검술·도술·창술·권술·각법·암기술」로 단계를 둔다
-const GROUPS = ['검', '도', '창', '권', '각', '암기'];
-const KIND_G = { 검: '검', 도: '도', 부: '도', 창: '창', 봉: '창', 편: '창', 권: '권', 장: '권', 조: '권', 지: '권', 각: '각', 퇴: '각', 암기: '암기' };
+// 편(채찍)은 창이 아니다. 채찍 무공이 창술 등급·창술 외길·창술 문턱에 묶이던 것을 막는다(원장 L-A380). 맨 뒤에 두어 NPC 병기 갈래(앞 다섯에서 고름)는 그대로
+const GROUPS = ['검', '도', '창', '권', '각', '암기', '편'];
+const KIND_G = { 검: '검', 도: '도', 부: '도', 창: '창', 봉: '창', 편: '편', 권: '권', 장: '권', 조: '권', 지: '권', 각: '각', 퇴: '각', 암기: '암기' };
 const grp = k => KIND_G[k] || null;
 W.grp = grp; W.GROUPS = GROUPS;
 const TIERS = [[85, '상급'], [60, '중급'], [30, '하급']];
@@ -16,7 +17,7 @@ const LV = [[100, '입신'], ...TIERS, [0, '입문']];
 const lvName = v => LV.find(x => v >= x[0])[1];
 W.lvName = lvName;
 const CAP = [55, 70, 80, 90, 100, 100, 100, 100, 100];
-const G_WORD = { 검: '검술', 도: '도술', 창: '창술', 권: '권술', 각: '각법', 암기: '암기술' };
+const G_WORD = { 검: '검술', 도: '도술', 창: '창술', 권: '권술', 각: '각법', 암기: '암기술', 편: '편술' };
 const tierName = (t, g) => `${t} ${G_WORD[g]}`;
 
 // ---------- 공용 기초 무공 ----------
@@ -73,10 +74,13 @@ W.val = val;
 function traitMul(P, key, g) { let m = 1; for (const t of P.traits || []) { const v = t.fx && t.fx[key] && (LIFE.fxOf ? LIFE.fxOf(P, t, key) : t.fx[key]); if (v && v[g]) m *= v[g]; if (key === 'wpn' && OLD_TALENT[t.n] && OLD_TALENT[t.n][0] === g) m *= 1 + (OLD_TALENT[t.n][1] - 1) * (LIFE.TG ? LIFE.TG.factor(P, t) : 1); } return m; } // 34단계: 재능의 등급을 탄다
 function bestGroup(P) { let b = null, bv = -1; for (const g of GROUPS) if (val(P, g) > bv) { bv = val(P, g); b = g; } return bv > 0 ? b : null; }
 W.bestGroup = bestGroup;
+// 타고난 갈래 재능(검재·도재·권재·창재)이 손이 가는 병기를 정한다. 수련 배율에만 쓰이고 무공 고르기에 닿지 않던 것(원장 L-A368)
+function talentGroup(P) { const t = (P.traits || []).find(x => OLD_TALENT[x.n] && /재$/.test(x.n)); return t ? OLD_TALENT[t.n][0] : null; }
+W.talentGroup = talentGroup;
 function focusOf(P) {
   const m = I().mainArt(P), g = m && grp(m.def.k);
   if (g) return g;
-  return P.wpnFocus || bestGroup(P);
+  return P.wpnFocus || talentGroup(P) || bestGroup(P);
 }
 W.focusOf = focusOf;
 function raise(P, g, amt, quietly) {
@@ -142,7 +146,7 @@ W.year = function (P, cnt) {
   if (g && dr > 0) raise(P, g, dr / 40, true);
   // 특성
   const yrs = P.wpnYrs || (P.wpnYrs = {});
-  if (g && val(P, g) >= 70 && slots >= 2.5) { yrs[g] = (yrs[g] || 0) + 1; if (yrs[g] >= 8 && !hasTrait(P, MAD[g])) gainTrait(P, MAD[g], `${G_WORD[g]}에만 매달린 여덟 해 끝에`); }
+  if (g && val(P, g) >= 70 && slots >= 2.5) { yrs[g] = (yrs[g] || 0) + 1; if (yrs[g] >= 8 && !hasTrait(P, MAD[g]) && !hasTrait(P, '두 가지 병기') && !hasTrait(P, '백병에 통함') /* 두 갈래 이상을 쓰는 몸에 「외길」이 다시 붙지 않는다(원장 L-A173) */) gainTrait(P, MAD[g], `${G_WORD[g]}에만 매달린 여덟 해 끝에`); }
   if (GROUPS.filter(x => val(P, x) >= 70).length >= 3 && !hasTrait(P, '백병에 통함')) gainTrait(P, '백병에 통함', '여러 병기를 두루 손에 익힌 끝에');
   for (const ug of Object.keys(UNITY)) if (val(P, ug) >= 100 && P.realm >= 4 && (P.enl || 0) >= 3 && !hasTrait(P, UNITY[ug]) && (hasTrait(P, MAD[ug]) || (P.traits || []).some(t => OLD_TALENT[t.n] && OLD_TALENT[t.n][0] === ug))) {
     if (gainTrait(P, UNITY[ug], '')) { say(P, `${UNITY_E[ug]} 사람들은 이것을 ${I().J('「' + UNITY[ug] + '」', '이라')} 부른다.`, 'big'); (P.events || []).push(`${P.age}세에 ${UNITY[ug]}에 이르렀다`); }
@@ -162,7 +166,7 @@ W.basicFor = function (P, role) {
   if (role === '심법' || (!hint && !heartArt(P) && !role && P.R() < 0.35)) { const h = free.filter(a => a.role === '심법'); if (h.length) return pk(P, h); }
   const atk = free.filter(a => a.role === '공격');
   if (!atk.length) return pk(P, free);
-  const want = hint || P.wpnFocus || bestGroup(P);
+  const want = hint || P.wpnFocus || talentGroup(P) || bestGroup(P);
   const same = atk.filter(a => grp(a.k) === want);
   if (same.length) return pk(P, same);
   return wpick(P, atk, a => ({ 검: 3, 도: 2, 창: 1.5, 권: 2.5, 각: 1, 암기: 0.5 })[grp(a.k)] || 1);

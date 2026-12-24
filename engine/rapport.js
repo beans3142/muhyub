@@ -157,7 +157,7 @@ RP.saw = function (P, n) {
   if (LIFE.BE) n.seenMe = { y: P.year, r: P.realm, f: I().stageOf(P.fame || 0), inf: I().stageOf(P.infamy || 0) }; // bondev의 '그새 한 단계 넘었구나'와 겹치지 않게
 };
 const SAD = /숨을 거두|숨이 끊|임종|위독|세상을 떠|상여|장례|빈소|조문|시신|주검|부고|피를 토|혼절|습격|복면|칼을 뽑|끌려가|잡혀가|불이 났|물에 빠|목숨을|살려 줘|쓰러/;
-const DAILY = (P, n) => (P.age < 18 && has(n, ['아버지', '어머니', '형제자매', '조부모'])) || has(n, ['배우자']) || (P.comp && P.comp === n.id) || (P.member && n.fid === P.member.fid && P.plan !== '폐관' && LIFE.orgBound && LIFE.orgBound(P) && has(n, ['사형', '사저', '사제', '사매', '스승', '사부', '동료'])); /* 한 산문에서 사는 사형제·사부를 「몇 해 만」으로 맞지 않는다(2026-12-16 정독: 봄 점검에 함께 선 사제가 「사 년 만이에요」) */
+const DAILY = (P, n) => (P.age < 18 && has(n, ['아버지', '어머니', '형제자매', '조부모']) && !n.far && (!n.home || n.home === P.place) && !(I().settledIn && I().settledIn(P))) /* 집을 나와 산문에 든 열다섯~열일곱에게 부모·형제는 날마다 보는 사람이 아니다(원장 L-A458) */ || has(n, ['배우자']) || (P.comp && P.comp === n.id) || (P.member && n.fid === P.member.fid && P.plan !== '폐관' && LIFE.orgBound && LIFE.orgBound(P) && has(n, ['사형', '사저', '사제', '사매', '스승', '사부', '동료'])); /* 한 산문에서 사는 사형제·사부를 「몇 해 만」으로 맞지 않는다(2026-12-16 정독: 봄 점검에 함께 선 사제가 「사 년 만이에요」) */
 // 그 사람이 찾아왔거나 우연히 마주친 장면인가
 RP.ARRIVE = /찾아왔|찾아와|마주쳤|마주친|다시 만났|들렀다|들러 |문을 두드|문 앞에 서|문간에 서|들어섰다|걸어 들어왔|불러 세웠|앞에 나타났|앉아 있었다/;
 // 다시 나온 사람의 첫 줄. { pre: 본문 앞에 붙일 글, q: 따옴표 대사를 썼는가 }
@@ -849,9 +849,11 @@ RP.visitNow = function* (P) {
 function* visitAsk(P) {
   if (!RP.visitsLeft(P)) return false;
   const loose = n => (n.rels || []).every(r => ['아는 사람', '제안자', '습격자', '가족', '친척', '단골'].includes(r));
-  const pool = P.bonds.filter(n => RP.canVisit(P, n) && !DAILY(P, n) && !has(n, ['자식', '수하']) && (!loose(n) || (n.bond || 0) >= 40));
+  // 찾아갈 사람은 겪은 일이 있는 사람: 식구·스승·벗 같은 사이가 아니면 정이 조금이라도 쌓인 사람만. 처음 본 장로가 식구보다 앞서던 것을 막는다(원장 L-A458)
+  const KIN = ['아버지', '어머니', '형제자매', '조부모', '스승', '사부', '맞수', '은인', '의형제', '벗', '정인', '배우자'];
+  const pool = P.bonds.filter(n => RP.canVisit(P, n) && !DAILY(P, n) && !has(n, ['자식', '수하']) && (!loose(n) || (n.bond || 0) >= 40) && (has(n, KIN) || (n.bond || 0) >= 10));
   if (!pool.length) return false;
-  const w = n => Math.abs(n.bond || 0) + (has(n, ['스승', '사부', '맞수', '은인', '의형제']) ? 30 : 0) + (n.far ? 20 : 0) + ((n.owe || 0) + (n.iowe || 0)) * 8;
+  const w = n => Math.abs(n.bond || 0) + (has(n, ['스승', '사부', '맞수', '은인', '의형제', '아버지', '어머니', '형제자매', '조부모']) ? 30 : 0) + (n.far ? 20 : 0) + ((n.owe || 0) + (n.iowe || 0)) * 8;
   const top = pool.sort((a, b) => w(b) - w(a)).slice(0, 4);
   const opts = top.map(n => { const k = natural(P, n); return { n, k, t: `${named(n)} — ${ACT_T[k]}` }; });
   const fl = top.filter(n => n.far).map(n => n.name).slice(0, 2);

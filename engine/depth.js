@@ -294,7 +294,12 @@ D.slot = function* (P, k, mo) {
 // 조건 문법 토큰
 D.cond = function (P, tok, npc) {
   const { hasTrait, relPeople } = I();
-  if (tok === 'blade') return !!P.blade && !P.blade.lost;
+  if (tok === 'blade') return !!P.blade && !P.blade.lost && !P.blade.broken; // 부러진 칼에 이름을 붙이거나 제자에게 물려주지 않는다. 부러진 칼은 bladeBroken이 맡는다(원장 L-I121)
+  if (tok === 'frail') return P.age >= 70 || (P.hurt || 0) >= 2 || (P.wounds || []).some(w => w.k === '내상' && w.lv >= 2) || ['짧아진 숨', '굳은 관절', '중풍의 기미', '흩어지는 내공'].some(n => hasTrait(P, n)); // 몸이 기우는 까닭이 있다(원장 L-A323)
+  if (tok === 'noFight3') return P.year - (P.fightY ?? -99) >= 3; // 세 해 넘게 칼을 쓰지 않았다(원장 L-A444)
+  if (tok === 'edge') return !!P.blade && /^[검도]$/.test(P.blade.kind || ''); // 지닌 병기가 칼(검·도)이다. 「칼」 글이 봉·창에 붙지 않게(원장 L-A284)
+  if (tok === 'arts2') return (P.arts || []).filter(a => a.def && !/심법|경공|보법|진법|잡술|외공/.test((a.def.k || '') + (a.def.role || ''))).length >= 2; // 싸우는 무공이 둘 이상(원장 L-A395)
+  if (tok === 'comp') return !!compOf(P); // 곁에 동행이 있다(원장 L-A276: 함께 싸운 이가 없는데 「그날 싸움을 함께한 이」를 부름)
   if (tok === 'idleBlade') return !!P.blade && !P.blade.lost && P.year - (P.fightY ?? -99) >= 3;
   if (tok === 'bladeBroken') return !!(P.blade && P.blade.broken);
   if (tok === 'bladeNamed') return !!(P.blade && P.blade.name && !P.blade.broken && !P.blade.lost);
@@ -856,6 +861,7 @@ function* hermitSlot(P, mo) {
   ms.alive = false; ms.died = P.year;
   if (ms.grudge) {
     const foe = hiNpc(P, '은거기인의 원수', Math.max(3, ms.realm - 2), ms.realm - 1); meet(P, foe, '원수'); foe.bond = -40;
+    foe.age = Math.max(foe.age || 0, Math.min((ms.age || 90) - 5, 62 + Math.floor(P.R() * 18))); // 사십 년도 더 전에 노인의 사부를 독살한 사람이다. 젊은 원수를 세우지 않는다(원장 L-I147)
     say(P, lay(`숨이 끊어지기 전 노인이 한 이름을 말했다. 「${foe.name}」.`, '"내 사부를 독살하고 문파를 삼킨 놈이다. 내가 못 한 일이다…"', '노인을 동굴 앞 소나무 아래 묻었다. 무덤 앞에 그 이름을 새긴 돌을 하나 더 놓았다.'), 'big', mo);
   } else say(P, lay('"내 무공이 세상에서 끊기지 않게만 해 다오." 그것이 마지막 말이었다.', '노인을 동굴 앞 소나무 아래 묻었다.'), 'big', mo);
   P.events.push(`${P.age}세에 「${ms.epithet}」의 마지막 제자가 되었다`);
@@ -868,7 +874,7 @@ function* hermitSlot(P, mo) {
 // 3막: 어미 고를 쥔 자를 찾아 꺾거나, 고를 꾀어내거나, 놓친다. 해독약 한 첩으로 풀리지 않는다
 const GU_REL = ['벗', '의형제', '수하', '동행', '사형', '사저', '사제', '사매', '정인'];
 function guRisk(P) { const dz = (P.era && P.era.dz) || {}; return (dz.demon || 0) >= 0.3 || /묘강|남만|운남/.test(I().atText(P)) || (P.bonds || []).some(b => b.alive && /오독|혈교|마교/.test(b.org || '')); }
-function guTarget(P) { if (P.flags.guDone || !guRisk(P)) return null; return (P.bonds || []).find(b => b.alive && !b.captive && b.bond >= 25 && GU_REL.some(r => b.rels.includes(r)) && !b.family) || null; }
+function guTarget(P) { if (P.flags.guDone || (P.bonds || []).some(b => b.gu) || !guRisk(P)) return null; /* 고를 품은 사람이 죽어도 같은 고를 새 사람에게 다시 붙이지 않는다(원장 L-I104) */ return (P.bonds || []).find(b => b.alive && !b.captive && b.bond >= 25 && GU_REL.some(r => b.rels.includes(r)) && !b.family) || null; }
 function guHeld(P) { return (P.bonds || []).find(b => b.alive && b.gu && b.gu.stage < 3) || null; }
 const knowsGu = P => ['의원의 손', '독공의 재능', '만독불침', '독을 아는 혀'].some(t => P.traits.some(x => x.n === t)) || P.career === 'doctor' || (P.arts || []).some(a => /독|고/.test(a.def.sp || '') || /오독|독/.test(a.def.n));
 function* guSlot(P, mo) {
@@ -1282,7 +1288,7 @@ D.acq = function (P, sch) {
     if (hasTrait(P, n) || !f(P, oa)) continue;
     const pr = typeof p === 'function' ? p(P) : p;
     if (P.R() >= pr) continue;
-    const why = pk(P, (G.AGE_SCENES || {})[n] || ['나이가 들었다.']);
+    const why = (oa - P.age >= 5 && hasTrait(P, '단명 집안') ? '단명한 집안의 내림이 몸에 일찍 찾아왔다. ' : '') /* 이른 노화를 집안 내림과 잇는다(원장 L-A386) */ + pk(P, (G.AGE_SCENES || {})[n] || ['나이가 들었다.']);
     if (gainTrait(P, n, why)) { st(P).ageGain = (st(P).ageGain || 0) + 1; break; }
   }
   // 나이 특성이 떨어지는 조건

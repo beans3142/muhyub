@@ -159,14 +159,14 @@ function* runStep(P, S, D, st, mo) {
   if (chs.length > 1) i.say(P, `▸ ${fillS(P, S, c.t)}`, 'pick', mo);
   P.curPick = fillS(P, S, c.t);
   let ok = true, stage = '성공';
-  if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar, battle: !!D.battle }); /* 전장의 칼(D.battle): 보는 눈이 많아 몰래 끝낼 수 없고, 싸움터의 죽음은 살생 계율로 따지지 않는다(2026-12-09 QA: 밀교 제자가 전장에서 '아무도 모르게 끝낸다'를 골라 파문 경고) */ if (r.retreat) { ok = false; stage = '실패'; S._retreat = 1; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } S._slain = fn && fn.alive === false ? fn : null; if (!c.fight.use) c.fight.npc = null; }
+  if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar, battle: !!D.battle, deferOath: true /* 맹세는 이 대목의 결과 글 뒤에(원장 L-A321) */ }); /* 전장의 칼(D.battle): 보는 눈이 많아 몰래 끝낼 수 없고, 싸움터의 죽음은 살생 계율로 따지지 않는다(2026-12-09 QA: 밀교 제자가 전장에서 '아무도 모르게 끝낸다'를 골라 파문 경고) */ if (r.retreat) { ok = false; stage = '실패'; S._retreat = 1; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } S._slain = fn && fn.alive === false ? fn : null; if (!c.fight.use) c.fight.npc = null; }
   else if (c.squad) {
     const sq = c.squad, men = typeof sq.men === 'function' ? sq.men(P, S) : sq.men;
     const rl = fillS(P, S, sq.role), g = i.foeGroup(P, rl, sq.band ? sq.band(P, S) : null, men);
     g.lootBy = /친위/.test(rl) && S.n && S.n.cmdr ? `${S.n.cmdr.name}의 친위` : rl;
     const mine = Math.max(1, S.v.unit || 0);
     P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; P._warMul = D.mul ? D.mul(P, S) : null; { const bo = P._chxBoost; if (bo && bo.solo) { P._chxBoost = null; P._warMul = (P._warMul || 1) * (1 + bo.v / 50); } } /* 내 방식으로 나선 싸움의 덤(engine/motive.js) */ P._squadLead = S.v.junior && S.v.capt ? `${S.v.captT || '단주'} ${S.v.capt}` : null; /* 뒷줄 젊은 제자가 「내가 이끄는 여덟 명」이 되지 않게(2026-12-16 송진 생 QA) */ let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; P._warMul = null; P._squadLead = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
-    if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${LIFE.menWord(lost)}이 돌아오지 못했다. 남은 이는 ${LIFE.menWord(S.v.unit)}이다.` : `남은 이는 ${LIFE.menWord(S.v.unit)}이다.`, 'muted', mo); } }
+    if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { const was = LIFE.menWord(S.v.unit); S.v.unit = Math.max(0, S.v.unit - lost); const left = LIFE.menWord(S.v.unit) !== was ? `남은 이는 ${LIFE.menWord(S.v.unit)}이다.` : ''; /* 잃고도 「여남은 명」이 그대로 찍히던 것: 말이 바뀔 때만 남은 수를 적는다(원장 L-A287) */ i.say(P, ok ? `우리 쪽도 ${LIFE.menWord(lost)}이 돌아오지 못했다.${left ? ' ' + left : ''}` : left || `우리 쪽도 ${LIFE.menWord(lost)}을 잃었다.`, 'muted', mo); } }
   }
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
   if (!P.alive) { P.chain = null; return; }
@@ -175,6 +175,8 @@ function* runStep(P, S, D, st, mo) {
   if (out.t && !(S._wasRetreat && !c.retreatT && out.t === '싸움을 접고 물러났다.')) i.say(P, S._slain ? fillS(P, S, out.t).replace(/[^.]*무릎을 꿇었다\./, `${S._slain.name}의 몸이 식어 갔다.`) : fillS(P, S, out.t), ok ? 'ok' : 'ng', mo); /* 숨을 끊은 상대가 무릎을 꿇지 않는다(2026-12-09 QA) */ /* 무리 싸움에서 이미 물러난 줄을 찍었으면 같은 말을 다시 하지 않는다 */
   if (out.set) Object.assign(S.v, typeof out.set === 'function' ? out.set(P, S) : out.set);
   if (out.run) out.run(P, S, i, ok);
+  // 진 상대의 맹세는 결과 글(단전을 흩었다·숨이 끊겼다) 뒤에 받는다. 맹세가 먼저 나오던 것을 막는다(원장 L-A321)
+  if (P._oathN) { const o = P._oathN; P._oathN = null; if (P.alive && o.alive !== false && !o.crippled && LIFE.oathAfter) yield* LIFE.oathAfter(P, o); }
   if (D.beat) D.beat(P, S, i, c, ok); // 전쟁: 진의 사기·기세(engine/war.js)
   P.fxWhy = `「${D.n}」에서`; P._od = 0;
   for (const e of (out.fxFn ? out.fxFn(P, S) : out.fx) || []) { if (!P.alive) break; yield* chainFx(P, S, e); }

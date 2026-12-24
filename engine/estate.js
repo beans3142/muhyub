@@ -114,7 +114,8 @@ function* grant(P, d) {
   const same = (P.estate || []).find(x => !x.lost && x.n === o.n); // 같은 것을 또 내리면 몫을 늘린다
   const envoy = i.makeNpc(P, d.src === 'court' ? '조정의 사신' : `${from}의 집사`, [-2, 0]);
   if (d.src === 'fac') { envoy.org = from; envoy.fid = d.fid; }
-  const kindLine = o.k === 'men' ? `${J(o.n, '이가')} 내 밑으로 온다. 먹이고 입히는 값은 내가 진다.` : o.k === 'land' ? `${o.n}. 마름이 소작을 거두어 해마다 몫을 보낸다.` : `${o.n}. 장궤가 가게를 꾸리고 해마다 이문을 보낸다.`;
+  // 이미 거느린 무리에 더 붙일 때는 문서에 새 머릿수를 적지 않는다. 「가신 여섯」이라 하고 셋만 오던 것(원장 L-A287)
+  const kindLine = o.k === 'men' ? (same && same.men ? `이미 거느린 ${short(same)}에 사람을 더 붙인다. 먹이고 입히는 값은 내가 진다.` : `${J(o.n, '이가')} 내 밑으로 온다. 먹이고 입히는 값은 내가 진다.`) : o.k === 'land' ? `${o.n}. 마름이 소작을 거두어 해마다 몫을 보낸다.` : `${o.n}. 장궤가 가게를 꾸리고 해마다 이문을 보낸다.`;
   const head = d.src === 'court'
     ? `${J(d.why, '을를')} 조정이 기억했다. 사신이 교지를 펴 들고 읽었다. "그 공을 가상히 여겨 내린다." ${kindLine}`
     : `${J(from, '은는')} 내가 ${J(d.why, '을를')} 그냥 넘기지 않았다. 집사가 문서 한 장을 내밀었다. ${kindLine}`;
@@ -156,8 +157,9 @@ function* grant(P, d) {
 function reclaim(P) {
   for (const it of P.estate || []) {
     if (it.lost) continue;
-    // 소속의 하사: 쫓겨나거나 다른 소속으로 옮기면 거둔다. 물러나 쉬는 것은 거두지 않는다
-    if (it.src === 'fac' && (P.flags.expelled === it.fid || (P.member && P.member.fid !== it.fid))) { lose(P, it, P.flags.expelled === it.fid ? `${J(it.from, '이가')} 나를 내치며 ${short(it)}도 거두어 갔다. 문서는 사람을 보내 받아 갔다.` : `${J(it.from, '을를')} 떠나 다른 곳에 몸을 두자 ${short(it)}도 ${J(it.from, '으로')} 돌아갔다. 받은 것은 그곳 사람에게 준 것이었다.`); continue; }
+    // 소속의 하사: 쫓겨나거나 떠나면 거둔다. 다른 곳에 들 때가 아니라 떠난 날 거둔다(원장 L-A270). 물러나 쉬는 것과 소속이 무너진 것은 거두지 않는다
+    const leftFac = it.src === 'fac' && (P.member ? P.member.fid !== it.fid : !P.flags.retired && I().factionAlive(P, it.fid));
+    if (it.src === 'fac' && (P.flags.expelled === it.fid || leftFac)) { lose(P, it, P.flags.expelled === it.fid ? `${J(it.from, '이가')} 나를 내치며 ${short(it)}도 거두어 갔다. 문서는 사람을 보내 받아 갔다.` : `${J(it.from, '을를')} 떠나${P.member ? ' 다른 곳에 몸을 두' : ''}자 ${short(it)}도 ${J(it.from, '으로')} 돌아갔다. 받은 것은 그곳 사람에게 준 것이었다.`); continue; }
     if (it.src === 'court' && barred(P) && barred(P) !== '몸') { lose(P, it, `관아에서 사람이 나와 ${short(it)}의 문서를 거두어 갔다. 쫓기는 몸에게 조정이 내린 것을 둘 수는 없다고 했다.`); continue; }
   }
 }
@@ -331,7 +333,7 @@ function* follow(P, it) {
   if (k === 'leave') {
     const n = Math.min(it.men, 1 + Math.floor(P.R() * 2));
     it.men -= n; i.loseMen(P, n); s.loyal = 0;
-    i.say(P, `어느 아침 가신 ${n}명의 자리가 비어 있었다. 부탁을 거절당한 일을 두고두고 곱씹었다고 한다. 남은 이들은 말이 없었다.`, 'ng', P.month);
+    i.say(P, `어느 아침 가신 ${n === 1 ? '하나' : '둘'}의 자리가 비어 있었다. 부탁을 거절당한 일을 두고두고 곱씹었다고 한다. 남은 이들은 말이 없었다.`, 'ng', P.month);
     if (it.men <= 0) { it.lost = P.year; i.say(P, '그렇게 받은 가신이 모두 떠났다.', 'muted', P.month); }
   }
 }

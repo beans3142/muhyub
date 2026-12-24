@@ -28,13 +28,15 @@ function J(w, p) {
 }
 
 // ---------- 이름 ----------
+// 세가 성씨(남궁·모용·하후…)는 그 세가 사람에게만 붙인다. 세력 없는 이름 짓기에서는 뺀 성씨 목록을 쓴다(원장 L-A277)
+const plainSurs = k => { const c = (G.LIFE && G.LIFE.CLAN_SUR) || new Set((G.FACTIONS || []).filter(f => f.sur).map(f => f.sur)), a = G[k] || []; const o = a.filter(s => !c.has(s)); return o.length ? o : a; };
 function makeName(ctx, f) {
   const R = ctx.R, pk = a => a[Math.floor(R() * a.length)], NS = G.NAME_STYLE;
   // 두 글자가 같은 이름(「학학 진인」)은 짓지 않는다(2026-12-15 QA)
   const two = (a, b) => { const x = pk(a); let y = pk(b); for (let i = 0; i < 6 && y === x; i++) y = pk(b); return x + y; };
   if (f.rel === '불') return two(NS.monk.dharma, NS.monk.second) + ' 대사';
   if (f.rel === '도') return two(NS.taoist.dao, NS.taoist.second) + pk(NS.taoist.suf);
-  const sur = f.sur || (R() < 0.15 ? pk(G.SURNAME_RARE) : pk(G.SURNAME_COMMON));
+  const sur = f.sur || (R() < 0.15 ? pk(plainSurs('SURNAME_RARE')) : pk(plainSurs('SURNAME_COMMON')));
   const m = NS.martial.m;
   return sur + (R() < 0.4 ? pk(m[0]) : pk(m[1]) + pk(m[2]));
 }
@@ -473,7 +475,7 @@ function spUnions(ctx, year) {
 const bangReg = f => (P(f.home || f.def.at) || {}).r;
 function bangName(ctx, f, year) {
   const NS = G.NAME_STYLE, h = k => hfrac(ctx.opts.seed, year, 900 + k + f.id.length * 31 + f.id.charCodeAt(0) * 7), pk = (a, k) => a[Math.floor(h(k) * a.length)];
-  const sur = h(1) < 0.15 ? pk(G.SURNAME_RARE, 2) : pk(G.SURNAME_COMMON, 3), m = NS.martial.m;
+  const sur = h(1) < 0.15 ? pk(plainSurs('SURNAME_RARE'), 2) : pk(plainSurs('SURNAME_COMMON'), 3), m = NS.martial.m;
   return sur + (h(4) < 0.4 ? pk(m[0], 5) : pk(m[1], 6) + pk(m[2], 7));
 }
 function bangLeader(ctx, f, year) {

@@ -105,7 +105,9 @@ function npcLine(P, n, e, win, spar) {
 }
 function myLine(P, n, e) {
   const gap = n.realm - P.realm, deep = deepOf(P.flags.axIns, e.k), dn = AX_INS_NAME[DEEP_OF[e.k]];
-  const pre = (deep ? `${dn}${ps(dn, '을를')} 깨친 뒤로 처음 맞는 ${gap > 0 ? '윗 경지의 ' : ''}상대였다. ` : '') + (gap > 0 && !deep ? '경지는 아래였지만, ' : '');
+  // 「깨친 뒤로 처음 맞는」은 깨친 뒤 그 갈래로 처음 풀어 쓸 때 한 번만(원장 L-A377: 수십 번 싸운 뒤에도 「처음」)
+  const df = P.flags.deepFirst || (P.flags.deepFirst = {}), first = !!deep && !df[e.k]; if (first) df[e.k] = P.year;
+  const pre = (first ? `${dn}${ps(dn, '을를')} 깨친 뒤로 처음 맞는 ${gap > 0 ? '윗 경지의 ' : ''}상대였다. ` : '') + (gap > 0 && !first ? '경지는 아래였지만, ' : '');
   return {
     외공: `${pre}${n.name}의 칼이 내 몸에 닿고도 박히지 않았다. 외공이 극에 달해 있었다. ${n.name}의 눈이 흔들렸다.`,
     내공: `${pre}경지의 바닥을 한참 넘어 쌓은 내공이 손바닥에 실렸다. 맞부딪칠 때마다 ${n.name}의 몸이 밀려났다.`,
@@ -215,9 +217,11 @@ EG.sectAxis = function (f) {
 };
 const SECT_DRILL = {
   정: f => `${f.n}${ps(f.n, '은는')} 정(精)부터 다진다. 새벽마다 젖은 모래 자루를 맨팔로 치고, ${f.lad === 'sect' ? '사형' : '고참'}이 휘두르는 몽둥이를 등으로 받는다.${f.t === '사' ? ' 쓰러지면 그날 밥이 없다.' : ''}`,
-  기: f => `${f.n}${ps(f.n, '은는')} 기(氣)를 먼저 가르친다. 해 뜨기 전 두 시진, 해 진 뒤 두 시진을 가부좌로 기를 돌린다. 칼은 그다음이다.${f.t === '마' ? ' 기가 엉켜 쓰러진 아이는 이튿날 명부에서 지워지고 광산으로 간다.' : ''}`,
-  신: f => f.lad === 'clan' ? `${f.n}의 핏줄에게는 가전의 구결을 밤마다 외우게 한다. 초식보다 그 뜻(神)을 먼저 몸에 새기라 한다.` : f.t === '사' ? `${f.n}에는 사범도 서책도 없다. 교두나 형님 하나가 아이들을 맡아, 제가 휘두르는 칼을 받아 내게 하며 가르친다. 받아 내지 못한 손은 칼에 손가락을 잃는다. 손가락이 모자란 놈은 말단 짐일로 밀려난다.` : `${f.n}${ps(f.n, '은는')} 신(神)을 닦는다. 같은 초식을 하루에 천 번 긋게 하고, 칼끝이 한 치라도 흔들리면 뜻이 흐트러졌다며 처음부터 다시 세운다.`,
+  기: f => `${f.n}${ps(f.n, '은는')} 기(氣)를 먼저 가르친다. 해 뜨기 전 두 시진, 해 진 뒤 두 시진을 가부좌로 기를 돌린다. ${/[검도]/.test(drillW(f)) ? '칼' : '초식'}은 그다음이다.${f.t === '마' ? ' 기가 엉켜 쓰러진 아이는 이튿날 명부에서 지워지고 광산으로 간다.' : ''}`,
+  신: f => f.lad === 'clan' ? `${f.n}의 핏줄에게는 가전의 구결을 밤마다 외우게 한다. 초식보다 그 뜻(神)을 먼저 몸에 새기라 한다.` : f.t === '사' ? `${f.n}에는 사범도 서책도 없다. 교두나 형님 하나가 아이들을 맡아, 제가 휘두르는 칼을 받아 내게 하며 가르친다. 받아 내지 못한 손은 칼에 손가락을 잃는다. 손가락이 모자란 놈은 말단 짐일로 밀려난다.` : (w => `${f.n}${ps(f.n, '은는')} 신(神)을 닦는다. 같은 초식을 하루에 천 번 ${/[검도]/.test(w) ? '긋게' : /[창봉]/.test(w) ? '내뻗게' : '내지르게'} 하고, ${{ 검: '칼끝이', 도: '칼끝이', 창: '창끝이', 봉: '봉끝이' }[w] || '손끝이'} 한 치라도 흔들리면 뜻이 흐트러졌다며 처음부터 다시 세운다.`)(drillW(f)),
 };
+// 그 세력이 주로 쥐는 병기. 봉·장을 쓰는 개방에 「칼끝」 검문 글이 붙던 것을 막는다(원장 L-A432)
+function drillW(f) { return LIFE.ORG && LIFE.ORG.weaponOf ? LIFE.ORG.weaponOf(f) : '검'; }
 // 한 해의 수련이 어느 갈래로 가나: 소속의 일이면 문파의 결, 홀로 수련이면 이미 기운 쪽으로 더 기운다
 function focusOf(P) {
   const i = I(), slots = i.planSlots ? i.planSlots(P) : [];
@@ -244,7 +248,8 @@ function axisYear(P) {
   }
   if (fo.sect) familyNext(P);
   const said = P.flags.axSaid || (P.flags.axSaid = {});
-  if (fo.sect && !said[P.member.fid]) { said[P.member.fid] = P.year; i.say(P, SECT_DRILL[fo.k](i.facDef(P.member.fid)), 'muted'); }
+  // 소속의 수련 소개는 새로 든 사람에게만. 태어날 때부터 그 안에서 자란 아이에게 열세 살에 계기 없이 나오던 것을 막는다(원장 L-A430)
+  if (fo.sect && !said[P.member.fid]) { said[P.member.fid] = P.year; if (!P.member.born && P.year - (P.member.since ?? P.year) <= 3) i.say(P, SECT_DRILL[fo.k](i.facDef(P.member.fid)), 'muted'); }
   axisInsight(P, fo);
 }
 // 일맥의 다음 갈래: 사문의 신공 한 갈래를 4성 넘게 익힌 일류 이상의 제자에게, 다섯 해에 한 번쯤 같은 일맥의 다른 갈래가 내려온다

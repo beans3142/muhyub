@@ -210,15 +210,15 @@ function* rampage(P, m) {
   const i = I(), J = i.J;
   // 문을 걸어 잠근 석실 안에서는 객잔도 행상도 없다(2026-12-09 사용자: 폐관 중에 객잔을 피바다로 만들었다)
   if (P.closed && !P.captivity && !P.jail) { if (!(m.sealRageY === P.year)) { m.sealRageY = P.year; i.say(P, pk(P, ['석실 벽에 손톱자국이 늘었다. 문을 걸어 둔 것이 다행이었다.', '붉은 안개가 덮친 밤, 석실 문빗장이 휘었다. 문은 끝내 열리지 않았다.']), 'muted', P.month); } return; }
-  const near = P.bonds.filter(b => b.alive && !b.captive && !b.gone && b.rels.some(r => KIN.includes(r)));
+  const near = P.bonds.filter(b => b.alive && !b.captive && !b.gone && !(b.madHit >= 2 && b.cut) && b.rels.some(r => KIN.includes(r))); // 떠난 사람은 곁에 없다(원장 L-I106)
   if (near.length && P.R() < 0.35) {
     const b = pk(P, near); b.bond = (b.bond || 0) - 40;
     if ((b.realm || 0) < P.realm && P.R() < 0.25) { b.alive = false; b.died = P.year; i.say(P, `정신이 들었을 때 ${J(b.name, '이가')} 내 발밑에 쓰러져 있었다. 나를 붙잡으려다 내 손에 숨이 끊어졌다고 한다.`, 'ng', P.month); P.events.push(`${P.age}세에 광기에 휩쓸려 ${J(b.name, '을를')} 죽였다`); m.pts += 10; }
-    else { i.say(P, `${J(b.name, '이가')} 나를 말리러 왔다가 내 손에 크게 다쳤다. ${J(b.name, '은는')} 그 뒤로 나를 똑바로 보지 않았다.`, 'ng', P.month); if (!b.rels.some(r => ['배우자', '자식', '아들', '딸', '형제자매'].includes(r)) && b.bond < -30) i.meet(P, b, '원수'); }
+    else { const again = (b.madHit || 0) >= 1; i.say(P, `${J(b.name, '이가')} 나를 말리러 왔다가 내 손에 크게 다쳤다. ${again ? struck(P, b) : `${J(b.name, '은는')} 그 뒤로 나를 똑바로 보지 않았다.`}`, 'ng', P.month); if (!again) b.madHit = 1; if (!b.rels.some(r => FAMILY.includes(r)) && b.bond < -30) i.meet(P, b, '원수'); }
     return;
   }
   const where = i.placeName ? i.placeName(P.place) : '길가 마을';
-  const k = 2 + Math.floor(P.R() * 5); P.kills = (P.kills || 0) + k;
+  const k = 2 + Math.floor(P.R() * 5); P.kills = (P.kills || 0) + k; (P.cnt || (P.cnt = {})).lastKill = P.year; // 광증으로 벤 것도 마지막 살생이다(원장 L-I074)
   i.say(P, pk(P, [`${where}의 객잔 하나가 하룻밤 사이에 피바다가 되었다. 살아남은 사람들은 붉은 눈을 한 자가 웃으며 칼을 휘둘렀다고 했다. 그게 나였다.`, `길에서 마주친 행상 일행 ${k}명이 쓰러졌다. 왜 그랬는지 나도 모른다.`, `${where} 장터에 피바람이 불었다. 사람들이 「광마(狂魔)」라는 이름을 입에 올리기 시작했다.`]), 'ng', P.month);
   i.addFame(P, 3000 * (1 + P.realm), 'infamy');
   const sv = i.makeNpc(P, pk(P, ['식구를 잃은 무인', '살아남은 표국 무사', '아비를 잃은 젊은 검객']), [-1, 1]); i.meet(P, sv, '원수');
@@ -232,6 +232,22 @@ function* rampage(P, m) {
   }
 }
 
+// 발작에 맞은 사람이 어떻게 하나(원장 L-I106): 정이 깊으면 곁에 남고, 원한이 깊으면 원수가 되고, 같은 문하면 윗선에 알리고, 그 밖엔 피한다.
+// 같은 사람을 두 번 치면 식구가 아닌 이는 떠난다(관계가 끊긴다). 돌려주는 글은 한 문장이다
+const FAMILY = ['배우자', '자식', '아들', '딸', '형제자매'];
+function struck(P, b) {
+  const i = I(), J = i.J, fam = b.rels.some(r => FAMILY.includes(r)); b.madHit = (b.madHit || 0) + 1;
+  if (b.madHit >= 2 && !fam) {
+    b.cut = { k: 'mad', y: P.year, m: b.bond < -30 ? 'hostile' : 'cold' }; if (P.comp === b) P.comp = null;
+    if (b.bond < -30) i.meet(P, b, '원수');
+    return `두 번째였다. ${J(b.name, '은는')} 그 길로 내 곁을 떠났다.`;
+  }
+  if (b.bond >= 40 || fam) return `${J(b.name, '은는')} 상처를 싸맨 채로도 내 곁을 떠나지 않았다.`;
+  if (b.bond < -30) { i.meet(P, b, '원수'); return `${J(b.name, '은는')} 이 일을 잊지 않겠다고 했다.`; }
+  if (P.member && b.fid === P.member.fid) { if (i.repAdd) i.repAdd(P, P.member.fid, -8); return `${J(b.name, '이가')} 이 일을 윗선에 알렸다.`; }
+  b.cut = b.cut || { k: 'mad', y: P.year, m: 'cold' };
+  return `그 뒤로 ${J(b.name, '은는')} 나를 피해 다녔다.`;
+}
 // 광증의 발작(이지 상실 전 단계)
 function* fit(P, m) {
   const i = I(), J = i.J; m.fits++;
@@ -239,8 +255,8 @@ function* fit(P, m) {
   if (c === 1) { i.say(P, '산속 바위를 밤새 두드렸다. 날이 밝자 두 주먹이 터져 있었다. 그래도 아무도 다치지 않았다.', 'muted', P.month); i.hurtMe(P, 1, { kind: '내상', why: '발작을 홀로 견디다' }); m.pts = Math.max(0, m.pts - 2); return; }
   const r = i.check(P, '정신력', 55 + (P.flags.ipma ? 10 : 0));
   if (r.ok) { i.say(P, '손톱이 손바닥을 파고들 때까지 주먹을 쥐었다. 발작이 지나갔다.', 'ok', P.month); m.pts = Math.max(0, m.pts - 3); return; }
-  const near = P.bonds.filter(b => b.alive && !b.captive && !b.gone && b.rels.some(r => KIN.includes(r)));
-  if (near.length && P.R() < 0.5) { const b = pk(P, near); b.bond = (b.bond || 0) - 25; i.say(P, `정신이 들었을 때 ${J(b.name, '이가')} 피투성이로 쓰러져 있었다. 말리러 왔다가 내 손에 맞았다고 한다.`, 'ng', P.month); }
+  const near = P.bonds.filter(b => b.alive && !b.captive && !b.gone && !(b.madHit >= 2 && b.cut) && b.rels.some(r => KIN.includes(r))); // 떠난 사람은 곁에 없다(원장 L-I106)
+  if (near.length && P.R() < 0.5) { const b = pk(P, near); b.bond = (b.bond || 0) - 25; i.say(P, `정신이 들었을 때 ${J(b.name, '이가')} 피투성이로 쓰러져 있었다. 말리러 왔다가 내 손에 맞았다고 한다. ${struck(P, b)}`, 'ng', P.month); }
   else { P.kills = (P.kills || 0) + (P.R() < 0.4 ? 1 : 0); i.addFame(P, 800 * (1 + P.realm), 'infamy'); i.say(P, '정신이 들었을 때 발치에 낯선 사내 둘이 쓰러져 있었다. 둘레 사람들은 벽에 붙어 떨고 있었다. 내 손의 피가 아직 따뜻했다.', 'ng', P.month); if (P.R() < 0.3) i.meet(P, i.makeNpc(P, '맞아 죽은 사내의 형', [-1, 0]), '원수'); }
   m.pts += 4;
 }
