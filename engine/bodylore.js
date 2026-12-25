@@ -21,6 +21,8 @@ const bodyOf = P => ORDER.map(n => (P.traits || []).find(t => t.n === n)).find(B
 const st = P => P.flags.bl || (P.flags.bl = {});
 BL.isSeen = P => !!st(P).seen;
 BL.isPub = P => st(P).pub != null;
+const bat = n => { const c = String(n).charCodeAt(String(n).length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
+const ra = n => bat(n) ? '이라' : '라', ga = n => bat(n) ? '이' : '가'; // 「천기를 읽음」처럼 받침으로 끝나는 이름에 붙는 조사
 const nm = n => `${n.epithet ? '「' + n.epithet + '」 ' : ''}${n.name}`;
 const AW = a => (LIFE.ageWord ? LIFE.ageWord(a) : '어린 나이');
 const bound = P => !!(P.member && !['속가', '고용', '객경'].includes(P.member.kind));
@@ -67,7 +69,7 @@ const who2 = (P, n) => { const r = relWord(P, n); return r ? `${r} ${n.name}` : 
 // 소문이 난 까닭(처음 한 번만 앞에 붙인다)
 function heardRef(P, t) {
   const s = st(P); if (s.told) return ''; s.told = 1;
-  return s.seen && s.seen.by ? `${s.seen.by}의 입에서 「${t.n}」라는 말이 나온 뒤로 사람들이 나를 찾아오기 시작했다.` : `「${t.n}」라는 말이 내 이름 뒤에 붙어 다닌 지 오래였다.`;
+  return s.seen && s.seen.by ? `${s.seen.by}의 입에서 「${t.n}」${ra(t.n)}는 말이 나온 뒤로 사람들이 나를 찾아오기 시작했다.` : `「${t.n}」${ra(t.n)}는 말이 내 이름 뒤에 붙어 다닌 지 오래였다.`;
 }
 // 맞선 편의 세력
 const FOE_IDS = { 정: ['demon', 'sado', 'v2_xuesha', 'xuefeng', 'dulong'], 중: ['demon', 'sado', 'dulong'], 관: ['demon', 'sado'], 사: ['league', 'wudang', 'huashan', 'shaolin'], 마: ['league', 'wudang', 'shaolin', 'huashan'], 암: ['league', 'wudang'] };
@@ -115,7 +117,7 @@ const VAJRA = {
     if (!inSL && ch === 0) { X.say(P, `${X.J(n.name, '은는')} 사흘을 묵으며 숨을 들이쉴 때 근육을 조이고 내쉴 때 푸는 법을 가르쳤다. "맞을 때 숨을 멈추지 마라. 금강은 숨이 막히는 데서 깨진다."`, 'bond'); yield* X.applyFx(P, ['grow:체력']); }
     return { by: n.name, id: n.id, due: inSL ? 1 : 2 };
   },
-  rumor: (P, t, s) => `${s.seen.by ? s.seen.by + '의 입에서 나온 ' : ''}말이 돌았다. "도끼날이 살을 못 가른 아이가 있다더라. 「${t.n}」라더라." 장터에서 내 정강이를 걷어 보자는 사람까지 생겼다.`,
+  rumor: (P, t, s) => `${s.seen.by ? s.seen.by + '의 입에서 나온 ' : ''}말이 돌았다. "도끼날이 살을 못 가른 아이가 있다더라. 「${t.n}」${ra(t.n)}더라." 장터에서 내 정강이를 걷어 보자는 사람까지 생겼다.`,
   * vie(P, t) {
     const X = I(), f = myF(P), dark = darkSide(P) || side(P) === '사';
     const A = dark ? live(P, 'tiejia') : live(P, 'shaolin'), B = dark ? live(P, 'tiezhang') : live(P, 'potala');
@@ -196,7 +198,7 @@ const POISON = {
     if (!inTang && ch === 0) X.say(P, `${X.J(n.name, '은는')} 내 손바닥에 독초 이름 몇 개를 써 주었다. "이건 네게 약이 되고, 이건 네 곁 사람에게 독이 된다. 그것만은 꼭 가려라."`, 'bond');
     return { by: n.name, id: n.id, due: inTang ? 3 : ch === 1 ? 4 : 2 };
   },
-  rumor: (P, t, s) => `"독사가 물고 제가 죽었다는 아이가 있다더라." 처음엔 장터 허풍이었다. 그러다 ${s.seen.by ? s.seen.by + '의 입에서' : '어느 의원 입에서'} 「${t.n}」라는 말이 나왔다는 소문이 붙었다. 독을 다루는 집들이 먼저 귀를 세웠다.`,
+  rumor: (P, t, s) => `"독사가 물고 제가 죽었다는 아이가 있다더라." 처음엔 장터 허풍이었다. 그러다 ${s.seen.by ? s.seen.by + '의 입에서' : '어느 의원 입에서'} 「${t.n}」${ra(t.n)}는 말이 나왔다는 소문이 붙었다. 독을 다루는 집들이 먼저 귀를 세웠다.`,
   * vie(P, t) {
     const X = I(), f = myF(P), dark = darkSide(P) || side(P) === '사';
     const A = dark ? live(P, 'dulong') : live(P, 'tang'), B = dark ? live(P, 'beast') : live(P, 'yaowang');
@@ -269,7 +271,7 @@ const TYRANT = {
     if (ch === 0) { X.say(P, `늙은이는 주먹을 쥐는 법부터 다시 가르쳤다. "막지 마라. 막는 건 약한 놈이 하는 짓이다. 네가 먼저 쳐서 상대가 막게 해라." 그 말이 몸에 맞았다.`, 'bond'); yield* X.applyFx(P, ['grow:근력']); }
     return { by: n.name, id: n.id, due: 2 };
   },
-  rumor: (P, t, s) => `"씨름판에서 장정 셋을 한 번에 던진 놈이 「${t.n}」라더라." 산채와 부두의 술자리마다 그 말이 안주가 되었다. ${side(P) === '사' ? '우두머리들이 내 이름을 술잔 너머로 묻기 시작했다.' : '마을 어른들은 그 말이 돌수록 내게서 눈을 돌렸다. 패도라는 말이 좋은 말은 아니었다.'}`,
+  rumor: (P, t, s) => `"씨름판에서 장정 셋을 한 번에 던진 놈이 「${t.n}」${ra(t.n)}더라." 산채와 부두의 술자리마다 그 말이 안주가 되었다. ${side(P) === '사' ? '우두머리들이 내 이름을 술잔 너머로 묻기 시작했다.' : '마을 어른들은 그 말이 돌수록 내게서 눈을 돌렸다. 패도라는 말이 좋은 말은 아니었다.'}`,
   * vie(P, t) {
     const X = I(), f = myF(P);
     const pool = lives(P, ['nokrim', 'badao', 'heishui', 'tiexue', 'heilong']).filter(x => !f || x.id !== f.id);
@@ -304,9 +306,9 @@ const TYRANT = {
       if (ch === 1) { X.addFame(P, -20); X.say(P, '창고 지붕으로 뛰어올라 강으로 몸을 던졌다. 뒤에서 욕설이 쏟아졌다. 사흘 뒤 부두에 "패왕지체가 강물로 도망쳤다"는 말이 돌았다.', 'muted'); return true; }
       if (ch === 2 && myF(P) && P.R() < 0.4) { X.say(P, `내 소속의 이름을 대자 그들이 잠깐 머뭇거렸다. 그 틈에 ${myF(P).n}의 형님들이 몽둥이를 들고 창고 문을 박찼다. 피를 보지 않고 끝났다. 대신 두 방 사이의 장부에 빚이 하나 적혔다.`, 'ok'); X.meet(P, n, '원수'); return true; }
     } else {
-      const lead = `${F2.n}의 ${X.J(nm(n), '이가')} 찾아왔다. 칼을 뽑지 않고 말했다. "패왕지체가 사파의 손에서 다 자라면 훗날 정파의 피를 부른다. 지금 무공을 거두고 산에 들어가 살겠다면 손대지 않겠다. 그게 싫으면 여기서 그 패도를 꺾고 가겠다."`;
-      const ch = yield* ask(P, '패도의 싹', lead, n, [['무공을 거두라는 말을 거절한다', '싸움이 된다'], ['맹의 감시를 받겠다고 한다', '해마다 맹 사람이 들른다. 사파에서 비웃는다'], ['밤을 틈타 달아난다', '그는 내 얼굴을 기억한다']], [4, 1, 1]);
-      if (ch === 1) { X.repAdd(P, F2.id, 10); X.addFame(P, -10); X.say(P, `${X.J(n.name, '은는')} 내 이름을 장부에 적고 돌아갔다. 그 뒤로 해마다 맹의 사람이 와서 내 손을 보고 갔다. 같은 패 사람들은 "정파 개 목걸이"라며 웃었다.`, 'muted'); return true; }
+      const lead = `${F2.n}의 ${X.J(nm(n), '이가')} 찾아왔다. 칼을 뽑지 않고 말했다. ${sa ? '"패왕지체가 사파의 손에서 다 자라면 훗날 정파의 피를 부른다.' : '"패도로만 크는 몸이라 들었다. 사파 거두들이 벌써 네 이름을 술잔 너머로 묻는다더군. 그 손에 들어가면 훗날 정파의 피를 부른다.'} 지금 무공을 거두고 산에 들어가 살겠다면 손대지 않겠다. 그게 싫으면 여기서 그 패도를 꺾고 가겠다."`; // 사파에 든 몸이냐, 아직 어디에도 안 든 몸이냐에 따라 까닭이 다르다
+      const ch = yield* ask(P, '패도의 싹', lead, n, [['무공을 거두라는 말을 거절한다', '싸움이 된다'], [`${F2.n}의 감시를 받겠다고 한다`, `해마다 ${F2.n} 사람이 들른다.${sa ? ' 사파에서 비웃는다' : ''}`], ['밤을 틈타 달아난다', '그는 내 얼굴을 기억한다']], [4, 1, 1]);
+      if (ch === 1) { X.repAdd(P, F2.id, 10); X.addFame(P, -10); X.say(P, `${X.J(n.name, '은는')} 내 이름을 장부에 적고 돌아갔다. 그 뒤로 해마다 ${F2.n} 사람이 와서 내 손을 보고 갔다. ${sa ? '같은 패 사람들은 "정파 개 목걸이"라며 웃었다.' : '동네 아이들은 내가 무슨 죄를 지었느냐고 수군거렸다.'}`, 'muted'); return true; }
       if (ch === 2) { X.meet(P, n, '원수'); X.say(P, '밤에 담을 넘었다. 등 뒤에서 그가 소리쳤다. "도망쳐도 그 몸은 숨지 못한다."', 'muted'); return true; }
     }
     const h0 = P.hurt || 0, r = yield* X.fightAsk(P, n, useRival ? '팔 하나를 받으러 온 자들' : '패도의 싹', { lethal: true, forced: true, why: useRival ? `자라기 전에 팔을 꺾겠다는 ${F2.n}의 셈` : `패도의 싹을 꺾겠다는 ${F2.n}의 뜻` });
@@ -360,7 +362,7 @@ const DEMONB = {
     if (!dm && ch === 1) X.say(P, '책자를 아궁이에 넣었다. 노인이 담 너머에서 오래 한숨을 쉬었다. "책은 태워도 몸은 못 태운다."', 'muted');
     return { by: n.name, id: n.id, due: dm ? 1 : 3 };
   },
-  rumor: (P, t, s) => darkSide(P) ? `"교에 「${t.n}」가 났다." 그 말은 교 안에서는 축복이었고 교 밖에서는 흉조였다. 무림맹의 서신에 내 이름이 처음 오른 해였다.` : `"마두의 씨가 정파 땅에서 자란다더라." ${s.seen.by ? s.seen.by + '이 죽기 전에 흘린 말이라 했다. ' : ''}「${t.n}」라는 말이 붙자 사람들은 그 소문을 반쯤만 믿으면서도 나를 피했다.`,
+  rumor: (P, t, s) => darkSide(P) ? `"교에 「${t.n}」${ga(t.n)} 났다." 그 말은 교 안에서는 축복이었고 교 밖에서는 흉조였다. 무림맹의 서신에 내 이름이 처음 오른 해였다.` : `"마두의 씨가 정파 땅에서 자란다더라." ${s.seen.by ? `${I().J(s.seen.by, '이가')} 술김에 흘린 말이라 했다. ` : ''}「${t.n}」${ra(t.n)}는 말이 붙자 사람들은 그 소문을 반쯤만 믿으면서도 나를 피했다.`,
   * vie(P, t) {
     const X = I(), dm = darkSide(P), dmF = live(P, 'demon'); if (!dmF) return false;
     if (dm) {
@@ -450,7 +452,7 @@ const WATERB = {
     if (ch === 0) { X.say(P, `${X.J(n.name, '은는')} 나를 배에 태워 강 한가운데서 밀어 넣었다. "가라앉아 봐라. 물이 밀어 올리는 데서 숨을 쉬어라." 물 밑에서 처음으로 강 바닥의 돌들이 보였다.`, 'bond'); yield* X.applyFx(P, ['grow:지속']); }
     return { by: n.name, id: n.id, due: 2 };
   },
-  rumor: (P, t, s) => `"뒤집힌 나룻배에서 아이 둘을 안고 걸어 나왔다는 놈이 「${t.n}」라더라." 물 위에서 먹고사는 사람들이 그 말을 좋아했다. 나루마다 그 이야기가 조금씩 길어졌다.`,
+  rumor: (P, t, s) => `"뒤집힌 나룻배에서 아이 둘을 안고 걸어 나왔다는 놈이 「${t.n}」${ra(t.n)}더라." 물 위에서 먹고사는 사람들이 그 말을 좋아했다. 나루마다 그 이야기가 조금씩 길어졌다.`,
   * vie(P, t) {
     const X = I(), f = myF(P), sa = side(P) === '사' || darkSide(P);
     const A = sa ? live(P, 'river') : live(P, 'hainan'), B = sa ? live(P, 'haisha') : live(P, 'putuo');
@@ -530,7 +532,7 @@ const YINB = {
     if (!inB && ch === 0) X.say(P, `${X.J(n.name, '은는')} 손끝으로 내 가슴뼈 아래를 짚었다. "추운 날 숨을 여기 모아라. 더운 날엔 내쉬어라. 그리고 생강이나 녹용 같은 더운 약은 입에 대지 마라."`, 'bond');
     return { by: n.name, id: n.id, due: inB ? 1 : 2 };
   },
-  rumor: (P, t, s) => `"한여름에 두레박을 얼린 아이가 「${t.n}」라더라." 소문은 음공을 쓰는 곳마다 빨리 돌았다. 남의 음기를 탐내는 자들의 귀에도 같이 들어갔다.`,
+  rumor: (P, t, s) => `"한여름에 두레박을 얼린 아이가 「${t.n}」${ra(t.n)}더라." 소문은 음공을 쓰는 곳마다 빨리 돌았다. 남의 음기를 탐내는 자들의 귀에도 같이 들어갔다.`,
   * vie(P, t) {
     const X = I(), f = myF(P), inB = f && f.id === 'bingung', bg = live(P, 'bingung'); if (!bg) return false;
     if (inB) {
@@ -612,7 +614,7 @@ const OMEN = {
     if (ch === 0) X.say(P, `${X.J(n.name, '은는')} 별자리 이름 몇 개를 일러 주고 한 가지를 당부했다. "본 것을 다 말하지 마라. 앞날을 아는 사람을 반기는 이는 그 앞날로 이득을 보는 사람뿐이다."`, 'bond');
     return { by: n.name, id: n.id, due: ch === 1 ? 4 : 2 };
   },
-  rumor: (P, t, s) => `"올해 일을 작년에 말한 아이가 있다더라." 처음엔 점집 소문이었다. 그러다 ${s.seen.by ? s.seen.by + '가' : '어느 노인이'} 「${t.n}」 눈이라 했다는 말이 붙었다. 관아 서리가 내 이름을 적어 갔다.`.replace(/([가-힣])가 「/, (m, c) => ((c.charCodeAt(0) - 0xAC00) % 28 ? c + '이 「' : c + '가 「')),
+  rumor: (P, t, s) => `"올해 일을 작년에 말한 아이가 있다더라." 처음엔 점집 소문이었다. 그러다 ${s.seen.by ? I().J(s.seen.by, '이가') : '어느 노인이'} 「${t.n}」 눈이라 했다는 말이 붙었다. 관아 서리가 내 이름을 적어 갔다.`.replace(/([가-힣])가 「/, (m, c) => ((c.charCodeAt(0) - 0xAC00) % 28 ? c + '이 「' : c + '가 「')),
   * vie(P, t) {
     const X = I(), f = myF(P), sa = side(P) === '사' || darkSide(P);
     const A = sa ? live(P, 'haomun') : live(P, 'zhuge'), B = sa ? live(P, 'heidian') : (live(P, 'jinyiwei') || live(P, 'v2_court'));
