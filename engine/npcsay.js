@@ -48,7 +48,7 @@ function ctx(P, n, o = {}) {
   const sameSect = !!(P.member && n.fid != null && n.fid === P.member.fid);
   return { P, n, o, sai, na, d, mo, sp, mem, home, sameSect, bond: n.bond || 0, gap: (P.realm || 0) - (n.realm || 0), 결: PS.base(n), 버릇: PS.habit(n), 눈: PS.eye(P, n), 일: PS.work(n), monk: PS.monk(n), rel: relOf(P, n, sai) };
 }
-NV.ctx = ctx;
+NV.ctx = ctx; NV.rnd = P => rnd(P); NV.test = (c, t) => test(c, t); NV.fits = (c, u, s) => fits(c, u, s); // engine/npcchat.js가 쓴다
 const wed = P => P.spouse && P.spouse.alive !== false;
 const COND = NV.COND = {
   데면: c => c.bond >= 0 && c.bond < 25, 가까움: c => c.bond >= 25, 깊음: c => c.bond >= 60, 틀어짐: c => c.bond < 0,
@@ -65,6 +65,7 @@ for (const k of ['다정', '느긋', '여림', '수다', '짓궂', '당차', '�
 const KIND = u => u.c.some(x => /^(?:다정|느긋|여림|수다|짓궂|당차|고집|의리|뚝뚝|냉|셈|허영)$/.test(x));
 function test(c, t) {
   let neg = false; if (t[0] === '!') { neg = true; t = t.slice(1); }
+  { const a = t.match(/^뒤:([^/]+)(?:\/(.+))?$/); if (a) { const r = NV.after(c, a[1], a[2]); return neg ? !r : r; } } // 지난 대화의 뒷이야기(engine/npcchat.js)
   const m = t.match(/^(나이|그나이|경지|해):(\d+)(?:-(\d+))?$/); let r;
   if (m) { const v = m[1] === '나이' ? c.P.age : m[1] === '그나이' ? c.na : m[1] === '경지' ? c.P.realm || 0 : c.P.year; r = v >= +m[2] && v <= (m[3] ? +m[3] : 999); }
   else { if (!COND[t]) throw Error('말의 조건: ' + t); r = COND[t](c); }
@@ -155,6 +156,7 @@ NV.greet = (P, n) => NV.line(P, n, '찾아감', { bare: true }); // 앞 문장�
 const W = { 사부: 9, 짝: 9, 윗동문: 8, 아랫동문: 8, 벗: 9, 연인: 8, 부모: 7, 조부모: 4, 형제: 7, 맞수: 7, 자식: 7, 제자: 7, 수하: 5, 동료: 5, 단골: 5, 어른: 3, 은인: 3 };
 const score = n => (W[NV.sai(n)] || 1) + Math.max(-3, Math.min(6, (n.bond || 0) / 20)) + (n.nvN || 0) * 0.5;
 const near = (P, n) => !L.CONT || L.CONT.contact(P, n) === 'visit';
+NV.near = near; NV.ok = (P, n) => ok(P, n);
 const letter = (P, n) => L.CONT && L.CONT.contact(P, n) === 'letter';
 const ok = (P, n) => alive(P, n) && !NV.lead(n) && NV.sai(n) && NV.sai(n) !== '원수' && (NV.sai(n) !== '지인' || (n.bond || 0) >= 25) && !(n.cut && n.cut.m === 'hostile') && (n.bond || 0) > -25;
 NV.cast = function (P) { // 자주 보는 사람들. 한번 들면 떠나거나 죽을 때까지 남아 말이 몇 사람에게 모인다
