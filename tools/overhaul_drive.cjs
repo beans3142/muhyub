@@ -13,7 +13,7 @@ const plain = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   p.setDefaultTimeout(240000); // 여럿이 함께 돌릴 때 느린 기계에서도 끊기지 않게
-  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const errs = []; p.on('pageerror', e => errs.push(e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 3).map(s => s.trim().replace(/https?:\/\/[^\/]+\//, '')).join(' < ')));
   await p.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\/|_vercel/, r => r.abort());
   await p.goto(URL0 + '/v2/index.html', { waitUntil: 'networkidle' });
   await p.waitForTimeout(1500);
