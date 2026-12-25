@@ -61,7 +61,7 @@ const css = `
 const PLACE = { 장터: 'market', 약방: 'town2', 철방: 'town3', 상회: 'manor2', 헌책방: 'market3', 골동품점: 'manor', 흑점: 'market3_night', 경매: 'palace', 창고: 'sect2' };
 const LABEL = { 약방: '약을 짓는다', 철방: '일을 맡긴다', 상회: '거래 장부' };
 let el = null, tab = 'buy', shopKey = '', picked = null, cancel = null;
-const q = s => el.querySelector(s), pic = x => x.art ? `<img src="art/items/${esc(x.art)}.webp" alt="">` : `<span class="mk-ch">${esc(x.ch || '物')}</span>`;
+const q = s => el.querySelector(s), pic = x => (x = { ch: x.ch, art: x.art || itemArt(x.n) || x.alt }).art ? `<img src="art/items/${esc(x.art)}.webp" alt="">` : `<span class="mk-ch">${esc(x.ch || '物')}</span>`;
 function ensure() {
   if (el) return;
   if (!document.getElementById('mkCss')) { const s = document.createElement('style'); s.id = 'mkCss'; s.textContent = css; document.head.append(s); }
