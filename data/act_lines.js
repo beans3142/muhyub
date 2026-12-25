@@ -487,7 +487,7 @@ G.ACT_LINES.add({ id: 'ln_jade', n: '다리 밑의 옥패', p: 0.4,
   start: P => P.age >= 13 && P.age <= 22 && foundling(P) });
 function jadeCast(c) {
   const P = c.P, st = c.st;
-  if (!st.clan) { const fs = (G.FACTIONS || []).filter(f => f.lad === 'clan' && f.t === '정' && (f.prestige || 0) >= 2 && (!G.LIFE.factionAlive || I().factionAlive(P, f.id))); const f = fs.length ? fs[Math.floor(P.R() * fs.length)] : null; st.clan = f ? f.id : null; { const hs = ['진', '위', '하', '방', '육', '곽'].filter(h => !String(P.name || '').startsWith(h)); st.house = hs[Math.floor(P.R() * hs.length)]; } /* 나를 주워 키운 집의 성과 잃은 친가의 성이 같으면 친가를 찾은 셈이 된다(2026-12-26 QA: 위덕우의 친가가 「위씨 가문」) */ }
+  if (!st.clan) { const fs = (G.FACTIONS || []).filter(f => f.lad === 'clan' && f.t === '정' && (f.prestige || 0) >= 2 && !(P.member && P.member.fid === f.id) /* 내가 섬기는 세가를 원수 집으로 뽑으면 글이 그 사실을 모른다(2026-12-26 QA: 청운장 외성 무사의 원수가 청운장) */ && (!G.LIFE.factionAlive || I().factionAlive(P, f.id))); const f = fs.length ? fs[Math.floor(P.R() * fs.length)] : null; st.clan = f ? f.id : null; { const hs = ['진', '위', '하', '방', '육', '곽'].filter(h => !String(P.name || '').startsWith(h)); st.house = hs[Math.floor(P.R() * hs.length)]; } /* 나를 주워 키운 집의 성과 잃은 친가의 성이 같으면 친가를 찾은 셈이 된다(2026-12-26 QA: 위덕우의 친가가 「위씨 가문」) */ }
   const f = st.clan && G.LIFE.facDef(st.clan); c.clan = f; c.label.clan = f ? f.n : '이름난 세가'; c.label.house = `${st.house}씨 가문`;
   c.beg = /^beggar_/.test(oid(P)); c.label.pa = c.beg ? '' : ((P.bonds || []).some(b => (b.rels || []).includes('어머니')) ? '어머니' : '아버지'); c.label.homeT = oid(P) === 'v2_suzhou_silk' ? '비단 거리' : '장터';
   c.gb = !!(P.member && P.member.fid === 'gaibang'); c.info = !!(P.member && G.LIFE.facDef(P.member.fid) && G.LIFE.facDef(P.member.fid).lad === 'info');
@@ -528,7 +528,7 @@ G.ACTS.ln_jade = {
         { id: 'sell', t: '옥패를 판다', hint: '지난 일은 묻어 둔다', res: () => ({ beats: [['nar', '전당포 주인은 옥패를 불빛에 비춰 보고 생각보다 많은 은자를 내놓았다. 한 달 동안 배를 곯지 않았다.'], ['nar', '옥패가 걸려 있던 자리가 한동안 허전했다.']], fx: ['wealth+30'], go: function* (c) { finish(c, 'sold', '목에 걸던 옥패를 팔았다'); } }) },
         { id: 'forget', t: c.beg ? '거지에게 가문이 무슨 소용이냐며 덮어 둔다' : '나를 키운 집이 내 집이라며 덮어 둔다', hint: '', res: () => ({ beats: [['nar', c.beg ? '옥패를 옷 속에 넣었다. 다리 밑에서 나를 거둔 늙은 거지가 내 부모였다. 그걸로 됐다.' : '옥패를 옷 속에 넣었다. 다리 밑에서 나를 주워 키운 {homeT} 집이 내 집이었다. 그걸로 됐다.']], go: function* (c) { c.st.p1 = 'forget'; c.st.a = 9; c.st.end = 'beggar'; c.P.events.push(`${c.P.age}세에 옥패의 내력을 덮어 두었다`); } }) },
       ] },
-    { id: 'a2', again: true, title: '그날 밤의 불', main: 'head', w: c => (c.st.a === 1 ? 1 : 0),
+    { id: 'a2', again: true, title: '그날 밤의 불', main: 'nurse', /* 세가 가주는 이름만 나온다. 그 자리에 선 사람은 이야기를 들려주는 유모다(2026-12-26 QA: 원수 집 장주가 유모 곁에 서 있었다) */ w: c => (c.st.a === 1 ? 1 : 0),
       open: c => [['nar', c.st.p1 === 'faint' ? (c.st.nurseNamed = 1, c.label.nurse = c.label.nurseN, '장터에서 나를 보던 노파가 다시 나타났다. 자신을 {nurseN|이라} 했다.')+'  옥패를 보자 울었다. {house}의 막내라고 했다.' : '{house|이가} 망한 밤의 이야기를 더 캐내자 한 이름이 나왔다.'],
         ['nar', '불이 나기 전날 {house}의 문을 두드린 사람들은 {clan}의 사람들이었다. 그 뒤 {house|이가} 쥐고 있던 나루와 염전은 모두 {clan|으로} 넘어갔다. 지금 {clan}의 가주는 {head|이었}다. 정파에서 이름 높은 사람이다.'],
         ['nurse', '', '아기씨, 그 집은 너무 크오. 살아 있는 것만도 하늘이 도운 거요.']],
