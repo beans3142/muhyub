@@ -110,7 +110,7 @@ function stock(P, V, sh) {
     if (inner(P, sh)) { const a = sells('안채'), o = a.filter(id => sh.house.lanes.includes(GD[id].lane)); some(R, o.length ? o : a, 2).concat(some(R, a.filter(x => !o.includes(x)), 1)).forEach(id => put(id, { room: 1 })); } }
   if (sh.k === '헌책방') { some(R, ['byeongseo', 'sijip', 'gibo', 'uiseo', 'hwimuk'], 4).forEach(id => put(id)); if (P.realm <= 2) { out.push({ book: 0, n: '기초 무공 필사본', d: '앞장이 떨어져 나가 어느 집 것인지 모른다.', tags: ['책'], art: 'book_basic', qty: 1, price: 5 * (0.8 + R() * 0.4), fake: R() < 0.1 }); if (R() < 0.15) out.push({ book: 1, n: '좀먹은 권보', d: '사람 그림의 팔이 셋으로 보인다. 덧그린 것인지 움직임인지 모르겠다.', tags: ['책'], art: 'book_torn', qty: 1, price: 45, fake: R() < 0.5 }); } }
   if (sh.k === '골동품점') { put('bichwi', { sure: 1, fake: R() < 0.3 }); if (R() < 0.6) put('yamyeong', { sure: 1, fake: R() < 0.4, mul: 0.85 }); out.push({ g: 'bogeom', qty: 1, price: price(P, sh, r, 'bogeom', { mul: 0.75 }), fake: R() < 0.55, n: `옛 이름이 새겨진 ${arm}` }); }
-  if (sh.k === '흑점') { const t = LIFE.contactOf ? LIFE.contactOf(P, 'black').t : 0; some(R, ['dansa', 'dokchung', 'choo', 'noe', 'inpi'], 3).forEach(id => put(id, { sure: 1 })); if (t >= 1) some(R, ['sam3', 'seolryeon2', 'bogeom', 'yamyeong'], t >= 2 ? 3 : 2).forEach(id => put(id, { sure: 1, hot: 1, fake: R() < 0.25 })); if (t >= 3) put('pidok', { sure: 1 }); }
+  if (sh.k === '흑점') { const t = LIFE.contactOf ? LIFE.contactOf(P, 'black').t : 0; some(R, ['dansa', 'dokchung', 'choo', 'noe', 'inpi'], 3).forEach(id => put(id, { sure: 1 })); if (t >= 1) some(R, ['seolsam', 'seolryeon', 'bogeom', 'yamyeong'], t >= 2 ? 3 : 2).forEach(id => put(id, { sure: 1, hot: 1, fake: R() < 0.25 })); if (t >= 3) put('pidok', { sure: 1 }); }
   if (sh.k === '경매') some(R, sells('경매').filter(id => !(GD[id].lv != null && GD[id].lv <= (P.weapon || 0))), 3).forEach(id => put(id, { sure: 1 }));
   if (sh.k === '창고') return factory(P, sh);
   return out.map((x, i) => Object.assign(x, { i, left: x.qty - (e.got[gotKey(P, sh, x.g || x.n)] || 0) })).filter(x => x.empty || x.left > 0);
@@ -176,7 +176,7 @@ function speech(t, lv) {
 ECON.speech = speech; const lineOf = (P, sh, l, r) => speech(ECON.lane(P, l, r).text, TONE[sh.k === '상회' ? sh.house.tone : sh.k]);
 const unq = s => { const m = String(s).match(/^"([^"]*)"$/); return m ? m[1] : s; };
 // 물건을 집어 들었을 때: 물길의 형편이 주인의 입에서 나온다
-const HOT_SAY = { sam3: '임자가 급히 떠나면서 두고 갔소. 다시 오지는 않을 거요.', seolryeon2: '꽃이 시들기 전에 팔아야 하오. 그래서 이 값이오.', bogeom: '칼집의 문장은 긁어냈소. 긁은 자국은 못 본 걸로 하시오.', yamyeong: '밤에 꺼내지 마시오. 알아보는 사람이 있을지도 모르니.' };
+const HOT_SAY = { seolsam: '임자가 급히 떠나면서 두고 갔소. 다시 오지는 않을 거요.', seolryeon: '꽃이 시들기 전에 팔아야 하오. 그래서 이 값이오.', bogeom: '칼집의 문장은 긁어냈소. 긁은 자국은 못 본 걸로 하시오.', yamyeong: '밤에 꺼내지 마시오. 알아보는 사람이 있을지도 모르니.' };
 function why(P, V, sh, x) {
   if (x.merit != null) return x.left <= 0 ? '올해 몫은 벌써 받아 가지 않았나. 해가 바뀌면 오게.' : x.merit > (P.merit || 0) ? `그건 ${meritWord(x.merit)}이 있어야 내주네. 자네 줄은 아직 짧아.` : `${meritWord(x.merit)}을 지우고 내주네. 그래도 되겠나.`;
   if (x.hot) return HOT_SAY[x.g];

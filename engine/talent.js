@@ -80,6 +80,8 @@ T.sectHeir = (P, f) => {
   if (home === f.id && T.isHeir(P)) return true;
   return (m.gen || 3) === 1 && ['친전제자', '직전제자', '진산제자'].includes(m.disc) && (m.rank || 0) >= 3 && P.realm >= 5;
 };
+// 사문과 집안이 내리는 상품 영약은 한 생에 한 번이다. 그다음부터는 중품이 온다(2026-12-25, docs/v2-elixirs-beasts.md 1-9절)
+T.highPill = P => P.flags.sectHigh ? '중품' : (P.flags.sectHigh = P.year, '상품');
 const HEIR_PILL = { 3: ['중품', '상품'], 2: ['하품', '중품'], 1: ['하품', '하품'] };
 T.enlTrig = P => I().fxAll(P, 'enlTrig').some(Boolean);
 // 재능의 궤도: 기초 실력(삼류·이류·일류)의 조기 성취만 보정한다. 절정부터는 실제 깨달음·수련·관문을 거친다.
@@ -239,7 +241,7 @@ T.year = function (P, cnt) {
   if (T.isHeir(P) && P.age >= 8 && P.age <= 20 && P.age % 5 === 0 && P.year - (P.flags.sectPillY || -99) >= 5) {
     const o = P.origin || {}, f = I().facDef((o.join || [])[0] || o.f) || (P.member && I().facDef(P.member.fid));
     const tier = HEIR_PILL[Math.min(3, Math.max(1, (f && f.prestige) || 1))];
-    const g = P.age >= 16 ? tier[1] : tier[0];
+    let g = P.age >= 16 ? tier[1] : tier[0]; if (g === '상품') g = T.highPill(P);
     say(P, `${f ? f.n + '의 ' : ''}어른들이 ${g === '상품' ? '귀한' : g === '중품' ? '값비싼' : ''} 영약을 내렸다. 다른 아이들은 구경도 못 하는 약이다.`, 'muted');
     P.flags.sectPillY = P.year; I().givePill(P, g, null, null, { fid: f && f.id });
   }
@@ -247,8 +249,8 @@ T.year = function (P, cnt) {
   { const m = P.member, f = m && I().facDef(m.fid);
     if (f && (f.prestige || 1) >= 2 && ['sect', 'clan', 'demon'].includes(f.lad) && T.prodBacked(P, f) && P.age >= 10 && P.age <= 30 && P.year - (P.flags.prodInvY || -99) >= 5 && P.year - (P.flags.sectPillY || -99) >= 2) {
       P.flags.prodInvY = P.year; P.flags.sectPillY = P.year;
-      const g = P.age >= 16 && !P.flags.prodInvN ? '상품' : '중품'; P.flags.prodInvN = P.age >= 16 ? 1 : 0; // 최상급 영단은 후계자에게만 한 번 내려온다(2026-12-25 사용자: 최상급 영약 얻기가 너무 쉽다. v2/engine/heir.js)
-      say(P, pk(P, [`${f.n}의 어른들이 비고를 열었다. 대대로 아껴 온 ${g === '극품' ? '최상급' : '귀한'} 영약이 내 앞에 놓였다. "네 몸에 쓰는 것이 아깝지 않다."`, `${f.n}에서 ${g === '극품' ? '백 년 묵은 영물의 내단으로 빚은 약' : '귀한 약재를 아낌없이 넣은 영약'}을 보내왔다. 다른 제자들은 이름만 들어 본 약이다.`, `장로 회의가 끝난 밤, ${g === '극품' ? '최상급' : '귀한'} 영약 한 함이 처소에 놓여 있었다. 사문이 나에게 거는 것이 무엇인지 말하지 않아도 알 수 있었다.`]), 'muted');
+      const g = P.age >= 16 ? T.highPill(P) : '중품'; // 최상급 영단은 후계자에게만 한 번 내려온다(2026-12-25 사용자: 최상급 영약 얻기가 너무 쉽다. v2/engine/heir.js)
+      say(P, pk(P, [`${f.n}의 어른들이 비고를 열었다. 대대로 아껴 온 귀한 영약이 내 앞에 놓였다. "네 몸에 쓰는 것이 아깝지 않다."`, `${f.n}에서 귀한 약재를 아낌없이 넣은 영약을 보내왔다. 다른 제자들은 이름만 들어 본 약이다.`, `장로 회의가 끝난 밤, 귀한 영약 한 함이 처소에 놓여 있었다. 사문이 나에게 거는 것이 무엇인지 말하지 않아도 알 수 있었다.`]), 'muted');
       I().givePill(P, g, null, null, { fid: f.id });
     } }
   // 체질에 맞는 무공을 만난다(음·양 심법, 독공, 검): 맞는 것이 없을 때 해마다 15%
@@ -346,7 +348,7 @@ function* prodRevealYear(P) {
     nameIt(P, t, `${X.J(who, '이가')} 내 몸을 이렇게 불렀다:`);
     F.prod = { how: 'house', y: P.year, age: P.age, by: who, secret: ch === 0 };
     if (!X.relPeople(P, ['스승']).includes(e)) { X.meet(P, e, '스승'); X.relHook(P, e, '스승'); } e.bond = Math.max(e.bond || 0, 35);
-    X.givePill(P, (hf.prestige || 1) >= 3 ? '상품' : '중품', null, null, { fid: hf.id });
+    X.givePill(P, (hf.prestige || 1) >= 3 ? T.highPill(P) : '중품', null, null, { fid: hf.id });
     if (ch === 0) X.say(P, `그날부터 ${X.J(who, '은는')} 남의 눈을 피해 새벽마다 뒤뜰에서 나를 따로 가르쳤다. 집안 사람들의 입도 막았다. 바깥에서 나는 "몸이 조금 튼튼한 아이"로 통했다. "때가 오기 전까지 네 몸은 네 것이 아니라 집안의 비밀이다."`, 'muted');
     else { F.prodPub = P.year; X.addFame(P, 200); X.repAdd(P, hf.id, 10); X.say(P, `${X.J(hf.n, '은는')} 잔치를 열었다. 무림 곳곳에서 축하 서신이 왔고, 축하 사절 틈에는 남의 집 사정을 살피러 온 눈도 섞여 있었다. "${hf.n}에 ${t.n}가 났다"는 말이 한 해 만에 천하에 퍼졌다.`, 'big'); }
     return;
@@ -457,7 +459,7 @@ function* prodigyYear(P) {
       if (ch === 0) {
         X.say(P, `${myF.n}에서는 그날로 나를 ${myF.lad !== 'sect' ? `${myF.lad === 'clan' ? '가주' : '수장'}이 직접 가르치기로 했다` : houseKid ? '장문인이 직접 거두기로 했다' : P.member.disc === '친전제자' ? '장문인 처소 곁으로 옮겼다' : '친전제자로 올렸다'}. 두 손님은 빈손으로 돌아가며 서로를 노려보았다. "${X.J(myF.n, '이가')} 이 아이를 망치면 그때는 내가 다시 오겠소."`, 'ok');
         if (myF.lad === 'sect' && P.member && P.member.disc !== '친전제자' && P.member.disc !== '진산제자') { P.member.disc = '친전제자'; P.member.cls = '갑'; }
-        X.givePill(P, (myF.prestige || 1) >= 3 ? '상품' : '중품', null, null, { fid: myF.id });
+        X.givePill(P, (myF.prestige || 1) >= 3 ? T.highPill(P) : '중품', null, null, { fid: myF.id });
         X.repAdd(P, myF.id, 10);
         F.vieLost = [A.id, B.id];
       } else {
@@ -695,7 +697,7 @@ function* sectYear(P, cnt) {
   // 반·공적에 따른 영약: 갑 다섯 해, 을 일곱 해. 다른 사문 보상과 지급 시계를 공유한다.
   if (P.age >= 8 && P.age <= 35 && cls !== '병' && P.year - (P.flags.sectPillY || -99) >= 5 && P.year - (m.pillY || m.since || P.year) >= (cls === '갑' ? 5 : 7) && P.merit - (m.pillMerit || 0) >= 35) {
     m.pillY = P.year; P.flags.sectPillY = P.year; m.pillMerit = P.merit;
-    const g = cls === '갑' ? (pr >= 3 ? (P.age >= 16 ? '상품' : '중품') : pr >= 2 ? '중품' : '하품') : (P.age >= 18 || (m.rank || 0) >= 2 ? (pr >= 3 ? '중품' : '하품') : pr >= 3 ? '하품' : '최하품');
+    const g = cls === '갑' ? (pr >= 3 ? (P.age >= 16 ? T.highPill(P) : '중품') : pr >= 2 ? '중품' : '하품') : (P.age >= 18 || (m.rank || 0) >= 2 ? (pr >= 3 ? '중품' : '하품') : pr >= 3 ? '하품' : '최하품');
     // 세가는 친전제자·삼대제자가 아니라 본가·방계 자제로 부른다(방계 아이에게 「장로의 친전제자에게」가 붙던 것, 원장 L-A239)
     const who = f.lad === 'clan' ? `${m.kind === '직계' ? '본가' : '방계'} 자제 가운데 ${cls === '갑' ? '어른들 눈에 든 이에게' : P.age >= 18 || (m.rank || 0) >= 2 ? '공을 쌓은 이에게' : '눈에 띈 아이에게'}` : cls === '갑' ? '장로의 친전제자에게' : P.age >= 18 || (m.rank || 0) >= 2 ? '공을 쌓은 제자에게' : '삼대제자 가운데 눈에 띈 아이에게';
     X.say(P, `${f.n}에서 ${who} 내리는 영약을 받았다.`, 'muted');

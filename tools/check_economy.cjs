@@ -25,6 +25,14 @@ for (const g of Object.values(GD)) {
   if (g.art) ok(['webp', 'png', 'jpg'].some(x => fs.existsSync(path.join(root, 'art/items', g.art + '.' + x))), `${g.id}: 그림 파일 없음 ${g.art}`);
 }
 for (const [k, l] of Object.entries(global.ECON_LANES)) for (const [w, s] of Object.entries(l.say)) ok(s.length === 2 && !s.some(x => DIGIT.test(x)), `물길 ${k}/${w}: 말`);
+// 최상급 영약은 정해 둔 자리에서만 나온다(docs/v2-elixirs-beasts.md 1-9절). 다른 자리에서 새로 주면 여기서 걸린다
+for (const g of Object.values(GD)) ok(!(g.g === '극품' && g.at.length && g.tags.includes('영약')), `${g.id}: 최상급 영약을 판다`);
+for (const dir of ['data', 'data/evl', 'data/say', 'engine', 'v2/data', 'v2/data/side', 'v2/engine']) for (const f of fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.js')) : []) {
+  const at = `${dir}/${f}`, src = fs.readFileSync(path.join(root, at), 'utf8');
+  for (const m of src.matchAll(/['";,]pill:([가-힣]+)/g)) ok(['최하품', '하품', '중품', '상품', '극품', '내단'].includes(m[1]), `${at}: 없는 영약 등급 ${m[0].slice(1)}`);
+  if (at !== 'data/chainbook2.js') ok(!/['";,]pill:극품/.test(src), `${at}: 정해 두지 않은 자리에서 최상급 영약을 준다`);
+  if (at !== 'v2/engine/heir.js') ok(!/(give|eat|keep)Pill\(P, '극품'/.test(src), `${at}: 정해 두지 않은 자리에서 최상급 영약을 준다`);
+}
 near('자료');
 
 // ---------- 견본 사람 ----------
