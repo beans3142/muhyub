@@ -793,6 +793,7 @@ function* doAct(P, n, k, lead0) {
   const g = !lead && !hi && LIFE.BOARD && !(window.LEAD_SAY || {})[n.v2id] ? LIFE.BOARD.greet(P, n, has(n, FAMW) ? callN(n) : n.name) + ' ' : ''; // 첫인사: 관계 단계 × 성품(v3 설계 5.2)
   const open = hi ? '' : `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : g}`;
   if (FOE_DO[k]) { yield* FOE_DO[k](P, n); RP.saw(P, n); return; }
+  if (k === 'talk' && LIFE.CHAT && (yield* LIFE.CHAT.visit(P, n))) { RP.saw(P, n); return; } // 주고받는 일상 대화(engine/npcchat.js). 맞는 것이 없으면 아래로
   { const V = VISIT[k], arg = { cast: { n }, k, label: { n: has(n, FAMW) ? callN(n) : n.name } }; // 처음 몇 번은 장면으로, 다 본 뒤에는 아래 한 줄로(data/act_deep.js px_visit)
     if (V && !P.auto && G.ACT_LEFT(P, 'px_visit', arg)) { arg.done = d => V(P, n, d); if (lead) say(P, open.trim(), 'bond'); yield* LIFE.ACT.run(P, { id: 'px_visit', n: '찾아간 자리', arg }, P.month); RP.saw(P, n); return; } }
   if (REL_ACT[k]) { yield* REL_ACT[k](P, n, open); RP.saw(P, n); return; }
@@ -964,7 +965,7 @@ RP.year = function* (P) {
     const r = P.R();
     // 한 해에 고르는 장면은 하나까지(먼저 찾아옴 20% · 되풀이 30% · 찾아가기 10%). 한 해 사건이 늘어지지 않게 나머지 해는 짧은 마주침만
     if (r < 0.20) { const x = pickFrom(P, APP); if (x) { used(P, x.n, x.x.k); yield* x.x.run(P, x.n); return; } }
-    if (r < 0.50) { const x = pickFrom(P, REG); if (x) { used(P, x.n, x.x.k); yield* x.x.run(P, x.n); return; } }
+    if (r < 0.50 && P._chatY !== P.year /* 올해는 이미 대화가 한 번 있었다(engine/npcchat.js) */) { const x = pickFrom(P, REG); if (x) { used(P, x.n, x.x.k); yield* x.x.run(P, x.n); return; } }
     if (r >= 0.50 && r < 0.60 && P.age >= 14) yield* visitAsk(P);
   } finally { if (P.alive) P.month = mo0; }
 };

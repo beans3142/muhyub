@@ -367,7 +367,7 @@ LV.play = function* (P, id, e, mo, pre0 = null) {
 // 대본 한 편을 돌린다. c.n은 마주 선 사람(없으면 여럿이 있는 자리). 고른 번호들을 돌려준다
 function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
   const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => i.say(P, i.OWN + t, k || 'bond', P.month); // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
-  log(title, 'big');
+  log(title, c.e && c.e.small ? 'bond' : 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
   if (pre) { beats.push({ t: pre }); log(pre); } // 먼 길을 나선 까닭
   const seg = (opts, end) => { const q = { id, ev, title, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
@@ -391,7 +391,7 @@ function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null })
       const os = x.opts.filter(o => !o.cond || test(c, o.cond)).slice(0, 4); if (!os.length) continue;
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
-      const o = os[a]; picks.push(x.opts.indexOf(o)); log('▸ ' + fill(c, o.t), 'pick');
+      const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
       k = jump(o.ck && !i.check(P, o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
     }
   }
