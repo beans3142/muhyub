@@ -177,7 +177,7 @@ NV.year = function (P) {
   // 올해 말할 거리: 지난해와 달라진 일이 먼저
   const occ = []; if (was) { if (now.dead > was.dead) occ.push('상'); if (now.r > was.r) occ.push('승급'); if (now.ep && now.ep !== was.ep) occ.push('별호'); if (now.wed && now.wed !== was.wed) occ.push('혼인'); }
   if (P.hurt) occ.unshift('다침'); const nw = newsOf(P); if (/흉년|가뭄|굶어 죽/.test(nw) && rnd(P) < 0.5) occ.push('흉년');
-  if (P.chain && P.chain.id === 'war' && rnd(P) < 0.6) occ.push('전쟁'); if (rnd(P) < 0.16) occ.push('명절');
+  if (P.chain && P.chain.id === 'war' && rnd(P) < 0.6) occ.push('전쟁'); if (rnd(P) < 0.16 && (P.hurt || 0) < 2 && !occ.includes('상')) occ.push('명절'); // 크게 다쳐 누웠거나 상을 치른 해에 세배·떡 이야기를 꺼내지 않는다(2026-12-26 QA: 산채가 불탄 정월에 세배 자랑)
   const max = P.age < 10 ? 1 : P.age < 15 ? 2 : 4, turn = l.slice().sort((a, b) => (a.nvY || 0) - (b.nvY || 0) || rnd(P) - 0.5), mos = []; let k = 0;
   for (const n of turn) {
     if (k >= max) break;

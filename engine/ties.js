@@ -435,6 +435,7 @@ function* inkOath(P) {
 TI.year = function* (P) {
   knowYear(P); masterNews(P); inkYear(P); inkSpyYear(P);
   yield* inkOath(P); if (!P.alive) return;
+  { const GL = (typeof window !== 'undefined' ? window : globalThis).ACT_LINES; if (GL) { yield* GL.year(P); if (!P.alive) return; } } // 출신·소속에서 자라는 여러 해의 줄기(data/act_lines.js)
   yield* cutYear(P); if (!P.alive) return;
   yield* heatYear(P); if (!P.alive) return;
   yield* seniorYear(P); if (!P.alive) return;

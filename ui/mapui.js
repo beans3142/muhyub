@@ -3,7 +3,8 @@
 // 설계: docs/v3-world-map-design.md 7~10장
 /* global P_, L, esc, $, mapSel, mapAll, pane, tabs, PLACE_T, WMAP */
 const SIDE_NAME = { 정: '정파', 사: '사파', 마: '마도', 관: '관부', 중: '중립', 암: '암중' };
-const VIEW_NAME = { fac: '세력', side: '정사마', rel: '내 처지' };
+const VIEW_NAME = { fac: '세력', side: '정사마', rel: '내 처지', name: '이름 닿는 곳' };
+const viewsOf = M => Object.entries(VIEW_NAME).filter(([k]) => k !== 'name' || (M.infl || []).length); // 이름 닿는 곳은 ver 2에서 열두 살부터
 const Jx = (w, p) => (L._in && L._in.J ? L._in.J(w, p) : w);
 // 고을마다 쥔 세력으로 범례 목록을 만든다(땅이 넓은 순, 내 소속이 먼저)
 function mapFacList(M, owners) {
@@ -28,15 +29,23 @@ function myFacLine(P, V) {
 }
 const facTip = f => [f.goal, f.war ? `${Jx(f.war, '과와')} 싸우는 중` : '', f.pacts && f.pacts.length ? `맹약 ${f.pacts.join('·')}` : ''].filter(Boolean).join(' · ');
 const facChip = f => `<span class="fl${f.mine ? ' me' : ''}" data-f="${esc(f.id)}" data-tip="${esc(facTip(f))}"><i style="background:${f.color.fill};border-color:${f.color.edge}"></i>${esc(f.n)}${f.mine ? ' · 내 소속' : ''}</span>`;
-const inflChip = V => (V.M.infl || []).length ? '<span class="fl" data-tip="사람마다 이름이 닿는 둘레가 있다. 두 둘레가 겹치면 서로 소문을 듣고 만나게 된다. 경지와 직책, 이름값이 오르면 넓어진다."><i style="background:#2f5d7333;border-color:#2f5d73;border-radius:50%"></i>이름이 닿는 둘레</span>' : '';
+// 이름 닿는 곳: 만날 수 있는 사람과 소문만 들은 사람
+function inflList(V) {
+  const l = (V.M.infl || []).map((f, i) => ({ f, i })).filter(x => !x.f.me), row = x => `<div class="mrow" data-inf="${x.i}"><div><b>${esc(x.f.n)}</b> <span class="mut">${esc(x.f.at || '')}</span></div></div>`;
+  const near = l.filter(x => WMAP.inflNear(V.M, x.f)), far = l.filter(x => !near.includes(x));
+  return `<div class="flg"><span class="fl me"><i style="background:#c0392b33;border-color:#a52a1c;border-radius:50%"></i>내 이름이 닿는 곳</span></div><div class="fgoal">경지와 직책이 오르고 이름이 나면 넓어진다.</div>
+    ${near.length ? `<div class="h5">오가다 만날 만한 사람</div>${near.map(row).join('')}` : ''}${far.length ? `<div class="h5">소문으로만 아는 사람</div>${far.map(row).join('')}` : ''}${l.length ? '' : '<span class="mut">둘레에 이름을 아는 사람이 없다.</span>'}`;
+}
+const bindInfl = (root, host) => root.querySelectorAll('[data-inf]').forEach(r => { r.onmouseenter = () => WMAP.showInfl(host, r.dataset.inf); r.onmouseleave = () => WMAP.showInfl(host, null); });
 // 범례: 보기에 따라 다르다. 세력 보기는 성향별로 묶은 세력 칩, 정사마·내 처지 보기는 색 뜻
 function mapLegend(P, V, all, view = 'fac') {
-  if (view === 'side') return `<div class="flg">${['정', '사', '마', '관', '중'].map(t => { const c = WMAP.color({ id: t, t }, 'side'); return `<span class="fl"><i style="background:${c.fill};border-color:${c.edge}"></i>${SIDE_NAME[t]}</span>`; }).join('')}${V.facs.some(f => f.mine) ? `<span class="fl me"><i style="background:#d9553a;border-color:#8e1f14"></i>내 소속</span>` : ''}<span class="fl"><i class="rg"></i>내 활동 범위</span>${inflChip(V)}</div>${myFacLine(P, V)}`;
-  if (view === 'rel') return `<div class="flg"><span class="fl me"><i style="background:#d9553a;border-color:#8e1f14"></i>내 소속</span><span class="fl"><i style="background:#5c9e5f;border-color:#245a2a"></i>맹약</span><span class="fl"><i style="background:#b0453a;border-color:#5e1611"></i>원한·싸움</span><span class="fl"><i style="background:#b4aa98;border-color:#6d6555"></i>그 밖</span><span class="fl"><i class="rg"></i>내 활동 범위</span>${inflChip(V)}</div>${myFacLine(P, V)}`;
+  if (view === 'name') return inflList(V);
+  if (view === 'side') return `<div class="flg">${['정', '사', '마', '관', '중'].map(t => { const c = WMAP.color({ id: t, t }, 'side'); return `<span class="fl"><i style="background:${c.fill};border-color:${c.edge}"></i>${SIDE_NAME[t]}</span>`; }).join('')}${V.facs.some(f => f.mine) ? `<span class="fl me"><i style="background:#d9553a;border-color:#8e1f14"></i>내 소속</span>` : ''}<span class="fl"><i class="rg"></i>내 활동 범위</span></div>${myFacLine(P, V)}`;
+  if (view === 'rel') return `<div class="flg"><span class="fl me"><i style="background:#d9553a;border-color:#8e1f14"></i>내 소속</span><span class="fl"><i style="background:#5c9e5f;border-color:#245a2a"></i>맹약</span><span class="fl"><i style="background:#b0453a;border-color:#5e1611"></i>원한·싸움</span><span class="fl"><i style="background:#b4aa98;border-color:#6d6555"></i>그 밖</span><span class="fl"><i class="rg"></i>내 활동 범위</span></div>${myFacLine(P, V)}`;
   if (!V.facs.length) return '';
   const fs = V.facs.slice(0, all ? 999 : 14), me = fs.find(f => f.mine);
   const grp = Object.keys(SIDE_NAME).map(t => [t, fs.filter(f => !f.mine && f.t === t)]).filter(x => x[1].length);
-  return `<div class="flg">${me ? facChip(me) : ''}${grp.map(([t, l]) => `<span class="fs">${SIDE_NAME[t]}</span>${l.map(facChip).join('')}`).join('')}<span class="fl"><i class="rg"></i>내 활동 범위</span>${inflChip(V)}</div>${myFacLine(P, V)}`;
+  return `<div class="flg">${me ? facChip(me) : ''}${grp.map(([t, l]) => `<span class="fs">${SIDE_NAME[t]}</span>${l.map(facChip).join('')}`).join('')}<span class="fl"><i class="rg"></i>내 활동 범위</span></div>${myFacLine(P, V)}`;
 }
 // 소문 난 곳, 이 천하에서 있었던 일
 function mapSites(V) {
@@ -50,12 +59,13 @@ function mapSites(V) {
 }
 let tabView = 'fac';
 function tMap() {
+  if (tabView === 'name' && !(L.mapData(P_()).infl || []).length) tabView = 'fac';
   const P = P_(), V = mapView(P, { all: mapAll, sel: mapSel, aspect: 1.6, view: tabView }), M = V.M, sel = V.sel;
   const bw = L.boundWhy && L.boundWhy(P);
   const goBtn = p => p.reach && !bw ? `<button class="mini" data-go="${p.id}">떠난다 · ${L.money(L.travelCost(P, p.id))}</button>` : `<span class="mut" style="font-size:12px">${P.age < 12 ? '열두 살부터' : bw && p.reach ? bw : '범위 밖'}</span>`;
   const own = sel && sel.own && M.facs[sel.own];
   return `<div class="mp-bar"><b>지금 ${esc(L.atText(P))}</b><span class="mut">· 활동 범위 ${M.range}</span><span style="margin-left:auto"></span><button class="mini ${mapAll ? 'ghost' : ''}" data-all="0">범위</button><button class="mini ${mapAll ? '' : 'ghost'}" data-all="1">천하</button><button class="mini ghost" id="bigMapBtn" title="지도를 화면 가득 연다">크게</button></div>
-    <div class="mp-views">${Object.entries(VIEW_NAME).map(([k, n]) => `<button class="${tabView === k ? 'on' : ''}" data-tv="${k}">${n}</button>`).join('')}</div>
+    <div class="mp-views">${viewsOf(M).map(([k, n]) => `<button class="${tabView === k ? 'on' : ''}" data-tv="${k}">${n}</button>`).join('')}</div>
     <div class="mp">${V.svg}</div>${mapLegend(P, V, false, tabView)}${M.pending ? `<div class="pend">다음 달 <b>${esc(L.atText({ place: M.pending }))}</b>으로 떠난다 <button class="mini ghost" id="cancelGo">취소</button></div>` : ''}
     ${sel && sel.id !== M.here ? `<div class="pend" style="background:#fff;border-color:var(--line)"><b>${esc(sel.n)}</b> <span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span>${own ? `<div>· ${esc(own.n)}의 땅${own.goal ? ` — ${esc(own.goal)}` : ''}</div>` : '<div class="mut">· 쥔 세력이 없다</div>'}${(sel.mark || []).map(m => `<div>· ${esc(m.k)} — ${esc(m.t)}</div>`).join('')}<div style="margin-top:6px">${goBtn(sel)}</div></div>` : ''}
     ${mapSites(V)}<div class="h5">볼일 있는 곳</div>${V.marked.map(p => `<div class="mrow" data-p="${p.id}"><div><b>${esc(p.n)}</b> <span class="mut">${esc(p.r)}</span><small>${p.mark.map(m => `${esc(m.k)}: ${esc(m.t)}`).join(' · ')}</small></div>${goBtn(p)}</div>`).join('') || '<span class="mut">없다.</span>'}`;
@@ -63,7 +73,7 @@ function tMap() {
 // 지도 탭을 그린 뒤: 글자 크기·겹침 정리, 보기 바꾸기, 범례 칩에 올리면 그 세력만 밝힌다
 function mapTabMounted() {
   const host = $('pane').querySelector('.mp'); if (!host || !window.WMAP) return;
-  WMAP.mount(host);
+  WMAP.mount(host); bindInfl($('pane'), host);
   $('pane').querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { tabView = b.dataset.tv; pane(); });
   $('pane').querySelectorAll('.flg .fl[data-f]').forEach(c => { c.onmouseenter = () => WMAP.highlight(host, c.dataset.f); c.onmouseleave = () => WMAP.highlight(host, null); });
 }
@@ -75,9 +85,9 @@ function openBigMap() {
   let el = document.getElementById('bigmap');
   if (!el) { el = document.createElement('div'); el.id = 'bigmap'; document.body.append(el); }
   if (!openBigMap.keys) { openBigMap.keys = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('bigmap')) { e.stopPropagation(); closeBigMap(); } }, true); }
-  const P = P_(); if (!mapSel) mapSel = P.place;
+  const P = P_(); if (!mapSel) mapSel = P.place; if (bigView === 'name' && !(L.mapData(P).infl || []).length) bigView = 'fac';
   el.innerHTML = `<div class="bm-box"><div class="bm-map"><div class="bm-svg"></div>
-    <div class="bm-views">${Object.entries(VIEW_NAME).map(([k, n]) => `<button class="${bigView === k ? 'on' : ''}" data-bv="${k}">${n}</button>`).join('')}</div>
+    <div class="bm-views">${viewsOf(L.mapData(P)).map(([k, n]) => `<button class="${bigView === k ? 'on' : ''}" data-bv="${k}">${n}</button>`).join('')}</div>
     <div class="bm-zoom"><button data-z="in" title="가까이">＋</button><button data-z="out" title="멀리">－</button><button data-z="all" title="천하 전체">全</button><button data-z="me" title="내가 있는 곳">我</button></div>
     <div class="bm-time"></div><div class="bm-hint">휠로 멀고 가깝게, 끌어서 옮긴다</div></div><div class="bm-side"></div></div>`;
   el.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { bigView = b.dataset.bv; el.querySelectorAll('[data-bv]').forEach(x => x.classList.toggle('on', x === b)); bigDraw(); bigSide(); });
@@ -126,7 +136,7 @@ function bigSide() {
   side.querySelector('#bmClose').onclick = closeBigMap;
   side.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => { L.travelTo(P, b.dataset.bgo); mapSel = null; closeBigMap(); tabs(); });
   side.querySelectorAll('.mrow[data-p]').forEach(b => b.onclick = () => { mapSel = b.dataset.p; bigDraw(); bigSide(); });
-  const host = el.querySelector('.bm-svg');
+  const host = el.querySelector('.bm-svg'); bindInfl(side, host);
   side.querySelectorAll('.flg .fl[data-f]').forEach(c => {
     c.onmouseenter = () => WMAP.highlight(host, c.dataset.f); c.onmouseleave = () => WMAP.highlight(host, null);
     c.onclick = () => { const f = M.facs[c.dataset.f] || L.mapFacInfo(P, c.dataset.f); if (f && f.home && window.PLACES2[f.home]) { mapSel = f.home; bigDraw(); bigSide(); } };

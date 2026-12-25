@@ -110,7 +110,7 @@ function stock(P, V, sh) {
     if (inner(P, sh)) { const a = sells('안채'), o = a.filter(id => sh.house.lanes.includes(GD[id].lane)); some(R, o.length ? o : a, 2).concat(some(R, a.filter(x => !o.includes(x)), 1)).forEach(id => put(id, { room: 1 })); } }
   if (sh.k === '헌책방') { some(R, ['byeongseo', 'sijip', 'gibo', 'uiseo', 'hwimuk'], 4).forEach(id => put(id)); if (P.realm <= 2) { out.push({ book: 0, n: '기초 무공 필사본', d: '앞장이 떨어져 나가 어느 집 것인지 모른다.', tags: ['책'], art: 'book_basic', qty: 1, price: 5 * (0.8 + R() * 0.4), fake: R() < 0.1 }); if (R() < 0.15) out.push({ book: 1, n: '좀먹은 권보', d: '사람 그림의 팔이 셋으로 보인다. 덧그린 것인지 움직임인지 모르겠다.', tags: ['책'], art: 'book_torn', qty: 1, price: 45, fake: R() < 0.5 }); } }
   if (sh.k === '골동품점') { put('bichwi', { sure: 1, fake: R() < 0.3 }); if (R() < 0.6) put('yamyeong', { sure: 1, fake: R() < 0.4, mul: 0.85 }); out.push({ g: 'bogeom', qty: 1, price: price(P, sh, r, 'bogeom', { mul: 0.75 }), fake: R() < 0.55, n: `옛 이름이 새겨진 ${arm}` }); }
-  if (sh.k === '흑점') { const t = LIFE.contactOf ? LIFE.contactOf(P, 'black').t : 0; some(R, ['dansa', 'dokchung', 'choo', 'noe', 'inpi'], 3).forEach(id => put(id, { sure: 1 })); if (t >= 1) some(R, ['sam3', 'seolryeon2', 'bogeom', 'yamyeong'], t >= 2 ? 3 : 2).forEach(id => put(id, { sure: 1, hot: 1, fake: R() < 0.25 })); if (t >= 3) put('pidok', { sure: 1 }); }
+  if (sh.k === '흑점') { const t = LIFE.contactOf ? LIFE.contactOf(P, 'black').t : 0; some(R, ['dansa', 'dokchung', 'choo', 'noe', 'inpi'], 3).forEach(id => put(id, { sure: 1 })); if (t >= 1) some(R, ['seolsam', 'seolryeon', 'bogeom', 'yamyeong'], t >= 2 ? 3 : 2).forEach(id => put(id, { sure: 1, hot: 1, fake: R() < 0.25 })); if (t >= 3) put('pidok', { sure: 1 }); }
   if (sh.k === '경매') some(R, sells('경매').filter(id => !(GD[id].lv != null && GD[id].lv <= (P.weapon || 0))), 3).forEach(id => put(id, { sure: 1 }));
   if (sh.k === '창고') return factory(P, sh);
   return out.map((x, i) => Object.assign(x, { i, left: x.qty - (e.got[gotKey(P, sh, x.g || x.n)] || 0) })).filter(x => x.empty || x.left > 0);
@@ -176,7 +176,7 @@ function speech(t, lv) {
 ECON.speech = speech; const lineOf = (P, sh, l, r) => speech(ECON.lane(P, l, r).text, TONE[sh.k === '상회' ? sh.house.tone : sh.k]);
 const unq = s => { const m = String(s).match(/^"([^"]*)"$/); return m ? m[1] : s; };
 // 물건을 집어 들었을 때: 물길의 형편이 주인의 입에서 나온다
-const HOT_SAY = { sam3: '임자가 급히 떠나면서 두고 갔소. 다시 오지는 않을 거요.', seolryeon2: '꽃이 시들기 전에 팔아야 하오. 그래서 이 값이오.', bogeom: '칼집의 문장은 긁어냈소. 긁은 자국은 못 본 걸로 하시오.', yamyeong: '밤에 꺼내지 마시오. 알아보는 사람이 있을지도 모르니.' };
+const HOT_SAY = { seolsam: '임자가 급히 떠나면서 두고 갔소. 다시 오지는 않을 거요.', seolryeon: '꽃이 시들기 전에 팔아야 하오. 그래서 이 값이오.', bogeom: '칼집의 문장은 긁어냈소. 긁은 자국은 못 본 걸로 하시오.', yamyeong: '밤에 꺼내지 마시오. 알아보는 사람이 있을지도 모르니.' };
 function why(P, V, sh, x) {
   if (x.merit != null) return x.left <= 0 ? '올해 몫은 벌써 받아 가지 않았나. 해가 바뀌면 오게.' : x.merit > (P.merit || 0) ? `그건 ${meritWord(x.merit)}이 있어야 내주네. 자네 줄은 아직 짧아.` : `${meritWord(x.merit)}을 지우고 내주네. 그래도 되겠나.`;
   if (x.hot) return HOT_SAY[x.g];
@@ -416,12 +416,14 @@ const giftLine = (P, n, k, nat) => { const L = LINES[k], a = L[nat] || L.x || L.
 // 가는 길에 살 수 있는 것: 그 고을 장터와 상회의 앞줄
 function onTheWay(P) { const V = shops(P), out = []; for (const sh of V.list) if (['장터', '상회'].includes(sh.k) && sh.open) for (const x of stock(P, V, sh)) if (x.g && !x.empty && !x.room && GD[x.g].use !== 'heal' && x.price <= P.wealth && !['sutdol', 'mukcheol', 'bincheol', 'dansa'].includes(x.g)) out.push({ V, sh, x }); return out.sort((a, b) => a.x.price - b.x.price); }
 ECON.canGift = P => P.wealth >= 0.3 || B.list(P, x => !x.job && !x.worn).length > 0;
-ECON.gift = function* (P, n, open = '') {
+ECON.gift = function* (P, n, open = '', extra = null) { // extra: 병장기·땅·돈·영약·무공(v2/engine/giving.js). 같은 창에 함께 놓고, 그것을 고르면 그쪽으로 넘긴다
   const e = st(P), i = I(), nat = LIFE.BOARD ? LIFE.BOARD.nature(n) : '중용', mine = B.list(P, x => !x.job && !x.worn), way = onTheWay(P); let c = null;
   const seen = new Set(), road = way.filter(w => !seen.has(w.x.g) && seen.add(w.x.g)).filter((w, k, a) => k < 4 || k >= a.length - 4);
-  if (!mine.length && !road.length) { say(P, `${open}빈손으로 온 것이 마음에 걸렸지만 줄 만한 것이 없었다.`, 'muted'); return; }
-  if (!P.auto) c = yield { market: { view: 'gift', who: n, purse: money(P.wealth), hint: (LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 && n.likes ? n.likes : null, bag: mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '' }; }), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
+  if (extra) for (const x of extra.bag) { const k = mine.findIndex(y => x.src === y.id); if (k >= 0) mine.splice(k, 1); }
+  if (!mine.length && !road.length && !extra) { say(P, `${open}빈손으로 온 것이 마음에 걸렸지만 줄 만한 것이 없었다.`, 'muted'); return; }
+  if (!P.auto) c = yield { _mt: extra ? 'gv_pick' : undefined, market: { view: 'gift', title: extra ? '무엇을 줄까' : undefined, say: extra ? extra.say : undefined, who: n, purse: money(P.wealth), hint: (LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 && n.likes ? n.likes : null, bag: (extra ? extra.bag : []).concat(mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '', lab: extra ? '가벼운 선물' : undefined }; })), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
   if (c && c.a === 'leave') { say(P, `${open}선물은 도로 짐에 넣고 안부만 묻고 왔다.`, 'bond'); return; }
+  if (extra && c && c.a === 'bag' && extra.pick[c.id]) return extra.pick[c.id];
   let it = null;
   if (c && c.a === 'bag') it = B.get(P, c.id); else if (c && c.a === 'road' && road[c.i]) it = yield* wayBuy(P, road[c.i]);
   if (!it) { const best = mine.filter(x => B.def(x).p < 40 || (n.bond || 0) >= 60).map(x => ({ it: x, s: ECON.giftFit(P, n, x).s + 0.2 })).concat(road.filter(w => w.x.price <= Math.max(1, P.wealth * 0.08)).map(w => ({ w, s: ECON.giftFit(P, n, { g: w.x.g, tags: GD[w.x.g].tags }).s }))).sort((a, b) => b.s - a.s)[0]; if (!best) { say(P, `${open}마땅한 것을 고르지 못해 안부만 묻고 왔다.`, 'bond'); return; } it = best.it || (yield* wayBuy(P, best.w)); }

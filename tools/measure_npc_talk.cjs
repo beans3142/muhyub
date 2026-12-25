@@ -1,9 +1,9 @@
 // 인연이 평생 몇 마디를 하고 무엇을 되풀이하는지 잰다: node tools/measure_npc_talk.cjs [시작 생=0] [몇 생=6] [잴 저장소 폴더]
-// 생의 기록에 남은 말을 센다. 말한 사람은 sayBy 표시(data-by)와 「이름 … "말"」 둘로 안다. 고른 횟수는 선택지가 뜬 횟수다. 셋째 값으로 옛 판의 폴더를 주면 같은 자로 전후를 견줄 수 있다. SHOW=1을 앞에 두면 되풀이된 말을 찍는다
+// 생의 기록에 남은 말을 센다. 말한 사람은 sayBy 표시(data-by)와 「이름 … "말"」 둘로 안다. 고른 횟수는 선택지가 뜬 횟수다. 셋째 값으로 옛 판의 폴더를 주면 같은 자로 전후를 견줄 수 있다. SHOW=1을 앞에 두면 되풀이된 말을 찍고, NOCHAT=1이면 주고받는 대화를 끈다
 const path = require('path'), fs = require('fs'), vm = require('vm');
 process.chdir(process.argv[4] || path.join(__dirname, '..')); global.window = global;
 for (const m of fs.readFileSync('v2/index.html', 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(fs.readFileSync(m[1], 'utf8'), { filename: m[1] });
-LIFE.init();
+LIFE.init(); if (process.env.NOCHAT && LIFE.CHAT) LIFE.CHAT.find = () => null;
 const a = +process.argv[2] || 0, N = +process.argv[3] || 6, sum = [0, 0, 0, 0, 0, 0];
 for (let i = a; i < a + N; i++) {
   const P = V2.create({ seed: 9100 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true;

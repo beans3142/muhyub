@@ -421,13 +421,13 @@ E.elixirDay = function* (P) {
   const rival = peerOf(P, f, null);
   const score = (m.rank || 0) * 25 + Math.min(40, P.merit / 4) + P.realm * 8 + (m.cls === '갑' || m.noticed ? 15 : 0) + (clan && m.kind === '직계' ? 25 : 0) + P.R() * 30;
   const me = score >= 70 && P.merit - (P.member.elixirMerit || 0) >= 45;
-  const g = (f.prestige || 1) >= 3 && P.R() < 0.3 ? '상품' : '중품';
+  const g = (f.prestige || 1) >= 3 && P.R() < 0.3 && !P.flags.sectHigh ? '상품' : '중품';
   const nth = (P.flags.elixirN = (P.flags.elixirN || 0) + 1);
   const day = sect ? fresh(P, 'ex_s', ['세 해 만의 대 비무가 끝났다. 장문인이 단 아래에 붉은 함을 열었다.', '대 비무의 마지막 판이 끝나자 장로 하나가 약방에서 함을 받쳐 들고 나왔다.', '대 비무 뒤 대전. 이번 함은 지난번보다 작았다. 사문 살림이 빠듯하다는 말이 돌았다.'])
     : clan ? fresh(P, 'ex_c', ['연말 회합 날, 가주가 큰상 머리에서 작은 옥함을 열었다. "올해는 누구 차례냐."', '연말 회합. 숙부들이 술잔을 내려놓았다. 가주가 옥함을 상 위에 올렸다.', '올해 회합은 조용했다. 가주가 옥함을 열기 전에 한참 자식들 얼굴을 훑었다.'])
     : demon ? fresh(P, 'ex_d', ['성화의 날. 제단 앞에 붉은 함이 놓였다. 교도들이 이마를 땅에 댔다.', '성화의 날. 천마의 이름을 세 번 외자 단주가 붉은 함을 열었다.']) : '';
   if (me) {
-    P.flags.sectPillY=P.year; m.elixirMerit=P.merit;
+    if (g === '상품') P.flags.sectHigh = P.year; P.flags.sectPillY=P.year; m.elixirMerit=P.merit;
     const helpers = I().relPeople(P, ['스승', '사형', '사저', '사제', '사매', '벗', '의형제', '동료']).filter(b => !b.captive && b.bond >= 40 && b !== rival&&(b.age||0)>=16&&(b.realm||0)>=P.realm&&(!LIFE.CONT||LIFE.CONT.contact(P,b)==='visit'));
     say(P, `${day} ${sect ? '내 이름이 불렸다.' : clan ? '가주의 손이 나를 가리켰다.' : '단주가 내 이름을 불렀다.'} ${LIFE.pillGN(g)} 영약 한 알이 손바닥에 놓였다. 돌아서는데 ${J(rival.name, '이가')} 함을 유심히 바라보는 것이 보였다.`, 'big', mo);
     const envious = /질투|야심|호승|도도|승부/.test([rival.temper,rival.persona].join(' '));

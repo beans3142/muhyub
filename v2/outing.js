@@ -118,7 +118,7 @@ function ensure() {
 }
 function hide() { if (answer) answer(null); const x = el; el = null; seen = null; bet = { stake: null, side: null }; if (x) { x.classList.remove('on'); x.style.pointerEvents = 'none'; setTimeout(() => x.remove(), calm() ? 0 : 320); } }
 // 배경은 있는 그림 가운데서 고른다. 장이 서는 고을은 장터 그림, 그 밖은 본 화면과 같은 땅
-const HUB = { 성: 'market', 진: 'market2', 산: 'market2', 물: 'market3' };
+const HUB = { 성: 'market', 진: 'market', 산: 'market', 물: 'market3' };
 function setBg(P, m) {
   const small = !['성', '물'].includes(lastKind), id = m.view === 'hub' ? HUB[m.kind] : m.view === 'inn' ? (small ? 'inn2' : 'inn3') : m.view === 'dice' ? 'inn_night' : m.view === 'breath' ? 'manor3' : m.view === 'range' ? (m.kind === 'toho' ? 'market2' : 'sect') : null;
   if (!id && m.view === 'note' && q('.ot-bg').style.backgroundImage) return; // 종이는 방금 있던 자리 위에 놓인다

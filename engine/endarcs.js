@@ -316,7 +316,7 @@ A.defs.push({
     { k: '대물림', chain: 'arc_feud_cycle',
       cause(P, s) { const c = byId(P, s.v.childId); return alive(c) && (s.v.kidAge || 10) + P.year - (s.v.endY || P.year) >= 18 && roll(P, 0.4) ? { k: 'foe' } : null; } },
   ],
-  missOf(P, s) { return s.st >= 2 || ['forgive', 'healed'].includes(s.end) ? null : '원수를 갚은 사람'; },
+  missOf(P, s) { return s.st >= 2 || ['forgive', 'healed', 'slain', 'slay'].includes(s.end) ? null : '원수를 갚은 사람'; },
   endOf(P, s) {
     const n = s.v.foe, J = I().J, k = s.end || s.v.res;
     // 원수를 그 까닭과 함께 부른다(식구를 앗아 간 아무개). 결말 글만 읽어도 무슨 원한이었는지 알 수 있게
