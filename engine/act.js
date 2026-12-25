@@ -262,5 +262,7 @@ S.run = function* (P, t, month) {
   const main = ctx.cast[h.main || 'cousin'] || null;
   ctx.mem.push(Object.assign({ y: P.year, h: h.id, pick: ctx.pick, ok: ctx.ok0, picks: ctx.picks, mo: ctx.mo || null, peer: main ? main.name : null }, ctx.acc));
   if (ctx.mem.length > 12) ctx.mem.shift();
+  // 돌아선 일의 뒷일을 예약한다(data/wev_past.js)
+  { const f = ((G.AFTER_OF || {})[t.id + '/' + h.id] || {})[ctx.pick]; if (f && P.alive && L.WEV && L.WEV.byId(f[0]) && !(P.wgLater || []).some(l => l.id === f[0])) (P.wgLater = P.wgLater || []).push({ id: f[0], due: P.year + f[1], data: {}, from: t.id }); }
 };
 })(typeof window !== 'undefined' ? window : globalThis);
