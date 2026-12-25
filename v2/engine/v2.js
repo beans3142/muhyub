@@ -746,6 +746,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
   else if (q.k === 'lead' && LIFE.LEV) yield* LIFE.LEV.scene(P, q, mo);
   else if (q.k === 'side' && LIFE.SIDE) yield* LIFE.SIDE.scene(P, q, mo);
+  else if (q.k === 'ybtie') yield* G.YB.slot(P, q, mo); // 용봉지회에서 안면을 튼 사람의 편지와 방문
   else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
   else if (q.k === 'heir' && LIFE.HEIR) yield* LIFE.HEIR.scene(P, q, mo);
   else if (q.k === 'part' && LIFE.PART) yield* LIFE.PART.scene(P, q, mo); // 길이 갈리는 일과 재회(v2/engine/partings.js)
@@ -1020,6 +1021,7 @@ function epAt(p, y) {
 function seatAt(p, y, dflt) {
   const m = String(p.seat || '').match(/\((\d{4})~/);
   if (m && y < +m[1]) { const f = FDEF[p.fid]; return f ? `${f.n} ${y - p.born < 15 ? '아이' : '사람'}` : dflt; }
+  const h = (W.SEATS[p.fid] || []).find(x => x[0] === p.name); if (h && y < h[1] && /(가주|장문인|방장|방주|문주|맹주|도지휘사)/.test(roleOf(p.seat, ''))) return `${FDEF[p.fid].n} 사람`; // 글에 해가 없는 수장(팽무열)은 계승표의 해로 본다(2026-12-25: 스물여덟의 팽무열이 가주로 나왔다)
   return roleOf(p.seat, dflt);
 }
 function v2Fresh(P, n, p) { n.epithet = epAt(p, P.year); n.role = seatAt(p, P.year, n.role || '고수'); }
