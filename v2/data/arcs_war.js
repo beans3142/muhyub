@@ -4,7 +4,7 @@
 // 빈칸 점검: node tools/check_war_seats.cjs
 (function (G) {
 const A = G.V2_ARCS = G.V2_ARCS || [];
-const add = a => A.push(a);
+const add = a => A.push(Object.assign({ keepTalk: true }, a)); // 이 파일의 대사는 그 사람의 말씨로 써 두었다. 엔진이 어미를 고치지 않는다(고치면 존대와 반말이 섞였다)
 const J = (w, p) => { const c = String(w).charCodeAt(String(w).length - 1), has = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; const m = { 이가: ['이', '가'], 을를: ['을', '를'], 은는: ['은', '는'], 과와: ['과', '와'] }[p]; return w + (has ? m[0] : m[1]); };
 const nm = c => c.n.name;
 const 서쪽 = ['감숙', '섬서', '하남', '산서'];
