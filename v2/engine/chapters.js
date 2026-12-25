@@ -57,19 +57,21 @@ CHAP.past = function (t) {
 };
 const LOSS = ['배우자', '정인', '자식', '스승', '어머니', '아버지', '의형제', '형제자매', '제자', '벗'];
 const dot = s => String(s).replace(/[.。]$/, '') + '.';
+// 제목이 이미 날을 말하면(「그날 담 위의 아이」「처형 날」) 「…」의 날을 붙이지 않는다(2026-12-26 QA: 「그날 담 위의 아이」의 날)
+const dayOf = n => !n ? '' : /^그날|날$|밤$|아침$/.test(n) ? `「${n}」, ` : `「${n}」의 날, `;
 CHAP.recap = function (P, a, b) { // 나이 a 이상 b 이하
   const i = I(), out = [];
   const L = ((P.v2 && P.v2.arcLog) || []).filter(x => (x.age != null ? x.age : x.y - P.start.y) >= a && (x.age != null ? x.age : x.y - P.start.y) <= b && (x.mem || x.t))
     .map((x, k) => ({ k, w: (x.rank || 3) + (x.mem ? 0.5 : 0), t: x.mem || (s => s && s.length <= 46 ? s : null)(CHAP.past(x.t)), id: x.id })).filter(x => x.t && !/\d/.test(x.t));
   const arcs = L.sort((x, y) => y.w - x.w || x.k - y.k).slice(0, 2);
-  for (const x of arcs.sort((p, q) => p.k - q.k)) { const def = V2.ARC_BY_ID[x.id], own = ((P.v2.arcLog || []).find(e => e.id === x.id) || {}).mem; out.push(own ? dot(x.t) : `「${def ? def.title : ''}」의 날, ${dot(x.t)}`); }
+  for (const x of arcs.sort((p, q) => p.k - q.k)) { const def = V2.ARC_BY_ID[x.id], own = ((P.v2.arcLog || []).find(e => e.id === x.id) || {}).mem; out.push(own ? dot(x.t) : `${dayOf(def ? def.title : '')}${dot(x.t)}`); }
   const seen = new Set();
   const ev = (P.events || []).map(e => { const m = String(e).match(/^(\d+)세에 (.+)$/); return m && +m[1] >= a && +m[1] <= b ? m[2] : null; }).filter(t => t && !/\d/.test(t) && G.V2_CHAPTER_EVENTS.test(t) && !G.V2_CHAPTER_SKIP.test(t) && !seen.has(t) && seen.add(t));
   const ew = t => /혼인|등졌|파문|쫓겨|세웠다|불렸다/.test(t) ? 3 : /들었다$|절정|화경|현경|딸 |아들 /.test(t) ? 2 : 1;
   const e1 = ev.map((t, k) => ({ t, k })).sort((x, y) => ew(y.t) - ew(x.t) || x.k - y.k)[0]; if (e1) out.push(dot(e1.t));
   const y0 = P.start.y + a, y1 = P.start.y + b;
   const dead = (P.bonds || []).filter(n => n.alive === false && n.name && n.died >= y0 && n.died <= y1 && (n.deathKnown || (n.rels || []).some(r => r !== '벗'))).map(n => ({ n, r: LOSS.find(r => (n.rels || []).includes(r)) })).filter(x => x.r).sort((x, y) => LOSS.indexOf(x.r) - LOSS.indexOf(y.r))[0];
-  { const f = out.length < 3 && LIFE.FORK && LIFE.FORK.best(P, a, b); if (f && f.did.length <= 46) out.push(`「${f.n}」의 날, ${dot(f.did)}`); } // 그 시절을 가른 자리에서 고른 길(engine/forks.js)
+  { const f = out.length < 3 && LIFE.FORK && LIFE.FORK.best(P, a, b); if (f && f.did.length <= 46) out.push(`${dayOf(f.n)}${dot(f.did)}`); } // 그 시절을 가른 자리에서 고른 길(engine/forks.js)
   if (dead && out.length < 4) { const r = dead.r === '배우자' ? (dead.n.sex === 'f' ? '아내' : '남편') : dead.r === '자식' ? (dead.n.sex === 'f' ? '딸' : '아들') : dead.r === '형제자매' ? '동기' : dead.r; out.push(`${r} ${i.J(dead.n.name, '을를')} 잃었다.`); }
   return out.slice(0, 3);
 };

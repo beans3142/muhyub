@@ -1575,7 +1575,7 @@ function taleOf(d, said) {
     case '이어질 일': return { chip: '뒷일이 남았다', plain: true };
     case '눈여겨봄': return { chip: '눈에 익은 수', plain: true };
     case '재산': return S(inSaid('돈') ? null : neg ? `${d.v.replace(/^[−-]/, '')}을 잃었다.` : `${d.v.replace(/^\+/, '')}이 들어왔다.`);
-    case '경지': return S(`${d.v}의 경지에 올랐다.`);
+    case '경지': return S(inSaid(d.v) ? null : `${d.v}의 경지에 올랐다.`); // 장면이 이미 「이류 무인으로 인정받을…」처럼 경지를 말했으면 겹쳐 적지 않는다(2026-12-26 QA)
     case '부상': return S(d.v === '나음' ? '몸이 나았다.' : inSaid('다쳤') || inSaid('상처') ? null : (HURT_T[d.v] || '다쳤다') + '.');
     case '중독': return S(inSaid('독') ? null : '독이 몸에 스몄다.');
     case '무공': return S(inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '을', '를')} 익히기 시작했다.`);
