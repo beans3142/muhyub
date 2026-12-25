@@ -46,6 +46,7 @@ H.year = function (P) {
 };
 // 처음 보는 사람이면 이야기에 맞는 얼굴(looks: [그림, 그 나이까지])을 먼저 적어 둔다. 이미 본 얼굴은 바꾸지 않고, 자라는 것은 ui/core.js의 얼굴 규칙이 맡는다
 function look(P, d, n) {
+  if (d.pin) { const a = P.year - d.born, l = d.looks.find(x => a <= x[1]); n.face = l ? l[0] : null; return; } // pin: 문파 옷을 입지 않는 사람(셈꾼). 소속 옷으로 다시 고르지 않고 정한 그림을 쓴다
   if (!d.looks || typeof faceStage === 'undefined') return; /* 화면이 없는 검사에서는 넘어간다 */ if (!(P.faceMemo instanceof Map)) P.faceMemo = new Map(); if (P.faceMemo.has(n.name)) return;
   const a = P.year - d.born, l = d.looks.find(x => a <= x[1]); if (l) P.faceMemo.set(n.name, { id: l[0], sex: d.sex, st: faceStage(a), dis: false, weak: false });
 }

@@ -1849,7 +1849,8 @@ function hurtMe(P, lv, o = {}) {
     if (worst.lv === lv && lv < 3) { worst.lv++; if (worst.lv >= 3) worst.y = P.year; const [a2, b2] = WOUND_MONTHS[worst.k][worst.lv]; worst.left = Math.max(worst.left + add, a2); worst.total = Math.max(worst.total, worst.left); syncHurt(P);
       say(P, `${worst.part && worst.k === k ? worst.part + '의 ' : ''}상처 위로 또 상처를 입었다. 상처가 겹쳐 ${WOUND_LV[worst.lv] === '위중' ? '목숨이 위태로워졌다' : '더 깊어졌다'}. ${spanText(worst.left)}.${whyT ? ` (${whyT})` : ''}`, 'ng');
       if (worst.lv >= 3) { const c = P.cnt || (P.cnt = {}); c.위중 = P.year; c.위중n = (c.위중n || 0) + 1; c.사경 = 1; if (o.lifeTrial) rememberLifeTrial(P); } }
-    else { worst.left += add; worst.total += add; const k = P._addHurtN = (P._addHurtY === P.year ? (P._addHurtN || 0) + 1 : 0); P._addHurtY = P.year; /* 같은 해에 덧난 상처를 같은 말로 거듭 적지 않는다(2026-12-13 QA) */ say(P, `${['가뜩이나 성치 않은 몸에 상처가 더해졌다. 낫는 날이 더 멀어졌다.', '아물던 자리가 또 터졌다. 붕대를 새로 감았다.', '이번 해에만 몇 번째 상처인지 모르겠다. 몸이 무겁다.'][Math.min(k, 2)]} ${spanText(worst.left)}.${whyT ? ` (${whyT})` : ''}`, 'ng'); }
+    else { worst.left = Math.min(worst.left + add, Math.max(worst.left, WOUND_MONTHS[worst.k][3][1])); worst.total += add; const k = P._addHurtN = (P._addHurtY === P.year ? (P._addHurtN || 0) + 1 : 0); P._addHurtY = P.year; /* 같은 해에 덧난 상처를 같은 말로 거듭 적지 않는다(2026-12-13 QA) */ say(P, `${['가뜩이나 성치 않은 몸에 상처가 더해졌다. 낫는 날이 더 멀어졌다.', '아물던 자리가 또 터졌다. 붕대를 새로 감았다.', '이번 해에만 몇 번째 상처인지 모르겠다. 몸이 무겁다.'][Math.min(k, 2)]} ${spanText(worst.left)}.${whyT ? ` (${whyT})` : ''}`, 'ng'); }
+    { const cap = WOUND_MONTHS[worst.k][3][1]; if (worst.left > cap) worst.left = cap; } // 덧난 상처가 「아홉 해 요양」까지 늘어나지 않게 가장 깊은 상처 하나의 길이를 넘지 않는다
     (P.fxNotes || (P.fxNotes = [])).push({ k: '부상', v: `${worst.k}·${WOUND_LV[worst.lv]} 덧남`, why, good: false });
     maimRoll(P, o, k === '외상' ? (worst.part || part) : null, k, worst.lv, why);
     return;
@@ -5899,7 +5900,7 @@ function restMul(P) { const k = PLAN_ALIAS[P.plan] || P.plan; return k === '요�
 function recover(P, months = 0) {
   const oa = oldAge(P), slow = oa > 50 ? Math.exp(-0.04 * (oa - 50)) : 1; // 늙으면 상처가 더디 낫는다
   if (months && (P.wounds || []).length) {
-    const rest = restMul(P);
+    const rest = P.hurt >= 3 ? Math.max(1, restMul(P)) : restMul(P); /* 목숨이 위태로운 몸은 무엇을 하겠다고 정했든 대부분 누워 지낸다 */
     // 어린 몸은 빨리 아문다: 회복 수련이 없어도 어른 보통만큼은 친다. 열 살 아래 두 배, 열다섯 아래 1.7배, 스물 아래 1.3배(2026-12-03 사용자 지적)
     const young = P.age < 10 ? 2 : P.age < 15 ? 1.7 : P.age < 20 ? 1.3 : 1, rec = P.age < 20 ? Math.max(100, baseOf(P, '회복')) : baseOf(P, '회복');
     const rate = months * slow * (0.5 + rec / 400) * (P.career === 'doctor' ? 1.2 : 1) * rest * young;
@@ -5907,6 +5908,8 @@ function recover(P, months = 0) {
     if (rest < 1 && P.age >= 15 && (PLAN_ALIAS[P.plan] || P.plan) !== '수련' && P.wActM !== P.year * 12 + P.month) for (const w of P.wounds) if (w.lv >= 2 && P.R() < 0.04 * months) { const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add; { const wh = `${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상이' : w.k === '병' ? '병이' : '상처가'}`, ad = monthsWord(add); say(P, fresh(P, 'woundAct', [`덜 나은 몸으로 무리하다 ${wh} 도졌다. 낫는 날이 ${ad} 더 멀어졌다.`, `괜찮다 싶어 일을 서둘렀더니 ${wh} 다시 말썽이다. ${ad} 더 누워 지내야 한다.`, `${P.plan === '생업' ? '일터에서' : '길에서'} 몸을 너무 썼다. 밤새 ${wh} 쑤셨다. 낫는 날이 ${ad} 늦어졌다.`]), 'ng', P.month); } }
     for (const w of P.wounds.slice()) {
       w.left -= rate;
+      // 남은 요양이 중상만큼 줄면 위중한 고비는 넘긴 것이다. 낫는 데 걸리는 달수는 그대로 둔다
+      if (w.lv >= 3 && w.left > 0 && w.left <= WOUND_MONTHS[w.k][2][1]) { w.lv = 2; syncHurt(P); say(P, `목숨이 위태롭던 고비는 넘겼다. 이제 혼자 일어나 앉을 수 있다. 다 나으려면 아직 ${spanText(w.left)}.`, 'ok'); }
       if (w.left <= 0) {
         P.wounds.splice(P.wounds.indexOf(w), 1);
         if (w.lv >= 2) say(P, `${w.part ? w.part + '의 ' : ''}${J(w.k === '내상' ? '내상' : w.k === '병' ? '병' : '상처', '이가')} ${P.year - (w.y ?? P.year) >= 2 ? `${nativeN(P.year - w.y)} 해 만에` : '마침내'} 나았다.` /* 앓은 햇수는 실제 지난 해로, 숫자 대신 말로(2026-12-16 정독: 넉 달 만에 나은 상처가 「2년 만에」) */, 'ok');
