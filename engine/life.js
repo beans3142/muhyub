@@ -10509,13 +10509,13 @@ function* blackmail(P, h, mo) {
 function* realmReaction(P, r) {
   P16(P).react++;
   // 장터 건달의 반응은 장터를 오가는 어른에게만 온다. 갇히거나 문을 건 몸, 산문 안에 사는 몸, 어린아이에게는 다른 눈이 반응한다(원장 L-A261)
-  if (r === 2) { if (P.jail || P.captivity || P.closed || P.plan === '폐관') return; say(P, settledIn(P) ? '연무장에서 사형제들이 나를 보는 눈이 달라졌다.' : P.age < 15 ? '고을 어른들이 나를 보는 눈이 달라졌다.' : pk(P, ['고을 왈패들이 길을 비켰다. 이류 무사를 알아보는 눈은 그들이 제일 빠르다.', '장터의 건달들이 먼저 고개를 숙였다. 걸음걸이가 달라졌다는 것을 그들이 먼저 알았다.']), 'muted'); return; }
+  if (r === 2) { if (P.jail || P.captivity || P.closed || P.plan === '폐관') return; say(P, settledIn(P) ? `${REALMS[r]}에 오른 뒤로 연무장에서 사형제들이 나를 보는 눈이 달라졌다.` : P.age < 15 ? `${REALMS[r]}에 오른 뒤로 고을 어른들이 나를 보는 눈이 달라졌다.` : pk(P, ['고을 왈패들이 길을 비켰다. 이류 무사를 알아보는 눈은 그들이 제일 빠르다.', '장터의 건달들이 먼저 고개를 숙였다. 걸음걸이가 달라졌다는 것을 그들이 먼저 알았다.']), 'muted'); return; }
   // 아직 어린 사람에게 고을 세력이 은자 상자를 들고 와 뒤를 봐 달라 하지 않는다(2026-12-16 사용자: 열두 살에게 뒤를 봐 달라 한다). 어른들이 어른에게 말을 건다
   if (P.age < 18 && (r === 3 || r === 4)) {
     const L = r === 3 ? pk(P, localsOf(P).filter(x => x.alive)) : null, home = P.member && !['객경', '고용'].includes(P.member.kind) ? facDef(P.member.fid) : null;
     if (L && home) { const ld = leadOf(P, L); localIntro(P, L); know(P, ld); say(P, `${L.n}에서 ${home.n}에 예물을 올려 보냈다. 사문 어른들께 드리는 인사라 했지만, 예물 목록 끝에 내 이름이 따로 적혀 있었다고 사형들이 수군댔다.`, 'muted'); }
     else if (L && relPeople(P, ['아버지', '어머니']).length) { const ld = leadOf(P, L); localIntro(P, L); know(P, ld); say(P, `${L.n}의 ${ld.role} ${J(ld.name, '이가')} 부모님을 찾아와 차를 마시고 갔다. 내 이야기를 오래 물었다고 한다.`, 'muted'); } // 부모가 살아 곁에 있을 때만 부모를 찾아온다(원장 L-A106)
-    else say(P, r === 4 ? '가까운 세력들이 나를 두고 수군댄다는 말이 들려왔다. 어른들은 그 말을 내 앞에서 꺼내지 않았다.' : '고을 어른들이 나를 보는 눈이 달라졌다.', 'muted');
+    else say(P, r === 4 ? '가까운 세력들이 나를 두고 수군댄다는 말이 들려왔다. 어른들은 그 말을 내 앞에서 꺼내지 않았다.' : `${REALMS[r]}에 오른 뒤로 고을 어른들이 나를 보는 눈이 달라졌다.`, 'muted');
     return;
   }
   if (r === 3) {
