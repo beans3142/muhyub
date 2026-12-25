@@ -656,4 +656,38 @@ G.ACTS.px_escort_job = {
       } },
   ],
 };
+
+// ───────── 무림 집안과 혼인한 뒤(원장 L-I078) ─────────
+// 첫 부름: 그 집 아래로 옮길지. 둘째: 그 집이 다른 문파와 다툴 때 손을 빌려 달라 한다. 여인이면 시댁·시아버지, 사내면 처가·장인
+G.ACTS.px_inlaws = {
+  gap: 0, max: 2,
+  ctx: (P, t) => { const a = t.arg; if (!a || !a.sp || !a.f || !a.par) return null; const fem = P.sex === 'f';
+    const c = { a, st: a.st, fem, cast: { sp: a.sp, par: a.par }, label: { sp: a.sp.name, par: fem ? '시아버지' : '장인', fac: a.f.n, home: fem ? '시댁' : '처가' } };
+    if (a.foe) { c.cast.foe = a.foe; c.label.foe = '그쪽 고수'; } return c; },
+  happen: [
+    { id: 'call', title: '혼인한 뒤', head: '그 집의 부름', main: 'par', w: c => (c.st.step === 1 ? 1 : 0),
+      open: c => [['nar', '혼례를 올린 이듬해 봄, {fac}에서 사람이 왔다. {par}께서 부르신다는 전갈이었다.'], ['sp', '{sp|이가} 편지를 접으며 말했다.', c.fem ? '아버지는 우리가 산문 아랫마을에 살기를 바라시오. 집도 벌써 봐 두셨다 하오.' : '아버지는 우리가 그 집 곁에 살기를 바라세요. 집안 사람이 밖에 사는 걸 싫어하시거든요.'], ['par', '{fac}에 가자 {par}께서 차를 따르며 말했다.', '한집 식구가 되었으면 한 지붕 가까이 사는 게 도리다. 네 사문 일은 철마다 다녀오면 되지 않겠느냐.']],
+      opts: c => { const P = c.P, st = c.st, sp = c.a.sp, i = I(); return [
+        { id: 'move', t: '짐을 싸서 그 집 아랫마을로 옮긴다', hint: '내 자리와는 멀어진다', res: () => ({ beats: [['nar', '그해 여름 {fac} 아랫마을로 옮겼다. 처음 몇 달은 아침마다 {home} 사람들의 인사를 받는 것이 어색했다. {sp|은는} 고향에 돌아온 사람처럼 밝아졌다.'], ['par', '가을에 {par}께서 마당에 들렀다.', '네 칼은 네 사문 것이니 묻지 않으마. 다만 이 집 아이들이 보는 데서는 부끄럽지 않게 써라.']], go: function* () { st.moved = 1; sp.bond = (sp.bond || 0) + 12; if (i.moveTo && c.a.f.at) i.moveTo(P, c.a.f.at); } }) },
+        { id: 'stay', t: '"제 자리를 비울 수는 없습니다. 대신 자주 찾아뵙겠습니다."', hint: '그 집 어른이 서운해한다', c: '언변', dc: 50, res: (c, ok) => ok
+          ? { beats: [['par', '{par}께서 한참 찻잔을 돌리다 웃었다.', c.fem ? '고집은 내 아들 쪽이 더 센 줄 알았더니. 그래, 대신 명절에는 꼭 와라.' : '고집은 내 딸 쪽이 더 센 줄 알았더니. 그래, 대신 명절에는 꼭 와라.'], ['nar', '{sp|은는} 돌아오는 길 내내 내 손을 잡고 있었다.']], go: function* () { st.stay = 1; sp.bond = (sp.bond || 0) + 5; } }
+          : { beats: [['par', '{par}께서 잔을 내려놓았다.', '그 집 사람 다 되었구나. 알았다.'], ['nar', '돌아오는 길에 {sp|은는} 말이 없었다. 그해 {home}에서 오는 편지가 뜸해졌다.']], go: function* () { st.stay = 1; st.cold = 1; sp.bond = (sp.bond || 0) - 10; } } },
+        { id: 'half', t: '{sp}만 먼저 보내고 나는 오가며 산다', hint: '한 해의 반은 떨어져 산다', res: () => ({ beats: [['nar', '{sp|은는} {fac} 아랫마을로 먼저 갔다. 나는 달마다 하루 길을 오갔다. 떨어져 사는 날이 길수록 만나는 날의 밥상이 길어졌다.']], go: function* () { st.half = 1; sp.bond = (sp.bond || 0) - 3; } }) },
+      ]; } },
+    { id: 'help', title: '혼인한 뒤', head: '그 집의 다툼', main: 'par', w: c => (c.st.step === 2 && c.cast.foe ? 1 : 0),
+      open: c => [['nar', c.st.cold ? '한동안 소식이 뜸하던 {home}에서 급한 편지가 왔다.' : '{home}에서 급한 편지가 왔다.'], ['nar', '{fac|이가} 이웃 문파와 산자락 땅을 두고 다투다가 젊은 제자 둘이 크게 다쳤다고 했다. 저쪽에서 이번 보름에 고수 하나를 앞세워 다시 온다고 했다.'], ['par', '{par}의 편지 끝 줄은 짧았다.', '식구라면 와 다오. 아니라면 오지 마라. 원망은 하지 않으마.']],
+      opts: c => { const P = c.P, st = c.st, sp = c.a.sp, foe = c.cast.foe, i = I(); return [
+        { id: 'go', t: '그 집 마당에 가서 함께 선다', hint: '내 사문과 상관없는 싸움이다', res: () => ({ go: function* () {
+          i.say(P, `보름날 ${c.a.f.n}의 마당에 섰다. 저쪽 앞장이 칼을 뽑았다.`, 'act', P.month);
+          const r = yield* i.fightAsk(P, foe, '그 집의 다툼', { lethal: false, forced: true, noAfter: true, anon: true }); if (!P.alive) return;
+          if (r && r.win) { sp.bond = (sp.bond || 0) + 20; i.addFame(P, 40); st.kin = 1; i.say(P, `저쪽 고수가 칼을 거두고 물러났다. 그날 밤 ${P.sex === 'f' ? '시아버지' : '장인'}께서 처음으로 내 잔에 술을 따랐다. "이제 정말 우리 집 사람이다."`, 'ok', P.month); }
+          else { sp.bond = (sp.bond || 0) + 10; i.say(P, `밀려났다. 그래도 ${c.a.f.n} 사람들은 내가 피를 흘리고도 마당을 떠나지 않은 것을 보았다. 땅은 반을 내주는 것으로 끝났다.`, 'ng', P.month); }
+        } }) },
+        { id: 'sect', t: '내 사문에 알려 정식으로 중재를 청한다', hint: '문파 대 문파의 일이 된다', c: '풍모', dc: 55, res: (c, ok) => ok
+          ? { beats: [['nar', '사문 어른들이 내 말을 듣고 사람을 보냈다. 두 문파 사이에 다른 문파가 끼자 저쪽은 보름날 오지 않았다. 산자락 땅은 반씩 나누는 것으로 정해졌다.'], ['par', '{par}의 답장이 왔다.', '칼보다 무거운 것을 보냈구나. 고맙다.']], go: function* () { sp.bond = (sp.bond || 0) + 12; i.addFame(P, 30); if (P.member) i.repAdd(P, P.member.fid, 3); } }
+          : { beats: [['nar', '사문 어른들은 남의 집 땅 다툼에 끼지 않는다고 했다. 답장을 쓰지 못한 채 보름이 지났다.']], go: function* () { sp.bond = (sp.bond || 0) - 10; } } },
+        { id: 'no', t: '가지 않는다', hint: '', res: () => ({ beats: [['nar', '편지를 접어 서랍에 넣었다. {sp|은는} 보름날 혼자 {home}에 갔다가 사흘 뒤 돌아왔다. 다친 사람이 하나 더 늘었다고만 했다.']], go: function* () { sp.bond = (sp.bond || 0) - 15; st.cold = 1; } }) },
+      ]; } },
+  ],
+};
 })(typeof window !== 'undefined' ? window : globalThis);
