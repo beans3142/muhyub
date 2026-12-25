@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "a27fc3a96386e35130b6638f341f3b3220c14ab74bd324618315fbbb2a73a111",
+  "runtimeFingerprint": "0d9d83ee4c23a47da8b73f286e8eed4a01d4e90ab30a53865089d6b0ede367d7",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2172,
-    "code": 169,
+    "code": 170,
     "configuration": 12,
-    "data": 385,
+    "data": 386,
     "document": 172,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 259
+    "tool": 260
   },
   "domains": [
     {
@@ -2172,6 +2172,14 @@
         {
           "src": "v2/engine/heir.js?v=my2tgkt8",
           "target": "v2/engine/heir.js"
+        },
+        {
+          "src": "v2/data/pill_envy.js?v=my2tgkt8",
+          "target": "v2/data/pill_envy.js"
+        },
+        {
+          "src": "v2/engine/pill_envy.js?v=my2tgkt8",
+          "target": "v2/engine/pill_envy.js"
         },
         {
           "src": "v2/data/yongbong.js?v=my2tgkt8",
@@ -20807,10 +20815,10 @@
     {
       "path": "data/chainbook2.js",
       "category": "data",
-      "bytes": 30020,
+      "bytes": 30902,
       "domains": [],
-      "sha256": "899c9e4c8503864d8654d92d5afa5b8d9a3b98a5ec2207284d1cd600c449d408",
-      "lines": 148,
+      "sha256": "8267c6475731646f61711d2a9c6ff0cdc198a473f8d04ebb6e93347e83fef0ef",
+      "lines": 150,
       "summary": "23단계: 연계 이야기 2묶음 — 흉적 현상금, 천년 영초, 신병이기, 비급 출세, 전설 고수의 무덤. 형식은 data/chainbook.js 머리말. 2026-12-24 다시 씀(카드 4절). 상금·이름의 크기와 갈래(다섯에 하나는 누명)는 그대로다",
       "registrations": [],
       "loadedBy": [
@@ -20923,7 +20931,7 @@
       "domains": [
         "events"
       ],
-      "sha256": "7ccfc07ff9c53fdaef9a5c014644b4e276ca4b6e4b3b6ecd222f85e506aa83eb",
+      "sha256": "5e03ac6411f0328d06f3b91afec8cd863b9fe9a9eed8c5b4b7d21afaef64d69b",
       "lines": 359,
       "summary": "사건 틀(7단계). 정본 docs/p7-events.md. 엔진이 이 표를 읽어 칸·생애·상태·관문·세계·큰 사건·기연 사건을 굴린다. 틀 하나 = { id, n 제목, src 생기는 길, w 가중치, need 조건, who 인물 칸, at 자리, s 상황 문장, ch 갈림길, tw 반전 꼬리표 } src: 칸 사건은 6",
       "registrations": [],
@@ -20987,7 +20995,7 @@
       "category": "data",
       "bytes": 233683,
       "domains": [],
-      "sha256": "ce0df53204455952899fd7d50faabab3224a8be76a34bcd7d673f4c064ef47e5",
+      "sha256": "c49d00af58be989d43ce08a11c0de402331c1c8ec8c388795dcc6a28e3af9725",
       "lines": 661,
       "summary": "어른이 된 뒤 길에서 겪는 일: 소문·의뢰·협행·유람·산채·내 세력. 대장은 child.js에 있다 ═════════ 소문 ═════════",
       "registrations": [],
@@ -21003,7 +21011,7 @@
       "category": "data",
       "bytes": 193513,
       "domains": [],
-      "sha256": "0b514dffce4b091a086dee32f934684a825795a77b0cc2ec9659b627a4be2a94",
+      "sha256": "98ce36077abf845c115a0e65f51fd582f41ce93b5d5de1e6f7b4fdf5c6cbc747",
       "lines": 586,
       "summary": "생업·집안·연분·사문·몸의 고비·기연: 어른이 된 뒤 제자리에서 겪는 일. 대장은 child.js에 있다 꼭 있어야 하는 사람(배우자, 스승, 형제)을 찾는다. 없으면 이 일은 오지 않는다",
       "registrations": [],
@@ -21051,7 +21059,7 @@
       "category": "data",
       "bytes": 988280,
       "domains": [],
-      "sha256": "1a598cd8680577659b149ff8f96e73e308e982edcc3bdd0601bfc412ae7e71c8",
+      "sha256": "4cb436b7b2b07038ed6bd047a82aefc252b9fd443eef2e046953fb1be8c35145",
       "lines": 2265,
       "summary": "강호의 길 묶음의 사건 정리 대장과 새 장면. 규칙은 docs/ev-ledger/README.md, 원래 사건 목록은 docs/ev-ledger/road.tsv 먼저 짧게 적는 틀, 그다음 장면, 맨 끝에 대장이 있다 '@key(앞 지문) 말'은 그 사람의 말, 나머지는 지문. 함수는 그때의 처지(c)를 보고 글을 준다 ",
       "registrations": [],
@@ -21131,7 +21139,7 @@
       "category": "data",
       "bytes": 140631,
       "domains": [],
-      "sha256": "02955ffe9668e4aef1495afb03b75dc0b15aec5766ebdbe1cdd89a0b3eb519c7",
+      "sha256": "424198e5f1932349a70e8d8dee1722ee311a037ee8e35d7b12544cf40f5a79f2",
       "lines": 502,
       "summary": "세가와 명문 자제의 일(2026-12-24). 같은 사건도 남궁의 정월 비무, 팽가의 담, 당가의 약재, 제갈의 진, 모용의 말로 갈린다",
       "registrations": [],
@@ -21693,7 +21701,7 @@
       "domains": [
         "events"
       ],
-      "sha256": "9b53b0daae2cead56c545b442ed8d595a786a8b97cbcefdafed44620cf5cac28",
+      "sha256": "09b137e811af114cd81cee7a0470d9b297b2ae2b8e02197f8c277b13c9bef0b2",
       "lines": 3939,
       "summary": "자주 뜨는 사건에 사실 조각(S1·S2·H9)을 덧붙인다. 2026-12-03, docs/사용자-요구-점검표.md 보는 힘(by 갈래 + 눈치 + 경지)에 따라 같은 장면에서 보이는 것이 다르고, 깊이 본 사람에게만 선택지가 하나 더 열린다. LIFE.init이 id로 찾아 facts를 이어 붙이고 add 선택지를 더한다",
       "registrations": [],
@@ -21739,11 +21747,11 @@
     {
       "path": "data/factpatch4a.js",
       "category": "data",
-      "bytes": 59965,
+      "bytes": 59971,
       "domains": [
         "events"
       ],
-      "sha256": "d2fabc45f1be866668c1c6a5eb92e83282d281531fe6be15f67b7a703f145069",
+      "sha256": "0c4edfb504741e89ff581d7f6f93f8bb0f7a1870494eb0c8e503b5d15188d150",
       "lines": 273,
       "summary": "사실 조각이 하나도 없던 사건 가운데 실제 플레이에서 자주 뜨는 마흔두 개에 층을 붙인다(4a). 2026-12-13 같은 장면도 보는 힘(by)과 경지·처지(k)에 따라 보이는 것이 다르다. 깊이 본 사람에게만 선택지가 하나 더 열린다. factpatch3.js 뒤에 실려 G.FACTPATCH에 합쳐진다.",
       "registrations": [],
@@ -21757,11 +21765,11 @@
     {
       "path": "data/factpatch4b.js",
       "category": "data",
-      "bytes": 59593,
+      "bytes": 59596,
       "domains": [
         "events"
       ],
-      "sha256": "41038f039c840c93fdff8de96d3540d9a0a6f39d6b17d28721e30c3ba55ba617",
+      "sha256": "6b961153a1830a5f43679208e5c048103bc564b296d85211ccf599c0876077e3",
       "lines": 320,
       "summary": "실제 플레이에서 자주 뜨는데 사실 조각이 하나도 없던 사건 마흔두 개에 층을 붙인다(S4-B). 2026-12-13 같은 장면에서 보는 힘(by)과 처지(k)에 따라 보이는 것이 다르다. 눈치 단계(lv2)까지 본 사람에게만 열리는 선택지가 붙는다. factpatch.js 뒤에 실려 G.FACTPATCH에 합쳐진다.",
       "registrations": [],
@@ -21793,11 +21801,11 @@
     {
       "path": "data/factpatch4d.js",
       "category": "data",
-      "bytes": 57419,
+      "bytes": 57422,
       "domains": [
         "events"
       ],
-      "sha256": "15ecd59edcc1e9472d6e0081f90b80c74e6b0009fe0b6b9c08b4e21badc03f5d",
+      "sha256": "9988eeb710dd02560e137b5319253e1dd5748341bfcc1be4831879dd330cd578",
       "lines": 226,
       "summary": "실제 플레이에서 자주 뜨는데 사실 조각이 하나도 없던 사건 마흔하나에 층을 붙인다(A4). 같은 장면도 읽는 힘(by)과 처지(k)에 따라 보이는 것이 다르다. 단서를 본 사람에게만 선택지가 하나 더 열린다. factpatch.js 뒤에 실려 G.FACTPATCH에 합쳐진다.",
       "registrations": [],
@@ -21923,9 +21931,9 @@
     {
       "path": "data/foresight_b3.js",
       "category": "data",
-      "bytes": 18425,
+      "bytes": 18416,
       "domains": [],
-      "sha256": "b9e5baa850bbb81c0b3ce087d0be240dca95857f5f9433b08c2b542f295ad8ac",
+      "sha256": "24c6fe8c771ae4430be1c8b37c1c8e11a67c6d383b84d713075376aedac76c70",
       "lines": 181,
       "summary": "23단계 예견 문장 3묶음. 형식은 foresight_b1.js 머리말.",
       "registrations": [],
@@ -21955,9 +21963,9 @@
     {
       "path": "data/foresight_b5.js",
       "category": "data",
-      "bytes": 32252,
+      "bytes": 32254,
       "domains": [],
-      "sha256": "95e67471bf242933dfbfb04b5a450bb7493e419ae18b7fa9ef07efcb362f63e4",
+      "sha256": "36177d6210d64954d7f1599633ff8e09e6ee3a11c49b61b349dfac2a313c48f8",
       "lines": 302,
       "summary": "23단계 예견 문장 5묶음. 형식은 foresight_b1.js 머리말.",
       "registrations": [],
@@ -22091,9 +22099,9 @@
     {
       "path": "data/heirbook.js",
       "category": "data",
-      "bytes": 11198,
+      "bytes": 11232,
       "domains": [],
-      "sha256": "6964e76ea691f4d4ed8bcb90c5ca14c0131c7a3ade0567764d031e48daa1d33c",
+      "sha256": "05d16faec9157883e4ab842cc87ccb6010b08e0af95f02724e1dc4f4890ae761",
       "lines": 57,
       "summary": "19단계: 명문의 자제(장로의 손주·가주의 자식·마교 교주의 혈통 등). src '명문', need.heir(engine/talent.js의 isHeir). 집안이 영약을 먹여 키우고, 어른이 직접 가르치고, 후계를 다투고, 귀한 몸이라 노림을 받는다.",
       "registrations": [],
@@ -22301,7 +22309,7 @@
       "category": "data",
       "bytes": 31609,
       "domains": [],
-      "sha256": "ad82bebe01b38f036426d1bfdfa8ea9785c163bc17bc698d74dd6f9682cc3636",
+      "sha256": "3b2028be03d3e5bdf7c3596a352bf9a7bb145629afb2a085d65486d7495adc9c",
       "lines": 107,
       "summary": "10단계 개정 2 사건 묶음. 규칙: docs/p10-engine.md 9장. 문법은 7단계(docs/p7-events.md 3장)와 같다. src 갈래: 놀이(6~14세), 생업(need.career), 표행, 약탈(흑도 소속), 세력(내 세력), 강호(활동 범위 지방 이상), 낭인 새 효과: men±n 수하 머릿수, ",
       "registrations": [],
@@ -22502,7 +22510,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 485
+          "order": 487
         }
       ]
     },
@@ -22575,7 +22583,7 @@
       "category": "data",
       "bytes": 55542,
       "domains": [],
-      "sha256": "b97f5f362ed1687317b3e11726363de16e58f85976f511fe182fa0ebf7416d6a",
+      "sha256": "c1c3cb97fcd263096f5766a8f8e96aaf686b55286d9067b1fbe52034fb03c375",
       "lines": 260,
       "summary": "사건 묶음 3: 볼륨 확장(docs/p10-engine.md 9-24). 문법은 7단계(docs/p7-events.md 3장)·lifebook.js와 같다. 경지마다 맞는 일이 따로 있다: need.realm으로 범인·삼류의 생계, 이류·일류의 강호 일, 절정 이상의 무림 대사를 나눴다. 갈림길은 되도록 셋: 힘으로·꾀로",
       "registrations": [],
@@ -24040,7 +24048,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 495
+          "order": 497
         }
       ]
     },
@@ -24056,7 +24064,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 496
+          "order": 498
         }
       ]
     },
@@ -24072,7 +24080,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 497
+          "order": 499
         }
       ]
     },
@@ -24088,7 +24096,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 498
+          "order": 500
         }
       ]
     },
@@ -24104,7 +24112,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 499
+          "order": 501
         }
       ]
     },
@@ -24120,7 +24128,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 500
+          "order": 502
         }
       ]
     },
@@ -24136,7 +24144,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 501
+          "order": 503
         }
       ]
     },
@@ -24152,7 +24160,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 502
+          "order": 504
         }
       ]
     },
@@ -24168,7 +24176,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 503
+          "order": 505
         }
       ]
     },
@@ -24184,7 +24192,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 504
+          "order": 506
         }
       ]
     },
@@ -24200,7 +24208,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 505
+          "order": 507
         }
       ]
     },
@@ -24216,7 +24224,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 506
+          "order": 508
         }
       ]
     },
@@ -24232,7 +24240,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 507
+          "order": 509
         }
       ]
     },
@@ -24248,7 +24256,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 508
+          "order": 510
         }
       ]
     },
@@ -24264,7 +24272,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 510
+          "order": 512
         }
       ]
     },
@@ -24280,7 +24288,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 509
+          "order": 511
         }
       ]
     },
@@ -24296,7 +24304,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 511
+          "order": 513
         }
       ]
     },
@@ -24312,7 +24320,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 512
+          "order": 514
         }
       ]
     },
@@ -24328,7 +24336,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 513
+          "order": 515
         }
       ]
     },
@@ -24344,7 +24352,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 514
+          "order": 516
         }
       ]
     },
@@ -24360,7 +24368,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 515
+          "order": 517
         }
       ]
     },
@@ -24376,7 +24384,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 516
+          "order": 518
         }
       ]
     },
@@ -24392,7 +24400,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 517
+          "order": 519
         }
       ]
     },
@@ -25778,49 +25786,49 @@
     {
       "path": "docs/ev-ledger/bonds.tsv",
       "category": "configuration",
-      "bytes": 38122,
+      "bytes": 38241,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/child.tsv",
       "category": "configuration",
-      "bytes": 117766,
+      "bytes": 118094,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/road.tsv",
       "category": "configuration",
-      "bytes": 158625,
+      "bytes": 159014,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/sapa.tsv",
       "category": "configuration",
-      "bytes": 112256,
+      "bytes": 112498,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/sect.tsv",
       "category": "configuration",
-      "bytes": 98283,
+      "bytes": 98548,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/self.tsv",
       "category": "configuration",
-      "bytes": 111792,
+      "bytes": 112080,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/tradea.tsv",
       "category": "configuration",
-      "bytes": 281042,
+      "bytes": 281662,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/tradeb.tsv",
       "category": "configuration",
-      "bytes": 340741,
+      "bytes": 341457,
       "domains": []
     },
     {
@@ -28573,9 +28581,9 @@
     {
       "path": "docs/v2-economy.md",
       "category": "document",
-      "bytes": 8422,
+      "bytes": 8400,
       "domains": [],
-      "sha256": "a4c476e431f6b25655afa87cd5b5540ecb1bbdbe329442d0c69f4a16f3d26f62",
+      "sha256": "d0850f812f4c7e5b6362d8f3cc537c13461d692ed6182a7669b2450dfa50b19a",
       "lines": 85,
       "title": "강호의 경제",
       "summary": "가게, 가방, 선물, 시세가 어떻게 이어지는지 적는다. 자료는 `v2/data/goods.js`, 엔진은 `v2/engine/economy.js`·`bag.js`·`econtale.js`, 화면은 `v2/market.js`에 있다.",
@@ -28594,12 +28602,12 @@
     {
       "path": "docs/v2-elixirs-beasts.md",
       "category": "document",
-      "bytes": 92620,
+      "bytes": 97212,
       "domains": [
         "cultivation"
       ],
-      "sha256": "3fd60ad17c24759f146d7f2b8e95f0a445ff56ac6aa93a0ac618668d214bcb44",
-      "lines": 525,
+      "sha256": "9c6e2c0413dfede1fe03ed16b236989004b7218549dca20d52b0ca3f7a7758d8",
+      "lines": 568,
       "title": "ver 2 영약, 영물, 방술",
       "summary": "이 문서는 영약과 그것을 빚는 곳, 영물과 맹수와 신수, 짐승을 길들이는 일, 부적·강시·고독 같은 방술을 다룬다. 영약 하나를 먹을 때 얼마를 받는지는 [v2-realms.md](v2-realms.md) 5절 「영약을 받는 몫」이 정했고 엔진에 들어가 있다. 이 문서는 그 규칙을 바꾸지 않는다. 그 바깥, 곧 약이 어디서 와서 누구 손을 거쳐 누구 입에 ",
       "role": "design-reference",
@@ -28615,6 +28623,7 @@
         "1-6. 문파가 영약을 내리는 규칙",
         "1-7. 영약을 둘러싼 사람들",
         "1-8. 극품의 장부",
+        "1-9. 게임에서 영약이 나오는 자리 (2026-12-25)",
         "2. 영물",
         "2-1. 연수와 강함",
         "2-2. 종류",
@@ -29998,7 +30007,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 520
+          "order": 522
         }
       ]
     },
@@ -30178,7 +30187,7 @@
       "domains": [
         "organizations"
       ],
-      "sha256": "e065890d9208bee1f11b8a5beb19b6c65883c56aafeaf01ed7264f1b3793909c",
+      "sha256": "40d627864ebdd408bafb6b6968a444e16d64f0689fc625d811152bb719389cff",
       "lines": 455,
       "summary": "거둔 사람·하위 세력·영역·용모가 맺는 인연(T39~T43·T46, 2026-12-08). LIFE.BD 1. 뒤탈(T41): 수하로 들이기 전에 그 사람의 사정이 말 한 줄로 보인다. 관상(특성)이나 수읽기가 밝으면 또렷하게, 아니면 흐릿하게. 사정은 들일 때 정해지고(n.bag) 몇 해 뒤 그대로 돌아온다: 쫓기는 몸",
       "registrations": [
@@ -30285,7 +30294,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 476
+          "order": 478
         }
       ]
     },
@@ -30558,9 +30567,9 @@
     {
       "path": "engine/fit.js",
       "category": "code",
-      "bytes": 78791,
+      "bytes": 78859,
       "domains": [],
-      "sha256": "088d0a0b85bb3098f1fa033903d33c72007483b58e0e1c30de297b826198f00f",
+      "sha256": "fbe20a41176859da18145384471c599ff88a3eb03cbe3f8452d24cb3b9fd14b9",
       "lines": 609,
       "summary": "20단계 맞춤 사건(docs/p20-fit.md). life.js가 LIFE.E의 함수를 연결 지점에서 부른다. 1 떠날 곳에 까닭을 붙인다  2 다친 몸의 일  3 소속에 맞는 일(낮은 직위)  4 사문과 이웃 세력의 사이  5 맺은 인연의 첫 후속 한 생 안에서 같은 문장을 되도록 다시 쓰지 않는다",
       "registrations": [
@@ -30873,7 +30882,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 480
+          "order": 482
         }
       ]
     },
@@ -30898,12 +30907,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1410600,
+      "bytes": 1410970,
       "domains": [
         "life"
       ],
-      "sha256": "4db20810f1cd7fa8275bc5e7635625fea9b06401d9077410b2854a5fb1dfb07d",
-      "lines": 10918,
+      "sha256": "5238a63bfe8a44d8ea2dda8456e392091c1ab6d78ec5d5c521b3d97a5353c279",
+      "lines": 10919,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -31338,7 +31347,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 518
+          "order": 520
         }
       ]
     },
@@ -31354,7 +31363,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 519
+          "order": 521
         }
       ]
     },
@@ -31557,7 +31566,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 478
+          "order": 480
         }
       ]
     },
@@ -31728,7 +31737,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 479
+          "order": 481
         }
       ]
     },
@@ -31841,19 +31850,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 482
+          "order": 484
         }
       ]
     },
     {
       "path": "engine/talent.js",
       "category": "code",
-      "bytes": 93992,
+      "bytes": 94086,
       "domains": [
         "cultivation"
       ],
-      "sha256": "b12ea693a3c14261ca448ccf1ad2405017d0104a882cde85fb65d8f5e540ce4e",
-      "lines": 819,
+      "sha256": "a1dfb4ce09178a58596f9a38144fcad7c479adbc163edaa1ce9ddb3aa81e0f18",
+      "lines": 821,
       "summary": "19단계: 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성(docs/p19-talent.md). life.js가 LIFE.T의 함수를 연결 지점에서 부른다. 데이터: data/talentbook.js(새 재능·체질 보강), data/signature.js(사문 과정) ---------- 2-1 재능의 그릇: 자질이 ",
       "registrations": [
         "T"
@@ -31909,7 +31918,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 477
+          "order": 479
         }
       ]
     },
@@ -33052,6 +33061,16 @@
       "registrations": []
     },
     {
+      "path": "tools/audit_pills.cjs",
+      "category": "tool",
+      "bytes": 8115,
+      "domains": [],
+      "sha256": "6eb49280e1af0c896ae583b00b00150eb3c23fde5cd6ed8cca91d673d2080d92",
+      "lines": 63,
+      "summary": "한 생에 상급·최상급 영약이 몇 번, 어디서 들어오는지 잰다. 결과는 docs/v2-elixirs-beasts.md 1-9절의 표가 된다. 실행: node tools/audit_pills.cjs [시작점마다 생 수] [--greedy] [--base 다른 checkout 경로] [--from 씨앗 자리] [--start ",
+      "registrations": []
+    },
+    {
       "path": "tools/audit_pungmo.js",
       "category": "tool",
       "bytes": 3146,
@@ -33522,10 +33541,10 @@
     {
       "path": "tools/check_economy.cjs",
       "category": "tool",
-      "bytes": 20014,
+      "bytes": 21111,
       "domains": [],
-      "sha256": "bcc9593f49cecd000157016732b5e6f40b98d6b4922dde180cc2f177b18e6e02",
-      "lines": 108,
+      "sha256": "acd39f8290b40cfa757c4f062aac340bbbdb3e8fda2a2df10dab49d7bb6b4378",
+      "lines": 116,
       "summary": "강호의 경제 검사(docs/v2-economy.md 7절). 실행: node tools/check_economy.cjs [생 수=12] [--show] 1 자료 · 2 같은 고을에서 사고팔아 남는 구멍 · 3 산지와 사건이 값에 드러나는가 · 4 사서 담고 먹고 입고 맡기고 갚고 선물하는 길 · 5 약재 길 대본의 모든 ",
       "registrations": []
     },
@@ -35566,7 +35585,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 483
+          "order": 485
         }
       ]
     },
@@ -35584,7 +35603,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 484
+          "order": 486
         }
       ]
     },
@@ -35604,7 +35623,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 523
+          "order": 525
         }
       ]
     },
@@ -35620,7 +35639,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 488
+          "order": 490
         }
       ]
     },
@@ -35636,7 +35655,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 487
+          "order": 489
         }
       ]
     },
@@ -35654,7 +35673,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 521
+          "order": 523
         }
       ]
     },
@@ -35670,7 +35689,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 524
+          "order": 526
         }
       ]
     },
@@ -35688,7 +35707,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 522
+          "order": 524
         }
       ]
     },
@@ -35704,7 +35723,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 486
+          "order": 488
         }
       ]
     },
@@ -35738,7 +35757,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 490
+          "order": 492
         }
       ]
     },
@@ -35754,7 +35773,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 494
+          "order": 496
         }
       ]
     },
@@ -36584,7 +36603,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 489
+          "order": 491
         }
       ]
     },
@@ -36675,9 +36694,9 @@
     {
       "path": "v2/data/goods.js",
       "category": "data",
-      "bytes": 32729,
+      "bytes": 32797,
       "domains": [],
-      "sha256": "bc9756cd4a969812a8405f078cd65ab4146cf3ca5dc22226c35e9e195c4fae95",
+      "sha256": "779280480305c869944729998ff1fbe946f11f6b8bdf34dc24b576f6e63e0473",
       "lines": 184,
       "summary": "강호의 물건과 물길. 설계와 근거: docs/v2-economy.md 2절(산지·길·쥔 세력), 물건 값의 눈금은 docs/v2-arms.md와 docs/v2-elixirs-beasts.md를 따른다. 길(ECON_LANES): run은 산지에서 먼 쪽으로 늘어놓은 지방이다. 뒤로 갈수록 비싸고, 적히지 않은 지방은 가장",
       "registrations": [],
@@ -37209,6 +37228,22 @@
       ]
     },
     {
+      "path": "v2/data/pill_envy.js",
+      "category": "data",
+      "bytes": 6648,
+      "domains": [],
+      "sha256": "9b04b60e31cc1fc342e5d681205c96fb15e9276b6f7daa91f33ad1e0e1a803ad",
+      "lines": 97,
+      "summary": "최상급 영약을 받은 뒤 찾아오는 사람(2026-12-25). 실행은 v2/engine/pill_envy.js, 대본 쓰는 법은 docs/lead-events.md 5절. 최상급은 후계자의 대표 영단과 전설 고수의 무덤에서만 나온다(docs/v2-elixirs-beasts.md 1-9절). 받은 해가 지나면 그것을 못 받은",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 472
+        }
+      ]
+    },
+    {
       "path": "v2/data/relations.js",
       "category": "data",
       "bytes": 30022,
@@ -37352,7 +37387,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 472
+          "order": 474
         }
       ]
     },
@@ -37427,7 +37462,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 475
+          "order": 477
         }
       ]
     },
@@ -37452,9 +37487,9 @@
     {
       "path": "v2/engine/economy.js",
       "category": "code",
-      "bytes": 73800,
+      "bytes": 73804,
       "domains": [],
-      "sha256": "5758c5459c02ee45867244b733204330910fead44072976ed316c6f1e1887083",
+      "sha256": "a38588263c7a4720086102911e9704992cb01fa43abbe21fc686f0e9b8f80fe8",
       "lines": 449,
       "summary": "강호의 경제(LIFE.ECON): 물길과 시세, 가게마다 다른 일, 사람이 남기는 기억. 설계와 근거: docs/v2-economy.md. 자료: v2/data/goods.js, 이야기 대본: v2/data/econ_story.js 화면에는 { market: 상태 }를 내고 고른 행동 { a, i, … }을 돌려받는다(u",
       "registrations": [
@@ -37500,7 +37535,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 474
+          "order": 476
         }
       ]
     },
@@ -37614,6 +37649,22 @@
       ]
     },
     {
+      "path": "v2/engine/pill_envy.js",
+      "category": "code",
+      "bytes": 4572,
+      "domains": [],
+      "sha256": "3f318a6450ec6ed065b61345870216732210e6563444d33c2ea9f3c8bc39fb47",
+      "lines": 44,
+      "summary": "최상급 영약을 받은 뒤의 시샘(2026-12-25). 대본은 v2/data/pill_envy.js, 까닭은 docs/v2-elixirs-beasts.md 1-9절. 받은 해가 지나면 한 생에 한 번씩, 그 약을 바라던 사람이 찾아온다. 차례는 v2/engine/heir.js의 줄(k: 'heir')을 함께 쓴다.",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 473
+        }
+      ]
+    },
+    {
       "path": "v2/engine/reach.js",
       "category": "code",
       "bytes": 18283,
@@ -37689,19 +37740,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 473
+          "order": 475
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 396897,
+      "bytes": 397011,
       "domains": [
         "presentation"
       ],
-      "sha256": "b76fe117f5bb532f58ba2595b5ca3c6b3369a94173c0010837b0b4b3f4b5a6f5",
-      "lines": 3178
+      "sha256": "52b25774874a261ac6c1bc364e6535a29efecad7dd4bb988b08cadff61bace7c",
+      "lines": 3180
     },
     {
       "path": "v2/leadtalk.js",
@@ -37715,7 +37766,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 491
+          "order": 493
         }
       ]
     },
@@ -37731,7 +37782,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 492
+          "order": 494
         }
       ]
     },
@@ -37747,7 +37798,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 493
+          "order": 495
         }
       ]
     },
@@ -37763,7 +37814,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 525
+          "order": 527
         }
       ]
     },
@@ -37799,7 +37850,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 481
+          "order": 483
         }
       ]
     },
@@ -37817,7 +37868,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 526
+          "order": 528
         }
       ]
     },
@@ -43310,6 +43361,18 @@
     {
       "source": "v2/index.html",
       "target": "v2/engine/heir.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/pill_envy.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/pill_envy.js",
       "kind": "script-src",
       "exists": true
     },

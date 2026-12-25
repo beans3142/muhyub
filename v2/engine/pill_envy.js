@@ -3,16 +3,18 @@
 (function (G) {
 'use strict';
 const LIFE = G.LIFE, LV = LIFE && LIFE.LEV, H = LIFE && LIFE.HEIR, I = () => LIFE._in; if (!LV || !H || !G.PILL_ENVY) return;
-const YARD = { bandit: '산채 마당', beggar: '다리 밑 공터', gang: '뒷마당' }, BG = { clan: 'manor', sect: 'sect', bandit: 'mountain', beggar: 'market', demon: 'palace' };
+const YARD = { bandit: '산채 마당', beggar: '다리 밑 공터', gang: '뒷마당' }, BG = { clan: 'manor2', sect: 'sect', bandit: 'mountain', beggar: 'river', demon: 'palace' };
 const HEAD = { clan: '가주', gang: '방주', bandit: '채주', beggar: '방주', demon: '교주', sect: '장문인' };
 const busy = P => !!(P.jail || P.captivity || P.closed || P.plan === '폐관' || P.hurt >= 3 || P.chain && P.chain.id === 'war');
+// 문의 마당에서 벌어지는 일이라 제 문의 땅에 있을 때만 온다. 바깥에 나가 있으면 돌아온 해로 미뤄진다
+const inHouse = (P, f) => !f.at || P.place === f.at || (f.places || []).includes(P.place);
 const year0 = H.year, scene0 = H.scene;
 H.year = function (P) {
   year0(P);
   if (busy(P) || P.v2.queue.some(q => q.k === 'heir')) return;
   const put = s => P.v2.queue.push({ k: 'heir', s, y: P.year, mo: Math.min(12, Math.max(P.month || 1, 3) + Math.floor(P.R() * 6)) });
   const T = P.flags.topPill, B = P.flags.tombPill;
-  if (T && T.done && T.done < P.year && !T.envy && H.is(P)) return put('envy');
+  if (T && T.done && T.done < P.year && !T.envy && H.is(P) && inHouse(P, LIFE.facDef(P.member.fid))) return put('envy');
   if (B && B.y < P.year && !B.envy && !LIFE.gateIn(P)) put('envyTomb'); // 산문 안에 있는 동안에는 오지 않는다. 나온 해에 만난다
 };
 // 같은 문의 또래 가운데 그 약을 바랄 만한 사람. 있는 사람부터 찾는다
@@ -27,7 +29,7 @@ H.scene = function* (P, q, mo) {
   if (q.s !== 'envy' && q.s !== 'envyTomb') { yield* scene0(P, q, mo); return; }
   if (busy(P)) return; P.month = mo; const i = I();
   if (q.s === 'envy') {
-    const f = P.member && LIFE.facDef(P.member.fid), T = P.flags.topPill; if (!f || !H.is(P) || T.envy) return;
+    const f = P.member && LIFE.facDef(P.member.fid), T = P.flags.topPill; if (!f || !H.is(P) || !T || T.envy || !inHouse(P, f)) return;
     T.envy = P.year; const n = peer(P, f), younger = (n.rels || []).some(r => ['사제', '사매'].includes(r)) || !(n.rels || []).some(r => ['사형', '사저'].includes(r)) && f.lad === 'sect' && n.age < P.age;
     const out = yield* LV.script(P, Object.assign({}, G.PILL_ENVY.heir, { bg: BG[f.lad] || 'manor' }), { n, vars: { foe: n.name, pill: H.pill(f), head: HEAD[f.lad] || '어른', word: H.word(f), yard: YARD[f.lad] || '연무장' }, tags: younger ? ['손아래'] : [] });
     if (!P.alive || n.alive === false) return;
