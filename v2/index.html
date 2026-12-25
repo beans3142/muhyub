@@ -407,6 +407,11 @@ body{background:var(--bg);color:var(--ink)}
 /* 기록(지난 일) */
 .feed{background:var(--paper)}
 .yh{background:var(--paper)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
+.yh{display:flex;align-items:baseline;gap:10px}.yh-b{margin-left:auto;padding:4px 10px;border:1px solid #a78b5d88;border-radius:3px;background:none;color:inherit;font:13px "Noto Sans KR",sans-serif;cursor:pointer}.yh-b:hover,.yh-b:focus-visible{background:#a78b5d33}
+.ybr{list-style:none;margin:0;padding:4px 0 14px}.ybr li{display:flex;gap:16px;padding:5px 0;line-height:1.7}.ybr b{flex:0 1 auto;font-weight:700}.ybr span{color:var(--ink3);flex:1;min-width:0}
+.aim-n{display:block;color:var(--ink3);font:13px/1.6 "Noto Sans KR",sans-serif}
+.yfar{margin:2px 0 8px;color:var(--ink3);font-size:14.5px}.yfar summary{cursor:pointer;padding:4px 0}.yfar p{margin:0;padding:4px 0 4px 16px;line-height:1.8}
+@media(max-width:760px){.ybr li{flex-direction:column;gap:0}}
 .yh small{color:var(--ink3)!important}
 /* 시작 화면 */
 /* 첫 화면(대개편 5-1): 고른 시작점의 풍경 위에 왼쪽 먹빛 판, 오른쪽 아래 설명과 「태어나기」. 나머지는 아래 한 줄로 접어 둔다 */
@@ -575,6 +580,7 @@ body{background:var(--bg);color:var(--ink)}
 .feed .dq{margin:6px 0 6px 2px;padding-left:10px;border-left:2px solid #c9a67a;font-weight:500;font-size:.96em;line-height:1.75}
 .feed .dq .spk{display:inline-block;margin:0 8px 0 0;padding:0 7px;font-size:11px;line-height:1.7;vertical-align:1px;background:#8f2a1d;color:#fbf3e2}
 .feed .dq .dqt{display:inline}
+.feed .ln .spk{display:inline-block;margin:0 7px 0 0;font:700 12px/1.7 "Noto Sans KR",sans-serif;font-style:normal;color:#8f2a1d}
 .feed .dq.me{border-left-color:#7f97ad}.feed .dq.me .spk{background:#2f4a63}
 
 @media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
@@ -1024,6 +1030,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="engine/persona.js?v=my3be67b"></script>
 <script src="engine/worldlife.js?v=my3be67b"></script>
 <script src="engine/worldevents.js?v=my3be67b"></script>
+<script src="engine/cause.js?v=my3be67b"></script>
 <script src="data/wev_core.js?v=my3be67b"></script>
 <script src="data/wev_arc.js?v=my3be67b"></script>
 <script src="data/wev_tie.js?v=my3be67b"></script>
@@ -1366,6 +1373,9 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="v2/data/side/fiend.js?v=my3be67b"></script>
 <script src="v2/data/side/beast.js?v=my3be67b"></script>
 <script src="v2/data/hall/huashan.js?v=my3be67b"></script>
+<script src="v2/data/hall/shaolin.js?v=my3be67b"></script>
+<script src="v2/data/hall/namgung.js?v=my3be67b"></script>
+<script src="v2/data/hall/tang.js?v=my3be67b"></script>
 <script src="v2/engine/side.js?v=my3be67b"></script>
 <script src="v2/engine/hall.js?v=my3be67b"></script>
 <script src="v2/data/contact.js?v=my3be67b"></script>
@@ -1381,6 +1391,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="v2/engine/yongbong.js?v=my3be67b"></script>
 <script src="v2/engine/evtax.js?v=my3be67b"></script>
 <script src="v2/engine/chapters.js?v=my3be67b"></script>
+<script src="v2/engine/aim.js?v=my3be67b"></script>
 <script src="engine/consent.js?v=my3be67b"></script>
 <script src="engine/talkturn.js?v=my3be67b"></script>
 <script src="engine/record.js?v=my3be67b"></script>
@@ -1400,6 +1411,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="v2/market.js?v=my3be67b"></script>
 <script src="v2/outing.js?v=my3be67b"></script>
 <script src="v2/chapter.js?v=my3be67b"></script>
+<script src="v2/annals.js?v=my3be67b"></script>
 <script src="data/say/dajeong.js?v=my3be67b"></script>
 <script src="data/say/dangcha.js?v=my3be67b"></script>
 <script src="data/say/gojip.js?v=my3be67b"></script>
@@ -1435,6 +1447,7 @@ const HOME_TAB = '인물'; // 인물첩 첫 장
 const TABS = [[HOME_TAB, 'S'], ['몸과 재주', 'B'], ['무공', 'K'], ['인연', 'R'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
 const P_ = () => Game.P;
 // 평소에는 기록이 보이고, 사건(갈림길·결과)이 오면 장면과 대화창이 뜬다. 장면 중에도 기록을 잠깐 볼 수 있다(historyOpen)
+const annOpen = new Set(); // 펼쳐 둔 지난 해(v2/annals.js)
 let historyOpen = false, lastCur = null, lastAskQ = null;
 const STORY_TAB = '이야기', isMobile = () => isPhone(); // 폰은 「이야기」 탭과 정보 탭을 한 번에 하나씩 화면 전체로(2026-12-06 사용자: 그림이 잘 안 보이고 탭 이동이 어렵다)
 const tabList = () => isMobile() ? [[STORY_TAB, 'T'], ...TABS] : TABS;
@@ -1989,12 +2002,17 @@ function story() {
   const rAt = {}; for (const r of results) (rAt[r.at] = rAt[r.at] || []).push(r);
   let h = from > 0 ? `<button class="more" id="more">앞의 ${L.yearsWord(from)} 더 보기</button>` : '';
   for (const c of cards.slice(from)) {
-    h += `<div class="yh">${ageText(c.age)}<small>${esc(L.atText({ place: c.place }))}</small></div>`;
-    const withIdx = c.lines.map(l => Object.assign({}, l, { __i: ++idx }));
-    for (const l of byMonth(withIdx)) {
+    const yk = c.year, past = c !== cards[cards.length - 1], open = !past || annOpen.has(yk);
+    h += `<div class="yh">${ageText(c.age)}<small>${esc(L.atText({ place: c.place }))}</small>${past ? `<button type="button" class="yh-b" data-year="${yk}" aria-expanded="${open}">${open ? '접기' : '이 해를 다 읽는다'}</button>` : ''}</div>`;
+    if (!open) { idx += c.lines.length; const br = ANNALS.brief(byMonth(c.lines)); h += `<ul class="ybr">${br.length ? br.map(x => `<li><b>${esc(x.t)}</b>${x.did.length ? `<span>${esc(x.did[x.did.length - 1])}</span>` : ''}</li>`).join('') : '<li><span>별일 없이 지나갔다.</span></li>'}</ul>`; continue; }
+    const withIdx = c.lines.map(l => Object.assign({}, l, { __i: ++idx })), far = withIdx.filter(l => ANNALS.far(l, t => dgNear(P, t)));
+    if (far.length) h += `<details class="yfar"><summary>그해 강호에 돌던 소식</summary>${far.map(l => `<p>${esc(plain(l.t))}</p>`).join('')}</details>`;
+    let lastM = '';
+    for (const l of byMonth(withIdx.filter(l => !far.includes(l)))) {
       const li = l.__i;
       const f = /bond|big|ok|ng|act|path/.test(l.cls || '') || !l.cls ? fm.find(([n]) => plain(l.t).includes(n)) : null;
-      h += `<div class="ln ${LC(l.cls)}"><span class="m">${l.m ? moWord(l.m) : ''}</span><span class="tx">${f ? imgTag(npcFace(f[1], P)) : itemTag(logItemArt(plain(l.t)))}<span>${/["“]/.test(l.t) ? dlg(inQ(l.t), dlgCtx([nameText(P), ...fm.map(x => x[0])])) : l.t}</span></span></div>`;
+      const mw = l.m ? moWord(l.m) : '', sq = plain(l.t).match(/^([가-힣?]{1,12})\. (["“][^"”]+["”])$/), pq = l.cls === 'pick' && /^▸ ["“]/.test(plain(l.t));
+      h += `<div class="ln ${LC(l.cls)}"><span class="m">${mw === lastM ? '' : (lastM = mw)}</span><span class="tx">${f ? imgTag(npcFace(f[1], P)) : itemTag(logItemArt(plain(l.t)))}<span>${sq ? `<i class="spk">${esc(sq[1])}</i>${esc(sq[2])}` : pq ? esc(plain(l.t)) : /["“]/.test(l.t) ? dlg(inQ(l.t), dlgCtx([nameText(P), ...fm.map(x => x[0])])) : l.t}</span></span></div>`;
       for (const r of rAt[li] || []) if (r.deltas.length && r !== (cur && cur.r)) h += talesHTML(talesOf(r), true);
     }
   }
@@ -2158,6 +2176,7 @@ function tSum() {
     ${row('고을', esc(L.atText(P)) + (P.place !== P.home && P.home ? ' · 객지' : ''))}
     ${row('몸', bodyText(P), P.hurt || P.poison ? 'bad' : '', w && w.tip)}
     ${row('살림', esc(L.READ ? L.READ.purse(P.wealth) : L.money(P.wealth)))}
+    ${(v => v ? row('뜻', `${esc(v.t)}${v.near ? `<small class="aim-n">${esc(v.near)}</small>` : ''}`) : '')(L.AIM && L.AIM.view(P))}
     ${P.age < 15 || !P.flags ? '' : row('요즘', `${esc(pn.t)}<button type="button" id="pnowB">${redo ? '다음 해에 앞날을 다시 정한다 · 그만두기' : '앞날을 다시 정하기'}</button>`, '', pn.tip)}
   </dl></div>`;
 }
@@ -3204,6 +3223,7 @@ function sheetDock() { if (!isPhone()) return; const h = Math.round($('info').ge
 if (window.ResizeObserver) { const ro2 = new ResizeObserver(() => sheetDock()); ro2.observe($('info')); }
 addEventListener('resize', () => { if (!P_() || $('life').classList.contains('hide')) return; if (!isMobile() && tab === STORY_TAB) tab = HOME_TAB; if (isMobile() && tab === HOME_TAB && cur) tab = STORY_TAB; layoutTab(); tabs(); pane(); story(); sheetDock(); });
 // 「그림」: 대화창을 잠시 내려 그림만 본다. 아무 곳이나 누르면 대화창이 돌아온다(그 누름으로 장을 넘기지 않는다)
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.yh-b'); if (!b) return; const y = +b.dataset.year, fd = $('feed'), top = b.getBoundingClientRect().top; annOpen.has(y) ? annOpen.delete(y) : annOpen.add(y); stick = false; story(); const n = fd.querySelector(`[data-year="${y}"]`); if (n) { fd.scrollTop += n.getBoundingClientRect().top - top; n.focus({ preventScroll: true }); } });
 document.addEventListener('click', e => { const gm = e.target.closest && e.target.closest('.gapMore'); if (!gm) return; e.stopPropagation(); e.preventDefault(); historyOpen = true; $('life').classList.remove('peek'); story(); }, true);
 document.addEventListener('click', e => { if (!$('life').classList.contains('peek') || e.target.closest('#peekBtn')) return; $('life').classList.remove('peek'); e.stopPropagation(); e.preventDefault(); }, true);
 // 손가락 기기의 풀이(data-tip): 누르면 그 자리 위에 뜨고, 다른 곳을 누르면 사라진다

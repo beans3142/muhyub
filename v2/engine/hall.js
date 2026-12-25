@@ -20,7 +20,7 @@ function castOf(P, s, slot) {
   const l = (H.cast[s.fid] || {})[slot] || [];
   for (const d of l) {
     const a = P.year - d.born; if (a < d.age[0] || a > d.age[1] || d.till && P.year >= d.till) continue;
-    if (d.gen === gen(P) && a >= P.age) continue; // 나를 사형이라고 부를 사람은 나보다 어려야 한다
+    if ((d.kin || d.gen === gen(P)) && a >= P.age) continue; // 나를 사형이라고 부를 사람은 나보다 어려야 한다
     const b = bondOf(P, d); if (b && (b.alive === false || b.gone || b.captive || (b.rels || []).some(r => NEAR.includes(r)))) continue;
     if (d.v2id && !LV.ctx(P, d.v2id, b).aliveP(d.v2id)) continue;
     return d;
@@ -29,9 +29,12 @@ function castOf(P, s, slot) {
 }
 const who = (P, s, d) => { const b = bondOf(P, d) || (d.v2id && LV.peer(d.v2id) ? V2.meetPeer(P, LV.PERSON[d.v2id], '아는 사람') : null), T = S.st(P), key = 'hall:' + d.key; if (b) { T.n[key] = b; return b; } return S.who(P, { id: 'hall', cast: { [d.key]: Object.assign({ fid: s.fid }, d) } }, d.key); };
 // 배분에 맞는 부름말. 그 사람이 나를 부르는 말
-const callBy = (P, d) => { if (!d || d.gen == null) return ''; const f = P.sex === 'f', k = d.gen - gen(P); return I().isHead(P) ? '장문인' : k <= 0 ? (f ? '사저' : '사형') : k === 1 ? '사숙' : '사숙조'; };
+// 세가 사람(kin)은 배분이 아니라 집안 촌수로 부른다
+const callBy = (P, d) => { if (d && d.kin) { const f = P.sex === 'f', g = P.age - (P.year - d.born) > 20; return g ? (f ? '당고모님' : '당숙') : d.sex === 'f' ? (f ? '언니' : '오라버니') : f ? '누님' : '형님'; } if (!d || d.gen == null) return ''; const f = P.sex === 'f', k = d.gen - gen(P); return I().isHead(P) ? '장문인' : k <= 0 ? (f ? '사저' : '사형') : k === 1 ? '사숙' : '사숙조'; };
 const ready = (P, s, seat) => !!s.seat[seat] && P.year >= s.y[0] && P.year <= s.y[1] && s.who.every(k => castOf(P, s, k));
-H.can = (P, s) => { const seat = H.seat(P); return !!seat && !!P.member && P.member.fid === s.fid && gen(P) <= 3 && LIFE.indoors(P) && !busy(P) && ready(P, s, seat); };
+// 산문 안에 있는가. 세가(house)는 산문이 없으니 본가가 있는 고을에 머무는 식구면 된다
+const inHouse = (P, s) => LIFE.indoors(P) || !!(s.house && P.member && !['고용', '객경'].includes(P.member.kind) && P.place === (LIFE.facDef(P.member.fid) || {}).at);
+H.can = (P, s) => { const seat = H.seat(P); return !!seat && !(P.member.kind === '속가' && seat !== '제자') /* 속가제자는 절의 일을 맡거나 정하는 자리에 없다 */ && !!P.member && P.member.fid === s.fid && gen(P) <= 3 && inHouse(P, s) && !busy(P) && ready(P, s, seat); };
 H.year = function (P) {
   if (!P.v2 || !P.alive) return; const T = st(P);
   if (P.year - T.last < GAP || P.v2.queue.some(q => q.k === 'hall') || LIFE.DIR && LIFE.DIR.tale(P)) return;
@@ -50,7 +53,7 @@ const play = function* (P, s, L, src, main) {
 };
 H.scene = function* (P, q, mo) {
   const s = BY[q.id]; if (!s || !P.alive) return; const T = st(P);
-  if (q.part) { const L = T.log.find(x => x.id === s.id); if (!L || L.tags.includes('죽음') || !P.member || P.member.fid !== s.fid || busy(P) || !LIFE.indoors(P)) return; P.month = mo; yield* play(P, s, L, s.later, s.later.n); return; }
+  if (q.part) { const L = T.log.find(x => x.id === s.id); if (!L || L.tags.includes('죽음') || !P.member || P.member.fid !== s.fid || busy(P) || !inHouse(P, s)) return; P.month = mo; yield* play(P, s, L, s.later, s.later.n); return; }
   if (q.y !== P.year || !H.can(P, s)) return; // 그사이 산문을 나섰거나 자리가 바뀌었으면 다음 해에 다시 본다
   const seat = H.seat(P), e = s.seat[seat], L = { id: s.id, y: P.year, seat, tags: ['자리:' + seat], cast: {} };
   for (const k of s.who) L.cast[k] = castOf(P, s, k);

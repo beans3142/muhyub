@@ -25,6 +25,8 @@ const css = `
 #leadTalk .lt-next{position:absolute;right:22px;bottom:12px;width:12px;height:12px;border-right:2px solid #d9c08e;border-bottom:2px solid #d9c08e;transform:rotate(45deg);animation:ltNext 1.1s infinite}
 @keyframes ltNext{50%{translate:0 5px;opacity:.5}}
 #leadTalk .lt-opts{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(640px,90vw);display:grid;gap:12px}
+/* 고르는 동안에는 두 사람이 양옆으로 물러서 선택지가 얼굴과 팔을 가리지 않는다 */
+@media(min-width:1100px){#leadTalk.asking .lt-you,#leadTalk.asking .lt-grp{left:max(0px,calc(50% - 900px))}#leadTalk.asking .lt-me,#leadTalk.asking .lt-oth{right:max(-4vw,calc(50% - 900px))}#leadTalk .lt-opts{width:clamp(360px,29vw,560px);left:52%}#leadTalk .lt-you,#leadTalk .lt-grp,#leadTalk .lt-me,#leadTalk .lt-oth{transition:filter .3s,transform .35s,opacity .3s,left .35s,right .35s}}
 #leadTalk .lt-opts button{padding:16px 24px;border:1px solid #a78b5d;border-radius:3px;background:#1d1712ed;color:#fbf3e2;font:19px/1.5 "Gowun Batang",serif;word-break:keep-all;cursor:pointer;animation:ltOpt .3s both;transition:background .12s,color .12s}
 #leadTalk .lt-opts button:hover,#leadTalk .lt-opts button:focus-visible{background:#f3e6c8;color:#241b12;outline:0}
 @keyframes ltOpt{from{opacity:0;translate:0 10px}}
@@ -75,13 +77,13 @@ function play(seg, P) {
   if (seg.bond) { const w = document.createElement('div'); w.className = seg.bond > 0 ? 'warm' : 'cold'; el.append(w); setTimeout(() => w.remove(), 1600); }
   return new Promise(res => {
     let i = -1, asking = false, t0 = Date.now();
-    const done = v => { document.removeEventListener('keydown', key, true); if (el) { el.onclick = null; const o = q('.lt-opts'); if (o) o.remove(); } stop = null; if (seg.end) close(); res(v); };
+    const done = v => { document.removeEventListener('keydown', key, true); if (el) { el.onclick = null; el.classList.remove('asking'); const o = q('.lt-opts'); if (o) o.remove(); } stop = null; if (seg.end) close(); res(v); };
     stop = () => { seg.end = true; done(null); };
     const next = () => {
       if (asking) return; const m = q('.lt-next'); if (m) m.remove();
       while (++i < L0.beats.length) if (show(P, L0.beats[i])) { if (!(i === L0.beats.length - 1 && L0.opts)) { const a = document.createElement('i'); a.className = 'lt-next'; q('.lt-box').append(a); return; } break; }
       if (!L0.opts) return done(null);
-      asking = true; const o = document.createElement('div'); o.className = 'lt-opts';
+      asking = true; el.classList.add('asking'); const o = document.createElement('div'); o.className = 'lt-opts';
       L0.opts.forEach((t, k) => { const b = document.createElement('button'); b.textContent = t; b.style.animationDelay = k * 70 + 'ms'; b.onclick = e => { e.stopPropagation(); if (Date.now() - t0 < 250) return; hist.push({ pick: t }); done(k); }; o.append(b); });
       t0 = Date.now(); el.append(o);
     };
