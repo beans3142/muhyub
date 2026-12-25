@@ -9,6 +9,8 @@ for (const m of html.matchAll(/<script src="([^"?]+)/g)) { const src = m[1]; if 
 LIFE.init();
 const args = process.argv.slice(2), nums = args.filter(a => /^\d+$/.test(a)).map(Number), per = nums[0] || 3, seed0 = nums[1] || 20261225;
 const jsonAt = args.indexOf('--json'), jsonFile = jsonAt >= 0 ? args[jsonAt + 1] : null;
+// --long: 예순 전에는 죽지 않게 해서 대전을 사는 자리를 고루 본다(v2_gate.js의 --long과 같은 방식. 생존율의 근거가 아니다)
+if (args.includes('--long')) { const orig = LIFE.AF.save; LIFE.AF.save = function (P) { if (P.age < 60) { P.v2saved = (P.v2saved || 0) + 1; return true; } return orig.apply(this, arguments); }; }
 const SYS = /^(앞으로 몇 해|생업|떠돌이의 몇 해|사문에서 보낸 세월|일할 곳|올해 찾아갈 사람|맡은 일을 바꾼다)$/;
 const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 const causeKind = c => /노환|중풍|잠든 채|좌화|등선/.test(c) ? '늙어서' : /병으로|해수병|폐병|학질|이질|열병|돌림병|종기|고뿔|배앓이|역병/.test(c) ? '병' : /상처/.test(c) ? '덧난 상처' : /사고/.test(c) ? '사고' : /주화입마|광기|절맥/.test(c) ? '기혈' : /단천|동귀어진/.test(c) ? '큰 사건' : /손에|칼이|살해|싸우다|무리|처형|목이/.test(c) ? '남의 손' : '그 밖';
@@ -21,8 +23,10 @@ V2.START_IDS.forEach((st, i) => { for (let j = 0; j < per; j++) {
       const src = (LIFE.srcOf ? LIFE.srcOf(P) : []).join('>'); if (P.year >= 1512 && P.year <= 1517 && /arc:|chain:war|d:v2|WAR\.|warCall/.test(src)) warMain++; }
     if (v && v.talk) lead++;
     r = g.next(a); }
+  // 자동 진행에서는 v2/engine/arcs.js가 물음을 내지 않고 스스로 고른다(P.auto). 그래서 위의 출처 세기에 큰 줄기 장면이 하나도 잡히지 않는다. 엔진이 남긴 P.v2.arcLog에서 고를 것이 있던 장면을 더한다
+  const arcs = (P.v2.arcLog || []).filter(x => x.y >= 1512 && x.y <= 1517 && (V2.ARC_BY_ID[x.id].opts || []).length); warMain += arcs.length;
   let rep3 = 0; for (const [t, c] of Object.entries(tc)) { titles[t] = (titles[t] || 0) + c; titleLives[t] = (titleLives[t] || 0) + 1; if (c >= 3 && !SYS.test(t)) rep3++; }
-  lives.push({ st, seed, age: P.age, cause: P.cause || '', peak: LIFE.REALMS[P.peak], asks: nAsk, sys, rep3, warLived: P.age >= 22 + 0 && 1490 + P.age >= 1512, warMain, lead, done: r.done });
+  lives.push({ st, seed, age: P.age, cause: P.cause || '', peak: LIFE.REALMS[P.peak], asks: nAsk, sys, rep3, home: P.member ? P.member.fid : P.career || '-', arcs: arcs.map(x => x.id), warLived: P.age >= 22 + 0 && 1490 + P.age >= 1512, warMain, lead, done: r.done });
 } });
 const n = lives.length, ages = lives.map(l => l.age), yrs = ages.reduce((a, b) => a + b, 0), kinds = {};
 lives.forEach(l => { const k = causeKind(l.cause); kinds[k] = (kinds[k] || 0) + 1; });
@@ -34,5 +38,5 @@ const out = { 생: n, '끝난 나이 가운데 값': med(ages), '서른 전에 �
   '주연과 마주 앉은 생': lives.filter(l => l.lead > 0).length, '주연 장면 조각(생 평균)': +(lives.reduce((a, l) => a + l.lead, 0) / n).toFixed(1),
   '많이 나온 제목': Object.entries(titles).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([t, c]) => `${t} ${c}회/${titleLives[t]}생`) };
 console.log(JSON.stringify(out, null, 1));
-for (const l of lives) console.log(`${l.st}\t${l.age}세\t${l.peak}\t갈림길 ${l.asks}\t제도 ${l.sys}\t되풀이 ${l.rep3}\t대전 ${l.warMain}\t주연 ${l.lead}\t${l.cause}`);
+for (const l of lives) console.log(`${l.st}\t${l.age}세\t${l.peak}\t갈림길 ${l.asks}\t제도 ${l.sys}\t되풀이 ${l.rep3}\t대전 ${l.warMain}(${l.arcs.join(',')})\t주연 ${l.lead}\t${l.cause}`);
 if (jsonFile) fs.writeFileSync(jsonFile, JSON.stringify({ made: new Date().toISOString(), seed0, per, summary: out, lives }, null, 1));

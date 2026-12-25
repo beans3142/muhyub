@@ -1658,6 +1658,8 @@ const Game = {
         if (this.run !== run) return;
         r = gen.next(res); continue;
       }
+      // 장 표지(v2/chapter.js): 보고 넘기기만 한다. 자동·빨리 감기면 띄우지 않는다
+      if (r.value && r.value.chapter) { if (!this.auto && window.ChapterCard && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); await window.ChapterCard.show(r.value.chapter); } if (this.run !== run) return; r = gen.next(null); continue; }
       // 가게와 선물(v2/market.js): 진열을 보여 주고 고른 행동을 돌려준다. 자동·빨리 감기면 엔진이 고른다
       if (r.value && r.value.market) { let res = null; if (!this.auto && window.Market && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Market.show(r.value.market, P); } if (this.run !== run) return; r = gen.next(res); continue; }
       if (r.value && r.value.ask) {

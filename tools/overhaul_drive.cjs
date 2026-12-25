@@ -12,6 +12,7 @@ const [start, seed, out, maxS = '30000', mode = 'rot'] = process.argv.slice(2);
 const plain = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  p.setDefaultTimeout(240000); // 여럿이 함께 돌릴 때 느린 기계에서도 끊기지 않게
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\/|_vercel/, r => r.abort());
   await p.goto(URL0 + '/v2/index.html', { waitUntil: 'networkidle' });
@@ -34,6 +35,8 @@ const plain = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
     const s = await p.evaluate(() => {
       if (qa.end) return { k: 'end', end: qa.end };
       const vis = e => e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
+      const cc = document.querySelector('#chapterCard.on');
+      if (cc) return { k: 'chapter', t: cc.innerText };
       const lt = document.getElementById('leadTalk');
       if (lt && vis(lt) || (lt && lt.classList.contains('on'))) {
         const ob = [...lt.querySelectorAll('.lt-opts button')];
@@ -58,6 +61,7 @@ const plain = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
     });
     kinds[s.k] = (kinds[s.k] || 0) + 1;
     if (s.k === 'end') { L.push(`=== 끝: ${JSON.stringify(s.end)}`); await p.waitForTimeout(800); await shot('end'); break; }
+    if (s.k === 'chapter') { clicks++; L.push(`\n  [장 표지] ${plain(s.t)}`); await p.waitForTimeout(300); await shot('chapter'); await p.locator('#chapterCard .cc-go').click().catch(() => {}); await p.waitForTimeout(560); waits = 0; continue; }
     if (s.k === 'lead') { clicks++; L.push(`  [주연] ${s.name ? s.name + ': ' : ''}${s.dir ? '(' + s.dir + ') ' : ''}${s.t}`); if (kinds.lead === 2 || kinds.lead === 40) await shot('lead'); await p.locator('#leadTalk').click({ position: { x: 700, y: 780 } }).catch(() => {}); await p.waitForTimeout(30); waits = 0; continue; }
     if (s.k === 'leadopt') { clicks++; const i = mode === 'first' ? 0 : (step * 7 + 3) % s.opts.length; L.push(`  [주연 대답] ${s.opts.map((o, x) => (x === i ? '▸' : '') + o).join(' | ')}`); if (kinds.leadopt === 1) await shot('leadopt'); await p.locator('#leadTalk .lt-opts button').nth(i).click().catch(() => {}); await p.waitForTimeout(30); waits = 0; continue; }
     if (s.k === 'dialog') { L.push(`  [창 ${s.id}] ${plain(s.txt).slice(0, 300)} :: ${s.btns.join(' / ')}`); if ((kinds.dialog || 0) < 6) await shot('dialog-' + s.id); await p.evaluate(() => { const d = document.querySelector('dialog[open]'); const bs = [...d.querySelectorAll('button')].filter(e => e.offsetParent !== null); const c = bs.find(x => /닫|확인|그만|나간|돌아|계속/.test(x.innerText)) || bs[bs.length - 1]; if (c) c.click(); else d.close(); }); clicks++; await p.waitForTimeout(50); waits = 0; continue; }
