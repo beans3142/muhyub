@@ -9358,7 +9358,7 @@ function bizOffers(P) {
 // ---------- 후천 특성(9-22): 살아온 길이 몸과 마음에 남고, 어떤 것은 다시 지워진다 ----------
 // 합쳐진 특성(data/traits_tune.js TRAIT_ALIAS)의 옛 이름은 남는 이름으로 읽는다
 const TA = n => (G.TRAIT_ALIAS || {})[n] || n;
-function acqTrait(n) { n = TA(n); return (G.TRAITS_ACQ || []).concat(G.TRAITS_LIFE || [], G.TRAITS_AGE || []).find(t => t.n === n); }
+function acqTrait(n) { n = TA(n); return (G.TRAITS_ACQ || []).concat(G.TRAITS_LIFE || [], G.TRAITS_AGE || [], G.TRAITS_EVENT || []).find(t => t.n === n); } // 사건이 남기는 특성(단전 파괴·폐공·벌모세수·기혈역류 후유증·금제 등)도 붙을 수 있게(2026-12-26: 빠져 있어 gainTrait가 말없이 실패했다)
 // 얼굴 특성과 풍모 값을 한 몸으로 맞춘다(2026-12-09 사용자: 풍채 최하면 그 얼굴, 경국지색도 마찬가지 — 풍모 값이랑 따로 논다).
 // 「경국지색」은 풍모 맨 위 두 칸(경국의 풍모, 100 이상), 「추한 얼굴」은 맨 아래 칸(등외, 24 이하)에 둔다. 태어날 때 풍모가 맨 아래 칸이면
 // 「추한 얼굴」을, 경국의 풍모 칸이면 「경국지색」을 붙인다(함께 못 지니는 얼굴 특성이 있으면 붙이지 않는다). 주인공 초상(lookTier)도 이 값을 따른다
