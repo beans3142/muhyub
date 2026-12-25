@@ -606,4 +606,54 @@ G.ACTS.px_milk_after = {
       ]; } },
   ],
 };
+
+// ───────── 표행 호위(원장 L-I146) ─────────
+// 화주가 수레에 함께 탄다. 길을 가는 동안 무엇을 했느냐가 싸움을 바꾼다: 화주와 말을 텄으면 화주가 활을 들고 함께 서고, 길목을 살폈으면 매복을 먼저 보고,
+// 짐을 몰래 풀어 봤으면 자루 속(사염일 수도 있다)을 안다. 사염이면 그 뒤가 갈린다
+G.ACTS.px_escort_job = {
+  gap: 0, max: null,
+  ctx: (P, t) => {
+    const a = t.arg || {}, i = I(); const esc = a.esc || { n: '표국' };
+    const guk = i.makeNpc(P, `${esc.n}의 표두`, [0, 1], { band: [Math.max(1, P.realm), Math.min(4, P.realm + 1)] }); guk.age = 45; guk.sex = 'm';
+    const cl = i.makeNpc(P, '비단 장수라는 화주', [-2, -1], { martial: false }); cl.age = 40 + Math.floor(P.R() * 10); cl.sex = 'm';
+    const st = { salt: P.R() < 0.4, ally: 0, early: 0, knew: 0 };
+    return { a, st, esc, cast: { g: guk, cl }, label: { g: '표두', cl: '화주', esc: esc.n } };
+  },
+  happen: [
+    { id: 'road', again: true, title: '표행 호위', head: '수레 셋', main: 'cl', w: () => 1,
+      open: c => [['nar', '{esc}의 수레 셋을 따라 길을 나섰다. 화주는 비단 장수라고 했다. 짐은 자루 마흔. 비단치고는 수레바퀴가 깊이 박혔다.'], ['g', '표두가 고갯길을 가리켰다.', '사흘째 저 고개가 고비요. 지난달에도 저기서 한 패가 털렸소.']],
+      opts: c => { const P = c.P, st = c.st, i = I();
+        const ambush = function* (pre) {
+          const foe = i.makeNpc(P, '고갯길 산적 두목', [0, 1], { band: [Math.max(1, P.realm - (st.ally ? 1 : 0) - (st.early ? 1 : 0)), Math.max(1, P.realm + 1 - (st.ally ? 1 : 0))] });
+          i.say(P, (pre ? pre + ' ' : '') + (st.early ? '고개 마루에 닿기 전, 덤불 사이로 창끝이 번쩍였다. 표두에게 눈짓하자 수레가 멈췄다. 저쪽이 먼저 뛰어나오느라 대열이 흐트러졌다.' : '고개 마루에서 덤불이 일제히 일어섰다. 산적들이 길을 막았다.'), 'act', P.month);
+          if (st.ally) i.say(P, '화주가 수레 위에서 짐 사이에 감춰 둔 활을 꺼냈다. 첫 화살에 두목 옆의 졸개가 쓰러졌다. "젊어서 사냥으로 먹고살았소!"', 'act', P.month);
+          const r = yield* i.fightAsk(P, foe, '고갯길의 매복', { lethal: false, forced: true, noAfter: true, anon: true }); if (!P.alive) return null;
+          const wage = Math.round((2 + P.realm * 2) * (1 + P.R()) * (st.ally || st.early ? 1.3 : 1));
+          if (r && r.win) { P.wealth += wage; i.addFame(P, 20); i.say(P, `두목이 쓰러지자 산적들이 흩어졌다. 고개를 넘었다. ${st.ally ? '화주가 활을 도로 짐 사이에 넣으며 웃었다. "이것도 오랜만이오."' : '표두가 내 어깨를 두드렸다.'} 품삯 ${i.money(wage)}을 받았다.`, 'ok', P.month); }
+          else { const w2 = Math.round(wage / 2); P.wealth += w2; i.say(P, `수레 하나를 내주고 겨우 고개를 넘었다. 표두는 아무 말 없이 품삯을 반만 셌다. ${i.money(w2)}.`, 'ng', P.month); }
+          return null;
+        };
+        return [
+          { id: 'peek', t: '밤에 자루 하나를 몰래 풀어 본다', hint: '비단치고는 무겁다', c: '정교', dc: 45, res: (c, ok) => ({ go: function* () {
+            if (!ok) { i.say(P, '자루 끈을 풀다 말고 화주가 뒤척이는 소리에 손을 뗐다. 이튿날 화주가 내 쪽을 자주 보았다.', 'muted', P.month); yield* ambush(); return; }
+            if (!st.salt) { st.knew = 1; i.say(P, '자루 속은 정말 비단이었다. 다만 비단 사이사이에 납작한 쇠붙이가 끼워져 있었다. 무게를 맞춰 세금을 덜 내려는 꾀였다. 그 정도는 흔한 일이다.', 'muted', P.month); yield* ambush(); return; }
+            const k = yield { ask: '자루 속', text: '자루 속은 비단이 아니라 소금이었다. 손가락에 묻혀 혀에 대 보니 달았다. 관염은 쓰다. 이건 사염이다. 사염은 나르기만 해도 목이 걸린다. 마흔 자루가 다 그럴 것이다.', options: [['표두에게 알린다', '표행을 멈춘다'], ['못 본 척 고개를 넘는다', '관문을 지날 때가 걱정이다'], ['화주를 따로 불러 따진다', '입막음 값이 나올 것이다']] };
+            if (k === 0) { P.merit = (P.merit || 0) + 10; i.addFame(P, 30); P.align = Math.min(100, P.align + 3); i.say(P, '표두는 자루를 직접 풀어 보고 얼굴이 굳었다. 수레를 돌려 관문에 넘겼다. 화주는 그날 밤 사라졌다. 관문 포두가 표국 이름을 장부에 좋게 적었다. 품삯은 받지 못했지만 표두가 제 주머니에서 은자를 꺼냈다.', 'ok', P.month); P.wealth += 3 + P.realm; return; }
+            if (k === 2) { P.wealth += 30; P.align = Math.max(-100, P.align - 5); i.say(P, '화주는 놀라지도 않았다. 은자 한 줌을 내 손에 쥐여 주며 말했다. "고개만 넘겨 주시오. 저 너머에 받을 사람이 있소."', 'ng', P.month); }
+            else i.say(P, '자루 끈을 도로 묶었다. 그날부터 관문이 가까워질 때마다 등이 서늘했다.', 'muted', P.month);
+            yield* ambush();
+          } }) },
+          { id: 'talk', t: '화주와 말을 튼다', hint: '어떤 사람인지 본다', c: '화술', dc: 42, res: (c, ok) => ({ go: function* () {
+            if (ok) { st.ally = 1; i.say(P, st.salt ? '화주는 말이 많았다. 젊어서 사냥꾼이었고, 비단은 사위 일이라고 했다. 짐 이야기가 나오면 말을 돌렸다. 그래도 사람은 나쁘지 않아 보였다.' : '화주는 젊어서 산에서 사냥으로 먹고살았다고 했다. 활은 지금도 짐 사이에 둔다고 했다. "산적이 나오면 나도 거들겠소. 내 짐이니."', 'bond', P.month); }
+            else i.say(P, '화주는 내 말에 고개만 끄덕였다. 짐 이야기가 나오면 자리를 떴다.', 'muted', P.month);
+            yield* ambush();
+          } }) },
+          { id: 'watch', t: '표두 곁에서 앞길을 살핀다', hint: '매복을 먼저 본다', c: '수읽기', dc: 48, res: (c, ok) => ({ go: function* () {
+            if (ok) { st.early = 1; i.say(P, '사흘째 아침, 고갯길 흙에 말발굽 자국이 없는데 사람 발자국만 많았다. 길가 나뭇가지가 같은 높이에서 꺾여 있었다. 표두에게 말하자 그가 수레 간격을 좁혔다.', 'act', P.month); }
+            yield* ambush();
+          } }) },
+        ];
+      } },
+  ],
+};
 })(typeof window !== 'undefined' ? window : globalThis);
