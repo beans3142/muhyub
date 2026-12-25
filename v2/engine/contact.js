@@ -59,7 +59,7 @@ function pool(P) {
   return out;
 }
 CT.pool = pool;
-const say = (P, t, vars, mo) => I().say(P, LV.fill({ P, vars }, t), 'world', mo || Math.max(2, P.month || 2));
+const say = (P, t, vars, mo) => I().say(P, LV.fill({ P, vars }, t), 'world', mo || 1 /* 해가 바뀔 때 듣는 말이다. 둘째 달로 적으면 뒤에 오는 첫 달 일보다 앞서 달이 거꾸로 갔다 */);
 const busy = P => P.v2.queue.some(q => ['contact', 'side'].includes(q.k));
 CT.year = function (P) {
   if (!P.alive || !P.world || !P.world.v2) return; const T = st(P);

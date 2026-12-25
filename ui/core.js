@@ -414,8 +414,8 @@ const varyTag = (id, salt, age, tone) => {
   id = add(hair);
   return add(tone);
 };
-const variant = (id, salt, age, tone) => varyTag(variant0(id, salt), salt, age, tone);
-const variant0 = (id, salt) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && Math.abs(PORTRAIT_META[v].age - PORTRAIT_META[id].age) <= 8 && !RETIRED.has(v) && !PORTRAIT_META[v].elder === !PORTRAIT_META[id].elder && !PORTRAIT_META[v].officer === !PORTRAIT_META[id].officer && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
+const variant = (id, salt, age, tone) => varyTag(variant0(id, salt, age), salt, age, tone);
+const variant0 = (id, salt, age) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && Math.abs(PORTRAIT_META[v].age - PORTRAIT_META[id].age) <= 8 && !(age >= 13 && age < 16 && i && PORTRAIT_META[v].age <= 11) && !RETIRED.has(v) && !PORTRAIT_META[v].elder === !PORTRAIT_META[id].elder && !PORTRAIT_META[v].officer === !PORTRAIT_META[id].officer && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
 const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
 // 경지가 높으면 늙는 속도가 느려진다(2026-12-09 사용자): 그림의 나이 단계를 넘기는 데 드는 햇수가 초절정 1.2배, 화경 2배, 현경부터는 늙지 않는다.
 // 그해의 경지로 한 해씩 쌓아 가므로, 화경에 오른 뒤의 세월만 느리게 간다. 반로환동하면 서른 살 얼굴로 돌아간다
@@ -700,8 +700,9 @@ function fitFace0(n, P, cand, leadOk) {
     if (ts && (!/태상/.test(role) || age < 66 || keyed && worn.rel === '불')) continue; // 여든 안팎의 얼굴이라 예순여섯부터
     // 같은 나이 단계 안에서도 그림의 나이가 멀수록 뒤로(열일곱에게 서른한 살 얼굴, 쉰여섯에게 여든 얼굴이 가던 문제, 2026-12-24)
     const far = Math.max(0, Math.abs(m.age - age) - (age < 16 ? 2 : age < 35 ? 4 : 6)), ks = /^K_sect/.test(k) && age >= 35 && age < 55; // 서른여섯 당주에게 쉰 넘은 당주 얼굴보다 또래 무복이 낫다
+    const kid11 = age >= 13 && age < 16 && m.age <= 11; // 열다섯 소녀에게 당과를 든 꼬마 그림이 가던 것(2026-12-26)
     const plain = folk && PLAIN_PIC.has(k) && toolOk(k, n) && ageNear(m), job = !keyed && jobHit(k, n) && wb !== 2 && m.cls === 'civ' && age >= 13; // job: 제 일을 하는 사람(어부의 그물, 나무꾼의 도끼)
-    let s = (job ? Math.max(base(m), Math.min(maxW, 25)) : plain ? Math.max(base(m), w.civ) : base(m)) - off + (ts ? 40 : 0) - (stA === faceStage(age) ? Math.min(ks ? 45 : 14, far * (ks ? 5 : age < 16 ? 2 : 1.2)) : 0);
+    let s = (job ? Math.max(base(m), Math.min(maxW, 25)) : plain ? Math.max(base(m), w.civ) : base(m)) - off + (ts ? 40 : 0) - (stA === faceStage(age) ? Math.min(ks || kid11 ? 45 : 14, far * (ks ? 5 : kid11 ? 12 : age < 16 ? 2 : 1.2)) : 0);
     // 역할 규칙이 고른 그림은 그 부류가 이 사람에게 으뜸 부류일 때만 덤을 받는다(평민 덤으로 흑도·표사를 이기던 문제)
     // 같은 부류·같은 나이·같은 우두머리 여부의 그림(동무 그림)도 같은 덤을 받아 사람마다 고루 나온다(새로 들인 그림이 묻히지 않게)
     if (w[m.cls] >= maxW - 10 && m0 && m.cls === m0.cls && !m.lead === !m0.lead && faceStage(m.age) === faceStage(m0.age) && (m.wb == null || m0.wb == null || m.wb === m0.wb) && (m0.wb == null || m0.wb === wb)) s += 25;
@@ -1543,7 +1544,7 @@ function dlg(html, ctx) {
       if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
       dlg.person = ctx.person || null;
       if (who && !told && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
-      if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || null; // 남의 말 표식(engine/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
+      if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || spkHe(ctx, false) || null; // 남의 말 표식(engine/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
       (ctx.seq = ctx.seq || []).push(who);
       if (held) { out += held; held = ''; } // 「노인이 말했다.」 같은 꼬리표도 글로 남긴다(소설체)
       out = out.replace(/\s+$/, '');

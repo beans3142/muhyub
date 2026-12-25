@@ -220,6 +220,7 @@ R.resolve = function(P,n,t,choice) {
 R.confides = function(P,n) {
   const a=n.age??P.age, d=a-P.age, close=has(n,['벗','의형제','배우자','정인','형제자매','스승','사부','아버지','어머니']);
   if(P.age<16) return Math.abs(d)<=5 || has(n,['형제자매'])&&Math.abs(d)<=8;
+  if(!close&&!has(n,['할아버지','할머니','외할아버지','외할머니','자식'])&&(n.bond||0)<18) return false; // 몇 번 본 사이에 속사정을 털어놓지 않는다
   if(d>=20&&!close) return false;
   if(/가주|장문|교주|맹주|련주|태상|원로/.test(n.role||'')&&!close&&!(P.member&&(P.member.rank||0)>=3)) return false;
   return true;
@@ -228,6 +229,12 @@ const ELDER_TALK=[
   n=>`${I().J(n.name,'이가')} 내 손바닥의 굳은살을 한 번 보고 고개를 끄덕였다. "게으르지는 않구나. 내일도 그만큼 해라."`,
   n=>`${I().J(n.name,'이가')} 요즘 무엇을 익히는지 물었다. 대답을 듣고는 짧게 일렀다. "손보다 발이 먼저다. 서두르지 마라."`,
   n=>`${I().J(n.name,'이가')} 지나가다 걸음을 멈추고 내 이름을 불렀다. 몇 마디 안부를 묻고는 다시 제 일로 돌아갔다.`
+];
+// 또래인데 아직 서먹한 사람. 어른의 훈계 대신 가벼운 말이 오간다
+const PLAIN_TALK=[
+  n=>`${I().J(n.name,'과와')} 날씨 이야기를 하다가 할 말이 떨어졌다. 둘 다 차를 한 모금씩 더 마셨다.`,
+  n=>`${I().J(n.name,'이가')} 어디 국숫집이 맛있는지 물었다. 아는 데를 일러 주자 다음에 가 보겠다고 했다.`,
+  n=>`${I().J(n.name,'이가')} 요즘 길이 험하더냐고 물었다. 들은 대로 말해 주고 헤어졌다.`
 ];
 // 고민은 서술로 전한다. 따옴표로 감싸면 그 사람이 「…망설인다.」 하고 제 일을 남 말하듯 읊는 대사처럼 보였다(2026-12-14 사용자: 저게 대사인 것 같지도 않다)
 const toldThat=t=>{const x=String(t).replace(/(^|\s)내가 /g,'$1자기가 ').replace(/(^|\s)나를 /g,'$1자기를 ').replace(/(^|\s)내 /g,'$1제 ');return /다$/.test(x)?x.replace(/이다$/,'이라고').replace(/다$/,'다고'):x+' 하는 마음을';};
@@ -244,7 +251,7 @@ R.conversation = function* (P,n) {
   if(!R.confides(P,n)){
     if(L.CONT&&L.CONT.contact(P,n)!=='visit')return;
     { const fam=(n.rels||[]).some(r=>['아버지','어머니','할아버지','할머니','외할아버지','외할머니'].includes(r)), FL=[x=>`${I().J(kinCall(x)||x.name,'이가')} 하던 일손을 멈추고 내 얼굴을 한참 보았다. "그새 또 컸구나."`, x=>`${I().J(kinCall(x)||x.name,'과와')} 마루에 나란히 앉아 저녁 해를 보았다. 별 말은 없었다.`, x=>`${I().J(kinCall(x)||x.name,'이가')} 해진 소매를 기워 주며 요즘 무얼 하고 지내는지 물었다.`]; /* 한집에 사는 어머니를 「지나가다 걸음을 멈추고 안부를 묻는」 어른처럼 썼다(2026-12-16 정독). 부모는 이름 대신 어머니·아버지로 부른다(원장 L-A047) */
-    I().say(P,(fam?FL:ELDER_TALK)[(hash(n.v2id||n.name)+P.year)%(fam?FL:ELDER_TALK).length](n),'bond'); }R.record(P,n,'greet',{respect:1},'짧게 안부를 묻고 일렀다');return;
+    I().say(P,(LT=>LT[(hash(n.v2id||n.name)+P.year)%LT.length](n))(fam?FL:(n.age??P.age)-P.age>=12?ELDER_TALK:PLAIN_TALK),'bond'); }R.record(P,n,'greet',{respect:1},'짧게 안부를 묻고 일렀다');return;
   }
   const mode=L.CONT?L.CONT.contact(P,n):'visit';
   if(mode==='none'){I().say(P,'지금은 그 사람을 만나거나 서신을 전할 길이 없다. 소식을 물을 길부터 찾아야 했다.','muted');return;}

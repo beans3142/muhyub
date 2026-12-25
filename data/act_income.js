@@ -114,6 +114,7 @@ G.ACTS.px_escort = {
     opts: c => {
       const me = c.me, P = c.P, i = I(), out = [];
       out.push({ id: 'duty', t: '맡은 자리에서 끝까지 지킨다', res: () => ({ next: ROAD }) });
+      out.push({ id: 'rear', t: '맨 뒤 수레에 붙어 따라오는 사람이 있는지 살핀다', res: () => ({ beats: [['nar', c.mo === 'bandit' ? '나무꾼 둘이 반나절째 같은 거리로 따라왔다. 지게는 비어 있었다. {bd}에게 말하자 표사들이 칼집의 끈을 풀었다.' : '따라오는 사람은 없었다. 먼지를 종일 뒤집어썼다. 뒤쪽 표사들과는 친해졌다.']], mark: { warned: c.mo === 'bandit' }, next: ROAD }) });
       if (me.sharp || me.cold) out.push({ id: 'check', t: '떠나기 전에 짐부터 풀어 본다', hint: '표두의 낯이 깎인다', res: () => c.mo === 'bait'
         ? { beats: [['nar', '비단 짐 맨 아래에서 날 선 창날 묶음이 나왔다. 관의 허가 없는 병기다.'], ['bd', '{bd|이가} 낮게 말했다.', '{fac}의 이름이 붙은 수레는 관문에서 안 뒤지오. 그래서 부탁한 거요.']], next: BAIT }
         : { beats: [['nar', '짐을 풀어 보니 짐표 그대로였다. {bd|이가} 언짢은 얼굴로 다시 묶었다.']], go: function* (c) { c.cast.bd.bond = (c.cast.bd.bond || 0) - 5; }, next: ROAD } });

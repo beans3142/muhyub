@@ -223,6 +223,9 @@ WEV.year = function* (P, evs) {
   yield* run(P, pick[0], pick[1]);
 };
 
+// 고르기 전의 글에 나오는 따옴표는 남의 말이다. 내 말은 고른 뒤에만 나온다. 「내가 물었다.」처럼 바로 앞에 적은 것만 내 말로 둔다.
+// 표식(U+2060)이 없으면 「내가 못 본 척 지나갔다. "그날 지나가신 분이죠?"」의 말하는 사람이 나로 읽혔다. by를 적으면 이름칸에 그 호칭을 쓴다
+const othersSay = (t, by) => String(t).replace(/"(?!\u2060)([^"]{2,})"/g, (m, q, at, all) => { if (/(?:^|[.!?"]\s*)(?:내가|나는)[^.!?"]*(?:말했|물었|답했|대답했|외쳤|불렀|일렀)다\.\s*$/.test(all.slice(0, at))) return m; if (by) LIFE.SAID.push({ t: q, who: by, n: null }); return `"\u2060${q}"`; });
 const w0 = P => P.world;
 function* run(P, d, x) {
   const i = I();
@@ -237,7 +240,7 @@ function* run(P, d, x) {
     if (WEV.spy) WEV.spy(P, d, x, 0);
     return;
   }
-  const text = d.text(x);
+  const text = othersSay(d.text(x), typeof d.by === 'function' ? d.by(x) : d.by);
   const opts = d.opts.filter(o => { try { return !o.if || o.if(x); } catch (e) { return false; } });
   if (!opts.length) return;
   // 사건 창의 그림: 사건이 정한 사람(d.who), 없으면 그 사건의 주인공 세계 사람
