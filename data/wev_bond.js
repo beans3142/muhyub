@@ -427,7 +427,9 @@ E.push({
   id: 'bond.ally.aid', on: 'wtie', k: ['맹우'], age: [15, 75],
   when: x => {
     const my = mineOf(x); if (!my && !(x.P.realm >= 2 || ((x.P.fame || 0) >= 80 && x.P.realm >= 1))) return false;
-    for (const mh of my ? [my] : [x.p1, x.p2]) { const oh = otherOf(x, mh), a = arcsOf(x, oh.fid, mh.fid)[0]; if (a) { x._ad = { mh, oh, a, my: !!my }; return true; } }
+    // 친정(태어난 곳·들었던 곳·쫓겨난 곳·지금 소속)과 싸우러 오라는 부름은 오지 않는다(2026-12-26 QA: 녹림 산채 태생에게 녹림을 치러 오라는 서신)
+    const og = x.P.origin || {}, homeOf = fid => !!fid && (og.f === fid || (og.join || []).includes(fid) || (x.P.member && x.P.member.fid === fid) || (x.P.flags && x.P.flags.expelled === fid));
+    for (const mh of my ? [my] : [x.p1, x.p2]) { const oh = otherOf(x, mh), a = arcsOf(x, oh.fid, mh.fid)[0]; if (a && !homeOf(foeFid(a, oh.fid))) { x._ad = { mh, oh, a, my: !!my }; return true; } }
     return false;
   },
   ask: '맹우의 구원 요청', act: 'w_aid',

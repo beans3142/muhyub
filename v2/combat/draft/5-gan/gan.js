@@ -303,7 +303,7 @@ if (C || LIVE) {
 function autoResolve() { if (!pickHook || busy || !B || B.over) return; guideDone(); busy = true; const r = pickHook; pickHook = null; window.BOUT_COMMAND = null; document.body.classList.remove('frozen', 'defend'); $('#foe').classList.remove('near'); $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#leads') && ($('#leads').innerHTML = ''); lead(''); r({ auto: true, at: 'torso' }); }
 window.BOUT_AUTO_NOW = autoResolve;
   const josa = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
-  const autoMe = ['내가 먼저 파고든다.', '틈을 보고 칼을 낸다.', '숨을 고르고 다시 들어간다.', '발을 바꿔 옆으로 돈다.'], autoFoe = ['들어온다.', '칼을 돌려 다시 온다.', '거리를 좁힌다.', '빈틈을 노린다.'];
+  const autoMe = ['내가 먼저 파고든다.', '틈을 보고 먼저 친다.', '숨을 고르고 다시 들어간다.', '발을 바꿔 옆으로 돈다.'], autoFoe = ['들어온다.', '몸을 돌려 다시 온다.', '거리를 좁힌다.', '빈틈을 노린다.'];
   let autoN = 0;
   // 한 합에서 예외가 나면 그 합을 건너뛰고 잇는다. 같은 자리에서 계속 막히면 그 판을 거기서 끝내 본편으로 돌려보낸다(화면이 선 채로 남지 않게)
   async function loop() {

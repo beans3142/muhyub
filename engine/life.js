@@ -4778,8 +4778,9 @@ function teachFit(P, npc) {
   return d => !(d.roles || [d.role]).includes('공격') || grp.includes(d.k);
 }
 function pickArtDef(P, gi, npc) {
-  const fid = (npc && npc.fid) || (P.member && P.member.fid);
-  if (!fid && gi === 0 && LIFE.W) return LIFE.W.basicFor(P); // 25단계: 소속 없는 삼류 무공은 누구나 구하는 기초 무공뿐이다
+  // 소속 없이 떠도는 스승(org가 비어 있는 사람)은 내가 든 문파의 무공을 줄 수 없다(2026-12-26 QA: 옥에서 살린 떠돌이 칼잡이가 방사 문파의 권법을 가르침)
+  const fid = (npc && npc.fid) || (npc && npc.org === null ? null : (P.member && P.member.fid));
+  if (!fid && gi === 0 && LIFE.W) { if (npc && !P._wpnHint && LIFE.BOARD && LIFE.BOARD.handKind) { const hk = LIFE.BOARD.handKind(P, npc); if (hk) P._wpnHint = (LIFE.W.hintOf && LIFE.W.hintOf(hk)) || hk; } return LIFE.W.basicFor(P); } // 기초 무공은 가르치는 사람 손에 맞는 갈래로. 25단계: 소속 없는 삼류 무공은 누구나 구하는 기초 무공뿐이다
   const fit = teachFit(P, npc);
   let a = fid ? factionArt(P, fid, gi, null, fit) : null;
   // 그 세력에서 줄 무공이 없을 때 아무 문파의 무공이나 집어 오지 않는다(2026-12-09 QA: 스승의 비전으로 하북팽가 오호단문도). 상승 이상은 떠도는 무공(free)과 내 문파 것 가운데 자리가 되는 것만
