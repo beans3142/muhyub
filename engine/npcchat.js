@@ -51,6 +51,7 @@ Object.assign(C, {
   최근상: c => !!deadOf(c.P).filter(b => b !== c.n).length, 최근이야기: c => { const x = sideOf(c.P); return !!(x && sideName(x)); }, 최근토벌: c => { const x = sideOf(c.P); return !!(x && /토벌|소탕/.test(sideName(x))); },
   최근용봉: c => !!yb(c.P), 용봉우승: c => (yb(c.P) || {}).result === '우승', 용봉탈락: c => /탈락|실격/.test((yb(c.P) || {}).result || ''),
   거느림: c => { const m = c.P.member, F = m && L.facDef(m.fid), l = (F && (L.ladderOf || L._in.ladderOf)(F)) || []; return !!m && l.length > 1 && (m.rank || 0) / (l.length - 1) >= 0.35; }, // 아랫사람을 둔 자리
+  검배움: c => (c.P.arts || []).some(a => a.def && /^(?:검|도)$/.test(a.def.k)), // 목검을 쓰는 이야기
   산문안: c => !!(L.gateIn && L.gateIn(c.P)), 딴사람: c => !!other(c),
 });
 // 지난 대화: 뒤:이름 또는 뒤:이름/갈래. 한 해는 지나야 뒷이야기가 된다

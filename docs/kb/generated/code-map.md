@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `dbbe6e9785270e554c5ae2ee741fab073d4519daf2c134e2b22f74fe84fdc2b3`
+런타임 지문: `5146a7df67caa67bce6506e892c8a11c69e3a0a0e6d5890481f82781993f8caa`
 
 ## 도메인별 핵심 경로
 
@@ -807,13 +807,19 @@ base: `../`
 | 566 | [data/say/yeorim.js](../../../data/say/yeorim.js) |
 | 567 | [engine/npcreg.js](../../../engine/npcreg.js) |
 | 568 | [engine/npcsay.js](../../../engine/npcsay.js) |
-| 569 | [engine/abode.js](../../../engine/abode.js) |
-| 570 | [ui/relationships.js](../../../ui/relationships.js) |
-| 571 | [ui/statuses.js](../../../ui/statuses.js) |
-| 572 | [ui/cutscenes.js](../../../ui/cutscenes.js) |
-| 573 | [ui/resume.js](../../../ui/resume.js) |
-| 574 | [v2/recap.js](../../../v2/recap.js) |
-| 575 | [v2/ui.js](../../../v2/ui.js) |
+| 569 | [data/say/chat_warm.js](../../../data/say/chat_warm.js) |
+| 570 | [data/say/chat_loud.js](../../../data/say/chat_loud.js) |
+| 571 | [data/say/chat_quiet.js](../../../data/say/chat_quiet.js) |
+| 572 | [data/say/chat_master.js](../../../data/say/chat_master.js) |
+| 573 | [data/say/chat_event.js](../../../data/say/chat_event.js) |
+| 574 | [engine/npcchat.js](../../../engine/npcchat.js) |
+| 575 | [engine/abode.js](../../../engine/abode.js) |
+| 576 | [ui/relationships.js](../../../ui/relationships.js) |
+| 577 | [ui/statuses.js](../../../ui/statuses.js) |
+| 578 | [ui/cutscenes.js](../../../ui/cutscenes.js) |
+| 579 | [ui/resume.js](../../../ui/resume.js) |
+| 580 | [v2/recap.js](../../../v2/recap.js) |
+| 581 | [v2/ui.js](../../../v2/ui.js) |
 
 ### v3.html
 
@@ -826,7 +832,7 @@ base: `(없음)`
 
 | 경로 | 줄 수 | 직접 로드한 진입점 |
 | --- | --- | --- |
-| [engine/abode.js](../../../engine/abode.js) | 152 | v2/index.html #569 |
+| [engine/abode.js](../../../engine/abode.js) | 152 | v2/index.html #575 |
 | [engine/act.js](../../../engine/act.js) | 266 | v2/index.html #170 |
 | [engine/arms.js](../../../engine/arms.js) | 255 | v2/index.html #251 |
 | [engine/artfx.js](../../../engine/artfx.js) | 414 | v2/index.html #243 |
@@ -884,8 +890,9 @@ base: `(없음)`
 | [engine/means.js](../../../engine/means.js) | 53 | v2/index.html #172 |
 | [engine/motive.js](../../../engine/motive.js) | 561 | v2/index.html #343 |
 | [engine/newsline.js](../../../engine/newsline.js) | 41 | v2/index.html #264 |
-| [engine/npcreg.js](../../../engine/npcreg.js) | 66 | v2/index.html #567 |
-| [engine/npcsay.js](../../../engine/npcsay.js) | 290 | v2/index.html #568 |
+| [engine/npcchat.js](../../../engine/npcchat.js) | 132 | v2/index.html #574 |
+| [engine/npcreg.js](../../../engine/npcreg.js) | 69 | v2/index.html #567 |
+| [engine/npcsay.js](../../../engine/npcsay.js) | 292 | v2/index.html #568 |
 | [engine/offers.js](../../../engine/offers.js) | 347 | v2/index.html #285 |
 | [engine/orgs.js](../../../engine/orgs.js) | 473 | v2/index.html #270 |
 | [engine/peril.js](../../../engine/peril.js) | 120 | v2/index.html #287 |
@@ -894,7 +901,7 @@ base: `(없음)`
 | [engine/plight.js](../../../engine/plight.js) | 115 | v2/index.html #335 |
 | [engine/power.js](../../../engine/power.js) | 108 | v2/index.html #259 |
 | [engine/qi.js](../../../engine/qi.js) | 416 | v2/index.html #253 |
-| [engine/rapport.js](../../../engine/rapport.js) | 1009 | v2/index.html #275 |
+| [engine/rapport.js](../../../engine/rapport.js) | 1010 | v2/index.html #275 |
 | [engine/reader.js](../../../engine/reader.js) | 379 | v2/index.html #240 |
 | [engine/record.js](../../../engine/record.js) | 66 | v2/index.html #526 |
 | [engine/relationships.js](../../../engine/relationships.js) | 323 | v2/index.html #415 |
@@ -929,12 +936,12 @@ base: `(없음)`
 | [engine/worldlife.js](../../../engine/worldlife.js) | 324 | v2/index.html #162 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #531 |
 | [ui/core.js](../../../ui/core.js) | 1804 | v2/index.html #532 |
-| [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #572 |
+| [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #578 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 130 | v2/index.html #536 |
 | [ui/mapui.js](../../../ui/mapui.js) | 144 | v2/index.html #535 |
-| [ui/relationships.js](../../../ui/relationships.js) | 57 | v2/index.html #570 |
-| [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #573 |
-| [ui/statuses.js](../../../ui/statuses.js) | 188 | v2/index.html #571 |
+| [ui/relationships.js](../../../ui/relationships.js) | 57 | v2/index.html #576 |
+| [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #579 |
+| [ui/statuses.js](../../../ui/statuses.js) | 188 | v2/index.html #577 |
 | [ui/worldmap.js](../../../ui/worldmap.js) | 339 | v2/index.html #534 |
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 67 | v2/index.html #538 |
@@ -999,10 +1006,10 @@ base: `(없음)`
 | [v2/leadtalk.js](../../../v2/leadtalk.js) | 105 | v2/index.html #539 |
 | [v2/market.js](../../../v2/market.js) | 129 | v2/index.html #540 |
 | [v2/outing.js](../../../v2/outing.js) | 273 | v2/index.html #541 |
-| [v2/recap.js](../../../v2/recap.js) | 380 | v2/index.html #574 |
+| [v2/recap.js](../../../v2/recap.js) | 380 | v2/index.html #580 |
 | [v2/skillfx.js](../../../v2/skillfx.js) | 350 | v2/index.html #2 |
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #529 |
-| [v2/ui.js](../../../v2/ui.js) | 29 | v2/index.html #575 |
+| [v2/ui.js](../../../v2/ui.js) | 29 | v2/index.html #581 |
 | [world.js](../../../world.js) | 175 | 직접 src 목록 없음 |
 
 ## 데이터
@@ -1261,6 +1268,11 @@ base: `(없음)`
 | [data/sagabook2.js](../../../data/sagabook2.js) | 87 | v2/index.html #29 |
 | [data/sapabook.js](../../../data/sapabook.js) | 248 | v2/index.html #112 |
 | [data/sapabook_dark.js](../../../data/sapabook_dark.js) | 204 | v2/index.html #113 |
+| [data/say/chat_event.js](../../../data/say/chat_event.js) | 299 | v2/index.html #573 |
+| [data/say/chat_loud.js](../../../data/say/chat_loud.js) | 356 | v2/index.html #570 |
+| [data/say/chat_master.js](../../../data/say/chat_master.js) | 206 | v2/index.html #572 |
+| [data/say/chat_quiet.js](../../../data/say/chat_quiet.js) | 326 | v2/index.html #571 |
+| [data/say/chat_warm.js](../../../data/say/chat_warm.js) | 443 | v2/index.html #569 |
 | [data/say/dajeong.js](../../../data/say/dajeong.js) | 177 | v2/index.html #543 |
 | [data/say/dangcha.js](../../../data/say/dangcha.js) | 146 | v2/index.html #544 |
 | [data/say/deep.js](../../../data/say/deep.js) | 361 | v2/index.html #558 |
@@ -1531,6 +1543,7 @@ base: `(없음)`
 | [tools/check_means.cjs](../../../tools/check_means.cjs) | 38 | 직접 src 목록 없음 |
 | [tools/check_mentor.cjs](../../../tools/check_mentor.cjs) | 48 | 직접 src 목록 없음 |
 | [tools/check_named.js](../../../tools/check_named.js) | 28 | 직접 src 목록 없음 |
+| [tools/check_npc_chat.cjs](../../../tools/check_npc_chat.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/check_npc_seat.js](../../../tools/check_npc_seat.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_npc_voice.cjs](../../../tools/check_npc_voice.cjs) | 70 | 직접 src 목록 없음 |
 | [tools/check_origins_report.cjs](../../../tools/check_origins_report.cjs) | 2 | 직접 src 목록 없음 |
@@ -1622,7 +1635,7 @@ base: `(없음)`
 | [tools/measure_foundation.cjs](../../../tools/measure_foundation.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/measure_heads.py](../../../tools/measure_heads.py) | 58 | 직접 src 목록 없음 |
 | [tools/measure_mentor.cjs](../../../tools/measure_mentor.cjs) | 48 | 직접 src 목록 없음 |
-| [tools/measure_npc_talk.cjs](../../../tools/measure_npc_talk.cjs) | 25 | 직접 src 목록 없음 |
+| [tools/measure_npc_talk.cjs](../../../tools/measure_npc_talk.cjs) | 26 | 직접 src 목록 없음 |
 | [tools/measure_traits.js](../../../tools/measure_traits.js) | 43 | 직접 src 목록 없음 |
 | [tools/med_anchors.py](../../../tools/med_anchors.py) | 43 | 직접 src 목록 없음 |
 | [tools/med_gen.py](../../../tools/med_gen.py) | 28 | 직접 src 목록 없음 |

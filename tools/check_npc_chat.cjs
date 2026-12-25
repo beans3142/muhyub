@@ -24,6 +24,7 @@ for (const u of all) {
     const n = { name: '왕오', age: 40, sex: 'm', rels: ['벗'], role: '상인' }, pol = r => /yo$/.test(r), c = { P: P0, n, sai: '벗', sp: [0, 0], mem: [], gap: 0, bond: 50, mo: 5, 결: '다정', rel: { reg, you: reg === 'hao' ? '그쪽' : '너', humble: pol(reg), hon: pol(reg) }, me: { reg: me, you: me === 'hao' ? '그쪽' : '너', humble: pol(me), hon: pol(me) } };
     const play = CH.render(c, u, u.hs[0]); if (!play) { put('못 바꾸는 말씨', `${u.id} ${reg}/${me} ${CH.why}`); continue; }
     try { LEV.parse({ id: u.id, play }); } catch (e) { put('대본 모양', u.id + ' ' + e.message); }
+    if (/yo$/.test(reg)) for (const m of play.matchAll(/^왕오[^:]*: (.+)$/gm)) { const x = m[1].match(/[^.!?…]*(?:[었았했겠렸졌됐있없]어|쉬어|안 돼|어떡해|거야|이야|[하먹]자|냐|줄게|다고|뭐입니까)[.!?]/); if (x) put('반말이 샘', `${u.id} ${reg} ${x[0]}`); } // 높이는 말 사이에 해체가 남은 줄
     if (/[|]|undefined|null|NaN|습니까요|네요이|는이요/.test(play)) put('남은 빈칸', u.id + ' ' + reg);
     for (const m of play.matchAll(/\{([a-z]+)(?::([가-힣]+))?\}/g)) if (!['who', 'whom', 'dead', 'side', 'pal'].includes(m[1])) put('남은 빈칸', u.id + ' ' + m[0]);
     if (show === reg + (process.argv.includes('me=' + me) || !process.argv.some(a => /^me=/.test(a)) ? '' : '!')) console.log(`\n== ${u.id} (${reg}, 나 ${me})\n` + play);
