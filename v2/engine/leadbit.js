@@ -31,7 +31,7 @@ LV.act = function* (P, n, k, base) { // base: 그 일을 하면 누구에게나 
 
 // ---------- 그 사람이 찾아온다 ----------
 const GAP = 5, CAP = 2, OWN = 14; // 찾아오는 일 사이의 달수, 한 해의 수, 같은 사람이 다시 찾아오기까지의 달수
-const upY = (P, id) => { const p = LV.PERSON[id], f = LV.peer(id) ? V2.peerRealm : V2.realmAt; for (const y of [P.year, P.year + 1]) if (f(p, y) > f(p, y - 1) && f(p, y) >= 2) return y; return null; };
+const upY = (P, id) => LIFE.GROW.atWall(P, id) ? P.year : null; // 해가 아니라 그 사람이 정말 벽 앞에 섰는지를 본다
 const free = P => P.alive && !P.jail && !P.captivity && !P.closed && P.plan !== '폐관' && P.age >= 13 && !(P.chain && !P.chain.paused);
 const WHY = {
   호법청: (P, n) => (n.bond || 0) >= 35 && P.realm >= 1 && (P.hurt || 0) < 2 && upY(P, n.v2id) != null && !(n._gdY > P.year - 3),
@@ -57,7 +57,9 @@ LV.come = function (P, mo) {
 LV.bitScene = function* (P, q, mo) {
   const x = LV.comers(P).find(x => x.n.v2id === q.id && x.at === q.at); if (!x) return; // 그사이 처지가 바뀌었으면 오지 않는다
   const s = st(P); s.cameY = P.year; s.cameN = (s.cameN || 0) + 1; s.cameAt = now(P); (s.cameBy = s.cameBy || {})[q.id] = now(P); (s.cameK = s.cameK || {})[q.at] = ((s.cameK || {})[q.at] || 0) + 1; if (q.at === '호법청') x.n._gdY = P.year;
-  P.month = mo; yield* play(P, x.n, pick(P, x.l));
+  const b0 = x.n.bond || 0; P.month = mo; yield* play(P, x.n, pick(P, x.l));
+  // 함께 익힌 날은 두 사람의 무공에 남는다. 거절한 자리(정이 거의 오르지 않거나 내린다)에는 남지 않는다
+  if (LIFE.GROW && P.alive && (x.n.bond || 0) - b0 >= 5 || (x.n.bond || 0) >= 100 && LIFE.GROW) { if (q.at === '지도') LIFE.GROW.taughtMe(P, x.n); else if (q.at === '배움') LIFE.GROW.taughtBy(P, x.n); else if (q.at === '호법청') LIFE.GROW.teach(P, x.n, 0.4, '호법'); }
 };
 // 내가 벽 앞에 앉은 밤에 와서 곁을 지키겠다고 한다. 맡기면 그 사람을 돌려준다(engine/life.js breakYear). 스승이나 부모가 지켜 주는 밤에는 오지 않는다
 LV.guard = function* (P) {

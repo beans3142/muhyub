@@ -146,6 +146,7 @@
       if (source.say !== false) I().say(P, "독기가 핏줄로 번지다 단전에서 멎었다. 몸이 독을 삼켜 내공으로 바꾸었다.", "muted");
       return null;
     }
+    if (L.CF && Array.isArray(P.traits) && L.CF.poison(P, pi || key === "poison", source)) return null; // 독을 아는 동행이 먼저 알아챘다(v2/engine/compfx.js)
     const already = !!P.statuses[key];
     const f = proxy(P);
     f.poisonImmune = S.immune(P);

@@ -790,7 +790,7 @@ const VISIT = {
 };
 // 주연의 자리에서도 남는 셈: 기억과 비용. 정과 능력치는 대본이 준다
 const leadBase = (P, n, k) => { if (VISIT[k]) VISIT[k](P, n, null); else if (k === 'ask') { n.iowe = (n.iowe || 0) + 1; RP.note(P, n, 'helpMe', { t: '찾아가 한 부탁' }); } else if (k === 'confide') { RP.note(P, n, 'confide', { me: true }); know(n); }
-  else if (k === 'teach') { const m = I().mainArt(P); RP.note(P, n, 'teach', { art: m ? m.def.n : '' }); } else if (k === 'guide') { if (LIFE.REL) LIFE.REL.influence(P, n, 'practice', 2); RP.note(P, n, 'taught'); } else if (k === 'talk') { know(n); RP.note(P, n, 'talk', { t: '찾아가 이야기를 나눴다' }); } };
+  else if (k === 'teach') { const m = I().mainArt(P); RP.note(P, n, 'teach', { art: m ? m.def.n : '' }); if (LIFE.GROW) LIFE.GROW.taughtMe(P, n); } else if (k === 'guide') { if (LIFE.GROW) LIFE.GROW.taughtBy(P, n); if (LIFE.REL) LIFE.REL.influence(P, n, 'practice', 2); RP.note(P, n, 'taught'); } else if (k === 'talk') { know(n); RP.note(P, n, 'talk', { t: '찾아가 이야기를 나눴다' }); } };
 function* doAct(P, n, k, lead0) {
   const i = I(); useVisit(P);
   if (LIFE.LEV && LIFE.LEV.act && (yield* LIFE.LEV.act(P, n, k, () => leadBase(P, n, k)))) { RP.saw(P, n); return; } // 주연이면 고른 일마다 그 사람의 자리가 열린다(v2/engine/leadbit.js)

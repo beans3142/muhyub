@@ -172,9 +172,10 @@ const roll = (P, p, bonus) => (P.R() < Math.min(0.95, Math.max(0.05, p + bonus))
 // 2026-12-09 QA: 대치 중의 변수(한 싸움에 한 번). 곁에 있는 사람·수하·근처의 인연이 끼어들거나, 상대 쪽 원군이 온다.
 //  누가 오는지는 상대의 결(정·사·마, 무리·뒷배)과 내 처지(동행·수하·이 고을에 사는 벗·은인, 이름)가 정한다. 정파 상대는 원군을 부르지 않는다.
 function allyNear(P, n) {
+  const w = P._withId != null && (P.bonds || []).find(b => b.id === P._withId); if (w) return { who: w, k: 'comp' }; // 대본이 곁에 세운 사람(v2/engine/leadev.js 「함께」)
   const i = I(), c = LIFE.D && LIFE.D.compOf ? LIFE.D.compOf(P) : null;
   if (c && c.id !== n.id) return { who: c, k: 'comp' };
-  const b = (P.bonds || []).filter(b => b.alive && !b.captive && !b.missing && b.id !== n.id && b.home === P.place && (b.bond || 0) >= 35 && (b.realm || 0) >= Math.max(1, (n.realm || 0) - 1) && (b.rels || []).some(r => /벗|의형제|은인|사형|사저|사제|사매|스승|정인|배우자|수하|제자/.test(r)) && !(b.rels || []).some(r => /원수|악연/.test(r)));
+  const b = (P.bonds || []).filter(b => b.id !== P._soloId && b.alive && !b.captive && !b.missing && b.id !== n.id && b.home === P.place && (b.bond || 0) >= 35 && (b.realm || 0) >= Math.max(1, (n.realm || 0) - 1) && (b.rels || []).some(r => /벗|의형제|은인|사형|사저|사제|사매|스승|정인|배우자|수하|제자/.test(r)) && !(b.rels || []).some(r => /원수|악연/.test(r)));
   if (b.length) return { who: i.pk(P, b), k: 'bond' };
   if ((i.myMen(P) || 0) > 0) return { who: null, k: 'men' };
   return null;
@@ -372,7 +373,7 @@ SC.duel = function* (P, n, opts, per) {
   else if (/먼저 친다/.test(pick)) { m += 1.2; i.say(P, '상대가 고개를 돌리는 순간 먼저 파고들었다.', 'ok'); }
   else if (/수하를/.test(pick)) { m += 0.9; i.say(P, i.pk(P, ['수하들이 사방을 막았다. 상대가 혼자 버텨야 한다.', '휘파람 한 번에 수하들이 뒤를 끊었다. 상대의 눈이 흔들렸다.', '수하 둘이 좌우로 붙고 하나가 뒤를 막았다. 달아날 길이 없어졌다.', '내가 앞을 막는 사이 수하들이 상대를 둥글게 에워쌌다.']), 'ok'); }
   // 손으로 겨루는 판(v2/combat, 2026-12-11): 화면이 판을 받아 주면 교전과 마지막 한 수는 판에서 한 수씩 치른다. 대치에서 얻은 기세(m)는 승산에 싣는다
-  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet) { delete P._duelM; return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, boutAlly: near, res: res !== '평상' ? res : opts.res, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) })); }
+  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet) { delete P._duelM; return yield* i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, boutAlly: opts.boutAlly || near, res: res !== '평상' ? res : opts.res, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) })); }
   // 2. 교전. 전에 싸우며 깨친 것이 있으면 첫머리에 그대로 써먹는다(묘리의 출처)
   { const w = P.myoriWhy && Object.entries(P.myoriWhy).filter(([, v]) => v.who !== n.name); if (w && w.length && P.R() < 0.3 && !(P.flags.myoAgainY > P.year - 2)) { P.flags.myoAgainY = P.year; const [k, v] = w[Math.floor(P.R() * w.length)]; i.say(P, MYORI_AGAIN[k](v.who, v.art, v.t || '칼'), 'ok'); m += 0.3; } }
   // 2. 교전 — 쉬운 싸움은 묻지 않고 한 번에 넘긴다

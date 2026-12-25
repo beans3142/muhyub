@@ -60,13 +60,35 @@ EG.overMul = P => { if (!P || !P.traits || !P.traits.some(t => EG.traitAxis(t)))
 EG.mulP = P => mulOfList(EG.edgesP(P), P.flags && P.flags.axIns) * (P.flags && P.flags.axBal != null ? 1.15 : 1) * EG.overMul(P);
 EG.mulN = n => (n && n.edge && n.edge.length ? mulOfList(n.edge) : 1);
 
+// ---------- 외공의 극한 ----------
+// 2026-12-26 사용자: 외공을 끝까지 닦은 사람은 내공이 없어도 싸움에서 한두 단계 위와 맞선다. 다만 강기부터는 몸으로 메우지 못한다. 그래서 절정이 끝이다.
+// 돌려주는 값은 몇 경지 위의 싸움을 하는가(0~2). 외공 하나를 대성하고 근력·체력·강골이 보통 무인을 크게 넘어야 한다
+const HARD_TOP = 4;
+const hardCap = (r, h) => r >= 1 && r < HARD_TOP ? Math.min(h, HARD_TOP - r) : 0;
+EG.hardP = function (P) {
+  if (!P || !P.arts || !P.st || P.realm < 1 || P.realm >= HARD_TOP || !P.arts.some(a => !a.lock && a.def.k === '외공' && I().s12(a) >= 11)) return 0;
+  const b = ['근력', '체력', '강골'].reduce((v, k) => v + (P.st[k] || 0), 0) / 3;
+  return hardCap(P.realm, Math.max(0, Math.min(1, (b - 118) / 50)) + Math.max(0, Math.min(1, (b - 200) / 120)));
+};
+EG.hardN = n => { const e = n && n.edge && n.edge.find(x => x.k === '외공'); return e && e.h ? hardCap(n.realm || 0, e.h) : 0; };
+// 경지마다 보통 무인(완숙, 흔한 무공, 마흔 살)의 무위. 경지 사이는 곱으로 잇는다
+let TYP = null;
+const typ = r => { if (!TYP) { TYP = []; for (let k = 0; k <= 8; k++) TYP[k] = I().npcWuwei({ realm: k, stage: 1, g: I().COMMON_GRADE[k], sung: 10, qiK: 1, real: 600, age: 40 }); } return TYP[r]; };
+EG.typ = typ;
+const steps = (r, h, f) => { let v = 1; for (let k = r; h > 0 && k < 8; k++, h--) v *= Math.pow(f(k + 1) / f(k), Math.min(1, h)); return v; };
+EG.hardMul = (r, h) => h > 0 ? Math.max(1, steps(r | 0, h, typ) / EDGE.외공) : 1; // 외공의 몫(EDGE)은 mulP·mulN이 이미 실었으므로 겹치지 않게 뺀다
+EG.hardAx = (r, h, mult) => h > 0 ? steps(r | 0, h, k => mult[k]) : 1; // 싸움 화면의 축은 그 화면의 경지 배율로 잇는다
+// 외공으로 이름난 곳: 산채의 힘꾼, 짐승과 뒹구는 야수궁, 거구의 팽가
+const HARD_FID = new Set(['nokrim', 'beast', 'peng']);
+const u01 = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+
 // 길에서 만나는 상대도 열에 하나는 경지 밖의 무언가를 지녔다. 처음 칼을 섞을 때 정해진다
 function tagNpc(P, n) {
   if (!n || n.edge !== undefined) return;
   n.edge = [];
   if (!n.realm || n.realm < 2 || n.legend) return;
-  const role = (n.role || '') + (n.org || ''), r = P.R();
-  if (r < (/소림|승|금강|철|역사|장사|권사|산적|녹림/.test(role) ? 0.1 : 0.04)) n.edge.push({ k: '외공' });
+  const role = (n.role || '') + (n.org || ''), r = P.R(), ext = HARD_FID.has(n.fid) || /녹림|야수궁|팽가/.test(role), u = u01(`${P.seed}|${n.id}|${n.name}|외공`);
+  if (r < (ext ? 0.25 : /소림|승|금강|철|역사|장사|권사|산적|녹림/.test(role) ? 0.1 : 0.04)) n.edge.push({ k: '외공', h: +(ext ? 0.6 + u : u * 1.1).toFixed(2) });
   else if (r < 0.09) n.edge.push({ k: '내공' });
   else if (n.realm >= 3 && r < 0.12) n.edge.push({ k: '합일', kind: /검/.test(role) ? '검' : /도/.test(role) ? '도' : '' });
 }

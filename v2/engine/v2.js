@@ -450,6 +450,7 @@ function seatFor(ctx, fid, y, taken) {
     const idx = list.findIndex(([, a, b]) => a <= y && y < b);
     const e = idx >= 0 ? list[idx] : null;
     if (e && e[0] === null && !(cur && cur.pid && alive(X, cur.name) && cur.byDoc && list.findIndex(x => x[0] === cur.name) >= 0 && X.people[cur.pid].diedY == null && fid !== 'demon')) return null;
+    if (great && e && e[1] === y && cur && BY_NAME[e[0]] && alive(X, e[0]) && !able(BY_NAME[e[0]])) LIFE.GROW.inherit(X, BY_NAME[e[0]].id, y); // 물려받는 해의 전수
     if (e && ok(e[0])) return { name: e[0], pid: BY_NAME[e[0]].id, byDoc: true };
     // 인물표가 아니라 또래표(peers.js)에 있는 사람도 문서가 정한 해에 앉는다
     const pr = e && !BY_NAME[e[0]] && PEER_NAME[e[0]];
@@ -729,7 +730,7 @@ function* v2Slot(P, mo) {
   const doorOnly = !!(P.closed || P.plan === '폐관');
   // 도는 이야기에 얹히는 줄기는 하나까지다(이어지는 이야기는 동시에 두 줄기). 연계 이야기에는 원정의 명과 그 연계에서 처음 만난 서브 스토리 하나, 사이드 스토리의 앞뒤 한 달에는 명만 온다
   // 사이드 스토리가 있는 해의 나머지 달에는 주연·서브 스토리의 장면이 하나만 온다. 못 온 것은 이듬해에 다시 본다
-  const THREAD = ['lead', 'bit', 'arc', 'contact', 'part', 'heir', 'hall'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
+  const THREAD = ['lead', 'bit', 'arc', 'contact', 'part', 'heir', 'hall', 'cross'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
   const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k)) && (!side || q.k === 'order' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order'));
   if (!due.length) return;
   due.sort((x, y) => x.y - y.y || x.mo - y.mo);
@@ -750,6 +751,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
   else if (q.k === 'lead' && LIFE.LEV) yield* LIFE.LEV.scene(P, q, mo);
   else if (q.k === 'bit' && LIFE.LEV) yield* LIFE.LEV.bitScene(P, q, mo); // 주연이 먼저 찾아온다(v2/engine/leadbit.js)
+  else if (q.k === 'cross' && LIFE.CROSS) yield* LIFE.CROSS.scene(P, q, mo); // 제 일을 하던 인연과 길에서 마주친다(v2/engine/crossing.js)
   else if (q.k === 'side' && LIFE.SIDE) yield* LIFE.SIDE.scene(P, q, mo);
   else if (q.k === 'hall' && LIFE.HALL) yield* LIFE.HALL.scene(P, q, mo);
   else if (q.k === 'ybtie') yield* G.YB.slot(P, q, mo); // 용봉지회에서 안면을 튼 사람의 편지와 방문

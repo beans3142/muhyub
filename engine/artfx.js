@@ -228,7 +228,7 @@ AF.pre = function (P, n, opts, res) {
     if (hit) tally('uqfight:' + a.def.n);
   }
   // 내공 소모(cost): 목숨을 건 긴 싸움에서 내공이 모자라면 초식이 무뎌진다. 태극신공은 ×0.6
-  if (u.m && opts.lethal && u.m.def.cost) {
+  if (u.m && opts.lethal && u.m.def.cost && P.realm < 6) { // 삼화취정에 이르면 기운이 돌고 돌아 마르지 않는다
     const lc = P.arts.reduce((x, a) => x * (uqK(a).longCost || 1), 1), need = (COST[u.m.def.cost] || 0.6) * lc * 1.2;
     const have = i.effQi(P) / Math.max(1, i.REQQI[P.realm] || 1);
     if (have < need) { ctx.a *= 1 - 0.08 * Math.min(1, (need - have) / need); ctx.post.dry = true; tally('cost'); }
@@ -251,6 +251,7 @@ AF.sceneMul = function (P, n) {
     if (k.vsMy && n.sty === '강') v *= Math.max(...Object.values(k.vsMy));
     if (k.vsHigherFirst && (n.realm || 0) > P.realm) v *= 1 + (k.vsHigherFirst - 1) * 0.5;
   }
+  { const q = LIFE.QN ? LIFE.QN.fight(P, n) : null; if (q) v *= q.mul; }
   return Math.min(1.3, v);
 };
 // 결과가 나온 뒤: 효과 한 줄, 병기 파괴, 반탄

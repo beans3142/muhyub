@@ -271,7 +271,7 @@ LV.topic = function (P, n) {
   return ((G.LEAD_TOPIC || {})[id] || []).filter(t => s.done[`${id}:말감:${t.id}`] == null && (!t.if || test(c, t.if))).sort((a, b) => (b.w || 1) - (a.w || 1))[0] || null;
 };
 LV.side = function* (P, n, e, t, opt = {}) { // 사건이 아닌 짧은 자리(문턱·말감·선물). 돌려주는 값은 대본이 남긴 결말(~ out:낱말)
-  const c = ctx(P, n.v2id, n); Object.assign(c, { e: Object.assign({ t }, e), vars: opt.vars || {}, tags: new Set(opt.tags || []), dBond: 0 });
+  const c = ctx(P, n.v2id, n); Object.assign(c, { e: Object.assign({ t }, e), vars: opt.vars || {}, tags: new Set(opt.tags || []), vil: opt.vil || null, dBond: 0 });
   yield* run(P, c, e, { id: n.v2id, ev: e.id || t, title: t, bg: e.bg, here: !!opt.here }); return c.out || null;
 };
 LV.visit = function* (P, n) {
@@ -316,6 +316,8 @@ LV.firstHome = function (P, id) {
 //   ~ bond+10 flag:이름 …          결과. 화면에는 숫자로 적지 않는다
 //   ! 비무 -> 이김 / 짐             그 사람과 겨룬다. 비무 | 생사
 //   ! 생사 -> 이김 / 짐 / 죽음      셋째 갈래는 그 사람이 이 싸움에서 숨졌을 때. 적지 않으면 짧은 맺음 한 줄로 끝난다
+//   ! 흉적 -> 이김 / 짐             그 자리의 악인(opt.vil)과 나 혼자 싸운다. ! 함께 는 그 사람이 곁에서 같이 싸운다(v2/engine/crossing.js)
+//   ~ npc:hurt:2:내상              그 사람이 다친다. npc:win·npc:lose 그 사람이 이기거나 진 싸움으로 남는다. npc:mend 상처를 돌봐 준다
 //   ~ shut                         연정을 물린다(내가 거절한 갈래에 쓴다)
 //   ~ rel:마음에_둔_사람            낱말 사이가 벌어진 관계는 밑줄로 잇는다
 //   @ 장소                         배경을 바꾼다(art/bg 이름, 끝에 _night)
@@ -330,6 +332,7 @@ const COND = {
   녹림: c => c.lad === 'bandit', 문파: c => c.lad === 'sect', 세가: c => c.lad === 'clan', 넘어옴: c => c.turned, 데면: c => c.bond >= 0 && c.bond < 25, 틀어짐: c => c.bond < 0,
   봄: c => [3, 4, 5].includes(c.P.month), 여름: c => [6, 7, 8].includes(c.P.month), 가을: c => [9, 10, 11].includes(c.P.month), 겨울: c => [12, 1, 2].includes(c.P.month),
   수하: c => under(c), 상관: c => above(c), 부부오래: c => c.spouse && c.year - (c.P.married || c.year) >= 10, 오래: c => !!c.n && c.n.since != null && c.year - c.n.since >= 12, // 수하는 내 밑에 있는 사람, 상관은 내 윗자리 사람
+  설욕: c => !!(c.n && LIFE.GROW && LIFE.GROW.lostToMe && LIFE.GROW.lostToMe(c.P, c.n)), // 가장 가까운 겨룸에서 그 사람이 나에게 졌다
   이웃: c => !c.same && !c.spouse && far(c) <= 30, 먼길: c => { const d = far(c); return !c.same && !c.spouse && d > 60 && d < Infinity; }, // 내가 사는 고을과 그 사람 자리의 거리(v2/engine/reach.js). 배우자는 어느 쪽도 아니다
   오랜만: c => !!c.n && c.year - Math.max(c.n._lvY || 0, st(c.P).yr[c.id] || 0, c.n.since || 0) >= 4, // 마지막으로 찾아가거나 일을 함께 겪은 지 네 해가 넘었다
   협: c => (c.P.align || 0) >= 25, 악: c => (c.P.align || 0) <= -25, 술꾼: c => c.has('주당', '술고래'), 글앎: c => !c.has('문맹'),
@@ -366,7 +369,7 @@ function parse(e) {
     if (l.startsWith('->')) out.push({ k: 'go', cond, to: l.slice(2).trim() });
     else if (l[0] === '~') out.push({ k: 'fx', cond, fx: fxOf(l.slice(1).trim()) });
     else if (l[0] === '@') out.push({ k: 'bg', cond, bg: l.slice(1).trim() });
-    else if (l[0] === '!') { m = l.match(/^!\s*(비무|생사)\s*->\s*([^/]+?)\s*\/\s*([^/]+?)(?:\s*\/\s*(.+))?$/); if (!m) throw Error(`대본 겨루기 모양: ${raw}`); out.push({ k: 'fight', cond, real: m[1] === '생사', to: m[2].trim(), no: m[3].trim(), die: m[4] ? m[4].trim() : null }); }
+    else if (l[0] === '!') { m = l.match(/^!\s*(비무|생사|흉적|함께)\s*->\s*([^/]+?)\s*\/\s*([^/]+?)(?:\s*\/\s*(.+))?$/); if (!m) throw Error(`대본 겨루기 모양: ${raw}`); out.push({ k: 'fight', cond, real: m[1] === '생사', vil: m[1] === '흉적' || m[1] === '함께', ally: m[1] === '함께', to: m[2].trim(), no: m[3].trim(), die: m[4] ? m[4].trim() : null }); }
     else if ((m = l.match(/^([가-힣][가-힣 ]{0,11}?|\?\?\?|\{[a-z]+\})(?:\(([^)]*)\))?:\s*(.+)$/))) out.push({ k: 'say', cond, who: m[1], dir: m[2] || '', t: m[3] });
     else out.push({ k: 'nar', cond, t: l });
   }
@@ -378,12 +381,14 @@ function fxOf(s) {
     let m;
     if ((m = w.match(/^(bond|align|merit|fame|infamy|gold|know)([+-]\d+)$/))) r[m[1]] = +m[2];
     else if (w === 'art') r.art = 1; // 배운 것이 손에 남는다
+    else if (w === 'teach') r.teach = 1; // 내가 가르친 것이 그 사람의 몸에 남는다
     else if ((m = w.match(/^flag:(.+)$/))) (r.flag = r.flag || []).push(m[1]);
     else if ((m = w.match(/^rel:(.+)$/))) r.rel = m[1].replace(/_/g, ' '); else if ((m = w.match(/^unrel:(.+)$/))) (r.unrel = r.unrel || []).push(m[1].replace(/_/g, ' '));
     else if ((m = w.match(/^grow:(.+)$/))) (r.grow = r.grow || {})[m[1]] = 0.03; else if ((m = w.match(/^hurt:(\d)(?::(.+))?$/))) r.hurt = [+m[1], m[2] || '외상'];
     else if ((m = w.match(/^mem:(.+)$/))) r.court = m[1].replace(/_/g, ' ');
     else if ((m = w.match(/^out:(.+)$/))) r.out = m[1];
     else if ((m = w.match(/^meet:([가-힣]+)([+-]\d+)$/))) (r.meet = r.meet || []).push([m[1], +m[2]]);
+    else if ((m = w.match(/^npc:(win|lose|mend)$/))) r[`npc_${m[1]}`] = 1; else if ((m = w.match(/^npc:hurt:(\d)(?::(.+))?$/))) r.npcHurt = [+m[1], m[2] || '외상'];
     else if (w === 'turn' || w === 'quit' || w === 'shut') r[w] = true;
     else throw Error(`대본 결과 모양: ${w}`);
   }
@@ -402,6 +407,7 @@ LV.fill = fill; LV.PERSON = PERSON; LV.callOf = callOf;
 
 // ---------- 결과 ----------
 LV.flags = P => st(P).flag['null'] || {}; // 주연이 아닌 사람의 장면(사이드 스토리)이 남긴 표시
+const npcFought = (P, c, win) => LIFE.GROW.fought(P, c.n, { win, gap: c.vil ? (c.vil.realm || 0) * 3 + (c.vil.stage || 0) - LIFE.GROW.cell(P, c.n) : 0, real: true, me: false }); // 그 사람이 내 곁에서 치른 싸움
 function setFlag(P, id, k) { const s = st(P); (s.flag[id] = s.flag[id] || {})[k] = P.year; }
 function* apply(P, c, o) {
   const i = I(), n = c.n;
@@ -431,6 +437,8 @@ function* apply(P, c, o) {
   if (o.align) P.align = (P.align || 0) + o.align;
   if (o.merit && P.member) P.merit = (P.merit || 0) + o.merit;
   if (o.art) { const m = i.mainArt(P); if (m) m.sung = Math.min(Math.max(i.sungCap(P, m) / 12 * i.artMax(m.def), m.sung), m.sung + i.artMax(m.def) / 40); }
+  if (o.teach && n && LIFE.GROW) LIFE.GROW.teach(P, n, 0.4);
+  if (n && LIFE.GROW) { if (o.npcHurt) LIFE.GROW.injure(P, n, o.npcHurt[0], o.npcHurt[1]); if (o.npc_mend) LIFE.GROW.heal(P, n, 1); if (o.npc_win || o.npc_lose) npcFought(P, c, !!o.npc_win); }
   if (o.grow) for (const [s, r] of Object.entries(o.grow)) i.grow(P, s, r);
   if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1], why: c.e.t });
   if (o.flag) for (const k of o.flag) setFlag(P, c.id, k);
@@ -474,6 +482,12 @@ function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null })
     else if (x.k === 'fx') yield* apply(P, c, x.fx);
     else if (x.k === 'fight') {
       if (!P.auto) yield seg(null, true); first = true;
+      if (x.vil) {
+        // 「함께」면 그 사람이 곁에 서고, 「흉적」이면 그 사람은 다른 일을 하는 중이라 이 싸움에 없다
+        const comp = P.comp; let r; if (x.ally) P._withId = n.id; else { P._soloId = n.id; if (comp === n.id) P.comp = null; }
+        try { r = yield* i.fight(P, c.vil, Object.assign({ scene: true, noGap: true, noAfter: true } /* 산 채로 잡는 싸움이다 */, x.ally ? { boutAlly: { who: n, k: 'bond' }, ally: true, pMul: 1.3 } : {})); }
+        finally { delete P._withId; delete P._soloId; if (!x.ally && comp === n.id && P.comp == null) P.comp = comp; } if (!P.alive) return picks;
+        if (x.ally && LIFE.GROW) npcFought(P, c, !!(r && r.win)); if (!P.auto) yield seg(null); c.hurt = P.hurt || 0; k = jump(r && r.win ? x.to : x.no); continue; }
       const r = yield* i.fight(P, n, Object.assign({ spar: !x.real, lethal: x.real, scene: true, noGap: true }, c.fightOpt)); if (!P.alive) return picks;
       if (n.alive === false && !x.die && c.fightOpt) { c.dead = true; return picks; } // 용봉지회는 부른 쪽이 맺는다
       if (!P.auto) yield seg(null); // 싸움 끝(쓰러진 상대를 어떻게 할지)의 결과창에 다음 갈래의 글이 먼저 딸려 나오지 않게 여기서 한 번 끊는다

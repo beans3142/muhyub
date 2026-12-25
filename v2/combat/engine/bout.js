@@ -179,7 +179,8 @@
   const MULT = [1, 1, 1.5, 2, 3, 5, 8, 15, 30],
     STAGE = [1, 1.18, 1.36];
   let BASE_DMG = 0.2,
-    KA = 0.45;
+    KA = 0.45,
+    PIN = [1.07, 0.94, 0.03]; // 합공: 에워싼 쪽의 힘, 에워싸인 쪽의 힘, 받는 확률의 차이
   // 상처: 부위마다 얕은 상처 · 상처 · 깊은 상처(뼈·힘줄). 화면에는 Ⅰ·Ⅱ·Ⅲ 대신 이 말을 쓴다(2026-12-15 사용자). 같은 곳을 또 맞으면 깊어진다(2026-12-11 사용자: 좀보이드처럼).
   // 칼 쥔 팔은 힘·기술을, 다른 팔은 막기를, 두 다리는 빠르기·피하기를, 몸통은 맷집을 깎는다. 깊은 상처는 피가 멎지 않는다
   const PART = ["왼팔", "오른팔", "왼다리", "오른다리", "몸통"];
@@ -260,6 +261,8 @@
     극음지체: { ax: [1.02, 1.03, 1.04, 1.11], say: "손끝에서 한기가 배어 나오는 몸이다" },
     화행지체: { ax: [1.13, 1.03, 1, 1.02], say: "닿는 곳마다 열이 오르는 몸이다" },
     천생신력: { ax: [1.2, 0.98, 1.06, 0.97], say: "타고난 힘이 사람 같지 않다" },
+    능소화: { early: 0.1, block: -0.06, say: "웃는 얼굴로 말을 걸면서 손은 벌써 소매 안에 있다" },
+    설중매: { parry: 0.06, say: "먼저 치지 않는다. 첫 수를 받아 내려고 기다린다" },
     단음절맥: { ax: [0.95, 1, 0.9, 1.04], say: "기맥이 약해 숨이 짧다" },
   };
   const trOf = (f) => (f.traits || []).map((n) => TR[n]).filter(Boolean);
@@ -837,6 +840,9 @@
     const read = adaptation(a, d).responses[guard] || 0;
     const predict =
       Math.min(0.12, Math.max(0, read - 2) * 0.025) * (a.exp || 0);
+    const surrounded = pincer(B, a, d);
+    if (surrounded > 1) p -= PIN[2]; // 에워싸인 사람은 다 막지 못한다
+    else if (surrounded < 1) p += PIN[2]; // 저쪽은 나만 볼 수 없다
     return clamp(
       (p * CON.mod(d, "guard")) / Math.max(0.65, CON.mod(a, "accuracy")) +
         practice -
@@ -883,6 +889,16 @@
   }
 
   // ---------- 한 수 ----------
+  // 합공: 기를 쓰는 고수 둘이 저보다 위인 한 사람을 에워싸면 그 사람은 등을 내줄 수밖에 없다. 두 경지 아래는 끼어도 방해만 된다
+  const ring = (B, d) =>
+    d.mob ? 0 : foesOf(B, d).filter((f) => !f.mob && (f.realm || 0) >= 4 && (f.realm || 0) >= (d.realm || 0) - 1).length;
+  const alone = (B, d) => !Object.values(B.fighters).some((f) => f.alive && !f.gone && !f.mob && f !== d && (f.side === "foe") === (d.side === "foe"));
+  function pincer(B, a, d) {
+    if (a.mob || d.mob) return 1;
+    if ((d.realm || 0) > (a.realm || 0) && (a.realm || 0) >= 4 && ring(B, d) >= 2 && alone(B, d)) return PIN[0];
+    if ((a.realm || 0) > (d.realm || 0) && (d.realm || 0) >= 4 && ring(B, a) >= 2 && alone(B, a)) return PIN[1];
+    return 1;
+  }
   function dmgOf(B, a, d, form, mk, noRand) {
     const M = MYO[mk] || MYO.평,
       lv = a.myos[mk] || 0;
@@ -915,6 +931,7 @@
           ? B.spec.context?.foePower || 1
           : 1);
     if (M.fam) dmg *= styleMul(M.fam, d.sty);
+    dmg *= pincer(B, a, d);
     if (a.sta < 0.2) dmg *= 0.85;
     if ((mk === "강" || mk === "중") && a.qi < 0.1) dmg *= 0.85;
     const qg = a.qiLv - d.qiLv;
@@ -1811,10 +1828,18 @@
       1,
     );
     f.qi = clamp(
-      f.qi - M.qi * CON.mod(f, "qiCost") * (form.t === "살" ? 1.6 : 1),
+      f.qi - M.qi * (f.qiNature?.three ? 0.75 : 1) * CON.mod(f, "qiCost") * (form.t === "살" ? 1.6 : 1),
       0,
       1,
     );
+  }
+  // 삼화취정: 정·기·신이 하나로 돌아, 내력이 바닥을 보일 때 한 번 다시 차오른다
+  function bloom(f, ev) {
+    if (!f.qiNature?.three || f.bloomed || f.qi > 0.2) return;
+    f.bloomed = true;
+    f.qi = clamp(f.qi + 0.4, 0, 1);
+    f.sta = clamp(f.sta + 0.15, 0, 1);
+    ev.push({ k: "statusAction", who: f.id, text: "정수리 위로 세 송이 기운의 꽃이 피었다. 바닥났던 내력이 다시 차올랐다." });
   }
   function remember(f, mk) {
     f.recent.push(mk);
@@ -1914,6 +1939,7 @@
       spend(me, mk, form);
       const d = B.fighters[to];
       const guard = d ? decideGuard(B, d, me, mk) : null;
+      bloom(me, ev);
       ev.push(...strike(B, "me", to, form, mk, guard, choice.aim, choice.spot));
       wait += myoWait(me, mk);
       me.chain = mk === "쾌" ? me.chain + 1 : 0;
@@ -2393,6 +2419,7 @@
     CON.trigger(B, f, "exertion", timed);
     CON.trigger(B, f, "qi", timed);
     spend(f, mk, form);
+    bloom(f, timed);
     let rx;
     if (tg.id === "me" && askReact) {
       rx = askReact(plan);
@@ -3211,6 +3238,12 @@
         Math.max(10, avg(S.정교, S.유연, S.수읽기)) *
         sub("관절 가동", "동체시력"),
     };
+    // 외공의 극한은 내공 없이도 위 경지의 몸으로 싸운다(engine/edge.js EG.hardP). 힘과 맷집이 앞서고 기술은 조금 처진다
+    const hardOf = (r, h) => { const k = h > 0 && L.EG && L.EG.hardAx ? L.EG.hardAx(r, h, MULT) : 1; return [k, k * (h > 0 ? 0.9 : 1), k * (h > 0 ? 1.05 : 1), k * (h > 0 ? 0.88 : 1)]; },
+      hardQi = (qi, r, h) => (h > 0 ? Math.max(qi, realmQi(Math.min(8, Math.floor(r + h + 0.01))) - 1) : qi), // 굳은 살갗은 검기를 받아 낸다. 뿜지는 못한다
+      hP = L.EG && L.EG.hardP ? L.EG.hardP(P) : 0,
+      hN = L.EG && L.EG.hardN ? L.EG.hardN(n) : 0;
+    { const k = hardOf(P.realm | 0, hP); ax.str *= k[0]; ax.spd *= k[1]; ax.tough *= k[2]; ax.tec *= k[3]; }
     const resist = Object.fromEntries(
       Object.entries({
         cut: "근막",
@@ -3290,7 +3323,7 @@
       specials: specialsOf(L, P),
       hurt,
       oldHurt,
-      qiLv: L.QC && L.QC.lv ? L.QC.lv(P) : realmQi(P.realm),
+      qiLv: hardQi(L.QC && L.QC.lv ? L.QC.lv(P) : realmQi(P.realm), P.realm | 0, hP),
       myos: myosOf(L, P),
       // 눈(읽기 속도)도 바탕 스탯처럼 눌러 읽는다: 오성·근골이 끝없이 오르면서 눈이 열 배가 되어 한 경지 위 상대의 버릇을 몇 합 만에 읽었다(2026-12-24)
       eye: eyeIn(L.QC && L.QC.eye ? L.QC.eye(P) : 1),
@@ -3305,7 +3338,7 @@
     if (L.STA) {
       me.conditions = { ...me.conditions, ...L.STA.forBout(P) };
       const nature = L.qiText ? L.qiText(P) : {};
-      me.qiNature = { yy: nature.yyv || 0, wx: nature.wx };
+      me.qiNature = (L.QN && L.QN.ofP(P)) || { yy: nature.yyv || 0, wx: nature.wx };
       me.toxinSkill = L.STA.skill(P, "delivery") / 100;
       me.medicineSkill = L.STA.skill(P, "medicine") / 100;
       me.coating = P.toxicology?.coating ? { ...P.toxicology.coating } : null;
@@ -3456,7 +3489,7 @@
       stage: n.stage || 0,
       rk: `${(L.REALMS || [])[n.shown != null ? n.shown : r] || ""}`,
       sty: b.sty,
-      base: b.base,
+      base: hN > 0 ? b.base.map((v, i) => v * hardOf(r, hN)[i]) : b.base,
       traits: b.traits.slice(),
       hurt: fh,
       oldHurt: foh,
@@ -3465,11 +3498,12 @@
       eye: b.eye,
       habits: b.habits.slice(),
       readLv: b.readLv,
-      qiLv: L.QC && L.QC.npcLv ? L.QC.npcLv(n) : realmQi(r),
+      qiLv: hardQi(L.QC && L.QC.npcLv ? L.QC.npcLv(n) : realmQi(r), r, hN),
       sex: n.sex,
       role: n.role,
       face: n.face,
     };
+    foe.qiNature = (L.QN && L.QN.ofN(n)) || undefined;
     const rels = n.rels || [];
     if (L.STA) foe.conditions = Object.assign(foe.conditions, L.STA.forBout(n));
     const important = !!(
@@ -3566,6 +3600,7 @@
         ),
         face: an.face,
         sex: an.sex,
+        qiNature: (L.QN && L.QN.ofN(an)) || undefined,
       };
       Object.defineProperty(ally, "npc", { value: an, enumerable: false });
       spec.allies.push(ally);
