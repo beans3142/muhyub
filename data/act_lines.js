@@ -71,7 +71,8 @@ function jailCast(c) {
   if (dad) { st.dad = dad.id; c.cast.dad = dad; c.label.dad = '아버지'; }
   who(c, 'wu', '옥에 갇힌 무인', [1, 2], { sex: 'm', age: 38, org: null });
   if (c.cast.wu && !c.cast.wu.qtool) c.cast.wu.qtool = '도'; // 칼 한 자루를 메고 다니는 칼잡이다. 가르치는 무공도 도법
-  { const R2 = { freed: '옥에서 풀려난 무인', escaped: '옥을 빠져나간 무인' }[st.r2]; if (R2 && c.cast.wu) c.cast.wu.role = R2; } // 옥을 나온 뒤에도 머리에 「옥에 갇힌 무인」이 붙던 것
+  { const R2 = { freed: '옥에서 풀려난 무인', escaped: '옥을 빠져나간 무인' }[st.r2]; if (R2 && c.cast.wu) c.cast.wu.role = R2; }
+  if (c.cast.wu) c.cast.wu.jail = st.r2 ? 0 : P.year + 1; // 옥에 있는 동안은 장면에 몸을 세우지 않는다(창살 너머 사람이 술잔 들고 거리에 선 그림으로 나왔다, 2026-12-26 QA). engine/v3core.js가 다른 장면에서도 뺀다 // 옥을 나온 뒤에도 머리에 「옥에 갇힌 무인」이 붙던 것
   who(c, 'boss', armyHome(P) ? '위소의 천호' : '고을 현령', [0, 0], { sex: 'm', age: 52, org: null });
   if (st.gi != null || st.giMet) who(c, 'gi', '무인의 딸', [0, 0], { sex: 'f', age: P.age, org: null });
   c.nat = dad && G.LIFE.BOARD ? G.LIFE.BOARD.nature(dad) : '중용';
@@ -124,9 +125,9 @@ G.ACTS.ln_jail = {
               go: function* (c) { c.st.r2 = 'freed'; c.st.dadFell = 1; kill(c.cast.boss); c.P.wealth = Math.floor((c.P.wealth || 0) * 0.6); c.cast.wu.bond = (c.cast.wu.bond || 0) + 40; if (c.cast.dad) c.cast.dad.bond = (c.cast.dad.bond || 0) + (c.st.dadKnows ? 10 : -10); step(c, 3 + Math.floor(c.P.R() * 3)); } }
           : { cls: 'ng', beats: [['nar', '투서는 윗 관아에 닿기 전에 {boss}의 책상 위에 놓였다. 이튿날 아버지가 불려 갔다. 돌아온 아버지 옷에 매 자국이 있었다.'], ['dad', '', '…누가 썼는지 묻더라. 아비가 썼다고 했다.'], ['nar', '아버지는 옥을 지키는 자리에서 쫓겨났다. 그믐날 {wu|은는} 저잣거리에서 죽었다.']],
               go: function* (c) { c.st.r2 = 'dead'; c.st.dadFell = 1; kill(c.cast.wu); c.P.wealth = Math.floor((c.P.wealth || 0) * 0.5); step(c, 4 + Math.floor(c.P.R() * 3)); } } },
-        { id: 'break', t: '그믐날 전날 밤, 옥문 열쇠를 훔쳐 무인을 빼낸다', hint: '성공해도 나는 쫓기는 몸이 된다', c: '순발', dc: 55, res: (c, ok) => ok
-          ? { beats: [['nar', '아버지가 잠든 사이 허리춤의 열쇠 꾸러미를 풀었다. 옥문이 열렸다. {wu|이가} 나를 한 번 보고, 아무 말 없이 내 어깨를 짚었다.'], ['nar', c.st.giMet ? '뒷담 밖에서 {gi|이가} 말 한 마리를 잡고 기다리고 있었다. 둘은 북쪽 길로 사라졌다.' : '무인은 담을 넘어 북쪽 길로 사라졌다.'], ['nar', '날이 밝자 관아가 뒤집혔다. 옥졸 하나가 내가 열쇠를 들고 가는 것을 보았다고 했다. 그날로 나는 집을 떠나야 했다.']],
-              go: function* (c) { c.st.r2 = 'escaped'; c.P.wanted = c.P.year + 4; c.cast.wu.bond = (c.cast.wu.bond || 0) + 50; c.cast.wu.rels = (c.cast.wu.rels || []).filter(r => r !== '아는 사람').concat('은혜 입은 이'); I().relocate(c.P, I().nearPlace(c.P, 300)); step(c, 1 + Math.floor(c.P.R() * 2)); } }
+        { id: 'break', t: '그믐날 전날 밤, 옥문 열쇠를 훔쳐 무인을 빼낸다', hint: '성공해도 나는 쫓기는 몸이 된다', c: '순발', dc: 55, res: (c, ok) => (ok && c.st.fleeTo == null && (c.st.fleeTo = I().nearPlace(c.P, 300)), ok)
+          ? { beats: [['nar', '아버지가 잠든 사이 허리춤의 열쇠 꾸러미를 풀었다. 옥문이 열렸다. {wu|이가} 나를 한 번 보고, 아무 말 없이 내 어깨를 짚었다.'], ['nar', c.st.giMet ? '뒷담 밖에서 {gi|이가} 말 한 마리를 잡고 기다리고 있었다. 둘은 북쪽 길로 사라졌다.' : '무인은 담을 넘어 북쪽 길로 사라졌다.'], ['nar', '날이 밝자 관아가 뒤집혔다. 옥졸 하나가 내가 열쇠를 들고 가는 것을 보았다고 했다. 그날로 나는 집을 떠나야 했다.'], ['nar', `아버지는 해 지기를 기다려 나를 ${I().placeName(c.st.fleeTo)} 쪽으로 가는 짐수레에 태웠다. 그곳에 아버지와 군역을 같이 선 사람이 산다고 했다.`]], // 어디로 왜 갔는지 말한다(2026-12-26 QA: 열한 살이 까닭 없이 태행산에 머물게 되었다)
+              go: function* (c) { c.st.r2 = 'escaped'; c.P.wanted = c.P.year + 4; { const P = c.P, m = P.member, f = m && G.LIFE.facDef(m.fid); if (f && (f.id === 'jinyiwei' || f.cat === '관부' || f.lad === 'gov')) { P.flags.leftSect = m.fid; P.member = null; (P.flags.shut = P.flags.shut || []).push(m.fid); } } /* 옥의 죄인을 빼돌린 수배자는 군적에서 지워진다(2026-12-26 QA: 쫓기는 열두 살이 「금의위 · 소기」 그대로였다) */ c.cast.wu.bond = (c.cast.wu.bond || 0) + 50; c.cast.wu.rels = (c.cast.wu.rels || []).filter(r => r !== '아는 사람').concat('은혜 입은 이'); I().relocate(c.P, c.st.fleeTo != null ? c.st.fleeTo : I().nearPlace(c.P, 300)); step(c, 1 + Math.floor(c.P.R() * 2)); } }
           : { cls: 'ng', beats: [['nar', '열쇠 꾸러미가 짤랑거렸다. 아버지가 눈을 떴다. 아버지는 내 손에서 열쇠를 빼앗아 다시 허리에 찼다.'], ['dad', '아버지 목소리가 떨렸다.', '네가 오늘 문을 열었으면, 내일 저잣거리에 목이 둘 걸린다. 너하고 아비 것.'], ['nar', '그믐날 {wu|은는} 죽었다. 아버지는 그해 겨울 내내 나와 눈을 맞추지 않았다.']],
               go: function* (c) { c.st.r2 = 'dead'; kill(c.cast.wu); if (c.cast.dad) c.cast.dad.bond = (c.cast.dad.bond || 0) - 15; step(c, 4 + Math.floor(c.P.R() * 3)); } } },
         { id: 'proof', t: '{gi|과와} 함께 {boss}의 곳간에서 증거를 꺼내 온다', hint: '들키면 둘 다 끝이다', if: c => !!c.st.giMet, c: '지략', dc: 50, res: (c, ok) => ok
@@ -152,8 +153,8 @@ G.ACTS.ln_jail = {
             go: function* (c) { c.cast.wu.bond = (c.cast.wu.bond || 0) + 10; finish(c, 'part', '옥에서 살린 무인을 돌려보냈다'); } }) },
       ] },
     { id: 'a3run', again: true, title: '쫓기는 몸', main: 'wu', w: c => (c.st.a === 2 && c.st.r2 === 'escaped' ? 1 : 0),
-      open: c => [['nar', '집을 떠난 뒤로 고을마다 내 얼굴을 그린 방이 붙었다. 관아 집 자식이 죄인을 빼돌렸다고 적혀 있었다.'], ['nar', '산길 객잔에서 누가 내 맞은편에 앉았다. {wu|이었}다.'],
-        ['wu', '', c.st.giMet ? W(c, '{gi|이가} 너를 찾아 데려오라고 사흘을 졸랐다. 네 아비는 너 대신 문책을 받고 옥을 지키는 자리에서 쫓겨났다고 들었다. 어떻게 하겠느냐.', '{gi|이가} 당신을 찾아 데려오라고 사흘을 졸랐소. 당신 아비는 당신 대신 문책을 받고 자리에서 쫓겨났다 들었소. 어찌하겠소.') : W(c, '네 아비는 너 대신 문책을 받고 옥을 지키는 자리에서 쫓겨났다고 들었다. 어떻게 하겠느냐.', '당신 아비는 당신 대신 문책을 받고 자리에서 쫓겨났다 들었소. 어찌하겠소.')]],
+      open: c => [['nar', '집을 떠난 뒤로 고을마다 내 얼굴을 그린 방이 붙었다. 관아 집 자식이 죄인을 빼돌렸다고 적혀 있었다.'], ['nar', '산길 객잔에서 누가 내 맞은편에 앉았다. 옥에서 빼낸 {wu|이었}다.'],
+        ['wu', '그가 목소리를 낮췄다.', c.st.giMet ? W(c, '{gi|이가} 너를 찾아 데려오라고 사흘을 졸랐다. 네 아비는 너 대신 문책을 받고 옥을 지키는 자리에서 쫓겨났다고 들었다. 어떻게 하겠느냐.', '{gi|이가} 당신을 찾아 데려오라고 사흘을 졸랐소. 당신 아비는 당신 대신 문책을 받고 자리에서 쫓겨났다 들었소. 어찌하겠소.') : W(c, '네 아비는 너 대신 문책을 받고 옥을 지키는 자리에서 쫓겨났다고 들었다. 어떻게 하겠느냐.', '당신 아비는 당신 대신 문책을 받고 자리에서 쫓겨났다 들었소. 어찌하겠소.')]],
       opts: c => [
         { id: 'follow', t: '그를 따라 산으로 들어가 무공을 배운다', hint: '관과는 끝이다', res: () => ({ beats: [['nar', '{wu|은는} 깊은 산 오두막에 살고 있었다. 그날부터 나뭇짐을 지고 산을 오르내렸다. 관아에서 붙인 방은 비에 젖어 떨어졌다.']], fx: ['art:삼류', 'grow:체력:0.03'],
             go: function* (c) { const w = c.cast.wu; w.rels = (w.rels || []).filter(r => !['아는 사람', '은혜 입은 이'].includes(r)).concat('스승'); w.bond = Math.max(w.bond || 0, 60); finish(c, 'hill', '관아를 버리고 옥에서 빼낸 무인의 제자가 되었다', '옥에서 얻은 스승'); } }) },

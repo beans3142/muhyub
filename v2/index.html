@@ -1550,7 +1550,7 @@ function sceneState(P, current) {
   const q = current && current.type === 'ask' ? current.q : current && current.type === 'res' && typeof lastAskQ !== 'undefined' ? lastAskQ : null; // 결과에서도 그 일의 사람은 그대로 서 있다
   const people = q && q.people && q.people.length ? q.people : q && (q.who || q.npc) ? [q.who || q.npc] : !current ? (P.bonds || []).filter(n => n.name && n.name.length >= 2 && visible.some(l => String(l.t).includes(n.name))).slice(0, 3) : [];
   const far = q && /부고|기별|서신|편지|전갈|소식이 (왔|닿)/.test(plain(String(q.text || ''))); // 그 자리에 없는 사람(죽은 이·끌려간 이·글로만 온 이)은 세우지 않는다(원장 L-A447)
-  const faces = people.filter(n => n && n.alive !== false && !n.captive && !(far && n === (q.who || q.npc))).map(n => ({ id: npcFace(n, P), name: n.name || n.role || '', aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex })).filter(n => n.id);
+  const faces = people.filter(n => n && n.alive !== false && !n.captive && !(n.jail && (P.year || 0) < n.jail) /* 옥에 갇힌 사람은 창살 너머다(2026-12-26 QA) */ && !(far && n === (q.who || q.npc))).map(n => ({ id: npcFace(n, P), name: n.name || n.role || '', aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex })).filter(n => n.id);
   if (q && !(q.people && q.people.length) && faces.length) faces.push({ id: portrait(P), name: nameText(P), aura: auraOf(P, true), tr: P.traits, age: P.age, sex: P.sex });
   const face = current && (current.face || current.r && current.r.face) || portrait(P);
   return { kind: current ? current.type : 'story', face, people: faces, lines: visible };
