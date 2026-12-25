@@ -55,7 +55,7 @@ function odds(P, n, q, hit) { const b = n.bond || 0; return Math.max(0.03, Math.
 GV.act = function* (P, n, open = '') {
   if (P.auto) return false;
   const i = I(), l = Object.values(GV.goods(P, n)).flat(), need = GV.need(P, n); if (!l.length) return false;
-  const B = LIFE.BAG, GD = G.GOODS || {}, look = x => x.k === 'arm' ? B.pic(x.n, B.def(B.get(P, x.id))) : x.k === 'pill' ? { art: (Object.values(GD).find(d => d.n === x.n) || {}).art || null, ch: '丹' } : { art: null, ch: { land: '地', money: '錢', art: '書' }[x.k] };
+  const B = LIFE.BAG, GD = G.GOODS || {}, look = x => x.k === 'arm' ? B.pic(x.n, B.def(B.get(P, x.id))) : x.k === 'pill' ? { art: (Object.values(GD).find(d => d.n === x.n) || {}).art || null, alt: B.PILL_ART[x.x.g] || 'pill_1' } : { art: { land: 'deed', money: 'money', art: 'book_mid' }[x.k] };
   B.list(P); // 영약에 열쇠가 없으면 여기서 붙는다
   const pick = {}, bag = l.map((x, k) => { pick['gv' + k] = x; return Object.assign({ id: 'gv' + k, src: x.k === 'arm' ? x.id : x.k === 'pill' ? x.x.id : null, n: x.n, d: x.h || '', tag: '', lab: KN[x.k] }, look(x)); });
   const q = yield* LIFE.ECON.gift(P, n, open, { bag, pick, say: G.GV_NEED(P, n, need) }); if (!q || !q.k || !KN[q.k]) return true; // 가벼운 선물을 골랐거나 그만두었다

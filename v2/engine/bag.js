@@ -14,9 +14,13 @@ const WORD = [[/검/, '검'], [/도/, '도'], [/창|극/, '창'], [/봉|곤/, '�
 // 내 손에 맞는 병기 이름: 주무공의 갈래를 따른다
 BAG.arm = P => { const m = (I().mainArt && I().mainArt(P)) || (P.arts || []).find(a => a.def && a.def.role === '공격'), k = m && m.def && m.def.role !== '심법' ? m.def.k || '' : ''; const r = WORD.find(x => x[0].test(k)); return r ? r[1] : '검'; };
 BAG.name = (P, g) => { const x = typeof g === 'string' ? GD()[g] : g; const n = x.n.replace('{w}', BAG.arm(P)); return x.id === 'myeong' ? `이름난 장인의 ${BAG.arm(P)}` : n; };
-// 병기 그림은 검뿐이다. 다른 병기는 나무패에 글자로 보인다
-const CH = [[/수투|권|장갑/, '拳'], [/도$/, '刀'], [/창$/, '槍'], [/봉$|곤$/, '棍'], [/궁$|활$/, '弓'], [/편$|채찍/, '鞭']];
-BAG.pic = (n, d) => { if (d.use !== 'arm' || /검$/.test(n)) return { art: d.art || null, ch: d.ch || null }; const c = CH.find(x => x[0].test(n)); return { art: null, ch: c ? c[1] : '兵' }; };
+// 병기 그림은 이름 끝의 병기 낱말을 따른다(「운철 도 「이름」」처럼 붙은 이름은 떼고 본다). 검과 갈래를 알 수 없는 이름은 물건에 적힌 그림을 쓴다
+const ARM_ART = [[/비도$|암기$/, 'w_bido'], [/수투$|장갑$/, 'w_sutu'], [/철선$/, 'w_seon'], [/도끼$/, 'w_bu'], [/채찍$|편$/, 'w_pyeon'], [/도$/, 'w_do'], [/창$/, 'w_chang'], [/봉$|곤$/, 'w_bong'], [/활$|궁$/, 'w_gung']];
+// 물건 목록(GOODS)에 없는 보물과 짐의 그림
+const OLD_ART = { '가시 속갑': 'gasigap', '냉옥 좌대': 'naengok', 화섭자: 'hwaseopja', 만년한철: 'wanniantie', 운철: 'wanniantie', '봉인한 궤짝': 'gwejjak' };
+// 이름난 약이 아니면 품을 따른다. 화면이 이름으로 먼저 찾아보고(itemArt) 없을 때 쓴다(alt)
+BAG.PILL_ART = { 최하품: 'pill_1', 하품: 'pill_1', 중품: 'pill_2', 상품: 'pill_3', 극품: 'pill_4', 내단: 'naedan' };
+BAG.pic = (n, d) => { const arm = d.use === 'arm' && ARM_ART.find(x => x[0].test(String(n).replace(/\s*「.*$/, ''))); return { art: arm ? arm[1] : d.art || OLD_ART[n] || null, alt: BAG.PILL_ART[d.id === 'pill' ? d.g : ''] || null, ch: d.ch || null }; };
 const PILLT = ['영약'];
 const pillView = (P, x) => { if (!x.id) x.id = newId(P); if (!x.n) x.n = LIFE.pillName(P, x.g); const d = byName(x.n); return { id: x.id, g: d ? d.id : 'pill', n: x.n, tags: d ? d.tags : PILLT.concat(['상품', '극품', '내단'].includes(x.g) ? ['귀함'] : []), q: x.g, y: x.y, from: x.from, hot: x.hot, sect: x.sect, paid: x.paid, pill: x }; };
 // 옛 이름만 있는 보물과 병기의 뜻풀이
