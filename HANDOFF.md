@@ -1,5 +1,11 @@
 > 현재 코드·문서를 찾는 입구는 [프로젝트 KB](docs/kb/index.md)다. 아래는 날짜별 이력이며 당시 미완료 표시와 실행 지시를 현재 백로그·권한으로 자동 적용하지 않는다.
 
+## 2026-12-26 · 가게 물건 그림 (배포)
+
+- 가게, 가방, 선물 창의 물건마다 그림이 있다. 새 그림 54장은 `art/items/`, 연결은 `v2/data/goods.js`의 `art`, 병기와 옛 보물은 `v2/engine/bag.js`의 `ARM_ART`·`OLD_ART`.
+- 새 물건을 더하면 그림도 잇는다. 빠지면 `tools/check_item_art.js`가 실패한다.
+- 회귀 실패 다섯(`check_story`, `check_circle`, `check_event_branches`, `check_peril`, `test_v3`)은 이 변경 전 배포본에서도 똑같이 난다.
+
 ## 2026-12-26 · 기록, 뜻, 까닭, 세 문파의 소식 (배포 전)
 
 - 기록: 지난 해는 그해의 큰일과 내가 고른 것만 접어 보이고, 나와 먼 강호 소식은 따로 묶는다(`v2/annals.js`, `v2/index.html`).

@@ -121,7 +121,7 @@ const COST = { geumchang: 2, hosim: 3, haedok: 3, jesik: 4, gajuk: 8 };
 function factory(P, sh) {
   const e = st(P), m = P.member, f = facOf(P), out = [], n = e.got[P.year + '|fac'] || 0, cap = (m.rank || 0) >= 4 ? 2 : 1;
   for (const id of Object.keys(COST)) if (!(id === 'gajuk' && (m.rank || 0) < 2)) out.push({ g: id, qty: 1, merit: COST[id] });
-  const sp = G.SECT_PILL[f.id]; if (m.rank >= 3 || m.disc === '진산제자' || m.disc === '내문제자') { if (sp) out.push({ sectPill: sp, n: sp[0], d: `${f.n} 안에서만 도는 단약이다. 밖에 내다 팔면 벌을 받는다.`, tags: ['영약', '단약', '귀함'], art: 'pill_2', qty: 1, merit: 28 }); out.push({ g: 'myeong', qty: 1, merit: 45 }); }
+  const sp = G.SECT_PILL[f.id]; if (m.rank >= 3 || m.disc === '진산제자' || m.disc === '내문제자') { if (sp) out.push({ sectPill: sp, n: sp[0], d: `${f.n} 안에서만 도는 단약이다. 밖에 내다 팔면 벌을 받는다.`, tags: ['영약', '단약', '귀함'], art: f.id === 'tang' ? 'pill_dok' : 'pill_2', qty: 1, merit: 28 }); out.push({ g: 'myeong', qty: 1, merit: 45 }); }
   return out.map((x, i) => Object.assign(x, { i, left: n >= cap ? 0 : 1, room: x.merit >= 20 ? 1 : 0 }));
 }
 const meritWord = v => v <= 3 ? '작은 공 하나' : v <= 10 ? '한 철 품을 판 공' : v <= 30 ? '이름이 불릴 만한 공' : '여러 해 쌓은 큰 공';

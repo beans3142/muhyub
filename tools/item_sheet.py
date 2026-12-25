@@ -2,7 +2,7 @@
 
 Gemini can't draw a real transparent background, so item sheets are drawn on solid magenta
 (#FF00FF). Each cell is keyed: pixels near magenta become transparent, edge pixels get partial
-alpha and lose the magenta tint (despill). The result is cropped to the object (4px margin),
+alpha and lose the magenta tint (unmixed). The result is cropped to the object (4px margin),
 scaled to at most 256px and saved as art/items/<id>.webp.
 
 Usage: python tools/item_sheet.py SHEET.png ROWS COLS id1,id2,... [--out DIR] [--preview PREVIEW.png]
@@ -18,16 +18,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def key(cell):
     a = np.asarray(cell.convert('RGB')).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    # magenta-ness: red and blue high, green low
+    # Share of magenta mixed into the pixel: red and blue high, green low.
     m = np.clip((np.minimum(r, b) - g) / 255, 0, 1)
-    alpha = np.clip(1 - (m - 0.25) / 0.45, 0, 1)  # m >= 0.70 -> transparent, m <= 0.25 -> opaque
-    # despill: pull red/blue down toward green where magenta leaks in
-    spill = np.clip(np.minimum(r, b) - g, 0, None) * np.clip(m * 1.5, 0, 1)
-    out = a.copy()
-    out[..., 0] = np.clip(r - spill * 0.8, 0, 255)
-    out[..., 2] = np.clip(b - spill * 0.8, 0, 255)
-    rgba = np.dstack([out, alpha * 255]).astype(np.uint8)
-    return Image.fromarray(rgba)
+    cover = np.clip(1 - m, 0.02, 1)
+    # Undo the mix (pixel = cover * item + (1 - cover) * magenta), so thin strings, hooks and
+    # edges get back their own colour instead of a pink tint.
+    out = np.dstack([(r - m * 255) / cover, g / cover, (b - m * 255) / cover]).clip(0, 255)
+    # Nearly pure item stays opaque; nearly pure background (slightly uneven magenta) vanishes.
+    alpha = np.clip((cover - 0.14) / 0.76, 0, 1)
+    return Image.fromarray(np.dstack([out, alpha * 255]).astype(np.uint8))
 
 
 def main():
