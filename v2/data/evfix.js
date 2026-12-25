@@ -349,9 +349,12 @@ const EMPTY = [
 ];
 // ver 1의 LIFE.init이 결과 이야기(data/outcomes.js 등)를 선택지 번호로 붙인다. 그보다 먼저 선택지를 더하면 번호가 밀려
 // 다른 선택지의 결과가 내 선택지에 붙는다(2026-12-10 QA). 그래서 init이 끝난 뒤에 더한다
+// 사이드 스토리와 겹쳐 ver 2에서는 열지 않는 단발 사건. 무덤은 v2/data/side/tomb.js가, 바깥사람이 남의 집 다툼을 지켜보고 판정하는 일은 v2/data/side/tie.js가 맡는다
+const OFF = ['bg_tomb', 'sc_c_heir', 'sc_c_judge'];
 function apply() {
   const T = (G.LIFE && G.LIFE.TPL) || [], byId = {};
   for (const e of T) if (e && e.id) byId[e.id] = e;
+  for (const id of OFF) { if (byId[id]) byId[id].max = 0; for (const k in G.ACTS || {}) if (k === id || k.endsWith(':' + id)) G.ACTS[k].max = 0; }
   let added = 0, filled = 0;
   for (const [id, c] of Object.entries(ADD).concat(Object.entries(ADD2))) { const e = byId[id]; if (!e || !Array.isArray(e.ch) || e.ch.some(x => x.t === c.t)) continue; e.ch.push(Object.assign({}, c)); added++; }
   for (const [id, t, fx, r] of EMPTY) {
