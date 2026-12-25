@@ -298,4 +298,42 @@ G.ACTS.px_pill_rumor = {
       } },
   ],
 };
+
+// ───────── 앓는 해의 품속 약(원장 L-A319·L-I107) ─────────
+// 독이 들었거나 크게 다쳤거나 큰 병을 앓는 해에, 품에 간직한 영약이 있으면 이때 쓸지 정한다. engine/life.js illPillYear
+G.ACTS.px_ill_pill = {
+  gap: 0, max: 3,
+  ctx: (P, t) => {
+    const a = t.arg; if (!a || !a.x) return null;
+    const c = { a, cast: {}, label: { pill: a.x.n || '영약', ill: a.kind === 'poison' ? '독' : a.kind === 'wound' ? '상처' : (P.illYear || '병') } };
+    if (a.kin) { c.cast.kin = a.kin; c.label.kin = a.kin.name; }
+    return c;
+  },
+  happen: [
+    { id: 'me', title: '품속의 약', head: '앓는 밤', main: null, w: () => 1,
+      open: c => [['nar', c.a.kind === 'poison' ? '몸에 든 독이 빠지지 않는다. 밤마다 손끝이 저리고 입술이 검어진다.' : c.a.kind === 'wound' ? '상처가 아물지 않는다. 열이 오르내리고 자리에서 일어나기가 어렵다.' : '{ill}이 깊어졌다. 한 철을 누워 지내는 중이다.'], ['nar', '머리맡에 늘 두던 약함이 눈에 들어왔다. 함 안에는 「{pill}」이 있다. 아껴 둔 약이다.']],
+      opts: c => {
+        const P = c.P, i = I(), x = c.a.x, use = () => { const k = (P.pills || []).indexOf(x); if (k >= 0) P.pills.splice(k, 1); };
+        const RANK = { 하품: 0, 중품: 1, 상품: 2, 극품: 3 }[x.g] || 0;
+        const o = [
+          { id: 'eat', t: '지금 삼킨다', hint: '아껴 둔 약을 쓴다', res: () => ({ beats: [['nar', '함을 열어 약을 삼켰다. 쓴맛 뒤로 뜨거운 기운이 배 속에서 번졌다.'], ['nar', c.a.kind === 'poison' ? '이튿날 아침 검은 땀이 이불을 적셨다. 저리던 손끝이 풀렸다.' : '사흘 뒤 열이 내렸다. 몸이 가벼워졌다.']], go: function* () {
+            use(); P.pillYear = P.year;
+            if (c.a.kind === 'poison') P.poison = null;
+            if (c.a.kind === 'wound') { i.treatWound(P, 0.5 + RANK * 0.15); i.treatWound(P, 0.5); }
+            else P.illYear = null;
+            P.flags.illPillUsed = P.year;
+            return null;
+          } }) },
+          { id: 'bear', t: '약은 아끼고 몸으로 버틴다', hint: '더 큰 고비를 위해 남긴다', c: '체력', dc: 55, res: (c, ok) => ok
+            ? { beats: [['nar', '이를 악물고 한 철을 버텼다. 봄이 오자 일어나 앉을 수 있었다. 약함은 그대로 머리맡에 있다.']], go: function* () { if (c.a.kind === 'poison') P.poison = null; else if (c.a.kind !== 'wound') P.illYear = null; } }
+            : { cls: 'ng', beats: [['nar', '버티는 사이 몸이 더 상했다. 일어나기는 했지만 예전 같지 않다.']], go: function* () { i.hurtMe(P, 1, { kind: '내상', why: '앓는 몸을 약 없이 버티다가' }); } } },
+          { id: 'sell', t: '약을 팔아 이름난 의원을 부른다', hint: '약 대신 의원의 손을 빌린다', c: '지략', dc: 45, res: (c, ok) => ok
+            ? { beats: [['nar', '약방에 약을 넘기고 그 돈으로 성 안의 의원을 불렀다. 의원은 침 몇 대와 탕약으로 고비를 넘겨 주었다.']], go: function* () { use(); if (c.a.kind === 'poison') P.poison = null; else if (c.a.kind === 'wound') i.treatWound(P, 0.5); else P.illYear = null; } }
+            : { cls: 'ng', beats: [['nar', '약은 헐값에 넘어갔다. 불러온 의원은 맥만 짚고 고개를 저었다. 약도 돈도 남지 않았다.']], go: function* () { use(); } } },
+        ];
+        if (c.a.kin) o.push({ id: 'kin', t: '{kin}에게 먼저 주겠다고 한다', hint: '{kin}도 앓고 있다', res: () => ({ beats: [['nar', '{kin}도 같은 철에 앓고 있었다. 약은 {kin}에게 갔다.'], ['kin', '{kin|이가} 약을 받아 들고 한참 말이 없었다.', '…이 은혜를 어떻게 갚나.']], go: function* () { use(); c.a.kin.bond = (c.a.kin.bond || 0) + 25; } }) });
+        return o;
+      } },
+  ],
+};
 })(typeof window !== 'undefined' ? window : globalThis);

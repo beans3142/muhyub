@@ -231,8 +231,11 @@ function* wantedYear(P) {
   const i = I();
   if (P.jail || P.age < 15 || P.R() >= 0.45) return;
   const bribe = 20 + P.realm * 15;
+  // 방에 적힌 죄목: 관아에 걸린 실제 일을 읽는다. 관원을 치거나 옥을 깬 죄는 포졸 손에서 풀 수 없다(원장 L-I072)
+  const cr = (P.crimes || []).filter(x => x.y >= P.year - 6).slice(-1)[0], heavy = !!(cr && /탈옥|옥을|관원|포졸|관군|포두|지현|관아를|사면/.test(cr.n)) || !!P.flags.jailBreak;
+  if (cr) i.say(P, `방에 적힌 죄목은 「${cr.n}」 때의 일이었다.${heavy ? ' 관아를 건드린 죄라 포졸 선에서 덮을 수 있는 일이 아니었다.' : ''}`, 'muted', P.month);
   // 장면은 data/act_circle.js의 run_wanted
-  yield* LIFE.ACT.run(P, { id: 'run_wanted', n: '수배', arg: { can: P.wealth >= bribe, term: 1 + Math.floor(P.R() * 2), label: { at: i.atText(P), fare: i.money(bribe) }, go: {
+  yield* LIFE.ACT.run(P, { id: 'run_wanted', n: '수배', arg: { can: P.wealth >= bribe && !heavy, term: 1 + Math.floor(P.R() * 2), label: { at: i.atText(P), fare: i.money(bribe) }, go: {
     bribe: function* () { P.wealth -= bribe; },
     leave: function* () { const far = i.nearPlace(P, 200); if (far) i.moveTo(P, far); },
     fight: function* () {

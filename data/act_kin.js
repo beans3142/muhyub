@@ -23,6 +23,9 @@ const sickOpts = c => [
   { id: 'month', if: c => c.a.away && (c.P.wealth < 3 || c.a.member), t: '한 달만 말미를 얻어 다녀온다', hint: '끝까지 곁에 있지는 못한다', res: c => { const die = c.P.R() < 0.35; return {
     beats: [['nar', '사흘 밤낮을 걸어 고향 집에 닿았다. {k|은는} 내 얼굴을 보고는 왜 왔느냐고 화를 냈다. 그러고는 밥을 두 그릇 먹었다.'], ['nar', '한 달 동안 새는 지붕을 고치고 겨울에 땔 장작을 처마 밑까지 쌓았다. 떠나는 날 {k|은는} 문턱까지 혼자 걸어 나왔다.'], ['n', '', '봤지? 이만큼은 걷는다. 뒤돌아보지 말고 가라.']],
     go: function* (c, P) { yield* c.a.go.month(); if (!die) return null; yield* c.a.go.die(); return { bad: true, open: [['nar', '이듬해 이른 봄에 부고가 왔다. 장작은 두 줄이 남아 있었다고 했다. 아껴 땐 것이었다.']] }; } }; } },
+  { id: 'night', if: c => !c.a.away && !c.a.member, t: '낮에는 일을 하고 밤에만 곁을 지킨다', hint: '몸이 고되다', res: c => { const die = c.P.R() < 0.38; return {
+    beats: [['nar', '낮에는 이웃 아주머니에게 부탁하고 나갔다. 밤에 돌아와 약을 데우고 자리를 갈았다. {k|은는} 내 눈 밑이 검다며 자기 걱정보다 내 걱정을 더 했다.'], ['nar', '한번은 약을 달이다 앉은 채로 잠이 들었다. 깨어 보니 {k|이가} 덮던 이불이 내 어깨에 걸려 있었다.']],
+    go: function* (c, P) { yield* c.a.go.month(); if (!die) return { open: [['nar', '봄이 되자 {k|은는} 혼자 마루까지 나왔다. 이제 밤에는 자라고 했다.']] }; yield* c.a.go.die(); return { bad: true, open: [['nar', '그해 겨울, 일을 마치고 돌아온 저녁에 {k|은는} 이미 숨이 멎어 있었다. 이웃 아주머니가 손을 잡고 있었다. 가는 길에 혼자는 아니었다고 했다.']] }; } }; } },
   { id: 'money', if: c => c.P.wealth >= 3 && c.a.away /* 한집에 사는 부모에게 약을 「사람 편에 보내」고 답장을 받지 않는다(원장 L-A240) */, t: '좋은 약재를 지어 사람 편에 보낸다', hint: I().money(3), res: c => ({ cls: 'muted', go: run(c.a.go.money),
     beats: [['nar', '약은 닿았다고 했다. 답장은 이웃집 아이가 받아 적은 것이었다. 약이 쓰더라, 밥은 먹느냐, 그 두 마디였다.'], ['nar', '약을 싸 보냈던 보자기가 빨아서 다려진 채 함께 돌아왔다.']] }) },
   { id: 'left', t: c.a.away ? '"못 간다고 전해 주시오." 심부름꾼에게 노자만 쥐여 준다' : '의원에게 맡기고 하던 일로 돌아간다', res: c => { const die = c.P.R() < 0.35; return { cls: 'muted',

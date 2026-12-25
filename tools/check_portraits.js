@@ -23,7 +23,8 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
   for (const role of ['동무', '마음에 둔 사람', '동갑내기 맞수', '마을 사람', '이웃 총각', '벗의 사촌', '굶주린 소년', '세도가 자제']) for (const age of [10, 12, 20, 28, 42, 50]) for (let i = 0; i < 12; i++) {
     const id = pic({ name: `소${i}`, role, sex: 'm', age, realm: 0 }); if (/^A08_2/.test(id)) bad.push(`${role} ${age}: ${id}`); if (role === '마을 사람' && age === 42) seen.add(id); }
   assert(!bad.length, `객잔 사람이 아닌데 만두 찜기를 든 그림: ${bad.join(', ')}`);
-  assert(seen.size >= 5 && !seen.has('A20'), `중년 평민 사내가 한 얼굴로 몰리지 않는다: ${[...seen]}`);
+  // 갓 쓴 그림을 뺀 뒤 도구가 가벼운 중년 평민 사내는 넉 장뿐이다(docs/person-picture-needs.md에서 뽑을 그림 첫째)
+  assert(seen.size >= 4 && !seen.has('A20'), `중년 평민 사내가 한 얼굴로 몰리지 않는다: ${[...seen]}`);
   for (let i = 0; i < 12; i++) for (const age of [20, 40, 60]) { const id = pic({ name: `무${i}`, role: '길에서 만난 무인', disguise: true, sex: i % 2 ? 'f' : 'm', age, realm: 2 }); assert.equal(M[id].cls, 'mart', `길에서 만난 무인이 무인 그림: ${id}`); }
   for (const [role, re] of [['어부', /^(A07_3|A08_n1|A13_n1|E07|B04)/], ['서역 고수', /^(C2[56]|M09|M12)/], ['고을 지현', /^(C21|A21|N12)/]]) for (let i = 0; i < 6; i++) { const id = pic({ name: `역${i}`, role, sex: 'm', age: 42, realm: 1 }); assert(re.test(id) || M[id].cls === (role === '어부' ? 'fish' : '-'), `${role} 그림: ${id}`); } }
 // 2026-12-26 사람과 그림의 짝: 규칙이 지켜졌는지가 아니라, 그 역할의 사람이 그 일로 보이는 그림을 받는지 본다
