@@ -36,6 +36,8 @@ const CLS_FIX = { C03_n1: { cls: 'civ', wb: 0 }, C03_n2: { cls: 'civ', wb: 0 }, 
   E05_n2: { cls: 'shady' } };
 // 그림에 보이는 나이가 프롬프트 나이와 크게 다른 그림(2026-12-08 얼굴판 전수 검사). 프롬프트 나이를 쓰면 마흔 무인에게 열여섯 얼굴이,
 // 스물 관리에게 쉰 살 자리가 돌아간다. 그림에 보이는 나이로 고친다
+// 2026-12-26 역할 판 전수 검사: 얼굴은 예순 안팎인데 마흔다섯으로 적혀 마흔 줄 자리에 섰다. G11은 반대로 서른 줄 얼굴이 쉰이었다. 뒤에 적은 값이 앞선다
+const AGE_LATE = { D03_n3: 60, M28: 58, C14m_o2: 62, D07: 54, A27_n1: 54, G11: 36 };
 const AGE_FIX = { B32_2: 18, B32_3: 22, C02f: 38, C20: 28, B26: 28, C28: 14, C18: 48, C21: 48,
   // 2026-12-09 전수 눈 검사(_workspace/npc_visual_audit/notes.tsv): 그림에 보이는 나이로 고친다. 마흔 넘게 적힌 젊은 얼굴, 예순으로 적힌 중년 얼굴이 많았다
   A12_3: 19, A09_3: 19, A07_3: 18, A19: 62, A22_n1: 26, A23_n1: 28, A24_n1: 30, A18_3: 38, A27_n1: 46, B02: 24, B02_n4: 50, B03_n1: 30, B07: 42, B07_s3: 24, B09_n4: 50, B11_n2: 42, B13_n6: 46, B13_n7: 48, B13_n9: 45, B22_n5: 44, B23: 28, B27: 44, B29_n1: 40, B32: 23, B32_n1: 26, C04_n5: 17, C04_n6: 16, C04f_n1: 28, C04f_n3: 25, C06_n1: 32, C08f: 30, C08f_n1: 36, C11: 34, C11m_n2: 45, C13_n8: 50, C13_n9: 50, C14: 28, C14_3: 25, C16f_n1: 30, C23_3: 25, C25f_n2: 28, C29f_n1: 30, C30: 36, D03_n1: 40, D03_n3: 45, D12_n2: 46, D13: 45, D14: 38, D14_n1: 17, E01: 46, E02_n2: 46, E03_n2: 28, E05_n2: 36, E05_n3: 30, E08: 58, G14_s3: 26, G15_s3: 26, G19: 28, G22: 30, G26: 30, K_sect_dgf_2: 28, K_sect_dgm_2: 28, G12: 30, G13: 33,
@@ -132,7 +134,7 @@ const metaAge = {};
 for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).sort()) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
     if (RETIRED.has(row.id)) continue;
-    const age = AGE_FIX[row.id] ?? row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
+    const age = AGE_LATE[row.id] ?? AGE_FIX[row.id] ?? row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
     if (!Number.isFinite(age) || age <= 0 || !['male','female'].includes(row.sex)) continue;
     const c = clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
     meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(/^[NM]\d|^P_/.test(row.id) ? {} : { line: lineOf(row.id) }), ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}) };

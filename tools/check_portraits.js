@@ -121,7 +121,7 @@ spec({ ...BF, flags: { ronin: true }, _exFac: 'huashan', force: { name: '장난�
 spec({ ...BF, force: { name: '흑풍채', kind: '산채', men: 20 } }, 'P_fbC_2_sa', '산채를 세운 경국지색은 사파 그림');
 spec({ ...BF, force: { name: '혈교', kind: '교단', men: 20 } }, 'P_fbA_2_ma', '교단을 세운 경국지색은 마교 그림');
 spec({ ...BF, force: { name: '금화상단', kind: '상단', men: 20 } }, 'P_fbE_2_rich', '상단을 세운 경국지색은 비단옷');
-spec({ ...BF, age: 40, member: { fid: 'league', rank: 99 } }, 'P_fbB_3_jeong~jeong', '맹주가 된 경국지색도 자기 얼굴');
+spec({ ...BF, age: 40, member: { fid: 'league', rank: 99 } }, 'P_fbB_3_jeong~f_navy', '맹주가 된 경국지색도 자기 얼굴');
 { ctx.testP = Object.assign({ age: 22, member: null, realm: 3, arts: [], wealth: 60, origin: { wealth: 1 }, seed: 7, apt: { 풍모: 50 } }, BF, { flags: { ronin: true }, _exFac: 'huashan' });
   const before = run('portrait(testP)'); run("testP.force = {name:'장난파', kind:'문파', men:20}"); const after = run('portrait(testP)');
   assert.match(after, /^P_fb/, '세력을 세운 뒤에도 미인 그림: ' + after); assert.equal(after.split('~')[0], before.split('~')[0], '세우기 전과 같은 미인');
@@ -383,3 +383,20 @@ console.log('scene word and item picture checks passed');
   assert.equal(a.split('~')[0], b.split('~')[0], '문파를 옮겨도 같은 얼굴'); assert.match(b, /~kunlun/, '새 문파 색: ' + b);
   console.log(`faction wear checks passed (${seen} looks, ${Object.keys(SP).length} factions)`);
 }
+
+// 2026-12-26 검수판 전수 검사에서 되풀이된 결함
+{
+  const once = runRaw('npcFaceOnce');
+  const face = (fid, role, sex, age, i) => once({ name: '검' + i + fid, role, sex, age, fid, realm: age < 16 ? 0 : 2 }, { age: 30, origin: ctx.ORIGINS[0], bonds: [] });
+  for (const fid of ['gaibang', 'shaolin', 'jinyiwei']) for (const sex of ['m', 'f']) for (const age of [7, 12]) for (let i = 0; i < 6; i++) {
+    const id = face(fid, '어린 제자', sex, age, i);
+    assert(fid === 'gaibang' ? /^(A01|A04|A07_n1|A10)(~|$)/.test(id) : /^F_shaolin_0m|~f_(ochre|crimson)/.test(id), `${fid} ${sex} ${age}세 아이 옷: ${id}`);
+  }
+  for (const sex of ['m', 'f']) for (const age of [20, 40, 60]) for (let i = 0; i < 12; i++) {
+    const s = face('shaolin', '속가 제자', sex, age, i);
+    assert(!/~jeong|^C23f|^C10f_n8/.test(s), `소림 ${sex} ${age}: ${s}`);
+    for (const fid of ['huashan', 'league', 'namgung']) assert(!/~v[123]/.test(face(fid, '제자', sex, age, i)), `${fid} 무복 색을 돌렸다`);
+  }
+  assert(runRaw('PORTRAIT_META').G19.pal, 'G19는 키 색 옷이라 칠해야 한다');
+}
+console.log('2026-12-26 audit regressions passed');

@@ -25,7 +25,7 @@ if (mode === 'color') {
   fs.writeFileSync(`${out}/list.txt`, list.map((x, i) => `${String(Math.floor(i / 60)).padStart(2, '0')}\t${x.cap}\t${x.sub}`).join('\n')); console.log('역할', S.size, '칸', list.length);
 }
 // 칠하기: 원본 함수와 표를 그대로 옮겨 싣는다
-const js = ['PAL', 'BAND', 'VAR', 'HAIR', 'SKIN'].map(k => `const ${k}=${JSON.stringify(R(k))};`).join('') + `const DIRTY=new Set(${JSON.stringify([...R('DIRTY')])}),palCache=new Map();` + ['grime', 'hairPass', 'skinPass', 'palSwap'].map(k => R(k).toString()).join('\n');
+const js = ['PAL', 'BAND', 'VAR', 'HAIR', 'SKIN', 'BADGE'].map(k => `const ${k}=${JSON.stringify(R(k))};`).join('') + `const DIRTY=new Set(${JSON.stringify([...R('DIRTY')])}),palCache=new Map();` + ['grime', 'hairPass', 'skinPass', 'palSwap'].map(k => R(k).toString()).join('\n');
 const per = 5, pages = []; for (let i = 0; i < rows.length; i += per) pages.push(rows.slice(i, i + per));
 const html = p => `<meta charset=utf-8><style>body{margin:0;background:#7c867c;font:12px Malgun Gothic;width:1860px}.r{display:flex;border-bottom:2px solid #222}.c{width:155px;text-align:center}.c img{height:200px;max-width:153px;object-fit:contain}.c b{display:block;background:#111;color:#fff;height:32px;overflow:hidden}.c i{display:block;background:#222;color:#fd6;font-style:normal;height:16px;overflow:hidden}h4{margin:0;padding:2px 6px;background:#ddd}</style>${p.map(r => (r.t ? `<h4>${esc(r.t)}</h4>` : '') + `<div class=r>${r.c.map(x => `<div class=c><img ${x.id.includes('~') ? `data-pal="${x.id.split('~')[1]}"` : ''} src="/art/chars/${x.b}.webp"><b>${esc(x.cap)}</b><i>${esc(x.sub)}</i></div>`).join('')}</div>`).join('')}<script>${js}
 onload=()=>document.querySelectorAll('img[data-pal]').forEach(palSwap)</script>`;
