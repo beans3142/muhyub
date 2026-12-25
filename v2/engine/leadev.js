@@ -151,20 +151,20 @@ function fresh(P, id, kind, l) {
 const SAYS = {}, PLAIN = /^(데면|가까움|깊음|!전쟁|)$/;
 LV.says = function (id) { // 「=== 자리」 아래 「== 조건」, 빈 줄마다 한 토막
   if (SAYS[id] || !(G.LEAD_SAY || {})[id]) return SAYS[id] || null;
-  const r = {}; let kind = null, cond = '', cur = null;
+  const r = {}; let kind = null, base = '', cond = '', cur = null; // 「=== 자리 [조건]」의 조건은 그 아래 모든 토막에 붙는다. 같은 자리를 다시 열어도 된다
   for (const raw of G.LEAD_SAY[id].split('\n')) {
     const l = raw.trim();
     if (!l) { cur = null; continue; }
-    if (l.startsWith('===')) { kind = l.slice(3).trim(); r[kind] = r[kind] || []; cond = ''; cur = null; continue; }
+    if (l.startsWith('===')) { const m = l.slice(3).trim().match(/^(\S+)(?:\s*\[(.+)\])?$/); kind = m[1]; base = m[2] || ''; r[kind] = r[kind] || []; cond = ''; cur = null; continue; }
     if (l.startsWith('==')) { cond = l.slice(2).trim(); cur = null; continue; }
-    if (!cur) r[kind].push(cur = { k: r[kind].length, if: cond, own: '', play: '', w: cond.split('&').every(t => PLAIN.test(t)) ? 1 : 2.5 }); // 처지에 꼭 맞는 말이 먼저 나온다
+    if (!cur) r[kind].push(cur = { k: r[kind].length, base, if: cond, own: '', play: '', w: cond.split('&').every(t => PLAIN.test(t)) ? 1 : 2.5 }); // 처지에 꼭 맞는 말이 먼저 나온다
     if (l[0] === '?') cur.own = l.slice(1).trim(); else cur.play += (cur.play ? '\n' : '') + l;
   }
   return SAYS[id] = r;
 };
 LV.say = function (P, n, kind) {
   const id = n && n.v2id, S = id && P.v2 && PERSON[id] && LV.says(id), c = S && ctx(P, id, n); if (!c || c.la < 12) return null;
-  const l = (S[kind] || []).filter(x => test(c, x.if) && test(c, x.own)); return l.length ? { c, x: fresh(P, id, kind, l) } : null;
+  const l = (S[kind] || []).filter(x => test(c, x.base) && test(c, x.if) && test(c, x.own)); return l.length ? { c, x: fresh(P, id, kind, l) } : null;
 };
 LV.hello = function* (P, n) { // 찾아가서 할 일을 고르기 앞의 첫머리
   if (!n || LV.door(P, n)) return false;
@@ -235,6 +235,7 @@ LV.firstHome = function (P, id) {
 //   ~ rel:마음에_둔_사람            낱말 사이가 벌어진 관계는 밑줄로 잇는다
 //   @ 장소                         배경을 바꾼다(art/bg 이름, 끝에 _night)
 // 글 안: {남말|여말} 주인공 성별 · {me} {me:이가} 내 이름 · {call} 그 사람이 나를 부르는 말 · {force} 내가 세운 곳 · {fac} 내 소속
+const far = c => LIFE.REACH && c.id ? LIFE.REACH.dist(c.P.place, LIFE.REACH.seat(c.id, c.year)) : Infinity;
 const COND = {
   동문: c => c.same, 타문: c => !c.same, 정파: c => c.side === '정', 사파: c => c.side === '사', 마교: c => c.side === '마', 관: c => c.side === '관', 무소속: c => !c.P.member && !c.P.force,
   남: c => !c.fem, 여: c => c.fem, 전쟁: c => c.war, 파문: c => c.ex, 문주: c => !!c.P.force, 수장: c => c.head, 연모: c => c.crush, 연인: c => c.lover, 혼인: c => c.spouse, 의형제: c => c.sworn, 맞수: c => c.rival, 원수: c => c.foe, 제자: c => c.disciple, 스승: c => c.master,
@@ -243,6 +244,7 @@ const COND = {
   윗배분: c => c.dGen > 0, 아랫배분: c => c.dGen < 0, 같은배분: c => c.dGen === 0, 높은자리: c => c.rank >= 4 || c.head, 말단: c => c.rank <= 1 && !c.head, 훨강: c => c.gap >= 2, 훨약: c => c.gap <= -2,
   녹림: c => c.lad === 'bandit', 문파: c => c.lad === 'sect', 세가: c => c.lad === 'clan', 넘어옴: c => c.turned, 데면: c => c.bond >= 0 && c.bond < 25, 틀어짐: c => c.bond < 0,
   봄: c => [3, 4, 5].includes(c.P.month), 여름: c => [6, 7, 8].includes(c.P.month), 가을: c => [9, 10, 11].includes(c.P.month), 겨울: c => [12, 1, 2].includes(c.P.month),
+  이웃: c => !c.same && far(c) <= 30, 먼길: c => { const d = far(c); return !c.same && d > 60 && d < Infinity; }, // 내가 사는 고을과 그 사람 자리의 거리(v2/engine/reach.js)
   협: c => (c.P.align || 0) >= 25, 악: c => (c.P.align || 0) <= -25, 술꾼: c => c.has('주당', '술고래'), 글앎: c => !c.has('문맹'),
 };
 function test(c, src) {
