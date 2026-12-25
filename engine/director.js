@@ -21,7 +21,7 @@ const cap = age => age < 15 ? 3 : age < 30 ? 5 : age < 50 ? 4 : 2;
 const D = P => P.dir || (P.dir = { y: null, n: 0, mk: null, mn: 0, fam: {}, still: false, mark: null, marks: 0, todo: null, same: {}, last: null });
 const cur = P => { const d = D(P); if (d.y !== P.year) { d.y = P.year; d.n = 0; } return d; };
 
-// 갈래: 제목이 갈래다. 사람 이름만 바뀌는 제목은 이름을 뗀다
+// 갈래: 물음에 갈래 열쇠(q.fam)가 실려 있으면 그것이, 없으면 제목이 갈래다. 판마다 제목이 달라도 같은 갈래로 센다. 사람 이름만 바뀌는 제목은 이름을 뗀다
 const fam = t => String(t == null ? '' : t).replace(/<[^>]+>/g, '').trim().replace(/^.{1,14} · (나눈 이야기|보낼 서신)$/, '· $1');
 // 되풀이로 치지 않는 물음: 싸움의 진행과 차림표
 const PLAIN = /^(이번 달 할 일|앞으로 몇 해|찾아가기|싸움|결단|난전|결전|방어전|척후|마지막 한 수|쓰러진 상대|추격|대치|가게|장터|약방|대장간|헌책방|큰 가게|골동품점|흑점|초식|이름)/;
@@ -33,7 +33,7 @@ const ONCE = new Set(['함께 일하자는 제안', '한 자리', '뒷배의 보
 DIR.note = function (P, q) {
   const d = cur(P), mk = P.year * 13 + (P.month || 0);
   d.n++; if (d.mk !== mk) { d.mk = mk; d.mn = 0; } d.mn++;
-  const k = fam(q.ask); if (!k || PLAIN.test(k) && !(LIFE.srcOf(P) || []).some(x => /^ORG\./.test(x))) return; // 기관 이름을 단 장면(「약방」)은 가게 차림표가 아니다
+  const k = fam(q.fam || q.ask); if (!k || PLAIN.test(k) && !(LIFE.srcOf(P) || []).some(x => /^ORG\./.test(x))) return; // 기관 이름을 단 장면(「약방」)은 가게 차림표가 아니다
   const f = d.fam[k] || (d.fam[k] = { n: 0, y: null }); f.n++; f.y = P.year;
 };
 DIR.asked = P => cur(P).n;
@@ -90,7 +90,7 @@ const real = q => q && q.ask && !q.notice && !q.input && Array.isArray(q.options
 const lines = P => ((P.log && P.log[P.log.length - 1] || {}).lines || []).length + (P._sayLater || []).length;
 DIR.ok = function (P, q) {
   const w = DIR.where(P); if (w.free || q.sys || q.due) return true;
-  if (!DIR.fresh(P, q.ask)) return shut(P, 'fam'); return w.tier >= 4 || DIR.room(P, w.tier) || shut(P, 'room');
+  if (!DIR.fresh(P, q.fam || q.ask)) return shut(P, 'fam'); return w.tier >= 4 || DIR.room(P, w.tier) || shut(P, 'room');
 };
 DIR.gate = function* (P, g) {
   const L0 = lines(P), base = (LIFE.srcOf(P) || []).length; let r = g.next(), first = true;
