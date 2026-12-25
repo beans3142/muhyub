@@ -30,7 +30,7 @@ const SINGLE = [
   ['shrinekeeper', '산신당지기의 집', 2, 0, 0, '양민', 'mudang', false, ['산', '무당'], { hiddenblood: 1.5 }],
   ['fakepriest', '가짜 도사의 집', 2, 0, -8, '양민', 'fangshi', false, ['사술', '떠돌이'], { demonSpy: 1.3 }],
   ['talismanboy', '부적 파는 노도사에게 맡겨진 아이', 1.5, 0, 0, '양민', 'fangshi', false, ['도가', '고아'], { masterFoe: 1.5 }],
-  ['drumhouse', '굿판 장구잡이의 집', 2, 0, 0, '천민', 'mudang', false, ['무당', '떠돌이'], { hiddenblood: 1.2 }],
+  ['drumhouse', '제단 장구잡이의 집', 2, 0, 0, '천민', 'mudang', false, ['무당', '떠돌이'], { hiddenblood: 1.2 }],
   ['astroclerk', '흠천감 말단 관원의 집', 1.5, 2, 5, '양민', 'fangshi', false, ['관부'], { legacy: 1.3 }],
   ['burntalchemy', '단약을 굽다 집을 태운 방사의 집', 1.5, 0, 0, '양민', 'fangshi', false, ['몰락'], { legacy: 1.5 }],
   ['templebell', '종지기 노승이 키운 아이', 1.5, 0, 5, '양민', null, false, ['불가', '고아'], { masterFoe: 2 }],
