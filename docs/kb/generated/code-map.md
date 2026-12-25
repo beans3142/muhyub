@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e1d5203c49ade3b3d7980b04b36284d71a329d2ab3ac2931bc6ee8b371cf2424`
+런타임 지문: `af8de36ecb8217c2b5010fe70c5b873c7578bcf5e5cc7f41ed2755af5fccfbb0`
 
 ## 도메인별 핵심 경로
 
@@ -866,7 +866,7 @@ base: `(없음)`
 | [engine/sect.js](../../../engine/sect.js) | 348 | v2/index.html #259 |
 | [engine/sectyear.js](../../../engine/sectyear.js) | 154 | v2/index.html #242 |
 | [engine/small.js](../../../engine/small.js) | 46 | v2/index.html #490 |
-| [engine/society.js](../../../engine/society.js) | 439 | v2/index.html #257 |
+| [engine/society.js](../../../engine/society.js) | 440 | v2/index.html #257 |
 | [engine/speech.js](../../../engine/speech.js) | 881 | v2/index.html #324 |
 | [engine/stakes.js](../../../engine/stakes.js) | 321 | v2/index.html #240 |
 | [engine/stance.js](../../../engine/stance.js) | 658 | v2/index.html #325 |
@@ -970,7 +970,7 @@ base: `(없음)`
 | [data/act_bond.js](../../../data/act_bond.js) | 441 | v2/index.html #51 |
 | [data/act_circle.js](../../../data/act_circle.js) | 338 | v2/index.html #58 |
 | [data/act_clan.js](../../../data/act_clan.js) | 351 | v2/index.html #49 |
-| [data/act_deep.js](../../../data/act_deep.js) | 525 | v2/index.html #201 |
+| [data/act_deep.js](../../../data/act_deep.js) | 526 | v2/index.html #201 |
 | [data/act_gate.js](../../../data/act_gate.js) | 227 | v2/index.html #55 |
 | [data/act_grudge.js](../../../data/act_grudge.js) | 156 | v2/index.html #64 |
 | [data/act_heads.js](../../../data/act_heads.js) | 150 | v2/index.html #205 |
@@ -1304,7 +1304,7 @@ base: `(없음)`
 | [data/worldstory.js](../../../data/worldstory.js) | 360 | v2/index.html #156 |
 | [v2/data/act_giving.js](../../../v2/data/act_giving.js) | 126 | v2/index.html #432 |
 | [v2/data/act_mentor.js](../../../v2/data/act_mentor.js) | 258 | v2/index.html #430 |
-| [v2/data/act_succ.js](../../../v2/data/act_succ.js) | 84 | v2/index.html #481 |
+| [v2/data/act_succ.js](../../../v2/data/act_succ.js) | 85 | v2/index.html #481 |
 | [v2/data/act_teach.js](../../../v2/data/act_teach.js) | 102 | v2/index.html #434 |
 | [v2/data/act_want.js](../../../v2/data/act_want.js) | 55 | v2/index.html #429 |
 | [v2/data/arcs.js](../../../v2/data/arcs.js) | 522 | v2/index.html #417 |
@@ -1413,8 +1413,6 @@ base: `(없음)`
 | [tools/cast_map.py](../../../tools/cast_map.py) | 46 | 직접 src 목록 없음 |
 | [tools/chatgpt_queue.js](../../../tools/chatgpt_queue.js) | 100 | 직접 src 목록 없음 |
 | [tools/check_account.cjs](../../../tools/check_account.cjs) | 22 | 직접 src 목록 없음 |
-| [tools/check_actdeep.cjs](../../../tools/check_actdeep.cjs) | 55 | 직접 src 목록 없음 |
-| [tools/check_actdeep.cjs](../../../tools/check_actdeep.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/check_actdeep.cjs](../../../tools/check_actdeep.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/check_anchors.js](../../../tools/check_anchors.js) | 71 | 직접 src 목록 없음 |
 | [tools/check_art_seats.js](../../../tools/check_art_seats.js) | 24 | 직접 src 목록 없음 |

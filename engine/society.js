@@ -314,9 +314,10 @@ function* discYear(P) {
   if (P.flags.discY === P.year) return;
   const due = named.filter(n => n.ds.st < 6 && P.year - n.ds.y >= DS_GAP[n.ds.st]);
   if (!due.length || P.R() >= 0.6) return;
-  const n = due[0], st = n.ds.st; P.flags.discY = P.year;
+  const n = due.find(x => x.ds.st <= 2) || due[0], st = n.ds.st; P.flags.discY = P.year; // 첫 초식과 첫 싸움은 때를 놓치면 넘어가므로 먼저 본다
   // 든 지 여러 해 지난 제자에게 「든 지 한 해다」·「처음으로 칼을 섞었다」를 뒤늦게 꺼내지 않는다(2026-12-09 143세 생: 들인 지 7~12년 뒤에 「문하에 든 지 한 해다」). 그 사이 기초부터 다졌다고 보고 넘긴다
-  if (st <= 2 && P.year - (n.ds.y0 ?? n.ds.y) > st + 2) { if (st === 1) n.teach = n.teach || '기초'; n.ds.st = 3; n.ds.y = P.year - DS_GAP[3]; P.flags.discY = null; return; }
+  // 첫 싸움은 첫 초식을 배운 해부터 센다. 초식을 늦게 배운 제자도 처음 싸우는 것은 그 뒤다(2026-12-25: 들어온 해부터 세어 첫 싸움이 거의 다 지나갔다)
+  if (st === 1 && P.year - (n.ds.y0 ?? n.ds.y) > 3 || st === 2 && P.year - n.ds.y > DS_GAP[2] + 2) { if (st === 1) n.teach = n.teach || '기초'; n.ds.st = 3; n.ds.y = P.year - DS_GAP[3]; P.flags.discY = null; return; }
   // 이미 짐을 싸서 내려간 제자(data/evl/child4.js ag_disciple_leaves)에게 하산을 다시 묻지 않는다(원장 L-A437)
   if (st === 3 && ((P.actMem || {}).ag_disciple_leaves || []).some(x => x.peer === n.name && x.pick !== 'stay')) { n.sentDown = true; n.ds.st = 4; n.ds.y = P.year; P.flags.discY = null; return; }
   const tal = n.tal || 0.7, good = tal >= 1 || P.R() < 0.4;

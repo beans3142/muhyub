@@ -203,14 +203,14 @@ MT.year = function* (P) {
     { const c = cell(P); if (!s.rc || s.rc[0] !== c) s.rc = [c, P.year]; } // 언제부터 같은 자리에 머물렀나
     const room = MT.room(P); if (!room && s.late !== P.year - 1) { s.late = P.year; return; } s.late = null; // 자리가 없으면 한 해 미룬다. 이듬해에는 뒷이야기만 연다
     if (LIFE.SUC && (yield* LIFE.SUC.year(P, room))) return; // 후계와 밀린 사람(v2/engine/succ.js)
+    // 사제가 막혀 있는 해는 드물다(한 생의 열에 아홉 해는 사제가 없다). 조건이 맞는 해를 다른 뽑기에 맡겨 흘려보내지 않는다. 한 생에 많아야 두 번이라 그해 이야기 자리가 없어도, 이듬해로 미룰 수 있는 뒷이야기보다 먼저 연다
+    if (LIFE.TC && P.hurt < 2 && P.member && P.age >= 14 && P.realm >= 1 && !(s.y.jr > P.year - 4) && hash(`${P.seed}|${P.year}|막힌`) < 0.8) { const j = (P.bonds || []).find(n => near(P, n) && has(n, ['사제', '사매']) && (n.age || 0) >= 9 && (n.realm || 0) <= P.realm && LIFE.TC.canJunior(P, n)); if (j) { s.y.jr = P.year; if (yield* MT.follow(P, LIFE.TC.junior(P, j))) return; } }
     if (P.hurt >= 2) { if (yield* MT.follow(P, back(P))) return; if (room) yield* care(P); return; }
     const t = known.find(n => n.mt.tale && P.year > n.mt.tale.y); if (t && u < 0.75 && (yield* MT.follow(P, tale(P, t)))) return;
     const a = known.find(n => n.mt.miss && P.year > n.mt.miss.y && MT.canGuide(P, n)); if (a && u < 0.85 && (yield* MT.follow(P, again(P, a)))) return;
     const o = known.find(n => n.mt.over != null && P.year > n.mt.over && n.mt.overSaid !== n.mt.over); if (o && u < 0.8 && (yield* MT.follow(P, missed(P, o)))) return;
     if (LIFE.GV && (yield* MT.follow(P, LIFE.GV.year(P, hash(`${P.seed}|${P.year}|준것`))))) return;
     if (!room) return;
-    // 사제가 막혀 있는 해는 드물다(한 생의 열에 아홉 해는 사제가 없다). 조건이 맞는 해를 다른 뽑기에 맡겨 흘려보내지 않는다
-    if (LIFE.TC && P.member && P.age >= 14 && P.realm >= 1 && !(s.y.jr > P.year - 4) && hash(`${P.seed}|${P.year}|막힌`) < 0.45) { const j = (P.bonds || []).find(n => near(P, n) && has(n, ['사제', '사매']) && (n.age || 0) >= 9 && (n.realm || 0) <= P.realm && LIFE.TC.canJunior(P, n)); if (j) { s.y.jr = P.year; if (yield* LIFE.TC.junior(P, j)) return; } }
     if (u < 0.45 && !(s.y.back > P.year - 2) && (yield* back(P, true))) return;
     if (u < 0.7 && !(s.y.care > P.year - 3) && (yield* care(P))) return;
     if (P.age >= 16 && !(s.y.guide > P.year - 2) && u < 0.6) { const n = MT.juniors(P).find(x => !(M(x).no != null) && !x.mt.miss && !x.mt.tale && !(x.mt.askY > P.year - 3)); if (n) { n.mt.askY = P.year; if (yield* MT.guide(P, n, 'n')) return; } }

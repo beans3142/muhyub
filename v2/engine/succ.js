@@ -50,11 +50,11 @@ SU.next = function* (P, S, s, n) {
 };
 // MT.year가 부른다. room 올해 이야기 자리가 있나
 SU.year = function* (P, room) {
-  const S = SU.seat(P), u = hash(`${P.seed}|${P.year}|후계`), s = S ? mine(P, S) : null, h = s ? byId(P, s.id) : (P.bonds || []).find(b => b.alive !== false && !b.gone && !b.sentDown && b.ds && b.ds.heir);
+  const S = SU.seat(P), u = hash(`${P.seed}|${P.year}|후계`), s = S ? mine(P, S) : null, h = s ? byId(P, s.id) : null, jj = h || (P.bonds || []).find(b => b.alive !== false && !b.gone && !b.sentDown && b.ds && b.ds.heir); // 후계를 아직 안 세웠으면 직전제자가 뽑힌 사람이다
   // 풀리지 않은 채 남은 사람은 몇 해 뒤 말없이 떠난다
   for (const n of P.bonds || []) if (n.sour && P.year - n.sour >= 2 && n.alive !== false && !n.gone) { if ((n.bond || 0) >= 45) { n.sour = null; n.passed = null; } else if (hash(`${P.seed}|${n.id}|${P.year}|앙금`) < 0.35) { n.sour = null; n.passed = null; leave(P, n); say(P, `${J(n.name, '이가')} 밤사이에 떠났다. ${h ? `${J(h.name, '이가')} 뽑힌 일로 끝내 마음이 풀리지 않았던 모양이다. ` : ''}방은 비어 있었다.`, 'cold'); } }
   if (s && s.id != null && !h) { s.id = null; if (S.own) P.force.heir = null; s.asked = []; s.wait = null; } // 세운 사람을 잃었으면 다시 정해야 한다. 사정이 바뀌었으니 다시 묻는다
-  if (h) { const n = (P.bonds || []).find(b => b !== h && b.passed && !b.leftY && P.year > b.passed && P.year - b.passed <= 5 && MT.near(P, b) && MT.near(P, h)); if (n && u < 0.7 && (yield* MT.follow(P, SU.left(P, n, h, s && s.id === h.id ? S.word : '직전제자')))) return true; }
+  if (jj) { const n = (P.bonds || []).find(b => b !== jj && b.passed && !b.leftY && P.year > b.passed && P.year - b.passed <= 5 && MT.near(P, b) && MT.near(P, jj)); if (n && u < 0.7 && (yield* MT.follow(P, SU.left(P, n, jj, h ? S.word : '직전제자')))) return true; }
   if (!S || !room) return false;
   if (h) { if (!s.first && P.year - s.y >= 2 && MT.near(P, h) && !h.v2id && u < 0.6) return yield* SU.next(P, S, s, h); return false; }
   const why = P.age >= 58 ? 'old' : (P.hurt || 0) >= 2 || P.wounds && P.wounds.some(w => w.lv >= 2) ? 'hurt' : P.age >= 40 && P.year - s.y0 >= 4 ? 'long' : null;

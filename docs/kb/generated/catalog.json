@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "e1d5203c49ade3b3d7980b04b36284d71a329d2ab3ac2931bc6ee8b371cf2424",
+  "runtimeFingerprint": "af8de36ecb8217c2b5010fe70c5b873c7578bcf5e5cc7f41ed2755af5fccfbb0",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -14,7 +14,7 @@
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 263
+    "tool": 261
   },
   "domains": [
     {
@@ -20217,10 +20217,10 @@
     {
       "path": "data/act_deep.js",
       "category": "data",
-      "bytes": 153436,
+      "bytes": 153909,
       "domains": [],
-      "sha256": "4a1d9b65b08f193d86eb45beb0386c4cf104057ae598fcbe2f1b2b5e9a37ebb2",
-      "lines": 525,
+      "sha256": "0eebaad8da5ee6ce15e7503b987b497db41c7300b3a547555add87e5ee4dbfeb",
+      "lines": 526,
       "summary": "엔진 함수 안에 글이 박혀 있던 사건을 옮긴 장면(2026-12-24). 부르는 때와 사람 고르기, 값은 엔진에 그대로 있고 글과 고르기는 여기서 짠다. px_comp 함께 가겠다는 사람 · px_compask 동행의 부탁 (engine/depth.js) px_spare 쓰러진 상대 · px_rumor 소문 · px_se",
       "registrations": [],
       "loadedBy": [
@@ -26602,10 +26602,10 @@
     {
       "path": "docs/mentor.md",
       "category": "document",
-      "bytes": 23011,
+      "bytes": 31650,
       "domains": [],
-      "sha256": "f26d3abdff990b5f37524d2425fc13de4a9abf99b14652376c234b11beb8f0ba",
-      "lines": 212,
+      "sha256": "92788e2b0fc5f88fe3880398eb47ad98537dcecc903f5a4fe627807bac58acef",
+      "lines": 281,
       "title": "후진 양성과 도움 주고받기",
       "summary": "내가 아랫사람을 가르치고, 가진 것을 내주며 마음을 얻고, 윗사람에게 보살핌을 받고, 그것이 몇 해 뒤 돌아오는 일을 다룬다. 가르침과 보살핌은 `v2/engine/mentor.js`(`LIFE.MT`)와 `v2/data/act_mentor.js`에, 내주는 일은 `v2/engine/giving.js`(`LIFE.GV`)와 `v2/data/act_givin",
       "role": "design-reference",
@@ -26630,7 +26630,14 @@
         "10. 이미 있던 사건 고치기",
         "카드",
         "규칙마다 지킨 자리",
-        "지키지 못한 것"
+        "11. 저마다 바라는 것",
+        "역할극 기록",
+        "12. 내가 수장일 때의 후계",
+        "13. 3차에서 잰 것과 남은 것",
+        "뜨지 않던 두 사건",
+        "규칙마다",
+        "지키지 못한 것",
+        "화면과 검사"
       ]
     },
     {
@@ -31385,9 +31392,9 @@
     {
       "path": "engine/means.js",
       "category": "code",
-      "bytes": 4457,
+      "bytes": 4712,
       "domains": [],
-      "sha256": "f07fcf5a8c8e6bfd71e0e9f678528ada1661887d51ea5d0b3866c11cf512e5fd",
+      "sha256": "7ec77db9b046b4b44f41b0b7d9645ec886937075273179bce3e6a42804ea112a",
       "lines": 53,
       "summary": "내가 가진 것으로 여는 길(docs/rules/choices.md O6·O7·O8, 2026-12-25 사용자: 「선택지 좁음의 문제가 여전히 드러남. 근본적 해결이 필요」). 까닭: 사건 셋 가운데 둘이 새 장면 형식(engine/act.js)으로 바뀌었는데 그 화면에는 처지별 층이 돌지 않고, 손으로 적은 길은 거의 ",
       "registrations": [
@@ -31845,10 +31852,10 @@
     {
       "path": "engine/society.js",
       "category": "code",
-      "bytes": 39152,
+      "bytes": 39509,
       "domains": [],
-      "sha256": "0d40f4b5d6e71ec8dc457bd6e46ed25d5f6eb86f140188772e854c60d7b27e00",
-      "lines": 439,
+      "sha256": "f59341a150ca4e256c23f028384bb8f7639f2f062850dd6a7212dee4c2ce865d",
+      "lines": 440,
       "summary": "세계·사회·인연 보강(2026-12-06, docs/설계-구현-대조-2026-12-06.md B·C·D·E 절에서 「미구현」으로 남았던 것). life.js·fit.js·ties.js는 LIFE.SOC의 함수를 짧은 연결 지점에서 부른다. 새 규칙은 모두 이 파일에 있다. 1. 무림공적에서 벗어나는 길(속죄 사슬): 큰 ",
       "registrations": [
         "SOC",
@@ -33479,32 +33486,6 @@
       ]
     },
     {
-      "path": "tools/check_actdeep.cjs",
-      "category": "tool",
-      "bytes": 9923,
-      "domains": [],
-      "sha256": "8e8bfef3825ae5b01f7e2b1ea41dddf2ac0e6239c7abd574bc12231ba6cd6047",
-      "lines": 55,
-      "summary": "엔진에서 옮긴 장면(data/act_deep.js) 검사. node tools/check_actdeep.cjs [장면 id: 그 글을 모두 보인다] 모든 갈래의 모든 선택지를 됨·안 됨 둘 다 끝까지 가 보고, 빈칸·숫자·선택지 수·멈춤과 done이 엔진이 아는 이름으로 불렸는지 본다",
-      "registrations": [
-        "door",
-        "indoors"
-      ]
-    },
-    {
-      "path": "tools/check_actdeep.cjs",
-      "category": "tool",
-      "bytes": 9923,
-      "domains": [],
-      "sha256": "8e8bfef3825ae5b01f7e2b1ea41dddf2ac0e6239c7abd574bc12231ba6cd6047",
-      "lines": 55,
-      "summary": "엔진에서 옮긴 장면(data/act_deep.js) 검사. node tools/check_actdeep.cjs [장면 id: 그 글을 모두 보인다] 모든 갈래의 모든 선택지를 됨·안 됨 둘 다 끝까지 가 보고, 빈칸·숫자·선택지 수·멈춤과 done이 엔진이 아는 이름으로 불렸는지 본다",
-      "registrations": [
-        "door",
-        "indoors"
-      ]
-    },
-    {
       "path": "tools/check_anchors.js",
       "category": "tool",
       "bytes": 4659,
@@ -33919,9 +33900,9 @@
     {
       "path": "tools/check_mentor.cjs",
       "category": "tool",
-      "bytes": 6937,
+      "bytes": 7099,
       "domains": [],
-      "sha256": "2c6712f5595df44043f98e69e4f460bc607d54eb263156bce132cd50e2832879",
+      "sha256": "ee0f2104351695ac69f5b02f30faac03c8508d7e0811e08727dd7aeff9e5796e",
       "lines": 48,
       "summary": "후진 양성 장면(v2/data/act_mentor.js) 검사. node tools/check_mentor.cjs [장면 id: 그 글을 모두 보인다] [--part 조각/전체: 처지를 나누어 여럿을 함께 돌릴 때] 갈래마다 성격 여섯·말씨 셋으로 모든 선택지를 끝까지 가 보고 빈칸·숫자·선택지 수·고르기 전의 내 말·되",
       "registrations": [
@@ -36714,10 +36695,10 @@
     {
       "path": "v2/data/act_succ.js",
       "category": "data",
-      "bytes": 22530,
+      "bytes": 22803,
       "domains": [],
-      "sha256": "cbacac4e96bd90e026c840aff028679206d167ebf51333e44be60b9a9534be6c",
-      "lines": 84,
+      "sha256": "0ac176d5589455e08c1411d9b6935c83a1bdf10d81dfcb7d8cc0ee1fbaadd12c",
+      "lines": 85,
       "summary": "내가 수장일 때의 후계 이야기(engine/act.js 형식). 부르는 때와 셈은 v2/engine/succ.js, 카드는 docs/mentor.md 12절 mt_heir 다음 수장을 정하는 자리 · mt_left 뽑히지 못한 제자 · mt_next 후계가 처음 혼자 정한 일 대표 영단을 내리는 자리는 v2/data/ac",
       "registrations": [],
       "loadedBy": [
@@ -36746,11 +36727,11 @@
     {
       "path": "v2/data/act_want.js",
       "category": "data",
-      "bytes": 10800,
+      "bytes": 11317,
       "domains": [],
-      "sha256": "b30c255e82cf383e6c1042c1e6c8a4d2e8908d4a6cdcf9104bce980805d6b88c",
+      "sha256": "e6e275430bc37243295c1e5a0f8e9ecb72e4fc03b28aaacade734597891db883",
       "lines": 55,
-      "summary": "제자와 후배가 저마다 바라는 것(LIFE.MT.want가 고른다). 사람마다 왜 강해지려 하는지가 다르고, 그래서 부탁하는 말과 맞는 가르침이 다르다 뽑은 법: 한 사람씩 처지를 정하고(docs/mentor.md 11절), 내가 다정할 때·무뚝뚝할 때·놀릴 때 세 번 주고받아 본 뒤 그 사람만 할 말을 골랐다 say 지도",
+      "summary": "제자와 후배가 저마다 바라는 것(LIFE.MT.want가 고른다). 사람마다 왜 강해지려 하는지가 다르고, 그래서 부탁하는 말과 맞는 가르침이 다르다 뽑은 법: 한 사람씩 처지를 정하고(기록은 docs/mentor.md 11절), 내가 다정할 때·무뚝뚝할 때·놀릴 때 세 번 주고받아 본 뒤 그 사람만 할 말을 골랐다 sa",
       "registrations": [],
       "loadedBy": [
         {
@@ -37838,9 +37819,9 @@
     {
       "path": "v2/engine/mentor.js",
       "category": "code",
-      "bytes": 27062,
+      "bytes": 27227,
       "domains": [],
-      "sha256": "6678c3769b96aaa110cfcf87a0955b7b3a7420ea5540ab2d2bd1ca0f3d6f7833",
+      "sha256": "577d3c8ecc8690c09549521bf7abdad0d0004d6e2726cfed700fe45ca3e59912",
       "lines": 239,
       "summary": "후진 양성과 도움 주고받기(LIFE.MT). 설계: docs/mentor.md. 글: v2/data/act_mentor.js. 검사: tools/check_mentor.cjs 사람마다 장부(n.mt)를 두고 지도 비무·나눔·보살핌·돌아옴이 모두 그것을 읽고 쓴다. 장부에 없는 일은 돌아오지 않는다. n.mt  { ok 고",
       "registrations": [
@@ -37929,9 +37910,9 @@
     {
       "path": "v2/engine/succ.js",
       "category": "code",
-      "bytes": 12547,
+      "bytes": 12623,
       "domains": [],
-      "sha256": "c89c66ccca5493c50dc5154251ebcc887654a923fce0f9a16ca6f9cd63c0d448",
+      "sha256": "61a9087dfcec6f5ea32a801dee325fefcf5436dbc880c22ccbe3d0a7aec425dd",
       "lines": 85,
       "summary": "내가 수장일 때 다음 수장을 세우는 일(LIFE.SUC). 글은 v2/data/act_succ.js, 설계는 docs/mentor.md 12절 내가 남의 후계가 되는 이야기는 v2/engine/heir.js, 내 세력에 천재가 나는 이야기는 engine/forcerun.js가 맡는다. 셋이 같은 이름(대제자·소가주·소방주",
       "registrations": [
