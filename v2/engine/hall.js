@@ -1,0 +1,56 @@
+// 산문으로 들어온 일(2026-12-26). 산문 안에 사는 몸에게는 바깥 일이 저절로 닥치지 않는다(engine/door.js). 막기만 하면 바깥세상이 사라지므로, 같은 일을 소식·손님·심부름으로 들여온다.
+//  - 한 가지 일에 자리마다 다른 대본이 있다. 제자는 보고 듣고 청하고, 사형은 맡아 나서고, 장로는 정한다(docs/rules/events.md E5)
+//  - 고른 결말(~ out:낱말)은 한두 해 뒤의 뒷일로 돌아온다
+//  - 맞는 일이 없는 해는 아무것도 띄우지 않고 넘어간다
+// 자료는 v2/data/hall/*.js의 G.HALL_STORY. 칸 설명은 docs/side-stories.md 「산문으로 들어온 일」. 사람은 사이드 스토리의 틀(LIFE.SIDE.who)을 같이 써서 얼굴과 나이가 한 생 동안 이어진다
+(function (G) {
+'use strict';
+const LIFE = G.LIFE, LV = LIFE && LIFE.LEV, S = LIFE && LIFE.SIDE, V2 = G.V2; if (!LV || !S) return;
+const H = LIFE.HALL = { list: G.HALL_STORY || [], cast: G.HALL_CAST || {} };
+const GAP = 4, P_YEAR = 0.45, BY = {}; for (const s of H.list) BY[s.id] = s;
+const I = () => LIFE._in, st = P => P.v2.hall = P.v2.hall || { done: {}, last: -99, log: [] };
+const busy = P => !!(P.jail || P.captivity || P.closed || P.plan === '폐관' || P.hurt >= 2 || P.chain && !P.chain.paused);
+// 내 자리. 직책이 먼저고, 직책이 없으면 나이로 가른다
+H.seat = P => { const m = P.member; if (!m || P.age < 13) return null; return I().isHead(P) || (m.rank || 0) >= 4 ? '장로' : P.age >= 24 || (m.rank || 0) >= 3 && P.age >= 20 ? '사형' : '제자'; };
+const gen = P => (P.member && P.member.gen) || 3;
+// 한 자리를 맡을 사람. 나이가 맞고 살아 있고 나와 남다른 사이가 아닌 첫 사람을 쓴다. 이미 아는 사람이면 그 인연을 그대로 쓴다
+const NEAR = ['배우자', '정인', '혼약', '마음에 둔 사람', '원수', '제자', '스승'];
+const bondOf = (P, d) => d.v2id && (P.bonds || []).find(b => b.v2id === d.v2id) || null;
+function castOf(P, s, slot) {
+  const l = (H.cast[s.fid] || {})[slot] || [];
+  for (const d of l) {
+    const a = P.year - d.born; if (a < d.age[0] || a > d.age[1] || d.till && P.year >= d.till) continue;
+    const b = bondOf(P, d); if (b && (b.alive === false || b.gone || b.captive || (b.rels || []).some(r => NEAR.includes(r)))) continue;
+    if (d.v2id && !LV.ctx(P, d.v2id, b).aliveP(d.v2id)) continue;
+    return d;
+  }
+  return null;
+}
+const who = (P, s, d) => { const b = bondOf(P, d) || (d.v2id && LV.peer(d.v2id) ? V2.meetPeer(P, LV.PERSON[d.v2id], '아는 사람') : null), T = S.st(P), key = 'hall:' + d.key; if (b) { T.n[key] = b; return b; } return S.who(P, { id: 'hall', cast: { [d.key]: Object.assign({ fid: s.fid }, d) } }, d.key); };
+// 배분에 맞는 부름말. 그 사람이 나를 부르는 말
+const callBy = (P, d) => { if (!d || d.gen == null) return ''; const f = P.sex === 'f', k = d.gen - gen(P); return I().isHead(P) ? '장문인' : k <= 0 ? (f ? '사저' : '사형') : k === 1 ? '사숙' : '사숙조'; };
+const ready = (P, s, seat) => !!s.seat[seat] && P.year >= s.y[0] && P.year <= s.y[1] && s.who.every(k => castOf(P, s, k));
+H.can = (P, s) => { const seat = H.seat(P); return !!seat && !!P.member && P.member.fid === s.fid && gen(P) <= 3 && LIFE.indoors(P) && !busy(P) && ready(P, s, seat); };
+H.year = function (P) {
+  if (!P.v2 || !P.alive) return; const T = st(P);
+  if (P.year - T.last < GAP || P.v2.queue.some(q => q.k === 'hall') || LIFE.DIR && LIFE.DIR.tale(P)) return;
+  const l = H.list.filter(s => T.done[s.id] == null && H.can(P, s)); if (!l.length || P.R() > P_YEAR) return;
+  const s = l[Math.floor(P.R() * l.length)], mo = Math.max(s.mo, (P.month || 1) + 1); if (mo > 12) return;
+  P.v2.queue.push({ k: 'hall', id: s.id, y: P.year, mo });
+};
+const play = function* (P, s, L, src, main) {
+  const vars = {}, N = {}; for (const k of s.who) { const d = L.cast[k], n = who(P, s, d); N[k] = n; vars[k] = n.name; } vars.sa = callBy(P, L.cast.msg || L.cast[s.who[0]]);
+  if (L.cast.thief) vars.sb = callBy(P, L.cast.thief);
+  P.v2.hallNow = true; try { return yield* LV.script(P, src, { n: main ? N[main] : null, tags: L.tags, vars }); } finally { P.v2.hallNow = false; }
+};
+H.scene = function* (P, q, mo) {
+  const s = BY[q.id]; if (!s || !P.alive) return; const T = st(P);
+  if (q.part) { const L = T.log.find(x => x.id === s.id); if (!L || !P.member || P.member.fid !== s.fid || busy(P) || !LIFE.indoors(P)) return; P.month = mo; yield* play(P, s, L, s.later, s.later.n); return; }
+  if (q.y !== P.year || !H.can(P, s)) return; // 그사이 산문을 나섰거나 자리가 바뀌었으면 다음 해에 다시 본다
+  const seat = H.seat(P), e = s.seat[seat], L = { id: s.id, y: P.year, seat, tags: ['자리:' + seat], cast: {} };
+  for (const k of s.who) L.cast[k] = castOf(P, s, k);
+  T.done[s.id] = T.last = P.year; T.log.push(L); P.month = mo;
+  const out = yield* play(P, s, L, e, e.n); if (out) L.tags.push(out);
+  if (P.alive && s.later) P.v2.queue.push({ k: 'hall', id: s.id, part: true, y: P.year + s.later.gap, mo: s.later.mo });
+};
+})(typeof window !== 'undefined' ? window : globalThis);

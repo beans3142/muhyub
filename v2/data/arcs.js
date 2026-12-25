@@ -50,7 +50,7 @@ add({ id: 'ma_sagong', of: 'truce_broken', sub: '여파', rank: 3, title: '혈�
     { t: '혈영대가 비울 숙소부터 보러 간다', h: '', out: ['숙소에는 나보다 먼저 온 자가 넷 있었다. 요 하나를 두고 다투고 있었다.', '"창가 자리는 내가 침 발라 놨다! 대주님 묶이실 때부터 내 거였어!"', '"침은 나도 발랐다. 어제."', '광장 쪽에서 함성이 한 번 났다. 다들 손을 멈추지 않았다.'] },
   ] });
 
-add({ id: 'gansu_rider', of: 'yeolsa_surrender', sub: '행로', title: '모래 속 기병', y: [1506, 1509], after: 'yeolsa_surrender', age: [14, 70], who: { at: ['감숙', '서역', '청해', '섬서'] }, p: 0.6, ok: P => !(P.member && P.member.fid === 'demon'),
+add({ id: 'gansu_rider', of: 'yeolsa_surrender', out: true, sub: '행로', title: '모래 속 기병', y: [1506, 1509], after: 'yeolsa_surrender', age: [14, 70], who: { at: ['감숙', '서역', '청해', '섬서'] }, p: 0.6, ok: P => !(P.member && P.member.fid === 'demon'),
   npc: { role: '열사궁의 패잔 기병', d: [0, 1], sex: 'm' },
   lead: '서쪽 길가 버려진 봉수대에 말 한 마리가 묶여 있었다.',
   text: (P, c) => `안에 사람이 있었다. 열사궁의 무늬가 든 갑옷, 옆구리에 굳은 피. ${J(c.n.name, '이가')} 칼자루를 쥔 채 나를 보았다.\n"교의 순찰이 사흘째 나를 쫓는다. 물 한 모금이면 된다."`,
@@ -229,7 +229,7 @@ add({ id: 'jeong_kongtong', of: 'turn_east', sub: '전조', rank: 3, title: '산
 // =====================================================================
 // 3. 정마대전(1512~1516)
 // =====================================================================
-add({ id: 'west_refugee_spy', of: 'war1', sub: '세작', rank: 3, title: '피난민 틈의 낯선 손', y: [1512, 1514], after: 'war1', age: [14, 80], who: { at: ['섬서', '감숙'], side: ['정', null, '관'], all: true }, p: 0.7,
+add({ id: 'west_refugee_spy', of: 'war1', out: true, sub: '세작', rank: 3, title: '피난민 틈의 낯선 손', y: [1512, 1514], after: 'war1', age: [14, 80], who: { at: ['섬서', '감숙'], side: ['정', null, '관'], all: true }, p: 0.7,
   npc: { role: '피난민 틈에 섞인 교의 세작', d: [0, 1], sex: 'm' },
   lead: '감숙에서 넘어온 피난민이 길을 메웠다. 사문과 관아가 죽을 쑤어 나눴다.',
   text: (P, c) => `죽을 받는 줄에 손바닥에 굳은살이 칼자루 모양으로 박인 사내가 있다. 농사꾼의 손이 아니다. 그 사내가 밤마다 우물가에서 무언가를 적는 것을 보았다.`,
