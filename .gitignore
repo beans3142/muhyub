@@ -4,3 +4,5 @@ sources/extract/
 # humanize-korean scratch output
 _workspace/
 .shots/
+
+artifacts/face-audit/
