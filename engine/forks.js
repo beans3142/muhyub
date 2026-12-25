@@ -41,12 +41,12 @@ FORK.past = function (t) {
 
 // 끝 화면에 올릴 갈림: 무거운 것부터 고르되 생의 앞뒤로 고르게 퍼지게, 같은 제목은 한 번만. 차례는 겪은 순서
 // 고른 길이 「…하고 있다」처럼 본 것을 적은 글이면 갈림이 아니다(둘러볼 곳을 고른 자리)
-FORK.list = function (P, max = 8, min = 5) {
+FORK.list = function (P, max = 8) {
   const all = P.forks || [], ok = f => !/\d/.test(f.t + f.x + f.n) && !/있다\.?$/.test(f.t), out = [], seen = new Set();
   const far = f => (out.length ? Math.min(...out.map(o => Math.abs(o.age - f.age))) : 30);
-  const pool = all.filter(f => ok(f) && f.w >= 2), low = all.filter(f => ok(f) && f.w === 1 && f.x);
+  const pool = all.filter(f => ok(f) && (f.w >= 2 || f.x)); // 가벼운 갈림도 무거운 것과 나이가 멀면 실린다(전쟁 몇 해에 몰리지 않게)
   const pick = (l, cap) => { while (out.length < cap) { let best = null, bs = -1; for (const f of l) { if (seen.has(f.n) || seen.has(f.t)) continue; const sc = f.w * 6 + Math.min(far(f), 20); if (sc > bs) { bs = sc; best = f; } } if (!best) break; seen.add(best.n); seen.add(best.t); out.push(best); } };
-  pick(pool, max); if (out.length < min) pick(low, min);
+  pick(pool, max);
   return out.sort((a, b) => a.y - b.y || all.indexOf(a) - all.indexOf(b)).map(f => ({ age: f.age, when: LIFE.ageWord ? LIFE.ageWord(Math.max(1, f.age)) : '', n: f.n, did: FORK.past(f.t), alt: f.x, who: f.who, w: f.w }));
 };
 // 어느 시절(나이 a~b)의 가장 무거운 갈림 하나: 「이 시절의 나」가 쓴다. 큰 줄기 장면은 그쪽 기록(arcLog)이 따로 적으므로 뺀다
