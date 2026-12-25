@@ -20,6 +20,7 @@ function castOf(P, s, slot) {
   const l = (H.cast[s.fid] || {})[slot] || [];
   for (const d of l) {
     const a = P.year - d.born; if (a < d.age[0] || a > d.age[1] || d.till && P.year >= d.till) continue;
+    if (d.gen === gen(P) && a >= P.age) continue; // 나를 사형이라고 부를 사람은 나보다 어려야 한다
     const b = bondOf(P, d); if (b && (b.alive === false || b.gone || b.captive || (b.rels || []).some(r => NEAR.includes(r)))) continue;
     if (d.v2id && !LV.ctx(P, d.v2id, b).aliveP(d.v2id)) continue;
     return d;
@@ -38,14 +39,18 @@ H.year = function (P) {
   const s = l[Math.floor(P.R() * l.length)], mo = Math.max(s.mo, (P.month || 1) + 1); if (mo > 12) return;
   P.v2.queue.push({ k: 'hall', id: s.id, y: P.year, mo });
 };
+// 처음 보는 사람이면 이야기에 맞는 얼굴(looks: [그림, 그 나이까지])을 먼저 적어 둔다. 이미 본 얼굴은 바꾸지 않고, 자라는 것은 ui/core.js의 얼굴 규칙이 맡는다
+function look(P, d, n) {
+  if (!d.looks || typeof faceStage === 'undefined') return; /* 화면이 없는 검사에서는 넘어간다 */ if (!(P.faceMemo instanceof Map)) P.faceMemo = new Map(); if (P.faceMemo.has(n.name)) return;
+  const a = P.year - d.born, l = d.looks.find(x => a <= x[1]); if (l) P.faceMemo.set(n.name, { id: l[0], sex: d.sex, st: faceStage(a), dis: false, weak: false });
+}
 const play = function* (P, s, L, src, main) {
-  const vars = {}, N = {}; for (const k of s.who) { const d = L.cast[k], n = who(P, s, d); N[k] = n; vars[k] = n.name; } vars.sa = callBy(P, L.cast.msg || L.cast[s.who[0]]);
-  if (L.cast.thief) vars.sb = callBy(P, L.cast.thief);
+  const vars = {}, N = {}; for (const k of s.who) { const d = L.cast[k], n = who(P, s, d); N[k] = n; vars[k] = n.name; look(P, d, n); } vars.sa = callBy(P, L.cast.msg || L.cast[s.who[0]]);
   P.v2.hallNow = true; try { return yield* LV.script(P, src, { n: main ? N[main] : null, tags: L.tags, vars }); } finally { P.v2.hallNow = false; }
 };
 H.scene = function* (P, q, mo) {
   const s = BY[q.id]; if (!s || !P.alive) return; const T = st(P);
-  if (q.part) { const L = T.log.find(x => x.id === s.id); if (!L || !P.member || P.member.fid !== s.fid || busy(P) || !LIFE.indoors(P)) return; P.month = mo; yield* play(P, s, L, s.later, s.later.n); return; }
+  if (q.part) { const L = T.log.find(x => x.id === s.id); if (!L || L.tags.includes('죽음') || !P.member || P.member.fid !== s.fid || busy(P) || !LIFE.indoors(P)) return; P.month = mo; yield* play(P, s, L, s.later, s.later.n); return; }
   if (q.y !== P.year || !H.can(P, s)) return; // 그사이 산문을 나섰거나 자리가 바뀌었으면 다음 해에 다시 본다
   const seat = H.seat(P), e = s.seat[seat], L = { id: s.id, y: P.year, seat, tags: ['자리:' + seat], cast: {} };
   for (const k of s.who) L.cast[k] = castOf(P, s, k);

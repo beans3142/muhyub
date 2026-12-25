@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "44bb1099ce88ff323b66fecf15879420adb792f2ef3146536d7eed83e054774c",
+  "runtimeFingerprint": "ca884b3fe99c2a0eb7b3aeaa885674025f267b2139a063e7b4ce3b7fc0c75c85",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2172,
-    "code": 177,
+    "code": 178,
     "configuration": 12,
-    "data": 424,
+    "data": 425,
     "document": 173,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 263
+    "tool": 264
   },
   "domains": [
     {
@@ -2318,8 +2318,16 @@
           "target": "v2/data/side/beast.js"
         },
         {
+          "src": "v2/data/hall/huashan.js?v=my388z31",
+          "target": "v2/data/hall/huashan.js"
+        },
+        {
           "src": "v2/engine/side.js?v=my388z31",
           "target": "v2/engine/side.js"
+        },
+        {
+          "src": "v2/engine/hall.js?v=my388z31",
+          "target": "v2/engine/hall.js"
         },
         {
           "src": "v2/data/contact.js?v=my388z31",
@@ -2640,14 +2648,15 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 317206,
+      "bytes": 317647,
       "domains": [],
-      "sha256": "e12d2d79dee383984563e014926636aa0e149f43d28708c6004a995ee228f993",
-      "lines": 1461,
+      "sha256": "b223be6192a9372dfe34a3651bc3f7009c9c9b09ba73438c2b90867a4e17a519",
+      "lines": 1466,
       "title": "인수인계 — 강호 천만 분의 일",
-      "summary": "- 남궁린 37편, 곽은설 38편, 원지 40편, 위소청 39편, 설하린 37편, 염소화 42편, 야율초 43편, 연비홍 51편. 이제 대본이 있는 주연 열넷에게 모두 있다.",
+      "summary": "- 산문 안에서 막힌 바깥 일을 소식으로 들여오고, 자리마다 맡는 일이 다르게 한다. `v2/engine/hall.js`, 화산파 여섯 편(자리 셋과 뒷일). 자세한 것은 `docs/side-stories.md` 「산문으로 들어온 일」.",
       "role": "history",
       "headings": [
+        "2026-12-26 · 산문으로 들어온 일 (작업 중, 배포 전)",
         "2026-12-26 · 남은 주연 여덟의 작은 자리 (배포)",
         "2026-12-26 · 주연 여섯의 작은 자리와 먼저 찾아오는 인연 (배포)",
         "2026-12-25 · 중간배포: 규칙, 사이드 스토리, 용봉지회, 지역, 주연의 평소 말",
@@ -2686,8 +2695,7 @@
         "2026-12-09 (3) 사마외도의 생태와 사건",
         "2026-12-09 (2) 작은 사건 대본 줄이기 · 선택지를 「짐작 / 행동 / 짐작」 문장으로",
         "2026-12-09 모든 이벤트의 선택지와 진행 점검",
-        "2026-12-09 세력 운영(engine/forcerun.js, LIFE.FR)",
-        "2026-12-08 끼어들기·영역 침범 점검"
+        "2026-12-09 세력 운영(engine/forcerun.js, LIFE.FR)"
       ]
     },
     {
@@ -22786,7 +22794,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 531
+          "order": 533
         }
       ]
     },
@@ -24372,7 +24380,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 541
+          "order": 543
         }
       ]
     },
@@ -24388,7 +24396,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 542
+          "order": 544
         }
       ]
     },
@@ -24404,7 +24412,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 556
+          "order": 558
         }
       ]
     },
@@ -24420,7 +24428,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 543
+          "order": 545
         }
       ]
     },
@@ -24436,7 +24444,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 544
+          "order": 546
         }
       ]
     },
@@ -24452,7 +24460,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 545
+          "order": 547
         }
       ]
     },
@@ -24468,7 +24476,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 546
+          "order": 548
         }
       ]
     },
@@ -24484,7 +24492,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 547
+          "order": 549
         }
       ]
     },
@@ -24500,7 +24508,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 548
+          "order": 550
         }
       ]
     },
@@ -24516,7 +24524,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 549
+          "order": 551
         }
       ]
     },
@@ -24532,7 +24540,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 550
+          "order": 552
         }
       ]
     },
@@ -24548,7 +24556,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 551
+          "order": 553
         }
       ]
     },
@@ -24564,7 +24572,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 552
+          "order": 554
         }
       ]
     },
@@ -24580,7 +24588,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 553
+          "order": 555
         }
       ]
     },
@@ -24596,7 +24604,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 554
+          "order": 556
         }
       ]
     },
@@ -24612,7 +24620,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 557
+          "order": 559
         }
       ]
     },
@@ -24628,7 +24636,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 555
+          "order": 557
         }
       ]
     },
@@ -24644,7 +24652,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 558
+          "order": 560
         }
       ]
     },
@@ -24660,7 +24668,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 559
+          "order": 561
         }
       ]
     },
@@ -24676,7 +24684,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 560
+          "order": 562
         }
       ]
     },
@@ -24692,7 +24700,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 561
+          "order": 563
         }
       ]
     },
@@ -24708,7 +24716,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 562
+          "order": 564
         }
       ]
     },
@@ -24724,7 +24732,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 563
+          "order": 565
         }
       ]
     },
@@ -24740,7 +24748,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 564
+          "order": 566
         }
       ]
     },
@@ -28585,10 +28593,10 @@
     {
       "path": "docs/side-stories.md",
       "category": "document",
-      "bytes": 15738,
+      "bytes": 17749,
       "domains": [],
-      "sha256": "8844697d69cfb21f7c0e665f8b6cf354063d138a9b0a72d58afad39212fe86df",
-      "lines": 192,
+      "sha256": "20dcfc63b98c63a593d19675c72d1e19ad54bca2cc30c25be1a697397b96964b",
+      "lines": 213,
       "title": "지역, 영향 범위, 사이드 스토리",
       "summary": "2026-12-25 사용자 요청을 정리한 설계다. 메인 스토리(정마대전 같은 큰 줄기)는 그대로 두고, 그 바깥의 이야기를 단발 사건 대신 완결된 사이드 스토리로 만든다. 한 생의 줄거리를 고정하지는 않는다.",
       "role": "design-reference",
@@ -28607,7 +28615,8 @@
         "이야기 목록",
         "3. 후계자와 대표 영단",
         "4. 용봉지회의 며칠",
-        "5. 남은 순서"
+        "5. 남은 순서",
+        "산문으로 들어온 일"
       ]
     },
     {
@@ -30419,7 +30428,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 567
+          "order": 569
         }
       ]
     },
@@ -30742,7 +30751,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 522
+          "order": 524
         }
       ]
     },
@@ -31330,7 +31339,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 526
+          "order": 528
         }
       ]
     },
@@ -31795,7 +31804,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 565
+          "order": 567
         }
       ]
     },
@@ -31811,16 +31820,16 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 566
+          "order": 568
         }
       ]
     },
     {
       "path": "engine/offers.js",
       "category": "code",
-      "bytes": 35234,
+      "bytes": 35351,
       "domains": [],
-      "sha256": "2a788105dae5a65172f512ed6a425a5b2ad7ea18fd3e97e7b03ac6fc0e689253",
+      "sha256": "d0b1096d8e20d0fe622913c937dc335323f23d8818e8392afc11bb1963714146",
       "lines": 347,
       "summary": "뒤에서 오는 제안(T35, 2026-12-08 사용자: \"뒤에서 오는 제안: 담합, 영입, 마교의 섭외\"). 공론에 오르는 장로회(engine/council.js)와 달리, 사문 몰래 한 사람에게만 오는 제안이다. 셋 다 까닭이 있어야 온다. - 담합: 당주·장로 줄(사파는 두목 아래 줄)에 앉은 내게 이웃·맞수 세력의 ",
       "registrations": [
@@ -32014,7 +32023,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 524
+          "order": 526
         }
       ]
     },
@@ -32185,7 +32194,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 525
+          "order": 527
         }
       ]
     },
@@ -32298,7 +32307,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 528
+          "order": 530
         }
       ]
     },
@@ -32366,7 +32375,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 523
+          "order": 525
         }
       ]
     },
@@ -34130,6 +34139,16 @@
       "sha256": "e6c4cd9fe6fcbb32ae31f518742b4216a6391b522c740a22a08486fc3e4e20e7",
       "lines": 15,
       "summary": "",
+      "registrations": []
+    },
+    {
+      "path": "tools/check_gate.cjs",
+      "category": "tool",
+      "bytes": 3000,
+      "domains": [],
+      "sha256": "d96627b2a28db4e549dcab52d9e524469a4a03e3d19c2fe62caae31ad372099f",
+      "lines": 25,
+      "summary": "산문 안에 있는 몸에게 바깥 자리의 장면이 오는지 센다(docs/rules/place.md W1·W4). node tools/check_gate.cjs [부분 0-2] [문파 id]   한 부분에 사십 초쯤. 셋을 같이 돌리고 더해서 본다 명을 받아 나와 있거나(연계·출정), 이야기의 명으로 나간 길은 세지 않는다. 글의",
       "registrations": []
     },
     {
@@ -36072,7 +36091,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 529
+          "order": 531
         }
       ]
     },
@@ -36090,7 +36109,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 530
+          "order": 532
         }
       ]
     },
@@ -36110,7 +36129,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 570
+          "order": 572
         }
       ]
     },
@@ -36126,7 +36145,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 534
+          "order": 536
         }
       ]
     },
@@ -36142,7 +36161,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 533
+          "order": 535
         }
       ]
     },
@@ -36160,7 +36179,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 568
+          "order": 570
         }
       ]
     },
@@ -36176,7 +36195,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 571
+          "order": 573
         }
       ]
     },
@@ -36194,7 +36213,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 569
+          "order": 571
         }
       ]
     },
@@ -36210,7 +36229,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 532
+          "order": 534
         }
       ]
     },
@@ -36244,7 +36263,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 536
+          "order": 538
         }
       ]
     },
@@ -36260,7 +36279,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 540
+          "order": 542
         }
       ]
     },
@@ -37068,7 +37087,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 515
+          "order": 517
         }
       ]
     },
@@ -37107,11 +37126,11 @@
     {
       "path": "v2/data/arcs.js",
       "category": "data",
-      "bytes": 95187,
+      "bytes": 95209,
       "domains": [
         "events"
       ],
-      "sha256": "fde04db5c2db2b66cc7d35281174a5ccb7cfae376188a6e70517a9caac02129e",
+      "sha256": "3f6eca8d185ad83ec4d38c56daab4d7495385d60fd36327f50a7275ac4633dd1",
       "lines": 522,
       "summary": "ver 2 서브 스토리: 메인 스토리(W.BIG)에서 갈라져 주인공의 고향·소속·지금 있는 땅에 닿는 장면. 1490~1535년(삼신단천 뒤 사도련 분열까지). 실행기는 v2/engine/arcs.js, 분류 체계는 docs/v2-event-types.md. 칸: id · of 어느 큰 사건에서 갈라졌나 · sub 세분류",
       "registrations": [],
@@ -37170,7 +37189,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 535
+          "order": 537
         }
       ]
     },
@@ -37202,7 +37221,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 509
+          "order": 511
         }
       ]
     },
@@ -37275,6 +37294,22 @@
       ]
     },
     {
+      "path": "v2/data/hall/huashan.js",
+      "category": "data",
+      "bytes": 56604,
+      "domains": [],
+      "sha256": "b994d0711f007d787e455e180fa769fab28cc309cd3b533b2c0635872393449a",
+      "lines": 840,
+      "summary": "화산파 산문으로 들어온 일. 실행은 v2/engine/hall.js. {msg} 소식을 가져온 아랫사람 · {eld} 장로 · {sa} 그 아랫사람이 나를 부르는 말",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 508
+        }
+      ]
+    },
+    {
       "path": "v2/data/heir.js",
       "category": "data",
       "bytes": 14013,
@@ -37286,7 +37321,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 511
+          "order": 513
         }
       ]
     },
@@ -38158,7 +38193,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 513
+          "order": 515
         }
       ]
     },
@@ -38306,7 +38341,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 517
+          "order": 519
         }
       ]
     },
@@ -38322,7 +38357,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 518
+          "order": 520
         }
       ]
     },
@@ -38347,12 +38382,12 @@
     {
       "path": "v2/engine/arcs.js",
       "category": "code",
-      "bytes": 23960,
+      "bytes": 24143,
       "domains": [
         "events"
       ],
-      "sha256": "4800a424db5faaea01721c263cc65a9ddadc7b136e041f59bb9f7e17685df75b",
-      "lines": 318,
+      "sha256": "384b8752def44ebff36e442dc822254f46900da6308b3ee4dfb9716ee95f1952",
+      "lines": 319,
       "summary": "ver 2 서브 스토리 실행기와 사건 분류. 서브 스토리는 메인 스토리(v2/data/world.js W.BIG의 큰 사건)에서 갈라져 나와 주인공의 고향, 소속, 지금 있는 땅에서 벌어지는 장면이다. 장면 정의는 v2/data/arcs.js(G.V2_ARCS)에 있다. 분류 체계는 docs/v2-event-types.m",
       "registrations": [
         "run"
@@ -38397,7 +38432,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 521
+          "order": 523
         }
       ]
     },
@@ -38415,7 +38450,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 510
+          "order": 512
         }
       ]
     },
@@ -38470,7 +38505,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 520
+          "order": 522
         }
       ]
     },
@@ -38511,6 +38546,24 @@
       ]
     },
     {
+      "path": "v2/engine/hall.js",
+      "category": "code",
+      "bytes": 5874,
+      "domains": [],
+      "sha256": "c3acdfee5a2ba51fbe92791d4752e30ee426ddbe0f725425a0b3dcba601d332b",
+      "lines": 61,
+      "summary": "산문으로 들어온 일(2026-12-26). 산문 안에 사는 몸에게는 바깥 일이 저절로 닥치지 않는다(engine/door.js). 막기만 하면 바깥세상이 사라지므로, 같은 일을 소식·손님·심부름으로 들여온다. - 한 가지 일에 자리마다 다른 대본이 있다. 제자는 보고 듣고 청하고, 사형은 맡아 나서고, 장로는 정한다(do",
+      "registrations": [
+        "HALL"
+      ],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 510
+        }
+      ]
+    },
+    {
       "path": "v2/engine/heir.js",
       "category": "code",
       "bytes": 5390,
@@ -38524,7 +38577,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 512
+          "order": 514
         }
       ]
     },
@@ -38647,7 +38700,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 514
+          "order": 516
         }
       ]
     },
@@ -38683,7 +38736,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 508
+          "order": 509
         }
       ]
     },
@@ -38701,7 +38754,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 516
+          "order": 518
         }
       ]
     },
@@ -38727,12 +38780,12 @@
     {
       "path": "v2/engine/v2.js",
       "category": "code",
-      "bytes": 117865,
+      "bytes": 118032,
       "domains": [
         "world"
       ],
-      "sha256": "39def81f99fce383aa7da672bcd224f05c1c556d2bf89711e64c36ae54fafb39",
-      "lines": 1280,
+      "sha256": "7090aec9e1afdb04d2b7dfc8d07e069cde802073efa91d0e9a8ee06576834c3f",
+      "lines": 1282,
       "summary": "ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/v2-phase1.md, 검사: docs/v2-gates.md ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIFE.D.plan/slot)에 ",
       "registrations": [
         "V2INC",
@@ -38764,19 +38817,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 519
+          "order": 521
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 400649,
+      "bytes": 400761,
       "domains": [
         "presentation"
       ],
-      "sha256": "d76c19c4af5e7174f147b09edf72940264e8b237aa2dd4923deaaa43f2f1e8a1",
-      "lines": 3229
+      "sha256": "1ce8d2442b4f28b3e66070e3333b79ed06c8453c3bc7da60e8bc3db88caa3718",
+      "lines": 3231
     },
     {
       "path": "v2/leadtalk.js",
@@ -38790,7 +38843,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 537
+          "order": 539
         }
       ]
     },
@@ -38806,7 +38859,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 538
+          "order": 540
         }
       ]
     },
@@ -38822,7 +38875,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 539
+          "order": 541
         }
       ]
     },
@@ -38838,7 +38891,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 572
+          "order": 574
         }
       ]
     },
@@ -38874,7 +38927,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 527
+          "order": 529
         }
       ]
     },
@@ -38892,7 +38945,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 573
+          "order": 575
         }
       ]
     },
@@ -44624,7 +44677,19 @@
     },
     {
       "source": "v2/index.html",
+      "target": "v2/data/hall/huashan.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "v2/engine/side.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/hall.js",
       "kind": "script-src",
       "exists": true
     },

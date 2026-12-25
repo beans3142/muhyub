@@ -62,7 +62,7 @@ function colludeGate(P) {
 }
 // 영입: 이름이 났거나(명성 둘째 단계 이상) 절정 이상인데, 사문 안에서는 대우가 박하거나 이름이 밖까지 났을 때. 수장·마교 교도는 아니다
 function poachGate(P) {
-  const m = P.member; if (!bound(P) || P.age < 20 || P.age > 55 || I().isHead(P) || P.force) return null;
+  const m = P.member; if (!bound(P) || P.age < 20 || P.age > 55 || I().isHead(P) || P.force || LIFE.indoors && LIFE.indoors(P)) return null; // 산 아래 객잔으로 부르는 일이다. 산문 안에는 오지 않는다
   const f = fd(m.fid); if (!f || !['정', '사'].includes(f.t) || ![...SECT, ...DARK].includes(f.lad)) return null;
   const fame = I().stageOf(P.fame || 0);
   if (P.realm < 3 || (fame < 2 && P.realm < 4)) return null;
