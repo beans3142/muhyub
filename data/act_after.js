@@ -336,4 +336,82 @@ G.ACTS.px_ill_pill = {
       } },
   ],
 };
+
+// ───────── 돌아온 일(원장 L-A273·L-I114·L-I115) ─────────
+// 몇 해 전에 저지른 무거운 일(밀고·횡령·청부 살인·밀수·독 쓰기·비급 훔치기)이 사람·장부·소문으로 돌아온다. engine/life.js sinYear
+const SIN_FOE = { inform: '밀고당한 집의 아들', embezzle: '장부를 맞춰 보는 회계', hit: '죽은 이의 제자', smuggle: '염운사의 포두', poison: '독에 식구를 잃은 사람', book: '비급을 잃은 문파의 집법' };
+G.ACTS.px_sin_return = {
+  gap: 0, max: null,
+  ctx: (P, t) => {
+    const a = t.arg; if (!a || !a.s) return null;
+    const i = I(), k = a.s.k, band = [Math.max(1, P.realm - 1), Math.min(7, P.realm + (k === 'hit' || k === 'book' ? 1 : 0))];
+    const foe = i.makeNpc(P, SIN_FOE[k] || '낯선 사람', [0, 1], k === 'embezzle' || k === 'smuggle' ? {} : { band });
+    if (k === 'inform' || k === 'hit' || k === 'poison') foe.age = Math.max(20, Math.min(foe.age || 30, P.age + 5));
+    const art = k === 'book' ? (P.arts || []).slice().reverse().find(x => x.def && !(P.member && x.def.fid === P.member.fid) && i.gIdx(x.def.g) >= 1) : null;
+    // 처음 보는 사람이라 이름 대신 처지로 부른다(통성명 전에는 이름을 쓰지 않는다)
+    const FOE_W = { inform: '그 사내', embezzle: '회계', hit: '그 젊은이', smuggle: '포두', poison: '그 사람', book: '그 사람' };
+    const c = { a, cast: { foe }, label: { foe: FOE_W[k] || '그 사람', tn: a.s.tn, dead: a.s.who || '그 사람', art: art ? art.def.n : '그 무공' } };
+    c.art = art; c.k = k;
+    return c;
+  },
+  happen: [
+    { id: 'inform', title: '돌아온 일', head: '밀고당한 집', main: 'foe', w: c => (c.k === 'inform' ? 1 : 0),
+      open: c => [['nar', '몇 해 전 {tn}에서 관아에 남의 이름을 넘긴 일이 있었다. 그 집은 그해 겨울에 흩어졌다.'], ['foe', '오늘 문 앞에 한 사람이 섰다. 자신이 그 집 아들이라고 했다.', '아버지는 옥에서 나오지 못했소. 누가 이름을 넘겼는지 알아내는 데 몇 해가 걸렸소.']],
+      opts: c => { const P = c.P, i = I(), foe = c.cast.foe; return [
+        { id: 'pay', t: '잘못을 인정하고 값을 치르겠다고 한다', hint: '돈으로 다 갚을 수 없는 일이다', res: () => ({ beats: [['nar', '가진 것의 많은 부분을 내놓았다. {foe|은는} 그것을 받지도 밀어내지도 않고 한참 보았다.'], ['foe', '', '돈은 받겠소. 용서는 하지 않소.']], go: function* () { P.wealth = Math.max(0, Math.round(P.wealth * 0.6)); i.repAdd && P.member && i.repAdd(P, P.member.fid, -3); foe.grudge = 1; } }) },
+        { id: 'deny', t: '모르는 일이라고 잡아뗀다', hint: '말로 돌려보낸다', c: '화술', dc: 60, res: (c, ok) => ok
+          ? { beats: [['nar', '이름을 넘긴 것은 다른 사람이라고, 나도 그 일로 관아에 불려 갔다고 말했다. {foe|은는} 끝내 반쯤 믿는 얼굴로 돌아갔다.'], ['nar', '그 뒤로도 가끔 저잣거리에서 그 얼굴이 나를 보고 있었다.']] }
+          : { cls: 'ng', beats: [['foe', '{foe|이가} 품에서 종이 한 장을 꺼냈다. 관아 서리가 베껴 준 진술서였다. 내 이름이 적혀 있었다.', '이걸 보고도 모른다 하시오?']], go: function* () { const r = yield* i.fightAsk(P, foe, '밀고의 값', { lethal: true, forced: true, noAfter: true }); if (!P.alive) return null; if (r && r.win) i.addFame(P, -20); return null; } } },
+        { id: 'fight', t: '칼을 뽑아 돌려보낸다', hint: '원한은 더 깊어진다', res: () => ({ beats: [['nar', '말 대신 칼을 뽑았다.']], pre: '맞선다', go: function* () { const r = yield* i.fightAsk(P, foe, '밀고의 값', { lethal: false, forced: true, noAfter: true }); if (!P.alive) return null; if (r && r.win) say(c, [['nar', '{foe|은는} 피를 닦으며 일어났다. "오늘은 내가 졌소. 다음에는 혼자 오지 않겠소."']], 'ng'); return null; } }) },
+      ]; } },
+    { id: 'embezzle', title: '돌아온 일', head: '맞지 않는 장부', main: 'foe', w: c => (c.k === 'embezzle' ? 1 : 0),
+      open: c => [['nar', '몇 해 전 {tn}에서 맡은 것을 몰래 빼돌린 일이 있었다. 그때는 아무도 몰랐다.'], ['foe', '올해 {foe|이가} 묵은 장부를 처음부터 다시 맞춰 보기 시작했다. 사흘째 되는 날 그 사람이 나를 불렀다.', '이 해의 이 줄이 맞지 않소. 그때 이 일을 맡은 사람이 당신이더군.']],
+      opts: c => { const P = c.P, i = I(), foe = c.cast.foe; return [
+        { id: 'refill', t: '모자란 것을 조용히 채워 넣는다', hint: '돈이 든다', res: () => ({ beats: [['nar', '빼돌린 것보다 더 많이 채워 넣었다. {foe|은는} 장부의 그 줄에 먹을 다시 그었다.'], ['foe', '', '이번에는 덮겠소. 이 장부를 본 사람이 나 하나라서 다행인 줄 아시오.']], go: function* () { P.wealth = Math.max(0, P.wealth - Math.max(30, Math.round(P.wealth * 0.25))); foe.bond = (foe.bond || 0) - 10; } }) },
+        { id: 'frame', t: '그때 같이 일한 사람에게 덮어씌운다', hint: '다른 사람이 벌을 받는다', c: '지략', dc: 55, res: (c, ok) => ok
+          ? { cls: 'ng', beats: [['nar', '그때 함께 장부를 맡았던 사람의 이름을 댔다. 그 사람은 매를 맞고 쫓겨났다. 나는 그 사람과 다시 눈을 마주치지 않았다.']], go: function* () { P.align = Math.max(-100, P.align - 8); } }
+          : { cls: 'ng', beats: [['foe', '{foe|은는} 웃지도 않았다.', '그 사람은 그해 내내 앓아누워 있었소. 장부에 손댈 수 없었지.'], ['nar', '빼돌린 일에 거짓말이 더해졌다. 소문은 빨랐다.']], go: function* () { P.align = Math.max(-100, P.align - 5); if (P.member && i.repAdd) i.repAdd(P, P.member.fid, -15); i.addFame(P, -30); } } },
+        { id: 'confess', t: '스스로 털어놓는다', hint: '벌은 받되 거짓은 없다', res: () => ({ beats: [['nar', '윗사람 앞에 나가 그때 일을 다 말했다. 벌을 받았다. 맡은 일에서 물러났다.'], ['nar', '몇 해 뒤, 그때 장부를 맞춘 {foe|이가} 나를 다른 일에 추천했다. 털어놓은 사람은 다시 믿을 수 있다고 했다.']], go: function* () { P.wealth = Math.max(0, P.wealth - 20); if (P.member) P.member.rank = Math.max(0, (P.member.rank || 0) - 1); foe.bond = (foe.bond || 0) + 15; P.align = Math.min(100, P.align + 3); } }) },
+      ]; } },
+    { id: 'hit', title: '돌아온 일', head: '죽은 이의 제자', main: 'foe', w: c => (c.k === 'hit' ? 1 : 0),
+      open: c => [['nar', '몇 해 전 {tn}에서 돈을 받고 사람 목숨을 거둔 일이 있었다.'], ['foe', '그 사람에게 제자가 있었다는 것은 몰랐다. {foe|이가} 객잔 앞에서 길을 막았다.', '사부님을 벤 칼이 누구 손에 있었는지 찾느라 몇 해를 떠돌았소. 누가 돈을 냈는지도 말해 주시오.']],
+      opts: c => { const P = c.P, i = I(), foe = c.cast.foe; return [
+        { id: 'duel', t: '생사결을 받아 준다', hint: '어느 한쪽은 여기서 끝난다', res: () => ({ beats: [['nar', '칼집에서 칼을 뽑았다. {foe|은는} 사부의 칼을 들고 있었다.']], pre: '생사결', go: function* () { const r = yield* i.fightAsk(P, foe, '사부의 원수', { lethal: true, forced: true, noAfter: true }); if (!P.alive) return null; if (r && r.win) { P.align = Math.max(-100, P.align - 3); say(c, [['nar', '두 번째 무덤이 생겼다. 같은 손으로 판 무덤이다.']], 'ng'); } return null; } }) },
+        { id: 'name', t: '돈을 낸 사람의 이름을 알려 준다', hint: '원한이 그쪽으로 간다', res: () => ({ beats: [['nar', '청부를 맡긴 사람의 이름을 말했다. {foe|은는} 한참 이를 악물었다.'], ['foe', '', '당신 목은 맡겨 두겠소. 그 사람이 먼저요.'], ['nar', '그해 겨울, 청부를 맡겼던 사람이 집에서 죽었다는 소식이 들렸다.']], go: function* () { P.align = Math.max(-100, P.align - 2); } }) },
+        { id: 'run', t: '자리를 피해 그 고을을 떠난다', hint: '쫓김이 남는다', c: '경공', dc: 50, res: (c, ok) => ok
+          ? { beats: [['nar', '밤길로 고을을 떠났다. 그 뒤로 가는 객잔마다 문간을 먼저 살피는 버릇이 생겼다.']], go: function* () { if (!i.hasTrait(P, '쫓기는 과거')) i.gainTrait(P, '쫓기는 과거', '죽은 이의 제자가 뒤를 쫓는다.'); } }
+          : { cls: 'ng', beats: [['nar', '고을 어귀에서 따라잡혔다.']], go: function* () { const r = yield* i.fightAsk(P, foe, '사부의 원수', { lethal: true, forced: true, noAfter: true }); return null; } } },
+      ]; } },
+    { id: 'smuggle', title: '돌아온 일', head: '염운사의 포두', main: 'foe', w: c => (c.k === 'smuggle' ? 1 : 0),
+      open: c => [['nar', '몇 해 전 {tn}에서 금령을 어기고 소금 짐을 실어 나른 일이 있었다. 그때 같이 배를 탔던 뱃사람 하나가 올봄 관아에 잡혔다.'], ['foe', '{foe|이가} 포졸 둘을 데리고 찾아왔다.', '그 뱃사람이 이름을 몇 댔소. 그 가운데 하나가 당신이오. 관아까지 같이 가 줘야겠소.']],
+      opts: c => { const P = c.P, i = I(), foe = c.cast.foe; return [
+        { id: 'bribe', t: '은자를 쥐여 주고 돌려보낸다', hint: '돈이 들고 약점이 남는다', res: () => ({ beats: [['nar', '소매 속으로 은자 꾸러미를 넣었다. {foe|은는} 무게를 가늠하고 고개를 끄덕였다.'], ['foe', '', '그 이름은 내가 못 들은 것으로 하겠소. 다음 해에도 이맘때 들르겠소.']], go: function* () { P.wealth = Math.max(0, P.wealth - Math.max(40, Math.round(P.wealth * 0.2))); P.flags.smuggleBribe = P.year; } }) },
+        { id: 'sell', t: '함께한 다른 사람들의 이름을 댄다', hint: '나는 빠지고 남이 잡힌다', res: () => ({ cls: 'ng', beats: [['nar', '아는 이름을 다 댔다. 포두는 받아 적고 돌아갔다. 그 이름들 가운데 둘이 그해에 목이 달아났다.'], ['nar', '강가의 뱃사람들은 그 뒤로 내 배에 짐을 싣지 않았다.']], go: function* () { P.align = Math.max(-100, P.align - 6); i.addFame(P, -20); } }) },
+        { id: 'go', t: '관아에 가서 죄를 받는다', hint: '옥살이를 한다', res: () => ({ cls: 'ng', beats: [['nar', '포졸을 따라 관아로 갔다. 죄는 가볍지 않았다.']], go: function* () { yield* i.applyFx(P, ['jail:1'], null, { n: '금령을 어긴 소금배' }); } }) },
+        { id: 'flee', t: '포졸을 밀치고 달아난다', hint: '수배가 붙는다', c: '경공', dc: 45, res: (c, ok) => ok
+          ? { cls: 'ng', beats: [['nar', '담을 넘어 달아났다. 이튿날 고을 어귀에 내 얼굴이 그려진 방이 붙었다.']], go: function* () { yield* i.applyFx(P, ['wanted'], null, { n: '밀수와 도주' }); } }
+          : { cls: 'ng', beats: [['nar', '포졸에게 붙잡혔다. 달아나려 한 죄까지 더해졌다.']], go: function* () { yield* i.applyFx(P, ['jail:2'], null, { n: '밀수와 도주' }); } } },
+      ]; } },
+    { id: 'poison', title: '돌아온 일', head: '독의 소문', main: 'foe', w: c => (c.k === 'poison' ? 1 : 0),
+      open: c => [['nar', '몇 해 전 {tn}에서 독을 쓴 일이 있었다. 그때 그 자리에 있던 구경꾼들이 본 것을 말하고 다녔다. 그 독에 죄 없는 사람도 다쳤다는 말이 함께 돌았다.'], ['foe', '{foe|이가} 찾아왔다. 눈이 붉었다.', '내 식구가 그날 그 물을 마셨소. 당신이 쓴 독이라고 다들 그럽디다.']],
+      opts: c => { const P = c.P, i = I(), foe = c.cast.foe; return [
+        { id: 'cure', t: '해독약을 구해 다친 집들을 돈다', hint: '돈과 시간이 든다', c: '지략', dc: 45, res: (c, ok) => ok
+          ? { beats: [['nar', '약방을 돌아 해독약을 구했다. 다친 집마다 찾아가 약을 놓고 머리를 숙였다. {foe}의 식구는 살아났다.'], ['foe', '', '…내 식구를 살린 것도 당신이고 다치게 한 것도 당신이오. 어느 쪽으로 기억해야 할지 모르겠소.']], go: function* () { P.wealth = Math.max(0, P.wealth - 30); P.align = Math.min(100, P.align + 4); foe.bond = (foe.bond || 0) + 10; } }
+          : { cls: 'ng', beats: [['nar', '해독약을 구했지만 늦었다. {foe}의 식구는 그 겨울을 넘기지 못했다.']], go: function* () { P.wealth = Math.max(0, P.wealth - 30); foe.grudge = 1; } } },
+        { id: 'ignore', t: '독은 쓰는 쪽이 강한 것이라며 돌려보낸다', hint: '독으로 이름이 난다', res: () => ({ cls: 'ng', beats: [['nar', '{foe|은는} 아무 말 없이 돌아갔다. 그 뒤로 고을 사람들은 내가 지나가면 우물 뚜껑을 덮었다.'], ['nar', '강호에서는 나를 두고 독을 쓰는 손이라고들 했다.']], go: function* () { yield* i.applyFx(P, ['infamy+30'], null, {}); P.align = Math.max(-100, P.align - 5); } }) },
+        { id: 'teller', t: '소문을 낸 구경꾼을 찾아 입을 막는다', hint: '일이 더 커질 수 있다', c: '수읽기', dc: 55, res: (c, ok) => ok
+          ? { cls: 'ng', beats: [['nar', '소문의 시작은 그날 찻집에 있던 장사치였다. 그 사람은 돈을 받고 고을을 떠났다. 소문은 줄었지만 {foe}의 눈은 그대로였다.']], go: function* () { P.wealth = Math.max(0, P.wealth - 15); } }
+          : { cls: 'ng', beats: [['nar', '구경꾼을 찾아다니는 것 자체가 소문이 되었다. 관아에서 사람이 나왔다.']], go: function* () { yield* i.applyFx(P, ['wanted'], null, { n: '독을 쓴 일' }); } } },
+      ]; } },
+    { id: 'book', title: '돌아온 일', head: '알아본 초식', main: 'foe', w: c => (c.k === 'book' ? 1 : 0),
+      open: c => [['nar', '몇 해 전 {tn}에서 남의 비급을 몰래 손에 넣은 일이 있었다. 거기서 익힌 {art}을 오늘 남들 앞에서 썼다.'], ['foe', '구경꾼 틈에서 한 사람이 나섰다. {foe|이가} 내 손을 가리켰다.', '방금 그 초식은 우리 문의 것이오. 밖으로 나간 적이 없는 초식이오. 어디서 배웠소?']],
+      opts: c => { const P = c.P, i = I(), foe = c.cast.foe, art = c.art; return [
+        { id: 'return', t: '베낀 책을 돌려주고 사죄한다', hint: '그 무공은 더 쓰지 않겠다고 맹세한다', res: () => ({ beats: [['nar', '숨겨 둔 책을 꺼내 두 손으로 내밀었다. 다시는 그 초식을 쓰지 않겠다고 맹세했다.'], ['foe', '{foe|은는} 책장을 넘겨 보고 고개를 끄덕였다.', '돌려준 사람을 벨 수는 없지. 그 맹세는 우리 문에서 지켜보겠소.']], go: function* () { if (art) { const k = P.arts.indexOf(art); if (k >= 0) P.arts.splice(k, 1); } P.align = Math.min(100, P.align + 3); } }) },
+        { id: 'lie', t: '떠돌이 고수에게 배웠다고 둘러댄다', hint: '말로 넘긴다', c: '화술', dc: 60, res: (c, ok) => ok
+          ? { beats: [['nar', '이름도 모르는 떠돌이에게 배웠다고 했다. {foe|은는} 의심을 다 거두지는 않았지만 돌아갔다.'], ['nar', '그 뒤로 그 초식은 사람 많은 데서 쓰지 않았다.']] }
+          : { cls: 'ng', beats: [['foe', '', '그 떠돌이 이름을 대 보시오. 못 대겠지. 그 책은 우리 서고에서 없어졌소.'], ['nar', '그 문파의 장부에 내 이름이 올랐다.']], go: function* () { const f = P.flags.bookFrom; if (i.repAdd && f) i.repAdd(P, f, -30); i.addFame(P, -20); const r = yield* i.fightAsk(P, foe, '훔친 초식', { lethal: false, forced: true, noAfter: true }); return null; } } },
+        { id: 'fight', t: '배운 것은 내 것이라며 맞선다', hint: '그 문파와 원수가 된다', res: () => ({ beats: [['nar', '"배운 것은 몸에 있소. 가져갈 수 있으면 가져가 보시오."']], pre: '맞선다', go: function* () { const r = yield* i.fightAsk(P, foe, '훔친 초식', { lethal: true, forced: true, noAfter: true }); if (!P.alive) return null; i.addFame(P, -10); return null; } }) },
+      ]; } },
+  ],
+};
 })(typeof window !== 'undefined' ? window : globalThis);
