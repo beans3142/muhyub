@@ -437,6 +437,7 @@ function* kinYear(P) {
     yield* scene(P, 'kin_sick', '앓는 부모', sick, { away, member: !!P.member, label: { k: kin(P, sick) }, go: {
       care: function* () { sick.careY = P.year; bump(sick, 15); P.flags.careYear = P.year; if (P.member && LIFE.ORG) LIFE.ORG.st(P, -3, '부모를 모시느라 사문을 비웠다'); },
       money: function* () { P.wealth -= 3; bump(sick, 5); },
+      month: function* () { sick.careY = P.year; bump(sick, 9); },
       left: function* () { sick.leftY = P.year; bump(sick, -8); },
       die: function* () { sick.alive = false; sick.died = P.year; },
     } });

@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "d7a96803de66a3df3f7cbeba8bec93cea01a7abc61d0386fef91493a168c708d",
+  "runtimeFingerprint": "8068866dc07b308fc0b6899ba14b9cd461b9acbbd0da14b32eb05a8c6c0c72c9",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2172,
-    "code": 181,
+    "code": 182,
     "configuration": 12,
-    "data": 428,
+    "data": 430,
     "document": 173,
     "entrypoint": 16,
     "evidence": 772,
@@ -2342,6 +2342,14 @@
           "target": "v2/data/hall/tang.js"
         },
         {
+          "src": "v2/data/hall/demon.js?v=my3be67b",
+          "target": "v2/data/hall/demon.js"
+        },
+        {
+          "src": "v2/data/hall/nokrim.js?v=my3be67b",
+          "target": "v2/data/hall/nokrim.js"
+        },
+        {
           "src": "v2/data/season.js?v=my3be67b",
           "target": "v2/data/season.js"
         },
@@ -2684,10 +2692,10 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 318986,
+      "bytes": 319218,
       "domains": [],
-      "sha256": "2361b19d589ab86ae469e1da64081dad2a2f3a814002a0c65d40205d4558bbd0",
-      "lines": 1478,
+      "sha256": "efd148ace26622a0e6a23fbd0bb0655f5fa4053f3cd631e14f344e0a15e72862",
+      "lines": 1480,
       "title": "인수인계 — 강호 천만 분의 일",
       "summary": "- 산문으로 들어온 일에 소림 「비어 버린 시주함」, 남궁 「대문 앞에 돌아온 사촌」, 당가 「떨어진 이름표」를 더했다.",
       "role": "history",
@@ -20517,10 +20525,10 @@
     {
       "path": "data/act_kin.js",
       "category": "data",
-      "bytes": 53773,
+      "bytes": 54676,
       "domains": [],
-      "sha256": "bd4b04a252bbe313a5e1c1830d4f6ab8f1d7070f01313c31f4652e6c9c7e1637",
-      "lines": 211,
+      "sha256": "1f465b06f8f81a8843add22a2f2f54bb58d0d4d86e971e645896d1410c587d97",
+      "lines": 214,
       "summary": "집안·혼인·연정의 일(engine/act.js 형식, 2026-12-24). 카드는 docs/events-people-cards.md에 있다. 부르는 때와 값(돈·정·체면)은 engine/marry.js·circle.js·romance.js가 정해 arg.go의 함수로 넘기고, 여기서는 장면만 짠다.",
       "registrations": [],
       "loadedBy": [
@@ -21087,10 +21095,10 @@
     {
       "path": "data/chainbook3.js",
       "category": "data",
-      "bytes": 44217,
+      "bytes": 44992,
       "domains": [],
-      "sha256": "ce2695d7df20f9b3cb85bcf9b238ce96656c7caa6d34faffaa2b1b19c8764f78",
-      "lines": 317,
+      "sha256": "d2c426aac40886c006383df22bd388df1a5edff815423d45fe3a4a4ed0559764",
+      "lines": 319,
       "summary": "25단계: 전쟁(정마대전·세력 전쟁)을 연계 이야기로. 전쟁이 몇 달 갈지, 몇 번 싸울지는 정해져 있지 않다. 전쟁마다 숨은 시계(S.v.len)가 있고, 사절이 오가면 휴전이 앞당겨진다. 진중에서는 그때그때 명이 내려온다(저쪽의 공세, 야습, 보급 호위, 정찰, 소강, 진 앞의 도전, 옆 단의 전사, 휴전 사절, 적장",
       "registrations": [],
       "loadedBy": [
@@ -22830,7 +22838,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 541
+          "order": 543
         }
       ]
     },
@@ -24416,7 +24424,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 552
+          "order": 554
         }
       ]
     },
@@ -24432,7 +24440,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 553
+          "order": 555
         }
       ]
     },
@@ -24448,7 +24456,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 567
+          "order": 569
         }
       ]
     },
@@ -24464,7 +24472,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 554
+          "order": 556
         }
       ]
     },
@@ -24480,7 +24488,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 555
+          "order": 557
         }
       ]
     },
@@ -24496,7 +24504,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 556
+          "order": 558
         }
       ]
     },
@@ -24512,7 +24520,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 557
+          "order": 559
         }
       ]
     },
@@ -24528,7 +24536,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 558
+          "order": 560
         }
       ]
     },
@@ -24544,7 +24552,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 559
+          "order": 561
         }
       ]
     },
@@ -24560,7 +24568,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 560
+          "order": 562
         }
       ]
     },
@@ -24576,7 +24584,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 561
+          "order": 563
         }
       ]
     },
@@ -24592,7 +24600,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 562
+          "order": 564
         }
       ]
     },
@@ -24608,7 +24616,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 563
+          "order": 565
         }
       ]
     },
@@ -24624,7 +24632,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 564
+          "order": 566
         }
       ]
     },
@@ -24640,7 +24648,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 565
+          "order": 567
         }
       ]
     },
@@ -24656,7 +24664,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 568
+          "order": 570
         }
       ]
     },
@@ -24672,7 +24680,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 566
+          "order": 568
         }
       ]
     },
@@ -24688,7 +24696,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 569
+          "order": 571
         }
       ]
     },
@@ -24704,7 +24712,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 570
+          "order": 572
         }
       ]
     },
@@ -24720,7 +24728,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 571
+          "order": 573
         }
       ]
     },
@@ -24736,7 +24744,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 572
+          "order": 574
         }
       ]
     },
@@ -24752,7 +24760,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 573
+          "order": 575
         }
       ]
     },
@@ -24768,7 +24776,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 574
+          "order": 576
         }
       ]
     },
@@ -24784,7 +24792,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 575
+          "order": 577
         }
       ]
     },
@@ -25833,10 +25841,10 @@
     {
       "path": "data/wev_core.js",
       "category": "data",
-      "bytes": 25983,
+      "bytes": 27759,
       "domains": [],
-      "sha256": "cec5917aa3aa594756950e410470ef9f5bbd6b25734585ce84f60a322dd66155",
-      "lines": 197,
+      "sha256": "ff621109dd7384f9589dc83a9bdb1f58d32226d0721dc181034a2fa86e3c8bd3",
+      "lines": 203,
       "summary": "세계 사건(engine/worldevents.js) — 기준 사건. 다른 wev_*.js가 이 꼴을 따른다. 작성 규칙: docs/v3-world-events.md 자리 낱말: [수장, 장로, 맏 후계, 둘째 후계]. 세력마다 장문인·가주·채주·교주…로 다르다 ---------- 갈등: 내 소속이 걸린 경계 다툼, 저쪽에",
       "registrations": [],
       "loadedBy": [
@@ -25859,6 +25867,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 170
+        }
+      ]
+    },
+    {
+      "path": "data/wev_shut.js",
+      "category": "data",
+      "bytes": 11838,
+      "domains": [],
+      "sha256": "005e1471e885dc011fc1b216f486c9c80b9cff271bb8db9e318ace702b18076f",
+      "lines": 85,
+      "summary": "모른 척한 일의 뒷일. 그때 돌아선 일이 몇 해 뒤 사람의 얼굴로 돌아온다. 작성 규칙: docs/v3-world-events.md 앞일은 wev_core.js(장터의 몫), wev_arc.js(약방의 비상·곪는 상처·국수만 시키는 사내), wev_site.js(몰이꾼·바위틈의 사람), wev_tie.js(마당의 아이)의",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 168
         }
       ]
     },
@@ -28629,10 +28653,10 @@
     {
       "path": "docs/side-stories.md",
       "category": "document",
-      "bytes": 19388,
+      "bytes": 19766,
       "domains": [],
-      "sha256": "9f7d7a2a77de3194fd44c4fb9c2fe1ae801881790659a00274983e68568c5eb2",
-      "lines": 227,
+      "sha256": "1b6dbf5d096f3313aa5d84724d928961d6ff5ebc5640fdf0d491394c32b4db81",
+      "lines": 229,
       "title": "지역, 영향 범위, 사이드 스토리",
       "summary": "2026-12-25 사용자 요청을 정리한 설계다. 메인 스토리(정마대전 같은 큰 줄기)는 그대로 두고, 그 바깥의 이야기를 단발 사건 대신 완결된 사이드 스토리로 만든다. 한 생의 줄거리를 고정하지는 않는다.",
       "role": "design-reference",
@@ -30252,10 +30276,10 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 143958,
+      "bytes": 144352,
       "domains": [],
-      "sha256": "e787e129529a8b7106c8bd11c420caa6c8a963820fc240eb6d7af0d64038c513",
-      "lines": 411,
+      "sha256": "edafa60f9f20c5f3d5532f3535d16fd99e4f3ee1dc66ebdc317a1634b5336723",
+      "lines": 413,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
       "role": "requirements",
@@ -30465,7 +30489,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 578
+          "order": 580
         }
       ]
     },
@@ -30806,7 +30830,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 532
+          "order": 534
         }
       ]
     },
@@ -31394,7 +31418,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 536
+          "order": 538
         }
       ]
     },
@@ -31776,12 +31800,12 @@
     {
       "path": "engine/marry.js",
       "category": "code",
-      "bytes": 43582,
+      "bytes": 43649,
       "domains": [
         "relationships"
       ],
-      "sha256": "38295b5a83a96c1c533771f885ade3175f8d2eaa452e9f9b17efb75b507a907f",
-      "lines": 490,
+      "sha256": "8ebbaebd14b979abb6592e1aa6b7d3e18ed5843a108a99f568c26e8968c7431e",
+      "lines": 491,
       "summary": "26단계 집안 일(docs/p26-orgs.md 7장). LIFE.HOUSE 혼인이 한 번의 혼례로 끝나지 않게 한다. 어떻게 맺어졌는지(데릴사위·정혼·빚·사문의 명·권세가의 압박)가 그 뒤 여러 해의 일을 정하고, 식구가 생기면 \"지킬 것\"이 생겨 몸가짐이 달라진다. 1. 관계가 남기는 특성: 지킬 것이 있는 몸 / 데",
       "registrations": [
         "HOUSE"
@@ -31859,7 +31883,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 576
+          "order": 578
         }
       ]
     },
@@ -31875,7 +31899,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 577
+          "order": 579
         }
       ]
     },
@@ -32078,7 +32102,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 534
+          "order": 536
         }
       ]
     },
@@ -32249,7 +32273,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 535
+          "order": 537
         }
       ]
     },
@@ -32362,7 +32386,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 538
+          "order": 540
         }
       ]
     },
@@ -32430,7 +32454,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 533
+          "order": 535
         }
       ]
     },
@@ -36146,7 +36170,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 539
+          "order": 541
         }
       ]
     },
@@ -36164,7 +36188,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 540
+          "order": 542
         }
       ]
     },
@@ -36184,7 +36208,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 581
+          "order": 583
         }
       ]
     },
@@ -36200,7 +36224,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 544
+          "order": 546
         }
       ]
     },
@@ -36216,7 +36240,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 543
+          "order": 545
         }
       ]
     },
@@ -36234,7 +36258,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 579
+          "order": 581
         }
       ]
     },
@@ -36250,7 +36274,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 582
+          "order": 584
         }
       ]
     },
@@ -36268,7 +36292,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 580
+          "order": 582
         }
       ]
     },
@@ -36284,7 +36308,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 542
+          "order": 544
         }
       ]
     },
@@ -36308,7 +36332,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 551
+          "order": 553
         }
       ]
     },
@@ -36334,7 +36358,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 546
+          "order": 548
         }
       ]
     },
@@ -36350,7 +36374,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 550
+          "order": 552
         }
       ]
     },
@@ -37158,7 +37182,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 524
+          "order": 526
         }
       ]
     },
@@ -37260,7 +37284,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 545
+          "order": 547
         }
       ]
     },
@@ -37292,7 +37316,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 518
+          "order": 520
         }
       ]
     },
@@ -37440,7 +37464,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 520
+          "order": 522
         }
       ]
     },
@@ -38312,7 +38336,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 522
+          "order": 524
         }
       ]
     },
@@ -38331,6 +38355,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 425
+        }
+      ]
+    },
+    {
+      "path": "v2/data/season.js",
+      "category": "data",
+      "bytes": 16740,
+      "domains": [],
+      "sha256": "426cfe683a0ccb43c2c33165a6066eea4c4a373439f6c61408e829d8c6245b05",
+      "lines": 263,
+      "summary": "산문에서 보내는 한 해의 여름과 겨울. 실행은 v2/engine/season.js. 봄 점검과 가을 심사(engine/sectyear.js) 사이를 또래와 아랫사람의 일로 채운다 제자: {a} {b} 점검 때마다 함께 견주는 또래. [존대] a가 나보다 아래, [반말] 위거나 같음. {cal} a가 나를 부르는 말 사형:",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 516
         }
       ]
     },
@@ -38460,7 +38500,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 526
+          "order": 528
         }
       ]
     },
@@ -38476,7 +38516,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 527
+          "order": 529
         }
       ]
     },
@@ -38513,7 +38553,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 531
+          "order": 533
         }
       ]
     },
@@ -38570,7 +38610,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 530
+          "order": 532
         }
       ]
     },
@@ -38588,7 +38628,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 519
+          "order": 521
         }
       ]
     },
@@ -38643,7 +38683,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 529
+          "order": 531
         }
       ]
     },
@@ -38686,10 +38726,10 @@
     {
       "path": "v2/engine/hall.js",
       "category": "code",
-      "bytes": 6571,
+      "bytes": 7101,
       "domains": [],
-      "sha256": "3fcda52a0421a8e3921e5372abc58de321c2bbde24ee4334529d01e05c9c0e34",
-      "lines": 64,
+      "sha256": "1a99c187db935f2d2f30aefc7e701caafdf0a1d5a38d07a006caff49871e7910",
+      "lines": 66,
       "summary": "산문으로 들어온 일(2026-12-26). 산문 안에 사는 몸에게는 바깥 일이 저절로 닥치지 않는다(engine/door.js). 막기만 하면 바깥세상이 사라지므로, 같은 일을 소식·손님·심부름으로 들여온다. - 한 가지 일에 자리마다 다른 대본이 있다. 제자는 보고 듣고 청하고, 사형은 맡아 나서고, 장로는 정한다(do",
       "registrations": [
         "HALL"
@@ -38697,7 +38737,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 516
+          "order": 518
         }
       ]
     },
@@ -38715,7 +38755,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 521
+          "order": 523
         }
       ]
     },
@@ -38838,7 +38878,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 523
+          "order": 525
         }
       ]
     },
@@ -38861,6 +38901,24 @@
       ]
     },
     {
+      "path": "v2/engine/season.js",
+      "category": "code",
+      "bytes": 4769,
+      "domains": [],
+      "sha256": "414227da993d8fdbd92dd712e556eb24f1cd64a32927a5d3073dde106aa80b4c",
+      "lines": 46,
+      "summary": "산문에서 보내는 한 해의 여름과 겨울(LIFE.SEASON). 봄 점검과 가을 심사 사이에 또래와 아랫사람의 일을 넣는다. 자료는 v2/data/season.js - 제자 자리의 또래는 점검에서 견주는 그 셋이다(P.member.mates). 새 사람을 만들지 않는다 - 사형 자리에서 처음 맡은 아이는 한 생에 하나이고,",
+      "registrations": [
+        "SEASON"
+      ],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 519
+        }
+      ]
+    },
+    {
       "path": "v2/engine/side.js",
       "category": "code",
       "bytes": 6606,
@@ -38874,7 +38932,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 515
+          "order": 517
         }
       ]
     },
@@ -38892,7 +38950,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 525
+          "order": 527
         }
       ]
     },
@@ -38955,19 +39013,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 528
+          "order": 530
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 403852,
+      "bytes": 403967,
       "domains": [
         "presentation"
       ],
-      "sha256": "7f5bb63958feb84c273796057337bff9f35fe7565e7abc1e8c9a2e275d4ba1b6",
-      "lines": 3254
+      "sha256": "62b6c1cd9e7c92afe037bd221fd34b230425432cd1e86548dcaa89f1cb70e527",
+      "lines": 3256
     },
     {
       "path": "v2/leadtalk.js",
@@ -38981,7 +39039,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 547
+          "order": 549
         }
       ]
     },
@@ -38997,7 +39055,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 548
+          "order": 550
         }
       ]
     },
@@ -39013,7 +39071,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 549
+          "order": 551
         }
       ]
     },
@@ -39029,7 +39087,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 583
+          "order": 585
         }
       ]
     },
@@ -39065,7 +39123,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 537
+          "order": 539
         }
       ]
     },
@@ -39083,7 +39141,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 584
+          "order": 586
         }
       ]
     },
@@ -44846,6 +44904,18 @@
     {
       "source": "v2/index.html",
       "target": "v2/data/hall/tang.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/hall/demon.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/hall/nokrim.js",
       "kind": "script-src",
       "exists": true
     },
