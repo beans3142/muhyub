@@ -433,7 +433,7 @@ function* apply(P, c, o) {
   if (o.merit && P.member) P.merit = (P.merit || 0) + o.merit;
   if (o.art) { const m = i.mainArt(P); if (m) m.sung = Math.min(Math.max(i.sungCap(P, m) / 12 * i.artMax(m.def), m.sung), m.sung + i.artMax(m.def) / 40); }
   if (o.grow) for (const [s, r] of Object.entries(o.grow)) i.grow(P, s, r);
-  if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1], why: c.e.t });
+  if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1], why: fill(c, c.e.t) });
   if (o.flag) for (const k of o.flag) setFlag(P, c.id, k);
   if (n) Object.assign(c, ctxRel(n));
 }

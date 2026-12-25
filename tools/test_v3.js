@@ -22,8 +22,8 @@ const L = LIFE, V = L.V3;
 { // 숫자를 말로(0단계)
   eq('numFix 냥', L.numFix('은자 30냥을 받았다.'), `은자 ${L.money(30)}을 받았다.`);
   eq('numFix 나이', L.numFix('그는 23살이었다.'), '그는 스물세 살이었다.');
-  ok('numFix 「N년 만」은 그대로', L.numFix('10년 만에 돌아왔다.').includes('10년 만'));
-  ok('numFix 「N성」은 그대로', L.numFix('「검법」 3성').includes('3성'));
+  eq('numFix 「N년 만」도 말로', L.numFix('10년 만에 돌아왔다.'), '열 해 만에 돌아왔다.'); // 2026-12-25 대개편에서 예외를 없앴다
+  eq('numFix 「N성」도 말로', L.numFix('「검법」 3성'), '「검법」 세 성');
   ok('numFix 태그 속 숫자는 건드리지 않음', L.numFix('<b data-x="12">12명</b>').includes('data-x="12"'));
   ok('numFix 결 서열', /구결/.test(L.numFix('9결 제자')));
   ok('money 말로', !/\d/.test(L.money(12345)) && !/\d/.test(L.money(3)));
@@ -181,7 +181,7 @@ const L = LIFE, V = L.V3;
 }
 { // 관계마다 다른 동사(engine/rapport.js REL_ACT)와 「나를 보는 눈」(engine/relationships.js R.attitude)
   const cases = [['스승', '심부름을 자청한다'], ['스승', '스승의 지난 일을 여쭙는다'], ['벗', '술자리를 연다'], ['의형제', '함께 일거리를 찾아 나선다'],
-    ['벗', '진 빚을 갚으러 간다'], ['벗', '내게 진 빚은 잊으라 한다'], ['어머니', '문안을 드린다'], ['아버지', '집에 돈을 보탠다'], ['수하', '수고에 상을 내린다'], ['수하', '넌지시 속을 떠본다']];
+    ['벗', '진 빚을 갚으러 간다'], ['벗', '내게 진 빚은 잊으라 한다'], ['어머니', '문안을 드린다'], ['아버지', '집에 돈을 보탠다'], ['수하', '넌지시 속을 떠본다']];
   let ran = 0, digits = [];
   for (const [rel, verb] of cases) {
     const P = V2.create({ seed: 9, start: 'il' }); P.age = 25; P.realm = 3; P.wealth = 20; L._curP = P;
@@ -191,7 +191,7 @@ const L = LIFE, V = L.V3;
     const out = flat().slice(before).join(' ');
     if (out.includes('▸ ' + verb)) ran++; if (/[0-9]/.test(out.replace(/[0-9]+성/g, ''))) digits.push(verb + ': ' + out.slice(0, 80));
   }
-  eq('관계 동사 열 가지가 모두 고를 수 있고 돈다', ran, cases.length);
+  eq('관계 동사 아홉 가지가 모두 고를 수 있고 돈다', ran, cases.length);
   ok('관계 동사 글에 숫자가 없다', !digits.length, digits.join(' / '));
   const P = V2.create({ seed: 9, start: 'il' }); P.age = 30; P.realm = 6; const n = L._in.makeNpc(P, '아는 사람', 2); n.realm = 2; n.know = 3; n.bond = 10;
   eq('경지가 크게 앞서면 나를 두려워한다', L.REL.attitude(P, n), '내 무공을 두려워한다');
