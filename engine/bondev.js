@@ -183,16 +183,20 @@ BE.act = act;
 // 이 생에서 아직 안 본 갈래가 남았는가. 다 본 일을 골라 그해를 헛되이 보내지 않게 부르는 쪽이 먼저 묻는다
 BE.left = (P, id) => { const D = LIFE.ACT && LIFE.ACT.def(id), m = (P.actMem || {})[id] || []; return !!D && D.happen.some(h => !m.some(x => x.h === h.id)); };
 
+// 먼저 찾아오는 자리(data/act_come.js, 2026-12-26). 한 사람에게 여러 번 올 수 있고, 갈래를 다 보면 오지 않는다. 제 글이 있는 주연은 뺀다
+const comes = (act0, title, on) => ({ k: act0, rep: true, come: true, act: act0, title, on: (P, n) => !(n.v2id && (window.LEAD_BIT || {})[n.v2id]) && BE.left(P, act0) && on(P, n), arg: (P, n) => ({ up: p => growTogether(P, n, p) != null ? I().REALMS[n.realm] : '' }) });
 // ---------- 스승 ----------
 const MASTER = [
   { k: 'ill', act: 'bd_ill', on: (P, n) => (n.age || 0) >= 58, title: '스승의 병' },
   { k: 'foe', act: 'bd_foe', on: (P, n) => (n.realm || 0) >= 1 && P.realm >= 1, title: '스승의 옛 원수' },
   { k: 'drink', act: 'bd_drink', on: (P, n) => stage(n) >= 2 && P.age >= 18, title: '스승과의 술자리' },
+  comes('come_master', '스승이 찾아온 밤', (P, n) => (n.realm || 0) >= P.realm && P.age <= 45),
 ];
 
 // ---------- 연인·배우자 ----------
 // 장면은 data/act_heart.js. 여기서는 부르는 때와 값만 정한다
 const LOVER = [
+  comes('come_love', '먼저 꺼낸 말', (P, n) => (n.rels || []).includes('배우자')),
   { k: 'quarrel', rep: 2, act: 'love_row', on: () => true, title: '다툼', arg: P => ({ can: P.wealth >= cost(P, 1) + 0.5 }) },
   { k: 'danger', act: 'love_taken', on: P => P.realm >= 1 && P.age >= 18 && !!grudgeFoe(P), title: '노려지는 사람', /* 내게 원한을 품은 사람이 있을 때만, 그 사람이 판을 벌인다(원장 L-I108) */ arg: (P, n) => ({ men: I().myMen(P) >= 5, can3: P.wealth >= cost(P, 3), cost3: cost(P, 3), gov: I().sideOf(P) === '관' || I().stageOf(P.fame) >= 3, go: {
     foe: function* (c, P2) { const i = I(), g = grudgeFoe(P2), f = g || i.makeNpc(P2, '폐사에 모인 무리의 두목', [0, 1], { martial: true }); if (!(f.men > 0)) f.men = 4 + Math.floor(P2.R() * 8); const r = yield* i.fightAsk(P2, f, '폐사', { why: `잡혀간 ${n.name}` }); if (P2.alive && !(r && r.win)) P2.wealth = Math.max(0, P2.wealth - cost(P2, 1)); return !!(r && r.win); },
@@ -203,6 +207,7 @@ const LOVER = [
 
 // ---------- 동료(사형제·벗) ----------
 const PEERS = [
+  comes('come_friend', '벗이 찾아왔다', (P, n) => (n.age || 20) >= 16 && P.age >= 16 && Math.abs((n.age || 20) - P.age) <= 15 && !(n.rels || []).includes('배우자') && (n.bond || 0) >= 25),
   { k: 'debt', act: 'bd_debt', on: (P, n) => (n.age || 20) >= 16, title: '동료의 빚' },
   { k: 'credit', act: 'bd_credit', on: (P, n) => !!P.member && sameGate(P, n), title: '가로챈 공' }, /* 사문을 떠난 뒤 옛 사형이 내 공을 가로채는 일은 없다(2026-12-08 플레이 QA) */
   // 일 나가는 사람은 어른이고, 그 사람의 자리에 맞는 일로 나간다(2026-12-14 사용자: 당가의 열 살 아이가 일을 나갔다가 실려 왔다)
@@ -218,6 +223,7 @@ const PEERS = [
 // 장면은 data/act_gate.js. 여기서는 부르는 때와 값만 정한다
 const upBy = (P, n) => p => growTogether(P, n, p) != null ? I().REALMS[n.realm] : ''; // 오른 경지의 이름. 안 올랐으면 빈 글
 const MEN = [
+  comes('come_man', '수하의 상의', P => P.age >= 18),
   { k: 'pay', act: 'men_pay', on: P => I().myMen(P) >= 5, title: '수하들의 불만', arg: P => ({ can: P.wealth >= cost(P, 1) + 0.5, dark: ['사', '마'].includes(I().sideOf(P)) || P.align < -20, lead: tsum(P, '통솔') / 2, fought: (P.fights || 0) > 0, go: {
     leave: function* (c, P2, r) { I().loseMen && I().loseMen(P2, Math.max(1, Math.round(I().myMen(P2) * r))); },
     fear: function* (c, P2) { I().gainTrait(P2, '본보기의 공포', '본보기로 수하들을 눌렀다.'); },
@@ -231,6 +237,7 @@ const MEN = [
 
 // ---------- 제자 ----------
 const DISC = [
+  comes('come_disc', '제자의 고민', (P, n) => (n.age || 15) >= 10 && (n.age || 15) <= 25),
   { k: 'stray', act: 'disc_book', on: (P, n) => (n.age || 15) >= 14, title: '제자의 곁눈질', arg: (P, n) => ({ higher: P.realm >= (n.realm || 0) + 1, book: pk(P, ['석 달이면 된다고 적힌 사파의 심법', '이름난 문파의 비급을 베꼈다는 책', (LIFE.MAD && LIFE.MAD.demon(P)) || (P.member && (I().facDef(P.member.fid) || {}).t === '마') ? '다른 교단에서 흘러나온 책' : '피를 먹여 기를 키운다는 마공']), go: { know: function* () { n.know = Math.min(5, (n.know || 1) + 1); } } }) },
   { k: 'proud', act: 'disc_win', on: (P, n) => (n.realm || 0) >= 1 && (n.realm || 0) <= 2 && (n.age || 15) <= 25, title: '제자의 첫 승' }, // 처음 이기고 뛰어오는 것은 어린 제자의 일이다(2026-12-24)
 ];
@@ -369,6 +376,8 @@ const SIB = ['사형', '사제', '사저', '사매', '동문'];
 const sameGate = (P, n) => { if (!P.member || P.age < 13 || (n.rels || []).includes('옛 동문')) return false; if (n.saga && n.fid !== P.member.fid) return false; /* 숙명 인물은 소속이 비어 있어도 지금 사문 사람이 아니다(파문 뒤 사부의 편애가 뜨던 일) */ const fn = (I().facDef(P.member.fid) || {}).n; if (n.fid === P.member.fid || (n.org && n.org === fn)) return true; /* 소속을 모르는 사람은 같은 문에서 만난 사이(동료·동문·같은 패)일 때만. 다리 밑 거지 동무가 방의 자리 후보가 되던 일(2026-12-15 사용자 로그) */ return n.fid == null && !n.org && (n.rels || []).some(r => /동료|동문|사형제|같은 패|고참|문도|사문/.test(r)); };
 // 장면은 data/act_gate.js. 여기서는 부르는 때와 값만 정한다
 const SIBS = [
+  comes('come_elder', '윗동문의 고민', (P, n) => sameGate(P, n) && /사형|사저/.test((n.rels || []).join()) && (n.age || 20) >= 18 && (n.age || 20) <= 40 && P.age >= 15),
+  comes('come_younger', '아랫동문이 찾아왔다', (P, n) => sameGate(P, n) && /사제|사매/.test((n.rels || []).join()) && (n.age || 20) >= 10 && (n.age || 20) <= 28 && P.age >= 15 && (n.realm || 0) <= P.realm),
   { k: 'manual', act: 'sib_book', on: sameGate, title: '반쪽 비급', arg: (P, n) => ({ up: upBy(P, n) }) },
   // 폐관 호법(2026-12-09 사용자: 너무 자주 나오고 억지스럽다). 까닭이 있을 때만 드물게 온다: 경지의 벽 앞에 선 사형제가 사문의 허락이나 영약을 얻었을 때
   { k: 'guard', act: 'sib_guard', rare: 0.25, on: (P, n) => sameGate(P, n) && (n.age || 20) >= 18 && (n.realm || 0) >= 2 && (n.realm || 0) <= 5 && !(P.flags.guardY > P.year - 12) && !(P.plan === '폐관'), title: '폐관 호법',
@@ -433,6 +442,14 @@ function* whisper(P, n) {
     } });
 }
 BE.reunion = reunion;
+// 벽 앞에 가까운 사람이 먼저 와서 곁을 지키겠다고 한다. 나보다 경지가 낮은 사람은 엇나간 기를 붙잡지 못하니 오지 않는다. 같은 경지의 벽에 한 번, 열두 해에 한 번
+BE.guard = function* (P) {
+  if (P.auto || !LIFE.ACT || !LIFE.ACT.def('come_guard') || (P.flags.comeGuardY || -99) > P.year - 12) return null;
+  const n = I().relPeople(P, ['의형제', '벗', '사형', '사저', '사제', '사매', '동문', '배우자']).filter(x => x.alive && !x.captive && !x.storyOnly && !(x.v2id && (window.LEAD_BIT || {})[x.v2id]) && (x.bond || 0) >= 45 && (x.realm || 0) >= Math.max(1, P.realm) && (!LIFE.CONT || LIFE.CONT.contact(P, x) === 'visit')).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0];
+  if (!n) return null; const a = { n }; P.flags.comeGuardY = P.year;
+  yield* LIFE.ACT.run(P, { id: 'come_guard', n: '문 앞에 앉은 사람', arg: a }, P.month);
+  return a.accept ? n : null;
+};
 const BOOK = [
   { rel: SIB, ev: SIBS, w: 1.3 },
   { rel: ['스승'], ev: MASTER, w: 1 },
@@ -450,18 +467,21 @@ BE.year = function* (P) {
   { const ear = P.bonds.find(b => b.alive && !b.captive && (b.bond || 0) >= 25 && /기녀|기루|점소이|객잔|주루/.test(b.role || '') && !/묵는|손님|낭인/.test(b.role || '') && !(b.rels || []).some(r => ['스승', '아버지', '어머니', '제자'].includes(r))); /* 기루의 귓속말은 기루·객잔 사람만. 스승·부모는 아니다 */ if (ear && P.R() < 0.3) { yield* whisper(P, ear); return; } }
   // 다음을 기약하고 헤어진 동료가 두 해 넘게 지나 다시 찾아온다
   if (!P.comp) { const r = P.bonds.find(b => b.promise != null && b.alive && !b.captive && P.year - b.promise >= 2 && !(b.rels || []).some(x => ['배우자', '혼약', '정인', '아버지', '어머니', '자식', '형제자매'].includes(x))); /* 정인에게 '이름을 얻어 오겠다' 한 약속(romance)은 동료 재회가 아니다(2026-12-08 UI QA: 아내가 '다시 만난 동료'로 아이 손을 잡고 나타남) */ if (r && P.R() < 0.4) { yield* reunion(P, r); return; } }
-  if (P.R() > 0.38) return;
-  if (P.R() < 0.2 && (yield* between(P))) return; // 가끔은 나와 그 사람이 아니라, 내 사람 둘 사이의 일이다
+  // 먼저 찾아오는 사람: 다른 인연 일과 자리를 다투지 않게 따로 뽑는다. 세 해에 한 번을 넘지 않는다(2026-12-26 측정: 한데 섞으니 한 생에 두 번도 오지 않았다)
+  const come = (P.flags.comeY || -99) <= P.year - 3 && P.R() < 0.45;
+  if (!come && P.R() > 0.38) return;
+  if (!come && P.R() < 0.2 && (yield* between(P))) return; // 가끔은 나와 그 사람이 아니라, 내 사람 둘 사이의 일이다
   const i = I(), pool = [];
   for (const b of BOOK) {
     let ppl = i.relPeople(P, b.rel).filter(n => !n.captive && !n.storyOnly && n.alive && !(n.cut && n.cut.m === 'hostile') && !(n.rels || []).includes('원수'));
     if (b.men && !ppl.length && i.myMen(P) >= 5) { const n = (P._menHead && P._menHead.alive) ? P._menHead : (P._menHead = i.makeNpc(P, '수하들의 맏이', [-2, 0], { martial: true })); if (!P.bonds.includes(n)) { i.meet(P, n, '수하'); n.bond = 30; } ppl = [n]; }
     const used = P.beUsed || (P.beUsed = {});
     // 같은 갈래의 일은 사람만 바꿔 해마다 되풀이되지 않게, 네 해에 한 번(2026-12-03 QA: 두 해 연속 '피투성이로 실려 왔다')
-    for (const e of b.ev) { if ((P.beY || {})[e.k] > P.year - 4) continue; const c = ppl.filter(n => !(n.be || []).includes(e.k) && e.on(P, n) && (e.k === 'ill' || !LIFE.CONT || LIFE.CONT.contact(P, n) === 'visit')); /* 곁에 있어야 겪는 일은 곁에 있을 때만(2026-12-16 정독: 강호를 떠도는데 「산문 아래서」 스승의 원수가 왔다). 스승의 병은 소식으로도 온다 */ if (c.length) pool.push({ n: i.pk(P, c), e, w: b.w / b.ev.length * (e.rare || 1) }); }
+    for (const e of b.ev) { if (!!e.come !== come) continue; if ((P.beY || {})[e.k] > P.year - 4) continue; const c = ppl.filter(n => (e.rep || !(n.be || []).includes(e.k)) && e.on(P, n) && (e.k === 'ill' || !LIFE.CONT || LIFE.CONT.contact(P, n) === 'visit')); /* 곁에 있어야 겪는 일은 곁에 있을 때만(2026-12-16 정독: 강호를 떠도는데 「산문 아래서」 스승의 원수가 왔다). 스승의 병은 소식으로도 온다 */ if (c.length) pool.push({ n: i.pk(P, c), e, w: (e.come ? 1 : b.w / b.ev.filter(z => !z.come).length) * (e.rare || 1) }); }
   }
   if (!pool.length) return;
   const x = i.wpick(P, pool, q => q.w);
+  if (come) P.flags.comeY = P.year;
   if (x.e.pre) x.e.pre(P, x.n);
   (x.n.be = x.n.be || []).push(x.e.k); x.n.met = P.year; P.beUsed[x.e.k] = (P.beUsed[x.e.k] || 0) + 1; (P.beY = P.beY || {})[x.e.k] = P.year;
   if (x.e.act) { yield* act(P, x.e.act, x.e.title, x.n, x.e.arg ? x.e.arg(P, x.n) : {}); return; }

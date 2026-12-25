@@ -788,8 +788,12 @@ const VISIT = {
   greet: (P, n) => RP.note(P, n, 'talk', { t: '문안을 드렸다' }), home: (P, n) => RP.note(P, n, 'talk', { t: '집안일을 의논했다' }),
   support: (P, n) => { spend(P, 1, 0.08); RP.note(P, n, 'gift', { item: '살림 밑천' }); }, repay: (P, n) => { spend(P, 0.5, 0.06); n.iowe = Math.max(0, (n.iowe || 0) - 1); S(P).nRepay++; RP.note(P, n, 'repaid', { t: '찾아가 갚은 빚' }); },
 };
+// 주연의 자리에서도 남는 셈: 기억과 비용. 정과 능력치는 대본이 준다
+const leadBase = (P, n, k) => { if (VISIT[k]) VISIT[k](P, n, null); else if (k === 'ask') { n.iowe = (n.iowe || 0) + 1; RP.note(P, n, 'helpMe', { t: '찾아가 한 부탁' }); } else if (k === 'confide') { RP.note(P, n, 'confide', { me: true }); know(n); }
+  else if (k === 'teach') { const m = I().mainArt(P); RP.note(P, n, 'teach', { art: m ? m.def.n : '' }); } else if (k === 'guide') { if (LIFE.REL) LIFE.REL.influence(P, n, 'practice', 2); RP.note(P, n, 'taught'); } else if (k === 'talk') { know(n); RP.note(P, n, 'talk', { t: '찾아가 이야기를 나눴다' }); } };
 function* doAct(P, n, k, lead0) {
   const i = I(); useVisit(P);
+  if (LIFE.LEV && LIFE.LEV.act && (yield* LIFE.LEV.act(P, n, k, () => leadBase(P, n, k)))) { RP.saw(P, n); return; } // 주연이면 고른 일마다 그 사람의 자리가 열린다(v2/engine/leadbit.js)
   const gap = P.year - (n.met ?? n.since ?? P.year), lead = lead0 !== undefined ? lead0 : RP.lead(P, n, '', null, true);
   const hi = !lead && !FOE_DO[k] && LIFE.NV ? LIFE.NV.greet(P, n) : ''; if (hi) say(P, `${J(named(n), '을를')} 찾아갔다. ${hi}`, 'bond'); // 그 사람의 성격대로 맞는 첫마디(engine/npcsay.js). 맞는 말이 없으면 아래의 짧은 첫인사
   const g = !lead && !hi && LIFE.BOARD && !(window.LEAD_SAY || {})[n.v2id] ? LIFE.BOARD.greet(P, n, has(n, FAMW) ? callN(n) : n.name) + ' ' : ''; // 첫인사: 관계 단계 × 성품(v3 설계 5.2)
@@ -847,7 +851,7 @@ RP.visitNow = function* (P) {
   if (!l[ch]) ch = 0;
   S(P).nVisit++; say(P, `▸ ${l[ch].t}`, 'pick');
   (n.log = n.log || []).push(`${P.age}세 · 찾아가다 — ${l[ch].t.slice(0, 12)}`);
-  if (LIFE.LEV) yield* LIFE.LEV.hello(P, n); // 주연은 제 말로 맞는다
+  if (LIFE.LEV && !(LIFE.LEV.hasAct && LIFE.LEV.hasAct(P, n, l[ch].k))) yield* LIFE.LEV.hello(P, n); // 주연은 제 말로 맞는다. 고른 일의 자리가 따로 있으면 그 자리가 첫머리다
   yield* doAct(P, n, l[ch].k, lead || null);
 };
 // 가끔 먼저 떠오른 사람을 찾아간다
@@ -865,7 +869,7 @@ function* visitAsk(P) {
   let k = natural(P, n); if (['talk', 'confide'].includes(k) && !LIFE.DIR.fresh(P, `${n.name} · 나눈 이야기`)) k = 'greet';
   say(P, `${pk(P, ['봄이 오자', '농한기가 되자', '한 해의 일이 대강 끝나자'])} ${n.far ? '오래 연락이 뜸했던 얼굴이 떠올랐다.' : pk(P, ['오래 미뤄 둔 걸음이 떠올랐다.', '한동안 못 본 얼굴이 생각났다.', '안부를 물어야 할 사람이 있었다.'])}`, 'bond');
   S(P).nVisit++; (n.log = n.log || []).push(`${P.age}세 · 찾아가다 — ${ACT_T[k].slice(0, 12)}`);
-  if (LIFE.LEV) yield* LIFE.LEV.hello(P, n);
+  if (LIFE.LEV && !(LIFE.LEV.hasAct && LIFE.LEV.hasAct(P, n, k))) yield* LIFE.LEV.hello(P, n);
   yield* doAct(P, n, k);
   return true;
 }

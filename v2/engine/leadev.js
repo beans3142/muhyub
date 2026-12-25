@@ -228,7 +228,11 @@ const money = P => (P.wealth || 0) < 10 ? '가난' : (P.wealth || 0) >= 300 ? '�
 const hurtOf = (P, id) => { const q = P.world && P.world.v2 && P.world.v2.people && P.world.v2.people[id], l = q && q.gr && q.gr.log; return q && q.gr && q.gr.hurt >= 2 ? (l && l.length ? l[l.length - 1][0] : P.year) : 0; };
 const snap = P => ({ hurt: P.hurt || 0, realm: P.realm || 0, rank: P.member ? P.member.rank || 0 : -1, fid: P.member ? P.member.fid : null, force: !!P.force, head: !!(P.force || (I().isHead && I().isHead(P))), f: P.fights || 0, w: P.wins || 0, war: atWar(P), roam: P.plan === '강호 유람', kids: (P.bonds || []).filter(b => has(b, '자식')).length,
   dead: (P.bonds || []).filter(b => b.alive === false && deadKind(b)).map(b => b.id), posts: ((P.force || {}).posts || []).map(x => x.id) });
-LV.month = function (P, mo) {
+// 그 사람이 지금 나를 보러 올 수 있는가: 같이 살거나 같은 문중이거나 범위가 닿는다
+LV.nearMe = (P, n) => { const c = ctx(P, n.v2id, n), away = !settled(P); return ((c.spouse && !n.apart) || under(c) || c.same) && !away || !LIFE.REACH || !!LIFE.REACH.touch(P, n.v2id); };
+LV.peer = isPeer;
+LV.month = function (P, mo) { if (LV.come) LV.come(P, mo); return LV.monthSay(P, mo); };
+LV.monthSay = function (P, mo) {
   if (P.v2 && P.alive) { const s = st(P); if (!s.at || s.at[0] !== P.place) s.at = [P.place, P.year * 12 + mo]; }
   if (!P.v2 || !P.alive || P.age < 12 || P.captivity || P.jail || P.closed || P.plan === '폐관' || !(P.bonds || []).some(b => b.v2id && (G.LEAD_SAY || {})[b.v2id])) return;
   const s = st(P), was = s.snap, now = s.snap = snap(P); if (!was) return;
@@ -373,6 +377,7 @@ function fxOf(s) {
   for (const w of s.split(/\s+/)) {
     let m;
     if ((m = w.match(/^(bond|align|merit|fame|infamy|gold|know)([+-]\d+)$/))) r[m[1]] = +m[2];
+    else if (w === 'art') r.art = 1; // 배운 것이 손에 남는다
     else if ((m = w.match(/^flag:(.+)$/))) (r.flag = r.flag || []).push(m[1]);
     else if ((m = w.match(/^rel:(.+)$/))) r.rel = m[1].replace(/_/g, ' '); else if ((m = w.match(/^unrel:(.+)$/))) (r.unrel = r.unrel || []).push(m[1].replace(/_/g, ' '));
     else if ((m = w.match(/^grow:(.+)$/))) (r.grow = r.grow || {})[m[1]] = 0.03; else if ((m = w.match(/^hurt:(\d)(?::(.+))?$/))) r.hurt = [+m[1], m[2] || '외상'];
@@ -425,6 +430,7 @@ function* apply(P, c, o) {
   if (o.gold) P.wealth = Math.max(0, (P.wealth || 0) + o.gold);
   if (o.align) P.align = (P.align || 0) + o.align;
   if (o.merit && P.member) P.merit = (P.merit || 0) + o.merit;
+  if (o.art) { const m = i.mainArt(P); if (m) m.sung = Math.min(Math.max(i.sungCap(P, m) / 12 * i.artMax(m.def), m.sung), m.sung + i.artMax(m.def) / 40); }
   if (o.grow) for (const [s, r] of Object.entries(o.grow)) i.grow(P, s, r);
   if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1], why: c.e.t });
   if (o.flag) for (const k of o.flag) setFlag(P, c.id, k);

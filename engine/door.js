@@ -11,7 +11,7 @@
     px_comp: '*', px_compask: '*', trip_fork: '*', trip_broke: '*', trip_past: '*', trip_saved: '*', trip_name: '*', trip_flaw: '*', trip_epithet: '*', trip_stay: '*', trip_again: '*', trip_cave: '*', trip_duo: ['name'],
     road_pay: '*', road_ear: '*', group_meet: '*', run_hunt: '*', run_order: '*', run_wanted: '*',
     // 아는 사람을 바깥에서 마주치는 일
-    bd_debt: ['horse', 'sale', 'fist'], bd_drink: ['scold'], old_face: '*', old_friend: '*', old_drink: ['tea', 'silk', 'boat'], home_again: '*', vow_home: ['shoe'], vow_covet: '*',
+    come_friend: ['match'], bd_debt: ['horse', 'sale', 'fist'], bd_drink: ['scold'], old_face: '*', old_friend: '*', old_drink: ['tea', 'silk', 'boat'], home_again: '*', vow_home: ['shoe'], vow_covet: '*',
     love_shield: '*', love_road: '*', love_moon: ['lantern'], love_token: '*', love_night: ['rain'], love_near: ['lamp', 'offer'], love_tempt: ['old', 'rain'], love_bar: ['cough'], love_taken: ['shoe'], love_row: ['soup'],
     // 앙금과 갚음
     px_grudge: '*', w_repay: '*', w_guests: '*', w_herbs: '*', w_tab: '*', w_aging: '*', w_slander: ['one'], w_box: ['one'],

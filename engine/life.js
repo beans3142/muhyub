@@ -5388,7 +5388,8 @@ const BRK_OK = {
   단번: () => '모은 기운을 한꺼번에 벽에 부딪쳤다. 귓속에서 무언가 터지는 소리가 났다. 벽 너머로 기운이 쏟아져 들어갔다.',
   호법: g => `${gLb(g)}의 손바닥이 등에 닿아 있었다. 기운이 엇나가려 할 때마다 그 손이 길을 바로잡았다. 눈을 떴을 때 ${J(gLb(g), '이가')} 말없이 고개를 끄덕였다.`,
 };
-const gLb = g => g.rels.includes('스승') ? '사부' : g.rels.includes('아버지') ? '아버지' : '어머니';
+const lgSay = (P, g, kind, t) => (g.v2id && LIFE.LEV && LIFE.LEV.guardSay && !g.rels.includes('스승') && !g.rels.includes('아버지') && !g.rels.includes('어머니')) ? LIFE.LEV.guardSay(P, g, kind) : t; // 곁을 지킨 주연은 제 말로 한다
+const gLb = g => g.rels.includes('스승') ? '사부' : g.rels.includes('아버지') ? '아버지' : g.rels.includes('어머니') ? '어머니' : g.name;
 function brkGuard(P) { return P.bonds.filter(b => b.alive && !b.gone && !b.captive && (b.rels.includes('스승') || b.rels.includes('아버지') || b.rels.includes('어머니')) && (b.realm || 0) > P.realm && (b.bond || 0) >= 20).sort((x, y) => (y.realm || 0) - (x.realm || 0))[0] || null; }
 function* breakYear(P) {
   const b = P._brk; P._brk = null;
@@ -5407,10 +5408,11 @@ function* breakYear(P) {
   const bodyW = P.realm + 1 <= 3 && (P.qi || 0) < 5; // 기운이 아니라 몸과 초식의 벽
   if (!P.auto && P.age >= 10 && !(P.realm + 1 >= 5 && !cue0) && !(P.flags.brkAskR === P.realm && P.year - P.flags.brkAskY < 3)) {
     P.flags.brkAskR = P.realm; P.flags.brkAskY = P.year; asked = true;
-    const gd = brkGuard(P);
+    const gd = brkGuard(P), lg = gd ? null : (LIFE.LEV && LIFE.LEV.guard ? yield* LIFE.LEV.guard(P) : null) || (LIFE.BE && LIFE.BE.guard ? yield* LIFE.BE.guard(P) : null); // 스승이나 부모가 없으면 가까운 주연이 와서 곁을 지킨다(v2/engine/leadbit.js)
     const lead0 = [cnt.폐관 ? '문을 걸어 잠근 지 여러 달이 지났다.' : '', trig ? '지난 싸움에서 본 것이 아직 손끝에 남아 있었다.' : '', near ? '지난번에 막혔던 자리가 어디인지 이제는 안다.' : ''].filter(Boolean).join(' ');
     // 벽 앞에 앉은 사람에 따라 선택지가 갈린다(data/act_wall.js, 2026-12-20). 판정은 아래에서 그대로 한다
-    if (LIFE.ACT && LIFE.ACT.def('px_wall')) {
+    if (lg) { way = '호법'; g = lg; }
+    else if (LIFE.ACT && LIFE.ACT.def('px_wall')) {
       wallA = { bodyW, gd, trig, h, lead: lead0, wall: (bodyW ? BODY_WALL : BRK_WALL)[P.realm + 1] };
       yield* LIFE.ACT.run(P, { id: 'px_wall', n: `${REALMS[P.realm + 1]}의 벽`, arg: wallA }, P.month);
       if (!P.alive) return;
@@ -5446,7 +5448,7 @@ function* breakYear(P) {
   if (big) r.margin -= Math.max(0, P.age - (P.realm + 1 === 6 ? 75 : 60)) * (P.realm + 1 === 6 ? 1.2 : P.realm + 1 === 5 ? 0.6 : 0.25);
   if (big && r.ok && (!cue || r.margin < 0)) { r.ok = false; r.fum = false; if (!cue && !P.flags['cueSay' + P.realm]) { P.flags['cueSay' + P.realm] = 1; say(P, `${REALMS[P.realm + 1]}의 문 앞까지는 왔다. 하지만 이 문은 그냥 두드려서는 열리지 않는다. 무언가 계기가 필요하다.`, 'muted'); } }
   if (r.ok) {
-    if (asked) say(P, wallA && wallA.okText && !bodyW ? wallA.okText : (bodyW ? BODY_OK : BRK_OK)[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5;
+    if (asked) say(P, wallA && wallA.okText && !bodyW ? wallA.okText : (bodyW ? BODY_OK : BRK_OK)[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5; if (g && asked && g.v2id) { const t = lgSay(P, g, '벽넘음', ''); if (t) say(P, `${J(gLb(g), '이가')} 말했다. ${t}`, 'bond'); }
     const path = P.realm === 7 ? transcendState(P).path : null;
     enterRealm(P, P.realm + 1); if (P.age >= 40 && P.realm >= 3) P.flags.lateBloom = 1;
     if (path) { P.flags.transcendedBy = path; say(P, '배웠던 무공의 이치가 한 호흡에 녹아들었다. 초식을 떠올리지 않아도 몸과 기운과 뜻이 함께 움직인다.', 'big'); }
@@ -5496,7 +5498,7 @@ function* breakYear(P) {
       if (da.out === 'saved') { P.qi *= 0.85; if (hp) { hp.bond = (hp.bond || 0) + 6; } return; }
       if (da.out === 'dev2') dc2 = 10;
     }
-    if (g && asked) { say(P, `기혈이 뒤집히려는 순간 ${gLb(g)}의 내력이 등을 타고 들어왔다. 엇나간 기운이 한 줄기씩 제자리로 돌아갔다. 눈을 떴을 때 ${gLb(g)}의 얼굴이 하얗게 질려 있었다. "다시는 혼자 이러지 마라."`, 'ng'); P.qi *= 0.9; g.bond = (g.bond || 0) + 8; return; }
+    if (g && asked) { say(P, `기혈이 뒤집히려는 순간 ${gLb(g)}의 내력이 등을 타고 들어왔다. 엇나간 기운이 한 줄기씩 제자리로 돌아갔다. 눈을 떴을 때 ${gLb(g)}의 얼굴이 하얗게 질려 있었다. ${lgSay(P, g, '벽구함', '"다시는 혼자 이러지 마라."')}`, 'ng'); P.qi *= 0.9; g.bond = (g.bond || 0) + 8; return; }
     if (LIFE.MAD) LIFE.MAD.shock(P, 15, '주화입마'); const devT = '돌파하다 기혈이 뒤집혔다. <b>주화입마</b>다!'; // 주화입마와 그 결말을 한 줄로, 그달에 묶는다(원장 L-A292)
     const r2 = check(P, '정신력', dc2 + (60 + P.realm * 5) * Math.sqrt(mulOf(P, 'deviate') * (LIFE.TF ? LIFE.TF.devMul(P) : 1) * (LIFE.AF ? LIFE.AF.deviateMul(P) : 1)), 0, '주화입마');
     if (!r2.ok) { say(P, devT, 'ng', P.month); if (P.R() < 0.3) { die(P, '주화입마로 숨이 끊어졌다', 'qi'); return; } if (crippleByQi(P, '돌파하다 뒤집힌 기혈')) return; P.qi *= 0.5; say(P, '내공의 절반을 잃었다.', 'ng'); hurtMe(P, 3, { kind: '내상', why: '주화입마' }); }
@@ -5504,7 +5506,7 @@ function* breakYear(P) {
   }
   if (!r.ok && !dev && asked) {
     if (way === '단번') { P.qi *= 0.92; say(P, '벽에 금이 갔다가 다시 닫혔다. 가슴이 한참 울렸고 며칠 동안 기운이 잘 돌지 않았다.', 'ng'); }
-    else { P.flags.brkNear = { r: P.realm, v: Math.min(12, near + 4) }; say(P, way === '호법' ? `벽은 열리지 않았다. ${J(gLb(g), '이가')} 손을 거두며 말했다. "${pk(P, ['서두르지 마라. 기운이 아직 덜 찼다.', '오늘은 여기까지다. 막힌 자리는 내가 보았다. 다음에는 그 자리부터 민다.', '나쁘지 않았다. 문고리는 잡았다.'])}"` : '벽은 꿈쩍하지 않았다. 그래도 기운은 흐트러지지 않았다. 어느 자리를 밀어야 하는지는 조금 알 것 같다.', 'muted'); }
+    else { P.flags.brkNear = { r: P.realm, v: Math.min(12, near + 4) }; say(P, way === '호법' ? `벽은 열리지 않았다. ${J(gLb(g), '이가')} 손을 거두며 말했다. ${lgSay(P, g, '벽막힘', `"${pk(P, ['서두르지 마라. 기운이 아직 덜 찼다.', '오늘은 여기까지다. 막힌 자리는 내가 보았다. 다음에는 그 자리부터 민다.', '나쁘지 않았다. 문고리는 잡았다.'])}"`)}` : '벽은 꿈쩍하지 않았다. 그래도 기운은 흐트러지지 않았다. 어느 자리를 밀어야 하는지는 조금 알 것 같다.', 'muted'); }
   } else if (!r.ok && !dev && way === '고르게') P.flags.brkNear = { r: P.realm, v: Math.min(12, near + 2) };
 }
 function* careerYear(P, cnt) {
