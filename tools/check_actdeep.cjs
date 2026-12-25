@@ -3,7 +3,7 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..');
 global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'utf8'), files = [...read('v2/index.html').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => /^(data|engine|v2\/data|v2\/engine)\//.test(f));
 for (const f of files) vm.runInThisContext(read(f), { filename: f });
-LIFE.init(); LIFE.DIR.enter = () => ({ ok: true, free: true, tier: 4 }); LIFE.door = () => true; LIFE.indoors = () => false; /* 산문 안팎의 문도 여기서 재지 않는다 */ // 이야기 감독의 한 해 예산은 여기서 재지 않는다
+LIFE.door = () => true; /* 산문 안팎도 여기서 재지 않는다 */ LIFE.init(); LIFE.DIR.enter = () => ({ ok: true, free: true, tier: 4 }); LIFE.door = () => true; LIFE.indoors = () => false; // 이야기 감독의 한 해 예산은 여기서 재지 않는다
 const show = process.argv[2], bad = new Set(), I = LIFE._in, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
 let P; for (let seed = 4001; seed < 4040; seed++) { // 사건이 늘면 주사위가 밀려 같은 씨앗의 사람이 일찍 죽기도 한다. 스물네 살까지 산 사람을 찾는다
   P = V2.create({ seed, start: V2.START_IDS[0] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && P.age >= 24) break; }

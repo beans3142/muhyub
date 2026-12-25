@@ -5,7 +5,7 @@
 ## 1. 시작하기 전에
 
 1. 자기 브랜치에 로컬 브랜치 `improve/rules-on-overhaul`을 합친다(`git merge improve/rules-on-overhaul`). 이 브랜치에 규칙, 영향 범위, 사이드 스토리, 후계자가 들어 있다. 커밋하지 않은 것이 있으면 먼저 커밋한다.
-2. `docs/side-stories.md`, `docs/rules/`의 `events.md`·`dialogue.md`·`choices.md`(파일 이름은 폴더에서 확인), `docs/scene-craft.md`, `docs/lead-events.md` 5절을 읽는다.
+2. `docs/side-stories.md`, `docs/rules/`의 모든 문서(`README.md`부터), `docs/scene-craft.md`, `docs/lead-events.md` 5절을 읽는다.
 3. 본보기는 `v2/data/side/heugun.js`(이야기)와 `v2/data/contact.js`(처음 만남)다.
 
 ## 2. 지킬 것

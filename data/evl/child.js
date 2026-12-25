@@ -149,8 +149,8 @@ const SHE = {
 };
 const she = (id, text) => (SHE[id] || []).reduce((x, [a, b]) => x.split(a).join(b), text);
 X.base = (P, t) => { if (HOME.has(t.id)) kinOpts(t.id); const o = t.from || t, S = AC(), c = { f: o.id, a: t.arg || {}, b: P.member ? S.bucket(P) : null, kid: P.age <= 12, mom: S.kin(P, '어머니'), dad: S.kin(P, '아버지'), cast: {}, label: { at: o.at || '길가' }, fresh: {} }; const nm = intro(c), f = P.sex === 'f' && SHE[t.id]; c.fix = x => { if (f) x = she(t.id, x); return nm(HOME.has(t.id) ? kin(c, x) : x); }; return c; };
-// 새 사람. named:false면 이름 대신 하는 일로 부른다(점소이, 의원)
-X.who = (c, key, role, o = {}) => { const n = I().makeNpc(c.P, role, o.d || [-3, -2], o.sex ? { sex: o.sex } : {}); if (o.age) { n.age = Math.max(4, Math.round(o.age)); n.born = c.P.year - n.age; } if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; G.LIFE.ACT.join(c.P, n); c.cast[key] = n; c.label[key] = o.named === false ? (o.call || role) : n.name; if (o.named !== false && c.fresh && o.intro !== false) c.fresh[key] = o.intro || role; return n; };
+// 새 사람. named:false면 이름 대신 하는 일로 부른다(점소이, 의원). band는 자리표에 없는 무인의 경지 폭이다(docs/rules N1)
+X.who = (c, key, role, o = {}) => { const n = I().makeNpc(c.P, role, o.d || [-3, -2], Object.assign(o.sex ? { sex: o.sex } : {}, o.band ? { band: o.band } : {})); if (o.age) { n.age = Math.max(4, Math.round(o.age)); n.born = c.P.year - n.age; } if (o.realm != null) n.realm = o.realm; if (o.org !== undefined) n.org = o.org; G.LIFE.ACT.join(c.P, n); c.cast[key] = n; c.label[key] = o.named === false ? (o.call || role) : n.name; if (o.named !== false && c.fresh && o.intro !== false) c.fresh[key] = o.intro || role; return n; };
 // 제 삶이 따로 적힌 이름난 인물(V2_LEADS). 칼을 전당포에 맡긴 벗, 달아나자는 정인 같은 남의 사연을 씌우지 않는다
 X.lead = b => !!(b.v2id && (G.V2_LEADS || {})[b.v2id]);
 // 아는 사람. test가 맞는 산 사람을 찾고, 없으면 만들어 채운다
@@ -385,7 +385,7 @@ A.k_monk = { max: 1, ctx: base, happen: [
 ] };
 
 A.k_go = { max: 1, ctx: base, happen: [
-{ id: 'last', title: '바둑 두는 노인', w: () => 1, prep: c => { who(c, 'o', '바둑 두는 노인', { named: false, call: '노인', sex: 'm', age: 72, d: [3, 4] }); },
+{ id: 'last', title: '바둑 두는 노인', w: () => 1, prep: c => { who(c, 'o', '바둑 두는 노인', { band: [3,4], named: false, call: '노인', sex: 'm', age: 72, d: [3, 4] }); },
   open: ['정자의 노인은 날마다 혼자 바둑을 둔다. 백도 두고 흑도 둔다. 날마다 보다 보니 알게 되었다. 매일 똑같은 판을 놓고 있었다. 그리고 늘 같은 자리에서 손을 멈추고 돌을 쓸어 담았다.', '오늘도 거기까지 왔다. 흑이 둘 차례였다. 노인은 흑돌을 쥐고 맞은편 빈자리를 보았다. 방석이 하나 깔려 있었다. 볕에 바랜 방석이었다.', ['o', '', '돌이 심심해하는구나. 얘야, 거기 말고. 그 방석에 앉거라.']],
   opts: () => [
     ck('place', '흑돌을 집어 멈춘 자리 다음에 놓는다', '지략50', ['노인의 손이 허공에서 멎었다. 내가 놓은 자리를 오래 보았다.', ['o', '', '...그 친구도 거기 두려고 했을까.'], ['o', '', '그놈이 말이다, 다음 수를 생각해 온다고 갔어. 열여섯 해 전 겨울에. 빙판에서 자빠져 죽었지, 멍청한 놈. 다음 수가 뭐 별거라고.'], '노인은 백을 두었고 나는 다시 흑을 두었다. 내가 크게 졌다. 노인은 처음으로 돌을 쓸어 담지 않고 끝난 판을 그대로 두고 일어났다.', { fx: ['bond+15', 'grow:지략:0.03', 'rel:아는 사람'] }], ['돌을 놓고 나서야 잘못 둔 것을 알았다. 노인이 허허 웃었다.', ['o', '', '그 친구도 가끔 그런 수를 뒀지. 우기면서 말이다.'], '그날은 돌을 쓸어 담는 손이 조금 느렸다. 나는 날마다 들러 한 수씩 바꿔 두어 보았다. 매번 졌다. 매번 다르게 졌다.', { fx: ['bond+8', 'grow:지략'] }]),
@@ -500,7 +500,7 @@ A.al_friend_dream = { max: 1, ctx: base, happen: [
 ] };
 
 A.al_haunted = { max: 1, ctx: base, happen: [
-{ id: 'bowl', title: '마을 끝 흉가', w: () => 1, prep: c => { who(c, 'b', c.P.sex === 'f' ? '동네 오빠' : '동네 형', { sex: 'm', age: c.P.age + 3, realm: 0, org: null }); who(c, 'o', '흉가의 노인', { named: false, call: '노인', sex: 'm', age: 70, d: [1, 2] }); },
+{ id: 'bowl', title: '마을 끝 흉가', w: () => 1, prep: c => { who(c, 'b', c.P.sex === 'f' ? '동네 오빠' : '동네 형', { sex: 'm', age: c.P.age + 3, realm: 0, org: null }); who(c, 'o', '흉가의 노인', { band: [1,2], named: false, call: '노인', sex: 'm', age: 70, d: [1, 2] }); },
   open: ['흉가 부뚜막에 사발이 하나 있다. 그것을 들고 나오면 형들 패에 끼워 준다고 했다. {b|이가} 정한 것이다.', ['b', '', '목맨 귀신이 부엌에서 나온대. 뭐, 싫으면 말고.'], '형들은 담 밖에서 킥킥거렸다. 나는 대문 틈으로 안을 보았다. 귀신이 밥을 해 먹는다는 말은 못 들었다. 그런데 부엌 굴뚝에서 가느다란 연기가 올랐다. 기침 소리도 났다. 오래된 기침이었다.'],
   opts: () => [
     ck('in', '부엌문을 열고 들어간다', '의지40', ['이불을 뒤집어쓴 노인이 부뚜막에 기대 있었다. 서로 놀라서 아무 소리도 못 냈다. 노인이 먼저 물었다.', ['o', '', '...너도 돌 던지러 왔느냐.'], '사발 때문에 왔다고 솔직히 말했다. 노인은 하나뿐인 사발을 비워 내밀었다. 물이 들어 있었다. 약 냄새가 났다.', { next: 'BOWL' }], ['문고리를 잡는데 안에서 기침이 터졌다. 나는 비명을 질렀고, 안에서도 비명이 났고, 형들이 제일 먼저 달아났다.', '집에 와서 이불을 쓰고 생각해 보니 귀신이 비명을 지를 까닭이 없었다. 다음 날 낮에 다시 가 보았다. 부뚜막에 사발만 있고 사람은 없었다. 내가 쫓아낸 것이다. 사발은 가져오지 않았다.', { cls: 'ng', fx: ['grow:수읽기:0.02'] }]),
