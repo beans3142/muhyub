@@ -177,6 +177,7 @@ const FEUD_WHY = {
   master: '{mas} 사부가 돌아오지 못한 싸움을 잊은 적이 없다. 그 싸움을 이끈 이름이 있었다.',
 };
 CH.arc_feud_trail = Object.assign({
+  late: '누워 지낸 사이 원수의 자취가 식었다. 길목에서 그를 보았다던 사람들도 떠나고 없었다.', // 두 해 넘게 앓으면 여기서 접고, 나중에 다시 찾는다(engine/chain.js)
   n: '원수의 행방', first: 'start',
   init(P, S, i) {
     const n = feudInit(P, S, i); S.v.hard = i.hasTrait(P, '복수귀') ? 1 : 0;
