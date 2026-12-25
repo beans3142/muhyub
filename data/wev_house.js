@@ -618,6 +618,44 @@ E.push({
   ]),
 });
 
+// 후계 다툼에 돌아오는 원로(원장 L-I129): 「문이 열린 날」(house.later.wallTeach)에서 은·빚·원이 남은 장로가 한쪽 후계의 뒤에 서서 나를 부른다.
+// 빚(가르침·앞길을 받음)이면 갚으라 하고, 은(곁을 지켜 줌)이면 내 편에 서 주겠다 하고, 원(쉬게 하라 아룀·책을 알림)이면 그날 일을 꺼낸다
+const WALL_WHY = /벽을 넘은 뒤|쓰러진 날 곁을|쓰러진 까닭|연무장에서 물러나게/;
+const wallElder = x => { const L = (x.P.wgTies || []).filter(t => WALL_WHY.test(t.why || '')); for (const t of L) { const p = WG().person(x.w, t.pid); if (alive(p) && x.myF && p.fid === x.myF.id && p !== x.pa && p !== x.pb && p.seat !== '후계') return { p, t }; } return null; };
+const EL = x => { if (!x.el) { const r = wallElder(x); if (r) { x.el = r.p; x.elT = r.t; x.elSide = x.a.lead === x.pb.id ? x.pb : x.pa; } } return x; };
+E.push({
+  id: 'house.arc.heir.elder', on: 'arc', k: ['후계'], st: [1, 2], side: 'mine', who: 'member', age: [15, 70],
+  when: x => base(x) && alive(x.pa) && alive(x.pb) && x.pa.fid === x.myF.id && x.pb.fid === x.myF.id && !x.has('house.heirElder') && !!wallElder(x),
+  ask: '원로의 부름',
+  text: x => { EL(x); const p = x.el, t = x.elT, side = x.elSide;
+    const past = t.k === '빚' ? `${x.ago(t.y0 || t.y)} 벽을 넘고 나와 맨 먼저 나를 찾았던 사람이다.` : t.k === '은' ? `${x.ago(t.y0 || t.y)} 쓰러졌을 때 내가 곁을 지켰던 사람이다.` : `${x.ago(t.y0 || t.y)} 쓰러진 일을 내가 위에 아뢰어 물러나게 했던 사람이다.`;
+    return `${x.J(x.short(p), '이가')} 밤에 사람을 보내 나를 불렀다. ${past} 그의 방에는 ${x.J(x.short(side), '이가')} 먼저 와 앉아 있었다.\n${x.short(p)}의 말은 짧았다. ${t.k === '원' ? `"그날 일을 나는 잊지 않았다. 그래도 오늘은 그 얘기를 하려는 게 아니다. 이 아이 편에 서라. 그러면 그날 일은 묻어 두마."` : t.k === '빚' ? `"그때 내가 너에게 준 것이 있다. 이번에 이 아이 뒤에 서 다오. 그것으로 셈은 끝이다."` : `"그때 네가 내 곁에 있었다. 이번엔 내가 네 곁에 서고 싶다. 다만 나는 이 아이를 민다. 너도 같이 가자."`}`; },
+  opts: [
+    { t: x => `${x.short(EL(x).el)}의 뜻대로 ${x.short(x.elSide)} 뒤에 선다`, hint: '셈을 끝낸다',
+      go: function* (x, fx) {
+        const s = x.elSide, o = s === x.pa ? x.pb : x.pa, bk = s === x.pa ? 'backA' : 'backB';
+        x.a[bk] = (x.a[bk] || 0) + 0.2; fx.tie(s, '은', '원로의 부름에 응해 후계 다툼에서 곁에 섰다'); fx.mem('house.heirElder'); fx.mem('house.heirOf', s.id);
+        if (x.elT.k === '빚') fx.tie(x.el, '은', '가르침의 셈을 후계 다툼에서 갚았다'); else fx.tie(x.el, '은', '원로의 부름에 응했다');
+        if (proud(o)) fx.tie(o, '원', '원로와 손잡고 반대편에 섰다');
+        fx.later('house.later.heirSeat', 2, { p: s, foe: o, arc: x.a.id });
+        fx.say(`이튿날 아침 ${x.J(x.short(x.el), '과와')} 나란히 ${x.short(s)}의 처소로 문안을 갔다. 맞은편 마당이 조용해졌다. 늙은 장로 하나가 어느 쪽에 서는지가 그만큼 무거웠다.`, 'act');
+      } },
+    { t: x => EL(x).elT.k === '원' ? '"그날 일은 묻어 주지 않으셔도 됩니다."' : '"셈은 셈이고, 이 일은 제가 정하겠습니다."', hint: '원로의 뜻을 거스른다',
+      go: function* (x, fx) {
+        fx.mem('house.heirElder');
+        if (fx.check('풍모', 55) || fx.check('의지', 60)) { fx.rep(x.myF.id, 3); fx.say(`${x.J(x.short(x.el), '은는')} 한참 나를 보다가 웃었다. "그 말을 하려고 왔구나. 됐다, 가거라." 그 뒤로 그는 나를 다시 부르지 않았지만, 연무장에서 마주치면 먼저 고개를 끄덕였다.`, 'ok'); }
+        else { fx.tie(x.el, '원', '후계 다툼에서 원로의 부름을 거절했다'); fx.merit(-10); fx.say(`${x.short(x.el)}의 얼굴이 굳었다. ${x.J(x.short(x.elSide), '이가')} 먼저 일어나 방을 나갔다. 그해 내 앞으로 오던 일이 반으로 줄었다.`, 'ng'); }
+      } },
+    { t: x => `다른 쪽 후계에게 이 밤의 일을 알린다`, hint: '원로와는 끝이다',
+      go: function* (x, fx) {
+        const s = x.elSide, o = s === x.pa ? x.pb : x.pa, bk = o === x.pa ? 'backA' : 'backB';
+        fx.mem('house.heirElder'); fx.tie(x.el, '원', '부른 밤의 일을 반대편에 알렸다'); fx.tie(o, '은', '원로가 저쪽에 섰다고 알려 주었다');
+        x.a[bk] = (x.a[bk] || 0) + 0.1; fx.infamy(5);
+        fx.say(`${x.J(x.short(o), '은는')} 내 말을 듣고 오래 말이 없었다. "늙은이가 거기까지 나섰구나." 이튿날부터 저쪽 마당에 사람이 늘었다. ${x.J(x.short(x.el), '은는')} 나를 보면 길을 돌아갔다.`, 'act');
+      } },
+  ],
+});
+
 E.push({
   id: 'house.arc.heir.blood', on: 'arc', k: ['후계'], st: [2], side: 'mine', who: 'member', age: [15, 70],
   when: x => { if (!base(x) || !alive(x.pa) || !alive(x.pb)) return false; const lo = x.a.lead === x.pa.id ? x.pb : x.pa; return lo.body !== '멀쩡' && lo.fid === x.myF.id; },
