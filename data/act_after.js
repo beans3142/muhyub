@@ -514,4 +514,56 @@ G.ACTS.px_master_past = {
       ]; } },
   ],
 };
+
+// ───────── 쌍검의 사이 해(원장 L-A313) ─────────
+// 사제가 마교의 책을 본 해(제2장)와 피 묻은 산문(제3장) 사이: 몸에 드러나는 기미. 산문 일(제3장) 뒤 추살령(제4장) 전: 사문이 나에게 묻는 책임과, 교가 보낸 사람.
+// 고른 것은 S.flags에 남는다(pulse: 맥을 짚어 마공의 결을 앎, warned: 스승께 미리 알림, owned: 사문 앞에서 내 탓이라 함, letter: 사제의 편지를 받음, sold: 교에 사제의 옛 버릇을 팖)
+G.ACTS.px_twin_mid = {
+  gap: 0, max: 3,
+  ctx: (P, t) => {
+    const a = t.arg; if (!a || !a.S) return null; const S = a.S, j = S.cast.사제, m = S.cast.스승; if (!j) return null;
+    const c = { S, F: S.flags = S.flags || {}, cast: { j }, label: { j: j.name } };
+    if (m) { c.cast.m = m; c.label.m = m.name; }
+    if (a.ch && a.ch.id === 'c4') { if (!S.mid.sect) c.want = 'sect'; else c.want = 'cult';
+      if (c.want === 'cult') { const v = makeNpcSafe(P, '교에서 온 사내'); if (v) { c.cast.v = v; c.label.v = '교에서 온 사내'; } } }
+    else c.want = 'sign';
+    return c;
+  },
+  happen: [
+    { id: 'sign', title: '쌍검', head: '사제의 기미', main: 'j', w: c => (c.want === 'sign' ? 1 : 0),
+      open: c => [c.F.hid ? ['nar', '그해 겨울, {j}의 손은 늘 차가웠다. 밤마다 그의 방에서 운기하는 숨소리가 들렸다. 사부님께 배운 호흡이 아니었다. 아침 수련 때 그의 눈가가 벌겋게 물들어 있었다.']
+        : ['nar', '책은 없어졌는데 {j}는 그 뒤로 나를 피했다. 장작더미를 옮기다 그 밑에서 접힌 종이 몇 장을 찾았다. 그 책을 베껴 둔 것이었다. 먹이 아직 새것이었다.'],
+        ['j', '{j|이가} 목검을 휘두르다 멈추고 웃었다.', '사형, 요즘은 사형 칼이 느리게 보여.']],
+      opts: c => { const P = c.P, F = c.F, S = c.S, j = c.cast.j; return [
+        { id: 'pulse', t: '대련을 핑계로 {j}의 손목을 잡아 맥을 짚는다', hint: '그 기운의 결을 안다', c: '이해', dc: 55, res: (c, ok) => ok
+          ? { beats: [['nar', '손목을 잡자 {j}의 맥이 거꾸로 뛰었다. 기운이 단전에서 올라오는 것이 아니라 심장에서 내려가고 있었다. 사부님 서고에서 본 적이 있다. 피를 먼저 태워 힘을 얻는 길이다. 오래 가면 심맥이 탄다.'], ['j', '{j|은는} 손을 뿌리쳤다.', '사형은 걱정이 너무 많아.']], go: function* () { F.pulse = true; S.mid.sign = 1; } }
+          : { beats: [['nar', '손목을 잡기도 전에 {j|이가} 몸을 뺐다. 전에 없이 빨랐다.'], ['j', '', '어딜 잡아. 대련이면 칼로 해.']], go: function* () { S.mid.sign = 1; } } },
+        { id: 'warn', t: '사부님께 지금 본 것을 말씀드린다', hint: '사제도 눈치챈다', res: () => ({ beats: [['m', '{m|은는} 오래 말이 없었다.', '알았다. 내가 지켜보마. 너는 아무 일도 없던 것처럼 대하거라.'], ['nar', '그 뒤로 {m|이가} {j}의 처소 앞을 지나는 일이 잦아졌다. 사제도 그걸 알았다. 나와 눈이 마주치면 웃었는데, 웃음이 전과 달랐다.']], go: function* () { F.warned = true; S.mid.sign = 1; if (c.cast.m) c.cast.m.bond = (c.cast.m.bond || 0) + 5; j.bond = (j.bond || 0) - 10; } }) },
+        { id: 'stay', t: '말하지 않고 밤 수련을 같이 한다', hint: '곁에 있으면 멈출지도 모른다', c: '성품', dc: 50, res: (c, ok) => ok
+          ? { beats: [['nar', '밤마다 {j}의 방 앞에서 목검을 휘둘렀다. 사흘째 되는 밤 {j|이가} 나와서 옆에 섰다. 그날은 그 호흡을 하지 않았다.'], ['j', '', '사형이 있으면 그거 못 하겠어. 숨소리가 들려서.']], go: function* () { F.stayed = true; S.mid.sign = 1; j.bond = (j.bond || 0) + 10; } }
+          : { beats: [['nar', '내가 방 앞에 서자 {j}의 방 불이 꺼졌다. 이튿날 밤에는 그가 산 뒤편으로 나가는 발소리가 들렸다.']], go: function* () { S.mid.sign = 1; } } },
+      ]; } },
+    { id: 'sect', title: '쌍검', head: '사문의 추궁', main: 'm', w: c => (c.want === 'sect' ? 1 : 0),
+      open: c => [['nar', c.F.sheltered ? '산문의 시신 셋을 두고 문중 어른들이 모였다. 그 밤 {j|을를} 업고 내려간 사람이 있다는 말이 돌았다. 모두가 나를 보았다.' : '산문의 시신 셋을 두고 문중 어른들이 모였다. {j|이가} 달아난 밤, 그 곁에 가장 가까이 있던 것은 나였다.'],
+        ['m', '{m|이가} 어른들 앞에서 나에게 물었다.', c.F.warned ? '너는 미리 나에게 말했다. 그래도 막지 못한 것은 내 탓이다. 그러니 이 자리에서 아는 것을 다 말해라.' : '너는 알고 있었느냐.']],
+      opts: c => { const P = c.P, F = c.F, S = c.S, m = c.cast.m; return [
+        { id: 'own', t: '알고도 덮었다고 내 탓으로 받는다', hint: '벌을 받는다', res: () => ({ beats: [['nar', '"알고 있었습니다. 덮어 준 것은 저입니다." 어른 하나가 혀를 찼다. 나는 석 달 동안 석실에서 벽을 보았다.'], ['m', '석실 문이 열리던 날 {m|이가} 말했다.', '그 아이를 만나거든, 그날 네가 한 말을 기억해라.']], go: function* () { F.owned = true; S.mid.sect = 1; if (m) m.bond = (m.bond || 0) + 10; P.merit = (P.merit || 0) - 10; } }) },
+        { id: 'tell', t: '본 것을 빠짐없이 말한다', hint: '{j}의 맥과 책장', c: '언변', dc: 50, res: (c, ok) => ok
+          ? { beats: [['nar', F.pulse ? '맥이 거꾸로 뛰던 것, 심장에서 내려가던 기운을 말했다. 어른들이 서로를 보았다. 그 마공을 아는 얼굴이었다.' : '베낀 책장과 밤의 숨소리를 말했다. 어른들이 고개를 끄덕였다.'], ['m', '', '그 길은 오래 가지 못한다. 쫓는 일은 서두르지 않아도 된다는 뜻이다.']], go: function* () { F.told2 = true; S.mid.sect = 1; } }
+          : { beats: [['nar', '말이 자꾸 엉켰다. 어른 하나가 "감싸는 것이냐" 하고 물었다. 대답하지 못했다.']], go: function* () { S.mid.sect = 1; P.merit = (P.merit || 0) - 5; } } },
+        { id: 'deny', t: '몰랐다고 한다', hint: '', res: () => ({ beats: [['nar', '"몰랐습니다." {m|은는} 나를 한 번 보고 고개를 돌렸다. 그 뒤로 사부님은 나와 단둘이 남는 자리를 만들지 않았다.']], go: function* () { S.mid.sect = 1; if (m) m.bond = (m.bond || 0) - 10; } }) },
+      ]; } },
+    { id: 'cult', title: '쌍검', head: '교에서 온 사람', main: 'v', w: c => (c.want === 'cult' && c.cast.v ? 1 : 0),
+      open: c => [['nar', '객잔에서 밥을 먹는데 맞은편에 검은 옷의 사내가 앉았다. 소매 끝에 붉은 실로 불꽃이 수놓여 있었다. 마교 사람의 표식이다.'],
+        ['v', '사내가 탁자 위에 접힌 종이 한 장을 밀었다.', '{j|이가} 교에서 피를 받았소. 이제 우리 사람이오. 그 아이가 이걸 사형에게 전하라 했소. 답장을 써 주면 내가 가져가겠소.']],
+      opts: c => { const P = c.P, F = c.F, S = c.S, i = I(), j = c.cast.j; return [
+        { id: 'read', t: '편지를 읽고 답장을 쓴다', hint: '사문이 알면 탈이 난다', res: () => ({ beats: [['nar', '편지에는 한 줄뿐이었다. 「사형, 나 이제 사부님보다 세.」 글씨가 떨려 있었다.'], ['nar', '답장에 「그 길 끝은 심맥이 탄다. 돌아와라.」라고 썼다. 사내는 종이를 받아 품에 넣고 일어섰다.']], go: function* () { F.letter = true; S.mid.cult = 1; j.bond = (j.bond || 0) + 15; } }) },
+        { id: 'burn', t: '편지를 펴 보지 않고 촛불에 태운다', hint: '', res: () => ({ beats: [['v', '사내는 종이가 타는 것을 끝까지 보았다.', '그 아이가 물으면 그렇게 전하겠소. 사형이 읽지도 않았다고.']], go: function* () { S.mid.cult = 1; j.bond = (j.bond || 0) - 15; } }) },
+        { id: 'grab', t: '사내를 붙잡아 사문으로 끌고 간다', hint: '교의 연락책이다', c: '싸움', dc: 60, res: (c, ok) => ok
+          ? { beats: [['nar', '탁자를 걷어차고 사내의 손목을 꺾었다. 사문에 넘기자 어른들이 그의 품에서 교의 연락 표식을 찾아냈다. 추살령의 길이 그 표식을 따라 정해졌다.']], go: function* () { F.caught = true; S.mid.cult = 1; i.addFame(P, 40); } }
+          : { beats: [['nar', '사내는 의자째 뒤로 물러나 창밖으로 사라졌다. 탁자 위에 편지만 남았다. 펴 보지 못한 채로 품에 넣었다.']], go: function* () { S.mid.cult = 1; } } },
+      ]; } },
+  ],
+};
+function makeNpcSafe(P, role) { try { const n = I().makeNpc(P, role, [2, 4]); n.sex = 'm'; n.age = 30 + Math.floor(P.R() * 15); return n; } catch (e) { return null; } }
 })(typeof window !== 'undefined' ? window : globalThis);
