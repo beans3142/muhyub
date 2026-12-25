@@ -649,6 +649,7 @@ function v2PlayerYear(P, put, closed) {
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/leadev.js)
   if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/side.js)
   if (LIFE.HALL) LIFE.HALL.year(P); // 산문으로 들어온 일(v2/engine/hall.js)
+  if (LIFE.SEASON) LIFE.SEASON.year(P); // 산문의 여름과 겨울(v2/engine/season.js)
   if (LIFE.CONTACT) LIFE.CONTACT.year(P); // 지역 사람과의 접점(v2/engine/contact.js)
   if (LIFE.HEIR) LIFE.HEIR.year(P); // 후계자와 대표 영단(v2/engine/heir.js)
   if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/partings.js)
@@ -752,6 +753,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'bit' && LIFE.LEV) yield* LIFE.LEV.bitScene(P, q, mo); // 주연이 먼저 찾아온다(v2/engine/leadbit.js)
   else if (q.k === 'side' && LIFE.SIDE) yield* LIFE.SIDE.scene(P, q, mo);
   else if (q.k === 'hall' && LIFE.HALL) yield* LIFE.HALL.scene(P, q, mo);
+  else if (q.k === 'season' && LIFE.SEASON) yield* LIFE.SEASON.scene(P, q, mo);
   else if (q.k === 'ybtie') yield* G.YB.slot(P, q, mo); // 용봉지회에서 안면을 튼 사람의 편지와 방문
   else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
   else if (q.k === 'heir' && LIFE.HEIR) yield* LIFE.HEIR.scene(P, q, mo);

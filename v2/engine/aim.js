@@ -69,7 +69,7 @@ AIM.step = function* (P) {
     if (ok) { const t = d.ok(P, a); I().say(P, '마음먹은 일을 이룬 날', 'big', P.month); I().say(P, t, 'ok', P.month); end(P, true); if (LIFE.memo) LIFE.memo(P, `${P.age}세에 마음먹은 일을 이루었다`); if (!P.auto) yield { ask: '마음먹은 일을 이룬 날', sys: 1, notice: true, text: t, options: ['마음에 새긴다'] }; }
     else if (bad) { end(P, false); if (!over) I().say(P, d.bad ? d.bad(P) : `이루려던 일이 틀어졌다. ${a.t.replace(/다$/, '다던')} 마음을 접었다.`, 'ng', P.month); }
   }
-  if (AIM.now(P) || busy(P) || P.v2.aimSkip === P.v2.chap.i || left(P) < 3 || P.v2.aimY === P.year) return;
+  if (AIM.now(P) || busy(P) || LIFE.DIR && LIFE.DIR.tale(P) /* 도는 이야기가 끝난 뒤에 묻는다 */ || P.v2.aimSkip === P.v2.chap.i || left(P) < 3 || P.v2.aimY === P.year) return;
   const log = P.v2.aimLog || [], last = log[log.length - 1]; if (last && last.ch === P.v2.chap.i && P.year - last.y < 1 && !last.ok) return;
   yield* askAim(P);
 };

@@ -491,7 +491,7 @@ E.push({
     { t: '못 본 척한다', hint: '',
       go: function* (x, fx) {
         const h = hard(x.pa) ? x.pa : x.pb, o = h === x.pa ? x.pb : x.pa;
-        if (!o.fixed && o.body === '멀쩡') { fx.harm(o, '중독'); fx.say(`몇 달 뒤 ${x.A.n}의 ${x.J(x.short(o), '이가')} 수련 중에 피를 토하고 쓰러졌다는 말이 돌았다. 약방 주인과 나는 서로 그 이야기를 꺼내지 않았다.`, 'muted'); }
+        if (!o.fixed && o.body === '멀쩡') { fx.harm(o, '중독'); fx.later('shut.poison', 2, { p: o, f: x.A.id }); fx.say(`몇 달 뒤 ${x.A.n}의 ${x.J(x.short(o), '이가')} 수련 중에 피를 토하고 쓰러졌다는 말이 돌았다. 약방 주인과 나는 서로 그 이야기를 꺼내지 않았다.`, 'muted'); }
         else fx.say(`젊은이는 비상을 사 들고 갔다. 그 약이 어디에 쓰였는지는 끝내 듣지 못했다.`, 'muted');
       } },
   ],
@@ -525,7 +525,7 @@ E.push({
     { t: '모른 척 문을 닫는다', hint: '',
       go: function* (x, fx) {
         const lo = loseP(x);
-        if (lo.body === '중독' && !lo.fixed) { fx.harm(lo, '폐인'); fx.say(`시동은 다시 오지 않았다. 한 달 뒤 ${x.J(x.short(lo), '이가')} 다리를 쓰지 못하게 되었다는 말이 돌았다. 독이 끝내 뼈까지 들어갔다고 했다.`, 'muted'); }
+        if (lo.body === '중독' && !lo.fixed) { fx.harm(lo, '폐인'); fx.later('shut.wound', 2, { p: lo }); fx.say(`시동은 다시 오지 않았다. 한 달 뒤 ${x.J(x.short(lo), '이가')} 다리를 쓰지 못하게 되었다는 말이 돌았다. 독이 끝내 뼈까지 들어갔다고 했다.`, 'muted'); }
         else fx.say(`문을 닫았다. 시동의 발소리가 멀어졌다. 그 상처가 어찌 아물었는지는 듣지 못했다.`, 'muted');
       } },
   ],
@@ -643,7 +643,7 @@ E.push({
       } },
     { t: '모른 척한다', hint: '',
       go: function* (x, fx) {
-        if (!x.pb.fixed && x.pb.body === '멀쩡') { fx.harm(x.pb, '다침'); fx.nudge(1); fx.say(`이튿날 새벽 객잔 뒤뜰이 소란스러웠다. ${x.J(x.short(x.pb), '이가')} 피투성이로 업혀 나갔다. 국수 먹던 사내의 자리는 깨끗이 비어 있었다.`, 'muted'); }
+        if (!x.pb.fixed && x.pb.body === '멀쩡') { fx.harm(x.pb, '다침'); fx.nudge(1); fx.later('shut.noodle', 3); fx.say(`이튿날 새벽 객잔 뒤뜰이 소란스러웠다. ${x.J(x.short(x.pb), '이가')} 피투성이로 업혀 나갔다. 국수 먹던 사내의 자리는 깨끗이 비어 있었다.`, 'muted'); }
         else fx.say(`며칠 뒤 사내도, ${x.short(x.pb)}도 객잔을 떠났다. 무슨 일이 있었는지는 아무도 말하지 않았다.`, 'muted');
       } },
   ],
