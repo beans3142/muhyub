@@ -193,11 +193,24 @@ function P_flag(P, k) { P.flags[k] = true; }
 const LAIR_HOME = ['bandit', 'nokrim_192', 'nokrim_193', 'st_bandithideout', 'om_banditcook', 'oh_nokrim_0', 'oh_nokrim_1', 'oh_nokrim_2', 'oh_nokrim_3'];
 G.ACT_LINES.add({ id: 'ln_lair', n: '산채의 신참', p: 0.45,
   start: P => LAIR_HOME.includes(oid(P)) && P.age >= 15 && P.age <= 22 && (!P.member || /nokrim|bandit/.test(P.member.fid || '')) });
+// 토벌전의 끝은 글로만 남지 않는다. 산채가 불타거나 관군에 팔았거나 사람들을 이끌고 빠져나왔으면 산채 사람이 아니다(2026-12-26 QA: 산채가 탄 두 달 뒤에 털어 온 짐을 나누는 날이 왔다).
+// 두령 자리에 앉았으면 두목으로 오른다. 마을 쪽에 선 끝은 이미 산채를 떠난 사람이다
+function lairEnd(c, end, ev, ach) {
+  const P = c.P, m = P.member, f = m && G.LIFE.facDef && G.LIFE.facDef(m.fid), camp = !!(f && f.lad === 'bandit');
+  if (camp && end === 'chief') m.rank = Math.max(m.rank || 0, 4);
+  else if (camp && ['burned', 'exodus', 'army', 'guard'].includes(end)) {
+    P.flags.leftSect = m.fid; P.member = null; P.flags.ronin = true;
+    if (end === 'army') (P.flags.shut = P.flags.shut || []).push(f.id); // 산채를 판 사람은 녹림에 다시 못 든다
+  }
+  finish(c, end, ev, ach);
+}
 function lairCast(c) {
   const P = c.P, f = G.LIFE.facDef && G.LIFE.facDef('nokrim');
-  who(c, 'dong', '두령의 오른팔', [0, 1], { sex: 'm', age: P.age + 3, org: f ? f.n : null, fid: f ? f.id : null });
+  who(c, 'dong', '채주의 오른팔', [0, 1], { sex: 'm', age: P.age + 3, org: f ? f.n : null, fid: f ? f.id : null });
   who(c, 'boss', '산채의 채주', [1, 2], { sex: 'm', age: 56, org: f ? f.n : null, fid: f ? f.id : null });
   who(c, 'old', '고향 마을의 촌장', [-3, -2], { sex: 'm', age: 64, org: null });
+  if (c.cast.dong && c.st.side === 'dong') c.cast.dong.role = '산채의 채주'; // 채주를 밀어내고 큰 바위에 앉은 뒤로는 오른팔이 아니다
+  if (c.cast.dong && !c.st.dongKnown) { c.st.dongKnown = 1; c.cast.dong.bond = Math.max(c.cast.dong.bond || 0, 20); } // 어릴 적 같이 물동이를 지던 형이다. 처음 보는 사람이 아니다
   c.label.boss = '채주'; c.label.old = '촌장'; // 둘 다 이름보다 자리로 불리는 사람
   c.village = oid(P) === 'nokrim_193';
   c.label.home = c.village ? '내가 난 마을' : '산 아래 고향 마을';
@@ -235,13 +248,13 @@ G.ACTS.ln_lair = {
       opts: c => [
         { id: 'boss', t: '채주에게 가서 {dong}의 뜻을 알린다', hint: '형을 판다', res: () => ({ beats: [['nar', '날이 밝기 전에 채주를 찾아갔다. 채주는 끝까지 듣고 눈을 감았다.'], ['boss', '', '…그놈이 나를 칠 줄은 알았다. 네가 먼저 올 줄은 몰랐다.'], ['nar', '사흘 뒤 밤, 바위틈에 모인 것은 {dong}의 사람들이 아니라 채주의 사람들이었다.']],
             go: function* (c) { c.st.side = 'boss'; c.cast.boss.bond = (c.cast.boss.bond || 0) + 30; c.cast.dong.bond = -40; c.cast.dong.rels = (c.cast.dong.rels || []).concat('원수'); step(c, 1); } }) },
-        { id: 'dong', t: '{dong}의 손을 잡는다', hint: '채주를 친다', res: () => ({ beats: [['nar', '사흘 뒤 밤, 채주의 처소를 에워쌌다. 늙은 채주는 칼을 뽑았다가 우리 얼굴을 보고 내려놓았다.'], ['boss', '', '…그래, 이게 산채다. 강한 놈이 앉는다.'], ['nar', '{dong|이가} 큰 바위에 앉았다. 나는 그 오른쪽에 섰다.']],
+        { id: 'dong', t: '{dong}의 손을 잡는다', hint: '채주를 친다', res: () => ({ beats: [['nar', '사흘 뒤 밤, 채주의 처소를 에워쌌다. 늙은 채주는 칼을 뽑았다가 우리 얼굴을 보고 내려놓았다.'], ['boss', '', '…그래, 이게 산채다. 강한 놈이 앉는다.'], ['nar', '그날 밤 늙은 채주는 산채 뒤 벼랑길로 끌려갔다. 다시 올라오지 않았다.'], ['nar', '{dong|이가} 큰 바위에 앉았다. 나는 그 오른쪽에 섰다.']],
             go: function* (c) { c.st.side = 'dong'; kill(c.cast.boss); c.cast.dong.bond = (c.cast.dong.bond || 0) + 30; c.P.merit = (c.P.merit || 0) + 8; step(c, 1); } }) },
         { id: 'sell', t: '산을 내려가 관군에 길목을 알려 주고 사면을 받는다', hint: '산채를 통째로 판다', c: '지략', dc: 50, res: (c, ok) => ok
           ? { beats: [['nar', '밤에 산을 내려가 관군 진영을 찾았다. 군관은 내가 그린 산길 그림을 오래 보았다.'], ['nar', '"사면장은 산채가 무너진 날 준다. 그날 너는 앞에서 길을 잡아라."']], go: function* (c) { c.st.side = 'army'; step(c, 1); } }
           : { cls: 'ng', beats: [['nar', '관군 진영 앞에서 붙잡혔다. 군관은 내 말을 반도 듣지 않고 매를 쳤다. 이튿날 풀려나 산으로 돌아왔다. 등에 매 자국이 남았다.']], fx: ['hurt:경상'], go: function* (c) { c.st.side = 'none'; step(c, 1); } } },
         { id: 'home', t: '산채를 떠나 {home|을를} 지키러 내려간다', hint: '관군도 산채도 마을을 방패로 쓸 것이다', c: '풍모', dc: 40, mod: c => (c.st.villageOwes ? 25 : c.st.p1 === 'take' ? -20 : 0), res: (c, ok) => ok
-          ? { beats: [['nar', '짐을 꾸려 마을로 내려갔다. 촌장이 마을 어귀에서 나를 맞았다.'], ['old', '', '산에서 내려온 사람을 받아 주는 건 처음이다. 네가 그 곡식 자루를 어떻게 했는지 마을이 다 안다.']], go: function* (c) { c.st.side = 'village'; c.cast.old.bond = (c.cast.old.bond || 0) + 25; step(c, 1); } }
+          ? { beats: [['nar', '짐을 꾸려 마을로 내려갔다. 촌장이 마을 어귀에서 나를 맞았다.'], ['old', '', '산에서 내려온 사람을 받아 주는 건 처음이다. 네가 그 곡식 자루를 어떻게 했는지 마을이 다 안다.']], go: function* (c) { c.st.side = 'village'; c.cast.old.bond = (c.cast.old.bond || 0) + 25; const m = c.P.member, f = m && G.LIFE.facDef && G.LIFE.facDef(m.fid); if (f && f.lad === 'bandit') { c.P.flags.leftSect = m.fid; c.P.member = null; c.P.flags.ronin = true; } step(c, 1); } }
           : { cls: 'ng', beats: [['nar', '마을 어귀에서 장정들이 몽둥이를 들고 막아섰다.'], ['old', '', '네가 걷어 간 곡식으로 올겨울 아이 둘이 굶었다. 산 사람은 산으로 가라.'], ['nar', '산으로도 마을로도 가지 못하고 그 사이 숲에서 밤을 새웠다.']], go: function* (c) { c.st.side = 'none'; step(c, 1); } } },
       ] },
     { id: 'a3', again: true, title: '토벌전', main: 'dong', w: c => (c.st.a === 2 ? 1 : 0),
@@ -257,38 +270,38 @@ G.ACTS.ln_lair = {
         if (s === 'boss' || s === 'dong') return [
           { id: 'hold', t: s === 'boss' ? '{dong|을를} 막아서서 목숨을 건다' : '앞문 곁에 서서 관군을 막는다', hint: '목숨을 건 싸움', res: () => ({ beats: [['nar', '목책이 무너졌다. 앞에 선 칼이 나를 향했다.']], pre: '맞선다', go: function* (c) {
               const foe = s === 'boss' ? c.cast.dong : Object.assign(I().makeNpc(P, '토벌대 군관', [0, 1]), { org: null }), r = yield* I().fightAsk(P, foe, '토벌전', { lethal: true, forced: true, noAfter: true }); if (!P.alive) return null;
-              if (r && r.win) { if (s === 'boss') { kill(c.cast.dong); say(c, [['nar', '{dong|은는} 내 칼을 맞고 무릎을 꿇었다. 마지막으로 웃었다. "…시험은 합격이다."']], 'big'); finish(c, 'killdong', '산채의 토벌전에서 어릴 적 형을 베었다', '산채의 칼'); }
-                else { say(c, [['nar', '관군이 물러갔다. 그해 겨울 {dong|이가} 큰 바위에서 내려와 나를 그 자리에 앉혔다. "앞문을 지킨 놈이 앉는 거다."']], 'big'); finish(c, 'chief', '산채의 두령 자리에 앉았다', '녹림의 두령'); } }
-              else { say(c, [['nar', '정신을 차렸을 때 산채는 불타고 있었다. 졸개 몇이 나를 업고 뒷산으로 빠졌다.']], 'ng'); finish(c, 'burned', '산채가 불타고 떠돌이가 되었다'); }
+              if (r && r.win) { if (s === 'boss') { kill(c.cast.dong); say(c, [['nar', '{dong|은는} 내 칼을 맞고 무릎을 꿇었다. 마지막으로 웃었다. "…시험은 합격이다."']], 'big'); lairEnd(c, 'killdong', '산채의 토벌전에서 어릴 적 형을 베었다', '산채의 칼'); }
+                else { say(c, [['nar', '관군이 물러갔다. 그해 겨울 {dong|이가} 큰 바위 바로 옆자리에 나를 앉혔다. "앞문을 지킨 놈이 거기 앉는 거다." 그날부터 산채 사람들이 나를 두목이라 불렀다.']], 'big'); lairEnd(c, 'chief', '산채의 두령 자리에 앉았다', '녹림의 두령'); } }
+              else { say(c, [['nar', '정신을 차렸을 때 산채는 불타고 있었다. 졸개 몇이 나를 업고 뒷산으로 빠졌다.']], 'ng'); lairEnd(c, 'burned', '산채가 불타고 떠돌이가 되었다'); }
               return null;
             } }) },
           { id: 'spare', t: s === 'boss' ? '{dong}에게 길을 열어 주고 달아나게 한다' : '{dong|을를} 관군에 넘기고 나머지를 살린다', hint: s === 'boss' ? '형은 살고 산채는 버틴다' : '형을 판다', res: () => s === 'boss'
-            ? { beats: [['nar', '뒷문 쪽으로 몰린 {dong}에게 비켜섰다. 형은 나를 오래 보다가 숲으로 사라졌다. 관군은 길잡이를 잃고 산을 내려갔다.']], go: function* (c) { c.cast.dong.rels = (c.cast.dong.rels || []).filter(r => r !== '원수'); c.cast.dong.bond = 0; finish(c, 'chief', '산채를 지켜 내고 형을 살려 보냈다', '녹림의 두령'); } }
-            : { cls: 'ng', beats: [['nar', '밤에 {dong}의 처소 문을 열어 관군을 들였다. 형은 저항하지 않았다. 산채의 나머지는 사면장을 받고 흩어졌다.']], fx: ['infamy+30'], go: function* (c) { c.cast.dong.alive = false; finish(c, 'army', '산채의 두령을 관군에 넘기고 사면을 받았다', '관군의 길잡이'); } } },
+            ? { beats: [['nar', '뒷문 쪽으로 몰린 {dong}에게 비켜섰다. 형은 나를 오래 보다가 숲으로 사라졌다. 관군은 길잡이를 잃고 산을 내려갔다.']], go: function* (c) { c.cast.dong.rels = (c.cast.dong.rels || []).filter(r => r !== '원수'); c.cast.dong.bond = 0; lairEnd(c, 'chief', '산채를 지켜 내고 형을 살려 보냈다', '녹림의 두령'); } }
+            : { cls: 'ng', beats: [['nar', '밤에 {dong}의 처소 문을 열어 관군을 들였다. 형은 저항하지 않았다. 산채의 나머지는 사면장을 받고 흩어졌다.']], fx: ['infamy+30'], go: function* (c) { c.cast.dong.alive = false; lairEnd(c, 'army', '산채의 두령을 관군에 넘기고 사면을 받았다', '관군의 길잡이'); } } },
           { id: 'trail', t: '산채에서 배운 길눈으로 관군 매복을 피해 사람들을 빼낸다', hint: '산채는 버리고 사람은 살린다', c: '지략', dc: 50, res: (c, ok) => ok
-            ? { beats: [['nar', '물소리 나는 쪽 바위 아래 숨은 길로 졸개들과 아낙들을 이끌었다. 관군 횃불이 등 뒤 능선을 따라 지나갔다.'], ['nar', '새벽에 산 하나를 넘었다. 뒤돌아보니 산채 쪽 하늘이 붉었다. 따라온 사람이 서른이 넘었다.']], go: function* (c) { finish(c, 'exodus', '불타는 산채에서 사람들을 이끌고 빠져나왔다', '산길의 길잡이'); } }
-            : { cls: 'ng', beats: [['nar', '숨은 길 끝에 관군이 먼저 와 있었다. 사람들이 흩어졌다. 나는 혼자 살아남았다.']], fx: ['hurt:중상'], go: function* (c) { finish(c, 'burned', '산채가 불타고 떠돌이가 되었다'); } } },
+            ? { beats: [['nar', '물소리 나는 쪽 바위 아래 숨은 길로 졸개들과 아낙들을 이끌었다. 관군 횃불이 등 뒤 능선을 따라 지나갔다.'], ['nar', '새벽에 산 하나를 넘었다. 뒤돌아보니 산채 쪽 하늘이 붉었다. 따라온 사람이 서른이 넘었다.']], go: function* (c) { lairEnd(c, 'exodus', '불타는 산채에서 사람들을 이끌고 빠져나왔다', '산길의 길잡이'); } }
+            : { cls: 'ng', beats: [['nar', '숨은 길 끝에 관군이 먼저 와 있었다. 사람들이 흩어졌다. 나는 혼자 살아남았다.']], fx: ['hurt:중상'], go: function* (c) { lairEnd(c, 'burned', '산채가 불타고 떠돌이가 되었다'); } } },
         ];
         if (s === 'army') return [
-          { id: 'lead', t: '앞장서서 목책을 넘는다', hint: '산채는 무너지고 사면장을 받는다', res: () => ({ cls: 'ng', beats: [['nar', '목책을 넘었다. {dong|이가} 나를 보고 칼을 내렸다. 관군이 그를 묶었다.'], ['dong', '', '…산채 사람답다. 강한 쪽에 붙는 거.'], ['nar', '사면장은 산채가 다 탄 뒤에 나왔다. 군관은 나를 길잡이로 남겼다.']], fx: ['infamy+40'], go: function* (c) { kill(c.cast.dong); finish(c, 'army', '산채를 관군에 팔고 관의 길잡이가 되었다', '관군의 길잡이'); } }) },
+          { id: 'lead', t: '앞장서서 목책을 넘는다', hint: '산채는 무너지고 사면장을 받는다', res: () => ({ cls: 'ng', beats: [['nar', '목책을 넘었다. {dong|이가} 나를 보고 칼을 내렸다. 관군이 그를 묶었다.'], ['dong', '', '…산채 사람답다. 강한 쪽에 붙는 거.'], ['nar', '사면장은 산채가 다 탄 뒤에 나왔다. 군관은 나를 길잡이로 남겼다.']], fx: ['infamy+40'], go: function* (c) { kill(c.cast.dong); lairEnd(c, 'army', '산채를 관군에 팔고 관의 길잡이가 되었다', '관군의 길잡이'); } }) },
           { id: 'gap', t: '뒷길 하나는 관군에 알리지 않고 열어 둔다', hint: '아는 얼굴들이 달아날 길이다', c: '지략', dc: 45, res: (c, ok) => ok
-            ? { beats: [['nar', '관군이 앞문으로 몰리는 동안 뒷길에서 횃불이 하나씩 꺼졌다. 산채가 무너졌을 때 잡힌 사람은 생각보다 적었다.'], ['nar', '{dong|이가} 숲 가장자리에서 한 번 돌아보았다. 나를 본 것 같았다.']], go: function* (c) { finish(c, 'army', '산채를 관군에 팔았지만 뒷길 하나를 열어 두었다', '관군의 길잡이'); } }
-            : { cls: 'ng', beats: [['nar', '군관이 뒷길을 알아챘다. "길잡이가 길을 하나 빼먹었구나." 사면장은 찢겼다.']], go: function* (c) { c.P.wanted = c.P.year + 3; finish(c, 'burned', '산채도 관군도 나를 버렸다'); } } },
+            ? { beats: [['nar', '관군이 앞문으로 몰리는 동안 뒷길에서 횃불이 하나씩 꺼졌다. 산채가 무너졌을 때 잡힌 사람은 생각보다 적었다.'], ['nar', '{dong|이가} 숲 가장자리에서 한 번 돌아보았다. 나를 본 것 같았다.']], go: function* (c) { lairEnd(c, 'army', '산채를 관군에 팔았지만 뒷길 하나를 열어 두었다', '관군의 길잡이'); } }
+            : { cls: 'ng', beats: [['nar', '군관이 뒷길을 알아챘다. "길잡이가 길을 하나 빼먹었구나." 사면장은 찢겼다.']], go: function* (c) { c.P.wanted = c.P.year + 3; lairEnd(c, 'burned', '산채도 관군도 나를 버렸다'); } } },
           { id: 'turn', t: '목책 앞에서 돌아서서 관군을 친다', hint: '되돌아서는 것이다. 목숨을 건다', res: () => ({ beats: [['nar', '관군 깃발을 꺾어 던지고 목책 쪽으로 뛰었다. {dong|이가} 소리를 질렀다. "문 열어라!"']], pre: '돌아선다', go: function* (c) {
               const r = yield* I().fightAsk(P, Object.assign(I().makeNpc(P, '토벌대 군관', [0, 1]), { org: null }), '되돌아선 칼', { lethal: true, forced: true, noAfter: true }); if (!P.alive) return null;
-              if (r && r.win) { say(c, [['dong', '관군이 물러간 밤, {dong|이가} 내 앞에 술을 놓았다.', '한 번 판 놈이 두 번 돌아오는 건 처음 본다. 마셔라. 오늘부터 너는 내 옆이다.']], 'big'); finish(c, 'chief', '관군에 붙었다가 돌아서서 산채를 지켰다', '녹림의 두령'); }
-              else { say(c, [['nar', '산채는 불탔다. 관군도 산채도 나를 찾았다.']], 'ng'); c.P.wanted = c.P.year + 4; finish(c, 'burned', '양쪽에 다 쫓기는 몸이 되었다'); }
+              if (r && r.win) { say(c, [['dong', '관군이 물러간 밤, {dong|이가} 내 앞에 술을 놓았다.', '한 번 판 놈이 두 번 돌아오는 건 처음 본다. 마셔라. 오늘부터 너는 내 옆이다.']], 'big'); lairEnd(c, 'chief', '관군에 붙었다가 돌아서서 산채를 지켰다', '녹림의 두령'); }
+              else { say(c, [['nar', '산채는 불탔다. 관군도 산채도 나를 찾았다.']], 'ng'); c.P.wanted = c.P.year + 4; lairEnd(c, 'burned', '양쪽에 다 쫓기는 몸이 되었다'); }
               return null;
             } }) },
         ];
         return [ // 마을 쪽
-          { id: 'shut', t: '마을 문을 닫고 산채 사람은 하나도 들이지 않는다', hint: '마을은 산다. 형은 쫓긴다', res: () => ({ beats: [['nar', '촌장 집 뒷문을 닫았다. 문틈으로 {dong}의 눈을 보았다. 형은 다친 졸개들을 업고 다시 산으로 올라갔다.'], ['nar', '관군은 마을을 건드리지 않고 지나갔다. 그해 겨울 산채는 다 탔다.']], go: function* (c) { c.cast.old.bond = (c.cast.old.bond || 0) + 20; finish(c, 'guard', '고향 마을을 지키고 산채와 연을 끊었다', '마을의 울타리'); } }) },
+          { id: 'shut', t: '마을 문을 닫고 산채 사람은 하나도 들이지 않는다', hint: '마을은 산다. 형은 쫓긴다', res: () => ({ beats: [['nar', '촌장 집 뒷문을 닫았다. 문틈으로 {dong}의 눈을 보았다. 형은 다친 졸개들을 업고 다시 산으로 올라갔다.'], ['nar', '관군은 마을을 건드리지 않고 지나갔다. 그해 겨울 산채는 다 탔다.']], go: function* (c) { c.cast.old.bond = (c.cast.old.bond || 0) + 20; lairEnd(c, 'guard', '고향 마을을 지키고 산채와 연을 끊었다', '마을의 울타리'); } }) },
           { id: 'hide', t: '다친 졸개들을 곳간 밑에 숨긴다', hint: '들키면 마을이 탄다', c: '은신', dc: 45, res: (c, ok) => ok
-            ? { beats: [['nar', '곳간 바닥을 들어 졸개 셋과 {dong|을를} 내렸다. 관군 군관이 곳간 문을 열고 들여다보았다. 쥐 한 마리가 뛰어나갔다. 군관은 침을 뱉고 돌아섰다.'], ['dong', '사흘 뒤 밤, {dong|이가} 떠나며 말했다.', '이 마을에는 다시는 통행세 없다. 내가 살아 있는 동안은.']], go: function* (c) { c.cast.dong.bond = (c.cast.dong.bond || 0) + 40; finish(c, 'guard', '산채 사람을 숨겨 주고 마을의 통행세를 끊었다', '마을의 울타리'); } }
-            : { cls: 'ng', beats: [['nar', '숨긴 자리를 관군 개가 찾았다. 곳간이 탔다. 졸개들은 끌려가고 마을 사람들이 나를 보았다.'], ['old', '', '…나가거라. 네가 지키러 왔다던 마을이 너 때문에 탔다.']], go: function* (c) { c.cast.old.bond = -30; finish(c, 'burned', '고향 마을에서도 쫓겨났다'); } } },
+            ? { beats: [['nar', '곳간 바닥을 들어 졸개 셋과 {dong|을를} 내렸다. 관군 군관이 곳간 문을 열고 들여다보았다. 쥐 한 마리가 뛰어나갔다. 군관은 침을 뱉고 돌아섰다.'], ['dong', '사흘 뒤 밤, {dong|이가} 떠나며 말했다.', '이 마을에는 다시는 통행세 없다. 내가 살아 있는 동안은.']], go: function* (c) { c.cast.dong.bond = (c.cast.dong.bond || 0) + 40; lairEnd(c, 'guard', '산채 사람을 숨겨 주고 마을의 통행세를 끊었다', '마을의 울타리'); } }
+            : { cls: 'ng', beats: [['nar', '숨긴 자리를 관군 개가 찾았다. 곳간이 탔다. 졸개들은 끌려가고 마을 사람들이 나를 보았다.'], ['old', '', '…나가거라. 네가 지키러 왔다던 마을이 너 때문에 탔다.']], go: function* (c) { c.cast.old.bond = -30; lairEnd(c, 'burned', '고향 마을에서도 쫓겨났다'); } } },
           { id: 'deal', t: '관군에 산길을 안내하는 대가로 마을의 부역을 면제받는다', hint: '형은 모른 척한다', c: '언변', dc: 45, res: (c, ok) => ok
-            ? { beats: [['nar', '군관 앞에서 산길을 그려 주었다. 그 값으로 마을 부역이 세 해 면제되었다는 문서를 받았다. 촌장이 그 문서를 사당에 걸었다.'], ['nar', '그날 밤 {dong|은는} 졸개들을 데리고 다른 산으로 떠났다. 떠나는 등을 보지 않았다.']], go: function* (c) { c.cast.dong.bond = -20; finish(c, 'guard', '산길을 넘겨주고 고향 마을의 부역을 면제받았다', '마을의 울타리'); } }
-            : { cls: 'ng', beats: [['nar', '군관은 산길만 받고 문서는 주지 않았다. 산채는 탔고 마을 부역도 그대로였다.']], go: function* (c) { finish(c, 'burned', '산채도 마을도 지키지 못했다'); } } },
+            ? { beats: [['nar', '군관 앞에서 산길을 그려 주었다. 그 값으로 마을 부역이 세 해 면제되었다는 문서를 받았다. 촌장이 그 문서를 사당에 걸었다.'], ['nar', '그날 밤 {dong|은는} 졸개들을 데리고 다른 산으로 떠났다. 떠나는 등을 보지 않았다.']], go: function* (c) { c.cast.dong.bond = -20; lairEnd(c, 'guard', '산길을 넘겨주고 고향 마을의 부역을 면제받았다', '마을의 울타리'); } }
+            : { cls: 'ng', beats: [['nar', '군관은 산길만 받고 문서는 주지 않았다. 산채는 탔고 마을 부역도 그대로였다.']], go: function* (c) { lairEnd(c, 'burned', '산채도 마을도 지키지 못했다'); } } },
         ];
       } },
   ],
