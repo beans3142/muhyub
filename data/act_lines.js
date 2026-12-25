@@ -105,29 +105,29 @@ G.ACTS.ln_jail = {
     // 2막: 열셋~열여섯, 처형 방이 붙다
     { id: 'a2', again: true, title: '처형 방', main: 'wu', w: c => (c.st.a === 1 ? 1 : 0),
       open: c => {
-        const b = [['nar', '가을 옥사가 끝났다. 관아 앞에 방이 붙었다. 은자 상자를 훔친 무인 {wu|을를} 동짓날 저잣거리에서 목 벤다고 적혀 있었다.']];
+        const b = [['nar', '옥사가 끝났다. 관아 앞에 방이 붙었다. 은자 상자를 훔친 무인 {wu|을를} 그믐날 저잣거리에서 목 벤다고 적혀 있었다.']];
         if (c.st.clue) b.push(['nar', '그사이 {boss}의 장원에 새 곳간이 올라갔다. 곳간 문에 관아 창고와 똑같은 쇠 자물쇠가 달려 있었다. 그 열쇠를 가진 사람은 하나뿐이었다.']);
         if (c.st.dadKnows) b.push(['dad', '아버지가 밤에 나를 불렀다. 등잔불이 흔들렸다.', '그 상자, {bossT} 나리가 가져갔다. 아비는 알지만 증거가 없다. 섣불리 입을 열면 우리 집이 먼저 끝난다.']);
         if (c.st.giMet) b.push(['gi', '{gi|이가} 담 밑이 아니라 우리 집 뒷문에 와 있었다.', '방 봤어? 너는 알잖아. 너밖에 없어.']);
         return b;
       },
       opts: c => [
-        { id: 'cover', t: '입을 다물고 집안을 지킨다', hint: '{wu|은는} 동짓날 죽는다', res: () => ({ cls: 'ng', beats: [['nar', '동짓날 저잣거리에 가지 않았다. 집에서 창을 닫고 있었다. 정오쯤 큰 소리가 한 번 나고 조용해졌다.'], ['nar', c.st.giMet ? '그날 밤 뒷문에 {gi|이가} 오지 않았다. 그 뒤로 다시는 오지 않았다.' : '그날 뒤로 옥 담 밑에 앉아 있던 아이는 보이지 않았다.']],
+        { id: 'cover', t: '입을 다물고 집안을 지킨다', hint: '{wu|은는} 그믐날 죽는다', res: () => ({ cls: 'ng', beats: [['nar', '그믐날 저잣거리에 가지 않았다. 집에서 창을 닫고 있었다. 정오쯤 큰 소리가 한 번 나고 조용해졌다.'], ['nar', c.st.giMet ? '그날 밤 뒷문에 {gi|이가} 오지 않았다. 그 뒤로 다시는 오지 않았다.' : '그날 뒤로 옥 담 밑에 앉아 있던 아이는 보이지 않았다.']],
             go: function* (c) { kill(c.cast.wu); c.st.r2 = 'dead'; step(c, 4 + Math.floor(c.P.R() * 3)); } }) },
         { id: 'accuse', t: '윗 관아에 {boss}의 곳간을 고하는 투서를 쓴다', hint: '고하면 아버지도 문책을 피하기 어렵다', if: c => !!c.st.clue, c: '학식', dc: 50, mod: c => (c.st.dadKnows ? 15 : 0), res: (c, ok) => ok
           ? { beats: [['nar', '밤새 투서를 썼다. 곳간의 자물쇠, 무인의 손, 열쇠를 가진 사람. 윗 관아에서 사람이 내려와 {boss}의 곳간을 열었다. 관아 창고의 인이 찍힌 은자 상자가 나왔다.'], ['nar', '{boss|은는} 파직되어 끌려갔다. {wu|은는} 옥에서 나왔다. 옥을 지키던 아버지도 감독을 못 한 죄로 자리를 잃었다. 집에 쌀독이 가벼워졌다.']],
               go: function* (c) { c.st.r2 = 'freed'; c.st.dadFell = 1; kill(c.cast.boss); c.P.wealth = Math.floor((c.P.wealth || 0) * 0.6); c.cast.wu.bond = (c.cast.wu.bond || 0) + 40; if (c.cast.dad) c.cast.dad.bond = (c.cast.dad.bond || 0) + (c.st.dadKnows ? 10 : -10); step(c, 3 + Math.floor(c.P.R() * 3)); } }
-          : { cls: 'ng', beats: [['nar', '투서는 윗 관아에 닿기 전에 {boss}의 책상 위에 놓였다. 이튿날 아버지가 불려 갔다. 돌아온 아버지 옷에 매 자국이 있었다.'], ['dad', '', '…누가 썼는지 묻더라. 아비가 썼다고 했다.'], ['nar', '아버지는 옥을 지키는 자리에서 쫓겨났다. 동짓날 {wu|은는} 저잣거리에서 죽었다.']],
+          : { cls: 'ng', beats: [['nar', '투서는 윗 관아에 닿기 전에 {boss}의 책상 위에 놓였다. 이튿날 아버지가 불려 갔다. 돌아온 아버지 옷에 매 자국이 있었다.'], ['dad', '', '…누가 썼는지 묻더라. 아비가 썼다고 했다.'], ['nar', '아버지는 옥을 지키는 자리에서 쫓겨났다. 그믐날 {wu|은는} 저잣거리에서 죽었다.']],
               go: function* (c) { c.st.r2 = 'dead'; c.st.dadFell = 1; kill(c.cast.wu); c.P.wealth = Math.floor((c.P.wealth || 0) * 0.5); step(c, 4 + Math.floor(c.P.R() * 3)); } } },
-        { id: 'break', t: '동짓날 전날 밤, 옥문 열쇠를 훔쳐 무인을 빼낸다', hint: '성공해도 나는 쫓기는 몸이 된다', c: '순발', dc: 55, res: (c, ok) => ok
+        { id: 'break', t: '그믐날 전날 밤, 옥문 열쇠를 훔쳐 무인을 빼낸다', hint: '성공해도 나는 쫓기는 몸이 된다', c: '순발', dc: 55, res: (c, ok) => ok
           ? { beats: [['nar', '아버지가 잠든 사이 허리춤의 열쇠 꾸러미를 풀었다. 옥문이 열렸다. {wu|이가} 나를 한 번 보고, 아무 말 없이 내 어깨를 짚었다.'], ['nar', c.st.giMet ? '뒷담 밖에서 {gi|이가} 말 한 마리를 잡고 기다리고 있었다. 둘은 북쪽 길로 사라졌다.' : '무인은 담을 넘어 북쪽 길로 사라졌다.'], ['nar', '날이 밝자 관아가 뒤집혔다. 옥졸 하나가 내가 열쇠를 들고 가는 것을 보았다고 했다. 그날로 나는 집을 떠나야 했다.']],
               go: function* (c) { c.st.r2 = 'escaped'; c.P.wanted = c.P.year + 4; c.cast.wu.bond = (c.cast.wu.bond || 0) + 50; c.cast.wu.rels = (c.cast.wu.rels || []).filter(r => r !== '아는 사람').concat('은혜 입은 이'); I().relocate(c.P, I().nearPlace(c.P, 300)); step(c, 1 + Math.floor(c.P.R() * 2)); } }
-          : { cls: 'ng', beats: [['nar', '열쇠 꾸러미가 짤랑거렸다. 아버지가 눈을 떴다. 아버지는 내 손에서 열쇠를 빼앗아 다시 허리에 찼다.'], ['dad', '아버지 목소리가 떨렸다.', '네가 오늘 문을 열었으면, 내일 저잣거리에 목이 둘 걸린다. 너하고 아비 것.'], ['nar', '동짓날 {wu|은는} 죽었다. 아버지는 그해 겨울 내내 나와 눈을 맞추지 않았다.']],
+          : { cls: 'ng', beats: [['nar', '열쇠 꾸러미가 짤랑거렸다. 아버지가 눈을 떴다. 아버지는 내 손에서 열쇠를 빼앗아 다시 허리에 찼다.'], ['dad', '아버지 목소리가 떨렸다.', '네가 오늘 문을 열었으면, 내일 저잣거리에 목이 둘 걸린다. 너하고 아비 것.'], ['nar', '그믐날 {wu|은는} 죽었다. 아버지는 그해 겨울 내내 나와 눈을 맞추지 않았다.']],
               go: function* (c) { c.st.r2 = 'dead'; kill(c.cast.wu); if (c.cast.dad) c.cast.dad.bond = (c.cast.dad.bond || 0) - 15; step(c, 4 + Math.floor(c.P.R() * 3)); } } },
         { id: 'proof', t: '{gi|과와} 함께 {boss}의 곳간에서 증거를 꺼내 온다', hint: '들키면 둘 다 끝이다', if: c => !!c.st.giMet, c: '지략', dc: 50, res: (c, ok) => ok
-          ? { beats: [['nar', '{gi|이가} 담을 넘고 나는 망을 보았다. 곳간 안 상자에 관아 창고의 인이 찍혀 있었다. 둘이 상자 뚜껑 하나를 떼어 왔다.'], ['nar', '뚜껑을 들고 윗 관아 앞에서 북을 쳤다. ' + (c.st.dadKnows ? '아버지가 옥사 문서를 들고 뒤따라와 곁에 섰다. ' : '') + '{boss|은는} 끌려갔다. 동짓날 저잣거리에서 목이 걸린 사람은 무인이 아니라 {boss|이었}다.']],
+          ? { beats: [['nar', '{gi|이가} 담을 넘고 나는 망을 보았다. 곳간 안 상자에 관아 창고의 인이 찍혀 있었다. 둘이 상자 뚜껑 하나를 떼어 왔다.'], ['nar', '뚜껑을 들고 윗 관아 앞에서 북을 쳤다. ' + (c.st.dadKnows ? '아버지가 옥사 문서를 들고 뒤따라와 곁에 섰다. ' : '') + '{boss|은는} 끌려갔다. 그믐날 저잣거리에서 목이 걸린 사람은 무인이 아니라 {boss|이었}다.']],
               go: function* (c) { c.st.r2 = 'freed'; kill(c.cast.boss); c.cast.wu.bond = (c.cast.wu.bond || 0) + 50; c.cast.gi.bond = (c.cast.gi.bond || 0) + 40; c.st.dadFell = c.st.dadKnows ? 0 : 1; if (!c.st.dadKnows) c.P.wealth = Math.floor((c.P.wealth || 0) * 0.7); I().addFame(c.P, 40); step(c, 3 + Math.floor(c.P.R() * 3)); } }
-          : { cls: 'ng', beats: [['nar', '곳간 개가 짖었다. 횃불이 몰려왔다. 나는 담을 넘어 달아났고 {gi|은는} 붙잡혔다.'], ['nar', '이튿날 {gi|은는} 관아로 끌려가지 않았다. 어디로 갔는지 아무도 말하지 않았다. 동짓날 {wu|은는} 죽었다.']],
+          : { cls: 'ng', beats: [['nar', '곳간 개가 짖었다. 횃불이 몰려왔다. 나는 담을 넘어 달아났고 {gi|은는} 붙잡혔다.'], ['nar', '이튿날 {gi|은는} 관아로 끌려가지 않았다. 어디로 갔는지 아무도 말하지 않았다. 그믐날 {wu|은는} 죽었다.']],
               go: function* (c) { c.st.r2 = 'dead'; c.st.giLost = 1; kill(c.cast.wu); step(c, 4 + Math.floor(c.P.R() * 3)); } } },
       ] },
     // 3막: 몇 해 뒤 — 살린 무인이 오거나, 죽은 무인의 딸이 온다
