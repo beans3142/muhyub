@@ -170,7 +170,7 @@ LV.say = function (P, n, kind, o = {}) { // o.once 이미 한 말은 다시 하�
 LV.hello = function* (P, n) { // 찾아가서 할 일을 고르기 앞의 첫머리
   if (!n || LV.door(P, n)) return false;
   const o = LV.say(P, n, '찾아감'); if (!o) return false;
-  n._hi = P.year * 12 + (P.month || 0); const home = (G.LEAD_HOME || {})[n.v2id]; yield* LV.side(P, n, { play: o.x.play, bg: home ? home(o.c, COND) : null }, n.name, { here: true }); return true;
+  n._hi = P.year * 12 + (P.month || 0); n._lvY = P.year; const home = (G.LEAD_HOME || {})[n.v2id]; yield* LV.side(P, n, { play: o.x.play, bg: home ? home(o.c, COND) : null }, n.name, { here: true }); return true;
 };
 LV.line = (P, n, kind) => { const o = LV.say(P, n, kind); return o ? fill(o.c, o.x.play) : null; };
 // 게임 곳곳의 공용 대사 자리(engine/speech.js가 감싼 함수)에서 이 사람이면 제 말을 한다. null이면 공용 대사로 간다
@@ -273,9 +273,9 @@ LV.side = function* (P, n, e, t, opt = {}) { // 사건이 아닌 짧은 자리(�
 LV.visit = function* (P, n) {
   const id = n && n.v2id; if (!id || !P.v2 || !PERSON[id]) return false;
   const s = st(P), d = doorPick(P, n);
-  if (d) { yield* LV.side(P, n, d, n.name); return true; }
+  if (d) { yield* LV.side(P, n, d, n.name); n._lvY = P.year; return true; }
   const t = LV.topic(P, n), l = s.yr[id] === P.year ? [] : LV.list(P, id, 'visit');
-  if (t && ((t.w || 1) >= HEAVY || !l.length)) { s.done[`${id}:말감:${t.id}`] = P.year; yield* LV.side(P, n, t, n.name); return true; }
+  if (t && ((t.w || 1) >= HEAVY || !l.length)) { s.done[`${id}:말감:${t.id}`] = P.year; yield* LV.side(P, n, t, n.name); n._lvY = P.year; return true; }
   if (!l.length) return false;
   yield* LV.play(P, id, pickOne(P, l, spec), P.month); return true;
 };
@@ -326,7 +326,8 @@ const COND = {
   녹림: c => c.lad === 'bandit', 문파: c => c.lad === 'sect', 세가: c => c.lad === 'clan', 넘어옴: c => c.turned, 데면: c => c.bond >= 0 && c.bond < 25, 틀어짐: c => c.bond < 0,
   봄: c => [3, 4, 5].includes(c.P.month), 여름: c => [6, 7, 8].includes(c.P.month), 가을: c => [9, 10, 11].includes(c.P.month), 겨울: c => [12, 1, 2].includes(c.P.month),
   수하: c => under(c), 상관: c => above(c), 부부오래: c => c.spouse && c.year - (c.P.married || c.year) >= 10, 오래: c => !!c.n && c.n.since != null && c.year - c.n.since >= 12, // 수하는 내 밑에 있는 사람, 상관은 내 윗자리 사람
-  이웃: c => !c.same && far(c) <= 30, 먼길: c => { const d = far(c); return !c.same && d > 60 && d < Infinity; }, // 내가 사는 고을과 그 사람 자리의 거리(v2/engine/reach.js)
+  이웃: c => !c.same && !c.spouse && far(c) <= 30, 먼길: c => { const d = far(c); return !c.same && !c.spouse && d > 60 && d < Infinity; }, // 내가 사는 고을과 그 사람 자리의 거리(v2/engine/reach.js). 배우자는 어느 쪽도 아니다
+  오랜만: c => !!c.n && c.year - Math.max(c.n._lvY || 0, st(c.P).yr[c.id] || 0, c.n.since || 0) >= 4, // 마지막으로 찾아가거나 일을 함께 겪은 지 네 해가 넘었다
   협: c => (c.P.align || 0) >= 25, 악: c => (c.P.align || 0) <= -25, 술꾼: c => c.has('주당', '술고래'), 글앎: c => !c.has('문맹'),
 };
 function test(c, src) {
