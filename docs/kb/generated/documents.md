@@ -7,6 +7,8 @@
 | guidance | [AGENTS.md](../../../AGENTS.md) | 프로젝트 공통 지침 | — |
 | guidance | [CLAUDE.md](../../../CLAUDE.md) | 프로젝트 안내 | — |
 | history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
+| history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
+| history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
 | plan | [PHASES.md](../../../PHASES.md) | 설계 단계 계획 — 강호 천만 분의 일 | — |
 | navigation | [README.md](../../../README.md) | 강호 천만 분의 일 | — |
 | asset-reference | [art/FACE_GRAPH.md](../../../art/FACE_GRAPH.md) | 얼굴 성장 그래프 | — |
@@ -195,4 +197,4 @@
 
 줄바꿈 정규화 후 SHA-256으로 비교한다. 의미상 중복 여부는 별도 검토한다.
 
-없음.
+- [HANDOFF.md](../../../HANDOFF.md), [HANDOFF.md](../../../HANDOFF.md), [HANDOFF.md](../../../HANDOFF.md)

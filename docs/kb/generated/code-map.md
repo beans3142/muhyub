@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5b08d2774b42b95f8453693082e8ca72e75e8c82b9f4a734073def0f2ff6f80c`
+런타임 지문: `1b97feb7b799478532e279ada1abf26e20fe4c19eb00b54aa3dda4d9a78f1408`
 
 ## 도메인별 핵심 경로
 
@@ -1006,7 +1006,7 @@ base: `(없음)`
 | [v2/engine/afterwar.js](../../../v2/engine/afterwar.js) | 18 | v2/index.html #439 |
 | [v2/engine/aim.js](../../../v2/engine/aim.js) | 89 | v2/index.html #545 |
 | [v2/engine/arcs.js](../../../v2/engine/arcs.js) | 319 | v2/index.html #435 |
-| [v2/engine/bag.js](../../../v2/engine/bag.js) | 116 | v2/index.html #501 |
+| [v2/engine/bag.js](../../../v2/engine/bag.js) | 120 | v2/index.html #501 |
 | [v2/engine/chapters.js](../../../v2/engine/chapters.js) | 100 | v2/index.html #544 |
 | [v2/engine/contact.js](../../../v2/engine/contact.js) | 137 | v2/index.html #533 |
 | [v2/engine/economy.js](../../../v2/engine/economy.js) | 451 | v2/index.html #502 |
@@ -1579,6 +1579,7 @@ base: `(없음)`
 | [tools/check_growth.cjs](../../../tools/check_growth.cjs) | 121 | 직접 src 목록 없음 |
 | [tools/check_house.js](../../../tools/check_house.js) | 58 | 직접 src 목록 없음 |
 | [tools/check_initial_realms.js](../../../tools/check_initial_realms.js) | 21 | 직접 src 목록 없음 |
+| [tools/check_item_art.js](../../../tools/check_item_art.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_jianghu_scenes.cjs](../../../tools/check_jianghu_scenes.cjs) | 43 | 직접 src 목록 없음 |
 | [tools/check_lead_born.cjs](../../../tools/check_lead_born.cjs) | 46 | 직접 src 목록 없음 |
 | [tools/check_lead_events.cjs](../../../tools/check_lead_events.cjs) | 86 | 직접 src 목록 없음 |
@@ -1668,7 +1669,7 @@ base: `(없음)`
 | [tools/import_npc2.py](../../../tools/import_npc2.py) | 62 | 직접 src 목록 없음 |
 | [tools/import_npc3.py](../../../tools/import_npc3.py) | 59 | 직접 src 목록 없음 |
 | [tools/import_tang_art.cjs](../../../tools/import_tang_art.cjs) | 5 | 직접 src 목록 없음 |
-| [tools/item_sheet.py](../../../tools/item_sheet.py) | 71 | 직접 src 목록 없음 |
+| [tools/item_sheet.py](../../../tools/item_sheet.py) | 70 | 직접 src 목록 없음 |
 | [tools/key_magenta.py](../../../tools/key_magenta.py) | 27 | 직접 src 목록 없음 |
 | [tools/life_lint.js](../../../tools/life_lint.js) | 59 | 직접 src 목록 없음 |
 | [tools/life_titles_report.py](../../../tools/life_titles_report.py) | 36 | 직접 src 목록 없음 |
@@ -1714,7 +1715,7 @@ base: `(없음)`
 | [tools/qa_tiers.cjs](../../../tools/qa_tiers.cjs) | 48 | 직접 src 목록 없음 |
 | [tools/read_life.cjs](../../../tools/read_life.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/regress.js](../../../tools/regress.js) | 36 | 직접 src 목록 없음 |
-| [tools/regress_baseline.json](../../../tools/regress_baseline.json) | 43 | 직접 src 목록 없음 |
+| [tools/regress_baseline.json](../../../tools/regress_baseline.json) | 44 | 직접 src 목록 없음 |
 | [tools/regress_times.json](../../../tools/regress_times.json) | 26 | 직접 src 목록 없음 |
 | [tools/replay_tang_before_cut.cjs](../../../tools/replay_tang_before_cut.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/reserve_art_names.js](../../../tools/reserve_art_names.js) | 64 | 직접 src 목록 없음 |
