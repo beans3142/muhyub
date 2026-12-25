@@ -553,6 +553,33 @@ E.push({
   ],
 });
 
+// 창고의 낙인 은자(원장 L-I070): 「장로의 심부름」에서 약방에 건넨 은자에는 창고 낙인이 있었다. 몇 해 뒤 수장이 그 은자를 쥐고 후계 일과 함께 묻는다.
+// 그 장로는 지금 한 후계를 민다. 내 입에서 나오는 말 하나가 장로와 후계와 내 자리를 함께 움직인다
+const silverElder = x => { const id = x.memY('core.errandSilver'); const p = id && typeof id === 'string' ? WG().person(x.w, id) : null; return alive(p) && x.myF && p.fid === x.myF.id && p.seat === '장로' ? p : null; };
+E.push({
+  id: 'house.person.head.silver', on: 'person', who: 'member', age: [18, 80],
+  when: x => base(x) && x.p.seat === '수장' && heirs(x).length >= 1 && !x.has('house.silverAsked') && !!silverElder(x),
+  ask: x => `${HW(x)[0]}의 은자`,
+  text: x => { const el = silverElder(x), h = heirs(x)[0]; x.sEl = el; x.sH = h;
+    return `${x.J(x.short(x.p), '이가')} 나를 불러 상 위에 은자 한 닢을 놓았다. 창고의 낙인이 찍혀 있었다. "산 아래 약방에서 나온 것이다. 이런 것이 몇 해 동안 여러 닢 나갔다."\n${x.short(x.p)}의 목소리는 낮았다. "${x.J(x.short(el), '이가')} 요즘 ${x.short(h)}의 처소에 자주 드나든다. 다음 자리를 정할 때가 되었는데, 누가 창고에 손을 댄 사람과 손을 잡았는지는 알아야겠다. 그 약방에 다녀온 아이가 있다고 들었다."`; },
+  opts: [
+    { t: '심부름을 한 것이 나라고 말하고, 시킨 사람을 댄다', hint: '장로와 그가 민 후계가 함께 흔들린다',
+      go: function* (x, fx) { const el = x.sEl || silverElder(x), h = x.sH || heirs(x)[0];
+        fx.mem('house.silverAsked'); fx.merit(15); fx.tie(x.p, '은', '창고 은자의 일을 숨기지 않았다'); fx.tie(el, '원', '창고 은자의 심부름을 수장 앞에서 댔다'); if (proud(h)) fx.tie(h, '원', '그를 민 장로를 수장 앞에서 댔다');
+        const a = WG().liveArcs(x.w, x.myF.id).find(q => q.k === '후계'); if (a) { if (a.pa === h.id) a.backA = (a.backA || 0) - 0.15; else if (a.pb === h.id) a.backB = (a.backB || 0) - 0.15; }
+        fx.say(`"제가 다녀왔습니다. ${x.short(el)}께서 시키셨습니다." ${x.J(x.short(x.p), '은는')} 은자를 거두었다. 한 달 뒤 ${x.J(x.short(el), '이가')} 창고 열쇠를 내놓았다. 그 뒤로 ${x.short(h)}의 처소 앞이 한산해졌다.`, 'act'); } },
+    { t: '내가 혼자 한 일이라고 한다', hint: '장로를 감싸고 벌을 받는다',
+      go: function* (x, fx) { const el = x.sEl || silverElder(x);
+        fx.mem('house.silverAsked'); fx.merit(-15); fx.hurt(1, '창고 은자의 일로 벌을 받았다'); fx.tie(el, '빚', '창고 은자의 일을 혼자 짊어졌다');
+        fx.say(`"약방 일은 제가 혼자 꾸민 것입니다. 시킨 분은 없습니다." ${x.J(x.short(x.p), '은는')} 한참 나를 보았다. 믿지 않는 눈이었다. 그래도 벌은 내게 떨어졌다. 그날 밤 ${x.J(x.short(el), '이가')} 사람을 시켜 상처약을 보내왔다. 쪽지는 없었다.`, 'ng'); } },
+    { t: '"약방에는 다녀왔지만 봉투 속은 보지 못했습니다."', hint: '말을 아낀다',
+      go: function* (x, fx) { const el = x.sEl || silverElder(x);
+        fx.mem('house.silverAsked');
+        if (fx.check('언변', 55) || fx.check('수읽기', 60)) { fx.say(`${x.J(x.short(x.p), '은는')} 더 묻지 않았다. "그래. 보지 못한 것은 보지 못한 것이지." 그 뒤로 ${x.short(x.p)}의 상에는 은자가 다시 오르지 않았다. ${x.J(x.short(el), '이가')} 나를 보는 눈이 조금 달라졌다.`, 'muted'); }
+        else { fx.merit(-5); fx.tie(x.p, '원', '창고 은자의 일을 얼버무렸다'); fx.say(`${x.J(x.short(x.p), '은는')} 은자를 손끝으로 튕겼다. "봉투 속을 안 본 아이가 약방 주인 말은 다 들었더구나." 그날 이후 내 앞으로 오던 일이 줄었다.`, 'ng'); } } },
+  ],
+});
+
 E.push({
   id: 'house.person.head.askHeirs', on: 'person', who: 'member', age: [18, 80],
   when: x => base(x) && x.p.seat === '수장' && heirs(x).length >= 2 && (rank(x) >= 2 || x.P.realm >= 3 || x.tieTo(x.p.id, '은') || x.tieTo(x.p.id, '빚')), // 나이만 찼다고 하급 무사에게 후계를 묻지 않는다. 자리가 있거나 강하거나 수장과 은원이 있을 때만(원장 L-I136)
