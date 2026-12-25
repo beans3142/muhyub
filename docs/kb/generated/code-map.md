@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e60f23e814f0555951493bda227030b5d321fd04237cc93d68e7d2b983b7e6c0`
+런타임 지문: `50d77a64552fe93f99fd167631f7b8bb84d3b95d727ef69e75b1041eedf58da5`
 
 ## 도메인별 핵심 경로
 
@@ -867,11 +867,11 @@ base: `(없음)`
 | [ui/core.js](../../../ui/core.js) | 1804 | v2/index.html #471 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #510 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 130 | v2/index.html #475 |
-| [ui/mapui.js](../../../ui/mapui.js) | 134 | v2/index.html #474 |
+| [ui/mapui.js](../../../ui/mapui.js) | 144 | v2/index.html #474 |
 | [ui/relationships.js](../../../ui/relationships.js) | 57 | v2/index.html #508 |
 | [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #511 |
 | [ui/statuses.js](../../../ui/statuses.js) | 188 | v2/index.html #509 |
-| [ui/worldmap.js](../../../ui/worldmap.js) | 325 | v2/index.html #473 |
+| [ui/worldmap.js](../../../ui/worldmap.js) | 339 | v2/index.html #473 |
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 67 | v2/index.html #477 |
 | [v2/chapter.js](../../../v2/chapter.js) | 46 | v2/index.html #481 |
@@ -1415,6 +1415,7 @@ base: `(없음)`
 | [tools/check_scene_flow.cjs](../../../tools/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |
 | [tools/check_scene_lines.js](../../../tools/check_scene_lines.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_scenes.js](../../../tools/check_scenes.js) | 47 | 직접 src 목록 없음 |
+| [tools/check_side.cjs](../../../tools/check_side.cjs) | 40 | 직접 src 목록 없음 |
 | [tools/check_speaker.cjs](../../../tools/check_speaker.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/check_speech.js](../../../tools/check_speech.js) | 51 | 직접 src 목록 없음 |
 | [tools/check_startup.js](../../../tools/check_startup.js) | 28 | 직접 src 목록 없음 |
