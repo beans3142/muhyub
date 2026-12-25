@@ -8,7 +8,7 @@ const show = process.argv[2], bad = new Set(), I = LIFE._in, plain = s => String
 const P = V2.create({ seed: 4001, start: V2.START_IDS[0] }); P.auto = true;
 { const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } }
 if (!P.alive) throw new Error('검사할 사람이 죽었다. 씨앗을 바꾼다');
-P.auto = false; P.wealth = 500;
+P.auto = false; P.wealth = 500; P.hurt = 0; P.wounds = []; P.plan = null; P.closed = 0; // 다쳐서 누운 몸이면 길을 떠나는 장면이 막힌다
 const mk = (role, o = {}) => { const n = I.makeNpc(P, role, [0, 0], Object.assign({ martial: true }, o)); n.age = o.age || 30; return n; };
 const KEYS = { px_comp: ['with', 'no', 'stay'], px_compask: [], px_spare: ['kill', 'spare', 'kneel', 'hide'], px_rumor: ['go', 'pass'], px_secret: ['hide', 'talk', 'sell', 'cover', 'return', 'read', 'learn', 'pass', 'use', 'keep', 'home', 'pay', 'fight', 'cure', 'fail', 'stay', 'found', 'miss'], px_elixir: ['guard', 'alone', 'keep', 'self'], px_master: ['ask', 'secret', 'wait', 'past', 'back'], px_favor: ['helped', 'tried', 'no'], px_crew: ['go', 'no'], px_confess: ['forgive', 'cut', 'laugh'], px_visit: ['note', 'paid'], px_force: ['a', 'b', 'both', 'none', 'open', 'shut', 'land', 'rich', 'alone', 'dam', 'rite', 'pay', 'eat', 'fight'] };
 const TONE = [['해', 'hae'], ['하오', 'hao'], ['합쇼', 'hapsyo']], rel0 = LIFE.SP.rel;

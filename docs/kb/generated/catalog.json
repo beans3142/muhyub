@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "50d77a64552fe93f99fd167631f7b8bb84d3b95d727ef69e75b1041eedf58da5",
+  "runtimeFingerprint": "65d151209fef04f9df62863d30295e714e388f6063d6ce533d30235fd27a062d",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -2100,6 +2100,10 @@
         {
           "src": "v2/data/side/heugun.js?v=my2tgkt8",
           "target": "v2/data/side/heugun.js"
+        },
+        {
+          "src": "v2/data/side/herb.js?v=my2tgkt8",
+          "target": "v2/data/side/herb.js"
         },
         {
           "src": "v2/engine/side.js?v=my2tgkt8",
@@ -22450,7 +22454,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 472
+          "order": 473
         }
       ]
     },
@@ -23988,7 +23992,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 482
+          "order": 483
         }
       ]
     },
@@ -24004,7 +24008,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 483
+          "order": 484
         }
       ]
     },
@@ -24020,7 +24024,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 484
+          "order": 485
         }
       ]
     },
@@ -24036,7 +24040,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 485
+          "order": 486
         }
       ]
     },
@@ -24052,7 +24056,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 486
+          "order": 487
         }
       ]
     },
@@ -24068,7 +24072,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 487
+          "order": 488
         }
       ]
     },
@@ -24084,7 +24088,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 488
+          "order": 489
         }
       ]
     },
@@ -24100,7 +24104,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 489
+          "order": 490
         }
       ]
     },
@@ -24116,7 +24120,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 490
+          "order": 491
         }
       ]
     },
@@ -24132,7 +24136,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 491
+          "order": 492
         }
       ]
     },
@@ -24148,7 +24152,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 492
+          "order": 493
         }
       ]
     },
@@ -24164,7 +24168,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 493
+          "order": 494
         }
       ]
     },
@@ -24180,7 +24184,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 494
+          "order": 495
         }
       ]
     },
@@ -24196,7 +24200,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 495
+          "order": 496
         }
       ]
     },
@@ -24212,7 +24216,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 497
+          "order": 498
         }
       ]
     },
@@ -24228,7 +24232,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 496
+          "order": 497
         }
       ]
     },
@@ -24244,7 +24248,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 498
+          "order": 499
         }
       ]
     },
@@ -24260,7 +24264,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 499
+          "order": 500
         }
       ]
     },
@@ -24276,7 +24280,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 500
+          "order": 501
         }
       ]
     },
@@ -24292,7 +24296,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 501
+          "order": 502
         }
       ]
     },
@@ -24308,7 +24312,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 502
+          "order": 503
         }
       ]
     },
@@ -24324,7 +24328,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 503
+          "order": 504
         }
       ]
     },
@@ -24340,7 +24344,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 504
+          "order": 505
         }
       ]
     },
@@ -28098,9 +28102,9 @@
     {
       "path": "docs/session-brief-2026-12-25.md",
       "category": "document",
-      "bytes": 8068,
+      "bytes": 8022,
       "domains": [],
-      "sha256": "13c1bf350a5325f4d21c5a518976d134e962e6693ce5f5382cd57b91889d8110",
+      "sha256": "018ca2634889ace2c050c9d6f7ac88c22a23eee5864ac1308cda689d229fc963",
       "lines": 63,
       "title": "하위 세션 공통 지시 (2026-12-25)",
       "summary": "사용자가 멈춘 세션과 개편할 일을 모두 나누어 맡기라고 했다. 세션마다 맡은 일은 보낸 메시지와 아래 3절에 있다.",
@@ -28116,10 +28120,10 @@
     {
       "path": "docs/side-stories.md",
       "category": "document",
-      "bytes": 5455,
+      "bytes": 5676,
       "domains": [],
-      "sha256": "129703b8fb1a02b84ef6bfb0fb06832f44f7a40cd1223969b19b43757433979f",
-      "lines": 80,
+      "sha256": "c7bf9f66f154419caaa341765f49a57a376e6473ad6950ee67ee1b248f6c8d8f",
+      "lines": 81,
       "title": "지역, 영향 범위, 사이드 스토리",
       "summary": "2026-12-25 사용자 요청을 정리한 설계다. 메인 스토리(정마대전 같은 큰 줄기)는 그대로 두고, 그 바깥의 이야기를 단발 사건 대신 완결된 사이드 스토리로 만든다. 한 생의 줄거리를 고정하지는 않는다.",
       "role": "design-reference",
@@ -29940,7 +29944,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 507
+          "order": 508
         }
       ]
     },
@@ -30227,7 +30231,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 463
+          "order": 464
         }
       ]
     },
@@ -30815,7 +30819,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 467
+          "order": 468
         }
       ]
     },
@@ -31280,7 +31284,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 505
+          "order": 506
         }
       ]
     },
@@ -31296,7 +31300,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 506
+          "order": 507
         }
       ]
     },
@@ -31499,7 +31503,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 465
+          "order": 466
         }
       ]
     },
@@ -31670,7 +31674,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 466
+          "order": 467
         }
       ]
     },
@@ -31783,7 +31787,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 469
+          "order": 470
         }
       ]
     },
@@ -31851,7 +31855,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 464
+          "order": 465
         }
       ]
     },
@@ -35496,7 +35500,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 470
+          "order": 471
         }
       ]
     },
@@ -35514,7 +35518,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 471
+          "order": 472
         }
       ]
     },
@@ -35534,7 +35538,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 510
+          "order": 511
         }
       ]
     },
@@ -35550,7 +35554,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 475
+          "order": 476
         }
       ]
     },
@@ -35566,7 +35570,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 474
+          "order": 475
         }
       ]
     },
@@ -35584,7 +35588,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 508
+          "order": 509
         }
       ]
     },
@@ -35600,7 +35604,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 511
+          "order": 512
         }
       ]
     },
@@ -35618,7 +35622,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 509
+          "order": 510
         }
       ]
     },
@@ -35634,7 +35638,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 473
+          "order": 474
         }
       ]
     },
@@ -35668,7 +35672,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 477
+          "order": 478
         }
       ]
     },
@@ -35684,7 +35688,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 481
+          "order": 482
         }
       ]
     },
@@ -36514,7 +36518,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 476
+          "order": 477
         }
       ]
     },
@@ -36546,7 +36550,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 455
+          "order": 456
         }
       ]
     },
@@ -36630,7 +36634,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 457
+          "order": 458
         }
       ]
     },
@@ -37074,7 +37078,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 459
+          "order": 460
         }
       ]
     },
@@ -37149,7 +37153,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 462
+          "order": 463
         }
       ]
     },
@@ -37167,7 +37171,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 456
+          "order": 457
         }
       ]
     },
@@ -37222,7 +37226,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 461
+          "order": 462
         }
       ]
     },
@@ -37258,7 +37262,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 458
+          "order": 459
         }
       ]
     },
@@ -37367,7 +37371,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 454
+          "order": 455
         }
       ]
     },
@@ -37411,19 +37415,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 460
+          "order": 461
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 395452,
+      "bytes": 395508,
       "domains": [
         "presentation"
       ],
-      "sha256": "c90855a1dc0e941da4bb5a838a022c22be21ba2128f70a650bd212f5f3fa389d",
-      "lines": 3162
+      "sha256": "09e9f96f346cf8fb169fad62c55ffe78887bd70ac09e68376dd7be392e9f7afa",
+      "lines": 3163
     },
     {
       "path": "v2/leadtalk.js",
@@ -37437,7 +37441,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 478
+          "order": 479
         }
       ]
     },
@@ -37453,7 +37457,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 479
+          "order": 480
         }
       ]
     },
@@ -37469,7 +37473,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 480
+          "order": 481
         }
       ]
     },
@@ -37485,7 +37489,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 512
+          "order": 513
         }
       ]
     },
@@ -37521,7 +37525,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 468
+          "order": 469
         }
       ]
     },
@@ -37539,7 +37543,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 513
+          "order": 514
         }
       ]
     },
@@ -42924,6 +42928,12 @@
     {
       "source": "v2/index.html",
       "target": "v2/data/side/heugun.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/side/herb.js",
       "kind": "script-src",
       "exists": true
     },
