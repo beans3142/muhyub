@@ -2723,7 +2723,7 @@ const HOME_TXT = /집안 제사|제사가 끝나|제삿날|족보|집안 어른|
 // 고아로 자라 집안이 없는 사람: 고아 출신이고 곁에 있는 부모가 없다
 const noHome = P => (P.origin && (P.origin.tag || []).includes('고아')) && !parentHere(P);
 function myKinIn(txt) {
-  const hit = w => { const re = new RegExp(`(^|.{0,3})(${w})`, 'g'); let m; while ((m = re.exec(txt))) { const pre = m[1]; if (!/의 ?$|[이가] $|[이가]$/.test(pre)) return true; } return false; };
+  const hit = w => { const re = new RegExp(`(^|.{0,3})(${w})`, 'g'); let m; while ((m = re.exec(txt))) { const pre = m[1]; if (!/의 ?$|[이가] $|[이가]$|(?:할|시|큰|작은|새|외할|양)$/.test(pre)) return true; /* 할아버지·시어머니·큰아버지는 내 부모가 아니다(2026-12-26: 「약방 할아버지」 장면이 부모 있는 집에서만 뜨던 것) */ } return false; };
   const f = hit('아버지|아빠'), m = hit('어머니|엄마');
   return f && m ? 'any' : f ? 'f' : m ? 'm' : /(^|[^의] )부모(님)?[이가을를의와]/.test(txt) ? 'any' : null;
 }
@@ -4992,8 +4992,18 @@ function* pillRumorYear(P) {
   const el = P.R() < 0.5 ? relPeople(P, ['숙부', '백부', '고모', '이모', '외숙', '친척', '외삼촌']).filter(n => n.alive && n.age >= 35)[0] : null;
   yield* LIFE.ACT.run(P, { id: 'px_pill_rumor', n: '영약 소문', arg: { x, kid, el } }, P.month);
 }
+// 앓는 해의 품속 약(원장 L-A319·L-I107): 독·큰 상처·큰 병을 앓는 해에 간직한 영약(중품 이상)을 이때 쓸지 정한다. 세 해에 한 번까지
+function* illPillYear(P) {
+  if (P.auto || P.age < 12 || !(P.pills || []).length || P.flags.illPillY > P.year - 3 || inGate(P) || !LIFE.ACT || !LIFE.ACT.def('px_ill_pill')) return;
+  const kind = P.poison ? 'poison' : P.hurt >= 2 ? 'wound' : P.illYear ? 'ill' : null; if (!kind) return;
+  const RK = ['하품', '중품', '상품', '극품'], x = P.pills.slice().sort((a, b) => RK.indexOf(b.g) - RK.indexOf(a.g))[0]; if (!x || x.g === '하품') return;
+  P.flags.illPillY = P.year; x.n = x.n || pillName(P, x.g);
+  const kin = P.R() < 0.3 ? relPeople(P, ['어머니', '아버지', '아내', '남편', '아들', '딸']).filter(n => n.alive && (n.age >= 55 || n.age <= 10))[0] : null;
+  yield* LIFE.ACT.run(P, { id: 'px_ill_pill', n: '품속의 약', arg: { x, kind, kin } }, P.month);
+}
 function* pillStashYear(P) {
   yield* pillRumorYear(P); if (!P.alive) return;
+  yield* illPillYear(P); if (!P.alive) return;
   if (!(P.pills || []).length || P.auto || P.age < 12 || P.flags.pillAskY > P.year - 2) return;
   // 더 간직하기로 한 뒤에는 경지가 바뀌거나 다섯 해가 지나기 전엔 다시 묻지 않는다(같은 물음 되풀이 금지)
   if (P.flags.pillKeep && P.flags.pillKeep.r === P.realm && (P.flags.pillKeep.y > P.year - 5 || (P.flags.pillKeep.n || 1) >= 2)) return; /* 같은 경지에서 같은 약을 다섯 번 꺼내 보았다(2026-12-16 정독). 두 번 미뤘으면 경지가 바뀔 때까지 묻지 않는다 */
