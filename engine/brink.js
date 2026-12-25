@@ -11,7 +11,7 @@ const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in, BR = LIFE.BR = { stats: { hold: {}, real: {}, pick: {} } };
 const J = (w, p) => I().J(w, p);
 const REAL = new Set(['war', 'story', 'execution', 'ascend', 'age', 'era']);
-const REPEAT = 4, REPEAT_FIGHT = 8; // 이 햇수 안에 같은 위험을 되풀이하면 죽는다. 칼에 쓰러진 몸은 더 오래 간다(싸움 앞에서 BR.warn이 알려 준다)
+const REPEAT = 4, REPEAT_FIGHT = 6; // 이 햇수 안에 같은 위험을 되풀이하면 죽는다. 칼에 쓰러진 몸은 더 오래 간다(싸움 앞에서 BR.warn이 알려 준다)
 const count = (o, k) => { o[k] = (o[k] || 0) + 1; };
 const st = P => P.brink || (P.brink = { n: 0, last: {}, push: null, open: null });
 const typeOf = (kind, cause) => /상처/.test(cause || '') ? '상처' : /사고/.test(cause || '') ? '사고' : kind === 'combat' ? '싸움' : ['qi', 'vein', 'pill', 'poison'].includes(kind) ? '기혈' : '병';
