@@ -6224,7 +6224,7 @@ function* rumorHear(P, r) {
   if (r.legend) text = `${atText({ place: r.place })} 어딘가에 옛 고수 <b>${r.legend.ep ? '「' + r.legend.ep + '」 ' : r.legend.art ? '「' + r.legend.art + '」의 주인 ' : ''}${r.legend.name}</b>의 무덤이 있다는 소문이 돈다. ${P.year - r.legend.died > 60 ? '세상을 뜬 지 오래된 사람이다.' : '세상을 뜬 지 아직 한 세대가 지나지 않았다.'}`; /* 생몰 연도 숫자를 쓰지 않는다(숫자 금지) */
   if (P.age < 15) { say(P, text + ' 어른들이 하는 그 말에 귀가 쫑긋했다.', 'rumor', r.month); return; }
   // 사문에 묶인 몸(진산제자 등)은 소문을 좇아 산문을 나서지 못한다(O2)
-  if (orgBound(P)) { say(P, text + ' 산문 안에서 듣기만 했다.', 'rumor', r.month); return; }
+  if (orgBound(P)) { say(P, text + ' 사문에 매인 몸이라 듣기만 했다.', 'rumor', r.month); return; }
   // 흘려들은 갈래의 소문은 여덟 해 동안 다시 묻지 않고 들리기만 한다(2026-12-25 열두 생 읽기: 한 생에 같은 물음이 열아홉 번)
   const RP0 = P.flags.ruPass = P.flags.ruPass || {}; if (RP0[r.kind] > P.year - 8) { say(P, text, 'rumor', r.month); return; }
   const chase = () => {
