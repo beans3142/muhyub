@@ -266,7 +266,7 @@ G.ACTS.px_pill_rumor = {
     return c;
   },
   happen: [
-    { id: 'thief', title: '영약 소문', main: 'kid', w: c => (c.a.el ? 0 : 1),
+    { id: 'thief', title: '영약 소문', head: '담장 밖의 발소리', main: 'kid', w: c => (c.a.el ? 0 : 1),
       open: () => [['nar', '언젠가 {kid}에게 약함을 열어 보인 적이 있었다. 그게 탈이었다. {kid|이가} 여기저기 떠벌린 탓에, 내 품에 「{pill}」이 있다는 말이 장터까지 갔다.'], ['nar', '그날부터 밤마다 담장 밖에서 낯선 발소리가 오래 서성였다.']],
       opts: c => {
         const P = c.P, i = I(), x = c.a.x, lose = () => { const k = (P.pills || []).indexOf(x); if (k >= 0) P.pills.splice(k, 1); };
@@ -284,7 +284,7 @@ G.ACTS.px_pill_rumor = {
           { id: 'sell', t: '차라리 장터에 내다 판다', hint: i.money(PILL_PRICE[x.g] || 20), res: () => ({ beats: [['nar', '약방 주인은 환약을 코에 대 보고 값을 불렀다. 흥정은 길지 않았다. 품이 가벼워지자 담장 밖 발소리도 그쳤다.']], go: function* () { lose(); P.wealth += PILL_PRICE[x.g] || 20; } }) },
         ];
       } },
-    { id: 'elder', title: '영약 소문', main: 'el', w: c => (c.a.el ? 1 : 0),
+    { id: 'elder', title: '영약 소문', head: '어른의 청', main: 'el', w: c => (c.a.el ? 1 : 0),
       open: () => [['nar', '언젠가 {kid}에게 약함을 열어 보인 적이 있었다. 그게 탈이었다. {kid|이가} 여기저기 떠벌린 탓에, 내 품에 「{pill}」이 있다는 말이 집안 어른들 귀에까지 들어갔다.'], ['nar', '사흘 뒤 {el|이가} 찾아왔다. 아들이 몇 달째 피를 토한다고 했다.'], ['el', '', '그 약을 내 아들에게 다오. 이 은혜는 평생 잊지 않으마.']],
       opts: c => {
         const P = c.P, i = I(), x = c.a.x, el = c.a.el, lose = () => { const k = (P.pills || []).indexOf(x); if (k >= 0) P.pills.splice(k, 1); };
