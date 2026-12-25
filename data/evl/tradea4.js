@@ -772,7 +772,7 @@ act('military', 'to_mi_bd1', Object.assign({ marks: ['tr_military_border'] }, MI
 ]);
 
 act('military', 'to_mi_cp1', Object.assign({ marks: ['tr_military_capital'] }, MI), [
-  { id: 'cart', title: '한밤에 나가는 수레', from: ['to_mi_cp1'], if: c => c.F('tr_military_capital'), cast: { who: ['숙위 태감', { tk: 'mi_eunuch', as: '태감', age: [44, 56], sex: 'm', d: [2, 4] }] },
+  { id: 'cart', title: '한밤에 나가는 수레', from: ['to_mi_cp1'], if: c => c.F('tr_military_capital'), cast: { who: ['숙위 태감', { tk: 'mi_eunuch', as: '태감', age: [44, 53], sex: 'm', d: [2, 4] }] },
     open: ['궁성 서문의 밤이다. 자정이 넘어 태감이 등롱도 없이 나타났다. 문을 열라고 했다. 통행패는 진짜였다. 뒤에 수레가 있었다. 휘장 밑으로 발이 하나 나와 있었다.', '발가락이 움직였다. 살아 있다. 태감이 내 눈을 따라가더니 휘장을 당겨 발을 덮었다.', ['who', '', '일지에는 무어라 적을 텐가?']],
     opts: c => [
       ck('write', '붓을 들고 본 대로 소리 내며 적는다. 자정, 수레 하나, 맨발', '의지', 58,

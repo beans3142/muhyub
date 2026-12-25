@@ -63,6 +63,7 @@ K.ctx = (job, o) => (P, t) => {
   else if (!o.any && P.career !== job) return null;
   const st = I().stageOf, f = t.from || t;
   const c = { P, from: f.id, age: P.age, rung: P.rung || 0, fame: st(P.fame), infamy: st(P.infamy), biz: P.biz || 0, poor: P.wealth < 10, rich: P.wealth >= 300, arts: P.arts.length > 0, F: x => !!P.flags[x], cast: {}, label: {} };
+  c.me = G.LIFE.ACT.me(P); // 처지로 여는 길(data/more_trade.js)이 읽는다
   c.did = h => (c.mem || []).some(m => m.h === h);
   const E = o.kid || o.any ? null : K.elder(c, job, o.elder || '어른'); c.E = E;
   if (o.kid) { const b = P.bonds.find(x => has(x, '아버지') && live(x) && !x.apart) || P.bonds.find(x => has(x, '어머니') && live(x) && !x.apart); if (!b) return null; c.E = [b, has(b, '아버지') ? '아버지' : '어머니']; }
@@ -606,7 +607,7 @@ act('smith', 'tr_sm_hi_general', SM, [
         [['남들이 두 손으로 드는 칼이 나왔다. 부관은 흡족해했다. 석 달 뒤 장군이 그 칼을 차고 성문을 지나갔다. 칼집 끈을 어깨에 두 번 감고 있었다. 무거운 줄 아는 것은 그 끈뿐이었다.'], ['wealth+400', 'fame+500', 'mark:tr_smith_high']],
         [['무게만 좇다 날이 둔해졌다. 부관은 첫 상자만 두고 갔다.'], ['wealth+100', 'skill+12']]),
     ] },
-  { id: 'palace', title: '황족의 사냥 칼 열두 자루', from: ['tr_sm_hi_palace'], rung: [4, 5], if: c => c.fame >= 1, cast: { who: ['궁에서 온 내관', { as: '내관', age: [44, 58], sex: 'm' }] },
+  { id: 'palace', title: '황족의 사냥 칼 열두 자루', from: ['tr_sm_hi_palace'], rung: [4, 5], if: c => c.fame >= 1, cast: { who: ['궁에서 온 내관', { as: '내관', age: [44, 53], sex: 'm' }] },
     open: ['궁에서 내려온 내관이 황족의 사냥에 쓸 칼을 열두 달 안에 열두 자루 치라고 했다. 날마다 용을 새긴다. 비늘 수까지 정해져 있었다.', '열한 자루가 끝난 밤, 등잔 밑에서 마지막 칼을 보다가 비늘 한 장이 모자란 것을 알았다. 이미 담금질까지 마쳤다. 내관은 내일 아침에 온다.'],
     opts: c => [
       ck('tell', '아침에 내관에게 그 비늘을 짚어 보인다', '성품', 58,
