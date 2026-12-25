@@ -1315,7 +1315,20 @@ function counterpart(P, age) {
   return { f: x, role: `${x.n}의 ${GEN_NAME[g]}`, gen: g, age: age != null ? age : Math.max(12, P.age - 2 + Math.floor(P.R() * 5)) };
 }
 LIFE.counterpart = counterpart;
+const REGULAR_ROLE = /^(?:객잔 주인|주막 주모|주모|약방 주인|약방 할아버지|대장장이|대장간 주인|서당 훈장|훈장|촌장|마을 촌장|포두|관아의 포두|지현|전당포 주인|국숫집 주인|찻집 주인|기루 주인|기방 주인)$/;
 function makeNpc(P, role, d, opts = {}) {
+  // 한 고을의 붙박이 자리(객잔 주인·약방·대장간·훈장·촌장·포두·지현)는 그 고을에 한 사람이다. 같은 고을에서 다시 부르면 그 사람이 나온다(원장 L-A201)
+  // 내 세력의 바로 윗자리(「흑수방의 조장」)는 내가 그 자리에 있는 동안 한 사람이다. 상납·처벌·명령이 사건마다 새 얼굴에게서 오던 것(원장 L-A409)
+  if (!opts._reg && !opts.name && P.member && role) { const f = facDef(P.member.fid), lad = f && G.LADDER_OF(f);
+    if (f && lad && role.startsWith(f.n + '의 ')) { const seat = role.slice(f.n.length + 2), r = P.member.rank || 0, i = lad.indexOf(seat);
+      if (i > r && i <= r + 2) { const reg = P.regulars || (P.regulars = {}), key = 'up|' + f.id + '|' + r + '|' + seat, n0 = reg[key];
+        if (n0 && n0.alive !== false && !n0.jail && !n0.gone && n0.fid === f.id) return n0;
+        const n = makeNpc(P, role, d, Object.assign({}, opts, { _reg: 1 })); n.fid = n.fid || f.id; n.org = n.org || f.n; reg[key] = n; return n; } } }
+  if (!opts._reg && !opts.name && !opts.fac && !opts.band && P.place && REGULAR_ROLE.test(role || '')) {
+    const reg = P.regulars || (P.regulars = {}), key = P.place + '|' + role, n0 = reg[key];
+    if (n0 && n0.alive !== false && !n0.jail && !n0.gone) return n0;
+    const n = makeNpc(P, role, d, Object.assign({}, opts, { _reg: 1 })); n.home = n.home || P.place; reg[key] = n; return n;
+  }
   { const fk = Object.keys(G.FOREIGN_FAC).find(k => (role || '').includes(k) || (opts.fac && opts.fac.n === k)); if (fk && !opts.name) { const sx = opts.sex || (P.R() < 0.85 ? 'm' : 'f'); opts = Object.assign({}, opts, { sex: sx, name: NAMER.foreign(P.R, fk, sx, nm => nameTaken(P, nm)) }); } }
   if (!opts.sex && /(?:^| )(?:사제|형님)$/.test(role || '')) opts = { ...opts, sex: 'm' }; else if (opts.sex) role = sibBySex(role, opts.sex); // 「사제 옥화」가 여자였다
   if(!opts.sex&&/하녀|시녀|기녀|누이|아가씨|규수|처녀/.test(role||''))opts={...opts,sex:'f'};
@@ -1696,8 +1709,8 @@ function* fight(P, n, opts = {}) {
   // 극품·천품 오성은 맞서 본 초식을 눈으로 익힌다. 사문이 있는 상대의 무공 가운데 내 경지로 감당할 만한 것 하나(두 해에 한 번)
   { const q = aptTop(P.apt.오성 ?? 50), fid = n.fid || (n.org && facIdByName(P, n.org));
     if (q < 0.01 && fid && !kid && P.age >= 8 && !(P.flags.sightY > P.year - 2) && P.R() < (q < 0.001 ? 0.35 : 0.12)) {
-      const d = factionArt(P, fid, Math.min(COMMON_GRADE[n.realm] ?? 1, (COMMON_GRADE[P.realm] ?? 0) + 1));
-      if (d) { P.flags.sightY = P.year; learn(P, d, '맞서 본 초식을 눈으로 익혔다'); say(P, `${J(n.name, '이가')} 펼친 초식이 싸움이 끝난 뒤에도 눈앞에서 이어졌다. 그날 밤 혼자 그 길을 되짚어 보니 손이 먼저 따라갔다 — 「${d.n}」.`, 'big'); }
+      const d = factionArt(P, fid, Math.min(COMMON_GRADE[n.realm] ?? 1, (COMMON_GRADE[P.realm] ?? 0) + 1), '공격', a => a.k !== '심법' && a.k !== '내공'); /* 눈으로 보는 것은 초식뿐이다. 심법의 운기는 보고 익히지 못한다(원장 L-A153) */
+      if (d && d.k !== '심법') { P.flags.sightY = P.year; learn(P, d, '맞서 본 초식을 눈으로 익혔다'); say(P, `${J(n.name, '이가')} 펼친 초식이 싸움이 끝난 뒤에도 눈앞에서 이어졌다. 그날 밤 혼자 그 길을 되짚어 보니 손이 먼저 따라갔다 — 「${d.n}」.`, 'big'); }
     } }
   if (win) { P.wins++; if (n.realm > P.realm) { P.upsets++; addAch(P, '하극상'); } if (!opts.spar) addAch(P, '첫 승'); if (res === '동귀어진') addAch(P, '동귀어진'); if (n.realm > n.shown) addAch(P, '숨은 고수를 만나다'); }
   if (!opts.spar) {
@@ -3748,6 +3761,7 @@ function tplOk(P, t) {
   if (!premiseOk(P, t)) return false;
   if(LIFE.CONT&&!LIFE.CONT.allowed(P,t))return false;
   if (t.need && t.need.start && !t.need.start.includes(P.v2 && P.v2.start)) return false; // 그 출신의 집에서만 일어나는 일(data/homekid.js)
+  if (t.need && t.need.start && P.place && P.place !== P.home && !(LIFE.AB && LIFE.AB.atHome(P))) return false; // 집을 떠나 있으면 그 집의 일은 오지 않는다. 종남산에 있는데 무창 부두 일이 오던 것(원장 L-A192)
   if (!pastTieOk(P, t)) return false;
   { const dk = disKind(t); if (dk && (P.flags.dis || []).some(d => d.y === P.year && d.pl === P.place && (d.k === dk || (d.k !== '역병' && dk !== '역병')))) return false; } // 같은 해 같은 고을에 재난을 또 새로 깔지 않는다: 홍수 사건 둘, 홍수와 가뭄이 한 해에 겹치지 않는다(원장 L-A315)
   if (LIFE.KIDFIT && LIFE.KIDFIT.gbHome && GB_STREET.test(t.id) && LIFE.KIDFIT.gbHome(P)) return false; // 집에서 식구와 사는 개방 제자(정의파)에게 걸식·동냥 자리 다툼은 오지 않는다(원장 L-A247)
@@ -4047,6 +4061,7 @@ function scene(P, facts, npc) {
   }
   // 한자리에서 눈에 들어오는 것은 둘까지. 셋 넷이 한꺼번에 서면 장면이 아니라 조사 기록이 된다. 길을 여는 단서를 먼저 남긴다
   if (clue.length > 2) for (const c of clue.slice().sort((a, b) => !!b.open - !!a.open).slice(2)) { out.splice(out.indexOf(c.t), 1); if (c.open) seen.delete(c.open); }
+  P._clueKept = clue.filter(c => c.open && seen.has(c.open)).map(c => c.open); // 본 단서가 결과까지 남는다(원장 L-A451)
   return out.join(' ');
 }
 LIFE.scene = scene;
@@ -4471,6 +4486,10 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
   if (stage === '실패' || stage === '대실패') eff = tameHurt(P, t, c, stage, eff, ov && ov.t);
   // 결과는 한 경로로(v3 감사 2026-12-15: 한 번 진 싸움에 상처 줄이 둘): 싸움 판이 이미 상처를 남겼으면 사건 결과표의 상처는 겹쳐 적지 않는다
   if (c.c === '싸움' && P._woundMark != null) { const now = (P.wounds || []).length + ':' + (P.wounds || []).reduce((a, w) => a + (w.left || 0), 0); if (now !== P._woundMark) eff = eff.filter(e => !/^hurt:/.test(String(e))); P._woundMark = null; }
+  // 단서를 보고도 그 길을 고르지 않았으면 본 것이 어떻게 남았는지 한 줄 적는다. 단서를 본 사람과 못 본 사람의 결과가 같던 것(원장 L-A451)
+  { const kept = P._clueKept; P._clueKept = null;
+    if (kept && kept.length && P.alive && !String(c.need || '').startsWith('seen:') && c.c !== '싸움' && (t.ch || []).some(x => kept.some(k => x.need === 'seen:' + k))) {
+      say(P, pk(P, ['눈여겨본 것은 끝내 입에 올리지 않았다. 그 일은 그 자리에 묻혔다.', '본 것을 말하지 않고 넘어갔다. 뒤에 그 일이 떠오를 때마다 마음 한구석이 걸렸다.', '알아챈 것이 있었지만 짚지 않았다. 그것이 옳았는지는 끝내 알 수 없었다.']), 'muted', month); } }
   if (allyNpc) { yield* applyFx(P, eff.filter(e => /^bond/.test(e)), allyNpc, t); eff = eff.filter(e => !/^bond/.test(e)); }
   {const prior=P._injuryText;P._injuryText=ov?.t||null;try{yield* applyFx(P,eff,npc,t);}finally{P._injuryText=prior;}}
   P.fxWhy = null;
