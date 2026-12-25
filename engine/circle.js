@@ -13,7 +13,7 @@ const I = () => LIFE._in;
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
 const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
-const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
+const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + d)); };
 const has = (n, r) => (n.rels || []).some(x => (Array.isArray(r) ? r : [r]).includes(x));
 const alive = n => n && n.alive !== false && !n.missing && !n.captive && !n.gone;
 const fac = P => P.member ? I().facDef(P.member.fid) : null;
@@ -31,7 +31,7 @@ const sinceSeen = (P, n) => P.year - (n.seenY ?? n.since ?? P.year);
 // 내 처지: 산문에 매였는가(어떤 꼴의 사문인가), 떠도는가, 그 밖인가
 function myPlace(P) {
   if (P.flags.roamUntil > P.year) return { k: 'roam' };
-  if (I().settledIn(P)) { const f = fac(P), key = LIFE.ORG ? LIFE.ORG.formKey(f) : 'mid'; return { k: 'sect', f, key, monk: f.rel === '불' }; }
+  if (I().settledIn(P)) { const f = fac(P), key = LIFE.ORG ? LIFE.ORG.formKey(f) : 'mid'; return { k: 'sect', f, key, monk: f.rel === '불' && LIFE.ordained(P) }; } // 혼인한 몸에는 출가 줄을 붙이지 않는다(원장 L-A238)
   return { k: 'free' };
 }
 // 집과의 연락: 사문의 꼴이 정한다(출가·마교·사파는 끊고, 큰 산문은 서신, 산채는 드문 서신)
@@ -96,8 +96,9 @@ function awayYear(P) {
     } else if (has(n, ['아버지', '어머니']) && isFam(n)) {
       if (!n.aged && a >= 60 && P.R() < 0.3) { n.aged = P.year; t = `${kin(P, n)}의 ${pk(P, ['허리가 굽고 머리가 하얗게 셌다', '눈이 어두워져 서신을 남이 대신 읽어 준다', '걸음이 느려져 장에도 잘 못 나간다'])}`; }
     } else if (has(n, FRIEND)) {
-      if (!n.wed && a >= 18 && a <= 35 && P.R() < 0.10) { n.wed = P.year; t = `${J(n.name, '이가')} 장가를 들었다`.replace('장가를 들었다', n.sex === 'f' ? '시집을 갔다' : '장가를 들었다'); }
-      else if (P.R() < 0.08) { const to = i.nearPlace(P, 200); if (to && to !== n.home) { n.home = to; t = `${J(n.name, '이가')} ${J(i.placeName(to), '으로')} 떠났다`; } }
+      const vow = /스님|대사|선사|비구니|사태|도사|진인|도장|노승|승려/.test(n.role || ''), tied = !!n.fid; // 출가한 벗은 혼인하지 않고, 문파·세가·세력에 몸담은 벗은 까닭 없이 고장을 떠나지 않는다(원장 L-A310)
+      if (!n.wed && !vow && a >= 18 && a <= 35 && P.R() < 0.10) { n.wed = P.year; t = `${J(n.name, '이가')} 장가를 들었다`.replace('장가를 들었다', n.sex === 'f' ? '시집을 갔다' : '장가를 들었다'); }
+      else if (!tied && P.R() < 0.08) { const to = i.nearPlace(P, 200); if (to && to !== n.home) { n.home = to; t = `${J(n.name, '이가')} ${J(i.placeName(to), '으로')} 떠났다`; } }
     }
     if (!t) continue;
     if (n.contact === 'letter' && P.R() < letterRate(me)) say(P, `서신이 왔다. ${t}.`, 'muted');
@@ -203,7 +204,7 @@ function newPeer(P, f) {
 }
 function* daeje(P) {
   const m = P.member, f = fac(P);
-  if (P.flags.daeje || !DAE_OK(P) || P.age < 18 || P.age > 35 || (m.rank || 0) < 2 || m.disc === '대제자' || P.R() >= 0.10) return false;
+  if (P.flags.daeje || !DAE_OK(P) || P.age < 18 || P.age > 35 || (m.rank || 0) < 2 || m.disc === '대제자' || P.realm < 3 || P.R() >= 0.2) return false; // 다음 장문인이 될 사람이라 일류부터 물망에 오른다(2026-12-25)
   const rv = rivalFor(P, f), rel = rv.rels.find(r => SIB.includes(r)) || '사형';
   const i = I(), fs = LIFE.fameName ? LIFE.fameName(P).fs : 0;
   const per = (rv.realm || 0) > P.realm ? '실력은 한 수 위였다.' : (rv.realm || 0) < P.realm ? '실력은 내가 앞섰지만, 아래 사제들이 따르는 쪽은 저쪽이었다.' : '실력도 인망도 엇비슷했다.';
@@ -363,13 +364,14 @@ const CW = { near: '곁에 있다', visit: '오간다', letter: '서신만 오�
 C.contactText = function (P, n) {
   if (!n || !n.contact || n.alive === false) return '';
   const y = sinceSeen(P, n);
-  return CW[n.contact] + (n.contact !== 'near' && y >= 1 ? ` · ${y}년째 못 봄` : '');
+  return CW[n.contact] + (n.contact !== 'near' && y >= 1 ? ` · ${LIFE.yearsWord(y)}째 못 봄` : '');
 };
 C.status = function (P) {
   const out = [], g = P.flags.group, d = P.flags.daeje, f = fac(P);
   if (g && g.n) { const names = P.bonds.filter(n => g.ids.includes(n.id) && n.alive !== false).map(n => n.name); out.push(`「${g.n}」: 나, ${names.join(', ')}`); }
   else if (g && g.gone) out.push(`「${g.gone}」: 이제는 불리지 않는 이름`);
   if (d && f) { if (d.me && P.member && P.member.disc === '대제자') out.push(`${f.n}의 대제자: 나`); else if (d.id != null) { const rv = P.bonds.find(b => b.id === d.id); if (rv) out.push(`${f.n}의 대제자: ${rv.name}`); } }
+  { const h = P.flags.heir, w = LIFE.HEIR && f && LIFE.HEIR.word(f); if (h && w && h.fid === f.id && f.lad !== 'sect') { const rv = h.id != null && P.bonds.find(b => b.id === h.id); if (h.me || rv) out.push(`${f.n}의 ${w}: ${h.me ? '나' : rv.name}`); } }
   return out;
 };
 C._t = { myPlace, stateOf, famState, shortName, wordOf, groupName, homecoming, festival, oldFriend, daeje, daejeAfter, groupYear, groupAfter, compBack };

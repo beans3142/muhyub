@@ -42,27 +42,21 @@ window.BOUT_LOG = [];
 const boutLog = x => { const t = String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (t && window.BOUT_LOG[window.BOUT_LOG.length - 1] !== t) window.BOUT_LOG.push(t); };
 function lead(text) { boutLog(text); const l = $('#lead'); l.classList.toggle('on', false); void l.offsetWidth; l.textContent = text; if (text) l.classList.add('on'); }
 
-// 2026-12-15 사용자: 싸움 글이 읽기 어렵다. 맞은 자리 곁에 뜨던 글은 오른쪽 끝에서 잘리고 한 줄이 1초 남짓이었다.
-// → 데스크톱은 왼쪽 위 고정 칸에 위에서부터 쌓는다. 새 줄은 밝게, 지난 두 줄은 흐리게 남긴다. 머무는 시간은 글 길이를 따른다
+// 싸움 글은 아래 판 한곳에 쌓인다(대개편 5-3): 지난 줄은 흐리게(#told), 방금 일은 또렷이(#tell), 지금 형세(#lead), 내 몸(#breath). 머무는 시간은 글 길이를 따른다
 const readMs = t => Math.max(1500, Math.min(4200, 600 + 70 * String(t || '').length));
-function logLine(text, cls) {
-  let g = $('#glog'); if (!g) { g = document.createElement('div'); g.id = 'glog'; document.body.appendChild(g); }
-  const p = document.createElement('p'); p.className = 'gl ' + (cls || ''); p.textContent = text; g.appendChild(p);
-  while (g.children.length > 3) g.removeChild(g.firstChild);
-  [...g.children].forEach((c, i, a) => c.classList.toggle('old', i < a.length - 1));
-}
-// 결과 문장: 그 빛이 있던 자리 곁
 function say(text, at, cls) {
   boutLog(text);
-  if (innerWidth > 760) { logLine(text, cls); return; }
-  const t = $('#tell'), [x, y] = spot(at), mob = innerWidth <= 760;
+  const t = $('#tell'); $('#told').textContent = t.textContent;
   t.className = 'tell'; t.textContent = text; void t.offsetWidth;
-  if (mob) { t.classList.add('mid'); t.style.setProperty('--ty', Math.max(64, Math.min(innerHeight - 140, y - 54)) + 'px'); }
-  else { const left = AT[at].x < 50; t.classList.add(left ? 'left' : 'right'); t.style.setProperty('--tx', (left ? x - 64 : x + 64) + 'px'); t.style.setProperty('--ty', (y - 16) + 'px'); }
   if (cls) t.classList.add(cls);
   t.classList.add('on');
 }
 const hush = () => $('#tell').classList.toggle('on', false);
+// 첫 싸움에 한 번만 뜨는 안내. 첫 수를 고르면 사라진다
+const GUIDE_KEY = 'muhyub.boutGuide';
+function guideShow() { let seen = false; try { seen = localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) { } if (seen || $('.guide')) return;
+  const p = document.createElement('p'); p.className = 'guide'; p.textContent = innerWidth > 760 ? '상대 몸에 맺힌 빛이 내가 둘 수 있는 수다. 빛이나 빛에 이어진 글을 누르면 그 수로 움직인다.' : '아래에 적힌 수 가운데 하나를 누르면 그 수로 움직인다.'; $('#words').insertBefore(p, $('#labels')); }
+function guideDone() { const p = $('.guide'); if (!p) return; p.remove(); try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) { } }
 
 // 찰나: 시간이 멎고 빛이 하나씩 맺힌다
 async function moment() {
@@ -76,44 +70,33 @@ async function moment() {
     b.setAttribute('aria-label', L.name);
     const lab = document.createElement('div'); lab.className = 'label'; lab.style.setProperty('--d', i * 160 + 120 + 'ms');
     lab.innerHTML = (L.art ? `<em>${L.art}</em>` : '') + `<b>${L.name}</b><small>${L.sub}</small>`;
-    lab.classList.add('box'); lab.dataset.i = i;
-    const hot = on => { if (busy) return; b.classList.toggle('hot', on); lab.classList.toggle('hot', on); box.classList.toggle('aim', on); labels.classList.toggle('aim', on); const ln = document.querySelector(`#leads path[data-i="${i}"]`); ln && ln.classList.toggle('hot', on); document.querySelector('#leads').classList.toggle('aim', on); };
-    for (const el of [b, lab]) { el.addEventListener('mouseenter', () => hot(true)); el.addEventListener('mouseleave', () => hot(false)); el.addEventListener('click', () => {
-      // 폰: 상자는 한 줄 이름만 보이고, 한 번 누르면 풀이가 펼쳐지며, 한 번 더 누르면 고른다(상자 일곱이 인물을 덮지 않게)
-      if (innerWidth <= 760 && !lab.classList.contains('armed')) { for (const x of labels.children) x.classList.remove('armed', 'hot'); for (const x of box.children) x.classList.remove('hot'); document.querySelectorAll('#leads path').forEach(x => x.classList.remove('hot')); lab.classList.add('armed'); hot(true); layoutBoxes(S); return; }
-      pick(L, b, lab);
-    }); }
+    lab.dataset.i = i;
+    const hot = on => { if (busy) return; b.classList.toggle('hot', on); lab.classList.toggle('hot', on); box.classList.toggle('aim', on); labels.classList.toggle('aim', on); const ln = document.querySelector(`#leads path[data-i="${i}"]`); if (ln) { ln.classList.toggle('hot', on); $('#leads').classList.toggle('aim', on); } };
+    for (const el of [b, lab]) { el.addEventListener('mouseenter', () => hot(true)); el.addEventListener('mouseleave', () => hot(false)); el.addEventListener('click', () => pick(L, b, lab)); }
     b.addEventListener('focus', () => hot(true)); b.addEventListener('blur', () => hot(false));
     box.appendChild(b); labels.appendChild(lab);
   });
-  layoutBoxes(S);
+  guideShow(); layoutBoxes(S);
   busy = false;
 }
-// 선택지 상자(2026-12-14 사용자 스케치): 빛은 몸 위에 그대로 두고, 글은 양옆 칸의 상자에 모아 빛과 선으로 잇는다. 글이 그림 위에 흩어지거나 서로 겹치지 않는다
+// 선택지 상자(2026-12-14 사용자 스케치): 빛은 몸 위에 그대로 두고, 글은 양옆 칸의 상자에 모아 빛과 선으로 잇는다. 폰에서는 아래 판 안에 줄로 놓이므로(gan.css) 자리를 재지 않는다
 function layoutBoxes(S) {
-  const mob = innerWidth <= 760, W = innerWidth, H = innerHeight, labs = [...$('#labels').children];
-  // 폰: 빛이 맺힌 가운데 띠를 비우고 양옆에만 상자를 둔다(상자가 빛을 덮지 않게)
-  const gx = S.lights.map(L => spot(L.at)[0]), gl = Math.min(...gx) - 20, gr = Math.max(...gx) + 20;
-  const colWs = mob ? { l: Math.max(112, Math.min(180, Math.floor(gl - 10))), r: Math.max(112, Math.min(180, Math.floor(W - 10 - gr))) } : null;
-  const colW = mob ? Math.max(colWs.l, colWs.r) : Math.min(380, Math.floor(W * .27));
-  const colX = { l: mob ? 10 : Math.round(W * .03), r: mob ? W - 10 - colWs.r : Math.round(W * .97) - colW };
-  const lr = $('#lead').getBoundingClientRect(), leadBottom = $('#lead').textContent ? lr.bottom + 14 : 70;
-  const roof = { l: leadBottom, r: mob ? leadBottom : 176 }, floor = H - 72;
-  const items = labs.map((lab, k) => { const L = S.lights[k], [x, y] = spot(L.at); return { lab, x, y, side: mob ? (x < W / 2 ? 'l' : 'r') : (AT[L.at].x < 50 ? 'l' : 'r') }; });
+  if (innerWidth <= 760) return;
+  const W = innerWidth, H = innerHeight, labs = [...$('#labels').children];
+  const colW = Math.min(360, Math.floor(W * .27)), colX = { l: Math.round(W * .03), r: Math.round(W * .97) - colW };
+  const roof = 76, floor = $('#words').getBoundingClientRect().top - 14;
+  const items = labs.map((lab, k) => { const L = S.lights[k], [x, y] = spot(L.at); return { lab, x, y, side: AT[L.at].x < 50 ? 'l' : 'r' }; });
   // 한쪽에 너무 몰리면 가운데에 가까운 것부터 건너편으로 옮긴다
   for (let g = 0; g < 8; g++) {
-    const nl = items.filter(t => t.side === 'l').length, nr = items.length - nl; if (Math.abs(nl - nr) <= (mob ? 1 : 2)) break;
+    const nl = items.filter(t => t.side === 'l').length, nr = items.length - nl; if (Math.abs(nl - nr) <= 1) break;
     const from = nl > nr ? 'l' : 'r', mv = items.filter(t => t.side === from).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0]; mv.side = from === 'l' ? 'r' : 'l';
   }
   for (const side of ['l', 'r']) {
     const col = items.filter(t => t.side === side).sort((a, b) => a.y - b.y);
-    let bottom = roof[side] - 8;
-    for (const t of col) { t.lab.style.left = colX[side] + 'px'; t.lab.style.right = ''; t.lab.style.width = (mob ? colWs[side] : colW) + 'px'; t.lab.classList.toggle('to-l', side === 'l'); t.lab.classList.toggle('to-r', side === 'r'); let top = Math.max(t.y - 22, bottom + 8);
-      // 그래도 상자 가로 폭 안에 빛이 들면 그 빛 아래로 내린다
-      if (mob) { const x0 = colX[side], x1 = x0 + colWs[side], h = t.lab.offsetHeight; for (const [qx, qy] of S.lights.map(L => spot(L.at))) if (qx + 12 > x0 && qx - 12 < x1 && qy + 12 > top && qy - 12 < top + h) top = qy + 16; }
-      t.lab.style.top = top + 'px'; bottom = top + t.lab.offsetHeight; }
-    const over = bottom - floor, room = col.length ? parseFloat(col[0].lab.style.top) - roof[side] : 0;
-    if (over > 0) for (const t of col) t.lab.style.top = (parseFloat(t.lab.style.top) - Math.min(over, room)) + 'px';
+    let bottom = roof - 10;
+    for (const t of col) { t.lab.style.left = colX[side] + 'px'; t.lab.style.width = colW + 'px'; const top = Math.max(t.y - 26, bottom + 10); t.lab.style.top = top + 'px'; bottom = top + t.lab.offsetHeight; }
+    // 아래 판에 닿으면 밑에서부터 위로 밀어 올린다
+    let lim = floor; for (const t of col.slice().reverse()) { const top = Math.max(roof, Math.min(parseFloat(t.lab.style.top), lim - t.lab.offsetHeight)); t.lab.style.top = top + 'px'; lim = top - 10; }
   }
   // 빛에서 상자로 잇는 선
   let svg = $('#leads'); if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'leads'; document.body.appendChild(svg); }
@@ -124,7 +107,7 @@ function layoutBoxes(S) {
 
 async function pick(L, b, lab) {
   if (busy || paused) return; busy = true;
-  b.classList.add('chosen'); lab.classList.add('chosen');
+  guideDone(); b.classList.add('chosen'); lab.classList.add('chosen');
   $('#glints').classList.add('gone'); $('#labels').classList.add('gone'); $('#leads') && $('#leads').classList.add('gone'); lead('');
   const [x, y] = spot(L.at);
   await wait(420);                                   // 정적
@@ -291,7 +274,7 @@ if (C || LIVE) {
       if (ins && e.who === 'me' && window.WAKE) await Promise.race([window.WAKE(e), wait(7000)]); // 깨달음 연출(시간이 멎고 묘리 글자가 맺힌다). 연출이 끝을 알리지 못해도 싸움은 이어진다
       breathNow(); say(line, at || 'torso', ins ? 'insight' : e.k === 'grasp' ? 'grasp' : e.k === 'fall' ? 'done' : e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k) ? 'hurt' : e.k === 'hit' ? 'gap' : 'done');
       // 자동 전투도 읽을 시간은 같다(배속 단추로만 빨라진다). 깨달음은 더 오래
-      await wait(Math.max(readMs(line), e.k === 'fall' ? 2600 : 0, ins ? 3400 : 0)); if (innerWidth <= 760) hush(); await wait(200);
+      await wait(Math.max(readMs(line), e.k === 'fall' ? 2600 : 0, ins ? 3400 : 0)); hush(); await wait(200);
     }
   }
   // 찰나 하나: 빛을 짚을 때까지 기다린다
@@ -308,7 +291,7 @@ if (C || LIVE) {
   // 원래 pick()의 연출(정적·섬광)은 판정기 결과로 대신한다
   pick = async function (L, b, lab) {
     if (busy || paused || !pickHook) return; busy = true;
-    b.classList.add('chosen'); lab.classList.add('chosen');
+    guideDone(); b.classList.add('chosen'); lab.classList.add('chosen');
     $('#glints').classList.add('gone'); $('#labels').classList.add('gone'); $('#leads') && $('#leads').classList.add('gone'); lead('');
     await wait(420);
     document.body.classList.toggle('frozen', false);
@@ -317,7 +300,7 @@ if (C || LIVE) {
     const r = pickHook; pickHook = null; window.BOUT_COMMAND=null; r(L);
   };
 // 빛을 고르는 중에 자동 전투를 켜면 그 찰나도 판정기에 맡긴다(2026-12-14: 막기 차례에 자동을 켜면 싸움이 그대로 멈췄다)
-function autoResolve() { if (!pickHook || busy || !B || B.over) return; busy = true; const r = pickHook; pickHook = null; window.BOUT_COMMAND = null; document.body.classList.remove('frozen', 'defend'); $('#foe').classList.remove('near'); $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#leads') && ($('#leads').innerHTML = ''); lead(''); r({ auto: true, at: 'torso' }); }
+function autoResolve() { if (!pickHook || busy || !B || B.over) return; guideDone(); busy = true; const r = pickHook; pickHook = null; window.BOUT_COMMAND = null; document.body.classList.remove('frozen', 'defend'); $('#foe').classList.remove('near'); $('#glints').innerHTML = ''; $('#labels').innerHTML = ''; $('#leads') && ($('#leads').innerHTML = ''); lead(''); r({ auto: true, at: 'torso' }); }
 window.BOUT_AUTO_NOW = autoResolve;
   const josa = (w, a, b) => { const c = (w || '').charCodeAt((w || '').length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
   const autoMe = ['내가 먼저 파고든다.', '틈을 보고 칼을 낸다.', '숨을 고르고 다시 들어간다.', '발을 바꿔 옆으로 돈다.'], autoFoe = ['들어온다.', '칼을 돌려 다시 온다.', '거리를 좁힌다.', '빈틈을 노린다.'];

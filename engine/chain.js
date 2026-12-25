@@ -74,12 +74,13 @@ C.month = function* (P, mo) {
     if (P.hurt < 2 && !P.closed) { /* 앓는 사이 문을 걸었으면 문을 열고 나올 때까지 접어 둔다(2026-12-08) */ S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다
       if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }
-      else if (S.until && now(P) > S.until) { /* 앓는 사이 때를 놓쳤다: 다시 오르지 않고 아래에서 끝낸다 */ }
+      else if (S.until && now(P) > S.until && S.step === (D.first || Object.keys(D.steps || {})[0])) { /* 앓는 사이 때를 놓쳤다: 다시 오르지 않고 아래에서 끝낸다 */ }
       else if (D.resume) { const go = D.resume(P, S, I()); if (go) S.step = go; }
       else I().say(P, `몸이 나았다. ${LIFE.agoText ? LIFE.agoText(P, Math.floor(S.since / 12), S.since % 12) : ''} 시작한 일을 다시 이어 갔다.`, 'recall', mo); }
     return;
   }
-  if (S.until && now(P) > S.until) { yield* end(P, S, { t: D.late || '너무 늦었다. 누군가 먼저 끝을 보았다는 소식이 들렸다.', quit: !!D.lateQuit }); return; }
+  // 기한은 아직 첫걸음일 때만 닫는다. 흉적을 잡아 놓고 상금 장면을 기다리는 사이 「다른 사냥꾼 손에 잡혔다」가 뜨지 않게(원장 L-A456)
+  if (S.until && now(P) > S.until && S.step === (D.first || Object.keys(D.steps || {})[0])) { yield* end(P, S, { t: D.late || '너무 늦었다. 누군가 먼저 끝을 보았다는 소식이 들렸다.', quit: !!D.lateQuit }); return; }
   // 2026-12-08: 옥에 갇히거나 붙잡혀 간 몸으로는 이야기를 이어 갈 수 없다(옥중에서 현상금 사냥이 계속 돌았다).
   // 풀려날 때까지 기다리고, 반년을 넘기면 그사이 일이 흩어진 것으로 접는다
   if (P.jail || P.captivity) {
@@ -212,7 +213,7 @@ function* end(P, S, o) {
   if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, fillS(P, S, S.v.rank));
   if (S.v.unit && !o.keepUnit) i.say(P, S.v.oathed ? `나머지 ${LIFE.menWord(S.v.unit)}은 저마다 제 자리로 돌아갔다.` : `일이 끝나자 함께하던 ${LIFE.menWord(S.v.unit)}도 제 갈 길로 흩어졌다.`, 'muted'); // 따르게 된 이들을 빼고 남은 수라는 것이 읽히게(2026-12-09 QA: 13명 남았는데 5명이 흩어졌다)
   if (D.onEnd) D.onEnd(P, S, i, o);
-  if (S.v.site && LIFE.WGL) LIFE.WGL.ended(P, S.v.site, S.v.site0, !!o.quit); // 세계에 배치된 영물·영초를 쫓은 이야기였다(engine/worldlife.js)
+  if (S.v.site && LIFE.WGL) LIFE.WGL.ended(P, S.v.site, S.v.site0, !!o.quit, !!(D.prize && (S.step === D.prize || (S.log || []).includes(D.prize)))); // 물건을 손에 쥔 단계(D.prize)까지 갔으면 먹었든 팔았든 드렸든 내가 거둔 것이다(원장 L-A475) // 세계에 배치된 영물·영초를 쫓은 이야기였다(engine/worldlife.js)
   if (!o.quit && !D.arc) { i.addAch(P, '이야기의 끝: ' + D.n); P.events.push(`${P.age}세에 「${D.n}」${I().J(D.n, '을를').slice(-1)} 끝까지 갔다`); }
   P.chain = null;
 }

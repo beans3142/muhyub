@@ -119,20 +119,16 @@ V2.taxOf = function (v, P) {
   return out;
 };
 // ---------- 4. 무게: 뽑기 가중치와 붐비는 해 ----------
-const busyN = P => (P._askN && P._askN.y === P.year ? P._askN.n : 0);
 LIFE.EVX = {
   // 사건 틀 가중치: 연관이 짙을수록 더 자주, 누구에게나 오는 일은 덜. 큰 사건 언저리(전조·현장·여파)에는 전란에 닿는 사건이 더 자주
   tplW(P, t) {
     // 싸움이 걸린 틀은 연관으로 더 뽑지 않는다(2026-12-13 게이트: 연관 가중을 싸움 틀에도 주니 서른 전에 죽는 생이 17/36에서 21/36으로 늘었다). 생사의 빈도는 경지·자리 쪽 규칙이 정한다
     const x = tplTax(t), fightT = x.fight; let w = fightT ? 1 : 1 + 0.3 * Math.min(4, x.strong);
-    if (x.rank <= 1 && busyN(P) >= 5) w *= 0.4;
+    if (x.rank <= 1 && !LIFE.DIR.room(P, 1)) w *= 0.4;
     if (x.war) { const wf = warFor(P); if (wf) w *= fightT ? 1.15 : wf.ph === '현장' ? 2.5 : 1.8; }
     if (looksTpl(t)) { const pm = P.apt?.풍모 ?? 50; w *= Math.max(0.5, Math.min(2, 1 + (pm - 55) / 45)); }
     return w;
   },
-  // 곁가지 칸(해마다 몇 번 꺼낼지 정하는 칸)은 무게에 따라 붐비는 해의 문턱이 다르다
-  SLOT_RANK: { incident: 2, single: 2, meet: 2, state: 3, scope: 3, mask: 3, match: 3, heir: 3, career: 3, fitJob: 3, fitBond: 3, sect: 3, life: 3 },
-  slotSkip(P, f, cap) { const r = this.SLOT_RANK[f] || 3, n = busyN(P); return r <= 1 ? n >= cap - 3 : r === 2 ? n >= cap - 1 : n >= cap; },
   tplTax, warFor,
   // ver 2 사건 틀의 조건(need): ph 전쟁과의 단계(전조·현장·여파), region 사는 지방, pm/pmMax 풍모, seat 소속 안의 자리(low·mid·high)
   tplOk(P, t) {

@@ -32,8 +32,8 @@ function lintLines(raw) {
       if (mh && /\[opts\]/.test(nx)) { const want = { 하나: 1, '두 가지': 2, '세 가지': 3, '네 가지': 4 }[mh[1]], got = nx.replace(/^.*\[opts\] /, '').split(' · ').slice(0, -1).length; /* 맨 끝은 늘 「하던 대로」나 그 소속의 일과(행동판) */ if (want !== got) bad.menu.push(`${i + 1}: 「${mh[1]}」인데 ${got}개 보임`); } }
     if (!line.trim() || SKIP.test(line) || i === 0) return;
     const t = line.replace(/^\d+월 /, '').replace(/^\[[a-z]+\] /, '');
-    // 연대(1490년)와 기록 머리의 나이는 내보내기 형식이라 뺀다. 그 밖의 숫자는 모두 센다
-    const nums = t.replace(/^\d{4}년, |\((\d{4})\)|\d{4}년 \d+월/g, '').match(/[^\s]*\d[^\s]*/g); if (nums && nums.some(x => !/^\(?\d+(성|층)|\d+년$/.test(x))) bad.num.push(`${i + 1}: ${nums.slice(0, 3).join(' ')} | ${t.slice(0, 80)}`);
+    // 기록 머리(== N세)는 내보내기 형식이라 위에서 뺐다. 그 밖의 숫자는 성·층·연대까지 모두 센다(2026-12-25)
+    const nums = t.match(/[^\s]*\d[^\s]*/g); if (nums) bad.num.push(`${i + 1}: ${nums.slice(0, 3).join(' ')} | ${t.slice(0, 80)}`);
     { const m = t.match(/[가-힣](며|서)(으로|로)\s(?=보낸|매달린|지낸)/); if (m) bad.part.push(`${i + 1}: ${m[0]} | ${t.slice(0, 100)}`); } // 어미 뒤 조사(「견디며로 보낸」)
     if (/\{[a-z?]|<\/?[a-z]|data-[a-z]+=|undefined|NaN|\[object/.test(t)) bad.tok.push(`${i + 1}: ${t.slice(0, 140)}`);
     for (const m of t.matchAll(/([가-힣])」([가-힣]{1,3})/g)) { const e = particleBad(m[1], m[2]); if (e) bad.part.push(`${i + 1}: ${e} | ${t.slice(Math.max(0, m.index - 30), m.index + 20)}`); }

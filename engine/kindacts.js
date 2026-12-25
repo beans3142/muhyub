@@ -79,7 +79,7 @@ KA.offers = function (P) {
       const ch = yield { ask: '청탁', text: `${J(n.name, '이가')} 밤에 찾아와 보자기를 풀었다. 은자가 반짝였다. 세금을 조금만 낮춰 달라는 말이었다.`, who: n, options: [['받는다', '재물. 들키면 곤장과 파직'], ['돌려보낸다', '손은 깨끗하다'], ['받고 위에 알린다', '공. 상인 쪽에 원한']] };
       if (ch === 0) { P.wealth += amt; P.align = Math.max(-100, (P.align || 0) - 3); if (P.R() < 0.2) { P.merit = Math.max(0, P.merit - 15); i.addFame(P, 20, 'infamy'); P.hurt = Math.max(P.hurt || 0, 1); say(`은자를 받았다. 석 달 뒤 감찰이 내려왔다. 곤장 스무 대를 맞았다. 그동안 쌓은 공은 장부에서 붉은 줄로 지워졌다.`, 'ng'); } else say(`은자를 받았다. ${J(n.name, '은는')} 고개를 깊이 숙이고 돌아갔다. 장부에는 아무것도 남지 않았다.`, 'muted'); }
       else if (ch === 1) { P.align = Math.min(100, (P.align || 0) + 2); say('보자기를 다시 묶어 돌려주었다. 상인은 머쓱하게 웃으며 나갔다. 문간에서 한 번 돌아보더니, 다른 집 등불이 켜진 쪽으로 걸어갔다.', 'ok'); }
-      else { P.merit += 6; i.meet(P, n, '원수'); say(`은자를 증좌로 삼아 위에 올렸다. ${J(n.name, '은는')} 끌려가며 나를 노려보았다.`, 'ok'); }
+      else { P.merit += 6; i.meet(P, n, '원수'); n.jail = P.year + 3; /* 끌려간 사람은 옥에 있다. 풀려나기 전에 「끝을 본다」가 뜨지 않는다(원장 L-A464) */ say(`은자를 증좌로 삼아 위에 올렸다. ${J(n.name, '은는')} 끌려가며 나를 노려보았다.`, 'ok'); }
     });
   }
   if (k === '방회') {

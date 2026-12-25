@@ -177,6 +177,7 @@ ES.ledger = function (P, gain, spend) {
     if ((it.k === 'shop' || it.k === 'tavern') && LIFE.ECON) mul *= LIFE.ECON.trade(P, it.r); // 물길이 막히면 점포에 놓을 것이 없다
     if (it.inc) gain(it.inc * mul, `${KN[it.k]}(${short(it)}) 수입`);
     if (s.fee) spend(s.fee, `${KN[it.k]} 자릿세`);
+    if (it.k === 'men' && it.up && (P.wealth || 0) < it.up) { s.unfed = P.year; s.loyal = (s.loyal || 0) - 1; } // 먹일 돈이 모자란 해는 가신의 마음이 돌아선다. 전에는 돈이 잘려도 뒤탈이 없었다(원장 L-I135)
     if (it.up) spend(it.up, `${KN[it.k]} 먹이고 입히는 값`);
   }
 };
@@ -299,8 +300,12 @@ function* follow(P, it) {
     return;
   }
   if (k === 'famine') {
-    const ten = i.makeNpc(P, '소작인 대표', [-3, -1]);
-    const ch = yield* ask(P, `${nm}의 흉년`, `올해 ${nm}에 가뭄이 들었다. 소작인 대표가 마름 ${J(it.mgr.name, '과와')} 함께 와서 엎드렸다. 소작료를 올해만 면해 달라고 한다. 이대로 다 내면 겨울을 못 넘긴다고 한다.`, [
+    // 고향 땅이면 어릴 적 동무가 대표로 올 수 있고, 소작 집에서 자란 나는 그 손을 알아본다(원장 L-I069)
+    const kid = P.place === P.home && P.bonds.find(b => b.alive !== false && !b.martial && !b.fid && (b.rels || []).some(r => /벗|동무/.test(r)) && b.home === P.home && (b.since == null || b.since <= P.year - P.age + 14));
+    const ten = kid || i.makeNpc(P, '소작인 대표', [-3, -1]);
+    const tenant = /소작|빈농/.test((P.origin || {}).n || '');
+    const meetL = kid ? ` 엎드린 사람이 고개를 들었을 때에야 알았다. ${kid.name}${J(kid.name, '이가').endsWith('이') ? '이었다' : '였다'}. 어릴 적 같이 개울에서 가재를 잡던 아이가 소작인들을 대신해 내 앞에 엎드려 있었다. "...이렇게 뵐 줄은 몰랐소."` : tenant ? ' 대표의 손을 보았다. 마디가 굵고 손톱 밑이 까맸다. 어릴 적 우리 아버지 손이 꼭 저랬다.' : '';
+    const ch = yield* ask(P, `${nm}의 흉년`, `올해 ${nm}에 가뭄이 들었다. 소작인 대표가 마름 ${J(it.mgr.name, '과와')} 함께 와서 엎드렸다. 소작료를 올해만 면해 달라고 한다. 이대로 다 내면 겨울을 못 넘긴다고 한다.${meetL}`, [
       ['올해 소작료를 면해 준다', '올해 이 땅에서 들어오는 돈은 없다'],
       ['반만 받는다', ''],
       ['정한 대로 받는다', '소작인들이 떠날지도 모른다'],
@@ -333,7 +338,7 @@ function* follow(P, it) {
   if (k === 'leave') {
     const n = Math.min(it.men, 1 + Math.floor(P.R() * 2));
     it.men -= n; i.loseMen(P, n); s.loyal = 0;
-    i.say(P, `어느 아침 가신 ${n === 1 ? '하나' : '둘'}의 자리가 비어 있었다. 부탁을 거절당한 일을 두고두고 곱씹었다고 한다. 남은 이들은 말이 없었다.`, 'ng', P.month);
+    i.say(P, `어느 아침 가신 ${n === 1 ? '하나' : '둘'}의 자리가 비어 있었다. ${s.unfed >= P.year - 1 ? '먹이고 입히는 값이 밀린 해를 견디지 못했다고 한다' : '부탁을 거절당한 일을 두고두고 곱씹었다고 한다'}. 남은 이들은 말이 없었다.`, 'ng', P.month);
     if (it.men <= 0) { it.lost = P.year; i.say(P, '그렇게 받은 가신이 모두 떠났다.', 'muted', P.month); }
   }
 }
@@ -342,12 +347,12 @@ function* follow(P, it) {
 ES.view = function (P) {
   return (P.estate || []).map(it => {
     const s = it.st || {}, bits = [];
-    bits.push(`${J(it.from, '이가')} ${it.y0}년에 내림(${it.why})`);
-    if (it.lost) bits.push(`${it.lost}년에 잃음`);
+    bits.push(`${J(it.from, '이가')} ${LIFE.whenWord(P, it.y0)} 내림(${it.why})`);
+    if (it.lost) bits.push(`${LIFE.whenWord(P, it.lost)} 잃음`);
     else {
       if (it.inc) bits.push(`한 해 ${I().money(it.inc)} 안팎`);
       if (it.up) bits.push(`한 해 ${I().money(it.up)} 듦`);
-      if (it.men) bits.push(`${it.men}명`);
+      if (it.men) bits.push(LIFE.menWord(it.men));
       bits.push(`${it.mgr.role} ${it.mgr.name}`);
       if (s.skim && s.skimSeen) bits.push('장궤가 빼돌림(눈감음)');
       if (s.fee) bits.push(`자릿세 ${I().money(s.fee)}`);

@@ -8,7 +8,7 @@ const show = process.argv[2], bad = new Set(), I = LIFE._in, MT = LIFE.MT, plain
 let P; for (let seed = 4001; seed < 4040; seed++) { // 스물네 살까지 산 사람을 하나 찾는다
   P = V2.create({ seed, start: V2.START_IDS[0] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0;
   while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && P.age >= 24) break; }
-const member0 = P.member; LIFE.gateIn = () => false;
+const member0 = P.member; LIFE.gateIn = () => false; LIFE.indoors = () => false; LIFE.door = () => true; LIFE.DIR.enter = () => ({ ok: true, free: true, tier: 4 }); LIFE.DIR.room = () => true; /* 이야기 감독의 자리와 산문의 문은 여기서 재지 않는다 */
 P.auto = false; P.wealth = 500; P.realm = 4; P.stage = 0; P.hurt = 0; P.wounds = [];
 LIFE.CONT.contact = () => 'visit'; LIFE.V3.canCast = () => true;
 const TEMPER = { 밝음: '짓궂다', 거침: '고집이 세다', 무뚝뚝: '무뚝뚝하다', 차가움: '차갑다', 여림: '수줍음이 많다', 욕심: '욕심이 많다' };

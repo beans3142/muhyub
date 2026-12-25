@@ -4,7 +4,7 @@
 // 그래서 배우는 동안 사문의 한 해를 정해진 순서로 돌린다.
 //  - 봄(삼월) 연례 점검: 고정 또래 셋과 함께 초식을 점검받는다. 순위와 「몇째 초식까지」가 나오고, 앞서면 다음 초식을 받는다
 //  - 가을(구월) 각·당 심사: 서각(비급을 두는 곳)과 정예대. 무엇을 하는 곳인지·조건·자리와 청한 사람 수를 보여 주고, 모자란 것을 말해 준다
-//  - 나머지 달의 곁가지 사건은 한 해 하나로 줄인다(engine/life.js 계획표에서 SY.prune)
+//  - 배우는 해의 곁가지 사건 수는 이야기 감독(engine/director.js)이 줄인다
 // 플레이어 글에는 숫자를 쓰지 않는다(AGENTS.md): 초식 단계·자리 수는 말로
 (function (G) {
   const LIFE = G.LIFE; if (!LIFE) return;
@@ -26,7 +26,8 @@
   const step = (P, a) => { if (!a || !a.def) return 0; const mx = I().artMax(a.def) || 12; return Math.max(1, Math.min(STEPS, Math.floor((a.sung || 0) / mx * STEPS + 0.0001) || 1)); };
   SY.stepText = (P, a) => a && a.def ? `「${a.def.n}」 ${ORD[step(P, a)]} 초식` : '';
   // 점검하는 무공: 아직 익히는 중인 공격 무공 가운데 등급이 가장 높은 것. 다 익혔으면 주무공
-  const examArt = P => { const X = I(), l = (P.arts || []).filter(a => a.def && !a.lock && (a.def.roles || [a.def.role]).includes('공격') && (a.sung || 0) < (X.artMax(a.def) || 12) - 0.01).sort((x, y) => X.gIdx(y.def.g) - X.gIdx(x.def.g) || (y.sung || 0) - (x.sung || 0)); return l[0] || X.mainArt(P); };
+  // 막 받은 무공(올해·지난해)은 아직 잣대로 삼지 않는다. 오래 익혀 온 것이 있으면 그것으로 견준다(원장 L-A374)
+  const examArt = P => { const X = I(), l0 = (P.arts || []).filter(a => a.def && !a.lock && (a.def.roles || [a.def.role]).includes('공격') && (a.sung || 0) < (X.artMax(a.def) || 12) - 0.01), old = l0.filter(a => a.year == null || a.year < P.year - 1), l = (old.length ? old : l0).sort((x, y) => X.gIdx(y.def.g) - X.gIdx(x.def.g) || (y.sung || 0) - (x.sung || 0)); return l[0] || X.mainArt(P); };
   const myScore = P => { const X = I(), a = examArt(P), mx = a ? X.artMax(a.def) || 12 : 12; return (a ? (a.sung || 0) / mx * 60 : 0) + (P.realm || 0) * 22 + (X.baseOf(P, '근골') + X.baseOf(P, '이해')) / 12 + Math.min(10, (P.age - 9) * 0.6); };
 
   // 고정 또래 셋: 같은 해에 들어온(또는 같은 또래의) 사형제. 점검 때마다 함께 견준다
@@ -54,13 +55,6 @@
     put(3, 'sy:exam'); put(9, 'sy:hall');
     return true;
   };
-  // 배우는 해에는 곁가지 칸(생애·상태·만남·제안·사문 사건…)을 한 해 하나만 남긴다
-  SY.prune = function (P, plan, side) {
-    const all = []; for (const k of Object.keys(plan)) plan[k].forEach((f, i) => { if (typeof f === 'string' && side.has(f)) all.push([k, f]); });
-    const keep = all.length ? all[Math.floor(P.R() * all.length)] : null;
-    for (const k of Object.keys(plan)) { let kept = false; plan[k] = plan[k].filter(f => { if (!(typeof f === 'string' && side.has(f))) return true; if (!kept && keep && keep[0] === k && keep[1] === f) { kept = true; return true; } return false; }); if (!plan[k].length) delete plan[k]; }
-  };
-
   SY.slot = function* (P, k, mo) { const f = facOf(P); if (!f || !SY.on(P)) return; if (k === 'exam') yield* exam(P, f, mo); else if (k === 'hall') yield* hall(P, f, mo); };
 
   // ── 봄 점검 ──
@@ -87,11 +81,11 @@
     }
     const order = list.map(n => ({ n, s: n.sk + (P.R() - 0.5) * 10 })).concat([{ me: true, s: me }]).sort((x, y) => y.s - x.s);
     const place = order.findIndex(x => x.me) + 1;
-    m.exams = (m.exams || 0) + 1; m.examPlace = place; m.examY = P.year;
+    m.exams = (m.exams || 0) + 1; m.examPlace = place; m.examY = P.year; m.examN = order.length; // 몇 사람 가운데의 자리인지 남긴다. 꼴찌를 사문 대표로 세우지 않는다(원장 L-A290)
     const top = order[0].me ? null : order[0].n;
     // 또래들의 자리(말로). 누가 앞질렀는지
     // 또래의 초식 단계는 내 단계에서 점수 차만큼 앞뒤로(같은 잣대로 견준다)
-    const meNow = myScore(P), myStep = step(P, a), mateStep = n => { let v = Math.max(1, Math.min(STEPS, Math.round(myStep + (n.sk - meNow) / 60 * STEPS))); if ((n.realm || 0) > (P.realm || 0)) v = Math.max(v, myStep); if (n.stpA === a.def.n) v = Math.max(v, n.stp || 1); n.stpA = a.def.n; return (n.stp = v); }; /* 또래의 초식은 뒤로 가지 않고, 나보다 경지가 높으면 나보다 뒤에 있지 않다(2026-12-16 정독: 일류에 오른 사제가 첫째 초식) */
+    const meNow = myScore(P), myStep = step(P, a), mateStep = n => { let v = Math.max(1, Math.min(STEPS, Math.round(myStep + (n.sk - meNow) / 60 * STEPS))); if ((n.realm || 0) > (P.realm || 0)) v = Math.max(v, myStep); if (n.stpA === a.def.n) v = Math.max(v, Math.min(STEPS, (n.stp || 1) + (n._d >= 5 && n.stpY !== P.year ? 1 : 0))); /* 또래도 제 속도로 한 해에 한 초식씩 나아간다. 내가 크게 앞서도 해마다 같은 줄이 되풀이되지 않게(원장 L-A297) */ if (n.sk < meNow && (n.realm || 0) <= (P.realm || 0)) v = Math.min(v, myStep); n.stpA = a.def.n; n.stpY = P.year; return (n.stp = v); }; /* 또래의 초식은 뒤로 가지 않고, 나보다 경지가 높으면 나보다 뒤에 있지 않다(2026-12-16 정독: 일류에 오른 사제가 첫째 초식) */
     const mateLine = list.map(n => `${J(n.name, '은는')} ${ORD[mateStep(n)]}`).join(', ');
     const passed = m.lastMe == null ? [] : list.filter(n => n.sk > meNow && (n.sk - n._d) <= m.lastMe).map(n => n.name);
     m.lastMe = meNow;
@@ -111,19 +105,27 @@
   }
 
   // ── 가을 각·당 심사 ──
+  // 자격은 한 곳에서: 심사 글과 다른 길(공적 열람·선발 사건)이 같은 줄을 읽는다(원장 L-A236)
+  const needOf = P => { const m = P.member; return {
+    arch: [[(m.rank || 0) >= 1, '평제자 이상이어야 한다'], [P.age >= 15, '열다섯이 넘어야 한다'], [(P.merit || 0) >= 40, '사문에 쌓은 공이 모자라다'], [(m.examTop || 0) >= 1, '봄 점검에서 한 번은 맨 앞에 서야 한다']],
+    squad: [[(P.realm || 0) >= 2, '이류에 이르러야 한다'], [P.age >= 17, '열일곱이 넘어야 한다'], [(m.examPlace || 9) <= 2 && m.examY === P.year, '올봄 점검에서 두 번째 안에 들어야 한다']] }; };
   function halls(P, f) {
     const X = I(), m = P.member, arch = f.lad === 'clan' ? '가문 서고' : LIFE.archOf(f);
     return [
       { k: 'arch', n: arch, what: f.lad === 'clan' ? '집안 대대로 내려온 비급과 옛 주석을 두는 곳이다' : `${f.n}의 비급과 조사들의 옛 주석을 두는 서각이다`, gain: '한 달 동안 들어가 사문 무공의 요결을 읽는다',
-        need: [[(m.rank || 0) >= 1, '평제자 이상이어야 한다'], [P.age >= 15, '열다섯이 넘어야 한다'], [(P.merit || 0) >= 40, '사문에 쌓은 공이 모자라다'], [(m.examTop || 0) >= 1, '봄 점검에서 한 번은 맨 앞에 서야 한다']],
+        need: needOf(P).arch,
         seats: 1 + (P.R() < 0.4 ? 1 : 0), many: 4 + Math.floor(P.R() * 4), gap: P.year - (P.flags.libY ?? -99) >= 3 },
       { k: 'squad', n: squadOf(f), what: f.lad === 'clan' ? '집안의 정예 무사다. 큰일에 먼저 나간다' : `${f.n}의 정예다. 큰일에 먼저 나간다`, gain: '정예로 뽑히면 상승 무공 하나를 전수받는다',
-        need: [[(P.realm || 0) >= 2, '이류에 이르러야 한다'], [P.age >= 17, '열일곱이 넘어야 한다'], [(m.examPlace || 9) <= 2 && m.examY === P.year, '올봄 점검에서 두 번째 안에 들어야 한다']],
+        need: needOf(P).squad,
         seats: 2 + Math.floor(P.R() * 3), many: 8 + Math.floor(P.R() * 6), gap: !m.squad },
     ];
   }
+  // 서각·정예대의 자격을 다른 길(공적 열람·선발 사건)도 같이 읽는다(원장 L-A236)
+  SY.archOk = P => !facOf(P) || needOf(P).arch.every(x => x[0]);
+  SY.squadOk = P => !!facOf(P) && !P.member.squad && !P.flags.squadWon && needOf(P).squad.every(x => x[0]);
   function* hall(P, f, mo) {
     const X = I(), { say, J } = X, m = P.member;
+    if (P.flags.squadWon && !m.squad) m.squad = P.flags.squadWon.y || P.year; // 선발 사건에서 이겨 이미 정예가 된 몸(원장 L-A236)
     const H = halls(P, f).filter(h => h.gap);
     if (!H.length) return;
     // 올해 볼 곳: 조건을 다 채운 곳이 있으면 그곳, 없으면 아직 소개받지 못한 곳(무엇이고 무엇이 모자란지 알려 준다)

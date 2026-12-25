@@ -172,11 +172,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- 휴대폰 ---------- */
 @media (max-width: 760px) {
   body { font-size: 15px; }
-  .top { height: 64px; }
+  .top { top: 46px; height: 34px; }
   .call { font-size: 15px; line-height: 1.35; padding: 0 14px 0 84px; text-align: left; }
-  .back { left: 12px; top: 16px; font-size: 12px; }
+  .back { left: 12px; top: 8px; font-size: 12px; }
   /* 적 이름판: 각자 머리 위, 반폭 */
-  .plates-foe .plate { top: 74px; width: 44vw; }
+  .plates-foe .plate { top: 88px; width: 44vw; }
   .plates-foe .plate[data-id="hs"] { --px: 27% !important; }
   .plates-foe .plate[data-id="bs"] { --px: 73% !important; }
   .plates-foe::before { left: 0; width: 100%; top: 50px; height: 90px; transform: none; }

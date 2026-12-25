@@ -63,8 +63,8 @@ const STARTER = ['start_basic']; // 부모·이웃이 베푸는 특전(어미의
 const UNLOCKS = [
   G_('start_basic', '기본기', [
     { open: () => true, why: '처음부터', d: '여덟 살까지 배운 무공이 없으면 어깨너머로 본 기본 무공 하나를 혼자 익힌다', set: o => { o.startBasic = 1; } },
-    { open: () => has('첫 승'), why: '처음으로 싸워 이기면', d: '여섯 살에 기본 무공을 배우고, 3성까지 다져 놓는다', set: o => { o.startBasic = 2; } },
-    { open: () => has('도장 깨기'), why: '도장을 깨면', d: '여섯 살에 기본 무공 둘을 배우고, 5성까지 다져 놓는다', set: o => { o.startBasic = 3; } }]),
+    { open: () => has('첫 승'), why: '처음으로 싸워 이기면', d: '여섯 살에 기본 무공을 배우고, 세 성까지 다져 놓는다', set: o => { o.startBasic = 2; } },
+    { open: () => has('도장 깨기'), why: '도장을 깨면', d: '여섯 살에 기본 무공 둘을 배우고, 다섯 성까지 다져 놓는다', set: o => { o.startBasic = 3; } }]),
   ...Object.entries(APT_TIERS).map(([k, l]) => G_(`apt_${k}`, k, l.map(([ach, why], i) => ({ open: () => has(ach), why, d: `${k}${(k.charCodeAt(k.length - 1) - 0xac00) % 28 ? '이' : '가'} ${APT_WORD[i]}`, set: o => { o.aptBonus[k] = APT_ADD[i]; } })))),
   G_('rich', '재산', [
     { open: () => has('돈으로 산 강함'), why: '가게에서 물건을 사면', d: '집안 살림이 넉넉하다', set: o => { o.wealthMul = 3; } },
@@ -770,10 +770,12 @@ function namedStage(id, age) {
   return alts.sort((a, b) => Math.abs(PORTRAIT_META[a].age - age) - Math.abs(PORTRAIT_META[b].age - age))[0];
 }
 function npcFace(n, P) {
+  // 사이드 스토리가 정해 준 얼굴(v2/engine/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
+  if (n && n.face && hasArt(artFile(n.face)) && Math.abs(((window.PORTRAIT_META || {})[artFile(n.face)] || {}).age - n.age) <= 12) return n.face;
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
   // 성장판이 있는 이름난 사람은 만날 때마다 지금 나이의 판(같은 나이 단계 안에서도 스무 살과 서른 살이 다르다)
   { const nm = (window.NAMED || []).find(x => (x.name === n.name || x.name === n.secular) && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }
-  let memo = FACE_MEMO.get(P); if (!memo) FACE_MEMO.set(P, memo = new Map());
+  let memo = FACE_MEMO.get(P) || (P.faceMemo instanceof Map ? P.faceMemo : null); if (!memo) memo = new Map(); FACE_MEMO.set(P, memo); P.faceMemo = memo; // 고른 얼굴을 P에 담아 이어하기 뒤에도 같은 얼굴이다(ui/resume.js가 Map째 담는다, 원장 L-A233)
   // 이미 본 사람의 조각이면 본 그림 그대로(같은 이름의 다른 인연으로 채우지 않는다)
   n = npcResolve(n, P);
   // 붙들고 있던 그림이 지금 소속의 옷이 아니면 다시 고르고, 옷은 맞는데 색만 전 소속 것이면 색만 바꾼다
@@ -1611,7 +1613,7 @@ const Game = {
   setAuto(P, on, style, years) {
     this.auto = !!on; if (!P) return; P.auto = this.auto;
     if (on) { P.autoStyle = style == null ? null : style; P.autoUntil = years ? P.age + years : null; P.autoLeft = years ? years * 12 : null; P._autoMT = false;
-      if (L._in && L._in.say) L._in.say(P, `▸ 자동 진행: ${style == null ? '운에 맡긴다' : L.AUTO_STYLES[style].k}${years ? `, ${years}년` : ', 끝까지'}`, 'pick', P.month); }
+      if (L._in && L._in.say) L._in.say(P, `▸ 자동 진행: ${style == null ? '운에 맡긴다' : L.AUTO_STYLES[style].k}${years ? `, ${L.yearsWord(years)}` : ', 끝까지'}`, 'pick', P.month); }
     else { P.autoUntil = null; P.autoLeft = null; }
   },
   autoCheck(P) {
@@ -1643,6 +1645,7 @@ const Game = {
     while (!r.done) {
       if (this.run !== run) return; // 새 생이 시작되면 이전 진행은 멈춘다
       let ans;
+      if (window.Outing && window.Outing.open && !(r.value && r.value.outing)) window.Outing.hide(); // 나들이 밖의 조각이 오면 비켜선다
       if (L.CUT) { await L.CUT.flush(P,{fast:this.auto || this.speed>=50 || this.demo && !this.demo.hit,cancelled:()=>this.run!==run}); if(this.run!==run)return; }
       // 손으로 겨루는 판(v2/combat): 엔진이 {combat: 명세}를 내면 화면이 판을 띄우고 결과 단계를 돌려준다. 자동 진행·점검용 빨리 감기·화면 없음이면 null(엔진이 굴림으로 정한다)
       if (r.value && r.value.combat) {
@@ -1658,8 +1661,12 @@ const Game = {
         if (this.run !== run) return;
         r = gen.next(res); continue;
       }
+      // 장 표지(v2/chapter.js): 보고 넘기기만 한다. 자동·빨리 감기면 띄우지 않는다
+      if (r.value && r.value.chapter) { if (!this.auto && window.ChapterCard && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); await window.ChapterCard.show(r.value.chapter); } if (this.run !== run) return; r = gen.next(null); continue; }
       // 가게와 선물(v2/market.js): 진열을 보여 주고 고른 행동을 돌려준다. 자동·빨리 감기면 엔진이 고른다
       if (r.value && r.value.market) { let res = null; if (!this.auto && window.Market && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Market.show(r.value.market, P); } if (this.run !== run) return; r = gen.next(res); continue; }
+      // 나들이(v2/outing.js): 곳을 고르고 객잔·노름방·손놀이를 한다. 자동·빨리 감기면 그 자리에서 접는다
+      if (r.value && r.value.outing) { let res = null; if (!this.auto && window.Outing && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Outing.show(r.value.outing, P); } if (this.run !== run) return; r = gen.next(res); continue; }
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
         const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = new Set(P.log.flatMap(c=>c.lines||[]));
@@ -1712,6 +1719,7 @@ const Game = {
       else if (r.value && r.value.tick === 'year') { if (this.auto) autoTick(P, 'year'); this.autoCheck(P); if (window.MuhyubResume && !this.demo && P.alive) MuhyubResume.save(P, { auto: this.auto }); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
       r = gen.next(ans);
     }
+    if (window.Outing && window.Outing.open) window.Outing.hide();
     if (this.demo && !this.demo.hit && this.demo.tries++ < 40) { this.demo.seed++; seedRandom(this.demo.seed); return this.start(hooks, opts); } // 목표 나이 전에 죽으면 다시
     if(L.CUT)await L.CUT.flush(P,{fast:this.auto || this.speed>=50,cancelled:()=>this.run!==run});
     hooks.onTick && hooks.onTick('end');
@@ -1734,17 +1742,16 @@ const GUIDE = [
 ];
 const TIP = {
   realm: '삼류·이류·일류는 싸움 실력을 종합한 호칭이다. 절정 → 초절정 → 화경 → 현경 → 생사경부터 깨달음의 경지이며, 초입·완숙·극으로 깊어진다',
-  ww: '전투력: 싸움 실력을 하나로 센 값. 경지가 오르면 크게 뛴다(삼류 무사 10 안팎, 절정 3천, 화경 500만, 현경 1억, 생사경 1조)',
+  ww: '전투력: 싸움 실력을 하나로 센 값. 경지가 오르면 크게 뛴다. 절정 하나가 일류 여럿을 당해 내고, 화경 앞에서는 머릿수가 뜻을 잃는다',
   fame: '명성: 강호에 이름이 알려진 정도. 무명소졸에서 시작한다',
   plan: '방침: 한 해를 무엇에 쓸지. 수련·생업·유랑 등에 따라 크는 것과 만나는 일이 달라진다',
   speed: '시간 빠르기. 멈추고 다시 흐르게 할 수 있다',
   auto: '켜면 갈림길에서 멈추지 않고 아무것이나 고른다',
 };
 // 시작 화면의 「타고날 것」: 아직 하나도 안 열렸으면 목록 대신 한 줄로
-function unlockIntro(render) { const open = UNLOCKS.filter(u => u.open()).length; return open ? render() : `<p style="opacity:.75;font-size:14px;grid-column:1/-1;margin:0">지난 생의 업적으로 「타고날 것」이 열린다. 지금은 열린 것이 없다(0/${UNLOCKS.length}).</p>`; }
+function unlockIntro(render) { const open = UNLOCKS.filter(u => u.open()).length; return open ? render() : `<p style="opacity:.75;font-size:14px;grid-column:1/-1;margin:0">지난 생의 업적으로 「타고날 것」이 열린다. 지금은 열린 것이 없다.</p>`; }
 const guideHTML = cls => `<ol class="${cls || 'guide'}">${GUIDE.map(g => `<li>${g}</li>`).join('')}</ol>`;
-const bodyText = P => { const wv = LIFE.woundView && LIFE.woundView(P); const b = wv ? wv.main + (wv.more ? ` 외 ${['', '한', '두', '세', '네'][Math.min(4, wv.more)]} 곳` : '') : P.hurt ? ['', '경상', '중상', '위중'][P.hurt] : P.poison ? '중독' : '성함', g = P.preg; return g && g.mom === 'me' && g.st >= 1 ? `${b} · 홀몸 아님 ${P.year * 12 + (P.month || 1) - g.start}달` : b; }; // 잉태가 몸 칸에 보인다(2026-12-09)
-const wwText = P => { if (L.CP) return L.CP.fmt(L.CP.of(P)); const w = L.wuwei(P); return w >= 1e8 ? (w / 1e8).toFixed(w >= 1e9 ? 0 : 1) + '억' : w >= 1e4 ? Math.round(w / 1e4).toLocaleString() + '만' : w >= 100 ? Math.round(w).toLocaleString() : w.toFixed(1); };
+const bodyText = P => { const wv = LIFE.woundView && LIFE.woundView(P); const b = wv ? wv.main + (wv.more ? ` 외 ${['', '한', '두', '세', '네'][Math.min(4, wv.more)]} 곳` : '') : P.hurt ? ['', '경상', '중상', '위중'][P.hurt] : P.poison ? '중독' : '성함', g = P.preg; return g && g.mom === 'me' && g.st >= 1 ? `${b} · 홀몸 아님 ${L.monthsWord(P.year * 12 + (P.month || 1) - g.start)}` : b; }; // 잉태가 몸 칸에 보인다(2026-12-09)
 const realmText = P => P.realm < 4 ? (L.GA ? L.GA.tile(P) : R[P.realm]) : R[P.realm] + ' ' + L.STAGES[P.stage];
 const nameText = P => P.dharma || P.name || '';
 // 한 해 안의 줄을 달 순서로(달이 없는 줄은 앞 줄의 달을 따른다)

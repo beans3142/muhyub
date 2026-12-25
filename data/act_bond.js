@@ -9,7 +9,7 @@ const fam = r => r === 'hae' || r === 'haera' ? 1 : r === 'hapsyo' || r === 'hae
 const U = (c, hao, hae, hon, k) => { let r = 0; try { r = fam(L.SP.rel(c.P, c.cast[k || 'n']).reg); } catch (e) { r = 0; } return [hao, hae, hon][r]; };
 const M = (c, hao, hae, hon, k) => { let r = 0; try { r = fam(L.SP.relMe(c.P, c.cast[k || 'n']).reg); } catch (e) { r = 0; } return [hao, hae, hon][r]; };
 // 손으로 짠 장면은 한 생에 한 번만 온다. 사람이 바뀌어도 글은 같기 때문이다. 다 본 뒤에는 그 일이 오지 않는다(engine/bondev.js act가 조용히 건너뛴다)
-const once = list => { list.forEach(h => { const w = h.w; h.w = c => (c.lastOf(h.id) ? 0 : w(c)); }); return list; };
+const once = list => { list.forEach(h => { if (h.again) return; /* 다시 올 갈래(명절 말미처럼 해마다 도는 일)는 막지 않는다 */ const w = h.w; h.w = c => (c.lastOf(h.id) ? 0 : w(c)); }); return list; };
 const was = w => w + ((String(w).charCodeAt(String(w).length - 1) - 0xAC00) % 28 ? '이었다' : '였다'); // 지난 일의 「이다」
 G.ACTU = { U, M, once, was };
 const seen = (c, id, w) => c.lastOf(id) ? w * 0.15 : w; // 한 번 본 갈래는 다른 사람에게서도 드물게만

@@ -9,7 +9,7 @@ const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'love', P.month);
 const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0).ok;
 const fx = function* (P, list, n) { yield* I().applyFx(P, list, n); };
-const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
+const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + d)); };
 const has = (n, r) => (n.rels || []).includes(r);
 const alive = n => n && n.alive !== false && !n.missing && !n.captive;
 const kin = (P, n) => (LIFE.kinWord ? LIFE.kinWord(P, n) : '');
@@ -31,7 +31,7 @@ const lovers = P => P.bonds.filter(b => alive(b) && (has(b, '정인') || has(b, 
 const crushes = P => P.bonds.filter(b => alive(b) && has(b, '마음에 둔 사람'));
 const spouseOf = P => (P.spouse && alive(P.spouse) && has(P.spouse, '배우자')) ? P.spouse : null;
 const kids = P => P.bonds.filter(b => alive(b) && has(b, '자식'));
-const rival = (P, n) => { const i = I(), r = i.makeNpc(P, pk(P, n.sex === 'f' ? ['부잣집 도령', '젊은 무인', '선비'] : ['부잣집 아가씨', '여협', '이웃 처녀']), [0, 1], { sex: n.sex === 'f' ? 'm' : 'f' }); r.age = Math.max(16, (n.age || 20) + Math.floor(P.R() * 7) - 3); return r; };
+const rival = (P, n) => { const i = I(), r = i.makeNpc(P, pk(P, n.sex === 'f' ? ['부잣집 도령', '젊은 무인', '선비'] : ['부잣집 아가씨', '여협', '이웃 처녀']), [0, 1], { sex: n.sex === 'f' ? 'm' : 'f' }); r.age = Math.max(16, (n.age || 20) + Math.floor(P.R() * 7) - 3); r.loveRival = n.id; return r; }; // 연적이었던 사람은 뒤에 내 정인·짝 자리로 오지 않는다(원장 L-A467)
 
 // ---------- 마음에 둔 사람 ----------
 const CRUSH = [
@@ -50,7 +50,7 @@ const LOVER = [
   // 집안의 반대는 누가 반대하는지(내 집안인지 그 사람 집안인지)와 내 힘에 따라 LOVE.barAsk가 짓는다(2026-12-09 사용자 불만: 천하제일인에게 "칼 쓰는 떠돌이에게 줄 수 없다")
   { t: '집안의 반대', need: (P, n) => P.age >= 16 && !(n && ((n.rels || []).includes('혼약') || n.blessed)), bar: true },
   { t: '밀회', act: 'love_moon', arg: (P, n) => ({ go: { talk: function* () { bump(n, 7); }, quiet: function* () { bump(n, 5); } } }) },
-  { t: '떠나는 날의 정표', need: P => P.member || P.realm >= 2, act: 'love_token', arg: (P, n) => ({ go: { give: function* () { bump(n, 8); n.token = P.year; }, cold: function* () { bump(n, -15); } } }) },
+  { t: '떠나는 날의 정표', need: P => (P.member || P.realm >= 2) && (!!P.pendingTravel || P.movedY === P.year || !!(P.chain && !P.chain.paused)) /* 실제로 먼 길을 나서는 해에만(원장 L-I097) */, act: 'love_token', arg: (P, n) => ({ go: { give: function* () { bump(n, 8); n.token = P.year; }, cold: function* () { bump(n, -15); } } }) },
 ];
 // ---------- 혼인 생활 ----------
 function inlaw(P, sp) {
@@ -118,9 +118,9 @@ const KID = [
   { at: [1, 1], t: '돌잡이', act: 'kid_dol', arg: (P, k) => ({ label: { side: (spouseOf(P) || {}).name || '옆집 할머니' }, go: { take: function* (g) { k.doljabi = g; bump(k, 5); if (g === '목검') k.martial = true; } } }) },
   { at: [3, 6], t: '열병', act: 'kid_fever', arg: (P, k) => ({ go: { watch: function* () { bump(k, 10); }, qi: function* () { bump(k, 12); P.qi = (P.qi || 0) * 0.97; }, doc: function* () { P.wealth -= 8; bump(k, 8); } } }) },
   { at: [13, 16], t: '반항', act: 'kid_rebel', arg: (P, k) => ({ label: { pa: P.sex === 'f' ? '어머니' : '아버지' }, go: { scold: function* () { bump(k, -10); }, day: function* () { bump(k, 12); } } }) },
-  { at: [17, 28], t: '자식의 정인', need: (P, k) => !k.married, act: 'kid_match', arg: (P, k) => ({ kind: P._mateK = pk(P, ['poor', 'house', 'blade'].filter(k => k !== P._mateK)), go: {
+  { at: [17, 30], t: '자식의 정인', need: (P, k) => !k.married && !(k.mateWait >= P.year), act: 'kid_match', arg: (P, k) => ({ kind: P._mateK = pk(P, ['poor', 'house', 'blade'].filter(k => k !== P._mateK)), go: {
     yes: function* () { bump(k, 15); k.married = P.year; P.events.push(`${P.age}세에 ${kin(P, k) || '자식'} ${k.name}의 혼례를 치렀다`); },
-    gone: function* () { bump(k, -20); k.married = P.year; k.home = null; }, cry: function* () { bump(k, -20); }, wait: function* () { bump(k, 3); },
+    gone: function* () { bump(k, -20); k.married = P.year; k.home = null; }, cry: function* () { bump(k, -20); }, wait: function* () { bump(k, 3); k.mateWait = P.year; if (k.kdone) delete k.kdone['자식의 정인']; }, // 「한 해 동안 지켜보자」면 이듬해 다시 와서 혼사로 맺는다(원장 L-A485)
   } }) },
 ];
 function* kidYear(P) {
@@ -148,8 +148,8 @@ function* kidYear(P) {
 // ---------- 해마다 ----------
 LOVE.year = function* (P) {
   if (!P.alive || P.captivity || P.age < 13) return;
-  if (P._askN && P._askN.y === P.year && P._askN.n >= 8) return;
-  if (P.member && /출가|불|도/.test((I().facDef(P.member.fid) || {}).rel || '') && (I().facDef(P.member.fid) || {}).rel === '불') return; // 출가 사문
+  if (!LIFE.DIR.room(P, 3)) return;
+  if (LIFE.ordained(P)) return; // 출가한 몸(불문·도호 받은 도가·산사). 속가제자는 아니다(원장 L-A238)
   const sp = spouseOf(P);
   // 바람: 들킬 일부터
   if (P.flags.affair && sp && sp.id === P.flags.affair.mate) { const n = P.bonds.find(b => b.id === P.flags.affair.n); if (!n || !alive(n)) P.flags.affair = null; else if (P.R() < 0.3) { yield* found(P, sp, n); return; } }
@@ -163,7 +163,7 @@ LOVE.year = function* (P) {
   }
   const lv = lovers(P)[0];
   if (lv && r < 0.45) {
-    const l = LOVER.filter(e => !e.need || e.need(P, lv)); const e = pk(P, l);
+    const lu = lv.loverEv || (lv.loverEv = {}), l = LOVER.filter(e => (!e.need || e.need(P, lv)) && !(lu[e.t] > P.year - 3)); if (!l.length) return; const e = pk(P, l); lu[e.t] = P.year; // 정인 사건도 짝사랑처럼 같은 일을 세 해 안에 되풀이하지 않는다. 밀회만 열 해 되풀이되던 것(원장 L-A200)
     if (e.bar) { yield* LOVE.barAsk(P, lv, function* (P2, n) { n.blessed = P2.year; }); return; }
     yield* scene(P, e, lv);
     return;
@@ -184,7 +184,7 @@ function* matchAsk(P, o) {
   const lv = lovers(P)[0];
   // 장면은 data/act_kin.js의 love_match
   yield* LIFE.BE.act(P, 'love_match', '혼담', mate, { hi, why: mate.matchWhy, top: pw.top, power: pw.high, label: Object.assign({ org: o.n }, lv && { lv: lv.name }),
-    line: hi ? `${J(mate.name, '은는')} ${mate.epithet ? `강호에서 「${mate.epithet}」${J(mate.epithet, '이라')} 부르는 사람이었다` : `벌써 ${I().REALMS[mate.realm || 0]}에 이른 사람이었다`}.` : `후원에서 스쳐 지나며 길을 비켜 주던 이가 ${J(mate.name, '이다')}.`,
+    line: hi ? `${J(mate.name, '은는')} ${mate.epithet ? `강호에서 「${mate.epithet}」${J(mate.epithet, '이라').slice(String(mate.epithet).length)} 부르는 사람이었다` /* 조사만 붙인다. 「X」X이라로 이름이 두 번 찍혔다(원장 L-A002) */ : `벌써 ${I().REALMS[mate.realm || 0]}에 이른 사람이었다`}.` : `후원에서 스쳐 지나며 길을 비켜 주던 이가 ${J(mate.name, '이다')}.`,
     go: {
       yes: function* () { if (lv) { lv.rels = lv.rels.filter(r => r !== '정인' && r !== '혼약').concat('헤어진 사람'); bump(lv, -40); } i.meet(P, mate, '아는 사람'); if (i.wed) yield* i.wed(P, mate); else i.meet(P, mate, '배우자'); i.repAdd && i.repAdd(P, o.fid, 15); },
       see: function* () { i.meet(P, mate, '마음에 둔 사람'); mate.bond = Math.max(mate.bond || 0, 18); LOVE.mark(P, mate, '선을 보던 날'); },
@@ -243,7 +243,7 @@ LOVE.lift = function (P, n) {
   for (const k of ['name', 'surname', 'realm', 'stage', 'g', 'real', 'org', 'fid', 'home', 'epithet', 'age', 'sex', 'matchWhy', 'fitted']) n[k] = f[k];
   n.martial = true; return n;
 };
-LOVE.mateLine = n => `${n.org ? n.org + '의 ' : ''}${n.name}${n.epithet ? `, 「${n.epithet}」` : ''}. ${n.age}살에 ${I().REALMS[n.realm || 0]}에 이른 사람이다`;
+LOVE.mateLine = n => `${n.org ? n.org + '의 ' : ''}${n.name}${n.epithet ? `, 「${n.epithet}」` : ''}. ${LIFE.ageWord(n.age)}에 ${I().REALMS[n.realm || 0]}에 이른 사람이다`; // 나이는 우리말로(플레이어 글에 숫자 금지)
 
 // ---------- 함께 지난 일(2026-12-09) ----------
 // 사용자 불만: 연인이 감정선 없이 나타나 진척된다. 마음에 둔 뒤로 함께 겪은 일(court.h)이 쌓여야 고백하고, 정인으로 한 해는 지나야 청혼한다.
@@ -259,7 +259,7 @@ const NEAR_R = ['벗', '의형제', '사형', '사저', '사제', '사매', '동
 const NOT_R = ['원수', '배우자', '스승', '제자', '수하', '가족', '형제자매', '자식', '아버지', '어머니', '손주', '헤어진 사람', '정혼자'];
 // 같은 성끼리도 마음이 기울 수 있다(2026-12-16 사용자: 여자와 여자, 남자와 남자도 호감·연인이 되게). 다만 오래 쌓인 정이 있어야 한다
 LOVE.sexOk = (P, b) => !!b && !!b.sex && (b.sex !== P.sex || (b.bond || 0) >= 45);
-LOVE.nearOnes = P => P.bonds.filter(b => alive(b) && !b.gone && LOVE.sexOk(P, b) && (b.rels || []).some(r => NEAR_R.includes(r)) && !(b.rels || []).some(r => NOT_R.includes(r)) && Math.abs((b.age || P.age) - P.age) <= 12 && (b.age || 20) >= 16 && !b.married && !b.spouseOf && (b.bond || 0) >= 25 && P.year - (b.met ?? P.year) >= 1 && !(b.loveNo > P.year - 6));
+LOVE.nearOnes = P => P.bonds.filter(b => alive(b) && !b.gone && LOVE.sexOk(P, b) && (b.rels || []).some(r => NEAR_R.includes(r)) && !(b.rels || []).some(r => NOT_R.includes(r)) && Math.abs((b.age || P.age) - P.age) <= 12 && (b.age || 20) >= 16 && !b.married && !b.spouseOf && (b.bond || 0) >= 25 && P.year - (b.met ?? P.year) >= 1 && !(b.loveNo > P.year - 6) && b.loveRival == null);
 const GATE = ['사형', '사저', '사제', '사매'];
 // [함께 지낸 일(고백 때 꺼내는 말), 도입의 첫 문장]
 const PAST = (r, n) => GATE.includes(r) ? ['연무장에서 함께 구르던 세월', `${J(n.name, '과와')}는 같은 연무장에서 자랐다.`]
@@ -320,6 +320,7 @@ LOVE.heavy = P => !!(P.preg && P.preg.mom === 'me' && nowM(P) - P.preg.start >= 
 LOVE.conceive = function (P) {
   const sp = P.spouse;
   if (P.preg || !sp || sp.alive === false || sp.captive || P.captivity || !has(sp, '배우자')) return false;
+  if (sp.sex && sp.sex === P.sex) return false; // 같은 성별 부부에게 아이가 들어서지 않는다. 남-남인데 배우자를 어머니로 적던 것을 막는다(원장 L-I150)
   const momAge = P.sex === 'f' ? P.age : (sp.age || P.age);
   if (P.age < 19 || P.age > 45 || momAge < 17 || momAge > 45) return false;
   if (P.flags.bornAt && nowM(P) - P.flags.bornAt < 10) return false; // 해산하거나 잃은 뒤 한동안은 몸을 추스른다
@@ -359,7 +360,7 @@ LOVE.pregMonth = function* (P, mo) {
   }
   // 알게 되는 달
   if (g.st === 0 && k >= 2) {
-    g.st = 1;
+    g.st = 1; g.knewK = k; // 알게 된 달을 적어 둔다(원장 L-A441)
     if (me) {
       { const t = i.acqTrait('홀몸이 아닌 몸'); if (t && !P.traits.some(x => x.n === t.n)) { P.traits.push(t); if (LIFE.D) LIFE.D.traitOn(P, t); } } // 특성 칸에 보이되 '떨쳐지지 않는다' 같은 붙는 말은 없이(장면이 대신 말한다)
       const pn = P._pregN = (P._pregN || 0) + 1; /* 아이를 가질 때마다 같은 글이 되풀이되지 않게(2026-12-16 정독: 한 생에 네 번 똑같은 「달거리가 두 달째」) */
@@ -389,7 +390,7 @@ LOVE.pregMonth = function* (P, mo) {
     return;
   }
   // 남들이 알아보는 달
-  if (g.st >= 1 && g.st < 3 && k >= 4) {
+  if (g.st >= 1 && g.st < 3 && k >= 4 && k - (g.knewK ?? 2) >= 2) { // 알린 다음 달에 바로 「배가 눈에 띄게」가 오지 않게 두 달은 띄운다(원장 L-A441)
     g.st = 3;
     if (me) {
       const who = P.bonds.find(b => alive(b) && (b.rels || []).some(r => ['사형', '사저', '사제', '사매', '스승', '벗', '어머니'].includes(r)));

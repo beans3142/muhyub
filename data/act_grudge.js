@@ -11,7 +11,7 @@ const I = () => G.LIFE._in, { U } = G.ACTU;
 const GANG = /졸개|왈패|흑도|건달|산채/;
 const rel = (n, r) => { if (!n.rels.includes(r)) n.rels.push(r); };
 const foe = c => { rel(c.n, '원수'); c.n.bond = Math.min(c.n.bond || 0, -20); };
-const eased = function* (c, P) { I().addAch(P, '앙금을 풀다'); };
+const eased = function* (c, P) { I().addAch(P, '앙금을 풀다'); c.n.rels = c.n.rels.filter(r => r !== '원수'); c.n.reconY = P.year; if (G.LIFE.RP && G.LIFE.RP.note) G.LIFE.RP.note(P, c.n, 'reconcile', {}); }; // 사과가 받아들여지면 원수를 풀고 화해를 적는다(원장 L-A412)
 const seen = (c, id, w) => c.lastOf(id) ? w * 0.1 : w;
 // 찾아온 까닭의 무게. 갈래끼리의 비율은 2026-12-21 것과 같다
 const MO = {

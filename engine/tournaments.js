@@ -135,6 +135,7 @@
       !n.jail &&
       !(n.hurt >= 2) &&
       !n.flags?.gongjeok &&
+      ![n.role, n.title].some((x) => /(장문인|장로|원로|가주|교주|맹주|련주|방장|방주|문주|호법)$/.test(x || "")) && // 자리에 앉은 어른은 대회에 직접 나서지 않는다(원장 L-A160)
       allowed.includes(side) &&
       n.age >= r.minAge &&
       n.age <= r.maxAge &&

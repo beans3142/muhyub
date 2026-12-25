@@ -214,7 +214,7 @@ E.push({
 // 늙거나 다친 원수가 제자를 보냈다
 E.push({
   id: 'tie.grudge.student', on: 'tie', k: ['원'], age: [16, 80],
-  when: x => gap(x) >= 2 && (ageOf(x) >= 50 || x.p.body !== '멀쩡' || x.p.seat !== '후계'),
+  when: x => !sameF(x) && gap(x) >= 2 && (ageOf(x) >= 50 || x.p.body !== '멀쩡' || x.p.seat !== '후계'), // 같은 문 안의 원한은 문 안의 틀로 온다. 바깥 원수처럼 쳐들어오거나 칼을 보내지 않는다(원장 L-A419)
   ask: '대신 온 칼', act: 'w_proxy',
   arg: x => { const fx = x.fx; return { weak: x.p.body !== '멀쩡', label: { why: why(x, '그 사부는') }, go: {
     fight: function* () { return fx.win(yield* fx.fight(npc(fx, `${x.fn(x.p.fid)}의 젊은 제자`, [0, 1], x.p.fid), '사부 대신 온 칼')); },
@@ -242,7 +242,7 @@ E.push({
 // 원한을 품은 사람이 자객을 샀다
 E.push({
   id: 'tie.grudge.hired', on: 'tie', k: ['원'], age: [16, 80],
-  when: x => gap(x) >= 1 && (hot(x.p) || ['사', '마', '암'].includes(x.pf.t)) && (x.p.realm <= x.P.realm || x.p.body !== '멀쩡'),
+  when: x => !sameF(x) && gap(x) >= 1 && (hot(x.p) || ['사', '마', '암'].includes(x.pf.t)) && (x.p.realm <= x.P.realm || x.p.body !== '멀쩡'), // 같은 문 안의 원한은 문 안의 틀로 온다. 바깥 원수처럼 쳐들어오거나 칼을 보내지 않는다(원장 L-A419)
   ask: '방을 묻는 손님', act: 'w_guests',
   arg: x => { const fx = x.fx, arg = { tea: x.pf.rel === '불', label: { why: why(x) }, go: {
     fight: function* () { return fx.win(yield* fx.fight(npc(fx, '청부 자객', [0, 1]), '불 꺼진 방', { opts: { lethal: true } })); },
@@ -259,7 +259,7 @@ E.push({
 // 원한을 품은 사람이 늙거나 다쳤다
 E.push({
   id: 'tie.grudge.aging', on: 'tie', k: ['원'], age: [16, 90],
-  when: x => gap(x) >= 3 && (ageOf(x) >= 60 || x.p.body !== '멀쩡'),
+  when: x => !sameF(x) && gap(x) >= 3 && (ageOf(x) >= 60 || x.p.body !== '멀쩡'), // 같은 문 안의 원한은 문 안의 틀로 온다. 바깥 원수처럼 쳐들어오거나 칼을 보내지 않는다(원장 L-A419)
   ask: '늙은 원한', act: 'w_aging',
   arg: x => { const fx = x.fx; return { label: { why: why(x), look: x.p.body === '폐인' ? '단전이 깨져 지팡이 없이는 걷지 못한다' : x.p.body === '다침' ? '크게 다쳐 몸져누웠다' : x.p.body === '중독' ? '독이 든 뒤로 얼굴빛이 검어졌다' : '머리가 하얗게 세어 이제는 이름을 불러야 돌아본다' }, go: {
     visit: function* () { fx.money(-2); if (soft(x.p)) drop(x, x.p, '원'); fx.tie(x.p, '은', '앓을 때 약을 들고 찾아왔다'); },

@@ -29,7 +29,7 @@
   ];
   LIFE.smallPick = function (P, q) {
     if (!q || !q.ask || !q.options || q.major || q.input) return null;
-    const r = T.find(x => x.ask.test(plain(q.ask)) && (!x.if || x.if(P, q))); if (!r) return null;
+    const r = T.find(x => x.ask.test(plain(q.fam || q.ask)) && (!x.if || x.if(P, q))); if (!r) return null;
     for (const [re, c, why] of r.pick) { const i = q.options.findIndex(o => re.test(lab(o))); if (i >= 0 && (!c || c(P))) return { i, why }; }
     return null;
   };

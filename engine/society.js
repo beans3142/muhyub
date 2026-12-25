@@ -282,7 +282,7 @@ SOC.howMet = function (P, n, rel) {
 SOC.howText = function (P, n) {
   const h = n.howMet; if (!h) return '';
   if (h.ev === '태어날 때부터') return '태어날 때부터 곁에 있던 사람이다';
-  return `${h.age}살 때 ${h.place}에서 ${h.ev ? `「${h.ev}」 일로 ` : ''}처음 만났다`;
+  return `${h.age < 1 ? '태어난 해에' : LIFE.ageWord(h.age) + ' 때'} ${h.place}에서 ${h.ev ? `「${h.ev}」 일로 ` : ''}처음 만났다`;
 };
 // 사건이 끝난 뒤 그 사람의 연대기에 결과 한 마디
 const STAGE_W = { 대성공: '크게 해냈다', 성공: '해냈다', 실패: '그르쳤다', 대실패: '크게 그르쳤다' };
@@ -317,9 +317,13 @@ function* discYear(P) {
   const n = due[0], st = n.ds.st; P.flags.discY = P.year;
   // 든 지 여러 해 지난 제자에게 「든 지 한 해다」·「처음으로 칼을 섞었다」를 뒤늦게 꺼내지 않는다(2026-12-09 143세 생: 들인 지 7~12년 뒤에 「문하에 든 지 한 해다」). 그 사이 기초부터 다졌다고 보고 넘긴다
   if (st <= 2 && P.year - (n.ds.y0 ?? n.ds.y) > st + 2) { if (st === 1) n.teach = n.teach || '기초'; n.ds.st = 3; n.ds.y = P.year - DS_GAP[3]; P.flags.discY = null; return; }
+  // 이미 짐을 싸서 내려간 제자(data/evl/child4.js ag_disciple_leaves)에게 하산을 다시 묻지 않는다(원장 L-A437)
+  if (st === 3 && ((P.actMem || {}).ag_disciple_leaves || []).some(x => x.peer === n.name && x.pick !== 'stay')) { n.sentDown = true; n.ds.st = 4; n.ds.y = P.year; P.flags.discY = null; return; }
   const tal = n.tal || 0.7, good = tal >= 1 || P.R() < 0.4;
-  if (st === 1 && LIFE.TC) yield* LIFE.TC.first(P, n); // v2/engine/teach.js
-  else if (st === 3 && LIFE.TC) yield* LIFE.TC.leave(P, n);
+  if ((st === 1 || st === 3) && LIFE.TC) { // v2/engine/teach.js. 올해 이야기 자리가 없으면 단계를 넘기지 않고 이듬해로 미룬다. 이듬해에는 내 제자의 다음 대목으로 연다
+    if (!LIFE.DIR.room(P, 3) && !n.ds.late) { n.ds.late = 1; P.flags.discY = null; return; }
+    n.ds.late = 0; if (!(yield* LIFE.MT.follow(P, st === 1 ? LIFE.TC.first(P, n) : LIFE.TC.leave(P, n)))) { P.flags.discY = null; return; }
+  }
   else if (st === 1) {
     const text = `${J(n.name, '이가')} 문하에 든 지 한 해다. 이제 무엇을 먼저 가르칠지 정해야 한다. ${tal >= 1 ? '눈이 빠르고 손이 먼저 따라오는 아이다.' : '느리지만 한번 붙은 것은 놓지 않는 아이다.'}`;
     const ma = i.mainArt(P), maF = ma && ma.def.f && ma.def.f !== 'own' && i.facDef(ma.def.f) ? i.facDef(ma.def.f) : null, stolen = maF && !(P.member && P.member.fid === maF.id) && P.flags.leader !== maF.id && !(P.force && P.force.heirOf); /* 사문에 몸담은 채 들인 제자는 사문의 제자로 크니 괜찮다 */ /* 남의 문파 무공을 제자에게 넘기는 것은 무단 전수다(2026-12-09 사용자: 이십사수매화검법을 내 제자에게) */

@@ -247,7 +247,7 @@ W.tplOk = function (P, t) {
 // ---------- 화면 ----------
 W.html = function (P, esc) {
   const rows = GROUPS.filter(g => val(P, g) >= 1).sort((a, b) => val(P, b) - val(P, a));
-  const t = P.flags && P.flags.quiet ? `<div class="mut">강호와 연을 끊고 산 지 ${P.year - P.flags.quiet}해</div>` : '';
-  return `<div class="h5">무기술</div>${t}${rows.map(g => `<div class="artrow"><span>${esc(G_WORD[g])}</span><span class="mut">${lvName(val(P, g))}</span><span>${Math.floor(val(P, g))}</span></div>`).join('') || '<span class="mut">무기를 제대로 쥐어 본 적이 없다.</span>'}`;
+  const t = P.flags && P.flags.quiet ? `<div class="mut">강호와 연을 끊고 산 지 ${P.year > P.flags.quiet ? LIFE.yearsWord(P.year - P.flags.quiet) : '얼마 되지 않았다'}</div>` : '';
+  return `<div class="h5">무기술</div>${t}${rows.map(g => `<div class="artrow"><span>${esc(G_WORD[g])}</span><span class="mut">${lvName(val(P, g))}</span></div>`).join('') || '<span class="mut">무기를 제대로 쥐어 본 적이 없다.</span>'}`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

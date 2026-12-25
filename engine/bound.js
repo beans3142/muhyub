@@ -17,7 +17,7 @@ const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
 const ok = (P, k, dc, b) => I().check(P, k, dc, b || 0, P._ckCtx || '').ok; // 고른 길의 글이 판정 라벨이 된다(2026-12-24)
 const fx = function* (P, list, n) { yield* I().applyFx(P, list, n); };
-const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
+const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + d)); }; // 백을 넘긴 값을 건드릴 때 백으로 깎지 않는다(원장 L-A468, circle·marry·romance·repertoire 같음)
 const has = (n, l) => (n.rels || []).some(r => (Array.isArray(l) ? l : [l]).includes(r));
 const alive = n => n && n.alive !== false && !n.missing && !n.captive && !n.gone;
 const tsum = (P, k) => I().fxAll(P, 'check').reduce((a, c) => a + ((c && c[k]) || 0), 0);
@@ -331,7 +331,7 @@ BD.ledger = function (P, gain) {
     all += it.inc * (0.5 + it.mood / 200) * (0.85 + P.R() * 0.3) * (it.famine === P.year ? 0.4 : 1);
   }
   all = Math.round(all); f.landInc = all;
-  if (all > 0) { f.treasury = (f.treasury || 0) + Math.round(all * 0.75); gain(all * 0.25, `영역 ${Ls.length}곳에서 걷은 세의 몫`); }
+  if (all > 0) { f.treasury = (f.treasury || 0) + Math.round(all * 0.75); gain(all * 0.25, `영역 ${LIFE.nativeN(Ls.length)} 곳에서 걷은 세의 몫`); }
 };
 const LEV = {
   revolt: { on: (P, it) => it.mood < 25 && it.how !== '보호', go: function* (P, it) {
@@ -359,7 +359,7 @@ const LEV = {
   } },
   youth: { on: (P, it) => it.mood >= 70, go: function* (P, it) {
     const k = 2 + Math.floor(P.R() * 3);
-    say(P, `${it.n}의 장정 ${k}명이 ${P.force.name}을 찾아왔다. "도적 걱정 없이 농사지은 게 몇 해 만인지 모릅니다. 우리도 칼을 배우겠습니다."`, 'bond');
+    say(P, `${it.n}의 장정 ${k}명이 ${J(P.force.name, '을를')} 찾아왔다. "도적 걱정 없이 농사지은 게 몇 해 만인지 모릅니다. 우리도 칼을 배우겠습니다."`, 'bond'); // 세력 이름 뒤 조사는 받침을 따른다(원장 L-A185)
     I().gainMen(P, k, `${it.n}에서 온 장정 가운데`); it.mood -= 5;
   } },
 };
@@ -384,7 +384,7 @@ BD.fxVassal = function (P, s, npc) {
 };
 
 // ---------- 6. 용모가 맺는 인연 ----------
-const noWed = P => { const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).includes('혼인 금지')); };
+const noWed = P => { const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).some(r => r === '혼인 금지' || (/^혼인 금지\(출가/.test(r) && LIFE.ordained(P)))) || LIFE.ordained(P); }; // 출가한 몸에게 혼담이 오지 않게(원장 L-A238)
 const married = P => !!(P.spouse && P.spouse.alive !== false && has(P.spouse, '배우자'));
 function* sparMatch(P) {
   const c = P.bonds.filter(n => alive(n) && n.sparLove && P.year - n.sparLove >= 1 && P.year - n.sparLove <= 6 && has(n, ['마음에 둔 사람', '정인']) && !n.sparAsk && !!n.sex);
@@ -448,8 +448,8 @@ BD.year = function* (P) {
 BD.view = function (P) {
   const f = P.force; if (!f) return [];
   const out = [];
-  for (const it of f.lands || []) out.push({ k: it.k, n: it.n, lost: !!it.lost, line: it.lost ? `${it.y0}년에 쥠 · ${it.lost}년에 잃음` : `${it.how} · 한 해 ${money(it.inc)} 안팎 · ${moodWord(it.mood)}${it.from ? ` · ${it.from}` : ''}` });
-  for (const v of f.vassals || []) out.push({ k: '하위 세력', n: v.n, lost: !!v.left, line: v.left ? `${v.y0}년에 거둠 · ${v.left}년에 떨어져 나감` : `${v.kind} · 이끄는 이 ${v.lead.name} · ${v.loyal >= 70 ? '충성스러움' : v.loyal >= 45 ? '따름' : v.loyal >= 25 ? '흔들림' : '딴마음'}` });
+  for (const it of f.lands || []) out.push({ k: it.k, n: it.n, lost: !!it.lost, line: it.lost ? `${LIFE.whenWord(P, it.y0)} 쥠 · ${LIFE.whenWord(P, it.lost)} 잃음` : `${it.how} · 한 해 ${money(it.inc)} 안팎 · ${moodWord(it.mood)}${it.from ? ` · ${it.from}` : ''}` });
+  for (const v of f.vassals || []) out.push({ k: '하위 세력', n: v.n, lost: !!v.left, line: v.left ? `${LIFE.whenWord(P, v.y0)} 거둠 · ${LIFE.whenWord(P, v.left)} 떨어져 나감` : `${v.kind} · 이끄는 이 ${v.lead.name} · ${v.loyal >= 70 ? '충성스러움' : v.loyal >= 45 ? '따름' : v.loyal >= 25 ? '흔들림' : '딴마음'}` });
   return out;
 };
 })();

@@ -66,7 +66,7 @@ E.push({
 
 E.push({
   id: 'house.person.wall.forbidden', on: 'person', k: ['마지막 벽'], who: 'member', age: [15, 60],
-  when: x => base(x) && x.p.seat === '장로' && x.p.body === '멀쩡' && x.p.nat !== '인선' && x.p.nat !== '강직',
+  when: x => base(x) && ['sect', 'clan', 'demon'].includes((x.myF || {}).lad) /* 서각을 둔 세력만. 서책이 없는 방회·산채에 금서각이 나왔다(원장 L-A114) */ && x.p.seat === '장로' && x.p.body === '멀쩡' && x.p.nat !== '인선' && x.p.nat !== '강직',
   ask: x => `${vault(x)}의 불빛`,
   text: x => `밤 순찰을 돌다 ${vault(x)} 창에 등불이 어른거리는 것을 보았다. 안에는 ${x.J(x.short(x.p), '이가')} 있었다. 아무도 열지 말라던 서가 앞에서, 오래 막혀 있던 사람이 낡은 책장을 넘기고 있었다.`,
   opts: [
@@ -555,7 +555,7 @@ E.push({
 
 E.push({
   id: 'house.person.head.askHeirs', on: 'person', who: 'member', age: [18, 80],
-  when: x => base(x) && x.p.seat === '수장' && heirs(x).length >= 2 && (rank(x) >= 2 || x.P.age >= 30 || x.P.realm >= 3),
+  when: x => base(x) && x.p.seat === '수장' && heirs(x).length >= 2 && (rank(x) >= 2 || x.P.realm >= 3 || x.tieTo(x.p.id, '은') || x.tieTo(x.p.id, '빚')), // 나이만 찼다고 하급 무사에게 후계를 묻지 않는다. 자리가 있거나 강하거나 수장과 은원이 있을 때만(원장 L-I136)
   ask: x => `${HW(x)[0]}의 물음`,
   text: x => { const [a, b] = heirs(x); return `${x.J(x.short(x.p), '이가')} 차를 따르다 불쑥 물었다. "${x.J(x.short(a), '과와')} ${x.short(b)}. 네 눈에는 누가 더 낫더냐." 닫힌 문 밖에 누가 서 있는지는 알 수 없었다.`; },
   opts: [0, 1].map(i => ({

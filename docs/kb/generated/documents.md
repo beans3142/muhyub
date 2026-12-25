@@ -45,13 +45,25 @@
 | design-reference | [docs/killstar-research.md](../../../docs/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
 | design-reference | [docs/lead-events.md](../../../docs/lead-events.md) | 주연 이야기 작법과 대본 형식 | — |
 | design-reference | [docs/lead-plan.md](../../../docs/lead-plan.md) | 주연 개편 작업 순서 | — |
+| design-reference | [docs/leads/bangsoyeon.md](../../../docs/leads/bangsoyeon.md) | 방소연 바탕 | — |
 | design-reference | [docs/leads/dangseol.md](../../../docs/leads/dangseol.md) | 당설 (1500~1574, 사천당가) | — |
 | design-reference | [docs/leads/dangsomi.md](../../../docs/leads/dangsomi.md) | 당소미 바탕 | — |
+| design-reference | [docs/leads/docheongha.md](../../../docs/leads/docheongha.md) | 도청하 바탕 | — |
+| design-reference | [docs/leads/gangsoeo.md](../../../docs/leads/gangsoeo.md) | 강소어 바탕 | — |
+| design-reference | [docs/leads/gwakeunseol.md](../../../docs/leads/gwakeunseol.md) | 곽은설 바탕 | — |
+| design-reference | [docs/leads/macheolgu.md](../../../docs/leads/macheolgu.md) | 마철구 바탕 | — |
+| design-reference | [docs/leads/namgungrin.md](../../../docs/leads/namgungrin.md) | 남궁린 바탕 | — |
+| design-reference | [docs/leads/seolharin.md](../../../docs/leads/seolharin.md) | 설하린 바탕 | — |
 | design-reference | [docs/leads/wisocheong.md](../../../docs/leads/wisocheong.md) | 위소청 바탕 | — |
+| design-reference | [docs/leads/wonji.md](../../../docs/leads/wonji.md) | 원지 바탕 | — |
+| design-reference | [docs/leads/yayulcho.md](../../../docs/leads/yayulcho.md) | 야율초 바탕 | — |
+| design-reference | [docs/leads/yeomsohwa.md](../../../docs/leads/yeomsohwa.md) | 염소화 바탕 | — |
+| design-reference | [docs/leads/yeonbihong.md](../../../docs/leads/yeonbihong.md) | 연비홍 바탕 | — |
 | design-reference | [docs/left-2026-12-17.md](../../../docs/left-2026-12-17.md) | 남은 일 (2026-12-17, 생 정독 루프) | — |
 | design-reference | [docs/life-titles-system.md](../../../docs/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
 | design-reference | [docs/mentor.md](../../../docs/mentor.md) | 후진 양성과 도움 주고받기 | — |
 | design-reference | [docs/npc-voice.md](../../../docs/npc-voice.md) | 사람들의 성격과 말 | — |
+| design-reference | [docs/overhaul/plan.md](../../../docs/overhaul/plan.md) | 시스템 대개편 계획서 (2026-12-25) | — |
 | design-reference | [docs/p1-combat.md](../../../docs/p1-combat.md) | 단계 1. 전투력 체계 | — |
 | design-reference | [docs/p10-engine.md](../../../docs/p10-engine.md) | 10단계 — 엔진과 화면 | life |
 | design-reference | [docs/p11-cast.md](../../../docs/p11-cast.md) | 11단계 보조 — 인물과 초상 | presentation |
@@ -108,6 +120,8 @@
 | design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
 | design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
+| design-reference | [docs/session-brief-2026-12-25.md](../../../docs/session-brief-2026-12-25.md) | 하위 세션 공통 지시 (2026-12-25) | — |
+| design-reference | [docs/side-stories.md](../../../docs/side-stories.md) | 지역, 영향 범위, 사이드 스토리 | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/status-system.md](../../../docs/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |
 | historical-plan | [docs/superpowers/plans/2026-12-03-realm-mastery.md](../../../docs/superpowers/plans/2026-12-03-realm-mastery.md) | 경지 숙련과 생사경 구현 계획 | — |

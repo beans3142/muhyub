@@ -34,8 +34,23 @@ KY.run = function* (P, mo) {
     P.events.push(`${P.age}세에 ${res.ev}`);
     (P.fxNotes || (P.fxNotes = [])).push({ k: '기연', v: res.title, why: res.ev, good: true });
   }
+  if (res && res.got && ['cave', 'master'].includes(k) && P.alive) yield* askedWhere(P); // 몇 달 자리를 비운 사문 제자에게 사문이 행방을 묻는다(원장 L-I083)
   if (res && res.close) yield* I().notice(P, res.title, res.close, '마음에 새긴다');
 };
+function* askedWhere(P) {
+  const i = I(); if (!P.member || !i.settledIn || !i.settledIn(P)) return;
+  const f = i.facDef(P.member.fid) || {}, t = P.bonds.find(b => b.alive !== false && (b.rels || []).includes('스승') && (b.fid === P.member.fid || b.org === f.n));
+  const who = t ? `${t.name} 사부` : `${f.n || '사문'}의 어른`;
+  const text = `${f.n || '사문'}에 돌아오자 ${i.J(who, '이가')} 나를 불렀다.\n"몇 달을 어디 있었느냐. 산문 장부에 네 이름 옆 점이 빈 날이 너무 많다. 바깥에서 무슨 일이 있었는지 말해 보아라."`;
+  const A = [['있었던 일을 그대로 말씀드린다', '사문이 내가 얻은 것을 안다'], ['산에서 길을 잃었다고 둘러댄다', '지략'], ['까닭은 말하지 않고 벌을 받겠다고 한다', '공이 깎인다']];
+  const c = P.auto ? Math.floor(P.R() * 3) : yield { ask: '비운 자리', text, options: A, who: t || null };
+  i.say(P, text, 'bond'); if (!P.auto) i.say(P, `▸ ${A[c][0]}`, 'pick');
+  if (c === 0) { P.flags.kiyonTold = P.year; i.say(P, `${i.J(who, '은는')} 끝까지 듣고 한숨을 쉬었다. "그런 일은 다음부터 먼저 알려라. 바깥에서 얻은 것은 산문 안에서 다시 보여야 제 것이 된다." 그해 공적부에 그 일이 한 줄 올랐다.`, 'ok'); P.merit = (P.merit || 0) + 3; }
+  else if (c === 1) {
+    if (i.check(P, '지략', 50).ok) i.say(P, `${i.J(who, '은는')} 내 얼굴을 한참 보다가 고개를 끄덕였다. "다음에는 길을 잃기 전에 돌아오너라." 더 묻지 않았다.`, 'muted');
+    else { P.merit = Math.max(0, (P.merit || 0) - 5); i.say(P, `${i.J(who, '은는')} 대답 대신 장부를 덮었다. 거짓말인 줄 아는 얼굴이었다. 그해 내 몫의 당번이 두 배로 늘었다.`, 'ng'); }
+  } else { P.merit = Math.max(0, (P.merit || 0) - 3); i.say(P, `벌로 한 달 동안 새벽마다 물을 길었다. ${i.J(who, '은는')} 더 묻지 않았다. 물동이를 지고 계단을 오를 때마다 그 몇 달이 떠올랐다.`, 'muted'); }
+}
 // 경지 하나 몫: 숙련을 극까지, 모자란 깨달음 한 단계, 다음 경지의 내공 조건까지. part는 그 절반쯤
 const q4 = P => (I().REQQI[Math.min(8, P.realm + 1)] || 20) * 0.25; // 이미 다음 경지 내공을 넘긴 사람도 기운이 늘어나게
 const FULL = P => ({ prog: 100, enl: 1, qiTo: 1.05, qiAdd: q4(P) });

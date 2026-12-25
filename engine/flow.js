@@ -64,7 +64,8 @@ const TRIGGER = {
   masterDied: P => { const m = P.bonds.find(b => b.rels.includes('스승') && b.died != null && P.year - b.died <= 2 && !b.saga && !fired(P, 'ms' + b.id)); return !m || P.age < 14 ? null : ['ms' + m.id, { master: `스승 ${m.name}` }]; },
   loveAcross: P => {
     const n = lover(P), f = memberF(P); if (!n || !f || fired(P, 'love')) return null;
-    if (I().hasTrait(P, '데릴사위')) return null; // 처가에 들어가 사는 데릴사위에게 「둘이 강호를 떠난다」 갈림목을 같이 걸지 않는다(원장 L-A265)
+    if (I().hasTrait(P, '데릴사위')) return null;
+    if (n.allyWed) return null; // 사문끼리 손잡은 징표로 맺은 짝은 「다른 편의 사람」이 아니다(원장 L-A362) // 처가에 들어가 사는 데릴사위에게 「둘이 강호를 떠난다」 갈림목을 같이 걸지 않는다(원장 L-A265)
     const nt = (n.t && n.t !== '중' ? n.t : null) || (n.fid && (I().facDef(n.fid) || {}).t) || (/정파|명문/.test(n.role || '') ? '정' : /마교/.test(n.role || '') ? '마' : null); if (!nt) return null;
     const me = f.t, cross = (me === '정' && ['사', '마'].includes(nt)) || (['사', '마'].includes(me) && nt === '정'); if (!cross) return null;
     st(P).loverT = nt; return ['love', { lover: n.name, loverSide: MY_SIDE_T[nt] || '다른 편' }];
@@ -72,21 +73,26 @@ const TRIGGER = {
   wanderer: P => { const s = st(P); if (s.wanderY !== P.year) { s.wanderY = P.year; if (!P.member && !P.force && P.realm >= 1 && P.age >= 18 && P.age <= 35 && !(P.career && /생업/.test(P.plan))) s.wander++; else s.wander = 0; } return s.wander < 4 || fired(P, 'wander') ? null : ["wander", { years: LIFE.yearsWord(s.wander) }]; },
   sectDecade: P => { const f = memberF(P), m = P.member; return !f || f.lad !== 'sect' || P.year - m.since < 10 || P.age < 25 || P.age > 45 || fired(P, 'dec' + m.fid) ? null : ['dec' + m.fid, { sect: f.n, years: LIFE.yearsWord(P.year - m.since) }]; },
   // 부모를 여읜 해: 가업·고향·유품
-  parentDied: P => { const p = P.bonds.find(b => (b.rels.includes('아버지') || b.rels.includes('어머니')) && b.died != null && P.year - b.died <= 1 && !fired(P, 'pd' + b.id)); if (!p || P.age < 16 || P.age > 50 || fired(P, 'pdAny')) return null; st(P).parentId = p.id; return ['pdAny', { parentGa: I().J(`${p.rels.includes('아버지') ? '아버지' : '어머니'} ${p.name}`, '이가'), home: (G.PLACES2[p.home] || G.PLACES2[P.home] || {}).n || '고향' }]; }, /* 부모가 살던 집이다. 내가 옮겨 산 고을이 아니다(2026-12-16 1배 QA: 화산 아버지가 죽자 「성도의 집」) */
+  parentDied: P => { const p = P.bonds.find(b => (b.rels.includes('아버지') || b.rels.includes('어머니')) && b.died != null && P.year - b.died <= 1 && !fired(P, 'pd' + b.id)); if (!p || P.age < 16 || P.age > 50 || fired(P, 'pdAny') || (LIFE.AB && !LIFE.AB.roomEmpty(P, p))) return null; /* 남은 부모가 그 집에 살면 안방은 비지 않는다 */ st(P).parentId = p.id; return ['pdAny', { parentGa: I().J(`${p.rels.includes('아버지') ? '아버지' : '어머니'} ${p.name}`, '이가'), home: (G.PLACES2[p.home] || G.PLACES2[P.home] || {}).n || '고향' }]; }, /* 부모가 살던 집이다. 내가 옮겨 산 고을이 아니다(2026-12-16 1배 QA: 화산 아버지가 죽자 「성도의 집」) */
   // 처음 큰 대회에서 우승한 다음 해: 이름이 났을 때 무엇을 할 것인가
   firstWin: P => { const w = ['무림대회 우승', '용봉지회 우승', '천하제일 비무대회 우승'].find(a => P.ach.has(a)); if (!w || fired(P, 'win') || P.age < 16) return null; return ['win', { win: w.replace(/ 우승$/, '') }]; },
   driftDark: P => { const f = memberF(P); return !f || f.t !== '정' || P.align > -20 || fired(P, 'dark') ? null : ['dark', { sect: f.n }]; },
-  driftLight: P => { const f = memberF(P); return !f || !['사', '마', '암'].includes(f.t) || P.align < 20 || fired(P, 'light') ? null : ['light', { sect: f.n }]; },
+  driftLight: P => { const f = memberF(P); return !f || !['사', '마', '암'].includes(f.t) || P.align < 20 || fired(P, 'light') ? null : ['light', { sect: f.n, deed: deedLine(P) }]; },
 };
 const FX_P = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와', 으로: '으로', 로: '으로' };
+// 흑도에 몸담은 내가 실제로 한 궂은일 한 줄(engine/orgs.js가 「시키는 대로」를 고른 해에 적는다). 없으면 지어내지 않는다(원장 L-I137)
+const DEED = [[/아낙과 아이/, '상단을 털던 날 수레 밑에 숨어 있던 아이의 눈이 아직도 떠오른다. '], [/약재/, '역병 도는 고을로 가던 약재 수레를 털던 날, 마부가 땅에 이마를 찧으며 빌던 소리가 아직 들린다. '], [/혼수/, '혼수 행렬을 털던 날, 늙은 부부가 딸의 비녀 하나만은 두고 가 달라고 빌었다. 나는 그 비녀까지 자루에 넣었다. '],
+  [/은비녀/, '병든 신도가 마지막 은비녀를 내밀던 손이 떠오른다. 나는 그것을 받았다. '], [/밥을 판 엽전/, '제 밥을 판 엽전을 내밀던 아이의 떨리는 손이 떠오른다. 나는 그것을 받았다. '], [/장례/, '아들 장례 치를 돈을 내놓던 늙은 신도의 얼굴이 떠오른다. 나는 그 주머니를 받았다. ']];
+const deedLine = P => { const d = P.flags.dirtyDeed; if (!d || P.year - d.y > 6) return ''; const m = DEED.find(([re]) => re.test(d.t || '')); return m ? m[1] : '시키는 대로 다 털어 온 날들이 떠오른다. '; };
 const fillX = (s, v) => s.replace(/\{(\w+)\}(으로|로|이|가|은|는|을|를|과|와)?(?![가-힣])/g, (_, k, p) => { const w = v[k] != null ? String(v[k]) : k; return p ? I().J(w, FX_P[p]) : w; }).replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : k); // '{lover}는'도 받침에 맞춘다
+const LIFE_MARK = new Set(['wanderer', 'sectDecade']);
 // 해마다 1월: 선 갈림목 가운데 하나만 묻는다. 나머지는 다음 해에 다시 선다
 F.year = function* (P) {
   if (P.age < 14 || P.captivity || P.lot) return;
   let pick = null;
-  for (const x of G.CROSSROADS || []) { const fn = TRIGGER[x.when]; if (!fn) continue; const r = fn(P); if (r && !pick) pick = [x, r]; }
+  for (const x of G.CROSSROADS || []) { const fn = TRIGGER[x.when]; if (!fn || (LIFE_MARK.has(x.when) && !LIFE.DIR.markFree(P))) continue; /* 앞날을 묻는 갈림목은 삶의 마디 하나로 센다(engine/director.js) */ const r = fn(P); if (r && !pick) pick = [x, r]; }
   if (!pick || P.R() > 0.7) return;
-  const [x, [key, v]] = pick; st(P).fired[key] = 1;
+  const [x, [key, v]] = pick; st(P).fired[key] = 1; if (LIFE_MARK.has(x.when)) LIFE.DIR.marked(P);
   yield* crossroad(P, x, v);
 };
 function* crossroad(P, x, v) {

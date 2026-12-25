@@ -6,7 +6,8 @@ const has = (n, l) => (n.rels || []).some(r => l.includes(r));
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; return ((h >>> 0) % 100003) / 100003; };
 const lift = (P, n, v) => { const up = v && (n.realm || 0) < P.realm && LIFE.GROW ? LIFE.GROW.teach(P, n, v, '지도') : 0; if (up) n.shown = Math.max(n.shown || 0, n.realm); return { up: up ? I().REALMS[n.realm] : '' }; };
 const note = (P, n, k, o) => LIFE.RP && LIFE.RP.note(P, n, k, Object.assign({ m: P.month }, o));
-const act = function* (P, id, title, arg) { const g = LIFE.ACT.run(P, { id, n: title, arg }, P.month); let r = g.next(); while (!r.done) { if (r.value) { r.value._mt = id; r.value.major = true; } r = g.next(yield r.value); } };
+// 장면이 실제로 열렸는지 돌려준다. 이야기 감독(engine/director.js)이 올해 자리가 없어 접었으면 false다
+const act = function* (P, id, title, arg) { const g = LIFE.ACT.run(P, { id, n: title, arg }, P.month); let r = g.next(); const opened = !r.done; while (!r.done) { if (r.value) { r.value._mt = id; r.value.major = true; } r = g.next(yield r.value); } return opened; };
 
 // ---------- 간직한 영약. 누구에게 줄지는 묻지 않는다 ----------
 TC.pill = function* (P, x, over) {
@@ -14,10 +15,10 @@ TC.pill = function* (P, x, over) {
   let way = 'keep', how = {};
   const src = x.from && !/(약|것)$/.test(x.from) ? ` ${x.from}에서 얻은 것이다.` : '';
   const kind = P.hurt > 0 ? 'hurt' : over >= 1 ? 'strong' : (x.looked || 0) > 1 ? 'old' : 'fit';
-  yield* act(P, 'mt_pill', '간직한 영약', { cast: {}, kind, again: (x.looked || 0) > 1, dan: !LIFE.FOUNDATION || LIFE.FOUNDATION.hasDan(P), deadly: over >= 2, label: { pill: x.n, src }, done: (k, o) => {
+  const opened = yield* act(P, 'mt_pill', '간직한 영약', { cast: {}, kind, again: (x.looked || 0) > 1, dan: !LIFE.FOUNDATION || LIFE.FOUNDATION.hasDan(P), deadly: over >= 2, label: { pill: x.n, src }, done: (k, o) => {
     if (k === 'look') { if (it.fake || x.fake) { way = 'fake'; return { fake: true }; } return {}; }
     way = k; Object.assign(how, o); return {}; } });
-  if (!P.alive) return;
+  if (!P.alive || !opened) return; // 열리지 않았으면 「간직하기로 했다」고 적지 않는다
   if (way === 'fake') { LIFE.BAG.take(P, it.id); return; }
   if (way === 'keep') { const k = P.flags.pillKeep; P.flags.pillKeep = { r: P.realm, y: P.year, n: k && k.r === P.realm ? (k.n || 1) + 1 : 1 }; return; }
   yield* LIFE.BAG.use(P, it.id, Object.assign({ way }, how));
@@ -27,7 +28,7 @@ TC.pill = function* (P, x, over) {
 const artOf = P => { const i = I(), m = i.mainArt(P), f = m && m.def.f && m.def.f !== 'own' ? i.facDef(m.def.f) : null; return { m, f, stolen: !!f && !(P.member && P.member.fid === f.id) && P.flags.leader !== f.id && !(P.force && P.force.heirOf) }; };
 TC.first = function* (P, n) {
   const i = I(), { m, f, stolen } = artOf(P), tal = n.tal || 0.7, quick = tal >= 1; n.teach = n.teach || '기초';
-  yield* act(P, 'mt_first', '제자의 첫 초식', { cast: { n }, quick, art: !!m, stolen, label: { art: m ? m.def.n : '', sect: f ? f.n : '' }, done: (k, o = {}) => {
+  return yield* act(P, 'mt_first', '제자의 첫 초식', { cast: { n }, quick, art: !!m, stolen, label: { art: m ? m.def.n : '', sect: f ? f.n : '' }, done: (k, o = {}) => {
     if (k === 'base') { n.teach = '기초'; return lift(P, n, o.grow || 0); }
     if (k === 'field') { n.teach = '실전'; n.real = (n.real || 0) + 20; const hurt = !o.safe && !quick && P.R() < 0.5; if (hurt && n.gr) n.gr.hurt = Math.max(n.gr.hurt || 0, 1); return { hurt }; }
     n.teach = '전수'; const deep = i.s12(m) >= 8, ok = deep && (quick || P.R() < 0.4);
@@ -40,7 +41,7 @@ TC.leave = function* (P, n) {
   const i = I(), hill = !!(P.member && (i.facDef(P.member.fid) || {}).lad === 'sect'), u = hash(`${P.seed}|${n.id}|${n.name}|하산`);
   const kind = (n.bond || 0) < 45 && u < 0.6 ? 'night' : u < 0.35 && !/고아|거지|굶주린/.test(n.role || '') && !P.bonds.some(b => b !== n && (b.links || {})[n.id]) ? 'home' : 'letter';
   const want = kind === 'night' || hash(`${P.seed}|${n.id}|바람`) < 0.55;
-  yield* act(P, 'mt_leave', '제자의 하산', { cast: { n }, kind, want, hill, ready: (n.realm || 0) >= 2 || (n.realm || 0) >= P.realm - 1, label: { gate: hill ? '산문을' : '문을' }, done: (k, o = {}) => {
+  return yield* act(P, 'mt_leave', '제자의 하산', { cast: { n }, kind, want, hill, ready: (n.realm || 0) >= 2 || (n.realm || 0) >= P.realm - 1, label: { gate: hill ? '산문을' : '문을' }, done: (k, o = {}) => {
     if (o.real) n.real = (n.real || 0) + o.real;
     if (k === 'send') { n.sentDown = true; note(P, n, 'talk', { t: '내 곁을 떠나 제 길로 갔다' }); return {}; }
     if (o.taught) { note(P, n, 'taught'); return lift(P, n, 0.4); } return {}; } });

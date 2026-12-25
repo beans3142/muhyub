@@ -99,22 +99,23 @@ ORG.promoteBonus = P => { const m = P.member; return m ? ((m.st ?? 30) - 40) / 4
 
 // ---------- 맡을 기관 고르기 ----------
 function canIn(P, x) { const m = P.member; return (m.rank || 0) >= (x.rank || 0) && x.kind !== 'elder'; }
-function* pickInst(P, f, again) {
+// 어디서 일할지는 차림표로 묻지 않는다(2026-12-25 대개편 1-3). 소속이 바뀐 삶의 마디 장면(life.js commitYear)에서 고르거나, 고르지 않았으면 윗사람이 솜씨를 보고 보낸다
+ORG.choices = P => { const f = P.member && I().facDef(P.member.fid); return f && P.age >= 14 ? insts(f).filter(x => canIn(P, x)) : []; };
+ORG.place = function (P, id) {
+  const m = P.member, f = m && I().facDef(m.fid), x = f && instOf(f, id); if (!x) return;
+  m.inst = x.id; m.instY = P.year; const h = head(P, f, x);
+  say(P, `${f.n}의 ${J(x.n, '으로')} 갔다.`, 'act'); touch(P, h, x, f);
+};
+function pickInst(P, f) {
   const m = P.member, l = insts(f).filter(x => canIn(P, x));
   if (!l.length) return;
-  if (P.age < 14 || P.auto) {
-    const kid = l.find(x => x.kind === 'train') || l.find(x => x.kind === 'guard') || l[0];
-    const x = P.age < 14 ? kid : pk(P, l); m.inst = x.id; m.instY = P.year;
-    if (P.age < 14) say(P, `어린 축은 ${x.n}에서 배운다. ${x.does}.`, 'muted');
-    else say(P, `${f.n}의 ${J(x.n, '으로')} 갔다. ${x.does}.`, 'muted');
-    return;
-  }
-  const hs = l.map(x => head(P, f, x));
-  const text = again ? `${f.n}에서 맡은 일을 바꿀 수 있다는 말이 내려왔다. 지금은 ${(instOf(f, m.inst) || {}).n ? instOf(f, m.inst).n + '에' : '정해진 곳 없이'} 있다.` : `${f.n}의 일을 배울 곳을 정해야 한다. 어디서 일하느냐에 따라 만나는 사람과 맡는 일이 다르다.`;
-  const ch = yield { ask: again ? '맡은 일을 바꾼다' : '일할 곳', text, month: P.month, _menu: 1, options: l.map((x, k) => [x.n, `${x.does} · ${x.head} ${hs[k].name}${P.bonds.includes(hs[k]) && hs[k].rels.length ? `(${hs[k].rels[0]})` : ''}`]).concat(again ? [['그대로 있는다', '']] : []) };
-  if (again && ch >= l.length) return;
-  const x = l[ch]; m.inst = x.id; m.instY = P.year;
-  say(P, `${f.n}의 ${J(x.n, '으로')} 갔다.`, 'act'); touch(P, hs[ch], x, f);
+  const by = { train: ['근력', '체력'], guard: ['반응', '체력'], arms: ['순발', '근력'], law: ['의지', '수읽기'], lib: ['학식', '이해'], med: ['학식', '정교'], trade: ['지략', '학식'], info: ['수읽기', '지략'] };
+  const fit = x => (by[x.kind] || []).reduce((a, k) => a + (P.st[k] || 0), 0) / 2 || 20;
+  const x = P.age < 14 ? l.find(x => x.kind === 'train') || l.find(x => x.kind === 'guard') || l[0] : P.auto ? pk(P, l) : l.slice().sort((a, b) => fit(b) - fit(a))[0];
+  m.inst = x.id; m.instY = P.year;
+  // 둘째 문장에 그 기관을 주어로 세운다. 내가 그 일을 맡는 것처럼 읽히지 않게(원장 L-A296)
+  if (P.age < 14) say(P, `어린 축은 ${x.n}에서 배운다. ${J(x.n, '은는')} ${x.does}.`, 'muted');
+  else say(P, `윗사람들이 내 손과 걸음을 보고는 ${f.n}의 ${J(x.n, '으로')} 보냈다. ${J(x.n, '은는')} ${x.does}.`, 'muted');
 }
 
 // ---------- 사건 재료 ----------
@@ -148,7 +149,7 @@ function* incomeEvent(P, c) {
     say(P, sp.s(P, c), 'bond'); say(P, `▸ ${[sp.soft, sp.hard][ch]}`, 'pick');
     if (rpOwn(P, [sp.soft, sp.hard], ch)) return;
     if (ch === 0) { st(P, mp ? -5 : -1); yield* fx(P, ['align+3']); say(P, fresh(P, 'incSoft', ['그 집 사람이 문밖까지 나와 몇 번이고 허리를 굽혔다.', '고맙다는 말을 들었다. 돌아오는 길이 가벼웠다.', '그날 밤 대문 앞에 말린 나물 한 묶음이 놓여 있었다.', '위에 올릴 셈이 모자랐다. 내 주머니에서 메웠다.', '다음 장날, 그 집 아이가 멀리서 꾸벅 인사를 했다.']), 'ok'); }
-    else { st(P, 4); merit(P, 5); yield* fx(P, ['align-2']); say(P, fresh(P, 'incHard', ['받을 것을 받았다. 등 뒤에서 아무도 말하지 않았다.', '셈은 맞았다. 그 집 아이가 나를 오래 노려보았다.', '위에서는 잘했다고 했다.', '장부의 빈칸이 메워졌다. 돌아오는 길에 아무것도 먹히지 않았다.', '받아 든 것이 생각보다 가벼웠다. 그래도 받았다.']), 'muted'); }
+    else { const tl = (P.flags.incT || {}).cur; P.flags.dirtyDeed = { k, t: tl && tl.t, y: P.year }; /* 흑도의 양심(data/flowbook.js xr_drift_evil)이 짚을 실제 일(원장 L-I137) */ st(P, 4); merit(P, 5); yield* fx(P, ['align-2']); say(P, fresh(P, 'incHard', ['받을 것을 받았다. 등 뒤에서 아무도 말하지 않았다.', '셈은 맞았다. 그 집 아이가 나를 오래 노려보았다.', '위에서는 잘했다고 했다.', '장부의 빈칸이 메워졌다. 돌아오는 길에 아무것도 먹히지 않았다.', '받아 든 것이 생각보다 가벼웠다. 그래도 받았다.']), 'muted'); }
     return;
   }
   const job = def.job || '세력의 일을 거든다';
@@ -170,6 +171,9 @@ function* exchangeEvent(P, c) {
   // 경지는 자리표(data/seat_realms.js)가 그쪽 세력과 손님의 자리·나이로 정한다
   const guest = i.makeNpc(P, top ? pk(P, ['장로', '사절']) : pk(P, ['제자', '사절', '젊은 무인']), [0, 0], { fac: o, age: gAge, keep: true, martial: true }); guest.org = o.n; guest.fid = o.id;
   const gap = guest.age - P.age, ageL = Math.abs(gap) <= 3 ? `${J(guest.name, '이가')} 나와 나이가 비슷하다` : gap > 0 ? `${J(guest.name, '은는')} 나보다 ${LIFE.nativeN ? LIFE.nativeN(gap) : '몇'} 살 위다` : `${J(guest.name, '은는')} 나보다 ${LIFE.nativeN ? LIFE.nativeN(-gap) : '몇'} 살 아래다`;
+  // 혼담은 누구의 혼사인지 적는다: 우리 쪽 혼기 찬 사람(내가 아는 같은 소속 사람, 없으면 윗사람의 자제)(원장 L-A332)
+  const bride = k === 'marriage' ? (P.bonds || []).find(n => n.alive !== false && n.fid === c.f.id && (n.age || 0) >= 16 && (n.age || 0) <= 32 && !n.wed && !(n.rels || []).some(r => ['배우자', '정인', '혼약'].includes(r))) : null;
+  const brideW = bride ? `${bride.role ? bride.role + ' ' : ''}${bride.name}` : c.f.lad === 'clan' ? '가주의 자제' : '윗분의 자제';
   const T = {
     spar: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${o.n}의 ${en}가 열렸다. 명단에 내 이름이 있다. 상대는 ${o.n}의 ${guest.name}.`, [['예를 갖춰 겨룬다', '이기든 지든 얼굴을 익힌다'], ['사문의 체면을 위해 반드시 이긴다', '이기면 평판이 크게 오른다']]],
     envoy: [`${o.n}에 사절이 간다. 장로 한 분을 모시고 짐을 지는 자리에 내가 뽑혔다. 그쪽에서 맞는 사람은 ${J(guest.name, '이다')}.`, [['예법을 지키며 조용히 따른다', ''], ['그쪽 제자들과 어울린다', '언변']]],
@@ -178,7 +182,7 @@ function* exchangeEvent(P, c) {
       : mid ? [`${o.n}에서 손님이 왔다. 손님을 맞고 산문 안을 안내하는 일이 내게 떨어졌다. 사절로 온 사람 가운데 ${ageL}.`, [['예를 갖춰 안내한다', '그쪽과 얼굴을 익힌다'], ['맡은 일만 하고 물러난다', '']]]
       : [`${o.n}에서 손님이 왔다. 며칠 묵어 가는 동안 시중을 내가 든다. 손님 가운데 ${ageL}.`, [['말을 붙여 본다', '벗이 될 수도 있다'], ['맡은 시중만 든다', '']]],
     alliance: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${J(o.n, '이가')} 손을 잡는 자리다. 맹약의 술잔이 돌았다. 옆자리의 ${J(guest.name, '이가')} 잔을 건넨다.`, [['잔을 받고 이름을 나눈다', ''], ['정중히 사양한다', '']]],
-    marriage: [`${c.f.n}${J(c.f.n, '과와').slice(-1)} ${o.n} 사이에 혼담이 오간다. 혼처를 보러 가는 행렬에 내가 끼었다. 그쪽 집안의 ${J(guest.name, '이가')} 우리를 맞는다.`, [['예를 다해 대한다', ''], ['그쪽 집안 사정을 살핀다', '눈치']]],
+    marriage: [`${c.f.n}의 ${J(brideW, '과와')} ${o.n} 집안 사이에 혼담이 오간다. 혼처를 보러 가는 행렬에 내가 끼었다. 그쪽 집안의 ${J(guest.name, '이가')} 우리를 맞는다.`, [['예를 다해 대한다', ''], ['그쪽 집안 사정을 살핀다', '눈치']]],
     turf: [`${o.n}${J(o.n, '과와').slice(-1)} 구역 경계를 두고 말이 오간다. 칼을 뽑기 전에 말로 정하자는 자리다. 저쪽에서 나온 자는 ${guest.name}.`, [['우리 몫을 끝까지 우긴다', '언변'], ['한 발 물러나 다음을 노린다', '']]],
     tribute: [`${o.n}에 바칠 몫을 지고 간다. 받는 쪽의 ${J(guest.name, '이가')} 상자를 열어 보며 코웃음을 친다.`, [['고개를 숙이고 넘긴다', ''], ['우리 몫을 깎지 말라 버틴다', '체면']]],
   }[k] || [`${o.n}${J(o.n, '과와').slice(-1)} 오가는 일이 있었다.`, [['따른다', '']]];
@@ -224,6 +228,7 @@ function* exchangeEvent(P, c) {
     else { st(P, 1); say(P, pk(P, ['일은 조용히 끝났다.', '큰소리 없이 넘어갔다. 그게 이 바닥에선 잘된 일이다.', '서로 얼굴만 확인하고 돌아섰다.']), 'muted'); }
   } else {
     if ((ch === 0 && ['guest', 'alliance', 'envoy'].includes(k)) || (ch === 1 && k === 'envoy')) { guest.bond += 15; if (ch === 1 && k === 'envoy' && !ok(P, '언변', 40)) { st(P, -2); say(P, '말이 헛돌았다. 장로가 눈짓으로 나를 불렀다.', 'muted'); } else { st(P, 3); say(P, pk(P, [`${J(guest.name, '과와')} 밤늦게까지 이야기를 나눴다. 그쪽 사문 이야기, 우리 사문 이야기.`, `${J(guest.name, '이가')} 떠나며 "언제 우리 쪽에 오면 찾으라"고 했다.`, `${J(guest.name, '과와')} 이름을 나눴다. 강호가 조금 넓어졌다.`]), 'bond'); if (guest.bond >= 25 && P.R() < 0.4) i.meet(P, guest, '벗'); } }
+    else if (k === 'marriage') { st(P, 2); say(P, ch === 0 ? `예를 다해 행렬을 따랐다. ${brideW}의 혼담은 그 자리에서 날을 받았다.` : `그쪽 집안 사정을 살펴 윗분께 아뢰었다. ${brideW}의 혼담은 한 해 미뤄졌다.`, 'muted'); } // 혼담이 어떻게 됐는지 적는다(원장 L-A332)
     else { st(P, 2); say(P, '맡은 일을 했다. 그것으로 됐다.', 'muted'); }
   }
   if (LIFE.LOVE && k === 'marriage' && LIFE.LOVE.matchFrom) LIFE.LOVE.matchFrom(P, o, guest);
@@ -238,10 +243,11 @@ function* seatEvent(P, c) {
     const ch = yield { ask: '자리 다툼', text: `${f.n}에서 ${J(lad[next], '은는')} 꺾어서 차지하는 자리다. 지금 그 자리의 ${J(holder.name, '이가')} 나를 보는 눈이 곱지 않다. ${i.perceive ? i.perceive(P, holder).txt : ''}`, month: P.month, who: holder, options: [['도전한다', '이기면 자리를 얻는다. 지면 얕보인다'], ['때를 기다린다', '']] };
     if (rpOwn(P, ['도전한다', '때를 기다린다'], ch)) return;
     if (ch === 0) {
-      const r = yield* i.fight(P, holder, { spar: true });
+      const prep = m.seatWait && m.seatWait < P.year; m.seatWait = 0; // 때를 기다리며 칼을 간 해가 있으면 도전에 실린다(원장 L-A030)
+      const r = yield* i.fight(P, holder, prep ? { spar: true, pMul: 1.1 } : { spar: true });
       if (r && r.win) { st(P, 12); i.promote(P, true); say(P, `${J(holder.name, '이가')} 무릎을 꿇었다. 무리가 내 이름을 외쳤다.`, 'big'); i.meet(P, holder, '맞수'); }
       else { st(P, -10); say(P, '흙바닥에 얼굴을 박았다. 그날부터 졸개들이 내 앞에서 웃는다.', 'ng'); }
-    } else st(P, -2);
+    } else { st(P, -2); m.seatWait = P.year; say(P, '그 자리는 두고 보기로 했다. 그날부터 남몰래 칼을 더 갈았다.', 'muted'); } // 기다린 것이 다음 도전으로 이어진다(원장 L-A030)
     return;
   }
   if (c.F.promo === '지명' && (m.st ?? 30) >= 55) {
@@ -262,8 +268,8 @@ ORG.year = function* (P) {
   // 수장의 세월: 늙은 수장은 물러나고 다른 사람이 앉는다(아는 사람이면 그 사람이)
   const c0 = castOf(P, f);
   for (const [id, n] of Object.entries(c0.heads)) { if (n.alive !== false && (n.age || 0) >= 72 && P.R() < 0.2) { n.instHead = null; n.title = `${f.n}의 원로`; c0.heads[id] = null; const x = instOf(f, id); if (x) head(P, f, x); } }
-  if (!m.inst || !instOf(f, m.inst)) { yield* pickInst(P, f); return; }
-  if (P._askN && P._askN.y === P.year && P._askN.n >= 8) return;
+  if (!m.inst || !instOf(f, m.inst)) { pickInst(P, f); return; }
+  if (!LIFE.DIR.room(P, 3)) return;
   const x = instOf(f, m.inst), h = head(P, f, x);
   // 기관을 맡게 되는 자리: 사다리의 가운데를 넘으면 내 기관의 수장이 된다
   const lad = i.ladderOf(f);
@@ -275,7 +281,6 @@ ORG.year = function* (P) {
   if (m.instHead) { yield* headYear(P, f, F, x); return; }
   touch(P, h, x, f);
   // 몇 해 한곳에 있으면 옮길 수 있다
-  if (P.year - (m.instY || P.year) >= 5 && P.R() < 0.25) { yield* pickInst(P, f, true); return; }
   const roll = P.R(), c = { f, F, fk, x, h };
   if (roll < 0.15 && P.age >= 16 && (m.rank || 0) >= 1) { yield* seatEvent(P, c); return; }
   if (roll < 0.35 && P.age >= 15) {

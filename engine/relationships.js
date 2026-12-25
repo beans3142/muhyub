@@ -169,6 +169,12 @@ const TOPICS=[
  {id:'choice',text:'앞으로 어떤 길을 걸어야 할지 망설인다',need:()=>true},
  {id:'past',text:'지난 실수를 누구에게도 말하지 못했다',need:(P,n)=>R.state(P,n).trust>=35}
 ];
+// 다시 만나 듣기로 하고 열어 둔 고민이 있는 채로 그 사람이 죽으면 부고가 그 이야기를 짚는다(원장 L-A328)
+R.unfinished = function(P,n) {
+  const t=n&&n.relation&&Object.values(n.relation.topics||{}).find(t=>t.status==='open'&&t.shown&&t.attempts>0);
+  if(!t)return ''; t.status='closed';
+  return `${I().J(n.name,'이가')} 털어놓던 고민, 「${t.text}」의 뒤는 끝내 듣지 못했다.`;
+};
 R.topic = function(P,n) {
   const s=R.state(P,n), pending=Object.values(s.topics).find(t=>t.status==='open');
   if(pending) return pending;
@@ -297,7 +303,7 @@ L.npcInfo=function(P,n){
   let rows=info(P,view).filter(([key])=>!['속내','나를 대하는 마음','숨은 사정','무재'].includes(key));
   rows=rows.filter(([key])=>key!=='사는 곳'||k>=3&&!away);
   if(k<3 || away&&!last)rows=rows.filter(([key])=>!['경지','병기술','성정','사연','좋아하는 것','싫어하는 것'].includes(key));
-  rows=rows.map(([key,value])=>[key,away&&['경지','나이','하는 일'].includes(key)?'마지막으로 알기로는 '+value:value]);
+  rows=rows.map(([key,value])=>[key,away&&['경지','나이','하는 일'].includes(key)?'마지막으로 알기로는 '+value:value]).map(([key,value])=>[key,L.recText(P,value)]);
   rows.push(['나를 대하는 모습',R.label(P,n)]);
   return rows;
 };
@@ -307,11 +313,11 @@ L.npcProse=function(P,n){
   const rows=L.npcInfo(P,n).filter(([key,v])=>v&&v!=='아직 모른다'&&!['함께한 일','사이','나를 대하는 모습'].includes(key));
   const fields=rows.filter(([key])=>['나이','하는 일','사는 곳','경지','병기술','처음 만남'].includes(key));
   const facts=rows.filter(([key])=>k>=3&&['성정','좋아하는 것','싫어하는 것','사연'].includes(key)).map(([key,v])=>key+': '+v);
-  if(away)facts.unshift(last?`${last.year}년에 직접 만났을 때의 기억이다. 그 뒤로 달라졌는지는 아직 모른다.`:'요즘 어떻게 지내는지는 아직 모른다.');
+  if(away)facts.unshift(last?`${L.whenWord(P,last.year)} 직접 만난 기억이다. 그 뒤로 달라졌는지는 아직 모른다.`:'요즘 어떻게 지내는지는 아직 모른다.');
   if(k<2)facts.push('잠깐 마주쳤을 뿐이다. 성격이나 속사정은 아직 알지 못한다.');
   return {list:fields,prose:facts.join(' · ')};
 };
 R.cardHtml = function(P,n,esc=ESC) {
-  return `<div class="kv relationship-evidence">${R.observed(P,n).map(([k,v])=>`<span>${esc(k)}</span><b>${esc(v)}</b>`).join('')}</div>`;
+  return `<div class="kv relationship-evidence">${R.observed(P,n).map(([k,v])=>`<span>${esc(k)}</span><b>${esc(L.recText(P,v))}</b>`).join('')}</div>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,7 +16,7 @@
     // 앙금과 갚음
     px_grudge: '*', w_repay: '*', w_guests: '*', w_herbs: '*', w_tab: '*', w_aging: '*', w_slander: ['one'], w_box: ['one'],
   };
-  const away = P => !!(P.chain && !P.chain.paused);
+  const away = P => !!(P.chain && !P.chain.paused) || (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => /^OUT\./.test(x)); // 명을 받아 나왔거나 나들이 중(v2/engine/outing.js)
   // 산문 안에 묶여 있고, 명을 받아 나와 있지도 않은 몸
   LIFE.indoors = P => !!(P && LIFE.gateIn && LIFE.gateIn(P)) && !away(P);
   // 갈래 id(h)를 넘기면 그 갈래가, 안 넘기면 사건 전체가 지금 올 수 있는지

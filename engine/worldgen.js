@@ -73,6 +73,9 @@ function lore(ctx, y, k, t, o = {}) {
 // 글 묶음마다 이름표를 붙인다: 길이와 첫 글의 앞부분. 묶음 객체는 되살리면 바뀌어도 이름표는 같다
 const ARRK = new WeakMap();
 const arrKey = arr => { let k = ARRK.get(arr); if (!k) { const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); }; const a0 = arr[0], s0 = typeof a0 === 'function' ? String(a0) : a0 && a0.t ? String(a0.t) : String(a0); k = arr.length + ':' + h(s0) + ':' + h(String(arr[arr.length - 1] && (arr[arr.length - 1].t || arr[arr.length - 1]))); ARRK.set(arr, k); } return k; };
+// 글 틀의 뼈: 끼워 넣는 자리(${…})를 빼고 한글만 남긴다(원장 L-A014)
+const GIST = new WeakMap();
+const tplGist = x => { const f = typeof x === 'function' ? x : x && x.t; if (typeof f !== 'function') return ''; let g = GIST.get(f); if (g == null) { g = String(f).replace(/\$\{[^}]*\}/g, ' ').replace(/[^가-힣]/g, ''); GIST.set(f, g); } return g; };
 function choose(arr, c) {
   const R = G.__wgR, W = G.__wgW, p = c && c._p;
   const ok = x => { if (typeof x === 'function') return true; const nats = x.nat || (x.dark ? ['유아', '반골'] : null); return (!nats || (p && nats.includes(p.nat))) && (!x.when || !!x.when(c)); };
@@ -82,10 +85,13 @@ function choose(arr, c) {
   let m = null, u = [];
   const ak = W ? arrKey(arr) : null;
   if (W) { m = W.used || (W.used = {}); u = m[ak] || []; }
-  const fresh = pool.filter(([, i]) => !u.includes(i)), base = fresh.length ? fresh : pool;
+  // 다른 묶음에 거의 같은 글(정월 하례·허물 꺼내기)이 있어 묶음별 기록만으로는 거듭됐다: 최근 쓴 글과 열 글자 넘게 겹치는 글도 피한다(원장 L-A014)
+  const rf = W ? (W.usedF || (W.usedF = [])) : [], stale = x => { const s = tplGist(x); return rf.some(r => { for (let k = 0; k + 10 <= s.length; k += 2) if (r.includes(s.slice(k, k + 10))) return true; return false; }); };
+  const fresh0 = pool.filter(([, i]) => !u.includes(i)), fresh1 = fresh0.filter(([x]) => !stale(x)), fresh = fresh1.length ? fresh1 : fresh0, base = fresh.length ? fresh : pool;
   const spec = base.filter(([x]) => typeof x !== 'function' && (x.nat || x.when));
   const [x, i] = pick(R, spec.length && R() < 0.7 ? spec : base);
   if (m) m[ak] = u.concat(i).slice(-Math.max(1, Math.floor(arr.length / 2)));
+  if (W) { const g = tplGist(x); if (g.length >= 10) { rf.push(g); if (rf.length > 16) rf.shift(); } }
   return x;
 }
 const render = (x, c) => typeof x === 'function' ? { t: x(c), tr: null, dark: false } : { t: x.t(c), tr: x.tr ? x.tr(c) : null, dark: !!x.dark };
@@ -143,24 +149,14 @@ const BAND = { 3: { 수장: [5, 6], 장로: [5, 5], 후계: [4, 4] }, 2: { 수�
 const GREAT = { nineTop: 0.4, nine: 0.3, clan5: 0.3, big: 0.2, demon: 0.38 };
 const greatOf = f => (G.SEAT_REALMS && GREAT[G.SEAT_REALMS.tierOf(f.def || f)]) || 0;
 const band = (f, seat) => { const b = BAND[Math.min(3, Math.max(1, f.prestige || 1))][seat]; return greatOf(f) && seat !== '후계' ? (seat === '수장' ? [6, 6] : [5, 6]) : b; };
-// 세가 성씨(남궁·모용·하후…)는 그 세가 사람에게만 붙인다. 세력 없는 이름 짓기에서는 뺀 성씨 목록을 쓴다(원장 L-A277)
-const plainSurs = k => { const c = (G.LIFE && G.LIFE.CLAN_SUR) || new Set((G.FACTIONS || []).filter(f => f.sur).map(f => f.sur)), a = G[k] || []; const o = a.filter(s => !c.has(s)); return o.length ? o : a; };
-function makeName(R, f, sur) {
-  const NS = G.NAME_STYLE, pk = a => a[Math.floor(R() * a.length)];
-  if (!NS) return '무명';
-  const two = (a, b) => { const x = pk(a); let y = pk(b); for (let i = 0; i < 6 && y === x; i++) y = pk(b); return x + y; };
-  if (f.rel === '불') return two(NS.monk.dharma, NS.monk.second) + ' 대사';
-  if (f.rel === '도') return two(NS.taoist.dao, NS.taoist.second) + pk(NS.taoist.suf);
-  const s = sur || f.sur || (R() < 0.15 ? pk(plainSurs('SURNAME_RARE')) : pk(plainSurs('SURNAME_COMMON')));
-  const m = NS.martial.m;
-  return s + (R() < 0.4 ? pk(m[0]) : pk(m[1]) + pk(m[2]));
-}
+// 이름은 모두 G.NAMER(data/names.js)가 짓고 거른다. bad(이름)이 참이면 다시 짓는다
+const makeName = (R, f, sur, bad) => { if (f.rel !== '불' && f.rel !== '도') return G.NAMER.person(R, { sex: 'm', sur: sur || f.sur, bad }); let nm; for (let k = 0; k < 8; k++) { nm = G.NAMER.elder(R, f); if (!bad(nm)) break; } return nm; };
 function addPerson(ctx, f, seat, o = {}) {
   const W = ctx.wg, R = W.R, y = ctx.year, b = band(f, seat);
   const age = o.age != null ? o.age : seat === '장로' ? 50 + Math.floor(R() * 18) : seat === '후계' ? 24 + Math.floor(R() * 14) : 40 + Math.floor(R() * 20);
   const nat0 = natOf(f), nat = o.nat || (R() < 0.6 ? nat0 : pick(R, NAT));
   // 지어낸 이름은 살아 있는 사람과 겹치지 않게 다시 뽑는다(정해진 인물의 이름은 그대로)
-  let nm = o.n; if (!nm) { const live = new Set(Object.values(W.people).filter(q => !q.dead && !q.gone).map(q => q.n)); for (let k = 0; k < 8; k++) { nm = makeName(R, f, f.cat === '세가' ? f.sur : null); if (!live.has(nm)) break; } }
+  let nm = o.n; if (!nm) { const live = new Set(Object.values(W.people).filter(q => !q.dead && !q.gone).map(q => q.n)); nm = makeName(R, f, f.cat === '세가' ? f.sur : null, x => live.has(x)); }
   const p = { id: 'p' + (W.next++), n: nm, fid: f.id, seat, born: o.born != null ? o.born : y - age,
     realm: o.realm != null ? o.realm : b[0] + (R() < (seat === '장로' && greatOf(f) || 0.35) ? b[1] - b[0] : 0), nat, body: '멀쩡', debt: null, want: null, dead: null, gone: null, fixed: !!o.fixed, stuck: 0, ep: null, since: y };
   W.people[p.id] = p; (W.cast[f.id] = W.cast[f.id] || []).push(p.id);

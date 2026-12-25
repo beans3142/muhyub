@@ -7,7 +7,8 @@
 //  3. 그 일의 시작·선택지·결과는 한 벌이다. 결과는 시작에 나온 사람과 사실만 쓴다
 //  4. 대사는 줄마다 말하는 사람이 정해져 있다: ['nar', 서술] · ['me', 말머리, 대사] · [자리, 말머리, 대사]
 //     말씨는 쓰는 사람이 처음부터 그 사람의 말씨로 쓴다. 다 쓴 대사의 어미를 고치지 않는다(keepTalk)
-//  5. 무엇을 골랐고 어떻게 됐는지를 사람(P.actMem)에 남겨, 다시 뜨면 그 뒤에서 시작한다
+//  5. 제목은 둘이다: title은 갈래(되풀이를 세는 열쇠), head는 화면에 보이는 그 판의 제목(data/act_heads.js)
+//  6. 무엇을 골랐고 어떻게 됐는지를 사람(P.actMem)에 남겨, 다시 뜨면 그 뒤에서 시작한다
 (function (G) {
 'use strict';
 const L = G.LIFE, S = L.ACT = {}, I = () => L._in;
@@ -122,6 +123,19 @@ S.me = P => {
   });
 };
 
+// 화면에 보이는 제목: 판 자료의 head, 없으면 제목 자료(data/act_heads.js). 갈래 이름(title)은 엔진이 되풀이를 세고 자료를 찾는 열쇠로 그대로 간다. 바꿔 다는 곳은 engine/director.js DIR.show
+S.head = (ctx, t, h, sp) => { let v = sp.head || (sp.title && sp.title !== h.title ? null : h.head || ((G.ACT_HEADS || {})[t.id] || {})[h.id]); if (typeof v === 'function') v = v(ctx); return v ? slots(ctx, v) : undefined; };
+// 선택지는 넷까지: 첫 길과 물러서는 길을 남기고, 나에게서 나온 길(me: 1)을 먼저, 물러서는 길과 뜻이 같은 길(out: 1)은 빼고, 남는 자리는 해와 사람마다 다르게 채운다. 차례는 자료의 차례 그대로
+const OUT_ID = /^(no|home|down|flee|run|leave|back|refuse|decline|obey|tomorrow)$/;
+const hash = s => { let x = 7; for (const ch of s) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
+S.four = (ctx, t, opts) => {
+  if (opts.length <= 4) return opts;
+  const P = ctx.P, tx = o => slots(ctx, o.t), roll = o => hash(`${t.id}|${o.id}|${P.year}|${P.name || ''}`) % 1000, out = opts.slice(1).reverse().find(o => OUT_ID.test(o.id)) || null;
+  const pick = [opts[0], out].filter(Boolean), rest = opts.filter(o => !pick.includes(o) && !(out && o.out)).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || roll(a) - roll(b));
+  for (const o of rest) if (pick.length < 4 && !(L.RPT && pick.some(q => L.RPT.same(tx(q), tx(o))))) pick.push(o);
+  return opts.filter(o => pick.includes(o));
+};
+
 function weighted(P, list) {
   const tot = list.reduce((a, [, w]) => a + w, 0); let r = P.R() * tot;
   for (const [x, w] of list) if ((r -= w) <= 0) return x;
@@ -132,7 +146,7 @@ function weighted(P, list) {
 // pre(칼을 뽑는다 같은 한마디)를 단 대목은 그 말을 갈림길 하나로 먼저 보여 주고, 고르면 싸움으로 간다. 기록에 남기는 같은 글은 결과 창이 물음 글과 같다고 보고 거른다
 function* hold(P, ctx, t, h, sp, month, text, label) {
   const main = ctx.cast[sp.main || h.main || 'cousin'] || null;
-  yield { stake: 2, ask: sp.title || h.title || t.n, text, options: [[ctx.fix ? ctx.fix(slots(ctx, label)) : slots(ctx, label), '']], at: t.at, month, npc: main && { name: main.name, role: main.role }, who: main, keepTalk: true, noVar: true };
+  yield { stake: 2, ask: sp.title || h.title || t.n, head: S.head(ctx, t, h, sp), text, options: [[ctx.fix ? ctx.fix(slots(ctx, label)) : slots(ctx, label), '']], at: t.at, month, npc: main && { name: main.name, role: main.role }, who: main, keepTalk: true, noVar: true };
 }
 
 // ---------- 한 장면(갈림길 하나) ----------
@@ -143,8 +157,8 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (typeof sp === 'function') sp = sp(ctx);
   if (!sp) return;
   const text = S.render(ctx, sp.open), shown = text || (depth ? ctx._tail || '' : ''); // 시작 글이 없는 갈림길은 방금 본 것을 붙들고 묻는다(빈 글에 선택지만 서던 것)
-  let opts = (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx)));
-  if (depth === 0 && L.MEANS) opts = L.MEANS.widen(P, ctx, t.id, h.id, opts); // 내가 가진 것으로 여는 길(engine/means.js)
+  let opts = S.four(ctx, t, (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx))));
+  if (depth === 0 && L.MEANS) opts = L.MEANS.widen(P, ctx, t.id, h.id, opts); // 내가 가진 것으로 여는 길(engine/means.js). 넷까지
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
     else if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
@@ -161,13 +175,13 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   let i = 0;
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
-    i = yield { stake: 2, step: depth > 0, ask: title, gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
+    i = yield { stake: 2, step: depth > 0, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
       npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true, _call: depth === 0 && opts.some(o => /\{pal/.test(o.t)) ? ctx.label.pal : undefined };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;
   const o = opts[i];
   if (text) I().say(P, text, '', month);
-  if (opts.length > 1) I().say(P, `▸ ${slots(ctx, o.t)}`, 'pick', month);
+  if (opts.length > 1) I().say(P, `▸ ${ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t)}`, 'pick', month); // 기록의 고른 줄도 화면 선택지와 같은 말로 남긴다(원장 L-A029)
   let st = '성공';
   if (o.c) { const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); st = r.stage; }
   const good = st === '대성공' || st === '성공';
@@ -190,9 +204,22 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (nx && depth < 5) yield* stage(P, t, month, ctx, h, nx, depth + 1);
 }
 
+// 이 사건을 지금 돌리면 장면이 하나라도 열리는가. 사건을 고를 때(engine/life.js tplOk) 본다.
+// 전에는 고른 뒤에야 갈래가 하나도 맞지 않는 것을 알아 그 칸이 빈손으로 지나갔다(2026-12-25 측정: 새 형식 장면의 열에 하나 남짓).
+// 사건 정리 대장이 합친 옛 사건(나이·경지 폭이 다른 것)이 특히 그랬다. 확인은 run의 갈래 고르기와 같은 셈이고, 사람을 세우거나 기억을 남기지 않는다
+S.can = (P, t) => {
+  const D = S.def(t.id); if (!D) return true;
+  let ctx; try { ctx = D.ctx(P, t); } catch (e) { return true; }
+  if (!ctx) return false;
+  const mem = (P.actMem && P.actMem[t.id]) || [];
+  Object.assign(ctx, { P, mem, last: mem[mem.length - 1] || null, label: ctx.label || {}, me: ctx.me || S.me(P), picks: [], acc: {} });
+  ctx.lastOf = hid => { for (let k = mem.length - 1; k >= 0; k--) if (mem[k].h === hid) return mem[k]; return null; };
+  try { return D.happen.some(h => { const w = h.w(ctx) || 0; return w > 0 && (h.again || !mem.some(m => m.h === h.id)) && (['후속', '세계', '큰'].includes(t.src) || L.DIR.fresh(P, h.title || t.n)); }); } catch (e) { return true; }
+};
 S.run = function* (P, t, month) {
   const D = S.def(t.id); if (!D) return;
   if (L.door && !L.door(P, t.id)) return; // 산문 안에 있는 몸에게 바깥 장면은 오지 않는다(engine/door.js)
+  const adm = L.DIR.enter(P); if (!adm.ok) return; // 이야기 감독(engine/director.js): 올해 이 급의 자리가 없으면 장면을 열지 않는다
   const ctx = D.ctx(P, t);
   if (!ctx) return;
   ctx.P = P; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
@@ -200,6 +227,8 @@ S.run = function* (P, t, month) {
   ctx.lastOf = hid => { for (let k = ctx.mem.length - 1; k >= 0; k--) if (ctx.mem[k].h === hid) return ctx.mem[k]; return null; };
   const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && L.door && !L.door(P, t.id, h.id)) w = 0; if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
   if (P._actForce) { const f = cand.filter(x => x[0].id === P._actForce); if (f.length) cand.splice(0, cand.length, ...f); } // 점검 도구용
+  // 같은 갈래(제목)는 여섯 해 안에 다시 열지 않는다. 이미 열린 이야기의 뒤이음은 새 갈래를 먼저 고르되 막지는 않는다
+  { const fr = cand.filter(x => L.DIR.fresh(P, x[0].title || t.n)); if (fr.length || !(adm.free || adm.tier >= 4)) cand.splice(0, cand.length, ...fr); }
   if (!cand.length) return;
   const h = weighted(P, cand);
   ctx.h = h.id; ctx.prev = ctx.lastOf(h.id);

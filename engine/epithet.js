@@ -322,11 +322,11 @@ EP.tick = function (P) {
       if (n) {
         (P.epSide = P.epSide || {})[s] = k;
         const K = P.epK || {};
-        const why = s === '정' ? (k === 'hate' ? ((K.정 || 0) >= 3 ? `정파 사람을 ${K.정}명이나 베었다` : '정파는 내 이름에서 피 냄새를 맡는다') : '정파가 내 협행을 기억한다')
-          : s === '사' ? (k === 'fond' ? '흑도의 사내들이 나를 형님으로 모신다' : (K.사 || 0) >= 1 ? `흑도 사람 ${K.사}명을 벤 뒤로 사파는 내 이름을 입에 올리기를 꺼린다` : '사파는 내 칼을 두려워한다')
-          : s === '마' ? (k === 'fond' ? '신교가 나를 제 사람으로 친다' : (K.마 || 0) >= 1 ? `마교도 ${K.마}명을 벤 뒤로 신교는 나를 원수로 적었다` : '신교는 정파의 칼을 그렇게 부른다')
+        const why = s === '정' ? (k === 'hate' ? ((K.정 || 0) >= 3 ? `정파 사람을 ${I().menWord(K.정)}이나 베었다` : '정파는 내 이름에서 피 냄새를 맡는다') : '정파가 내 협행을 기억한다')
+          : s === '사' ? (k === 'fond' ? '흑도의 사내들이 나를 형님으로 모신다' : (K.사 || 0) >= 1 ? `흑도 사람 ${I().menWord(K.사)}을 벤 뒤로 사파는 내 이름을 입에 올리기를 꺼린다` : '사파는 내 칼을 두려워한다')
+          : s === '마' ? (k === 'fond' ? '신교가 나를 제 사람으로 친다' : (K.마 || 0) >= 1 ? `마교도 ${I().menWord(K.마)}을 벤 뒤로 신교는 나를 원수로 적었다` : '신교는 정파의 칼을 그렇게 부른다')
           : (k === 'fond' ? '장터 사람들이 내 이야기를 노래로 부른다' : '장터 아이들이 내 이름을 들으면 울음을 그친다');
-        add(P, { n, side: s, from: k === 'fond' ? '세력' : '적', fame: 12 + 8 * st, why, tier: tierOf(P), ph }); cnt(P, 'sideNew');
+        add(P, { n, side: s, from: k === 'fond' ? '세력' : '적', fame: 12 + 8 * st, why, tier: tierOf(P), ph }); cnt(P, 'sideNew'); // 별호의 까닭 글에 벤 사람 수를 숫자로 쓰지 않는다(원장 L-A159 손볼 때 같이)
       }
     }
   }
@@ -520,7 +520,7 @@ EP.view = function (P) {
   return l.slice().sort((a, b) => (live(b) - live(a)) || b.fame - a.fame).map(e => ({
     n: e.lost ? '전 ' + e.n : e.n, main: e.n === P.epithet && live(e), side: SIDE_N[e.side] || '강호', sideK: e.side,
     from: (FROM_N[e.from] || e.from) + (e.who ? ` · ${e.who}` : ''), age: e.age, y: e.y,
-    state: e.lost ? `${e.lost}년에 잃음` : e.gone ? '옛 이름' : e.ph === 'young' && P.age >= 36 ? '젊은 날의 이름' : FAME_W(e.fame), why: e.why || '', dim: !live(e),
+    state: e.lost ? `${LIFE.whenWord(P, e.lost)} 잃음` : e.gone ? '옛 이름' : e.ph === 'young' && P.age >= 36 ? '젊은 날의 이름' : FAME_W(e.fame), why: LIFE.recText(P, e.why || ''), dim: !live(e),
   }));
 };
 // 엔딩 글: 진영마다 다르게 불렀으면 한 줄

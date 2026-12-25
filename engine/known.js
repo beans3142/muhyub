@@ -72,7 +72,7 @@
       const q = r.value; sweep(P, at);
       if (q && q.ask && P.age >= 3) {
         const n = q.who || q.npc;
-        if (n && n.name && n.name.length >= 2 && !(P._kn || {})[n.name] && !CALLED.test(plain(q.ask)) && !isKnown(P, n)) (P._kn || (P._kn = {}))[n.name] = { a: look(P, n), o: n.org || '', r: plain(n.role || ''), y: P.year };
+        if (n && n.name && n.name.length >= 2 && !(P._kn || {})[n.name] && !CALLED.test(plain(q.fam || q.ask)) && !isKnown(P, n)) (P._kn || (P._kn = {}))[n.name] = { a: look(P, n), o: n.org || '', r: plain(n.role || ''), y: P.year };
         for (const nm of Object.keys(P._kn || {})) { const st = P._kn[nm]; if (st.ok) continue;
           if ((P.bonds || []).some(b => b.name === nm)) { st.ok = 1; continue; }
           q.ask = mask(q.ask, st, nm); q.text = mask(q.text, st, nm, true);

@@ -188,6 +188,7 @@ D.seedReturn = function* (P, h, mo) {
     addAch(P, '돌아온 인연'); n.log.push(`${P.age}세 · 은혜를 갚으러 옴`);
     return;
   }
+  if (n.reconY != null) return; // 사과를 받아 앙금을 턴 사람은 같은 앙금으로 다시 찾아오지 않는다(원장 L-A412)
   const grudge = hasTrait(P, '원한은 반드시 갚음');
   // 찾아온 사람의 속(상처·앙갚음·약점·떠보기)과 나에게서 나오는 선택지(data/act_grudge.js, 2026-12-21)
   if (G.LIFE.ACT && G.LIFE.ACT.def('px_grudge')) { meet(P, n, '아는 사람'); yield* G.LIFE.ACT.run(P, { id: 'px_grudge', n: '묵은 앙금', arg: { n, who, why: h.why, ago: I().agoText(P, h.y), years: ago, was, grudge } }, mo); return; }
@@ -336,10 +337,7 @@ D.nearDeath = function (P, kind) {
   if (kind === 'child') {
     if (P.flags.nearDeath || P.R() >= (hasTrait(P, '병약') ? 0.4 : 0.6)) return false;
   } else {
-    if (!P.illYear) return false;
-    if (P.age < 15) { if (P.flags.nearDeath || P.R() >= 0.3) return false; }
-    else if (P.age <= 40) { if (P.flags.nearDeath2 || P.R() >= 0.25) return false; P.flags.nearDeath2 = 1; say(P, `${I().J(P.illYear, '으로')} 사경을 헤맸다. 사흘 밤을 넘기지 못할 거라 했지만 나흘째 아침 눈을 떴다.`, 'big'); gainTrait(P, '죽다 살아난 몸', '죽음의 문턱까지 갔다 돌아왔다.'); P.events.push(`${P.age}세에 사경에서 돌아왔다`); st(P).src.사경 = (st(P).src.사경 || 0) + 1; return true; }
-    else return false;
+    return false; // 앓는 고비는 engine/brink.js가 맡는다
   }
   P.flags.nearDeath = 1;
   const [role, scene, tr] = pk(P, G.NEAR_DEATH || [['떠돌이 의원', '떠돌이 의원이 아이를 살렸다.', '죽다 살아난 몸']]);
@@ -517,6 +515,14 @@ function* compSlot(P, mo) {
       isLove(rel) ? `새벽녘 ${J(c.name, '이가')} 눈을 뜨고 내 얼굴을 만졌다. "꼴이 말이 아니네."` : `${J(c.name, '이가')} 열에 들떠 고향 이야기를 했다. 처음 듣는 이야기였다.`), 'bond', mo);
     if (rich) P.wealth -= 30; c.hurtY = null; c.bond += 6; know(P, c); return;
   }
+  const whySword = P => {
+    const rl = (b, r) => (b.rels || []).includes(r), foe = P.bonds.find(b => b.alive !== false && rl(b, '원수')), tch = P.bonds.find(b => rl(b, '스승') || rl(b, '옛 스승')), f = P.member && (I().facDef(P.member.fid) || {}).n;
+    const q = '"사부는 왜 칼을 잡으셨습니까?" 제자가 물었다. ';
+    if (foe) return q + `"갚을 사람이 있다. ${foe.name}. 처음에는 그 이름 하나 때문에 잡았다." 제자는 더 묻지 않았다.`;
+    if (tch) return q + `"${tch.alive === false ? '돌아가신 ' : ''}${tch.name} 어른이 쥐여 주셨다. 그때는 무거운 줄만 알았다. 왜 잡았는지는 그 뒤에 알게 되더라."`;
+    if (f) return q + `"${f}에 들던 해에 다들 목검을 받았다. 나도 받았다. 까닭은 쥐고 나서 생겼다."`;
+    return q + '"먹고살려고 잡았다. 지금은 그것만은 아니다." 제자가 그럼 무엇이냐고 물었다. 대답 대신 불에 장작을 넣었다.';
+  };
   const askOk = P.year - (c.askY ?? -99) >= 4 && G.ACT_LEFT(P, 'px_compask', { cast: { n: c } });
   if (r < 0.5 || (r < 0.75 && !askOk)) { // 모닥불 이야기: 그 사람의 지난날이 드러난다
     know(P, c);
@@ -526,7 +532,7 @@ function* compSlot(P, mo) {
     say(P, lay(`${nightPlace} ${J(c.name, '과와')} 늦도록 이야기했다.`,
       tell ? `${J(c.name, '이가')} 한참 불만 보다가 입을 열었다. "아무한테도 안 한 이야기야. ${c.secret.t}"` : c.backstory ? `${J(c.name, '이가')} 제 지난날을 꺼냈다. ${c.backstory}.` : (c.fireN || 0) === 0 ? `${J(c.name, '이가')} 어릴 적 이야기를 했다. 처음 듣는 이야기였다.` : pk(P, [`${J(c.name, '과와')} 지나온 길에서 만난 사람들 이야기를 주고받았다. 웃다가 한 사람 이름에서 둘 다 말이 없어졌다.`, `${J(c.name, '이가')} 늙으면 어디서 살고 싶은지 물었다. 대답을 못 했다.`, `${nightPlace.includes('비 내리는')?'처마 끝에서 떨어지는 빗소리가 늦도록 이어졌다.':'별이 많은 밤이었다.'} ${J(c.name, '이가')} 먼저 잠들었고, 나는 불이 꺼지지 않게 나뭇가지를 넣었다.`]),
       !tell && c.secret && !c.secret.shown && c.bond >= 60 && '말하다 말고 입을 다물었다. 아직 꺼내지 못한 무언가가 있는 얼굴이었다.',
-      rel === '제자' && '"사부는 왜 칼을 잡으셨습니까?" 그 물음에 한참 불만 보았다.',
+      rel === '제자' && whySword(P), // 제자의 물음에 내 지난 일(원수·스승·사문)로 답한다(원장 L-I080)
       isLove(rel) && '불빛에 비친 옆얼굴을 오래 보다 들켜서 둘이 같이 웃었다.',
       P.align <= -30 && `"자네 손에 너무 쉽게 피가 묻는 것 같아." ${J(c.name, '이가')} 조심스레 말했다.`,
       P.align >= 40 && '"자네 같은 사람이 있어서 강호가 아직 살 만한 거지." 쑥스러운 말을 불쑥 했다.'), 'bond', mo);
@@ -649,7 +655,7 @@ function* veinSlot(P, mo) {
   const master = P.bonds.filter(b => b.alive && !b.captive && (b.realm || 0) >= 5 && b.bond >= 50).sort((a, b) => b.realm - a.realm)[0];
   if (master) {
     say(P, lay(`${J(master.name, '이가')} 내 맥을 짚어 보고 한숨을 쉬었다. "왜 진작 말하지 않았느냐."`, '그 밤 문을 걸어 잠그고 등 뒤에 앉았다.', '막힌 혈을 남의 내력으로 밀어 뚫는 일이었다. 시뻘겋게 달군 쇠꼬챙이로 온몸을 쑤시는 것 같았다.', v.sev >= 3 && `새벽녘 ${master.name}의 얼굴이 잿빛이었다. 반 갑자의 공력을 쏟았다고 했다.`), 'act', mo);
-    master.bond += 15; cureVein(P, v, '열흘을 앓고 일어났다.', mo); return;
+    master.bond += 15; I().hurtMe(P, 1, { kind: '내상', why: '막힌 혈을 남의 내력으로 뚫어서' }); /* 추궁과혈은 몸에 대가를 남긴다(원장 L-A472) */ cureVein(P, v, '열흘을 앓고 일어났다.', mo); return;
   }
   const fee = v.sev * 120, seek = P.age >= 14 ? '내가' : dad ? `${J(dad.name, '이가')}` : mom ? `${J(mom.name, '이가')}` : null;
   const yangLine = v.yang ? '극음의 빙정' : '극양의 화리 내단';
@@ -717,9 +723,11 @@ function* seenSlot(P, mo) {
   say(P, text, 'big', mo);
   if (ch === 1) { meet(P, n, '아는 사람'); n.bond = 25; P.flags.seenBy = n.id; say(P, lay(`${J(n.name, '은는')} 아쉬운 얼굴로 패 하나를 내 손에 쥐여 주었다.`, '"마음이 바뀌면 이걸 들고 찾아오너라."'), 'muted', mo); return; }
   meet(P, n, '스승'); relHook(P, n, '스승'); n.bond = 45; P.flags.seenBy = n.id;
+  if (!clanKid(P)) { const X = I(), to = X.nearPlace(P, 200); P.flags.roamUntil = P.year + 3; P.flags.roamBack = P.plan; P.flags.roamWith = n.id; if (to && to !== P.place) X.moveTo(P, to); } // 스승을 따라 떠났으면 몇 해 동안 집을 떠나 길에 있다(원장 L-I096)
   say(P, lay(clanKid(P) ? '가주는 해마다 몇 달씩만 보낸다는 조건으로 허락했다.' : `${J(n.name, '을를')} 따라 길을 나섰다.`, gift(P) >= 85 && `첫날 보여 준 걸음을 이튿날 그대로 밟자 ${J(n.name, '이가')} 웃음을 터뜨렸다. "십 년을 기다린 보람이 있구나."`), 'ok', mo);
   giveArt(P, gift(P) >= 85 && P.R() < 0.3 ? '절세' : '상승', n, `${n.name}에게서 배웠다`);
-  if (v && v.sev >= 2) cureVein(P, v, `${J(n.name, '이가')} 내 등 뒤에 앉아 막힌 맥을 하나씩 밀어 뚫었다. "이걸 풀어야 네 몸이 제 값을 한다."`, mo);
+  // 알아본 사람이 그 자리에서 절맥을 지우지 않는다. 곁에서 정이 쌓이면 절맥 길(veinSlot)의 추궁과혈로, 대가를 치르며 푼다(원장 L-A472)
+  if (v && v.sev >= 2) say(P, `${J(n.name, '이가')} 내 맥을 다시 짚었다. "막힌 맥은 네 몸이 버틸 만해지면 풀자. 서두르면 둘 다 죽는다."`, 'muted', mo);
 }
 
 // 아이의 몸 먼저: 열 살 전에는 초식보다 다리와 숨이다(2026-12-04 사용자: 일반인 기준으로 그냥 운동한다 정도는 괜찮다)
@@ -1444,7 +1452,7 @@ D.yearEnd = function (P, sch) {
     const card = rec.card; if (!card) return;
     const added = card.lines.slice(rec.at), add = [];
     const body = plainT(v.text), head = body.slice(0, 30);
-    if (body && !card.lines.slice(Math.max(0, rec.at - 12)).some(l => plainT(l.t).includes(head))) add.push({ t: `【${plainT(v.ask)}】 ${v.text}`, cls: 'qtext', m: rec.m || P.month || null }); // 물은 달로 적는다(고른 뒤 엔진이 몇 달 더 흘러도)
+    if (body && !card.lines.slice(Math.max(0, rec.at - 12)).some(l => plainT(l.t).includes(head))) add.push({ t: `【${plainT(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m: rec.m || P.month || null }); // 물은 달로 적는다(고른 뒤 엔진이 몇 달 더 흘러도)
     if (!added.some(l => l.cls === 'pick') && !(P._askSeq && card.lines.some(l => l.cls === 'pick' && l.q === P._askSeq))) {
       const pick = typeof a === 'string' ? a : rec.opts[a];
       if (pick || a != null) {
@@ -1480,13 +1488,14 @@ D.yearEnd = function (P, sch) {
       if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
       /* 고를 길의 글도 같은 고침을 거친다. 마교 아이의 본문은 「교의 글선생」인데 길은 「훈장님께」로 남았다(2026-12-16 정독) */
       if (v && v.ask && Array.isArray(v.options) && LIFE.senseFix) { let ch = false; const o2 = v.options.map(o => { if (Array.isArray(o) && typeof o[0] === 'string') { const a = LIFE.senseFix(P, o[0]); if (a !== o[0]) { ch = true; return [a].concat(o.slice(1)); } } else if (typeof o === 'string') { const a = LIFE.senseFix(P, o); if (a !== o) { ch = true; return a; } } return o; }); if (ch) v = Object.assign({}, v, { options: o2 }); }
-      if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) { if (!P._askN || P._askN.y !== P.year) P._askN = { y: P.year, n: 0 }; P._askN.n++; } // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
+      if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) LIFE.DIR.note(P, v); // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
       P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(D.optRec) : null;
       // QA(2026-12-09 사용자: 이벤트의 선택·대화가 기록에 전부 나와야 한다): 질문 본문과 고른 것을 엔진이 안 남겼으면 여기서 남긴다
       const rec = v && v.ask && !v.notice ? D.recAsk(P, v) : null;
       if (rec) P._askSeq = (P._askSeq || 0) + 1;
       P._shown = null; P._shownTrail = null;
       const a = yield v;
+      if (LIFE.FORK) LIFE.FORK.note(P, v, a); // 갈림의 기억(engine/forks.js)
       if (rec && P._shown) { rec.optsH = P._shown; rec.trail = P._shownTrail; } P._shown = null; P._shownTrail = null; // 실제로 뜬 목록(engine/record.js)
       r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
       if (rec) D.recPick(P, v, a, rec);

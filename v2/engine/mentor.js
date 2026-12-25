@@ -18,6 +18,10 @@ const near = (P, n) => n && n.alive !== false && !n.gone && !n.captive && !n.mis
 const cell = n => (n.realm || 0) * 3 + (n.stage || 0), mine = P => (P.realm || 0) * 3 + (P.stage || 0);
 const sameFac = (P, n) => !!P.member && n.fid != null && n.fid === P.member.fid;
 MT.has = has; MT.near = near;
+// 내가 한 일의 뒷이야기는 이미 열린 이야기의 뒤이음이다(engine/director.js의 follow:). 갈래 간격과 한 해 자리에 걸려 사라지지 않는다.
+// 다만 올해 자리가 찼으면 한 해 미루었다가 연다
+MT.follow = function* (P, g) { const k = LIFE.srcPush(P, 'follow:mt'); try { return yield* g; } finally { LIFE.srcPop(P, k); } };
+MT.room = P => !LIFE.DIR || LIFE.DIR.room(P, 3);
 
 // ---------- 누구를 가르칠 수 있나 ----------
 const UP = ['스승', '사부', '사형', '사저', '아버지', '어머니', '배우자', '정인', '원수', '습격자', '사문 어른', '윗사람', '장인어른'];
@@ -177,13 +181,15 @@ MT.year = function* (P) {
     const s = S(P), u = hash(`${P.seed}|${P.year}|지도`), known = (P.bonds || []).filter(n => n.mt && near(P, n));
     for (const n of known) if (n.mt.tale && P.year - n.mt.tale.y > 4) n.mt.tale = null; // 철 지난 소식은 버린다
     { const c = cell(P); if (!s.rc || s.rc[0] !== c) s.rc = [c, P.year]; } // 언제부터 같은 자리에 머물렀나
-    if (P.hurt >= 2) { if (yield* back(P)) return; yield* care(P); return; }
-    const t = known.find(n => n.mt.tale && P.year > n.mt.tale.y); if (t && u < 0.75 && (yield* tale(P, t))) return;
-    const a = known.find(n => n.mt.miss && P.year > n.mt.miss.y && MT.canGuide(P, n)); if (a && u < 0.85 && (yield* again(P, a))) return;
-    const o = known.find(n => n.mt.over != null && P.year > n.mt.over && n.mt.overSaid !== n.mt.over); if (o && u < 0.8 && (yield* missed(P, o))) return;
+    const room = MT.room(P); if (!room && s.late !== P.year - 1) { s.late = P.year; return; } s.late = null; // 자리가 없으면 한 해 미룬다. 이듬해에는 뒷이야기만 연다
+    if (P.hurt >= 2) { if (yield* MT.follow(P, back(P))) return; if (room) yield* care(P); return; }
+    const t = known.find(n => n.mt.tale && P.year > n.mt.tale.y); if (t && u < 0.75 && (yield* MT.follow(P, tale(P, t)))) return;
+    const a = known.find(n => n.mt.miss && P.year > n.mt.miss.y && MT.canGuide(P, n)); if (a && u < 0.85 && (yield* MT.follow(P, again(P, a)))) return;
+    const o = known.find(n => n.mt.over != null && P.year > n.mt.over && n.mt.overSaid !== n.mt.over); if (o && u < 0.8 && (yield* MT.follow(P, missed(P, o)))) return;
+    if (LIFE.GV && (yield* MT.follow(P, LIFE.GV.year(P, hash(`${P.seed}|${P.year}|준것`))))) return;
+    if (!room) return;
     if (u < 0.45 && !(s.y.back > P.year - 2) && (yield* back(P, true))) return;
     if (u < 0.7 && !(s.y.care > P.year - 3) && (yield* care(P))) return;
-    if (LIFE.GV && (yield* LIFE.GV.year(P, hash(`${P.seed}|${P.year}|준것`)))) return;
     if (P.age >= 16 && !(s.y.guide > P.year - 2) && u < 0.6) { const n = MT.juniors(P).find(x => !(M(x).no != null) && !x.mt.miss && !x.mt.tale && !(x.mt.askY > P.year - 3)); if (n) { n.mt.askY = P.year; if (yield* MT.guide(P, n, 'n')) return; } }
   } finally { if (P.alive) P.month = mo0; }
 };

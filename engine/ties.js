@@ -47,10 +47,10 @@ function mindText(P, n) {
 function talkLog(n) {
   const m = n.tk; if (!m) return '';
   const out = [];
-  if (m.wins && (m.wins[0] + m.wins[1])) out.push(`겨룸 ${m.wins[0] + m.wins[1]}번(내가 ${m.wins[0]}번 이김)`);
+  if (m.wins && (m.wins[0] + m.wins[1])) out.push(`겨룸 ${LIFE.timesWord(m.wins[0] + m.wins[1])}(${m.wins[0] ? `내가 ${LIFE.timesWord(m.wins[0])} 이김` : '내가 이긴 적은 없음'})`);
   if (m.top) out.push(`요즘 짚어 주는 것: ${m.top.k}${m.top.n >= 2 ? `(${m.top.n}번째)` : ''}`);
-  if (m.fixed) out.push(`고쳐 준 버릇 ${m.fixed}가지`);
-  if (m.c && m.c.friend >= 2) out.push(`술잔 ${m.c.friend}번`);
+  if (m.fixed) out.push(`고쳐 준 버릇 ${LIFE.nativeN(m.fixed)} 가지`);
+  if (m.c && m.c.friend >= 2) out.push(`술자리 ${LIFE.timesWord(m.c.friend)}`);
   return out.join(' · ');
 }
 // 집안 사람은 함께 자라며 알아 간다(2026-12-04 사용자 지적: 갓난아이가 부모의 성정·좋아하는 것까지 안다).
@@ -70,7 +70,7 @@ LIFE.npcInfo = function (P, n) {
   const kk = famK ? famKOf(P, n) : k;
   rows.push(['사이', `${(LIFE.relLabel ? LIFE.relLabel(P, n) : (n.rels || []).join('·')) || '아는 사람'} · ${n.alive === false ? '고인' : LIFE.BOND_STAGE(n.bond || 0)}`]);
   rows.push(['나를 대하는 마음', kk >= 2 || n.cut ? mindText(P, n) : UNK]);
-  rows.push(['나이', n.age == null ? UNK : kk >= 2 ? `${n.age}세` : ageWord(n.age)]);
+  rows.push(['나이', n.age == null ? UNK : kk >= 2 ? LIFE.ageWord(n.age) : ageWord(n.age)]);
   rows.push(['출신', kk >= 2 ? (n.from || UNK) : UNK]);
   rows.push(['하는 일', kk >= 2 ? [n.title, n.org, n.job || jobOf(n, P) || (famK ? '' : n.role)].filter(Boolean).filter((x, j, a) => a.indexOf(x) === j).join(' · ') : (famK ? (jobOf(n, P) || UNK) : (n.role || UNK))]);
   if (n.home) rows.push(['사는 곳', i.atText({ place: n.home })]);
@@ -97,7 +97,7 @@ LIFE.bondsByDepth = function (P) {
 
 // ---------- 처지가 뒤집힐 때 ----------
 const label = (P, n) => { const r = (n.rels || []).find(x => !['아는 사람', '제안자', '습격자'].includes(x)) || n.role || ''; return `${r ? r + ' ' : ''}${n.name}`; };
-const names = (P, l) => l.slice(0, 3).map(n => label(P, n)).join(', ') + (l.length > 3 ? ` 등 ${l.length}명` : '');
+const names = (P, l) => l.slice(0, 3).map(n => label(P, n)).join(', ') + (l.length > 3 ? ` 등 ${LIFE.menWord(l.length)}` : '');
 const KIN = ['아버지', '어머니', '형제자매'];
 TI.fallout = function (P, kind, fid) {
   const i = I(), f = fid != null ? i.facDef(fid) : null, J = i.J;
@@ -121,10 +121,13 @@ TI.fallout = function (P, kind, fid) {
     const tone = LIFE.talkTone ? LIFE.talkTone(n) : 'plain', deep = n.bond || 0, rels = n.rels || [];
     let t = deep < 10 ? 0 : 0.05 + deep / 140 + ((n.heart ?? 0.5) - 0.5) * 0.3 + (tone === 'warm' ? 0.1 : tone === 'proud' ? -0.08 : 0)
       + (rels.includes('의형제') ? 0.25 : 0) + (rels.some(r => ['배우자', '정인'].includes(r)) ? 0.3 : 0) - (kind === 'outlaw' ? 0.15 : 0) - (P.flags.bigExposed ? 0.15 : 0) - (P.shade > 30 ? 0.1 : 0);
+    // 함께 겪은 일을 읽는다: 나를 감싸 주고 가르치고 함께 싸운 사람은 쉽게 등 돌리지 않는다(원장 L-A324: 감싸 준 사부까지 「원수처럼」)
+    { const MW = { helpMe: 0.15, helped: 0.1, together: 0.08, teach: 0.06, secret: 0.08, confide: 0.05, reconcile: 0.05, betray: -0.2, quarrel: -0.06, refused: -0.04 }; let mb = 0; for (const e of (n.mem || [])) mb += MW[e.k] || 0; t += Math.max(-0.3, Math.min(0.35, mb)) + (rels.includes('스승') ? 0.15 : 0); if (deep >= 0 && mb >= 0.15) t = Math.max(t, 0.25); }
     t = Math.max(0, Math.min(0.85, t)); // 아무리 깊어도 다 믿어 주지는 않는다
     const r = P.R();
     if (r < t) { n.cut = { k: kind, y: P.year, m: 'trust' }; n.bond = (n.bond || 0) - 5; trust.push(n); }
     else if (r < t + 0.5 || deep >= 40) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); }
+    else if ((n.mem || []).some(e => ['helpMe', 'teach', 'secret'].includes(e.k)) || rels.includes('스승')) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); } // 나를 감싸고 가르친 사람은 원수까지 되지는 않는다(원장 L-A324)
     else { n.cut = { k: kind, y: P.year, m: 'hostile' }; n.bond = Math.min(deep - 45, -25); n.hostile = P.year; turn.push(n); } /* 원수 딱지는 등 돌린 이름을 다 부른 뒤에 붙인다(사형이 '원수 아무개'로 불리던 것, 2026-12-04 QA) */
     // 끊긴 스승은 더 가르치지 않는다
     if (n.cut.m !== 'trust' && rels.includes('스승')) { n.rels = rels.filter(x => x !== '스승').concat('옛 스승'); }
@@ -292,14 +295,14 @@ LIFE.npcProse = function (P, n) {
   if (g('속내')) out.push(`속으로는 ${g('속내')}`.replace(/\.?$/, '.'));
   if (known(g('나를 대하는 마음'))) out.push(`${g('나를 대하는 마음')}.`);
   { const m = n.tk; if (m) { const t = [];
-    if (m.wins && m.wins[0] + m.wins[1]) t.push(`칼을 맞댄 것이 ${m.wins[0] + m.wins[1]}번, 그 가운데 내가 ${m.wins[0]}번 이겼다`);
+    if (m.wins && m.wins[0] + m.wins[1]) t.push(`칼을 맞댄 것이 ${LIFE.timesWord(m.wins[0] + m.wins[1])}, 그 가운데 ${m.wins[0] ? `내가 ${LIFE.timesWord(m.wins[0])} 이겼다` : '내가 이긴 적은 없다'}`);
     if (m.yielded === 'won') t.push('비무로 내 실력을 보인 뒤로는 나를 지적하지 않는다');
     else if (m.yielded === 'taught') t.push('내가 한 수 일러 준 뒤로 나를 대하는 눈이 달라졌다');
-    else if (m.top) t.push(`요즘은 내 ${m.top.k}을 짚어 준다${m.top.n >= 2 ? `. 벌써 ${m.top.n}번째다` : ''}`.replace(/(손목|발|숨|눈|허리|마음|수)을/, (a, w) => J(w, '을를')));
-    if (m.fixed) t.push(`지금까지 고쳐 준 버릇이 ${m.fixed}가지다`);
-    if (m.c && m.c.friend >= 2) t.push(`함께 기울인 술잔이 ${m.c.friend}번이다`);
+    else if (m.top) t.push(`요즘은 내 ${m.top.k}을 짚어 준다${m.top.n >= 2 ? `. 벌써 ${LIFE.nativeN(m.top.n)} 번째다` : ''}`.replace(/(손목|발|숨|눈|허리|마음|수)을/, (a, w) => J(w, '을를')));
+    if (m.fixed) t.push(`지금까지 고쳐 준 버릇이 ${LIFE.nativeN(m.fixed)} 가지다`);
+    if (m.c && m.c.friend >= 2) t.push(`함께 기울인 술자리가 ${LIFE.timesWord(m.c.friend)}이다`);
     if (t.length) out.push(t.join('. ') + '.'); } }
-  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); if (!mm) return null; const [ev, res] = mm[2].split(' — '); return `${mm[1]}세 때의 「${ev}」${res ? `(${res})` : ''}`; }).filter(Boolean); if (kk(P, n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
+  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); if (!mm) return null; const [ev, res] = mm[2].split(' — '); return `${LIFE.ageWord(+mm[1])} 때의 「${ev}」${res ? `(${res})` : ''}`; }).filter(Boolean); if (kk(P, n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
   if (LIFE.BE && LIFE.BE.prose) { const x = LIFE.BE.prose(P, n); if (x) out.push(x); }
   const unknown = ['출신', '성정', '좋아하는 것', '무재'].filter(k => !known(g(k))).length;
   if (unknown >= 3) out.push('그 밖의 것은 아직 잘 모른다. 더 가까워지거나 함께 지내다 보면 보일 것이다.');
@@ -374,6 +377,7 @@ function* heatYear(P) {
   }
 }
 function* huntScene(P, f, h, kind) {
+  { const m = LIFE.masterHunter && LIFE.masterHunter(P, f); if (m) { (P.flags.masterHunted = P.flags.masterHunted || {})[f.id] = P.year; yield* LIFE.ACT.run(P, { id: 'px_master_hunt', n: '옛 스승', arg: { m, f } }, P.month); return; } } // 등진 뒤 처음 쫓아오는 사람은 옛 스승이다(원장 L-A326)
   const i = I(), J = i.J, cost = Math.round(40 * h.lv * (1 + (f.prestige || 1)));
   const role = HUNTER[kind] || `${f.n}이 보낸 사람`;
   const n = i.makeNpc(P, `${f.n}의 ${role.replace(/^[^ ]+(가|이) 보낸 /, '')}`, [0, 1], { fac: f }); n.org = f.n; n.fid = f.id; n.hostile = P.year;
@@ -391,8 +395,46 @@ function* huntScene(P, f, h, kind) {
   yield* LIFE.BE.act(P, 'run_hunt', '나를 쫓는 사람', n, a);
 }
 TI.heatYear = heatYear;
+// 등진 사문에서 처음 쫓아올 사람: 내 이름을 지운 옛 스승이 살아 있고, 그 사문의 무공이 아직 내 몸에 있으면 스승이 직접 온다
+LIFE.masterHunter = function (P, f) {
+  if (!f || (P.flags.masterHunted && P.flags.masterHunted[f.id]) || !LIFE.ACT || !LIFE.ACT.def('px_master_hunt') || P.age < 15) return null;
+  if (!(P.arts || []).some(x => x.def && x.def.f === f.id)) return null;
+  return (P.bonds || []).find(b => b.alive !== false && (b.rels || []).includes('옛 스승') && (b.fid === f.id || b.org === f.n)) || null;
+};
+// 나를 놓아 보낸 옛 스승의 뒷소식(data/act_after.js px_master_hunt)
+function masterNews(P) {
+  const x = P.flags.masterNews; if (!x || P.year < x.y) return;
+  delete P.flags.masterNews;
+  const i = I(), m = (P.bonds || []).find(b => b.id === x.id), f = i.facDef(x.fid); if (!m || !f || m.alive === false) return;
+  const J = i.J; i.say(P, `${J(m.name, '이가')} 나를 놓친 일로 ${f.n}에서 벌을 받았다는 말이 들렸다. 맡던 자리를 내놓고 뒷산 석굴에서 면벽에 들었다고 한다. ${x.k === 'lie' ? '그날 객잔 마당에서 한 말을 그대로 지킨 것이다.' : '그날 졌다는 말은 끝내 하지 않았다고 한다.'}`, 'bond', P.month);
+}
+function inkYear(P) {
+  const x = P.flags.inkTithe; if (!x || P.year <= x.y) return;
+  const i = I(), f = i.facDef(x.fid); if (!f || !i.factionAlive(P, f.id)) { delete P.flags.inkTithe; return; }
+  const c = Math.max(1, Math.round((P.wealth || 0) * 0.1)); x.y = P.year;
+  if ((P.wealth || 0) >= c) { P.wealth -= c; i.say(P, `올해도 ${f.n}에서 사람이 와서 몫을 받아 갔다. ${i.money(c)}이었다.`, 'muted', P.month); }
+  else { delete P.flags.inkTithe; P.flags.heat = P.flags.heat || {}; P.flags.heat[f.id] = { lv: 2, y: P.year, how: 'ink' }; i.say(P, `${f.n}에 낼 몫을 마련하지 못했다. 몫을 받으러 온 사람이 빈손으로 돌아가며 어깨의 물결을 손가락으로 툭 쳤다.`, 'ng', P.month); }
+}
+// 방에 귀를 판 일은 언젠가 드러난다
+function inkSpyYear(P) {
+  const x = P.flags.inkSpy; if (!x || P.year <= x.y || !P.member || P.R() >= 0.12) return;
+  const i = I(), f = i.facDef(x.fid), mine = i.facDef(P.member.fid); delete P.flags.inkSpy; if (!f || !mine) return;
+  P.merit = (P.merit || 0) - 12; i.repAdd(P, mine.id, -20);
+  i.say(P, `${mine.n}의 일이 ${f.n}으로 새어 나간 것이 드러났다. 흘린 사람이 나라는 것까지 밝혀졌다. 어른들 앞에 불려 가 어깨의 물결을 내보여야 했다. 그날부터 ${mine.n}에서는 아무도 내 앞에서 사문의 일을 말하지 않았다.`, 'ng', P.month);
+}
+function* inkOath(P) {
+  if (P.flags.inkWave === true) P.flags.inkWave = { fid: 'heishui' }; // 어릴 적 흑수방에서 새긴 물결(data/evl/road.js hk_sa_tattoo)
+  const ink = P.flags.inkWave; if (!ink || ink.done || !P.member || P.member.fid === ink.fid || P.age < 16) return;
+  if (!ink.join || ink.join.fid !== P.member.fid) { ink.join = { fid: P.member.fid, y: P.year }; return; }
+  if (P.year - ink.join.y < 1 || !LIFE.ACT || !LIFE.ACT.def('px_ink_oath')) return;
+  const i = I(), f = i.facDef(ink.fid), mine = i.facDef(P.member.fid); if (!f || !mine || !i.factionAlive(P, f.id)) { ink.done = 1; return; }
+  ink.done = 1;
+  const hm = (P.bonds || []).find(b => b.id === ink.hm && b.alive !== false) || i.makeNpc(P, `${f.n}의 형님`, [0, 1], { fac: f, sex: 'm' }); hm.org = f.n; hm.fid = f.id;
+  yield* LIFE.ACT.run(P, { id: 'px_ink_oath', n: '먹물 맹세', arg: { hm, f, mine } }, P.month);
+}
 TI.year = function* (P) {
-  knowYear(P);
+  knowYear(P); masterNews(P); inkYear(P); inkSpyYear(P);
+  yield* inkOath(P); if (!P.alive) return;
   yield* cutYear(P); if (!P.alive) return;
   yield* heatYear(P); if (!P.alive) return;
   yield* seniorYear(P); if (!P.alive) return;

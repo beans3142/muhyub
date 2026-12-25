@@ -115,6 +115,8 @@ function ctxOf(P, q) {
   // 아는 사이(스승·식구·연인·원수, 관계 이름이 붙었거나 정이 쌓임)와 쓰러진 상대: 낯선 무인 대하는 수·앉아 나누는 수를 막는 데 쓴다(4차 검수 p01 보고)
   c.known = !!n && (c.master || c.lover || c.foe || c.kin || rels.length > 0 || Math.abs(c.bond) >= 15 || !!(P.member && n.fid != null && n.fid === P.member.fid)); // 같은 사문 사람에게 이름·출신을 묻지 않는다(4차 검수 p13·p15)
   c.down = !!n && /쓰러[진져졌]|정신을 잃|혼절|의식이 없|숨이 가늘|앓아누|누워 있|사경을|피를 토하고 쓰러|기운이 다 빠져/.test(txt);
+  // 상대 자신이 다치거나 앓는가: 장면 어딘가에 부상 낱말이 있다고 상대를 업고 뛰는 수를 세우지 않는다(정찰 장면에서 멀쩡한 동료를 업고 의원을 찾던 것, 원장 L-A454)
+  c.nHurt = !!n && (c.down || (n.hurt || 0) > 0 || !!n.ill || txt.split(/[.!?。]/).some(z => z.includes(n.name) && /다친|다쳐|부상|쓰러|피를|앓|기절|중독|독에|열이|위독|상처/.test(z)));
   c.W = (pl, hao, pol) => c.reg === 'pl' ? pl : c.reg === 'pol' ? (pol || hao) : (hao || pl);
   c.arts = P.arts || []; c.artHas = re => c.arts.some(a => re.test(`${a.def.n} ${a.def.k || ''} ${a.def.role || ''} ${(a.def.roles || []).join(' ')} ${a.def.el || ''} ${a.def.tag || ''}`));
   // 가진 물건: 이름 목록. pills[{g 등급, n 이름}] · books[{def}] 비급 · treasures[이름] · weapon 병기 등급(0 보통, 1 명병, 2 보검, 3 신병이기) · forged 내가 벼린 병기
@@ -249,6 +251,7 @@ RP.open = function (P, q, taken) {
     if (x.kinds && !x.kinds.includes(kind)) continue;
     if (denied(x)) continue;
     if (x.needN && !c.n) continue;
+    if (x.hurtN && !c.nHurt) continue; // 상대를 돌보는 수는 그 상대가 다친 장면에서만(원장 L-A454)
     if (x.stranger && c.known) continue; // 낯선 사람에게만(이름·출신 묻기, 스승 안부, 굳은살 살피기 …)
     if (c.down && !x.downOk && !/^(ca_|k_bind|ev_)/.test(x.id) && /^(묻기|소문|설득|미룸|몸낮춤|공경|윗선|베풂|정|진심|관망|뒷조사|농|흥정|떠보기)$/.test(x.fam || '')) continue; // 쓰러진 상대와 차 마시고 소문 나누는 수는 열지 않는다
     if (!x.scene && LOOSE.has(x)) continue; // 어느 장면에나 붙던 수(스승 안부·지난 이야기 떠올리기·일기)는 장면을 가리키는 낱말이 있을 때만
@@ -358,7 +361,7 @@ const say1 = (P, t, cls) => { const i = I(); i.say(P, t, cls || '', P.month); co
 function apply(c, fx, label) {
   if (typeof fx === 'function') { try { fx = fx(c); } catch (e) { fx = null; } } // 값도 처지에 따라(fx: c => ({...}))
   if (!fx) return; const { P, n, q } = c, i = I();
-  if (n && fx.bond) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + fx.bond));
+  if (n && fx.bond) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + fx.bond));
   if (fx.fame && i.addFame) i.addFame(P, fx.fame, 'fame');
   if (fx.infamy && i.addFame) i.addFame(P, fx.infamy, 'infamy');
   if (fx.money) {
@@ -378,7 +381,7 @@ function apply(c, fx, label) {
   if (fx.qi) P.qi = (P.qi || 0) + fx.qi;
   if (fx.enl) P.flags.enlBit = (P.flags.enlBit || 0) + fx.enl;
   if (n && fx.hook && P.R() < (fx.p || 0.3) && !n.family && i.addHook && (P.hooks || []).filter(h => h.k === fx.hook).length < 3) {
-    i.addHook(P, { k: fx.hook, n, due: P.year + 2 + Math.floor(P.R() * 5), why: `「${plain(q.ask)}」 때 ${fx.hook === '연' ? '내가 보인 모습' : '맞선 일'}` });
+    i.addHook(P, { k: fx.hook, n, due: P.year + 2 + Math.floor(P.R() * 5), why: `「${plain(LIFE.DIR.head(P, q))}」 때 ${fx.hook === '연' ? '내가 보인 모습' : '맞선 일'}` });
   }
 }
 
@@ -403,9 +406,10 @@ RP.four = function (P, q, items, isExit0) {
   const shown = P.flags.rpShown || (P.flags.rpShown = {});
   // 장면을 위해 쓴 수(전용 수 ev_, 나다운 길)가 둘 이상이면 바탕 길은 둘, 모자라면 그만큼 바탕 길이 더 선다. 어디에나 붙는 공통 수가 바탕 길을 밀어내지 않게(채주 자리 다툼에 「스승 안부를 묻는다」가 서던 것)
   const mine = x => x.label === q._lead || /^rp_ev_/.test((meta[x.label] || {}).id || ''), nMine = Math.min(2, extra.filter(mine).length);
-  const nb = orig.length <= 2 ? orig.length : Math.max(q.story || q.major ? 3 : 2, MAXV - Math.max(1, nMine), MAXV - extra.length);
-  const main = orig.filter(x => x !== exitOne);
-  const base = main.length + (exitOne ? 1 : 0) <= nb ? main : q.story || q.major ? main.slice(0, nb - (exitOne ? 1 : 0)) : main.slice().sort((a, b) => roll(b) - roll(a)).slice(0, nb - (exitOne ? 1 : 0)).sort((a, b) => a.i - b.i);
+  const nb = orig.length <= 2 ? orig.length : Math.max(q.story || q.major || love ? 3 : 2, MAXV - Math.max(1, nMine), MAXV - extra.length);
+  const main = orig.filter(x => x !== exitOne), room0 = nb - (exitOne ? 1 : 0); // 바탕 길이 둘 넘게 설 때는 첫 길(그 물음의 본뜻)을 늘 남긴다. 마음·혼인을 묻는 자리에서는 미루는 길도 남긴다
+  const pin = x => x === main[0] ? 2 : love && /미룬다/.test(x.label) ? 1 : 0;
+  const base = main.length + (exitOne ? 1 : 0) <= nb ? main : q.story || q.major ? main.slice(0, nb - (exitOne ? 1 : 0)) : main.slice().sort((a, b) => (room0 >= 2 ? pin(b) - pin(a) : 0) || roll(b) - roll(a)).slice(0, room0).sort((a, b) => a.i - b.i);
   const score = x => { const m = meta[x.label]; let f = m ? m.fit + (m.special ? 1 : 0) : x.label === q._lead ? 2.6 : 2; const id = m && m.id; if (id && P.year - (shown[id] == null ? -99 : shown[id]) < 4) f -= 0.8; if (!mine(x)) f -= 1.2; return f + roll(x) * 0.9; };
   const ranked = extra.filter(x => !(exitOne && isExit(x.label))).sort((a, b) => score(b) - score(a)), add = [], used = new Set(base.map(grp));
   let sp = 0; const room = MAXV - base.length - (exitOne ? 1 : 0);
