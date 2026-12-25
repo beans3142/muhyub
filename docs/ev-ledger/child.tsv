@@ -326,3 +326,5 @@ ag_ev_scatter	새는 내공	0		agebook.js	{"age":[50,200],"cond":"trait:흩어�
 ag_last_duel	마지막 비무	0		agebook.js	{"age":[50,200],"realm":[3,7],"max":1}	{who}에게서 서신이 왔다. "죽기 전에 한 번 더."	응한다 | 칼 대신 술과 바둑판을 들고 찾아간다
 ag_obituary	옛 동문의 부고	0		agebook.js	{"age":[50,200]}	{who}가 세상을 떠났다는 부고가 왔다. 젊어서 같은 마당에서 칼을 휘두르던 얼굴이다. 마지막으로 본 게 언제였는지 기억나지 않는다.	먼 길을 문상 간다 | 혼자 술을 따른다 | 칼 수술을 내 칼에 매고 문상을 간다
 ag_teach_grand	손주에게 무공을	0		agebook.js	{"age":[50,200],"cond":"grand&arts"}	{who}가 나무 막대를 휘두르며 할아버지처럼 되겠다 한다.	기마 자세부터 가르친다
+kid_again	어릴 적 그 아이	0	새	evl/child6.js	{"max":4,"age":[18,60]}	장터에서 어릴 적에 알던 얼굴을 만났다.	알은체한다 | 지나간다
+kid_visit	옛날에 본 손님	0	새	evl/child6.js	{"max":3,"age":[18,60]}	어릴 적에 알던 사람이 찾아왔다.	알은체한다 | 지나간다

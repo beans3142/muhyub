@@ -281,7 +281,7 @@ E[ID] = [
 ~ flag:met flag:bim bond+4` },
 
 // ==================== 청년기 ====================
-{ id: 'ttang', t: '땅멀미', kind: '일', need: ['met'], y: [1509, 1531], age: [18, 41], bg: 'market2', reg: WATER, w: 1, if: '산사람:pr_ma_cheolgu',
+{ id: 'ttang', t: '땅멀미', kind: '일', need: ['met'], y: [1509, 1531], age: [18, 41], bg: 'market3', reg: WATER, w: 1, if: '산사람:pr_ma_cheolgu',
   card: '멀쩡한 척 볼일을 마치고 배로 돌아가는 것 / 뭍에 오르면 멀미를 한다 / 땅에서 늙는 것이 겁난다는 것을 내가 안다', play: `
 강소어: 이 집 기둥 참 튼튼하다. 그치?
 무창 부두의 국밥집 앞이었다. 강소어가 기둥을 끌어안고 서 있었다. 얼굴이 푸르스름했다.

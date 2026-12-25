@@ -326,7 +326,7 @@ function meleeBeat(P, s, mine, theirs, ally) {
 SC.crowd = { meleeBeat, crowdBeat, gangMove, jointOpt, jointDo, terrainOf, fellowOf };
 // ---------- 일대일 ----------
 SC.duel = function* (P, n, opts, per) {
-  const i = I(), title = opts.title || '싸움'; P._turnDone = 0;
+  const i = I(), title = opts.title || (opts.spar ? '비무' : '싸움'); P._turnDone = 0;
   let m = 0, res = '평상', hard = n.realm > P.realm ? n.realm - P.realm : 0;
   const p0 = trueP(P, n, opts);
   // 내 쪽이 크게 앞서면 장면으로 묻지 않고 넘긴다(2026-12-03 사용자: 경지 차이가 극심하면 자동으로 넘어가도 된다)
@@ -386,6 +386,7 @@ SC.duel = function* (P, n, opts, per) {
   // 교전(2026-12-07): 합마다 상대가 제 결·경지·기세대로 수를 내고(engine/qi.js), 나는 내가 가진 것(기의 발현·보법·초식·내력)으로 받는다.
   // 목숨이 걸린 팽팽한 싸움은 두 합을 묻는다
   // 버티며 읽기를 고르면 합이 이어진다(최대 넷): 오성·무재가 좋은 사람은 버티는 사이 상대의 버릇을 찾고, 상대는 일부러 허점을 보이기도 한다
+  const said = new Set(), clash = m => { let l = CLASH.map(f => f(m)).filter(x => !said.has(x)); if (!l.length) { said.clear(); l = CLASH.map(f => f(m)); } const x = i.pk(P, l); said.add(x); return x; }; // 한 싸움에서 같은 합 글을 되풀이하지 않는다
   let asks = (decisive ? 2 : 1) + (bout && bout.plan === '장기' ? 1 : 0);
   for (let round = routine && !ambush ? asks : 0; round <= asks; round++) {
     m += roll(P, p0, m * 0.08) * (round === 0 ? 0.8 : round < asks ? 0.6 : 1);
@@ -412,12 +413,12 @@ SC.duel = function* (P, n, opts, per) {
     if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', '목숨을 거는 길이다. 마음이 버텨 주면 판을 뒤집지만, 지면 살아 돌아오지 못한다', 'fore']);
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
     const cb = crowd ? crowdBeat(P, n, m, near) : ''; if (cb) i.say(P, cb, m >= 0 ? 'act' : 'ng');
-    const head = `${cb ? cb + ' ' : ''}${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}`;
+    const head = `${cb ? cb + ' ' : ''}${clash(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}`;
     const b = yield { ask: title, text: `${head}${mv ? ' ' + mv.txt : ''}${LIFE.EG ? LIFE.EG.hint(P, n) : ''}${LIFE.QC ? LIFE.QC.status(bout) : ''}`, who: n, npc: n, options: B.map(x => x.slice(0, 3)), _menu: 1 }; // 칼을 섞는 중에는 곁말(첫인사·자기소개)을 붙이지 않는다
     const chosen = B[b] || B[0], pb = chosen[0];
     if (mv) i.say(P, mv.txt, 'act');
     i.say(P, `▸ ${pb}`, 'pick');
-    if (chosen[3] && chosen[3].terrain) { terrUsed = true; SC.stat.terrainUse++; const ft = mv && mv.t ? mv.t[3] : '칼'; const r = i.check(P, terr.opt[2], 50, (LIFE.gapMod ? LIFE.gapMod(P, n, 8) : 0) + P.real / 80, '싸움 지형'); i.say(P, (r.ok ? terr.ok : terr.ng).replace(/\{foe\}/g, n.name).replace(/\{ft\}/g, ft), r.ok ? 'ok' : 'ng'); m += r.ok ? 0.6 : -0.3; }
+    if (chosen[3] && chosen[3].terrain) { terrUsed = true; SC.stat.terrainUse++; const ft = mv && mv.t ? mv.t[3] : '칼'; const r = i.check(P, terr.opt[2], 50, (LIFE.gapMod ? LIFE.gapMod(P, n, 8) : 0) + P.real / 80, '싸움 지형'); i.say(P, (r.ok ? terr.ok : terr.ng).replace(/\{foe\}(이가|가|이|을|를|은|는)(?![가-힣])/g, (_, p) => i.J(n.name, { 이가: '이가', 가: '이가', 이: '이가', 을: '을를', 를: '을를', 은: '은는', 는: '은는' }[p])).replace(/\{foe\}/g, n.name).replace(/\{ft\}/g, ft), r.ok ? 'ok' : 'ng'); m += r.ok ? 0.6 : -0.3; }
     else if (chosen[3] && chosen[3].joint) { jointUsed = true; m += jointDo(P, n, near, chosen[3]); }
     else if (chosen[3]) { let dm = LIFE.QC.resolve(P, n, mv, chosen[3], bout); if (dm >= 0.5 && LIFE.GA && !chosen[3].hold) dm *= LIFE.GA.onHit(P, n, bout, chosen[3]); m += dm; if (chosen[3].hold && asks < 4 && round + 1 >= asks) asks++; }
     else if (fp && pb.startsWith('「')) { const u = LIFE.FM.use(P, fp, n, { mv, m, bout }); m += u.d; if (!u.ok && m < 0 && P.R() < 0.2) i.hurtMe(P, 1, { kind: '외상', why: `${n.name}에게 초식이 막혀` }); }
@@ -487,7 +488,7 @@ SC.melee = function* (P, enemy, core) {
   const ours = mine > 1 ? (P._squadLead ? `우리 쪽은 ${jo0(P._squadLead, '이', '가')} 이끄는 ${LIFE.menWord(mine)}, 나도 그 가운데 하나다. 대부분 ${RL(myAvg)} 언저리다.` : `우리 쪽은 내가 이끄는 ${LIFE.menWord(mine)}, 대부분 ${RL(myAvg)} 언저리다.`) : '우리 쪽은 나 혼자다.'; // 사문의 토벌 명에서는 이끄는 사람이 따로 있다
   const foes = `저쪽 ${LIFE.menWord(theirs)}을 이끄는 자는 ${jo(perL.who, '이다', '다')}.${perL.see ? ' ' + perL.see : ''}${read >= 50 ? ` 저쪽 무리는 대부분 ${RL(enemy.avg)} 언저리다.` : ''}`;
   const forceTxt = `${ours} ${foes}`;
-  const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${LIFE.menWord(mine)}` : '나 혼자'}, 저쪽 ${LIFE.menWord(theirs)}이 마주 섰다. ${forceTxt}${read >= 50 ? ' ' + stronger + '.' : ''}${LIFE.senseScene ? LIFE.senseScene(P, Object.assign({}, L, { men: 0 }), true) : ''}`, who: L, npc: L, options: A };
+  const a = open ? 0 : yield { ask: '난전', text: `${mine > 1 ? `우리 ${LIFE.menWord(mine)}` : '나 혼자'}, 저쪽 ${LIFE.menWord(theirs)}이 마주 섰다. ${forceTxt}${read >= 50 ? ' ' + stronger + '.' : ''}${LIFE.senseScene ? LIFE.senseScene(P, Object.assign({}, L, { men: 0 }), true) : ''}`, who: L, npc: L, options: A }; if (!open) L._faced = P.year * 12 + (P.month || 0);
   const pa = (A[a] || A[0])[0]; i.say(P, forceTxt, 'act'); i.say(P, `${LIFE.headcount(P, mine, theirs)}맞붙었다.`, 'act'); i.say(P, `▸ ${pa}`, 'pick');
   if (pa === '물러난다') { const lost = Math.min(theirs, Math.round(mine * 0.1 * Math.min(1, 2 * theirs / Math.max(1, mine)))); i.loseMen(P, lost); i.say(P, `${i.pk(P, ['싸움을 피해 물러났다.', '더 버티지 않고 사람들을 물렸다.', '신호를 보내 모두 뒤로 빠지게 했다.'])}${lost ? ` ${i.pk(P, [`뒤를 막던 ${LIFE.menWord(lost)}을 잃었다.`, `${LIFE.menWord(lost)}이 끝내 따라오지 못했다.`, `빠지는 길에 ${LIFE.menWord(lost)}이 쓰러졌다.`])}` : ''}`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
   if (fs && pa.startsWith('「')) { SC.stat.formation++; if (i.check(P, '지략', 55, Math.min(15, fs.s * 1.5), '싸움 진법').ok) { m += 0.9; i.say(P, rot(P, 'jinMN', [`「${fs.n}」이다. 우리 쪽이 사문에서 맞춰 온 자리로 흩어졌다. 앞줄이 막고 옆줄이 감아 들자 저쪽의 첫 돌격이 진 안에서 길을 잃었다.`, `「${fs.n}」의 자리로 섰다. 하나가 물러서면 둘이 나서고, 둘이 물러서면 셋이 감아 들었다. 저쪽은 누구를 쳐야 할지 몰라 머뭇거렸다.`]), 'big'); } else { m -= 0.2; i.say(P, `「${fs.n}」의 자리를 잡기 전에 저쪽이 들이쳤다. 진이 반쯤 선 채로 맞붙었다.`, 'ng'); } }

@@ -18,7 +18,7 @@ const TELL = /(?:^|[\s,])(?:나|나는|난|내가|나도|우리|우리는|우리
 const verb = w => { if (V.has(w)) return true; const a = SP().parse(w, false); return !!(a && !a.cop && a.reg === 'hae' && a.bare); };
 function yo(s, o = {}) { // 해요체
   return each(s, (w, head, q) => {
-    const alone = !head.replace(/[\s,]/g, ''); if (w === '모자라') return '모자라요';
+    const alone = !head.replace(/[\s,]/g, ''); if (w === '모자라') return '모자라요'; if (w === '봐' && /[까나]\s*$/.test(head)) return '봐요'; if (w === '달라' && /[이가는과와]\s*$/.test(head)) return '달라요'; if (/는구나$/.test(w)) return w.slice(0, -3) + '네요';
     if (alone && /^(응|어|그래)$/.test(w)) return '네'; if (alone && w === '아니') return '아니요'; if (alone && REST.test(w)) return null;
     if (IMP[w] && !q && !TELL.test(head)) return IMP[w]; if (w === '마') return '마세요';
     if (/아니야$/.test(w)) return w.slice(0, -1) + '에요'; if (w === '나야') return o.humble ? '저예요' : '나예요'; if (/잖아$/.test(w)) return w + '요';
@@ -33,11 +33,12 @@ function yo(s, o = {}) { // 해요체
   }).replace(/지요\?/g, '죠?');
 }
 function sida(s) { return each(s, (w, h, q) => { let m; if (/(?:^|\s)왜\s*$/.test(h)) q = true; if (/^(?:누구|뭐|어디)(?:예요|이에요)$/.test(w)) return q ? w.replace(/(?:예요|이에요)$/, '입니까') : null; if ((m = w.match(/^(.*[가-힣])어요$/)) && (T(last(m[1])) === 20 || /없$/.test(m[1]))) return m[1] + (q ? '습니까' : '습니다'); if (/아니에요$/.test(w)) return w.slice(0, -3) + (q ? '닙니까' : '닙니다'); if ((m = w.match(/^(.+[^니])(?:이에요|예요)$/))) return m[1] + (q ? '입니까' : '입니다'); if (/세요$/.test(w) && !q) return w.slice(0, -2) + '십시오'; return null; }); }
+const RAW = { 불려: '불려라', 두드려: '두드려라', 축하해: '축하한다', 웃겨: '웃기다', 괜찮아: '괜찮다', 비싸: '비싸다', 아파: '아프다', 좋아해: '좋아한다', 고마워: '고맙다', 미안해: '미안하다', 무서워: '무섭다', 추워: '춥다' };
 function ra(s) { // 해라체
   return each(s, (w, head, q, end) => {
-    if (/!/.test(end) && /(?:^|\s)(?:어떤|몇이서|무슨|누가|얼마나|왜|어디) [^,]*$/.test(head)) q = true; /* 「어떤 놈이야!」는 물음이다 */ if (w === '있어' && !q && /(?:서|앉아|누워|가만히|가만|엎드려)\s*$/.test(head)) return '있어라';
+    if (/!/.test(end) && /(?:^|\s)(?:어떤|몇이서|무슨|누가|얼마나|왜|어디) [^,]*$/.test(head)) q = true; /* 「어떤 놈이야!」는 물음이다 */ if (w === '있어' && !q && /(?:서|앉아|누워|가만히|가만|엎드려)\s*$/.test(head) && !/(?:누가|[가-힣][이가])\s/.test(head)) return '있어라';
     const alone = !head.replace(/[\s,]/g, ''); if (alone && REST.test(w)) return null; if (alone && /^(응|어)$/.test(w)) return '오냐';
-    if (w === '줘' && /(?:남|한테|에게)\s*$/.test(head)) return '줘라'; if (IMPD[w] && !q && !TELL.test(head)) return IMPD[w]; if (w === '마') return '마라'; if (w === '거야') return q ? '거냐' : '거다'; if (/^(?:뭐|누구|어디|언제)야$/.test(w)) return w.slice(0, -1) + '냐'; if (/아니야$/.test(w) && !/[할볼갈될] 거\s*$/.test(head)) return w.slice(0, -1) + (q ? '냐' : '다'); if (/아니야$/.test(w)) return null;
+    if (w === '줘' && /(?:남|한테|에게)\s*$/.test(head)) return '줘라'; if (IMPD[w] && !q && !TELL.test(head)) return IMPD[w]; if (w === '마') return '마라'; if (!q && RAW[w]) return RAW[w]; if (w === '돼' && !q && /면\s*$/.test(head)) return '된다'; if (w === '거야') return q ? '거냐' : '거다'; if (/^(?:뭐|누구|어디|언제)야$/.test(w)) return w.slice(0, -1) + '냐'; if (/아니야$/.test(w) && !/[할볼갈될] 거\s*$/.test(head)) return w.slice(0, -1) + (q ? '냐' : '다'); if (/아니야$/.test(w)) return null;
     const a = SP().parse(w, q, (head.match(/(\S+)\s*$/) || [])[1]);
     const ask = q || /어디\s*$|왜 |뭘 |누가 /.test(head) && /있어|없어/.test(w);
     // 뜻이 하나뿐인 끝만 바꾼다(지난 일·있다/없다·겠·이름씨·다짐·물음). 시키는 말인지 알 수 없는 끝은 해체로 둔다. 어른은 두 말씨를 섞어 쓴다
@@ -49,16 +50,19 @@ function ra(s) { // 해라체
 // 바꾼 뒤에도 해체로 남은 마디. 높이는 사이와 하오 하는 사이에서는 하나라도 있으면 그 토막을 쓰지 않는다
 NR.left = (s, reg) => { const out = []; each(s, (w, h, q) => { const alone = !h.replace(/[\s,]/g, ''); if (alone && REST.test(w)) return null; if (/사람아$|(?:^|\s)야$/.test(w) || w !== '마' && /[가-힣]야$/.test(w) || w === '마' || verb(w) && !/^(?:다|대|내|나|새|개|차|세|매|자|서)$/.test(w)) out.push(w); else if (/^(?:가|와|져|커|사|싸)$/.test(w)) out.push(w); return null; }); if (/(?:^|[\s"'(…,])(?:너|네|넌|널)(?:는|가|를|도|만|한테|랑|보다|처럼)?(?=[\s.,?!…]|$)/.test(s) && !/(?:^|[.?!…]\s*)네[.,?!…]|네 (?:번|가지|마디|살|명|해|개|끼|푼|군데)/.test(s)) out.push('너'); return out; };
 NR.yo = yo; NR.ra = ra; NR.sida = sida;
+// 하오체에서 앞말을 보아야 뜻이 갈리는 짧은 끝: 시키는 말(「얼른 갔다 와.」)이면 시오, 제 일이면 오
+const HAO1 = { 와: ['오시오', '온다오'], 가: ['가시오', '간다오'], 걸어가: ['걸어가시오', ''], 가져가: ['가져가시오', ''], 사: ['사시오', ''], 펴: ['펴시오', ''], 앞장서: ['앞장서시오', ''], 나아: ['나으시오', '낫소'], 끝나: ['', '끝난다오'], 뛰어: ['', '뛴다오'], 져: ['', '지오'] };
+const HAO = (w, h) => { const x = HAO1[w]; if (!x) return ''; if (/(?:^|\s)안\s*$/.test(h)) return w === '와' ? '오지 않소' : w === '져' ? '지지 않소' : ''; return !x[1] || x[0] && /(?:전에|에|보러|갔다|주고|얼른|빨리|나서|같이|그냥)\s*$/.test(h) && !/(?:내가|나는|저는)\s/.test(h) ? x[0] : /(?:가|이|나는|내가|면|번)\s/.test(h) ? x[1] : ''; };
 NR.fit = function (t, reg, o) { // 못 바꾸면 null
   if (reg !== 'hae' && reg !== 'hage') t = t.replace(/있어, 없어\?/g, { haera: '있느냐, 없느냐?', haeyo: '있어요, 없어요?', hapsyo: '있습니까, 없습니까\u0003', hao: '있소, 없소?' }[reg] || '$&');
-  if (reg === 'hae') return SP().fit(t, 'hae', o); if (reg === 'haera') return ra(t.replace(/기억나\?/g, '기억나느냐?').replace(/ 그래\?/g, ' 그러냐?')); if (reg === 'hage') return t;
+  if (reg === 'hae') return t; /* 해체로 적은 글이다 */ if (reg === 'haera') return ra(t.replace(/기억나\?/g, '기억나느냐?').replace(/ 그래\?/g, ' 그러냐?')); if (reg === 'hage') return t;
   if (reg === 'haeyo' || reg === 'hapsyo') {
-    t = t.replace(/(^|[\s…"])([가-힣]+),(?=\s)/g, (m, a, w) => (w === '봐' ? a + '보세요,' : /^(?:그래|몰라|알아|좋아|앉아|자라|됐어)$/.test(w) || /[았었였했됐졌겠없]어$/.test(w) ? a + w + '요,' : /^(?:얘야|아니야)$/.test(w) ? (w === '얘야' ? m : a + '아니에요,') : /이야$/.test(w) && w.length > 2 && bat(w.slice(0, -2)) ? a + w.slice(0, -1) + '에요,' : /거야$/.test(w) ? a + w.slice(0, -1) + '예요,' : m));
+    t = t.replace(/(^|[\s…"])([가-힣]+),(?=\s)/g, (m, a, w) => (w === '봐' ? a + '보세요,' : /^(?:그래|몰라|알아|좋아|앉아|자라|됐어|괜찮아|있잖아)$/.test(w) || /[았었였했됐졌겠없]어$/.test(w) ? a + w + '요,' : /^(?:얘야|아니야)$/.test(w) ? (w === '얘야' ? m : a + '아니에요,') : /이야$/.test(w) && w.length > 2 && bat(w.slice(0, -2)) ? a + w.slice(0, -1) + '에요,' : /거야$/.test(w) ? a + w.slice(0, -1) + '예요,' : m));
     let s = yo(t, o); if (o.humble) s = s.replace(/((?:화가|큰일|소리가|병이|겁이|맛이|땀이?|불이|안|혼) )나는/g, '$1\u0002').replace(/(^|[\s"'(…,])내가(?=[\s.,?!…]|$)/g, '$1제가').replace(/(^|[\s"'(…,])나(는|도|를|한테|만|랑|보다|부터|처럼|보고)?(?=[\s.,?!…]|$)/g, '$1저$2').replace(/(^|[\s"'(…,])내(?= [가-힣])/g, '$1제').replace(/(^|\s)내(것|거)/g, '$1제 $2').replace(/\u0002/g, '나는');
-    if (reg === 'hapsyo') s = sida(s); s = s.replace(/요?\u0003/g, '?').replace(/(^|[.?!…] )자\. /g, '$1주무세요. '); return NR.left(s, reg).length ? null : s;
+    if (reg === 'hapsyo') s = sida(s); s = s.replace(/요?\u0003/g, '?').replace(/(^|[.?!…] )자\.(?= |$)/g, '$1주무세요.').replace(/봐 보세요/g, '보세요'); return NR.left(s, reg).length ? null : s;
   }
-  let s = each(t, (w, h, q) => (w === '마' ? '마시오' : (/^(?:옮겨|졸아)$/.test(w) || w === '들어' && /(?:^|\s)(?:내 말|끝까지|얘기부터|말고)\s*$/.test(h) || w === '앉아' && !/와서\s*$/.test(h)) && !q ? { 옮겨: '옮기시오', 들어: '들으시오', 졸아: '존다오', 앉아: '앉으시오' }[w] : w === '나와' ? '나온다오' : w === '모자라' ? '모자라오' : w === '자' && !h.trim() ? '주무시오' : w === '좋아' ? '좋소' : w === '기억나' ? '기억나오' : w === '그래' && h.trim() ? '그렇소' : /[^니]야$/.test(w) && w.length > 1 && !/사람아|이야$/.test(w) ? w.slice(0, -1) + (bat(w.slice(0, -1)) ? '이오' : '요') : null));
-  s = s.replace(/([가-힣]*[가-힣])대(?=[.!]|$)/g, (m, x) => (/(?:^|\s)(?:세|그|군|침|시|상|절|기)$/.test(x) ? m : x + '다오')); // 들은 말: 「없대」는 「없다오」
+  let s = each(t, (w, h, q) => (w === '마' ? '마시오' : (/^(?:옮겨|졸아)$/.test(w) || w === '들어' && /(?:^|\s)(?:내 말|끝까지|얘기부터|말고)\s*$/.test(h) || w === '앉아' && !/와서\s*$/.test(h)) && !q ? { 옮겨: '옮기시오', 들어: '들으시오', 졸아: '존다오', 앉아: '앉으시오' }[w] : !q && HAO(w, h) ? HAO(w, h) : w === '나와' ? '나온다오' : w === '앞장서' ? '앞장서시오' : w === '누워' ? '누우시오' : w === '할래' && q ? '하겠소' : /(?:했|있)지$/.test(w) && q ? w.slice(0, -1) + '잖소' : w === '모자라' ? '모자라오' : w === '자' && !h.trim() ? '주무시오' : w === '좋아' ? '좋소' : w === '기억나' ? '기억나오' : w === '그래' && h.trim() ? '그렇소' : /[^니]야$/.test(w) && w.length > 1 && !/사람아|이야$/.test(w) ? w.slice(0, -1) + (bat(w.slice(0, -1)) ? '이오' : '요') : null));
+  s = s.replace(/축하해/g, '축하하오').replace(/([가-힣]*[가-힣])대(?=[.!]|$)/g, (m, x) => (/(?:^|\s)(?:세|그|군|침|시|상|절|기)$/.test(x) ? m : x + '다오')); // 들은 말: 「없대」는 「없다오」
   s = SP().fit(s.replace(/네 (?=번|가지|마디|살|명|해|개|끼|푼|군데)/g, '\u0001').replace(/까지(?=[.?!…])/g, '까\u0004'), 'hao', o).replace(/\u0001/g, '네 ').replace(/\u0004/g, '지').replace(/까오(?=[.?!…])/g, '까지요').replace(/(데|까|거든|고|서|며)요(?=[.?!…])/g, '$1').replace(/됐다, /g, '됐소, ');
   return NR.left(s, reg).length || /기억소|(?:왔|갔|했|뒀)더구려/.test(s) ? null : s;
 };

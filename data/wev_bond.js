@@ -302,7 +302,7 @@ E.push({
   id: 'bond.love.truce', on: 'wtie', k: ['연모'], age: [16, 80],
   when: x => !monk(x, x.p1) && !monk(x, x.p2) && x.t.hidden && !!x.arc && !x.arc.done && x.arc.st >= 2 && (x.side === 'mine' || x.member || x.P.realm >= 2 || (x.P.fame || 0) >= 60),
   ask: '피 난 뒤의 고백',
-  text: x => `${whyIl(x)} 두 집 사이에 피가 났다. 그날 밤 ${x.J(x.nm(x.p1), '이가')} ${x.side === 'mine' ? '어른들 몰래 내 앞에' : '두 집 어디에도 매이지 않은 나를 찾아와'} 무릎을 꿇었다. "${x.J(x.bare(x.p2), '과와')} 저는 오래 서로를 마음에 두었습니다. 어른들이 한자리에 앉을 곳만 마련해 주십시오. 그다음은 저희가 말하겠습니다."`,
+  text: x => `${whyIl(x)} 두 집 사이에 피가 났다. 그날 밤 ${x.J(x.nm(x.p1), '이가')} ${x.side === 'mine' ? '어른들 몰래 내 앞에' : '두 집 어디에도 매이지 않은 나를 찾아와'} 무릎을 꿇었다. "${x.J(x.bare(x.p2), '과와')} 제가 서로 마음에 둔 지 오래되었습니다. 어른들이 한자리에 앉을 곳만 마련해 주십시오. 그다음은 저희가 말하겠습니다."`,
   opts: [
     { t: '어느 쪽 땅도 아닌 곳에 자리를 마련한다', hint: '풍모나 이름이 있어야 어른들이 온다',
       go: function* (x, fx) {
@@ -427,7 +427,9 @@ E.push({
   id: 'bond.ally.aid', on: 'wtie', k: ['맹우'], age: [15, 75],
   when: x => {
     const my = mineOf(x); if (!my && !(x.P.realm >= 2 || ((x.P.fame || 0) >= 80 && x.P.realm >= 1))) return false;
-    for (const mh of my ? [my] : [x.p1, x.p2]) { const oh = otherOf(x, mh), a = arcsOf(x, oh.fid, mh.fid)[0]; if (a) { x._ad = { mh, oh, a, my: !!my }; return true; } }
+    // 친정(태어난 곳·들었던 곳·쫓겨난 곳·지금 소속)과 싸우러 오라는 부름은 오지 않는다(2026-12-26 QA: 녹림 산채 태생에게 녹림을 치러 오라는 서신)
+    const og = x.P.origin || {}, homeOf = fid => !!fid && (og.f === fid || (og.join || []).includes(fid) || (x.P.member && x.P.member.fid === fid) || (x.P.flags && x.P.flags.expelled === fid));
+    for (const mh of my ? [my] : [x.p1, x.p2]) { const oh = otherOf(x, mh), a = arcsOf(x, oh.fid, mh.fid)[0]; if (a && !homeOf(foeFid(a, oh.fid))) { x._ad = { mh, oh, a, my: !!my }; return true; } }
     return false;
   },
   ask: '맹우의 구원 요청', act: 'w_aid',

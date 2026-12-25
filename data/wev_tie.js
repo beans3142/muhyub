@@ -450,7 +450,7 @@ E.push({
         else { fx.hurt(1, '원수의 식솔에게 맞았다'); fx.say('몽둥이 세례에 밀려 담 밖으로 내던져졌다. 그는 마루에서 끝내 내려오지도 않았다.', 'ng'); }
       } },
     { t: '돌아선다', hint: '',
-      go: function* (x, fx) { fx.mem('tieSpareFamily'); fx.say(`담에서 손을 뗐다. 아이 웃음소리가 골목 끝까지 따라왔다. 돌아와서 보니 담장 흙이 손톱 밑에 끼어 있었다.`, 'muted'); } },
+      go: function* (x, fx) { fx.mem('tieSpareFamily'); fx.later('shut.yard', 2, { p: x.p }); fx.say(`담에서 손을 뗐다. 아이 웃음소리가 골목 끝까지 따라왔다. 돌아와서 보니 담장 흙이 손톱 밑에 끼어 있었다.`, 'muted'); } },
   ],
 });
 

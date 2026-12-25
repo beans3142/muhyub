@@ -151,10 +151,10 @@ D.fx = function (P, e, npc, t) {
   }
   if ((m = e.match(/^blade:(.+)$/))) { bladeFx(P, m[1]); return true; }
   if (e === 'jail:0') { if (P.jail) { P.jail = 0; I().say(P, '옥을 나왔다. 햇빛이 눈을 찔렀다.', 'big'); } return true; }
-  if ((m = e.match(/^jail:(\d+)$/))) { P.jail = +m[1]; st(P).jailed = 1; I().say(P, `옥에 갇혔다. ${m[1]}년을 살아야 한다.`, 'ng'); P.events.push(`${P.age}세에 옥에 갇혔다`); return true; }
+  if ((m = e.match(/^jail:(\d+)$/))) { P.jail = +m[1]; st(P).jailed = 1; (P.crimes || (P.crimes = [])).push({ y: P.year, n: t && t.n ? t.n : '관아의 일', jail: 1 }); I().say(P, `옥에 갇혔다. ${['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][+m[1]] || '여러'} 해를 살아야 한다.`, 'ng'); P.events.push(`${P.age}세에 옥에 갇혔다`); return true; }
   if ((m = e.match(/^debt\+(\d+)$/))) { P.debt = (P.debt || 0) + +m[1]; I().gainTrait(P, '빚진 몸', `${I().money(+m[1])}의 빚을 졌다.`); return true; }
   if (e === 'debt:pay') { if (P.debt && P.wealth >= P.debt) { P.wealth -= P.debt; P.debt = 0; flipTrait(P, '빚진 몸'); } return true; }
-  if (e === 'wanted') { P.wanted = P.year + 3; return true; }
+  if (e === 'wanted') { P.wanted = P.year + 3; (P.crimes || (P.crimes = [])).push({ y: P.year, n: t && t.n ? t.n : '관아의 일' }); return true; } // 죄목을 남겨 수배 장면이 읽는다(원장 L-I072)
   if (e === 'unwanted') { P.wanted = 0; return true; }
   if (e === 'grand+1') { P.grandkids = (P.grandkids || 0) + 1; return true; }
   if (e === 'retire') { if (!P.flags.retired) { P.flags.retired = true; P.flags.retireY = P.year; if (LIFE.W && LIFE.W.goQuiet) LIFE.W.goQuiet(P); } return true; } // 금분세수는 조용한 삶으로 이어진다(2026-12-20 정독: 손을 씻고도 구역 다툼·결투가 이어졌다)
@@ -604,7 +604,7 @@ const VEIN = { 단음절맥: 1, 삼음절맥: 2, 구음절맥: 3, 구양절맥: 
 function veinOf(P) { const t = P.traits.find(t => VEIN[t.n]); return t ? { n: t.n, sev: VEIN[t.n], yang: t.n === '구양절맥', both: t.n === '음양절맥' } : null; }
 const RARE_TIER = { 천품: 6, 극품: 4 };
 function rareBody(P) { return P.traits.filter(t => ['지체', '맥', '골'].includes(t.c) && RARE_TIER[t.tier] && !/절맥|사맥|기형/.test(t.n)).sort((a, b) => RARE_TIER[b.tier] - RARE_TIER[a.tier])[0] || null; }
-const gift = P => (P.apt.근골 + P.apt.오성) / 2;
+const gift = P => LIFE.BG ? LIFE.BG.gift(P, (P.apt.근골 + P.apt.오성) / 2) : (P.apt.근골 + P.apt.오성) / 2; // 타고난 뼈·오성 특성을 은거기인도 알아본다(engine/bodylog.js)
 function hiNpc(P, role, lo, hi) { return I().makeNpc(P, role, [lo - P.realm, hi - P.realm], { band: [lo, hi], keep: true }); }
 function parentsOf(P) { return P.bonds.filter(b => b.alive && !b.apart && (b.rels.includes('아버지') || b.rels.includes('어머니'))); }
 const clanKid = P => P.member && P.member.kind !== '객경' && P.member.kind !== '고용' && P.age < 18;
@@ -713,7 +713,7 @@ function* seenSlot(P, mo) {
   P.flags.seenBy = -1;
   const need = t ? RARE_TIER[t.tier] : 5;
   const n = hiNpc(P, pk(P, ['지나던 노도사', '삿갓 쓴 검객', '탁발하던 노승', '이름난 문파의 장로']), need, Math.min(7, need + 1));
-  const look = !t ? '"막힌 맥 속에 고인 기운이 바다만 하구나. 풀기만 하면…"' : /양|화행/.test(t.n) ? '"한겨울인데 손바닥이 화로 같구나."' : /음|수행/.test(t.n) ? '"숨결에 서리가 맺히는구나."' : /독/.test(t.n) ? '"독충이 너를 피해 가는구나. 이런 몸이 아직 있었나."' : /검골/.test(t.n) ? '"목검 쥔 손목 각도가 가르친 적 없는 각도다."' : /천무/.test(t.n) ? '노인의 손이 떨렸다. "하늘이 내린 몸이다. 살아서 다시 볼 줄은 몰랐다."' : `"${t.n}… 책에서만 보던 몸이다."`;
+  const look = (t && LIFE.BL && LIFE.BL.look(P, t)) || (!t ? '"막힌 맥 속에 고인 기운이 바다만 하구나. 풀기만 하면…"' : /양|화행/.test(t.n) ? '"한겨울인데 손바닥이 화로 같구나."' : /음|수행/.test(t.n) ? '"숨결에 서리가 맺히는구나."' : /독/.test(t.n) ? '"독충이 너를 피해 가는구나. 이런 몸이 아직 있었나."' : /검골/.test(t.n) ? '"목검 쥔 손목 각도가 가르친 적 없는 각도다."' : /천무/.test(t.n) ? '노인의 손이 떨렸다. "하늘이 내린 몸이다. 살아서 다시 볼 줄은 몰랐다."' : `"${t.n}… 책에서만 보던 몸이다."`); // 극품 몸마다 다른 표(engine/bodylore.js)
   const ask = clanKid(P) || P.age < 12;
   const par = parentsOf(P), head = par.sort((a, b) => (b.realm || 0) - (a.realm || 0))[0];
   const text = lay(`${J(n.role, '이가')} 길을 가다 멈춰 서서 내 손목을 잡았다. 한참을 놓지 않았다.`, look,
@@ -849,6 +849,7 @@ function* hermitSlot(P, mo) {
   // 가르침
   meet(P, ms, '스승'); relHook(P, ms, '스승'); ms.bond = 50;
   say(P, lay(`노인은 스스로를 ${I().J('「' + ms.epithet + '」', '이라')} 했다. 처음 듣는 이름이었다. 강호에서 그 이름이 사라진 지 사십 년이 넘었다는 것은 나중에야 알았다.`,
+    (LIFE.BL && LIFE.BL.boneLine(P) && `내 손목을 짚더니 눈빛이 변했다. ${LIFE.BL.boneLine(P)}`) || // 극품 몸은 그 몸의 표나 소문으로 알아본다(engine/bodylore.js)
     g >= 85 ? `내 손목을 짚더니 눈빛이 변했다. "허, 이런 뼈가 이런 데서 굴러다니다니."` : g >= 72 ? '"뼈는 쓸 만하다."' : '"뼈는 평범하다. 그래도 마음 하나는 쓸 만하다."',
     LIFE.aptBelow(P.apt.근골, '보통아래') && '수련은 지독했다. 밤마다 뼈가 부러지는 것 같았다.', LIFE.aptAt(P.apt.오성, '열에하나') && '한 번 보여 준 초식을 이튿날 그대로 펼치자 노인이 한참 말을 잃었다.'), 'bond', mo);
   giveArt(P, g >= 85 && P.R() < 0.35 ? '절세' : '상승', ms, `「${ms.epithet}」에게서 배웠다`);
@@ -1349,7 +1350,7 @@ D.yearEnd = function (P, sch) {
 // 값(냥)·싸움의 승산(기감)·이미 아는 사실(시험 형식)은 그대로 둔다.
 (function () {
   const LIFE = (typeof window !== 'undefined' ? window : globalThis).LIFE, D = LIFE.D;
-  const MECH = /판정|근골|오성|심성|풍모|지략|순발|실전|이해|성품|의지|반응|학식|수읽기|체력|정교|자질|^대결$|^싸움$|^생사결$|무리 싸움|도주/;
+  const MECH = /판정|근골|오성|심성|풍모|지략|순발|실전|이해|성품|의지|반응|학식|수읽기|체력|정교|자질|^대결$|^싸움$|^비무$|^생사결$|무리 싸움|도주/;
   const KEEP = /냥|^\d|이길 만하다|팽팽하다|어렵다|승산|가늠할 수 없다|방심할 수 없다|돈이 모자라다/;
   const GUESS = {
     '지면 달아날 틈을 본다': '지더라도 달아날 틈은 있을 것 같다', '의지가 받쳐야 한다': '마음이 버텨 주지 않으면 흔들릴 것 같다', '함께 죽을 각오': '살아 돌아오기 어려울 것 같다',

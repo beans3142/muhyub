@@ -11,10 +11,12 @@
     px_comp: '*', px_compask: '*', trip_fork: '*', trip_broke: '*', trip_past: '*', trip_saved: '*', trip_name: '*', trip_flaw: '*', trip_epithet: '*', trip_stay: '*', trip_again: '*', trip_cave: '*', trip_duo: ['name'],
     road_pay: '*', road_ear: '*', group_meet: '*', run_hunt: '*', run_order: '*', run_wanted: '*',
     // 아는 사람을 바깥에서 마주치는 일
-    bd_debt: ['horse', 'sale', 'fist'], bd_drink: ['scold'], old_face: '*', old_friend: '*', old_drink: ['tea', 'silk', 'boat'], home_again: '*', vow_home: ['shoe'], vow_covet: '*',
+    come_friend: ['match'], bd_debt: ['horse', 'sale', 'fist'], bd_drink: ['scold'], old_face: '*', old_friend: '*', old_drink: ['tea', 'silk', 'boat'], home_again: '*', vow_home: ['shoe'], vow_covet: '*',
     love_shield: '*', love_road: '*', love_moon: ['lantern'], love_token: '*', love_night: ['rain'], love_near: ['lamp', 'offer'], love_tempt: ['old', 'rain'], love_bar: ['cough'], love_taken: ['shoe'], love_row: ['soup'],
     // 앙금과 갚음
     px_grudge: '*', w_repay: '*', w_guests: '*', w_herbs: '*', w_tab: '*', w_aging: '*', w_slander: ['one'], w_box: ['one'],
+    // 어린 날·길·의뢰·협행·생업·기연(data/evl/child*.js). 골목과 길 위, 객잔과 관도에서 벌어지는 일
+    kid_again: '*', st_betrayal: '*', qy_hermit: '*', qy_misread: '*', al_friend_base: '*', al_friend_dream: '*', k_stream: '*', c_herb_old: '*', c_hunter_beast: '*', c_geo_tomb: '*', cr_secret_recipe: '*', lk_a_y_banquet: '*', ag_ev_flame: '*', r_rumor: '*', rq_bounty: '*', rq_hit: '*', rq_guard_lord: '*', rq_find_person: '*', rq_escort: '*', rm_bandit_road: '*', rm_ferry: '*', rm_inn_brawl: '*', rm_masked: '*', rm_martial_hall: '*', rm_courier: '*', rm_old_beggar: '*', rm_gamble: '*', rm_lost_child: '*', rm_poisoned_well: '*', rm_strange_sword: '*', rm_temple_night: '*', rm_wanted: '*', rm_scholar_debate: '*', rm_refugees: '*', rm_beast_track: '*', xy_tyrant_son: '*', xy_abduction: '*', xy_debt: '*', xy_bully: '*', xy_corrupt: '*', xy_plague_help: '*', xy_flood: '*', w_duel_watch: '*', w_mediate: '*', w_league: '*', w_demon_chase: '*', st_pursuit: '*', hd_exposed: '*', lk_f_leer: '*', lk_f_abduct: '*', lk_m_widow: '*', lk_painter: '*', lk_looked_down: '*', st_revenge: ['ankle'], lk_jealous: ['well', 'powder', 'gifts'],
   };
   const away = P => !!(P.chain && !P.chain.paused) || (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => /^OUT\./.test(x)); // 명을 받아 나왔거나 나들이 중(v2/engine/outing.js)
   // 산문 안에 묶여 있고, 명을 받아 나와 있지도 않은 몸

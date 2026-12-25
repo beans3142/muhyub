@@ -61,6 +61,7 @@
 | design-reference | [docs/leads/yeonbihong.md](../../../docs/leads/yeonbihong.md) | 연비홍 바탕 | — |
 | design-reference | [docs/left-2026-12-17.md](../../../docs/left-2026-12-17.md) | 남은 일 (2026-12-17, 생 정독 루프) | — |
 | design-reference | [docs/life-titles-system.md](../../../docs/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
+| design-reference | [docs/mentor.md](../../../docs/mentor.md) | 후진 양성과 도움 주고받기 | — |
 | design-reference | [docs/npc-voice.md](../../../docs/npc-voice.md) | 사람들의 성격과 말 | — |
 | design-reference | [docs/overhaul/plan.md](../../../docs/overhaul/plan.md) | 시스템 대개편 계획서 (2026-12-25) | — |
 | design-reference | [docs/p1-combat.md](../../../docs/p1-combat.md) | 단계 1. 전투력 체계 | — |
@@ -119,6 +120,7 @@
 | design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
 | design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
+| design-reference | [docs/session-brief-2026-12-25.md](../../../docs/session-brief-2026-12-25.md) | 하위 세션 공통 지시 (2026-12-25) | — |
 | design-reference | [docs/side-stories.md](../../../docs/side-stories.md) | 지역, 영향 범위, 사이드 스토리 | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/status-system.md](../../../docs/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |

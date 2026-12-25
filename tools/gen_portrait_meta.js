@@ -128,6 +128,9 @@ function cmOf(id, age, sx, line) {
   const spread = id.startsWith('P_') ? 0 : hashOf(line || id) % 7 - 3;
   return Math.round((ADULT[sx] + spread + (CM_EYE[id] || 0)) * hcurve(age, sx));
 }
+// 그림에 그려진 것 꼬리표(원장 L-A448·L-A449·L-A459). 그림을 만든 글(prompt)에서 읽는다. ui/core.js가 사람의 역할·장면과 견준다
+//  gat: 조선 갓(중원 사람에게 안 맞는다) / shaved: 깎은 머리 / baby: 아기를 안거나 업었다(한 장에 두 사람) / sick: 앓는 얼굴 / bound: 묶였다 / mask: 가렸다 / scar: 흉터 / smile: 웃는 얼굴 / tool: 일감을 들었다
+const TAGS = [['gat', /horsehair|\bgat\b/i], ['shaved', /shaved head|bald head|\bbald\b|tonsure|shaven head|clean-shaven head/i], ['baby', /\bbaby\b|\binfant\b|sibling on (?:her|his) back/i], ['sick', /\bsick|feverish|coughing|sickly|frail and pale/i], ['bound', /\bbound\b|shackle|chained|manacle/i], ['mask', /\bmask\b|\bveil\b|face cover/i], ['scar', /\bscar/i], ['smile', /smil|grin|laugh|cheerful/i], ['tool', /\b(?:hoe|sickle|basket|ladle|tray|abacus|broom|fishing (?:rod|reed)|bucket|wine jar|teapot|cleaver|smith hammer|tongs|rice sheaves|sack of|carrying pole|firewood|tally board)\b/i]];
 const metaAge = {};
 for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).sort()) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
@@ -135,7 +138,8 @@ for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).s
     const age = AGE_FIX[row.id] ?? row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
     if (!Number.isFinite(age) || age <= 0 || !['male','female'].includes(row.sex)) continue;
     const c = clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
-    meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(/^[NM]\d|^P_/.test(row.id) ? {} : { line: lineOf(row.id) }), ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}) };
+    const tag = TAGS.filter(([, re]) => re.test(((row.prompt || '').split('Character')[1] || row.prompt || '').split('IMPORTANT')[0])).map(([k]) => k);
+    meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(/^[NM]\d|^P_/.test(row.id) ? {} : { line: lineOf(row.id) }), ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}), ...(tag.length ? { tag } : {}) };
     metaAge[row.id] = age;
   }
 }

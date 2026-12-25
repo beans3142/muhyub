@@ -42,7 +42,7 @@ function* interrupts(P, S, mo) {
     if (D.camp && S.v && S.v.endK) { yield* end(P, S, { t: '싸움이 멎은 뒤에 크게 다쳤다. 공을 세는 자리에는 들것에 실려 가지 못했다. 함께하던 이들도 저마다 제 자리로 돌아갔다.', quit: true }); return 'stop'; }
     if (D.camp) { S.paused = true; S.pausedAt = now(P); i.say(P, fillS(P, S, D.camp), 'muted', mo); return 'stop'; } // 전장에서 다치면 떠나는 게 아니라 후방 막사로 옮겨진다
     const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: `${D.n} · 성치 않은 몸`, text: `${P.hurt >= 3 ? '자리에서 일어나다 눈앞이 하얘졌다. 이 몸으로 길을 나서면 돌아오지 못할지도 모른다.' : '싸맨 자리에서 다시 피가 배어 나왔다. 한 걸음 디딜 때마다 숨이 짧아진다.'} 「${D.n}」의 일은 아직 끝나지 않았다. 요양부터 할까?`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
-    if (ch === 0) { S.paused = true; i.say(P, '짐을 도로 풀었다. 벌여 둔 일은 잠시 미루고 몸을 추스르기로 했다. 누워 있으니 두고 온 길이 자꾸 천장에 떠올랐다.', 'muted', mo); return 'stop'; }
+    if (ch === 0) { S.paused = true; S.pausedAt = now(P); i.say(P, '짐을 도로 풀었다. 벌여 둔 일은 잠시 미루고 몸을 추스르기로 했다. 누워 있으니 두고 온 길이 자꾸 천장에 떠올랐다.', 'muted', mo); return 'stop'; }
     i.say(P, P.hurt >= 3 ? '벽을 짚고 문을 나섰다. 몇 걸음마다 쉬어야 했다. 그래도 가던 길을 이었다.' : '싸맨 자리를 한 번 더 조여 매고 길을 이었다. 저녁이면 옷 안쪽이 젖어 있었다.', 'muted', mo);
     if (P.R() < 0.3) i.hurtMe(P, P.hurt, { why: '다친 몸으로 무리해서' });
   }
@@ -71,6 +71,8 @@ C.month = function* (P, mo) {
   if (S.paused) {
     // 앓거나 문을 건 사이 세상의 그 전쟁이 끝났으면 진으로 돌아가지 않는다. 이야기도 거기서 닫는다(2026-12-13 QA: 휴전 두 해 뒤에 진으로 돌아가 싸웠고, 앓는 동안 끝난 전쟁이 몇 해씩 열려 있었다)
     if (D.worldOver && D.worldOver(P, S)) { yield* end(P, S, { t: fillS(P, S, P.hurt >= 2 ? D.worldOverHurtT || D.worldOverT : D.worldOverT), quit: true }); return; }
+    // 남과 다투는 일(보물·영물·흉적)은 두 해 넘게 누워 있으면 남이 끝낸다. 일곱 해 뒤에 같은 이야기가 이어지던 것을 막는다. 이미 손에 넣은 뒤면 기다린다
+    if (S.pausedAt && now(P) - S.pausedAt > 24 && D.late && (S.step === (D.first || Object.keys(D.steps || {})[0]) || D.prize && S.step !== D.prize && !(S.log || []).includes(D.prize))) { yield* end(P, S, { t: fillS(P, S, D.late), quit: true }); return; }
     if (P.hurt < 2 && !P.closed) { /* 앓는 사이 문을 걸었으면 문을 열고 나올 때까지 접어 둔다(2026-12-08) */ S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다
       if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }

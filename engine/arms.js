@@ -173,7 +173,7 @@ W.basicFor = function (P, role) {
 };
 // 기초 무공을 다 익혔거나 무공 대신 손을 다듬는 경우
 W.drill = function (P, g, amt, npc) {
-  g = g || focusOf(P) || '권'; if (!P.wpnFocus && !I().mainArt(P)) P.wpnFocus = g;
+  if (!G_WORD[g]) g = G_WORD[focusOf(P)] ? focusOf(P) : '권'; /* 심법처럼 병기 갈래가 아닌 것이 넘어오면 「undefined 솜씨」가 찍혔다 */ if (!P.wpnFocus && !I().mainArt(P)) P.wpnFocus = g;
   raise(P, g, amt, true);
   I().say(P, `${npc && npc.name ? I().J(npc.name, '이가') + ' ' : ''}몇 수를 짚어 주었다. 무공 한 권을 통째로 배운 것은 아니지만 ${G_WORD[g]} 솜씨가 달라졌다.`, 'art');
 };
@@ -184,6 +184,8 @@ const OPEN_SRC = new Set(['기연', '스승', '큰', '세계', '문파', '명문
 W.eventArt = function (P, g, npc, t, list) {
   if (g === '견식') return false;
   if (t) P._wpnHint = W.hintOf((t.s || '') + ' ' + (t.n || ''));
+  // 글에 병기가 안 보이면 가르치는 사람 손에 든 것을 따른다(2026-12-26 QA: 칼잡이 스승에게서 권법·심법을 배움)
+  if (!P._wpnHint && npc && !npc.beast && LIFE.BOARD && LIFE.BOARD.handKind) { const hk = LIFE.BOARD.handKind(P, npc); if (hk) P._wpnHint = W.hintOf(hk) || hk; }
   const teach = npc && npc.rels && npc.rels.includes('스승');
   const sameOrg = npc && npc.fid && P.member && npc.fid === P.member.fid;
   const relSelf = (list || []).some(e => e === 'rel:스승');

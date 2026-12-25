@@ -11,6 +11,7 @@
 //   DIR.enter(P)        장면 실행기(act.js)가 들어설 때: 이어지는 대목이면 free, 아니면 급을 보고 ok
 //   DIR.gate(P, g)      제가 직접 묻는 길: 아무 말도 꺼내지 않은 채 첫 물음에 닿았는데 자리가 없거나 겪은 갈래면 그대로 접는다
 //   DIR.monthFull(P, n) 이달 물음이 찼는가(v2_gate G5)
+//   DIR.tale(P)        이어지는 이야기나 사이드 스토리가 도는 중인가. 도는 동안 상관없는 일(급 4 아래)은 자리를 얻지 못한다
 //   DIR.markDue(P)      앞날을 다시 묻는 삶의 마디인가(life.js commitYear)
 //  급: 4 큰 줄기(연표·전쟁·연계·주연·사경·후속·내가 고른 일)는 늘 연다. 3 아는 사람과 내 소속. 2 내 처지에 온 일. 1 낯선 사람과의 한 번짜리 일·소문.
 (function (G) {
@@ -45,7 +46,19 @@ DIR.yearStart = function (P) {
 };
 const learning = P => !!(LIFE.TR && LIFE.TR.on(P)) || !!(LIFE.SY && LIFE.SY.on && LIFE.SY.on(P));
 DIR.budget = P => { const d = cur(P); if (d.still) return 0; return Math.max(2, cap(P.age) - (P.age >= 8 && P.age < 30 && learning(P) ? 1 : 0)); };
-DIR.room = function (P, tier = 2) { if (tier >= 4) return true; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0); };
+// ---------- 도는 이야기 ----------
+// 2026-12-25 사용자: 사이드 스토리는 중간 개입을 최대한 없앤다. 이어지는 이야기는 동시에 두 줄기까지다.
+//  chain 연계 이야기가 도는 동안 / side 사이드 스토리가 열리는 달의 앞뒤 한 달 / year 사이드 스토리가 있는 해의 나머지 달
+// 줄기 자체의 장면과 주연·연표(급 4), 목숨을 노리고 온 칼은 막지 않는다
+DIR.tale = function (P) {
+  if (P.chain && !P.chain.paused) return 'chain';
+  const V = P.v2, m = P.month || 1; if (!V || !V.queue) return null;
+  const q = V.queue.find(x => x.k === 'side' && !x.news && !x.part && x.y === P.year), l = V.side && V.side.log && V.side.log.find(x => x.y === P.year);
+  if (q) return m >= q.mo - 1 ? 'side' : 'year'; return l ? (l.mo == null /* 지금 그 장면 안이다 */ || m <= l.mo + 1 ? 'side' : 'year') : LIFE.SIDE && LIFE.SIDE.due(P) ? 'year' : null;
+};
+const OWN = /^(chain:|SIDE\.)/, ownTale = P => (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => OWN.test(x));
+DIR.cut = (P, tier) => { const t = tier < 4 && !ownTale(P) && DIR.tale(P); return !!t; };
+DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0); };
 DIR.fresh = function (P, title, o = {}) {
   const k = fam(title), f = D(P).fam[k]; if (!k || (PLAIN.test(k) && !f)) return true;
   const n = Math.max(f ? f.n : 0, (P.titleN || {})[k] || 0), y = Math.max(f && f.y != null ? f.y : -1e9, (P.titleY || {})[k] ?? -1e9);
@@ -63,8 +76,8 @@ DIR.show = (P, q) => { const h = q && q.ask && !q.input ? DIR.head(P, q) : null;
 
 // ---------- 급 ----------
 // 출처 더미(LIFE.srcOf)에서 가장 바깥의 부른 곳으로 급을 읽는다
-const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear)/, 4],
-  [/^(BE|RP|LOVE|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H)\./, 3], [/^(earlyYear|threatYear|loveStep|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|matchmaking|d:(comp|force|kin|family|heart|debt|jail))/, 3],
+const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear|LOVE\.pregMonth)/, 4],
+  [/^(BE|RP|LOVE|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H|MT|GV|TC)\./, 3], [/^(earlyYear|threatYear|loveStep|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|matchmaking|d:(comp|force|kin|family|heart|debt|jail))/, 3],
   [/^(WGL|WEV)\./, 2], [/^(rumorHear|rumorYear|proposalYear|incident|singleYear|meetSomeone|localCrisis|rumorStep|leadStep|OFFER\.)/, 1]];
 const tierOf = id => { for (const [re, t] of TIER) if (re.test(id)) return t; return null; };
 // 이 이름이 더미에 있으면 이미 열린 장면 안이다: 내가 고른 일의 뒤이음, 연계 이야기, 연표
@@ -116,7 +129,7 @@ const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ?
 DIR.todo = function (P, opts, months) { const d = D(P); if (!months.has(P.month) || opts.length <= 2 || !DIR.room(P, 2) || (d.todo != null && P.year - d.todo < (P.age >= 50 ? 4 : 2))) return false; d.todo = P.year; return true; };
 // 같은 물음이 같은 선택지로 세 번째 오면 앞서 고른 대로 한다(연계 이야기 안에서만 남는 자리)
 DIR.same = function (P, q) {
-  const d = D(P), k = String(q.ask); d.last = null; if (PLAIN.test(k) || q.notice || q.input || !Array.isArray(q.options) || q.options.length < 2) return null;
+  const d = D(P), k = String(q.ask); d.last = null; if (PLAIN.test(k) || q.notice || q.input || q._mt /* 가진 것을 내주거나 사람을 가르치는 물음은 늘 묻는다 */ || !Array.isArray(q.options) || q.options.length < 2) return null;
   const key = k + '|' + q.options.map(label).join('|'), e = d.same[key] = d.same[key] || { n: 0, pick: null }; e.n++;
   if (e.n > 2 && e.pick != null && e.pick < q.options.length) return e.pick; d.last = key; return null;
 };

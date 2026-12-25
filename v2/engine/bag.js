@@ -14,9 +14,13 @@ const WORD = [[/검/, '검'], [/도/, '도'], [/창|극/, '창'], [/봉|곤/, '�
 // 내 손에 맞는 병기 이름: 주무공의 갈래를 따른다
 BAG.arm = P => { const m = (I().mainArt && I().mainArt(P)) || (P.arts || []).find(a => a.def && a.def.role === '공격'), k = m && m.def && m.def.role !== '심법' ? m.def.k || '' : ''; const r = WORD.find(x => x[0].test(k)); return r ? r[1] : '검'; };
 BAG.name = (P, g) => { const x = typeof g === 'string' ? GD()[g] : g; const n = x.n.replace('{w}', BAG.arm(P)); return x.id === 'myeong' ? `이름난 장인의 ${BAG.arm(P)}` : n; };
-// 병기 그림은 검뿐이다. 다른 병기는 나무패에 글자로 보인다
-const CH = [[/수투|권|장갑/, '拳'], [/도$/, '刀'], [/창$/, '槍'], [/봉$|곤$/, '棍'], [/궁$|활$/, '弓'], [/편$|채찍/, '鞭']];
-BAG.pic = (n, d) => { if (d.use !== 'arm' || /검$/.test(n)) return { art: d.art || null, ch: d.ch || null }; const c = CH.find(x => x[0].test(n)); return { art: null, ch: c ? c[1] : '兵' }; };
+// 병기 그림은 이름 끝의 병기 낱말을 따른다(「운철 도 「이름」」처럼 붙은 이름은 떼고 본다). 검과 갈래를 알 수 없는 이름은 물건에 적힌 그림을 쓴다
+const ARM_ART = [[/비도$|암기$/, 'w_bido'], [/수투$|장갑$/, 'w_sutu'], [/철선$/, 'w_seon'], [/도끼$/, 'w_bu'], [/채찍$|편$/, 'w_pyeon'], [/도$/, 'w_do'], [/창$/, 'w_chang'], [/봉$|곤$/, 'w_bong'], [/활$|궁$/, 'w_gung']];
+// 물건 목록(GOODS)에 없는 보물과 짐의 그림
+const OLD_ART = { '가시 속갑': 'gasigap', '냉옥 좌대': 'naengok', 화섭자: 'hwaseopja', 만년한철: 'wanniantie', 운철: 'wanniantie', '봉인한 궤짝': 'gwejjak' };
+// 이름난 약이 아니면 품을 따른다. 화면이 이름으로 먼저 찾아보고(itemArt) 없을 때 쓴다(alt)
+BAG.PILL_ART = { 최하품: 'pill_1', 하품: 'pill_1', 중품: 'pill_2', 상품: 'pill_3', 극품: 'pill_4', 내단: 'naedan' };
+BAG.pic = (n, d) => { const arm = d.use === 'arm' && ARM_ART.find(x => x[0].test(String(n).replace(/\s*「.*$/, ''))); return { art: arm ? arm[1] : d.art || OLD_ART[n] || null, alt: BAG.PILL_ART[d.id === 'pill' ? d.g : ''] || null, ch: d.ch || null }; };
 const PILLT = ['영약'];
 const pillView = (P, x) => { if (!x.id) x.id = newId(P); if (!x.n) x.n = LIFE.pillName(P, x.g); const d = byName(x.n); return { id: x.id, g: d ? d.id : 'pill', n: x.n, tags: d ? d.tags : PILLT.concat(['상품', '극품', '내단'].includes(x.g) ? ['귀함'] : []), q: x.g, y: x.y, from: x.from, hot: x.hot, sect: x.sect, paid: x.paid, pill: x }; };
 // 옛 이름만 있는 보물과 병기의 뜻풀이
@@ -83,7 +87,7 @@ BAG.verb = function (P, it) {
   if (d.use === 'hone') return P.weapon >= 1 && P.flags.sharp !== P.year ? '날을 세운다' : null;
   return null;
 };
-BAG.use = function* (P, id) {
+BAG.use = function* (P, id, how) { // how: 간직한 영약 장면에서 고른 길(v2/engine/teach.js)
   const i = I(), it = BAG.get(P, id); if (!it) return false;
   const v = BAG.verb(P, it), d = BAG.def(it), J = i.J, say = (t, k) => i.say(P, t, k || 'act', P.month);
   if (!v) { say(`${J(it.n, '을를')} 꺼냈다가 도로 넣었다. 지금은 쓸 데가 없다.`, 'muted'); return false; }
@@ -98,7 +102,7 @@ BAG.use = function* (P, id) {
       if (side && /단전/.test(side.cure || '')) { P.flags.crippled = false; for (const k of ['단전 파괴', '폐공']) i.loseTrait(P, k); say(`「${it.n}」의 기운이 깨진 단전 자리로 스며들었다. 사흘 밤낮을 앓고 나서야 아랫배에 아주 작은 온기가 다시 고였다.`, 'big'); }
       else { say(`「${it.n}」${J(it.n, '을를').slice(it.n.length)} 먹었지만 기운이 고일 자리가 없었다. 약 기운이 깨진 단전을 그대로 빠져나갔다.`, 'ng'); return true; }
     }
-    yield* i.eatPill(P, it.q, { name: it.n, fromStash: true }); return true;
+    yield* i.eatPill(P, it.q, Object.assign({ name: it.n, fromStash: true }, how)); return true;
   }
   if (d.use === 'heal') { BAG.take(P, id); i.treatWound(P, 0.5, it.g === 'hosim' ? '호심단을 물에 풀어 마셨다. 가슴에 걸려 있던 것이 조금 내려갔다.' : '금창약을 뿌리고 새 천으로 감았다. 이를 악물 만큼 따가웠다. 이튿날 진물이 멎었다.'); return true; }
   if (d.use === 'mend') { BAG.take(P, id); i.treatWound(P, 0.35, '동충하초를 닭과 함께 하루 내 고았다. 국물을 비우고 이틀을 내리 잤다. 일어나 보니 다친 데가 덜 당겼다.', { deep: true }); return true; }
