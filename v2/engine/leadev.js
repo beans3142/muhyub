@@ -36,7 +36,7 @@ function ctx(P, id, n) {
   const p = PERSON[id] || { born: n && n.age ? P.year - n.age : 1490 }, i = I(), f = P.member && i.facDef(P.member.fid), s = st(P), la = P.year - p.born;
   const same = PERSON[id] ? sameOf(P, id) : !!(n && P.member && n.fid === P.member.fid);
   const myGen = (P.member && P.member.gen) || 3, itsGen = (G.LEAD_GEN || {})[id];
-  const c = { P, id, n, J, i, X: P.world && P.world.v2, year: P.year, age: P.age, la, older: P.age >= la, fem: P.sex === 'f', same, bond: n ? n.bond || 0 : 0,
+  const c = { P, id, n, J, i, X: P.world && P.world.v2, alive: id2 => alive(P, id2), year: P.year, age: P.age, la, older: P.age >= la, fem: P.sex === 'f', same, bond: n ? n.bond || 0 : 0,
     side: V2.mySide ? V2.mySide(P) : null, fac: f ? f.n : '', head: !!(P.force || (i.isHead && i.isHead(P))), force: P.force ? P.force.name : '',
     gap: (P.realm || 0) - realmOf(P, id, n), realm: P.realm || 0, rank: P.member ? P.member.rank || 0 : 0,
     // 그 사람의 사문에서 쫓겨났거나 제 발로 나온 몸

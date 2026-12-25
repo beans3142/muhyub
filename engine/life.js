@@ -3263,7 +3263,7 @@ function* sagaYear(P, now) {
   // 흑도의 이야기(산채의 아이)는 정파·관부에 몸을 담으면 끊긴다(2026-12-03 QA: 남궁세가 사람이 산채 약탈에 끌려 나갔다)
   if (S.def.side === '사' && P.member && ['정', '관'].includes((facDef(P.member.fid) || {}).t)) { S.end = { n: '끊어진 산채의 연', s: `${facDef(P.member.fid).n}에 몸을 담은 뒤로 산채 사람들과는 길이 갈렸다.` }; return; }
   const win = ch.when.age || ch.when.gap || [0, 1], age = ch.when.gap ? P.age - S.lastAge : P.age;
-  if (!now && (age < win[0] || (age < win[1] && P.R() >= 0.45))) { if (S.def.idle) { const l = S.def.idle(P, S, ch); if (l) say(P, storyText(P, l), 'bond'); } return; } // 장과 장 사이의 해에도 줄기가 살아 있게 한 줄(원장 L-I100)
+  if (!now && (age < win[0] || (age < win[1] && P.R() >= 0.45))) { if (S.def.idle) { const l = S.def.idle(P, S, ch); if (l && typeof l === 'object' && l.act && LIFE.ACT && LIFE.ACT.def(l.act)) yield* LIFE.ACT.run(P, { id: l.act, n: l.n || S.def.n, arg: { S, ch } }, P.month); else if (l) say(P, storyText(P, l), 'bond'); } return; } /* 사이 해에 한 줄 대신 장면을 열 수도 있다: idle이 {act}를 돌려주면(원장 L-A313) */ // 장과 장 사이의 해에도 줄기가 살아 있게 한 줄(원장 L-I100)
   if (S.def.civil && ((orgBound(P) && age < win[1] + 8) || (P.flags.jinsan && P.year < P.flags.jinsan))) return; // 진산제자 수련 중에는 미룬 햇수가 지나도 산문을 나설 수 없다(원장 L-A076) /* 산문에 묶인 몸에게 장사·고을 이야기는 산문을 나설 때까지 미룬다(2026-12-03 QA: 진산제자 수련 중 고향 가게를 열었다) */
   if (ch.need && !ch.need(P, S)) { if (age < win[1]) return; if (ch.miss) { S.chapter = ch.miss; S.lastAge = P.age; return; } }
   // {아버지}·{어머니}가 산 사람으로 나오는 장과 선택지는 그 사람이 살아 있어야 열린다(2026-12-04 플레이 QA: 태어나기 전에 죽은 아버지가 피의 밤에 칼을 뽑았다)
@@ -5053,6 +5053,41 @@ function* thiefYear(P) {
   th.step++; th.y = P.year;
   yield* LIFE.ACT.run(P, { id: 'px_inner_thief', n: '산문 안의 도둑', arg: { th, f } }, P.month);
 }
+// 무림 집안과 혼인한 뒤(원장 L-I078): 짝이 다른 문파·세가 사람이면 이듬해 그 집이 부른다(거처를 옮길지), 몇 해 뒤 그 집에 일이 나면 손을 빌린다
+function* inlawYear(P) {
+  const sp = P.spouse; if (P.auto || !sp || sp.alive === false || !LIFE.ACT || !LIFE.ACT.def('px_inlaws') || P.married == null) return;
+  const f = sp.fid && facDef(sp.fid); if (!f || !['sect', 'clan'].includes(f.lad) || (P.member && P.member.fid === f.id) || (P.flags.leader && P.flags.leader === f.id)) return;
+  const st = P.flags.inlaw && P.flags.inlaw.sp === sp.id ? P.flags.inlaw : (P.flags.inlaw = { sp: sp.id, step: 0, y: P.married });
+  if (st.step >= 2 || P.year - st.y < (st.step ? 2 : 1)) return;
+  st.step++; st.y = P.year;
+  const par = makeNpc(P, `${f.n}의 장로`, [0, 0], { band: [3, 5] }); par.sex = 'm'; par.age = (sp.age || 25) + 28; par.fid = f.id; par.org = f.n;
+  const foe = st.step === 2 ? makeNpc(P, `${J(f.n, '과와')} 다투는 문파의 고수`, [0, 0], { band: [Math.max(2, P.realm - 1), Math.min(6, P.realm + 1)] }) : null;
+  yield* LIFE.ACT.run(P, { id: 'px_inlaws', n: P.sex === 'f' ? '시댁' : '처가', arg: { st, sp, f, par, foe } }, P.month);
+}
+// 공청석유의 뒤(원장 L-I119): 나눈 갈래는 약초꾼 입에서 굴 이야기가 새고, 다 마신 갈래는 그 기운을 노리는 자가 오고, 간직한 갈래는 호리병을 아는 사람이 생긴다. 두 해에서 여섯 해 뒤 한 번
+function* milkYear(P) {
+  const m = P.flags.milk; if (!m || m.done || P.auto || !LIFE.ACT || !LIFE.ACT.def('px_milk_after')) return;
+  if (P.year - m.y < 2 || (P.year - m.y < 6 && P.R() >= 0.35)) return;
+  if (m.k === 'keep' && !(P.flags.kongqing > 0)) { m.done = 1; return; }
+  m.done = 1;
+  const role = m.k === 'all' || m.k === 'sip' ? '기운을 빨아들이는 사파의 노괴' : m.k === 'share' ? '굴을 묻는 무리의 우두머리' : '호리병을 알아본 의원';
+  const foe = makeNpc(P, role, [0, 0], { band: m.k === 'keep' ? [1, 2] : [Math.max(2, P.realm), Math.min(6, P.realm + 1)] }); foe.sex = 'm'; foe.age = m.k === 'keep' ? 50 : 60;
+  yield* LIFE.ACT.run(P, { id: 'px_milk_after', n: '공청석유의 뒤', arg: { m, foe } }, P.month);
+}
+// 스승의 내력(원장 L-I117): 문파 밖에서 만난 스승(P.teacher가 내 사문 사람이 아님)에게 숨은 지난날이 세 해에 걸쳐 드러난다. 한 생에 한 스승만
+function* masterPastYear(P) {
+  const m = P.teacher; if (P.auto || !m || m.alive === false || m.gone || !LIFE.ACT || !LIFE.ACT.def('px_master_past')) return;
+  if (P.member && m.fid && m.fid === P.member.fid) return;
+  let st = P.flags.mpast;
+  if (!st) { if (P.age < 13 || P.R() >= 0.25 || !(P.flags.everTaught < P.year)) return;
+    const olds = (G.FACTIONS || []).filter(f => f.lad === 'sect' && f.t === '정' && f.rel !== '불' && !(P.member && P.member.fid === f.id));
+    const of = olds.length ? olds[Math.floor(P.R() * olds.length)] : null; if (!of) return;
+    st = P.flags.mpast = { step: 0, y: P.year, mn: m.name, old: of.n, oid: of.id, dead: npcName(P, 'm') }; }
+  if (st.mn !== m.name || st.step >= 3 || st.y >= P.year && st.step) return;
+  st.step++; st.y = P.year;
+  let vis = null; if (st.step === 3) { vis = makeNpc(P, `${st.old}의 장로`, [0, 1], { band: [Math.max(3, P.realm), Math.min(6, P.realm + 2)] }); vis.age = Math.max(45, (m.age || 50) + 3); vis.fid = st.oid; vis.org = st.old; }
+  yield* LIFE.ACT.run(P, { id: 'px_master_past', n: '스승의 내력', arg: { m, st, vis } }, P.month);
+}
 // 앓는 해의 품속 약(원장 L-A319·L-I107): 독·큰 상처·큰 병을 앓는 해에 간직한 영약(중품 이상)을 이때 쓸지 정한다. 세 해에 한 번까지
 function* illPillYear(P) {
   if (P.auto || P.age < 12 || !(P.pills || []).length || P.flags.illPillY > P.year - 3 || inGate(P) || !LIFE.ACT || !LIFE.ACT.def('px_ill_pill')) return;
@@ -6584,7 +6619,7 @@ function kidTurnedAway(P, n, per, chase) {
 function sceneFight(P, n, opts) { return !!(LIFE.SC && !P.auto && !opts.noScene && !opts.quiet && P.age >= 12 && !(P.age < 15 && /아이|골목대장|꼬마|동무/.test(n.role || ''))); }
 function* fightAsk(P, n, title, opts = {}) {
   // 처음 보는 살수는 이름을 밝히지 않는다. 싸움이 끝나도 모르는 채로 남는다(docs/rules/combat.md F3)
-  if (n && n.role && !opts.spar && LIFE.mute && LIFE.mute(n) && !P.bonds.includes(n) && !P.log.some(c => c.lines.some(l => String(l.t).includes(n.name)))) { n.anon = n.anon || n.name; n.name = n.role; }
+  if (n && n.role && !opts.spar && ((LIFE.mute && LIFE.mute(n)) || opts.anon) && !P.bonds.includes(n) && !P.log.some(c => c.lines.some(l => String(l.t).includes(n.name)))) { n.anon = n.anon || n.name; n.name = n.role; }
   capRealm(P, n);
   if (kidVsAdult(P, n, opts)) return kidTurnedAway(P, n, perceive(P, n), !!opts.why);
   let per = perceive(P, n);
@@ -8773,7 +8808,7 @@ function recruitOffers(P) {
   // 표행 일감(9-43): 표국 소속이 아니어도 한 번씩 호위로 따라갈 수 있다
   // 20단계: 사문에 매인 제자는 품을 팔러 다니지 않는다. 가까이 표국이 있고, 표두가 나를 알 까닭이 있어야 한다
   const escNear = nearFactions(P, f => f.lad === 'escort' || f.id === 'escortunion', 200), boundDisc = mem && ['sect', 'clan', 'demon', 'league'].includes(facDef(mem.fid).lad) && mem.kind !== '속가';
-  if (P.realm >= 1 && P.realm <= 3 && age >= 16 && age <= 55 && ladOf(P) !== 'escort' && !boundDisc && !lairBound(P) && !P.flags.gongjeok && !(P.wanted > P.year) && escNear.length && P.R() < (P.deeds.표행 || stageOf(P.fame) >= 1 || P.flags.shownY >= P.year - 1 ? 0.3 : 0.1)) out.push({ n: '표국이 표행 호위를 구한다', hint: (P.deeds.표행 ? `지난 표행을 기억한 ${escNear[0].n} 표두가 찾아왔다. ` : P.flags.shownY >= P.year - 1 ? `내 솜씨를 본 ${escNear[0].n} 표두가 청한다. ` : `${escNear[0].n} 앞에 방이 붙었다. `) + `한 번 따라가는 일. 품삯 ${money(2 + P.realm * 2)}에서 ${money((2 + P.realm * 2) * 2)}`, go: function* () { const t = pickTpl(P, '표행'); P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (t) yield* runTpl(P, t, P.month); else { const g = foeGroup(P, '녹림 산적 두목', null, 8); const r = yield* squadFight(P, 4, g); if (!P.alive) return; } if (P.alive) { const w = Math.round((2 + P.realm * 2) * (1 + P.R())); P.wealth += w; say(P, `표행을 마치고 품삯 ${money(w)}을 받았다.`, 'ok', P.month); } } });
+  if (P.realm >= 1 && P.realm <= 3 && age >= 16 && age <= 55 && ladOf(P) !== 'escort' && !boundDisc && !lairBound(P) && !P.flags.gongjeok && !(P.wanted > P.year) && escNear.length && P.R() < (P.deeds.표행 || stageOf(P.fame) >= 1 || P.flags.shownY >= P.year - 1 ? 0.3 : 0.1)) out.push({ n: '표국이 표행 호위를 구한다', hint: (P.deeds.표행 ? `지난 표행을 기억한 ${escNear[0].n} 표두가 찾아왔다. ` : P.flags.shownY >= P.year - 1 ? `내 솜씨를 본 ${escNear[0].n} 표두가 청한다. ` : `${escNear[0].n} 앞에 방이 붙었다. `) + `한 번 따라가는 일. 품삯 ${money(2 + P.realm * 2)}에서 ${money((2 + P.realm * 2) * 2)}`, go: function* () { const t = pickTpl(P, '표행'); P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (LIFE.ACT && LIFE.ACT.def('px_escort_job') && (!t || P.R() < 0.45)) { yield* LIFE.ACT.run(P, { id: 'px_escort_job', n: '표행 호위', arg: { esc: escNear[0] } }, P.month); if (!P.alive) return; } /* 화주가 함께 서고 짐 속 단서를 찾는 표행(원장 L-I146) */ else if (t) yield* runTpl(P, t, P.month); else { const g = foeGroup(P, '녹림 산적 두목', null, 8); const r = yield* squadFight(P, 4, g); if (!P.alive) return; } if (P.alive) { const w = Math.round((2 + P.realm * 2) * (1 + P.R())); P.wealth += w; say(P, `표행을 마치고 품삯 ${money(w)}을 받았다.`, 'ok', P.month); } } });
   if (!mem && age >= 16 && age <= 45 && !(P.career && P.rung >= 1) && (P.deeds.표행 || P.R() < 0.2)) {
     const l = nearFactions(P, f => f.lad === 'escort' || f.id === 'escortunion', 200);
     if (l.length) out.push({ n: '표국이 사람을 구한다', hint: (P.deeds.표행 ? '표행을 함께 한 표두가 아예 들어오라 한다. ' : `${l[0].n}에 사람을 구하는 방이 붙었다. `) + (P.realm >= 1 ? '표사 자리' : '쟁자수 자리'), go: function* () { if (l.length) join(P, l[0].id, '', P.realm >= 1 ? 1 : 0, null, '고용'); else setCareer(P, 'military', '표국 쟁자수로 '); P.plan = '의뢰'; } });
@@ -9389,7 +9424,7 @@ function bizOffers(P) {
 // ---------- 후천 특성(9-22): 살아온 길이 몸과 마음에 남고, 어떤 것은 다시 지워진다 ----------
 // 합쳐진 특성(data/traits_tune.js TRAIT_ALIAS)의 옛 이름은 남는 이름으로 읽는다
 const TA = n => (G.TRAIT_ALIAS || {})[n] || n;
-function acqTrait(n) { n = TA(n); return (G.TRAITS_ACQ || []).concat(G.TRAITS_LIFE || [], G.TRAITS_AGE || []).find(t => t.n === n); }
+function acqTrait(n) { n = TA(n); return (G.TRAITS_ACQ || []).concat(G.TRAITS_LIFE || [], G.TRAITS_AGE || [], G.TRAITS_EVENT || []).find(t => t.n === n); } // 사건이 남기는 특성(단전 파괴·폐공·벌모세수·기혈역류 후유증·금제 등)도 붙을 수 있게(2026-12-26: 빠져 있어 gainTrait가 말없이 실패했다)
 // 얼굴 특성과 풍모 값을 한 몸으로 맞춘다(2026-12-09 사용자: 풍채 최하면 그 얼굴, 경국지색도 마찬가지 — 풍모 값이랑 따로 논다).
 // 「경국지색」은 풍모 맨 위 두 칸(경국의 풍모, 100 이상), 「추한 얼굴」은 맨 아래 칸(등외, 24 이하)에 둔다. 태어날 때 풍모가 맨 아래 칸이면
 // 「추한 얼굴」을, 경국의 풍모 칸이면 「경국지색」을 붙인다(함께 못 지니는 얼굴 특성이 있으면 붙이지 않는다). 주인공 초상(lookTier)도 이 값을 따른다
@@ -10210,6 +10245,9 @@ function* year(P) {
     if (mo === 5 && !P.captivity && !P.jail) { yield* DIR.gate(P, pillStashYear(P)); if (!P.alive) return; }
     if (mo === 8 && !P.captivity && !P.jail) { yield* DIR.gate(P, sinYear(P)); if (!P.alive) return; }
     if (mo === 3 && !P.captivity && !P.jail) { yield* DIR.gate(P, thiefYear(P)); if (!P.alive) return; }
+    if (mo === 10 && !P.captivity && !P.jail) { yield* DIR.gate(P, masterPastYear(P)); if (!P.alive) return; }
+    if (mo === 6 && !P.captivity && !P.jail) { yield* DIR.gate(P, milkYear(P)); if (!P.alive) return; }
+    if (mo === 4 && !P.captivity && !P.jail) { yield* DIR.gate(P, inlawYear(P)); if (!P.alive) return; }
     if (mo === 12 && P.member && (P.hiddenSins || []).length) {
       for (const sn of P.hiddenSins.slice()) if (P.R() < 0.07) {
         P.hiddenSins = P.hiddenSins.filter(x => x !== sn);
@@ -11045,7 +11083,7 @@ LIFE.srcPush = (P, id) => { if (!P || typeof P !== 'object') return -1; let S = 
 LIFE.srcPop = (P, n) => { const S = P && SRC_STACK.get(P); if (S && n >= 0 && n < S.length) S.length = n; };
 function srcWrap(name, fn, idf) { return function* (P) { const n = LIFE.srcPush(P, idf ? idf.apply(null, arguments) : name); try { return yield* fn.apply(this, arguments); } finally { LIFE.srcPop(P, n); } }; }
 commitYear = srcWrap('commitYear', commitYear); fight = srcWrap('fight', fight); recruitGo = srcWrap('recruitGo', recruitGo); birth = srcWrap('birth', birth); earlyYear = srcWrap('earlyYear', earlyYear); storyFx = srcWrap('storyFx', storyFx); sagaYear = srcWrap('sagaYear', sagaYear); bigProposal = srcWrap('bigProposal', bigProposal); ventureYear = srcWrap('ventureYear', ventureYear); mediateOffer = srcWrap('mediateOffer', mediateOffer); proposalYear = srcWrap('proposalYear', proposalYear); capture = srcWrap('capture', capture); captivityYear = srcWrap('captivityYear', captivityYear); localCrisis = srcWrap('localCrisis', localCrisis); rescueYear = srcWrap('rescueYear', rescueYear); runTpl = srcWrap('runTpl', runTpl, (P, t) => 'tpl:' + (t && t.id)); runTplBody = srcWrap('runTplBody', runTplBody, (P, t) => 'tplb:' + (t && t.id)); regardAfter = srcWrap('regardAfter', regardAfter); applyFx = srcWrap('applyFx', applyFx); eatPill = srcWrap('eatPill', eatPill); pillStashYear = srcWrap('pillStashYear', pillStashYear); pathEvents = srcWrap('pathEvents', pathEvents); invitations = srcWrap('invitations', invitations); breakYear = srcWrap('breakYear', breakYear); careerYear = srcWrap('careerYear', careerYear); careerPromote = srcWrap('careerPromote', careerPromote); seatOffer = srcWrap('seatOffer', seatOffer); worldYear = srcWrap('worldYear', worldYear); notice = srcWrap('notice', notice); warCall = srcWrap('warCall', warCall); threadYear = srcWrap('threadYear', threadYear); sectSortie = srcWrap('sectSortie', sectSortie); incident = srcWrap('incident', incident); havocAtHome = srcWrap('havocAtHome', havocAtHome); groupFight = srcWrap('groupFight', groupFight); warRun = srcWrap('warRun', warRun); rumorYear = srcWrap('rumorYear', rumorYear); turfBounty = srcWrap('turfBounty', turfBounty); rumorHear = srcWrap('rumorHear', rumorHear); rumorStep = srcWrap('rumorStep', rumorStep); realmGap = srcWrap('realmGap', realmGap); fightAsk = srcWrap('fightAsk', fightAsk); singleYear = srcWrap('singleYear', singleYear); tourney = srcWrap('tourney', tourney); sponsorTourney = srcWrap('sponsorTourney', sponsorTourney); tourneyYear = srcWrap('tourneyYear', tourneyYear); leaveGate = srcWrap('leaveGate', leaveGate); doAction = srcWrap('doAction', doAction, (P, id) => 'act:' + id); doShop = srcWrap('doShop', doShop); buyManual = srcWrap('buyManual', buyManual); leadAnswer = srcWrap('leadAnswer', leadAnswer); leadStep = srcWrap('leadStep', leadStep); pickCand = srcWrap('pickCand', pickCand); meetSomeone = srcWrap('meetSomeone', meetSomeone); loveStep = srcWrap('loveStep', loveStep); wed = srcWrap('wed', wed); matchmaking = srcWrap('matchmaking', matchmaking); bondStep = srcWrap('bondStep', bondStep); visitGo = srcWrap('visitGo', visitGo); npcYear = srcWrap('npcYear', npcYear); spareAsk = srcWrap('spareAsk', spareAsk); askLessonFrom = srcWrap('askLessonFrom', askLessonFrom); gateGuard = srcWrap('gateGuard', gateGuard); hookEvent = srcWrap('hookEvent', hookEvent, (P, h) => 'hook:' + (h && h.k)); seekMaster = srcWrap('seekMaster', seekMaster); askMaster = srcWrap('askMaster', askMaster); mercenary = srcWrap('mercenary', mercenary); opportunity = srcWrap('opportunity', opportunity); squadFight = srcWrap('squadFight', squadFight); oath = srcWrap('oath', oath); postsYear = srcWrap('postsYear', postsYear); dreadYear = srcWrap('dreadYear', dreadYear); forceBizYear = srcWrap('forceBizYear', forceBizYear); raidLair = srcWrap('raidLair', raidLair); threatYear = srcWrap('threatYear', threatYear); allyYear = srcWrap('allyYear', allyYear); projectYear = srcWrap('projectYear', projectYear); travelStep = srcWrap('travelStep', travelStep); year = srcWrap('year', year); localSecret = srcWrap('localSecret', localSecret); secretEvent = srcWrap('secretEvent', secretEvent); storyYear = srcWrap('storyYear', storyYear); shadeYear = srcWrap('shadeYear', shadeYear); blackmail = srcWrap('blackmail', blackmail); realmReaction = srcWrap('realmReaction', realmReaction); archAsks = srcWrap('archAsks', archAsks);
-LIFE._winP = winP; LIFE._wuwei = wuwei; LIFE._npcWuwei = npcWuwei; LIFE._thiefT = thiefYear; LIFE._sinT = sinYear; // 측정용(tools·lc 탐침)
+LIFE._winP = winP; LIFE._wuwei = wuwei; LIFE._npcWuwei = npcWuwei; LIFE._thiefT = thiefYear; LIFE._sinT = sinYear; LIFE._mpastT = masterPastYear; LIFE._milkT = milkYear; LIFE._inlawT = inlawYear; // 측정용(tools·lc 탐침)
 LIFE._in = { capture, OWN, realmFell, abilityTry, breakYear, tourneyYear, localCrisis, sagaStart, sagaYear, npcLife, woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, moneyWord, menWord, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq, sungTxt, incident, hookEvent, seated };
 Object.assign(LIFE._in, { rumorHear, proposalYear, nativeN, loveStep, relocate, foundForce, commandOf, warRun, isDemonArt, qn, byRole, wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, guessP, engOpt, engSense, planSlots, enlApt });
 // ---------- 자동 진행의 성향(2026-12-09 사용자: 완전 무작위 말고 과감하게·안전하게 등 다섯 가지 + 몇 해) ----------
