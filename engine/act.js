@@ -18,10 +18,10 @@ S.mem = (P, id) => { const m = P.actMem || (P.actMem = {}); return m[id] || (m[i
 // {cousin} 이름 · {cousin|이가} 이름+조사 · {me} 내 이름
 function slots(ctx, s) {
   const J = I().J;
-  return String(s).replace(/\{([a-zA-Z]+)(?:\|([가-힣]+))?\}/g, (a, k, p) => {
+  return String(s).replace(/\{([a-zA-Z]+)(?:\|([가-힣]+))?\}(이었다|였다)?/g, (a, k, p, e) => {
     const v = k === 'me' ? ctx.P.name : ctx.label[k];
     if (v == null) return a;
-    return p ? J(v, p) : v;
+    const w = p ? J(v, p) : v; return e ? w + (!p && J(v, '이가') === v + '이' ? '이었다' : !p ? '였다' : e) : w;
   });
 }
 // 대사마다 말한 사람을 화면에 알려 준다. 화면(ui/core.js dlg)은 문장에서 화자를 짐작하기 전에 여기를 먼저 본다.

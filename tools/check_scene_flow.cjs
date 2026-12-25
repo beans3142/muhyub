@@ -39,7 +39,7 @@ const added = l => !own.has(key(l)), hurt = /실려|업혀|들것|부축|피투�
 // 두 길의 뜻이 같은가: 엔진(engine/repertoire.js RP.same)의 잣대를 그대로 쓰면 늘 0이 나오므로 따로 잰다. 알맹이 낱말이 셋 중 둘 겹치거나, 절반이 겹치고 끝말이 같거나, 같은 갈래의 일이면 같다
 const KIND = [/(끝까지|말없이|가만히|잠자코).{0,12}(듣|들어)/, /흘려듣|못 들은 척|적어만 두/, /거절한|사양한|마다한/, /^(말없이 |그냥 |조용히 )?(지나친|못 본 척)/, /(사정|까닭|속사정)(을|부터)? .{0,8}묻는/];
 // 엔진·자료의 물음 글 속 내 말. 「내가 문을 열자 노인이 물었다.」는 노인의 말이라 뺀다
-const MINE = /^(그래서 |그러자 |결국 |잠시 뒤 |마침내 )?(내가|나는|나도)\s.*[.…]$/, OTHERS = /[가-힣]+(자|니|는데|더니|며|고),? [^.]*[가-힣](이|가|은|는) [^.]*(말|물|답|외치|외쳤|소리|웃|중얼|속삭|덧붙|이었|막|붙잡|잡아|불러|불렀|나왔|손뼉|혀를|끄덕|저었|돌아보|흔들|멈추|멈췄|노려)/, QUIET = /혼잣말|속으로|생각했다/;
+const MINE = /^(그래서 |그러자 |결국 |잠시 뒤 |마침내 )?(내가|나는|나도)\s.*[.…]$/, OTHERS = /[가-힣]+ ?(자|니|는데|더니|며|고|전에|까지|사이|동안|순간),? [^.]*[가-힣](이|가|은|는) [^.]*(말|물|답|외치|외쳤|소리|웃|중얼|속삭|덧붙|이었|막|붙잡|잡아|불러|불렀|나왔|손뼉|혀를|끄덕|저었|돌아보|흔들|멈추|멈췄|노려|가슴을 쳤|굳었|숨)/, QUIET = /혼잣말|속으로|생각했다/;
 const commons = new Set(); for (const t of LIFE.TPL) for (const c of [].concat(t.ch || [], ...(t.variants || []).map(v => v.ch || []))) if (c && c.t) for (const w of plain(c.t).split(' ')) { const x = w.replace(/(을|를|이|가|은|는|의|과|와|도)$/, ''); if (x.length === 2) commons.add(x); } // 「진위를 묻는다」의 진위는 사람 이름이 아니다
 const words = l => new Set(plain(l).replace(/^◆ ?/, '').replace(/[^가-힣 ]/g, ' ').split(/\s+/).filter(w => w.length >= 2 && !/^(한다|준다|먼저|그대로|조용히|하고|있는|없는|내가|나는|함께|본다|달라고|몰래|초식을|펼친다)$/.test(w)).map(w => w.slice(0, 2)));
 const same = (a, b) => { if (key(a) === key(b) || KIND.some(re => re.test(a) && re.test(b))) return true; const A = words(a), B = words(b); let n = 0; for (const w of A) if (B.has(w)) n++; const end = l => plain(l).split(' ').pop(), r = n / Math.min(A.size, B.size); return n >= 2 && (r >= 0.67 || (r >= 0.5 && end(a) === end(b))); };

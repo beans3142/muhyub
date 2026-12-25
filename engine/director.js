@@ -53,11 +53,11 @@ DIR.budget = P => { const d = cur(P); if (d.still) return 0; return Math.max(2, 
 DIR.tale = function (P) {
   if (P.chain && !P.chain.paused) return 'chain';
   const V = P.v2, m = P.month || 1; if (!V || !V.queue) return null;
-  const q = V.queue.find(x => x.k === 'side' && !x.news && !x.part && x.y === P.year), l = V.side && V.side.log && V.side.log.find(x => x.y === P.year && x.mo != null);
-  if (q) return m >= q.mo - 1 ? 'side' : 'year'; return l ? (m <= l.mo + 1 ? 'side' : 'year') : null;
+  const q = V.queue.find(x => x.k === 'side' && !x.news && !x.part && x.y === P.year), l = V.side && V.side.log && V.side.log.find(x => x.y === P.year);
+  if (q) return m >= q.mo - 1 ? 'side' : 'year'; return l ? (l.mo == null /* 지금 그 장면 안이다 */ || m <= l.mo + 1 ? 'side' : 'year') : LIFE.SIDE && LIFE.SIDE.due(P) ? 'year' : null;
 };
 const OWN = /^(chain:|SIDE\.)/, ownTale = P => (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => OWN.test(x));
-DIR.cut = (P, tier) => { const t = tier < 4 && !ownTale(P) && DIR.tale(P); return !!t && (t !== 'year' || tier <= 2); };
+DIR.cut = (P, tier) => { const t = tier < 4 && !ownTale(P) && DIR.tale(P); return !!t; };
 DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0); };
 DIR.fresh = function (P, title, o = {}) {
   const k = fam(title), f = D(P).fam[k]; if (!k || (PLAIN.test(k) && !f)) return true;

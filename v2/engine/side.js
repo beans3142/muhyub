@@ -18,6 +18,8 @@ const busy = P => !!(P.jail || P.captivity || P.closed || P.plan === '폐관' ||
 // 내가 그 이야기에서 맡을 자리. 자리가 없거나 그 땅에 닿지 않으면 null
 const roleOf = (P, s) => P.age >= s.age[0] && P.age <= s.age[1] && (s.from || [s.at]).concat(s.at).some(a => LIFE.REACH.covers(P, a)) ? s.role(P) : P.age >= s.age[0] && P.age <= s.age[1] && s.far && s.far.includes(s.role(P)) ? s.role(P) : null; // far: 위에서 명이 내려와 거리와 상관없이 가는 자리
 S.roleOf = roleOf;
+// 해가 정해진 이야기가 올해 나를 부르는가. 정월에 먼저 도는 일(engine/life.js sagaYear)은 아래 S.year가 차례에 넣기 전이라 이것으로 미리 안다
+S.due = P => !!LIFE.REACH && !busy(P) && S.list.some(s => s.kind !== '발생' && st(P).done[s.id] == null && S.yearOf(P, s) === P.year && roleOf(P, s));
 S.year = function (P, X) {
   if (!P.alive || !X || !LIFE.REACH) return; const T = st(P);
   for (const s of S.list) {

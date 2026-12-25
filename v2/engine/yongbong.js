@@ -69,7 +69,7 @@ Y.run = function* (P) {
   const casual = all.filter(g => Y.casual.includes(g.p.name) && !(P.member && g.p.fid === P.member.fid));
   let pass = 0; const used = new Set(), gates = Y.gate.slice();
   for (let k = 0; k < 3; k++) {
-    if (k === 2) yield* nights(P, all, here, done, 1, tags);
+    if (k === 2) yield* nights(P, all, here, done, 1, tags, 1);
     const e = use(gates.filter(g => !used.has(g.id))); used.add(e.id); s.phase = '관문';
     const pool = casual.filter(g => !used.has(g.p.name)), g = pool.find(g => g.lead && P.R() < 0.5) || pickR(P, pool.length ? pool : casual); if (!g) break;
     used.add(g.p.name); const n = npcOf(P, g, '아는 사람');
@@ -106,7 +106,7 @@ Y.run = function* (P) {
     if (round === 2) { s.result = '우승'; s.place = 1; i.meet(P, n, '맞수'); }
     else if (LIFE.EP && LIFE.EP.onTournament && round <= 8) LIFE.EP.onTournament(P, round / 2);
     // 넷만 남은 밤에는 한 번 더 어울린다
-    if (win && round === 8) yield* nights(P, all, here, done, 1, tags);
+    if (win && round === 8) yield* nights(P, all, here, done, 1, tags, 2);
   }
   s.phase = '종료';
   const top = s.result === '우승' || s.place <= 4 && s.result === '본선 탈락';
@@ -123,7 +123,8 @@ Y.run = function* (P) {
 };
 
 // 밤마다 자리를 고른다. 와 있는 사람들의 자리만 보인다
-function* nights(P, all, here, done, count, tags) {
+const NIGHT = ['숙소로 쓰는 장원에 등불이 켜졌다. 후기지수들이 여기저기 모여 앉았다. 어디에 끼어 볼까.', '관문 둘을 치른 날 밤에도 장원에 등불이 켜졌다. 낮에 본 얼굴들이 자리를 바꿔 앉아 있었다. 오늘은 어디에 끼어 볼까.', '넷만 남은 날 밤이었다. 진 사람들도 떠나지 않고 장원 마당에 모여 있었다. 어디에 앉을까.'];
+function* nights(P, all, here, done, count, tags, when) {
   for (let k = 0; k < count; k++) {
     const l = Y.night.filter(e => !done[e.id] && inY(P, e.y) && e.need.every(n => here.has(n)));
     const show = []; const pool = l.slice().sort((a, b) => (b.w || 0) - (a.w || 0));
@@ -131,7 +132,7 @@ function* nights(P, all, here, done, count, tags) {
     if (!done[Y.alone.id] || !show.length) show.push(Y.alone);
     let a = 0;
     if (P.auto) a = Math.floor(P.R() * show.length);
-    else a = yield { ask: '낙양의 밤', text: '숙소로 쓰는 장원에 등불이 켜졌다. 후기지수들이 여기저기 모여 앉았다. 어디에 끼어 볼까.', month: P.month, options: show.map(e => [e.hint, '']) };
+    else a = yield { ask: '낙양의 밤', text: NIGHT[when || 0], month: P.month, options: show.map(e => [e.hint, '']) };
     const e = show[a] || show[0]; done[e.id] = P.year;
     yield* LV.script(P, e, { tags, ckMod: 6 }); if (!P.alive) return;
   }

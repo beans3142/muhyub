@@ -7,7 +7,9 @@
   const raw = o => plain(Array.isArray(o) ? o[0] : o);
   const bare = l => l.replace(/^\([^)]*\)\s*/, '');
   const cardOf = P => P.log && P.log[P.log.length - 1];
-  const has = (lines, body) => { const h = body.slice(0, 24); return !h || lines.some(l => plain(l.t).includes(h)); };
+  // 통성명 전의 이름은 engine/known.js가 나중에 가린다. 가린 글과 가리기 전 글을 다른 글로 보아 같은 물음이 기록에 두 번 적혔다
+  const veil = (P, t) => { const kn = P && P._kn, KN = LIFE.KN; if (kn && KN && KN.mask) for (const nm in kn) if (t.includes(nm)) t = KN.mask(t, kn[nm], nm); return t; };
+  const has = (P, lines, body) => { const h = veil(P, body).slice(0, 24); return !h || lines.some(l => veil(P, plain(l.t)).includes(h)); };
   const run0 = LIFE.run;
   LIFE.run = function* (P) {
     const g = run0.apply(this, arguments); let r = g.next();
@@ -35,7 +37,7 @@
         if (L0) { if (steps.length) L0.t = v.text; else L0.t = String(L0.t).startsWith('【') ? `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}` : v.text; }
       }
       if (v.notice || !many) { // 읽기만 하는 창: 글이 기록에 없으면 남긴다
-        if (body && !has(c.lines.slice(Math.max(0, at - 40)), body) && !has((P._sayLater || []), body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m }]);
+        if (body && !has(P, c.lines.slice(Math.max(0, at - 40)), body) && !has(P, (P._sayLater || []), body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m }]);
         continue;
       }
       const lab = typeof a === 'string' ? a : i >= 0 ? raw(v.options[i]) : ''; if (!lab) continue;
@@ -44,7 +46,7 @@
       if (L) { if (L.cls === 'pick' && plain(L.t) === `▸ ${key}` && lab !== key) L.t = `▸ ${lab}`; }
       else if (added.some(l => l.cls === 'pick')) { const p = added.find(l => l.cls === 'pick'); p.t = `▸ ${lab}`; } // 바꿔 보인 꼴(변형)을 골랐는데 엔진은 바탕 글로 적었다
       else put(c, at, last, [{ t: `▸ ${lab}`, cls: 'pick', m }, { t: `고를 수 있던 길: ${shown.join(' · ')}`, cls: 'opts', m }]);
-      if (body && !has(c.lines.slice(Math.max(0, at - 14)), body) && !has(P._sayLater || [], body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m }]);
+      if (body && !has(P, c.lines.slice(Math.max(0, at - 14)), body) && !has(P, P._sayLater || [], body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m }]);
       tidy(c, at);
     }
     return r.value;
