@@ -1155,7 +1155,14 @@ function plainSur(P) {
 const NAMER = G.NAMER, reservedName = NAMER.reserved, surnameOf = NAMER.surnameOf;
 LIFE.reservedName = reservedName; LIFE.nameOk = NAMER.ok;
 // 한 생에서 이미 쓴 이름(살았든 죽었든)은 새 사람에게 주지 않는다(2026-12-20 출신별 정독: 죽은 동료와 같은 이름의 새 동료가 대회에 나가 「죽은 사람이 넷 안에 들었다」로 읽혔다)
-function nameTaken(P, nm) { return (P.bonds || []).some(b => b.name === nm || (nm.length >= 2 && b.name && (b.name.startsWith(nm) || nm.startsWith(b.name)))); }
+// 세계 소식에 오르내리는 사람과도 이름이 겹치지 않게 한다: 죽었다던 녹림 두령의 이름을 단 왈패가 나왔다(2026-12-26). 이름 모음은 한 해에 한 번만 짓는다
+const worldNames = new WeakMap();
+function inWorldNews(P, nm) {
+  const W = P.world && P.world.wg && P.world.wg.people; if (!W) return false;
+  let c = worldNames.get(W); if (!c || c.y !== P.year) worldNames.set(W, c = { y: P.year, s: new Set(Object.values(W).map(p => p.name || p.n).filter(Boolean)) });
+  return c.s.has(nm);
+}
+function nameTaken(P, nm) { return inWorldNews(P, nm) || (P.bonds || []).some(b => b.name === nm || (nm.length >= 2 && b.name && (b.name.startsWith(nm) || nm.startsWith(b.name)))); }
 function npcName(P, sex, surname) { return NAMER.person(P.R, { sex, sur: surname, surname: () => plainSur(P), bad: nm => nm === P.name || nameTaken(P, nm) }); }
 // 성만 바꾼다(세가 사촌·세가의 아가씨). 새 성과 붙어 낱말이 되면 이름까지 다시 짓는다
 function resur(P, n, sur) { return n.name = NAMER.resur(P.R, sur, n.name, surnameOf(n.name), { sex: n.sex, bad: nm => nm === P.name || (P.bonds || []).some(b => b !== n && b.name === nm) }); }

@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `ab80004e238e99a996ac40fa4b8c0df09804bce35e3f21fefc8b3d9d1607987d`
+런타임 지문: `96db0793ecb57c2ce58ec5c406dafef6a42513d88ed04293a46fc8d711579b14`
 
 ## 도메인별 핵심 경로
 
@@ -908,7 +908,7 @@ base: `(없음)`
 | [engine/kindacts.js](../../../engine/kindacts.js) | 173 | v2/index.html #280 |
 | [engine/known.js](../../../engine/known.js) | 87 | v2/index.html #552 |
 | [engine/labelvar.js](../../../engine/labelvar.js) | 80 | v2/index.html #407 |
-| [engine/life.js](../../../engine/life.js) | 11049 | v2/index.html #160 |
+| [engine/life.js](../../../engine/life.js) | 11056 | v2/index.html #160 |
 | [engine/looks.js](../../../engine/looks.js) | 117 | v2/index.html #275 |
 | [engine/madness.js](../../../engine/madness.js) | 449 | v2/index.html #299 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | v2/index.html #263 |
