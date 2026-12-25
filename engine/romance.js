@@ -148,7 +148,7 @@ function* kidYear(P) {
 // ---------- 해마다 ----------
 LOVE.year = function* (P) {
   if (!P.alive || P.captivity || P.age < 13) return;
-  if (P._askN && P._askN.y === P.year && P._askN.n >= 8) return;
+  if (!LIFE.DIR.room(P, 3)) return;
   if (LIFE.ordained(P)) return; // 출가한 몸(불문·도호 받은 도가·산사). 속가제자는 아니다(원장 L-A238)
   const sp = spouseOf(P);
   // 바람: 들킬 일부터

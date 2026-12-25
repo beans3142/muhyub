@@ -449,7 +449,7 @@ H.year = function* (P) {
   if(P.alive&&(P.captivity||P.jail)&&LIFE.CONT)yield*LIFE.CONT.mournKnown(P);
   if (!P.alive || P.captivity||P.jail) return;
   upkeep(P);
-  if (P.age < 14 || (P._askN && P._askN.y === P.year && P._askN.n >= 8)) return;
+  if (P.age < 14 || !LIFE.DIR.room(P, 3)) return;
   const h = st(P), sp = spouseOf(P);
   // 걸려 있는 결판부터
   if (h.debt && h.debt.due && (yield* debtDue(P))) return upkeep(P);

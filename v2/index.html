@@ -1136,6 +1136,8 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="engine/offers.js?v=my22pr82"></script>
 <script src="engine/grudge.js?v=my22pr82"></script>
 <script src="engine/peril.js?v=my22pr82"></script>
+<script src="engine/brink.js?v=my22pr82"></script>
+<script src="engine/director.js?v=my22pr82"></script>
 <script src="engine/estate.js?v=my22pr82"></script>
 <script src="engine/bound.js?v=my22pr82"></script>
 <script src="engine/forcerun.js?v=my22pr82"></script>
@@ -1724,58 +1726,40 @@ const gapHTML = g => g && g.items.length ? `<div class="gap"><b>그동안</b>${g
 // 「1~8월 / ~를 수련했다 / 진산 제자 ~와 친해졌다 / ~라는 소문이 들린다 / 12월에 ~한다고 한다」처럼 한 장으로 보여 달라).
 // 흐르는 동안에는 기록을 펼치지 않고 장면만 두며, 다음 갈림길 바로 앞(갈림길 없이 한 해가 넘으면 그때)에 이 한 장을 띄운다
 let stretch = null;
-function stretchStart(P) { stretch = P ? { at: allLines(P).length, y: P.year, m: P.month || 1, age: P.age, snap: L.snapshot ? L.snapshot(P) : null, tsnap: L.TR ? L.TR.snap(P) : null, bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, { v: b.bond || 0, n: (b.log || []).length, a: b.alive !== false }])), owners: P.world && P.world.owner ? Object.assign({}, P.world.owner) : null } : null; }
+function stretchStart(P) { stretch = P ? { at: allLines(P).length, y: P.year, m: P.month || 1, age: P.age, snap: L.snapshot ? L.snapshot(P) : null, tsnap: L.TR ? L.TR.snap(P) : null, bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, { v: b.bond || 0, n: (b.log || []).length, a: b.alive !== false }])) } : null; }
 const DG_SKIP = /^(pick|muted|opts|intro|wmem|qtext|hint|cold|recall|realm)$/;
 const dgJ = (w, p) => { try { return L._in.J(w, p); } catch (e) { return w + p.slice(-1); } };
 function dgWhole(t, max) { const x = plain(t).replace(/^\s*(그 철에 들린 강호 소문\.|강호 소문:)\s*/, '').trim(); return x && x.length <= (max || 72) && !/["“”]/.test(x) ? x : ''; }
-// 그동안 바뀐 것을 실제 상태 변화로 적는다(2026-12-20 사용자: 내용이 두루뭉술하다. 「수련 | …」「일 | …」처럼, 길면 장을 나누고 성취는 따로).
-// 앞날을 미리 알려 주지 않는다. 지난 일과 들은 소문만 적는다
+// 한 번에 한 장, 나와 닿은 일만 적는다(2026-12-25 대개편 1-4). 능력치가 조금 는 것·나와 상관없는 세가 소식·재산의 들고 남·소문 지도는 싣지 않는다(시트와 기록에 있다).
+// 경지는 고비 대화창(showGrow)이 그 자리에서 보여 주므로 여기 다시 적지 않는다. 나와 닿은 일: 새 무공·특성·자리, 새로 맺거나 잃거나 크게 달라진 사람, 내 큰 일, 그리고 내 지방·내 소속·아는 사람·큰 줄기의 소식. 적을 것이 없으면 뜨지 않는다
+const DG_MAIN = /정마대전|대전이|천마|무림맹|사도련|단천|삼신|혈겁|토벌령|총동원/;
+function dgNear(P, t) {
+  const pl = PLACES2[P.place] || {}, f = P.member && L.facDef ? L.facDef(P.member.fid) : null;
+  if ((P.region && t.includes(P.region)) || (pl.n && pl.n.length > 1 && t.includes(pl.n)) || (f && t.includes(f.n)) || (P.force && P.force.name && t.includes(P.force.name)) || DG_MAIN.test(t)) return true;
+  return (P.bonds || []).some(b => b.name && b.name.length > 2 && ((b.rels || []).some(r => r !== '아는 사람') || Math.abs(b.bond || 0) >= 20) && t.includes(b.name));
+}
 function stretchDigest(P, endM, endAt) { try { return stretchDigest0(P, endM, endAt); } catch (e) { console.error('digest', e); return null; } }
 function stretchDigest0(P, endM, endAt) {
   if (!P || !stretch) return null;
   const D = stretch.snap && L.diff ? L.diff(P, stretch.snap) : [], by = k => D.filter(d => d.k === k);
   const all = allLines(P).slice(stretch.at).filter(l => !DG_SKIP.test(l.cls || '') && plain(l.t).trim());
-  const rows = { 성취: [], 사람: [], 소문: [] }, add = (pg, k, t) => { if (t && !rows[pg].some(r => r.t === t)) rows[pg].push({ k, t }); };
-  // 성취: 경지, 새로 배운 무공, 손에 익은 무공, 몸, 특성, 자리
-  for (const d of by('경지')) add('성취', '경지', `${d.v}에 올랐다.`);
-  for (const d of by('무공')) add('성취', '수련', `「${d.v}」${dgJ(d.v, '을를').slice(d.v.length)} 새로 배웠다.`);
-  if (L.TR && stretch.tsnap) for (const t of L.TR.year(P, stretch.tsnap).grown) add('성취', '수련', t + '.');
-  for (const d of by('내공')) add('성취', '몸', `내공이 ${d.v}.`);
-  for (const d of by('실전')) add('성취', '몸', /^손에/.test(d.v) ? `싸움이 ${d.v}.` : d.v.replace(/\.?$/, '.'));
-  { const st = {}; for (const d of D) if (!/^(명성|악명|재산|경지|부상|중독|무공|특성|특성 사라짐|인연|직위|수하|내공|실전|이동|죽음)$/.test(d.k)) (st[d.v] = st[d.v] || []).push(d.k); /* 능력치는 같은 변화끼리 한 줄로(일곱 줄이 되풀이되던 것) */
-    for (const v in st) { const ks = st[v], nm = ks.length > 3 ? ks.slice(0, 3).join('·') + ' 등' : ks.join('·'); add('성취', '몸', `${dgJ(nm, '이가')} ${v.replace(/\.?$/, '.')}`); } }
-  for (const d of by('부상')) add('성취', '몸', d.v === '나음' ? '다친 데가 나았다.' : `${dgJ(d.v, '을를')} 입었다.`);
-  for (const d of by('중독')) add('성취', '몸', '독이 몸에 남았다.');
-  for (const d of by('특성')) add('성취', '특성', `「${d.v}」${dgJ(d.v, '이가').slice(d.v.length)} 생겼다.`);
-  for (const d of by('특성 사라짐')) add('성취', '특성', `「${d.v}」${dgJ(d.v, '이가').slice(d.v.length)} 사라졌다.`);
-  for (const d of by('직위')) add('성취', '자리', `${dgJ(d.v, '이가')} 되었다.`);
-  // 사람과 일: 새로 맺은 인연(누구·어떤 사이), 사람 이야기, 내 일, 이름·재산·거처
-  // 사람: 새로 안 사람, 가까워지고 멀어진 사람, 세상을 떠난 사람, 그 사람에게서 들려온 소식. 이야기 글은 이것들이 없을 때만 한 줄
+  const rows = [], add = (k, t) => { if (t && !rows.some(r => r.t === t)) rows.push({ k, t }); };
+  for (const d of by('무공').slice(0, 1)) add('수련', `「${d.v}」${dgJ(d.v, '을를').slice(d.v.length)} 새로 배웠다.`);
+  for (const d of by('직위')) add('자리', `${dgJ(d.v, '이가')} 되었다.`);
+  for (const d of by('특성').slice(0, 1)) add('특성', `「${d.v}」${dgJ(d.v, '이가').slice(d.v.length)} 생겼다.`);
+  if (by('부상').some(d => d.v === '나음')) add('몸', '다친 데가 나았다.');
   const who = b => { const r = b.role || (b.rels || []).filter(x => x !== '가족').slice(-1)[0] || ''; return r && !/^(형제자매|아는 사람|가족)$/.test(r) && r.length <= 10 ? `${r} ${b.name}` : b.name; };
-  for (const d of by('인연')) { const [nm, rel] = String(d.v).split(' · '); if (!(stretch.bonds && (P.bonds || []).some(b => b.name === nm && stretch.bonds[b.id]))) add('사람', '사람', `${rel && rel !== '아는 사람' ? rel + ' ' : ''}${nm}${dgJ(nm, '을를').slice(nm.length)} 새로 알게 되었다.`); }
-  for (const b of P.bonds || []) { const o = stretch.bonds && stretch.bonds[b.id]; if (!o || !b.name) continue;
-    if (o.a && b.alive === false) { add('사람', '사람', `${dgJ(who(b), '이가')} 세상을 떠났다.`); continue; }
+  for (const b of P.bonds || []) { const o = stretch.bonds && stretch.bonds[b.id]; if (!b.name) continue;
+    if (!o) { const rel = (b.rels || []).find(r => !/^(아는 사람|제안자|습격자|단골)$/.test(r)); if (rel && b.alive !== false) add('사람', `${rel} ${b.name}${dgJ(b.name, '을를').slice(b.name.length)} 새로 알게 되었다.`); continue; }
+    if (o.a && b.alive === false) { add('사람', `${dgJ(who(b), '이가')} 세상을 떠났다.`); continue; }
     const dv = (b.bond || 0) - o.v, w = who(b);
-    if (dv >= 20) add('사람', '사람', `${dgJ(w, '과와')} 크게 가까워졌다.`); else if (dv >= 8) add('사람', '사람', `${dgJ(w, '과와')} 가까워졌다.`); else if (dv <= -15) add('사람', '사람', `${dgJ(w, '과와')} 사이가 크게 벌어졌다.`); else if (dv <= -8) add('사람', '사람', `${dgJ(w, '과와')} 사이가 멀어졌다.`);
-    for (const x of (b.log || []).slice(o.n)) { const t = String(x).replace(/^\s*(\d+년|\d+세)\s*(·\s*)?/, '').trim(); if (t && t.length <= 60 && /(다고|라고|다) 한다\.?$/.test(t) && !/ — /.test(t)) add('사람', '소식', `${who(b)}: ${t.replace(/\.?$/, '.')}`); } }
-  if (!rows.사람.length) for (const l of all) if (/^(bond|love|birth|sworn)$/.test(l.cls || '')) { add('사람', '사람', dgWhole(l.t)); break; }
-  const mine = all.filter(l => !/^(bond|love|birth|sworn|world|rumor)$/.test(l.cls || '')).map(l => ({ t: dgWhole(l.t), sc: /^(big|path|thread)$/.test(l.cls || '') ? 1 : 0 })).filter(x => x.t);
-  mine.map((x, i) => [x, i]).sort((u, v) => v[0].sc - u[0].sc || u[1] - v[1]).slice(0, 3).sort((u, v) => u[1] - v[1]).forEach(([x]) => add('사람', '일', x.t));
-  for (const d of [...by('명성'), ...by('악명')]) add('사람', '이름', d.v.replace(/\.?$/, '.'));
-  for (const d of by('재산')) add('사람', '재산', `가진 돈이 ${String(d.v).replace(/^[+−-]/, '')} ${d.good ? '늘었다' : '줄었다'}.`);
-  for (const d of by('이동')) add('사람', '거처', `${dgJ(d.v, '으로')} 옮겼다.`);
-  // 소문: 들은 그대로(한 소식이 길면 문장마다)
-  for (const l of all) if (/^(world|rumor)$/.test(l.cls || '')) { const w = dgWhole(l.t, 90); if (w && !/^(그 철에 들린 강호 소문|강호 소문)/.test(plain(l.t).trim())) add('소문', '소문', w); else for (const x of plain(l.t).replace(/^\s*(그 철에 들린 강호 소문\.|강호 소문:)\s*/, '').split(/(?<=[.!?])\s+/)) if (dgWhole(x)) add('소문', '소문', dgWhole(x)); }
-  rows.사람 = rows.사람.filter((r, i, a) => !/^(사람|소식)$/.test(r.k) || a.slice(0, i).filter(x => x.k === r.k).length < 3);
-  rows.소문 = rows.소문.slice(0, 3);
-  { const ORD = ['경지', '수련', '몸', '특성', '자리', '사람', '소식', '일', '이름', '재산', '거처', '소문']; for (const k in rows) rows[k] = rows[k].map((r, i) => [r, i]).sort((u, v) => ORD.indexOf(u[0].k) - ORD.indexOf(v[0].k) || u[1] - v[1]).map(x => x[0]); }
-  const pages = ['성취', '사람', '소문'].map(k => rows[k]).filter(r => r.length);
-  const mp = window.MMAP ? (() => { try { return MMAP.digestMap(P, stretch, rows.소문); } catch (e) { console.error('digestMap', e); return null; } })() : null; /* 자리를 가진 일은 지도 한 장으로(2026-12-20 나+다) */
-  if (mp) rows.소문 = rows.소문.filter(r => !mp.rows.some(x => x.t.includes(r.t)));
-  const pages2 = ['성취', '사람', '소문'].map(k => rows[k]).filter(r => r.length);
-  if (!pages2.length && !mp) return null;
-  const flat = pages2.flat(), merged = !flat.length ? [] : flat.length <= 6 ? [flat] : pages2.map(r => r.slice(0, 7));
-  if (mp) merged.push({ map: mp });
+    if (dv >= 20) add('사람', `${dgJ(w, '과와')} 크게 가까워졌다.`); else if (dv <= -15) add('사람', `${dgJ(w, '과와')} 사이가 크게 벌어졌다.`); }
+  for (const l of all.filter(l => /^(big|path|thread)$/.test(l.cls || '')).slice(-2)) add('일', dgWhole(l.t));
+  // 소식: 내 지방·내 소속·아는 사람·큰 줄기에 닿은 것만 하나
+  { const near = all.filter(l => /^(world|rumor)$/.test(l.cls || '')).flatMap(l => { const w = dgWhole(l.t, 90); return w ? [w] : plain(l.t).split(/(?<=[.!?])\s+/).map(x => dgWhole(x, 90)); }).filter(t => t && dgNear(P, t)); if (near.length) add('소문', near.sort((a, b) => DG_MAIN.test(b) - DG_MAIN.test(a))[0]); }
+  if (!rows.length) return null;
+  const keep = [], cnt = {}; for (const r of rows) { cnt[r.k] = (cnt[r.k] || 0) + 1; if (cnt[r.k] <= 2 && keep.length < 5) keep.push(r); }
+  const merged = [keep];
   const E = endAt || { y: P.year, m: endM || P.month || 1 }, m0 = stretch.m;
   const span = stretch.y === E.y ? (m0 >= E.m ? `${yr(E.y)} ${E.m}월` : `${yr(E.y)} ${m0}월 ~ ${E.m}월`) : `${yr(stretch.y)} ${m0}월 ~ ${yr(E.y)} ${E.m}월`;
   return { span, pages: merged };
@@ -2741,7 +2725,7 @@ function growTick(k) {
   // 바로 대화창을 띄우는 것은 큰 고비만(경지·관문·대성·자리·귀한 특성). 전수·대성의 벽·독물·작은 버릇은 한 해를 돌아볼 때 모아 본다. 수련 장면이 바뀌었다고 대화창을 띄우지 않는다
   const big = fresh.filter(m => /^(realm|gate|peak|rank)$/.test(m.kind) || (m.kind === 'trait' && m.big));
   if (big.length) gQ.push({ type: 'mile', items: big });
-  if (mmPlace && P.place && P.place !== mmPlace && window.MMAP) { const from = mmPlace; mmPlace = P.place; const d = MMAP.moveDigest(P, from, P.place, `${yr(P.year)} ${P.month || 1}월`); if (d) gQ.push({ type: 'digest', d, move: true }); } else if (!mmPlace) mmPlace = P.place; /* 거처를 옮기면 지도가 끼어든다(2026-12-20 나). 지도에서 골라 떠난 길도 닿은 곳에서 무엇이 있는지 보인다 */
+  if (mmPlace && P.place && P.place !== mmPlace && window.MMAP) { const from = mmPlace; mmPlace = P.place; const d = (PLACES2[from] || {}).r !== (PLACES2[P.place] || {}).r && MMAP.moveDigest(P, from, P.place, `${yr(P.year)} ${P.month || 1}월`); if (d) gQ.push({ type: 'digest', d, move: true }); } else if (!mmPlace) mmPlace = P.place; /* 다른 지방으로 옮긴 때만 지도가 끼어든다(2026-12-20 나, 2026-12-25 대개편 1-4). 지도에서 골라 떠난 길도 닿은 곳에서 무엇이 있는지 보인다 */
   if (k === 'month' && !cur) { trainPick(P); newsTick(P); }
   if (k === 'year') { yearSnap = L.TR.snap(P); if (stretch && Game.speed < 50 && (P.year - stretch.y) * 12 + (P.month || 1) - stretch.m >= 24) /* 갈림길 없이 두 해 넘게 흐를 때(폐관 같은)만. 보통은 다음 갈림길 앞에서 한 번 */ { const d = stretchDigest(P, 12, { y: P.year - 1, m: 12 }); if (d) gQ.push({ type: 'digest', d }); else stretchStart(P); } } // 2026-12-20: 「한 해를 돌아보며」 대신 묶음 요약 한 장
   showGrow();

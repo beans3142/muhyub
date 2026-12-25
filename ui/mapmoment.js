@@ -1,12 +1,11 @@
 // 지도가 이야기 사이에 끼어드는 자리(2026-12-20 사용자 결정 「나+다」). v2/index.html만 쓴다.
-// 기본 화면은 장면이다. 지도는 (나) 거처를 옮길 때·소문과 세상 일이 자리를 가질 때·땅 주인이 바뀔 때 끼어들고,
+// 기본 화면은 장면이다. 지도는 (나) 다른 지방으로 거처를 옮길 때만 끼어들고,
 // (다) 「어디로 갈까」처럼 자리를 고르는 갈림길에서는 지도 위에서 고른다. 지도 그림은 ui/worldmap.js(WMAP), 자료는 LIFE.mapData.
 // 쪽 스크립트의 P_·L·esc·plain·choose·PLACES2·WMAP을 부른 때에 쓴다.
 /* global P_, L, esc, plain, choose, PLACES2, WMAP */
 (function (G) {
   'use strict';
   const MM = G.MMAP = {};
-  const NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
   const jx = (w, p) => { try { return L._in.J(w, p); } catch (e) { return w + p.slice(-1); } };
 
   // 갈림길 선택지 글이 곧 자리 이름(「하남 · 낙양」 따위)인지: atText의 거꾸로 찾기
@@ -108,27 +107,7 @@
     return { span, pages: [{ map: { route: [from, to], pins: [{ id: to, n: '▾' }], rows } }] };
   };
 
-  // (나) 묶음 요약의 지도 장: 이 구간에 자리를 가진 세상 일, 땅 주인이 바뀐 곳, 소문에 이름이 나온 곳
-  MM.digestMap = (P, st, rumorRows) => {
-    const w = P.world, out = [], seen = new Set(), add = (id, t) => { if (!id || !PLACES2[id] || out.length >= 4) return; if (seen.has(id)) { const o = out.find(x => x.id === id); if (o && o.ts.length < 2 && !o.ts.includes(t)) o.ts.push(t); return; } seen.add(id); out.push({ id, ts: [t] }); };
-    const fac = id => { const f = w && w.F && w.F[id]; return f ? f.n : ''; };
-    // 땅 주인이 바뀐 곳(같은 주인끼리 묶는다)
-    const M = L.mapData(P), near = new Set(M.places.filter(p => p.reach || p.id === M.here || (p.mark && p.mark.length)).map(p => p.id)); /* 땅 주인이 바뀐 것은 내 활동 범위와 볼일 있는 곳만 귀에 들어온다 */
-    if (w && w.owner && st && st.owners) { const grp = {};
-      for (const id in w.owner) { const was = st.owners[id], now = w.owner[id]; if (was === now || !PLACES2[id] || !fac(now) || !near.has(id)) continue; const k = (was || '') + '>' + now; (grp[k] = grp[k] || []).push(id); }
-      for (const k of Object.keys(grp).sort((x, y) => grp[y].length - grp[x].length).slice(0, 2)) { const [was, now] = k.split('>'), ids = grp[k], nm = ids.slice(0, 2).map(id => PLACES2[id].n).join('·') + (ids.length > 2 ? ' 등' : '');
-        add(ids[0], was && fac(was) ? `${fac(was)}의 땅이던 ${jx(nm, '이가')} ${fac(now)}에게 넘어갔다.` : `${jx(nm, '이가')} ${fac(now)}의 땅이 되었다.`); } }
-    // 세상 연대기(lore)는 넣지 않는다: 내가 듣지 않은 일까지 보이게 된다. 들은 소문만 자리를 짚는다
-    // 소문 글에 자리가 나온 곳. 고을 이름은 「장사」「안경」「회수」처럼 흔한 낱말과 겹치므로 「호남 형산」처럼 지방과 함께 나오거나
-    // 「황하 나루」「진운산 산자락」처럼 자리를 가리키는 말이 뒤따를 때만 짚는다
-    const SPOT = '(나루|산자락|장터|객잔|벼랑|성문|부두|고을|근처|어귀|기슭|골짜기|강가|저잣거리|땅|일대)';
-    for (const r of rumorRows || []) for (const id of Object.keys(PLACES2)) { const q = PLACES2[id]; if (!q.n || q.n.length < 2) continue;
-      if (r.t.includes(`${q.r} ${q.n}`) || new RegExp(`${q.n}(의 |\\s)?${SPOT}`).test(r.t)) add(id, r.t); }
-    if (!out.length) return null;
-    return { pins: out.map((o, i) => ({ id: o.id, n: NUM[i] })), rows: out.map((o, i) => ({ k: `${NUM[i]} ${PLACES2[o.id].n}`, t: o.ts.join(' ') })) };
-  };
-
-  // 요약 카드의 지도 장
+  // 지방을 옮긴 때의 지도 장
   MM.pageHTML = (d, mp) => `<div class="resb digest dgmap"><div class="k">${esc(d.span)}</div><div class="mm-box mm-dg"></div><div class="dg">${mp.rows.map(r => `<div class="dg-r"><b>${esc(r.k)}</b><div><p>${esc(r.t)}</p></div></div>`).join('')}</div>`;
   MM.mountPage = (box, mp) => { const host = box.querySelector('.mm-dg'); if (host) paint(host, { pins: mp.pins, route: mp.route }); };
 

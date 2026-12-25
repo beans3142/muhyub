@@ -408,7 +408,7 @@ SC.duel = function* (P, n, opts, per) {
     if (fp && !gap) { const fc = LIFE.FM.chance(P, fp, n, { mv, m, bout }).p; B.splice(Math.min(1, B.length), 0, [`「${fp.f.n}」${i.J(fp.f.n, '을를').slice(fp.f.n.length)} 펼친다`, `${fp.art.def.n} ${fp.f.title} — ${LIFE.FM.formLine(fp.f)}${LIFE.QC ? LIFE.QC.formTail(P, fp.art, fp.f) : ''}. ${fc >= 0.7 ? '통할 것 같다' : fc >= 0.45 ? '해 볼 만하다' : (bout && bout.seenF && bout.seenF[fp.f.n]) ? '이미 보여 준 초식이라 읽힐 것 같다' : '쉽게 통하지 않을 것 같다'}`, 'fore']); }
     if (!terrUsed && round === 0) B.splice(Math.min(2, B.length), 0, [terr.opt[0], terr.opt[1], 'fore', { terrain: 1 }]);
     { const jo2 = jointOpt(P, n, near, jointUsed); if (jo2) B.splice(Math.min(2, B.length), 0, jo2); }
-    if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', TIP('allin', '마음이 버텨 주면 판을 뒤집을 것 같다'), 'fore']);
+    if (opts.lethal || m < -0.5) B.push(['사생결단으로 나선다', '목숨을 거는 길이다. 마음이 버텨 주면 판을 뒤집지만, 지면 살아 돌아오지 못한다', 'fore']);
     if (!opts.spar) B.push(['물러난다', '', 'fore']);
     const cb = crowd ? crowdBeat(P, n, m, near) : ''; if (cb) i.say(P, cb, m >= 0 ? 'act' : 'ng');
     const head = `${cb ? cb + ' ' : ''}${i.pk(P, CLASH)(m)} ${ahead(m)}.${m < -0.5 && n.realm > P.realm ? ' 상대의 내공이 한 수 위다.' : ''}`;
@@ -428,7 +428,7 @@ SC.duel = function* (P, n, opts, per) {
   // 2-2. 마지막 한 수 — 목숨이 걸린 싸움이 아직 어느 쪽으로도 기울지 않았을 때만
   let lastOk = null; // 마지막 한 수가 통했는지: 결과 줄이 이 장면과 어긋나지 않게 fight에 넘긴다(2026-12-09)
   if (decisive && P.alive && Math.abs(m) < 1.5) {
-    const C = [['필살의 한 수에 모든 것을 건다', m >= 0 ? TIP('killUp', '들어가면 끝낼 것 같다. 빗나가면 크게 열린다') : TIP('killDn', '뒤집을 길은 이것뿐인 것 같다. 빗나가면 끝이다'), 'fore'], ['상대의 한 수를 받아 흘린다', TIP('parry', '수를 읽어 내면 빈틈이 생길 것 같다'), 'fore']];
+    const C = [['필살의 한 수에 모든 것을 건다', `목숨을 거는 길이다. ${m >= 0 ? TIP('killUp', '들어가면 끝낼 것 같다. 빗나가면 크게 열린다') : TIP('killDn', '뒤집을 길은 이것뿐인 것 같다. 빗나가면 끝이다')}`, 'fore'], ['상대의 한 수를 받아 흘린다', TIP('parry', '수를 읽어 내면 빈틈이 생길 것 같다'), 'fore']];
     if (i.effQi(P) >= (i.REQQI[P.realm] || 1) * 1.3) C.push(['내공을 끌어올려 맞받는다', TIP('qi', '내공으로는 밀리지 않을 것 같다'), 'fore']);
     const kp = LIFE.FM && LIFE.FM.pick(P, '살');
     const qo = LIFE.QC ? LIFE.QC.finalOpts(P, n) : []; for (const q of qo) C.splice(1, 0, q);

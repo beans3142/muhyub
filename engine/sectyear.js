@@ -4,7 +4,7 @@
 // 그래서 배우는 동안 사문의 한 해를 정해진 순서로 돌린다.
 //  - 봄(삼월) 연례 점검: 고정 또래 셋과 함께 초식을 점검받는다. 순위와 「몇째 초식까지」가 나오고, 앞서면 다음 초식을 받는다
 //  - 가을(구월) 각·당 심사: 서각(비급을 두는 곳)과 정예대. 무엇을 하는 곳인지·조건·자리와 청한 사람 수를 보여 주고, 모자란 것을 말해 준다
-//  - 나머지 달의 곁가지 사건은 한 해 하나로 줄인다(engine/life.js 계획표에서 SY.prune)
+//  - 배우는 해의 곁가지 사건 수는 이야기 감독(engine/director.js)이 줄인다
 // 플레이어 글에는 숫자를 쓰지 않는다(AGENTS.md): 초식 단계·자리 수는 말로
 (function (G) {
   const LIFE = G.LIFE; if (!LIFE) return;
@@ -55,13 +55,6 @@
     put(3, 'sy:exam'); put(9, 'sy:hall');
     return true;
   };
-  // 배우는 해에는 곁가지 칸(생애·상태·만남·제안·사문 사건…)을 한 해 하나만 남긴다
-  SY.prune = function (P, plan, side) {
-    const all = []; for (const k of Object.keys(plan)) plan[k].forEach((f, i) => { if (typeof f === 'string' && side.has(f)) all.push([k, f]); });
-    const keep = all.length ? all[Math.floor(P.R() * all.length)] : null;
-    for (const k of Object.keys(plan)) { let kept = false; plan[k] = plan[k].filter(f => { if (!(typeof f === 'string' && side.has(f))) return true; if (!kept && keep && keep[0] === k && keep[1] === f) { kept = true; return true; } return false; }); if (!plan[k].length) delete plan[k]; }
-  };
-
   SY.slot = function* (P, k, mo) { const f = facOf(P); if (!f || !SY.on(P)) return; if (k === 'exam') yield* exam(P, f, mo); else if (k === 'hall') yield* hall(P, f, mo); };
 
   // ── 봄 점검 ──
