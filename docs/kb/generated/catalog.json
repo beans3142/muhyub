@@ -2564,10 +2564,10 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 314964,
+      "bytes": 315468,
       "domains": [],
-      "sha256": "8731ccc2b743d5380a3ff2d9c1043e886c63b812730345ea1bdf585b9fa5318d",
-      "lines": 1444,
+      "sha256": "c3e193d09c6ab2d0c5b5489ea06804eaeed371116603b378ff15f77c3ecb6582",
+      "lines": 1446,
       "title": "인수인계 — 강호 천만 분의 일",
       "summary": "- **만들기 규칙.** `docs/rules/README.md`(C1~C8)와 요소별 문서. 사건, 장소, 사람, 통성명, 대사, 선택지, 결과를 새로 쓰거나 고칠 때 따른다. `tools/check_rules.cjs`가 기계로 볼 수 있는 것을 본다.",
       "role": "history",
